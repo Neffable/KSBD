@@ -1217,7 +1217,7 @@ TALENTS = {
         "It doesn't end Concealed": [rider("Many Knives", stay=1)]},
     "Parry": {
         "Add 3 instead": [irider("Parry", swapDef=3)],
-        "Gain 1 Flame if the attack misses": [irider("Parry", miss=[dict(e="flame", n=1)])],
+        "Parry costs 1 Flame": [irider("Parry", set={"cost": 1})],
         "Once a round it doesn't use your interrupt": [irider("Parry", set={"free": "round"})]},
     "Feint Master": {
         "Your Strikes against a foe you've Exposed get +1 boon": [P("boon", n=1, on="strike", **iff("tExposedByMe"))],

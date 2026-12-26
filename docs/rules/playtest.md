@@ -1276,6 +1276,8 @@ The mock Duellist uses it whenever the Flame allows, and that costs more than it
 
 **A smaller Parry** (December 2026). *Parry* adds +2 Defense against one attack, or +3 with Talent A, where it was +3 and 5. It still stacks with *Guard Up* and *Challenge*. The Duellist wins 74% of the Hard and Deadly fights (600 each), the same as before, and with Talent A 74% where it was 75%. `TUNE=parry=3/5` goes back, and `parry_pick` chooses the talents.
 
+**Parry costs Flame** (December 2026). It costs 2, or 1 with Talent B, which used to pay 1 Flame when the attack missed. Spending it builds Halo, like any other Flame. The Duellist wins 73% of the Hard and Deadly fights (600 each), and also 73% if they never *Parry*. `TUNE=parry_cost=0/0` goes back, `parry_when` changes how freely it's used, and `parry_roll=after` tries a *Parry* made once the attack is known to hit, which wins 74%.
+
 **The Shadeside Knife, reviewed** (December 2026). It now depends on Concealment. *Smokeless Dark* gave a free *Hide* once a turn (since changed, below), *Shade-Step* is an action that lands in Concealment, and *Backstab* and *Mark the Throat* only ask whether you're Concealed. *Smoke Bomb* makes a place to hide, and *Fade* and *Whisper Network* are gone. *Knife in the Dark* is one wager and one roll against every foe within Short.
 
 | Over the Hard and Deadly fights (600 each) | Knife wins |
