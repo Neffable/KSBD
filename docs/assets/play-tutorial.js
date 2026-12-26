@@ -38,6 +38,8 @@
   function me() { return G().units.filter(function (u) { return u.side === "pc"; })[0]; }
   function foe() { return G().units.filter(function (u) { return u.side === "foe"; })[0]; }
   function myTurn(round) { var g = G(), w = g.waiting; return !!(w && w.kind === "act" && !g.busy && (!round || g.round === round)); }
+  // the lowest number on the die that hits, once the to-hit bonus is added
+  function needs(a, t) { return Math.max(1, A.defense(t, a) - (a.hit || 0)); }
   function flame(n) { return "<b>" + n + " Flame</b>"; }
   function pend(id) { return UI.pending && UI.pending.id === id; }
   var AIM = ".kp-board .kp-tok.kp-tgtable"; // the bravo, once an action is picked
@@ -68,7 +70,11 @@
 
     { text: function () { return "<b>It always hits.</b> A Press does no damage. It builds you up and wears them down: you went from " + mem.f0 + " to " + flame(me().F) + ", and the bravo's Guard fell from " + mem.g0 + " to <b>" + A.guardOf(foe(), me()) + "</b>."; } },
 
-    { text: function () { var d = A.defense(foe(), me()); return "<b>Defense</b> is what a Strike has to roll. You roll a 20-sided die, and " + d + " or more hits the bravo: that's " + Math.min(100, (21 - d + (me().hit || 0)) * 5) + "% of the time. To hit you it needs " + A.defense(me(), foe()) + "."; },
+    { text: function () {
+        var u = me(), f = foe(), b = f.hit || 0;
+        return "<b>Defense</b> is the total a Strike has to reach. You roll a 20-sided die" + (u.hit ? " and add " + u.hit + " for your sword" : "") + ". The bravo's Defense is " + A.defense(f, u) + ", so a roll of <b>" + needs(u, f) + " or more</b> hits: that's " + A.hitChance(u, f, "strike").p + "% of the time. " +
+          (b ? "The bravo adds " + b + " too" : "The bravo adds nothing") + ", so to reach your Defense of " + A.defense(u, f) + " it has to roll " + needs(f, u) + " or more.";
+      },
       hi: [".kpa-tgt", ".kp-tg.kp-on"] },
 
     { act: "Strike", text: function () {
@@ -79,9 +85,9 @@
 
     { text: function () { return "<b>" + (mem.hp - foe().HP) + " damage</b>. Every 3 Flame you wager rolls a <b>six-sided die</b>, and any left over adds 1 each. Then comes your <b>Edge</b> of " + me().edge + ", which you add to every Strike that lands, and Mathra's own tricks. The bravo has " + foe().HP + " of its " + foe().maxHP + " HP left."; } },
 
-    { text: function () { return "Flame you wager is spent" + (foe().HP <= mem.hp - 9 ? ", but her Creed and Conviction pay some back for going all in: you have " + flame(me().F) + "." : ", so you have " + flame(me().F) + " left.") + " Spending it raised your Halo to " + me().halo + ". A Strike that lands also puts the bravo's Guard back to " + A.guardOf(foe(), me()) + "."; } },
+    { text: function () { return "Flame you wager is spent" + (me().F >= mem.f0 ? ", but her Creed and Conviction pay some back for going all in: you have " + flame(me().F) + "." : ", so you have " + flame(me().F) + " left.") + " Spending it raised your Halo to " + me().halo + ". A Strike that lands also puts the bravo's Guard back to " + A.guardOf(foe(), me()) + "."; } },
 
-    { end: true, text: function () { return "<b>Two actions a turn</b>, with one Press and one Strike at most. You've used both, so end your turn."; }, hi: ['[data-cmd="end"]'],
+    { end: true, text: function () { return "<b>Two actions a turn</b>, with one Press and one Strike at most. You've used both, so end your turn."; }, hi: ['[data-cmd="end"]'], enter: function () { mem.f1 = me().F; },
       done: function () { return !G().waiting; } },
 
     // the bravo's turns: it stops after each thing it does until you tap Next
@@ -89,7 +95,7 @@
 
     { beat: true, text: function () { return "<b>It Presses.</b> Now it has " + flame(foe().F) + ", and <b>your</b> Guard fell from " + mem.mg + " to " + A.guardOf(me(), foe()) + ". That's enough for it to Strike."; } },
 
-    { beat: true, text: function () { return "<b>It Strikes, and misses.</b> It wagered all its Flame, so the miss lost the lot. That's the risk of going all in."; } },
+    { beat: true, text: function () { return "<b>It Strikes, and misses.</b> It wagered all its Flame, so the miss lost the lot. That's the risk of going all in." + (me().F > mem.f1 ? " Mathra gains " + flame(me().F - mem.f1) + " when a foe's attack misses her." : ""); } },
 
     { act: "Press", text: function () { return pend("Press") ? "Same again: tap the bravo." : "<b>Round 2.</b> A new round starts once everyone has acted. You gain 1 Flame at the start of each turn, so you have " + flame(me().F) + ". Press again."; },
       hi: [AIM, TILE("Press")], done: function () { return G().turn && G().turn.pressed && myTurn(2); } },

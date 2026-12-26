@@ -110,7 +110,7 @@ window.KSBDGame = (function () {
         (CAN_FULL && !standalone() ? '<button type="button" class="kg-round" data-game="full" aria-label="Full screen" title="Full screen">' + ui("full") + "</button>" : "") +
         '<a class="kg-round" href="' + A.esc(A.APP_HOME) + '" aria-label="Rules and lore site" title="Rules and lore site">' + ui("site") + "</a></div></nav>" +
       (ios && !standalone() ? '<p class="kg-tip">To play full screen: Share, then Add to Home Screen.</p>' : "") +
-      '<p class="kg-credit">Kill Six Billion Demons is by Abbadon. Icons: game-icons.net (Lorc, Delapouite and others), CC BY 3.0. Arena music: \'Juggernaut\' and \'Goliath\' by Scott Buckley, released under CC BY 4.0, www.scottbuckley.com.au (cut to loop).</p></div></div>';
+      '<p class="kg-credit">Kill Six Billion Demons is by Abbadon. Icons: game-icons.net (Lorc, Delapouite and others), CC BY 3.0. Music: \'Juggernaut\', \'Goliath\' and \'Beyond These Walls\' by Scott Buckley, released under CC BY 4.0, www.scottbuckley.com.au (cut to loop).</p></div></div>';
     var wheel = document.getElementById("kg-wheel");
     if (wheel) root.querySelector(".kg-wheel").appendChild(wheel.content.cloneNode(true));
     embers(root.querySelector(".kg-embers"));

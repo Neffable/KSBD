@@ -1,13 +1,14 @@
-// The arena's music, for play.js, which says which track to play and how loud.
+// The arena's and the tutorial's music, for play.js, which says which track to play and how loud.
 // Each track is cut into short pieces (tools/music/cut.py) that are fetched as they're
 // needed and played back to back, for ever: a whole one, unpacked, is more memory than
 // a phone will spare. Every piece runs on a little under the next, and one fades into
 // the other there, so the joins can't be heard. Test: tools/play-fights/music.js
-// Both tracks are by Scott Buckley, CC BY 4.0. The credit on the title screen must stay.
+// The tracks are all by Scott Buckley, CC BY 4.0. The credit on the title screen must stay.
 window.KSBDMusic = (function () {
   "use strict";
   // n pieces of len seconds. After the last comes "loop": the first with the ending still ringing over it
-  var TRACKS = { juggernaut: { n: 14, len: 15.08793 }, goliath: { n: 25, len: 14.882 } };
+  // gain: how loud a track is beside the others. The tutorial's is there to be read over
+  var TRACKS = { juggernaut: { n: 14, len: 15.08793, gain: 1 }, goliath: { n: 25, len: 14.882, gain: 1 }, "beyond-these-walls": { n: 27, len: 15.07593, gain: 0.5 } };
   var LEVELS = { quiet: 0.1, normal: 0.25, loud: 0.5 }, JOIN = 0.1, FADE = 1.6, AHEAD = 8;
   var me = document.currentScript, home = me ? me.src.replace(/play-music\.js.*$/, "music/") : "music/";
   var now = null, level = "normal", ctx = null;
@@ -39,9 +40,10 @@ window.KSBDMusic = (function () {
       })
       .catch(function () { v.busy = false; if (v === now && ++v.tries < 6) v.timer = setTimeout(function () { feed(v); }, 2000 * v.tries); });
   }
+  function loud(name) { return LEVELS[level] * TRACKS[name].gain; }
   function begin(name, from) {
     var out = ctx.createGain(), t = ctx.currentTime;
-    out.gain.setValueAtTime(0.0001, t); out.gain.linearRampToValueAtTime(LEVELS[level], t + (from ? 1 : 0.3));
+    out.gain.setValueAtTime(0.0001, t); out.gain.linearRampToValueAtTime(loud(name), t + (from ? 1 : 0.3));
     out.connect(ctx.destination);
     now = { name: name, out: out, i: from || 0, next: t + 0.1, live: [], busy: false, tries: 0, played: 0 };
     feed(now);
@@ -66,7 +68,7 @@ window.KSBDMusic = (function () {
       if (!ctx) return;
       if (lvl && lvl !== level && LEVELS[lvl]) {
         level = lvl;
-        if (now) { var g = now.out.gain, t = ctx.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(LEVELS[level], t + 0.2); }
+        if (now) { var g = now.out.gain, t = ctx.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(loud(now.name), t + 0.2); }
       }
       if (name === want) return;
       want = name; held = null; end(FADE);
@@ -80,5 +82,5 @@ window.KSBDMusic = (function () {
     else if (!now) { var h = held || { i: 0 }; held = null; begin(want, h.i); }
   });
 
-  return { play: play, levels: Object.keys(LEVELS), tracks: TRACKS, url: url, state: function () { return { want: want, now: now && now.name, level: level, i: now ? now.i : 0, played: now ? now.played : 0 }; } };
+  return { play: play, levels: Object.keys(LEVELS), tracks: TRACKS, url: url, state: function () { return { want: want, now: now && now.name, level: level, loud: now ? loud(now.name) : 0, i: now ? now.i : 0, played: now ? now.played : 0 }; } };
 })();

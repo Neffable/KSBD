@@ -9,9 +9,10 @@ on the beat, after the last big hit. Needs ffmpeg and numpy. It writes
 docs/assets/music/<name>-00.mp3 and so on, and <name>-loop.mp3, which is piece 00 with
 the ending ringing over it; then put the numbers it prints into TRACKS in play-music.js.
 
-What's there now (both by Scott Buckley, CC BY 4.0, from www.scottbuckley.com.au):
+What's there now (all by Scott Buckley, CC BY 4.0, from www.scottbuckley.com.au):
   cut.py Juggernaut.mp3 juggernaut 1.6 1.929 213.16
   cut.py sb_goliath.mp3 goliath 0.6 0.80 372.85
+  cut.py sb_beyondthesewalls.mp3 beyond-these-walls 1.1 1.43 408.48
 """
 import pathlib
 import subprocess
@@ -39,7 +40,7 @@ def main(src, name, start, first, again, about=15.0):
 
     def save(which, x):
         p = OUT / f"{name}-{which}.mp3"
-        tags = ["-metadata", "artist=Scott Buckley", "-metadata", f"title={name.title()}", "-metadata", "copyright=CC BY 4.0, www.scottbuckley.com.au"]
+        tags = ["-metadata", "artist=Scott Buckley", "-metadata", f"title={name.replace('-', ' ').title()}", "-metadata", "copyright=CC BY 4.0, www.scottbuckley.com.au"]
         subprocess.run(["ffmpeg", "-v", "error", "-f", "f32le", "-ar", str(RATE), "-ac", "2", "-i", "-", *tags, "-b:a", "128k", str(p)], input=np.clip(x, -1, 1).astype(np.float32).tobytes(), check=True)
 
     for i in range(n):
