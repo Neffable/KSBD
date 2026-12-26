@@ -50,7 +50,8 @@
 #ksbd-play .kp-dmap.kp-3d .kp-dz > .kp-colh { position: absolute; z-index: 2; left: 50%; bottom: 7%; transform: translateX(-50%); width: max-content; max-width: 78%; flex-wrap: nowrap; white-space: nowrap; opacity: 0.85; }
 #ksbd-play .kp-dmap.kp-3d .kp-dz > .kp-mv { z-index: 3; top: 9%; bottom: auto; max-width: 86%; white-space: normal; }
 #ksbd-play .kp-dmap.kp-3d .kp-dz > .kp-aoetag { z-index: 2000; }
-#ksbd-play .kp-dmap.kp-3d .kp-pet { position: absolute; z-index: 3; left: 76%; top: 58%; transform: translate(-50%, -50%); }
+#ksbd-play .kp-dmap.kp-3d .kp-pet { position: absolute; display: block; width: auto; pointer-events: none; }
+#ksbd-play .kp-dmap.kp-3d .kp-pet .kp-tn { background: none; padding: 0; color: #fff6e4; text-shadow: 0 1px 2px #000, 0 0 3px #000, 0 0 6px rgba(0, 0, 0, 0.9); }
 #ksbd-play .kp-dmap.kp-3d .kp-shade { position: absolute; z-index: 3; left: 50%; top: 20%; transform: translateX(-50%); }
 /* names only where they matter: a lit hex, one being pointed at, or one whose card is open */
 #ksbd-play .kp-dmap.kp-3d .kp-dz:not(.kp-reach, .kp-pushopt, .kp-zpick, .kp-aoe, :hover, [data-zs*="kp-zs-card"]) > .kp-colh :is(.kp-zn, .kp-zr) { display: none; }

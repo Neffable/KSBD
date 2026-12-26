@@ -223,6 +223,30 @@ async function crowds(b) {
   A(alone[1] > alone[2] && alone[2] > alone[4] && alone[6] > alone[1] * 0.4, 'sizes: ' + JSON.stringify(alone)); A.deepEqual(p.errs, []); await p.close();
 }
 
+// a Hunter's beast is a hound of its own on the map, in 3D and drawn: it follows u.pet, its blows are seen to come from it, and a tap on it is a tap on its hex
+async function beast(b) {
+  const p = await open(b, { viewport: { width: 1440, height: 850 } });
+  await p.evaluate(() => KSBDPlay.setup({ party: { hunter: 'me', cutter: 'ai' }, enc: 'champion', ask: false, speed: 0, map: '', gm: '' }));
+  await p.waitForFunction(() => { const g = KSBDPlay.state(); return g && g.waiting && !g.busy; }); if (await p.locator('[data-pick]').count()) await p.locator('[data-pick]').first().click();
+  await p.waitForFunction(() => { const w = KSBDPlay.state().waiting; return w && w.kind === 'act'; }); await in3d(p); await p.evaluate(() => KSBDPlay.d3.view().loaded()); await calm(p); await lined(p, 'with a beast');
+  A.equal(await p.evaluate(() => performance.getEntriesByType('resource').filter(r => /hound\.glb/.test(r.name) && r.transferSize > 1e5).length), 1, 'no hound');
+  const stands = () => p.evaluate(() => {
+    const g = KSBDPlay.state(), u = g.units.find(x => x.pet), v = KSBDPlay.d3.view(), id = 'pet:' + u.id, at = v.unit(id), m = v.middle(u.pet.c), all = document.querySelectorAll('.kp-pet'), r = all[0].getBoundingClientRect(), o = v.canvas.getBoundingClientRect();
+    return { n: all.length, hex: +all[0].closest('.kp-col').dataset.col === u.pet.c, off: Math.hypot(at.at[0] - m[0], at.at[2] - m[2]) < 0.5, over: Math.abs((r.left + r.right) / 2 - o.left - at.head.x) < 2 && r.top - o.top < at.head.y, apart: g.units.every(x => { const a = v.unit(x.id); return !a || Math.hypot(a.at[0] - at.at[0], a.at[2] - at.at[2]) > 0.2; }) };
+  }), good = { n: 1, hex: true, off: true, over: true, apart: true };
+  A.deepEqual(await stands(), good, 'beside its Hunter');
+  await p.evaluate(() => { const g = KSBDPlay.state(), u = g.units.find(x => x.pet), f = g.units.find(x => x.side === 'foe'); u.pet.c = f.pos; u.F = 6; KSBDPlay._t.render(); }); await calm(p); A.deepEqual(await stands(), good, 'beside a foe'); await shot(p, 'beast');
+  // its Strike: with the action aimed, a tap on the hound is a tap on the only foe there
+  await p.evaluate(() => { KSBDPlay.ui.setup.speed = 1; });
+  await p.evaluate(() => { const o = new MutationObserver(l => l.forEach(m => m.addedNodes.forEach(n => { if (n.classList && n.classList.contains('kp-fx-line')) (window.lines = window.lines || []).push([parseFloat(n.style.left), parseFloat(n.style.top)]); }))); o.observe(document.body, { childList: true, subtree: true }); });
+  const from = await p.evaluate(() => { const u = KSBDPlay.state().units.find(x => x.pet), a = KSBDPlay.d3.spot('pet:' + u.id); return [a.x, a.y]; });
+  await p.locator('[data-act="Beast Strike"]').first().click(); await p.locator('.kp-pet .kp-body3').click();
+  const go = p.locator('[data-go], .kpa-pend button', { hasText: /Strike|Go|Do it|Confirm/ }).first(); if (await go.count()) await go.click();
+  await p.waitForFunction(() => window.lines && window.lines.length, null, { timeout: 10000 }); const l = (await p.evaluate(() => window.lines))[0]; A(Math.hypot(l[0] - from[0], l[1] - from[1]) < 40, 'the blow comes from ' + l + ', the beast is at ' + from);
+  await p.locator('[data-d3=flat]').click(); await p.locator('.kp-msvg').waitFor(); A(await p.evaluate(() => { const i = document.querySelector('.kp-pet img'); return i.decode().then(() => i.naturalWidth > 0); }), 'its picture on the drawn map'); await shot(p, 'beast-flat');
+  A.deepEqual(p.errs, []); await p.close();
+}
+
 async function without(b) {
   const q = await open(b, { viewport: { width: 1200, height: 800 } }, () => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k) { return /webgl/.test(k) ? null : g.apply(this, arguments); }; });
   await start(q); await q.waitForFunction(() => !KSBDPlay.d3.can(KSBDPlay.state().enc)); await q.locator('.kp-msvg').waitFor(); A.equal(await q.locator('.kp-3dbar').count(), 0, 'no WebGL'); A.deepEqual(q.errs, []); await q.close();
@@ -237,6 +261,6 @@ async function without(b) {
 
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), only = process.env.ONLY;
-  const r = await Promise.allSettled(Object.entries({ desk, touch, phone, fight, every, names, crowds, without }).filter(([k]) => !only || only === k).map(([k, f]) => f(b).catch(e => { throw new Error(k + ': ' + e.stack); })));
+  const r = await Promise.allSettled(Object.entries({ desk, touch, phone, fight, every, names, crowds, beast, without }).filter(([k]) => !only || only === k).map(([k, f]) => f(b).catch(e => { throw new Error(k + ': ' + e.stack); })));
   await b.close(); srv.close(); const bad = r.filter(x => x.reason); bad.forEach(x => console.error(x.reason.message)); if (bad.length) process.exit(1); console.log('map3d: ok');
 })();
