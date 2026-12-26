@@ -345,5 +345,5 @@ window.KSBDGame = (function () {
     }).observe(document.body, { childList: true, subtree: true });
   }
 
-  return { tab: function (t) { S.tab = t; }, tabNow: function () { return S.tab; }, init: init, title: title, after: after, turn: turn, hush: function () { if (!A.state() || !A.state().over) hush(); }, face: face, resized: resized };
+  return { icon: icon, tab: function (t) { S.tab = t; }, tabNow: function () { return S.tab; }, init: init, title: title, after: after, turn: turn, hush: function () { if (!A.state() || !A.state().over) hush(); }, face: face, resized: resized };
 })();

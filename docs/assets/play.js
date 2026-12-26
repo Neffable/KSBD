@@ -38,7 +38,9 @@
   function rowOf() { return 0; }
   // Range is the larger of the distance across and the difference in height.
   // span counts every space, for the names people read; band stops at Extreme, for the rules.
-  function span(a, b) { return Math.max(dist(a.pos, b.pos), Math.abs(alt(a) - alt(b))); }
+  // while the Hunter's beast Strikes, the two of them count as at Close, wherever the Hunter stands
+  function beastly(a, b) { var h = G && G.petHit; return !!h && (a.id === h.by && b.id === h.t || b.id === h.by && a.id === h.t); }
+  function span(a, b) { return beastly(a, b) ? 0 : Math.max(dist(a.pos, b.pos), Math.abs(alt(a) - alt(b))); }
   function band(a, b) { return Math.min(4, span(a, b)); }
   // the band between u and a spot: zone c, h bands up (the ground if left out)
   function cellBand(c, r, u, h) { return Math.min(4, Math.max(dist(c, u.pos), Math.abs((h || 0) - alt(u)))); }
@@ -105,6 +107,7 @@
   function swoop(a, t, o) {
     a.diving = null;
     if (G.turn && G.turn.u === a) G.turn.attacked = true;
+    if (beastly(a, t)) return;
     if (!(alt(a) > alt(t)) || a === t || shoots(a, o, t)) return;
     a.diving = t.id; a.alt = alt(t);
     if (!alt(a)) delete a.alt;
@@ -552,6 +555,8 @@
     "Divided Self": "Once a turn, spend your Will die to teleport one band per point shown (Medium at most), ignoring Withdraw.",
     "Imperceptible Speed": "Once a round, after any ally acts, move one band (ignoring Withdraw).",
     "Fold Space": "Your free move can be a teleport, up to Medium.",
+    "Move the Beast": "Free, once a turn. Your beast moves up to two bands.",
+    "Beast Strike": "Your beast Strikes a foe at Close to it, wherever you are. It uses your numbers and your wager, and it's your Strike for the turn.",
     "Free Trap": "Free, once a round, from Prepared Ground's mastery: set a Trap in a hex within Short.",
     "Quarry": "Mark one foe. A Hunter's Quarry counts as having 2 less Guard against their Strikes. When it falls, marking a new one takes an action, unless you have Next Trail.",
     "Lizard Skin": "Lizard trick. Become Concealed as a free action whenever no foe is at Close. First time: even with a foe at Close.",
@@ -1159,6 +1164,7 @@
       var ward = sideOf("pc").filter(function (x) { return x !== u && !x.crew; }).sort(function (a, b) { return a.maxHP - b.maxHP; })[0];
       if (ward) { u.oath = ward.id; log("pc", nm(u) + " swears an Oath of Service to " + nm(ward) + ": she can Plant the Staff for them at any range."); }
     });
+    G.units.forEach(function (u) { if (u.side === "pc" && hunterOf(u)) u.pet = { c: u.pos }; });
     G.units.forEach(function (u) { if (u.gp && u.gp.length) gtrig(u, "fightStart", null, {}); });
     sideOf("pc").forEach(function (u) { if ((hunts(u) || hunterOf(u)) && !u.quarry) autoQuarry(u); });
     sideOf("pc").forEach(function (u) { if (bowForm(u) && u.has["Fifteen Miles"]) { u.drawN = 1; log("pc", nm(u) + " comes to the fight with an arrow on the string: Hold 1 (Fifteen Miles)."); } });
@@ -6614,6 +6620,27 @@
     var q = foes.filter(function (f) { return f.kind !== "mob"; }).sort(function (a, b) { return b.T - a.T || b.HP - a.HP; })[0] || foes[0];
     nameQuarry(u, q);
   }
+  // ------------------------------------------------------------ the Hunter's beast
+  // u.pet: { c } the hex it's in. It isn't a unit: it has no HP, no turn and no side, so nothing
+  // that looks for targets, allies or bodies ever finds it. A foe can Press it for Flame.
+  function petOf(u) { return u && u.side === "pc" && u.pet && alive(u) ? u.pet : null; }
+  function pets() { return G.units.filter(petOf); }
+  function petAt(u, t) { return !!petOf(u) && !!t && u.pet.c === t.pos; }
+  function petZones(u) { return petOf(u) ? ZS().filter(function (z) { return z.i !== u.pet.c && dist(u.pet.c, z.i) <= 2; }).map(function (z) { return z.i; }) : []; }
+  function movePet(u, z) { u.pet.c = z; log("pc", nm(u) + "'s beast runs to " + esc(ZS()[z].name) + "."); }
+  // the computer sends it to the foe it's after, or as near as it gets
+  function petBest(u, t) {
+    if (petAt(u, t)) return null;
+    var zs = petZones(u).sort(function (a, b) { return dist(a, t.pos) - dist(b, t.pos); });
+    return zs.length && dist(zs[0], t.pos) < dist(u.pet.c, t.pos) ? zs[0] : null;
+  }
+  // whose beast this foe could Press
+  function petNear(f) { return pets().filter(function (u) { return Math.max(dist(f.pos, u.pet.c), alt(f)) <= f.reach; })[0]; }
+  function pressPet(f, u, tt) {
+    tt.pressed = true; tt.acts--;
+    log("foe", nm(f) + " Presses " + nm(u) + "'s beast: +2 Flame. Nothing hurts the beast.");
+    addFlame(f, 2);
+  }
   function hunterOf(u) { return u.tpl === "hunter" || !!u.custom && u.disc === "The Hunter"; }
   // a new Quarry; the breath stored for the old one is gone (Fierce Horse Soul)
   function nameQuarry(u, q) {
@@ -7023,6 +7050,21 @@
         var zs = ZS().filter(function (q) { return dist(u.pos, q.i) <= 1; }), z = trapZone(u, { r: 1 });
         if (u.ctrl === "me" && asks()) z = (await askModal(u, "Clan Trap", "Where?", zs.map(function (q) { return { label: q.name, text: bandName(dist(u.pos, q.i)) + " from you", v: q.i + 1 }; }))) - 1;
         setTrap(u, { r: 1 }, CLAN_TRAP, "Clan Trap", { dest: z });
+      } },
+    { id: "Move the Beast", group: "free", picker: "gzone", gzone: { x: "pet" }, show: function (u) { return !!petOf(u); },
+      avail: function () { return usedName("Move the Beast"); },
+      run: async function (u, t, o) {
+        var z = o && o.dest !== undefined ? o.dest : t && petBest(u, t);
+        if (z === null || z === undefined || petZones(u).indexOf(z) < 0) return;
+        T().used["Move the Beast"] = true;
+        movePet(u, z);
+      } },
+    { id: "Beast Strike", group: "attack", wager: true, show: function (u) { return !!petOf(u); },
+      avail: function (u, t) { return first(foeTarget(t, true), needAct(), strikeSlot(), petAt(u, t) ? "" : "your beast isn't at Close to it", wagerOk(u, t)); },
+      run: async function (u, t, o) {
+        T().struck = true; T().acts--;
+        G.petHit = { by: u.id, t: t.id };
+        try { await doHeroStrike(u, t, o.wager, Object.assign({ label: "Beast Strike" }, o)); } finally { G.petHit = null; }
       } },
     { id: "Free Trap", group: "free", show: function (u) { return !!u.gp && gtag(u, "prepFree"); },
       avail: function (u) { return u.roundFlags.prepFree ? "once a round" : ""; },
@@ -10595,6 +10637,7 @@
     if (!u.gp || !u.gp.length || !alive(u) || !t || !alive(t)) return;
     await aiClan(u, t);
     if (gtag(u, "prepFree")) await aiDo(u, "Free Trap", t);
+    if (petOf(u) && petBest(u, t) !== null) await aiDo(u, "Move the Beast", t);
     if (!alive(u) || !alive(t)) return;
     if (!T().moved && band(u, t) === 0 && !spunBands(u)) await aiDo(u, "Circle", t);
     if (T().freeRush && !bloodied(u)) { var fr = enemies(u).filter(function (f) { return !actionById("Free Rush").avail(u, f); })[0]; if (fr) await aiDo(u, "Free Rush", fr); }
@@ -10667,6 +10710,8 @@
       if (canStab(u, t) && S(u, "Concealed") && await aiDo(u, ownId("Backstab"), t, { wager: u.F })) continue;
       await aiFree(u, t);
       if (!alive(u) || G.over) break;
+      // the beast goes in where the Hunter can't reach
+      if (petAt(u, t) && band(u, t) > reachOf(u) && !T().struck && u.F >= Math.max(1, guardOf(t, u)) && await aiDo(u, "Beast Strike", t, { wager: u.F })) continue;
       if (wantsLoad(u, t)) await aiDo(u, "Load", t);
       if (!alive(t)) { t = nearestFoe(u); if (!t) break; }
       var g = guardOf(t, u);
@@ -11824,6 +11869,7 @@
       if (x.prayer && !f.once.prayer && !tt.pressed && !tt.struck) add({ id: "Prayer", label: "Prayer for Forgiveness", kind: "support", slot: "Whole turn", text: "Once a fight: +2 Flame and +1 Guard, and its turn ends." }, async function () { await foeOpen(f, tt); return "end"; });
       if (!tt.used["Guard Up"]) add({ id: "Guard Up", kind: "util", slot: "Action", text: "+2 Defense until its next turn." }, function () { foeGuardUp(f, tt); });
       if (!tt.used.Hide && !S(f, "Concealed") && hideSpot(f)) add({ id: "Hide", kind: "util", slot: "Action", text: "Concealed: attacks against it from Short or further take a curse, until it attacks." }, function () { foeHide(f, tt); });
+      if (!noPress && petNear(f)) add({ id: "Press the beast", kind: "util", slot: "Press", text: "+2 Flame. Nothing hurts the beast itself." }, function () { pressPet(f, petNear(f), tt); });
       if (!tt.used.Gather) add({ id: "Gather", kind: "util", slot: "Action", text: "+1 Flame." }, function () { foeGather(f, tt); });
       if (f.heldBy || f.holding) add({ id: "Break free", label: f.heldBy ? "Break free" : "Let go", kind: "util", slot: "Action", text: f.heldBy ? "Get out of the hold." : "Drop who it's holding." }, function () {
         var h = byId(f.heldBy || f.holding); tt.acts--;
@@ -12283,6 +12329,7 @@
     while (alive(f) && !G.over && tt.acts > 0 && hb++ < 3) {
       await foeBeat();
       if (!tt.used.Hide && worthHiding(f)) { foeHide(f, tt); continue; }
+      if (!pressed && petNear(f)) { pressed = true; pressPet(f, petNear(f), tt); continue; } // no hero to Press: the beast will do
       var coming = enemies(f).filter(function (h) { return !h.down && band(f, h) > f.reach && band(f, h) <= f.reach + 2; });
       if (!pressed && !tt.used.Ready && coming.length) {
         coming.sort(function (a, b) { return attackWorth(f, b, f.pos, 1) - attackWorth(f, a, f.pos, 1); });
@@ -12715,6 +12762,7 @@
   function jumpZones(u, n) { return ZS().filter(function (z) { return z.i !== u.pos && dist(u.pos, z.i) <= n; }).map(function (z) { return z.i; }); }
   function gzones(u, a, t, p) {
     var gx = a.gzone;
+    if (gx.x === "pet") return petZones(u);
     if (gx.x === "self") return zonesIn(u, gx.wn && p && p.spendWill ? gx.wn : gx.n).filter(function (z) { return z !== u.pos && !(gx.dark && !darkAt(u, z)); }); // a teleport
     if (gx.x !== "terrain") return zonesIn(u, gx.r);
     return groundPlans(u, gx, null, t).map(function (q) { return q.z; }).filter(function (z, i, all) { return all.indexOf(z) === i; });
@@ -12759,6 +12807,7 @@
         heroes().filter(function (b) { return alive(b) && b.has && b.has.Turf && onTurf({ pos: c }, b); }).map(function (b) { return '<span class="kp-feat kp-fi" title="' + esc(b.name + "'s turf (Turf)") + '">⚑</span>'; }).join("") + "</div>" +
         (mi ? '<span class="kp-mv' + (mi.cost === "Move" ? " kp-mv-plain" : "") + '"><b>' + esc(mi.cost) + "</b>" + mi.notes.map(function (n) { return "<i>" + n + "</i>"; }).join("") + "</span>" : "") +
         '<div class="kp-dzt">' +
+        pets().filter(function (u) { return u.pet.c === c; }).map(function (u) { return '<span class="kp-pet" style="--kp-pet:' + DICE.color(u) + '" title="' + esc(u.name + "'s beast: it has no HP and nothing can hurt it, but a foe can Press it for Flame.") + '"><span class="kp-av"><span class="kp-avi">' + (GAME.icon ? GAME.icon("hound") : "🐺") + '</span></span><span class="kp-tn">' + esc(u.name.split(" ")[0]) + "'s beast</span></span>"; }).join("") +
         G.units.filter(function (u) { return u.tpl === "white" && u.side === "pc" && alive(u) && u.shade && u.shade.c === c && u.pos !== c && haloLit(u, 3); }).map(function (u) { return '<span class="kp-shade" title="' + esc(u.name) + "'s shade: as an interrupt when attacked, " + esc(u.name) + ' can swap places with it."><span class="kp-av"><span class="kp-avi">' + face(u, initials(u.name)) + '</span></span><span class="kp-tn">' + esc(u.name) + "'s shade</span></span>"; }).join("") +
         us.filter(function (u) { return u.side === "pc"; }).map(token).join("") +
         us.filter(function (u) { return u.side === "foe"; }).map(token).join("") + "</div></div>");
@@ -12912,7 +12961,7 @@
     Disarm: "🔓", Hook: "🪝", Pull: "🧲", "Recover weapon": "🗡", "Command Matter": "🪨", Draw: "🏹", Judge: "⚖️", "Ease the string": "🕊️", "Swap with double": "🪞", "Mending Press": "🤲", "By hand": "📜", "Gem form": "💎", "Lent skin": "💎", "The Worldstone Whole": "💠",
     "Change Form": "🔄", "Free Rush": "⏩", "Petal move": "🌸", "Hold back": "🕊️", Subdue: "🤚", "Release breath": "🌬️", "Pay in blood": "🩸", "Drop the curse": "⛓️",
     "Show form": "🔥", "Fly up": "🔼", "Fly down": "🔽", "Fold form": "🐚", Drink: "🍶", Eat: "🍗", "Light the fire": "🔥", "Put the fire out": "🧯", "The Great Palm": "🖐️", "Empty Palm Vanquishes the Wicked": "💥", "The First Palm": "🖐️", "Killing blow": "👐", "The Head Leaves the Body": "👐", "The Ancient Form": "👁️", "Yebn Bal Pura's Last Purity": "🧿",
-    Glide: "🦇", "Put Out the Lights": "🌑", "Throw a Voice": "🦊", "The Dead Call": "👻", "Clan Trap": "🦂", Trap: "🪤", "Free Trap": "🪤", "Drive the Prey": "🐺", "The Thirteenth School": "🗡️"
+    Glide: "🦇", "Put Out the Lights": "🌑", "Throw a Voice": "🦊", "The Dead Call": "👻", "Clan Trap": "🦂", Trap: "🪤", "Free Trap": "🪤", "Move the Beast": "🐾", "Beast Strike": "🐺", "Drive the Prey": "🐺", "The Thirteenth School": "🗡️"
   };
   var KICON = { attack: "⚔️", gambit: "🎲", support: "✚", move: "👣", util: "⚙️", sig: "✦" };
   function iconOf(a) { return ICONS[a.id] || KICON[kindOf(a)] || "•"; }
@@ -13386,7 +13435,7 @@
     }
     if (a.picker === "gzone") {
       var gx = a.gzone, zl = gzones(u, a, t, p);
-      if (p.dest === undefined || zl.indexOf(p.dest) < 0) p.dest = gx.x === "self" ? (t && zl.indexOf(t.pos) >= 0 ? t.pos : zl[0]) : gx.x === "ward" ? (t && zl.indexOf(t.pos) >= 0 ? t.pos : u.pos) : gx.x === "terrain" ? zl[0] : trapZone(u, gx, null);
+      if (p.dest === undefined || zl.indexOf(p.dest) < 0) p.dest = gx.x === "pet" ? (t && petBest(u, t) !== null ? petBest(u, t) : zl[0]) : gx.x === "self" ? (t && zl.indexOf(t.pos) >= 0 ? t.pos : zl[0]) : gx.x === "ward" ? (t && zl.indexOf(t.pos) >= 0 ? t.pos : u.pos) : gx.x === "terrain" ? zl[0] : trapZone(u, gx, null);
       out += '<div class="kp-row">' +
         zl.map(function (z) { return '<button type="button" class="kp-btn kp-sm' + (p.dest === z ? " kp-on" : "") + '" data-dest="' + z + '">' + esc(ZS()[z].name) + "</button>"; }).join("") + "</div>";
       if (gx.x === "terrain") {
@@ -14843,6 +14892,7 @@
   function wayOf(a, t, kind, o) {
     var foe = a.side === "foe" ? foeAttacks(a.key).text : "", has = (a.atags || []).join() || (HEROES[a.key] || {}).gear || foe; // a quick-start hero has only the words on their sheet
     var is = function (re) { return re.test(has); }, far = band(a, t) >= 1;
+    if (beastly(a, t)) return "claw";
     if (o && o.art || isSorcery(a, kind, o)) return "magic";
     if (is(/\bGun\b/) && (far || has === "Gun")) return "gun";
     if (is(/\bBow\b/)) return "bow";

@@ -191,7 +191,8 @@ A counter-fighter.
 A trapper who hunts with a beast.
 
 - **Core trait, *Quarry***: At the start of a fight, mark one foe as your Quarry. Its Guard counts as 2 lower against your Strikes. When it falls, you can spend an action to mark a new one.
-- *Your beast*: a hound, a hawk or something stranger hunts with you. It has no turn, HP or place on the map of its own, and no foe can target it.
+- *Your beast*: a hound, a hawk or something stranger hunts with you. It has its own place on the map, but no HP and no actions of its own. Once a turn, you can move it up to two bands for free. Nothing can hurt it, though a foe can Press it for Flame.
+- ***Beast Strike*** · Action: Your beast Strikes a foe at Close to it, wherever you are. It uses your numbers, and you pay the wager.
 - **Halo active, *Who Hunts Who?***: Your Quarry's Strikes against you take a curse.
 - **Signature, *Nowhere Left*** · Action: Until the end of your next turn, your Quarry is Immobile and can't use interrupts.
 
