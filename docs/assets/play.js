@@ -3650,7 +3650,10 @@
         // Parting Cut, trained: up to your Tier more in the wager, for free
         var fw = c.freeW ? gv(c.freeW, p) : 0, cutR = await strike(p, u, p.F, { label: c.src, dmg: fw });
         if (cutR && cutR.hit) (c.onHit || []).forEach(function (e) { if (e.e === "stSrc") gIntSt(u, e.st, p, c); });
-        if (alive(u)) setCell(u, back);
+        if (alive(u) && c.halt && cutR && cutR.hit) {
+          setCell(u, from0.c); if (from0.alt) u.alt = from0.alt; else delete u.alt;
+          log("pc", nm(u) + "'s move is cancelled (" + esc(c.src) + ").");
+        } else if (alive(u)) setCell(u, back);
       } else if (x.e === "follow") { setCell(p, u.pos); log("pc", nm(p) + " follows " + nm(u) + " to Close."); }
       else if (x.e === "stSrc") gIntSt(u, x.st, p, c);
       else if (x.e === "hook") {
@@ -9759,9 +9762,20 @@
   var WORST = ["Stunned", "Sealed", "Weakened", "Dazed", "Immobile", "Blinded", "Pacified", "Vulnerable", "Exposed", "Poisoned", "Prone", "Hatred"];
   function badOn(u) { return WORST.filter(function (s) { return S(u, s); }); }
   async function severSelf(u, x, name) {
-    var on = badOn(u);
-    if (!x.all && on.length > 1) {
-      var pick = u.ctrl === "me" && asks() ? await askModal(u, name, "Which one does " + nm(u) + " end?", on.map(function (s) { return { label: s, text: STATUS[s] || "", v: s }; })) : on[0];
+    var on = badOn(u), ask = u.ctrl === "me" && asks();
+    if (x.all && ask && Object.keys(u.st).length > 1) {
+      // every one they choose: all the harmful ones at once, or one by one, good ones too
+      var bad = on, left = bad.concat(Object.keys(u.st).filter(function (s) { return bad.indexOf(s) < 0; })); on = [];
+      while (left.length) {
+        var opts = left.map(function (s) { return { label: s, text: STATUS[s] || "", v: s }; });
+        opts = on.length ? opts.concat({ label: "That's all", v: "" }) : (bad.length > 1 ? [{ label: "All the harmful ones", text: bad.join(", "), v: "bad" }] : []).concat(opts);
+        var one = await askModal(u, name, on.length ? "Ending " + on.join(", ") + ". What else does " + nm(u) + " end?" : "What does " + nm(u) + " end? Pick as many as you like.", opts);
+        if (one === "bad") on = bad.slice(); else if (one) on.push(one);
+        if (!one || one === "bad" && left.length === bad.length) break;
+        left = left.filter(function (s) { return on.indexOf(s) < 0; });
+      }
+    } else if (!x.all && on.length > 1) {
+      var pick = ask ? await askModal(u, name, "Which one does " + nm(u) + " end?", on.map(function (s) { return { label: s, text: STATUS[s] || "", v: s }; })) : on[0];
       on = [pick || on[0]];
     }
     if (!on.length) return;

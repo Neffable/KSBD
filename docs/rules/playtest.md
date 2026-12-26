@@ -1236,6 +1236,8 @@ Party win rate with each Discipline in the Edge seat, over the Hard and Deadly f
 
 **Read the Line is about one foe** (December 2026). The boon is for your next Strike this turn against the foe you Pressed, not against anyone, and it doesn't stack. With its first talent, if you don't Strike, you keep it against that foe until the end of your next turn. The Cutter wins 73% with the old text, the new text and the new talent alike (600 each), because the simulated Cutter nearly always Strikes the foe it Pressed, in the same turn. `TUNE=read_line=any` goes back.
 
+**Parting Cut and Sever** (December 2026). *Parting Cut*'s second talent now cancels the foe's move on a hit, so it's Immobile on the hex it was leaving. In play mode it used to finish its step first. *Sever*'s mastery lets you choose which effects end. The mock fights use neither ability, so there are no win rates for them.
+
 **The Duellist's list** (December 2026). *Next Challenger* can be taken from Tier I, *Parry* is only +3 Defense against one attack, and *Second Intention* (keep all your Flame when a Strike misses) is gone. The Duellist wins 78% of the Hard and Deadly fights (600 each), where it won 83%. Nearly all of that is *Second Intention*: a missed Strike now costs its Flame, as it does for everyone else. *Parry* and *Riposte* are separate interrupts again, so doing both takes *Parry*'s mastery or two rounds, which makes no difference to the win rate. `TUNE=duel=old` goes back to the old list.
 
 `TUNE=one_cut=fight,knife=drop,challenge_curse=True,edge_picks=False,duel=old` goes back to the old text, and `TUNE=one_cut=round_one` tries +1 each round.
