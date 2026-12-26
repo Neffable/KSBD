@@ -292,7 +292,7 @@ ATK_OK = {"weight", "fist", "flat", "halo6", "take", "kind", "tp", "n", "close",
           "asTier1", "asDrawn", "hitMove", "proneDmg", "knives", "crashHaz", "unleash", "like", "drink", "water", "lit", "pullIn",
           "sleep", "eachFoe", "stopHeart", "noHeal", "vert", "vertClear", "ram",
           "sprintIn", "farBoon",  # Lunge
-          "anyDir", "snarl"}  # Drive the Prey, Snarl
+          "anyDir"}  # Drive the Prey
 FOE_OK = {"x", "r", "st", "push", "pull", "hatred", "dmg", "need", "hazDmg", "noInt", "at", "rng", "pierce", "curse", "hazx2", "opt",
           "turns", "drain", "if", "pre", "law", "learn", "contest", "brk", "term", "out", "sunder", "dust", "cow", "unbind",
           "unhide", "turncoat", "puppet", "clearDebt", "path", "perFoe"}

@@ -1343,7 +1343,7 @@
       origin: "Human", path: "Art", discipline: "White Hand", abilities: ["Blink Strike", "Fold Away", "Haste"],
       nodes: {}, words: ["Space", "Cut", "Bind", "Turn", "Self"], attributes: { Might: 1, Grace: 2, Wits: 3, Presence: 1, Guile: 3, Resolve: 2 }, specialties: [["Study", "forbidden texts"], ["Sneak", "slipping through crowds"]], weapon: { name: "Knife", size: "Light", tags: ["Concealable"] }, armour: "None",
       actions: { Study: 3, Sense: 2, Sneak: 1 }, merits: { Contacts: 1, Resources: 1 }, creed: "Atru Mystic", convictions: ["Every secret has a price", "My master's library", "Time is mine"] },
-    { title: "Goblin shadow hunter", pitch: "A goblin assassin who smells fear, picks one quarry and never lets it go.",
+    { title: "Goblin shadow hunter", pitch: "A goblin trapper who smells fear, and whose beast runs down what gets away.",
       origin: "Servant", people: "Goblin", path: "Edge", discipline: "The Hunter", abilities: ["Trap", "Bring It Down"],
       nodes: { "The Shadow Arts": ["root", "Panther Silence", "Lizard Skin", "Coated Edge"] }, clan: "Panther", attributes: { Might: 1, Grace: 3, Wits: 2, Presence: 1, Guile: 3, Resolve: 2 }, specialties: [["Sense", "smelling fear"], ["Sneak", "rooftops"]], weapon: { name: "Throwing knives", size: "Light", tags: ["Thrown", "Concealable"] }, armour: "Light",
       actions: { Sneak: 3, Sense: 2, Sway: 1 }, merits: { Contacts: 2 }, creed: "Royalty", convictions: ["My guild", "The contract is sacred", "No witnesses"] }
@@ -2112,7 +2112,7 @@
     function grp(title, hint, list, full) {
       if (!list.length) return "";
       return '<div class="kc-turn-g"><h4>' + esc(title) + (hint ? " <span>" + esc(hint) + "</span>" : "") + "</h4><ul>" + list.map(function (it) {
-        return "<li><b>" + esc(it.name) + "</b>" + slotBadge(it) + (full && it.text ? " " + esc(short(it.text, 110)) : "") + "</li>";
+        return "<li><b>" + esc(it.name) + "</b>" + slotBadge(it) + (full && it.text ? " " + esc(short(it.text, coreItem(it) ? 400 : 110)) : "") + "</li>";
       }).join("") + "</ul></div>";
     }
     h += grp("At the start of a fight", "", tp.opening, true);
@@ -2232,6 +2232,7 @@
     // A power's text, plus the upgrades of it the character has awakened.
     return p.text + ownedRelicPowers().filter(function (u) { return u.upgrades === p.name; }).map(function (u) { return " + " + u.name + ": " + u.text; }).join("");
   }
+  function coreItem(it) { return /^Core trait/.test(it.sub || ""); } // shown in full: the Hunter's holds two actions
   function short(text, n) { n = n || 150; return text.length > n ? text.slice(0, n - 1).replace(/\s+\S*$/, "") + "…" : text; }
 
 
@@ -2489,7 +2490,7 @@
     function tgrp(title, hint, list, ticks) {
       if (!list.length) return "";
       return "<h4>" + esc(title) + (hint ? ' <span class="hint">' + esc(hint) + "</span>" : "") + "</h4>" + list.map(function (it) {
-        return '<div class="rc">' + (ticks ? '<span class="box"></span> ' : "") + "<b>" + esc(it.name) + "</b>" + (it.slot ? ' <span class="sl">' + esc(it.slot) + "</span>" : "") + (it.sub ? ' <span class="rs">' + esc(it.sub) + "</span>" : "") + (it.text ? " " + esc(short(it.text, 220)) : "") + "</div>";
+        return '<div class="rc">' + (ticks ? '<span class="box"></span> ' : "") + "<b>" + esc(it.name) + "</b>" + (it.slot ? ' <span class="sl">' + esc(it.slot) + "</span>" : "") + (it.sub ? ' <span class="rs">' + esc(it.sub) + "</span>" : "") + (it.text ? " " + esc(short(it.text, coreItem(it) ? 400 : 220)) : "") + "</div>";
       }).join("");
     }
     h += '<section class="page ref-page turn-page"><header class="sheet-head small"><div class="title">Your turn</div><div class="subtitle">what this build does, in the order you need it</div></header><div class="cols">';

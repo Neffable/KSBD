@@ -284,13 +284,14 @@ SAID = {
     "Press two foes within Short": [A(kind="press", many=2, reach=1)],
     # the beast itself, and Beast Strike, are in play.js (u.pet, petStrike)
     "Your own Strikes get +1 Edge against foes at Close to your beast": [P("edge", n=1, on="strike", **iff("tPet", "!petStrike"))],
-    "You and your beast each Press a foe at Close to it, and you gain the Flame from both": [A(kind="press", snarl=1, **iff("tPet"))],
+    "A foe your beast Presses takes a curse on its next attack": [tag("petCurse")],
     "Beast Strikes get +1 boon against Immobile foes": [P("boon", n=1, on="strike", **iff("petStrike", "tSt:Immobile"))],
     "Strike one foe": [A(kind="strike")],
     "If it hits, up to two other foes in the same band or in a line within range each take damage equal to your Edge, if the same roll also meets their Defense": [A(alsoMax=2)],
     "Armor doesn't reduce it": NOTE,
     "End one status or other ongoing effect on yourself": [me("clear")],
-    "Your beast holds a foe at Close to it, which can't Sprint or Withdraw until the end of its next turn": [A(kind="gambit", reach=9, st=["Hamstrung"], **iff("tPet"))],
+    "Your beast drags a foe at Close to it to the ground": [A(kind="gambit", reach=9, st=["Prone"], **iff("tPet"))],
+    "It's knocked Prone": NOTE,  # Bring It Down: said with the drag above
     "Push a foe at Close to your beast one band, in any direction you choose": [A(kind="gambit", reach=9, push=1, anyDir=1, **iff("tPet"))],
     "The target is Dazed and can't use interrupts": [A(kind="gambit", st=["Dazed"], noInt=1, reach=1)],
     "The target is Dazed and can't use interrupts, and it acts last next round": [A(kind="gambit", st=["Dazed"], noInt=1, last=1, reach=1)],
@@ -1263,16 +1264,16 @@ TALENTS = {
         "You get +1 Defense against those foes": [P("def", n=1, **iff("tPet"))],
         "+2 Edge instead": [prider("Pack Tactics", set={"n": 2})]},
     "Snarl": {
-        "Your beast's Press lowers Guard by 1 more": [rider("Snarl", set={"petGuard": 1})],
-        "Your beast can Press a different foe at Close to it": [rider("Snarl", set={"petOther": 1})],
-        "The foe your beast Presses also takes a curse on its next attack": [rider("Snarl", set={"petCurse": 1})]},
+        "Your beast's Press lowers Guard by 1 more": [tag("petGuard")],
+        "The foe also can't use interrupts until your next turn": [tag("petHush")],
+        "Your beast can Press two foes at Close to it": [tag("petTwo")]},
     "Harry": {
         "If the attack misses, gain 1 Flame": [irider("Harry", miss=[dict(e="flame", n=1)])],
         "The attack takes two curses instead of one": [irider("Harry", setDo={"curse": {"n": 2}})],
         "Once a round, it doesn't use your interrupt": [irider("Harry", set={"free": "round"})]},
     "Bring It Down": {
         "It's also Exposed": [rider("Bring It Down", st=["Exposed"])],
-        "It's also knocked Prone": [rider("Bring It Down", st=["Prone"])]},
+        "It's also Immobile until the end of its next turn": [rider("Bring It Down", st=["Immobile"])]},
     "Vigor Wash": {
         "Each ally also clears one status": [frider("Vigor Wash", on="give", also="clear")],
         "The vigor equals twice your Tier": [frider("Vigor Wash", on="give", set={"n": "2T"})]},
