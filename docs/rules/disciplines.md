@@ -27,7 +27,7 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 - **Rung 2 (Tier II):** the core trait's upgrade, and one more ability. Edge's core traits have no upgrade of their own. Some Edge abilities improve them instead. You can't take the ones marked *(from rung 2)* before Tier II.
 - **Rung 3 (Tier III):** the Halo active's upgrade, and one more ability. The Cutter's Halo active has no upgrade.
 - **Rung 4 (Tier IV):** one ability's **mastery**, and one more ability.
-- **Rung 5 (Tier V):** the Signature's **Ultimate**, and one more ability.
+- **Rung 5 (Tier V):** the Signature's **Ultimate**, and one more ability. The Cutter's Signature has no Ultimate.
 - Each ability has **two talents**; pick one when you take it. You can buy the other talent for 3 XP.
 - An active names the [turn slot](combat.md#turn-slots) it spends in its Type (*Active · Strike*); gambits are Strikes and interrupts use your interrupt. A Signature, and a core trait or Halo active you use rather than one that is always on, carries the tag after its name.
 - More abilities from the list cost 3 XP each (see [Experience and trees](trees.md#experience-growing-between-tiers)). Actives and gambits take a loadout slot; passives and interrupts don't (you still use only one interrupt a round).
@@ -132,7 +132,7 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 
 - **Core trait, *One Cut***: Your first Strike each round gets +Tier Edge.
 - **Halo active, *Hair-Fine Edge***: Your Strikes ignore 1 Armor.
-- **Signature, *Bladeless Cut*** · Strike: A Strike at any foe in sight, with or without a sword. It can't be clashed, and it always gets *One Cut*'s bonus. *Rung 5 Ultimate: cut every foe in sight, each at your full wager.*
+- **Signature, *Final Slash*** · Strike: A Strike that can't be clashed and always gets *One Cut*'s bonus. If it hits, it's a crit.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |

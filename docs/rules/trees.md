@@ -102,7 +102,7 @@ A Discipline isn't a tree. It's a ladder that climbs on its own as you gain Tier
 | 2 | II | The core trait gains its upgraded form; +1 ability |
 | 3 | III | The Halo active effect gains its upgraded form; +1 ability |
 | 4 | IV | A mastery on one Discipline ability; +1 ability |
-| 5 | V | The Signature gains its **Ultimate** form; +1 ability |
+| 5 | V | The Signature gains its **Ultimate** form (the Cutter's has none); +1 ability |
 
 Each Discipline ability has two talents and you pick one. Abilities beyond the ladder's free ones cost XP. A Discipline list has eight abilities (the Duellist's has ten), so even at Tier V a character has made real choices inside it. The full lists are on [Disciplines](disciplines.md).
 

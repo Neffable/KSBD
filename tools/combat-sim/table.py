@@ -137,7 +137,8 @@ TUNE = dict(
     challenge_curse=False,     # Challenge also curses the foe's attacks on anyone else (before: True)
     edge_picks=True,           # the Hunter's and Duellist's rung-2 upgrades are abilities to pick (before: False, free at rung 2)
     hair_fine='now',           # the Cutter's Hair-Fine Edge ignores 1 Armor (before: 'old', 2 from Tier III, and Strikes reach Short, or Medium from Tier III; 'armor', that without the reach)
-    bladeless_armor=False,     # the Cutter's Signature, Bladeless Cut, ignores Armor (before: True)
+    final_slash='crit',        # the Cutter's Signature, Final Slash: a Strike in reach, and a hit is a crit (tried: 'plain', no crit; before: 'bladeless', Bladeless Cut, at any foe in sight, no crit, and every foe at Tier V)
+    bladeless_armor=False,     # with 'bladeless': the Cutter's Signature, Bladeless Cut, ignores Armor (before: True)
     sig_halo='after',          # a Signature lowers Halo once it's finished (before: 'before', as it starts)
     duel='now',                # the Duellist's list: Next Challenger from Tier I, Parry without a free Riposte, no Second Intention (before: 'old'; one step at a time: 'parry', only the Parry change, and 'intent', only Second Intention gone)
     through_many='',           # build: the Cutter takes Through Many in place of Parting Cut, with the text now ('edge') or before ('auto', the others are hit without a check; 'split')
@@ -1959,7 +1960,7 @@ class Fight:
         if getattr(a, 'slip_from', None) is t:
             boons += 1  # Slip Away, talent A
             a.slip_from = None
-        if label == 'Bladeless Cut' and TUNE['edge_review']:
+        if label in ('Final Slash', 'Bladeless Cut') and TUNE['edge_review']:
             no_clash = True
         if a.side == 'pc' and a.disc == 'The Hunter' and a.halo >= 3 and a.quarry is t:
             boons += 1  # Shadow-Step: in at Close from an angle it didn't expect
@@ -2135,7 +2136,7 @@ class Fight:
         if t.side == 'pc':
             t.parrying = False
         crit_at = 18 if (a.has('Mark the Throat') and a.unseen) else 20
-        crit = r >= crit_at
+        crit = r >= crit_at or (label == 'Final Slash' and TUNE['final_slash'] == 'crit')
         self.school_hit(a, t)
         if a.disc == 'Duellist' and getattr(a, 'challenged', None) is t and t.bloodied() and not TUNE['one_mechanic']:
             crit = True  # Duellist's Finishing Blow
@@ -2244,7 +2245,7 @@ class Fight:
     def pc_strike_mods(self, a, t, d, pen, notes, declare, wager, label, both, crit):
         # Discipline cores and finishing blows
         extra = label in EXTRA_STRIKES and self.R['outliers'] == 'fixed'  # extra Strikes don't repeat riders
-        always = label == 'Bladeless Cut' and TUNE['edge_review']
+        always = label in ('Final Slash', 'Bladeless Cut') and TUNE['edge_review']
         if TUNE['one_cut'] in ('round', 'round_one'):
             cut = a.first_cut_now or always
         else:
@@ -2828,6 +2829,10 @@ class Fight:
         es = self.enemies(u)
         if not es:
             return False
+        if u.disc == 'Cutter' and TUNE['final_slash'] != 'bladeless':
+            t = self.pick_target(u)
+            if t is None or band(u, t) > u.reach:
+                return False
         low = 5 if u.halo >= 10 and self.R['signature_halo'] < 10 else 0
         if TUNE['sig_halo'] == 'before':
             u.halo = low
@@ -2845,7 +2850,9 @@ class Fight:
         t = self.pick_target(u)
         self.L(f'    ** {u.name} burns golden: Signature! **')
         d = u.disc
-        if d == 'Cutter':
+        if d == 'Cutter' and TUNE['final_slash'] != 'bladeless':
+            self.strike(u, t, wager=u.F, label='Final Slash', exposed=False)
+        elif d == 'Cutter':
             targets = es if ult else [t]
             w = u.F
             for x in targets:

@@ -2430,7 +2430,7 @@
     of.adv.forEach(function (a) { h += F(6, a.name, "Advantage"); });
     h += F(6, of.halo.name, "Passive Halo effect") + "<h4>Nature</h4>" + '<p class="fill">' + esc(nat.name + (S.fated && S.destiny ? ": my destiny is to " + S.destiny : "")) + "</p></div>";
     h += '<div class="panel"><h4>Discipline ladder</h4><div class="ladder">';
-    var rungs = [["I", "Core trait", d.core.name], ["II", d.core.upgrade ? "Trait upgrade" : "Ability", d.core.upgrade ? d.core.name + "+" : ""], ["III", d.halo.upgrade ? "Halo upgrade" : "Ability", d.halo.upgrade ? d.halo.name + "+" : ""], ["IV", "Mastery", S.mastery], ["V", "Ultimate", d.signature.name + " Ultimate"]];
+    var rungs = [["I", "Core trait", d.core.name], ["II", d.core.upgrade ? "Trait upgrade" : "Ability", d.core.upgrade ? d.core.name + "+" : ""], ["III", d.halo.upgrade ? "Halo upgrade" : "Ability", d.halo.upgrade ? d.halo.name + "+" : ""], ["IV", "Mastery", S.mastery], ["V", d.signature.upgrade ? "Ultimate" : "Ability", d.signature.upgrade ? d.signature.name + " Ultimate" : ""]];
     rungs.forEach(function (r, i) {
       h += '<div class="rung"><span class="box' + (S.tier > i ? " x" : "") + '"></span><b>' + r[0] + "</b> " + r[1] + " " + L(S.tier > i ? r[2] : "") + "</div>";
     });
