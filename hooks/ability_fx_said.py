@@ -279,6 +279,7 @@ SAID = {
     # Quarry and its rung-2 picks are in play.js (nameQuarry, quarryPaid, strikeBlow)
     "Your Strikes against your Quarry get +1 Edge, and it can't hide from you": NOTE,
     "When your Quarry falls, mark a new one at once, for free": NOTE,
+    "End one status or other ongoing effect on yourself": [me("clear")],
     "The Quarry is Immobile and Exposed": [A(kind="gambit", st=["Immobile", "Exposed"], **iff("tQuarry"))],
     "The target is Dazed and can't use interrupts": [A(kind="gambit", st=["Dazed"], noInt=1, reach=1)],
     "The target is Dazed and can't use interrupts, and it acts last next round": [A(kind="gambit", st=["Dazed"], noInt=1, last=1, reach=1)],
@@ -1156,8 +1157,8 @@ TALENTS = {
         "On a hit the foe is also Immobile": [irider("Parting Cut", onHit=[dict(e="stSrc", st=["Immobile"])])],
         "It doesn't use your interrupt": [irider("Parting Cut", set={"free": "always"})]},
     "Sever": {
-        "A summoned creature it hits is destroyed outright": NOTE,
-        "It ends every ongoing effect on the target": [rider("Sever", dispelAll=1)]},
+        "That effect can't be put on you again until the end of the next round": [frider("Sever", on="self:clear", set={"hold": 1})],
+        "It ends every ongoing effect on you": [frider("Sever", on="self:clear", set={"all": 1})]},
     "Still Mind": {
         "You also can't be Pacified": [P("immune", st=["Pacified"])],
         "Gain 1 Flame whenever a foe tries to Daze you": [tag("dazeFlame")],
