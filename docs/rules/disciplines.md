@@ -153,12 +153,12 @@ A swordsman of single, perfect cuts.
 *a stealth killer of the Shades.* A stealth killer who steps between shadows and strikes the distracted.
 
 - **Core trait, *Finishing Blow***: Your Strikes get +2 Edge against a foe at half HP or less (for a mob, half its bodies or fewer).
-- **Halo active, *Smokeless Dark***: Once a turn, you can [Hide](combat.md#holding-back) for free.
+- **Halo active, *Smokeless Dark***: For you, any hex with a foe in it has Concealment.
 - **Signature, *Knife in the Dark*** · Strike: Become Concealed, then Strike every foe within Short with one wager and one roll, ignoring Guard. Each foe it hits takes the full damage. You stay Concealed afterwards.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
-| **Backstab** | Active · Strike | A Strike with +Tier Edge made while you're Concealed. | It also ignores Armor | You stay Concealed after the Strike | Add twice your Tier to Edge instead |
+| **Backstab** | Active · Strike | A Strike with +Tier Edge made while you're Concealed. | The foe can't use interrupts against it | If it drops the foe, you stay Concealed | Add twice your Tier to Edge instead |
 | **Shade-Step** | Active · Action | Teleport up to two bands to a Concealment hex you can see. | You're Concealed when you arrive | Your next Strike this turn gets +1 boon | Once a turn, when you drop a foe, you can Shade-Step for free |
 | **Smoke Bomb** | Active · Free | Once a fight, a hex within Short gains Concealment until the end of the fight. | If you're in the hex, you become Concealed at once | Foes in the hex when it lands are Blinded until the end of their next turn | Use it twice a fight |
 | **Poisoned Knife** | Passive | Once a round, when a Strike of yours deals damage to a target, you can make it Poisoned. | Your poison deals +Tier damage | A foe you poison takes a curse on its next attack | The poison lasts until the fight ends and can't be purged |

@@ -114,7 +114,9 @@ TUNE = dict(
     challenge2=False,          # Challenge's rung 2: a new Challenge when the first foe falls (before: True, +2 to each)
     concealed_from=1,          # Concealed curses attacks from this many bands away: 1, Short (before: 2, Medium)
     edge_halo3=False,          # the Shadeside Knife's Smokeless Dark gives +1 Defense while Concealed from Tier III (before: True)
-    smokeless='bomb',          # the Shadeside Knife's Smokeless Dark is a free Hide once a turn, which needs Concealment to stand in: only a Smoke 'bomb' makes any here (tried: 'none', without the bomb, 'any': it works in any band; before: 'both', Concealed at the start and end of each turn)
+    smokeless='foe',           # the Shadeside Knife's Smokeless Dark: for it, a band with a 'foe' in it has Concealment, and Hide is an action (tried: 'smoke', only its Smoke Bomb does; before: 'bomb', Hide is free once a turn; 'any', free and in any band; 'none', free with nowhere to hide; 'both', Concealed at the start and end of each turn)
+    stab_first=True,           # policy: a Concealed Knife with the Flame for it uses Backstab before it Presses
+    knife_hides=3,             # policy: it Hides in place of a Press, for a Backstab, from this Tier (6: never)
     smokeless_use='strike',    # policy, with 'any': Hide just before a 'strike', or save it for the 'end' of the turn
     knife_end=True,            # with 'both', Smokeless Dark also hides the Knife at the end of its turn (before: start only)
     fade_after=False,          # policy: Shadeside Knife Fades after a Press to set up next turn's Backstab
@@ -141,6 +143,7 @@ TUNE = dict(
     press_unhides=True,        # a hero's Press ends Concealed, as any attack does (before: False, the mock heroes stayed Concealed)
     throat=19,                 # Mark the Throat: crits on this or more while Concealed (before: 18)
     knife_poison='round',      # Poisoned Knife: one foe a 'round', when a Strike deals damage (before: 'hit', every Strike that hits)
+    backstab='noint',          # Backstab's talent: A, the foe can't use interrupts against it, so it can't clash (tried: 'stay', talent B, Concealed if the foe drops; before: 'armor', it ignores Armor)
     knife_blind=False,         # Backstab and Mark the Throat also work on a Blinded foe (before: True)
     knife_sig='full',          # Knife in the Dark: one wager and one roll against every foe within Short, full damage to each, and the Knife stays Concealed (tried: 'others_half', half damage to all but one; before: 'split', the wager split between them, a roll each)
     knife_fade=False,          # the Knife has Fade, an action to become Concealed and move one band (before: True)
@@ -457,7 +460,7 @@ def edge_ladder(u, T):
         order = ['Backstab', 'Fade', 'Slip Away', 'Poisoned Knife', 'Mark the Throat', 'Many Knives']
         if not TUNE['knife_fade']:
             order[1] = 'Smoke Bomb'
-        if TUNE['smokeless'] != 'bomb':
+        if TUNE['smokeless'] not in ('bomb', 'foe', 'smoke'):
             order.pop(1)
     else:
         order = ['Draw and Cut', 'Through Many' if TUNE['through_many'] else 'Parting Cut', 'Read the Line', 'Cut the Arrow', 'Still Mind']
@@ -3304,7 +3307,10 @@ class Fight:
                     struck = True
                     acts -= 1
                     continue
-            if want_strike and self.clash_risk(u, t, u.F):
+            # a hidden Knife with the Flame for it stabs first and Presses after: a Press would end Concealed
+            stab = can_strike and TUNE['stab_first'] and u.S('Concealed') and 'Backstab' in u.loadout and u.F >= g
+            want_strike = want_strike or stab
+            if want_strike and not (stab and u.has('Backstab A') and TUNE['backstab'] == 'noint') and self.clash_risk(u, t, u.F):
                 want_strike = False if not pressed else want_strike
             if want_strike and pressed and self.draw_ready(u) and acts >= 1:
                 want_strike = False  # Draw and Cut below: one more Press before the same Strike
@@ -3623,7 +3629,10 @@ class Fight:
         if 'Backstab' in u.loadout and (u.S('Concealed') or (TUNE['knife_blind'] and t.S('Blinded'))):
             use(u, 'Backstab')
             self.strike(u, t, label='Backstab', edge=u.T * (2 if u.has('Backstab mastery') else 1),
-                        ignore_armor=u.has('Backstab A'), declare=dec)
+                        ignore_armor=u.has('Backstab A') and TUNE['backstab'] == 'armor', no_clash=u.has('Backstab A') and TUNE['backstab'] == 'noint',
+                        declare=dec)
+            if TUNE['backstab'] == 'stay' and not t.alive() and u.alive():
+                u.st['Concealed'] = 99
             return
         if u.disc == 'Red Hand' and not u.S('Sealed'):
             if u.has('Stone Fist mastery') and len([e for e in self.enemies(u) if at_close(e, t)]) >= 2:
@@ -4176,6 +4185,13 @@ class Fight:
                 self.add_flame(u, 1)
             use(u, 'Fade')
             self.L(f'    {u.name} fades into the dark.')
+            return True
+        if u.disc == 'Shadeside Knife' and TUNE['smokeless'] in ('foe', 'smoke') and u.T >= int(TUNE['knife_hides']) and 'Backstab' in u.loadout \
+                and not u.S('Concealed') and not struck and acts >= 2 and u.F >= max(1, g) and band(u, t) <= max(u.reach, 0) \
+                and (TUNE['smokeless'] == 'foe' and u.halo >= 3 and any(e.pos == u.pos for e in self.enemies(u)) or self.in_smoke(u)):
+            u.st['Concealed'] = 99
+            use(u, 'Hide')
+            self.L(f'    {u.name} Hides.')
             return True
         if TUNE['fade_after'] and 'Fade' in u.loadout and not u.S('Concealed') and pressed and not struck and u.F < g:
             u.st['Concealed'] = 99

@@ -1274,7 +1274,7 @@ The mock Duellist uses it whenever the Flame allows, and that costs more than it
 
 **The Duellist's list** (December 2026). *Next Challenger* can be taken from Tier I, *Parry* is only +3 Defense against one attack, and *Second Intention* (keep all your Flame when a Strike misses) is gone. The Duellist wins 78% of the Hard and Deadly fights (600 each), where it won 83%. Nearly all of that is *Second Intention*: a missed Strike now costs its Flame, as it does for everyone else. *Parry* and *Riposte* are separate interrupts again, so doing both takes *Parry*'s mastery or two rounds, which makes no difference to the win rate. `TUNE=duel=old` goes back to the old list.
 
-**The Shadeside Knife, reviewed** (December 2026). It now depends on Concealment. *Smokeless Dark* is a free *Hide* once a turn, *Shade-Step* is an action that lands in Concealment, and *Backstab* and *Mark the Throat* only ask whether you're Concealed. *Smoke Bomb* makes a place to hide, and *Fade* and *Whisper Network* are gone. *Knife in the Dark* is one wager and one roll against every foe within Short.
+**The Shadeside Knife, reviewed** (December 2026). It now depends on Concealment. *Smokeless Dark* gave a free *Hide* once a turn (since changed, below), *Shade-Step* is an action that lands in Concealment, and *Backstab* and *Mark the Throat* only ask whether you're Concealed. *Smoke Bomb* makes a place to hide, and *Fade* and *Whisper Network* are gone. *Knife in the Dark* is one wager and one roll against every foe within Short.
 
 | Over the Hard and Deadly fights (600 each) | Knife wins |
 | --- | --- |
@@ -1284,7 +1284,9 @@ The mock Duellist uses it whenever the Flame allows, and that costs more than it
 | With Concealment everywhere | 76% |
 | *Knife in the Dark* at half damage to all but one foe | 73% |
 
-The mock fights have no Concealment except the smoke. They also used to let a hero stay Concealed after a Press. A Press is an attack, so now it ends, and that took the old Knife from 74% to 72%. They don't play *Shade-Step* or *Distraction*. `TUNE=smokeless=both,knife_fade=True,knife_sig=split,throat=18,knife_poison=hit,knife_blind=True` goes back to the old abilities.
+The mock fights have no Concealment except the smoke. They also used to let a hero stay Concealed after a Press. A Press is an attack, so now it ends, and that took the old Knife from 74% to 72%. They don't play *Shade-Step* or *Distraction*. `TUNE=smokeless=both,backstab=armor,knife_fade=True,knife_sig=split,throat=18,knife_poison=hit,knife_blind=True` goes back to the old abilities.
+
+**Smokeless Dark and Backstab** (December 2026). For the Knife at Halo 3, any hex with a foe in it now has Concealment, and the free *Hide* is gone. *Backstab*'s first talent stops the foe using interrupts against it, so it can't clash, where it used to ignore Armor. Its second keeps you Concealed only if the Strike drops the foe. The Knife wins 75% of the Hard and Deadly fights, level with the text before (600 each). The mock Knife also plays better now, for both: when it's Concealed with the Flame for a *Backstab*, it stabs before it Presses, because a Press ends Concealed. That's worth about a point. Hiding costs an action again, so it takes the place of a Press, and that trade comes out even: a Knife who never Hides wins 75% too. The mock fights don't play *Shade-Step*, which can now land with a foe. `TUNE=smokeless=bomb,backstab=armor` goes back, and `TUNE=knife_hides=6` never Hides.
 
 `TUNE=one_cut=fight,knife=drop,challenge_curse=True,edge_picks=False,duel=old` goes back to the old text, and `TUNE=one_cut=round_one` tries +1 each round.
 
