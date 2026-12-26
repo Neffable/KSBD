@@ -4162,13 +4162,6 @@
       opening(a);
       await gIntMissed(a, t, "strike", o, rx);
       if (t.def && t.def.fx) await foeMissed(a, t, "strike", w);
-      // Second Intention, mastered: another Strike right after a miss
-      var ag2 = a.gp && alive(a) && alive(t) && !o.noPay && !o.again && !gunEmpty(a, t) && gmatch(a, "again", null, t, {}).filter(function (c) { return c.miss; })[0];
-      if (ag2 && a.F >= minWager(a, t)) {
-        var w3 = a.F;
-        if (a.ctrl === "me" && asks()) w3 = await askModal(a, ag2.src, nm(a) + " can Strike " + nm(t) + " again right away. " + wagerIntro(a, t, minWager(a, t), a.F, ""), wagerChoices(a, t, minWager(a, t), a.F).concat([{ label: "Not now", v: 0 }]));
-        if (w3) { onceUse(a, ag2); log("pc", nm(a) + " goes straight into a second Strike (" + esc(ag2.src) + ")."); await strike(a, t, w3, { label: ag2.src, again: true }); }
-      }
     }
     rx.after.forEach(function (f) { f(); });
     bloodSpent(a, w);
@@ -4225,7 +4218,7 @@
   }
   // Meti's Infinite Edge: a crit (or a Declared hit) carries on into another foe
   async function gAgain(a, t, w, r, declared, o) {
-    var c = gmatch(a, "again", "strike", t, Object.assign(gctx(a, t, "strike", o), { crit: r.crit, declared: declared })).filter(function (x) { return !x.miss; })[0];
+    var c = gmatch(a, "again", "strike", t, Object.assign(gctx(a, t, "strike", o), { crit: r.crit, declared: declared }))[0];
     if (!c) return;
     var near = enemies(a).filter(function (f) { return f !== t && band(a, f) <= reachOf(a, "strike"); }), f2 = near[0];
     if (!f2) return;

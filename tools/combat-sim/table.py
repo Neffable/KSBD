@@ -136,6 +136,7 @@ TUNE = dict(
     knife='half',              # the Knife's Finishing Blow: +2 Edge against a foe at 'half' HP or less, and Shade-Step is an ability to pick (before: 'drop', a foe that can't see the Knife drops at half HP, and Shade-Step is free)
     challenge_curse=False,     # Challenge also curses the foe's attacks on anyone else (before: True)
     edge_picks=True,           # the Hunter's and Duellist's rung-2 upgrades are abilities to pick (before: False, free at rung 2)
+    duel='now',                # the Duellist's list: Next Challenger from Tier I, Parry without a free Riposte, no Second Intention (before: 'old'; one step at a time: 'parry', only the Parry change, and 'intent', only Second Intention gone)
     through_many='',           # build: the Cutter takes Through Many in place of Parting Cut, with the text now ('edge') or before ('auto', the others are hit without a check; 'split')
     school='Wolf',             # the Hunter's Shadow School: Moth, Panther, Wasp, Scorpion, Toad or Wolf ('' for none)
 )
@@ -386,7 +387,8 @@ def edge_ladder(u, T):
         order = ['Unseen Blade', 'Hamstring', 'Deep Mark', 'Pack', 'Next Trail', "Hunter's Patience"] if picks else \
             ['Unseen Blade', 'Hamstring', "Hunter's Patience", 'Pack', 'Trap']
     elif u.disc == 'Duellist':
-        order = ['Parry', 'Second Intention', 'Next Challenger', 'Lunge', 'Bind the Blade', 'Overbear'] if picks else \
+        order = ['Parry', 'Next Challenger', 'Lunge', 'Bind the Blade', 'Overbear', 'Feint Master'] if picks and TUNE['duel'] in ('now', 'intent') else \
+            ['Parry', 'Second Intention', 'Next Challenger', 'Lunge', 'Bind the Blade', 'Overbear'] if picks else \
             ['Parry', 'Second Intention', 'Lunge', 'Bind the Blade', 'Overbear', 'Feint Master']
     elif u.disc == 'Shadeside Knife':
         order = ['Backstab', 'Fade', 'Slip Away', 'Poisoned Knife', 'Mark the Throat', 'Many Knives']
@@ -619,7 +621,9 @@ def kit_duellist(u, T):
 
 def _kit_duellist(u, T):
     u.disc = 'Duellist'
-    give(u, 'Parry', 'Parry B', 'Second Intention', 'Second Intention A')
+    give(u, 'Parry', 'Parry B')
+    if TUNE['duel'] in ('old', 'parry'):
+        give(u, 'Second Intention', 'Second Intention A')
     if T >= 3:
         give(u, 'Bind the Blade', 'Bind the Blade B', 'Lunge', 'Lunge A')
         u.loadout += ['Bind the Blade', 'Lunge']
@@ -1871,7 +1875,7 @@ class Fight:
 
     def on_missed(self, t, a, kind='strike'):
         self.opening(t, a, kind)
-        parried = TUNE['edge_review'] and getattr(t, 'parrying', False)  # Parry and Riposte are one interrupt
+        parried = TUNE['edge_review'] and TUNE['duel'] in ('old', 'intent') and getattr(t, 'parrying', False)  # Parry and Riposte were one interrupt
         t.parrying = False
         if t.disc == 'Duellist' and t.halo >= 3 and (a is getattr(t, 'challenged', None) or t.T >= 3) \
                 and (parried or self.interrupt_free(t)) and t.once['riposte_r'] != self.round and a.alive() and band(t, a) <= t.reach \
