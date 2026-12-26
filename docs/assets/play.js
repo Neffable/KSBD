@@ -6631,7 +6631,6 @@
 
   // Draw and Cut works once, then again each time the blade is sheathed
   function drawOut(u) { return !!(u.gonce && u.gonce.drawOut); }
-  function drawFree(u) { return gtag(u, "drawTwice") && (u.gonce.drawTwice || 0) < 2; }
   function feintCost(u, t) { return u.gp ? gCost(u, "Feint", t, u.feintCost) : u.feintCost; }
   function rushBands(u) { var n = 1; if (u.gp && u.gp.length) gmatch(u, "rush", null, null, {}).forEach(function (c) { n = Math.max(n, c.n); }); return n; }
   function pressAllies(u) { return sideOf(u.side).filter(function (a) { return a !== u && !a.crew && band(a, u) === 0; }); }
@@ -6658,10 +6657,10 @@
       } },
     // ---- Cutter
     { id: "Draw and Cut", group: "abil", cap: function (u) { return gtag(u, "drawFree") ? 99 : u.T + 2; }, show: function (u) { return inLoadout(u, "Draw and Cut"); },
-      avail: function (u, t) { return first(foeTarget(t), drawFree(u) ? "" : needAct(), usedName("Draw and Cut"), drawOut(u) ? "sheathe your blade first" : "", pressSlot(), strikeSlot(), inReach(u, t) ? "" : "out of reach"); },
+      avail: function (u, t) { return first(foeTarget(t), needAct(), usedName("Draw and Cut"), drawOut(u) ? "sheathe your blade first" : "", pressSlot(), strikeSlot(), inReach(u, t) ? "" : "out of reach"); },
       run: async function (u, t, o) {
         T().used["Draw and Cut"] = true; T().pressed = true; T().struck = true; u.gonce.drawOut = 1;
-        if (drawFree(u)) { u.gonce.drawTwice = (u.gonce.drawTwice || 0) + 1; log("pc", nm(u) + " spends no action on it (" + (2 - u.gonce.drawTwice) + " left this fight)."); } else T().acts--;
+        T().acts--;
         log("pc", nm(u) + " draws and cuts in one motion.");
         var r = await press(u, t, { gname: "Draw and Cut" }); if (r.hit) T().pressHits++;
         if (!alive(t)) return;
@@ -6677,8 +6676,8 @@
         await doHeroStrike(u, t, w, { label: "Draw and Cut" });
       } },
     { id: "Sheathe", group: "abil", show: function (u) { return inLoadout(u, "Draw and Cut"); },
-      avail: function (u) { return first(drawOut(u) ? "" : "your blade is already sheathed", needAct()); },
-      run: async function (u) { T().acts--; u.gonce.drawOut = 0; log("pc", nm(u) + " sheathes the blade: Draw and Cut is ready again."); } },
+      avail: function (u) { return first(drawOut(u) ? "" : "your blade is already sheathed", gtag(u, "sheatheFree") ? "" : needAct()); },
+      run: async function (u) { if (!gtag(u, "sheatheFree")) T().acts--; u.gonce.drawOut = 0; log("pc", nm(u) + " sheathes the blade: Draw and Cut is ready again."); } },
     // ---- Monk
     { id: "Bottle to the Head", group: "abil", show: function (u) { return inLoadout(u, "Bottle to the Head"); },
       avail: function (u, t) { return first(foeTarget(t), needAct(), usedName("Bottle to the Head"), pressSlot(), inReach(u, t) ? "" : "out of reach"); },
@@ -10308,6 +10307,7 @@
       if (u.disc === "The Boss" && (lostLackeys(u) >= 2 || lieutsOf(u).some(function (l) { return l.down || lieutHurt(u) && bloodied(l); })) && await aiDo(u, "Rally", t)) continue;
       if (u.disc === "The Boss" && await aiDo(u, "Get Him!", t)) continue;
       if (await aiTake(u, t)) continue;
+      if (drawOut(u) && gtag(u, "sheatheFree") && await aiDo(u, "Sheathe", t)) continue;
       if (u.tpl === "cutter" && !T().pressed && !T().struck && await aiDo(u, "Draw and Cut", t, { wager: Math.min(u.F + 3, u.T + 2) })) continue;
       if (u.tpl === "white") {
         if (!T().struck && u.F >= g && band(u, t) > 1 && await aiDo(u, "Blink Strike", t, { wager: u.F })) continue;
