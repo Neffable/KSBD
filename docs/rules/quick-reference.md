@@ -32,7 +32,7 @@ For the table, once you've read [Learn to play](learn.md). Each entry links to t
 
 1. **Wager** Flame, at least the target's Guard. All of it makes the Strike [Declared](combat.md#declare).
 2. **Roll** d20 + your weapon's to hit + boons − curses. Reach the target's Defense and you hit.
-3. **Damage** is the dice in the table below + your Edge − their Armor. Add your Tier if the total was 20 or more, and add it again if the Strike was Declared.
+3. **Damage** is the dice in the table below + your damage bonus − their Armor. Add your Tier if the total was 20 or more, and add it again if the Strike was Declared.
 4. **Miss**: lose 1 Flame, or all of it if the Strike was Declared.
 
 | Flame wagered | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
@@ -75,7 +75,7 @@ Roll a d6 for each dot in the action and each dot in the Attribute that fits, an
 | **Defense** | The total an attack has to reach to hit you |
 | **Discipline** | Your job in a fight, inside your Path. There are sixteen ([Disciplines](disciplines.md)) |
 | **Doom** | The GM's pool of trouble, spent to help foes ([Doom](foes.md#doom)) |
-| **Edge** | Added to your Strike's damage: your Tier and your weapon. It's also the name of a Path |
+| **Damage bonus** | Added to your Strike's damage: your Tier and your weapon |
 | **Exposed** | Can be Struck once with any amount of Flame, whatever their Guard or Tier. Lasts a round |
 | **Flame** | Your momentum in a fight. A Press builds it and a Strike spends it ([Flame](combat.md#flame)) |
 | **Form** | The stance a martial style teaches first. You're in one at a time ([Change Form](styles.md#change-form)), or in none if you [drop it](styles.md#drop-form) |

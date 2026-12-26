@@ -49,7 +49,7 @@ Rigid, lawful, reincarnating. Each angel's name is a verse of the Old Law, and t
 - **Advantage, Cannot Lie**: you can't speak a falsehood. If you try, your shell **cracks**: take damage equal to your Tier and gain Vulnerable until the end of the scene. In return, anyone who knows what you are believes what you say.
 - **Advantage, Holy Fire**: angels can't use the Art (it's lying to the world), but you may buy one extra martial style root for free, and your Strikes can count as divine (they ignore Armor) once per fight.
 - **Passive Halo, Radiance**: foes at Close to you can't gain stealth or concealment.
-- **Order**: choose **Thorn** (purge: +1 Edge against devils), **Root** (order: +1 Guard while defending an ally) or **Petal** (rogue: you may sell your services; once per session, ignore an angelic duty without cost).
+- **Order**: choose **Thorn** (purge: +1 damage against devils), **Root** (order: +1 Guard while defending an ally) or **Petal** (rogue: you may sell your services; once per session, ignore an angelic duty without cost).
 - **Nature, Law**. Trigger: seeing the Old Law broken, or being ordered by a superior. You enforce or obey, rigidly, even against your friends. Ends when the law is satisfied.
 - **Death**: you reincarnate. Your number goes up by 1, your memory of the last life goes hazy, and you lose one tree node of your choice. Low numbers carry status among angels.
 - **As a foe template**: cannot be deceived by illusions; returns as a new incarnation in a later story.

@@ -1082,7 +1082,7 @@
   // Flat bonuses from techniques (parsed from the rules text by the build hook).
   // Discipline passives always count, and so do the passives of every tree you own
   // (tagged ones if your weapon's attacks carry the tag). A Form, the upgrades of a
-  // Form and the keystone bonuses count only while you stand in it. Edge from two styles doesn't add up: only
+  // Form and the keystone bonuses count only while you stand in it. Damage ("edge" here and in saved characters) from two styles doesn't add up: only
   // the biggest style total counts (styles.md#same-bonus-best-one).
   function techBonuses() {
     var tot = { def: 0, armor: 0, guard: 0, edge: 0, hpPerTier: 0 }, src = { def: [], armor: [], guard: [], edge: [], hpPerTier: [] };
@@ -1672,7 +1672,7 @@
       var pb = pathBlock(p.name);
       pb = pb || (S.path !== p.name ? lockedWhy("core") : "");
       cards += '<button type="button" class="kc-card' + (S.path === p.name ? " on" : "") + (pb ? " no" : "") + '"' + attrs("path", p.name) + blocked(pb) +
-        '><span class="kc-card-t">' + esc(p.name) + '</span><span class="kc-stats-mini"><span><b>' + p.defense + "</b> Def</span><span><b>" + p.hp + "</b> HP</span>" + (p.armor ? "<span><b>" + p.armor + "</b> Armor</span>" : "") + (p.edge ? "<span><b>+" + p.edge + "</b> Edge</span>" : "") + (p.guard ? "<span><b>+" + p.guard + "</b> Guard</span>" : "") +
+        '><span class="kc-card-t">' + esc(p.name) + '</span><span class="kc-stats-mini"><span><b>' + p.defense + "</b> Def</span><span><b>" + p.hp + "</b> HP</span>" + (p.armor ? "<span><b>" + p.armor + "</b> Armor</span>" : "") + (p.edge ? "<span><b>+" + p.edge + "</b> Damage</span>" : "") + (p.guard ? "<span><b>+" + p.guard + "</b> Guard</span>" : "") +
         '</span><span class="kc-card-b">' + esc(p.plays || p.role) + '</span><span class="kc-card-s">' + esc(pb || p.role) + "</span></button>";
     });
     h += section("Path", esc(S.path), cards + "</div>");
@@ -2010,9 +2010,9 @@
     E.samples.forEach(function (s, i) { w += opt(i, s.name + " · " + s.size + " · " + s.tags.join(", "), false); });
     w += "</select></label></div>";
     w += '<div class="kc-row"><span class="kc-row-k">Size</span>' + seg(E.sizes.map(function (z) {
-      return { v: z.name, label: "<b>" + esc(z.name) + "</b><span>+" + z.hit + " to hit · Edge +" + z.edge + (z.also ? " · " + esc(z.also) : "") + "</span>", title: z.examples };
+      return { v: z.name, label: "<b>" + esc(z.name) + "</b><span>+" + z.hit + " to hit · Damage +" + z.edge + (z.also ? " · " + esc(z.also) : "") + "</span>", title: z.examples };
     }), S.weapon.size, "size") + "</div>";
-    w += '<div class="kc-row">' + toggle(S.weapon.ranged, "ranged", null, "Ranged") + (art >= 2 ? toggle(S.weapon.relic, "wrelic", null, "Relic weapon (+1 Edge, third tag)") : "") + "</div>";
+    w += '<div class="kc-row">' + toggle(S.weapon.ranged, "ranged", null, "Ranged") + (art >= 2 ? toggle(S.weapon.relic, "wrelic", null, "Relic weapon (+1 damage, third tag)") : "") + "</div>";
     var tagChips = "";
     E.tags.forEach(function (t) { var on = hasTag(t.name); tagChips += chip(on, "tag", t.name, esc(t.name), t.text, on ? "" : limitWhy(S.weapon.tags.length, maxTags, "tags on this weapon")); });
     w += '<div class="kc-row kc-row-top"><span class="kc-row-k">Tags ' + counter(S.weapon.tags.length, maxTags) + '</span><div class="kc-chips">' + tagChips + "</div></div>";
@@ -2313,7 +2313,7 @@
         var crit = total >= 20, dmg = Math.max(0, flame + st.edge - Math.max(0, R.armor | 0) + (crit ? S.tier : 0) + (allIn ? S.tier : 0));
         out.dmg = dmg;
         P.flame -= wager; P.halo = Math.min(10, P.halo + 1);
-        out.lines.push("Deal " + dmg + " damage (" + (blow.length ? blow.length + "d6 [" + blow.join(", ") + "]" + (left ? " + " + left : "") : left) + " for " + wager + " Flame wagered + " + st.edge + " Edge" + (R.armor | 0 ? " − " + (R.armor | 0) + " Armor" : "") + (crit ? " + " + S.tier + " crit" : "") + (allIn ? " + " + S.tier + " Declared, all in" : "") + "). Spent " + wager + " Flame, +1 Halo.");
+        out.lines.push("Deal " + dmg + " damage (" + (blow.length ? blow.length + "d6 [" + blow.join(", ") + "]" + (left ? " + " + left : "") : left) + " for " + wager + " Flame wagered + " + st.edge + " damage bonus" + (R.armor | 0 ? " − " + (R.armor | 0) + " Armor" : "") + (crit ? " + " + S.tier + " crit" : "") + (allIn ? " + " + S.tier + " Declared, all in" : "") + "). Spent " + wager + " Flame, +1 Halo.");
       } else if (allIn) { P.flame = 0; out.lines.push("All in and missed: all your Flame is gone."); }
       else { P.flame = Math.max(0, P.flame - 1); out.lines.push("−1 Flame; you keep the rest."); }
     } else {
@@ -2379,7 +2379,7 @@
     h += '<div class="kc-pbar"><div class="kc-pround">' + (P.round ? "Round <b>" + P.round + "</b>" + pb("round:-1", "−", "sm") + pb("round:1", "+", "sm") : "<span>Not in a fight</span>") + "</div>" +
       (P.round ? pb("turn", "Start my turn <small>+" + st.flameTurn + " Flame" + (st.will !== "—" ? ", Will +1" : "") + ", interrupt back</small>", "primary") + pb("endfight", "End fight <small>Halo cools by 2, to 5 at most</small>", "") : pb("newfight", "Start a fight <small>Flame " + st.flameStart + ", Halo " + Math.max(st.haloStart, P.halo || 0) + "</small>", "primary")) + "</div>";
     // Numbers
-    h += '<div class="kc-pstats">' + [["Defense", st.def], ["Guard", st.guard], ["Edge", st.edge], ["Armor", st.armor]].map(function (x) { return '<div class="kc-tile"><b>' + x[1] + "</b><span>" + x[0] + "</span></div>"; }).join("") + "</div>";
+    h += '<div class="kc-pstats">' + [["Defense", st.def], ["Guard", st.guard], ["Damage", "+" + st.edge], ["Armor", st.armor]].map(function (x) { return '<div class="kc-tile"><b>' + x[1] + "</b><span>" + x[0] + "</span></div>"; }).join("") + "</div>";
     // Dice roller
     var R = rollState(P), kinds = [["strike", "Strike"], ["gambit", "Gambit"]];
     function num(k, val, lbl, ph) { return '<label class="kc-rfield"><span>' + lbl + '</span><input type="number" inputmode="numeric" min="0" max="99" data-k="roll-' + k + '" value="' + esc(val) + '"' + (ph != null ? ' placeholder="' + esc(ph) + '"' : "") + "></label>"; }
@@ -2453,7 +2453,7 @@
     h += '<details class="kc-pitem kc-pref"><summary><b>Quick rules</b></summary><ul class="kc-pref-l">' +
       "<li><b>Turn:</b> +" + st.flameTurn + " Flame, then 1 move and 2 actions. One Press and one Strike a turn; a gambit takes the Strike's place, or for Feint the Press's. One interrupt a round.</li>" +
       "<li><b>Press:</b> no roll. +2 Flame, and the foe's Guard −1.</li>" +
-      "<li><b>Strike:</b> wager Flame ≥ Guard. Hit: 1d6 for every 3 Flame wagered, +1 for each left over, + Edge (" + st.edge + ") − Armor; crit 20+ adds +" + S.tier + ". Miss: −1 Flame.</li>" +
+      "<li><b>Strike:</b> wager Flame ≥ Guard. Hit: 1d6 for every 3 Flame wagered, +1 for each left over, + damage bonus (" + st.edge + ") − Armor; crit 20+ adds +" + S.tier + ". Miss: −1 Flame.</li>" +
       "<li><b>All in:</b> wager all your Flame and the Strike is Declared: hit +" + S.tier + " damage, miss loses all Flame. Acting on a Conviction: +1 Flame, once a round.</li>" +
       "<li><b>Gambits:</b> " + esc(gambitLine(st)) + ", plus any in your loadout.</li></ul></details>";
     return h + "</div>";
@@ -2478,7 +2478,7 @@
     h += "<h3>Combat</h3>";
     h += '<div class="row">' + F(4, weaponTxt, "Weapon (size · tags)") + F(3, armourTxt, "Armour · relic") + "</div>";
     function stat(v, l, sub) { return '<div class="stat"><span class="val">' + esc(v) + '</span><span class="lbl">' + esc(l) + '</span><span class="sub">' + esc(sub) + "</span></div>"; }
-    h += '<div class="stats">' + stat(st.def, "Defense", (st.hit ? "+" + st.hit + " to hit · " : "") + "Path + Grace") + stat(st.guard, "Guard", "2 + Tier" + (S.path === "Breath" ? " + 1" : "")) + stat(st.edge, "Edge", "Tier + weapon" + (S.path === "Edge" ? " + 1" : "")) +
+    h += '<div class="stats">' + stat(st.def, "Defense", (st.hit ? "+" + st.hit + " to hit · " : "") + "Path + Grace") + stat(st.guard, "Guard", "2 + Tier" + (S.path === "Breath" ? " + 1" : "")) + stat("+" + st.edge, "Damage", "Tier + weapon" + (S.path === "Edge" ? " + 1" : "")) +
       stat(st.armor, "Armor", "Path + armour + techniques") + stat(st.hp, "Max HP", "Path + 4 × Tier + Might") + stat(st.bloodied, "Bloodied", "half HP") + stat(st.vigor, "Vigor max", "¼ HP + 2 × Resolve") + stat(st.will, "Will die", S.path === "Art" ? "rises 1 a turn" : st.will === "—" ? "no Art" : "Art opened") + "</div>";
     h += '<div class="two"><div class="panel"><h4>Health</h4><div class="row">' + F(1, st.hp, "Current HP") + F(1, "", "Vigor") + "</div>";
     h += '<div class="lr"><span class="k">Wounds</span>' + boxes(4) + '<span class="hint">each locks ¼ HP (' + Math.floor(st.hp / 4) + ") · 4 = out of the story</span></div>";
@@ -2489,11 +2489,11 @@
     ["Blinded", "Concealed", "Dazed", "Disarmed", "Exposed", "Hatred of", "Immobile", "Overextended", "Pacified", "Poisoned", "Prone", "Sealed", "Stunned", "Vulnerable", "Weakened"].forEach(function (c) { h += '<span class="chip"><span class="box"></span>' + c + "</span>"; });
     h += '</div><h4>Turn</h4><ul class="ref"><li>Start: <b>+' + st.flameTurn + " Flame</b>. Then 1 move + 2 actions.</li>" +
       "<li><b>Press</b> (1 action), no roll: +2 Flame, foe's Guard −1.</li>" +
-      "<li><b>Strike</b> (1 action): wager Flame ≥ Guard. Hit: 1d6 per 3 Flame, +1 per Flame left over, + Edge (" + st.edge + ") − Armor. Crit 20+: +" + S.tier + ". Miss: −1 Flame.</li>" +
+      "<li><b>Strike</b> (1 action): wager Flame ≥ Guard. Hit: 1d6 per 3 Flame, +1 per Flame left over, + damage bonus (" + st.edge + ") − Armor. Crit 20+: +" + S.tier + ". Miss: −1 Flame.</li>" +
       "<li>Spend Flame on anything: <b>+1 Halo</b>. Flame over 10: 2 = 1 Halo.</li>" +
       "<li>Wager <b>all</b> your Flame: Declared, hit +" + S.tier + " damage, miss lose all Flame. Act on a Conviction: +1 Flame (once a round).</li>" +
       "<li><b>Hold back</b> (Action): Guard Up +2 Defense · Ready · Gather +1 Flame · Hide (in concealment) · Aim (and your move) +1 boon at Short+.</li>" +
-      "<li><b>Clash</b> (interrupt) a Strike at you: both add wager + Tier, no roll. Tie: cancelled. Win: counter for margin (rolled as Flame) + Edge − Armor.</li></ul></div></div>";
+      "<li><b>Clash</b> (interrupt) a Strike at you: both add wager + Tier, no roll. Tie: cancelled. Win: counter for margin (rolled as Flame) + damage bonus − Armor.</li></ul></div></div>";
     h += '<h4>Flame <span class="hint">starts at ' + st.flameStart + (st.flameSkip ? " (low Wits: no Flame on your first turn)" : "") + " · cap 10 · lost after the fight</span></h4><div class=\"track\">";
     for (var i = 0; i <= 10; i++) h += '<div class="tc' + (i === st.flameStart ? " start" : "") + '"><span class="num">' + i + '</span><span class="box"></span></div>';
     h += '</div><h4>Halo <span class="hint">' + (st.haloStart ? "starts at " + st.haloStart + " (" + st.haloFrom + ") · " : "") + "3+: " + esc(d.halo.name) + " · 6+: capstone and Tier IV once-a-fight powers; " + esc(d.signature.name) + ", then drop to 0 (from 10: to 5)</span></h4><div class=\"track\">";
@@ -2696,7 +2696,7 @@
     function tile(v, l, n) { return '<div class="kc-tile" title="' + esc(n || "") + '"><b>' + esc(v) + "</b><span>" + esc(l) + "</span></div>"; }
     var h = '<div class="kc-id"><div class="kc-tierbadge"><b>' + ROMAN[S.tier] + "</b><span>" + TIER_NAMES[S.tier] + '</span></div><div><div class="kc-cname">' + esc(S.name || "Unnamed") + '</div><div class="kc-card-s">' +
       esc(S.origin + (S.people && origin(S).peoples ? " · " + S.people : "")) + " · " + esc(S.path) + " · " + esc(d.name) + "</div></div></div>";
-    h += '<div class="kc-tiles">' + tile(st.hp, "HP", st.notes.hp) + tile(st.def, "Defense", st.notes.def) + tile(st.guard, "Guard", st.notes.guard) + tile(st.edge, "Edge", st.notes.edge) +
+    h += '<div class="kc-tiles">' + tile(st.hp, "HP", st.notes.hp) + tile(st.def, "Defense", st.notes.def) + tile(st.guard, "Guard", st.notes.guard) + tile("+" + st.edge, "Damage", st.notes.edge) +
       tile(st.armor, "Armor", st.notes.armor) + tile(st.vigor, "Vigor", st.notes.vigor) + tile(st.flameStart, "Flame at start", st.notes.flame) + tile(st.will, "Will die") + "</div>";
     h += '<div class="kc-xpbox"><div class="kc-xprow"><span>XP spent</span><b class="' + (x.spent > x.budget ? "kc-over" : "") + '">' + x.spent + " / " + x.budget + "</b></div>" +
       '<div class="kc-meter' + (x.spent > x.budget ? " over" : "") + '"><span style="width:' + pct + '%"></span></div>' +

@@ -538,8 +538,8 @@ window.KSBDItems = function (api) {
       if (r === 2) u.cupCurse = true; else if (r === 3) u.Def -= 1; else if (r === 4) u.vig = Math.max(u.vig, Math.min(u.vigmax, u.vig + u.T)); else if (r > 4) u.hit = (u.hit || 0) + 1;
       api.log("pc", F.nm(u) + " drinks " + nm + ": +" + n + " HP. " + GROWS[r] + " " + marks + ".");
     } });
-  tile("Red liquor", { free: true, gkind: "support", text: "Until the fight ends, +2 Edge and −2 Defense (−1 for Iron Monks, and for students of Pankrash or the Crashing Wave). Leaves a mark of the Devil's Kiss", avail: function (u) { return u.red ? "already drunk on it" : ""; },
-    run: async function (u) { var nm = esc(spend(u, "Red liquor")), d = drinker(u) ? 1 : 2; u.red = d; u.edge += 2; u.Def -= d; api.log("pc", F.nm(u) + " drinks " + nm + ": +2 Edge and −" + d + " Defense until the fight ends. " + cup(u, "Red liquor", 1) + "."); } });
+  tile("Red liquor", { free: true, gkind: "support", text: "Until the fight ends, +2 damage and −2 Defense (−1 for Iron Monks, and for students of Pankrash or the Crashing Wave). Leaves a mark of the Devil's Kiss", avail: function (u) { return u.red ? "already drunk on it" : ""; },
+    run: async function (u) { var nm = esc(spend(u, "Red liquor")), d = drinker(u) ? 1 : 2; u.red = d; u.edge += 2; u.Def -= d; api.log("pc", F.nm(u) + " drinks " + nm + ": +2 damage and −" + d + " Defense until the fight ends. " + cup(u, "Red liquor", 1) + "."); } });
   tile("Gold liquor", { free: true, gkind: "support", text: "This turn and your next, a third action, and one more Press or Strike. The turn after, you crash and have one action. Leaves two marks of the Devil's Kiss", avail: function (u) { return u.gold ? "already in you" : T().bonus ? "not in a borrowed turn" : ""; },
     run: async function (u) { var nm = esc(spend(u, "Gold liquor")); u.gold = "next"; T().acts++; goldOn(T()); api.log("pc", F.nm(u) + " drinks " + nm + ": a third action, this turn and the next. " + cup(u, "Gold liquor", 2) + "."); } });
   // Gold: one Press or Strike more than usual. The turn's own "pressed" and "struck" stay
@@ -554,7 +554,7 @@ window.KSBDItems = function (api) {
   }
   function chips(u) {
     function c(text, title) { return '<span class="kp-st" title="' + esc(title) + '">' + esc(text) + "</span>"; }
-    return (u.red ? [c("Red liquor", "+2 Edge and −" + u.red + " Defense until the fight ends")] : []).concat(u.gold && u.gold !== "done" ? [c("Gold liquor", "A third action, this turn and the next, then a crash: one action")] : [],
+    return (u.red ? [c("Red liquor", "+2 damage and −" + u.red + " Defense until the fight ends")] : []).concat(u.gold && u.gold !== "done" ? [c("Gold liquor", "A third action, this turn and the next, then a crash: one action")] : [],
       u.kissed ? [c("Kissed " + u.kissed, "Marks of the Devil's Kiss from what they drank this fight")] : []);
   }
   SPELLS.forEach(function (s) {
@@ -615,7 +615,7 @@ window.KSBDItems = function (api) {
     var gear = rows(slotOf), things = rows(function (it) { return it.k === "thing"; }), uses = useItems(k, p).map(function (it) { return itemRow(k, p, it, mates); }).join(""), n = brought(k, p).length;
     return "<h3>" + esc(h.name) + "'s bag</h3>" + (said ? '<p class="kpf-warn" role="status">' + esc(said) + "</p>" : "") +
       "<p><b>" + x + " XP to spend.</b> " + (h.custom ? "XP from the game master goes onto their sheet in the " + (NET.guest || BASE[k].net ? "character creator" : '<a href="' + esc(api.creator) + '">character creator</a>') + ". A relic's powers can be paid for here." : "A quick-start hero can spend it on a relic's powers.") + "</p>" +
-      '<p class="kp-hint">' + esc(h.gear) + "<br>Edge " + h.edge + ", Guard " + h.guard + ", Defense " + h.Def + ", Armor " + h.armor + ", HP " + h.HP + ", starting Flame " + h.F + (h.slow ? " and none on the first turn (too many relics)" : "") + ".</p>" +
+      '<p class="kp-hint">' + esc(h.gear) + "<br>Damage bonus +" + h.edge + ", Guard " + h.guard + ", Defense " + h.Def + ", Armor " + h.armor + ", HP " + h.HP + ", starting Flame " + h.F + (h.slow ? " and none on the first turn (too many relics)" : "") + ".</p>" +
       (h.could && (h.over || p.aside.length) ? "<h4>Abilities to bring</h4><p class=\"kp-hint\">" + (h.over ? "They know " + many(h.over, "ability").replace("abilitys", "abilities") + " too many. Six fit into a fight: untick what stays behind, or the last ones do." : "Six fit into a fight.") + "</p>" + h.could.map(function (a) { return '<label class="kp-chk"><input type="checkbox" data-bag="aside" data-k="' + esc(k) + '" data-n="' + esc(a) + '"' + (p.aside.indexOf(a) < 0 ? " checked" : "") + "> " + esc(a) + "</label>"; }).join("") : "") +
       "<h4>Weapons, armour and relics</h4>" + (gear || '<p class="kp-hint">Nothing found yet.</p>') + (list.some(function (it) { return it.k === "relic"; }) ? '<p class="kp-hint">The first relic is free to attune to. Each one more costs 1 starting Flame.</p>' : "") +
       "<h4>One-use items</h4>" + (uses ? '<p class="kp-hint">Up to three go into a fight. In hand now: ' + n + ".</p>" + uses : '<p class="kp-hint">None.</p>') + (things ? "<h4>Other things</h4>" + things : "") + kissHtml(k, p, uses) +

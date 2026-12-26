@@ -22,7 +22,7 @@ from sim import C, TUNED, pc, PATHS, fight
 ROOT = os.path.join(os.path.dirname(__file__), '..', '..', 'docs', 'rules')
 ROMAN = {'I': 1, 'II': 2, 'III': 3, 'IV': 4, 'V': 5, 'VI': 6}
 TYPE = re.compile(r'(?:Tier (I|II|III|IV|V)|counts as Tier (VI)\)?) (mob|standard|elite|Legend)')
-STATS = re.compile(r'Def (\d+), Guard (\d+), Edge (\d+), Armor (\d+), '
+STATS = re.compile(r'Def (\d+), Guard (\d+), Damage \+(\d+), Armor (\d+), '
                    r'(?:HP \(?(\d+)(?: × player characters)?|threshold (\d+), (\d+) bodies)')
 
 

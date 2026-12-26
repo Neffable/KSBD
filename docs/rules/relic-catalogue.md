@@ -211,7 +211,7 @@ The first teacher cut it from a tree they had planted as a child. Every student 
 | II | **Rap the Knuckles** | Gambit (2 Flame) | Correct the Stance | The target is Weakened. |
 | III | **A Hundred Notches** | Passive | Show, Don't Tell | When an ally within Short crits, gain 2 Flame. |
 | IV | **The Student Surpasses** | Active · Action | A Hundred Notches + Rap the Knuckles | Once a fight, an ally within Short makes a Strike at once, adding your Tier to its damage. |
-| V | **Lineage Staff** | Passive | The Student Surpasses | Allies within Short who share your lineage, or whom you have taught, get +1 Edge. |
+| V | **Lineage Staff** | Passive | The Student Surpasses | Allies within Short who share your lineage, or whom you have taught, get +1 damage. |
 | IV | **The Last Lesson** | Legend · Action | The Student Surpasses | Once a story, choose an ally. Until the end of the fight, they may use one active or gambit from your loadout as their own, with their own Flame. |
 
 ## Art Path
@@ -310,7 +310,7 @@ Geas Knights don't choose their quests: they're tapped out of an ancient skull b
 | II | **Through, Not Around** | Active · Press + Move | The Task | Once a fight, Rush two bands instead of one, ignoring Difficult ground and Withdraw. |
 | III | **Oath Over Pain** | Passive | Unswerving | While Bloodied, +1 Armor. |
 | IV | **Nothing Else Matters** | Active · Action | Oath Over Pain or Through, Not Around | Once a fight, until the end of your next turn, your Strikes against a foe that stands in the way of your geas need no Guard. |
-| V | **Made for This** | Passive | Nothing Else Matters | +1 Edge and +1 Guard. |
+| V | **Made for This** | Passive | Nothing Else Matters | +1 damage and +1 Guard. |
 | IV | **Am-Ayr** | Legend · Free | Nothing Else Matters | Once a story, if this fight decides your geas, you can't be defeated until it ends: at 0 HP you keep fighting, and fall when the fight is over. Then take a Wound. |
 
 ### A gourd that is never empty
@@ -428,7 +428,7 @@ Gun Witches juggle their guns while they fire. These two are said to be cut from
 | II | **Witch's Shot** | Gambit (3 Flame) | Two Barrels | The target is pinned down: Immobile. |
 | III | **Bullets Don't Turn** | Passive | Two Barrels | An Art user can't turn your shots aside with the Gun tag's clash. |
 | IV | **Hail of Lead** | Active · Strike | Gun Kata + Witch's Shot | Once a fight, Strike in a Wave out to Medium, at full damage. |
-| V | **Fourth Order** | Passive | Hail of Lead | +1 Edge. |
+| V | **Fourth Order** | Passive | Hail of Lead | +1 damage. |
 | IV | **The Gun God's Due** | Legend · Strike | Hail of Lead | Once a story, Strike every foe you can see, at full damage, wagering the same Flame against each. |
 
 ### A stoker's Everflame lamp

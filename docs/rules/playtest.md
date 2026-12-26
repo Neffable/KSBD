@@ -12,8 +12,8 @@ Before anyone plays at a table, the core numbers were tested with simulated figh
 
 ## Method
 
-- **The party**: four player characters, one of each Path (Iron, Edge, Breath, Art), using each Path's Defense, HP and Armor from [Characters](characters.md), a weapon worth +1 Edge, and the Guard formula.
-- **The engine**: Press, Strike, Flame, Guard (with the Press reduction), Edge, Armor, crits, Scale, mobs, elites and Legends, as written in [Combat](combat.md) and [Foes and encounters](foes.md).
+- **The party**: four player characters, one of each Path (Iron, Edge, Breath, Art), using each Path's Defense, HP and Armor from [Characters](characters.md), a weapon worth +1 damage, and the Guard formula.
+- **The engine**: Press, Strike, Flame, Guard (with the Press reduction), damage bonus, Armor, crits, Scale, mobs, elites and Legends, as written in [Combat](combat.md) and [Foes and encounters](foes.md).
 - **Tactics**: each character Presses, then Strikes with all their Flame once it beats the target's Guard. The party clears mobs first, then focuses the foe with the lowest Guard. Foes pick targets at random.
 - **Left out**: abilities, tree nodes, Halo and Signatures, Declare, healing, movement and terrain. Real characters are stronger than these, so the results are a floor. A fight the simulation calls Hard should feel Standard to Hard at the table.
 - Each line is 2,000 fights.
@@ -31,8 +31,8 @@ Before anyone plays at a table, the core numbers were tested with simulated figh
 
 1. **Flame per turn scales with Tier**: +1 at Tiers I–II, +2 at III–IV, +3 at V ([Combat](combat.md)). Fight length is now flat across Tiers.
 2. **Foe HP per Tier drops from 4 to 3**, so a standard foe is 6 + 3 × Tier. (Since December 2026 a stat block prints half more, 9 + 4.5 × Tier.)
-3. **Elites** have half again a standard foe's HP (not double) and Edge Tier + 1.
-4. **Legends** have ¾ of (standard HP × player characters) and Edge Tier + 2.
+3. **Elites** have half again a standard foe's HP (not double) and a damage bonus of Tier + 1.
+4. **Legends** have ¾ of (standard HP × player characters) and a damage bonus of Tier + 2.
 5. **Mobs** get one boon at six or more bodies, and +1 damage per three bodies.
 6. **Deadly budget** is now player characters + 3, not × 2. A Legend alone is a Hard fight, and a Legend with one helper is Deadly. (All budgets went up later: see [Bigger budgets](#bigger-budgets).)
 7. **Encounter advice**: no more than one standard foe per player character. Foe turns matter more than foe HP.
@@ -77,7 +77,7 @@ Deadly is a Legend + 1 standard. Old-rule cells are from 1,500 fights each, new-
 
 ## Tree builds
 
-After the tree redesign, a second script, `tools/combat-sim/builds.py`, adds real tree builds to the bare engine. Each build is a party of four built the same way, with the nodes a character can afford at that Tier (about 7 nodes at Tier III, about 13 at Tier V, the rest of the XP going to Discipline abilities). Only the flat, always-on part of each node is modelled: Edge, Armor, Defense, HP, starting Flame, damage and Flame riders, and the built-in costs of Pattram's round-4 curse and Single Point's self-damage. Each cell is the win rate from 1,500 fights, with the average number of rounds in brackets.
+After the tree redesign, a second script, `tools/combat-sim/builds.py`, adds real tree builds to the bare engine. Each build is a party of four built the same way, with the nodes a character can afford at that Tier (about 7 nodes at Tier III, about 13 at Tier V, the rest of the XP going to Discipline abilities). Only the flat, always-on part of each node is modelled: damage bonus, Armor, Defense, HP, starting Flame, damage and Flame riders, and the built-in costs of Pattram's round-4 curse and Single Point's self-damage. Each cell is the win rate from 1,500 fights, with the average number of rounds in brackets.
 
 These tables are from the December 2026 style pass (2,000 fights a cell); see the December 2026 bullet below for what changed. The Ki Rata rows are newer (8,000 fights a cell): see [The deadliest style](#the-deadliest-style). So are the Murderous Blade rows (3,000 fights a cell): see [The hungry blade](#the-hungry-blade).
 
@@ -112,7 +112,7 @@ These tables are from the December 2026 style pass (2,000 fights a cell); see th
 What this showed, and what changed:
 
 - **HP nodes were too strong.** In this engine an extra 2 HP per Tier on every character moved a Deadly fight by 25 to 30 points, more than any damage node. Every "+2 HP per Tier" tree node is now "+1 HP per Tier" (Old Shell, Ancient Hide, Train Until You Vomit, Steaming Body, Starve Untroubled, Gem Weight, Mendicant's Body). The same bonus on the Kind Person Origin and the Iron Body talent is unchanged for now.
-- **Some new riders stacked too well.** These were cut back: *All or Nothing* (+2 damage, and only on a Declared all-in Strike; half your Tier since [one of each style](#one-of-each-style)), *Three Blows* and *Exhausted Killer* (+2, not +Tier), *Predator's Hunger* (+1 to hit, not Edge), *First Touch* (+1), *First Blood* (+1 starting Flame, +2 with its upgrade), *A Few Serious Blows* (+2, or +Tier against a higher-Tier foe), and *Older Than Gods* (now extends Primal Movement to every Legend instead of adding Edge).
+- **Some new riders stacked too well.** These were cut back: *All or Nothing* (+2 damage, and only on a Declared all-in Strike; half your Tier since [one of each style](#one-of-each-style)), *Three Blows* and *Exhausted Killer* (+2, not +Tier), *Predator's Hunger* (+1 to hit, not damage), *First Touch* (+1), *First Blood* (+1 starting Flame, +2 with its upgrade), *A Few Serious Blows* (+2, or +Tier against a higher-Tier foe), and *Older Than Gods* (now extends Primal Movement to every Legend instead of adding damage).
 - **Read the spread with care.** Trees whose nodes are mostly flat numbers (Pattram, Ki Rata, Head of John) look strongest here, because the script can credit them in full. Trees built on movement, statuses, gambits and areas (Cutting's Severance, Murderous Blade's drain, Krayu Mat's protection, and most of the Art) look weaker than they are, because it can't. The result to trust is that no build but Ki Rata, which is meant to, wins more than about 85–90% of Deadly fights, and that nothing else stands out the way the uncut Pattram build did (it won 99%).
 - **December 2026 style pass.** Before it, Deadly at Tier III / V was Pattram Sword Hand 78% / 87%, Ki Rata 69% / 90%, Head of John 73% / 78% and Murderous Blade 42% / 46%. Three trims and one boost: *A Few Serious Blows* +1 (was +2; still +Tier against a higher-Tier foe), *Kill to Rest* 1 Flame (was 2), *Eight Points* adds half your Tier, rounded up (was your Tier), *Skull Like a Stone* no longer adds Armor while bloodied (it now stops you being knocked Prone while bloodied), and *Frenzy* counts foes you've left bloodied as well as foes you've dropped. The script also got more honest: Murderous Blade's *Feed Now* and *Choke on It* are now played (most of its gain came from that), and Pattram's round-4 curse now applies at Tier V too, lifted only while bloodied, as the build has no *Terrible Sight*. After: Pattram 70% / 82%, Ki Rata 62% / 74%, Head of John 68% / 74%, Murderous Blade 62% / 70%. Pattram's Tier V number is now level with Pankrash (84%) and Medicine Palm (80%) rather than above them.
 - Every build sits well above the bare engine. That's expected, since the bare engine was always meant as a floor. If table play finds fights too easy, raise encounter budgets before cutting tree nodes.
@@ -123,7 +123,7 @@ In the lore Ki Rata is the most dangerous fist art there is, but in the tables a
 
 (These tables came before [one of each style](#one-of-each-style), which changed Ki Rata, Pattram, Sword Law and Sword Souls the most.)
 
-- **Stronger:** *Single Point* gives your Tier in Edge against a foe you've Pressed this turn (was +1 per Press), *Eight Points* adds 5 damage against one foe (was half your Tier), and *Breathing Method* also gives 1 Flame on a Press that hits.
+- **Stronger:** *Single Point* gives your Tier in damage against a foe you've Pressed this turn (was +1 per Press), *Eight Points* adds 5 damage against one foe (was half your Tier), and *Breathing Method* also gives 1 Flame on a Press that hits.
 - **More dangerous:** every Flame you put into a Strike over your Tier + 2 (or 6, if that's higher) costs you 1 HP. *Ten-Point Blow*'s keystone halves that, and *Hidden Channel* spares you once a fight. The Form shuts out your other styles' passives, and the GM gains 1 Doom the first time it's seen each session. Being Dazed, Stunned, knocked Prone or beaten in a clash breaks your focus.
 
 The script counts the self-damage, and the "first fight" rows have the GM spending every Ki Rata fighter's Doom in that one fight, 1 a round, on Flame for the biggest foe. Its Ki Rata fighters choose their wager: at most 8 Flame until the keystone, and never enough to drop themselves if they can help it. 8,000 fights a cell. The last two columns put one Ki Rata fighter with three bare characters, which is closer to a real party, and average the three fights.
@@ -192,14 +192,14 @@ One character with the build in a bare party, which is closer to a real one:
 | Pankrash | 41% | 56% | 12% | 59% | 53% | 24% |
 
 - **The old orbit was too strong.** It dealt your full Tier to every foe at Close from the first node, with no roll. Four such fighters won 82% of Deadly fights at Tier III, more than Ki Rata. Orbit damage is now half your Tier, hits one foe until *Blades in Orbit*, and no longer reaches every foe at Short.
-- **Many Edges had no real limit.** It gave up to your Tier in Edge if you carried enough blades. It now stops at +2, or +3 with *Thousand Edges*. The table assumes six weapons.
+- **Many Edges had no real limit.** It gave up to your Tier in damage if you carried enough blades. It now stops at +2, or +3 with *Thousand Edges*. The table assumes six weapons.
 - **The crowd numbers are the upper end.** The script has no range bands, so it counts half the living foes as at Close to every fighter, and only this build's area Strikes are modelled. Other styles' areas (*Wide Arc*, *Terrible Sight*, *Ten-Point Blow*) would close some of the gap.
 - **Watch it at Tier V.** If crowds melt too fast at the table, take the damage out of *Hungry Steel* first.
 - Being Sealed, riding, reach, the shield branch and the capstone aren't in these numbers. Sealed matters most at Tiers I and II, where it switches the whole Form off.
 
 ### The hungry blade
 
-[Murderous Blade](styles.md#murderous-blade) used to need feeding only at rests, so its price hardly ever mattered in a fight, and from Tier II every kill healed all your HP. Now it has Hunger: up to +3 Edge, paid for in blood. It's meant to be strong, but behind Ki Rata against one great foe and behind Sword Souls against anything. 3,000 fights a cell. *Murderous Blade* here is Drinking Edge, Taste, Scent of Blood, Frenzy, Drink the Fire, Starve the Blade, Choke on It and Feed Now at Tier III; Tier V adds Soul Draw, Never Sated, Long Draught, Loose the Leash, Deep Cut and Red Mouth.
+[Murderous Blade](styles.md#murderous-blade) used to need feeding only at rests, so its price hardly ever mattered in a fight, and from Tier II every kill healed all your HP. Now it has Hunger: up to +3 damage, paid for in blood. It's meant to be strong, but behind Ki Rata against one great foe and behind Sword Souls against anything. 3,000 fights a cell. *Murderous Blade* here is Drinking Edge, Taste, Scent of Blood, Frenzy, Drink the Fire, Starve the Blade, Choke on It and Feed Now at Tier III; Tier V adds Soul Draw, Never Sated, Long Draught, Loose the Leash, Deep Cut and Red Mouth.
 
 | Four of the build | Tier III Hard (2 elites) | Tier III Legend alone | Tier III Deadly | Tier V Hard (2 elites) | Tier V Legend alone | Tier V Deadly |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -269,9 +269,9 @@ What this showed, and what changed:
 
 What this showed:
 
-- **Without the "best one" rule, Edge piles up.** Two Edge sources from two styles added 12 to 18 points (Sword Law with Many Edges, Pattram with Naked Instrument). With the rule those combos land where the base build was.
-- **Combos still pay where the second style brings something new.** A style with no Edge of its own gains most from Sword Law's +1 Edge and ignore 1 Armor: Pankrash's Deadly fight at Tier III went from 66% to 80%, and The Art of Cutting gained 2 to 8 points. That's about what a few more nodes in one tree give, and the dip costs three nodes (Law of Shape, Naked Instrument, Iron Wrist), plus No Sword Needed to do it bare-handed. Watch Pankrash with sword passives at the table.
-- Different kinds of bonus still add: Clean Line's damage per Press on a Sword Law fighter changed little either way, because Sword Law already wins most fights by Edge.
+- **Without the "best one" rule, damage piles up.** Two always-on damage bonuses from two styles added 12 to 18 points (Sword Law with Many Edges, Pattram with Naked Instrument). With the rule those combos land where the base build was.
+- **Combos still pay where the second style brings something new.** A style with no damage bonus of its own gains most from Sword Law's +1 damage and ignore 1 Armor: Pankrash's Deadly fight at Tier III went from 66% to 80%, and The Art of Cutting gained 2 to 8 points. That's about what a few more nodes in one tree give, and the dip costs three nodes (Law of Shape, Naked Instrument, Iron Wrist), plus No Sword Needed to do it bare-handed. Watch Pankrash with sword passives at the table.
+- Clean Line's damage on a Sword Law fighter changed little either way, because Sword Law already wins most fights on its damage bonus. At the time it still added, because Sword Law's flat bonus was a separate stat called Edge. Since late December 2026 both are simply damage, so only the bigger style's counts.
 
 ## The doctors' oath
 
@@ -398,7 +398,7 @@ And because *The Beast Learns* takes the Hide into another Form, one leash with 
 | Sword Souls | 40% | 49% |
 | Cutting | 34% | 41% |
 
-- **3 HP a Tier still works, because the Edge came down.** The beast can't be beaten back any more, and the Hide mends. To pay for that, the Edge that used to climb from 1 to 3 is a flat 1. With 2 Edge, four of the beast won about 75% of Tier I Deadly fights instead of 61%. In [One of each style](#one-of-each-style) the three builds are now worth +14, +15 and +18.
+- **3 HP a Tier still works, because the damage came down.** The beast can't be beaten back any more, and the Hide mends. To pay for that, the damage bonus that used to climb from 1 to 3 is a flat 1. With +2 damage, four of the beast won about 75% of Tier I Deadly fights instead of 61%. In [One of each style](#one-of-each-style) the three builds are now worth +14, +15 and +18.
 - **A healer is not a problem.** The healer helps the three cursed builds about as much as it helps the other styles in the table, except at Tier I, where the leash gains the most.
 - **Being savage costs about 3 or 4 points.** That's how much more often the party wins when a savage miss hurts nobody.
 - **Taking the beast to another Form is worth 9 points at best.** It costs an action, and Forms that are strongest in the first rounds, like Sword Law and Pattram Sword Hand, are better off without it.
@@ -702,16 +702,16 @@ Place 2 is empty on purpose: it's the gap under Ki Rata.
 
 **What changed.**
 
-- **Ki Rata, up:** *Single Point* gives your Tier + 2 in Edge (was your Tier). *Breathing Method* gives 2 starting Flame and 2 on a Press hit (was 1 and 1), and *Second Breath* also gives 1 HP per Tier. *Coil Away* comes at Tier I and works once a round (was Tier II, once a fight). *Eight Points* deals 8 extra damage (was 5), and *Stop Time* gives +2 Defense (was +1). Every drawback stays as it was.
-- **Pattram, up and shorter of breath:** *Sword Hand* gives +4 Edge, +6 from Tier III (was +1). From round 4 you're winded: no such Edge, a curse, and one action a turn, until you drop a foe (was only the curse). With *Terrible Sight* it starts at round 5 (was round 6). *Kill to Rest* gives 2 Flame (was 1).
-- **Sword Law, up:** *Law of Shape* gives +2 Edge (+3 from Tier III), +1 Defense and 1 HP per Tier (was nothing). *The Hand Becomes the Sword* adds +1 Armor and another 1 HP per Tier, and brings *The poison of the hilt*.
+- **Ki Rata, up:** *Single Point* gives your Tier + 2 in damage (was your Tier). *Breathing Method* gives 2 starting Flame and 2 on a Press hit (was 1 and 1), and *Second Breath* also gives 1 HP per Tier. *Coil Away* comes at Tier I and works once a round (was Tier II, once a fight). *Eight Points* deals 8 extra damage (was 5), and *Stop Time* gives +2 Defense (was +1). Every drawback stays as it was.
+- **Pattram, up and shorter of breath:** *Sword Hand* gives +4 damage, +6 from Tier III (was +1). From round 4 you're winded: no such bonus, a curse, and one action a turn, until you drop a foe (was only the curse). With *Terrible Sight* it starts at round 5 (was round 6). *Kill to Rest* gives 2 Flame (was 1).
+- **Sword Law, up:** *Law of Shape* gives +2 damage (+3 from Tier III), +1 Defense and 1 HP per Tier (was nothing). *The Hand Becomes the Sword* adds +1 Armor and another 1 HP per Tier, and brings *The poison of the hilt*.
 - **The Art of Cutting:** *All or Nothing* adds half your Tier in damage, rounded up (was +2).
 - **Sword Souls, down:** orbit damage is 1 (was half your Tier, rounded up), *Many Edges* stops at +1 and *Thousand Edges* at +2 (were +2 and +3), and *Blades Already Drawn* gives 1 Flame (was 2).
 - **Halving a blow costs Flame:** *Take It on the Brow* costs 1 and no longer gives 2, *Spinning Ward* and *Drift Aside* cost 2, *Flicker Away* costs 1. *Kettle Body* covers one attack (was every attack for a round).
-- **Demon Flips the Cart:** *Ox in the Arms* stays at +1 damage, *Red Flush* gives +1 Edge (was +2), *Heat Haze* curses only the first Strike each round, and *Last Meal* makes Burning Sweat free once a fight (was once a turn). The whole tree has been [rebuilt](#the-furnace) since.
-- **Flying Snow:** *High Ground Always* counts for your first attack each round (was always), and *Weightless Blade* stops at +2 Edge (was your Tier). The whole tree has been [rebuilt](#drift-and-the-crash) since.
+- **Demon Flips the Cart:** *Ox in the Arms* stays at +1 damage, *Red Flush* gives +1 damage (was +2), *Heat Haze* curses only the first Strike each round, and *Last Meal* makes Burning Sweat free once a fight (was once a turn). The whole tree has been [rebuilt](#the-furnace) since.
+- **Flying Snow:** *High Ground Always* counts for your first attack each round (was always), and *Weightless Blade* stops at +2 damage (was your Tier). The whole tree has been [rebuilt](#drift-and-the-crash) since.
 - **Pankrash:** *One More Cup* gives 1 Flame (was 2), *Loose Wrists* deals half your Tier (was all of it), and *Knock Them Together* deals your Tier to the second foe (was half the blow). The whole tree has been [rebuilt](#the-still-centre) since.
-- **Diamond Soul and Crashing Wave:** *Shatter Out* and *High Tide* add half your Tier in Edge, rounded up (was all of it), *Stored Force* stops at the same number, and *Heavy Crash* gives +1 damage (was +2). Diamond Soul has been [rebuilt](#the-lent-skin) since, without *Shatter Out* or *Stored Force*. Crashing Wave has been [rebuilt](#at-your-lowest) too.
+- **Diamond Soul and Crashing Wave:** *Shatter Out* and *High Tide* add half your Tier in damage, rounded up (was all of it), *Stored Force* stops at the same number, and *Heavy Crash* gives +1 damage (was +2). Diamond Soul has been [rebuilt](#the-lent-skin) since, without *Shatter Out* or *Stored Force*. Crashing Wave has been [rebuilt](#at-your-lowest) too.
 - **Twenty Five Purities and Pilgrim Fist:** *Three Nights of Typhoon* stops at +1 Armor (was +2), *The Font Within* heals your Tier (was twice that), and *Song of Winning* works once a fight (was once a round). The Purities have been [rebuilt](#the-eye-that-cant-close) since.
 
 **What to know.**
@@ -855,7 +855,7 @@ The script leaves out the capstone, hazards, high ground beyond *High Ground Alw
 
 ## The furnace
 
-In December 2026 [Demon Flips the Cart](styles/demon-flips-the-cart.md#the-furnace) was rebuilt around food. Hunger used to be a bonus: 1 Flame a round for 1 HP, and one node took the HP cost away. Now you light a fire that gives +2 Edge at once and burns 1 Fuel a turn. When the Fuel runs out, it burns the fighter. (In between, for a short while, the Edge climbed round by round.)
+In December 2026 [Demon Flips the Cart](styles/demon-flips-the-cart.md#the-furnace) was rebuilt around food. Hunger used to be a bonus: 1 Flame a round for 1 HP, and one node took the HP cost away. Now you light a fire that gives +2 damage at once and burns 1 Fuel a turn. When the Fuel runs out, it burns the fighter. (In between, for a short while, the damage climbed round by round.)
 
 **How the script plays it.** One fighter of the style joins three others, as in [One of each style](#one-of-each-style), 2,500 fights for each number, so chance moves one by about 1 point. Everyone lights the fire on their first turn and leaves it lit. *Fed* starts with 4 Fuel and three meals. It eats when it has an action to spare, takes the free meal of *Eat Like Three*, and gives up its Press to eat when the fire is about to kill it. *No money for food* is the same fighter with 1 Fuel and no meals. *Starving* has the Last Meal branch and eats nothing on purpose (from Tier II, when *Empty Belly* opens). In *long* fights everyone has twice the HP.
 
@@ -878,7 +878,7 @@ What this showed:
 - **Starving on purpose is a real choice, with a clock.** In short fights it's well ahead of the fed fighter at Tier II and level with them at Tiers III and IV. From Tier III it falls 9 or 10 points behind when a fight drags on.
 - **It's about as strong as the old tree** from Tier III, and 5 or 6 points weaker at Tiers I and II. Against crowds it's better, because a boulder hits everyone near where it lands. Against a Legend it's worse.
 
-**The fire in another Form.** The fire stays lit when you change Form, so ten other styles that fight with their fists were tried with it too: light it, spend an action to change, and fight on in the other Form with +2 Edge and the usual meals. The numbers are the gain at Tiers III and V, with 1,500 fights for each in the long ones.
+**The fire in another Form.** The fire stays lit when you change Form, so ten other styles that fight with their fists were tried with it too: light it, spend an action to change, and fight on in the other Form with +2 damage and the usual meals. The numbers are the gain at Tiers III and V, with 1,500 fights for each in the long ones.
 
 | Style | Alone | With the fire | Alone, long fights | With the fire, long fights |
 | --- | --- | --- | --- | --- |
@@ -897,7 +897,7 @@ Nobody comes out ahead by more than chance. (At Tier I Pilgrim Fist gains about 
 
 The script has no bands, so throwing people about isn't in these numbers, and neither are *Dead Men and Horses*, *Share the Table*, *Last Meal* itself or the capstone. It also doesn't burn your friends when you combust, and nobody in it puts the fire out.
 
-**First things to change** if it's too strong at your table: let the fire burn 2 Fuel a turn from Tier III (about 1 or 2 points), then lower the Form to +1 Edge (about 3 points). If it's too weak at Tiers I and II, give it +3 Edge there (about 4 points at Tier I).
+**First things to change** if it's too strong at your table: let the fire burn 2 Fuel a turn from Tier III (about 1 or 2 points), then lower the Form to +1 damage (about 3 points). If it's too weak at Tiers I and II, give it +3 damage there (about 4 points at Tier I).
 
 `python3 tools/combat-sim/builds.py demons` prints the first table, and `demons carried` the short fights of the second.
 
@@ -945,7 +945,7 @@ In December 2026 [Shivering Arrow](styles/shivering-arrow.md#judgment-and-the-dr
 - **Waiting pays, but not always.** Up to Tier IV, choosing your moment is worth about 2 points more than letting go at once. At Tier V fights are over sooner, and the quick archer does just as well.
 - **Friends matter.** If nobody keeps the judged foe away, the style loses a quarter of its worth.
 - **The first version was far too weak**, worse than having no style at all. An archer who only draws makes no Flame and has nothing to put behind the arrow. That's why a Draw takes the place of your Press and gives 2 Flame.
-- **First things to change.** If it's too strong, make Hold 3 worth +6 Edge and Hold 4 worth +10. If it's too weak, let only a hit of three times your Tier cost Hold, for everyone.
+- **First things to change.** If it's too strong, make Hold 3 worth +6 damage and Hold 4 worth +10. If it's too weak, let only a hit of three times your Tier cost Hold, for everyone.
 
 The script leaves out bands, the capstone and *Road Warden*. Shooting from far away is worth more at a real table than it looks here, and so is *Pin*. It also lets every archer judge rightly.
 
@@ -1117,9 +1117,9 @@ That run leaves out abilities, and real parties mix Paths. So `python3 tools/com
 What this showed:
 
 - **With abilities, the Paths already pull about equal weight.** The holes sit within 10 points of each other. Breath leaves the biggest, because Kindle and rescues hold the rest of the party up. The gap between the two parties' builds of the same Path (up to 17 points: the Hunter and the White Hand are the lightest) is bigger than the gap between Paths, so the next lever is Disciplines, not Path numbers.
-- **Path numbers move a mixed party very little.** Taking 4 HP off Iron or adding 2 Edge to Edge moved a hole by 1 to 3 points.
+- **Path numbers move a mixed party very little.** Taking 4 HP off Iron or adding 2 damage to Edge moved a hole by 1 to 3 points.
 - **Art isn't the one that falls.** In a mixed party the sorcerers stand back and go down least; Iron, at the front, goes down most. So Iron keeps its numbers, and its Armor stays as it is.
-- **The change:** Edge gets +1 Edge, a Path that hits harder rather than dodges more, and Art goes from 12 to 14 base HP. This closes the bare-engine gap where it was widest without moving the mixed-party holes: Edge 80% → 84% and Art 75% → 81% on average, and at Tier I Deadly Edge 35% → 49% and Art 20% → 38%. Iron and Breath don't change.
+- **The change:** Edge gets +1 damage, a Path that hits harder rather than dodges more, and Art goes from 12 to 14 base HP. This closes the bare-engine gap where it was widest without moving the mixed-party holes: Edge 80% → 84% and Art 75% → 81% on average, and at Tier I Deadly Edge 35% → 49% and Art 20% → 38%. Iron and Breath don't change.
 
 ### HP pass: Iron the toughest
 
@@ -1137,7 +1137,7 @@ After that pass Iron, Breath and Art all had 14 base HP, so on paper a sorcerer 
 | Four of one Path, bare engine, after | 97% | 84% | 79% | 74% |
 
 - **Mixed parties barely notice.** The two full parties win 89% on average instead of 90%, and no hole moves by more than 2 points. The Discipline spreads stay within 5 points.
-- **Four sorcerers pay for it.** They drop 6 points, to level with four Edge characters. The harshest fights take most of it: Deadly at Tier II goes from 36% to 25%, and Deadly at Tier IV from 72% to 53%. If that shows at the table, strengthen Art's magic rather than its HP. Starting the Will die at 2 gave back only 1 point; +1 Edge gave back 3.
+- **Four sorcerers pay for it.** They drop 6 points, to level with four Edge characters. The harshest fights take most of it: Deadly at Tier II goes from 36% to 25%, and Deadly at Tier IV from 72% to 53%. If that shows at the table, strengthen Art's magic rather than its HP. Starting the Will die at 2 gave back only 1 point; +1 damage gave back 3.
 - **Four Breath characters** lose 1 point with their abilities, though 9 in the bare engine: healing and Kindle cover the lost HP.
 
 ### One mechanic each for Iron, Edge and Breath
@@ -1146,8 +1146,8 @@ Ethan asked for simpler Paths (December 2026): each gives its Defense, HP, one s
 
 | Path | Benefit | Before | Now, once a round |
 | --- | --- | --- | --- |
-| Iron | Armor 2 | *Heroics*, with a trigger for each Discipline: 1 Flame and +1 Edge on the next Strike | 1 Flame when a foe's Strike hits you |
-| Edge | Edge +1 | *Finishing Blow*, with an effect for each Discipline, and 1 more Flame from Pressing a bloodied foe | 1 Flame when a foe's Strike misses you |
+| Iron | Armor 2 | *Heroics*, with a trigger for each Discipline: 1 Flame and +1 damage on the next Strike | 1 Flame when a foe's Strike hits you |
+| Edge | Damage +1 | *Finishing Blow*, with an effect for each Discipline, and 1 more Flame from Pressing a bloodied foe | 1 Flame when a foe's Strike misses you |
 | Breath | Guard +1 (it had none) | *Kindle*, with a rider for each Discipline | 1 Flame when a foe Presses you |
 
 *Kindle* is now a trait of the Halo-Bearer, *Finishing Blow* a trait of the Shadeside Knife, and the Juggernaut's Flame from a Rush or a collision is part of *Unstoppable*. The other nine riders are gone.
@@ -1200,10 +1200,10 @@ At range it now happens at least four times as often. The rest depends on the pa
 
 Ethan's rules for a Discipline's base benefit (December 2026): it's passive, and it never improves by itself. What improves it is an ability you can pick from rung 2. Edge is the first Path to follow them:
 
-- **Cutter.** *One Cut* gives +Tier Edge on your first Strike each round. It gave that on your first Strike each fight, and from rung 2 also after each foe fell.
-- **Shadeside Knife.** *Finishing Blow* gives +2 Edge against a foe at half HP or less, seen or not. It dropped a foe that couldn't see you. *Shade-Step* is now an ability to pick.
+- **Cutter.** *One Cut* gives +Tier damage on your first Strike each round. It gave that on your first Strike each fight, and from rung 2 also after each foe fell.
+- **Shadeside Knife.** *Finishing Blow* gives +2 damage against a foe at half HP or less, seen or not. It dropped a foe that couldn't see you. *Shade-Step* is now an ability to pick.
 - **Duellist.** *Challenge* no longer curses the foe's attacks on others. Its upgrade is the ability *Next Challenger* (first from rung 2, now from Tier I).
-- **The Hunter.** The *Shadow School* is the base benefit. The Quarry is still marked, but the mark gives no bonus. *Deep Mark* (+1 Edge against it) and *Next Trail* (a free new mark) are rung-2 abilities.
+- **The Hunter.** The *Shadow School* is the base benefit. The Quarry is still marked, but the mark gives no bonus. *Deep Mark* (+1 damage against it) and *Next Trail* (a free new mark) are rung-2 abilities.
 
 Party win rate with each Discipline in the Edge seat, over the Hard and Deadly fights (600 each). Every character has as many Discipline abilities as their Tier allows:
 
@@ -1215,12 +1215,12 @@ Party win rate with each Discipline in the Edge seat, over the Hard and Deadly f
 | Cutter | 73% | 74% |
 | *spread* | *14.3 points* | *10.9 points* |
 
-- **The Cutter is still last.** It gains up to 3 points at Tiers I to IV and none at Tier V. A flat +1 Edge each round was tried first: it left the Cutter at 71%, because +1 doesn't grow with Tier as the damage around it does.
+- **The Cutter is still last.** It gains up to 3 points at Tiers I to IV and none at Tier V. A flat +1 damage each round was tried first: it left the Cutter at 71%, because +1 doesn't grow with Tier as the damage around it does.
 - **Most of the gap is in one party.** The Cutter wins 87% in the templates party and 61% in the custom party, where the seat belongs to a character who throws knives from range.
 - **The sample fights** go from 90% to 88% won at Hard and from 78% to 77% at Deadly. Standard stays at 99%.
 - The simulation's Hunter has the Wolf school. Its pack-mate now gives the Flame the rules say. Before, it did nothing at range.
 
-**Through Many no longer splits its damage** (December 2026), because working out the shares was slow. It's now one Strike, and a hit deals your Edge to up to two other foes in the band, if the same roll also meets their Defense. A Cutter who takes it in place of *Parting Cut* wins 78% of the Hard and Deadly fights (500 each), against 74% without it. With the split it was a bad pick: 70%. It helps most at Tiers I, II and IV and hardly changes Tiers III and V. Without the check against each foe's Defense it won the same 78%. `TUNE=through_many=edge` runs the rule, `=auto` leaves out that check and `=split` is the old text.
+**Through Many no longer splits its damage** (December 2026), because working out the shares was slow. It's now one Strike, and a hit deals damage equal to your damage bonus to up to two other foes in the band, if the same roll also meets their Defense. A Cutter who takes it in place of *Parting Cut* wins 78% of the Hard and Deadly fights (500 each), against 74% without it. With the split it was a bad pick: 70%. It helps most at Tiers I, II and IV and hardly changes Tiers III and V. Without the check against each foe's Defense it won the same 78%. `TUNE=through_many=edge` runs the rule, `=auto` leaves out that check and `=split` is the old text.
 
 **Hair-Fine Edge only cuts Armor** (December 2026). The Cutter's Halo active is now just "your Strikes ignore 1 Armor". It also made Strikes reach Short, and from rung 3 ignored 2 Armor and reached Medium. The Cutter still wins 74% of the Hard and Deadly fights (600 each). The simulated Cutter doesn't use reach well: with the longer reach it won no more than without. A player who used it to stay out of danger may feel the change more. `TUNE=hair_fine=old` goes back.
 
@@ -1248,7 +1248,7 @@ Party win rate with each Discipline in the Edge seat, over the Hard and Deadly f
 
 **The Duellist loses Measure and Salute** (December 2026). *Measure* spent an action to learn the challenged foe's numbers and gain 2 Flame. *Salute* made a formal duel hard to refuse, outside combat. That leaves the Duellist eight abilities, the usual number. A saved character who had either picks another in its place, and any XP spent on its talents comes back. The simulated Duellist never used them, so the win rate stays at 72%.
 
-**Disarmed and Bind the Blade** (December 2026). *Disarmed* used to be *Weakened* until you spent an action. Now it takes the weapon away: a hero fights unarmed, and a foe has −2 Edge and only reaches Close, until they spend an action to get it back. No foe in the compendium can Disarm a hero, and 56 of the 113 stat blocks hold a weapon that can be knocked away.
+**Disarmed and Bind the Blade** (December 2026). *Disarmed* used to be *Weakened* until you spent an action. Now it takes the weapon away: a hero fights unarmed, and a foe has −2 damage and only reaches Close, until they spend an action to get it back. No foe in the compendium can Disarm a hero, and 56 of the 113 stat blocks hold a weapon that can be knocked away.
 
 *Bind the Blade* Disarms as well with its talent A, and its mastery goes on to a Strike in the same action. The Duellist's share of the Hard and Deadly fights (600 each):
 
@@ -1312,7 +1312,7 @@ All sixteen Disciplines are in the simulation. `python3 tools/combat-sim/discipl
 
 ### All sixteen against the 75% target
 
-Party win rate with each Discipline in the seat, both parties averaged (1,000 fights per encounter), with *One Cut* giving +Tier Edge on the first Strike each round. The last column is the same test with about 8% more foe HP (250 fights per encounter), to show what slightly harder fights would do. Nothing has been changed yet on the strength of these numbers.
+Party win rate with each Discipline in the seat, both parties averaged (1,000 fights per encounter), with *One Cut* giving +Tier damage on the first Strike each round. The last column is the same test with about 8% more foe HP (250 fights per encounter), to show what slightly harder fights would do. Nothing has been changed yet on the strength of these numbers.
 
 | Path | Discipline | Wins | Hard | Deadly | Against 70% to 80% | With tougher foes |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -1425,7 +1425,7 @@ In December 2026 Ethan went through the four Edge Disciplines ability by ability
 - **Cutter.** *Bladeless Cut* can't be clashed and always gets *One Cut*'s bonus. *Read the Line* works after any Press. *Still Mind* also gives 1 Flame on a turn that starts with no foe at Close.
 - **Shadeside Knife.** *Finishing Blow* drops mobs and standard foes, and adds twice your Tier in damage against elites and Legends (it used to drop elites and do nothing to the other two). "Can't see you" is now defined. *Slip Away* always halves the damage.
 - **Duellist.** *Parry* and *Riposte* can share one interrupt. *Perfect Counter* is paid for once, and your challenged foe must attack you.
-- **The Hunter.** You can mark a new Quarry at Tier I for an action. *Hunter's Patience* also saves up Edge. Each Shadow School has one effect in a fight and one outside it. *Killing Ground* gives one extra action and Dazed foes, where it gave a whole extra turn and Stunned ones.
+- **The Hunter.** You can mark a new Quarry at Tier I for an action. *Hunter's Patience* also saves up damage. Each Shadow School has one effect in a fight and one outside it. *Killing Ground* gives one extra action and Dazed foes, where it gave a whole extra turn and Stunned ones.
 
 Party win rate with each Discipline in the Edge seat, both parties averaged (600 fights per encounter):
 
@@ -1447,7 +1447,7 @@ Party win rate with each Discipline in the Edge seat, both parties averaged (600
 
 The same review for the four Iron Disciplines:
 
-- **Belligerent Knight.** *Battle Trance* at rung 3 gives +1 more Edge while you carry a Wound, in place of ignoring a penalty that doesn't exist. *Bloody Charge* can't wager more than your Tier + 2 unless you're bloodied. *Grit Teeth* takes off your Tier + 2, or half the hit with its mastery.
+- **Belligerent Knight.** *Battle Trance* at rung 3 gives +1 more damage while you carry a Wound, in place of ignoring a penalty that doesn't exist. *Bloody Charge* can't wager more than your Tier + 2 unless you're bloodied. *Grit Teeth* takes off your Tier + 2, or half the hit with its mastery.
 - **Wall of Throne.** A foe that attacks an ally at Close to you is Guilty. *Oath of Service* works without *Plant the Staff*. *Shield Wall* gives +2 Defense, as *Guard Up* does. The Ultimate's pillar can be forced for 3 Flame.
 - **Juggernaut.** *Brace* also answers a foe that moves to Close. *Trample* covers two bands for your Tier + 1. One talent each of *Momentum* and *Iron Hide* is no longer a trap.
 - **The Boss.** A second Lieutenant takes one turn a round. *Turf* is a zone you claim as the fight starts. *Rally*'s mastery works without a Lieutenant. The Signature needs a lackey standing.
@@ -1474,7 +1474,7 @@ Party win rate with each Discipline in the Iron seat, both parties averaged (600
 
 The same review for the four Breath Disciplines:
 
-- **Halo-Bearer.** *Flame Lance* uses your Halo only when it's higher than your Edge. *Burn Bright*'s mastery adds 3 starting Halo to what you have, and its party talent works once a round for each ally. *Warm Hands* clears one Wound an adventure.
+- **Halo-Bearer.** *Flame Lance* uses your Halo only when it's higher than your damage bonus. *Burn Bright*'s mastery adds 3 starting Halo to what you have, and its party talent works once a round for each ally. *Warm Hands* clears one Wound an adventure.
 - **Atru Mystic.** *Sanctuary* gives allies vigor in place of a boon, because boons from several sources don't add up. *Contradiction*'s mastery is one use a round without your interrupt. The Ultimate ends if you're defeated.
 - **Iron Monk.** You Kindle yourself at the normal rate. *Humble* works on your first Strike against each higher-Tier foe. *Bottle to the Head*'s mastery Stuns each foe once a fight. *Hundred Fists* Presses the same foe at most twice.
 - **The Master.** *Instruct* names a foe and either Press or Strike. *Dragon Swallows the Mountain* is an interrupt. *Impatient*'s mastery is the first turn with one extra action. *Dragon Gazes in Mirror* keeps one learned technique at a time.
@@ -1502,7 +1502,7 @@ The same review for the four Art Disciplines:
 
 - **White Hand.** *Pocket of Now* costs 4 Flame and works once a fight. *Fold Away* only makes the attack miss if it takes the ally out of reach; otherwise the attack takes a curse. *Slow Time* also makes the target act last next round. *Second Sight* sees Concealed foes from the start, and its talent B is new.
 - **Red Hand.** *Iron to Gold* turns one feature into another as a single change. *Turn to Salt*'s mastery Stuns each foe once a fight. *Quicksand* rolls against each foe's Defense and leaves allies alone. *Reshape Ground* changes two features for a Red Hand, or three with the Will die. *Shape Weapon*'s mastery also ignores 1 Armor.
-- **Word-Smith.** *BURN* is a Strike with one roll against everyone in the area. *Ringing Voice*'s mastery ignores 2 Armor, not all of it. *Echo*'s mastery rerolls a Word that misses once a fight. *BREAK* lowers Armor or Edge for the fight. *Hoarse* lets you cast while Sealed, with new talents. A Legend shakes off *SILENCE*'s mastery after a round. *Shout Down* also answers a Signature.
+- **Word-Smith.** *BURN* is a Strike with one roll against everyone in the area. *Ringing Voice*'s mastery ignores 2 Armor, not all of it. *Echo*'s mastery rerolls a Word that misses once a fight. *BREAK* lowers Armor or the damage bonus for the fight. *Hoarse* lets you cast while Sealed, with new talents. A Legend shakes off *SILENCE*'s mastery after a round. *Shout Down* also answers a Signature.
 - **The Refined.** *Lovely Lie* costs 1 Flame. *Contract* names one thing a foe must not do on its next turn, once a fight for each foe. *Double*'s mastery gives Flame when you Press. *Mirage*'s mastery keeps allies Concealed after their first attack.
 
 Party win rate with each Discipline in the Art seat, both parties averaged (600 fights per encounter):
@@ -1546,7 +1546,7 @@ What this showed:
 
 **The changes:**
 
-- **The Hunter.** *Quarry* now gives +1 Edge on Strikes against your Quarry (+2 from rung 2, when you also mark a new Quarry as soon as yours falls; this replaces "mark a second Quarry"). *Shadow-Step* also gives +1 boon on Strikes against your Quarry. *Hamstring* makes the Quarry Exposed as well as Immobile. *Pack* is now one Press slot in which you and your pack-mate each Press the Quarry, and you gain the Flame from both (before, a whole action got one Press whose Flame wasn't yours without a talent). The simulated Hunter takes Pack at Tier III in place of Martyrdom.
+- **The Hunter.** *Quarry* now gives +1 damage on Strikes against your Quarry (+2 from rung 2, when you also mark a new Quarry as soon as yours falls; this replaces "mark a second Quarry"). *Shadow-Step* also gives +1 boon on Strikes against your Quarry. *Hamstring* makes the Quarry Exposed as well as Immobile. *Pack* is now one Press slot in which you and your pack-mate each Press the Quarry, and you gain the Flame from both (before, a whole action got one Press whose Flame wasn't yours without a talent). The simulated Hunter takes Pack at Tier III in place of Martyrdom.
 - **The Iron Monk.** *Anything Is a Weapon* can cancel a Strike against an ally at Close as well as against you.
 - The [Path balance](#path-balance) holes after the changes (`paths.py`): Iron 49%, Edge 48%, Breath 54%, Art 43%. Edge now carries as much as Iron (it was 44%); Art's hole shrank a little (45% before) only because the rest of the party carries more.
 - After the changes every pair is within 5 points on both tests, which is about the noise in a run this size. Both parties win a little more (Hard and Deadly averaged: templates 79% → 82%, custom 69% → 78%, nearly all of it the Hunter). If tables find fights easy, raise encounter budgets rather than trim Disciplines.
@@ -1605,7 +1605,7 @@ Ethan found that rolling for a Press didn't feel good and slowed the game down. 
 
 ## Rolling for damage
 
-Ethan wanted some luck in the damage. So a Strike that hits now [rolls 1d6 for every 3 Flame wagered](combat.md#damage-dice), and each Flame left over adds 1. Before, it dealt exactly the Flame wagered. HP, Armor, Edge and critical hits are the same.
+Ethan wanted some luck in the damage. So a Strike that hits now [rolls 1d6 for every 3 Flame wagered](combat.md#damage-dice), and each Flame left over adds 1. Before, it dealt exactly the Flame wagered. HP, Armor, the damage bonus and critical hits are the same.
 
 **Method.** The two full parties from [Simulated playtest](simulated-playtest.md), with their abilities, against the sample encounters at every Tier, 1,000 fights each. Foes and mobs roll the same way.
 

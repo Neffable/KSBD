@@ -16,7 +16,7 @@ import re
 ROMAN = {"I": 1, "II": 2, "III": 3, "IV": 4, "V": 5, "VI": 6}
 SAMPLE = re.compile(r"\*\*(.+?)\*\* \*\((.+?)\)\*\. (.*)")
 HEAD = re.compile(r"(?:Tier (I|II|III|IV|V)|.*counts as Tier (VI)\)) (mob|standard|elite|Legend)(?:, (\w+))?(?:; (.+?) template)?")
-STATS = re.compile(r"Def (\d+), Guard (\d+), Edge (\d+), Armor (\d+), "
+STATS = re.compile(r"Def (\d+), Guard (\d+), Damage \+(\d+), Armor (\d+), "
                    r"(?:HP \(?(\d+)( × player characters)?|threshold (\d+), (\d+) bodies)")
 FLAME = re.compile(r"Flame (\d+)")
 BOLD = re.compile(r"\*\*(.+?)\*\*:? ?(.*)")

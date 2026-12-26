@@ -283,9 +283,9 @@ BUILDS = {
         **(dict(stream=True, life_cut=True, imperceptible=True, **{'def': 2}) if T >= 5 else {})),
     # III: Law of Shape, Naked Instrument, Hungry for Blood, Iron Wrist,
     #      Blade Without Fear, Never Step Back, Splitting Blow.
-    # V adds The Hand Becomes the Sword (keystone, +1 Edge), Split the
+    # V adds The Hand Becomes the Sword (keystone, +1 damage), Split the
     #      Mountain, Thought Is Slower, Kill Your Master, No Hesitation, Wide Arc.
-    # (December 2026, "one of each style": Law of Shape gives +2 Edge, +3 from Tier III,
+    # (December 2026, "one of each style": Law of Shape gives +2 damage, +3 from Tier III,
     #  +1 Defense and 1 HP per Tier; the keystone also gives +1 Armor and 1 HP per Tier.)
     'Sword Law': lambda T: dict(edge=3 + 2 * (T >= 3) + (T >= 5), pen=int(T >= 2), hp_t=1 + (T >= 5), armor=int(T >= 5), **{'def': 2}),
     # The same, using Splitting Blow (both actions, a bigger wager) and Thought Is Slower.
@@ -302,7 +302,7 @@ BUILDS = {
         wind=dict(edge=6 if T >= 3 else 4, spent=True, killer=T >= 5, **{'from': 4 + (T >= 5)}),
         pen=1 + (T >= 5), flame0=1 + (T >= 5), first=int(T >= 2), both_hit=(T >= 2) + (T >= 5), drop_flame=2 * (T >= 3),
         hp_t=1, bloodied_dmg=2 if T >= 5 else 0),
-    # (Then, "one of each style": +4 Edge, +6 from Tier III, for three rounds. After that you're
+    # (Then, "one of each style": +4 damage, +6 from Tier III, for three rounds. After that you're
     #  winded, with no Edge, a curse and one action a turn, unless you've just dropped a foe.
     #  The keystone Terrible Sight gives one more round, and Kill to Rest 2 Flame.)
     # III: Single Point, One-Point Blow, First Touch, Two-Point Blow,
@@ -363,7 +363,7 @@ BUILDS = {
     # body falls. See brow() and just_a_head() for the keys of `head`. The old tree is in BEFORE.
     # III: Headbutt, Impervious, Callused Scalp, Take It on the Brow, Break the Wall, Broken on the Brow, Flat Against
     #      the Studs, Crack Bone.
-    # V adds Skull Charge, Forehead Beam (keystone: +1 Edge), Brow Like a Wall, No Blade Cuts It (keystone: the brow is free),
+    # V adds Skull Charge, Forehead Beam (keystone: +1 damage), Brow Like a Wall, No Blade Cuts It (keystone: the brow is free),
     #      Iron in the Bone, Keep Talking, The Skull Rings Out.
     'Head of John': lambda T: dict(
         edge=2 + (T >= 5), pen=9, strike_st='Dazed' if T >= 3 else None,
@@ -393,11 +393,11 @@ BUILDS = {
     'Leisure Kicks': lambda T: abbess(T),
     'Leisure Kicks, rich': lambda T: abbess(T, start=1),
     'Leisure Kicks, hands never out': lambda T: abbess(T, never=True),
-    # The furnace (December 2026): +2 Edge while the fire is lit, for a Fuel a turn, which is food.
+    # The furnace (December 2026): +2 damage while the fire is lit, for a Fuel a turn, which is food.
     # Everyone here lights it on their first turn. See stoke() and burn_fuel() below. The old tree, with its bonus for going hungry, is in BEFORE.
     # Fed, and lifting. I: One Finger, Eat Like Three. III adds Steaming Body, Ox in the Arms, Heat
     #      Haze, Hurl a Man, House-Sized Boulder.
-    # V adds Throw the Ship (keystone: +1 Edge), Clog the Bridge, Burn the Miss,
+    # V adds Throw the Ship (keystone: +1 damage), Clog the Bridge, Burn the Miss,
     #      Immovable Bulk, Shoulder It (keystone: Armor while there's Fuel). This script has no bands, so
     #      throwing people about isn't counted, nor are Dead Men and Horses and Share the Table.
     'Demon Flips the Cart': furnace,
@@ -633,7 +633,7 @@ BUILDS['Ki Rata, later fights'] = lambda T: dict(BUILDS['Ki Rata'](T), doom=0)
 # best-one): for the same kind of bonus from two styles, only the bigger counts.
 SAME_KIND = ('edge', 'pen', 'dmg', 'dmg_press', 'line', 'first', 'allin', 'bloodied_dmg')
 COMBOS = {
-    # Bladed fists: Naked Instrument (+1 Edge) and Iron Wrist (ignore 1 Armor).
+    # Bladed fists: Naked Instrument (+1 damage) and Iron Wrist (ignore 1 Armor).
     'Pattram + Sword Law dip': ('Pattram Sword Hand', lambda T: dict(edge=1, pen=1)),
     # A Cutter with Naked Instrument and Iron Wrist.
     'Cutting + Sword Law dip': ('Cutting', lambda T: dict(edge=1, pen=1)),
@@ -657,7 +657,9 @@ def combo(name, T, best):
     base, dip = COMBOS[name]
     m, d = dict(BUILDS[base](T)), dip(T)
     for k, v in d.items():
-        if k in SAME_KIND and best:
+        if k == 'line' and best and m.get('edge'):
+            continue  # all extra damage is one kind, and The Line's 1 or 2 doesn't beat a Form's bonus
+        elif k in SAME_KIND and best:
             m[k] = max(m.get(k, 0), v)
         else:
             m[k] = m.get(k, 0) + v
@@ -3794,7 +3796,7 @@ CARRIED = ['Pankrash', 'Empty Palms', 'Krayu Mat, twin soul', 'Pattram Sword Han
 
 def carrying(way):
     """Another fist style with Kindled Flesh as a second Form: light the fire, then an action to change
-    to the first. +2 Edge (same bonus, best one), the usual three meals, and none of the tree's other nodes."""
+    to the first. +2 damage (same bonus, best one), the usual three meals, and none of the tree's other nodes."""
     def build(T):
         b = way(T)
         return dict(b, edge=max(b.get('edge', 0), STRENGTH[0]), furnace=dict(fuel=4, meals=3, carried=True))

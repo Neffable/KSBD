@@ -15,7 +15,7 @@ Run: python3 hooks/foe_attacks.py docs      (prints every foe and its tags)
 import os
 import re
 
-STATS = re.compile(r"Def \d+, Guard \d+, Edge \d+")
+STATS = re.compile(r"Def \d+, Guard \d+, Damage \+\d+")
 SAMPLE = re.compile(r"\*\*(.+?)\*\* \*\((.+?)\)\*\. ")
 LINE = re.compile(r"\*\*Attacks\.\*\* (.+)\.$")
 WAY = re.compile(r"[^()]+ \(([^()]+)\)$")

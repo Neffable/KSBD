@@ -11,7 +11,7 @@ See the [compendium index](index.md) for how to read a stat block and for every 
 
 ### Omun Vash
 
-*Tier II elite, leader.* Def 8, Guard 5, Edge 3, Armor 1, HP 27, Flame 2.
+*Tier II elite, leader.* Def 8, Guard 5, Damage +3, Armor 1, HP 27, Flame 2.
 
 **Attacks.** A cane (no tag).
 
@@ -28,11 +28,11 @@ Lore: [Omun Vash](../../lore/characters/omun-vash.md).
 
 ### KILL BOSS
 
-*Tier III elite, brute; Devil gang template.* Def 6, Guard 6, Edge 5, Armor 1, HP 60, Flame 3.
+*Tier III elite, brute; Devil gang template.* Def 6, Guard 6, Damage +5, Armor 1, HP 60, Flame 3.
 
 **Attacks.** Fists, in the Demon Flips the Cart style (Unarmed).
 
-- *Kill*: a Strike with +2 Edge.
+- *Kill*: a Strike with +2 damage.
 - *Boss*: if he drops a foe, every other foe of his at Close is pushed one band.
 - *Black Flame*: once a fight, a Burst of black fire at Close: Strike damage to everyone there, friend or foe.
 - **Signature, Quits**: once a fight, when bloodied, or when a stronger foe arrives, he decides he's not paid enough and leaves.
@@ -45,7 +45,7 @@ Lore: [Omun Vash](../../lore/characters/omun-vash.md).
 
 ### Oscar (Dhuutholmel)
 
-*Tier II elite, leader; Devil gang template.* Def 8, Guard 5, Edge 3, Armor 1, HP 33, Flame 2.
+*Tier II elite, leader; Devil gang template.* Def 8, Guard 5, Damage +3, Armor 1, HP 33, Flame 2.
 
 **Attacks.** Pistols (Gun).
 
@@ -63,7 +63,7 @@ Lore: [More people](../../lore/characters/others.md#oscar-dhuutholmel).
 
 ### Sweetie Pie and Honey Bunch
 
-*Tier II standard, skirmisher.* Def 10, Guard 4, Edge 3, Armor 0, HP 14, Flame 1.
+*Tier II standard, skirmisher.* Def 10, Guard 4, Damage +3, Armor 0, HP 14, Flame 1.
 
 **Attacks.** Grasping viscera (Unarmed).
 
@@ -78,7 +78,7 @@ Lore: [Praman Nand](../../lore/characters/praman-nand.md).
 
 ### Praman Nand
 
-*Tier III Legend, leader.* Def 9, Guard 7, Edge 5, Armor 2, HP 17 × player characters (68 for four), Flame 4.
+*Tier III Legend, leader.* Def 9, Guard 7, Damage +5, Armor 2, HP 17 × player characters (68 for four), Flame 4.
 
 **Attacks.** Breath of fire (no tag).
 
@@ -97,7 +97,7 @@ Lore: [Praman Nand](../../lore/characters/praman-nand.md).
 
 ### 23 Liminal Blossom
 
-*Tier III elite, skirmisher; Petal Knight template.* Def 10, Guard 6, Edge 4, Armor 1, HP 26, Flame 3.
+*Tier III elite, skirmisher; Petal Knight template.* Def 10, Guard 6, Damage +4, Armor 1, HP 26, Flame 3.
 
 **Attacks.** Throwing needles (Bladed, Thrown).
 
@@ -114,7 +114,7 @@ Lore: [23 Liminal Blossom](../../lore/characters/liminal-blossom.md).
 
 ### 10 Vigilant Gaze
 
-*Tier IV elite, defender; Root Knight template.* Def 8, Guard 8, Edge 5, Armor 2, HP 41, Flame 4.
+*Tier IV elite, defender; Root Knight template.* Def 8, Guard 8, Damage +5, Armor 2, HP 41, Flame 4.
 
 **Attacks.** Fists (Unarmed).
 
@@ -131,7 +131,7 @@ Lore: [More people](../../lore/characters/others.md#10-vigilant-gaze-purges-the-
 
 ### 6 Juggernaut Star
 
-*Tier V Legend, skirmisher; Thorn Knight template.* Def 11, Guard 9, Edge 7, Armor 3, HP 18 × player characters (72 for four), Flame 6.
+*Tier V Legend, skirmisher; Thorn Knight template.* Def 11, Guard 9, Damage +7, Armor 3, HP 18 × player characters (72 for four), Flame 6.
 
 **Attacks.** Pattram Sword Hand, hands that cut like blades (Bladed, Unarmed).
 
@@ -148,12 +148,12 @@ Lore: [6 Juggernaut Star](../../lore/characters/juggernaut-star.md).
 
 ### 2 Michael
 
-*Tier V Legend, defender; Root Knight template.* Def 9, Guard 10, Edge 7, Armor 3, HP 24 × player characters (96 for four), Flame 6.
+*Tier V Legend, defender; Root Knight template.* Def 9, Guard 10, Damage +7, Armor 3, HP 24 × player characters (96 for four), Flame 6.
 
 **Attacks.** A cross-shaped sword (Bladed).
 
 - **Phase 1, First Among the Secondborn**: *Cross Sword* (a Strike that ignores Armor against devils and humans who broke the Compact), *Wielder of the White Flame* (every ally angel within Long gains 2 Flame at the start of his turn).
-- **Phase 2, Bloodied: Rage**: he flies into a rage when contradicted. +2 Edge; every foe who speaks against him gains his Hatred, and he gains theirs.
+- **Phase 2, Bloodied: Rage**: he flies into a rage when contradicted. +2 damage; every foe who speaks against him gains his Hatred, and he gains theirs.
 - **Phase 3, Quarter HP: The Bird in the Void**: he takes his true form, a huge four-winged bird with the same face, still speared. His Strikes become a Sweep.
 - **Signature, Thirty Kalpa of Guarding**: once a fight, every ally in the scene clears every status and is immune to Exposed until the end of the round.
 
@@ -170,7 +170,7 @@ About 108 bounty hunters on the trail of Allison's Key, chasing the guilds' Blac
 
 ### Eris-Lo Kai
 
-*Tier III elite, controller; Pursuer template.* Def 8, Guard 6, Edge 4, Armor 1, HP 35, Flame 3.
+*Tier III elite, controller; Pursuer template.* Def 8, Guard 6, Damage +4, Armor 1, HP 35, Flame 3.
 
 **Attacks.** Black magic (no tag).
 
@@ -187,7 +187,7 @@ Lore: [Factions](../../lore/factions.md).
 
 ### Layla Brimstone
 
-*Tier III elite, artillery; Pursuer template.* Def 7, Guard 6, Edge 4, Armor 1, HP 35, Flame 3.
+*Tier III elite, artillery; Pursuer template.* Def 7, Guard 6, Damage +4, Armor 1, HP 35, Flame 3.
 
 **Attacks.** Guns (Gun).
 
@@ -205,7 +205,7 @@ Lore: [Factions](../../lore/factions.md).
 
 ### Ingsvld
 
-*Tier III elite, defender; Pursuer template.* Def 8, Guard 7, Edge 4, Armor 2, HP 35, Flame 3.
+*Tier III elite, defender; Pursuer template.* Def 8, Guard 7, Damage +4, Armor 2, HP 35, Flame 3.
 
 **Attacks.** A greatsword (Bladed).
 
@@ -222,7 +222,7 @@ Lore: [More people](../../lore/characters/others.md#the-pursuers).
 
 ### Blue Bellied Meng and Red Tusked Saar
 
-*Tier II standard, brute.* Def 6, Guard 4, Edge 4, Armor 0, HP 27, Flame 1.
+*Tier II standard, brute.* Def 6, Guard 4, Damage +4, Armor 0, HP 27, Flame 1.
 
 **Attacks.** Fists (Unarmed).
 
@@ -237,7 +237,7 @@ Lore: [More people](../../lore/characters/others.md#the-pursuers).
 
 ### Kierinsaval of the Golden Feather
 
-*Tier II standard, defender.* Def 8, Guard 5, Edge 3, Armor 1, HP 18, Flame 1.
+*Tier II standard, defender.* Def 8, Guard 5, Damage +3, Armor 1, HP 18, Flame 1.
 
 **Attacks.** A walking staff (no tag).
 
@@ -252,7 +252,7 @@ Lore: [Factions](../../lore/factions.md).
 
 ### Krismayana
 
-*Tier II standard, artillery.* Def 7, Guard 4, Edge 3, Armor 0, HP 18, Flame 1.
+*Tier II standard, artillery.* Def 7, Guard 4, Damage +3, Armor 0, HP 18, Flame 1.
 
 **Attacks.** Everflame (no tag).
 
@@ -267,7 +267,7 @@ Lore: [Factions](../../lore/factions.md).
 
 ### Elemvy Guile
 
-*Tier III elite, controller.* Def 8, Guard 6, Edge 4, Armor 1, HP 35, Flame 3.
+*Tier III elite, controller.* Def 8, Guard 6, Damage +4, Armor 1, HP 35, Flame 3.
 
 **Attacks.** Needle limbs (Bladed, Unarmed).
 
@@ -286,7 +286,7 @@ Lore: [Peoples](../../lore/peoples.md#servants-and-their-kin).
 
 ### 000001
 
-*Tier IV Legend, defender.* Def 9, Guard 9, Edge 6, Armor 3, HP 21 × player characters (84 for four), Flame 5.
+*Tier IV Legend, defender.* Def 9, Guard 9, Damage +6, Armor 3, HP 21 × player characters (84 for four), Flame 5.
 
 **Attacks.** A flaming axe, then a flaming sword from Phase 3 (Bladed).
 
@@ -303,12 +303,12 @@ Lore: [000001](../../lore/characters/000001.md).
 
 ### Yemmod the Defiler
 
-*Tier V Legend, brute.* Def 7, Guard 9, Edge 8, Armor 2, HP 30 × player characters (120 for four), Flame 6.
+*Tier V Legend, brute.* Def 7, Guard 9, Damage +8, Armor 2, HP 30 × player characters (120 for four), Flame 6.
 
 **Attacks.** The spear Amija (Bladed).
 
 - **Phase 1, Storm-Crowned**: *Amija* (his spear: attacks reach Short, and a Strike that hits pushes the target one band), *Siege* (every foe at Medium or further takes 3 damage at the start of his turn).
-- **Phase 2, Bloodied: The Defiler**: +2 Edge, and his Strikes become a Sweep.
+- **Phase 2, Bloodied: The Defiler**: +2 damage, and his Strikes become a Sweep.
 - **Phase 3, Quarter HP: Put Out the Sun**: the scene goes dark; everyone but Yemmod is Blinded beyond Close.
 - **Signature, Destroy the Sun**: once a fight, a Field: Strike damage at his full Flame to everyone in it.
 
@@ -331,7 +331,7 @@ The Seven never fight alone. A Hard or Deadly fight against one of them is the L
 
 ### Mottom
 
-*Beyond the scale (counts as Tier VI) Legend, controller.* Def 10, Guard 11, Edge 8, Armor 3, HP 27 × player characters (108 for four), Flame 7.
+*Beyond the scale (counts as Tier VI) Legend, controller.* Def 10, Guard 11, Damage +8, Armor 3, HP 27 × player characters (108 for four), Flame 7.
 
 **Attacks.** A fiery whip (no tag).
 
@@ -348,13 +348,13 @@ Lore: [Mottom](../../lore/characters/mottom.md).
 
 ### Mammon
 
-*Beyond the scale (counts as Tier VI) Legend, artillery.* Def 7, Guard 11, Edge 8, Armor 3, HP 27 × player characters (108 for four), Flame 7.
+*Beyond the scale (counts as Tier VI) Legend, artillery.* Def 7, Guard 11, Damage +8, Armor 3, HP 27 × player characters (108 for four), Flame 7.
 
 **Attacks.** Fire and molten gold (no tag); at Close, claws (Bladed, Unarmed).
 
 - **Phase 1, Counting**: *Meteor Storm* (a Wave out to Extreme: Strike damage to everyone in one band), *Size* (he can't be pushed, Prone or Immobile, and ordinary weapons deal 2 less damage).
 - **Phase 2, Bloodied: Molten Gold**: the gold fields become a Lingering hazard (5 damage). His fire leaves everyone it hits Vulnerable.
-- **Phase 3, Quarter HP: TOWER**: he wakes up. +2 Edge, Guard +1, and he clears every status at the start of each of his turns.
+- **Phase 3, Quarter HP: TOWER**: he wakes up. +2 damage, Guard +1, and he clears every status at the start of each of his turns.
 - **Signature, Fireball of Demiurgic Power**: once a fight, a Field at Long: Strike damage at his full Flame to everyone in it.
 
 **Where and who.** Yre (Ynamon). The Seven.
@@ -365,7 +365,7 @@ Lore: [Mammon](../../lore/characters/mammon.md).
 
 ### Incubus
 
-*Beyond the scale (counts as Tier VI) Legend, skirmisher.* Def 12, Guard 11, Edge 8, Armor 3, HP 27 × player characters (108 for four), Flame 7.
+*Beyond the scale (counts as Tier VI) Legend, skirmisher.* Def 12, Guard 11, Damage +8, Armor 3, HP 27 × player characters (108 for four), Flame 7.
 
 **Attacks.** A sword (Bladed).
 
@@ -382,13 +382,13 @@ Lore: [Incubus](../../lore/characters/incubus.md).
 
 ### Solomon David
 
-*Beyond the scale (counts as Tier VI) Legend, brute.* Def 9, Guard 11, Edge 9, Armor 3, HP 27 × player characters (108 for four), Flame 7.
+*Beyond the scale (counts as Tier VI) Legend, brute.* Def 9, Guard 11, Damage +9, Armor 3, HP 27 × player characters (108 for four), Flame 7.
 
 **Attacks.** Ki Rata fists (Unarmed).
 
 - **Phase 1, DIAMOND**: *Ki Rata* (a Press that hits lowers the target's Guard by 2; a Strike after two such Presses ignores Armor), *Law of Kings* (he can't be Pacified or Dazed).
 - **Phase 2, Bloodied: So Say I**: once a round, he may declare a hit against him a miss. A Clash of wills contests it.
-- **Phase 3, Quarter HP: The Star Emperor**: his halo fills the sky. He gets +2 Edge and his Strikes become a Burst.
+- **Phase 3, Quarter HP: The Star Emperor**: his halo fills the sky. He gets +2 damage and his Strikes become a Burst.
 - **Signature, Ten-Point Blow**: once a fight, a Declared Strike that ignores Guard and Scale.
 
 **Where and who.** The Celestial Hall, Rayuba. The Seven.
@@ -399,7 +399,7 @@ Lore: [Solomon David](../../lore/characters/solomon-david.md).
 
 ### Jagganoth
 
-*Beyond the scale (counts as Tier VI) Legend, brute.* Def 8, Guard 11, Edge 10, Armor 3, HP 33 × player characters (132 for four), Flame 7.
+*Beyond the scale (counts as Tier VI) Legend, brute.* Def 8, Guard 11, Damage +10, Armor 3, HP 33 × player characters (132 for four), Flame 7.
 
 **Attacks.** The great sword Ruin (Bladed).
 
@@ -416,7 +416,7 @@ Lore: [Jagganoth](../../lore/characters/jagganoth.md).
 
 ### Sword souls
 
-*Tier V mob, skirmisher.* Def 8, Guard 6, Edge 5, Armor 0, threshold 7, 8 bodies.
+*Tier V mob, skirmisher.* Def 8, Guard 6, Damage +5, Armor 0, threshold 7, 8 bodies.
 
 **Attacks.** Flying swords (Bladed).
 
@@ -430,13 +430,13 @@ Lore: [Jagganoth](../../lore/characters/jagganoth.md).
 
 ### Gog-Agog
 
-*Beyond the scale (counts as Tier VI) Legend, controller.* Def 10, Guard 11, Edge 8, Armor 3, HP 27 × player characters (108 for four), Flame 7.
+*Beyond the scale (counts as Tier VI) Legend, controller.* Def 10, Guard 11, Damage +8, Armor 3, HP 27 × player characters (108 for four), Flame 7.
 
 **Attacks.** Worms (Unarmed); from Phase 2, a scythe (Bladed).
 
 - **Phase 1, Entertainment**: *Mimic* (she copies the last technique a foe used against her and uses it back, once a round), *Worms* (a Strike that leaves the target Poisoned; anyone who drops while Poisoned by her becomes part of her).
 - **Phase 2, Bloodied: The Scythe**: she draws the scythe from the Universal War. Her Strikes become a Sweep at Short.
-- **Phase 3, Quarter HP: Serious**: she stops forgetting names. Clears every status at the start of each of her turns; +2 Edge.
+- **Phase 3, Quarter HP: Serious**: she stops forgetting names. Clears every status at the start of each of her turns; +2 damage.
 - **Signature, Eat a Worm**: once a fight, a Field of worms: everyone in it is Poisoned and Pacified until they purge it.
 
 **Where and who.** The Court of Worms, the Night District. The Seven.

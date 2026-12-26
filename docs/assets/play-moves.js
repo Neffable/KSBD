@@ -173,11 +173,11 @@ window.KSBDMoves = function (api) {
         return "Once a fight, " + (m.when ? "when bloodied, " : "") + out.join("; ") + ".";
       } },
     fall: { label: "When it drops", name: "Last Act", hint: "One last thing as it goes down.",
-      q: [["boom", "It explodes", [["", "No"], ["edge", "For its Edge in damage"], ["tier2", "For twice its Tier in damage"]], "edge"], ["r", "As far as", REACH.slice(0, 2), 0, function (m) { return m.boom; }], ["foe", "It leaves behind", "foes", ""], ["n", "How many bodies", upTo(3, 8), 3, function (m) { return m.foe && api.isMob(m.foe); }]],
+      q: [["boom", "It explodes", [["", "No"], ["edge", "For its damage bonus"], ["tier2", "For twice its Tier in damage"]], "edge"], ["r", "As far as", REACH.slice(0, 2), 0, function (m) { return m.boom; }], ["foe", "It leaves behind", "foes", ""], ["n", "How many bodies", upTo(3, 8), 3, function (m) { return m.foe && api.isMob(m.foe); }]],
       fx: function (m) { var x = {}; if (m.boom) x.boom = { dmg: m.boom, r: +m.r }; if (m.foe) x.spawn = [m.foe, api.isMob(m.foe) ? +m.n : 0]; return x; },
-      text: function (m) { return "When it drops, " + and([m.boom && "it bursts: " + (m.boom === "edge" ? "damage equal to its Edge" : "damage equal to twice its Tier") + " to everyone " + (+m.r ? "within Short" : "at Close"), m.foe && (api.isMob(m.foe) ? "a mob of " + m.n + " " : "") + api.foeName(m.foe) + " appears where it fell"].filter(Boolean)) + "."; } },
+      text: function (m) { return "When it drops, " + and([m.boom && "it bursts: " + (m.boom === "edge" ? "damage equal to its damage bonus" : "damage equal to twice its Tier") + " to everyone " + (+m.r ? "within Short" : "at Close"), m.foe && (api.isMob(m.foe) ? "a mob of " + m.n + " " : "") + api.foeName(m.foe) + " appears where it fell"].filter(Boolean)) + "."; } },
     phase: { label: "New phase", name: "True Face", legend: true, hint: "A Legend changes when it's bloodied (phase 2) and again at a quarter of its HP (phase 3), and shakes off its statuses each time.",
-      q: [["at", "Which", [[2, "Phase 2, when bloodied"], [3, "Phase 3, at a quarter HP"]], 2], ["Def", "Defense", shift(3), 0], ["guard", "Guard", shift(3), 0], ["edge", "Edge", shift(4), 0], ["st", "Its Strikes leave the target", ST, ""], ["who", "Its Strikes become", [["", "No different"], ["burst", "A Burst"], ["sweep", "A Sweep"], ["wave", "A Wave"]], ""], ["pierce", "Its Strikes ignore Armor", YES, ""],
+      q: [["at", "Which", [[2, "Phase 2, when bloodied"], [3, "Phase 3, at a quarter HP"]], 2], ["Def", "Defense", shift(3), 0], ["guard", "Guard", shift(3), 0], ["edge", "Damage bonus", shift(4), 0], ["st", "Its Strikes leave the target", ST, ""], ["who", "Its Strikes become", [["", "No different"], ["burst", "A Burst"], ["sweep", "A Sweep"], ["wave", "A Wave"]], ""], ["pierce", "Its Strikes ignore Armor", YES, ""],
         ["heal", "It regains", [[0, "No HP"], [10, "10% of its HP"], [25, "25% of its HP"], [50, "Half of its HP"]], 0], ["clear", "It clears its statuses every turn", YES, ""], ["boom", "It explodes as it changes", YES, ""], ["foe", "It calls for", "foes", ""], ["n", "How many bodies", upTo(3, 8), 5, function (m) { return m.foe && api.isMob(m.foe); }]],
       slot: function (m) { return "phase" + m.at; },
       fx: function (m) {
@@ -190,7 +190,7 @@ window.KSBDMoves = function (api) {
       },
       // no round brackets here: play.js reads a phase's "Name (what it does)" as moves of their own
       text: function (m) {
-        var n = [["Def", "Defense"], ["guard", "Guard"], ["edge", "Edge"]].filter(function (k) { return +m[k[0]]; }).map(function (k) { return k[1] + " " + (m[k[0]] > 0 ? "+" + m[k[0]] : "−" + -m[k[0]]); });
+        var n = [["Def", "Defense"], ["guard", "Guard"], ["edge", "Damage"]].filter(function (k) { return +m[k[0]]; }).map(function (k) { return k[1] + " " + (m[k[0]] > 0 ? "+" + m[k[0]] : "−" + -m[k[0]]); });
         var out = [m.boom && "it explodes: damage equal to twice its Tier to everyone at Close", +m.heal && "it regains " + (+m.heal === 50 ? "half" : pct(m.heal)) + " of its HP", m.foe && (api.isMob(m.foe) ? "a mob of " + m.n + " " : "") + api.foeName(m.foe) + " joins the fight", n.length && and(n), m.st && "a Strike that hits leaves the target " + stText([m.st], 1), m.who && "its Strikes become a " + cap(m.who), m.pierce && "its Strikes ignore Armor", m.clear && "it clears every status on itself at the start of each of its turns"].filter(Boolean);
         return cap(out.join("; ")) + ".";
       } }

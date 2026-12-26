@@ -79,7 +79,7 @@ const ok = (c, what) => { if (!c) { bad++; console.log('FAIL', what); } };
     ok(refused > 3, name + ' tried to break out');
     ok(holds === 6, name + ' stops six times on the bravo\'s turns: ' + holds);
     const all = said.join('\n');
-    for (const w of ['HP', 'Halo', 'Defense', 'Edge', 'Tier', 'actions']) ok(all.includes(w), name + ' explains ' + w);
+    for (const w of ['HP', 'Halo', 'Defense', 'damage bonus', 'Tier', 'actions']) ok(all.includes(w), name + ' explains ' + w);
     ok(/from 1 to 3 Flame/.test(all) && /from 3 to 2/.test(all), name + ' Press numbers');
     // the hit chance: the roll it names, the bonus and the percentage have to agree
     const odds = /add (\d+) for your sword\. The bravo's Defense is (\d+), so a roll of (\d+) or more hits: that's (\d+)%.*The bravo adds (\d+) too, so to reach your Defense of (\d+) it has to roll (\d+) or more/.exec(all);
