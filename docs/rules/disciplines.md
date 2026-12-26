@@ -122,9 +122,9 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 
 ## Edge
 
-**Plays like:** Fast, slippery and hard to hit, and every miss feeds you. Highest Defense, lowest HP and the hardest cuts: +1 Edge on top of Tier and weapon.
+**Plays like:** Fast, slippery and hard to hit, and quick to use a foe's mistake. Highest Defense, lowest HP and the hardest cuts: +1 Edge on top of Tier and weapon.
 
-**Untouched** (Edge's Path mechanic): once a round, when a foe's Strike misses you, gain 1 Flame.
+**Opening** (Edge's Path mechanic): once a round, when a foe you can see misses an attack, against you or anyone else, gain 1 Flame. The foe overreaches, and you see the gap. A Strike, a gambit or an area can miss. A Press can't, unless an interrupt turns it aside.
 
 ### Cutter
 

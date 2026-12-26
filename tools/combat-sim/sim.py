@@ -12,7 +12,7 @@ PATHS={'Iron':(6,16,2),'Edge':(10,10,0,1),'Breath':(8,12,0,0,1),'Art':(7,12,0)} 
 # every time. PRESS=roll goes back to the rule before that, with everything below it. PRESS=boon: flat, with
 # 1 more Flame if it would have had a boon and 1 less if a curse. PRESS=boonx: that, but Scale doesn't count.
 # MOB_PRESS=1: a Press takes a body off a mob; 2: only the first Press on it each round does.
-# EDGE_PRESS=missed, the default: once a round, Iron gains 1 Flame when a Strike hits it, Edge when one misses it and
+# EDGE_PRESS=missed, the default: once a round, Iron gains 1 Flame when a Strike hits it, Edge when a foe misses anyone and
 # Breath when it's Pressed (path_flame). EDGE_PRESS=bloodied goes back to the Edge Path's 1 more Flame from Pressing
 # a bloodied foe, and nothing for the others. RUSH=flame: a Rush is
 # worth 1 more Flame (table.py). LIGHT_FIRST: the extra Flame from a light weapon's first Press each fight.
@@ -58,11 +58,18 @@ def bodies(t):
     return 1
 FLAME_ON = {'Iron': 'hit', 'Edge': 'miss', 'Breath': 'press'}
 def path_flame(t, what):
-    """Three Paths' mechanics: once a round, 1 Flame when a foe's Strike hits you (Iron), its Strike misses you
-    (Edge) or it Presses you (Breath)."""
+    """Three Paths' mechanics: once a round, 1 Flame when a foe's Strike hits you (Iron), a foe misses anyone (Edge,
+    see opening) or a foe Presses you (Breath)."""
     if EDGE_PRESS == 'missed' and t.side == 'pc' and FLAME_ON.get(t.path) == what and getattr(t, 'flamed_in', 0) != NOW[0]:
         t.flamed_in = NOW[0]
         t.F = min(10, t.F + 1)
+# EDGE_MISS=any, the default: Opening, for a foe's miss against anyone. EDGE_MISS=own goes back to Untouched, for a
+# foe's Strike that misses you.
+EDGE_MISS = os.environ.get('EDGE_MISS', 'any')
+def opening(t, side):
+    """A Strike has missed t, one of side: the Edge characters who gain from it."""
+    for e in side if EDGE_MISS == 'any' else [t]:
+        if e.alive(): path_flame(e, 'miss')
 def hurt_half(t): return t.mob is None and t.HP <= t.maxHP / 2
 def roll(net):
     r=random.randint(1,20)
@@ -140,7 +147,7 @@ def turn(a,allies,enemies,cfg):
                 path_flame(t, 'hit')
             else:
                 a.F=max(0,a.F-1)
-                path_flame(t, 'miss')
+                opening(t, enemies)
             struck=True
         elif not pressed and AUTO:
             a.F=min(10,a.F+pressed_for(scale+attack_bonus(a),a.path=='Edge',hurt_half(t),scale)+getattr(a,'quick',0)); a.quick=0; pressed=True

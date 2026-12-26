@@ -1175,9 +1175,26 @@ Before this pass the two parties won 94% and 88%, and four Breath characters 88%
 | Edge | 32% (1.1 a fight) | 3% (0.1 a fight) |
 | Breath | 56% (1.7 a fight) | 78% (1.7 a fight) |
 
-Foes usually Press before they Strike, so Breath's happens most. The 3% is a Hunter with thrown knives who stands back, where few foes get to Strike them: *Untouched* does almost nothing for an Edge character who fights from range.
+Foes usually Press before they Strike, so Breath's happens most. The 3% is a Hunter with thrown knives who stands back, where few foes get to Strike them: *Untouched* did almost nothing for an Edge character who fights from range, so *Opening* replaced it (below).
 
 `TUNE=one_mechanic=False EDGE_PRESS=bloodied python3 tools/combat-sim/disciplines.py` runs the old mechanics.
+
+### Opening instead of Untouched
+
+Ethan asked for another Edge mechanic that a foe still sets off (December 2026). *Opening* gives 1 Flame once a round when a foe you can see misses an attack against anyone, where *Untouched* needed a foe's Strike to miss you. How often each happens, as a share of the Edge character's rounds over every encounter (100 fights each). The last two rows swap the two characters between the parties, because the parties differ in more than range.
+
+| Edge character | *Untouched* | *Opening* |
+| --- | --- | --- |
+| Cutter, up close, templates party | 41% (1.7 a fight) | 78% (3.2 a fight) |
+| Hunter with thrown knives, at range, custom party | 6% (0.2 a fight) | 27% (1.1 a fight) |
+| Cutter in the custom party | 31% (0.9 a fight) | 42% (1.2 a fight) |
+| Hunter in the templates party | 5% (0.3 a fight) | 66% (3.3 a fight) |
+
+At range it now happens at least four times as often. The rest depends on the party: the templates party's allies are missed more.
+
+**Win rates barely move.** Over the sample fights with both parties (400 each), Standard stays at 99%, Hard goes from 88% to 89% and Deadly from 74% to 76%. HP left doesn't change. Leaving the Edge character at home costs about 1 point more than before (69% and 70%). Four Edge characters together go from 59% to 64% over the Hard and Deadly fights. The four Edge Disciplines keep their order: Hunter 86%, Duellist 84%, Shadeside Knife 75%, Cutter 72%.
+
+`EDGE_MISS=own` before any of the simulation's commands goes back to *Untouched*.
 
 ## Discipline balance
 

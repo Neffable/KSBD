@@ -34,7 +34,7 @@ function kit() {
   // plan: the list of the creator's turn plan the passives arrive in ("once", "opening")
   function mk(o) {
     const list = [].concat(o.abil || []), lo = [].concat(o.lo || []);
-    const h = (id, ab, lod, form) => ({ id, name: id, tier: o.T || 2, path: 'Breath', disc: o.disc || 'Test', origin: 'Human', Def: 9, HP: 40, armor: o.armor || 0, guard: 4, edge: 4, hit: 0, F: 3, halo: 0, vigmax: 6, reach: o.reach || 0, will: false, feintCost: 2, atags: o.atags || ['Unarmed'], gear: o.gear || 'Fists', form: form || '', forms: o.forms || [], alts: id === 'Ann' ? o.alts || [] : [], abil: ab.concat(lod), loadout: lod, sig: 'Big Hit', sigText: '', sigSlot: 'Strike', plan: null });
+    const h = (id, ab, lod, form) => ({ id, name: id, tier: o.T || 2, path: 'Breath', pathGuard: 1, disc: o.disc || 'Test', origin: 'Human', Def: 9, HP: 40, armor: o.armor || 0, guard: 4, edge: 4, hit: 0, F: 3, halo: 0, vigmax: 6, reach: o.reach || 0, will: false, feintCost: 2, atags: o.atags || ['Unarmed'], gear: o.gear || 'Fists', form: form || '', forms: o.forms || [], alts: id === 'Ann' ? o.alts || [] : [], abil: ab.concat(lod), loadout: lod, sig: 'Big Hit', sigText: '', sigSlot: 'Strike', plan: null });
     const plan = o.tal || o.plan ? { [o.plan || 'always']: list.map(name => ({ name, text: ((o.tal || {})[name] || []).join('. ') })), actions: lo.map(name => ({ name, text: ((o.tal || {})[name] || []).join('. ') })) } : null;
     const r = { a: Object.assign(h('Ann', list, lo, o.form), { burden: o.burden || 0, wealth: o.wealth || 0, gave: o.gave || [], clan: o.clan || '', relic: o.relic || '', resonant: !!o.resonant, noKit: !!o.noKit, plan }) }, party = { 'c:a': 'ai' };
     if (o.ally) { r.b = h('Bob', [], [], ''); party['c:b'] = 'ai'; }

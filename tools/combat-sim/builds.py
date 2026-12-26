@@ -2395,7 +2395,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     drifted(t, 2 if tm['snow']['hard'] and a.F >= 5 else 1)
                     a.F = max(0, a.F - tm['snow'].get('tire', 0))
                 if r < t.Def:
-                    sim.path_flame(t, 'miss')
+                    sim.opening(t, enemies)
                     if tm.get('pride'):
                         swell(t, tm['pride']['miss'])
                     t.F = min(10, t.F + tm.get('miss_flame', 0))
