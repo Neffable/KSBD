@@ -1244,6 +1244,8 @@ Party win rate with each Discipline in the Edge seat, over the Hard and Deadly f
 
 **Perfect Counter no longer draws the challenged foe** (December 2026). The Duellist wins 72% of the Hard and Deadly fights, against 76% when the challenged foe had to attack (600 each). If every foe leaves the Duellist alone while it's up, that falls to 69%.
 
+**You choose Perfect Counter's wager** (December 2026). It used to spend all your Flame. Now you choose how much, and one wager still pays for every answer. The Duellist wins 72% of the Hard and Deadly fights wagering everything, and 71% keeping 2 or 4 Flame back (600 each). `TUNE=counter_keep=2` keeps 2 back. The Flame is spent even if nobody attacks.
+
 **Edge has no rung 3 Halo upgrades** (December 2026). *Smokeless Dark* no longer adds Defense, and *Shadow-Step* works once a round at every Tier. The Shadeside Knife still wins 74% of the Hard and Deadly fights (600 each). The mock fights never used the Hunter's extra teleports, so there's no win rate for that. *Still Mind*'s first talent now gives at most 1 Flame a round.
 
 **Riposte takes no interrupt** (December 2026). It answers only your challenged foe, at every Tier, and leaves your interrupt free for *Parry*. It used to answer any foe from rung 3. The two changes cancel out: the Duellist wins 76% of the Hard and Deadly fights, against 75% before (600 each).

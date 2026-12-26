@@ -145,6 +145,7 @@ TUNE = dict(
     bladeless_armor=False,     # with 'bladeless': the Cutter's Signature, Bladeless Cut, ignores Armor (before: True)
     sig_halo='after',          # a Signature lowers Halo once it's finished (before: 'before', as it starts)
     duel='now',                # the Duellist's list: Next Challenger from Tier I, Parry without a free Riposte, no Second Intention (before: 'old'; one step at a time: 'parry', only the Parry change, and 'intent', only Second Intention gone)
+    counter_keep=0,            # Perfect Counter's wager is the player's choice: all of it (0), or keep this much Flame back
     counter_pull='',           # Perfect Counter doesn't draw anyone (before: 'must', the challenged foe has to attack the Duellist; 'avoid': every foe goes for someone else if it can)
     riposte='free',            # Riposte answers only the challenged foe and takes no interrupt (before: 'old', an interrupt, any foe from Tier III; 'challenged': an interrupt, only the challenged foe)
     through_many='',           # build: the Cutter takes Through Many in place of Parting Cut, with the text now ('line': also foes in a line within reach) or before ('edge', only the same band; 'auto', the others are hit without a check; 'split')
@@ -2974,7 +2975,8 @@ class Fight:
         elif d == 'Duellist':
             u.perfect_counter = True
             if TUNE['edge_review']:
-                u.counter_wager, u.F = u.F, 0
+                keep = min(TUNE['counter_keep'], max(0, u.F - 1))
+                u.counter_wager, u.F = u.F - keep, keep
             self.L('    Perfect Counter: every attack on the Duellist misses until their next turn.')
         elif d == 'Atru Mystic':
             self.answer = (u, 99 if ult else self.round + 1)

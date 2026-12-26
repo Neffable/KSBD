@@ -88,6 +88,13 @@ async function run(b, [name, opt, d3, url]) {
   const z = await p.evaluate(() => +[...document.querySelectorAll('.kp-col.kp-zpick')].find(e => !e.querySelector('.kp-tok') && (r => innerWidth > 600 || r.top > 110 && r.bottom < document.querySelector('.kpa-pend').getBoundingClientRect().top + 20)(e.getBoundingClientRect()) && KSBDPlay.state().enc.D[KSBDPlay.state().waiting.u.pos][+e.dataset.col] === 1).dataset.col);
   await ground(z); s = await st(); ok(!s.pend && s.pos === z, 'the zone ' + z, s);
 
+  // ---- Perfect Counter: no foe to pick, only how much Flame
+  await start('cutter', 7, [1, 0]); await p.evaluate(() => { const u = KSBDPlay.state().waiting.u; u.sig = 'Perfect Counter'; u.halo = 6; KSBDPlay._t.render(); });
+  await press(tile('Signature')); await press(p.locator('.kp-pending [data-wset="4"]').first()); await shot('counter');
+  await press(p.locator('.kp-pending [data-go]').first()); await still();
+  s = await p.evaluate(() => { const u = KSBDPlay.state().units.find(x => x.key === 'cutter'); return { F: u.F, w: u.counterW, chip: /Perfect Counter 4/.test(document.body.textContent), log: /by hand/.test(KSBDPlay.state().log.map(l => l.html).join()) }; });
+  ok(s.F === 3 && s.w === 4 && s.chip && !s.log, 'the wager you chose', s);
+
   // ---- running the foes: the same
   if (!touch) {
     await p.evaluate(() => { KSBDPlay.setup({ party: { cutter: 'me', monk: 'me' }, enc: 'bridge', ask: false, speed: 0, confirm: true, gm: 'host' }); });
