@@ -188,7 +188,7 @@ A counter-fighter.
 
 ### The Hunter
 
-A tracker who never loses their quarry.
+A trapper who hunts with a beast.
 
 - **Core trait, *Quarry***: At the start of a fight, mark one foe as your Quarry. Its Guard counts as 2 lower against your Strikes. When it falls, you can spend an action to mark a new one.
 - *Your beast*: a hound, a hawk or something stranger hunts with you. It has no turn, HP or place on the map of its own, and no foe can target it.
@@ -197,11 +197,11 @@ A tracker who never loses their quarry.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
-| **Unseen Blade** | Passive | A foe that hasn't noticed you counts as Exposed to your first Strike. | That Strike also adds your Tier to damage | You stay hidden after it | Once a fight, treat any foe as unaware of you |
-| **Trap** | Active · Action | Set a trap at a band within Short: the first foe to enter is Immobile and takes your Edge. | Set two traps | Foes can't see your traps | Your traps also Stun the foe |
+| **Trap** | Active · Action | Set a trap in a hex within Short. The first foe to enter is Immobile and takes your Edge as damage. | Set two traps at once | The foe is also Exposed | The foe is also Dazed |
+| **Prepared Ground** | Passive | At the start of a fight, set one *Trap* for free, anywhere within Medium. | Set two | You and your allies get +1 Defense in the first round | Once a round, you can set a *Trap* for free |
+| **Drive the Prey** | Gambit (2 Flame) | Push your Quarry one band, in any direction you choose. | Push it two bands | Drive the Prey costs 1 Flame | If it lands in one of your traps, the trap deals double damage |
 | **Deep Mark** | Passive (from rung 2) | Your Strikes against your Quarry get +1 Edge, and it can't hide from you. | Those Strikes also ignore 1 Armor | You also get +1 Defense against your Quarry | Those Strikes get +2 Edge instead |
 | **Next Trail** | Passive (from rung 2) | When your Quarry falls, mark a new one at once, for free. | You also gain 1 Flame when you do | You also move one band toward it, for free | Once a fight, change your Quarry for free while it still stands |
-| **Hunter's Patience** | Passive | Each round you don't attack your Quarry, gain +1 Flame (max Tier), and your next Strike against it gets +1 Edge (max Tier). | You can gain up to twice your Tier in Flame | You also get +1 Defense in those rounds | Flame stored this way lasts between fights in the same day |
 | **Bring It Down** | Gambit (2 Flame) | Your beast holds your Quarry, which can't Sprint or Withdraw until the end of its next turn. | It's also Exposed | Bring It Down costs 1 Flame | It's also knocked Prone |
 | **Go for the Throat** | Active · Strike | Your beast Strikes your Quarry anywhere within Medium. It uses your numbers, and you pay the wager. | The Strike gets +1 Edge | +1 boon if your Quarry is Immobile | Once a round, when your Quarry is caught in one of your traps, your beast can Strike it at once. You still pay the wager |
 | **Harry** | Interrupt | When your Quarry attacks an ally, your beast gets in the way and the attack takes a curse. | If the attack misses, gain 1 Flame | It works when any foe attacks an ally, not only your Quarry | Once a round, it doesn't use your interrupt |

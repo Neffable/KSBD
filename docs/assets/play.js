@@ -187,9 +187,10 @@
   // "leave it" choice (knockback is optional): returns null if taken.
   async function pushPick(t, from, opt) {
     opt = opt || {};
-    var auto = awayCell(t, from, true);
+    var any = opt.any !== undefined; // Drive the Prey: any neighbour at all
+    var auto = any ? opt.any === null ? null : { c: opt.any, r: 0 } : awayCell(t, from, true);
     if (!auto || from.ctrl !== "me" && !gmRuns(from) || G.fast) return auto;
-    var cs = pushChoices(t, from);
+    var cs = any ? links(t.pos) : pushChoices(t, from);
     if (cs.length < 2 && !opt.optional) return auto;
     return new Promise(function (resolve) {
       UI.pushPick = { t: t.id, from: from.id, who: [from.id], opts: cs, title: opt.title || "Push " + t.name, optional: !!opt.optional,
@@ -388,8 +389,8 @@
       name: "Nix", title: "Goblin shadow hunter", path: "Edge", disc: "The Hunter", origin: "Servant", creed: "Royalty",
       Def: 11, HP: 13, armor: 1, guard: 3, edge: 3, hit: 2, F: 0, halo: 0, vigmax: 5, reach: 2,
       gear: "Throwing knives (Light; Thrown), light armour. Centipede Grip: +1 Edge.",
-      form: "Clan Initiate", clan: "Lizard", abil: ["Bring It Down", "Unseen Blade", "Quarry", "Lizard Skin", "Coated Edge"],
-      loadout: ["Bring It Down"],
+      form: "Clan Initiate", clan: "Lizard", abil: ["Bring It Down", "Trap", "Quarry", "Lizard Skin", "Coated Edge"],
+      loadout: ["Bring It Down", "Trap"],
       halo3: "Who Hunts Who?: your Quarry's Strikes against you take a curse.",
       sig: "Nowhere Left", conv: "The contract is sacred", convWhen: "she attacks her Quarry", convOn: "quarry"
     }
@@ -551,7 +552,7 @@
     "Divided Self": "Once a turn, spend your Will die to teleport one band per point shown (Medium at most), ignoring Withdraw.",
     "Imperceptible Speed": "Once a round, after any ally acts, move one band (ignoring Withdraw).",
     "Fold Space": "Your free move can be a teleport, up to Medium.",
-    "Unseen Blade": "A foe that hasn't noticed you counts as Exposed to your first Strike.",
+    "Free Trap": "Free, once a round, from Prepared Ground's mastery: set a Trap in a hex within Short.",
     "Quarry": "Mark one foe. A Hunter's Quarry counts as having 2 less Guard against their Strikes. When it falls, marking a new one takes an action, unless you have Next Trail.",
     "Lizard Skin": "Lizard trick. Become Concealed as a free action whenever no foe is at Close. First time: even with a foe at Close.",
     "Coated Edge": "Viper trick. Your Strikes that hit make the target Poisoned. First time: it also loses 2 Flame.",
@@ -605,8 +606,8 @@
       { d: { Def: 1, HP: 8, guard: 2, edge: 2, F: 3, vigmax: 2 }, abil: ["Slow Time", "Space Cut"], load: ["Slow Time", "Space Cut"], buys: "Wits 4, Grace 3. Rung 3: the shade swap is free once a round; Space Cut." }
     ],
     hunter: [
-      { d: { Def: 1, HP: 4, guard: 1, edge: 1, F: 1, vigmax: 1 }, abil: ["Hunter's Patience", "Lizard Patience"], buys: "Grace 4. Rung 2: Hunter's Patience. Node: Lizard Patience." },
-      { d: { Def: 1, HP: 8, guard: 2, edge: 2, F: 2, vigmax: 4 }, abil: ["Hunter's Patience", "Lizard Patience", "Go for the Throat", "Harry", "Only Shadows", "Antidote Habit"], load: ["Go for the Throat"], buys: "Grace 4, Resolve 3. Rung 3: Go for the Throat and Harry. Nodes: Lizard Patience, Only Shadows, Antidote Habit." }
+      { d: { Def: 1, HP: 4, guard: 1, edge: 1, F: 1, vigmax: 1 }, abil: ["Prepared Ground", "Lizard Patience"], buys: "Grace 4. Rung 2: Prepared Ground. Node: Lizard Patience." },
+      { d: { Def: 1, HP: 8, guard: 2, edge: 2, F: 2, vigmax: 4 }, abil: ["Prepared Ground", "Lizard Patience", "Go for the Throat", "Harry", "Only Shadows", "Antidote Habit"], load: ["Go for the Throat"], buys: "Grace 4, Resolve 3. Rung 3: Go for the Throat and Harry. Nodes: Lizard Patience, Only Shadows, Antidote Habit." }
     ]
   };
   Object.keys(GROWN).forEach(function (k) {
@@ -639,7 +640,6 @@
     "Shell of Ages": "+1 Armor against Areas.",
     "Slow Time": "Gambit (3 Flame). The target is Dazed and can't use interrupts, and it acts last next round.",
     "Space Cut": "A Strike that divides space: it ignores Armor and cover, reaching Medium.",
-    "Hunter's Patience": "Each round you don't attack your Quarry, gain +1 Flame (max Tier), and your next Strike against it gets +1 Edge (max Tier).",
     "Lizard Patience": "Your first Strike from concealment each fight also ignores Armor.",
     "Only Shadows": "Becoming Concealed also gives +1 Defense until your next turn.",
     "Antidote Habit": "You can't be Poisoned."
@@ -1036,7 +1036,7 @@
     if (u.wounds) { u.woundHP = u.wounds * Math.floor(h.HP / 4); u.maxHP = u.HP = h.HP - u.woundHP; }
     // weapon tags that give gambits (combat.md): Hooked (Disarm, Hook), Flexible (Hook), Pulling (Pull)
     u.hooked = /\bHooked\b/.test(h.gear || ""); u.flexible = /\bFlexible\b/.test(h.gear || ""); u.pulling = /\bPulling\b/.test(h.gear || "");
-    if (u.tpl === "hunter") { u.st.Concealed = { left: 99 }; u.unseen = true; u.clanFirst = true; }
+    if (u.tpl === "hunter") { u.st.Concealed = { left: 99 }; u.clanFirst = true; }
     if (u.custom && u.form === "Clan Initiate") { u.st.Concealed = { left: 99 }; u.clanFirst = true; }
     if (u.tpl === "white") u.dividedUsed = false;
     genSetup(u, h);
@@ -3936,7 +3936,6 @@
     if (t.hasAttacked) convIf(a, "avenge");
     if (a.tpl === "hunter" && a.quarry === t.id) convIf(a, "quarry");
     if (a.side === "pc" && bloodied(a)) convIf(a, "bloodied");
-    if (a.quarry && a.quarry === t.id && a.roundFlags) a.roundFlags.hitQuarry = true;
     if (kind === "press" && a.summons && gtag(a, "doublePress")) {
       var dbl = a.summons.map(byId).filter(function (c) { return c && alive(c) && c.summon === "double"; }).reduce(function (n, c) { return n + c.bodies; }, 0);
       if (dbl) { addFlame(a, dbl); log("pc", nm(a) + " gains " + dbl + " Flame from " + (dbl > 1 ? dbl + " doubles" : "their double") + " (Double)."); }
@@ -4187,7 +4186,7 @@
       if (cc) { o.noClash = true; onceUse(a, cc); log("pc", nm(t) + " never saw that blade: it can't clash (" + esc(cc.src) + ")."); }
     }
     var rx = await reactions(a, t, "strike", o);
-    if (rx.clashDone) { if (a.quarry === t.id) a.patEdge = 0; noteAttack(a, t, "strike"); a.roundFlags.struck = true; bloodSpent(a, w); return { hit: true }; }
+    if (rx.clashDone) { noteAttack(a, t, "strike"); a.roundFlags.struck = true; bloodSpent(a, w); return { hit: true }; }
     t = rx.t;
     a.keepHid = !!o.stay && S(a, "Concealed");
     // treating a foe as unaware of you, or any other Guard you ignore only so often
@@ -4286,7 +4285,6 @@
     if (riding(a)) rideStrike(a, o, r.hit);
     if (a.firstStrike) a.firstStrike = false;
     a.roundFlags.struck = true;
-    if (a.quarry === t.id) a.patEdge = 0; // what Hunter's Patience saved up goes on one Strike, hit or miss
     if (a.side === "foe") a.once.firstStrike = true;
     if (r.hit && declared && !o.noPay && alive(a) && !G.over) await fateLands(a, t);
     if (a.gp && a.gp.length && alive(a) && !o.noPay) {
@@ -4399,7 +4397,7 @@
     if (o.line && o.line.id === t.id) { dmg += o.line.n; notes.push("The Line +" + o.line.n); }
     if (o.bothDmg && o.both) { dmg += gv(o.bothDmg, a); notes.push("both rolls hit +" + gv(o.bothDmg, a)); }
     if (a.creed === "Knight Belligerent" && t.T > a.T) { dmg += 1; notes.push("Knight Belligerent +1"); }
-    if (a.disc === "The Hunter" && a.quarry === t.id) { if (a.has["Deep Mark"]) { dmg += 1; notes.push("Deep Mark +1"); } if (a.patEdge) { dmg += a.patEdge; notes.push("Hunter's Patience +" + a.patEdge); } }
+    if (a.disc === "The Hunter" && a.quarry === t.id && a.has["Deep Mark"]) { dmg += 1; notes.push("Deep Mark +1"); }
     if (o.will) { dmg += o.will; notes.push("Will +" + o.will); }
     if (a.def && a.def.knuckle) { dmg += 1; notes.push("knuckles +1"); }
     var fm = foeMods(a, t, o, r);
@@ -4578,7 +4576,7 @@
   }
   function moveAway(t, from, n, free, push, to) {
     if (!alive(t)) return;
-    if (push && from.gp && from.gp.length) n += gsum(from, "pushMore", null, t, {}).n; // Driving Force
+    if (push && !G.drive && from.gp && from.gp.length) n += gsum(from, "pushMore", null, t, {}).n; // Driving Force
     if (push && S(t, "Immobile")) return;
     if (push && (ffx(t).steady || ffx(t).rooted)) { log("info", nm(t) + " can't be pushed."); used(t, ["steady", "rooted"]); return; }
     if (push && centred(t)) { log("pc", nm(t) + " doesn't move: the centre holds."); return; }
@@ -4952,12 +4950,6 @@
     }
     u.struckLast = !!(G.turn && G.turn.u === u && G.turn.struck); u.fromHid = false;
     if (!(G.turn && G.turn.bonus)) u.eyeHit = false;
-    if (u.has && u.has["Hunter's Patience"] && alive(u) && !u.roundFlags.hitQuarry && alive(byId(u.quarry))) {
-      var more = (u.patience || 0) < u.T * (gtag(u, "patience2") ? 2 : 1);
-      if (more) { u.patience = (u.patience || 0) + 1; addFlame(u, 1); }
-      u.patEdge = Math.min(u.T, (u.patEdge || 0) + 1);
-      log("pc", nm(u) + " waits for the moment: " + (more ? "+1 Flame, and " : "") + "+" + u.patEdge + " Edge on the next Strike against the Quarry (Hunter's Patience).");
-    }
     var hz = alive(u) && featU(u, "hazard", u);
     if (hz && hazOf(hz).lasting) { log("dmg", nm(u) + " ends the turn in the " + esc(hz.name.toLowerCase().replace(/^the /, "")) + " (" + featLabel(hz) + ")."); damage(u, hazHurt(u, hz.dmg || 2, hz), null); }
     Object.keys(u.st).forEach(function (s) {
@@ -6798,7 +6790,6 @@
   function strikeExtras(u, t) {
     var x = {};
     if (u.clanFirst && S(u, "Concealed")) { x.ignoreGuard = true; if (u.has["Lizard Patience"]) x.ignoreArmor = true; }
-    if (u.tpl === "hunter" && u.unseen && t && !t.attackedBy[u.id]) x.ignoreGuard = true;
     return x;
   }
 
@@ -7032,6 +7023,14 @@
         var zs = ZS().filter(function (q) { return dist(u.pos, q.i) <= 1; }), z = trapZone(u, { r: 1 });
         if (u.ctrl === "me" && asks()) z = (await askModal(u, "Clan Trap", "Where?", zs.map(function (q) { return { label: q.name, text: bandName(dist(u.pos, q.i)) + " from you", v: q.i + 1 }; }))) - 1;
         setTrap(u, { r: 1 }, CLAN_TRAP, "Clan Trap", { dest: z });
+      } },
+    { id: "Free Trap", group: "free", show: function (u) { return !!u.gp && gtag(u, "prepFree"); },
+      avail: function (u) { return u.roundFlags.prepFree ? "once a round" : ""; },
+      run: async function (u) {
+        var z = u.ctrl === "me" && asks() ? await askTrap(u, 1, "Prepared Ground", trapSays(u)) : trapSpot(u, 1);
+        if (z === null) return;
+        u.roundFlags.prepFree = true;
+        layTrap(u, 1, z);
       } },
     { id: "The Thirteenth School", group: "attack", show: function (u) { return !!u.has["The Thirteenth School"]; },
       avail: function (u, t) { return first(foeTarget(t, true), u.gonce.thirteenth ? "once a fight" : "", needAct(), strikeSlot(), u.F < 1 ? "no Flame" : "", t && band(u, t) > 0 ? canMove(u, true) : ""); },
@@ -7432,7 +7431,7 @@
   function ownId(n) { return OWN[n] ? "own:" + n : n; }
   Object.keys(OWN).forEach(function (n) { var a = actionById(n), sh = a.show; a.show = function (u) { return !u.custom && sh(u); }; });
   // written out by hand, but only for a quick-start hero: your own characters run them from the rules, or by hand
-  var HAND_ONLY_QUICK = { "Law in the Bones": 1, "Hunter's Patience": 1, "Oath of Service": 1, "Unseen Blade": 1, "Coated Edge": 1 };
+  var HAND_ONLY_QUICK = { "Law in the Bones": 1, "Oath of Service": 1, "Coated Edge": 1 };
   function isActive(s) { return s && (s.t === "A" || s.t === "G" || s.t === "L"); }
   function genUsable(s) {
     if (!isActive(s) || s.s === "none" || s.s === "story") return false;
@@ -8073,7 +8072,6 @@
       case "always": return true;
       case "stepped": return !!u.stepped; // moved since their last Strike this turn (Footwork)
       case "movedNow": return (u.bandsTurn || 0) > 0;
-      case "hitQuarry": return !!u.roundFlags.hitQuarry;
       case "tNamed": return !!t && !!u.gmark && u.gmark.id === t.id;
       case "did": return !!(G.turn && G.turn.u === u && G.turn.did && G.turn.did[arg]);
       // a status you put there yourself
@@ -8598,7 +8596,7 @@
     if (at.slay && t.T <= u.T - at.slay) { log("pc", nm(t) + " is struck down outright."); defeat(t, u); }
     if (at.push && alive(t) && !gpushImmune(t)) {
       var at0 = t.pos;
-      await gPush(t, u, at.push);
+      if (at.anyDir) await drivePrey(u, t, at.push); else await gPush(t, u, at.push);
       // shoved into a hazard or another foe, both are hurt (Cart Over the Cliff, Man Into Men)
       if (at.crash && t.pos !== at0) {
         var into = at.crashHaz ? null : G.units.filter(function (x) { return x !== t && x.side === t.side && alive(x) && x.pos === t.pos; })[0];
@@ -9186,7 +9184,7 @@
   }
   // Before the first round, one question at a time: what only the player knows (is this your
   // turf, does this fight decide your geas), and turns taken early
-  var ASKS = ["turf", "geas", "fed", "blades", "partner", "arrow", "loose", "owes", "terms", "mount", "trap"];
+  var ASKS = ["turf", "geas", "fed", "blades", "partner", "arrow", "loose", "owes", "terms", "mount", "trap", "prepared"];
   async function gAsk(u, k, src, me, tok) {
     var yn = { geas: "Does this fight stand between " + u.name + " and the task of their geas?" }[k];
     var ask = function (body, opts) { return askModal(u, src, body, opts, opts.length > 4 ? "kp-mgrid" : ""); };
@@ -9255,6 +9253,14 @@
       if (me) at = (await ask("Where is " + nm(u) + "'s trap? The first foe to enter is Immobile until it spends an action, and takes " + clanHalf(u) + " damage.", tz.map(function (q) { return { label: q.name, text: bandName(dist(u.pos, q.i)) + " from " + u.name, v: q.i + 1 }; }))) - 1;
       if (G.token !== tok) return;
       setTrap(u, { r: 2 }, CLAN_TRAP, "Clan Trap", { dest: at });
+      return;
+    }
+    if (k === "prepared") { // Prepared Ground: a Trap for free, before anyone has moved
+      for (var pi = 0, pn = gtag(u, "prepTwo") ? 2 : 1; pi < pn; pi++) {
+        var pz = me ? await askTrap(u, 2, "Prepared Ground", "Where is " + nm(u) + "'s " + (pi ? "second trap" : "trap") + "? " + trapSays(u)) : trapSpot(u, 2);
+        if (G.token !== tok) return;
+        if (pz !== null) layTrap(u, 2, pz);
+      }
       return;
     }
     if (k === "partner") {
@@ -9597,7 +9603,14 @@
       } else if (x.x === "mark") {
         if (t && alive(t)) { u.gmark = { id: t.id, edge: x.edge }; (x.st || []).forEach(function (st) { setStatus(t, st, 99, u); }); log("pc", nm(u) + " names " + nm(t) + ": +" + x.edge + " Edge on Strikes against it until it falls (" + esc(name) + ")."); }
       } else if (x.x === "trap") {
-        setTrap(u, x, fx.filter(function (y) { return y.x === "trapFx"; })[0], name, o);
+        if (name === "Trap") {
+          var tz1 = o.dest !== undefined ? o.dest : trapSpot(u, x.r);
+          if (tz1 !== null) layTrap(u, x.r, tz1);
+          if (gtag(u, "trapTwo")) { // the talent: a second one in the same action
+            var tz2 = me ? await askTrap(u, x.r, "Trap", "Where does the second trap go?") : trapSpot(u, x.r);
+            if (tz2 !== null) layTrap(u, x.r, tz2);
+          }
+        } else setTrap(u, x, fx.filter(function (y) { return y.x === "trapFx"; })[0], name, o);
       } else if (x.x === "terrain") {
         var tfx = fx.filter(function (y) { return y.x === "terrainFx"; })[0];
         if (tfx && tfx.roll) tfx = Object.assign({ nat: d(20) }, tfx); // one roll, however many bands it covers
@@ -9758,13 +9771,66 @@
     var st = toward(f, u).to, best = dist(u.pos, st) <= x.r ? st : u.pos;
     return best;
   }
+  // The Hunter's Trap (and Prepared Ground, which sets one for free): what it does, with its talents
+  function trapFx(u) { return gfx(u, "Trap").filter(function (y) { return y.x === "trapFx"; })[0]; }
+  function trapSays(u) { return "The first foe to enter is " + trapFx(u).st.join(", ").replace(/, ([^,]*)$/, " and $1") + " and takes " + u.edge + " damage, less Armor."; }
+  function layTrap(u, r, z) { setTrap(u, { r: r }, trapFx(u), "Trap", { dest: z }); }
+  // the hexes within r that don't hold one of their traps yet
+  function trapFree(u, r) { return zonesIn(u, r).filter(function (z) { return !trapsOf(u).some(function (q) { return q.z === z && !q.line; }); }); }
+  function askTrap(u, r, title, body) {
+    var zs = trapFree(u, r);
+    if (!zs.length) return Promise.resolve(null);
+    return askModal(u, title, body, zs.map(function (z) { return { label: ZS()[z].name, text: bandName(dist(u.pos, z)) + " from " + u.name, v: z + 1 }; }).concat([{ label: "No trap", v: 0 }])).then(function (v) { return v ? v - 1 : null; });
+  }
+  // where the computer lays one: in the next step of the Quarry, or of whichever foe is nearest,
+  // toward whoever it's closest to; failing that, beside it
+  function trapSpot(u, r) {
+    var free = trapFree(u, r), fs = enemies(u).filter(function (f) { return !alt(f); });
+    fs.sort(function (a, b) { return (b.id === u.quarry) - (a.id === u.quarry) || dist(u.pos, a.pos) - dist(u.pos, b.pos); });
+    var ways = fs.map(function (f) { var h = nearestFoe(f); return h && dist(f.pos, h.pos) > 0 ? toward(f, h).to : undefined; });
+    var way = ways.filter(function (z) { return z !== undefined && free.indexOf(z) >= 0; })[0];
+    if (way !== undefined) return way;
+    for (var i = 0; i < fs.length; i++) {
+      var by = links(fs[i].pos).filter(function (z) { return free.indexOf(z) >= 0; })[0];
+      if (by !== undefined) return by;
+    }
+    return free.length ? free[0] : null;
+  }
+  // Drive the Prey: a push in any direction, a band at a time
+  function driveBest(u, t, n) {
+    var here = dist(t.pos, u.pos), pays = t.reach === 0 && (reachOf(u) > 0);
+    function worth(z) {
+      var trap = trapsOf(u).some(function (q) { return q.z === z && !q.line; });
+      return (trap ? 10 : 0) + (feat(z, 0, "hazard", t) ? 6 : 0) + (pays ? 0.5 : -0.5) * (dist(z, u.pos) - here);
+    }
+    var best = null, bs = -1e9;
+    links(t.pos).forEach(function (z) {
+      var v = worth(z);
+      if (n > 1 && v < 6) v = Math.max.apply(null, links(z).map(worth).concat([v])) - 0.1;
+      if (v > bs) { bs = v; best = z; }
+    });
+    return { z: best, v: bs };
+  }
+  async function drivePrey(u, t, n) {
+    n += gsum(u, "pushMore", null, t, {}).n; // Driving Force
+    G.drive = { by: u.id, id: t.id };
+    try {
+      for (var i = 0; i < n && alive(t) && alive(u) && !S(t, "Immobile"); i++) {
+        var at0 = t.pos, to = await pushPick(t, u, { any: driveBest(u, t, n - i).z, optional: i > 0, title: "Drive " + t.name + (n > 1 ? " (" + (i + 1) + " of " + n + ")" : "") });
+        if (!to) break;
+        moveAway(t, u, 1, true, true, to);
+        if (t.pos === at0) break;
+      }
+    } finally { G.drive = null; }
+  }
   function setTrap(u, x, fx2, name, o) {
     var y = Object.assign({}, x, fx2 || {});
     var z = o.dest !== undefined && dist(u.pos, o.dest) <= x.r ? o.dest : trapZone(u, x, fx2);
-    var tr = { by: u.id, z: z, name: name, line: !!y.line, st: y.st || [], dmg: y.dmg || 0, leave: !!y.leave, hold: !!y.hold, stop: !!y.stop, every: !!y.every, till: !!y.till, across: !!y.across };
+    var tr = { by: u.id, z: z, name: name, line: !!y.line, st: y.st || [], dmg: y.dmg || 0, leave: !!y.leave, hold: !!y.hold, stop: !!y.stop, every: !!y.every, till: !!y.till, across: !!y.across, own: name === "Trap" };
+    if (tr.own) G.traps = (G.traps || []).filter(function (q) { return !(q.own && q.by === u.id && q.z === z); }); // one of theirs to a hex
     G.traps = (G.traps || []).filter(function (q) { return !(q.by === u.id && q.name === name && q.line); });
-    var max = 1 + (u.gp ? Math.max(0, gsum(u, "traps", null, null, {}).n - 1) : 0), mine = trapsOf(u).filter(function (q) { return !q.line; });
-    if (!tr.line && mine.length >= max) { var old = mine[0]; G.traps.splice(G.traps.indexOf(old), 1); log("info", nm(u) + "'s old trap at " + esc(ZS()[old.z].name) + " is taken up."); }
+    var max = 1 + (u.gp ? Math.max(0, gsum(u, "traps", null, null, {}).n - 1) : 0), mine = trapsOf(u).filter(function (q) { return !q.line && !q.own; });
+    if (!tr.line && !tr.own && mine.length >= max) { var old = mine[0]; G.traps.splice(G.traps.indexOf(old), 1); log("info", nm(u) + "'s old trap at " + esc(ZS()[old.z].name) + " is taken up."); }
     G.traps.push(tr);
     if (tr.dmg && !tr.line && name === "Scorpion Wire") log("info", "Nobody here has seen this one: it also deals " + gv(tr.dmg, u) + " damage.");
     log("pc", nm(u) + (tr.line ? " cuts a line across " : " sets a trap at ") + esc(ZS()[z].name) + " (" + esc(name) + ")" + (tr.line ? ": until their next turn, a foe that crosses it or attacks across it is hurt and stopped." : "."));
@@ -9783,7 +9849,9 @@
       log("pc", nm(u) + (tr.line ? " crosses " + nm(by) + "'s line" : " springs " + nm(by) + "'s trap") + " (" + esc(tr.name) + ").");
       if (!tr.every) G.traps.splice(G.traps.indexOf(tr), 1);
       if (tr.boom) { BAG.boom(tr); return; }
-      if (tr.dmg) damage(u, gv(tr.dmg, by), by);
+      var drove = tr.own && G.drive && G.drive.by === tr.by && G.drive.id === u.id && gtag(by, "driveTrap");
+      if (drove) log("pc", nm(by) + " drove it there: the trap deals double damage (Drive the Prey).");
+      if (tr.dmg) damage(u, tr.own ? Math.max(0, gv(tr.dmg, by) * (drove ? 2 : 1) - armorOf(u)) : gv(tr.dmg, by), by);
       if (!alive(u)) return;
       tr.st.forEach(function (st) {
         setStatus(u, st, tr.hold ? 99 : 1, by);
@@ -10077,7 +10145,7 @@
     var slot = at.kind === "press" ? pressSlot() : strikeSlot();
     if (at.water && !sceneWater()) return "there's no water here";
     if (at.lit && !u.lit) return "the fire isn't lit";
-    var why = first(foeTarget(t), slot, t && band(u, t) > reach && !(at.kind === "strike" && farCost(u, t)) ? "out of reach" : "", gNeedWhy(u, t, at), at.tp !== undefined ? canMove(u, true) : "", at.sprintIn ? lungeWhy(u, t) : "");
+    var why = first(foeTarget(t), slot, at.anyDir && t && S(t, "Immobile") ? "it's Immobile, and can't be pushed" : "", t && band(u, t) > reach && !(at.kind === "strike" && farCost(u, t)) ? "out of reach" : "", gNeedWhy(u, t, at), at.tp !== undefined ? canMove(u, true) : "", at.sprintIn ? lungeWhy(u, t) : "");
     if (why) return why;
     if (at.kind === "strike" && gunEmpty(u, t)) return EMPTY;
     if (at.allIn) return "";
@@ -10159,6 +10227,7 @@
       if (phase === "strike" && k === "strike" && !T().struck && u.F >= Math.max(1, guardOf(t, u)) && await aiDo(u, ownId(name), t, { wager: at.sprintIn ? lungeBid(u, t, at) : u.F, spendWill: u.will >= 3 })) return true;
       // a gambit with a Strike in it: when the Flame left still beats Guard and the foe will outlive a plain Strike
       if (phase === "strike" && k === "gambit" && at.then && !T().struck && t.kind !== "mob" && !S(t, "Weakened") && u.F - gCost(u, name, t) >= Math.max(1, guardOf(t, u)) && t.HP + (t.vig || 0) > u.F + u.edge && await aiDo(u, ownId(name), t)) return true;
+      if (k === "gambit" && at.anyDir) continue; // Drive the Prey has a turn of its own
       if (k === "gambit" && s.palm === 2 && u.oath === "kept") continue; // the computer keeps its oath
       if (phase === "gambit" && k === "gambit" && !T().struck && !goneQuiet() && !(at.st || []).every(function (x) { return S(t, x); }) && await aiDo(u, ownId(name), t)) return true;
       // an action that hurts or hinders foes (most spells): once a turn, when a foe is in its reach
@@ -10260,7 +10329,7 @@
   async function doHeroStrike(u, t, w, o) {
     o = o || {};
     if (u.tpl === "angel" && o.holy) { u.once.holy = true; o.ignoreArmor = true; log("pc", nm(u) + "'s Strike burns with holy fire: it ignores Armor."); }
-    if (o.ignoreGuard) { o.ignoreScale = true; if (u.tpl === "hunter" || u.clanFirst) { if (u.clanFirst && S(u, "Concealed")) u.clanFirst = false; u.unseen = false; } }
+    if (o.ignoreGuard) { o.ignoreScale = true; if (u.clanFirst && S(u, "Concealed")) u.clanFirst = false; }
     // House-Sized Boulder: what you throw catches everyone around the target
     var near = [];
     if (!o.area && !o.gen && band(u, t) >= 1 && ((u.atags || []).indexOf("Thrown") >= 0 || u.has["One Finger"]) && gtag(u, "boulder")) {
@@ -10525,6 +10594,7 @@
   async function aiFree(u, t) {
     if (!u.gp || !u.gp.length || !alive(u) || !t || !alive(t)) return;
     await aiClan(u, t);
+    if (gtag(u, "prepFree")) await aiDo(u, "Free Trap", t);
     if (!alive(u) || !alive(t)) return;
     if (!T().moved && band(u, t) === 0 && !spunBands(u)) await aiDo(u, "Circle", t);
     if (T().freeRush && !bloodied(u)) { var fr = enemies(u).filter(function (f) { return !actionById("Free Rush").avail(u, f); })[0]; if (fr) await aiDo(u, "Free Rush", fr); }
@@ -10641,6 +10711,8 @@
         if (await aiDo(u, "Strike", t, { wager: u.F, holy: u.tpl === "angel" && !u.once.holy && t.armor > 0 })) continue;
         if (x.ignoreGuard && await aiDo(u, "Strike", t, { wager: Math.max(1, u.F) })) continue;
       }
+      // drive the Quarry into a trap or a hazard when the Flame won't make a Strike
+      if (!T().struck && t.id === u.quarry && u.F < Math.max(1, g) && u.gacts && u.gacts.indexOf("Drive the Prey") >= 0 && !S(t, "Immobile") && !alt(t) && driveBest(u, t, gatk(u, "Drive the Prey", t).push).v >= 5 && await aiDo(u, ownId("Drive the Prey"), t)) continue;
       if (!T().struck && t.id === u.quarry && !S(t, "Hamstrung") && !S(t, "Immobile") && t.reach === 0 && dist(u.pos, t.pos) >= 2 && await aiDo(u, ownId("Bring It Down"), t)) continue;
       if (!T().struck && u.tpl === "white" && u.F >= 3 && await aiDo(u, "Slow Time", t)) continue;
       if (!T().struck && u.tpl === "white" && u.F >= 3 && await aiDo(u, "Shared Stillness", t)) continue;
@@ -12840,7 +12912,7 @@
     Disarm: "🔓", Hook: "🪝", Pull: "🧲", "Recover weapon": "🗡", "Command Matter": "🪨", Draw: "🏹", Judge: "⚖️", "Ease the string": "🕊️", "Swap with double": "🪞", "Mending Press": "🤲", "By hand": "📜", "Gem form": "💎", "Lent skin": "💎", "The Worldstone Whole": "💠",
     "Change Form": "🔄", "Free Rush": "⏩", "Petal move": "🌸", "Hold back": "🕊️", Subdue: "🤚", "Release breath": "🌬️", "Pay in blood": "🩸", "Drop the curse": "⛓️",
     "Show form": "🔥", "Fly up": "🔼", "Fly down": "🔽", "Fold form": "🐚", Drink: "🍶", Eat: "🍗", "Light the fire": "🔥", "Put the fire out": "🧯", "The Great Palm": "🖐️", "Empty Palm Vanquishes the Wicked": "💥", "The First Palm": "🖐️", "Killing blow": "👐", "The Head Leaves the Body": "👐", "The Ancient Form": "👁️", "Yebn Bal Pura's Last Purity": "🧿",
-    Glide: "🦇", "Put Out the Lights": "🌑", "Throw a Voice": "🦊", "The Dead Call": "👻", "Clan Trap": "🦂", "The Thirteenth School": "🗡️"
+    Glide: "🦇", "Put Out the Lights": "🌑", "Throw a Voice": "🦊", "The Dead Call": "👻", "Clan Trap": "🦂", Trap: "🪤", "Free Trap": "🪤", "Drive the Prey": "🐺", "The Thirteenth School": "🗡️"
   };
   var KICON = { attack: "⚔️", gambit: "🎲", support: "✚", move: "👣", util: "⚙️", sig: "✦" };
   function iconOf(a) { return ICONS[a.id] || KICON[kindOf(a)] || "•"; }

@@ -1344,7 +1344,7 @@
       nodes: {}, words: ["Space", "Cut", "Bind", "Turn", "Self"], attributes: { Might: 1, Grace: 2, Wits: 3, Presence: 1, Guile: 3, Resolve: 2 }, specialties: [["Study", "forbidden texts"], ["Sneak", "slipping through crowds"]], weapon: { name: "Knife", size: "Light", tags: ["Concealable"] }, armour: "None",
       actions: { Study: 3, Sense: 2, Sneak: 1 }, merits: { Contacts: 1, Resources: 1 }, creed: "Atru Mystic", convictions: ["Every secret has a price", "My master's library", "Time is mine"] },
     { title: "Goblin shadow hunter", pitch: "A goblin assassin who smells fear, picks one quarry and never lets it go.",
-      origin: "Servant", people: "Goblin", path: "Edge", discipline: "The Hunter", abilities: ["Unseen Blade", "Bring It Down"],
+      origin: "Servant", people: "Goblin", path: "Edge", discipline: "The Hunter", abilities: ["Trap", "Bring It Down"],
       nodes: { "The Shadow Arts": ["root", "Panther Silence", "Lizard Skin", "Coated Edge"] }, clan: "Panther", attributes: { Might: 1, Grace: 3, Wits: 2, Presence: 1, Guile: 3, Resolve: 2 }, specialties: [["Sense", "smelling fear"], ["Sneak", "rooftops"]], weapon: { name: "Throwing knives", size: "Light", tags: ["Thrown", "Concealable"] }, armour: "Light",
       actions: { Sneak: 3, Sense: 2, Sway: 1 }, merits: { Contacts: 2 }, creed: "Royalty", convictions: ["My guild", "The contract is sacred", "No witnesses"] }
   ];

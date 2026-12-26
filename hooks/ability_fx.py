@@ -291,7 +291,8 @@ ATK_OK = {"weight", "fist", "flat", "halo6", "take", "kind", "tp", "n", "close",
           # styles
           "asTier1", "asDrawn", "hitMove", "proneDmg", "knives", "crashHaz", "unleash", "like", "drink", "water", "lit", "pullIn",
           "sleep", "eachFoe", "stopHeart", "noHeal", "vert", "vertClear", "ram",
-          "sprintIn", "farBoon"}  # Lunge
+          "sprintIn", "farBoon",  # Lunge
+          "anyDir"}  # Drive the Prey
 FOE_OK = {"x", "r", "st", "push", "pull", "hatred", "dmg", "need", "hazDmg", "noInt", "at", "rng", "pierce", "curse", "hazx2", "opt",
           "turns", "drain", "if", "pre", "law", "learn", "contest", "brk", "term", "out", "sunder", "dust", "cow", "unbind",
           "unhide", "turncoat", "puppet", "clearDebt", "path", "perFoe"}
@@ -303,7 +304,7 @@ COND_OK = {"declared", "bloodied", "tBloodied", "higher", "lower", "mob", "noArm
            "tNew", "firstTurn", "tRound", "tPressed", "crit", "wager", "by", "extraTurn", "headMove", "below", "bigger", "legend", "tHolds", "movedLast",
            "sorcery", "bands", "dropped", "aTag", "pressedNow", "onFeature", "usedInt", "fallen", "tier", "lesson", "own", "did",
            "resonant", "has", "hasBad", "overext", "clasher", "lost", "noKit", "fact", "onTurf", "used", "usedNow", "isStrike", "notAttacked", "gnext", "hitMe",
-           "word", "stepped", "armored", "tQuarry", "tOwes", "@me", "oathOf", "round", "always", "movedNow", "hitQuarry", "tStruck<2", "tNamed",
+           "word", "stepped", "armored", "tQuarry", "tOwes", "@me", "oathOf", "round", "always", "movedNow", "tStruck<2", "tNamed",
            "mySt", "tWise", "tRead", "aFirst", "tAtkAlly", "voice", "walls", "fromHigh", "noAtkLast", "hurt", "knows", "mateClose", "staff", "iron", "blade", "vert", "spun", "aimed", "speed", "rode2", "mounted",
            "hunt", "huntFar", "huntGuilty", "takeable", "adrift", "crash", "drift", "beast", "claws", "winded", "hitBlood", "hideLow", "hideUp", "tBitten", "savage", "focused",
            "shown", "burnt", "isPress", "moreFlame", "depth", "lit", "fuel", "noFuel", "clarity", "eye",
@@ -820,6 +821,8 @@ ACTIONS = [
     # traps and lines: something set on a band that springs when a foe comes
     (r"Set a trap at a band (?:up to|within) (Short|Medium)(?:: the first foe to enter is (Immobile) and takes your Edge)?",
      lambda m: dict(x="trap", r=BAND[m.group(1)], **({"st": ["Immobile"], "dmg": "E"} if m.group(2) else {}))),
+    (r"Set a trap in a hex within (Short|Medium)", lambda m: dict(x="trap", r=BAND[m.group(1)])),
+    (r"The first foe to enter is Immobile and takes your Edge as damage", lambda m: dict(x="trapFx", st=["Immobile"], dmg="E")),
     (r"The first foe to enter or leave that band is Immobile until it spends an action",
      lambda m: dict(x="trapFx", st=["Immobile"], leave=1, hold=1)),
     (r"Cut a line across one band within (Short|Medium)", lambda m: dict(x="trap", r=BAND[m.group(1)], line=1)),
@@ -1269,7 +1272,7 @@ CODED = {
     "Two Steps", "Second Petal", "Shell of Ages", "Divide the Many",
     "Dedicated to Foolishness", "All or Nothing", "Bear Hug", "Ringside Crowd", "Stiff Sadness", "Still Mind", "Antidote Habit",
     "Deep Well", "Read the Line", "Swarm", "Resplendent Soul", "The Circle", "First Cut", "Pankration Hold", "Lizard Skin", "Only Shadows",
-    "Make an Example", "Get Him!", "Rally", "Draw and Cut", "Hunter's Patience",
+    "Make an Example", "Get Him!", "Rally", "Draw and Cut",
     # Pankrash Circle Fighting
     "Lam Tavern Stance", "Planted Feet", "Round and Back", "Heavier Than It Looks", "Take Root", "Behind the Stone", "The Unmoved", "Into the Next One",
     "Empty the Hand", "Borrowed Strength", "Arrows Too", "Meant for Them", "Everything Comes Round", "Bigger They Are", "Over the Hip", "Caught Mid-Swing",

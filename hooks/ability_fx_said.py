@@ -292,12 +292,13 @@ SAID = {
     "Your beast Strikes your Quarry anywhere within Medium": [A(kind="strike", reach=2, **iff("tQuarry"))],
     "It uses your numbers, and you pay the wager": NOTE,
     "Your beast holds your Quarry, which can't Sprint or Withdraw until the end of its next turn": [A(kind="gambit", st=["Hamstrung"], **iff("tQuarry"))],
+    "Push your Quarry one band, in any direction you choose": [A(kind="gambit", push=1, anyDir=1, **iff("tQuarry"))],
+    "At the start of a fight, set one Trap for free, anywhere within Medium": [trig("fightStart", "ask", ask="prepared")],
     "The target is Dazed and can't use interrupts": [A(kind="gambit", st=["Dazed"], noInt=1, reach=1)],
     "The target is Dazed and can't use interrupts, and it acts last next round": [A(kind="gambit", st=["Dazed"], noInt=1, last=1, reach=1)],
     "Feint costs you 1 less": NOTE,  # in the creator's Feint cost already
     "Learn the challenged foe's Defense, Armor and one ability; gain 2 Flame": [P("foe", r=9, learn="stats"), me("flame", 2)],
     "When you Strike, keep your wager hidden (dice under your hand) until anyone who means to clash has bid; then reveal it": [tag("hiddenWager")],
-    "A foe that hasn't noticed you counts as Exposed to your first Strike": [P("ignGuard", n=1, on="strike", **iff("first", "concealed")), P("ignScale", n=1, on="strike", **iff("first", "concealed"))],
     "Your Halo rises by 2 instead of 1 when you spend Flame": [P("haloUp", n=1)],
     "When you're bloodied, your Kindles give double": [tag("kindle2", **iff("bloodied"))],
     "Once a fight, roll an attack twice and keep either": [P("reroll", n=1, once="fight")],
@@ -1243,17 +1244,17 @@ TALENTS = {
         "If nobody clashes, gain 1 Flame": [tag("hiddenFlame")],
         "A clasher who loses to your hidden wager also loses 1 Flame": [tag("hiddenDrain")],
         "When a foe clashes with your hidden wager and loses, your Strike is a crit": [tag("hiddenCrit")]},
-    "Unseen Blade": {
-        "That Strike also adds your Tier to damage": [P("dmg", n="T", on="strike", **iff("first", "concealed"))],
-        "You stay hidden after it": [P("stay", n=1, **iff("first"))],
-        "Once a fight, treat any foe as unaware of you": [P("ignGuard", n=1, on="strike", once="fight", **iff("first", "!concealed"))]},
     "Trap": {
-        "Set two traps": [P("traps", n=2)],
-        "Foes can't see your traps": NOTE,  # foes never steer round a trap in play mode
-        "Your traps also Stun the foe": [frider("Trap", on="trap", st=["Stunned"])]},
-    "Hunter's Patience": {
-        "You can gain up to twice your Tier in Flame": [tag("patience2")],
-        "You also get +1 Defense in those rounds": [P("def", n=1, **iff("!hitQuarry"))]},
+        "Set two traps at once": [tag("trapTwo")],
+        "The foe is also Exposed": [frider("Trap", on="trapFx", st=["Exposed"])],
+        "The foe is also Dazed": [frider("Trap", on="trapFx", st=["Dazed"])]},
+    "Prepared Ground": {
+        "Set two": [tag("prepTwo")],
+        "You and your allies get +1 Defense in the first round": [P("def", n=1, **iff("round:1")), P("aura", what="def", n=1, r=9, **iff("round:1"))],
+        "Once a round, you can set a Trap for free": [tag("prepFree")]},
+    "Drive the Prey": {
+        "Push it two bands": [rider("Drive the Prey", push=1)],
+        "If it lands in one of your traps, the trap deals double damage": [tag("driveTrap")]},
     "Deep Mark": {
         "Those Strikes also ignore 1 Armor": [P("pierce", n=1, on="strike", **iff("tQuarry"))],
         "You also get +1 Defense against your Quarry": [P("def", n=1, **iff("tQuarry"))],
