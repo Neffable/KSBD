@@ -210,7 +210,7 @@
   // row can be added on top without moving the rest. A zone's links are the hexes it shares an
   // edge with (plus extras), and its box (z.r) is the hex's bounding box.
   var SND = window.KSBDSound || {}; // makes the sounds (play-sound.js)
-  var MUS = window.KSBDMusic || {}; // plays the arena's music (play-music.js)
+  var MUS = window.KSBDMusic || {}; // plays the music (play-music.js)
   var SCENE = window.KSBDScene || { can: function () { return false; }, attach: function () {}, start: function () {} }; // paints the ground (play-scene.js)
   var MAPW = 1000, SQ3 = Math.sqrt(3);
   function hexTouch(a, b) {
@@ -716,6 +716,63 @@
     var r = roster(); delete r[k.slice(2)];
     try { localStorage.setItem(ROSTER_KEY, JSON.stringify(r)); } catch (e) { /* private mode */ }
     delete HEROES[k]; delete BASE[k]; delete UI.setup.party[k];
+  }
+  // ---- clearing out half-typed names
+  // Until December 2026 the creator saved a new character for every letter typed into the name.
+  // { id: why } for each entry that looks like one of those. It takes a newer entry, begun at the
+  // same moment, whose name goes on from this one's or whose choices are all the same. The newest
+  // of a set is therefore never in here, and nothing is removed without being ticked and confirmed.
+  function strays() {
+    var r = roster(), ids = Object.keys(r).filter(function (id) { return r[id] && r[id].name; }), out = {};
+    var low = function (c) { return String(c.name).trim().toLowerCase(); };
+    var build = {}; ids.forEach(function (id) { var b = r[id].build; if (!b) return; b = Object.assign({}, b); delete b.name; delete b.pid; build[id] = JSON.stringify(b); });
+    ids.forEach(function (id) {
+      var c = r[id], a = low(c), best = null;
+      ids.forEach(function (o) {
+        var k = r[o], b = low(k); if (a === b || (+k.born || 0) !== (+c.born || 0) || !((+k.saved || 0) > (+c.saved || 0))) return;
+        var typed = b.indexOf(a) === 0; if (!typed && !(build[id] && build[id] === build[o] && a.indexOf(b) !== 0)) return; // a full name is never given up for a shorter piece of it
+        if (!best || typed && !best.typed || typed === best.typed && b.length > best.len) best = { typed: typed, len: b.length, name: k.name };
+      });
+      if (best) out[id] = best.typed ? "Looks like “" + best.name + "”, half typed" : "The same choices as “" + best.name + "”, saved later";
+    });
+    return out;
+  }
+  // somewhere this character is wanted, or ""
+  function wanted(id) {
+    var k = "c:" + id, has = function (key) { var t = ""; try { t = localStorage.getItem(key) || ""; } catch (e) { /* private mode */ } return t.indexOf(JSON.stringify(k)) >= 0 || t.indexOf('"own":' + JSON.stringify(id)) >= 0; };
+    return (UI.setup.party[k] || "off") !== "off" ? "in your party" : has(FIGHT_KEY) ? "in a saved fight" : has("ksbd-play-runs-v1") ? "in a campaign or arena run" : BAG.entries(k).length ? "has XP from play" : "";
+  }
+  function tidyOpen() {
+    var why = strays(); UI.tidied = null; UI.tidy = {};
+    Object.keys(why).forEach(function (id) { if (!wanted(id)) UI.tidy[id] = true; });
+  }
+  function tidyPicked() { var r = roster(); return Object.keys(UI.tidy || {}).filter(function (id) { return UI.tidy[id] && r[id]; }); }
+  function tidyGo() {
+    var r = roster(), was = { list: {}, party: {} };
+    tidyPicked().forEach(function (id) { was.list[id] = r[id]; was.party["c:" + id] = UI.setup.party["c:" + id]; forgetCustom("c:" + id); });
+    UI.tidy = null; UI.tidied = was;
+  }
+  function tidyBack() {
+    var r = roster(), was = UI.tidied; if (!was) return;
+    Object.keys(was.list).forEach(function (id) { if (!r[id]) r[id] = was.list[id]; });
+    try { localStorage.setItem(ROSTER_KEY, JSON.stringify(r)); } catch (e) { return; }
+    Object.keys(was.party).forEach(function (k) { if (was.party[k]) UI.setup.party[k] = was.party[k]; });
+    UI.tidied = null;
+  }
+  function tidySay(n) { return n ? "Remove the " + (n === 1 ? "one" : n) + " ticked" : "None ticked"; }
+  function tidyHtml() {
+    var why = strays(), n = Object.keys(why).length, r = roster();
+    if (UI.tidy) {
+      var ids = Object.keys(r).filter(function (id) { return r[id] && r[id].name; }).sort(function (a, b) { return !!why[b] - !!why[a] || (+r[b].saved || 0) - (+r[a].saved || 0); }), k = tidyPicked().length;
+      return '<div class="kp-tidy" role="group" aria-label="Clear out copies"><p><b>Which characters should go?</b> The ticked ones look like copies saved while a name was being typed. Untick any you want, and tick any others you don\'t.</p><ul>' + ids.map(function (id) {
+        var c = r[id], w = wanted(id);
+        return '<li><label class="kp-chk"><input type="checkbox" data-tidypick="' + esc(id) + '"' + (UI.tidy[id] ? " checked" : "") + "><span><b>" + esc(c.name) + '</b> <span class="kp-hint">Tier ' + ROMAN[clamp(+c.tier || 1, 1, 5)] + " · " + esc(c.origin || "") + " · " + esc(c.disc || "") + (c.saved ? " · saved " + esc(new Date(+c.saved).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })) : "") + "</span>" +
+          (why[id] || w ? '<span class="kp-hint kp-tidywhy">' + esc([why[id], w && "Still " + w].filter(Boolean).join(". ").replace("Still has", "Has")) + ".</span>" : "") + "</span></label></li>";
+      }).join("") + '</ul><div class="kp-row"><button type="button" class="kp-btn kp-main" data-tidy="go"' + (k ? "" : " disabled") + ">" + tidySay(k) + '</button> <button type="button" class="kp-btn" data-tidy="close">Keep them all</button></div></div>';
+    }
+    var gone = UI.tidied ? Object.keys(UI.tidied.list).length : 0;
+    if (gone) return '<p class="kp-row" role="status"><span>Removed ' + gone + (gone === 1 ? " character" : " characters") + '.</span> <button type="button" class="kp-btn kp-sm" data-tidy="back">Put ' + (gone === 1 ? "it" : "them") + " back</button></p>";
+    return n ? '<p class="kp-row"><span>' + (n === 1 ? "One of these looks like a copy" : n + " of these look like copies") + ' saved while a name was being typed.</span> <button type="button" class="kp-btn kp-sm" data-tidy="open">Clear them out…</button></p>' : "";
   }
   registerRoster();
   // Fights at Tiers II-V rebuild each foe d Tiers up with the foe-building
@@ -13591,7 +13648,7 @@
       (anyTwice ? " On My Terms has been used this session." : "") + (anyFall ? " Nowhere Left to Fall has been used this session." : "") +
       (anyScar || anySeen || anyTwice || anyFall ? (anyScar ? " A hero who took a Scar can't take another this session." : "") + ' <button type="button" class="kp-btn kp-sm" data-cmd="newsession">New session</button>' : "") + "</p>" +
       (n && !arena ? '<p class="kp-row">' + BAG.awardBtn() + ' <span class="kp-hint">For the game master. What a hero carries is in their bag.</span></p>' : "") +
-      '<h4>Your characters</h4>' + (mine.length ? '<p class="kp-hint">Builds from the <a href="' + esc(creatorHref) + '">character creator</a> on this device, at their own Tier. Their numbers, Form, Discipline abilities and loadout come across; abilities play mode doesn\'t know yet are marked on their stat card, and a Strike Signature plays as a Signature Strike.</p><div class="kp-heroes">' + mine.map(heroRow).join("") + "</div>"
+      '<h4>Your characters</h4>' + (mine.length ? '<p class="kp-hint">Builds from the <a href="' + esc(creatorHref) + '">character creator</a> on this device, at their own Tier. Their numbers, Form, Discipline abilities and loadout come across; abilities play mode doesn\'t know yet are marked on their stat card, and a Strike Signature plays as a Signature Strike.</p>' + tidyHtml() + '<div class="kp-heroes">' + mine.map(heroRow).join("") + "</div>"
         : '<p class="kp-hint">None yet. Name a character in the <a href="' + esc(creatorHref) + '">character creator</a> and it shows up here, at its own Tier, ready to fight.</p>') +
       '<h4>Quick-start heroes</h4>' + (arena ? "" : '<div class="kp-row kp-mode"><span>Tier</span>' + [1, 2, 3].map(function (t) { return '<button type="button" class="kp-btn kp-sm' + (qsT === t ? " kp-on" : "") + '" data-qstier="' + t + '">' + ROMAN[t] + "</button>"; }).join("") + "</div>") +
       '<p class="kp-hint">' + (qsT === 1 ? "The creator's six quick-start templates." : "The same six heroes grown to Tier " + ROMAN[qsT] + " in the creator: the Tier's numbers and Discipline rung, an Attribute dot a Tier and a few tree nodes.") + (otherT.length ? " Also in the party: " + esc(otherT.join(", ")) + "." : "") + "</p>" +
@@ -13866,37 +13923,41 @@
   // the flat map; here each is put where the picture shows it, again whenever the
   // camera or a fighter moves. Only the app has it, and only if WebGL works.
   var D3 = (function () {
-    var self = { now: false }, lib = "", lost = 0, view = null, src = "", painted = {}, floorOf = null, zs = {}, toks = [], held = null, touch = null, hands = false, key = null;
+    var self = { now: false }, lib = "", lost = 0, view = null, src = "", painted = {}, floorOf = null, zs = {}, toks = [], held = null, touch = null, hands = false, key = null, peek = null;
     var mouse = window.matchMedia("(hover: hover) and (pointer: fine)");
     self.can = function (e) { return APP && lib !== "off" && !!e && !!e.Z && SCENE.can(e) && !!document.getElementById("ksbd-map3d"); };
     // with a mouse every fight opens in 3D until you ask for the drawn map. Where a finger is the main
     // pointer it's the other way round, and nothing of it is fetched before you ask
     function slot() { return mouse.matches ? "ksbd-play-map3d" : "ksbd-play-map3d-touch"; }
     function wanted() { try { var v = localStorage.getItem(slot()); return v ? v === "on" : mouse.matches; } catch (x) { return self.asked === undefined ? mouse.matches : self.asked; } }
-    function off() { lib = "off"; view = null; self.now = false; if (G && UI.screen === "play") render(); }
+    function off() { lib = "off"; view = null; self.now = false; if (G && UI.screen === "play") render(); peekShow(); }
     function start() {
       try { view = window.KSBDMap3D.create({ base: src.replace(/[^/]*$/, "models/"), onLost: gone, onFrame: place }); } catch (e) { off(); return; } // no WebGL
       painted = {}; floorOf = null; lib = "ready"; if (G && UI.screen === "play") render();
+      if (peek) peek.moved = false; // a new picture has a new camera
+      peekShow();
     }
     // the graphics chip let go of the picture, as phones do to a page left in the background: the drawn
     // map takes over, and it's made again once the page is looked at. After three times, only when asked
     function gone() {
       lib = "lost"; view = null; self.now = false; lost++;
       if (G && UI.screen === "play") render();
+      peekShow();
       if (lost < 3) setTimeout(again, 400);
     }
-    function again() { if (lib === "lost" && lost < 3 && !document.hidden && wanted()) start(); }
+    function again() { if (lib === "lost" && lost < 3 && !document.hidden && (peek || wanted())) start(); }
     document.addEventListener("visibilitychange", again);
     function load() {
       if (lib) return;
       lib = "loading";
       var s = document.createElement("script"), at = document.getElementById("ksbd-map3d");
       s.src = src = at.href || new URL(at.getAttribute("href"), location.href).href; s.onload = start;
-      s.onerror = function () { s.remove(); lib = "failed"; buttons(); }; // a bad connection: the button tries again
+      s.onerror = function () { s.remove(); lib = "failed"; if (peek) peekShow(); else buttons(); }; // a bad connection: the button tries again
       document.head.appendChild(s);
     }
     // is this draw of the board in 3D? Called first thing in it
     self.begin = function (e) {
+      self.unpeek();
       var want = self.can(e) && wanted(), was = self.now;
       if (want) load();
       self.now = want && lib === "ready";
@@ -13914,9 +13975,9 @@
         walls: e.map.own ? (e.map.cut || []).map(function (c) { return c.map(function (k) { return e.zid[k]; }); }) : [],
         zones: e.Z.map(function (z) { return { i: z.i, x: z.cx / e.hw, z: z.cy / e.hw, t: z.t, name: z.name || "", prop: z.prop || "", high: (z.feats || []).some(function (f) { return f.type === "high"; }) }; }) };
     }
-    function live3(e) {
+    function live3(e, feats) {
       return e.Z.map(function (z) {
-        var fs = featsAt(z.i).map(function (f) { return { type: f.type, name: f.name, grade: f.grade, ev: f.ev }; });
+        var fs = feats(z.i).map(function (f) { return { type: f.type, name: f.name, grade: f.grade, ev: f.ev }; });
         return { i: z.i, prop: z.propIf && !fs.some(function (f) { return f.type === z.propIf; }) ? "" : z.prop || "", feats: fs };
       });
     }
@@ -13926,6 +13987,12 @@
         if (["water", "sky", "mist"].indexOf(t) < 0 || painted[t]) return;
         painted[t] = 1; SCENE.patch(t, 14, 70, function (cv) { if (view) view.setPatch(t, cv); });
       });
+    }
+    // the place itself, with what `feats` says is on each hex
+    function lay(e, feats) {
+      var id = JSON.stringify(e.map);
+      view.setPlace(place3(e, id)); view.setLive(live3(e, feats)); under3(e);
+      if (floorOf !== id) { floorOf = id; [50, portrait() ? 130 : 170].forEach(function (ppu) { SCENE.floor(e, 0.35, ppu, function (cv) { if (view && floorOf === id) view.setFloor(cv); }); }); } // a rough one at once, then a sharp one
     }
     function unit3(u) {
       var c = u.side === "pc" ? DICE.color(u) : "#7d3226", tok = root.querySelector('.kp-board .kp-tok[data-unit="' + u.id + '"]'), has = function (n) { return tok && tok.classList.contains(n); };
@@ -14000,7 +14067,7 @@
     }
     // lay the zones and tokens over the picture. `end`: where the fighters are going, not where they are
     function place(camera, end) {
-      if (!self.now) return;
+      if (!self.now || peek) return;
       if (camera) Object.keys(zs).forEach(function (i) {
         var p = view.hex(+i), el = zs[i], l = Infinity, t = Infinity, r = -Infinity, b = -Infinity;
         p.forEach(function (q) { l = Math.min(l, q.x); r = Math.max(r, q.x); t = Math.min(t, q.y); b = Math.max(b, q.y); });
@@ -14083,13 +14150,12 @@
     self.attach = function () {
       buttons();
       if (!self.now) return;
-      var e = G.enc, m = mapView(), board = root.querySelector(".kp-board"), id = JSON.stringify(e.map);
+      var e = G.enc, m = mapView(), board = root.querySelector(".kp-board");
       m.classList.add("kp-in3d"); m.removeAttribute("style");
       board.insertBefore(view.canvas, board.firstChild);
       zoom.k = zoom.base = 1;
       view.size(board.clientWidth, board.clientHeight);
-      view.setPlace(place3(e, id)); view.setLive(live3(e)); under3(e);
-      if (floorOf !== id) { floorOf = id; [50, portrait() ? 130 : 170].forEach(function (ppu) { SCENE.floor(e, 0.35, ppu, function (cv) { if (view && floorOf === id) view.setFloor(cv); }); }); } // a rough one at once, then a sharp one
+      lay(e, featsAt);
       zs = {}; root.querySelectorAll(".kp-board .kp-dz").forEach(function (el) { zs[el.dataset.col] = el; });
       view.setUnits(G.units.filter(function (u) { return !u.gone; }).map(unit3).concat(pets().map(pet3)), zoom.look ? 0 : ms(420));
       toks = Array.prototype.map.call(root.querySelectorAll(".kp-board .kp-tok[data-unit], .kp-board .kp-pet"), function (el) {
@@ -14161,7 +14227,7 @@
       if (!m || !self.can(G.enc)) return;
       var bar = document.createElement("div"), b = function (what, label, title) { return '<button type="button" class="kp-btn kp-sm" data-d3="' + what + '" title="' + title + '"' + (label.charAt(0) === "<" ? ' aria-label="' + title + '"' : "") + ">" + label + "</button>"; };
       bar.className = "kp-3dbar";
-      bar.innerHTML = lib === "loading" ? '<span class="kp-hint">Loading 3D…</span>' : self.now ? b("left", ARROW.replace("<svg", '<svg style="transform:scaleX(-1)"'), "Turn the map left (Q)") + b("right", ARROW, "Turn the map right (R)") + b(hands ? "back" : "whole", hands ? "Follow" : "Whole map", hands ? "Back to the fight" : "See the whole floor") + b("flat", "Flat map", "Back to the drawn map") : lib === "failed" && wanted() ? b("on", "3D didn't load. Try again", "See this map in 3D") : b("on", mouse.matches ? "3D view" : "3D map", "See this map in 3D");
+      bar.innerHTML = lib === "loading" ? '<span class="kp-hint">Loading 3D…</span>' : self.now ? b("left", self.arrow(true), "Turn the map left (Q)") + b("right", ARROW, "Turn the map right (R)") + b(hands ? "back" : "whole", hands ? "Follow" : "Whole map", hands ? "Back to the fight" : "See the whole floor") + b("flat", "Flat map", "Back to the drawn map") : lib === "failed" && wanted() ? b("on", "3D didn't load. Try again", "See this map in 3D") : b("on", mouse.matches ? "3D view" : "3D map", "See this map in 3D");
       m.parentNode.insertBefore(bar, m.nextSibling);
       var panel = mapFills() && root.querySelector(".kpa-side"), fit = root.querySelector(".kp-zoomfit"), z = !self.now && fit ? fit.offsetHeight + 6 : 0;
       bar.style.top = (panel ? panel.offsetTop : m.offsetTop) + 8 + z + "px"; bar.style.left = (panel ? panel.offsetLeft : m.offsetLeft + m.offsetWidth) - bar.offsetWidth - 8 + "px";
@@ -14173,6 +14239,83 @@
       else if (what === "back") { hands = false; key = null; start3(); follow(); buttons(); }
       else self.toggle();
     };
+    self.arrow = function (left) { return left ? ARROW.replace("<svg", '<svg style="transform:scaleX(-1)"') : ARROW; };
+
+    // ---- the map builder's look at an unfinished map: the same picture with no fight on it, in `box`.
+    // e is a built map, `say` hears how loading goes: "loading", "ready", "failed", "lost" or "off".
+    // A carved piece stands on every hex where someone starts, and hazards that start later are shown already
+    self.peek = function (box, e, say) {
+      peek = { box: box, e: e, say: say, moved: false };
+      fingers3(box); load(); peekShow();
+    };
+    self.unpeek = function () {
+      if (!peek) return;
+      peek = null; zoom.enc = null; UI.followed = null; key = null; hands = false; // a fight opens its view afresh
+      if (view) { view.setUnits([], 0); view.setMarks([]); }
+    };
+    self.again = function () { if (lib === "failed") { lib = ""; load(); } else if (lib === "lost") start(); peekShow(); };
+    function peekShow() {
+      if (!peek) return;
+      if (!peek.box.isConnected) { self.unpeek(); return; }
+      peek.say(lib);
+      if (lib !== "ready") return;
+      var e = peek.e, us = [], marks = [];
+      peek.box.insertBefore(view.canvas, peek.box.firstChild);
+      view.size(peek.box.clientWidth, peek.box.clientHeight);
+      lay(e, function (i) { return e.Z[i].feats || []; });
+      [["pcs", "pc", "#2f8f9c", "#58e0cc"], ["foes", "foe", "#7d3226", "#ff6a48"]].forEach(function (k) {
+        e.map[k[0]].forEach(function (id) {
+          us.push({ id: "start-" + id, zone: e.zid[id], side: k[1], up: 0, color: k[2], size: 1, bodies: 0, down: false, looks: [], ring: "" });
+          marks.push({ zone: e.zid[id], fill: k[3], line: k[3] });
+        });
+      });
+      view.setUnits(us, 0); view.setMarks(marks);
+      if (!peek.moved) self.peekWhole(0);
+      view.draw();
+    }
+    self.peekWhole = function (time) {
+      if (!peek || lib !== "ready") return;
+      var w = peek.box.clientWidth, h = peek.box.clientHeight, ps = [];
+      peek.moved = false;
+      peek.e.Z.forEach(function (z) { var m = view.middle(z.i); [[-0.5, 0], [0.5, 0], [0, -0.58], [0, 0.58]].forEach(function (d) { ps.push([m[0] + d[0], m[1], m[2] + d[1]]); }); ps.push([m[0], m[1] + 0.5, m[2]]); });
+      view.look(view.fit(ps, { left: 14, right: w - 14, top: 60, bottom: h - 40 }, Object.assign(view.goal(), { yaw: side({ left: 0, right: w, top: 0, bottom: h }), pitch: h > w ? 1.02 : 0.9 }), 4), time === 0 ? 0 : ms(400));
+    };
+    self.peekTurn = function (n) {
+      if (!peek || lib !== "ready") return;
+      peek.moved = true; view.around({ x: peek.box.clientWidth / 2, y: peek.box.clientHeight / 2 }, 1, n * Math.PI / 6, 0, ms(260));
+    };
+    // a drag moves the ground, the right button turns it, the wheel zooms; two fingers do all three
+    function fingers3(box) {
+      var down = {}, was = null, turning = false;
+      function pose() {
+        var o = box.getBoundingClientRect(), l = Object.keys(down).map(function (k) { return down[k]; }), a = l[0], b = l[1] || a;
+        return a && { n: l.length, x: (a.x + b.x) / 2 - o.left, y: (a.y + b.y) / 2 - o.top, d: Math.max(30, Math.hypot(a.x - b.x, a.y - b.y)), a: Math.atan2(b.y - a.y, b.x - a.x) };
+      }
+      function ready() { return peek && peek.box === box && lib === "ready"; }
+      box.addEventListener("pointerdown", function (ev) {
+        if (!ready() || ev.target.closest("button") || Object.keys(down).length > 1 || ev.pointerType === "mouse" && ev.button !== 0 && ev.button !== 2) return;
+        turning = ev.button === 2; down[ev.pointerId] = { x: ev.clientX, y: ev.clientY }; was = pose(); box.setPointerCapture(ev.pointerId);
+      });
+      box.addEventListener("pointermove", function (ev) {
+        if (!down[ev.pointerId] || !ready()) return;
+        down[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
+        var f = pose(); peek.moved = true;
+        if (turning) view.around({ x: box.clientWidth / 2, y: box.clientHeight / 2 }, 1, (was.x - f.x) * 0.007, (f.y - was.y) * 0.005);
+        else {
+          if (f.n > 1) view.around(f, f.d / was.d, Math.atan2(Math.sin(f.a - was.a), Math.cos(f.a - was.a)));
+          view.drag(was, f);
+        }
+        was = f;
+      });
+      ["pointerup", "pointercancel", "lostpointercapture"].forEach(function (n) { box.addEventListener(n, function (ev) { delete down[ev.pointerId]; was = pose(); }); });
+      box.addEventListener("wheel", function (ev) {
+        if (!ready()) return;
+        var o = box.getBoundingClientRect(); ev.preventDefault(); peek.moved = true;
+        view.around({ x: ev.clientX - o.left, y: ev.clientY - o.top }, Math.exp(-clamp(ev.deltaY * (ev.deltaMode === 1 ? 30 : 1), -60, 60) / 260), 0);
+      }, { passive: false });
+      box.addEventListener("contextmenu", function (ev) { ev.preventDefault(); });
+    }
+    window.addEventListener("resize", function () { if (peek) setTimeout(peekShow, 90); });
     self.view = function () { return view; };
     // most hexes don't show their names here, so tapping one opens its card, unless a tap there does something: its name, or null
     self.named = function (el) { return self.now && !myPush() && el.matches(".kp-hexp") && !el.closest(".kp-reach, .kp-zpick") ? el.closest(".kp-col").querySelector(".kp-colh") : null; };
@@ -14897,12 +15040,13 @@
     return '<div class="kp-row kp-speed"><span>Sound</span>' + VOLS.map(function (o) { var on = o[0] === now; return '<button type="button" class="kp-btn kp-sm' + (on ? " kp-on" : "") + '" aria-pressed="' + on + '" data-soundset="' + o[0] + '">' + o[1] + "</button>"; }).join("") + "</div>";
   }
   ["pointerdown", "touchend", "keydown"].forEach(function (k) { document.addEventListener(k, function () { if (soundOn() && SND.wake) SND.wake(); }, { capture: true, passive: true }); });
-  // The arena's music has a volume of its own, and the sound switch silences it too.
+  // The arena and the tutorial have music, with a volume of its own, and the sound switch silences it too.
   // A friend's copy of the fight carries the track's name (G.tune), since the run is the host's.
   var MUSIC_KEY = "ksbd-play-music";
   function musicLevel() { try { var v = localStorage.getItem(MUSIC_KEY); return v === "off" || MUS.levels && MUS.levels.indexOf(v) >= 0 ? v : "normal"; } catch (e) { return "normal"; } }
   function tune() {
-    var fight = UI.screen === "play" && G && !TUT.on;
+    if (TUT.on) return UI.screen === "play" ? "beyond-these-walls" : null;
+    var fight = UI.screen === "play" && G;
     if (NET.guest) return fight ? G.tune || null : UI.screen === "together" ? NET.tune() : null;
     var t = fight || UI.screen === "setup" ? CAMP.arena.tune(fight ? G : null) : null;
     if (fight) G.tune = t || undefined;
@@ -15413,6 +15557,10 @@
     if (ds.tierset !== undefined) { UI.setup.tier = +ds.tierset; saveSetup(); render(); return; }
     if (ds.qstier) { UI.setup.qsTier = +ds.qstier; saveSetup(); render(); return; }
     if (ds.paydebt) { UI.setup.debt[ds.paydebt] = Math.max(0, debtOf(ds.paydebt) - 1); CAMP.paid(ds.paydebt); saveSetup(); render(); return; }
+    if (ds.tidy) {
+      if (ds.tidy === "open") tidyOpen(); else if (ds.tidy === "go") tidyGo(); else if (ds.tidy === "back") tidyBack(); else UI.tidy = null;
+      saveSetup(); render(); return;
+    }
     if (ds.forget) { forgetCustom(ds.forget); saveSetup(); render(); return; }
     if (ds.party) {
       if (UI.setup.mode === "solo" && ds.v !== "off") Object.keys(UI.setup.party).forEach(function (k) { UI.setup.party[k] = "off"; });
@@ -15434,6 +15582,12 @@
     if (ds.mapset !== undefined) { MAPS.pick(ds.mapset); return; }
     if (ds.enc) { UI.setup.enc = ds.enc; if (ds.enc !== "fb") UI.setup.lastEnc = ds.enc; saveSetup(); render(); return; }
     if (ds.ask !== undefined && el.tagName === "INPUT") { UI.setup.ask = el.checked; saveSetup(); return; }
+    if (ds.tidypick !== undefined) {
+      if (!UI.tidy) return;
+      UI.tidy[ds.tidypick] = el.checked;
+      var tgo = root.querySelector('[data-tidy="go"]'), tn = tidyPicked().length; if (tgo) { tgo.disabled = !tn; tgo.textContent = tidySay(tn); }
+      return;
+    }
     if (ds.hidefoes !== undefined && el.tagName === "INPUT") { UI.setup.hideFoes = el.checked; saveSetup(); return; }
     if (ds.confirm !== undefined && el.tagName === "INPUT") { UI.setup.confirm = el.checked; saveSetup(); return; }
     if (ds.cmdcrew !== undefined && el.tagName === "INPUT") { UI.setup.cmdCrew = el.checked; if (NET.guest) NET.act({ k: "crew", on: el.checked }); saveSetup(); if (G && UI.screen !== "setup") render(); return; }
@@ -15526,11 +15680,11 @@
   });
 
   // what play-tutorial.js works with
-  TUT.api = { ui: UI, root: root, app: APP, title: !!GAME.title, state: function () { return G; }, newGame: newGame, render: render, foes: FOES, buildMap: buildMap, byId: byId, defense: defense, guardOf: guardOf, band: band, saveSetup: saveSetup };
+  TUT.api = { ui: UI, root: root, app: APP, title: !!GAME.title, state: function () { return G; }, newGame: newGame, render: render, foes: FOES, buildMap: buildMap, byId: byId, defense: defense, hitChance: hitChance, guardOf: guardOf, band: band, saveSetup: saveSetup };
   // the map builder: its screen, and the player's own maps
   SCENE.start({ hexPts: hexPts, mapDefs: mapDefs, failed: function () { if (G && G.enc && UI.screen !== "setup") render(); } });
   var MAPS = window.KSBDMaps({ esc: esc, UI: UI, root: root, APP: APP, APP_HOME: APP_HOME, MAPW: MAPW, ENCOUNTERS: ENCOUNTERS, FEAT: FEAT, HAZ: HAZ, PROPS: PROPS,
-    featInfo: featInfo, featLabel: featLabel, buildMap: buildMap, hexPts: hexPts, mapDefs: mapDefs, propSvg: propSvg, portrait: portrait, saveSetup: saveSetup, render: render });
+    featInfo: featInfo, featLabel: featLabel, buildMap: buildMap, hexPts: hexPts, mapDefs: mapDefs, propSvg: propSvg, portrait: portrait, saveSetup: saveSetup, render: render, d3: D3 });
 
   // the fight builder: fights the player puts together, or rolls
   var MONS = window.KSBDMonsters({ LOOKS: LOOKS, attacks: function (k) { return k ? foeAttacks(k).text : ""; }, tags: function (k) { return k ? foeAttacks(k).tags.slice() : []; },

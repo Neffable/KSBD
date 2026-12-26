@@ -51,6 +51,12 @@
 #ksbd-play .kp-btn.kp-sigb { border-color: var(--kp-gold); background: rgba(212, 168, 74, 0.12); }
 #ksbd-play .kp-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 #ksbd-play .kp-chk { display: flex; gap: 0.4rem; align-items: center; margin: 0.3rem 0; }
+#ksbd-play .kp-tidy { margin: 0.4rem 0 0.8rem; padding: 0.6rem 0.8rem; border: 1px solid var(--kp-line-2); border-radius: var(--kp-radius); background: var(--kp-surface); }
+#ksbd-play .kp-tidy ul { list-style: none; margin: 0.4rem 0; padding: 0; max-height: 22rem; overflow-y: auto; }
+#ksbd-play .kp-tidy li { margin: 0; }
+#ksbd-play .kp-tidy .kp-chk { align-items: flex-start; min-height: 2.6rem; }
+#ksbd-play .kp-tidy input { flex: none; width: 1.15rem; height: 1.15rem; margin: 0.15rem 0 0; }
+#ksbd-play .kp-tidywhy { display: block; }
 #ksbd-play .kp-pill { display: inline-block; padding: 0.05rem 0.45rem; border-radius: 999px; border: 1px solid var(--kp-line); font-size: 0.68rem; white-space: nowrap; }
 #ksbd-play .kp-pill.kp-good { border-color: var(--kp-accent); color: var(--kp-accent); }
 #ksbd-play .kp-pills { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-top: 0.25rem; }
@@ -459,6 +465,17 @@
 #ksbd-play .kpm-big .kpm-board { margin-bottom: 0; }
 #ksbd-play .kpm-big .kpm-port { width: calc(100% * var(--kpm-z, 1)); }
 #ksbd-play .kpm-zoom { align-items: center; margin-bottom: 0.4rem; }
+#ksbd-play .kpm-look { justify-content: center; }
+/* the map being built, in 3D: it fills the app under the title bar */
+#ksbd-play .kpm-3d { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; background: #0c090a; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; }
+#ksbd-play .kpm-3d:active { cursor: grabbing; }
+#ksbd-play .kpm-3d > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#ksbd-play .kpm-3dbtns { position: absolute; z-index: 2; top: 8px; right: 8px; display: flex; gap: 0.3rem; }
+#ksbd-play .kpm-3dbtns[hidden], #ksbd-play .kpm-3dsay[hidden] { display: none; }
+#ksbd-play .kpm .kpm-3dbtns .kp-btn.kp-sm { min-height: 2.4rem; min-width: 2.4rem; background: #1c191b; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6); }
+#ksbd-play .kpm-3dbtns .kp-btn:has(svg) { display: inline-grid; place-items: center; padding: 0; }
+#ksbd-play .kpm-3dsay { position: absolute; z-index: 1; inset: 40% 1rem auto; margin: 0; text-align: center; }
+#ksbd-play .kpm-3dkey { position: absolute; z-index: 1; left: 8px; right: 8px; bottom: 8px; margin: 0; text-align: center; font-size: 0.75rem; pointer-events: none; text-shadow: 0 1px 2px #000, 0 0 4px #000; }
 #ksbd-play .kpm-cell { position: absolute; padding: 0; margin: 0; border: 0; background: none; color: #e6dccb; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.1rem; font-size: 0.55rem; line-height: 1.1; text-align: center; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); cursor: inherit; }
 #ksbd-play .kpm-port .kpm-cell { clip-path: polygon(0 50%, 25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%); }
 #ksbd-play .kpm-cell:focus-visible { outline: none; background: rgba(216, 178, 74, 0.3); }

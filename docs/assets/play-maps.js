@@ -245,7 +245,7 @@ window.KSBDMaps = function (api) {
   }
 
   // ------------------------------------------------------------ the editor
-  var ED = null; // { m: {id, name, map}, tab, tool: {tab: index}, sel, undo, redo, saved }
+  var ED = null; // { m: {id, name, map}, tab, tool: {tab: index}, sel, undo, redo, saved, look: seeing it in 3D, top: where the page was scrolled to }
   var LIST = { del: null, msg: "" };
   function open(m) {
     ED = { m: { id: m.id, name: m.name, map: m.map }, tab: "ground", tool: { ground: "cobble", terrain: 0, hazard: 0, prop: "door", start: "pcs" }, sel: null, zoom: 1, undo: [], redo: [], saved: store(m) };
@@ -358,7 +358,7 @@ window.KSBDMaps = function (api) {
     // on a phone the map lies on its side, so its columns run down the screen
     return '<div class="kpm-ed"><div class="kpm-head"><button type="button" class="kp-btn kp-sm" data-do="list">‹ Maps</button><input type="text" maxlength="40" data-mname aria-label="Map name" value="' + esc(m.name) + '">' +
       '<button type="button" class="kp-btn kp-sm" data-do="undo" aria-label="Undo"' + (ED.undo.length ? "" : " disabled") + '>↶</button><button type="button" class="kp-btn kp-sm" data-do="redo" aria-label="Redo"' + (ED.redo.length ? "" : " disabled") + ">↷</button></div>" +
-      '<div class="kpm-main"><div class="kpm-left"><div class="kpm-view' + (isBig(map) ? " kpm-big" : "") + '"><div class="kpm-board' + (ED.tab === "hex" ? "" : " kpm-paint") + (pt ? " kpm-port" : "") + '" style="--kp-ar:' + b.ar + (isBig(map) ? ";--kpm-z:" + ED.zoom : "") + '">' + b.html + "</div></div>" + zoomRow(map) + "</div>" +
+      '<div class="kpm-main"><div class="kpm-left"><div class="kpm-view' + (isBig(map) ? " kpm-big" : "") + '"><div class="kpm-board' + (ED.tab === "hex" ? "" : " kpm-paint") + (pt ? " kpm-port" : "") + '" style="--kp-ar:' + b.ar + (isBig(map) ? ";--kpm-z:" + ED.zoom : "") + '">' + b.html + "</div></div>" + zoomRow(map) + lookRow() + "</div>" +
       '<div class="kpm-side"><div class="kpm-tabs" role="group" aria-label="Tools">' + TABS.map(function (t) { return btn('data-tab="' + t[0] + '"', t[1], ED.tab === t[0]); }).join("") + "</div>" +
       '<p class="kp-hint">' + HOW[ED.tab] + '</p><div class="kpm-pal">' + paletteHtml() + "</div>" +
       '<div class="kpm-checks" aria-live="polite">' + checksHtml() + "</div>" +
@@ -387,6 +387,36 @@ window.KSBDMaps = function (api) {
     var out = root.querySelector('[data-zoom="-1"]'), into = root.querySelector('[data-zoom="1"]');
     if (out) { out.disabled = ED.zoom <= 1; into.disabled = ED.zoom >= 2.5; }
   }
+  // ------------------------------------------------------------ a look at it in 3D
+  // The picture fights are fought on (D3 in play.js), with a piece on every start
+  // hex. Only the app has it. You look here, and go back to draw.
+  function canLook() { return !!api.d3 && !!ED && ED.m.map.zones.length > 0 && api.d3.can(built(ED.m.map)); }
+  function lookRow() {
+    return api.d3 && api.d3.can(built(ED.m.map)) ? '<div class="kp-row kpm-look"><button type="button" class="kp-btn" data-do="look"' + (canLook() ? "" : " disabled") + ">Preview in 3D</button></div>" : "";
+  }
+  function lookHtml() {
+    var a = api.d3.arrow, late = ED.m.map.zones.some(function (z) { return (z.feats || []).some(function (f) { return f.from; }); });
+    return '<div class="kpm-3d"><div class="kpm-3dbtns"><button type="button" class="kp-btn kp-sm" data-turn="-1" title="Turn the map left (Q)" aria-label="Turn the map left">' + a(true) + '</button><button type="button" class="kp-btn kp-sm" data-turn="1" title="Turn the map right (R)" aria-label="Turn the map right">' + a() + '</button><button type="button" class="kp-btn kp-sm" data-do="whole">Whole map</button></div>' +
+      '<p class="kpm-3dsay" role="status"></p><p class="kpm-3dkey"><span class="kpm-s kpm-s-pc">Heroes start</span> <span class="kpm-s kpm-s-foe">Foes start</span>' + (late ? " Later hazards are shown too." : "") + "</p></div>";
+  }
+  function lookSay(state) {
+    var p = root.querySelector(".kpm-3dsay"); if (!p) return;
+    p.hidden = state === "ready";
+    p.innerHTML = state === "ready" ? "" : state === "loading" ? "Loading 3D…" : state === "off" ? "This browser can't show the map in 3D." : (state === "lost" ? "The 3D picture stopped." : "3D didn't load.") + ' <button type="button" class="kp-btn kp-sm" data-do="again">Try again</button>';
+    root.querySelector(".kpm-3dbtns").hidden = state !== "ready";
+  }
+  function look(on) {
+    var sc = root.querySelector(".kpa-scroll"), top = ED.top || 0;
+    if (on) ED.top = sc ? sc.scrollTop : 0; else api.d3.unpeek();
+    ED.look = on; draw();
+    sc = root.querySelector(".kpa-scroll"); if (!on && sc) sc.scrollTop = top;
+    var b = root.querySelector('[data-do="' + (on ? "draw" : "look") + '"]'); if (b) b.focus({ preventScroll: true });
+  }
+  document.addEventListener("keydown", function (ev) {
+    if (UI.screen !== "maps" || !ED || !ED.look || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    if (ev.key === "Escape") { ev.preventDefault(); look(false); }
+    else if (/^[qr]$/i.test(ev.key)) { ev.preventDefault(); api.d3.peekTurn(/q/i.test(ev.key) ? -1 : 1); }
+  });
   function savedText() { return ED.saved ? "Saved on this device as you go." : "Couldn't save: this browser's storage is full or turned off."; }
   function listHtml() {
     var ms = all();
@@ -409,14 +439,16 @@ window.KSBDMaps = function (api) {
     var sc = root.querySelector(".kpa-scroll"), top = sc && root.querySelector(".kpm") ? sc.scrollTop : 0;
     var view = root.querySelector(".kpm-view"), vx = view ? view.scrollLeft : 0, vy = view ? view.scrollTop : 0;
     lastPt = api.portrait();
-    var body = ED ? editorHtml() : listHtml();
-    root.innerHTML = '<div class="kp kpm' + (api.APP ? ' kpa kpa-setup"><header class="kpa-top"><a class="kpa-home" href="' + esc(api.APP_HOME) + '">‹ KSBD</a><b>Map builder</b></header><div class="kpa-scroll">' + body + "</div>" : '">' + body) + "</div>";
+    if (ED && ED.look && !canLook()) ED.look = false;
+    var seeing = !!ED && !!ED.look, body = seeing ? lookHtml() : ED ? editorHtml() : listHtml();
+    root.innerHTML = '<div class="kp kpm' + (api.APP ? ' kpa kpa-setup"><header class="kpa-top">' + (seeing ? '<button type="button" class="kp-btn kp-sm" data-do="draw">‹ Back to drawing</button><b>' + esc(ED.m.name) : '<a class="kpa-home" href="' + esc(api.APP_HOME) + '">‹ KSBD</a><b>Map builder') + "</b></header>" + (seeing ? body : '<div class="kpa-scroll">' + body + "</div>") : '">' + body) + "</div>";
     var el = root.firstChild; sc = root.querySelector(".kpa-scroll"); if (sc) sc.scrollTop = top;
     view = el.querySelector(".kpm-view"); if (view) { view.scrollLeft = vx; view.scrollTop = vy; }
     // play.js listens on root for the fight's own buttons: keep ours to ourselves
     el.addEventListener("click", function (ev) { ev.stopPropagation(); click(ev); });
     el.addEventListener("change", function (ev) { ev.stopPropagation(); changed(ev.target); });
     var board = el.querySelector(".kpm-board"); if (board) paintable(board);
+    if (seeing) api.d3.peek(el.querySelector(".kpm-3d"), built(ED.m.map), lookSay);
   }
   // redraw what a stroke changes, leaving the board itself (it holds the pointer)
   function refresh(all) {
@@ -426,6 +458,7 @@ window.KSBDMaps = function (api) {
     root.querySelector(".kpm-checks").innerHTML = checksHtml();
     root.querySelector(".kpm-saved").textContent = savedText();
     root.querySelector('[data-do="use"]').disabled = check(ED.m.map).errs.length > 0;
+    var see = root.querySelector('[data-do="look"]'); if (see) see.disabled = !canLook();
     root.querySelector('[data-do="undo"]').disabled = !ED.undo.length;
     root.querySelector('[data-do="redo"]').disabled = !ED.redo.length;
   }
@@ -534,6 +567,10 @@ window.KSBDMaps = function (api) {
     if (d.do === "new") { open({ id: newId(), name: "Map " + (all().length + 1), map: blank() }); return; }
     if (d.do === "back") { UI.screen = "setup"; api.render(); return; }
     if (d.do === "list") { ED = null; draw(); toTop(); return; }
+    if (d.do === "look" || d.do === "draw") { look(d.do === "look"); return; }
+    if (d.do === "whole") { api.d3.peekWhole(); return; }
+    if (d.do === "again") { api.d3.again(); return; }
+    if (d.turn) { api.d3.peekTurn(+d.turn); return; }
     if (d.do === "use") { useMap(ED.m.id); return; }
     if (d.do === "undo" && ED.undo.length) { ED.redo.push(state()); restore(ED.undo.pop()); draw(); return; }
     if (d.do === "redo" && ED.redo.length) { ED.undo.push(state()); restore(ED.redo.pop()); draw(); return; }

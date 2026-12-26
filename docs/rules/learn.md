@@ -31,7 +31,7 @@ That's a whole turn. If you can't reach anyone, or you're hurt, you can Guard Up
 
 | Number | What it does |
 | --- | --- |
-| **Defense** | What a foe has to roll to hit you |
+| **Defense** | The total a foe has to reach to hit you: its roll plus its bonus to hit |
 | **Guard** | The least Flame a foe has to spend to Strike you |
 | **Edge** | Added to the damage of your Strikes |
 | **Armor** | Taken off the damage of every hit on you |

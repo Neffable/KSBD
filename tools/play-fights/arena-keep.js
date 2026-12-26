@@ -28,7 +28,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
 
   // ---- a character, made in the creator, goes in as a copy
   await p.goto(U + '/app/creator/');
-  await p.evaluate(() => { const C = KSBDCreator, s = C.blank(); s.name = 'Testy'; s.notes = 'my notes'; C.use(s); C.normalize(); C.render(); });
+  await p.evaluate(() => { const C = KSBDCreator, s = C.blank(); s.name = 'Testy'; s.pid = 'testy-belligerent-knight'; s.notes = 'my notes'; C.use(s); C.normalize(); C.render(); });
   const first = await mine(), page1 = await sheet(); A(first && first.build);
   await p.goto(U + '/app/'); await p.evaluate(id => { localStorage['ksbd-play-v1'] = JSON.stringify(Object.assign({}, KSBDPlay.ui.setup, { party: { ['c:' + id]: 'me' }, mode: 'solo', speed: 0 })); }, ID); await p.reload();
   await tap('[data-arena=open]'); await tab(p); A.match(await text(), /A copy of Testy goes in/); await shot('intro');
