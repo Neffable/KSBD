@@ -1274,6 +1274,8 @@ The mock Duellist uses it whenever the Flame allows, and that costs more than it
 
 **The Duellist's list** (December 2026). *Next Challenger* can be taken from Tier I, *Parry* is only +3 Defense against one attack, and *Second Intention* (keep all your Flame when a Strike misses) is gone. The Duellist wins 78% of the Hard and Deadly fights (600 each), where it won 83%. Nearly all of that is *Second Intention*: a missed Strike now costs its Flame, as it does for everyone else. *Parry* and *Riposte* are separate interrupts again, so doing both takes *Parry*'s mastery or two rounds, which makes no difference to the win rate. `TUNE=duel=old` goes back to the old list.
 
+**A smaller Parry** (December 2026). *Parry* adds +2 Defense against one attack, or +3 with Talent A, where it was +3 and 5. It still stacks with *Guard Up* and *Challenge*. The Duellist wins 74% of the Hard and Deadly fights (600 each), the same as before, and with Talent A 74% where it was 75%. `TUNE=parry=3/5` goes back, and `parry_pick` chooses the talents.
+
 **The Shadeside Knife, reviewed** (December 2026). It now depends on Concealment. *Smokeless Dark* gave a free *Hide* once a turn (since changed, below), *Shade-Step* is an action that lands in Concealment, and *Backstab* and *Mark the Throat* only ask whether you're Concealed. *Smoke Bomb* makes a place to hide, and *Fade* and *Whisper Network* are gone. *Knife in the Dark* is one wager and one roll against every foe within Short.
 
 | Over the Hard and Deadly fights (600 each) | Knife wins |
