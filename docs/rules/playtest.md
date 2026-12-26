@@ -1196,6 +1196,32 @@ At range it now happens at least four times as often. The rest depends on the pa
 
 `EDGE_MISS=own` before any of the simulation's commands goes back to *Untouched*.
 
+### Edge's base benefits, made passive
+
+Ethan's rules for a Discipline's base benefit (December 2026): it's passive, and it never improves by itself. What improves it is an ability you can pick from rung 2. Edge is the first Path to follow them:
+
+- **Cutter.** *One Cut* gives +1 Edge on your first Strike each round. It gave +Tier Edge on your first Strike each fight, and from rung 2 also after each foe fell.
+- **Shadeside Knife.** *Finishing Blow* gives +2 Edge against a foe at half HP or less, seen or not. It dropped a foe that couldn't see you. *Shade-Step* is now an ability to pick.
+- **Duellist.** *Challenge* no longer curses the foe's attacks on others. Its upgrade is the rung-2 ability *Next Challenger*.
+- **The Hunter.** The *Shadow School* is the base benefit. The Quarry is still marked, but the mark gives no bonus. *Deep Mark* (+1 Edge against it) and *Next Trail* (a free new mark) are rung-2 abilities.
+
+Party win rate with each Discipline in the Edge seat, over the Hard and Deadly fights (600 each). Every character has as many Discipline abilities as their Tier allows:
+
+| Discipline | Before | After |
+| --- | --- | --- |
+| The Hunter | 87% | 85% |
+| Duellist | 84% | 83% |
+| Shadeside Knife | 77% | 76% |
+| Cutter | 73% | 71% |
+| *spread* | *14.3 points* | *14.0 points* |
+
+- **The Cutter is still last.** The new *One Cut* is a little better at Tier I (88%, was 87%) and worse at Tiers III to V, by 2 to 5 points, because +1 doesn't grow with Tier as the damage around it does. With +Tier Edge each round the Cutter would win 74%, and the spread would be 11 points.
+- **Most of the gap is in one party.** The Cutter wins 85% in the templates party and 58% in the custom party, where the seat belongs to a character who throws knives from range.
+- **The sample fights** go from 90% to 88% won at Hard and from 78% to 75% at Deadly. Standard stays at 99%.
+- The simulation's Hunter has the Wolf school. Its pack-mate now gives the Flame the rules say. Before, it did nothing at range.
+
+`TUNE=one_cut=fight,knife=drop,challenge_curse=True,edge_picks=False` goes back to the old text, and `TUNE=one_cut=round_tier` tries +Tier each round.
+
 ## Discipline balance
 
 All sixteen Disciplines are in the simulation. `python3 tools/combat-sim/disciplines.py` takes each table party's character of a Path, keeps their tree, attributes and gear, and gives them each of that Path's four Disciplines in turn (core trait, Halo active, Signature, Path rider and Discipline abilities). It plays every Hard and Deadly encounter of the [Simulated playtest](simulated-playtest.md) with each version, in both parties, so the rest of the party and the foes stay the same and the change in win rate is down to the Discipline. An Art character's spells come from their Discipline's colour, so for Art only the attributes and gear stay. The goal is the one the [Path balance](#path-balance) uses: each Discipline pulls about the same weight in a mixed party.

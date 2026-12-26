@@ -380,7 +380,7 @@
     if (o.orders && !byName(o.orders, S.order)) S.order = o.orders[0].name;
     S.tier = Math.min(5, Math.max(1, +S.tier || 1));
     var d = disc(S);
-    Object.keys(S.abilities).forEach(function (a) { if (!byName(d.abilities, a)) delete S.abilities[a]; });
+    Object.keys(S.abilities).forEach(function (a) { var ab = byName(d.abilities, a); if (!ab || rungWhy(ab)) delete S.abilities[a]; });
     if (S.tier < 4 || !S.abilities[S.mastery]) S.mastery = "";
     migrateNodes(S.nodes);
     if (S.adv && S.adv.base) migrateNodes(S.adv.base.nodes);
@@ -899,8 +899,11 @@
     var left = xpLeft();
     return cost > left ? what + " costs " + cost + " XP and you have " + Math.max(0, left) + " left." + (ARENA ? "" : " Raise XP earned, or turn on GM override.") : "";
   }
+  // some abilities improve the core trait, and come from a later rung
+  function rungWhy(a) { return !S.override && S.tier < (a.rung || 1) ? "From rung " + a.rung + " (Tier " + ROMAN[a.rung] + ")." : ""; }
   function abilityBlock(a) {
     if (S.abilities[a.name]) return lockedWhy("ability", a.name);
+    if (rungWhy(a)) return rungWhy(a);
     var free = freeAbilities(), taken = takenAbilities().length;
     if (taken < free) return "";
     var why = xpBlock(3, "Another ability");
@@ -1309,7 +1312,7 @@
     S.path = pick(D.paths.filter(function (p) { return !pathBlock(p.name); })).name;
     S.discipline = pick(discsFor(S.path)).name;
     normalize();
-    shuffle(disc(S).abilities).slice(0, freeAbilities()).forEach(function (a) { S.abilities[a.name] = { talent: Math.random() < 0.5 ? 0 : 1, both: false }; });
+    shuffle(disc(S).abilities.filter(function (a) { return !rungWhy(a); })).slice(0, freeAbilities()).forEach(function (a) { S.abilities[a.name] = { talent: Math.random() < 0.5 ? 0 : 1, both: false }; });
     if (S.tier >= 4) S.mastery = takenAbilities()[0].name;
     // Spend XP on Words of the Art (Art Paths, in their own colour) or on one martial style tree, in valid order.
     if (S.path === "Art") randomWords();
@@ -1584,7 +1587,7 @@
     d.abilities.forEach(function (a) {
       var mine = S.abilities[a.name], why = abilityBlock(a), paid = !mine && takenAbilities().length >= freeAbilities();
       ab += '<div class="kc-abil' + (mine ? " on" : "") + dim(why, mine) + '"><button type="button" class="kc-abil-h"' + attrs("ability", a.name) + ' aria-pressed="' + !!mine + '"' + blocked(why) +
-        '><span class="kc-tick"></span><b>' + (mine ? lockMark(why) : "") + esc(a.name) + "</b>" + (paid && !why ? '<span class="kc-cost">3 XP</span>' : "") + typeBadge(a.type + (a.cost ? " " + a.cost + " Flame" : "")) + slotBadge(a) + "</button>";
+        '><span class="kc-tick"></span><b>' + (mine ? lockMark(why) : "") + esc(a.name) + "</b>" + (paid && !why ? '<span class="kc-cost">3 XP</span>' : "") + typeBadge(a.type + (a.cost ? " " + a.cost + " Flame" : "")) + slotBadge(a) + (a.rung > 1 ? '<span class="kc-type">Rung ' + a.rung + "</span>" : "") + "</button>";
       ab += '<p class="kc-abil-t">' + esc(a.text) + '</p><div class="kc-talents">';
       a.talents.forEach(function (t, i) {
         var on = mine && (mine.both || mine.talent === i);
@@ -2427,7 +2430,7 @@
     of.adv.forEach(function (a) { h += F(6, a.name, "Advantage"); });
     h += F(6, of.halo.name, "Passive Halo effect") + "<h4>Nature</h4>" + '<p class="fill">' + esc(nat.name + (S.fated && S.destiny ? ": my destiny is to " + S.destiny : "")) + "</p></div>";
     h += '<div class="panel"><h4>Discipline ladder</h4><div class="ladder">';
-    var rungs = [["I", "Core trait", d.core.name], ["II", "Trait upgrade", d.core.name + "+"], ["III", "Halo upgrade", d.halo.name + "+"], ["IV", "Mastery", S.mastery], ["V", "Ultimate", d.signature.name + " Ultimate"]];
+    var rungs = [["I", "Core trait", d.core.name], ["II", d.core.upgrade ? "Trait upgrade" : "Ability", d.core.upgrade ? d.core.name + "+" : ""], ["III", "Halo upgrade", d.halo.name + "+"], ["IV", "Mastery", S.mastery], ["V", "Ultimate", d.signature.name + " Ultimate"]];
     rungs.forEach(function (r, i) {
       h += '<div class="rung"><span class="box' + (S.tier > i ? " x" : "") + '"></span><b>' + r[0] + "</b> " + r[1] + " " + L(S.tier > i ? r[2] : "") + "</div>";
     });
@@ -2945,7 +2948,7 @@
     return out;
   }
   function arenaSpend() {
-    shuffle(disc(S).abilities).forEach(function (a) { if (!S.abilities[a.name] && takenAbilities().length < freeAbilities()) S.abilities[a.name] = { talent: Math.random() < 0.5 ? 0 : 1, both: false }; });
+    shuffle(disc(S).abilities).forEach(function (a) { if (!S.abilities[a.name] && !rungWhy(a) && takenAbilities().length < freeAbilities()) S.abilities[a.name] = { talent: Math.random() < 0.5 ? 0 : 1, both: false }; });
     if (S.tier >= 4 && !S.mastery) S.mastery = pick(takenAbilities()).name;
     for (var i = 0; i < 60; i++) {
       var o = arenaOffers().sort(function (a, b) { return b.rank - a.rank; })[0];

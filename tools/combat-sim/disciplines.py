@@ -45,6 +45,7 @@ def discipline_names():
     for sec in re.split(r'^### ', txt, flags=re.M)[1:]:
         name = sec.split('\n')[0].strip()
         out[name] = set(re.findall(r'\*([^*]+)\*\*\*', sec)) | set(re.findall(r'^\| \*\*([^*]+)\*\*', sec, re.M))
+    out['The Hunter'].add('Quarry')  # the mark, a trait beside the core one
     return out
 
 

@@ -56,6 +56,17 @@ const srv = http.createServer((q, s) => {
     await step('Discipline'); await $('[data-act=override]').first().click(); A.equal(await $('.kc-lock').count(), 0);
     await c.close();
   };
+  // abilities marked "(from rung 2)" can't be taken at Tier I, and go again if the Tier drops
+  {
+    const p = await b.newPage(); p.on('pageerror', e => errs.push('rungs: ' + e.stack)); await p.goto(U + '/app/creator/');
+    const r = await p.evaluate(() => {
+      const K = KSBDCreator, B = K.blank(); B.path = 'Edge'; B.discipline = 'Duellist'; K.use(B); K.normalize();
+      const nc = K.disc().abilities.find(a => a.name === 'Next Challenger'), low = K.abilityBlock(nc);
+      K.S.tier = 2; const ok = K.abilityBlock(nc); K.S.abilities[nc.name] = { talent: 0, both: false }; K.normalize(); const kept = !!K.S.abilities[nc.name];
+      K.S.tier = 1; K.normalize(); return [low, ok, kept, !!K.S.abilities[nc.name]];
+    });
+    A.deepEqual(r, ['From rung 2 (Tier II).', '', true, false]); await p.close();
+  }
   await run('desktop', { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
   await run('phone', { ...devices['iPhone 13'], defaultBrowserType: undefined });
   A.deepEqual(errs, []);

@@ -363,7 +363,7 @@
       name: "Nix", title: "Goblin shadow hunter", path: "Edge", disc: "The Hunter", origin: "Servant", creed: "Royalty",
       Def: 11, HP: 13, armor: 1, guard: 3, edge: 3, hit: 2, F: 0, halo: 0, vigmax: 5, reach: 2,
       gear: "Throwing knives (Light; Thrown), light armour. Centipede Grip: +1 Edge.",
-      form: "Clan Initiate", clan: "Lizard", abil: ["Hamstring", "Unseen Blade", "Quarry", "Lizard Skin", "Coated Edge"],
+      school: "Wolf", form: "Clan Initiate", clan: "Lizard", abil: ["Hamstring", "Unseen Blade", "Quarry", "Lizard Skin", "Coated Edge"],
       loadout: ["Hamstring"],
       halo3: "Shadow-Step: once a round, teleport to Close with your Quarry. Your Strikes against it get +1 boon.",
       sig: "The Empty One Watches", conv: "The contract is sacred", convWhen: "she attacks her Quarry", convOn: "quarry"
@@ -393,7 +393,7 @@
     "Draw and Cut": "Press and Strike as a single action; the Strike's wager can't exceed your Tier + 2. Your blade is out after that: spend an action to sheathe it before you use this again.",
     "Sheathe": "Put your blade back in its sheath, so you can use Draw and Cut again.",
     "Parting Cut": "Interrupt. When a foe Withdraws from Close, Strike it.",
-    "One Cut": "Your first Strike each fight gets +Tier Edge.",
+    "One Cut": "Your first Strike each round gets +1 Edge.",
     "Clean Line": "When you Press a foe, you gain a stack of The Line against it. Stacks last from turn to turn, but Pressing a different foe loses them and starts you over at 1. Your next Bladed Strike against that foe deals +1 damage for each stack. Then you lose them all, hit or miss.",
     "Edge of Intent": "A Declared Strike ignores 1 more Armor.",
     "Half-Step": "After a Press, move one band for free. The move ignores Withdraw, and no interrupt can answer it.",
@@ -527,7 +527,7 @@
     "Fold Space": "Your free move can be a teleport, up to Medium.",
     "Hamstring": "Gambit: the Quarry is Immobile and Exposed.",
     "Unseen Blade": "A foe that hasn't noticed you counts as Exposed to your first Strike.",
-    "Quarry": "Mark one foe. Your Strikes against it get +1 Edge (+2 from Tier II). When it falls, marking a new one takes an action (from Tier II it's free and at once).",
+    "Quarry": "Mark one foe. Some schools and abilities work on your Quarry. When it falls, marking a new one takes an action, unless you have Next Trail.",
     "Lizard Skin": "Lizard trick. Become Concealed as a free action whenever no foe is at Close. First time: even with a foe at Close.",
     "Coated Edge": "Viper trick. Your Strikes that hit make the target Poisoned. First time: it also loses 2 Flame.",
     "Clan Initiate": "Begin the fight Concealed. Your first Strike from concealment ignores Guard. You have your clan's obsession, and its tricks are always fresh.",
@@ -541,7 +541,7 @@
     "Signature": "Halo 6+: your Signature. It drops Halo to 0."
   };
   var SIGTEXT = {
-    "Bladeless Cut": "A Strike at any foe in sight. It ignores Armor and cover, it can't be clashed, and it always gets One Cut's bonus.",
+    "Bladeless Cut": "A Strike at any foe in sight. It ignores Armor and cover, it can't be clashed, and it always gets One Cut's +1 Edge, even if you've already had it this round.",
     "Sparrow Pecks the Ox": "A Strike that ignores Guard and Scale. The target is knocked Prone and Stunned.",
     "That's Our Boss!": "With at least one lackey standing, the whole crew piles on one foe. It's Immobile and Exposed, and every Press against it this round gives double Flame.",
     "Pillar of Basalt": "Until your next turn, no foe can move to Close with you or your allies there, and Strikes on allies at Close to you hit you instead, at half damage.",
@@ -559,7 +559,7 @@
   // are the Tier I hero's plus what the creator adds for each climb.
   var GROWN = {
     cutter: [
-      { d: { Def: 1, HP: 4, guard: 1, edge: 1, F: 1, vigmax: 1 }, abil: ["Still Mind", "All or Nothing"], buys: "Grace 4. Rung 2: One Cut also comes back after each foe falls; Still Mind. Node: All or Nothing." },
+      { d: { Def: 1, HP: 4, guard: 1, edge: 1, F: 1, vigmax: 1 }, abil: ["Still Mind", "All or Nothing"], buys: "Grace 4. Rung 2: Still Mind. Node: All or Nothing." },
       { d: { Def: 1, HP: 8, guard: 2, edge: 2, F: 2, vigmax: 4 }, abil: ["Still Mind", "All or Nothing", "Read the Line", "Two Steps", "Divide the Many"], buys: "Grace 4, Resolve 4. Rung 3: Hair-Fine Edge ignores 2 Armor and reaches Medium; Read the Line. Nodes: All or Nothing, Two Steps, Divide the Many." }
     ],
     monk: [
@@ -579,7 +579,7 @@
       { d: { Def: 1, HP: 8, guard: 2, edge: 2, F: 3, vigmax: 2 }, abil: ["Slow Time", "Space Cut"], load: ["Slow Time", "Space Cut"], buys: "Wits 4, Grace 3. Rung 3: the shade swap is free once a round; Space Cut." }
     ],
     hunter: [
-      { d: { Def: 1, HP: 4, guard: 1, edge: 1, F: 1, vigmax: 1 }, abil: ["Hunter's Patience", "Lizard Patience"], buys: "Grace 4. Rung 2: Quarry +2 Edge and a new Quarry when it falls; Hunter's Patience. Node: Lizard Patience." },
+      { d: { Def: 1, HP: 4, guard: 1, edge: 1, F: 1, vigmax: 1 }, abil: ["Hunter's Patience", "Lizard Patience"], buys: "Grace 4. Rung 2: Hunter's Patience. Node: Lizard Patience." },
       { d: { Def: 1, HP: 8, guard: 2, edge: 2, F: 2, vigmax: 4 }, abil: ["Hunter's Patience", "Lizard Patience", "Pack", "Only Shadows", "Antidote Habit"], load: ["Pack"], buys: "Grace 4, Resolve 3. Rung 3: Shadow-Step as often as you like; Pack. Nodes: Lizard Patience, Only Shadows, Antidote Habit." }
     ]
   };
@@ -987,6 +987,7 @@
     h.abil.concat([h.form]).forEach(function (a) { u.has[a] = true; });
     // these core traits aren't in the creator's list of abilities
     if (h.custom && h.disc === "Cutter") u.has["One Cut"] = true;
+    if (h.custom && h.disc === "Shadeside Knife") u.has["Finishing Blow"] = true;
     if (h.custom && h.disc === "Wall of Throne") u.has.Tenets = true;
   }
   function mkHero(key, ctrl) {
@@ -996,7 +997,7 @@
       origin: h.origin, creed: h.creed, Def: h.Def, maxHP: h.HP, HP: h.HP, armor: h.armor, guard: h.guard, edge: h.edge,
       hit: h.hit, F: h.F, halo: Math.max(h.halo, haloCarried(key)), vigmax: h.vigmax, reach: h.reach, has: {}, loadout: h.loadout.slice(), form: h.form,
       sig: h.sig, conv: h.conv, convOn: convOnOf(key), convWhen: h.custom ? CONV_TRIGGERS[convOnOf(key)] : h.convWhen, feintCost: h.feintCost || 2, pierce: h.pierce || 0, smashing: !!h.smashing, firstStrike: true, firstAttack: true,
-      custom: !!h.custom, sigGeneric: !!h.sigGeneric
+      school: h.school || "", custom: !!h.custom, sigGeneric: !!h.sigGeneric
     });
     heroHas(u, h);
     if (h.will) u.will = 1;
@@ -2101,7 +2102,6 @@
         log("dmg", nm(t) + (t.kind === "mob" ? " is wiped out." : " is <b>defeated</b>."));
         moment(t.name + (t.kind === "mob" ? " was wiped out" : " fell") + (src ? " to " + src.name : "") + ".");
       }
-      sideOf("pc").forEach(function (c) { if (c.disc === "Cutter" && c.has["One Cut"] && c.T >= 2) c.oneCutAgain = true; });
       if (t.def && t.def.fx) foeFell(t);
       if (t.def && t.def.promotion) {
         var heir = G.units.filter(function (x) { return x.def && x.def.promotion && alive(x) && x !== t; })[0];
@@ -2166,6 +2166,10 @@
   // hits you (Iron), when a foe you can see misses anyone (Edge: opening, below) or when
   // a foe Presses you (Breath).
   var PATH_FLAME = { Iron: ["hit", "rises to it", "Heroics"], Edge: ["miss", "sees the gap", "Opening"], Breath: ["press", "breathes through it", "Steady Breath"] };
+  // One Cut, the Cutter's core trait: the first Strike each round, hit or miss
+  function oneCut(u) { return !!(u.has && u.has["One Cut"] && !(u.roundFlags && u.roundFlags.struck)); }
+  // Finishing Blow, the Shadeside Knife's: a foe at half HP or less, or a mob at half its bodies
+  function finishing(u, t) { return u.has && u.has["Finishing Blow"] && t && (bloodied(t) || t.kind === "mob" && t.bodies <= Math.ceil(t.startBodies / 2)) ? 2 : 0; }
   function pathFlame(t, a, what) {
     var p = PATH_FLAME[t.path];
     if (!p || p[0] !== what || t.crew || !alive(t) || a.side === t.side || t.roundFlags.pathFlame) return;
@@ -3914,6 +3918,7 @@
     if (r.hit) {
       noteHit(a, t);
       var letGo = sealGo(a, t), more = o.light ? null : pressPlus(a, t, o), gain = o.light ? 1 : 2 + (o.hitFlame || 0) + more.n;
+      if (a.school === "Wolf" && a.quarry === t.id && !o.light && !a.roundFlags.wolf) { a.roundFlags.wolf = true; gain += 1; log("pc", nm(a) + "'s pack-mate harries the Quarry: 1 more Flame (Wolf school)."); }
       if (G.bossPile && G.bossPile === t.id) gain *= 2;
       if (t.gp && t.gp.length) { var less = gsum(t, "pressLess", null, a, {}); if (less.n) { gain = Math.max(0, gain - less.n); log("pc", nm(a) + " gets less out of it (" + esc(less.why.join(", ")) + ")."); } }
       if (a.pressDry) { gain = 0; log("pc", nm(a) + " gets no Flame from it (" + esc(a.pressDry) + ")."); a.pressDry = null; }
@@ -4065,7 +4070,7 @@
       if (cc) { o.noClash = true; onceUse(a, cc); log("pc", nm(t) + " never saw that blade: it can't clash (" + esc(cc.src) + ")."); }
     }
     var rx = await reactions(a, t, "strike", o);
-    if (rx.clashDone) { if (a.quarry === t.id) a.patEdge = 0; noteAttack(a, t, "strike"); bloodSpent(a, w); return { hit: true }; }
+    if (rx.clashDone) { if (a.quarry === t.id) a.patEdge = 0; noteAttack(a, t, "strike"); a.roundFlags.struck = true; bloodSpent(a, w); return { hit: true }; }
     t = rx.t;
     a.keepHid = !!o.stay && S(a, "Concealed");
     // treating a foe as unaware of you, or any other Guard you ignore only so often
@@ -4170,6 +4175,7 @@
     if (t.gp && t.gp.length && a.side !== t.side && alive(t) && alive(a)) gtrig(t, "struck", a, {});
     if (riding(a)) rideStrike(a, o, r.hit);
     if (a.firstStrike) a.firstStrike = false;
+    a.roundFlags.struck = true;
     if (a.quarry === t.id) a.patEdge = 0; // what Hunter's Patience saved up goes on one Strike, hit or miss
     if (a.side === "foe") a.once.firstStrike = true;
     if (r.hit && declared && !o.noPay && alive(a) && !G.over) await fateLands(a, t);
@@ -4272,8 +4278,8 @@
     else if (r.crit) { dmg += a.T; notes.push("crit +" + a.T); }
     if (a.gnext && a.gnext.id === t.id) { dmg += a.gnext.n; notes.push(a.gnext.why + " +" + a.gnext.n); a.gnext = null; }
     if (o.declared) { dmg += a.T; notes.push("Declared +" + a.T); }
-    if (a.has && a.has["One Cut"] && (a.firstStrike || a.oneCutAgain) || o.label === "Bladeless Cut") { dmg += a.T; notes.push("One Cut +" + a.T); }
-    a.oneCutAgain = false;
+    if (oneCut(a) || o.label === "Bladeless Cut") { dmg += 1; notes.push("One Cut +1"); }
+    if (finishing(a, t)) { dmg += 2; notes.push("Finishing Blow +2"); }
     if (a.borrowed) { dmg += a.borrowed.n; notes.push((a.borrowed.why || "Borrowed Strength") + " +" + a.borrowed.n); a.borrowed = null; }
     if (a.has && a.has["Nothing Is Too Big"] && t.heldBy === a.id) { dmg += a.T; notes.push("Nothing Is Too Big +" + a.T); }
     if (a.has && a.has["All or Nothing"] && o.declared) { var aon = Math.ceil(a.T / 2); dmg += aon; notes.push("All or Nothing +" + aon); }
@@ -4281,7 +4287,7 @@
     if (o.line && o.line.id === t.id) { dmg += o.line.n; notes.push("The Line +" + o.line.n); }
     if (o.bothDmg && o.both) { dmg += gv(o.bothDmg, a); notes.push("both rolls hit +" + gv(o.bothDmg, a)); }
     if (a.creed === "Knight Belligerent" && t.T > a.T) { dmg += 1; notes.push("Knight Belligerent +1"); }
-    if (a.disc === "The Hunter" && a.quarry === t.id) { var qe = a.T >= 2 ? 2 : 1; dmg += qe; notes.push("Quarry +" + qe); if (a.patEdge) { dmg += a.patEdge; notes.push("Hunter's Patience +" + a.patEdge); } }
+    if (a.disc === "The Hunter" && a.quarry === t.id) { if (a.has["Deep Mark"]) { dmg += 1; notes.push("Deep Mark +1"); } if (a.patEdge) { dmg += a.patEdge; notes.push("Hunter's Patience +" + a.patEdge); } }
     if (o.will) { dmg += o.will; notes.push("Will +" + o.will); }
     if (a.def && a.def.knuckle) { dmg += 1; notes.push("knuckles +1"); }
     var fm = foeMods(a, t, o, r);
@@ -6413,7 +6419,7 @@
       log("turn", nm(u) + (bonusActs ? " takes an action now" : "'s turn") + (acts === 0 ? " (Stunned: no actions)" : acts === 1 && !bonusActs && S(u, "Dazed") ? " (Dazed: one action)" : "") + ".");
       if (!bonusActs) announce(u);
       if (!bonusActs && eyeForm(u) && alive(u)) { var eyeTok = G.token; render(); await openEye(u); if (G.token !== eyeTok) return; }
-      if ((u.tpl === "hunter" || u.custom && u.disc === "The Hunter") && (!u.quarry || (u.T >= 2 && !alive(byId(u.quarry))))) { u.quarryLocked = false; autoQuarry(u); }
+      if ((u.tpl === "hunter" || u.custom && u.disc === "The Hunter") && (!u.quarry || (u.has["Next Trail"] && !alive(byId(u.quarry))))) { u.quarryLocked = false; autoQuarry(u); }
       else if (!bonusActs && hunts(u) && !hunterOf(u) && (!u.quarry || quarryFell(u))) { u.quarryLocked = false; autoQuarry(u); }
     }
     var myToken = G.token;
@@ -6437,9 +6443,9 @@
     render();
   }
 
-  // at Tier I, marking a new Quarry once yours has fallen takes an action
+  // marking a new Quarry once yours has fallen takes an action, unless you have Next Trail
   // (someone who knows Fierce Horse Soul can change it for an action while it stands, and names a new one for free)
-  function quarryPaid(u) { return hunterOf(u) ? quarryFell(u) && u.T < 2 : !!u.quarry && !quarryFell(u) && !!u.quarryLocked; }
+  function quarryPaid(u) { return hunterOf(u) ? quarryFell(u) && !u.has["Next Trail"] : !!u.quarry && !quarryFell(u) && !!u.quarryLocked; }
   function quarryFell(u) { return !!u.quarry && !alive(byId(u.quarry)); }
   function autoQuarry(u) {
     var foes = enemies(u);
@@ -6463,8 +6469,8 @@
   function preySeen(u) {
     var q = byId(u.quarry);
     if (!alive(q) || S(u, "Blinded")) return false;
-    // a Hunter's Quarry can't hide from them
-    return hunterOf(u) || !S(q, "Concealed") && !(q.def && q.def.invisible && !(q.lit >= G.round));
+    // with Deep Mark, a Hunter's Quarry can't hide from them
+    return !!u.has["Deep Mark"] || !S(q, "Concealed") && !(q.def && q.def.invisible && !(q.lit >= G.round));
   }
   // up, or over water: only Every Step Followed goes there
   function hardGround(u, p) {
@@ -6570,7 +6576,7 @@
   function wagerChoices(u, t, min, max, o) {
     o = o || {};
     var dark = darkArm(t), arm = o.ignoreArmor || dark ? 0 : Math.max(0, armorOf(t) - (u.pierce || 0) - (u.form === "First Cut" ? 1 : 0)), out = [];
-    var base = u.edge + (u.nextEdge || 0) + (u.kind === "mob" && u.bodies >= 3 ? Math.floor(u.bodies / 3) : 0) + (u.has["One Cut"] && u.firstStrike || o.bladeless ? u.T : 0) + lineOn(u, t) + (o.will || 0);
+    var base = u.edge + (u.nextEdge || 0) + (u.kind === "mob" && u.bodies >= 3 ? Math.floor(u.bodies / 3) : 0) + (oneCut(u) || o.bladeless ? 1 : 0) + finishing(u, t) + lineOn(u, t) + (o.will || 0);
     var ga = o.gen || {};
     if (ga.edge && ga.edge !== "W") base += gv(ga.edge, u);
     if (ga.edgeFrom) base += (ga.edgeFrom === "Guard" ? u.guard : u.halo || 0) - u.edge;
@@ -11989,7 +11995,7 @@
     Hatred: "A curse on attacks that don't target the one it hates", Immobile: "Can't change band", Pacified: "A curse on Strikes and gambits",
     Poisoned: "1 damage at the start of each turn until it spends an action", Prone: "Attacks from Close get +1 boon; standing up uses the free move",
     Sealed: "No interrupts and no Art", Stunned: "No actions next turn; attacks against it get +1 boon", Vulnerable: "Takes +2 damage from every hit",
-    Weakened: "Its Strikes deal half damage", Quarry: "Someone's marked prey. A Hunter's Strikes against it get +1 Edge (+2 from Tier II). Someone who knows Fierce Horse Soul chases it down and stores breath for it",
+    Weakened: "Its Strikes deal half damage", Quarry: "Someone's marked prey. A Hunter's schools and abilities work on it, and with Deep Mark their Strikes against it get +1 Edge. Someone who knows Fierce Horse Soul chases it down and stores breath for it",
     Marked: "Named as Marked: the marker's abilities against it apply"
   };
   // the same, said to the one who has it: what their panel's Status row says when pointed at
