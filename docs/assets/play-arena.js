@@ -328,7 +328,7 @@ window.KSBDArena = function (api, camp) {
 
   // ------------------------------------------------------------ saving a run's gains to the original
   // what isn't the arena's business: these always stay as they are on the original
-  var KEEPS = ["tab", "portrait", "play", "adv", "kept", "player", "name", "notes", "appearance", "background", "meritNotes", "gaveNote", "override"], XP = ["xpEarned", "xpGot"];
+  var KEEPS = ["pid", "tab", "portrait", "play", "adv", "kept", "player", "name", "notes", "appearance", "background", "meritNotes", "gaveNote", "override"], XP = ["xpEarned", "xpGot"];
   var look = "", undoing = "", dropping = false;
   function json(key) { var o; try { o = JSON.parse(localStorage.getItem(key) || "null"); } catch (e) { o = null; } return isObj(o) ? o : null; }
   function bare(b) { var o = copy(b); ["tab", "portrait", "play", "adv", "kept"].forEach(function (k) { delete o[k]; }); return o; }
@@ -347,7 +347,7 @@ window.KSBDArena = function (api, camp) {
     var had = (h.build.xpGot || []).concat(h.from.xpGot || []);
     return +b.xpEarned === h.base + BAG.entries("c:" + id).reduce(function (n, e) { return n + ((b.xpGot || []).indexOf(e.a) >= 0 && had.indexOf(e.a) < 0 ? e.n : 0); }, 0);
   }
-  function idOf(s) { return (s.name + "-" + s.discipline).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
+  function idOf(s) { return s.pid || (s.name + "-" + s.discipline).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
   // the character open in the creator is saved on its own as well
   function sheet(id) { var s = json(STORE); return s && s.v === 1 && s.name && idOf(s) === id ? s : null; }
   function nameOf(k) { return run().arena.heroes[k].snap.name; }
@@ -382,7 +382,7 @@ window.KSBDArena = function (api, camp) {
   function store(key, o) { localStorage.setItem(key, JSON.stringify(o)); }
   // the original gets this build and its numbers, in the play list and on the creator's sheet
   function write(id, entry, adv) {
-    var r = json(ROSTER) || {}, s = sheet(id); r[id] = entry; store(ROSTER, r);
+    var r = json(ROSTER) || {}, s = sheet(id); if (isObj(entry.build)) entry.build.pid = id; r[id] = entry; store(ROSTER, r);
     if (s) store(STORE, Object.assign({}, s, entry.build, { adv: adv || null, kept: Date.now() }));
   }
   function saveBack(k) {

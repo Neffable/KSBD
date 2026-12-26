@@ -18,7 +18,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
 (async () => {
   // every key the page's scripts save is in a backup, or left out on purpose
   const src = ['creator', 'play', 'play-maps', 'play-monsters', 'play-fights', 'play-items', 'play-arena', 'play-campaign', 'play-tutorial', 'play-together'].map(f => fs.readFileSync(path.join(__dirname, '../../docs/assets', f + '.js'), 'utf8')).join('\n');
-  const used = [...new Set(src.match(/"ksbd-[a-z-]+(?:-v\d+)?"/g).map(s => s.slice(1, -1)))].filter(k => /-v\d+$|-name$/.test(k));
+  const used = [...new Set(src.match(/"ksbd-[a-z-]+(?:-v\d+)?"/g).map(s => s.slice(1, -1)))].filter(k => /-v\d+$|-name$/.test(k) && !/-undo-v\d+$/.test(k));
   A.deepEqual(used.sort(), [...KEYS].sort(), 'a saved key is missing from the backup page');
 
   const oldSrv = serve(), newSrv = serve(), b = await chromium.launch(), errs = [];
@@ -31,7 +31,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
   // ---- the old address, through the real pages
   for (const name of ['Second Hand', 'Ama Vantablack']) {
     await p.goto(OLD + '/rules/creator/');
-    await p.evaluate(n => { const s = JSON.parse(localStorage['ksbd-creator-v1'] || 'null'); if (s) { s.name = n; localStorage['ksbd-creator-v1'] = JSON.stringify(s); } }, name);
+    await p.evaluate(n => { const s = JSON.parse(localStorage['ksbd-creator-v1'] || 'null'); if (s) { s.name = n; s.pid = ''; localStorage['ksbd-creator-v1'] = JSON.stringify(s); } }, name);
     await p.reload();
     const field = p.locator('#ksbd-creator [data-k=name]');
     if (!await field.count()) await p.locator('#ksbd-creator [data-act=tab]', { hasText: /Details|Finish|Story/ }).first().click();

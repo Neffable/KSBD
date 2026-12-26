@@ -717,6 +717,63 @@
     try { localStorage.setItem(ROSTER_KEY, JSON.stringify(r)); } catch (e) { /* private mode */ }
     delete HEROES[k]; delete BASE[k]; delete UI.setup.party[k];
   }
+  // ---- clearing out half-typed names
+  // Until December 2026 the creator saved a new character for every letter typed into the name.
+  // { id: why } for each entry that looks like one of those. It takes a newer entry, begun at the
+  // same moment, whose name goes on from this one's or whose choices are all the same. The newest
+  // of a set is therefore never in here, and nothing is removed without being ticked and confirmed.
+  function strays() {
+    var r = roster(), ids = Object.keys(r).filter(function (id) { return r[id] && r[id].name; }), out = {};
+    var low = function (c) { return String(c.name).trim().toLowerCase(); };
+    var build = {}; ids.forEach(function (id) { var b = r[id].build; if (!b) return; b = Object.assign({}, b); delete b.name; delete b.pid; build[id] = JSON.stringify(b); });
+    ids.forEach(function (id) {
+      var c = r[id], a = low(c), best = null;
+      ids.forEach(function (o) {
+        var k = r[o], b = low(k); if (a === b || (+k.born || 0) !== (+c.born || 0) || !((+k.saved || 0) > (+c.saved || 0))) return;
+        var typed = b.indexOf(a) === 0; if (!typed && !(build[id] && build[id] === build[o] && a.indexOf(b) !== 0)) return; // a full name is never given up for a shorter piece of it
+        if (!best || typed && !best.typed || typed === best.typed && b.length > best.len) best = { typed: typed, len: b.length, name: k.name };
+      });
+      if (best) out[id] = best.typed ? "Looks like “" + best.name + "”, half typed" : "The same choices as “" + best.name + "”, saved later";
+    });
+    return out;
+  }
+  // somewhere this character is wanted, or ""
+  function wanted(id) {
+    var k = "c:" + id, has = function (key) { var t = ""; try { t = localStorage.getItem(key) || ""; } catch (e) { /* private mode */ } return t.indexOf(JSON.stringify(k)) >= 0 || t.indexOf('"own":' + JSON.stringify(id)) >= 0; };
+    return (UI.setup.party[k] || "off") !== "off" ? "in your party" : has(FIGHT_KEY) ? "in a saved fight" : has("ksbd-play-runs-v1") ? "in a campaign or arena run" : BAG.entries(k).length ? "has XP from play" : "";
+  }
+  function tidyOpen() {
+    var why = strays(); UI.tidied = null; UI.tidy = {};
+    Object.keys(why).forEach(function (id) { if (!wanted(id)) UI.tidy[id] = true; });
+  }
+  function tidyPicked() { var r = roster(); return Object.keys(UI.tidy || {}).filter(function (id) { return UI.tidy[id] && r[id]; }); }
+  function tidyGo() {
+    var r = roster(), was = { list: {}, party: {} };
+    tidyPicked().forEach(function (id) { was.list[id] = r[id]; was.party["c:" + id] = UI.setup.party["c:" + id]; forgetCustom("c:" + id); });
+    UI.tidy = null; UI.tidied = was;
+  }
+  function tidyBack() {
+    var r = roster(), was = UI.tidied; if (!was) return;
+    Object.keys(was.list).forEach(function (id) { if (!r[id]) r[id] = was.list[id]; });
+    try { localStorage.setItem(ROSTER_KEY, JSON.stringify(r)); } catch (e) { return; }
+    Object.keys(was.party).forEach(function (k) { if (was.party[k]) UI.setup.party[k] = was.party[k]; });
+    UI.tidied = null;
+  }
+  function tidySay(n) { return n ? "Remove the " + (n === 1 ? "one" : n) + " ticked" : "None ticked"; }
+  function tidyHtml() {
+    var why = strays(), n = Object.keys(why).length, r = roster();
+    if (UI.tidy) {
+      var ids = Object.keys(r).filter(function (id) { return r[id] && r[id].name; }).sort(function (a, b) { return !!why[b] - !!why[a] || (+r[b].saved || 0) - (+r[a].saved || 0); }), k = tidyPicked().length;
+      return '<div class="kp-tidy" role="group" aria-label="Clear out copies"><p><b>Which characters should go?</b> The ticked ones look like copies saved while a name was being typed. Untick any you want, and tick any others you don\'t.</p><ul>' + ids.map(function (id) {
+        var c = r[id], w = wanted(id);
+        return '<li><label class="kp-chk"><input type="checkbox" data-tidypick="' + esc(id) + '"' + (UI.tidy[id] ? " checked" : "") + "><span><b>" + esc(c.name) + '</b> <span class="kp-hint">Tier ' + ROMAN[clamp(+c.tier || 1, 1, 5)] + " · " + esc(c.origin || "") + " · " + esc(c.disc || "") + (c.saved ? " · saved " + esc(new Date(+c.saved).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })) : "") + "</span>" +
+          (why[id] || w ? '<span class="kp-hint kp-tidywhy">' + esc([why[id], w && "Still " + w].filter(Boolean).join(". ").replace("Still has", "Has")) + ".</span>" : "") + "</span></label></li>";
+      }).join("") + '</ul><div class="kp-row"><button type="button" class="kp-btn kp-main" data-tidy="go"' + (k ? "" : " disabled") + ">" + tidySay(k) + '</button> <button type="button" class="kp-btn" data-tidy="close">Keep them all</button></div></div>';
+    }
+    var gone = UI.tidied ? Object.keys(UI.tidied.list).length : 0;
+    if (gone) return '<p class="kp-row" role="status"><span>Removed ' + gone + (gone === 1 ? " character" : " characters") + '.</span> <button type="button" class="kp-btn kp-sm" data-tidy="back">Put ' + (gone === 1 ? "it" : "them") + " back</button></p>";
+    return n ? '<p class="kp-row"><span>' + (n === 1 ? "One of these looks like a copy" : n + " of these look like copies") + ' saved while a name was being typed.</span> <button type="button" class="kp-btn kp-sm" data-tidy="open">Clear them out…</button></p>' : "";
+  }
   registerRoster();
   // Fights at Tiers II-V rebuild each foe d Tiers up with the foe-building
   // rules (foes.md): Guard, Edge, starting Flame and mob threshold +1 a Tier,
@@ -13591,7 +13648,7 @@
       (anyTwice ? " On My Terms has been used this session." : "") + (anyFall ? " Nowhere Left to Fall has been used this session." : "") +
       (anyScar || anySeen || anyTwice || anyFall ? (anyScar ? " A hero who took a Scar can't take another this session." : "") + ' <button type="button" class="kp-btn kp-sm" data-cmd="newsession">New session</button>' : "") + "</p>" +
       (n && !arena ? '<p class="kp-row">' + BAG.awardBtn() + ' <span class="kp-hint">For the game master. What a hero carries is in their bag.</span></p>' : "") +
-      '<h4>Your characters</h4>' + (mine.length ? '<p class="kp-hint">Builds from the <a href="' + esc(creatorHref) + '">character creator</a> on this device, at their own Tier. Their numbers, Form, Discipline abilities and loadout come across; abilities play mode doesn\'t know yet are marked on their stat card, and a Strike Signature plays as a Signature Strike.</p><div class="kp-heroes">' + mine.map(heroRow).join("") + "</div>"
+      '<h4>Your characters</h4>' + (mine.length ? '<p class="kp-hint">Builds from the <a href="' + esc(creatorHref) + '">character creator</a> on this device, at their own Tier. Their numbers, Form, Discipline abilities and loadout come across; abilities play mode doesn\'t know yet are marked on their stat card, and a Strike Signature plays as a Signature Strike.</p>' + tidyHtml() + '<div class="kp-heroes">' + mine.map(heroRow).join("") + "</div>"
         : '<p class="kp-hint">None yet. Name a character in the <a href="' + esc(creatorHref) + '">character creator</a> and it shows up here, at its own Tier, ready to fight.</p>') +
       '<h4>Quick-start heroes</h4>' + (arena ? "" : '<div class="kp-row kp-mode"><span>Tier</span>' + [1, 2, 3].map(function (t) { return '<button type="button" class="kp-btn kp-sm' + (qsT === t ? " kp-on" : "") + '" data-qstier="' + t + '">' + ROMAN[t] + "</button>"; }).join("") + "</div>") +
       '<p class="kp-hint">' + (qsT === 1 ? "The creator's six quick-start templates." : "The same six heroes grown to Tier " + ROMAN[qsT] + " in the creator: the Tier's numbers and Discipline rung, an Attribute dot a Tier and a few tree nodes.") + (otherT.length ? " Also in the party: " + esc(otherT.join(", ")) + "." : "") + "</p>" +
@@ -15413,6 +15470,10 @@
     if (ds.tierset !== undefined) { UI.setup.tier = +ds.tierset; saveSetup(); render(); return; }
     if (ds.qstier) { UI.setup.qsTier = +ds.qstier; saveSetup(); render(); return; }
     if (ds.paydebt) { UI.setup.debt[ds.paydebt] = Math.max(0, debtOf(ds.paydebt) - 1); CAMP.paid(ds.paydebt); saveSetup(); render(); return; }
+    if (ds.tidy) {
+      if (ds.tidy === "open") tidyOpen(); else if (ds.tidy === "go") tidyGo(); else if (ds.tidy === "back") tidyBack(); else UI.tidy = null;
+      saveSetup(); render(); return;
+    }
     if (ds.forget) { forgetCustom(ds.forget); saveSetup(); render(); return; }
     if (ds.party) {
       if (UI.setup.mode === "solo" && ds.v !== "off") Object.keys(UI.setup.party).forEach(function (k) { UI.setup.party[k] = "off"; });
@@ -15434,6 +15495,12 @@
     if (ds.mapset !== undefined) { MAPS.pick(ds.mapset); return; }
     if (ds.enc) { UI.setup.enc = ds.enc; if (ds.enc !== "fb") UI.setup.lastEnc = ds.enc; saveSetup(); render(); return; }
     if (ds.ask !== undefined && el.tagName === "INPUT") { UI.setup.ask = el.checked; saveSetup(); return; }
+    if (ds.tidypick !== undefined) {
+      if (!UI.tidy) return;
+      UI.tidy[ds.tidypick] = el.checked;
+      var tgo = root.querySelector('[data-tidy="go"]'), tn = tidyPicked().length; if (tgo) { tgo.disabled = !tn; tgo.textContent = tidySay(tn); }
+      return;
+    }
     if (ds.hidefoes !== undefined && el.tagName === "INPUT") { UI.setup.hideFoes = el.checked; saveSetup(); return; }
     if (ds.confirm !== undefined && el.tagName === "INPUT") { UI.setup.confirm = el.checked; saveSetup(); return; }
     if (ds.cmdcrew !== undefined && el.tagName === "INPUT") { UI.setup.cmdCrew = el.checked; if (NET.guest) NET.act({ k: "crew", on: el.checked }); saveSetup(); if (G && UI.screen !== "setup") render(); return; }
