@@ -40,11 +40,11 @@ window.KSBDArena = function (api, camp) {
   "use strict";
   var esc = api.esc, UI = api.UI, root = api.root, HEROES = api.HEROES, BASE = api.BASE, FOES = api.FOES, ROMAN = api.ROMAN, FIGHTS = api.FIGHTS, MAPS = api.MAPS, NET = api.NET, BAG = api.BAG;
   var ID = "k:arena", BEST = "ksbd-play-arena-v1", UNDO = "ksbd-play-arena-undo-v1", ROSTER = "ksbd-play-roster-v1", STORE = "ksbd-creator-v1", ROUND = 5, KEY = /^c:ar-[\w-]{1,60}$/;
-  // XP for a battle and for a boss: what one session pays (trees.md, 3 to 5). A hero climbs
+  // XP for a battle and for a boss: the ends of what one session pays (trees.md, 3 to 5). A hero climbs
   // to the next Tier once they've earned what heroes usually have by then, the 12 at creation included.
-  var PAY = 4, BOSSPAY = 5, CLIMB = { 1: 25, 2: 62, 3: 100, 4: 150 };
+  var PAY = 3, BOSSPAY = 5, CLIMB = { 1: 25, 2: 62, 3: 100, 4: 150 };
   // foe points for each battle past one a hero, for a party of four, and what each round adds
-  // (STEP, and LATE more once the heroes have stopped climbing, after round 7)
+  // (STEP, and LATE more after round 7, as the heroes near their last climb in round 9)
   var ASK = [-1, -0.5, 0, 0.5, 1], STEP = 0.5, LATE = 1, LONE = [1, 1, 1, 2, 1];
   // the creator's quick-start templates in order, with the Conviction trigger nearest each hero's own
   var READY = { cutter: [0, "declared"], monk: [1, "avenge"], boss: [2, "fell"], angel: [3, "protect"], white: [4, "signature"], hunter: [5, "fell"] };
