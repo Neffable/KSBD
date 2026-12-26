@@ -82,7 +82,7 @@ One person is the **game master** (GM). They describe the world and play everyon
 | --- | --- |
 | [Character creator](creator.md) | Builds a character, checks the numbers and prints the sheet |
 | [Play a fight](play.md) | Fights against the computer, on this page or in the [full-screen app](../app/index.md) |
-| [Character sheet](character-sheet.md) | A blank sheet to print |
+| [Character sheet](character-sheet.md) | A blank sheet and a reference card to print |
 
 **Behind the rules.** You never need these to play.
 
