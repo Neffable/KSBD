@@ -25,6 +25,7 @@ from multiprocessing import Pool
 import table
 from table import PARTIES, ENCOUNTERS, Fight, build_foes, load_foes, HALO_END, RULES, KITS
 
+TARGET, GIVE = 0.75, 0.05  # wins each Discipline aims for, and the points allowed either way (also the most a Path may spread)
 PATHS = ['Iron', 'Edge', 'Breath', 'Art']
 DISCIPLINES = {
     'Iron': ['Wall of Throne', 'Belligerent Knight', 'Juggernaut', 'The Boss'],
@@ -163,16 +164,21 @@ def main(N, only=()):
         rows = {d: (st.mean(res[('templates', i, d)]), st.mean(res[('custom', i, d)])) for d in DISCIPLINES[path]}
         mean = st.mean(st.mean(v) for v in rows.values())
         print(f'\n{path}: party win rate with each Discipline in the seat (both parties), and its edge over the Path mean')
-        print(f'  {"Discipline":20s} {"templates":>10s} {"custom":>8s} {"both":>6s} {"vs mean":>8s}   by Tier (both parties)')
+        print(f'  {"Discipline":20s} {"templates":>10s} {"custom":>8s} {"both":>6s} {"vs mean":>8s} {"Hard":>5s} {"Deadly":>6s} {"target":>7s}   by Tier (both parties)')
         for d, (a, b) in sorted(rows.items(), key=lambda x: -st.mean(x[1])):
+            hard, deadly = (st.mean(res[(p, i, d)][k] for p in ('templates', 'custom')
+                                    for k, e in enumerate(encs) if e[2] == level) for level in ('Hard', 'Deadly'))
+            both = st.mean((a, b))
+            mark = 'above' if both > TARGET + GIVE else 'below' if both < TARGET - GIVE else 'on'
             tiers = []
             for T in range(1, 6):
                 idx = [k for k, e in enumerate(encs) if e[1] == T]
                 tiers.append(st.mean(res[(p, i, d)][k] for p in ('templates', 'custom') for k in idx))
-            print(f'  {d:20s} {a:10.0%} {b:8.0%} {st.mean((a, b)):6.0%} {(st.mean((a, b)) - mean) * 100:+8.1f}   '
+            print(f'  {d:20s} {a:10.0%} {b:8.0%} {st.mean((a, b)):6.0%} {(st.mean((a, b)) - mean) * 100:+8.1f} '
+                  f'{hard:5.0%} {deadly:6.0%} {mark:>7s}   '
                   + ' '.join(f'{x:4.0%}' for x in tiers))
         spread = max(st.mean(v) for v in rows.values()) - min(st.mean(v) for v in rows.values())
-        print(f'  spread {spread * 100:.1f} points')
+        print(f'  spread {spread * 100:.1f} points (target: {GIVE * 100:.0f} at most)')
 
 
 def pairs(N, only=(), same_tree=False):
