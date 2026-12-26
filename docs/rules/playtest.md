@@ -1242,6 +1242,8 @@ Party win rate with each Discipline in the Edge seat, over the Hard and Deadly f
 
 **Through Many cuts along a line** (December 2026). The other foes can now stand in the same band or in a straight line from you through the first, as long as the Strike reaches them. The second talent used to give the Strike reach out to Medium, and now gives 1 Flame for each other foe hit (max 2). In the Hard and Deadly fights (600 each) a Cutter wins 72% without *Through Many*, 77% with it either way, and 79–80% with the new talent. The line adds little there because a sword only reaches Close.
 
+**Perfect Counter no longer draws the challenged foe** (December 2026). The Duellist wins 72% of the Hard and Deadly fights, against 76% when the challenged foe had to attack (600 each). If every foe leaves the Duellist alone while it's up, that falls to 69%.
+
 **Edge has no rung 3 Halo upgrades** (December 2026). *Smokeless Dark* no longer adds Defense, and *Shadow-Step* works once a round at every Tier. The Shadeside Knife still wins 74% of the Hard and Deadly fights (600 each). The mock fights never used the Hunter's extra teleports, so there's no win rate for that. *Still Mind*'s first talent now gives at most 1 Flame a round.
 
 **Riposte takes no interrupt** (December 2026). It answers only your challenged foe, at every Tier, and leaves your interrupt free for *Parry*. It used to answer any foe from rung 3. The two changes cancel out: the Duellist wins 76% of the Hard and Deadly fights, against 75% before (600 each).
