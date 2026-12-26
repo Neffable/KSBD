@@ -1226,7 +1226,38 @@ Party win rate with each Discipline in the Edge seat, over the Hard and Deadly f
 
 ## Discipline balance
 
-All sixteen Disciplines are in the simulation. `python3 tools/combat-sim/disciplines.py` takes each table party's character of a Path, keeps their tree, attributes and gear, and gives them each of that Path's four Disciplines in turn (core trait, Halo active, Signature, Path rider and Discipline abilities). It plays every Hard and Deadly encounter of the [Simulated playtest](simulated-playtest.md) with each version, in both parties, so the rest of the party and the foes stay the same and the change in win rate is down to the Discipline. An Art character's spells come from their Discipline's colour, so for Art only the attributes and gear stay. The goal is the one the [Path balance](#path-balance) uses: each Discipline pulls about the same weight in a mixed party.
+All sixteen Disciplines are in the simulation. `python3 tools/combat-sim/disciplines.py` takes each table party's character of a Path, keeps their tree, attributes and gear, and gives them each of that Path's four Disciplines in turn (core trait, Halo active, Signature, Path rider and Discipline abilities). It plays every Hard and Deadly encounter of the [Simulated playtest](simulated-playtest.md) with each version, in both parties, so the rest of the party and the foes stay the same and the change in win rate is down to the Discipline. An Art character's spells come from their Discipline's colour, so for Art only the attributes and gear stay. The target: a party wins **75%** of these fights with any Discipline in the seat, give or take 5 points, and no more than 5 points separate the best and worst Discipline of a Path.
+
+### All sixteen against the 75% target
+
+Party win rate with each Discipline in the seat, both parties averaged (1,000 fights per encounter), with *One Cut* giving +Tier Edge on the first Strike each round. The last column is the same test with about 8% more foe HP (250 fights per encounter), to show what slightly harder fights would do. Nothing has been changed yet on the strength of these numbers.
+
+| Path | Discipline | Wins | Hard | Deadly | Against 70% to 80% | With tougher foes |
+| --- | --- | --- | --- | --- | --- | --- |
+| Iron | Juggernaut | 87% | 92% | 79% | above | 82% |
+| Iron | The Boss | 85% | 90% | 78% | above | 79% |
+| Iron | Belligerent Knight | 85% | 90% | 77% | above | 79% |
+| Iron | Wall of Throne | 79% | 84% | 71% | on target | 72% |
+| Iron | *spread* | *8 points* | | | | *11 points* |
+| Edge | The Hunter | 85% | 90% | 78% | above | 80% |
+| Edge | Duellist | 83% | 89% | 73% | above | 76% |
+| Edge | Shadeside Knife | 76% | 83% | 66% | on target | 69% |
+| Edge | Cutter | 74% | 80% | 65% | on target | 68% |
+| Edge | *spread* | *11 points* | | | | *12 points* |
+| Breath | Halo-Bearer | 86% | 89% | 80% | above | 80% |
+| Breath | The Master | 84% | 88% | 77% | above | 77% |
+| Breath | Iron Monk | 83% | 88% | 75% | above | 77% |
+| Breath | Atru Mystic | 76% | 80% | 69% | on target | 68% |
+| Breath | *spread* | *10 points* | | | | *12 points* |
+| Art | White Hand | 86% | 90% | 80% | above | 79% |
+| Art | Red Hand | 82% | 83% | 80% | above | 75% |
+| Art | Word-Smith | 78% | 86% | 66% | on target | 72% |
+| Art | The Refined | 65% | 71% | 57% | below | 56% |
+| Art | *spread* | *20 points* | | | | *23 points* |
+
+- **Five Disciplines are on target**, ten are above it and The Refined is below it. Every Path's spread is wider than 5 points.
+- **Much of the excess comes from the fights.** Across all sixteen, Hard fights are won more often than their own 80% target. With tougher foes the average falls to about 74% and eleven Disciplines land on target.
+- **The Refined is the outlier.** It has the lowest win rate of its Path in both parties and stays far below target either way. The simulation leaves out *Mirage* and the masteries of *Double* and *Mirage*, so at a table it may do somewhat better.
 
 ### Second pass: all sixteen
 
