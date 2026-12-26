@@ -449,7 +449,7 @@
     if (S.adv && S.adv.base) migrateTalents(S.adv.base.abilities);
     var d = disc(S);
     S.lost = (Array.isArray(S.lost) ? S.lost : []).filter(function (l) { return isObj(l) && typeof l.n === "string"; });
-    if (S.discipline === "The Hunter") renameAbility("Hamstring", "Bring It Down");
+    if (S.discipline === "The Hunter") { renameAbility("Hamstring", "Bring It Down"); renameAbility("Deep Mark", "Pack Tactics"); }
     Object.keys(S.abilities).forEach(function (a) {
       var ab = byName(d.abilities, a);
       if (!ab) { S.lost.push({ n: a, gift: !!S.abilities[a].gift }); delete S.abilities[a]; }

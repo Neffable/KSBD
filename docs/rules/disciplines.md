@@ -190,21 +190,21 @@ A counter-fighter.
 
 A trapper who hunts with a beast.
 
-- **Core trait, *Quarry***: At the start of a fight, mark one foe as your Quarry. Its Guard counts as 2 lower against your Strikes. When it falls, you can spend an action to mark a new one.
-- *Your beast*: a hound, a hawk or something stranger hunts with you. It has no turn, HP or place on the map of its own, and no foe can target it.
-- **Halo active, *Who Hunts Who?***: Your Quarry's Strikes against you take a curse.
-- **Signature, *Nowhere Left*** · Action: Until the end of your next turn, your Quarry is Immobile and can't use interrupts.
+- **Core trait, *Your Beast***: Your beast has its own place on the map. Once a turn, it can move up to two bands for free. It has no HP and no actions of its own.
+- ***Beast Strike*** · Strike: Your beast Strikes a foe at Close to it. It uses your numbers, and you pay the wager.
+- **Halo active, *Who Hunts Who?***: Foes at Close to your beast take a curse on Strikes against you.
+- **Signature, *Nowhere Left*** · Action: Until the end of your next turn, one foe at Close to your beast is Immobile and can't use interrupts.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
 | **Trap** | Active · Action | Set a trap in a hex within Short. The first foe to enter is Immobile and takes your Edge as damage. | Set two traps at once | The foe is also Exposed | The foe is also Dazed |
 | **Prepared Ground** | Passive | At the start of a fight, set one *Trap* for free, anywhere within Medium. | Set two | You and your allies get +1 Defense in the first round | Once a round, you can set a *Trap* for free |
-| **Drive the Prey** | Gambit (2 Flame) | Push your Quarry one band, in any direction you choose. | Push it two bands | Drive the Prey costs 1 Flame | If it lands in one of your traps, the trap deals double damage |
-| **Deep Mark** | Passive (from rung 2) | Your Strikes against your Quarry get +1 Edge, and it can't hide from you. | Those Strikes also ignore 1 Armor | You also get +1 Defense against your Quarry | Those Strikes get +2 Edge instead |
-| **Next Trail** | Passive (from rung 2) | When your Quarry falls, mark a new one at once, for free. | You also gain 1 Flame when you do | You also move one band toward it, for free | Once a fight, change your Quarry for free while it still stands |
-| **Bring It Down** | Gambit (2 Flame) | Your beast holds your Quarry, which can't Sprint or Withdraw until the end of its next turn. | It's also Exposed | Bring It Down costs 1 Flame | It's also knocked Prone |
-| **Go for the Throat** | Active · Strike | Your beast Strikes your Quarry anywhere within Medium. It uses your numbers, and you pay the wager. | The Strike gets +1 Edge | +1 boon if your Quarry is Immobile | Once a round, when your Quarry is caught in one of your traps, your beast can Strike it at once. You still pay the wager |
-| **Harry** | Interrupt | When your Quarry attacks an ally, your beast gets in the way and the attack takes a curse. | If the attack misses, gain 1 Flame | It works when any foe attacks an ally, not only your Quarry | Once a round, it doesn't use your interrupt |
+| **Drive the Prey** | Gambit (2 Flame) | Push a foe at Close to your beast one band, in any direction you choose. | Push it two bands | Drive the Prey costs 1 Flame | If it lands in one of your traps, the trap deals double damage |
+| **Pack Tactics** | Passive (from rung 2) | Your own Strikes get +1 Edge against foes at Close to your beast. | Those Strikes also get +1 to hit | You get +1 Defense against those foes | +2 Edge instead |
+| **Snarl** | Active · Press (from rung 2) | You and your beast each Press a foe at Close to it, and you gain the Flame from both. | Your beast's Press lowers Guard by 1 more | Your beast can Press a different foe at Close to it | The foe your beast Presses also takes a curse on its next attack |
+| **Bring It Down** | Gambit (2 Flame) | Your beast holds a foe at Close to it, which can't Sprint or Withdraw until the end of its next turn. | It's also Exposed | Bring It Down costs 1 Flame | It's also knocked Prone |
+| **Go for the Throat** | Passive | *Beast Strikes* get +1 boon against Immobile foes. | *Beast Strikes* get +1 Edge | When a *Beast Strike* drops a foe, your beast can move two bands again | Once a round, when a foe at Close to your beast is caught in one of your traps, your beast can Strike it at once. You still pay the wager |
+| **Harry** | Interrupt | When a foe at Close to your beast attacks an ally, your beast gets in the way and the attack takes a curse. | If the attack misses, gain 1 Flame | The attack takes two curses instead of one | Once a round, it doesn't use your interrupt |
 
 ## Breath
 
