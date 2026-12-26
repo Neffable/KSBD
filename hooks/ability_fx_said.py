@@ -1150,7 +1150,7 @@ TALENTS = {
     "Draw and Cut": {
         "Remove the cap on the wager": [tag("drawFree")],
         "The Strike gets +1 to hit": [P("hit", n=1, on="strike", only="Draw and Cut")],
-        "Twice a fight, use it without spending an action": [tag("drawTwice")]},
+        "Sheathing your blade is a free action": [tag("sheatheFree")]},
     "Read the Line": {
         "If you don't Strike this turn, the boon waits until you do": [tag("readKeep")],
         "That Strike also gets +1 Edge": [tag("readEdge")],

@@ -137,6 +137,7 @@ TUNE = dict(
     challenge_curse=False,     # Challenge also curses the foe's attacks on anyone else (before: True)
     edge_picks=True,           # the Hunter's and Duellist's rung-2 upgrades are abilities to pick (before: False, free at rung 2)
     hair_fine='now',           # the Cutter's Hair-Fine Edge ignores 1 Armor (before: 'old', 2 from Tier III, and Strikes reach Short, or Medium from Tier III; 'armor', that without the reach)
+    draw_mastery='sheathe',    # Draw and Cut's mastery: sheathing is a free action (before: 'twice', no action for it twice a fight; '' without a mastery, as the fights before December 26 were run)
     ultimates=False,           # each Signature grows stronger at Tier V (before: True)
     final_slash='crit',        # the Cutter's Signature, Final Slash: a Strike in reach, and a hit is a crit (tried: 'plain', no crit; before: 'bladeless', Bladeless Cut, at any foe in sight, no crit, and every foe at Tier V)
     bladeless_armor=False,     # with 'bladeless': the Cutter's Signature, Bladeless Cut, ignores Armor (before: True)
@@ -3199,7 +3200,10 @@ class Fight:
                 if t.alive() and (u.F >= g or t.S('Exposed')):
                     self.do_strike(u, t, acts)
                 struck = True
-                acts -= 1
+                if TUNE['draw_mastery'] == 'twice' and u.has('Draw and Cut mastery') and u.once['draw_free'] < 2:
+                    u.once['draw_free'] += 1
+                else:
+                    acts -= 1
                 continue
             # second action left after a press without enough Flame
             if u.path == 'Breath' and self.kindle(u):
@@ -3240,7 +3244,7 @@ class Fight:
 
     def draw_ready(self, u):
         """Draw and Cut works once, then again each time the blade is sheathed."""
-        return u.has('Draw and Cut') and 'Draw and Cut' in u.loadout and not u.once['draw']
+        return u.has('Draw and Cut') and 'Draw and Cut' in u.loadout and (not u.once['draw'] or TUNE['draw_mastery'] == 'sheathe' and u.has('Draw and Cut mastery'))
 
     def clash_risk(self, u, t, wager, check_only=False):
         """Would the target win a clash against this Strike?"""
