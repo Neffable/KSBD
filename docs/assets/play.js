@@ -9672,10 +9672,6 @@
         if (name === "Trap") {
           var tz1 = o.dest !== undefined ? o.dest : trapSpot(u, x.r);
           if (tz1 !== null) layTrap(u, x.r, tz1);
-          if (gtag(u, "trapTwo")) { // the talent: a second one in the same action
-            var tz2 = me ? await askTrap(u, x.r, "Trap", "Where does the second trap go?") : trapSpot(u, x.r);
-            if (tz2 !== null) layTrap(u, x.r, tz2);
-          }
         } else setTrap(u, x, fx.filter(function (y) { return y.x === "trapFx"; })[0], name, o);
       } else if (x.x === "terrain") {
         var tfx = fx.filter(function (y) { return y.x === "terrainFx"; })[0];
@@ -9825,6 +9821,8 @@
 
   // zones within r of u, for an ability aimed at a band
   function zonesIn(u, r) { return ZS().filter(function (z) { return dist(u.pos, z.i) <= r; }).map(function (z) { return z.i; }); }
+  // Prepared Ground's Talent B: their traps catch what flies over them too
+  function trapsHigh(u) { return !!u.gp && gtag(u, "trapHigh"); }
   function trapsOf(u) { return (G.traps || []).filter(function (tr) { return tr.by === u.id && !tr.arrow && !tr.boom; }); }
   // where the computer sets a trap: where the nearest foe will come in (its
   // next step toward us), or the zone it stands in for a trap that also
@@ -9839,7 +9837,7 @@
   }
   // The Hunter's Trap (and Prepared Ground, which sets one for free): what it does, with its talents
   function trapFx(u) { return gfx(u, "Trap").filter(function (y) { return y.x === "trapFx"; })[0]; }
-  function trapSays(u) { return "The first foe to enter is " + trapFx(u).st.join(", ").replace(/, ([^,]*)$/, " and $1") + " and takes " + u.edge + " damage, less Armor."; }
+  function trapSays(u) { return "The first foe to enter is " + trapFx(u).st.join(", ").replace(/, ([^,]*)$/, " and $1") + " and takes " + gv(trapFx(u).dmg, u) + " damage, less Armor. Foes don't know it's there."; }
   function layTrap(u, r, z) { setTrap(u, { r: r }, trapFx(u), "Trap", { dest: z }); }
   // the hexes within r that don't hold one of their traps yet
   function trapFree(u, r) { return zonesIn(u, r).filter(function (z) { return !trapsOf(u).some(function (q) { return q.z === z && !q.line; }); }); }
@@ -9851,7 +9849,7 @@
   // where the computer lays one: in the next step of whichever foe is nearest,
   // toward whoever it's closest to; failing that, beside it
   function trapSpot(u, r) {
-    var free = trapFree(u, r), fs = enemies(u).filter(function (f) { return !alt(f); });
+    var free = trapFree(u, r), fs = enemies(u).filter(function (f) { return !alt(f) || trapsHigh(u); });
     fs.sort(function (a, b) { return dist(u.pos, a.pos) - dist(u.pos, b.pos); });
     var ways = fs.map(function (f) { var h = nearestFoe(f); return h && dist(f.pos, h.pos) > 0 ? toward(f, h).to : undefined; });
     var way = ways.filter(function (z) { return z !== undefined && free.indexOf(z) >= 0; })[0];
@@ -9911,7 +9909,7 @@
       if (tr.z !== z && !(tr.leave && tr.z === from)) return;
       // Nowhere to Hide: the arrow comes down (settleScars looses it, once the move is done)
       if (tr.arrow) { G.traps.splice(G.traps.indexOf(tr), 1); G.falling = (G.falling || []).concat([{ by: tr.by, id: u.id }]); return; }
-      if (alt(u)) return; // it flies over what's on the ground
+      if (alt(u) && (tr.line || !trapsHigh(by))) return; // it flies over what's on the ground
       log("pc", nm(u) + (tr.line ? " crosses " + nm(by) + "'s line" : " springs " + nm(by) + "'s trap") + " (" + esc(tr.name) + ").");
       if (!tr.every) G.traps.splice(G.traps.indexOf(tr), 1);
       if (tr.boom) { BAG.boom(tr); return; }
@@ -10783,7 +10781,7 @@
         if (x.ignoreGuard && await aiDo(u, "Strike", t, { wager: Math.max(1, u.F) })) continue;
       }
       // drive a foe into a trap or a hazard when the Flame won't make a Strike
-      if (!T().struck && petAt(u, t) && u.F < Math.max(1, g) && u.gacts && u.gacts.indexOf("Drive the Prey") >= 0 && !S(t, "Immobile") && !alt(t) && driveBest(u, t, gatk(u, "Drive the Prey", t).push).v >= 5 && await aiDo(u, ownId("Drive the Prey"), t)) continue;
+      if (!T().struck && petAt(u, t) && u.F < Math.max(1, g) && u.gacts && u.gacts.indexOf("Drive the Prey") >= 0 && !S(t, "Immobile") && (!alt(t) || trapsHigh(u)) && driveBest(u, t, gatk(u, "Drive the Prey", t).push).v >= 5 && await aiDo(u, ownId("Drive the Prey"), t)) continue;
       if (!T().struck && petAt(u, t) && !S(t, "Hamstrung") && !S(t, "Immobile") && t.reach === 0 && dist(u.pos, t.pos) >= 2 && await aiDo(u, ownId("Bring It Down"), t)) continue;
       if (!T().struck && u.tpl === "white" && u.F >= 3 && await aiDo(u, "Slow Time", t)) continue;
       if (!T().struck && u.tpl === "white" && u.F >= 3 && await aiDo(u, "Shared Stillness", t)) continue;
@@ -12829,7 +12827,7 @@
         '<svg class="kp-hexo" viewBox="0 0 100 100" preserveAspectRatio="none"><polygon class="kp-hexp" points="' + hexIn + '">' + (reach ? "<title>" + esc(reach) + "</title>" : "") + "</polygon></svg>" +
         (pp ? '<span class="kp-aoetag">' + esc(pp.tag) + "</span>" : "") +
         '<div class="kp-colh"><span class="kp-zn">' + esc(z.name) + "</span>" + (lab ? '<span class="kp-zr">' + esc(lab) + "</span>" : "") + chips +
-        traps.map(function (tr) { return '<span class="kp-feat kp-f-trap kp-fi" title="' + esc(byId(tr.by).name + "'s " + (tr.line ? "line" : "trap") + " (" + tr.name + ")" + (tr.line ? ": a foe that crosses or attacks across it is hurt and stopped" : ": springs on the first foe to " + (tr.leave ? "enter or leave" : "enter"))) + '">' + (tr.line ? "┅" : "⌖") + "</span>"; }).join("") + 
+        traps.map(function (tr) { return '<span class="kp-feat kp-f-trap kp-fi" title="' + esc(byId(tr.by).name + "'s " + (tr.line ? "line" : "trap") + " (" + tr.name + ")" + (tr.line ? ": a foe that crosses or attacks across it is hurt and stopped" : (tr.own ? ", hidden from the foes" : "") + ": springs on the first foe to " + (tr.leave ? "enter or leave" : "enter"))) + '">' + (tr.line ? "┅" : "⌖") + "</span>"; }).join("") + 
         heroes().filter(function (b) { return alive(b) && b.has && b.has.Turf && onTurf({ pos: c }, b); }).map(function (b) { return '<span class="kp-feat kp-fi" title="' + esc(b.name + "'s turf (Turf)") + '">⚑</span>'; }).join("") + "</div>" +
         (mi ? '<span class="kp-mv' + (mi.cost === "Move" ? " kp-mv-plain" : "") + '"><b>' + esc(mi.cost) + "</b>" + mi.notes.map(function (n) { return "<i>" + n + "</i>"; }).join("") + "</span>" : "") +
         '<div class="kp-dzt">' +

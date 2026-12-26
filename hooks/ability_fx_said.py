@@ -1244,12 +1244,12 @@ TALENTS = {
         "A clasher who loses to your hidden wager also loses 1 Flame": [tag("hiddenDrain")],
         "When a foe clashes with your hidden wager and loses, your Strike is a crit": [tag("hiddenCrit")]},
     "Trap": {
-        "Set two traps at once": [tag("trapTwo")],
+        "It deals +Tier damage": [frider("Trap", on="trapFx", set={"dmg": "3T"})],
         "The foe is also Exposed": [frider("Trap", on="trapFx", st=["Exposed"])],
         "The foe is also Dazed": [frider("Trap", on="trapFx", st=["Dazed"])]},
     "Prepared Ground": {
         "Set two": [tag("prepTwo")],
-        "You and your allies get +1 Defense in the first round": [P("def", n=1, **iff("round:1")), P("aura", what="def", n=1, r=9, **iff("round:1"))],
+        "Your traps also catch flying foes": [tag("trapHigh")],
         "Once a round, you can set a Trap for free": [tag("prepFree")]},
     "Drive the Prey": {
         "Push it two bands": [rider("Drive the Prey", push=1)],

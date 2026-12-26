@@ -197,8 +197,8 @@ A trapper who hunts with a beast.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
-| **Trap** | Active · Action | Set a trap in a hex within Short. The first foe to enter is Immobile and takes your Edge as damage. | Set two traps at once | The foe is also Exposed | The foe is also Dazed |
-| **Prepared Ground** | Passive | At the start of a fight, set one *Trap* for free, anywhere within Medium. | Set two | You and your allies get +1 Defense in the first round | Once a round, you can set a *Trap* for free |
+| **Trap** | Active · Action | Set a hidden trap in a hex within Short. The first foe to enter is Immobile and takes damage equal to twice your Tier. | It deals +Tier damage | The foe is also Exposed | The foe is also Dazed |
+| **Prepared Ground** | Passive | At the start of a fight, set one *Trap* for free, anywhere within Medium. | Set two | Your traps also catch flying foes | Once a round, you can set a *Trap* for free |
 | **Drive the Prey** | Gambit (2 Flame) | Push a foe at Close to your beast one band, in any direction you choose. | Push it two bands | Drive the Prey costs 1 Flame | If it lands in one of your traps, the trap deals double damage |
 | **Pack Tactics** | Passive (from rung 2) | Your own Strikes get +1 Edge against foes at Close to your beast. | Those Strikes also get +1 to hit | You get +1 Defense against those foes | +2 Edge instead |
 | **Snarl** | Active · Press (from rung 2) | You and your beast each Press a foe at Close to it, and you gain the Flame from both. | Your beast's Press lowers Guard by 1 more | Your beast can Press a different foe at Close to it | The foe your beast Presses also takes a curse on its next attack |
