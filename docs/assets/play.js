@@ -8649,7 +8649,6 @@
     var halfMain = at.area && !at.mainFull && !fullA;
     if (at.mobFull && t.kind === "mob" || at.devilFull && gcond("devil", u, t, {})) halfMain = false;
     var hits = [], main = Object.assign({}, x, { half: halfMain, area: !!at.area });
-    if (at.mainFull && x.split) main.split = 0;
     if (x.nat) { main.lead = true; u.newNat = 0; } // a reroll of the shared roll counts for everyone in the area
     if (at.mainDmg) main.mainDmg = gv(at.mainDmg, u);
     if (at.mainSt) main.gHit = Object.assign({ label: name }, x.gHit || {}, { st: ((x.gHit && x.gHit.st) || []).concat(at.mainSt) });
@@ -8666,6 +8665,19 @@
       if (r3 && r3.hit) hits.push(others[j]);
     }
     if (at.area && hits.length >= 2 && alive(u) && gtag(u, "bladesDrink")) drinkBlades(u, hits.length);
+    // Through Many: the cut goes on into others in the same band, if it landed
+    if (at.alsoMax && r1 && r1.hit) {
+      var al = enemies(u).filter(function (f) { return f !== t && f.pos === t.pos; }).sort(function (a, b) { return a.HP - b.HP; }), cut = [];
+      while (al.length && cut.length < at.alsoMax) {
+        var nx = al[0];
+        if (u.ctrl === "me" && asks() && al.length > at.alsoMax - cut.length) nx = byId(await askModal(u, name, "Who else does the cut reach? (" + (cut.length + 1) + " of " + at.alsoMax + ")", al.map(function (f) { return { label: f.name, text: "", v: f.id }; }))) || nx;
+        cut.push(nx); al.splice(al.indexOf(nx), 1);
+      }
+      var an = at.alsoFull ? r1.dealt || 0 : u.edge;
+      if (cut.length) log("pc", "The cut goes through " + cut.map(nm).join(", ") + ": " + an + " damage each (" + esc(name) + ").");
+      cut.forEach(function (f) { damage(f, an, u); });
+      if (cut.length) await settleScars();
+    }
     if (at.splash) {
       var sp = enemies(u).filter(function (f) { return f !== t && f.pos === (at.splash === "sweep" ? u.pos : t.pos); });
       if (sp.length) log("pc", "Everyone else there is caught: " + sp.map(nm).join(", ") + ".");
