@@ -129,7 +129,7 @@ The GM names a few features at the start of a fight and says which band they're 
 | **High ground** | +1 boon on attacks against foes below you |
 | **Difficult** | Stepping into it is a normal move; moving out of it takes your Sprint as well as your move |
 | **Hazard** | Deals damage when you're pushed into it. A Lingering one also hurts you when you end your turn in it (see below) |
-| **Concealment** | Attacks against you from Medium or further take a curse |
+| **Concealment** | Attacks against you from Medium or further take a curse, and you can [Hide](#holding-back) here |
 
 **Cover.** Light cover hides a good part of you (a crate, a market stall, a railing). Heavy cover hides all but a head and an arm (a toll booth, a pillar, an arrow slit). Full cover hides you completely (inside a building, behind a high wall). It only counts against attacks from Short or further: at Close, cover gets in both fighters' way alike, so it does nothing. Full cover blocks attacks from Short or further, but it blocks yours too: if you attack out of it at Short or further, you lose it until your next turn. Cover only protects against attacks from the side it faces; the GM says so when a foe gets behind it. When a rule or ability grants "cover" without saying which, it's light cover.
 
@@ -148,11 +148,12 @@ The edge of something is ordinary ground (a railing is light cover); the hazard 
 
 ## Holding back
 
-Everyone has four basic actions for a turn when attacking isn't worth it: you're out of range and don't want to close, you're hurt, or you're waiting for a foe to come to you. Each takes one action (its tag says whether it also spends your Press or your move), and none can be taken twice in a turn.
+Everyone has five basic actions for a turn when attacking isn't worth it: you're out of range and don't want to close, you're hurt, or you're waiting for a foe to come to you. Each takes one action (its tag says whether it also spends your Press or your move), and none can be taken twice in a turn. Foes have them too.
 
 - **Guard Up** · Action: +2 Defense until the start of your next turn. It cancels being Overextended.
 - **Ready** · Press: name a foe. The first time before your next turn that it ends a move within your reach, or attacks you from within your reach, you Press it at once. This doesn't use your interrupt.
 - **Gather** · Action: gain 1 Flame.
+- **Hide** · Action: you become [Concealed](#statuses). You can only Hide in a band (a hex, on a map) that has the Concealment feature. You stay Concealed if you leave it, until you attack.
 - **Aim** · Action + Move (you give up your free move this turn): your next Strike this turn against a foe at Short or further gets **+1 boon**. Take it before you move; if you've already used your free move, you can't Aim.
 
 ??? note "Design note"
@@ -186,7 +187,7 @@ One list of conditions serves every gambit, technique and tree node. A status la
 | Status | Effect |
 | --- | --- |
 | **Blinded** | Can't see past Close; a curse on attacks |
-| **Concealed** | Counts as standing in Concealment wherever you are; ends when you attack |
+| **Concealed** | Attacks against you from Short or further take a curse, wherever you are. It ends when you attack. Anything that ignores Concealment ignores this too, and the two curses don't add up |
 | **Dazed** | Only one action on your turn (the free move still works) |
 | **Disarmed** | You've lost your weapon, and fight unarmed until you spend an action to get it back (see [Disarmed](#disarmed)) |
 | **Exposed** | For one Strike, no Guard requirement and Scale is ignored (see [Power scale](power-scale.md#how-tiers-interact-in-a-fight)). Lasts a round if no Strike uses it |

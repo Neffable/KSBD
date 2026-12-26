@@ -112,6 +112,7 @@ TUNE = dict(
     paper='one',               # paper soldiers make 'one' Press between them (before: 'each' Presses)
     lovely_allies=True,        # Lovely Lie also covers allies within Short (before: only you, talent B)
     challenge2=False,          # Challenge's rung 2: a new Challenge when the first foe falls (before: True, +2 to each)
+    concealed_from=1,          # Concealed curses attacks from this many bands away: 1, Short (before: 2, Medium)
     edge_halo3=False,          # the Shadeside Knife's Smokeless Dark gives +1 Defense while Concealed from Tier III (before: True)
     knife_end=True,            # Smokeless Dark also hides the Knife at the end of its turn (before: start only)
     fade_after=False,          # policy: Shadeside Knife Fades after a Press to set up next turn's Backstab
@@ -1715,8 +1716,8 @@ class Fight:
             a.pboon = a.pcurse = 0
         if a.S('_prayed'):
             net += a.pray_amt
-        if t.S('Concealed') and band(a, t) >= 2:
-            net -= 1  # Concealment: attacks from Medium or further take a curse
+        if t.S('Concealed') and band(a, t) >= int(TUNE['concealed_from']):
+            net -= 1  # Concealed: attacks from Short or further take a curse
         if a.mob and a.side == 'pc' and a.bodies >= 6:
             net += 1
         if a.side == 'foe':

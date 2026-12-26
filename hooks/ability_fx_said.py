@@ -148,7 +148,7 @@ SAID = {
     "Take 1 Debt: the target is Poisoned and Vulnerable": [A(kind="gambit", st=["Poisoned", "Vulnerable"], debt=1)],
     "Resonant: no Debt": [A(res={"debt": 0})],
     # A halo-glass lantern
-    "Darkness and Concealment don't hide foes within Short from you or from allies at Close to you": NOTE,  # Concealment only counts from Medium
+    "Darkness and Concealment don't hide foes within Short from you or from allies at Close to you": [tag("lampLight")],
     "A devil that ends its turn at Close to you takes 1 damage": [P("endHurt", n=1, **iff("devil", "close"))],
     "Kindled starts you at 3 Halo instead": [prider("Kindled", set={"n": 3})],
     "Resonant: and 1 Flame": [P("startF", n=1, **RES)],
@@ -197,7 +197,7 @@ SAID = {
     "It needs no Guard": [A(ignGuard=1)],
     # Thorn-plate
     "Strikes from devils deal 2 less damage to you": [P("dr", n=2, **iff("devil"))],
-    "You can't be Blinded, and Concealment doesn't hide foes at Short or closer from you": [P("immune", st=["Blinded"])],
+    "You can't be Blinded, and Concealment doesn't hide foes at Short or closer from you": [P("immune", st=["Blinded"]), tag("seeShort")],
     "Breath-Forged also works against spells, and your Strikes ignore a devil's Armor": [P("pierce", n="all", on="strike", **iff("devil"))],
     "Once a fight, your steed comes: move up to three bands, ignoring Withdraw and Difficult ground, then Rush without becoming Overextended":
         [rush(bands=4, slip=1, noOver=1)],

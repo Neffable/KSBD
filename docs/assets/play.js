@@ -250,7 +250,7 @@
     high: { label: "High ground", icon: "▲", text: "+1 boon on attacks against anyone not on high ground." },
     difficult: { label: "Difficult", icon: "≈", text: "Stepping in is a normal move; moving out of it takes your Sprint as well as your move." },
     hazard: { label: "Hazard", icon: "✕", text: "Deals damage when you're pushed into it (at least 2)." },
-    conceal: { label: "Concealment", icon: "◐", text: "Attacks against you from Medium or further take a curse." }
+    conceal: { label: "Concealment", icon: "◐", text: "Attacks against you from Medium or further take a curse, and you can Hide here." }
   };
   // Hazards carry tags for what they do. Every hazard hurts when you're
   // pushed into it; the tags add the rest, and a hazard can have several
@@ -306,6 +306,20 @@
   function atHome(u, f, z) { return !!u.def && (u.def.swims && (z.t === "water" || /water/i.test(f.name)) || !!(f.tags && f.tags.indexOf("falling") >= 0 && u.def.fx && u.def.fx.flies)) || alt(u) > 0; }
   function feat(c, r, type, u) {
     return featsAt(c).filter(function (f) { return f.type === type && !(type === "hazard" && u && atHome(u, f, zoneAt(c))) && !(u && f.immune && f.immune.indexOf(u.key) >= 0) && !(f.maze && u && u.side === "pc" && G.coinBy); })[0] || null;
+  }
+  // Hide (combat.md): only in a zone with Concealment, and the action is only listed on a map that has some
+  function anySmoke() { return G.enc.Z.some(function (z, c) { return !!feat(c, 0, "conceal"); }); }
+  // becoming Concealed on purpose; returns what Only Shadows adds, for the log
+  function goHidden(u) {
+    u.st.Concealed = { left: 99 };
+    if (!u.has || !u.has["Only Shadows"]) return "";
+    u.tempDef = (u.tempDef || 0) + 1;
+    return ", and +1 Defense until the next turn (Only Shadows)";
+  }
+  // for the computer: nobody is at Close, and someone could soon attack from further away
+  function worthHiding(u) {
+    return !S(u, "Concealed") && !!featU(u, "conceal") && !foesAtClose(u).length &&
+      enemies(u).some(function (h) { var r = reachOf(h); return !h.down && r >= 1 && band(u, h) <= r + 1; });
   }
   // nothing on the ground helps or hinders someone in the air
   function featU(u, type, who) { return alt(u) ? null : feat(u.pos, rowOf(u), type, who); }
@@ -383,6 +397,7 @@
     "Guard Up": "+2 Defense until the start of your next turn. Cancels Overextended.",
     "Ready": "The first time before your next turn that the target ends a move within your reach, or attacks you from within your reach, you Press it at once.",
     "Gather": "Gain 1 Flame.",
+    "Hide": "Only in a zone with Concealment. You become Concealed: attacks against you from Short or further take a curse, until you attack. It lasts even if you leave the zone.",
     "Aim": "You give up your free move this turn: your next Strike this turn against a foe at Short or further gets +1 boon.",
     "Load": "Your gun is empty. Loading it costs your free move, or an action if you've used that.",
     "Circle": "Spend your free move turning round a foe at Close. You stay where you are, and it counts as moving a band for Vertigo Bullet.",
@@ -1767,6 +1782,12 @@
     return showFlame(a, b, o.label);
   }
 
+  // Concealed counts from Short, so these matter: Faceless Helm sees it that near, and Lamp in the Dark
+  // shows a foe within Short of its bearer to them and to allies at Close to them
+  function seesNear(a, t) {
+    return band(a, t) <= 1 && gtag(a, "seeShort") || sideOf(a.side).some(function (p) { return (p === a || band(p, a) === 0) && band(p, t) <= 1 && gtag(p, "lampLight"); });
+  }
+
   // boons and curses on an attack from a to t
   function boons(a, t, kind, o) {
     var b = 0, c = 0, why = [];
@@ -1780,7 +1801,7 @@
     if (S(t, "Stunned")) { b++; why.push("Stunned"); }
     if (a.roundFlags && a.roundFlags.aim && kind === "strike" && band(a, t) >= 1) { b++; why.push("Aimed"); delete a.roundFlags.aim; }
     var nose = a.def && a.def.smells;
-    var sees = nose || bow || heartOf(a, t) || gtag(a, "arrowBend") || o.seeHidden || (a.gp && (gtag(a, "seeHidden") || gtag(a, "wordSees") && (afx(o.gname || o.label) || {}).word)); // No Illusion: concealment hides nothing
+    var sees = nose || bow || seesNear(a, t) || heartOf(a, t) || gtag(a, "arrowBend") || o.seeHidden || (a.gp && (gtag(a, "seeHidden") || gtag(a, "wordSees") && (afx(o.gname || o.label) || {}).word)); // No Illusion: concealment hides nothing
     if (S(a, "Blinded") && !nose && !bow) { c++; why.push("Blinded"); }
     if (S(a, "Pacified") && kind !== "press") { c++; why.push("Pacified"); }
     if (S(a, "Hatred") && a.hated && a.hated !== t.id) { c++; why.push("Hatred"); }
@@ -1789,7 +1810,7 @@
       G.roundShaken = G.roundShaken || {};
       if (!G.roundShaken[a.id + ">" + t.id]) { c++; why.push("shaken by body-flame"); G.roundShaken[a.id + ">" + t.id] = true; }
     }
-    if (band(a, t) >= 2 && (S(t, "Concealed") || featU(t, "conceal") || shadeRide(t)) && !sees) { c++; why.push(S(t, "Concealed") ? "Concealed" : featU(t, "conceal") ? featU(t, "conceal").name : "shade mount"); }
+    if ((S(t, "Concealed") ? band(a, t) >= 1 : band(a, t) >= 2 && (featU(t, "conceal") || shadeRide(t))) && !sees) { c++; why.push(S(t, "Concealed") ? "Concealed" : featU(t, "conceal") ? featU(t, "conceal").name : "shade mount"); }
     var over = alt(a) > alt(t) || a.diving === t.id;
     if ((over || alt(a) === alt(t) && !featU(t, "high") && (featU(a, "high") || a.gp && gflag(a, "high", t, gctx(a, t, kind, o)))) && !still) { b++; why.push("high ground"); }
     if (a.diving && !o.preview) a.diving = null;
@@ -2673,7 +2694,7 @@
     if (u.form !== "Clan Initiate" || !u.clan) return;
     var T3 = u.T >= 3, T5 = u.T >= 5, more = function (c) { add("dmg", "hT", { on: "strike", if: c }); };
     switch (u.clan) {
-      case "Lizard": more(["concealed"]); if (T3) add("curseIn", 1, { if: ["meHid", "near:1"] }); break;
+      case "Lizard": more(["concealed"]); if (T3) add("curseIn", 1, { if: ["meHid", "near:0"] }); break;
       case "Panther":
         more(["concealed"]); add("trig", 1, { on: "turnEnd", what: "conceal", if: ["!meHid", "!crowd:1"] });
         if (T3) add("boon", 1, { on: "attack", once: "round", if: ["concealed"] });
@@ -7259,9 +7280,9 @@
           if (gtag(u, "packStrike") && alive(t) && mate.F >= minWager(mate, t)) await strike(mate, t, mate.F, { label: "Pack", edge: u.edge - mate.edge });
         }
       } },
-    { id: "Hide", group: "free", label: "Hide (Lizard Skin)", textId: "Lizard Skin", show: function (u) { return u.tpl === "hunter" || (u.custom && !!u.has["Lizard Skin"]); },
-      avail: function (u) { return first(S(u, "Concealed") ? "already Concealed" : "", foesAtClose(u).length && !(u.has["Lizard Skin"] && fresh(u, "Lizard Skin")) ? "a foe is at Close" : "", usedName("Hide")); },
-      run: async function (u) { T().used.Hide = true; if (foesAtClose(u).length) { log("pc", nm(u) + " is gone from right in front of them."); trickUsed(u, "Lizard Skin"); } u.st.Concealed = { left: 99 }; if (u.has["Only Shadows"]) u.tempDef = (u.tempDef || 0) + 1; log("pc", nm(u) + " melts into the shadows: Concealed" + (u.has["Only Shadows"] ? ", and +1 Defense until the next turn (Only Shadows)" : "") + "."); } },
+    { id: "Lizard Skin", group: "free", label: "Hide (Lizard Skin)", show: function (u) { return u.tpl === "hunter" || (u.custom && !!u.has["Lizard Skin"]); },
+      avail: function (u) { return first(S(u, "Concealed") ? "already Concealed" : "", foesAtClose(u).length && !(u.has["Lizard Skin"] && fresh(u, "Lizard Skin")) ? "a foe is at Close" : "", usedName("Lizard Skin")); },
+      run: async function (u) { T().used["Lizard Skin"] = true; if (foesAtClose(u).length) { log("pc", nm(u) + " is gone from right in front of them."); trickUsed(u, "Lizard Skin"); } log("pc", nm(u) + " melts into the shadows: Concealed" + goHidden(u) + "."); } },
     { id: "Mark Quarry", group: "free", textId: "Quarry", show: function (u) { return hunterOf(u) || hunts(u); },
       avail: function (u, t) { return first(foeTarget(t), t && t.id === u.quarry ? "already your Quarry" : "", quarryPaid(u) ? needAct() : !quarryFell(u) && u.quarryLocked ? "the Quarry is set until it falls" : ""); },
       run: async function (u, t) { if (quarryPaid(u)) T().acts--; nameQuarry(u, t); u.quarryLocked = true; } },
@@ -7331,6 +7352,9 @@
       run: async function (u) { T().moved = true; u.circled = true; log("pc", nm(u) + " circles, and the room turns with them: it counts as moving a band."); } },
     { id: "Gather", group: "other", avail: function (u) { return first(needAct(), usedName("Gather")); },
       run: async function (u) { T().used.Gather = true; T().acts--; var gn = 1 + (u.gp && u.gp.length ? gsum(u, "gather", null, null, {}).n : 0); addFlame(u, gn); log("info", nm(u) + " gathers themself: +" + gn + " Flame."); } },
+    { id: "Hide", group: "other", show: function () { return anySmoke(); },
+      avail: function (u) { return first(S(u, "Concealed") ? "already Concealed" : "", featU(u, "conceal") ? "" : "you need to be in a zone with Concealment", needAct(), usedName("Hide")); },
+      run: async function (u) { T().used.Hide = true; T().acts--; log("pc", nm(u) + " hides (" + esc(featU(u, "conceal").name) + "): Concealed until they attack" + goHidden(u) + "."); } },
     { id: "Rescue", group: "other", picker: "downed", avail: function (u) { var n = cheapRescue(u); return first(needAct(), u.F >= n ? "" : "needs " + n + " Flame", fallenBy(u).length ? "" : "no fallen ally at Close"); },
       run: async function (u, t, o) { var a = byId(o.ally); T().acts--; u.F -= rescueCost(a); getUp(a); log("pc", nm(u) + (headed(a) ? " puts " + nm(a) + "'s head back where it goes (" : " pulls " + nm(a) + " back up (") + a.HP + " HP)."); moment(u.name + " rescued " + a.name + "."); } },
     { id: "By hand", group: "other", show: function (u) { return (!!u.custom || !!(u.byhand || []).length) && u.ctrl === "me" && !!u.byhand; }, avail: function () { return ""; },
@@ -10599,13 +10623,14 @@
       if (u.beast && t && u.gacts && u.gacts.indexOf("Turn on Them") >= 0 && await aiDo(u, ownId("Turn on Them"), t)) continue;
       if (quarryFell(u) && await aiDo(u, "Mark Quarry", nearestFoe(u))) continue;
       if (drawOut(u) && await aiDo(u, "Sheathe", t)) continue;
+      if (worthHiding(u) && await aiDo(u, "Hide", t)) continue;
       if ((bloodied(u) || foesAtClose(u).length) && await aiDo(u, "Guard Up", t)) continue;
       if (t && band(u, t) > reachOf(u) && await aiDo(u, "Ready", t)) continue;
       if (await aiDo(u, "Gather", t)) continue;
       break;
     }
     if (gunEmpty(u) && !T().moved && alive(u)) await aiDo(u, "Load", t);
-    if (!S(u, "Concealed") && !foesAtClose(u).length) await aiDo(u, "Hide", t);
+    if (!S(u, "Concealed") && !foesAtClose(u).length) await aiDo(u, "Lizard Skin", t);
     if (u.gp) await roadWander(u);
   }
 
@@ -10748,7 +10773,7 @@
       if (d0 > hr + 1) return;
       var x = d0 <= hr ? 1 : 0.6;
       if (d0 >= 1 && cov) x -= cov.grade === "heavy" || cov.grade === "full" ? 0.5 : 0.25;
-      if (d0 >= 2 && feat(c, 0, "conceal")) x -= 0.25;
+      if (S(f, "Concealed") ? d0 >= 1 : d0 >= 2 && feat(c, 0, "conceal")) x -= 0.25;
       if (feat(h.pos, 0, "high") && !hi) x += 0.2;
       if (d0 === 0 && f.reach >= 1) x += 0.5; // a shooter caught at Close
       r += Math.max(0, x);
@@ -11060,7 +11085,7 @@
     if (x.first && x.first.boon && kind === "strike" && !a.once.firstStrike) { r.b += x.first.boon; r.why.push("ambush"); }
     if (foeKin(a, "priest") && allies(a).some(function (p) { return ffx(p).numberOne && band(p, a) <= 3; })) { r.b++; r.why.push("Number One"); }
     if (t.faceOn) { r.c++; r.why.push("Any Form"); }
-    if (t.hidOn && !S(t, "Concealed") && band(a, t) >= 2) { r.c++; r.why.push("Shifting Plates"); }
+    if (t.hidOn && !S(t, "Concealed") && band(a, t) >= 1) { r.c++; r.why.push("Shifting Plates"); }
     return r;
   }
   // a Strike's extra damage and piercing, for a compendium foe or against one
@@ -11574,6 +11599,7 @@
 
   function foeReady(f, t, tt) { tt.used.Ready = true; tt.acts--; f.readyOn = t.id; f.st.Ready = { left: 99 }; log("foe", nm(f) + " readies a Press against " + nm(t) + "."); }
   function foeGuardUp(f, tt) { tt.used["Guard Up"] = true; tt.acts--; delete f.st.Overextended; f.st.Guarded = { left: 99 }; log("foe", nm(f) + " guards up: +2 Defense until its next turn."); }
+  function foeHide(f, tt) { tt.used.Hide = true; tt.acts--; f.st.Concealed = { left: 99 }; log("foe", nm(f) + " hides (" + esc(featU(f, "conceal").name) + "): Concealed until it attacks."); }
   function foeGather(f, tt) { tt.used.Gather = true; tt.acts--; addFlame(f, 1); log("foe", nm(f) + " gathers itself: +1 Flame."); }
 
   // ------------------------------------------------------------ the GM seat
@@ -11678,6 +11704,7 @@
       if (foeSigReady(f) && !(f.def.sig.fx && f.def.sig.fx.strike) && foeSigUseful(f)) add({ id: "Signature", label: f.def.sig.name, kind: "sig", slot: "Free", text: f.def.sig.text }, function () { return foeSignature(f); });
       if (x.prayer && !f.once.prayer && !tt.pressed && !tt.struck) add({ id: "Prayer", label: "Prayer for Forgiveness", kind: "support", slot: "Whole turn", text: "Once a fight: +2 Flame and +1 Guard, and its turn ends." }, async function () { await foeOpen(f, tt); return "end"; });
       if (!tt.used["Guard Up"]) add({ id: "Guard Up", kind: "util", slot: "Action", text: "+2 Defense until its next turn." }, function () { foeGuardUp(f, tt); });
+      if (!tt.used.Hide && !S(f, "Concealed") && featU(f, "conceal")) add({ id: "Hide", kind: "util", slot: "Action", text: "Concealed: attacks against it from Short or further take a curse, until it attacks." }, function () { foeHide(f, tt); });
       if (!tt.used.Gather) add({ id: "Gather", kind: "util", slot: "Action", text: "+1 Flame." }, function () { foeGather(f, tt); });
       if (f.heldBy || f.holding) add({ id: "Break free", label: f.heldBy ? "Break free" : "Let go", kind: "util", slot: "Action", text: f.heldBy ? "Get out of the hold." : "Drop who it's holding." }, function () {
         var h = byId(f.heldBy || f.holding); tt.acts--;
@@ -12136,6 +12163,7 @@
     var hb = 0;
     while (alive(f) && !G.over && tt.acts > 0 && hb++ < 3) {
       await foeBeat();
+      if (!tt.used.Hide && worthHiding(f)) { foeHide(f, tt); continue; }
       var coming = enemies(f).filter(function (h) { return !h.down && band(f, h) > f.reach && band(f, h) <= f.reach + 2; });
       if (!pressed && !tt.used.Ready && coming.length) {
         coming.sort(function (a, b) { return attackWorth(f, b, f.pos, 1) - attackWorth(f, a, f.pos, 1); });
@@ -12274,7 +12302,7 @@
     return out.join("");
   }
   var STATUS = {
-    Blinded: "Can't see past Close; a curse on attacks", Concealed: "Attacks from Medium or further take a curse; ends when it attacks",
+    Blinded: "Can't see past Close; a curse on attacks", Concealed: "Attacks from Short or further take a curse; ends when it attacks",
     Dazed: "Only one action on its turn", Exposed: "The next Strike against it needs no Guard and ignores Scale", Overextended: "Charged in with a Rush: −2 Defense until its next turn", Guarded: "Guard Up: +2 Defense until its next turn", Ready: "Readied a Press: fires when its target comes within reach or attacks it",
     Hatred: "A curse on attacks that don't target the one it hates", Immobile: "Can't change band", Pacified: "A curse on Strikes and gambits",
     Poisoned: "1 damage at the start of each turn until it spends an action", Prone: "Attacks from Close get +1 boon; standing up uses the free move",
@@ -12288,7 +12316,7 @@
   var CURSE = " (roll a d6 and take it off the d20)";
   var STATUS_YOU = {
     Blinded: "You can't see past Close, and your Strikes, gambits and spells take a curse" + CURSE + ".",
-    Concealed: "Attacks on you from Medium or further take a curse" + CURSE + ". It ends when you attack.",
+    Concealed: "Attacks on you from Short or further take a curse" + CURSE + ". It ends when you attack.",
     Dazed: "You have only one action on your turn. Your free move still works.",
     Disarmed: "You've lost your weapon: none of its bonuses or tags, you only reach Close, and abilities that need it don't work. Spend an action on Recover weapon.",
     Exposed: "The next Strike against you needs no Guard and ignores Scale.",
@@ -12754,7 +12782,7 @@
     "Get Him!": "📣", "Make an Example": "💀", Shove: "✋", "Smashing Sweep": "🌀", Judgment: "⚖️", "Shield Wall": "🛡️",
     "Petal Shield": "🌸", "Blink Strike": "⚡", Haste: "💨", "Distance Cut": "🌙", "Blade of the Self": "🔪", "Shared Stillness": "🧘",
     "Knot of Distance": "➰", Hamstring: "🦵", Hide: "🌫️", "Mark Quarry": "🎯", "Shadow-Step": "👤", "Divided Self": "👥",
-    "Crew Press": "✊", "Crew Strike": "⚔️", Sprint: "🏃", Rush: "⏩", "Guard Up": "🔰", Ready: "⏳", Gather: "🕯️", Aim: "🏹", Load: "🔄", Circle: "🌀", Rescue: "🤝", Purge: "💧", "Break free": "⛓️", Signature: "🌟",
+    "Crew Press": "✊", "Crew Strike": "⚔️", Sprint: "🏃", Rush: "⏩", "Guard Up": "🔰", Ready: "⏳", Gather: "🕯️", Hide: "🌫️", Aim: "🏹", Load: "🔄", Circle: "🌀", Rescue: "🤝", Purge: "💧", "Break free": "⛓️", Signature: "🌟",
     Disarm: "🔓", Hook: "🪝", Pull: "🧲", "Recover weapon": "🗡", "Command Matter": "🪨", Draw: "🏹", Judge: "⚖️", "Ease the string": "🕊️", "Swap with double": "🪞", "Mending Press": "🤲", "By hand": "📜", "Gem form": "💎", "Lent skin": "💎", "The Worldstone Whole": "💠",
     "Change Form": "🔄", "Free Rush": "⏩", "Petal move": "🌸", "Hold back": "🕊️", Subdue: "🤚", "Release breath": "🌬️", "Pay in blood": "🩸", "Drop the curse": "⛓️",
     "Show form": "🔥", "Fly up": "🔼", "Fly down": "🔽", "Fold form": "🐚", Drink: "🍶", Eat: "🍗", "Light the fire": "🔥", "Put the fire out": "🧯", "The Great Palm": "🖐️", "Empty Palm Vanquishes the Wicked": "💥", "The First Palm": "🖐️", "Killing blow": "👐", "The Head Leaves the Body": "👐", "The Ancient Form": "👁️", "Yebn Bal Pura's Last Purity": "🧿",
