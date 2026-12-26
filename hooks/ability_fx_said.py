@@ -292,7 +292,6 @@ SAID = {
     "End one status or other ongoing effect on yourself": [me("clear")],
     "Your beast holds a foe at Close to it, which can't Sprint or Withdraw until the end of its next turn": [A(kind="gambit", reach=9, st=["Hamstrung"], **iff("tPet"))],
     "Push a foe at Close to your beast one band, in any direction you choose": [A(kind="gambit", reach=9, push=1, anyDir=1, **iff("tPet"))],
-    "At the start of a fight, set one Trap for free, anywhere within Medium": [trig("fightStart", "ask", ask="prepared")],
     "The target is Dazed and can't use interrupts": [A(kind="gambit", st=["Dazed"], noInt=1, reach=1)],
     "The target is Dazed and can't use interrupts, and it acts last next round": [A(kind="gambit", st=["Dazed"], noInt=1, last=1, reach=1)],
     "Feint costs you 1 less": NOTE,  # in the creator's Feint cost already
@@ -1244,16 +1243,16 @@ TALENTS = {
         "A clasher who loses to your hidden wager also loses 1 Flame": [tag("hiddenDrain")],
         "When a foe clashes with your hidden wager and loses, your Strike is a crit": [tag("hiddenCrit")]},
     "Trap": {
-        "It deals +Tier damage": [frider("Trap", on="trapFx", set={"dmg": "T"})],
+        "Set two traps at once": [tag("trapTwo")],
         "The foe is also Exposed": [frider("Trap", on="trapFx", st=["Exposed"])],
         "The foe is also Dazed": [frider("Trap", on="trapFx", st=["Dazed"])]},
-    "Prepared Ground": {
-        "Set two": [tag("prepTwo")],
-        "Your traps also catch flying foes": [tag("trapHigh")],
-        "Once a round, you can set a Trap for free": [tag("prepFree")]},
+    "Deadly Trap": {
+        "It deals +1 damage": [frider("Deadly Trap", on="trapFx", set={"plus": 1})],
+        "The foe is also knocked Prone": [frider("Deadly Trap", on="trapFx", st=["Prone"])],
+        "It hits every foe within Short of the trap too": [frider("Deadly Trap", on="trapFx", set={"wide": 1})]},
     "Drive the Prey": {
         "Push it two bands": [rider("Drive the Prey", push=1)],
-        "If it lands in one of your traps, the trap deals double damage": [tag("driveTrap")]},
+        "If the foe lands in one of your traps, the trap isn't used up": [tag("driveTrap")]},
     "Go for the Throat": {
         "Beast Strikes get +1 Edge": [P("edge", n=1, on="strike", **iff("petStrike"))],
         "When a Beast Strike drops a foe, your beast can move two bands again": [tag("petAgain")],

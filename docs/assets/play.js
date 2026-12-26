@@ -557,7 +557,6 @@
     "Fold Space": "Your free move can be a teleport, up to Medium.",
     "Move the Beast": "Free, once a turn. Your beast moves up to two bands.",
     "Beast Strike": "Your beast Strikes a foe at Close to it, wherever you are. It uses your numbers and your wager, and it's your Strike for the turn.",
-    "Free Trap": "Free, once a round, from Prepared Ground's mastery: set a Trap in a hex within Short.",
     "Quarry": "Name one foe as your Quarry. Changing it while it stands costs an action. When it falls, naming another is free.",
     "Lizard Skin": "Lizard trick. Become Concealed as a free action whenever no foe is at Close. First time: even with a foe at Close.",
     "Coated Edge": "Viper trick. Your Strikes that hit make the target Poisoned. First time: it also loses 2 Flame.",
@@ -611,8 +610,8 @@
       { d: { Def: 1, HP: 8, guard: 2, edge: 2, F: 3, vigmax: 2 }, abil: ["Slow Time", "Space Cut"], load: ["Slow Time", "Space Cut"], buys: "Wits 4, Grace 3. Rung 3: the shade swap is free once a round; Space Cut." }
     ],
     hunter: [
-      { d: { Def: 1, HP: 4, guard: 1, edge: 1, F: 1, vigmax: 1 }, abil: ["Prepared Ground", "Lizard Patience"], buys: "Grace 4. Rung 2: Prepared Ground. Node: Lizard Patience." },
-      { d: { Def: 1, HP: 8, guard: 2, edge: 2, F: 2, vigmax: 4 }, abil: ["Prepared Ground", "Lizard Patience", "Snarl", "Harry", "Only Shadows", "Antidote Habit"], load: ["Snarl"], buys: "Grace 4, Resolve 3. Rung 3: Snarl and Harry. Nodes: Lizard Patience, Only Shadows, Antidote Habit." }
+      { d: { Def: 1, HP: 4, guard: 1, edge: 1, F: 1, vigmax: 1 }, abil: ["Deadly Trap", "Lizard Patience"], load: ["Deadly Trap"], buys: "Grace 4. Rung 2: Deadly Trap. Node: Lizard Patience." },
+      { d: { Def: 1, HP: 8, guard: 2, edge: 2, F: 2, vigmax: 4 }, abil: ["Deadly Trap", "Lizard Patience", "Snarl", "Harry", "Only Shadows", "Antidote Habit"], load: ["Deadly Trap", "Snarl"], buys: "Grace 4, Resolve 3. Rung 3: Snarl and Harry. Nodes: Lizard Patience, Only Shadows, Antidote Habit." }
     ]
   };
   Object.keys(GROWN).forEach(function (k) {
@@ -7085,14 +7084,6 @@
         T().struck = true; T().acts--;
         await petBlow(u, t, function () { return doHeroStrike(u, t, o.wager, Object.assign({ label: "Beast Strike" }, o)); });
       } },
-    { id: "Free Trap", group: "free", show: function (u) { return !!u.gp && gtag(u, "prepFree"); },
-      avail: function (u) { return u.roundFlags.prepFree ? "once a round" : ""; },
-      run: async function (u) {
-        var z = u.ctrl === "me" && asks() ? await askTrap(u, 1, "Prepared Ground", trapSays(u)) : trapSpot(u, 1);
-        if (z === null) return;
-        u.roundFlags.prepFree = true;
-        layTrap(u, 1, z);
-      } },
     { id: "The Thirteenth School", group: "attack", show: function (u) { return !!u.has["The Thirteenth School"]; },
       avail: function (u, t) { return first(foeTarget(t, true), u.gonce.thirteenth ? "once a fight" : "", needAct(), strikeSlot(), u.F < 1 ? "no Flame" : "", t && band(u, t) > 0 ? canMove(u, true) : ""); },
       run: async function (u, t) {
@@ -9250,7 +9241,7 @@
   }
   // Before the first round, one question at a time: what only the player knows (is this your
   // turf, does this fight decide your geas), and turns taken early
-  var ASKS = ["turf", "geas", "fed", "blades", "partner", "arrow", "loose", "owes", "terms", "mount", "trap", "prepared"];
+  var ASKS = ["turf", "geas", "fed", "blades", "partner", "arrow", "loose", "owes", "terms", "mount", "trap"];
   async function gAsk(u, k, src, me, tok) {
     var yn = { geas: "Does this fight stand between " + u.name + " and the task of their geas?" }[k];
     var ask = function (body, opts) { return askModal(u, src, body, opts, opts.length > 4 ? "kp-mgrid" : ""); };
@@ -9319,14 +9310,6 @@
       if (me) at = (await ask("Where is " + nm(u) + "'s trap? The first foe to enter is Immobile until it spends an action, and takes " + clanHalf(u) + " damage.", tz.map(function (q) { return { label: q.name, text: bandName(dist(u.pos, q.i)) + " from " + u.name, v: q.i + 1 }; }))) - 1;
       if (G.token !== tok) return;
       setTrap(u, { r: 2 }, CLAN_TRAP, "Clan Trap", { dest: at });
-      return;
-    }
-    if (k === "prepared") { // Prepared Ground: a Trap for free, before anyone has moved
-      for (var pi = 0, pn = gtag(u, "prepTwo") ? 2 : 1; pi < pn; pi++) {
-        var pz = me ? await askTrap(u, 2, "Prepared Ground", "Where is " + nm(u) + "'s " + (pi ? "second trap" : "trap") + "? " + trapSays(u)) : trapSpot(u, 2);
-        if (G.token !== tok) return;
-        if (pz !== null) layTrap(u, 2, pz);
-      }
       return;
     }
     if (k === "partner") {
@@ -9669,9 +9652,13 @@
       } else if (x.x === "mark") {
         if (t && alive(t)) { u.gmark = { id: t.id, edge: x.edge }; (x.st || []).forEach(function (st) { setStatus(t, st, 99, u); }); log("pc", nm(u) + " names " + nm(t) + ": +" + x.edge + " Edge on Strikes against it until it falls (" + esc(name) + ")."); }
       } else if (x.x === "trap") {
-        if (name === "Trap") {
+        if (HUNTER_TRAPS.indexOf(name) >= 0) {
           var tz1 = o.dest !== undefined ? o.dest : trapSpot(u, x.r);
-          if (tz1 !== null) layTrap(u, x.r, tz1);
+          if (tz1 !== null) layTrap(u, name, x.r, tz1);
+          if (name === "Trap" && gtag(u, "trapTwo")) { // the talent: a second one in the same action
+            var tz2 = me ? await askTrap(u, x.r, "Trap", "Where does the second trap go?") : trapSpot(u, x.r);
+            if (tz2 !== null) layTrap(u, name, x.r, tz2);
+          }
         } else setTrap(u, x, fx.filter(function (y) { return y.x === "trapFx"; })[0], name, o);
       } else if (x.x === "terrain") {
         var tfx = fx.filter(function (y) { return y.x === "terrainFx"; })[0];
@@ -9821,8 +9808,6 @@
 
   // zones within r of u, for an ability aimed at a band
   function zonesIn(u, r) { return ZS().filter(function (z) { return dist(u.pos, z.i) <= r; }).map(function (z) { return z.i; }); }
-  // Prepared Ground's Talent B: their traps catch what flies over them too
-  function trapsHigh(u) { return !!u.gp && gtag(u, "trapHigh"); }
   function trapsOf(u) { return (G.traps || []).filter(function (tr) { return tr.by === u.id && !tr.arrow && !tr.boom; }); }
   // where the computer sets a trap: where the nearest foe will come in (its
   // next step toward us), or the zone it stands in for a trap that also
@@ -9835,10 +9820,9 @@
     var st = toward(f, u).to, best = dist(u.pos, st) <= x.r ? st : u.pos;
     return best;
   }
-  // The Hunter's Trap (and Prepared Ground, which sets one for free): what it does, with its talents
-  function trapFx(u) { return gfx(u, "Trap").filter(function (y) { return y.x === "trapFx"; })[0]; }
-  function trapSays(u) { return "The first foe to enter is " + trapFx(u).st.join(", ").replace(/, ([^,]*)$/, " and $1") + (trapFx(u).dmg ? " and takes " + gv(trapFx(u).dmg, u) + " damage, less Armor" : "") + "."; }
-  function layTrap(u, r, z) { setTrap(u, { r: r }, trapFx(u), "Trap", { dest: z }); }
+  // The Hunter's two kinds of trap: what each does, with its talents
+  var HUNTER_TRAPS = ["Trap", "Deadly Trap"];
+  function layTrap(u, name, r, z) { setTrap(u, { r: r }, gfx(u, name).filter(function (y) { return y.x === "trapFx"; })[0], name, { dest: z }); }
   // the hexes within r that don't hold one of their traps yet
   function trapFree(u, r) { return zonesIn(u, r).filter(function (z) { return !trapsOf(u).some(function (q) { return q.z === z && !q.line; }); }); }
   function askTrap(u, r, title, body) {
@@ -9849,7 +9833,7 @@
   // where the computer lays one: in the next step of whichever foe is nearest,
   // toward whoever it's closest to; failing that, beside it
   function trapSpot(u, r) {
-    var free = trapFree(u, r), fs = enemies(u).filter(function (f) { return !alt(f) || trapsHigh(u); });
+    var free = trapFree(u, r), fs = enemies(u).filter(function (f) { return !alt(f); });
     fs.sort(function (a, b) { return dist(u.pos, a.pos) - dist(u.pos, b.pos); });
     var ways = fs.map(function (f) { var h = nearestFoe(f); return h && dist(f.pos, h.pos) > 0 ? toward(f, h).to : undefined; });
     var way = ways.filter(function (z) { return z !== undefined && free.indexOf(z) >= 0; })[0];
@@ -9890,7 +9874,7 @@
   function setTrap(u, x, fx2, name, o) {
     var y = Object.assign({}, x, fx2 || {});
     var z = o.dest !== undefined && dist(u.pos, o.dest) <= x.r ? o.dest : trapZone(u, x, fx2);
-    var tr = { by: u.id, z: z, name: name, line: !!y.line, st: y.st || [], dmg: y.dmg || 0, leave: !!y.leave, hold: !!y.hold, stop: !!y.stop, every: !!y.every, till: !!y.till, across: !!y.across, own: name === "Trap" };
+    var tr = { by: u.id, z: z, name: name, line: !!y.line, st: y.st || [], dmg: y.dmg || 0, leave: !!y.leave, hold: !!y.hold, stop: !!y.stop, every: !!y.every, till: !!y.till, across: !!y.across, own: HUNTER_TRAPS.indexOf(name) >= 0, plus: y.plus || 0, wide: !!y.wide };
     if (tr.own) G.traps = (G.traps || []).filter(function (q) { return !(q.own && q.by === u.id && q.z === z); }); // one of theirs to a hex
     G.traps = (G.traps || []).filter(function (q) { return !(q.by === u.id && q.name === name && q.line); });
     var max = 1 + (u.gp ? Math.max(0, gsum(u, "traps", null, null, {}).n - 1) : 0), mine = trapsOf(u).filter(function (q) { return !q.line && !q.own; });
@@ -9909,13 +9893,17 @@
       if (tr.z !== z && !(tr.leave && tr.z === from)) return;
       // Nowhere to Hide: the arrow comes down (settleScars looses it, once the move is done)
       if (tr.arrow) { G.traps.splice(G.traps.indexOf(tr), 1); G.falling = (G.falling || []).concat([{ by: tr.by, id: u.id }]); return; }
-      if (alt(u) && (tr.line || !trapsHigh(by))) return; // it flies over what's on the ground
+      if (alt(u)) return; // it flies over what's on the ground
       log("pc", nm(u) + (tr.line ? " crosses " + nm(by) + "'s line" : " springs " + nm(by) + "'s trap") + " (" + esc(tr.name) + ").");
-      if (!tr.every) G.traps.splice(G.traps.indexOf(tr), 1);
+      var kept = tr.own && G.drive && G.drive.by === tr.by && G.drive.id === u.id && gtag(by, "driveTrap");
+      if (kept) log("pc", nm(by) + " drove it there: the trap is still set (Drive the Prey).");
+      else if (!tr.every) G.traps.splice(G.traps.indexOf(tr), 1);
       if (tr.boom) { BAG.boom(tr); return; }
-      var drove = tr.own && G.drive && G.drive.by === tr.by && G.drive.id === u.id && gtag(by, "driveTrap");
-      if (drove && tr.dmg) log("pc", nm(by) + " drove it there: the trap deals double damage (Drive the Prey).");
-      if (tr.dmg) damage(u, tr.own ? Math.max(0, gv(tr.dmg, by) * (drove ? 2 : 1) - armorOf(u)) : gv(tr.dmg, by), by);
+      var hurt = gv(tr.dmg, by) + (tr.plus || 0);
+      if (tr.dmg) damage(u, tr.own ? Math.max(0, hurt - armorOf(u)) : hurt, by, tr.wide ? { area: true } : null);
+      if (tr.wide) enemies(by).filter(function (f) { return f !== u && cellBand(z, 0, f, alt(f)) <= 1; }).forEach(function (f) { // Deadly Trap, mastered
+        log("pc", nm(f) + " is caught in it too (" + esc(tr.name) + ")."); damage(f, Math.max(0, hurt - armorOf(f)), by, { area: true });
+      });
       if (!alive(u)) return;
       tr.st.forEach(function (st) {
         setStatus(u, st, tr.hold ? 99 : 1, by);
@@ -10658,7 +10646,6 @@
   async function aiFree(u, t) {
     if (!u.gp || !u.gp.length || !alive(u) || !t || !alive(t)) return;
     await aiClan(u, t);
-    if (gtag(u, "prepFree")) await aiDo(u, "Free Trap", t);
     if (petOf(u) && petBest(u, t) !== null) await aiDo(u, "Move the Beast", t);
     if (!alive(u) || !alive(t)) return;
     if (!T().moved && band(u, t) === 0 && !spunBands(u)) await aiDo(u, "Circle", t);
@@ -10781,7 +10768,7 @@
         if (x.ignoreGuard && await aiDo(u, "Strike", t, { wager: Math.max(1, u.F) })) continue;
       }
       // drive a foe into a trap or a hazard when the Flame won't make a Strike
-      if (!T().struck && petAt(u, t) && u.F < Math.max(1, g) && u.gacts && u.gacts.indexOf("Drive the Prey") >= 0 && !S(t, "Immobile") && (!alt(t) || trapsHigh(u)) && driveBest(u, t, gatk(u, "Drive the Prey", t).push).v >= 5 && await aiDo(u, ownId("Drive the Prey"), t)) continue;
+      if (!T().struck && petAt(u, t) && u.F < Math.max(1, g) && u.gacts && u.gacts.indexOf("Drive the Prey") >= 0 && !S(t, "Immobile") && !alt(t) && driveBest(u, t, gatk(u, "Drive the Prey", t).push).v >= 5 && await aiDo(u, ownId("Drive the Prey"), t)) continue;
       if (!T().struck && petAt(u, t) && !S(t, "Hamstrung") && !S(t, "Immobile") && t.reach === 0 && dist(u.pos, t.pos) >= 2 && await aiDo(u, ownId("Bring It Down"), t)) continue;
       if (!T().struck && u.tpl === "white" && u.F >= 3 && await aiDo(u, "Slow Time", t)) continue;
       if (!T().struck && u.tpl === "white" && u.F >= 3 && await aiDo(u, "Shared Stillness", t)) continue;
@@ -12827,7 +12814,7 @@
         '<svg class="kp-hexo" viewBox="0 0 100 100" preserveAspectRatio="none"><polygon class="kp-hexp" points="' + hexIn + '">' + (reach ? "<title>" + esc(reach) + "</title>" : "") + "</polygon></svg>" +
         (pp ? '<span class="kp-aoetag">' + esc(pp.tag) + "</span>" : "") +
         '<div class="kp-colh"><span class="kp-zn">' + esc(z.name) + "</span>" + (lab ? '<span class="kp-zr">' + esc(lab) + "</span>" : "") + chips +
-        traps.map(function (tr) { return '<span class="kp-feat kp-f-trap kp-fi" title="' + esc(byId(tr.by).name + "'s " + (tr.line ? "line" : "trap") + " (" + tr.name + ")" + (tr.line ? ": a foe that crosses or attacks across it is hurt and stopped" : ": springs on the first foe to " + (tr.leave ? "enter or leave" : "enter"))) + '">' + (tr.line ? "┅" : "⌖") + "</span>"; }).join("") + 
+        traps.map(function (tr) { return '<span class="kp-feat kp-f-trap kp-fi" title="' + esc(byId(tr.by).name + "'s " + (tr.line ? "line" : "trap") + " (" + tr.name + ")" + (tr.line ? ": a foe that crosses or attacks across it is hurt and stopped" : (tr.own ? ", hidden from foes" : "") + ": springs on the first foe to " + (tr.leave ? "enter or leave" : "enter"))) + '">' + (tr.line ? "┅" : "⌖") + "</span>"; }).join("") + 
         heroes().filter(function (b) { return alive(b) && b.has && b.has.Turf && onTurf({ pos: c }, b); }).map(function (b) { return '<span class="kp-feat kp-fi" title="' + esc(b.name + "'s turf (Turf)") + '">⚑</span>'; }).join("") + "</div>" +
         (mi ? '<span class="kp-mv' + (mi.cost === "Move" ? " kp-mv-plain" : "") + '"><b>' + esc(mi.cost) + "</b>" + mi.notes.map(function (n) { return "<i>" + n + "</i>"; }).join("") + "</span>" : "") +
         '<div class="kp-dzt">' +
@@ -12986,7 +12973,7 @@
     Disarm: "🔓", Hook: "🪝", Pull: "🧲", "Recover weapon": "🗡", "Command Matter": "🪨", Draw: "🏹", Judge: "⚖️", "Ease the string": "🕊️", "Swap with double": "🪞", "Mending Press": "🤲", "By hand": "📜", "Gem form": "💎", "Lent skin": "💎", "The Worldstone Whole": "💠",
     "Change Form": "🔄", "Free Rush": "⏩", "Petal move": "🌸", "Hold back": "🕊️", Subdue: "🤚", "Release breath": "🌬️", "Pay in blood": "🩸", "Drop the curse": "⛓️",
     "Show form": "🔥", "Fly up": "🔼", "Fly down": "🔽", "Fold form": "🐚", Drink: "🍶", Eat: "🍗", "Light the fire": "🔥", "Put the fire out": "🧯", "The Great Palm": "🖐️", "Empty Palm Vanquishes the Wicked": "💥", "The First Palm": "🖐️", "Killing blow": "👐", "The Head Leaves the Body": "👐", "The Ancient Form": "👁️", "Yebn Bal Pura's Last Purity": "🧿",
-    Glide: "🦇", "Put Out the Lights": "🌑", "Throw a Voice": "🦊", "The Dead Call": "👻", "Clan Trap": "🦂", Trap: "🪤", "Free Trap": "🪤", "Move the Beast": "🐾", "Beast Strike": "🐺", "Drive the Prey": "🐺", "The Thirteenth School": "🗡️"
+    Glide: "🦇", "Put Out the Lights": "🌑", "Throw a Voice": "🦊", "The Dead Call": "👻", "Clan Trap": "🦂", Trap: "🪤", "Deadly Trap": "🪤", "Move the Beast": "🐾", "Beast Strike": "🐺", "Drive the Prey": "🐺", "The Thirteenth School": "🗡️"
   };
   var KICON = { attack: "⚔️", gambit: "🎲", support: "✚", move: "👣", util: "⚙️", sig: "✦" };
   function iconOf(a) { return ICONS[a.id] || KICON[kindOf(a)] || "•"; }

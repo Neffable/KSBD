@@ -197,9 +197,9 @@ A trapper who hunts with a beast.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
-| **Trap** | Active · Action | Set an immobilising trap in a hex within Short. The first foe to enter is Immobile. | It deals +Tier damage | The foe is also Exposed | The foe is also Dazed |
-| **Prepared Ground** | Passive | At the start of a fight, set one *Trap* for free, anywhere within Medium. | Set two | Your traps also catch flying foes | Once a round, you can set a *Trap* for free |
-| **Drive the Prey** | Gambit (2 Flame) | Push a foe at Close to your beast one band, in any direction you choose. | Push it two bands | Drive the Prey costs 1 Flame | If it lands in one of your traps, the trap deals double damage |
+| **Trap** | Active · Action | Set a hidden, immobilising trap in a hex within Short. The first foe to enter is Immobile. | Set two traps at once | The foe is also Exposed | The foe is also Dazed |
+| **Deadly Trap** | Active · Action | Set a hidden, deadly trap in a hex within Short. The first foe to enter takes damage equal to twice your Tier. | It deals +1 damage | The foe is also knocked Prone | It hits every foe within Short of the trap too |
+| **Drive the Prey** | Gambit (2 Flame) | Push a foe at Close to your beast one band, in any direction you choose. | Push it two bands | Drive the Prey costs 1 Flame | If the foe lands in one of your traps, the trap isn't used up |
 | **Pack Tactics** | Passive (from rung 2) | Your own Strikes get +1 Edge against foes at Close to your beast. | Those Strikes also get +1 to hit | You get +1 Defense against those foes | +2 Edge instead |
 | **Snarl** | Active · Press (from rung 2) | You and your beast each Press a foe at Close to it, and you gain the Flame from both. | Your beast's Press lowers Guard by 1 more | Your beast can Press a different foe at Close to it | The foe your beast Presses also takes a curse on its next attack |
 | **Bring It Down** | Gambit (2 Flame) | Your beast holds a foe at Close to it, which can't Sprint or Withdraw until the end of its next turn. | It's also Exposed | Bring It Down costs 1 Flame | It's also knocked Prone |

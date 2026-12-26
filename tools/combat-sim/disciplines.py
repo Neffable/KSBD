@@ -51,7 +51,7 @@ def discipline_names():
 
 NAMES = discipline_names()
 # abilities since taken off a list, so that the TUNE settings for the old text still move with their Discipline
-NAMES['The Hunter'] |= {'Unseen Blade', 'Unseen', "Hunter's Patience", 'Pack', 'Two Marks', 'Quarry', 'Deep Mark', 'Next Trail'}
+NAMES['The Hunter'] |= {'Unseen Blade', 'Unseen', "Hunter's Patience", 'Pack', 'Two Marks', 'Quarry', 'Deep Mark', 'Next Trail', 'Prepared Ground'}
 
 
 def own(f, disc):
