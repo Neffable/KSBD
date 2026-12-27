@@ -8,6 +8,8 @@ version, in both parties, so the rest of the party and the foes stay the same an
 win rate is down to the Discipline. An Art character's spells come from their Discipline's
 colour, so for Art only the attributes and gear stay.
 
+For win rates against the 75% target use winrates.py, which plays every mix of teammates.
+
 `pairs` runs the older test for the eight Disciplines that have characters of their own in
 table.py: swap one party's character for the other party's character of the same Path, whole
 build (`pairs`) or keeping the tree (`pairs same-tree`).
