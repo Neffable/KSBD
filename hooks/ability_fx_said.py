@@ -178,6 +178,7 @@ SAID = {
     "Each is Immobile until the end of its next turn": [P("foes", r=2, st=["Immobile"], pre=1)],
     # A Peregrine bell
     "Your free move ignores Difficult ground": [P("nodiff", n=1)],
+    "Once a round, when a foe at Close to you moves away, you can move with it and stay at Close": [tag("headlong")],
     "Withdrawing from a foe at Close costs your free move, not an action": [P("freeWithdraw", n=1)],
     # A shard of the listening skull
     "Name your geas, one task": [trig("fightStart", "ask", ask="geas")],
@@ -1045,25 +1046,25 @@ TALENTS = {
         "You also clear one status from yourself": [irider("Grit Teeth", do=[dict(e="clearSelf")])],
         "Halve the damage instead, if that takes off more": [irider("Grit Teeth", setDo={"cut": {"orHalf": 1}})]},
     "Blood for Blood": {
-        "You also get +1 Defense while bloodied": [P("def", n=1, **iff("bloodied"))],
-        "You can't be knocked Prone while bloodied": [P("immune", st=["Prone"], **iff("bloodied"))],
+        "You also get +1 Guard while bloodied": [P("guard", n=1, **iff("bloodied"))],
+        "You can't be Prone while bloodied": [P("immune", st=["Prone"], **iff("bloodied"))],
         "Each bonus becomes +2": [prider("Blood for Blood", set={"n": 2})]},
     "Belligerent Oath": {
         "Once a fight, move the oath to a new foe at no cost": [frider("Belligerent Oath", freeOnce=1, moved=1)],
         "Gain 2 Flame when the named foe falls": [trig("drop", "flame", 2, **iff("tNamed"))],
-        "The named foe is also Vulnerable while the oath lasts": [frider("Belligerent Oath", on="mark", set={"st": ["Vulnerable"]})]},
+        "The named foe is also Vulnerable to you while the oath lasts": [frider("Belligerent Oath", on="mark", set={"vuln": 1})]},
     "Shrug It Off": {
-        "Use it twice a fight": [prider("Shrug It Off", set={"times": 2})],
-        "That status can't be put on you again until the end of the next round": [prider("Shrug It Off", set={"hold": 1})],
-        "You also can't be Dazed": [P("immune", st=["Dazed"])]},
+        "You also gain vigor equal to your Tier": [trig("bloodied", "vig", "T", again=1)],
+        "Those statuses can't be put on you again until the end of the next round": [prider("Shrug It Off", set={"hold": 1})],
+        "You can't be Dazed or Stunned while bloodied": [P("immune", st=["Dazed", "Stunned"], **iff("bloodied"))]},
     "Headlong": {
-        "Your free move covers two bands when it takes you toward a foe": [P("freeMove", n=2)],
-        "Withdraw never costs you an action": [P("freeWithdraw", n=1)],
-        "You can't be made Immobile": [P("immune", st=["Immobile"])]},
+        "Your next Strike against that foe gets +1 boon": [tag("headBoon")],
+        "You can also follow a foe that teleports, up to two bands": [tag("headPort")],
+        "When you catch up with a foe this way, Press it for free": [tag("headPress")]},
     "Knight's Fury": {
         "The second Press lowers Guard by 1 more": [rider("Knight's Fury", guard2=1)],
         "The two Presses can target different foes": [rider("Knight's Fury", spread=1)],
-        "After the two Presses, make a Strike as part of the same action": [rider("Knight's Fury", then={})]},
+        "While you're bloodied, make three Presses instead": [rider("Knight's Fury", set={"n": 3}, **iff("bloodied"))]},
     "Plant the Staff": {
         "You take only half its damage": [irider("Plant the Staff", do=[dict(e="half")])],
         "It also works for allies within Short: move to Close with them first": [irider("Plant the Staff", set={"r": 1, "goto": 1})]},

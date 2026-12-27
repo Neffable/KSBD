@@ -251,7 +251,7 @@ def once_of(s):
 
 # What play.js can apply (keep in step with the engine there). A sentence that
 # reads as something outside these lists counts as not read.
-FX_OK = {"edge", "dmg", "boon", "hit", "pierce", "ignGuard", "ignScale", "ignCover", "reach", "def", "armor", "immune",
+FX_OK = {"edge", "dmg", "boon", "hit", "pierce", "ignGuard", "ignScale", "ignCover", "reach", "def", "armor", "guard", "immune",
          "clash", "startF", "startHalo", "trig", "onhit", "push", "mult", "curseIn", "rider", "stat", "high", "nodiff", "flies",
          "freeWithdraw", "noClashLower", "noIntVs", "give", "self", "foe", "foes", "mark", "noInt", "int", "nocrit", "steal", "sunder", "aura", "fullArea", "artResist", "divided", "command",
          "trap", "trapFx", "terrain", "terrainFx", "summon", "traps", "breakFeat", "breakHaz", "hazPush", "hazPushSet", "pushCrash",
@@ -766,7 +766,7 @@ ACTIONS = [
     (r"(?:spray your drink in the face of )?a foe (?:at Close|within (Short|Medium))(?:(?: meets the stillness of the Worldstone)?: it's| is| it's) " + STLIST,
      lambda m: dict(x="foe", r=BAND[m.group(1)] if m.group(1) else 0, st=stlist(m.group(2)))),
     (r"spit it at a foe within (Short|Medium): it's " + STLIST, lambda m: dict(x="foe", r=BAND[m.group(1)], st=stlist(m.group(2)))),
-    (r"Name a foe: your Strikes against it get \+(\d) damage until it falls", lambda m: dict(x="mark", edge=int(m.group(1)))),
+    (r"Name a foe: until it falls, your Strikes against it get \+(\d) damage, and your Strikes against other foes get -(\d) damage", lambda m: dict(x="mark", edge=int(m.group(1)), other=int(m.group(2)))),
     (r"take a full extra turn(?:\. Foes can't use interrupts during it)?", lambda m: dict(x="self", what="extraTurn", n=1)),
     (r"Foes can't use interrupts during it", lambda m: dict(x="self", what="noop", n=0)),
     (r"An ally within Short takes (?:one|an extra) action now", lambda m: dict(x="give", what="act", n=1, who="ally", r=1)),
@@ -916,6 +916,7 @@ PASSIVES = [
     (r"When you win a clash of wills?, gain (\d) (Flame|Halo)", lambda m: P("trig", on="clashWin", what=m.group(2).lower(), n=int(m.group(1)))),
     (r"When you roll a 1-5 on an attack, gain 1 Flame", lambda m: P("trig", on="lowRoll", what="flame", n=1)),
     (r"At the start of your turn, one ally at Close gains (\d) Flame", lambda m: P("trig", on="turn", what="allyFlame", n=int(m.group(1)))),
+    (r"When you become bloodied, end every status on yourself", lambda m: P("trig", on="bloodied", what="clear", n=1, all=1, again=1)),
     (r"(?:at the start of your turn, )?clear one status from yourself", lambda m: P("trig", on="turn", what="clear", n=1)),
     (r"(Bladed|Unarmed) attacks deal (\d) less damage to you", lambda m: P("dr", n=int(m.group(2)), tag=m.group(1))),
     (r"(?:Attacks against you|Foes with Hatred of you|Foes you've made Exposed this fight) take a curse(?: on (?:Strikes|attacks) against you)?",
@@ -946,7 +947,6 @@ PASSIVES = [
     (r"A clash of wills that would be a stand-off is a win for you", lambda m: tag("tieWins")),
     (r"\+(\d) to clashes of wills against anyone with more Flame than you", lambda m: P("clash", n=int(m.group(1)), **iff("moreFlame"))),
     (r"You ignore hazards and push effects", lambda m: [P("immune", st=["push"]), P("nohaz", n=1)]),
-    (r"Foes must spend 2 actions to Withdraw from you", lambda m: tag("sticky")),
     (r"(?:Your free move ignores Withdraw|Withdraw never costs you an action|Free move doesn't trigger Withdraw)", lambda m: P("freeWithdraw", n=1)),
     (r"\+(\d) HP per Tier|\+(\d) Guard|\+(\d) Armor", lambda m: P("stat", n=0)),  # in the creator's numbers already
     (r"(?:[Dd]ifficult features(?: and hazards of the ground)? never slow you|in combat, you can't be slowed|Your free move ignores difficult features|Every move you make ignores difficult features: .+)",

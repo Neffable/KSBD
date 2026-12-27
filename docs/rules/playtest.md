@@ -1906,13 +1906,17 @@ A Feint used to take your Strike for the turn, so on your own you could open a f
 | *Fed by Wounds* | 2 Flame when a Strike damages you, 3 Flame and 1 Halo from rung 2 | +Tier damage on your Strikes while you're bloodied |
 | *Battle Trance* | +2 damage, then +3 from rung 3 and +1 more with a Wound | +2 damage, at every Tier |
 | *Heaven-Reaching Blow* | Dazed every foe of a lower Tier if it defeated its target | Only the Strike |
-| *Blood for Blood*, talent B | +1 damage while bloodied | You can't be knocked Prone while bloodied |
+| *Blood for Blood*, talent A | +1 Defense while bloodied | +1 Guard while bloodied |
+| *Blood for Blood*, talent B | +1 damage while bloodied | You can't be Prone while bloodied |
 | *Bloody Charge* | Rush, then Strike the same foe with +1 damage, wagering your Tier + 2 at most unless bloodied | Take your Tier in damage, then move up to one band and Strike for that much extra |
 | *Bloody Charge*, talent A | The Rush moves one extra band | Move up to two bands |
 | *Bloody Charge*, talent B | +2 damage if you're bloodied | +1 boon on the Strike if you're bloodied |
 | *Roar* | 1 Flame, foes within Short. Talent A: no Flame. Talent B: allies within Short gain 1 vigor each. Mastery: foes of a lower Tier are also Dazed | 2 Flame, foes at Close. Talent A: 1 Flame. Talent B: foes within Short. Mastery: foes affected also have −1 Guard |
 | *Grit Teeth* | 1 Flame, none with talent A | 2 Flame, 1 with talent A |
-| *Headlong* | Withdraw never costs you an action. Talent A: foes must spend 2 actions to Withdraw from you | The two have changed places |
+| *Belligerent Oath* | 1 Flame, or none with a talent. +2 damage on Strikes against the named foe. Mastery: it's Vulnerable | 2 Flame, or 1 with talent A. The same +2, and −1 damage on Strikes against other foes. Mastery: it's Vulnerable to you |
+| *Shrug It Off* | Once a fight, end a status on yourself at the start of your turn | When you become bloodied, end every status on yourself |
+| *Headlong* | Withdraw never costs you an action. Talent A: foes must spend 2 actions to Withdraw from you | Once a round, follow a foe at Close that moves away |
+| *Knight's Fury*, mastery | A Strike after the two Presses, in the same action | Three Presses instead of two while bloodied |
 
 The win rates haven't been measured yet, because more changes are coming. Every result on this page with a Belligerent Knight in the party is from before this. `TUNE=knight=flame,charge=rush` in `table.py` plays the old rules.
 
