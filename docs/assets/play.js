@@ -711,6 +711,8 @@
     s = s.replace("Name a foe: your Strikes against it get +2 damage until it falls.", "Name a foe: until it falls, your Strikes against it get +2 damage, and your Strikes against other foes get −1 damage.").replace("The named foe is also Vulnerable while the oath lasts", "The named foe is also Vulnerable to you while the oath lasts");
     var shrug = "Once a fight, end a status on yourself at the start of your turn."; // Shrug It Off, all of it
     if (s.indexOf(shrug) === 0) s = s.replace(shrug, "When you become bloodied, end every status on yourself.").replace("Use it twice a fight", "You also gain vigor equal to your Tier").replace(/Gain 1 Flame each time you use it|That status can't be put on you again until the end of the next round/, "Those statuses can't be put on you again until the end of the next round").replace("You also can't be Dazed", "You can't be Dazed or Stunned while bloodied");
+    // Headlong, all of it, in either older order
+    if (/^(Withdraw never costs you an action|Foes must spend 2 actions to Withdraw from you)\./.test(s)) s = s.replace(/^[^.]*\./, "Once a round, when a foe at Close to you moves away, you can move with it and stay at Close.").replace(/Foes must spend 2 actions to Withdraw from you|Withdraw never costs you an action/, "Your next Strike against that foe gets +1 boon").replace("Your free move covers two bands when it takes you toward a foe", "You can also follow a foe that teleports, up to two bands").replace("You can't be made Immobile", "When you catch up with a foe this way, Press it for free");
     // Roar: Talent B now says Short, and the mastery lowers Guard
     if (/^Every foe within Short gains Hatred of you/.test(s)) s = s.replace("within Short", "at Close").replace(/Allies within Short gain 1 vigor each|Roar reaches foes within Medium/, "Roar reaches foes within Short").replace("Foes of a lower Tier are also Dazed", "Foes affected also have −1 Guard");
     return s.replace(/When a Strike damages you, gain 2 Flame\.( Gain 3 Flame instead, and 1 Halo\.)?|While you're bloodied, your Strikes get \+2 damage\./, "While you're bloodied, your Strikes get +Tier damage.")
@@ -719,8 +721,7 @@
       // Bloody Charge, both older versions
       .replace(/Rush, then Strike the same foe with \+1 damage\.( The Strike's wager can't exceed your Tier \+ 2, unless you're bloodied\.)?|As one action, Rush one band toward a foe, with no Press, and Strike it\. Before the Strike, .*? deals that much extra\./, "Take damage equal to your Tier, ignoring Armor. Then move up to one band toward a foe and Strike it for that much extra damage.")
       .replace(/The Rush moves one extra band|Move up to two bands toward the foe instead of Rushing, so you aren't Overextended/, "Move up to two bands instead")
-      // Headlong's main effect and its first talent changed places
-      .replace(/^Withdraw never costs you an action\.(.*?)(Foes must spend 2 actions to Withdraw from you|$)/, function (m, mid, tal) { return "Foes must spend 2 actions to Withdraw from you." + mid + (tal ? "Withdraw never costs you an action" : ""); });
+      .replace("After the two Presses, make a Strike as part of the same action", "While you're bloodied, make three Presses instead");
   }
   function plainWords(x) {
     if (typeof x === "string") return rulesNow(plainDamage(x));
@@ -2069,6 +2070,7 @@
     if (o.art && a.gp && t.T > a.T && gflag(a, "artResist")) { c += t.T - a.T; why.push("resists the Art (Voice of Command)"); }
     if (o.art && a.origin === "Human") { b++; why.push("Strong Will"); }
     if (kind === "strike" && hunterOf(t) && petAt(t, a) && haloLit(t, 3)) { c++; why.push("Who Hunts Who?"); }
+    if (kind === "strike" && a.headOn === t.id) { b++; why.push("Headlong"); if (!o.preview) a.headOn = null; }
     if (kind === "strike" && a.has && a.has["Read the Line"] && a.readOn && a.readOn[t.id]) { b++; why.push("Read the Line"); if (!o.preview) delete a.readOn[t.id]; }
     if (a.side === "foe" && swarmed(a)) { c += swarmed(a, "swarm2") ? 2 : 1; why.push("Swarm"); }
     if (a.side === "foe" && a.guilty && t.side === "pc" && wallsOf().some(function (w) { return w.T >= 2 && w !== t; })) { c++; why.push("Guilty (Tenets)"); }
@@ -2331,6 +2333,7 @@
       var bt = G.bites.shift(), bh = byId(bt.by), bq = byId(bt.id);
       if (alive(bh) && alive(bq)) await trapBite(bh, bq);
     }
+    while (G.gone && G.gone.length && !G.over) { var gn = G.gone.shift(); if (byId(gn.id)) await headlong(byId(gn.id), gn.from, true); } // foes that teleported
     await gLastActs();
     for (var si = 0, sl = G.units.filter(function (u) { return u.slipAsk; }); si < sl.length; si++) { sl[si].slipAsk = false; if (canAnswer(sl[si])) await gmSlip(sl[si]); }
     var hs = G.units.filter(function (u) { return u.scarAsk && !u.down && !u.gone; });
@@ -3918,6 +3921,29 @@
       else await gIntAlso(p, c, x, a, t, []);
     }
   }
+  // Headlong: a foe that was at Close has moved, by itself, from from0. Once a round the Knight goes with it, for as
+  // far as it gets this turn. It isn't an interrupt, their free move or a Withdraw, and Difficult ground doesn't slow it
+  async function headlong(u, from0, tp) {
+    if (!alive(u) || u.side !== "foe") return;
+    var on = sideOf("pc").filter(function (p) { return alive(p) && gtag(p, "headlong"); }), no = G.turn ? G.turn.no : 0;
+    for (var i = 0; i < on.length && alive(u) && !G.over; i++) {
+      var p = on[i], more = !!p.headRun && p.headRun.id === u.id && p.headRun.no === no;
+      if (cellBand(from0.c, 0, p, from0.alt) > 0 || band(u, p) === 0 || !more && p.roundFlags.headlong) continue;
+      if (tp && (!gtag(p, "headPort") || dist(from0.c, u.pos) > 2)) continue;
+      if (canMove(p, false, true) || S(p, "Prone") || S(p, "Stunned") || alt(u) && !flies(p)) continue;
+      var hz = !alt(u) && feat(u.pos, 0, "hazard", p), go = !hz;
+      if (p.ctrl === "me" && asks() && (hz || !more)) go = await askModal(p, "Headlong", nm(u) + (tp ? " teleports" : " moves") + " away from " + nm(p) + ", to " + esc(ZS()[u.pos].name) + (hz ? ", which is a hazard (" + esc(hz.name) + ")" : "") + ".",
+        [{ label: "Go with it", text: "Stay at Close. This doesn't use your free move or your interrupt.", v: true }, { label: "Stay here", v: false }]);
+      if (!go || !alive(p) || !alive(u)) continue;
+      p.roundFlags.headlong = 1; p.headRun = { id: u.id, no: no };
+      setCell(p, u.pos); if (alt(u)) p.alt = alt(u); else delete p.alt;
+      p.stillN = 0;
+      if (p.holding && p.holding !== u.id) { var h = byId(p.holding); if (h) releaseHold(h); }
+      log("pc", nm(p) + " goes with " + nm(u) + " and stays at Close (Headlong).");
+      if (gtag(p, "headBoon")) p.headOn = u.id;
+      if (!more && gtag(p, "headPress")) await press(p, u, { label: "Headlong", noReact: true });
+    }
+  }
   // a foe moved one step (from zone `from0`): Parting Cut, Run It Down, Pin...
   async function gIntMove(u, from0, leaving, how) {
     if (!alive(u) || u.side !== "foe" || !sideOf("pc").some(function (p) { return p.gints && p.gints.length || p.drawN; })) return;
@@ -5052,6 +5078,7 @@
       }
     }
     await gIntMove(u, from0, leaving, how);
+    await headlong(u, from0, teleport);
     if (u.side === "pc" && alive(u)) await foeWatch(u, from0);
     // let the computer's step finish before whatever it does next
     if (tc && !personPlays(u) && watched() && alive(u) && !G.over) { render(); await pause(450); }
@@ -8979,12 +9006,15 @@
       for (var i = 0; i < n; i++) {
         var pt = ps.length ? ps[i] : t;
         // Knight's Fury can split its Presses; Hundred Fists goes on to the next foe
-        if (!ps.length && i && (at.spread || !alive(pt))) pt = enemies(u).filter(function (f) { return f !== t && band(f, u) <= gReach(u, at); })[0] || pt;
+        if (!ps.length && i && (at.spread || !alive(pt))) {
+          var near = enemies(u).filter(function (f) { return f !== t && band(f, u) <= gReach(u, at); });
+          pt = near.filter(function (f) { return !made[f.id]; })[0] || (alive(t) ? t : near[0]) || pt;
+        }
         // no more than two on the same foe (Hundred Fists)
         if (at.perFoe && (made[pt.id] || 0) >= at.perFoe) pt = enemies(u).filter(function (f) { return alive(f) && band(f, u) <= gReach(u, at) && (made[f.id] || 0) < at.perFoe; })[0];
         if (!pt || !alive(pt)) continue;
         made[pt.id] = (made[pt.id] || 0) + 1;
-        var r = await press(u, pt, { label: label, plus: at.plus, guardMore: i ? at.guard2 : 0, noReact: at.noInt, gen: name, gHit: at, guardDrop: at.guardDrop, hitFlame: at.hitFlame, light: !!(i && at.light2), stay: at.stay });
+        var r = await press(u, pt, { label: label, plus: at.plus, guardMore: i === 1 ? at.guard2 : 0, noReact: at.noInt, gen: name, gHit: at, guardDrop: at.guardDrop, hitFlame: at.hitFlame, light: !!(i && at.light2), stay: at.stay });
         if (r.hit) { T().pressHits++; landed.push(pt); }
       }
       if (at.hitMove && landed.length && alive(u)) { T().halfStep = 1; log("pc", nm(u) + " can move one band, ignoring Withdraw (" + esc(name) + ")."); }
@@ -11092,7 +11122,7 @@
     if (swarmed(f, "swarmHold")) return 9;
     if (ffx(f).noWithdraw) { used(f, "noWithdraw"); return 0; }
     if (flies(f)) return 0;
-    return foesAtClose(f).some(function (p) { return gtag(p, "sticky"); }) ? 2 : f.role === "skirmisher" ? 0 : 1;
+    return f.role === "skirmisher" ? 0 : 1;
   }
   function foeZones(f, acts, blocked) {
     var out = [{ c: f.pos, cost: 0, path: [] }];
@@ -11663,7 +11693,7 @@
     if (x.arrive && !u.roundFlags.arrive && !S(u, "Stunned")) {
       var to = null, most = 0;
       ZS().forEach(function (z) { if (z.i === u.pos || feat(z.i, 0, "hazard", u)) return; var k = enemies(u).filter(function (h) { return h.pos === z.i; }).length; if (k > most) { most = k; to = z.i; } });
-      if (to !== null) { used(u, "arrive"); u.roundFlags.arrive = true; if (u.heldBy) releaseHold(u); setCell(u, to); foeSay(u, "Detonating Arrival", "The ground where he lands isn't there any more."); G.units.filter(function (h) { return h !== u && alive(h) && !h.down && band(h, u) === 0; }).forEach(function (h) { damage(h, x.arrive, u, { area: true }); }); }
+      if (to !== null) { used(u, "arrive"); u.roundFlags.arrive = true; if (u.heldBy) releaseHold(u); G.gone = (G.gone || []).concat([{ id: u.id, from: { c: u.pos, alt: alt(u) } }]); setCell(u, to); foeSay(u, "Detonating Arrival", "The ground where he lands isn't there any more."); G.units.filter(function (h) { return h !== u && alive(h) && !h.down && band(h, u) === 0; }).forEach(function (h) { damage(h, x.arrive, u, { area: true }); }); }
     }
   }
   // the end of anyone's turn near a compendium foe, and the end of its own
@@ -11744,7 +11774,7 @@
     }
     if (s.strike && t) {
       var st = s.strike, ex = st.ignGuard || S(t, "Exposed");
-      if (st.fold && band(f, t) > f.reach) { if (f.heldBy) releaseHold(f); setCell(f, t.pos); log("foe", nm(f) + " crosses the whole field in one beat of its wings."); }
+      if (st.fold && band(f, t) > f.reach) { if (f.heldBy) releaseHold(f); G.gone = (G.gone || []).concat([{ id: f.id, from: { c: f.pos, alt: alt(f) } }]); setCell(f, t.pos); log("foe", nm(f) + " crosses the whole field in one beat of its wings."); }
       var up = t.kind !== "mob";
       await strike(f, t, Math.max(ex ? 1 : guardOf(t, f), f.F), { label: f.def.sig.name, declared: !!st.declared, boons: st.boon || 0, ignoreScale: !!st.ignScale, ignoreArmor: st.pierce >= 99, fxSt: st.st });
       if (st.dropFlame && up && !alive(t)) sideOf("foe").filter(function (p) { return p.key === st.dropFlame[0]; }).forEach(function (p) { addFlame(p, st.dropFlame[1]); });
@@ -15884,7 +15914,7 @@
     state: function () { return G; }, d3: D3, resume: resumeFight, saved: savedFight, ui: UI, campaigns: CAMP, newGame: newGame, heroes: HEROES, foes: FOES, encounters: ENCOUNTERS, maps: MAPS, fights: FIGHTS, monsters: MONS, looks: LOOKS, tut: TUT, net: NET, bag: BAG, base: BASE,
     setup: function (o) { Object.assign(UI.setup, { wounds: {}, halo: {}, soul: {} }, o); UI.screen = "play"; if (G) G.token = {}; newGame(); },
     // for the movement tests
-    _t: { render: render, gEstDmg: gEstDmg, swornAt: swornAt, clearStatus: clearStatus, canAnswer: canAnswer, wagerRange: wagerRange, setFire: setFire, fuelWhy: fuelWhy, clanTurn: clanTurn, headsAct: headsAct, headMove: headMove, seesComing: seesComing, rescueCost: rescueCost, justHead: justHead, gcond: gcond, airPalms: airPalms, wagerChoices: wagerChoices, gIntCost: gIntCost, judge: judge, drawBow: drawBow, holdOn: holdOn, syncHatred: syncHatred, gIntSpend: gIntSpend, gctx: gctx, aiForm: aiForm, aiArcher: aiArcher, restUp: restUp, wounds: function () { return UI.setup.wounds || {}; }, clarityOf: clarityOf, canMove: canMove, openEye: openEye, given: given, conviction: conviction, contemptOf: contemptOf, aiPride: aiPride, preySeen: preySeen, takeable: takeable, breathIn: breathIn, aiTake: aiTake, takeTurn: takeTurn, burnFuel: burnFuel, aiFurnace: aiFurnace, depthOf: depthOf, burdenOf: burdenOf, armWhy: armWhy, aimLost: aimLost, hitChance: hitChance, isSorcery: isSorcery, lendSkin: lendSkin, foeAreaHit: foeAreaHit, aiGem: aiGem, soulEnd: soulEnd, gpushImmune: gpushImmune, isStill: isStill, turnWith: turnWith, turnStake: turnStake, circleWaits: circleWaits, changeForm: changeForm, heroNow: heroNow, elementsOf: elementsOf, breakSeal: breakSeal, gunEmpty: gunEmpty, loadGun: loadGun, giveVertigo: giveVertigo, spinSettle: spinSettle, withdrawCost: withdrawCost, mountHurt: mountHurt, mountKind: mountKind, gflag: gflag, slowU: slowU, restUp: restUp, gmTool: gmTool, aiFlame: aiFlame, boons: boons, foePlan: foePlan, zoneRisk: zoneRisk, foeZones: foeZones, attackWorth: attackWorth, foeHit: foeHit, moveAway: moveAway, awayCell: awayCell, pushChoices: pushChoices, pushPick: pushPick, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, previewArea: previewArea, undo: undo, canUndo: canUndo, rng: RNG,
+    _t: { render: render, gPush: gPush, gEstDmg: gEstDmg, swornAt: swornAt, clearStatus: clearStatus, canAnswer: canAnswer, wagerRange: wagerRange, setFire: setFire, fuelWhy: fuelWhy, clanTurn: clanTurn, headsAct: headsAct, headMove: headMove, seesComing: seesComing, rescueCost: rescueCost, justHead: justHead, gcond: gcond, airPalms: airPalms, wagerChoices: wagerChoices, gIntCost: gIntCost, judge: judge, drawBow: drawBow, holdOn: holdOn, syncHatred: syncHatred, gIntSpend: gIntSpend, gctx: gctx, aiForm: aiForm, aiArcher: aiArcher, restUp: restUp, wounds: function () { return UI.setup.wounds || {}; }, clarityOf: clarityOf, canMove: canMove, openEye: openEye, given: given, conviction: conviction, contemptOf: contemptOf, aiPride: aiPride, preySeen: preySeen, takeable: takeable, breathIn: breathIn, aiTake: aiTake, takeTurn: takeTurn, burnFuel: burnFuel, aiFurnace: aiFurnace, depthOf: depthOf, burdenOf: burdenOf, armWhy: armWhy, aimLost: aimLost, hitChance: hitChance, isSorcery: isSorcery, lendSkin: lendSkin, foeAreaHit: foeAreaHit, aiGem: aiGem, soulEnd: soulEnd, gpushImmune: gpushImmune, isStill: isStill, turnWith: turnWith, turnStake: turnStake, circleWaits: circleWaits, changeForm: changeForm, heroNow: heroNow, elementsOf: elementsOf, breakSeal: breakSeal, gunEmpty: gunEmpty, loadGun: loadGun, giveVertigo: giveVertigo, spinSettle: spinSettle, withdrawCost: withdrawCost, mountHurt: mountHurt, mountKind: mountKind, gflag: gflag, slowU: slowU, restUp: restUp, gmTool: gmTool, aiFlame: aiFlame, boons: boons, foePlan: foePlan, zoneRisk: zoneRisk, foeZones: foeZones, attackWorth: attackWorth, foeHit: foeHit, moveAway: moveAway, awayCell: awayCell, pushChoices: pushChoices, pushPick: pushPick, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, previewArea: previewArea, undo: undo, canUndo: canUndo, rng: RNG,
       dist: dist, bandName: bandName, farAim: farAim, alt: alt, flies: flies, liftInfo: liftInfo, lift: lift, fall: fall, fallCheck: fallCheck, aiLevel: aiLevel, toward: toward, hazHurt: hazHurt, blackFlame: blackFlame, goesFirst: goesFirst, takeTurn: takeTurn, gBefore: gBefore, askModal: askModal, checkOver: checkOver, gRun: gRun, gtrig: gtrig, action: actionById, defense: defense, armorOf: armorOf, gimmune: gimmune, press: press, strike: strike, foeSignature: foeSignature, runGame: runGame, gfx: gfx, gatk: gatk, gsum: gsum, gtag: gtag, gambit: gambit, restUp: restUp, freeMove: freeMove, stepUnit: stepUnit, gmChoices: gmChoices, nextFoe: nextFoe, startTurn: startTurn, endTurn: endTurn, bladeThirst: bladeThirst, beastChange: beastChange, savage: savage, claws: claws, given: given, swung: swung, heal: heal, beastVigor: beastVigor, formsOf: formsOf, lastMoon: lastMoon, aiHeroTurn: aiHeroTurn, newTurnCtx: newTurnCtx, setStatus: setStatus, defeat: defeat, reachOf: reachOf, guardOf: guardOf, foeTurn: foeTurn, addFlame: addFlame, gIntPre: gIntPre, foeAttacks: foeAttacks, gAsk: gAsk, cutFirst: cutFirst, hazHurt: hazHurt, gambit0: gambitCost, minWager: minWager, gIntOpts: gIntOpts, zoneEnter: zoneEnter, gShielded: gShielded, lieutReady: lieutReady, lieutSetup: lieutSetup, inDebt: inDebt, debtLimit: debtLimit, takeDebt: takeDebt, setup: UI.setup, exec: exec, gmTool: gmTool, saveSetup: saveSetup }
   };
 

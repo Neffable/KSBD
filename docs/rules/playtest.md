@@ -1915,7 +1915,8 @@ A Feint used to take your Strike for the turn, so on your own you could open a f
 | *Grit Teeth* | 1 Flame, none with talent A | 2 Flame, 1 with talent A |
 | *Belligerent Oath* | 1 Flame, or none with a talent. +2 damage on Strikes against the named foe. Mastery: it's Vulnerable | 2 Flame, or 1 with talent A. The same +2, and −1 damage on Strikes against other foes. Mastery: it's Vulnerable to you |
 | *Shrug It Off* | Once a fight, end a status on yourself at the start of your turn | When you become bloodied, end every status on yourself |
-| *Headlong* | Withdraw never costs you an action. Talent A: foes must spend 2 actions to Withdraw from you | The two have changed places |
+| *Headlong* | Withdraw never costs you an action. Talent A: foes must spend 2 actions to Withdraw from you | Once a round, follow a foe at Close that moves away |
+| *Knight's Fury*, mastery | A Strike after the two Presses, in the same action | Three Presses instead of two while bloodied |
 
 The win rates haven't been measured yet, because more changes are coming. Every result on this page with a Belligerent Knight in the party is from before this. `TUNE=knight=flame,charge=rush` in `table.py` plays the old rules.
 

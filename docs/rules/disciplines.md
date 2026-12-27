@@ -73,8 +73,8 @@ A front-line brawler who grows stronger as they bleed.
 | **Blood for Blood** | Passive | While bloodied, +1 to hit. | You also get +1 Guard while bloodied | You can't be Prone while bloodied | Each bonus becomes +2 |
 | **Belligerent Oath** | Active · Action (2 Flame) | Name a foe: until it falls, your Strikes against it get +2 damage, and your Strikes against other foes get −1 damage. | Belligerent Oath costs 1 Flame | Once a fight, move the oath to a new foe at no cost | The named foe is also Vulnerable to you while the oath lasts |
 | **Shrug It Off** | Passive | When you become bloodied, end every status on yourself. | You also gain vigor equal to your Tier | Those statuses can't be put on you again until the end of the next round | You can't be Dazed or Stunned while bloodied |
-| **Headlong** | Passive | Foes must spend 2 actions to Withdraw from you. | Withdraw never costs you an action | Your free move covers two bands when it takes you toward a foe | You can't be made Immobile |
-| **Knight's Fury** | Active · Press | Make two Presses against one foe. | The two Presses can target different foes | The second Press lowers Guard by 1 more | After the two Presses, make a Strike as part of the same action |
+| **Headlong** | Passive | Once a round, when a foe at Close to you moves away, you can move with it and stay at Close. | Your next Strike against that foe gets +1 boon | You can also follow a foe that teleports, up to two bands | When you catch up with a foe this way, Press it for free |
+| **Knight's Fury** | Active · Press | Make two Presses against one foe. | The two Presses can target different foes | The second Press lowers Guard by 1 more | While you're bloodied, make three Presses instead |
 
 ### Wall of Throne
 

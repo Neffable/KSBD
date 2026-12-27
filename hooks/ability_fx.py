@@ -947,7 +947,6 @@ PASSIVES = [
     (r"A clash of wills that would be a stand-off is a win for you", lambda m: tag("tieWins")),
     (r"\+(\d) to clashes of wills against anyone with more Flame than you", lambda m: P("clash", n=int(m.group(1)), **iff("moreFlame"))),
     (r"You ignore hazards and push effects", lambda m: [P("immune", st=["push"]), P("nohaz", n=1)]),
-    (r"Foes must spend 2 actions to Withdraw from you", lambda m: tag("sticky")),
     (r"(?:Your free move ignores Withdraw|Withdraw never costs you an action|Free move doesn't trigger Withdraw)", lambda m: P("freeWithdraw", n=1)),
     (r"\+(\d) HP per Tier|\+(\d) Guard|\+(\d) Armor", lambda m: P("stat", n=0)),  # in the creator's numbers already
     (r"(?:[Dd]ifficult features(?: and hazards of the ground)? never slow you|in combat, you can't be slowed|Your free move ignores difficult features|Every move you make ignores difficult features: .+)",
