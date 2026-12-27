@@ -1314,7 +1314,7 @@ The mock fights have no Concealment except the smoke. They also used to let a he
 
 **The Hunter, rebuilt** (December 2026). It's now a trapper with a beast. *Quarry* lowers one foe's Guard by 2 against your Strikes, in place of a Shadow School. *Who Hunts Who?* curses that foe's Strikes against you, and *Nowhere Left* pins it. *Trap*, *Prepared Ground* and *Drive the Prey* are new or rewritten, and *Go for the Throat*, *Harry* and *Bring It Down* belong to the beast. *Second School*, *Killing Ground*, *Track*, *Pack*, *Unseen Blade* and *Hunter's Patience* are gone. The Hunter wins 77% of the Hard and Deadly fights, where the text before won 85% (600 each). Eight other choices of abilities and masteries won 74% to 77%, and so did traps that only catch half the foes they should. *Prepared Ground*'s mastery with *Drive the Prey* won 76%. A Tier V Hunter who also buys the masteries of *Trap*, *Drive the Prey* and *Go for the Throat* wins 83% of the Tier V fights, against 80% with one mastery. The mock fights use one line of bands, so a trap is harder to walk around there than on a map. `TUNE=beast=True,traps=False` goes back to *Unseen Blade* and *Hunter's Patience*, and `quarry=`, `hunter_sig=empty`, `beast=False` and `who_hunts=False` go back further.
 
-**The Hunter's beast on the map** (December 2026). The *Quarry* is gone, and so is its 2 lower Guard. The beast has a place of its own, moves up to two bands a turn, and *Beast Strike* hits a foe at Close to it. *Who Hunts Who?*, *Nowhere Left*, *Bring It Down*, *Drive the Prey* and *Harry* work on foes at Close to the beast. *Go for the Throat* is a passive for *Beast Strikes*, *Pack Tactics* takes the place of *Deep Mark*, and *Snarl* takes the place of *Next Trail*. A Hunter who takes *Snarl* at Tier II wins 72% to 76% of the Hard and Deadly fights (two builds, 600 each). The text before won 77%. Hunters who take *Snarl* later or never won 68% to 73% (six builds), because two Presses in one action pay for a lot of Strikes. The four masteries tried are within a point or so of each other. `TUNE=beast=True` goes back to the *Quarry*, and `hunter_order` and `hunter_talents` change the build.
+**The Hunter's beast on the map** (December 2026). The *Quarry* is gone, and so is its 2 lower Guard. The beast has a place of its own, moves up to two bands a turn (now one, see [Edge abilities](#edge-abilities)), and *Beast Strike* hits a foe at Close to it. *Who Hunts Who?*, *Nowhere Left*, *Bring It Down*, *Drive the Prey* and *Harry* work on foes at Close to the beast. *Go for the Throat* is a passive for *Beast Strikes*, *Pack Tactics* takes the place of *Deep Mark*, and *Snarl* takes the place of *Next Trail*. A Hunter who takes *Snarl* at Tier II wins 72% to 76% of the Hard and Deadly fights (two builds, 600 each). The text before won 77%. Hunters who take *Snarl* later or never won 68% to 73% (six builds), because two Presses in one action pay for a lot of Strikes. The four masteries tried are within a point or so of each other. `TUNE=beast=True` goes back to the *Quarry*, and `hunter_order` and `hunter_talents` change the build.
 
 **Two kinds of trap** (December 2026). Both are hidden. *Trap* makes the first foe to enter Immobile and deals no damage, and its Talent A sets two at once. *Deadly Trap* deals twice your Tier, less Armor, and takes the place of *Prepared Ground*. *Drive the Prey*'s mastery keeps the trap set, where it doubled the damage. The usual Hunter wins 73% of the Hard and Deadly fights (600 each), where the text before won 76%. Three other builds won 67% to 71%. Without *Prepared Ground*'s free traps, each one costs an action, so setting them at the start of each turn won no more than only setting them with a spare action.
 
@@ -1375,6 +1375,28 @@ Luck can move each of these by about 0.8. The four Disciplines, with every abili
 | Challenge without its +1 to hit, and *Perfect Counter* against one attack | 75%, but 61% at Tier IV |
 
 *Parry* isn't judged here, because the mock Duellist doesn't save Flame for it the way a player would. `TUNE=challenge_hit=1` goes back.
+
+**The Hunter's beast moves one band** (December 2026). It moved up to two. Ethan asked why the Hunter was at 78%, and for a point or two less. This is what the Hunter loses without each part (600 fights each, give or take 0.7):
+
+| Part taken away | Points lost |
+| --- | --- |
+| *Snarl* | 4.0 |
+| Both traps | 2.0 |
+| *Who Hunts Who?* | 1.4 |
+| *Pack Tactics* | 1.3 |
+| *Beast Press* | 0.8 |
+
+The changes tried, each on its own (1,500 each, give or take 0.4):
+
+| The Hunter | Wins |
+| --- | --- |
+| Before | 77.6% |
+| **The beast moves one band, now** | 75.8% |
+| *Beast Press* costs 1 Flame | 75.9% |
+| *Snarl* costs 1 Flame each time it works | 75.1% |
+| Setting a trap costs 1 Flame | 77.3% |
+
+At 1 Flame, *Snarl* added nothing over not taking it. A Hunter without *Snarl* wins 75% with either speed. `TUNE=beast_move=2` goes back.
 
 ## Discipline balance
 

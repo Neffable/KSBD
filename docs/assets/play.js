@@ -554,7 +554,7 @@
     "Divided Self": "Once a turn, spend your Will die to teleport one band per point shown (Medium at most), ignoring Withdraw.",
     "Imperceptible Speed": "Once a round, after any ally acts, move one band (ignoring Withdraw).",
     "Fold Space": "Your free move can be a teleport, up to Medium.",
-    "Move the Beast": "Free, once a turn. Your beast moves up to two bands.",
+    "Move the Beast": "Free, once a turn. Your beast moves one band.",
     "Beast Strike": "Your beast Strikes a foe at Close to it, wherever you are, with your numbers and your wager. It doesn't use up your own Strike. You can't wager more than your Tier + 2.",
     "Beast Press": "Once a turn. Your beast Presses a foe at Close to it, wherever you are. It doesn't use up your own Press.",
     "Quarry": "Name one foe as your Quarry. Changing it while it stands costs an action. When it falls, naming another is free.",
@@ -732,6 +732,7 @@
   }
   // talents reworded on 27 December 2026 (most gave a little Flame), for builds saved before: every older wording, then what each says now
   var OLD_TALENTS = {
+    "Go for the Throat": ["your beast can move two bands again", "your beast can move again"],
     "Roar": ["Also gain 1 Flame per foe affected (max 3)", "Roar costs no Flame", "Roar costs 1 Flame"],
     "Bloody Charge": ["+2 damage if you're bloodied", "+1 boon on the Strike if you're bloodied"],
     "Grit Teeth": ["You also gain 1 Flame", "Grit Teeth costs no Flame", "Grit Teeth costs 1 Flame"],
@@ -6896,14 +6897,14 @@
   function petOf(u) { return u && u.side === "pc" && u.pet && alive(u) ? u.pet : null; }
   function pets() { return G.units.filter(petOf); }
   function petAt(u, t) { return !!petOf(u) && !!t && u.pet.c === t.pos; }
-  function petZones(u) { return petOf(u) ? ZS().filter(function (z) { return z.i !== u.pet.c && dist(u.pet.c, z.i) <= 2; }).map(function (z) { return z.i; }) : []; }
+  function petZones(u) { return petOf(u) ? ZS().filter(function (z) { return dist(u.pet.c, z.i) === 1; }).map(function (z) { return z.i; }) : []; }
   var NOPET = "your beast isn't at Close to it";
   // what the beast does itself: worked out from where it stands, not from where the Hunter does
   async function petStrike(u, t, run) { G.petHit = { by: u.id, t: t.id }; try { return await run(); } finally { G.petHit = null; } }
   // a Beast Strike; if it drops the foe, Go for the Throat's Talent B lets the beast move once more
   async function petBlow(u, t, run) {
     var r = await petStrike(u, t, run);
-    if (!alive(t) && gtag(u, "petAgain")) { u.petMore = 1; log("pc", nm(u) + "'s beast can move two bands again (Go for the Throat)."); }
+    if (!alive(t) && gtag(u, "petAgain")) { u.petMore = 1; log("pc", nm(u) + "'s beast can move again (Go for the Throat)."); }
     return r;
   }
   // Beast Press, with what Snarl adds to it
