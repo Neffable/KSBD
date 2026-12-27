@@ -165,7 +165,7 @@ A stealth killer.
 | **Smoke Bomb** | Active · Free | Once a fight, a hex within Short gains Concealment until the end of the fight. | If you're in the hex, you become Concealed at once | Foes in the hex when it lands are Blinded until the end of their next turn | Use it twice a fight |
 | **Poisoned Knife** | Passive | Once a round, when a Strike of yours deals damage to a target, you can make it Poisoned. | Your poison deals +Tier damage | A foe you poison takes a curse on its next attack | The poison lasts until the fight ends and can't be purged |
 | **Distraction** | Gambit (2 Flame) | A target within Short gains Hatred of an ally you choose. | Distraction reaches Medium | Distraction costs 1 Flame | It affects two targets |
-| **Slip Away** | Interrupt (1 Flame) | When hit, take half the damage, move one band and become Concealed. | Your next Strike against the attacker gets +1 boon | Slip Away costs no Flame | Once a fight, you can take no damage instead of half |
+| **Slip Away** | Interrupt (2 Flame) | When hit, take half the damage, move one band and become Concealed. | Your next Strike against the attacker gets +1 boon | Slip Away costs 1 Flame | Once a fight, you can take no damage instead of half |
 | **Mark the Throat** | Passive | Your crits happen on 19+ while you're Concealed. | You crit on 18+ instead | Those crits deal +2 damage | Those crits also leave the foe Dazed |
 | **Many Knives** | Active · Press | Press two foes within Short. | Press three foes | Each foe gives 1 more Flame | It doesn't end Concealed |
 

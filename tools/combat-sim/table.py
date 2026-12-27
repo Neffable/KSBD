@@ -173,6 +173,7 @@ TUNE = dict(
     through_many_cost=0,       # and the Flame it costs on top of the wager (tried: 1)
     through_many_flame='',     # build: Through Many's Talent B, giving at most this much Flame a use ('1': the text now; '2': before; '': without the talent)
     through_many='',           # build: the Cutter takes Through Many in place of Parting Cut, with the text now ('line': also foes in a line within reach) or before ('edge', only the same band; 'auto', the others are hit without a check; 'split')
+    slip_cost='2/1',           # Flame Slip Away costs, without and with its Talent B (before: '1/0')
     flame_costs=True,          # abilities that gave a little Flame through a talent cost 1 Flame instead, and the talent makes them free (False: the Flame gains before)
     still_mind='round',        # Still Mind stops one Dazed, Pacified or Hatred a round ('old': never Dazed, 1 Flame with no foe at Close)
     talents='bought',          # each talent costs 2 XP on its own, so the kits below have theirs from Tier II, once the XP reaches (before: 'free', one with every ability)
@@ -1466,19 +1467,23 @@ class Fight:
             t.sig_ready = True
 
     # --- attacks
-    # what the Flame costs added on 27 December 2026 ask of a character: 1, or nothing with the talent that takes it off
+    # what the Flame costs added on 27 December 2026 ask of a character: 1, or nothing with the talent that takes it off (Slip Away: slip_cost)
     FLAME_TALENT = {'Roar': 'A', 'Grit Teeth': 'A', 'Belligerent Oath': 'B', 'Plant the Staff': 'B', 'Shield Wall': 'B', 'Collide': 'B',
                     'Trample': 'B', 'Brace': 'B', 'Slip Away': 'B', 'Harry': 'A', 'Shelter in Light': 'A', 'Drunken Stagger': 'A', 'Swat Flies': 'B'}
 
     def new_cost(self, u, name):
-        return int(TUNE['flame_costs'] and not u.has(f'{name} {self.FLAME_TALENT[name]}'))
+        cheap = u.has(f'{name} {self.FLAME_TALENT[name]}')
+        if name == 'Slip Away' and TUNE['flame_costs']:
+            return int(TUNE['slip_cost'].split('/')[cheap])
+        return int(TUNE['flame_costs'] and not cheap)
 
     def can_pay(self, u, name):
         return u.F >= self.new_cost(u, name)
 
     def pay(self, u, name):
-        if self.new_cost(u, name):
-            u.F -= 1
+        cost = self.new_cost(u, name)
+        if cost:
+            u.F -= cost
             self.gain_halo(u)
 
     def interrupt_free(self, u):

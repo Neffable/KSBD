@@ -1198,6 +1198,7 @@ TALENTS = {
         "It affects two targets": [rider("Distraction", also=1)]},
     "Slip Away": {
         "Your next Strike against the attacker gets +1 boon": [irider("Slip Away", do=[dict(e="boonVs", kind="strike")])],
+        "Slip Away costs 1 Flame": [irider("Slip Away", set={"cost": 1})],
         "Once a fight, you can take no damage instead of half": [irider("Slip Away", set={"zeroOnce": "ask"})]},
     "Mark the Throat": {
         "You crit on 18+ instead": [prider("Mark the Throat", set={"n": 18})],
