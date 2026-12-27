@@ -174,7 +174,7 @@ TUNE = dict(
     riposte='free',            # Riposte answers only the challenged foe and takes no interrupt (before: 'old', an interrupt, any foe from Tier III; 'challenged': an interrupt, only the challenged foe)
     through_many_max=1,        # Through Many: how many other foes the cut goes on into (before, and with Talent A now: 2)
     through_many_dmg='bonus',  # and what each of them takes (tried: 'tier', 'half' the damage bonus, 'armor': the damage bonus less their Armor)
-    through_many_cost=0,       # and the Flame it costs on top of the wager (tried: 1)
+    through_many_cost=1,       # and the Flame it costs on top of the wager (before: 0)
     through_many_flame='',     # build: Through Many's Talent B, giving at most this much Flame a use ('1': the text now; '2': before; '': without the talent)
     through_many='',           # build: the Cutter takes Through Many in place of Parting Cut, with the text now ('line': also foes in a line within reach) or before ('edge', only the same band; 'auto', the others are hit without a check; 'split')
     slip_cost='2/1',           # Flame Slip Away costs, without and with its Talent B (before: '1/0')
@@ -4171,7 +4171,7 @@ class Fight:
                         self.strike(u, o, wager=w, label='Through Many', single=False, area=True, split=len(near) + 1)
                     u.F -= w
                     return
-            elif near and u.F > int(TUNE['through_many_cost']):
+            elif near and u.F - int(TUNE['through_many_cost']) >= (1 if ex else g):
                 use(u, 'Through Many')
                 u.F -= int(TUNE['through_many_cost'])
                 u.cut_roll = None

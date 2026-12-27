@@ -7057,8 +7057,8 @@
     var x = strikeExtras(u, t), gat = a.gen ? gatk(u, a.gname, t) : null, hands = a.id === "Killing blow" || a.id === "The Head Leaves the Body";
     if (gat && gat.ignGuard || hands) x.ignoreGuard = true;
     var min = (a.id === "Signature" && (u.sigGeneric || u.sig === "Perfect Counter" || u.sig === "Knife in the Dark")) ? 1 : (a.id === "Signature" && u.sig !== "Final Slash") ? 0 : minWager(u, t, x.ignoreGuard, gat ? gat.guardMinus : 0);
-    var far = a.id === "Signature" && u.sig !== "Final Slash" || gat && gat.kind !== "strike" ? 0 : farCost(u, t), top = u.F - far;
-    return { min: min, max: Math.max(min, a.cap ? Math.min(top, a.cap(u)) : top), hands: hands, gat: gat, far: far };
+    var far = a.id === "Signature" && u.sig !== "Final Slash" || gat && gat.kind !== "strike" ? 0 : farCost(u, t), cost = gat && gat.kind === "strike" ? gCost(u, a.gname, t) : 0, top = u.F - far - cost;
+    return { cost: cost, min: min, max: Math.max(min, a.cap ? Math.min(top, a.cap(u)) : top), hands: hands, gat: gat, far: far };
   }
   function minWager(u, t, ignoreGuard, gm) {
     if (ignoreGuard || (u.gp && u.gp.length && gmatch(u, "ignGuard", "strike", t, gctx(u, t, "strike", { preview: true })).length)) return 1; return Math.max(1, guardOf(t, u) - (gm || 0)); }
@@ -7104,12 +7104,12 @@
     return (lead || "You have <b>" + u.F + "</b> Flame.") + " Wager " + min + (max > min ? "–" + max : "") + " (" + (min > 0 ? "Guard " + guardOf(t, u) : "no minimum") + (capText ? ", " + capText : "") + ")." + (noOdds || !oddsSeen(secret(t), u, t, "strike") ? "" : " " + oddsSeen(secret(t), u, t, "strike") + " to hit.");
   }
   var EMPTY = "your gun is empty: load it first";
-  function wagerOk(u, t, ignoreGuard, cap, gm) {
+  function wagerOk(u, t, ignoreGuard, cap, gm, cost) {
     if (!t) return "pick a foe";
     if (gunEmpty(u, t)) return EMPTY;
     var m = minWager(u, t, ignoreGuard, gm);
-    var far = farCost(u, t);
-    if (u.F < m + far) return "needs " + (m + far) + " Flame (Guard " + guardOf(t, u) + (far ? ", and " + far + " for the distance" : "") + ")";
+    var far = farCost(u, t); cost = cost || 0; // what the ability costs on top of the wager
+    if (u.F < m + far + cost) return "needs " + (m + far + cost) + " Flame (Guard " + guardOf(t, u) + (far ? ", and " + far + " for the distance" : "") + (cost ? ", and " + cost + " for the ability" : "") + ")";
     if (cap !== undefined && cap < m) return "Guard is above the cap of " + cap;
     return "";
   }
@@ -9030,6 +9030,7 @@
     // a Strike
     T().struck = true; T().acts--;
     if (at.tp !== undefined && band(u, t) > 0) { var from = { c: u.pos, r: 0 }; o.from0 = u.pos; beside(u, t); markShade(u, from); log("pc", nm(u) + " is at Close with " + nm(t) + " in a blink."); gtrig(u, "teleport", t, {}); }
+    if (cost) { u.F = Math.max(0, u.F - cost); if (typeof o.wager === "number") o.wager = Math.min(o.wager, u.F); log("pc", nm(u) + " spends " + cost + " Flame on " + esc(name) + "."); } // no Halo of its own: the wager is the same action
     var w = at.autoW ? gv(at.autoW, u) : at.allIn ? u.F : typeof o.wager === "number" ? o.wager : u.F;
     if (at.asDrawn) u.asHold = at.asDrawn;
     if (at.sprintIn && !await lungeIn(u, t)) return;
@@ -10358,7 +10359,7 @@
     if (at.kind === "strike" && gunEmpty(u, t)) return EMPTY;
     if (at.allIn) return "";
     if (at.autoW) return gv(at.autoW, u) >= guardOf(t, u) ? "" : "its wager of " + gv(at.autoW, u) + " is below Guard " + guardOf(t, u);
-    if (at.kind === "strike") return wagerOk(u, t, !!at.ignGuard, undefined, at.guardMinus);
+    if (at.kind === "strike") return wagerOk(u, t, !!at.ignGuard, undefined, at.guardMinus, cost);
     if (at.kind === "gambit" && t && t.kind === "mob" && (at.st || []).indexOf("Exposed") >= 0 && at.st.length === 1) return "a mob can't be Exposed";
     return "";
   }
@@ -10431,7 +10432,8 @@
       if (name === "Tsunami" && !tideFull(u)) continue; // keep it for a crowd
       if (at.bleed && !canBleed(u, at)) continue;
       if (at.unleash && (u.thirst || 0) < 2) continue; // keep the Hunger until it's worth spending
-      if (phase === "strike" && k === "strike" && !T().struck && u.F >= Math.max(1, guardOf(t, u)) && await aiDo(u, ownId(name), t, { wager: at.sprintIn ? lungeBid(u, t, at) : u.F, spendWill: u.will >= 3 })) return true;
+      if (at.alsoMax && gCost(u, name, t) && !cutOn(u, t, at, []).length) continue; // Through Many: nobody else to cut, so a plain Strike
+      if (phase === "strike" && k === "strike" && !T().struck && u.F - gCost(u, name, t) >= Math.max(1, guardOf(t, u)) && await aiDo(u, ownId(name), t, { wager: at.sprintIn ? lungeBid(u, t, at) : u.F, spendWill: u.will >= 3 })) return true;
       // a gambit with a Strike in it: when the Flame left still beats Guard and the foe will outlive a plain Strike
       if (phase === "strike" && k === "gambit" && at.then && !T().struck && t.kind !== "mob" && !S(t, "Weakened") && u.F - gCost(u, name, t) >= Math.max(1, guardOf(t, u)) && t.HP + (t.vig || 0) > u.F + u.edge && await aiDo(u, ownId(name), t)) return true;
       if (k === "gambit" && at.anyDir) continue; // Drive the Prey has a turn of its own
@@ -13628,8 +13630,8 @@
       if (a.will && u.will) out += '<label class="kp-chk"><input type="checkbox" data-opt="spendWill" ' + (p.spendWill ? "checked" : "") + "> Spend Will die (" + (a.wtext || "+" + u.will + " damage") + ")</label>";
       if (u.tpl === "angel" && !u.once.holy && (p.id === "Strike" || p.id === "Judgment")) out += '<label class="kp-chk"><input type="checkbox" data-opt="holy" ' + (p.holy ? "checked" : "") + "> Holy Fire (once a fight: ignore Armor)</label>";
       // the amount is set here, and a tap on a lit foe attacks with it
-      var capText = [a.cap && a.cap(u) < u.F ? "cap " + a.cap(u) : "", wr.far ? "and " + wr.far + " more for the distance" : ""].filter(Boolean).join(", ");
-      var rows = wagerChoices(u, t, min, max, { far: wr.far, hands: hands, will: a.will && p.spendWill && !a.wtext ? u.will : 0, slash: p.id === "Signature" && u.sig === "Final Slash", ignoreArmor: p.id === "Judgment" || (p.holy && u.tpl === "angel") || !!(gat && gat.pierce === "all"), gen: gat });
+      var capText = [a.cap && a.cap(u) < u.F ? "cap " + a.cap(u) : "", wr.far ? "and " + wr.far + " more for the distance" : "", wr.cost ? "and " + wr.cost + " more for " + esc(a.label) : ""].filter(Boolean).join(", ");
+      var rows = wagerChoices(u, t, min, max, { far: wr.far + wr.cost, hands: hands, will: a.will && p.spendWill && !a.wtext ? u.will : 0, slash: p.id === "Signature" && u.sig === "Final Slash", ignoreArmor: p.id === "Judgment" || (p.holy && u.tpl === "angel") || !!(gat && gat.pierce === "all"), gen: gat });
       var now = rows.filter(function (c) { return c.v === p.wager; })[0] || rows[0];
       out += '<div class="kp-wcard"><p>' + wagerIntro(u, t, min, max, capText, "", true) + '</p><div class="kp-wset" role="group" aria-label="Flame to wager">' + rows.map(function (c) {
         return '<button type="button" class="kp-btn' + (c === now ? " kp-on" : "") + '" data-wset="' + c.v + '" aria-pressed="' + (c === now) + '" aria-label="' + esc(c.label) + '"><b>' + c.v + "</b><small>" + (c.v === u.F && c.v > 0 ? "all in" : c.lo === c.hi ? c.hi : c.lo + "–" + c.hi) + "</small></button>";

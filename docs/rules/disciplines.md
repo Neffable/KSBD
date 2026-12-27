@@ -22,7 +22,7 @@ Every Discipline has the same parts, and the label on each part says when it wor
 - **Signature**: its biggest move, which you can use at Halo 6. The [turn slot](combat.md#turn-slots) it spends comes after the word.
 - **Will rider** (Art only): how the Discipline changes the Will die.
 
-Below those is a card for each ability you can choose (eight for most). The card's colour and first line show its type, the flame in the corner is what it costs in Flame, and its two talents and its mastery sit at the bottom.
+Below those is a card for each ability you can choose (eight for most). The card's colour and first line show its type, the flame in the corner is what it costs in Flame (for a Strike, on top of the wager), and its two talents and its mastery sit at the bottom.
 
 ??? note "Design note"
 
@@ -155,7 +155,7 @@ A hard-hitting swordsman.
 | **Sever** | Active · Free (3 Flame) | End one status or other ongoing effect on yourself. | Sever costs 2 Flame | That effect can't be put on you again until the end of the next round | It ends every ongoing effect on you that you choose |
 | **Still Mind** | Passive | Once a round, when you would be Dazed, Pacified or given Hatred, you can ignore that one effect. | Use it twice a round | Add Stunned to Still Mind | Gain immunity to one of these, chosen when you take this mastery |
 | **Cut the Arrow** | Interrupt | Turn a ranged attack or missile into a miss on a d6 roll of 4–6. | It works on a roll of 3–6 | It also works against Words of power and other Art attacks | Once a round it works without a roll |
-| **Through Many** | Active · Strike | Strike one foe. If it hits, one other foe in the same band or in a line within range takes damage equal to your damage bonus, if the same roll also meets its Defense. Armor doesn't reduce it. | Hit one more foe | The other foes take 1 more damage | The other foes take the same damage as the first |
+| **Through Many** | Active · Strike (1 Flame) | Strike one foe. If it hits, one other foe in the same band or in a line within range takes damage equal to your damage bonus, if the same roll also meets its Defense. Armor doesn't reduce it. | Hit one more foe | The other foes take 1 more damage | The other foes take the same damage as the first |
 | **Edge Sense** | Passive | +1 Defense against edged weapons. | +2 Defense against edged weapons instead | Crits from edged weapons count as normal hits | Edged weapons can't touch you on a d6 roll of 6 |
 
 ### Shadeside Knife

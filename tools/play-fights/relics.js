@@ -200,6 +200,11 @@ function tests({ X, mk, diff }) {
     const x = [await f(2, 0, 1, 2), await f(2, 0, 2, 1), await f(1, 0, 1, 2), await f(2, 0, 1, 3), await f(2, 1, 0, 2), await f(2, 0, 0, 2)].join(' ');
     return x === ',true,true ,true,true ,false,false ,false,false ,false,false ,true,true' || x;
   };
+  T['Through Many: costs 1 Flame on top of the wager'] = async () => {
+    const f = async (F, wager) => { const c = mk({ lo: ['Through Many'], two: 1, F }), halo = c.u.halo; c.hit(); const r = await c.run('Through Many', { wager }); return [r, c.u.F, c.u.halo - halo, c.f.HP < 200]; };
+    const some = await f(8, 6), all = await f(6, 6), least = await f(4, 3), few = await f(3, 3);
+    return some.join() === ',1,1,true' && all.join() === ',0,1,true' && least.join() === ',0,1,true' && /needs 4 Flame/.test(few[0]) && few[1] === 3 && !few[3] || [some, all, least, few];
+  };
   T['Through Many: one other foe, or two with Hit one more foe'] = async () => {
     const f = async tal => {
       const c = mk({ lo: ['Through Many'], two: 1, F: 6, tal: { 'Through Many': tal } }), more = [1, 2].map(i => Object.assign({}, c.g, { id: 'more' + i, name: 'Foe more' + i }));
