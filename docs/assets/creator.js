@@ -172,6 +172,7 @@
       halo3: d.halo.name + ": " + d.halo.text, sig: d.signature.name, sigText: d.signature.text, sigSlot: d.signature.slot || "",
       conv: S.convictions.filter(Boolean).join(" · "), saved: Date.now(),
       pathGuard: 1, // guard counts the Breath Path's +1 (see registerOne in play.js)
+      pathArmor: 1, // armor counts the Iron Path's +1, not the +2 it used to be (the same)
       acts: Object.assign({}, S.actions), attrs: Object.assign({}, S.attributes), specs: S.specialties.filter(function (q) { return q.t.trim(); }).map(function (q) { return q.a + ": " + q.t.trim(); })
     };
   }

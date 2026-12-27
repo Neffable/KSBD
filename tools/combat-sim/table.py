@@ -413,7 +413,7 @@ def prey(u, t):
 
 # Path base Defense, HP, Armor and (optional) Edge and Guard (characters.md). paths.py swaps these to test changes.
 ART_WILL = 1  # the Art Path's Will die at the start of a fight
-PATH_BASE = {'Iron': (6, 16, 2), 'Edge': (10, 10, 0, 1), 'Breath': (8, 12, 0, 0, 1), 'Art': (7, 12, 0)}
+PATH_BASE = {'Iron': (6, 16, 1), 'Edge': (10, 10, 0, 1), 'Breath': (8, 12, 0, 0, 1), 'Art': (7, 12, 0)}
 
 
 def base_pc(name, path, T, attrs, weapon='medium', armour='none', origin='Human'):
