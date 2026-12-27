@@ -143,7 +143,7 @@ A leader whose crew fights for them.
 
 A hard-hitting swordsman.
 
-- **Core trait, *One Cut***: Your first Strike each round gets +Tier damage.
+- **Core trait, *One Cut***: Your first Strike each round gets +1 damage.
 - **Halo active, *Hair-Fine Edge***: Your Strikes ignore 1 Armor.
 - **Signature, *Final Slash*** · Strike: A Strike that can't be clashed and always gets *One Cut*'s bonus. If it hits, it's a crit.
 
@@ -181,7 +181,7 @@ A stealth killer.
 
 A counter-fighter.
 
-- **Core trait, *Challenge***: Target one foe at the start of a fight. You get +1 Defense and +1 to hit against it.
+- **Core trait, *Challenge***: Target one foe at the start of a fight. You get +1 Defense against it.
 - **Halo active, *Riposte***: Once a round, when your challenged foe misses you, Strike it (no interrupt used).
 - **Signature, *Perfect Counter*** · Action: Spend Flame as one wager. Until your next turn, every attack against you misses and is answered by a Strike with that whole wager.
 

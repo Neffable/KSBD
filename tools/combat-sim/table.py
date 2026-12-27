@@ -112,6 +112,7 @@ TUNE = dict(
     paper='one',               # paper soldiers make 'one' Press between them (before: 'each' Presses)
     lovely_allies=True,        # Lovely Lie also covers allies within Short (before: only you, talent B)
     challenge2=False,          # Challenge's rung 2: a new Challenge when the first foe falls (before: True, +2 to each)
+    challenge_hit=0,           # what Challenge adds to hit against the challenged foe, next to its +1 Defense (before: 1)
     concealed_from=1,          # Concealed curses attacks from this many bands away: 1, Short (before: 2, Medium)
     edge_halo3=False,          # the Shadeside Knife's Smokeless Dark gives +1 Defense while Concealed from Tier III (before: True)
     smokeless='foe',           # the Shadeside Knife's Smokeless Dark: for it, a band with a 'foe' in it has Concealment, and Hide is an action (tried: 'smoke', only its Smoke Bomb does; before: 'bomb', Hide is free once a turn; 'any', free and in any band; 'none', free with nowhere to hide; 'both', Concealed at the start and end of each turn)
@@ -140,7 +141,7 @@ TUNE = dict(
     kindle_less=False,         # tried, with it: the Halo-Bearer's Kindle costs 1 less Flame, as their rider did
     master_kindle=False,       # tried, with it: the Master Kindles a student free once a round, as their rider did
     jugg_flame=True,           # with it, Unstoppable gives 1 Flame a round from a Rush or a collision (False: tried without)
-    one_cut='round',           # the Cutter's One Cut: +Tier damage on the first Strike each 'round' (before: 'fight', +Tier on the first Strike each fight and, from Tier II, after each foe falls; tried: 'fight_only', that without the upgrade, and 'round_one', +1 each round)
+    one_cut='round_one',       # the Cutter's One Cut: +1 damage on the first Strike each round (before: 'round', +Tier each round; before that: 'fight', +Tier on the first Strike each fight and, from Tier II, after each foe falls; tried: 'fight_only', that without the upgrade)
     knife='half',              # the Knife's Finishing Blow: +2 damage against a foe at 'half' HP or less, and Shade-Step is an ability to pick (before: 'drop', a foe that can't see the Knife drops at half HP, and Shade-Step is free)
     press_unhides=True,        # a hero's Press ends Concealed, as any attack does (before: False, the mock heroes stayed Concealed)
     throat=19,                 # Mark the Throat: crits on this or more while Concealed (before: 18)
@@ -1940,7 +1941,7 @@ class Fight:
             if (r2 > r) == (a.side == 'pc'):
                 r, nat = r2, nat2
         if getattr(a, 'challenged', None) is t:
-            r += 2 if (a.T >= 2 and TUNE['challenge2']) else 1  # Challenge
+            r += 2 if (a.T >= 2 and TUNE['challenge2']) else int(TUNE['challenge_hit'])  # Challenge
         if a.side == 'foe':
             r += self.R['foe_hit'] + round(self.R['foe_hit_T'] * a.T) + (self.R['foe_hit_big'] if a.kind in ('elite', 'Legend') else 0)
         if a.has('Dedicated to Foolishness') and 1 <= nat <= 5:
