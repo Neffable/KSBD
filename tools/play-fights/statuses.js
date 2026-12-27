@@ -40,7 +40,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   const row = await p.evaluate(async () => { const g = KSBDPlay.state(), T = KSBDPlay._t, u = g.turn.u, f = g.units.find(x => x.side === 'foe'), out = []; u.st = {}; u.has['Read the Line'] = 1; u.pos = f.pos; u.F = 9; g.waiting.t = f.id;
     const see = () => { T.render(); const e = [...document.querySelectorAll('.kp-tgtst .kp-st')].find(x => /Read the Line/.test(x.textContent)); out.push(e ? e.title : ''); };
     see(); await T.press(u, f); see(); await T.strike(u, f, 4, {}); see(); return out; });
-  A.equal(row[0], ''); A.match(row[1], /their next Strike against it gets \+1 boon; lasts until the end of this turn \(from Mathra\)/); A.equal(row[2], '');
+  A.equal(row[0], ''); A.match(row[1], /their next Strike against it gets \+2 to hit; lasts until the end of this turn \(from Mathra\)/); A.equal(row[2], '');
   console.log('ok: Read the Line is on the foe until the Strike');
 
   // Still Mind: no question about the status you're immune to, one about the others, and its name over your head either way

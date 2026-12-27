@@ -1324,6 +1324,33 @@ The mock fights have no Concealment except the smoke. They also used to let a he
 
 With *Snarl*'s Talent B and its mastery, the Hunter wins 72% of the Hard and Deadly fights (600 each), and five other builds with that mastery won 70% to 73%. *Deadly Trap*'s mastery in its place won 71%. Without Talent B or *Snarl*'s mastery, eight builds won 63% to 70%. The Hunter does best with a *Beast Press* and their own Strike each turn. A *Beast Strike* takes the action either of those needs, so using it whenever the Hunter was out of reach won no more. *Bring It Down* only paid off with Talent A, to open a foe up for allies who couldn't meet its Guard. `TUNE=beast_press=free`, `beast_when`, `beast_first` and `bring_down` change how the beast is used.
 
+**Edge abilities worth about the same** (December 2026). Ethan wants the abilities of a Discipline to be worth roughly the same, so no single pick decides how well it does. Each ability was tried as the only one a character takes, with one talent, over the Hard and Deadly fights (800 each). Most add 0.5 to 2.5 points to the party's win rate. *Snarl* and *Read the Line* added over 3, and the two traps added nothing, because setting one cost the action a Press needs. So:
+
+- **Read the Line** gives +2 to hit, where it gave a boon.
+- **Snarl**'s second talent stops the foe's interrupts for the rest of the turn, where it lasted until your next turn.
+- **Trap** and **Deadly Trap** are free to set, one trap a turn, whichever kind. They cost an action.
+
+| Ability | Points added before | Now |
+| --- | --- | --- |
+| Read the Line | 3.2 | 1.9 |
+| Snarl | 3.4 | 2.3 |
+| Trap | −0.7 | 1.3 |
+| Deadly Trap | −0.2 | 1.4 |
+
+Luck can move each of these by about 0.8. The four Disciplines, with every ability their Tier allows (1,500 fights each, give or take 0.4):
+
+| Discipline | Before | Now |
+| --- | --- | --- |
+| Duellist | 78.9% | 79.1% |
+| Cutter, with *Through Many* | 78.6% | 77.9% |
+| The Hunter | 77.0% | 77.6% |
+| Shadeside Knife | 76.6% | 76.6% |
+| *The Hunter without Snarl* | *74.4%* | *75.7%* |
+
+- **The Duellist** was measured at 77.4% before this. The simulated one used *Bind the Blade* before it Pressed, which wasted turns. Now it waits until a Press leaves it short of a Strike. `TUNE=bind_when=any` goes back.
+- **Not judged.** The mock fights have no rules for *Parting Cut*, *Sever*, *Shade-Step*, *Distraction*, *Footwork*, *Overbear* and *Hidden Reserve*. *Cut the Arrow*, *Still Mind*, *Smoke Bomb*, *Bind the Blade*, *Feint Master*, *Drive the Prey*, *Bring It Down* and *Go for the Throat* almost never come up. That doesn't make them weak.
+- `TUNE=read_hit=0,snarl_hush=round,trap_cost=action` goes back to the old text.
+
 ## Discipline balance
 
 All sixteen Disciplines are in the simulation. `python3 tools/combat-sim/disciplines.py` takes each table party's character of a Path, keeps their tree, attributes and gear, and gives them each of that Path's four Disciplines in turn (core trait, Halo active, Signature, Path rider and Discipline abilities). It plays every Hard and Deadly encounter of the [Simulated playtest](simulated-playtest.md) with each version, in both parties, so the rest of the party and the foes stay the same and the change in win rate is down to the Discipline. An Art character's spells come from their Discipline's colour, so for Art only the attributes and gear stay. The target: a party wins **75%** of these fights with any Discipline in the seat, give or take 5 points, and no more than 5 points separate the best and worst Discipline of a Path.

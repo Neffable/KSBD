@@ -629,7 +629,7 @@
   Object.assign(TEXT, {
     "Still Mind": "Once a round, when you would be Dazed, Pacified or given Hatred, you can ignore that one effect.",
     "All or Nothing": "Your Declared Strikes deal extra damage equal to half your Tier (rounded up).",
-    "Read the Line": "After you Press a foe, your next Strike against it this turn gets +1 boon.",
+    "Read the Line": "After you Press a foe, your next Strike against it this turn gets +2 to hit.",
     "Two Steps": "Half-Step also works after a Strike, hit or miss.",
     "Divide the Many": "A Strike also hits a second foe at Close to the target, for half damage.",
     "Hundred Fists": "Make three Presses against foes at Close, no more than two of them against the same foe.",
@@ -745,7 +745,8 @@
     "Trample": ["Gain 1 Flame for each foe you pass", "Trample costs no Flame"],
     "Brace": ["Gain 2 Flame when it happens", "Brace costs no Flame"],
     "Still Mind": ["When one of these is negated by Still Mind, gain 1 Flame (once a round)", "Use it twice a round"],
-    "Read the Line": ["keep the boon against the target until the end of your next turn", "keep the boon against the target until the end of your next turn. Read the Line doesn't stack"],
+    "Read the Line": ["keep the boon against the target until the end of your next turn. Read the Line doesn't stack", "keep the boon against the target until the end of your next turn", "keep the bonus against the target until the end of your next turn. Read the Line doesn't stack"],
+    "Snarl": ["The foe also can't use interrupts until your next turn", "The foe also can't use interrupts for the rest of the turn"],
     "Through Many": ["Gain 1 Flame if it also hits another foe", "The other foes take 1 more damage"],
     "Slip Away": ["You also gain 1 Flame", "Slip Away costs no Flame", "Slip Away costs 1 Flame"],
     "Next Challenger": ["You also gain 1 Flame when you do", "You can move one band toward the new foe at once"],
@@ -2071,7 +2072,7 @@
     if (o.art && a.origin === "Human") { b++; why.push("Strong Will"); }
     if (kind === "strike" && hunterOf(t) && petAt(t, a) && haloLit(t, 3)) { c++; why.push("Who Hunts Who?"); }
     if (kind === "strike" && a.headOn === t.id) { b++; why.push("Headlong"); if (!o.preview) a.headOn = null; }
-    if (kind === "strike" && a.has && a.has["Read the Line"] && a.readOn && a.readOn[t.id]) { b++; why.push("Read the Line"); if (!o.preview) delete a.readOn[t.id]; }
+    if (kind === "strike" && a.has && a.has["Read the Line"] && a.readOn && a.readOn[t.id]) { why.push(RTL); if (!o.preview) delete a.readOn[t.id]; }
     if (a.side === "foe" && swarmed(a)) { c += swarmed(a, "swarm2") ? 2 : 1; why.push("Swarm"); }
     if (a.side === "foe" && a.guilty && t.side === "pc" && wallsOf().some(function (w) { return w.T >= 2 && w !== t; })) { c++; why.push("Guilty (Tenets)"); }
     if (a.def && a.def.excise && bloodied(t)) { b++; why.push("Excise the Weakness"); }
@@ -2108,15 +2109,18 @@
   function turfBoon(a) { var b = bossOf(a); return !!b && onTurf(a, b) && gtag(b, "turfCrew") && (gtag(b, "turfAll") || !(a.roundFlags && a.roundFlags.turf)); }
   // the lowest total that crits (20, unless an ability says so)
   function markAt(a, x, kind, t, ctx, n) { if (a.gp && a.gp.length) gmatch(a, x, kind, t, ctx).forEach(function (c) { n = Math.min(n, gv(c.n, a)); }); return n; }
+  // Read the Line: boons() names it (and uses it up), and it adds to the roll, not a boon
+  var RTL = "Read the Line +2 to hit";
+  function readHit(why) { return why.indexOf(RTL) >= 0 ? 2 : 0; }
   function rollAttack(a, t, kind, o) {
     var bc = boons(a, t, kind, o), mx = gctx(a, t, kind, o), cAt = markAt(a, "critOn", kind, t, mx, 20);
-    if (kind === "strike" && bc.why.indexOf("Read the Line") >= 0 && gtag(a, "readCrit")) cAt = Math.min(cAt, 18);
+    if (kind === "strike" && bc.why.indexOf(RTL) >= 0 && gtag(a, "readCrit")) cAt = Math.min(cAt, 18);
     var nat = o.nat || TUT.on && TUT.nat(a, t, kind) || d(20), bd = boonDie(bc.net);
     var low = 0, thrown = [{ n: nat, b: bd }]; // every die rolled, for the ones on the map
     if (o.adv) { var nat2a = d(20); thrown.push({ n: nat2a }); low = Math.min(nat, nat2a); if (nat2a > nat) nat = nat2a; }
     if (o.worse) { var nat2w = d(20); thrown.push({ n: nat2w }); if (nat2w < nat) nat = nat2w; bc.why.push(o.worse + ": the worse of two d20s"); }
     var gh = a.gp ? gsum(a, "hit", kind, t, gctx(a, t, kind, o)) : { n: 0 };
-    var jug = aimLost(a), scorn = kickAim(a, kind, o), far = farAim(a, t, kind), mod = (a.hit || 0) + (o.hit || 0) + gh.n - jug + scorn - far;
+    var jug = aimLost(a), scorn = kickAim(a, kind, o), far = farAim(a, t, kind), mod = (a.hit || 0) + (o.hit || 0) + gh.n - jug + scorn - far + readHit(bc.why);
     if (far) bc.why.push(bandName(span(a, t)) + ": −" + far + " to hit");
     if (scorn) bc.why.push("Contempt +" + scorn + " to hit");
     if (jug) bc.why.push("the jug −" + jug + " to hit");
@@ -4052,8 +4056,9 @@
   function overbearMax(a, w) { return canOverbear(a) ? a.F : w; }
   // a clasher's counter-Strike needs its own reach to the attacker
   // Poem of Steel: no interrupts until the swordsman's next turn
+  // Snarl's talent: none for the rest of the Hunter's turn (endTurn() clears it)
   // Feint Master's mastery: no interrupts while the Feint leaves it Exposed, the Strike that uses that included
-  function hushed(f) { return !!S(f, "Nowhere Left") || !!f.noIntBy && alive(byId(f.noIntBy)) || !!f.feintHush && (S(f, "Exposed") || f.feintHush === "struck"); }
+  function hushed(f) { return !!S(f, "Nowhere Left") || !!f.noIntBy && alive(byId(f.noIntBy)) || !!f.noIntNow || !!f.feintHush && (S(f, "Exposed") || f.feintHush === "struck"); }
   // and an empty gun has nothing to answer with
   function counterReach(t, a) { return band(t, a) <= reachOf(t, "strike") && !gunEmpty(t, a); }
   // a won clash's counter-Strike deals the winning margin, rolled like wagered Flame, + the damage bonus, minus Armor.
@@ -5170,6 +5175,7 @@
   }
   function readerOf(t) { return G.units.filter(function (p) { return p.side !== t.side && p.readOn && p.readOn[t.id] && alive(p); })[0]; }
   function endTurn(u) {
+    G.units.forEach(function (x) { if (x.noIntNow === u.id) x.noIntNow = null; });
     if (u.readOn && G.turn && G.turn.u === u && !G.turn.bonus) readEnd(u);
     if (G.turn && G.turn.u === u) BAG.goldEnd(G.turn);
     if (G.turn && G.turn.u === u && !G.turn.bonus) u.since = [];
@@ -6916,7 +6922,7 @@
       T().pressHits++;
       if (!alive(f)) continue;
       if (gtag(u, "petCurse")) { f.nextCurse = (f.nextCurse || 0) + 1; log("pc", nm(f) + " takes a curse on its next attack (Snarl)."); }
-      if (gtag(u, "petHush")) { f.noIntBy = u.id; log("pc", nm(f) + " can't use interrupts until " + nm(u) + "'s next turn (Snarl)."); }
+      if (gtag(u, "petHush")) { f.noIntNow = u.id; log("pc", nm(f) + " can't use interrupts for the rest of the turn (Snarl)."); }
     }
   }
   // on the map it goes by "pet:" and its Hunter's id, among the ids of the fighters
@@ -8581,7 +8587,7 @@
     var s = afx(name); if (!s || !s.once) return "";
     if (s.once === "fight" || s.once === "story") return (u.gonce["a:" + name] || 0) >= gUses(u, name) ? "once a " + s.once : "";
     if (s.once === "round") return u.roundFlags["a:" + name] ? "once a round" : "";
-    return T().used[name] ? "once a turn" : "";
+    return (HUNTER_TRAPS.indexOf(name) >= 0 ? HUNTER_TRAPS : [name]).some(function (n) { return T().used[n]; }) ? "once a turn" : ""; // one trap a turn, whichever kind
   }
   function gOnceUse(u, name) {
     var s = afx(name); if (!s || !s.once) return;
@@ -10508,14 +10514,15 @@
       if (sm) go = !(u.summons || []).some(function (id) { var c = byId(id); return c && alive(c) && c.summon === sm.what; });
       if (tp) go = goneQuiet() ? false : tp.line ? band(u, t) === 1 && !trapsOf(u).some(function (q) { return q.line; }) : trapsOf(u).filter(function (q) { return !q.line; }).length === 0 && band(u, t) >= 1;
       if (tr) { var pl = groundPlans(u, tr, null, t)[0]; go = !!pl && pl.v >= 3; if (tr.ev === "smoke") sm = go; } // free: never at the cost of an attack
+      var lay = tp && s.slot === "Free"; // so is a Hunter's trap
       if (fx.some(function (x) { return x.x === "self" && x.what === "gate"; })) go = foesAtClose(u).length === 0 && sideOf("pc").some(function (p) { return p !== u && !p.crew && band(p, u) <= 1; });
       if (fx.some(function (x) { return x.x === "self" && x.what === "plant"; })) go = foesAtClose(u).length > 0 && pressAllies(u).length > 0;
       if (fx.some(function (x) { return x.x === "self" && x.what === "sheathe"; })) { sh = !u.firstStrike && !T().struck && T().acts > 1 && band(u, t) <= reachOf(u) && u.F + 2 >= guardOf(t, u); go = sh; }
       // one a turn, and not at the cost of an attack: only when the Flame won't
       // make a Strike yet or the foe is still far off (a summon is always worth it)
-      if (!go || T().used.g1 || (!sm && !sh && s.slot !== "Move" && u.F >= Math.max(1, guardOf(t, u)) && band(u, t) <= reachOf(u) + 1)) continue;
+      if (!go || T().used.g1 || (!sm && !sh && !lay && s.slot !== "Move" && u.F >= Math.max(1, guardOf(t, u)) && band(u, t) <= reachOf(u) + 1)) continue;
       T().used["g1:" + name] = true;
-      if (await aiDo(u, ownId(name), t, {})) T().used.g1 = true;
+      if (await aiDo(u, ownId(name), t, {}) && !lay) T().used.g1 = true;
     }
     if (u.planted && !foesAtClose(u).length && !T().moved) { pullUp(u); T().moved = true; }
   }
@@ -12653,7 +12660,7 @@
     Disarmed: "No weapon until it spends an action to get it back: −2 damage, it only reaches Close, and it can't use attacks that need the weapon",
     Weakened: "Its Strikes deal half damage", Quarry: "Someone's marked prey. They chase it down and store breath for it (Fierce Horse Soul)",
     Oath: "Named in a Belligerent Oath: the one who swore it deals more damage to it, and less to anyone else, until it falls",
-    "Read the Line": "Pressed by someone who reads the line: their next Strike against it gets +1 boon",
+    "Read the Line": "Pressed by someone who reads the line: their next Strike against it gets +2 to hit",
     "Nowhere Left": "Cornered by the one who hunts it: it can't use interrupts",
     Marked: "Named as Marked: the marker's abilities against it apply"
   };
@@ -12678,7 +12685,7 @@
     Stunned: "You have no actions on your turn, only the free move. Attacks on you get a boon (roll a d6 and add it to the d20).",
     Vulnerable: "You take +2 damage from every hit.",
     Weakened: "Your Strikes deal half damage.",
-    "Read the Line": "You were Pressed by someone who reads the line: their next Strike against you gets +1 boon.",
+    "Read the Line": "You were Pressed by someone who reads the line: their next Strike against you gets +2 to hit.",
     "Nowhere Left": "The one who hunts you has you cornered: you can't use interrupts.",
     Marked: "The one who Marked you has abilities that work against you."
   };
@@ -13123,7 +13130,7 @@
     var gh = a.gp && a.gp.length ? gsum(a, "hit", kind, t, Object.assign(gctx(a, t, kind, Object.assign({ preview: true }, o || {})), { preview: true })).n : 0;
     if (kind === "strike" && holdOn(a, t) >= 4) return { p: 100, why: ["Hold 4: it can't miss"], net: bc.net };
     if (kind === "strike" && a.lifeCut && a.lifeCut.on) return { p: 100, why: ["The Life Cut: it can't miss"], net: bc.net };
-    var far = farAim(a, t, kind), need = defense(t, a) - (a.hit || 0) - gh + far + aimLost(a) - kickAim(a, kind, o), n = Math.min(Math.abs(bc.net), 6), p = 0;
+    var far = farAim(a, t, kind), need = defense(t, a) - (a.hit || 0) - gh + far + aimLost(a) - kickAim(a, kind, o) - readHit(bc.why), n = Math.min(Math.abs(bc.net), 6), p = 0;
     for (var k = 0; k <= 6; k++) {
       if (k === 0 && n) continue;
       var pk = n ? Math.pow(k / 6, n) - Math.pow((k - 1) / 6, n) : (k === 0 ? 1 : 0);

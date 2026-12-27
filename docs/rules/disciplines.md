@@ -150,7 +150,7 @@ A hard-hitting swordsman.
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
 | **Draw and Cut** | Active · Press + Strike | Press and Strike as a single action; the Strike's wager can't exceed your Tier + 2. Your blade is out after that: spend an action to sheathe it before you use this again. | Remove the cap on the wager | The Strike gets +1 to hit | Sheathing your blade is a free action |
-| **Read the Line** | Passive | After you Press a foe, your next Strike against it this turn gets +1 boon. | If you don't Strike this turn, keep the boon against the target until the end of your next turn. Read the Line doesn't stack | That Strike also gets +1 damage | That Strike also crits on 18+ |
+| **Read the Line** | Passive | After you Press a foe, your next Strike against it this turn gets +2 to hit. | If you don't Strike this turn, keep the bonus against the target until the end of your next turn. Read the Line doesn't stack | That Strike also gets +1 damage | That Strike also crits on 18+ |
 | **Parting Cut** | Interrupt | When a foe Withdraws from Close, Strike it. | Add up to your Tier to the wager without spending that Flame | On a hit, the foe's move is cancelled and it's Immobile | It doesn't use your interrupt |
 | **Sever** | Active · Free (3 Flame) | End one status or other ongoing effect on yourself. | Sever costs 2 Flame | That effect can't be put on you again until the end of the next round | It ends every ongoing effect on you that you choose |
 | **Still Mind** | Passive | Once a round, when you would be Dazed, Pacified or given Hatred, you can ignore that one effect. | Use it twice a round | Add Stunned to Still Mind | Gain immunity to one of these, chosen when you take this mastery |
@@ -206,11 +206,11 @@ A trapper who hunts with a beast.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
-| **Trap** | Active · Action | Set a hidden, immobilising trap in a hex within Short. The first foe to enter is Immobile. | Set two traps at once | The foe is also Exposed | The foe is also Dazed |
-| **Deadly Trap** | Active · Action | Set a hidden, deadly trap in a hex within Short. The first foe to enter takes damage equal to twice your Tier. | It deals +1 damage | The foe is also knocked Prone | It hits every foe within Short of the trap too |
+| **Trap** | Active · Free | Once a turn, set a hidden, immobilising trap in a hex within Short. The first foe to enter is Immobile. | Set two traps at once | The foe is also Exposed | The foe is also Dazed |
+| **Deadly Trap** | Active · Free | Once a turn, instead of a *Trap*, set a hidden, deadly trap in a hex within Short. The first foe to enter takes damage equal to twice your Tier. | It deals +1 damage | The foe is also knocked Prone | It hits every foe within Short of the trap too |
 | **Drive the Prey** | Gambit (2 Flame) | Push a foe at Close to your beast one band, in any direction you choose. | Push it two bands | Drive the Prey costs 1 Flame | If the foe lands in one of your traps, the trap isn't used up |
 | **Pack Tactics** | Passive (from rung 2) | Your own Strikes get +1 damage against foes at Close to your beast. | Those Strikes also get +1 to hit | You get +1 Defense against those foes | +2 damage instead |
-| **Snarl** | Passive (from rung 2) | A foe your beast Presses takes a curse on its next attack. | Your beast's Press lowers Guard by 1 more | The foe also can't use interrupts until your next turn | Your beast can Press two foes at Close to it |
+| **Snarl** | Passive (from rung 2) | A foe your beast Presses takes a curse on its next attack. | Your beast's Press lowers Guard by 1 more | The foe also can't use interrupts for the rest of the turn | Your beast can Press two foes at Close to it |
 | **Bring It Down** | Gambit (2 Flame) | Your beast drags a foe at Close to it to the ground. It's knocked Prone. | It's also Exposed | Bring It Down costs 1 Flame | It's also Immobile until the end of its next turn |
 | **Go for the Throat** | Passive | *Beast Strikes* get +1 boon against Immobile foes. | *Beast Strikes* get +1 damage | When a *Beast Strike* drops a foe, your beast can move two bands again | Once a round, when a foe at Close to your beast is caught in one of your traps, your beast can Strike it at once. You still pay the wager |
 | **Harry** | Interrupt (1 Flame) | When a foe at Close to your beast attacks an ally, your beast gets in the way and the attack takes a curse. | Harry costs no Flame | The attack takes two curses instead of one | Once a round, it doesn't use your interrupt |

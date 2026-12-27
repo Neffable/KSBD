@@ -153,6 +153,7 @@ TUNE = dict(
     edge_picks=True,           # the Hunter's and Duellist's rung-2 upgrades are abilities to pick (before: False, free at rung 2)
     hair_fine='now',           # the Cutter's Hair-Fine Edge ignores 1 Armor (before: 'old', 2 from Tier III, and Strikes reach Short, or Medium from Tier III; 'armor', that without the reach)
     read_line='foe',           # Read the Line: +1 boon on the next Strike this turn against the foe Pressed (before: 'any', against anyone)
+    read_hit=2,                # and what it gives: this much to hit (before: 0, a boon)
     draw_mastery='sheathe',    # Draw and Cut's mastery: sheathing is a free action (before: 'twice', no action for it twice a fight; '' without a mastery, as the fights before December 26 were run)
     ultimates=False,           # each Signature grows stronger at Tier V (before: True)
     final_slash='crit',        # the Cutter's Signature, Final Slash: a Strike in reach, and a hit is a crit (tried: 'plain', no crit; before: 'bladeless', Bladeless Cut, at any foe in sight, no crit, and every foe at Tier V)
@@ -167,6 +168,7 @@ TUNE = dict(
     lunge='sprint',            # the Duellist's Lunge: Sprint and Strike as one action, used for every Strike it can be (before: 'reach', a Strike that reaches Short, then a move to Close)
     lunge_pick='',             # build: 'B' takes Lunge's second talent (from Short, +1 boon) in place of the first, 'mastery' its mastery from Tier IV in place of Parry's, 'none' neither
     bind_pick='',              # build, Duellist from Tier III: 'A' adds Bind the Blade's talent A (Disarmed as well), 'mastery' its mastery from Tier IV in place of Parry's (a hit goes on to a Strike), 'both'
+    bind_when='pressed',       # policy: Bind the Blade only once they've Pressed and still can't Strike ('any': before the Press as well, which wastes the turn)
     counter_keep=0,            # Perfect Counter's wager is the player's choice: all of it (0), or keep this much Flame back
     counter_pull='',           # Perfect Counter doesn't draw anyone (before: 'must', the challenged foe has to attack the Duellist; 'avoid': every foe goes for someone else if it can)
     riposte='free',            # Riposte answers only the challenged foe and takes no interrupt (before: 'old', an interrupt, any foe from Tier III; 'challenged': an interrupt, only the challenged foe)
@@ -195,6 +197,8 @@ TUNE = dict(
     beast_cap=2,               # the most a Beast Strike can wager: Tier + this
     beast_first=True,          # policy: with Snarl, the beast's Press in place of the Hunter's own
     beast_when='',             # policy: a Beast Strike never ('far': when the Hunter can't reach; 'whole': the same, or after Striking, if the cap wastes no Flame; 'rich': also with the Flame for both; 'first': whenever Guard allows)
+    trap_cost='free',          # setting a trap is free, one a turn (before: 'action')
+    snarl_hush='turn',         # Snarl's talent B stops interrupts for the rest of the Hunter's 'turn' (before: 'round', until their next turn)
     trap_when='turn',          # policy: set a trap with a 'spare' action ('far': also rather than walk to a foe out of reach; 'first': also with the first action of round 1; 'turn': with the first action of any turn; 'drive': that, and beside a foe to drive it into)
     trap_pick='deadly',        # policy, with both kinds: lay a Deadly Trap first ('hold': a Trap first; 'crowd': a Deadly Trap once mastered with two foes or more to catch, else a Trap)
     trap_hit=1.0,              # how often a foe that should walk into a trap does (a map has more than one way round; a band here has none)
@@ -1502,7 +1506,7 @@ class Fight:
             return False  # Feint Master's mastery
         if u.cornered:
             return False  # Nowhere Left
-        if u.snarled is not None and u.snarled.alive():
+        if u.snarled is not None and u.snarled.alive() and (TUNE['snarl_hush'] == 'round' or self.now is u.snarled):
             return False  # Snarl, talent B
         if u.S('Sealed') or u.S('Stunned'):
             return False
@@ -2313,7 +2317,11 @@ class Fight:
             a.circle_round = self.round
         a.struck_own = getattr(a, 'cur_turn', False)
         if a.has('Read the Line') and (a.pressed if TUNE['read_line'] == 'any' else a.read.pop(t, None) is not None):
-            boons += 1
+            use(a, 'Read the Line')
+            if TUNE['read_hit']:
+                bonus_hit += int(TUNE['read_hit'])
+            else:
+                boons += 1
         if a.has('Feint Master A') and t.S('Exposed') and t.open_by is not None and t.open_by[0] is a:
             boons += 1
         if a.has("Wasp's Brand") and a.quarry is t and a.once['mq_r'] != self.round:
@@ -2691,7 +2699,7 @@ class Fight:
         if a.has('Poisoned Knife') and t.alive() and not t.mob and not t.S('Poisoned') and (TUNE['knife_poison'] == 'hit' or d > 0 and a.once['poison_r'] != self.round):
             a.once['poison_r'] = self.round
             self.status(t, 'Poisoned', 99)
-            t.poison_dmg = 1
+            t.poison_dmg = 1 + (a.T if a.has('Poisoned Knife A') else 0)
         if label == 'Rising Spike' and t.alive():
             self.status(t, 'Prone')
         if label == 'Mind Spike' and t.alive() and t.side == 'foe':
@@ -3530,7 +3538,7 @@ class Fight:
             if u.disc == 'The Hunter' and TUNE['trap_when'] != 'spare' and not u.once[('trapped', self.turn_id)] \
                     and (band(u, t) > max(u.reach, 0) or TUNE['trap_when'] == 'first' and R == 1 or TUNE['trap_when'] in ('turn', 'drive')) and self.set_trap(u, t):
                 u.once[('trapped', self.turn_id)] = 1
-                acts -= 1
+                acts -= 0 if TUNE['trap_cost'] == 'free' else 1
                 continue
             # movement
             if band(u, t) > max(u.reach, 0) and u.disc == 'Shadeside Knife' and TUNE['knife'] == 'drop' \
@@ -3733,7 +3741,7 @@ class Fight:
                 acts -= 1
                 continue
             # a spare action sets a trap in the way of a foe that has to walk
-            if self.set_trap(u):
+            if TUNE['trap_cost'] != 'free' and self.set_trap(u):
                 acts -= 1
                 continue
             # an action with nothing better to do: Guard Up if a foe can reach you, else Gather
@@ -4261,7 +4269,7 @@ class Fight:
             def cut():
                 t.F = max(0, t.F - (4 if u.has('Unravel') else 2))
             return go(2, 'Cut the Thread', [], also=cut)
-        if 'Bind the Blade' in u.loadout and F >= 1 and not t.S('Weakened') and t.kind in ('elite', 'Legend', 'standard'):
+        if 'Bind the Blade' in u.loadout and F >= 1 and (pressed or TUNE['bind_when'] != 'pressed') and not t.S('Weakened') and t.kind in ('elite', 'Legend', 'standard'):
             return go(1 if u.has('Bind the Blade B') else 2, 'Bind the Blade', 'Weakened', also=(lambda: self.disarm(t)) if u.has('Bind the Blade A') else None)
         if 'Curse' in u.loadout and F >= 1 and not t.S('Vulnerable') and t.kind in ('elite', 'Legend', 'standard') \
                 and any(p.F + fpt(p.T) >= self.guard_vs(p, t) for p in allies_next):
