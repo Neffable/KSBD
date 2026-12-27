@@ -19,7 +19,7 @@
   // ------------------------------------------------------------ the fight
   // A plain foe with no moves of its own, so nothing happens that the coach
   // hasn't covered. It swings what the guild thugs do.
-  A.foes.bravo = { name: "Guild bravo", block: "Guild thugs", T: 1, kind: "standard", role: "brute", Def: 7, guard: 3, hit: 1, edge: 1, armor: 0, HP: 24, F: 0,
+  A.foes.bravo = { name: "Guild bravo", block: "Guild thugs", T: 1, kind: "standard", role: "brute", Def: 7, guard: 3, hit: 1, edge: 3, armor: 0, HP: 24, F: 0,
     moves: "No special moves: it Presses, and Strikes when it has the Flame." };
   TUT.enc = { id: "tutorial", name: "Tutorial: a purse in an alley", level: "Tutorial", text: "A Butchers' Guild bravo steps out of a doorway in Throne and asks for your purse.",
     foes: [["bravo", 1]], field: [],

@@ -41,11 +41,10 @@ Start from the foe's Tier and type, then pick a role.
 | **Defense** | 8 (role ±2) | 8 (role ±2) | 9 | 7 |
 | **Guard** | 2 + Tier | 3 + Tier | 4 + Tier | 1 + Tier |
 | **To hit** | Tier | Tier | Tier | Tier |
-| **Damage bonus** | Tier + 1 | Tier + 1 | Tier + 2 | Tier |
+| **Damage bonus** | 3 × Tier + 1 | 3 × Tier + 1 | 3 × Tier + 2 | 3 × Tier |
 | **Armor** | 0–1 | 1 | 2 | 0 |
 | **HP** | 9 + 4.5 × Tier | half more than a standard foe | ¾ of a standard foe × player characters | Threshold Tier + 2, 4–10 bodies |
-| **Damage dice** | 2d6 for every 3 Flame | 2d6 for every 3 Flame | 2d6 for every 3 Flame | 2d6 for every 3 Flame |
-| **Starting Flame** | Tier | Tier + 1 | Tier + 2 | 1 |
+| **Starting Flame** | Tier − 1 | Tier | Tier + 1 | 0 |
 | **Moves** | 2 | 3–4 | 2–3 per phase, plus a Signature | 1 |
 
 HP is already worked out here, before the role:
@@ -73,31 +72,13 @@ Foes gain Flame exactly as player characters do: +1, +2 or +3 at the start of ea
 
 - **To hit** goes on its attack rolls: Strikes and gambits.
 - **Damage** goes on its Strikes. When a foe hurts someone in another way, its move says how much.
-- **Flame** is what it starts the fight with.
 - **Bodies** are how many a mob starts the fight with.
 
-Well-built parties win about 98% of the [sample](compendium/encounters.md) Standard fights, 78% of the Hard ones and 65% of the Deadly ones, in about 4, 5 and 5 rounds.
+Well-built parties win about 99% of the [sample](compendium/encounters.md) Standard fights, 82% of the Hard ones and 72% of the Deadly ones, in about 4, 5 and 5 rounds.
 
 ??? note "Design note"
 
-    Foes were first tuned against characters with no techniques. Characters with their Discipline, trees and Scars beat those foes almost every time, Deadly fights included (see [Simulated playtest](simulated-playtest.md)). So every foe got half more HP, its Tier to hit, three times its Tier in extra Strike damage, and mobs got a quarter more bodies. Those extras used to be added at the table. Since December 2026 they're in the table above and in every stat block. The extra damage has since become [more dice](#foe-dice).
-
-**Foes roll more dice.**
-{ #foe-dice }
-
-When a foe's Strike hits, it rolls **2d6 for every 3 Flame it wagered**, where a hero rolls 1d6. Each Flame left over still adds 1. A foe with little Flame hits softly and a foe with a lot of it hits very hard, so watch its Flame: strip it, clash with it, or get out of the way.
-
-| Flame wagered | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **A foe rolls** | 1 | 2 | 2d6 | 2d6 + 1 | 2d6 + 2 | 4d6 | 4d6 + 1 | 4d6 + 2 | 6d6 | 6d6 + 1 |
-
-- It rolls the same way for its areas and for a counter-Strike when it wins a clash.
-- A blow sent back at a foe keeps the foe's dice, because it's the foe's Flame.
-- The Boss's crew and Lieutenant aren't foes. They roll like heroes, and start with 1 less Flame than the table says.
-
-??? note "Design note"
-
-    Until December 2026 a foe rolled the same dice as a hero and added three times its Tier to every Strike that hit. The bonus was most of the damage, so the roll and the wager hardly mattered. Ethan picked this instead. It's about as hard as before, and single hits are a little smaller (see [Foes roll more dice](playtest.md#foes-roll-more-dice)).
+    Foes were first tuned against characters with no techniques. Characters with their Discipline, trees and Scars beat those foes almost every time, Deadly fights included (see [Simulated playtest](simulated-playtest.md)). So every foe got half more HP, its Tier to hit, three times its Tier in extra Strike damage, and mobs got a quarter more bodies. Those extras used to be added at the table. Since December 2026 they're in the table above and in every stat block, and the extra damage is twice their Tier. For a short time foes rolled twice the dice instead. Ethan took that back, because foes and heroes should turn Flame into damage the same way (see [Same dice, bonus damage](playtest.md#same-dice-bonus-damage)).
 
 **Roles.** Pick one. It adjusts the numbers above and suggests moves.
 
@@ -188,7 +169,7 @@ A Legend alone costs more than a Standard budget for one to three characters. Sa
 
 ??? note "Design note"
 
-    Ethan set these numbers, to replace the older ones (Standard about 100%, Hard 60 to 90%, Deadly 35 to 65%). The budgets were raised to meet them. For four characters the old ones were 3, 4, 6 and 7 points. In the mock fights the sample Standard fights are now won 99% of the time with 55% HP left, the Hard ones 83% with 38%, and the Deadly ones 71% with 35%. A Deadly fight a party wins 70% of the time leaves it about a third of its HP, a little over the target. `python3 tools/combat-sim/table.py targets` shows where every sample fight stands, and [Bigger budgets](playtest.md#bigger-budgets) has the details.
+    Ethan set these numbers, to replace the older ones (Standard about 100%, Hard 60 to 90%, Deadly 35 to 65%). The budgets were raised to meet them. For four characters the old ones were 3, 4, 6 and 7 points. In the mock fights the sample Standard fights are now won 99% of the time with 59% HP left, the Hard ones 82% with 37%, and the Deadly ones 72% with 37%. A Deadly fight a party wins 70% of the time leaves it about a third of its HP, a little over the target. `python3 tools/combat-sim/table.py targets` shows where every sample fight stands, and [Bigger budgets](playtest.md#bigger-budgets) has the details.
 
 A fight should last **3 to 5 rounds**. If it runs longer, the foes rout, change phase, or the scene changes.
 
@@ -202,37 +183,37 @@ What counts most is how many turns the foes get. The [mock fights](playtest.md) 
 
 The full [enemy compendium](compendium/index.md) has over a hundred more stat blocks, grouped by place and faction, with [sample encounters](compendium/encounters.md) for every Tier. The samples below are the ones the rest of the rules refer to.
 
-Each block lists Tier, type and role, then Defense, Guard, bonus to hit, damage bonus, Armor, HP (or threshold and bodies) and starting Flame, and what it attacks with.
+Each block lists Tier, type and role, then Defense, Guard, bonus to hit, damage bonus, Armor and HP (or threshold and bodies), and what it attacks with.
 
-**Gutlicker swarm** *(Tier I mob, skirmisher)*. Def 7, Guard 2, To hit +1, Damage +1, Armor 0, threshold 3, 8 bodies, Flame 1.
+**Gutlicker swarm** *(Tier I mob, skirmisher)*. Def 7, Guard 2, To hit +1, Damage +3, Armor 0, threshold 3, 8 bodies.
 
 **Attacks.** A long proboscis (Unarmed).
 
 - *Proboscis*: its Strikes leave the target Poisoned.
 - Pale carrion feeders of Throne's alleys. They flee from fire and light: a Halo of 3+ makes them take a curse on attacks.
 
-**Rog** *(Tier I standard, brute)*. Def 6, Guard 3, To hit +1, Damage +3, Armor 1, HP 21, Flame 1.
+**Rog** *(Tier I standard, brute)*. Def 6, Guard 3, To hit +1, Damage +5, Armor 1, HP 21.
 
 **Attacks.** Jaws (Unarmed).
 
 - *Crocodile Jaws*: a Strike at Close; on a hit the target is Immobile while the rog holds on.
 - *Death Roll* · Gambit (3 Flame): the held target is Prone and takes 3 damage.
 
-**Guild thugs** *(Tier I mob)*. Def 7, Guard 2, To hit +1, Damage +1, Armor 0, threshold 3, 6 bodies, Flame 1.
+**Guild thugs** *(Tier I mob)*. Def 7, Guard 2, To hit +1, Damage +3, Armor 0, threshold 3, 6 bodies.
 
 **Attacks.** Knives (Bladed).
 
 - *Pile On*: +1 boon against a target another foe attacked this round.
 - Routs at half unless their enforcer is standing.
 
-**Devil gang bruiser** *(Tier I standard, brute; Devil gang template)*. Def 6, Guard 3, To hit +1, Damage +3, Armor 0, HP 24, Flame 1.
+**Devil gang bruiser** *(Tier I standard, brute; Devil gang template)*. Def 6, Guard 3, To hit +1, Damage +5, Armor 0, HP 24.
 
 **Attacks.** Knuckle irons (Unarmed, Smashing).
 
 - *Knuckle Iron*: a Strike with +1 damage that pushes one band.
 - *Black Flame*: once a fight, a Burst of black fire at Close: Strike damage to everyone there, friend or foe.
 
-**Belligerent Knight** *(Tier II standard, brute; Belligerent Knight template)*. Def 6, Guard 4, To hit +2, Damage +5, Armor 1, HP 27, Flame 2.
+**Belligerent Knight** *(Tier II standard, brute; Belligerent Knight template)*. Def 6, Guard 4, To hit +2, Damage +9, Armor 1, HP 27.
 
 **Attacks.** A greatsword (Bladed).
 
@@ -240,7 +221,7 @@ Each block lists Tier, type and role, then Defense, Guard, bonus to hit, damage 
 - *Roar*: every foe within Short gains Hatred of it.
 - *Remove Its Skull*: when it drops a foe, gain 3 Flame. Never routs.
 
-**Root Knight** *(Tier II elite, defender; Root Knight template)*. Def 8, Guard 6, To hit +2, Damage +3, Armor 2, HP 27, Flame 3.
+**Root Knight** *(Tier II elite, defender; Root Knight template)*. Def 8, Guard 6, To hit +2, Damage +7, Armor 2, HP 27.
 
 **Attacks.** Krayu Mat fists (Unarmed).
 
@@ -249,21 +230,21 @@ Each block lists Tier, type and role, then Defense, Guard, bonus to hit, damage 
 - *Shield the Innocent* · Interrupt: take a Strike meant for a bystander or ally at Close.
 - Reincarnates if slain, and remembers who killed it.
 
-**Priests of the Count** *(Tier II mob, controller; Priest of the Count template)*. Def 7, Guard 3, To hit +2, Damage +2, Armor 0, threshold 4, 8 bodies, Flame 1.
+**Priests of the Count** *(Tier II mob, controller; Priest of the Count template)*. Def 7, Guard 3, To hit +2, Damage +6, Armor 0, threshold 4, 8 bodies.
 
 **Attacks.** Chain-blade spears (Bladed).
 
 - *Number Called*: a foe it names loses 2 Flame.
 - *Recount*: when a body falls, the next priest takes its number; once a fight, return one body.
 
-**Puppet wasp hive** *(Tier II standard, controller)*. Def 8, Guard 4, To hit +2, Damage +3, Armor 0, HP 18, Flame 2.
+**Puppet wasp hive** *(Tier II standard, controller)*. Def 8, Guard 4, To hit +2, Damage +7, Armor 0, HP 18.
 
 **Attacks.** Spines (Unarmed).
 
 - *Spine in the Neck* · Gambit (3 Flame): the target gains Hatred of its own ally until the end of its next turn (a clash of wills ends it early).
 - *Ridden*: one puppeted body (a Tier I mob of 4) fights for it.
 
-**Pursuer** *(Tier III elite, skirmisher; Pursuer template)*. Def 10, Guard 6, To hit +3, Damage +4, Armor 1, HP 26, Flame 4.
+**Pursuer** *(Tier III elite, skirmisher; Pursuer template)*. Def 10, Guard 6, To hit +3, Damage +10, Armor 1, HP 26.
 
 **Attacks.** A sword (Bladed).
 
@@ -271,7 +252,7 @@ Each block lists Tier, type and role, then Defense, Guard, bonus to hit, damage 
 - *Mirror Ward*: once a round, an attack that misses it is turned back on the attacker at half damage.
 - *Three Ways Out* · Interrupt: when bloodied, move two bands and become Concealed.
 
-**Flayer** *(Tier III standard, skirmisher)*. Def 10, Guard 5, To hit +3, Damage +4, Armor 0, HP 17, Flame 3.
+**Flayer** *(Tier III standard, skirmisher)*. Def 10, Guard 5, To hit +3, Damage +10, Armor 0, HP 17.
 
 **Attacks.** Flaying knives (Bladed).
 
@@ -279,7 +260,7 @@ Each block lists Tier, type and role, then Defense, Guard, bonus to hit, damage 
 - *Flay*: a Strike that also leaves the target Vulnerable for the fight.
 - *Skin-Sensitive*: Areas and fire deal +2 damage to it.
 
-**Thorn Knight captain** *(Tier IV elite, artillery; Thorn Knight template)*. Def 7, Guard 7, To hit +4, Damage +5, Armor 2, HP 41, Flame 5.
+**Thorn Knight captain** *(Tier IV elite, artillery; Thorn Knight template)*. Def 7, Guard 7, To hit +4, Damage +13, Armor 2, HP 41.
 
 **Attacks.** Sterilizing light (no tag); at Close, a lance (Bladed).
 
@@ -287,7 +268,7 @@ Each block lists Tier, type and role, then Defense, Guard, bonus to hit, damage 
 - *Thorn Hedge*: once a round, turn a band within Medium into a hazard.
 - *Path of Thorns*: when bloodied, gains 4 Flame and every foe within Short is Blinded.
 
-**Unbound devil** *(Tier IV Legend, brute; Void thing template)*. Def 7, Guard 8, To hit +4, Damage +7, Armor 2, HP (26 × player characters), Flame 6.
+**Unbound devil** *(Tier IV Legend, brute; Void thing template)*. Def 7, Guard 8, To hit +4, Damage +15, Armor 2, HP (26 × player characters).
 
 **Attacks.** Many mouths (Unarmed).
 
@@ -296,7 +277,7 @@ Each block lists Tier, type and role, then Defense, Guard, bonus to hit, damage 
 - **Phase 3, Quarter HP: Falling Apart**: at the end of each of its turns, every creature within Short takes damage equal to its Tier. Breaking its binding name (a goal set up out of combat) makes it Exposed.
 - *Signature, The Mouth Opens*: once a fight, a Field area at Medium: Strike damage at its full Flame to everyone in it.
 
-**A demiurge's herald** *(Tier V Legend)*. Def 9, Guard 9, To hit +5, Damage +7, Armor 2, HP (24 × player characters), Flame 7.
+**A demiurge's herald** *(Tier V Legend)*. Def 9, Guard 9, To hit +5, Damage +17, Armor 2, HP (24 × player characters).
 
 **Attacks.** The Art (no tag); from Phase 2, a blade in its master's style (Bladed).
 

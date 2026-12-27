@@ -127,7 +127,7 @@ TEXT = {
     "it can't enter a home uninvited, and while it can hear birdsong it is Weakened.": "There are no thresholds or birdsong on the maps.",
     "once a fight, when bloodied, every foe who owes Debt to anyone loses Flame equal to their Debt.": "Heroes have no Debt in a built fight, so nothing happens.",
     "it ignores Poisoned and Stunned; Puresilver weapons deal +2 damage to it.": ({"immune": ["Poisoned", "Stunned"]}, "Puresilver isn't told apart from other metal."),
-    "when it drops, it bursts: Strike damage equal to its damage bonus to everyone at Close.": {"boom": {"dmg": "edge", "r": 0}},
+    "when it drops, it bursts: damage equal to its Tier + 1 to everyone at Close.": {"boom": {"dmg": "T+1", "r": 0}},
     "Any Form (at the start of each of its turns it may take the shape of any creature in the scene; attacks against it take a curse until it is hit), Contract Spoken (gambit, 5 Flame: the target is Sealed and Pacified until the end of its next turn).": {"form": 1, "gam": [{"n": "Contract Spoken", "cost": 5, "r": 0, "st": [["Sealed", 1], ["Pacified", 1]]}]},
     "it gets +2 damage, its Strikes become a Burst, and it clears every status on itself at the start of each of its turns instead of one.": {"phase": {"2": {"edge": 2, "burst": 1, "clear": "all"}}},
     "it offers a pact to the foe who hurt it most: name your price. Refusing costs nothing; accepting ends the fight and starts a Debt that never quite closes.": "The party always refuses the pact.",

@@ -89,7 +89,7 @@ def load(docs):
                         "at": "foes/#sample-foes" if page == "foes.md" else f"compendium/{page[:-3]}/#{slug(name)}",
                         "Def": int(s[1]), "guard": int(s[2]), "hit": int(s[3]), "edge": int(s[4]), "armor": int(s[5]),
                         # a block with no Flame printed starts with what its type gets (foes.md, Building a foe)
-                        "F": int(f[1]) if f else {"standard": T, "elite": T + 1, "Legend": T + 2, "mob": 1}[kind], "moves": []}
+                        "F": int(f[1]) if f else {"standard": T - 1, "elite": T, "Legend": T + 1, "mob": 0}[kind], "moves": []}
                     if kind == "mob":
                         cur.update(thr=int(s[8]), bodies=int(s[9]))
                     else:

@@ -874,8 +874,8 @@
   }
   registerRoster();
   // Fights at Tiers II-V rebuild each foe d Tiers up with the foe-building
-  // rules (foes.md): Guard, to hit, damage, starting Flame and mob threshold +1 a
-  // Tier, and HP +4.5 a Tier (elites +6.75).
+  // rules (foes.md): Guard, to hit, starting Flame and mob threshold +1 a Tier,
+  // damage +4 and HP +4.5 a Tier (elites +6.75).
   // how many Tiers a fight's foes are rebuilt up: from the Tier the
   // compendium wrote the fight for to the fight Tier (never down)
   function tierUp(e, FT) { return Math.max(0, FT - (e.tier || 1)); }
@@ -889,59 +889,64 @@
   // ------------------------------------------------------------ foes
   // Compendium stat blocks. Every number is the one the block prints and the foe
   // fights with, whoever it meets; only a Legend's HP goes by the party.
+  // What every foe adds to its damage bonus for each Tier (foes.md, "Building a foe"). The stat blocks print the
+  // total. tools/foe_damage.py changes it here and in every block at once.
+  var FOE_BONUS = 2;
+  // `edge` leaves FOE_BONUS out here. It's added below, so FOES holds what the blocks print.
   var FOES = {
-    king: { name: "King of the Broken Bridge", T: 1, kind: "standard", role: "leader", Def: 8, guard: 3, hit: 1, edge: 2, armor: 0, HP: 14, F: 1, leads: "axe",
+    king: { name: "King of the Broken Bridge", T: 1, kind: "standard", role: "leader", Def: 8, guard: 3, hit: 1, edge: 2, armor: 0, HP: 14, F: 0, leads: "axe",
       moves: "Royal Toll · Action: the Axe Gang attacks now; if it hits, the king gains 1 Flame. Long Live the King: while the king stands, the gang never routs." },
-    axe: { name: "Axe Gang", T: 1, kind: "mob", role: "brute", Def: 7, guard: 2, hit: 1, edge: 1, armor: 0, thr: 3, bodies: 8, F: 1, reach: 1,
+    axe: { name: "Axe Gang", T: 1, kind: "mob", role: "brute", Def: 7, guard: 2, hit: 1, edge: 1, armor: 0, thr: 3, bodies: 8, reach: 1,
       moves: "Axe Rain: its attacks reach Short. Routs at half unless the king stands." },
-    canallan: { name: "Canallan", T: 1, kind: "standard", role: "brute", Def: 6, guard: 3, hit: 1, edge: 3, armor: 0, HP: 21, F: 1, concealed: true, poison: true,
+    canallan: { name: "Canallan", T: 1, kind: "standard", role: "brute", Def: 6, guard: 3, hit: 1, edge: 3, armor: 0, HP: 21, F: 0, concealed: true, poison: true,
       moves: "From Under the Water: starts Concealed; its first Strike gets +1 boon. Filthy Bite: its Strikes leave the target Poisoned." },
-    legion: { name: "Butchers' Guild legion", T: 2, kind: "standard", role: "brute", Def: 6, guard: 4, hit: 2, edge: 4, armor: 0, HP: 27, F: 2, weaken: true, souls: true,
+    legion: { name: "Butchers' Guild legion", T: 2, kind: "standard", role: "brute", Def: 6, guard: 4, hit: 2, edge: 4, armor: 0, HP: 27, F: 1, weaken: true, souls: true,
       moves: "Cleaver Work: its Strikes leave the target Weakened. Many Souls: once a fight, when it drops, it stands back up at a quarter HP." },
-    shades: { name: "Bound shades", T: 1, kind: "mob", role: "defender", Def: 7, guard: 3, hit: 1, edge: 1, armor: 0, thr: 3, bodies: 8, F: 1, mindless: true, immune: ["Poisoned", "Dazed"],
+    shades: { name: "Bound shades", T: 1, kind: "mob", role: "defender", Def: 7, guard: 3, hit: 1, edge: 1, armor: 0, thr: 3, bodies: 8, mindless: true, immune: ["Poisoned", "Dazed"],
       moves: "Lashed to Flesh: mindless, never routs. Poisoned and Dazed do nothing to it." },
-    pushers: { name: "Gutternight pushers", T: 1, kind: "mob", role: "controller", Def: 7, guard: 2, hit: 1, edge: 1, armor: 0, thr: 3, bodies: 6, F: 1, holyWater: true,
+    pushers: { name: "Gutternight pushers", T: 1, kind: "mob", role: "controller", Def: 7, guard: 2, hit: 1, edge: 1, armor: 0, thr: 3, bodies: 6, holyWater: true,
       moves: "Holy Water: the first time it Presses each character, they're Dazed. Routs at half." },
-    dog: { name: "Gossip dog", T: 1, kind: "standard", role: "controller", Def: 8, guard: 3, hit: 1, edge: 2, armor: 0, HP: 14, F: 1, voice: true,
+    dog: { name: "Gossip dog", T: 1, kind: "standard", role: "controller", Def: 8, guard: 3, hit: 1, edge: 2, armor: 0, HP: 14, F: 0, voice: true,
       moves: "Voice in the Dark · Gambit (2 Flame): at Short, the target gains Hatred of the dog." },
-    sister: { name: "Sweetie Pie", block: "Sweetie Pie and Honey Bunch", T: 2, kind: "standard", role: "skirmisher", Def: 10, guard: 4, hit: 2, edge: 3, armor: 0, HP: 14, F: 2, grab: true, sisters: true,
+    sister: { name: "Sweetie Pie", block: "Sweetie Pie and Honey Bunch", T: 2, kind: "standard", role: "skirmisher", Def: 10, guard: 4, hit: 2, edge: 3, armor: 0, HP: 14, F: 1, grab: true, sisters: true,
       moves: "Sisters: when one drops, the other gains 3 Flame and Hatred of whoever did it. Viscera Grab: its Strikes leave the target Immobile." },
-    bruiser: { name: "Devil gang bruiser", T: 1, kind: "standard", role: "brute", Def: 6, guard: 3, hit: 1, edge: 3, armor: 0, HP: 24, F: 1, devil: true, knuckle: true, blackFlame: true,
+    bruiser: { name: "Devil gang bruiser", T: 1, kind: "standard", role: "brute", Def: 6, guard: 3, hit: 1, edge: 3, armor: 0, HP: 24, F: 0, devil: true, knuckle: true, blackFlame: true,
       moves: "Knuckle Iron: its Strikes get +1 damage and push one band. Black Flame: once a fight, a Burst of black fire at Close hits everyone there, friend or foe." },
-    rog: { name: "Rog", T: 1, kind: "standard", role: "brute", Def: 6, guard: 3, hit: 1, edge: 3, armor: 1, HP: 21, F: 1, jaws: true,
+    rog: { name: "Rog", T: 1, kind: "standard", role: "brute", Def: 6, guard: 3, hit: 1, edge: 3, armor: 1, HP: 21, F: 0, jaws: true,
       moves: "Crocodile Jaws: its Strikes at Close hold the target (Immobile). Death Roll · Gambit (3 Flame): the held target is Prone and takes 3 damage." },
-    oscar: { name: "Oscar", block: "Oscar (Dhuutholmel)", T: 2, kind: "elite", role: "leader", Def: 8, guard: 5, hit: 2, edge: 3, armor: 1, HP: 33, F: 3, devil: true, reach: 2, shootHelp: true, blackFlame: true, overbear: true,
+    oscar: { name: "Oscar", block: "Oscar (Dhuutholmel)", T: 2, kind: "elite", role: "leader", Def: 8, guard: 5, hit: 2, edge: 3, armor: 1, HP: 33, F: 2, devil: true, reach: 2, shootHelp: true, blackFlame: true, overbear: true,
       leads: "badstar", leadText: "calls in the Badstar: they attack now (Money and Power Through Homicide)", leadGain: "mob",
       sig: { name: "Betrayal", text: "Once a fight, when bloodied: he shoots one of his own allies for Flame. The ally takes his Strike; Oscar keeps the Flame." },
       moves: "Shoot the Help: his pistols reach Medium, with +1 boon against a target that's already hurt. Money and Power Through Homicide · Action: the Badstar attack now and gain 1 Flame. Black Flame: once a fight, a Burst of black fire at Close hits everyone there, friend or foe. Overbear: when his Strike is clashed and he is tied or losing, he can spend his interrupt to add more Flame to his total. Elite: acts twice a round." },
-    badstar: { name: "Badstar", block: "Red devil war-band", T: 2, kind: "mob", role: "brute", Def: 7, guard: 3, hit: 2, edge: 2, armor: 0, thr: 4, bodies: 8, F: 1, devil: true, drinkingSong: true,
+    badstar: { name: "Badstar", block: "Red devil war-band", T: 2, kind: "mob", role: "brute", Def: 7, guard: 3, hit: 2, edge: 2, armor: 0, thr: 4, bodies: 8, devil: true, drinkingSong: true,
       moves: "Drinking Song: while it has six or more bodies it gains 1 Flame at the start of each turn (and the big-mob boon). Routs at half." },
-    thugs: { name: "Guild thugs", T: 1, kind: "mob", role: "brute", Def: 7, guard: 2, hit: 1, edge: 1, armor: 0, thr: 3, bodies: 6, F: 1, pileOn: true,
+    thugs: { name: "Guild thugs", T: 1, kind: "mob", role: "brute", Def: 7, guard: 2, hit: 1, edge: 1, armor: 0, thr: 3, bodies: 6, pileOn: true,
       moves: "Pile On: +1 boon against a target another of its side attacked this round. Routs at half." },
     // ---- Tier II and III fights
-    warband: { name: "Red devil war-band", T: 2, kind: "mob", role: "brute", Def: 7, guard: 3, hit: 2, edge: 2, armor: 0, thr: 4, bodies: 8, F: 1, devil: true, drinkingSong: true,
+    warband: { name: "Red devil war-band", T: 2, kind: "mob", role: "brute", Def: 7, guard: 3, hit: 2, edge: 2, armor: 0, thr: 4, bodies: 8, devil: true, drinkingSong: true,
       moves: "Drinking Song: while it has six or more bodies it gains 1 Flame at the start of each turn (and the big-mob boon). Routs at half." },
-    wardevil: { name: "Red war devil", T: 2, kind: "standard", role: "brute", Def: 6, guard: 4, hit: 2, edge: 4, armor: 0, HP: 33, F: 2, devil: true, sport: true, blackFlame: true,
+    wardevil: { name: "Red war devil", T: 2, kind: "standard", role: "brute", Def: 6, guard: 4, hit: 2, edge: 4, armor: 0, HP: 33, F: 1, devil: true, sport: true, blackFlame: true,
       moves: "Sport: when it hits with a Strike, it gains 1 Flame and laughs about it. Black Flame: once a fight, a Burst of black fire at Close hits everyone there, friend or foe." },
-    imp: { name: "Blue imp", T: 1, kind: "standard", role: "controller", Def: 8, guard: 3, hit: 1, edge: 2, armor: 0, HP: 14, F: 1, devil: true, liar: true,
+    imp: { name: "Blue imp", T: 1, kind: "standard", role: "controller", Def: 8, guard: 3, hit: 1, edge: 2, armor: 0, HP: 14, F: 0, devil: true, liar: true,
       moves: "Born Liar · Gambit (2 Flame), at Short: the target gains Hatred of another foe the imp names, until the end of its next turn. (Shiny, which steals a small item, isn't in play mode.)" },
-    cutpurses: { name: "Market cutpurses", T: 1, kind: "mob", role: "skirmisher", Def: 8, guard: 2, hit: 1, edge: 1, armor: 0, thr: 3, bodies: 6, F: 1, flees: 3,
+    cutpurses: { name: "Market cutpurses", T: 1, kind: "mob", role: "skirmisher", Def: 8, guard: 2, hit: 1, edge: 1, armor: 0, thr: 3, bodies: 6, flees: 3,
       moves: "Never stands and fights: from round 3 the survivors run off with whatever they took. Routs at half. (Lift, which steals an item, isn't in play mode.)" },
-    vash: { name: "Omun Vash", T: 2, kind: "elite", role: "leader", Def: 8, guard: 5, hit: 2, edge: 3, armor: 1, HP: 27, F: 3, smells: true, noStick: true, hangsBack: true,
+    vash: { name: "Omun Vash", T: 2, kind: "elite", role: "leader", Def: 8, guard: 5, hit: 2, edge: 3, armor: 1, HP: 27, F: 2, smells: true, noStick: true, hangsBack: true,
       leads: "killboss", leadText: "points at an obstacle: KILL BOSS Strikes now (Obstacle Eliminator)", leadGain: "none",
       sig: { name: "Not Paid Enough", bloodied: true, text: "Once a fight, when bloodied: he offers double pay to every hired ally of the party. Each must win a clash of wills against him or switch sides." },
       moves: "He hides behind his hired muscle: while KILL BOSS fights, he stays back. Smells Everything: he ignores Concealment and Blinded. Obstacle Eliminator · Action: KILL BOSS makes a Strike now. Charges Never Stick: once a fight, when he would be Immobile or Sealed, he isn't. Elite: acts twice a round." },
-    killboss: { name: "KILL BOSS", T: 3, kind: "elite", role: "brute", Def: 6, guard: 6, hit: 3, edge: 5, armor: 1, HP: 60, F: 4, devil: true, kill: true, bossPush: true, blackFlame: true,
+    killboss: { name: "KILL BOSS", T: 3, kind: "elite", role: "brute", Def: 6, guard: 6, hit: 3, edge: 5, armor: 1, HP: 60, F: 3, devil: true, kill: true, bossPush: true, blackFlame: true,
       sig: { name: "Quits", bloodied: true, text: "Once a fight, when bloodied, he decides he's not paid enough and leaves." },
       moves: "Kill: his Strikes get +2 damage. Boss: when he drops a foe, every other foe of his at Close is pushed one band. Black Flame: once a fight, a Burst of black fire at Close hits everyone there, friend or foe. Elite: acts twice a round." },
-    ambush: { name: "Prison of Air ambushers", T: 3, kind: "mob", role: "skirmisher", Def: 8, guard: 4, hit: 3, edge: 3, armor: 0, thr: 5, bodies: 8, F: 1, invisible: true, mindless: false,
+    ambush: { name: "Prison of Air ambushers", T: 3, kind: "mob", role: "skirmisher", Def: 8, guard: 4, hit: 3, edge: 3, armor: 0, thr: 5, bodies: 8, invisible: true, mindless: false,
       moves: "Invisible Blades: its attacks come through hidden doors, so it can't be targeted from beyond Close. Routs at half." },
-    priest: { name: "Chain-blade priest", T: 3, kind: "standard", role: "brute", Def: 6, guard: 5, hit: 3, edge: 5, armor: 0, HP: 35, F: 3, reach: 1, chainsaw: true, excise: true, promotion: true,
+    priest: { name: "Chain-blade priest", T: 3, kind: "standard", role: "brute", Def: 6, guard: 5, hit: 3, edge: 5, armor: 0, HP: 35, F: 2, reach: 1, chainsaw: true, excise: true, promotion: true,
       moves: "Chainsaw Spear: its attacks reach Short, and a Strike that hits leaves the target Vulnerable until the end of its next turn. Excise the Weakness: +1 boon against a bloodied foe. Promotion: when it drops, another priest gains 2 Flame. It never surrenders." },
-    nand: { name: "Praman Nand", T: 3, kind: "Legend", role: "leader", Def: 9, guard: 7, hit: 3, edge: 5, armor: 2, HPper: 17, F: 5, reach: 1, bidding: true, sphinx: true,
+    nand: { name: "Praman Nand", T: 3, kind: "Legend", role: "leader", Def: 9, guard: 7, hit: 3, edge: 5, armor: 2, HPper: 17, F: 4, reach: 1, bidding: true, sphinx: true,
       sig: { name: "Fire Over the Crowd", text: "Once a fight: a Wave of fire out to Medium. Strike damage at his full Flame to everyone in that band, friend or foe." },
       moves: "Legend: one turn for each hero, and once a round he shrugs off a status that has had one of his turns. He fights from his balcony: his fire reaches Short. Phase 1, Guild Master Supreme: Open the Bidding · Action: every hired foe gains 2 Flame. Lord Androsphinx · Gambit (4 Flame): the target is pushed one band and Prone. Phase 2, bloodied, The Gold Devil Shows: his Strikes become a Burst of fire on the target's zone, and a mob of guild thugs arrives. Phase 3, a quarter HP, Make an Offer: he offers the party a deal; refused, he breathes fire one last time." }
   };
+  Object.keys(FOES).forEach(function (k) { FOES[k].edge += FOE_BONUS * FOES[k].T; });
 
   var ENCOUNTERS = [
     { id: "alley", name: "A rog in the alley", level: "Easy", text: "A rog has crawled up out of the canal and into a back alley, and the guild thugs who were meant to deal with it want your purse instead.",
@@ -1055,7 +1060,7 @@
     var el = document.getElementById("ksbd-play-blocks");
     try { return el ? JSON.parse(el.textContent) : {}; } catch (e) { return {}; }
   })();
-  FOES.puppet = { name: "Puppeted body", T: 1, kind: "mob", role: "brute", Def: 7, guard: 2, hit: 1, edge: 1, armor: 0, thr: 3, bodies: 4, F: 1, mindless: true, moves: "", hidden: true };
+  FOES.puppet = { name: "Puppeted body", T: 1, kind: "mob", role: "brute", Def: 7, guard: 2, hit: 1, edge: 1 + FOE_BONUS, armor: 0, thr: 3, bodies: 4, F: 0, mindless: true, moves: "", hidden: true };
   FOES.rog.swims = FOES.canallan.swims = true;
   // in a fight you build, these two lead whoever is there to be led
   FOES.king.leadAny = "mob"; FOES.vash.leadAny = "any";
@@ -1228,7 +1233,7 @@
     d = T - f.T;
     var u = baseUnit({
       key: key, side: "foe", ctrl: "ai", kind: f.kind, role: f.role, name: f.name + (tag || ""), T: T, Def: f.Def,
-      armor: f.armor, guard: f.guard + d, edge: f.edge + d, hit: f.hit + d, F: (f.F || 0) + d,
+      armor: f.armor, guard: f.guard + d, edge: f.edge + (1 + FOE_BONUS) * d, hit: f.hit + d, F: (f.F || 0) + d,
       reach: f.reach || 0, def: f, moves: f.moves, has: {}, atags: foeAttacks(key).tags.slice()
     });
     if (f.kind === "mob") {
@@ -1282,7 +1287,7 @@
       if (k === "boss" || HEROES[k].disc === "The Boss") {
         var c = mkFoe("thugs", 4, "");
         c.side = "pc"; c.ctrl = "ai"; c.name = u.name + "'s crew"; c.crew = true; c.owner = u.id;
-        c.edge = 1; c.hit = 0; c.F = 0; // a crew hits for less than a foe's mob
+        c.edge = 1; c.hit = 0; // a crew hits for less than a foe's mob
         c.thr = u.T + 2; c.bodies = c.startBodies = 4 + (u.T >= 2 ? 2 : 0);
         if (u.T >= 2) c.Def += 1;
         setCell(c, u.pos, u.row);
@@ -1964,19 +1969,14 @@
   }
 
   // What wagered Flame deals (combat.md, the two attacks): 1d6 for every 3 Flame, and 1 for each left over.
-  // A foe rolls two dice for every 3 (foes.md), so each of these takes whoever wagered the Flame, even when
-  // the blow is sent back at them.
-  // window.KSBD_DIE: tests set it to 3, which makes the damage the Flame itself (a foe's two dice share the 3).
-  function flameDice(n, u) { return Math.floor(n / 3) * (u && u.side === "foe" ? 2 : 1); }
-  function flameTxt(n, u) { var k = flameDice(n, u), p = n % 3; return k ? k + "d6" + (p ? " + " + p : "") : String(p); }
+  // window.KSBD_DIE: tests set every one of these dice to 3, which makes the damage the Flame itself.
+  function flameTxt(n) { var k = Math.floor(n / 3), p = n % 3; return k ? k + "d6" + (p ? " + " + p : "") : String(p); }
   // the least it can deal ("lo"), the most ("hi"), or the average
-  function flameEst(n, how, u) { var k = flameDice(n, u), p = n % 3; return how === "lo" ? k + p : how === "hi" ? 6 * k + p : Math.round(3.5 * k + p); }
-  // the computer's quick guess at a wager's damage: about 1 a Flame, and about double from a foe
-  function flameGuess(w, u) { return u.side === "foe" ? flameEst(Math.round(w), "", u) : w; }
-  function rollFlame(w, u) {
-    var rolls = [], n = w % 3, txt = flameTxt(w, u);
-    for (var i = flameDice(w, u); i > 0; i--) { var v = window.KSBD_DIE && window.KSBD_DIE * Math.floor(w / 3) / flameDice(w, u) || TUT.on && TUT.die && TUT.die() || d(6); rolls.push(v); n += v; }
-    return { w: w, n: n, rolls: rolls, dice: txt, txt: rolls.length ? txt + " [" + rolls.join(", ") + "] = " + n : String(n) };
+  function flameEst(n, how) { var k = Math.floor(n / 3), p = n % 3; return how === "lo" ? k + p : how === "hi" ? 6 * k + p : Math.round(3.5 * k + p); }
+  function rollFlame(w) {
+    var rolls = [], n = w % 3;
+    for (var i = 0; i < Math.floor(w / 3); i++) { var v = window.KSBD_DIE || TUT.on && TUT.die && TUT.die() || d(6); rolls.push(v); n += v; }
+    return { w: w, n: n, rolls: rolls, txt: rolls.length ? flameTxt(w) + " [" + rolls.join(", ") + "] = " + n : String(n) };
   }
   // an attack on several people at once rolls its damage once: the dice are thrown the first time they count
   function showFlame(a, b, why) { if (!b.shown) { b.shown = true; diceFlame(a, b, why); } return b; }
@@ -1998,7 +1998,7 @@
   // the damage dice of one Strike. Everyone an area hits takes the same roll
   function strikeBlow(a, t, w, o) {
     var n = blowFlame(w, o), key = [G.turnNo, a.id, o.label, n].join(), b = o.area && o.noPay && a.areaBlow && a.areaBlow.key === key ? a.areaBlow : null;
-    if (!b) { b = rollFlame(n, a); b.key = key; }
+    if (!b) { b = rollFlame(n); b.key = key; }
     a.areaBlow = b;
     return showFlame(a, b, o.label);
   }
@@ -2532,7 +2532,7 @@
   function anyUses(p) { return p.T >= 2 ? 2 : 1; }
   function aiPickReaction(opts, a, t, kind, o) {
     var w = o.wager || 0;
-    var dmgGuess = kind === "strike" ? flameGuess(w, a) + a.edge + (a.kind === "mob" ? Math.floor(a.bodies / 3) : 0) - armorOf(t) : 0;
+    var dmgGuess = kind === "strike" ? w + a.edge + (a.kind === "mob" ? Math.floor(a.bodies / 3) : 0) - armorOf(t) : 0;
     var hurts = kind === "strike" && dmgGuess >= t.HP + t.vig;
     function find(id) { return opts.filter(function (x) { return x.id === id; })[0]; }
     var c = find("clash");
@@ -2682,8 +2682,8 @@
     var p = x.p, hit = Math.min(0.95, Math.max(0.05, (21 - defense(t, a)) / 20)), best = 0, stake = 0, bonus = turnBonus(p);
     for (var s = x.low; s <= x.top; s++) {
       var sure = s >= a.F, odds = sure ? 1 : WARY * (s - x.low + 1) / (a.F - x.low + 1);
-      var put = sure ? a.F : (x.low + s) / 2, mean = flameGuess(put, a), all = flameGuess(a.F, a) + a.edge - armorOf(p);
-      var v = odds * (hit * (mean + a.edge - armorOf(t)) + Math.max(0, mean + a.edge + bonus - armorOf(a)) - (s - put)) - (1 - odds) * ((p === t ? 1 - hit : 1) * all + s);
+      var mean = sure ? a.F : (x.low + s) / 2, all = a.F + a.edge - armorOf(p);
+      var v = odds * (hit * (mean + a.edge - armorOf(t)) + Math.max(0, mean + a.edge + bonus - armorOf(a)) - (s - mean)) - (1 - odds) * ((p === t ? 1 - hit : 1) * all + s);
       if (p !== t && !sure && all >= gLeft(p)) v = 0; // not for a blow that could drop them
       if (v > best) { best = v; stake = s; }
     }
@@ -2703,7 +2703,7 @@
       } else {
         pick = x.top >= x.low ? turnStake(x, a, t) : 0;
         // the big one is for a blow worth the wait
-        if (x.lion && (flameGuess(a.F, a) + a.edge - armorOf(t) >= gLeft(t) || 2 * (flameGuess(a.F, a) + a.edge + p.T) >= gLeft(a) || a.F >= 7)) pick = "lion";
+        if (x.lion && (a.F + a.edge - armorOf(t) >= gLeft(t) || 2 * (a.F + a.edge + p.T) >= gLeft(a) || a.F >= 7)) pick = "lion";
       }
       if (!pick) continue;
       if (x.far) p.once.arrows = true;
@@ -2727,9 +2727,9 @@
     var near = foesAtClose(p), to = a;
     if (!lion && !x.far && near.length > 1) {
       if (ask) to = await askModal(p, "The Turn", nm(p) + " has " + nm(a) + "'s blow. Who does it land on?", near.map(function (f) { return { label: f.name, v: f }; }));
-      else to = near.filter(function (f) { return f.kind !== "mob" && gLeft(f) <= flameGuess(w, a) + a.edge + turnBonus(p) - armorOf(f); })[0] || a;
+      else to = near.filter(function (f) { return f.kind !== "mob" && gLeft(f) <= w + a.edge + turnBonus(p) - armorOf(f); })[0] || a;
     }
-    var bl = showFlame(a, rollFlame(w, a), "the Turn"), bonus = turnBonus(p), raw = (lion ? 2 * (bl.n + a.edge + p.T) : bl.n + a.edge) + bonus, arm = lion ? 0 : armorOf(to), dmg = Math.max(0, raw - arm + (vulnTo(to, p) ? 2 : 0));
+    var bl = showFlame(a, rollFlame(w), "the Turn"), bonus = turnBonus(p), raw = (lion ? 2 * (bl.n + a.edge + p.T) : bl.n + a.edge) + bonus, arm = lion ? 0 : armorOf(to), dmg = Math.max(0, raw - arm + (vulnTo(to, p) ? 2 : 0));
     log("roll", "<b>" + (lion ? "The Beetle and the Lion." : "The Turn.") + "</b> " + nm(a) + "'s blow goes round " + nm(p) + " and into " + (to === a ? "the one who threw it" : nm(to)) + (lion ? ", with all " + w + " of its Flame, doubled." : ": " + nm(p) + " staked " + stake + " against " + w + "."));
     moment(p.name + " sent " + a.name + "'s own blow " + (to === a ? "back at it." : "into " + to.name + "."));
     await pause(500);
@@ -2838,7 +2838,7 @@
       }
       var back = { label: wins ? "Back" : "Cancel the clash", text: wins ? "Keep your Flame and your interrupt" : "Every wager loses: keep your Flame and your interrupt", v: 0 };
       if (wins) choices.push(back); else choices.unshift(back);
-      var picked = await askModal(choice.who, "Clash of wills", "Your total is wager + " + t.T + ". Theirs is " + theirs + ". A tie cancels their Strike; only a higher total counters. " + (wins ? "" : "<b>You can't stop this one: you have " + t.F + " Flame and need " + Math.max(1, theirs - t.T) + ".</b> ") + (reach2 ? "If you win, your counter-Strike deals the margin (" + (t.side === "foe" ? 2 : 1) + "d6 for every 3, +1 for each left over) + your damage bonus (" + t.edge + "), minus their Armor (" + (!secret(a) ? armorOf(a) : esc(armSeen(a)) || "not known yet") + ")." : a.name + " is beyond your reach (" + bandName(span(t, a)) + "), so winning only cancels the Strike.") + (canOverbear(a) && a.F > w2 ? " " + a.name + " can Overbear: if you're ahead, it can add up to " + (a.F - w2) + " more Flame, so it could reach " + (a.F + a.T) + "." : ""), choices);
+      var picked = await askModal(choice.who, "Clash of wills", "Your total is wager + " + t.T + ". Theirs is " + theirs + ". A tie cancels their Strike; only a higher total counters. " + (wins ? "" : "<b>You can't stop this one: you have " + t.F + " Flame and need " + Math.max(1, theirs - t.T) + ".</b> ") + (reach2 ? "If you win, your counter-Strike deals the margin (1d6 for every 3, +1 for each left over) + your damage bonus (" + t.edge + "), minus their Armor (" + (!secret(a) ? armorOf(a) : esc(armSeen(a)) || "not known yet") + ")." : a.name + " is beyond your reach (" + bandName(span(t, a)) + "), so winning only cancels the Strike.") + (canOverbear(a) && a.F > w2 ? " " + a.name + " can Overbear: if you're ahead, it can add up to " + (a.F - w2) + " more Flame, so it could reach " + (a.F + a.T) + "." : ""), choices);
       if (picked) { cw2 = picked; break; }
       // back to the reaction card, without the clash if it can't be won
       if (!wins) opts = opts.filter(function (x) { return x.id !== "clash"; });
@@ -3348,7 +3348,7 @@
   // how: "lo" or "hi" for the least or the most its dice can do. Once they're rolled (o.blow) it's what they show
   function gEstDmg(a, t, w, o, r, how) {
     o = o || {};
-    var n = o.blow ? o.blow.n : flameEst(blowFlame(w, o), how, a);
+    var n = o.blow ? o.blow.n : flameEst(blowFlame(w, o), how);
     n += a.edge + (o.edge || 0) + (o.dmg || 0) + (o.will || 0) + (a.nextEdge || 0);
     n += oathDmg(a, t);
     if (a.gp) { var gx = gctx(a, t, "strike", Object.assign({}, o, { preview: true })); gx.preview = true; n += gsum(a, "edge", "strike", t, gx).n; }
@@ -3614,7 +3614,7 @@
         default: await gIntAlso(p, c, x, a, t, out.after);
       }
     }
-    if (c.miss) out.onMiss.push(function () { gIntMissFx(p, c, a, kind === "strike" ? showFlame(a, rollFlame(o.wager || 0, a), c.src).n + a.edge : 0); });
+    if (c.miss) out.onMiss.push(function () { gIntMissFx(p, c, a, kind === "strike" ? showFlame(a, rollFlame(o.wager || 0), c.src).n + a.edge : 0); });
   }
   // Fold Away: how far it takes them, where they would land, and whether the attacker still reaches them there
   function foldBands(c) { return c.do.reduce(function (n, x) { return x.e === "moveTgt" ? x.n || 1 : n; }, 1); }
@@ -3739,7 +3739,7 @@
     });
     return out;
   }
-  function turnWorth(q, f, w) { return q.safe.reduce(function (n, x) { return n + (w ? 0.6 * Math.max(0, flameGuess(w, f) + f.edge - areaArmor(x)) : 1.5); }, 0) - gIntCost(q.who, q.c, f) * 0.7; }
+  function turnWorth(q, f, w) { return q.safe.reduce(function (n, x) { return n + (w ? 0.6 * Math.max(0, w + f.edge - areaArmor(x)) : 1.5); }, 0) - gIntCost(q.who, q.c, f) * 0.7; }
   function turnArea(q, f, list) {
     gIntSpend(q.who, q.c, f, f);
     log("pc", nm(q.who) + " answers with <b>" + esc(q.c.src) + "</b>: the sorcery does nothing to " + q.safe.map(nm).join(", ") + ".");
@@ -4058,7 +4058,7 @@
   function counterReach(t, a) { return band(t, a) <= reachOf(t, "strike") && !gunEmpty(t, a); }
   // a won clash's counter-Strike deals the winning margin, rolled like wagered Flame, + the damage bonus, minus Armor.
   // how: "lo" or "hi" for the least or the most, a number for what was rolled, nothing for the average
-  function counterDmg(t, a, margin, arm, how) { var d = (typeof how === "number" ? how : flameEst(margin, how, t)) + t.edge - (arm === undefined ? armorOf(a) : arm); if (S(t, "Weakened")) d = Math.floor(d / 2); if (isLight(t)) d = Math.ceil(d / 2); if (vulnTo(a, t)) d += 2; return Math.max(0, d); }
+  function counterDmg(t, a, margin, arm, how) { var d = (typeof how === "number" ? how : flameEst(margin, how)) + t.edge - (arm === undefined ? armorOf(a) : arm); if (S(t, "Weakened")) d = Math.floor(d / 2); if (isLight(t)) d = Math.ceil(d / 2); if (vulnTo(a, t)) d += 2; return Math.max(0, d); }
   // that damage as far as the players can know it: "9", "6–9" once its Armor is narrowed down, or "9 minus Armor"
   function counterSays(t, a, margin) {
     if (!darkArm(a)) return span2(counterDmg(t, a, margin, undefined, "lo"), counterDmg(t, a, margin, undefined, "hi"));
@@ -4130,11 +4130,11 @@
       if (!counterReach(t, a)) { log("info", nm(t) + " wins the clash and turns the " + what + " aside, but " + nm(a) + " is out of reach (" + bandName(span(t, a)) + "): no counter-Strike."); return true; }
       if (TEST.oldClash) {
         if (cw < guardOf(a, t)) { log("info", nm(t) + " wins the clash and turns the " + what + " aside, but the wager is short of " + nm(a) + "'s Guard: no counter-Strike."); return true; }
-        var od = rollFlame(cw, t).n + t.edge - armorOf(a); if (S(t, "Weakened")) od = Math.floor(od / 2); if (vulnTo(a, t)) od += 2;
+        var od = rollFlame(cw).n + t.edge - armorOf(a); if (S(t, "Weakened")) od = Math.floor(od / 2); if (vulnTo(a, t)) od += 2;
         stat(t, "counter", od); damage(a, od, t); await settleScars(); return;
       }
-      var cb = showFlame(t, rollFlame(dt - at, t), "counter-Strike"), dmg = counterDmg(t, a, dt - at, undefined, cb.n);
-      if (cb.rolls.length) { log("roll", "Counter-Strike: " + cb.dice + " [" + cb.rolls.join(", ") + "] = <b>" + cb.n + "</b>."); await pause(250); }
+      var cb = showFlame(t, rollFlame(dt - at), "counter-Strike"), dmg = counterDmg(t, a, dt - at, undefined, cb.n);
+      if (cb.rolls.length) { log("roll", "Counter-Strike: " + flameTxt(cb.w) + " [" + cb.rolls.join(", ") + "] = <b>" + cb.n + "</b>."); await pause(250); }
       if (!dmg) { log("info", nm(t) + " wins the clash by " + (dt - at) + " and turns the " + what + " aside; the counter-Strike doesn't get past " + nm(a) + "'s Armor."); return true; }
       if (gtag(a, "brow")) {
         addFlame(t, 2); a.pressHits += 1;
@@ -4463,7 +4463,7 @@
     if (r.hit) {
       // the damage is rolled before anyone answers the hit, so they can see how bad it is
       ho.blow = strikeBlow(a, t, w, ho);
-      if (ho.blow.rolls.length) { log("roll", "Damage: " + ho.blow.dice + " [" + ho.blow.rolls.join(", ") + "] = <b>" + ho.blow.n + "</b>."); await pause(250); }
+      if (ho.blow.rolls.length) { log("roll", "Damage: " + flameTxt(ho.blow.w) + " [" + ho.blow.rolls.join(", ") + "] = <b>" + ho.blow.n + "</b>."); await pause(250); }
       if (shell === "half" && !ho.half) { ho.half = true; ho.halfWhy = "The shell (Stone Beetle)"; }
       // interrupts that answer the hit, before its damage
       var hx, onHead = null;
@@ -4603,7 +4603,7 @@
     if (a.fall) a.fall.hit = true;
     pathFlame(t, a, "hit");
     var blow = o.blow;
-    if (!blow) { blow = strikeBlow(a, t, w, o); if (blow.rolls.length) log("roll", "Damage: " + blow.dice + " [" + blow.rolls.join(", ") + "] = <b>" + blow.n + "</b>."); } // a clash that was won
+    if (!blow) { blow = strikeBlow(a, t, w, o); if (blow.rolls.length) log("roll", "Damage: " + flameTxt(blow.w) + " [" + blow.rolls.join(", ") + "] = <b>" + blow.n + "</b>."); } // a clash that was won
     var dmg = blow.n + a.edge + (o.edge || 0), notes = [];
     var pen = 0, ignore = !!o.ignoreArmor;
     var gx = a.gp && a.gp.length ? gctx(a, t, "strike", o) : null, pos0 = t.pos;
@@ -5366,7 +5366,7 @@
       if (!G || G.over) { localStorage.removeItem(FIGHT_KEY); return; }
       var units = G.units.map(function (u) { var c = Object.assign({}, u); if (c.def) { c.defKey = c.key; delete c.def; } delete c.fx; return c; });
       localStorage.setItem(FIGHT_KEY, JSON.stringify({
-        dice: 2, enc: G.enc.id, mons: G.mons, built: G.enc.built ? FIGHTS.pack(G.enc) : undefined, camp: G.camp || undefined, mapRef: G.enc.mapRef, map: G.enc.mapRef ? { name: G.enc.mapName, map: G.enc.map } : undefined, round: G.round, gm: G.gm || "", hide: !!G.hide, shown: G.shown || {}, known: G.known || {}, side: G.side || "pc", units: units, log: G.log.slice(-200), stats: G.stats, moments: G.moments,
+        foeBonus: FOE_BONUS, enc: G.enc.id, mons: G.mons, built: G.enc.built ? FIGHTS.pack(G.enc) : undefined, camp: G.camp || undefined, mapRef: G.enc.mapRef, map: G.enc.mapRef ? { name: G.enc.mapName, map: G.enc.map } : undefined, round: G.round, gm: G.gm || "", hide: !!G.hide, shown: G.shown || {}, known: G.known || {}, side: G.side || "pc", units: units, log: G.log.slice(-200), stats: G.stats, moments: G.moments,
         roundAttacked: G.roundAttacked, bossPile: G.bossPile, clashRound: G.clashRound, firstBlood: G.firstBlood, traps: G.traps || [], wards: G.wards || [], turnNo: G.turnNo || 0,
         feats: G.enc.Z.map(function (z) { return z.feats || []; }), at: Date.now()
       }));
@@ -5394,10 +5394,11 @@
       roundAttacked: d.roundAttacked || {}, bossPile: d.bossPile, clashRound: d.clashRound, firstBlood: d.firstBlood, side: d.side, traps: d.traps || [], wards: d.wards || [], turnNo: d.turnNo || 0, hist: [] };
     enc.Z.forEach(function (z, i) { z.feats = d.feats && d.feats[i] ? d.feats[i] : z.feats0.slice(); });
     var maxId = 0;
+    // the bonus a Tier that its foes were saved with: 3 at first, none while foes rolled more dice (`dice`)
+    var had = d.foeBonus !== undefined ? d.foeBonus : d.dice ? 0 : 3;
     d.units.forEach(function (c) {
+      if (c.side === "foe") c.edge = Math.max(0, c.edge + (FOE_BONUS - had) * c.T);
       if (c.defKey) { c.def = FOES[c.defKey]; delete c.defKey; }
-      // saved before foes rolled two dice for every 3 Flame: the three times its Tier their Strikes added comes off
-      if (!d.dice && c.side === "foe") c.edge = Math.max(0, c.edge - 3 * c.T);
       maxId = Math.max(maxId, +String(c.id).slice(1) || 0);
       G.units.push(mended(c));
     });
@@ -7086,7 +7087,7 @@
       gb += (u.borrowed ? u.borrowed.n : 0) + (o.hands ? 2 * contemptOf(u) : 0);
       if (o.hands && u.has["Both Hands"]) arm = 0;
       var cnt = blowFlame(x, { doubleWager: o.doubleWager, wagerMult: ga.wagerMult }), dms = ["lo", "", "hi"].map(function (how) {
-        var dm = Math.max(0, flameEst(cnt, how, u) + base + gb + (all ? u.T : 0) - (gpn >= 99 ? 0 : Math.max(0, arm - gpn)));
+        var dm = Math.max(0, flameEst(cnt, how) + base + gb + (all ? u.T : 0) - (gpn >= 99 ? 0 : Math.max(0, arm - gpn)));
         if (ga.mult) dm *= ga.mult;
         if (ga.flat) dm = gv(ga.flat, u);
         if (skinHard(u) || gx && gmatch(u, "halfOut", "strike", t, gx).length) dm = Math.ceil(dm / 2);
@@ -7095,7 +7096,7 @@
       });
       var ov = overFlame(u, x);
       out.push({ dmg: dms[1], lo: dms[0], hi: dms[2], label: "Wager " + x + (gdec && all ? " (Declared: " + u.gdecl.why + ")" : all ? " (all in: Declared)" : ""), v: x,
-        text: (cnt > 2 && dms[0] < dms[2] ? "Rolls " + flameTxt(cnt, u) + ": " : "") + span2(dms[0], dms[2]) + " damage on a hit" + (dark && !o.ignoreArmor ? ", less its Armor" : "") + (palms && !great ? ", then " + palms + " more palm" + (palms > 1 ? "s" : "") + " for " + AIR_DMG + (palms > 1 ? " each" : "") : "") + (gdec ? "; a miss loses only 1 Flame" : all ? "; a miss loses all your Flame" : "") + (ov ? ov.spare ? "; Hidden Channel spares you" : "; costs you " + ov.n + " HP" : "") });
+        text: (cnt > 2 && dms[0] < dms[2] ? "Rolls " + flameTxt(cnt) + ": " : "") + span2(dms[0], dms[2]) + " damage on a hit" + (dark && !o.ignoreArmor ? ", less its Armor" : "") + (palms && !great ? ", then " + palms + " more palm" + (palms > 1 ? "s" : "") + " for " + AIR_DMG + (palms > 1 ? " each" : "") : "") + (gdec ? "; a miss loses only 1 Flame" : all ? "; a miss loses all your Flame" : "") + (ov ? ov.spare ? "; Hidden Channel spares you" : "; costs you " + ov.n + " HP" : "") });
     }
     if (ga.asDrawn) u.asHold = 0;
     return out;
@@ -9312,7 +9313,7 @@
     if (!c.spit) return;
     var back = enemies(p).filter(function (x) { return band(x, f) === 0; });
     log("pc", nm(p) + " breathes it back out over " + back.map(nm).join(", ") + ".");
-    var bl = showFlame(f, rollFlame(w, f), c.src);
+    var bl = showFlame(f, rollFlame(w), c.src);
     back.forEach(function (x) { hurtBy(f, x, bl, armorOf(x), p, { area: true }); });
   }
   function swallowSafe(q, list) { return list.filter(function (x) { return x.side === "pc" && band(x, q.who) <= q.c.r; }); }
@@ -9327,7 +9328,7 @@
     return out;
   }
   // what swallowing it saves; an Area with no wager is all statuses
-  function swallowWorth(q, f, list, w) { return swallowSafe(q, list).reduce(function (n, x) { return n + (w ? 0.6 * Math.max(0, flameGuess(w, f) + f.edge - areaArmor(x)) : 1.5); }, f.T * 0.5); }
+  function swallowWorth(q, f, list, w) { return swallowSafe(q, list).reduce(function (n, x) { return n + (w ? 0.6 * Math.max(0, w + f.edge - areaArmor(x)) : 1.5); }, f.T * 0.5); }
   function swallowed(q, f, list, w) {
     var safe = swallowSafe(q, list);
     gIntSpend(q.who, q.c, f);
@@ -10938,7 +10939,7 @@
       // shove a foe into a hazard next to it when the Flame won't make a Strike
       if (!T().struck && u.F < Math.max(1, g)) { var sh = awayCell(t, u, true); if (sh && feat(sh.c, 0, "hazard", t) && await aiDo(u, "Shove", t)) continue; }
       if (!T().struck && u.F < Math.max(1, g) && u.pulling && band(u, t) >= 1 && await aiDo(u, "Pull", t)) continue;
-      if (!T().struck && u.F < Math.max(1, g) && u.hooked && !goneQuiet() && t.kind !== "mob" && t.edge >= 2 && armed(t) && await aiDo(u, "Disarm", t)) continue;
+      if (!T().struck && u.F < Math.max(1, g) && u.hooked && !goneQuiet() && t.kind !== "mob" && t.edge >= 4 && armed(t) && await aiDo(u, "Disarm", t)) continue;
       if (!T().struck && u.F < Math.max(1, g) && mateReady(u) && await aiDo(u, "Force a breach", t)) continue;
       if (u.tpl === "angel" && await aiDo(u, "Petal Shield", t)) continue;
       if (u.disc === "Halo-Bearer" && u.F >= 2) {
@@ -11054,7 +11055,7 @@
       var v = mine[0], w = f.F;
       var r = rollAttack(f, v, "strike", {});
       log("roll", nm(f) + " shoots " + nm(v) + " in the back: " + r.txt + " — " + (r.hit ? "<b>hit</b>" : "miss") + ".");
-      if (r.hit) hurtBy(f, v, showFlame(f, rollFlame(w, f), sg.name), armorOf(v), f);
+      if (r.hit) hurtBy(f, v, showFlame(f, rollFlame(w), sg.name), armorOf(v), f);
       else opening(f);
       addFlame(f, Math.max(2, w));
       log("foe", nm(f) + " keeps the Flame (" + f.F + ").");
@@ -11087,7 +11088,7 @@
     var g = guardOf(t, f), F = f.F + (both ? 2 : 0), gg = both ? Math.max(0, g - 1) : g;
     var canStrike = S(t, "Exposed") || F >= Math.max(1, gg);
     var hp = t.kind === "mob" ? (t.bodies || 1) * (t.thr || 3) : t.HP + t.vig;
-    var dmg = canStrike ? Math.max(0, flameGuess(Math.max(F, gg), f) + f.edge + (f.def && f.def.knuckle ? 1 : 0) - armorOf(t)) : 0;
+    var dmg = canStrike ? Math.max(0, Math.max(F, gg) + f.edge + (f.def && f.def.knuckle ? 1 : 0) - armorOf(t)) : 0;
     var v = 1 + (canStrike ? 1 : 0) + 2 * Math.min(1, dmg / Math.max(1, hp)) + (canStrike && dmg >= hp ? 2 : 0);
     if (bloodied(t)) v += 0.5;
     v += 0.4 * Math.min(3, t.pressHits || 0);
@@ -11223,7 +11224,7 @@
   }
   function fireOn(f, best, w, label, hit) {
     log("foe", nm(f) + " " + label + " (" + bandName(best) + ", " + w + " Flame): " + (hit.length ? hit.map(nm).join(", ") : "no one") + ".");
-    var bl = rollFlame(w, f);
+    var bl = rollFlame(w);
     hit.forEach(function (x) {
       var r = rollAttack(f, x, "strike", { move: "fire" });
       log("roll", "Fire on " + nm(x) + ": " + r.txt + " — " + (r.hit ? "hit" : "miss") + ".");
@@ -11286,7 +11287,7 @@
     f.swallowed = false; f.areaBlow = null;
     await strike(f, t, w, { burst: true, move: "fire" });
     if (f.swallowed) { f.swallowed = false; return; }
-    var bl = f.areaBlow || rollFlame(w, f);
+    var bl = f.areaBlow || rollFlame(w);
     others = await gShielded(f, others.filter(alive), w, "fire");
     others.forEach(function (x) {
       if (!alive(x)) return;
@@ -11304,7 +11305,7 @@
     show(f, "Black Flame");
     await callOut(f, "Black Flame", there);
     log("foe", nm(f) + " erupts in <b>black flame</b>: a Burst at Close, friend or foe.");
-    var bl = rollFlame(w, f);
+    var bl = rollFlame(w);
     there = await gShielded(f, there, w, "fire");
     for (var i = 0; i < there.length; i++) {
       var x = there[i], r = rollAttack(f, x, "strike", { move: "fire" });
@@ -11315,9 +11316,11 @@
     await pause(500);
   }
   function canRoll(f, t) { return !!(f.def.jaws && t.heldBy === f.id && f.F >= 3); }
+  // not a Strike, so it leaves out FOE_BONUS, which only a foe's Strikes get (3 for a rog as printed)
+  function rollDmg(f) { return f.edge - FOE_BONUS * f.T; }
   async function deathRoll(f, t, tt) {
     tt.acts--;
-    await gambit(f, t, 3, "Death Roll", function (x) { setStatus(x, "Prone", 1, f); log("foe", nm(f) + " rolls " + nm(x) + " under: Prone."); var ar = armorOf(x), n = Math.max(0, f.edge - ar); whyLine(["Death Roll " + f.edge, ar && !secret(x) ? "Armor −" + ar : ""]); damage(x, n, f); });
+    await gambit(f, t, 3, "Death Roll", function (x) { setStatus(x, "Prone", 1, f); log("foe", nm(f) + " rolls " + nm(x) + " under: Prone."); var ar = armorOf(x), n = Math.max(0, rollDmg(f) - ar); whyLine(["Death Roll " + rollDmg(f), ar && !secret(x) ? "Armor −" + ar : ""]); damage(x, n, f); });
   }
   function canCall(f, t) { return !!(f.def.voice && f.F >= 2 && !(S(t, "Hatred") && t.hated === f.id) && band(f, t) <= 1); }
   async function darkVoice(f, t, tt) {
@@ -11467,7 +11470,7 @@
   function foeShove(f, t, n) { if (n && alive(t) && !S(t, "Immobile")) moveAway(t, f, n, true, true); }
   // an area from f: each one caught is rolled for, then hurt and marked
   async function foeAreaHit(f, list, w, sp, label, bl) {
-    bl = bl || rollFlame(w, f);
+    bl = bl || rollFlame(w);
     await callOut(f, label, list);
     list = await gShielded(f, list.filter(function (x) { return x !== f && alive(x) && !x.down && !x.vanishTill; }), w, label);
     log("foe", nm(f) + ": <b>" + esc(label) + "</b> catches " + (list.length ? list.map(nm).join(", ") : "no one") + ".");
@@ -11536,7 +11539,7 @@
     if (y === NOFX || !alive(a) || !alive(t) || a.side === t.side) return;
     if (y.mirror && kind === "strike" && !t.roundFlags.mirror) {
       t.roundFlags.mirror = true; used(t, "mirror");
-      var mb = showFlame(a, rollFlame(w || 0, a), "Mirror Ward"), n = Math.max(0, Math.ceil((mb.n + a.edge) / 2) - armorOf(a));
+      var mb = showFlame(a, rollFlame(w || 0), "Mirror Ward"), n = Math.max(0, Math.ceil((mb.n + a.edge) / 2) - armorOf(a));
       log("foe", nm(t) + "'s ward turns the blow back on " + nm(a) + " (Mirror Ward).");
       whyLine(["Flame " + mb.txt, bonusSays(a), "half", armorOf(a) ? "Armor −" + armorOf(a) : ""]);
       damage(a, n, t);
@@ -11620,7 +11623,7 @@
     return u;
   }
   function foeBoom(f, b, why) {
-    var n = b.dmg === "edge" ? f.edge : f.T * 2;
+    var n = b.dmg === "T+1" ? f.T + 1 : f.T * 2;
     log("foe", nm(f) + " " + why + ": " + n + " damage to everyone " + (b.r ? "within Short" : "at Close") + ".");
     G.units.filter(function (x) { return x !== f && alive(x) && !x.down && band(x, f) <= b.r; }).forEach(function (x) { damage(x, Math.max(0, n - areaArmor(x)), null, { area: true }); });
   }
@@ -11865,7 +11868,7 @@
   // "strike" (it used its Strike or gambit), "act", or "" to attack as usual
   async function foeFx(f, t, tt, struck) {
     var x = ffx(f), g = guardOf(t, f), canS = f.F >= Math.max(1, g) || S(t, "Exposed");
-    var kill = canS && !x.noStrike && t.kind !== "mob" && band(f, t) <= f.reach && flameGuess(Math.max(g, f.F), f) + f.edge - armorOf(t) >= t.HP + t.vig;
+    var kill = canS && !x.noStrike && t.kind !== "mob" && band(f, t) <= f.reach && Math.max(g, f.F) + f.edge - armorOf(t) >= t.HP + t.vig;
     var sg = f.def.sig && f.def.sig.fx;
     if (sg && sg.strike && !struck && foeSigReady(f) && foeSigReaches(f, t)) {
       tt.acts--; await foeSignature(f, t); return "strike";
@@ -12012,7 +12015,7 @@
       function on(o, run) { o.t = t.id; add(o, run); }
       on({ id: "Press", kind: "attack", slot: "Press", odds: "press", off: first(noPress, far), text: "No roll: +2 Flame, and " + t.name + "'s Guard drops by 1." }, async function () { tt.pressed = true; tt.acts--; await press(f, t); });
       if (!x.noStrike) on({ id: "Strike", kind: "attack", slot: "Strike", odds: "strike", min: min, max: f.F, off: first(noStrike, far, gunEmpty(f, t) ? "its gun is empty: load it first" : "", f.F < min ? "needs " + min + " Flame (Guard " + g + ")" : ""),
-        text: "Damage is 2d6 for every 3 Flame wagered (+1 for each left over) plus its damage bonus of " + f.edge + ", less Armor " + armorOf(t) + ". A miss loses 1 Flame, or all of it if it wagered everything." }, async function (w) {
+        text: "Damage is 1d6 for every 3 Flame wagered (+1 for each left over) plus its damage bonus of " + f.edge + ", less Armor " + armorOf(t) + ". A miss loses 1 Flame, or all of it if it wagered everything." }, async function (w) {
         tt.struck = true; tt.acts--; foeOpening(f, t);
         if (f.key === "nand" && f.phase >= 2) await goldStrike(f, t, w); else await strike(f, t, w, foeStrikeOpts(f, tt));
       });
@@ -12020,7 +12023,7 @@
       if (!noStrike) {
         var gam = function (label, cost, text, run) { on({ id: "gambit", n: label, label: label, kind: "gambit", slot: "Strike", flame: cost, odds: "gambit", text: text }, async function () { tt.struck = true; await run(); }); };
         foeGams(f, t).forEach(function (m) { gam(m.n, Math.max(0, m.cost - gamOff(f)), gamText(m), function () { return foeGambit(f, t, m, tt); }); });
-        if (canRoll(f, t)) gam("Death Roll", 3, "On a hit: Prone, and " + f.edge + " damage.", function () { return deathRoll(f, t, tt); });
+        if (canRoll(f, t)) gam("Death Roll", 3, "On a hit: Prone, and " + rollDmg(f) + " damage.", function () { return deathRoll(f, t, tt); });
         if (canCall(f, t)) gam("Voice in the Dark", 2, "On a hit: Hatred of " + f.name + ".", function () { return darkVoice(f, t, tt); });
         if (canLie(f, t)) gam("Born Liar", 2, "On a hit: Hatred of " + lieAbout(f).name + ".", function () { return foeLie(f, t, tt); });
         if (canPaw(f, t)) gam("Lord Androsphinx", 4, "On a hit: pushed one band and Prone.", function () { return foePaw(f, t, tt); });
@@ -12476,7 +12479,7 @@
         if (open) { t = open; g = guardOf(t, f); ex = S(t, "Exposed"); }
       }
       // a Strike that would drop the hero goes in at once
-      var kill = t.kind !== "mob" && f.F >= Math.max(1, g) && flameGuess(Math.max(g, f.F), f) + f.edge + (f.def.knuckle ? 1 : 0) - armorOf(t) >= t.HP + t.vig;
+      var kill = t.kind !== "mob" && f.F >= Math.max(1, g) && Math.max(g, f.F) + f.edge + (f.def.knuckle ? 1 : 0) - armorOf(t) >= t.HP + t.vig;
       // without the Flame to Strike, shove a hero next to a hazard into it
       if (!struck && !kill && f.F >= 3 && f.F < Math.max(1, g) && !ex && !S(t, "Immobile")) {
         var sh = awayCell(t, f, true), shz = sh && feat(sh.c, 0, "hazard", t);
@@ -13618,7 +13621,7 @@
       p.wager = clamp(p.wager, 1, u.F);
       out += '<div class="kp-wcard"><p>You have <b>' + u.F + '</b> Flame. Choose how much to wager. You pay it now, and every answer Strikes with all of it.</p><div class="kp-wset" role="group" aria-label="Flame to wager">';
       for (var cw = u.F; cw >= 1; cw--) {
-        var c0 = Math.max(0, flameEst(cw, "lo", u) + u.edge), c1 = Math.max(0, flameEst(cw, "hi", u) + u.edge);
+        var c0 = Math.max(0, flameEst(cw, "lo") + u.edge), c1 = Math.max(0, flameEst(cw, "hi") + u.edge);
         out += '<button type="button" class="kp-btn' + (cw === p.wager ? " kp-on" : "") + '" data-wset="' + cw + '" aria-pressed="' + (cw === p.wager) + '" aria-label="Wager ' + cw + '"><b>' + cw + "</b><small>" + (c0 === c1 ? c1 : c0 + "–" + c1) + "</small></button>";
       }
       return out + '</div><p class="kp-wnow"><b>Wager ' + p.wager + ".</b> It answers foes in your reach with Guard " + p.wager + " or less. The damage shown is before Armor.</p></div>" + about +
@@ -15015,7 +15018,7 @@
     if (out.length) fx("dice", { by: a.id, to: t.id, d: out, neg: bd.v < 0, total: res.total, say: nat + (mod ? " " + signed(mod) : "") + (bd.v ? " " + signed(bd.v) : ""), cls: res.hit ? (res.crit ? "crit" : "hit") : "miss", vs: secret(t) && !defKnown(t) ? "" : res.def, end: res.hit ? (res.crit ? "Crit" : "Hit") : "Miss" });
   }
   // the damage dice of a Strike, thrown once the hit has landed
-  function diceFlame(u, b, why) { if (b.rolls.length) fx("dice", { by: u.id, d: b.rolls.map(function (v) { return [6, v, true]; }), total: b.n, say: b.dice + " damage", cls: "hit", blow: true }); }
+  function diceFlame(u, b, why) { if (b.rolls.length) fx("dice", { by: u.id, d: b.rolls.map(function (v) { return [6, v, true]; }), total: b.n, say: flameTxt(b.w) + " damage", cls: "hit", blow: true }); }
   function diceOne(u, v, why) { fx("dice", { by: u.id, d: [[6, v, true]], total: v, say: why || "", cls: "hit" }); }
   var DICE = (function () {
     var self = { held: 0, color: function (u) { return look(u)[0]; } }, lib = "", tray = null, queue = [], holding = false, since = 0, now = null, timer = 0, fade = 0, waits = [], hurried = false;
@@ -15880,7 +15883,7 @@
     featInfo: featInfo, featLabel: featLabel, buildMap: buildMap, hexPts: hexPts, mapDefs: mapDefs, propSvg: propSvg, portrait: portrait, onSide: onSide, saveSetup: saveSetup, render: render, d3: D3 });
 
   // the fight builder: fights the player puts together, or rolls
-  var MONS = window.KSBDMonsters({ LOOKS: LOOKS, attacks: function (k) { return k ? foeAttacks(k).text : ""; }, tags: function (k) { return k ? foeAttacks(k).tags.slice() : []; },
+  var MONS = window.KSBDMonsters({ LOOKS: LOOKS, foeBonus: FOE_BONUS, attacks: function (k) { return k ? foeAttacks(k).text : ""; }, tags: function (k) { return k ? foeAttacks(k).tags.slice() : []; },
     worth: function (k) { var p = FIGHTS.party(), c = Math.round(FIGHTS.cost(k, p) * 100) / 100, b = FIGHTS.budget("standard", p.n); return "It costs " + c + (c === 1 ? " point" : " points") + " in a fight. A Standard fight for your party (" + (p.n > 1 ? p.n + " heroes" : "one hero") + " at Tier " + ROMAN[p.T] + ") has " + b + "."; }, esc: esc, UI: UI, root: root, APP: APP, APP_HOME: APP_HOME, FOES: FOES, ROMAN: ROMAN, wire: wireFoe, saveSetup: saveSetup, render: render,
     slot: function (s) { return FIGHTS.slot(s); }, pick: function (k) { FIGHTS.pick(k); }, tab: function (t) { if (GAME.tab) GAME.tab(t); }, after: function () { if (GAME.after) GAME.after(); } });
   var FIGHTS = window.KSBDFights({ LOOKS: LOOKS, MONS: MONS, esc: esc, UI: UI, root: root, FOES: FOES, HEROES: HEROES, ENCOUNTERS: ENCOUNTERS, MAPS: MAPS, ROMAN: ROMAN,

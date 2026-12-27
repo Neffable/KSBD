@@ -11,7 +11,7 @@ See the [compendium index](index.md) for how to read a stat block and for every 
 
 ### Pale cacodaemon gang
 
-*Tier I mob, defender.* Def 7, Guard 3, To hit +1, Damage +1, Armor 0, threshold 3, 8 bodies, Flame 1.
+*Tier I mob, defender.* Def 7, Guard 3, To hit +1, Damage +3, Armor 0, threshold 3, 8 bodies.
 
 **Attacks.** Fists (Unarmed).
 
@@ -26,7 +26,7 @@ Lore: [Peoples](../../lore/peoples.md#devils-identity-is-a-mask-power-is-losing-
 
 ### Pale beast of burden
 
-*Tier II standard, brute.* Def 6, Guard 4, To hit +2, Damage +4, Armor 0, HP 27, Flame 2.
+*Tier II standard, brute.* Def 6, Guard 4, To hit +2, Damage +8, Armor 0, HP 27, Flame 1.
 
 **Attacks.** Huge fists (Unarmed).
 
@@ -41,7 +41,7 @@ Lore: [Peoples](../../lore/peoples.md#devils-identity-is-a-mask-power-is-losing-
 
 ### Blue imp
 
-*Tier I standard, controller.* Def 8, Guard 3, To hit +1, Damage +2, Armor 0, HP 14, Flame 1.
+*Tier I standard, controller.* Def 8, Guard 3, To hit +1, Damage +4, Armor 0, HP 14, Flame 0.
 
 **Attacks.** Small fists and teeth (Unarmed).
 
@@ -56,7 +56,7 @@ Lore: [Peoples](../../lore/peoples.md#devils-identity-is-a-mask-power-is-losing-
 
 ### Red war devil
 
-*Tier II standard, brute; Devil gang template.* Def 6, Guard 4, To hit +2, Damage +4, Armor 0, HP 33, Flame 2.
+*Tier II standard, brute; Devil gang template.* Def 6, Guard 4, To hit +2, Damage +8, Armor 0, HP 33, Flame 1.
 
 **Attacks.** A cleaver-axe (Bladed).
 
@@ -72,7 +72,7 @@ Lore: [Peoples](../../lore/peoples.md#devils-identity-is-a-mask-power-is-losing-
 
 ### Red devil war-band
 
-*Tier II mob, brute; Devil gang template.* Def 7, Guard 3, To hit +2, Damage +2, Armor 0, threshold 4, 8 bodies, Flame 1.
+*Tier II mob, brute; Devil gang template.* Def 7, Guard 3, To hit +2, Damage +6, Armor 0, threshold 4, 8 bodies.
 
 **Attacks.** Swords and axes (Bladed).
 
@@ -86,7 +86,7 @@ Lore: [Peoples](../../lore/peoples.md#devils-identity-is-a-mask-power-is-losing-
 
 ### Verdant riddle-keeper
 
-*Tier III elite, defender.* Def 8, Guard 7, To hit +3, Damage +4, Armor 2, HP 35, Flame 4.
+*Tier III elite, defender.* Def 8, Guard 7, To hit +3, Damage +10, Armor 2, HP 35, Flame 3.
 
 **Attacks.** Claws (Bladed, Unarmed).
 
@@ -103,7 +103,7 @@ Lore: [Peoples](../../lore/peoples.md#devils-identity-is-a-mask-power-is-losing-
 
 ### Verdant flock
 
-*Tier III mob, artillery.* Def 7, Guard 4, To hit +3, Damage +3, Armor 0, threshold 5, 6 bodies, Flame 1.
+*Tier III mob, artillery.* Def 7, Guard 4, To hit +3, Damage +9, Armor 0, threshold 5, 6 bodies.
 
 **Attacks.** Stones dropped from the heights (Thrown).
 
@@ -117,7 +117,7 @@ Lore: [Peoples](../../lore/peoples.md#devils-in-broken-worlds).
 
 ### Gilded devil broker
 
-*Tier III elite, leader.* Def 8, Guard 6, To hit +3, Damage +4, Armor 1, HP 35, Flame 4.
+*Tier III elite, leader.* Def 8, Guard 6, To hit +3, Damage +10, Armor 1, HP 35, Flame 3.
 
 **Attacks.** A sword cane (Bladed).
 
@@ -134,12 +134,12 @@ Lore: [Peoples](../../lore/peoples.md#devils-identity-is-a-mask-power-is-losing-
 
 ### Armour-bound devil
 
-*Tier III standard, skirmisher.* Def 10, Guard 5, To hit +3, Damage +4, Armor 0, HP 17, Flame 3.
+*Tier III standard, skirmisher.* Def 10, Guard 5, To hit +3, Damage +10, Armor 0, HP 17, Flame 2.
 
 **Attacks.** A sword (Bladed).
 
 - *Empty Armour*: it ignores Poisoned and Stunned; Puresilver weapons deal +2 damage to it.
-- *Unstable*: when it drops, it bursts: Strike damage equal to its damage bonus to everyone at Close.
+- *Unstable*: when it drops, it bursts: damage equal to its Tier + 1 to everyone at Close.
 
 **Where and who.** Wherever a guild needs a killer. Bound devils.
 
@@ -151,7 +151,7 @@ Lore: [Peoples](../../lore/peoples.md#devils-in-broken-worlds).
 
 ### An Ebon devil
 
-*Tier V Legend, controller.* Def 9, Guard 9, To hit +5, Damage +7, Armor 2, HP 24 × player characters (96 for four), Flame 7.
+*Tier V Legend, controller.* Def 9, Guard 9, To hit +5, Damage +17, Armor 2, HP 24 × player characters (96 for four), Flame 6.
 
 **Attacks.** Claws and teeth, in any shape (Bladed, Unarmed).
 
@@ -168,7 +168,7 @@ Lore: [Peoples](../../lore/peoples.md#devils-identity-is-a-mask-power-is-losing-
 
 ### Judge of the Heretic's Court
 
-*Tier V elite, leader.* Def 8, Guard 8, To hit +5, Damage +6, Armor 1, HP 48, Flame 6.
+*Tier V elite, leader.* Def 8, Guard 8, To hit +5, Damage +16, Armor 1, HP 48, Flame 5.
 
 **Attacks.** Claws (Bladed, Unarmed).
 
