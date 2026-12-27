@@ -327,7 +327,8 @@ function tests({ X, mk, diff }) {
   // ---- what the creator sends along
   T['A once-a-fight passive arrives from the creator'] = async () => { const c = mk({ abil: ['Heads and Heads'], plan: 'once', F: 5 }); c.q(0, 0.72, 0.72, 0.72); await c.strike(4); return c.f.HP < 200; };
   T['... and from a build saved before it sent them'] = async () => { const c = mk({ abil: ['Heads and Heads'], plan: 'lost', F: 5 }); c.q(0, 0.72, 0.72, 0.72); await c.strike(4); return c.f.HP < 200; };
-  T['A talent play mode can\'t run goes to By hand'] = async () => mk({ abil: ['Oath of Service'], tal: { 'Oath of Service': ['Name two allies'] } }).u.byhand.includes('Oath of Service (talent)');
+  T['Nothing is offered by hand'] = async () => { const c = mk({ disc: 'The Master', abil: ['Oath of Service'], lo: ['Dragon Gazes in Mirror'], tal: { 'Oath of Service': ['Name two allies'] } }); return !X.action('By hand') && c.u.byhand === undefined; };
+  T['A Signature play mode can\'t run costs nothing'] = async () => { const c = mk({ disc: 'Halo-Bearer', F: 5 }), a = X.action('Signature'), why = s => { c.u.sig = s; c.u.sigGeneric = false; c.u.halo = 6; return a.avail(c.u, c.f); }; return /doesn't run/.test(why('Sun Among Us')) && why('Cut the Moment') === ''; };
 
   T['No charge out of deep mud, unless nothing slows you'] = async () => { const f = async ab => { const c = mk({ abil: ab, at: 1 }); c.Z[0].feats = [{ type: 'difficult', name: 'Mud' }]; c.hit(); return c.run('Rush'); }; return /Difficult/.test(await f([])) && await f(['Battering Ram']) === ''; };
 

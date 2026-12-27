@@ -539,7 +539,6 @@
     "Fold Aside": "Spell (Turn + Space), interrupt. When you or an ally within Short is attacked, spend your Will die to add it to their Defense; once the attack is done, teleport them one band.",
     "Like Water": "Spell (Turn + Self), interrupt. When you're attacked, spend your Will die to add it to your Defense. If it misses, move one band.",
     "Mending Press": "Healing Press. Press an ally at Close: they regain vigor equal to your Tier + 1.",
-    "By hand": "What's on this sheet that play mode doesn't run. Pick one and it spends what it costs and goes in the log, then you change the numbers and statuses it changes.",
     "Gem form": "Gem Skin. Turn the skin off, or back on, free, once a turn, before you attack: +3 Armor while it's on, but your Strikes deal half damage. You stay in the same Form. Changing to or from another Form costs an action.",
     "Lent skin": "The gem skin an ally lent you. Harden or let go, free, once a turn, before you attack: +3 Armor while you're hard, but your Strikes deal half damage.",
     "Yebn Bal Pura's Last Purity": "Free, once a story. For the rest of the fight your Clarity is 5, the eye can't hurt you, and you're immune to every status.",
@@ -583,6 +582,9 @@
   };
 
   var OWNSIG = Object.assign({}, SIGTEXT); // the ones play mode has rules for
+  function sigRuns(u) { return !!(u.sigGeneric || OWNSIG[u.sig]); }
+  // whose Halo 3 power play mode runs for your own characters (the quick-start heroes' all run)
+  var HALO3RUNS = { "The Boss": 1, "The Hunter": 1, "Shadeside Knife": 1 };
 
   // Tier II and III builds of the same six heroes, made in the character
   // creator with "Starting above Tier I" (25 and 62 XP): each Tier's numbers,
@@ -783,7 +785,7 @@
       wpnRelic: !!c.wpnRelic, armRelic: !!c.armRelic, xpLeft: clamp(Math.round(+c.xpLeft) || 0, -999, 999), xpGot: names(c.xpGot, 200), born: +c.born || 0, burden: clamp(Math.round(+c.burden) || 0, 0, 6), gave: names(c.gave, 8), wealth: clamp(Math.round(+c.wealth) || 0, 0, 5)
     };
     if (net) BASE[key].net = true;
-    if (generic && c.sig) SIGTEXT[c.sig] = (c.sigText || "") + (c.sigSlot === "Strike" ? " (Play mode plays it as a Signature Strike: wager any Flame; it ignores Guard and Armor and adds your Tier to the damage.)" : " (By hand: play mode spends the action and the Halo, writes this in the log, and you apply it.)");
+    if (generic && c.sig) SIGTEXT[c.sig] = (c.sigText || "") + (c.sigSlot === "Strike" ? " (Play mode plays it as a Signature Strike: wager any Flame; it ignores Guard and Armor and adds your Tier to the damage.)" : " (Play mode doesn't run this one yet.)");
   }
   // the creator saves Convictions as "Major · Minor · Minor"; the first is the Major
   function majorConv(c) { return String(c.conv || "").split(" · ")[0].trim(); }
@@ -1691,7 +1693,7 @@
   // computer plays starts once they've gone (turnGap), so they never cover what it does.
   function announce(u) { if (APP && alive(u)) fx("turn", { name: u.name, side: u.side, round: G.round }); }
   function turnGap(u) { return APP && !personPlays(u) ? 1300 : 600; }
-  function actName(u, a) { return a.id === "Signature" ? u.sig : a.id === "By hand" ? "" : (a.label || a.id).replace(/ \([^)]*\)$/, ""); }
+  function actName(u, a) { return a.id === "Signature" ? u.sig : (a.label || a.id).replace(/ \([^)]*\)$/, ""); }
 
   // ------------------------------------------------------------ numbers
   function haloLit(u, n) { return u.side === "pc" && u.halo >= n; }
@@ -2737,7 +2739,6 @@
     if (o.noReact || TUT.on && !TUT.reacts()) return out;
     if (kind === "strike" && a.side === "foe" && await circleTurn(a, t, o, out)) return out;
     var opts = reactionOptions(a, t, kind, o);
-    if (asks()) opts = opts.concat(handInts(a, t));
     if (!opts.length) return out;
     var choice, cw2 = 0, w2 = o.wager || 0, reach2 = counterReach(t, a);
     // a hero can back out of the clash card to the reaction card: nothing is spent until a wager is picked
@@ -2775,9 +2776,6 @@
     switch (choice.id) {
       case "gint":
         await gIntPre(choice, a, t, kind, o, out);
-        break;
-      case "hand":
-        await handAnswer(choice, a, t, kind, out);
         break;
       case "clash":
         await clash(a, t, w2, cw2, o);
@@ -3202,7 +3200,7 @@
     if (c.uses) p.gonce["n:" + c.src] = (p.gonce["n:" + c.src] || 0) + 1;
     if (c.cost && !noCost) { p.F = Math.max(0, p.F - gIntCost(p, c, by || a)); gainHalo(p); }
     if (c.miles) spendMiles(p, c.miles);
-    if (c.rest) log("info", '<span class="kp-why">' + esc(c.src) + ": play mode does what it can read; apply the rest yourself: " + esc(c.rest) + "</span>");
+    if (c.rest) log("info", '<span class="kp-why">' + esc(c.src) + ": play mode doesn't run this part: " + esc(c.rest) + "</span>");
   }
   // the player picks (when they asked to), or the computer takes the best one worth using
   async function gIntChoose(opts, title, desc, score) {
@@ -7606,15 +7604,13 @@
       run: async function (u) { T().used.Hide = true; T().acts--; log("pc", nm(u) + " hides (" + esc(hideSpot(u)) + "): Concealed until they attack" + goHidden(u) + "."); } },
     { id: "Rescue", group: "other", picker: "downed", avail: function (u) { var n = cheapRescue(u); return first(needAct(), u.F >= n ? "" : "needs " + n + " Flame", fallenBy(u).length ? "" : "no fallen ally at Close"); },
       run: async function (u, t, o) { var a = byId(o.ally); T().acts--; u.F -= rescueCost(a); getUp(a); log("pc", nm(u) + (headed(a) ? " puts " + nm(a) + "'s head back where it goes (" : " pulls " + nm(a) + " back up (") + a.HP + " HP)."); moment(u.name + " rescued " + a.name + "."); } },
-    { id: "By hand", group: "other", show: function (u) { return (!!u.custom || !!(u.byhand || []).length) && u.ctrl === "me" && !!u.byhand; }, avail: function () { return ""; },
-      run: async function (u, t) { await handMenu(u, t); } },
     { id: "Purge", group: "other", show: function (u) { return S(u, "Poisoned"); }, avail: function (u) { return needAct(); },
       run: async function (u) { T().acts--; delete u.st.Poisoned; log("info", nm(u) + " purges the poison."); } },
     { id: "Break free", group: "other", show: function (u) { return !!u.heldBy || !!u.holding; }, avail: function (u) { return needAct(); },
       run: async function (u) { T().acts--; if (u.heldBy) { var h = byId(u.heldBy); releaseHold(u); log("info", nm(u) + " breaks free of " + (h ? nm(h) : "the hold") + "."); } else if (u.holding) { var x = byId(u.holding); if (x) releaseHold(x); log("info", nm(u) + " lets go."); } } },
     { id: "Signature", group: "sig", wager: function (u) { return u.sigGeneric || ["Final Slash", "Knife in the Dark", "Sparrow Pecks the Ox", "Perfect Counter"].indexOf(u.sig) >= 0; },
       avail: function (u, t) {
-        var base = first(u.sig ? "" : "no Signature", u.sigDrop ? "your last one isn't finished" : "", haloLit(u, 6) ? "" : "needs Halo 6", needAct());
+        var base = first(u.sig ? "" : "no Signature", sigRuns(u) ? "" : "play mode doesn't run this one yet", u.sigDrop ? "your last one isn't finished" : "", haloLit(u, 6) ? "" : "needs Halo 6", needAct());
         if (base) return base;
         if (u.sig === "Final Slash") return first(foeTarget(t), strikeSlot(), inReach(u, t) ? "" : "out of reach", wagerOk(u, t));
         if (u.sig === "Knife in the Dark") return first(foeTarget(t), strikeSlot(), band(u, t) <= 1 ? "" : "out of reach", gunEmpty(u, t) ? EMPTY : "", u.F >= 1 ? "" : "needs 1 Flame");
@@ -7623,7 +7619,6 @@
         if (u.sig === "That's Our Boss!") return first(foeTarget(t), lackeysOf(u).length ? "" : "the crew is gone");
         if (u.sig === "Nowhere Left") return first(foeTarget(t, true), petAt(u, t) ? "" : NOPET);
         if (u.sigGeneric) return first(foeTarget(t), strikeSlot(), inReach(u, t) ? "" : "out of reach", gunEmpty(u, t) ? EMPTY : "", u.F >= 1 ? "" : "needs 1 Flame");
-        if (u.custom && u.ctrl !== "me") return "played by hand"; // the computer can't
         return "";
       },
       run: async function (u, t, o) { await signature(u, t, o); } }
@@ -7638,7 +7633,7 @@
   // engine below: bonuses to attacks and Defense, statuses and pushes on a hit,
   // Flame, vigor and HP from events, immunities, and the attack or effect an
   // active ability makes. A sentence the reader couldn't follow is shown as
-  // text, for you to apply by hand.
+  // text and does nothing.
   var AFX = (function () {
     var el = document.getElementById("ksbd-play-fx");
     try { return el ? JSON.parse(el.textContent) : {}; } catch (e) { return {}; }
@@ -7670,7 +7665,7 @@
   ACTIONS.forEach(function (a) { var s = afx(a.id); if (s && (s.g === "d" || s.g === "m") && s.s === "full" && genUsable(s)) OWN[a.id] = 1; });
   function ownId(n) { return OWN[n] ? "own:" + n : n; }
   Object.keys(OWN).forEach(function (n) { var a = actionById(n), sh = a.show; a.show = function (u) { return !u.custom && sh(u); }; });
-  // written out by hand, but only for a quick-start hero: your own characters run them from the rules, or by hand
+  // written out by hand, but only for a quick-start hero: your own characters run them from the rules, where play mode can read them
   var HAND_ONLY_QUICK = { "Law in the Bones": 1, "Oath of Service": 1, "Coated Edge": 1 };
   function isActive(s) { return s && (s.t === "A" || s.t === "G" || s.t === "L"); }
   function genUsable(s) {
@@ -7774,15 +7769,12 @@
       });
     });
     u.seals = u.gints.some(function (c) { return gIntHas(c, "seal"); }) ? { broken: {}, held: "", last: "", run: 0, whole: false } : null;
-    // talents and masteries: the creator writes the ones you have into the
-    // ability's text; the ones play mode can't run go to the "By hand" tile
-    u.talhand = {};
+    // talents and masteries: the creator writes the ones you have into the ability's text
     Object.keys(texts).forEach(function (n) {
       var s = relicFx(h, n) || afx(n);
       if (!s || !s.tal) return;
-      s.tal.forEach(function (tl, i) {
+      s.tal.forEach(function (tl) {
         if (texts[n].indexOf(tl.text) < 0) return;
-        if (tl.s === "none") u.talhand[n + (i === 2 ? " (mastery)" : " (talent)")] = tl.text;
         (tl.fx || []).forEach(function (x) { keep(n, s, x); });
       });
     });
@@ -7808,7 +7800,6 @@
     if (h.custom) clanSetup(u);
     // "works twice a fight", on an interrupt
     u.gints.forEach(function (c) { (u.riders[c.src] || []).forEach(function (r) { if (r.uses) c.times = r.uses; }); });
-    u.byhand = handList(h, on, texts).concat(Object.keys(u.talhand));
     if (gtag(u, "alsoBladed") && u.atags.indexOf("Unarmed") >= 0 && u.atags.indexOf("Bladed") < 0) u.atags.push("Bladed"); // Sword Hand
     // a hand-written passive for one kind of attack (Passive · Bladed) needs that kind of weapon
     h.abil.forEach(function (n) { var s = afx(n); if (s && s.g === "s" && s.t === "P" && s.tag && (HAND[n] || !(s.fx || []).length) && !s.tag.some(function (g) { return u.atags.indexOf(g) >= 0; })) delete u.has[n]; });
@@ -7959,199 +7950,6 @@
   // two abilities can share a name: the second is kept as "where it's from::name".
   // Yours is the one your relic or your Discipline gives you
   function relicFx(h, n) { return (h.relic && AFX[h.relic + "::" + n]) || (h.disc && AFX[h.disc + "::" + n]) || null; }
-
-  // ------------------------------------------------------------ by hand
-  // Whatever on a character's sheet play mode can't run (or runs only in part)
-  // is still theirs to use: the "By hand" tile lists it, spends what it costs,
-  // writes its text in the log, and lets the player change the numbers and
-  // statuses it changes.
-  function handList(h, on, texts) {
-    var out = [], seen = {};
-    h.abil.concat(h.form ? [h.form] : [], h.loadout, Object.keys(texts)).forEach(function (n) {
-      if (!n || seen[n]) return;
-      seen[n] = 1;
-      if (playLevel(n) === "hand" || playLevel(n) === "full") return;
-      var s = relicFx(h, n) || afx(n);
-      if (s && s.s === "full") return;
-      if (!s) { if (texts[n]) out.push(n); return; } // a power the player wrote
-      if (s.s === "story") return;
-      if (s.s === "part" && (isActive(s) || s.t === "I")) return; // its own button logs the rest
-      if ((isActive(s) || (s.t === "I" && s.g !== "d")) && h.loadout.indexOf(n) < 0 && !texts[n] && !on[n]) return;
-      if (s.t === "U" && s.up && !on[n] && !texts[n] && h.loadout.indexOf(s.up) < 0) return;
-      out.push(n);
-    });
-    if (h.halo3) out.push("Halo 3");
-    return out;
-  }
-  function handInfo(u, n) {
-    var h = heroNow(u) || {}, s = afx(n) || {}, text = "", slot = s.slot || "";
-    if (u.talhand && u.talhand[n]) return { n: n, text: u.talhand[n], slot: "", kind: "", c: 0, passive: true };
-    if (n === "Halo 3") return { n: n, text: h.halo3 || "", slot: "", kind: "", c: 0, passive: true };
-    var pl = h.plan || (h.lootKit || {}).plan || {};
-    ["actions", "watch", "opening", "always", "once", "bloodied"].forEach(function (k) { (pl[k] || []).forEach(function (x) { if (x.name === n) { text = text || x.text || ""; if (!s.t && k === "actions") slot = x.slot || "Action"; } }); });
-    if (s.s === "part") text = s.rest || text;
-    return { n: n, text: text || s.text || "", slot: slot, kind: s.t || (slot ? "A" : "P"), c: s.c || 0, passive: !(isActive(s) || s.t === "I" || slot), part: s.s === "part" };
-  }
-  function handCost(i) {
-    var s = afx(i.n) || {};
-    return [i.passive ? "Passive" : i.kind === "I" ? "Interrupt" : i.kind === "G" ? "Gambit" : i.slot || "Action", i.c ? i.c + " Flame" : "", s.once ? "once a " + s.once : "", i.part ? "the part play mode doesn't run" : ""].filter(Boolean).join(", ");
-  }
-  // why it can't be used right now, or ""
-  function handWhy(u, i) {
-    if (i.n === "Halo 3") return u.halo >= 3 ? "" : "needs Halo 3";
-    if (i.passive) return "";
-    var s = afx(i.n) || {};
-    if (s.once && (s.once === "fight" || s.once === "story" ? u.gonce["a:" + i.n] : s.once === "round" ? u.roundFlags["a:" + i.n] : G.turn && G.turn.u === u && G.turn.used[i.n])) return "once a " + s.once;
-    if (i.c && u.F < i.c) return "needs " + i.c + " Flame";
-    if (s.verb && S(u, "Sealed") && !gtag(u, "castSealed")) return "Sealed";
-    if (i.kind === "I") return !u.intReady ? "interrupt spent" : S(u, "Sealed") ? "Sealed" : "";
-    var free = /Free/.test(i.slot);
-    return first(free ? "" : needAct(), /Press/.test(i.slot) ? pressSlot() : "", /Strike/.test(i.slot) || i.kind === "G" ? strikeSlot() : "", /Move/.test(i.slot) && moveGone() ? "free move already used" : "");
-  }
-  // pay for it and write it down
-  function handPay(u, i) {
-    var s = afx(i.n) || {};
-    if (!i.passive) {
-      if (s.once === "fight" || s.once === "story") u.gonce["a:" + i.n] = (u.gonce["a:" + i.n] || 0) + 1;
-      else if (s.once === "round") u.roundFlags["a:" + i.n] = true;
-      if (i.kind === "I") u.intReady = false;
-      else {
-        if (!/Free/.test(i.slot)) T().acts--;
-        T().used[i.n] = true;
-        if (/Press/.test(i.slot)) T().pressed = true;
-        if (/Strike/.test(i.slot) || i.kind === "G") T().struck = true;
-        if (/Move/.test(i.slot)) { T().moved = true; T().extraMove = (T().extraMove || 0) + 1; }
-      }
-      if (i.c) { u.F -= i.c; gainHalo(u); }
-    }
-    log("hand", nm(u) + " uses <b>" + esc(i.n) + "</b> by hand (" + esc(handCost(i)) + "): " + esc(i.text));
-  }
-  // the tile on your turn
-  async function handMenu(u, t) {
-    var list = (u.byhand || []).map(function (n) { return handInfo(u, n); }), rank = function (i) { return i.passive ? 1 : 0; };
-    list.sort(function (a, b) { return rank(a) - rank(b); });
-    var pick = await askModal(u, "By hand", list.length ? "Play mode doesn't run these for " + nm(u) + " yet. Pick one: it spends what it costs and goes in the log, and you apply what it says." : "Play mode runs everything on " + nm(u) + "'s sheet. You can still change a number or a status yourself.",
-      list.map(function (i) { var why = handWhy(u, i); return { label: i.n + " (" + (why || handCost(i)) + ")", text: i.text, v: why ? null : i, dim: !!why, off: !!why }; }).concat([{ label: "Change a number or status", text: "Damage, HP, vigor, Flame, Halo, Guard, statuses, places", v: "fix" }, { label: "Back", v: null }]));
-    if (!pick) return;
-    if (pick === "fix") return handFix(u);
-    // an attack: play mode can roll its Strike or Press, and you add the rest
-    var i = pick, how = "log", k = /Strike/.test(i.slot) && i.kind !== "G" ? "Strike" : i.kind === "G" ? "gambit" : /Press/.test(i.slot) ? "Press" : "";
-    if (/Press \+ (Strike|Move)/.test(i.slot)) k = "Press";
-    if (k && !i.passive && t && alive(t) && t.side === "foe") {
-      var m = k === "Strike" ? minWager(u, t) : 0, no = band(u, t) > reachOf(u, k === "Press" ? "press" : "strike") ? "out of reach" : k === "Strike" && u.F < m ? "needs " + m + " Flame" : "";
-      how = await askModal(u, i.n, esc(i.text), [{ label: "Roll the " + k + " on " + t.name + (no ? " (" + no + ")" : ""), text: "Play mode rolls a plain " + k + ", then you add what the ability changes", v: no ? null : "roll", dim: !!no, off: !!no },
-        { label: "Only write it in the log", text: "Pay for it and apply all of it yourself", v: "log" }, { label: "Back", v: null }]);
-      if (!how) return;
-      if (how === "roll" && k === "Strike") {
-        var w = await askModal(u, i.n + ": the Strike", wagerIntro(u, t, m, u.F, ""), wagerChoices(u, t, m, u.F).concat([{ label: "Back", v: 0 }]));
-        if (!w) return;
-        handPay(u, i);
-        await strike(u, t, w, { label: i.n });
-        return handFix(u, t);
-      }
-    }
-    handPay(u, i);
-    if (how === "roll" && k === "Press") { var r = await press(u, t, { label: i.n }); if (r.hit) T().pressHits++; }
-    if (how === "roll" && k === "gambit") {
-      var gr = await gambit(u, t, 0, i.n, async function (x) { log("hand", "It hits " + nm(x) + ": apply " + esc(i.n) + "."); });
-      if (!gr.hit) return;
-    }
-    return handFix(u, t);
-  }
-  // Change a number or status, one tap at a time. Each change goes in the log.
-  var FIX_ST = ["Blinded", "Concealed", "Dazed", "Disarmed", "Exposed", "Hatred", "Immobile", "Pacified", "Poisoned", "Prone", "Sealed", "Stunned", "Vulnerable", "Weakened"];
-  async function handFix(u, last) {
-    var who = null, grid = "kp-mgrid";
-    while (!G.over) {
-      if (!who || !alive(who) && !who.down) {
-        var all = [u].concat(allies(u), enemies(u)).filter(function (x) { return x && !x.gone; });
-        if (last && alive(last)) all.sort(function (a, b) { return (b === last ? 1 : 0) - (a === last ? 1 : 0); });
-        who = await askModal(u, "Apply it: who changes?", "Pick a character to change a number or a status, or Done.", all.map(function (x) { return { label: x.name, text: secret(x) ? hidLine(x) : x.kind === "mob" ? x.bodies + " bodies, Flame " + x.F : "HP " + Math.max(0, x.HP) + "/" + x.maxHP + (x.vig ? " +" + x.vig : "") + ", Flame " + x.F, v: x }; }).concat([{ label: "Done", v: null }]), grid);
-        if (!who) return;
-      }
-      var mob = who.kind === "mob", mine = G.turn && G.turn.u === who;
-      var what = await askModal(u, who.name, esc(statLine(who)), [["dmg", "Take damage"], !mob && ["hp", "Regain HP"], mob && ["body", "Regain bodies"], !mob && who.side === "pc" && ["vig", "Gain vigor"], ["flame", "Gain Flame"], ["unflame", "Lose Flame"], buildsHalo(who) && ["halo", "Gain Halo"], buildsHalo(who) && ["unhalo", "Lose Halo"], ["guard", "Lose Guard"], who.pressHits > 0 && ["unguard", "Regain Guard"],
-        ["def", "Gain Defense until their next turn"], ["st", "Add a status"], Object.keys(who.st).length > 0 && ["unst", "End a status"], ["move", "Move them"], who.side === "foe" && u.side === "pc" && ["owes", "They owe " + u.name + " 1 Debt"], who.side === "foe" && !who.terms && ["terms", "Your side knows their contract"], who.kind === "pc" && who.debt > 0 && ["pay", "Pay off 1 Debt"], mine && ["act", "Gain an action"]].filter(Boolean).map(function (x) { return { label: x[1], v: x[0] }; }).concat([{ label: "Someone else", v: "who" }, { label: "Done", v: null }]), grid);
-      if (!what) return;
-      if (what === "who") { who = null; last = null; continue; }
-      await fixOne(u, who, what, grid);
-      await settleScars();
-      checkOver();
-    }
-  }
-  function statLine(x) {
-    if (secret(x)) return hidLine(x) + (Object.keys(x.st).length ? ". " + Object.keys(x.st).join(", ") : "") + ".";
-    return (x.kind === "mob" ? x.bodies + " bodies" : "HP " + Math.max(0, x.HP) + "/" + x.maxHP + ", vigor " + x.vig) + ", Flame " + x.F + (buildsHalo(x) ? ", Halo " + x.halo : "") + ", Guard " + guardOf(x) + ", Defense " + defense(x) + ", Armor " + armorOf(x) + (Object.keys(x.st).length ? ". " + Object.keys(x.st).join(", ") : "") + ".";
-  }
-  async function fixOne(u, x, what, grid) {
-    var by = " <small>(by hand)</small>", back = { label: "Back", v: null };
-    if (what === "owes") { owe(x, u, "by hand"); return; }
-    if (what === "terms") { x.terms = "known"; log("hand", "Your side knows the terms " + nm(x) + " is bound by" + by + "."); return; }
-    if (what === "pay") { x.debt--; log("hand", nm(x) + " pays off 1 Debt" + by + ": " + x.debt + " left."); return; }
-    if (what === "act") { T().acts++; log("hand", nm(x) + " gains an action" + by + "."); return; }
-    if (what === "st" || what === "unst") {
-      var s = await askModal(u, what === "st" ? "Add a status to " + x.name : "End a status on " + x.name, "", (what === "st" ? FIX_ST.filter(function (q) { return !x.st[q]; }) : Object.keys(x.st)).map(function (q) { return { label: q, v: q }; }).concat([back]), grid);
-      if (!s) return;
-      if (what === "unst") { clearStatus(x, s); if (s === "Hatred") x.hated = null; log("hand", nm(x) + " is no longer " + s + by + "."); return; }
-      setStatus(x, s, s === "Concealed" || s === "Poisoned" ? 99 : 1, u);
-      if (s === "Hatred" && S(x, s)) x.hated = u.id === x.id ? null : u.id;
-      if (S(x, s)) log("hand", nm(x) + (s === "Hatred" ? " gains Hatred of " + nm(u) : " is " + s) + by + ".");
-      return;
-    }
-    if (what === "move") {
-      var z = await askModal(u, "Move " + x.name, "They're at " + esc(ZS()[x.pos].name) + ".", ZS().filter(function (q) { return q.i !== x.pos; }).sort(function (a, b) { return dist(x.pos, a.i) - dist(x.pos, b.i); }).map(function (q) { return { label: q.name, text: bandName(dist(x.pos, q.i)) + " away", v: q.i + 1 }; }).concat([back]), grid);
-      if (!z) return;
-      if (x.heldBy) releaseHold(x);
-      var from = x.pos; setCell(x, z - 1);
-      log("hand", nm(x) + " moves to " + esc(ZS()[z - 1].name) + by + ".");
-      zoneEnter(x, from, z - 1);
-      return;
-    }
-    var most = { hp: x.maxHP - x.HP, body: x.startBodies - x.bodies, unflame: x.F, unhalo: x.halo, guard: guardOf(x), unguard: x.pressHits, def: 3, halo: 10 - x.halo, flame: 10 }[what], ns = [];
-    for (var k = 1; k <= Math.min(most === undefined ? 20 : most, 20); k++) ns.push({ label: String(k), v: k });
-    if (!ns.length) return;
-    var n = await askModal(u, x.name + ": how much?", esc(statLine(x)), ns.concat([back]), grid);
-    if (!n) return;
-    if (what === "dmg") { log("hand", nm(x) + " takes " + n + " damage" + by + "."); damage(x, n, u.side !== x.side ? u : null); return; }
-    var said = { hp: "regains " + n + " HP", body: "regains " + n + " bodies", vig: "gains " + n + " vigor", flame: "gains " + n + " Flame", unflame: "loses " + n + " Flame", halo: "gains " + n + " Halo", unhalo: "loses " + n + " Halo", guard: "loses " + n + " Guard", unguard: "regains " + n + " Guard", def: "gets +" + n + " Defense until their next turn" }[what];
-    if (what === "hp") { heal(x, n); if (x.down && x.HP > 0) x.down = false; }
-    else if (what === "body") x.bodies += n;
-    else if (what === "vig") x.vig += n;
-    else if (what === "flame") addFlame(x, n);
-    else if (what === "unflame") x.F -= n;
-    else if (what === "halo") x.halo += n;
-    else if (what === "unhalo") x.halo -= n;
-    else if (what === "guard") x.pressHits += n;
-    else if (what === "unguard") x.pressHits -= n;
-    else if (what === "def") x.tempDef = (x.tempDef || 0) + n;
-    log("hand", nm(x) + " " + said + by + ".");
-  }
-  // an interrupt play mode can't read, offered when one of your heroes is attacked
-  var HAND_NOT_ATTACK = /\bArt\b|casts a spell|hazard|fight starts|ambush|foe within Short moves/;
-  function handInts(a, t) {
-    var out = [];
-    sideOf("pc").forEach(function (p) {
-      if (p.ctrl !== "me" || !p.byhand || !p.byhand.length || !p.intReady || S(p, "Stunned")) return;
-      p.byhand.forEach(function (n) {
-        var i = handInfo(p, n);
-        // ones that answer something else (the Art, a hazard, an ambush, a move) would
-        // only nag here: they're on the "By hand" tile
-        if (i.kind !== "I" || HAND_NOT_ATTACK.test(i.text) || handWhy(p, i)) return;
-        out.push({ id: "hand", who: p, i: i, label: i.n + " (" + p.name + "), by hand", text: i.text });
-      });
-    });
-    return out;
-  }
-  async function handAnswer(c, a, t, kind, out) {
-    var p = c.who;
-    handPay(p, c.i);
-    var v = await askModal(p, c.i.n, esc(c.i.text) + "<br><br>What happens to " + nm(a) + "'s " + (kind === "strike" ? "Strike" : kind === "press" ? "Press" : "gambit") + "?", [{ label: "It goes ahead", v: "on" }, { label: "It takes a curse", v: "curse" }, { label: "It misses", v: "miss" }].concat(kind === "strike" ? [{ label: "It deals half damage", v: "half" }] : [], p !== t ? [{ label: p.name + " takes it instead", v: "me" }] : []));
-    if (v === "curse") { out.curse = (out.curse || 0) + 1; out.curseWhy = c.i.n; }
-    if (v === "miss") { out.miss = true; log("hand", "The attack misses (" + esc(c.i.n) + ")."); }
-    if (v === "half") out.half = true;
-    if (v === "me") { out.t = p; log("hand", nm(p) + " takes it instead of " + nm(t) + "."); }
-    await handFix(p, a);
-  }
 
   // an amount: 2, "T" (Tier), "2T", "T+1", "hT" (half Tier, rounded up), "E" (damage bonus), "H" (Halo), "W" (Will die)
   function gv(v, u) {
@@ -9026,7 +8824,7 @@
     (T().did = T().did || {})[name] = 1;
     var label = name;
     at.label = name;
-    if (s.rest) log("info", '<span class="kp-why">' + esc(name) + ": play mode does what it can read; apply the rest yourself: " + esc(s.rest) + "</span>");
+    if (s.rest) log("info", '<span class="kp-why">' + esc(name) + ": play mode doesn't run this part: " + esc(s.rest) + "</span>");
     if (!at.kind) {
       if (s.slot === "Move") T().moved = true;
       else if (!free) T().acts--;
@@ -10648,7 +10446,6 @@
       fx("act", { on: u.id, text: "Perfect Counter", snd: "buff" });
       log("pc", nm(u) + " wagers " + u.counterW + " Flame. Until their next turn, every attack against them misses and is answered with it.");
     }
-    else { log("hand", esc(u.sig) + ", by hand: " + esc((HEROES[u.key] && HEROES[u.key].sigText) || SIGTEXT[u.sig] || "")); if (u.ctrl === "me") await handFix(u, t); }
   }
 
   // Knife in the Dark: an area around you, with one wager, one roll and the full damage for each foe it hits
@@ -13179,7 +12976,7 @@
     "Petal Shield": "🌸", "Blink Strike": "⚡", Haste: "💨", "Distance Cut": "🌙", "Blade of the Self": "🔪", "Shared Stillness": "🧘",
     "Knot of Distance": "➰", "Bring It Down": "🐺", Hide: "🌫️", "Mark Quarry": "🎯", "Divided Self": "👥",
     "Crew Press": "✊", "Crew Strike": "⚔️", Sprint: "🏃", Rush: "⏩", "Guard Up": "🔰", Ready: "⏳", Gather: "🕯️", Hide: "🌫️", Aim: "🏹", Load: "🔄", Circle: "🌀", Rescue: "🤝", Purge: "💧", "Break free": "⛓️", Signature: "🌟",
-    Disarm: "🔓", Hook: "🪝", Pull: "🧲", "Recover weapon": "🗡", "Command Matter": "🪨", Draw: "🏹", Judge: "⚖️", "Ease the string": "🕊️", "Swap with double": "🪞", "Mending Press": "🤲", "By hand": "📜", "Gem form": "💎", "Lent skin": "💎", "The Worldstone Whole": "💠",
+    Disarm: "🔓", Hook: "🪝", Pull: "🧲", "Recover weapon": "🗡", "Command Matter": "🪨", Draw: "🏹", Judge: "⚖️", "Ease the string": "🕊️", "Swap with double": "🪞", "Mending Press": "🤲", "Gem form": "💎", "Lent skin": "💎", "The Worldstone Whole": "💠",
     "Change Form": "🔄", "Drop Form": "🧍", "Free Rush": "⏩", "Petal move": "🌸", "Hold back": "🕊️", Subdue: "🤚", "Release breath": "🌬️", "Pay in blood": "🩸", "Drop the curse": "⛓️",
     "Show form": "🔥", "Fly up": "🔼", "Fly down": "🔽", "Fold form": "🐚", Drink: "🍶", Eat: "🍗", "Light the fire": "🔥", "Put the fire out": "🧯", "The Great Palm": "🖐️", "Empty Palm Vanquishes the Wicked": "💥", "The First Palm": "🖐️", "Killing blow": "👐", "The Head Leaves the Body": "👐", "The Ancient Form": "👁️", "Yebn Bal Pura's Last Purity": "🧿",
     Glide: "🦇", "Put Out the Lights": "🌑", "Throw a Voice": "🦊", "The Dead Call": "👻", "Clan Trap": "🦂", Trap: "🪤", "Deadly Trap": "🪤", "Move the Beast": "🐾", "Beast Strike": "🐺", "Beast Press": "🐺", "Drive the Prey": "🐺", "The Thirteenth School": "🗡️"
@@ -13191,7 +12988,7 @@
   function flameCost(a, u) { var c = typeof a.cost === "number" ? a.cost : a.cost ? a.cost(u) : 0; return a.id === "Rescue" ? cheapRescue(u) : c; }
   // The turn slot an action spends, tagged as on the rules pages
   // (combat.md#turn-slots): Strike, Press, Action, Move, Interrupt or Free.
-  var SLOTS = { "By hand": "Your call", "Change Form": "Action", Press: "Press", Feint: "Press", "Mending Press": "Press", "Crew Press": "Attack", "Crew Strike": "Attack", "Draw and Cut": "Press + Strike", "Bottle to the Head": "Press", Rush: "Press + Move", Ready: "Press", Draw: "Press",
+  var SLOTS = { "Change Form": "Action", Press: "Press", Feint: "Press", "Mending Press": "Press", "Crew Press": "Attack", "Crew Strike": "Attack", "Draw and Cut": "Press + Strike", "Bottle to the Head": "Press", Rush: "Press + Move", Ready: "Press", Draw: "Press",
     Aim: "Action + Move", "Stand up": "Move", Circle: "Move", Load: "Move", "Fly up": "Move", "Fly down": "Move" };
   function slotWord(a, u) {
     if (a.id === "Load" && T().moved) return "Action";
@@ -13363,7 +13160,7 @@
     function pips(n, of, cls) { var o = ""; for (var i = 0; i < of; i++) o += '<i class="' + (i < n ? cls : "kp-pip0") + '"></i>'; return o; }
     var hpPct = clamp(Math.round(100 * Math.max(0, u.HP) / u.maxHP), 0, 100);
     var once = [];
-    if (u.sig) once.push([u.sig, u.sigDrop ? "in use" : u.halo >= 6 ? "ready" : "needs Halo 6"]);
+    if (u.sig) once.push([u.sig, !sigRuns(u) ? "not in play mode yet" : u.sigDrop ? "in use" : u.halo >= 6 ? "ready" : "needs Halo 6"]);
     if (u.tpl === "angel") once.push(["Holy Fire", u.once.holy ? "used" : "ready"]);
     if (u.has && u.has["Anything Is a Weapon"]) once.push(["Anything Is a Weapon", (u.once.anything || 0) >= anyUses(u) ? "used" : anyUses(u) > 1 ? (anyUses(u) - (u.once.anything || 0)) + " left" : "ready"]);
     if (u.creed === "Atru Mystic") once.push(["Atru reroll", u.once.atru ? "used" : "ready"]);
@@ -13371,7 +13168,7 @@
       '<div class="kp-r kp-r-hp" title="Hit points. At 0 you go down. Vigor soaks damage first."><b>HP</b><span class="kp-bar"><span style="width:' + hpPct + '%"></span></span>' + Math.max(0, u.HP) + "/" + u.maxHP + (u.vig ? ' <span class="kp-vig">+' + u.vig + " vigor</span>" : "") + (u.beast ? ' <span class="kp-vig">+' + u.hide + " Hide</span>" : "") + (bloodied(u) ? ' <span class="kp-bad">bloodied</span>' : "") + "</div>" +
       toughRow(u) +
       '<div class="kp-r" title="Flame: gained by Pressing, wagered on Strikes, spent on gambits. Over 10 turns into Halo."><b>🔥 Flame</b>' + pips(u.F, 10, "kp-pipf") + " " + u.F + "</div>" +
-      '<div class="kp-r" title="Halo: rises as you fight. Halo 3 and 6 light up powers; 6 readies your Signature."><b>✦ Halo</b>' + pips(u.halo, 10, "kp-piph") + " " + u.halo + (u.halo >= 6 && u.sig && !u.sigDrop ? " · Signature ready" : u.halo >= 3 ? " · Halo 3 powers lit" : "") + "</div>" +
+      '<div class="kp-r" title="Halo: rises as you fight. Halo 3 and 6 light up powers; 6 readies your Signature."><b>✦ Halo</b>' + pips(u.halo, 10, "kp-piph") + " " + u.halo + (u.halo >= 6 && u.sig && sigRuns(u) && !u.sigDrop ? " · Signature ready" : u.halo >= 3 ? " · Halo 3 powers lit" : "") + "</div>" +
       clanRow(u) +
       (bowForm(u) ? '<div class="kp-r" title="' + esc(HOLD_TEXT[u.drawN || 0]) + '"><b>Hold</b>' + pips(u.drawN || 0, holdMax(u), "kp-pipa") + " " + (u.drawN || 0) + (theJudged(u).length ? " · for " + theJudged(u).map(function (f) { return esc(f.name); }).join(" and ") : " · no one judged") + "</div>" : "") +
       (u.will !== undefined ? '<div class="kp-r" title="Will die: spend it on spells and Art movement for its value."><b>◆ Will</b>' + u.will + "</div>" : "") +
@@ -15303,13 +15100,13 @@
     // what it can do
     if (h && h.custom) {
       var inPlay = function (n) { var l = playLevel(n); return l === "hand" || l === "full" ? 1 : l === "part" ? 2 : 0; };
-      var mark = function (n) { var l = inPlay(n); return l === 1 ? " ✓" : l === 2 ? ' <small class="kp-why">(partly: ' + esc((afx(n) || {}).rest || "") + ")</small>" : (afx(n) || {}).s === "story" ? ' <small class="kp-why">(outside fights)</small>' : ' <small class="kp-why">(by hand)</small>'; };
+      var mark = function (n) { var l = inPlay(n); return l === 1 ? " ✓" : l === 2 ? ' <small class="kp-why">(partly: ' + esc((afx(n) || {}).rest || "") + ")</small>" : (afx(n) || {}).s === "story" ? ' <small class="kp-why">(outside fights)</small>' : ' <small class="kp-why">(not in play mode)</small>'; };
       var pl = h.plan || {}, list = function (arr) { return (arr || []).map(function (x) { return '<span title="' + esc(x.text || "") + '">' + esc(x.name) + "</span>" + needBox(x.name) + mark(x.name); }).join(", "); };
       out += '<div class="kp-scab"><p><b>Form:</b> ' + esc(h.form || "none") + (h.formText ? ": " + esc(h.formText) : "") + (h.formMore || []).map(function (m) { return " <b>" + esc(m[0]) + ":</b> " + esc(m[1]); }).join("") + "</p><p><b>Gear:</b> " + esc(h.gear) + "</p>" +
         (h.loadout.length ? "<p><b>Loadout:</b> " + h.loadout.map(function (n) { return esc(n) + needBox(n) + mark(n); }).join(", ") + "</p>" : "") +
         ((pl.watch || []).length ? "<p><b>Interrupts:</b> " + list(pl.watch) + "</p>" : "") +
         ((pl.always || []).concat(pl.opening || [], pl.once || [], pl.bloodied || []).length ? "<p><b>Always on:</b> " + list((pl.always || []).concat(pl.opening || [], pl.once || [], pl.bloodied || [])) + "</p>" : "") +
-        "<p><b>Halo 3:</b> " + esc(h.halo3) + (h.disc === "Shadeside Knife" ? "" : ' <small class="kp-why">(by hand)</small>') + '</p><p><b>Signature (Halo 6):</b> ' + esc(h.sig) + ": " + esc(SIGTEXT[h.sig] || "") + "</p>" +
+        "<p><b>Halo 3:</b> " + esc(h.halo3) + (HALO3RUNS[h.disc] ? "" : ' <small class="kp-why">(not in play mode yet)</small>') + '</p><p><b>Signature (Halo 6):</b> ' + esc(h.sig) + ": " + esc(SIGTEXT[h.sig] || "") + "</p>" +
         (h.convText ? "<p><b>Convictions:</b> <i>" + esc(h.convText) + "</i>" + (u && u.conv ? ". The Major gives +1 Flame once a round when " + esc(u.convWhen) + " (pick when on the setup screen)" : "") + "</p>" : "") + "</div>";
     } else if (h) {
       out += '<div class="kp-scab"><p><b>Form:</b> ' + esc(h.form) + ". <b>Gear:</b> " + esc(h.gear) + "</p>" +
@@ -15798,7 +15595,7 @@
       }
       if (el.getAttribute("aria-disabled")) { UI.pending = { id: a.id, preview: true, off: true }; render(); return; }
       var needsPick = takesWager(a, me) || a.picker;
-      if (!needsPick && (UI.setup.confirm !== false || targets(a, me)) && ["By hand", "Fly up", "Fly down"].indexOf(a.id) < 0) { UI.pending = { id: a.id, preview: true }; render(); return; }
+      if (!needsPick && (UI.setup.confirm !== false || targets(a, me)) && ["Fly up", "Fly down"].indexOf(a.id) < 0) { UI.pending = { id: a.id, preview: true }; render(); return; }
       if (needsPick) { UI.pending = { id: a.id, wager: (a.wager ? me.F : undefined), spendWill: me.will >= 3 }; if (a.picker === "teleport") UI.pending.n = Math.min(2, me.will); render(); return; }
       exec(a.id, {});
       return;

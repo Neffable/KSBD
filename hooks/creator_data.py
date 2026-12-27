@@ -980,8 +980,8 @@ def on_config(config, **kwargs):
     global _data, _fx_blob, _foes_blob, _blocks_blob, _items_blob, _clans_blob
     _data = build(config["docs_dir"])
     fx, _ = _sibling("ability_fx").compile_all(_data)
-    # play mode runs the full and part ones and offers the unread ones by hand,
-    # with their text; one with nothing to do in a fight is only named
+    # play mode runs the full and part ones and marks the unread ones on the
+    # stat card; one with nothing to do in a fight is only named
     fx = {k: v if v["s"] != "story" else {"s": "story", "t": v["t"]} for k, v in fx.items()}
     _fx_blob = json.dumps(fx, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     foes = _sibling("foe_attacks").load(config["docs_dir"], ATTACK_TAGS)
