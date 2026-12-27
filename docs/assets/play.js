@@ -729,7 +729,7 @@
   var OLD_TALENTS = {
     "Roar": ["Also gain 1 Flame per foe affected (max 3)", "Roar costs no Flame", "Roar costs 1 Flame"],
     "Bloody Charge": ["+2 damage if you're bloodied", "+1 boon on the Strike if you're bloodied"],
-    "Grit Teeth": ["You also gain 1 Flame", "Grit Teeth costs no Flame"],
+    "Grit Teeth": ["You also gain 1 Flame", "Grit Teeth costs no Flame", "Grit Teeth costs 1 Flame"],
     "Blood for Blood": ["You also get +1 damage while bloodied", "You can't be knocked Prone while bloodied"],
     "Belligerent Oath": ["Gain 2 Flame when the named foe falls", "Belligerent Oath costs no Flame"],
     "Shrug It Off": ["Gain 1 Flame each time you use it", "That status can't be put on you again until the end of the next round"],

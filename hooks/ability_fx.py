@@ -1854,13 +1854,12 @@ def read_talent(name, spec, text):
     if spec["s"] == "story":
         return "story", []
     me_ = r"(?:It|The (?:Strike|Wave)|" + re.escape(name) + ")"
-    m = re.fullmatch(me_ + r" costs (\d) Flame", s)
+    m = re.fullmatch(me_ + r" costs (\d|no) Flame", s)
     if m:
-        return "full", [dict(x="cost", to=name, set=int(m.group(1)))]
-    if re.fullmatch(me_ + r" costs no Flame", s):
+        n = 0 if m.group(1) == "no" else int(m.group(1))
         if any(x["x"] == "int" for x in spec.get("fx") or []):
-            return "full", [dict(x="irider", to=name, set={"cost": 0})]
-        return "full", [dict(x="cost", to=name, set=0)]
+            return "full", [dict(x="irider", to=name, set={"cost": n})]
+        return "full", [dict(x="cost", to=name, set=n)]
     m = re.fullmatch(me_ + r" reaches (?:allies within )?" + BANDS, s)
     if m:
         n, fx = BAND[m.group(1)], spec.get("fx") or []

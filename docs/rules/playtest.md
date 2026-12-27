@@ -1911,6 +1911,7 @@ A Feint used to take your Strike for the turn, so on your own you could open a f
 | *Bloody Charge*, talent A | The Rush moves one extra band | Move up to two bands |
 | *Bloody Charge*, talent B | +2 damage if you're bloodied | +1 boon on the Strike if you're bloodied |
 | *Roar* | 1 Flame, foes within Short. Talent A: no Flame. Talent B: allies within Short gain 1 vigor each. Mastery: foes of a lower Tier are also Dazed | 2 Flame, foes at Close. Talent A: 1 Flame. Talent B: foes within Short. Mastery: foes affected also have −1 Guard |
+| *Grit Teeth* | 1 Flame, none with talent A | 2 Flame, 1 with talent A |
 | *Headlong* | Withdraw never costs you an action. Talent A: foes must spend 2 actions to Withdraw from you | The two have changed places |
 
 The win rates haven't been measured yet, because more changes are coming. Every result on this page with a Belligerent Knight in the party is from before this. `TUNE=knight=flame,charge=rush` in `table.py` plays the old rules.

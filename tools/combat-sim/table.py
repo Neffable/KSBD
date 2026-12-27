@@ -1476,7 +1476,7 @@ class Fight:
             t.sig_ready = True
 
     # --- attacks
-    # what the Flame costs added on 27 December 2026 ask of a character: 1, or nothing with the talent that takes it off (Slip Away: slip_cost)
+    # what the Flame costs added on 27 December 2026 ask of a character: 1, or nothing with the talent that takes it off (Slip Away: slip_cost; Grit Teeth: 2, or 1)
     FLAME_TALENT = {'Grit Teeth': 'A', 'Belligerent Oath': 'B', 'Plant the Staff': 'B', 'Shield Wall': 'B', 'Collide': 'B',
                     'Trample': 'B', 'Brace': 'B', 'Slip Away': 'B', 'Harry': 'A', 'Shelter in Light': 'A', 'Drunken Stagger': 'A', 'Swat Flies': 'B'}
 
@@ -1484,6 +1484,8 @@ class Fight:
         cheap = u.has(f'{name} {self.FLAME_TALENT[name]}')
         if name == 'Slip Away' and TUNE['flame_costs']:
             return int(TUNE['slip_cost'].split('/')[cheap])
+        if name == 'Grit Teeth' and TUNE['flame_costs'] and TUNE['knight'] != 'flame':
+            return 1 if cheap else 2
         return int(TUNE['flame_costs'] and not cheap)
 
     def can_pay(self, u, name):
