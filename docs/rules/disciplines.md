@@ -53,7 +53,6 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 *absorbs the Fury: scarred, raging, blood-soaked.* A front-line brawler who grows stronger as they bleed.
 
 - **Core trait, *Fed by Wounds***: When a Strike damages you, gain 2 Flame. *Rung 2:* Gain 3 Flame instead, and 1 Halo.
-- *Scarred*: each Scar you carry gives +1 starting Flame in every fight (max +3).
 - **Halo active, *Battle Trance***: +2 damage on your Strikes, but you take +1 damage from every hit. *Rung 3:* +3 damage, and +1 more while you carry any Wound.
 - **Signature, *Heaven-Reaching Blow*** · Strike: Strike any foe in sight, ignoring Guard and Armor. If it defeats them, every foe of a lower Tier is Dazed.
 
