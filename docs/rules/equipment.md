@@ -255,7 +255,7 @@ The weapon sizes and armour weights were run through the [mock fight simulator](
 | Heavy armour: +2 Guard and +1 Armor | Heavy armour was much the best choice: Hard fights won 89–93% against 62–76% unarmoured | Heavy armour gives Guard only |
 | Presses stop rolling (December 2026) | Light lost half of its +1 to hit: 63% of Tier I Hard fights, down from 74% | Light's first Press each fight gives 1 more Flame, which brings it to 81% (medium 85%) |
 | New weapon numbers: light +2 to hit, medium +1, and heavy without its −2 Defense (December 2026) | Characters hit more often, so fights got shorter and Deadly ones too easy: 96% won in the full-rules fights, up from 83% | Foes have half more HP instead of a quarter more (now [printed in their stat blocks](foes.md#building-a-foe)). Light keeps its extra Flame: without it, a light party wins 67% of Tier II fights against two elites, with it 83% (medium 85%) |
-| Worn armour adds to Armor instead of Guard: light +1, heavy +2 (December 2026) | In the full-rules fights it evens the choice out: Deadly fights won 84% with nobody armoured, 87% all in light and 90% all in heavy, against 84, 92 and 94% as Guard | The limit of 3 on Armor is gone. The Iron Path starts with 2, so with the limit its heavy armour gave no more than light |
+| Worn armour adds to Armor instead of Guard: light +1, heavy +2 (December 2026) | In the full-rules fights it evens the choice out: Deadly fights won 84% with nobody armoured, 87% all in light and 90% all in heavy, against 84, 92 and 94% as Guard | The limit of 3 on Armor is gone. The Iron Path started with 2 then (1 now), so with the limit its heavy armour gave no more than light |
 
 With today's numbers, Hard fights won:
 

@@ -362,7 +362,7 @@
     },
     boss: {
       name: "Vorga", title: "Devil gang boss", path: "Iron", disc: "The Boss", origin: "Devil", creed: "Knight Belligerent",
-      Def: 5, HP: 21, armor: 3, guard: 3, edge: 2, hit: 1, F: 0, halo: 1, vigmax: 3, reach: 0,
+      Def: 5, HP: 21, armor: 2, guard: 3, edge: 2, hit: 1, F: 0, halo: 1, vigmax: 3, reach: 0,
       gear: "Cleaver (Medium; Smashing), light armour. Comes with a crew of four lackeys.", smashing: true,
       form: "The Circle", abil: ["Get Him!", "Make an Example", "Pankration Hold", "Round and Back", "No Form at All", "Shove", "Smashing Sweep"],
       loadout: ["Get Him!", "Make an Example", "Pankration Hold"],
@@ -371,7 +371,7 @@
     },
     angel: {
       name: "Ithiel", title: "Angel of the Thorn", path: "Iron", disc: "Wall of Throne", origin: "Angel", creed: "Concordant",
-      Def: 5, HP: 22, armor: 4, guard: 3, edge: 2, hit: 1, F: 0, halo: 0, vigmax: 7, reach: 1,
+      Def: 5, HP: 22, armor: 3, guard: 3, edge: 2, hit: 1, F: 0, halo: 0, vigmax: 7, reach: 1,
       gear: "Knight's spear (Medium; Reach, Piercing), heavy armour.", pierce: 1,
       form: "Resplendent Soul", abil: ["Judgment", "Shield Wall", "Plant the Staff", "Petal Shield", "Tenets", "Law in the Bones", "Holy Fire"],
       loadout: ["Judgment", "Shield Wall", "Petal Shield"],
@@ -776,15 +776,18 @@
     ["plan", "alts", "none", "formText", "formMore", "sigText", "halo3"].forEach(function (k) { if (c[k]) c[k] = plainWords(c[k]); });
     // saved before the Breath Path gave +1 Guard: the creator hasn't added it to these numbers
     var late = c.path === "Breath" && !c.pathGuard ? 1 : 0;
+    // saved when the Iron Path gave 2 Armor: it gives 1 now
+    var thick = c.path === "Iron" && !c.pathArmor ? 1 : 0;
+    var fix = function (a) { if (a) { a.guard += late; a.armor = Math.max(0, a.armor - thick); } return a; };
     var generic = !OWNSIG[sigNamed(c.sig)]; // SIGTEXT won't do: registering a hero twice finds its own entry there
     var net = HEROES[key] && HEROES[key].net;
     BASE[key] = HEROES[key] = {
       name: c.name, title: c.title || c.disc, path: c.path, disc: c.disc, origin: c.origin, creed: c.creed, T: clamp(+c.tier || 1, 1, 5),
-      Def: c.Def, HP: c.HP, armor: c.armor, guard: c.guard + late, edge: c.edge, hit: c.hit || 0, F: c.F || 0, halo: c.halo || 0,
+      Def: c.Def, HP: c.HP, armor: Math.max(0, (c.armor || 0) - thick), guard: c.guard + late, edge: c.edge, hit: c.hit || 0, F: c.F || 0, halo: c.halo || 0,
       vigmax: c.vigmax || 0, reach: c.reach || 0, will: !!c.will, feintCost: c.feintCost || 2, pierce: c.pierce || 0, smashing: !!c.smashing,
       gear: c.gear || "", form: c.form || "", clan: CLANS.indexOf(c.clan) >= 0 ? c.clan : "", formText: c.formText || "", formMore: moreOf(c), abil: (c.abil || []).map(abNamed), loadout: (c.loadout || []).map(abNamed),
       halo3: c.halo3 || "", sig: sigNamed(c.sig), sigText: c.sigText || "", atags: (c.atags || []).slice(), sigGeneric: generic && c.sigSlot === "Strike",
-      alts: altForms(c).map(function (a) { a.guard += late; return a; }), none: [noneOf(c)].map(function (a) { if (a) a.guard += late; return a; })[0], forms: (c.forms || []).slice(), debtMax: c.debtMax || 0, conv: majorConv(c), convText: c.conv || "", plan: c.plan || null, custom: true, saved: c.saved,
+      alts: altForms(c).map(fix), none: fix(noneOf(c)), forms: (c.forms || []).slice(), debtMax: c.debtMax || 0, conv: majorConv(c), convText: c.conv || "", plan: c.plan || null, custom: true, saved: c.saved,
       relic: c.relic || "", resonant: !!c.resonant, noKit: !!c.noKit, acts: dots(c.acts), attrs: dots(c.attrs), specs: (Array.isArray(c.specs) ? c.specs : []).slice(0, 12).map(String),
       // what play-items.js needs to change their gear and their XP
       kit: names(c.kit, 6), relicPw: names(c.relicPw, 20), relicTrait: c.relicTrait ? String(c.relicTrait) : "", relicAt: /^(weapon|armour|worn)$/.test(c.relicAt) ? c.relicAt : "", relicsOther: clamp(Math.round(+c.relicsOther) || 0, 0, 9),

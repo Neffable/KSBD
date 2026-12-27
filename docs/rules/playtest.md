@@ -1150,6 +1150,8 @@ Ethan asked for simpler Paths (December 2026): each gives its Defense, HP, one s
 | Edge | Damage +1 | *Finishing Blow*, with an effect for each Discipline, and 1 more Flame from Pressing a bloodied foe | 1 Flame when a foe's Strike misses you |
 | Breath | Guard +1 (it had none) | *Kindle*, with a rider for each Discipline | 1 Flame when a foe Presses you |
 
+Iron's Armor has since gone from 2 to 1 (Ethan, December 2026). Every result on this page is from before that.
+
 *Kindle* is now a trait of the Halo-Bearer, *Finishing Blow* a trait of the Shadeside Knife, and the Juggernaut's Flame from a Rush or a collision is part of *Unstoppable*. The other nine riders are gone.
 
 **Parties win a little more, and Breath is the reason.** Full rules, every Hard and Deadly encounter, 300 fights each (120 for four Breath characters). The first row already has the new Iron and Edge.
@@ -1885,6 +1887,7 @@ The win rates haven't been measured yet, because more changes are coming. Every 
 
 ## Still to test
 
+- Iron's Armor of 1 instead of 2: the win rates, and the gaps between Paths and between Iron's four Disciplines.
 - Done: a simulation round with real parties, their abilities, Declare, Halo, Signatures, clashes, interrupts and foe moves. See [Simulated playtest](simulated-playtest.md), with battle logs and a count of choices per turn.
 - Whether Edge characters' high Defense and low HP make them too safe or too fragile once foes use gambits.
 - Tier V Hard fights trend a little harder than Tier I. Watch this at the table.
