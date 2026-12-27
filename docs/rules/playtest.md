@@ -1328,7 +1328,7 @@ With *Snarl*'s Talent B and its mastery, the Hunter wins 72% of the Hard and Dea
 
 - **Read the Line** gives +2 to hit, where it gave a boon.
 - **Snarl**'s second talent stops the foe's interrupts for the rest of the turn, where it lasted until your next turn.
-- **Trap** and **Deadly Trap** are free to set, one trap a turn, whichever kind. They cost an action.
+- **Trap** and **Deadly Trap** are free to set, one trap a turn, whichever kind. They cost an action. A Hunter can have three set at once, and a fourth replaces the oldest. The mock Hunter sets fewer than one a fight, so the limit doesn't touch these numbers.
 
 | Ability | Points added before | Now |
 | --- | --- | --- |

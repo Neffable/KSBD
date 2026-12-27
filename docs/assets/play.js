@@ -10039,6 +10039,9 @@
     var z = o.dest !== undefined && dist(u.pos, o.dest) <= x.r ? o.dest : trapZone(u, x, fx2);
     var tr = { by: u.id, z: z, name: name, line: !!y.line, st: y.st || [], dmg: y.dmg || 0, leave: !!y.leave, hold: !!y.hold, stop: !!y.stop, every: !!y.every, till: !!y.till, across: !!y.across, own: HUNTER_TRAPS.indexOf(name) >= 0, plus: y.plus || 0, wide: !!y.wide };
     if (tr.own) G.traps = (G.traps || []).filter(function (q) { return !(q.own && q.by === u.id && q.z === z); }); // one of theirs to a hex
+    // a Hunter has three at once, whichever kind: a fourth takes up the oldest
+    var laid = tr.own ? trapsOf(u).filter(function (q) { return q.own; }) : [];
+    if (laid.length >= 3) { G.traps.splice(G.traps.indexOf(laid[0]), 1); log("info", nm(u) + "'s oldest trap, at " + esc(ZS()[laid[0].z].name) + ", is taken up."); }
     G.traps = (G.traps || []).filter(function (q) { return !(q.by === u.id && q.name === name && q.line); });
     var max = 1 + (u.gp ? Math.max(0, gsum(u, "traps", null, null, {}).n - 1) : 0), mine = trapsOf(u).filter(function (q) { return !q.line && !q.own; });
     if (!tr.line && !tr.own && mine.length >= max) { var old = mine[0]; G.traps.splice(G.traps.indexOf(old), 1); log("info", nm(u) + "'s old trap at " + esc(ZS()[old.z].name) + " is taken up."); }
