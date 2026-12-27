@@ -705,8 +705,14 @@
       .replace("Strikes gain Edge equal to your Tier + 2 against", "Strikes deal extra damage equal to your Tier + 2 to").replace("Single Point's Edge and", "Single Point's extra damage and").replace("you lose that Edge,", "you lose that extra damage,")
       .replace("it takes Edge damage again", "it also takes damage equal to your damage bonus");
   }
+  // other rules text that has changed since a character was saved (all the Belligerent Knight's, 27 December 2026)
+  function rulesNow(s) {
+    return s.replace(/When a Strike damages you, gain 2 Flame\.( Gain 3 Flame instead, and 1 Halo\.)?/, "While you're bloodied, your Strikes get +2 damage.")
+      .replace(" The hit still counts for Fed by Wounds, even if you reduce it to nothing.", "")
+      .replace("ignoring Guard and Armor. If it defeats them, every foe of a lower Tier is Dazed.", "ignoring Guard and Armor.");
+  }
   function plainWords(x) {
-    if (typeof x === "string") return plainDamage(x);
+    if (typeof x === "string") return rulesNow(plainDamage(x));
     if (Array.isArray(x)) return x.map(plainWords);
     if (!x || typeof x !== "object") return x;
     var out = {}; Object.keys(x).forEach(function (k) { out[k] = k === "name" ? x[k] : plainWords(x[k]); });
@@ -716,6 +722,7 @@
   var OLD_TALENTS = {
     "Roar": ["Also gain 1 Flame per foe affected (max 3)", "Roar costs no Flame"],
     "Grit Teeth": ["You also gain 1 Flame", "Grit Teeth costs no Flame"],
+    "Blood for Blood": ["You also get +1 damage while bloodied", "You can't be knocked Prone while bloodied"],
     "Belligerent Oath": ["Gain 2 Flame when the named foe falls", "Belligerent Oath costs no Flame"],
     "Shrug It Off": ["Gain 1 Flame each time you use it", "That status can't be put on you again until the end of the next round"],
     "Plant the Staff": ["Gain 2 Flame when you use it", "Plant the Staff costs no Flame"],
@@ -1153,6 +1160,7 @@
     // these core traits aren't in the creator's list of abilities
     if (h.custom && h.disc === "Cutter") u.has["One Cut"] = true;
     if (h.custom && h.disc === "Shadeside Knife") u.has["Finishing Blow"] = true;
+    if (h.custom && h.disc === "Belligerent Knight") u.has["Fed by Wounds"] = true;
     if (h.custom && h.disc === "Wall of Throne") u.has.Tenets = true;
   }
   function mkHero(key, ctrl) {
@@ -2411,6 +2419,8 @@
   function oneCut(u) { return !!(u.has && u.has["One Cut"] && !(u.roundFlags && u.roundFlags.struck)); }
   // Finishing Blow, the Shadeside Knife's: a foe at half HP or less, or a mob at half its bodies
   function finishing(u, t) { return u.has && u.has["Finishing Blow"] && t && (bloodied(t) || t.kind === "mob" && t.bodies <= Math.ceil(t.startBodies / 2)) ? 2 : 0; }
+  // Fed by Wounds, the Belligerent Knight's: stronger while bloodied
+  function fedByWounds(u) { return u.has && u.has["Fed by Wounds"] && bloodied(u) ? 2 : 0; }
   function pathFlame(t, a, what) {
     var p = PATH_FLAME[t.path];
     if (!p || p[0] !== what || t.crew || !alive(t) || a.side === t.side || t.roundFlags.pathFlame) return;
@@ -4549,6 +4559,7 @@
     if (o.declared) { dmg += a.T; notes.push("Declared +" + a.T); }
     if (oneCut(a) || o.label === "Final Slash") { dmg += a.T; notes.push("One Cut +" + a.T); }
     if (finishing(a, t)) { dmg += 2; notes.push("Finishing Blow +2"); }
+    if (fedByWounds(a)) { dmg += 2; notes.push("Fed by Wounds +2"); }
     if (a.borrowed) { dmg += a.borrowed.n; notes.push((a.borrowed.why || "Borrowed Strength") + " +" + a.borrowed.n); a.borrowed = null; }
     if (a.def && a.def.kill) { dmg += 2; notes.push("Kill +2"); }
     if (o.bothDmg && o.both) { dmg += gv(o.bothDmg, a); notes.push("both rolls hit +" + gv(o.bothDmg, a)); }
@@ -6963,7 +6974,7 @@
   function wagerChoices(u, t, min, max, o) {
     o = o || {};
     var dark = darkArm(t), arm = o.ignoreArmor || dark ? 0 : Math.max(0, armorOf(t) - (u.pierce || 0) - (u.form === "First Cut" ? 1 : 0)), out = [];
-    var base = u.edge + (u.nextEdge || 0) + (u.kind === "mob" && u.bodies >= 3 ? Math.floor(u.bodies / 3) : 0) + (oneCut(u) || o.slash ? u.T : 0) + (o.slash ? u.T : 0) + finishing(u, t) + lineOn(u, t) + (o.will || 0);
+    var base = u.edge + (u.nextEdge || 0) + (u.kind === "mob" && u.bodies >= 3 ? Math.floor(u.bodies / 3) : 0) + (oneCut(u) || o.slash ? u.T : 0) + (o.slash ? u.T : 0) + finishing(u, t) + fedByWounds(u) + lineOn(u, t) + (o.will || 0);
     var ga = o.gen || {};
     if (ga.edge && ga.edge !== "W") base += gv(ga.edge, u);
     if (ga.edgeFrom) base += (ga.edgeFrom === "Guard" ? u.guard : u.halo || 0) - u.edge;
