@@ -82,7 +82,7 @@ def beggar(T, burden=0, cups=3):
 SNOW = lambda T: dict(
     snow=dict(per=2 if T >= 3 else 1, cap=5 if T >= 5 else 3, at=3, dmg=2, big=3, light=2, open=1,
               hard=T >= 3, pen=2 * (T >= 3), keep=T >= 5, again=T >= 5, burst=T >= 5),
-    **{'def': 0}, **(dict(ward=-3) if T >= 2 else {}), **(dict(high1=True) if T >= 3 else {}),
+    **{'def': 0}, **(dict(ward=-2 if T >= 5 else -3) if T >= 2 else {}), **(dict(high1=True) if T >= 3 else {}),
     **(dict(snowfall=6) if T >= 5 else {}))
 
 
@@ -114,6 +114,8 @@ EYE = lambda T: dict(dmg=2, floor=int(T >= 5), numb=(T + 1) // 2 if T >= 2 else 
                      crit=T >= 3, clean=T >= 3, pen=T >= 5, perfect=T >= 5, loathe=T >= 5)
 
 
+LESS_FLAME = [True]  # upgrades give other bonuses, not Flame (December 2026); False: before
+BELLY = [2]  # Fire in the Belly: damage while burning empty
 PALM = dict(n=(1, 1, 1, 2, 2), dmg=2, great=2, all=1)  # Empty Palms: palms besides the Strike at Tiers I to V, what each deals, what the
 # great palm adds to each on something bigger, and the Flame when all of them land
 
@@ -317,7 +319,7 @@ BUILDS = {
     # (December 2026, "one of each style": Tier + 2 in Edge, Eight Points 8 damage, Breathing
     #  Method 2 Flame at the start and 2 on a Press that hits. Tier V also throws the Burst of
     #  Ten-Point Blow, once a fight.)
-    'Ki Rata': lambda T: dict(dmg_press=T + 2, pen=9, first_touch=1, eight=8 if T >= 3 else 0, drain=1, flame0=2, press_flame=2, ten=T >= 5, hp_t=int(T >= 5),
+    'Ki Rata': lambda T: dict(dmg_press=T + 2, pen=9, first_touch=1, eight=8 if T >= 3 else 0, drain=1, flame0=2 + int(T >= 5 and LESS_FLAME[0]), bloodied_flame=int(T >= 5 and not LESS_FLAME[0]), press_flame=2, ten=T >= 5, hp_t=int(T >= 5),
                               safe=max(6, T + 2), selfhalf=T >= 5, channel=T >= 5, doom=1, focus=True),
     # III: Drinking Edge, Taste, Scent of Blood, Frenzy, Drink the Fire,
     #      Starve the Blade, Choke on It, Feed Now.
@@ -1077,7 +1079,8 @@ def gaze(a):
         return
     if e.get('flame') and 'knew' not in a.used:
         a.used.add('knew')
-        a.F = min(10, a.F + n)
+        if not LESS_FLAME[0]:  # I Already Knew
+            a.F = min(10, a.F + n)
         return
     a.HP -= n
     if e.get('loathe'):
@@ -1246,7 +1249,10 @@ def loose(a, t, enemies, allies):
         if jd and j['joy'] and 'joy' not in a.used:
             a.used.add('joy')
             for p in allies:
-                p.F = min(10, p.F + j['joy'])
+                if LESS_FLAME[0]:
+                    p.lucky = 1
+                else:
+                    p.F = min(10, p.F + j['joy'])
 
 
 def archer_turn(a, allies, enemies, cfg):
@@ -1329,7 +1335,12 @@ def flurry(a, t, enemies, hit):
             take(e, palm_dmg(a, e))
             a.drops += not e.alive()
     if p['all'] and len(landed) > p['n']:
-        a.F = min(10, a.F + PALM['all'])  # Every Palm Lands
+        if LESS_FLAME[0]:  # Every Palm Lands: 1 more damage from the last one
+            if landed[-1].alive() and landed[-1].mob is None:
+                take(landed[-1], PALM['all'])
+                a.drops += not landed[-1].alive()
+        else:
+            a.F = min(10, a.F + PALM['all'])
     for e in {id(e): e for e in landed}.values():
         if p['many'] and landed.count(e) > 1:
             e.howled = True  # Too Many to Count: a curse on its next attack
@@ -1658,9 +1669,9 @@ def on_the_road(t, d, src):
             return d - k
         if m.get('up') and t.miles >= cost:
             t.miles = 0
-            t.vig, t.HP = 0, t.T
+            t.vig, t.HP = 0, t.T * (2 if m.get('up_flame') and LESS_FLAME[0] else 1)  # Last One Standing
             t.st['Prone'] = 9  # until it stands up, which takes the free move
-            t.F = min(10, t.F + m.get('up_flame', 0))
+            t.F = min(10, t.F + (0 if LESS_FLAME[0] else m.get('up_flame', 0)))
             return 0
         return d
     keep = cost if m.get('up') else (ls or {}).get('pen') or (2 if m.get('wind') or t.m.get('song') else 0)
@@ -1682,7 +1693,10 @@ def hide_breaks(a):
         a.hide = 1
     elif h.get('wake') and 'wake' not in a.used:
         a.used.add('wake')  # Wake Up Swinging
-        a.F = min(10, a.F + h['wake'])
+        if LESS_FLAME[0]:
+            a.borrowed = getattr(a, 'borrowed', 0) + h['wake']  # on the next Strike
+        else:
+            a.F = min(10, a.F + h['wake'])
 
 
 def mended(a):
@@ -1737,7 +1751,10 @@ def beast_turn(a, h, allies, foes):
         for p in allies:
             if p is not a and p.alive() and h['call'] > 1 and answered < h['answer']:
                 answered += 1
-                p.F = min(10, p.F + 1)
+                if LESS_FLAME[0]:
+                    p.lucky = 1
+                else:
+                    p.F = min(10, p.F + 1)
         return 1
     return 0
 
@@ -2313,6 +2330,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
             a.F -= back
             clashed = how == 'turned' or not how and CLASH[0] and not hands and clash(a, t, m)
             sb = m.get('first_boon', 0) if not a.first_done else 0
+            sb += getattr(a, 'lucky', 0)  # a boon from an ally's upgrade
+            a.lucky = 0
             if m.get('soul', {}).get('dive') and a.shown and not pressed:
                 sb += 1  # Descend Like Judgment, on the turn's first attack
             if m.get('clan'):
@@ -2400,7 +2419,11 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     sim.opening(t, enemies)
                     if tm.get('pride'):
                         swell(t, tm['pride']['miss'])
-                    t.F = min(10, t.F + tm.get('miss_flame', 0))
+                    if tm.get('miss_drain') and LESS_FLAME[0]:  # Laugh at Them, once a round
+                        if tm.get('miss_flame') and getattr(t, 'laughed', 0) != ROUND[0]:
+                            t.laughed, a.howled = ROUND[0], True
+                    else:
+                        t.F = min(10, t.F + tm.get('miss_flame', 0))
                     a.press += tm.get('miss_guard', 0)
                     if tm.get('miss_hurt'):  # Burn the Miss
                         take(a, tm['miss_hurt'] * ((t.T + 1) // 2))
@@ -2444,7 +2467,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 if lo and lo['cling'] and not lo['burden']:
                     d += depth(a, enemies) >= 3  # Nothing to Cling To
                 if fu:
-                    d += fu.get('thin', 0) if not a.fuel else 0
+                    d += fu.get('thin', 0) + (BELLY[0] if fu.get('belly') and LESS_FLAME[0] else 0) if not a.fuel else 0
                 d += m.get('dmg', 0) + m.get('dmg_press', 0) * press_hits + line + m.get('allin', 0)
                 if m.get('frenzy'):  # +1 per foe dropped (and, from December 2026, per foe left bloodied)
                     d += min(m.get('frenzy_max', a.T), a.drops + len(getattr(a, 'blooded', ())))
@@ -2922,7 +2945,10 @@ def doctor_turn(a, allies, enemies, cfg):
             mended(p)
             if p.m['howl'].get('name'):  # A Name to Answer To
                 p.hide = min(hide_max(p), p.hide + p.m['howl']['name'])
-                a.F = min(10, a.F + 1)
+                if LESS_FLAME[0]:
+                    a.lucky = 1
+                else:
+                    a.F = min(10, a.F + 1)
 
     def done():
         for t, s in old_holds:
@@ -3081,7 +3107,7 @@ def stoke(a, fu):
     if fu.get('plate') and (a.fuel > 0) != ('plate' in a.used):  # Shoulder It: Armor while there's Fuel
         a.used ^= {'plate'}
         a.Armor += 1 if a.fuel else -1
-    if fu.get('belly') and not a.fuel:
+    if fu.get('belly') and not a.fuel and not LESS_FLAME[0]:
         a.F = min(10, a.F + 1)  # Fire in the Belly
 
 
@@ -4045,6 +4071,9 @@ def focus(N=4000):
 
 if __name__ == '__main__':
     import sys
+    if 'oldflame' in sys.argv:  # upgrades that gave a little Flame
+        LESS_FLAME[0] = False
+        sys.argv.remove('oldflame')
     if sys.argv[1:] == ['crowds']:
         crowds()
         sys.exit()

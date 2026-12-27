@@ -1622,6 +1622,32 @@ The same-seat test, over the Hard and Deadly fights with both parties (600 fight
 - *Slip Away* went up by 1 more the same day: it now costs 2 Flame, or 1 with the talent. In the same test (600 fights per encounter), the Shadeside Knife goes from 74% to 72%, still within the 5 points its Path may spread. `TUNE=slip_cost=1/0` goes back.
 - `TUNE=flame_costs=False` before `python3 tools/combat-sim/disciplines.py` goes back to the old talents.
 
+### Style upgrades without small Flame gains
+
+The same rule for the martial styles changed 18 nodes that upgrade a Form or another node: *The Shade Cuts*, *Second Breath*, *Every Palm Lands*, *Laugh at Them*, *Fire in the Belly*, *Drift Away*, *Wild with Joy*, *I Already Knew*, *Set It Right*, *Weight of Ages*, *Last One Standing*, *Embers in the Steel*, *Borrowed Blood*, *Thirsting Steel* (keystone), *A Name to Answer To*, *Wake Up Swinging*, *Answering Howl* and *Reload on the Beat*. Each has another bonus now, or makes something cheaper.
+
+One fighter of the style with three others, win rate over the Hard, Deadly and Crowd fights, for the ways to fight where the mock fights can tell the difference (1,000 fights each, 5,000 for those marked *):
+
+| Way to fight | Tier III | Tier V |
+| --- | --- | --- |
+| Ki Rata * | 58% → 58% | 84% → 84% |
+| Empty Palms | 62% → 61% | 92% → 92% |
+| Leisure Kicks | 57% → 58% | 84% → 83% |
+| Demon Flips the Cart, starving * | 61% → 59% | 82% → 81% |
+| Shivering Arrow | 54% → 53% | 82% → 82% |
+| Twenty Five Purities | 66% → 65% | 91% → 93% |
+| Twenty Five Purities, calm | 62% → 59% | 84% → 84% |
+| Pilgrim Fist, pilgrim * | 51% → 50% | 77% → 75% |
+| Pilgrim Fist, merchant | 51% → 51% | 79% → 78% |
+| Howl of the Cursed, beast | 60% → 60% | 83% → 83% |
+| Howl of the Cursed, leash * | 62% → 60% | 81% → 81% |
+| Howl of the Cursed, curse | 63% → 62% | 85% → 85% |
+
+- **Nothing moves by more than 3 points**, and with 1,000 fights a gap of 2 or 3 can be chance.
+- *Fire in the Belly* gives +2 damage because +1 cost its fighter 4 points at Tier III.
+- *The Shade Cuts*, *Drift Away*, *Set It Right*, *Weight of Ages*, *Embers in the Steel*, *Borrowed Blood*, *Thirsting Steel* and *Reload on the Beat* aren't in this comparison.
+- `python3 tools/combat-sim/builds.py styles oldflame` runs the old upgrades.
+
 ## Compendium encounters
 
 The [enemy compendium](compendium/index.md) comes with fifteen [sample encounters](compendium/encounters.md), three per Tier, run in this engine by `tools/combat-sim/compendium.py`, which reads the stat blocks from the pages. That check found brute Legends too strong (a brute now adds +25% HP to a Legend, not +50%) and showed that foes one Tier above the party count for more than their doubled cost.

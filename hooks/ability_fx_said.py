@@ -529,6 +529,7 @@ SAID = {
         [P("edge", n="fireEdge", on="strike", tag=["Unarmed", "Thrown"], **iff("lit")), P("armor", n="fireArmor", **iff("lit", "fuel")), P("dmg", n="lastMeal", on="strike", **iff("noFuel"))],
     "While you're burning empty, your Unarmed Strikes and thrown objects deal +2 damage, and the fire takes 2 HP less from you":
         [tag("emptyBelly"), P("dmg", n=2, on="strike", tag=["Unarmed", "Thrown"], **iff("noFuel"))],
+    "While you're burning empty, your Strikes deal +2 damage": [P("dmg", n=2, on="strike", **iff("noFuel"))],
     "While the fire is lit, whatever you throw at a foe beyond Close hits as a Burst": [tag("boulder", **iff("lit"))],
     "While the fire is lit, your Strikes ignore Scale and cover": [P("ignScale", on="strike", **iff("lit")), P("ignCover", **iff("lit"))],
     "When you drop a foe, you prop it in the way: +1 Defense until your next turn": [trig("drop", "def", 1)],
@@ -623,7 +624,7 @@ SAID = {
     "Places, hazards and auras can't warp or taint you or what you carry (a broken world's rot, a hell's pull on the mind)": STORY,
     "Powers aimed straight at you still work, and it doesn't undo a change you already have": STORY,
     "They see what you see: the target also takes damage equal to twice your Clarity, and Armor doesn't count": [tag("eyeShow")],
-    "Once a fight, when the eye would hurt you, gain that much Flame instead": [tag("eyeFlame", once="fight")],
+    "Once a fight, when the eye would hurt you, it doesn't": [tag("eyeKnown", once="fight")],
     "Speak one plain truth: every illusion and charm within Short ends, and every Concealed foe there is no longer Concealed": [P("foes", r=1, unhide=1)],
     "Once a fight, ignore the effect of the Art on you": NOTE,
     "Once a fight, when the eye would hurt you, shut it: you lose no HP, and your Clarity is 0 until your next turn": [tag("eyeShut", once="fight")],
@@ -792,7 +793,7 @@ SAID = {
     "At the start of your turn, you can spend 1 Mile to clear one status": [trig("turn", "clear", miles=1)],
     "When a hit would defeat you, you can spend all your Miles, at least 4, to stay up": [tag("getUp")],
     "You have HP equal to your Tier and you're Prone": NOTE,
-    "Get Back Up also gives you 3 Flame": [tag("getUpFlame")],
+    "Get Back Up leaves you with HP equal to twice your Tier": [tag("getUpMore")],
     "Spend 1 Mile: allies within Short gain 1 Flame": [give("flame", 1, "allies", 1)],
     "Allies at Close get +1 to hit": [P("aura", what="hit", n=1, r=0, song="Steady Beat")],
     "Once a fight, when you or an ally at Close drops a foe, allies within Short gain 1 Flame":
@@ -872,7 +873,7 @@ SAID = {
     "A Strike that deals +2 damage for each point of Hunger": [A(kind="strike", dmg="2blade", unleash=1)],
     "Hit or miss, Hunger then falls to 0": NOTE,
     "While Hunger is 2 or more, you can't be Pacified or Dazed": [P("immune", st=["Pacified", "Dazed"], **iff("blade:2"))],
-    "An ally the weapon drinks from gains 2 Flame": [tag("bloodLoan")],
+    "An ally the weapon drinks from gets +1 boon on their next attack": [tag("bloodLoan")],
     "Feed it your own blood: lose HP equal to your Tier, gain Flame equal to your Tier, and Hunger falls by 1":
         [me("hp", "-T"), me("flame", "T"), me("feed", 1)],
     "Once a fight, when the weapon would drink from you or an ally, it drinks from a foe at Close instead, and you regain that much HP":
@@ -905,10 +906,10 @@ SAID = {
     "While the Hide is at half its HP or less, your Strikes get +1 damage": [P("edge", n=1, on="strike", **iff("hideLow"))],
     "Foes Bigger Than the Door hits are also Prone": [rider("Bigger Than the Door", st=["Prone"])],
     "When a savage attack misses, you can spend 1 Flame so that your claws catch nobody": [tag("biteTongue")],
-    "Once a round, when an ally gives you HP or vigor, the Hide also regains 2 HP, and that ally gains 1 Flame": [tag("trueName")],
+    "Once a round, when an ally gives you HP or vigor, the Hide also regains 2 HP, and that ally gets +1 boon on their next attack": [tag("trueName")],
     "Once a fight, hold still until you know yourself again: the Hide regains HP equal to your Tier": [me("hide", "T")],
     "While the Hide has any HP left, you get +1 to hit": [P("hit", n=1, on="attack", **iff("hideUp"))],
-    "Once a fight, when the Hide breaks, gain 2 Flame": [tag("wakeUp")],
+    "Once a fight, when the Hide breaks, your next Strike gets +2 damage": [tag("wakeUp")],
     "Healing can mend the Hide before your own HP, if you like": [tag("hideFirst")],
     "In either shape, you keep your claws, and your Strikes in your own shape get +1 damage": [P("edge", n=1, on="strike", **iff("!beast"))],
     "Once a fight, when a hit would break the Hide, the Hide keeps 1 HP": [tag("holdHide")],
@@ -920,7 +921,7 @@ SAID = {
     "Your teeth leave the curse behind: the first time your Strike hits a foe, it loses 1 Flame, and it's Bitten until the end of the fight":
         [trig("strikeHit", "bite", 1, **iff("!tBitten"))],
     "A foe you Bite is also Poisoned": [tag("fever")],
-    "The Howl also gives one ally within Short 1 Flame": [frider("The Howl", add=[give("flame", 1, "ally", 1)])],
+    "The Howl also gives one ally within Short +1 boon on their next attack": [frider("The Howl", add=[give("nextBoon", 1, "ally", 1)])],
     "Foes The Howl reaches also lose 1 Flame": [frider("The Howl", on="foes", set={"drain": 1})],
     "Your Strikes against a foe you've Bitten deal +2 damage": [P("dmg", n=2, on="strike", **iff("tBitten"))],
     "Once a fight against each foe: a foe you've Bitten within Short forgets its friends and attacks the nearest of them at once":
@@ -943,7 +944,7 @@ SAID = {
     "Your Strikes against foes at Close deal +1 damage": [P("dmg", n=1, on="strike", **iff("close"))],
     "Your Strikes against foes at Close also ignore 1 Armor": [P("pierce", n=1, on="strike", **iff("close"))],
     "When Pistol-Whip hits, the target takes a curse on its next attack": [rider("Pistol-Whip", curseNext=1)],
-    "Once a round, when your Strike hits a foe at Close, gain 1 Flame": [trig("strikeHit", "flame", 1, once="round", **iff("close"))],
+    "Once a round, a Strike that hits a foe at Close costs you 1 less Flame": [tag("onTheBeat")],
     "Your Strikes at Close can't be answered by an interrupt": [P("noInt", n=1, on="strike", **iff("close"))],
     "Once a turn, after a Press, move one band, ignoring Withdraw": [trig("press", "move", 1, once="turn")],
     "The target gains 1 Vertigo and is pushed one band": [A(kind="gambit", vert=1, push=1)],
