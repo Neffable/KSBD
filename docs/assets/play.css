@@ -1098,3 +1098,6 @@ html.kp-arlock, html.kp-arlock body { overflow: hidden; }
 #ksbd-play .kp-tile .kx-need + .kp-tk { top: 1.05rem; }
 #ksbd-play .kp-pending h4 .kx-need { margin-left: auto; }
 .kp-tip .kp-tiph .kx-need, #ksbd-play .kp-scab .kx-need, .kp-sc .kx-need { font-size: 0.5rem; }
+/* between turns the panel stays up to read: who is acting is pinned over it */
+#ksbd-play .kp-readnow { position: sticky; top: 0; z-index: 3; margin: 0 0 0.4rem; padding: 0.3rem 0.5rem; border-radius: 6px; background: #2a2222; color: #f1e6d2; font-size: 0.8rem; }
+#ksbd-play .kp-reading .kp-btn.kp-tile:not(.kp-off):hover { transform: none; }
