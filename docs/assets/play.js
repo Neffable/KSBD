@@ -1934,6 +1934,19 @@
   }
   // an attack on several people at once rolls its damage once: the dice are thrown the first time they count
   function showFlame(a, b, why) { if (!b.shown) { b.shown = true; diceFlame(a, b, why); } return b; }
+  // the damage bonus, for the log. The dice line above names the Flame when there were dice to roll
+  function bonusSays(a, more) { var n = a.edge + (more || 0); return n ? "damage bonus " + signed(n) : ""; }
+  function bonusMath(a, more) { return "Damage bonus " + signed(a.edge + (more || 0)); }
+  function whyLine(list) { list = list.filter(Boolean); if (list.length) log("info", '<span class="kp-why">' + esc(list.join(", ").replace(/^[a-z]/, function (c) { return c.toUpperCase(); })) + "</span>"); }
+  // damage that skips landStrike (fire, spells, shots, a breath sent back): says how it adds up, then deals it
+  function hurtBy(f, x, b, arm, src, o) {
+    var full = b.n + f.edge, n = Math.max(0, full - arm), hid = secret(x) && arm > 0;
+    o = o || {};
+    if (o.half) n = Math.ceil(n / 2);
+    if (f.side === "foe") book(f).e = 1;
+    whyLine([(b.w ? "Flame " + b.txt : ""), bonusSays(f), arm && !hid ? "Armor −" + arm : "", o.half ? "half" : ""]);
+    return damage(x, n, src, { area: o.area, math: [b.w ? "Wager " + b.w + " Flame: " + b.txt : "", bonusMath(f), arm ? "Armor −" + arm : "", o.half ? "Half" : "", "= " + n + " damage"].filter(Boolean) });
+  }
   // the wager of a Strike as its damage counts it (some abilities count it more than once)
   function blowFlame(w, o) { return o.wagerMult ? Math.floor(w * o.wagerMult) : w * (o.doubleWager ? 2 : 1); }
   // the damage dice of one Strike. Everyone an area hits takes the same roll
@@ -2661,6 +2674,7 @@
     moment(p.name + " sent " + a.name + "'s own blow " + (to === a ? "back at it." : "into " + to.name + "."));
     await pause(500);
     stat(p, "counter", dmg);
+    whyLine(["Flame " + bl.txt, bonusSays(a), lion ? "your Tier +" + p.T + ", all doubled" : "", bonus ? "round your circle +" + bonus : "", arm && !secret(to) ? "Armor −" + arm : "", S(to, "Vulnerable") ? "Vulnerable +2" : ""]);
     damage(to, dmg, p, { math: ["A turned blow: " + a.name + " → " + to.name, "Its wager " + w + ": " + bl.txt, "Its damage bonus +" + a.edge, lion ? "Your Tier +" + p.T + ", all doubled" : "", bonus ? "Round your circle +" + bonus : "", arm ? "Armor −" + arm : "", S(to, "Vulnerable") ? "Vulnerable +2" : "", "= " + dmg + " damage"].filter(Boolean) });
     if (to.def && to.def.fx && alive(to)) used(to, "hit");
     var next = p.has["Into the Next One"] ? foesAtClose(p).filter(function (f) { return f !== to; }) : [];
@@ -4045,10 +4059,13 @@
         return;
       }
       log("info", nm(t) + " wins the clash by " + (dt - at) + ", and their counter-Strike lands.");
+      if (t.side === "foe") book(t).e = 1;
+      var ca = armorOf(a), cwhy = [ca ? "Armor −" + ca : "", S(t, "Weakened") ? "Weakened, half" : "", isLight(t) ? "light, half" : "", S(a, "Vulnerable") ? "Vulnerable +2" : ""];
+      whyLine([cb.rolls.length ? "" : "Won by " + cb.n, bonusSays(t)].concat(secret(a) ? cwhy.slice(1) : cwhy));
       shotFired(t, a);
       stat(t, "counter", dmg);
       var hp1 = a.HP;
-      damage(a, dmg, t);
+      damage(a, dmg, t, { math: ["Counter-Strike: " + t.name + " → " + a.name, "Won by " + cb.w + ": " + cb.txt, bonusMath(t)].concat(cwhy.filter(Boolean), "= " + dmg + " damage") });
       if (a.HP < hp1) tearSilk(a);
       await settleScars();
     } else if (spell) {
@@ -4594,10 +4611,10 @@
     if (beat) { a.roundFlags.beat = 1; log("pc", nm(a) + " reloads on the beat: the Strike costs 1 less Flame (Reload on the Beat)."); }
     if (!o.noPay) { a.F = Math.max(0, a.F - w + (beat ? 1 : 0)); stat(a, "wager", w); }
     if ((w > 0 || o.paid) && !o.noPay) gainHalo(a);
-    if (notes.length) log("info", '<span class="kp-why">' + esc(notes.join(", ")) + "</span>");
+    whyLine([blow.rolls.length || !blow.w ? "" : "Flame wagered +" + blow.n, bonusSays(a, o.edge)].concat(notes));
     t.pressHits = 0;
     if (S(t, "Exposed")) { delete t.st.Exposed; if (t.feintHush) t.feintHush = "struck"; }
-    var dmath = ["Strike damage: " + a.name + " → " + t.name, "Wager " + w + (blow.w !== w ? ", counted as " + blow.w : "") + " Flame: " + blow.txt, "Damage bonus +" + (a.edge + (o.edge || 0))].concat(notes.map(function (n) { return n; }));
+    var dmath = ["Strike damage: " + a.name + " → " + t.name, "Wager " + w + (blow.w !== w ? ", counted as " + blow.w : "") + " Flame: " + blow.txt, bonusMath(a, o.edge)].concat(notes);
     if (arm === 0 && armorOf(t) > 0) dmath.push("Armor " + armorOf(t) + " pierced or ignored");
     dmath.push("= " + Math.max(0, dmg) + " damage" + (t.kind === "mob" ? " (a mob loses a body per " + t.thr + ")" : ""));
     var wasB = bloodied(t);
@@ -9164,7 +9181,7 @@
     var back = enemies(p).filter(function (x) { return band(x, f) === 0; });
     log("pc", nm(p) + " breathes it back out over " + back.map(nm).join(", ") + ".");
     var bl = showFlame(f, rollFlame(w), c.src);
-    back.forEach(function (x) { damage(x, Math.max(0, bl.n + f.edge - armorOf(x)), p, { area: true }); });
+    back.forEach(function (x) { hurtBy(f, x, bl, armorOf(x), p, { area: true }); });
   }
   function swallowSafe(q, list) { return list.filter(function (x) { return x.side === "pc" && band(x, q.who) <= q.c.r; }); }
   function swallowOpts(f, list) {
@@ -10901,7 +10918,7 @@
       var v = mine[0], w = f.F;
       var r = rollAttack(f, v, "strike", {});
       log("roll", nm(f) + " shoots " + nm(v) + " in the back: " + r.txt + " — " + (r.hit ? "<b>hit</b>" : "miss") + ".");
-      if (r.hit) damage(v, Math.max(0, showFlame(f, rollFlame(w), sg.name).n + f.edge - armorOf(v)), f);
+      if (r.hit) hurtBy(f, v, showFlame(f, rollFlame(w), sg.name), armorOf(v), f);
       else opening(f);
       addFlame(f, Math.max(2, w));
       log("foe", nm(f) + " keeps the Flame (" + f.F + ").");
@@ -11074,7 +11091,7 @@
     hit.forEach(function (x) {
       var r = rollAttack(f, x, "strike", { move: "fire" });
       log("roll", "Fire on " + nm(x) + ": " + r.txt + " — " + (r.hit ? "hit" : "miss") + ".");
-      if (r.hit) damage(x, Math.max(0, showFlame(f, bl).n + f.edge - areaArmor(x)), f, { area: true });
+      if (r.hit) hurtBy(f, x, showFlame(f, bl), areaArmor(x), f, { area: true });
       else opening(f);
     });
     gainHalo(f);
@@ -11139,7 +11156,7 @@
       if (!alive(x)) return;
       var r = rollAttack(f, x, "strike", { move: "fire" });
       log("roll", "The fire catches " + nm(x) + ": " + r.txt + " — " + (r.hit ? "hit" : "miss") + ".");
-      if (r.hit) damage(x, Math.max(0, showFlame(f, bl).n + f.edge - areaArmor(x)), f, { area: true });
+      if (r.hit) hurtBy(f, x, showFlame(f, bl), areaArmor(x), f, { area: true });
       else opening(f);
     });
   }
@@ -11156,7 +11173,7 @@
     for (var i = 0; i < there.length; i++) {
       var x = there[i], r = rollAttack(f, x, "strike", { move: "fire" });
       log("roll", "Black flame on " + nm(x) + ": " + r.txt + " — " + (r.hit ? "hit" : "miss") + ".");
-      if (r.hit) damage(x, Math.max(0, showFlame(f, bl).n + f.edge - areaArmor(x)), f, { area: true });
+      if (r.hit) hurtBy(f, x, showFlame(f, bl), areaArmor(x), f, { area: true });
       else opening(f);
     }
     await pause(500);
@@ -11164,7 +11181,7 @@
   function canRoll(f, t) { return !!(f.def.jaws && t.heldBy === f.id && f.F >= 3); }
   async function deathRoll(f, t, tt) {
     tt.acts--;
-    await gambit(f, t, 3, "Death Roll", function (x) { setStatus(x, "Prone", 1, f); log("foe", nm(f) + " rolls " + nm(x) + " under: Prone."); damage(x, Math.max(0, f.edge - armorOf(x)), f); });
+    await gambit(f, t, 3, "Death Roll", function (x) { setStatus(x, "Prone", 1, f); log("foe", nm(f) + " rolls " + nm(x) + " under: Prone."); hurtBy(f, x, { w: 0, n: 0 }, armorOf(x), f); });
   }
   function canCall(f, t) { return !!(f.def.voice && f.F >= 2 && !(S(t, "Hatred") && t.hated === f.id) && band(f, t) <= 1); }
   async function darkVoice(f, t, tt) {
@@ -11326,7 +11343,7 @@
       if (!r.hit) { opening(f); return; }
       hits++;
       if (sp.slayBelow && x.T < sp.slayBelow && x.side !== f.side) { log("foe", "The word is too big for " + nm(x) + "."); damage(x, x.kind === "mob" ? x.thr * x.bodies : x.HP + (x.vig || 0), f, { area: true }); }
-      else if (sp.dmg) { var n = Math.max(0, showFlame(f, bl, label).n + f.edge - areaArmor(x)); var hurtBy = damage(x, sp.half ? Math.ceil(n / 2) : n, f, { area: true }); if (hurtBy > 0 && x.gp && x.gp.length) gtrig(x, "hurt", f, { only: "store" }); }
+      else if (sp.dmg) { var took = hurtBy(f, x, showFlame(f, bl, label), areaArmor(x), f, { area: true, half: sp.half }); if (took > 0 && x.gp && x.gp.length) gtrig(x, "hurt", f, { only: "store" }); }
       if (alive(x)) { foeSt(f, x, sp.st); foeShove(f, x, sp.push); }
     });
     return hits;
@@ -11383,8 +11400,9 @@
     if (y === NOFX || !alive(a) || !alive(t) || a.side === t.side) return;
     if (y.mirror && kind === "strike" && !t.roundFlags.mirror) {
       t.roundFlags.mirror = true; used(t, "mirror");
-      var n = Math.max(0, Math.ceil((showFlame(a, rollFlame(w || 0), "Mirror Ward").n + a.edge) / 2) - armorOf(a));
+      var mb = showFlame(a, rollFlame(w || 0), "Mirror Ward"), n = Math.max(0, Math.ceil((mb.n + a.edge) / 2) - armorOf(a));
       log("foe", nm(t) + "'s ward turns the blow back on " + nm(a) + " (Mirror Ward).");
+      whyLine(["Flame " + mb.txt, bonusSays(a), "half", armorOf(a) ? "Armor −" + armorOf(a) : ""]);
       damage(a, n, t);
       await settleScars();
     }
