@@ -61,7 +61,7 @@ Below those is a card for each ability you can choose (eight for most). The card
 
 A front-line brawler who grows stronger as they bleed.
 
-- **Core trait, *Fed by Wounds***: While you're bloodied, your Strikes get +2 damage.
+- **Core trait, *Fed by Wounds***: While you're bloodied, your Strikes get +Tier damage.
 - **Halo active, *Battle Trance***: +2 damage on your Strikes, but you take +1 damage from every hit.
 - **Signature, *Heaven-Reaching Blow*** · Strike: Strike any foe in sight, ignoring Guard and Armor.
 

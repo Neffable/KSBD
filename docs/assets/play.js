@@ -707,7 +707,7 @@
   }
   // other rules text that has changed since a character was saved (all the Belligerent Knight's, 27 December 2026)
   function rulesNow(s) {
-    return s.replace(/When a Strike damages you, gain 2 Flame\.( Gain 3 Flame instead, and 1 Halo\.)?/, "While you're bloodied, your Strikes get +2 damage.")
+    return s.replace(/When a Strike damages you, gain 2 Flame\.( Gain 3 Flame instead, and 1 Halo\.)?|While you're bloodied, your Strikes get \+2 damage\./, "While you're bloodied, your Strikes get +Tier damage.")
       .replace(" The hit still counts for Fed by Wounds, even if you reduce it to nothing.", "")
       .replace("ignoring Guard and Armor. If it defeats them, every foe of a lower Tier is Dazed.", "ignoring Guard and Armor.")
       .replace("Allies within Short gain 1 vigor each", "Roar reaches foes within Medium")
@@ -2440,7 +2440,7 @@
   // Finishing Blow, the Shadeside Knife's: a foe at half HP or less, or a mob at half its bodies
   function finishing(u, t) { return u.has && u.has["Finishing Blow"] && t && (bloodied(t) || t.kind === "mob" && t.bodies <= Math.ceil(t.startBodies / 2)) ? 2 : 0; }
   // Fed by Wounds, the Belligerent Knight's: stronger while bloodied
-  function fedByWounds(u) { return u.has && u.has["Fed by Wounds"] && bloodied(u) ? 2 : 0; }
+  function fedByWounds(u) { return u.has && u.has["Fed by Wounds"] && bloodied(u) ? u.T : 0; }
   function pathFlame(t, a, what) {
     var p = PATH_FLAME[t.path];
     if (!p || p[0] !== what || t.crew || !alive(t) || a.side === t.side || t.roundFlags.pathFlame) return;
@@ -4583,7 +4583,7 @@
     if (o.declared) { dmg += a.T; notes.push("Declared +" + a.T); }
     if (oneCut(a) || o.label === "Final Slash") { dmg += a.T; notes.push("One Cut +" + a.T); }
     if (finishing(a, t)) { dmg += 2; notes.push("Finishing Blow +2"); }
-    if (fedByWounds(a)) { dmg += 2; notes.push("Fed by Wounds +2"); }
+    if (fedByWounds(a)) { dmg += a.T; notes.push("Fed by Wounds +" + a.T); }
     if (a.borrowed) { dmg += a.borrowed.n; notes.push((a.borrowed.why || "Borrowed Strength") + " +" + a.borrowed.n); a.borrowed = null; }
     if (a.def && a.def.kill) { dmg += 2; notes.push("Kill +2"); }
     if (o.bothDmg && o.both) { dmg += gv(o.bothDmg, a); notes.push("both rolls hit +" + gv(o.bothDmg, a)); }
