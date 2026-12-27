@@ -42,7 +42,9 @@ STAGES = [
      {'Iron': (6, 14, 2), 'Edge': (10, 10, 0, 1), 'Breath': (8, 14, 0), 'Art': (7, 14, 0)}),
     ('HP pass: Iron 16, Breath and Art 12 HP',
      {'Iron': (6, 16, 2), 'Edge': (10, 10, 0, 1), 'Breath': (8, 12, 0), 'Art': (7, 12, 0)}),
-    ('Now: Breath +1 Guard', CURRENT),
+    ('One mechanic each: Breath +1 Guard',
+     {'Iron': (6, 16, 2), 'Edge': (10, 10, 0, 1), 'Breath': (8, 12, 0, 0, 1), 'Art': (7, 12, 0)}),
+    ('Now: Iron 1 Armor', CURRENT),
 ]
 
 
