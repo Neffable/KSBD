@@ -1477,7 +1477,7 @@ class Fight:
 
     # --- attacks
     # what the Flame costs added on 27 December 2026 ask of a character: 1, or nothing with the talent that takes it off (Slip Away: slip_cost)
-    FLAME_TALENT = {'Roar': 'A', 'Grit Teeth': 'A', 'Belligerent Oath': 'B', 'Plant the Staff': 'B', 'Shield Wall': 'B', 'Collide': 'B',
+    FLAME_TALENT = {'Grit Teeth': 'A', 'Belligerent Oath': 'B', 'Plant the Staff': 'B', 'Shield Wall': 'B', 'Collide': 'B',
                     'Trample': 'B', 'Brace': 'B', 'Slip Away': 'B', 'Harry': 'A', 'Shelter in Light': 'A', 'Drunken Stagger': 'A', 'Swat Flies': 'B'}
 
     def new_cost(self, u, name):

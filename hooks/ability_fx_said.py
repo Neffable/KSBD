@@ -1039,8 +1039,8 @@ TALENTS = {
         "+1 boon on the Strike if you're bloodied": [P("boon", n=1, on="strike", only="Bloody Charge", **iff("bloodied"))],
         "The Strike also pushes the target one band": [P("push", n=1, on="strike", only="Bloody Charge")]},
     "Roar": {
-        "Roar reaches foes within Medium": [frider("Roar", on="foes", set={"r": 2})],
-        "Foes of a lower Tier are also Dazed": [frider("Roar", add=[P("foes", r="same", st=["Dazed"], **iff("lower"))])]},
+        "Roar reaches foes within Short": [frider("Roar", on="foes", set={"r": 1})],
+        "Roar reaches foes within Medium": [frider("Roar", on="foes", set={"r": 2})]},
     "Grit Teeth": {
         "You also clear one status from yourself": [irider("Grit Teeth", do=[dict(e="clearSelf")])],
         "Halve the damage instead, if that takes off more": [irider("Grit Teeth", setDo={"cut": {"orHalf": 1}})]},

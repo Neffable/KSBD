@@ -760,7 +760,7 @@ ACTIONS = [
     (r"Move (one|two) bands? through darkness and become Concealed",
      lambda m: [dict(x="self", what="move", n=num(m.group(1))), dict(x="self", what="conceal", n=1)]),
     (r"Move to any band you can see, ignoring Withdraw", lambda m: dict(x="self", what="move", n=4, tp=1)),
-    (r"Every foe within (Short|Medium) gains Hatred of you", lambda m: dict(x="foes", r=BAND[m.group(1)], hatred=1)),
+    (r"Every foe (?:at|within) (Close|Short|Medium) gains Hatred of you", lambda m: dict(x="foes", r=BAND[m.group(1)], hatred=1)),
     (r"Push every foe at Close one band", lambda m: dict(x="foes", r=0, push=1)),
     (r"Foes at Close take damage equal to " + VAL, lambda m: dict(x="foes", r=0, dmg=val(m.group(1)))),
     (r"(?:spray your drink in the face of )?a foe (?:at Close|within (Short|Medium))(?:(?: meets the stillness of the Worldstone)?: it's| is| it's) " + STLIST,

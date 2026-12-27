@@ -68,7 +68,7 @@ A front-line brawler who grows stronger as they bleed.
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
 | **Bloody Charge** | Active · Strike | Take damage equal to your Tier, ignoring Armor. Then move up to one band toward a foe and Strike it for that much extra damage. | Move up to two bands instead | +1 boon on the Strike if you're bloodied | The Strike also pushes the target one band |
-| **Roar** | Active · Action (1 Flame) | Every foe within Short gains Hatred of you. | Roar costs no Flame | Roar reaches foes within Medium | Foes of a lower Tier are also Dazed |
+| **Roar** | Active · Action (2 Flame) | Every foe at Close gains Hatred of you. | Roar costs 1 Flame | Roar reaches foes within Short | Roar reaches foes within Medium |
 | **Grit Teeth** | Interrupt (1 Flame) | When hit, reduce the damage by your Tier + 2. | Grit Teeth costs no Flame | You also clear one status from yourself | Halve the damage instead, if that takes off more |
 | **Blood for Blood** | Passive | While bloodied, +1 to hit. | You also get +1 Defense while bloodied | You can't be knocked Prone while bloodied | Each bonus becomes +2 |
 | **Belligerent Oath** | Active · Action (1 Flame) | Name a foe: your Strikes against it get +2 damage until it falls. | Once a fight, move the oath to a new foe at no cost | Belligerent Oath costs no Flame | The named foe is also Vulnerable while the oath lasts |

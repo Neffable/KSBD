@@ -707,10 +707,11 @@
   }
   // other rules text that has changed since a character was saved (all the Belligerent Knight's, 27 December 2026)
   function rulesNow(s) {
+    // Roar: Talent B now says Short, and Medium is the mastery's
+    if (/^Every foe within Short gains Hatred of you/.test(s)) s = s.replace("within Short", "at Close").replace(/Allies within Short gain 1 vigor each|Roar reaches foes within Medium/, "Roar reaches foes within Short").replace("Foes of a lower Tier are also Dazed", "Roar reaches foes within Medium");
     return s.replace(/When a Strike damages you, gain 2 Flame\.( Gain 3 Flame instead, and 1 Halo\.)?|While you're bloodied, your Strikes get \+2 damage\./, "While you're bloodied, your Strikes get +Tier damage.")
       .replace(" The hit still counts for Fed by Wounds, even if you reduce it to nothing.", "")
       .replace("ignoring Guard and Armor. If it defeats them, every foe of a lower Tier is Dazed.", "ignoring Guard and Armor.")
-      .replace("Allies within Short gain 1 vigor each", "Roar reaches foes within Medium")
       // Bloody Charge, both older versions
       .replace(/Rush, then Strike the same foe with \+1 damage\.( The Strike's wager can't exceed your Tier \+ 2, unless you're bloodied\.)?|As one action, Rush one band toward a foe, with no Press, and Strike it\. Before the Strike, .*? deals that much extra\./, "Take damage equal to your Tier, ignoring Armor. Then move up to one band toward a foe and Strike it for that much extra damage.")
       .replace(/The Rush moves one extra band|Move up to two bands toward the foe instead of Rushing, so you aren't Overextended/, "Move up to two bands instead")
@@ -726,7 +727,7 @@
   }
   // talents reworded on 27 December 2026 (most gave a little Flame), for builds saved before: every older wording, then what each says now
   var OLD_TALENTS = {
-    "Roar": ["Also gain 1 Flame per foe affected (max 3)", "Roar costs no Flame"],
+    "Roar": ["Also gain 1 Flame per foe affected (max 3)", "Roar costs no Flame", "Roar costs 1 Flame"],
     "Bloody Charge": ["+2 damage if you're bloodied", "+1 boon on the Strike if you're bloodied"],
     "Grit Teeth": ["You also gain 1 Flame", "Grit Teeth costs no Flame"],
     "Blood for Blood": ["You also get +1 damage while bloodied", "You can't be knocked Prone while bloodied"],
@@ -8495,7 +8496,7 @@
     });
     fr.forEach(function (r) {
       (r.add || []).forEach(function (x) {
-        var g = base.length && out.filter(function (y) { return y.x === (x.x === "foes" ? "foes" : "give"); })[0];
+        var g = base.length && out.filter(function (y) { return y.x === "give"; })[0];
         out.push(Object.assign({}, x, x.r === "same" ? { r: g ? g.r : 0 } : {}));
       });
     });
