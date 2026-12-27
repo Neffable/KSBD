@@ -1853,6 +1853,31 @@ Ethan set [targets](foes.md#building-a-fight) for how hard each kind of fight sh
 
 `python3 tools/combat-sim/table.py targets` runs the sample encounters.
 
+## Foes roll more dice
+
+A foe used to add three times its Tier to every Strike that hit. A Butchers' Guild legion's wager of 5 rolled 1d6 + 2 and then added 12, so the roll hardly mattered. Ethan asked for a better way to make foes dangerous that doesn't depend on the party, and picked more dice from these options: a foe rolls **2d6 for every 3 Flame** and starts with **1 more Flame**, and the extra damage is gone.
+
+**Method.** The 15 [sample encounters](compendium/encounters.md) with both full parties, 400 fights each. *Average hit* is the damage as a share of the hero's full HP, and *huge hits* are those that deal three quarters of it or more.
+
+| Foes | Standard won | Hard won | Deadly won | Average hit | Huge hits |
+| --- | --- | --- | --- | --- | --- |
+| Target | 95% | 80% | 70% | | |
+| Before: + 3 × Tier damage | 98% | 79% | 66% | 66% | 40% |
+| **Now: 2d6 for every 3 Flame, 1 more Flame** | 99% | 83% | 71% | 57% | 26% |
+| 3 more Flame each turn | 97% | 81% | 65% | 43% | 9% |
+| + 2 × Tier damage, and each hit leaves a status | 99% | 80% | 68% | 56% | 24% |
+| + Tier damage, and big blows readied a turn ahead | 97% | 77% | 71% | 101% | 56% |
+
+- **The wager matters now.** About three quarters of a foe's damage comes from its Flame, up from a third.
+- **Taking Flame off foes is worth more.** Stripping 3 Flame a round lifts wins in Hard and Deadly fights by 9 points, up from 8.
+- **More Flame each turn** kept foes close to 10 Flame, so Guard and stripping Flame mattered less, and in play mode it was much too hard.
+- **Statuses alone can't carry it.** With less than + 2 × Tier damage the fights got easy.
+- **The big blows may be judged unfairly.** The mock heroes don't get out of the way of a blow they can see coming.
+
+**After Iron's Armor bonus fell to 1.** The table was measured with Iron's old bonus of 2. With 1, and the reworked Belligerent Knight, parties win 98%, 78% and 65% with the new dice, against 98%, 75% and 62% with the old extra damage. So more dice is still a little easier than before, and Deadly is now 5 points under its target.
+
+`python3 tools/combat-sim/threat.py` runs the options.
+
 ## Feint takes the Press
 
 A Feint used to take your Strike for the turn, so on your own you could open a foe and never use it. Ethan changed it: a Feint takes your **Press**, and Exposed lasts **a round** instead of ending with your side's next turn. The two full parties played the [sample encounters](compendium/encounters.md), 600 to 800 fights each.
