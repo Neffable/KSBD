@@ -1665,7 +1665,6 @@ INT_MORE = [
     (r"Then the clash resolves", "skip"),
     (r"Only for yourself", "skip"),
     (r"First time: (halve) it instead", "fresh"),
-    (r"The hit still counts for Fed by Wounds, even if you reduce it to nothing", "skip"),
     (r"Against a Close attack, add your Will die to their Defense instead", "wall"),
 ]
 INT_MISS = [
