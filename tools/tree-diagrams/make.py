@@ -25,6 +25,7 @@ ROMAN = ["", "I", "II", "III", "IV", "V"]
 BG, PANEL, LINE, TEXT, MUTED = "#141214", "#1f1b1d", "#5d5458", "#e8e0d0", "#a89f95"
 TEAL, RED, GOLD, EDGE = "#3fb8a8", "#c4503a", "#d4a64a", "#8f8489"
 TEAL_DIM = "#2a5f58"
+NEED = "#b82f7c"  # only for what an ability needs: --ksbd-need in docs/assets/extra.css
 
 import importlib.util  # noqa: E402
 
@@ -91,6 +92,11 @@ def draw(t):
         for ln in b["cross"]:
             y += 10
             o.append(f'<text x="{x0}" y="{y + 2}" font-size="8.5" fill="{GOLD}">{escape(ln)}</text>')
+        if b.get("need"):  # the attack tag it needs, on the box's top right corner
+            tw = 5.6 * len(b["need"]) + 10
+            nx, ny = b["x"] + b["w"] - tw - 6, b["y"] - 7
+            o.append(f'<rect x="{nx:.1f}" y="{ny}" width="{tw:.1f}" height="13" rx="3" fill="{NEED}"/>'
+                     f'<text x="{nx + tw / 2:.1f}" y="{ny + 9.5}" text-anchor="middle" font-size="8" font-weight="700" letter-spacing="0.4" fill="#fff">{escape(b["need"].upper())}</text>')
     for name, c in L["chips"].items():
         o.append(f'<rect x="{c["x"]}" y="{c["y"]}" width="{c["w"]}" height="{c["h"]}" rx="4" fill="#ffffff" fill-opacity="0.04" stroke="{LINE}" stroke-dasharray="3 2"/>')
         yy = c["y"] + 1
@@ -99,7 +105,7 @@ def draw(t):
             o.append(f'<text x="{c["x"] + 5}" y="{yy - 1}" font-size="9" fill="{MUTED}">{escape(ln)}</text>')
     o += heads_bg + heads_txt
     legend = (f'<text x="14" y="{H - 10}" font-size="9" fill="{MUTED}">Lines: what each node needs (dashed: either one will do). '
-              f'"+" chips: upgrades of that technique, each with its own Tier.{"" if t["kind"] == "companion" else " Gold: keystones, and nodes needed from another tree."}</text>')
+              f'"+" chips: upgrades of that technique, each with its own Tier.{" Pink boxes: the kind of attack it needs." if any(b.get("need") for b in L["boxes"].values()) else ""}{"" if t["kind"] == "companion" else " Gold: keystones, and nodes needed from another tree."}</text>')
     defs = (f'<defs><marker id="a" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto">'
             f'<path d="M0,0 L6,3 L0,6 z" fill="{EDGE}"/></marker>'
             f'<marker id="g" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto">'

@@ -327,7 +327,7 @@
 
 /* Loadout */
 .kc-slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.45rem; margin-bottom: 0.5rem; }
-.kc-slot { display: flex; flex-direction: column; align-items: flex-start; gap: 0.2rem; min-height: 4rem; padding: 0.5rem 0.6rem; border: 1px dashed var(--kc-line-2); border-radius: var(--kc-radius); background: var(--md-default-bg-color); text-align: left; font-size: 0.72rem; position: relative; }
+.kc-slot { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 0.2rem; min-height: 4rem; padding: 0.5rem 0.6rem; border: 1px dashed var(--kc-line-2); border-radius: var(--kc-radius); background: var(--md-default-bg-color); text-align: left; font-size: 0.72rem; position: relative; }
 .kc-slot.on { border-style: solid; border-color: var(--kc-accent); }
 .kc-slot.on:hover { border-color: var(--kc-red); }
 .kc-sn { position: absolute; top: 0.35rem; right: 0.5rem; font-size: 0.6rem; font-weight: 700; color: var(--kc-muted); }
@@ -635,3 +635,19 @@
 .kc-sfind-row .kc-abil-t { margin: 0; }
 .kc-sfind-row .kc-btn { align-self: flex-start; }
 @media (max-width: 44.9em) { .kc-sfind { grid-template-columns: 1fr; } }
+
+/* The attack tag an ability needs (extra.css, .kx-need), in the corner */
+.kc-node-k { position: relative; flex-wrap: wrap; min-height: 0.95rem; }
+.kc-node-k:has(.kx-need) { padding-right: 3.9rem; justify-content: flex-start; }
+.kc-node-k:has(.kx-need[data-n="2"]) { padding-right: 7.6rem; }
+.kc-node-k .kx-need { position: absolute; top: 0; right: 0; }
+.kc-pitem summary .kx-need { margin-left: auto; }
+.kc-pitem summary .kx-need + .kc-card-s { margin-left: 0; }
+.kc-turn-g li .kx-need { margin-left: 0.25rem; }
+.kc-slot .kx-need { position: absolute; bottom: 0.4rem; right: 0.4rem; } /* the slot's number has the top corner */
+@media screen and (max-width: 44.9375em) { /* three narrow cards to a row: the badges stack */
+  .kc-node .kc-node-k:has(.kx-need) { padding-right: 0; }
+  .kc-node .kc-node-k .kx-need { position: static; white-space: normal; }
+}
+#ksbd-creator .kc-mnode.need { overflow: visible; }
+#ksbd-creator .kc-mnode .kx-need { position: absolute; top: -8px; right: 5px; padding: 0 5px; font-size: 8.4px; line-height: 13px; letter-spacing: 0.04em; }

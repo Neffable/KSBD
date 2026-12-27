@@ -207,7 +207,7 @@ One list of conditions serves every gambit, technique and tree node. A status la
 You've lost your weapon. You fight unarmed: no bonuses or tags from the weapon, you only reach Close, and you can't use abilities that need it. It lasts until you spend an action to get the weapon back.
 
 - **What you lose.** Your weapon's to-hit bonus, its damage bonus and everything its tags give you. Bare hands count as a light weapon (+2 to hit, +0 damage).
-- **What needs the weapon.** Anything tagged for a kind of attack your hands don't make (*Passive · Bladed*, or an arrow for a bow), and the powers of a relic, if the relic is the weapon you lost. Everything else still works, so a Cutter can still use *One Cut* with a fist.
+- **What needs the weapon.** Anything [tagged](styles.md#attack-tags) for a kind of attack your hands don't make (*Cut the Tendon* is Bladed, and an arrow needs a bow), and the powers of a relic, if the relic is the weapon you lost. Everything else still works, so a Cutter can still use *One Cut* with a fist.
 - **A foe** deals 2 less damage with its Strikes instead, only reaches Close, and can't use attacks that need the weapon.
 - **No weapon, nothing to lose.** Unarmed fighters can't be Disarmed, and neither can beasts with claws and teeth, or a foe that attacks with fire or magic. A foe's *Attacks* line says what it fights with.
 
@@ -286,7 +286,7 @@ Every ability that you use, rather than one that's always on, carries a **turn s
 | **Interrupt** | Your one interrupt a round. Every interrupt is tagged by its type. |
 | **Free** | No action and no slot. The text says how often (once a turn, once a fight). |
 
-Tags join with **+** when an ability spends more than one: *Press + Move* is a Rush, *Strike + Action* takes both actions with the Strike as one of them. Unless the text says otherwise, an ability that spends both your Press and your Strike (*Press + Strike*) still takes a single action. A Flame cost follows in brackets: *Gambit (3 Flame)*, *Active · Action (4 Flame)*. Passives, upgrades and Forms have no turn slot: they're always on, or add to the ability they name. A style passive may carry an [attack tag](equipment.md#attack-tags) instead (*Passive · Bladed*): it works for attacks with that tag, in any Form (see [Martial style trees](styles.md#attack-tags)).
+Tags join with **+** when an ability spends more than one: *Press + Move* is a Rush, *Strike + Action* takes both actions with the Strike as one of them. Unless the text says otherwise, an ability that spends both your Press and your Strike (*Press + Strike*) still takes a single action. A Flame cost follows in brackets: *Gambit (3 Flame)*, *Active · Action (4 Flame)*. Passives, upgrades and Forms have no turn slot: they're always on, or add to the ability they name. A style ability may also carry an [attack tag](equipment.md#attack-tags), such as Bladed: a passive with one works only for attacks with that tag, and anything else with one needs a weapon that has it (see [Martial style trees](styles.md#attack-tags)).
 
 ## Height
 

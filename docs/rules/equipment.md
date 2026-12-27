@@ -73,7 +73,7 @@ Masters of [Vertigo Bullet](styles.md#vertigo-bullet) never have to stop to load
 
 ## Attack tags
 
-Every attack also carries **attack tags** that say what it's made with. They're free and don't count toward a weapon's two tags. Style passives use them to work across styles (see [Martial style trees](styles.md#attack-tags)): a sword passive helps any Bladed Strike, whichever style you're fighting in.
+Every attack also carries **attack tags** that say what it's made with. They're free and don't count toward a weapon's two tags. Style abilities use them to work across styles (see [Martial style trees](styles.md#attack-tags)): a sword passive helps any Bladed Strike, whichever style you're fighting in, and a gambit tagged Bladed needs a Bladed weapon. An ability shows its tag in a <span class="kx-need">Bladed</span> box in its corner.
 
 | Tag | Attacks that carry it |
 | --- | --- |

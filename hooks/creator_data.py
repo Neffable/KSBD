@@ -43,11 +43,13 @@ def plain(text):
 
 # Turn slots (combat.md#turn-slots): the part of a turn an ability spends.
 SLOTS = ("Strike", "Press", "Action", "Move", "Interrupt", "Free")
-TYPE_CELL = re.compile(r"^(\w+)(?: · ([A-Za-z +]+?))?(?: \((\d+) Flame\))?(?: of (.+))?$")
+TYPE_CELL = re.compile(r"^(\w+)(?: · ([A-Za-z +·]+?))?(?: \((\d+) Flame\))?(?: of (.+))?$")
 
 
 # Attack tags (equipment.md#attack-tags): a style passive tagged with one
-# ("Passive · Bladed") works only for attacks that carry the tag.
+# ("Passive · Bladed") works only for attacks that carry the tag. Any other
+# ability with one ("Gambit · Bladed", "Active · Action · Bladed") can only be
+# used with a weapon that has it.
 ATTACK_TAGS = ("Bladed", "Unarmed", "Bow", "Thrown", "Smashing", "Gun")
 
 
@@ -55,6 +57,25 @@ def attack_tags(cell):
     """'Unarmed or Thrown' -> ['Unarmed', 'Thrown'], or None if any part is unknown."""
     parts = [p.strip() for p in cell.split(" or ")]
     return parts if all(p in ATTACK_TAGS for p in parts) else None
+
+
+# A node that names the attack in its own words ("your next Bladed Strike") shows
+# the tag's box as well, but only to remind you: nothing is switched off by it.
+NAMED_ATTACK = re.compile(r"\b(?:[Yy]our (?:next )?(Bladed|Unarmed|Bow) (?:Strikes?|attacks?)\b(?! can be)|(?:with the|your) (bow)\b)( and thrown objects)?")
+
+
+def weapon_box(node, nodes):
+    """The attack tags to show in a node's corner: its own, those of the ability
+    it upgrades, or the ones its text names. None for no box."""
+    seen = node
+    while seen:
+        if seen.get("tag"):
+            return seen["tag"]
+        m = NAMED_ATTACK.search(seen["text"])
+        if m:
+            return [(m.group(1) or m.group(2)).capitalize()] + (["Thrown"] if m.group(3) else [])
+        seen = next((n for n in nodes if n["name"] == seen.get("upgrades")), None)
+    return None
 
 
 # Passives and interrupts work in every Form (styles.md#always-on), but some speak
@@ -97,15 +118,21 @@ def slot_ok(slot):
 
 
 def type_cell(cell):
-    """'Active · Strike (2 Flame)' -> (type, slot, cost, upgrades). Gambits always
-    spend your Strike and interrupts your interrupt, so their slot is implied."""
+    """'Active · Strike · Bladed (2 Flame)' -> (type, slot, cost, upgrades, attack
+    tags). Gambits always spend your Strike and interrupts your interrupt, so
+    their slot is implied."""
     m = TYPE_CELL.match(plain(cell))
     if not m:
         return None
-    typ, slot = m.group(1), m.group(2)
+    typ, slot, tag = m.group(1), m.group(2), None
+    if slot:
+        rest, _, last = slot.rpartition(" · ")
+        tag = attack_tags(last)
+        if tag:
+            slot = rest
     if not slot:
         slot = {"Gambit": "Strike", "Interrupt": "Interrupt"}.get(typ)
-    return typ, slot, int(m.group(3)) if m.group(3) else None, m.group(4)
+    return typ, slot, int(m.group(3)) if m.group(3) else None, m.group(4), tag
 
 
 def named_slot(cell):
@@ -346,7 +373,7 @@ def parse_disciplines(docs):
                     rungs[plain(r[0])] = int(rm.group(1))
                     r[1] = r[1].replace(rm.group(0), "")
                 tc = type_cell(r[1])
-                _need(tc and (tc[0] != "Active" or slot_ok(tc[1])), "disciplines.md", f"the type and turn slot of {plain(r[0])}")
+                _need(tc and (tc[0] != "Active" or slot_ok(tc[1])) and not tc[4], "disciplines.md", f"the type and turn slot of {plain(r[0])}")
             d["abilities"] = [
                 {"name": plain(r[0]), "rung": rungs.get(plain(r[0]), 1), "type": type_cell(r[1])[0], "slot": type_cell(r[1])[1], "cost": type_cell(r[1])[2], "text": plain(r[2]),
                  "talents": [plain(r[3]), plain(r[4])], "mastery": plain(r[5]),
@@ -466,13 +493,13 @@ def parse_trees(docs, fname, kind):
                 tc = type_cell(typ)
                 _need(tc and tc[0] in TYPES, where, f"the type of node {plain(name)}")
                 _need(tc[0] != "Active" or slot_ok(tc[1]), where, f"the turn slot of node {plain(name)} (Active · Strike, say)")
+                _need(tc[0] == "Active" or tc[1] == {"Gambit": "Strike", "Interrupt": "Interrupt"}.get(tc[0]), where,
+                      f"the attack tag of node {plain(name)} (Passive · Bladed, say)")
                 n = {"name": plain(name), "tier": roman(tier.strip()), "branch": bi, "type": tc[0], "slot": tc[1],
                      "cost": tc[2], "upgrades": tc[3],
                      "needs": _needs(needs), "text": plain(eff)}
-                if n["type"] == "Passive" and n["slot"]:
-                    n["tag"] = attack_tags(n["slot"])
-                    _need(n["tag"], where, f"the attack tag of passive {n['name']} (Passive · Bladed, say)")
-                    n["slot"] = None
+                if tc[4]:
+                    n["tag"] = tc[4]
                 _need(n["type"] != "Upgrade" or n["upgrades"], where, f"the target of upgrade {n['name']}")
                 if n["type"] in ("Passive", "Interrupt", "Upgrade") and not side and own_form(head, t["form"]["name"], n):
                     n["own"] = True
@@ -490,6 +517,10 @@ def parse_trees(docs, fname, kind):
         t["capstone"] = {"name": plain(cm.group(2)), "text": plain(cm.group(4)), "keys": 0 if side else COUNTS[cm.group(1)], "slot": cm.group(3)}
         if side:
             t["capstone"]["needs"] = _needs(cm.group(1))
+        for n in nodes + [t["capstone"]]:
+            box = weapon_box(n, nodes)
+            if box:
+                n["weapon"] = box
         _need(t["capstone"]["keys"] <= len(branches), where, "no more capstone keystones than branches")
         # A vow the style asks for, or a pool it keeps, with a bullet for each rule about it
         om = re.search(r"^\*\*(The oath: .+?|Miles and Lessons\.|Drift and weight\.|The curse\.|Vertigo\.|The mount\.|The five seals\.|The Quarry\.|Judgment and the held draw\.|The still centre\.|The true form\.|At your lowest\.|The furnace\.|The head that won't die\.|The eye that can't close\.|Pride\.|Many palms\.|Clans, tricks and obsession\.)\*\*\s*(.+)\n(?:\{.*\}\n)?\n((?:- .+\n)+)", body, flags=re.M)

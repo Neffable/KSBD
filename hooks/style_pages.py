@@ -48,6 +48,7 @@ HERE = re.compile(r"\]\(((?:\.\./|[\w-]+/)*)styles\.md#([\w-]+)\)")
 
 TREE_IMG = re.compile(r'<img alt="[^"]*" class="ktree"[^>]*>')
 _layouts = {}  # style name -> {w, h, hotspots: [(target id, label, x, y, w, h)]}
+_weapons = {}  # (style name, node name) -> the attack tags in its corner box
 _styles = {}  # slug -> {name, body, kind, lore, lead, band, picture}
 
 
@@ -102,8 +103,12 @@ def _sibling(name):
 def _load_layouts(docs_dir):
     """Where every box sits in each diagram, from the layout that draws it."""
     _layouts.clear()
+    _weapons.clear()
     layout = _sibling("tree_layout").layout
     for tree in _sibling("creator_data").build(docs_dir)["trees"]:
+        for n in tree["nodes"] + [tree["capstone"]]:
+            if n.get("weapon"):
+                _weapons[tree["name"], n["name"]] = " or ".join(n["weapon"])
         lay = layout(tree)
         spots = []
         for key, b in lay["boxes"].items():
@@ -157,11 +162,20 @@ def _relink(text, body):
     return LINK.sub(sub, text)
 
 
-def _cards(table, keystone):
+def _box(style, node):
+    """The attack tag an ability needs, for the corner of its card ("" for none)."""
+    tag = _weapons.get((style, node))
+    return f'<span class="kx-need" title="Needs this kind of attack"><span class="kx-sr">Needs: </span>{tag}</span>' if tag else ""
+
+
+def _cards(table, keystone, style):
     out = ['<div class="kx-nodes" markdown>']
     for tier, name, kind, needs, effect in _rows(table):
         key = _plain(name) == keystone
-        out.append(f'<div class="kx-node{" kx-node--key" if key else ""}" markdown>\n\n'
+        box = _box(style, _plain(name))
+        kind = re.sub(r" · (?:Bladed|Unarmed|Bow|Thrown|Smashing|Gun)\b(?: or \w+)*", "", kind)  # it's in the box
+        out.append(f'<div class="kx-node{" kx-node--key" if key else ""}{" kx-node--need" if box else ""}" markdown>\n\n'
+                   f'{box + chr(10) + "{ .kx-node__need }" + chr(10) * 2 if box else ""}'
                    f"### {_plain(name)} {{ #{_node_id(_plain(name))} }}\n\n"
                    f'<span class="kx-node__tier"><span class="kx-sr">Tier </span>{tier}</span>'
                    f'{"**Keystone.** " if key else ""}{kind}. Needs {needs}.\n{{ .kx-node__kind }}\n\n'
@@ -186,7 +200,7 @@ def _page(style):
         branch, theme, keystone, bonus = head.groups()
         text = body[head.end():stop].strip()
         _need(text.count(NODE_HEAD) == 1, name, f"the node table of branch {branch}")
-        text = TABLE.sub(lambda m: _cards(m.group(0), keystone) if m.group(0).startswith(NODE_HEAD) else m.group(0), text)
+        text = TABLE.sub(lambda m: _cards(m.group(0), keystone, name) if m.group(0).startswith(NODE_HEAD) else m.group(0), text)
         lead = f"*{theme[0].upper()}{theme[1:]}.* " if theme else ""
         out += [f"## {branch}", f"{lead}Keystone **{keystone}**{bonus}" if keystone else lead.strip(), text]
     out += ["## Capstone", body[cap.start():].strip()]
@@ -194,6 +208,9 @@ def _page(style):
     # ids the diagram's Form and capstone boxes open
     text = re.sub(r"^(\*\*(?:Form|Practice) \(root\):\*\*.*)$", r"\1\n{ #form-text }", text, count=1, flags=re.M)
     text = re.sub(r"^(\*\*Capstone \(.*)$", r"\1\n{ #capstone-text }", text, count=1, flags=re.M)
+    cap_box = re.search(r"^\*\*Capstone \(.*?:\*\*\s+\*\*(.+?)\*\*", text, re.M)
+    if cap_box and _box(name, cap_box.group(1)):
+        text = text[:cap_box.start()] + _box(name, cap_box.group(1)) + text[cap_box.start():]
     text = text.replace("Scroll sideways on a small screen, or", "Pick a node to read it. Scroll sideways on a small screen, or", 1)
     meta = {"title": name, "template": "style.html", "hide": ["toc"], "description": style["lead"],
             "style": {k: style[k] for k in ("kind", "lead", "band", "picture")}}

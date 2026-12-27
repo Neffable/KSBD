@@ -1879,7 +1879,7 @@ def compile_all(data):
     """Every ability in the creator data -> {name: spec}, plus a coverage report."""
     out, report = {}, []
 
-    def put(name, typ, slot, cost, text, group, upgrades=None, tree=None, bonus=None, verb=None, tag=None, own=None):
+    def put(name, typ, slot, cost, text, group, upgrades=None, tree=None, bonus=None, verb=None, tag=None, own=None, box=None):
         if own:  # "In Single Point, once a round, ...": play mode drops it in any other Form
             text = re.sub(r"^In [^,]+, (o)(?=nce a round)", lambda m: m.group(1).upper(), text)
         spec, r = read_ability(name, typ, slot, cost, text, upgrades, tree, verb)
@@ -1889,6 +1889,8 @@ def compile_all(data):
             spec.pop("fx", None)
         if tag:
             spec["tag"] = tag
+        if box:
+            spec["box"] = box  # the attack tags shown in its corner (creator_data.weapon_box)
         if own:
             spec["own"] = 1  # speaks of something only its own Form has
         if spec["s"] == "part":
@@ -1925,7 +1927,7 @@ def compile_all(data):
             up = n.get("upgrades")
             if up == "root":
                 up = t["form"]["name"]
-            spec = put(n["name"], n["type"], n.get("slot"), n.get("cost"), n["text"], "style", up, t["name"], n.get("bonus"), tag=n.get("tag"), own=n.get("own"))
+            spec = put(n["name"], n["type"], n.get("slot"), n.get("cost"), n["text"], "style", up, t["name"], n.get("bonus"), tag=n.get("tag"), own=n.get("own"), box=n.get("weapon"))
             if n.get("keystone"):
                 spec["key"] = 1
             if limit is not None and n["type"] == "Stance":

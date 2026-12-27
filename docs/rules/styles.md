@@ -91,7 +91,7 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 
     Once worn armour took damage off every hit, nearly everyone would have worn plate. So each martial art says what armour its Form allows. Ethan wanted that limit on the Form alone, to keep it simple.
 
-**Attack tags: how styles combo.** Some passives carry an [attack tag](equipment.md#attack-tags) in their Type column: *Passive · Bladed*, *Passive · Unarmed*, *Passive · Bow*, *Passive · Gun*. A tagged passive works only for attacks that carry its tag, whichever Form you're in. That's how styles combo: a Sword Law fighter who learned *All or Nothing* uses it with any blade, and a Pattram fighter, whose fists are Bladed, can use Sword Law's *Naked Instrument*. An upgrade of a tagged passive goes with it, for the same attacks. A tag written *Unarmed or Thrown* means either.
+**Attack tags: how styles combo.** Some abilities carry an [attack tag](equipment.md#attack-tags): Bladed, Unarmed, Bow, Gun and so on. It stands in a <span class="kx-need">Bladed</span> box in the corner of the ability. A tagged passive works only for attacks that carry its tag, whichever Form you're in. That's how styles combo: a Sword Law fighter who learned *All or Nothing* uses it with any blade, and a Pattram fighter, whose fists are Bladed, can use Sword Law's *Naked Instrument*. A tagged gambit, active or interrupt (*Cut the Tendon*, say) can only be used while you're armed for it: a Bladed one needs a Bladed weapon in your hand, or fists that count as Bladed. An upgrade of a tagged ability goes with it. A tag written *Unarmed or Thrown* means either. A few abilities have the box because their own text names the attack, as *Clean Line* does with "your next Bladed Strike": only the part the text names needs it.
 { #attack-tags }
 
 **Companion arts.** A companion art is a small tree that has a **practice** where other styles have a Form. The practice isn't a Form, so you never stand in it: you choose your Form from another style as usual, and everything you own in the companion art works beside it, without a loadout slot, its gambits and Strikes too. There are two of them, [Five Elements Internal Technique](#five-elements-internal-technique) and [Fierce Horse Soul](#fierce-horse-soul). Three limits keep a companion art a side dish. You can learn only **one companion art**. It still has to share your one interrupt a round with everything else you know. And Ki Rata shuts it out: while you're in *Single Point*, none of it works. It counts as one style for "same bonus, best one" below. No node in another tree needs one from a companion art, because you might have chosen the other. Nodes cost what they always do, and the capstone needs Halo 6 like any other.
@@ -166,16 +166,16 @@ One act, perfected: cutting down your opponent. The tree rewards single, decisiv
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Cut the Thread** | Gambit (2 Flame) | Form | The target loses 2 Flame. |
+| I | **Cut the Thread** | Gambit · Bladed (2 Flame) | Form | The target loses 2 Flame. |
 | I | **Find the Seam** | Active · Free | Form | Once a fight, study a foe you can see, however far away: you and your allies learn its Tier, Defense and Armor. Your next Strike that hits it this fight ignores its Armor. |
-| II | **Draw the Line** | Active · Action | Cut the Thread or Find the Seam | Cut a line across one band within Short. Until your next turn, a foe that crosses it or attacks across it takes damage equal to your Tier and its move ends there. |
+| II | **Draw the Line** | Active · Action · Bladed | Cut the Thread or Find the Seam | Cut a line across one band within Short. Until your next turn, a foe that crosses it or attacks across it takes damage equal to your Tier and its move ends there. |
 | II | **Sever Reach** | Passive · Bladed | Cut the Thread or Find the Seam | Your Strikes reach Short. |
 | II | **Unravel** | Upgrade of *Cut the Thread* | Cut the Thread | Cut the Thread makes the target lose 4 Flame instead of 2. It also ends one ongoing Art effect on the target. |
-| III | **Cut the Word** | Gambit (3 Flame) | Sever Reach or Unravel | The target is Sealed and can't use the Art until the end of its next turn. |
-| III | **Cut the Tendon** | Gambit (2 Flame) | Sever Reach | A target within your reach is Immobile. |
+| III | **Cut the Word** | Gambit · Bladed (3 Flame) | Sever Reach or Unravel | The target is Sealed and can't use the Art until the end of its next turn. |
+| III | **Cut the Tendon** | Gambit · Bladed (2 Flame) | Sever Reach | A target within your reach is Immobile. |
 | III | **Cut Between Moments** | Passive | Sever Reach + Afterimage | Once a round, when you use an interrupt, a foe at Close loses 1 Flame. |
 | III | **One Step, One Cut** | Active · Free | Sever Reach | Once a fight, make an extra free move just before you Strike. |
-| III | **Cut the Spell** | Interrupt | Cut the Word | When an Art power, or a Strike from Short or further, targets you or an ally at Close, you can clash it. An Art power's wager is the Flame it cost. |
+| III | **Cut the Spell** | Interrupt · Bladed | Cut the Word | When an Art power, or a Strike from Short or further, targets you or an ally at Close, you can clash it. An Art power's wager is the Flame it cost. |
 | IV | **Sever Fate** | Gambit (4 Flame) | Cut the Word or Cut the Tendon | The target can't gain Flame until your next turn. |
 
 **Capstone (Tier V, two keystones):** **Bladeless Cut**: there is no such thing as a sword. Your Bladed Strikes reach Long. To Strike further, spend 1 Flame for each band past Long, on top of your wager.

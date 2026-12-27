@@ -312,3 +312,12 @@
 @media screen and (min-width: 60em) {
   .md-typeset img.ktree { max-width: 100%; }
 }
+
+/* What an ability needs: the attack tag (Bladed, Unarmed, Bow...) in a box in its
+   corner. This colour is for requirements and nothing else. Used by the style pages,
+   the character builder and play mode; tools/tree-diagrams/make.py draws its own. */
+:root { --ksbd-need: #b82f7c; }
+.kx-need { display: inline-block; padding: 0.1em 0.5em; border-radius: 3px; background: var(--ksbd-need); color: #fff; font-family: var(--md-text-font-family, sans-serif); font-size: 0.56rem; font-style: normal; font-weight: 700; line-height: 1.5; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; vertical-align: 0.1em; }
+.md-typeset .kx-node > .kx-node__need { float: right; margin: 0 0 0.2rem 0.5rem; line-height: 1; }
+.kx-node--need .headerlink { visibility: hidden; } /* the box has its corner; the node's link is in the diagram */
+.md-typeset #capstone-text > .kx-need { float: right; margin: 0.1rem 0 0.2rem 0.6rem; }
