@@ -173,6 +173,7 @@ TUNE = dict(
     through_many_cost=0,       # and the Flame it costs on top of the wager (tried: 1)
     through_many_flame='',     # build: Through Many's Talent B, giving at most this much Flame a use ('1': the text now; '2': before; '': without the talent)
     through_many='',           # build: the Cutter takes Through Many in place of Parting Cut, with the text now ('line': also foes in a line within reach) or before ('edge', only the same band; 'auto', the others are hit without a check; 'split')
+    flame_costs=True,          # abilities that gave a little Flame through a talent cost 1 Flame instead, and the talent makes them free (False: the Flame gains before)
     still_mind='round',        # Still Mind stops one Dazed, Pacified or Hatred a round ('old': never Dazed, 1 Flame with no foe at Close)
     talents='bought',          # each talent costs 2 XP on its own, so the kits below have theirs from Tier II, once the XP reaches (before: 'free', one with every ability)
     feint='press',             # Feint takes the Press, not the Strike (before: 'strike')
@@ -1165,9 +1166,10 @@ class Fight:
 
     def brace(self, f, t):
         """Brace: a foe that comes to Close is pushed back. Returns True if it was."""
-        if not (at_close(f, t) and t.has('Brace') and self.interrupt_free(t)):
+        if not (at_close(f, t) and t.has('Brace') and self.interrupt_free(t) and self.can_pay(t, 'Brace')):
             return False
         self.spend_interrupt(t)
+        self.pay(t, 'Brace')
         use(t, 'Brace')
         self.L(f'    {t.name} braces: {f.name} is thrown back.')
         self.push(t, f, 1, label='Brace')
@@ -1309,10 +1311,10 @@ class Fight:
             if TUNE['still_mind'] == 'old':
                 if s == 'Dazed':
                     return
-            elif t.once['mind_r'] != self.round and s in ('Dazed', 'Pacified', 'Hatred') + (('Stunned',) if t.has('Still Mind B') else ()):
-                t.once['mind_r'] = self.round
+            elif (t.once['mind_r'] != self.round or TUNE['flame_costs'] and t.has('Still Mind A') and t.once['mind_2'] != self.round) and s in ('Dazed', 'Pacified', 'Hatred') + (('Stunned',) if t.has('Still Mind B') else ()):
+                t.once['mind_2' if t.once['mind_r'] == self.round else 'mind_r'] = self.round
                 use(t, 'Still Mind')
-                if t.has('Still Mind A'):
+                if t.has('Still Mind A') and not TUNE['flame_costs']:
                     self.add_flame(t, 1)
                 return
         if s in ('Immobile',) and t.has('Unbreakable Order'):
@@ -1396,7 +1398,9 @@ class Fight:
                     if (b.has('Next Challenger') if TUNE['edge_picks'] else b.T >= 2) and not TUNE['challenge2'] and rest:
                         b.challenged = max(rest, key=lambda f: (not f.mob, f.kind == 'Legend', f.kind == 'elite', f.maxHP))
                         use(b, 'Challenge (new)')
-                        if b.has('Next Challenger A'):
+                        if b.has('Next Challenger A') and TUNE['flame_costs']:
+                            self.move_toward(b, b.challenged)
+                        elif b.has('Next Challenger A'):
                             self.add_flame(b, 1)
         if t.side == 'pc':
             self.metrics['defeats'] += 1
@@ -1462,6 +1466,21 @@ class Fight:
             t.sig_ready = True
 
     # --- attacks
+    # what the Flame costs added on 27 December 2026 ask of a character: 1, or nothing with the talent that takes it off
+    FLAME_TALENT = {'Roar': 'A', 'Grit Teeth': 'A', 'Belligerent Oath': 'B', 'Plant the Staff': 'B', 'Shield Wall': 'B', 'Collide': 'B',
+                    'Trample': 'B', 'Brace': 'B', 'Slip Away': 'B', 'Harry': 'A', 'Shelter in Light': 'A', 'Drunken Stagger': 'A', 'Swat Flies': 'B'}
+
+    def new_cost(self, u, name):
+        return int(TUNE['flame_costs'] and not u.has(f'{name} {self.FLAME_TALENT[name]}'))
+
+    def can_pay(self, u, name):
+        return u.F >= self.new_cost(u, name)
+
+    def pay(self, u, name):
+        if self.new_cost(u, name):
+            u.F -= 1
+            self.gain_halo(u)
+
     def interrupt_free(self, u):
         if getattr(u, 'hushed', False) and u.S('Exposed'):
             return False  # Feint Master's mastery
@@ -1589,7 +1608,8 @@ class Fight:
             for w in self.pcs:
                 if w is t or not w.alive():
                     continue
-                if w.has('Harry') and prey(w, a) and self.interrupt_free(w):
+                if w.has('Harry') and prey(w, a) and self.interrupt_free(w) and self.can_pay(w, 'Harry'):
+                    self.pay(w, 'Harry')
                     self.spend_interrupt(w)
                     self.metrics['interrupt_prompts'] += 1
                     use(w, 'Harry')
@@ -1630,7 +1650,8 @@ class Fight:
                     self.L(f'    {w.name} breaks a stool across the blow meant for {t.name}: the Strike is cancelled.')
                     return 0, True, None
                 if w.has('Plant the Staff') and (at_close(w, t) or w.has('Oath of Service') or (w.has('Plant the Staff mastery') and band(w, t) <= 1)) \
-                        and self.interrupt_free(w) and w.HP > w.maxHP * 0.4 and t.HP < t.maxHP * 0.8:
+                        and self.interrupt_free(w) and self.can_pay(w, 'Plant the Staff') and w.HP > w.maxHP * 0.4 and t.HP < t.maxHP * 0.8:
+                    self.pay(w, 'Plant the Staff')
                     self.spend_interrupt(w)
                     self.metrics['interrupt_prompts'] += 1
                     use(w, 'Plant the Staff')
@@ -1751,11 +1772,13 @@ class Fight:
             a.exposed_to = t
             self.L(f'    {t.name}: Bad Time to Swing. The attack takes a curse and {a.name} is Exposed to {t.name}\'s next Strike.')
             return 1, False, None
-        if t.has('Drunken Stagger') and kind == 'strike' and self.interrupt_free(t):
+        if t.has('Drunken Stagger') and kind == 'strike' and self.interrupt_free(t) and self.can_pay(t, 'Drunken Stagger'):
+            self.pay(t, 'Drunken Stagger')
             self.spend_interrupt(t)
             use(t, 'Drunken Stagger')
-            self.add_flame(t, 1)
-            self.L(f'    {t.name} staggers away (Drunken Stagger): a curse, +1 Flame.')
+            if not TUNE['flame_costs']:
+                self.add_flame(t, 1)
+            self.L(f'    {t.name} staggers away (Drunken Stagger): a curse.')
             return 1, False, None
         if (t.has('Foreseen') or t.has('Like Water')) and self.interrupt_free(t) and t.once['fs_r'] != self.round and (t.has('Foreseen') or (t.will or 0) >= 4):
             t.once['fs_r'] = self.round
@@ -1790,7 +1813,7 @@ class Fight:
             self.pay_parry(t)
             self.L(f'    {t.name} parries: +{n} Defense, and it misses.')
             return -99
-        if t.has('Swat Flies') and a.T <= t.T and self.interrupt_free(t):
+        if t.has('Swat Flies') and a.T <= t.T and self.interrupt_free(t) and self.can_pay(t, 'Swat Flies'):
             free = t.has('Swat Flies mastery') and t.once['swat_r'] != self.round
             cap = {'tier': t.T, 'half': (t.T + 1) // 2, 'one': 1, 'onetwo': 1 if t.T < 3 else 2}[TUNE['swat_uses']]
             if free or t.once['swat'] < cap:
@@ -1799,8 +1822,9 @@ class Fight:
                 else:
                     t.once['swat'] += 1
                 self.spend_interrupt(t)
+                self.pay(t, 'Swat Flies')
                 use(t, 'Swat Flies')
-                if t.has('Swat Flies B'):
+                if t.has('Swat Flies B') and not TUNE['flame_costs']:
                     self.add_flame(t, 1)
                 self.L(f'    {t.name} swats the blow aside (Swat Flies).')
                 return -99
@@ -2112,7 +2136,9 @@ class Fight:
         if t.halo >= 3 and t.disc == 'Iron Monk':
             t.def_until_turn += 1
             use(t, 'Drunken Flow')
-            if t.T >= 3:
+            if t.T >= 3 and TUNE['flame_costs']:
+                a.curse_next = getattr(a, 'curse_next', 0) + 1
+            elif t.T >= 3:
                 self.add_flame(t, 1)
         gone = t.has('Already Gone')  # Afterimage once a round, without the interrupt
         if t.has('The Shade Cuts') and (t.shade_round != self.round if gone else self.interrupt_free(t)):
@@ -2408,30 +2434,34 @@ class Fight:
         d = max(1, d - max(0, tarm - armor_ignore))
         if t.side == 'pc' and t.halo >= 3 and t.disc == 'Belligerent Knight':
             d += 1
-        if t.side == 'pc' and t.has('Grit Teeth') and self.interrupt_free(t) and d >= 4:
+        if t.side == 'pc' and t.has('Grit Teeth') and self.interrupt_free(t) and d >= 4 and self.can_pay(t, 'Grit Teeth'):
+            self.pay(t, 'Grit Teeth')
             self.spend_interrupt(t)
             if TUNE['iron_review']:
                 red = max(t.T + 2, d // 2 if t.has('Grit Teeth mastery') else 0)
             else:
                 red = (t.T + 2 if self.R['outliers'] == 'fixed' else 2 * t.T) if t.has('Grit Teeth mastery') else t.T
             d = max(0, d - red)
-            self.add_flame(t, 1)
+            if not TUNE['flame_costs']:
+                self.add_flame(t, 1)
             use(t, 'Grit Teeth')
             notes.append(f'Grit Teeth −{red}')
         if t.side == 'pc' and t.has('Shelter in Light') is False:
             pass
-        sh = [w for w in self.pcs if w.alive() and w is not t and w.has('Shelter in Light') and band(w, t) <= 1 and self.interrupt_free(w)] if t.side == 'pc' else []
+        sh = [w for w in self.pcs if w.alive() and w is not t and w.has('Shelter in Light') and band(w, t) <= 1 and self.interrupt_free(w) and self.can_pay(w, 'Shelter in Light')] if t.side == 'pc' else []
         if sh and d >= 5:
             w = sh[0]
             self.spend_interrupt(w)
             d = (d + 1) // 2
+            self.pay(w, 'Shelter in Light')
             use(w, 'Shelter in Light')
             notes.append(f'{w.name} Shelter in Light halves it')
         if t.side == 'pc' and getattr(t, 'half_once', False):
             t.half_once = False
             d = (d + 1) // 2
             notes.append('Martyrdom halves it')
-        if t.side == 'pc' and t.has('Slip Away') and self.interrupt_free(t) and d >= 4 and t.alive():
+        if t.side == 'pc' and t.has('Slip Away') and self.interrupt_free(t) and d >= 4 and t.alive() and self.can_pay(t, 'Slip Away'):
+            self.pay(t, 'Slip Away')
             self.spend_interrupt(t)
             if TUNE['edge_review'] or t.has('Slip Away A'):
                 d = (d + 1) // 2
@@ -3062,7 +3092,7 @@ class Fight:
         if u.has('Pact') and not u.once['pact'] and (u.will or 1) <= 2 and R >= 2:
             u.once['pact'] = 1
             u.will = 6
-            if u.has('Pact B'):
+            if u.has('Pact B') and not TUNE['flame_costs']:
                 self.add_flame(u, 3)
             if es:
                 self.rng.choice(es).F += 2  # the GM's Doom point
@@ -3416,7 +3446,8 @@ class Fight:
             self.L(f'    {u.name} spends an action to mark {u.quarry.name} as the new Quarry.')
             acts -= 1
             t = u.quarry
-        if u.has('Belligerent Oath') and u.oath is None and 'Belligerent Oath' in u.loadout and acts > 0 and R == 1:
+        if u.has('Belligerent Oath') and u.oath is None and 'Belligerent Oath' in u.loadout and acts > 0 and R == 1 and self.can_pay(u, 'Belligerent Oath'):
+            self.pay(u, 'Belligerent Oath')
             u.oath = max(es, key=lambda e: (not e.mob, e.kind == 'Legend', e.maxHP))
             self.L(f'    {u.name} swears a Belligerent Oath against {u.oath.name}.')
             use(u, 'Belligerent Oath')
@@ -4109,8 +4140,8 @@ class Fight:
                         kind = TUNE['through_many_dmg']
                         n = u.T if kind == 'tier' else (u.Edge + 1) // 2 if kind == 'half' else max(0, u.Edge - o.armor()) if kind == 'armor' else u.Edge
                         self.L(f'      Through Many: {o.name} takes {n}.')
-                        self.damage(o, n, u)
-                        if u.has('Through Many B') and paid < int(TUNE['through_many_flame'] or 1):
+                        self.damage(o, n + (TUNE['flame_costs'] and u.has('Through Many B')), u)
+                        if u.has('Through Many B') and not TUNE['flame_costs'] and paid < int(TUNE['through_many_flame'] or 1):
                             paid += 1
                             self.add_flame(u, 1)
                 return
@@ -4395,8 +4426,9 @@ class Fight:
                 use(u, 'Petal Shield')
                 self.L(f'    {u.name}: Petal Shield, +{u.T} vigor to {len(near)} allies.')
                 return True
-        if u.has('Shield Wall') and 'Shield Wall' in u.loadout and R == 1 and not u.once['sw'] and pressed and u.F < self.guard_vs(u, t):
+        if u.has('Shield Wall') and 'Shield Wall' in u.loadout and R == 1 and not u.once['sw'] and pressed and u.F < self.guard_vs(u, t) and self.can_pay(u, 'Shield Wall'):
             u.once['sw'] = 1
+            self.pay(u, 'Shield Wall')
             for p in self.pcs:
                 if p.alive() and at_close(p, u):
                     p.def_until_turn += 2 if TUNE['iron_review'] else 1
@@ -4531,10 +4563,11 @@ class Fight:
             return True
         # Juggernaut
         if 'Collide' in u.loadout and at_close(u, t) and not t.mob and pressed and not struck and u.F < g \
-                and self.collision_behind(u, t, 1):
+                and self.collision_behind(u, t, 1) and self.can_pay(u, 'Collide'):
+            self.pay(u, 'Collide')
             use(u, 'Collide')
             self.L(f'    {u.name} collides with {t.name}.')
-            if self.push(u, t, 1, label='Collide') and u.has('Collide B'):
+            if self.push(u, t, 1, label='Collide') and u.has('Collide B') and not TUNE['flame_costs']:
                 self.add_flame(u, 2)
             return True
         # Shadeside Knife
