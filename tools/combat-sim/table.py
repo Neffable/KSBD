@@ -126,7 +126,7 @@ TUNE = dict(
     jugg_momentum_a=False,     # build: Momentum with its first talent (its damage bonus is +3, or the Tier if higher)
     jugg_push_always=False,    # tried: Unstoppable pushes whenever the Juggernaut can't Strike that foe
     edge_review=True,          # the December 2026 review of the four Edge Disciplines (before: False, the old text)
-    knight='bloodied',         # the Belligerent Knight: +2 damage on Strikes while 'bloodied', no rung 2 or 3 upgrade (before: 'flame', 2 Flame a hit, then 3 and 1 Halo)
+    knight='bloodied',         # the Belligerent Knight: +Tier damage on Strikes while 'bloodied', no rung 2 or 3 upgrade (before: 'flame', 2 Flame a hit, then 3 and 1 Halo)
     iron_review=True,          # the same review of the four Iron Disciplines (before: False, the old text)
     breath_review=True,        # the same review of the four Breath Disciplines (before: False, the old text)
     palm=True,                 # Medicine Palm rebuilt around the doctor's oath, December 2026 (before: False, the old text)
@@ -2603,7 +2603,7 @@ class Fight:
             notes.append('Battle Trance')
             use(a, 'Battle Trance (Halo)')
         if a.disc == 'Belligerent Knight' and a.bloodied() and TUNE['knight'] == 'bloodied':
-            d += 2
+            d += a.T
             notes.append('Fed by Wounds')
             use(a, 'Fed by Wounds')
         if a.has('Two Blows, One Breath') and a.press_target is t and a.press_hits:

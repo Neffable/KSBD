@@ -11,7 +11,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { FINE, HEX, Shape, corners, hash, shade, steps } from './shape';
+import { FINE, HEX, INK, Shape, corners, hash, shade, steps } from './shape';
 import { type Live, type Place, type Wall, type Zone, cuts, footOf, isLow, kindOf, props, surround, topOf } from './scenery';
 
 export type Unit = {
@@ -125,26 +125,34 @@ const BASES = { pc: '#2f8f9c', foe: '#a3301f' };
 
 type Piece = { unit: Unit; size: number; look: string; node: THREE.Group; ring: THREE.Mesh; stand: THREE.Mesh; from: THREE.Vector3; to: THREE.Vector3; start: number; ms: number; face: number; faceFrom: number; hop: number; held?: THREE.Vector3; lunge?: { x: number; z: number; start: number; ms: number; shake: boolean } };
 
-export type Options = { models?: Record<string, string>; base?: string; onLost: () => void; onFrame: (camera: boolean) => void };
+export type Options = { models?: Record<string, string>; base?: string; onLost: () => void; onFrame: (camera: boolean) => void;
+  /** Low graphics: no ink, shadows or smoothed edges, and no sharper than the screen's own size. */
+  plain?: boolean;
+  /** How sharp this device could keep up with last time, and who to tell when that changes. */
+  sharp?: number; onSharp?: (sharp: number) => void;
+};
+/** The coarsest picture a slow device gets, in dots to a pixel of the page. */
+const COARSE = 0.6;
 
-export function create({ models = MODELS, base = '', onLost, onFrame }: Options) {
+export function create({ models = MODELS, base = '', onLost, onFrame, plain = false, sharp: known = 2, onSharp }: Options) {
   const canvas = document.createElement('canvas');
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'low-power' });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !plain, powerPreference: 'low-power' });
   const small = Math.min(screen.width, screen.height) < 600;
-  let sharp = Math.min(devicePixelRatio, 2), last = 0, slow = 0;
+  let sharp = Math.min(devicePixelRatio, plain ? 1 : 2, Math.max(COARSE, known)), last = 0, slow = 0, running = false;
+  INK.visible = FINE.visible = !plain;
   renderer.setPixelRatio(sharp);
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = !plain;
   renderer.shadowMap.autoUpdate = false;
   canvas.setAttribute('aria-hidden', 'true');
   let lost = false;
-  canvas.addEventListener('webglcontextlost', ev => { ev.preventDefault(); lost = true; cancelAnimationFrame(raf); onLost(); });
+  canvas.addEventListener('webglcontextlost', ev => { ev.preventDefault(); if (lost) return; lost = true; cancelAnimationFrame(raf); onLost(); });
 
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(FOV, 1, 0.5, 110);
   scene.background = new THREE.Color('#0c090a');
   const sky = new THREE.HemisphereLight('#fff0dc', '#6a5560', 1.5);
   scene.add(sky);
   const sun = new THREE.DirectionalLight('#ffe9c8', 2.4);
-  sun.castShadow = true;
+  sun.castShadow = !plain;
   sun.shadow.mapSize.setScalar(small ? 1024 : 2048);
   sun.shadow.normalBias = 0.02;
   scene.add(sun, sun.target);
@@ -515,8 +523,9 @@ export function create({ models = MODELS, base = '', onLost, onFrame }: Options)
     const now = performance.now(), gap = now - last;
     last = now;
     // a device that can't keep up while things move gets a coarser picture
-    if (gap < 250) slow = gap > 45 ? slow + 1 : Math.max(0, slow - 1);
-    if (slow > 12 && sharp > 1) { slow = 0; sharp = Math.max(1, sharp * 0.75); renderer.setPixelRatio(sharp); }
+    // (a long gap counts only between frames that follow one another: otherwise nothing was moving)
+    if (gap < (running ? 1500 : 250)) slow = gap > 45 ? slow + 1 : Math.max(0, slow - 1);
+    if (slow > 12 && sharp > COARSE) { slow = 0; sharp = Math.max(COARSE, sharp * 0.75); renderer.setPixelRatio(sharp); onSharp?.(sharp); }
     if (glide) {
       const t = clamp((now - glide.start) / glide.ms, 0, 1), k = ease(t), a = glide.from, b = glide.to;
       (['x', 'z', 'dist', 'yaw', 'pitch'] as const).forEach(n => { cam[n] = a[n] + (b[n] - a[n]) * k; });
@@ -530,7 +539,8 @@ export function create({ models = MODELS, base = '', onLost, onFrame }: Options)
     renderer.render(scene, camera);
     onFrame(moved);
     moved = false;
-    if (busy || glide) raf = requestAnimationFrame(tick);
+    running = busy || !!glide;
+    if (running) raf = requestAnimationFrame(tick);
   }
 
   return {
@@ -544,6 +554,8 @@ export function create({ models = MODELS, base = '', onLost, onFrame }: Options)
       camera.aspect = w / h; camera.updateProjectionMatrix();
       moved = true; draw();
     },
+    /** Lets go of the graphics chip: this picture won't be drawn again. */
+    end() { lost = true; cancelAnimationFrame(raf); canvas.remove(); renderer.dispose(); renderer.forceContextLoss(); },
     /** What was under one spot of the screen moves to another. */
     drag(from: P2, to: P2) { look(slide(goal(), from, to), 0); },
     /** Closer (k > 1) or further, and round (turn, in radians), keeping what's at a spot of the screen there. */
