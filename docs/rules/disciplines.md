@@ -22,7 +22,7 @@ Every Discipline has the same parts, and the label on each part says when it wor
 - **Signature**: its biggest move, which you can use at Halo 6. The [turn slot](combat.md#turn-slots) it spends comes after the word.
 - **Will rider** (Art only): how the Discipline changes the Will die.
 
-Below those is a list of abilities to choose from (eight for most).
+Below those is a card for each ability you can choose (eight for most). The card's colour and first line show its type, the flame in the corner is what it costs in Flame, and its two talents and its mastery sit at the bottom.
 
 ??? note "Design note"
 
@@ -41,7 +41,7 @@ Below those is a list of abilities to choose from (eight for most).
 - **Rung 5 (Tier V):** one more ability, and you can start buying masteries.
 - Each ability has **two talents**, A and B. An ability comes without them, whether it was free or bought. You buy each talent separately, for **2 XP**, and you can have either, both or neither.
 - Each ability also has a **mastery**. The free one from rung 4 needs no talents. From Tier V you can buy others, for **6 XP** each. You need both of an ability's talents before you can buy its mastery, and there's no limit on how many you buy.
-- An active names the [turn slot](combat.md#turn-slots) it spends in its Type (*Active · Strike*); gambits are Strikes (all but Feint, which uses your Press) and interrupts use your interrupt. A Signature, and a core trait or Halo active you use rather than one that is always on, carries the tag in its label.
+- An active names the [turn slot](combat.md#turn-slots) it spends after its type (*Active · Strike*); gambits are Strikes (all but Feint, which uses your Press) and interrupts use your interrupt. A Signature, and a core trait or Halo active you use rather than one that is always on, carries the tag in its label.
 - More abilities from the list cost 3 XP each (see [Experience and trees](trees.md#experience-growing-between-tiers)). Actives and gambits take a loadout slot; passives and interrupts don't (you still use only one interrupt a round).
 
 ??? note "Design note"
