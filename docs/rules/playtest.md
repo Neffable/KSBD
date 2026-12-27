@@ -1258,6 +1258,8 @@ Party win rate with each Discipline in the Edge seat, over the Hard and Deadly f
 
 Other trims tried, all with Talent B (1,000 each): the others take damage equal to your Tier, 77%; they take half your damage bonus, 77%; Armor reduces it, 79%; it costs 1 Flame, 78%; *One Cut* gives +1 instead of +Tier, 78%, but 70% for a Cutter without *Through Many*. `TUNE=through_many=line,through_many_max=2` plays two foes, and `through_many_dmg` and `through_many_cost` play the others.
 
+**Through Many costs Flame** (December 2026). It costs 1 Flame on top of the wager. Its talents and mastery stay the same. The win rates above are from before this cost, and will be measured again once the other changes to the abilities are in. `TUNE=through_many_cost=0` goes back.
+
 **Lunge and Footwork** (December 2026). *Lunge* is now a Sprint and a Strike as one action. It was a Strike that reached Short. The Duellist goes from 72% to 73% of the Hard and Deadly fights (600 each), with either talent. Its mastery lets you Lunge again whenever the Strike drops the foe, with no limit but Flame, and that doesn't change the win rate. In the four Hard and Deadly fights at Tiers IV and V, at most 6 turns in 100 with a *Lunge* reached a second one. Against ten weak foes or groups at Tier V it was 37 in 100, and against sixteen it was 29, four of them with a third. A mob counts as one foe, so the chain only goes on once its last body falls or it routs. *Next Challenger* and its Flame were in those tests. *Footwork* loses its second band of movement and its pass through difficult features. The mock fights don't use it. `TUNE=lunge=reach` goes back to the old *Lunge*.
 
 **Hidden Reserve's mastery** (December 2026). It used to add your Tier to one clash a fight. Now a foe that clashes with your hidden wager and loses takes a crit, every time. The simulated Duellist doesn't have *Hidden Reserve*, so there's no win rate for it.
@@ -1919,13 +1921,17 @@ A Feint used to take your Strike for the turn, so on your own you could open a f
 | *Fed by Wounds* | 2 Flame when a Strike damages you, 3 Flame and 1 Halo from rung 2 | +Tier damage on your Strikes while you're bloodied |
 | *Battle Trance* | +2 damage, then +3 from rung 3 and +1 more with a Wound | +2 damage, at every Tier |
 | *Heaven-Reaching Blow* | Dazed every foe of a lower Tier if it defeated its target | Only the Strike |
-| *Blood for Blood*, talent B | +1 damage while bloodied | You can't be knocked Prone while bloodied |
+| *Blood for Blood*, talent A | +1 Defense while bloodied | +1 Guard while bloodied |
+| *Blood for Blood*, talent B | +1 damage while bloodied | You can't be Prone while bloodied |
 | *Bloody Charge* | Rush, then Strike the same foe with +1 damage, wagering your Tier + 2 at most unless bloodied | Take your Tier in damage, then move up to one band and Strike for that much extra |
 | *Bloody Charge*, talent A | The Rush moves one extra band | Move up to two bands |
 | *Bloody Charge*, talent B | +2 damage if you're bloodied | +1 boon on the Strike if you're bloodied |
 | *Roar* | 1 Flame, foes within Short. Talent A: no Flame. Talent B: allies within Short gain 1 vigor each. Mastery: foes of a lower Tier are also Dazed | 2 Flame, foes at Close. Talent A: 1 Flame. Talent B: foes within Short. Mastery: foes affected also have −1 Guard |
 | *Grit Teeth* | 1 Flame, none with talent A | 2 Flame, 1 with talent A |
-| *Headlong* | Withdraw never costs you an action. Talent A: foes must spend 2 actions to Withdraw from you | The two have changed places |
+| *Belligerent Oath* | 1 Flame, or none with a talent. +2 damage on Strikes against the named foe. Mastery: it's Vulnerable | 2 Flame, or 1 with talent A. The same +2, and −1 damage on Strikes against other foes. Mastery: it's Vulnerable to you |
+| *Shrug It Off* | Once a fight, end a status on yourself at the start of your turn | When you become bloodied, end every status on yourself |
+| *Headlong* | Withdraw never costs you an action. Talent A: foes must spend 2 actions to Withdraw from you | Once a round, follow a foe at Close that moves away |
+| *Knight's Fury*, mastery | A Strike after the two Presses, in the same action | Three Presses instead of two while bloodied |
 
 The win rates haven't been measured yet, because more changes are coming. Every result on this page with a Belligerent Knight in the party is from before this. `TUNE=knight=flame,charge=rush` in `table.py` plays the old rules.
 

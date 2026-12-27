@@ -172,7 +172,7 @@ TUNE = dict(
     riposte='free',            # Riposte answers only the challenged foe and takes no interrupt (before: 'old', an interrupt, any foe from Tier III; 'challenged': an interrupt, only the challenged foe)
     through_many_max=1,        # Through Many: how many other foes the cut goes on into (before, and with Talent A now: 2)
     through_many_dmg='bonus',  # and what each of them takes (tried: 'tier', 'half' the damage bonus, 'armor': the damage bonus less their Armor)
-    through_many_cost=0,       # and the Flame it costs on top of the wager (tried: 1)
+    through_many_cost=1,       # and the Flame it costs on top of the wager (before: 0)
     through_many_flame='',     # build: Through Many's Talent B, giving at most this much Flame a use ('1': the text now; '2': before; '': without the talent)
     through_many='',           # build: the Cutter takes Through Many in place of Parting Cut, with the text now ('line': also foes in a line within reach) or before ('edge', only the same band; 'auto', the others are hit without a check; 'split')
     slip_cost='2/1',           # Flame Slip Away costs, without and with its Talent B (before: '1/0')
@@ -372,7 +372,7 @@ class U:
             d += 2
         if self.has('Read the Weave'):
             d += 1
-        if self.has('Blood for Blood A') and self.bloodied():
+        if self.has('Blood for Blood A') and self.bloodied() and TUNE['knight'] == 'flame':
             d += 1
         if self.quickened:
             d += 1
@@ -1268,6 +1268,8 @@ class Fight:
             g = max(g, min(t.G, t.T if fl == 'tier' else fl))
         if t.mob:
             g = t.G
+        if t.has('Blood for Blood A') and t.bloodied() and TUNE['knight'] != 'flame':
+            g += 1
         if a.has('Tenets') and t.guilty:
             g -= 2
         if TUNE['quarry'] == 'guard' and TUNE['beast'] != 'map' and a.disc == 'The Hunter' and a.quarry is t:
@@ -1373,6 +1375,8 @@ class Fight:
                 self.L(f'      {s} soaked by vigor.')
         was_bloodied = t.bloodied()
         t.HP -= d
+        if t.has('Blood for Blood B') and t.bloodied() and TUNE['knight'] == 'bloodied':
+            t.st.pop('Prone', None)
         self.L(f'      {t.name} takes {d} ({max(0, t.HP)}/{t.maxHP} HP).')
         if t.HP <= 0:
             if t.side == 'pc' and not t.scar and self.R['scar']:
@@ -1472,15 +1476,15 @@ class Fight:
             t.sig_ready = True
 
     # --- attacks
-    # what the Flame costs added on 27 December 2026 ask of a character: 1, or nothing with the talent that takes it off (Slip Away: slip_cost; Grit Teeth: 2, or 1)
-    FLAME_TALENT = {'Grit Teeth': 'A', 'Belligerent Oath': 'B', 'Plant the Staff': 'B', 'Shield Wall': 'B', 'Collide': 'B',
+    # what the Flame costs added on 27 December 2026 ask of a character: 1, or nothing with the talent that takes it off (Slip Away: slip_cost; Grit Teeth and Belligerent Oath: 2, or 1)
+    FLAME_TALENT = {'Grit Teeth': 'A', 'Belligerent Oath': 'A', 'Plant the Staff': 'B', 'Shield Wall': 'B', 'Collide': 'B',
                     'Trample': 'B', 'Brace': 'B', 'Slip Away': 'B', 'Harry': 'A', 'Shelter in Light': 'A', 'Drunken Stagger': 'A', 'Swat Flies': 'B'}
 
     def new_cost(self, u, name):
         cheap = u.has(f'{name} {self.FLAME_TALENT[name]}')
         if name == 'Slip Away' and TUNE['flame_costs']:
             return int(TUNE['slip_cost'].split('/')[cheap])
-        if name == 'Grit Teeth' and TUNE['flame_costs'] and TUNE['knight'] != 'flame':
+        if name in ('Grit Teeth', 'Belligerent Oath') and TUNE['flame_costs'] and TUNE['knight'] != 'flame':
             return 1 if cheap else 2
         return int(TUNE['flame_costs'] and not cheap)
 
@@ -2610,6 +2614,8 @@ class Fight:
             d += 2
         if a.oath is t:
             d += 2
+        elif a.oath is not None and a.oath.alive() and TUNE['knight'] != 'flame':
+            d -= 1
         # Hunter
         if a.has('Quarry') and a.quarry is t:
             d += (1 if a.has('Deep Mark') else 0) if TUNE['edge_picks'] else 2 if a.T >= 2 else 1
@@ -4153,7 +4159,7 @@ class Fight:
                         self.strike(u, o, wager=w, label='Through Many', single=False, area=True, split=len(near) + 1)
                     u.F -= w
                     return
-            elif near and u.F > int(TUNE['through_many_cost']):
+            elif near and u.F - int(TUNE['through_many_cost']) >= (1 if ex else g):
                 use(u, 'Through Many')
                 u.F -= int(TUNE['through_many_cost'])
                 u.cut_roll = None

@@ -22,7 +22,7 @@ Every Discipline has the same parts, and the label on each part says when it wor
 - **Signature**: its biggest move, which you can use at Halo 6. The [turn slot](combat.md#turn-slots) it spends comes after the word.
 - **Will rider** (Art only): how the Discipline changes the Will die.
 
-Below those is a card for each ability you can choose (eight for most). The card's colour and first line show its type, the flame in the corner is what it costs in Flame, and its two talents and its mastery sit at the bottom.
+Below those is a card for each ability you can choose (eight for most). The card's colour and first line show its type, the flame in the corner is what it costs in Flame (for a Strike, on top of the wager), and its two talents and its mastery sit at the bottom.
 
 ??? note "Design note"
 
@@ -70,11 +70,11 @@ A front-line brawler who grows stronger as they bleed.
 | **Bloody Charge** | Active · Strike | Take damage equal to your Tier, ignoring Armor. Then move up to one band toward a foe and Strike it for that much extra damage. | Move up to two bands instead | +1 boon on the Strike if you're bloodied | The Strike also pushes the target one band |
 | **Roar** | Active · Action (2 Flame) | Every foe at Close gains Hatred of you. | Roar costs 1 Flame | Roar reaches foes within Short | Foes affected also have −1 Guard |
 | **Grit Teeth** | Interrupt (2 Flame) | When hit, reduce the damage by your Tier + 2. | Grit Teeth costs 1 Flame | You also clear one status from yourself | Halve the damage instead, if that takes off more |
-| **Blood for Blood** | Passive | While bloodied, +1 to hit. | You also get +1 Defense while bloodied | You can't be knocked Prone while bloodied | Each bonus becomes +2 |
-| **Belligerent Oath** | Active · Action (1 Flame) | Name a foe: your Strikes against it get +2 damage until it falls. | Once a fight, move the oath to a new foe at no cost | Belligerent Oath costs no Flame | The named foe is also Vulnerable while the oath lasts |
-| **Shrug It Off** | Passive | Once a fight, end a status on yourself at the start of your turn. | Use it twice a fight | That status can't be put on you again until the end of the next round | You also can't be Dazed |
-| **Headlong** | Passive | Foes must spend 2 actions to Withdraw from you. | Withdraw never costs you an action | Your free move covers two bands when it takes you toward a foe | You can't be made Immobile |
-| **Knight's Fury** | Active · Press | Make two Presses against one foe. | The two Presses can target different foes | The second Press lowers Guard by 1 more | After the two Presses, make a Strike as part of the same action |
+| **Blood for Blood** | Passive | While bloodied, +1 to hit. | You also get +1 Guard while bloodied | You can't be Prone while bloodied | Each bonus becomes +2 |
+| **Belligerent Oath** | Active · Action (2 Flame) | Name a foe: until it falls, your Strikes against it get +2 damage, and your Strikes against other foes get −1 damage. | Belligerent Oath costs 1 Flame | Once a fight, move the oath to a new foe at no cost | The named foe is also Vulnerable to you while the oath lasts |
+| **Shrug It Off** | Passive | When you become bloodied, end every status on yourself. | You also gain vigor equal to your Tier | Those statuses can't be put on you again until the end of the next round | You can't be Dazed or Stunned while bloodied |
+| **Headlong** | Passive | Once a round, when a foe at Close to you moves away, you can move with it and stay at Close. | Your next Strike against that foe gets +1 boon | You can also follow a foe that teleports, up to two bands | When you catch up with a foe this way, Press it for free |
+| **Knight's Fury** | Active · Press | Make two Presses against one foe. | The two Presses can target different foes | The second Press lowers Guard by 1 more | While you're bloodied, make three Presses instead |
 
 ### Wall of Throne
 
@@ -155,7 +155,7 @@ A hard-hitting swordsman.
 | **Sever** | Active · Free (3 Flame) | End one status or other ongoing effect on yourself. | Sever costs 2 Flame | That effect can't be put on you again until the end of the next round | It ends every ongoing effect on you that you choose |
 | **Still Mind** | Passive | Once a round, when you would be Dazed, Pacified or given Hatred, you can ignore that one effect. | Use it twice a round | Add Stunned to Still Mind | Gain immunity to one of these, chosen when you take this mastery |
 | **Cut the Arrow** | Interrupt | Turn a ranged attack or missile into a miss on a d6 roll of 4–6. | It works on a roll of 3–6 | It also works against Words of power and other Art attacks | Once a round it works without a roll |
-| **Through Many** | Active · Strike | Strike one foe. If it hits, one other foe in the same band or in a line within range takes damage equal to your damage bonus, if the same roll also meets its Defense. Armor doesn't reduce it. | Hit one more foe | The other foes take 1 more damage | The other foes take the same damage as the first |
+| **Through Many** | Active · Strike (1 Flame) | Strike one foe. If it hits, one other foe in the same band or in a line within range takes damage equal to your damage bonus, if the same roll also meets its Defense. Armor doesn't reduce it. | Hit one more foe | The other foes take 1 more damage | The other foes take the same damage as the first |
 | **Edge Sense** | Passive | +1 Defense against edged weapons. | +2 Defense against edged weapons instead | Crits from edged weapons count as normal hits | Edged weapons can't touch you on a d6 roll of 6 |
 
 ### Shadeside Knife
