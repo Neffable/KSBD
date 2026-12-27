@@ -24,6 +24,10 @@ jobs:
           python-version: "3.13"
       - run: pip install -r requirements.txt
       - run: mkdocs build --strict
+      # smaller scripts and styles. If this can't be done the site goes out as it is
+      - run: npm ci && node shrink.js ../../site
+        working-directory: tools/shrink-site
+        continue-on-error: true
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site

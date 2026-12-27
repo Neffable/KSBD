@@ -26,7 +26,7 @@
 </head>
 <body class="kpa-page">
   {#- the title screen links to the character builder and the backup page if the site has them -#}
-  <div id="ksbd-play" data-app="{{ base_url }}/"{% for f in pages if f.src_uri == "app/creator.md" %} data-creator="creator/"{% endfor %}{% for f in pages if f.src_uri == "app/backup.md" %} data-backup="backup/"{% endfor %}></div>
+  <div id="ksbd-play" data-app="{{ base_url }}/"{% for f in pages if f.src_uri == "app/creator.md" %} data-creator="creator/"{% endfor %}{% for f in pages if f.src_uri == "app/backup.md" %} data-backup="backup/"{% endfor %}><p class="kpa-boot" role="status">Loading…</p></div>
   <noscript><p>The fight player needs JavaScript.</p></noscript>
   {#- the title screen's Wheel; play-game.js puts it behind the menu -#}
   <template id="kg-wheel">{% include "partials/hero-wheel.svg" %}</template>
@@ -45,5 +45,12 @@
   <script src="{{ base_url }}/assets/play-together.js"></script>
   <script src="{{ base_url }}/assets/play.js"></script>
   <script src="{{ base_url }}/assets/play-tutorial.js"></script>
+  {#- keeps the app's files on the device (sw.js), so it opens fast on a slow connection. Not on a
+      local preview, which should always show the latest: a test sets KSBD_KEEP -#}
+  <script>
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || window.KSBD_KEEP)) window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js").catch(function () { /* it only opens slower */ });
+    });
+  </script>
 </body>
 </html>

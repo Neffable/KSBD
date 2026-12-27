@@ -1101,3 +1101,8 @@ html.kp-arlock, html.kp-arlock body { overflow: hidden; }
 /* between turns the panel stays up to read: who is acting is pinned over it */
 #ksbd-play .kp-readnow { position: sticky; top: 0; z-index: 3; margin: 0 0 0.4rem; padding: 0.3rem 0.5rem; border-radius: 6px; background: #2a2222; color: #f1e6d2; font-size: 0.8rem; }
 #ksbd-play .kp-reading .kp-btn.kp-tile:not(.kp-off):hover { transform: none; }
+
+/* ---- Low graphics (LOW in play.js): nothing glows, pulses or drifts by itself, and what
+   those marks say is still there, standing still */
+html.kp-plain #ksbd-play :is(.kp-amb, .kp-ready, .kp-av, .kp-pp-ready, .kp-tut-hi, .kx-wheel-turn), html.kp-plain #ksbd-play .kp-dmap .kp-col::before, html.kp-plain #ksbd-play .kp-dmap .kp-col::after, html.kp-plain .kp-fx-aim { animation: none !important; }
+html.kp-plain #ksbd-play .kg-menu { -webkit-backdrop-filter: none; backdrop-filter: none; }
