@@ -293,7 +293,7 @@ ATK_OK = {"weight", "fist", "flat", "halo6", "take", "kind", "tp", "n", "close",
           "sprintIn", "farBoon",  # Lunge
           "chargeIn", "bleed",  # Bloody Charge
           "anyDir"}  # Drive the Prey
-FOE_OK = {"x", "r", "st", "push", "pull", "hatred", "dmg", "need", "hazDmg", "noInt", "at", "rng", "pierce", "curse", "hazx2", "opt",
+FOE_OK = {"x", "r", "st", "push", "pull", "hatred", "hateGuard", "dmg", "need", "hazDmg", "noInt", "at", "rng", "pierce", "curse", "hazx2", "opt",
           "turns", "drain", "if", "pre", "law", "learn", "contest", "brk", "term", "out", "sunder", "dust", "cow", "unbind",
           "unhide", "turncoat", "puppet", "clearDebt", "path", "perFoe"}
 COND_OK = {"declared", "bloodied", "tBloodied", "higher", "lower", "mob", "noArmor", "still", "moved2", "concealed",

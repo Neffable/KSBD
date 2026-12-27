@@ -1040,7 +1040,7 @@ TALENTS = {
         "The Strike also pushes the target one band": [P("push", n=1, on="strike", only="Bloody Charge")]},
     "Roar": {
         "Roar reaches foes within Short": [frider("Roar", on="foes", set={"r": 1})],
-        "Roar reaches foes within Medium": [frider("Roar", on="foes", set={"r": 2})]},
+        "Foes affected also have -1 Guard": [frider("Roar", on="foes", set={"hateGuard": 1})]},
     "Grit Teeth": {
         "You also clear one status from yourself": [irider("Grit Teeth", do=[dict(e="clearSelf")])],
         "Halve the damage instead, if that takes off more": [irider("Grit Teeth", setDo={"cut": {"orHalf": 1}})]},

@@ -41,11 +41,20 @@ function tests({ X, mk, diff }) {
     const r = [f([N], 5, 'Bloody Charge') - f([], 5, 'Bloody Charge'), f([N], 0, 'Bloody Charge') - f([], 0, 'Bloody Charge'), f([N], 5, 'Strike') - f([], 5, 'Strike')];
     return '' + r === '1,0,0' || r;
   };
-  T['Roar: 2 Flame, or 1 with the talent; Close, Short, then Medium'] = async () => {
-    const A = 'Roar costs 1 Flame', B = 'Roar reaches foes within Short', M = 'Roar reaches foes within Medium', out = [];
-    for (const [tal, at] of [[[], 0], [[], 1], [[B], 1], [[B], 2], [[M], 2], [[B, M], 2], [[B, M], 3]]) { const c = mk({ lo: ['Roar'], F: 4, at, tal: { Roar: tal } }); await c.run('Roar'); out.push(+!!c.S(c.f, 'Hatred')); }
+  T['Roar: 2 Flame, or 1 with the talent; Close, or Short with the other'] = async () => {
+    const A = 'Roar costs 1 Flame', B = 'Roar reaches foes within Short', out = [];
+    for (const [tal, at] of [[[], 0], [[], 1], [[B], 1], [[B], 2]]) { const c = mk({ lo: ['Roar'], F: 4, at, tal: { Roar: tal } }); await c.run('Roar'); out.push(+!!c.S(c.f, 'Hatred')); }
     for (const [tal, F] of [[[], 4], [[A], 4], [[], 1], [[A], 1]]) { const c = mk({ lo: ['Roar'], F, tal: { Roar: tal } }); await c.run('Roar'); out.push(+!!c.S(c.f, 'Hatred') + ':' + c.u.F); }
-    return '' + out === '1,0,1,0,1,1,0,1:2,1:3,0:1,1:0' || out;
+    return '' + out === '1,0,1,0,1:2,1:3,0:1,1:0' || out;
+  };
+  T['Roar: the mastery takes 1 Guard while the Hatred lasts, once however often you Roar'] = async () => {
+    const M = 'Foes affected also have \u22121 Guard', out = [];
+    for (const tal of [[], [M]]) {
+      const c = mk({ lo: ['Roar'], F: 8, tal: { Roar: tal } }), g = c.f.guard, d = () => out.push(X.guardOf(c.f, c.u) - g);
+      await c.run('Roar'); d(); c.G.turn.used = {}; c.G.turn.acts = 2; await c.run('Roar'); d(); out.push(c.u.F);
+      X.clearStatus(c.f, 'Hatred'); d();
+    }
+    return '' + out === '0,0,4,0,-1,-1,4,0' || out;
   };
   T['Headlong: foes pay 2 to Withdraw, and leaving is free with the talent'] = async () => {
     const f = (abil, tal) => { const c = mk({ abil, tal: { Headlong: tal } }); return [X.gtag(c.u, 'sticky'), X.gflag(c.u, 'freeWithdraw')].map(x => +!!x).join(''); }, r = [f(['Headlong'], []), f(['Headlong'], ['Withdraw never costs you an action']), f([], [])];
@@ -67,7 +76,7 @@ function tests({ X, mk, diff }) {
     localStorage[R] = JSON.stringify({ old: { name: 'Old', path: 'Iron', pathArmor: 1, disc: 'Belligerent Knight', tier: 2, Def: 8, HP: 16, armor: 0, guard: 3, edge: 1, form: '', abil: ['Grit Teeth'], loadout: [],
       sig: 'Heaven-Reaching Blow', sigSlot: 'Strike', sigText: 'Strike any foe in sight, ignoring Guard and Armor. If it defeats them, every foe of a lower Tier is Dazed.',
       plan: { actions: [], watch: [{ name: 'Grit Teeth', text: 'When hit, reduce the damage by your Tier + 2. The hit still counts for Fed by Wounds, even if you reduce it to nothing. You also clear one status from yourself.' }], always: [{ name: 'Fed by Wounds', text: 'When a Strike damages you, gain 2 Flame. Gain 3 Flame instead, and 1 Halo.' }, { name: 'Fed by Wounds', text: "While you're bloodied, your Strikes get +2 damage." }].concat(
-        ['', ' Talent: Foes must spend 2 actions to Withdraw from you.', ' Talent: Your free move covers two bands when it takes you toward a foe.'].map(x => ({ name: 'Headlong', text: 'Withdraw never costs you an action.' + x })), { name: 'Bloody Charge', text: "As one action, Rush one band toward a foe, with no Press, and Strike it. Before the Strike, you take damage equal to your Tier (Armor doesn't reduce it), and the Strike deals that much extra. Talent: Move up to two bands toward the foe instead of Rushing, so you aren't Overextended." }, { name: 'Bloody Charge', text: "Rush, then Strike the same foe with +1 damage. The Strike's wager can't exceed your Tier + 2, unless you're bloodied. Talents: The Rush moves one extra band; +1 boon on the Strike if you're bloodied." }, { name: 'Roar', text: 'Every foe within Short gains Hatred of you. Talent: Allies within Short gain 1 vigor each.' }, { name: 'Roar', text: 'Every foe within Short gains Hatred of you. Talent: Roar reaches foes within Medium. Foes of a lower Tier are also Dazed.' }, { name: 'Roar', text: 'Every foe at Close gains Hatred of you. Roar reaches foes within Medium.' }) } } });
+        ['', ' Talent: Foes must spend 2 actions to Withdraw from you.', ' Talent: Your free move covers two bands when it takes you toward a foe.'].map(x => ({ name: 'Headlong', text: 'Withdraw never costs you an action.' + x })), { name: 'Bloody Charge', text: "As one action, Rush one band toward a foe, with no Press, and Strike it. Before the Strike, you take damage equal to your Tier (Armor doesn't reduce it), and the Strike deals that much extra. Talent: Move up to two bands toward the foe instead of Rushing, so you aren't Overextended." }, { name: 'Bloody Charge', text: "Rush, then Strike the same foe with +1 damage. The Strike's wager can't exceed your Tier + 2, unless you're bloodied. Talents: The Rush moves one extra band; +1 boon on the Strike if you're bloodied." }, { name: 'Roar', text: 'Every foe within Short gains Hatred of you. Talent: Allies within Short gain 1 vigor each.' }, { name: 'Roar', text: 'Every foe within Short gains Hatred of you. Talent: Roar reaches foes within Medium. Foes of a lower Tier are also Dazed.' }, { name: 'Roar', text: 'Every foe at Close gains Hatred of you. Foes affected also have −1 Guard.' }) } } });
     try {
       K.setup({ party: { 'c:old': 'ai' }, enc: 'bridge', ask: false, speed: 0, tier: 0 });
       const h = K.heroes['c:old'], got = [h.sigText, h.plan.watch[0].text, h.plan.always[0].text].concat(h.plan.always.slice(1).map(x => x.text));
@@ -75,7 +84,7 @@ function tests({ X, mk, diff }) {
         'Foes must spend 2 actions to Withdraw from you.', 'Foes must spend 2 actions to Withdraw from you. Talent: Withdraw never costs you an action.', 'Foes must spend 2 actions to Withdraw from you. Talent: Your free move covers two bands when it takes you toward a foe.',
         "Take damage equal to your Tier, ignoring Armor. Then move up to one band toward a foe and Strike it for that much extra damage. Talent: Move up to two bands instead.",
         "Take damage equal to your Tier, ignoring Armor. Then move up to one band toward a foe and Strike it for that much extra damage. Talents: Move up to two bands instead; +1 boon on the Strike if you're bloodied.",
-        'Every foe at Close gains Hatred of you. Talent: Roar reaches foes within Short.', 'Every foe at Close gains Hatred of you. Talent: Roar reaches foes within Short. Roar reaches foes within Medium.', 'Every foe at Close gains Hatred of you. Roar reaches foes within Medium.']) || got;
+        'Every foe at Close gains Hatred of you. Talent: Roar reaches foes within Short.', 'Every foe at Close gains Hatred of you. Talent: Roar reaches foes within Short. Foes affected also have −1 Guard.', 'Every foe at Close gains Hatred of you. Foes affected also have −1 Guard.']) || got;
     } finally { if (was === undefined) delete localStorage[R]; else localStorage[R] = was; }
   };
   T['Shrug It Off'] = async () => { const c = mk({ abil: ['Shrug It Off'] }); c.X.setStatus(c.u, 'Weakened', 3, c.f); c.X.startTurn(c.u); const a = !c.S(c.u, 'Weakened'); c.X.setStatus(c.u, 'Weakened', 3, c.f); c.X.startTurn(c.u); return a && c.S(c.u, 'Weakened'); };
