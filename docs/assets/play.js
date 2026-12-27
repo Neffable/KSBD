@@ -422,7 +422,7 @@
     "Draw and Cut": "Press and Strike as a single action; the Strike's wager can't exceed your Tier + 2. Your blade is out after that: spend an action to sheathe it before you use this again.",
     "Sheathe": "Put your blade back in its sheath, so you can use Draw and Cut again.",
     "Parting Cut": "Interrupt. When a foe Withdraws from Close, Strike it.",
-    "One Cut": "Your first Strike each round gets +Tier damage.",
+    "One Cut": "Your first Strike each round gets +1 damage.",
     "Clean Line": "When you Press a foe, you gain a stack of The Line against it. Stacks last from turn to turn, but Pressing a different foe loses them and starts you over at 1. Your next Bladed Strike against that foe deals +1 damage for each stack. Then you lose them all, hit or miss.",
     "Edge of Intent": "A Declared Strike ignores 1 more Armor.",
     "Half-Step": "After a Press, move one band for free. The move ignores Withdraw, and no interrupt can answer it.",
@@ -4651,7 +4651,7 @@
     else if (r.crit) { dmg += a.T; notes.push("crit +" + a.T); }
     if (a.gnext && a.gnext.id === t.id) { dmg += a.gnext.n; notes.push(a.gnext.why + " +" + a.gnext.n); a.gnext = null; }
     if (o.declared) { dmg += a.T; notes.push("Declared +" + a.T); }
-    if (oneCut(a) || o.label === "Final Slash") { dmg += a.T; notes.push("One Cut +" + a.T); }
+    if (oneCut(a) || o.label === "Final Slash") { dmg += 1; notes.push("One Cut +1"); }
     if (finishing(a, t)) { dmg += 2; notes.push("Finishing Blow +2"); }
     if (fedByWounds(a)) { dmg += a.T; notes.push("Fed by Wounds +" + a.T); }
     if (a.borrowed) { dmg += a.borrowed.n; notes.push((a.borrowed.why || "Borrowed Strength") + " +" + a.borrowed.n); a.borrowed = null; }
@@ -7074,7 +7074,7 @@
     o = o || {};
     if (o.gen && o.gen.bleed && !o.bled) return asBled(u, o.gen, function () { return wagerChoices(u, t, min, max, Object.assign({}, o, { bled: 1 })); });
     var dark = darkArm(t), arm = o.ignoreArmor || dark ? 0 : Math.max(0, armorOf(t) - (u.pierce || 0) - (u.form === "First Cut" ? 1 : 0)), out = [];
-    var base = u.edge + (u.nextEdge || 0) + (u.kind === "mob" && u.bodies >= 3 ? Math.floor(u.bodies / 3) : 0) + (oneCut(u) || o.slash ? u.T : 0) + (o.slash ? u.T : 0) + finishing(u, t) + fedByWounds(u) + lineOn(u, t) + (o.will || 0);
+    var base = u.edge + (u.nextEdge || 0) + (u.kind === "mob" && u.bodies >= 3 ? Math.floor(u.bodies / 3) : 0) + (oneCut(u) || o.slash ? 1 : 0) + (o.slash ? u.T : 0) + finishing(u, t) + fedByWounds(u) + lineOn(u, t) + (o.will || 0);
     var ga = o.gen || {};
     if (ga.edge && ga.edge !== "W") base += gv(ga.edge, u);
     if (ga.edgeFrom) base += (ga.edgeFrom === "Guard" ? u.guard : u.halo || 0) - u.edge;

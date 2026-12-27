@@ -1202,7 +1202,7 @@ At range it now happens at least four times as often. The rest depends on the pa
 
 Ethan's rules for a Discipline's base benefit (December 2026): it's passive, and it never improves by itself. What improves it is an ability you can pick from rung 2. Edge is the first Path to follow them:
 
-- **Cutter.** *One Cut* gives +Tier damage on your first Strike each round. It gave that on your first Strike each fight, and from rung 2 also after each foe fell.
+- **Cutter.** *One Cut* gives +Tier damage on your first Strike each round (now +1, see [Edge abilities](#edge-abilities)). It gave that on your first Strike each fight, and from rung 2 also after each foe fell.
 - **Shadeside Knife.** *Finishing Blow* gives +2 damage against a foe at half HP or less, seen or not. It dropped a foe that couldn't see you. *Shade-Step* is now an ability to pick.
 - **Duellist.** *Challenge* no longer curses the foe's attacks on others. Its upgrade is the ability *Next Challenger* (first from rung 2, now from Tier I).
 - **The Hunter.** The *Shadow School* is the base benefit. The Quarry is still marked, but the mark gives no bonus. *Deep Mark* (+1 damage against it) and *Next Trail* (a free new mark) are rung-2 abilities.
@@ -1310,7 +1310,7 @@ The mock fights have no Concealment except the smoke. They also used to let a he
 
 **Smokeless Dark and Backstab** (December 2026). For the Knife at Halo 3, any hex with a foe in it now has Concealment, and the free *Hide* is gone. *Backstab*'s first talent stops the foe using interrupts against it, so it can't clash, where it used to ignore Armor. Its second keeps you Concealed only if the Strike drops the foe. The Knife wins 75% of the Hard and Deadly fights, level with the text before (600 each). The mock Knife also plays better now, for both: when it's Concealed with the Flame for a *Backstab*, it stabs before it Presses, because a Press ends Concealed. That's worth about a point. Hiding costs an action again, so it takes the place of a Press, and that trade comes out even: a Knife who never Hides wins 75% too. The mock fights don't play *Shade-Step*, which can now land with a foe. `TUNE=smokeless=bomb,backstab=armor` goes back, and `TUNE=knife_hides=6` never Hides.
 
-`TUNE=one_cut=fight,knife=drop,challenge_curse=True,edge_picks=False,duel=old` goes back to the old text, and `TUNE=one_cut=round_one` tries +1 each round.
+`TUNE=one_cut=fight,knife=drop,challenge_curse=True,edge_picks=False,duel=old` goes back to the old text. `TUNE=one_cut=round` gives *One Cut* +Tier each round, as it did until its fixed +1.
 
 **The Hunter, rebuilt** (December 2026). It's now a trapper with a beast. *Quarry* lowers one foe's Guard by 2 against your Strikes, in place of a Shadow School. *Who Hunts Who?* curses that foe's Strikes against you, and *Nowhere Left* pins it. *Trap*, *Prepared Ground* and *Drive the Prey* are new or rewritten, and *Go for the Throat*, *Harry* and *Bring It Down* belong to the beast. *Second School*, *Killing Ground*, *Track*, *Pack*, *Unseen Blade* and *Hunter's Patience* are gone. The Hunter wins 77% of the Hard and Deadly fights, where the text before won 85% (600 each). Eight other choices of abilities and masteries won 74% to 77%, and so did traps that only catch half the foes they should. *Prepared Ground*'s mastery with *Drive the Prey* won 76%. A Tier V Hunter who also buys the masteries of *Trap*, *Drive the Prey* and *Go for the Throat* wins 83% of the Tier V fights, against 80% with one mastery. The mock fights use one line of bands, so a trap is harder to walk around there than on a map. `TUNE=beast=True,traps=False` goes back to *Unseen Blade* and *Hunter's Patience*, and `quarry=`, `hunter_sig=empty`, `beast=False` and `who_hunts=False` go back further.
 
@@ -1324,7 +1324,7 @@ The mock fights have no Concealment except the smoke. They also used to let a he
 
 With *Snarl*'s Talent B and its mastery, the Hunter wins 72% of the Hard and Deadly fights (600 each), and five other builds with that mastery won 70% to 73%. *Deadly Trap*'s mastery in its place won 71%. Without Talent B or *Snarl*'s mastery, eight builds won 63% to 70%. The Hunter does best with a *Beast Press* and their own Strike each turn. A *Beast Strike* takes the action either of those needs, so using it whenever the Hunter was out of reach won no more. *Bring It Down* only paid off with Talent A, to open a foe up for allies who couldn't meet its Guard. `TUNE=beast_press=free`, `beast_when`, `beast_first` and `bring_down` change how the beast is used.
 
-**Edge abilities worth about the same** (December 2026). Ethan wants the abilities of a Discipline to be worth roughly the same, so no single pick decides how well it does. Each ability was tried as the only one a character takes, with one talent, over the Hard and Deadly fights (800 each). Most add 0.5 to 2.5 points to the party's win rate. *Snarl* and *Read the Line* added over 3, and the two traps added nothing, because setting one cost the action a Press needs. So:
+<a id="edge-abilities"></a>**Edge abilities worth about the same** (December 2026). Ethan wants the abilities of a Discipline to be worth roughly the same, so no single pick decides how well it does. Each ability was tried as the only one a character takes, with one talent, over the Hard and Deadly fights (800 each). Most add 0.5 to 2.5 points to the party's win rate. *Snarl* and *Read the Line* added over 3, and the two traps added nothing, because setting one cost the action a Press needs. So:
 
 - **Read the Line** gives +2 to hit, where it gave a boon.
 - **Snarl**'s second talent stops the foe's interrupts for the rest of the turn, where it lasted until your next turn.
@@ -1350,6 +1350,16 @@ Luck can move each of these by about 0.8. The four Disciplines, with every abili
 - **The Duellist** was measured at 77.4% before this. The simulated one used *Bind the Blade* before it Pressed, which wasted turns. Now it waits until a Press leaves it short of a Strike. `TUNE=bind_when=any` goes back.
 - **Not judged.** The mock fights have no rules for *Parting Cut*, *Sever*, *Shade-Step*, *Distraction*, *Footwork*, *Overbear* and *Hidden Reserve*. *Cut the Arrow*, *Still Mind*, *Smoke Bomb*, *Bind the Blade*, *Feint Master*, *Drive the Prey*, *Bring It Down* and *Go for the Throat* almost never come up. That doesn't make them weak.
 - `TUNE=read_hit=0,snarl_hush=round,trap_cost=action` goes back to the old text.
+
+**One Cut gives a fixed +1 damage** (December 2026). It gave +Tier. Ethan asked for the Edge Disciplines closer to 75%, and for *One Cut* to be a fixed bonus. A Cutter with *Through Many*, over the Hard and Deadly fights (1,500 each, give or take 0.4 overall):
+
+| One Cut | Overall | Tier I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- | --- |
+| +Tier, before | 78% | 87% | 87% | 68% | 69% | 79% |
+| **+1, now** | 76% | 87% | 85% | 65% | 66% | 76% |
+| +2, tried | 77% | 88% | 87% | 67% | 67% | 77% |
+
+*Final Slash* always gets *One Cut*'s bonus, so it adds 1 as well. `TUNE=one_cut=round` goes back.
 
 ## Discipline balance
 

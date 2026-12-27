@@ -143,7 +143,7 @@ A leader whose crew fights for them.
 
 A hard-hitting swordsman.
 
-- **Core trait, *One Cut***: Your first Strike each round gets +Tier damage.
+- **Core trait, *One Cut***: Your first Strike each round gets +1 damage.
 - **Halo active, *Hair-Fine Edge***: Your Strikes ignore 1 Armor.
 - **Signature, *Final Slash*** · Strike: A Strike that can't be clashed and always gets *One Cut*'s bonus. If it hits, it's a crit.
 

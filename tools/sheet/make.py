@@ -470,7 +470,7 @@ SAMPLE = {
     "lit1": "Defiance: once a fight, ignore an effect that would make me Exposed.",
     "lit3": "Hair-Fine Edge: my Strikes ignore 1 Armor.",
     "lit6": "Final Slash (Strike): can't be clashed, always gets One Cut's bonus. If it hits, it's a crit.",
-    "core": "One Cut: my first Strike each round gets +2 damage.",
+    "core": "One Cut: my first Strike each round gets +1 damage.",
     "pathm": "Opening: a foe I can see misses anyone, +1 Flame.",
     "stance": "First Cut: ignore 1 Armor. One Strike a turn.", "stances": "",
     "card1.name": "Draw and Cut", "card1.Press": 1, "card1.Strike": 1, "card1.range": "Close",
