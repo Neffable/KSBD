@@ -13,7 +13,16 @@ Your Discipline is your job in a fight. Each Path has four, and you pick one. Re
 | [Breath](#breath) | [Halo-Bearer](#halo-bearer), [Atru Mystic](#atru-mystic), [Iron Monk](#iron-monk), [The Master](#the-master) |
 | [Art](#art) | [White Hand](#white-hand), [Red Hand](#red-hand), [Word-Smith](#word-smith), [The Refined](#the-refined) |
 
-Every entry has the same parts: a **core trait** that works from the start, a **Halo active effect** that turns on at Halo 3, a **Signature** you can use at Halo 6, and a list of abilities to choose from (eight for most). Art Disciplines also have a rider that changes the Will die.
+The big numbers under a Path are what it starts you with. Attributes, Tier and gear add to them. The box below them is the **Path mechanic**, which all four of its Disciplines share.
+
+Every Discipline has the same parts, and the label on each part says when it works:
+
+- **Always on** or **From the start**: its **core trait**, and any smaller traits. *Always on* works by itself. *From the start* is something you have, choose or use.
+- **While Halo is active**: its **Halo active effect**, which turns on at Halo 3.
+- **Signature**: its biggest move, which you can use at Halo 6. The [turn slot](combat.md#turn-slots) it spends comes after the word.
+- **Will rider** (Art only): how the Discipline changes the Will die.
+
+Below those is a list of abilities to choose from (eight for most).
 
 ??? note "Design note"
 
@@ -32,7 +41,7 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 - **Rung 5 (Tier V):** one more ability, and you can start buying masteries.
 - Each ability has **two talents**, A and B. An ability comes without them, whether it was free or bought. You buy each talent separately, for **2 XP**, and you can have either, both or neither.
 - Each ability also has a **mastery**. The free one from rung 4 needs no talents. From Tier V you can buy others, for **6 XP** each. You need both of an ability's talents before you can buy its mastery, and there's no limit on how many you buy.
-- An active names the [turn slot](combat.md#turn-slots) it spends in its Type (*Active · Strike*); gambits are Strikes (all but Feint, which uses your Press) and interrupts use your interrupt. A Signature, and a core trait or Halo active you use rather than one that is always on, carries the tag after its name.
+- An active names the [turn slot](combat.md#turn-slots) it spends in its Type (*Active · Strike*); gambits are Strikes (all but Feint, which uses your Press) and interrupts use your interrupt. A Signature, and a core trait or Halo active you use rather than one that is always on, carries the tag in its label.
 - More abilities from the list cost 3 XP each (see [Experience and trees](trees.md#experience-growing-between-tiers)). Actives and gambits take a loadout slot; passives and interrupts don't (you still use only one interrupt a round).
 
 ??? note "Design note"
@@ -44,16 +53,15 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 
 ## Iron
 
-**Plays like:** Stand in front, soak the hits and punish whoever lands them. Lowest Defense, most HP and built-in Armor.
+**Plays like:** Stand in front, soak the hits and punish whoever lands them.
 
-**Heroics** (Iron's Path mechanic): once a round, when a foe's Strike hits you, gain 1 Flame. It counts even if the hit does no damage.
+**Heroics** (once a round): When a foe's Strike hits you, gain 1 Flame. *It counts even if the hit does no damage.*
 
 ### Belligerent Knight
 
-*absorbs the Fury: scarred, raging, blood-soaked.* A front-line brawler who grows stronger as they bleed.
+A front-line brawler who grows stronger as they bleed.
 
 - **Core trait, *Fed by Wounds***: When a Strike damages you, gain 2 Flame. *Rung 2:* Gain 3 Flame instead, and 1 Halo.
-- *Scarred*: each Scar you carry gives +1 starting Flame in every fight (max +3).
 - **Halo active, *Battle Trance***: +2 damage on your Strikes, but you take +1 damage from every hit. *Rung 3:* +3 damage, and +1 more while you carry any Wound.
 - **Signature, *Heaven-Reaching Blow*** · Strike: Strike any foe in sight, ignoring Guard and Armor. If it defeats them, every foe of a lower Tier is Dazed.
 
@@ -70,7 +78,7 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 
 ### Wall of Throne
 
-*absorbs the Law: keeper of the Old Law in a corrupt city.* A protector who holds the line and punishes those who break the law.
+A protector who holds the line and punishes those who break the law.
 
 - **Core trait, *Tenets***: Write three tenets of the Old Law; one is always "do not kill the innocent". A foe you see break one becomes **Guilty**, and so does a foe that attacks an ally at Close to you. You may Strike a Guilty foe at Guard − 2. *Rung 2:* Guilty foes also take a curse on attacks against your allies.
 - **Halo active, *Burning Emblem***: Allies at Close to you gain +1 Armor. *Rung 3:* The Armor reaches allies within Short, and they gain 1 vigor at the start of your turn.
@@ -89,7 +97,7 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 
 ### Juggernaut
 
-*the first draft's charging bruiser.* A charger who rushes, collides and smashes foes into the scenery.
+A charger who rushes, collides and smashes foes into the scenery.
 
 - **Core trait, *Unstoppable***: Your Rush moves two bands, and you can push a foe you Rush into one band. Once a round, when you Rush, or push a foe into a hazard or another creature, gain 1 Flame. *Rung 2:* Your Rush moves three bands and pushes two.
 - **Halo active, *Earthshaker***: Each time your Strike hits a foe or you push one, every other foe at Close to it takes your Tier in damage. *Rung 3:* Also knocks them Prone.
@@ -108,7 +116,7 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 
 ### The Boss
 
-*a gang leader who fights with their crew.* A leader whose crew fights for them.
+A leader whose crew fights for them.
 
 - **Core trait, *The Crew***: You come with a **Lackeys** mob of four bodies that acts on your turn and is yours alone. Their threshold is your Tier + 2, so the crew toughens as you climb. Lost lackeys come back between fights. *Rung 2:* The crew grows by two, and its members get +1 Defense.
 - **Halo active, *Loyalty***: Each lackey Press that hits gives you 1 Flame as well. *Rung 3:* It also gives the lackey's target −1 Guard.
@@ -119,7 +127,7 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 | **Make an Example** | Active · Action | Spend a lackey (remove a member) to gain 3 Flame, or to make your next gambit hit automatically. | Spending a lackey gives 4 Flame instead of 3 | You also Daze one foe at Close to you | Once a fight it costs no lackey |
 | **Meat Shield** | Interrupt | A lackey takes a Strike meant for you. | A lackey can also take a Strike meant for an ally at Close to you | The lackey survives on a d6 roll of 4–6 | Once a round it doesn't use your interrupt |
 | **Get Him!** | Active · Action | Every lackey Presses one foe you name. | The foe also loses 1 Flame | The named foe also loses its interrupt this round | Then make a Strike against the foe as part of the same action |
-| **Lieutenant** | Passive | One lackey is a Lieutenant: an elite with your Tier's stats − 1 and two thirds of its HP that can Strike. | It fights in a Form from a tree you know | It can use two of your abilities | You have two Lieutenants; the second takes only one turn a round |
+| **Lieutenant** | Passive | One lackey is a Lieutenant that can Strike: an elite with your Tier's stats − 1 and two thirds of its HP, but no bonus to hit and Damage equal to your Tier. | It fights in a Form from a tree you know | It can use two of your abilities | You have two Lieutenants; the second takes only one turn a round |
 | **Rally** | Active · Action | Bring back two lost lackeys. | Bring back three lost lackeys | They come back at Close to you | Rally also heals your Lieutenant fully; without a Lieutenant, it brings back every lost lackey instead |
 | **Turf** | Passive | At the start of a fight, claim one zone: that zone and the ones touching it are your turf. While you're on your turf, +1 boon on your first attack each round. | You also get +1 Defense on your turf | Your lackeys get the boon too | The boon applies to every attack you make there |
 | **Protection Money** | Passive | Out of combat, once a session, your crew turns up money, a favour or a rumour. | The crew turns up two of these each session | They can also find you a hiding place | Once a story, a whole district owes you a large favour |
@@ -127,9 +135,9 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 
 ## Edge
 
-**Plays like:** Fast, slippery and hard to hit, and quick to use a foe's mistake. Highest Defense, lowest HP and the hardest cuts: +1 damage on top of Tier and weapon.
+**Plays like:** Fast, slippery and quick to use a foe's mistake.
 
-**Opening** (Edge's Path mechanic): once a round, when a foe you can see misses an attack, against you or anyone else, gain 1 Flame. The foe overreaches, and you see the gap. A Strike, a gambit or an area can miss. A Press can't, unless an interrupt turns it aside.
+**Opening** (once a round): When a foe you can see misses an attack against anyone, gain 1 Flame. *A Strike, a gambit or an area can miss. A Press can't, unless an interrupt turns it aside.*
 
 ### Cutter
 
@@ -209,13 +217,13 @@ A trapper who hunts with a beast.
 
 ## Breath
 
-**Plays like:** Lift up your allies with vigor, blessings and lessons, while still holding your own in a fight. Your Guard is 1 higher than anyone else's, and a foe that Presses you feeds you.
+**Plays like:** Lift up your allies with vigor, blessings and lessons, while still holding your own in a fight.
 
-**Steady Breath** (Breath's Path mechanic): once a round, when a foe Presses you, gain 1 Flame.
+**Steady Breath** (once a round): When a foe Presses you, gain 1 Flame.
 
 ### Halo-Bearer
 
-*a cultivator who shares their flame.* A support who shares Flame and vigor and burns brightest of the party.
+A support who shares Flame and vigor and burns brightest of the party.
 
 - *Kindle*: as an action, spend Flame to give an ally within Medium that much Flame, or vigor equal to twice that.
 - **Core trait, *Shared Flame***: When you Kindle, the ally also gains 1 Halo. *Rung 2:* The ally also gains vigor equal to your Tier.
@@ -235,7 +243,7 @@ A trapper who hunts with a beast.
 
 ### Atru Mystic
 
-*a priest of paradox prayers.* A priest whose paradox prayers bless allies and confound foes.
+A priest whose paradox prayers bless allies and confound foes.
 
 - **Core trait, *Paradox Prayer*** · Free: Once a turn, give an ally within Short a boon or a foe a curse on its rolls until the end of its next turn. *Rung 2:* Both at once.
 - **Halo active, *Two Truths***: Each of your prayers affects two targets. *Rung 3:* Three targets, and the boon or curse is doubled.
@@ -254,7 +262,7 @@ A trapper who hunts with a beast.
 
 ### Iron Monk
 
-*absorbs the Beggar: a drunken, mocking street fighter.* An unarmed street fighter who mocks, drinks and fights with anything to hand.
+An unarmed street fighter who mocks, drinks and fights with anything to hand.
 
 - **Core trait, *Anything Is a Weapon***: Improvised weapons work as real ones for you. Once per fight, break one to cancel a Strike against you or an ally at Close to you. *Rung 2:* Twice per fight.
 - **Halo active, *Drunken Flow***: Every attack that misses you gives you +1 Defense until your next turn. *Rung 3:* The attacker also takes a curse on its next attack.
@@ -273,7 +281,7 @@ A trapper who hunts with a beast.
 
 ### The Master
 
-*a renowned, impatient teacher of a school.* A teacher who instructs a student mid-fight and turns foes' blows aside.
+A teacher who instructs a student mid-fight and turns foes' blows aside.
 
 - **Core trait, *Student***: Choose one ally as your student. *Instruct* · Action: name a foe, and either Press or Strike. The next time your student makes that attack against that foe, they get +1 Flame, and +1 boon if it's a Strike. *Rung 2:* Instruct is a free action once a round.
 - *Lineage*: your student can learn your style's lineage node from you (see [Martial styles as trees](trees.md#martial-styles-as-trees)).
@@ -293,7 +301,9 @@ A trapper who hunts with a beast.
 
 ## Art
 
-**Plays like:** Bend the world with a Will die that grows every turn. Low Defense and no Armor, but your spells reshape the fight.
+**Plays like:** Bend the world with a Will die that grows every turn.
+
+**Will die** (a d6): It starts at 1, rises by 1 at the start of each of your turns (max 6), and is spent to empower spells. Spending it drops it back to 1. *Your Discipline adds a rider.*
 
 Each Art Discipline is tied to one colour of the Art. Red-White, the Art that works on other beings' bodies and minds, splits into a loud force caster and a quiet mind caster.
 
@@ -311,9 +321,6 @@ Each Art Discipline is tied to one colour of the Art. Red-White, the Art that wo
 **Vatra: crossing the colours.** A character can take abilities from two colours (a subject of a second colour among their [Words](art.md#subjects), or a working that needs one), but that makes them a **vatra**, which is forbidden. Mechanically, a vatra gains a second Will die but takes a **Taboo**: anyone who sees both colours used knows what they are, orders of angels and many cities treat them as outlaws, and the GM gains a Doom point (spent to give a foe 2 Flame or an extra interrupt) the first time each fight they use both colours. It's meant to be a strong, risky option, not a free upgrade.
 
 **The Black Art stays forbidden lore.** Creation from nothing isn't a player Discipline. It belongs to villains, legends and the Seven, and at most could be a Tier V secret the GM introduces through the story.
-
-**Will die** (Art's Path mechanic): a d6 that starts at 1, rises by 1 at the start of each of your turns (max 6), and is spent to empower spells. Spending it drops it back to 1. Your Discipline adds a rider.
-
 
 ### White Hand
 
@@ -379,7 +386,7 @@ Each Art Discipline is tied to one colour of the Art. Red-White, the Art that wo
 
 ### The Refined
 
-*Red-White (mind; absorbs the Hunger's pacts).* Illusions, charm and pacts: a subtle manipulator who makes deals and bends people.
+*Red-White (mind).* Illusions, charm and pacts: a subtle manipulator who makes deals and bends people.
 
 - **Will rider**: Spending your Will die on a Red-White spell also gives a foe Hatred of another creature.
 - **Core trait, *Platinum Silk***: Fine clothing gives Armor 1 and works as a weapon that reaches Short. In shabby clothes you take a curse on everything. *Rung 2:* Armor 2, reaching Medium.

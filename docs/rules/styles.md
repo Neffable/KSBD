@@ -10,7 +10,7 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 
 | Style | Kind | Needs | [Armour](#armour-in-a-form) |
 | --- | --- | --- | --- |
-| [The Art of Cutting](#the-art-of-cutting) | Sword art; White-touched | A Bladed weapon (a broken one works) | Light |
+| [The Art of Cutting](#the-art-of-cutting) | Sword art; White-touched | A Bladed weapon | Light |
 | [Sword Law](#sword-law) | Sword creed | A medium or heavy Bladed weapon: a sword or heavier | Any |
 | [Pankrash Circle Fighting](#pankrash-circle-fighting) | Fist art, armed or not; defensive | Any weapon or none | Light |
 | [Ki Rata](#ki-rata) | Internal and external fist art | Unarmed | None |

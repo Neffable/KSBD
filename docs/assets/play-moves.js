@@ -151,7 +151,7 @@ window.KSBDMoves = function (api) {
         ["r", "As far as", REACH, 1, area], ["dmg", "Strike damage, with all its Flame", YES, 1, area], ["st", "It leaves them", ST, "", function (m) { return m.how !== "self"; }], ["turns", "For how long", TURNS, 1, function (m) { return m.how !== "self" && m.st && m.st !== "Poisoned"; }],
         ["push", "It pushes them", [[0, "No"], [1, "One band"], [2, "Two bands"]], 0, area],
         ["arm", "Armor", [["", "Armor counts"], [1, "Ignores all Armor"]], "", great], ["big", "The Strike is", [["", "Ordinary"], ["declared", "Declared"], ["scale", "Declared, and ignores Scale"]], "", great], ["fold", "It crosses the map to them first", YES, "", great],
-        ["flame", "It gains", upTo(0, 6, "Flame", "No Flame"), 0], ["clear", "It clears its statuses", YES, ""], ["hide", "It becomes Concealed", YES, ""], ["foe", "It calls for", "foes", ""], ["n", "How many bodies", upTo(3, 8), 5, function (m) { return m.foe && api.isMob(m.foe); }]],
+        ["flame", "It gains", upTo(0, 6, "Flame", "No Flame"), 0], ["clear", "It clears its statuses", YES, ""], ["hide", "It becomes Concealed", YES, ""], ["foe", "It calls for", "foes", ""], ["n", "How many bodies", upTo(4, 10), 6, function (m) { return m.foe && api.isMob(m.foe); }]],
       slot: function () { return "sig"; },
       fx: function (m) {
         var s = {}, me = {}, hit = m.st ? [st(m.st, m.turns)] : null, does = false;
@@ -173,12 +173,12 @@ window.KSBDMoves = function (api) {
         return "Once a fight, " + (m.when ? "when bloodied, " : "") + out.join("; ") + ".";
       } },
     fall: { label: "When it drops", name: "Last Act", hint: "One last thing as it goes down.",
-      q: [["boom", "It explodes", [["", "No"], ["edge", "For its damage bonus"], ["tier2", "For twice its Tier in damage"]], "edge"], ["r", "As far as", REACH.slice(0, 2), 0, function (m) { return m.boom; }], ["foe", "It leaves behind", "foes", ""], ["n", "How many bodies", upTo(3, 8), 3, function (m) { return m.foe && api.isMob(m.foe); }]],
+      q: [["boom", "It explodes", [["", "No"], ["edge", "For its damage bonus"], ["tier2", "For twice its Tier in damage"]], "edge"], ["r", "As far as", REACH.slice(0, 2), 0, function (m) { return m.boom; }], ["foe", "It leaves behind", "foes", ""], ["n", "How many bodies", upTo(4, 10), 4, function (m) { return m.foe && api.isMob(m.foe); }]],
       fx: function (m) { var x = {}; if (m.boom) x.boom = { dmg: m.boom, r: +m.r }; if (m.foe) x.spawn = [m.foe, api.isMob(m.foe) ? +m.n : 0]; return x; },
       text: function (m) { return "When it drops, " + and([m.boom && "it bursts: " + (m.boom === "edge" ? "damage equal to its damage bonus" : "damage equal to twice its Tier") + " to everyone " + (+m.r ? "within Short" : "at Close"), m.foe && (api.isMob(m.foe) ? "a mob of " + m.n + " " : "") + api.foeName(m.foe) + " appears where it fell"].filter(Boolean)) + "."; } },
     phase: { label: "New phase", name: "True Face", legend: true, hint: "A Legend changes when it's bloodied (phase 2) and again at a quarter of its HP (phase 3), and shakes off its statuses each time.",
       q: [["at", "Which", [[2, "Phase 2, when bloodied"], [3, "Phase 3, at a quarter HP"]], 2], ["Def", "Defense", shift(3), 0], ["guard", "Guard", shift(3), 0], ["edge", "Damage bonus", shift(4), 0], ["st", "Its Strikes leave the target", ST, ""], ["who", "Its Strikes become", [["", "No different"], ["burst", "A Burst"], ["sweep", "A Sweep"], ["wave", "A Wave"]], ""], ["pierce", "Its Strikes ignore Armor", YES, ""],
-        ["heal", "It regains", [[0, "No HP"], [10, "10% of its HP"], [25, "25% of its HP"], [50, "Half of its HP"]], 0], ["clear", "It clears its statuses every turn", YES, ""], ["boom", "It explodes as it changes", YES, ""], ["foe", "It calls for", "foes", ""], ["n", "How many bodies", upTo(3, 8), 5, function (m) { return m.foe && api.isMob(m.foe); }]],
+        ["heal", "It regains", [[0, "No HP"], [10, "10% of its HP"], [25, "25% of its HP"], [50, "Half of its HP"]], 0], ["clear", "It clears its statuses every turn", YES, ""], ["boom", "It explodes as it changes", YES, ""], ["foe", "It calls for", "foes", ""], ["n", "How many bodies", upTo(4, 10), 6, function (m) { return m.foe && api.isMob(m.foe); }]],
       slot: function (m) { return "phase" + m.at; },
       fx: function (m) {
         var p = {}, o = {};

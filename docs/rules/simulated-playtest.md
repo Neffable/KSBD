@@ -76,7 +76,7 @@ Ethan picked four of the round 1 [proposals](#proposals), and they are now in th
 - **Declare is automatic**: wager all your Flame and the Strike is Declared. The only call left is whether to go all in or hold one Flame back.
 - **Signatures at Halo 6** (body-flame). Using one at Halo 10 drops Halo to 5 instead of 0.
 - **Outliers**: *Fold Away* costs 2 Flame (1 with its mastery). *SHATTER* divides its damage between the foes it catches. *Grit Teeth*'s mastery takes off Tier + 2, not twice Tier. Extra Strikes (*Ten Thousand Lines*, *Terrible Sight*) don't repeat first-Strike or per-Press riders. A Scar is once a session. *The Word Unresisted* commands only lower-Tier foes.
-- **Foes fight a full party**: a quarter more HP (half more since, now printed in the stat blocks), +Tier to attack rolls and +3 × Tier damage (see [Foes and encounters](foes.md#building-a-foe)).
+- **Foes fight a full party**: a quarter more HP (half more since), +Tier to attack rolls and +3 × Tier damage, all now printed in the stat blocks (see [Foes and encounters](foes.md#building-a-foe)).
 - **Big powers need Halo 6**: capstones, and Tier IV actives that work once a fight or once a story, wait until body-flame (proposal 5, added after the first run of round 2).
 
 The script plays the new rules the same way as before. A player goes all in when the hit looks about 70% likely and otherwise holds one Flame back, and uses the Signature as soon as Halo reaches 6, unless a plain Strike would finish the target or a big power is still unused (those come first, since the Signature drops Halo to 0). For Scars, a session is taken to be about two fights, so each character has an unused Scar in half of their fights.
