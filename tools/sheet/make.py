@@ -476,7 +476,7 @@ SAMPLE = {
     "card1.name": "Draw and Cut", "card1.Press": 1, "card1.Strike": 1, "card1.range": "Close",
     "card1.text": "Press and Strike as one action. Wager 4 at most. +1 to hit. Then sheathe (action) before I use it again.",
     "card2.name": "Through Many", "card2.Strike": 1, "card2.range": "Close",
-    "card2.text": "If it hits, up to 2 other foes in the band take damage equal to my damage bonus, if the roll beats their Defense too. Ignores Armor.",
+    "card2.text": "If it hits, one other foe in the band takes damage equal to my damage bonus, if the roll beats its Defense too. Ignores Armor.",
     "card3.name": "Sever", "card3.Free": 1, "card3.cost": 3, "card3.range": "Self",
     "card3.text": "End one status or other ongoing effect on me.",
     "card4.name": "Through the Guard", "card4.Strike": 1, "card4.range": "Close",

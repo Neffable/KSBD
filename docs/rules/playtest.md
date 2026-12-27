@@ -1244,6 +1244,18 @@ Party win rate with each Discipline in the Edge seat, over the Hard and Deadly f
 
 **Through Many's second talent gives 1 Flame at most** (December 2026). It gave 1 for each other foe hit, up to 2, and now gives 1 Flame if the Strike also hits another foe. In the Hard and Deadly fights (1,500 each) the Cutter wins 80.0% with it, against 80.5% before and 78.4% with *Through Many* and no talent. So the cap changes little: nearly all of the talent's worth was in the first Flame. `TUNE=through_many=line,through_many_flame=2` plays the old talent, and `=1` the new one.
 
+**Through Many cuts through one other foe** (December 2026). It reached two, and Talent A added two more. Now it reaches one, and Talent A adds one. Only Cutters with *Through Many* were winning too often, so the cut is there and not in *One Cut*. In the Hard and Deadly fights (1,500 each; 1,000 for a Cutter without it):
+
+| The Cutter has | Before | Now |
+| --- | --- | --- |
+| No *Through Many* | 73% | 73% |
+| *Through Many* | 78% | 76% |
+| With Talent A | not tested | 78% |
+| With Talent B | 80% | 77% |
+| With both | not tested | 80% |
+
+Other trims tried, all with Talent B (1,000 each): the others take damage equal to your Tier, 77%; they take half your damage bonus, 77%; Armor reduces it, 79%; it costs 1 Flame, 78%; *One Cut* gives +1 instead of +Tier, 78%, but 70% for a Cutter without *Through Many*. `TUNE=through_many=line,through_many_max=2` plays two foes, and `through_many_dmg` and `through_many_cost` play the others.
+
 **Lunge and Footwork** (December 2026). *Lunge* is now a Sprint and a Strike as one action. It was a Strike that reached Short. The Duellist goes from 72% to 73% of the Hard and Deadly fights (600 each), with either talent. Its mastery lets you Lunge again whenever the Strike drops the foe, with no limit but Flame, and that doesn't change the win rate. In the four Hard and Deadly fights at Tiers IV and V, at most 6 turns in 100 with a *Lunge* reached a second one. Against ten weak foes or groups at Tier V it was 37 in 100, and against sixteen it was 29, four of them with a third. A mob counts as one foe, so the chain only goes on once its last body falls or it routs. *Next Challenger* and its Flame were in those tests. *Footwork* loses its second band of movement and its pass through difficult features. The mock fights don't use it. `TUNE=lunge=reach` goes back to the old *Lunge*.
 
 **Hidden Reserve's mastery** (December 2026). It used to add your Tier to one clash a fight. Now a foe that clashes with your hidden wager and loses takes a crit, every time. The simulated Duellist doesn't have *Hidden Reserve*, so there's no win rate for it.

@@ -9071,7 +9071,7 @@
       while (cut.length < at.alsoMax && (al = cutOn(u, t, at, cut)).length) {
         // the one that leaves the most others still in the line, then the weakest
         var nx = al.map(function (f) { return { f: f, n: cutOn(u, t, at, cut.concat(f)).length }; }).sort(function (a, b) { return b.n - a.n || a.f.HP - b.f.HP; })[0].f;
-        if (u.ctrl === "me" && asks() && al.length > at.alsoMax - cut.length) nx = byId(await askModal(u, name, "Who else does the cut reach? (" + (cut.length + 1) + " of " + at.alsoMax + ")", al.map(function (f) { return { label: f.name, text: f.pos === t.pos ? "In the same band" : "In the line, at " + bandName(span(u, f)), v: f.id }; }))) || nx;
+        if (u.ctrl === "me" && asks() && al.length > at.alsoMax - cut.length) nx = byId(await askModal(u, name, "Who else does the cut reach?" + (at.alsoMax > 1 ? " (" + (cut.length + 1) + " of " + at.alsoMax + ")" : ""), al.map(function (f) { return { label: f.name, text: f.pos === t.pos ? "In the same band" : "In the line, at " + bandName(span(u, f)), v: f.id }; }))) || nx;
         cut.push(nx);
       }
       // the same roll is held against each one's Defense (a won clash had no roll to hold)

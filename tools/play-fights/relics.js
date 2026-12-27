@@ -56,6 +56,15 @@ function tests({ X, mk, diff }) {
     const x = [await f(2, 0, 1, 2), await f(2, 0, 2, 1), await f(1, 0, 1, 2), await f(2, 0, 1, 3), await f(2, 1, 0, 2), await f(2, 0, 0, 2)].join(' ');
     return x === ',true,true ,true,true ,false,false ,false,false ,false,false ,true,true' || x;
   };
+  T['Through Many: one other foe, or two with Hit one more foe'] = async () => {
+    const f = async tal => {
+      const c = mk({ lo: ['Through Many'], two: 1, F: 6, tal: { 'Through Many': tal } }), more = [1, 2].map(i => Object.assign({}, c.g, { id: 'more' + i, name: 'Foe more' + i }));
+      more.forEach(h => { c.G.units.push(h); c.X.setCell(h, c.f.pos); });
+      const all = [c.g].concat(more), was = all.map(h => h.HP); c.hit(); await c.run('Through Many', { wager: 6 });
+      return all.filter((h, i) => h.HP < was[i]).length;
+    };
+    const x = [await f([]), await f(['Hit one more foe'])]; return x.join() === '1,2' || x;
+  };
   T['Through Many: 1 Flame if it also hits another foe, however many'] = async () => {
     // more: a third foe beside the other two, for the cut to go on into as well
     const f = async (tal, def, more) => {
@@ -65,7 +74,7 @@ function tests({ X, mk, diff }) {
       const was = h.HP; c.hit(); await c.run('Through Many', { wager: 6 });
       return [c.u.F, h.HP < was];
     };
-    const B = ['Gain 1 Flame if it also hits another foe'], none = await f([]), one = await f(B), miss = await f(B, 90), both = await f(B, 0, 1);
+    const B = ['Gain 1 Flame if it also hits another foe'], none = await f([]), one = await f(B), miss = await f(B, 90), both = await f(B.concat('Hit one more foe'), 0, 1);
     return one[0] - none[0] === 1 && miss[0] === none[0] && both[1] && both[0] === one[0] || [none, one, miss, both];
   };
   T["Who Hunts Who?: foes at Close to the beast take a curse, from Halo 3"] = async () => { const f = (halo, on, kind) => { const c = mk({ disc: 'The Hunter' }); c.u.halo = halo; c.u.pet = { c: on ? c.f.pos : -1 }; return /Who Hunts Who/.test(JSON.stringify(X.hitChance(c.f, c.u, kind))); }; const r = [f(3, 1, 'strike'), f(2, 1, 'strike'), f(3, 0, 'strike'), f(3, 1, 'gambit')]; return '' + r === 'true,false,false,false' || r; };
