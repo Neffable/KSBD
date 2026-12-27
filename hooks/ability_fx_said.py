@@ -1154,7 +1154,7 @@ TALENTS = {
         "The Strike gets +1 to hit": [P("hit", n=1, on="strike", only="Draw and Cut")],
         "Sheathing your blade is a free action": [tag("sheatheFree")]},
     "Read the Line": {
-        "If you don't Strike this turn, keep the boon against the target until the end of your next turn": [tag("readKeep")],
+        "If you don't Strike this turn, keep the bonus against the target until the end of your next turn": [tag("readKeep")],
         "That Strike also gets +1 damage": [tag("readEdge")],
         "That Strike also crits on 18+": [tag("readCrit")]},
     "Parting Cut": {
@@ -1260,7 +1260,7 @@ TALENTS = {
         "+2 damage instead": [prider("Pack Tactics", set={"n": 2})]},
     "Snarl": {
         "Your beast's Press lowers Guard by 1 more": [tag("petGuard")],
-        "The foe also can't use interrupts until your next turn": [tag("petHush")],
+        "The foe also can't use interrupts for the rest of the turn": [tag("petHush")],
         "Your beast can Press two foes at Close to it": [tag("petTwo")]},
     "Harry": {
         "The attack takes two curses instead of one": [irider("Harry", setDo={"curse": {"n": 2}})],
