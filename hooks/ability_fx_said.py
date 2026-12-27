@@ -1048,7 +1048,7 @@ TALENTS = {
         "You also clear one status from yourself": [irider("Grit Teeth", do=[dict(e="clearSelf")])],
         "Halve the damage instead, if that takes off more": [irider("Grit Teeth", setDo={"cut": {"orHalf": 1}})]},
     "Blood for Blood": {
-        "You also get +1 Guard while bloodied": [P("guard", n=1, **iff("bloodied"))],
+        "You also get +1 Defense while bloodied": [P("def", n=1, **iff("bloodied"))],
         "You can't be Prone while bloodied": [P("immune", st=["Prone"], **iff("bloodied"))],
         "Each bonus becomes +2": [prider("Blood for Blood", set={"n": 2})]},
     "Belligerent Oath": {

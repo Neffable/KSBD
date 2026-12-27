@@ -1994,8 +1994,7 @@ A Feint used to take your Strike for the turn, so on your own you could open a f
 | --- | --- | --- |
 | *Fed by Wounds* | 2 Flame when a Strike damages you, 3 Flame and 1 Halo from rung 2 | +Tier damage on your Strikes while you're bloodied |
 | *Battle Trance* | +2 damage, then +3 from rung 3 and +1 more with a Wound | +2 damage, at every Tier |
-| *Heaven-Reaching Blow* | Dazed every foe of a lower Tier if it defeated its target | Only the Strike |
-| *Blood for Blood*, talent A | +1 Defense while bloodied | +1 Guard while bloodied |
+| *Heaven-Reaching Blow* | Dazed every foe of a lower Tier if it defeated its target | Only the Strike, and it ignores Armor but not Guard |
 | *Blood for Blood*, talent B | +1 damage while bloodied | You can't be Prone while bloodied |
 | *Bloody Charge* | Rush, then Strike the same foe with +1 damage, wagering your Tier + 2 at most unless bloodied | Take your Tier in damage, then move up to one band and Strike for that much extra |
 | *Bloody Charge*, talent A | The Rush moves one extra band | Move up to two bands |
@@ -2005,9 +2004,14 @@ A Feint used to take your Strike for the turn, so on your own you could open a f
 | *Belligerent Oath* | 1 Flame, or none with a talent. +2 damage on Strikes against the named foe. Mastery: it's Vulnerable | 2 Flame, or 1 with talent A. The same +2, and −1 damage on Strikes against other foes. Mastery: it's Vulnerable to you |
 | *Shrug It Off* | Once a fight, end a status on yourself at the start of your turn | When you become bloodied, end every status on yourself |
 | *Headlong* | Withdraw never costs you an action. Talent A: foes must spend 2 actions to Withdraw from you | Once a round, follow a foe at Close that moves away |
+| *Knight's Fury* | No Flame | 1 Flame |
 | *Knight's Fury*, mastery | A Strike after the two Presses, in the same action | Three Presses instead of two while bloodied |
 
-The win rates haven't been measured yet, because more changes are coming. Every result on this page with a Belligerent Knight in the party is from before this. `TUNE=knight=flame,charge=rush` in `table.py` plays the old rules.
+Before the last three trims, the Belligerent Knight won 82% of Hard and Deadly fights, above the 75% target (give or take 5). *Knight's Fury* cost no Flame, *Blood for Blood*'s talent A gave +1 Guard and *Heaven-Reaching Blow* ignored Guard as well. With the trims it wins 79%, in both parties and with 1,500 fights an encounter. Other picks of abilities win 78% to 79%.
+
+What each ability adds to a Knight with no other abilities, with one talent and before the trims, in points: *Knight's Fury* 4.1, *Blood for Blood* 3.7, *Roar* 2.8, *Belligerent Oath* 2.5, *Bloody Charge* 2.4, *Shrug It Off* 2.0 and *Grit Teeth* 1.2. *Headlong* isn't judged, because the simulated foes almost never move away.
+
+The custom party's own Knight now plays all of this too, which makes that party stronger: it wins 70% of these fights. So the four Edge Disciplines, measured in both parties, read 80% to 81% where they read 76% to 77% before, though none of their rules changed. Every other result on this page with a Belligerent Knight in the party is from before this. `TUNE=knight=flame,charge=rush` in `table.py` plays the old rules.
 
 ## Still to test
 
@@ -2017,3 +2021,4 @@ The win rates haven't been measured yet, because more changes are coming. Every 
 - Tier V Hard fights trend a little harder than Tier I. Watch this at the table.
 - Every number here should be checked again after real play.
 - The Belligerent Knight's new *Fed by Wounds*: does the Knight fall behind before they're bloodied?
+- The four Edge Disciplines again, now that the custom party's Knight is stronger.
