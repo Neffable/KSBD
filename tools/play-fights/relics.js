@@ -56,7 +56,18 @@ function tests({ X, mk, diff }) {
     const x = [await f(2, 0, 1, 2), await f(2, 0, 2, 1), await f(1, 0, 1, 2), await f(2, 0, 1, 3), await f(2, 1, 0, 2), await f(2, 0, 0, 2)].join(' ');
     return x === ',true,true ,true,true ,false,false ,false,false ,false,false ,true,true' || x;
   };
-  T['Through Many: 1 Flame for each other foe it hits'] = async () => { const f = async (tal, def) => { const c = mk({ lo: ['Through Many'], two: 1, F: 6, tal: { 'Through Many': tal } }); if (def) c.g.Def = def; c.hit(); await c.run('Through Many', { wager: 6 }); return c.u.F; }; const B = ['Gain 1 Flame for each other foe it hits (max 2)'], x = [await f([]), await f(B), await f(B, 90)]; return x[1] - x[0] === 1 && x[2] === x[0] || x; };
+  T['Through Many: 1 Flame if it also hits another foe, however many'] = async () => {
+    // more: a third foe beside the other two, for the cut to go on into as well
+    const f = async (tal, def, more) => {
+      const c = mk({ lo: ['Through Many'], two: 1, F: 6, tal: { 'Through Many': tal } }), h = Object.assign({}, c.g, { id: 'third', name: 'Foe third' });
+      if (def) c.g.Def = def;
+      if (more) { c.G.units.push(h); c.X.setCell(h, c.f.pos); }
+      const was = h.HP; c.hit(); await c.run('Through Many', { wager: 6 });
+      return [c.u.F, h.HP < was];
+    };
+    const B = ['Gain 1 Flame if it also hits another foe'], none = await f([]), one = await f(B), miss = await f(B, 90), both = await f(B, 0, 1);
+    return one[0] - none[0] === 1 && miss[0] === none[0] && both[1] && both[0] === one[0] || [none, one, miss, both];
+  };
   T["Who Hunts Who?: foes at Close to the beast take a curse, from Halo 3"] = async () => { const f = (halo, on, kind) => { const c = mk({ disc: 'The Hunter' }); c.u.halo = halo; c.u.pet = { c: on ? c.f.pos : -1 }; return /Who Hunts Who/.test(JSON.stringify(X.hitChance(c.f, c.u, kind))); }; const r = [f(3, 1, 'strike'), f(2, 1, 'strike'), f(3, 0, 'strike'), f(3, 1, 'gambit')]; return '' + r === 'true,false,false,false' || r; };
   T['Nowhere Left: Immobile and no interrupts, to the end of your next turn'] = async () => { const c = mk({ disc: 'The Hunter', F: 3 }), see = () => [!!c.S(c.f, 'Immobile'), !!c.S(c.f, 'Nowhere Left'), X.canAnswer(c.f)].join(); c.u.sig = 'Nowhere Left'; c.u.sigGeneric = false; c.f.intReady = true; c.u.halo = 6; c.u.pet = { c: c.f.pos }; const out = [see()]; const r = await c.run('Signature'); out.push(r, see(), c.u.F, c.u.halo); X.endTurn(c.u); out.push(see()); X.endTurn(c.f); out.push(see()); c.G.round++; next(c); c.f.intReady = true; out.push(see()); X.endTurn(c.u); out.push(see()); return out.join('|') === 'false,false,true||true,true,false|3|6|true,true,false|true,true,false|true,true,false|false,false,true' || out; };
   T['Edge Sense'] = async () => { const c = mk({ abil: ['Edge Sense'] }); const a = c.X.defense(c.u, c.f); c.f.atags = ['Unarmed']; return a - c.X.defense(c.u, c.f) === 1; };
