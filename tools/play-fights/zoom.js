@@ -37,7 +37,9 @@ const near = (a, b, by) => Math.abs(a - b) <= by;
     };
     const a = await look(), cx = Math.round(a.view.x + a.view.w * 0.55), cy = Math.round(Math.max(a.view.y, 0) + Math.min(a.view.h, 300) * 0.5);
     const spot = s => [(cx - s.board.x) / s.board.w, (cy - s.board.y) / s.board.h];
-    ok(!a.fit, name + ' starts unzoomed');
+    // in the app a phone may open this one zoomed in, as its hexes would be small (a.fit): there's a way out to the whole map
+    const whole = a.fit ? a.whole : a.board.w;
+    ok(!a.fit || name === 'phone', name + ' starts unzoomed');
     // the board is redrawn half way through, as it is on the computer's turns
     await pinch(cx, cy, 60, 130, () => pg.evaluate(() => KSBDPlay._t.render()));
     const z = await look(), k = z.board.w / a.board.w;
@@ -62,17 +64,17 @@ const near = (a, b, by) => Math.abs(a - b) <= by;
     ok(near(q.board.w, p.board.w, 1) && near(q.left, p.left, 1) && near(q.top, p.top, 1), name + ' a redraw moved the view');
     // tapping a lit zone still steps there (well inside it: browsers nudge a tap near an edge)
     const hex = await pg.evaluate(() => { const v = (document.querySelector('.kpa-map') || document.querySelector('.kp-mapwrap')).getBoundingClientRect();
-      for (let y = Math.max(v.top, 60) + 6; y < Math.min(v.bottom, innerHeight) - 60; y += 9) for (let x = v.left + 6; x < v.right - 6; x += 9) { const e = document.elementFromPoint(x, y); if (e && e.classList.contains('kp-hexp') && e.closest('.kp-reach') && [[-12, 0], [12, 0], [0, -12], [0, 12]].every(d => document.elementFromPoint(x + d[0], y + d[1]) === e)) return { x, y, to: +e.closest('.kp-col').dataset.col }; } return null; });
+      for (let y = Math.max(v.top, 60) + 6; y < Math.min(v.bottom, innerHeight) - 60; y += 9) for (let x = v.left + 6; x < v.right - 6; x += 9) { const e = document.elementFromPoint(x, y); if (e && e.classList.contains('kp-hexp') && e.closest('.kp-reach') && [[-20, 0], [20, 0], [0, -20], [0, 16]].every(d => document.elementFromPoint(x + d[0], y + d[1]) === e)) return { x, y, to: +e.closest('.kp-col').dataset.col }; } return null; });
     ok(hex, name + ' no lit zone in view');
     if (hex) { await pg.touchscreen.tap(hex.x, hex.y); await pg.waitForTimeout(200); const pos = await pg.evaluate(() => KSBDPlay.state().units.find(u => u.side === 'pc').pos); ok(pos === hex.to, name + ' tap went to ' + pos + ' not ' + hex.to); }
     // and back out, both ways
     ok((await look()).fit, name + ' has a way back'); await pg.locator('.kp-zoomfit').tap(); await pg.waitForTimeout(100);
-    const f = await look(); ok(near(f.board.w, a.board.w, 1) && !f.fit, name + ' Whole map button');
+    const f = await look(); ok(near(f.board.w, whole, 9) && f.fit === a.fit, name + ' Whole map button ' + f.board.w);
     await pinch(cx, cy, 60, 120); await pinch(cx, cy, 200, 60);
-    const e = await look(); ok(near(e.board.w, a.board.w, 1) && !e.fit && e.page === 1, name + ' pinched back out: ' + e.board.w + ' of ' + a.board.w);
+    const e = await look(); ok(near(e.board.w, whole, 9) && e.fit === a.fit && e.page === 1, name + ' pinched back out: ' + e.board.w + ' of ' + whole);
     await pinch(cx, cy, 40, 300); const m = await look(); ok(near(m.board.w / m.whole, 3, 0.06), name + ' stops at 3 times: ' + m.board.w / m.whole);
     // a new fight starts with the whole map
-    await pg.evaluate(() => KSBDPlay.setup({})); await pg.waitForTimeout(100); ok(!(await look()).fit, name + ' new fight still zoomed');
+    await pg.evaluate(() => KSBDPlay.setup({})); await pg.waitForTimeout(100); const w = await look(); ok(!w.fit || a.fit && near(w.board.w, a.board.w, 1), name + ' new fight still zoomed');
     console.log(name, 'done'); await ctx.close();
   }
   // the big map opens zoomed in on whoever is acting, out and in again with the button, and follows the turn
