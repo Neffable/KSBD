@@ -475,7 +475,7 @@ SAMPLE = {
     "stance": "First Cut: ignore 1 Armor. One Strike a turn.", "stances": "",
     "card1.name": "Draw and Cut", "card1.Press": 1, "card1.Strike": 1, "card1.range": "Close",
     "card1.text": "Press and Strike as one action. Wager 4 at most. +1 to hit. Then sheathe (action) before I use it again.",
-    "card2.name": "Through Many", "card2.Strike": 1, "card2.range": "Close",
+    "card2.name": "Through Many", "card2.Strike": 1, "card2.cost": 1, "card2.range": "Close",
     "card2.text": "If it hits, one other foe in the band takes damage equal to my damage bonus, if the roll beats its Defense too. Ignores Armor.",
     "card3.name": "Sever", "card3.Free": 1, "card3.cost": 3, "card3.range": "Self",
     "card3.text": "End one status or other ongoing effect on me.",
