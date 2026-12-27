@@ -1179,7 +1179,7 @@ TALENTS = {
         "Once a round it works without a roll": [irider("Cut the Arrow", set={"chance": 0})]},
     "Through Many": {
         "Hit up to two more foes": [rider("Through Many", alsoMax=4)],
-        "Gain 1 Flame for each other foe it hits (max 2)": [rider("Through Many", alsoFlame=2)],
+        "Gain 1 Flame if it also hits another foe": [rider("Through Many", alsoFlame=1)],
         "The other foes take the same damage as the first": [rider("Through Many", alsoFull=1)]},
     "Edge Sense": {
         "+2 Defense against edged weapons instead": [prider("Edge Sense", set={"n": 2})],
