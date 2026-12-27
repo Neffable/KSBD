@@ -115,6 +115,17 @@ const srv = http.createServer((q, s) => {
     });
     A.deepEqual(got, ['Backstab', 'Fade,Whisper Network', 12, 'd:Backstab']); await c.close();
   }
+  // Belligerent Oath's talents changed places: a Knight from before keeps the one they bought, however often they're opened
+  {
+    const c = await b.newContext({ viewport: { width: 1440, height: 900 } }), p = await c.newPage();
+    p.on('pageerror', e => errs.push('oath: ' + e.stack)); await p.goto(U + '/rules/creator/'); await p.waitForFunction(() => window.KSBDCreator);
+    const got = await p.evaluate(() => {
+      const K = KSBDCreator, N = 'Belligerent Oath', old = t => { const B = Object.assign(K.blank(), { name: 'Old Knight', tier: 3, xpEarned: 40, path: 'Iron', discipline: 'Belligerent Knight' }); B.abilities = { [N]: { talents: t }, Roar: { talents: [0] } }; delete B.oathAB; return B; };
+      const open = B => { K.use(K.fromSaved(B)); K.normalize(); return K.S.abilities[N].talents.join('') + K.S.abilities.Roar.talents.join(''); }, B = old([1]);
+      const out = [open(B), open(B), open(JSON.parse(JSON.stringify(K.S))), open(old([0])), open(old([0, 1])), open(old([]))]; K.normalize(); return out.concat(K.S.abilities[N].talents.join(''));
+    });
+    A.deepEqual(got, ['00', '00', '00', '10', '010', '0', '']); await c.close();
+  }
   // a Hunter from when the Shadow School was their clan: the Form stays free, Hamstring has a new name
   {
     const c = await b.newContext({ viewport: { width: 1440, height: 900 } }), p = await c.newPage();

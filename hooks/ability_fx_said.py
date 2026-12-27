@@ -1051,11 +1051,11 @@ TALENTS = {
     "Belligerent Oath": {
         "Once a fight, move the oath to a new foe at no cost": [frider("Belligerent Oath", freeOnce=1, moved=1)],
         "Gain 2 Flame when the named foe falls": [trig("drop", "flame", 2, **iff("tNamed"))],
-        "The named foe is also Vulnerable while the oath lasts": [frider("Belligerent Oath", on="mark", set={"st": ["Vulnerable"]})]},
+        "The named foe is also Vulnerable to you while the oath lasts": [frider("Belligerent Oath", on="mark", set={"vuln": 1})]},
     "Shrug It Off": {
-        "Use it twice a fight": [prider("Shrug It Off", set={"times": 2})],
-        "That status can't be put on you again until the end of the next round": [prider("Shrug It Off", set={"hold": 1})],
-        "You also can't be Dazed": [P("immune", st=["Dazed"])]},
+        "You also gain vigor equal to your Tier": [trig("bloodied", "vig", "T", again=1)],
+        "Those statuses can't be put on you again until the end of the next round": [prider("Shrug It Off", set={"hold": 1})],
+        "You can't be Dazed or Stunned while bloodied": [P("immune", st=["Dazed", "Stunned"], **iff("bloodied"))]},
     "Headlong": {
         "Your free move covers two bands when it takes you toward a foe": [P("freeMove", n=2)],
         "Withdraw never costs you an action": [P("freeWithdraw", n=1)],

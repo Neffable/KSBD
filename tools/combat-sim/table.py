@@ -1480,15 +1480,15 @@ class Fight:
             t.sig_ready = True
 
     # --- attacks
-    # what the Flame costs added on 27 December 2026 ask of a character: 1, or nothing with the talent that takes it off (Slip Away: slip_cost; Grit Teeth: 2, or 1)
-    FLAME_TALENT = {'Grit Teeth': 'A', 'Belligerent Oath': 'B', 'Plant the Staff': 'B', 'Shield Wall': 'B', 'Collide': 'B',
+    # what the Flame costs added on 27 December 2026 ask of a character: 1, or nothing with the talent that takes it off (Slip Away: slip_cost; Grit Teeth and Belligerent Oath: 2, or 1)
+    FLAME_TALENT = {'Grit Teeth': 'A', 'Belligerent Oath': 'A', 'Plant the Staff': 'B', 'Shield Wall': 'B', 'Collide': 'B',
                     'Trample': 'B', 'Brace': 'B', 'Slip Away': 'B', 'Harry': 'A', 'Shelter in Light': 'A', 'Drunken Stagger': 'A', 'Swat Flies': 'B'}
 
     def new_cost(self, u, name):
         cheap = u.has(f'{name} {self.FLAME_TALENT[name]}')
         if name == 'Slip Away' and TUNE['flame_costs']:
             return int(TUNE['slip_cost'].split('/')[cheap])
-        if name == 'Grit Teeth' and TUNE['flame_costs'] and TUNE['knight'] != 'flame':
+        if name in ('Grit Teeth', 'Belligerent Oath') and TUNE['flame_costs'] and TUNE['knight'] != 'flame':
             return 1 if cheap else 2
         return int(TUNE['flame_costs'] and not cheap)
 
@@ -2626,6 +2626,8 @@ class Fight:
             d += 2
         if a.oath is t:
             d += 2
+        elif a.oath is not None and a.oath.alive() and TUNE['knight'] != 'flame':
+            d -= 1
         # Hunter
         if a.has('Quarry') and a.quarry is t:
             d += (1 if a.has('Deep Mark') else 0) if TUNE['edge_picks'] else 2 if a.T >= 2 else 1
