@@ -1,5 +1,5 @@
 // Damage dice: a Strike rolls 1d6 for every 3 Flame wagered, and each Flame left over adds 1.
-// The previews show the least and the most, foes roll the same way, and an area rolls once.
+// The previews show the least and the most, a foe rolls 2d6 for every 3, and an area rolls once.
 // usage: mkdocs build -q -d /tmp/site && node tools/play-fights/damage.js /tmp/site [name]
 // everything in tests() runs in the page; bench.js has mk() and the rest
 function tests({ K, X, mk: make }) {
@@ -42,7 +42,10 @@ function tests({ K, X, mk: make }) {
   T['A wager counted twice rolls twice the dice'] = async () => {
     const c = mk({ F: 9 }); dice(c, 1, 2, 3, 4); return eq([await c.strike(6, { doubleWager: true }) - edge, damage(c)], [10, ['Damage: 4d6 [1, 2, 3, 4] = 10.']]);
   };
-  T['Foes roll the same way'] = async () => { const c = mk({}); c.f.F = 9; dice(c, 6, 1); return eq(await c.foeStrike(7) - foeEdge, 8); };
+  T['Foes roll two dice for every 3 Flame'] = async () => { const c = mk({}); c.f.F = 9; dice(c, 6, 1, 2, 3); return eq([await c.foeStrike(7) - foeEdge, damage(c)], [13, ['Damage: 4d6 + 1 [6, 1, 2, 3] = 13.']]); };
+  T['A foe that wins a clash counters with its own dice'] = async () => {
+    const c = mk({ F: 9 }); c.f.F = 9; c.G.clashRound = ''; c.q(face(4), face(5)); const h = c.u.HP + c.u.vig; await X.clash(c.u, c.f, 3, 6 + c.u.T - c.f.T, {}); return eq(h - c.u.HP - c.u.vig + c.u.armor - foeEdge, 9);
+  };
   T['Half damage halves the total'] = async () => { const c = mk({ F: 9 }); dice(c, 6, 5); return eq(await c.strike(6, { half: true }), 8); }; // 11 + 4, half
   T['A mob compares the whole total with its threshold'] = async () => {
     const c = mk({ F: 9, foe: 'axe' }); c.f.kind = 'mob'; c.f.bodies = 9; c.f.thr = 4; dice(c, 5, 3); await c.strike(6); return eq(9 - c.f.bodies, 3); // 8 + 4 = 12

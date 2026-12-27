@@ -1,6 +1,6 @@
-"""Other ways to make foes dangerous than flat damage (docs/rules/foes.md, "Against a full party").
+"""Ways to make foes dangerous (docs/rules/foes.md, "Building a foe"; docs/rules/playtest.md, "Foes roll more dice").
 
-Today every foe adds 3 x its Tier to each Strike that hits. This swaps some or all of that for things a
+Every foe used to add 3 x its Tier to each Strike that hits. This swaps some or all of that for things a
 party can see coming and answer, in the mock fights of table.py, and prints how each one plays: fights won
 and HP left against the targets, what a hit is made of, how often one blow takes most of a hero's HP, and
 what taking Flame off the foes is worth.
@@ -14,6 +14,8 @@ An option is a dict; every number can be a list, one for each Tier:
   windup extra damage on a heavy blow. A foe readies it in place of a Strike, keeping its Flame, and it lands
          on its next turn. A status that isn't Poisoned breaks it
   rider  a status a big foe's (elite, Legend, or anyone with 'all') Strike leaves for a turn when it hits
+'more dice' is the rule now. The foes here start from what they had before it: one die for every 3 Flame and no
+extra Flame at the start.
 Run: python3 tools/combat-sim/threat.py [N] [option name ...]      (300 fights each, about 10 s an option on 4 cores)
 """
 import os
@@ -27,9 +29,9 @@ import table
 
 FLAT = [3, 6, 9, 12, 15]
 OPTIONS = {
-    'today': {},
+    'flat damage': {},  # the rule before
     'no extra damage': dict(flat=0),
-    # the four that came closest to today's difficulty, one of each kind
+    # the four that came closest to the same difficulty, one of each kind
     'more dice': dict(flat=0, dice=(2, 6), start=1),
     'more Flame': dict(flat=0, gain=3),
     'nastier hits': dict(flat=[2, 4, 6, 8, 10], rider='all'),
@@ -52,8 +54,6 @@ class Fight(table.Fight):
         for f in foes:
             f.F = min(10, f.F + at(self.opt.get('start', 0), f.T))
             f.wound = None
-            # the engine adds foe_edge_T x Tier to a foe's Strike, so the change goes on its own damage bonus,
-            # which its other damage (clash counters) leaves out
             f.extra = at(self.opt.get('flat', FLAT), f.T)
 
     def blow(self, a, w, label, single):
@@ -145,7 +145,7 @@ def one(job):
     foes = one.foes = getattr(one, 'foes', None) or table.load_foes()
     for f in foes.values():
         f['role'] = f['role'] or ''
-    rules = dict(table.RULES, foe_edge_T=0)
+    rules = dict(table.RULES, foe_dice=1, foe_start=0)
     table.HALO_END.clear()
     r = dict(level=level.split()[0], T=T, label=label, party=party, won=0, hp=[], rounds=0, down=0, hits=[], n=Counter())
     for s in range(N):

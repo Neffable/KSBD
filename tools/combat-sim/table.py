@@ -22,7 +22,7 @@ Simplifications (also listed on the playtest page):
   reach, Wave or Burst Signatures, phase changes, gambits) and played by a
   simple GM: press, then strike once Flame covers Guard; targets are picked at
   random among the closest. Foes get the full-party changes from foes.md
-  (a quarter more HP, +Tier to hit, +3 x Tier damage); RULES has the knobs.
+  (a quarter more HP, +Tier to hit, two dice for every 3 Flame); RULES has the knobs.
 - A Scar is once a session; a session is taken to be about two fights, so a
   character has an unused Scar in half of their fights (RULES['scar_ready']).
 - Out-of-combat effects, terrain tricks, illusions, traps and once-a-story
@@ -78,7 +78,9 @@ RULES = dict(
     foe_hit=0,              # flat bonus on foe attack rolls (budget tests)
     foe_hit_T=1,            # foes add Tier x this to attack rolls (foes.md: their Tier)
     foe_edge=0,             # flat bonus on foe Strike damage (budget tests)
-    foe_edge_T=3,           # foes add Tier x this to Strike damage (foes.md: three times their Tier)
+    foe_edge_T=0,           # foes add Tier x this to Strike damage (before the dice below: three times their Tier)
+    foe_dice=2,             # dice a foe rolls for every 3 Flame it wagers (foes.md: two; before: 1, as heroes do)
+    foe_start=1,            # Flame foes start with on top of Tier - 1, Tier or Tier + 1 (foes.md's table has it added; before: 0)
     foe_hit_big=0,          # extra attack bonus for elites and Legends only (budget tests)
     sheathe=True,           # The Art of Cutting's sheathe nodes (Blade at Rest, Return to the Scabbard, Cut Before the Bow)
     clash_rule='margin',    # 'margin': clash before the roll, clasher bids enough to tie (a block) or win, counter-Strike =
@@ -914,7 +916,7 @@ def load_foes():
     TYPE = re.compile(r'(?:Tier (I|II|III|IV|V)|counts as Tier (VI)\)?) (mob|standard|elite|Legend)(?:, ([a-z]+))?')
     STATS_RE = re.compile(r'Def (\d+), Guard (\d+), To hit \+\d+, Damage \+(\d+), Armor (\d+), '
                           r'(?:HP \(?(\d+)(?: × player characters)?|threshold (\d+), (\d+) bodies)')
-    foes = {}  # without the extra HP, damage and bodies the blocks print: foe_hp, foe_edge_T and sim.FOE_HP put them back
+    foes = {}  # without the extra HP, bodies and Flame the blocks print: foe_hp, foe_start and sim.FOE_HP put them back
     pages = [os.path.join(ROOT, 'foes.md')]
     cdir = os.path.join(ROOT, 'compendium')
     pages += sorted(os.path.join(cdir, p) for p in os.listdir(cdir) if p.endswith('.md'))
@@ -934,7 +936,7 @@ def load_foes():
             if name and t and s:
                 T = ROMAN[t.group(1) or t.group(2)]
                 cur = dict(name=name, T=T, kind=t.group(3), role=t.group(4) or '',
-                           Def=int(s.group(1)), Guard=int(s.group(2)), Edge=int(s.group(3)) - 3 * T, Armor=int(s.group(4)),
+                           Def=int(s.group(1)), Guard=int(s.group(2)), Edge=int(s.group(3)), Armor=int(s.group(4)),
                            HP=round(int(s.group(5) or 0) / 1.5), thr=int(s.group(6) or 0), bodies=round(int(s.group(7) or 0) / 1.25),
                            text=line, page=os.path.basename(path))
                 foes[name] = cur
@@ -1066,6 +1068,8 @@ class Fight:
         self.pcs, self.foes, self.rng, self.R = pcs, foes, rng, rules
         for p in pcs:  # a Scar is once a session: some fights start with it already spent
             p.scar = rng.random() >= rules.get('scar_ready', 1.0)
+        for f in foes:
+            f.F = min(10, f.F + rules.get('foe_start', 0))
         self.round = 0
         self.now = None  # whose turn it is
         self.turn_id = 0
@@ -1539,7 +1543,7 @@ class Fight:
         self.metrics['clash_won_def'] += 1
         w = t.F
         t.F = 0
-        d = sim.flame(w, self.rng) + t.Edge - max(0, a.armor())
+        d = self.flame(t, w) + t.Edge - max(0, a.armor())
         self.damage(a, max(1, d), t)
         return 'def'
 
@@ -1581,7 +1585,7 @@ class Fight:
         self.metrics['clash_won_def'] += 1
         self.L(f'    {t.name} clashes with {bid} Flame: {bid + t.T + bonus_t} against {wager + a.T + bonus_a}. {t.name} wins.')
         if band(t, a) <= t.reach:
-            d = sim.flame(margin, self.rng) + t.Edge - max(0, a.armor())
+            d = self.flame(t, margin) + t.Edge - max(0, a.armor())
             if d > 0:
                 self.damage(a, d, t)
         else:
@@ -2159,13 +2163,21 @@ class Fight:
     def on_foe_hit(self, a, t):
         pass
 
+    def flame(self, a, w):
+        """The damage of w Flame that a wagered: a foe rolls more dice for it (foes.md)."""
+        d = sim.flame(w, self.rng)
+        if a.side == 'foe':
+            for _ in range(self.R['foe_dice'] - 1):
+                d += sim.flame(w - w % 3, self.rng)
+        return d
+
     def blow(self, a, w, label, single):
         """The damage a wager deals. An area rolls it once for everyone it hits."""
         if single:
-            return sim.flame(w, self.rng)
+            return self.flame(a, w)
         key = (id(a), self.turn_id, label, w)
         if getattr(self, 'area_blow', (None,))[0] != key:
-            self.area_blow = (key, sim.flame(w, self.rng))
+            self.area_blow = (key, self.flame(a, w))
         return self.area_blow[1]
 
     def strike(self, a, t, wager=None, label='Strike', exposed=False, boons=0, bonus_hit=0, edge=0, pen=0,
@@ -2381,7 +2393,7 @@ class Fight:
                     t.mirror_by, t.lie = None, False
                 sp = next((m for m in self.pcs if m.alive() and getattr(m, 'sublime', False) and (m is t or t in getattr(m, 'students', []))), None)
                 if sp is not None and a.alive():
-                    d = sim.flame(wager, self.rng) + a.Edge + (self.R['foe_edge'] + round(self.R['foe_edge_T'] * a.T) if a.side == 'foe' else 0)
+                    d = self.flame(a, wager) + a.Edge + (self.R['foe_edge'] + round(self.R['foe_edge_T'] * a.T) if a.side == 'foe' else 0)
                     self.L(f'    Sublime Parry turns the blow back on {a.name}:')
                     use(sp, 'Sublime Parry')
                     self.damage(a, max(1, d - a.armor()), sp)
@@ -5232,9 +5244,10 @@ VARIANTS = {
     'old: outliers unfixed': dict(outliers='old'),
     'old: Scar every fight': dict(scar_ready=1.0),
     'no Halo gate on big powers': dict(nuke_halo=0),
-    'old: stat-block foes': dict(foe_hp=1.0, foe_hit_T=0, foe_edge_T=0),
+    'old: stat-block foes': dict(foe_hp=1.0, foe_hit_T=0, foe_dice=1, foe_start=0),
     'first playtest rules': dict(pc_interrupts='turn', signature_halo=10, gambits='all', declare='choice',
-                                 outliers='old', scar_ready=1.0, nuke_halo=0, foe_hp=1.0, foe_hit_T=0, foe_edge_T=0),
+                                 outliers='old', scar_ready=1.0, nuke_halo=0, foe_hp=1.0, foe_hit_T=0, foe_dice=1, foe_start=0),
+    'old: foes add 3 x Tier damage': dict(foe_edge_T=3, foe_dice=1, foe_start=0),
     'no Scars': dict(scar=False),
     'GM focuses the most hurt': dict(gm='focus'),
     # December 2026 rules update (clash margin, Rush, basic actions, cover, Difficult, Halo cooling)

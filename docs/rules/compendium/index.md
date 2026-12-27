@@ -20,7 +20,7 @@ Ready-to-run foes for every Tier, built with the rules on [Foes and encounters](
 
 ## Reading a stat block
 
-Each block gives the foe's **Tier, type and role**, any faction template, then **Defense, Guard, To hit, Damage, Armor**, and **HP** and starting **Flame** (or a mob's **threshold** and **bodies**). The numbers come straight from the tables on [Foes and encounters](../foes.md#building-a-foe), so you can re-Tier any foe by working them out again. A foe fights with exactly what its block says, whoever it meets: nothing is added at the table.
+Each block gives the foe's **Tier, type and role**, any faction template, then **Defense, Guard, To hit, Damage, Armor**, **HP** (or a mob's **threshold** and **bodies**) and starting **Flame**. The numbers come straight from the tables on [Foes and encounters](../foes.md#building-a-foe), so you can re-Tier any foe by working them out again. A foe fights with exactly what its block says, whoever it meets: nothing is added at the table. Its Strikes roll [2d6 for every 3 Flame](../foes.md#foe-dice) it wagers.
 
 - **Attacks** says what the foe fights with, with its [attack tags](../equipment.md#attack-tags) in brackets (see [Foes and encounters](../foes.md#building-a-foe)).
 - **Moves** are written like tree nodes. A move the foe uses has its [turn slot](../combat.md#turn-slots) after its name (*Royal Toll* · Action, *Arrest* · Gambit (3 Flame), *Cat's Ward* · Interrupt); a move with no tag is always on. A foe gains Flame exactly like a player character.
@@ -30,13 +30,13 @@ Each block gives the foe's **Tier, type and role**, any faction template, then *
 - **Running it** says how the foe fights and when it gives up. Most foes in Throne are people, devils and angels with their own wants, and many would rather be paid than killed.
 - **Inventions.** Where the lore only names a creature (the monsters of Furnace's depths, the basilisk of Sanctum), the block says its moves are invented for play.
 
-**Re-Tiering.** A foe two or more Tiers below the party runs as a member of a mob; two or more above, as a Legend (see [Power scale](../power-scale.md#how-tiers-interact-in-a-fight)). For a one-Tier shift, add or subtract 1 Guard, 1 to hit, 4 damage and 4.5 HP (6.75 for an elite), rounded, and 1 starting Flame. A mob gets 1 threshold instead of HP.
+**Re-Tiering.** A foe two or more Tiers below the party runs as a member of a mob; two or more above, as a Legend (see [Power scale](../power-scale.md#how-tiers-interact-in-a-fight)). For a one-Tier shift, add or subtract 1 Guard, 1 to hit, 1 damage and 4.5 HP (6.75 for an elite), rounded, and 1 starting Flame. A mob gets 1 threshold instead of HP.
 
 ## Beyond the scale
 
 The Seven Black Kings sit above Tier V. A foe **beyond the scale** counts as **Tier VI** for Scale, and its Guard of 11 is higher than Flame can reach: the only ways to Strike it are to lower its Guard with Presses (each hit takes 1 off, as usual) or to make it Exposed. It gains 3 Flame at the start of each of its turns.
 
-Each of the Seven has a weakness named in its block. Setting that up out of combat and then using it in the fight **brings the foe to the scale**: for the rest of the fight it counts as Tier V, its Guard drops to 9, its bonus to hit drops by 1 and its damage by 3. Head on, a party of Demigods has almost no chance (see [Sample encounters](encounters.md#the-seven)). With the weakness used, it is a Deadly fight that can be won.
+Each of the Seven has a weakness named in its block. Setting that up out of combat and then using it in the fight **brings the foe to the scale**: for the rest of the fight it counts as Tier V, its Guard drops to 9 and its bonus to hit drops by 1. Head on, a party of Demigods has almost no chance (see [Sample encounters](encounters.md#the-seven)). With the weakness used, it is a Deadly fight that can be won.
 
 ## Coverage
 
