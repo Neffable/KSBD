@@ -711,6 +711,8 @@
       .replace(" The hit still counts for Fed by Wounds, even if you reduce it to nothing.", "")
       .replace("ignoring Guard and Armor. If it defeats them, every foe of a lower Tier is Dazed.", "ignoring Guard and Armor.")
       .replace("Allies within Short gain 1 vigor each", "Roar reaches foes within Medium")
+      .replace(/Rush, then Strike the same foe with \+1 damage\.( The Strike's wager can't exceed your Tier \+ 2, unless you're bloodied\.)?/, "As one action, Rush one band toward a foe, with no Press, and Strike it. Before the Strike, you take damage equal to your Tier (Armor doesn't reduce it), and the Strike deals that much extra.")
+      .replace("The Rush moves one extra band", "Move up to two bands toward the foe instead of Rushing, so you aren't Overextended")
       // Headlong's main effect and its first talent changed places
       .replace(/^Withdraw never costs you an action\.(.*?)(Foes must spend 2 actions to Withdraw from you|$)/, function (m, mid, tal) { return "Foes must spend 2 actions to Withdraw from you." + mid + (tal ? "Withdraw never costs you an action" : ""); });
   }
@@ -6997,6 +6999,7 @@
   // the wager choices for a Strike-like action, best first: one row per amount with rough damage
   function wagerChoices(u, t, min, max, o) {
     o = o || {};
+    if (o.gen && o.gen.bleed && !o.bled) return asBled(u, o.gen, function () { return wagerChoices(u, t, min, max, Object.assign({}, o, { bled: 1 })); });
     var dark = darkArm(t), arm = o.ignoreArmor || dark ? 0 : Math.max(0, armorOf(t) - (u.pierce || 0) - (u.form === "First Cut" ? 1 : 0)), out = [];
     var base = u.edge + (u.nextEdge || 0) + (u.kind === "mob" && u.bodies >= 3 ? Math.floor(u.bodies / 3) : 0) + (oneCut(u) || o.slash ? u.T : 0) + (o.slash ? u.T : 0) + finishing(u, t) + fedByWounds(u) + lineOn(u, t) + (o.will || 0);
     var ga = o.gen || {};
@@ -8519,6 +8522,7 @@
     if ((afx(at.gname) || {}).word) r = Math.max(r, wordReach(u));
     if (at.close) r = 0;
     if (at.sprintIn) r += 1; // the Sprint comes first
+    if (at.chargeIn) r += chargeBands(u, at); // and so does the charge
     return r;
   }
   // Lunge: a Sprint that brings the foe into reach, then the Strike, as one action. It's the turn's Sprint
@@ -8537,6 +8541,30 @@
     if (alive(u) && alive(t)) log("info", nm(u) + " doesn't get to " + nm(t) + ", so there's no Strike.");
     return false;
   }
+  // Bloody Charge: a Rush without its Press (or, with its talent, a plain move), then the Strike. The charge
+  // is part of the action, so it doesn't spend the free move
+  function chargeBands(u, at) { return at.noOver ? at.chargeIn : Math.max(at.chargeIn, rushBands(u)); }
+  function chargeWhy(u, t) { return first(t && band(u, t) === 0 ? "already at Close" : "", u.drawN ? "not while you hold a draw" : "", canMove(u), slowU(u) ? "can't charge out of Difficult ground" : ""); }
+  async function chargeIn(u, t, at, name) {
+    log("pc", nm(u) + " charges " + nm(t) + " (" + esc(name) + ").");
+    for (var i = 0, n = chargeBands(u, at); i < n && alive(u) && alive(t) && band(u, t) > 0; i++) {
+      if (i >= at.chargeIn) onceUse(u, gmatch(u, "rush", null, null, {}).sort(function (a, b) { return (a.once ? 1 : 0) - (b.once ? 1 : 0); })[0]);
+      var p0 = u.pos, a0 = alt(u);
+      if (!await stepUnit(u, toward(u, t), at.noOver ? "move" : "rush", true) || u.pos === p0 && alt(u) === a0) break;
+    }
+    if (!at.noOver && alive(u) && !gtag(u, "pounce") && !gtag(u, "steadyRush")) { u.st.Overextended = { left: 99 }; log("info", nm(u) + " charges in: <b>Overextended</b> (−2 Defense) until their next turn."); }
+    if (alive(u) && alive(t) && band(u, t) <= reachOf(u)) return true;
+    if (alive(u) && alive(t)) log("info", nm(u) + " doesn't get to " + nm(t) + ", so there's no Strike.");
+    return false;
+  }
+  // what a Strike would be like once its user has paid for it in HP
+  function asBled(u, at, f) {
+    var hp = u.HP, vig = u.vig || 0, n = gv(at.bleed, u), s = Math.min(vig, n);
+    u.vig = vig - s; u.HP = Math.max(1, hp - (n - s));
+    try { return f(); } finally { u.HP = hp; u.vig = vig; }
+  }
+  // the computer keeps some HP back
+  function canBleed(u, at) { return u.HP + (u.vig || 0) - gv(at.bleed, u) > Math.max(u.T, u.maxHP / 4); }
   // the computer's wager on a Lunge that can go on: just enough to drop this foe when there's another to go to
   function lungeBid(u, t, at) {
     if (!at.chain || t.kind === "mob" || !enemies(u).some(function (f) { return f !== t && band(t, f) <= gReach(u, at); })) return u.F;
@@ -8925,6 +8953,12 @@
     var w = at.autoW ? gv(at.autoW, u) : at.allIn ? u.F : typeof o.wager === "number" ? o.wager : u.F;
     if (at.asDrawn) u.asHold = at.asDrawn;
     if (at.sprintIn && !await lungeIn(u, t)) return;
+    if (at.chargeIn && !await chargeIn(u, t, at, name)) return;
+    if (at.bleed) { // before the roll, so being bloodied by it counts for this Strike
+      log("pc", nm(u) + " pays for " + esc(name) + " in blood.");
+      damage(u, gv(at.bleed, u), null); await settleScars();
+      if (!alive(u) || !alive(t) || G.over) return;
+    }
     var x = gStrikeOpts(u, name, at, Object.assign({ t: t }, o));
     if (at.autoW) x.noPay = true;
     if (name === "Twenty Five Cuts" && x.auto) { onceUse(u, gtagRec(u, "eyePerfect")); log("pc", nm(u) + " has seen exactly where it goes (The Perfect Cut)."); }
@@ -9041,10 +9075,8 @@
     var r = await press(u, t, { plus: 1 + (at.plus || 0), guardMore: at.guard2, label: name, gHit: at });
     if (r.hit) T().pressHits++;
     if (r.hit && at.proneDmg && alive(t) && S(t, "Prone")) { log("pc", nm(u) + " lands on " + nm(t) + " (Fall on Them)."); damage(t, Math.max(0, gv(at.proneDmg, u) - armorOf(t)), u); await settleScars(); }
-    if (at.then) await gThen(u, t, at.cap ? Object.assign({ cap: at.cap }, at.then) : at.then, name);
+    if (at.then) await gThen(u, t, at.then, name);
   }
-  // the most an ability lets you wager: Bloody Charge's cap is off while you're bloodied
-  function gCap(u, at) { return at.cap && !bloodied(u) ? gv(at.cap, u) : 99; }
   // "then make a Strike as part of the same action"
   // (th.same: only against the foe it hit)
   async function gThen(u, t, th, name) {
@@ -9052,9 +9084,9 @@
     var reach = Math.max(reachOf(u), th.reach || 0);
     if (!alive(t) || band(u, t) > reach) t = th.same ? null : enemies(u).filter(function (f) { return band(u, f) <= reach; })[0];
     if (!t) return;
-    var m = minWager(u, t), cap = gCap(u, th), w = Math.min(u.F, cap);
-    if (w < m) { log("info", u.F < m ? "Not enough Flame for the Strike that follows (Guard " + guardOf(t, u) + ")." : esc(name) + " can't wager more than " + cap + ", and Guard is " + guardOf(t, u) + ": no Strike follows."); return; }
-    if (u.ctrl === "me" && asks()) w = await askModal(u, name + ": the Strike", wagerIntro(u, t, m, w, cap < u.F ? "cap " + cap : ""), wagerChoices(u, t, m, w, { gen: th }).concat([{ label: "Don't Strike", text: th.same ? "Keep your Flame" : "Keep your Flame, and your Strike for later", v: 0 }]));
+    var m = minWager(u, t), w = u.F;
+    if (w < m) { log("info", "Not enough Flame for the Strike that follows (Guard " + guardOf(t, u) + ")."); return; }
+    if (u.ctrl === "me" && asks()) w = await askModal(u, name + ": the Strike", wagerIntro(u, t, m, w, ""), wagerChoices(u, t, m, w, { gen: th }).concat([{ label: "Don't Strike", text: th.same ? "Keep your Flame" : "Keep your Flame, and your Strike for later", v: 0 }]));
     if (!w) return;
     T().struck = true;
     await strike(u, t, w, { label: name, edge: th.edge || 0 });
@@ -10238,7 +10270,7 @@
     var slot = at.kind === "press" ? pressSlot() : strikeSlot();
     if (at.water && !sceneWater()) return "there's no water here";
     if (at.lit && !u.lit) return "the fire isn't lit";
-    var why = first(foeTarget(t), slot, at.anyDir && t && S(t, "Immobile") ? "it's Immobile, and can't be pushed" : "", t && band(u, t) > reach && !(at.kind === "strike" && farCost(u, t)) ? "out of reach" : "", gNeedWhy(u, t, at), at.tp !== undefined ? canMove(u, true) : "", at.sprintIn ? lungeWhy(u, t) : "");
+    var why = first(foeTarget(t), slot, at.anyDir && t && S(t, "Immobile") ? "it's Immobile, and can't be pushed" : "", t && band(u, t) > reach && !(at.kind === "strike" && farCost(u, t)) ? "out of reach" : "", gNeedWhy(u, t, at), at.tp !== undefined ? canMove(u, true) : "", at.sprintIn ? lungeWhy(u, t) : "", at.chargeIn ? chargeWhy(u, t) : "");
     if (why) return why;
     if (at.kind === "strike" && gunEmpty(u, t)) return EMPTY;
     if (at.allIn) return "";
@@ -10311,11 +10343,10 @@
     if (!u.gacts || !u.gacts.length) return false;
     for (var i = 0; i < u.gacts.length; i++) {
       var name = u.gacts[i], s = afx(name), at = gatk(u, name), k = at.kind;
-      // with two actions and more Flame than the cap allows, an ordinary Rush and then a full Strike hits harder
-      if (phase === "rush" && k === "rush" && t && at.cap && (T().acts > 1 && u.F > gCap(u, at) || guardOf(t, u) > gCap(u, at) + 1)) continue;
       if (phase === "rush" && k === "rush" && !T().pressed && await aiDo(u, ownId(name), t)) return true;
       if (phase === "press" && k === "press" && !T().pressed && await aiDo(u, ownId(name), t)) return true;
       if (name === "Tsunami" && !tideFull(u)) continue; // keep it for a crowd
+      if (at.bleed && !canBleed(u, at)) continue;
       if (at.unleash && (u.thirst || 0) < 2) continue; // keep the Hunger until it's worth spending
       if (phase === "strike" && k === "strike" && !T().struck && u.F >= Math.max(1, guardOf(t, u)) && await aiDo(u, ownId(name), t, { wager: at.sprintIn ? lungeBid(u, t, at) : u.F, spendWill: u.will >= 3 })) return true;
       // a gambit with a Strike in it: when the Flame left still beats Guard and the foe will outlive a plain Strike
@@ -10782,6 +10813,7 @@
       if (band(u, t) > (hid(t) ? 0 : walkUp ? r : reachOf(u)) && !(u.tpl === "white" && band(u, t) <= 2 && !hid(t))) {
         if (band(u, t) <= rushBands(u) && await aiDo(u, "Rush", t)) continue;
         if (u.gacts && u.gacts.indexOf("Lunge") >= 0 && !T().struck && u.F >= Math.max(1, g) && await aiDo(u, ownId("Lunge"), t, { wager: lungeBid(u, t, gatk(u, "Lunge", t)) })) continue;
+        if (u.gacts && u.gacts.indexOf("Bloody Charge") >= 0 && !T().struck && u.F >= Math.max(1, g) && canBleed(u, gatk(u, "Bloody Charge", t)) && await aiDo(u, ownId("Bloody Charge"), t, { wager: u.F })) continue;
         if (Math.abs(alt(u) - alt(t)) > reachOf(u)) {
           if (await aiLevel(u, t)) continue;
           var low = enemies(u).filter(function (f) { return band(u, f) <= reachOf(u) && !(f.def && f.def.invisible); })[0];
@@ -13483,7 +13515,7 @@
     var out = '<div class="kp-pending kp-pk-' + k + '"><h4><span class="kp-lg kp-k-' + k + '">' + KINDS[k].label + "</span> " + esc(p.id === "Signature" ? u.sig : a.label || p.id) + needBox(p.id) + '</h4><p class="kp-cost">' + esc(costText(a, u)) + "</p>";
     var about = "<p>" + esc(p.id === "Signature" ? SIGTEXT[u.sig] : TEXT[a.textId || p.id] || "") + "</p>";
     if (t && t.side === "foe" && (k === "attack" || k === "gambit") && a.id !== "Get Him!" && a.id !== "Make an Example") {
-      var pr = isPressTile(a.id), oo = a.id === "Killing blow" || a.id === "The Head Leaves the Body" ? { hands: true } : petActs(u, a) ? { beast: 1 } : null, hc = hitChance(u, t, pr ? "press" : k === "gambit" ? "gambit" : "strike", oo);
+      var pr = isPressTile(a.id), oo = a.id === "Killing blow" || a.id === "The Head Leaves the Body" ? { hands: true } : petActs(u, a) ? { beast: 1 } : null, ga = a.gen && gatk(u, a.gname, t), odds = function () { return hitChance(u, t, pr ? "press" : k === "gambit" ? "gambit" : "strike", oo); }, hc = ga && ga.bleed ? asBled(u, ga, function () { oo = { label: a.gname }; return odds(); }) : odds();
       var pc = pr ? "" : oddsSeen(hid(t), u, t, k === "gambit" ? "gambit" : "strike", oo);
       about += '<p class="kp-odds">Against ' + nm(t) + ": " + (pr ? "<b>" + pressSays(u, t, a.id === "Rush" ? { plus: 1 } : null) + "</b>." : (hid(t) && !pc ? (defSeen(t, u) ? "its Defense is <b>" + esc(defSeen(t, u)) + "</b>" : "its Defense is hidden") + " (you roll d20" + (u.hit ? " +" + u.hit : "") : "<b>" + pc + "</b> to hit (Defense " + (hid(t) ? defSeen(t, u) : defense(t, u))) + (u.hit && pc ? ", you +" + u.hit : "") + (hc.net ? ", " + Math.abs(hc.net) + (hc.net > 0 ? " boon" : " curse") + (Math.abs(hc.net) > 1 ? "s" : "") : "") + (hc.why.length ? ": " + esc(hc.why.join(", ")) : "") + ").") + "</p>";
     }

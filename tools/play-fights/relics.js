@@ -14,9 +14,28 @@ function tests({ X, mk, diff }) {
   const foePress = async (c, t, f) => { foeTurnNow(c, f); return (await c.X.press(f || c.f, t || c.u)).hit; };
 
   // ---- Disciplines: Knight of Blood
-  T['Bloody Charge'] = async () => { const c = mk({ lo: ['Bloody Charge'], at: 1, F: 8 }); c.hit(); const r = await c.run('Bloody Charge'); return r === '' && c.X.band(c.u, c.f) === 0 && c.has('Guard is now 2') && c.f.HP < 200 && c.G.turn.struck; };
-  T['Bloody Charge: capped unless bloodied'] = async () => { const f = async hp => { const c = mk({ lo: ['Bloody Charge'], at: 1, F: 8 }); if (hp) c.u.HP = hp; c.hit(); await c.run('Bloody Charge'); return c.u.F; }; const a = await f(0), b = await f(5); return a === 6 && b === 0 || [a, b]; };
-  T['Bloody Charge: one extra band'] = async () => { const c = mk({ lo: ['Bloody Charge'], at: 2, F: 8, tal: { 'Bloody Charge': ['The Rush moves one extra band'] } }); c.hit(); const r = await c.run('Bloody Charge'); return r === '' && c.X.band(c.u, c.f) === 0; };
+  const charge = async (o, hp, wager) => { const c = mk(Object.assign({ lo: ['Bloody Charge'], at: 1, F: 8 }, o)); c.u.once.scar = true; c.u.vig = 0; c.u.armor = 5; if (hp) c.u.HP = hp; c.h0 = c.u.HP; c.hit(); c.why = await c.run('Bloody Charge', wager ? { wager } : {}); return c; };
+  T['Bloody Charge: in, no Press, the Tier in damage to both'] = async () => {
+    const c = await charge({}, 0, 4), p = mk({ F: 8 }), h = p.f.HP; p.hit(); await p.strike(4);
+    const r = [c.why, c.X.band(c.u, c.f), c.has('Guard is now'), c.u.F, c.h0 - c.u.HP, (200 - c.f.HP) - (h - p.f.HP), !!c.S(c.u, 'Overextended'), !!c.G.turn.pressed, !!c.G.turn.moved, c.G.turn.acts];
+    return JSON.stringify(r) === JSON.stringify(['', 0, false, 4, 2, 2, true, false, false, 1]) || r;
+  };
+  T['Bloody Charge: two bands with the talent, not Overextended'] = async () => {
+    const A = "Move up to two bands toward the foe instead of Rushing, so you aren't Overextended", far = await charge({ at: 2 }), c = await charge({ at: 2, tal: { 'Bloody Charge': [A] } });
+    const r = [!!far.why, c.why, c.X.band(c.u, c.f), !!c.S(c.u, 'Overextended'), c.h0 - c.u.HP]; return '' + r === 'true,,0,false,2' || r;
+  };
+  T['Bloody Charge: the damage comes first, so it can make you bloodied for the Strike'] = async () => {
+    const at = async (hp, disc) => { const c = await charge({ disc }, hp, 4); return 200 - c.f.HP; }, half = Math.floor(mk({}).u.maxHP / 2), K = 'Belligerent Knight';
+    const r = [await at(half + 2, K) - await at(half + 3, K), await at(half + 2, 'Test') - await at(half + 3, 'Test')]; return '' + r === '2,0' || r;
+  };
+  T['Bloody Charge: vigor goes first, and at 0 HP there is no Strike'] = async () => {
+    const v = mk({ lo: ['Bloody Charge'], at: 1, F: 8 }), h = v.u.HP; v.u.vig = 5; v.hit(); await v.run('Bloody Charge');
+    const c = await charge({}, 2), r = [h - v.u.HP, v.u.vig, c.f.HP, c.u.F]; return '' + r === '0,3,200,8' || r;
+  };
+  T['Bloody Charge: the wager preview counts the blood'] = async () => {
+    const X = window.KSBDPlay._t;
+    const c = mk({ disc: 'Belligerent Knight', lo: ['Bloody Charge'], at: 1, F: 8 }), half = Math.floor(c.u.maxHP / 2), f = hp => { c.u.vig = 0; c.u.HP = hp; return X.wagerChoices(c.u, c.f, 4, 4, { gen: X.gatk(c.u, 'Bloody Charge', c.f) })[0].dmg; }, r = [f(half + 2) - f(half + 3), c.u.HP === half + 3]; return '' + r === '2,true' || r;
+  };
   T['Bloody Charge: +1 boon while bloodied'] = async () => {
     const N = "+1 boon on the Strike if you're bloodied", f = (tal, hp, label) => { const c = mk({ lo: ['Bloody Charge'], tal: { 'Bloody Charge': tal } }); if (hp) c.u.HP = hp; return net(c.u, c.f, 'strike', { label, name: label, act: label }); };
     const r = [f([N], 5, 'Bloody Charge') - f([], 5, 'Bloody Charge'), f([N], 0, 'Bloody Charge') - f([], 0, 'Bloody Charge'), f([N], 5, 'Strike') - f([], 5, 'Strike')];
@@ -47,12 +66,13 @@ function tests({ X, mk, diff }) {
     localStorage[R] = JSON.stringify({ old: { name: 'Old', path: 'Iron', pathArmor: 1, disc: 'Belligerent Knight', tier: 2, Def: 8, HP: 16, armor: 0, guard: 3, edge: 1, form: '', abil: ['Grit Teeth'], loadout: [],
       sig: 'Heaven-Reaching Blow', sigSlot: 'Strike', sigText: 'Strike any foe in sight, ignoring Guard and Armor. If it defeats them, every foe of a lower Tier is Dazed.',
       plan: { actions: [], watch: [{ name: 'Grit Teeth', text: 'When hit, reduce the damage by your Tier + 2. The hit still counts for Fed by Wounds, even if you reduce it to nothing. You also clear one status from yourself.' }], always: [{ name: 'Fed by Wounds', text: 'When a Strike damages you, gain 2 Flame. Gain 3 Flame instead, and 1 Halo.' }, { name: 'Fed by Wounds', text: "While you're bloodied, your Strikes get +2 damage." }].concat(
-        ['', ' Talent: Foes must spend 2 actions to Withdraw from you.', ' Talent: Your free move covers two bands when it takes you toward a foe.'].map(x => ({ name: 'Headlong', text: 'Withdraw never costs you an action.' + x })), { name: 'Roar', text: 'Every foe within Short gains Hatred of you. Talent: Allies within Short gain 1 vigor each.' }) } } });
+        ['', ' Talent: Foes must spend 2 actions to Withdraw from you.', ' Talent: Your free move covers two bands when it takes you toward a foe.'].map(x => ({ name: 'Headlong', text: 'Withdraw never costs you an action.' + x })), { name: 'Bloody Charge', text: "Rush, then Strike the same foe with +1 damage. The Strike's wager can't exceed your Tier + 2, unless you're bloodied. Talents: The Rush moves one extra band; +1 boon on the Strike if you're bloodied." }, { name: 'Roar', text: 'Every foe within Short gains Hatred of you. Talent: Allies within Short gain 1 vigor each.' }) } } });
     try {
       K.setup({ party: { 'c:old': 'ai' }, enc: 'bridge', ask: false, speed: 0, tier: 0 });
       const h = K.heroes['c:old'], got = [h.sigText, h.plan.watch[0].text, h.plan.always[0].text].concat(h.plan.always.slice(1).map(x => x.text));
       return JSON.stringify(got) === JSON.stringify(['Strike any foe in sight, ignoring Guard and Armor.', 'When hit, reduce the damage by your Tier + 2. You also clear one status from yourself.', "While you're bloodied, your Strikes get +Tier damage.", "While you're bloodied, your Strikes get +Tier damage.",
         'Foes must spend 2 actions to Withdraw from you.', 'Foes must spend 2 actions to Withdraw from you. Talent: Withdraw never costs you an action.', 'Foes must spend 2 actions to Withdraw from you. Talent: Your free move covers two bands when it takes you toward a foe.',
+        "As one action, Rush one band toward a foe, with no Press, and Strike it. Before the Strike, you take damage equal to your Tier (Armor doesn't reduce it), and the Strike deals that much extra. Talents: Move up to two bands toward the foe instead of Rushing, so you aren't Overextended; +1 boon on the Strike if you're bloodied.",
         'Every foe within Short gains Hatred of you. Talent: Roar reaches foes within Medium.']) || got;
     } finally { if (was === undefined) delete localStorage[R]; else localStorage[R] = was; }
   };

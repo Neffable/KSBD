@@ -257,8 +257,8 @@ SAID = {
     "Resonant: also Sealed": [P("foe", r=1, st=["Sealed"], **RES)],
 
     # ------------------------------------------------------------ Disciplines
-    "Rush, then Strike the same foe with +1 damage": [rush(then={"edge": 1})],
-    "The Strike's wager can't exceed your Tier + 2, unless you're bloodied": [A(cap="T+2")],
+    "As one action, Rush one band toward a foe, with no Press, and Strike it": [strike(chargeIn=1)],
+    "Before the Strike, you take damage equal to your Tier (Armor doesn't reduce it), and the Strike deals that much extra": [A(bleed="T", edge="T")],
     "Once a fight, end a status on yourself at the start of your turn": [trig("turn", "clear", once="fight", **iff("hasBad"))],
     "You can't be surprised, and you act first in an ambush": NOTE,
     "Name an ally at the start of a fight: you can Plant the Staff for them at any range, even if you don't have that ability":
@@ -1035,7 +1035,7 @@ SAID = {
 # reaches Long"), so these are kept by ability.
 TALENTS = {
     "Bloody Charge": {
-        "The Rush moves one extra band": [rider("Bloody Charge", bands=2)],
+        "Move up to two bands toward the foe instead of Rushing, so you aren't Overextended": [rider("Bloody Charge", set={"chargeIn": 2, "noOver": 1})],
         "+1 boon on the Strike if you're bloodied": [P("boon", n=1, on="strike", only="Bloody Charge", **iff("bloodied"))],
         "The Strike also pushes the target one band": [P("push", n=1, on="strike", only="Bloody Charge")]},
     "Roar": {
