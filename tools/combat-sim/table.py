@@ -168,6 +168,9 @@ TUNE = dict(
     counter_keep=0,            # Perfect Counter's wager is the player's choice: all of it (0), or keep this much Flame back
     counter_pull='',           # Perfect Counter doesn't draw anyone (before: 'must', the challenged foe has to attack the Duellist; 'avoid': every foe goes for someone else if it can)
     riposte='free',            # Riposte answers only the challenged foe and takes no interrupt (before: 'old', an interrupt, any foe from Tier III; 'challenged': an interrupt, only the challenged foe)
+    through_many_max=1,        # Through Many: how many other foes the cut goes on into (before, and with Talent A now: 2)
+    through_many_dmg='bonus',  # and what each of them takes (tried: 'tier', 'half' the damage bonus, 'armor': the damage bonus less their Armor)
+    through_many_cost=0,       # and the Flame it costs on top of the wager (tried: 1)
     through_many_flame='',     # build: Through Many's Talent B, giving at most this much Flame a use ('1': the text now; '2': before; '': without the talent)
     through_many='',           # build: the Cutter takes Through Many in place of Parting Cut, with the text now ('line': also foes in a line within reach) or before ('edge', only the same band; 'auto', the others are hit without a check; 'split')
     still_mind='round',        # Still Mind stops one Dazed, Pacified or Hatred a round ('old': never Dazed, 1 Flame with no foe at Close)
@@ -4091,19 +4094,22 @@ class Fight:
                         self.strike(u, o, wager=w, label='Through Many', single=False, area=True, split=len(near) + 1)
                     u.F -= w
                     return
-            elif near:
+            elif near and u.F > int(TUNE['through_many_cost']):
                 use(u, 'Through Many')
+                u.F -= int(TUNE['through_many_cost'])
                 u.cut_roll = None
                 hit = self.strike(u, t, label='Through Many', declare=dec and (u.F >= g or ex))
                 roll = u.cut_roll
                 if isinstance(hit, int) and hit:
                     paid = 0
-                    for o in near[:2]:
+                    for o in near[:int(TUNE['through_many_max'])]:
                         if TUNE['through_many'] in ('edge', 'line') and roll is not None and roll < o.defense(u) + self.cover(u, o):
                             self.L(f'      Through Many: the same roll misses {o.name}.')
                             continue
-                        self.L(f'      Through Many: {o.name} takes {u.Edge}.')
-                        self.damage(o, u.Edge, u)
+                        kind = TUNE['through_many_dmg']
+                        n = u.T if kind == 'tier' else (u.Edge + 1) // 2 if kind == 'half' else max(0, u.Edge - o.armor()) if kind == 'armor' else u.Edge
+                        self.L(f'      Through Many: {o.name} takes {n}.')
+                        self.damage(o, n, u)
                         if u.has('Through Many B') and paid < int(TUNE['through_many_flame'] or 1):
                             paid += 1
                             self.add_flame(u, 1)

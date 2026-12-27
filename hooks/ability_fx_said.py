@@ -287,7 +287,7 @@ SAID = {
     "A foe your beast Presses takes a curse on its next attack": [tag("petCurse")],
     "Beast Strikes get +1 boon against Immobile foes": [P("boon", n=1, on="strike", **iff("petStrike", "tSt:Immobile"))],
     "Strike one foe": [A(kind="strike")],
-    "If it hits, up to two other foes in the same band or in a line within range each take damage equal to your damage bonus, if the same roll also meets their Defense": [A(alsoMax=2)],
+    "If it hits, one other foe in the same band or in a line within range takes damage equal to your damage bonus, if the same roll also meets its Defense": [A(alsoMax=1)],
     "Armor doesn't reduce it": NOTE,
     "End one status or other ongoing effect on yourself": [me("clear")],
     "Your beast drags a foe at Close to it to the ground": [A(kind="gambit", reach=9, st=["Prone"], **iff("tPet"))],
@@ -1178,7 +1178,7 @@ TALENTS = {
         "It also works against Words of power and other Art attacks": NOTE,
         "Once a round it works without a roll": [irider("Cut the Arrow", set={"chance": 0})]},
     "Through Many": {
-        "Hit up to two more foes": [rider("Through Many", alsoMax=4)],
+        "Hit one more foe": [rider("Through Many", alsoMax=1)],
         "Gain 1 Flame if it also hits another foe": [rider("Through Many", alsoFlame=1)],
         "The other foes take the same damage as the first": [rider("Through Many", alsoFull=1)]},
     "Edge Sense": {
