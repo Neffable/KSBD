@@ -262,7 +262,7 @@ SAID = {
     "Once a fight, end a status on yourself at the start of your turn": [trig("turn", "clear", once="fight", **iff("hasBad"))],
     "You can't be surprised, and you act first in an ambush": NOTE,
     "Name an ally at the start of a fight: you can Plant the Staff for them at any range, even if you don't have that ability":
-        [tag("oath"), dict(x="int", on="attacked", k="strike", who="ally", r=0, ward=1, unless="Plant the Staff", do=[dict(e="redirect")])],
+        [tag("oath"), dict(x="int", on="attacked", k="strike", who="ally", r=0, ward=1, unless="Plant the Staff", cost=1, do=[dict(e="redirect")])],
     "Every foe within Short who hears you must choose: become Guilty or take a curse on its next attack": [P("foes", r=1, law=1)],
     "You ignore difficult features and break cover by moving through it": [P("nodiff", n=1), P("ram", n=1, types=["cover"])],
     "Move up to two bands, through any foes in the way; each foe you pass takes your Tier + 1 in damage":
@@ -1038,11 +1038,9 @@ TALENTS = {
         "+2 damage if you're bloodied": [P("edge", n=1, on="strike", only="Bloody Charge", **iff("bloodied"))],
         "The Strike also pushes the target one band": [P("push", n=1, on="strike", only="Bloody Charge")]},
     "Roar": {
-        "Also gain 1 Flame per foe affected (max 3)": [frider("Roar", on="foes", set={"flamePer": 1, "max": 3})],
         "Allies within Short gain 1 vigor each": [frider("Roar", add=[give("vig", 1, "allies", 1)])],
         "Foes of a lower Tier are also Dazed": [frider("Roar", add=[P("foes", r=1, st=["Dazed"], **iff("lower"))])]},
     "Grit Teeth": {
-        "You also gain 1 Flame": [irider("Grit Teeth", do=[dict(e="flame", n=1)])],
         "You also clear one status from yourself": [irider("Grit Teeth", do=[dict(e="clearSelf")])],
         "Halve the damage instead, if that takes off more": [irider("Grit Teeth", setDo={"cut": {"orHalf": 1}})]},
     "Blood for Blood": {
@@ -1050,12 +1048,12 @@ TALENTS = {
         "You also get +1 damage while bloodied": [P("edge", n=1, on="strike", **iff("bloodied"))],
         "Each bonus becomes +2": [prider("Blood for Blood", set={"n": 2})]},
     "Belligerent Oath": {
-        "Once a fight, move the oath to a new foe at no cost": [frider("Belligerent Oath", freeOnce=1)],
+        "Once a fight, move the oath to a new foe at no cost": [frider("Belligerent Oath", freeOnce=1, moved=1)],
         "Gain 2 Flame when the named foe falls": [trig("drop", "flame", 2, **iff("tNamed"))],
         "The named foe is also Vulnerable while the oath lasts": [frider("Belligerent Oath", on="mark", set={"st": ["Vulnerable"]})]},
     "Shrug It Off": {
         "Use it twice a fight": [prider("Shrug It Off", set={"times": 2})],
-        "Gain 1 Flame each time you use it": [prider("Shrug It Off", set={"plus": 1})],
+        "That status can't be put on you again until the end of the next round": [prider("Shrug It Off", set={"hold": 1})],
         "You also can't be Dazed": [P("immune", st=["Dazed"])]},
     "Headlong": {
         "Your free move covers two bands when it takes you toward a foe": [P("freeMove", n=2)],
@@ -1067,11 +1065,9 @@ TALENTS = {
         "After the two Presses, make a Strike as part of the same action": [rider("Knight's Fury", then={})]},
     "Plant the Staff": {
         "You take only half its damage": [irider("Plant the Staff", do=[dict(e="half")])],
-        "Gain 2 Flame when you use it": [irider("Plant the Staff", do=[dict(e="flame", n=2)])],
         "It also works for allies within Short: move to Close with them first": [irider("Plant the Staff", set={"r": 1, "goto": 1})]},
     "Shield Wall": {
         "They also gain +1 Armor": [frider("Shield Wall", add=[buff("team", 0, "next", P("armor", n=1))])],
-        "Each of them also gains 1 Flame": [frider("Shield Wall", add=[give("flame", 1, "team", 0)])],
         "The bonus lasts until the end of the following round": [frider("Shield Wall", on="give", set={"long": 1})]},
     "Arrest": {
         "Arrest costs 2 Flame against Guilty foes": [cost("Arrest", set=2, **iff("tGuilty"))],
@@ -1082,7 +1078,7 @@ TALENTS = {
         "You get one extra interrupt every round": [P("extraInt", n=1)]},
     "Hold the Gate": {
         "It also blocks foes at Short": [prider("Hold the Gate", set={"r": 1})],
-        "Gain 1 Flame each time a foe tries to pass": [prider("Hold the Gate", set={"flame": 1})],
+        "A foe that tries to pass takes your Tier in damage": [prider("Hold the Gate", set={"dmg": "T"})],
         "A foe that tries to pass stops at your band": NOTE},
     "Judgment": {
         "It also adds your Tier to the damage": [rider("Judgment", dmg="T")],
@@ -1097,15 +1093,13 @@ TALENTS = {
         "Foes of a lower Tier have no choice: they become both": [frider("Recite the Law", on="foes", set={"lawBoth": 1})]},
     "Collide": {
         "Push the foe two bands": [frider("Collide", on="foe", set={"push": 2})],
-        "Gain 2 Flame on a collision": [frider("Collide", on="foe", set={"hitFlame": 2})],
         "The foe is also Dazed": [frider("Collide", on="foe", st=["Dazed"])]},
     "Battering Ram": {
-        "Gain 1 Flame for each feature you break": [prider("Battering Ram", on="ram", set={"flame": 1})],
+        "When you break a feature, foes at Close to it take your Tier in damage": [prider("Battering Ram", on="ram", set={"dmg": "T"})],
         "Allies who move with you also ignore difficult features": NOTE,  # nobody moves with you in play mode
         "You can also break high ground by moving through it": [prider("Battering Ram", on="ram", set={"types": ["cover", "high"]})]},
     "Trample": {
         "Each foe you pass is also knocked Prone": [frider("Trample", on="foes", st=["Prone"])],
-        "Gain 1 Flame for each foe you pass": [frider("Trample", on="foes", set={"flamePer": 1})],
         "Each foe takes twice that damage instead": [frider("Trample", on="foes", set={"dmg": "2T+2"})]},
     "Iron Hide": {
         "You also take half damage from hazards and falls": [tag("hazHalved")],
@@ -1120,7 +1114,6 @@ TALENTS = {
         "Moving one band is enough to trigger it": [prider("Momentum", swap={"moved2": "bands:1"})]},
     "Brace": {
         "The attacker also takes damage equal to your damage bonus": [irider("Brace", do=[dict(e="hurtSrc", n="E")])],
-        "Gain 2 Flame when it happens": [irider("Brace", do=[dict(e="flame", n=2)])],
         "The attacker is also knocked Prone": [irider("Brace", do=[dict(e="stSrc", st=["Prone"])])]},
     "Wrecking Ball": {
         "Each foe hit is also pushed one band": [rider("Wrecking Ball", push=1)],
@@ -1170,7 +1163,7 @@ TALENTS = {
         "That effect can't be put on you again until the end of the next round": [frider("Sever", on="self:clear", set={"hold": 1})],
         "It ends every ongoing effect on you that you choose": [frider("Sever", on="self:clear", set={"all": 1})]},
     "Still Mind": {
-        "When one of these is negated by Still Mind, gain 1 Flame (once a round)": [tag("mindFlame")],
+        "Use it twice a round": [tag("mindTwice")],
         "Add Stunned to Still Mind": [tag("mindStun")],
         "Gain immunity to one of these, chosen when you take this mastery": [tag("mindPick")]},
     "Cut the Arrow": {
@@ -1179,7 +1172,7 @@ TALENTS = {
         "Once a round it works without a roll": [irider("Cut the Arrow", set={"chance": 0})]},
     "Through Many": {
         "Hit one more foe": [rider("Through Many", alsoMax=1)],
-        "Gain 1 Flame if it also hits another foe": [rider("Through Many", alsoFlame=1)],
+        "The other foes take 1 more damage": [rider("Through Many", alsoPlus=1)],
         "The other foes take the same damage as the first": [rider("Through Many", alsoFull=1)]},
     "Edge Sense": {
         "+2 Defense against edged weapons instead": [prider("Edge Sense", set={"n": 2})],
@@ -1205,7 +1198,6 @@ TALENTS = {
         "It affects two targets": [rider("Distraction", also=1)]},
     "Slip Away": {
         "Your next Strike against the attacker gets +1 boon": [irider("Slip Away", do=[dict(e="boonVs", kind="strike")])],
-        "You also gain 1 Flame": [irider("Slip Away", do=[dict(e="flame", n=1)])],
         "Once a fight, you can take no damage instead of half": [irider("Slip Away", set={"zeroOnce": "ask"})]},
     "Mark the Throat": {
         "You crit on 18+ instead": [prider("Mark the Throat", set={"n": 18})],
@@ -1240,7 +1232,7 @@ TALENTS = {
         "If Overbear wins the clash, the foe is also knocked Prone": [tag("overbearProne")],
         "Once a round it doesn't use your interrupt": [tag("overbearFree")]},
     "Hidden Reserve": {
-        "If nobody clashes, gain 1 Flame": [tag("hiddenFlame")],
+        "If nobody clashes, the Strike gets +1 damage": [tag("hiddenDmg")],
         "A clasher who loses to your hidden wager also loses 1 Flame": [tag("hiddenDrain")],
         "When a foe clashes with your hidden wager and loses, your Strike is a crit": [tag("hiddenCrit")]},
     "Trap": {
@@ -1268,7 +1260,6 @@ TALENTS = {
         "The foe also can't use interrupts until your next turn": [tag("petHush")],
         "Your beast can Press two foes at Close to it": [tag("petTwo")]},
     "Harry": {
-        "If the attack misses, gain 1 Flame": [irider("Harry", miss=[dict(e="flame", n=1)])],
         "The attack takes two curses instead of one": [irider("Harry", setDo={"curse": {"n": 2}})],
         "Once a round, it doesn't use your interrupt": [irider("Harry", set={"free": "round"})]},
     "Bring It Down": {
@@ -1282,10 +1273,9 @@ TALENTS = {
         "Start fights at Halo 1": [P("startHalo", n=1)],
         "Start fights with 3 more Halo, on top of any you already have": [P("startHalo", n=3)]},
     "Shelter in Light": {
-        "The ally also gains 2 Flame": [irider("Shelter in Light", do=[dict(e="flameTgt", n=2)])],
         "Once a fight, cancel the damage completely": [irider("Shelter in Light", set={"zeroOnce": 1})]},
     "Flame Lance": {
-        "An ally of your choice also gains Flame equal to your Halo": [rider("Flame Lance", allyFlame="H")],
+        "An ally of your choice also gains vigor equal to your Halo": [rider("Flame Lance", allyVig="H")],
         "It hits as a Burst": [rider("Flame Lance", area="burst")]},
     "Rekindle": {
         "The ally comes back at half HP": [frider("Rekindle", on="give", set={"half": 1})],
@@ -1323,7 +1313,6 @@ TALENTS = {
     "Mockery": {
         "It affects every foe at Close": [rider("Mockery", area="close")]},
     "Drunken Stagger": {
-        "You also gain 1 Flame": [irider("Drunken Stagger", do=[dict(e="flame", n=1)])],
         "Move two bands": [irider("Drunken Stagger", setDo={"move": {"n": 2}})],
         "Once a fight, the attack misses outright": [irider("Drunken Stagger", set={"missOnce": 1})]},
     "Bottle to the Head": {
@@ -1344,10 +1333,9 @@ TALENTS = {
     "Raining Wine": {
         "It deals twice your Tier": [frider("Raining Wine", on="foes", set={"dmg": "2T"})],
         "You can centre the Burst within Medium": [frider("Raining Wine", on="foes", set={"rng": 2, "at": "t", "r": 0})],
-        "Allies in the area gain 1 Flame instead of being hurt": [frider("Raining Wine", add=[give("flame", 1, "allies", 1)])]},
+        "Allies in the area aren't hurt or Blinded": NOTE},
     "Swat Flies": {
         "It works on foes of any Tier": [irider("Swat Flies", set={"if": []})],
-        "Gain 1 Flame each time": [irider("Swat Flies", do=[dict(e="flame", n=1)])],
         "Use it once a round instead of once a fight": [irider("Swat Flies", set={"once": "round"})]},
     "Lesson by Pain": {
         "Your student gains 3 Flame instead": [rider("Lesson by Pain", set={"student": 3})],
@@ -1426,7 +1414,7 @@ TALENTS = {
         "It hits as a Burst": [rider("SILENCE", area="around")],
         "The target stays Sealed for the fight, but a Legend shakes it off after one round": [rider("SILENCE", stTurns=99, shake=1)]},
     "Shout Down": {
-        "If you win, gain the Flame the foe spent": [irider("Shout Down", set={"gain": 1})],
+        "Add 2 to your total in the clash": [irider("Shout Down", set={"add": 2})],
         "Against lower-Tier foes it works without a clash": [irider("Shout Down", set={"noClash": 1})]},
     "BURN": {
         "You can centre the Burst within Medium": [rider("BURN", reach=2)],
@@ -1441,7 +1429,7 @@ TALENTS = {
         "Once a fight, a Word that uses your Will die doesn't lower it": [tag("wordWill", once="fight")]},
     "Double": {
         "Summon two doubles": [frider("Double", on="summon", set={"n": 2})],
-        "When you Press, gain 1 extra Flame for each double": [tag("doublePress")]},
+        "A foe that attacks a double is also Dazed": [tag("doubleDaze")]},
     "Bend the Mind": {
         "The target gains Hatred and is Pacified": [rider("Bend the Mind", bend=1)]},
     "Mirage": {

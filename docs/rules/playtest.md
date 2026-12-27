@@ -1589,6 +1589,38 @@ An ability used to come with one talent. Ethan changed it (December 2026): each 
 - When all four heroes do it, the party wins about 10 points more, so there's no limit on how many you buy. The computer picks nodes at random here, and a player who picks them well should close some of that gap.
 - `python3 tools/combat-sim/disciplines.py` runs the first test (`TUNE=talents=free` for the old rule), and `tools/play-fights/masteries.js` the second.
 
+### Talents without small Flame gains
+
+At the table Flame is counted on a die, and small gains on the side are easy to forget. So Ethan's rule (December 2026) is that a talent never adds a Flame gain to an ability that has none in its main text. It changed 26 Discipline abilities:
+
+- 13 of them now cost 1 Flame, and the talent makes them free (*Roar*, *Grit Teeth*, *Belligerent Oath*, *Plant the Staff*, *Shield Wall*, *Collide*, *Trample*, *Brace*, *Slip Away*, *Harry*, *Shelter in Light*, *Drunken Stagger* and *Swat Flies*).
+- The other 13 have a bonus that isn't Flame in place of the gain.
+
+The same-seat test, over the Hard and Deadly fights with both parties (600 fights per encounter):
+
+| Discipline | Before | After |
+| --- | --- | --- |
+| Juggernaut | 80% | 80% |
+| The Boss | 75% | 76% |
+| Belligerent Knight | 73% | 73% |
+| Wall of Throne | 65% | 66% |
+| Shadeside Knife | 75% | 74% |
+| Duellist | 74% | 74% |
+| Cutter | 73% | 75% |
+| The Hunter | 72% | 73% |
+| Halo-Bearer | 73% | 75% |
+| Iron Monk | 70% | 68% |
+| The Master | 67% | 65% |
+| Atru Mystic | 63% | 62% |
+| White Hand | 77% | 75% |
+| Red Hand | 76% | 75% |
+| Word-Smith | 66% | 67% |
+| The Refined | 57% | 57% |
+
+- **No Discipline moves by more than 2 points**, so nothing was made stronger to pay for the new costs. Spending the Flame also raises Halo by 1, which gives some of it back.
+- The mock heroes don't use *Roar*, *Trample*, *Hold the Gate*, *Battering Ram*, *Raining Wine* or *Hidden Reserve*, and they don't have the changed talents of *Flame Lance*, *Shout Down* or *Double*. Those changes aren't in these numbers.
+- `TUNE=flame_costs=False` before `python3 tools/combat-sim/disciplines.py` goes back to the old talents.
+
 ## Compendium encounters
 
 The [enemy compendium](compendium/index.md) comes with fifteen [sample encounters](compendium/encounters.md), three per Tier, run in this engine by `tools/combat-sim/compendium.py`, which reads the stat blocks from the pages. That check found brute Legends too strong (a brute now adds +25% HP to a Legend, not +50%) and showed that foes one Tier above the party count for more than their doubled cost.

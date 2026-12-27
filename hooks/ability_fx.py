@@ -285,8 +285,8 @@ ATK_OK = {"weight", "fist", "flat", "halo6", "take", "kind", "tp", "n", "close",
           "bands", "noOver", "slip", "then", "cap", "perFoe", "stOnce", "stAlso", "shake", "last", "edgeMax",
           "res", "choice", "missHalf", "devilSt", "devilFull", "halfAll", "debt", "debt2", "allyBoon", "allIn", "dmgHits", "autoW", "eachGuard",
           "declIf", "willDecl", "max", "split", "many", "student", "studentAct", "bend", "seeHidden", "boonIf", "curseNext", "curseIf", "splash",
-          "loseInt", "fear", "haloDrain", "term", "knot", "spread", "hexIn", "hexTill", "mainDmg", "alsoMax", "alsoFull", "alsoFlame", "stay", "stayDrop", "also",
-          "hitFlame", "light2", "disarm", "allyFlame", "dmgWill", "goBack", "sunderAll",
+          "loseInt", "fear", "haloDrain", "term", "knot", "spread", "hexIn", "hexTill", "mainDmg", "alsoMax", "alsoFull", "alsoPlus", "stay", "stayDrop", "also",
+          "hitFlame", "light2", "disarm", "allyVig", "dmgWill", "goBack", "sunderAll",
           # styles
           "asTier1", "asDrawn", "hitMove", "proneDmg", "knives", "crashHaz", "unleash", "like", "drink", "water", "lit", "pullIn",
           "sleep", "eachFoe", "stopHeart", "noHeal", "vert", "vertClear", "ram",
@@ -1857,6 +1857,10 @@ def read_talent(name, spec, text):
     m = re.fullmatch(me_ + r" costs (\d) Flame", s)
     if m:
         return "full", [dict(x="cost", to=name, set=int(m.group(1)))]
+    if re.fullmatch(me_ + r" costs no Flame", s):
+        if any(x["x"] == "int" for x in spec.get("fx") or []):
+            return "full", [dict(x="irider", to=name, set={"cost": 0})]
+        return "full", [dict(x="cost", to=name, set=0)]
     m = re.fullmatch(me_ + r" reaches (?:allies within )?" + BANDS, s)
     if m:
         n, fx = BAND[m.group(1)], spec.get("fx") or []
