@@ -282,7 +282,7 @@ ATK_OK = {"weight", "fist", "flat", "halo6", "take", "kind", "tp", "n", "close",
           "set", "mobFull", "selfDmg", "bothDmg", "bothDrain", "bothSt", "plus", "guard2", "pressDry", "curseVs", "untilAct", "stTurns", "crash", "crashFoe", "nearSt",
           "mainSt", "chain", "landPress", "noReturn", "areaR",
           # rush: move, Press and perhaps a Strike in one action
-          "bands", "noOver", "slip", "then", "cap", "perFoe", "stOnce", "stAlso", "shake", "last", "edgeMax",
+          "bands", "noOver", "slip", "then", "perFoe", "stOnce", "stAlso", "shake", "last", "edgeMax",
           "res", "choice", "missHalf", "devilSt", "devilFull", "halfAll", "debt", "debt2", "allyBoon", "allIn", "dmgHits", "autoW", "eachGuard",
           "declIf", "willDecl", "max", "split", "many", "student", "studentAct", "bend", "seeHidden", "boonIf", "curseNext", "curseIf", "splash",
           "loseInt", "fear", "haloDrain", "term", "knot", "spread", "hexIn", "hexTill", "mainDmg", "alsoMax", "alsoFull", "alsoPlus", "stay", "stayDrop", "also",
@@ -291,6 +291,7 @@ ATK_OK = {"weight", "fist", "flat", "halo6", "take", "kind", "tp", "n", "close",
           "asTier1", "asDrawn", "hitMove", "proneDmg", "knives", "crashHaz", "unleash", "like", "drink", "water", "lit", "pullIn",
           "sleep", "eachFoe", "stopHeart", "noHeal", "vert", "vertClear", "ram",
           "sprintIn", "farBoon",  # Lunge
+          "chargeIn", "bleed",  # Bloody Charge
           "anyDir"}  # Drive the Prey
 FOE_OK = {"x", "r", "st", "push", "pull", "hatred", "dmg", "need", "hazDmg", "noInt", "at", "rng", "pierce", "curse", "hazx2", "opt",
           "turns", "drain", "if", "pre", "law", "learn", "contest", "brk", "term", "out", "sunder", "dust", "cow", "unbind",
