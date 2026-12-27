@@ -12966,8 +12966,10 @@
     return e.svgPast = Object.keys(by).map(function (t) { return '<path d="' + by[t] + '" fill="url(#kpg-' + t + ')"/>'; }).join("") +
       '<path d="' + all + '" fill="rgba(8,4,4,0.6)" stroke="rgba(10,8,8,0.55)" stroke-width="3"/>';
   }
-  // On a phone the map turns on its side (a portrait drawing), so the whole
-  // place fits the screen without scrolling sideways.
+  // A phone held upright. On the rules page the flat map turns on its side there (a
+  // portrait drawing), so the whole place fits without scrolling sideways. The app
+  // keeps it the way round it is in 3D and on a computer, and moves it to show the fight.
+  function onSide() { return !APP && portrait(); }
   function portrait() { return !!(window.matchMedia && window.matchMedia("(max-width: 40em)").matches); }
   var lastPortrait = null;
   var lastWide = null;
@@ -12992,7 +12994,7 @@
     var e = G.enc, Z = e.Z;
     D3.begin(e);
     lastPortrait = portrait();
-    var pt = lastPortrait && !D3.now, W = pt ? e.H : MAPW, H = pt ? MAPW : e.H;
+    var pt = onSide(), W = pt ? e.H : MAPW, H = pt ? MAPW : e.H;
     var me = myWait() && myWait().kind === "act" ? myWait().u : null;
     // each zone's box is its hex's bounding box; the hex inside it (pointy-
     // topped, or flat-topped when the map is on its side) is the tap target
@@ -13903,7 +13905,7 @@
       (NET.on ? NET.barHtml() : "") + orderHtml() + boardHtml() +
       '<div class="kp-cols2"><div>' + panelHtml() + foeCard(sel) + "</div>" + logHtml() + "</div>" +
       modalHtml() + "</div>";
-    if (!D3.now) SCENE.attach(root.querySelector(".kp-dmap"), G.enc, portrait(), mapFills(), featsAt);
+    if (!D3.now) SCENE.attach(root.querySelector(".kp-dmap"), G.enc, onSide(), mapFills(), featsAt);
     hearPinch(); DICE.load(); DICE.tidy();
     if (TUT.after) TUT.after();
     if (GAME.after) GAME.after();
@@ -14239,12 +14241,13 @@
     }
     function biggest(rs) { return rs.slice().sort(function (a, b) { return (b.right - b.left) * (b.bottom - b.top) - (a.right - a.left) * (a.bottom - a.top); })[0]; }
     function ms(n) { return UI.setup.speed && !reducedMotion() ? n / Math.max(1, UI.setup.speed) : 0; }
-    // turned so the heroes come in from the left, or from the bottom of a tall screen
+    // for the map builder's preview: the map's left on the left, or at the bottom of a tall screen
     function side(r) { return r.bottom - r.top > (r.right - r.left) * 1.1 ? -Math.PI / 2 : 0; }
     function tops(u) { var at = view.unit(u.id, true); return at ? [at.at, [at.at[0], at.at[1] + at.tall, at.at[2]]] : []; }
-    // everyone in sight, or the whole floor
+    // everyone in sight, or the whole floor. Always the way round the flat map is, so changing
+    // from one to the other leaves everything where it was
     function open(all) {
-      var r = biggest(free()), c = Object.assign(view.goal(), { yaw: side(r), pitch: r.bottom - r.top > r.right - r.left ? 1.02 : 0.9 }), ps = [];
+      var r = biggest(free()), c = Object.assign(view.goal(), { yaw: 0, pitch: r.bottom - r.top > r.right - r.left ? 1.02 : 0.9 }), ps = [];
       if (all) G.enc.Z.forEach(function (z) { ps.push(view.middle(z.i)); }); else G.units.forEach(function (u) { if (!u.gone) ps = ps.concat(tops(u)); });
       var g = clamp((r.right - r.left) * 0.07, 24, 70); // room for their badges, and for a mob's width
       return view.fit(ps, { left: r.left + g, right: r.right - g, top: r.top + (all ? 10 : toks.reduce(function (n, k) { return Math.max(n, k.badge + 4); }, 48)), bottom: r.bottom - 26 }, c, all ? 4 : 7);
@@ -14616,7 +14619,7 @@
   // How far in a map opens: 1 unless its hexes would be too small to tap or to
   // hold a token, then enough to make them a comfortable size.
   function autoZoom() {
-    var hex = zoom.w / (portrait() ? G.enc.H : MAPW) * G.enc.hw, want = portrait() || window.innerHeight < 500 ? 100 : 130;
+    var hex = zoom.w / (onSide() ? G.enc.H : MAPW) * G.enc.hw, want = portrait() || window.innerHeight < 500 ? 100 : 130;
     return hex >= want - 25 || !hex ? 1 : clamp(want / hex, 1, 3);
   }
   // Scroll the zoomed board to a character: into the middle if it's out of view (or `mid`)
@@ -15355,7 +15358,7 @@
   }
   pop.addEventListener("click", function (ev) { if (ev.target.closest(".kp-popx")) { UI.card = null; placePop(); } });
   document.addEventListener("click", function (ev) {
-    if (!UI.card) return;
+    if (!UI.card || ev.held) return; // letting go after holding a finger there leaves the card open
     if (pop.contains(ev.target) || D3.named(ev.target) || ev.target.closest("#ksbd-play .kp-colh") || ev.target.closest("#ksbd-play .kp-board .kp-tok")) return;
     UI.card = null; placePop();
   });
@@ -15663,7 +15666,7 @@
     usePending();
   }
   root.addEventListener("click", function (ev) {
-    if (suppressClick) { suppressClick = false; ev.preventDefault(); return; }
+    if (suppressClick) { suppressClick = false; ev.held = true; ev.preventDefault(); return; }
     if (ev.target.closest("[data-zoomfit]")) { zoomBtn(); return; }
     var d3 = ev.target.closest("[data-d3]"); if (d3) { D3.click(d3.dataset.d3); return; }
     // picking where a push goes: a tap anywhere in a lit hex picks it
@@ -15822,7 +15825,7 @@
   // the map builder: its screen, and the player's own maps
   SCENE.start({ hexPts: hexPts, mapDefs: mapDefs, failed: function () { if (G && G.enc && UI.screen !== "setup") render(); } });
   var MAPS = window.KSBDMaps({ esc: esc, UI: UI, root: root, APP: APP, APP_HOME: APP_HOME, MAPW: MAPW, ENCOUNTERS: ENCOUNTERS, FEAT: FEAT, HAZ: HAZ, PROPS: PROPS,
-    featInfo: featInfo, featLabel: featLabel, buildMap: buildMap, hexPts: hexPts, mapDefs: mapDefs, propSvg: propSvg, portrait: portrait, saveSetup: saveSetup, render: render, d3: D3 });
+    featInfo: featInfo, featLabel: featLabel, buildMap: buildMap, hexPts: hexPts, mapDefs: mapDefs, propSvg: propSvg, portrait: portrait, onSide: onSide, saveSetup: saveSetup, render: render, d3: D3 });
 
   // the fight builder: fights the player puts together, or rolls
   var MONS = window.KSBDMonsters({ LOOKS: LOOKS, attacks: function (k) { return k ? foeAttacks(k).text : ""; }, tags: function (k) { return k ? foeAttacks(k).tags.slice() : []; },
