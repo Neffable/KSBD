@@ -72,10 +72,10 @@ function tests({ K, X, mk: make }) {
   // the log's lines from "from" on
   const says = (c, from) => c.G.log.slice(from).map(l => l.html.replace(/<[^>]+>/g, ''));
   T['The log names the damage bonus, so a foe\'s Strike adds up'] = async () => {
-    const c = mk({}), f = c.f; // a Butchers' Guild legion: 1d6 + 2 [1], and 15 damage
-    Object.assign(f, { edge: 10, F: 5 }); c.u.vig = 0; dice(c, 1); const from = c.G.log.length, n = await c.foeStrike(5), l = says(c, from);
+    const c = mk({}), f = c.f; // 5 Flame from a foe: 2d6 + 2
+    Object.assign(f, { edge: 10, F: 5 }); c.u.vig = 0; dice(c, 1, 2); const from = c.G.log.length, n = await c.foeStrike(5), l = says(c, from);
     const m = [].concat(...c.G.log.map(x => x.m || [])).filter(x => /^Damage bonus/.test(x));
-    return eq([n, l.filter(x => /^Damage|bonus/.test(x)), m], [15, ['Damage: 1d6 + 2 [1] = 3.', 'Damage bonus +10, Declared +2'], ['Damage bonus +10']]);
+    return eq([n, l.filter(x => /^Damage|bonus/.test(x)), m], [17, ['Damage: 2d6 + 2 [1, 2] = 5.', 'Damage bonus +10, Declared +2'], ['Damage bonus +10']]);
   };
   T['Under 3 Flame the log names the Flame too'] = async () => {
     const c = mk({}); c.f.F = 9; c.u.guard = 0; c.u.vig = 0; dice(c); const from = c.G.log.length, n = await c.foeStrike(2);
@@ -87,7 +87,7 @@ function tests({ K, X, mk: make }) {
   T['A foe\'s area says how each hit adds up'] = async () => {
     const c = mk({ armor: 2 }); c.u.HP = c.u.maxHP = 99; c.u.vig = 0; c.u.Def = 1; c.f.intReady = false; dice(c, 6);
     const from = c.G.log.length; c.q(face(6), ...Array(20).fill(0.72)); await X.foeAreaHit(c.f, [c.u], 5, { dmg: 1 }, 'The test'); const l = says(c, from).filter(x => /bonus/.test(x));
-    return eq([99 - c.u.HP, l], [11, ['Flame 1d6 + 2 [6] = 8, damage bonus +5, Armor −2']]);
+    return eq([99 - c.u.HP, l], [16, ['Flame 2d6 + 2 [6, 5] = 13, damage bonus +5, Armor −2']]);
   };
   T['A counter-Strike says how it adds up'] = async () => {
     const c = mk({ F: 9 }); c.G.hide = false; c.G.clashRound = ''; const from = c.G.log.length, h = c.f.HP; c.q(face(2)); await X.clash(c.f, c.u, 3, 8, {});

@@ -76,7 +76,7 @@ Foes gain Flame exactly as player characters do: +1, +2 or +3 at the start of ea
 - **Flame** is what it starts the fight with.
 - **Bodies** are how many a mob starts the fight with.
 
-Well-built parties win about 99% of the [sample](compendium/encounters.md) Standard fights, 83% of the Hard ones and 71% of the Deadly ones, in about 4, 5 and 5 rounds.
+Well-built parties win about 98% of the [sample](compendium/encounters.md) Standard fights, 78% of the Hard ones and 65% of the Deadly ones, in about 4, 5 and 5 rounds.
 
 ??? note "Design note"
 

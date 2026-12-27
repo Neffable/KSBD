@@ -1874,6 +1874,8 @@ A foe used to add three times its Tier to every Strike that hit. A Butchers' Gui
 - **Statuses alone can't carry it.** With less than + 2 × Tier damage the fights got easy.
 - **The big blows may be judged unfairly.** The mock heroes don't get out of the way of a blow they can see coming.
 
+**After Iron's Armor bonus fell to 1.** The table was measured with Iron's old bonus of 2. With 1, and the reworked Belligerent Knight, parties win 98%, 78% and 65% with the new dice, against 98%, 75% and 62% with the old extra damage. So more dice is still a little easier than before, and Deadly is now 5 points under its target.
+
 `python3 tools/combat-sim/threat.py` runs the options.
 
 ## Feint takes the Press
