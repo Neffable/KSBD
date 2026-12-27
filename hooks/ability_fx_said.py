@@ -91,6 +91,8 @@ SAID = {
     # ------------------------------------------------------------ relic powers
     # the Duellist's Lunge
     "Sprint and Strike as one action": [strike(sprintIn=1)],
+    # the Duellist's Next Challenger
+    "When your challenged foe falls, Challenge another at once": [tag("duelNext")],
     # An iron feather nail
     "Once a fight, at the start of your turn, end being Dazed or Stunned":
         [trig("turn", "clearSt", st=["Dazed", "Stunned"], once="fight", **iff("has:Dazed|Stunned"))],
@@ -1224,7 +1226,12 @@ TALENTS = {
         "You still pay its wager": NOTE},
     "Footwork": {
         "After you move, your next Strike this turn gets +1 to hit": [P("hit", n=1, on="strike", **iff("stepped"))],
-        "After you move, you get +1 Defense until your next turn": [P("def", n=1, **iff("movedNow"))]},
+        "After you move, you get +1 Defense until your next turn": [P("def", n=1, **iff("movedNow"))],
+        "Once a round, when your challenged foe moves, you can move one band too": [tag("duelFollow")]},
+    "Next Challenger": {
+        "You can move one band toward the new foe at once": [tag("duelStep")],
+        "Your first attack against the new foe gets +1 boon": [tag("duelBoon")],
+        "You Challenge two foes at the start of a fight": [tag("duelTwo")]},
     "Lunge": {
         "The Strike gets +1 damage": [rider("Lunge", edge=1)],
         "If you began the action at Short or further from the foe, the Strike gets +1 boon": [rider("Lunge", farBoon=1)],
