@@ -581,6 +581,7 @@
   };
 
   var OWNSIG = Object.assign({}, SIGTEXT); // the ones play mode has rules for
+  var SIGGUARD = { "Heaven-Reaching Blow": 1 }; // Signature Strikes that still have to beat Guard
   function sigRuns(u) { return !!(u.sigGeneric || OWNSIG[u.sig]); }
   // whose Halo 3 power play mode runs for your own characters (the quick-start heroes' all run)
   var HALO3RUNS = { "The Boss": 1, "Duellist": 1, "The Hunter": 1, "Shadeside Knife": 1 };
@@ -707,7 +708,7 @@
   }
   // other rules text that has changed since a character was saved (all the Belligerent Knight's, 27 December 2026)
   function rulesNow(s) {
-    s = s.replace("You also get +1 Defense while bloodied", "You also get +1 Guard while bloodied"); // Blood for Blood, Talent A
+    s = s.replace("You also get +1 Guard while bloodied", "You also get +1 Defense while bloodied"); // Blood for Blood, Talent A
     s = s.replace("Name a foe: your Strikes against it get +2 damage until it falls.", "Name a foe: until it falls, your Strikes against it get +2 damage, and your Strikes against other foes get −1 damage.").replace("The named foe is also Vulnerable while the oath lasts", "The named foe is also Vulnerable to you while the oath lasts");
     var shrug = "Once a fight, end a status on yourself at the start of your turn."; // Shrug It Off, all of it
     if (s.indexOf(shrug) === 0) s = s.replace(shrug, "When you become bloodied, end every status on yourself.").replace("Use it twice a fight", "You also gain vigor equal to your Tier").replace(/Gain 1 Flame each time you use it|That status can't be put on you again until the end of the next round/, "Those statuses can't be put on you again until the end of the next round").replace("You also can't be Dazed", "You can't be Dazed or Stunned while bloodied");
@@ -717,7 +718,7 @@
     if (/^Every foe within Short gains Hatred of you/.test(s)) s = s.replace("within Short", "at Close").replace(/Allies within Short gain 1 vigor each|Roar reaches foes within Medium/, "Roar reaches foes within Short").replace("Foes of a lower Tier are also Dazed", "Foes affected also have −1 Guard");
     return s.replace(/When a Strike damages you, gain 2 Flame\.( Gain 3 Flame instead, and 1 Halo\.)?|While you're bloodied, your Strikes get \+2 damage\./, "While you're bloodied, your Strikes get +Tier damage.")
       .replace(" The hit still counts for Fed by Wounds, even if you reduce it to nothing.", "")
-      .replace("ignoring Guard and Armor. If it defeats them, every foe of a lower Tier is Dazed.", "ignoring Guard and Armor.")
+      .replace(/Strike any foe in sight, ignoring Guard and Armor\.( If it defeats them, every foe of a lower Tier is Dazed\.)?/, "Strike any foe in sight, ignoring Armor.")
       // Bloody Charge, both older versions
       .replace(/Rush, then Strike the same foe with \+1 damage\.( The Strike's wager can't exceed your Tier \+ 2, unless you're bloodied\.)?|As one action, Rush one band toward a foe, with no Press, and Strike it\. Before the Strike, .*? deals that much extra\./, "Take damage equal to your Tier, ignoring Armor. Then move up to one band toward a foe and Strike it for that much extra damage.")
       .replace(/The Rush moves one extra band|Move up to two bands toward the foe instead of Rushing, so you aren't Overextended/, "Move up to two bands instead")
@@ -808,7 +809,7 @@
       wpnRelic: !!c.wpnRelic, armRelic: !!c.armRelic, xpLeft: clamp(Math.round(+c.xpLeft) || 0, -999, 999), xpGot: names(c.xpGot, 200), born: +c.born || 0, burden: clamp(Math.round(+c.burden) || 0, 0, 6), gave: names(c.gave, 8), wealth: clamp(Math.round(+c.wealth) || 0, 0, 5)
     };
     if (net) BASE[key].net = true;
-    if (generic && c.sig) SIGTEXT[c.sig] = (c.sigText || "") + (c.sigSlot === "Strike" ? " (Play mode plays it as a Signature Strike: wager any Flame; it ignores Guard and Armor and adds your Tier to the damage.)" : " (Play mode doesn't run this one yet.)");
+    if (generic && c.sig) SIGTEXT[c.sig] = (c.sigText || "") + (c.sigSlot === "Strike" ? " (Play mode plays it as a Signature Strike: " + (SIGGUARD[sigNamed(c.sig)] ? "wager at least their Guard; it ignores Armor" : "wager any Flame; it ignores Guard and Armor") + " and adds your Tier to the damage.)" : " (Play mode doesn't run this one yet.)");
   }
   // the creator saves Convictions as "Major · Minor · Minor"; the first is the Major
   function majorConv(c) { return String(c.conv || "").split(" · ")[0].trim(); }
@@ -7072,8 +7073,8 @@
   function wagerRange(u, a, t) {
     var x = strikeExtras(u, t), gat = a.gen ? gatk(u, a.gname, t) : null, hands = a.id === "Killing blow" || a.id === "The Head Leaves the Body";
     if (gat && gat.ignGuard || hands) x.ignoreGuard = true;
-    var min = (a.id === "Signature" && (u.sigGeneric || u.sig === "Perfect Counter" || u.sig === "Knife in the Dark")) ? 1 : (a.id === "Signature" && u.sig !== "Final Slash") ? 0 : minWager(u, t, x.ignoreGuard, gat ? gat.guardMinus : 0);
-    var far = a.id === "Signature" && u.sig !== "Final Slash" || gat && gat.kind !== "strike" ? 0 : farCost(u, t), cost = gat && gat.kind === "strike" ? gCost(u, a.gname, t) : 0, top = u.F - far - cost;
+    var min = (a.id === "Signature" && (u.sigGeneric && !SIGGUARD[u.sig] || u.sig === "Perfect Counter" || u.sig === "Knife in the Dark")) ? 1 : (a.id === "Signature" && u.sig !== "Final Slash" && !SIGGUARD[u.sig]) ? 0 : minWager(u, t, x.ignoreGuard, gat ? gat.guardMinus : 0);
+    var far = a.id === "Signature" && u.sig !== "Final Slash" && !SIGGUARD[u.sig] || gat && gat.kind !== "strike" ? 0 : farCost(u, t), cost = gat && gat.kind === "strike" ? gCost(u, a.gname, t) : 0, top = u.F - far - cost;
     return { cost: cost, min: min, max: Math.max(min, a.cap ? Math.min(top, a.cap(u)) : top), hands: hands, gat: gat, far: far };
   }
   function minWager(u, t, ignoreGuard, gm) {
@@ -7739,7 +7740,7 @@
         if (u.sig === "Perfect Counter") return u.F >= 1 ? "" : "needs 1 Flame";
         if (u.sig === "That's Our Boss!") return first(foeTarget(t), lackeysOf(u).length ? "" : "the crew is gone");
         if (u.sig === "Nowhere Left") return first(foeTarget(t, true), petAt(u, t) ? "" : NOPET);
-        if (u.sigGeneric) return first(foeTarget(t), strikeSlot(), inReach(u, t) ? "" : "out of reach", gunEmpty(u, t) ? EMPTY : "", u.F >= 1 ? "" : "needs 1 Flame");
+        if (u.sigGeneric) return first(foeTarget(t), strikeSlot(), inReach(u, t) ? "" : "out of reach", gunEmpty(u, t) ? EMPTY : "", SIGGUARD[u.sig] ? wagerOk(u, t) : u.F >= 1 ? "" : "needs 1 Flame");
         return "";
       },
       run: async function (u, t, o) { await signature(u, t, o); } }
@@ -9018,6 +9019,7 @@
     }
     if (at.kind === "press") {
       T().pressed = true; T().acts--;
+      if (cost) { u.F = Math.max(0, u.F - cost); gainHalo(u); log("pc", nm(u) + " spends " + cost + " Flame on " + esc(name) + "."); }
       var ps = at.area ? [t].concat(gArea(u, t, at)) : [];
       if (at.many) ps = [t].concat(enemies(u).filter(function (f) { return f !== t && band(f, u) <= gReach(u, at); }).sort(function (a, b) { return band(a, u) - band(b, u); })).slice(0, at.many);
       var n = ps.length || (at.n || 1), landed = [], made = {};
@@ -10705,7 +10707,7 @@
     else if (u.sig === "That's Our Boss!") { setStatus(t, "Immobile", 1, u); if (t.kind !== "mob") setStatus(t, "Exposed", 1, u); G.bossPile = t.id; lackeysOf(u).forEach(function (c) { setCell(c, t.pos, rowOf(t)); }); log("pc", "The crew piles onto " + nm(t) + ": Immobile and Exposed, and every Press against it this round gives double Flame."); }
     else if (u.sig === "Pillar of Basalt") { u.pillar = true; log("pc", "A pillar of basalt rises around " + nm(u) + ": Strikes on allies at Close hit him instead, at half damage."); }
     else if (u.sig === "Cut the Moment") { G.extraTurn = u.id; log("pc", nm(u) + " cuts the moment: an extra turn follows this one."); }
-    else if (u.sigGeneric) { T().struck = true; await strike(u, t, Math.max(1, o.wager || 0), { label: u.sig, ignoreGuard: true, ignoreScale: true, ignoreArmor: true, edge: u.T }); }
+    else if (u.sigGeneric) { T().struck = true; await strike(u, t, Math.max(1, o.wager || 0), { label: u.sig, ignoreGuard: !SIGGUARD[u.sig], ignoreScale: !SIGGUARD[u.sig], ignoreArmor: true, edge: u.T }); }
     else if (u.sig === "Nowhere Left") {
       var q = t, was = q.st.Immobile;
       setStatus(q, "Immobile", 99, u); setStatus(q, "Nowhere Left", 99, u);

@@ -208,6 +208,13 @@ TUNE = dict(
     hunter_order='',           # build: a letter for each ability in the order they're taken (T Trap, P Deadly Trap or Prepared Ground, V Drive the Prey, G Go for the Throat, H Harry, B Bring It Down, D Pack Tactics or Deep Mark, N Snarl or Next Trail)
     hunter_talents='',         # build: talents other than the usual ones, as pairs (GBHA: Go for the Throat B, Harry A)
     who_hunts=True,            # the Hunter's Halo active: the Quarry's Strikes against them take a curse (before: False, +1 boon on Strikes against it and a teleport)
+    knight_kit=True,           # the Belligerent Knight plays the abilities as reworked on 27 December 2026, Tier + 1 of them like the Edge kits (before: False, without Roar, Shrug It Off, Headlong or the masteries)
+    knight_order='CGOBFS',     # build: a letter for each ability in the order they're taken (C Bloody Charge, G Grit Teeth, O Belligerent Oath, B Blood for Blood, F Knight's Fury, S Shrug It Off, R Roar, H Headlong)
+    knight_mastery='Grit Teeth',  # build: the free mastery from Tier IV
+    fury_cost=1,               # Flame Knight's Fury costs (before: 0)
+    blood_a='defense',         # Blood for Blood's talent A: +1 Defense while bloodied (before: 'guard', +1 Guard)
+    heaven='armor',            # Heaven-Reaching Blow ignores Armor only (before: 'both', Guard as well)
+    roar_when='full',          # policy: Roar while not bloodied with two foes at Close, or an elite or Legend ('two': bloodied as well; 'spare': only after Striking; '': never)
     school='',                 # the Hunter's Shadow School, from the old text: Moth, Panther, Wasp, Scorpion, Toad or Wolf
 )
 for _kv in os.environ.get('TUNE', '').split(','):
@@ -237,6 +244,10 @@ EXTRA_STRIKES = {"Meti's Infinite Edge", 'Terrible Sight (again)'}
 
 def fpt(T):
     return 1 if T <= 2 else 2 if T <= 4 else 3
+
+
+if TUNE['knight'] == 'flame':  # the rules before any of it changed
+    TUNE.update(knight_kit=False, fury_cost=0, heaven='both')
 
 
 class Log:
@@ -380,6 +391,8 @@ class U:
             d += 1
         if self.has('Blood for Blood A') and self.bloodied() and TUNE['knight'] == 'flame':
             d += 1
+        if self.has('Blood for Blood A') and self.bloodied() and TUNE['blood_a'] == 'defense' and TUNE['knight'] != 'flame':
+            d += 2 if self.has('Blood for Blood mastery') else 1
         if self.quickened:
             d += 1
         if self.prepared and sim.NOW[0] <= 1:
@@ -654,6 +667,29 @@ def knight(T):
              'Serious Blow', 'Evil School', "Knight's Fury", 'Shrug It Off', 'Grit Teeth mastery')
         u.loadout = ['Bloody Charge', 'Belligerent Oath', 'Cleave Bone', 'Sever Rock', 'Terrible Sight', "Knight's Fury"]
     u.vigmax = u.maxHP // 4 + 2
+    return knight_ladder(u, T) if TUNE['knight_kit'] else u
+
+
+KN = {'C': ('Bloody Charge', 'B'), 'G': ('Grit Teeth', 'A'), 'B': ('Blood for Blood', 'A'), 'O': ('Belligerent Oath', 'A'),
+      'F': ("Knight's Fury", 'B'), 'S': ('Shrug It Off', 'A'), 'R': ('Roar', 'A'), 'H': ('Headlong', 'A')}
+KN_ACT = {'Bloody Charge', 'Belligerent Oath', "Knight's Fury", 'Roar'}
+
+
+def knight_ladder(u, T):
+    """Tier + 1 of the reworked abilities, each with one talent, and one mastery from Tier IV, like the Edge kits."""
+    names = {n for n, _ in KN.values()}
+    for f in [f for f in u.feats if re.sub(r' (mastery|A|B)$', '', f) in names]:
+        del u.feats[f]
+    u.loadout = [x for x in u.loadout if x not in names]
+    acts = []
+    for c in TUNE['knight_order'][:T + 1]:
+        n, tal = KN[c]
+        give(u, n, f'{n} {tal}')
+        if n in KN_ACT:
+            acts.append(n)
+        if T >= 4 and n == TUNE['knight_mastery']:
+            give(u, f'{n} mastery')
+    u.loadout = (acts + u.loadout)[:6]
     return u
 
 
@@ -1069,6 +1105,9 @@ ENCOUNTERS = [
 
 # ---------------------------------------------------------------- the fight
 
+BAD = ('Stunned', 'Dazed', 'Immobile', 'Sealed', 'Vulnerable', 'Weakened', 'Exposed', 'Poisoned', 'Prone', 'Pacified', 'Hatred', 'Blinded', 'Disarmed')
+
+
 class Fight:
     def __init__(self, pcs, foes, rng=random, rules=RULES):
         self.pcs, self.foes, self.rng, self.R = pcs, foes, rng, rules
@@ -1171,7 +1210,9 @@ class Fight:
             f.F -= 3
             use(w, 'Pillar of Basalt (3 Flame paid)')
             self.L(f'    {f.name} spends 3 Flame to force its way past the pillar.')
+        frm = f.pos
         self.move_toward(f, t)
+        self.headlong(f, frm)
         return True
 
     def brace(self, f, t):
@@ -1275,7 +1316,10 @@ class Fight:
         if t.mob:
             g = t.G
         if t.has('Blood for Blood A') and t.bloodied() and TUNE['knight'] != 'flame':
-            g += 1
+            if TUNE['blood_a'] == 'guard':
+                g += 2 if t.has('Blood for Blood mastery') else 1
+        if t.S('Hatred') and t.hated is not None and getattr(t, 'roared', None) is t.hated:
+            g -= 1  # Roar mastery
         if a.has('Tenets') and t.guilty:
             g -= 2
         if TUNE['quarry'] == 'guard' and TUNE['beast'] != 'map' and a.disc == 'The Hunter' and a.quarry is t:
@@ -1332,6 +1376,12 @@ class Fight:
         if s in ('Immobile',) and t.has('Unbreakable Order'):
             return
         if s == 'Prone' and TUNE['knight'] == 'bloodied' and t.has('Blood for Blood B') and t.bloodied():
+            return
+        if TUNE['knight_kit'] and s in ('Dazed', 'Stunned') and t.has('Shrug It Off mastery') and t.bloodied():
+            use(t, 'Shrug It Off (stopped)')
+            return
+        if getattr(t, 'barred', None) and s in t.barred[0] and self.round <= t.barred[1]:
+            use(t, 'Shrug It Off (stopped)')
             return
         if t.mob and s == 'Exposed':
             return
@@ -1395,6 +1445,17 @@ class Fight:
                 return d
         if t.side == 'foe' and not was_bloodied and t.bloodied():
             self.on_bloodied(t)
+        if TUNE['knight_kit'] and t.has('Shrug It Off') and not was_bloodied and t.bloodied():
+            bad = [k for k in BAD if t.S(k)]
+            for k in bad:
+                t.st.pop(k)
+            use(t, 'Shrug It Off')
+            for k in bad:
+                use(t, 'Shrug It Off (status ended)')
+            if t.has('Shrug It Off A'):
+                t.vig = min(t.vigmax, t.vig + t.T)
+            if t.has('Shrug It Off B'):
+                t.barred = (set(bad), self.round + 1)
         if t.side == 'pc' and not was_bloodied and t.bloodied() and t.has('Blaze of Glory'):
             self.gain_halo(t, 2)
         return d
@@ -1941,6 +2002,9 @@ class Fight:
             r2, nat2 = roll(net, self.rng)  # Atru's Answer: allies keep the better roll, foes the worse
             if (r2 > r) == (a.side == 'pc'):
                 r, nat = r2, nat2
+        if TUNE['knight_kit'] and a.has('Blood for Blood') and a.bloodied():
+            r += 2 if a.has('Blood for Blood mastery') else 1
+            use(a, 'Blood for Blood')
         if getattr(a, 'challenged', None) is t:
             r += 2 if (a.T >= 2 and TUNE['challenge2']) else int(TUNE['challenge_hit'])  # Challenge
         if a.side == 'foe':
@@ -2317,6 +2381,9 @@ class Fight:
         if a.has('The Circle') and a.circle_round != self.round and (t in a.attacked_me or a.has("Lord Intra's Circle") and getattr(t, 'hit_ally_round', -1) == self.round):
             boons += 1
             a.circle_round = self.round
+        if getattr(a, 'hl_boon', None) is t:
+            boons += 1
+            a.hl_boon = None
         a.struck_own = getattr(a, 'cur_turn', False)
         if a.has('Read the Line') and (a.pressed if TUNE['read_line'] == 'any' else a.read.pop(t, None) is not None):
             use(a, 'Read the Line')
@@ -2471,6 +2538,11 @@ class Fight:
             if not TUNE['flame_costs']:
                 self.add_flame(t, 1)
             use(t, 'Grit Teeth')
+            if TUNE['knight_kit'] and t.has('Grit Teeth B'):
+                k = next((k for k in BAD if t.S(k)), None)
+                if k:
+                    t.st.pop(k)
+                    use(t, 'Grit Teeth (status ended)')
             notes.append(f'Grit Teeth −{red}')
         if t.side == 'pc' and t.has('Shelter in Light') is False:
             pass
@@ -2623,7 +2695,8 @@ class Fight:
         if a.has('Exhausted Killer') and a.bloodied():
             d += 2
         if a.oath is t:
-            d += 2
+            d += 4 if TUNE['knight_kit'] and a.has('Belligerent Oath mastery') else 2
+            use(a, 'Oath hit')
         elif a.oath is not None and a.oath.alive() and TUNE['knight'] != 'flame':
             d -= 1
         # Hunter
@@ -3330,7 +3403,7 @@ class Fight:
                 self.L(f'    Cut the Moment: {u.name} takes an extra turn.')
                 self.pc_policy(u, self.pick_target(u), 2)
         elif d == 'Belligerent Knight':
-            r = self.strike(u, t, wager=u.F, label="Heaven-Reaching Blow", ignore_guard=True, ignore_armor=True)
+            r = self.strike(u, t, wager=u.F, label="Heaven-Reaching Blow", ignore_guard=TUNE['heaven'] == 'both', ignore_armor=True)
             if (r and not t.alive() and TUNE['knight'] == 'flame') or ult:
                 for f in self.enemies(u):
                     if f.T < u.T or (ult and f.T <= u.T):
@@ -3440,6 +3513,67 @@ class Fight:
             u.F = 0
             u.will = 1
 
+    def oath_ok(self, u, es, R):
+        """Swear (or move) the oath now? In round 1, and later against a foe worth it."""
+        if u.oath is not None and u.has('Belligerent Oath B') and not u.once['oathB']:
+            return True
+        if not self.can_pay(u, 'Belligerent Oath'):
+            return False
+        if R == 1 or not TUNE['knight_kit']:
+            return R == 1
+        top = max(es, key=lambda e: (not e.mob, e.kind == 'Legend', e.maxHP))
+        return not top.mob and top.HP >= 4 * (u.Edge + 4)
+
+    def roar(self, u, struck):
+        """Roar, if roar_when says so. True if it took the action."""
+        w = TUNE['roar_when']
+        if not (TUNE['knight_kit'] and w and 'Roar' in u.loadout):
+            return False
+        cost = 1 if u.has('Roar A') else 2
+        if u.F < cost or u.once[('roar', self.turn_id)]:
+            return False
+        fs = [f for f in self.enemies(u) if band(u, f) <= (1 if u.has('Roar B') else 0) and not f.S('Hatred')]
+        big = sum(2 if f.kind in ('elite', 'Legend') else 1 for f in fs)
+        if not fs or w == 'spare' and not struck or w in ('two', 'full') and big < 2 or w == 'full' and u.bloodied():
+            return False
+        u.once[('roar', self.turn_id)] = 1
+        u.F -= cost
+        self.gain_halo(u)
+        use(u, 'Roar')
+        self.L(f'    {u.name} roars.')
+        for f in fs:
+            self.status(f, 'Hatred', 1, src=u)
+            f.roared = u if u.has('Roar mastery') else None
+        return True
+
+    def headlong(self, f, frm):
+        """f moved from frm: a Knight with Headlong who was at Close goes along."""
+        for k in self.pcs:
+            if TUNE['knight_kit'] and k.alive() and k.has('Headlong') and k.pos == frm and f.pos != frm and k.once['headlong_r'] != self.round \
+                    and not (k.S('Immobile') or k.held_by is not None or k.S('Prone') or k.S('Stunned')):
+                k.once['headlong_r'] = self.round
+                k.pos = f.pos
+                use(k, 'Headlong')
+                k.hl_boon = f if k.has('Headlong A') else None
+                if k.has('Headlong mastery'):
+                    self.press(k, f)
+
+    def charge(self, u, t):
+        """Bloody Charge, as reworked: the damage first, so being bloodied by it counts."""
+        use(u, 'Bloody Charge')
+        self.L(f'    {u.name} uses Bloody Charge.')
+        self.damage(u, u.T, None)
+        for _ in range(2 if u.has('Bloody Charge A') else 1):
+            if band(u, t) >= 1:
+                self.move_toward(u, t)
+        r = self.strike(u, t, edge=u.T, label='Bloody Charge', boons=1 if u.has('Bloody Charge B') and u.bloodied() else 0, declare=self.should_declare(u, t))
+        if r and u.has('Bloody Charge mastery') and t.alive():
+            self.push(u, t, 1)
+
+    def charge_ok(self, u):
+        """Is there HP to spare for it?"""
+        return u.HP + u.vig - u.T > max(u.T, u.maxHP / 4)
+
     def pc_policy(self, u, t, acts):
         """The player's choices, written as a short priority list. Each line is
         a real option on the character's sheet."""
@@ -3481,8 +3615,15 @@ class Fight:
             self.L(f'    {u.name} spends an action to mark {u.quarry.name} as the new Quarry.')
             acts -= 1
             t = u.quarry
-        if u.has('Belligerent Oath') and u.oath is None and 'Belligerent Oath' in u.loadout and acts > 0 and R == 1 and self.can_pay(u, 'Belligerent Oath'):
-            self.pay(u, 'Belligerent Oath')
+        if u.has('Belligerent Oath') and (u.oath is None or TUNE['knight_kit'] and not u.oath.alive()) and 'Belligerent Oath' in u.loadout and acts > 0 \
+                and self.oath_ok(u, es, R):
+            free = TUNE['knight_kit'] and u.oath is not None and u.has('Belligerent Oath B') and not u.once['oathB']
+            if free:
+                u.once['oathB'] = 1
+                acts += 1
+                use(u, 'Belligerent Oath (moved)')
+            else:
+                self.pay(u, 'Belligerent Oath')
             u.oath = max(es, key=lambda e: (not e.mob, e.kind == 'Legend', e.maxHP))
             self.L(f'    {u.name} swears a Belligerent Oath against {u.oath.name}.')
             use(u, 'Belligerent Oath')
@@ -3582,7 +3723,13 @@ class Fight:
                 continue
             if band(u, t) > max(u.reach, 0) and not u.S('Immobile'):
                 cap = u.T + 2 if TUNE['iron_review'] and not u.bloodied() else 99  # the most Bloody Charge can wager
-                if TUNE['charge'] == 'blood' and 'Bloody Charge' in u.loadout and guard(t) <= u.F and u.F >= 1 \
+                if TUNE['knight_kit'] and 'Bloody Charge' in u.loadout and guard(t) <= u.F and u.F >= 1 and not struck \
+                        and band(u, t) <= (2 if u.has('Bloody Charge A') else 1) and self.charge_ok(u):
+                    struck = True
+                    acts -= 1
+                    self.charge(u, t)
+                    continue
+                if not TUNE['knight_kit'] and TUNE['charge'] == 'blood' and 'Bloody Charge' in u.loadout and guard(t) <= u.F and u.F >= 1 \
                         and not struck and (band(u, t) == 1 or band(u, t) <= 0 and (pressed or acts < 2)) and u.HP + u.vig - u.T > max(u.T, u.maxHP / 4):
                     use(u, 'Bloody Charge')
                     self.L(f'    {u.name} uses Bloody Charge.')
@@ -3668,6 +3815,9 @@ class Fight:
             g = guard(t)
             exposed = t.S('Exposed') or t.exposed_to is u or (u.has('Unseen Blade') and not u.first_strike_done) \
                 or (u.has('Clan Initiate') and u.S('Concealed') and not u.once['ci'])
+            if self.roar(u, struck):
+                acts -= 1
+                continue
             # one strike only
             can_strike = not struck and (u.F >= g or (exposed and u.F >= 1) or (pressed and u.F >= 2 and self.humble(u, t)))
             want_strike = can_strike and (pressed or exposed or u.F >= g + 2 or t.mob or acts == 1)
@@ -3812,11 +3962,27 @@ class Fight:
                 u.once[('bottle', id(t))] = 1
                 self.status(t, 'Stunned' if stun else 'Dazed')
             return
-        if u.has("Knight's Fury") and "Knight's Fury" in u.loadout:
+        if u.has("Knight's Fury") and "Knight's Fury" in u.loadout and u.F >= int(TUNE['fury_cost']):
+            if int(TUNE['fury_cost']):
+                u.F -= int(TUNE['fury_cost'])
+                self.gain_halo(u)
             use(u, "Knight's Fury")
-            self.press(u, t)
-            if t.alive():
-                self.press(u, t, bonus=1)
+            if not TUNE['knight_kit']:
+                self.press(u, t)
+                if t.alive():
+                    self.press(u, t, bonus=1)
+                return
+            n = 3 if u.has("Knight's Fury mastery") and u.bloodied() else 2
+            for i in range(n):
+                x = t
+                if not x.alive():
+                    if not u.has("Knight's Fury A"):
+                        break
+                    x = next((e for e in self.enemies(u) if at_close(u, e)), None)
+                    if x is None:
+                        break
+                if self.press(u, x) and i == 1 and u.has("Knight's Fury B") and not x.mob:
+                    x.press += 1
             return
         if u.has('Pack') and 'Pack' in u.loadout and u.quarry is t and (TUNE['school'] or any(p is not u and p.alive() and band(p, t) <= p.reach for p in self.allies(u))):
             use(u, 'Pack')
@@ -3966,6 +4132,9 @@ class Fight:
     def _do_strike(self, u, t, acts):
         R = self.round
         g = self.guard_vs(u, t)
+        if TUNE['knight_kit'] and 'Bloody Charge' in u.loadout and not t.mob and u.F >= max(1, g) and self.charge_ok(u) \
+                and not (t.HP <= u.F + u.Edge - t.armor()) and not (u.has('Sever Rock') and 'Sever Rock' in u.loadout and t.armor() > u.T):
+            return self.charge(u, t)
         ex = t.S('Exposed') or t.exposed_to is u
         dec = self.should_declare(u, t) and self.R['declare'] != 'allin'
         plain = not any(x in u.loadout for x in ('Judgment', 'Twin Soul Form', 'Flame Lance', 'Sever Rock', 'Cleave Bone', 'Black Lotus', 'Through the Guard'))
