@@ -2982,7 +2982,7 @@
   // otherwise the computer weighs what each one would save.
   function gIntUsable(p, c, a) {
     if (!alive(p) || !(p.intReady || gIntFree(p, c)) || S(p, "Sealed") || S(p, "Stunned")) return false;
-    if (armGone(p, c.src)) return false;
+    if (armGone(p, c.src) || wrongArm(p, c.src)) return false;
     if (c.cost && p.F < gIntCost(p, c, a) && !(c.freeCost && gIntFree(p, c))) return false;
     if (c.miles && (p.miles || 0) < c.miles) return false;
     if (c.with && !gIntWith(p, c)) return false;
@@ -4446,7 +4446,7 @@
   function fateOn(u) { return u.form === "First Cut" && !!(u.has && u.has["Sever Fate"]); }
   async function fateLands(a, t) {
     if (!fateOn(a) || a.gonce && a.gonce.fate || !alive(t)) return;
-    var able = SEVERANCE.filter(function (n) { return a.has[n] && (n !== "Cut the Thread" || t.F > 0); }), pick = able[0];
+    var able = SEVERANCE.filter(function (n) { return a.has[n] && !wrongArm(a, n) && (n !== "Cut the Thread" || t.F > 0); }), pick = able[0];
     if (a.ctrl === "me" && asks()) pick = await askModal(a, "Sever Fate", nm(a) + "'s Declared Strike hit " + nm(t) + ". Once a fight, it also lands a gambit, with no roll and no cost.", able.map(function (n) { return { label: n, text: GEN_TEXT[n] || "", v: n }; }).concat([{ label: "Save it", v: null }]));
     else if (t.kind === "mob") pick = null; // the computer keeps it for something bigger
     if (!pick) return;
@@ -4789,6 +4789,12 @@
     if (!u.armLost) return false;
     var s = afx(name) || {};
     return u.armLost.relic && ((HEROES[u.key] || {}).relicPw || []).indexOf(name) >= 0 || !!s.tag && s.tag.indexOf("Unarmed") < 0;
+  }
+  // an ability tagged for a kind of weapon that isn't in their hands: a Bladed gambit with a bow
+  // (a tagged passive is judged attack by attack, in gmatch)
+  function wrongArm(u, name) {
+    var s = afx(name);
+    return s && s.tag && s.t !== "P" && !s.tag.some(function (g) { return (u.atags || []).indexOf(g) >= 0; }) ? s.tag.join(" or ") : "";
   }
   // Pull (combat.md): drag one band toward the puller; into a hazard, 2 damage
   function pullToward(t, by) {
@@ -10330,6 +10336,7 @@
     var base = first(gOnceWhy(u, name), gFreeAct(u, name) ? "" : s.slot === "Move" ? moveGone() ? "uses your free move, already spent" : "" : needAct(), cost && u.F < cost ? "needs " + cost + " Flame" : "", s.miles && (u.miles || 0) < s.miles ? "needs " + s.miles + " Mile" + (s.miles > 1 ? "s" : "") : "", name === "Song for the Fallen" && G.fallenSong ? "once a fight for the whole party" : "", hush ? "Sealed" : "");
     if (base) return base;
     if (armGone(u, name)) return "needs the weapon you've lost";
+    if (wrongArm(u, name)) return "needs a " + wrongArm(u, name) + " weapon";
     if (s.palm === 0 && u.oath === "broken") return OATHLESS;
     if (s.beast && !u.beast) return "only as the beast";
     if (name === "The Pack" && !bittenDead(u).length) return "no foe you've Bitten has dropped";
@@ -13158,6 +13165,8 @@
   };
   var KICON = { attack: "⚔️", gambit: "🎲", support: "✚", move: "👣", util: "⚙️", sig: "✦" };
   function iconOf(a) { return ICONS[a.id] || KICON[kindOf(a)] || "•"; }
+  // the kind of attack an ability needs, in a box of its own colour (the creator and the rules pages have the same)
+  function needBox(n) { var s = afx(n); return s && s.box ? '<span class="kx-need" title="Needs this kind of attack">' + esc(s.box.join(" or ")) + "</span>" : ""; }
   function flameCost(a, u) { var c = typeof a.cost === "number" ? a.cost : a.cost ? a.cost(u) : 0; return a.id === "Rescue" ? cheapRescue(u) : c; }
   // The turn slot an action spends, tagged as on the rules pages
   // (combat.md#turn-slots): Strike, Press, Action, Move, Interrupt or Free.
@@ -13186,7 +13195,7 @@
       (c ? '<span class="kp-tc" title="Flame cost">' + c + "</span>" : "") +
       '<span class="kp-tl">' + esc(label) + "</span>" +
       (used || why ? "<small>" + esc(used ? "used" : why) + "</small>" : '<small class="kp-sl" title="Turn slot">' + esc(slotWord(a, u)) + "</small>") +
-      '<span class="kp-tk" aria-hidden="true"></span></button>';
+      needBox(id) + '<span class="kp-tk" aria-hidden="true"></span></button>';
   }
   // the hover card for an action tile
   function isPressTile(id) { return ["Press", "Beast Press", "Crew Press", "Rush", "Bottle to the Head"].indexOf(id) >= 0; }
@@ -13195,7 +13204,7 @@
     var a = actionById(id); if (!a) return "";
     var u = w.u, t = byId(UI.sel), k = kindOf(a), why = "";
     try { why = a.avail(u, t); } catch (e) { why = "pick a foe"; }
-    var out = '<div class="kp-tiph kp-k-' + k + '"><span class="kp-ti">' + iconOf(a) + '</span><b>' + esc(a.id === "Signature" ? u.sig : a.label || a.id) + '</b><span class="kp-lg kp-k-' + k + '">' + KINDS[k].label + "</span></div>" +
+    var out = '<div class="kp-tiph kp-k-' + k + '"><span class="kp-ti">' + iconOf(a) + '</span><b>' + esc(a.id === "Signature" ? u.sig : a.label || a.id) + '</b><span class="kp-lg kp-k-' + k + '">' + KINDS[k].label + "</span>" + needBox(id) + "</div>" +
       '<p class="kp-cost">' + esc(costText(a, u)) + "</p>" + (TEXT[a.textId || a.id] ? "<p>" + esc(TEXT[a.textId || a.id]) + "</p>" : "");
     if (!why && t && t.side === "foe" && (k === "attack" || k === "gambit") && a.id !== "Get Him!" && a.id !== "Make an Example") {
       var pr = isPressTile(a.id), pc = pr ? "" : oddsSeen(hid(t), u, t, k === "gambit" ? "gambit" : "strike", a.id === "Killing blow" || a.id === "The Head Leaves the Body" ? { hands: true } : null);
@@ -13566,7 +13575,7 @@
   function pendingHtml(u, t) {
     var p = UI.pending, a = actionById(p.id), k = kindOf(a);
     var why; try { why = a.avail(u, t); } catch (e) { why = "pick a foe"; }
-    var out = '<div class="kp-pending kp-pk-' + k + '"><h4><span class="kp-lg kp-k-' + k + '">' + KINDS[k].label + "</span> " + esc(p.id === "Signature" ? u.sig : a.label || p.id) + '</h4><p class="kp-cost">' + esc(costText(a, u)) + "</p>";
+    var out = '<div class="kp-pending kp-pk-' + k + '"><h4><span class="kp-lg kp-k-' + k + '">' + KINDS[k].label + "</span> " + esc(p.id === "Signature" ? u.sig : a.label || p.id) + needBox(p.id) + '</h4><p class="kp-cost">' + esc(costText(a, u)) + "</p>";
     var about = "<p>" + esc(p.id === "Signature" ? SIGTEXT[u.sig] : TEXT[a.textId || p.id] || "") + "</p>";
     if (t && t.side === "foe" && (k === "attack" || k === "gambit") && a.id !== "Get Him!" && a.id !== "Make an Example") {
       var pr = isPressTile(a.id), oo = a.id === "Killing blow" || a.id === "The Head Leaves the Body" ? { hands: true } : petActs(u, a) ? { beast: 1 } : null, hc = hitChance(u, t, pr ? "press" : k === "gambit" ? "gambit" : "strike", oo);
@@ -15274,9 +15283,9 @@
     if (h && h.custom) {
       var inPlay = function (n) { var l = playLevel(n); return l === "hand" || l === "full" ? 1 : l === "part" ? 2 : 0; };
       var mark = function (n) { var l = inPlay(n); return l === 1 ? " ✓" : l === 2 ? ' <small class="kp-why">(partly: ' + esc((afx(n) || {}).rest || "") + ")</small>" : (afx(n) || {}).s === "story" ? ' <small class="kp-why">(outside fights)</small>' : ' <small class="kp-why">(by hand)</small>'; };
-      var pl = h.plan || {}, list = function (arr) { return (arr || []).map(function (x) { return '<span title="' + esc(x.text || "") + '">' + esc(x.name) + "</span>" + mark(x.name); }).join(", "); };
+      var pl = h.plan || {}, list = function (arr) { return (arr || []).map(function (x) { return '<span title="' + esc(x.text || "") + '">' + esc(x.name) + "</span>" + needBox(x.name) + mark(x.name); }).join(", "); };
       out += '<div class="kp-scab"><p><b>Form:</b> ' + esc(h.form || "none") + (h.formText ? ": " + esc(h.formText) : "") + (h.formMore || []).map(function (m) { return " <b>" + esc(m[0]) + ":</b> " + esc(m[1]); }).join("") + "</p><p><b>Gear:</b> " + esc(h.gear) + "</p>" +
-        (h.loadout.length ? "<p><b>Loadout:</b> " + h.loadout.map(function (n) { return esc(n) + mark(n); }).join(", ") + "</p>" : "") +
+        (h.loadout.length ? "<p><b>Loadout:</b> " + h.loadout.map(function (n) { return esc(n) + needBox(n) + mark(n); }).join(", ") + "</p>" : "") +
         ((pl.watch || []).length ? "<p><b>Interrupts:</b> " + list(pl.watch) + "</p>" : "") +
         ((pl.always || []).concat(pl.opening || [], pl.once || [], pl.bloodied || []).length ? "<p><b>Always on:</b> " + list((pl.always || []).concat(pl.opening || [], pl.once || [], pl.bloodied || [])) + "</p>" : "") +
         "<p><b>Halo 3:</b> " + esc(h.halo3) + (h.disc === "Shadeside Knife" ? "" : ' <small class="kp-why">(by hand)</small>') + '</p><p><b>Signature (Halo 6):</b> ' + esc(h.sig) + ": " + esc(SIGTEXT[h.sig] || "") + "</p>" +

@@ -17,7 +17,7 @@ layout(tree) returns plain numbers (pixels) so the SVG and the creator draw
 the same picture:
 
     {"w", "h",
-     "boxes": {key: {x, y, w, h, kind, name, lines, cls, tier, branch, cross, chips}},
+     "boxes": {key: {x, y, w, h, kind, name, lines, cls, tier, branch, cross, chips, need}},
      "chips": {name: {x, y, w, h, host, lines}},
      "edges": [{"from", "to", "dotted", "gold", "d"}],   # d: SVG path data
      "rows": [{"tier", "y", "h"}], "heads": [{"name", "theme", "x", "y"}]}
@@ -37,7 +37,7 @@ ROW_GAP = 34          # between rows (room for the curves)
 TIER_GAP = 22         # extra space where a new Tier starts
 LEFT = 34             # room for the Tier numerals
 PAD = 14
-HEAD_H = 34           # branch name row
+HEAD_H = 44           # branch name row, with room for a first node's corner box
 DUMMY_W = 6           # a line passing through a row takes this much room
 
 
@@ -165,8 +165,6 @@ def layout(t):
             kind = "Upgrade of " + (t["form"]["name"] if n["upgrades"] == "root" else n["upgrades"])
         if n["type"] == "Active" and n.get("slot"):
             kind += " · " + n["slot"]  # its turn slot (combat.md#turn-slots)
-        if n.get("tag"):
-            kind += " · " + " or ".join(n["tag"])  # attack tag (equipment.md#attack-tags)
         if n.get("cost"):
             kind += " · %s Flame" % n["cost"]
         cls = "key" if n.get("keystone") else "stance" if n["type"] == "Stance" else "upgrade" if n["type"] == "Upgrade" else ""
@@ -174,8 +172,10 @@ def layout(t):
             kind = "Keystone · " + kind
         cross = ["needs %s (%s)" % ("Form" if a["n"] == "root" else a["n"], a["t"].split(":")[0]) for g in n["needs"] for a in g if a["t"]]
         make_box(n["name"], n["name"], kind, cls, n["tier"], n["branch"], cross)
+        boxes[n["name"]]["need"] = " or ".join(n.get("weapon") or [])  # attack tag (equipment.md#attack-tags), in the corner
     keysn = t["capstone"].get("keys", 2)
     make_box("cap", t["capstone"]["name"], "Capstone" if side else "Capstone · %d keystones" % keysn, "cap", 5, mid_branch)
+    boxes["cap"]["need"] = " or ".join(t["capstone"].get("weapon") or [])
 
     # --- edges ----------------------------------------------------------------
     edge_set = {}
