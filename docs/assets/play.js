@@ -13646,7 +13646,7 @@
         ? '<label class="kp-chk"><input type="checkbox" data-cmdcrew ' + (s.cmdCrew ? "checked" : "") + "> Command the Boss's crew: move it and pick its attack yourself (untick and it acts on its own after the Boss)</label>" : "") +
       '<label class="kp-chk"><input type="checkbox" data-confirm ' + (s.confirm !== false ? "checked" : "") + "> Show what an action does before using it (untick and one that needs no target starts on the first tap)</label>" +
       '<label class="kp-chk"><input type="checkbox" data-hidefoes ' + (hidesFoes() ? "checked" : "") + "> Hide the foes' stats: players see only Flame, Guard and whether a foe is bloodied. Its moves show once it has used them, and your attacks narrow down its Defense and Armor" + (NET.on ? ". Whoever runs the foes still sees everything" : "") + "</label>" +
-      speedRow() + diceRow() +
+      speedRow() + diceRow() + LOW.row() +
       '<div class="kp-row">' + (camp ? CAMP.goHtml() : arena ? CAMP.arena.introGo() : '<button type="button" class="kp-btn kp-main" data-cmd="start"' + (n && (!built || FIGHTS.ready()) ? "" : " disabled") + ">Start the fight</button>") + "</div>" +
       '<p class="kp-hint">Your characters, maps, fights and campaigns are saved only in this browser. <a href="' + (APP ? "backup/" : "../../app/backup/") + '">Back them up or load a backup</a>.</p></div>';
   }
@@ -13916,17 +13916,40 @@
   // tokens keep their elements, so taps, drags, cards and effects work as they do on
   // the flat map; here each is put where the picture shows it, again whenever the
   // camera or a fighter moves. Only the app has it, and only if WebGL works.
+  // Low graphics, for slow devices: fights open on the drawn map without 3D dice, nothing glows or
+  // drifts on its own (html.kp-plain in play.css), and the 3D map, if asked for, is plainer. The map
+  // and the dice keep their own switches, remembered apart from what they were with full graphics.
+  var LOW = (function () {
+    var KEY = "ksbd-play-low", self = { on: false };
+    function show() { document.documentElement.classList.toggle("kp-plain", self.on); }
+    try { self.on = localStorage.getItem(KEY) === "on"; } catch (e) { /* no storage */ }
+    show();
+    self.set = function (on) {
+      if (on === self.on) return;
+      self.on = on; show();
+      try { localStorage.setItem(KEY, on ? "on" : "off"); } catch (e) { /* no storage */ }
+      D3.fresh();
+    };
+    self.row = function () {
+      return '<div class="kp-row kp-speed"><span>Graphics</span>' + [["off", "Full"], ["on", "Low"]].map(function (o) { var is = self.on === (o[0] === "on"); return '<button type="button" class="kp-btn kp-sm' + (is ? " kp-on" : "") + '" aria-pressed="' + is + '" data-lowset="' + o[0] + '" title="' + (o[0] === "on" ? "For slow devices: the flat map, no 3D dice, no glowing or drifting" : "Everything drawn in full") + '">' + o[1] + "</button>"; }).join("") + "</div>";
+    };
+    return self;
+  })();
   var D3 = (function () {
     var self = { now: false }, lib = "", lost = 0, view = null, src = "", painted = {}, floorOf = null, zs = {}, toks = [], held = null, touch = null, hands = false, key = null, peek = null;
     var mouse = window.matchMedia("(hover: hover) and (pointer: fine)");
     self.can = function (e) { return APP && lib !== "off" && !!e && !!e.Z && SCENE.can(e) && !!document.getElementById("ksbd-map3d"); };
     // with a mouse every fight opens in 3D until you ask for the drawn map. Where a finger is the main
     // pointer it's the other way round, and nothing of it is fetched before you ask
-    function slot() { return mouse.matches ? "ksbd-play-map3d" : "ksbd-play-map3d-touch"; }
-    function wanted() { try { var v = localStorage.getItem(slot()); return v ? v === "on" : mouse.matches; } catch (x) { return self.asked === undefined ? mouse.matches : self.asked; } }
+    function slot() { return (mouse.matches ? "ksbd-play-map3d" : "ksbd-play-map3d-touch") + (LOW.on ? "-low" : ""); }
+    function wanted() { var first = mouse.matches && !LOW.on; try { var v = localStorage.getItem(slot()); return v ? v === "on" : first; } catch (x) { return self.asked === undefined ? first : self.asked; } }
+    // how sharp the picture could be on this device without falling behind. Forgotten after a week, in case that was a bad day
+    var SHARP = "ksbd-play-sharp", WEEK = 6048e5;
+    function sharp() { try { var v = JSON.parse(localStorage.getItem(SHARP)); return v && Date.now() - v.at < WEEK && v.k > 0 ? v.k : undefined; } catch (x) { return undefined; } }
+    function sharpIs(k) { try { localStorage.setItem(SHARP, JSON.stringify({ k: k, at: Date.now() })); } catch (x) { /* no storage */ } }
     function off() { lib = "off"; view = null; self.now = false; if (G && UI.screen === "play") render(); peekShow(); }
     function start() {
-      try { view = window.KSBDMap3D.create({ base: src.replace(/[^/]*$/, "models/"), onLost: gone, onFrame: place }); } catch (e) { off(); return; } // no WebGL
+      try { view = window.KSBDMap3D.create({ base: src.replace(/[^/]*$/, "models/"), onLost: gone, onFrame: place, plain: LOW.on, sharp: sharp(), onSharp: sharpIs }); } catch (e) { off(); return; } // no WebGL
       painted = {}; floorOf = null; lib = "ready"; if (G && UI.screen === "play") render();
       if (peek) peek.moved = false; // a new picture has a new camera
       peekShow();
@@ -13941,9 +13964,17 @@
     }
     function again() { if (lib === "lost" && lost < 3 && !document.hidden && (peek || wanted())) start(); }
     document.addEventListener("visibilitychange", again);
+    // the graphics setting changed: the picture is made again when it's next wanted
+    self.fresh = function () {
+      self.asked = undefined;
+      if (lib !== "ready" && lib !== "lost") return;
+      if (view) view.end();
+      view = null; lib = ""; self.now = false; zoom.enc = null; UI.followed = null;
+    };
     function load() {
       if (lib) return;
       lib = "loading";
+      if (window.KSBDMap3D && src) { setTimeout(start, 0); return; } // it's here already, but this may be the middle of a redraw
       var s = document.createElement("script"), at = document.getElementById("ksbd-map3d");
       s.src = src = at.href || new URL(at.getAttribute("href"), location.href).href; s.onload = start;
       s.onerror = function () { s.remove(); lib = "failed"; if (peek) peekShow(); else buttons(); }; // a bad connection: the button tries again
@@ -14808,7 +14839,8 @@
   // key puts the dice down at once. If they can't be drawn (no WebGL, the file
   // isn't here yet, a hidden tab) the fight goes on without them.
   var DICE_KEY = "ksbd-play-dice";
-  function diceWanted() { try { return localStorage.getItem(DICE_KEY) !== "off"; } catch (e) { return true; } }
+  function diceKey() { return DICE_KEY + (LOW.on ? "-low" : ""); }
+  function diceWanted() { try { var v = localStorage.getItem(diceKey()); return v ? v !== "off" : !LOW.on; } catch (e) { return !LOW.on; } }
   // the dice of one attack: { by, to, d: [[sides, value, counted]], ... }
   var sharedNat = null;
   function diceAttack(a, t, o, thrown, nat, bd, mod, res) {
@@ -15590,7 +15622,8 @@
     if (ds.cmdcrew !== undefined && el.tagName === "INPUT") { UI.setup.cmdCrew = el.checked; if (NET.guest) NET.act({ k: "crew", on: el.checked }); saveSetup(); if (G && UI.screen !== "setup") render(); return; }
     if (ds.musicset) { setMusic(ds.musicset); return; }
     if (ds.soundset) { setVolume(ds.soundset); return; }
-    if (ds.diceset) { try { localStorage.setItem(DICE_KEY, ds.diceset); } catch (e) { /* no storage */ } render(); return; }
+    if (ds.lowset) { LOW.set(ds.lowset === "on"); render(); return; }
+    if (ds.diceset) { try { localStorage.setItem(diceKey(), ds.diceset); } catch (e) { /* no storage */ } render(); return; }
     if (ds.speedset !== undefined) { UI.setup.speed = +ds.speedset; saveSetup(); render(); return; }
     if (ds.two !== undefined && el.tagName === "INPUT") { UI.moveTwo = el.checked; render(); return; }
     if (ds.bag !== undefined) { BAG.click(ds, el); return; }
@@ -15729,7 +15762,7 @@
   };
 
   if (GAME.init) GAME.init({ esc: esc, toolsFor: toolsFor, UI: UI, root: root, APP_HOME: APP_HOME, HEROES: HEROES, FOES: FOES, ENCOUNTERS: ENCOUNTERS, MAPS: MAPS, CAMP: CAMP, NET: NET, TUT: TUT,
-    state: function () { return G; }, render: render, wide: wideApp, portrait: portrait, saved: savedFight, encOf: findEnc, soundOn: soundOn, sfx: sfx, speedRow: speedRow, diceRow: diceRow, soundRow: soundRow, musicRow: musicRow, saveSetup: saveSetup, reducedMotion: reducedMotion, mapFree: mapFree, clamp: clamp });
+    state: function () { return G; }, render: render, wide: wideApp, portrait: portrait, saved: savedFight, encOf: findEnc, soundOn: soundOn, sfx: sfx, speedRow: speedRow, diceRow: diceRow, lowRow: LOW.row, soundRow: soundRow, musicRow: musicRow, saveSetup: saveSetup, reducedMotion: reducedMotion, mapFree: mapFree, clamp: clamp });
   if (NET.guest) CAMP.leave();
   CAMP.arena.register(); // the rules page can reload in the middle of a run
   BAG.regear();
