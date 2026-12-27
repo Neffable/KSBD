@@ -13005,11 +13005,12 @@
   }
   // a hotbar tile: icon, name, Flame badge; greyed with the reason when it can't be used
   function btn(id, label, why, extra, cls) {
-    var a = extra || actionById(id), u = myWait().u;
+    var a = extra || actionById(id), u = READ ? READ.u : myWait().u;
+    if (READ) why = lasting(why);
     var k = a && a.run ? kindOf(a) : "util", c = flameCost(a, u);
     var used = why && /already|used/i.test(why), noact = why === "no actions left";
     var st = used ? " kp-used" : noact ? " kp-spent" : "";
-    return '<button type="button" class="kp-btn kp-tile kp-k-' + k + (cls ? " " + cls : "") + st + (why ? " kp-off" : "") + (UI.pending && UI.pending.id === id ? " kp-on" : "") + '" data-act="' + esc(id) + '"' + (why ? ' aria-disabled="true"' : "") +
+    return '<button type="button" class="kp-btn kp-tile kp-k-' + k + (cls ? " " + cls : "") + st + (why ? " kp-off" : "") + (UI.pending && UI.pending.id === id ? " kp-on" : "") + '" data-' + (READ ? "read" : "act") + '="' + esc(id) + '"' + (why ? ' aria-disabled="true"' : "") +
       ' aria-label="' + esc(label + (why ? ": can't, " + why : ": " + costText(a, u))) + '">' +
       '<span class="kp-ti" aria-hidden="true">' + iconOf(a) + "</span>" +
       (c ? '<span class="kp-tc" title="Flame cost">' + c + "</span>" : "") +
@@ -13017,20 +13018,51 @@
       (used || why ? "<small>" + esc(used ? "used" : why) + "</small>" : '<small class="kp-sl" title="Turn slot">' + esc(slotWord(a, u)) + "</small>") +
       needBox(id) + '<span class="kp-tk" aria-hidden="true"></span></button>';
   }
+  // ---- reading between turns: while it isn't your turn the panel keeps one of your
+  // heroes' abilities up. Its tiles carry data-read, not data-act: they open a card to
+  // read and can't start anything.
+  var READ = null; // set only while something is drawn for reading: { u, live }
+  function readable() { return G ? sideOf("pc").filter(function (u) { return u.ctrl === "me" && !u.crew && !u.gone && localU(u); }) : []; }
+  // whose: the one you tapped, or who acted last; between turns, someone who can go next
+  function reader() {
+    var w = myWait(); if (!G || G.over || w && w.kind !== "choose" || w && w.foe) return null;
+    var l = readable(), u = byId(UI.readU);
+    if (l.indexOf(u) < 0) u = l[0];
+    if (w && w.ready.indexOf(u) < 0) u = l.filter(function (x) { return w.ready.indexOf(x) >= 0; })[0] || u;
+    return u || null;
+  }
+  // Runs draw() as if a turn of theirs had just begun, so nothing is greyed out for being
+  // out of actions. While their own action plays out (live) it's the real turn.
+  function reading(u, draw) {
+    var turn = G.turn, no = G.turnNo, live = !!turn && turn.u === u, was = READ;
+    READ = { u: u, live: live };
+    try { if (!live) G.turn = newTurnCtx(u, 2); return draw(); } finally { G.turn = turn; G.turnNo = no; READ = was; }
+  }
+  // of the reasons an action can't be used, those that will still be true next turn
+  function lasting(why) { return !why || READ.live || /\b(fight|session|rest|story|weapon|wrecked|gave up)\b|by hand/i.test(why) ? why : ""; }
+  function readCard(id, u) {
+    var a = actionById(id), k = kindOf(a), sig = id === "Signature";
+    return '<div class="kp-pending kp-pk-' + k + '"><h4><span class="kp-lg kp-k-' + k + '">' + KINDS[k].label + "</span> " + esc(sig ? u.sig : a.label || id) + needBox(id) + '</h4><p class="kp-cost">' + esc(costText(a, u)) + "</p><p>" + esc(sig ? SIGTEXT[u.sig] || "" : TEXT[a.textId || id] || "") +
+      '</p><div class="kp-row"><button type="button" class="kp-btn" data-read="">Back</button></div></div>';
+  }
+  function readNow(u) { return UI.read && UI.read.u === u.id && actionById(UI.read.id) ? UI.read.id : null; }
   // the hover card for an action tile
   function isPressTile(id) { return ["Press", "Beast Press", "Crew Press", "Rush", "Bottle to the Head"].indexOf(id) >= 0; }
   function tipHtml(id) {
-    var w = G && myWait(); if (!w || w.kind !== "act") return "";
+    var w = G && myWait(), rd = !READ && G && reader();
+    if (rd) return reading(rd, function () { return tipHtml(id); });
+    if (!READ && (!w || w.kind !== "act")) return "";
     var a = actionById(id); if (!a) return "";
-    var u = w.u, t = byId(UI.sel), k = kindOf(a), why = "";
+    var u = READ ? READ.u : w.u, t = byId(UI.sel), k = kindOf(a), why = "";
     try { why = a.avail(u, t); } catch (e) { why = "pick a foe"; }
+    if (READ) { why = READ.live ? "" : lasting(why); t = null; }
     var out = '<div class="kp-tiph kp-k-' + k + '"><span class="kp-ti">' + iconOf(a) + '</span><b>' + esc(a.id === "Signature" ? u.sig : a.label || a.id) + '</b><span class="kp-lg kp-k-' + k + '">' + KINDS[k].label + "</span>" + needBox(id) + "</div>" +
       '<p class="kp-cost">' + esc(costText(a, u)) + "</p>" + (TEXT[a.textId || a.id] ? "<p>" + esc(TEXT[a.textId || a.id]) + "</p>" : "");
     if (!why && t && t.side === "foe" && (k === "attack" || k === "gambit") && a.id !== "Get Him!" && a.id !== "Make an Example") {
       var pr = isPressTile(a.id), pc = pr ? "" : oddsSeen(hid(t), u, t, k === "gambit" ? "gambit" : "strike", a.id === "Killing blow" || a.id === "The Head Leaves the Body" ? { hands: true } : null);
       if (pr || pc) out += '<p class="kp-odds">vs ' + esc(t.name) + ": <b>" + (pr ? pressSays(u, t, a.id === "Rush" ? { plus: 1 } : null) + "</b>" : pc + "</b> to hit") + "</p>";
     }
-    if (why) out += '<p class="kp-bad">' + (why === "pick a foe" ? "Pick this, then a foe." : openTo(a, u).length ? "Not on " + esc(t.name) + ": " + esc(why) + ". Pick this, then a lit foe." : "Can't: " + esc(why) + ".") + "</p>";
+    if (why) out += '<p class="kp-bad">' + (why === "pick a foe" ? "Pick this, then a foe." : t && openTo(a, u).length ? "Not on " + esc(t.name) + ": " + esc(why) + ". Pick this, then a lit foe." : "Can't: " + esc(why) + ".") + "</p>";
     return out;
   }
   // ---- area previews: which zones and characters an action would touch,
@@ -13175,11 +13207,11 @@
       (bowForm(u) ? '<div class="kp-r" title="' + esc(HOLD_TEXT[u.drawN || 0]) + '"><b>Hold</b>' + pips(u.drawN || 0, holdMax(u), "kp-pipa") + " " + (u.drawN || 0) + (theJudged(u).length ? " · for " + theJudged(u).map(function (f) { return esc(f.name); }).join(" and ") : " · no one judged") + "</div>" : "") +
       (u.will !== undefined ? '<div class="kp-r" title="Will die: spend it on spells and Art movement for its value."><b>◆ Will</b>' + u.will + "</div>" : "") +
       (u.debt ? '<div class="kp-r" title="Debt: power borrowed against the future. At the limit every roll takes a curse. It stays between fights; pay it off on the setup screen."><b>Debt</b>' + u.debt + " of " + debtLimit(u) + (inDebt(u) ? ' <span class="kp-bad">too much: a curse on every roll</span>' : "") + "</div>" : "") +
-      '<div class="kp-r kp-r-turn" title="This turn: two actions, a free move, one Press and one Strike (or gambit)."><b>Turn</b>' +
+      (READ && !READ.live ? '<div class="kp-r kp-r-turn"><b>Until your turn</b>' : '<div class="kp-r kp-r-turn" title="This turn: two actions, a free move, one Press and one Strike (or gambit)."><b>Turn</b>' +
         '<span class="kp-slot' + (tt.acts ? " kp-ok" : "") + '">' + pips(tt.acts, Math.max(2, tt.acts), "kp-pipa") + " actions</span>" +
         '<span class="kp-slot' + (tt.moved && !tt.halfStep && !tt.extraMove ? "" : " kp-ok") + '">' + (tt.moved ? (tt.halfStep ? "Half-Step move" : tt.extraMove ? "Will rider move" : "move used") : "free move") + "</span>" +
         '<span class="kp-slot' + (tt.pressed ? "" : " kp-ok") + '">Press ' + (tt.pressed ? "used" : "ready") + "</span>" +
-        '<span class="kp-slot' + (tt.struck ? "" : " kp-ok") + '">Strike ' + (tt.struck ? "used" : "ready") + "</span>" +
+        '<span class="kp-slot' + (tt.struck ? "" : " kp-ok") + '">Strike ' + (tt.struck ? "used" : "ready") + "</span>") +
         '<span class="kp-slot' + (u.intReady ? " kp-ok" : "") + '">Interrupt ' + (u.intReady ? "ready" : "used") + "</span></div>" +
       (once.length ? '<div class="kp-r"><b>Specials</b>' + once.map(function (o) { return '<span class="kp-slot' + (o[1] === "ready" ? " kp-ok" : "") + '">' + esc(o[0]) + ": " + o[1] + "</span>"; }).join("") + "</div>" : "") +
       statusRow(u) +
@@ -13194,15 +13226,25 @@
         G.camp ? CAMP.overHtml(G.over) + "</div>" : '<button type="button" class="kp-btn kp-main" data-cmd="again">Fight again</button> <button type="button" class="kp-btn" data-cmd="setup">Change the party or the fight</button></div>');
     }
     var w = myWait();
-    if (!w) return '<div class="kp-panel kp-wait">' + (NET.on ? partyHtml() : "") + '<p>' + (NET.on && NET.waitText() ? NET.waitText() : G.turn && G.turn.u ? esc(G.turn.u.name) + " is acting…" : "…") + "</p></div>";
+    var rd = reader();
+    if (!w) {
+      var says = NET.on && NET.waitText() ? NET.waitText() : G.turn && G.turn.u ? esc(G.turn.u.name) + " is acting…" : "…";
+      if (!rd) return '<div class="kp-panel kp-wait">' + (NET.on ? partyHtml() : "") + "<p>" + says + "</p></div>";
+      return '<div class="kp-panel kp-wait kp-reading"><p class="kp-readnow">' + says + "</p>" + partyHtml() + readHtml(rd) + "</div>";
+    }
     if (w.kind === "foe" || w.foe) return gmPanel(w);
     if (w.kind === "choose") {
       return '<div class="kp-panel"><h3>Who acts next?</h3><p class="kp-hint">Your side acts. Pick a hero (or tap their token).</p>' + partyHtml() +
         speedHtml() +
-        (canUndo() ? '<div class="kp-row">' + undoBtn() + "</div>" : "") + keysHtml() + "</div>";
+        (canUndo() ? '<div class="kp-row">' + undoBtn() + "</div>" : "") + keysHtml() + (rd ? '<div class="kp-reading">' + readHtml(rd) + "</div>" : "") + "</div>";
     }
-    var u = w.u, t = byId(UI.sel), tt = G.turn;
-    var head = partyHtml() + '<div class="kp-me"><b>' + esc(u.name) + "</b> <span>" + esc(u.crew ? "Lackeys, on " + (byId(u.owner) || {}).name + "'s turn" : u.lieut ? (u.acted === 2 ? "its second turn" : "on " + (byId(u.owner) || {}).name + "'s turn") + (u.form ? ", in " + u.form : "") : u.title) + "</span></div>" + (function (h) { return h && '<p class="kp-recap">' + h + "</p>"; })(recapHtml(u)) + (u.crew ? crewResHtml(u, tt) : resHtml(u, tt)) + stanceBar(u) + crewToggle(u) + speedHtml();
+    return '<div class="kp-panel">' + partyHtml() + turnHtml(w.u) + "</div>";
+  }
+  function readHtml(u) { return reading(u, function () { return turnHtml(u); }); }
+  // a hero's numbers and actions: on their turn, or to read between turns (READ)
+  function turnHtml(u) {
+    var t = byId(UI.sel), tt = G.turn;
+    var head = '<div class="kp-me"><b>' + esc(u.name) + "</b> <span>" + esc(u.crew ? "Lackeys, on " + (byId(u.owner) || {}).name + "'s turn" : u.lieut ? (u.acted === 2 ? "its second turn" : "on " + (byId(u.owner) || {}).name + "'s turn") + (u.form ? ", in " + u.form : "") : u.title) + "</span></div>" + (function (h) { return h && '<p class="kp-recap">' + h + "</p>"; })(READ ? "" : recapHtml(u)) + (u.crew ? crewResHtml(u, tt) : resHtml(u, tt)) + stanceBar(u) + crewToggle(u) + (READ ? "" : speedHtml());
     var foes = enemies(u).slice().sort(function (a, b) { return band(a, u) - band(b, u); });
     var tgt = '<div class="kp-tgts"><span class="kp-hint">Target</span>' + foes.map(function (f) {
       var r = inReach(u, f);
@@ -13210,23 +13252,24 @@
     }).join("") + "</div>" +
       (t ? '<p class="kp-target">' + nm(t) + " · " + bandName(span(u, t)) + (inReach(u, t) ? " (in reach)" : " (out of reach " + bandName(reachOf(u)) + ")") + (hid(t) ? " · " + esc(hidBits(t, u).join(" · ")) : " · Defense " + defense(t, u) + " · Guard " + guardOf(t, u) + (t.armor ? " · Armor " + armorOf(t) : "") + (t.kind === "mob" ? " · " + t.bodies + " bodies, threshold " + t.thr : " · " + Math.max(0, t.HP) + "/" + t.maxHP + " HP")) + "</p>" + targetStatus(t)
         : '<p class="kp-target kp-hint">No foe targeted: tap one above or on the map.</p>');
-    if (UI.pending) return '<div class="kp-panel">' + head + tgt + pendingHtml(u, t) + "</div>";
+    if (UI.pending && !READ) return head + tgt + pendingHtml(u, t);
+    if (readNow(u)) return head + tgt + readCard(readNow(u), u); // still open when their turn comes, until Back
     var groups = actionGroups(u, t);
     var stuckWithdraw = !tt.moved && !tt.halfStep && u.tpl !== "white" && holders(u).length && tt.acts < 1 && u.role !== "skirmisher" && !S(u, "Prone");
     var canStep = !canMove(u, u.tpl === "white", !!(tt.halfStep || tt.moved && tt.extraMove)) && (!tt.moved || tt.halfStep || tt.extraMove || tt.moreMove) && !stuckWithdraw;
-    var steps = canStep ? ZS().filter(function (z) { var mi = moveInfo(z.i, 0); return mi && mi.how !== "sprint"; }) : [];
-    var mv = '<div class="kp-row kp-moves">' + (steps.length ? steps.map(function (z) { var mi = moveInfo(z.i, 0); return '<button type="button" class="kp-btn kp-sm" data-move="' + z.i + '" title="' + esc(myStepTo(z.i, 0)) + '">→ ' + esc(z.name) + "<small>" + esc(mi.cost) + (mi.notes.some(function (n) { return /⚠/.test(n); }) ? " ⚠" : "") + "</small></button>"; }).join("") : '<span class="kp-hint">' + (tt.moved ? "Move used." : "Can't move now.") + "</span>") +
-      (u.tpl === "white" && !tt.moved ? '<label class="kp-chk"><input type="checkbox" data-two ' + (UI.moveTwo ? "checked" : "") + '> teleport 2 bands</label>' : "") +
-      (S(u, "Prone") && !tt.moved ? '<span class="kp-hint">Your free move stands you up.</span>' : "") + "</div>";
-    var legend = '<div class="kp-legend">' + ["attack", "gambit", "support", "move", "util"].map(function (k) { return '<span class="kp-lg kp-k-' + k + '" title="' + esc(KINDS[k].text) + '">' + KINDS[k].label + "</span>"; }).join("") + '<span class="kp-hint">Hover an action (or tap it) to see what it does. Keys 1-9 pick an action; ? lists the other keys.</span></div>';
+    var steps = canStep && !READ ? ZS().filter(function (z) { var mi = moveInfo(z.i, 0); return mi && mi.how !== "sprint"; }) : [];
+    var mv = '<div class="kp-row kp-moves">' + (steps.length ? steps.map(function (z) { var mi = moveInfo(z.i, 0); return '<button type="button" class="kp-btn kp-sm" data-move="' + z.i + '" title="' + esc(myStepTo(z.i, 0)) + '">→ ' + esc(z.name) + "<small>" + esc(mi.cost) + (mi.notes.some(function (n) { return /⚠/.test(n); }) ? " ⚠" : "") + "</small></button>"; }).join("") : '<span class="kp-hint">' + (tt.moved ? "Move used." : READ ? "You move on your turn." : "Can't move now.") + "</span>") +
+      (u.tpl === "white" && !tt.moved && !READ ? '<label class="kp-chk"><input type="checkbox" data-two ' + (UI.moveTwo ? "checked" : "") + '> teleport 2 bands</label>' : "") +
+      (S(u, "Prone") && !tt.moved && !READ ? '<span class="kp-hint">Your free move stands you up.</span>' : "") + "</div>";
+    var legend = '<div class="kp-legend">' + ["attack", "gambit", "support", "move", "util"].map(function (k) { return '<span class="kp-lg kp-k-' + k + '" title="' + esc(KINDS[k].text) + '">' + KINDS[k].label + "</span>"; }).join("") + '<span class="kp-hint">' + (READ ? "It isn't your turn, but you can still read: hover an action (or tap it) to see what it does." + (readable().length > 1 && !myWait() ? " Tap a portrait to read another hero's." : "") : "Hover an action (or tap it) to see what it does. Keys 1-9 pick an action; ? lists the other keys.") + "</span></div>";
     var fly = groups.fly.length ? '<div class="kp-fly"><h4>Height: ' + (alt(u) ? altName(u) : "on the ground") + '</h4><div class="kp-row kp-tiles">' + groups.fly.join("") + "</div></div>" : "";
-    return '<div class="kp-panel">' + head + fly + tgt + legend +
+    return head + fly + tgt + legend +
       '<div class="kp-groups">' +
       '<div><h4>Attack</h4><div class="kp-row kp-tiles">' + groups.attack.join("") + "</div></div>" +
       (groups.abil.length ? '<div><h4>Abilities</h4><div class="kp-row kp-tiles">' + groups.abil.join("") + "</div></div>" : "") +
       '<div><h4>Move</h4>' + mv + '<div class="kp-row kp-tiles">' + groups.move.join("") + groups.free.join("") + "</div></div>" +
       (groups.other.length || groups.sig.length ? '<div><h4>Other</h4><div class="kp-row kp-tiles">' + groups.sig.join("") + groups.other.join("") + "</div></div>" : "") +
-      '</div><div class="kp-row kp-endrow">' + (endOnTop() ? "" : undoBtn()) + (u.crew || u.lieut ? '<button type="button" class="kp-btn" data-cmd="crewauto" title="The crew finishes this turn on its own: it closes on your target and attacks if it hasn\'t yet.">Let them loose</button>' : "") + (endOnTop() ? "" : endBtn(u)) + "</div>" + keysHtml() + "</div>";
+      "</div>" + (READ ? "" : '<div class="kp-row kp-endrow">' + (endOnTop() ? "" : undoBtn()) + (u.crew || u.lieut ? '<button type="button" class="kp-btn" data-cmd="crewauto" title="The crew finishes this turn on its own: it closes on your target and attacks if it hasn\'t yet.">Let them loose</button>' : "") + (endOnTop() ? "" : endBtn(u)) + "</div>" + keysHtml());
   }
   // the crew's numbers, in place of a hero's HP, Halo and turn slots
   function crewResHtml(u, tt) {
@@ -13264,7 +13307,7 @@
     if (formUp(u)) text = STAGE_TEXT[formUp(u)] + (u.ashes ? " Burned away: " + u.ashes + " max HP." : "");
     if (u.lit && !furnaceOn(u)) text = "The fire is still lit" + (gtag(u, "focus") ? ", but this Form shuts out its strength. " : ": +" + FIRE_EDGE + " damage with your fists and what you throw. ") + fuelWhy(u) + ". " + text;
     var more = u.form && says.more.length ? " Plus " + says.more.map(function (m) { return m[0]; }).join(", ") + "." : "";
-    return '<button type="button" class="kp-btn kp-stance' + (why ? " kp-stance-no" : "") + '" data-stance="open" aria-haspopup="dialog" title="' + (n ? "Change stance (S)" : "Read this stance (S)") + '" aria-keyshortcuts="S">' +
+    return '<button type="button" class="kp-btn kp-stance' + (why && !READ ? " kp-stance-no" : "") + '" data-' + (READ ? "readst" : "stance") + '="open" aria-haspopup="dialog" title="' + (n ? "Change stance (S)" : "Read this stance (S)") + '" aria-keyshortcuts="S">' +
       '<span class="kp-ti" aria-hidden="true">' + iconOf(actionById("Change Form")) + '</span><span class="kp-stb"><b><i>Stance</i> ' + esc(now + stage) + (u.form || none ? "" : " (off)") + "</b><small>" + esc(text + more) + "</small></span>" +
       '<span class="kp-stgo">' + (n ? "Change" : "Read") + "</span></button>" + (alone ? "" : fireBar(u));
   }
@@ -13272,18 +13315,21 @@
   function fireBar(u) {
     var a = [actionById("Light the fire"), actionById("Put the fire out")].filter(function (x) { return x.show(u); })[0], no = a ? a.avail(u) : "";
     if (!a) return "";
-    return '<button type="button" class="kp-btn kp-stance kp-fire" data-stance="fire" data-fire="' + esc(a.id) + '"' + (no ? " disabled" : "") + '><span class="kp-ti" aria-hidden="true">' + iconOf(a) + '</span><span class="kp-stb"><b>' + esc(a.id) + "</b><small>" +
+    if (READ) no = lasting(no);
+    return '<button type="button" class="kp-btn kp-stance kp-fire" data-stance="fire" data-fire="' + esc(a.id) + '"' + (no || READ ? " disabled" : "") + '><span class="kp-ti" aria-hidden="true">' + iconOf(a) + '</span><span class="kp-stb"><b>' + esc(a.id) + "</b><small>" +
       esc(no ? "Can't: " + no + "." : u.lit ? "Free. You lose the strength, and stop burning food." : "Free. +" + gv("fireEdge", u) + " damage with your fists and what you throw, for 1 Fuel a turn.") + "</small></span></button>";
   }
   function stanceWhy(u) { var why = actionById("Change Form").avail(u); return /^already|used/i.test(why) ? "you've already changed this turn" : why; }
   // the list it opens
   function stanceBox() {
-    var w = myWait(), u = w && w.kind === "act" ? w.u : null;
+    var w = myWait(), rd = READ ? null : reader();
+    if (rd) return UI.stances === rd.id ? reading(rd, stanceBox) : (UI.stances = null, "");
+    var u = READ ? READ.u : w && w.kind === "act" ? w.u : null;
     if (!UI.stances || !u || UI.stances !== u.id || !stanceShown(u)) { UI.stances = null; return ""; }
-    var now = u.form || u.formOff || NOFORM, l = formsOf(u), heavy = knownForms(u).filter(function (n) { return l.indexOf(n) < 0; }), why = l.length ? stanceWhy(u) : "", k = 0;
+    var now = u.form || u.formOff || NOFORM, l = formsOf(u), heavy = knownForms(u).filter(function (n) { return l.indexOf(n) < 0; }), why = READ ? "it isn't your turn" : l.length ? stanceWhy(u) : "", k = 0;
     var says = function (n) { var s = formSays(u, n); return "<small>" + esc(s.text) + s.more.map(function (m) { return "<br><b>" + esc(m[0]) + ":</b> " + esc(m[1]); }).join("") + "</small>"; };
     var name = function (n) { var s = formSays(u, n).src; return "<span>" + esc(n) + (s && s !== n ? " <em>" + esc(s) + "</em>" : "") + "</span>"; };
-    var gem = actionById("Gem form"), gemNo = gem.show(u) ? gem.avail(u) : "", drop = actionById("Drop Form"), dropNo = drop.show(u) ? drop.avail(u) : "";
+    var gem = actionById("Gem form"), gemNo = READ ? why : gem.show(u) ? gem.avail(u) : "", drop = actionById("Drop Form"), dropNo = READ ? why : drop.show(u) ? drop.avail(u) : "";
     return '<div class="kp-modal" role="dialog" aria-modal="true" aria-label="Stances"><div class="kp-mbox kp-stbox"><h3>' + (l.length ? "Change stance" : "Stance") + "</h3>" +
       (gem.show(u) ? '<button type="button" class="kp-btn kp-mopt" data-stance="gem"' + (gemNo ? " disabled" : "") + "><span>" + (u.form ? "Let the gem skin go" : "Turn to gem again") + "</span><small>" + esc(gemNo ? "Can't: " + gemNo + "." : "Free, once a turn, before you attack. This only turns the skin on or off: you stay in this Form.") + "</small></button>" : "") +
       (drop.show(u) ? '<button type="button" class="kp-btn kp-mopt" data-stance="drop"' + (dropNo ? " disabled" : "") + "><span>Drop " + esc(now) + "</span><small>" + esc(dropNo ? "Can't: " + dropNo + "." : "Free, once a turn, before you attack. You stand in no Form, and taking one up again costs an action." + (gtag(u, "focus") ? " It breaks your focus: you're Exposed to the next Strike until your next turn." : "") + (winded(u) ? " You stay winded." : "")) + "</small></button>" : "") +
@@ -13292,7 +13338,7 @@
       heavy.map(function (n) { return '<button type="button" class="kp-btn kp-mopt" disabled>' + name(n) + "<small>Can't: " + esc(armWhy(n, HEROES[u.key].gear)) + ".</small></button>"; }).join("") + "</div>" +
       // the others come first: the one they're in is on the button already
       '<div class="kp-stnow"><b class="kp-stin">' + (u.form || now === NOFORM ? "You're in" : "Turned off") + "</b>" + name(now) + says(now) + "</div>" +
-      '<button type="button" class="kp-btn kp-mopt kp-stclose" data-stance="close"><span>' + (l.length ? "Stay in " + esc(now) : "Close") + "</span></button></div></div>";
+      '<button type="button" class="kp-btn kp-mopt kp-stclose" data-' + (READ ? "readst" : "stance") + '="close"><span>' + (l.length && !READ ? "Stay in " + esc(now) : "Close") + "</span></button></div></div>";
   }
   function actionGroups(u, t) {
     var groups = { attack: [], abil: [], move: [], free: [], other: [], sig: [], fly: [] };
@@ -13325,7 +13371,7 @@
   function hotbarHtml() {
     if (G.over) return '<div class="kpa-bar"><div class="kpa-barrow"><b>' + (G.over === "win" ? "Victory" : "Defeat") + '</b><span class="kp-sp"></span><button type="button" class="kp-btn kp-sm" data-sheet="turn">Summary</button>' + (NET.guest ? "" : G.camp ? CAMP.overHtml(G.over, true) : '<button type="button" class="kp-btn kp-sm kp-main" data-cmd="again">Fight again</button>') + '</div></div>';
     var w = myWait();
-    if (!w) return '<div class="kpa-bar kpa-wait"><div class="kpa-barrow"><span class="kpa-dots"></span>' + (NET.on && NET.waitText() ? NET.waitText() : G.turn && G.turn.u ? nm(G.turn.u) + " is acting…" : "…") + "</div></div>";
+    if (!w) return '<div class="kpa-bar kpa-wait"><div class="kpa-barrow"><span class="kpa-dots"></span>' + (NET.on && NET.waitText() ? NET.waitText() : G.turn && G.turn.u ? nm(G.turn.u) + " is acting…" : "…") + (reader() ? '<span class="kp-sp"></span><button type="button" class="kp-btn kp-sm" data-sheet="turn">Abilities</button>' : "") + "</div></div>";
     if (w.kind === "foe" || w.foe) return gmBar(w);
     if (w.kind === "choose") return '<div class="kpa-bar"><div class="kpa-barrow"><b>Who acts next?</b><span class="kp-sp"></span>' + undoBtn("kp-sm") + '<button type="button" class="kp-btn kp-sm" data-sheet="turn">More</button></div>' + partyHtml() + "</div>";
     var u = w.u, t = byId(UI.sel), tt = G.turn;
@@ -13623,7 +13669,7 @@
     var m = askedMe();
     if (!m && !UI.hand) { var cb = CAMP.callBox(); if (cb) return cb; }
     if (!m && UI.hand) { var hb = CAMP.handBox(); if (hb) return hb; }
-    if (!m && UI.stances) { var sb = stanceBox(); if (sb) return sb; }
+    if (!m && UI.stances && !(UI.pushPick && reader())) { var sb = stanceBox(); if (sb) return sb; }
     if (!m) return UI.pushPick ? pushBarHtml() : BAG.html() || toolsHtml() || pushBarHtml();
     return '<div class="kp-modal" role="dialog" aria-modal="true"><div class="kp-mbox ' + (m.cls || "") + '"><h3>' + esc(m.title) + "</h3>" + (m.body ? "<p>" + m.body + "</p>" : "") + (NET.on ? NET.limitHtml(m) : "") + '<div class="kp-mopts">' +
       m.opts.map(function (o, i) { return !optMine(o) ? "" : '<button type="button" class="kp-btn kp-mopt' + (o.v === null || o.v === 0 || o.dim ? "" : " kp-main") + (o.dim ? " kp-mlose" : "") + '"' + (o.off ? " disabled" : "") + ' data-mopt="' + i + '"><span>' + esc(o.label) + "</span>" + (o.text ? "<small>" + esc(o.text) + "</small>" : "") + "</button>"; }).join("") + "</div></div></div>";
@@ -13643,12 +13689,17 @@
   }
   function keepPanes() {
     var o = paneSpots(), d = panes.drawn || {};
+    if (o.side && !d.turn) { if (!d.pick) panes.read = o.side.scrollTop; if (Math.abs(o.side.scrollTop - (panes.put || 0)) > 1) panes.kept = d.who; }
     if (d.turn && !d.pick) { if (o.side) panes.top = o.side.scrollTop; if (o.acts) panes.left = o.acts.scrollLeft; }
     return { side: o.side ? o.side.scrollTop : 0, acts: o.acts ? o.acts.scrollLeft : 0, sheet: o.sheet ? o.sheet.scrollTop : 0, card: o.card ? o.card.scrollTop : 0, drawn: d };
   }
   function putPanes(was) {
-    var o = paneSpots(), d = was.drawn, pick = UI.pending ? UI.pending.id : UI.gm || null;
-    if (o.turn && o.turn !== panes.turn) { panes.turn = o.turn; panes.top = panes.left = 0; was.side = was.acts = 0; }
+    var w = myWait(), rd = reader(), who = rd ? rd.id : w && w.kind === "act" && w.u ? w.u.id : null, rc = who && !UI.pending ? readNow(byId(who)) : null;
+    var o = paneSpots(), d = was.drawn, pick = UI.pending ? UI.pending.id : UI.gm || rc && "read:" + rc || null;
+    // whoever was reading this hero's abilities when the turn came round isn't sent back to the top
+    var stay = who && !d.turn && d.who === who && w && w.kind === "act" && (rc || panes.kept === who);
+    if (o.turn && o.turn !== panes.turn) { panes.turn = o.turn; panes.top = stay ? rc ? panes.read || 0 : was.side : 0; panes.left = 0; was.acts = 0; if (!stay) was.side = 0; panes.kept = null; }
+    else if (!o.turn && d.pick && !pick) was.side = d.turn ? panes.top : panes.read || 0; // back from a card to the abilities
     else if (o.turn && !(pick && pick === d.pick)) { was.side = panes.top; was.acts = panes.left; }
     if (o.side) {
       o.side.scrollTop = was.side;
@@ -13663,7 +13714,10 @@
     if (o.acts) o.acts.scrollLeft = was.acts;
     if (o.sheet && d.sheet === UI.sheet) o.sheet.scrollTop = was.sheet;
     if (o.card && d.pick === pick) o.card.scrollTop = was.card;
-    panes.drawn = { turn: o.turn, pick: pick, sheet: UI.sheet };
+    // the sheet slides up when it's opened, not each time the screen is drawn again under it
+    var sh = root.querySelector(".kpa-sheet"); if (sh && d.sheet) sh.style.animation = "none";
+    panes.put = o.side ? o.side.scrollTop : 0;
+    panes.drawn = { turn: o.turn, pick: pick, sheet: UI.sheet, who: who };
   }
   function render() {
     music();
@@ -13671,6 +13725,7 @@
     if (TUT.before) TUT.before();
     if (UI.screen === "together") { NET.draw(); BAG.over(); return; }
     if (NET.host) NET.changed();
+    var rw = G && !G.over && myWait(); if (rw && rw.kind === "act" && rw.u) UI.readU = rw.u.crew ? rw.u.owner : rw.u.id; // whose abilities stay up afterwards
     if (UI.screen === "maps") { MAPS.draw(); return; }
     if (UI.screen === "monsters") { MONS.draw(); if (GAME.after) GAME.after(); return; }
     if (UI.screen === "campaigns") { CAMP.draw(); if (GAME.after) GAME.after(); return; }
@@ -13711,8 +13766,11 @@
     toolBox = root.querySelector(".kp-tools .kp-mbox"); if (toolBox) toolBox.scrollTop = toolTop;
     if (zoom.enc !== G.enc.id) { zoom.enc = G.enc.id; zoom.auto = zoom.look = true; }
     if (!D3.now) { sizeZoom(); fitZones(); }
+    var tipped = tipFor && tipFor.dataset.read;
     numberTiles(); hideTip();
     if (APP) putPanes(spots);
+    // the foes' moves redraw the screen: what you were reading stays up if it's still under the mouse
+    if (tipped && reader()) { var under = document.elementFromPoint(tipAt[0], tipAt[1]), still = under && under.closest(".kp-tile[data-read]"); if (still && still.dataset.read === tipped) showTip(still); }
     var mp = mapView();
     // a phone's action card lies over the foot of the map, which scrolls far enough to show what's under it
     var card = mp && !D3.now && !mapFills() && root.querySelector(".kpa-pend"); if (card) mp.style.paddingBottom = card.offsetHeight + 6 + "px";
@@ -15289,12 +15347,12 @@
   var tip = document.createElement("div");
   tip.className = "kp-tip"; tip.hidden = true; tip.setAttribute("role", "tooltip");
   document.body.appendChild(tip);
-  var tipTimer = null, tipFor = null;
+  var tipTimer = null, tipFor = null, tipAt = [0, 0];
   function hideTip() { clearTimeout(tipTimer); var had = tipFor; tipFor = null; tip.hidden = true; tip.classList.remove("kp-tipm"); if (had && had.dataset && had.dataset.act) pendingArea(); }
   function showTip(el) {
-    var html = tipHtml(el.dataset.act);
+    var html = tipHtml(el.dataset.act || el.dataset.read);
     if (!html) return hideTip();
-    putTip(el, html); showArea(el.dataset.act);
+    putTip(el, html); if (el.dataset.act) showArea(el.dataset.act);
   }
   function putTip(el, html) {
     tipFor = el; tip.innerHTML = html; tip.hidden = false;
@@ -15324,11 +15382,12 @@
     var li = logLi(ev); if (!li) return;
     if (tipFor === li) hideTip(); else showMath(li);
   });
-  function tileOf(ev) { var el = ev.target.closest && ev.target.closest(".kp-tile[data-act]"); return el && root.contains(el) ? el : null; }
+  function tileOf(ev) { var el = ev.target.closest && ev.target.closest(".kp-tile[data-act], .kp-tile[data-read]"); return el && root.contains(el) ? el : null; }
   root.addEventListener("pointerover", function (ev) {
     if (ev.pointerType !== "mouse") return;
     var el = tileOf(ev);
-    if (!el) { if (tipFor && tipFor.dataset.act && !(ev.relatedTarget && tipFor.contains(ev.relatedTarget))) hideTip(); return; }
+    if (!el) { if (tipFor && (tipFor.dataset.act || tipFor.dataset.read) && !(ev.relatedTarget && tipFor.contains(ev.relatedTarget))) hideTip(); return; }
+    tipAt = [ev.clientX, ev.clientY];
     if (el === tipFor) return;
     clearTimeout(tipTimer); tipTimer = setTimeout(function () { showTip(el); }, tipFor ? 0 : 220);
   });
@@ -15397,6 +15456,7 @@
     }
     if (ev.ctrlKey || ev.metaKey) return;
     if (gmWait() && (k === "Escape" && UI.gm || k === "e" || k === "E")) { ev.preventDefault(); if (k === "Escape") { UI.gm = null; render(); } else gmSend("end"); return; }
+    if (k === "Escape" && UI.read && !UI.pending && !UI.card) { UI.read = null; render(); return; }
     if (k === "Escape" && UI.pending && !UI.card) { UI.pending = null; render(); return; }
     if ((k === "s" || k === "S") && mine && myWait().kind === "act" && !UI.pushPick && stanceShown(myWait().u)) { ev.preventDefault(); UI.stances = myWait().u.id; render(); return; }
     if (k === "?") { UI.keys = !UI.keys; render(); return; }
@@ -15557,6 +15617,8 @@
     }
     if (!G) return;
     if (gmClick(ds, el)) return;
+    if (ds.read !== undefined) { var ru = reader() || myWait() && myWait().kind === "act" && myWait().u; UI.read = ds.read && ru ? { id: ds.read, u: ru.id } : null; render(); return; }
+    if (ds.readst) { var rs = reader(); UI.stances = ds.readst === "open" && rs ? rs.id : null; render(); return; }
     if (ds.sheet) { UI.sheet = ds.sheet === "close" || UI.sheet === ds.sheet && el.closest(".kpa-top, .kpa-main, .kpa-bar") ? null : ds.sheet; render(); return; }
     if (ds.unit && UI.pending && myWait() && myWait().kind === "act" && !G.busy && aimUnit(byId(ds.unit))) return;
     if (ds.unit) {
@@ -15564,6 +15626,7 @@
       UI.rangeFrom = ds.unit;
       if (myWait() && myWait().kind === "choose" && myWait().ready.indexOf(u) >= 0) { myWait().resolve(u); return; }
       if (u && u.side === "foe") UI.sel = ds.unit;
+      else if (reader() && readable().indexOf(u) >= 0) { UI.readU = u.id; UI.read = null; }
       render(); return;
     }
     if (ds.tgt) { UI.sel = UI.look = ds.tgt; if (APP && UI.sheet === "target") UI.sheet = null; if (UI.pending && UI.pending.preview && !UI.pending.wager) UI.pending = Object.assign({}, UI.pending); render(); return; }
@@ -15591,7 +15654,7 @@
       render(); return;
     }
     if (ds.act && myWait() && myWait().kind === "act" && !G.busy) {
-      var a = actionById(ds.act), me = myWait().u;
+      var a = actionById(ds.act), me = myWait().u; UI.read = null;
       if (whyNot(a, me, byId(UI.sel))) { // the one targeted won't do: the card describes the nearest who will
         var can = openTo(a, me).sort(function (x, y) { return band(x, me) - band(y, me); })[0];
         if (can) UI.sel = can.id;
@@ -15661,7 +15724,7 @@
     state: function () { return G; }, d3: D3, resume: resumeFight, saved: savedFight, ui: UI, campaigns: CAMP, newGame: newGame, heroes: HEROES, foes: FOES, encounters: ENCOUNTERS, maps: MAPS, fights: FIGHTS, monsters: MONS, looks: LOOKS, tut: TUT, net: NET, bag: BAG, base: BASE,
     setup: function (o) { Object.assign(UI.setup, { wounds: {}, halo: {}, soul: {} }, o); UI.screen = "play"; if (G) G.token = {}; newGame(); },
     // for the movement tests
-    _t: { clearStatus: clearStatus, canAnswer: canAnswer, wagerRange: wagerRange, setFire: setFire, fuelWhy: fuelWhy, clanTurn: clanTurn, headsAct: headsAct, headMove: headMove, seesComing: seesComing, rescueCost: rescueCost, justHead: justHead, gcond: gcond, airPalms: airPalms, wagerChoices: wagerChoices, gIntCost: gIntCost, judge: judge, drawBow: drawBow, holdOn: holdOn, syncHatred: syncHatred, gIntSpend: gIntSpend, gctx: gctx, aiForm: aiForm, aiArcher: aiArcher, restUp: restUp, wounds: function () { return UI.setup.wounds || {}; }, clarityOf: clarityOf, canMove: canMove, openEye: openEye, given: given, conviction: conviction, contemptOf: contemptOf, aiPride: aiPride, preySeen: preySeen, takeable: takeable, breathIn: breathIn, aiTake: aiTake, takeTurn: takeTurn, burnFuel: burnFuel, aiFurnace: aiFurnace, depthOf: depthOf, burdenOf: burdenOf, armWhy: armWhy, aimLost: aimLost, hitChance: hitChance, isSorcery: isSorcery, lendSkin: lendSkin, foeAreaHit: foeAreaHit, aiGem: aiGem, soulEnd: soulEnd, gpushImmune: gpushImmune, isStill: isStill, turnWith: turnWith, turnStake: turnStake, circleWaits: circleWaits, changeForm: changeForm, heroNow: heroNow, elementsOf: elementsOf, breakSeal: breakSeal, gunEmpty: gunEmpty, loadGun: loadGun, giveVertigo: giveVertigo, spinSettle: spinSettle, withdrawCost: withdrawCost, mountHurt: mountHurt, mountKind: mountKind, gflag: gflag, slowU: slowU, restUp: restUp, gmTool: gmTool, aiFlame: aiFlame, boons: boons, foePlan: foePlan, zoneRisk: zoneRisk, foeZones: foeZones, attackWorth: attackWorth, foeHit: foeHit, moveAway: moveAway, awayCell: awayCell, pushChoices: pushChoices, pushPick: pushPick, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, previewArea: previewArea, undo: undo, canUndo: canUndo, rng: RNG,
+    _t: { render: render, clearStatus: clearStatus, canAnswer: canAnswer, wagerRange: wagerRange, setFire: setFire, fuelWhy: fuelWhy, clanTurn: clanTurn, headsAct: headsAct, headMove: headMove, seesComing: seesComing, rescueCost: rescueCost, justHead: justHead, gcond: gcond, airPalms: airPalms, wagerChoices: wagerChoices, gIntCost: gIntCost, judge: judge, drawBow: drawBow, holdOn: holdOn, syncHatred: syncHatred, gIntSpend: gIntSpend, gctx: gctx, aiForm: aiForm, aiArcher: aiArcher, restUp: restUp, wounds: function () { return UI.setup.wounds || {}; }, clarityOf: clarityOf, canMove: canMove, openEye: openEye, given: given, conviction: conviction, contemptOf: contemptOf, aiPride: aiPride, preySeen: preySeen, takeable: takeable, breathIn: breathIn, aiTake: aiTake, takeTurn: takeTurn, burnFuel: burnFuel, aiFurnace: aiFurnace, depthOf: depthOf, burdenOf: burdenOf, armWhy: armWhy, aimLost: aimLost, hitChance: hitChance, isSorcery: isSorcery, lendSkin: lendSkin, foeAreaHit: foeAreaHit, aiGem: aiGem, soulEnd: soulEnd, gpushImmune: gpushImmune, isStill: isStill, turnWith: turnWith, turnStake: turnStake, circleWaits: circleWaits, changeForm: changeForm, heroNow: heroNow, elementsOf: elementsOf, breakSeal: breakSeal, gunEmpty: gunEmpty, loadGun: loadGun, giveVertigo: giveVertigo, spinSettle: spinSettle, withdrawCost: withdrawCost, mountHurt: mountHurt, mountKind: mountKind, gflag: gflag, slowU: slowU, restUp: restUp, gmTool: gmTool, aiFlame: aiFlame, boons: boons, foePlan: foePlan, zoneRisk: zoneRisk, foeZones: foeZones, attackWorth: attackWorth, foeHit: foeHit, moveAway: moveAway, awayCell: awayCell, pushChoices: pushChoices, pushPick: pushPick, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, previewArea: previewArea, undo: undo, canUndo: canUndo, rng: RNG,
       dist: dist, bandName: bandName, farAim: farAim, alt: alt, flies: flies, liftInfo: liftInfo, lift: lift, fall: fall, fallCheck: fallCheck, aiLevel: aiLevel, toward: toward, hazHurt: hazHurt, blackFlame: blackFlame, goesFirst: goesFirst, takeTurn: takeTurn, gBefore: gBefore, askModal: askModal, checkOver: checkOver, gRun: gRun, gtrig: gtrig, action: actionById, defense: defense, armorOf: armorOf, gimmune: gimmune, press: press, strike: strike, foeSignature: foeSignature, runGame: runGame, gfx: gfx, gatk: gatk, gsum: gsum, gtag: gtag, gambit: gambit, restUp: restUp, freeMove: freeMove, stepUnit: stepUnit, gmChoices: gmChoices, nextFoe: nextFoe, startTurn: startTurn, endTurn: endTurn, bladeThirst: bladeThirst, beastChange: beastChange, savage: savage, claws: claws, given: given, swung: swung, heal: heal, beastVigor: beastVigor, formsOf: formsOf, lastMoon: lastMoon, aiHeroTurn: aiHeroTurn, newTurnCtx: newTurnCtx, setStatus: setStatus, defeat: defeat, reachOf: reachOf, guardOf: guardOf, foeTurn: foeTurn, addFlame: addFlame, gIntPre: gIntPre, foeAttacks: foeAttacks, gAsk: gAsk, cutFirst: cutFirst, hazHurt: hazHurt, gambit0: gambitCost, minWager: minWager, gIntOpts: gIntOpts, zoneEnter: zoneEnter, gShielded: gShielded, lieutReady: lieutReady, lieutSetup: lieutSetup, inDebt: inDebt, debtLimit: debtLimit, takeDebt: takeDebt, setup: UI.setup, exec: exec, gmTool: gmTool, saveSetup: saveSetup }
   };
 
