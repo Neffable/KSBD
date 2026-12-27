@@ -11,6 +11,8 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
     const p = await (await b.newContext({ viewport: { width, height }, deviceScaleFactor: SHOTS ? 2 : 1 })).newPage(); p.on('pageerror', e => errs.push(e.stack));
     await p.addInitScript(() => { window.KSBD_RELAY = ''; }); await p.goto('http://localhost:' + srv.address().port + (url || '/app/'));
     await p.evaluate(party => KSBDPlay.setup({ party, enc: 'fb', fb: { foes: [['rog', 3]], map: 'alley', lvl: 'standard' }, ask: false, speed: 2 }), party);
+    // whoever only ends their turns would soon be dead
+    await p.waitForFunction(() => KSBDPlay.state()); await p.evaluate(() => KSBDPlay.state().units.forEach(u => { if (u.side === 'pc') u.HP = u.maxHP = 900; }));
     return p;
   };
   const mine = p => p.waitForFunction(() => { const g = KSBDPlay.state(), w = g && g.waiting; if (w && w.kind === 'choose') w.resolve(w.ready[0]); return w && w.kind === 'act' && !g.busy; }, null, { timeout: 60000 });
