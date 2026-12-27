@@ -711,8 +711,9 @@
       .replace(" The hit still counts for Fed by Wounds, even if you reduce it to nothing.", "")
       .replace("ignoring Guard and Armor. If it defeats them, every foe of a lower Tier is Dazed.", "ignoring Guard and Armor.")
       .replace("Allies within Short gain 1 vigor each", "Roar reaches foes within Medium")
-      .replace(/Rush, then Strike the same foe with \+1 damage\.( The Strike's wager can't exceed your Tier \+ 2, unless you're bloodied\.)?/, "As one action, Rush one band toward a foe, with no Press, and Strike it. Before the Strike, you take damage equal to your Tier (Armor doesn't reduce it), and the Strike deals that much extra.")
-      .replace("The Rush moves one extra band", "Move up to two bands toward the foe instead of Rushing, so you aren't Overextended")
+      // Bloody Charge, both older versions
+      .replace(/Rush, then Strike the same foe with \+1 damage\.( The Strike's wager can't exceed your Tier \+ 2, unless you're bloodied\.)?|As one action, Rush one band toward a foe, with no Press, and Strike it\. Before the Strike, .*? deals that much extra\./, "Take damage equal to your Tier, ignoring Armor. Then move up to one band toward a foe and Strike it for that much extra damage.")
+      .replace(/The Rush moves one extra band|Move up to two bands toward the foe instead of Rushing, so you aren't Overextended/, "Move up to two bands instead")
       // Headlong's main effect and its first talent changed places
       .replace(/^Withdraw never costs you an action\.(.*?)(Foes must spend 2 actions to Withdraw from you|$)/, function (m, mid, tal) { return "Foes must spend 2 actions to Withdraw from you." + mid + (tal ? "Withdraw never costs you an action" : ""); });
   }
@@ -8529,7 +8530,7 @@
     if ((afx(at.gname) || {}).word) r = Math.max(r, wordReach(u));
     if (at.close) r = 0;
     if (at.sprintIn) r += 1; // the Sprint comes first
-    if (at.chargeIn) r += chargeBands(u, at); // and so does the charge
+    if (at.chargeIn) r += at.chargeIn; // and so does the charge
     return r;
   }
   // Lunge: a Sprint that brings the foe into reach, then the Strike, as one action. It's the turn's Sprint
@@ -8548,18 +8549,18 @@
     if (alive(u) && alive(t)) log("info", nm(u) + " doesn't get to " + nm(t) + ", so there's no Strike.");
     return false;
   }
-  // Bloody Charge: a Rush without its Press (or, with its talent, a plain move), then the Strike. The charge
-  // is part of the action, so it doesn't spend the free move
-  function chargeBands(u, at) { return at.noOver ? at.chargeIn : Math.max(at.chargeIn, rushBands(u)); }
-  function chargeWhy(u, t) { return first(t && band(u, t) === 0 ? "already at Close" : "", u.drawN ? "not while you hold a draw" : "", canMove(u), slowU(u) ? "can't charge out of Difficult ground" : ""); }
-  async function chargeIn(u, t, at, name) {
-    log("pc", nm(u) + " charges " + nm(t) + " (" + esc(name) + ").");
-    for (var i = 0, n = chargeBands(u, at); i < n && alive(u) && alive(t) && band(u, t) > 0; i++) {
-      if (i >= at.chargeIn) onceUse(u, gmatch(u, "rush", null, null, {}).sort(function (a, b) { return (a.once ? 1 : 0) - (b.once ? 1 : 0); })[0]);
-      var p0 = u.pos, a0 = alt(u);
-      if (!await stepUnit(u, toward(u, t), at.noOver ? "move" : "rush", true) || u.pos === p0 && alt(u) === a0) break;
+  // Bloody Charge: a move of a band or two that brings the foe into reach, then the Strike, as one action. It
+  // doesn't spend the free move, unless there's a Withdraw or Difficult ground to pay for (as with Lunge)
+  function chargeWhy(u, t) {
+    if (!t || band(u, t) <= reachOf(u)) return "";
+    return first(canMove(u), diffNeed(u, nextCell(u, toward(u, t)), "sprint"));
+  }
+  async function chargeIn(u, t, at) {
+    for (var i = 0; i < at.chargeIn && alive(u) && alive(t) && band(u, t) > reachOf(u); i++) {
+      var dir = toward(u, t);
+      if (!i && !T().moved && mustWithdraw(u, pursues(u, nextCell(u, dir).c))) { T().moved = true; log("info", nm(u) + " uses the free move as well to Withdraw from Close."); }
+      if (!await stepUnit(u, dir, "sprint")) break;
     }
-    if (!at.noOver && alive(u) && !gtag(u, "pounce") && !gtag(u, "steadyRush")) { u.st.Overextended = { left: 99 }; log("info", nm(u) + " charges in: <b>Overextended</b> (−2 Defense) until their next turn."); }
     if (alive(u) && alive(t) && band(u, t) <= reachOf(u)) return true;
     if (alive(u) && alive(t)) log("info", nm(u) + " doesn't get to " + nm(t) + ", so there's no Strike.");
     return false;
@@ -8960,12 +8961,12 @@
     var w = at.autoW ? gv(at.autoW, u) : at.allIn ? u.F : typeof o.wager === "number" ? o.wager : u.F;
     if (at.asDrawn) u.asHold = at.asDrawn;
     if (at.sprintIn && !await lungeIn(u, t)) return;
-    if (at.chargeIn && !await chargeIn(u, t, at, name)) return;
     if (at.bleed) { // before the roll, so being bloodied by it counts for this Strike
       log("pc", nm(u) + " pays for " + esc(name) + " in blood.");
       damage(u, gv(at.bleed, u), null); await settleScars();
       if (!alive(u) || !alive(t) || G.over) return;
     }
+    if (at.chargeIn && !await chargeIn(u, t, at)) return;
     var x = gStrikeOpts(u, name, at, Object.assign({ t: t }, o));
     if (at.autoW) x.noPay = true;
     if (name === "Twenty Five Cuts" && x.auto) { onceUse(u, gtagRec(u, "eyePerfect")); log("pc", nm(u) + " has seen exactly where it goes (The Perfect Cut)."); }
