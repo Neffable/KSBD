@@ -54,7 +54,7 @@ You're a Tier I healer of the Breath Path, with a sword: Defense 8, Guard 4, dam
 
 1. It gains 1 Flame and Presses you. *It has 3 Flame, and your Guard is down to 3.* Your Path has an answer to that: once a round, when a foe Presses you, you gain 1 Flame. *You have 1 Flame.*
 2. It Strikes with all 3 Flame, because your Guard won't let it spend less. The GM rolls 9, plus 1 to hit: 10 beats your Defense of 8.
-3. Three Flame is one die: 2. The bruiser's damage bonus is 6 (the GM has it on the foe's card), so that's 8. It went all in, so it adds its Tier for 9, less your Armor of 1. You take 8, and you're down to 8 HP. Your Guard goes back up to 4.
+3. Three Flame is one die: 2. The bruiser's damage bonus is 6 (it's in its stat block), so that's 8. It went all in, so it adds its Tier for 9, less your Armor of 1. You take 8, and you're down to 8 HP. Your Guard goes back up to 4.
 
 Then the next hero acts, and the round goes on. The bruiser's Guard is 3 again, but if a friend Presses it before your next turn, your Strike gets cheaper. **Pressing the same foe together is how a group brings down something big.**
 
@@ -119,7 +119,7 @@ Keep the [quick reference](quick-reference.md) open at the table.
 
 You need this page, [Combat](combat.md) and [Foes and encounters](foes.md). A few things make a first session easier:
 
-- **Use ready-made foes.** Take a fight from the [sample encounters](compendium/encounters.md), and drop a foe or two if you have fewer than four players. Before you play, make the [changes every foe gets](foes.md#building-a-foe) and write them on its card.
+- **Use ready-made foes.** Take a fight from the [sample encounters](compendium/encounters.md), and drop a foe or two if you have fewer than four players. Each foe's [stat block](foes.md#sample-foes) has every number it fights with.
 - **Tell the players a foe's Guard and Flame**, always. They need both to decide anything. The other numbers can stay hidden.
 - **Put two things in the scene** that people can use: something to hide behind, and something to be pushed into.
 - **Skip what you don't know yet.** If a rule isn't in front of you, make a quick call, keep going, and look it up afterwards.

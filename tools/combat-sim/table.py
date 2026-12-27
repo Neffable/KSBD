@@ -912,9 +912,9 @@ PARTIES = {
 def load_foes():
     """{name: dict(stats..., text)} from the compendium and foes.md."""
     TYPE = re.compile(r'(?:Tier (I|II|III|IV|V)|counts as Tier (VI)\)?) (mob|standard|elite|Legend)(?:, ([a-z]+))?')
-    STATS_RE = re.compile(r'Def (\d+), Guard (\d+), Damage \+(\d+), Armor (\d+), '
+    STATS_RE = re.compile(r'Def (\d+), Guard (\d+), To hit \+\d+, Damage \+(\d+), Armor (\d+), '
                           r'(?:HP \(?(\d+)(?: × player characters)?|threshold (\d+), (\d+) bodies)')
-    foes = {}  # HP without the half more the blocks print: foe_hp and sim.FOE_HP put it back
+    foes = {}  # without the extra HP, damage and bodies the blocks print: foe_hp, foe_edge_T and sim.FOE_HP put them back
     pages = [os.path.join(ROOT, 'foes.md')]
     cdir = os.path.join(ROOT, 'compendium')
     pages += sorted(os.path.join(cdir, p) for p in os.listdir(cdir) if p.endswith('.md'))
@@ -932,9 +932,10 @@ def load_foes():
                 cur = None
             t, s = TYPE.search(line), STATS_RE.search(line)
             if name and t and s:
-                cur = dict(name=name, T=ROMAN[t.group(1) or t.group(2)], kind=t.group(3), role=t.group(4) or '',
-                           Def=int(s.group(1)), Guard=int(s.group(2)), Edge=int(s.group(3)), Armor=int(s.group(4)),
-                           HP=round(int(s.group(5) or 0) / 1.5), thr=int(s.group(6) or 0), bodies=int(s.group(7) or 0),
+                T = ROMAN[t.group(1) or t.group(2)]
+                cur = dict(name=name, T=T, kind=t.group(3), role=t.group(4) or '',
+                           Def=int(s.group(1)), Guard=int(s.group(2)), Edge=int(s.group(3)) - 3 * T, Armor=int(s.group(4)),
+                           HP=round(int(s.group(5) or 0) / 1.5), thr=int(s.group(6) or 0), bodies=round(int(s.group(7) or 0) / 1.25),
                            text=line, page=os.path.basename(path))
                 foes[name] = cur
                 continue

@@ -3,8 +3,7 @@
  * Plain JavaScript, no libraries, nothing leaves the browser. The rules come
  * from docs/rules (combat.md, foes.md, disciplines.md, styles.md, art.md);
  * the heroes are the character creator's quick-start templates at Tier I and
- * the foes are the compendium's Tier I stat blocks with the full-party
- * changes from foes.md. Everything the page automates is listed on play.md.
+ * the foes are the compendium's stat blocks. Everything the page automates is listed on play.md.
  */
 (function () {
   "use strict";
@@ -853,8 +852,8 @@
   }
   registerRoster();
   // Fights at Tiers II-V rebuild each foe d Tiers up with the foe-building
-  // rules (foes.md): Guard, damage, starting Flame and mob threshold +1 a Tier,
-  // HP +4.5 a Tier (elites +6.75), and the full-party bonuses at the new Tier.
+  // rules (foes.md): Guard, to hit, starting Flame and mob threshold +1 a Tier,
+  // damage +4 and HP +4.5 a Tier (elites +6.75).
   // how many Tiers a fight's foes are rebuilt up: from the Tier the
   // compendium wrote the fight for to the fight Tier (never down)
   function tierUp(e, FT) { return Math.max(0, FT - (e.tier || 1)); }
@@ -866,59 +865,58 @@
   }
 
   // ------------------------------------------------------------ foes
-  // Compendium stat blocks (Tier I encounters). mk() adds the full-party
-  // changes from foes.md: +1/4 bodies for a mob, +Tier to hit, +3 x Tier damage.
-  // HP is what the block prints, whoever the foe fights; only a Legend's goes by the party.
+  // Compendium stat blocks. Every number is the one the block prints and the foe
+  // fights with, whoever it meets; only a Legend's HP goes by the party.
   var FOES = {
-    king: { name: "King of the Broken Bridge", T: 1, kind: "standard", role: "leader", Def: 8, guard: 3, edge: 2, armor: 0, HP: 14, F: 0, leads: "axe",
+    king: { name: "King of the Broken Bridge", T: 1, kind: "standard", role: "leader", Def: 8, guard: 3, hit: 1, edge: 5, armor: 0, HP: 14, F: 0, leads: "axe",
       moves: "Royal Toll · Action: the Axe Gang attacks now; if it hits, the king gains 1 Flame. Long Live the King: while the king stands, the gang never routs." },
-    axe: { name: "Axe Gang", T: 1, kind: "mob", role: "brute", Def: 7, guard: 2, edge: 1, armor: 0, thr: 3, bodies: 6, reach: 1,
+    axe: { name: "Axe Gang", T: 1, kind: "mob", role: "brute", Def: 7, guard: 2, hit: 1, edge: 4, armor: 0, thr: 3, bodies: 8, reach: 1,
       moves: "Axe Rain: its attacks reach Short. Routs at half unless the king stands." },
-    canallan: { name: "Canallan", T: 1, kind: "standard", role: "brute", Def: 6, guard: 3, edge: 3, armor: 0, HP: 21, F: 0, concealed: true, poison: true,
+    canallan: { name: "Canallan", T: 1, kind: "standard", role: "brute", Def: 6, guard: 3, hit: 1, edge: 6, armor: 0, HP: 21, F: 0, concealed: true, poison: true,
       moves: "From Under the Water: starts Concealed; its first Strike gets +1 boon. Filthy Bite: its Strikes leave the target Poisoned." },
-    legion: { name: "Butchers' Guild legion", T: 2, kind: "standard", role: "brute", Def: 6, guard: 4, edge: 4, armor: 0, HP: 27, F: 1, weaken: true, souls: true,
+    legion: { name: "Butchers' Guild legion", T: 2, kind: "standard", role: "brute", Def: 6, guard: 4, hit: 2, edge: 10, armor: 0, HP: 27, F: 1, weaken: true, souls: true,
       moves: "Cleaver Work: its Strikes leave the target Weakened. Many Souls: once a fight, when it drops, it stands back up at a quarter HP." },
-    shades: { name: "Bound shades", T: 1, kind: "mob", role: "defender", Def: 7, guard: 3, edge: 1, armor: 0, thr: 3, bodies: 6, mindless: true, immune: ["Poisoned", "Dazed"],
+    shades: { name: "Bound shades", T: 1, kind: "mob", role: "defender", Def: 7, guard: 3, hit: 1, edge: 4, armor: 0, thr: 3, bodies: 8, mindless: true, immune: ["Poisoned", "Dazed"],
       moves: "Lashed to Flesh: mindless, never routs. Poisoned and Dazed do nothing to it." },
-    pushers: { name: "Gutternight pushers", T: 1, kind: "mob", role: "controller", Def: 7, guard: 2, edge: 1, armor: 0, thr: 3, bodies: 5, holyWater: true,
+    pushers: { name: "Gutternight pushers", T: 1, kind: "mob", role: "controller", Def: 7, guard: 2, hit: 1, edge: 4, armor: 0, thr: 3, bodies: 6, holyWater: true,
       moves: "Holy Water: the first time it Presses each character, they're Dazed. Routs at half." },
-    dog: { name: "Gossip dog", T: 1, kind: "standard", role: "controller", Def: 8, guard: 3, edge: 2, armor: 0, HP: 14, F: 0, voice: true,
+    dog: { name: "Gossip dog", T: 1, kind: "standard", role: "controller", Def: 8, guard: 3, hit: 1, edge: 5, armor: 0, HP: 14, F: 0, voice: true,
       moves: "Voice in the Dark · Gambit (2 Flame): at Short, the target gains Hatred of the dog." },
-    sister: { name: "Sweetie Pie", block: "Sweetie Pie and Honey Bunch", T: 2, kind: "standard", role: "skirmisher", Def: 10, guard: 4, edge: 3, armor: 0, HP: 14, F: 1, grab: true, sisters: true,
+    sister: { name: "Sweetie Pie", block: "Sweetie Pie and Honey Bunch", T: 2, kind: "standard", role: "skirmisher", Def: 10, guard: 4, hit: 2, edge: 9, armor: 0, HP: 14, F: 1, grab: true, sisters: true,
       moves: "Sisters: when one drops, the other gains 3 Flame and Hatred of whoever did it. Viscera Grab: its Strikes leave the target Immobile." },
-    bruiser: { name: "Devil gang bruiser", T: 1, kind: "standard", role: "brute", Def: 6, guard: 3, edge: 3, armor: 0, HP: 24, F: 0, devil: true, knuckle: true, blackFlame: true,
+    bruiser: { name: "Devil gang bruiser", T: 1, kind: "standard", role: "brute", Def: 6, guard: 3, hit: 1, edge: 6, armor: 0, HP: 24, F: 0, devil: true, knuckle: true, blackFlame: true,
       moves: "Knuckle Iron: its Strikes get +1 damage and push one band. Black Flame: once a fight, a Burst of black fire at Close hits everyone there, friend or foe." },
-    rog: { name: "Rog", T: 1, kind: "standard", role: "brute", Def: 6, guard: 3, edge: 3, armor: 1, HP: 21, F: 0, jaws: true,
-      moves: "Crocodile Jaws: its Strikes at Close hold the target (Immobile). Death Roll · Gambit (3 Flame): the held target is Prone and takes damage equal to the rog's damage bonus." },
-    oscar: { name: "Oscar", block: "Oscar (Dhuutholmel)", T: 2, kind: "elite", role: "leader", Def: 8, guard: 5, edge: 3, armor: 1, HP: 33, F: 2, devil: true, reach: 2, shootHelp: true, blackFlame: true, overbear: true,
+    rog: { name: "Rog", T: 1, kind: "standard", role: "brute", Def: 6, guard: 3, hit: 1, edge: 6, armor: 1, HP: 21, F: 0, jaws: true,
+      moves: "Crocodile Jaws: its Strikes at Close hold the target (Immobile). Death Roll · Gambit (3 Flame): the held target is Prone and takes 3 damage." },
+    oscar: { name: "Oscar", block: "Oscar (Dhuutholmel)", T: 2, kind: "elite", role: "leader", Def: 8, guard: 5, hit: 2, edge: 9, armor: 1, HP: 33, F: 2, devil: true, reach: 2, shootHelp: true, blackFlame: true, overbear: true,
       leads: "badstar", leadText: "calls in the Badstar: they attack now (Money and Power Through Homicide)", leadGain: "mob",
       sig: { name: "Betrayal", text: "Once a fight, when bloodied: he shoots one of his own allies for Flame. The ally takes his Strike; Oscar keeps the Flame." },
       moves: "Shoot the Help: his pistols reach Medium, with +1 boon against a target that's already hurt. Money and Power Through Homicide · Action: the Badstar attack now and gain 1 Flame. Black Flame: once a fight, a Burst of black fire at Close hits everyone there, friend or foe. Overbear: when his Strike is clashed and he is tied or losing, he can spend his interrupt to add more Flame to his total. Elite: acts twice a round." },
-    badstar: { name: "Badstar", block: "Red devil war-band", T: 2, kind: "mob", role: "brute", Def: 7, guard: 3, edge: 2, armor: 0, thr: 4, bodies: 6, devil: true, drinkingSong: true,
+    badstar: { name: "Badstar", block: "Red devil war-band", T: 2, kind: "mob", role: "brute", Def: 7, guard: 3, hit: 2, edge: 8, armor: 0, thr: 4, bodies: 8, devil: true, drinkingSong: true,
       moves: "Drinking Song: while it has six or more bodies it gains 1 Flame at the start of each turn (and the big-mob boon). Routs at half." },
-    thugs: { name: "Guild thugs", T: 1, kind: "mob", role: "brute", Def: 7, guard: 2, edge: 1, armor: 0, thr: 3, bodies: 5, pileOn: true,
+    thugs: { name: "Guild thugs", T: 1, kind: "mob", role: "brute", Def: 7, guard: 2, hit: 1, edge: 4, armor: 0, thr: 3, bodies: 6, pileOn: true,
       moves: "Pile On: +1 boon against a target another of its side attacked this round. Routs at half." },
     // ---- Tier II and III fights
-    warband: { name: "Red devil war-band", T: 2, kind: "mob", role: "brute", Def: 7, guard: 3, edge: 2, armor: 0, thr: 4, bodies: 6, devil: true, drinkingSong: true,
+    warband: { name: "Red devil war-band", T: 2, kind: "mob", role: "brute", Def: 7, guard: 3, hit: 2, edge: 8, armor: 0, thr: 4, bodies: 8, devil: true, drinkingSong: true,
       moves: "Drinking Song: while it has six or more bodies it gains 1 Flame at the start of each turn (and the big-mob boon). Routs at half." },
-    wardevil: { name: "Red war devil", T: 2, kind: "standard", role: "brute", Def: 6, guard: 4, edge: 4, armor: 0, HP: 33, F: 1, devil: true, sport: true, blackFlame: true,
+    wardevil: { name: "Red war devil", T: 2, kind: "standard", role: "brute", Def: 6, guard: 4, hit: 2, edge: 10, armor: 0, HP: 33, F: 1, devil: true, sport: true, blackFlame: true,
       moves: "Sport: when it hits with a Strike, it gains 1 Flame and laughs about it. Black Flame: once a fight, a Burst of black fire at Close hits everyone there, friend or foe." },
-    imp: { name: "Blue imp", T: 1, kind: "standard", role: "controller", Def: 8, guard: 3, edge: 2, armor: 0, HP: 14, F: 0, devil: true, liar: true,
+    imp: { name: "Blue imp", T: 1, kind: "standard", role: "controller", Def: 8, guard: 3, hit: 1, edge: 5, armor: 0, HP: 14, F: 0, devil: true, liar: true,
       moves: "Born Liar · Gambit (2 Flame), at Short: the target gains Hatred of another foe the imp names, until the end of its next turn. (Shiny, which steals a small item, isn't in play mode.)" },
-    cutpurses: { name: "Market cutpurses", T: 1, kind: "mob", role: "skirmisher", Def: 8, guard: 2, edge: 1, armor: 0, thr: 3, bodies: 5, flees: 3,
+    cutpurses: { name: "Market cutpurses", T: 1, kind: "mob", role: "skirmisher", Def: 8, guard: 2, hit: 1, edge: 4, armor: 0, thr: 3, bodies: 6, flees: 3,
       moves: "Never stands and fights: from round 3 the survivors run off with whatever they took. Routs at half. (Lift, which steals an item, isn't in play mode.)" },
-    vash: { name: "Omun Vash", T: 2, kind: "elite", role: "leader", Def: 8, guard: 5, edge: 3, armor: 1, HP: 27, F: 2, smells: true, noStick: true, hangsBack: true,
+    vash: { name: "Omun Vash", T: 2, kind: "elite", role: "leader", Def: 8, guard: 5, hit: 2, edge: 9, armor: 1, HP: 27, F: 2, smells: true, noStick: true, hangsBack: true,
       leads: "killboss", leadText: "points at an obstacle: KILL BOSS Strikes now (Obstacle Eliminator)", leadGain: "none",
       sig: { name: "Not Paid Enough", bloodied: true, text: "Once a fight, when bloodied: he offers double pay to every hired ally of the party. Each must win a clash of wills against him or switch sides." },
       moves: "He hides behind his hired muscle: while KILL BOSS fights, he stays back. Smells Everything: he ignores Concealment and Blinded. Obstacle Eliminator · Action: KILL BOSS makes a Strike now. Charges Never Stick: once a fight, when he would be Immobile or Sealed, he isn't. Elite: acts twice a round." },
-    killboss: { name: "KILL BOSS", T: 3, kind: "elite", role: "brute", Def: 6, guard: 6, edge: 5, armor: 1, HP: 60, F: 3, devil: true, kill: true, bossPush: true, blackFlame: true,
+    killboss: { name: "KILL BOSS", T: 3, kind: "elite", role: "brute", Def: 6, guard: 6, hit: 3, edge: 14, armor: 1, HP: 60, F: 3, devil: true, kill: true, bossPush: true, blackFlame: true,
       sig: { name: "Quits", bloodied: true, text: "Once a fight, when bloodied, he decides he's not paid enough and leaves." },
       moves: "Kill: his Strikes get +2 damage. Boss: when he drops a foe, every other foe of his at Close is pushed one band. Black Flame: once a fight, a Burst of black fire at Close hits everyone there, friend or foe. Elite: acts twice a round." },
-    ambush: { name: "Prison of Air ambushers", T: 3, kind: "mob", role: "skirmisher", Def: 8, guard: 4, edge: 3, armor: 0, thr: 5, bodies: 6, invisible: true, mindless: false,
+    ambush: { name: "Prison of Air ambushers", T: 3, kind: "mob", role: "skirmisher", Def: 8, guard: 4, hit: 3, edge: 12, armor: 0, thr: 5, bodies: 8, invisible: true, mindless: false,
       moves: "Invisible Blades: its attacks come through hidden doors, so it can't be targeted from beyond Close. Routs at half." },
-    priest: { name: "Chain-blade priest", T: 3, kind: "standard", role: "brute", Def: 6, guard: 5, edge: 5, armor: 0, HP: 35, F: 2, reach: 1, chainsaw: true, excise: true, promotion: true,
+    priest: { name: "Chain-blade priest", T: 3, kind: "standard", role: "brute", Def: 6, guard: 5, hit: 3, edge: 14, armor: 0, HP: 35, F: 2, reach: 1, chainsaw: true, excise: true, promotion: true,
       moves: "Chainsaw Spear: its attacks reach Short, and a Strike that hits leaves the target Vulnerable until the end of its next turn. Excise the Weakness: +1 boon against a bloodied foe. Promotion: when it drops, another priest gains 2 Flame. It never surrenders." },
-    nand: { name: "Praman Nand", T: 3, kind: "Legend", role: "leader", Def: 9, guard: 7, edge: 5, armor: 2, HPper: 17, F: 4, reach: 1, bidding: true, sphinx: true,
+    nand: { name: "Praman Nand", T: 3, kind: "Legend", role: "leader", Def: 9, guard: 7, hit: 3, edge: 14, armor: 2, HPper: 17, F: 4, reach: 1, bidding: true, sphinx: true,
       sig: { name: "Fire Over the Crowd", text: "Once a fight: a Wave of fire out to Medium. Strike damage at his full Flame to everyone in that band, friend or foe." },
       moves: "Legend: one turn for each hero, and once a round he shrugs off a status that has had one of his turns. He fights from his balcony: his fire reaches Short. Phase 1, Guild Master Supreme: Open the Bidding · Action: every hired foe gains 2 Flame. Lord Androsphinx · Gambit (4 Flame): the target is pushed one band and Prone. Phase 2, bloodied, The Gold Devil Shows: his Strikes become a Burst of fire on the target's zone, and a mob of guild thugs arrives. Phase 3, a quarter HP, Make an Offer: he offers the party a deal; refused, he breathes fire one last time." }
   };
@@ -1035,7 +1033,7 @@
     var el = document.getElementById("ksbd-play-blocks");
     try { return el ? JSON.parse(el.textContent) : {}; } catch (e) { return {}; }
   })();
-  FOES.puppet = { name: "Puppeted body", T: 1, kind: "mob", role: "brute", Def: 7, guard: 2, edge: 1, armor: 0, thr: 3, bodies: 3, F: 0, mindless: true, moves: "", hidden: true };
+  FOES.puppet = { name: "Puppeted body", T: 1, kind: "mob", role: "brute", Def: 7, guard: 2, hit: 1, edge: 4, armor: 0, thr: 3, bodies: 4, F: 0, mindless: true, moves: "", hidden: true };
   FOES.rog.swims = FOES.canallan.swims = true;
   // in a fight you build, these two lead whoever is there to be led
   FOES.king.leadAny = "mob"; FOES.vash.leadAny = "any";
@@ -1045,7 +1043,7 @@
     Object.keys(BLOCKS).forEach(function (name) {
       var b = BLOCKS[name], hand = byBlock[name], x = b.fx || {}, f = hand && FOES[hand];
       if (!f) {
-        f = FOES[b.id] = { name: name, T: b.T, kind: b.kind, role: b.role, Def: b.Def, guard: b.guard, edge: b.edge, armor: b.armor, F: b.F, reach: x.reach || 0, moves: "" };
+        f = FOES[b.id] = { name: name, T: b.T, kind: b.kind, role: b.role, Def: b.Def, guard: b.guard, hit: b.hit, edge: b.edge, armor: b.armor, F: b.F, reach: x.reach || 0, moves: "" };
         ["HP", "HPper", "thr", "bodies"].forEach(function (k) { if (b[k]) f[k] = b[k]; });
         if (b.kin) f[b.kin] = true;
         wireFoe(f, x, b.moves);
@@ -1200,16 +1198,18 @@
   })();
   function foeAttacks(key) { var f = FOES[key]; return f && f.atk || (f && FOE_ATTACKS[f.block || f.name]) || { text: "", tags: [] }; }
   function attacksLine(u) { var a = u.side === "foe" ? foeAttacks(u.key).text : ""; return a ? "<p><b>Attacks:</b> " + esc(a) + ".</p>" : ""; }
+  // A stat block prints the numbers a foe fights with. `up` rebuilds it that many Tiers higher with the
+  // table in docs/rules/foes.md, "Building a foe": each Tier is +1 Guard, to hit and Flame, and +4 damage.
   function mkFoe(key, n, tag, up, pcs) {
     var f = FOES[key], d = up || 0, T = Math.max(f.T, Math.min(5, f.T + d));
     d = T - f.T;
     var u = baseUnit({
       key: key, side: "foe", ctrl: "ai", kind: f.kind, role: f.role, name: f.name + (tag || ""), T: T, Def: f.Def,
-      armor: f.armor, guard: f.guard + d, edge: f.edge + d + 3 * T, hit: T, F: (f.F || 0) + d,
+      armor: f.armor, guard: f.guard + d, edge: f.edge + 4 * d, hit: f.hit + d, F: (f.F || 0) + d,
       reach: f.reach || 0, def: f, moves: f.moves, has: {}, atags: foeAttacks(key).tags.slice()
     });
     if (f.kind === "mob") {
-      var b = Math.round(f.bodies * n / 4 * 1.25);
+      var b = Math.round(f.bodies * n / 4);
       u.bodies = u.startBodies = clamp(b, 3, 12);
       u.thr = f.thr + d;
       u.maxHP = u.HP = 1;
@@ -1259,7 +1259,8 @@
       if (k === "boss" || HEROES[k].disc === "The Boss") {
         var c = mkFoe("thugs", 4, "");
         c.side = "pc"; c.ctrl = "ai"; c.name = u.name + "'s crew"; c.crew = true; c.owner = u.id;
-        c.edge = FOES.thugs.edge; c.hit = 0; c.thr = u.T + 2; c.bodies = c.startBodies = 4 + (u.T >= 2 ? 2 : 0);
+        c.edge = 1; c.hit = 0; // a crew hits for less than a foe's mob
+        c.thr = u.T + 2; c.bodies = c.startBodies = 4 + (u.T >= 2 ? 2 : 0);
         if (u.T >= 2) c.Def += 1;
         setCell(c, u.pos, u.row);
         u.crewId = c.id;
@@ -1275,7 +1276,7 @@
       if (e[1] > n) return;
       seen[e[0]] = (seen[e[0]] || 0) + 1;
       var tag = count[e[0]] > 1 ? " " + seen[e[0]] : "";
-      // a fight you built has the bodies its stat blocks print; a set one trims its mobs for a small party
+      // a fight you built has the bodies its stat blocks print (a fifth fewer solo); a set one trims its mobs for a small party
       var f = mkFoe(e[0], enc.built ? (solo ? 3.2 : 4) : n, "", tierUp(enc, FT), n);
       if (solo) {
         if (f.kind === "mob") { f.bodies = f.startBodies = Math.max(2, Math.round(f.bodies * tune.bodies)); }
@@ -1344,7 +1345,7 @@
 
   // The Lieutenant (disciplines.md, The Boss): one of the lackeys is an elite, two with the
   // mastery. It has the elite row of the foe-building table (foes.md) at the Boss's Tier with
-  // two thirds of its HP and every number one lower, and none of the extras foes get against a full party. Each one takes
+  // two thirds of its HP and every number one lower, but no bonus to hit and only its Tier in damage. Each one takes
   // the place of a body in the crew.
   var LIEUT = { turns: 2 };
   function addLieuts(boss, c, solo) {
@@ -11162,9 +11163,11 @@
     await pause(500);
   }
   function canRoll(f, t) { return !!(f.def.jaws && t.heldBy === f.id && f.F >= 3); }
+  // not a Strike, so it leaves out the 3 a Tier that a foe's Strikes deal on top (3 for a rog as printed)
+  function rollDmg(f) { return f.edge - 3 * f.T; }
   async function deathRoll(f, t, tt) {
     tt.acts--;
-    await gambit(f, t, 3, "Death Roll", function (x) { setStatus(x, "Prone", 1, f); log("foe", nm(f) + " rolls " + nm(x) + " under: Prone."); damage(x, Math.max(0, f.edge - armorOf(x)), f); });
+    await gambit(f, t, 3, "Death Roll", function (x) { setStatus(x, "Prone", 1, f); log("foe", nm(f) + " rolls " + nm(x) + " under: Prone."); damage(x, Math.max(0, rollDmg(f) - armorOf(x)), f); });
   }
   function canCall(f, t) { return !!(f.def.voice && f.F >= 2 && !(S(t, "Hatred") && t.hated === f.id) && band(f, t) <= 1); }
   async function darkVoice(f, t, tt) {
@@ -11454,7 +11457,7 @@
     if (!FOES[key]) return null;
     if (FOES[key].own) G.mons = Object.assign(G.mons || {}, MONS.recs([key]));
     var u = mkFoe(key, 4, "", 0, G.pcCount);
-    if (bodies && u.kind === "mob") u.bodies = u.startBodies = clamp(G.solo ? bodies : Math.round(bodies * 1.25), 1, 12);
+    if (bodies && u.kind === "mob") u.bodies = u.startBodies = clamp(G.solo ? Math.round(bodies * 0.8) : bodies, 1, 12);
     u.acted = 1;
     var same = G.units.filter(function (x) { return x.key === key; }).length;
     if (same) u.name += " " + (same + 1);
@@ -11536,7 +11539,7 @@
     if (x.alarm) {
       used(u, "alarm");
       if (first) foeSay(u, "Alarm", "It begins to scream for help. Priests of the Count will come in round " + x.alarm[1] + " if it's still standing.");
-      else if (!u.once.alarm && G.round >= x.alarm[1]) { u.once.alarm = true; spawnFoe(x.alarm[0], 6, G.enc.zid[G.enc.map.foes[0]], "answer the alarm"); }
+      else if (!u.once.alarm && G.round >= x.alarm[1]) { u.once.alarm = true; spawnFoe(x.alarm[0], 8, G.enc.zid[G.enc.map.foes[0]], "answer the alarm"); }
     }
     if (x.arrive && !u.roundFlags.arrive && !S(u, "Stunned")) {
       var to = null, most = 0;
@@ -11692,7 +11695,7 @@
         h.heldBy = f.id; f.holding = h.id; setCell(h, f.pos);
         h.st.Immobile = { left: 99, src: f.id };
         m.held.st.forEach(function (s) { h.st[s] = { left: 99, src: f.id }; });
-        h.swallow = m.held.st.slice(); h.swallowDmg = m.held.dmg === "edge" ? f.def.edge : m.held.dmg;
+        h.swallow = m.held.st.slice(); h.swallowDmg = m.held.dmg;
         log("foe", nm(f) + " swallows " + nm(h) + ": held, and hurt for " + h.swallowDmg + " at the start of each turn until freed.");
         return;
       }
@@ -11866,7 +11869,7 @@
       if (!noStrike) {
         var gam = function (label, cost, text, run) { on({ id: "gambit", n: label, label: label, kind: "gambit", slot: "Strike", flame: cost, odds: "gambit", text: text }, async function () { tt.struck = true; await run(); }); };
         foeGams(f, t).forEach(function (m) { gam(m.n, Math.max(0, m.cost - gamOff(f)), gamText(m), function () { return foeGambit(f, t, m, tt); }); });
-        if (canRoll(f, t)) gam("Death Roll", 3, "On a hit: Prone, and damage equal to its damage bonus.", function () { return deathRoll(f, t, tt); });
+        if (canRoll(f, t)) gam("Death Roll", 3, "On a hit: Prone, and " + rollDmg(f) + " damage.", function () { return deathRoll(f, t, tt); });
         if (canCall(f, t)) gam("Voice in the Dark", 2, "On a hit: Hatred of " + f.name + ".", function () { return darkVoice(f, t, tt); });
         if (canLie(f, t)) gam("Born Liar", 2, "On a hit: Hatred of " + lieAbout(f).name + ".", function () { return foeLie(f, t, tt); });
         if (canPaw(f, t)) gam("Lord Androsphinx", 4, "On a hit: pushed one band and Prone.", function () { return foePaw(f, t, tt); });
@@ -13638,7 +13641,7 @@
       (camp ? CAMP.setupHtml() : arena ? CAMP.arena.introHtml() : '<h3>2. The fight</h3><div class="kp-row kp-mode"><span>Fight</span><button type="button" class="kp-btn kp-sm' + (built ? "" : " kp-on") + '" data-enc="' + esc(s.lastEnc || "bridge") + '">From the compendium</button><button type="button" class="kp-btn kp-sm' + (built ? " kp-on" : "") + '" data-enc="fb">Build your own</button></div>' +
       (built ? FIGHTS.setupHtml() : '<p class="kp-hint">Encounters from the compendium, scaled to your party.</p>' +
       '<div class="kp-row kp-mode"><span>Fight Tier</span><button type="button" class="kp-btn kp-sm' + (!+s.tier ? " kp-on" : "") + '" data-tierset="0">Party\'s (' + ROMAN[fightTier()] + ")</button>" + [1, 2, 3, 4, 5].map(function (t) { return '<button type="button" class="kp-btn kp-sm' + (+s.tier === t ? " kp-on" : "") + '" data-tierset="' + t + '">' + ROMAN[t] + "</button>"; }).join("") + "</div>" +
-      (fightTier() > 1 ? '<p class="kp-hint">At Tier ' + ROMAN[fightTier()] + " every foe in a fight written for a lower Tier is rebuilt up to it with the foe-building rules: +1 Guard, damage, starting Flame and mob threshold a Tier, +4.5 HP a Tier (elites +6.75), and the full-party bonuses at its new Tier.</p>" : "") +
+      (fightTier() > 1 ? '<p class="kp-hint">At Tier ' + ROMAN[fightTier()] + " every foe in a fight written for a lower Tier is rebuilt up to it with the foe-building rules: +1 Guard, to hit, starting Flame and mob threshold a Tier, +4 damage a Tier, and +4.5 HP a Tier (elites +6.75).</p>" : "") +
       '<div class="kp-encs">' + encRows + "</div>" + MAPS.setupRow())) +
       (NET.foesHtml && !arena && (!camp || CAMP.tag() && !(inArena && camp.arena.over)) ? '<div class="kp-row kp-mode kp-foesby"><span>Who runs the foes</span>' + NET.foesHtml() + "</div>" + (s.gm ? '<p class="kp-hint">' + (s.gm === NET.HOST ? "You move the foes, pick their attacks" : esc(NET.name(s.gm)) + " moves the foes, picks their attacks") + ", and " + (s.gm === NET.HOST ? "are" : "is") + " asked before a foe interrupts. The computer can finish any foe's turn.</p>" : "") : "") +
       '' + (NET.setupHtml ? NET.setupHtml() : "") + '<h3>3. Options</h3><label class="kp-chk"><input type="checkbox" data-ask ' + (s.ask ? "checked" : "") + "> Ask me before my heroes react (clash, Plant the Staff, Fold Away…)</label>" +

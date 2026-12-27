@@ -11,7 +11,7 @@ See the [compendium index](index.md) for how to read a stat block and for every 
 
 ### Mimic room
 
-*Tier I mob, controller.* Def 7, Guard 2, Damage +1, Armor 0, threshold 3, 8 bodies.
+*Tier I mob, controller.* Def 7, Guard 2, To hit +1, Damage +4, Armor 0, threshold 3, 10 bodies.
 
 **Attacks.** Teeth (Unarmed).
 
@@ -25,7 +25,7 @@ Lore: [Realms beyond Throne](../../lore/places/realms.md#yre-the-fractal-treasur
 
 ### Face Door
 
-*Tier II standard, controller.* Def 8, Guard 4, Damage +3, Armor 0, HP 18, Flame 1.
+*Tier II standard, controller.* Def 8, Guard 4, To hit +2, Damage +9, Armor 0, HP 18, Flame 1.
 
 **Attacks.** None.
 
@@ -41,7 +41,7 @@ Lore: [Realms beyond Throne](../../lore/places/realms.md#yre-the-fractal-treasur
 
 ### Prison of Air ambushers
 
-*Tier III mob, skirmisher; Priest of the Count template.* Def 8, Guard 4, Damage +3, Armor 0, threshold 5, 6 bodies.
+*Tier III mob, skirmisher; Priest of the Count template.* Def 8, Guard 4, To hit +3, Damage +12, Armor 0, threshold 5, 8 bodies.
 
 **Attacks.** Blades through hidden doors (Bladed).
 
@@ -57,7 +57,7 @@ Lore: [Realms beyond Throne](../../lore/places/realms.md#yre-the-fractal-treasur
 
 ### Clerk knight
 
-*Tier II standard, leader.* Def 8, Guard 4, Damage +3, Armor 0, HP 18, Flame 1.
+*Tier II standard, leader.* Def 8, Guard 4, To hit +2, Damage +9, Armor 0, HP 18, Flame 1.
 
 **Attacks.** A lotus staff (no tag).
 
@@ -72,7 +72,7 @@ Lore: [Realms beyond Throne](../../lore/places/realms.md#mottoms-palace-of-radia
 
 ### Crimson Lamb mercenaries
 
-*Tier II mob, brute.* Def 7, Guard 3, Damage +2, Armor 0, threshold 4, 7 bodies.
+*Tier II mob, brute.* Def 7, Guard 3, To hit +2, Damage +8, Armor 0, threshold 4, 9 bodies.
 
 **Attacks.** Falchions (Bladed).
 
@@ -86,7 +86,7 @@ Lore: [Factions](../../lore/factions.md).
 
 ### Godship
 
-*Tier V elite, artillery.* Def 7, Guard 8, Damage +6, Armor 1, HP 48, Flame 5.
+*Tier V elite, artillery.* Def 7, Guard 8, To hit +5, Damage +21, Armor 1, HP 48, Flame 5.
 
 **Attacks.** Cannon (Gun).
 
@@ -105,7 +105,7 @@ Lore: [Realms beyond Throne](../../lore/places/realms.md#mottoms-palace-of-radia
 
 ### Imperial legion
 
-*Tier III mob, defender.* Def 7, Guard 5, Damage +3, Armor 0, threshold 5, 8 bodies.
+*Tier III mob, defender.* Def 7, Guard 5, To hit +3, Damage +12, Armor 0, threshold 5, 10 bodies.
 
 **Attacks.** Spears and shields (Bladed).
 
@@ -119,7 +119,7 @@ Lore: [Realms beyond Throne](../../lore/places/realms.md#the-celestial-empire-an
 
 ### Ring of Power champion
 
-*Tier III elite, brute.* Def 6, Guard 6, Damage +5, Armor 1, HP 51, Flame 3.
+*Tier III elite, brute.* Def 6, Guard 6, To hit +3, Damage +14, Armor 1, HP 51, Flame 3.
 
 **Attacks.** Ki Rata fists (Unarmed).
 
@@ -136,7 +136,7 @@ Lore: [Realms beyond Throne](../../lore/places/realms.md#the-celestial-empire-an
 
 ### Imperial satrap
 
-*Tier IV elite, leader.* Def 8, Guard 7, Damage +5, Armor 1, HP 41, Flame 4.
+*Tier IV elite, leader.* Def 8, Guard 7, To hit +4, Damage +17, Armor 1, HP 41, Flame 4.
 
 **Attacks.** A jian (Bladed).
 
@@ -153,7 +153,7 @@ Lore: [Realms beyond Throne](../../lore/places/realms.md#the-celestial-empire-an
 
 ### Star Emperor's emissary
 
-*Tier V elite, controller.* Def 8, Guard 8, Damage +6, Armor 1, HP 48, Flame 5.
+*Tier V elite, controller.* Def 8, Guard 8, To hit +5, Damage +21, Armor 1, HP 48, Flame 5.
 
 **Attacks.** Fists, after its master (Unarmed).
 
@@ -170,7 +170,7 @@ Lore: [Factions](../../lore/factions.md).
 
 ### Celestial Guard
 
-*Tier V mob, defender.* Def 7, Guard 7, Damage +5, Armor 0, threshold 7, 6 bodies.
+*Tier V mob, defender.* Def 7, Guard 7, To hit +5, Damage +20, Armor 0, threshold 7, 8 bodies.
 
 **Attacks.** Ki Rata fists (Unarmed).
 
@@ -186,7 +186,7 @@ Lore: [Realms beyond Throne](../../lore/places/realms.md#the-celestial-empire-an
 
 ### Golden Army warlord
 
-*Tier IV elite, leader.* Def 8, Guard 7, Damage +5, Armor 1, HP 41, Flame 4.
+*Tier IV elite, leader.* Def 8, Guard 7, To hit +4, Damage +17, Armor 1, HP 41, Flame 4.
 
 **Attacks.** A gilded halberd (Bladed).
 
@@ -203,7 +203,7 @@ Lore: [Factions](../../lore/factions.md).
 
 ### Hollowed Key-bearer
 
-*Tier III standard, brute.* Def 6, Guard 5, Damage +5, Armor 0, HP 35, Flame 2.
+*Tier III standard, brute.* Def 6, Guard 5, To hit +3, Damage +14, Armor 0, HP 35, Flame 2.
 
 **Attacks.** Bare hands (Unarmed).
 
@@ -220,7 +220,7 @@ Lore: [Incubus](../../lore/characters/incubus.md).
 
 ### Void-drift devils
 
-*Tier IV mob, skirmisher.* Def 8, Guard 5, Damage +4, Armor 0, threshold 6, 6 bodies.
+*Tier IV mob, skirmisher.* Def 8, Guard 5, To hit +4, Damage +16, Armor 0, threshold 6, 8 bodies.
 
 **Attacks.** Shapeless claws and mouths (Bladed, Unarmed).
 
