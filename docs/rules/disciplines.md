@@ -206,8 +206,8 @@ A trapper who hunts with a beast.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
-| **Trap** | Active · Free | Once a turn, set a hidden, immobilising trap in a hex within Short. The first foe to enter is Immobile. | Set two traps at once | The foe is also Exposed | The foe is also Dazed |
-| **Deadly Trap** | Active · Free | Once a turn, instead of a *Trap*, set a hidden, deadly trap in a hex within Short. The first foe to enter takes damage equal to twice your Tier. | It deals +1 damage | The foe is also knocked Prone | It hits every foe within Short of the trap too |
+| **Trap** | Active · Free | Once a turn, set a hidden, immobilising trap in a hex within Short. The first foe to enter is Immobile. You can have three traps set at once, counting both kinds. A fourth replaces the oldest. | Set two traps at once | The foe is also Exposed | The foe is also Dazed |
+| **Deadly Trap** | Active · Free | Once a turn, instead of a *Trap*, set a hidden, deadly trap in a hex within Short. The first foe to enter takes damage equal to twice your Tier. You can have three traps set at once, counting both kinds. A fourth replaces the oldest. | It deals +1 damage | The foe is also knocked Prone | It hits every foe within Short of the trap too |
 | **Drive the Prey** | Gambit (2 Flame) | Push a foe at Close to your beast one band, in any direction you choose. | Push it two bands | Drive the Prey costs 1 Flame | If the foe lands in one of your traps, the trap isn't used up |
 | **Pack Tactics** | Passive (from rung 2) | Your own Strikes get +1 damage against foes at Close to your beast. | Those Strikes also get +1 to hit | You get +1 Defense against those foes | +2 damage instead |
 | **Snarl** | Passive (from rung 2) | A foe your beast Presses takes a curse on its next attack. | Your beast's Press lowers Guard by 1 more | The foe also can't use interrupts for the rest of the turn | Your beast can Press two foes at Close to it |

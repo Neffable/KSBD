@@ -2920,6 +2920,9 @@ class Fight:
         z = self.trap_band(u, r) if at is None and why else at
         if z is None:
             return False
+        mine = [tr for tr in self.traps if tr[0] is u]
+        if len(mine) >= 3:
+            self.traps.remove(mine[0])  # three at once: a fourth replaces the oldest
         self.traps.append((u, z, 'Deadly Trap' if why == 'Deadly Trap' else 'Trap'))
         use(u, why)
         self.L(f'    {u.name} sets a trap at band {z} ({why}).')

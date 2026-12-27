@@ -1180,6 +1180,7 @@ LINKS = [
     (r"Red Flush also gives \+1 to hit", P("hit", n=1, on="attack", **iff("bloodied"))),
     # Flying Snow
     (r"[Dd]ifficult features never slow you, and you can stand on water, branches, banners or falling debris", P("nodiff", n=1)),
+    (r"You can have three traps set at once, counting both kinds|A fourth replaces the oldest", NOTE),  # setTrap in play.js
     (r"You leave no tracks and make no sound", NOTE),
     (r"If you start a fight standing on a feature, you may begin Concealed", P("trig", on="fightStart", what="conceal", n=1, **iff("onFeature"))),
     (r"Your free move doesn't end your concealment|Moving doesn't end your concealment, even across open ground", NOTE),
