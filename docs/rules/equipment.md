@@ -270,7 +270,7 @@ With today's numbers, Hard fights won:
 
 Each range runs from the two-elites fight to the lone-Legend fight. Heavy weapons are a little stronger at Tier I and light weapons at Tier V, because a flat damage bonus matters less once Strikes carry more Flame. That gives both a reason to exist.
 
-Armour looks much stronger here than it is at the table. This script's foes hit for little, so taking 2 off every hit goes a long way. The [full-party changes](foes.md#building-a-foe) give foes much more damage, and in those fights the three choices land within 6 points of each other (see the table above). Neither script models heavy armour's real costs: no Sprint, and curses on stealth and movement.
+Armour looks much stronger here than it is at the table. This script's foes hit for little, so taking 2 off every hit goes a long way. The foes in the [stat blocks](foes.md#building-a-foe) hit much harder, and against them the three choices land within 6 points of each other (see the table above). Neither script models heavy armour's real costs: no Sprint, and curses on stealth and movement.
 
 ### Devil liquor in a fight
 

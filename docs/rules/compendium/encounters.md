@@ -4,7 +4,7 @@ title: "Compendium: Sample encounters"
 
 # Sample encounters
 
-Three fights for each Tier, built from the [compendium](index.md) with the budgets on [Foes and encounters](../foes.md#building-a-fight), for a party of four. Each was run 800 times in the [full-rules simulator](../simulated-playtest.md), half with each of two well-built parties. Foes had their moves and all the [full-party changes](../foes.md#building-a-foe).
+Three fights for each Tier, built from the [compendium](index.md) with the budgets on [Foes and encounters](../foes.md#building-a-fight), for a party of four. Each was run 800 times in the [full-rules simulator](../simulated-playtest.md), half with each of two well-built parties. Foes had their moves and the numbers in their stat blocks.
 
 *Won* and *HP left* are measured the way the [targets](../foes.md#building-a-fight) are: HP left is the whole party's average in the fights it wins. `python3 tools/combat-sim/table.py targets` runs them again, straight from the stat blocks on these pages, so rerun it after changing a block. Terrain isn't simulated.
 
@@ -34,7 +34,7 @@ Three fights for each Tier, built from the [compendium](index.md) with the budge
 
 A bridge in Ashton that has declared itself a kingdom wants a toll. The party doesn't pay.
 
-- **Foes**: [King of the Broken Bridge](streets.md#king-of-the-broken-bridge), [Axe Gang](streets.md#axe-gang) (6 bodies), 3 × [Canallan](streets.md#canallan).
+- **Foes**: [King of the Broken Bridge](streets.md#king-of-the-broken-bridge), [Axe Gang](streets.md#axe-gang) (8 bodies), 3 × [Canallan](streets.md#canallan).
 - **Budget**: Standard: 1 + 2 + 3 × 1 = 6.
 - **Field**: The bridge deck (Close), the railings (Light cover), the canal beyond them and through the broken span (a Hindering hazard: a push off the bridge drops a foe into the water with the canallan), a toll booth (Heavy cover).
 - **Goal**: Get across. If the king surrenders, so does the gang.
@@ -44,7 +44,7 @@ A bridge in Ashton that has declared itself a kingdom wants a toll. The party do
 
 Looking for someone in the Hollows, the party walks into a butchery and a drug deal at the same time.
 
-- **Foes**: 2 × [Butchers' Guild legion](streets.md#butchers-guild-legion), [Gutternight pushers](streets.md#gutternight-pushers) (5 bodies), 2 × [Gossip dog](streets.md#gossip-dog).
+- **Foes**: 2 × [Butchers' Guild legion](streets.md#butchers-guild-legion), [Gutternight pushers](streets.md#gutternight-pushers) (6 bodies), 2 × [Gossip dog](streets.md#gossip-dog).
 - **Budget**: Hard: 2 + 2 + 1 + 1 + 1 = 7.
 - **Field**: Hooks and carcasses (Concealment), a blood channel (Difficult), the only lamp (whoever holds it ignores Concealment).
 - **Goal**: Find the missing person in the meat store before the legion locks it.
@@ -54,7 +54,7 @@ Looking for someone in the Hollows, the party walks into a butchery and a drug d
 
 In the House of Cockroaches on Hell 71, the Gilded Cage sends its boss's "daughters" to collect what it is owed.
 
-- **Foes**: 2 × [Sweetie Pie and Honey Bunch](legends.md#sweetie-pie-and-honey-bunch), [Devil gang bruiser](../foes.md#sample-foes), [Rog](../foes.md#sample-foes), [Guild thugs](../foes.md#sample-foes) (5 bodies).
+- **Foes**: 2 × [Sweetie Pie and Honey Bunch](legends.md#sweetie-pie-and-honey-bunch), [Devil gang bruiser](../foes.md#sample-foes), [Rog](../foes.md#sample-foes), [Guild thugs](../foes.md#sample-foes) (6 bodies).
 - **Budget**: Hard: 2 + 2 + 1 + 1 + 1 = 7.
 - **Field**: Stalls and crates (Light cover), a ledge over the god's stone face (a Falling hazard, 4 damage, to anyone pushed off it), a crowd that panics in round 2 (Difficult).
 - **Goal**: Get out of the House.
@@ -66,7 +66,7 @@ In the House of Cockroaches on Hell 71, the Gilded Cage sends its boss's "daught
 
 A red devil company celebrates a payday on Old King's Road, and someone insults one of them. Guild war is forbidden here; brawling is not.
 
-- **Foes**: [Red devil war-band](devils.md#red-devil-war-band) (6 bodies), 3 × [Red war devil](devils.md#red-war-devil), [Blue imp](devils.md#blue-imp), [Market cutpurses](streets.md#market-cutpurses) (5 bodies).
+- **Foes**: [Red devil war-band](devils.md#red-devil-war-band) (8 bodies), 3 × [Red war devil](devils.md#red-war-devil), [Blue imp](devils.md#blue-imp), [Market cutpurses](streets.md#market-cutpurses) (6 bodies).
 - **Budget**: Standard: 2 + 3 × 1 + ½ + ½ = 6.
 - **Field**: Market stalls (Light cover), a spilled cart of tobacco (Difficult), the angels' bells (the Traveling Hours start in round 4 and the road clears).
 - **Goal**: Stop the brawl before the Traveling Hours, or buy the war devils a drink (out of combat, 1 Debt).
@@ -76,7 +76,7 @@ A red devil company celebrates a payday on Old King's Road, and someone insults 
 
 The gang that supplied the party's job turns on them on the way back, with two hired killers.
 
-- **Foes**: [Oscar (Dhuutholmel)](legends.md#oscar-dhuutholmel), [Badstar (Red devil war-band)](devils.md#red-devil-war-band) (6 bodies), [Red war devil](devils.md#red-war-devil), [Hunter School killer](orders.md#hunter-school-killer), [Ssyleth assassin](streets.md#ssyleth-assassin).
+- **Foes**: [Oscar (Dhuutholmel)](legends.md#oscar-dhuutholmel), [Badstar (Red devil war-band)](devils.md#red-devil-war-band) (8 bodies), [Red war devil](devils.md#red-war-devil), [Hunter School killer](orders.md#hunter-school-killer), [Ssyleth assassin](streets.md#ssyleth-assassin).
 - **Budget**: Hard: 2 + 2 + 1 + 1 + 1 = 7.
 - **Field**: An airship deck or a Lower Shades rooftop (over the edge is a Falling hazard), smoke (Concealment), a cargo hold (Heavy cover).
 - **Goal**: Keep the loot. Oscar's Signature only fires if he was on the party's side.
@@ -86,7 +86,7 @@ The gang that supplied the party's job turns on them on the way back, with two h
 
 The party breaks into the Golden Pearl to arrest, rob or rescue. Omun Vash smells them coming.
 
-- **Foes**: [Omun Vash](legends.md#omun-vash), [KILL BOSS](legends.md#kill-boss), [Pale cacodaemon gang](devils.md#pale-cacodaemon-gang) (6 bodies).
+- **Foes**: [Omun Vash](legends.md#omun-vash), [KILL BOSS](legends.md#kill-boss), [Pale cacodaemon gang](devils.md#pale-cacodaemon-gang) (8 bodies).
 - **Budget**: Deadly: 2 + 4 + 1 = 7.
 - **Field**: Silk curtains (Concealment, which Vash ignores), an olfactory hookah lounge (Difficult), the vault door (Heavy cover).
 - **Goal**: Get to Vash. KILL BOSS quits when bloodied (the simulation counts him at half HP); the fight turns when he does.
@@ -98,7 +98,7 @@ The party breaks into the Golden Pearl to arrest, rob or rescue. Omun Vash smell
 
 Inside Yre, the party crosses the invisible maze while priests strike through hidden doors.
 
-- **Foes**: [Prison of Air ambushers](realms.md#prison-of-air-ambushers) (6 bodies), 3 × [Chain-blade priest](orders.md#chain-blade-priest), [Priests of the Count](../foes.md#sample-foes) (6 bodies).
+- **Foes**: [Prison of Air ambushers](realms.md#prison-of-air-ambushers) (8 bodies), 3 × [Chain-blade priest](orders.md#chain-blade-priest), [Priests of the Count](../foes.md#sample-foes) (8 bodies).
 - **Budget**: Standard: 2 + 3 × 1 + 1 = 6.
 - **Field**: The whole Prison is Difficult without the Labyrinth's silver coin; an open shaft (a Falling hazard, a long fall).
 - **Goal**: Cross the Prison. Whoever holds the coin removes the Difficult feature for the party.
@@ -108,7 +108,7 @@ Inside Yre, the party crosses the invisible maze while priests strike through hi
 
 Five Pursuers find the party at a crossroads shrine. They are as likely to fight each other once one of them gets close to the bounty.
 
-- **Foes**: [Layla Brimstone](legends.md#layla-brimstone), [Eris-Lo Kai](legends.md#eris-lo-kai), 2 × [Blue Bellied Meng and Red Tusked Saar](legends.md#blue-bellied-meng-and-red-tusked-saar), [Krismayana](legends.md#krismayana), [Crimson Lamb mercenaries](realms.md#crimson-lamb-mercenaries) (7 bodies).
+- **Foes**: [Layla Brimstone](legends.md#layla-brimstone), [Eris-Lo Kai](legends.md#eris-lo-kai), 2 × [Blue Bellied Meng and Red Tusked Saar](legends.md#blue-bellied-meng-and-red-tusked-saar), [Krismayana](legends.md#krismayana), [Crimson Lamb mercenaries](realms.md#crimson-lamb-mercenaries) (9 bodies).
 - **Budget**: Hard: 2 + 2 + ½ + ½ + ½ + 1 = 6½.
 - **Field**: A shrine (Heavy cover), rooftops (High ground, which Layla wants), a burning stall once Krismayana starts (a Lingering hazard).
 - **Goal**: Survive and get away, or break the band: Pursuers who lose two of their number usually decide the bounty isn't worth it.
@@ -118,7 +118,7 @@ Five Pursuers find the party at a crossroads shrine. They are as likely to fight
 
 Praman Nand's pleasure house, with the bidding about to open on someone the party cares about.
 
-- **Foes**: [Praman Nand](legends.md#praman-nand), 2 × [Sweetie Pie and Honey Bunch](legends.md#sweetie-pie-and-honey-bunch), [Red war devil](devils.md#red-war-devil), [Guild thugs](../foes.md#sample-foes) (5 bodies).
+- **Foes**: [Praman Nand](legends.md#praman-nand), 2 × [Sweetie Pie and Honey Bunch](legends.md#sweetie-pie-and-honey-bunch), [Red war devil](devils.md#red-war-devil), [Guild thugs](../foes.md#sample-foes) (6 bodies).
 - **Budget**: Deadly: 6 + ½ + ½ + ½ + ¼ = 7¾.
 - **Field**: A balcony (High ground for Nand), a crowd of bidders (Difficult, and his fire hits them too), the stage (Close to the prize).
 - **Goal**: Get the prize off the stage. The GM gains 1 Doom at the start for the Legend.
@@ -130,7 +130,7 @@ Praman Nand's pleasure house, with the bidding about to open on someone the part
 
 The Thorn ride down the party on the King's Road, and the noise draws unbound devils from the edge.
 
-- **Foes**: [Thorn lance](angels.md#thorn-lance) (5 bodies), 2 × [Thorn outrider](angels.md#thorn-outrider), [Void-drift devils](realms.md#void-drift-devils) (6 bodies), [Thorn Knight captain](../foes.md#sample-foes).
+- **Foes**: [Thorn lance](angels.md#thorn-lance) (6 bodies), 2 × [Thorn outrider](angels.md#thorn-outrider), [Void-drift devils](realms.md#void-drift-devils) (8 bodies), [Thorn Knight captain](../foes.md#sample-foes).
 - **Budget**: Standard: 1 + ½ + ½ + 2 + 2 = 6.
 - **Field**: The Road itself (leaving it puts you among the devils), a broken span (a Falling hazard), a Peregrine shrine (Heavy cover).
 - **Goal**: Stay on the Road and keep moving. The devils attack whoever is off it, Thorn included.
@@ -140,7 +140,7 @@ The Thorn ride down the party on the King's Road, and the noise draws unbound de
 
 A satrap of the Celestial Empire holds court and takes offence at the party's petition.
 
-- **Foes**: [Imperial satrap](realms.md#imperial-satrap), 2 × [Ring of Power champion](realms.md#ring-of-power-champion), [Imperial legion](realms.md#imperial-legion) (8 bodies).
+- **Foes**: [Imperial satrap](realms.md#imperial-satrap), 2 × [Ring of Power champion](realms.md#ring-of-power-champion), [Imperial legion](realms.md#imperial-legion) (10 bodies).
 - **Budget**: Hard: 2 + 1 + 1 + 1 = 5. That is under a Hard budget, but three elites get six turns a round, so it plays Hard as it is.
 - **Field**: Throne dais (High ground), pillars (Heavy cover), a crowd of petitioners who must not be hurt (lying in court is a capital crime; so is killing a petitioner).
 - **Goal**: Get the petition heard, or get out alive. Beating a champion in single combat makes the satrap listen.
@@ -150,7 +150,7 @@ A satrap of the Celestial Empire holds court and takes offence at the party's pe
 
 Deep in Yre, the High Priestess stands between the party and Mammon's procession across the gold fields.
 
-- **Foes**: [000001](legends.md#000001), 2 × [Chain-blade priest](orders.md#chain-blade-priest), [Priests of the Count](../foes.md#sample-foes) (6 bodies).
+- **Foes**: [000001](legends.md#000001), 2 × [Chain-blade priest](orders.md#chain-blade-priest), [Priests of the Count](../foes.md#sample-foes) (8 bodies).
 - **Budget**: Deadly: 6 + ½ + ½ + ½ = 7½.
 - **Field**: Heaps of gold (Difficult), running water (Light cover), the procession (bystanders: priests' families who live in the vault).
 - **Goal**: Get what you came for and leave. Threatening Mammon triggers her Phase 2 early.
@@ -162,7 +162,7 @@ Deep in Yre, the High Priestess stands between the party and Mammon's procession
 
 At the bottom of the White-Eyed Woman, a judge of the Heretic's Court decides the party has outstayed its welcome.
 
-- **Foes**: 2 × [Judge of the Heretic's Court](devils.md#judge-of-the-heretics-court), [Armour-bound devil](devils.md#armour-bound-devil), [Gilded devil broker](devils.md#gilded-devil-broker), [Red devil war-band](devils.md#red-devil-war-band) (6 bodies).
+- **Foes**: 2 × [Judge of the Heretic's Court](devils.md#judge-of-the-heretics-court), [Armour-bound devil](devils.md#armour-bound-devil), [Gilded devil broker](devils.md#gilded-devil-broker), [Red devil war-band](devils.md#red-devil-war-band) (8 bodies).
 - **Budget**: Standard: 2 + 2 + ¼ + ½ + ¼ = 5. One point short, because three elites hit above their cost.
 - **Field**: Flesh pits (a Lingering hazard: they eat whoever stays in them), crimson thrones (High ground), the Final Gate (anyone pushed through it is out of the fight, and in a much worse place).
 - **Goal**: Leave with the bargain, or without it. A Tier V Standard fight, mostly lower-Tier foes.
@@ -172,7 +172,7 @@ At the bottom of the White-Eyed Woman, a judge of the Heretic's Court decides th
 
 Loyalists of the old empire hold the Celestial Republic's embassy in Throne, and an emissary still carries a borrowed Key [B6].
 
-- **Foes**: [Star Emperor's emissary](realms.md#star-emperors-emissary), 2 × [Imperial satrap](realms.md#imperial-satrap), 2 × [Imperial legion](realms.md#imperial-legion) (8 bodies), [Celestial Guard](realms.md#celestial-guard) (6 bodies).
+- **Foes**: [Star Emperor's emissary](realms.md#star-emperors-emissary), 2 × [Imperial satrap](realms.md#imperial-satrap), 2 × [Imperial legion](realms.md#imperial-legion) (10 bodies), [Celestial Guard](realms.md#celestial-guard) (8 bodies).
 - **Budget**: Hard: 2 + 1 + 1 + ½ + ½ + 2 = 7.
 - **Field**: Embassy gates (Heavy cover), a courtyard (open ground), a sealed door to the Key (the goal).
 - **Goal**: Take the borrowed Key, or get Solomon to recall it. Either ends the emissary's part in the fight.
@@ -182,7 +182,7 @@ Loyalists of the old empire hold the Celestial Republic's embassy in Throne, and
 
 On a petrified Prime in the Void, the voice of the Thorn serves tea, then its riders arrive.
 
-- **Foes**: [6 Juggernaut Star](legends.md#6-juggernaut-star), [Thorn lance](angels.md#thorn-lance) (5 bodies), 4 × [Thorn outrider](angels.md#thorn-outrider).
+- **Foes**: [6 Juggernaut Star](legends.md#6-juggernaut-star), [Thorn lance](angels.md#thorn-lance) (6 bodies), 4 × [Thorn outrider](angels.md#thorn-outrider).
 - **Budget**: Deadly: 6 + ½ + 4 × ¼ = 7½.
 - **Field**: The Prime's stone body (High ground at its head), the Void beyond its edge (a Falling hazard: anyone pushed off is lost for two rounds), the tea table (Light cover).
 - **Goal**: Pull it from its wheel before it leaves the fight, or it will be back.
