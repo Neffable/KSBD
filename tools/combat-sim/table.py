@@ -112,6 +112,7 @@ TUNE = dict(
     paper='one',               # paper soldiers make 'one' Press between them (before: 'each' Presses)
     lovely_allies=True,        # Lovely Lie also covers allies within Short (before: only you, talent B)
     challenge2=False,          # Challenge's rung 2: a new Challenge when the first foe falls (before: True, +2 to each)
+    challenge_hit=0,           # what Challenge adds to hit against the challenged foe, next to its +1 Defense (before: 1)
     concealed_from=1,          # Concealed curses attacks from this many bands away: 1, Short (before: 2, Medium)
     edge_halo3=False,          # the Shadeside Knife's Smokeless Dark gives +1 Defense while Concealed from Tier III (before: True)
     smokeless='foe',           # the Shadeside Knife's Smokeless Dark: for it, a band with a 'foe' in it has Concealment, and Hide is an action (tried: 'smoke', only its Smoke Bomb does; before: 'bomb', Hide is free once a turn; 'any', free and in any band; 'none', free with nowhere to hide; 'both', Concealed at the start and end of each turn)
@@ -1940,7 +1941,7 @@ class Fight:
             if (r2 > r) == (a.side == 'pc'):
                 r, nat = r2, nat2
         if getattr(a, 'challenged', None) is t:
-            r += 2 if (a.T >= 2 and TUNE['challenge2']) else 1  # Challenge
+            r += 2 if (a.T >= 2 and TUNE['challenge2']) else int(TUNE['challenge_hit'])  # Challenge
         if a.side == 'foe':
             r += self.R['foe_hit'] + round(self.R['foe_hit_T'] * a.T) + (self.R['foe_hit_big'] if a.kind in ('elite', 'Legend') else 0)
         if a.has('Dedicated to Foolishness') and 1 <= nat <= 5:

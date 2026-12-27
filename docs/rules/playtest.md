@@ -1204,7 +1204,7 @@ Ethan's rules for a Discipline's base benefit (December 2026): it's passive, and
 
 - **Cutter.** *One Cut* gives +Tier damage on your first Strike each round (now +1, see [Edge abilities](#edge-abilities)). It gave that on your first Strike each fight, and from rung 2 also after each foe fell.
 - **Shadeside Knife.** *Finishing Blow* gives +2 damage against a foe at half HP or less, seen or not. It dropped a foe that couldn't see you. *Shade-Step* is now an ability to pick.
-- **Duellist.** *Challenge* no longer curses the foe's attacks on others. Its upgrade is the ability *Next Challenger* (first from rung 2, now from Tier I).
+- **Duellist.** *Challenge* no longer curses the foe's attacks on others. Its upgrade is the ability *Next Challenger* (first from rung 2, now from Tier I). Later it lost its +1 to hit as well (see [Edge abilities](#edge-abilities)).
 - **The Hunter.** The *Shadow School* is the base benefit. The Quarry is still marked, but the mark gives no bonus. *Deep Mark* (+1 damage against it) and *Next Trail* (a free new mark) are rung-2 abilities.
 
 Party win rate with each Discipline in the Edge seat, over the Hard and Deadly fights (600 each). Every character has as many Discipline abilities as their Tier allows:
@@ -1360,6 +1360,21 @@ Luck can move each of these by about 0.8. The four Disciplines, with every abili
 | +2, tried | 77% | 88% | 87% | 67% | 67% | 77% |
 
 *Final Slash* always gets *One Cut*'s bonus, so it adds 1 as well. `TUNE=one_cut=round` goes back.
+
+**Challenge gives only +1 Defense** (December 2026). It also gave +1 to hit against the challenged foe. The Duellist was the strongest of the four at 79%, and Ethan asked for something that takes off a point or two. Each change on its own, over the Hard and Deadly fights (1,500 each, give or take 0.4; the ones marked * are 600 each, give or take 0.7):
+
+| Duellist | Wins |
+| --- | --- |
+| Before | 79% |
+| **Challenge without its +1 to hit, now** | 77% |
+| Challenge without its +1 Defense * | 78% |
+| *Perfect Counter* stops and answers one attack, not every attack | 77% |
+| *Perfect Counter* stops every attack and answers one | 78% |
+| *Lunge* without its +1 damage talent, or for 1 Flame * | 78% |
+| No *Riposte* * | 79% |
+| Challenge without its +1 to hit, and *Perfect Counter* against one attack | 75%, but 61% at Tier IV |
+
+*Parry* isn't judged here, because the mock Duellist doesn't save Flame for it the way a player would. `TUNE=challenge_hit=1` goes back.
 
 ## Discipline balance
 
