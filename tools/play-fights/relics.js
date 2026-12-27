@@ -17,6 +17,20 @@ function tests({ X, mk, diff }) {
   T['Bloody Charge'] = async () => { const c = mk({ lo: ['Bloody Charge'], at: 1, F: 8 }); c.hit(); const r = await c.run('Bloody Charge'); return r === '' && c.X.band(c.u, c.f) === 0 && c.has('Guard is now 2') && c.f.HP < 200 && c.G.turn.struck; };
   T['Bloody Charge: capped unless bloodied'] = async () => { const f = async hp => { const c = mk({ lo: ['Bloody Charge'], at: 1, F: 8 }); if (hp) c.u.HP = hp; c.hit(); await c.run('Bloody Charge'); return c.u.F; }; const a = await f(0), b = await f(5); return a === 6 && b === 0 || [a, b]; };
   T['Bloody Charge: one extra band'] = async () => { const c = mk({ lo: ['Bloody Charge'], at: 2, F: 8, tal: { 'Bloody Charge': ['The Rush moves one extra band'] } }); c.hit(); const r = await c.run('Bloody Charge'); return r === '' && c.X.band(c.u, c.f) === 0; };
+  T['Bloody Charge: +1 boon while bloodied'] = async () => {
+    const N = "+1 boon on the Strike if you're bloodied", f = (tal, hp, label) => { const c = mk({ lo: ['Bloody Charge'], tal: { 'Bloody Charge': tal } }); if (hp) c.u.HP = hp; return net(c.u, c.f, 'strike', { label, name: label, act: label }); };
+    const r = [f([N], 5, 'Bloody Charge') - f([], 5, 'Bloody Charge'), f([N], 0, 'Bloody Charge') - f([], 0, 'Bloody Charge'), f([N], 5, 'Strike') - f([], 5, 'Strike')];
+    return '' + r === '1,0,0' || r;
+  };
+  T['Roar: Medium with the talent, and the mastery Dazes as far'] = async () => {
+    const M = 'Foes of a lower Tier are also Dazed', B = 'Roar reaches foes within Medium', out = [];
+    for (const [tal, at] of [[[M], 1], [[M], 2], [[B], 2], [[B, M], 2], [[B, M], 3]]) { const c = mk({ lo: ['Roar'], F: 3, at, fT: 1, tal: { Roar: tal } }); await c.run('Roar'); out.push([!!c.S(c.f, 'Hatred'), !!c.S(c.f, 'Dazed')].map(Number).join('')); }
+    return '' + out === '11,00,10,11,00' || out;
+  };
+  T['Headlong: foes pay 2 to Withdraw, and leaving is free with the talent'] = async () => {
+    const f = (abil, tal) => { const c = mk({ abil, tal: { Headlong: tal } }); return [X.gtag(c.u, 'sticky'), X.gflag(c.u, 'freeWithdraw')].map(x => +!!x).join(''); }, r = [f(['Headlong'], []), f(['Headlong'], ['Withdraw never costs you an action']), f([], [])];
+    return '' + r === '10,11,00' || r;
+  };
   T['Fed by Wounds: +2 damage on a Strike while bloodied, no Flame'] = async () => {
     const f = async (disc, hp) => { const c = mk({ disc, F: 4 }); if (hp) c.u.HP = hp; const h = c.f.HP; c.hit(); await c.strike(4); return h - c.f.HP; };
     const hurt = async disc => { const c = mk({ disc, turn: 'foe', F: 0 }); c.hit(); await c.foeStrike(4); return [c.u.F, c.u.halo].join(); };
@@ -32,11 +46,14 @@ function tests({ X, mk, diff }) {
     const K = window.KSBDPlay, R = 'ksbd-play-roster-v1', was = localStorage[R];
     localStorage[R] = JSON.stringify({ old: { name: 'Old', path: 'Iron', pathArmor: 1, disc: 'Belligerent Knight', tier: 2, Def: 8, HP: 16, armor: 0, guard: 3, edge: 1, form: '', abil: ['Grit Teeth'], loadout: [],
       sig: 'Heaven-Reaching Blow', sigSlot: 'Strike', sigText: 'Strike any foe in sight, ignoring Guard and Armor. If it defeats them, every foe of a lower Tier is Dazed.',
-      plan: { actions: [], watch: [{ name: 'Grit Teeth', text: 'When hit, reduce the damage by your Tier + 2. The hit still counts for Fed by Wounds, even if you reduce it to nothing. You also clear one status from yourself.' }], always: [{ name: 'Fed by Wounds', text: 'When a Strike damages you, gain 2 Flame. Gain 3 Flame instead, and 1 Halo.' }] } } });
+      plan: { actions: [], watch: [{ name: 'Grit Teeth', text: 'When hit, reduce the damage by your Tier + 2. The hit still counts for Fed by Wounds, even if you reduce it to nothing. You also clear one status from yourself.' }], always: [{ name: 'Fed by Wounds', text: 'When a Strike damages you, gain 2 Flame. Gain 3 Flame instead, and 1 Halo.' }].concat(
+        ['', ' Talent: Foes must spend 2 actions to Withdraw from you.', ' Talent: Your free move covers two bands when it takes you toward a foe.'].map(x => ({ name: 'Headlong', text: 'Withdraw never costs you an action.' + x })), { name: 'Roar', text: 'Every foe within Short gains Hatred of you. Talent: Allies within Short gain 1 vigor each.' }) } } });
     try {
       K.setup({ party: { 'c:old': 'ai' }, enc: 'bridge', ask: false, speed: 0, tier: 0 });
-      const h = K.heroes['c:old'], got = [h.sigText, h.plan.watch[0].text, h.plan.always[0].text];
-      return JSON.stringify(got) === JSON.stringify(['Strike any foe in sight, ignoring Guard and Armor.', 'When hit, reduce the damage by your Tier + 2. You also clear one status from yourself.', "While you're bloodied, your Strikes get +2 damage."]) || got;
+      const h = K.heroes['c:old'], got = [h.sigText, h.plan.watch[0].text, h.plan.always[0].text].concat(h.plan.always.slice(1).map(x => x.text));
+      return JSON.stringify(got) === JSON.stringify(['Strike any foe in sight, ignoring Guard and Armor.', 'When hit, reduce the damage by your Tier + 2. You also clear one status from yourself.', "While you're bloodied, your Strikes get +2 damage.",
+        'Foes must spend 2 actions to Withdraw from you.', 'Foes must spend 2 actions to Withdraw from you. Talent: Withdraw never costs you an action.', 'Foes must spend 2 actions to Withdraw from you. Talent: Your free move covers two bands when it takes you toward a foe.',
+        'Every foe within Short gains Hatred of you. Talent: Roar reaches foes within Medium.']) || got;
     } finally { if (was === undefined) delete localStorage[R]; else localStorage[R] = was; }
   };
   T['Shrug It Off'] = async () => { const c = mk({ abil: ['Shrug It Off'] }); c.X.setStatus(c.u, 'Weakened', 3, c.f); c.X.startTurn(c.u); const a = !c.S(c.u, 'Weakened'); c.X.setStatus(c.u, 'Weakened', 3, c.f); c.X.startTurn(c.u); return a && c.S(c.u, 'Weakened'); };

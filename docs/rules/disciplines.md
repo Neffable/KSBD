@@ -67,13 +67,13 @@ A front-line brawler who grows stronger as they bleed.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
-| **Bloody Charge** | Active · Press + Strike + Move | Rush, then Strike the same foe with +1 damage. The Strike's wager can't exceed your Tier + 2, unless you're bloodied. | The Rush moves one extra band | +2 damage if you're bloodied | The Strike also pushes the target one band |
-| **Roar** | Active · Action (1 Flame) | Every foe within Short gains Hatred of you. | Roar costs no Flame | Allies within Short gain 1 vigor each | Foes of a lower Tier are also Dazed |
+| **Bloody Charge** | Active · Press + Strike + Move | Rush, then Strike the same foe with +1 damage. The Strike's wager can't exceed your Tier + 2, unless you're bloodied. | The Rush moves one extra band | +1 boon on the Strike if you're bloodied | The Strike also pushes the target one band |
+| **Roar** | Active · Action (1 Flame) | Every foe within Short gains Hatred of you. | Roar costs no Flame | Roar reaches foes within Medium | Foes of a lower Tier are also Dazed |
 | **Grit Teeth** | Interrupt (1 Flame) | When hit, reduce the damage by your Tier + 2. | Grit Teeth costs no Flame | You also clear one status from yourself | Halve the damage instead, if that takes off more |
 | **Blood for Blood** | Passive | While bloodied, +1 to hit. | You also get +1 Defense while bloodied | You can't be knocked Prone while bloodied | Each bonus becomes +2 |
 | **Belligerent Oath** | Active · Action (1 Flame) | Name a foe: your Strikes against it get +2 damage until it falls. | Once a fight, move the oath to a new foe at no cost | Belligerent Oath costs no Flame | The named foe is also Vulnerable while the oath lasts |
 | **Shrug It Off** | Passive | Once a fight, end a status on yourself at the start of your turn. | Use it twice a fight | That status can't be put on you again until the end of the next round | You also can't be Dazed |
-| **Headlong** | Passive | Withdraw never costs you an action. | Foes must spend 2 actions to Withdraw from you | Your free move covers two bands when it takes you toward a foe | You can't be made Immobile |
+| **Headlong** | Passive | Foes must spend 2 actions to Withdraw from you. | Withdraw never costs you an action | Your free move covers two bands when it takes you toward a foe | You can't be made Immobile |
 | **Knight's Fury** | Active · Press | Make two Presses against one foe. | The two Presses can target different foes | The second Press lowers Guard by 1 more | After the two Presses, make a Strike as part of the same action |
 
 ### Wall of Throne
