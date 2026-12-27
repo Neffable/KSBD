@@ -821,3 +821,60 @@
   .kx-part { grid-template-columns: minmax(0, 1fr); }
   .md-typeset .kx-part .kx-part__when { line-height: 1.4; }
 }
+
+/* A card per ability, coloured by its type */
+.kx-abils { display: grid; gap: 0.8rem; margin: 1.2rem 0 2rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+.kx-abil {
+  --c: #b8452c;
+  --c-text: #ef8366;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  scroll-margin-top: 4rem;
+  border: 1px solid color-mix(in srgb, var(--c) 45%, var(--kx-line));
+  border-top: 3px solid var(--c);
+  border-radius: var(--kx-r);
+  background: var(--kx-card);
+}
+.kx-abil--passive { --c: #24786d; --c-text: #56c9b9; }
+.kx-abil--interrupt { --c: #6c4bb0; --c-text: #b79df0; }
+.kx-abil--gambit { --c: #8f6614; --c-text: #dfb75c; }
+[data-md-color-scheme="default"] .kx-abil { --c-text: #9b3220; }
+[data-md-color-scheme="default"] .kx-abil--passive { --c-text: #17685e; }
+[data-md-color-scheme="default"] .kx-abil--interrupt { --c-text: #5b3a9e; }
+[data-md-color-scheme="default"] .kx-abil--gambit { --c-text: #775210; }
+.kx-abil__head {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.65rem 0.7rem;
+  background: linear-gradient(100deg, color-mix(in srgb, var(--c) 34%, transparent), color-mix(in srgb, var(--c) 7%, transparent));
+}
+.kx-abil__head > div:not(.kx-abil__cost) { flex: 1; min-width: 0; }
+.kx-abil svg { display: block; width: 100%; height: 100%; fill: currentcolor; }
+.kx-abil__icon {
+  flex: none;
+  box-sizing: border-box;
+  width: 2.7rem;
+  height: 2.7rem;
+  padding: 0.35rem;
+  border-radius: 8px;
+  background: var(--c);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px #ffffff33, 0 2px 6px #0005;
+}
+.md-typeset .kx-abil p { margin: 0; }
+.md-typeset .kx-abil .kx-abil__name { font: 800 0.95rem/1.2 var(--kx-serif); }
+.md-typeset .kx-abil .kx-abil__kind { margin-top: 0.15rem; font-size: 0.68rem; line-height: 1.35; }
+.kx-abil__kind b { color: var(--c-text); }
+.kx-abil__kind span::before { content: "· "; }
+.kx-abil__kind i { white-space: nowrap; color: var(--kx-mute); }
+.kx-abil__kind i::before { content: "· "; }
+.kx-abil__cost { flex: none; position: relative; align-self: flex-start; width: 2.1rem; height: 2.1rem; color: #d9542f; background: radial-gradient(circle at 50% 64%, #7a2410 0 36%, transparent 38%); }
+.md-typeset .kx-abil__cost b { position: absolute; inset: 0.55rem 0 0; text-align: center; font-size: 0.9rem; font-weight: 800; line-height: 1.5rem; color: #fff; text-shadow: 0 0 3px #4a1206, 0 0 3px #4a1206, 0 1px 2px #4a1206; }
+.md-typeset .kx-abil__text { flex: 1; padding: 0.7rem 0.8rem 0.8rem; font-size: 0.8rem; line-height: 1.5; }
+.kx-abil__ups { padding: 0.5rem 0.8rem 0.6rem; border-top: 1px solid var(--kx-line); background: color-mix(in srgb, var(--md-default-fg-color) 4%, transparent); }
+.kx-up { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr); gap: 0.5rem; padding: 0.22rem 0; font-size: 0.7rem; line-height: 1.45; }
+.md-typeset .kx-up .kx-up__name { font-weight: 600; color: var(--kx-mute); }
+.md-typeset .kx-up--mastery .kx-up__name { color: var(--kx-gilt); }
+[data-md-color-scheme="default"] .md-typeset .kx-up--mastery .kx-up__name { color: #7a5410; }

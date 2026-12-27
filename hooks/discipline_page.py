@@ -8,13 +8,22 @@ turns, on that page only:
   number tiles, with the numbers from the Path table in characters.md;
 * its "**Name** (when): rule. *note*" line into a box;
 * a Discipline's traits, Halo active and Signature into rows: a label that says
-  when it works on the left, the name and the text on the right.
+  when it works on the left, the name and the text on the right;
+* its ability table into a card per ability, coloured by type, with an icon
+  (ability_icons.json, drawn into assets/ability-icons.svg by
+  tools/play-icons/abilities.js), its Flame cost in the corner, and its talents
+  and mastery set apart below.
 
 A line it can't read stops the build.
 """
+import hashlib
+import html
 import importlib.util
+import json
 import os
 import re
+
+from markdown.extensions.toc import slugify
 
 SOURCE = "rules/disciplines.md"
 ALWAYS, START = "Always on", "From the start"
@@ -30,7 +39,13 @@ EXTRA = re.compile(r"- \*(.+?)\*: (.+)$")
 # an upgrade, or an action inside a trait, starts a line of its own
 SPLIT = re.compile(r" (?=\*Rung \d:\*|\*[^*]+\*(?: \([^)]*\)| · [A-Za-z +]+): )")
 
+ABILITY_HEAD = "| Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |"
+TABLE = re.compile(rf"^{re.escape(ABILITY_HEAD)}\n\|[-| ]+\|\n((?:\|.*(?:\n|$))+)", re.M)
+KIND = re.compile(r"(Active|Passive|Interrupt|Gambit)(?: · ([^()]+?))?(?: \((\d+) Flame\))?(?: \((from rung \d)\))?$")
+SPRITE = "assets/ability-icons.svg"
+
 _paths = {}
+_icons = {}
 
 
 def _need(ok, what):
@@ -44,6 +59,10 @@ def on_config(config, **kwargs):
     spec.loader.exec_module(mod)
     _paths.clear()
     _paths.update({p["name"]: p for p in mod.parse_paths(config["docs_dir"])})
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ability_icons.json"), encoding="utf-8") as fh:
+        _icons.update(json.load(fh))
+    with open(os.path.join(config["docs_dir"], SPRITE), "rb") as fh:
+        _icons["url"] = f"../../{SPRITE}?v={hashlib.md5(fh.read()).hexdigest()[:8]}"
     return config
 
 
@@ -106,12 +125,44 @@ def _row(line, seen):
             f'<div class="kx-part__what" markdown>\n\n{name}{text}\n\n</div>\n\n</div>')
 
 
+def _icon(name):
+    return f'<svg viewBox="0 0 512 512" aria-hidden="true"><use href="{_icons["url"]}#{name}"></use></svg>'
+
+
+def _card(row):
+    cells = [c.strip() for c in row.strip().strip("|").split("|")]
+    _need(len(cells) == 6, f"the ability row '{row[:60]}'")
+    name, kind, effect, *upgrades = cells
+    name = name.strip("*")
+    m = KIND.match(kind)
+    _need(m, f"the type of {name}")
+    typ, slot, cost, rung = m.groups()
+    line = f"<b>{typ}</b>" + (f" <span>{html.escape(slot)}</span>" if slot else "") + (f' <i>{rung}</i>' if rung else "")
+    price = f'<div class="kx-abil__cost" title="Costs {cost} Flame">{_icon("flame")}<b><span class="kx-sr">Costs </span>{cost}<span class="kx-sr"> Flame</span></b></div>' if cost else ""
+    icon = _icons["abilities"].get(name) or _icons["types"][typ]
+    ups = "\n\n".join(
+        f'<div class="kx-up{" kx-up--mastery" if label == "Mastery" else ""}" markdown>\n\n{label}\n{{ .kx-up__name }}\n\n{text}\n\n</div>'
+        for label, text in zip(("Talent A", "Talent B", "Mastery"), upgrades))
+    return (f'<div class="kx-abil kx-abil--{typ.lower()}" id="ability-{slugify(name, "-")}" markdown>\n\n'
+            f'<div class="kx-abil__head"><span class="kx-abil__icon">{_icon(icon)}</span>'
+            f'<div><p class="kx-abil__name">{html.escape(name)}</p><p class="kx-abil__kind">{line}</p></div>{price}</div>\n\n'
+            f'<div class="kx-abil__text" markdown>\n\n{effect}\n\n</div>\n\n'
+            f'<div class="kx-abil__ups" markdown>\n\n{ups}\n\n</div>\n\n</div>')
+
+
+def _cards(table):
+    cards = "\n\n".join(_card(row) for row in table.group(1).strip().split("\n"))
+    return f'<div class="kx-abils" markdown>\n\n{cards}\n\n</div>\n'
+
+
 def _discipline(section, seen):
     title = section.split("\n", 1)[0]
     m = BULLETS.search(section)
     _need(m and all(f"**{k}, " in m.group(0) for k in ("Core trait", "Halo active", "Signature")), f"the traits of {title}")
     rows = "\n\n".join(_row(line, seen) for line in m.group(0).split("\n"))
-    return section[:m.start()] + f'<div class="kx-parts" markdown>\n\n{rows}\n\n</div>' + section[m.end():]
+    after, n = TABLE.subn(_cards, section[m.end():])
+    _need(n == 1, f"the ability table of {title}")
+    return section[:m.start()] + f'<div class="kx-parts" markdown>\n\n{rows}\n\n</div>' + after
 
 
 def on_page_markdown(markdown, page, **kwargs):
@@ -129,4 +180,5 @@ def on_page_markdown(markdown, page, **kwargs):
         done.add(path["name"])
     _need(done == set(_paths), "a section for every Path")
     _need(FROM_START <= seen, f"{', '.join(sorted(FROM_START - seen))} (named in FROM_START)")
-    return "".join(parts)
+    credit = "\n\nAbility icons: game-icons.net (Lorc, Delapouite and others), CC BY 3.0.\n{ .kx-credit }\n"
+    return "".join(parts) + credit
