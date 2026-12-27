@@ -16,7 +16,7 @@ import re
 ROMAN = {"I": 1, "II": 2, "III": 3, "IV": 4, "V": 5, "VI": 6}
 SAMPLE = re.compile(r"\*\*(.+?)\*\* \*\((.+?)\)\*\. (.*)")
 HEAD = re.compile(r"(?:Tier (I|II|III|IV|V)|.*counts as Tier (VI)\)) (mob|standard|elite|Legend)(?:, (\w+))?(?:; (.+?) template)?")
-STATS = re.compile(r"Def (\d+), Guard (\d+), Damage \+(\d+), Armor (\d+), "
+STATS = re.compile(r"Def (\d+), Guard (\d+), To hit \+(\d+), Damage \+(\d+), Armor (\d+), "
                    r"(?:HP \(?(\d+)( × player characters)?|threshold (\d+), (\d+) bodies)")
 FLAME = re.compile(r"Flame (\d+)")
 BOLD = re.compile(r"\*\*(.+?)\*\*:? ?(.*)")
@@ -87,13 +87,13 @@ def load(docs):
                     cur = foes[name] = {
                         "id": slug(name), "T": T, "kind": kind, "role": h.group(4) or "", "tpl": h.group(5) or "", "where": where,
                         "at": "foes/#sample-foes" if page == "foes.md" else f"compendium/{page[:-3]}/#{slug(name)}",
-                        "Def": int(s[1]), "guard": int(s[2]), "edge": int(s[3]), "armor": int(s[4]),
+                        "Def": int(s[1]), "guard": int(s[2]), "hit": int(s[3]), "edge": int(s[4]), "armor": int(s[5]),
                         # a block with no Flame printed starts with what its type gets (foes.md, Building a foe)
                         "F": int(f[1]) if f else {"standard": T - 1, "elite": T, "Legend": T + 1, "mob": 0}[kind], "moves": []}
                     if kind == "mob":
-                        cur.update(thr=int(s[7]), bodies=int(s[8]))
+                        cur.update(thr=int(s[8]), bodies=int(s[9]))
                     else:
-                        cur["HPper" if s[6] or kind == "Legend" else "HP"] = int(s[5])
+                        cur["HPper" if s[7] or kind == "Legend" else "HP"] = int(s[6])
                     continue
                 if cur is not None and line.startswith("- "):
                     cur["moves"] += _moves(line[2:])

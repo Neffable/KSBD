@@ -29,7 +29,7 @@ window.KSBDFights = function (api) {
   }
   function budget(lvl, n) { var L = LEVELS.filter(function (l) { return l[0] === lvl; })[0] || LEVELS[1]; return L[2][Math.min(5, n) - 1] + 2 * Math.max(0, n - 5); }
   function unitCost(f, p) {
-    var c = f.kind === "mob" ? (f.bodies > 5 ? 2 : 1) : f.kind === "elite" ? 2 : f.kind === "Legend" ? p.n + 2 : 1;
+    var c = f.kind === "mob" ? (f.bodies > 6 ? 2 : 1) : f.kind === "elite" ? 2 : f.kind === "Legend" ? p.n + 2 : 1;
     return c * Math.pow(2, f.T - p.T);
   }
   // one entry's cost: a pair fights together, and some foes bring a mob
@@ -185,7 +185,7 @@ window.KSBDFights = function (api) {
   function kindName(f) { return f.kind === "mob" ? "mob of " + f.bodies : f.kind; }
   function block(k) {
     var f = FOES[k], a = api.attacks(k);
-    return '<div class="kpf-block"><p>Defense ' + f.Def + " · Guard " + f.guard + " · Damage +" + f.edge + " · Armor " + f.armor + " · " + (f.kind === "mob" ? f.bodies + " bodies, threshold " + f.thr : f.kind === "Legend" ? f.HPper + " HP per hero" : f.HP + " HP") + " · Flame " + (f.F || 0) + "</p>" +
+    return '<div class="kpf-block"><p>Defense ' + f.Def + " · Guard " + f.guard + " · To hit +" + f.hit + " · Damage +" + f.edge + " · Armor " + f.armor + " · " + (f.kind === "mob" ? f.bodies + " bodies, threshold " + f.thr : f.kind === "Legend" ? f.HPper + " HP per hero" : f.HP + " HP") + " · Flame " + (f.F || 0) + "</p>" +
       (a ? "<p><b>Attacks:</b> " + esc(a) + ".</p>" : "") + moves(f) + (MONS.canStart(k) ? "<p>" + btn('data-mon="from" data-id="' + k + '"', "Make your own from this") + "</p>" : f.own && !f.lent ? "<p>" + btn('data-mon="edit" data-id="' + k + '"', "Edit it") + "</p>" : "") + "</div>";
   }
   function pills(f) { return '<span class="kp-pill">Tier ' + ROMAN[f.T] + '</span> <span class="kp-pill">' + esc(kindName(f)) + "</span>" + (f.role ? ' <span class="kp-pill">' + esc(f.role) + "</span>" : ""); }
@@ -276,7 +276,7 @@ window.KSBDFights = function (api) {
   function setupHtml() {
     var b = cur(), wheres = [];
     catalogue().forEach(function (k) { if (wheres.indexOf(FOES[k].where) < 0) wheres.push(FOES[k].where); });
-    return '<div class="kpf"><p class="kp-hint">Pick any foes from the compendium and a map, or roll a fight that suits your party. Foes fight as printed, with the full-party bonuses.</p>' +
+    return '<div class="kpf"><p class="kp-hint">Pick any foes from the compendium and a map, or roll a fight that suits your party. Foes fight with the numbers in their stat blocks.</p>' +
       '<div class="kpf-top">' + topHtml() + "</div>" +
       '<h4>Add foes</h4><p>' + btn('data-mon="open"', "Enemy builder") + '</p><div class="kpf-find"><input type="search" data-kpffind="q" placeholder="Search by name, role or move" aria-label="Search foes" value="' + esc(find.q) + '">' +
       select("T", "Any Tier", [1, 2, 3, 4, 5, 6].map(function (t) { return [t, "Tier " + ROMAN[t]]; })) + select("kind", "Any kind", [["mob", "Mobs"], ["standard", "Standard"], ["elite", "Elites"], ["Legend", "Legends"]]) + select("where", "Anywhere", wheres.sort().map(function (w) { return [w, w]; })) + "</div>" +
