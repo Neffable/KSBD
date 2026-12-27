@@ -11,7 +11,7 @@ See the [compendium index](index.md) for how to read a stat block and for every 
 
 ### Sword Law initiates
 
-*Tier II mob, brute; Belligerent Knight template.* Def 7, Guard 3, To hit +2, Damage +3, Armor 0, threshold 4, 6 bodies, Flame 1.
+*Tier II mob, brute; Belligerent Knight template.* Def 7, Guard 3, To hit +2, Damage +7, Armor 0, threshold 4, 6 bodies.
 
 **Attacks.** Swords (Bladed).
 
@@ -25,7 +25,7 @@ Lore: [Factions](../../lore/factions.md).
 
 ### Belligerent Knight master
 
-*Tier IV elite, brute; Belligerent Knight template.* Def 6, Guard 7, To hit +4, Damage +7, Armor 1, HP 62, Flame 5.
+*Tier IV elite, brute; Belligerent Knight template.* Def 6, Guard 7, To hit +4, Damage +15, Armor 1, HP 62, Flame 4.
 
 **Attacks.** A greatsword (Bladed); past Close, firearms (Gun).
 
@@ -43,7 +43,7 @@ Lore: [Factions](../../lore/factions.md).
 
 ### Guardant Dragon knight
 
-*Tier III elite, defender.* Def 8, Guard 7, To hit +3, Damage +4, Armor 2, HP 35, Flame 4.
+*Tier III elite, defender.* Def 8, Guard 7, To hit +3, Damage +10, Armor 2, HP 35, Flame 3.
 
 **Attacks.** A banner spear (Bladed).
 
@@ -60,7 +60,7 @@ Lore: [Districts of Throne](../../lore/places/districts.md#ashton).
 
 ### Peregrine Knight
 
-*Tier II standard, defender.* Def 8, Guard 5, To hit +2, Damage +3, Armor 1, HP 18, Flame 2.
+*Tier II standard, defender.* Def 8, Guard 5, To hit +2, Damage +7, Armor 1, HP 18, Flame 1.
 
 **Attacks.** A walking staff (no tag).
 
@@ -77,7 +77,7 @@ Lore: [Factions](../../lore/factions.md).
 
 ### Chain-blade priest
 
-*Tier III standard, brute.* Def 6, Guard 5, To hit +3, Damage +5, Armor 0, HP 35, Flame 3.
+*Tier III standard, brute.* Def 6, Guard 5, To hit +3, Damage +11, Armor 0, HP 35, Flame 2.
 
 **Attacks.** A chain-blade spear (Bladed).
 
@@ -93,7 +93,7 @@ Lore: [Factions](../../lore/factions.md).
 
 ### Low-number priest
 
-*Tier IV elite, leader; Priest of the Count template.* Def 8, Guard 7, To hit +4, Damage +5, Armor 1, HP 41, Flame 5.
+*Tier IV elite, leader; Priest of the Count template.* Def 8, Guard 7, To hit +4, Damage +13, Armor 1, HP 41, Flame 4.
 
 **Attacks.** A chain-blade spear (Bladed).
 
@@ -110,7 +110,7 @@ Lore: [Factions](../../lore/factions.md).
 
 ### Eye Revealed acolytes
 
-*Tier II mob, controller.* Def 7, Guard 3, To hit +2, Damage +2, Armor 0, threshold 4, 8 bodies, Flame 1.
+*Tier II mob, controller.* Def 7, Guard 3, To hit +2, Damage +6, Armor 0, threshold 4, 8 bodies.
 
 **Attacks.** Staves (no tag).
 
@@ -124,7 +124,7 @@ Lore: [Factions](../../lore/factions.md).
 
 ### Inquisitor of the Eye
 
-*Tier III standard, leader.* Def 8, Guard 5, To hit +3, Damage +4, Armor 0, HP 23, Flame 3.
+*Tier III standard, leader.* Def 8, Guard 5, To hit +3, Damage +10, Armor 0, HP 23, Flame 2.
 
 **Attacks.** A sword (Bladed).
 
@@ -141,7 +141,7 @@ Lore: [Factions](../../lore/factions.md).
 
 ### Gun Witch
 
-*Tier III elite, artillery.* Def 7, Guard 6, To hit +3, Damage +4, Armor 1, HP 35, Flame 4.
+*Tier III elite, artillery.* Def 7, Guard 6, To hit +3, Damage +10, Armor 1, HP 35, Flame 3.
 
 **Attacks.** Guns (Gun).
 
@@ -159,7 +159,7 @@ Lore: [Factions](../../lore/factions.md).
 
 ### Blade Witch
 
-*Tier III standard, controller.* Def 8, Guard 5, To hit +3, Damage +4, Armor 0, HP 23, Flame 3.
+*Tier III standard, controller.* Def 8, Guard 5, To hit +3, Damage +10, Armor 0, HP 23, Flame 2.
 
 **Attacks.** Flying blades (Bladed, Thrown).
 
@@ -174,7 +174,7 @@ Lore: [Factions](../../lore/factions.md).
 
 ### Hunter School killer
 
-*Tier II standard, skirmisher.* Def 10, Guard 4, To hit +2, Damage +3, Armor 0, HP 14, Flame 2.
+*Tier II standard, skirmisher.* Def 10, Guard 4, To hit +2, Damage +7, Armor 0, HP 14, Flame 1.
 
 **Attacks.** Poisoned knives (Bladed).
 
@@ -189,7 +189,7 @@ Lore: [Factions](../../lore/factions.md#guilds-and-orders-from-broken-worlds).
 
 ### Twenty Five Purities monk
 
-*Tier III standard, defender.* Def 8, Guard 6, To hit +3, Damage +4, Armor 1, HP 23, Flame 3.
+*Tier III standard, defender.* Def 8, Guard 6, To hit +3, Damage +10, Armor 1, HP 23, Flame 2.
 
 **Attacks.** Open palms (Unarmed).
 

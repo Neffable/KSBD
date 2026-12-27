@@ -38,7 +38,6 @@ For the table, once you've read [Learn to play](learn.md). Each entry links to t
 | Flame wagered | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | **You roll** | 1 | 2 | 1d6 | 1d6 + 1 | 1d6 + 2 | 2d6 | 2d6 + 1 | 2d6 + 2 | 3d6 | 3d6 + 1 |
-| **A foe rolls** | 1 | 2 | 2d6 | 2d6 + 1 | 2d6 + 2 | 4d6 | 4d6 + 1 | 4d6 + 2 | 6d6 | 6d6 + 1 |
 
 ## Distance
 

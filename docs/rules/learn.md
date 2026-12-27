@@ -41,7 +41,7 @@ They go up as you climb Tiers, and they rarely change in the middle of a fight. 
 
 ## One round, with real numbers
 
-You're a Tier I healer of the Breath Path, with a sword: Defense 8, Guard 4, damage bonus +2, Armor 1, 16 HP, and +1 to hit. A [devil gang bruiser](foes.md#sample-foes) blocks the alley: Defense 6, Guard 3, no Armor, 24 HP. You start with no Flame, and it starts with 1.
+You're a Tier I healer of the Breath Path, with a sword: Defense 8, Guard 4, damage bonus +2, Armor 1, 16 HP, and +1 to hit. A [devil gang bruiser](foes.md#sample-foes) blocks the alley: Defense 6, Guard 3, no Armor, 24 HP. You both start with no Flame.
 
 **Your turn**
 
@@ -52,9 +52,9 @@ You're a Tier I healer of the Breath Path, with a sword: Defense 8, Guard 4, dam
 
 **The bruiser's turn**
 
-1. It gains 1 Flame and Presses you. *It has 4 Flame, and your Guard is down to 3.* Your Path has an answer to that: once a round, when a foe Presses you, you gain 1 Flame. *You have 1 Flame.*
-2. It has to spend at least 3 to Strike you, and it puts in all 4. The GM rolls 9, plus 1 to hit: 10 beats your Defense of 8.
-3. Foes roll twice as many dice as you: two for every 3 Flame. The bruiser rolls 3 and 1 for its first three Flame, and the one left over adds 1, so that's 5. Its damage bonus is 3 (it's in its stat block), which makes 8. It went all in, so it adds its Tier for 9, less your Armor of 1. You take 8, and you're down to 8 HP. Your Guard goes back up to 4.
+1. It gains 1 Flame and Presses you. *It has 3 Flame, and your Guard is down to 3.* Your Path has an answer to that: once a round, when a foe Presses you, you gain 1 Flame. *You have 1 Flame.*
+2. It Strikes with all 3 Flame, because your Guard won't let it spend less. The GM rolls 9, plus 1 to hit: 10 beats your Defense of 8.
+3. Three Flame is one die: 3. The bruiser's damage bonus is 5 (it's in its stat block), so that's 8. It went all in, so it adds its Tier for 9, less your Armor of 1. You take 8, and you're down to 8 HP. Your Guard goes back up to 4.
 
 Then the next hero acts, and the round goes on. The bruiser's Guard is 3 again, but if a friend Presses it before your next turn, your Strike gets cheaper. **Pressing the same foe together is how a group brings down something big.**
 

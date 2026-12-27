@@ -42,6 +42,8 @@ def tweak(c):
         c.G += FOE_GUARD
         if c.mob is None: c.HP = c.maxHP = round(c.maxHP * FOE_HP)
     return c
+# What the stat blocks print on top of a foe's own damage bonus, for each Tier. tools/foe_damage.py changes it.
+FOE_BONUS = 2
 # DAMAGE=dice, the default: a Strike rolls 1d6 for every 3 Flame wagered, and each Flame left over adds 1
 # (combat.md, December 2026). DAMAGE=flat goes back to 1 damage for each Flame, with no roll.
 DAMAGE = os.environ.get('DAMAGE', 'dice')

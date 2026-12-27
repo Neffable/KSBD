@@ -1863,7 +1863,7 @@ A foe used to add three times its Tier to every Strike that hit. A Butchers' Gui
 | --- | --- | --- | --- | --- | --- |
 | Target | 95% | 80% | 70% | | |
 | Before: + 3 × Tier damage | 98% | 79% | 66% | 66% | 40% |
-| **Now: 2d6 for every 3 Flame, 1 more Flame** | 99% | 83% | 71% | 57% | 26% |
+| 2d6 for every 3 Flame, 1 more Flame (picked, then [taken back](#same-dice-bonus-damage)) | 99% | 83% | 71% | 57% | 26% |
 | 3 more Flame each turn | 97% | 81% | 65% | 43% | 9% |
 | + 2 × Tier damage, and each hit leaves a status | 99% | 80% | 68% | 56% | 24% |
 | + Tier damage, and big blows readied a turn ahead | 97% | 77% | 71% | 101% | 56% |
@@ -1877,6 +1877,19 @@ A foe used to add three times its Tier to every Strike that hit. A Butchers' Gui
 **After Iron's Armor bonus fell to 1.** The table was measured with Iron's old bonus of 2. With 1, and the reworked Belligerent Knight, parties win 98%, 78% and 65% with the new dice, against 98%, 75% and 62% with the old extra damage. So more dice is still a little easier than before, and Deadly is now 5 points under its target.
 
 `python3 tools/combat-sim/threat.py` runs the options.
+
+### Same dice, bonus damage
+
+Ethan took more dice back the same day: foes shouldn't have a better way to turn Flame into damage than heroes do. So a foe rolls **1d6 for every 3 Flame**, like everyone else, and starts with the Flame it had before. Its Strikes get bonus damage again, **twice its Tier** instead of three times, printed in its stat block.
+
+| Foes, with Iron's Armor bonus at 1 | Standard won | Hard won | Deadly won |
+| --- | --- | --- | --- |
+| Target | 95% | 80% | 70% |
+| + 3 × Tier damage | 98% | 75% | 62% |
+| 2d6 for every 3 Flame, 1 more Flame | 98% | 78% | 65% |
+| **Now: + 2 × Tier damage** | 99% | 82% | 72% |
+
+The number will be set for good once the changes to the Disciplines are done. `python3 tools/foe_damage.py` changes it everywhere at once.
 
 ## Feint takes the Press
 

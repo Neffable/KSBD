@@ -27,10 +27,10 @@ STATS = re.compile(r'Def (\d+), Guard (\d+), To hit \+\d+, Damage \+(\d+), Armor
 
 
 # The blocks print what a foe fights with (foes.md, December 2026): half more HP than the bare engine was
-# tuned on and a quarter more bodies, and they start with 1 more Flame. The bare fights here, and table.py, start
-# from the old numbers. table.py adds the rest back, with +Tier to hit and two dice for every 3 Flame (RULES, foe_*),
-# so old results still compare.
+# tuned on, sim.FOE_BONUS x Tier more damage and a quarter more bodies. The bare fights here, and table.py, start from
+# the old numbers. table.py adds the rest back, with +Tier to hit (RULES, foe_*), so old results still compare.
 def bare(hp): return round(hp / 1.5)
+def bare_edge(edge, T): return edge - sim.FOE_BONUS * T
 def bare_bodies(n): return round(n / 1.25)
 
 
@@ -54,7 +54,7 @@ def load():
             if name and t and s:
                 T = ROMAN[t.group(1) or t.group(2)]
                 foes[name] = dict(T=T, kind=t.group(3), Def=int(s.group(1)), Guard=int(s.group(2)),
-                                  Edge=int(s.group(3)), Armor=int(s.group(4)),
+                                  Edge=bare_edge(int(s.group(3)), T), Armor=int(s.group(4)),
                                   HP=bare(int(s.group(5) or 0)), thr=int(s.group(6) or 0),
                                   bodies=bare_bodies(int(s.group(7) or 0)))
                 name = None

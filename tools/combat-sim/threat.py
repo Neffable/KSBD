@@ -14,8 +14,7 @@ An option is a dict; every number can be a list, one for each Tier:
   windup extra damage on a heavy blow. A foe readies it in place of a Strike, keeping its Flame, and it lands
          on its next turn. A status that isn't Poisoned breaks it
   rider  a status a big foe's (elite, Legend, or anyone with 'all') Strike leaves for a turn when it hits
-'more dice' is the rule now. The foes here start from what they had before it: one die for every 3 Flame and no
-extra Flame at the start.
+The rule now is 'less flat damage'. 'more dice' was the rule for a day (playtest.md, "Same dice, bonus damage").
 Run: python3 tools/combat-sim/threat.py [N] [option name ...]      (300 fights each, about 10 s an option on 4 cores)
 """
 import os
@@ -29,7 +28,8 @@ import table
 
 FLAT = [3, 6, 9, 12, 15]
 OPTIONS = {
-    'flat damage': {},  # the rule before
+    'flat damage': {},  # the rule before: 3 x Tier
+    'less flat damage': dict(flat=[2, 4, 6, 8, 10]),  # the rule now: sim.FOE_BONUS x Tier
     'no extra damage': dict(flat=0),
     # the four that came closest to the same difficulty, one of each kind
     'more dice': dict(flat=0, dice=(2, 6), start=1),
@@ -145,7 +145,7 @@ def one(job):
     foes = one.foes = getattr(one, 'foes', None) or table.load_foes()
     for f in foes.values():
         f['role'] = f['role'] or ''
-    rules = dict(table.RULES, foe_dice=1, foe_start=0)
+    rules = dict(table.RULES, foe_edge_T=0)
     table.HALO_END.clear()
     r = dict(level=level.split()[0], T=T, label=label, party=party, won=0, hp=[], rounds=0, down=0, hits=[], n=Counter())
     for s in range(N):

@@ -11,7 +11,7 @@ See the [compendium index](index.md) for how to read a stat block and for every 
 
 ### Axe Gang
 
-*Tier I mob, brute.* Def 7, Guard 2, To hit +1, Damage +1, Armor 0, threshold 3, 8 bodies, Flame 1.
+*Tier I mob, brute.* Def 7, Guard 2, To hit +1, Damage +3, Armor 0, threshold 3, 8 bodies.
 
 **Attacks.** Hatchets, swung or thrown (Bladed, Thrown).
 
@@ -26,7 +26,7 @@ Lore: [Factions](../../lore/factions.md#guilds-and-orders-from-broken-worlds).
 
 ### Silver Spike rail crew
 
-*Tier I mob, artillery.* Def 7, Guard 2, To hit +1, Damage +1, Armor 0, threshold 3, 6 bodies, Flame 1.
+*Tier I mob, artillery.* Def 7, Guard 2, To hit +1, Damage +3, Armor 0, threshold 3, 6 bodies.
 
 **Attacks.** Crossbows (Bow).
 
@@ -41,7 +41,7 @@ Lore: [Districts of Throne](../../lore/places/districts.md#ashton).
 
 ### Black Cat mercenary
 
-*Tier II standard, defender.* Def 8, Guard 5, To hit +2, Damage +3, Armor 1, HP 18, Flame 2.
+*Tier II standard, defender.* Def 8, Guard 5, To hit +2, Damage +7, Armor 1, HP 18, Flame 1.
 
 **Attacks.** Sword and buckler (Bladed).
 
@@ -56,7 +56,7 @@ Lore: [Districts of Throne](../../lore/places/districts.md#ashton).
 
 ### White Crest clutch
 
-*Tier III mob, defender.* Def 7, Guard 5, To hit +3, Damage +3, Armor 0, threshold 5, 10 bodies, Flame 1.
+*Tier III mob, defender.* Def 7, Guard 5, To hit +3, Damage +9, Armor 0, threshold 5, 10 bodies.
 
 **Attacks.** Their own limbs (Unarmed).
 
@@ -70,7 +70,7 @@ Lore: [Peoples](../../lore/peoples.md#servants-and-their-kin).
 
 ### Skull-elephant
 
-*Tier II standard, brute.* Def 6, Guard 4, To hit +2, Damage +4, Armor 0, HP 27, Flame 2.
+*Tier II standard, brute.* Def 6, Guard 4, To hit +2, Damage +8, Armor 0, HP 27, Flame 1.
 
 **Attacks.** Tusks and feet (Unarmed).
 
@@ -85,7 +85,7 @@ Lore: [Beasts of the Wheel](../../lore/bestiary.md#in-the-comic-and-its-stories)
 
 ### King of the Broken Bridge
 
-*Tier I standard, leader.* Def 8, Guard 3, To hit +1, Damage +2, Armor 0, HP 14, Flame 1.
+*Tier I standard, leader.* Def 8, Guard 3, To hit +1, Damage +4, Armor 0, HP 14, Flame 0.
 
 **Attacks.** A notched old sword (Bladed).
 
@@ -102,7 +102,7 @@ Lore: [Districts of Throne](../../lore/places/districts.md#ashton).
 
 ### Market cutpurses
 
-*Tier I mob, skirmisher.* Def 8, Guard 2, To hit +1, Damage +1, Armor 0, threshold 3, 6 bodies, Flame 1.
+*Tier I mob, skirmisher.* Def 8, Guard 2, To hit +1, Damage +3, Armor 0, threshold 3, 6 bodies.
 
 **Attacks.** Knives (Bladed).
 
@@ -117,7 +117,7 @@ Lore: [Districts of Throne](../../lore/places/districts.md#old-kings-road).
 
 ### City of Knives duelist
 
-*Tier II standard, skirmisher.* Def 10, Guard 4, To hit +2, Damage +3, Armor 0, HP 14, Flame 2.
+*Tier II standard, skirmisher.* Def 10, Guard 4, To hit +2, Damage +7, Armor 0, HP 14, Flame 1.
 
 **Attacks.** The moot's newest blade (Bladed).
 
@@ -135,7 +135,7 @@ Lore: [Districts of Throne](../../lore/places/districts.md#old-kings-road).
 
 ### Bound shades
 
-*Tier I mob, defender.* Def 7, Guard 3, To hit +1, Damage +1, Armor 0, threshold 3, 8 bodies, Flame 1.
+*Tier I mob, defender.* Def 7, Guard 3, To hit +1, Damage +3, Armor 0, threshold 3, 8 bodies.
 
 **Attacks.** Dead hands (Unarmed).
 
@@ -150,7 +150,7 @@ Lore: [Peoples](../../lore/peoples.md#the-dead).
 
 ### Butchers' Guild legion
 
-*Tier II standard, brute.* Def 6, Guard 4, To hit +2, Damage +4, Armor 0, HP 27, Flame 2.
+*Tier II standard, brute.* Def 6, Guard 4, To hit +2, Damage +8, Armor 0, HP 27, Flame 1.
 
 **Attacks.** Cleavers (Bladed).
 
@@ -165,7 +165,7 @@ Lore: [Peoples](../../lore/peoples.md#the-dead).
 
 ### Gossip dog
 
-*Tier I standard, controller.* Def 8, Guard 3, To hit +1, Damage +2, Armor 0, HP 14, Flame 1.
+*Tier I standard, controller.* Def 8, Guard 3, To hit +1, Damage +4, Armor 0, HP 14, Flame 0.
 
 **Attacks.** Teeth (Unarmed).
 
@@ -180,7 +180,7 @@ Lore: [Beasts of the Wheel](../../lore/bestiary.md#from-broken-worlds).
 
 ### Gutternight pushers
 
-*Tier I mob, controller.* Def 7, Guard 2, To hit +1, Damage +1, Armor 0, threshold 3, 6 bodies, Flame 1.
+*Tier I mob, controller.* Def 7, Guard 2, To hit +1, Damage +3, Armor 0, threshold 3, 6 bodies.
 
 **Attacks.** Bottles, thrown from Short (Thrown).
 
@@ -195,7 +195,7 @@ Lore: [Factions](../../lore/factions.md#guilds-and-orders-from-broken-worlds).
 
 ### Hunger Ledger enforcer
 
-*Tier II standard, leader; Guild enforcer template.* Def 8, Guard 4, To hit +2, Damage +3, Armor 0, HP 18, Flame 2.
+*Tier II standard, leader; Guild enforcer template.* Def 8, Guard 4, To hit +2, Damage +7, Armor 0, HP 18, Flame 1.
 
 **Attacks.** A long knife (Bladed).
 
@@ -211,7 +211,7 @@ Lore: [Districts of Throne](../../lore/places/districts.md#the-shades).
 
 ### Canallan
 
-*Tier I standard, brute.* Def 6, Guard 3, To hit +1, Damage +3, Armor 0, HP 21, Flame 1.
+*Tier I standard, brute.* Def 6, Guard 3, To hit +1, Damage +5, Armor 0, HP 21, Flame 0.
 
 **Attacks.** Jaws (Unarmed).
 
@@ -226,7 +226,7 @@ Lore: [Beasts of the Wheel](../../lore/bestiary.md#from-broken-worlds).
 
 ### Flinderfish shoal
 
-*Tier I mob, skirmisher.* Def 8, Guard 2, To hit +1, Damage +1, Armor 0, threshold 3, 9 bodies, Flame 1.
+*Tier I mob, skirmisher.* Def 8, Guard 2, To hit +1, Damage +3, Armor 0, threshold 3, 9 bodies.
 
 **Attacks.** Teeth (Unarmed).
 
@@ -241,7 +241,7 @@ Lore: [Beasts of the Wheel](../../lore/bestiary.md#from-broken-worlds).
 
 ### Rog pack
 
-*Tier I mob, brute.* Def 7, Guard 2, To hit +1, Damage +1, Armor 0, threshold 3, 5 bodies, Flame 1.
+*Tier I mob, brute.* Def 7, Guard 2, To hit +1, Damage +3, Armor 0, threshold 3, 5 bodies.
 
 **Attacks.** Jaws (Unarmed).
 
@@ -258,7 +258,7 @@ Lore: [Beasts of the Wheel](../../lore/bestiary.md#in-the-comic-and-its-stories)
 
 ### Bone worms
 
-*Tier II mob, skirmisher.* Def 8, Guard 3, To hit +2, Damage +2, Armor 0, threshold 4, 8 bodies, Flame 1.
+*Tier II mob, skirmisher.* Def 8, Guard 3, To hit +2, Damage +6, Armor 0, threshold 4, 8 bodies.
 
 **Attacks.** Mandibles (Unarmed).
 
@@ -273,7 +273,7 @@ Lore: [Beasts of the Wheel](../../lore/bestiary.md#from-broken-worlds).
 
 ### Androsphinx gate keeper
 
-*Tier III elite, defender.* Def 8, Guard 7, To hit +3, Damage +4, Armor 2, HP 35, Flame 4.
+*Tier III elite, defender.* Def 8, Guard 7, To hit +3, Damage +10, Armor 2, HP 35, Flame 3.
 
 **Attacks.** Claws (Bladed, Unarmed).
 
@@ -292,7 +292,7 @@ Lore: [Peoples](../../lore/peoples.md#servants-and-their-kin).
 
 ### Penitent labour brigade
 
-*Tier I mob, defender.* Def 7, Guard 3, To hit +1, Damage +1, Armor 0, threshold 3, 10 bodies, Flame 1.
+*Tier I mob, defender.* Def 7, Guard 3, To hit +1, Damage +3, Armor 0, threshold 3, 10 bodies.
 
 **Attacks.** Fists and ill-fitting prosthetics (Unarmed).
 
@@ -307,7 +307,7 @@ Lore: [Districts of Throne](../../lore/places/districts.md#furnace).
 
 ### Halitoad
 
-*Tier II standard, controller.* Def 8, Guard 4, To hit +2, Damage +3, Armor 0, HP 18, Flame 2.
+*Tier II standard, controller.* Def 8, Guard 4, To hit +2, Damage +7, Armor 0, HP 18, Flame 1.
 
 **Attacks.** Its bulk and its vomit (Unarmed).
 
@@ -322,7 +322,7 @@ Lore: [Beasts of the Wheel](../../lore/bestiary.md#from-broken-worlds).
 
 ### The Widow
 
-*Tier III elite, controller.* Def 8, Guard 6, To hit +3, Damage +4, Armor 1, HP 35, Flame 4.
+*Tier III elite, controller.* Def 8, Guard 6, To hit +3, Damage +10, Armor 1, HP 35, Flame 3.
 
 **Attacks.** Fangs and legs (Unarmed).
 
@@ -341,7 +341,7 @@ Lore: [Districts of Throne](../../lore/places/districts.md#furnace).
 
 ### Old Dewclaw
 
-*Tier IV elite, brute.* Def 6, Guard 7, To hit +4, Damage +6, Armor 1, HP 62, Flame 5.
+*Tier IV elite, brute.* Def 6, Guard 7, To hit +4, Damage +14, Armor 1, HP 62, Flame 4.
 
 **Attacks.** The dewclaw (Bladed, Unarmed).
 
@@ -360,7 +360,7 @@ Lore: [Districts of Throne](../../lore/places/districts.md#furnace).
 
 ### The Gossilob
 
-*Tier V Legend, brute.* Def 7, Guard 9, To hit +5, Damage +8, Armor 2, HP 30 × player characters (120 for four), Flame 7.
+*Tier V Legend, brute.* Def 7, Guard 9, To hit +5, Damage +18, Armor 2, HP 30 × player characters (120 for four), Flame 6.
 
 **Attacks.** Its own engulfing bulk (Unarmed).
 
@@ -381,7 +381,7 @@ Lore: [Districts of Throne](../../lore/places/districts.md#furnace).
 
 ### Tarry bird flock
 
-*Tier II mob, artillery.* Def 7, Guard 3, To hit +2, Damage +2, Armor 0, threshold 4, 6 bodies, Flame 1.
+*Tier II mob, artillery.* Def 7, Guard 3, To hit +2, Damage +6, Armor 0, threshold 4, 6 bodies.
 
 **Attacks.** A screech (no tag); at Close, serrated beaks (Unarmed).
 
@@ -396,7 +396,7 @@ Lore: [Beasts of the Wheel](../../lore/bestiary.md#from-broken-worlds).
 
 ### Ssyleth assassin
 
-*Tier II standard, skirmisher.* Def 10, Guard 4, To hit +2, Damage +3, Armor 0, HP 14, Flame 2.
+*Tier II standard, skirmisher.* Def 10, Guard 4, To hit +2, Damage +7, Armor 0, HP 14, Flame 1.
 
 **Attacks.** Thin knives (Bladed).
 
@@ -411,7 +411,7 @@ Lore: [Districts of Throne](../../lore/places/districts.md#spires).
 
 ### Kiine shapeshifter
 
-*Tier III standard, controller.* Def 8, Guard 5, To hit +3, Damage +4, Armor 0, HP 23, Flame 3.
+*Tier III standard, controller.* Def 8, Guard 5, To hit +3, Damage +10, Armor 0, HP 23, Flame 2.
 
 **Attacks.** A hidden knife (Bladed).
 
@@ -426,7 +426,7 @@ Lore: [Districts of Throne](../../lore/places/districts.md#spires).
 
 ### Infinite Mother
 
-*Tier III elite, skirmisher.* Def 10, Guard 6, To hit +3, Damage +4, Armor 1, HP 26, Flame 4.
+*Tier III elite, skirmisher.* Def 10, Guard 6, To hit +3, Damage +10, Armor 1, HP 26, Flame 3.
 
 **Attacks.** Needle limbs (Bladed, Unarmed).
 
@@ -445,7 +445,7 @@ Lore: [Peoples](../../lore/peoples.md#servants-and-their-kin).
 
 ### Night District pit champion
 
-*Tier III standard, brute.* Def 6, Guard 5, To hit +3, Damage +5, Armor 0, HP 35, Flame 3.
+*Tier III standard, brute.* Def 6, Guard 5, To hit +3, Damage +11, Armor 0, HP 35, Flame 2.
 
 **Attacks.** Fists and throws (Unarmed).
 
@@ -460,7 +460,7 @@ Lore: [Districts of Throne](../../lore/places/districts.md#palaces).
 
 ### Mind jacker
 
-*Tier III standard, controller.* Def 8, Guard 5, To hit +3, Damage +4, Armor 0, HP 23, Flame 3.
+*Tier III standard, controller.* Def 8, Guard 5, To hit +3, Damage +10, Armor 0, HP 23, Flame 2.
 
 **Attacks.** Teeth (Unarmed).
 
@@ -475,7 +475,7 @@ Lore: [Beasts of the Wheel](../../lore/bestiary.md#from-broken-worlds).
 
 ### Swallower
 
-*Tier III standard, brute.* Def 6, Guard 5, To hit +3, Damage +5, Armor 0, HP 35, Flame 3.
+*Tier III standard, brute.* Def 6, Guard 5, To hit +3, Damage +11, Armor 0, HP 35, Flame 2.
 
 **Attacks.** Jaws (Unarmed).
 
@@ -490,7 +490,7 @@ Lore: [Beasts of the Wheel](../../lore/bestiary.md#from-broken-worlds).
 
 ### Basilisk of Sanctum
 
-*Tier IV elite, controller.* Def 8, Guard 7, To hit +4, Damage +5, Armor 1, HP 41, Flame 5.
+*Tier IV elite, controller.* Def 8, Guard 7, To hit +4, Damage +13, Armor 1, HP 41, Flame 4.
 
 **Attacks.** Coils and fangs (Unarmed).
 
@@ -509,7 +509,7 @@ Lore: [Districts of Throne](../../lore/places/districts.md#sanctum-in-the-comics
 
 ### Dolo monkeys
 
-*Tier I mob, controller.* Def 7, Guard 2, To hit +1, Damage +1, Armor 0, threshold 3, 8 bodies, Flame 1.
+*Tier I mob, controller.* Def 7, Guard 2, To hit +1, Damage +3, Armor 0, threshold 3, 8 bodies.
 
 **Attacks.** Teeth (Unarmed).
 
