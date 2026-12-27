@@ -1619,6 +1619,7 @@ The same-seat test, over the Hard and Deadly fights with both parties (600 fight
 
 - **No Discipline moves by more than 2 points**, so nothing was made stronger to pay for the new costs. Spending the Flame also raises Halo by 1, which gives some of it back.
 - The mock heroes don't use *Roar*, *Trample*, *Hold the Gate*, *Battering Ram*, *Raining Wine* or *Hidden Reserve*, and they don't have the changed talents of *Flame Lance*, *Shout Down* or *Double*. Those changes aren't in these numbers.
+- *Slip Away* went up by 1 more the same day: it now costs 2 Flame, or 1 with the talent. In the same test (600 fights per encounter), the Shadeside Knife goes from 74% to 72%, still within the 5 points its Path may spread. `TUNE=slip_cost=1/0` goes back.
 - `TUNE=flame_costs=False` before `python3 tools/combat-sim/disciplines.py` goes back to the old talents.
 
 ## Compendium encounters

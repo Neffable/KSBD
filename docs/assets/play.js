@@ -711,7 +711,7 @@
     var out = {}; Object.keys(x).forEach(function (k) { out[k] = k === "name" ? x[k] : plainWords(x[k]); });
     return out;
   }
-  // talents reworded on 27 December 2026 (most gave a little Flame), for builds saved before: what each says now
+  // talents reworded on 27 December 2026 (most gave a little Flame), for builds saved before: every older wording, then what each says now
   var OLD_TALENTS = {
     "Roar": ["Also gain 1 Flame per foe affected (max 3)", "Roar costs no Flame"],
     "Grit Teeth": ["You also gain 1 Flame", "Grit Teeth costs no Flame"],
@@ -727,7 +727,7 @@
     "Still Mind": ["When one of these is negated by Still Mind, gain 1 Flame (once a round)", "Use it twice a round"],
     "Read the Line": ["keep the boon against the target until the end of your next turn", "keep the boon against the target until the end of your next turn. Read the Line doesn't stack"],
     "Through Many": ["Gain 1 Flame if it also hits another foe", "The other foes take 1 more damage"],
-    "Slip Away": ["You also gain 1 Flame", "Slip Away costs no Flame"],
+    "Slip Away": ["You also gain 1 Flame", "Slip Away costs no Flame", "Slip Away costs 1 Flame"],
     "Next Challenger": ["You also gain 1 Flame when you do", "You can move one band toward the new foe at once"],
     "Hidden Reserve": ["If nobody clashes, gain 1 Flame", "If nobody clashes, the Strike gets +1 damage"],
     "Harry": ["If the attack misses, gain 1 Flame", "Harry costs no Flame"],
@@ -740,7 +740,10 @@
     "Double": ["When you Press, gain 1 extra Flame for each double", "A foe that attacks a double is also Dazed"],
     "Pact": ["Calling on it also gives 3 Flame", "Calling on it also ends one status on you"]
   };
-  function talentNow(n, text) { var o = OLD_TALENTS[n]; return o && text.indexOf(o[1]) < 0 ? text.replace(o[0], o[1]) : text; }
+  function talentNow(n, text) {
+    var o = OLD_TALENTS[n], now = o && o[o.length - 1];
+    return o && text.indexOf(now) < 0 ? o.slice(0, -1).reduce(function (s, old) { return s.replace(old, now); }, text) : text;
+  }
   function registerOne(key, c) {
     if (!c || !c.name) return;
     c = Object.assign({}, c);
