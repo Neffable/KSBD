@@ -707,10 +707,11 @@
   }
   // other rules text that has changed since a character was saved (all the Belligerent Knight's, 27 December 2026)
   function rulesNow(s) {
+    // Roar: Talent B now says Short, and the mastery lowers Guard
+    if (/^Every foe within Short gains Hatred of you/.test(s)) s = s.replace("within Short", "at Close").replace(/Allies within Short gain 1 vigor each|Roar reaches foes within Medium/, "Roar reaches foes within Short").replace("Foes of a lower Tier are also Dazed", "Foes affected also have −1 Guard");
     return s.replace(/When a Strike damages you, gain 2 Flame\.( Gain 3 Flame instead, and 1 Halo\.)?|While you're bloodied, your Strikes get \+2 damage\./, "While you're bloodied, your Strikes get +Tier damage.")
       .replace(" The hit still counts for Fed by Wounds, even if you reduce it to nothing.", "")
       .replace("ignoring Guard and Armor. If it defeats them, every foe of a lower Tier is Dazed.", "ignoring Guard and Armor.")
-      .replace("Allies within Short gain 1 vigor each", "Roar reaches foes within Medium")
       // Bloody Charge, both older versions
       .replace(/Rush, then Strike the same foe with \+1 damage\.( The Strike's wager can't exceed your Tier \+ 2, unless you're bloodied\.)?|As one action, Rush one band toward a foe, with no Press, and Strike it\. Before the Strike, .*? deals that much extra\./, "Take damage equal to your Tier, ignoring Armor. Then move up to one band toward a foe and Strike it for that much extra damage.")
       .replace(/The Rush moves one extra band|Move up to two bands toward the foe instead of Rushing, so you aren't Overextended/, "Move up to two bands instead")
@@ -726,9 +727,9 @@
   }
   // talents reworded on 27 December 2026 (most gave a little Flame), for builds saved before: every older wording, then what each says now
   var OLD_TALENTS = {
-    "Roar": ["Also gain 1 Flame per foe affected (max 3)", "Roar costs no Flame"],
+    "Roar": ["Also gain 1 Flame per foe affected (max 3)", "Roar costs no Flame", "Roar costs 1 Flame"],
     "Bloody Charge": ["+2 damage if you're bloodied", "+1 boon on the Strike if you're bloodied"],
-    "Grit Teeth": ["You also gain 1 Flame", "Grit Teeth costs no Flame"],
+    "Grit Teeth": ["You also gain 1 Flame", "Grit Teeth costs no Flame", "Grit Teeth costs 1 Flame"],
     "Blood for Blood": ["You also get +1 damage while bloodied", "You can't be knocked Prone while bloodied"],
     "Belligerent Oath": ["Gain 2 Flame when the named foe falls", "Belligerent Oath costs no Flame"],
     "Shrug It Off": ["Gain 1 Flame each time you use it", "That status can't be put on you again until the end of the next round"],
@@ -1782,11 +1783,14 @@
     }
     return Math.max(0, a);
   }
+  // Roar's mastery: less Guard for as long as that Hatred lasts
+  function hateGuard(t) { return S(t, "Hatred") && t.st.Hatred.guard || 0; }
   function guardOf(t, a) {
     if (S(t, "Exposed")) return 0;
     var g = t.guard - t.pressHits;
     if (a && a.has && a.has.Tenets && t.guilty) g -= 2;
     if (t.side === "foe" && swarmed(t, "swarmGuard")) g -= 1;
+    g -= hateGuard(t);
     return Math.max(0, g);
   }
   // Bladeless Cut, the Art of Cutting's capstone (not the Cutter's Signature): Bladed Strikes
@@ -8495,7 +8499,7 @@
     });
     fr.forEach(function (r) {
       (r.add || []).forEach(function (x) {
-        var g = base.length && out.filter(function (y) { return y.x === (x.x === "foes" ? "foes" : "give"); })[0];
+        var g = base.length && out.filter(function (y) { return y.x === "give"; })[0];
         out.push(Object.assign({}, x, x.r === "same" ? { r: g ? g.r : 0 } : {}));
       });
     });
@@ -9709,7 +9713,10 @@
         else if (x.dmg || x.noInt || x.curse) log("pc", nm(u) + " uses " + esc(name) + ": " + fs.map(nm).join(", ") + ".");
         for (var k = 0; k < fs.length; k++) {
           var f = fs[k];
-          if (x.hatred) { f.hated = u.id; setStatus(f, "Hatred", 1, u); }
+          if (x.hatred) {
+            f.hated = u.id; setStatus(f, "Hatred", 1, u);
+            if (x.hateGuard && S(f, "Hatred") && f.st.Hatred.src === u.id) { f.st.Hatred.guard = x.hateGuard; log("pc", nm(f) + " has −" + x.hateGuard + " Guard while it does (" + esc(name) + ")."); }
+          }
           (x.st || []).forEach(function (st) { setStatus(f, st, st === "Poisoned" ? 99 : x.turns || 1, u); });
           if (x.noInt) f.intReady = false;
           if (x.unhide) showUp(f, " (" + esc(name) + ")");
@@ -12634,6 +12641,7 @@
     if (!u || !u.st[s]) return "";
     var l = statusLink(u, s), when = stWhen(u, s, true);
     return '<div class="kp-tiph"><b>' + esc(s) + "</b></div><p>" + esc(STATUS_YOU[s] || (STATUS[s] || s) + ".") + "</p>" +
+      (s === "Hatred" && hateGuard(u) ? "<p>You also have −" + hateGuard(u) + " Guard.</p>" : "") +
       (l ? "<p>" + esc(l.how === "hates" ? "You hate " : l.how.charAt(0).toUpperCase() + l.how.slice(1) + " ") + "<b>" + esc(l.u.name) + "</b>.</p>" : "") +
       '<p class="kp-stwhen">Lasts ' + esc(when) + ".</p>";
   }
@@ -13256,7 +13264,7 @@
     function way(n, from) { return n < from ? " kp-bad" : n > from ? " kp-up" : ""; }
     return [
       { k: "Defense", s: "Def", n: d, cls: way(d, base), why: "What an attack roll must reach to hit you" + (was.length ? ": " + was.join(", ") : ""), note: cov ? "+" + (cov.grade === "light" ? 1 : 2) + " in cover" : "" },
-      { k: "Guard", s: "Guard", n: g, cls: way(g, u.guard), why: "The least Flame a Strike on you must wager" + (g !== u.guard ? ": base " + u.guard + (S(u, "Exposed") ? ", Exposed" : u.pressHits ? ", Pressed −" + u.pressHits : "") : ""), note: g !== u.guard ? "of " + u.guard : "" },
+      { k: "Guard", s: "Guard", n: g, cls: way(g, u.guard), why: "The least Flame a Strike on you must wager" + (g !== u.guard ? ": base " + u.guard + (S(u, "Exposed") ? ", Exposed" : (u.pressHits ? ", Pressed −" + u.pressHits : "") + (hateGuard(u) ? ", Hatred −" + hateGuard(u) : "")) : ""), note: g !== u.guard ? "of " + u.guard : "" },
       { k: "Armor", s: "Armor", n: a, cls: way(a, u.armor + u.armorBonus), why: "Taken off the damage of each hit on you", note: "" }];
   }
   function toughRow(u) {
@@ -15241,7 +15249,7 @@
     if (u.oath) out += '<div class="kp-scres">' + esc(OATHS[u.oath] + (u.mercy ? " · Mercy: the next heal restores " + u.T + " more" : "")) + "</div>";
     // the numbers that matter in a fight
     var g0 = u.guard, g = guardOf(u, ref), d = defense(u, ref), ar = armorOf(u);
-    var cells = [["Defense", d, d !== u.Def ? "base " + u.Def : ""], ["Guard", g, g !== g0 ? "base " + g0 + (S(u, "Exposed") ? ", Exposed" : u.pressHits ? ", Pressed −" + u.pressHits : "") : ""],
+    var cells = [["Defense", d, d !== u.Def ? "base " + u.Def : ""], ["Guard", g, g !== g0 ? "base " + g0 + (S(u, "Exposed") ? ", Exposed" : (u.pressHits ? ", Pressed −" + u.pressHits : "") + (hateGuard(u) ? ", Hatred −" + hateGuard(u) : "")) : ""],
       ["Damage", signed(u.edge), ""], ["Armor", ar, ""], ["Reach", bandName(reachOf(u)), ""], ["To hit", (u.hit >= 0 ? "+" : "") + (u.hit || 0), ""]];
     if (dark) {
       // what the fight has given away so far; the rest is a question mark

@@ -293,7 +293,7 @@ ATK_OK = {"weight", "fist", "flat", "halo6", "take", "kind", "tp", "n", "close",
           "sprintIn", "farBoon",  # Lunge
           "chargeIn", "bleed",  # Bloody Charge
           "anyDir"}  # Drive the Prey
-FOE_OK = {"x", "r", "st", "push", "pull", "hatred", "dmg", "need", "hazDmg", "noInt", "at", "rng", "pierce", "curse", "hazx2", "opt",
+FOE_OK = {"x", "r", "st", "push", "pull", "hatred", "hateGuard", "dmg", "need", "hazDmg", "noInt", "at", "rng", "pierce", "curse", "hazx2", "opt",
           "turns", "drain", "if", "pre", "law", "learn", "contest", "brk", "term", "out", "sunder", "dust", "cow", "unbind",
           "unhide", "turncoat", "puppet", "clearDebt", "path", "perFoe"}
 COND_OK = {"declared", "bloodied", "tBloodied", "higher", "lower", "mob", "noArmor", "still", "moved2", "concealed",
@@ -760,7 +760,7 @@ ACTIONS = [
     (r"Move (one|two) bands? through darkness and become Concealed",
      lambda m: [dict(x="self", what="move", n=num(m.group(1))), dict(x="self", what="conceal", n=1)]),
     (r"Move to any band you can see, ignoring Withdraw", lambda m: dict(x="self", what="move", n=4, tp=1)),
-    (r"Every foe within (Short|Medium) gains Hatred of you", lambda m: dict(x="foes", r=BAND[m.group(1)], hatred=1)),
+    (r"Every foe (?:at|within) (Close|Short|Medium) gains Hatred of you", lambda m: dict(x="foes", r=BAND[m.group(1)], hatred=1)),
     (r"Push every foe at Close one band", lambda m: dict(x="foes", r=0, push=1)),
     (r"Foes at Close take damage equal to " + VAL, lambda m: dict(x="foes", r=0, dmg=val(m.group(1)))),
     (r"(?:spray your drink in the face of )?a foe (?:at Close|within (Short|Medium))(?:(?: meets the stillness of the Worldstone)?: it's| is| it's) " + STLIST,
@@ -1854,13 +1854,12 @@ def read_talent(name, spec, text):
     if spec["s"] == "story":
         return "story", []
     me_ = r"(?:It|The (?:Strike|Wave)|" + re.escape(name) + ")"
-    m = re.fullmatch(me_ + r" costs (\d) Flame", s)
+    m = re.fullmatch(me_ + r" costs (\d|no) Flame", s)
     if m:
-        return "full", [dict(x="cost", to=name, set=int(m.group(1)))]
-    if re.fullmatch(me_ + r" costs no Flame", s):
+        n = 0 if m.group(1) == "no" else int(m.group(1))
         if any(x["x"] == "int" for x in spec.get("fx") or []):
-            return "full", [dict(x="irider", to=name, set={"cost": 0})]
-        return "full", [dict(x="cost", to=name, set=0)]
+            return "full", [dict(x="irider", to=name, set={"cost": n})]
+        return "full", [dict(x="cost", to=name, set=n)]
     m = re.fullmatch(me_ + r" reaches (?:allies within )?" + BANDS, s)
     if m:
         n, fx = BAND[m.group(1)], spec.get("fx") or []
