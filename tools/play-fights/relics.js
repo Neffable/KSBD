@@ -15,14 +15,14 @@ function tests({ X, mk, diff }) {
 
   // ---- Disciplines: Knight of Blood
   const charge = async (o, hp, wager) => { const c = mk(Object.assign({ lo: ['Bloody Charge'], at: 1, F: 8 }, o)); c.u.once.scar = true; c.u.vig = 0; c.u.armor = 5; if (hp) c.u.HP = hp; c.h0 = c.u.HP; c.hit(); c.why = await c.run('Bloody Charge', wager ? { wager } : {}); return c; };
-  T['Bloody Charge: in, no Press, the Tier in damage to both'] = async () => {
+  T['Bloody Charge: in, no Press or Rush, the Tier in damage to both'] = async () => {
     const c = await charge({}, 0, 4), p = mk({ F: 8 }), h = p.f.HP; p.hit(); await p.strike(4);
     const r = [c.why, c.X.band(c.u, c.f), c.has('Guard is now'), c.u.F, c.h0 - c.u.HP, (200 - c.f.HP) - (h - p.f.HP), !!c.S(c.u, 'Overextended'), !!c.G.turn.pressed, !!c.G.turn.moved, c.G.turn.acts];
-    return JSON.stringify(r) === JSON.stringify(['', 0, false, 4, 2, 2, true, false, false, 1]) || r;
+    return JSON.stringify(r) === JSON.stringify(['', 0, false, 4, 2, 2, false, false, false, 1]) || r;
   };
-  T['Bloody Charge: two bands with the talent, not Overextended'] = async () => {
-    const A = "Move up to two bands toward the foe instead of Rushing, so you aren't Overextended", far = await charge({ at: 2 }), c = await charge({ at: 2, tal: { 'Bloody Charge': [A] } });
-    const r = [!!far.why, c.why, c.X.band(c.u, c.f), !!c.S(c.u, 'Overextended'), c.h0 - c.u.HP]; return '' + r === 'true,,0,false,2' || r;
+  T['Bloody Charge: two bands with the talent, or none at Close'] = async () => {
+    const A = "Move up to two bands instead", close = await charge({ at: 0 }), far = await charge({ at: 2 }), c = await charge({ at: 2, tal: { 'Bloody Charge': [A] } });
+    const r = [!!far.why, c.why, c.X.band(c.u, c.f), close.why, close.f.HP < 200, c.h0 - c.u.HP]; return '' + r === 'true,,0,,true,2' || r;
   };
   T['Bloody Charge: the damage comes first, so it can make you bloodied for the Strike'] = async () => {
     const at = async (hp, disc) => { const c = await charge({ disc }, hp, 4); return 200 - c.f.HP; }, half = Math.floor(mk({}).u.maxHP / 2), K = 'Belligerent Knight';
@@ -66,13 +66,14 @@ function tests({ X, mk, diff }) {
     localStorage[R] = JSON.stringify({ old: { name: 'Old', path: 'Iron', pathArmor: 1, disc: 'Belligerent Knight', tier: 2, Def: 8, HP: 16, armor: 0, guard: 3, edge: 1, form: '', abil: ['Grit Teeth'], loadout: [],
       sig: 'Heaven-Reaching Blow', sigSlot: 'Strike', sigText: 'Strike any foe in sight, ignoring Guard and Armor. If it defeats them, every foe of a lower Tier is Dazed.',
       plan: { actions: [], watch: [{ name: 'Grit Teeth', text: 'When hit, reduce the damage by your Tier + 2. The hit still counts for Fed by Wounds, even if you reduce it to nothing. You also clear one status from yourself.' }], always: [{ name: 'Fed by Wounds', text: 'When a Strike damages you, gain 2 Flame. Gain 3 Flame instead, and 1 Halo.' }, { name: 'Fed by Wounds', text: "While you're bloodied, your Strikes get +2 damage." }].concat(
-        ['', ' Talent: Foes must spend 2 actions to Withdraw from you.', ' Talent: Your free move covers two bands when it takes you toward a foe.'].map(x => ({ name: 'Headlong', text: 'Withdraw never costs you an action.' + x })), { name: 'Bloody Charge', text: "Rush, then Strike the same foe with +1 damage. The Strike's wager can't exceed your Tier + 2, unless you're bloodied. Talents: The Rush moves one extra band; +1 boon on the Strike if you're bloodied." }, { name: 'Roar', text: 'Every foe within Short gains Hatred of you. Talent: Allies within Short gain 1 vigor each.' }) } } });
+        ['', ' Talent: Foes must spend 2 actions to Withdraw from you.', ' Talent: Your free move covers two bands when it takes you toward a foe.'].map(x => ({ name: 'Headlong', text: 'Withdraw never costs you an action.' + x })), { name: 'Bloody Charge', text: "As one action, Rush one band toward a foe, with no Press, and Strike it. Before the Strike, you take damage equal to your Tier (Armor doesn't reduce it), and the Strike deals that much extra. Talent: Move up to two bands toward the foe instead of Rushing, so you aren't Overextended." }, { name: 'Bloody Charge', text: "Rush, then Strike the same foe with +1 damage. The Strike's wager can't exceed your Tier + 2, unless you're bloodied. Talents: The Rush moves one extra band; +1 boon on the Strike if you're bloodied." }, { name: 'Roar', text: 'Every foe within Short gains Hatred of you. Talent: Allies within Short gain 1 vigor each.' }) } } });
     try {
       K.setup({ party: { 'c:old': 'ai' }, enc: 'bridge', ask: false, speed: 0, tier: 0 });
       const h = K.heroes['c:old'], got = [h.sigText, h.plan.watch[0].text, h.plan.always[0].text].concat(h.plan.always.slice(1).map(x => x.text));
       return JSON.stringify(got) === JSON.stringify(['Strike any foe in sight, ignoring Guard and Armor.', 'When hit, reduce the damage by your Tier + 2. You also clear one status from yourself.', "While you're bloodied, your Strikes get +Tier damage.", "While you're bloodied, your Strikes get +Tier damage.",
         'Foes must spend 2 actions to Withdraw from you.', 'Foes must spend 2 actions to Withdraw from you. Talent: Withdraw never costs you an action.', 'Foes must spend 2 actions to Withdraw from you. Talent: Your free move covers two bands when it takes you toward a foe.',
-        "As one action, Rush one band toward a foe, with no Press, and Strike it. Before the Strike, you take damage equal to your Tier (Armor doesn't reduce it), and the Strike deals that much extra. Talents: Move up to two bands toward the foe instead of Rushing, so you aren't Overextended; +1 boon on the Strike if you're bloodied.",
+        "Take damage equal to your Tier, ignoring Armor. Then move up to one band toward a foe and Strike it for that much extra damage. Talent: Move up to two bands instead.",
+        "Take damage equal to your Tier, ignoring Armor. Then move up to one band toward a foe and Strike it for that much extra damage. Talents: Move up to two bands instead; +1 boon on the Strike if you're bloodied.",
         'Every foe within Short gains Hatred of you. Talent: Roar reaches foes within Medium.']) || got;
     } finally { if (was === undefined) delete localStorage[R]; else localStorage[R] = was; }
   };

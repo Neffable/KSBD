@@ -127,7 +127,7 @@ TUNE = dict(
     jugg_push_always=False,    # tried: Unstoppable pushes whenever the Juggernaut can't Strike that foe
     edge_review=True,          # the December 2026 review of the four Edge Disciplines (before: False, the old text)
     knight='bloodied',         # the Belligerent Knight: +Tier damage on Strikes while 'bloodied', no rung 2 or 3 upgrade (before: 'flame', 2 Flame a hit, then 3 and 1 Halo)
-    charge='blood',            # Bloody Charge: a Rush with no Press and a Strike, for the Tier in damage to the Knight and the foe (before: 'rush', a Rush, its Press and a capped Strike)
+    charge='blood',            # Bloody Charge: move a band and Strike, for the Tier in damage to the Knight and the foe (before: 'rush', a Rush, its Press and a capped Strike)
     iron_review=True,          # the same review of the four Iron Disciplines (before: False, the old text)
     breath_review=True,        # the same review of the four Breath Disciplines (before: False, the old text)
     palm=True,                 # Medicine Palm rebuilt around the doctor's oath, December 2026 (before: False, the old text)
@@ -3574,12 +3574,12 @@ class Fight:
             if band(u, t) > max(u.reach, 0) and not u.S('Immobile'):
                 cap = u.T + 2 if TUNE['iron_review'] and not u.bloodied() else 99  # the most Bloody Charge can wager
                 if TUNE['charge'] == 'blood' and 'Bloody Charge' in u.loadout and guard(t) <= u.F and u.F >= 1 \
-                        and not struck and band(u, t) == 1 and u.HP + u.vig - u.T > max(u.T, u.maxHP / 4):
-                    self.move_toward(u, t)
+                        and not struck and (band(u, t) == 1 or band(u, t) <= 0 and (pressed or acts < 2)) and u.HP + u.vig - u.T > max(u.T, u.maxHP / 4):
                     use(u, 'Bloody Charge')
                     self.L(f'    {u.name} uses Bloody Charge.')
-                    u.def_until_turn -= 2  # Overextended
                     self.damage(u, u.T, None)
+                    if band(u, t) == 1:
+                        self.move_toward(u, t)
                     struck = True
                     acts -= 1
                     self.strike(u, t, edge=u.T, label='Bloody Charge', boons=1 if u.bloodied() else 0, declare=self.should_declare(u, t))
