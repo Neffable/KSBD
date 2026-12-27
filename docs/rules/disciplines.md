@@ -200,7 +200,7 @@ A counter-fighter.
 
 A trapper who hunts with a beast.
 
-- **Core trait, *Your Beast***: Your beast has its own place on the map, and no HP. Once a turn, it can move up to two bands for free. *Beast Press* (action, once a turn): your beast Presses a foe at Close to it. *Beast Strike* (action, once a turn): your beast Strikes a foe at Close to it, and you can't wager more than your Tier + 2.
+- **Core trait, *Your Beast***: Your beast has its own place on the map, and no HP. Once a turn, it can move one band for free. *Beast Press* (action, once a turn): your beast Presses a foe at Close to it. *Beast Strike* (action, once a turn): your beast Strikes a foe at Close to it, and you can't wager more than your Tier + 2.
 - **Halo active, *Who Hunts Who?***: Foes at Close to your beast take a curse on Strikes against you.
 - **Signature, *Nowhere Left*** · Action: Until the end of your next turn, one foe at Close to your beast is Immobile and can't use interrupts.
 
@@ -212,7 +212,7 @@ A trapper who hunts with a beast.
 | **Pack Tactics** | Passive (from rung 2) | Your own Strikes get +1 damage against foes at Close to your beast. | Those Strikes also get +1 to hit | You get +1 Defense against those foes | +2 damage instead |
 | **Snarl** | Passive (from rung 2) | A foe your beast Presses takes a curse on its next attack. | Your beast's Press lowers Guard by 1 more | The foe also can't use interrupts for the rest of the turn | Your beast can Press two foes at Close to it |
 | **Bring It Down** | Gambit (2 Flame) | Your beast drags a foe at Close to it to the ground. It's knocked Prone. | It's also Exposed | Bring It Down costs 1 Flame | It's also Immobile until the end of its next turn |
-| **Go for the Throat** | Passive | *Beast Strikes* get +1 boon against Immobile foes. | *Beast Strikes* get +1 damage | When a *Beast Strike* drops a foe, your beast can move two bands again | Once a round, when a foe at Close to your beast is caught in one of your traps, your beast can Strike it at once. You still pay the wager |
+| **Go for the Throat** | Passive | *Beast Strikes* get +1 boon against Immobile foes. | *Beast Strikes* get +1 damage | When a *Beast Strike* drops a foe, your beast can move again | Once a round, when a foe at Close to your beast is caught in one of your traps, your beast can Strike it at once. You still pay the wager |
 | **Harry** | Interrupt (1 Flame) | When a foe at Close to your beast attacks an ally, your beast gets in the way and the attack takes a curse. | Harry costs no Flame | The attack takes two curses instead of one | Once a round, it doesn't use your interrupt |
 
 ## Breath

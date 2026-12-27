@@ -1251,7 +1251,7 @@ TALENTS = {
         "If the foe lands in one of your traps, the trap isn't used up": [tag("driveTrap")]},
     "Go for the Throat": {
         "Beast Strikes get +1 damage": [P("edge", n=1, on="strike", **iff("petStrike"))],
-        "When a Beast Strike drops a foe, your beast can move two bands again": [tag("petAgain")],
+        "When a Beast Strike drops a foe, your beast can move again": [tag("petAgain")],
         "Once a round, when a foe at Close to your beast is caught in one of your traps, your beast can Strike it at once": [tag("trapBite")],
         "You still pay the wager": NOTE},
     "Pack Tactics": {

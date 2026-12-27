@@ -190,10 +190,11 @@ TUNE = dict(
     quarry='guard',            # the Hunter's core trait: their Quarry's Guard counts as 2 lower against their Strikes (before: '', a Shadow School instead)
     hunter_sig='nowhere',      # the Hunter's Signature: Nowhere Left, the Quarry is Immobile and can't interrupt (before: 'empty', The Empty One Watches)
     bring_down='open',         # policy: when the beast knocks a foe Prone ('open': Talent A, for allies short of its Guard; 'close': an attacker can use it from Close; 'any'; '': never)
-    beast='map',               # the Hunter's beast has a place of its own, moves two bands a turn and Strikes at Close to it, and their abilities work there; there is no Quarry (before: True, on the Quarry wherever it is; False, Pack instead)
+    beast='map',               # the Hunter's beast has a place of its own, moves beast_move bands a turn and Strikes at Close to it, and their abilities work there; there is no Quarry (before: True, on the Quarry wherever it is; False, Pack instead)
     traps=True,                # the Hunter's trap abilities, and Go for the Throat, in place of Unseen Blade and Hunter's Patience (before: False)
     trap_dmg='none',           # a Hunter's trap only holds, and Talent A sets two at once (before: 'tier', twice their Tier, three times with Talent A; 'edge', their damage bonus)
     deadly=True,               # Deadly Trap, a trap that hurts, in place of Prepared Ground (before: False)
+    beast_move=1,              # how many bands the beast moves a turn (before: 2)
     beast_press='action',      # a Beast Press costs an action, once a turn, apart from the Hunter's own (tried: 'free'; '': never)
     beast_cap=2,               # the most a Beast Strike can wager: Tier + this
     beast_first=True,          # policy: with Snarl, the beast's Press in place of the Hunter's own
@@ -3850,9 +3851,10 @@ class Fight:
             u.hold_pref = None
 
     def send_beast(self, u, t):
-        """The beast runs up to two bands, toward the foe its Hunter is after."""
+        """The beast runs a band, toward the foe its Hunter is after."""
         u.pet = u.pos if u.pet is None else u.pet
-        u.pet += max(-2, min(2, t.pos - u.pet))
+        n = int(TUNE['beast_move'])
+        u.pet += max(-n, min(n, t.pos - u.pet))
 
     def beast_press(self, u, t):
         """Beast Press: a Press from where the beast stands."""
