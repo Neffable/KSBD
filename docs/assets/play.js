@@ -707,6 +707,7 @@
   }
   // other rules text that has changed since a character was saved (all the Belligerent Knight's, 27 December 2026)
   function rulesNow(s) {
+    s = s.replace("You also get +1 Defense while bloodied", "You also get +1 Guard while bloodied"); // Blood for Blood, Talent A
     // Roar: Talent B now says Short, and the mastery lowers Guard
     if (/^Every foe within Short gains Hatred of you/.test(s)) s = s.replace("within Short", "at Close").replace(/Allies within Short gain 1 vigor each|Roar reaches foes within Medium/, "Roar reaches foes within Short").replace("Foes of a lower Tier are also Dazed", "Foes affected also have −1 Guard");
     return s.replace(/When a Strike damages you, gain 2 Flame\.( Gain 3 Flame instead, and 1 Halo\.)?|While you're bloodied, your Strikes get \+2 damage\./, "While you're bloodied, your Strikes get +Tier damage.")
@@ -730,7 +731,7 @@
     "Roar": ["Also gain 1 Flame per foe affected (max 3)", "Roar costs no Flame", "Roar costs 1 Flame"],
     "Bloody Charge": ["+2 damage if you're bloodied", "+1 boon on the Strike if you're bloodied"],
     "Grit Teeth": ["You also gain 1 Flame", "Grit Teeth costs no Flame", "Grit Teeth costs 1 Flame"],
-    "Blood for Blood": ["You also get +1 damage while bloodied", "You can't be knocked Prone while bloodied"],
+    "Blood for Blood": ["You also get +1 damage while bloodied", "You can't be knocked Prone while bloodied", "You can't be Prone while bloodied"],
     "Belligerent Oath": ["Gain 2 Flame when the named foe falls", "Belligerent Oath costs no Flame"],
     "Shrug It Off": ["Gain 1 Flame each time you use it", "That status can't be put on you again until the end of the next round"],
     "Plant the Staff": ["Gain 2 Flame when you use it", "Plant the Staff costs no Flame"],
@@ -1785,12 +1786,20 @@
   }
   // Roar's mastery: less Guard for as long as that Hatred lasts
   function hateGuard(t) { return S(t, "Hatred") && t.st.Hatred.guard || 0; }
+  // Guard an ability gives for a while (Blood for Blood)
+  function guardUp(t) { return t.gp ? gsum(t, "guard", null, null, {}).n : 0; }
+  // what has changed a Guard, for its card
+  function guardWhy(t) {
+    if (S(t, "Exposed")) return ", Exposed";
+    var up = t.gp ? gsum(t, "guard", null, null, {}) : { n: 0 };
+    return (up.n ? ", " + up.why.join(", ") + " +" + up.n : "") + (t.pressHits ? ", Pressed −" + t.pressHits : "") + (hateGuard(t) ? ", Hatred −" + hateGuard(t) : "");
+  }
   function guardOf(t, a) {
     if (S(t, "Exposed")) return 0;
     var g = t.guard - t.pressHits;
     if (a && a.has && a.has.Tenets && t.guilty) g -= 2;
     if (t.side === "foe" && swarmed(t, "swarmGuard")) g -= 1;
-    g -= hateGuard(t);
+    g += guardUp(t) - hateGuard(t);
     return Math.max(0, g);
   }
   // Bladeless Cut, the Art of Cutting's capstone (not the Cutter's Signature): Bladed Strikes
@@ -2228,6 +2237,7 @@
     if (t.HP <= 0 && t.hold1) { log("pc", nm(t) + " stays up at 1 HP (" + esc(t.hold1) + ")."); t.HP = 1; t.hold1 = null; }
     if (!wasBloodied && bloodied(t) && t.HP > 0) {
       log("info", nm(t) + " is bloodied.");
+      if (S(t, "Prone") && t.gp && gmatch(t, "immune", null, null, {}).some(function (c) { return c.aura === undefined && c.st.indexOf("Prone") >= 0; })) { clearStatus(t, "Prone"); log("pc", nm(t) + " can't be Prone any more, and gets up."); }
       if (t.def && t.def.fx) foeBloody(t, src);
       if (t.gp && !t.gBlood) { t.gBlood = true; gtrig(t, "bloodied", src, {}); }
       if (src && src.side !== t.side) (src.felled = src.felled || {})[t.id] = 1;
@@ -13264,7 +13274,7 @@
     function way(n, from) { return n < from ? " kp-bad" : n > from ? " kp-up" : ""; }
     return [
       { k: "Defense", s: "Def", n: d, cls: way(d, base), why: "What an attack roll must reach to hit you" + (was.length ? ": " + was.join(", ") : ""), note: cov ? "+" + (cov.grade === "light" ? 1 : 2) + " in cover" : "" },
-      { k: "Guard", s: "Guard", n: g, cls: way(g, u.guard), why: "The least Flame a Strike on you must wager" + (g !== u.guard ? ": base " + u.guard + (S(u, "Exposed") ? ", Exposed" : (u.pressHits ? ", Pressed −" + u.pressHits : "") + (hateGuard(u) ? ", Hatred −" + hateGuard(u) : "")) : ""), note: g !== u.guard ? "of " + u.guard : "" },
+      { k: "Guard", s: "Guard", n: g, cls: way(g, u.guard), why: "The least Flame a Strike on you must wager" + (g !== u.guard ? ": base " + u.guard + guardWhy(u) : ""), note: g !== u.guard ? "of " + u.guard : "" },
       { k: "Armor", s: "Armor", n: a, cls: way(a, u.armor + u.armorBonus), why: "Taken off the damage of each hit on you", note: "" }];
   }
   function toughRow(u) {
@@ -15249,7 +15259,7 @@
     if (u.oath) out += '<div class="kp-scres">' + esc(OATHS[u.oath] + (u.mercy ? " · Mercy: the next heal restores " + u.T + " more" : "")) + "</div>";
     // the numbers that matter in a fight
     var g0 = u.guard, g = guardOf(u, ref), d = defense(u, ref), ar = armorOf(u);
-    var cells = [["Defense", d, d !== u.Def ? "base " + u.Def : ""], ["Guard", g, g !== g0 ? "base " + g0 + (S(u, "Exposed") ? ", Exposed" : (u.pressHits ? ", Pressed −" + u.pressHits : "") + (hateGuard(u) ? ", Hatred −" + hateGuard(u) : "")) : ""],
+    var cells = [["Defense", d, d !== u.Def ? "base " + u.Def : ""], ["Guard", g, g !== g0 ? "base " + g0 + guardWhy(u) : ""],
       ["Damage", signed(u.edge), ""], ["Armor", ar, ""], ["Reach", bandName(reachOf(u)), ""], ["To hit", (u.hit >= 0 ? "+" : "") + (u.hit || 0), ""]];
     if (dark) {
       // what the fight has given away so far; the rest is a question mark

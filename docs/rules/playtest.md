@@ -1906,7 +1906,8 @@ A Feint used to take your Strike for the turn, so on your own you could open a f
 | *Fed by Wounds* | 2 Flame when a Strike damages you, 3 Flame and 1 Halo from rung 2 | +Tier damage on your Strikes while you're bloodied |
 | *Battle Trance* | +2 damage, then +3 from rung 3 and +1 more with a Wound | +2 damage, at every Tier |
 | *Heaven-Reaching Blow* | Dazed every foe of a lower Tier if it defeated its target | Only the Strike |
-| *Blood for Blood*, talent B | +1 damage while bloodied | You can't be knocked Prone while bloodied |
+| *Blood for Blood*, talent A | +1 Defense while bloodied | +1 Guard while bloodied |
+| *Blood for Blood*, talent B | +1 damage while bloodied | You can't be Prone while bloodied |
 | *Bloody Charge* | Rush, then Strike the same foe with +1 damage, wagering your Tier + 2 at most unless bloodied | Take your Tier in damage, then move up to one band and Strike for that much extra |
 | *Bloody Charge*, talent A | The Rush moves one extra band | Move up to two bands |
 | *Bloody Charge*, talent B | +2 damage if you're bloodied | +1 boon on the Strike if you're bloodied |

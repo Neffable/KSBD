@@ -374,7 +374,7 @@ class U:
             d += 2
         if self.has('Read the Weave'):
             d += 1
-        if self.has('Blood for Blood A') and self.bloodied():
+        if self.has('Blood for Blood A') and self.bloodied() and TUNE['knight'] == 'flame':
             d += 1
         if self.quickened:
             d += 1
@@ -1272,6 +1272,8 @@ class Fight:
             g = max(g, min(t.G, t.T if fl == 'tier' else fl))
         if t.mob:
             g = t.G
+        if t.has('Blood for Blood A') and t.bloodied() and TUNE['knight'] != 'flame':
+            g += 1
         if a.has('Tenets') and t.guilty:
             g -= 2
         if TUNE['quarry'] == 'guard' and TUNE['beast'] != 'map' and a.disc == 'The Hunter' and a.quarry is t:
@@ -1377,6 +1379,8 @@ class Fight:
                 self.L(f'      {s} soaked by vigor.')
         was_bloodied = t.bloodied()
         t.HP -= d
+        if t.has('Blood for Blood B') and t.bloodied() and TUNE['knight'] == 'bloodied':
+            t.st.pop('Prone', None)
         self.L(f'      {t.name} takes {d} ({max(0, t.HP)}/{t.maxHP} HP).')
         if t.HP <= 0:
             if t.side == 'pc' and not t.scar and self.R['scar']:
