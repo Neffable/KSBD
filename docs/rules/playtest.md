@@ -1150,6 +1150,8 @@ Ethan asked for simpler Paths (December 2026): each gives its Defense, HP, one s
 | Edge | Damage +1 | *Finishing Blow*, with an effect for each Discipline, and 1 more Flame from Pressing a bloodied foe | 1 Flame when a foe's Strike misses you |
 | Breath | Guard +1 (it had none) | *Kindle*, with a rider for each Discipline | 1 Flame when a foe Presses you |
 
+Iron's Armor has since gone from 2 to 1 (Ethan, December 2026). Every result on this page is from before that.
+
 *Kindle* is now a trait of the Halo-Bearer, *Finishing Blow* a trait of the Shadeside Knife, and the Juggernaut's Flame from a Rush or a collision is part of *Unstoppable*. The other nine riders are gone.
 
 **Parties win a little more, and Breath is the reason.** Full rules, every Hard and Deadly encounter, 300 fights each (120 for four Breath characters). The first row already has the new Iron and Edge.
@@ -1461,7 +1463,7 @@ Party win rate with each Discipline in the Edge seat, both parties averaged (600
 
 The same review for the four Iron Disciplines:
 
-- **Belligerent Knight.** *Battle Trance* at rung 3 gives +1 more damage while you carry a Wound, in place of ignoring a penalty that doesn't exist. *Bloody Charge* can't wager more than your Tier + 2 unless you're bloodied. *Grit Teeth* takes off your Tier + 2, or half the hit with its mastery.
+- **Belligerent Knight.** *Battle Trance* at rung 3 gives +1 more damage while you carry a Wound, in place of ignoring a penalty that doesn't exist. *Bloody Charge* can't wager more than your Tier + 2 unless you're bloodied. *Grit Teeth* takes off your Tier + 2, or half the hit with its mastery. (*Battle Trance* has had no rung 3 since late December 2026. See [below](#the-belligerent-knight-without-flame).)
 - **Wall of Throne.** A foe that attacks an ally at Close to you is Guilty. *Oath of Service* works without *Plant the Staff*. *Shield Wall* gives +2 Defense, as *Guard Up* does. The Ultimate's pillar can be forced for 3 Flame.
 - **Juggernaut.** *Brace* also answers a foe that moves to Close. *Trample* covers two bands for your Tier + 1. One talent each of *Momentum* and *Iron Hide* is no longer a trap.
 - **The Boss.** A second Lieutenant takes one turn a round. *Turf* is a zone you claim as the fight starts. *Rally*'s mastery works without a Lieutenant. The Signature needs a lackey standing.
@@ -1893,9 +1895,27 @@ A Feint used to take your Strike for the turn, so on your own you could open a f
 
 `TUNE=feint=strike,exposed=turn` in `table.py` plays the old rule, and `feint_when` picks when heroes Feint.
 
+## The Belligerent Knight without Flame
+
+*Fed by Wounds* used to give 2 Flame each time a Strike damaged the Knight, on top of *Heroics*, then 3 Flame and 1 Halo from Tier II. Ethan changed it (December 2026) so there is no Flame to track:
+
+| Part | Before | Now |
+| --- | --- | --- |
+| *Fed by Wounds* | 2 Flame when a Strike damages you, 3 Flame and 1 Halo from rung 2 | +2 damage on your Strikes while you're bloodied, at every Tier |
+| *Battle Trance* | +2 damage, then +3 from rung 3 and +1 more with a Wound | +2 damage, at every Tier |
+| *Heaven-Reaching Blow* | Dazed every foe of a lower Tier if it defeated its target | Only the Strike |
+| *Blood for Blood*, talent B | +1 damage while bloodied | You can't be knocked Prone while bloodied |
+| *Bloody Charge*, talent B | +2 damage if you're bloodied | +1 boon on the Strike if you're bloodied |
+| *Roar*, talent B | Allies within Short gain 1 vigor each | It reaches foes within Medium |
+| *Headlong* | Withdraw never costs you an action. Talent A: foes must spend 2 actions to Withdraw from you | The two have changed places |
+
+The win rates haven't been measured yet, because more changes are coming. Every result on this page with a Belligerent Knight in the party is from before this. `TUNE=knight=flame` in `table.py` plays the old rules.
+
 ## Still to test
 
+- Iron's Armor of 1 instead of 2: the win rates, and the gaps between Paths and between Iron's four Disciplines.
 - Done: a simulation round with real parties, their abilities, Declare, Halo, Signatures, clashes, interrupts and foe moves. See [Simulated playtest](simulated-playtest.md), with battle logs and a count of choices per turn.
 - Whether Edge characters' high Defense and low HP make them too safe or too fragile once foes use gambits.
 - Tier V Hard fights trend a little harder than Tier I. Watch this at the table.
 - Every number here should be checked again after real play.
+- The Belligerent Knight's new *Fed by Wounds*: does the Knight fall behind before they're bloodied?

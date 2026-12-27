@@ -32,6 +32,15 @@ function tests({ K, X, mk }) {
     };
     try { return eq([f('Breath'), f('Breath', 1), f('Iron')], [[4, 4, 3], [3, 3, 2], [3, 3, 2]]); } finally { if (was === undefined) delete localStorage[R]; else localStorage[R] = was; }
   };
+  // and numbers saved when Iron gave 2 Armor lose 1, in every Form and in none, and only once
+  T['An Iron character saved before the change has 1 less Armor'] = async () => {
+    const R = 'ksbd-play-roster-v1', was = localStorage[R], f = (path, pathArmor) => {
+      localStorage[R] = JSON.stringify({ old: { name: 'Old', path, disc: 'Juggernaut', tier: 1, Def: 6, HP: 20, armor: 4, guard: 3, edge: 1, pathGuard: 1, pathArmor, form: 'A', alts: [{ form: 'A', armor: 4 }, { form: 'B', armor: 3 }], none: { armor: 2 }, sig: 'x', abil: [] } });
+      for (let i = 0; i < 2; i++) K.setup({ party: { 'c:old': 'ai' }, enc: 'bridge', ask: false, speed: 0, tier: 0 });
+      const u = K.state().units.find(x => x.key === 'c:old'), h = K.heroes['c:old']; return [u.armor].concat(h.alts.map(x => x.armor), h.none.armor);
+    };
+    try { return eq([f('Iron'), f('Iron', 1), f('Edge')], [[3, 3, 2, 1], [4, 4, 3, 2], [4, 4, 3, 2]]); } finally { if (was === undefined) delete localStorage[R]; else localStorage[R] = was; }
+  };
   T['A mob loses a body to the first Press each round'] = async () => { const c = mk({ F: 0, foe: 'axe' }), n = c.f.bodies, out = []; for (let i = 0; i < 3; i++) { if (i === 2) c.G.round++; await X.press(c.u, c.f); out.push(n - c.f.bodies); } return eq(out, [1, 1, 2]); };
   T['Weapon sizes: to hit, damage, and no Defense lost'] = async () => { const z = JSON.parse(document.getElementById('ksbd-play-items').textContent).sizes; return eq(z.map(s => [s.name, s.hit, s.edge]), [['Light', 2, 0], ['Medium', 1, 1], ['Heavy', 0, 2]]); };
   T['Worn armour adds to Armor, with no limit'] = async () => { const z = JSON.parse(document.getElementById('ksbd-play-items').textContent).armour, f = n => { const c = mk({}); c.u.armor = n; return X.armorOf(c.u); }; return eq([z.map(a => [a.name, a.armor]), f(4), f(6)], [[['None', 0], ['Light', 1], ['Heavy', 2]], 4, 6]); };

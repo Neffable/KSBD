@@ -14,7 +14,7 @@ A character has seven layers. Each is simple on its own, and the depth comes fro
 
     | Path | Role | Base Def / HP, benefit | Path mechanic |
     | --- | --- | --- | --- |
-    | **Iron** | Knight, juggernaut, line-holder | 6 / 16, Armor 2 | *Heroics*: once a round, when a foe's Strike hits you, gain 1 Flame |
+    | **Iron** | Knight, juggernaut, line-holder | 6 / 16, Armor +1 | *Heroics*: once a round, when a foe's Strike hits you, gain 1 Flame |
     | **Edge** | Duellist, cutter, assassin | 10 / 10, Damage +1 | *Opening*: once a round, when a foe you can see misses an attack against anyone, gain 1 Flame |
     | **Breath** | Atum cultivator, Atru priest, healer | 8 / 12, Guard +1 | *Steady Breath*: once a round, when a foe Presses you, gain 1 Flame |
     | **Art** | Sorcerer of the White, Red or Red-White Art | 7 / 12 | *Will*: a d6 die that rises each turn and is spent to empower spells. Spells are resisted by a target of higher Tier |
