@@ -157,7 +157,7 @@ One act, perfected: cutting down your opponent. The tree rewards single, decisiv
 | II | **Two Steps** | Upgrade of *Half-Step* | Half-Step | Half-Step also works after a Strike, hit or miss. |
 | II | **Sever the Distance** | Passive · Bladed | Half-Step + Space ([Words of the Art](art.md#space)) | After you teleport, your next Strike this turn deals +Tier damage. |
 | III | **Between Moments** | Interrupt | Afterimage or Sever the Distance | Once a round, act out of turn order right after an ally. |
-| III | **The Shade Cuts** | Upgrade of *Afterimage* | Afterimage | The shade Afterimage leaves behind makes a Press against the attacker with your bonus, and you gain its Flame. |
+| III | **The Shade Cuts** | Upgrade of *Afterimage* | Afterimage | The shade Afterimage leaves behind makes a Press against the attacker with your bonus, which gives you no Flame but lowers its Guard by 2. |
 | III | **Already Gone** | Upgrade of *Afterimage* | Afterimage | Afterimage becomes a passive. It works once a round and no longer uses your interrupt. It still counts as an interrupt for *Cut Between Moments*. |
 | III | **The Life Cut** | Passive | Afterimage | Once a fight, when a hit would defeat you, stay up at 1 HP until the end of your next turn. At the start of that turn you gain 4 Flame, and your Strikes that turn can't miss. |
 | IV | **Imperceptible** | Passive | Between Moments or The Shade Cuts | No interrupts can be used against you during your turn. |
@@ -400,7 +400,7 @@ Force focused on a point smaller than a pin-prick. The most dangerous fist art o
 | I | **Hidden Channel** | Upgrade of *Single Point* | Form | Once a fight, Single Point's self-damage doesn't hurt you. |
 | I | **Coil Away** | Interrupt | Form | In Single Point, once a round, after a Strike hits you, halve its damage. |
 | II | **Stolen Moment** | Interrupt | Breathing Method | Once a fight, take one action at the start of any foe's turn. |
-| II | **Second Breath** | Upgrade of *Single Point* | Breathing Method | +1 HP per Tier. Also gain 1 Flame the first time you're bloodied each fight. |
+| II | **Second Breath** | Upgrade of *Single Point* | Breathing Method | +1 HP per Tier. Start each fight with +1 Flame. |
 | II | **Empty the Lungs** | Passive · Unarmed | Breathing Method | A Press that hits also makes the target lose 1 Flame. |
 | III | **Ten Thousand Blows** | Active · Press | Stolen Moment or Second Breath | A Press against one foe at Close: ten thousand blows in a moment. Its Guard drops by your Tier instead of 1. |
 | III | **Unseen Fingers** | Passive | Stolen Moment + Slow, Frightening Form | Foes you've Pacified can't use interrupts against you. |
@@ -446,7 +446,7 @@ An open hand, moving gently, thirty paces from you. Then a palm of air that nobo
 | II | **Knees and Jabs** | Passive | No Wasted Palm | When a foe at Close misses you, gain 1 Flame. |
 | II | **Nerve Pinch** | Gambit (2 Flame) | No Wasted Palm or Made for Monsters | Two fingers on the right nerve: the target is Weakened. |
 | II | **A Palm for Everyone** | Upgrade of *Aligned Meridians* | No Wasted Palm | When your palms hit two or more different foes in one flurry, each of those foes loses 1 Flame. |
-| II | **Every Palm Lands** | Upgrade of *Aligned Meridians* | No Wasted Palm | When every palm of a flurry hits, gain 1 Flame. |
+| II | **Every Palm Lands** | Upgrade of *Aligned Meridians* | No Wasted Palm | When every palm of a flurry hits, the last one deals 1 more damage. |
 | III | **Fast Hands** | Passive | Knees and Jabs or Two Fingers | Foes at Close gain 1 less Flame from Presses against you. |
 | III | **Answering Knee** | Upgrade of *Knees and Jabs* | Knees and Jabs | A foe at Close that misses you also loses 1 Guard, as if you'd hit it with a Press. |
 | III | **Burning Finger** | Active · Strike | Nerve Pinch or Restraint | A Strike that ignores Armor; the target is Vulnerable until the end of its next turn. |
@@ -719,7 +719,7 @@ Pride with legs. You fight with your hands in your sleeves, because nobody here 
 | II | **Pour Another** | Active · Action | Is That All? or Fine Silk | Once a fight, stop for a drink: gain 2 Contempt. Every foe within Short gains Hatred of you. |
 | II | **Bribes and Favours** | Passive | Fine Silk | Once an adventure, buy a favour from somebody in office with no roll: a gate opens, or a magistrate looks the other way. They'll want one back. |
 | III | **Den of Sin** | Passive | Mock the Fallen or Pour Another | Gain +1 Flame each round you're in reach of two or more foes. |
-| III | **Laugh at Them** | Upgrade of *Mock the Fallen* | Mock the Fallen | You gain the Flame the foe loses. |
+| III | **Laugh at Them** | Upgrade of *Mock the Fallen* | Mock the Fallen | Once a round, that foe also takes a curse on its next attack. |
 | III | **Deeper Into Trouble** | Passive · Unarmed | Mock the Fallen | Your Strikes deal +2 damage to foes with Hatred of you. |
 | III | **Don't Touch the Silk** | Interrupt | Fine Silk | When hit by a foe at Close, push it one band and move one band away. |
 | IV | **Shame** | Gambit (3 Flame) | Den of Sin or Laugh at Them | The target is Weakened and can't use its Form until your next turn. |
@@ -919,7 +919,7 @@ You are a furnace. Weeks of herbs and pain have soaked your flesh in hot black A
 | II | **Scalding Sweat** | Upgrade of *Burning Sweat* | Burning Sweat | Each foe Burning Sweat hurts also loses 1 Guard, as if you'd hit it with a Press. |
 | II | **Feast of Sweat** | Passive | Burning Sweat + Taste ([Murderous Blade](#murderous-blade)) | Each foe Burning Sweat hurts gives you 1 vigor. |
 | III | **Steam Cloud** | Gambit (2 Flame) | Red Flush or Let It Out | Everyone at Close is Blinded until your next turn (not you). |
-| III | **Fire in the Belly** | Upgrade of *Kindled Flesh* | Empty Belly | If you're burning empty at the start of your turn, gain 1 Flame. |
+| III | **Fire in the Belly** | Upgrade of *Kindled Flesh* | Empty Belly | While you're burning empty, your Strikes deal +2 damage. |
 | III | **Crimson Flush** | Upgrade of *Red Flush* | Red Flush | Red Flush also gives +1 to hit. |
 | III | **Breath Like a Forge** | Upgrade of *Burning Sweat* | Scalding Sweat | Burning Sweat also hurts foes at Short. |
 | IV | **Last Meal** | Active · Action | Steam Cloud or Fire in the Belly or Crimson Flush | Once a story, while you're burning empty, burn up: everything at Short or closer takes your max HP in damage, and you die unless an ally Rescues you this round. |
@@ -970,7 +970,7 @@ You can't hit snow. The wind of the blow carries it away. Drift until they're ti
 | II | **Snow Veil** | Active · Action | On One Leaf or Wind's Ear | Once a fight, vanish into drifting snow and wind: you're Concealed. |
 | II | **Snow Leaves No Track** | Passive | On One Leaf + Lizard Skin ([The Shadow Arts](#the-shadow-arts)) | Your free move doesn't end your concealment. |
 | III | **Nothing to Strike** | Passive | Drift Aside or The Harder They Swing | Areas can't target you unless you're at their centre. |
-| III | **Drift Away** | Upgrade of *Drift Aside* | Drift Aside | Drift Aside also gives you 1 Flame. |
+| III | **Drift Away** | Upgrade of *Drift Aside* | Drift Aside | Drift Aside costs 2 Flame. |
 | III | **Lost in the Snow** | Passive | Drift Aside | Once a fight, become Concealed as a free action, even with foes at Close. |
 | III | **Lead Them a Dance** | Passive | Mock and Bound | When a foe at Close misses you and the blow carries you, it can stumble after you into the band you land in. If there's a hazard there, the foe is hurt as if you'd pushed it in. |
 | III | **Tired of Chasing** | Passive | The Harder They Swing or Mock and Bound | Once a round, when a foe misses you while you're light, it loses 1 more Flame. |
@@ -1078,7 +1078,7 @@ You decide that someone has to die, and you say so. Then you draw, and hold, and
 | III | **Warden of the King's Road** | Passive | Meditate First + Useful News ([Pilgrim Fist](#pilgrim-fist)) | In a fight on a road, you and your allies choose your starting bands. |
 | III | **Nowhere to Hide** | Interrupt | Tyrant's Bane | When a fight starts, loose an arrow high over one band with no foe in it. The first foe to enter that band takes a Strike from you as if you'd wagered its Guard (no Flame spent), with Tyrant's Bane. If no one enters, it falls harmlessly when the fight ends. |
 | IV | **Seeking Flight** | Passive | Tyrant's Bane or Name Carved Deep or It Can Hear the String | Your arrows bend around cover and concealment. |
-| IV | **Wild with Joy** | Upgrade of *Seeking Flight* | Seeking Flight | Once a fight, when a foe you've judged falls to your arrow, you and every ally gain 2 Flame. |
+| IV | **Wild with Joy** | Upgrade of *Seeking Flight* | Seeking Flight | Once a fight, when a foe you've judged falls to your arrow, you and every ally get +1 boon on your next attack. |
 
 **Branch: Road Warden** (quick shots, for when travellers can't wait). Keystone **Breaking Day** adds to the Form: +1 Defense.
 
@@ -1183,7 +1183,7 @@ Twenty-five ways to hone the soul, written down by a madman. Your skin turns bla
 | II | **Mind Like a Closed Gate** | Passive | Unclouded or Empty Bowl | Places, hazards and auras can't warp or taint you or what you carry (a broken world's rot, a hell's pull on the mind). Powers aimed straight at you still work, and it doesn't undo a change you already have. |
 | II | **Silent Rebuke** | Gambit (2 Flame) | Unclouded or Empty Bowl | One look of pure contempt for the impure: the target is Pacified. |
 | III | **Make Them Look** | Upgrade of *Silent Rebuke* | Silent Rebuke | They see what you see: the target also takes damage equal to twice your Clarity, and Armor doesn't count. |
-| III | **I Already Knew** | Upgrade of *First Purity* | No Illusion or Silent Rebuke | Once a fight, when the eye would hurt you, gain that much Flame instead. |
+| III | **I Already Knew** | Upgrade of *First Purity* | No Illusion or Silent Rebuke | Once a fight, when the eye would hurt you, it doesn't. |
 | III | **Perfect Will** | Passive | No Illusion or Unbent | +2 to clashes of will. |
 | III | **Clear as Stone** | Passive | No Illusion + Clear Stone ([Diamond Soul](#diamond-soul)) | When you win a clash of wills, gain 2 Halo. |
 | III | **Word Without Lies** | Active · Action | No Illusion or Unbent | Speak one plain truth: every illusion and charm within Short ends, and every Concealed foe there is no longer Concealed. |
@@ -1462,7 +1462,7 @@ An art of healing and medicine first. Its doctors re-align the Atum with precise
 | II | **Doctor's Welcome** | Passive | Walk On | Once a session, a community gives you shelter or one piece of news. |
 | III | **Re-align** | Active · Action | Herb Lore or Two Hands | An ally at Close regains HP equal to your Tier × 2. |
 | III | **Knit the Meridians** | Passive | Herb Lore + Flesh ([Words of the Art](art.md#flesh)) | Your Re-align and your *Knit* spell also clear one status. |
-| III | **Set It Right** | Upgrade of *Set the Bone* | Set the Bone | Set the Bone also gives the ally 1 Flame. |
+| III | **Set It Right** | Upgrade of *Set the Bone* | Set the Bone | Set the Bone also gives the ally vigor equal to your Tier. |
 | III | **Two Hands** | Upgrade of *Healing Press* | Set the Bone | Healing Press can also reach a second ally at Close, who regains half as much. |
 | III | **Triage** | Active · Action | Herb Lore or Doctor's Welcome | Up to three allies within Short regain vigor equal to your Tier. |
 | IV | **Last Press** | Interrupt | Re-align or Knit the Meridians or Triage | Once a fight, when an ally at Close would be defeated, they stay at 1 HP. The ally also regains HP equal to your Tier. Only one Last Press works in a fight, however many doctors are in it. |
@@ -1576,7 +1576,7 @@ A shard of the shattered Worldstone teaches your body to be as hard as it is. Bl
 | II | **Steady Hand** | Active · Action (1 Flame) | Facet of Calm or Patience of Stone | An ally at Close clears one status. |
 | II | **Gaze of the Worldstone** | Active · Action | Facet of Calm or Patience of Stone | Once a fight, a foe within Short meets the stillness of the Worldstone: it's Pacified. |
 | II | **Commune** | Passive | Patience of Stone | Once a session, learn one true thing from the Worldstone (GM's answer). |
-| III | **Weight of Ages** | Upgrade of *Thirty Thousand Years* | Thirty Thousand Years | If you win a clash of wills while in Gem Skin, gain 2 Flame. |
+| III | **Weight of Ages** | Upgrade of *Thirty Thousand Years* | Thirty Thousand Years | If you win a clash of wills while in Gem Skin, your wager costs 2 less Flame. |
 | III | **Stone's Warning** | Upgrade of *Commune* | Commune | Once a fight, Commune also tells you one foe's next action (the GM answers truly). |
 | III | **Lend the Skin** | Active · Free (1 Flame) | Steady Hand or Commune | Once a turn, in Gem Skin, give a willing ally at Close a gem skin of their own: +3 Armor, and their Strikes deal half damage. It lasts until the fight ends, you fall, or you lend it to someone else. |
 | III | **Longer Vein** | Upgrade of *Lend the Skin* | Lend the Skin | Lend the Skin reaches allies within Short. |
@@ -1631,7 +1631,7 @@ The road never ends, so neither do you. Pilgrims hit lightly, lose often and get
 | III | **Road Doctor** | Passive | Pilgrim's Feet + Walk On ([Medicine Palm](#medicine-palm)) | Heal on the Road also heals each ally who fought beside you, for half as much. |
 | III | **Bread and Salt** | Upgrade of *Heal on the Road* | Heal on the Road | Heal on the Road heals your Tier × 2. |
 | IV | **Get Back Up** | Passive | Walk It Off or Road Doctor or Bread and Salt | When a hit would defeat you, you can spend all your Miles, at least 4, to stay up. You have HP equal to your Tier and you're Prone. |
-| IV | **Last One Standing** | Upgrade of *Get Back Up* | Get Back Up | Get Back Up also gives you 3 Flame. |
+| IV | **Last One Standing** | Upgrade of *Get Back Up* | Get Back Up | Get Back Up leaves you with HP equal to twice your Tier. |
 
 **Branch: Troubadour's Rhythm** (the troubadour). Keystone **Chorus** adds to the Form: Marching Song also gives you 1 Flame.
 
@@ -1723,7 +1723,7 @@ Blood tastes of iron. Wake the iron in your weapon and it drinks from everyone i
 | III | **Deep Cut** | Active · Strike | Soul Draw | A Strike that steals Flame equal to your Tier. |
 | III | **Soul Hoard** | Upgrade of *Drinking Edge* | Soul Draw | Healing from Drinking Edge above your max HP becomes vigor. |
 | IV | **Fading Flame** | Passive | Deep Cut or Soul Hoard | Dropped foes give you 2 Halo. |
-| IV | **Embers in the Steel** | Upgrade of *Fading Flame* | Fading Flame | Fading Flame also gives you 2 Flame. |
+| IV | **Embers in the Steel** | Upgrade of *Fading Flame* | Fading Flame | Fading Flame gives you 1 more Halo. |
 
 **Branch: Hunger** (starve it, then let it loose). Keystone **Never Sated** adds to the Form: when you drop a foe, Hunger falls to 1 instead of 0.
 
@@ -1743,7 +1743,7 @@ Blood tastes of iron. Wake the iron in your weapon and it drinks from everyone i
 | IV | **Never Sated** | Passive | Feed Now or Loose the Leash or Poisoned Thirst or Red Haze | Once a turn, dropping a foe gives you an extra action. |
 | IV | **Always Hungrier** | Upgrade of *Never Sated* | Never Sated | The extra action from Never Sated can be a second Strike. |
 
-**Branch: The Bargain** (your own blood for power). Keystone **Thirsting Steel** adds to the Form: when the weapon drinks from you or an ally, you gain 2 Flame.
+**Branch: The Bargain** (your own blood for power). Keystone **Thirsting Steel** adds to the Form: when the weapon drinks from you or an ally, your next Strike gets +2 damage.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -1752,7 +1752,7 @@ Blood tastes of iron. Wake the iron in your weapon and it drinks from everyone i
 | II | **Wicked Reputation** | Passive | Blood Price or Bargain in Red | Foes of a lower Tier take a curse to attack you. |
 | II | **Cheaper Blood** | Upgrade of *Blood Price* | Blood Price | While you're above half HP, Blood Price costs 1 HP per Flame. |
 | II | **Blood for Anything** | Upgrade of *Blood Price* | Blood Price | Blood Price can also pay for gambits. |
-| II | **Borrowed Blood** | Upgrade of *Drinking Edge* | Bargain in Red | An ally the weapon drinks from gains 2 Flame. |
+| II | **Borrowed Blood** | Upgrade of *Drinking Edge* | Bargain in Red | An ally the weapon drinks from gets +1 boon on their next attack. |
 | III | **Feed the Blade** | Active · Action | Wicked Reputation or Borrowed Blood | Feed it your own blood: lose HP equal to your Tier, gain Flame equal to your Tier, and Hunger falls by 1. |
 | III | **Blade Remembers** | Passive | Wicked Reputation + Soul Draw | Once a fight, when you drop a foe, gain one of its passives until the end of the fight (GM's pick). |
 | III | **Name Spoken in Whispers** | Upgrade of *Wicked Reputation* | Wicked Reputation | Mobs of any Tier also take the curse to attack you. |
@@ -1817,12 +1817,12 @@ Nobody teaches this. Something bit you, or someone cursed you, and now moonlight
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Bite Your Tongue** | Upgrade of *Cursed Flesh* | Form | When a savage attack misses, you can spend 1 Flame so that your claws catch nobody. |
-| I | **A Name to Answer To** | Upgrade of *Cursed Flesh* | Form | Once a round, when an ally gives you HP or vigor, the Hide also regains 2 HP, and that ally gains 1 Flame. |
+| I | **A Name to Answer To** | Upgrade of *Cursed Flesh* | Form | Once a round, when an ally gives you HP or vigor, the Hide also regains 2 HP, and that ally gets +1 boon on their next attack. |
 | I | **Know the Signs** | Passive | Form | In either shape, you can smell your trigger before it reaches you, and once a session you can hold off a change you don't want until the scene ends. |
 | II | **Come Back** | Active · Action | Bite Your Tongue or A Name to Answer To | Once a fight, hold still until you know yourself again: the Hide regains HP equal to your Tier. |
 | II | **Eyes Stay Yours** | Passive | A Name to Answer To | While the Hide has any HP left, you get +1 to hit. |
 | II | **Breathe First** | Passive | Bite Your Tongue + Unclouded ([Twenty Five Purities Path](#twenty-five-purities-path)) | You can't be Dazed or Pacified. |
-| III | **Wake Up Swinging** | Upgrade of *Cursed Flesh* | Come Back or Eyes Stay Yours | Once a fight, when the Hide breaks, gain 2 Flame. |
+| III | **Wake Up Swinging** | Upgrade of *Cursed Flesh* | Come Back or Eyes Stay Yours | Once a fight, when the Hide breaks, your next Strike gets +2 damage. |
 | III | **Second Skin** | Upgrade of *Cursed Flesh* | Come Back | Healing can mend the Hide before your own HP, if you like. |
 | III | **Half-Changed** | Upgrade of *Cursed Flesh* | Come Back + Claws Come Out | In either shape, you keep your claws, and your Strikes in your own shape get +1 damage. |
 | IV | **It Knows My Name** | Passive | Wake Up Swinging or Second Skin or Half-Changed | Once a fight, when a hit would break the Hide, the Hide keeps 1 HP. The rest of that hit still carries on into your own HP. |
@@ -1837,7 +1837,7 @@ Nobody teaches this. Something bit you, or someone cursed you, and now moonlight
 | I | **Bad Blood** | Passive | Form | Once a round, a foe that Strikes you from Close takes 1 damage. |
 | I | **The Look on Their Faces** | Upgrade of *Cursed Flesh* | Form | When you change, every foe at Close loses 1 Flame. |
 | II | **The Bite** | Passive | The Howl or Bad Blood | Your teeth leave the curse behind: the first time your Strike hits a foe, it loses 1 Flame, and it's Bitten until the end of the fight. |
-| II | **Answering Howl** | Upgrade of *The Howl* | The Howl | The Howl also gives one ally within Short 1 Flame. |
+| II | **Answering Howl** | Upgrade of *The Howl* | The Howl | The Howl also gives one ally within Short +1 boon on their next attack. |
 | II | **Hackles Up** | Upgrade of *The Howl* | The Howl or The Look on Their Faces | Foes The Howl reaches also lose 1 Flame. |
 | III | **Fever** | Upgrade of *The Bite* | The Bite + Coated Edge ([The Shadow Arts](#the-shadow-arts)) | A foe you Bite is also Poisoned. |
 | III | **Blood Calls to Blood** | Passive | The Bite | Your Strikes against a foe you've Bitten deal +2 damage. |
@@ -1884,7 +1884,7 @@ A gun is a fist that arrives early. Gun Witches step inside your guard, put the 
 | II | **Elbow, Barrel, Knee** | Upgrade of *Pistol-Whip* | Pistol-Whip | When Pistol-Whip hits, the target takes a curse on its next attack. |
 | II | **Faster Than the Fist** | Interrupt | Pistol-Whip or Juggler's Hands | When a foe at Close attacks you, Press it first. |
 | III | **Both Barrels** | Active · Strike | Muzzle to the Ribs or Elbow, Barrel, Knee | Once a fight, a Strike at Close that pushes the target one band and knocks it Prone. |
-| III | **Reload on the Beat** | Upgrade of *Juggler's Hands* | Juggler's Hands + Muzzle to the Ribs | Once a round, when your Strike hits a foe at Close, gain 1 Flame. |
+| III | **Reload on the Beat** | Upgrade of *Juggler's Hands* | Juggler's Hands + Muzzle to the Ribs | Once a round, a Strike that hits a foe at Close costs you 1 less Flame. |
 | III | **No Such Thing as a Fair Draw** | Passive · Gun | Faster Than the Fist + Pankration Hold ([Pankrash Circle Fighting](#pankrash-circle-fighting)) | Prone foes take +2 damage from your Strikes. |
 | IV | **Point of Contact** | Passive · Gun | Both Barrels or Reload on the Beat or No Such Thing as a Fair Draw | Your Strikes at Close can't be answered by an interrupt. |
 | IV | **Second Barrel** | Upgrade of *Both Barrels* | Both Barrels | Both Barrels can be used twice a fight. |

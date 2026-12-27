@@ -271,7 +271,7 @@ TRIG_WHAT = {"flame", "halo", "vig", "hp", "drain", "hurtSrc", "stSrc", "guardSr
              "curseFoes", "drainNear", "teamFlame", "hatredAll", "conceal", "markFoe", "nameFoe", "extraAct",
              "clearSt", "ask", "theirFlame", "nextBoon",
              "wise", "points", "readFoe", "sheathe", "doom", "def", "freeRush", "store", "perch", "bell", "orbit", "unhide", "sate", "starve", "song", "drift", "hide", "bite", "hurtNear", "passVertigo"}
-GIVE = {"vig", "def", "flame", "hp", "act", "clear", "rescue", "halo", "clearSt", "press", "strike", "swap", "conceal", "half", "zero", "fetch", "skin"}
+GIVE = {"nextBoon", "vig", "def", "flame", "hp", "act", "clear", "rescue", "halo", "clearSt", "press", "strike", "swap", "conceal", "half", "zero", "fetch", "skin"}
 SELF = {"clear", "ward", "onestone", "flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt", "gate", "sheathe", "stepCut", "bloom",
         "plant", "beg", "contempt", "undying", "cursed", "vanish", "sink", "feed", "mount", "remount", "hide", "burn", "nextHit", "strikeBoon"}
 ATK_OK = {"weight", "fist", "flat", "halo6", "take", "kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boons", "hit", "pierce", "ignGuard", "ignScale", "ignCover",
@@ -1051,7 +1051,7 @@ LINKS = [
     (r"If you have more Flame than a foe once you've Pressed it, that Press gives two stacks of The Line", tag("cleanLine2")),
     (r"On a crit, make a second Strike against another foe at no Flame cost, wagering what you just spent", P("again", n=1, **iff("crit"))),
     (r"Meti's Infinite Edge also triggers on any Declared Strike that hits", P("again", n=1, **iff("declared"))),
-    (r"The shade Afterimage leaves behind makes a Press against the attacker with your bonus, and you gain its Flame",
+    (r"The shade Afterimage leaves behind makes a Press against the attacker with your bonus, which gives you no Flame but lowers its Guard by 2",
      irider("Afterimage", do=[dict(e="shadePress")])),
     # Sword Law
     (r"[Ww]hen your Strike hits, you may push the target one band", P("push", n=1, on="strike")),
@@ -1099,7 +1099,6 @@ LINKS = [
     (r"Each foe you leave alive this way gives you 2 Halo", P("trig", on="drop", what="halo", n=2)),
     (r"Its target also gains no Flame from its next Press", rider("Slow, Frightening Form", pressDry=1)),
     (r"Numbing Point lasts until the target spends an action to shake it off", rider("Numbing Point", untilAct=1)),
-    (r"Also gain 1 Flame the first time you're bloodied each fight", P("trig", on="bloodied", what="flame", n=1, once="fight")),
     (r"During the extra turn from Stop Time, a missed Strike costs you no Flame", tag("noMissLoss", **iff("extraTurn"))),
     (r"During the extra turn from Stop Time, a Strike that hits a mob, or a foe two or more Tiers below you, defeats it outright",
      [P("slay", n=1, on="strike", **iff("extraTurn", "mob")), P("slay", n=1, on="strike", **iff("extraTurn", "!mob", "below:2"))]),
@@ -1147,7 +1146,7 @@ LINKS = [
     (r"If both kicks of Two Kicks are at the same foe, it also loses 1 Flame", rider("Two Kicks", bothDrain=1)),
     (r"After Rain of Heels moves you, make one Press against a foe at Close to where you land", rider("Rain of Heels", landPress=1)),
     (r"Its target also takes a curse on its first attack against you", rider("Is That All?", curseVs=1)),
-    (r"You gain the Flame the foe loses", prider("Mock the Fallen", on="trig", set={"gain": 1})),
+    (r"Once a round, that foe also takes a curse on its next attack", P("trig", on="missed", what="curseSrc", n=1, once="round")),
     (r"After a Press hit this turn, your kicks also reach Short when you Strike", P("reach", n=1, on="strike", tag="Unarmed", **iff("pressHit"))),
     (r"A Press that hits from Short also pulls the target to Close", P("pullClose", n=1, on="press", **iff("far"))),
     (r"Sweep also knocks Prone a second foe at Close to the target", rider("Sweep", nearSt=["Prone"])),
@@ -1182,7 +1181,7 @@ LINKS = [
     (r"You leave no tracks and make no sound", NOTE),
     (r"If you start a fight standing on a feature, you may begin Concealed", P("trig", on="fightStart", what="conceal", n=1, **iff("onFeature"))),
     (r"Your free move doesn't end your concealment|Moving doesn't end your concealment, even across open ground", NOTE),
-    (r"Drift Aside also gives you 1 Flame", irider("Drift Aside", do=[dict(e="flame", n=1)])),
+    (r"Drift Aside costs 2 Flame", irider("Drift Aside", set={"cost": 2})),
     (r"Your free move covers two bands", P("freeMove", n=2)),
     (r"The first attack each round of each ally at Close to you also counts as made from high ground", P("aura", what="high", n=1, r=0, **iff("firstRound"))),
     (r"Leap the Field costs no action", frider("Leap the Field", freeOnce=1)),
@@ -1227,7 +1226,7 @@ LINKS = [
     (r"The attacker is also Disarmed", irider("Turn All Edges", do=[dict(e="disarm")])),
     (r"Scatter the Field also hits foes at Short to you, for half damage", rider("Scatter the Field", areaR=1)),
     # Medicine Palm and Ki channels
-    (r"Set the Bone also gives the ally 1 Flame", frider("Set the Bone", add=[dict(x="give", what="flame", n=1, who="ally", r=0)])),
+    (r"Set the Bone also gives the ally vigor equal to your Tier", frider("Set the Bone", add=[dict(x="give", what="vig", n="T", who="ally", r=0)])),
     (r"[Oo]nce a turn, an ally at Close you Press \(no roll\) regains vigor equal to your Tier \+ 1", P("healPress", n="T+1")),
     (r"an ally at Close you Press \(no roll\) regains vigor equal to your Tier \+ 1", P("healPress", n="T+1")),
     (r"Healing Press can also reach a second ally at Close, who regains half as much", tag("healSecond")),
@@ -1242,7 +1241,7 @@ LINKS = [
     (r"You also can't be given Hatred while in Gem Skin", P("immune", st=["Hatred"], **iff("form:Gem Skin"))),
     (r"You can't be pushed while in Gem Skin", P("immune", st=["push"], **iff("form:Gem Skin"))),
     (r"Allies at Close to you can't be pushed while you're in Gem Skin", P("immune", st=["push"], aura=0, **iff("form:Gem Skin"))),
-    (r"If you win a clash of wills while in Gem Skin, gain 2 Flame", P("trig", on="clashWin", what="flame", n=2, **iff("form:Gem Skin"))),
+    (r"If you win a clash of wills while in Gem Skin, your wager costs 2 less Flame", P("trig", on="clashWin", what="keep", n=2, **iff("form:Gem Skin"))),
     # Pilgrim Fist and songs
     (r"Regain HP equal to your Tier at the end of each fight|Heal on the Road heals your Tier x 2", STORY_LINE),
     (r"Marching Song reaches allies within Medium", frider("Marching Song", on="give", set={"r": 2})),
@@ -1252,7 +1251,7 @@ LINKS = [
     # Murderous Blade
     (r"The blade drinks as it cuts: when your Strike deals damage, regain vigor equal to half of it", P("trig", on="strikeDmg", what="vig", n="halfDealt")),
     (r"Healing from Drinking Edge above your max HP becomes vigor", tag("hoard")),
-    (r"Fading Flame also gives you 2 Flame", P("trig", on="drop", what="flame", n=2)),
+    (r"Fading Flame gives you 1 more Halo", P("trig", on="drop", what="halo", n=1)),
     (r"Your free move toward a bloodied foe ignores Withdraw", P("pursuit", n=1, of="bloodied")),
     (r"\+1 damage for each foe you've dropped or left bloodied this fight \(each foe counts once; max \+2\)", P("edge", n="fallen", max=2, on="strike")),
     (r"dropping a foe gives you an extra action", P("trig", on="drop", what="extraAct", n=1, once="turn")),
@@ -1283,7 +1282,7 @@ CODED = {
     # Head of John
     "Good Thread", "The Elder's Neck",
     # Demon Flips the Cart
-    "By the Belt", "Eat Like Three", "Shut the Damper", "Share the Table", "Let It Out", "Fire in the Belly",
+    "By the Belt", "Eat Like Three", "Shut the Damper", "Share the Table", "Let It Out",
     # Shivering Arrow
     "Hold the Draw", "Through Stone", "Breath Held Long", "Whiskers Blown Off", "Blown Aside", "Over the Horizon", "Say It Aloud", "Judge Twice",
     "It Can Hear the String", "Wild with Joy",
