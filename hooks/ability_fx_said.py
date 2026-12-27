@@ -272,7 +272,7 @@ SAID = {
     "A Strike against up to three foes at one band you choose, out to Short (Wave)": [strike(area="wave", reach=1, max=3)],
     "Roll once; on a hit, divide the damage evenly between the targets, and each subtracts its own Armor": [A(split=1)],
     "A lackey takes a Strike meant for you": [dict(x="int", on="attacked", k="strike", who="self", do=[dict(e="lackey")])],
-    "One lackey is a Lieutenant: an elite with your Tier's stats - 1 and two thirds of its HP that can Strike": [tag("lieut")],
+    "One lackey is a Lieutenant that can Strike: an elite with your Tier's stats - 1 and two thirds of its HP, but no bonus to hit and Damage equal to your Tier": [tag("lieut")],
     "At the start of a fight, claim one zone: that zone and the ones touching it are your turf": [trig("fightStart", "ask", ask="turf")],
     "While you're on your turf, +1 boon on your first attack each round": [P("boon", n=1, on="attack", **iff("firstRound", "onTurf"))],
     "+1 Defense against edged weapons": [P("def", n=1, **iff("aTag:Bladed"))],
@@ -1036,17 +1036,17 @@ SAID = {
 TALENTS = {
     "Bloody Charge": {
         "The Rush moves one extra band": [rider("Bloody Charge", bands=2)],
-        "+2 damage if you're bloodied": [P("edge", n=1, on="strike", only="Bloody Charge", **iff("bloodied"))],
+        "+1 boon on the Strike if you're bloodied": [P("boon", n=1, on="strike", only="Bloody Charge", **iff("bloodied"))],
         "The Strike also pushes the target one band": [P("push", n=1, on="strike", only="Bloody Charge")]},
     "Roar": {
-        "Allies within Short gain 1 vigor each": [frider("Roar", add=[give("vig", 1, "allies", 1)])],
-        "Foes of a lower Tier are also Dazed": [frider("Roar", add=[P("foes", r=1, st=["Dazed"], **iff("lower"))])]},
+        "Roar reaches foes within Medium": [frider("Roar", on="foes", set={"r": 2})],
+        "Foes of a lower Tier are also Dazed": [frider("Roar", add=[P("foes", r="same", st=["Dazed"], **iff("lower"))])]},
     "Grit Teeth": {
         "You also clear one status from yourself": [irider("Grit Teeth", do=[dict(e="clearSelf")])],
         "Halve the damage instead, if that takes off more": [irider("Grit Teeth", setDo={"cut": {"orHalf": 1}})]},
     "Blood for Blood": {
         "You also get +1 Defense while bloodied": [P("def", n=1, **iff("bloodied"))],
-        "You also get +1 damage while bloodied": [P("edge", n=1, on="strike", **iff("bloodied"))],
+        "You can't be knocked Prone while bloodied": [P("immune", st=["Prone"], **iff("bloodied"))],
         "Each bonus becomes +2": [prider("Blood for Blood", set={"n": 2})]},
     "Belligerent Oath": {
         "Once a fight, move the oath to a new foe at no cost": [frider("Belligerent Oath", freeOnce=1, moved=1)],
@@ -1058,7 +1058,7 @@ TALENTS = {
         "You also can't be Dazed": [P("immune", st=["Dazed"])]},
     "Headlong": {
         "Your free move covers two bands when it takes you toward a foe": [P("freeMove", n=2)],
-        "Foes must spend 2 actions to Withdraw from you": [tag("sticky")],
+        "Withdraw never costs you an action": [P("freeWithdraw", n=1)],
         "You can't be made Immobile": [P("immune", st=["Immobile"])]},
     "Knight's Fury": {
         "The second Press lowers Guard by 1 more": [rider("Knight's Fury", guard2=1)],

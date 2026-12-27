@@ -124,6 +124,7 @@ TUNE = dict(
     jugg_momentum_a=False,     # build: Momentum with its first talent (its damage bonus is +3, or the Tier if higher)
     jugg_push_always=False,    # tried: Unstoppable pushes whenever the Juggernaut can't Strike that foe
     edge_review=True,          # the December 2026 review of the four Edge Disciplines (before: False, the old text)
+    knight='bloodied',         # the Belligerent Knight: +2 damage on Strikes while 'bloodied', no rung 2 or 3 upgrade (before: 'flame', 2 Flame a hit, then 3 and 1 Halo)
     iron_review=True,          # the same review of the four Iron Disciplines (before: False, the old text)
     breath_review=True,        # the same review of the four Breath Disciplines (before: False, the old text)
     palm=True,                 # Medicine Palm rebuilt around the doctor's oath, December 2026 (before: False, the old text)
@@ -413,7 +414,7 @@ def prey(u, t):
 
 # Path base Defense, HP, Armor and (optional) Edge and Guard (characters.md). paths.py swaps these to test changes.
 ART_WILL = 1  # the Art Path's Will die at the start of a fight
-PATH_BASE = {'Iron': (6, 16, 2), 'Edge': (10, 10, 0, 1), 'Breath': (8, 12, 0, 0, 1), 'Art': (7, 12, 0)}
+PATH_BASE = {'Iron': (6, 16, 1), 'Edge': (10, 10, 0, 1), 'Breath': (8, 12, 0, 0, 1), 'Art': (7, 12, 0)}
 
 
 def base_pc(name, path, T, attrs, weapon='medium', armour='none', origin='Human'):
@@ -912,9 +913,9 @@ PARTIES = {
 def load_foes():
     """{name: dict(stats..., text)} from the compendium and foes.md."""
     TYPE = re.compile(r'(?:Tier (I|II|III|IV|V)|counts as Tier (VI)\)?) (mob|standard|elite|Legend)(?:, ([a-z]+))?')
-    STATS_RE = re.compile(r'Def (\d+), Guard (\d+), Damage \+(\d+), Armor (\d+), '
+    STATS_RE = re.compile(r'Def (\d+), Guard (\d+), To hit \+\d+, Damage \+(\d+), Armor (\d+), '
                           r'(?:HP \(?(\d+)(?: × player characters)?|threshold (\d+), (\d+) bodies)')
-    foes = {}  # HP without the half more the blocks print: foe_hp and sim.FOE_HP put it back
+    foes = {}  # without the extra HP, damage and bodies the blocks print: foe_hp, foe_edge_T and sim.FOE_HP put them back
     pages = [os.path.join(ROOT, 'foes.md')]
     cdir = os.path.join(ROOT, 'compendium')
     pages += sorted(os.path.join(cdir, p) for p in os.listdir(cdir) if p.endswith('.md'))
@@ -932,9 +933,10 @@ def load_foes():
                 cur = None
             t, s = TYPE.search(line), STATS_RE.search(line)
             if name and t and s:
-                cur = dict(name=name, T=ROMAN[t.group(1) or t.group(2)], kind=t.group(3), role=t.group(4) or '',
-                           Def=int(s.group(1)), Guard=int(s.group(2)), Edge=int(s.group(3)), Armor=int(s.group(4)),
-                           HP=round(int(s.group(5) or 0) / 1.5), thr=int(s.group(6) or 0), bodies=int(s.group(7) or 0),
+                T = ROMAN[t.group(1) or t.group(2)]
+                cur = dict(name=name, T=T, kind=t.group(3), role=t.group(4) or '',
+                           Def=int(s.group(1)), Guard=int(s.group(2)), Edge=int(s.group(3)) - 3 * T, Armor=int(s.group(4)),
+                           HP=round(int(s.group(5) or 0) / 1.5), thr=int(s.group(6) or 0), bodies=round(int(s.group(7) or 0) / 1.25),
                            text=line, page=os.path.basename(path))
                 foes[name] = cur
                 continue
@@ -1319,6 +1321,8 @@ class Fight:
                     self.add_flame(t, 1)
                 return
         if s in ('Immobile',) and t.has('Unbreakable Order'):
+            return
+        if s == 'Prone' and TUNE['knight'] == 'bloodied' and t.has('Blood for Blood B') and t.bloodied():
             return
         if t.mob and s == 'Exposed':
             return
@@ -2581,11 +2585,15 @@ class Fight:
         if a.has('Part Flesh'):
             pen += 1
         if a.disc == 'Belligerent Knight' and a.halo >= 3:
-            d += 3 if a.T >= 3 else 2
-            if TUNE['iron_review'] and a.T >= 3 and getattr(a, 'wounds', 0):
+            d += 3 if a.T >= 3 and TUNE['knight'] == 'flame' else 2
+            if TUNE['knight'] == 'flame' and TUNE['iron_review'] and a.T >= 3 and getattr(a, 'wounds', 0):
                 d += 1
             notes.append('Battle Trance')
             use(a, 'Battle Trance (Halo)')
+        if a.disc == 'Belligerent Knight' and a.bloodied() and TUNE['knight'] == 'bloodied':
+            d += 2
+            notes.append('Fed by Wounds')
+            use(a, 'Fed by Wounds')
         if a.has('Two Blows, One Breath') and a.press_target is t and a.press_hits:
             d += 2 if a.has('Three Blows') else 1
         if a.has('A Few Serious Blows') and not extra and (not a.once['afsb'] or (a.has('Serious Blow') and t.name not in a.once)):
@@ -2593,7 +2601,7 @@ class Fight:
             a.once[t.name] = 1
             d += a.T if t.T > a.T else 1
             notes.append('Serious Blow')
-        if a.has('Blood for Blood B') and a.bloodied():
+        if a.has('Blood for Blood B') and a.bloodied() and TUNE['knight'] == 'flame':
             d += 1
         if a.has('Exhausted Killer') and a.bloodied():
             d += 2
@@ -2651,7 +2659,7 @@ class Fight:
                     self.status(t, 'Vulnerable', 99)
                 if TUNE['one_mechanic']:
                     self.heroics(t, 'hit')
-                if t.alive() and t.disc == 'Belligerent Knight':
+                if t.alive() and t.disc == 'Belligerent Knight' and TUNE['knight'] == 'flame':
                     g = 3 if t.T >= 2 else 2
                     self.add_flame(t, g)
                     use(t, 'Fed by Wounds')
@@ -3301,7 +3309,7 @@ class Fight:
                 self.pc_policy(u, self.pick_target(u), 2)
         elif d == 'Belligerent Knight':
             r = self.strike(u, t, wager=u.F, label="Heaven-Reaching Blow", ignore_guard=True, ignore_armor=True)
-            if (r and not t.alive()) or ult:
+            if (r and not t.alive() and TUNE['knight'] == 'flame') or ult:
                 for f in self.enemies(u):
                     if f.T < u.T or (ult and f.T <= u.T):
                         self.status(f, 'Dazed')
@@ -3562,7 +3570,8 @@ class Fight:
                     u.press_target = t
                     pressed = struck = True
                     if t.alive():
-                        self.strike(u, t, wager=min(u.F, cap), edge=2 if u.bloodied() else 1, label='Bloody Charge',
+                        self.strike(u, t, wager=min(u.F, cap), edge=2 if u.bloodied() and TUNE['knight'] == 'flame' else 1, label='Bloody Charge',
+                                    boons=1 if u.bloodied() and TUNE['knight'] == 'bloodied' else 0,
                                     declare=self.should_declare(u, t) and u.F <= cap)
                     acts -= 1 + self.pay_tax(u)
                     continue
