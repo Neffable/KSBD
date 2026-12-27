@@ -1899,7 +1899,7 @@ def compile_all(data):
         if spec["s"] == "part":
             spec["rest"] = " ".join(x + "." for x in r.left)
         if spec["s"] == "none":
-            spec["text"] = text  # for the "By hand" menu
+            spec["text"] = text  # what play mode leaves out, in words
             once = once_of(text)[1]
             if once:
                 spec["once"] = once

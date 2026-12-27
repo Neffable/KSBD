@@ -47,7 +47,7 @@ const tap = seed => {
   if (!all('[data-cmd="end"]').length) return null;
   const me = g.waiting.u, near = g.units.filter(f => f.side === 'foe' && !f.gone && !f.down && (f.kind !== 'mob' || f.bodies > 0)).sort((a, b) => g.enc.D[a.pos][me.pos] - g.enc.D[b.pos][me.pos])[0];
   if (near && KSBDPlay.ui.sel !== near.id) { const b = all('[data-tgt="' + near.id + '"]')[0]; if (b) { b.click(); return { tgt: near.id }; } }
-  const tiles = all('.kp-tile[data-act]').filter(e => e.dataset.act !== 'By hand'), moves = all('[data-move]').filter(e => near && g.enc.D[+e.dataset.move][near.pos] < g.enc.D[me.pos][near.pos]);
+  const tiles = all('.kp-tile[data-act]'), moves = all('[data-move]').filter(e => near && g.enc.D[+e.dataset.move][near.pos] < g.enc.D[me.pos][near.pos]);
   if (rnd(12) === 0 && all('[data-cmd="undo"]').length && !window.__undone) { window.__undone = 1; return go(all('[data-cmd="undo"]')); }
   const hit = tiles.filter(e => /^(Press|Strike)$/.test(e.dataset.act));
   window.__n = (window.__n || 0) + 1;

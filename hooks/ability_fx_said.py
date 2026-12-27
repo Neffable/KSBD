@@ -5,7 +5,7 @@ hooks/ability_fx.py reads most abilities with patterns. The ones here say
 something only one ability says, so each sentence is written out exactly as the
 rules table has it (with plain hyphens and quotes, and no full stop) next to
 the records docs/assets/play.js applies. Change the sentence in the rules and
-it stops matching: the ability goes back to the "By hand" menu until the new
+it stops matching: play mode stops running the ability until the new
 wording is added here, so play mode never runs an old rule.
 
 A value is a list of records, NOTE (nothing to do: play mode already behaves

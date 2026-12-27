@@ -40,8 +40,8 @@ const srv = http.createServer((q, s) => {
   const bad = await p.evaluate(async id => {
     const K = KSBDPlay, X = K._t, key = 'c:' + id, h = K.heroes[key], out = [], home = h.form;
     const start = () => { K.setup({ party: { [key]: 'ai' }, enc: 'bridge', ask: false, speed: 0, wounds: {}, seen: { [key]: 1 }, tier: 0 }); const G = K.state(); G.token = {}; G.round = 1; const u = G.units.find(x => x.key === key); G.turn = X.newTurnCtx(u, 2); return u; };
-    // who they are in a Form: the numbers, everything always on, every interrupt, what's on the By hand tile
-    const seen = u => JSON.stringify({ form: u.form, Def: u.Def, armor: u.armor, guard: u.guard - (u.vowOn ? 1 : 0), edge: u.edge, maxHP: u.maxHP, vigmax: u.vigmax, has: Object.keys(u.has).filter(k => k !== home && k !== u.form).sort(), gp: u.gp.map(c => c.src + JSON.stringify(Object.assign({}, c, { src: 0 }))).sort(), gints: u.gints.map(c => c.src).sort(), riders: Object.keys(u.riders).sort(), tags: u.atags.slice().sort(), hand: u.byhand.slice().sort(), gacts: u.gacts.slice().sort() });
+    // who they are in a Form: the numbers, everything always on, every interrupt
+    const seen = u => JSON.stringify({ form: u.form, Def: u.Def, armor: u.armor, guard: u.guard - (u.vowOn ? 1 : 0), edge: u.edge, maxHP: u.maxHP, vigmax: u.vigmax, has: Object.keys(u.has).filter(k => k !== home && k !== u.form).sort(), gp: u.gp.map(c => c.src + JSON.stringify(Object.assign({}, c, { src: 0 }))).sort(), gints: u.gints.map(c => c.src).sort(), riders: Object.keys(u.riders).sort(), tags: u.atags.slice().sort(), gacts: u.gacts.slice().sort() });
     // the same character, saved with another Form as the one they start in
     const fresh = {}, RK = 'ksbd-play-roster-v1', kept = localStorage[RK];
     for (const a of h.alts) {
