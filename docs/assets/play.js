@@ -709,7 +709,10 @@
   function rulesNow(s) {
     return s.replace(/When a Strike damages you, gain 2 Flame\.( Gain 3 Flame instead, and 1 Halo\.)?/, "While you're bloodied, your Strikes get +2 damage.")
       .replace(" The hit still counts for Fed by Wounds, even if you reduce it to nothing.", "")
-      .replace("ignoring Guard and Armor. If it defeats them, every foe of a lower Tier is Dazed.", "ignoring Guard and Armor.");
+      .replace("ignoring Guard and Armor. If it defeats them, every foe of a lower Tier is Dazed.", "ignoring Guard and Armor.")
+      .replace("Allies within Short gain 1 vigor each", "Roar reaches foes within Medium")
+      // Headlong's main effect and its first talent changed places
+      .replace(/^Withdraw never costs you an action\.(.*?)(Foes must spend 2 actions to Withdraw from you|$)/, function (m, mid, tal) { return "Foes must spend 2 actions to Withdraw from you." + mid + (tal ? "Withdraw never costs you an action" : ""); });
   }
   function plainWords(x) {
     if (typeof x === "string") return rulesNow(plainDamage(x));
@@ -721,6 +724,7 @@
   // talents reworded on 27 December 2026 (most gave a little Flame), for builds saved before: every older wording, then what each says now
   var OLD_TALENTS = {
     "Roar": ["Also gain 1 Flame per foe affected (max 3)", "Roar costs no Flame"],
+    "Bloody Charge": ["+2 damage if you're bloodied", "+1 boon on the Strike if you're bloodied"],
     "Grit Teeth": ["You also gain 1 Flame", "Grit Teeth costs no Flame"],
     "Blood for Blood": ["You also get +1 damage while bloodied", "You can't be knocked Prone while bloodied"],
     "Belligerent Oath": ["Gain 2 Flame when the named foe falls", "Belligerent Oath costs no Flame"],
@@ -8480,7 +8484,7 @@
     });
     fr.forEach(function (r) {
       (r.add || []).forEach(function (x) {
-        var g = base.length && out.filter(function (y) { return y.x === "give"; })[0];
+        var g = base.length && out.filter(function (y) { return y.x === (x.x === "foes" ? "foes" : "give"); })[0];
         out.push(Object.assign({}, x, x.r === "same" ? { r: g ? g.r : 0 } : {}));
       });
     });

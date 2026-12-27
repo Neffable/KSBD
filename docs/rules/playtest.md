@@ -1882,6 +1882,9 @@ A Feint used to take your Strike for the turn, so on your own you could open a f
 | *Battle Trance* | +2 damage, then +3 from rung 3 and +1 more with a Wound | +2 damage, at every Tier |
 | *Heaven-Reaching Blow* | Dazed every foe of a lower Tier if it defeated its target | Only the Strike |
 | *Blood for Blood*, talent B | +1 damage while bloodied | You can't be knocked Prone while bloodied |
+| *Bloody Charge*, talent B | +2 damage if you're bloodied | +1 boon on the Strike if you're bloodied |
+| *Roar*, talent B | Allies within Short gain 1 vigor each | It reaches foes within Medium |
+| *Headlong* | Withdraw never costs you an action. Talent A: foes must spend 2 actions to Withdraw from you | The two have changed places |
 
 The win rates haven't been measured yet, because more changes are coming. Every result on this page with a Belligerent Knight in the party is from before this. `TUNE=knight=flame` in `table.py` plays the old rules.
 

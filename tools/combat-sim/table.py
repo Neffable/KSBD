@@ -3570,7 +3570,8 @@ class Fight:
                     u.press_target = t
                     pressed = struck = True
                     if t.alive():
-                        self.strike(u, t, wager=min(u.F, cap), edge=2 if u.bloodied() else 1, label='Bloody Charge',
+                        self.strike(u, t, wager=min(u.F, cap), edge=2 if u.bloodied() and TUNE['knight'] == 'flame' else 1, label='Bloody Charge',
+                                    boons=1 if u.bloodied() and TUNE['knight'] == 'bloodied' else 0,
                                     declare=self.should_declare(u, t) and u.F <= cap)
                     acts -= 1 + self.pay_tax(u)
                     continue
