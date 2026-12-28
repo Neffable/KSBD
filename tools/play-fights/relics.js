@@ -215,6 +215,26 @@ function tests({ X, mk, diff }) {
     const r = [await f(false, []), await f(true, []), await f(true, ['An Arrested foe is also Pacified']), await f(true, ['An Arrested foe also gains Hatred of you']), await f(true, ["An Arrested foe is also Exposed to your allies' next Strike"])].join();
     return r === ',Immobile+Sealed,Immobile+Pacified+Sealed,Hatred+Immobile+Sealed!,Exposed+Immobile+Sealed' || r;
   };
+  T['Vigilance: a second interrupt every round, and for allies at Close with the mastery'] = async () => {
+    // how many interrupts it takes to run out: yours, and the ally's at Close
+    const f = tal => { const c = mk({ abil: ['Vigilance'], ally: 1, tal: { Vigilance: tal } }); delete c.b.has['Vigilance']; c.b.gp = []; const n = p => { p.intReady = true; p.roundFlags = {}; let k = 0; while (p.intReady && k < 9) { X.useInt(p); k++; } return k; }; return [n(c.u), n(c.b)].join('/'); };
+    const r = [f([]), f(['Allies at Close also get one extra interrupt every round'])].join(); return r === '2/1,2/2' || r;
+  };
+  T['Vigilance: talent A sees Concealed foes at Short'] = async () => { const f = (tal, at) => { const c = mk({ abil: ['Vigilance'], at, tal: { Vigilance: tal } }); return !!X.seesNear(c.u, c.f); }; const A = ["Concealment doesn't hide foes at Short or closer from you"], r = [f([], 1), f(A, 1), f(A, 2)].join(); return r === 'false,true,false' || r; };
+  T['Vigilance: a Wall saved before the interrupt was in its main text'] = async () => {
+    const K = window.KSBDPlay, R = 'ksbd-play-roster-v1', was = localStorage[R], old = "You can't be surprised, and you act first in an ambush.";
+    const f = text => {
+      localStorage[R] = JSON.stringify({ old: { name: 'Old', path: 'Iron', pathArmor: 1, disc: 'Wall of Throne', tier: 5, Def: 8, HP: 16, armor: 0, guard: 3, edge: 1, form: '', abil: ['Vigilance'], loadout: [], sig: 'Pillar of Basalt', sigSlot: 'Strike', sigText: '', plan: { actions: [], watch: [], always: [{ name: 'Vigilance', text }] } } });
+      K.setup({ party: { 'c:old': 'ai' }, enc: 'bridge', ask: false, speed: 0, tier: 0 });
+      const u = K.state().units.find(x => x.key === 'c:old');
+      return (u.gp || []).filter(c => /Vigilance/.test(c.src)).map(c => c.x + (c.what || c.t || '')).sort().join('+');
+    };
+    try {
+      const all = old + ' Talents: You get one extra interrupt in the first round. Mastery: You get one extra interrupt every round.';
+      const now = old + " You get one extra interrupt every round. Talents: Concealment doesn't hide foes at Short or closer from you. Mastery: Allies at Close also get one extra interrupt every round.";
+      const r = [f(old), f(all), f(now)]; return r[0] === 'extraInt' && r[1] === r[2] && /auraextraInt/.test(r[1]) && r[1].split('+').length === 3 || r;
+    } finally { if (was === undefined) delete localStorage[R]; else localStorage[R] = was; }
+  };
   T['Arrest: Ithiel, and a Wall saved while it was a gambit'] = async () => {
     const K = window.KSBDPlay, R = 'ksbd-play-roster-v1', was = localStorage[R];
     localStorage[R] = JSON.stringify({ old: { name: 'Old', path: 'Iron', pathArmor: 1, disc: 'Wall of Throne', tier: 2, Def: 8, HP: 16, armor: 0, guard: 3, edge: 1, form: '', abil: ['Arrest'], loadout: ['Arrest'], sig: 'Pillar of Basalt', sigSlot: 'Strike', sigText: '',

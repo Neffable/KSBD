@@ -330,7 +330,7 @@ def record_ok(x):
     if k == "rider":
         return set(x) <= ATK_OK and conds_ok(x.get("if"))
     if k == "aura":
-        return x["what"] in ("def", "armor", "hit", "edge", "high", "curseIn", "nohaz", "haloUp")
+        return x["what"] in ("def", "armor", "hit", "edge", "high", "curseIn", "nohaz", "haloUp", "extraInt")
     if k == "immune":
         return all(s in STATUS or s in ("push", "Hatred") for s in x["st"])
     if k in ("buff", "hex"):
