@@ -1423,17 +1423,20 @@ All four are on target, 2.7 points apart.
 
 The fights also changed one habit first: a Duellist whose tree has *Through the Guard* or *Black Lotus* now uses *Lunge* whenever those aren't ready. Before, they almost never did, which cost about half a point.
 
-### The other Paths so far
+### Where every Path stands
 
-These Disciplines aren't finished (only the Belligerent Knight has been reworked), so this is a starting point, not a verdict. Iron is at 25,600 fights each, Breath and Art at 12,800.
+Measured after Iron was finished, with the new Iron teammates, at 25,600 fights each. Edge and Iron have been reworked. Breath and Art haven't, so theirs is a starting point, not a verdict.
 
 | Path | Wins | Best to worst |
 | --- | --- | --- |
-| Iron | Juggernaut 86.7%, The Boss 80.3%, Wall of Throne 66.0%, Belligerent Knight 65.2% | 21.5 points |
-| Breath | Halo-Bearer 79.4%, Iron Monk 75.5%, The Master 74.5%, Atru Mystic 71.3% | 8.0 points |
-| Art | Red Hand 86.2%, Word-Smith 74.8%, White Hand 72.8%, The Refined 63.0% | 23.2 points |
+| Edge | Cutter 78.7%, Shadeside Knife 77.7%, Duellist 77.0%, The Hunter 76.6% | 2.1 points |
+| Iron | The Boss 76.6%, Wall of Throne 76.6%, Juggernaut 75.6%, Belligerent Knight 74.8% | 1.8 points |
+| Breath | Halo-Bearer 81.2%, Iron Monk 78.3%, The Master 77.6%, Atru Mystic 73.4% | 7.8 points |
+| Art | Red Hand 89.1%, Word-Smith 77.6%, White Hand 75.6%, The Refined 66.4% | 22.7 points |
 
-The Belligerent Knight's earlier 79% came from a few chosen builds in the two fixed parties. The main one of those wins about 70% here, and the average build 65%.
+Edge, Breath and Art each rose by about 2 to 3 points without any change of their own, because every party has an Iron character in it and the weakest two got stronger. Iron started at Juggernaut 86.7%, The Boss 80.3%, Wall of Throne 66.0% and Belligerent Knight 65.2%.
+
+The Belligerent Knight's earlier 79% came from a few chosen builds in the two fixed parties. On this test it won 65%.
 
 ### The Wall of Throne with simpler Tenets
 
@@ -1523,6 +1526,33 @@ The Boss won 80%, and the crew did nearly all of it. With no abilities at all th
 - ***Meat Shield*** costs 1 Flame.
 
 The abilities still add little each. The crew is often scattered by one good hit, and four of the five need lackeys. The size of the crew sets the Boss's strength: four lackeys win 73.5%.
+
+
+### The Belligerent Knight, tougher
+
+The Knight won 65%. Iron is the Path that takes the hits, so the strength it needed went into staying up. Its damage is the same.
+
+| | Wins | Hard | Deadly | Tiers I to V |
+| --- | --- | --- | --- | --- |
+| Before | 65.2% | 71% | 56% | 76 / 67 / 56 / 60 / 67 |
+| The whole rework | 74.8% | 80% | 66% | 80 / 73 / 68 / 72 / 80 |
+
+- ***Fed by Wounds*** gives +Tier Armor while you're bloodied, as well as the damage. It's worth 4 points.
+- ***Battle Trance*** no longer makes you take 1 more damage from every hit (1 point).
+- ***Grit Teeth*** costs 1 Flame, or nothing with Talent A. It was 2, or 1 (1 point).
+- ***Shrug It Off*** gives vigor equal to your Tier in its main text, and Talent A doubles it (1 to 2 points).
+- ***Roar*** and ***Belligerent Oath*** no longer take an action. They still cost 2 Flame (2 points together).
+
+### Iron, December 2026
+
+| Discipline | Wins | Hard | Deadly | Tiers I to V | Worst and best build |
+| --- | --- | --- | --- | --- | --- |
+| The Boss | 76.6% | 83% | 67% | 93 / 82 / 69 / 67 / 72 | 74–80% |
+| Wall of Throne | 76.6% | 82% | 69% | 89 / 77 / 71 / 70 / 76 | 75–79% |
+| Juggernaut | 75.6% | 83% | 65% | 83 / 69 / 72 / 73 / 82 | 72–78% |
+| Belligerent Knight | 74.8% | 80% | 66% | 80 / 73 / 68 / 72 / 80 | 70–81% |
+
+All four are on target, 1.8 points apart. They were 21.5 points apart before.
 
 
 ### What the fights leave out

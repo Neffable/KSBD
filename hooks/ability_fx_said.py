@@ -274,6 +274,8 @@ SAID = {
     "Make a Press, then push that foe one band and go with it": [A(kind="press", push=1, follow=1)],
     "If it hits a creature or hazard, both take damage equal to your damage bonus": [A(crash="E")],
     "When you Rush, each foe you pass and each other foe you end at Close to takes half your Tier in damage, rounded up": [P("trample", n="hT")],
+    "When you become bloodied, end every status on yourself and gain vigor equal to your Tier": [
+        P("trig", on="bloodied", what="clear", n=1, all=1, again=1), trig("bloodied", "vig", "T", again=1)],
     "Once a turn, when your Strike hits a foe at Close, you can throw it two bands; into a hazard, double damage": [P("throwHit", n=2, on="strike", **iff("close"))],
     "When a foe Rushes you, pushes you or moves to Close with you, it's pushed back one band instead": [dict(x="int", on="pushed", who="self", do=[dict(e="pushSrc", n=1)])],
     "Your wager must meet each target's Guard": [A(eachGuard=1)],
@@ -1061,7 +1063,7 @@ TALENTS = {
         "Gain 2 Flame when the named foe falls": [trig("drop", "flame", 2, **iff("tNamed"))],
         "The named foe is also Vulnerable to you while the oath lasts": [frider("Belligerent Oath", on="mark", set={"vuln": 1})]},
     "Shrug It Off": {
-        "You also gain vigor equal to your Tier": [trig("bloodied", "vig", "T", again=1)],
+        "The vigor is twice your Tier": [trig("bloodied", "vig", "T", again=1)],
         "Those statuses can't be put on you again until the end of the next round": [prider("Shrug It Off", set={"hold": 1})],
         "You can't be Dazed or Stunned while bloodied": [P("immune", st=["Dazed", "Stunned"], **iff("bloodied"))]},
     "Headlong": {
