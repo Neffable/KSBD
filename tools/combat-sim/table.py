@@ -457,6 +457,7 @@ class U:
         self.go = {}            # how a foe reaches and moves (RULES['foe_range'])
         self.fleeing = 0        # bands it's about to get away (Red Smoke)
         self.kind_minion = None
+        self.no_tree = False    # winrates.py --no-trees: no martial tree or spells, so plain weapon Strikes
 
     def has(self, f):
         return f in self.feats
@@ -4329,7 +4330,7 @@ class Fight:
                     continue
                 if u.has('Blink Strike') and not struck and (u.F >= guard(t) or t.S('Exposed')):
                     pass  # handled below, teleports
-                elif u.disc == 'White Hand' or u.disc == 'Word-Smith':
+                elif u.disc == 'White Hand' and not u.no_tree or u.disc == 'Word-Smith':
                     pass
                 else:
                     if (self.R.get('basic') and not pressed and u.moved_free and band(u, t) - max(u.reach, 0) >= 2
@@ -4853,7 +4854,7 @@ class Fight:
             if TUNE['backstab'] == 'stay' and not t.alive() and u.alive():
                 u.st['Concealed'] = 99
             return
-        if u.disc == 'Red Hand' and not u.S('Sealed'):
+        if u.disc == 'Red Hand' and not u.S('Sealed') and (u.has('Stone Fist') or not u.no_tree):
             if u.has('Stone Fist mastery') and len([e for e in self.enemies(u) if at_close(e, t)]) >= 2:
                 use(u, 'Stone Fist (Burst)')
                 w = u.F

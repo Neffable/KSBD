@@ -17,6 +17,10 @@ Run: python3 tools/combat-sim/winrates.py [Path or Discipline ...] [--fights N] 
      python3 tools/combat-sim/winrates.py repeat K [Discipline ...]    (K separate runs, to check the stated error)
      python3 tools/combat-sim/winrates.py save "why"                   (freeze the teammates as they are now)
 
+--no-trees takes the martial trees and spells off everyone, teammates too, to compare the Disciplines by
+themselves. Everyone wins less that way, so the foes are eased by the same share for all sixteen (--ease, the
+share of their HP and mob bodies they keep). These numbers are for ranking, not for the 75% target.
+
 To try a rule change, set it as usual: TUNE=one_cut=round python3 tools/combat-sim/winrates.py Edge
 
 When a rework changes a setting in table.TUNE (or adds one), list it in SINCE_SAVED below with its Path and
@@ -168,7 +172,42 @@ def hero(body, disc, T, build):
         for f in [f for f in u.feats if re.search(r' [AB]$', f)]:
             del u.feats[f]
         table.give(u, 'no talents')
+    if not TREES:
+        no_trees(u)
+        u.feats.pop('Bottle mastery', None)  # the kit's, not one this build holds
     u.loadout = (acts + [x for x in u.loadout if x not in names])[:6]
+    return u
+
+
+# ------------------------------------------------------------ without trees
+
+TREES = True    # --no-trees sets it to False
+EASE = 1.0      # the share of their HP and bodies the foes keep
+NO_TREE_EASE = 0.83  # what --no-trees uses when --ease isn't given: it put the sixteen at 76% on average (December 2026)
+
+# What stays without a tree or bought Words: Origins, weapon tags, and what the Art Path and the Word-Smith's
+# core trait give for free (one subject, its colour's Form, and for the Word-Smith Cut and Bind).
+KEEPS = {'no talents', 'Guild Blood', 'Piercing', 'Balanced'}
+FREE_ART = {'White Hand': {'Divided Self'}, 'Red Hand': {'Command Matter'}, 'The Refined': {'Voice of Command', 'Exquisite'},
+            'Word-Smith': {'Voice of Command', 'PERISH', 'FALL'}}
+
+
+def no_trees(u):
+    """Take a character's martial tree or spells off, with the numbers they wrote into it. The Discipline, attributes and gear stay."""
+    keep = KEEPS | FREE_ART.get(u.disc, set())
+    if u.disc == 'Iron Monk':
+        keep = keep | {'Bottle mastery'}  # table.py's name for the mastery of Bottle to the Head
+    for f in [f for f in u.feats if f not in keep and not disciplines.own(f, u.disc)]:
+        del u.feats[f]
+    u.loadout = [x for x in u.loadout if x in keep or disciplines.own(x, u.disc)]
+    plain = table.base_pc(u.name, u.path, u.T, u.attrs, u.weapon, u.armour, u.origin)
+    for k in ('Edge', 'F', 'HP', 'maxHP', 'vig', 'vigmax'):  # no Discipline changes these before the fight
+        setattr(u, k, getattr(plain, k))
+    if not u.has('Burn Bright mastery'):
+        u.halo = plain.halo
+    if u.disc == 'White Hand' or u.disc == 'Red Hand' and not u.has('Stone Fist'):
+        u.reach = 0  # their spells reached Short
+    u.no_tree = True
     return u
 
 
@@ -188,7 +227,7 @@ def unpack(d):
     u = table.U('', '', 0, 0, 0, 0, 0, 0, 0)
     for k, v in d.items():
         setattr(u, k, tuple(v) if k in ('attrs', 'line') else dict(v) if isinstance(v, dict) else list(v) if isinstance(v, list) else v)
-    return u
+    return u if TREES else no_trees(u)
 
 
 def load_copy():
@@ -234,7 +273,7 @@ def fight(pcs, enc, foes_db, seed, halo):
     """One fight. halo: {character: Halo at the end of the last fight}, for the half of fights that follow another."""
     table.HALO_END.clear()
     table.HALO_END.update({p.name: halo[p.name, p.disc] for p in pcs if (p.name, p.disc) in halo})
-    f = table.Fight(pcs, table.build_foes(enc[3], foes_db), random.Random(seed), table.RULES)
+    f = table.Fight(pcs, table.build_foes(enc[3], foes_db), random.Random(seed), {**table.RULES, 'foe_hp': table.RULES['foe_hp'] * EASE})
     random.seed(seed)
     won = f.run()[1] is True
     for p in pcs:
@@ -348,13 +387,19 @@ def by(encs, key):
 
 def report(discs, fights):
     copy = load_copy()
-    now = check_fights(copy)
     print(f"Teammates saved: {copy['saved']}")
+    if not TREES:
+        print('No martial trees or spells on anyone. Compare these with each other, not with the 75% target.')
+    if EASE != 1:
+        print(f'The foes have {EASE:.0%} of their HP and mob bodies.')
+    now = check_fights(copy) if TREES and EASE == 1 else copy['check']
     if now != copy['check']:
         print(f"NOTE: the fight code or the foes have changed since then. The saved teammates now win {now['won']} of "
               f"{now['fights']} check fights, not {copy['check']['won']}, so older results may not compare.")
     res, _ = run_all(discs, fights)
     encs = disciplines.encounters()
+    if not TREES and len(discs) == len(PATH_OF):
+        print(f'Average of all sixteen: {st.mean(overall(res[d]) for d in discs):.1f}%. If that is far from 75, change --ease.')
     for path in PATHS:
         mine = [d for d in discs if PATH_OF[d] == path]
         if not mine:
@@ -426,10 +471,17 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument('words', nargs='*')
     p.add_argument('--fights', type=int, default=FIGHTS)
+    p.add_argument('--no-trees', action='store_true')
+    p.add_argument('--ease', type=float, help='the share of their HP and mob bodies the foes keep')
     a = p.parse_args()
+    global TREES, EASE
+    TREES = not a.no_trees
+    EASE = a.ease or (1.0 if TREES else NO_TREE_EASE)
     words = list(a.words)
     mode = words.pop(0) if words and words[0] in ('builds', 'gaps', 'uses', 'repeat', 'save') else ''
     if mode == 'save':
+        if not TREES or EASE != 1:
+            raise SystemExit('Save the teammates with their trees and full-strength foes.')
         if not words:
             raise SystemExit('Say why: which Path was finished.')
         return save_copy(' '.join(words))
