@@ -74,7 +74,7 @@ Foes gain Flame exactly as player characters do: +1, +2 or +3 at the start of ea
 - **Damage** goes on its Strikes. When a foe hurts someone in another way, its move says how much.
 - **Bodies** are how many a mob starts the fight with.
 
-Well-built parties win about 99% of the [sample](compendium/encounters.md) Standard fights, 82% of the Hard ones and 72% of the Deadly ones, in about 4, 5 and 5 rounds.
+Well-built parties win about 99% of the [sample](compendium/encounters.md) Standard fights, 90% of the Hard ones and 78% of the Deadly ones, in about 4, 5 and 4 rounds.
 
 ??? note "Design note"
 
@@ -148,11 +148,13 @@ Then spend this many points, by the number of player characters:
 | Fight | 1 | 2 | 3 | 4 | 5 |
 | --- | --- | --- | --- | --- | --- |
 | **Easy** (a warm-up, a skirmish on the way) | 1 | 1½ | 3 | **4** | 5 |
-| **Standard** (a Legend alone fits here) | 1½ | 2 | 4 | **6** | 8 |
-| **Hard** | 2 | 3 | 5 | **7** | 9 |
-| **Deadly** (a Legend with help, a final battle) | 2½ | 4 | 6 | **8** | 10 |
+| **Standard** | 1 | 2 | 3½ | **5** | 7 |
+| **Hard** | 1½ | 2½ | 4 | **6** | 8 |
+| **Deadly** (a Legend with help, a final battle) | 2 | 3 | 5 | **7** | 9 |
 
-A Legend alone costs more than a Standard budget for one to three characters. Save it for a Hard or Deadly fight there, and for a lone character, leave it out.
+A Legend alone plays like a Standard fight for two or more characters, whatever its cost: parties win about 95% of them. Two or three characters can meet one, but give it no help until there are three, and then only a point's worth. For a lone character, leave it out.
+
+A lone character's numbers count on the [Lone Hero](play.md) rules: +6 max HP, +4 Flame at the start (up to 10), elites that act once a round, and mobs a fifth smaller.
 
 **What each fight aims for.** These are the targets every balance change is measured against:
 
@@ -169,7 +171,7 @@ A Legend alone costs more than a Standard budget for one to three characters. Sa
 
 ??? note "Design note"
 
-    Ethan set these numbers, to replace the older ones (Standard about 100%, Hard 60 to 90%, Deadly 35 to 65%). The budgets were raised to meet them. For four characters the old ones were 3, 4, 6 and 7 points. In the mock fights the sample Standard fights are now won 99% of the time with 59% HP left, the Hard ones 82% with 37%, and the Deadly ones 72% with 37%. A Deadly fight a party wins 70% of the time leaves it about a third of its HP, a little over the target. `python3 tools/combat-sim/table.py targets` shows where every sample fight stands, and [Bigger budgets](playtest.md#bigger-budgets) has the details.
+    Ethan set these numbers, to replace the older ones (Standard about 100%, Hard 60 to 90%, Deadly 35 to 65%). The budgets were raised to meet them (to 4, 6, 7 and 8 points for four characters), but against foes that had no moves, by accident. With their moves every level but Easy played a step too hard, so Ethan had them lowered to these. In the mock fights the sample Standard fights are now won 99% of the time with 61% HP left, the Hard ones 90% with 43%, and the Deadly ones 78% with 35%. A Deadly fight a party wins 70% of the time leaves it about a third of its HP, a little over the target. `python3 tools/combat-sim/table.py targets` shows where every sample fight stands, and [Smaller budgets](playtest.md#smaller-budgets) has the details.
 
 A fight should last **3 to 5 rounds**. If it runs longer, the foes rout, change phase, or the scene changes.
 

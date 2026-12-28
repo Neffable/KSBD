@@ -87,21 +87,21 @@ def to_scale(f):
 
 # (label, party Tier, budget note, [(foe name, count)], modifier)
 ENCOUNTERS = [
-    ('Toll on the Broken Bridge', 1, 'Standard 6', [('King of the Broken Bridge', 1), ('Axe Gang', 1), ('Canallan', 3)]),
-    ('Night in the Hollows', 1, 'Hard 7', [("Butchers' Guild legion", 2), ('Gutternight pushers', 1), ('Gossip dog', 2)]),
-    ("Praman Nand's daughters", 1, 'Hard 7', [('Sweetie Pie and Honey Bunch', 2), ('Devil gang bruiser', 1), ('Rog', 1), ('Guild thugs', 1)]),
-    ("Devils' night out", 2, 'Standard 6', [('Red devil war-band', 1), ('Red war devil', 3), ('Blue imp', 1), ('Market cutpurses', 1)]),
-    ("Oscar's betrayal", 2, 'Hard 7', [('Oscar (Dhuutholmel)', 1), ('Red devil war-band', 1), ('Red war devil', 1), ('Hunter School killer', 1), ('Ssyleth assassin', 1)]),
+    ('Toll on the Broken Bridge', 1, 'Standard 5', [('King of the Broken Bridge', 1), ('Axe Gang', 1), ('Canallan', 2)]),
+    ('Night in the Hollows', 1, 'Hard 6', [("Butchers' Guild legion", 2), ('Gutternight pushers', 1), ('Gossip dog', 1)]),
+    ("Praman Nand's daughters", 1, 'Hard 6', [('Sweetie Pie and Honey Bunch', 2), ('Devil gang bruiser', 1), ('Rog', 1)]),
+    ("Devils' night out", 2, 'Standard 5', [('Red devil war-band', 1), ('Red war devil', 2), ('Blue imp', 1), ('Market cutpurses', 1)]),
+    ("Oscar's betrayal", 2, 'Hard 6', [('Oscar (Dhuutholmel)', 1), ('Red devil war-band', 1), ('Red war devil', 1), ('Hunter School killer', 1)]),
     ('Raid on the Golden Pearl', 2, 'Deadly 7', [('Omun Vash', 1), ('KILL BOSS', 1), ('Pale cacodaemon gang', 1)]),
-    ('The Prison of Air', 3, 'Standard 6', [('Prison of Air ambushers', 1), ('Chain-blade priest', 3), ('Priests of the Count', 1)]),
-    ('The Pursuers catch up', 3, 'Hard 6.5', [('Layla Brimstone', 1), ('Eris-Lo Kai', 1), ('Blue Bellied Meng and Red Tusked Saar', 2), ('Krismayana', 1), ('Crimson Lamb mercenaries', 1)]),
-    ('Fire over Hell 71', 3, 'Deadly 7.75', [('Praman Nand', 1), ('Sweetie Pie and Honey Bunch', 2), ('Red war devil', 1), ('Guild thugs', 1)]),
-    ("Thorn on the King's Road", 4, 'Standard 6', [('Thorn lance', 1), ('Thorn outrider', 2), ('Void-drift devils', 1), ('Thorn Knight captain', 1)]),
+    ('The Prison of Air', 3, 'Standard 5', [('Prison of Air ambushers', 1), ('Chain-blade priest', 3)]),
+    ('The Pursuers catch up', 3, 'Hard 6', [('Layla Brimstone', 1), ('Eris-Lo Kai', 1), ('Blue Bellied Meng and Red Tusked Saar', 2), ('Crimson Lamb mercenaries', 1)]),
+    ('Fire over Hell 71', 3, 'Deadly 7.25', [('Praman Nand', 1), ('Sweetie Pie and Honey Bunch', 2), ('Guild thugs', 1)]),
+    ("Thorn on the King's Road", 4, 'Standard 5', [('Thorn lance', 1), ('Void-drift devils', 1), ('Thorn Knight captain', 1)]),
     ("The satrap's court", 4, 'Hard 5', [('Imperial satrap', 1), ('Ring of Power champion', 2), ('Imperial legion', 1)]),
-    ('The vault of Ynamon', 4, 'Deadly 7.5', [('000001', 1), ('Chain-blade priest', 2), ('Priests of the Count', 1)]),
+    ('The vault of Ynamon', 4, 'Deadly 7', [('000001', 1), ('Chain-blade priest', 1), ('Priests of the Count', 1)]),
     ('Audience with the Court', 5, 'Standard 5', [("Judge of the Heretic's Court", 2), ('Armour-bound devil', 1), ('Gilded devil broker', 1), ('Red devil war-band', 1)]),
-    ("The Republic's last guard", 5, 'Hard 7', [("Star Emperor's emissary", 1), ('Imperial satrap', 2), ('Imperial legion', 2), ('Celestial Guard', 1)]),
-    ('Tea with Juggernaut Star', 5, 'Deadly 7.5', [('6 Juggernaut Star', 1), ('Thorn lance', 1), ('Thorn outrider', 4)]),
+    ("The Republic's last guard", 5, 'Hard 6.5', [("Star Emperor's emissary", 1), ('Imperial satrap', 2), ('Imperial legion', 1), ('Celestial Guard', 1)]),
+    ('Tea with Juggernaut Star', 5, 'Deadly 7', [('6 Juggernaut Star', 1), ('Thorn lance', 1), ('Thorn outrider', 2)]),
 ]
 SEVEN = ['Mottom', 'Mammon', 'Incubus', 'Solomon David', 'Jagganoth', 'Gog-Agog']
 
