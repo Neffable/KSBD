@@ -1398,7 +1398,60 @@ The changes tried, each on its own (1,500 each, give or take 0.4):
 
 At 1 Flame, *Snarl* added nothing over not taking it. A Hunter without *Snarl* wins 75% with either speed. `TUNE=beast_move=2` goes back.
 
+## The Discipline win-rate test
+
+The current test for how often each Discipline wins, and the one the 75% target (give or take 2) is measured with. It replaces the two fixed parties used in [Discipline balance](#discipline-balance) below, where a Discipline's number depended a lot on its teammates. Run it with `python3 tools/combat-sim/winrates.py Edge` (about a minute and a half for a Path).
+
+- **Every party.** A party has one Discipline of each Path, so there are 256. Each Discipline plays beside all 64 mixes of the other three Paths, with both table parties' characters (tree, attributes and gear) in every seat.
+- **The same fights.** The ten Hard and Deadly sample fights, two at each Tier. The four Disciplines of a Path get the same teammates, foes and dice in the same order.
+- **Several builds.** Eight to fourteen for each Discipline. Every ability the fights can play is held equally often, and its talents take turns. An ability that comes up in fewer than one in ten of the fights it's held in is only taken once the others run out. Abilities that can't be played are left out.
+- **Frozen teammates.** They come from a saved copy (`tools/combat-sim/teammates.json`), refreshed only when a whole Path is finished. Changing one Path's settings doesn't move another Path's numbers. Changes to the foes or to the shared fight code still move everyone, and the test says so when that happens.
+- **Error.** At 25,600 fights each, another run lands within 0.5 points. Ten separate runs of 3,200 fights came out closer together than the stated error (0.9 points against 1.5), so it's on the safe side.
+
+The dice are the small part of the error. The rest comes from the choice of ten sample fights: with ten others of the same kind, a Discipline's gap to the rest of its Path could move by 2 to 8 points. The Duellist wins 50% of *The vault of Ynamon* and 82% of *The Republic's last guard*, for example.
+
+### Edge, December 2026
+
+| Discipline | Wins | Hard | Deadly | Tiers I to V | Worst and best build |
+| --- | --- | --- | --- | --- | --- |
+| Cutter | 76.5% | 80% | 71% | 85 / 75 / 74 / 76 / 72 | 75–78% |
+| Shadeside Knife | 76.1% | 80% | 70% | 83 / 72 / 73 / 77 / 76 | 75–77% |
+| The Hunter | 74.1% | 79% | 67% | 84 / 73 / 72 / 71 / 72 | 72–77% |
+| Duellist | 73.8% | 80% | 64% | 79 / 75 / 74 / 64 / 77 | 72–76% |
+
+All four are on target, 2.7 points apart.
+
+The fights also changed one habit first: a Duellist whose tree has *Through the Guard* or *Black Lotus* now uses *Lunge* whenever those aren't ready. Before, they almost never did, which cost about half a point.
+
+### The other Paths so far
+
+These Disciplines aren't finished (only the Belligerent Knight has been reworked), so this is a starting point, not a verdict. Iron is at 25,600 fights each, Breath and Art at 12,800.
+
+| Path | Wins | Best to worst |
+| --- | --- | --- |
+| Iron | Juggernaut 86.7%, The Boss 80.3%, Wall of Throne 66.0%, Belligerent Knight 65.2% | 21.5 points |
+| Breath | Halo-Bearer 79.4%, Iron Monk 75.5%, The Master 74.5%, Atru Mystic 71.3% | 8.0 points |
+| Art | Red Hand 86.2%, Word-Smith 74.8%, White Hand 72.8%, The Refined 63.0% | 23.2 points |
+
+The Belligerent Knight's earlier 79% came from a few chosen builds in the two fixed parties. The main one of those wins about 70% here, and the average build 65%.
+
+### What the fights leave out
+
+`winrates.py gaps` prints this list for any Discipline. For the five that have been reworked:
+
+| Discipline | Not played | Rarely comes up | Talents and masteries that do nothing |
+| --- | --- | --- | --- |
+| Cutter | *Parting Cut*, *Sever* | *Still Mind*, *Cut the Arrow* | *Draw and Cut* A and B; *Read the Line* B and mastery; *Through Many* A and mastery; *Still Mind* mastery; all of *Cut the Arrow* and *Edge Sense* |
+| Shadeside Knife | *Shade-Step*, *Distraction* | *Smoke Bomb* | *Backstab* B; *Poisoned Knife* B and mastery; *Slip Away* mastery; *Mark the Throat* A and B; *Many Knives* A and B; all of *Smoke Bomb* |
+| Duellist | *Footwork*, *Overbear*, *Hidden Reserve* | | *Next Challenger* B and mastery |
+| The Hunter | *Beast Strike*, and *Go for the Throat* with it | *Drive the Prey*, *Bring It Down* | *Harry* mastery |
+| Belligerent Knight | | *Headlong* | *Headlong* B |
+
+Three more limits: *Edge Sense* counts against every attack, not only edged weapons, which flatters the Cutter. *Cut the Arrow* works on a 3 or more, as if it had Talent A. And the sample foes rarely give statuses or walk away, so anything that answers those is worth more at a table than here.
+
 ## Discipline balance
+
+*The numbers in this section come from the older test, in two fixed parties. See [the win-rate test](#the-discipline-win-rate-test) for current ones.*
 
 All sixteen Disciplines are in the simulation. `python3 tools/combat-sim/disciplines.py` takes each table party's character of a Path, keeps their tree, attributes and gear, and gives them each of that Path's four Disciplines in turn (core trait, Halo active, Signature, Path rider and Discipline abilities). It plays every Hard and Deadly encounter of the [Simulated playtest](simulated-playtest.md) with each version, in both parties, so the rest of the party and the foes stay the same and the change in win rate is down to the Discipline. An Art character's spells come from their Discipline's colour, so for Art only the attributes and gear stay. The target: a party wins **75%** of these fights with any Discipline in the seat, give or take 5 points, and no more than 5 points separate the best and worst Discipline of a Path.
 
@@ -2021,4 +2074,3 @@ The custom party's own Knight now plays all of this too, which makes that party 
 - Tier V Hard fights trend a little harder than Tier I. Watch this at the table.
 - Every number here should be checked again after real play.
 - The Belligerent Knight's new *Fed by Wounds*: does the Knight fall behind before they're bloodied?
-- The four Edge Disciplines again, now that the custom party's Knight is stronger.

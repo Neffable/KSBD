@@ -167,6 +167,7 @@ TUNE = dict(
     parry_roll='after',        # Parry once the attack is known to hit, only if that turns it into a miss (before: 'before', ahead of the roll)
     parry_pick='B',            # build: the Duellist's Parry talents ('A', 'B', 'AB')
     lunge='sprint',            # the Duellist's Lunge: Sprint and Strike as one action, used for every Strike it can be (before: 'reach', a Strike that reaches Short, then a move to Close)
+    lunge_when='now',          # policy: Lunge for every plain Strike ('never': never at Close for a hero who has Through the Guard or Black Lotus from their tree, as before the December 2026 win-rate test)
     lunge_pick='',             # build: 'B' takes Lunge's second talent (from Short, +1 boon) in place of the first, 'mastery' its mastery from Tier IV in place of Parry's, 'none' neither
     bind_pick='',              # build, Duellist from Tier III: 'A' adds Bind the Blade's talent A (Disarmed as well), 'mastery' its mastery from Tier IV in place of Parry's (a hit goes on to a Strike), 'both'
     bind_when='pressed',       # policy: Bind the Blade only once they've Pressed and still can't Strike ('any': before the Press as well, which wastes the turn)
@@ -4138,6 +4139,10 @@ class Fight:
         ex = t.S('Exposed') or t.exposed_to is u
         dec = self.should_declare(u, t) and self.R['declare'] != 'allin'
         plain = not any(x in u.loadout for x in ('Judgment', 'Twin Soul Form', 'Flame Lance', 'Sever Rock', 'Cleave Bone', 'Black Lotus', 'Through the Guard'))
+        if TUNE['lunge_when'] == 'now':  # only the tree's Strikes that are ready against this foe come before a Lunge
+            guard_break = 'Through the Guard' in u.loadout and u.F >= max(1, g - self.under(u)) and not t.mob and not u.once['ttg', id(t)] and not ex
+            lotus = 'Black Lotus' in u.loadout and t.S('Poisoned') and not t.mob
+            plain = not guard_break and not lotus and not any(x in u.loadout for x in ('Judgment', 'Twin Soul Form', 'Flame Lance', 'Sever Rock', 'Cleave Bone'))
         if self.bind(u, t):
             return
         if TUNE['lunge'] == 'sprint' and 'Lunge' in u.loadout and plain:
