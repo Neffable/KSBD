@@ -1466,6 +1466,7 @@ The fights also play the whole list now. They used to skip *Recite the Law*, *Vi
 | *Recite the Law* free, once a fight | 74.5% | 81% | 66% | 89 / 76 / 68 / 67 / 73 |
 | *Judgment* with +Tier damage | 75.0% | 81% | 66% | 89 / 76 / 68 / 68 / 74 |
 | *Oath of Service* with +1 Defense | 75.5% | 82% | 66% | 89 / 76 / 68 / 69 / 74 |
+| *Arrest* as a passive | 76.6% | 82% | 69% | 89 / 77 / 71 / 70 / 76 |
 
 *Plant the Staff* now halves the damage in its main text. Its Talent A, which used to do that, deals your Tier in damage to the foe, whether its Strike hits or misses. Since each Strike costs it less HP, the Wall in the fights takes a Strike for any ally while it has more than a quarter of its HP, where it used to wait until the ally was hurt.
 
@@ -1479,7 +1480,9 @@ The fights also play the whole list now. They used to skip *Recite the Law*, *Vi
 
 *Oath of Service* gives the ally you name +1 Defense in its main text now, and Talent B makes it +2. Taking Strikes for them at any range adds nothing by itself in the fights, where most allies are at Close anyway.
 
-This puts the Wall on target. *Arrest* and *Vigilance* still add little.
+*Arrest* was a gambit for 3 Flame, and a Wall that never used it won more, because the gambit takes the place of a Strike. It's a passive now: a Guilty foe your Strike hits is also Immobile and Sealed. The talents that lowered its cost and raised its reach are gone. Instead, the foe is also Pacified (A) or gains Hatred of you (B).
+
+This puts the Wall near the top of the target. *Vigilance* still adds little.
 
 
 ### What the fights leave out

@@ -607,8 +607,8 @@
       { d: { Def: 1, HP: 9, guard: 2, edge: 2, F: 2, vigmax: 2 }, abil: ["Swarm", "Ringside Crowd", "Rally", "Dedicated to Foolishness", "Bear Hug"], load: ["Rally"], buys: "Might 4, Grace 2. Rung 3: Loyalty also drops the target's Guard; Rally. Nodes: Ringside Crowd, Dedicated to Foolishness, Bear Hug." }
     ],
     angel: [
-      { d: { HP: 6, guard: 1, edge: 1, F: 1, vigmax: 2 }, abil: ["Arrest", "Second Petal"], load: ["Arrest"], buys: "Might 4. Rung 2: Arrest. Node: Second Petal." },
-      { d: { Def: 1, HP: 11, guard: 2, edge: 2, F: 2, vigmax: 3 }, abil: ["Arrest", "Second Petal", "Oath of Service", "Stiff Sadness", "Shell of Ages"], load: ["Arrest"], buys: "Might 4, Grace 2. Rung 3: Oath of Service. Nodes: Second Petal, Stiff Sadness, Shell of Ages." }
+      { d: { HP: 6, guard: 1, edge: 1, F: 1, vigmax: 2 }, abil: ["Arrest", "Second Petal"], buys: "Might 4. Rung 2: Arrest. Node: Second Petal." },
+      { d: { Def: 1, HP: 11, guard: 2, edge: 2, F: 2, vigmax: 3 }, abil: ["Arrest", "Second Petal", "Oath of Service", "Stiff Sadness", "Shell of Ages"], buys: "Might 4, Grace 2. Rung 3: Oath of Service. Nodes: Second Petal, Stiff Sadness, Shell of Ages." }
     ],
     white: [
       { d: { HP: 4, guard: 1, edge: 1, F: 2, vigmax: 1 }, abil: ["Slow Time"], load: ["Slow Time"], buys: "Wits 4. Rung 2: Imperceptible Speed teleports; Slow Time." },
@@ -642,7 +642,7 @@
     "Swarm": "Foes at Close to two or more lackeys take a curse on attacks.",
     "Rally": "Bring back two lost lackeys.",
     "Dedicated to Foolishness": "When you roll a 1–5 on an attack, gain 1 Flame.",
-    "Arrest": "Gambit (3 Flame). The target is Immobile; if it's Guilty, also Sealed.",
+    "Arrest": "A Guilty foe your Strike hits is also Immobile and Sealed.",
     "Second Petal": "Petal Shield reaches allies at Short.",
     "Oath of Service": "Name an ally at the start of a fight: they gain +1 Defense, and you can Plant the Staff for them at any range, even if you don't have that ability.",
     "Stiff Sadness": "When an ally at Close is defeated, gain 3 Flame and 2 Halo.",
@@ -721,6 +721,8 @@
     s = s.replace(/^You and allies at Close gain \+2 Defense until your next turn\./, "Make a Press. You and allies at Close gain +2 Defense until your next turn.");
     s = s.replace("A Strike against a Guilty foe that ignores Armor.", "A Strike against a Guilty foe that ignores Armor and deals +Tier damage.").replace("It also adds your Tier to the damage", "The Strike gets +1 boon"); // Judgment: the damage was Talent A
     s = s.replace("start of a fight: you can Plant the Staff", "start of a fight: they gain +1 Defense, and you can Plant the Staff").replace("Named allies also gain +1 Defense", "Named allies gain +2 Defense instead"); // Oath of Service: the Defense was Talent B
+    // Arrest was a gambit
+    s = s.replace(/^The target is Immobile; if it's Guilty, also Sealed\./, "A Guilty foe your Strike hits is also Immobile and Sealed.").replace("Arrest costs 2 Flame against Guilty foes", "An Arrested foe is also Pacified").replace("Arrest reaches Short", "An Arrested foe also gains Hatred of you");
     s = s.replace(/^Every foe within Short who hears you must choose:/, "Once a fight, every foe within Short who hears you must choose:"); // Recite the Law took an action
     // Hold the Gate: blocking the way was its main text, and is Talent B
     s = s.replace("It also blocks foes at Short", "It also affects foes at Short").replace(/Gain 1 Flame each time a foe tries to pass|A foe that tries to pass takes your Tier in damage/, "Foes can't move past you at Close without spending an action").replace("A foe that tries to pass stops at your band", "Foes can't move past you at Close at all")
@@ -4764,7 +4766,7 @@
       gtrig(a, "strikeHit", t, Object.assign({ wager: w, hitBlood: wasB }, gx));
       gmatch(a, "onhit", "strike", t, gx).forEach(function (c) {
         if (c.hurt) { if (dealt > 0 && alive(t)) poisonOn(a, t, c); return; }
-        onceUse(a, c); if (alive(t)) { c.st.forEach(function (st) { setStatus(t, st, c.st.indexOf("Poisoned") >= 0 && st === "Poisoned" ? 99 : 1, a); }); log("pc", nm(t) + " is " + c.st.join(" and ") + " (" + esc(c.src) + ")."); } });
+        onceUse(a, c); if (alive(t)) { c.st.forEach(function (st) { if (st === "Hatred") t.hated = a.id; setStatus(t, st, c.st.indexOf("Poisoned") >= 0 && st === "Poisoned" ? 99 : 1, a); }); log("pc", nm(t) + " is " + c.st.join(" and ") + " (" + esc(c.src) + ")."); } });
       var gpu = gsum(a, "push", "strike", t, gx);
       if (gpu.n && alive(t) && !gpushImmune(t)) await gPush(t, a, gpu.n);
     }
@@ -7615,9 +7617,6 @@
     { id: "Judgment", group: "abil", wager: true, show: function (u) { return inLoadout(u, "Judgment"); },
       avail: function (u, t) { return first(foeTarget(t), t && !t.guilty ? "only against a Guilty foe" : "", needAct(), strikeSlot(), inReach(u, t) ? "" : "out of reach", wagerOk(u, t)); },
       run: async function (u, t, o) { T().struck = true; T().acts--; await doHeroStrike(u, t, o.wager, { label: "Judgment", ignoreArmor: true, edge: u.T }); } },
-    { id: "Arrest", group: "abil", cost: 3, show: function (u) { return inLoadout(u, "Arrest"); },
-      avail: function (u, t) { return first(foeTarget(t), needAct(), strikeSlot(), inReach(u, t) ? "" : "out of reach", u.F >= 3 ? "" : "needs 3 Flame"); },
-      run: async function (u, t) { T().struck = true; T().acts--; await gambit(u, t, 3, "Arrest", function (x) { setStatus(x, "Immobile", 1, u); if (x.guilty) setStatus(x, "Sealed", 1, u); log("pc", nm(u) + " arrests " + nm(x) + " in the name of the Old Law: Immobile" + (x.guilty ? " and Sealed" : "") + "."); }); } },
     { id: "Shield Wall", group: "abil", cost: 1, show: function (u) { return inLoadout(u, "Shield Wall"); },
       avail: function (u, t) { return first(foeTarget(t), needAct(), pressSlot(), inReach(u, t, reachOf(u, "press")) ? "" : "out of reach", u.F >= 1 ? "" : "needs 1 Flame"); },
       run: async function (u, t) {
@@ -7808,7 +7807,7 @@
   function ownId(n) { return OWN[n] ? "own:" + n : n; }
   Object.keys(OWN).forEach(function (n) { var a = actionById(n), sh = a.show; a.show = function (u) { return !u.custom && sh(u); }; });
   // written out by hand, but only for a quick-start hero: your own characters run them from the rules, where play mode can read them
-  var HAND_ONLY_QUICK = { "Law in the Bones": 1, "Oath of Service": 1, "Coated Edge": 1 };
+  var HAND_ONLY_QUICK = { "Law in the Bones": 1, "Oath of Service": 1, "Arrest": 1, "Coated Edge": 1 };
   function isActive(s) { return s && (s.t === "A" || s.t === "G" || s.t === "L"); }
   function genUsable(s) {
     if (!isActive(s) || s.s === "none" || s.s === "story") return false;
@@ -7832,8 +7831,10 @@
     if (!h.custom) {
       // a quick-start hero's stolen tricks go stale too, so those passives come from the rules
       h.abil.forEach(function (n) { var q = afx(n); if (q && q.clan && q.t === "P") (q.fx || []).forEach(function (x) { u.gp.push(Object.assign({ src: n, tr: q.src, g: "s" }, x)); }); });
-      // and so does the Defense Ithiel's oath gives
-      if (h.abil.indexOf("Oath of Service") >= 0) afx("Oath of Service").fx.forEach(function (x) { if (x.x === "aura") u.gp.push(Object.assign({ src: "Oath of Service", tr: "Wall of Throne", g: "d" }, x)); });
+      // and so do the Defense Ithiel's oath gives, and his Arrest
+      ["Oath of Service", "Arrest"].forEach(function (n) {
+        if (h.abil.indexOf(n) >= 0) afx(n).fx.forEach(function (x) { if (x.x === "aura" || x.x === "onhit") u.gp.push(Object.assign({ src: n, tr: "Wall of Throne", g: "d" }, x)); });
+      });
       clanSetup(u); if (!h.lootKit) return;
       h = h.lootKit;
     } // a quick-start hero runs on the hand-written code, and only a relic they've found from the rules
@@ -7849,8 +7850,9 @@
       // a build saved before the creator sent the once-a-fight passives along:
       // the ones from your Discipline and relic are always yours
       if (!pl.once) h.abil.forEach(function (n) { var s = relicFx(h, n) || afx(n); if (s && s.t === "P" && (s.g === "d" || s.g === "r")) on[n] = 1; });
+      // a passive under "actions" was saved while it was one (Arrest)
       ["always", "opening", "once", "bloodied", "watch", "actions"].forEach(function (k) {
-        (pl[k] || []).forEach(function (x) { texts[x.name] = talentNow(x.name, x.text || ""); if (k !== "actions") on[x.name] = 1; });
+        (pl[k] || []).forEach(function (x) { texts[x.name] = talentNow(x.name, x.text || ""); if (k !== "actions" || (afx(x.name) || {}).t === "P") on[x.name] = 1; });
       });
     } else h.abil.forEach(function (n) { on[n] = 1; });
     if (h.form) on[h.form] = 1;
@@ -11075,7 +11077,6 @@
       if (!T().struck && petAt(u, t) && !S(t, "Prone") && !flies(t) && u.F < Math.max(1, g) && await aiDo(u, ownId("Bring It Down"), t)) continue;
       if (!T().struck && u.tpl === "white" && u.F >= 3 && await aiDo(u, "Slow Time", t)) continue;
       if (!T().struck && u.tpl === "white" && u.F >= 3 && await aiDo(u, "Shared Stillness", t)) continue;
-      if (!T().struck && u.tpl === "angel" && t.guilty && !S(t, "Immobile") && u.F >= 3 && await aiDo(u, "Arrest", t)) continue;
       if (!T().struck && u.tpl === "monk" && u.F >= 2 && !S(t, "Dazed") && await aiDo(u, "Mockery", t)) continue;
       if (!T().struck && u.F < Math.max(1, g) && await aiGeneric(u, t, "gambit")) continue;
       // shove a foe into a hazard next to it when the Flame won't make a Strike

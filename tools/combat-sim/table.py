@@ -222,6 +222,7 @@ TUNE = dict(
     wall_aura=True,            # Shield of the Law: the Wall and allies at Close get Armor of half the Wall's Tier, rounded up, and Burning Emblem adds 1 to it (before: False, Burning Emblem alone, 1 Armor for allies)
     gate='curse',              # Hold the Gate: foes at Close take a curse on attacks against anyone but its holder, talent B makes them pay an action to pass (before: 'pass', that was the main text)
     judgment='tier',           # Judgment deals +Tier damage, and talent A is +1 boon (before: 'armor', it only ignores Armor and the damage is talent A)
+    arrest='strike',           # Arrest: a Strike that hits a Guilty foe also makes it Immobile and Sealed; talent A Pacified, B Hatred (before: 'gambit', 3 Flame or 2 with talent A)
     oath='defense',            # Oath of Service: named allies get +1 Defense, or +2 with talent B (before: 'staff', +1 with talent B only)
     shield='press',            # Shield Wall comes with your Press (before: 'action', an action of its own)
     staff='half',              # Plant the Staff: you take half the damage, and talent A deals your Tier in damage to the foe (before: 'full', half damage was talent A)
@@ -2869,6 +2870,10 @@ class Fight:
             use(a, 'Earthshaker (Halo)')
         if crit and a.has('Mark the Throat mastery') and a.unseen and TUNE['throat'] != 18 and t.alive():
             self.status(t, 'Dazed', src=a)
+        if TUNE['wall_kit'] and TUNE['arrest'] == 'strike' and a.has('Arrest') and t.guilty and t.alive():
+            use(a, 'Arrest')
+            for s in ['Immobile', 'Sealed'] + ['Pacified'] * a.has('Arrest A') + ['Hatred'] * a.has('Arrest B') + ['Exposed'] * a.has('Arrest mastery'):
+                self.status(t, s, src=a)
         if label == 'Judgment' and TUNE['wall_kit']:
             if a.has('Judgment B'):
                 t.judged = a
@@ -4553,7 +4558,7 @@ class Fight:
                                             and any(p.F + fpt(p.T) < self.guard_vs(p, t) for p in allies_next) or TUNE['bring_down'] == 'close' and (t.reach == 0 or any(p.alive() and at_close(p, t) for p in self.pcs))):
             return go(down, 'Bring It Down', ['Prone'] + (['Exposed'] if u.has('Bring It Down A') else [])
                       + (['Immobile'] if u.has('Bring It Down mastery') else []))
-        if TUNE['wall_kit'] and 'Arrest' in u.loadout and F >= (2 if t.guilty and u.has('Arrest A') else 3) \
+        if TUNE['wall_kit'] and TUNE['arrest'] == 'gambit' and 'Arrest' in u.loadout and F >= (2 if t.guilty and u.has('Arrest A') else 3) \
                 and not t.S('Immobile') and (t.guilty or band(u, t) <= max(u.reach, 0)):
             return go(2 if t.guilty and u.has('Arrest A') else 3, 'Arrest', ['Immobile'] + (['Sealed'] if t.guilty else []) + (['Exposed'] if u.has('Arrest mastery') else []))
         if not TUNE['wall_kit'] and u.has('Arrest') and 'Arrest' in u.loadout and F >= 3 and t.guilty and not t.S('Sealed'):

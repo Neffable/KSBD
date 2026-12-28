@@ -264,6 +264,7 @@ SAID = {
     "Then move up to one band toward a foe and Strike it for that much extra damage": [A(chargeIn=1, edge="T")],
     "Once a fight, end a status on yourself at the start of your turn": [trig("turn", "clear", once="fight", **iff("hasBad"))],
     "You can't be surprised, and you act first in an ambush": NOTE,
+    "A Guilty foe your Strike hits is also Immobile and Sealed": [P("onhit", on="strike", st=["Immobile", "Sealed"], **iff("tGuilty"))],
     "Name an ally at the start of a fight: they gain +1 Defense, and you can Plant the Staff for them at any range, even if you don't have that ability":
         [tag("oath"), P("aura", what="def", n=1, r=9, **iff("oathOf")), dict(x="int", on="attacked", k="strike", who="ally", r=0, ward=1, unless="Plant the Staff", cost=1, do=[dict(e="redirect"), dict(e="half")])],
     "every foe within Short who hears you must choose: become Guilty or take a curse on its next attack": [P("foes", r=1, law=1)],
@@ -1074,8 +1075,9 @@ TALENTS = {
         "They also gain +1 Armor": [frider("Shield Wall", add=[buff("team", 0, "next", P("armor", n=1))])],
         "The bonus lasts until the end of the following round": [frider("Shield Wall", on="give", set={"long": 1})]},
     "Arrest": {
-        "Arrest costs 2 Flame against Guilty foes": [cost("Arrest", set=2, **iff("tGuilty"))],
-        "An Arrested foe is also Exposed to your allies' next Strike": [rider("Arrest", st=["Exposed"])]},
+        "An Arrested foe is also Pacified": [P("onhit", on="strike", st=["Pacified"], **iff("tGuilty"))],
+        "An Arrested foe also gains Hatred of you": [P("onhit", on="strike", st=["Hatred"], **iff("tGuilty"))],
+        "An Arrested foe is also Exposed to your allies' next Strike": [P("onhit", on="strike", st=["Exposed"], **iff("tGuilty"))]},
     "Vigilance": {
         "You get one extra interrupt in the first round": [P("extraInt", n=1, **iff("round:1"))],
         "Allies at Close can't be surprised either": NOTE,

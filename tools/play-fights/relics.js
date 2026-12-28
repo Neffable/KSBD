@@ -210,7 +210,26 @@ function tests({ X, mk, diff }) {
   T['Recite the Law'] = async () => { const c = mk({ lo: ['Recite the Law'], two: 1 }); const acts = c.G.turn.acts, r = await c.run('Recite the Law'), left = c.G.turn.acts, again = await c.run('Recite the Law'); return r === '' && left === acts && /once a fight/.test(again) && [c.f, c.g].every(f => f.guilty || f.nextCurse === 1) || [r, acts, left, again]; };
   T['Recite the Law: the computer uses it and still attacks'] = async () => { const c = mk({ lo: ['Recite the Law'], F: 3 }); c.u.ctrl = 'ai'; next(c); await c.X.aiHeroTurn(c.u); return (c.f.guilty || c.f.nextCurse === 1) && (!!c.G.turn.struck || !!c.G.turn.pressed) || [c.f.guilty, c.f.nextCurse, c.G.turn]; };
   T['Recite the Law: both'] = async () => { const c = mk({ lo: ['Recite the Law'], fT: 1, tal: { 'Recite the Law': ['Foes of a lower Tier have no choice: they become both'] } }); await c.run('Recite the Law'); return c.f.guilty && c.f.nextCurse === 1; };
-  T['Arrest'] = async () => { const c = mk({ lo: ['Arrest'], F: 6, tal: { Arrest: ['Arrest costs 2 Flame against Guilty foes'] } }); c.f.guilty = true; c.hit(); const r = await c.run('Arrest'); return r === '' && c.u.F === 4 && c.S(c.f, 'Immobile'); };
+  T['Arrest: Strikes arrest the Guilty'] = async () => {
+    const f = async (guilty, tal) => { const c = mk({ abil: ['Arrest'], F: 6, tal: { Arrest: tal } }); c.f.guilty = guilty; c.f.HP = c.f.maxHP = 200; c.hit(); await c.strike(4); return Object.keys(c.f.st).sort().join('+') + (c.f.hated === c.u.id ? '!' : ''); };
+    const r = [await f(false, []), await f(true, []), await f(true, ['An Arrested foe is also Pacified']), await f(true, ['An Arrested foe also gains Hatred of you']), await f(true, ["An Arrested foe is also Exposed to your allies' next Strike"])].join();
+    return r === ',Immobile+Sealed,Immobile+Pacified+Sealed,Hatred+Immobile+Sealed!,Exposed+Immobile+Sealed' || r;
+  };
+  T['Arrest: Ithiel, and a Wall saved while it was a gambit'] = async () => {
+    const K = window.KSBDPlay, R = 'ksbd-play-roster-v1', was = localStorage[R];
+    localStorage[R] = JSON.stringify({ old: { name: 'Old', path: 'Iron', pathArmor: 1, disc: 'Wall of Throne', tier: 2, Def: 8, HP: 16, armor: 0, guard: 3, edge: 1, form: '', abil: ['Arrest'], loadout: ['Arrest'], sig: 'Pillar of Basalt', sigSlot: 'Strike', sigText: '',
+      plan: { actions: [{ name: 'Arrest', text: "The target is Immobile; if it's Guilty, also Sealed. Talents: Arrest costs 2 Flame against Guilty foes; Arrest reaches Short." }], watch: [], always: [] } } });
+    try {
+      const f = async key => {
+        K.setup({ party: { [key]: 'ai' }, enc: 'bridge', ask: false, speed: 0, tier: 0 });
+        const G = K.state(), u = G.units.find(x => x.key === key), t = G.units.find(x => x.side === 'foe' && x.kind !== 'mob') || G.units.find(x => x.side === 'foe');
+        t.guilty = true; t.HP = t.maxHP = 200; t.intReady = false; u.F = 6; G.turn = X.newTurnCtx(u, 2); X.rng.queue.length = 0; for (let i = 0; i < 40; i++) X.rng.queue.push(0.72);
+        await X.strike(u, t, 4, {});
+        return Object.keys(t.st).sort().join('+') + (X.action('Arrest') || (u.gacts || []).indexOf('Arrest') >= 0 && X.action('own:Arrest') ? ' tile' : '');
+      };
+      const r = [await f('angel2'), await f('c:old')].join(); return r === 'Immobile+Sealed,Hatred+Immobile+Pacified+Sealed' || r;
+    } finally { if (was === undefined) delete localStorage[R]; else localStorage[R] = was; }
+  };
   T['Judgment: no Armor, +Tier damage'] = async () => { const f = async (id, armor, tal) => { const c = mk({ lo: ['Judgment'], F: 6, tal: { Judgment: tal || [] } }); c.f.guilty = true; c.f.armor = armor; c.hit(); const r = await c.run(id, { wager: 4 }); return [r, 200 - c.f.HP, c.f.F]; }; const a = await f('Strike', 0), b = await f('Judgment', 0), d = await f('Judgment', 3), e = await f('Judgment', 0, ['The foe also loses all its Flame']); return b[0] === '' && b[1] - a[1] === 2 && d[1] === b[1] && b[2] > 0 && e[2] === 0 || [a, b, d, e]; };
   T['Judgment: +1 boon with the talent'] = async () => { const f = (tal, label) => { const c = mk({ lo: ['Judgment'], tal: { Judgment: tal } }); c.f.guilty = true; return net(c.u, c.f, 'strike', { label }); }; const N = ['The Strike gets +1 boon'], r = [f(N, 'Judgment') - f([], 'Judgment'), f(N) - f([])]; return '' + r === '1,0' || r; };
   T['Judgment: Ithiel deals it too, and the wager shows it'] = async () => { const f = async id => { const c = mk({ F: 6 }); c.u.tpl = 'angel'; c.u.loadout = ['Judgment']; c.f.guilty = true; c.f.armor = 0; c.hit(); const s = X.wagerChoices(c.u, c.f, 4, 4, { judge: id === 'Judgment' })[0]; await c.X.action(id).run(c.u, c.f, { wager: 4 }); return [200 - c.f.HP, s.lo]; }; const a = await f('Strike'), b = await f('Judgment'); return b[0] - a[0] === 2 && b[1] - a[1] === 2 || [a, b]; };
