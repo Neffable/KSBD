@@ -3036,7 +3036,8 @@ def doctor_turn(a, allies, enemies, cfg):
                     a.used.add(('pain', id(t)))
                 else:
                     put(t, 'Immobile')
-                    if r >= 15:
+                    if ('pain', id(t)) not in a.used:
+                        a.used.add(('pain', id(t)))
                         put(t, 'Dazed')
             else:
                 a.F += (sim.pressed_for(scale, a.path == 'Edge', sim.hurt_half(t), scale) if sim.AUTO else 2) + (r >= 15)

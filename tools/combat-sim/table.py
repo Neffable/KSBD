@@ -122,7 +122,7 @@ TUNE = dict(
     collide_daze='once',       # Collide's mastery Dazes
     edge_daze='once',          # the masteries of Mark the Throat and Trap Daze
     bottle_daze='once',        # Bottle to the Head Dazes
-    tree_statuses='once',      # Cleave Bone (2 Flame), Paralysing Dose's Stun, Point of Pain (Dazed in place of Immobile)
+    tree_statuses='once',      # Cleave Bone (2 Flame), Paralysing Dose's Stun, Point of Pain (Dazed in place of Immobile). Before: 'always', where Point of Pain needed a 15+ and so never came up; 'free' is 'always' with Point of Pain as its text had it, for comparing
     crew_thr='tier',           # the Boss's crew's threshold: the Boss's 'tier' + 2 (before: 'fixed' at 3; 'tier2', 2 x Tier + 1, and 'tier3', 3 x Tier, were tried)
     # each knob's default is the current rule; the other value is the text before the second Discipline pass
     jugg_heroics_rush=True,    # Juggernaut's Heroics, now Unstoppable's Flame, also trigger when it Rushes (before: only on a collision)
@@ -2549,6 +2549,9 @@ class Fight(foe_moves.Moves):
                 # Lock the Knee, Point of Pain: no Flame, a status instead, when a Strike is out of reach anyway
                 if TUNE['tree_statuses'] == 'once':
                     lock = ['Dazed'] if a.has('Point of Pain') and not a.once[('pain', id(t))] else ['Immobile']
+                    a.once[('pain', id(t))] = 1
+                elif TUNE['tree_statuses'] == 'free':
+                    lock = ['Immobile', 'Dazed'] if a.has('Point of Pain') and not a.once[('pain', id(t))] else ['Immobile']
                     a.once[('pain', id(t))] = 1
                 else:
                     lock = ['Immobile', 'Dazed'] if a.has('Point of Pain') and r >= 15 else ['Immobile']
