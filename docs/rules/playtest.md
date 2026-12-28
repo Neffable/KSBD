@@ -304,7 +304,7 @@ Four doctors together:
 - **Four healers were close to unbeatable at Tier V.** Each brought their own *Last Press*, and they won 99% of fights. Now only one *Last Press* works in a fight, however many doctors are in it.
 - **Long Ache holds the sworn doctor up.** Without it, statuses run out before the third arrives and four of them win under one fight in ten at Tier V.
 - **A real party hardly moves.** In the full table, with Ama as a doctor who keeps the oath, the custom party wins 88% of Hard and Deadly fights when she heals first and 89% when she works to put foes to sleep. It was 87% with the old tree.
-- **What to lower first.** If healing is too much at your table, take *Last Press* back to 1 HP and nothing more. If sleep comes too easily, make *Point of Pain* a choice between Immobile and Dazed instead of both.
+- **What to lower first.** If healing is too much at your table, take *Last Press* back to 1 HP and nothing more. *Point of Pain* used to give both Immobile and Dazed, and is now a choice between them (see [Statuses that came too easily](#statuses-that-came-too-easily)).
 
 `python3 tools/combat-sim/builds.py doctors` prints the tables.
 
@@ -2741,6 +2741,49 @@ Before the last three trims, the Belligerent Knight won 82% of Hard and Deadly f
 What each ability adds to a Knight with no other abilities, with one talent and before the trims, in points: *Knight's Fury* 4.1, *Blood for Blood* 3.7, *Roar* 2.8, *Belligerent Oath* 2.5, *Bloody Charge* 2.4, *Shrug It Off* 2.0 and *Grit Teeth* 1.2. *Headlong* isn't judged, because the simulated foes almost never move away.
 
 The custom party's own Knight now plays all of this too, which makes that party stronger: it wins 70% of these fights. So the four Edge Disciplines, measured in both parties, read 80% to 81% where they read 76% to 77% before, though none of their rules changed. Every other result on this page with a Belligerent Knight in the party is from before this. `TUNE=knight=flame,charge=rush` in `table.py` plays the old rules.
+
+## Statuses that came too easily
+
+Dazed takes away half a foe's turn, and Stunned all of it. Some abilities gave them for nothing, every turn, and since a [Press can't miss](#a-press-without-a-roll) the ones on a Press always landed. December 2026: Sealed, Dazed and Stunned cost Flame or work once a fight on each foe, and Immobile needs a cost or a limit. That changed 23 abilities, talents and masteries. The Art wasn't touched.
+
+| What changed | Which |
+| --- | --- |
+| Once a fight on each foe | The masteries of *Collide*, *Mark the Throat*, *Trap* and *Dazzle*, *Bottle to the Head*, *Kick the Head Off*, *Crack Bone*, *Skull Bell*, *Meridian Map*, *Skull Like a Cartwheel*, *Toad Glands*, *Choke on It*, and the Stun of *Paralysing Dose* (even for a Viper) and *Silent Voice* |
+| Costs Flame | *Cleave Bone* (2), *Crushing Weight* (3), *Burning Finger* (1), *Stone Brow* (1 for Immobile) and the Spider clan's Tier V (1 for Immobile) |
+| Something else | *Make an Example*'s talent Dazes in place of the Flame. *Point of Pain* gives Dazed in place of Immobile, not both. *Mockery*'s mastery Dazes only the target. *Cripple the Leg* holds until the foe spends an action |
+
+What each style adds to a mixed party's chance to win, for one fighter of it with three of other styles, at Tiers III and V (4,000 fights a cell, give or take about 1):
+
+| Style | Before | Now |
+| --- | --- | --- |
+| Medicine Palm, sworn doctor | +16.2 | +9.1 |
+| Pattram Sword Hand, cleaving | +17.4 | +13.7 |
+| Empty Palms | +17.0 | +15.3 |
+
+Head of John, Leisure Kicks, the Shadow Arts, Murderous Blade and the other two doctors moved by less than 2 points, which is mostly noise. The sworn doctor loses most because *Point of Pain* was two of the three statuses that put a foe to sleep, on one Press.
+
+On the [Discipline win-rate test](#the-discipline-win-rate-test) the twelve Iron, Edge and Breath Disciplines win about 2 points less than before (25,600 fights each, give or take 0.5):
+
+| Discipline | Before | Now |
+| --- | --- | --- |
+| Wall of Throne | 86.5% | 83.0% |
+| The Boss | 85.5% | 82.8% |
+| Juggernaut | 82.0% | 80.1% |
+| Belligerent Knight | 81.8% | 81.8% |
+| Cutter | 89.0% | 87.5% |
+| Duellist | 88.7% | 87.0% |
+| Shadeside Knife | 87.9% | 86.5% |
+| The Hunter | 87.9% | 85.8% |
+| Iron Monk | 85.7% | 83.3% |
+| The Master | 85.4% | 83.5% |
+| Halo-Bearer | 84.5% | 82.2% |
+| Atru Mystic | 83.8% | 82.2% |
+
+Even Disciplines with no change of their own lose a point or two, because the trees in their party changed. This was measured before the Wall's new *Arrest*.
+
+These fights leave out *Dazzle*'s and *Mockery*'s masteries, the talent of *Make an Example*, *Skull Bell*, *Stone Brow*, *Meridian Map*, *Silent Voice*, *Crushing Weight*, *Toad Glands*, *Cripple the Leg*, *Skull Like a Cartwheel* and the Spider's Tier V, so those changes are only checked in play mode.
+
+`STATUS=always python3 tools/combat-sim/builds.py styles` plays the trees by the old rules, and `TUNE=collide_daze=always,edge_daze=always,bottle_daze=always,tree_statuses=free` does it in `table.py`.
 
 ## Still to test
 

@@ -370,7 +370,7 @@ Force focused on a point smaller than a pin-prick. The most dangerous fist art o
 | II | **Two-Point Blow** | Active · Strike | One-Point Blow | A Strike that reaches Short (air pressure from a flicked finger). |
 | II | **Pin-Prick** | Upgrade of *One-Point Blow* | One-Point Blow | A One-Point Blow that crits leaves the target Vulnerable. |
 | II | **First Touch** | Passive · Unarmed | One-Point Blow or Count the Points | Your Strikes deal +1 damage to a foe that hasn't acted yet this round. |
-| II | **Meridian Map** | Passive | One-Point Blow + Wrong Meridian ([Medicine Palm](#medicine-palm)) | A One-Point Blow against a Weakened foe also leaves it Sealed until the end of its next turn. |
+| II | **Meridian Map** | Passive | One-Point Blow + Wrong Meridian ([Medicine Palm](#medicine-palm)) | A One-Point Blow against a Weakened foe also leaves it Sealed until the end of its next turn, once a fight for each foe. |
 | III | **Eight Points** | Upgrade of *Single Point* | Two-Point Blow or Pin-Prick | When you wager 8+ Flame on a Strike at one foe, it deals 8 extra damage. |
 | III | **Four Points** | Upgrade of *Two-Point Blow* | Two-Point Blow | Two-Point Blow reaches Medium and ignores cover. |
 | III | **Point Through the Palm** | Passive · Unarmed | Two-Point Blow + Bell Across the Yard ([Empty Palms](#empty-palms)) | Your Presses reach Short, and a Press that hits from Short gives +1 Flame. |
@@ -390,7 +390,7 @@ Force focused on a point smaller than a pin-prick. The most dangerous fist art o
 | III | **The 46th Strike** | Gambit (3 Flame) | Conservation of Life or Terror of Stillness | Against a foe at least two Tiers below you, defeat it outright. |
 | III | **Mercy of the Temple** | Upgrade of *Conservation of Life* | Conservation of Life | Each foe you leave alive this way gives you 2 Halo. |
 | III | **Lasting Numbness** | Upgrade of *Numbing Point* | Numbing Point | Numbing Point lasts until the target spends an action to shake it off. |
-| IV | **Silent Voice** | Gambit (4 Flame) | The 46th Strike or Mercy of the Temple | The target is Sealed and Stunned. |
+| IV | **Silent Voice** | Gambit (4 Flame) | The 46th Strike or Mercy of the Temple | The target is Sealed. The first time you use it on each foe in a fight, it's also Stunned. |
 
 **Branch: Time Stop** (speed and evasion). Keystone **Stop Time** adds to the Form: +2 Defense and +1 interrupt.
 
@@ -449,7 +449,7 @@ An open hand, moving gently, thirty paces from you. Then a palm of air that nobo
 | II | **Every Palm Lands** | Upgrade of *Aligned Meridians* | No Wasted Palm | When every palm of a flurry hits, the last one deals 1 more damage. |
 | III | **Fast Hands** | Passive | Knees and Jabs or Two Fingers | Foes at Close gain 1 less Flame from Presses against you. |
 | III | **Answering Knee** | Upgrade of *Knees and Jabs* | Knees and Jabs | A foe at Close that misses you also loses 1 Guard, as if you'd hit it with a Press. |
-| III | **Burning Finger** | Active · Strike | Nerve Pinch or Restraint | A Strike that ignores Armor; the target is Vulnerable until the end of its next turn. |
+| III | **Burning Finger** | Active · Strike (1 Flame) | Nerve Pinch or Restraint | A Strike that ignores Armor; the target is Vulnerable until the end of its next turn. |
 | III | **Too Many to Count** | Upgrade of *Aligned Meridians* | A Palm for Everyone or Every Palm Lands | A foe hit by two or more palms of one flurry takes a curse on its next attack. |
 | IV | **Empty Palm Vanquishes the Wicked** | Active · Free | Burning Finger or Too Many to Count | Once a fight, right after a flurry in which three or more palms hit, finish it with a thrust that cracks the air. The foe you Struck and every foe at Close to it take damage equal to your Tier and are Dazed. |
 
@@ -622,7 +622,7 @@ The edge of the hand made a blade. A killing school: devastating early, exhausti
 | II | **Bare-Skin Killer** | Passive · Unarmed | Part Flesh | Your Unarmed Strikes deal +1 damage to foes with no Armor. |
 | II | **Disarming Chop** | Gambit (2 Flame) | Part Flesh | A chop to the wrist: the target is Disarmed. |
 | II | **Hands and Feet** | Passive | Part Flesh + Long Legs ([Leisure Kicks](#leisure-kicks)) | After a Press hit with a kick this turn, your Sword Hand Strike ignores 1 more Armor. |
-| III | **Cleave Bone** | Active · Strike | Sunder Armour or Practice on Trees | A Strike that also makes the target Weakened. |
+| III | **Cleave Bone** | Active · Strike (2 Flame) | Sunder Armour or Practice on Trees | A Strike that also makes the target Weakened. |
 | III | **Strip to the Bone** | Upgrade of *Sunder Armour* | Sunder Armour | On a crit, Sunder Armour lowers the target's Armor by 2. |
 | III | **Spine Break** | Upgrade of *Cleave Bone* | Cleave Bone | On a crit, Cleave Bone also leaves the target Immobile. |
 | IV | **Sever Rock** | Active · Strike | Cleave Bone or Strip to the Bone | A Strike that ignores Armor and cover and removes one feature at the target's band. |
@@ -700,7 +700,7 @@ Pride with legs. You fight with your hands in your sleeves, because nobody here 
 | II | **Longer Legs** | Upgrade of *Long Legs* | Long Legs | After a Press hit this turn, your kicks also reach Short when you Strike. |
 | II | **Hook the Ankle** | Upgrade of *Long Legs* | Long Legs | A Press that hits from Short also pulls the target to Close. |
 | II | **Wolf Kicks** | Passive · Unarmed | Long Legs + Wolf's Partner ([The Shadow Arts](#the-shadow-arts)) | Once a round, while an ally is at Close to your target, your Press from Short gives 1 more Flame. |
-| III | **Kick the Head Off** | Passive · Unarmed | Two Kicks | If both kicks of Two Kicks are at the same foe, it's also Dazed. |
+| III | **Kick the Head Off** | Passive · Unarmed | Two Kicks | If both kicks of Two Kicks are at the same foe, it's also Dazed, once a fight for each foe. |
 | III | **Both Feet** | Upgrade of *Two Kicks* | Two Kicks | If both kicks of Two Kicks are at the same foe, it also loses 1 Flame. |
 | III | **Kicked Off the Leaf** | Passive | Two Kicks + Fingertip Push ([Flying Snow](#flying-snow)) | After your second Press hit in a turn, move one band for free, ignoring Withdraw. |
 | IV | **Rain of Heels** | Active · Press | Kick the Head Off or Both Feet | Make a Press against every foe at Close, then move one band. |
@@ -785,9 +785,9 @@ Three metal studs, driven through your own skull. After that nothing can cut you
 | II | **Break the Wall** | Passive | Headbutt | Strikes with your head ignore cover and destroy one feature at Close: a door, a pillar, a temple wall. |
 | II | **Skull Charge** | Gambit (2 Flame) | Headbutt | Rush the target head down as part of the attack, ending at Close to it: it's Prone. |
 | II | **Iron Brow** | Upgrade of *Headbutt* | Headbutt | Headbutt pushes the target one band. |
-| II | **Stone Brow** | Upgrade of *Headbutt* | Headbutt | A Headbutt that hits also leaves the target Immobile. |
-| III | **Crack Bone** | Passive | Break the Wall | A Headbutt that hits makes the target Dazed. |
-| III | **Skull Bell** | Upgrade of *Headbutt* | Iron Brow or Stone Brow | A Headbutt that crits leaves the target Stunned. |
+| II | **Stone Brow** | Upgrade of *Headbutt* | Headbutt | When a Headbutt hits, you can spend 1 Flame to leave the target Immobile. |
+| III | **Crack Bone** | Passive | Break the Wall | Your first Headbutt that hits each foe in a fight makes it Dazed. |
+| III | **Skull Bell** | Upgrade of *Headbutt* | Iron Brow or Stone Brow | Your first Headbutt that crits on each foe in a fight leaves it Stunned. |
 | III | **Through the Shield Line** | Upgrade of *Skull Charge* | Skull Charge | Skull Charge also knocks Prone a second foe at Close to the target. |
 | IV | **Forehead Beam** | Active · Strike | Crack Bone or Skull Bell or Through the Shield Line | A Strike that reaches Long, using your Guard as your damage bonus. |
 | IV | **The Skull Rings Out** | Upgrade of *Forehead Beam* | Forehead Beam | Forehead Beam hits as a Burst. |
@@ -883,7 +883,7 @@ You are a furnace. Weeks of herbs and pain have soaked your flesh in hot black A
 | II | **Pick Up the Wall** | Upgrade of *One Finger* | One Finger | Thrown objects reach Medium. |
 | II | **Lift From the Ring** | Passive | One Finger + Pankration Hold ([Pankrash Circle Fighting](#pankrash-circle-fighting)) | A Strike against a foe you're holding pushes it two bands when you let go. |
 | II | **Ox in the Arms** | Passive · Unarmed or Thrown | One Finger or By the Belt | Your Unarmed Strikes and thrown objects (Thrown) deal +1 damage, and Hook costs you 1 less Flame. |
-| II | **Skull Like a Cartwheel** | Passive | One Finger + Headbutt ([Head of John](#head-of-john)) | When you throw a foe into another creature, both take your Tier in damage and the second is Dazed. |
+| II | **Skull Like a Cartwheel** | Passive | One Finger + Headbutt ([Head of John](#head-of-john)) | When you throw a foe into another creature, both take your Tier in damage and the second is Dazed (once a fight for each foe). |
 | III | **House-Sized Boulder** | Upgrade of *Kindled Flesh* | Hurl a Man or Pick Up the Wall | While the fire is lit, whatever you throw at a foe beyond Close hits as a Burst. |
 | III | **Tear Down the House** | Upgrade of *Kindled Flesh* | Pick Up the Wall or Ox in the Arms | While the fire is lit, your Strikes ignore Scale and cover. |
 | III | **Man Into Men** | Upgrade of *Hurl a Man* | Hurl a Man | A foe hurled into another foe deals damage equal to your damage bonus to both. |
@@ -1244,7 +1244,7 @@ Thirteen hidden clans, and each does one thing better than anyone alive. You bel
 | **Panther** | *Silence.* If no foe is at Close at the end of your turn, you become Concealed. Your Strikes from concealment deal extra damage equal to half your Tier (round up). | Your first attack from concealment each round gets +1 boon. | Your Strikes from concealment ignore Armor and can't be clashed or answered by an interrupt. |
 | **Bat** | *The dark.* You see in total darkness. Once a turn, for free, glide: leave the ground and come down where you are or one band away, ignoring Withdraw. Your next Strike this turn deals extra damage equal to half your Tier (round up). | Gliding also leaves you Concealed. | Once a fight, for free, put out every light: every foe is Blinded until the end of its next turn. |
 | **Moth** | *Weight.* Your free move can cover two bands, difficult features never slow you, and no fall hurts you. On a turn you've moved, your Strikes deal extra damage equal to half your Tier (round up). | You ignore Withdraw, and you can stand on anything: water, a wire, the tip of a spear. | What you touch weighs nothing either: a foe your Strike hits can be pushed up to two bands. |
-| **Spider** | *The climb.* There's always something to climb: you count as on high ground wherever you are. Your Strikes at Close deal extra damage equal to half your Tier (round up). | The first attack against you from Close each round takes a curse. | A foe your Strike hits at Close is hauled up and hung there: Immobile until the end of its next turn. |
+| **Spider** | *The climb.* There's always something to climb: you count as on high ground wherever you are. Your Strikes at Close deal extra damage equal to half your Tier (round up). | The first attack against you from Close each round takes a curse. | When your Strike hits a foe at Close, you can spend 1 Flame to haul it up and hang it there: Immobile until the end of its next turn. |
 | **Viper** | *Poison.* Your Strikes deal extra damage equal to half your Tier (round up) and leave the foe Poisoned. Your poison deals that much too, not 1. | Purging your poison takes two actions. | Nobody can purge your poison. |
 | **Toad** | *Flesh.* Your body grows its own weapons: you can't be Disarmed, your Unarmed attacks can be Bladed, and your Strikes deal extra damage equal to half your Tier (round up). | Your own blood does it: the first foe to hit you from Close each round is Poisoned. | You grow back: while you're bloodied, regain HP equal to half your Tier (round up) at the start of each of your turns. |
 | **Centipede** | *One blade more.* After your first Strike each turn, hit or miss, another blade finds a foe at Close: half your Tier in damage (round up), less its Armor. It needs no roll. | It finds two foes at Close. | It deals your whole Tier. |
@@ -1287,10 +1287,10 @@ Thirteen hidden clans, and each does one thing better than anyone alive. You bel
 | II | **Slow Rot** | Passive | Coated Edge | Poisoned foes can't regain HP or vigor. |
 | II | **Two Venoms** | Upgrade of *Coated Edge* | Coated Edge | Purging your poison takes two actions. |
 | II | **Wrong-Meridian Poisons** | Passive | Coated Edge + Wrong Meridian ([Medicine Palm](#medicine-palm)) | A foe you've Poisoned also loses 1 Flame at the start of each of its turns. |
-| II | **Toad Glands** | Active · Action | Coated Edge or Antidote Habit | Toad trick. Spit venom at a foe within Short: it's Poisoned. First time: it's also Blinded. |
+| II | **Toad Glands** | Active · Action | Coated Edge or Antidote Habit | Toad trick. Spit venom at a foe within Short: it's Poisoned. First time: it's also Blinded, but never the same foe twice in a fight. |
 | II | **Black Powder** | Gambit (3 Flame) | Coated Edge or Antidote Habit | A thrown charge: the target and every foe at Close to it are Dazed. |
 | III | **Knives of Bone** | Passive | Toad Glands | Toad trick. You can't be Disarmed, and your Unarmed attacks can be Bladed. First time: a Strike at Close deals extra damage equal to half your Tier (round up), as something comes out of your arm. |
-| III | **Paralysing Dose** | Gambit (2 Flame) | Slow Rot or Two Venoms | Viper trick. A Poisoned target is Dazed. First time: it's Stunned instead. |
+| III | **Paralysing Dose** | Gambit (2 Flame) | Slow Rot or Two Venoms | Viper trick. A Poisoned target is Dazed. First time: it's Stunned instead, but never the same foe twice in a fight. |
 | III | **Rot Spreads** | Upgrade of *Slow Rot* | Slow Rot | When a Poisoned foe is defeated, one foe at Close to it becomes Poisoned. |
 | III | **Screaming Dose** | Upgrade of *Paralysing Dose* | Paralysing Dose | Paralysing Dose also deals damage equal to your Tier × 2. |
 | IV | **Black Lotus** | Active · Strike | Paralysing Dose or Rot Spreads or Knives of Bone | A Strike against a Poisoned foe that deals double damage. |
@@ -1330,7 +1330,7 @@ Thirteen hidden clans, and each does one thing better than anyone alive. You bel
 
 **Capstone (Tier V, two keystones):** **The Thirteenth School** · Strike: once a fight, vanish and reappear at Close to any foe: Strike it with your whole Flame, ignoring Guard and Armor. If it drops, become Concealed again. Every trick you know is fresh again.
 
-**An example.** Ansa is a Tier III Viper with *Coated Edge* and *Paralysing Dose*, and *Fox Whisper*, which Ansa stole. A duellist has them cornered. Ansa throws a voice, the duellist's own master calling from the door, and the duellist looks round, Exposed. That was the *First time*, so for the rest of this fight the voice only spoils an attack. Ansa cuts: the blade is coated, so the duellist is Poisoned for 2 a turn, and loses 2 Flame. The poison is a Viper's own art. It will do that again next turn, and so will the *Paralysing Dose* that Stuns. If the duellist lives to tell people about the voice, the Fox clan will want to know who has been using it.
+**An example.** Ansa is a Tier III Viper with *Coated Edge* and *Paralysing Dose*, and *Fox Whisper*, which Ansa stole. A duellist has them cornered. Ansa throws a voice, the duellist's own master calling from the door, and the duellist looks round, Exposed. That was the *First time*, so for the rest of this fight the voice only spoils an attack. Ansa cuts: the blade is coated, so the duellist is Poisoned for 2 a turn, and loses 2 Flame. The poison is a Viper's own art. It will do that again next turn. The *Paralysing Dose* is a Viper's own too, but it Stuns each foe only once a fight. If the duellist lives to tell people about the voice, the Fox clan will want to know who has been using it.
 
 ??? note "Design note"
 
@@ -1382,7 +1382,7 @@ Your weapon leaves your hand, cuts, and comes back because you told it to. A beg
 | III | **Many Edges** | Passive · Bladed or Smashing | Will Alone | +1 damage per three weapons you keep in the air (max +1). |
 | III | **Drive Into the Sea** | Active · Strike | A Lifted Hand | A Strike that may push the target up to two bands; into a hazard it also takes damage equal to your damage bonus. |
 | III | **Look Down on Them** | Upgrade of *Ride the Blade* | Ride the Blade | In Ride the Blade, you always count as having high ground. |
-| IV | **Crushing Weight** | Active · Action | Blades in Orbit or Drive Into the Sea | Your weapons bear down on a foe within Short: it's Immobile and Vulnerable. |
+| IV | **Crushing Weight** | Active · Action (3 Flame) | Blades in Orbit or Drive Into the Sea | Your weapons bear down on a foe within Short: it's Immobile and Vulnerable. |
 | IV | **Thousand Edges** | Upgrade of *Many Edges* | Many Edges | Many Edges counts one per two weapons instead of three (max +2). |
 | IV | **Blood Draining Sword Soul** | Upgrade of *Answering Blade* | Crushing Weight + Blades in Orbit | Jagganoth's own secret: it needs his oath or his blade. When your orbit damage hurts a bloodied foe, regain 1 vigor for each. |
 
@@ -1475,7 +1475,7 @@ An art of healing and medicine first. Its doctors re-align the Atum with precise
 | I | **Lock the Knee** | Passive | Form | Once a turn, when your Press hits, you can take no Flame from it and leave the target Immobile instead. |
 | II | **Close the Channel** | Gambit (3 Flame) | Wrong Meridian or Lock the Knee | A closed throat: the target is Sealed. |
 | II | **Long Ache** | Passive | Wrong Meridian or Lock the Knee | Statuses you give with this style last at least until the end of your next turn. |
-| II | **Point of Pain** | Upgrade of *Lock the Knee* | Lock the Knee | The first time you use Lock the Knee on each foe, it's also Dazed. |
+| II | **Point of Pain** | Upgrade of *Lock the Knee* | Lock the Knee | The first time you use Lock the Knee on each foe, you can leave it Dazed instead of Immobile. |
 | II | **Three Points** | Passive | Wrong Meridian + Lock the Knee | A foe with three different statuses you gave it with this style falls asleep: it's out of the fight, unhurt. A Legend, or a foe of a higher Tier than you, is Stunned instead, once a fight. Mobs don't fall asleep. |
 | III | **Sleeping Draught** | Upgrade of *Three Points* | Three Points + Coated Edge ([The Shadow Arts](#the-shadow-arts)) | Poisoned counts for Three Points if the poison is yours. |
 | III | **Catch Them Falling** | Upgrade of *Three Points* | Three Points | When you put a foe to sleep, an ally at Close regains vigor equal to your Tier. |
@@ -1496,7 +1496,7 @@ Every gambit here breaks [the oath](#the-doctors-oath).
 | II | **No Going Back** | Passive | Blood Runs Backward or Cripple the Arm | The first Forbidden Point you use each fight costs no Flame. |
 | III | **Doctor's Knowledge** | Passive | No Going Back | Your Strikes ignore 2 Armor against living foes. |
 | III | **Bare the Nerve** | Upgrade of *Blood Runs Backward* | Blood Runs Backward | Blood Runs Backward also leaves the target Vulnerable. |
-| III | **Cripple the Leg** | Upgrade of *Cripple the Arm* | Cripple the Arm | Cripple the Arm also leaves the target Immobile for the rest of the fight. |
+| III | **Cripple the Leg** | Upgrade of *Cripple the Arm* | Cripple the Arm | Cripple the Arm also leaves the target Immobile until it spends an action to stand on the leg. |
 | III | **Know Where It Hurts** | Passive | No Going Back + Diagnosis | Your Forbidden Points get +1 boon against a foe with a status you gave it with Quiet Hands. |
 | IV | **Stop the Heart** | Gambit (4 Flame) | Doctor's Knowledge or Bare the Nerve or Cripple the Leg | Once a fight against each foe: it takes damage equal to your Tier × 3, ignoring Armor, and is Stunned. A bloodied foe of your Tier or lower dies, unless it's a Legend. |
 | IV | **No Pulse** | Upgrade of *Stop the Heart* | Stop the Heart | A foe Stop the Heart drops can't be Rescued or come back, and every foe within Short takes a curse on its next attack. |
@@ -1733,7 +1733,7 @@ Blood tastes of iron. Wake the iron in your weapon and it drinks from everyone i
 | I | **Bloodhound** | Passive | Form | You can follow the trail of anyone you've cut, across any distance, for a day. Your free move toward a bloodied foe ignores Withdraw. |
 | II | **Frenzy** | Passive | Scent of Blood | +1 damage for each foe you've dropped or left bloodied this fight (each foe counts once; max +2). |
 | II | **Starve the Blade** | Upgrade of *Drinking Edge* | Scent of Blood or Bloodhound | You start each fight at Hunger 1. |
-| II | **Choke on It** | Passive | Scent of Blood or Bloodhound | A Strike that leaves a foe bloodied also makes it Dazed. |
+| II | **Choke on It** | Passive | Scent of Blood or Bloodhound | The Strike that first leaves a foe bloodied also makes it Dazed. |
 | II | **Taste the Wound** | Gambit (2 Flame) | Scent of Blood | Open a wound to drink from: the target is Vulnerable, and until the end of the round your Strikes against it regain vigor equal to the full damage they deal. |
 | II | **Killer's Appetite** | Passive | Scent of Blood + First Blood ([Pattram Sword Hand](#pattram-sword-hand)) | The first time each fight you leave a foe bloodied, gain 2 Flame. |
 | III | **Feed Now** | Active · Strike | Frenzy or Starve the Blade | A Strike that ignores Guard against a bloodied foe. |

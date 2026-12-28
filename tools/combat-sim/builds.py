@@ -42,7 +42,8 @@ from multiprocessing import Pool
 import sim
 from sim import PATHS, TUNED, ENCOUNTERS, roll, foe, fight
 
-KICK_DAZE = os.environ.get('KICK_DAZE', 'always' if sim.AUTO else '')  # with PRESS=flat: 'always', or 'once' for the first time on each foe
+STATUS = os.environ.get('STATUS', 'once')  # 'once': the statuses that used to be free work once a fight on each foe, or cost Flame (28 December 2026); 'always': before
+KICK_DAZE = os.environ.get('KICK_DAZE', STATUS if sim.AUTO else '')  # with PRESS=flat: 'always', or 'once' for the first time on each foe
 
 # Each build: the nodes it owns at Tier III (about 8 purchases) and Tier V
 # (about 16), reduced to numbers. T is the character's Tier. Keys:
@@ -256,7 +257,7 @@ def palms(T, **how):
     return dict(
         palm={**dict(n=PALM['n'][T - 1] + (T >= 5), dmg=PALM['dmg'], again=True, great=T >= 2, all=T >= 5, many=T >= 5, boom=T >= 5), **how},
         big=2, prayer=2, first_boon=1, parry=3 if T >= 2 else 4, parry_p=0.6, parry_cost=int(T < 5),
-        **(dict(calm=2, pen=9, strike_st='Vulnerable') if T >= 3 else {}),
+        **(dict(calm=2, pen=0 if STATUS == 'once' else 9, st_pen=9, strike_st='Vulnerable', st_cost=1) if T >= 3 else {}),
         **(dict(miss_flame=1, turn_point=1, turn_cost=3) if T >= 5 else {}))
 
 
@@ -368,13 +369,13 @@ BUILDS = {
     # V adds Skull Charge, Forehead Beam (keystone: +1 damage), Brow Like a Wall, No Blade Cuts It (keystone: the brow is free),
     #      Iron in the Bone, Keep Talking, The Skull Rings Out.
     'Head of John': lambda T: dict(
-        edge=2 + (T >= 5), pen=9, strike_st='Dazed' if T >= 3 else None,
+        edge=2 + (T >= 5), pen=9, strike_st='Dazed' if T >= 3 else None, st_first=True,
         head=dict(brow=None if T < 2 else 1 if T >= 5 else 2, flat=T >= 3, smash=T >= 3, scalp=True, last=T >= 5, wall=T >= 5, shout=T >= 5)),
     # The one who lives on as a head. III: Headbutt, Keep Talking, Read the Heart, Bite Down, Impervious, Take It on the
     #      Brow, Throw Me, Crack Bone.
     # V adds Good Thread, Four Weeks (keystone), Forehead Beam (keystone), Meridian Block, Seen It Coming, Skull Charge, Closed Meridians.
     'Head of John, talking head': lambda T: dict(
-        edge=2 + (T >= 5), pen=9, strike_st='Dazed' if T >= 3 else None,
+        edge=2 + (T >= 5), pen=9, strike_st='Dazed' if T >= 3 else None, st_first=True,
         head=dict(brow=None if T < 2 else 2, shout=True, teeth=T >= 2, throw=T >= 3, weeks=T >= 5)),
     # The nine styles the script had never played (December 2026, "one of each style").
     # Rebuilt in December 2026: a Strike is a flurry of palms, or one great palm. See flurry().
@@ -486,7 +487,7 @@ BUILDS = {
     # Pattram with Low Oak Opening and Cleave Bone (a Strike that Weakens). III: Part Flesh, First
     #      Blood, Low Oak Opening, A Few Serious Blows, Two Blows One Breath, Sunder Armour, Cleave
     #      Bone, Kill to Rest, Train Until You Vomit.  V as above.
-    'Pattram, cleaving': lambda T: dict(BUILDS['Pattram Sword Hand'](T), opening=1, strike_st='Weakened' if T >= 3 else None),
+    'Pattram, cleaving': lambda T: dict(BUILDS['Pattram Sword Hand'](T), opening=1, strike_st='Weakened' if T >= 3 else None, st_cost=2),
     # The three ways to practise Medicine Palm (played by doctor_turn below).
     # The healer. III: Healing Press, Set the Bone, Two Hands, Herb Lore,
     #      Physician, Heal Yourself, Wrong Meridian, Long Ache.  V adds Last Press
@@ -2248,14 +2249,16 @@ def turn(a, allies, enemies, cfg, foes_acted):
             struck = True
             acts -= 1
             continue
-        if (not struck and g and t.mob is None and not has(t, g[1]) and a.F >= g[0] and a.F < t.guard and not exposed
+        if (not struck and g and t.mob is None and not has(t, g[1]) and not (STATUS == 'once' and ('dose', id(t)) in a.used and has(t, 'Dazed')) and a.F >= g[0] and a.F < t.guard and not exposed
                 and (not m.get('gambit_need') or has(t, m['gambit_need']))
                 and getattr(a, 'gambits_used', 0) < m.get('gambit_max', 99)):
             a.gambits_used = getattr(a, 'gambits_used', 0) + 1
             r = roll(scale + sim.attack_bonus(a))
             a.F -= g[0]
             if r >= t.Def:
-                t.st[m['gambit_stale'] if m.get('gambit_stale') and a.gambits_used > 1 else g[1]] = g[2]
+                stale = m.get('gambit_stale') and a.gambits_used > 1 or STATUS == 'once' and g[1] == 'Stunned' and ('dose', id(t)) in a.used
+                a.used.add(('dose', id(t)))
+                t.st[(m.get('gambit_stale') or 'Dazed') if stale else g[1]] = g[2]
                 if m.get('gambit_dmg'):
                     take(t, m['gambit_dmg'])
             else:
@@ -2319,6 +2322,10 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 if hands:
                     kept = a.F - need
                     a.F -= kept
+            st_paid = STATUS != 'once' or not m.get('st_cost')
+            if not st_paid and m.get('strike_st') and t.mob is None and not has(t, m['strike_st']) and a.F - m['st_cost'] >= (1 if exposed or feed else t.guard):
+                a.F -= m['st_cost']  # Burning Finger, Cleave Bone
+                st_paid = True
             f0 = a.F  # the Flame you Strike with
             line = 0
             if m.get('line') and a.line[0] is t:
@@ -2539,7 +2546,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     d += sn['dmg'] * a.drift if a.drift >= sn['big'] else 0
                 elif sn:
                     d = max(1, d // 2)  # a blow with no weight behind it
-                pen = m.get('pen', 0) + (m.get('ambush_pen', 0) if m.get('ambush') and not a.first_done else 0)
+                pen = max(m.get('pen', 0), m.get('st_pen', 0) if st_paid else 0) + (m.get('ambush_pen', 0) if m.get('ambush') and not a.first_done else 0)
                 if known and ls.get('pen') and armor_t - pen >= 2 and a.miles >= ls['pen']:
                     a.miles -= ls['pen']  # Lesson of the Silent Monk
                     pen = 9
@@ -2568,7 +2575,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 was_bl = t.mob is None and t.HP <= t.maxHP // 2
                 a.total = r
                 take(t, d, a if a.side == 'foe' else None)
-                if m.get('strike_st') and t.alive() and t.mob is None:
+                if m.get('strike_st') and t.alive() and t.mob is None and st_paid and not (STATUS == 'once' and m.get('st_first') and ('st', id(t)) in a.used):
+                    a.used.add(('st', id(t)))  # Crack Bone: the first Headbutt on each foe
                     t.st[m['strike_st']] = 1
                 if hands:
                     if t.alive():
@@ -2643,7 +2651,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     a.blooded = getattr(a, 'blooded', set()) | {id(t)}  # Frenzy also counts foes you've left bloodied
                 if m.get('vigor_drink'):
                     a.HP = min(a.maxHP, a.HP + d // 4)  # vigor is capped at a quarter of HP
-                if m.get('choke') and t.mob is None and not was_bl and t.alive() and t.HP <= t.maxHP // 2:
+                if m.get('choke') and t.mob is None and not was_bl and t.alive() and t.HP <= t.maxHP // 2 and not (STATUS == 'once' and ('choke', id(t)) in a.used):
+                    a.used.add(('choke', id(t)))
                     t.st['Dazed'] = 1  # Choke on It
                 if hw and hw.get('feed') and a.beast and (was_bl or t.mob is not None):
                     a.hide = min(hide_max(a), a.hide + a.T)  # Feed
@@ -3022,9 +3031,14 @@ def doctor_turn(a, allies, enemies, cfg):
         if sim.AUTO or r >= t.Def:
             touched = True
             if m.get('points') and t.mob is None and t.name != 'legend' and a.F >= 2:
-                put(t, 'Immobile')  # Lock the Knee: no Flame
-                if r >= 15:
-                    put(t, 'Dazed')  # Point of Pain
+                if STATUS == 'once':
+                    put(t, 'Immobile' if ('pain', id(t)) in a.used else 'Dazed')  # Lock the Knee, no Flame; Point of Pain the first time
+                    a.used.add(('pain', id(t)))
+                else:
+                    put(t, 'Immobile')
+                    if ('pain', id(t)) not in a.used:
+                        a.used.add(('pain', id(t)))
+                        put(t, 'Dazed')
             else:
                 a.F += (sim.pressed_for(scale, a.path == 'Edge', sim.hurt_half(t), scale) if sim.AUTO else 2) + (r >= 15)
             if r >= 15:
@@ -3776,7 +3790,7 @@ def clans(N=2500):
 
 HEADS = ['Head of John', 'Head of John, talking head', 'Head of John, once the body falls', 'the old Head of John']
 BUILDS[HEADS[2]] = lambda T: dict(BUILDS['Head of John, talking head'](T), head=dict(BUILDS['Head of John, talking head'](T)['head'], dead=True))
-BUILDS[HEADS[3]] = lambda T: dict(BEFORE['Head of John'](T), strike_st='Dazed' if T >= 3 else None)
+BUILDS[HEADS[3]] = lambda T: dict(BEFORE['Head of John'](T), strike_st='Dazed' if T >= 3 else None, st_first=True)
 
 
 def heads(N=3000):
