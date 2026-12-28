@@ -211,6 +211,7 @@ Every effort opens the wound. You take 1 damage each time you spend an action or
 - **Armor doesn't reduce it.** Vigor soaks it as usual.
 - **What counts.** Each action you spend: a Withdraw is one, and an ability that takes both your actions is two. Any interrupt counts, a [clash](#clash-of-wills) included, even one that an ability lets you use for free.
 - **What doesn't.** Your free move, anything *Free*, a Press you made *Ready*, and an attack an ability gives you without spending an action or interrupt.
+- **A mob** bleeds bodies: it loses one each time.
 - **How long.** Like most statuses, until the end of your next turn, unless its source says otherwise. Bleeding twice is no worse than once.
 
 ### Disarmed
