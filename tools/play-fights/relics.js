@@ -248,10 +248,10 @@ function tests({ X, mk, diff }) {
     const r = [await f(0), await f(1)];
     return '' + r === 'needs 1 Flame,4/1' || r;
   };
-  T['Heaven-Reaching Blow ignores Armor but has to beat Guard; other Signature Strikes still ignore both'] = async () => {
+  T['Heaven-Reaching Blow ignores Armor, has to beat Guard and adds no damage; other Signature Strikes ignore both and add Tier'] = async () => {
     const f = async (sig, F, wager) => { const c = mk({ disc: 'Belligerent Knight', F }), u = c.u; u.sig = sig; u.sigGeneric = true; u.halo = 6; c.f.guard = 4; c.f.armor = 3; const a = X.action('Signature'), why = a.avail(u, c.f), least = X.wagerRange(u, a, c.f).min; if (why) return [least, why].join(); const h = c.f.HP; c.hit(); await a.run(u, c.f, { wager }); return [least, h - c.f.HP].join(); };
     const r = [await f('Heaven-Reaching Blow', 3, 3), await f('Heaven-Reaching Blow', 6, 6), await f('Some Other Blow', 3, 3)];
-    return '' + r[0].startsWith('4,needs 4 Flame') && r[1].startsWith('4,') && !/needs/.test(r[1]) && r[2].startsWith('1,') && +r[1].split(',')[1] > 0 && +r[2].split(',')[1] > 0 || r;
+    return r[0].startsWith('4,needs 4 Flame') && r[1] === '4,14' && r[2] === '1,13' || r; // 6 or 3 from the wager, +4 damage, Declared +2, Battle Trance +2, and Tier 2 on the last
   };
   // ---- Holy Fist
   T['Oath of Service: +1 Defense and no pushes while at Close to it, or +2 with the talent'] = async () => {
