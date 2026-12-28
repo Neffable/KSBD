@@ -31,8 +31,9 @@ window.KSBDMoves = function (api) {
   var COND = Object.keys(IFS).map(function (k) { return [k, "Someone " + IFS[k].replace(/^that /, "who ").replace("who another", "another")]; });
 
   // a status as the rules' effects have it, and in words. Poison stays until it's cured
-  function st(s, turns) { return [s, s === "Poisoned" ? 99 : +turns || 1]; }
-  function stText(list, turns) { var l = list.filter(Boolean); return and(l) + (l.length === 1 && l[0] === "Poisoned" ? "" : +turns === 2 ? " for 2 rounds" : " until the end of its next turn"); }
+  function lasts(s) { return s === "Poisoned" || s === "Bleeding"; } // until it spends an action on it
+  function st(s, turns) { return [s, lasts(s) ? 99 : +turns || 1]; }
+  function stText(list, turns) { var l = list.filter(Boolean); return and(l) + (l.length === 1 && lasts(l[0]) ? "" : +turns === 2 ? " for 2 rounds" : " until the end of its next turn"); }
   function moved(x, k) { if (k === "pull1") x.pull = 1; else if (k) x.push = +k.slice(4); }
   function moveText(k, who) { return k === "pull1" ? "pulls " + who + " one band closer" : "pushes " + who + (k === "push2" ? " two bands" : " one band"); }
   function pierceText(n) { return +n === 99 ? "ignores Armor" : "ignores " + n + " Armor"; }
@@ -75,7 +76,7 @@ window.KSBDMoves = function (api) {
   // (null until it does something) and text what it says
   var KINDS = {
     strike: { label: "What its Strikes do", name: "Cruel Blow", hint: "Something its ordinary Strikes add when they hit.",
-      q: [["st", "It leaves them", ST, ""], ["turns", "For how long", TURNS, 1, function (m) { return m.st && m.st !== "Poisoned"; }], ["shove", "It moves them", SHOVE, ""], ["pierce", "Armor", PIERCE, 0], ["gain", "It gains", upTo(0, 3, "Flame", "No Flame"), 0],
+      q: [["st", "It leaves them", ST, ""], ["turns", "For how long", TURNS, 1, function (m) { return m.st && !lasts(m.st); }], ["shove", "It moves them", SHOVE, ""], ["pierce", "Armor", PIERCE, 0], ["gain", "It gains", upTo(0, 3, "Flame", "No Flame"), 0],
         ["who", "Who else it hits, for half", [["", "Nobody"], ["burst", "Everyone at Close to the target"], ["sweep", "Every hero in its reach"], ["wave", "Every hero as far off as the target"]], ""]],
       fx: function (m) { var x = {}; if (m.st) x.hit = [st(m.st, m.turns)]; moved(x, m.shove); if (+m.pierce) x.pierce = +m.pierce; if (+m.gain) x.gain = +m.gain; if (m.who) x[m.who] = 1; return x; },
       text: function (m) {
@@ -148,7 +149,7 @@ window.KSBDMoves = function (api) {
     sig: { label: "Signature", name: "Everything It Has", once: true, hint: "Its biggest moment, once a fight. An elite or a Legend can use it at Halo 6; anyone can once they're bloodied.",
       q: [["when", "When", [["", "Halo 6 or bloodied"], ["bloodied", "Only when bloodied"]], ""],
         ["how", "What it is", [["strike", "One great Strike"], ["within", "Every hero near it"], ["field", "Everyone near it, friends too"], ["band", "A wave: every hero at one distance"], ["zone", "One zone, friends too"], ["self", "Something it does for itself"]], "strike"],
-        ["r", "As far as", REACH, 1, area], ["dmg", "Strike damage, with all its Flame", YES, 1, area], ["st", "It leaves them", ST, "", function (m) { return m.how !== "self"; }], ["turns", "For how long", TURNS, 1, function (m) { return m.how !== "self" && m.st && m.st !== "Poisoned"; }],
+        ["r", "As far as", REACH, 1, area], ["dmg", "Strike damage, with all its Flame", YES, 1, area], ["st", "It leaves them", ST, "", function (m) { return m.how !== "self"; }], ["turns", "For how long", TURNS, 1, function (m) { return m.how !== "self" && m.st && !lasts(m.st); }],
         ["push", "It pushes them", [[0, "No"], [1, "One band"], [2, "Two bands"]], 0, area],
         ["arm", "Armor", [["", "Armor counts"], [1, "Ignores all Armor"]], "", great], ["big", "The Strike is", [["", "Ordinary"], ["declared", "Declared"], ["scale", "Declared, and ignores Scale"]], "", great], ["fold", "It crosses the map to them first", YES, "", great],
         ["flame", "It gains", upTo(0, 6, "Flame", "No Flame"), 0], ["clear", "It clears its statuses", YES, ""], ["hide", "It becomes Concealed", YES, ""], ["foe", "It calls for", "foes", ""], ["n", "How many bodies", upTo(4, 10), 6, function (m) { return m.foe && api.isMob(m.foe); }]],
