@@ -488,7 +488,8 @@ class U:
         return not self.mob and self.HP <= self.maxHP // 2
 
     def bloodied(self):
-        """At half HP, or a Belligerent Knight in a Battle Trance, who counts as bloodied."""
+        """At half HP, or a Belligerent Knight in a Battle Trance, who counts as bloodied for their own abilities.
+        What foes have against a bloodied target asks half_hp()."""
         return self.half_hp() or TUNE['trance'] == 'bloodied' and self.disc == 'Belligerent Knight' and self.halo >= 3
 
     def S(self, s):
