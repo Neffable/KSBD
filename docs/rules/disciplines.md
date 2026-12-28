@@ -94,7 +94,7 @@ A protector who holds the line and punishes those who break the law.
 | **Hold the Gate** | Passive | Foes at Close to you take a curse on attacks against anyone else. | It also affects foes at Short | Foes can't move past you at Close without spending an action | Foes can't move past you at Close at all |
 | **Judgment** | Active · Strike | A Strike against a Guilty foe that ignores Armor. | It also adds your Tier to the damage | Allies get +1 boon against it until your next turn | The foe also loses all its Flame |
 | **Oath of Service** | Passive | Name an ally at the start of a fight: you can Plant the Staff for them at any range, even if you don't have that ability. | Name two allies | Named allies also gain +1 Defense | Once a round, Plant the Staff for them doesn't use your interrupt |
-| **Recite the Law** | Active · Action | Every foe within Short who hears you must choose: become Guilty or take a curse on its next attack. | It affects foes within Medium | A foe that picks the curse is also Pacified | Foes of a lower Tier have no choice: they become both |
+| **Recite the Law** | Active · Free | Once a fight, every foe within Short who hears you must choose: become Guilty or take a curse on its next attack. | It affects foes within Medium | A foe that picks the curse is also Pacified | Foes of a lower Tier have no choice: they become both |
 
 ### Juggernaut
 

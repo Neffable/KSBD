@@ -266,7 +266,7 @@ SAID = {
     "You can't be surprised, and you act first in an ambush": NOTE,
     "Name an ally at the start of a fight: you can Plant the Staff for them at any range, even if you don't have that ability":
         [tag("oath"), dict(x="int", on="attacked", k="strike", who="ally", r=0, ward=1, unless="Plant the Staff", cost=1, do=[dict(e="redirect"), dict(e="half")])],
-    "Every foe within Short who hears you must choose: become Guilty or take a curse on its next attack": [P("foes", r=1, law=1)],
+    "every foe within Short who hears you must choose: become Guilty or take a curse on its next attack": [P("foes", r=1, law=1)],
     "You ignore difficult features and break cover by moving through it": [P("nodiff", n=1), P("ram", n=1, types=["cover"])],
     "Move up to two bands, through any foes in the way; each foe you pass takes your Tier + 1 in damage":
         [P("foe", r=2, pull=-1, path=1), P("foes", r=0, dmg="T+1", path=1)],
