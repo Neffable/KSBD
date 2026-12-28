@@ -519,7 +519,7 @@
     "Command Matter": "Art Form. Once a turn, free: take away the cover a foe within Medium hides behind, or raise cover where you stand. (Play mode picks: a foe's cover first.)",
     "Judgment": "A Strike against a Guilty foe that ignores Armor.",
     "Shield Wall": "Costs 1 Flame. You and allies at Close gain +2 Defense until your next turn.",
-    "Plant the Staff": "Interrupt, 1 Flame. Take a Strike meant for an ally at Close to you.",
+    "Plant the Staff": "Interrupt, 1 Flame. Take a Strike meant for an ally at Close to you, at half damage.",
     "Petal Shield": "You and allies at Close gain vigor equal to your Tier.",
     "Tenets": "A foe that attacks an ally at Close to you becomes Guilty. You Strike Guilty foes at 2 less Guard.",
     "Shield of the Law": "You and allies at Close to you gain Armor equal to half your Tier, rounded up.",
@@ -717,6 +717,8 @@
     if (/^(Withdraw never costs you an action|Foes must spend 2 actions to Withdraw from you)\./.test(s)) s = s.replace(/^[^.]*\./, "Once a round, when a foe at Close to you moves away, you can move with it and stay at Close.").replace(/Foes must spend 2 actions to Withdraw from you|Withdraw never costs you an action/, "Your next Strike against that foe gets +1 boon").replace("Your free move covers two bands when it takes you toward a foe", "You can also follow a foe that teleports, up to two bands").replace("You can't be made Immobile", "When you catch up with a foe this way, Press it for free");
     // Roar: Talent B now says Short, and the mastery lowers Guard
     if (/^Every foe within Short gains Hatred of you/.test(s)) s = s.replace("within Short", "at Close").replace(/Allies within Short gain 1 vigor each|Roar reaches foes within Medium/, "Roar reaches foes within Short").replace("Foes of a lower Tier are also Dazed", "Foes affected also have −1 Guard");
+    // Plant the Staff: half damage was Talent A
+    s = s.replace("Take a Strike meant for an ally at Close to you.", "Take a Strike meant for an ally at Close to you, at half damage.").replace("You take only half its damage", "The foe also takes your Tier in damage");
     return s.replace(/When a Strike damages you, gain 2 Flame\.( Gain 3 Flame instead, and 1 Halo\.)?|While you're bloodied, your Strikes get \+2 damage\./, "While you're bloodied, your Strikes get +Tier damage.")
       .replace(" The hit still counts for Fed by Wounds, even if you reduce it to nothing.", "")
       .replace(/Strike any foe in sight, ignoring Guard and Armor\.( If it defeats them, every foe of a lower Tier is Dazed\.)?/, "Strike any foe in sight, ignoring Armor.")
@@ -2865,7 +2867,8 @@
         break;
       case "plant":
         p.F -= 1; gainHalo(p);
-        log("pc", nm(p) + " plants the staff and takes the blow meant for " + nm(t) + ".");
+        log("pc", nm(p) + " plants the staff and takes the blow meant for " + nm(t) + ", at half damage.");
+        out.half = true;
         convIf(p, "protect");
         out.t = p;
         if (p.creed === "Dead Man") addFlame(p, 1);
@@ -3672,7 +3675,10 @@
         gHold(p, a, [{ x: "curseSelf", n: 1, on: "attack" }], "fight", c.src);
         log("pc", "1 of " + nm(t) + "'s Debt is " + nm(a) + "'s now (" + nm(t) + " has " + t.debt + " left): it takes a curse on attacks until the end of the fight (" + esc(c.src) + ")."); break;
       case "curseNext": if (alive(a)) { a.nextCurse = (a.nextCurse || 0) + 1; log("pc", nm(a) + " takes a curse on its next attack (" + esc(c.src) + ")."); } break;
-      case "hurtSrc": if (alive(a) && !(x.close && band(p, a) > 0)) { log("pc", nm(a) + " is hurt by " + esc(c.src) + "."); damage(a, gv(x.n, p), p); } break;
+      case "hurtSrc":
+        // late: once the attack is over, so the blow still lands if this drops the foe
+        if (x.late && after) { after.push(function () { gIntAlso(p, c, x, a, t); }); break; }
+        if (alive(a) && !(x.close && band(p, a) > 0)) { log("pc", nm(a) + " is hurt by " + esc(c.src) + "."); damage(a, gv(x.n, p), p); } break;
       case "vertSrc": giveVertigo(p, a, x.n, c.src); break;
       case "drift": addDrift(p, x.n, c.src); break;
       case "vertHit":

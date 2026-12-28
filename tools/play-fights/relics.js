@@ -182,6 +182,23 @@ function tests({ X, mk, diff }) {
   T['Oath of Service: without Plant the Staff'] = async () => { const f = async (abil, named) => { const c = mk({ abil, ally: 1, turn: 'foe' }); c.u.intReady = true; if (!named) c.u.oath = null; c.b.HP = 3; c.b.vig = 0; const h = c.u.HP + c.u.vig; c.hit(); await c.foeStrike(4, c.b); return c.u.HP + c.u.vig < h; }; return await f(['Oath of Service'], 1) && !await f(['Oath of Service'], 0) && !await f([], 1); };
   T['Tenets: attacking an ally at Close to the Wall'] = async () => { const f = async (disc, far) => { const c = mk({ disc, ally: 1, turn: 'foe' }); if (far) c.X.setCell(c.u, c.Z[0].links[0]); c.miss(); await foePress(c, c.b); return !!c.f.guilty; }; const g = mk({ disc: 'Wall of Throne' }), n = g.X.guardOf(g.f, g.u); g.f.guilty = true; const r = [await f('Wall of Throne'), await f('Wall of Throne', 1), await f('Test'), n - g.X.guardOf(g.f, g.u)].join(); return r === 'true,false,false,2' || r; };
   T['Tenets: attacking the helpless out of reach is no crime'] = async () => { const c = mk({ disc: 'Wall of Throne', ally: 1, turn: 'foe' }); c.X.setCell(c.u, c.Z[0].links[0]); c.X.setStatus(c.b, 'Prone', 1, c.f); c.miss(); await foePress(c, c.b); return !c.f.guilty; };
+  T['Plant the Staff: half damage, and the foe takes your Tier'] = async () => {
+    const f = async (abil, tal) => { const c = mk({ abil, ally: 1, turn: 'foe', T: 3, F: 5, armor: 0, tal: { 'Plant the Staff': tal } }); c.u.intReady = true; c.b.HP = 3; c.b.vig = 0; const h = c.u.HP + c.u.vig, fh = c.f.HP + (c.f.vig || 0); c.hit(); await c.foeStrike(8, c.b); return [h - c.u.HP - c.u.vig, fh - c.f.HP - (c.f.vig || 0), c.b.HP]; };
+    const full = (() => { const c = mk({ abil: [], turn: 'foe', T: 3, F: 5, armor: 0 }); c.hit(); return c.foeStrike(8); })(), n = await full;
+    const r = [await f(['Plant the Staff'], []), await f(['Plant the Staff'], ['The foe also takes your Tier in damage'])];
+    return r.join(' ') === [[Math.ceil(n / 2), 0, 3], [Math.ceil(n / 2), 3, 3]].join(' ') || [n, r];
+  };
+  T['A Wall saved before Plant the Staff changed gets the new words'] = async () => {
+    const K = window.KSBDPlay, R = 'ksbd-play-roster-v1', was = localStorage[R];
+    const old = 'Take a Strike meant for an ally at Close to you.', now = 'Take a Strike meant for an ally at Close to you, at half damage.';
+    localStorage[R] = JSON.stringify({ old: { name: 'Old', path: 'Iron', pathArmor: 1, disc: 'Wall of Throne', tier: 2, Def: 8, HP: 16, armor: 0, guard: 3, edge: 1, form: '', abil: ['Plant the Staff'], loadout: [], sig: 'Pillar of Basalt', sigSlot: 'Strike', sigText: '',
+      plan: { actions: [], watch: [{ name: 'Plant the Staff', text: old }, { name: 'Plant the Staff', text: old + ' Talent: You take only half its damage.' }, { name: 'Plant the Staff', text: now }], always: [] } } });
+    try {
+      K.setup({ party: { 'c:old': 'ai' }, enc: 'bridge', ask: false, speed: 0, tier: 0 });
+      const got = K.heroes['c:old'].plan.watch.map(x => x.text);
+      return JSON.stringify(got) === JSON.stringify([now, now + ' Talent: The foe also takes your Tier in damage.', now]) || got;
+    } finally { if (was === undefined) delete localStorage[R]; else localStorage[R] = was; }
+  };
   T['Shield of the Law'] = async () => { const f = (T, halo, far, disc) => { const c = mk({ disc: disc || 'Wall of Throne', ally: 1, T, armor: 0 }); delete c.b.has.Tenets; c.u.halo = halo; if (far) c.X.setCell(c.u, c.Z[0].links[0]); return [c.X.armorOf(c.u), c.X.armorOf(c.b)].join('/'); }; const r = [f(1, 0), f(2, 0), f(3, 0), f(5, 3), f(3, 0, 1), f(3, 3, 0, 'Test')].join(); return r === '1/1,1/1,2/2,4/4,2/0,0/0' || r; };
   T['Recite the Law'] = async () => { const c = mk({ lo: ['Recite the Law'], two: 1 }); const r = await c.run('Recite the Law'); return r === '' && [c.f, c.g].every(f => f.guilty || f.nextCurse === 1); };
   T['Recite the Law: both'] = async () => { const c = mk({ lo: ['Recite the Law'], fT: 1, tal: { 'Recite the Law': ['Foes of a lower Tier have no choice: they become both'] } }); await c.run('Recite the Law'); return c.f.guilty && c.f.nextCurse === 1; };

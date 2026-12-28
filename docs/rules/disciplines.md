@@ -87,7 +87,7 @@ A protector who holds the line and punishes those who break the law.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
-| **Plant the Staff** | Interrupt (1 Flame) | Take a Strike meant for an ally at Close to you. | You take only half its damage | Plant the Staff costs no Flame | It also works for allies within Short: move to Close with them first |
+| **Plant the Staff** | Interrupt (1 Flame) | Take a Strike meant for an ally at Close to you, at half damage. | The foe also takes your Tier in damage | Plant the Staff costs no Flame | It also works for allies within Short: move to Close with them first |
 | **Shield Wall** | Active · Action (1 Flame) | You and allies at Close gain +2 Defense until your next turn. | They also gain +1 Armor | Shield Wall costs no Flame | The bonus lasts until the end of the following round |
 | **Arrest** | Gambit (3 Flame) | The target is Immobile; if it's Guilty, also Sealed. | Arrest costs 2 Flame against Guilty foes | Arrest reaches Short | An Arrested foe is also Exposed to your allies' next Strike |
 | **Vigilance** | Passive | You can't be surprised, and you act first in an ambush. | You get one extra interrupt in the first round | Allies at Close can't be surprised either | You get one extra interrupt every round |
