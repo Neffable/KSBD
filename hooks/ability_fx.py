@@ -271,7 +271,7 @@ TRIG_WHAT = {"flame", "halo", "haloTo", "vig", "hp", "drain", "hurtSrc", "stSrc"
              "curseFoes", "drainNear", "teamFlame", "hatredAll", "conceal", "markFoe", "nameFoe", "extraAct",
              "clearSt", "ask", "theirFlame", "nextBoon",
              "wise", "points", "readFoe", "sheathe", "doom", "def", "freeRush", "store", "perch", "bell", "orbit", "unhide", "sate", "starve", "song", "drift", "hide", "bite", "hurtNear", "passVertigo"}
-GIVE = {"nextBoon", "vig", "def", "flame", "hp", "act", "clear", "rescue", "halo", "clearSt", "press", "strike", "swap", "conceal", "half", "halveNext", "zero", "fetch", "skin"}
+GIVE = {"nextBoon", "vig", "def", "flame", "hp", "act", "clear", "rescue", "halo", "clearSt", "press", "strike", "swap", "conceal", "half", "armor", "zero", "fetch", "skin"}
 SELF = {"act", "clear", "ward", "onestone", "flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt", "gate", "sheathe", "stepCut", "bloom",
         "plant", "beg", "contempt", "undying", "cursed", "vanish", "sink", "feed", "mount", "remount", "hide", "burn", "nextHit", "strikeBoon"}
 ATK_OK = {"weight", "fist", "flat", "halo6", "take", "kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boons", "hit", "pierce", "ignGuard", "ignScale", "ignCover",
@@ -1640,7 +1640,7 @@ INT_FX = [
     (r"an attack against you hits its own maker instead", [dict(e="reflect")], dict(on="hit")),
     (r"take a hit meant for an ally at Close", [dict(e="redirect")], dict(on="hit", who="ally", r=0)),
     (r"take it yourself at half damage, and gain Halo equal to the Flame wagered on it", [dict(e="redirect"), dict(e="half"), dict(e="haloWager")], None),
-    (r"[Tt]ake a Strike meant for you or an ally at Close to you, at half damage", [dict(e="redirect"), dict(e="half")], dict(on="attacked", k="strike", who="any", r=0)),
+    (r"[Tt]ake a Strike meant for you at half damage", [dict(e="redirect"), dict(e="half")], dict(on="attacked", k="strike", who="self", r=0)),
     (r"it hits you instead", [dict(e="redirect")], None),
     (r"absorb it; gain Flame equal to its source's Tier", [dict(e="absorb")], None),
     (r"(?:they )?stay at 1 HP", [dict(e="stay1")], None),
@@ -1666,6 +1666,7 @@ INT_MORE = [
     (r"On a hit, (.+)", "onHit"),
     (r"Your next Strike against that foe gets \+1 boon", "boonVs"),
     (r"Then the clash resolves", "skip"),
+    (r"The foe takes your Tier in damage", "hurt"),
     (r"Only for yourself", "skip"),
     (r"First time: (halve) it instead", "fresh"),
     (r"Against a Close attack, add your Will die to their Defense instead", "wall"),
@@ -1769,6 +1770,9 @@ def read_interrupt(text):
                     ok = True
                 elif where == "boonVs":
                     rec["do"].append(dict(e="boonVs", kind="strike"))
+                    ok = True
+                elif where == "hurt":
+                    rec["do"].append(dict(e="hurtSrc", n="T", late=1))
                     ok = True
                 elif where == "outMiss":
                     # Fold Away: a miss if they land out of its reach, else a curse

@@ -55,6 +55,7 @@ A typical turn is Press, then Strike if the Press got you enough Flame, so the s
 
 - **Foes roll the same way**, and so do mobs. A mob compares the whole total with its threshold.
 - **An area rolls once.** Everyone it hits takes that roll. Each of them takes off their own Armor, and half damage is worked out at the end.
+- **Work out damage in this order**: take off Armor, then halve it (once for each thing that halves it, such as Weakened and *Pillar of Basalt*), then take off set amounts, such as from *Tenets*.
 - **Flame counted more than once** (*Splitting Blow*) is counted first, then turned into dice: a wager of 6 counted twice rolls 4d6.
 - **Anything else that deals damage from a wager rolls it too**: a [clash's](#clash-of-wills) counter-Strike, a blow sent back by *the Turn*, a Strike you make as if you'd wagered Flame. Damage given as a plain number (2 for a hazard, your Tier) isn't rolled.
 - **Roll the damage before anyone answers the hit.** An interrupt that softens or turns aside a hit can wait until the dice are down.
