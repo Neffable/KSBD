@@ -219,6 +219,7 @@ TUNE = dict(
     wall_kit=True,             # the Wall of Throne plays its whole list, each talent only when it's held (before: False, no Recite the Law, Vigilance or Hold the Gate, Judgment always with its talent A, and few talents)
     tenets='ally',             # Tenets: a foe that attacks an ally at Close to the Wall is Guilty, and that's all (before: 'law', also one that breaks a tenet, and from Tier II the Guilty take a curse against allies)
     emblem3=False,             # Burning Emblem reaches Short and gives 1 vigor a turn from Tier III (before: True)
+    wall_aura=True,            # Shield of the Law: the Wall and allies at Close get Armor of half the Wall's Tier, rounded up, and Burning Emblem adds 1 to it (before: False, Burning Emblem alone, 1 Armor for allies)
     staff_when='most',         # policy: Plant the Staff for an ally below 80% HP while the Wall is above 40% ('hurt': below 50%; 'all': for anyone, while above 25%)
     law_when='spare',          # policy: Recite the Law with an action the Wall can't Strike with ('first': also in place of the first Press of the fight; 'press': in place of any Press it doesn't need, with two foes to judge)
     shield_when='spare',       # policy: the same for Shield Wall ('press': in place of a Press it doesn't need, with two allies at Close)
@@ -2664,6 +2665,8 @@ class Fight:
         return [t] + [e for e in self.enemies(u) if e is not t and at_close(e, t) and self.rng.random() < 0.5]
 
     def emblem_armor(self, t):
+        if TUNE['wall_aura']:
+            return max([(w.T + 1) // 2 + (w.halo >= 3) for w in self.pcs if w.alive() and w.disc == 'Wall of Throne' and at_close(w, t)], default=0)
         b = 0
         for w in self.pcs:
             if w.alive() and w.disc == 'Wall of Throne' and w.halo >= 3 and w is not t and band(w, t) <= (1 if w.T >= 3 and TUNE['emblem3'] else 0):
