@@ -7,7 +7,7 @@
  * map is a set fight's id or "m:..." for one of the player's own maps.
  * Saved fights live in this browser under "ksbd-play-fights-v1":
  * { "f:...": { id, name, v, at, foes, map, lvl } }.
- * Costs and budgets follow "Building a fight" in docs/rules/foes.md.
+ * Costs follow "Building a fight" in docs/rules/foes.md.
  */
 window.KSBDFights = function (api) {
   "use strict";
@@ -15,8 +15,8 @@ window.KSBDFights = function (api) {
   var KEY = "ksbd-play-fights-v1";
   var MAPNAMES = { alley: "Back alley", bridge: "Broken Bridge", hollows: "Butchery in the Hollows", praman: "Market on Hell 71", oscar: "Airship deck", nightout: "Old King's Road", pearl: "The Golden Pearl", prison: "The Prison of Air", hell71: "Pleasure house on Hell 71", pursuers: "Crossroads on the King's Road" };
   // points for each difficulty, for one to five heroes, set so rolled fights reach the targets in foes.md
-  // (tools/play-fights/builder.js). Its table asks up to a point less for Hard and Deadly: heroes win a
-  // little more often here than in the mock fights it comes from
+  // (tools/play-fights/builder.js). Its table asks up to two points less: heroes win more
+  // often here than in the mock fights it comes from
   var LEVELS = [["easy", "Easy", [1, 1.5, 3, 4, 5]], ["standard", "Standard", [1.5, 2, 4, 6, 8]], ["hard", "Hard", [2, 3.5, 6, 8, 10]], ["deadly", "Deadly", [2.5, 4.5, 7, 9, 11]]];
   var MAXFOES = 12; // tokens on the map
   var find = { q: "", T: "", kind: "", where: "" }, open = {}, del = null, said = "";

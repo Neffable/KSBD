@@ -34,7 +34,7 @@ Before anyone plays at a table, the core numbers were tested with simulated figh
 3. **Elites** have half again a standard foe's HP (not double) and a damage bonus of Tier + 1.
 4. **Legends** have ¾ of (standard HP × player characters) and a damage bonus of Tier + 2.
 5. **Mobs** get one boon at six or more bodies, and +1 damage per three bodies.
-6. **Deadly budget** is now player characters + 3, not × 2. A Legend alone is a Hard fight, and a Legend with one helper is Deadly. (All budgets went up later: see [Bigger budgets](#bigger-budgets).)
+6. **Deadly budget** is now player characters + 3, not × 2. A Legend alone is a Hard fight, and a Legend with one helper is Deadly. (All budgets changed later: see [Bigger budgets](#bigger-budgets) and [Smaller budgets](#smaller-budgets).)
 7. **Encounter advice**: no more than one standard foe per player character. Foe turns matter more than foe HP.
 
 The sample foes on [Foes and encounters](foes.md) were recalculated with these numbers.
@@ -1777,7 +1777,7 @@ From 22 to 28 December 2026, the test's foes fought with their numbers alone. Th
 
 The Disciplines still land close together, so the leveling mostly holds. It's the fights that are harder than their names say.
 
-**Fight by fight.** Random mixes of the 256 parties, 500 fights for each number (give or take 4). The last column is play mode, which has its own code for all of this: its ready-made heroes against the same foes, 60 or 100 fights each (give or take 6 to 13). They stop at Tier III.
+**Fight by fight.** The sample fights as they were before they were [trimmed](#smaller-budgets). Random mixes of the 256 parties, 500 fights for each number (give or take 4). The last column is play mode, which has its own code for all of this: its ready-made heroes against the same foes, 60 or 100 fights each (give or take 6 to 13). They stop at Tier III.
 
 | Sample encounter | Tier | Level | Numbers alone | With their moves | Play mode |
 | --- | --- | --- | --- | --- | --- |
@@ -1795,7 +1795,7 @@ The Disciplines still land close together, so the leveling mostly holds. It's th
 - **No single move is to blame.** Taking away one kind at a time (Signatures, phases, statuses, extra boons and damage, movement) gives back 8 points at most of the 16 the Deadly fights lost. Taking them all away gives back everything.
 - **The Golden Pearl got easier**, because KILL BOSS now quits when he's bloodied, as his Signature says.
 
-**What a budget buys.** [Bigger budgets](#bigger-budgets) set the points while foes had no moves. Here are random line-ups from the compendium against random mixes of the 256 parties, four heroes at every Tier: 1,600 fights for each Tier and number with moves (800 without), averaged over the Tiers.
+**What a budget buys.** [Bigger budgets](#bigger-budgets) set the points while foes had no moves. The levels in this table are those old budgets. Here are random line-ups from the compendium against random mixes of the 256 parties, four heroes at every Tier: 1,600 fights for each Tier and number with moves (800 without), averaged over the Tiers.
 
 | Points | No Legend: numbers alone | No Legend: with moves | HP left | A Legend and help: numbers alone | A Legend and help: with moves | HP left |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -1837,6 +1837,30 @@ The Disciplines still land close together, so the leveling mostly holds. It's th
 What three abilities are worth alone, held by every build and then taken away (give or take 0.5): *Hold the Gate* 3 points (0 with numbers alone), *Arrest* and *Headlong* still nothing. *Arrest* stops a foe from leaving in 14% of fights, which isn't enough to win more of them.
 
 **Still left out:** standing in front of an ally's Strike, Overbear, hazards and webs foes leave behind, swallowing, high ground for foes that fly, cover on the field, and heroes who back away from melee foes.
+
+### Smaller budgets
+
+Ethan chose smaller budgets over weaker foes. Each level but Easy drops a point for four and five characters, and the sample fights lost a foe or two to match.
+
+Random line-ups from the compendium against random mixes of the 256 parties, averaged over the five Tiers. Each number is 2,000 to 4,000 fights, or 8,000 for four characters without a Legend. A Legend's fights are Tiers III to V.
+
+| Characters | Easy | Standard | Hard | Deadly | A Legend alone | A Legend and a point of help |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 (as a Lone Hero) | 1: 98% | 1: 98% | 1½: 85% | 2: 76% | | |
+| 2 | 1½: 99% | 2: 96% | 2½: 81% | 3: 69% | 92% | |
+| 3 | 3: 98% | 3½: 93% | 4: 86% | 5: 62% | 94% | 69% |
+| 4 | 4: 99% | 5: 94% | 6: 80% | 7: 59% | 95% | 78% |
+| 5 | 5: 100% | 7: 91% | 8: 79% | 9: 64% | 97% | 85% |
+| *Target* | *100%* | *95%* | *80%* | *70%* | | |
+
+- **Deadly is a mix.** Without a Legend it falls short of 70%, and with a Legend it's over. Half and half, four characters win 68%.
+- **A Legend costs more than it's worth alone**, most of all for two or three characters. Two points of help is where it turns: four characters win 50%.
+- **Tiers still differ.** At 7 points without a Legend, four characters win 87, 66, 62, 43 and 38% from Tier I to V.
+- **Weaker foes were the other way.** They would have had to lose all their bonus damage to fit the old points.
+- **The sample fights** are a little easier than the targets: the two full parties win 99, 90 and 78%.
+- **The Discipline win-rate test uses these sample fights**, so its numbers moved too: the sixteen now average 81%, from the Duellist's 75% to The Refined's and The Master's 84 to 85% (5,120 fights each, give or take 1.1). Compare them with each other rather than with 75%.
+- **The Golden Pearl is the easy one.** KILL BOSS costs 4 points but quits at half his HP.
+- **Play mode keeps its own budgets.** Its rolled fights with four heroes at Tiers II and III won 75 to 82% at Hard and 60 to 67% at Deadly, close to the targets (60 fights each, give or take 12).
 
 ### What the fights leave out
 
@@ -2371,7 +2395,7 @@ Losing the free pass through Guard barely matters. In the three Tier V fights, 1
 
 ## Bigger budgets
 
-**The foes here had no moves**, by accident, so these budgets play harder than this section says: see [Foes that use their moves](#foes-that-use-their-moves).
+**The foes here had no moves**, by accident, so these budgets played harder than this section says. They have been lowered: see [Smaller budgets](#smaller-budgets).
 
 Ethan set [targets](foes.md#building-a-fight) for how hard each kind of fight should be. Measured against them, every fight was about one step too easy, so the budgets went up and the foes' own numbers stayed as they were.
 
