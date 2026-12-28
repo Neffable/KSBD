@@ -270,6 +270,7 @@ TUNE = dict(
     shield_when='spare',       # policy, only with shield='action': the same for Shield Wall ('press': in place of a Press it doesn't need, with two allies at Close)
     sun=4,                     # with halo='ally': Flame Sun Among Us gives every other ally (before: 0, everyone to 10 Flame, and 3 Halo for the others)
     wall='self',               # the Wall of Throne guards itself as well as allies (before: 'ally', every part that only works on allies)
+    lone_wall=True,            # Tenets: a Guilty foe deals half the Wall's Tier less damage to it; 1 Armor at Halo 3 only; no part of it covers allies (before: False, 2 less Guard and Armor of half its Tier)
     staff_cost=2,              # Flame Plant the Staff costs, 1 less with talent B
     shield_self=2,             # Defense Shield Wall gives the Wall
     bless_cost=2,              # Flame Blessing costs the Mystic
@@ -1446,7 +1447,7 @@ class Fight:
                 g += 2 if t.has('Blood for Blood mastery') else 1
         if t.S('Hatred') and t.hated is not None and getattr(t, 'roared', None) is t.hated:
             g -= 1  # Roar mastery
-        if a.has('Tenets') and t.guilty:
+        if a.has('Tenets') and t.guilty and not TUNE['lone_wall']:
             g -= 2
         if TUNE['quarry'] == 'guard' and TUNE['beast'] != 'map' and a.disc == 'The Hunter' and a.quarry is t:
             g -= 2  # Quarry
@@ -1567,6 +1568,10 @@ class Fight:
                     if src is not None:
                         self.on_drop(src, t)
             return k
+        if TUNE['lone_wall'] and t.has('Tenets') and src is not None and src.side == 'foe' and src.guilty:
+            less = d - max(1, d - (t.T + 1) // 2)
+            d -= less
+            self.L(f'      {src.name} is Guilty: {less} less damage.')
         if t.half_until_turn:
             d = (d + 1) // 2
         if t.vig and not pierce_vigor:
@@ -2083,7 +2088,7 @@ class Fight:
     def staff(self, w, t):
         """Plant the Staff: w takes the Strike meant for t. Oath of Service carries it to the named allies, at any range."""
         sworn = t in w.sworn
-        near = at_close(w, t) or w.has('Plant the Staff mastery') and band(w, t) <= 1
+        near = at_close(w, t) or not TUNE['lone_wall'] and w.has('Plant the Staff mastery') and band(w, t) <= 1
         if not (sworn or w.has('Plant the Staff') and near):
             return False
         own, hurt = {'most': (0.4, 0.8), 'hurt': (0.4, 0.5), 'all': (0.25, 9)}[TUNE['staff_when']] if w is not t else (0, 9)
@@ -2105,10 +2110,10 @@ class Fight:
         return True
 
     def gate_strike(self, f, t):
-        """Hold the Gate: once a round, the Wall Strikes a foe at Close that moves away (t None) or has attacked someone else."""
+        """Hold the Gate: once a round, the Wall Strikes a foe at Close that moves away (t None) or, with talent B, has attacked someone else."""
         for w in self.pcs if TUNE['wall'] == 'self' and f.side == 'foe' and f.alive() and (t is not None or not f.S('Immobile')) else []:
             if w is t or not w.alive() or not w.has('Hold the Gate') or w.once['gate_r'] == self.round or w.S('Stunned') \
-                    or band(w, f) > int(w.has('Hold the Gate A')):
+                    or band(w, f) > int(w.has('Hold the Gate A')) or TUNE['lone_wall'] and t is not None and not w.has('Hold the Gate B'):
                 continue
             w.once['gate_r'] = self.round
             w.pos = f.pos
@@ -2120,10 +2125,10 @@ class Fight:
         """Hold the Gate: does w bar the way to f?"""
         if TUNE['gate'] == 'pass':
             return band(w, f) <= int(w.has('Hold the Gate A'))
-        return at_close(w, f) and (w.has('Hold the Gate B') or w.has('Hold the Gate mastery'))
+        return at_close(w, f) and (w.has('Hold the Gate B') and not TUNE['lone_wall'] or w.has('Hold the Gate mastery'))
 
     def staff_back(self, w, a, t=None):
-        """Plant the Staff, talent A: the foe takes the Wall's Tier in damage once its Strike is over, hit or miss."""
+        """Plant the Staff, talent A: the foe takes the Wall's Tier in damage once its Strike is over, hit or miss. Mastery: it's Prone too."""
         p = self.pillar_over(t) if t is not None and t.side == 'pc' and TUNE['wall'] == 'self' else None
         if p is not None and a.alive():
             self.L(f'    The pillar of basalt breaks over {a.name}.')
@@ -2131,6 +2136,8 @@ class Fight:
         if w is not None and w.staff_half and TUNE['staff'] == 'half' and w.has('Plant the Staff A') and a.alive():
             self.L(f'    {a.name} is hurt by the staff.')
             self.damage(a, w.T, w)
+        if TUNE['lone_wall'] and w is not None and w.staff_half and w.has('Plant the Staff mastery') and a.alive():
+            self.status(a, 'Prone', src=w)
 
     def can_parry(self, t):
         if not t.has('Parry') or not TUNE['parry_when'] or not (self.interrupt_free(t) or t.has('Parry mastery') and t.once['parry_r'] != self.round):
@@ -2908,7 +2915,7 @@ class Fight:
         if w is t is not None and TUNE['wall'] == 'self':
             d = (d + 1) // 2
             notes.append('Pillar of Basalt halves it')
-        if w is not None and w is not t:
+        if w is not None and w is not t and not TUNE['lone_wall']:
             self.L(f'    Pillar of Basalt: the blow lands on {w.name} instead, at half damage.')
             t = w
             d = (d + 1) // 2
@@ -2932,6 +2939,8 @@ class Fight:
         return [t] + [e for e in self.enemies(u) if e is not t and at_close(e, t) and self.rng.random() < 0.5]
 
     def emblem_armor(self, t):
+        if TUNE['lone_wall']:
+            return int(t.disc == 'Wall of Throne' and t.halo >= 3)
         if TUNE['wall_aura'] and TUNE['wall'] == 'self':
             if t.disc == 'Wall of Throne':
                 return (t.T + 1) // 2 + (t.halo >= 3)
@@ -3117,7 +3126,7 @@ class Fight:
             self.status(t, 'Dazed', src=a)
         if TUNE['wall_kit'] and TUNE['arrest'] == 'strike' and a.has('Arrest') and t.guilty and t.alive():
             use(a, 'Arrest')
-            for s in ['Immobile', 'Sealed'] + ['Pacified'] * a.has('Arrest A') + ['Hatred'] * a.has('Arrest B') + ['Exposed'] * a.has('Arrest mastery'):
+            for s in (['Immobile'] + ['Sealed'] * a.has('Arrest A') if TUNE['lone_wall'] else ['Immobile', 'Sealed'] + ['Pacified'] * a.has('Arrest A')) + ['Hatred'] * a.has('Arrest B') + ['Exposed'] * a.has('Arrest mastery'):
                 self.status(t, s, src=a)
         if TUNE['grab'] == 'hit' and a.has('Grab and Throw') and a.once['grab_t'] != self.turn_id and at_close(a, t) and t.alive() and not t.mob \
                 and label not in ('Through the Wall', 'Wrecking Ball') and self.collision_behind(a, t, 3 if a.has('Grab and Throw mastery') else 2):
@@ -3350,6 +3359,8 @@ class Fight:
         frm = u.pos
         u.pos += 1 if t.pos > u.pos else -1
         u.moved_n += 1
+        if TUNE['lone_wall'] and u.side == 'foe' and any(w.alive() and w.has('Oath of Service B') and w.post == u.pos for w in self.pcs):
+            u.guilty = True  # Oath of Service, talent B: it has come to the place the Wall has sworn to hold
         if self.traps:
             self.spring(u)
         d = self.R.get('difficult')
@@ -4620,7 +4631,7 @@ class Fight:
             return
         if u.has('Judgment') and t.guilty and 'Judgment' in u.loadout:
             use(u, 'Judgment')
-            self.strike(u, t, label='Judgment', ignore_armor=True, edge=u.T if TUNE['judgment'] == 'tier' or u.has('Judgment A') or not TUNE['wall_kit'] else 0,
+            self.strike(u, t, label='Judgment', ignore_armor=not TUNE['lone_wall'], edge=u.T if TUNE['judgment'] == 'tier' or u.has('Judgment A') or not TUNE['wall_kit'] else 0,
                         boons=int(TUNE['judgment'] == 'tier' and u.has('Judgment A')), declare=dec)
             return
         if u.has('Twin Soul Form') and 'Twin Soul Form' in u.loadout:
@@ -5257,7 +5268,7 @@ class Fight:
 
     def raise_wall(self, u):
         for p in self.pcs:
-            if p.alive() and at_close(p, u):
+            if p.alive() and at_close(p, u) and (p is u or not TUNE['lone_wall']):
                 p.walled = (u, self.round, int(u.has('Shield Wall A')))
         use(u, 'Shield Wall')
         self.L(f'    {u.name}: Shield Wall, +2 Defense at Close.')
@@ -5935,9 +5946,9 @@ class Fight:
                 self.damage(f, max(0, p.Edge - f.armor()), p)
                 self.status(f, 'Immobile', src=p)
         if TUNE['wall_kit'] and p.has('Oath of Service') and TUNE['wall'] == 'self':
-            # the ally who fights at Close, or alone the ground where the fight will be
+            # the ground the foes stand on, where the fight will be (before lone_wall: the ally who fights at Close, or alone the ground halfway)
             near = min((f.pos for f in self.foes), key=lambda b: abs(b - p.pos), default=p.pos)
-            p.post = next((q for q in sorted(self.pcs, key=lambda q: (q.reach, q.maxHP)) if q is not p), (p.pos + near) // 2)
+            p.post = near if TUNE['lone_wall'] else next((q for q in sorted(self.pcs, key=lambda q: (q.reach, q.maxHP)) if q is not p), (p.pos + near) // 2)
         elif TUNE['wall_kit'] and p.has('Oath of Service'):
             p.sworn = sorted((q for q in self.pcs if q is not p), key=lambda q: (q.maxHP, q.Def))[:2 if p.has('Oath of Service A') else 1]
             for q in p.sworn:

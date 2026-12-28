@@ -1665,6 +1665,36 @@ These are Hard and Deadly fights at all five Tiers, 10,000 for each number, agai
 
 Most of the gap that's left is in the Disciplines, not the bonus. Trimming the three at the top was tried: each trim cost them about as much in a party, where they win 72 to 75% already. The White Hand is still too weak alone.
 
+### The Wall of Throne on its own
+
+The Wall of Throne's toughness used to come from an Armor aura. Now it comes from the law. A Guilty foe deals less damage to the Wall, equal to half the Wall's Tier, from the attack that made it Guilty until the end of the fight. *Shield of the Law* is 1 Armor, only while the Halo burns.
+
+| | Before | After |
+| --- | --- | --- |
+| In a party | 74.7% | 74.4% |
+| Alone, with the Lone Hero bonus | 82.8% | 82.2% |
+
+The party numbers are 25,600 fights each, give or take 0.5, and the numbers alone are give or take 0.6. After the change the Wall wins 79% of Hard fights and 67% of Deadly ones, and 80 / 74 / 65 / 71 / 82% at Tiers I to V.
+
+What each part is worth, measured by taking it away:
+
+| Part | In a party | Alone |
+| --- | --- | --- |
+| *Tenets*, the damage taken off | 7 | 4.5 |
+| *Shield of the Law* | 2 | 2.5 |
+| *Plant the Staff* | 7 | 4 |
+| *Judgment* | 1 | 3.5 |
+| *Oath of Service* | 1.5 | 0.5 |
+| *Vigilance* | 1 | 0.5 |
+| *Hold the Gate* | 1 | 0 |
+| *Shield Wall*, *Arrest*, *Recite the Law* | about 0 | about 0 |
+
+- **Defense does little here.** The Wall starts from 5 Defense, so most attacks hit with or without *Shield Wall*.
+- **Two abilities can't be judged.** Every foe in these fights is a melee foe that never leaves Close, so *Arrest* and *Hold the Gate* have little to do.
+- **Tried and left out:** *Hold the Gate* as a Strike every round (4 points more alone), *Oath of Service* giving Armor (2 points more), and *Plant the Staff* for 3 Flame (4 points less in a party).
+
+`TUNE=lone_wall=False` goes back to the Wall as it was.
+
 ### What the fights leave out
 
 `winrates.py gaps` prints this list for any Discipline. For all 16:

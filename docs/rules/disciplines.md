@@ -82,20 +82,19 @@ A front-line brawler who grows stronger as they bleed.
 
 A judge in armour who holds their ground and punishes whoever breaks the law.
 
-- **Core trait, *Tenets***: A foe that attacks you or an ally at Close to you becomes **Guilty**. You Strike Guilty foes at 2 less Guard.
-- *Shield of the Law*: You gain Armor equal to half your Tier, rounded up.
-- **Halo active, *Burning Emblem***: *Shield of the Law* gives you 1 more Armor, and allies at Close to you gain 1 Armor.
-- **Signature, *Pillar of Basalt*** · Action: Until your next turn, Strikes against you or an ally at Close to you hit you, at half damage, and each foe that makes one takes your Tier in damage.
+- **Core trait, *Tenets***: A foe that attacks you or an ally at Close to you becomes **Guilty** for the rest of the fight. Guilty foes deal less damage to you, equal to half your Tier, rounded up, starting with that attack.
+- **Halo active, *Shield of the Law***: You gain 1 Armor.
+- **Signature, *Pillar of Basalt*** · Action: Until your next turn, Strikes against you deal half damage, before *Tenets*. Each foe that Strikes you or an ally at Close to you takes your Tier in damage.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
-| **Plant the Staff** | Interrupt (2 Flame) | Take a Strike meant for you or an ally at Close to you, at half damage. | The foe also takes your Tier in damage | Plant the Staff costs 1 Flame | It also works for allies within Short: move to Close with them first |
-| **Shield Wall** | Active · Press (1 Flame) | Make a Press. You gain +2 Defense until your next turn, and allies at Close gain +1. | You also gain +1 Armor | Shield Wall costs no Flame | The bonus lasts until the end of the following round |
-| **Arrest** | Passive | A Guilty foe your Strike hits is also Immobile and Sealed. | An Arrested foe is also Pacified | An Arrested foe also gains Hatred of you | An Arrested foe is also Exposed to your next Strike |
-| **Vigilance** | Passive | You can't be surprised, and you act first in an ambush. You get one extra interrupt every round. | Concealment doesn't hide foes at Short or closer from you | Allies at Close can't be surprised either | You get two extra interrupts every round instead of one |
-| **Hold the Gate** | Passive | Once a round, when a foe at Close to you moves away or attacks someone else, you can Strike it without using your interrupt. This Strike ignores Guard and has no wager, so it deals your damage bonus. | It also works on foes within Short: move to Close with them first | Foes can't move past you at Close without spending an action | Foes can't move past you at Close at all |
-| **Judgment** | Active · Strike | A Strike against a Guilty foe that ignores Armor and deals +Tier damage. | The Strike gets +1 boon | Allies get +1 boon against it until your next turn | The foe also loses all its Flame |
-| **Oath of Service** | Passive | At the start of a fight, name another person, a place, or a thing you aren't carrying. While you're at Close to it, you gain +1 Defense and can't be pushed or pulled. | You gain +2 Defense instead | A foe that attacks it becomes Guilty wherever you are | While you're at Close to it, your interrupts cost no Flame |
+| **Plant the Staff** | Interrupt (2 Flame) | Take a Strike meant for you or an ally at Close to you, at half damage. | The foe also takes your Tier in damage | Plant the Staff costs 1 Flame | The foe is also knocked Prone |
+| **Shield Wall** | Active · Press (1 Flame) | Make a Press. You gain +2 Defense until your next turn. | You also gain +1 Armor | Shield Wall costs no Flame | The bonus lasts until the end of the following round |
+| **Arrest** | Passive | A Guilty foe your Strike hits is also Immobile. | An Arrested foe is also Sealed | An Arrested foe also gains Hatred of you | An Arrested foe is also Exposed to your next Strike |
+| **Vigilance** | Passive | You get one extra interrupt every round. | Concealment doesn't hide foes at Short or closer from you | You can't be surprised | You get two extra interrupts every round instead of one |
+| **Hold the Gate** | Passive | Once a round, when a foe at Close to you moves away, you can Strike it without using your interrupt. This Strike ignores Guard and has no wager, so it deals your damage bonus. | It also works on foes within Short: move to Close with them first | It also triggers when a foe at Close to you attacks someone else | Foes can't move past you at Close |
+| **Judgment** | Active · Strike | A Strike against a Guilty foe that deals +Tier damage. | The Strike gets +1 boon | Allies get +1 boon against it until your next turn | The foe also loses all its Flame |
+| **Oath of Service** | Passive | At the start of a fight, name a place you've sworn to hold. While you're at Close to it, you gain +1 Defense and can't be pushed or pulled. | You gain +2 Defense instead | A foe that comes to Close to it becomes Guilty | While you're at Close to it, your interrupts cost no Flame |
 | **Recite the Law** | Active · Free | Once a fight, every foe within Short who hears you must choose: become Guilty or take a curse on its next attack. | It affects foes within Medium | A foe that picks the curse is also Pacified | Foes of a lower Tier have no choice: they become both |
 
 ### Juggernaut
