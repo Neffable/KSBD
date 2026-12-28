@@ -266,11 +266,13 @@ SAID = {
     "You get one extra interrupt every round": [P("extraInt", n=1)],
     "A Guilty foe your Strike hits is also Immobile": [P("onhit", on="strike", st=["Immobile"], **iff("tGuilty"))],
     "You gain +2 Defense until your next turn": [give("def", 2, "self", 0)],
+    "The next Strike that hits you before your next turn deals half damage": [give("halveNext", 1, "self", 0)],
     "Once a round, when a foe at Close to you moves away, you can Strike it without using your interrupt": [tag("gateStrike")],
     "This Strike ignores Guard and has no wager, so it deals your damage bonus": NOTE,  # gateStrike() in play.js
     "At the start of a fight, name a place you've sworn to hold": [trig("fightStart", "ask", ask="post")],
     "While you're at Close to it, you gain +1 Defense and can't be pushed or pulled": [P("def", n=1, **iff("atPost")), P("immune", st=["push"], **iff("atPost"))],
-    "every foe within Short who hears you must choose: become Guilty or take a curse on its next attack": [P("foes", r=1, law=1)],
+    "every foe within Short becomes Guilty": [P("foes", r=1, law=1)],
+    "For the rest of the fight, your Strikes deal extra damage to Guilty foes, equal to half your Tier, rounded up": NOTE,  # lawDmg() in play.js
     "You ignore difficult features and break cover by moving through it": [P("nodiff", n=1), P("ram", n=1, types=["cover"])],
     # the Juggernaut
     "Make a Press, then push that foe one band and go with it": [A(kind="press", push=1, follow=1)],
@@ -1092,8 +1094,8 @@ TALENTS = {
         "The foe also takes your Tier in damage": [irider("Plant the Staff", do=[dict(e="hurtSrc", n="T", late=1)])],
         "The foe is also knocked Prone": [irider("Plant the Staff", do=[dict(e="stSrc", st=["Prone"])])]},
     "Shield Wall": {
-        "You also gain +1 Armor": [frider("Shield Wall", on="give:def", also="myArmor")],
-        "The bonus lasts until the end of the following round": [frider("Shield Wall", on="give", set={"long": 1})]},
+        "You also gain +1 Armor until your next turn": [frider("Shield Wall", on="give:halveNext", also="myArmor")],
+        "The next two Strikes that hit you deal half damage instead": [frider("Shield Wall", on="give:halveNext", set={"n": 2})]},
     "Arrest": {
         "An Arrested foe is also Sealed": [P("onhit", on="strike", st=["Sealed"], **iff("tGuilty"))],
         "An Arrested foe also gains Hatred of you": [P("onhit", on="strike", st=["Hatred"], **iff("tGuilty"))],
@@ -1116,8 +1118,8 @@ TALENTS = {
         "While you're at Close to it, your interrupts cost no Flame": [tag("postFree", **iff("atPost"))]},
     "Recite the Law": {
         "It affects foes within Medium": [frider("Recite the Law", on="foes", set={"r": 2})],
-        "A foe that picks the curse is also Pacified": [frider("Recite the Law", on="foes", set={"lawPac": 1})],
-        "Foes of a lower Tier have no choice: they become both": [frider("Recite the Law", on="foes", set={"lawBoth": 1})]},
+        "Those foes also take a curse on their next attack": [frider("Recite the Law", on="foes", set={"curse": 1})],
+        "The extra damage is your full Tier": [frider("Recite the Law", on="foes", set={"law": 2})]},
     "Collide": {
         "Push the foe two bands": [rider("Collide", set={"push": 2})],
         "The Press lowers Guard by 1 more": [rider("Collide", guardDrop=2)],

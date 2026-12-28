@@ -523,7 +523,7 @@
     "Recover weapon": "Spend an action to get your weapon back. Until then you fight unarmed: none of its bonuses or tags, you only reach Close, and abilities that need it don't work.",
     "Command Matter": "Art Form. Once a turn, free: take away the cover a foe within Medium hides behind, or raise cover where you stand. (Play mode picks: a foe's cover first.)",
     "Judgment": "A Strike against a Guilty foe that deals +Tier damage.",
-    "Shield Wall": "Costs 1 Flame. Make a Press. You gain +2 Defense until your next turn.",
+    "Shield Wall": "Costs 2 Flame. Make a Press. The next Strike that hits you before your next turn deals half damage.",
     "Plant the Staff": "Interrupt, 2 Flame. Take a Strike meant for you or an ally at Close to you, at half damage.",
     "Petal Shield": "You and allies at Close gain vigor equal to your Tier.",
     "Tenets": "A foe that attacks you or an ally at Close to you becomes Guilty for the rest of the fight. Guilty foes deal less damage to you, equal to half your Tier, rounded up, starting with that attack.",
@@ -877,7 +877,8 @@
   // The Wall of Throne's abilities, rewritten after that to look after the Wall alone. These run after SELFISH
   var LONEWALL = {
     "Plant the Staff": [["It also works for allies within Short: move to Close with them first", "The foe is also knocked Prone"]],
-    "Shield Wall": [["You gain +2 Defense until your next turn, and allies at Close gain +1", "You gain +2 Defense until your next turn"]],
+    "Shield Wall": [["You gain +2 Defense until your next turn, and allies at Close gain +1", "The next Strike that hits you before your next turn deals half damage"], ["You gain +2 Defense until your next turn", "The next Strike that hits you before your next turn deals half damage"], [/You also gain \+1 Armor(?! until)/, "You also gain +1 Armor until your next turn"], ["Shield Wall costs no Flame", "Shield Wall costs 1 Flame"], ["The bonus lasts until the end of the following round", "The next two Strikes that hit you deal half damage instead"]],
+    "Recite the Law": [["every foe within Short who hears you must choose: become Guilty or take a curse on its next attack", "every foe within Short becomes Guilty. For the rest of the fight, your Strikes deal extra damage to Guilty foes, equal to half your Tier, rounded up"], ["A foe that picks the curse is also Pacified", "Those foes also take a curse on their next attack"], ["Foes of a lower Tier have no choice: they become both", "The extra damage is your full Tier"]],
     "Arrest": [["is also Immobile and Sealed", "is also Immobile"], ["An Arrested foe is also Pacified", "An Arrested foe is also Sealed"]],
     "Vigilance": [["You can't be surprised, and you act first in an ambush. You get one", "You get one"], ["Allies at Close can't be surprised either", "You can't be surprised"]],
     "Hold the Gate": [["moves away or attacks someone else, you can", "moves away, you can"], ["Foes can't move past you at Close without spending an action", "It also triggers when a foe at Close to you attacks someone else"], ["Foes can't move past you at Close at all", "Foes can't move past you at Close"]],
@@ -1857,11 +1858,12 @@
 
   // ------------------------------------------------------------ numbers
   function haloLit(u, n) { return u.side === "pc" && u.halo >= n; }
-  // Shield Wall (the quick-start Wall of Throne's): +2 Defense for the one who raised it
-  function shieldWall(t) { return t.shieldBy === t.id ? 2 : 0; }
+  // Shield Wall: the next Strike that hits deals half damage, unless something halves it already
+  function wallHalves(t, a) { return t.halveNext > 0 && !!a && a.side !== t.side; }
+  // Recite the Law: more damage to the Guilty for the rest of the fight
+  function lawDmg(a, t) { return a.lawUp && t.guilty ? a.lawUp > 1 ? a.T : Math.ceil(a.T / 2) : 0; }
   function defense(t, a) {
     var x = t.Def + t.defBonus;
-    x += shieldWall(t);
     if (t.has && t.has["No Form at All"] && a && a.T > t.T) x += 1;
     if (t.tempDef) x += t.tempDef;
     x -= formCost(t);
@@ -1879,7 +1881,6 @@
   function defLines(t, a) {
     var out = ["base " + t.Def];
     if (t.defBonus) out.push((t.defBonus > 0 ? "+" : "") + t.defBonus + " gear/abilities");
-    if (shieldWall(t)) out.push("+" + shieldWall(t) + " Shield Wall");
     if (t.has && t.has["No Form at All"] && a && a.T > t.T) out.push("+1 No Form at All");
     if (t.tempDef) out.push("+" + t.tempDef + " this round");
     if (t.holding && ffx(t).bloat) out.push("−" + ffx(t).bloat + " Bloated");
@@ -3551,7 +3552,7 @@
     o = o || {};
     var n = o.blow ? o.blow.n : flameEst(blowFlame(w, o), how);
     n += a.edge + (o.edge || 0) + (o.dmg || 0) + (o.will || 0) + (a.nextEdge || 0);
-    n += oathDmg(a, t) + fedByWounds(a);
+    n += oathDmg(a, t) + lawDmg(a, t) + fedByWounds(a);
     if (a.gp) { var gx = gctx(a, t, "strike", Object.assign({}, o, { preview: true })); gx.preview = true; n += gsum(a, "edge", "strike", t, gx).n; }
     if (a.kind === "mob" && a.bodies >= 3) n += Math.floor(a.bodies / 3);
     if (r && r.crit) n += a.T;
@@ -3560,7 +3561,7 @@
     if (S(a, "Weakened")) n = Math.floor(n / 2);
     if (vulnTo(t, a)) n += 2;
     if (o.mult >= 2) n *= o.mult;
-    if (o.half || t.kettle || t.halfBy || skinHard(a) || gx && gmatch(a, "halfOut", "strike", t, gx).length) n = Math.ceil(n / 2);
+    if (o.half || t.kettle || t.halfBy || wallHalves(t, a) || skinHard(a) || gx && gmatch(a, "halfOut", "strike", t, gx).length) n = Math.ceil(n / 2);
     if (o.great) n += greatDmg(a, t, airPalms(a));
     n -= tenetsCut(t, a);
     return a.whole ? 0 : Math.max(0, n);
@@ -4837,6 +4838,7 @@
     if (o.road) { dmg += o.road; notes.push("Road Behind the Blow +" + o.road); }
     if (o.pierce) pen += o.pierce;
     if (metalOn(a, t)) { ignore = true; notes.push("Answer in Metal: ignores Armor"); }
+    var recited = lawDmg(a, t); if (recited) { dmg += recited; notes.push("Recite the Law +" + recited); }
     var sworn = oathDmg(a, t); if (sworn) { dmg += sworn; notes.push(sworn > 0 ? "named foe +" + sworn : "not the named foe −" + -sworn); }
     var gd = gsum(a, "edge", "strike", t, Object.assign({}, gx || {}, { also: also }));
     if (gd.n) { dmg += gd.n; notes.push(gd.why.join(", ") + " +" + gd.n); }
@@ -4903,6 +4905,7 @@
     if (o.flat) { dmg = o.flat; notes.push(o.label + ": " + o.flat + " damage, their max HP"); }
     if (o.half) { dmg = Math.ceil(dmg / 2); notes.push(o.halfWhy ? o.halfWhy + ", half" : "half"); }
     if ((t.kettle || t.halfBy) && !o.half) { dmg = Math.ceil(dmg / 2); notes.push((t.kettle || t.halfWhy) + ", half"); }
+    else if (!o.half && wallHalves(t, a)) { t.halveNext--; dmg = Math.ceil(dmg / 2); notes.push("Shield Wall, half"); }
     if (o.cutDmg) { var cutN = o.cutHalf ? Math.max(o.cutDmg, Math.floor(dmg / 2)) : o.cutDmg; dmg -= cutN; notes.push(o.cutWhy + " −" + cutN); }
     if (t.def && t.def.fx) dmg = foeSoak(t, dmg, o, notes);
     if (o.zeroWhy) { dmg = 0; notes.push(o.zeroWhy + ": no damage"); }
@@ -5314,6 +5317,7 @@
     u.counterW = 0;
     if (G.traps) G.traps = G.traps.filter(function (tr) { return !(tr.till && tr.by === u.id); });
     u.kettle = null;
+    u.halveNext = 0;
     u.bandsLast = u.bandsTurn || 0;
     u.movedTurn = u.stepped = false; u.bandsTurn = 0; u.circled = false; u.bloomOn = false;
     u.defBonus = 0; u.armorBonus = 0; u.tempDef = 0; u.fallOn = false;
@@ -5328,7 +5332,6 @@
     u.ward = false;
     G.units.forEach(function (x) {
       if (x.lent && x.lent.by === u.id && x.lent.round) endLoan(x, "One Stone is over");
-      if (x.shieldBy === u.id) x.shieldBy = null;
       if (x.halfBy === u.id) { x.halfBy = null; x.halfWhy = null; }
       if (x.wide === u.id) x.wide = null;
       if (x.zeroBy === u.id) { x.zeroBy = null; x.zeroWhy = null; }
@@ -7815,12 +7818,12 @@
     { id: "Judgment", group: "abil", wager: true, show: function (u) { return inLoadout(u, "Judgment"); },
       avail: function (u, t) { return first(foeTarget(t), t && !t.guilty ? "only against a Guilty foe" : "", needAct(), strikeSlot(), inReach(u, t) ? "" : "out of reach", wagerOk(u, t)); },
       run: async function (u, t, o) { T().struck = true; T().acts--; await doHeroStrike(u, t, o.wager, { label: "Judgment", edge: u.T }); } },
-    { id: "Shield Wall", group: "abil", cost: 1, show: function (u) { return inLoadout(u, "Shield Wall"); },
-      avail: function (u, t) { return first(foeTarget(t), needAct(), pressSlot(), inReach(u, t, reachOf(u, "press")) ? "" : "out of reach", u.F >= 1 ? "" : "needs 1 Flame"); },
+    { id: "Shield Wall", group: "abil", cost: 2, show: function (u) { return inLoadout(u, "Shield Wall"); },
+      avail: function (u, t) { return first(foeTarget(t), needAct(), pressSlot(), inReach(u, t, reachOf(u, "press")) ? "" : "out of reach", u.F >= 2 ? "" : "needs 2 Flame"); },
       run: async function (u, t) {
-        T().pressed = true; T().acts--; u.F -= 1;
-        u.shieldBy = u.id;
-        log("pc", nm(u) + " raises the shield wall: +2 Defense until her next turn.");
+        T().pressed = true; T().acts--; u.F -= 2;
+        u.halveNext = 1;
+        log("pc", nm(u) + " raises the shield wall: the next Strike that hits deals half damage.");
         gainHalo(u);
         var r = await press(u, t, { label: "Shield Wall" }); if (r.hit) T().pressHits++;
       } },
@@ -9981,6 +9984,7 @@
           else if (x.what === "clearSt") (x.st || []).forEach(function (st) { if (S(a, st)) clearStatus(a, st); });
           else if (x.what === "conceal") a.st.Concealed = { left: 99, keep: x.keep || 0 };
           else if (x.what === "fetch") { if (a.heldBy) releaseHold(a); setCell(a, u.pos); var b3 = Object.keys(a.st).filter(bad)[0]; if (b3) clearStatus(a, b3); }
+          else if (x.what === "halveNext") { a.halveNext = n; if (x.also === "myArmor") a.armorBonus += 1; }
           else if (x.what === "half") { a.halfBy = u.id; a.halfWhy = name; }
           else if (x.what === "zero") { a.zeroBy = u.id; a.zeroWhy = "flower of holy fire"; }
           if (sp.palm === 0 && sp.src === "Medicine Palm" && (x.what === "hp" || x.what === "vig") && a === needy) palmGift(u, a, x.what);
@@ -9991,7 +9995,7 @@
         });
         var said = { vig: "gain " + half(amt(x.n)) + " vigor", def: "gain +" + amt(x.n) + " Defense until " + (x.long ? "the end of the next round" : esc(u.name) + "'s next turn"), flame: "gain " + amt(x.n) + " Flame", nextBoon: "get +1 boon on their next attack",
           halo: "gain " + amt(x.n) + " Halo", hp: "regain " + half(amt(x.n)) + " HP", clear: "shake off a status", clearSt: "shake off " + (x.st || []).join(" and "),
-          conceal: "become Concealed", fetch: "is swept up to Close and shakes off a status", half: "take half damage until " + esc(u.name) + "'s next turn", zero: "take no damage until " + esc(u.name) + "'s next turn" }[x.what];
+          conceal: "become Concealed", fetch: "is swept up to Close and shakes off a status", halveNext: "take half damage from the next " + (x.n > 1 ? "two Strikes" : "Strike") + " that " + (x.n > 1 ? "hit" : "hits") + " before " + esc(u.name) + "'s next turn", half: "take half damage until " + esc(u.name) + "'s next turn", zero: "take no damage until " + esc(u.name) + "'s next turn" }[x.what];
         if (who.length === 1) said = said.replace(/^(gain|get|regain|shake|become|take)\b/, "$1s");
         if (who.length) log("pc", nm(u) + " uses " + esc(name) + ": " + who.map(nm).join(", ") + " " + said + ".");
         else if (!(sp.fx || []).some(function (y) { return y.x === "self" || y.who === "self"; })) log("info", "No one is in reach of " + esc(name) + ".");
@@ -10122,11 +10126,10 @@
           if (x.noInt) f.intReady = false;
           if (x.unhide) showUp(f, " (" + esc(name) + ")");
           if (x.drain) f.F = Math.max(0, f.F - x.drain);
-          // Recite the Law: guilt, or a curse
+          // Recite the Law: guilt, and more damage to the Guilty (lawDmg)
           if (x.law) {
-            var both = x.lawBoth && f.T < u.T, guilt = both || !f.guilty && !!byKey("angel") && f.F < 2 || !f.guilty && rnd() < 0.5;
-            if (guilt) { f.guilty = true; log("pc", nm(f) + " spits on the law: <b>Guilty</b>."); }
-            if (!guilt || both) { f.nextCurse = (f.nextCurse || 0) + 1; if (x.lawPac) setStatus(f, "Pacified", 1, u); log("pc", nm(f) + " hesitates: a curse on its next attack" + (x.lawPac ? ", and Pacified" : "") + "."); }
+            u.lawUp = x.law;
+            if (!f.guilty) { f.guilty = true; log("pc", nm(f) + " is judged: <b>Guilty</b> (" + esc(name) + ")."); }
           }
           if (x.guard) f.pressHits += x.guard;
           if (x.vigPer) u.vig = Math.max(u.vig, Math.min(u.vigmax || 0, u.vig + x.vigPer));
@@ -10593,7 +10596,7 @@
     if (t.summon) { log("pc", nm(u) + " cuts the binding: " + nm(t) + " is gone."); defeat(t, u); return; }
     var buffs = ["Guarded", "Ready", "Concealed"].filter(function (s) { return t.st[s]; });
     if (buffs.length) { buffs.slice(0, 1).forEach(function (b) { delete t.st[b]; if (b === "Ready") t.readyOn = null; log("pc", nm(t) + " loses " + b + "."); }); }
-    else if (t.tempDef || t.halfBy) { t.tempDef = 0; t.halfBy = null; log("pc", nm(t) + "'s protection is cut away."); }
+    else if (t.tempDef || t.halfBy || t.halveNext) { t.tempDef = 0; t.halfBy = null; t.halveNext = 0; log("pc", nm(t) + "'s protection is cut away."); }
     else if (!unbind) log("info", nm(t) + " has nothing to cut.");
     if (unbind && alive(t)) { setStatus(t, "Stunned", 1, u); if (t.F) log("pc", nm(t) + " loses all its Flame and is Stunned."); t.F = 0; }
   }
@@ -13725,7 +13728,7 @@
     // allies at Close (shields)
     if (id === "Shield Wall" || id === "Petal Shield") {
       zone(u.pos, "ally", "");
-      sideOf("pc").filter(function (x) { return id === "Shield Wall" ? x === u : band(x, u) === 0 && !x.crew; }).forEach(function (x) { unit(x, id === "Shield Wall" ? "+2 Def" : "+" + u.T + " vigor"); });
+      sideOf("pc").filter(function (x) { return id === "Shield Wall" ? x === u : band(x, u) === 0 && !x.crew; }).forEach(function (x) { unit(x, id === "Shield Wall" ? "½ damage" : "+" + u.T + " vigor"); });
       if (id === "Petal Shield") return out;
     }
     if (!targets(a, u)) return null;

@@ -1695,6 +1695,34 @@ What each part is worth, measured by taking it away:
 
 `TUNE=lone_wall=False` goes back to the Wall as it was.
 
+### Shield Wall and Recite the Law
+
+These two were worth about nothing, so they do something else now. *Shield Wall* costs 2 Flame, and the next Strike that hits the Wall deals half damage. *Recite the Law* makes every foe within Short Guilty, and the Wall's Strikes deal half its Tier more damage to Guilty foes for the rest of the fight.
+
+| | In a party | Alone |
+| --- | --- | --- |
+| Before | 74.4% | 82.3% |
+| With *Shield Wall* | 75.6% | 83.5% |
+| With *Recite the Law* | 75.7% | 84.1% |
+| With both | 76.0% | 85.0% |
+
+The first and last party numbers are 25,600 fights each, give or take 0.5. The two in the middle come from a trial with 12,800, where the Wall started from 74.8%. The numbers alone are 10,000 fights each, give or take 0.3 against the first row.
+
+The other versions that were tried, in points gained:
+
+| Version | In a party | Alone |
+| --- | --- | --- |
+| *Shield Wall*: half damage from the next Strike, for 1 Flame | 1.5 | 5 |
+| *Shield Wall*: *Tenets* takes off the full Tier for a round | 0.5 | 1 |
+| *Shield Wall*: vigor equal to the Tier | 1.5 | 4.5 |
+| *Recite the Law*: each foe takes the Tier in damage or is Pacified | 2.5 | 1 |
+| *Recite the Law*: every foe takes the Tier in damage | 5.5 | 2 |
+| *Recite the Law*: *Tenets* takes off the full Tier all fight | 3.5 | 2.5 |
+
+**The foes here had no moves.** When these fights were run, and since 22 December 2026, the test read each foe's numbers but not its moves, reach, Signatures or statuses. The win rates of every Discipline have to be measured again once that's mended.
+
+`TUNE=wall_press=defense,recite=choice` goes back.
+
 ### What the fights leave out
 
 `winrates.py gaps` prints this list for any Discipline. For all 16:
