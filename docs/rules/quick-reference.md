@@ -75,7 +75,7 @@ Roll a d6 for each dot in the action and each dot in the Attribute that fits, an
 | **Defense** | The total an attack has to reach to hit you |
 | **Discipline** | Your job in a fight, inside your Path. There are sixteen ([Disciplines](disciplines.md)) |
 | **Doom** | The GM's pool of trouble, spent to help foes ([Doom](foes.md#doom)) |
-| **Damage bonus** | Added to your Strike's damage: your Tier and your weapon |
+| **Damage bonus** | Added to your Strike's damage: your Tier and your weapon, and your Tier again on the Edge Path |
 | **Exposed** | Can be Struck once with any amount of Flame, whatever their Guard or Tier. Lasts a round |
 | **Flame** | Your momentum in a fight. A Press builds it and a Strike spends it ([Flame](combat.md#flame)) |
 | **Form** | The stance a martial style teaches first. You're in one at a time ([Change Form](styles.md#change-form)), or in none if you [drop it](styles.md#drop-form) |

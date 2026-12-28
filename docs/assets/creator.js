@@ -175,6 +175,7 @@
       conv: S.convictions.filter(Boolean).join(" · "), saved: Date.now(),
       pathGuard: 1, // guard counts the Breath Path's +1 (see registerOne in play.js)
       pathArmor: 1, // armor counts the Iron Path's +1, not the +2 it used to be (the same)
+      pathEdge: 1, // the damage bonus counts the Edge Path's +Tier, not the +1 it used to be (the same)
       acts: Object.assign({}, S.actions), attrs: Object.assign({}, S.attributes), specs: S.specialties.filter(function (q) { return q.t.trim(); }).map(function (q) { return q.a + ": " + q.t.trim(); })
     };
   }
@@ -1176,8 +1177,9 @@
     var guard = 2 + S.tier + (p.guard || 0) + (kr >= 3 ? 1 : 0);
     notes.guard = "2 + Tier " + S.tier + (p.guard ? " + " + p.name + " " + p.guard : "") + (kr >= 3 ? " + Key 1" : "");
     guard += tb.tot.guard;
-    var edge = tb.tot.edge + S.tier + (p.edge || 0) + sz.edge + (hasTag("Two-handed") ? 1 : 0) + (hasTag("Gun") ? 1 : 0) - (hasTag("Shield") ? 1 : 0) + (S.weapon.relic ? 1 : 0);
-    notes.edge = "Tier " + S.tier + (p.edge ? " + " + p.name + " " + p.edge : "") + " + " + sz.name.toLowerCase() + " " + sz.edge +
+    var pathEdge = p.edge === "Tier" ? S.tier : p.edge || 0;
+    var edge = tb.tot.edge + S.tier + pathEdge + sz.edge + (hasTag("Two-handed") ? 1 : 0) + (hasTag("Gun") ? 1 : 0) - (hasTag("Shield") ? 1 : 0) + (S.weapon.relic ? 1 : 0);
+    notes.edge = "Tier " + S.tier + (pathEdge ? " + " + p.name + " " + pathEdge : "") + " + " + sz.name.toLowerCase() + " " + sz.edge +
       (hasTag("Two-handed") ? " + two-handed 1" : "") + (hasTag("Gun") ? " + gun 1" : "") + (hasTag("Shield") ? " − shield 1" : "") + (S.weapon.relic ? " + relic 1" : "");
     var hp = p.hp + 4 * S.tier + (kind ? 2 * S.tier : 0) + 2 * kr + tb.tot.hpPerTier * S.tier + ms;
     notes.hp = p.name + " " + p.hp + " + 4 × Tier" + (kind ? " + Kind Person 2 × Tier" : "") + (kr ? " + Key 2 × rank" : "") + (ms ? ", Might " + sg(ms) : "");
@@ -2496,7 +2498,7 @@
     h += "<h3>Combat</h3>";
     h += '<div class="row">' + F(4, weaponTxt, "Weapon (size · tags)") + F(3, armourTxt, "Armour · relic") + "</div>";
     function stat(v, l, sub) { return '<div class="stat"><span class="val">' + esc(v) + '</span><span class="lbl">' + esc(l) + '</span><span class="sub">' + esc(sub) + "</span></div>"; }
-    h += '<div class="stats">' + stat(st.def, "Defense", (st.hit ? "+" + st.hit + " to hit · " : "") + "Path + Grace") + stat(st.guard, "Guard", "2 + Tier" + (S.path === "Breath" ? " + 1" : "")) + stat("+" + st.edge, "Damage", "Tier + weapon" + (S.path === "Edge" ? " + 1" : "")) +
+    h += '<div class="stats">' + stat(st.def, "Defense", (st.hit ? "+" + st.hit + " to hit · " : "") + "Path + Grace") + stat(st.guard, "Guard", "2 + Tier" + (S.path === "Breath" ? " + 1" : "")) + stat("+" + st.edge, "Damage", "Tier + weapon" + (S.path === "Edge" ? " + Tier" : "")) +
       stat(st.armor, "Armor", "Path + armour + techniques") + stat(st.hp, "Max HP", "Path + 4 × Tier + Might") + stat(st.bloodied, "Bloodied", "half HP") + stat(st.vigor, "Vigor max", "¼ HP + 2 × Resolve") + stat(st.will, "Will die", S.path === "Art" ? "rises 1 a turn" : st.will === "—" ? "no Art" : "Art opened") + "</div>";
     h += '<div class="two"><div class="panel"><h4>Health</h4><div class="row">' + F(1, st.hp, "Current HP") + F(1, "", "Vigor") + "</div>";
     h += '<div class="lr"><span class="k">Wounds</span>' + boxes(4) + '<span class="hint">each locks ¼ HP (' + Math.floor(st.hp / 4) + ") · 4 = out of the story</span></div>";

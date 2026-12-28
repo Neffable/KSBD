@@ -54,7 +54,7 @@ if 'through_many' not in ENV:
 LIVE = dict(table.TUNE)
 
 # {setting: (its Path, or 'all' for a rule everyone shares; its value before)}, for changes since the copy was saved
-SINCE_SAVED = {'law_gain': ('Iron', 'base'), 'arrest_cost': ('Iron', 0), 'staff_on': ('Iron', 'ally'), 'staff_hurt': ('Iron', 'T'), 'law_shield': ('Iron', 'armor'), 'law_from': ('Iron', 'first'), 'grit_cost': ('Iron', 1), 'knight_sig': ('Iron', 'heaven'), 'paid_cap': ('Iron', 3), 'paid_bleed': ('Iron', True), 'wall_press': ('Iron', 'defense'), 'recite': ('Iron', 'choice'), 'trance': ('Iron', 'damage'), 'lone_wall': ('Iron', False),
+SINCE_SAVED = {'edge_dmg': ('Edge', 1), 'law_gain': ('Iron', 'base'), 'arrest_cost': ('Iron', 0), 'staff_on': ('Iron', 'ally'), 'staff_hurt': ('Iron', 'T'), 'law_shield': ('Iron', 'armor'), 'law_from': ('Iron', 'first'), 'grit_cost': ('Iron', 1), 'knight_sig': ('Iron', 'heaven'), 'paid_cap': ('Iron', 3), 'paid_bleed': ('Iron', True), 'wall_press': ('Iron', 'defense'), 'recite': ('Iron', 'choice'), 'trance': ('Iron', 'damage'), 'lone_wall': ('Iron', False),
                'challenge_dmg': ('Edge', 0), 'counter_guard': ('Edge', False), 'riposte': ('Edge', 'free'),
                'unst_vigor': ('Iron', 0), 'wreck_cost': ('Iron', 2),
                'swat_cost': ('Breath', 2)}

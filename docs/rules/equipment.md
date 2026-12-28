@@ -12,7 +12,7 @@ Equipment is kept light on purpose: a weapon is a **size** plus up to **two tags
 
 ## Weapons
 
-Your **damage bonus** is your Tier plus your weapon's bonus (see [Combat](combat.md#guard-damage-bonus-armor-defense)).
+Your **damage bonus** is your Tier plus your weapon's bonus, and the Edge Path adds your Tier again (see [Combat](combat.md#guard-damage-bonus-armor-defense)).
 
 | Size | Examples | To hit | Damage | Also |
 | --- | --- | --- | --- | --- |
