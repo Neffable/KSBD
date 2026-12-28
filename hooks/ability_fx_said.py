@@ -311,7 +311,7 @@ SAID = {
     "Teleport up to two bands to a Concealment hex you can see": [me("move", 2, tp=1, dark=1)],
     "Press two foes within Short": [A(kind="press", many=2, reach=1)],
     # the beast itself, and Beast Strike, are in play.js (u.pet, petStrike)
-    "Your own Strikes get +1 damage against foes at Close to your beast": [P("edge", n=1, on="strike", **iff("tPet", "!petStrike"))],
+    "Your own Strikes get +2 damage against foes at Close to your beast": [P("edge", n=2, on="strike", **iff("tPet", "!petStrike"))],
     "A foe your beast Presses takes a curse on its next attack": [tag("petCurse")],
     "Beast Strikes get +1 boon against Immobile foes": [P("boon", n=1, on="strike", **iff("petStrike", "tSt:Immobile"))],
     "Strike one foe": [A(kind="strike")],
@@ -1300,7 +1300,7 @@ TALENTS = {
     "Pack Tactics": {
         "Those Strikes also get +1 to hit": [P("hit", n=1, on="strike", **iff("tPet", "!petStrike"))],
         "You get +1 Defense against those foes": [P("def", n=1, **iff("tPet"))],
-        "+2 damage instead": [prider("Pack Tactics", set={"n": 2})]},
+        "+3 damage instead": [prider("Pack Tactics", set={"n": 3})]},
     "Snarl": {
         "Your beast's Press lowers Guard by 1 more": [tag("petGuard")],
         "The foe also can't use interrupts for the rest of the turn": [tag("petHush")],

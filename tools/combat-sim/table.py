@@ -122,13 +122,14 @@ TUNE = dict(
     rescue='any',              # policy: 'any' character with a fallen ally within Short brings them back (before: 'breath', only the Breath Path and the Wall of Throne did, from any distance)
     fist_burst=3,              # policy: Stone Fist's mastery hits a Burst with this many foes in it (before: 2, though each takes half)
     art_will='strike',         # the Will die can add its damage to any Strike of an Art character (before: '', only where an ability says so)
-    white_def=1,               # Imperceptible Speed: Defense it gives (before: 0)
+    white_def=2,               # Imperceptible Speed: Defense it gives (before: 0)
     white_shades=2,            # Shade Left Behind: how many attacks a round it curses (before: 1)
     cut_tier='half',           # Blink Strike and Space Cut deal half the Tier more, rounded up ('full': the Tier; before: '')
     cut_talents=True,          # Blink Strike A: +1 boon; Space Cut B: 2 more damage (before: False, the Will die, which every Strike can have now)
     writhe='once',             # Writhing Shadow Dazes each foe once a fight (before: 'always')
     slow_daze='once',          # Slow Time the same
     salt_weak='once',          # and Turn to Salt's Weakened
+    pack_dmg=2,                # Pack Tactics: damage it adds, 1 more with the mastery (before: 1)
     way_vigor=3,               # Unstoppable: once a turn, when the Juggernaut Rushes, or pushes or drops a foe, it gains this many times its Tier in vigor (before: 0, see unst_vigor)
     body_hp=1,                 # Iron Body: HP it gives for each Tier (before: 0)
     # statuses that work once a fight on each foe, or cost Flame (28 December 2026); before: 'always', every time and free
@@ -1512,7 +1513,7 @@ class Fight(foe_moves.Moves):
                 return
             a.once['quake_t'] = self.turn_id
         for o in [x for x in self.enemies(a) if x is not t and at_close(x, t)]:
-            self.damage(o, (a.T + 1) // 2 if TUNE['quake_dmg'] == 'half' else a.T, a, area=True)
+            self.damage(o, (a.T + 1) // 2 if TUNE['quake_dmg'] == 'half' else a.T if TUNE['quake_dmg'] == 'tier' else int(TUNE['quake_dmg']), a, area=True)
             if a.T >= 3 and TUNE['jugg_rungs']:
                 self.status(o, 'Prone')
         use(a, 'Earthshaker (Halo)')
@@ -2852,7 +2853,7 @@ class Fight(foe_moves.Moves):
             edge += 1 if a.has('Go for the Throat A') else 0
         elif a.has('Pack Tactics') and prey(a, t):
             use(a, 'Pack Tactics')
-            edge += 2 if a.has('Pack Tactics mastery') else 1
+            edge += int(TUNE['pack_dmg']) + a.has('Pack Tactics mastery')
             bonus_hit += 1 if a.has('Pack Tactics A') else 0
         if getattr(a, 'slip_from', None) is t:
             boons += 1  # Slip Away, talent A

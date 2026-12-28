@@ -385,7 +385,7 @@
     },
     white: {
       name: "Seo", title: "White Hand sorcerer", path: "Art", disc: "White Hand", origin: "Human", creed: "Atru Mystic",
-      Def: 8, HP: 15, armor: 0, guard: 3, edge: 1, hit: 2, F: 1, halo: 0, vigmax: 3, reach: 0, will: true,
+      Def: 9, HP: 15, armor: 0, guard: 3, edge: 1, hit: 2, F: 1, halo: 0, vigmax: 3, reach: 0, will: true,
       gear: "Knife (Light). Words: Space, Self; Cut, Bind, Turn.",
       form: "Divided Self", abil: ["Blink Strike", "Haste", "Fold Away", "Distance Cut", "Blade of the Self", "Shared Stillness", "Knot of Distance", "Fold Aside", "Like Water", "Imperceptible Speed", "Fold Space"],
       loadout: ["Blink Strike", "Haste", "Distance Cut", "Blade of the Self", "Shared Stillness", "Knot of Distance"],
@@ -558,7 +558,7 @@
     "Pay in blood": "Blood Price, once a round. Turn HP into Flame for this turn's Strike: 2 HP for each. What you don't use is gone.",
     "Drop the curse": "Three Monks. Ignore being winded for the rest of the fight, for 1 Debt to your school.",
     "Divided Self": "Once a turn, spend your Will die to teleport one band per point shown (Medium at most), ignoring Withdraw.",
-    "Imperceptible Speed": "You have +1 Defense. Once a round, after anyone else acts, you can move one band, ignoring Withdraw.",
+    "Imperceptible Speed": "You have +2 Defense. Once a round, after anyone else acts, you can move one band, ignoring Withdraw.",
     "Fold Space": "Your free move can be a teleport, up to Medium.",
     "Move the Beast": "Free, once a turn. Your beast moves up to two bands.",
     "Beast Strike": "Your beast Strikes a foe at Close to it, wherever you are, with your numbers and your wager. It doesn't use up your own Strike. You can't wager more than your Tier + 2.",
@@ -796,7 +796,7 @@
     s = s.replace("Take a Strike meant for an ally at Close to you.", "Take a Strike meant for an ally at Close to you, at half damage.").replace("You take only half its damage", "The foe also takes your Tier in damage");
     // all sixteen Disciplines leveled, later on 28 December 2026 (the abilities are in LEVELED, below)
     s = s.replace("Once a round, when a Guilty foe at Close attacks you, hit or miss, you Press it for free.", "Once a round, when a Guilty foe at Close attacks you and misses, you Press it for free.").replace("When you drop a foe, gain vigor equal to three times your Tier.", "Once a turn, when you Rush, or push or drop a foe, gain vigor equal to three times your Tier.")
-      .replace(/^Once a round, after anyone else acts, you can move one band, ignoring Withdraw\./, "You have +1 Defense. Once a round, after anyone else acts, you can move one band, ignoring Withdraw.").replace("shades of yourself behind. The first attack against you each round takes a curse.", "shades of yourself behind. The first two attacks against you each round take a curse.")
+      .replace(/^Once a round, after anyone else acts, you can move one band, ignoring Withdraw\./, "You have +2 Defense. Once a round, after anyone else acts, you can move one band, ignoring Withdraw.").replace("shades of yourself behind. The first attack against you each round takes a curse.", "shades of yourself behind. The first two attacks against you each round take a curse.")
       .replace("Anyone who strikes one of your illusions is Dazed.", "The first time each foe in a fight strikes one of your illusions, it's Dazed.").replace("Once a turn, it can move one band for free.", "Once a turn, it can move two bands for free.");
     return s.replace(/When a Strike damages you, gain 2 Flame\.( Gain 3 Flame instead, and 1 Halo\.)?|While you're bloodied, your Strikes get \+2 damage\.|While you're bloodied, your Strikes get \+Tier damage\./, "While you're bloodied, your Strikes get +Tier damage and you have +Tier Armor.")
       .replace(/\+2 damage on your Strikes, but you take \+1 damage from every hit\.( \+3 damage instead\.)?|^\+2 damage on your Strikes\.$|You count as bloodied\. Anything that happens when you become bloodied still waits until you drop to half HP\./, "You count as bloodied for your own abilities. Anything that happens when you become bloodied still waits until you drop to half HP.") // Battle Trance
@@ -921,6 +921,7 @@
   };
   // The abilities changed when all sixteen Disciplines were leveled without trees (28 December 2026): last of all
   var HALF_TIER = "It deals half your Tier more damage, rounded up.", LEVELED = {
+    "Pack Tactics": [["Your own Strikes get +1 damage against", "Your own Strikes get +2 damage against"], ["+2 damage instead", "+3 damage instead"]],
     "Trample": [["When you Rush, each foe you pass and each other foe you end at Close to takes half your Tier in damage, rounded up", "When you Rush, you can push each foe you pass, and each other foe you end at Close to, one band"], ["Each foe takes twice that damage instead", "Those foes also take your Tier in damage"]],
     "Iron Body": [[/^\+1 Armor while unarmoured\.(?! \+1 HP)/, "+1 Armor while unarmoured. +1 HP per Tier."]],
     "Blink Strike": [[/Strike it\.(?! It deals half)/, "Strike it. " + HALF_TIER], ["The Strike adds your Will die to damage", "The Strike gets +1 boon"]],
@@ -960,8 +961,8 @@
     [c, c.none].concat(c.alts || []).forEach(juggNow);
     // saved when the Edge Path gave +1 damage: it gives your Tier now
     var sharp = c.path === "Edge" && !c.pathEdge ? clamp(+c.tier || 1, 1, 5) - 1 : 0;
-    // saved before the White Hand had +1 Defense and Iron Body gave HP (28 December 2026)
-    var quick = c.disc === "White Hand" && !c.leveled ? 1 : 0, tough = (c.abil || []).indexOf("Iron Body") >= 0 && !c.leveled ? clamp(+c.tier || 1, 1, 5) : 0;
+    // saved before the White Hand had +2 Defense and Iron Body gave HP (28 December 2026)
+    var quick = c.disc === "White Hand" && !c.leveled ? 2 : 0, tough = (c.abil || []).indexOf("Iron Body") >= 0 && !c.leveled ? clamp(+c.tier || 1, 1, 5) : 0;
     var fix = function (a) { if (a) { a.guard += late; if (a.Def != null) a.Def += quick; if (a.HP != null) a.HP += tough; a.armor = Math.max(0, a.armor - thick); if (a.edge != null) a.edge += sharp; } return a; };
     var generic = !OWNSIG[sigNamed(c.sig)]; // SIGTEXT won't do: registering a hero twice finds its own entry there
     var net = HEROES[key] && HEROES[key].net;

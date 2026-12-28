@@ -213,7 +213,7 @@ A trapper who hunts with a beast.
 | **Trap** | Active · Free | Once a turn, set a hidden, immobilising trap in a hex within Short. The first foe to enter is Immobile. You can have three traps set at once, counting both kinds. A fourth replaces the oldest. | Set two traps at once | The foe is also Exposed | The first time each foe is caught in a fight, it's also Dazed |
 | **Deadly Trap** | Active · Free | Once a turn, instead of a *Trap*, set a hidden, deadly trap in a hex within Short. The first foe to enter takes damage equal to twice your Tier. You can have three traps set at once, counting both kinds. A fourth replaces the oldest. | It deals +1 damage | The foe is also knocked Prone | It hits every foe within Short of the trap too |
 | **Drive the Prey** | Gambit (2 Flame) | Push a foe at Close to your beast one band, in any direction you choose. | Push it two bands | Drive the Prey costs 1 Flame | If the foe lands in one of your traps, the trap isn't used up |
-| **Pack Tactics** | Passive (from rung 2) | Your own Strikes get +1 damage against foes at Close to your beast. | Those Strikes also get +1 to hit | You get +1 Defense against those foes | +2 damage instead |
+| **Pack Tactics** | Passive (from rung 2) | Your own Strikes get +2 damage against foes at Close to your beast. | Those Strikes also get +1 to hit | You get +1 Defense against those foes | +3 damage instead |
 | **Snarl** | Passive (from rung 2) | A foe your beast Presses takes a curse on its next attack. | Your beast's Press lowers Guard by 1 more | The foe also can't use interrupts for the rest of the turn | Your beast can Press two foes at Close to it |
 | **Bring It Down** | Gambit (2 Flame) | Your beast drags a foe at Close to it to the ground. It's knocked Prone. | It's also Exposed | Bring It Down costs 1 Flame | It's also Immobile until the end of its next turn |
 | **Go for the Throat** | Passive | *Beast Strikes* get +1 boon against Immobile foes. | *Beast Strikes* get +1 damage | When a *Beast Strike* drops a foe, your beast can move again | Once a round, when a foe at Close to your beast is caught in one of your traps, your beast can Strike it at once. You still pay the wager |
@@ -330,7 +330,7 @@ Each Art Discipline is tied to one colour of the Art. Red-White, the Art that wo
 *White (Division).* The self, space and time: speed, teleporting, perception.
 
 - **Will rider**: Spending your Will die on a White spell also moves you one band.
-- **Core trait, *Imperceptible Speed***: You have +1 Defense. Once a round, after anyone else acts, you can move one band, ignoring Withdraw.
+- **Core trait, *Imperceptible Speed***: You have +2 Defense. Once a round, after anyone else acts, you can move one band, ignoring Withdraw.
 - *Fold Space*: your free move can be a teleport, up to Medium.
 - **Halo active, *Shade Left Behind***: You leave shades of yourself behind. The first two attacks against you each round take a curse.
 - **Signature, *Cut the Moment*** · Action: Take a full extra turn immediately after this one.
