@@ -1924,7 +1924,7 @@ Alone, Breath wins fewer fights with trees than without. That is probably the tw
 
 The Belligerent Knight's Signature was *Heaven-Reaching Blow*: a Strike at any foe in sight, ignoring Armor. It didn't suit a brawler, and it cost more than it gave. A Signature drops Halo, which ends *Battle Trance*, so a Knight who never used it won slightly more. *Paid in Blood* replaces it (December 2026). It hits harder the more HP the Knight has lost, and leaves the foe [Bleeding](combat.md#bleeding).
 
-| | Knight before | Knight now | Juggernaut | Wall of Throne | The Boss |
+| | Knight before | With *Paid in Blood* | Juggernaut | Wall of Throne | The Boss |
 | --- | --- | --- | --- | --- | --- |
 | In a party | 79.6% | 80.8% | 81.3% | 83.5% | 82.6% |
 | In a party, no trees | 78.9% | 80.0% | 82.6% | 80.7% | 81.1% |
@@ -1933,12 +1933,25 @@ The Belligerent Knight's Signature was *Heaven-Reaching Blow*: a Strike at any f
 
 Each number is 10,240 fights, give or take about 1. Compare along a row, not down a column: without trees, foes keep 83% of their HP in a party and 87% alone.
 
-- **In a party** the four stay close. **Alone** the Knight was already first, and is now about 4 points ahead of the Wall.
+- **In a party** the four stay close. **Alone** the Knight was already first, and *Paid in Blood* put them about 4 points ahead of the Wall.
 - **The cap** hardly moves the win rate: twice the Knight's Tier wins as often in a party and half a point less alone.
 - **Bleeding** adds half a point or less, because the foe usually drops soon after.
 - **How the fights play it:** at Close, on a foe a plain Strike wouldn't drop, once the Knight has lost HP equal to their Tier. It isn't used on mobs. Foes bind the wound at 4 HP or less.
 
-`TUNE=knight_sig=heaven` goes back.
+`TUNE=knight_sig=heaven,grit_cost=1` goes back.
+
+#### Grit Teeth costs 2 Flame
+
+To bring the Knight closer to the others alone, *Grit Teeth* goes from 1 Flame to 2, or 1 with its talent (December 2026).
+
+| | At 1 Flame | At 2 Flame (now) |
+| --- | --- | --- |
+| In a party | 80.8% | 80.1% |
+| In a party, no trees | 80.0% | 79.2% |
+| Alone | 86.4% | 84.3% |
+| Alone, no trees | 85.9% | 83.8% |
+
+Making *Belligerent Oath* take an action as well would bring the Knight level with the Wall alone (82.5%), but it would leave them last of the four in a party (79.1%).
 
 ### What the fights leave out
 

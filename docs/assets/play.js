@@ -807,7 +807,7 @@
     "Go for the Throat": ["your beast can move two bands again", "your beast can move again"],
     "Roar": ["Also gain 1 Flame per foe affected (max 3)", "Roar costs no Flame", "Roar costs 1 Flame"],
     "Bloody Charge": ["+2 damage if you're bloodied", "+1 boon on the Strike if you're bloodied"],
-    "Grit Teeth": ["You also gain 1 Flame", "Grit Teeth costs 1 Flame", "Grit Teeth costs no Flame"],
+    "Grit Teeth": ["You also gain 1 Flame", "Grit Teeth costs no Flame", "Grit Teeth costs 1 Flame"],
     "Shrug It Off": ["You also gain vigor equal to your Tier", "The vigor is twice your Tier"],
     "Blood for Blood": ["You also get +1 damage while bloodied", "You can't be knocked Prone while bloodied", "You can't be Prone while bloodied"],
     "Belligerent Oath": ["Gain 2 Flame when the named foe falls", "Belligerent Oath costs no Flame", "Belligerent Oath costs 1 Flame"],
