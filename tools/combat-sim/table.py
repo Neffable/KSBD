@@ -270,6 +270,9 @@ TUNE = dict(
     collide='press',           # Collide: a Press that pushes, and the Juggernaut goes along (before: 'action', a push for 1 Flame)
     grab='hit',                # Grab and Throw: once a turn, a Strike that hits at Close can throw the foe (before: 'gambit', for 3 Flame)
     trample='rush',            # Trample: a Rush deals half the Tier, rounded up, to the other foes it reaches (before: 'action', never played)
+    hide='move',               # Rolling Thunder: 2 Armor until its next turn once the Juggernaut has moved two bands (before: 'armor', Iron Hide and a flat 1)
+    wreck_push=True,           # Wrecking Ball pushes every foe it hits one band, two with talent A (before: False, talent A pushed one and wasn't played)
+    quake_dmg='half',          # Earthshaker deals half the Tier, rounded up (before: 'tier')
     wreck_cost=3,              # Flame Wrecking Ball costs on top of its wager (before: 2, and 0 before that)
     unst_vigor=3,              # Unstoppable: when the Juggernaut drops a foe, it gains this many times its Tier in vigor (before: 0)
     corona='all',              # Corona: Shared Flame reaches every ally within Short (before: 'flame', 1 Flame for each of them as their turn starts)
@@ -543,6 +546,8 @@ class U:
         a = self.Armor + self.armor_until_turn + (TUNE['halo'] == 'self' and self.has('Blaze of Glory A') and self.bloodied()) + (self.walled[2] if self.walled and (TUNE['wall'] == 'ally' or self.walled[0] is self) else 0)
         if self.has('Vomit Again') and self.bloodied():
             a += 1
+        if self.has('Rolling Thunder') and TUNE['hide'] == 'move' and self.moved_n >= (1 if self.has('Rolling Thunder B') else 2):
+            a += 3 if self.has('Rolling Thunder mastery') else 2
         if getattr(self, 'melted', None) is not None:
             return 0  # Melt Armour
         return min(sim.ARMOR_CAP, a)
@@ -912,8 +917,8 @@ def wordsmith(T, attrs=(1, 3, 2, 2, 2, 2), weapon='light', armour='none', name='
 
 def kit_juggernaut(u, T):
     u.disc = 'Juggernaut'
-    give(u, 'Momentum', 'Iron Hide', *(['Momentum A'] if TUNE['jugg_momentum_a'] else []))
-    u.Armor += 1  # Iron Hide
+    give(u, 'Momentum', 'Rolling Thunder' if TUNE['hide'] == 'move' else 'Iron Hide', *(['Momentum A'] if TUNE['jugg_momentum_a'] else []))
+    u.Armor += TUNE['hide'] != 'move'  # Iron Hide
     if T >= 3:
         give(u, 'Collide', 'Collide B', 'Wrecking Ball', 'Wrecking Ball B')
         u.loadout += ['Collide', 'Wrecking Ball']
@@ -1453,13 +1458,13 @@ class Fight(foe_moves.Moves):
         return 2
 
     def earthshaker(self, a, t):
-        """Juggernaut's Halo active: every other foe at Close to t takes a's Tier in damage, once a turn."""
+        """Juggernaut's Halo active: every other foe at Close to t takes half a's Tier in damage, once a turn."""
         if TUNE['quake'] == 'turn':
             if a.once['quake_t'] == self.turn_id:
                 return
             a.once['quake_t'] = self.turn_id
         for o in [x for x in self.enemies(a) if x is not t and at_close(x, t)]:
-            self.damage(o, a.T, a, area=True)
+            self.damage(o, (a.T + 1) // 2 if TUNE['quake_dmg'] == 'half' else a.T, a, area=True)
             if a.T >= 3 and TUNE['jugg_rungs']:
                 self.status(o, 'Prone')
         use(a, 'Earthshaker (Halo)')
@@ -4645,6 +4650,8 @@ class Fight(foe_moves.Moves):
                 self.push(u, t, far, label='Collide')
                 if t.alive() and u.has('Collide mastery'):
                     self.status(t, 'Dazed', src=u)
+                if TUNE['hide'] == 'move':
+                    u.moved_n += abs(t.pos - u.pos)  # it goes along, so it has moved
                 u.pos = t.pos
             return
         if TUNE['get_him'] == 'press' and 'Get Him!' in u.loadout and u.F >= 1 and not t.mob and self.crew_reaches(u, t):
@@ -4949,9 +4956,15 @@ class Fight(foe_moves.Moves):
                 use(u, 'Wrecking Ball')
                 u.F -= wc
                 w = u.F
+                hit = []
                 for i, o in enumerate(close):
-                    self.strike(u, o, wager=w, label='Wrecking Ball', single=False, area=True, split=2,
-                                edge=u.T if (i == 0 and u.has('Wrecking Ball B')) else 0)
+                    done = self.strike(u, o, wager=w, label='Wrecking Ball', single=False, area=True, split=2,
+                                       edge=u.T if (i == 0 and u.has('Wrecking Ball B')) else 0)
+                    if done is not None and done != 'illegal':  # 0 damage is still a hit
+                        hit.append(o)
+                for o in hit if TUNE['wreck_push'] else []:
+                    if o.alive() and not o.S('Immobile'):
+                        self.push(u, o, 2 if u.has('Wrecking Ball A') else 1, label='Wrecking Ball')
                 u.F -= w
                 return
         if TUNE['smokeless'] in ('any', 'bomb') and TUNE['smokeless_use'] == 'strike' and ('Backstab' in u.loadout or u.has('Mark the Throat')):

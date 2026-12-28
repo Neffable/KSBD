@@ -705,7 +705,7 @@
   var CLANS = ["Lizard", "Panther", "Bat", "Moth", "Spider", "Viper", "Toad", "Centipede", "Wolf", "Stone Beetle", "Scorpion", "Wasp", "Fox"];
   // characters and fights saved before a Signature was renamed
   function sigNamed(n) { return { "Bladeless Cut": "Final Slash", "The Empty One Watches": "Nowhere Left", "Heaven-Reaching Blow": "Paid in Blood" }[n] || n || ""; }
-  function abNamed(n) { return n === "Hamstring" ? "Bring It Down" : n === "Deep Mark" ? "Pack Tactics" : n; } // renamed in December 2026
+  function abNamed(n) { return n === "Hamstring" ? "Bring It Down" : n === "Deep Mark" ? "Pack Tactics" : n === "Iron Hide" ? "Rolling Thunder" : n; } // renamed in December 2026
   // Until December 2026 the damage bonus was a stat called Edge. A character saved before that has the old
   // words in its abilities' text, which has to match the rules for its talents to work (texts[n].indexOf in registerGen).
   function plainDamage(s) {
@@ -739,6 +739,7 @@
       .replace("Grab and Throw costs 2 Flame", "The foe also lands Prone");
     // Unstoppable: vigor when they drop a foe, 28 December 2026 (it gave 1 Flame once, and its Rush was longer from rung 2)
     s = s.replace(/you can push a foe you Rush into one band\.(?! When you drop)( Once a round, when you Rush, or push a foe into a hazard or another creature, gain 1 Flame\.)?( Your Rush moves three bands and pushes two\.)?/, "you can push a foe you Rush into one band. When you drop a foe, gain vigor equal to three times your Tier.");
+    s = s.replace("when your Strike hits a foe or you push one, every other foe at Close to it takes your Tier in damage", "when your Strike hits a foe or you push one, every other foe at Close to it takes half your Tier in damage, rounded up"); // Earthshaker
     // the Boss: Get Him!, Make an Example and Rally were actions of their own
     s = s.replace("Every lackey Presses one foe you name.", "Make a Press. Every lackey that can reach the foe Presses it too.").replace("The named foe also loses its interrupt this round", "The foe also loses its interrupt this round")
       .replace(/^Spend a lackey \(remove a member\)/, "Once a turn, spend a lackey (remove a member)").replace(/^Bring back two lost lackeys\./, "Once a fight, while a lackey stands, bring back two lost lackeys.");
@@ -889,6 +890,13 @@
     "Judgment": [["that ignores Armor and deals +Tier damage", "that deals +Tier damage"]],
     "Oath of Service": [["name another person, a place, or a thing you aren't carrying", "name a place you've sworn to hold"], ["A foe that attacks it becomes Guilty wherever you are", "A foe that comes to Close to it becomes Guilty"]]
   };
+  // The Juggernaut's, later that day: moving, pushing and small areas. Iron Hide is Rolling Thunder now (abNamed), and
+  // its number comes off the saved Armor in registerOne
+  var JUGG = {
+    "Battering Ram": [["When you break a feature, foes at Close to it take your Tier in damage", "Those foes are also pushed one band"], [/^(You ignore difficult features and break cover by moving through it\.)(?! Foes at Close to a)/, "$1 Foes at Close to a feature you break take your Tier in damage."]],
+    "Rolling Thunder": [[/^\+1 Armor\./, "If you moved two or more bands on your turn, you have +2 Armor until your next turn."], ["You also take half damage from hazards and falls", "Moving one band is enough to trigger it"], ["The bonus becomes +2 Armor against everything", "The +2 Armor becomes +3"]],
+    "Wrecking Ball": [["Each foe hit is also pushed one band", "They're pushed two bands instead"], [/(Your wager must meet each target's Guard\.)(?! Each foe hit is pushed)/, "$1 Each foe hit is pushed one band."]]
+  };
   // Riposte as a Duellist's saved character has it, and as it is now (28 December 2026)
   var OLD_RIPOSTE = "Once a round, when your challenged foe misses you, Strike it (no interrupt used)",
     RIPOSTE = "Once a round, when your challenged foe attacks you from within your reach, hit or miss, it takes damage equal to your damage bonus, minus its Armor (at least 1). You don't roll, and it costs no Flame and no interrupt";
@@ -896,7 +904,13 @@
     var o = OLD_TALENTS[n], now = o && o[o.length - 1];
     if (o && text.indexOf(now) < 0) text = o.slice(0, -1).reduce(function (s, old) { return s.replace(old, now); }, text);
     text = (SELFISH[n] || []).reduce(function (s, x) { return s.indexOf(x[1]) < 0 ? s.replace(x[0], x[1]) : s; }, text);
-    return (LONEWALL[n] || []).reduce(function (s, x) { return s.replace(x[0], x[1]); }, text);
+    return (LONEWALL[n] || JUGG[n] || []).reduce(function (s, x) { return s.replace(x[0], x[1]); }, text);
+  }
+  // a saved plan's Juggernaut abilities, by the names and words they have now
+  function juggNow(o) {
+    if (o && o.plan) Object.keys(o.plan).forEach(function (k) {
+      if (Array.isArray(o.plan[k])) o.plan[k] = o.plan[k].map(function (x) { var n = x && abNamed(x.name); return JUGG[n] ? Object.assign({}, x, { name: n, text: talentNow(n, x.text || "") }) : x; });
+    });
   }
   function registerOne(key, c) {
     if (!c || !c.name) return;
@@ -904,8 +918,10 @@
     ["plan", "alts", "none", "formText", "formMore", "sigText", "halo3"].forEach(function (k) { if (c[k]) c[k] = plainWords(c[k]); });
     // saved before the Breath Path gave +1 Guard: the creator hasn't added it to these numbers
     var late = c.path === "Breath" && !c.pathGuard ? 1 : 0;
-    // saved when the Iron Path gave 2 Armor: it gives 1 now
+    // saved when the Iron Path gave 2 Armor: it gives 1 now. And Iron Hide's Armor, 1 or 2 with its mastery, was in the number
     var thick = c.path === "Iron" && !c.pathArmor ? 1 : 0;
+    if ((c.abil || []).indexOf("Iron Hide") >= 0) thick += /\+2 Armor against everything/.test(JSON.stringify(c.plan || "")) ? 2 : 1;
+    [c, c.none].concat(c.alts || []).forEach(juggNow);
     // saved when the Edge Path gave +1 damage: it gives your Tier now
     var sharp = c.path === "Edge" && !c.pathEdge ? clamp(+c.tier || 1, 1, 5) - 1 : 0;
     var fix = function (a) { if (a) { a.guard += late; a.armor = Math.max(0, a.armor - thick); if (a.edge != null) a.edge += sharp; } return a; };
@@ -1919,7 +1935,6 @@
     if (n > 0 && falls(hz) && gtag(t, "noFall")) { log("pc", nm(t) + " lands as lightly as a moth (Moth Step)."); return 0; }
     if (n > 0 && falls(hz) && flies(t)) { log("pc", nm(t) + " is flying, and doesn't fall."); return 0; }
     if (gtag(t, "nohaz") || gAuras(t, "nohaz").length || hz && gtag(t, "nofire") && /fire|flame|burn|furnace|coal|ember|oil/i.test(hz.name || "")) { log("pc", nm(t) + " takes no harm from it."); return 0; }
-    if (n > 1 && gtag(t, "hazHalved")) { n = Math.ceil(n / 2); log("pc", nm(t) + " takes half damage from it (Iron Hide)."); }
     return n;
   }
   function armorOf(t) {
@@ -9438,9 +9453,10 @@
     if (!a.has || !a.has.Unstoppable || !alive(a) || !haloLit(a, 3) || t.side === a.side || a.quakeOn === G.turnNo) return;
     var near = sideOf(t.side).filter(function (f) { return f !== t && alive(f) && !f.down && band(f, t) === 0; });
     if (!near.length) return;
+    var n = Math.ceil(a.T / 2);
     a.quakeOn = G.turnNo;
-    log("pc", "The ground shakes under " + nm(t) + ": " + near.map(nm).join(", ") + " take" + (near.length > 1 ? "" : "s") + " " + a.T + " damage (Earthshaker).");
-    near.forEach(function (f) { damage(f, a.T, a); });
+    log("pc", "The ground shakes under " + nm(t) + ": " + near.map(nm).join(", ") + " take" + (near.length > 1 ? "" : "s") + " " + n + " damage (Earthshaker).");
+    near.forEach(function (f) { damage(f, n, a); });
   }
   // would a push of n bands land t in a hazard (or, with foe, against another foe)?
   function throwPays(a, t, n, foe) {
@@ -9639,7 +9655,7 @@
   function gRam(u) {
     var rm = u.gp && u.gp.length ? gmatch(u, "ram", null, null, {})[0] : null, foe = rm && foesAtClose(u)[0];
     if (!foe) return;
-    rm.types.forEach(function (ty) { var had = featsAt(u.pos).some(function (f) { return f.type === ty; }); if (!had) return; breakFeat(u, foe, [ty], rm.src); if (rm.dmg && !featsAt(u.pos).some(function (f) { return f.type === ty; })) { var near = foesAtClose(u); log("pc", "The wreckage hits " + near.map(nm).join(", ") + " (" + esc(rm.src) + ")."); near.forEach(function (f) { damage(f, gv(rm.dmg, u), u); }); } });
+    rm.types.forEach(function (ty) { var had = featsAt(u.pos).some(function (f) { return f.type === ty; }); if (!had) return; breakFeat(u, foe, [ty], rm.src); if (rm.dmg && !featsAt(u.pos).some(function (f) { return f.type === ty; })) { var near = foesAtClose(u); log("pc", "The wreckage hits " + near.map(nm).join(", ") + " (" + esc(rm.src) + ")."); near.forEach(function (f) { damage(f, gv(rm.dmg, u), u); if (rm.push && alive(f) && !gpushImmune(f, u)) moveAway(f, u, 1, true, true); }); } });
   }
   // a foe's Strike that is an Area: a Burst, a Sweep or a Wave around its target
   function areaStrike(a, o) { var x = ffx(a); return a.side === "foe" && !o.area && !!(x.burst || x.sweep || x.wave || o.fxBurst || o.burst); }
