@@ -222,6 +222,7 @@ TUNE = dict(
     wall_aura=True,            # Shield of the Law: the Wall and allies at Close get Armor of half the Wall's Tier, rounded up, and Burning Emblem adds 1 to it (before: False, Burning Emblem alone, 1 Armor for allies)
     gate='curse',              # Hold the Gate: foes at Close take a curse on attacks against anyone but its holder, talent B makes them pay an action to pass (before: 'pass', that was the main text)
     judgment='tier',           # Judgment deals +Tier damage, and talent A is +1 boon (before: 'armor', it only ignores Armor and the damage is talent A)
+    vigilance='main',          # Vigilance: one extra interrupt every round; mastery: allies at Close get one too (before: 'talent', talent A in the first round, the mastery in every round)
     arrest='strike',           # Arrest: a Strike that hits a Guilty foe also makes it Immobile and Sealed; talent A Pacified, B Hatred (before: 'gambit', 3 Flame or 2 with talent A)
     oath='defense',            # Oath of Service: named allies get +1 Defense, or +2 with talent B (before: 'staff', +1 with talent B only)
     shield='press',            # Shield Wall comes with your Press (before: 'action', an action of its own)
@@ -1617,8 +1618,12 @@ class Fight:
         return u.int_left > 0
 
     def vigilant(self, u):
-        """Vigilance: one extra interrupt, in the first round (talent A) or in every round (mastery)."""
-        return TUNE['wall_kit'] and (u.has('Vigilance mastery') or u.has('Vigilance A') and self.round <= 1) and u.once['vig_r'] != self.round
+        """Vigilance: one extra interrupt every round, and for allies at Close with the mastery."""
+        if not TUNE['wall_kit'] or u.once['vig_r'] == self.round:
+            return False
+        if TUNE['vigilance'] == 'main':
+            return u.has('Vigilance') or any(q is not u and q.has('Vigilance mastery') and at_close(q, u) for q in self.allies(u))
+        return u.has('Vigilance mastery') or u.has('Vigilance A') and self.round <= 1
 
     def spend_interrupt(self, u):
         if u.side == 'pc':

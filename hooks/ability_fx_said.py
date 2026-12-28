@@ -264,6 +264,7 @@ SAID = {
     "Then move up to one band toward a foe and Strike it for that much extra damage": [A(chargeIn=1, edge="T")],
     "Once a fight, end a status on yourself at the start of your turn": [trig("turn", "clear", once="fight", **iff("hasBad"))],
     "You can't be surprised, and you act first in an ambush": NOTE,
+    "You get one extra interrupt every round": [P("extraInt", n=1)],
     "A Guilty foe your Strike hits is also Immobile and Sealed": [P("onhit", on="strike", st=["Immobile", "Sealed"], **iff("tGuilty"))],
     "Name an ally at the start of a fight: they gain +1 Defense, and you can Plant the Staff for them at any range, even if you don't have that ability":
         [tag("oath"), P("aura", what="def", n=1, r=9, **iff("oathOf")), dict(x="int", on="attacked", k="strike", who="ally", r=0, ward=1, unless="Plant the Staff", cost=1, do=[dict(e="redirect"), dict(e="half")])],
@@ -1079,9 +1080,9 @@ TALENTS = {
         "An Arrested foe also gains Hatred of you": [P("onhit", on="strike", st=["Hatred"], **iff("tGuilty"))],
         "An Arrested foe is also Exposed to your allies' next Strike": [P("onhit", on="strike", st=["Exposed"], **iff("tGuilty"))]},
     "Vigilance": {
-        "You get one extra interrupt in the first round": [P("extraInt", n=1, **iff("round:1"))],
+        "Concealment doesn't hide foes at Short or closer from you": [tag("seeShort")],
         "Allies at Close can't be surprised either": NOTE,
-        "You get one extra interrupt every round": [P("extraInt", n=1)]},
+        "Allies at Close also get one extra interrupt every round": [P("aura", what="extraInt", n=1, r=0)]},
     "Hold the Gate": {
         "It also affects foes at Short": [prider("Hold the Gate", on="gateCurse", set={"r": 1})],
         "Foes can't move past you at Close without spending an action": [P("gate", n=1)],

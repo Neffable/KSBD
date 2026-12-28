@@ -1467,6 +1467,7 @@ The fights also play the whole list now. They used to skip *Recite the Law*, *Vi
 | *Judgment* with +Tier damage | 75.0% | 81% | 66% | 89 / 76 / 68 / 68 / 74 |
 | *Oath of Service* with +1 Defense | 75.5% | 82% | 66% | 89 / 76 / 68 / 69 / 74 |
 | *Arrest* as a passive | 76.6% | 82% | 69% | 89 / 77 / 71 / 70 / 76 |
+| *Vigilance* with an extra interrupt | 76.6% | 82% | 69% | 89 / 77 / 71 / 70 / 76 |
 
 *Plant the Staff* now halves the damage in its main text. Its Talent A, which used to do that, deals your Tier in damage to the foe, whether its Strike hits or misses. Since each Strike costs it less HP, the Wall in the fights takes a Strike for any ally while it has more than a quarter of its HP, where it used to wait until the ally was hurt.
 
@@ -1482,7 +1483,9 @@ The fights also play the whole list now. They used to skip *Recite the Law*, *Vi
 
 *Arrest* was a gambit for 3 Flame, and a Wall that never used it won more, because the gambit takes the place of a Strike. It's a passive now: a Guilty foe your Strike hits is also Immobile and Sealed. The talents that lowered its cost and raised its reach are gone. Instead, the foe is also Pacified (A) or gains Hatred of you (B).
 
-This puts the Wall near the top of the target. *Vigilance* still adds little.
+*Vigilance* gives an extra interrupt every round in its main text now, where that used to be its mastery. Talent A sees Concealed foes at Short or closer, and the mastery gives allies at Close the extra interrupt too. It adds no wins that the test can measure, because the Wall seldom spends a second interrupt in a round.
+
+That is all eight abilities, and the Wall is near the top of the target.
 
 
 ### What the fights leave out
@@ -1496,7 +1499,7 @@ This puts the Wall near the top of the target. *Vigilance* still adds little.
 | Duellist | *Footwork*, *Overbear*, *Hidden Reserve* | | *Next Challenger* B and mastery |
 | The Hunter | *Beast Strike*, and *Go for the Throat* with it | *Drive the Prey*, *Bring It Down* | *Harry* mastery |
 | Belligerent Knight | | *Headlong* | *Headlong* B |
-| Wall of Throne | | *Vigilance* | *Vigilance* B |
+| Wall of Throne | | *Vigilance* | *Vigilance* A and B |
 
 Three more limits: *Edge Sense* counts against every attack, not only edged weapons, which flatters the Cutter. *Cut the Arrow* works on a 3 or more, as if it had Talent A. And the sample foes rarely give statuses or walk away, so anything that answers those is worth more at a table than here.
 
