@@ -187,6 +187,7 @@ function tests({ X, mk, diff }) {
     const full = (() => { const c = mk({ abil: [], turn: 'foe', T: 3, F: 5, armor: 0 }); c.hit(); return c.foeStrike(8); })(), n = await full;
     const r = [await f(['Plant the Staff'], []), await f(['Plant the Staff'], ['The foe also takes your Tier in damage'])];
     return r.join(' ') === [[Math.ceil(n / 2), 0, 3], [Math.ceil(n / 2), 3, 3]].join(' ') || [n, r];
+  };
   T['A Wall saved before Plant the Staff changed gets the new words'] = async () => {
     const K = window.KSBDPlay, R = 'ksbd-play-roster-v1', was = localStorage[R];
     const old = 'Take a Strike meant for an ally at Close to you.', now = 'Take a Strike meant for an ally at Close to you, at half damage.';
