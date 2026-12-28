@@ -276,6 +276,8 @@ SAID = {
     "When you Rush, each foe you pass and each other foe you end at Close to takes half your Tier in damage, rounded up": [P("trample", n="hT")],
     "When you become bloodied, end every status on yourself and gain vigor equal to your Tier": [
         P("trig", on="bloodied", what="clear", n=1, all=1, again=1), trig("bloodied", "vig", "T", again=1)],
+    "Choose a second student": [tag("student2")],
+    "Every ally within Short gets +1 Defense until your next turn": [P("give", what="def", n=1, who="allies", r=1)],
     "Once a turn, when your Strike hits a foe at Close, you can throw it two bands; into a hazard, double damage": [P("throwHit", n=2, on="strike", **iff("close"))],
     "When a foe Rushes you, pushes you or moves to Close with you, it's pushed back one band instead": [dict(x="int", on="pushed", who="self", do=[dict(e="pushSrc", n=1)])],
     "Your wager must meet each target's Guard": [A(eachGuard=1)],
@@ -311,8 +313,8 @@ SAID = {
     "Your Halo rises by 2 instead of 1 when you spend Flame": [P("haloUp", n=1)],
     "When you're bloodied, your Kindles give double": [tag("kindle2", **iff("bloodied"))],
     "Once a fight, roll an attack twice and keep either": [P("reroll", n=1, once="fight")],
-    "Make your band holy ground until your next turn: foes there take a curse, and allies who start their turn there gain vigor equal to your Tier":
-        [P("ward", r=0, curse=1, vig="T", till="next")],
+    "make your band holy ground until your next turn: foes there take a curse":
+        [P("ward", r=0, curse=1, till="next")],
     "Outside combat, the poor of any city help you, at a price to someone powerful": STORY,
     "Foes of a higher Tier underestimate you: your first Strike against each counts as against an Exposed foe":
         [P("ignGuard", n=1, on="strike", **iff("higher", "tNew")), P("ignScale", n=1, on="strike", **iff("higher", "tNew"))],
@@ -1319,7 +1321,7 @@ TALENTS = {
         "Use it once a round instead of once a fight": [prider("Hold Both", set={"once": "round"})],
         "You can use it on an ally's attack within Short": [prider("Hold Both", set={"lend": 1})]},
     "Litany": {
-        "Allies gain 2 Flame instead": [frider("Litany", on="give:flame", set={"n": 2})],
+        "Allies get +2 Defense instead": [frider("Litany", on="give:def", set={"n": 2})],
         "The Defense lasts until the end of the following round": [frider("Litany", on="give:def", set={"long": 1})]},
     "Contradiction": {
         "The foe also loses 1 Flame": [irider("Contradiction", do=[dict(e="drainSrc", n=1)])],
@@ -1356,6 +1358,10 @@ TALENTS = {
         "It deals twice your Tier": [frider("Raining Wine", on="foes", set={"dmg": "2T"})],
         "You can centre the Burst within Medium": [frider("Raining Wine", on="foes", set={"rng": 2, "at": "t", "r": 0})],
         "Allies in the area aren't hurt or Blinded": NOTE},
+    "Second Student": {
+        "Choose a third student too": [tag("student3")],
+        "Your students gain +1 Defense": [P("aura", what="def", n=1, r=9, **iff("studentOf"))],
+        "Every ally counts as a student": [tag("studentAll")]},
     "Swat Flies": {
         "It works on foes of any Tier": [irider("Swat Flies", set={"if": []})],
         "Use it once a round instead of once a fight": [irider("Swat Flies", set={"once": "round"})]},

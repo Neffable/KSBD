@@ -1425,16 +1425,16 @@ The fights also changed one habit first: a Duellist whose tree has *Through the 
 
 ### Where every Path stands
 
-Measured after Iron was finished, with the new Iron teammates, at 25,600 fights each. Edge and Iron have been reworked. Breath and Art haven't, so theirs is a starting point, not a verdict.
+Measured after Breath was finished, with the new Iron and Breath teammates, at 25,600 fights each. Edge, Iron and Breath have been reworked. Art hasn't, so its numbers are a starting point, not a verdict.
 
 | Path | Wins | Best to worst |
 | --- | --- | --- |
-| Edge | Cutter 78.7%, Shadeside Knife 77.7%, Duellist 77.0%, The Hunter 76.6% | 2.1 points |
-| Iron | The Boss 76.6%, Wall of Throne 76.6%, Juggernaut 75.6%, Belligerent Knight 74.8% | 1.8 points |
-| Breath | Halo-Bearer 81.2%, Iron Monk 78.3%, The Master 77.6%, Atru Mystic 73.4% | 7.8 points |
-| Art | Red Hand 89.1%, Word-Smith 77.6%, White Hand 75.6%, The Refined 66.4% | 22.7 points |
+| Edge | Cutter 76.8%, Shadeside Knife 76.0%, Duellist 74.3%, The Hunter 74.2% | 2.7 points |
+| Iron | Wall of Throne 74.5%, The Boss 73.9%, Juggernaut 73.8%, Belligerent Knight 72.9% | 1.7 points |
+| Breath | Iron Monk 77.3%, Atru Mystic 76.6%, The Master 76.4%, Halo-Bearer 75.9% | 1.3 points |
+| Art | Red Hand 88.3%, Word-Smith 75.8%, White Hand 73.2%, The Refined 63.2% | 25.1 points |
 
-Edge, Breath and Art each rose by about 2 to 3 points without any change of their own, because every party has an Iron character in it and the weakest two got stronger. Iron started at Juggernaut 86.7%, The Boss 80.3%, Wall of Throne 66.0% and Belligerent Knight 65.2%.
+Every party has one Discipline of each Path, so finishing one Path moves the others. Iron's rework raised Edge, Breath and Art by 2 to 3 points, because the weakest two Iron Disciplines got stronger. Breath's lowered Edge, Iron and Art by 1 to 3, because its strongest got weaker. The tables of each Path show the numbers from when it was finished. Iron started at Juggernaut 86.7%, The Boss 80.3%, Wall of Throne 66.0% and Belligerent Knight 65.2%.
 
 The Belligerent Knight's earlier 79% came from a few chosen builds in the two fixed parties. On this test it won 65%.
 
@@ -1555,9 +1555,29 @@ The Knight won 65%. Iron is the Path that takes the hits, so the strength it nee
 All four are on target, 1.8 points apart. They were 21.5 points apart before.
 
 
+### Breath's rework
+
+Breath's four were 8 points apart. Most of the Halo-Bearer's lead came from its Signature, and the Atru Mystic and The Master each had a core trait that took choices or an action every turn.
+
+| | Before | After | Hard | Deadly | Tiers I to V |
+| --- | --- | --- | --- | --- | --- |
+| Iron Monk | 78.3% | 77.3% | 85% | 66% | 89 / 76 / 70 / 71 / 80 |
+| Atru Mystic | 73.4% | 76.6% | 82% | 68% | 87 / 76 / 71 / 70 / 78 |
+| The Master | 77.6% | 76.4% | 82% | 68% | 84 / 71 / 70 / 80 / 78 |
+| Halo-Bearer | 81.2% | 75.9% | 81% | 69% | 82 / 72 / 72 / 75 / 78 |
+
+All four are on target, or within half a point of its edge, and 1.3 points apart. Builds run from 72% to 83%. No Breath Discipline has a rung 2 or 3 upgrade to its core trait or Halo active now.
+
+- **Halo-Bearer.** *Sun Among Us* filled every ally's Flame to 10 and gave them 3 Halo, which was worth 8 points. It gives 4 Flame now. *Shared Flame* and *Corona* give vigor each time you spend Flame, in place of Halo and Flame. *Vigor Wash* is free, for 2 Flame.
+- **Atru Mystic.** *Paradox Prayer* works by itself on the first Strike near you each round, with nothing to pick. *Blessing* and *Sanctuary* are free for Flame, and *Litany* is a Press. Before, each took an action and was hardly used. *Contradiction* costs 2 Flame.
+- **Iron Monk.** *Anything Is a Weapon* is worth 9 points, so it stays at once a fight. *Raining Wine* is free, for 2 Flame, once a fight.
+- **The Master.** *Student* needs no action. The student gets a boon on Strikes against any foe The Master has attacked since the start of their last turn. It adds 1 to 2 points.
+
+`TUNE` settings that go back: `breath_rungs`, `shared_flame`, `corona`, `sun`, `wash`, `prayer`, `litany`, `blessing`, `contra_cost`, `sanctuary`, `wine` and `student`.
+
 ### What the fights leave out
 
-`winrates.py gaps` prints this list for any Discipline. For the five that were reworked first, the Wall of Throne, the Juggernaut and the Boss:
+`winrates.py gaps` prints this list for any Discipline. For the twelve that have been reworked:
 
 | Discipline | Not played | Rarely comes up | Talents and masteries that do nothing |
 | --- | --- | --- | --- |
@@ -1569,6 +1589,10 @@ All four are on target, 1.8 points apart. They were 21.5 points apart before.
 | Wall of Throne | | *Vigilance* | *Vigilance* A and B |
 | Juggernaut | *Battering Ram* | *Brace* | *Iron Hide* A and B; *Momentum* B; *Brace* mastery; *Wrecking Ball* A and mastery |
 | The Boss | *Lieutenant*, *Protection Money* | | *Get Him!* B and mastery; *Meat Shield* B and mastery; *Rally* B; all of *Swarm* and *Turf* |
+| Iron Monk | *Street Friends* | | *Drunken Stagger* B and mastery; *Iron Body* B and mastery; all of *Mockery*, *Bottle to the Head*, *Hundred Fists* and *Humble* |
+| Halo-Bearer | *Warm Hands*, *Dazzle* | | *Burn Bright* B; *Shelter in Light* B and mastery; all of *Flame Lance*, *Rekindle* and *Blaze of Glory* |
+| Atru Mystic | *Scripture* | *Curse* | *Blessing*, *Litany* and *Curse* masteries; *Curse* A; *Contradiction* B; *Sanctuary* B and mastery; *Martyrdom* B and mastery; all of *Hold Both* |
+| The Master | *Dragon Gazes in Mirror*, *Renowned* | *Dragon Swallows the Mountain* | *Swat Flies* A; *Lesson by Pain* A and mastery; *Deep Root* B and mastery; *Impatient* A and mastery; all of *Second Student* and *Dragon Swallows the Mountain* |
 
 Three more limits: *Edge Sense* counts against every attack, not only edged weapons, which flatters the Cutter. *Cut the Arrow* works on a 3 or more, as if it had Talent A. And the sample foes rarely give statuses or walk away, so anything that answers those is worth more at a table than here.
 

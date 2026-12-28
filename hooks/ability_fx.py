@@ -305,7 +305,7 @@ COND_OK = {"declared", "bloodied", "tBloodied", "higher", "lower", "mob", "noArm
            "tNew", "firstTurn", "tRound", "tPressed", "crit", "wager", "by", "extraTurn", "headMove", "below", "bigger", "legend", "tHolds", "movedLast",
            "sorcery", "bands", "dropped", "aTag", "pressedNow", "onFeature", "usedInt", "fallen", "tier", "lesson", "own", "did",
            "resonant", "has", "hasBad", "overext", "clasher", "lost", "noKit", "fact", "onTurf", "used", "usedNow", "isStrike", "notAttacked", "gnext", "hitMe",
-           "word", "stepped", "armored", "tQuarry", "tPet", "petStrike", "tOwes", "@me", "oathOf", "round", "always", "movedNow", "tStruck<2", "tNamed",
+           "word", "stepped", "armored", "tQuarry", "tPet", "petStrike", "tOwes", "@me", "oathOf", "studentOf", "round", "always", "movedNow", "tStruck<2", "tNamed",
            "mySt", "tWise", "tRead", "aFirst", "tAtkAlly", "voice", "walls", "fromHigh", "noAtkLast", "hurt", "knows", "mateClose", "staff", "iron", "blade", "vert", "spun", "aimed", "speed", "rode2", "mounted",
            "hunt", "huntFar", "huntGuilty", "takeable", "adrift", "crash", "drift", "beast", "claws", "winded", "hitBlood", "hideLow", "hideUp", "tBitten", "savage", "focused",
            "shown", "burnt", "isPress", "moreFlame", "depth", "lit", "fuel", "noFuel", "clarity", "eye",
@@ -741,7 +741,8 @@ def _who(s):
     return None
 
 
-WHO = r"(You and (?:your )?allies at Close|Allies at Close|Allies within (?:Short|Medium)|Every ally within (?:Short|Medium)|Up to three allies within (?:Short|Medium)|An ally (?:at|within) (?:Close|Short|Medium))"
+WHO = (r"(?:Once a turn, )?([Yy]ou and (?:your )?allies at Close|[Aa]llies at Close|[Aa]llies within (?:Short|Medium)|[Ee]very ally within (?:Short|Medium)|"
+       r"[Uu]p to three allies within (?:Short|Medium)|[Aa]n ally (?:at|within) (?:Close|Short|Medium))")
 
 ACTIONS = [
     (WHO + r" (?:re)?gains? vigor equal to " + VAL + r"(?: and a boon)?",
@@ -781,7 +782,7 @@ ACTIONS = [
      lambda m: dict(x="foes", r=1, curse=1)),
     (r"(?:Your weapons bear down on a foe within Short: )?it's Immobile and Vulnerable", lambda m: dict(x="foe", r=1, st=["Immobile", "Vulnerable"])),
     (r"Rescue an ally at any range within Medium, for 2 Flame", lambda m: dict(x="give", what="rescue", n=2, who="ally", r=2)),
-    (r"Spit burning wine: Burst at Short, your Tier in damage, all Blinded",
+    (r"spit burning wine: Burst at Short, your Tier in damage, all Blinded",
      lambda m: dict(x="foes", r=1, dmg="T", st=["Blinded"])),
     (r"Push a foe at Close one band; if it hits a creature or hazard, both take damage equal to your damage bonus",
      lambda m: dict(x="foe", r=0, push=1, hazDmg="E")),

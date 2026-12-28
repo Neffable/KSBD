@@ -35,8 +35,8 @@ Below those is a card for each ability you can choose (eight for most). The card
 ## How a Discipline works
 
 - **Rung 1 (Tier I):** the core trait (and, for an Art Discipline, its Will rider), and **two abilities** from the list.
-- **Rung 2 (Tier II):** the core trait's upgrade, and one more ability. The core traits of Iron's and Edge's Disciplines have no upgrade of their own. Some Edge abilities improve theirs instead. You can't take the ones marked *(from rung 2)* before Tier II.
-- **Rung 3 (Tier III):** the Halo active's upgrade, and one more ability. The Halo actives of Iron's and Edge's Disciplines have no upgrade.
+- **Rung 2 (Tier II):** one more ability, and an Art Discipline's core trait improves. The core traits of the other three Paths have no upgrade. Some Edge abilities improve theirs instead. You can't take the ones marked *(from rung 2)* before Tier II.
+- **Rung 3 (Tier III):** one more ability, and an Art Discipline's Halo active improves. The Halo actives of the other three Paths have no upgrade.
 - **Rung 4 (Tier IV):** one ability's **mastery**, free, and one more ability.
 - **Rung 5 (Tier V):** one more ability, and you can start buying masteries.
 - Each ability has **two talents**, A and B. An ability comes without them, whether it was free or bought. You buy each talent separately, for **2 XP**, and you can have either, both or neither.
@@ -227,13 +227,13 @@ A trapper who hunts with a beast.
 A support who shares Flame and vigor and burns brightest of the party.
 
 - *Kindle*: as an action, spend Flame to give an ally within Medium that much Flame, or vigor equal to twice that.
-- **Core trait, *Shared Flame***: When you Kindle, the ally also gains 1 Halo. *Rung 2:* The ally also gains vigor equal to your Tier.
-- **Halo active, *Corona***: Allies within Short gain 1 Flame at the start of their turns. *Rung 3:* Allies within Medium, and they gain 1 vigor too.
-- **Signature, *Sun Among Us*** · Action: Every ally in the scene gains Flame to 10 and 3 Halo.
+- **Core trait, *Shared Flame***: Each time you spend Flame, an ally within Short gains vigor equal to half your Tier, rounded up.
+- **Halo active, *Corona***: *Shared Flame* reaches every ally within Short.
+- **Signature, *Sun Among Us*** · Action: Every other ally in the scene gains 4 Flame.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
-| **Vigor Wash** | Active · Action | Allies within Short gain vigor equal to your Tier. | It reaches allies within Medium | Each ally also clears one status | The vigor equals twice your Tier |
+| **Vigor Wash** | Active · Free (2 Flame) | Once a turn, allies within Short gain vigor equal to your Tier. | It reaches allies within Medium | Each ally also clears one status | The vigor equals twice your Tier |
 | **Burn Bright** | Passive | Your Halo rises by 2 instead of 1 when you spend Flame. | Once a round for each ally within Short, they also gain 2 Halo instead of 1 when they spend Flame | Start fights at Halo 1 | Start fights with 3 more Halo, on top of any you already have |
 | **Shelter in Light** | Interrupt (1 Flame) | An ally within Short halves the damage of one hit. | Shelter in Light costs no Flame | It reaches allies within Medium | Once a fight, cancel the damage completely |
 | **Flame Lance** | Active · Strike | A Strike that reaches Medium, using your Halo as your damage bonus if it's higher than your own. | It reaches Long | An ally of your choice also gains vigor equal to your Halo | It hits as a Burst |
@@ -246,27 +246,27 @@ A support who shares Flame and vigor and burns brightest of the party.
 
 A priest whose paradox prayers bless allies and confound foes.
 
-- **Core trait, *Paradox Prayer*** · Free: Once a turn, give an ally within Short a boon or a foe a curse on its rolls until the end of its next turn. *Rung 2:* Both at once.
-- **Halo active, *Two Truths***: Each of your prayers affects two targets. *Rung 3:* Three targets, and the boon or curse is doubled.
+- **Core trait, *Paradox Prayer***: The first Strike each round made within Short of you, other than your own, gets a boon if it's an ally's and a curse if it's a foe's.
+- **Halo active, *Two Truths***: *Paradox Prayer* works on the first two of those Strikes each round.
 - **Signature, *Atru's Answer*** · Action: For every roll in the next round, allies roll twice and keep the better, and foes roll twice and keep the worse.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
-| **Blessing** | Active · Action | An ally within Short gains vigor equal to your Tier + 2 and a boon. | It affects two allies | It reaches allies within Medium | It also clears every status on them |
+| **Blessing** | Active · Free (1 Flame) | Once a turn, an ally within Short gains vigor equal to your Tier and a boon. | It affects two allies | It reaches allies within Medium | It also clears every status on them |
 | **Curse** | Gambit (2 Flame) | The target is Vulnerable. | Curse reaches Medium | Curse costs 1 Flame | The target is also Weakened |
 | **Hold Both** | Passive | Once a fight, roll an attack twice and keep either. | Use it twice a fight | You can use it on an ally's attack within Short | Use it once a round instead of once a fight |
-| **Litany** | Active · Action | Every ally within Short gains 1 Flame and +1 Defense until your next turn. | Allies gain 2 Flame instead | It reaches allies within Medium | The Defense lasts until the end of the following round |
-| **Contradiction** | Interrupt | When a foe hits, it must reroll and keep the lower. | The foe also loses 1 Flame | It works on any foe you can see | Once a round, it doesn't use your interrupt |
+| **Litany** | Active · Press | Make a Press. Every ally within Short gets +1 Defense until your next turn. | Allies get +2 Defense instead | It reaches allies within Medium | The Defense lasts until the end of the following round |
+| **Contradiction** | Interrupt (2 Flame) | When a foe hits, it must reroll and keep the lower. | The foe also loses 1 Flame | It works on any foe you can see | Once a round, it doesn't use your interrupt |
 | **Scripture** | Passive | Out of combat, once a session, ask one question of a holy text and get a true but riddling answer. | Ask two questions | The answer comes plainly, without riddles | Once a story, put the question to a god instead |
-| **Sanctuary** | Active · Action | Make your band holy ground until your next turn: foes there take a curse, and allies who start their turn there gain vigor equal to your Tier. | It lasts until the end of the following round | The band also counts as cover for allies | Bless every band you choose within Short |
+| **Sanctuary** | Active · Free (2 Flame) | Once a fight, make your band holy ground until your next turn: foes there take a curse. | It lasts until the end of the following round | The band also counts as cover for allies | Bless every band you choose within Short |
 | **Martyrdom** | Interrupt | Take a hit meant for an ally within Short; it deals half. | Gain Halo equal to the Flame the attacker wagered | It reaches allies within Medium | Once a fight, you take no damage at all |
 
 ### Iron Monk
 
 An unarmed street fighter who mocks, drinks and fights with anything to hand.
 
-- **Core trait, *Anything Is a Weapon***: Improvised weapons work as real ones for you. Once per fight, break one to cancel a Strike against you or an ally at Close to you. *Rung 2:* Twice per fight.
-- **Halo active, *Drunken Flow***: Every attack that misses you gives you +1 Defense until your next turn. *Rung 3:* The attacker also takes a curse on its next attack.
+- **Core trait, *Anything Is a Weapon***: Improvised weapons work as real ones for you. Once per fight, break one to cancel a Strike against you or an ally at Close to you.
+- **Halo active, *Drunken Flow***: Every attack that misses you gives you +1 Defense until your next turn.
 - **Signature, *Sparrow Pecks the Ox*** · Strike: A Strike that ignores Guard, Scale and size. The target is knocked Prone and Stunned.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
@@ -278,15 +278,15 @@ An unarmed street fighter who mocks, drinks and fights with anything to hand.
 | **Iron Body** | Passive | +1 Armor while unarmoured. | +2 Armor instead | You also gain +2 HP per Tier | You also can't be Weakened |
 | **Hundred Fists** | Active · Press | Make three Presses against foes at Close, no more than two of them against the same foe. | Make four Presses | Your next Strike this turn gets +1 to hit | Then make a Strike as part of the same action |
 | **Humble** | Passive | Foes of a higher Tier underestimate you: your first Strike against each counts as against an Exposed foe. | That first Strike also adds your Tier to damage | The effect lasts until you've hit that foe with two Strikes | It applies to every Strike until that foe is bloodied |
-| **Raining Wine** | Active · Action | Spit burning wine: Burst at Short, your Tier in damage, all Blinded. | It deals twice your Tier | Allies in the area aren't hurt or Blinded | You can centre the Burst within Medium |
+| **Raining Wine** | Active · Free (2 Flame) | Once a fight, spit burning wine: Burst at Short, your Tier in damage, all Blinded. | It deals twice your Tier | Allies in the area aren't hurt or Blinded | You can centre the Burst within Medium |
 
 ### The Master
 
 A teacher who instructs a student mid-fight and turns foes' blows aside.
 
-- **Core trait, *Student***: Choose one ally as your student. *Instruct* · Action: name a foe, and either Press or Strike. The next time your student makes that attack against that foe, they get +1 Flame, and +1 boon if it's a Strike. *Rung 2:* Instruct is a free action once a round.
+- **Core trait, *Student***: Choose one ally as your student. They get +1 boon on Strikes against any foe you've attacked since the start of your last turn.
 - *Lineage*: your student can learn your style's lineage node from you (see [Martial styles as trees](trees.md#martial-styles-as-trees)).
-- **Halo active, *Rooted Mountain***: You can't be moved, and gambits against you automatically fail. *Rung 3:* Also allies at Close to you.
+- **Halo active, *Rooted Mountain***: You can't be moved, and gambits against you automatically fail.
 - **Signature, *Sublime Parry*** · Action: Until your next turn, any attack that misses you or your student is turned back on the attacker for its full damage.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
