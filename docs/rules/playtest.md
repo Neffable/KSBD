@@ -1507,9 +1507,27 @@ The Juggernaut won 87%, and one combination did most of it. *Wrecking Ball* Stri
 *Collide* and *Grab and Throw* still add no wins that the test can measure. They depend on what stands behind the foe.
 
 
+### The Boss's rework
+
+The Boss won 80%, and the crew did nearly all of it. With no abilities at all the Boss won 76%. *Get Him!* and *Rally* each took an action that was better spent on a Strike, so they hardly came up.
+
+| | Wins | Hard | Deadly | Tiers I to V |
+| --- | --- | --- | --- | --- |
+| Before | 80.3% | | | 91 / 86 / 73 / 76 / 78 |
+| The whole rework | 76.6% | 83% | 67% | 93 / 82 / 69 / 67 / 72 |
+
+- ***The Crew*** is five lackeys from the start. It was four, then six with +1 Defense from rung 2. *Loyalty* no longer lowers Guard at rung 3, which added no wins.
+- ***Get Him!*** is your Press now, for 1 Flame, and every lackey in reach Presses with you.
+- ***Make an Example*** is free, once a turn.
+- ***Rally*** is free, once a fight, but at least one lackey has to be standing. If it could bring the crew back from nothing, it would be worth 6 points by itself.
+- ***Meat Shield*** costs 1 Flame.
+
+The abilities still add little each. The crew is often scattered by one good hit, and four of the five need lackeys. The size of the crew sets the Boss's strength: four lackeys win 73.5%.
+
+
 ### What the fights leave out
 
-`winrates.py gaps` prints this list for any Discipline. For the five that were reworked first, the Wall of Throne and the Juggernaut:
+`winrates.py gaps` prints this list for any Discipline. For the five that were reworked first, the Wall of Throne, the Juggernaut and the Boss:
 
 | Discipline | Not played | Rarely comes up | Talents and masteries that do nothing |
 | --- | --- | --- | --- |
@@ -1520,6 +1538,7 @@ The Juggernaut won 87%, and one combination did most of it. *Wrecking Ball* Stri
 | Belligerent Knight | | *Headlong* | *Headlong* B |
 | Wall of Throne | | *Vigilance* | *Vigilance* A and B |
 | Juggernaut | *Battering Ram* | *Brace* | *Iron Hide* A and B; *Momentum* B; *Brace* mastery; *Wrecking Ball* A and mastery |
+| The Boss | *Lieutenant*, *Protection Money* | | *Get Him!* B and mastery; *Meat Shield* B and mastery; *Rally* B; all of *Swarm* and *Turf* |
 
 Three more limits: *Edge Sense* counts against every attack, not only edged weapons, which flatters the Cutter. *Cut the Arrow* works on a 3 or more, as if it had Talent A. And the sample foes rarely give statuses or walk away, so anything that answers those is worth more at a table than here.
 
@@ -1609,7 +1628,7 @@ Every Path's four Disciplines now sit within about 5 points (Iron 6, the rest 4 
 
 How the simulation plays the eight newer Disciplines, where the rules leave it open:
 
-- **The Boss's crew** is the Lackeys mob from the rules: four Tier I Guild thugs (six with +1 Defense from rung 2) that act on the Boss's turn and that foes can target. The simulated Boss takes *Get Him!* and *Meat Shield* at Tier I, *Make an Example* and *Swarm* at Tier III, and *Rally* and *Turf* at Tier V (it claims the ground between the Boss and the foes). *Lieutenant* isn't simulated.
+- **The Boss's crew** is the Lackeys mob from the rules: five Tier I Guild thugs (four, then six with +1 Defense from rung 2, when the numbers here were measured) that act on the Boss's turn and that foes can target. The simulated Boss takes *Get Him!* and *Meat Shield* at Tier I, *Make an Example* and *Swarm* at Tier III, and *Rally* and *Turf* at Tier V (it claims the ground between the Boss and the foes). *Lieutenant* isn't simulated.
 - **Pushes and features** sit on the one line of bands: a push moves a foe one band away, and it hits a creature if another stands in the band it lands in. A Red Hand's *Transmute* and *Command Matter* raise high ground and cover at its own band and a hazard behind the foes.
 - **Paper soldiers** have the Red Hand's Tier and Defense 7. **Doubles** take an attack on the Refined half the time. A **Contract** is accepted by a lower-Tier foe and by others half the time, and the foe breaks it with its first Strike on the party.
 - **Students:** the Master teaches the party's Edge or Iron character, and *Instruct* and the free Kindle go to them.

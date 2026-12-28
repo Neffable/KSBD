@@ -1143,7 +1143,7 @@ TALENTS = {
         "Once a round it doesn't use your interrupt": [irider("Meat Shield", set={"free": "round"})]},
     "Get Him!": {
         "The foe also loses 1 Flame": [tag("getHimDrain")],
-        "The named foe also loses its interrupt this round": [tag("getHimInt")],
+        "The foe also loses its interrupt this round": [tag("getHimInt")],
         "Then make a Strike against the foe as part of the same action": [tag("getHimStrike")]},
     "Rally": {
         "Bring back three lost lackeys": [tag("rally3")],

@@ -1893,6 +1893,8 @@ def compile_all(data):
         if name in CODED and group in ("style", "discipline", "spell"):
             spec["s"], r.left = "full", []
             spec.pop("fx", None)
+            if name == "Get Him!":
+                spec.pop("atk", None)  # or its Press would run from here, without the crew's
         if tag:
             spec["tag"] = tag
         if box:

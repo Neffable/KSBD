@@ -363,7 +363,7 @@
     boss: {
       name: "Vorga", title: "Devil gang boss", path: "Iron", disc: "The Boss", origin: "Devil", creed: "Knight Belligerent",
       Def: 5, HP: 21, armor: 2, guard: 3, edge: 2, hit: 1, F: 0, halo: 1, vigmax: 3, reach: 0,
-      gear: "Cleaver (Medium; Smashing), light armour. Comes with a crew of four lackeys.", smashing: true,
+      gear: "Cleaver (Medium; Smashing), light armour. Comes with a crew of five lackeys.", smashing: true,
       form: "The Circle", abil: ["Get Him!", "Make an Example", "Pankration Hold", "Round and Back", "No Form at All", "Shove", "Smashing Sweep"],
       loadout: ["Get Him!", "Make an Example", "Pankration Hold"],
       halo3: "Loyalty: each lackey Press that hits gives you 1 Flame as well.",
@@ -505,8 +505,8 @@
     "Judge Twice": "You can have two judged foes at once.",
     "It Can Hear the String": "If you end your turn at Hold 3 or more, each foe you've judged loses 1 Flame.",
     "Wild with Joy": "Once a fight, when a foe you've judged falls to your arrow, you and every ally get +1 boon on your next attack.",
-    "Get Him!": "Every lackey Presses one foe you name.",
-    "Make an Example": "Spend a lackey to gain 3 Flame.",
+    "Get Him!": "Costs 1 Flame. Make a Press. Every lackey that can reach the foe Presses it too.",
+    "Make an Example": "Free, once a turn. Spend a lackey to gain 3 Flame, or to make your next gambit hit automatically.",
     "No Form at All": "+1 Defense against foes of a higher Tier.",
     "Fly up": "Go up one band. It costs movement like any other band: your free move, or a Sprint. Your height counts as range: one band up is Short from the ground, two is Medium. In the air you're clear of hazards and Difficult ground, you get no cover, and you have high ground on anyone lower. Hitting someone lower by hand brings you down to them, and you can't go up once you've attacked. Prone or Stunned, you fall: 2 damage for each band.",
     "Fly down": "Come down one band. It costs movement like any other band: your free move, or a Sprint.",
@@ -603,8 +603,8 @@
       { d: { Def: 1, HP: 9, guard: 2, edge: 2, F: 1, vigmax: 4 }, abil: ["Hundred Fists", "Ringside Crowd", "Mockery", "Bear Hug", "Vagrant in a Barrel"], load: ["Hundred Fists", "Mockery"], buys: "Might 4, Resolve 3. Rung 3: Drunken Flow also gives the attacker a curse; Mockery. Nodes: Ringside Crowd, Bear Hug, Vagrant in a Barrel (+1 Defense, counted)." }
     ],
     boss: [
-      { d: { HP: 5, guard: 1, edge: 1, F: 1, vigmax: 1 }, abil: ["Swarm", "Ringside Crowd"], buys: "Might 4. Rung 2: the crew grows by two and gets +1 Defense; Swarm. Node: Ringside Crowd." },
-      { d: { Def: 1, HP: 9, guard: 2, edge: 2, F: 2, vigmax: 2 }, abil: ["Swarm", "Ringside Crowd", "Rally", "Dedicated to Foolishness", "Bear Hug"], load: ["Rally"], buys: "Might 4, Grace 2. Rung 3: Loyalty also drops the target's Guard; Rally. Nodes: Ringside Crowd, Dedicated to Foolishness, Bear Hug." }
+      { d: { HP: 5, guard: 1, edge: 1, F: 1, vigmax: 1 }, abil: ["Swarm", "Ringside Crowd"], buys: "Might 4. Rung 2: Swarm. Node: Ringside Crowd." },
+      { d: { Def: 1, HP: 9, guard: 2, edge: 2, F: 2, vigmax: 2 }, abil: ["Swarm", "Ringside Crowd", "Rally", "Dedicated to Foolishness", "Bear Hug"], load: ["Rally"], buys: "Might 4, Grace 2. Rung 3: Rally. Nodes: Ringside Crowd, Dedicated to Foolishness, Bear Hug." }
     ],
     angel: [
       { d: { HP: 6, guard: 1, edge: 1, F: 1, vigmax: 2 }, abil: ["Arrest", "Second Petal"], buys: "Might 4. Rung 2: Arrest. Node: Second Petal." },
@@ -624,7 +624,6 @@
       var b = HEROES[k], T = i + 2, h = Object.assign({}, b, { T: T, base: k, buys: g.buys });
       Object.keys(g.d).forEach(function (s) { h[s] = b[s] + g.d[s]; });
       h.abil = b.abil.concat(g.abil); h.loadout = b.loadout.concat(g.load || []);
-      if (k === "boss") h.gear = b.gear.replace("four lackeys", "six lackeys");
       HEROES[k + T] = h;
     });
   });
@@ -640,7 +639,7 @@
     "Bear Hug": "A foe you hold takes damage equal to your Tier at the start of each of its turns.",
     "Vagrant in a Barrel": "+1 Defense while you wear no armour.",
     "Swarm": "Foes at Close to two or more lackeys take a curse on attacks.",
-    "Rally": "Bring back two lost lackeys.",
+    "Rally": "Free, once a fight. While a lackey stands, bring back two lost lackeys.",
     "Dedicated to Foolishness": "When you roll a 1–5 on an attack, gain 1 Flame.",
     "Arrest": "A Guilty foe your Strike hits is also Immobile and Sealed.",
     "Second Petal": "Petal Shield reaches allies at Short.",
@@ -728,6 +727,10 @@
       .replace("Each foe you pass is also knocked Prone", "Those foes are also knocked Prone")
       .replace(/^Throw the target two bands; into a hazard, double damage\./, "Once a turn, when your Strike hits a foe at Close, you can throw it two bands; into a hazard, double damage.")
       .replace("Grab and Throw costs 2 Flame", "The foe also lands Prone");
+    // the Boss: Get Him!, Make an Example and Rally were actions of their own
+    s = s.replace("Every lackey Presses one foe you name.", "Make a Press. Every lackey that can reach the foe Presses it too.").replace("The named foe also loses its interrupt this round", "The foe also loses its interrupt this round")
+      .replace(/^Spend a lackey \(remove a member\)/, "Once a turn, spend a lackey (remove a member)").replace(/^Bring back two lost lackeys\./, "Once a fight, while a lackey stands, bring back two lost lackeys.");
+    s = s.replace("Each lackey Press that hits gives you 1 Flame as well. It also gives the lackey's target −1 Guard.", "Each lackey Press that hits gives you 1 Flame as well.");
     // Arrest was a gambit
     s = s.replace(/^The target is Immobile; if it's Guilty, also Sealed\./, "A Guilty foe your Strike hits is also Immobile and Sealed.").replace("Arrest costs 2 Flame against Guilty foes", "An Arrested foe is also Pacified").replace("Arrest reaches Short", "An Arrested foe also gains Hatred of you");
     // Vigilance: the extra interrupt was its mastery, and Talent A gave it in the first round
@@ -1316,8 +1319,7 @@
         var c = mkFoe("thugs", 4, "");
         c.side = "pc"; c.ctrl = "ai"; c.name = u.name + "'s crew"; c.crew = true; c.owner = u.id;
         c.edge = 1; c.hit = 0; // a crew hits for less than a foe's mob
-        c.thr = u.T + 2; c.bodies = c.startBodies = 4 + (u.T >= 2 ? 2 : 0);
-        if (u.T >= 2) c.Def += 1;
+        c.thr = u.T + 2; c.bodies = c.startBodies = 5;
         setCell(c, u.pos, u.row);
         u.crewId = c.id;
         G.units.push(c);
@@ -1434,6 +1436,11 @@
   function lieutHurt(boss) { return gtag(boss, "rallyLieut") && lieutsOf(boss).some(function (l) { return alive(l) && l.HP < l.maxHP; }); }
   function lieutsOf(boss) { return ((boss && boss.lieuts) || []).map(byId).filter(Boolean); }
   // every lackey still standing: the crew and the Lieutenants
+  // the computer spends a lackey when that pays for a Strike it couldn't make
+  function exampleWorth(u, t) {
+    var c = byId(u.crewId), g = Math.max(1, guardOf(t, u));
+    return alive(c) && (c.bodies > 1 || gtag(u, "exampleFree") && !u.gonce.example) && !T().struck && T().acts > 0 && t.kind !== "mob" && band(u, t) <= reachOf(u) && u.F < g && u.F + (gtag(u, "example4") ? 4 : 3) >= g;
+  }
   function lackeysOf(boss) { return [byId(boss.crewId)].concat(lieutsOf(boss)).filter(function (c) { return c && alive(c); }); }
   // whose lackey this is, if it's one
   function bossOf(u) { return (u.crew && !u.summon || u.lieut) && u.owner ? byId(u.owner) : null; }
@@ -4343,7 +4350,7 @@
       if (a.def && a.def.holyWater && !met) { setStatus(t, "Dazed", 1, a); log("foe", nm(t) + " is splashed with holy water: Dazed."); }
       struckBy(a, "press");
       if (a.def && a.def.fx) foePressed(a, t, !met);
-      if (bossOf(a)) { var boss = bossOf(a); if (boss && haloLit(boss, 3)) { addFlame(boss, 1); if (boss.T >= 3) t.pressHits += 1; } if (boss) convIf(boss, "crew"); }
+      if (bossOf(a)) { var boss = bossOf(a); if (boss && haloLit(boss, 3)) addFlame(boss, 1); if (boss) convIf(boss, "crew"); }
       if (o.onHit) o.onHit(t, r);
       if (kicks(a) && a.side !== t.side) gainContempt(a, 1, "a kick lands");
       if (o.guardDrop) t.pressHits += Math.max(0, gv(o.guardDrop, a) - 1);
@@ -7278,11 +7285,14 @@
         }
       } },
     // ---- Boss
-    { id: "Get Him!", group: "abil", show: function (u) { return inLoadout(u, "Get Him!"); },
-      avail: function (u, t) { var ls = lackeysOf(u); return first(foeTarget(t), needAct(), usedName("Get Him!"), ls.length ? "" : "the crew is gone", ls.some(function (c) { return band(c, t) <= c.reach + 1; }) ? "" : "the crew can't reach"); },
+    { id: "Get Him!", group: "abil", cost: 1, show: function (u) { return inLoadout(u, "Get Him!"); },
+      avail: function (u, t) { var ls = lackeysOf(u); return first(foeTarget(t), needAct(), pressSlot(), inReach(u, t, reachOf(u, "press")) ? "" : "out of reach", u.F >= 1 ? "" : "needs 1 Flame", ls.length ? "" : "the crew is gone", ls.some(function (c) { return band(c, t) <= c.reach + 1; }) ? "" : "the crew can't reach"); },
       run: async function (u, t) {
-        T().used["Get Him!"] = true; T().acts--;
-        log("pc", nm(u) + ": <b>“Get him!”</b> Every lackey Presses " + nm(t) + ".");
+        T().pressed = true; T().acts--; u.F -= 1;
+        log("pc", nm(u) + ": <b>“Get him!”</b> Every lackey Presses " + nm(t) + " too.");
+        gainHalo(u);
+        var r = await press(u, t, { label: "Get Him!" }); if (r.hit) T().pressHits++;
+        if (!alive(u) || !alive(t)) return;
         var got = 0;
         lackeysOf(u).filter(function (c) { return band(c, t) <= c.reach + 1; }).forEach(function (c) {
           if (band(c, t) > c.reach) setCell(c, t.pos, rowOf(t));
@@ -7303,9 +7313,9 @@
         if (gtag(u, "getHimStrike")) await gThen(u, t, {}, "Get Him!");
       } },
     { id: "Make an Example", group: "abil", show: function (u) { return inLoadout(u, "Make an Example"); }, picker: "example",
-      avail: function (u) { var c = byId(u.crewId); return first(needAct(), usedName("Make an Example"), alive(c) || gtag(u, "exampleFree") && !u.gonce.example ? "" : "no lackeys left"); },
+      avail: function (u) { var c = byId(u.crewId); return first(usedName("Make an Example"), alive(c) || gtag(u, "exampleFree") && !u.gonce.example ? "" : "no lackeys left"); },
       run: async function (u, t, o) {
-        T().used["Make an Example"] = true; T().acts--;
+        T().used["Make an Example"] = true;
         var c = byId(u.crewId);
         var spare = gtag(u, "exampleFree") && !u.gonce.example, xf = gtag(u, "example4") ? 4 : 3;
         if (spare) { u.gonce.example = true; log("pc", "It costs no lackey this time (once a fight)."); } else c.bodies -= 1;
@@ -7315,9 +7325,9 @@
         if (c && c.bodies <= 0) { c.gone = true; log("info", "The crew is gone."); }
       } },
     { id: "Rally", group: "abil", show: function (u) { return inLoadout(u, "Rally"); },
-      avail: function (u) { return first(needAct(), usedName("Rally"), lostLackeys(u) || lieutHurt(u) ? "" : "the crew is whole"); },
+      avail: function (u) { return first(u.gonce.rally ? "already used this fight" : "", lackeysOf(u).length ? "" : "no lackeys left", lostLackeys(u) || lieutHurt(u) ? "" : "the crew is whole"); },
       run: async function (u) {
-        T().used["Rally"] = true; T().acts--;
+        u.gonce.rally = true;
         var c = byId(u.crewId), full = gtag(u, "rallyLieut"), left = full && !lieutsOf(u).length ? 99 : gtag(u, "rally3") ? 3 : 2;
         // a fallen Lieutenant is one of the lost lackeys, and the first one back
         lieutsOf(u).filter(function (l) { return l.down; }).slice(0, left).forEach(function (l) {
@@ -11102,6 +11112,7 @@
       if (wantsLoad(u, t)) await aiDo(u, "Load", t);
       if (!alive(t)) { t = nearestFoe(u); if (!t) break; }
       var g = guardOf(t, u);
+      if (u.disc === "The Boss" && exampleWorth(u, t)) await aiDo(u, "Make an Example", t, { mode: "flame" });
       if (u.disc === "The Boss" && (lostLackeys(u) >= 2 || lieutsOf(u).some(function (l) { return l.down || lieutHurt(u) && bloodied(l); })) && await aiDo(u, "Rally", t)) continue;
       if (u.disc === "The Boss" && await aiDo(u, "Get Him!", t)) continue;
       if (await aiTake(u, t)) continue;
@@ -13431,7 +13442,7 @@
   }
   function readNow(u) { return UI.read && UI.read.u === u.id && actionById(UI.read.id) ? UI.read.id : null; }
   // the hover card for an action tile
-  function isPressTile(id) { return ["Press", "Beast Press", "Crew Press", "Rush", "Bottle to the Head", "Shield Wall"].indexOf(id) >= 0; }
+  function isPressTile(id) { return ["Press", "Beast Press", "Crew Press", "Rush", "Bottle to the Head", "Shield Wall", "Get Him!"].indexOf(id) >= 0; }
   function tipHtml(id) {
     var w = G && myWait(), rd = !READ && G && reader();
     if (rd) return reading(rd, function () { return tipHtml(id); });
@@ -13442,7 +13453,7 @@
     if (READ) { why = READ.live ? "" : lasting(why); t = null; }
     var out = '<div class="kp-tiph kp-k-' + k + '"><span class="kp-ti">' + iconOf(a) + '</span><b>' + esc(a.id === "Signature" ? u.sig : a.label || a.id) + '</b><span class="kp-lg kp-k-' + k + '">' + KINDS[k].label + "</span>" + needBox(id) + "</div>" +
       '<p class="kp-cost">' + esc(costText(a, u)) + "</p>" + (TEXT[a.textId || a.id] ? "<p>" + esc(TEXT[a.textId || a.id]) + "</p>" : "");
-    if (!why && t && t.side === "foe" && (k === "attack" || k === "gambit") && a.id !== "Get Him!" && a.id !== "Make an Example") {
+    if (!why && t && t.side === "foe" && (k === "attack" || k === "gambit") && a.id !== "Make an Example") {
       var pr = isPressTile(a.id), pc = pr ? "" : oddsSeen(hid(t), u, t, k === "gambit" ? "gambit" : "strike", a.id === "Killing blow" || a.id === "The Head Leaves the Body" ? { hands: true } : null);
       if (pr || pc) out += '<p class="kp-odds">vs ' + esc(t.name) + ": <b>" + (pr ? pressSays(u, t, a.id === "Rush" ? { plus: 1 } : null) + "</b>" : pc + "</b> to hit") + "</p>";
     }
@@ -13467,7 +13478,7 @@
       if (id === "Petal Shield") return out;
     }
     if (!targets(a, u)) return null;
-    var rolls = (k === "attack" || k === "gambit") && !isPressTile(id) && id !== "Get Him!" && id !== "Make an Example" && id !== "Signature";
+    var rolls = (k === "attack" || k === "gambit") && !isPressTile(id) && id !== "Make an Example" && id !== "Signature";
     function pct(f) { return oddsSeen(hid(f), u, f, k === "gambit" ? "gambit" : "strike", null); }
     // every foe it could be used on, with its chance to hit, so you can pick at a glance
     var any = false, picked = isFoe && ok(t);

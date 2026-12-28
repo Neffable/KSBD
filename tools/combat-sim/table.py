@@ -229,6 +229,11 @@ TUNE = dict(
     grab='hit',                # Grab and Throw: once a turn, a Strike that hits at Close can throw the foe (before: 'gambit', for 3 Flame)
     trample='rush',            # Trample: a Rush deals half the Tier, rounded up, to the other foes it reaches (before: 'action', never played)
     wreck_cost=2,              # Flame Wrecking Ball costs on top of its wager (before: 0)
+    crew_rungs=False,          # a crew of five, with no upgrades (before: True: four, then at rung 2 six with +1 Defense, and Loyalty's rung 3, -1 Guard)
+    meat_cost=1,               # Flame Meat Shield costs (before: 0)
+    get_him='press',           # Get Him!: for 1 Flame, your Press brings every lackey's, which hit like any Press (before: 'action', instead of yours, each with a roll)
+    example='free',            # Make an Example: Free, once a turn (before: 'action')
+    rally='free',              # Rally: Free, once a fight while a lackey stands (before: 'action', any turn)
     vigilance='main',          # Vigilance: one extra interrupt every round; mastery: allies at Close get one too (before: 'talent', talent A in the first round, the mastery in every round)
     arrest='strike',           # Arrest: a Strike that hits a Guilty foe also makes it Immobile and Sealed; talent A Pacified, B Hatred (before: 'gambit', 3 Flame or 2 with talent A)
     oath='defense',            # Oath of Service: named allies get +1 Defense, or +2 with talent B (before: 'staff', +1 with talent B only)
@@ -1176,7 +1181,7 @@ class Fight:
         self.pile = None       # That's Our Boss!: (target, round)
         for p in pcs:
             if p.disc == 'The Boss':
-                self.minions.append(make_minion(p, "crew", 6 if p.T >= 2 else 4, Def=7 + (1 if p.T >= 2 else 0),
+                self.minions.append(make_minion(p, "crew", 6 if p.T >= 2 and TUNE['crew_rungs'] else 4 if TUNE['crew_rungs'] else 5, Def=7 + (1 if p.T >= 2 and TUNE['crew_rungs'] else 0),
                                                 T=1, guard=2, edge=1, thr=crew_threshold(p.T)))
 
     # --- helpers
@@ -1813,9 +1818,10 @@ class Fight:
             for b in self.pcs:
                 c = self.crew(b)
                 if (b.alive() and b.has('Meat Shield') and c is not None and c.alive() and at_close(c, t)
-                        and (b is t or (b.has('Meat Shield A') and at_close(b, t))) and self.interrupt_free(b)
+                        and (b is t or (b.has('Meat Shield A') and at_close(b, t))) and self.interrupt_free(b) and b.F >= TUNE['meat_cost']
                         and (big or t.HP < t.maxHP * 0.7)):
                     self.spend_interrupt(b)
+                    b.F -= TUNE['meat_cost']
                     use(b, 'Meat Shield')
                     self.L(f'    {b.name}: Meat Shield. A lackey throws itself in front of {t.name}.')
                     c.bodies -= 1
@@ -2225,7 +2231,7 @@ class Fight:
                 self.add_flame(a, g)
             if a.owner is not None and a.kind_minion == 'crew' and a.owner.halo >= 3 and a.owner.alive():
                 self.add_flame(a.owner, 1)  # Loyalty
-                if a.owner.T >= 3 and not t.mob:
+                if a.owner.T >= 3 and TUNE['crew_rungs'] and not t.mob:
                     t.press += 1
             if label == 'Lesson by Pain':
                 for s_ in getattr(a, 'students', []):
@@ -3828,6 +3834,8 @@ class Fight:
                 u.once[('trapped', self.turn_id)] = 1
                 acts -= 0 if TUNE['trap_cost'] == 'free' else 1
                 continue
+            if u.disc == 'The Boss':
+                self.boss_free(u, t, struck)
             # movement
             if band(u, t) > max(u.reach, 0) and u.disc == 'Shadeside Knife' and TUNE['knife'] == 'drop' \
                     and u.once[('shadestep', self.turn_id)] == 0 and (u.T >= 2 and TUNE['knife'] == 'drop' or u.S('Concealed')):
@@ -4122,6 +4130,11 @@ class Fight:
                 if t.alive() and u.has('Collide mastery'):
                     self.status(t, 'Dazed', src=u)
                 u.pos = t.pos
+            return
+        if TUNE['get_him'] == 'press' and 'Get Him!' in u.loadout and u.F >= 1 and not t.mob and self.crew_reaches(u, t):
+            u.F -= 1
+            self.press(u, t)
+            self.get_him(u, t)
             return
         if u.has("Knight's Fury") and "Knight's Fury" in u.loadout and u.F >= int(TUNE['fury_cost']):
             if int(TUNE['fury_cost']):
@@ -4955,13 +4968,58 @@ class Fight:
                 if u.has('Recite the Law B') and not f.mob:
                     self.status(f, 'Pacified', 1, src=u)
 
+    def crew_reaches(self, u, t):
+        c = self.crew(u)
+        return c is not None and c.alive() and band(c, t) <= c.reach + 1
+
+    def get_him(self, u, t):
+        """Get Him!: every lackey Presses the foe the Boss has just Pressed. The crew gains Flame as a mob does, once."""
+        c = self.crew(u)
+        if not (t.alive() and self.crew_reaches(u, t)):
+            return
+        if band(c, t) > c.reach:
+            c.pos = t.pos
+        t.press += c.bodies
+        if u.halo >= 3:
+            self.add_flame(u, c.bodies)  # Loyalty
+        self.add_flame(c, 2)
+        if u.has('Get Him! A') and t.F > 0:
+            t.F -= 1
+        use(u, 'Get Him!')
+        self.L(f'    {u.name}: "Get him!" {c.bodies} lackeys Press {t.name}; Guard now {self.guard_vs(u, t)}.')
+
+    def boss_free(self, u, t, struck):
+        """The Boss's free abilities: Rally, and Make an Example when it pays for a Strike."""
+        c = self.crew(u)
+        if c is None or not c.alive():
+            return
+        if TUNE['rally'] == 'free' and 'Rally' in u.loadout and not u.once['rally'] and c.bodies <= c.start_bodies - 2:
+            u.once['rally'] = 1
+            c.bodies = c.start_bodies if u.has('Rally mastery') else min(c.start_bodies, c.bodies + (3 if u.has('Rally A') else 2))
+            use(u, 'Rally')
+            self.L(f'    {u.name} rallies the crew: {c.bodies} lackeys.')
+        if TUNE['example'] == 'free' and 'Make an Example' in u.loadout and not struck and not t.mob and band(u, t) <= u.reach \
+                and u.once[('mae', self.turn_id)] == 0:
+            g, n = self.guard_vs(u, t), 4 if u.has('Make an Example A') else 3
+            spared = u.has('Make an Example mastery') and not u.once['spared']
+            if u.F < g <= u.F + n and (c.bodies >= 2 or spared):
+                u.once[('mae', self.turn_id)] = 1
+                if spared:
+                    u.once['spared'] = 1
+                else:
+                    c.bodies -= 1
+                self.add_flame(u, n)
+                use(u, 'Make an Example')
+                self.L(f'    {u.name} makes an example of a lackey: +{n} Flame.')
+                self.old_heroics(u, 'a lackey lost')
+
     def support_new(self, u, t, acts, struck, pressed, hurt):
         """Actions of the eight Disciplines added in the second Discipline pass."""
         R, tid = self.round, self.turn_id
         g = self.guard_vs(u, t)
         # The Boss
         c = self.crew(u)
-        if 'Get Him!' in u.loadout and c is not None and c.alive() and not t.mob and not struck and u.once[('gh', tid)] == 0 \
+        if TUNE['get_him'] == 'action' and 'Get Him!' in u.loadout and c is not None and c.alive() and not t.mob and not struck and u.once[('gh', tid)] == 0 \
                 and band(c, t) <= c.reach + 1 and c.bodies >= 2:
             u.once[('gh', tid)] = 1
             if band(c, t) > c.reach:
@@ -4987,7 +5045,7 @@ class Fight:
                 self.do_strike(u, t, acts)
                 u.support_struck = True
             return True
-        if 'Make an Example' in u.loadout and c is not None and c.alive() and c.bodies >= 3 and not struck and not t.mob \
+        if TUNE['example'] == 'action' and 'Make an Example' in u.loadout and c is not None and c.alive() and c.bodies >= 3 and not struck and not t.mob \
                 and u.F < g <= u.F + 4 and u.once[('mae', tid)] == 0 and band(u, t) <= u.reach:
             u.once[('mae', tid)] = 1
             c.bodies -= 1
@@ -4996,7 +5054,7 @@ class Fight:
             self.L(f'    {u.name} makes an example of a lackey: +4 Flame.')
             self.old_heroics(u, 'a lackey lost')
             return True
-        if 'Rally' in u.loadout and c is not None and c.bodies <= c.start_bodies - 2 and pressed and u.F < g:
+        if TUNE['rally'] == 'action' and 'Rally' in u.loadout and c is not None and c.bodies <= c.start_bodies - 2 and pressed and u.F < g:
             c.bodies = min(c.start_bodies, max(0, c.bodies) + (3 if u.has('Rally A') else 2))
             c.down = False
             c.pos = u.pos
