@@ -55,7 +55,8 @@ LIVE = dict(table.TUNE)
 
 # {setting: (its Path, or 'all' for a rule everyone shares; its value before)}, for changes since the copy was saved
 SINCE_SAVED = {'wall_press': ('Iron', 'defense'), 'recite': ('Iron', 'choice'), 'trance': ('Iron', 'damage'), 'lone_wall': ('Iron', False),
-               'challenge_dmg': ('Edge', 0), 'counter_guard': ('Edge', False), 'riposte': ('Edge', 'free')}
+               'challenge_dmg': ('Edge', 0), 'counter_guard': ('Edge', False), 'riposte': ('Edge', 'free'),
+               'unst_vigor': ('Iron', 0), 'wreck_cost': ('Iron', 2)}
 
 # What the fights play of each Discipline: {ability: talents and mastery (M) that do something}. Everything
 # else on the Discipline's list is a gap. An ability marked '-' is played but comes up in fewer than one

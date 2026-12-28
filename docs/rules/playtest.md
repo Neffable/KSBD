@@ -1540,7 +1540,7 @@ The Juggernaut won 87%, and one combination did most of it. *Wrecking Ball* Stri
 | The whole rework | 75.6% | 83% | 65% | 83 / 69 / 72 / 73 / 82 |
 
 - ***Unstoppable*** is only the longer Rush and its push. The Flame it gave once a round is gone, and so are the higher-rung upgrades here and in *Earthshaker*, which added no wins.
-- ***Wrecking Ball*** costs 2 Flame on top of its wager.
+- ***Wrecking Ball*** costs 2 Flame on top of its wager. It has gone up to 3 since: see [A Juggernaut that holds up alone](#a-juggernaut-that-holds-up-alone).
 - ***Trample*** used to take an action and 1 Flame. It's a passive now, and hurts the other foes your Rush reaches. It's worth about 5 points.
 - ***Collide*** used to take an action too. It's a Press now, and you go along with the foe, so you can still Strike it.
 - ***Grab and Throw*** was a gambit for 3 Flame that took the place of a Strike. It's a passive now, once a turn, when your Strike hits.
@@ -1882,6 +1882,26 @@ Foes use their moves here, and the party fights are the trimmed ones from [Small
 What the parts are worth in a party without trees, tried one at a time against the older foes without moves: *Perfect Counter* ignoring Guard 2.7 points, +2 damage from *Challenge* 2.6, +1 to hit 1.0 and +2 Defense 0.6. A free *Parry* gave 0.7, since *Parry* comes up in only 9% of fights.
 
 `TUNE=challenge_dmg=0,counter_guard=False,riposte=free` goes back.
+
+### A Juggernaut that holds up alone
+
+With foes that use their moves and smaller fights, the Juggernaut was level with the other Iron Disciplines in a party. Alone it was the weakest by 5 to 6 points. *Earthshaker*, *Collide* and *Grab and Throw* need foes near each other, and a lone hero meets only two or three. Two things changed (December 2026):
+
+- ***Unstoppable*** also gives vigor equal to three times your Tier when you drop a foe. A mob that routs doesn't count, only one that is wiped out.
+- ***Wrecking Ball*** costs 3 Flame on top of its wager. It was 2.
+
+| | Juggernaut before | Juggernaut now | Belligerent Knight | Wall of Throne | The Boss |
+| --- | --- | --- | --- | --- | --- |
+| In a party | 81.9% | 81.7% | 79.6% | 83.6% | 83.0% |
+| In a party, no trees | 83.5% | 82.9% | 78.9% | 81.2% | 82.0% |
+| Alone | 73.1% | 79.5% | 82.9% | 82.1% | 78.3% |
+| Alone, no trees | 72.4% | 78.4% | 82.5% | 81.7% | 78.6% |
+
+Each number is 10,240 fights or more, give or take about 1. Without trees, foes keep 83% of their HP in a party and 87% alone, so compare along a row and not down a column.
+
+The vigor adds about 6 points alone and 1 in a party. The dearer *Wrecking Ball* takes the gain in a party back and costs almost nothing alone. At 4 Flame it would cost 4 points more in a party without trees.
+
+`TUNE=unst_vigor=0,wreck_cost=2` goes back.
 
 ### What the fights leave out
 
