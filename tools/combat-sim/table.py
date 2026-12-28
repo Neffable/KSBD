@@ -216,6 +216,12 @@ TUNE = dict(
     blood_a='defense',         # Blood for Blood's talent A: +1 Defense while bloodied (before: 'guard', +1 Guard)
     heaven='armor',            # Heaven-Reaching Blow ignores Armor only (before: 'both', Guard as well)
     roar_when='full',          # policy: Roar while not bloodied with two foes at Close, or an elite or Legend ('two': bloodied as well; 'spare': only after Striking; '': never)
+    wall_kit=True,             # the Wall of Throne plays its whole list, each talent only when it's held (before: False, no Recite the Law, Vigilance or Hold the Gate, Judgment always with its talent A, and few talents)
+    tenets='ally',             # Tenets: a foe that attacks an ally at Close to the Wall is Guilty, and that's all (before: 'law', also one that breaks a tenet, and from Tier II the Guilty take a curse against allies)
+    emblem3=False,             # Burning Emblem reaches Short and gives 1 vigor a turn from Tier III (before: True)
+    staff_when='most',         # policy: Plant the Staff for an ally below 80% HP while the Wall is above 40% ('hurt': below 50%; 'all': for anyone, while above 25%)
+    law_when='spare',          # policy: Recite the Law with an action the Wall can't Strike with ('first': also in place of the first Press of the fight; 'press': in place of any Press it doesn't need, with two foes to judge)
+    shield_when='spare',       # policy: the same for Shield Wall ('press': in place of a Press it doesn't need, with two allies at Close)
     school='',                 # the Hunter's Shadow School, from the old text: Moth, Panther, Wasp, Scorpion, Toad or Wolf
 )
 for _kv in os.environ.get('TUNE', '').split(','):
@@ -325,6 +331,11 @@ class U:
         self.loadout = []
         self.phase = 1
         self.guilty = False
+        self.walled = None      # Shield Wall: (whose, the round it was raised, Armor)
+        self.judged = None      # Judgment, talent B: whose
+        self.sworn = []         # Oath of Service: the named allies
+        self.sworn_b = False    # one of them, with talent B
+        self.staff_half = False  # Plant the Staff, talent A
         self.quarry = None
         self.pet = None         # the band the Hunter's beast is in
         self.pet_now = False    # this attack is the beast's
@@ -380,6 +391,10 @@ class U:
 
     def defense(self, att=None):
         d = self.Def + self.def_until_turn
+        if self.walled:
+            d += 2
+        if self.sworn_b:
+            d += 1
         if self.has('Edge Sense'):
             d += 1
         if self.has('No Form at All') and att is not None and att.T > self.T:
@@ -410,7 +425,7 @@ class U:
     prepared = False  # Prepared Ground, talent B before the traps that catch flying foes (trap_dmg='edge'): +1 Defense in the first round
 
     def armor(self):
-        a = self.Armor + self.armor_until_turn
+        a = self.Armor + self.armor_until_turn + (self.walled[2] if self.walled else 0)
         if self.has('Vomit Again') and self.bloodied():
             a += 1
         if getattr(self, 'melted', None) is not None:
@@ -503,6 +518,10 @@ def wall(T):
         u.loadout = ['Judgment', 'Twin Soul Form', 'Petal Shield', 'Blossoming Fire', 'Aguray Mat', 'Ten Thousand Places']
     u.vig = (T + 1) // 2  # Old Shell
     u.vigmax = u.maxHP // 4 + 2
+    if TUNE['wall_kit']:
+        give(u, 'Plant the Staff A', 'Judgment A', 'Shield Wall B')
+        if T >= 3:
+            give(u, 'Arrest A', 'Oath of Service B')
     return u
 
 
@@ -1193,7 +1212,7 @@ class Fight:
         for w in self.pcs:
             if w is not t and w.alive() and w.disc == 'Wall of Throne' and at_close(w, t):
                 self.old_heroics(w, f'{t.name} attacked at Close')
-                if TUNE['iron_review'] and w.has('Tenets') and not a.guilty:
+                if (TUNE['iron_review'] or TUNE['tenets'] == 'ally') and w.has('Tenets') and not a.guilty:
                     a.breaks_law = True  # Guilty once this attack is rolled
 
     def pillar_over(self, t):
@@ -1212,6 +1231,17 @@ class Fight:
             use(w, 'Pillar of Basalt (3 Flame paid)')
             self.L(f'    {f.name} spends 3 Flame to force its way past the pillar.')
         frm = f.pos
+        if TUNE['wall_kit'] and to != frm:
+            w = next((w for w in self.pcs if w.alive() and w.has('Hold the Gate') and w.pos != to and band(w, f) <= int(w.has('Hold the Gate A')) and not w.S('Stunned')), None)
+            if w is not None:
+                use(w, 'Hold the Gate')
+                f.move_tax = getattr(f, 'move_tax', 0) + 1
+                if w.has('Hold the Gate B'):
+                    self.damage(f, w.T, w)
+                if w.has('Hold the Gate mastery'):
+                    return False
+                if not f.alive():
+                    return False
         self.move_toward(f, t)
         self.headlong(f, frm)
         return True
@@ -1576,11 +1606,18 @@ class Fight:
             return False
         if u.side == 'pc':
             key = self.turn_id if self.R['pc_interrupts'] == 'turn' else self.round
-            return u.int_mark != key
+            return u.int_mark != key or self.vigilant(u)
         return u.int_left > 0
+
+    def vigilant(self, u):
+        """Vigilance: one extra interrupt, in the first round (talent A) or in every round (mastery)."""
+        return TUNE['wall_kit'] and (u.has('Vigilance mastery') or u.has('Vigilance A') and self.round <= 1) and u.once['vig_r'] != self.round
 
     def spend_interrupt(self, u):
         if u.side == 'pc':
+            if u.int_mark == (self.turn_id if self.R['pc_interrupts'] == 'turn' else self.round):
+                u.once['vig_r'] = self.round
+                use(u, 'Vigilance')
             u.int_mark = self.turn_id if self.R['pc_interrupts'] == 'turn' else self.round
         else:
             u.int_left -= 1
@@ -1733,7 +1770,9 @@ class Fight:
                     use(w, 'Anything Is a Weapon')
                     self.L(f'    {w.name} breaks a stool across the blow meant for {t.name}: the Strike is cancelled.')
                     return 0, True, None
-                if w.has('Plant the Staff') and (at_close(w, t) or w.has('Oath of Service') or (w.has('Plant the Staff mastery') and band(w, t) <= 1)) \
+                if TUNE['wall_kit'] and self.staff(w, t):
+                    return 0, False, w
+                if not TUNE['wall_kit'] and w.has('Plant the Staff') and (at_close(w, t) or w.has('Oath of Service') or (w.has('Plant the Staff mastery') and band(w, t) <= 1)) \
                         and self.interrupt_free(w) and self.can_pay(w, 'Plant the Staff') and w.HP > w.maxHP * 0.4 and t.HP < t.maxHP * 0.8:
                     self.pay(w, 'Plant the Staff')
                     self.spend_interrupt(w)
@@ -1874,6 +1913,30 @@ class Fight:
             self.L(f'    {t.name} ({nm}): +{t.foreseen} Defense.')
         return curse, miss, redirect
 
+    def staff(self, w, t):
+        """Plant the Staff: w takes the Strike meant for t. Oath of Service carries it to the named allies, at any range."""
+        sworn = t in w.sworn
+        near = at_close(w, t) or w.has('Plant the Staff mastery') and band(w, t) <= 1
+        if not (sworn or w.has('Plant the Staff') and near):
+            return False
+        own, hurt = {'most': (0.4, 0.8), 'hurt': (0.4, 0.5), 'all': (0.25, 9)}[TUNE['staff_when']]
+        free = sworn and w.has('Oath of Service mastery') and w.once['oath_r'] != self.round
+        if w.HP <= w.maxHP * own or t.HP >= t.maxHP * hurt or not self.can_pay(w, 'Plant the Staff') or w.S('Sealed') or w.S('Stunned') \
+                or not (free or self.interrupt_free(w)):
+            return False
+        self.pay(w, 'Plant the Staff')
+        if free:
+            w.once['oath_r'] = self.round
+        else:
+            self.spend_interrupt(w)
+        self.metrics['interrupt_prompts'] += 1
+        use(w, 'Plant the Staff' if w.has('Plant the Staff') and (near or not sworn) else 'Oath of Service')
+        self.L(f'    {w.name} plants the staff and takes the Strike meant for {t.name}.')
+        if not sworn:
+            w.pos = t.pos  # the mastery: move to Close with them first
+        w.staff_half = w.has('Plant the Staff A')
+        return True
+
     def can_parry(self, t):
         if not t.has('Parry') or not TUNE['parry_when'] or not (self.interrupt_free(t) or t.has('Parry mastery') and t.once['parry_r'] != self.round):
             return False
@@ -1980,8 +2043,10 @@ class Fight:
             net -= 1
         if a.S('Hatred') and a.hated is not None and a.hated is not t and a.hated.alive():
             net -= 1
+        if a.side == 'pc' and t.judged is not None and t.judged is not a:
+            net += 1
         if a.side == 'foe' and t.side == 'pc':
-            if a.guilty and any(w.has('Tenets') and w.T >= 2 for w in self.pcs if w.alive()):
+            if TUNE['tenets'] == 'law' and a.guilty and any(w.has('Tenets') and w.T >= 2 for w in self.pcs if w.alive()):
                 net -= 1
             if a.mob and a.bodies >= 6:
                 net += 1
@@ -2377,6 +2442,8 @@ class Fight:
             boons -= c
         elif t.side == 'foe' and single and not t.mob:
             pass
+        for p in self.pcs:
+            p.staff_half = p.staff_half and p is redirect
         if redirect is not None:
             t = redirect
         if a.has('The Circle') and a.circle_round != self.round and (t in a.attacked_me or a.has("Lord Intra's Circle") and getattr(t, 'hit_ally_round', -1) == self.round):
@@ -2555,6 +2622,9 @@ class Fight:
             self.pay(w, 'Shelter in Light')
             use(w, 'Shelter in Light')
             notes.append(f'{w.name} Shelter in Light halves it')
+        if t.staff_half:
+            d = (d + 1) // 2
+            notes.append('Plant the Staff halves it')
         if t.side == 'pc' and getattr(t, 'half_once', False):
             t.half_once = False
             d = (d + 1) // 2
@@ -2596,7 +2666,7 @@ class Fight:
     def emblem_armor(self, t):
         b = 0
         for w in self.pcs:
-            if w.alive() and w.disc == 'Wall of Throne' and w.halo >= 3 and w is not t and band(w, t) <= (1 if w.T >= 3 else 0):
+            if w.alive() and w.disc == 'Wall of Throne' and w.halo >= 3 and w is not t and band(w, t) <= (1 if w.T >= 3 and TUNE['emblem3'] else 0):
                 b = 1
         return b
 
@@ -2772,6 +2842,11 @@ class Fight:
             use(a, 'Earthshaker (Halo)')
         if crit and a.has('Mark the Throat mastery') and a.unseen and TUNE['throat'] != 18 and t.alive():
             self.status(t, 'Dazed', src=a)
+        if label == 'Judgment' and TUNE['wall_kit']:
+            if a.has('Judgment B'):
+                t.judged = a
+            if a.has('Judgment mastery'):
+                t.F = 0
         if a.has('Poisoned Knife') and t.alive() and not t.mob and not t.S('Poisoned') and (TUNE['knife_poison'] == 'hit' or d > 0 and a.once['poison_r'] != self.round):
             a.once['poison_r'] = self.round
             self.status(t, 'Poisoned', 99)
@@ -2808,6 +2883,15 @@ class Fight:
                 self._ttl = False
 
     # --- turns
+    def wall_starts(self, u):
+        """What the Wall put up until their next turn comes down."""
+        for p in self.pcs:
+            if p.walled and p.walled[0] is u and not (u.has('Shield Wall mastery') and self.round <= p.walled[1] + 1):
+                p.walled = None
+        for f in self.foes:
+            if f.judged is u:
+                f.judged = None
+
     def refined_hatred(self, a, t):
         """The Refined's Will rider: a foe gains Hatred of another creature (the party's front-liner)."""
         tank = next((p for p in self.pcs if p.alive() and p is not a and p.path == 'Iron'), None) \
@@ -2827,6 +2911,8 @@ class Fight:
         self.now = u
         self.close_openings(u, False)
         u.moved_n = 0
+        if u.disc == 'Wall of Throne':
+            self.wall_starts(u)
         if not u.vanished:  # The Empty One Watches keeps the Halo up for its Strike
             drop_halo(u)
         u.perfect_counter = False
@@ -2871,7 +2957,7 @@ class Fight:
                 if h.T >= 3:
                     u.vig = min(u.vigmax, u.vig + 1)
                 use(h, 'Corona (Halo)')
-            if u.side == 'pc' and h.alive() and h.disc == 'Wall of Throne' and h.halo >= 3 and h.T >= 3 and band(h, u) <= 1 and h is not u:
+            if u.side == 'pc' and h.alive() and h.disc == 'Wall of Throne' and h.halo >= 3 and h.T >= 3 and TUNE['emblem3'] and band(h, u) <= 1 and h is not u:
                 u.vig = min(u.vigmax, u.vig + 1)
         if u.has('Lizard Skin') and not any(at_close(u, e) for e in self.enemies(u)):
             u.st['Concealed'] = 99
@@ -4171,7 +4257,7 @@ class Fight:
             return
         if u.has('Judgment') and t.guilty and 'Judgment' in u.loadout:
             use(u, 'Judgment')
-            self.strike(u, t, label='Judgment', ignore_armor=True, edge=u.T, declare=dec)
+            self.strike(u, t, label='Judgment', ignore_armor=True, edge=u.T if u.has('Judgment A') or not TUNE['wall_kit'] else 0, declare=dec)
             return
         if u.has('Twin Soul Form') and 'Twin Soul Form' in u.loadout:
             use(u, 'Twin Soul Form')
@@ -4436,7 +4522,10 @@ class Fight:
                                             and any(p.F + fpt(p.T) < self.guard_vs(p, t) for p in allies_next) or TUNE['bring_down'] == 'close' and (t.reach == 0 or any(p.alive() and at_close(p, t) for p in self.pcs))):
             return go(down, 'Bring It Down', ['Prone'] + (['Exposed'] if u.has('Bring It Down A') else [])
                       + (['Immobile'] if u.has('Bring It Down mastery') else []))
-        if u.has('Arrest') and 'Arrest' in u.loadout and F >= 3 and t.guilty and not t.S('Sealed'):
+        if TUNE['wall_kit'] and 'Arrest' in u.loadout and F >= (2 if t.guilty and u.has('Arrest A') else 3) \
+                and not t.S('Immobile') and (t.guilty or band(u, t) <= max(u.reach, 0)):
+            return go(2 if t.guilty and u.has('Arrest A') else 3, 'Arrest', ['Immobile'] + (['Sealed'] if t.guilty else []) + (['Exposed'] if u.has('Arrest mastery') else []))
+        if not TUNE['wall_kit'] and u.has('Arrest') and 'Arrest' in u.loadout and F >= 3 and t.guilty and not t.S('Sealed'):
             return go(3, 'Arrest', ['Immobile', 'Sealed'])
         if u.has('Pankration Hold') and 'Pankration Hold' in u.loadout and F >= 3 and t.held_by is None and t.kind != 'Legend' and at_close(u, t):
             ok = go(3, 'Pankration Hold', 'Immobile', dur=1)
@@ -4648,7 +4737,9 @@ class Fight:
                 use(u, 'Petal Shield')
                 self.L(f'    {u.name}: Petal Shield, +{u.T} vigor to {len(near)} allies.')
                 return True
-        if u.has('Shield Wall') and 'Shield Wall' in u.loadout and R == 1 and not u.once['sw'] and pressed and u.F < self.guard_vs(u, t) and self.can_pay(u, 'Shield Wall'):
+        if TUNE['wall_kit'] and u.disc == 'Wall of Throne' and self.wall_spare(u, t, struck, pressed):
+            return True
+        if not TUNE['wall_kit'] and u.has('Shield Wall') and 'Shield Wall' in u.loadout and R == 1 and not u.once['sw'] and pressed and u.F < self.guard_vs(u, t) and self.can_pay(u, 'Shield Wall'):
             u.once['sw'] = 1
             self.pay(u, 'Shield Wall')
             for p in self.pcs:
@@ -4734,6 +4825,42 @@ class Fight:
                 return True
         # Halo-Bearer Kindle handled in kindle(), Flame Lance in _do_strike()
         return False
+
+    def wall_spare(self, u, t, struck, pressed):
+        """Recite the Law and Shield Wall, for an action the Wall can't Strike with."""
+        g = self.guard_vs(u, t)
+        spare = pressed and (struck or u.F < g)
+        rich = not pressed and not struck and u.F >= max(1, g) and not t.mob  # it can Strike without Pressing first
+        if 'Recite the Law' in u.loadout and not struck and not t.S('Exposed'):
+            fs = [f for f in self.enemies(u) if band(u, f) <= (2 if u.has('Recite the Law A') else 1) and (not f.guilty or u.has('Recite the Law mastery') and f.T < u.T)]
+            opens = t in fs and u.F >= max(1, g - 2) and not t.mob  # it could be Struck at once if it's Guilty
+            if fs and (spare and (len(fs) >= 2 or opens) or len(fs) >= 2 and not pressed and (TUNE['law_when'] == 'first' and self.round == 1 or TUNE['law_when'] == 'press' and rich)):
+                self.recite(u, fs)
+                return True
+        if 'Shield Wall' in u.loadout and (spare or rich and TUNE['shield_when'] == 'press' and sum(at_close(p, u) for p in self.allies(u)) >= 3 and u.F - self.new_cost(u, 'Shield Wall') >= g) and self.can_pay(u, 'Shield Wall') and not (u.walled and u.has('Shield Wall mastery') and u.walled[1] == self.round - 1):
+            near = [p for p in self.pcs if p.alive() and at_close(p, u)]
+            if len(near) >= 2 and any(band(e, u) <= max(e.reach, 0) + 1 for e in self.enemies(u)) and (struck or u.F - self.new_cost(u, 'Shield Wall') + fpt(u.T) + 2 >= g or not self.new_cost(u, 'Shield Wall')):
+                self.pay(u, 'Shield Wall')
+                for p in near:
+                    p.walled = (u, self.round, int(u.has('Shield Wall A')))
+                use(u, 'Shield Wall')
+                self.L(f'    {u.name}: Shield Wall, +2 Defense at Close.')
+                return True
+        return False
+
+    def recite(self, u, fs):
+        """Recite the Law: each foe becomes Guilty or takes a curse on its next attack. Foes choose at random."""
+        use(u, 'Recite the Law')
+        self.L(f'    {u.name} recites the Law.')
+        for f in fs:
+            both = u.has('Recite the Law mastery') and f.T < u.T
+            guilty = not f.guilty and self.rng.random() < 0.5
+            if both or guilty:
+                f.guilty = True
+            if both or not guilty:
+                f.curse_next += 1
+                if u.has('Recite the Law B') and not f.mob:
+                    self.status(f, 'Pacified', 1, src=u)
 
     def support_new(self, u, t, acts, struck, pressed, hurt):
         """Actions of the eight Disciplines added in the second Discipline pass."""
@@ -5040,7 +5167,7 @@ class Fight:
         if f.ftags.get('bounty') and not hasattr(f, 'bounty_target'):
             f.bounty_target = t
         f.st.pop('Concealed', None) if band(f, t) <= f.reach + 1 else None
-        if any(w.has('Tenets') for w in self.pcs if w.alive()) and not f.guilty:
+        if TUNE['tenets'] == 'law' and any(w.has('Tenets') for w in self.pcs if w.alive()) and not f.guilty:
             # the Wall's tenets: the GM rules the foe guilty once it attacks someone weaker or helpless
             if t.disc != 'Wall of Throne' and (t.bloodied() or t.S('Stunned') or t.S('Prone') or self.rng.random() < 0.3):
                 f.guilty = True
@@ -5227,6 +5354,10 @@ class Fight:
                 self.L(f"    {f.name} walks into {p.name}'s trap.")
                 self.damage(f, max(0, p.Edge - f.armor()), p)
                 self.status(f, 'Immobile', src=p)
+        if TUNE['wall_kit'] and p.has('Oath of Service'):
+            p.sworn = sorted((q for q in self.pcs if q is not p), key=lambda q: (q.maxHP, q.Def))[:2 if p.has('Oath of Service A') else 1]
+            for q in p.sworn:
+                q.sworn_b = p.has('Oath of Service B')
         if p.has('Prepared Ground') and TUNE['traps']:
             for _ in range(2 if p.has('Prepared Ground A') else 1):
                 self.lay_trap(p, 2, 'Prepared Ground')

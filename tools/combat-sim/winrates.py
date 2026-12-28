@@ -50,7 +50,8 @@ if 'through_many' not in ENV:
 LIVE = dict(table.TUNE)
 
 # {setting: (its Path, or 'all' for a rule everyone shares; its value before)}, for changes since the copy was saved
-SINCE_SAVED = {}
+SINCE_SAVED = {'wall_kit': ('Iron', False), 'tenets': ('Iron', 'law'), 'emblem3': ('Iron', True), 'staff_when': ('Iron', 'most'),
+               'law_when': ('Iron', 'spare'), 'shield_when': ('Iron', 'spare')}
 
 # What the fights play of each Discipline: {ability: talents and mastery (M) that do something}. Everything
 # else on the Discipline's list is a gap. An ability marked '-' is played but comes up in fewer than one
@@ -58,7 +59,8 @@ SINCE_SAVED = {}
 PLAYS = {
     'Belligerent Knight': {'Bloody Charge': 'ABM', 'Grit Teeth': 'ABM', 'Belligerent Oath': 'ABM', 'Blood for Blood': 'ABM',
                            "Knight's Fury": 'ABM', 'Shrug It Off': 'ABM', 'Roar': 'ABM', 'Headlong': '-AM'},
-    'Wall of Throne': {'Plant the Staff': 'BM', 'Shield Wall': '-B', 'Judgment': '', 'Arrest': '', 'Oath of Service': ''},
+    'Wall of Throne': {'Plant the Staff': 'ABM', 'Shield Wall': '-ABM', 'Judgment': 'ABM', 'Arrest': 'ABM', 'Oath of Service': 'ABM',
+                       'Recite the Law': '-ABM', 'Vigilance': '-AM', 'Hold the Gate': '-ABM'},
     'Juggernaut': {'Momentum': 'AM', 'Collide': '-B', 'Iron Hide': 'M', 'Wrecking Ball': 'B', 'Brace': '-AB', 'Grab and Throw': 'A'},
     'The Boss': {'Get Him!': 'AM', 'Meat Shield': 'A', 'Make an Example': '-A', 'Swarm': '', 'Rally': 'A', 'Turf': ''},
     'Cutter': {'Draw and Cut': 'M', 'Read the Line': 'A', 'Through Many': 'B', 'Edge Sense': '', 'Still Mind': '-AB', 'Cut the Arrow': '-'},
@@ -244,7 +246,7 @@ def fight(pcs, enc, foes_db, seed, halo):
 
 def check_fights(copy):
     """A few set fights between the saved teammates, to notice when the code or the foes have changed."""
-    use_settings({**LIVE, **copy['tune']})
+    use_settings({**LIVE, **{k: before for k, (_, before) in SINCE_SAVED.items()}, **copy['tune']})
     foes_db, halo, won, left = table.load_foes(), {}, 0, 0
     n = 0
     for e, enc in enumerate(disciplines.encounters()):
