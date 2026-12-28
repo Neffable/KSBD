@@ -585,7 +585,7 @@
   var SIGGUARD = { "Heaven-Reaching Blow": 1 }; // Signature Strikes that still have to beat Guard
   function sigRuns(u) { return !!(u.sigGeneric || OWNSIG[u.sig]); }
   // whose Halo 3 power play mode runs for your own characters (the quick-start heroes' all run)
-  var HALO3RUNS = { "The Boss": 1, "Duellist": 1, "The Hunter": 1, "Shadeside Knife": 1, "Wall of Throne": 1, "Juggernaut": 1 };
+  var HALO3RUNS = { "The Boss": 1, "Duellist": 1, "The Hunter": 1, "Shadeside Knife": 1, "Wall of Throne": 1, "Juggernaut": 1, "Belligerent Knight": 1 };
 
   // Tier II and III builds of the same six heroes, made in the character
   // creator with "Starting above Tier I" (25 and 62 XP): each Tier's numbers,
@@ -712,6 +712,7 @@
     s = s.replace("Name a foe: your Strikes against it get +2 damage until it falls.", "Name a foe: until it falls, your Strikes against it get +2 damage, and your Strikes against other foes get −1 damage.").replace("The named foe is also Vulnerable while the oath lasts", "The named foe is also Vulnerable to you while the oath lasts");
     var shrug = "Once a fight, end a status on yourself at the start of your turn."; // Shrug It Off, all of it
     if (s.indexOf(shrug) === 0) s = s.replace(shrug, "When you become bloodied, end every status on yourself.").replace("Use it twice a fight", "You also gain vigor equal to your Tier").replace(/Gain 1 Flame each time you use it|That status can't be put on you again until the end of the next round/, "Those statuses can't be put on you again until the end of the next round").replace("You also can't be Dazed", "You can't be Dazed or Stunned while bloodied");
+    s = s.replace("When you become bloodied, end every status on yourself.", "When you become bloodied, end every status on yourself and gain vigor equal to your Tier.").replace("You also gain vigor equal to your Tier", "The vigor is twice your Tier");
     // Headlong, all of it, in either older order
     if (/^(Withdraw never costs you an action|Foes must spend 2 actions to Withdraw from you)\./.test(s)) s = s.replace(/^[^.]*\./, "Once a round, when a foe at Close to you moves away, you can move with it and stay at Close.").replace(/Foes must spend 2 actions to Withdraw from you|Withdraw never costs you an action/, "Your next Strike against that foe gets +1 boon").replace("Your free move covers two bands when it takes you toward a foe", "You can also follow a foe that teleports, up to two bands").replace("You can't be made Immobile", "When you catch up with a foe this way, Press it for free");
     // Roar: Talent B now says Short, and the mastery lowers Guard
@@ -744,7 +745,8 @@
       .replace(/^Foes can't move past you at Close without spending an action\./, "Foes at Close to you take a curse on attacks against anyone else.");
     // Plant the Staff: half damage was Talent A
     s = s.replace("Take a Strike meant for an ally at Close to you.", "Take a Strike meant for an ally at Close to you, at half damage.").replace("You take only half its damage", "The foe also takes your Tier in damage");
-    return s.replace(/When a Strike damages you, gain 2 Flame\.( Gain 3 Flame instead, and 1 Halo\.)?|While you're bloodied, your Strikes get \+2 damage\./, "While you're bloodied, your Strikes get +Tier damage.")
+    return s.replace(/When a Strike damages you, gain 2 Flame\.( Gain 3 Flame instead, and 1 Halo\.)?|While you're bloodied, your Strikes get \+2 damage\.|While you're bloodied, your Strikes get \+Tier damage\./, "While you're bloodied, your Strikes get +Tier damage and you have +Tier Armor.")
+      .replace(/\+2 damage on your Strikes, but you take \+1 damage from every hit\.( \+3 damage instead\.)?/, "+2 damage on your Strikes.") // Battle Trance
       .replace(" The hit still counts for Fed by Wounds, even if you reduce it to nothing.", "")
       .replace(/Strike any foe in sight, ignoring Guard and Armor\.( If it defeats them, every foe of a lower Tier is Dazed\.)?/, "Strike any foe in sight, ignoring Armor.")
       // Bloody Charge, both older versions
@@ -764,7 +766,8 @@
     "Go for the Throat": ["your beast can move two bands again", "your beast can move again"],
     "Roar": ["Also gain 1 Flame per foe affected (max 3)", "Roar costs no Flame", "Roar costs 1 Flame"],
     "Bloody Charge": ["+2 damage if you're bloodied", "+1 boon on the Strike if you're bloodied"],
-    "Grit Teeth": ["You also gain 1 Flame", "Grit Teeth costs no Flame", "Grit Teeth costs 1 Flame"],
+    "Grit Teeth": ["You also gain 1 Flame", "Grit Teeth costs 1 Flame", "Grit Teeth costs no Flame"],
+    "Shrug It Off": ["You also gain vigor equal to your Tier", "The vigor is twice your Tier"],
     "Blood for Blood": ["You also get +1 damage while bloodied", "You can't be knocked Prone while bloodied", "You can't be Prone while bloodied"],
     "Belligerent Oath": ["Gain 2 Flame when the named foe falls", "Belligerent Oath costs no Flame", "Belligerent Oath costs 1 Flame"],
     "Plant the Staff": ["Gain 2 Flame when you use it", "Plant the Staff costs no Flame"],
@@ -1829,7 +1832,7 @@
     var a = t.armor + t.armorBonus - (hard ? 0 : t.sunder || 0);
     if (t.gp) a += gsum(t, "armor", null, null, { preview: true }).n;
     if (t.side === "pc") {
-      a += lawShield(t);
+      a += lawShield(t) + fedByWounds(t);
       if (t.has && t.has["The Unmoved"] && isStill(t)) a += 1;
       if (skinHard(t)) a += 3;
     }
@@ -2534,8 +2537,10 @@
   function oneCut(u) { return !!(u.has && u.has["One Cut"] && !(u.roundFlags && u.roundFlags.struck)); }
   // Finishing Blow, the Shadeside Knife's: a foe at half HP or less, or a mob at half its bodies
   function finishing(u, t) { return u.has && u.has["Finishing Blow"] && t && (bloodied(t) || t.kind === "mob" && t.bodies <= Math.ceil(t.startBodies / 2)) ? 2 : 0; }
-  // Fed by Wounds, the Belligerent Knight's: stronger while bloodied
+  // Fed by Wounds, the Belligerent Knight's: more damage and more Armor while bloodied
   function fedByWounds(u) { return u.has && u.has["Fed by Wounds"] && bloodied(u) ? u.T : 0; }
+  // Battle Trance, the Belligerent Knight's Halo active
+  function battleTrance(u) { return u.disc === "Belligerent Knight" && haloLit(u, 3) ? 2 : 0; }
   function pathFlame(t, a, what) {
     var p = PATH_FLAME[t.path];
     if (!p || p[0] !== what || t.crew || !alive(t) || a.side === t.side || t.roundFlags.pathFlame) return;
@@ -3406,7 +3411,7 @@
     o = o || {};
     var n = o.blow ? o.blow.n : flameEst(blowFlame(w, o), how);
     n += a.edge + (o.edge || 0) + (o.dmg || 0) + (o.will || 0) + (a.nextEdge || 0);
-    n += oathDmg(a, t);
+    n += oathDmg(a, t) + fedByWounds(a) + battleTrance(a);
     if (a.gp) { var gx = gctx(a, t, "strike", Object.assign({}, o, { preview: true })); gx.preview = true; n += gsum(a, "edge", "strike", t, gx).n; }
     if (a.kind === "mob" && a.bodies >= 3) n += Math.floor(a.bodies / 3);
     if (r && r.crit) n += a.T;
@@ -4709,6 +4714,7 @@
     if (oneCut(a) || o.label === "Final Slash") { dmg += 1; notes.push("One Cut +1"); }
     if (finishing(a, t)) { dmg += 2; notes.push("Finishing Blow +2"); }
     if (fedByWounds(a)) { dmg += a.T; notes.push("Fed by Wounds +" + a.T); }
+    if (battleTrance(a)) { dmg += 2; notes.push("Battle Trance +2"); }
     if (a.borrowed) { dmg += a.borrowed.n; notes.push((a.borrowed.why || "Borrowed Strength") + " +" + a.borrowed.n); a.borrowed = null; }
     if (a.def && a.def.kill) { dmg += 2; notes.push("Kill +2"); }
     if (o.bothDmg && o.both) { dmg += gv(o.bothDmg, a); notes.push("both rolls hit +" + gv(o.bothDmg, a)); }
@@ -7132,7 +7138,7 @@
     o = o || {};
     if (o.gen && o.gen.bleed && !o.bled) return asBled(u, o.gen, function () { return wagerChoices(u, t, min, max, Object.assign({}, o, { bled: 1 })); });
     var dark = darkArm(t), arm = o.ignoreArmor || dark ? 0 : Math.max(0, armorOf(t) - (u.pierce || 0) - (u.form === "First Cut" ? 1 : 0)), out = [];
-    var base = u.edge + (u.nextEdge || 0) + (u.kind === "mob" && u.bodies >= 3 ? Math.floor(u.bodies / 3) : 0) + (oneCut(u) || o.slash ? 1 : 0) + (o.slash || o.judge ? u.T : 0) + finishing(u, t) + fedByWounds(u) + lineOn(u, t) + (o.will || 0);
+    var base = u.edge + (u.nextEdge || 0) + (u.kind === "mob" && u.bodies >= 3 ? Math.floor(u.bodies / 3) : 0) + (oneCut(u) || o.slash ? 1 : 0) + (o.slash || o.judge ? u.T : 0) + finishing(u, t) + fedByWounds(u) + battleTrance(u) + lineOn(u, t) + (o.will || 0);
     var ga = o.gen || {};
     if (ga.edge && ga.edge !== "W") base += gv(ga.edge, u);
     if (ga.edgeFrom) base += (ga.edgeFrom === "Guard" ? u.guard : u.halo || 0) - u.edge;
@@ -8648,6 +8654,8 @@
   // Shade-Step, mastered: free once a turn, after you drop a foe
   function killFree(u, name) { return !!G.turn && G.turn.u === u && !!T().dropped && !T().used["free:" + name]; }
   // Take Flight: once a fight, the action it upgrades costs nothing
+  // Belligerent Oath with its talent: once a fight, moved to a new foe for nothing
+  function movedFree(u, name) { return ((u.friders || {})[name] || []).some(function (r) { return r.moved && r.freeOnce && !u.gonce["free:" + name] && u.gonce["did:" + name]; }); }
   function gFreeAct(u, name) {
     var s = afx(name);
     if (/Free/.test((s && s.slot) || "")) return true;
@@ -8742,7 +8750,7 @@
       if (r.set !== undefined) c = Math.min(c, r.set); else if (c) c = Math.max(r.min || 0, c - r.less);
     });
     if (name === "Lend the Skin" && u.has["One Stone"]) c = 0; // its keystone
-    if (c && ((u.friders || {})[name] || []).some(function (r) { return r.moved; }) && gFreeAct(u, name)) c = 0; // Belligerent Oath, moved "at no cost"
+    if (c && movedFree(u, name)) c = 0; // Belligerent Oath, moved "at no cost"
     if (c && fateOn(u) && isGambit(name)) c -= 1; // Sever Fate
     if (s.palm === 2 && c) c = gtag(u, "noGoing") && !u.gonce.noGoing ? 0 : palmKey(u, "Stop the Heart") ? c - 1 : c;
     if (name === "Feint" && t && t.gp && t.gp.length) c = Math.max(1, c - gsum(t, "feintLess", null, u, { preview: true }).n);
@@ -9035,7 +9043,7 @@
     if ((afx(name) || {}).clan) trickUsed(u, name);
   }
   async function gRunAct(u, t, o, name) {
-    var s = afx(name), at = gatk(u, name, t), cost = gCost(u, name, t), free = gFreeAct(u, name);
+    var s = afx(name), at = gatk(u, name, t), cost = gCost(u, name, t), free = gFreeAct(u, name), moved = movedFree(u, name);
     if (at.palm === 2 && !(await palmOath(u, name))) return;
     if (at.palm === 2) u.gonce.noGoing = true;
     if (at.eachFoe) u.gonce["ef:" + name + t.id] = true;
@@ -9048,6 +9056,7 @@
     if (!at.kind) {
       if (s.slot === "Move") T().moved = true;
       else if (!free) T().acts--;
+      else if (moved) { u.gonce["free:" + name] = true; log("pc", nm(u) + " moves " + esc(name) + " at no cost (once a fight)."); }
       else if (!/Free/.test(s.slot || "")) {
         var fr1 = (u.friders[name] || []).some(function (r) { return r.freeRound; });
         var frK = (u.friders[name] || []).some(function (r) { return r.freeKill; });

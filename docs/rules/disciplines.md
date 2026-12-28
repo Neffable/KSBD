@@ -61,18 +61,18 @@ Below those is a card for each ability you can choose (eight for most). The card
 
 A front-line brawler who grows stronger as they bleed.
 
-- **Core trait, *Fed by Wounds***: While you're bloodied, your Strikes get +Tier damage.
-- **Halo active, *Battle Trance***: +2 damage on your Strikes, but you take +1 damage from every hit.
+- **Core trait, *Fed by Wounds***: While you're bloodied, your Strikes get +Tier damage and you have +Tier Armor.
+- **Halo active, *Battle Trance***: +2 damage on your Strikes.
 - **Signature, *Heaven-Reaching Blow*** · Strike: Strike any foe in sight, ignoring Armor.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
 | **Bloody Charge** | Active · Strike | Take damage equal to your Tier, ignoring Armor. Then move up to one band toward a foe and Strike it for that much extra damage. | Move up to two bands instead | +1 boon on the Strike if you're bloodied | The Strike also pushes the target one band |
-| **Roar** | Active · Action (2 Flame) | Every foe at Close gains Hatred of you. | Roar costs 1 Flame | Roar reaches foes within Short | Foes affected also have −1 Guard |
-| **Grit Teeth** | Interrupt (2 Flame) | When hit, reduce the damage by your Tier + 2. | Grit Teeth costs 1 Flame | You also clear one status from yourself | Halve the damage instead, if that takes off more |
+| **Roar** | Active · Free (2 Flame) | Every foe at Close gains Hatred of you. | Roar costs 1 Flame | Roar reaches foes within Short | Foes affected also have −1 Guard |
+| **Grit Teeth** | Interrupt (1 Flame) | When hit, reduce the damage by your Tier + 2. | Grit Teeth costs no Flame | You also clear one status from yourself | Halve the damage instead, if that takes off more |
 | **Blood for Blood** | Passive | While bloodied, +1 to hit. | You also get +1 Defense while bloodied | You can't be Prone while bloodied | Each bonus becomes +2 |
-| **Belligerent Oath** | Active · Action (2 Flame) | Name a foe: until it falls, your Strikes against it get +2 damage, and your Strikes against other foes get −1 damage. | Belligerent Oath costs 1 Flame | Once a fight, move the oath to a new foe at no cost | The named foe is also Vulnerable to you while the oath lasts |
-| **Shrug It Off** | Passive | When you become bloodied, end every status on yourself. | You also gain vigor equal to your Tier | Those statuses can't be put on you again until the end of the next round | You can't be Dazed or Stunned while bloodied |
+| **Belligerent Oath** | Active · Free (2 Flame) | Name a foe: until it falls, your Strikes against it get +2 damage, and your Strikes against other foes get −1 damage. | Belligerent Oath costs 1 Flame | Once a fight, move the oath to a new foe at no cost | The named foe is also Vulnerable to you while the oath lasts |
+| **Shrug It Off** | Passive | When you become bloodied, end every status on yourself and gain vigor equal to your Tier. | The vigor is twice your Tier | Those statuses can't be put on you again until the end of the next round | You can't be Dazed or Stunned while bloodied |
 | **Headlong** | Passive | Once a round, when a foe at Close to you moves away, you can move with it and stay at Close. | Your next Strike against that foe gets +1 boon | You can also follow a foe that teleports, up to two bands | When you catch up with a foe this way, Press it for free |
 | **Knight's Fury** | Active · Press (1 Flame) | Make two Presses against one foe. | The two Presses can target different foes | The second Press lowers Guard by 1 more | While you're bloodied, make three Presses instead |
 

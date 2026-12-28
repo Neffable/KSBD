@@ -217,6 +217,11 @@ TUNE = dict(
     fury_cost=1,               # Flame Knight's Fury costs (before: 0)
     blood_a='defense',         # Blood for Blood's talent A: +1 Defense while bloodied (before: 'guard', +1 Guard)
     heaven='armor',            # Heaven-Reaching Blow ignores Armor only (before: 'both', Guard as well)
+    fed_armor=True,            # Fed by Wounds: +Tier Armor while bloodied as well (before: False)
+    trance_taken=0,            # damage Battle Trance adds to every hit you take (before: 1)
+    grit_cost=1,               # Flame Grit Teeth costs, 1 less with talent A (before: 2)
+    knight_free=True,          # Roar and Belligerent Oath are Free (before: False, an action each)
+    shrug_vigor=True,          # Shrug It Off: vigor equal to your Tier, twice that with talent A (before: False, talent A alone)
     roar_when='full',          # policy: Roar while not bloodied with two foes at Close, or an elite or Legend ('two': bloodied as well; 'spare': only after Striking; '': never)
     wall_kit=True,             # the Wall of Throne plays its whole list, each talent only when it's held (before: False, no Recite the Law, Vigilance or Hold the Gate, Judgment always with its talent A, and few talents)
     tenets='ally',             # Tenets: a foe that attacks an ally at Close to the Wall is Guilty, and that's all (before: 'law', also one that breaks a tenet, and from Tier II the Guilty take a curse against allies)
@@ -1511,8 +1516,7 @@ class Fight:
             use(t, 'Shrug It Off')
             for k in bad:
                 use(t, 'Shrug It Off (status ended)')
-            if t.has('Shrug It Off A'):
-                t.vig = min(t.vigmax, t.vig + t.T)
+            t.vig = min(t.vigmax, t.vig + t.T * (TUNE['shrug_vigor'] + t.has('Shrug It Off A')))
             if t.has('Shrug It Off B'):
                 t.barred = (set(bad), self.round + 1)
         if t.side == 'pc' and not was_bloodied and t.bloodied() and t.has('Blaze of Glory'):
@@ -1602,7 +1606,7 @@ class Fight:
             t.sig_ready = True
 
     # --- attacks
-    # what the Flame costs added on 27 December 2026 ask of a character: 1, or nothing with the talent that takes it off (Slip Away: slip_cost; Grit Teeth and Belligerent Oath: 2, or 1)
+    # what the Flame costs added on 27 December 2026 ask of a character: 1, or nothing with the talent that takes it off (Slip Away: slip_cost; Grit Teeth: grit_cost, or 1 less; Belligerent Oath: 2, or 1)
     FLAME_TALENT = {'Grit Teeth': 'A', 'Belligerent Oath': 'A', 'Plant the Staff': 'B', 'Shield Wall': 'B', 'Collide': 'B',
                     'Trample': 'B', 'Brace': 'B', 'Slip Away': 'B', 'Harry': 'A', 'Shelter in Light': 'A', 'Drunken Stagger': 'A', 'Swat Flies': 'B'}
 
@@ -1611,7 +1615,7 @@ class Fight:
         if name == 'Slip Away' and TUNE['flame_costs']:
             return int(TUNE['slip_cost'].split('/')[cheap])
         if name in ('Grit Teeth', 'Belligerent Oath') and TUNE['flame_costs'] and TUNE['knight'] != 'flame':
-            return 1 if cheap else 2
+            return (TUNE['grit_cost'] if name == 'Grit Teeth' else 2) - cheap
         return int(TUNE['flame_costs'] and not cheap)
 
     def can_pay(self, u, name):
@@ -2643,9 +2647,11 @@ class Fight:
             pass
         if t.side == 'pc':
             tarm = min(sim.ARMOR_CAP, tarm + self.emblem_armor(t))
+        if t.disc == 'Belligerent Knight' and TUNE['fed_armor'] and t.bloodied():
+            tarm += t.T  # Fed by Wounds
         d = max(1, d - max(0, tarm - armor_ignore))
         if t.side == 'pc' and t.halo >= 3 and t.disc == 'Belligerent Knight':
-            d += 1
+            d += TUNE['trance_taken']
         if t.side == 'pc' and t.has('Grit Teeth') and self.interrupt_free(t) and d >= 4 and self.can_pay(t, 'Grit Teeth'):
             self.pay(t, 'Grit Teeth')
             self.spend_interrupt(t)
@@ -3673,7 +3679,7 @@ class Fight:
         return not top.mob and top.HP >= 4 * (u.Edge + 4)
 
     def roar(self, u, struck):
-        """Roar, if roar_when says so. True if it took the action."""
+        """Roar, if roar_when says so. True if they did."""
         w = TUNE['roar_when']
         if not (TUNE['knight_kit'] and w and 'Roar' in u.loadout):
             return False
@@ -3775,7 +3781,7 @@ class Fight:
             u.oath = max(es, key=lambda e: (not e.mob, e.kind == 'Legend', e.maxHP))
             self.L(f'    {u.name} swears a Belligerent Oath against {u.oath.name}.')
             use(u, 'Belligerent Oath')
-            acts -= 1
+            acts -= 0 if TUNE['knight_free'] else 1
             t = u.oath
         if u.disc == 'The Hunter' and TUNE['beast'] == 'map':
             for f in self.foes:
@@ -3974,7 +3980,7 @@ class Fight:
             exposed = t.S('Exposed') or t.exposed_to is u or (u.has('Unseen Blade') and not u.first_strike_done) \
                 or (u.has('Clan Initiate') and u.S('Concealed') and not u.once['ci'])
             if self.roar(u, struck):
-                acts -= 1
+                acts -= 0 if TUNE['knight_free'] else 1
                 continue
             # one strike only
             can_strike = not struck and (u.F >= g or (exposed and u.F >= 1) or (pressed and u.F >= 2 and self.humble(u, t)))

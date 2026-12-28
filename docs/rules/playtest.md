@@ -1525,6 +1525,33 @@ The Boss won 80%, and the crew did nearly all of it. With no abilities at all th
 The abilities still add little each. The crew is often scattered by one good hit, and four of the five need lackeys. The size of the crew sets the Boss's strength: four lackeys win 73.5%.
 
 
+### The Belligerent Knight, tougher
+
+The Knight won 65%. Iron is the Path that takes the hits, so the strength it needed went into staying up. Its damage is the same.
+
+| | Wins | Hard | Deadly | Tiers I to V |
+| --- | --- | --- | --- | --- |
+| Before | 65.2% | 71% | 56% | 76 / 67 / 56 / 60 / 67 |
+| The whole rework | 74.8% | 80% | 66% | 80 / 73 / 68 / 72 / 80 |
+
+- ***Fed by Wounds*** gives +Tier Armor while you're bloodied, as well as the damage. It's worth 4 points.
+- ***Battle Trance*** no longer makes you take 1 more damage from every hit (1 point).
+- ***Grit Teeth*** costs 1 Flame, or nothing with Talent A. It was 2, or 1 (1 point).
+- ***Shrug It Off*** gives vigor equal to your Tier in its main text, and Talent A doubles it (1 to 2 points).
+- ***Roar*** and ***Belligerent Oath*** no longer take an action. They still cost 2 Flame (2 points together).
+
+### Iron, December 2026
+
+| Discipline | Wins | Hard | Deadly | Tiers I to V | Worst and best build |
+| --- | --- | --- | --- | --- | --- |
+| The Boss | 76.6% | 83% | 67% | 93 / 82 / 69 / 67 / 72 | 74–80% |
+| Wall of Throne | 76.6% | 82% | 69% | 89 / 77 / 71 / 70 / 76 | 75–79% |
+| Juggernaut | 75.6% | 83% | 65% | 83 / 69 / 72 / 73 / 82 | 72–78% |
+| Belligerent Knight | 74.8% | 80% | 66% | 80 / 73 / 68 / 72 / 80 | 70–81% |
+
+All four are on target, 1.8 points apart. They were 21.5 points apart before.
+
+
 ### What the fights leave out
 
 `winrates.py gaps` prints this list for any Discipline. For the five that were reworked first, the Wall of Throne, the Juggernaut and the Boss:
