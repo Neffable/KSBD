@@ -65,7 +65,7 @@ A front-line brawler who grows stronger as they bleed.
 
 - **Core trait, *Fed by Wounds***: While you're bloodied, your Strikes get +Tier damage and you have +Tier Armor.
 - **Halo active, *Battle Trance***: You count as bloodied. Anything that happens when you become bloodied still waits until you drop to half HP.
-- **Signature, *Heaven-Reaching Blow*** · Strike: Strike any foe in sight, ignoring Armor.
+- **Signature, *Paid in Blood*** · Strike: Strike a foe at Close for extra damage equal to the HP you've lost, up to three times your Tier. If it hits, the foe is [Bleeding](combat.md#bleeding).
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |

@@ -248,6 +248,9 @@ TUNE = dict(
     knight_mastery='Grit Teeth',  # build: the free mastery from Tier IV
     fury_cost=1,               # Flame Knight's Fury costs (before: 0)
     blood_a='defense',         # Blood for Blood's talent A: +1 Defense while bloodied (before: 'guard', +1 Guard)
+    knight_sig='paid',         # the Knight's Signature: 'paid', Paid in Blood (before: 'heaven', Heaven-Reaching Blow)
+    paid_cap=3,                # Paid in Blood adds the HP lost, up to this many times their Tier
+    paid_bleed=True,           # Paid in Blood leaves the foe Bleeding
     heaven='armor',            # Heaven-Reaching Blow ignores Armor only (before: 'both', Guard as well)
     fed_armor=True,            # Fed by Wounds: +Tier Armor while bloodied as well (before: False)
     trance='bloodied',         # Battle Trance: the Knight counts as 'bloodied' while Halo is active, but only becomes bloodied (Shrug It Off) at half HP (before: 'damage', +2 on Strikes)
@@ -341,7 +344,7 @@ def fpt(T):
 
 
 if TUNE['knight'] == 'flame':  # the rules before any of it changed
-    TUNE.update(knight_kit=False, fury_cost=0, heaven='both', trance='damage')
+    TUNE.update(knight_kit=False, fury_cost=0, heaven='both', trance='damage', knight_sig='heaven')
 
 
 class Log:
@@ -397,6 +400,7 @@ class U:
         self.read = {}  # Read the Line: {foe: kept from the turn before}
         self.dark_used = False  # this turn's Smokeless Dark
         self.sig_low = None  # what Halo drops to when the Signature under way is finished
+        self.bled, self.on_turn = 0, False  # Bleeding: actions paid for this turn, and whether it's under way (foes)
         self.vig = 0
         self.vigmax = HP // 4
         self.pos = 0
@@ -1286,7 +1290,7 @@ ENCOUNTERS = [
 
 # ---------------------------------------------------------------- the fight
 
-BAD = ('Stunned', 'Dazed', 'Immobile', 'Sealed', 'Vulnerable', 'Weakened', 'Exposed', 'Poisoned', 'Prone', 'Pacified', 'Hatred', 'Blinded', 'Disarmed')
+BAD = ('Stunned', 'Dazed', 'Immobile', 'Sealed', 'Vulnerable', 'Weakened', 'Exposed', 'Poisoned', 'Prone', 'Pacified', 'Hatred', 'Blinded', 'Disarmed', 'Bleeding')
 
 
 class Fight(foe_moves.Moves):
@@ -1888,6 +1892,7 @@ class Fight(foe_moves.Moves):
             u.int_mark = self.turn_id if self.R['pc_interrupts'] == 'turn' else self.round
         else:
             u.int_left -= 1
+            self.bleed(u)
 
     def try_clash(self, a, t, wager):
         """Clash of wills: t answers a's Strike. Returns 'att', 'def' or None."""
@@ -2452,6 +2457,9 @@ class Fight(foe_moves.Moves):
         """A Press. Returns True on a hit."""
         if a.side == 'pc' and TUNE['press_unhides'] and not (label == 'Many Knives' and a.has('Many Knives mastery')):
             a.st.pop('Concealed', None)  # a Press is an attack: it ends Concealed
+        self.bleed_action(a)
+        if not a.alive():
+            return False
         if a.first_curse:
             boons -= 1
             a.first_curse = False
@@ -2763,6 +2771,9 @@ class Fight(foe_moves.Moves):
             a.once['bounty'] = 1
         if not (ex or ignore_guard) and wager < g:
             return 'illegal'
+        self.bleed_action(a)
+        if not a.alive():
+            return None
         # all in: wagering all your Flame on a Strike Declares it
         if a.side == 'pc' and self.R['declare'] == 'allin' and single and label not in EXTRA_STRIKES:
             if declare:
@@ -3425,6 +3436,10 @@ class Fight(foe_moves.Moves):
                 acts -= min(cost, 2)
                 u.st.pop('Poisoned', None)
                 self.L(f'  {u.name} spends {cost} action{"s" if cost > 1 else ""} to purge the poison.')
+        if u.side == 'foe' and u.S('Bleeding') and u.HP <= 4 and not u.S('Stunned'):  # it binds the wound, which costs no damage
+            acts -= 1
+            u.bled += 1
+            u.st.pop('Bleeding')
         if u.S('Stunned'):
             acts = 0
         elif u.S('Dazed'):
@@ -3484,7 +3499,7 @@ class Fight(foe_moves.Moves):
                 h.corner[0].st.pop('Immobile', None)
                 h.corner = None
         for k in list(u.st):
-            if k in ('Poisoned', 'Concealed') or k == 'Exposed' and u.open_by is not None:
+            if k in ('Poisoned', 'Bleeding', 'Concealed') or k == 'Exposed' and u.open_by is not None:
                 continue
             u.st[k] -= 1
             if u.st[k] <= 0:
@@ -3956,6 +3971,8 @@ class Fight(foe_moves.Moves):
         es = self.enemies(u)
         if not es:
             return False
+        if u.disc == 'Belligerent Knight' and TUNE['knight_sig'] == 'paid':
+            return False  # used at Close, in place of a Strike (_do_strike)
         if u.disc == 'Cutter' and TUNE['final_slash'] != 'bladeless':
             t = self.pick_target(u)
             if t is None or band(u, t) > u.reach:
@@ -4811,9 +4828,28 @@ class Fight(foe_moves.Moves):
             use(u, 'Lunge (again)')
         STATS[u.name][f'lunge chain {n}'] += 1
 
+    def paid_in_blood(self, u, t, g):
+        """The Knight's Signature, in place of a Strike: once they've lost HP equal to their Tier, and not on a mob or a
+        foe that a plain Strike drops. It ends their Battle Trance. True if it was used."""
+        lost = min(u.maxHP - u.HP, int(TUNE['paid_cap']) * u.T)
+        plain = u.F + u.Edge + (u.T if u.bloodied() else 0) - t.armor()
+        if u.disc != 'Belligerent Knight' or TUNE['knight_sig'] != 'paid' or not u.cur_turn or u.halo < self.R['signature_halo'] or u.sig_low is not None \
+                or self.nukes_left(u) or t.mob or lost < u.T or t.HP <= plain or not at_close(u, t) or u.F < max(1, 0 if t.S('Exposed') else g):
+            return False
+        self.metrics['sig_used'][u.disc] += 1
+        use(u, 'Signature')
+        self.L(f'    ** {u.name} burns golden: Paid in Blood! **')
+        u.sig_low = 5 if u.halo >= 10 else 0
+        if self.strike(u, t, wager=u.F, label='Paid in Blood', edge=lost) and TUNE['paid_bleed'] and t.alive():
+            self.status(t, 'Bleeding', 99, src=u)
+        drop_halo(u)
+        return True
+
     def _do_strike(self, u, t, acts):
         R = self.round
         g = self.guard_vs(u, t)
+        if self.paid_in_blood(u, t, g):
+            return
         if TUNE['knight_kit'] and 'Bloody Charge' in u.loadout and not t.mob and u.F >= max(1, g) and self.charge_ok(u) \
                 and not (t.HP <= u.F + u.Edge - t.armor()) and not (u.has('Sever Rock') and 'Sever Rock' in u.loadout and t.armor() > u.T):
             return self.charge(u, t)
@@ -5954,7 +5990,28 @@ class Fight(foe_moves.Moves):
         return any(m.alive() and m.disc == 'The Master' and m.halo >= 3 and (m is t or (m.T >= 3 and TUNE['breath_rungs'] and at_close(m, t)))
                    for m in self.pcs)
 
+    def bleed(self, f, n=1):
+        """Bleeding: 1 damage for each action spent or interrupt used. Armor doesn't reduce it."""
+        if f.S('Bleeding') and f.alive():
+            use(f, 'Bleeding')
+            self.damage(f, n)
+
+    def bleed_action(self, f):
+        """A bleeding foe's Press or Strike on its own turn: at most the two actions it has."""
+        if f.side == 'foe' and f.S('Bleeding') and f.on_turn and f.bled < 2:
+            f.bled += 1
+            self.bleed(f)
+
     def foe_turn(self, f):
+        """One turn, and the damage from Bleeding for actions that weren't a Press or a Strike."""
+        f.bled, f.on_turn = 0, True
+        acts = 0 if f.S('Stunned') else 1 if f.S('Dazed') else 2
+        self.foe_acts(f)
+        f.on_turn = False
+        if f.S('Bleeding') and f.bled < acts:
+            self.bleed(f, acts - f.bled)
+
+    def foe_acts(self, f):
         self.turn_id += 1
         acts = self.start_turn(f)
         f.acted = True

@@ -584,12 +584,14 @@
     "Cut the Moment": "Take a full extra turn immediately after this one.",
     "Perfect Counter": "Spend Flame as one wager. Until your next turn, every attack against you misses and is answered by a Strike with that whole wager. These Strikes ignore Guard.",
     "Sun Among Us": "Every foe within Short takes twice your Tier in damage and is Blinded.",
+    "Paid in Blood": "Strike a foe at Close for extra damage equal to the HP you've lost, up to three times your Tier. If it hits, the foe is Bleeding.",
     "Nowhere Left": "Until the end of your next turn, one foe at Close to your beast is Immobile and can't use interrupts."
   };
 
   var OWNSIG = Object.assign({}, SIGTEXT); // the ones play mode has rules for
-  var SIGGUARD = { "Heaven-Reaching Blow": 1 }; // Signature Strikes played as written: they have to beat Guard, and add no damage of their own
-  var SIGSIGHT = { "Heaven-Reaching Blow": 1 }; // Signature Strikes that hit any foe in sight, which is out to Long
+  var SIGPLAIN = { "Final Slash": 1, "Paid in Blood": 1 }; // Signature Strikes that have to beat Guard, as a plain Strike does
+  // Paid in Blood's extra damage: the HP its user has lost, up to three times their Tier
+  function paidFor(u) { return clamp(u.maxHP - u.HP, 0, 3 * u.T); }
   function sigRuns(u) { return !!(u.sigGeneric || OWNSIG[u.sig]); }
   // whose Halo 3 power play mode runs for your own characters (the quick-start heroes' all run)
   var HALO3RUNS = { "The Boss": 1, "Duellist": 1, "The Hunter": 1, "Shadeside Knife": 1, "Wall of Throne": 1, "Juggernaut": 1, "Belligerent Knight": 1, "Halo-Bearer": 1, "Atru Mystic": 1, "Iron Monk": 1, "The Master": 1, "White Hand": 1, "Red Hand": 1, "Word-Smith": 1, "The Refined": 1 };
@@ -702,7 +704,7 @@
   // the Shadow Arts' thirteen hidden clans
   var CLANS = ["Lizard", "Panther", "Bat", "Moth", "Spider", "Viper", "Toad", "Centipede", "Wolf", "Stone Beetle", "Scorpion", "Wasp", "Fox"];
   // characters and fights saved before a Signature was renamed
-  function sigNamed(n) { return { "Bladeless Cut": "Final Slash", "The Empty One Watches": "Nowhere Left" }[n] || n || ""; }
+  function sigNamed(n) { return { "Bladeless Cut": "Final Slash", "The Empty One Watches": "Nowhere Left", "Heaven-Reaching Blow": "Paid in Blood" }[n] || n || ""; }
   function abNamed(n) { return n === "Hamstring" ? "Bring It Down" : n === "Deep Mark" ? "Pack Tactics" : n; } // renamed in December 2026
   // Until December 2026 the damage bonus was a stat called Edge. A character saved before that has the old
   // words in its abilities' text, which has to match the rules for its talents to work (texts[n].indexOf in registerGen).
@@ -787,7 +789,7 @@
     return s.replace(/When a Strike damages you, gain 2 Flame\.( Gain 3 Flame instead, and 1 Halo\.)?|While you're bloodied, your Strikes get \+2 damage\.|While you're bloodied, your Strikes get \+Tier damage\./, "While you're bloodied, your Strikes get +Tier damage and you have +Tier Armor.")
       .replace(/\+2 damage on your Strikes, but you take \+1 damage from every hit\.( \+3 damage instead\.)?|^\+2 damage on your Strikes\.$/, "You count as bloodied. Anything that happens when you become bloodied still waits until you drop to half HP.") // Battle Trance
       .replace(" The hit still counts for Fed by Wounds, even if you reduce it to nothing.", "")
-      .replace(/Strike any foe in sight, ignoring Guard and Armor\.( If it defeats them, every foe of a lower Tier is Dazed\.)?/, "Strike any foe in sight, ignoring Armor.")
+      .replace(/Strike any foe in sight, ignoring (Guard and )?Armor\.( If it defeats them, every foe of a lower Tier is Dazed\.)?/, "Strike a foe at Close for extra damage equal to the HP you've lost, up to three times your Tier. If it hits, the foe is Bleeding.") // Heaven-Reaching Blow, now Paid in Blood
       // Bloody Charge, both older versions
       .replace(/Rush, then Strike the same foe with \+1 damage\.( The Strike's wager can't exceed your Tier \+ 2, unless you're bloodied\.)?|As one action, Rush one band toward a foe, with no Press, and Strike it\. Before the Strike, .*? deals that much extra\./, "Take damage equal to your Tier, ignoring Armor. Then move up to one band toward a foe and Strike it for that much extra damage.")
       .replace(/The Rush moves one extra band|Move up to two bands toward the foe instead of Rushing, so you aren't Overextended/, "Move up to two bands instead")
@@ -920,7 +922,7 @@
       wpnRelic: !!c.wpnRelic, armRelic: !!c.armRelic, xpLeft: clamp(Math.round(+c.xpLeft) || 0, -999, 999), xpGot: names(c.xpGot, 200), born: +c.born || 0, burden: clamp(Math.round(+c.burden) || 0, 0, 6), gave: names(c.gave, 8), wealth: clamp(Math.round(+c.wealth) || 0, 0, 5)
     };
     if (net) BASE[key].net = true;
-    if (generic && c.sig) SIGTEXT[c.sig] = (c.sigText || "") + (c.sigSlot === "Strike" ? " (Play mode plays it as a Signature Strike: " + (SIGGUARD[sigNamed(c.sig)] ? "wager at least their Guard; it ignores Armor.)" : "wager any Flame; it ignores Guard and Armor and adds your Tier to the damage.)") : " (Play mode doesn't run this one yet.)");
+    if (generic && c.sig) SIGTEXT[c.sig] = (c.sigText || "") + (c.sigSlot === "Strike" ? " (Play mode plays it as a Signature Strike: " + "wager any Flame; it ignores Guard and Armor and adds your Tier to the damage.)" : " (Play mode doesn't run this one yet.)");
   }
   // the creator saves Convictions as "Major · Minor · Minor"; the first is the Major
   function majorConv(c) { return String(c.conv || "").split(" · ")[0].trim(); }
@@ -7316,8 +7318,8 @@
   function wagerRange(u, a, t) {
     var x = strikeExtras(u, t), gat = a.gen ? gatk(u, a.gname, t) : null, hands = a.id === "Killing blow" || a.id === "The Head Leaves the Body";
     if (gat && gat.ignGuard || hands) x.ignoreGuard = true;
-    var min = (a.id === "Signature" && (u.sigGeneric && !SIGGUARD[u.sig] || u.sig === "Perfect Counter" || u.sig === "Knife in the Dark")) ? 1 : (a.id === "Signature" && u.sig !== "Final Slash" && !SIGGUARD[u.sig]) ? 0 : minWager(u, t, x.ignoreGuard, gat ? gat.guardMinus : 0);
-    var far = a.id === "Signature" && u.sig !== "Final Slash" && !SIGGUARD[u.sig] || gat && gat.kind !== "strike" ? 0 : farCost(u, t), cost = gat && gat.kind === "strike" ? gCost(u, a.gname, t) : 0, top = u.F - far - cost;
+    var min = (a.id === "Signature" && (u.sigGeneric || u.sig === "Perfect Counter" || u.sig === "Knife in the Dark")) ? 1 : (a.id === "Signature" && !SIGPLAIN[u.sig]) ? 0 : minWager(u, t, x.ignoreGuard, gat ? gat.guardMinus : 0);
+    var far = a.id === "Signature" && !SIGPLAIN[u.sig] || gat && gat.kind !== "strike" ? 0 : farCost(u, t), cost = gat && gat.kind === "strike" ? gCost(u, a.gname, t) : 0, top = u.F - far - cost;
     return { cost: cost, min: min, max: Math.max(min, a.cap ? Math.min(top, a.cap(u)) : top), hands: hands, gat: gat, far: far };
   }
   function minWager(u, t, ignoreGuard, gm) {
@@ -7327,7 +7329,7 @@
     o = o || {};
     if (o.gen && o.gen.bleed && !o.bled) return asBled(u, o.gen, function () { return wagerChoices(u, t, min, max, Object.assign({}, o, { bled: 1 })); });
     var dark = darkArm(t), arm = o.ignoreArmor || dark ? 0 : Math.max(0, armorOf(t) - (u.pierce || 0) - (u.form === "First Cut" ? 1 : 0)), out = [];
-    var base = u.edge + (u.nextEdge || 0) + (u.kind === "mob" && u.bodies >= 3 ? Math.floor(u.bodies / 3) : 0) + (oneCut(u) || o.slash ? 1 : 0) + (o.slash || o.judge ? u.T : 0) + finishing(u, t) + fedByWounds(u) + lineOn(u, t) + (o.will || 0);
+    var base = u.edge + (u.nextEdge || 0) + (u.kind === "mob" && u.bodies >= 3 ? Math.floor(u.bodies / 3) : 0) + (oneCut(u) || o.slash ? 1 : 0) + (o.slash || o.judge ? u.T : 0) + (o.paid ? paidFor(u) : 0) + finishing(u, t) + fedByWounds(u) + lineOn(u, t) + (o.will || 0);
     var ga = o.gen || {};
     if (ga.edge && ga.edge !== "W") base += gv(ga.edge, u);
     if (ga.edgeFrom) base += (ga.edgeFrom === "Guard" ? u.guard : u.halo || 0) - u.edge;
@@ -7962,17 +7964,18 @@
       run: async function (u) { bindWound(u); } },
     { id: "Break free", group: "other", show: function (u) { return !!u.heldBy || !!u.holding; }, avail: function (u) { return needAct(); },
       run: async function (u) { T().acts--; if (u.heldBy) { var h = byId(u.heldBy); releaseHold(u); log("info", nm(u) + " breaks free of " + (h ? nm(h) : "the hold") + "."); } else if (u.holding) { var x = byId(u.holding); if (x) releaseHold(x); log("info", nm(u) + " lets go."); } } },
-    { id: "Signature", group: "sig", wager: function (u) { return u.sigGeneric || ["Final Slash", "Knife in the Dark", "Sparrow Pecks the Ox", "Perfect Counter"].indexOf(u.sig) >= 0; },
+    { id: "Signature", group: "sig", wager: function (u) { return u.sigGeneric || ["Final Slash", "Paid in Blood", "Knife in the Dark", "Sparrow Pecks the Ox", "Perfect Counter"].indexOf(u.sig) >= 0; },
       avail: function (u, t) {
         var base = first(u.sig ? "" : "no Signature", sigRuns(u) ? "" : "play mode doesn't run this one yet", u.sigDrop ? "your last one isn't finished" : "", haloLit(u, 6) ? "" : "needs Halo 6", needAct());
         if (base) return base;
         if (u.sig === "Final Slash") return first(foeTarget(t), strikeSlot(), inReach(u, t) ? "" : "out of reach", wagerOk(u, t));
+        if (u.sig === "Paid in Blood") return first(foeTarget(t), strikeSlot(), inReach(u, t, 0) ? "" : "only at Close", wagerOk(u, t));
         if (u.sig === "Knife in the Dark") return first(foeTarget(t), strikeSlot(), band(u, t) <= 1 ? "" : "out of reach", gunEmpty(u, t) ? EMPTY : "", u.F >= 1 ? "" : "needs 1 Flame");
         if (u.sig === "Sparrow Pecks the Ox") return first(foeTarget(t), strikeSlot(), inReach(u, t) ? "" : "out of reach");
         if (u.sig === "Perfect Counter") return u.F >= 1 ? "" : "needs 1 Flame";
         if (u.sig === "That's Our Boss!") return first(foeTarget(t), lackeysOf(u).length ? "" : "the crew is gone");
         if (u.sig === "Nowhere Left") return first(foeTarget(t, true), petAt(u, t) ? "" : NOPET);
-        if (u.sigGeneric) return first(foeTarget(t), strikeSlot(), inReach(u, t) || SIGSIGHT[u.sig] && inReach(u, t, 3) ? "" : SIGSIGHT[u.sig] ? "out of sight" : "out of reach", gunEmpty(u, t) ? EMPTY : "", SIGGUARD[u.sig] ? wagerOk(u, t) : u.F >= 1 ? "" : "needs 1 Flame");
+        if (u.sigGeneric) return first(foeTarget(t), strikeSlot(), inReach(u, t) ? "" : "out of reach", gunEmpty(u, t) ? EMPTY : "", u.F >= 1 ? "" : "needs 1 Flame");
         return "";
       },
       run: async function (u, t, o) { await signature(u, t, o); } }
@@ -11046,6 +11049,7 @@
     log("sig", nm(u) + " uses their Signature: <b>" + esc(u.sig) + "</b>.");
     await pause(500);
     if (u.sig === "Final Slash") { T().struck = true; await strike(u, t, o.wager, { label: "Final Slash", noClash: true, legend: true }); }
+    else if (u.sig === "Paid in Blood") { T().struck = true; await strike(u, t, o.wager, { label: "Paid in Blood", mainDmg: paidFor(u), onHit: function (x) { if (!alive(x)) return; setStatus(x, "Bleeding", 99, u); if (S(x, "Bleeding")) log("pc", nm(x) + " is <b>Bleeding</b>."); } }); }
     else if (u.sig === "Knife in the Dark") await knifeInTheDark(u, t, o.wager);
     else if (u.sig === "Sparrow Pecks the Ox") { T().struck = true; await strike(u, t, Math.max(0, o.wager || 0), { label: "Sparrow Pecks the Ox", ignoreScale: true, onHit: function (x) { setStatus(x, "Prone", 1, u); setStatus(x, "Stunned", 1, u); log("pc", nm(x) + " is knocked down and Stunned."); } }); }
     else if (u.sig === "That's Our Boss!") { setStatus(t, "Immobile", 1, u); if (t.kind !== "mob") setStatus(t, "Exposed", 1, u); G.bossPile = t.id; lackeysOf(u).forEach(function (c) { setCell(c, t.pos, rowOf(t)); }); log("pc", "The crew piles onto " + nm(t) + ": Immobile and Exposed, and every Press against it this round gives double Flame."); }
@@ -11055,7 +11059,7 @@
       enemies(u).filter(function (f) { return band(f, u) <= 1; }).forEach(function (f) { damage(f, Math.max(0, 2 * u.T - armorOf(f)), u); setStatus(f, "Blinded", 1, u); if (S(f, "Blinded")) log("pc", nm(f) + " is <b>Blinded</b>."); });
     }
     else if (u.sig === "Cut the Moment") { G.extraTurn = u.id; log("pc", nm(u) + " cuts the moment: an extra turn follows this one."); }
-    else if (u.sigGeneric) { T().struck = true; await strike(u, t, Math.max(1, o.wager || 0), { label: u.sig, ignoreGuard: !SIGGUARD[u.sig], ignoreScale: !SIGGUARD[u.sig], ignoreArmor: true, edge: SIGGUARD[u.sig] ? 0 : u.T }); }
+    else if (u.sigGeneric) { T().struck = true; await strike(u, t, Math.max(1, o.wager || 0), { label: u.sig, ignoreGuard: true, ignoreScale: true, ignoreArmor: true, edge: u.T }); }
     else if (u.sig === "Nowhere Left") {
       var q = t, was = q.st.Immobile;
       setStatus(q, "Immobile", 99, u); setStatus(q, "Nowhere Left", 99, u);
@@ -11311,7 +11315,7 @@
     }
     if (petOf(u) && petBest(u, t) !== null) await aiDo(u, "Move the Beast", t);
     var aiSig = async function () {
-      if (haloLit(u, 6) && !actionById("Signature").avail(u, t) && (u.sig === "Pillar of Basalt" || u.sig === "Cut the Moment" || u.sig === "That's Our Boss!" || u.sig === "Nowhere Left" || (u.sig === "Sun Among Us" ? enemies(u).some(function (f) { return band(f, u) <= 1; }) : u.F >= guardOf(t, u)))) await aiDo(u, "Signature", t, { wager: u.F });
+      if (haloLit(u, 6) && !actionById("Signature").avail(u, t) && (u.sig === "Pillar of Basalt" || u.sig === "Cut the Moment" || u.sig === "That's Our Boss!" || u.sig === "Nowhere Left" || (u.sig === "Sun Among Us" ? enemies(u).some(function (f) { return band(f, u) <= 1; }) : u.F >= guardOf(t, u) && (u.sig !== "Paid in Blood" || paidFor(u) >= u.T)))) await aiDo(u, "Signature", t, { wager: u.F });
     };
     await aiSig();
     await aiFetchCoin(u);
@@ -11337,7 +11341,7 @@
     if (u.disc === "Red Hand" && groundPlans(u, TRANSMUTED, null, t).some(function (p) { return p.v > 0; })) await aiDo(u, "Transmute", t);
     await aiOneOffs(u, t);
     if (alive(u) && alive(t)) await driftDance(u, t);
-    if ((u.sig === "Final Slash" || u.sig === "Knife in the Dark") && alive(u) && alive(t) && T().acts > 0) await aiSig(); // now that it's in reach
+    if ((SIGPLAIN[u.sig] || u.sig === "Knife in the Dark") && alive(u) && alive(t) && T().acts > 0) await aiSig(); // now that it's in reach
     var guard = await aiArcher(u) ? 6 : 0; // holding a draw, an archer does nothing else
     while (T().acts > 0 && alive(u) && guard++ < 6 && !G.over) {
       if (!alive(t)) { t = nearestFoe(u); if (!t) break; }
@@ -14132,7 +14136,7 @@
       if (u.tpl === "angel" && !u.once.holy && (p.id === "Strike" || p.id === "Judgment")) out += '<label class="kp-chk"><input type="checkbox" data-opt="holy" ' + (p.holy ? "checked" : "") + "> Holy Fire (once a fight: ignore Armor)</label>";
       // the amount is set here, and a tap on a lit foe attacks with it
       var capText = [a.cap && a.cap(u) < u.F ? "cap " + a.cap(u) : "", wr.far ? "and " + wr.far + " more for the distance" : "", wr.cost ? "and " + wr.cost + " more for " + esc(a.label) : ""].filter(Boolean).join(", ");
-      var rows = wagerChoices(u, t, min, max, { far: wr.far + wr.cost, hands: hands, will: a.will && p.spendWill && !a.wtext ? u.will : 0, slash: p.id === "Signature" && u.sig === "Final Slash", judge: p.id === "Judgment", ignoreArmor: (p.holy && u.tpl === "angel") || !!(gat && gat.pierce === "all"), gen: gat });
+      var rows = wagerChoices(u, t, min, max, { far: wr.far + wr.cost, hands: hands, will: a.will && p.spendWill && !a.wtext ? u.will : 0, slash: p.id === "Signature" && u.sig === "Final Slash", paid: p.id === "Signature" && u.sig === "Paid in Blood", judge: p.id === "Judgment", ignoreArmor: (p.holy && u.tpl === "angel") || !!(gat && gat.pierce === "all"), gen: gat });
       var now = rows.filter(function (c) { return c.v === p.wager; })[0] || rows[0];
       out += '<div class="kp-wcard"><p>' + wagerIntro(u, t, min, max, capText, "", true) + '</p><div class="kp-wset" role="group" aria-label="Flame to wager">' + rows.map(function (c) {
         return '<button type="button" class="kp-btn' + (c === now ? " kp-on" : "") + '" data-wset="' + c.v + '" aria-pressed="' + (c === now) + '" aria-label="' + esc(c.label) + '"><b>' + c.v + "</b><small>" + (c.v === u.F && c.v > 0 ? "all in" : c.lo === c.hi ? c.hi : c.lo + "–" + c.hi) + "</small></button>";

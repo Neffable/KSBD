@@ -287,7 +287,7 @@ When a Strike is aimed at you and you have Flame, you may spend your interrupt t
 
 ## Turn slots
 
-Every ability that you use, rather than one that's always on, carries a **turn slot** tag: the part of your turn it spends. You'll find it in the Type column of every ability table (*Active · Strike*), after the name in a feature (*Signature, Heaven-Reaching Blow* · Strike), and on the creator, the character sheet and the Play page.
+Every ability that you use, rather than one that's always on, carries a **turn slot** tag: the part of your turn it spends. You'll find it in the Type column of every ability table (*Active · Strike*), after the name in a feature (*Signature, Paid in Blood* · Strike), and on the creator, the character sheet and the Play page.
 
 | Tag | What it spends |
 | --- | --- |
