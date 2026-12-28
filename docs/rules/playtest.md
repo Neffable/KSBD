@@ -304,7 +304,7 @@ Four doctors together:
 - **Four healers were close to unbeatable at Tier V.** Each brought their own *Last Press*, and they won 99% of fights. Now only one *Last Press* works in a fight, however many doctors are in it.
 - **Long Ache holds the sworn doctor up.** Without it, statuses run out before the third arrives and four of them win under one fight in ten at Tier V.
 - **A real party hardly moves.** In the full table, with Ama as a doctor who keeps the oath, the custom party wins 88% of Hard and Deadly fights when she heals first and 89% when she works to put foes to sleep. It was 87% with the old tree.
-- **What to lower first.** If healing is too much at your table, take *Last Press* back to 1 HP and nothing more. If sleep comes too easily, make *Point of Pain* a choice between Immobile and Dazed instead of both.
+- **What to lower first.** If healing is too much at your table, take *Last Press* back to 1 HP and nothing more. *Point of Pain* used to give both Immobile and Dazed, and is now a choice between them (see [Statuses that came too easily](#statuses-that-came-too-easily)).
 
 `python3 tools/combat-sim/builds.py doctors` prints the tables.
 

@@ -562,7 +562,7 @@ SAID = {
     "You can't be pushed by a foe of your size or smaller": [P("immune", st=["push"], **iff("!bigger"))],
     "Your Unarmed Strikes and thrown objects (Thrown) deal +1 damage, and Hook costs you 1 less Flame":
         [P("dmg", n=1, on="strike"), cost("Hook", less=1, min=1)],
-    "When you throw a foe into another creature, both take your Tier in damage and the second is Dazed":
+    "When you throw a foe into another creature, both take your Tier in damage and the second is Dazed (once a fight for each foe)":
         [P("pushCrash", n="T", st2=["Dazed"], **iff("did:Hurl a Man"))],
     "If an ally Rescues you after Last Meal, you come back at half HP instead of a quarter": STORY,
 
@@ -673,11 +673,11 @@ SAID = {
     "First time: it also loses 2 Flame": [trig("strikeHit", "drain", 2, **iff("tFlame", "fresh:Coated Edge"))],
     "A foe you've Poisoned also loses 1 Flame at the start of each of its turns": [tag("venomDrain")],
     "Spit venom at a foe within Short: it's Poisoned": [P("foe", r=1, st=["Poisoned"])],
-    "First time: it's also Blinded": [P("first", on="foe", st=["Blinded"])],
+    "First time: it's also Blinded, but never the same foe twice in a fight": [P("first", on="foe", stFirst=["Blinded"])],
     "You can't be Disarmed, and your Unarmed attacks can be Bladed": [P("immune", st=["Disarmed"]), tag("alsoBladed")],
     "First time: a Strike at Close deals extra damage equal to half your Tier (round up), as something comes out of your arm": [P("dmg", n="hT", on="strike", **iff("close", "fresh:Knives of Bone"))],
     "A Poisoned target is Dazed": [P("atk", atk={"kind": "gambit", "st": ["Dazed"], "if": ["tSt:Poisoned"]})],
-    "First time: it's Stunned instead": [P("first", atk={"st": ["Stunned"]})],
+    "First time: it's Stunned instead, but never the same foe twice in a fight": [P("first", atk={"stOnce": "Stunned"})],
     "Hold weapons in teeth and toes; +1 damage with a light weapon": [P("edge", n=1, on="strike", **iff("light"))],
     "First time: nobody saw that knife, so your Strike can't be clashed": [P("cantClash", n=1, on="strike", **iff("fresh:Centipede Grip"))],
     "At the start of a fight, name an ally": [trig("fightStart", "ask", ask="partner")],
@@ -747,7 +747,9 @@ SAID = {
     # the oath, Mercy and the keystones are play.js's own ("palm" there)
     "Only one Last Press works in a fight, however many doctors are in it": NOTE,
     "Once a turn, when your Press hits, you can take no Flame from it and leave the target Immobile instead": [tag("lockKnee")],
-    "The first time you use Lock the Knee on each foe, it's also Dazed": [tag("pointPain")],
+    "Press and break an improvised weapon": [A(kind="press")],
+    "The first time you do this to each foe in a fight, it's Dazed": [A(stFirst=["Dazed"])],
+    "The first time you use Lock the Knee on each foe, you can leave it Dazed instead of Immobile": [tag("pointPain")],
     "Statuses you give with this style last at least until the end of your next turn": [tag("longAche")],
     "A foe with three different statuses you gave it with this style falls asleep: it's out of the fight, unhurt": [tag("threePoints")],
     "A Legend, or a foe of a higher Tier than you, is Stunned instead, once a fight": NOTE,
@@ -761,7 +763,7 @@ SAID = {
     "The target is Weakened for the rest of the fight": [A(kind="gambit", st=["Weakened"], stTurns=99)],
     "The target also can't regain HP or vigor for the rest of the fight": [rider("Blood Runs Backward", noHeal=1)],
     "The first Forbidden Point you use each fight costs no Flame": [tag("noGoing")],
-    "Cripple the Arm also leaves the target Immobile for the rest of the fight": [rider("Cripple the Arm", st=["Immobile"])],
+    "Cripple the Arm also leaves the target Immobile until it spends an action to stand on the leg": [rider("Cripple the Arm", st=["Immobile"], actSt=["Immobile"])],
     "Your Forbidden Points get +1 boon against a foe with a status you gave it with Quiet Hands": [tag("readBody")],
     "Once a fight against each foe: it takes damage equal to your Tier x 3, ignoring Armor, and is Stunned":
         [A(kind="gambit", dmg="3T", st=["Stunned"], eachFoe=1, stopHeart=1)],
@@ -1123,7 +1125,7 @@ TALENTS = {
     "Collide": {
         "Push the foe two bands": [rider("Collide", set={"push": 2})],
         "The Press lowers Guard by 1 more": [rider("Collide", guardDrop=2)],
-        "The foe is also Dazed": [rider("Collide", st=["Dazed"])]},
+        "The first time you Collide with each foe in a fight, it's also Dazed": [rider("Collide", stFirst=["Dazed"])]},
     "Battering Ram": {
         "When you break a feature, foes at Close to it take your Tier in damage": [prider("Battering Ram", on="ram", set={"dmg": "T"})],
         "Allies who move with you also ignore difficult features": NOTE,  # nobody moves with you in play mode
@@ -1153,7 +1155,7 @@ TALENTS = {
         "The area becomes a Burst around any foe at Close": NOTE},  # everyone at Close is at Close to each other
     "Make an Example": {
         "Spending a lackey gives 4 Flame instead of 3": [tag("example4")],
-        "You also Daze one foe at Close to you": [tag("exampleDaze")],
+        "You can spend the lackey to Daze a foe at Close to you instead": [tag("exampleDaze")],
         "Once a fight it costs no lackey": [tag("exampleFree")]},
     "Meat Shield": {
         "A lackey can also take a Strike meant for an ally at Close to you": [irider("Meat Shield", set={"who": "any", "r": 0})],
@@ -1235,7 +1237,7 @@ TALENTS = {
     "Mark the Throat": {
         "You crit on 18+ instead": [prider("Mark the Throat", set={"n": 18})],
         "Those crits deal +2 damage": [P("dmg", n=2, on="strike", **iff("crit", "concealed"))],
-        "Those crits also leave the foe Dazed": [P("onhit", on="strike", st=["Dazed"], **iff("crit", "concealed"))]},
+        "Your first such crit on each foe in a fight also leaves it Dazed": [P("onhit", on="strike", st=["Dazed"], foeOnce=1, **iff("crit", "concealed"))]},
     "Many Knives": {
         "Press three foes": [rider("Many Knives", set={"many": 3})],
         "Each foe gives 1 more Flame": [rider("Many Knives", hitFlame=1)],
@@ -1276,7 +1278,7 @@ TALENTS = {
     "Trap": {
         "Set two traps at once": [tag("trapTwo")],
         "The foe is also Exposed": [frider("Trap", on="trapFx", st=["Exposed"])],
-        "The foe is also Dazed": [frider("Trap", on="trapFx", st=["Dazed"])]},
+        "The first time each foe is caught in a fight, it's also Dazed": [frider("Trap", on="trapFx", stFirst=["Dazed"])]},
     "Deadly Trap": {
         "It deals +1 damage": [frider("Deadly Trap", on="trapFx", set={"plus": 1})],
         "The foe is also knocked Prone": [frider("Deadly Trap", on="trapFx", st=["Prone"])],
@@ -1324,7 +1326,7 @@ TALENTS = {
         "When you become bloodied, your Halo rises to 6": [trig("bloodied", "haloTo", 6)]},
     "Dazzle": {
         "It affects foes within Short": [rider("Dazzle", areaR=1, reach=1)],
-        "Those foes are also Dazed": [rider("Dazzle", st=["Dazed"])]},
+        "The first time you Dazzle each foe in a fight, it's also Dazed": [rider("Dazzle", stFirst=["Dazed"])]},
     "Blessing": {
         "An ally within Short gains the same": [frider("Blessing", add=[give("vig", "T", "ally", 1, pick=1, also="nextBoon")])],
         "You gain twice your Tier instead": [frider("Blessing", on="self:vig", set={"n": "2T"})],
@@ -1351,14 +1353,14 @@ TALENTS = {
         "Your next Strike gets +1 boon": [irider("Martyrdom", do=[dict(e="nextStrike")])],
         "Once a fight, you take no damage at all": [irider("Martyrdom", set={"zeroOnce": 1})]},
     "Mockery": {
-        "It affects every foe at Close": [rider("Mockery", area="close")]},
+        "Every foe at Close gains Hatred of you, but only the target is Dazed": [rider("Mockery", area="close", stMain=1)]},
     "Drunken Stagger": {
         "Move two bands": [irider("Drunken Stagger", setDo={"move": {"n": 2}})],
         "Once a fight, the attack misses outright": [irider("Drunken Stagger", set={"missOnce": 1})]},
     "Bottle to the Head": {
         "A hit gives 1 more Flame": [rider("Bottle to the Head", hitFlame=1)],
         "You can throw it at a foe within Short": [rider("Bottle to the Head", reach=1)],
-        "Your first hit with it on each foe in a fight Stuns the foe instead; after that, it Dazes": [rider("Bottle to the Head", stOnce="Stunned")]},
+        "It's Stunned instead of Dazed": [rider("Bottle to the Head", set={"stFirst": ["Stunned"]})]},
     "Iron Body": {
         "+2 Armor instead": NOTE, "You also gain +2 HP per Tier": NOTE,  # in the creator's numbers
         "You also can't be Weakened": [P("immune", st=["Weakened"])]},
@@ -1437,7 +1439,7 @@ TALENTS = {
         "It ignores 1 Armor, and returns to you when thrown": [P("pierce", n=1, on="strike")],
         "Arm two allies at once": [P("aura", what="edge", n=1, r=1, on="strike")]},
     "Turn to Salt": {
-        "The target is also Stunned, once a fight for each foe": [rider("Turn to Salt", stAlso="Stunned")]},
+        "The target is also Stunned, once a fight for each foe": [rider("Turn to Salt", stFirst=["Stunned"])]},
     "Quicksand": {
         "Affect two bands": [frider("Quicksand", on="terrain", set={"count": 2})],
         "Foes you beat are also Immobile": [frider("Quicksand", on="terrainFx", set={"roll": ["Prone", "Immobile"]})],
