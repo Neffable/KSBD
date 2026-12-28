@@ -373,9 +373,9 @@
       name: "Ithiel", title: "Angel of the Thorn", path: "Iron", disc: "Wall of Throne", origin: "Angel", creed: "Concordant",
       Def: 5, HP: 22, armor: 3, guard: 3, edge: 2, hit: 1, F: 0, halo: 0, vigmax: 7, reach: 1,
       gear: "Knight's spear (Medium; Reach, Piercing), heavy armour.", pierce: 1,
-      form: "Resplendent Soul", abil: ["Judgment", "Shield Wall", "Plant the Staff", "Petal Shield", "Tenets", "Law in the Bones", "Holy Fire"],
+      form: "Resplendent Soul", abil: ["Judgment", "Shield Wall", "Plant the Staff", "Petal Shield", "Tenets", "Shield of the Law", "Law in the Bones", "Holy Fire"],
       loadout: ["Judgment", "Shield Wall", "Petal Shield"],
-      halo3: "Burning Emblem: allies at Close to you gain +1 Armor.",
+      halo3: "Burning Emblem: Shield of the Law gives 1 more Armor.",
       sig: "Pillar of Basalt", conv: "Protect the innocent", convWhen: "she shields or rescues an ally (Shield Wall, Petal Shield, Plant the Staff, Rescue)", convOn: "protect"
     },
     white: {
@@ -522,6 +522,7 @@
     "Plant the Staff": "Interrupt, 1 Flame. Take a Strike meant for an ally at Close to you.",
     "Petal Shield": "You and allies at Close gain vigor equal to your Tier.",
     "Tenets": "A foe that attacks an ally at Close to you becomes Guilty. You Strike Guilty foes at 2 less Guard.",
+    "Shield of the Law": "You and allies at Close to you gain Armor equal to half your Tier, rounded up.",
     "Law in the Bones": "Your first attack against a Guilty foe gets +1 boon.",
     "Holy Fire": "Once a fight, a Strike counts as divine: it ignores Armor.",
     "Resplendent Soul": "Your Strikes ignore Armor against devils. For an action, as often as you like, show one more stage of your true form: Wings, Burning Crown, Whole Form. Folding it away is free.",
@@ -584,7 +585,7 @@
   var SIGGUARD = { "Heaven-Reaching Blow": 1 }; // Signature Strikes that still have to beat Guard
   function sigRuns(u) { return !!(u.sigGeneric || OWNSIG[u.sig]); }
   // whose Halo 3 power play mode runs for your own characters (the quick-start heroes' all run)
-  var HALO3RUNS = { "The Boss": 1, "Duellist": 1, "The Hunter": 1, "Shadeside Knife": 1 };
+  var HALO3RUNS = { "The Boss": 1, "Duellist": 1, "The Hunter": 1, "Shadeside Knife": 1, "Wall of Throne": 1 };
 
   // Tier II and III builds of the same six heroes, made in the character
   // creator with "Starting above Tier I" (25 and 62 XP): each Tier's numbers,
@@ -1773,10 +1774,9 @@
   }
   // the Walls of Throne still standing: the ones who judge by the Old Law
   function wallsOf() { return G.units.filter(function (w) { return w.side === "pc" && alive(w) && w.has && w.has.Tenets; }); }
-  // the Wall's Burning Emblem: +1 Armor to allies at Close
-  function emblemOn(t) {
-    var angel = G.units.filter(function (x) { return x.tpl === "angel" && x.side === "pc" && alive(x); })[0];
-    return !!(angel && angel !== t && haloLit(angel, 3) && band(angel, t) === 0);
+  // Shield of the Law: Armor from the Wall of Throne you're at Close to, yourself included. Burning Emblem adds 1; two Walls don't add up
+  function lawShield(t) {
+    return wallsOf().reduce(function (n, w) { return band(w, t) === 0 ? Math.max(n, Math.ceil(w.T / 2) + (haloLit(w, 3) ? 1 : 0)) : n; }, 0);
   }
   // an area's damage after Armor (Shell of Ages adds 1 Armor against Areas)
   function areaArmor(t) { return armorOf(t) + (t.has && t.has["Shell of Ages"] ? 1 : 0) + (t.gp && t.gp.length ? gsum(t, "areaArmor", null, null, { preview: true }).n : 0); }
@@ -1795,7 +1795,7 @@
     var a = t.armor + t.armorBonus - (hard ? 0 : t.sunder || 0);
     if (t.gp) a += gsum(t, "armor", null, null, { preview: true }).n;
     if (t.side === "pc") {
-      if (emblemOn(t)) a += 1;
+      a += lawShield(t);
       if (t.has && t.has["The Unmoved"] && isStill(t)) a += 1;
       if (skinHard(t)) a += 3;
     }

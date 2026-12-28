@@ -81,7 +81,8 @@ A front-line brawler who grows stronger as they bleed.
 A protector who holds the line and punishes those who break the law.
 
 - **Core trait, *Tenets***: A foe that attacks an ally at Close to you becomes **Guilty**. You Strike Guilty foes at 2 less Guard.
-- **Halo active, *Burning Emblem***: Allies at Close to you gain +1 Armor.
+- *Shield of the Law*: You and allies at Close to you gain Armor equal to half your Tier, rounded up.
+- **Halo active, *Burning Emblem***: *Shield of the Law* gives 1 more Armor.
 - **Signature, *Pillar of Basalt*** · Action: Until your next turn, no foe can move to Close with you or your allies there, and Strikes on allies at Close to you hit you instead, at half damage.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |

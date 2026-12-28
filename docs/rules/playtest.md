@@ -1450,7 +1450,19 @@ The fights also play the whole list now. They used to skip *Recite the Law*, *Vi
 - **2 less Guard is worth nothing in these fights.** Without it the Wall wins as often, because one Press is nearly always enough to Strike.
 - **The abilities add little.** Taken alone, each one is worth between nothing and 2 points. *Arrest* loses 2, because its Flame is better spent on a Strike. *Shield Wall* and *Recite the Law* cost an action, and the Wall almost never has one to spare after its Press and Strike.
 
-`TUNE=tenets=law,emblem3=True` runs the old text.
+`TUNE=tenets=law,emblem3=True,wall_aura=False` runs the old text, and `TUNE=wall_aura=False` the simpler *Tenets* alone.
+
+### The Wall of Throne's Armor
+
+*Shield of the Law* is a second trait: you and allies at Close to you gain Armor equal to half your Tier, rounded up. *Burning Emblem* now adds 1 to that, in place of 1 Armor for allies only. It was the biggest gain found, because it works from the first turn and nobody has to spend anything.
+
+| | Wins | Hard | Deadly | Tiers I to V |
+| --- | --- | --- | --- | --- |
+| Simpler *Tenets* | 61.3% | 68% | 52% | 79 / 63 / 53 / 54 / 57 |
+| With *Shield of the Law* | 69.2% | 76% | 59% | 87 / 71 / 62 / 61 / 66 |
+
+The Wall still needs about 6 points from its abilities. A Wall who never spends Flame on *Arrest* is already at 71%.
+
 
 ### What the fights leave out
 
