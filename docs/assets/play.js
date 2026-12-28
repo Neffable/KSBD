@@ -720,9 +720,11 @@
     s = s.replace("You also get +1 Guard while bloodied", "You also get +1 Defense while bloodied"); // Blood for Blood, Talent A
     s = s.replace("Name a foe: your Strikes against it get +2 damage until it falls.", "Name a foe: until it falls, your Strikes against it get +2 damage, and your Strikes against other foes get −1 damage.").replace("The named foe is also Vulnerable while the oath lasts", "The named foe is also Vulnerable to you while the oath lasts");
     // Open Wound took Belligerent Oath's place on 28 December 2026: a talent or mastery becomes the one in the same place
-    if (s.indexOf("Name a foe: ") === 0) s = s.replace(/^Name a foe: [^.]*\./, "You start Bleeding. While you're Bleeding, you have +2 Guard, and your first Strike each turn gets +1 boon.")
-      .replace(/Gain 2 Flame when the named foe falls|Belligerent Oath costs (no|1) Flame/, "Your interrupts don't make you bleed").replace("Once a fight, move the oath to a new foe at no cost", "The wound gives you +3 Guard instead")
-      .replace(/The named foe is also Vulnerable( to you)? while the oath lasts/, "When that Strike hits, the target also starts Bleeding");
+    if (s.indexOf("Name a foe: ") === 0) s = s.replace(/^Name a foe: [^.]*\./, "You start Bleeding. While you're Bleeding, you have +1 Guard.")
+      .replace(/Gain 2 Flame when the named foe falls|Belligerent Oath costs (no|1) Flame/, "You have +2 Guard instead").replace("Once a fight, move the oath to a new foe at no cost", "Your first Strike each turn gets +1 boon while you're Bleeding")
+      .replace(/The named foe is also Vulnerable( to you)? while the oath lasts/, "Your Strikes inflict Bleeding");
+    // and its own first wording, from the same day
+    if (s.indexOf("You start Bleeding.") === 0) s = s.replace("you have +2 Guard, and your first Strike each turn gets +1 boon", "you have +1 Guard").replace("Your interrupts don't make you bleed", "You have +2 Guard instead").replace("The wound gives you +3 Guard instead", "Your first Strike each turn gets +1 boon while you're Bleeding").replace("When that Strike hits, the target also starts Bleeding", "Your Strikes inflict Bleeding");
     var shrug = "Once a fight, end a status on yourself at the start of your turn."; // Shrug It Off, all of it
     if (s.indexOf(shrug) === 0) s = s.replace(shrug, "When you become bloodied, end every status on yourself.").replace("Use it twice a fight", "You also gain vigor equal to your Tier").replace(/Gain 1 Flame each time you use it|That status can't be put on you again until the end of the next round/, "Those statuses can't be put on you again until the end of the next round").replace("You also can't be Dazed", "You can't be Dazed or Stunned while bloodied");
     s = s.replace("When you become bloodied, end every status on yourself.", "When you become bloodied, end every status on yourself and gain vigor equal to your Tier.").replace("You also gain vigor equal to your Tier", "The vigor is twice your Tier");
@@ -2228,7 +2230,7 @@
     var over = alt(a) > alt(t) || a.diving === t.id;
     if ((over || alt(a) === alt(t) && !featU(t, "high") && (featU(a, "high") || a.gp && gflag(a, "high", t, gctx(a, t, kind, o)))) && !still) { b++; why.push("high ground"); }
     if (a.diving && !o.preview) a.diving = null;
-    if (a.gp && a.gp.length) { var gb = gsum(a, "boon", kind, t, gctx(a, t, kind, o)); if (gb.n) { b += gb.n; why.push(gb.why.join(", ")); } if (kind === "strike" && !o.preview) a.woundUsed = gb.why.indexOf("Open Wound") >= 0; }
+    if (a.gp && a.gp.length) { var gb = gsum(a, "boon", kind, t, gctx(a, t, kind, o)); if (gb.n) { b += gb.n; why.push(gb.why.join(", ")); } }
     if (t.gp) { var gc = gsum(t, "curseIn", null, a, gctx(t, a, kind, o)); if (gc.n) { c += gc.n; why.push(gc.why.join(", ")); } }
     if (a.gp && a.gp.length) { var gcs = gsum(a, "curseSelf", kind, t, gctx(a, t, kind, o)); if (gcs.n) { c += gcs.n; why.push(gcs.why.join(", ")); } }
     if (shivering(a, t, o)) { c++; why.push("the air shivers"); }
@@ -5012,7 +5014,7 @@
       if (a.def && a.def.jaws && band(a, t) === 0 && !t.heldBy && !shrugsOff(t, "Immobile") && !(hunts(t) && gimmune(t, "Immobile"))) { t.heldBy = a.id; a.holding = t.id; t.st.Immobile = { left: 99 }; log("foe", nm(a) + "'s jaws lock on " + nm(t) + ": held."); }
       if (a.def && a.def.knuckle) await pushAway(t, a);
       if (o.onHit) o.onHit(t);
-      if (a.woundUsed && gtag(a, "woundSpread") && !S(t, "Bleeding")) { setStatus(t, "Bleeding", 99, a); if (S(t, "Bleeding")) log("pc", nm(t) + " is <b>Bleeding</b> too (Open Wound)."); }
+      if (gtag(a, "woundSpread") && !S(t, "Bleeding")) { setStatus(t, "Bleeding", 99, a); if (S(t, "Bleeding")) log("pc", nm(t) + " is <b>Bleeding</b> (Open Wound)."); }
       // a crit with a Smashing weapon may knock the target back one band, free
       if (r.crit && a.smashing && alive(t) && !S(t, "Immobile")) {
         var kb = awayCell(t, a, true);
@@ -5485,7 +5487,7 @@
   }
   // Bleeding (combat.md): 1 damage for each action spent and each interrupt used, once it's finished.
   // turn.paid is how many actions were left when this last looked; bleedDue is what a unit's interrupts owe
-  function bleedInt(p) { if (S(p, "Bleeding") && !gtag(p, "woundCalm")) p.bleedDue = (p.bleedDue || 0) + 1; }
+  function bleedInt(p) { if (S(p, "Bleeding")) p.bleedDue = (p.bleedDue || 0) + 1; }
   function bleedOut() {
     var tt = G.turn, n = tt && tt.paid !== undefined ? tt.paid - tt.acts : 0;
     if (tt) tt.paid = tt.acts;

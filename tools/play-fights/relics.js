@@ -197,7 +197,7 @@ function tests({ X, mk, diff }) {
         'Once a round, when a foe at Close to you moves away, you can move with it and stay at Close.', 'Once a round, when a foe at Close to you moves away, you can move with it and stay at Close. Talent: Your next Strike against that foe gets +1 boon.', 'Once a round, when a foe at Close to you moves away, you can move with it and stay at Close. Talent: You can also follow a foe that teleports, up to two bands.',
         "Take damage equal to your Tier, ignoring Armor. Then move up to one band toward a foe and Strike it for that much extra damage. Talent: Move up to two bands instead.",
         "Take damage equal to your Tier, ignoring Armor. Then move up to one band toward a foe and Strike it for that much extra damage. Talents: Move up to two bands instead; +1 boon on the Strike if you're bloodied.",
-        'Every foe at Close gains Hatred of you. Talent: Roar reaches foes within Short.', 'Every foe at Close gains Hatred of you. Talent: Roar reaches foes within Short. Foes affected also have −1 Guard.', 'Every foe at Close gains Hatred of you. Foes affected also have −1 Guard.', "While bloodied, +1 to hit. Talent: You also get +1 Defense while bloodied.", "You start Bleeding. While you're Bleeding, you have +2 Guard, and your first Strike each turn gets +1 boon. When that Strike hits, the target also starts Bleeding.", "When you become bloodied, end one status on yourself and gain vigor equal to your Tier. Talents: The vigor is twice your Tier; That status can't be put on you again until the end of the next round. You can't be Dazed or Stunned while bloodied."]) || got;
+        'Every foe at Close gains Hatred of you. Talent: Roar reaches foes within Short.', 'Every foe at Close gains Hatred of you. Talent: Roar reaches foes within Short. Foes affected also have −1 Guard.', 'Every foe at Close gains Hatred of you. Foes affected also have −1 Guard.', "While bloodied, +1 to hit. Talent: You also get +1 Defense while bloodied.", "You start Bleeding. While you're Bleeding, you have +1 Guard. Your Strikes inflict Bleeding.", "When you become bloodied, end one status on yourself and gain vigor equal to your Tier. Talents: The vigor is twice your Tier; That status can't be put on you again until the end of the next round. You can't be Dazed or Stunned while bloodied."]) || got;
     } finally { if (was === undefined) delete localStorage[R]; else localStorage[R] = was; }
   };
   T['Battle Trance: every older wording a Knight was saved with gets the new one'] = async () => {
@@ -258,26 +258,27 @@ function tests({ X, mk, diff }) {
   T['Flame Lance: vigor for an ally'] = async () => { const c = mk({ lo: ['Flame Lance'], ally: 1, F: 6, tal: { 'Flame Lance': ['An ally of your choice also gains vigor equal to your Halo'] } }); c.u.halo = 3; c.b.vig = 0; const F = c.b.F; c.hit(); const r = await c.run('Flame Lance', { wager: 4 }); return r === '' && c.b.vig >= 3 && c.b.F === F || [r, c.b.vig, c.b.F, F]; };
   T['Hidden Reserve: +1 damage when nobody answers'] = async () => { const f = async (tal, foeF) => { const c = mk({ abil: ['Hidden Reserve'], F: 6, tal: { 'Hidden Reserve': tal } }); c.f.intReady = true; c.f.F = foeF; const h = c.f.HP; c.hit(); await c.strike(4); return [h - c.f.HP, c.u.F]; }; const a = await f([], 0), b = await f(['If nobody clashes, the Strike gets +1 damage'], 0); return b[0] - a[0] === 1 && a[1] === b[1] || [a, b]; };
   T['A talent saved with the old wording still works'] = async () => { const f = tal => int(mk({ abil: ['Grit Teeth'], tal: { 'Grit Teeth': tal } }), 'Grit Teeth').cost, r = [['You also gain 1 Flame'], ['Grit Teeth costs no Flame'], ['Grit Teeth costs 1 Flame'], []].map(f).join(); return r === '1,1,1,2' || r; };
-  T['Open Wound: Free, +2 Guard and +1 boon on the first Strike each turn, whoever made you bleed'] = async () => {
-    const out = [], c = mk({ lo: ['Open Wound'], F: 9 }), F = c.u.F, g = X.guardOf(c.u, c.f), n = net(c.u, c.f, 'strike'), d = () => out.push([X.guardOf(c.u, c.f) - g, net(c.u, c.f, 'strike') - n].join('/'));
-    d(); out.push(await c.run('Open Wound')); out.push(F - c.u.F, c.G.turn.acts, !!c.S(c.u, 'Bleeding')); d();
-    c.hit(); await c.strike(3); d(); next(c); d(); out.push(await c.run('Open Wound'));
-    X.clearStatus(c.u, 'Bleeding'); d(); X.setStatus(c.u, 'Bleeding', 99, c.f); d();
-    return '' + out === '0/0,,0,2,true,2/1,2/0,2/1,no: already Bleeding,0/0,2/1' || out;
-  };
-  T['Open Wound: actions and interrupts bleed, but not interrupts with Talent A; Talent B is +3 Guard'] = async () => {
-    const A = "Your interrupts don't make you bleed", B = 'The wound gives you +3 Guard instead', out = [];
-    for (const tal of [[], [A], [B]]) {
-      const c = mk({ lo: ['Open Wound'], abil: ['Grit Teeth'], F: 9, tal: { 'Open Wound': tal } }), g = X.guardOf(c.u, c.f); c.u.vig = 0; await c.run('Open Wound'); out.push(X.guardOf(c.u, c.f) - g);
-      let h = c.u.HP; c.G.turn.acts--; await X.bleedNow(); out.push(h - c.u.HP); h = c.u.HP; X.useInt(c.u); await X.bleedNow(); out.push(h - c.u.HP);
+  T['Open Wound: Free, +1 Guard, +2 with Talent A, and Talent B a boon on the first Strike each turn, whoever made you bleed'] = async () => {
+    const A = 'You have +2 Guard instead', B = "Your first Strike each turn gets +1 boon while you're Bleeding", out = [];
+    for (const tal of [[], [A], [B], [A, B]]) {
+      const c = mk({ lo: ['Open Wound'], F: 9, tal: { 'Open Wound': tal } }), F = c.u.F, g = X.guardOf(c.u, c.f), n = net(c.u, c.f, 'strike'), row = [], d = () => row.push([X.guardOf(c.u, c.f) - g, net(c.u, c.f, 'strike') - n].join('/'));
+      d(); row.push(await c.run('Open Wound'), F - c.u.F, c.G.turn.acts, !!c.S(c.u, 'Bleeding')); d();
+      c.hit(); await c.strike(3); d(); next(c); d(); row.push(await c.run('Open Wound'));
+      X.clearStatus(c.u, 'Bleeding'); d(); X.setStatus(c.u, 'Bleeding', 99, c.f); d(); out.push(row.join());
     }
-    return '' + out === '2,1,1,2,1,0,3,1,1' || out;
+    const want = (g, b) => ['0/0', '', 0, 2, true, g + '/' + b, g + '/0', g + '/' + b, 'no: already Bleeding', '0/0', g + '/' + b].join();
+    return '' + out === '' + [want(1, 0), want(2, 0), want(1, 1), want(2, 1)] || out;
   };
-  T['Open Wound: mastered, the Strike with the boon makes the target bleed, a miss or a second Strike does not'] = async () => {
-    const M = 'When that Strike hits, the target also starts Bleeding', out = [];
+  T['Open Wound: actions and interrupts bleed'] = async () => {
+    const c = mk({ lo: ['Open Wound'], abil: ['Grit Teeth'], F: 9 }), out = []; c.u.vig = 0; await c.run('Open Wound');
+    let h = c.u.HP; c.G.turn.acts--; await X.bleedNow(); out.push(h - c.u.HP); h = c.u.HP; X.useInt(c.u); await X.bleedNow(); out.push(h - c.u.HP);
+    return '' + out === '1,1' || out;
+  };
+  T['Open Wound: mastered, every Strike that hits leaves the foe Bleeding, wound or no wound'] = async () => {
+    const M = 'Your Strikes inflict Bleeding', out = [];
     const f = async (tal, open, miss, twice) => { const c = mk({ lo: ['Open Wound'], F: 9, tal: { 'Open Wound': tal } }); if (open) await c.run('Open Wound'); miss ? c.miss() : c.hit(); await c.strike(3); if (twice) { X.clearStatus(c.f, 'Bleeding'); c.hit(); await c.strike(3); } out.push(+!!c.S(c.f, 'Bleeding')); };
     await f([M], 1); await f([], 1); await f([M], 0); await f([M], 1, 1); await f([M], 1, 0, 1);
-    return '' + out === '1,0,0,0,0' || out;
+    return '' + out === '1,0,1,0,1' || out;
   };
   T['Open Wound: the computer opens it with HP to spare, and Shrug It Off leaves it alone'] = async () => {
     const f = async hp => { const c = mk({ lo: ['Open Wound'], F: 5 }); if (hp) c.u.HP = hp; c.u.vig = 0; c.hit(); await X.takeTurn(c.u); return c.has('opens a wound'); };
@@ -294,7 +295,7 @@ function tests({ X, mk, diff }) {
       const h = K.heroes['c:old'], u = K.state().units.find(x => x.key === 'c:old'), has = k => (u.gp || []).some(c => c.k === k || c.x === 'tag' && c.tag === k), g = X.guardOf(u, u);
       u.st.Bleeding = { left: 99, src: u.id };
       const r = [h.abil.join(), h.loadout.join(), h.plan.actions[0].name, u.gacts.join(), X.guardOf(u, u) - g];
-      return JSON.stringify(r.concat(h.plan.actions[0].text)) === JSON.stringify(['Open Wound', 'Open Wound', 'Open Wound', 'Open Wound', 3, "You start Bleeding. While you're Bleeding, you have +2 Guard, and your first Strike each turn gets +1 boon. Talents: Your interrupts don't make you bleed; The wound gives you +3 Guard instead. When that Strike hits, the target also starts Bleeding."]) || r.concat(h.plan.actions[0].text);
+      return JSON.stringify(r.concat(h.plan.actions[0].text)) === JSON.stringify(['Open Wound', 'Open Wound', 'Open Wound', 'Open Wound', 2, "You start Bleeding. While you're Bleeding, you have +1 Guard. Talents: You have +2 Guard instead; Your first Strike each turn gets +1 boon while you're Bleeding. Your Strikes inflict Bleeding."]) || r.concat(h.plan.actions[0].text);
     } finally { if (was === undefined) delete localStorage[R]; else localStorage[R] = was; }
   };
   T["Knight's Fury: three Presses while bloodied, with the mastery"] = async () => {
