@@ -280,7 +280,7 @@ SAID = {
     "Each foe hit is pushed one band": [A(push=1)],
     "Make a Press, then push that foe one band and go with it": [A(kind="press", push=1, follow=1)],
     "If it hits a creature or hazard, both take damage equal to your damage bonus": [A(crash="E")],
-    "When you Rush, each foe you pass and each other foe you end at Close to takes half your Tier in damage, rounded up": [P("trample", n="hT")],
+    "When you Rush, you can push each foe you pass, and each other foe you end at Close to, one band": [P("trample", n=0, push=1)],
     "When you become bloodied, end one status on yourself and gain vigor equal to your Tier": [
         P("trig", on="bloodied", what="clear", n=1, again=1), trig("bloodied", "vig", "T", again=1)],
     "Choose a second student": [tag("student2")],
@@ -311,7 +311,7 @@ SAID = {
     "Teleport up to two bands to a Concealment hex you can see": [me("move", 2, tp=1, dark=1)],
     "Press two foes within Short": [A(kind="press", many=2, reach=1)],
     # the beast itself, and Beast Strike, are in play.js (u.pet, petStrike)
-    "Your own Strikes get +1 damage against foes at Close to your beast": [P("edge", n=1, on="strike", **iff("tPet", "!petStrike"))],
+    "Your own Strikes get +2 damage against foes at Close to your beast": [P("edge", n=2, on="strike", **iff("tPet", "!petStrike"))],
     "A foe your beast Presses takes a curse on its next attack": [tag("petCurse")],
     "Beast Strikes get +1 boon against Immobile foes": [P("boon", n=1, on="strike", **iff("petStrike", "tSt:Immobile"))],
     "Strike one foe": [A(kind="strike")],
@@ -322,7 +322,9 @@ SAID = {
     "It's knocked Prone": NOTE,  # Bring It Down: said with the drag above
     "Push a foe at Close to your beast one band, in any direction you choose": [A(kind="gambit", reach=9, push=1, anyDir=1, **iff("tPet"))],
     "The target is Dazed and can't use interrupts": [A(kind="gambit", st=["Dazed"], noInt=1, reach=1)],
-    "The target is also Dazed and can't use interrupts, and it acts last next round": [dict(x="atk+", st=["Dazed"], loseInt=1, last=1, reach=1)],
+    "The target can't use interrupts, and it acts last next round": [dict(x="atk+", loseInt=1, last=1, reach=1)],
+    "The first time you do this to each foe in a fight, it's also Dazed": [A(stFirst=["Dazed"])],
+    "The first time you do this to each foe in a fight, it's also Weakened": [A(stFirst=["Weakened"])],
     "The target also loses 2 Flame and its interrupt": [dict(x="atk+", drain=2, loseInt=1)],
     "Feint costs you 1 less": NOTE,  # in the creator's Feint cost already
     "Learn the challenged foe's Defense, Armor and one ability; gain 2 Flame": [P("foe", r=9, learn="stats"), me("flame", 2)],
@@ -1137,7 +1139,7 @@ TALENTS = {
     "Trample": {
         "Those foes are also knocked Prone": [prider("Trample", on="trample", set={"prone": 1})],
         "Your Rush doesn't make you Overextended": [tag("steadyRush")],
-        "Each foe takes twice that damage instead": [prider("Trample", on="trample", set={"mult": 2})]},
+        "Those foes also take your Tier in damage": [prider("Trample", on="trample", set={"n": "T"})]},
     "Rolling Thunder": {
         "You also can't be pushed or pulled": [P("immune", st=["push"])],
         "Moving one band is enough to trigger it": [prider("Rolling Thunder", swap={"moved2": "bands:1"})],
@@ -1298,7 +1300,7 @@ TALENTS = {
     "Pack Tactics": {
         "Those Strikes also get +1 to hit": [P("hit", n=1, on="strike", **iff("tPet", "!petStrike"))],
         "You get +1 Defense against those foes": [P("def", n=1, **iff("tPet"))],
-        "+2 damage instead": [prider("Pack Tactics", set={"n": 2})]},
+        "+3 damage instead": [prider("Pack Tactics", set={"n": 3})]},
     "Snarl": {
         "Your beast's Press lowers Guard by 1 more": [tag("petGuard")],
         "The foe also can't use interrupts for the rest of the turn": [tag("petHush")],
@@ -1404,7 +1406,7 @@ TALENTS = {
         "It protects allies within Short": [irider("Dragon Swallows the Mountain", set={"r": 1})],
         "Once a fight, it doesn't use your interrupt": [irider("Dragon Swallows the Mountain", set={"free": "fight"})]},
     "Blink Strike": {
-        "The Strike adds your Will die to damage": [rider("Blink Strike", dmgWill=1)],
+        "The Strike gets +1 boon": [rider("Blink Strike", boons=1)],
         "Afterwards, teleport back to where you started": [rider("Blink Strike", goBack=1)],
         "It never counts as Withdrawing, and foes can't use interrupts against it": [rider("Blink Strike", noInt=1, noClash=1)]},
     "Slow Time": {
@@ -1421,7 +1423,7 @@ TALENTS = {
         "You see blows coming: the first attack against you each round takes a curse": [P("curseIn", n=1, once="round")],
         "You can't be surprised": NOTE},
     "Space Cut": {
-        "It adds your Will die to damage": [rider("Space Cut", dmgWill=1)],
+        "It deals +2 damage": [rider("Space Cut", edge=2)],
         "It hits every foe at Close to you as a Sweep": [rider("Space Cut", area="sweep")]},
     "Pocket of Now": {
         "You can centre the Burst within Medium": [frider("Pocket of Now", on="foes", set={"rng": 2})],
@@ -1431,7 +1433,7 @@ TALENTS = {
         "Summon up to three": [frider("Paper Soldiers", on="summon", set={"n": 3})],
         "They can Strike, wagering your Flame": [tag("paperStrike")]},
     "Stone Fist": {
-        "On a hit the target is also Immobile": [rider("Stone Fist", st=["Immobile"])],
+        "When it hits, you can spend 1 Flame to make the target Immobile": [rider("Stone Fist", stPay=["Immobile"])],
         "It hits as a Burst": [rider("Stone Fist", area="burst")]},
     "Melt Armour": {
         "The Armor stays at 0 for the fight": [rider("Melt Armour", sunderAll=1)],
@@ -1446,7 +1448,7 @@ TALENTS = {
         "The target is also Stunned, once a fight for each foe": [rider("Turn to Salt", stFirst=["Stunned"])]},
     "Quicksand": {
         "Affect two bands": [frider("Quicksand", on="terrain", set={"count": 2})],
-        "Foes you beat are also Immobile": [frider("Quicksand", on="terrainFx", set={"roll": ["Prone", "Immobile"]})],
+        "The first time you beat each foe in a fight, it's also Immobile": [frider("Quicksand", on="terrainFx", set={"rollFirst": ["Immobile"]})],
         "It covers a Field area": [frider("Quicksand", on="terrain", set={"field": 1})]},
     "Ringing Voice": {
         "Your Words reach Extreme": [P("wordReach", n=4)],
@@ -1468,7 +1470,6 @@ TALENTS = {
         "Against lower-Tier foes it works without a clash": [irider("Shout Down", set={"noClash": 1})]},
     "BURN": {
         "You can centre the Burst within Medium": [rider("BURN", reach=2)],
-        "It adds your Will die to damage": [rider("BURN", dmgWill=1)],
         "It hits as a Wave": [rider("BURN", area="wave")]},
     "Command Presence": {
         "+2 boons instead": [prider("Command Presence", set={"n": 2})],
@@ -1496,6 +1497,6 @@ TALENTS = {
         "It lasts for the foe's next two turns": [frider("Contract", on="foe", set={"turns": 2})]},
     "Lovely Lie": {
         "The attacker is also Dazed": [irider("Lovely Lie", do=[dict(e="stSrc", st=["Dazed"])])],
-        "It protects allies within Medium": [irider("Lovely Lie", set={"r": 2})],
+        "It protects allies within Short": [irider("Lovely Lie", set={"r": 1})],
         "Once a fight, it costs no Flame and doesn't use your interrupt": [irider("Lovely Lie", set={"free": "fight", "freeCost": 1})]},
 }

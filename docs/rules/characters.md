@@ -17,7 +17,7 @@ A character has seven layers. Each is simple on its own, and the depth comes fro
     | **Iron** | Knight, juggernaut, line-holder | 6 / 16, Armor +1 | *Heroics*: once a round, when a foe's Strike hits you, gain 1 Flame |
     | **Edge** | Duellist, cutter, assassin | 10 / 10, Damage +Tier | *Opening*: once a round, when a foe you can see misses an attack against anyone, gain 1 Flame |
     | **Breath** | Atum cultivator, Atru priest, teacher | 8 / 12, Guard +1 | *Steady Breath*: once a round, when a foe Presses you, gain 1 Flame |
-    | **Art** | Sorcerer of the White, Red or Red-White Art | 7 / 12 | *Will*: a d6 die that rises each turn and is spent to empower spells. Spells are resisted by a target of higher Tier |
+    | **Art** | Sorcerer of the White, Red or Red-White Art | 7 / 12 | *Will*: a d6 die that rises each turn and is spent to empower spells and Strikes. Spells are resisted by a target of higher Tier |
 
 4. **Discipline**: your job within that role. There are four per Path, each with traits, a Halo active effect, a Signature and an ability list with talents and masteries. It climbs a five-rung ladder as you gain Tiers. See [Disciplines](disciplines.md).
 5. **Trees**: each martial art style is its own ability tree, open to any Path. The Art isn't a tree: sorcerers learn [Words of the Art](art.md) that combine into spells. See [Experience and trees](trees.md).

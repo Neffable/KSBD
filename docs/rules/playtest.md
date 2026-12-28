@@ -2785,6 +2785,58 @@ These fights leave out *Dazzle*'s and *Mockery*'s masteries, the talent of *Make
 
 `STATUS=always python3 tools/combat-sim/builds.py styles` plays the trees by the old rules, and `TUNE=collide_daze=always,edge_daze=always,bottle_daze=always,tree_statuses=free` does it in `table.py`.
 
+## All sixteen level, without trees
+
+All sixteen Disciplines, the Art's included, now win about the same number of fights without a martial tree or spells to help, in a party and alone (December 2026). `python3 tools/combat-sim/level.py` runs the test: Hard and Deadly fights at every Tier, 10,240 for each number, give or take 0.7.
+
+| Path | Discipline | Party, before | Party, now | Alone, before | Alone, now |
+| --- | --- | --- | --- | --- | --- |
+| Iron | Juggernaut | 81.8 | **80.1** | 69.8 | **76.8** |
+| Iron | The Boss | 79.1 | **77.0** | 78.3 | **78.3** |
+| Iron | Wall of Throne | 81.6 | **76.9** | 87.0 | **78.3** |
+| Iron | Belligerent Knight | 77.1 | **75.8** | 78.7 | **78.7** |
+| Edge | Cutter | 78.3 | **77.3** | 76.8 | **76.7** |
+| Edge | Duellist | 76.3 | **76.6** | 77.6 | **77.6** |
+| Edge | Shadeside Knife | 76.3 | **75.9** | 76.9 | **76.9** |
+| Edge | The Hunter | 75.3 | **75.5** | 74.8 | **77.9** |
+| Breath | Atru Mystic | 81.2 | **79.5** | 75.4 | **75.4** |
+| Breath | Halo-Bearer | 81.7 | **79.4** | 76.3 | **76.3** |
+| Breath | The Master | 81.7 | **79.3** | 75.8 | **75.8** |
+| Breath | Iron Monk | 80.1 | **78.3** | 73.7 | **75.4** |
+| Art | Word-Smith | 77.5 | **77.5** | 76.7 | **76.4** |
+| Art | The Refined | 73.6 | **76.6** | 63.9 | **77.5** |
+| Art | Red Hand | 73.7 | **76.3** | 69.0 | **75.7** |
+| Art | White Hand | 70.6 | **75.4** | 62.7 | **78.6** |
+| | *Best to worst* | 11.2 | **4.8** | 24.3 | **3.3** |
+
+In a party, the other three are drawn from all sixteen Disciplines. Foes are a little tougher or weaker at each Tier here, so that every Tier is won about three times in four and shows its differences. The *now* party fights have tougher foes than the *before* ones, so compare within a column.
+
+**Foes of every kind.** The ten older Hard and Deadly sample fights hold 40 foes: 15 damage dealers, 8 movers, 6 leaders, 5 tanks, 5 that hand out statuses and only 1 that shoots. That could have flattered some Disciplines, so this test draws a foe's role first and then a foe from the whole [compendium](compendium/index.md): about 18% each of brutes, defenders, artillery, controllers and skirmishers, and 9% leaders. Seven new foes fill the roles that had few: the dead-letter carrier, Patkun sharper, Fragrant Flower guard, Holy Ledger auditors, Golden Army gun line, Celestial bowmen and Court bailiffs. Sorted by the roles they faced, a party's Disciplines stay within about 2 points of their overall place, so no kind of foe inflates one of them there. Alone it matters more, up to about 5 points: the Juggernaut does best against foes that shoot or move, and worst against damage dealers.
+
+**What changed**
+
+| Discipline | Change | Why |
+| --- | --- | --- |
+| All four Art | You can spend the Will die on any Strike. Talents that gave this do something else now | A plain Strike had nothing from the Path |
+| White Hand | *Imperceptible Speed* gives +2 Defense. *Blink Strike* and *Space Cut* deal half your Tier more. *Shade Left Behind* curses two attacks a round. *Slow Time* Dazes each foe once a fight | The weakest of all, 14 points behind alone |
+| Red Hand | *Paper Soldiers* costs 2 Flame, not 3. *Turn to Salt* Weakens each foe once a fight. Two talents that made foes Immobile cost 1 Flame or work once on each foe | Weak alone at low Tiers |
+| Word-Smith | *BURN* costs 3 Flame, or 2 with its talent | It gets the Will die without a talent now |
+| The Refined | *Lovely Lie* covers you and allies at Close, and Short with its talent. *Writhing Shadow* Dazes each foe once a fight | The Will die put it ahead in parties |
+| Wall of Throne | *Shield of the Law* Presses a Guilty foe only when its attack misses | 9 points ahead alone |
+| Juggernaut | *Unstoppable* gives its vigor once a turn, for a Rush, a push or a drop. *Trample* pushes, and only its mastery hurts. *Wrecking Ball* costs 4 Flame | Weak alone, strong in a party, and it dealt more damage than most of Edge |
+| The Hunter | The beast moves two bands, not one. *Pack Tactics* gives +2 damage, not +1, and +3 with its mastery | A little behind alone and in a party |
+| Iron Monk | *Iron Body* also gives 1 HP per Tier | A little behind alone |
+
+The Cutter, Duellist, Shadeside Knife, Belligerent Knight, Boss, Halo-Bearer, Atru Mystic and Master didn't change.
+
+**Who does what.** In these party fights the Cutter deals 33% of its party's damage, the Word-Smith 31%, the Shadeside Knife and the Juggernaut 30%, the Hunter 28% and the Duellist 27%. Edge averages 30% and Iron 24%.
+
+**Mistakes in the test, fixed.** Only Breath characters and the Wall ever Rescued a fallen ally, though anyone can, which made them look better in a party. A status put on a foe during its own turn ended at once, when it should last until the end of its next turn. And the Red Hand's mastered *Stone Fist* hit two foes at half damage, where one Strike does as much.
+
+**What's left.** The Boss and the Word-Smith are weaker at Tiers IV and V than at I, and the Refined is stronger. The martial trees aren't leveled again yet: with trees and spells the Disciplines are about 6 points apart in a party and 10 alone, on a small run of 1,280 fights each. That comes next, then the foes. The fights don't play *Quicksand*, *Trample*'s push, *Slow Time*'s longer reach or most talents that work outside a fight.
+
+`level.py try 'setting=value' Discipline` tries a rule on one Discipline, `level.py roles` sorts the wins by the foes' roles, and `level.py foes` counts the roles. The rules before this one are `TUNE=rescue=breath,fist_burst=2,art_will=,white_def=0,pack_dmg=1,white_shades=1,cut_tier=,cut_talents=False,writhe=always,slow_daze=always,salt_weak=always,paper_cost=3,burn_cost=2,lovely_allies=True,law_shield=bash,way_vigor=0,unst_vigor=3,trample=rush,wreck_cost=3,beast_move=1,body_hp=0`.
+
 ## Still to test
 
 - Iron's Armor of 1 instead of 2: the win rates, and the gaps between Paths and between Iron's four Disciplines.

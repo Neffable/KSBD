@@ -182,6 +182,22 @@ Lore: [Factions](../../lore/factions.md).
 
 Lore: [Realms beyond Throne](../../lore/places/realms.md#the-celestial-empire-and-rayuba).
 
+### Celestial bowmen
+
+*Tier V mob, artillery.* Def 7, Guard 6, To hit +5, Damage +15, Armor 0, threshold 7, 6 bodies.
+
+**Attacks.** Great bows (Bow).
+
+- *One Breath, One Arrow*: its attacks reach Long. Never routs while its charge is in the scene.
+
+**Where and who.** The walls of Rayuba. Celestial Empire.
+
+**Running it.** The emperor's archers, drilled until a whole rank looses as one. They keep to the walls and let the Celestial Guard hold the gate.
+
+*The lore names no such unit. It is an invention for play.*
+
+Lore: [Realms beyond Throne](../../lore/places/realms.md#the-celestial-empire-and-rayuba).
+
 ## Lethyx and the Golden Army
 
 ### Golden Army warlord
@@ -198,6 +214,23 @@ Lore: [Realms beyond Throne](../../lore/places/realms.md#the-celestial-empire-an
 **Where and who.** Lethyx, the Golden Army's pleasure worlds. Golden Army.
 
 **Running it.** One of Incubus's warlords, from what is left of the Middle Army. It enjoys the pleasure worlds more than war, and bargains when losing.
+
+Lore: [Factions](../../lore/factions.md).
+
+### Golden Army gun line
+
+*Tier IV mob, artillery.* Def 7, Guard 5, To hit +4, Damage +12, Armor 0, threshold 6, 6 bodies.
+
+**Attacks.** Gilded long guns (Gun).
+
+- *Volley*: its attacks reach Long.
+- *Middle Army Drill*: never routs while a warlord is in the scene.
+
+**Where and who.** Lethyx, the Golden Army's pleasure worlds. Golden Army.
+
+**Running it.** What is left of a proud army, bored and well paid. It fires in ranks from as far away as it can, and breaks when someone gets in among the guns.
+
+*The lore only names the army. Its moves are an invention for play.*
 
 Lore: [Factions](../../lore/factions.md).
 

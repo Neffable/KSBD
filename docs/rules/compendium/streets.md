@@ -163,6 +163,40 @@ Lore: [Peoples](../../lore/peoples.md#the-dead).
 
 Lore: [Peoples](../../lore/peoples.md#the-dead).
 
+### Dead-letter carrier
+
+*Tier I standard, artillery.* Def 7, Guard 3, To hit +1, Damage +4, Armor 0, HP 14, Flame 0.
+
+**Attacks.** Weighted letter knives (Bladed, Thrown).
+
+- *Express Post*: its attacks reach Long.
+- *Return to Sender*: +1 boon against a target another foe attacked this round.
+
+**Where and who.** The post routes through the Shades. Mail and Letter Openers Guild.
+
+**Running it.** The guild delivers Throne's post by way of the dead, and its carriers don't like being stopped on their rounds. It keeps its distance, throws, and leaves once the parcel is safe.
+
+*The lore only names the guild. Its moves are an invention for play.*
+
+Lore: [Factions](../../lore/factions.md).
+
+### Patkun sharper
+
+*Tier I standard, skirmisher.* Def 10, Guard 3, To hit +1, Damage +4, Armor 0, HP 11, Flame 0.
+
+**Attacks.** A razor up the sleeve (Bladed).
+
+- *Ace in the Hole*: its first Strike gets +1 boon.
+- *Loaded Dice*: when it hits with a Strike, it gains 1 Flame.
+
+**Where and who.** The gambling dens of the Shades. Patkun gamblers.
+
+**Running it.** Cuts once and steps away. It would rather settle this over a game, and it cheats at that too.
+
+*The lore only names the gang. Its moves are an invention for play.*
+
+Lore: [Factions](../../lore/factions.md).
+
 ### Gossip dog
 
 *Tier I standard, controller.* Def 8, Guard 3, To hit +1, Damage +4, Armor 0, HP 14, Flame 0.
@@ -379,6 +413,23 @@ Lore: [Districts of Throne](../../lore/places/districts.md#furnace).
 
 ## Spires
 
+### Fragrant Flower guard
+
+*Tier I standard, defender.* Def 8, Guard 4, To hit +1, Damage +4, Armor 1, HP 14, Flame 0.
+
+**Attacks.** An iron-shod staff (no tag).
+
+- *Between You and Them* · Interrupt: take a Strike meant for an ally or patron at Close.
+- *Out You Go*: a Strike that also pushes the target one band.
+
+**Where and who.** The City of Flowers, Spires. Fragrant Flower Guilds.
+
+**Running it.** One of the seven guilds that protect the workers of Spires' red-light district. It stands in the doorway, and it stops as soon as the trouble leaves.
+
+*The lore only names the guilds. Its moves are an invention for play.*
+
+Lore: [Districts of Throne](../../lore/places/districts.md#spires).
+
 ### Tarry bird flock
 
 *Tier II mob, artillery.* Def 7, Guard 3, To hit +2, Damage +6, Armor 0, threshold 4, 6 bodies.
@@ -457,6 +508,23 @@ Lore: [Peoples](../../lore/peoples.md#servants-and-their-kin).
 **Running it.** Blood sport is a show. It fights flashy and fights fair, until the bookies tell it otherwise.
 
 Lore: [Districts of Throne](../../lore/places/districts.md#palaces).
+
+### Holy Ledger auditors
+
+*Tier IV mob, controller.* Def 7, Guard 5, To hit +4, Damage +12, Armor 0, threshold 6, 8 bodies.
+
+**Attacks.** Brass rulers and pen knives (Bladed).
+
+- *Balance Due*: the first time they Press each character, they're Weakened.
+- *Garnish*: a Press that hits also takes 1 Flame from the target.
+
+**Where and who.** The counting houses of Palaces, or wherever a great debt is overdue. Accountants Guild.
+
+**Running it.** Long green hoods hide their faces. They surround whoever owes the most, and leave when the debt is paid or written off.
+
+*The lore only names the guild. Its moves are an invention for play.*
+
+Lore: [Factions](../../lore/factions.md).
 
 ### Mind jacker
 

@@ -51,6 +51,15 @@ HAND = {
 DIVINE = "Divine attacks aren't told apart from others."
 TEXT = {
     # ---------------------------------------------------------------- streets
+    "its attacks reach Long.": {"reach": 3},
+    "+1 boon against a target another foe attacked this round.": {"vs": [{"if": "ganged", "boon": 1}]},
+    "its first Strike gets +1 boon.": {"first": {"boon": 1}},
+    "a Strike that also pushes the target one band.": {"push": 1},
+    "the first time they Press each character, they're Weakened.": {"pressSt": ["Weakened"]},
+    "a Press that hits also takes 1 Flame from the target.": {"pressDrain": 1},
+    "never routs while a warlord is in the scene.": {"stay": ["golden-army-warlord"]},
+    "its attacks reach Long. Never routs while its charge is in the scene.": ({"reach": 3, "stay": "*"}, "Any elite or Legend on its side counts as its charge."),
+    "the first time they Press each character, they're Dazed.": {"pressSt": ["Dazed"]},
     "its attacks reach Long. While the train is moving, the crew counts as being in heavy cover.": ({"reach": 3}, "There is no moving train, so it has only the cover on the map."),
     "Mercenary companies who crew the armoured rail on Ashton's outer wall, and sometimes stop the train to loot.": None,
     "take a Strike meant for an ally or patron at Close.": {"shield": {}},

@@ -4,7 +4,7 @@ title: "Compendium"
 
 # Enemy compendium
 
-Ready-to-run foes for every Tier, built with the rules on [Foes and encounters](../foes.md). There are 100 stat blocks here, plus the 13 samples on that page, grouped by where they turn up and who they work for. [Sample encounters](encounters.md) puts them together into fights for each Tier, checked in the combat simulator.
+Ready-to-run foes for every Tier, built with the rules on [Foes and encounters](../foes.md). There are 107 stat blocks here, plus the 13 samples on that page, grouped by where they turn up and who they work for. [Sample encounters](encounters.md) puts them together into fights for each Tier, checked in the combat simulator.
 
 ## Pages
 
@@ -44,11 +44,11 @@ Every Tier from I to V has at least one foe in every role, and at least two mobs
 
 | Tier | Mobs | Brute | Skirmisher | Artillery | Controller | Leader | Defender |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| I | 13 | 5 | 3 | 1 | 5 | 1 | 3 |
+| I | 13 | 5 | 4 | 2 | 5 | 1 | 4 |
 | II | 7 | 9 | 5 | 2 | 5 | 4 | 5 |
 | III | 4 | 7 | 8 | 3 | 6 | 3 | 8 |
-| IV | 2 | 4 | 1 | 1 | 1 | 3 | 2 |
-| V | 2 | 2 | 2 | 1 | 2 | 1 | 2 |
+| IV | 4 | 4 | 1 | 2 | 2 | 3 | 2 |
+| V | 4 | 2 | 2 | 2 | 3 | 1 | 2 |
 | Beyond | 0 | 2 | 1 | 1 | 2 | 0 | 0 |
 
 ## Every foe
@@ -75,8 +75,11 @@ Sorted by Tier, then type.
 | [Blue imp](devils.md#blue-imp) | standard | controller | Throne's guild offices and gambling dens | Blue devils |
 | [Canallan](streets.md#canallan) | standard | brute | Throne's canals | Beasts |
 | [Devil gang bruiser](../foes.md#sample-foes) | standard | brute | The Shades | Devil gangs |
+| [Dead-letter carrier](streets.md#dead-letter-carrier) | standard | artillery | The post routes through the Shades | Mail and Letter Openers Guild |
+| [Fragrant Flower guard](streets.md#fragrant-flower-guard) | standard | defender | The City of Flowers, Spires | Fragrant Flower Guilds |
 | [Gossip dog](streets.md#gossip-dog) | standard | controller | The Shades, dark alleys | Beasts |
 | [King of the Broken Bridge](streets.md#king-of-the-broken-bridge) | standard | leader | Ashton (the bridge that declared itself a kingdom) | Bridge kingdoms |
+| [Patkun sharper](streets.md#patkun-sharper) | standard | skirmisher | The gambling dens of the Shades | Patkun gamblers |
 | [Rog](../foes.md#sample-foes) | standard | brute | All over Throne | Beasts |
 
 ### Tier II
@@ -158,6 +161,8 @@ Sorted by Tier, then type.
 
 | Foe | Type | Role | Where | Faction |
 | --- | --- | --- | --- | --- |
+| [Golden Army gun line](realms.md#golden-army-gun-line) | mob | artillery | Lethyx, the Golden Army's pleasure worlds | Golden Army |
+| [Holy Ledger auditors](streets.md#holy-ledger-auditors) | mob | controller | The counting houses of Palaces | Accountants Guild |
 | [Thorn lance](angels.md#thorn-lance) | mob | brute | The Void, the King's Road, Throne's gates | Thorn Knights |
 | [Void-drift devils](realms.md#void-drift-devils) | mob | skirmisher | The edge of the King's Road | Unbound devils |
 | [10 Vigilant Gaze](legends.md#10-vigilant-gaze) | elite | defender | Koss's Workshop | Root Knights |
@@ -175,7 +180,9 @@ Sorted by Tier, then type.
 
 | Foe | Type | Role | Where | Faction |
 | --- | --- | --- | --- | --- |
+| [Celestial bowmen](realms.md#celestial-bowmen) | mob | artillery | The walls of Rayuba | Celestial Empire |
 | [Celestial Guard](realms.md#celestial-guard) | mob | defender | The Celestial Hall, the Republic's embassy in Throne | Celestial Empire |
+| [Court bailiffs](devils.md#court-bailiffs) | mob | controller | The White-Eyed Woman, the Final Gate | Heretic's Court |
 | [Sword souls](legends.md#sword-souls) | mob | skirmisher | Wherever Jagganoth fights | The Seven |
 | [Godship](realms.md#godship) | elite | artillery | The Void, the skies of Mottom's worlds | Royal fleets |
 | [Judge of the Heretic's Court](devils.md#judge-of-the-heretics-court) | elite | leader | The White-Eyed Woman, the Final Gate | Heretic's Court |

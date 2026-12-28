@@ -56,10 +56,13 @@ LIVE = dict(table.TUNE)
 # {setting: (its Path, or 'all' for a rule everyone shares; its value before)}, for changes since the copy was saved
 SINCE_SAVED = {'edge_dmg': ('Edge', 1), 'law_gain': ('Iron', 'base'), 'arrest_cost': ('Iron', 0), 'staff_on': ('Iron', 'ally'), 'staff_hurt': ('Iron', 'T'), 'law_shield': ('Iron', 'armor'), 'law_from': ('Iron', 'first'), 'wound_boon': ('Iron', 1), 'wound_guard': ('Iron', 0), 'wound_guard_a': ('Iron', 0), 'shrug_one': ('Iron', False), 'wound_open': ('Iron', 0.5), 'wound_bind': ('Iron', 4), 'grit_cost': ('Iron', 1), 'knight_sig': ('Iron', 'heaven'), 'paid_cap': ('Iron', 3), 'paid_bleed': ('Iron', True), 'wall_press': ('Iron', 'defense'), 'recite': ('Iron', 'choice'), 'trance': ('Iron', 'damage'), 'lone_wall': ('Iron', False),
                'challenge_dmg': ('Edge', 0), 'counter_guard': ('Edge', False), 'riposte': ('Edge', 'free'),
-               'unst_vigor': ('Iron', 0), 'wreck_cost': ('Iron', 2), 'hide': ('Iron', 'armor'), 'wreck_push': ('Iron', False), 'quake_dmg': ('Iron', 'tier'),
+               'unst_vigor': ('Iron', 0), 'way_vigor': ('Iron', 0), 'trample': ('Iron', 'rush'), 'wreck_cost': ('Iron', 2), 'hide': ('Iron', 'armor'), 'wreck_push': ('Iron', False), 'quake_dmg': ('Iron', 'tier'),
                'swat_cost': ('Breath', 2),
                'collide_daze': ('Iron', 'always'), 'edge_daze': ('Edge', 'always'), 'bottle_daze': ('Breath', 'always'),
-               'tree_statuses': ('all', 'always')}
+               'tree_statuses': ('all', 'always'),
+               'rescue': ('all', 'breath'), 'fist_burst': ('Art', 2), 'art_will': ('Art', ''), 'white_def': ('Art', 0), 'white_shades': ('Art', 1),
+               'cut_tier': ('Art', ''), 'cut_talents': ('Art', False), 'writhe': ('Art', 'always'), 'slow_daze': ('Art', 'always'), 'salt_weak': ('Art', 'always'),
+               'paper_cost': ('Art', 3), 'burn_cost': ('Art', 2), 'lovely_allies': ('Art', True), 'body_hp': ('Breath', 0), 'beast_move': ('Edge', 1), 'pack_dmg': ('Edge', 1)}
 
 # What the fights play of each Discipline: {ability: talents and mastery (M) that do something}. Everything
 # else on the Discipline's list is a gap. An ability marked '-' is played but comes up in fewer than one
@@ -80,7 +83,7 @@ PLAYS = {
     'Halo-Bearer': {'Burn Bright': 'AM', 'Shelter in Light': 'A', 'Vigor Wash': 'ABM', 'Flame Lance': '', 'Rekindle': 'ABM', 'Blaze of Glory': 'ABM'},
     'Atru Mystic': {'Curse': '-B', 'Contradiction': 'AM', 'Litany': 'AB', 'Martyrdom': 'ABM', 'Hold Both': '', 'Blessing': 'ABM', 'Sanctuary': 'A'},
     'The Master': {'Swat Flies': 'BM', 'Lesson by Pain': 'AB', 'Impatient': 'B', 'Second Student': 'ABM', 'Deep Root': 'A', 'Dragon Swallows the Mountain': '-'},
-    'White Hand': {'Blink Strike': '', 'Haste': 'BM', 'Fold Away': 'BM', 'Slow Time': 'B', 'Space Cut': '', 'Pocket of Now': '-'},
+    'White Hand': {'Blink Strike': 'A', 'Haste': 'BM', 'Fold Away': 'BM', 'Slow Time': 'B', 'Space Cut': 'B', 'Pocket of Now': '-'},
     'Word-Smith': {'BURN': 'B', 'Echo': '-A', 'Command Presence': '', 'BREAK': 'A', 'Shout Down': '-'},
     'Red Hand': {'Stone Fist': 'AM', 'Shape Weapon': '', 'Paper Soldiers': 'A', 'Melt Armour': '-B', 'Turn to Salt': 'A'},
     'The Refined': {'Lovely Lie': 'AM', 'Whisper Doubt': 'A', 'Bend the Mind': 'A', 'Double': 'A', 'Pact': 'B', 'Contract': 'B'},
@@ -180,6 +183,9 @@ def hero(body, disc, T, build):
     if not TREES:
         no_trees(u)
         u.feats.pop('Bottle mastery', None)  # the kit's, not one this build holds
+    if has('Iron Body'):
+        u.maxHP += int(table.TUNE['body_hp']) * T
+        u.HP = u.maxHP
     u.loadout = (acts + [x for x in u.loadout if x not in names])[:6]
     return u
 

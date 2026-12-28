@@ -1563,6 +1563,7 @@ INT_TRIG = [
     (r"[Ww]hen you or an ally within Short is hit|[Ww]hen a hit lands on you or an ally within Short", dict(on="hit", who="any", r=1)),
     (r"[Ww]hen an Area is aimed at you or an ally at Close", dict(on="area", who="any", r=0)),
     (r"[Ww]hen a foe attacks you or an ally within Short", dict(on="attacked", who="any", r=1)),
+    (r"[Ww]hen a foe attacks you or an ally at Close to you", dict(on="attacked", who="any", r=0)),
     (r"[Ww]hen a Strike hits an ally at Close to you", dict(on="hit", who="ally", r=0, k="strike")),
     (r"[Ww]hen a Strike you can see coming hits you", dict(on="hit", k="strike", **{"if": ["seen"]})),
     (r"[Ww]hen a Strike you can see coming would defeat you", dict(on="defeat", k="strike", **{"if": ["seen"]})),
