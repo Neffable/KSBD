@@ -166,6 +166,23 @@ Lore: [Peoples](../../lore/peoples.md#devils-in-broken-worlds).
 
 Lore: [Peoples](../../lore/peoples.md#devils-identity-is-a-mask-power-is-losing-names).
 
+### Court bailiffs
+
+*Tier V mob, controller.* Def 7, Guard 6, To hit +5, Damage +15, Armor 0, threshold 7, 8 bodies.
+
+**Attacks.** Hooks and chains (Bladed).
+
+- *All Rise*: the first time they Press each character, they're Dazed.
+- *Dragged Before the Bench*: a Strike that hits leaves the target Prone.
+
+**Where and who.** The White-Eyed Woman, the Final Gate. Heretic's Court.
+
+**Running it.** Masked devils who fetch the accused for a judge. They pull one person at a time out of the line and toward the throne.
+
+*The lore names no such unit. It is an invention for play.*
+
+Lore: [Himself](../../lore/characters/himself.md).
+
 ### Judge of the Heretic's Court
 
 *Tier V elite, leader.* Def 8, Guard 8, To hit +5, Damage +16, Armor 1, HP 48, Flame 5.
