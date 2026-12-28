@@ -1920,6 +1920,26 @@ Alone, Breath wins fewer fights with trees than without. That is probably the tw
 
 `TUNE=swat_cost=2` goes back.
 
+### Paid in Blood
+
+The Belligerent Knight's Signature was *Heaven-Reaching Blow*: a Strike at any foe in sight, ignoring Armor. It didn't suit a brawler, and it cost more than it gave. A Signature drops Halo, which ends *Battle Trance*, so a Knight who never used it won slightly more. *Paid in Blood* replaces it (December 2026). It hits harder the more HP the Knight has lost, and leaves the foe [Bleeding](combat.md#bleeding).
+
+| | Knight before | Knight now | Juggernaut | Wall of Throne | The Boss |
+| --- | --- | --- | --- | --- | --- |
+| In a party | 79.6% | 80.8% | 81.3% | 83.5% | 82.6% |
+| In a party, no trees | 78.9% | 80.0% | 82.6% | 80.7% | 81.1% |
+| Alone | 82.9% | 86.4% | 79.5% | 82.1% | 78.3% |
+| Alone, no trees | 82.5% | 85.9% | 78.4% | 81.7% | 78.6% |
+
+Each number is 10,240 fights, give or take about 1. Compare along a row, not down a column: without trees, foes keep 83% of their HP in a party and 87% alone.
+
+- **In a party** the four stay close. **Alone** the Knight was already first, and is now about 4 points ahead of the Wall.
+- **The cap** hardly moves the win rate: twice the Knight's Tier wins as often in a party and half a point less alone.
+- **Bleeding** adds half a point or less, because the foe usually drops soon after.
+- **How the fights play it:** at Close, on a foe a plain Strike wouldn't drop, once the Knight has lost HP equal to their Tier. It isn't used on mobs. Foes bind the wound at 4 HP or less.
+
+`TUNE=knight_sig=heaven` goes back.
+
 ### What the fights leave out
 
 `winrates.py gaps` prints this list for any Discipline. For all 16:
