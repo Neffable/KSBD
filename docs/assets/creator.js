@@ -414,6 +414,19 @@
     if (Array.isArray(S.masteries)) S.masteries = S.masteries.map(function (n) { return n === from ? to : n; });
     if (Array.isArray(S.loadout)) S.loadout = S.loadout.map(function (id) { return id === "d:" + from ? "d:" + to : id; });
   }
+  // Iron Hide became Rolling Thunder on 28 December 2026. "You can't be pushed" was its Talent B and is A
+  // now; whoever had the old Talent A (half damage from hazards) has the new B
+  function rollingThunder() {
+    [S.abilities, S.adv && S.adv.base && S.adv.base.abilities].forEach(function (abs) {
+      var m = abs && abs["Iron Hide"];
+      if (m && Array.isArray(m.talents)) m.talents = m.talents.map(function (i) { return 1 - i; }).sort();
+    });
+    renameAbility("Iron Hide", "Rolling Thunder");
+    var b = S.adv && S.adv.base;
+    if (b && b.abilities && b.abilities["Iron Hide"]) { b.abilities["Rolling Thunder"] = b.abilities["Iron Hide"]; delete b.abilities["Iron Hide"]; }
+    if (b && b.mastery === "Iron Hide") b.mastery = "Rolling Thunder";
+    if (b && Array.isArray(b.masteries)) b.masteries = b.masteries.map(function (n) { return n === "Iron Hide" ? "Rolling Thunder" : n; });
+  }
   function dropAbility(n) { var m = S.abilities[n]; delete S.abilities[n]; if (m && m.was) S.lost.unshift({ n: m.was, gift: !!m.gift }); }
   function migrateTalents(abs) {
     Object.keys(abs || {}).forEach(function (n) {
@@ -474,6 +487,7 @@
     if (S.adv && S.adv.base) migrateTalents(S.adv.base.abilities);
     var d = disc(S);
     S.lost = (Array.isArray(S.lost) ? S.lost : []).filter(function (l) { return isObj(l) && typeof l.n === "string"; });
+    if (S.discipline === "Juggernaut") rollingThunder();
     if (S.discipline === "The Hunter") { renameAbility("Hamstring", "Bring It Down"); renameAbility("Deep Mark", "Pack Tactics"); }
     if (S.discipline === "Belligerent Knight") renameAbility("Belligerent Oath", "Open Wound"); // 28 December 2026
     Object.keys(S.abilities).forEach(function (a) {

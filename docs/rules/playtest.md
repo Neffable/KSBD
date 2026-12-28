@@ -1903,6 +1903,41 @@ The vigor adds about 6 points alone and 1 in a party. The dearer *Wrecking Ball*
 
 `TUNE=unst_vigor=0,wreck_cost=2` goes back.
 
+### A Juggernaut that moves, pushes and hits small areas
+
+Ethan wants the Juggernaut to be about movement, pushing enemies and small areas. Four things changed (December 2026):
+
+- ***Rolling Thunder*** replaces *Iron Hide*. It gives 2 Armor until your next turn once you've moved two bands, where *Iron Hide* gave 1 all the time. *You can't be pushed or pulled* is Talent A now. Going along with *Collide* counts as moving.
+- ***Wrecking Ball*** pushes every foe it hits one band, or two with Talent A.
+- ***Battering Ram*** hurts foes at Close to what you break without a talent. Talent B pushes them. The test's fights have nothing to break, so this isn't in the numbers.
+- ***Earthshaker*** deals half your Tier, rounded up. It was your full Tier.
+
+| | Party | Party, no trees | Alone | Alone, no trees |
+| --- | --- | --- | --- | --- |
+| Before | 81.3% | 85.6% | 79.3% | 78.2% |
+| All four | 80.6% | 85.4% | 78.1% | 77.0% |
+| Belligerent Knight | 81.6% | 84.2% | 82.9% | 83.0% |
+| Wall of Throne | 83.5% | 83.6% | 82.1% | 81.7% |
+| The Boss | 82.6% | 84.8% | 78.3% | 78.6% |
+
+10,240 fights for each number, give or take about 1. Without trees, foes keep 83% of their HP in a party and 87% alone, so compare down a column and not along a row.
+
+One change at a time, against the Juggernaut before (5,120 fights, give or take about 1.4, so most of these are too small to be sure of):
+
+| | Party | Party, no trees | Alone | Alone, no trees |
+| --- | --- | --- | --- | --- |
+| Before | 81.3% | 85.3% | 79.6% | 78.2% |
+| *Rolling Thunder* | 81.5% | 86.4% | 79.7% | 78.2% |
+| *Wrecking Ball* pushes | 81.1% | 85.1% | 79.2% | 78.4% |
+| *Earthshaker* at half | 80.3% | 84.6% | 78.4% | 77.2% |
+| The first two, *Earthshaker* at full | 81.8% | 85.9% | 79.6% | 78.5% |
+
+In a Tier III fight, *Rolling Thunder* is on for about 8 turns in 10 in a party and 6 in 10 alone, counting both talents.
+
+The Juggernaut's share of its party's damage stays where it was: 31% with trees (31% before) and 34% without (34% before). The four Edge Disciplines average 35% and 31%. Only the Cutter deals more without trees, at 37%. About a third of the Juggernaut's damage is to mobs, against a sixth for Edge.
+
+`TUNE=hide=armor,wreck_push=False,quake_dmg=tier` goes back.
+
 ### Breath measured again
 
 The four Breath Disciplines were level with foes that use their moves, except for the Master in a party without trees. There it won 4 to 5 points more than the other three, almost all of it at Tiers IV and V. *Swat Flies* now costs 3 Flame, or 2 with its talent. It was 2, or 1 (December 2026).
@@ -2020,7 +2055,7 @@ Halving the Tier damage from the Knight's *Fed by Wounds* and the Juggernaut's *
 | The Hunter | *Beast Strike*, and *Go for the Throat* with it | *Drive the Prey*, *Bring It Down* | *Harry* mastery |
 | Belligerent Knight | | *Headlong* | *Headlong* B |
 | Wall of Throne | | *Vigilance* | *Vigilance* A and B |
-| Juggernaut | *Battering Ram* | *Brace* | *Iron Hide* A and B; *Momentum* B; *Brace* mastery; *Wrecking Ball* A and mastery |
+| Juggernaut | *Battering Ram* | *Brace* | *Rolling Thunder* A; *Momentum* B; *Brace* mastery; *Wrecking Ball* mastery |
 | The Boss | *Lieutenant*, *Protection Money* | | *Get Him!* B and mastery; *Meat Shield* B and mastery; *Rally* B; all of *Swarm* and *Turf* |
 | Iron Monk | *Street Friends* | | *Drunken Stagger* B and mastery; *Iron Body* B and mastery; all of *Mockery*, *Bottle to the Head*, *Hundred Fists* and *Humble* |
 | Halo-Bearer | *Warm Hands*, *Dazzle* | | *Burn Bright* B; *Shelter in Light* B and mastery; all of *Flame Lance* |

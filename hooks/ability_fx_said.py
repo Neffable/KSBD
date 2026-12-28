@@ -273,8 +273,11 @@ SAID = {
     "While you're at Close to it, you gain +1 Defense and can't be pushed or pulled": [P("def", n=1, **iff("atPost")), P("immune", st=["push"], **iff("atPost"))],
     "every foe within Short becomes Guilty": [P("foes", r=1, law=1)],
     "For the rest of the fight, your Strikes deal extra damage to Guilty foes, equal to half your Tier, rounded up": NOTE,  # lawDmg() in play.js
-    "You ignore difficult features and break cover by moving through it": [P("nodiff", n=1), P("ram", n=1, types=["cover"])],
+    "You ignore difficult features and break cover by moving through it": [P("nodiff", n=1), P("ram", n=1, types=["cover"], dmg="T")],
+    "Foes at Close to a feature you break take your Tier in damage": NOTE,  # said with the line above
     # the Juggernaut
+    "If you moved two or more bands on your turn, you have +2 Armor until your next turn": [P("armor", n=2, **iff("moved2"))],
+    "Each foe hit is pushed one band": [A(push=1)],
     "Make a Press, then push that foe one band and go with it": [A(kind="press", push=1, follow=1)],
     "If it hits a creature or hazard, both take damage equal to your damage bonus": [A(crash="E")],
     "When you Rush, each foe you pass and each other foe you end at Close to takes half your Tier in damage, rounded up": [P("trample", n="hT")],
@@ -1127,17 +1130,17 @@ TALENTS = {
         "The Press lowers Guard by 1 more": [rider("Collide", guardDrop=2)],
         "The foe is also Dazed": [rider("Collide", st=["Dazed"])]},
     "Battering Ram": {
-        "When you break a feature, foes at Close to it take your Tier in damage": [prider("Battering Ram", on="ram", set={"dmg": "T"})],
+        "Those foes are also pushed one band": [prider("Battering Ram", on="ram", set={"push": 1})],
         "Allies who move with you also ignore difficult features": NOTE,  # nobody moves with you in play mode
         "You can also break high ground by moving through it": [prider("Battering Ram", on="ram", set={"types": ["cover", "high"]})]},
     "Trample": {
         "Those foes are also knocked Prone": [prider("Trample", on="trample", set={"prone": 1})],
         "Your Rush doesn't make you Overextended": [tag("steadyRush")],
         "Each foe takes twice that damage instead": [prider("Trample", on="trample", set={"mult": 2})]},
-    "Iron Hide": {
-        "You also take half damage from hazards and falls": [tag("hazHalved")],
+    "Rolling Thunder": {
         "You also can't be pushed or pulled": [P("immune", st=["push"])],
-        "The bonus becomes +2 Armor against everything": NOTE},
+        "Moving one band is enough to trigger it": [prider("Rolling Thunder", swap={"moved2": "bands:1"})],
+        "The +2 Armor becomes +3": [prider("Rolling Thunder", set={"n": 3})]},
     "Grab and Throw": {
         "You can throw it into another foe: both take damage equal to your damage bonus": [prider("Grab and Throw", on="throwHit", set={"foe": 1})],
         "The foe also lands Prone": [prider("Grab and Throw", on="throwHit", set={"prone": 1})],
@@ -1150,7 +1153,7 @@ TALENTS = {
         "The attacker also takes damage equal to your damage bonus": [irider("Brace", do=[dict(e="hurtSrc", n="E")])],
         "The attacker is also knocked Prone": [irider("Brace", do=[dict(e="stSrc", st=["Prone"])])]},
     "Wrecking Ball": {
-        "Each foe hit is also pushed one band": [rider("Wrecking Ball", push=1)],
+        "They're pushed two bands instead": [rider("Wrecking Ball", set={"push": 2})],
         "Choose one foe hit: it takes extra damage equal to your Tier": [rider("Wrecking Ball", mainDmg="T")],
         "The area becomes a Burst around any foe at Close": NOTE},  # everyone at Close is at Close to each other
     "Make an Example": {
