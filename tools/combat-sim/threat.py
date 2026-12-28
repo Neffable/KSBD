@@ -44,6 +44,10 @@ def at(v, T):
     return v[min(T, 5) - 1] if isinstance(v, list) else v
 
 
+# This study was run while the test's foes had only their numbers, and its numbers are for that.
+table.RULES.update(foe_text=False, foe_range=False)
+
+
 class Fight(table.Fight):
     opt = {}
     drain = 0  # Flame the party takes off the foe with the most, each round

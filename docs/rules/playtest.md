@@ -1755,64 +1755,88 @@ The other versions that were tried, in points gained:
 | *Recite the Law*: every foe takes the Tier in damage | 5.5 | 2 |
 | *Recite the Law*: *Tenets* takes off the full Tier all fight | 3.5 | 2.5 |
 
-**The foes here had no moves.** When these fights were run, and since 22 December 2026, the test read each foe's numbers but not its moves, reach, Signatures or statuses. [The next section](#foes-that-use-their-moves) shows what that changes.
+**The foes here had no moves.** When these fights were run, the test read each foe's numbers but not its moves, reach, Signatures or statuses. [The next section](#foes-that-use-their-moves) shows what that changes.
 
 `TUNE=wall_press=defense,recite=choice` goes back.
 
 ### Foes that use their moves
 
-From 22 December 2026, the test's foes fought with their numbers alone. The *Attacks* line added to every stat block that day made the script stop reading before it reached the moves. Play mode wasn't affected. Two settings bring the moves back, and both are off until the win rates are measured again:
+From 22 to 28 December 2026, the test's foes fought with their numbers alone. The *Attacks* line added to every stat block made the script stop reading before it reached the moves. Play mode wasn't affected. Foes now use their moves, read from the stat blocks the same way play mode reads them (`foe_moves.py`):
 
-- `RULES=foe_text=True`: foes use their reach, statuses, gambits, phases and Signatures.
-- `RULES=foe_range=True`: foes use their reach and move. Archers and guns stay as far off as they can still shoot from, skirmishers step back after attacking, and some get away when they're bloodied. A hero with a foe at Close pays for a Withdraw to chase another, so heroes finish who's in reach first.
+- **Moves** (`foe_text`): reach, statuses, gambits, actions that help their friends, phases and Signatures.
+- **Movement** (`foe_range`): archers and guns stay as far off as they can still shoot from, skirmishers step back after attacking, and some get away when they're bloodied. A hero with a foe at Close pays for a Withdraw to chase another, so heroes finish who's in reach first.
 
-**Alone.** Hard and Deadly fights with the Lone Hero bonus, 20,000 for each number, with the same foes and dice in every column. The first two columns are give or take 0.3 to 0.5 against each other, and the third 0.4 to 0.6 against the first.
+`RULES=foe_text=False,foe_range=False` goes back to numbers alone, to compare with results from that week. With both off, 8,000 fights came out exactly as they did before the change.
 
-| Discipline | Numbers alone | With range and movement | With all their moves |
-| --- | --- | --- | --- |
-| Belligerent Knight | 87.1% | 86.6% | 84.8% |
-| Wall of Throne | 84.9% | 85.2% | 84.0% |
-| The Boss | 84.5% | 83.4% | 79.5% |
-| Word-Smith | 83.9% | 81.3% | 80.8% |
-| The Hunter | 80.2% | 78.5% | 75.0% |
-| Shadeside Knife | 80.1% | 78.7% | 76.0% |
-| Iron Monk | 79.8% | 76.4% | 73.9% |
-| The Refined | 79.3% | 78.7% | 77.1% |
-| Halo-Bearer | 79.1% | 75.8% | 74.8% |
-| Cutter | 78.0% | 78.1% | 74.0% |
-| The Master | 78.0% | 75.5% | 73.2% |
-| Juggernaut | 76.7% | 76.1% | 74.3% |
-| Atru Mystic | 72.5% | 70.6% | 70.5% |
-| Duellist | 72.5% | 71.6% | 68.2% |
-| Red Hand | 70.3% | 71.8% | 69.3% |
-| White Hand | 63.6% | 62.9% | 59.6% |
-| **Average** | 78.2% | 77.0% | 74.7% |
-
-- **The top two are real.** The Belligerent Knight and the Wall of Throne stay first and second. Even in the 30% of fights with an archer or a gun, range and movement cost the Knight 1 point and the Wall nothing.
-- **Who suffers from archers.** In those fights the Iron Monk, the Word-Smith and the Halo-Bearer lose about 9 points, and The Hunter 5. The Red Hand, who reaches Long, gains 3.
-- **How the heroes play it hardly matters.** Chasing archers first, leaving them for last, a Withdraw counted for nothing and twice the room to run each moved the average by half a point or less.
-
-What three abilities are worth alone, held by every build and then taken away (give or take 0.5):
-
-| Ability | Before | With range and movement | With all their moves |
-| --- | --- | --- | --- |
-| *Hold the Gate* | 0 | 2 | 2.5 |
-| *Arrest* | 0 | 0 | 0 |
-| *Headlong* | 0 | 0 | 0.5 |
-
-*Hold the Gate* and *Headlong* come up in more than a third of fights now, and in none before. *Arrest* stops a foe from leaving in 8 to 13% of fights, which isn't enough to win more of them.
-
-**In a party.** The win-rate test at 5,120 fights each (give or take 1.2), from before *Shield Wall* and *Recite the Law* changed:
+**In a party.** The win-rate test, before (5,120 fights for each Discipline) and after (2,560, give or take 1.8):
 
 | | Average of all 16 | Lowest and highest | Hard | Deadly |
 | --- | --- | --- | --- | --- |
 | Numbers alone | 76% | 74–80% | 82% | 68% |
-| With their moves | 68% | 63–71% | 80% | 49% |
-| With range and movement too | 68% | 64–70% | 80% | 50% |
+| With their moves | 62% | 59–66% | 69% | 52% |
 
-The Disciplines still land close together, so the leveling mostly holds. What's off is the Deadly fights: their foes' Signatures and statuses cost the party close to 20 points.
+The Disciplines still land close together, so the leveling mostly holds. It's the fights that are harder than their names say.
 
-**Still left out:** high ground for foes that fly, cover on the field, foes pushing heroes about, and heroes who back away from melee foes.
+**Fight by fight.** Random mixes of the 256 parties, 500 fights for each number (give or take 4). The last column is play mode, which has its own code for all of this: its ready-made heroes against the same foes, 60 or 100 fights each (give or take 6 to 13). They stop at Tier III.
+
+| Sample encounter | Tier | Level | Numbers alone | With their moves | Play mode |
+| --- | --- | --- | --- | --- | --- |
+| Night in the Hollows | I | Hard | 80% | 64% | 98% |
+| Praman Nand's daughters | I | Hard | 77% | 77% | 90% |
+| Oscar's betrayal | II | Hard | 81% | 72% | 76% |
+| Raid on the Golden Pearl | II | Deadly | 74% | 86% | 99% |
+| The Pursuers catch up | III | Hard | 84% | 70% | 48% |
+| Fire over Hell 71 | III | Deadly | 61% | 54% | 53% |
+| The satrap's court | IV | Hard | 92% | 83% | |
+| The vault of Ynamon | IV | Deadly | 59% | 35% | |
+| The Republic's last guard | V | Hard | 79% | 61% | |
+| Tea with Juggernaut Star | V | Deadly | 87% | 43% | |
+
+- **No single move is to blame.** Taking away one kind at a time (Signatures, phases, statuses, extra boons and damage, movement) gives back 8 points at most of the 16 the Deadly fights lost. Taking them all away gives back everything.
+- **The Golden Pearl got easier**, because KILL BOSS now quits when he's bloodied, as his Signature says.
+
+**What a budget buys.** [Bigger budgets](#bigger-budgets) set the points while foes had no moves. Here are random line-ups from the compendium against random mixes of the 256 parties, four heroes at every Tier: 1,600 fights for each Tier and number with moves (800 without), averaged over the Tiers.
+
+| Points | No Legend: numbers alone | No Legend: with moves | HP left | A Legend and help: numbers alone | A Legend and help: with moves | HP left |
+| --- | --- | --- | --- | --- | --- | --- |
+| 4 (Easy) | 100% | 99% | 71% | | | |
+| 5 | | 94% | 60% | | | |
+| 6 (Standard) | 86% | 80% | 50% | 100% | 95% | 49% |
+| 7 (Hard) | 67% | 59% | 45% | 92% | 78% | 40% |
+| 8 (Deadly) | 48% | 40% | 39% | 66% | 50% | 33% |
+
+- **Every level but Easy plays about one step harder than its name.** The [targets](foes.md#building-a-fight) are 95% for Standard, 80% for Hard and 70% for Deadly.
+- **Tiers IV and V are hardest.** At 6 points without a Legend, parties win 98, 90, 86, 64 and 63% from Tier I to V.
+- **Softer foes would have to be much softer.** Holding today's points means taking away all the bonus damage foes get. Half of it (their Tier instead of twice their Tier) gives 88, 71 and 51% without a Legend at 6, 7 and 8 points.
+
+**Alone.** Hard and Deadly fights with the Lone Hero bonus, 20,000 for each number, with the same foes and dice in both columns (give or take 0.4 to 0.6):
+
+| Discipline | Numbers alone | With their moves |
+| --- | --- | --- |
+| Belligerent Knight | 87.1% | 83.0% |
+| Wall of Throne | 84.9% | 82.2% |
+| The Boss | 84.5% | 78.5% |
+| Word-Smith | 83.9% | 78.5% |
+| The Hunter | 80.2% | 73.2% |
+| Shadeside Knife | 80.1% | 74.2% |
+| Iron Monk | 79.8% | 70.3% |
+| The Refined | 79.3% | 75.2% |
+| Halo-Bearer | 79.1% | 71.1% |
+| Cutter | 78.0% | 72.9% |
+| The Master | 78.0% | 70.3% |
+| Juggernaut | 76.7% | 73.0% |
+| Atru Mystic | 72.5% | 67.5% |
+| Duellist | 72.5% | 66.7% |
+| Red Hand | 70.3% | 65.3% |
+| White Hand | 63.6% | 58.1% |
+| **Average** | 78.2% | 72.5% |
+
+- **The top two are real.** The Belligerent Knight and the Wall of Throne stay first and second.
+- **Who suffers from archers.** In the 30% of fights with an archer or a gun, heroes win 10 points less than before. The Iron Monk loses 19, the Halo-Bearer 15, and The Hunter and the Word-Smith 14. The Red Hand, who reaches Long, loses 4, and the Wall 5.
+
+What three abilities are worth alone, held by every build and then taken away (give or take 0.5): *Hold the Gate* 3 points (0 with numbers alone), *Arrest* and *Headlong* still nothing. *Arrest* stops a foe from leaving in 14% of fights, which isn't enough to win more of them.
+
+**Still left out:** standing in front of an ally's Strike, Overbear, hazards and webs foes leave behind, swallowing, high ground for foes that fly, cover on the field, and heroes who back away from melee foes.
 
 ### What the fights leave out
 
@@ -2346,6 +2370,8 @@ The capstone used to reach any foe in sight and let every Declared Strike ignore
 Losing the free pass through Guard barely matters. In the three Tier V fights, 1,600 runs each, the party with the Cutter won 99% to 100% before and after, with the same HP left. The mock fights don't use the new reach, so it isn't measured.
 
 ## Bigger budgets
+
+**The foes here had no moves**, by accident, so these budgets play harder than this section says: see [Foes that use their moves](#foes-that-use-their-moves).
 
 Ethan set [targets](foes.md#building-a-fight) for how hard each kind of fight should be. Measured against them, every fight was about one step too easy, so the budgets went up and the foes' own numbers stayed as they were.
 
