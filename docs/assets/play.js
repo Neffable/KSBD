@@ -518,7 +518,7 @@
     "Recover weapon": "Spend an action to get your weapon back. Until then you fight unarmed: none of its bonuses or tags, you only reach Close, and abilities that need it don't work.",
     "Command Matter": "Art Form. Once a turn, free: take away the cover a foe within Medium hides behind, or raise cover where you stand. (Play mode picks: a foe's cover first.)",
     "Judgment": "A Strike against a Guilty foe that ignores Armor.",
-    "Shield Wall": "Costs 1 Flame. You and allies at Close gain +2 Defense until your next turn.",
+    "Shield Wall": "Costs 1 Flame. Make a Press. You and allies at Close gain +2 Defense until your next turn.",
     "Plant the Staff": "Interrupt, 1 Flame. Take a Strike meant for an ally at Close to you, at half damage.",
     "Petal Shield": "You and allies at Close gain vigor equal to your Tier.",
     "Tenets": "A foe that attacks an ally at Close to you becomes Guilty. You Strike Guilty foes at 2 less Guard.",
@@ -717,6 +717,8 @@
     if (/^(Withdraw never costs you an action|Foes must spend 2 actions to Withdraw from you)\./.test(s)) s = s.replace(/^[^.]*\./, "Once a round, when a foe at Close to you moves away, you can move with it and stay at Close.").replace(/Foes must spend 2 actions to Withdraw from you|Withdraw never costs you an action/, "Your next Strike against that foe gets +1 boon").replace("Your free move covers two bands when it takes you toward a foe", "You can also follow a foe that teleports, up to two bands").replace("You can't be made Immobile", "When you catch up with a foe this way, Press it for free");
     // Roar: Talent B now says Short, and the mastery lowers Guard
     if (/^Every foe within Short gains Hatred of you/.test(s)) s = s.replace("within Short", "at Close").replace(/Allies within Short gain 1 vigor each|Roar reaches foes within Medium/, "Roar reaches foes within Short").replace("Foes of a lower Tier are also Dazed", "Foes affected also have −1 Guard");
+    // Shield Wall comes with a Press
+    s = s.replace(/^You and allies at Close gain \+2 Defense until your next turn\./, "Make a Press. You and allies at Close gain +2 Defense until your next turn.");
     // Hold the Gate: blocking the way was its main text, and is Talent B
     s = s.replace("It also blocks foes at Short", "It also affects foes at Short").replace(/Gain 1 Flame each time a foe tries to pass|A foe that tries to pass takes your Tier in damage/, "Foes can't move past you at Close without spending an action").replace("A foe that tries to pass stops at your band", "Foes can't move past you at Close at all")
       .replace(/^Foes can't move past you at Close without spending an action\./, "Foes at Close to you take a curse on attacks against anyone else.");
@@ -7614,13 +7616,14 @@
       avail: function (u, t) { return first(foeTarget(t), needAct(), strikeSlot(), inReach(u, t) ? "" : "out of reach", u.F >= 3 ? "" : "needs 3 Flame"); },
       run: async function (u, t) { T().struck = true; T().acts--; await gambit(u, t, 3, "Arrest", function (x) { setStatus(x, "Immobile", 1, u); if (x.guilty) setStatus(x, "Sealed", 1, u); log("pc", nm(u) + " arrests " + nm(x) + " in the name of the Old Law: Immobile" + (x.guilty ? " and Sealed" : "") + "."); }); } },
     { id: "Shield Wall", group: "abil", cost: 1, show: function (u) { return inLoadout(u, "Shield Wall"); },
-      avail: function (u) { return first(needAct(), usedName("Shield Wall"), u.F >= 1 ? "" : "needs 1 Flame"); },
-      run: async function (u) {
-        T().used["Shield Wall"] = true; T().acts--; u.F -= 1;
+      avail: function (u, t) { return first(foeTarget(t), needAct(), pressSlot(), inReach(u, t, reachOf(u, "press")) ? "" : "out of reach", u.F >= 1 ? "" : "needs 1 Flame"); },
+      run: async function (u, t) {
+        T().pressed = true; T().acts--; u.F -= 1;
         var who = sideOf("pc").filter(function (x) { return band(x, u) === 0; });
         who.forEach(function (x) { x.shieldBy = u.id; });
         log("pc", nm(u) + " raises the shield wall: +2 Defense for " + who.map(nm).join(", ") + " until his next turn.");
         gainHalo(u);
+        var r = await press(u, t, { label: "Shield Wall" }); if (r.hit) T().pressHits++;
       } },
     { id: "Petal Shield", group: "abil", show: function (u) { return inLoadout(u, "Petal Shield"); },
       avail: function (u) { return first(needAct(), usedName("Petal Shield")); },
@@ -9058,6 +9061,8 @@
         if (at.bothDrain && t.F > 0) { t.F -= 1; log("pc", "Both kicks at once: " + nm(t) + " loses 1 Flame."); }
         if (at.bothSt) at.bothSt.forEach(function (st) { setStatus(t, st, 1, u); log("pc", "Both kicks at once: " + nm(t) + " is <b>" + st + "</b>."); });
       }
+      // what comes with the Press, whether or not it landed (Shield Wall)
+      if (alive(u) && (s.fx || []).some(function (x) { return x.x !== "first"; })) await gEffects(u, t, gfx(u, name), name, o);
       if (at.after === "move" && alive(u)) { T().halfStep = 1; if (at.landPress) T().landPress = 1; }
       return;
     }
@@ -10967,10 +10972,6 @@
     await BAG.ai(u, t);
     if (!alive(t)) t = nearestFoe(u); if (!t || !alive(u) || G.over) return;
     // support first
-    if (u.tpl === "angel") {
-      var close = sideOf("pc").filter(function (x) { return x !== u && band(x, u) === 0 && !x.crew; });
-      if (close.length && !t0.used["Shield Wall"] && t0.acts > 1) await aiDo(u, "Shield Wall", t);
-    }
     if (u.tpl === "monk" && fallenBy(u).some(function (x) { return u.F >= rescueCost(x); })) {
       var dn = fallenBy(u).filter(function (x) { return u.F >= rescueCost(x); })[0];
       await aiDo(u, "Rescue", null, { ally: dn.id });
@@ -11049,6 +11050,7 @@
       if (u.tpl === "monk" && await aiDo(u, "Bottle to the Head", t)) continue;
       if (await aiGeneric(u, t, "blast")) continue;
       if (!T().pressed && await aiGeneric(u, t, "press")) continue;
+      if (u.tpl === "angel" && !T().pressed && sideOf("pc").some(function (x) { return x !== u && band(x, u) === 0 && !x.crew; }) && await aiDo(u, "Shield Wall", t)) continue;
       if (!T().pressed && await aiDo(u, "Press", t)) continue;
       if (u.oath && !T().struck && await aiPalm(u, t)) continue;
       if (await aiPride(u)) continue;
@@ -13237,7 +13239,7 @@
     util: { label: "Other", text: "Hides, marks, frees or clears." },
     sig: { label: "Signature", text: "Your once-a-fight Signature (Halo 6)." }
   };
-  var SUPPORT = { Kindle: 1, "Shield Wall": 1, "Petal Shield": 1, Haste: 1, Rescue: 1, "Make an Example": 1 };
+  var SUPPORT = { Kindle: 1, "Petal Shield": 1, Haste: 1, Rescue: 1, "Make an Example": 1 };
   function kindOf(a) {
     if (a.group === "sig") return "sig";
     if (a.gkind) return a.gkind;
@@ -13350,7 +13352,7 @@
   }
   function readNow(u) { return UI.read && UI.read.u === u.id && actionById(UI.read.id) ? UI.read.id : null; }
   // the hover card for an action tile
-  function isPressTile(id) { return ["Press", "Beast Press", "Crew Press", "Rush", "Bottle to the Head"].indexOf(id) >= 0; }
+  function isPressTile(id) { return ["Press", "Beast Press", "Crew Press", "Rush", "Bottle to the Head", "Shield Wall"].indexOf(id) >= 0; }
   function tipHtml(id) {
     var w = G && myWait(), rd = !READ && G && reader();
     if (rd) return reading(rd, function () { return tipHtml(id); });
@@ -13383,7 +13385,7 @@
     if (id === "Shield Wall" || id === "Petal Shield") {
       zone(u.pos, "ally", "");
       sideOf("pc").filter(function (x) { return band(x, u) === 0 && !(id === "Petal Shield" && x.crew); }).forEach(function (x) { unit(x, id === "Shield Wall" ? "+2 Def" : "+" + u.T + " vigor"); });
-      return out;
+      if (id === "Petal Shield") return out;
     }
     if (!targets(a, u)) return null;
     var rolls = (k === "attack" || k === "gambit") && !isPressTile(id) && id !== "Get Him!" && id !== "Make an Example" && id !== "Signature";

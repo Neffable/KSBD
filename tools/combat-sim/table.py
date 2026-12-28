@@ -221,10 +221,11 @@ TUNE = dict(
     emblem3=False,             # Burning Emblem reaches Short and gives 1 vigor a turn from Tier III (before: True)
     wall_aura=True,            # Shield of the Law: the Wall and allies at Close get Armor of half the Wall's Tier, rounded up, and Burning Emblem adds 1 to it (before: False, Burning Emblem alone, 1 Armor for allies)
     gate='curse',              # Hold the Gate: foes at Close take a curse on attacks against anyone but its holder, talent B makes them pay an action to pass (before: 'pass', that was the main text)
+    shield='press',            # Shield Wall comes with your Press (before: 'action', an action of its own)
     staff='half',              # Plant the Staff: you take half the damage, and talent A deals your Tier in damage to the foe (before: 'full', half damage was talent A)
     staff_when='all',          # policy: Plant the Staff for an ally below 80% HP while the Wall is above 40% ('hurt': below 50%; 'all': for anyone, while above 25%)
     law_when='spare',          # policy: Recite the Law with an action the Wall can't Strike with ('first': also in place of the first Press of the fight; 'press': in place of any Press it doesn't need, with two foes to judge)
-    shield_when='spare',       # policy: the same for Shield Wall ('press': in place of a Press it doesn't need, with two allies at Close)
+    shield_when='spare',       # policy, only with shield='action': the same for Shield Wall ('press': in place of a Press it doesn't need, with two allies at Close)
     school='',                 # the Hunter's Shadow School, from the old text: Moth, Panther, Wasp, Scorpion, Toad or Wolf
 )
 for _kv in os.environ.get('TUNE', '').split(','):
@@ -4095,6 +4096,9 @@ class Fight:
                 if self.press(u, x) and i == 1 and u.has("Knight's Fury B") and not x.mob:
                     x.press += 1
             return
+        if TUNE['wall_kit'] and TUNE['shield'] == 'press' and 'Shield Wall' in u.loadout and self.can_pay(u, 'Shield Wall') and sum(at_close(p, u) for p in self.allies(u)) >= 2 and not self.wall_lasts(u):
+            self.pay(u, 'Shield Wall')
+            self.raise_wall(u)
         if u.has('Pack') and 'Pack' in u.loadout and u.quarry is t and (TUNE['school'] or any(p is not u and p.alive() and band(p, t) <= p.reach for p in self.allies(u))):
             use(u, 'Pack')
             self.L(f'    {u.name} and an ally close on {t.name}: Pack.')
@@ -4850,6 +4854,17 @@ class Fight:
         # Halo-Bearer Kindle handled in kindle(), Flame Lance in _do_strike()
         return False
 
+    def wall_lasts(self, u):
+        """Shield Wall's mastery: the wall raised last round still stands."""
+        return bool(u.walled) and u.has('Shield Wall mastery') and u.walled[1] == self.round - 1
+
+    def raise_wall(self, u):
+        for p in self.pcs:
+            if p.alive() and at_close(p, u):
+                p.walled = (u, self.round, int(u.has('Shield Wall A')))
+        use(u, 'Shield Wall')
+        self.L(f'    {u.name}: Shield Wall, +2 Defense at Close.')
+
     def wall_spare(self, u, t, struck, pressed):
         """Recite the Law and Shield Wall, for an action the Wall can't Strike with."""
         g = self.guard_vs(u, t)
@@ -4861,14 +4876,11 @@ class Fight:
             if fs and (spare and (len(fs) >= 2 or opens) or len(fs) >= 2 and not pressed and (TUNE['law_when'] == 'first' and self.round == 1 or TUNE['law_when'] == 'press' and rich)):
                 self.recite(u, fs)
                 return True
-        if 'Shield Wall' in u.loadout and (spare or rich and TUNE['shield_when'] == 'press' and sum(at_close(p, u) for p in self.allies(u)) >= 3 and u.F - self.new_cost(u, 'Shield Wall') >= g) and self.can_pay(u, 'Shield Wall') and not (u.walled and u.has('Shield Wall mastery') and u.walled[1] == self.round - 1):
+        if TUNE['shield'] == 'action' and 'Shield Wall' in u.loadout and (spare or rich and TUNE['shield_when'] == 'press' and sum(at_close(p, u) for p in self.allies(u)) >= 3 and u.F - self.new_cost(u, 'Shield Wall') >= g) and self.can_pay(u, 'Shield Wall') and not self.wall_lasts(u):
             near = [p for p in self.pcs if p.alive() and at_close(p, u)]
             if len(near) >= 2 and any(band(e, u) <= max(e.reach, 0) + 1 for e in self.enemies(u)) and (struck or u.F - self.new_cost(u, 'Shield Wall') + fpt(u.T) + 2 >= g or not self.new_cost(u, 'Shield Wall')):
                 self.pay(u, 'Shield Wall')
-                for p in near:
-                    p.walled = (u, self.round, int(u.has('Shield Wall A')))
-                use(u, 'Shield Wall')
-                self.L(f'    {u.name}: Shield Wall, +2 Defense at Close.')
+                self.raise_wall(u)
                 return True
         return False
 

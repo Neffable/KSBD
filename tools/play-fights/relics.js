@@ -136,7 +136,7 @@ function tests({ X, mk, diff }) {
     for (const n of ['Shield Wall', 'Collide', 'Trample']) {
       const f = async (tal, F) => { const c = mk({ lo: [n], F, ally: 1, at: n === 'Trample' ? 1 : 0, tal: { [n]: tal } }), h = c.u.halo, r = await c.run(n); return [r === '', c.u.F, c.u.halo - h].join(); };
       const r = [await f([], 2), await f([n + ' costs no Flame'], 2), /^false/.test(await f([], 0)), await f([n + ' costs no Flame'], 0)].join(' ');
-      if (r !== 'true,1,1 true,2,0 true true,0,0') out.push(n + ': ' + r);
+      if (r !== (n === 'Shield Wall' ? 'true,3,1 true,4,0 true true,2,0' : 'true,1,1 true,2,0 true true,0,0')) out.push(n + ': ' + r);
     }
     for (const n of ['Plant the Staff', 'Brace', 'Harry', 'Shelter in Light', 'Drunken Stagger', 'Swat Flies']) {
       const f = tal => int(mk({ abil: [n], tal: { [n]: tal } }), n).cost, r = [f([]), f([n + ' costs no Flame'])].join();
@@ -194,11 +194,11 @@ function tests({ X, mk, diff }) {
     const old = 'Take a Strike meant for an ally at Close to you.', now = 'Take a Strike meant for an ally at Close to you, at half damage.', gate = 'Foes at Close to you take a curse on attacks against anyone else.';
     localStorage[R] = JSON.stringify({ old: { name: 'Old', path: 'Iron', pathArmor: 1, disc: 'Wall of Throne', tier: 2, Def: 8, HP: 16, armor: 0, guard: 3, edge: 1, form: '', abil: ['Plant the Staff'], loadout: [], sig: 'Pillar of Basalt', sigSlot: 'Strike', sigText: '',
       plan: { actions: [], watch: [{ name: 'Plant the Staff', text: old }, { name: 'Plant the Staff', text: old + ' Talent: You take only half its damage.' }, { name: 'Plant the Staff', text: now },
-        { name: 'Hold the Gate', text: "Foes can't move past you at Close without spending an action." }, { name: 'Hold the Gate', text: "Foes can't move past you at Close without spending an action. Talents: It also blocks foes at Short; A foe that tries to pass takes your Tier in damage. Mastery: A foe that tries to pass stops at your band." }], always: [] } } });
+        { name: 'Hold the Gate', text: "Foes can't move past you at Close without spending an action." }, { name: 'Shield Wall', text: 'You and allies at Close gain +2 Defense until your next turn. Talent: They also gain +1 Armor.' }, { name: 'Hold the Gate', text: "Foes can't move past you at Close without spending an action. Talents: It also blocks foes at Short; A foe that tries to pass takes your Tier in damage. Mastery: A foe that tries to pass stops at your band." }], always: [] } } });
     try {
       K.setup({ party: { 'c:old': 'ai' }, enc: 'bridge', ask: false, speed: 0, tier: 0 });
       const got = K.heroes['c:old'].plan.watch.map(x => x.text);
-      return JSON.stringify(got) === JSON.stringify([now, now + ' Talent: The foe also takes your Tier in damage.', now, gate, gate + " Talents: It also affects foes at Short; Foes can't move past you at Close without spending an action. Mastery: Foes can't move past you at Close at all."]) || got;
+      return JSON.stringify(got) === JSON.stringify([now, now + ' Talent: The foe also takes your Tier in damage.', now, gate, 'Make a Press. You and allies at Close gain +2 Defense until your next turn. Talent: They also gain +1 Armor.', gate + " Talents: It also affects foes at Short; Foes can't move past you at Close without spending an action. Mastery: Foes can't move past you at Close at all."]) || got;
     } finally { if (was === undefined) delete localStorage[R]; else localStorage[R] = was; }
   };
   T['Shield of the Law'] = async () => { const f = (T, halo, far, disc) => { const c = mk({ disc: disc || 'Wall of Throne', ally: 1, T, armor: 0 }); delete c.b.has.Tenets; c.u.halo = halo; if (far) c.X.setCell(c.u, c.Z[0].links[0]); return [c.X.armorOf(c.u), c.X.armorOf(c.b)].join('/'); }; const r = [f(1, 0), f(2, 0), f(3, 0), f(5, 3), f(3, 0, 1), f(3, 3, 0, 'Test')].join(); return r === '1/1,1/1,2/2,4/4,2/0,0/0' || r; };
@@ -206,6 +206,7 @@ function tests({ X, mk, diff }) {
   T['Recite the Law: both'] = async () => { const c = mk({ lo: ['Recite the Law'], fT: 1, tal: { 'Recite the Law': ['Foes of a lower Tier have no choice: they become both'] } }); await c.run('Recite the Law'); return c.f.guilty && c.f.nextCurse === 1; };
   T['Arrest'] = async () => { const c = mk({ lo: ['Arrest'], F: 6, tal: { Arrest: ['Arrest costs 2 Flame against Guilty foes'] } }); c.f.guilty = true; c.hit(); const r = await c.run('Arrest'); return r === '' && c.u.F === 4 && c.S(c.f, 'Immobile'); };
   T['Judgment'] = async () => { const f = async tal => { const c = mk({ lo: ['Judgment'], F: 6, tal: { Judgment: tal } }); c.f.guilty = true; c.hit(); const r = await c.run('Judgment', { wager: 4 }); return [r, 200 - c.f.HP, c.f.F]; }; const a = await f([]), b = await f(['It also adds your Tier to the damage', 'The foe also loses all its Flame']); return a[0] === '' && b[1] - a[1] === 2 && b[2] === 0 && a[2] > 0; };
+  T['Shield Wall: it comes with your Press'] = async () => { const f = async who => { const c = mk(Object.assign({ ally: 1, F: 3 }, who)), g = c.f.HP; const d = c.X.defense(c.b, c.f), r = await c.run('Shield Wall'); return [r === '', c.u.F, !!c.G.turn.pressed, c.G.turn.acts, c.X.defense(c.b, c.f) - d, /already Pressed|Press/.test(await c.run('Press'))].join(); }; const r = await f({ lo: ['Shield Wall'] }); return r === 'true,4,true,1,2,true' || r; };
   T['Shield Wall: armor too'] = async () => { const c = mk({ lo: ['Shield Wall'], ally: 1, tal: { 'Shield Wall': ['They also gain +1 Armor'] } }); const a = c.X.armorOf(c.b), d = c.X.defense(c.b, c.f); const r = await c.run('Shield Wall'); return r === '' && c.X.armorOf(c.b) === a + 1 && c.X.defense(c.b, c.f) === d + 2; };
   // ---- Mountain
   T['Battering Ram'] = async () => { const c = mk({ abil: ['Battering Ram'] }); const z = c.Z[0]; const to = z.links[0]; c.Z[to].feats = [{ type: 'difficult', name: 'Rubble' }, { type: 'cover', name: 'Carts' }]; c.X.setCell(c.f, to); await c.X.stepUnit(c.u, { to }, 'move'); return c.u.pos === to && !c.Z[to].feats.some(f => f.type === 'cover'); };
