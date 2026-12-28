@@ -1690,7 +1690,7 @@ What each part is worth, measured by taking it away:
 | *Shield Wall*, *Arrest*, *Recite the Law* | about 0 | about 0 |
 
 - **Defense does little here.** The Wall starts from 5 Defense, so most attacks hit with or without *Shield Wall*.
-- **Two abilities can't be judged.** Every foe in these fights is a melee foe that never leaves Close, so *Arrest* and *Hold the Gate* have little to do.
+- **Two abilities can't be judged.** Every foe in these fights is a melee foe that never leaves Close, so *Arrest* and *Hold the Gate* have little to do. They're [measured again](#foes-that-use-their-moves) against foes that do.
 - **Tried and left out:** *Hold the Gate* as a Strike every round (4 points more alone), *Oath of Service* giving Armor (2 points more), and *Plant the Staff* for 3 Flame (4 points less in a party).
 
 `TUNE=lone_wall=False` goes back to the Wall as it was.
@@ -1719,9 +1719,64 @@ The other versions that were tried, in points gained:
 | *Recite the Law*: every foe takes the Tier in damage | 5.5 | 2 |
 | *Recite the Law*: *Tenets* takes off the full Tier all fight | 3.5 | 2.5 |
 
-**The foes here had no moves.** When these fights were run, and since 22 December 2026, the test read each foe's numbers but not its moves, reach, Signatures or statuses. The win rates of every Discipline have to be measured again once that's mended.
+**The foes here had no moves.** When these fights were run, and since 22 December 2026, the test read each foe's numbers but not its moves, reach, Signatures or statuses. [The next section](#foes-that-use-their-moves) shows what that changes.
 
 `TUNE=wall_press=defense,recite=choice` goes back.
+
+### Foes that use their moves
+
+From 22 December 2026, the test's foes fought with their numbers alone. The *Attacks* line added to every stat block that day made the script stop reading before it reached the moves. Play mode wasn't affected. Two settings bring the moves back, and both are off until the win rates are measured again:
+
+- `RULES=foe_text=True`: foes use their reach, statuses, gambits, phases and Signatures.
+- `RULES=foe_range=True`: foes use their reach and move. Archers and guns stay as far off as they can still shoot from, skirmishers step back after attacking, and some get away when they're bloodied. A hero with a foe at Close pays for a Withdraw to chase another, so heroes finish who's in reach first.
+
+**Alone.** Hard and Deadly fights with the Lone Hero bonus, 20,000 for each number, with the same foes and dice in every column. The first two columns are give or take 0.3 to 0.5 against each other, and the third 0.4 to 0.6 against the first.
+
+| Discipline | Numbers alone | With range and movement | With all their moves |
+| --- | --- | --- | --- |
+| Belligerent Knight | 87.1% | 86.6% | 84.8% |
+| Wall of Throne | 84.9% | 85.2% | 84.0% |
+| The Boss | 84.5% | 83.4% | 79.5% |
+| Word-Smith | 83.9% | 81.3% | 80.8% |
+| The Hunter | 80.2% | 78.5% | 75.0% |
+| Shadeside Knife | 80.1% | 78.7% | 76.0% |
+| Iron Monk | 79.8% | 76.4% | 73.9% |
+| The Refined | 79.3% | 78.7% | 77.1% |
+| Halo-Bearer | 79.1% | 75.8% | 74.8% |
+| Cutter | 78.0% | 78.1% | 74.0% |
+| The Master | 78.0% | 75.5% | 73.2% |
+| Juggernaut | 76.7% | 76.1% | 74.3% |
+| Atru Mystic | 72.5% | 70.6% | 70.5% |
+| Duellist | 72.5% | 71.6% | 68.2% |
+| Red Hand | 70.3% | 71.8% | 69.3% |
+| White Hand | 63.6% | 62.9% | 59.6% |
+| **Average** | 78.2% | 77.0% | 74.7% |
+
+- **The top two are real.** The Belligerent Knight and the Wall of Throne stay first and second. Even in the 30% of fights with an archer or a gun, range and movement cost the Knight 1 point and the Wall nothing.
+- **Who suffers from archers.** In those fights the Iron Monk, the Word-Smith and the Halo-Bearer lose about 9 points, and The Hunter 5. The Red Hand, who reaches Long, gains 3.
+- **How the heroes play it hardly matters.** Chasing archers first, leaving them for last, a Withdraw counted for nothing and twice the room to run each moved the average by half a point or less.
+
+What three abilities are worth alone, held by every build and then taken away (give or take 0.5):
+
+| Ability | Before | With range and movement | With all their moves |
+| --- | --- | --- | --- |
+| *Hold the Gate* | 0 | 2 | 2.5 |
+| *Arrest* | 0 | 0 | 0 |
+| *Headlong* | 0 | 0 | 0.5 |
+
+*Hold the Gate* and *Headlong* come up in more than a third of fights now, and in none before. *Arrest* stops a foe from leaving in 8 to 13% of fights, which isn't enough to win more of them.
+
+**In a party.** The win-rate test at 5,120 fights each (give or take 1.2), from before *Shield Wall* and *Recite the Law* changed:
+
+| | Average of all 16 | Lowest and highest | Hard | Deadly |
+| --- | --- | --- | --- | --- |
+| Numbers alone | 76% | 74–80% | 82% | 68% |
+| With their moves | 68% | 63–71% | 80% | 49% |
+| With range and movement too | 68% | 64–70% | 80% | 50% |
+
+The Disciplines still land close together, so the leveling mostly holds. What's off is the Deadly fights: their foes' Signatures and statuses cost the party close to 20 points.
+
+**Still left out:** high ground for foes that fly, cover on the field, foes pushing heroes about, and heroes who back away from melee foes.
 
 ### What the fights leave out
 
