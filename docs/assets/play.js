@@ -705,7 +705,7 @@
   var CLANS = ["Lizard", "Panther", "Bat", "Moth", "Spider", "Viper", "Toad", "Centipede", "Wolf", "Stone Beetle", "Scorpion", "Wasp", "Fox"];
   // characters and fights saved before a Signature was renamed
   function sigNamed(n) { return { "Bladeless Cut": "Final Slash", "The Empty One Watches": "Nowhere Left", "Heaven-Reaching Blow": "Paid in Blood" }[n] || n || ""; }
-  function abNamed(n) { return n === "Hamstring" ? "Bring It Down" : n === "Deep Mark" ? "Pack Tactics" : n; } // renamed in December 2026
+  function abNamed(n) { return { Hamstring: "Bring It Down", "Deep Mark": "Pack Tactics", "Iron Hide": "Rolling Thunder", "Belligerent Oath": "Open Wound" }[n] || n; } // renamed in December 2026
   // Until December 2026 the damage bonus was a stat called Edge. A character saved before that has the old
   // words in its abilities' text, which has to match the rules for its talents to work (texts[n].indexOf in registerGen).
   function plainDamage(s) {
@@ -719,9 +719,14 @@
   function rulesNow(s) {
     s = s.replace("You also get +1 Guard while bloodied", "You also get +1 Defense while bloodied"); // Blood for Blood, Talent A
     s = s.replace("Name a foe: your Strikes against it get +2 damage until it falls.", "Name a foe: until it falls, your Strikes against it get +2 damage, and your Strikes against other foes get −1 damage.").replace("The named foe is also Vulnerable while the oath lasts", "The named foe is also Vulnerable to you while the oath lasts");
+    // Open Wound took Belligerent Oath's place on 28 December 2026: a talent or mastery becomes the one in the same place
+    if (s.indexOf("Name a foe: ") === 0) s = s.replace(/^Name a foe: [^.]*\./, "You start Bleeding. While you're Bleeding, you have +2 Guard, and your first Strike each turn gets +1 boon.")
+      .replace(/Gain 2 Flame when the named foe falls|Belligerent Oath costs (no|1) Flame/, "Your interrupts don't make you bleed").replace("Once a fight, move the oath to a new foe at no cost", "The wound gives you +3 Guard instead")
+      .replace(/The named foe is also Vulnerable( to you)? while the oath lasts/, "When that Strike hits, the target also starts Bleeding");
     var shrug = "Once a fight, end a status on yourself at the start of your turn."; // Shrug It Off, all of it
     if (s.indexOf(shrug) === 0) s = s.replace(shrug, "When you become bloodied, end every status on yourself.").replace("Use it twice a fight", "You also gain vigor equal to your Tier").replace(/Gain 1 Flame each time you use it|That status can't be put on you again until the end of the next round/, "Those statuses can't be put on you again until the end of the next round").replace("You also can't be Dazed", "You can't be Dazed or Stunned while bloodied");
     s = s.replace("When you become bloodied, end every status on yourself.", "When you become bloodied, end every status on yourself and gain vigor equal to your Tier.").replace("You also gain vigor equal to your Tier", "The vigor is twice your Tier");
+    s = s.replace("When you become bloodied, end every status on yourself", "When you become bloodied, end one status on yourself").replace("Those statuses can't be put on you again", "That status can't be put on you again"); // since 28 December 2026
     // Headlong, all of it, in either older order
     if (/^(Withdraw never costs you an action|Foes must spend 2 actions to Withdraw from you)\./.test(s)) s = s.replace(/^[^.]*\./, "Once a round, when a foe at Close to you moves away, you can move with it and stay at Close.").replace(/Foes must spend 2 actions to Withdraw from you|Withdraw never costs you an action/, "Your next Strike against that foe gets +1 boon").replace("Your free move covers two bands when it takes you toward a foe", "You can also follow a foe that teleports, up to two bands").replace("You can't be made Immobile", "When you catch up with a foe this way, Press it for free");
     // Roar: Talent B now says Short, and the mastery lowers Guard
@@ -739,6 +744,7 @@
       .replace("Grab and Throw costs 2 Flame", "The foe also lands Prone");
     // Unstoppable: vigor when they drop a foe, 28 December 2026 (it gave 1 Flame once, and its Rush was longer from rung 2)
     s = s.replace(/you can push a foe you Rush into one band\.(?! When you drop)( Once a round, when you Rush, or push a foe into a hazard or another creature, gain 1 Flame\.)?( Your Rush moves three bands and pushes two\.)?/, "you can push a foe you Rush into one band. When you drop a foe, gain vigor equal to three times your Tier.");
+    s = s.replace("when your Strike hits a foe or you push one, every other foe at Close to it takes your Tier in damage", "when your Strike hits a foe or you push one, every other foe at Close to it takes half your Tier in damage, rounded up"); // Earthshaker
     // the Boss: Get Him!, Make an Example and Rally were actions of their own
     s = s.replace("Every lackey Presses one foe you name.", "Make a Press. Every lackey that can reach the foe Presses it too.").replace("The named foe also loses its interrupt this round", "The foe also loses its interrupt this round")
       .replace(/^Spend a lackey \(remove a member\)/, "Once a turn, spend a lackey (remove a member)").replace(/^Bring back two lost lackeys\./, "Once a fight, while a lackey stands, bring back two lost lackeys.");
@@ -810,7 +816,6 @@
     "Grit Teeth": ["You also gain 1 Flame", "Grit Teeth costs no Flame", "Grit Teeth costs 1 Flame"],
     "Shrug It Off": ["You also gain vigor equal to your Tier", "The vigor is twice your Tier"],
     "Blood for Blood": ["You also get +1 damage while bloodied", "You can't be knocked Prone while bloodied", "You can't be Prone while bloodied"],
-    "Belligerent Oath": ["Gain 2 Flame when the named foe falls", "Belligerent Oath costs no Flame", "Belligerent Oath costs 1 Flame"],
     "Plant the Staff": ["Gain 2 Flame when you use it", "Plant the Staff costs no Flame"],
     "Shield Wall": ["Each of them also gains 1 Flame", "Shield Wall costs no Flame"],
     "Collide": ["Gain 2 Flame on a collision", "Collide costs no Flame", "The Press lowers Guard by 1 more"],
@@ -889,7 +894,13 @@
     "Judgment": [["that ignores Armor and deals +Tier damage", "that deals +Tier damage"]],
     "Oath of Service": [["name another person, a place, or a thing you aren't carrying", "name a place you've sworn to hold"], ["A foe that attacks it becomes Guilty wherever you are", "A foe that comes to Close to it becomes Guilty"]]
   };
-  // Riposte as a Duellist's saved character has it, and as it is now (28 December 2026)
+  // The Juggernaut's, later that day: moving, pushing and small areas. Iron Hide is Rolling Thunder now (abNamed), and
+  // its number comes off the saved Armor in registerOne
+  var JUGG = {
+    "Battering Ram": [["When you break a feature, foes at Close to it take your Tier in damage", "Those foes are also pushed one band"], [/^(You ignore difficult features and break cover by moving through it\.)(?! Foes at Close to a)/, "$1 Foes at Close to a feature you break take your Tier in damage."]],
+    "Rolling Thunder": [[/^\+1 Armor\./, "If you moved two or more bands on your turn, you have +2 Armor until your next turn."], ["You also take half damage from hazards and falls", "Moving one band is enough to trigger it"], ["The bonus becomes +2 Armor against everything", "The +2 Armor becomes +3"]],
+    "Wrecking Ball": [["Each foe hit is also pushed one band", "They're pushed two bands instead"], [/(Your wager must meet each target's Guard\.)(?! Each foe hit is pushed)/, "$1 Each foe hit is pushed one band."]]
+  };
   // Statuses that came too easily, reworded after that (28 December 2026): these run last
   var ONCE_EACH = {
     "Collide": [["The foe is also Dazed", "The first time you Collide with each foe in a fight, it's also Dazed"]],
@@ -900,22 +911,32 @@
     "Mockery": [["It affects every foe at Close", "Every foe at Close gains Hatred of you, but only the target is Dazed"]],
     "Bottle to the Head": [["Press and break an improvised weapon: on a hit the target is Dazed", "Press and break an improvised weapon. The first time you do this to each foe in a fight, it's Dazed"], ["Your first hit with it on each foe in a fight Stuns the foe instead; after that, it Dazes", "It's Stunned instead of Dazed"]]
   };
+  // Riposte as a Duellist's saved character has it, and as it is now (28 December 2026)
   var OLD_RIPOSTE = "Once a round, when your challenged foe misses you, Strike it (no interrupt used)",
     RIPOSTE = "Once a round, when your challenged foe attacks you from within your reach, hit or miss, it takes damage equal to your damage bonus, minus its Armor (at least 1). You don't roll, and it costs no Flame and no interrupt";
   function talentNow(n, text) {
     var o = OLD_TALENTS[n], now = o && o[o.length - 1];
     if (o && text.indexOf(now) < 0) text = o.slice(0, -1).reduce(function (s, old) { return s.replace(old, now); }, text);
     text = (SELFISH[n] || []).reduce(function (s, x) { return s.indexOf(x[1]) < 0 ? s.replace(x[0], x[1]) : s; }, text);
-    return (LONEWALL[n] || []).concat(ONCE_EACH[n] || []).reduce(function (s, x) { return s.replace(x[0], x[1]); }, text);
+    return (LONEWALL[n] || JUGG[n] || []).concat(ONCE_EACH[n] || []).reduce(function (s, x) { return s.replace(x[0], x[1]); }, text);
+  }
+  // a saved plan's Juggernaut abilities, by the names and words they have now
+  function juggNow(o) {
+    if (o && o.plan) Object.keys(o.plan).forEach(function (k) {
+      if (Array.isArray(o.plan[k])) o.plan[k] = o.plan[k].map(function (x) { var n = x && abNamed(x.name); return JUGG[n] ? Object.assign({}, x, { name: n, text: talentNow(n, x.text || "") }) : x; });
+    });
   }
   function registerOne(key, c) {
     if (!c || !c.name) return;
     c = Object.assign({}, c);
     ["plan", "alts", "none", "formText", "formMore", "sigText", "halo3"].forEach(function (k) { if (c[k]) c[k] = plainWords(c[k]); });
+    if (c.plan) Object.keys(c.plan).forEach(function (k) { if (Array.isArray(c.plan[k])) c.plan[k].forEach(function (x) { if (x) x.name = abNamed(x.name); }); });
     // saved before the Breath Path gave +1 Guard: the creator hasn't added it to these numbers
     var late = c.path === "Breath" && !c.pathGuard ? 1 : 0;
-    // saved when the Iron Path gave 2 Armor: it gives 1 now
+    // saved when the Iron Path gave 2 Armor: it gives 1 now. And Iron Hide's Armor, 1 or 2 with its mastery, was in the number
     var thick = c.path === "Iron" && !c.pathArmor ? 1 : 0;
+    if ((c.abil || []).indexOf("Iron Hide") >= 0) thick += /\+2 Armor against everything/.test(JSON.stringify(c.plan || "")) ? 2 : 1;
+    [c, c.none].concat(c.alts || []).forEach(juggNow);
     // saved when the Edge Path gave +1 damage: it gives your Tier now
     var sharp = c.path === "Edge" && !c.pathEdge ? clamp(+c.tier || 1, 1, 5) - 1 : 0;
     var fix = function (a) { if (a) { a.guard += late; a.armor = Math.max(0, a.armor - thick); if (a.edge != null) a.edge += sharp; } return a; };
@@ -1639,12 +1660,6 @@
   function heroes() { return G.units.filter(function (u) { return u.side === "pc" && !u.crew && !u.lieut && !u.gone; }); }
   function bloodied(u) { return u.kind !== "mob" && u.HP <= Math.floor(u.maxHP / 2); }
   function S(u, s) { return !!u.st[s]; }
-  // Belligerent Oath: what it adds to a's Strike on t (less, against anyone but the foe it names), while that foe stands
-  function oathOn(a) { return a.gmark && alive(byId(a.gmark.id)) ? a.gmark : null; }
-  function oathDmg(a, t) { var m = oathOn(a); return !m ? 0 : m.id === t.id ? m.edge : -(m.other || 0); }
-  function swornAt(t) { return G.units.filter(function (p) { var m = oathOn(p); return m && m.id === t.id; })[0]; }
-  // Vulnerable to everyone, or only to the one whose oath names it (the mastery)
-  function vulnTo(t, a) { var m = a && oathOn(a); return S(t, "Vulnerable") || !!m && m.id === t.id && !!m.vuln; }
 
   function moment(text) { if (G) G.moments.push({ r: G.round, text: text }); }
   function stat(u, k, n) { if (!G || !u) return; var x = G.stats[u.id] || (G.stats[u.id] = { dealt: 0, taken: 0, wager: 0, hits: 0, misses: 0, bodies: 0 }); x[k] = (x[k] || 0) + n; }
@@ -1935,7 +1950,6 @@
     if (n > 0 && falls(hz) && gtag(t, "noFall")) { log("pc", nm(t) + " lands as lightly as a moth (Moth Step)."); return 0; }
     if (n > 0 && falls(hz) && flies(t)) { log("pc", nm(t) + " is flying, and doesn't fall."); return 0; }
     if (gtag(t, "nohaz") || gAuras(t, "nohaz").length || hz && gtag(t, "nofire") && /fire|flame|burn|furnace|coal|ember|oil/i.test(hz.name || "")) { log("pc", nm(t) + " takes no harm from it."); return 0; }
-    if (n > 1 && gtag(t, "hazHalved")) { n = Math.ceil(n / 2); log("pc", nm(t) + " takes half damage from it (Iron Hide)."); }
     return n;
   }
   function armorOf(t) {
@@ -2230,7 +2244,7 @@
     var over = alt(a) > alt(t) || a.diving === t.id;
     if ((over || alt(a) === alt(t) && !featU(t, "high") && (featU(a, "high") || a.gp && gflag(a, "high", t, gctx(a, t, kind, o)))) && !still) { b++; why.push("high ground"); }
     if (a.diving && !o.preview) a.diving = null;
-    if (a.gp && a.gp.length) { var gb = gsum(a, "boon", kind, t, gctx(a, t, kind, o)); if (gb.n) { b += gb.n; why.push(gb.why.join(", ")); } }
+    if (a.gp && a.gp.length) { var gb = gsum(a, "boon", kind, t, gctx(a, t, kind, o)); if (gb.n) { b += gb.n; why.push(gb.why.join(", ")); } if (kind === "strike" && !o.preview) a.woundUsed = gb.why.indexOf("Open Wound") >= 0; }
     if (t.gp) { var gc = gsum(t, "curseIn", null, a, gctx(t, a, kind, o)); if (gc.n) { c += gc.n; why.push(gc.why.join(", ")); } }
     if (a.gp && a.gp.length) { var gcs = gsum(a, "curseSelf", kind, t, gctx(a, t, kind, o)); if (gcs.n) { c += gcs.n; why.push(gcs.why.join(", ")); } }
     if (shivering(a, t, o)) { c++; why.push("the air shivers"); }
@@ -2961,12 +2975,12 @@
       if (ask) to = await askModal(p, "The Turn", nm(p) + " has " + nm(a) + "'s blow. Who does it land on?", near.map(function (f) { return { label: f.name, v: f }; }));
       else to = near.filter(function (f) { return f.kind !== "mob" && gLeft(f) <= w + a.edge + turnBonus(p) - armorOf(f); })[0] || a;
     }
-    var bl = showFlame(a, rollFlame(w), "the Turn"), bonus = turnBonus(p), raw = (lion ? 2 * (bl.n + a.edge + p.T) : bl.n + a.edge) + bonus, arm = lion ? 0 : armorOf(to), dmg = Math.max(0, raw - arm + (vulnTo(to, p) ? 2 : 0));
+    var bl = showFlame(a, rollFlame(w), "the Turn"), bonus = turnBonus(p), raw = (lion ? 2 * (bl.n + a.edge + p.T) : bl.n + a.edge) + bonus, arm = lion ? 0 : armorOf(to), dmg = Math.max(0, raw - arm + (S(to, "Vulnerable") ? 2 : 0));
     log("roll", "<b>" + (lion ? "The Beetle and the Lion." : "The Turn.") + "</b> " + nm(a) + "'s blow goes round " + nm(p) + " and into " + (to === a ? "the one who threw it" : nm(to)) + (lion ? ", with all " + w + " of its Flame, doubled." : ": " + nm(p) + " staked " + stake + " against " + w + "."));
     moment(p.name + " sent " + a.name + "'s own blow " + (to === a ? "back at it." : "into " + to.name + "."));
     await pause(500);
     stat(p, "counter", dmg);
-    whyLine(["Flame " + bl.txt, bonusSays(a), lion ? "your Tier +" + p.T + ", all doubled" : "", bonus ? "round your circle +" + bonus : "", arm && !secret(to) ? "Armor −" + arm : "", vulnTo(to, p) ? "Vulnerable +2" : ""]);
+    whyLine(["Flame " + bl.txt, bonusSays(a), lion ? "your Tier +" + p.T + ", all doubled" : "", bonus ? "round your circle +" + bonus : "", arm && !secret(to) ? "Armor −" + arm : "", S(to, "Vulnerable") ? "Vulnerable +2" : ""]);
     damage(to, dmg, p, { math: ["A turned blow: " + a.name + " → " + to.name, "Its wager " + w + ": " + bl.txt, "Its damage bonus +" + a.edge, lion ? "Your Tier +" + p.T + ", all doubled" : "", bonus ? "Round your circle +" + bonus : "", arm ? "Armor −" + arm : "", S(to, "Vulnerable") ? "Vulnerable +2" : "", "= " + dmg + " damage"].filter(Boolean) });
     if (to.def && to.def.fx && alive(to)) used(to, "hit");
     var next = p.has["Into the Next One"] ? foesAtClose(p).filter(function (f) { return f !== to; }) : [];
@@ -3582,14 +3596,14 @@
     o = o || {};
     var n = o.blow ? o.blow.n : flameEst(blowFlame(w, o), how);
     n += a.edge + (o.edge || 0) + (o.dmg || 0) + (o.will || 0) + (a.nextEdge || 0);
-    n += oathDmg(a, t) + lawDmg(a, t) + fedByWounds(a);
+    n += lawDmg(a, t) + fedByWounds(a);
     if (a.gp) { var gx = gctx(a, t, "strike", Object.assign({}, o, { preview: true })); gx.preview = true; n += gsum(a, "edge", "strike", t, gx).n; }
     if (a.kind === "mob" && a.bodies >= 3) n += Math.floor(a.bodies / 3);
     if (r && r.crit) n += a.T;
     if (o.declared || (w > 0 && w >= a.F && !S(a, "Pacified"))) n += a.T;
     n -= o.ignoreArmor || metalOn(a, t) ? 0 : Math.max(0, armorOf(t) - (o.pierce || 0) - (a.pierce || 0));
     if (S(a, "Weakened")) n = Math.floor(n / 2);
-    if (vulnTo(t, a)) n += 2;
+    if (S(t, "Vulnerable")) n += 2;
     if (o.mult >= 2) n *= o.mult;
     if (o.half || t.kettle || t.halfBy || wallHalves(t, a) || skinHard(a) || gx && gmatch(a, "halfOut", "strike", t, gx).length) n = Math.ceil(n / 2);
     if (o.great) n += greatDmg(a, t, airPalms(a));
@@ -3636,7 +3650,7 @@
         case "half": v += est * ph / 2; break;
         case "cut": v += Math.min(est, gv(e.n, p)) * ph; break;
         case "lackey": v += est * ph - 1; break;
-        case "clearSelf": v += Object.keys(p.st).some(bad) ? 1.5 : 0; break;
+        case "clearSelf": v += shrugs(p) ? 1.5 : 0; break;
         case "flame": case "flameTgt": v += e.n * 0.5; break;
       }
     });
@@ -3917,7 +3931,7 @@
       case "vigor": after.push(function () { if (!alive(p)) return; var vn = gv(x.n, p); p.vig = Math.max(p.vig, Math.min(p.vigmax || vn, p.vig + vn)); log("pc", nm(p) + " gains " + vn + " vigor (" + esc(c.src) + ")."); }); break;
       case "startFlame": if (p.F < (p.F0 || 0)) { p.F = p.F0; log("pc", nm(p) + "'s Flame is back to " + p.F + " (" + esc(c.src) + ")."); } break;
       case "vigor2": if ((p.gonce["i:" + c.src] || 0) >= 2) { var vg = gv(x.n, p); p.vig = Math.max(p.vig, Math.min(p.vigmax || vg, p.vig + vg)); log("pc", nm(p) + " gains " + vg + " vigor (" + esc(c.src) + ")."); } break;
-      case "clearSelf": var cs = Object.keys(p.st).filter(bad)[0]; if (cs) { clearStatus(p, cs); log("pc", nm(p) + " shakes off " + cs + " (" + esc(c.src) + ")."); } break;
+      case "clearSelf": var cs = shrugs(p); if (cs) { clearStatus(p, cs); log("pc", nm(p) + " shakes off " + cs + " (" + esc(c.src) + ")."); } break;
       case "flameTgt": addFlame(t, x.n); log("pc", nm(t) + " gains " + x.n + " Flame (" + esc(c.src) + ")."); break;
       case "haloWager": var hw = (G.turn && G.turn.lastW) || 0; addHalo(p, hw); log("pc", nm(p) + " gains " + hw + " Halo (" + esc(c.src) + ")."); break;
       case "drainSrc": if (alive(a)) { var ds = Math.min(a.F, x.n); a.F -= ds; log("pc", nm(a) + " loses " + ds + " Flame (" + esc(c.src) + ")."); } break;
@@ -4301,7 +4315,7 @@
   function counterReach(t, a) { return band(t, a) <= reachOf(t, "strike") && !gunEmpty(t, a); }
   // a won clash's counter-Strike deals the winning margin, rolled like wagered Flame, + the damage bonus, minus Armor.
   // how: "lo" or "hi" for the least or the most, a number for what was rolled, nothing for the average
-  function counterDmg(t, a, margin, arm, how) { var d = (typeof how === "number" ? how : flameEst(margin, how)) + t.edge - (arm === undefined ? armorOf(a) : arm); if (S(t, "Weakened")) d = Math.floor(d / 2); if (isLight(t)) d = Math.ceil(d / 2); if (vulnTo(a, t)) d += 2; return Math.max(0, d); }
+  function counterDmg(t, a, margin, arm, how) { var d = (typeof how === "number" ? how : flameEst(margin, how)) + t.edge - (arm === undefined ? armorOf(a) : arm); if (S(t, "Weakened")) d = Math.floor(d / 2); if (isLight(t)) d = Math.ceil(d / 2); if (S(a, "Vulnerable")) d += 2; return Math.max(0, d); }
   // that damage as far as the players can know it: "9", "6–9" once its Armor is narrowed down, or "9 minus Armor"
   function counterSays(t, a, margin) {
     if (!darkArm(a)) return span2(counterDmg(t, a, margin, undefined, "lo"), counterDmg(t, a, margin, undefined, "hi"));
@@ -4374,7 +4388,7 @@
       if (!counterReach(t, a)) { log("info", nm(t) + " wins the clash and turns the " + what + " aside, but " + nm(a) + " is out of reach (" + bandName(span(t, a)) + "): no counter-Strike."); return true; }
       if (TEST.oldClash) {
         if (cw < guardOf(a, t)) { log("info", nm(t) + " wins the clash and turns the " + what + " aside, but the wager is short of " + nm(a) + "'s Guard: no counter-Strike."); return true; }
-        var od = rollFlame(cw).n + t.edge - armorOf(a); if (S(t, "Weakened")) od = Math.floor(od / 2); if (vulnTo(a, t)) od += 2;
+        var od = rollFlame(cw).n + t.edge - armorOf(a); if (S(t, "Weakened")) od = Math.floor(od / 2); if (S(a, "Vulnerable")) od += 2;
         stat(t, "counter", od); damage(a, od, t); await settleScars(); return;
       }
       var cb = showFlame(t, rollFlame(dt - at), "counter-Strike"), dmg = counterDmg(t, a, dt - at, undefined, cb.n);
@@ -4387,7 +4401,7 @@
       }
       log("info", nm(t) + " wins the clash by " + (dt - at) + ", and their counter-Strike lands.");
       if (t.side === "foe") book(t).e = 1;
-      var ca = armorOf(a), cwhy = [ca ? "Armor −" + ca : "", S(t, "Weakened") ? "Weakened, half" : "", isLight(t) ? "light, half" : "", vulnTo(a, t) ? "Vulnerable +2" : ""];
+      var ca = armorOf(a), cwhy = [ca ? "Armor −" + ca : "", S(t, "Weakened") ? "Weakened, half" : "", isLight(t) ? "light, half" : "", S(a, "Vulnerable") ? "Vulnerable +2" : ""];
       whyLine([cb.rolls.length ? "" : "Won by " + cb.n, bonusSays(t)].concat(secret(a) ? cwhy.slice(1) : cwhy));
       shotFired(t, a);
       stat(t, "counter", dmg);
@@ -4869,7 +4883,6 @@
     if (o.pierce) pen += o.pierce;
     if (metalOn(a, t)) { ignore = true; notes.push("Answer in Metal: ignores Armor"); }
     var recited = lawDmg(a, t); if (recited) { dmg += recited; notes.push("Recite the Law +" + recited); }
-    var sworn = oathDmg(a, t); if (sworn) { dmg += sworn; notes.push(sworn > 0 ? "named foe +" + sworn : "not the named foe −" + -sworn); }
     var gd = gsum(a, "edge", "strike", t, Object.assign({}, gx || {}, { also: also }));
     if (gd.n) { dmg += gd.n; notes.push(gd.why.join(", ") + " +" + gd.n); }
     if (gx) {
@@ -4923,7 +4936,7 @@
     var dr = t.gp && t.gp.length ? gsum(t, "dr", null, a, {}) : { n: 0 };
     if (dr.n) { dmg = Math.max(0, dmg - dr.n); notes.push(dr.why.join(", ") + " −" + dr.n); }
     if (S(a, "Weakened")) { dmg = Math.floor(dmg / 2); notes.push("Weakened, half"); }
-    if (vulnTo(t, a)) { dmg = Math.max(0, dmg) + 2; notes.push("Vulnerable +2"); }
+    if (S(t, "Vulnerable")) { dmg = Math.max(0, dmg) + 2; notes.push("Vulnerable +2"); }
     var gm = o.mult || (gx ? gsum(a, "mult", "strike", t, gx).n : 0);
     if (a.ancient && gcond("bigger", a, t, gx || {})) { gm = Math.max(gm, 1) * 2; notes.push("The Ancient Form"); }
     if (a.neckHit && o.label === "Headbutt") { a.neckHit = 0; gm = Math.max(gm, 1) * 2; notes.push("The Elder's Neck"); }
@@ -5020,6 +5033,7 @@
       if (a.def && a.def.jaws && band(a, t) === 0 && !t.heldBy && !shrugsOff(t, "Immobile") && !(hunts(t) && gimmune(t, "Immobile"))) { t.heldBy = a.id; a.holding = t.id; t.st.Immobile = { left: 99 }; log("foe", nm(a) + "'s jaws lock on " + nm(t) + ": held."); }
       if (a.def && a.def.knuckle) await pushAway(t, a);
       if (o.onHit) o.onHit(t);
+      if (a.woundUsed && gtag(a, "woundSpread") && !S(t, "Bleeding")) { setStatus(t, "Bleeding", 99, a); if (S(t, "Bleeding")) log("pc", nm(t) + " is <b>Bleeding</b> too (Open Wound)."); }
       // a crit with a Smashing weapon may knock the target back one band, free
       if (r.crit && a.smashing && alive(t) && !S(t, "Immobile")) {
         var kb = awayCell(t, a, true);
@@ -5492,7 +5506,7 @@
   }
   // Bleeding (combat.md): 1 damage for each action spent and each interrupt used, once it's finished.
   // turn.paid is how many actions were left when this last looked; bleedDue is what a unit's interrupts owe
-  function bleedInt(p) { if (S(p, "Bleeding")) p.bleedDue = (p.bleedDue || 0) + 1; }
+  function bleedInt(p) { if (S(p, "Bleeding") && !gtag(p, "woundCalm")) p.bleedDue = (p.bleedDue || 0) + 1; }
   function bleedOut() {
     var tt = G.turn, n = tt && tt.paid !== undefined ? tt.paid - tt.acts : 0;
     if (tt) tt.paid = tt.acts;
@@ -5515,6 +5529,8 @@
     if (!S(u, "Bleeding") || !G.turn || G.turn.acts < 1) return false;
     return u.kind === "mob" ? G.turn.acts > 1 : u.HP + (u.vig || 0) + (u.beast ? u.hide || 0 : 0) <= 4;
   }
+  // Open Wound: a cut they gave themselves, which they'd rather keep
+  function ownWound(u) { return S(u, "Bleeding") && u.st.Bleeding.src === u.id && !!u.has["Open Wound"]; }
   // actions already spent when the bleeding starts don't count
   function bleedMark(u) { if (G.turn && G.turn.u === u && !S(u, "Bleeding")) G.turn.paid = G.turn.acts; }
   function moreActs() { G.turn.acts++; if (G.turn.paid !== undefined) G.turn.paid++; }
@@ -8052,7 +8068,7 @@
   function isActive(s) { return s && (s.t === "A" || s.t === "G" || s.t === "L"); }
   function genUsable(s) {
     if (!isActive(s) || s.s === "none" || s.s === "story") return false;
-    return !!(s.atk || (s.fx && s.fx.some(function (x) { return x.x === "give" || x.x === "self" || x.x === "foe" || x.x === "foes" || x.x === "mark" || x.x === "trap" || x.x === "terrain" || x.x === "summon" || x.x === "buff" || x.x === "hex" || x.x === "ward" || x.x === "scatter" || x.x === "lend" || x.x === "swapTwo"; })));
+    return !!(s.atk || (s.fx && s.fx.some(function (x) { return x.x === "give" || x.x === "self" || x.x === "foe" || x.x === "foes" || x.x === "trap" || x.x === "terrain" || x.x === "summon" || x.x === "buff" || x.x === "hex" || x.x === "ward" || x.x === "scatter" || x.x === "lend" || x.x === "swapTwo"; })));
   }
   // how far play mode runs an ability: "hand" (written out above), "full", "part" or ""
   function playLevel(n) {
@@ -8154,6 +8170,11 @@
         if ((HAND[n] && !HAND_ONLY_QUICK[n] && s.t !== "I") || isActive(s) || !s.fx) return;
         s.fx.forEach(function (x) { keep(n, s, x); });
       });
+    });
+    // Open Wound: an active whose bonuses last while they're Bleeding
+    h.loadout.forEach(function (n) {
+      var s = afx(n), fx = (s && isActive(s) && s.fx) || [];
+      if (fx.some(function (x) { return x.x === "self" && x.what === "wound"; })) fx.forEach(function (x) { if (x.x !== "self") keep(n, s, x); });
     });
     u.seals = u.gints.some(function (c) { return gIntHas(c, "seal"); }) ? { broken: {}, held: "", last: "", run: 0, whole: false } : null;
     // talents and masteries: the creator writes the ones you have into the ability's text
@@ -8514,7 +8535,7 @@
       case "always": return true;
       case "stepped": return !!u.stepped; // moved since their last Strike this turn (Footwork)
       case "movedNow": return (u.bandsTurn || 0) > 0;
-      case "tNamed": return !!t && !!u.gmark && u.gmark.id === t.id;
+      case "bleeding": return S(u, "Bleeding");
       case "did": return !!(G.turn && G.turn.u === u && G.turn.did && G.turn.did[arg]);
       // a status you put there yourself
       case "mySt": return !!t && S(t, arg) && t.st[arg].src === u.id;
@@ -8730,14 +8751,7 @@
         case "stSrc": if (other && alive(other) && c.n.forEach) (c.foeOnce ? firstSt(u, other, c.src, c.n) : c.n).forEach(function (s) { setStatus(other, s, 1, u); }); break;
         case "guardSrc": if (other && alive(other)) { other.pressHits += n; log("pc", nm(other) + "'s Guard drops by " + n + why + "."); } break;
         case "clear":
-          if (c.all) {
-            var ends = Object.keys(u.st).filter(bad); if (!ends.length) break;
-            ends.forEach(function (s) { clearStatus(u, s); if (s === "Hatred") { u.hated = null; u.leash = null; } });
-            log("pc", nm(u) + " shakes off " + ends.join(" and ") + why + ".");
-            if (c.hold) gHold(u, u, [{ x: "immune", st: ends }], "round2", c.src);
-            break;
-          }
-          var bs = Object.keys(u.st).filter(bad).sort(function (a, b) { return (c.miles && /Stunned|Dazed/.test(b) ? 1 : 0) - (c.miles && /Stunned|Dazed/.test(a) ? 1 : 0); })[0]; if (bs) { clearStatus(u, bs); log("pc", nm(u) + " shakes off " + bs + why + "."); if (c.hold) gHold(u, u, [{ x: "immune", st: [bs] }], "round2", c.src); } break;
+          var bs = c.on === "bloodied" ? shrugs(u) : Object.keys(u.st).filter(bad).filter(function (s) { return s !== "Bleeding" || !ownWound(u); }).sort(function (a, b) { return (c.miles && /Stunned|Dazed/.test(b) ? 1 : 0) - (c.miles && /Stunned|Dazed/.test(a) ? 1 : 0); })[0]; if (bs) { clearStatus(u, bs); if (bs === "Hatred") { u.hated = null; u.leash = null; } log("pc", nm(u) + " shakes off " + bs + why + "."); if (c.hold) gHold(u, u, [{ x: "immune", st: [bs] }], "round2", c.src); } break;
         case "allyFlame": var al = allies(u).filter(function (x) { return !x.crew && band(x, u) <= (c.r || 0); }).sort(function (a, b) { return a.F - b.F; })[0]; if (al) { addFlame(al, n); log("pc", nm(al) + " gains " + n + " Flame from " + nm(u) + why + "."); } break;
         case "keep": n = Math.min(n, ctx && ctx.wager || 0); if (n) { addFlame(u, n); log("pc", nm(u) + " keeps " + n + " of the Flame" + why + "."); } break;
         case "keepHalf": if (ctx && ctx.lost) { addFlame(u, Math.floor(ctx.lost / 2)); log("pc", nm(u) + " keeps half the Flame" + why + "."); } break;
@@ -8871,12 +8885,10 @@
   // Shade-Step, mastered: free once a turn, after you drop a foe
   function killFree(u, name) { return !!G.turn && G.turn.u === u && !!T().dropped && !T().used["free:" + name]; }
   // Take Flight: once a fight, the action it upgrades costs nothing
-  // Belligerent Oath with its talent: once a fight, moved to a new foe for nothing
-  function movedFree(u, name) { return ((u.friders || {})[name] || []).some(function (r) { return r.moved && r.freeOnce && !u.gonce["free:" + name] && u.gonce["did:" + name]; }); }
   function gFreeAct(u, name) {
     var s = afx(name);
     if (/Free/.test((s && s.slot) || "")) return true;
-    return ((u.friders && u.friders[name]) || []).some(function (r) { return r.freeOnce && !u.gonce["free:" + name] && (!r.moved || u.gonce["did:" + name]) || r.freeRound && !u.roundFlags["free:" + name] || r.freeKill && killFree(u, name); });
+    return ((u.friders && u.friders[name]) || []).some(function (r) { return r.freeOnce && !u.gonce["free:" + name] || r.freeRound && !u.roundFlags["free:" + name] || r.freeKill && killFree(u, name); });
   }
   function gUses(u, name) { var at = gatk(u, name); return at.uses || 1; }
   function gOnceWhy(u, name) {
@@ -8939,8 +8951,8 @@
     var hp = u.HP, vig = u.vig || 0, n = gv(at.bleed, u), s = Math.min(vig, n);
     var st = u.st, was = bloodied(u);
     u.vig = vig - s; u.HP = Math.max(1, hp - (n - s));
-    // Shrug It Off: no status is left by the time of the Strike
-    if (!was && bloodied(u) && u.gp && gmatch(u, "trig", null, null, {}).some(function (c) { return c.on === "bloodied" && c.all; })) { u.st = {}; Object.keys(st).forEach(function (k) { if (!bad(k)) u.st[k] = st[k]; }); }
+    // Shrug It Off: one status is gone by the time of the Strike
+    if (!was && bloodied(u) && u.gp && gmatch(u, "trig", null, null, {}).some(function (c) { return c.on === "bloodied" && c.what === "clear"; })) { var off = shrugs(u); u.st = Object.assign({}, st); delete u.st[off]; }
     try { return f(); } finally { u.HP = hp; u.vig = vig; u.st = st; }
   }
   // the computer keeps some HP back
@@ -8967,7 +8979,6 @@
       if (r.set !== undefined) c = Math.min(c, r.set); else if (c) c = Math.max(r.min || 0, c - r.less);
     });
     if (name === "Lend the Skin" && u.has["One Stone"]) c = 0; // its keystone
-    if (c && movedFree(u, name)) c = 0; // Belligerent Oath, moved "at no cost"
     if (c && fateOn(u) && isGambit(name)) c -= 1; // Sever Fate
     if (s.palm === 2 && c) c = gtag(u, "noGoing") && !u.gonce.noGoing ? 0 : palmKey(u, "Stop the Heart") ? c - 1 : c;
     if (name === "Feint" && t && t.gp && t.gp.length) c = Math.max(1, c - gsum(t, "feintLess", null, u, { preview: true }).n);
@@ -9283,7 +9294,7 @@
     if ((afx(name) || {}).clan) trickUsed(u, name);
   }
   async function gRunAct(u, t, o, name) {
-    var s = afx(name), at = gatk(u, name, t), cost = gCost(u, name, t), free = gFreeAct(u, name), moved = movedFree(u, name);
+    var s = afx(name), at = gatk(u, name, t), cost = gCost(u, name, t), free = gFreeAct(u, name);
     if (at.palm === 2 && !(await palmOath(u, name))) return;
     if (at.palm === 2) u.gonce.noGoing = true;
     if (at.eachFoe) u.gonce["ef:" + name + t.id] = true;
@@ -9296,7 +9307,6 @@
     if (!at.kind) {
       if (s.slot === "Move") T().moved = true;
       else if (!free) T().acts--;
-      else if (moved) { u.gonce["free:" + name] = true; log("pc", nm(u) + " moves " + esc(name) + " at no cost (once a fight)."); }
       else if (!/Free/.test(s.slot || "")) {
         var fr1 = (u.friders[name] || []).some(function (r) { return r.freeRound; });
         var frK = (u.friders[name] || []).some(function (r) { return r.freeKill; });
@@ -9479,9 +9489,10 @@
     if (!a.has || !a.has.Unstoppable || !alive(a) || !haloLit(a, 3) || t.side === a.side || a.quakeOn === G.turnNo) return;
     var near = sideOf(t.side).filter(function (f) { return f !== t && alive(f) && !f.down && band(f, t) === 0; });
     if (!near.length) return;
+    var n = Math.ceil(a.T / 2);
     a.quakeOn = G.turnNo;
-    log("pc", "The ground shakes under " + nm(t) + ": " + near.map(nm).join(", ") + " take" + (near.length > 1 ? "" : "s") + " " + a.T + " damage (Earthshaker).");
-    near.forEach(function (f) { damage(f, a.T, a); });
+    log("pc", "The ground shakes under " + nm(t) + ": " + near.map(nm).join(", ") + " take" + (near.length > 1 ? "" : "s") + " " + n + " damage (Earthshaker).");
+    near.forEach(function (f) { damage(f, n, a); });
   }
   // would a push of n bands land t in a hazard (or, with foe, against another foe)?
   function throwPays(a, t, n, foe) {
@@ -9680,7 +9691,7 @@
   function gRam(u) {
     var rm = u.gp && u.gp.length ? gmatch(u, "ram", null, null, {})[0] : null, foe = rm && foesAtClose(u)[0];
     if (!foe) return;
-    rm.types.forEach(function (ty) { var had = featsAt(u.pos).some(function (f) { return f.type === ty; }); if (!had) return; breakFeat(u, foe, [ty], rm.src); if (rm.dmg && !featsAt(u.pos).some(function (f) { return f.type === ty; })) { var near = foesAtClose(u); log("pc", "The wreckage hits " + near.map(nm).join(", ") + " (" + esc(rm.src) + ")."); near.forEach(function (f) { damage(f, gv(rm.dmg, u), u); }); } });
+    rm.types.forEach(function (ty) { var had = featsAt(u.pos).some(function (f) { return f.type === ty; }); if (!had) return; breakFeat(u, foe, [ty], rm.src); if (rm.dmg && !featsAt(u.pos).some(function (f) { return f.type === ty; })) { var near = foesAtClose(u); log("pc", "The wreckage hits " + near.map(nm).join(", ") + " (" + esc(rm.src) + ")."); near.forEach(function (f) { damage(f, gv(rm.dmg, u), u); if (rm.push && alive(f) && !gpushImmune(f, u)) moveAway(f, u, 1, true, true); }); } });
   }
   // a foe's Strike that is an Area: a Burst, a Sweep or a Wave around its target
   function areaStrike(a, o) { var x = ffx(a); return a.side === "foe" && !o.area && !!(x.burst || x.sweep || x.wave || o.fxBurst || o.burst); }
@@ -10072,6 +10083,7 @@
         else if (x.what === "vig") { u.vig = Math.min(Math.max(u.vigmax || 0, n2), u.vig + n2); log("pc", nm(u) + " gains " + n2 + " vigor (" + esc(name) + ")."); }
         else if (x.what === "hp") { if (n2 < 0) damage(u, -n2, null); else { heal(u, n2); log("pc", nm(u) + " regains " + n2 + " HP (" + esc(name) + ")."); } }
         else if (x.what === "conceal") { u.st.Concealed = { left: 99 }; log("pc", nm(u) + " is Concealed (" + esc(name) + ")."); }
+        else if (x.what === "wound") { setStatus(u, "Bleeding", 99, u); if (S(u, "Bleeding")) log("pc", nm(u) + " opens a wound and is <b>Bleeding</b> (" + esc(name) + ")."); }
         else if (x.what === "strikeBoon") { T().strikeBoon = name; log("pc", nm(u) + "'s next Strike this turn gets +1 boon (" + esc(name) + ")."); }
         else if (x.what === "sink") { u.st.Concealed = { left: 99 }; u.sunk = true; log("pc", nm(u) + " sinks into the stone: Concealed, and nothing can push them until they move (" + esc(name) + ")."); }
         else if (x.what === "move") {
@@ -10198,8 +10210,6 @@
         if (fs.length && (x.hatred || (x.st || []).length)) log("pc", fs.map(nm).join(", ") + (x.hatred ? (fs.length > 1 ? " gain" : " gains") + " Hatred of " + nm(u) : (fs.length > 1 ? " are " : " is ") + x.st.join(" and ")) + " (" + esc(name) + ").");
         if (fs.length && (x.guard || x.vigPer)) log("pc", (x.guard ? "Each loses " + x.guard + " Guard. " : "") + (x.vigPer ? nm(u) + " drinks it in: +" + x.vigPer * fs.length + " vigor." : ""));
         await settleScars();
-      } else if (x.x === "mark") {
-        if (t && alive(t)) { u.gmark = { id: t.id, edge: x.edge, other: x.other, vuln: x.vuln }; u.gonce["did:" + name] = 1; log("pc", nm(u) + " names " + nm(t) + ": +" + x.edge + " damage on Strikes against it until it falls, and −" + x.other + " against other foes" + (x.vuln ? ". It's Vulnerable to them" : "") + " (" + esc(name) + ")."); }
       } else if (x.x === "trap") {
         if (HUNTER_TRAPS.indexOf(name) >= 0) {
           var tz1 = o.dest !== undefined ? o.dest : trapSpot(u, x.r);
@@ -10662,6 +10672,8 @@
   // Sever: end one status on yourself (all of them with its mastery). "hold": it can't come back for a while
   var WORST = ["Stunned", "Sealed", "Weakened", "Disarmed", "Dazed", "Immobile", "Blinded", "Pacified", "Vulnerable", "Exposed", "Bleeding", "Poisoned", "Prone", "Hatred"];
   function badOn(u) { return WORST.filter(function (s) { return S(u, s); }); }
+  // Shrug It Off ends the worst one, and leaves alone a wound they opened themselves
+  function shrugs(u) { return badOn(u).filter(function (s) { return s !== "Bleeding" || !ownWound(u); })[0]; }
   async function severSelf(u, x, name) {
     var on = badOn(u), ask = u.ctrl === "me" && asks();
     if (x.all && ask && Object.keys(u.st).length > 1) {
@@ -10720,7 +10732,7 @@
       if (givenDepth && givesAct(fx)) return "you're using an action someone gave you";
       var area = fx.filter(function (x) { return x.x === "foes" && x.at === "t"; })[0];
       if (area) return first(foeTarget(t), t && band(u, t) > fxReach(u, name, area.rng) ? "out of reach (" + bandName(fxReach(u, name, area.rng)) + ")" : "");
-      var foe = fx.filter(function (x) { return x.x === "foe" || x.x === "mark" || x.x === "swapTwo" || x.x === "hex" && x.who === "foe"; })[0];
+      var foe = fx.filter(function (x) { return x.x === "foe" || x.x === "swapTwo" || x.x === "hex" && x.who === "foe"; })[0];
       var fr0 = foe && foe.r !== undefined ? fxReach(u, name, foe.r) : 4;
       if (foe && !(foe.x === "foe" && foe.if && fx.some(function (x) { return x.x === "foes"; }))) return first(foeTarget(t, true), t && band(u, t) > fr0 ? "out of reach (" + bandName(fr0) + ")" : "", foe.perFoe && t && (t.bound || {})[u.id + name] ? "once a fight for each foe" : "", foe.turncoat && foe.if && t && !gcond("tBitten", u, t, {}) ? "only a foe you've Bitten" : "", foe.turncoat && t && !turnMate(t) ? "no friend of its own in reach" : "", foe.brk && t && !breakable(t).length ? "nothing left to break" : "", foe.if && t && foe.if.indexOf("below:0") >= 0 && t.T > u.T ? "only a foe of your Tier or lower" : "", foe.learn === "terms" && t && (t.terms || t.breachBy) ? "its terms are known" : "", foe.if && t && foe.if.indexOf("tOwes") >= 0 && !owed(t, u) ? "it owes you no Debt" : "", foe.turncoat && t && !turnMate(t) ? "it has no ally in reach to turn on" : "", foe.need && t && !foe.need.some(function (st) { return st === "held" ? t.heldBy === u.id : S(t, st); }) ? (foe.need[0] === "held" ? "only against a foe you're holding" : "only against a " + foe.need.join(" or ") + " foe") : "");
       var rsc = fx.filter(function (x) { return x.x === "give" && x.what === "rescue"; })[0];
@@ -10731,6 +10743,7 @@
       if (fx.some(function (x) { return x.x === "self" && x.what === "stepCut"; })) return first(T().moved ? "" : "use your free move first", strikeSlot(), needAct() ? "needs an action left to Strike" : "", canMove(u), S(u, "Prone") || !mustWithdraw(u) || T().acts > 1 ? "" : "Withdrawing would leave no action to Strike");
       if (fx.some(function (x) { return x.x === "self" && x.what === "clear"; }) && !badOn(u).length) return "no status to end";
       if (fx.some(function (x) { return x.x === "self" && x.what === "plant"; }) && u.planted) return "already planted";
+      if (fx.some(function (x) { return x.x === "self" && x.what === "wound"; }) && S(u, "Bleeding")) return "already Bleeding";
       if (fx.some(function (x) { return x.x === "self" && x.what === "sink"; })) return u.form !== "Gem Skin" ? "only in Gem Skin" : u.sunk ? "already in the stone" : featU(u, "cover", u) || featU(u, "high") ? "" : "no stone feature at your band";
       if (u.form !== "Gem Skin" && fx.some(function (x) { return x.what === "ward" || x.what === "onestone" || x.what === "skin"; })) return "only in Gem Skin";
       if (fx.some(function (x) { return x.what === "onestone"; }) && !canWear(u, 1).length) return "no ally in reach without a gem skin";
@@ -10861,7 +10874,7 @@
           if (x.x === "self" && (x.what === "vig" || x.what === "hp")) need = need || x.n !== "-T" && bloodied(u);
           if (x.contest && goneQuiet() || x.learn === "terms") return;
           if (x.unhide) { need = need || enemies(u).some(function (f) { return band(f, u) <= x.r && (S(f, "Concealed") || f.def && f.def.invisible && !(f.lit >= G.round)); }); return; }
-          if ((x.x === "foe" || x.x === "foes" || x.x === "mark" || x.x === "hex") && t) need = true;
+          if ((x.x === "foe" || x.x === "foes" || x.x === "hex") && t) need = true;
           if (x.x === "buff") need = need || foesAtClose(u).length > 0 || x.till === "fight" && x.r > 0;
           if (x.x === "ward") need = need || (x.r ? enemies(u).some(function (f) { return band(f, u) <= x.r; }) : foesAtClose(u).length > 0);
           if (x.x === "lend") need = true;
@@ -10907,6 +10920,8 @@
       if (tp) go = goneQuiet() ? false : tp.line ? band(u, t) === 1 && !trapsOf(u).some(function (q) { return q.line; }) : trapsOf(u).filter(function (q) { return !q.line; }).length === 0 && band(u, t) >= 1;
       if (tr) { var pl = groundPlans(u, tr, null, t)[0]; go = !!pl && pl.v >= 3; if (tr.ev === "smoke") sm = go; } // free: never at the cost of an attack
       var lay = tp && s.slot === "Free"; // so is a Hunter's trap
+      // and Open Wound, while there's HP to spare
+      if (fx.some(function (x) { return x.x === "self" && x.what === "wound"; })) { lay = true; go = !S(u, "Bleeding") && u.HP + (u.vig || 0) > Math.max(6, u.maxHP / 2); }
       if (fx.some(function (x) { return x.x === "self" && x.what === "gate"; })) go = foesAtClose(u).length === 0 && sideOf("pc").some(function (p) { return p !== u && !p.crew && band(p, u) <= 1; });
       if (fx.some(function (x) { return x.x === "self" && x.what === "plant"; })) go = foesAtClose(u).length > 0 && pressAllies(u).length > 0;
       if (fx.some(function (x) { return x.x === "self" && x.what === "sheathe"; })) { sh = !u.firstStrike && !T().struck && T().acts > 1 && band(u, t) <= reachOf(u) && u.F + 2 >= guardOf(t, u); go = sh; }
@@ -13110,7 +13125,6 @@
     var o = null, how = "from";
     if (s === "Hatred") { o = byId(u.hated) || (u.st.Hatred && byId(u.st.Hatred.src)); how = "hates"; }
     else if (s === "Quarry") { o = G.units.filter(function (h) { return h.quarry === u.id; })[0]; how = "hunted by"; }
-    else if (s === "Oath") { o = swornAt(u); how = "named by"; }
     else if (s === "Challenged") { o = duelBy(u); how = "by"; }
     else if (s === "Read the Line") o = readerOf(u);
     else if (s === "Immobile" && u.heldBy) { o = byId(u.heldBy); how = "held by"; }
@@ -13180,7 +13194,6 @@
       '<span class="kp-st" title="' + (u.unstill ? "Your Stillness is broken until the end of your next turn" : "You're not on your own feet") + '">Not Still</span>');
     if (u.guilty) out.push('<span class="kp-st kp-st-guilty" title="Guilty under the Old Law: it deals less damage to a Wall of Throne, and Fierce Horse Soul is stronger against it">Guilty</span>');
     if (u.side === "foe" && G.units.some(function (h) { return h.quarry === u.id; })) out.push(stChip(u, "Quarry", STATUS.Quarry));
-    if (swornAt(u)) out.push(stChip(u, "Oath", STATUS.Oath));
     if (duelBy(u)) out.push(stChip(u, "Challenged", STATUS.Challenged));
     if (readerOf(u)) out.push(stChip(u, "Read the Line", STATUS["Read the Line"] + "; lasts " + stWhen(u, "Read the Line")));
     if (u.counterW) out.push('<span class="kp-st kp-st-road" title="Perfect Counter: until their next turn, every attack against them misses and is answered by a Strike with ' + u.counterW + ' Flame, ignoring Guard">Perfect Counter ' + u.counterW + "</span>");
@@ -13199,7 +13212,6 @@
     Sealed: "No interrupts and no Art", Stunned: "No actions next turn; attacks against it get +1 boon", Vulnerable: "Takes +2 damage from every hit",
     Disarmed: "No weapon until it spends an action to get it back: −2 damage, it only reaches Close, and it can't use attacks that need the weapon",
     Weakened: "Its Strikes deal half damage", Quarry: "Someone's marked prey. They chase it down and store breath for it (Fierce Horse Soul)",
-    Oath: "Named in a Belligerent Oath: the one who swore it deals more damage to it, and less to anyone else, until it falls",
     Challenged: "A Duellist has Challenged it: they get +1 Defense and +1 damage against it, and from Halo 3 they Riposte once a round when it attacks them",
     "Read the Line": "Pressed by someone who reads the line: their next Strike against it gets +2 to hit",
     "Nowhere Left": "Cornered by the one who hunts it: it can't use interrupts",
@@ -15886,7 +15898,6 @@
     var sts = Object.keys(u.st).filter(function (x) { return x !== "Knotted"; });
     if (u.guilty) sts.push("Guilty");
     if (u.side === "foe" && G.units.some(function (h) { return h.quarry === u.id; })) sts.push("Quarry");
-    if (swornAt(u)) sts.push("Oath");
     if (duelBy(u)) sts.push("Challenged");
     if (readerOf(u)) sts.push("Read the Line");
     if (sts.length) out += '<div class="kp-scst">' + sts.map(function (x) {
@@ -16461,7 +16472,7 @@
     state: function () { return G; }, d3: D3, resume: resumeFight, saved: savedFight, ui: UI, campaigns: CAMP, newGame: newGame, heroes: HEROES, foes: FOES, encounters: ENCOUNTERS, maps: MAPS, fights: FIGHTS, monsters: MONS, looks: LOOKS, tut: TUT, net: NET, bag: BAG, base: BASE,
     setup: function (o) { Object.assign(UI.setup, { wounds: {}, halo: {}, soul: {} }, o); UI.screen = "play"; if (G) G.token = {}; newGame(); },
     // for the movement tests
-    _t: { bleedNow: bleedNow, secondOne: secondOne, useInt: useInt, seesNear: seesNear, duelDue: duelDue, duelStart: duelStart, challenged: challenged, render: render, gPush: gPush, gEstDmg: gEstDmg, swornAt: swornAt, clearStatus: clearStatus, canAnswer: canAnswer, wagerRange: wagerRange, setFire: setFire, fuelWhy: fuelWhy, clanTurn: clanTurn, headsAct: headsAct, headMove: headMove, seesComing: seesComing, rescueCost: rescueCost, justHead: justHead, gcond: gcond, airPalms: airPalms, wagerChoices: wagerChoices, gIntCost: gIntCost, judge: judge, drawBow: drawBow, holdOn: holdOn, syncHatred: syncHatred, gIntSpend: gIntSpend, gctx: gctx, aiForm: aiForm, aiArcher: aiArcher, restUp: restUp, wounds: function () { return UI.setup.wounds || {}; }, clarityOf: clarityOf, canMove: canMove, openEye: openEye, given: given, conviction: conviction, contemptOf: contemptOf, aiPride: aiPride, preySeen: preySeen, takeable: takeable, breathIn: breathIn, aiTake: aiTake, takeTurn: takeTurn, burnFuel: burnFuel, aiFurnace: aiFurnace, depthOf: depthOf, burdenOf: burdenOf, armWhy: armWhy, aimLost: aimLost, hitChance: hitChance, isSorcery: isSorcery, lendSkin: lendSkin, foeAreaHit: foeAreaHit, aiGem: aiGem, soulEnd: soulEnd, gpushImmune: gpushImmune, isStill: isStill, turnWith: turnWith, turnStake: turnStake, circleWaits: circleWaits, changeForm: changeForm, heroNow: heroNow, elementsOf: elementsOf, breakSeal: breakSeal, gunEmpty: gunEmpty, loadGun: loadGun, giveVertigo: giveVertigo, spinSettle: spinSettle, withdrawCost: withdrawCost, mountHurt: mountHurt, mountKind: mountKind, gflag: gflag, slowU: slowU, restUp: restUp, gmTool: gmTool, aiFlame: aiFlame, boons: boons, foePlan: foePlan, zoneRisk: zoneRisk, foeZones: foeZones, attackWorth: attackWorth, foeHit: foeHit, moveAway: moveAway, awayCell: awayCell, pushChoices: pushChoices, pushPick: pushPick, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, previewArea: previewArea, undo: undo, canUndo: canUndo, rng: RNG,
+    _t: { bleedNow: bleedNow, secondOne: secondOne, useInt: useInt, seesNear: seesNear, duelDue: duelDue, duelStart: duelStart, challenged: challenged, render: render, gPush: gPush, gEstDmg: gEstDmg, clearStatus: clearStatus, canAnswer: canAnswer, wagerRange: wagerRange, setFire: setFire, fuelWhy: fuelWhy, clanTurn: clanTurn, headsAct: headsAct, headMove: headMove, seesComing: seesComing, rescueCost: rescueCost, justHead: justHead, gcond: gcond, airPalms: airPalms, wagerChoices: wagerChoices, gIntCost: gIntCost, judge: judge, drawBow: drawBow, holdOn: holdOn, syncHatred: syncHatred, gIntSpend: gIntSpend, gctx: gctx, aiForm: aiForm, aiArcher: aiArcher, restUp: restUp, wounds: function () { return UI.setup.wounds || {}; }, clarityOf: clarityOf, canMove: canMove, openEye: openEye, given: given, conviction: conviction, contemptOf: contemptOf, aiPride: aiPride, preySeen: preySeen, takeable: takeable, breathIn: breathIn, aiTake: aiTake, takeTurn: takeTurn, burnFuel: burnFuel, aiFurnace: aiFurnace, depthOf: depthOf, burdenOf: burdenOf, armWhy: armWhy, aimLost: aimLost, hitChance: hitChance, isSorcery: isSorcery, lendSkin: lendSkin, foeAreaHit: foeAreaHit, aiGem: aiGem, soulEnd: soulEnd, gpushImmune: gpushImmune, isStill: isStill, turnWith: turnWith, turnStake: turnStake, circleWaits: circleWaits, changeForm: changeForm, heroNow: heroNow, elementsOf: elementsOf, breakSeal: breakSeal, gunEmpty: gunEmpty, loadGun: loadGun, giveVertigo: giveVertigo, spinSettle: spinSettle, withdrawCost: withdrawCost, mountHurt: mountHurt, mountKind: mountKind, gflag: gflag, slowU: slowU, restUp: restUp, gmTool: gmTool, aiFlame: aiFlame, boons: boons, foePlan: foePlan, zoneRisk: zoneRisk, foeZones: foeZones, attackWorth: attackWorth, foeHit: foeHit, moveAway: moveAway, awayCell: awayCell, pushChoices: pushChoices, pushPick: pushPick, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, previewArea: previewArea, undo: undo, canUndo: canUndo, rng: RNG,
       talentNow: talentNow, dist: dist, bandName: bandName, farAim: farAim, alt: alt, flies: flies, liftInfo: liftInfo, lift: lift, fall: fall, fallCheck: fallCheck, aiLevel: aiLevel, toward: toward, hazHurt: hazHurt, blackFlame: blackFlame, goesFirst: goesFirst, takeTurn: takeTurn, gBefore: gBefore, askModal: askModal, checkOver: checkOver, gRun: gRun, gtrig: gtrig, action: actionById, defense: defense, armorOf: armorOf, gimmune: gimmune, press: press, strike: strike, foeSignature: foeSignature, runGame: runGame, gfx: gfx, gatk: gatk, gsum: gsum, gtag: gtag, gambit: gambit, restUp: restUp, freeMove: freeMove, stepUnit: stepUnit, gmChoices: gmChoices, nextFoe: nextFoe, startTurn: startTurn, endTurn: endTurn, bladeThirst: bladeThirst, beastChange: beastChange, savage: savage, claws: claws, given: given, swung: swung, heal: heal, beastVigor: beastVigor, formsOf: formsOf, lastMoon: lastMoon, aiHeroTurn: aiHeroTurn, newTurnCtx: newTurnCtx, setStatus: setStatus, defeat: defeat, reachOf: reachOf, feat: feat, guardOf: guardOf, foeTurn: foeTurn, addFlame: addFlame, gIntPre: gIntPre, foeAttacks: foeAttacks, gAsk: gAsk, cutFirst: cutFirst, hazHurt: hazHurt, gambit0: gambitCost, minWager: minWager, gIntOpts: gIntOpts, zoneEnter: zoneEnter, gShielded: gShielded, lieutReady: lieutReady, lieutSetup: lieutSetup, inDebt: inDebt, debtLimit: debtLimit, takeDebt: takeDebt, setup: UI.setup, exec: exec, gmTool: gmTool, saveSetup: saveSetup }
   };
 

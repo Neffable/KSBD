@@ -75,8 +75,8 @@ A front-line brawler who grows stronger as they bleed.
 | **Roar** | Active · Free (2 Flame) | Every foe at Close gains Hatred of you. | Roar costs 1 Flame | Roar reaches foes within Short | Foes affected also have −1 Guard |
 | **Grit Teeth** | Interrupt (2 Flame) | When hit, reduce the damage by your Tier + 2. | Grit Teeth costs 1 Flame | You also clear one status from yourself | Halve the damage instead, if that takes off more |
 | **Blood for Blood** | Passive | While bloodied, +1 to hit. | You also get +1 Defense while bloodied | You can't be Prone while bloodied | Each bonus becomes +2 |
-| **Belligerent Oath** | Active · Free (2 Flame) | Name a foe: until it falls, your Strikes against it get +2 damage, and your Strikes against other foes get −1 damage. | Belligerent Oath costs 1 Flame | Once a fight, move the oath to a new foe at no cost | The named foe is also Vulnerable to you while the oath lasts |
-| **Shrug It Off** | Passive | When you become bloodied, end every status on yourself and gain vigor equal to your Tier. | The vigor is twice your Tier | Those statuses can't be put on you again until the end of the next round | You can't be Dazed or Stunned while bloodied |
+| **Open Wound** | Active · Free | You start [Bleeding](combat.md#bleeding). While you're Bleeding, you have +2 Guard, and your first Strike each turn gets +1 boon. | Your interrupts don't make you bleed | The wound gives you +3 Guard instead | When that Strike hits, the target also starts Bleeding |
+| **Shrug It Off** | Passive | When you become bloodied, end one status on yourself and gain vigor equal to your Tier. | The vigor is twice your Tier | That status can't be put on you again until the end of the next round | You can't be Dazed or Stunned while bloodied |
 | **Headlong** | Passive | Once a round, when a foe at Close to you moves away, you can move with it and stay at Close. | Your next Strike against that foe gets +1 boon | You can also follow a foe that teleports, up to two bands | When you catch up with a foe this way, Press it for free |
 | **Knight's Fury** | Active · Press (1 Flame) | Make two Presses against one foe. | The two Presses can target different foes | The second Press lowers Guard by 1 more | While you're bloodied, make three Presses instead |
 
@@ -104,19 +104,19 @@ A judge in armour who holds their ground and punishes whoever breaks the law.
 A charger who rushes, collides and smashes foes into the scenery.
 
 - **Core trait, *Unstoppable***: Your Rush moves two bands, and you can push a foe you Rush into one band. When you drop a foe, gain vigor equal to three times your Tier.
-- **Halo active, *Earthshaker***: Once a turn, when your Strike hits a foe or you push one, every other foe at Close to it takes your Tier in damage.
+- **Halo active, *Earthshaker***: Once a turn, when your Strike hits a foe or you push one, every other foe at Close to it takes half your Tier in damage, rounded up.
 - **Signature, *Through the Wall*** · Strike: Charge in a line out to Long: every foe in the line takes Strike damage at your full Flame and is pushed aside, Prone.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
 | **Collide** | Active · Press | Make a Press, then push that foe one band and go with it. If it hits a creature or hazard, both take damage equal to your damage bonus. | Push the foe two bands | The Press lowers Guard by 1 more | The first time you Collide with each foe in a fight, it's also Dazed |
-| **Battering Ram** | Passive | You ignore difficult features and break cover by moving through it. | Allies who move with you also ignore difficult features | When you break a feature, foes at Close to it take your Tier in damage | You can also break high ground by moving through it |
+| **Battering Ram** | Passive | You ignore difficult features and break cover by moving through it. Foes at Close to a feature you break take your Tier in damage. | Allies who move with you also ignore difficult features | Those foes are also pushed one band | You can also break high ground by moving through it |
 | **Trample** | Passive | When you Rush, each foe you pass and each other foe you end at Close to takes half your Tier in damage, rounded up. | Those foes are also knocked Prone | Your Rush doesn't make you Overextended | Each foe takes twice that damage instead |
-| **Iron Hide** | Passive | +1 Armor. | You also take half damage from hazards and falls | You also can't be pushed or pulled | The bonus becomes +2 Armor against everything |
+| **Rolling Thunder** | Passive | If you moved two or more bands on your turn, you have +2 Armor until your next turn. | You also can't be pushed or pulled | Moving one band is enough to trigger it | The +2 Armor becomes +3 |
 | **Grab and Throw** | Passive | Once a turn, when your Strike hits a foe at Close, you can throw it two bands; into a hazard, double damage. | You can throw it into another foe: both take damage equal to your damage bonus | The foe also lands Prone | Throw it three bands |
 | **Momentum** | Passive | Strikes after moving two or more bands get +2 damage. | The bonus is +3 damage instead, or your Tier if that's higher | Those Strikes also get +1 to hit | Moving one band is enough to trigger it |
 | **Brace** | Interrupt (1 Flame) | When a foe Rushes you, pushes you or moves to Close with you, it's pushed back one band instead. | The attacker also takes damage equal to your damage bonus | Brace costs no Flame | The attacker is also knocked Prone |
-| **Wrecking Ball** | Active · Strike (3 Flame) | A Strike against every foe at Close to you (Sweep). Your wager must meet each target's Guard. | Each foe hit is also pushed one band | Choose one foe hit: it takes extra damage equal to your Tier | The area becomes a Burst around any foe at Close |
+| **Wrecking Ball** | Active · Strike (3 Flame) | A Strike against every foe at Close to you (Sweep). Your wager must meet each target's Guard. Each foe hit is pushed one band. | They're pushed two bands instead | Choose one foe hit: it takes extra damage equal to your Tier | The area becomes a Burst around any foe at Close |
 
 ### The Boss
 
