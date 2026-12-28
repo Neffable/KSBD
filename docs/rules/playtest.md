@@ -1668,7 +1668,7 @@ The party numbers use the old teammates, so they show each Discipline's own chan
 - **Wall of Throne.** Everything it did for allies works on the Wall too. That was worth more than the target allows, so *Plant the Staff* costs 2 Flame, and allies only get Armor at Halo 3. *Hold the Gate* is a Strike that ignores Guard, once a round, in place of a curse.
 - **Halo-Bearer.** *Kindle* is gone, and *Shared Flame* is *Inner Sun*: spending Flame gives the Halo-Bearer vigor. That is worth about 2 points in a party. *Shelter in Light* takes your Tier off a hit. At half the damage it was 4 points stronger. *Vigor Wash* costs 3 Flame.
 - **Atru Mystic.** *Paradox Prayer* works on the Mystic's own Strikes and on Strikes against them. *Martyrdom* at 2 Flame gives up 4 points, and *Blessing* at 2 Flame gives up 2.
-- **The Master.** The boon against foes they've attacked is the Master's, and a student gets +1 to hit. *Swat Flies* costs 2 Flame.
+- **The Master.** The boon against foes they've attacked is the Master's, and a student gets +1 to hit. *Swat Flies* costs 2 Flame. It has gone up to 3 since: see [Breath measured again](#breath-measured-again).
 - **White Hand.** *Haste* is an extra action of their own, once a fight. It can be a second Press or Strike. They're still the weakest alone.
 
 `TUNE` settings that go back: `wall`, `halo`, `atru`, `master`, `white` and `harry`, each set to `ally`.
@@ -1902,6 +1902,23 @@ Each number is 10,240 fights or more, give or take about 1. Without trees, foes 
 The vigor adds about 6 points alone and 1 in a party. The dearer *Wrecking Ball* takes the gain in a party back and costs almost nothing alone. At 4 Flame it would cost 4 points more in a party without trees.
 
 `TUNE=unst_vigor=0,wreck_cost=2` goes back.
+
+### Breath measured again
+
+The four Breath Disciplines were level with foes that use their moves, except for the Master in a party without trees. There it won 4 to 5 points more than the other three, almost all of it at Tiers IV and V. *Swat Flies* now costs 3 Flame, or 2 with its talent. It was 2, or 1 (December 2026).
+
+| | The Master before | The Master now | Halo-Bearer | Atru Mystic | Iron Monk |
+| --- | --- | --- | --- | --- | --- |
+| In a party | 84.8% | 84.0% | 83.2% | 83.0% | 83.6% |
+| In a party, no trees | 86.4% | 84.2% | 81.4% | 81.8% | 82.1% |
+| Alone | 70.0% | 67.6% | 70.8% | 67.0% | 70.1% |
+| Alone, no trees | 80.0% | 77.5% | 79.0% | 77.7% | 77.2% |
+
+Each number is 10,240 fights, give or take about 1. Compare along a row, not down a column: without trees, foes keep 83% of their HP in a party and 87% alone.
+
+Alone, Breath wins fewer fights with trees than without. That is probably the two trees the test uses, since one of them is *Medicine Palm*, a healer's. The Disciplines weren't changed for it.
+
+`TUNE=swat_cost=2` goes back.
 
 ### What the fights leave out
 

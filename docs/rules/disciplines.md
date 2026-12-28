@@ -291,7 +291,7 @@ A teacher who learns a foe as they fight it, and turns its blows aside.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
-| **Swat Flies** | Interrupt (2 Flame) | Once a fight, turn a hit from a foe of your Tier or lower into a miss. | It works on foes of any Tier | Swat Flies costs 1 Flame | Use it once a round instead of once a fight |
+| **Swat Flies** | Interrupt (3 Flame) | Once a fight, turn a hit from a foe of your Tier or lower into a miss. | It works on foes of any Tier | Swat Flies costs 2 Flame | Use it once a round instead of once a fight |
 | **Dragon Gazes in Mirror** | Active · Action | Copy the last technique a foe used against you; use it this turn. | You can use the copied technique for the rest of the fight | Once a fight it costs no action | Learn it permanently for 3 XP. You keep one learned technique at a time: learning another replaces it |
 | **Second Student** | Passive | Choose a second student. Your own Strikes against foes you've attacked since the start of your last turn get +1 damage. | Choose a third student too | You get +1 Defense against those foes | The damage becomes +2, and every ally counts as a student |
 | **Lesson by Pain** | Active · Press | Make a Press. You gain 1 more Flame from it. | Your student gains 1 Flame too | It also lowers the foe's Guard by 2 | Then make a Strike as part of the same action |
