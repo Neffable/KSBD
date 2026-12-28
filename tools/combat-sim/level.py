@@ -34,7 +34,7 @@ LEVELS = ('Hard', 'Deadly')
 BUDGET = {'party': {'Hard': 6, 'Deadly': 7}, 'solo': {'Hard': 1.5, 'Deadly': 2}}  # foes.md, "Building a fight"
 # The share of their HP and bodies the foes keep at each Tier, to bring every Tier's average near 75%: a Tier that is
 # won 99% of the time shows no difference between two Disciplines. The Tiers themselves are leveled in the foes' rules.
-EASE = {'party': (1.5, 1.12, 0.88, 0.82, 1.22), 'solo': (1.6, 1.2, 1.0, 0.92, 1.05)}
+EASE = {'party': (1.75, 1.2, 0.95, 0.93, 1.32), 'solo': (1.6, 1.2, 1.0, 0.92, 1.05)}
 ROLES = {'brute': 2, 'defender': 2, 'artillery': 2, 'controller': 2, 'skirmisher': 2, 'leader': 1}
 CALLED = {'brute': 'damage', 'defender': 'tank', 'artillery': 'ranged', 'controller': 'status', 'skirmisher': 'mover', 'leader': 'leader'}
 LEGENDS = 0.15  # of the party's fights at Tiers III to V

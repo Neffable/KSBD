@@ -358,8 +358,8 @@
     },
     monk: {
       name: "Gub", title: "Iron Monk brawler", path: "Breath", disc: "Iron Monk", origin: "Human", creed: "Dead Man",
-      Def: 8, HP: 17, armor: 1, guard: 4, edge: 1, hit: 2, F: 0, halo: 1, vigmax: 4, reach: 0,
-      gear: "Fists and a wine jug (Light). Iron Body: +1 Armor.",
+      Def: 8, HP: 18, armor: 1, guard: 4, edge: 1, hit: 2, F: 0, halo: 1, vigmax: 4, reach: 0,
+      gear: "Fists and a wine jug (Light). Iron Body: +1 Armor, +1 HP per Tier.",
       form: "The Circle", abil: ["Bottle to the Head", "Pankration Hold", "Anything Is a Weapon", "Planted Feet", "Round and Back"],
       loadout: ["Bottle to the Head", "Pankration Hold"],
       halo3: "Drunken Flow: every attack that misses you gives you +1 Defense until your next turn.",
@@ -380,16 +380,16 @@
       gear: "Knight's spear (Medium; Reach, Piercing), heavy armour.", pierce: 1,
       form: "Resplendent Soul", abil: ["Judgment", "Shield Wall", "Plant the Staff", "Petal Shield", "Tenets", "Law in the Bones", "Holy Fire"],
       loadout: ["Judgment", "Shield Wall", "Petal Shield"],
-      halo3: "Shield of the Law: Once a round, when a Guilty foe at Close attacks you, hit or miss, you Press it for free.",
+      halo3: "Shield of the Law: Once a round, when a Guilty foe at Close attacks you and misses, you Press it for free.",
       sig: "Pillar of Basalt", conv: "Protect the innocent", convWhen: "she shields or rescues an ally (Shield Wall, Petal Shield, Rescue)", convOn: "protect"
     },
     white: {
       name: "Seo", title: "White Hand sorcerer", path: "Art", disc: "White Hand", origin: "Human", creed: "Atru Mystic",
-      Def: 7, HP: 15, armor: 0, guard: 3, edge: 1, hit: 2, F: 1, halo: 0, vigmax: 3, reach: 0, will: true,
+      Def: 8, HP: 15, armor: 0, guard: 3, edge: 1, hit: 2, F: 1, halo: 0, vigmax: 3, reach: 0, will: true,
       gear: "Knife (Light). Words: Space, Self; Cut, Bind, Turn.",
       form: "Divided Self", abil: ["Blink Strike", "Haste", "Fold Away", "Distance Cut", "Blade of the Self", "Shared Stillness", "Knot of Distance", "Fold Aside", "Like Water", "Imperceptible Speed", "Fold Space"],
       loadout: ["Blink Strike", "Haste", "Distance Cut", "Blade of the Self", "Shared Stillness", "Knot of Distance"],
-      halo3: "Shade Left Behind: you leave shades of yourself behind. The first attack against you each round takes a curse.",
+      halo3: "Shade Left Behind: you leave shades of yourself behind. The first two attacks against you each round take a curse.",
       sig: "Cut the Moment", conv: "Time is mine", convWhen: "he bends time (Haste, Imperceptible Speed, Cut the Moment)", convOn: "time"
     },
     hunter: {
@@ -527,14 +527,14 @@
     "Plant the Staff": "Interrupt, 2 Flame. Take a Strike meant for you at half damage. The foe takes your Tier in damage.",
     "Petal Shield": "You and allies at Close gain vigor equal to your Tier.",
     "Tenets": "A foe that attacks you or an ally at Close to you becomes Guilty for the rest of the fight. After that attack, Guilty foes deal less damage to you, equal to half your Tier, rounded up.",
-    "Shield of the Law": "While your Halo is active: once a round, when a Guilty foe at Close attacks you, hit or miss, you Press it for free.",
+    "Shield of the Law": "While your Halo is active: once a round, when a Guilty foe at Close attacks you and misses, you Press it for free.",
     "Law in the Bones": "Your first attack against a Guilty foe gets +1 boon.",
     "Holy Fire": "Once a fight, a Strike counts as divine: it ignores Armor.",
     "Resplendent Soul": "Your Strikes ignore Armor against devils. For an action, as often as you like, show one more stage of your true form: Wings, Burning Crown, Whole Form. Folding it away is free.",
     "Show form": "An action, and you can do it more than once a turn. One more stage of what's inside the armour. Wings: you fly, leaving Close is free, and your Strikes reach Short. Burning Crown: +2 damage against devils, Legends and anything of a higher Tier, and every foe at Close burns at the end of your turn, but −1 Defense. Whole Form: once a turn your soul strikes too, and nothing can push you, but −2 Defense in all, and if you fall your shell bursts.",
     "Fold form": "Free. Take back as many stages as you like.",
     "The Ancient Form": "Free, once a fight, at Halo 6. Show your Whole Form at once. Until the end of your next turn it costs no Defense, your soul strikes every foe within Short, and your Strikes deal double damage to devils, Legends and anything of a higher Tier. Afterwards you must enforce the Old Law on the nearest offender.",
-    "Blink Strike": "Teleport to Close with a foe within Long and Strike it.",
+    "Blink Strike": "Teleport to Close with a foe within Long and Strike it. It deals half your Tier more damage, rounded up. You can spend your Will die to add it to the damage.",
     "Haste": "Free, once a fight, 1 Flame. Take one extra action this turn. It can be a second Press or Strike.",
     "Fold Away": "Interrupt, 2 Flame. When you or an ally within Short is attacked, teleport that person one band. If that takes them out of its reach, the attack misses; if not, it takes a curse.",
     "Distance Cut": "Spell (Cut + Space). A Strike made with the Art that reaches Medium. Spend your Will die to add it to the damage.",
@@ -558,9 +558,9 @@
     "Pay in blood": "Blood Price, once a round. Turn HP into Flame for this turn's Strike: 2 HP for each. What you don't use is gone.",
     "Drop the curse": "Three Monks. Ignore being winded for the rest of the fight, for 1 Debt to your school.",
     "Divided Self": "Once a turn, spend your Will die to teleport one band per point shown (Medium at most), ignoring Withdraw.",
-    "Imperceptible Speed": "Once a round, after anyone else acts, you can move one band, ignoring Withdraw.",
+    "Imperceptible Speed": "You have +1 Defense. Once a round, after anyone else acts, you can move one band, ignoring Withdraw.",
     "Fold Space": "Your free move can be a teleport, up to Medium.",
-    "Move the Beast": "Free, once a turn. Your beast moves one band.",
+    "Move the Beast": "Free, once a turn. Your beast moves up to two bands.",
     "Beast Strike": "Your beast Strikes a foe at Close to it, wherever you are, with your numbers and your wager. It doesn't use up your own Strike. You can't wager more than your Tier + 2.",
     "Beast Press": "Once a turn. Your beast Presses a foe at Close to it, wherever you are. It doesn't use up your own Press.",
     "Quarry": "Name one foe as your Quarry. Changing it while it stands costs an action. When it falls, naming another is free.",
@@ -608,8 +608,8 @@
       { d: { Def: 1, HP: 8, guard: 2, edge: 4, F: 2, vigmax: 4 }, abil: ["Still Mind", "All or Nothing", "Read the Line", "Two Steps", "Divide the Many"], buys: "Grace 4, Resolve 4. Rung 3: Read the Line. Nodes: All or Nothing, Two Steps, Divide the Many." }
     ],
     monk: [
-      { d: { HP: 5, guard: 1, edge: 1, vigmax: 1 }, abil: ["Hundred Fists", "Ringside Crowd"], load: ["Hundred Fists"], buys: "Might 4. Rung 2: Hundred Fists. Node: Ringside Crowd." },
-      { d: { Def: 1, HP: 9, guard: 2, edge: 2, F: 1, vigmax: 4 }, abil: ["Hundred Fists", "Ringside Crowd", "Mockery", "Bear Hug", "Vagrant in a Barrel"], load: ["Hundred Fists", "Mockery"], buys: "Might 4, Resolve 3. Rung 3: Mockery. Nodes: Ringside Crowd, Bear Hug, Vagrant in a Barrel (+1 Defense, counted)." }
+      { d: { HP: 6, guard: 1, edge: 1, vigmax: 1 }, abil: ["Hundred Fists", "Ringside Crowd"], load: ["Hundred Fists"], buys: "Might 4. Rung 2: Hundred Fists. Node: Ringside Crowd." },
+      { d: { Def: 1, HP: 11, guard: 2, edge: 2, F: 1, vigmax: 4 }, abil: ["Hundred Fists", "Ringside Crowd", "Mockery", "Bear Hug", "Vagrant in a Barrel"], load: ["Hundred Fists", "Mockery"], buys: "Might 4, Resolve 3. Rung 3: Mockery. Nodes: Ringside Crowd, Bear Hug, Vagrant in a Barrel (+1 Defense, counted)." }
     ],
     boss: [
       { d: { HP: 5, guard: 1, edge: 1, F: 1, vigmax: 1 }, abil: ["Swarm", "Ringside Crowd"], buys: "Might 4. Rung 2: Swarm. Node: Ringside Crowd." },
@@ -655,8 +655,8 @@
     "Oath of Service": "At the start of a fight, name a place you've sworn to hold. While you're at Close to it, you gain +1 Defense and can't be pushed or pulled.",
     "Stiff Sadness": "When an ally at Close is defeated, gain 3 Flame and 2 Halo.",
     "Shell of Ages": "+1 Armor against Areas.",
-    "Slow Time": "Press (3 Flame). Make a Press. The target is also Dazed and can't use interrupts, and it acts last next round.",
-    "Space Cut": "A Strike that divides space: it ignores Armor and cover, reaching Medium.",
+    "Slow Time": "Press (3 Flame). Make a Press. The target can't use interrupts, and it acts last next round. The first time you do this to each foe in a fight, it's also Dazed.",
+    "Space Cut": "A Strike that divides space: it ignores Armor and cover, reaching Medium. It deals half your Tier more damage, rounded up. You can spend your Will die to add it to the damage.",
     "Lizard Patience": "Your first Strike from concealment each fight also ignores Armor.",
     "Only Shadows": "Becoming Concealed also gives +1 Defense until your next turn.",
     "Antidote Habit": "You can't be Poisoned."
@@ -794,6 +794,10 @@
       .replace(/^Foes can't move past you at Close without spending an action\./, "Foes at Close to you take a curse on attacks against anyone else.");
     // Plant the Staff: half damage was Talent A
     s = s.replace("Take a Strike meant for an ally at Close to you.", "Take a Strike meant for an ally at Close to you, at half damage.").replace("You take only half its damage", "The foe also takes your Tier in damage");
+    // all sixteen Disciplines leveled, later on 28 December 2026 (the abilities are in LEVELED, below)
+    s = s.replace("Once a round, when a Guilty foe at Close attacks you, hit or miss, you Press it for free.", "Once a round, when a Guilty foe at Close attacks you and misses, you Press it for free.").replace("When you drop a foe, gain vigor equal to three times your Tier.", "Once a turn, when you Rush, or push or drop a foe, gain vigor equal to three times your Tier.")
+      .replace(/^Once a round, after anyone else acts, you can move one band, ignoring Withdraw\./, "You have +1 Defense. Once a round, after anyone else acts, you can move one band, ignoring Withdraw.").replace("shades of yourself behind. The first attack against you each round takes a curse.", "shades of yourself behind. The first two attacks against you each round take a curse.")
+      .replace("Anyone who strikes one of your illusions is Dazed.", "The first time each foe in a fight strikes one of your illusions, it's Dazed.").replace("Once a turn, it can move one band for free.", "Once a turn, it can move two bands for free.");
     return s.replace(/When a Strike damages you, gain 2 Flame\.( Gain 3 Flame instead, and 1 Halo\.)?|While you're bloodied, your Strikes get \+2 damage\.|While you're bloodied, your Strikes get \+Tier damage\./, "While you're bloodied, your Strikes get +Tier damage and you have +Tier Armor.")
       .replace(/\+2 damage on your Strikes, but you take \+1 damage from every hit\.( \+3 damage instead\.)?|^\+2 damage on your Strikes\.$|You count as bloodied\. Anything that happens when you become bloodied still waits until you drop to half HP\./, "You count as bloodied for your own abilities. Anything that happens when you become bloodied still waits until you drop to half HP.") // Battle Trance
       .replace(" The hit still counts for Fed by Wounds, even if you reduce it to nothing.", "")
@@ -915,6 +919,19 @@
     "Mockery": [["It affects every foe at Close", "Every foe at Close gains Hatred of you, but only the target is Dazed"]],
     "Bottle to the Head": [["Press and break an improvised weapon: on a hit the target is Dazed", "Press and break an improvised weapon. The first time you do this to each foe in a fight, it's Dazed"], ["Your first hit with it on each foe in a fight Stuns the foe instead; after that, it Dazes", "It's Stunned instead of Dazed"]]
   };
+  // The abilities changed when all sixteen Disciplines were leveled without trees (28 December 2026): last of all
+  var HALF_TIER = "It deals half your Tier more damage, rounded up.", LEVELED = {
+    "Trample": [["When you Rush, each foe you pass and each other foe you end at Close to takes half your Tier in damage, rounded up", "When you Rush, you can push each foe you pass, and each other foe you end at Close to, one band"], ["Each foe takes twice that damage instead", "Those foes also take your Tier in damage"]],
+    "Iron Body": [[/^\+1 Armor while unarmoured\.(?! \+1 HP)/, "+1 Armor while unarmoured. +1 HP per Tier."]],
+    "Blink Strike": [[/Strike it\.(?! It deals half)/, "Strike it. " + HALF_TIER], ["The Strike adds your Will die to damage", "The Strike gets +1 boon"]],
+    "Slow Time": [["The target is also Dazed and can't use interrupts, and it acts last next round.", "The target can't use interrupts, and it acts last next round. The first time you do this to each foe in a fight, it's also Dazed."]],
+    "Space Cut": [[/reaching Medium\.(?! It deals half)/, "reaching Medium. " + HALF_TIER], ["It adds your Will die to damage", "It deals +2 damage"]],
+    "Stone Fist": [["A Strike from the ground: reaches Medium, +Will die damage.", "A Strike from the ground that reaches Medium."], ["On a hit the target is also Immobile", "When it hits, you can spend 1 Flame to make the target Immobile"]],
+    "Turn to Salt": [["The target is also Immobile and Weakened.", "The target is also Immobile. The first time you do this to each foe in a fight, it's also Weakened."]],
+    "Quicksand": [["Foes you beat are also Immobile", "The first time you beat each foe in a fight, it's also Immobile"]],
+    "BURN": [["It adds your Will die to damage", "BURN costs 1 Flame"]],
+    "Lovely Lie": [["When a foe attacks you or an ally within Short", "When a foe attacks you or an ally at Close to you"], ["It protects allies within Medium", "It protects allies within Short"]]
+  };
   // Riposte as a Duellist's saved character has it, and as it is now (28 December 2026)
   var OLD_RIPOSTE = "Once a round, when your challenged foe misses you, Strike it (no interrupt used)",
     RIPOSTE = "Once a round, when your challenged foe attacks you from within your reach, hit or miss, it takes damage equal to your damage bonus, minus its Armor (at least 1). You don't roll, and it costs no Flame and no interrupt";
@@ -922,7 +939,7 @@
     var o = OLD_TALENTS[n], now = o && o[o.length - 1];
     if (o && text.indexOf(now) < 0) text = o.slice(0, -1).reduce(function (s, old) { return s.replace(old, now); }, text);
     text = (SELFISH[n] || []).reduce(function (s, x) { return s.indexOf(x[1]) < 0 ? s.replace(x[0], x[1]) : s; }, text);
-    return (LONEWALL[n] || JUGG[n] || []).concat(ONCE_EACH[n] || []).reduce(function (s, x) { return s.replace(x[0], x[1]); }, text);
+    return (LONEWALL[n] || JUGG[n] || []).concat(ONCE_EACH[n] || [], LEVELED[n] || []).reduce(function (s, x) { return s.replace(x[0], x[1]); }, text);
   }
   // a saved plan's Juggernaut abilities, by the names and words they have now
   function juggNow(o) {
@@ -943,12 +960,14 @@
     [c, c.none].concat(c.alts || []).forEach(juggNow);
     // saved when the Edge Path gave +1 damage: it gives your Tier now
     var sharp = c.path === "Edge" && !c.pathEdge ? clamp(+c.tier || 1, 1, 5) - 1 : 0;
-    var fix = function (a) { if (a) { a.guard += late; a.armor = Math.max(0, a.armor - thick); if (a.edge != null) a.edge += sharp; } return a; };
+    // saved before the White Hand had +1 Defense and Iron Body gave HP (28 December 2026)
+    var quick = c.disc === "White Hand" && !c.leveled ? 1 : 0, tough = (c.abil || []).indexOf("Iron Body") >= 0 && !c.leveled ? clamp(+c.tier || 1, 1, 5) : 0;
+    var fix = function (a) { if (a) { a.guard += late; if (a.Def != null) a.Def += quick; if (a.HP != null) a.HP += tough; a.armor = Math.max(0, a.armor - thick); if (a.edge != null) a.edge += sharp; } return a; };
     var generic = !OWNSIG[sigNamed(c.sig)]; // SIGTEXT won't do: registering a hero twice finds its own entry there
     var net = HEROES[key] && HEROES[key].net;
     BASE[key] = HEROES[key] = {
       name: c.name, title: c.title || c.disc, path: c.path, disc: c.disc, origin: c.origin, creed: c.creed, T: clamp(+c.tier || 1, 1, 5),
-      Def: c.Def, HP: c.HP, armor: Math.max(0, (c.armor || 0) - thick), guard: c.guard + late, edge: c.edge + sharp, hit: c.hit || 0, F: c.F || 0, halo: c.halo || 0,
+      Def: c.Def + quick, HP: c.HP + tough, armor: Math.max(0, (c.armor || 0) - thick), guard: c.guard + late, edge: c.edge + sharp, hit: c.hit || 0, F: c.F || 0, halo: c.halo || 0,
       vigmax: c.vigmax || 0, reach: c.reach || 0, will: !!c.will, feintCost: c.feintCost || 2, pierce: c.pierce || 0, smashing: !!c.smashing,
       gear: c.gear || "", form: c.form || "", clan: CLANS.indexOf(c.clan) >= 0 ? c.clan : "", formText: c.formText || "", formMore: moreOf(c), abil: (c.abil || []).map(abNamed), loadout: (c.loadout || []).map(abNamed),
       halo3: (c.halo3 || "").replace(OLD_RIPOSTE, RIPOSTE), sig: sigNamed(c.sig), sigText: c.sigText || "", atags: (c.atags || []).slice(), sigGeneric: generic && c.sigSlot === "Strike",
@@ -2247,8 +2266,8 @@
       if (!G.roundShaken[a.id + ">" + t.id]) { c++; why.push("shaken by body-flame"); G.roundShaken[a.id + ">" + t.id] = true; }
     }
     if (S(t, "Concealed") && band(a, t) >= 1 && !sees) { c++; why.push("Concealed"); }
-    if (kind !== "press" && a.side === "foe" && t.disc === "White Hand" && t.side === "pc" && haloLit(t, 3) && !t.roundFlags.shades) {
-      c++; why.push("Shade Left Behind"); if (!o.preview) t.roundFlags.shades = true;
+    if (kind !== "press" && a.side === "foe" && t.disc === "White Hand" && t.side === "pc" && haloLit(t, 3) && (t.roundFlags.shades || 0) < 2) {
+      c++; why.push("Shade Left Behind"); if (!o.preview) t.roundFlags.shades = (t.roundFlags.shades || 0) + 1;
     }
     if (kind === "strike" && a.side !== t.side) {
       if (prays(a, "own")) { b++; why.push("Paradox Prayer"); if (!o.preview) prayed(a, "own"); }
@@ -2327,7 +2346,7 @@
   function attackedLately(m, t) { return !!(m.taught && m.taught[t.id] || m.taughtOld && m.taughtOld[t.id]); }
   function studentOf(m, a) { return (m.students || []).indexOf(a.id) >= 0; }
   function taughtOn(a, t) { return sideOf("pc").some(function (m) { return alive(m) && studentOf(m, a) && attackedLately(m, t); }); }
-  // Writhing Shadow, the Refined's Halo active: whoever strikes one of their illusions is Dazed
+  // Writhing Shadow, the Refined's Halo active: whoever strikes one of their illusions is Dazed, once a fight each
   function writhes(u) { return !!u && u.disc === "The Refined" && haloLit(u, 3); }
   // Rooted Mountain, the Master's Halo active: nothing moves them, and gambits against them fail
   function rootedMountain(u) { return u.disc === "The Master" && haloLit(u, 3); }
@@ -2620,11 +2639,7 @@
     if (src && src.side !== t.side) { (src.felled = src.felled || {})[t.id] = 1; src.dropN = (src.dropN || 0) + 1; src.dropR = G.round; if (G.turn && G.turn.u === src) G.turn.dropped = true; }
     if (src && src.side !== t.side && src.has && src.has["By the Ankle"] && alive(src) && G.turn && G.turn.u === src) { src.borrowed = { n: src.T, ends: 2, why: "By the Ankle" }; log("pc", nm(src) + " still has " + nm(t) + " by the ankle: +" + src.T + " damage on the next Strike."); }
     if (src && src.gp && src.side !== t.side) gtrig(src, "drop", t, {});
-    if (src && src.side !== t.side && src.has && src.has.Unstoppable && alive(src)) {
-      var had = src.vig || 0;
-      src.vig = Math.max(had, Math.min(src.vigmax || 0, had + 3 * src.T));
-      if (src.vig > had) log("pc", nm(src) + " gains " + (src.vig - had) + " vigor (Unstoppable).");
-    }
+    if (src && src.side !== t.side) gatherWay(src);
     if (src && src.side !== t.side && src.disc === "Word-Smith" && alive(src)) { src.will = 6; log("pc", nm(src) + "'s Will die is back at 6 (Will rider)."); }
     // Rot Spreads: the poison jumps to one foe at Close
     if (t.side === "foe" && !t.asleep && S(t, "Poisoned") && sideOf("pc").some(function (p) { return gtag(p, "rot"); })) {
@@ -2756,6 +2771,8 @@
   // t is who it missed
   function opening(a, t) {
     if (t) dueled(a, t);
+    // Shield of the Law: lawBash() Presses it once the attack is over
+    if (t && a.side === "foe" && a.guilty && !a.justGuilty && t.has && t.has.Tenets) (G.bashes = G.bashes || []).push({ by: t.id, id: a.id });
     G.units.forEach(function (p) { if (!p.down && !p.vanishTill && (!S(p, "Blinded") || band(p, a) === 0)) pathFlame(p, a, "miss"); });
   }
 
@@ -3844,7 +3861,7 @@
           break;
         case "curse": out.curse = (out.curse || 0) + (x.n || 1); out.curseWhy = (out.curseWhy ? out.curseWhy + ", " : "") + c.src; break;
         case "worse": out.worse = c.src; break;
-        case "miss": out.miss = true; log("pc", "The attack misses (" + esc(c.src) + ")."); if (writhes(p) && (c.src === "Lovely Lie" || c.src === "Mirror Image")) { setStatus(a, "Dazed", 1, p); if (S(a, "Dazed")) log("pc", nm(a) + " struck an illusion: Dazed (Writhing Shadow)."); } break;
+        case "miss": out.miss = true; log("pc", "The attack misses (" + esc(c.src) + ")."); if (writhes(p) && (c.src === "Lovely Lie" || c.src === "Mirror Image") && firstSt(p, a, "Writhing Shadow", ["Dazed"]).length) { setStatus(a, "Dazed", 1, p); if (S(a, "Dazed")) log("pc", nm(a) + " struck an illusion: Dazed (Writhing Shadow)."); } break;
         case "cancel":
           out.cancel = true;
           if (x.lose && kind === "strike" && o.wager) { var lw = Math.min(a.F, o.wager); a.F -= lw; out.lostWager = true; log("pc", nm(a) + "'s Strike is cancelled, and it loses the " + lw + " Flame it wagered."); }
@@ -4446,7 +4463,7 @@
     halfStep(a, kind);
     if (G.turn && G.turn.u === a && G.turn.stepCut) { G.turn.stepCut = 0; G.turn.moved = true; G.turn.moreMove = 0; } // One Step, One Cut: the extra move was for before this
     if (t.summon === "double" && a.side !== t.side && a.F > 0) { a.F -= 1; log("pc", nm(a) + " swings at an illusion and loses 1 Flame."); }
-    if (t.summon === "double" && a.side !== t.side && byId(t.owner) && (gtag(byId(t.owner), "doubleDaze") || writhes(byId(t.owner))) && !S(a, "Dazed")) { setStatus(a, "Dazed", 1, byId(t.owner)); if (S(a, "Dazed")) log("pc", nm(a) + " is Dazed: it hit nothing (Double)."); }
+    if (t.summon === "double" && a.side !== t.side && byId(t.owner) && !S(a, "Dazed") && (gtag(byId(t.owner), "doubleDaze") || writhes(byId(t.owner)) && firstSt(byId(t.owner), a, "Writhing Shadow", ["Dazed"]).length)) { setStatus(a, "Dazed", 1, byId(t.owner)); if (S(a, "Dazed")) log("pc", nm(a) + " is Dazed: it hit nothing (Double)."); }
     lineAttack(a, t);
     if (!G.roundAttacked) G.roundAttacked = {};
     G.roundAttacked[t.id] = G.roundAttacked[t.id] || a.id;
@@ -5131,7 +5148,7 @@
     }
     if (!moved && push) log("info", nm(t) + " has nowhere further to be pushed.");
     if (moved) {
-      if (push) quake(from, t);
+      if (push) { if (from.side !== t.side) gatherWay(from); quake(from, t); }
       if (t.heldBy) releaseHold(t);
       if (push) { t.fx = { kind: "push", at: Date.now() }; t.stillN = 0; }
       log("info", nm(t) + (push ? " is pushed" : " moves") + " to " + bandName(span(t, from)) + " from " + nm(from) + ".");
@@ -7208,7 +7225,7 @@
   function petOf(u) { return u && u.side === "pc" && u.pet && alive(u) ? u.pet : null; }
   function pets() { return G.units.filter(petOf); }
   function petAt(u, t) { return !!petOf(u) && !!t && u.pet.c === t.pos; }
-  function petZones(u) { return petOf(u) ? ZS().filter(function (z) { return dist(u.pet.c, z.i) === 1; }).map(function (z) { return z.i; }) : []; }
+  function petZones(u) { return petOf(u) ? ZS().filter(function (z) { var d = dist(u.pet.c, z.i); return d === 1 || d === 2; }).map(function (z) { return z.i; }) : []; }
   var NOPET = "your beast isn't at Close to it";
   // what the beast does itself: worked out from where it stands, not from where the Hunter does
   async function petStrike(u, t, run) { G.petHit = { by: u.id, t: t.id }; try { return await run(); } finally { G.petHit = null; } }
@@ -7907,7 +7924,7 @@
     // ---- White Hand
     { id: "Blink Strike", group: "abil", wager: true, show: function (u) { return inLoadout(u, "Blink Strike"); },
       avail: function (u, t) { return first(foeTarget(t), needAct(), strikeSlot(), usedName("Blink Strike"), band(u, t) <= 3 ? "" : "beyond Long", canMove(u, true), wagerOk(u, t)); },
-      run: async function (u, t, o) { T().struck = true; T().used["Blink Strike"] = true; T().acts--; var fromB = { c: u.pos, r: rowOf(u) }; setCell(u, t.pos, rowOf(t)); log("pc", nm(u) + " blinks to Close with " + nm(t) + "."); await doHeroStrike(u, t, o.wager, { label: "Blink Strike" }); } },
+      run: async function (u, t, o) { T().struck = true; T().used["Blink Strike"] = true; T().acts--; var fromB = { c: u.pos, r: rowOf(u) }; setCell(u, t.pos, rowOf(t)); log("pc", nm(u) + " blinks to Close with " + nm(t) + "."); await doHeroStrike(u, t, o.wager, { label: "Blink Strike", edge: Math.ceil(u.T / 2), spendWill: o.spendWill }); } },
     { id: "Slow Time", group: "abil", cost: 3, show: function (u) { return inLoadout(u, "Slow Time"); },
       avail: function (u, t) { return first(foeTarget(t), needAct(), pressSlot(), inReach(u, t, Math.max(reachOf(u), 1)) ? "" : "beyond Short", u.F >= 3 ? "" : "needs 3 Flame"); },
       run: async function (u, t) {
@@ -7916,11 +7933,12 @@
         var r = await press(u, t, { label: "Slow Time" });
         if (r.hit) T().pressHits++;
         if (!alive(t)) return;
-        setStatus(t, "Dazed", 1, u); t.intReady = false; log("pc", "Time thickens around " + nm(t) + ": Dazed, and no interrupts this round."); slowDown(t); conviction(u);
+        var slow = firstSt(u, t, "Slow Time", ["Dazed"]).length; if (slow) setStatus(t, "Dazed", 1, u);
+        t.intReady = false; log("pc", "Time thickens around " + nm(t) + ": " + (slow ? "Dazed, and " : "") + "no interrupts this round."); slowDown(t); conviction(u);
       } },
     { id: "Space Cut", group: "abil", wager: true, show: function (u) { return inLoadout(u, "Space Cut"); },
       avail: function (u, t) { return first(foeTarget(t), needAct(), strikeSlot(), band(u, t) <= 2 ? "" : "beyond Medium", wagerOk(u, t)); },
-      run: async function (u, t, o) { T().struck = true; T().acts--; await doHeroStrike(u, t, o.wager, { label: "Space Cut", ignoreArmor: true, ignCover: true }); } },
+      run: async function (u, t, o) { T().struck = true; T().acts--; await doHeroStrike(u, t, o.wager, { label: "Space Cut", ignoreArmor: true, ignCover: true, edge: Math.ceil(u.T / 2), spendWill: o.spendWill }); } },
     { id: "Haste", group: "free", cost: 1, show: function (u) { return inLoadout(u, "Haste"); },
       avail: function (u) { return first(u.once.haste ? "once a fight" : "", S(u, "Stunned") ? "Stunned" : "", u.F >= 1 ? "" : "needs 1 Flame"); },
       run: async function (u) { u.once.haste = true; u.F -= 1; gainHalo(u); haste(u, "Haste"); } },
@@ -9021,7 +9039,7 @@
     var x = { label: name, art: !!at.art, gen: name };
     if (at.edge) x.edge = at.edge === "W" ? (o.spendWill ? spendWill(u) : 0) : gv(at.edge, u);
     if (at.willDecl) { if (o.spendWill) { spendWill(u); x.declared = true; x.softMiss = name; } }
-    else if (at.dmgWill || at.art && o.spendWill && !x.edge && !at.term) x.will = spendWill(u);
+    else if (at.dmgWill || (at.art || artist(u)) && o.spendWill && at.edge !== "W" && !at.term) x.will = spendWill(u);
     // Words of Power: a Word-Smith's Cut spells add the die by themselves, and it drops only to half
     if (u.disc === "Word-Smith" && (afx(name) || {}).verb === "Cut" && !x.will && !x.edge) { x.will = u.will || 0; u.will = Math.ceil((u.will || 0) / 2); }
     if (at.edgeFrom) { var ef = (at.edgeFrom === "Guard" ? u.guard : u.halo || 0) - u.edge; x.edge = (x.edge || 0) + (at.edgeMax ? Math.max(0, ef) : ef); }
@@ -9509,18 +9527,32 @@
     log("pc", "The ground shakes under " + nm(t) + ": " + near.map(nm).join(", ") + " take" + (near.length > 1 ? "" : "s") + " " + n + " damage (Earthshaker).");
     near.forEach(function (f) { damage(f, n, a); });
   }
+  // Unstoppable: vigor once a turn, for a Rush, or for pushing or dropping a foe
+  function gatherWay(u) {
+    if (!u || !u.has || !u.has.Unstoppable || !alive(u) || u.wayOn === G.turnNo) return;
+    u.wayOn = G.turnNo;
+    var had = u.vig || 0;
+    u.vig = Math.max(had, Math.min(u.vigmax || 0, had + 3 * u.T));
+    if (u.vig > had) log("pc", nm(u) + " gains " + (u.vig - had) + " vigor (Unstoppable).");
+  }
   // would a push of n bands land t in a hazard (or, with foe, against another foe)?
   function throwPays(a, t, n, foe) {
     var c = awayCell(t, a, true);
     return !!c && (!!feat(c.c, c.r, "hazard", t) || !!foe && G.units.some(function (x) { return x !== t && x.side === t.side && alive(x) && x.pos === c.c; }));
   }
   async function rushEnds(u, t, passed) {
+    gatherWay(u);
     if (!alive(u) || band(u, t) > 0 && !(passed || []).length) return;
     var tr = u.gp && u.gp.length ? gmatch(u, "trample", null, null, {})[0] : null;
     if (tr) {
       var hit = enemies(u).filter(function (f) { return f !== t && alive(f) && (band(f, u) === 0 || (passed || []).indexOf(f) >= 0); }), n = gv(tr.n, u) * (tr.mult || 1);
-      if (hit.length) log("pc", nm(u) + " runs over " + hit.map(nm).join(", ") + ": " + n + " damage (Trample).");
-      hit.forEach(function (f) { damage(f, n, u); if (tr.prone && alive(f)) setStatus(f, "Prone", 1, u); });
+      if (hit.length) log("pc", nm(u) + " runs over " + hit.map(nm).join(", ") + (n ? ": " + n + " damage" : "") + " (Trample).");
+      hit.forEach(function (f) { if (n) damage(f, n, u); if (tr.prone && alive(f)) setStatus(f, "Prone", 1, u); });
+      for (var i = 0; tr.push && i < hit.length; i++) {
+        var h = hit[i];
+        if (!alive(h) || !alive(u) || S(h, "Immobile") || gpushImmune(h, u)) continue;
+        if (u.ctrl === "me" && asks() ? await askModal(u, "Trample", "Push " + h.name + " one band?", [{ label: "Push", text: "Away from you", v: 1 }, { label: "Don't push", text: "It stays where it is", v: 0 }]) : throwPays(u, h, 1)) await gPush(h, u, 1);
+      }
     }
     if (u.has && u.has.Unstoppable && alive(t) && band(u, t) === 0 && !S(t, "Immobile") && !gpushImmune(t, u)) {
       var go = u.ctrl === "me" && asks() ? await askModal(u, "Unstoppable", "Push " + t.name + " one band?", [{ label: "Push", text: "Away from you", v: 1 }, { label: "Don't push", text: "It stays at Close", v: 0 }]) : throwPays(u, t, 1);
@@ -10612,8 +10644,9 @@
       noteAttack(u, f, "gambit");
       log("roll", nm(u) + "'s " + esc(name) + " against " + nm(f) + ": " + r.txt + " — " + (r.hit ? "<b>it's caught</b>" : "it keeps its footing") + ".");
       if (!r.hit) return;
-      fx2.roll.forEach(function (st) { setStatus(f, st, 1, u); });
-      var on = fx2.roll.filter(function (st) { return S(f, st); });
+      var caught = fx2.roll.concat(firstSt(u, f, name, fx2.rollFirst));
+      caught.forEach(function (st) { setStatus(f, st, 1, u); });
+      var on = caught.filter(function (st) { return S(f, st); });
       if (on.length) log("pc", nm(f) + " is " + on.join(" and ") + " (" + esc(name) + ").");
     });
     return pl;
@@ -10986,8 +11019,17 @@
   // Half-Step: after your own Press, and after your Strike with Two Steps
   function halfStep(u, kind) { if (u.has && u.has["Half-Step"] && (kind === "press" || kind === "strike" && u.has["Two Steps"]) && alive(u) && G.turn && G.turn.u === u) T().halfStep = 1; }
 
+  // the four Art Disciplines can spend the Will die on any Strike (a Word-Smith's Cut spells add it by themselves)
+  function artist(u) { return !!u && ["White Hand", "Red Hand", "Word-Smith", "The Refined"].indexOf(u.disc) >= 0; }
+  function willOn(u, a) {
+    if (!u.will || a.will) return !!u.will;
+    var at = a.gen ? gatk(u, a.gname) : {};
+    return artist(u) && a.wager === true && !a.crew && (a.gen ? at.kind === "strike" && !at.dmgWill && !at.term && !at.edgeFrom && (afx(a.gname) || {}).verb !== "Cut" : ["Strike", "Blink Strike", "Space Cut"].indexOf(a.id) >= 0);
+  }
+
   async function doHeroStrike(u, t, w, o) {
     o = o || {};
+    if (o.spendWill && !o.will && !o.gen && u.will && artist(u)) o.will = spendWill(u);
     if (u.tpl === "angel" && o.holy) { u.once.holy = true; o.ignoreArmor = true; log("pc", nm(u) + "'s Strike burns with holy fire: it ignores Armor."); }
     if (o.ignoreGuard) { o.ignoreScale = true; if (u.clanFirst && S(u, "Concealed")) u.clanFirst = false; }
     // House-Sized Boulder: what you throw catches everyone around the target
@@ -11078,9 +11120,8 @@
   // dueled() notes the attack and duelDue() pays it out once the attack is over. It's no Strike, so nothing is asked
   function dueled(a, t) {
     if (challenged(t, a)) (G.rips = G.rips || []).push({ by: t.id, id: a.id });
-    if (a.side === "foe" && a.guilty && !a.justGuilty && t.has && t.has.Tenets) (G.bashes = G.bashes || []).push({ by: t.id, id: a.id });
   }
-  // Shield of the Law: once a round, from Halo 3, a foe at Close that was Guilty already and attacks them, hit or miss, is Pressed for free
+  // Shield of the Law: once a round, from Halo 3, a foe at Close that was Guilty already, attacks them and misses is Pressed for free
   async function lawBash(u, f) {
     if (!alive(u) || !alive(f) || u.vanishTill || f.vanishTill || !haloLit(u, 3) || !u.roundFlags || u.roundFlags.lawBash || S(u, "Stunned") || band(u, f) > 0) return;
     u.roundFlags.lawBash = 1;
@@ -11458,8 +11499,8 @@
       if (u.tpl === "cutter" && !T().pressed && !T().struck && await aiDo(u, "Draw and Cut", t, { wager: Math.min(u.F + 3, u.T + 2) })) continue;
       if (u.tpl === "white") {
         if (!T().struck && u.F > g && band(u, t) <= 2 && await aiDo(u, "Haste", t)) continue;
-        if (!T().struck && u.F >= g && band(u, t) > 1 && await aiDo(u, "Blink Strike", t, { wager: u.F })) continue;
-        if (!T().struck && u.F >= g && t.armor + coverBonus(t, u) > 0 && await aiDo(u, "Space Cut", t, { wager: u.F })) continue;
+        if (!T().struck && u.F >= g && band(u, t) > 1 && await aiDo(u, "Blink Strike", t, { wager: u.F, spendWill: u.will >= 3 })) continue;
+        if (!T().struck && u.F >= g && t.armor + coverBonus(t, u) > 0 && await aiDo(u, "Space Cut", t, { wager: u.F, spendWill: u.will >= 3 })) continue;
         if (!T().struck && u.F >= g && await aiDo(u, "Distance Cut", t, { wager: u.F, spendWill: u.will >= 3 })) continue;
       }
       if (band(u, t) > (hid(t) ? 0 : walkUp ? r : reachOf(u)) && !(u.tpl === "white" && band(u, t) <= 2 && !hid(t))) {
@@ -11492,7 +11533,7 @@
       if (!T().struck && u.tpl === "angel" && t.guilty && u.F >= g && await aiDo(u, "Judgment", t, { wager: u.F })) continue;
       if (!T().struck && !waits && u.F >= Math.max(1, g) && !TEST.turtle) {
         var x = strikeExtras(u, t);
-        if (await aiDo(u, "Strike", t, { wager: u.F, holy: u.tpl === "angel" && !u.once.holy && t.armor > 0 })) continue;
+        if (await aiDo(u, "Strike", t, { wager: u.F, spendWill: u.will >= 3, holy: u.tpl === "angel" && !u.once.holy && t.armor > 0 })) continue;
         if (x.ignoreGuard && await aiDo(u, "Strike", t, { wager: Math.max(1, u.F) })) continue;
       }
       // drive a foe into a trap or a hazard when the Flame won't make a Strike
@@ -14216,11 +14257,11 @@
     if (p.wager !== undefined) {
       var wr = wagerRange(u, a, t), min = wr.min, max = wr.max, hands = wr.hands, gat = wr.gat;
       p.wager = clamp(p.wager, min, max);
-      if (a.will && u.will) out += '<label class="kp-chk"><input type="checkbox" data-opt="spendWill" ' + (p.spendWill ? "checked" : "") + "> Spend Will die (" + (a.wtext || "+" + u.will + " damage") + ")</label>";
+      if (willOn(u, a)) out += '<label class="kp-chk"><input type="checkbox" data-opt="spendWill" ' + (p.spendWill ? "checked" : "") + "> Spend Will die (" + (a.wtext || "+" + u.will + " damage") + ")</label>";
       if (u.tpl === "angel" && !u.once.holy && (p.id === "Strike" || p.id === "Judgment")) out += '<label class="kp-chk"><input type="checkbox" data-opt="holy" ' + (p.holy ? "checked" : "") + "> Holy Fire (once a fight: ignore Armor)</label>";
       // the amount is set here, and a tap on a lit foe attacks with it
       var capText = [a.cap && a.cap(u) < u.F ? "cap " + a.cap(u) : "", wr.far ? "and " + wr.far + " more for the distance" : "", wr.cost ? "and " + wr.cost + " more for " + esc(a.label) : ""].filter(Boolean).join(", ");
-      var rows = wagerChoices(u, t, min, max, { far: wr.far + wr.cost, hands: hands, will: a.will && p.spendWill && !a.wtext ? u.will : 0, slash: p.id === "Signature" && u.sig === "Final Slash", paid: p.id === "Signature" && u.sig === "Paid in Blood", judge: p.id === "Judgment", ignoreArmor: (p.holy && u.tpl === "angel") || !!(gat && gat.pierce === "all"), gen: gat });
+      var rows = wagerChoices(u, t, min, max, { far: wr.far + wr.cost, hands: hands, will: willOn(u, a) && p.spendWill && !a.wtext ? u.will : 0, slash: p.id === "Signature" && u.sig === "Final Slash", paid: p.id === "Signature" && u.sig === "Paid in Blood", judge: p.id === "Judgment", ignoreArmor: (p.holy && u.tpl === "angel") || !!(gat && gat.pierce === "all"), gen: gat });
       var now = rows.filter(function (c) { return c.v === p.wager; })[0] || rows[0];
       out += '<div class="kp-wcard"><p>' + wagerIntro(u, t, min, max, capText, "", true) + '</p><div class="kp-wset" role="group" aria-label="Flame to wager">' + rows.map(function (c) {
         return '<button type="button" class="kp-btn' + (c === now ? " kp-on" : "") + '" data-wset="' + c.v + '" aria-pressed="' + (c === now) + '" aria-label="' + esc(c.label) + '"><b>' + c.v + "</b><small>" + (c.v === u.F && c.v > 0 ? "all in" : c.lo === c.hi ? c.hi : c.lo + "–" + c.hi) + "</small></button>";
@@ -14228,7 +14269,7 @@
       out += '<div class="kp-row"><button type="button" class="kp-btn' + (targets(a, u) ? "" : " kp-main") + '" data-go="1">Use on ' + esc(t.name) + '</button><button type="button" class="kp-btn" data-cancel="1">Back</button></div></div>';
       return out;
     }
-    if (a.will && u.will) out += '<label class="kp-chk"><input type="checkbox" data-opt="spendWill" ' + (p.spendWill ? "checked" : "") + "> Spend Will die (" + (a.wtext || "+" + u.will + " damage") + ")</label>";
+    if (willOn(u, a)) out += '<label class="kp-chk"><input type="checkbox" data-opt="spendWill" ' + (p.spendWill ? "checked" : "") + "> Spend Will die (" + (a.wtext || "+" + u.will + " damage") + ")</label>";
     if (u.tpl === "angel" && !u.once.holy && (p.id === "Strike" || p.id === "Judgment")) out += '<label class="kp-chk"><input type="checkbox" data-opt="holy" ' + (p.holy ? "checked" : "") + "> Holy Fire (once a fight: ignore Armor)</label>";
     if (a.picker === "ally" || a.picker === "downed" || a.picker === "gally") {
       var list = alliesFor(a, u);

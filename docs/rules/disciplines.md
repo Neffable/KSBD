@@ -85,7 +85,7 @@ A front-line brawler who grows stronger as they bleed.
 A judge in armour who holds their ground and punishes whoever breaks the law.
 
 - **Core trait, *Tenets***: A foe that attacks you or an ally at Close to you becomes **Guilty** for the rest of the fight. After that attack, Guilty foes deal less damage to you, equal to half your Tier, rounded up.
-- **Halo active, *Shield of the Law***: Once a round, when a Guilty foe at Close attacks you, hit or miss, you Press it for free.
+- **Halo active, *Shield of the Law***: Once a round, when a Guilty foe at Close attacks you and misses, you Press it for free.
 - **Signature, *Pillar of Basalt*** · Action: Until your next turn, Strikes against you deal half damage, before *Tenets*. Each foe that Strikes you or an ally at Close to you takes your Tier in damage.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
@@ -103,7 +103,7 @@ A judge in armour who holds their ground and punishes whoever breaks the law.
 
 A charger who rushes, collides and smashes foes into the scenery.
 
-- **Core trait, *Unstoppable***: Your Rush moves two bands, and you can push a foe you Rush into one band. When you drop a foe, gain vigor equal to three times your Tier.
+- **Core trait, *Unstoppable***: Your Rush moves two bands, and you can push a foe you Rush into one band. Once a turn, when you Rush, or push or drop a foe, gain vigor equal to three times your Tier.
 - **Halo active, *Earthshaker***: Once a turn, when your Strike hits a foe or you push one, every other foe at Close to it takes half your Tier in damage, rounded up.
 - **Signature, *Through the Wall*** · Strike: Charge in a line out to Long: every foe in the line takes Strike damage at your full Flame and is pushed aside, Prone.
 
@@ -111,12 +111,12 @@ A charger who rushes, collides and smashes foes into the scenery.
 | --- | --- | --- | --- | --- | --- |
 | **Collide** | Active · Press | Make a Press, then push that foe one band and go with it. If it hits a creature or hazard, both take damage equal to your damage bonus. | Push the foe two bands | The Press lowers Guard by 1 more | The first time you Collide with each foe in a fight, it's also Dazed |
 | **Battering Ram** | Passive | You ignore difficult features and break cover by moving through it. Foes at Close to a feature you break take your Tier in damage. | Allies who move with you also ignore difficult features | Those foes are also pushed one band | You can also break high ground by moving through it |
-| **Trample** | Passive | When you Rush, each foe you pass and each other foe you end at Close to takes half your Tier in damage, rounded up. | Those foes are also knocked Prone | Your Rush doesn't make you Overextended | Each foe takes twice that damage instead |
+| **Trample** | Passive | When you Rush, you can push each foe you pass, and each other foe you end at Close to, one band. | Those foes are also knocked Prone | Your Rush doesn't make you Overextended | Those foes also take your Tier in damage |
 | **Rolling Thunder** | Passive | If you moved two or more bands on your turn, you have +2 Armor until your next turn. | You also can't be pushed or pulled | Moving one band is enough to trigger it | The +2 Armor becomes +3 |
 | **Grab and Throw** | Passive | Once a turn, when your Strike hits a foe at Close, you can throw it two bands; into a hazard, double damage. | You can throw it into another foe: both take damage equal to your damage bonus | The foe also lands Prone | Throw it three bands |
 | **Momentum** | Passive | Strikes after moving two or more bands get +2 damage. | The bonus is +3 damage instead, or your Tier if that's higher | Those Strikes also get +1 to hit | Moving one band is enough to trigger it |
 | **Brace** | Interrupt (1 Flame) | When a foe Rushes you, pushes you or moves to Close with you, it's pushed back one band instead. | The attacker also takes damage equal to your damage bonus | Brace costs no Flame | The attacker is also knocked Prone |
-| **Wrecking Ball** | Active · Strike (3 Flame) | A Strike against every foe at Close to you (Sweep). Your wager must meet each target's Guard. Each foe hit is pushed one band. | They're pushed two bands instead | Choose one foe hit: it takes extra damage equal to your Tier | The area becomes a Burst around any foe at Close |
+| **Wrecking Ball** | Active · Strike (4 Flame) | A Strike against every foe at Close to you (Sweep). Your wager must meet each target's Guard. Each foe hit is pushed one band. | They're pushed two bands instead | Choose one foe hit: it takes extra damage equal to your Tier | The area becomes a Burst around any foe at Close |
 
 ### The Boss
 
@@ -204,7 +204,7 @@ A counter-fighter.
 
 A trapper who hunts with a beast.
 
-- **Core trait, *Your Beast***: Your beast has its own place on the map, and no HP. Once a turn, it can move one band for free. *Beast Press* (action, once a turn): your beast Presses a foe at Close to it. *Beast Strike* (action, once a turn): your beast Strikes a foe at Close to it, and you can't wager more than your Tier + 2.
+- **Core trait, *Your Beast***: Your beast has its own place on the map, and no HP. Once a turn, it can move two bands for free. *Beast Press* (action, once a turn): your beast Presses a foe at Close to it. *Beast Strike* (action, once a turn): your beast Strikes a foe at Close to it, and you can't wager more than your Tier + 2.
 - **Halo active, *Who Hunts Who?***: Foes at Close to your beast take a curse on Strikes against you.
 - **Signature, *Nowhere Left*** · Action: Until the end of your next turn, one foe at Close to your beast is Immobile and can't use interrupts.
 
@@ -277,7 +277,7 @@ An unarmed street fighter who mocks, drinks and fights with anything to hand.
 | **Street Friends** | Passive | Outside combat, the poor of any city help you, at a price to someone powerful. | Once a session they hide you | They bring you news | Once a story, they riot on your word |
 | **Drunken Stagger** | Interrupt (1 Flame) | When attacked, move one band; it takes a curse. | Drunken Stagger costs no Flame | Move two bands | Once a fight, the attack misses outright |
 | **Bottle to the Head** | Active · Press | Press and break an improvised weapon. The first time you do this to each foe in a fight, it's Dazed. | A hit gives 1 more Flame | You can throw it at a foe within Short | It's Stunned instead of Dazed |
-| **Iron Body** | Passive | +1 Armor while unarmoured. | +2 Armor instead | You also gain +2 HP per Tier | You also can't be Weakened |
+| **Iron Body** | Passive | +1 Armor while unarmoured. +1 HP per Tier. | +2 Armor instead | You also gain +2 HP per Tier | You also can't be Weakened |
 | **Hundred Fists** | Active · Press | Make three Presses against foes at Close, no more than two of them against the same foe. | Make four Presses | Your next Strike this turn gets +1 to hit | Then make a Strike as part of the same action |
 | **Humble** | Passive | Foes of a higher Tier underestimate you: your first Strike against each counts as against an Exposed foe. | That first Strike also adds your Tier to damage | The effect lasts until you've hit that foe with two Strikes | It applies to every Strike until that foe is bloodied |
 | **Raining Wine** | Active · Free (2 Flame) | Once a fight, spit burning wine: Burst at Short, your Tier in damage, all Blinded. | It deals twice your Tier | Allies in the area aren't hurt or Blinded | You can centre the Burst within Medium |
@@ -306,7 +306,7 @@ A teacher who learns a foe as they fight it, and turns its blows aside.
 
 **Plays like:** Bend the world with a Will die that grows every turn.
 
-**Will die** (a d6): It starts at 1, rises by 1 at the start of each of your turns (max 6), and is spent to empower spells. Spending it drops it back to 1. *Your Discipline adds a rider.*
+**Will die** (a d6): It starts at 1, rises by 1 at the start of each of your turns (max 6), and is spent to empower spells and Strikes: when you Strike, you can spend it to add it to the damage. Spending it drops it back to 1. *Your Discipline adds a rider.*
 
 Each Art Discipline is tied to one colour of the Art. Red-White, the Art that works on other beings' bodies and minds, splits into a loud force caster and a quiet mind caster.
 
@@ -330,20 +330,20 @@ Each Art Discipline is tied to one colour of the Art. Red-White, the Art that wo
 *White (Division).* The self, space and time: speed, teleporting, perception.
 
 - **Will rider**: Spending your Will die on a White spell also moves you one band.
-- **Core trait, *Imperceptible Speed***: Once a round, after anyone else acts, you can move one band, ignoring Withdraw.
+- **Core trait, *Imperceptible Speed***: You have +1 Defense. Once a round, after anyone else acts, you can move one band, ignoring Withdraw.
 - *Fold Space*: your free move can be a teleport, up to Medium.
-- **Halo active, *Shade Left Behind***: You leave shades of yourself behind. The first attack against you each round takes a curse.
+- **Halo active, *Shade Left Behind***: You leave shades of yourself behind. The first two attacks against you each round take a curse.
 - **Signature, *Cut the Moment*** · Action: Take a full extra turn immediately after this one.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
 | **Divination** | Passive | At the start of a fight, ask the GM which foe is most dangerous and which is weakest. | You also learn one ability of each of those foes | Allies get +1 boon on their first attack | Ask any question once a fight |
-| **Blink Strike** | Active · Strike | Teleport to Close with a foe within Long and Strike it. | The Strike adds your Will die to damage | Afterwards, teleport back to where you started | It never counts as Withdrawing, and foes can't use interrupts against it |
-| **Slow Time** | Active · Press (3 Flame) | Make a Press. The target is also Dazed and can't use interrupts, and it acts last next round. | Slow Time reaches Long | Slow Time costs 2 Flame | It affects two targets |
+| **Blink Strike** | Active · Strike | Teleport to Close with a foe within Long and Strike it. It deals half your Tier more damage, rounded up. | The Strike gets +1 boon | Afterwards, teleport back to where you started | It never counts as Withdrawing, and foes can't use interrupts against it |
+| **Slow Time** | Active · Press (3 Flame) | Make a Press. The target can't use interrupts, and it acts last next round. The first time you do this to each foe in a fight, it's also Dazed. | Slow Time reaches Long | Slow Time costs 2 Flame | It affects two targets |
 | **Haste** | Active · Free (1 Flame) | Once a fight, take one extra action this turn. It can be a second Press or Strike. | An ally within Short can take one action too | Haste costs no Flame | Use it twice a fight, once a turn |
 | **Fold Away** | Interrupt (2 Flame) | When you or an ally within Short is attacked, teleport that person one band. If that takes them out of its reach, the attack misses; if not, it takes a curse. | Teleport them two bands | It works on allies within Long | It costs 1 Flame |
 | **Second Sight** | Passive | You see through illusions, and through walls up to Short, and you see invisible and Concealed creatures. | You see through walls up to Medium | You see blows coming: the first attack against you each round takes a curse | You can't be surprised |
-| **Space Cut** | Active · Strike | A Strike that divides space: it ignores Armor and cover, reaching Medium. | It reaches Long | It adds your Will die to damage | It hits every foe at Close to you as a Sweep |
+| **Space Cut** | Active · Strike | A Strike that divides space: it ignores Armor and cover, reaching Medium. It deals half your Tier more damage, rounded up. | It reaches Long | It deals +2 damage | It hits every foe at Close to you as a Sweep |
 | **Pocket of Now** | Active · Action (4 Flame) | Once a fight, a Burst area at Short where time stops for foes: they're Stunned until your next turn (clash of wills to resist). | You can centre the Burst within Medium | Allies inside it each take one action right away | It covers a Field area |
 
 ### Red Hand
@@ -358,14 +358,14 @@ Each Art Discipline is tied to one colour of the Art. Red-White, the Art that wo
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
-| **Paper Soldiers** | Active · Action (3 Flame) | Once a fight, summon up to two paper soldiers. They act on your turn, take one hit each, and between them make one Press (its Flame is yours). | Summon up to three | They can Strike, wagering your Flame | Five, or one elite paper knight |
-| **Stone Fist** | Active · Strike | A Strike from the ground: reaches Medium, +Will die damage. It deals half your Tier more damage, rounded up. | It reaches Long | On a hit the target is also Immobile | It hits as a Burst |
+| **Paper Soldiers** | Active · Action (2 Flame) | Once a fight, summon up to two paper soldiers. They act on your turn, take one hit each, and between them make one Press (its Flame is yours). | Summon up to three | They can Strike, wagering your Flame | Five, or one elite paper knight |
+| **Stone Fist** | Active · Strike | A Strike from the ground that reaches Medium. It deals half your Tier more damage, rounded up. | It reaches Long | When it hits, you can spend 1 Flame to make the target Immobile | It hits as a Burst |
 | **Melt Armour** | Active · Press (3 Flame) | Make a Press. The target's Armor is 0 until your next turn. | The Armor stays at 0 for the fight | Melt Armour costs 2 Flame | The target is also Vulnerable |
 | **Wall** | Active · Action | Raise cover at a band within Medium that blocks movement through it. | Raise two walls | A wall can take one hit meant for an ally behind it | Topple a wall onto its band: Strike damage to every foe there |
 | **Shape Weapon** | Passive | Shape any metal into a weapon: +1 damage for you or an ally. | +2 damage instead | Arm two allies at once | It ignores 1 Armor, and returns to you when thrown |
-| **Turn to Salt** | Active · Press (3 Flame) | Make a Press. The target is also Immobile and Weakened. | Turn to Salt costs 2 Flame | It reaches Long | The target is also Stunned, once a fight for each foe |
+| **Turn to Salt** | Active · Press (3 Flame) | Make a Press. The target is also Immobile. The first time you do this to each foe in a fight, it's also Weakened. | Turn to Salt costs 2 Flame | It reaches Long | The target is also Stunned, once a fight for each foe |
 | **Mend Matter** | Passive | Out of combat, repair or reshape any object you can touch. | Make simple tools from the materials around you | Repair or reshape a whole building | Reshape a whole street |
-| **Quicksand** | Active · Action | Make a band within Medium difficult and a hazard. Roll once against the Defense of every foe there: those you beat are Prone. | Affect two bands | Foes you beat are also Immobile | It covers a Field area |
+| **Quicksand** | Active · Action | Make a band within Medium difficult and a hazard. Roll once against the Defense of every foe there: those you beat are Prone. | Affect two bands | The first time you beat each foe in a fight, it's also Immobile | It covers a Field area |
 
 ### Word-Smith
 
@@ -383,7 +383,7 @@ Each Art Discipline is tied to one colour of the Art. Red-White, the Art that wo
 | **BREAK** | Active · Press | Make a Press. It also destroys a weapon, armour piece or feature. Breaking armour lowers the target's Armor by 1 for the fight; breaking a weapon lowers its damage bonus by 1 for the fight, once for each foe. | Breaking armour lowers its Armor by 2 instead | BREAK reaches Long | Breaks a summon or construct outright |
 | **SILENCE** | Gambit (3 Flame) | The target is Sealed. | SILENCE costs 2 Flame | It hits as a Burst | The target stays Sealed for the fight, but a Legend shakes it off after one round |
 | **Shout Down** | Interrupt | Cancel a foe's Art power, Word or Signature with a clash of wills (you add your Will die). | Add 2 to your total in the clash | If you win, turn the power back on its user | Against lower-Tier foes it works without a clash |
-| **BURN** | Active · Strike (2 Flame) | A Word in a Burst area at Short: a Strike with one roll against every foe there. Each foe it hits takes the full damage and is Poisoned (burning). | You can centre the Burst within Medium | It adds your Will die to damage | It hits as a Wave |
+| **BURN** | Active · Strike (2 Flame) | A Word in a Burst area at Short: a Strike with one roll against every foe there. Each foe it hits takes the full damage and is Poisoned (burning). | You can centre the Burst within Medium | BURN costs 1 Flame | It hits as a Wave |
 | **Command Presence** | Passive | +1 boon on clashes of wills. | +2 boons instead | Out of combat, people obey simple commands | Lesser beings must obey |
 | **Hoarse** | Passive | You can cast even while Sealed or gagged. | Your Words get +1 boon while you're bloodied | Start each fight with your Will die at 3 | Once a fight, a Word that uses your Will die doesn't lower it |
 
@@ -394,7 +394,7 @@ Each Art Discipline is tied to one colour of the Art. Red-White, the Art that wo
 - **Will rider**: Spending your Will die on a Red-White spell also gives a foe Hatred of another creature.
 - **Core trait, *Platinum Silk***: Fine clothing gives Armor 1 and works as a weapon that reaches Short. In shabby clothes you take a curse on everything.
 - *Exquisite*: Feint costs you 1 less Flame.
-- **Halo active, *Writhing Shadow***: Anyone who strikes one of your illusions is Dazed.
+- **Halo active, *Writhing Shadow***: The first time each foe in a fight strikes one of your illusions, it's Dazed.
 - **Signature, *House of Smoke*** · Action: For one round, rearrange every feature at Short or closer as an illusion, and every foe there is Pacified. At the end of the round, as many changes as your Will die shows become real.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
@@ -406,7 +406,7 @@ Each Art Discipline is tied to one colour of the Art. Red-White, the Art that wo
 | **Mirage** | Active · Action | Hide yourself or an ally: Concealed until the hidden one attacks. | Hide two people | Anyone you hide also gains +1 Defense | Anyone you hide stays Concealed after their first attack |
 | **Whisper Doubt** | Active · Press (1 Flame) | Make a Press. The target also loses 2 Flame and its interrupt. | The target loses 3 Flame instead | It reaches Long | Its Strikes can't be Declared for the rest of the fight |
 | **Contract** | Active · Free | Once a fight for each foe, name one thing it must not do on its next turn, such as attack a certain ally. If it does, it becomes Exposed and owes you Debt. | Name two things | It lasts for the foe's next two turns | It's also Stunned on breaking it |
-| **Lovely Lie** | Interrupt (1 Flame) | When a foe attacks you or an ally within Short, it attacks an illusion instead: the attack misses. | The attacker is also Dazed | It protects allies within Medium | Once a fight, it costs no Flame and doesn't use your interrupt |
+| **Lovely Lie** | Interrupt (1 Flame) | When a foe attacks you or an ally at Close to you, it attacks an illusion instead: the attack misses. | The attacker is also Dazed | It protects allies within Short | Once a fight, it costs no Flame and doesn't use your interrupt |
 
 ## The Fated: a Nature anyone can take
 

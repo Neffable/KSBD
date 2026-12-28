@@ -118,6 +118,19 @@ FIELD = (-1, 4)  # with foe_range: the bands there are, the party starting at 0 
 
 # Experiments for the second Discipline pass (disciplines.py); TUNE_ENV lets a run set them.
 TUNE = dict(
+    # leveling all sixteen without trees (28 December 2026)
+    rescue='any',              # policy: 'any' character with a fallen ally within Short brings them back (before: 'breath', only the Breath Path and the Wall of Throne did, from any distance)
+    fist_burst=3,              # policy: Stone Fist's mastery hits a Burst with this many foes in it (before: 2, though each takes half)
+    art_will='strike',         # the Will die can add its damage to any Strike of an Art character (before: '', only where an ability says so)
+    white_def=1,               # Imperceptible Speed: Defense it gives (before: 0)
+    white_shades=2,            # Shade Left Behind: how many attacks a round it curses (before: 1)
+    cut_tier='half',           # Blink Strike and Space Cut deal half the Tier more, rounded up ('full': the Tier; before: '')
+    cut_talents=True,          # Blink Strike A: +1 boon; Space Cut B: 2 more damage (before: False, the Will die, which every Strike can have now)
+    writhe='once',             # Writhing Shadow Dazes each foe once a fight (before: 'always')
+    slow_daze='once',          # Slow Time the same
+    salt_weak='once',          # and Turn to Salt's Weakened
+    way_vigor=3,               # Unstoppable: once a turn, when the Juggernaut Rushes, or pushes or drops a foe, it gains this many times its Tier in vigor (before: 0, see unst_vigor)
+    body_hp=1,                 # Iron Body: HP it gives for each Tier (before: 0)
     # statuses that work once a fight on each foe, or cost Flame (28 December 2026); before: 'always', every time and free
     collide_daze='once',       # Collide's mastery Dazes
     edge_daze='once',          # the masteries of Mark the Throat and Trap Daze
@@ -139,13 +152,13 @@ TUNE = dict(
     art_rungs=False,           # the core traits' rung 2 and the Halo actives' rung 3 of the four Art Disciplines (before: True)
     art_binds='pressed',       # policy: a sorcerer Presses before it uses a gambit (before: 'any', which often spent the Flame its Strike needed)
     art_press=True,            # Turn to Salt, Melt Armour, Slow Time, Bend the Mind, Whisper Doubt and BREAK come with a Press (before: gambits, and an action for BREAK)
-    paper_cost=3,              # Flame Paper Soldiers costs, once a fight (before: 0, as often as you like)
+    paper_cost=2,              # Flame Paper Soldiers costs, once a fight (before: 3, and 0 before that, as often as you like)
     fist_half=True,            # Stone Fist adds half the Red Hand's Tier to its damage (before: False)
     burn_cost=2,               # Flame BURN costs on top of its wager (before: 0)
     lies_free=True,            # Double (1 Flame) and Contract are free (before: actions)
     shade='curse',             # Shade Left Behind: the first attack against the White Hand each round takes a curse (before: 'swap', which the fights never played)
     paper='one',               # paper soldiers make 'one' Press between them (before: 'each' Presses)
-    lovely_allies=True,        # Lovely Lie also covers allies within Short (before: only you, talent B)
+    lovely_allies='close',     # Lovely Lie also covers allies at Close (before: True, within Short; False, only you)
     challenge2=False,          # Challenge's rung 2: a new Challenge when the first foe falls (before: True, +2 to each)
     challenge_hit=0,           # what Challenge adds to hit against the challenged foe, next to its +1 Defense (before: 1)
     concealed_from=1,          # Concealed curses attacks from this many bands away: 1, Short (before: 2, Medium)
@@ -235,7 +248,7 @@ TUNE = dict(
     traps=True,                # the Hunter's trap abilities, and Go for the Throat, in place of Unseen Blade and Hunter's Patience (before: False)
     trap_dmg='none',           # a Hunter's trap only holds, and Talent A sets two at once (before: 'tier', twice their Tier, three times with Talent A; 'edge', their damage bonus)
     deadly=True,               # Deadly Trap, a trap that hurts, in place of Prepared Ground (before: False)
-    beast_move=1,              # how many bands the beast moves a turn (before: 2)
+    beast_move=2,              # how many bands the beast moves a turn (before: 1, and 2 before that)
     beast_press='action',      # a Beast Press costs an action, once a turn, apart from the Hunter's own (tried: 'free'; '': never)
     beast_cap=2,               # the most a Beast Strike can wager: Tier + this
     beast_first=True,          # policy: with Snarl, the beast's Press in place of the Hunter's own
@@ -280,12 +293,12 @@ TUNE = dict(
     unstoppable='push',        # Unstoppable: the longer Rush and its push (before: 'flame', and 1 Flame a round from a Rush or a collision)
     collide='press',           # Collide: a Press that pushes, and the Juggernaut goes along (before: 'action', a push for 1 Flame)
     grab='hit',                # Grab and Throw: once a turn, a Strike that hits at Close can throw the foe (before: 'gambit', for 3 Flame)
-    trample='rush',            # Trample: a Rush deals half the Tier, rounded up, to the other foes it reaches (before: 'action', never played)
+    trample='push',            # Trample: a Rush can push the other foes it reaches one band, which isn't played, and the mastery hurts them (before: 'rush', half the Tier, rounded up, in damage to each; 'action', never played)
     hide='move',               # Rolling Thunder: 2 Armor until its next turn once the Juggernaut has moved two bands (before: 'armor', Iron Hide and a flat 1)
     wreck_push=True,           # Wrecking Ball pushes every foe it hits one band, two with talent A (before: False, talent A pushed one and wasn't played)
     quake_dmg='half',          # Earthshaker deals half the Tier, rounded up (before: 'tier')
-    wreck_cost=3,              # Flame Wrecking Ball costs on top of its wager (before: 2, and 0 before that)
-    unst_vigor=3,              # Unstoppable: when the Juggernaut drops a foe, it gains this many times its Tier in vigor (before: 0)
+    wreck_cost=4,              # Flame Wrecking Ball costs on top of its wager (before: 3, then 2 and 0 before that)
+    unst_vigor=0,              # Unstoppable: when the Juggernaut drops a foe, it gains this many times its Tier in vigor, however often (before: 3)
     corona='all',              # Corona: Shared Flame reaches every ally within Short (before: 'flame', 1 Flame for each of them as their turn starts)
     wash='free',               # Vigor Wash: Free, for 2 Flame (before: 'action', no Flame)
     wine='free',               # Raining Wine: Free, once a fight, for 2 Flame (before: 'action', never played)
@@ -307,7 +320,7 @@ TUNE = dict(
     sun=4,                     # with halo='ally': Flame Sun Among Us gives every other ally (before: 0, everyone to 10 Flame, and 3 Halo for the others)
     wall='self',               # the Wall of Throne guards itself as well as allies (before: 'ally', every part that only works on allies)
     law_from='next',           # Tenets: the attack that makes a foe Guilty deals its full damage, and later ones less (before: 'first', that attack too)
-    law_shield='bash',         # Shield of the Law, from Halo 3: once a round, a Guilty foe at Close that attacks the Wall is Pressed for free (before: 'armor', 1 Armor)
+    law_shield='bashmiss',     # Shield of the Law, from Halo 3: once a round, a Guilty foe at Close that attacks the Wall and misses is Pressed for free (before: 'bash', hit or miss, and 'armor', 1 Armor)
     staff_on='self',           # Plant the Staff: for a Strike at the Wall itself, and the foe always takes damage; talent A covers allies (before: 'ally', allies too, and the damage was talent A)
     staff_hurt='T',            # what the foe takes: the Wall's Tier ('half': half of it, rounded up)
     arrest_cost=1,             # Arrest: Flame it takes after the Strike, and talent A Seals each foe once a fight (before: 0, free, and Sealed each time)
@@ -554,6 +567,8 @@ class U:
             d += 1  # Wasp school
         if TUNE['edge_halo3'] and self.disc == 'Shadeside Knife' and self.halo >= 3 and self.T >= 3 and self.S('Concealed'):
             d += 1  # Smokeless Dark, rung 3
+        if self.disc == 'White Hand':
+            d += int(TUNE['white_def'])
         return d
 
     post = None  # Oath of Service: what the Wall guards, an ally or a band
@@ -1479,6 +1494,13 @@ class Fight(foe_moves.Moves):
             return max(2, rh.T)
         return 2
 
+    def gather_way(self, a):
+        """Unstoppable: once a turn, a Rush or a push gives the Juggernaut vigor."""
+        if TUNE['way_vigor'] and a.once['way_t'] != self.turn_id:
+            a.once['way_t'] = self.turn_id
+            a.vig = max(a.vig, min(a.vigmax, a.vig + int(TUNE['way_vigor']) * a.T))
+            use(a, 'Unstoppable (moving)')
+
     def earthshaker(self, a, t):
         """Juggernaut's Halo active: every other foe at Close to t takes half a's Tier in damage, once a turn."""
         if TUNE['quake'] == 'turn':
@@ -1518,6 +1540,7 @@ class Fight(foe_moves.Moves):
                 break
         self.L(f'      {t.name} is pushed to band {t.pos}.')
         if a.disc == 'Juggernaut':
+            self.gather_way(a)
             if hit:
                 self.stampede(a, 'collision')
             if a.halo >= 3:  # Earthshaker
@@ -1660,6 +1683,8 @@ class Fight(foe_moves.Moves):
             return
         if t.kind == 'Legend' and s in ('Stunned',) and t.st.get('_stun_cleared'):
             pass
+        if dur == 1 and self.now is t:
+            dur = 2  # landed on its own turn: a status lasts to the end of its next one
         t.st[s] = max(t.st.get(s, 0), dur)
         if s == 'Exposed' and TUNE['exposed'] == 'round' and src is not None:
             t.open_by = (src, self.round, self.now is not src)
@@ -1824,6 +1849,8 @@ class Fight(foe_moves.Moves):
         a.after_drop = True
         if TUNE['palm'] and a.has('Healing Press'):
             a.mercy_up = True
+        if a.disc == 'Juggernaut' and TUNE['way_vigor'] and not TUNE['unst_vigor'] and (t.HP <= 0 if not t.mob else t.bodies <= 0):
+            self.gather_way(a)
         if a.disc == 'Juggernaut' and TUNE['unst_vigor'] and (t.HP <= 0 if not t.mob else t.bodies <= 0):  # Unstoppable (a routed mob got away)
             a.vig = max(a.vig, min(a.vigmax, a.vig + int(TUNE['unst_vigor']) * a.T))
             use(a, 'Unstoppable (vigor)')
@@ -2140,7 +2167,7 @@ class Fight(foe_moves.Moves):
                         self.gain_halo(w, 2)
                     return 0, False, w
             for w in self.pcs:
-                if not w.alive() or not w.has('Lovely Lie') or not (w is t or (TUNE['lovely_allies'] and band(w, t) <= 1)):
+                if not w.alive() or not w.has('Lovely Lie') or not (w is t or (TUNE['lovely_allies'] and band(w, t) <= (0 if TUNE['lovely_allies'] == 'close' else 1))):
                     continue
                 if (self.interrupt_free(w) or (w.has('Lovely Lie mastery') and w.once['ll_r'] != self.round)) \
                         and (big or t.HP < t.maxHP * 0.8):
@@ -2422,8 +2449,8 @@ class Fight(foe_moves.Moves):
                 and (abs(a.pos - a.turf_at) <= 1 if TUNE['iron_review'] else getattr(a, 'turf', False)):
             a.once['turf_r'] = self.round
             net += 1
-        if TUNE['shade'] == 'curse' and t.disc == 'White Hand' and t.halo >= 3 and a.side == 'foe' and t.once['shade_r'] != self.round:
-            t.once['shade_r'] = self.round
+        if TUNE['shade'] == 'curse' and t.disc == 'White Hand' and t.halo >= 3 and a.side == 'foe' and t.once['shade_r', self.round] < int(TUNE['white_shades']):
+            t.once['shade_r', self.round] += 1
             use(t, 'Shade Left Behind (Halo)')
             net -= 1
         if 'high' in self.features.get(a.pos, ()) and a.pos != t.pos and a.side == 'pc':
@@ -2670,6 +2697,10 @@ class Fight(foe_moves.Moves):
     def writhing(self, owner, a):
         """Writhing Shadow: whoever strikes one of the Refined's illusions is Dazed (and Pacified from rung 3)."""
         if owner.disc == 'The Refined' and owner.halo >= 3 and a.alive():
+            if TUNE['writhe'] == 'once':
+                if owner.once[('writhe', id(a))]:
+                    return
+                owner.once[('writhe', id(a))] = 1
             self.status(a, 'Dazed', src=owner)
             if owner.T >= 3 and TUNE['art_rungs']:
                 self.status(a, 'Pacified', src=owner)
@@ -2708,12 +2739,13 @@ class Fight(foe_moves.Moves):
         use(t, 'Shield of the Law (Halo)')
         had = t.F
         self.press(t, a, label='Shield of the Law')
-        if TUNE['law_shield'] != 'bash':
+        if TUNE['law_shield'] not in ('bash', 'bashmiss'):
             t.F = min(t.F, had + int(TUNE['law_shield'][4:]))
 
-    def riposte(self, t, a):
+    def riposte(self, t, a, missed=False):
         """Riposte, once a round: the challenged foe has attacked the Duellist, hit or miss, and is cut for it."""
-        self.law_bash(t, a)
+        if missed or TUNE['law_shield'] != 'bashmiss':
+            self.law_bash(t, a)
         if TUNE['riposte'] != 'always' or t.disc != 'Duellist' or t.halo < 3 or a is not getattr(t, 'challenged', None) \
                 or not a.alive() or not t.alive() or band(t, a) > t.reach or t.once['riposte_r'] == self.round:
             return
@@ -2726,7 +2758,7 @@ class Fight(foe_moves.Moves):
         self.opening(t, a, kind)
         parried = TUNE['edge_review'] and TUNE['duel'] in ('old', 'intent') and getattr(t, 'parrying', False)  # Parry and Riposte were one interrupt
         t.parrying = False
-        self.riposte(t, a)
+        self.riposte(t, a, missed=True)
         if TUNE['riposte'] != 'always' and t.disc == 'Duellist' and t.halo >= 3 and (a is getattr(t, 'challenged', None) or TUNE['riposte'] == 'old' and t.T >= 3) \
                 and (parried or TUNE['riposte'] == 'free' or self.interrupt_free(t)) and t.once['riposte_r'] != self.round and a.alive() and band(t, a) <= t.reach \
                 and (t.F >= self.guard_vs(t, a) or a.mob) and t.F >= 1:
@@ -3294,6 +3326,14 @@ class Fight(foe_moves.Moves):
                 pen += 1
         if label == 'Stone Fist' and TUNE['fist_half']:
             d += (a.T + 1) // 2
+        if label in ('Blink Strike', 'Space Cut') and TUNE['cut_tier']:
+            d += a.T if TUNE['cut_tier'] == 'full' else (a.T + 1) // 2
+        if TUNE['cut_talents'] and label == 'Space Cut' and a.has('Space Cut B'):
+            d += 2
+        if TUNE['art_will'] == 'strike' and a.path == 'Art' and label == 'Strike' and a.will:
+            d += a.will
+            notes.append(f'Will {a.will}')
+            a.will_used = True
         if label in ('Stone Fist', 'Rising Spike', 'Mind Spike') and a.will:
             d += a.will
             notes.append(f'Will {a.will}')
@@ -4524,14 +4564,18 @@ class Fight(foe_moves.Moves):
                         u.press_target = t
                         pressed = True
                         if u.disc == 'Juggernaut':
+                            self.gather_way(u)
                             if TUNE['jugg_heroics_rush']:
                                 self.stampede(u, 'Rush')
-                            if TUNE['trample'] == 'rush' and u.has('Trample'):
+                            if TUNE['trample'] in ('rush', 'push') and u.has('Trample'):
                                 use(u, 'Trample')
                                 if u.has('Trample B'):
                                     u.def_until_turn += 2
                                 for o in [x for x in self.enemies(u) if at_close(x, u) and x is not t]:
-                                    self.damage(o, (u.T + 1) // 2 * (2 if u.has('Trample mastery') else 1), u, area=True)
+                                    if TUNE['trample'] == 'push':
+                                        self.damage(o, u.T if u.has('Trample mastery') else 0, u, area=True)
+                                    else:
+                                        self.damage(o, (u.T + 1) // 2 * (2 if u.has('Trample mastery') else 1), u, area=True)
                                     if u.has('Trample A'):
                                         self.status(o, 'Prone')
                             self.unstoppable(u, t)
@@ -4542,7 +4586,9 @@ class Fight(foe_moves.Moves):
                     continue
             # rescue
             downed = [p for p in self.pcs if p.down and p.HP <= 0 and not getattr(p, 'rescued', False)]
-            if downed and u.F >= 3 and (u.path == 'Breath' or u.disc == 'Wall of Throne'):
+            if TUNE['rescue'] == 'any':
+                downed = [p for p in downed if band(u, p) <= 1]
+            if downed and u.F >= 3 and (TUNE['rescue'] == 'any' or u.path == 'Breath' or u.disc == 'Wall of Throne'):
                 p = downed[0]
                 p.down = False
                 p.rescued = True
@@ -4795,7 +4841,11 @@ class Fight(foe_moves.Moves):
             # otherwise hold one Flame back
             u.hold_pref = not self.should_declare(u, t)
         try:
-            return self._do_strike(u, t, acts)
+            u.will_used = False
+            out = self._do_strike(u, t, acts)
+            if u.will_used:
+                u.will, u.will_used = 1, False
+            return out
         finally:
             u.hold_pref = None
 
@@ -5054,7 +5104,7 @@ class Fight(foe_moves.Moves):
                 u.st['Concealed'] = 99
             return
         if u.disc == 'Red Hand' and not u.S('Sealed') and (u.has('Stone Fist') or not u.no_tree):
-            if u.has('Stone Fist mastery') and len([e for e in self.enemies(u) if at_close(e, t)]) >= 2:
+            if u.has('Stone Fist mastery') and len([e for e in self.enemies(u) if at_close(e, t)]) >= int(TUNE['fist_burst']):
                 use(u, 'Stone Fist (Burst)')
                 w = u.F
                 for o in self.burst(u, t):
@@ -5095,7 +5145,7 @@ class Fight(foe_moves.Moves):
                 u.quickened = u.has('Quickened')
                 if u.has('Short Hop'):
                     u.no_int_vs = True
-                self.strike(u, t, label='Blink Strike', art=True, declare=dec)
+                self.strike(u, t, label='Blink Strike', art=True, declare=dec, boons=int(bool(TUNE['cut_talents'] and u.has('Blink Strike A'))))
                 u.no_int_vs = False
                 u.will = 1
                 if u.has('Cut and Gone'):
@@ -5200,9 +5250,11 @@ class Fight(foe_moves.Moves):
             use(u, name)
             self.L(f'    {u.name} adds {name} to the Press ({cost} Flame).')
             return True
-        if pay('Turn to Salt', 2 if u.has('Turn to Salt A') else 3, not t.S('Weakened')):
+        if pay('Turn to Salt', 2 if u.has('Turn to Salt A') else 3, not t.S('Weakened') and not (TUNE['salt_weak'] == 'once' and u.once[('salt', id(t))])):
             self.status(t, 'Immobile', src=u)
-            self.status(t, 'Weakened', src=u)
+            if TUNE['salt_weak'] == 'always' or not u.once[('salt', id(t))]:
+                self.status(t, 'Weakened', src=u)
+            u.once[('salt', id(t))] = 1
         elif pay('Melt Armour', 2 if u.has('Melt Armour B') else 3, t.armor() >= 2 and getattr(t, 'melted', None) is None):
             t.melted = u
         elif pay('Bend the Mind', 1 if u.has('Bend the Mind A') else 2, not t.S('Pacified')):
@@ -5210,7 +5262,8 @@ class Fight(foe_moves.Moves):
         elif pay('Whisper Doubt', 1, t.F >= 2 or t.int_left > 0):
             t.F = max(0, t.F - (3 if u.has('Whisper Doubt A') else 2))
             t.int_left = 0
-        elif pay('Slow Time', 2 if u.has('Slow Time B') else 3, not t.S('Dazed') and t.kind != 'Legend'):
+        elif pay('Slow Time', 2 if u.has('Slow Time B') else 3, not t.S('Dazed') and t.kind != 'Legend' and not (TUNE['slow_daze'] == 'once' and u.once[('slow', id(t))])):
+            u.once[('slow', id(t))] = 1
             self.status(t, 'Dazed', src=u)
             t.int_left = 0
             t.last_in = self.round + 1  # it acts last next round
