@@ -735,6 +735,8 @@
       .replace("Each foe you pass is also knocked Prone", "Those foes are also knocked Prone")
       .replace(/^Throw the target two bands; into a hazard, double damage\./, "Once a turn, when your Strike hits a foe at Close, you can throw it two bands; into a hazard, double damage.")
       .replace("Grab and Throw costs 2 Flame", "The foe also lands Prone");
+    // Unstoppable: vigor when they drop a foe, 28 December 2026 (it gave 1 Flame once, and its Rush was longer from rung 2)
+    s = s.replace(/you can push a foe you Rush into one band\.(?! When you drop)( Once a round, when you Rush, or push a foe into a hazard or another creature, gain 1 Flame\.)?( Your Rush moves three bands and pushes two\.)?/, "you can push a foe you Rush into one band. When you drop a foe, gain vigor equal to three times your Tier.");
     // the Boss: Get Him!, Make an Example and Rally were actions of their own
     s = s.replace("Every lackey Presses one foe you name.", "Make a Press. Every lackey that can reach the foe Presses it too.").replace("The named foe also loses its interrupt this round", "The foe also loses its interrupt this round")
       .replace(/^Spend a lackey \(remove a member\)/, "Once a turn, spend a lackey (remove a member)").replace(/^Bring back two lost lackeys\./, "Once a fight, while a lackey stands, bring back two lost lackeys.");
@@ -2570,6 +2572,11 @@
     if (src && src.side !== t.side) { (src.felled = src.felled || {})[t.id] = 1; src.dropN = (src.dropN || 0) + 1; src.dropR = G.round; if (G.turn && G.turn.u === src) G.turn.dropped = true; }
     if (src && src.side !== t.side && src.has && src.has["By the Ankle"] && alive(src) && G.turn && G.turn.u === src) { src.borrowed = { n: src.T, ends: 2, why: "By the Ankle" }; log("pc", nm(src) + " still has " + nm(t) + " by the ankle: +" + src.T + " damage on the next Strike."); }
     if (src && src.gp && src.side !== t.side) gtrig(src, "drop", t, {});
+    if (src && src.side !== t.side && src.has && src.has.Unstoppable && alive(src)) {
+      var had = src.vig || 0;
+      src.vig = Math.max(had, Math.min(src.vigmax || 0, had + 3 * src.T));
+      if (src.vig > had) log("pc", nm(src) + " gains " + (src.vig - had) + " vigor (Unstoppable).");
+    }
     if (src && src.side !== t.side && src.disc === "Word-Smith" && alive(src)) { src.will = 6; log("pc", nm(src) + "'s Will die is back at 6 (Will rider)."); }
     // Rot Spreads: the poison jumps to one foe at Close
     if (t.side === "foe" && !t.asleep && S(t, "Poisoned") && sideOf("pc").some(function (p) { return gtag(p, "rot"); })) {
@@ -9420,7 +9427,7 @@
     if (u.drawN) dropDraw(u, "lets the arrow go");
   }
 
-  // ---- the Juggernaut. Unstoppable: the Rush goes two bands and can push the foe. Earthshaker: once a turn, a
+  // ---- the Juggernaut. Unstoppable: the Rush goes two bands and can push the foe, and dropping one gives vigor (in defeat). Earthshaker: once a turn, a
   // Strike that hits or a push hurts every other foe at Close to it. Trample: whoever the Rush runs into.
   function quake(a, t) {
     if (!a.has || !a.has.Unstoppable || !alive(a) || !haloLit(a, 3) || t.side === a.side || a.quakeOn === G.turnNo) return;

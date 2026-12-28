@@ -266,7 +266,8 @@ TUNE = dict(
     collide='press',           # Collide: a Press that pushes, and the Juggernaut goes along (before: 'action', a push for 1 Flame)
     grab='hit',                # Grab and Throw: once a turn, a Strike that hits at Close can throw the foe (before: 'gambit', for 3 Flame)
     trample='rush',            # Trample: a Rush deals half the Tier, rounded up, to the other foes it reaches (before: 'action', never played)
-    wreck_cost=2,              # Flame Wrecking Ball costs on top of its wager (before: 0)
+    wreck_cost=3,              # Flame Wrecking Ball costs on top of its wager (before: 2, and 0 before that)
+    unst_vigor=3,              # Unstoppable: when the Juggernaut drops a foe, it gains this many times its Tier in vigor (before: 0)
     corona='all',              # Corona: Shared Flame reaches every ally within Short (before: 'flame', 1 Flame for each of them as their turn starts)
     wash='free',               # Vigor Wash: Free, for 2 Flame (before: 'action', no Flame)
     wine='free',               # Raining Wine: Free, once a fight, for 2 Flame (before: 'action', never played)
@@ -1779,6 +1780,9 @@ class Fight(foe_moves.Moves):
         a.after_drop = True
         if TUNE['palm'] and a.has('Healing Press'):
             a.mercy_up = True
+        if a.disc == 'Juggernaut' and TUNE['unst_vigor'] and (t.HP <= 0 if not t.mob else t.bodies <= 0):  # Unstoppable (a routed mob got away)
+            a.vig = max(a.vig, min(a.vigmax, a.vig + int(TUNE['unst_vigor']) * a.T))
+            use(a, 'Unstoppable (vigor)')
         if a.has('Kill to Rest'):
             self.add_flame(a, 1)
             use(a, 'Kill to Rest')
