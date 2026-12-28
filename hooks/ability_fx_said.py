@@ -278,8 +278,8 @@ SAID = {
     "Make a Press, then push that foe one band and go with it": [A(kind="press", push=1, follow=1)],
     "If it hits a creature or hazard, both take damage equal to your damage bonus": [A(crash="E")],
     "When you Rush, each foe you pass and each other foe you end at Close to takes half your Tier in damage, rounded up": [P("trample", n="hT")],
-    "When you become bloodied, end every status on yourself and gain vigor equal to your Tier": [
-        P("trig", on="bloodied", what="clear", n=1, all=1, again=1), trig("bloodied", "vig", "T", again=1)],
+    "When you become bloodied, end one status on yourself and gain vigor equal to your Tier": [
+        P("trig", on="bloodied", what="clear", n=1, again=1), trig("bloodied", "vig", "T", again=1)],
     "Choose a second student": [tag("student2")],
     "Your own Strikes against foes you've attacked since the start of your last turn get +1 damage": [P("edge", n=1, on="strike", **iff("tTaught"))],
     "Make a Press": [A(kind="press")],
@@ -431,6 +431,8 @@ SAID = {
     "Through the Guard is made at the target's Guard - 3 instead of - 2": [rider("Through the Guard", set={"guardMinus": 3})],
     "You gain 2 Flame, and your next Strike counts as your first of the fight again": [P("self", what="flame", n=2)],  # the sheathe does both
     "This also counts for any ability that triggers when you sheathe": NOTE,
+    "While you're Bleeding, you have +2 Guard, and your first Strike each turn gets +1 boon":
+        [P("guard", n=2, **iff("bleeding")), P("boon", n=1, on="strike", once="turn", **iff("bleeding"))],
     "Your first Strike of the fight gets +1 boon": [P("boon", n=1, on="strike", **iff("first"))],
     "When a fight starts, move up to two bands and make a Strike before the first round": [tag("cutFirst")],
     "That Strike ignores Guard": NOTE,  # so does this
@@ -1074,13 +1076,13 @@ TALENTS = {
         "You also get +1 Defense while bloodied": [P("def", n=1, **iff("bloodied"))],
         "You can't be Prone while bloodied": [P("immune", st=["Prone"], **iff("bloodied"))],
         "Each bonus becomes +2": [prider("Blood for Blood", set={"n": 2})]},
-    "Belligerent Oath": {
-        "Once a fight, move the oath to a new foe at no cost": [frider("Belligerent Oath", freeOnce=1, moved=1)],
-        "Gain 2 Flame when the named foe falls": [trig("drop", "flame", 2, **iff("tNamed"))],
-        "The named foe is also Vulnerable to you while the oath lasts": [frider("Belligerent Oath", on="mark", set={"vuln": 1})]},
+    "Open Wound": {
+        "Your interrupts don't make you bleed": [tag("woundCalm")],
+        "The wound gives you +3 Guard instead": [P("guard", n=1, **iff("bleeding"))],
+        "When that Strike hits, the target also starts Bleeding": [tag("woundSpread")]},
     "Shrug It Off": {
         "The vigor is twice your Tier": [trig("bloodied", "vig", "T", again=1)],
-        "Those statuses can't be put on you again until the end of the next round": [prider("Shrug It Off", set={"hold": 1})],
+        "That status can't be put on you again until the end of the next round": [prider("Shrug It Off", set={"hold": 1})],
         "You can't be Dazed or Stunned while bloodied": [P("immune", st=["Dazed", "Stunned"], **iff("bloodied"))]},
     "Headlong": {
         "Your next Strike against that foe gets +1 boon": [tag("headBoon")],
