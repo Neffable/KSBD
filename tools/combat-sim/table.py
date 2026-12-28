@@ -272,7 +272,9 @@ TUNE = dict(
     wall='self',               # the Wall of Throne guards itself as well as allies (before: 'ally', every part that only works on allies)
     lone_wall=True,            # Tenets: a Guilty foe deals half the Wall's Tier less damage to it; 1 Armor at Halo 3 only; no part of it covers allies (before: False, 2 less Guard and Armor of half its Tier)
     staff_cost=2,              # Flame Plant the Staff costs, 1 less with talent B
-    shield_self=2,             # Defense Shield Wall gives the Wall
+    wall_press='halve',        # Shield Wall: 2 Flame, and the next Strike that hits deals half damage; talent A 1 Armor, mastery two Strikes (before: 'defense', 1 Flame and +2 Defense)
+    recite='edge',             # Recite the Law: foes within Short are Guilty, and the Wall's Strikes deal half its Tier more to the Guilty; talent B a curse, mastery the full Tier (before: 'choice', Guilty or a curse)
+    shield_self=2,             # with wall_press='defense': Defense Shield Wall gives the Wall
     bless_cost=2,              # Flame Blessing costs the Mystic
     bless_boon=True,           # and whether it gives a boon as well as vigor
     wash_self=2,               # Vigor Wash gives the Halo-Bearer this many times their Tier, 1 more with the mastery
@@ -402,6 +404,8 @@ class U:
         self.judged = None      # Judgment, talent B: whose
         self.sworn = []         # Oath of Service: the named allies
         self.sworn_b = 0        # one of them: the Defense it gives
+        self.wall_hits = 0       # Shield Wall: how many more Strikes it halves this round
+        self.recited = False     # Recite the Law: more damage to the Guilty for the rest of the fight
         self.staff_half = False  # took this Strike with Plant the Staff, at half damage
         self.quarry = None
         self.pet = None         # the band the Hunter's beast is in
@@ -466,7 +470,7 @@ class U:
     def defense(self, att=None):
         d = self.Def + self.def_until_turn
         if self.walled:
-            d += 2 if TUNE['wall'] == 'ally' else TUNE['shield_self'] if self.walled[0] is self else 1
+            d += 2 if TUNE['wall'] == 'ally' else TUNE['shield_self'] * (TUNE['wall_press'] == 'defense') if self.walled[0] is self else 1
         if self.has('Oath of Service') and TUNE['wall'] == 'self' and self.post is not None and self.on_post():
             d += 2 if self.has('Oath of Service A') else 1
         d += self.sworn_b
@@ -1730,6 +1734,8 @@ class Fight:
             return TUNE['swat_cost'] - cheap
         if name == 'Shelter in Light' and TUNE['halo'] == 'self':
             return TUNE['shelter_cost'] - cheap
+        if name == 'Shield Wall' and TUNE['wall_press'] == 'halve':
+            return 2 - cheap
         return int(TUNE['flame_costs'] and not cheap)
 
     def can_pay(self, u, name):
@@ -1914,7 +1920,7 @@ class Fight:
                             return 1, False, None
                         self.L(f'    {w.name} uses Fold Away: {t.name} blinks a band away and the attack misses.')
                         return 0, True, None
-            if TUNE['wall'] == 'self' and t.has('Plant the Staff') and self.staff(t, t):
+            if TUNE['wall'] == 'self' and t.has('Plant the Staff') and not t.wall_hits and self.staff(t, t):
                 return 0, False, t
             for w in self.pcs:
                 if w is t or not w.alive():
@@ -2915,6 +2921,13 @@ class Fight:
         if w is t is not None and TUNE['wall'] == 'self':
             d = (d + 1) // 2
             notes.append('Pillar of Basalt halves it')
+        elif t.wall_hits and not t.staff_half and a.side == 'foe':
+            t.wall_hits -= 1
+            d = (d + 1) // 2
+            notes.append('Shield Wall halves it')
+        if a.recited and t.guilty:
+            d += a.T if a.has('Recite the Law mastery') else (a.T + 1) // 2
+            notes.append('Recite the Law')
         if w is not None and w is not t and not TUNE['lone_wall']:
             self.L(f'    Pillar of Basalt: the blow lands on {w.name} instead, at half damage.')
             t = w
@@ -3179,8 +3192,9 @@ class Fight:
     def wall_starts(self, u):
         """What the Wall put up until their next turn comes down."""
         for p in self.pcs:
-            if p.walled and p.walled[0] is u and not (u.has('Shield Wall mastery') and self.round <= p.walled[1] + 1):
+            if p.walled and p.walled[0] is u and not (TUNE['wall_press'] == 'defense' and u.has('Shield Wall mastery') and self.round <= p.walled[1] + 1):
                 p.walled = None
+                p.wall_hits = 0
         for f in self.foes:
             if f.judged is u:
                 f.judged = None
@@ -5264,14 +5278,16 @@ class Fight:
 
     def wall_lasts(self, u):
         """Shield Wall's mastery: the wall raised last round still stands."""
-        return bool(u.walled) and u.has('Shield Wall mastery') and u.walled[1] == self.round - 1
+        return TUNE['wall_press'] == 'defense' and bool(u.walled) and u.has('Shield Wall mastery') and u.walled[1] == self.round - 1
 
     def raise_wall(self, u):
         for p in self.pcs:
             if p.alive() and at_close(p, u) and (p is u or not TUNE['lone_wall']):
                 p.walled = (u, self.round, int(u.has('Shield Wall A')))
         use(u, 'Shield Wall')
-        self.L(f'    {u.name}: Shield Wall, +2 Defense at Close.')
+        if TUNE['wall_press'] == 'halve':
+            u.wall_hits = 1 + u.has('Shield Wall mastery')
+        self.L(f'    {u.name}: Shield Wall, ' + ('+2 Defense at Close.' if TUNE['wall_press'] == 'defense' else 'half damage from the next Strike.'))
 
     def wall_spare(self, u, t, struck, pressed):
         """Recite the Law, for free; by the old rules, it and Shield Wall for an action the Wall can't Strike with."""
@@ -5298,9 +5314,16 @@ class Fight:
         return False
 
     def recite(self, u, fs):
-        """Recite the Law: each foe becomes Guilty or takes a curse on its next attack. Foes choose at random."""
+        """Recite the Law: each foe becomes Guilty, and the Wall's Strikes hurt the Guilty more.
+        By the old rules each foe chooses, at random, to be Guilty or take a curse on its next attack."""
         use(u, 'Recite the Law')
         self.L(f'    {u.name} recites the Law.')
+        if TUNE['recite'] == 'edge':
+            u.recited = True
+            for f in fs:
+                f.guilty = True
+                f.curse_next += u.has('Recite the Law B')
+            return
         for f in fs:
             both = u.has('Recite the Law mastery') and f.T < u.T
             guilty = not f.guilty and self.rng.random() < 0.5
