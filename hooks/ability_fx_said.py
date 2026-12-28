@@ -1092,6 +1092,7 @@ TALENTS = {
         "Allies get +1 boon against it until your next turn": [rider("Judgment", hexIn=[P("boonIn", n=1, **iff("!@me"))])],
         "The foe also loses all its Flame": [rider("Judgment", drain=99)]},
     "Oath of Service": {
+        "Name two allies": [tag("oathTwo")],
         "Named allies gain +2 Defense instead": [prider("Oath of Service", on="aura", set={"n": 2})],
         "Once a round, Plant the Staff for them doesn't use your interrupt": [irider("Plant the Staff", set={"free": "oath"}), irider("Oath of Service", set={"free": "oath"})]},
     "Recite the Law": {

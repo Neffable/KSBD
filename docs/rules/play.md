@@ -213,7 +213,7 @@ Pick a Tier above the quick-start heroes on the setup screen to play the same si
 | Seo | Wits 4. *Imperceptible Speed* teleports; *Slow Time* | Grace 3. The shade swap is free once a round; *Space Cut* |
 | Nix | Grace 4. *Deadly Trap*. Node *Lizard Patience* | Resolve 3. *Snarl*, *Harry*. Nodes *Only Shadows*, *Antidote Habit* |
 
-Oath of Service names the ally with the least HP at the start of the fight.
+Oath of Service names the ally with the least HP at the start of the fight, or the two with the least if you have *Name two allies*.
 
 ## Tier II and III fights
 

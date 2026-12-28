@@ -1344,8 +1344,11 @@
     if (solo) log("info", "Solo: " + nm(G.units[0]) + " fights alone as a Lone Hero (" + Math.round((tune.hp - 1) * 100) + "% more HP, +" + tune.flame + " starting Flame)." + (G.units.some(function (u) { return u.side === "foe" && u.oneTurn; }) ? " An elite acts once a round instead of twice." : ""));
     else if (n < 4 && !enc.built) log("info", "Scaled for " + n + " heroes: fewer foes and smaller mobs.");
     sideOf("pc").filter(function (u) { return u.has && u.has["Oath of Service"]; }).forEach(function (u) {
-      var ward = sideOf("pc").filter(function (x) { return x !== u && !x.crew; }).sort(function (a, b) { return a.maxHP - b.maxHP; })[0];
-      if (ward) { u.oath = ward.id; log("pc", nm(u) + " swears an Oath of Service to " + nm(ward) + ": +1 Defense, and Plant the Staff for them at any range."); }
+      var wards = sideOf("pc").filter(function (x) { return x !== u && !x.crew; }).sort(function (a, b) { return a.maxHP - b.maxHP; }).slice(0, gtag(u, "oathTwo") ? 2 : 1);
+      if (!wards.length) return;
+      u.wards = wards.map(function (x) { return x.id; });
+      var od = (u.gp || []).filter(function (c) { return c.x === "aura" && (c.if || []).indexOf("oathOf") >= 0; })[0];
+      log("pc", nm(u) + " swears an Oath of Service to " + wards.map(nm).join(" and ") + ": +" + (od ? od.n : 1) + " Defense, and Plant the Staff for them at any range.");
     });
     G.units.forEach(function (u) { if (u.side === "pc" && hunterOf(u)) u.pet = { c: u.pos }; });
     G.units.forEach(function (u) { if (u.gp && u.gp.length) gtrig(u, "fightStart", null, {}); });
@@ -2546,7 +2549,7 @@
       }
       pcs.forEach(function (p) {
         if (!p.intReady || S(p, "Sealed") || S(p, "Stunned")) return;
-        if (p.tpl === "angel" && p !== t && p.F >= 1 && kind === "strike" && (band(p, t) === 0 || p.oath === t.id) && !t.crew)
+        if (p.tpl === "angel" && p !== t && p.F >= 1 && kind === "strike" && (band(p, t) === 0 || swornTo(p, t)) && !t.crew)
           out.push({ id: "plant", who: p, label: "Plant the Staff (" + p.name + ", 1 Flame)", text: TEXT["Plant the Staff"] });
         if (p.tpl === "white" && p !== t && p.F >= 2 && !t.crew)
           out.push({ id: "foldaway", who: p, label: "Fold Away (" + p.name + ", 2 Flame)", text: TEXT["Fold Away"] });
@@ -3156,8 +3159,8 @@
   function gIntWho(p, c, t) {
     if (c.who === "self") return p === t;
     if (c.who === "ally" && p === t) return false;
-    if (c.ward) return !!t && p.oath === t.id && alive(t); // only for the ally you named
-    if (t && p.oath === t.id && gIntHas(c, "redirect")) return alive(t); // Oath of Service: at any range
+    if (c.ward) return swornTo(p, t) && alive(t); // only for an ally you named
+    if (swornTo(p, t) && gIntHas(c, "redirect")) return alive(t); // Oath of Service: at any range
     return !!t && t.side === p.side && !t.crew && band(p, t) <= c.r;
   }
   function gIntFits(p, c, a, t, kind, o) {
@@ -7845,7 +7848,7 @@
     } // a quick-start hero runs on the hand-written code, and only a relic they've found from the rules
     u.atags = (h.atags || []).slice();
     u.light = /\(Light/.test(h.gear || "");
-    if (h.abil.concat(h.form || []).some(function (n) { return (afx(n) || {}).src === "Medicine Palm"; })) u.oath = (UI.setup.oath || {})[u.key] || "kept";
+    if (h.abil.concat(h.form || []).some(function (n) { return (afx(n) || {}).src === "Medicine Palm"; })) { var kept = (UI.setup.oath || {})[u.key]; u.oath = OATHS[kept] ? kept : "kept"; }
     u.iron = ironArm(h.gear, u.atags);
     u.unarmed = u.atags.indexOf("Unarmed") >= 0;
     u.miles = 0; u.lessons = {}; u.mount = null; u.drift = 0; u.contempt = 0;
@@ -8031,7 +8034,7 @@
     if (u.formOff) { u.form = u.formOff; u.formOff = null; }
     if (u.vowOn) { u.guard -= 1; u.vowOn = false; }
     var keep = {};
-    ["gonce", "miles", "drift", "contempt", "lessons", "mount", "speed", "noKit", "oath", "holdBack"].forEach(function (k) { keep[k] = u[k]; });
+    ["gonce", "miles", "drift", "contempt", "lessons", "mount", "speed", "noKit", "oath", "wards", "holdBack"].forEach(function (k) { keep[k] = u[k]; });
     if (u.seals) u.sealsKept = u.seals;
     u.inForm = altOf(HEROES[u.key], to) ? to : u.inForm; u.form = off ? null : to;
     if (h !== was || !sameTree) {
@@ -8361,6 +8364,8 @@
   // still be written "dmg", and counts as "edge", the key the damage bonus is saved under.
   function clauseKind(x) { return x === "dmg" ? "edge" : x; }
   var AURA = { def: 1, armor: 1, hit: 1, edge: 1, high: 1, curseIn: 1, nohaz: 1, haloUp: 1, extraInt: 1 };
+  // Oath of Service: the allies named at the start of the fight (u.oath is the doctors' oath, not this one)
+  function swornTo(p, t) { return !!t && (p.wards || []).indexOf(t.id) >= 0; }
   function gAuras(u, x) {
     var out = [];
     if (!AURA[x] || u.side !== "pc") return out;
@@ -8370,7 +8375,7 @@
         if (c.x !== "aura" || c.what !== x || band(a, u) > c.r) return;
         var own = (c.if || []).filter(function (k) { return /^((form|own):|mounted$)/.test(k); });
         if (!own.every(function (k) { return gcond(k, a, null, {}); })) return;
-        if ((c.if || []).indexOf("oathOf") >= 0 && a.oath !== u.id) return; // only the ally you swore to
+        if ((c.if || []).indexOf("oathOf") >= 0 && !swornTo(a, u)) return; // only an ally you swore to
         // a "lesson" is one the ability's owner knows, whoever it's helping
         var rest = (c.if || []).filter(function (k) { return !/^((form|own):|mounted$)/.test(k) && k !== "oathOf"; }).map(function (k) { return k === "lesson" ? "lessonOf:" + a.id + "|0" : k === "lesson:2" ? "lessonOf:" + a.id + "|2" : k; });
         out.push(Object.assign({}, c, { x: x, if: rest.length ? rest : undefined, src: c.src + " (" + a.name + ")" }));
@@ -13925,7 +13930,7 @@
     var anyHalo = Object.keys(HEROES).some(function (k) { return haloCarried(k) > HEROES[k].halo; });
     var anyScar = Object.keys(HEROES).some(scarOf);
     var anySeen = !camp && Object.keys(HEROES).some(kiSeen), anyTwice = !camp && Object.keys(HEROES).some(function (k) { return kiSeen("terms:" + k); }), anyFall = !camp && Object.keys(HEROES).some(function (k) { return kiSeen("fall:" + k); });
-    var oaths = Object.keys(s.oath || {}).filter(function (k) { return HEROES[k] && (!camp || s.oath[k] === "out"); });
+    var oaths = Object.keys(s.oath || {}).filter(function (k) { return HEROES[k] && OATHS[s.oath[k]] && (!camp || s.oath[k] === "out"); });
     if (camp) anyWounds = anyHalo = anyScar = false; // rests and new sessions come in the story
     if (camp && !(sv && sv.camp && sv.camp.id === camp.id)) svEnc = null;
     var arena = CAMP.arena.picking(), inArena = !!CAMP.arena.run();
