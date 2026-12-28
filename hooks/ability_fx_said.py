@@ -266,8 +266,11 @@ SAID = {
     "You can't be surprised, and you act first in an ambush": NOTE,
     "You get one extra interrupt every round": [P("extraInt", n=1)],
     "A Guilty foe your Strike hits is also Immobile and Sealed": [P("onhit", on="strike", st=["Immobile", "Sealed"], **iff("tGuilty"))],
-    "Name an ally at the start of a fight: they gain +1 Defense, and you can Plant the Staff for them at any range, even if you don't have that ability":
-        [tag("oath"), P("aura", what="def", n=1, r=9, **iff("oathOf")), dict(x="int", on="attacked", k="strike", who="ally", r=0, ward=1, unless="Plant the Staff", cost=1, do=[dict(e="redirect"), dict(e="half")])],
+    "You gain +2 Defense until your next turn, and allies at Close gain +1": [give("def", 2, "self", 0), give("def", 1, "allies", 0)],
+    "Once a round, when a foe at Close to you moves away or attacks someone else, you can Strike it without using your interrupt": [tag("gateStrike")],
+    "This Strike ignores Guard and has no wager, so it deals your damage bonus": NOTE,  # gateStrike() in play.js
+    "At the start of a fight, name another person, a place, or a thing you aren't carrying": [trig("fightStart", "ask", ask="post")],
+    "While you're at Close to it, you gain +1 Defense and can't be pushed or pulled": [P("def", n=1, **iff("atPost")), P("immune", st=["push"], **iff("atPost"))],
     "every foe within Short who hears you must choose: become Guilty or take a curse on its next attack": [P("foes", r=1, law=1)],
     "You ignore difficult features and break cover by moving through it": [P("nodiff", n=1), P("ram", n=1, types=["cover"])],
     # the Juggernaut
@@ -277,7 +280,16 @@ SAID = {
     "When you become bloodied, end every status on yourself and gain vigor equal to your Tier": [
         P("trig", on="bloodied", what="clear", n=1, all=1, again=1), trig("bloodied", "vig", "T", again=1)],
     "Choose a second student": [tag("student2")],
-    "Every ally within Short gets +1 Defense until your next turn": [P("give", what="def", n=1, who="allies", r=1)],
+    "Your own Strikes against foes you've attacked since the start of your last turn get +1 damage": [P("edge", n=1, on="strike", **iff("tTaught"))],
+    "Make a Press": [A(kind="press")],
+    "You gain 1 more Flame from it": [A(hitFlame=1)],
+    "You get +1 Defense until your next turn": [give("def", 1, "self", 0)],
+    "you gain vigor equal to your Tier and a boon": [me("vig", "T"), give("nextBoon", 1, "self", 0)],
+    "you gain vigor equal to twice your Tier, and allies within Short gain half your Tier, rounded up": [me("vig", "2T"), give("vig", "hT", "allies", 1)],
+    "take one extra action this turn": [me("act")],
+    "It can be a second Press or Strike": NOTE,
+    "A target within Short gains Hatred of any other creature you choose, even another foe": [A(kind="gambit", reach=1, hatredAny=1)],
+    "Hide yourself or an ally: Concealed until the hidden one attacks": [give("conceal", 1, "ally", 1, me=1)],
     "Once a turn, when your Strike hits a foe at Close, you can throw it two bands; into a hazard, double damage": [P("throwHit", n=2, on="strike", **iff("close"))],
     "When a foe Rushes you, pushes you or moves to Close with you, it's pushed back one band instead": [dict(x="int", on="pushed", who="self", do=[dict(e="pushSrc", n=1)])],
     "Your wager must meet each target's Guard": [A(eachGuard=1)],
@@ -312,14 +324,13 @@ SAID = {
     "Learn the challenged foe's Defense, Armor and one ability; gain 2 Flame": [P("foe", r=9, learn="stats"), me("flame", 2)],
     "When you Strike, keep your wager hidden (dice under your hand) until anyone who means to clash has bid; then reveal it": [tag("hiddenWager")],
     "Your Halo rises by 2 instead of 1 when you spend Flame": [P("haloUp", n=1)],
-    "When you're bloodied, your Kindles give double": [tag("kindle2", **iff("bloodied"))],
+    "While you're bloodied, Inner Sun gives double": [tag("sunTwice", **iff("bloodied"))],
     "Once a fight, roll an attack twice and keep either": [P("reroll", n=1, once="fight")],
     "make your band holy ground until your next turn: foes there take a curse":
         [P("ward", r=0, curse=1, till="next")],
     "Outside combat, the poor of any city help you, at a price to someone powerful": STORY,
     "Foes of a higher Tier underestimate you: your first Strike against each counts as against an Exposed foe":
         [P("ignGuard", n=1, on="strike", **iff("higher", "tNew")), P("ignScale", n=1, on="strike", **iff("higher", "tNew"))],
-    "A Press against a foe; on a hit, your student gains 2 Flame": [A(kind="press", student=2)],
     "Make three Presses against foes at Close, no more than two of them against the same foe": [A(kind="press", n=3, close=1, perFoe=2)],
     "You see through illusions, and through walls up to Short, and you see invisible and Concealed creatures": [tag("seeHidden")],
     "a Burst area at Short where time stops for foes: they're Stunned until your next turn (clash of wills to resist)":
@@ -1082,18 +1093,18 @@ TALENTS = {
         "The foe also takes your Tier in damage": [irider("Plant the Staff", do=[dict(e="hurtSrc", n="T", late=1)])],
         "It also works for allies within Short: move to Close with them first": [irider("Plant the Staff", set={"r": 1, "goto": 1})]},
     "Shield Wall": {
-        "They also gain +1 Armor": [frider("Shield Wall", add=[buff("team", 0, "next", P("armor", n=1))])],
+        "You also gain +1 Armor": [frider("Shield Wall", on="give:def", also="myArmor")],
         "The bonus lasts until the end of the following round": [frider("Shield Wall", on="give", set={"long": 1})]},
     "Arrest": {
         "An Arrested foe is also Pacified": [P("onhit", on="strike", st=["Pacified"], **iff("tGuilty"))],
         "An Arrested foe also gains Hatred of you": [P("onhit", on="strike", st=["Hatred"], **iff("tGuilty"))],
-        "An Arrested foe is also Exposed to your allies' next Strike": [P("onhit", on="strike", st=["Exposed"], **iff("tGuilty"))]},
+        "An Arrested foe is also Exposed to your next Strike": [P("onhit", on="strike", st=["Exposed"], **iff("tGuilty"))]},
     "Vigilance": {
         "Concealment doesn't hide foes at Short or closer from you": [tag("seeShort")],
         "Allies at Close can't be surprised either": NOTE,
-        "Allies at Close also get one extra interrupt every round": [P("aura", what="extraInt", n=1, r=0)]},
+        "You get two extra interrupts every round instead of one": [P("extraInt", n=1)]},
     "Hold the Gate": {
-        "It also affects foes at Short": [prider("Hold the Gate", on="gateCurse", set={"r": 1})],
+        "It also works on foes within Short: move to Close with them first": [tag("gateStep")],
         "Foes can't move past you at Close without spending an action": [P("gate", n=1)],
         "Foes can't move past you at Close at all": [P("gate", n=1)]},
     "Judgment": {
@@ -1101,9 +1112,9 @@ TALENTS = {
         "Allies get +1 boon against it until your next turn": [rider("Judgment", hexIn=[P("boonIn", n=1, **iff("!@me"))])],
         "The foe also loses all its Flame": [rider("Judgment", drain=99)]},
     "Oath of Service": {
-        "Name two allies": [tag("oathTwo")],
-        "Named allies gain +2 Defense instead": [prider("Oath of Service", on="aura", set={"n": 2})],
-        "Once a round, Plant the Staff for them doesn't use your interrupt": [irider("Plant the Staff", set={"free": "oath"}), irider("Oath of Service", set={"free": "oath"})]},
+        "You gain +2 Defense instead": [prider("Oath of Service", on="def", set={"n": 2})],
+        "A foe that attacks it becomes Guilty wherever you are": [tag("postGuilty")],
+        "While you're at Close to it, your interrupts cost no Flame": [tag("postFree", **iff("atPost"))]},
     "Recite the Law": {
         "It affects foes within Medium": [frider("Recite the Law", on="foes", set={"r": 2})],
         "A foe that picks the curse is also Pacified": [frider("Recite the Law", on="foes", set={"lawPac": 1})],
@@ -1292,8 +1303,8 @@ TALENTS = {
         "It's also Exposed": [rider("Bring It Down", st=["Exposed"])],
         "It's also Immobile until the end of its next turn": [rider("Bring It Down", st=["Immobile"])]},
     "Vigor Wash": {
-        "Each ally also clears one status": [frider("Vigor Wash", on="give", also="clear")],
-        "The vigor equals twice your Tier": [frider("Vigor Wash", on="give", set={"n": "2T"})]},
+        "You also clear one status": [frider("Vigor Wash", add=[me("clear")])],
+        "You gain three times your Tier instead": [frider("Vigor Wash", on="self:vig", set={"n": "3T"})]},
     "Burn Bright": {
         "Once a round for each ally within Short, they also gain 2 Halo instead of 1 when they spend Flame": [P("aura", what="haloUp", n=1, r=1, once="round")],
         "Start fights at Halo 1": [P("startHalo", n=1)],
@@ -1304,18 +1315,19 @@ TALENTS = {
         "An ally of your choice also gains vigor equal to your Halo": [rider("Flame Lance", allyVig="H")],
         "It hits as a Burst": [rider("Flame Lance", area="burst")]},
     "Rekindle": {
-        "The ally comes back at half HP": [frider("Rekindle", on="give", set={"half": 1})],
-        "Once a fight it costs no action": [frider("Rekindle", freeOnce=1)]},
+        "You also gain vigor equal to twice your Tier": [irider("Rekindle", do=[dict(e="vigor", n="2T")])],
+        "You can use it on an ally within Medium instead": [irider("Rekindle", set={"who": "any", "r": 2})]},
     "Blaze of Glory": {
         "While bloodied you also get +1 Armor": [P("armor", n=1, **iff("bloodied"))],
         "When you become bloodied, gain 2 Halo": [trig("bloodied", "halo", 2)],
-        "Kindle costs no action while you're bloodied": [tag("kindleFree", **iff("bloodied"))]},
+        "When you become bloodied, your Halo rises to 6": [trig("bloodied", "haloTo", 6)]},
     "Dazzle": {
         "It affects foes within Short": [rider("Dazzle", areaR=1, reach=1)],
         "Those foes are also Dazed": [rider("Dazzle", st=["Dazed"])]},
     "Blessing": {
-        "It affects two allies": [frider("Blessing", on="give", set={"count": 2})],
-        "It also clears every status on them": [frider("Blessing", on="give", also="clearAll")]},
+        "An ally within Short gains the same": [frider("Blessing", add=[give("vig", "T", "ally", 1, pick=1, also="nextBoon")])],
+        "You gain twice your Tier instead": [frider("Blessing", on="self:vig", set={"n": "2T"})],
+        "It also clears every status on you": [frider("Blessing", on="give:nextBoon", also="clearAll")]},
     "Curse": {
         "The target is also Weakened": [rider("Curse", st=["Weakened"])]},
     "Hold Both": {
@@ -1323,8 +1335,9 @@ TALENTS = {
         "Use it once a round instead of once a fight": [prider("Hold Both", set={"once": "round"})],
         "You can use it on an ally's attack within Short": [prider("Hold Both", set={"lend": 1})]},
     "Litany": {
-        "Allies get +2 Defense instead": [frider("Litany", on="give:def", set={"n": 2})],
-        "The Defense lasts until the end of the following round": [frider("Litany", on="give:def", set={"long": 1})]},
+        "You get +2 Defense instead": [frider("Litany", on="give:def", set={"n": 2})],
+        "Allies within Short get +1 Defense too": [frider("Litany", add=[give("def", 1, "allies", 1)])],
+        "The Defense lasts until the end of the following round": [frider("Litany", on="give:def", set={"long": 1}, added=1)]},
     "Contradiction": {
         "The foe also loses 1 Flame": [irider("Contradiction", do=[dict(e="drainSrc", n=1)])],
         "It works on any foe you can see": [irider("Contradiction", set={"who": "any", "r": 9})],
@@ -1334,7 +1347,7 @@ TALENTS = {
         "The band also counts as cover for allies": [frider("Sanctuary", on="ward", set={"cover": 1})],
         "Bless every band you choose within Short": [frider("Sanctuary", on="ward", set={"wide": 1})]},
     "Martyrdom": {
-        "Gain Halo equal to the Flame the attacker wagered": [irider("Martyrdom", do=[dict(e="haloWager")])],
+        "Your next Strike gets +1 boon": [irider("Martyrdom", do=[dict(e="nextStrike")])],
         "Once a fight, you take no damage at all": [irider("Martyrdom", set={"zeroOnce": 1})]},
     "Mockery": {
         "It affects every foe at Close": [rider("Mockery", area="close")]},
@@ -1362,15 +1375,15 @@ TALENTS = {
         "Allies in the area aren't hurt or Blinded": NOTE},
     "Second Student": {
         "Choose a third student too": [tag("student3")],
-        "Your students gain +1 Defense": [P("aura", what="def", n=1, r=9, **iff("studentOf"))],
-        "Every ally counts as a student": [tag("studentAll")]},
+        "You get +1 Defense against those foes": [P("def", n=1, **iff("tTaught"))],
+        "The damage becomes +2, and every ally counts as a student": [prider("Second Student", on="edge", set={"n": 2}), tag("studentAll")]},
     "Swat Flies": {
         "It works on foes of any Tier": [irider("Swat Flies", set={"if": []})],
         "Use it once a round instead of once a fight": [irider("Swat Flies", set={"once": "round"})]},
     "Lesson by Pain": {
-        "Your student gains 3 Flame instead": [rider("Lesson by Pain", set={"student": 3})],
-        "A hit also lowers the foe's Guard by 2": [rider("Lesson by Pain", guardDrop=2)],
-        "Then your student takes one action right away; it can't use that to give another action": [rider("Lesson by Pain", studentAct=1)]},
+        "Your student gains 1 Flame too": [rider("Lesson by Pain", set={"student": 1})],
+        "It also lowers the foe's Guard by 2": [rider("Lesson by Pain", guardDrop=2)],
+        "Then make a Strike as part of the same action": [rider("Lesson by Pain", then={})]},
     "Deep Root": {
         "+2 Armor instead": NOTE,
         "Allies at Close also ignore push and Prone": [P("immune", st=["push", "Prone"], aura=0)],
@@ -1390,11 +1403,11 @@ TALENTS = {
     "Slow Time": {
         "It affects two targets": [rider("Slow Time", many=2)]},
     "Haste": {
-        "It affects two allies": [frider("Haste", on="give", set={"count": 2})],
-        "Once a fight, the ally takes a full turn instead": [frider("Haste", on="give", set={"fullOnce": 1})]},
+        "An ally within Short can take one action too": [frider("Haste", add=[give("act", 1, "ally", 1, pick=1)])],
+        "Use it twice a fight, once a turn": [rider("Haste", set={"uses": 2})]},
     "Fold Away": {
         "Teleport them two bands": [irider("Fold Away", setDo={"moveTgt": {"n": 2}})],
-        "It works on allies within Long": NOTE,  # it already reaches anyone in play mode
+        "It works on allies within Long": [irider("Fold Away", set={"r": 3})],
         "It costs 1 Flame": [irider("Fold Away", set={"cost": 1})]},
     "Second Sight": {
         "You see through walls up to Medium": NOTE,
@@ -1463,10 +1476,10 @@ TALENTS = {
     "Bend the Mind": {
         "The target gains Hatred and is Pacified": [rider("Bend the Mind", bend=1)]},
     "Mirage": {
-        "Hide two allies": [frider("Mirage", on="give", set={"count": 2})],
-        "Hidden allies also gain +1 Defense": [frider("Mirage", on="give", also="def1")],
+        "Hide two people": [frider("Mirage", on="give", set={"count": 2})],
+        "Anyone you hide also gains +1 Defense": [frider("Mirage", on="give", also="def1")],
         "Hide the whole party": [frider("Mirage", on="give", set={"who": "team", "r": 9})],
-        "Hidden allies stay Concealed after their first attack": [frider("Mirage", on="give", set={"keep": 1})]},
+        "Anyone you hide stays Concealed after their first attack": [frider("Mirage", on="give", set={"keep": 1})]},
     "Whisper Doubt": {
         "The target loses 3 Flame instead": [rider("Whisper Doubt", set={"drain": 3})],
         "Its Strikes can't be Declared for the rest of the fight": [rider("Whisper Doubt", hexIn=[tag("noDeclare")], hexTill="fight")]},

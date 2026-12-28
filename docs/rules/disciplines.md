@@ -30,6 +30,8 @@ Below those is a card for each ability you can choose (eight for most). The card
 
     In Iron, Edge and Breath the Path mechanic is the same for all four Disciplines (December 2026, see [Characters](characters.md)). Anything that used to change it for one Discipline is gone, or is now one of that Discipline's own traits. Art still has a rider for each Discipline.
 
+    Every Discipline is for the character who has it, and none of them is a support class (December 2026). Each core trait, Halo active, Signature, ability and mastery has to help its owner more than any one ally, and still work with no ally there. At most one talent on an ability shares it. Support comes from [martial trees](styles.md) and the [Words of the Art](art.md), which anyone can learn.
+
     Flame is easiest to track when it only moves for something you chose to do. So a talent never adds a Flame gain to an ability that has none in its main text (December 2026). Some of those abilities now cost 1 Flame instead, and the talent makes them free.
 
 ## How a Discipline works
@@ -78,22 +80,22 @@ A front-line brawler who grows stronger as they bleed.
 
 ### Wall of Throne
 
-A protector who holds the line and punishes those who break the law.
+A judge in armour who holds their ground and punishes whoever breaks the law.
 
-- **Core trait, *Tenets***: A foe that attacks an ally at Close to you becomes **Guilty**. You Strike Guilty foes at 2 less Guard.
-- *Shield of the Law*: You and allies at Close to you gain Armor equal to half your Tier, rounded up.
-- **Halo active, *Burning Emblem***: *Shield of the Law* gives 1 more Armor.
-- **Signature, *Pillar of Basalt*** · Action: Until your next turn, no foe can move to Close with you or your allies there, and Strikes on allies at Close to you hit you instead, at half damage.
+- **Core trait, *Tenets***: A foe that attacks you or an ally at Close to you becomes **Guilty**. You Strike Guilty foes at 2 less Guard.
+- *Shield of the Law*: You gain Armor equal to half your Tier, rounded up.
+- **Halo active, *Burning Emblem***: *Shield of the Law* gives you 1 more Armor, and allies at Close to you gain 1 Armor.
+- **Signature, *Pillar of Basalt*** · Action: Until your next turn, Strikes against you or an ally at Close to you hit you, at half damage, and each foe that makes one takes your Tier in damage.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
-| **Plant the Staff** | Interrupt (1 Flame) | Take a Strike meant for an ally at Close to you, at half damage. | The foe also takes your Tier in damage | Plant the Staff costs no Flame | It also works for allies within Short: move to Close with them first |
-| **Shield Wall** | Active · Press (1 Flame) | Make a Press. You and allies at Close gain +2 Defense until your next turn. | They also gain +1 Armor | Shield Wall costs no Flame | The bonus lasts until the end of the following round |
-| **Arrest** | Passive | A Guilty foe your Strike hits is also Immobile and Sealed. | An Arrested foe is also Pacified | An Arrested foe also gains Hatred of you | An Arrested foe is also Exposed to your allies' next Strike |
-| **Vigilance** | Passive | You can't be surprised, and you act first in an ambush. You get one extra interrupt every round. | Concealment doesn't hide foes at Short or closer from you | Allies at Close can't be surprised either | Allies at Close also get one extra interrupt every round |
-| **Hold the Gate** | Passive | Foes at Close to you take a curse on attacks against anyone else. | It also affects foes at Short | Foes can't move past you at Close without spending an action | Foes can't move past you at Close at all |
+| **Plant the Staff** | Interrupt (2 Flame) | Take a Strike meant for you or an ally at Close to you, at half damage. | The foe also takes your Tier in damage | Plant the Staff costs 1 Flame | It also works for allies within Short: move to Close with them first |
+| **Shield Wall** | Active · Press (1 Flame) | Make a Press. You gain +2 Defense until your next turn, and allies at Close gain +1. | You also gain +1 Armor | Shield Wall costs no Flame | The bonus lasts until the end of the following round |
+| **Arrest** | Passive | A Guilty foe your Strike hits is also Immobile and Sealed. | An Arrested foe is also Pacified | An Arrested foe also gains Hatred of you | An Arrested foe is also Exposed to your next Strike |
+| **Vigilance** | Passive | You can't be surprised, and you act first in an ambush. You get one extra interrupt every round. | Concealment doesn't hide foes at Short or closer from you | Allies at Close can't be surprised either | You get two extra interrupts every round instead of one |
+| **Hold the Gate** | Passive | Once a round, when a foe at Close to you moves away or attacks someone else, you can Strike it without using your interrupt. This Strike ignores Guard and has no wager, so it deals your damage bonus. | It also works on foes within Short: move to Close with them first | Foes can't move past you at Close without spending an action | Foes can't move past you at Close at all |
 | **Judgment** | Active · Strike | A Strike against a Guilty foe that ignores Armor and deals +Tier damage. | The Strike gets +1 boon | Allies get +1 boon against it until your next turn | The foe also loses all its Flame |
-| **Oath of Service** | Passive | Name an ally at the start of a fight: they gain +1 Defense, and you can Plant the Staff for them at any range, even if you don't have that ability. | Name two allies | Named allies gain +2 Defense instead | Once a round, Plant the Staff for them doesn't use your interrupt |
+| **Oath of Service** | Passive | At the start of a fight, name another person, a place, or a thing you aren't carrying. While you're at Close to it, you gain +1 Defense and can't be pushed or pulled. | You gain +2 Defense instead | A foe that attacks it becomes Guilty wherever you are | While you're at Close to it, your interrupts cost no Flame |
 | **Recite the Law** | Active · Free | Once a fight, every foe within Short who hears you must choose: become Guilty or take a curse on its next attack. | It affects foes within Medium | A foe that picks the curse is also Pacified | Foes of a lower Tier have no choice: they become both |
 
 ### Juggernaut
@@ -173,7 +175,7 @@ A stealth killer.
 | **Shade-Step** | Active · Action | Teleport up to two bands to a Concealment hex you can see. | You're Concealed when you arrive | Your next Strike this turn gets +1 boon | Once a turn, when you drop a foe, you can Shade-Step for free |
 | **Smoke Bomb** | Active · Free | Once a fight, a hex within Short gains Concealment until the end of the fight. | If you're in the hex, you become Concealed at once | Foes in the hex when it lands are Blinded until the end of their next turn | Use it twice a fight |
 | **Poisoned Knife** | Passive | Once a round, when a Strike of yours deals damage to a target, you can make it Poisoned. | Your poison deals +Tier damage | A foe you poison takes a curse on its next attack | The poison lasts until the fight ends and can't be purged |
-| **Distraction** | Gambit (2 Flame) | A target within Short gains Hatred of an ally you choose. | Distraction reaches Medium | Distraction costs 1 Flame | It affects two targets |
+| **Distraction** | Gambit (2 Flame) | A target within Short gains Hatred of any other creature you choose, even another foe. | Distraction reaches Medium | Distraction costs 1 Flame | It affects two targets |
 | **Slip Away** | Interrupt (2 Flame) | When hit, take half the damage, move one band and become Concealed. | Your next Strike against the attacker gets +1 boon | Slip Away costs 1 Flame | Once a fight, you can take no damage instead of half |
 | **Mark the Throat** | Passive | Your crits happen on 19+ while you're Concealed. | You crit on 18+ instead | Those crits deal +2 damage | Those crits also leave the foe Dazed |
 | **Many Knives** | Active · Press | Press two foes within Short. | Press three foes | Each foe gives 1 more Flame | It doesn't end Concealed |
@@ -214,52 +216,51 @@ A trapper who hunts with a beast.
 | **Snarl** | Passive (from rung 2) | A foe your beast Presses takes a curse on its next attack. | Your beast's Press lowers Guard by 1 more | The foe also can't use interrupts for the rest of the turn | Your beast can Press two foes at Close to it |
 | **Bring It Down** | Gambit (2 Flame) | Your beast drags a foe at Close to it to the ground. It's knocked Prone. | It's also Exposed | Bring It Down costs 1 Flame | It's also Immobile until the end of its next turn |
 | **Go for the Throat** | Passive | *Beast Strikes* get +1 boon against Immobile foes. | *Beast Strikes* get +1 damage | When a *Beast Strike* drops a foe, your beast can move again | Once a round, when a foe at Close to your beast is caught in one of your traps, your beast can Strike it at once. You still pay the wager |
-| **Harry** | Interrupt (1 Flame) | When a foe at Close to your beast attacks an ally, your beast gets in the way and the attack takes a curse. | Harry costs no Flame | The attack takes two curses instead of one | Once a round, it doesn't use your interrupt |
+| **Harry** | Interrupt (1 Flame) | When a foe at Close to your beast attacks you or an ally, your beast gets in the way and the attack takes a curse. Your next Strike against that foe gets +1 boon. | Harry costs no Flame | The attack takes two curses instead of one | Once a round, it doesn't use your interrupt |
 
 ## Breath
 
-**Plays like:** Lift up your allies with vigor, blessings and lessons, while still holding your own in a fight.
+**Plays like:** Turn breath, prayer and practice into vigor and better odds, and outlast whoever is in front of you.
 
 **Steady Breath** (once a round): When a foe Presses you, gain 1 Flame.
 
 ### Halo-Bearer
 
-A support who shares Flame and vigor and burns brightest of the party.
+A living sun: the more Flame they spend, the harder they are to put out.
 
-- *Kindle*: as an action, spend Flame to give an ally within Medium that much Flame, or vigor equal to twice that.
-- **Core trait, *Shared Flame***: Each time you spend Flame, an ally within Short gains vigor equal to half your Tier, rounded up.
-- **Halo active, *Corona***: *Shared Flame* reaches every ally within Short.
-- **Signature, *Sun Among Us*** · Action: Every other ally in the scene gains 4 Flame.
+- **Core trait, *Inner Sun***: Each time you spend Flame, you gain vigor equal to half your Tier, rounded up.
+- **Halo active, *Corona***: *Inner Sun* gives vigor equal to your full Tier, and one ally within Short gains half as much, rounded up.
+- **Signature, *Sun Among Us*** · Action: Every foe within Short takes twice your Tier in damage and is Blinded.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
-| **Vigor Wash** | Active · Free (2 Flame) | Once a turn, allies within Short gain vigor equal to your Tier. | It reaches allies within Medium | Each ally also clears one status | The vigor equals twice your Tier |
+| **Vigor Wash** | Active · Free (3 Flame) | Once a turn, you gain vigor equal to twice your Tier, and allies within Short gain half your Tier, rounded up. | It reaches allies within Medium | You also clear one status | You gain three times your Tier instead |
 | **Burn Bright** | Passive | Your Halo rises by 2 instead of 1 when you spend Flame. | Once a round for each ally within Short, they also gain 2 Halo instead of 1 when they spend Flame | Start fights at Halo 1 | Start fights with 3 more Halo, on top of any you already have |
-| **Shelter in Light** | Interrupt (1 Flame) | An ally within Short halves the damage of one hit. | Shelter in Light costs no Flame | It reaches allies within Medium | Once a fight, cancel the damage completely |
+| **Shelter in Light** | Interrupt (1 Flame) | When a hit lands on you or an ally within Short, reduce the damage by your Tier. | Shelter in Light costs no Flame | It reaches allies within Medium | Once a fight, cancel the damage completely |
 | **Flame Lance** | Active · Strike | A Strike that reaches Medium, using your Halo as your damage bonus if it's higher than your own. | It reaches Long | An ally of your choice also gains vigor equal to your Halo | It hits as a Burst |
-| **Warm Hands** | Passive | Between fights, allies regain 2 extra HP. | Allies regain 4 extra HP instead | Also clear one Wound, once an adventure | You can also clear a Scar, at a cost of 1 Debt |
-| **Rekindle** | Active · Action | Rescue an ally at any range within Medium, for 2 Flame. | The ally comes back at half HP | Once a fight it costs no action | It reaches allies within Long |
-| **Blaze of Glory** | Passive | When you're bloodied, your Kindles give double. | While bloodied you also get +1 Armor | When you become bloodied, gain 2 Halo | Kindle costs no action while you're bloodied |
+| **Warm Hands** | Passive | Between fights, you regain extra HP equal to twice your Tier, and allies regain 1. | Allies regain 3 extra HP instead | You also clear one Wound, once an adventure | You can also clear a Scar, at a cost of 1 Debt |
+| **Rekindle** | Interrupt (2 Flame) | Once a fight, when a hit would defeat you, stay at 1 HP. | You also gain vigor equal to twice your Tier | You can use it on an ally within Medium instead | Rekindle costs no Flame |
+| **Blaze of Glory** | Passive | While you're bloodied, *Inner Sun* gives double. | While bloodied you also get +1 Armor | When you become bloodied, gain 2 Halo | When you become bloodied, your Halo rises to 6 |
 | **Dazzle** | Gambit (2 Flame) | Every foe at Close is Blinded. | It affects foes within Short | Dazzle costs 1 Flame | Those foes are also Dazed |
 
 ### Atru Mystic
 
-A priest whose paradox prayers bless allies and confound foes.
+A priest whose paradox prayers bless their own hand and spoil their enemy's.
 
-- **Core trait, *Paradox Prayer***: The first Strike each round made within Short of you, other than your own, gets a boon if it's an ally's and a curse if it's a foe's.
-- **Halo active, *Two Truths***: *Paradox Prayer* works on the first two of those Strikes each round.
-- **Signature, *Atru's Answer*** · Action: For every roll in the next round, allies roll twice and keep the better, and foes roll twice and keep the worse.
+- **Core trait, *Paradox Prayer***: Your first Strike each round gets a boon, and the first Strike against you each round takes a curse.
+- **Halo active, *Two Truths***: *Paradox Prayer* works on the first two of each.
+- **Signature, *Atru's Answer*** · Action: For every roll in the next round, you roll twice and keep the better, and foes roll twice and keep the worse.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
-| **Blessing** | Active · Free (1 Flame) | Once a turn, an ally within Short gains vigor equal to your Tier and a boon. | It affects two allies | It reaches allies within Medium | It also clears every status on them |
+| **Blessing** | Active · Free (2 Flame) | Once a turn, you gain vigor equal to your Tier and a boon. | An ally within Short gains the same | You gain twice your Tier instead | It also clears every status on you |
 | **Curse** | Gambit (2 Flame) | The target is Vulnerable. | Curse reaches Medium | Curse costs 1 Flame | The target is also Weakened |
 | **Hold Both** | Passive | Once a fight, roll an attack twice and keep either. | Use it twice a fight | You can use it on an ally's attack within Short | Use it once a round instead of once a fight |
-| **Litany** | Active · Press | Make a Press. Every ally within Short gets +1 Defense until your next turn. | Allies get +2 Defense instead | It reaches allies within Medium | The Defense lasts until the end of the following round |
+| **Litany** | Active · Press | Make a Press. You get +1 Defense until your next turn. | You get +2 Defense instead | Allies within Short get +1 Defense too | The Defense lasts until the end of the following round |
 | **Contradiction** | Interrupt (2 Flame) | When a foe hits, it must reroll and keep the lower. | The foe also loses 1 Flame | It works on any foe you can see | Once a round, it doesn't use your interrupt |
 | **Scripture** | Passive | Out of combat, once a session, ask one question of a holy text and get a true but riddling answer. | Ask two questions | The answer comes plainly, without riddles | Once a story, put the question to a god instead |
 | **Sanctuary** | Active · Free (2 Flame) | Once a fight, make your band holy ground until your next turn: foes there take a curse. | It lasts until the end of the following round | The band also counts as cover for allies | Bless every band you choose within Short |
-| **Martyrdom** | Interrupt | Take a hit meant for an ally within Short; it deals half. | Gain Halo equal to the Flame the attacker wagered | It reaches allies within Medium | Once a fight, you take no damage at all |
+| **Martyrdom** | Interrupt (2 Flame) | When a hit lands on you or an ally within Short, take it yourself at half damage, and gain Halo equal to the Flame wagered on it. | Your next Strike gets +1 boon | It reaches allies within Medium | Once a fight, you take no damage at all |
 
 ### Iron Monk
 
@@ -282,19 +283,19 @@ An unarmed street fighter who mocks, drinks and fights with anything to hand.
 
 ### The Master
 
-A teacher who instructs a student mid-fight and turns foes' blows aside.
+A teacher who learns a foe as they fight it, and turns its blows aside.
 
-- **Core trait, *Student***: Choose one ally as your student. They get +1 boon on Strikes against any foe you've attacked since the start of your last turn.
+- **Core trait, *Student***: You get +1 boon on Strikes against any foe you've attacked since the start of your last turn. You can choose one ally as your student: they get +1 to hit with Strikes against those foes.
 - *Lineage*: your student can learn your style's lineage node from you (see [Martial styles as trees](trees.md#martial-styles-as-trees)).
 - **Halo active, *Rooted Mountain***: You can't be moved, and gambits against you automatically fail.
 - **Signature, *Sublime Parry*** · Action: Until your next turn, any attack that misses you or your student is turned back on the attacker for its full damage.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
-| **Swat Flies** | Interrupt (1 Flame) | Once a fight, turn a hit from a foe of your Tier or lower into a miss. | It works on foes of any Tier | Swat Flies costs no Flame | Use it once a round instead of once a fight |
+| **Swat Flies** | Interrupt (2 Flame) | Once a fight, turn a hit from a foe of your Tier or lower into a miss. | It works on foes of any Tier | Swat Flies costs 1 Flame | Use it once a round instead of once a fight |
 | **Dragon Gazes in Mirror** | Active · Action | Copy the last technique a foe used against you; use it this turn. | You can use the copied technique for the rest of the fight | Once a fight it costs no action | Learn it permanently for 3 XP. You keep one learned technique at a time: learning another replaces it |
-| **Second Student** | Passive | Choose a second student. | Choose a third student too | Your students gain +1 Defense | Every ally counts as a student |
-| **Lesson by Pain** | Active · Press | A Press against a foe; on a hit, your student gains 2 Flame. | Your student gains 3 Flame instead | A hit also lowers the foe's Guard by 2 | Then your student takes one action right away; it can't use that to give another action |
+| **Second Student** | Passive | Choose a second student. Your own Strikes against foes you've attacked since the start of your last turn get +1 damage. | Choose a third student too | You get +1 Defense against those foes | The damage becomes +2, and every ally counts as a student |
+| **Lesson by Pain** | Active · Press | Make a Press. You gain 1 more Flame from it. | Your student gains 1 Flame too | It also lowers the foe's Guard by 2 | Then make a Strike as part of the same action |
 | **Deep Root** | Passive | +1 Armor and you ignore push and Prone. | +2 Armor instead | Allies at Close also ignore push and Prone | You also can't be made Immobile |
 | **Impatient** | Passive | Start every fight with +2 Flame. | Start with +3 Flame instead | You also start at Halo 1 | You take the first turn of the fight, with one extra action |
 | **Dragon Swallows the Mountain** | Interrupt | When an Area is aimed at you or an ally at Close, absorb it; gain Flame equal to its source's Tier. | Then release it as your own Area against your foes | It protects allies within Short | Once a fight, it doesn't use your interrupt |
@@ -328,7 +329,7 @@ Each Art Discipline is tied to one colour of the Art. Red-White, the Art that wo
 *White (Division).* The self, space and time: speed, teleporting, perception.
 
 - **Will rider**: Spending your Will die on a White spell also moves you one band.
-- **Core trait, *Imperceptible Speed***: Once a round, after any ally acts, you can move one band, ignoring Withdraw.
+- **Core trait, *Imperceptible Speed***: Once a round, after anyone else acts, you can move one band, ignoring Withdraw.
 - *Fold Space*: your free move can be a teleport, up to Medium.
 - **Halo active, *Shade Left Behind***: You leave shades of yourself behind. The first attack against you each round takes a curse.
 - **Signature, *Cut the Moment*** · Action: Take a full extra turn immediately after this one.
@@ -338,8 +339,8 @@ Each Art Discipline is tied to one colour of the Art. Red-White, the Art that wo
 | **Divination** | Passive | At the start of a fight, ask the GM which foe is most dangerous and which is weakest. | You also learn one ability of each of those foes | Allies get +1 boon on their first attack | Ask any question once a fight |
 | **Blink Strike** | Active · Strike | Teleport to Close with a foe within Long and Strike it. | The Strike adds your Will die to damage | Afterwards, teleport back to where you started | It never counts as Withdrawing, and foes can't use interrupts against it |
 | **Slow Time** | Active · Press (3 Flame) | Make a Press. The target is also Dazed and can't use interrupts, and it acts last next round. | Slow Time reaches Long | Slow Time costs 2 Flame | It affects two targets |
-| **Haste** | Active · Action | An ally within Short takes one action now. | It affects two allies | It reaches allies within Medium | Once a fight, the ally takes a full turn instead |
-| **Fold Away** | Interrupt (2 Flame) | When an ally is attacked, teleport them one band. If that takes them out of its reach, the attack misses; if not, it takes a curse. | Teleport them two bands | It works on allies within Long | It costs 1 Flame |
+| **Haste** | Active · Free (1 Flame) | Once a fight, take one extra action this turn. It can be a second Press or Strike. | An ally within Short can take one action too | Haste costs no Flame | Use it twice a fight, once a turn |
+| **Fold Away** | Interrupt (2 Flame) | When you or an ally within Short is attacked, teleport that person one band. If that takes them out of its reach, the attack misses; if not, it takes a curse. | Teleport them two bands | It works on allies within Long | It costs 1 Flame |
 | **Second Sight** | Passive | You see through illusions, and through walls up to Short, and you see invisible and Concealed creatures. | You see through walls up to Medium | You see blows coming: the first attack against you each round takes a curse | You can't be surprised |
 | **Space Cut** | Active · Strike | A Strike that divides space: it ignores Armor and cover, reaching Medium. | It reaches Long | It adds your Will die to damage | It hits every foe at Close to you as a Sweep |
 | **Pocket of Now** | Active · Action (4 Flame) | Once a fight, a Burst area at Short where time stops for foes: they're Stunned until your next turn (clash of wills to resist). | You can centre the Burst within Medium | Allies inside it each take one action right away | It covers a Field area |
@@ -401,7 +402,7 @@ Each Art Discipline is tied to one colour of the Art. Red-White, the Art that wo
 | **Pact** | Passive | You have a patron (a devil, a master or a ruler) who grants a favour each session while pleased and asks one when displeased. Once per fight, call on the pact to refill your Will die; the GM gains a Doom point. | Call on it twice a fight | Calling on it also ends one status on you | Once a story, the GM gains no Doom point for it |
 | **Bend the Mind** | Active · Press (2 Flame) | Make a Press. The target also gains Hatred of a creature you choose, or is Pacified. | Bend the Mind costs 1 Flame | It reaches Long | The target gains Hatred and is Pacified |
 | **Charm** | Passive | Out of combat, a clash of wills makes someone treat you as a friend for a scene. | It lasts a day | Charm two people at once | Until you betray them |
-| **Mirage** | Active · Action | Hide an ally or yourself: Concealed until it attacks. | Hide two allies | Hidden allies also gain +1 Defense | Hidden allies stay Concealed after their first attack |
+| **Mirage** | Active · Action | Hide yourself or an ally: Concealed until the hidden one attacks. | Hide two people | Anyone you hide also gains +1 Defense | Anyone you hide stays Concealed after their first attack |
 | **Whisper Doubt** | Active · Press (1 Flame) | Make a Press. The target also loses 2 Flame and its interrupt. | The target loses 3 Flame instead | It reaches Long | Its Strikes can't be Declared for the rest of the fight |
 | **Contract** | Active · Free | Once a fight for each foe, name one thing it must not do on its next turn, such as attack a certain ally. If it does, it becomes Exposed and owes you Debt. | Name two things | It lasts for the foe's next two turns | It's also Stunned on breaking it |
 | **Lovely Lie** | Interrupt (1 Flame) | When a foe attacks you or an ally within Short, it attacks an illusion instead: the attack misses. | The attacker is also Dazed | It protects allies within Medium | Once a fight, it costs no Flame and doesn't use your interrupt |

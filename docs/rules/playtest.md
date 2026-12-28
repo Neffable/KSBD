@@ -1425,16 +1425,16 @@ The fights also changed one habit first: a Duellist whose tree has *Through the 
 
 ### Where every Path stands
 
-Measured after all four Paths were finished, with the new teammates in every party, at 25,600 fights each.
+Measured after [every Discipline was made selfish](#every-discipline-made-selfish), with the new teammates in every party, at 12,800 fights each.
 
 | Path | Wins | Best to worst |
 | --- | --- | --- |
-| Edge | Cutter 78.7%, Shadeside Knife 77.1%, The Hunter 75.5%, Duellist 75.1% | 3.6 points |
-| Iron | Wall of Throne 75.7%, The Boss 75.3%, Juggernaut 75.1%, Belligerent Knight 73.7% | 2.0 points |
-| Breath | Iron Monk 78.9%, Halo-Bearer 77.7%, The Master 77.6%, Atru Mystic 77.1% | 1.8 points |
-| Art | Red Hand 76.7%, The Refined 76.6%, White Hand 75.7%, Word-Smith 74.9% | 1.8 points |
+| Edge | Cutter 78.1%, Shadeside Knife 76.1%, The Hunter 75.8%, Duellist 74.5% | 3.5 points |
+| Iron | The Boss 75.4%, Wall of Throne 75.2%, Juggernaut 73.6%, Belligerent Knight 71.9% | 3.5 points |
+| Breath | Iron Monk 79.0%, Atru Mystic 77.8%, Halo-Bearer 77.2%, The Master 76.6% | 2.3 points |
+| Art | Red Hand 77.9%, The Refined 77.2%, Word-Smith 75.5%, White Hand 74.0% | 4.0 points |
 
-All 16 are between 73.7% and 78.9%. The Cutter, the Shadeside Knife and Breath's four are up to 2 points above the target, because their teammates got better after they were finished. That is left for when the Paths are compared.
+All 16 are between 71.9% and 79.0%. The Belligerent Knight is 1 point under the target range. None of its own rules changed, but its teammates now keep more of their help for themselves. The Cutter, the Iron Monk, the Atru Mystic, the Red Hand and two others are up to 2 points over the range. That is left for when the Paths are compared.
 
 Every party has one Discipline of each Path, so finishing one Path moves the others. Iron's rework raised Edge, Breath and Art by 2 to 3 points, because the weakest two Iron Disciplines got stronger. Breath's lowered Edge, Iron and Art by 1 to 3, because its strongest got weaker. Art's raised the others by 1 to 2. The tables of each Path show the numbers from when it was finished. Iron started at Juggernaut 86.7%, The Boss 80.3%, Wall of Throne 66.0% and Belligerent Knight 65.2%.
 
@@ -1599,6 +1599,29 @@ All four are on target, 1.8 points apart. Builds run from 73% to 80%. No Art Dis
 
 `TUNE` settings that go back: `art_rungs`, `art_binds`, `art_press`, `paper_cost`, `fist_half`, `burn_cost`, `lies_free` and `shade`.
 
+### Every Discipline made selfish
+
+No Discipline is a support class any more. Each part of one has to help its owner more than any one ally, and still work with no ally there. Of the 16, eight had parts that failed that, 33 in all. Support comes from the martial trees and the Words of the Art instead.
+
+| | Before | After, in parties | Alone, before | Alone, after |
+| --- | --- | --- | --- | --- |
+| Wall of Throne | 76.1% | 76.9% | 81% | 89% |
+| The Hunter | 75.5% | 76.4% | 82% | 82% |
+| Halo-Bearer | 77.7% | 77.2% | 69% | 82% |
+| Atru Mystic | 78.2% | 77.2% | 73% | 73% |
+| The Master | 77.5% | 76.7% | 79% | 81% |
+| White Hand | 75.2% | 74.0% | 63% | 66% |
+
+The party numbers use the old teammates, so they show each Discipline's own change. The numbers alone are for a Lone Hero, the app's rule for one character, in Hard and Deadly fights. The Shadeside Knife's and The Refined's changes (*Distraction* and *Mirage*) aren't played in these fights.
+
+- **Wall of Throne.** Everything it did for allies works on the Wall too. That was worth more than the target allows, so *Plant the Staff* costs 2 Flame, and allies only get Armor at Halo 3. *Hold the Gate* is a Strike that ignores Guard, once a round, in place of a curse.
+- **Halo-Bearer.** *Kindle* is gone, and *Shared Flame* is *Inner Sun*: spending Flame gives the Halo-Bearer vigor. That is worth about 2 points in a party. *Shelter in Light* takes your Tier off a hit. At half the damage it was 4 points stronger. *Vigor Wash* costs 3 Flame.
+- **Atru Mystic.** *Paradox Prayer* works on the Mystic's own Strikes and on Strikes against them. *Martyrdom* at 2 Flame gives up 4 points, and *Blessing* at 2 Flame gives up 2.
+- **The Master.** The boon against foes they've attacked is the Master's, and a student gets +1 to hit. *Swat Flies* costs 2 Flame.
+- **White Hand.** *Haste* is an extra action of their own, once a fight. It can be a second Press or Strike. They're still the weakest alone.
+
+`TUNE` settings that go back: `wall`, `halo`, `atru`, `master`, `white` and `harry`, each set to `ally`.
+
 ### What the fights leave out
 
 `winrates.py gaps` prints this list for any Discipline. For all 16:
@@ -1614,10 +1637,10 @@ All four are on target, 1.8 points apart. Builds run from 73% to 80%. No Art Dis
 | Juggernaut | *Battering Ram* | *Brace* | *Iron Hide* A and B; *Momentum* B; *Brace* mastery; *Wrecking Ball* A and mastery |
 | The Boss | *Lieutenant*, *Protection Money* | | *Get Him!* B and mastery; *Meat Shield* B and mastery; *Rally* B; all of *Swarm* and *Turf* |
 | Iron Monk | *Street Friends* | | *Drunken Stagger* B and mastery; *Iron Body* B and mastery; all of *Mockery*, *Bottle to the Head*, *Hundred Fists* and *Humble* |
-| Halo-Bearer | *Warm Hands*, *Dazzle* | | *Burn Bright* B; *Shelter in Light* B and mastery; all of *Flame Lance*, *Rekindle* and *Blaze of Glory* |
-| Atru Mystic | *Scripture* | *Curse* | *Blessing*, *Litany* and *Curse* masteries; *Curse* A; *Contradiction* B; *Sanctuary* B and mastery; *Martyrdom* B and mastery; all of *Hold Both* |
-| The Master | *Dragon Gazes in Mirror*, *Renowned* | *Dragon Swallows the Mountain* | *Swat Flies* A; *Lesson by Pain* A and mastery; *Deep Root* B and mastery; *Impatient* A and mastery; all of *Second Student* and *Dragon Swallows the Mountain* |
-| White Hand | *Divination*, *Second Sight* | *Pocket of Now* | *Slow Time* A and mastery; *Haste* mastery; *Fold Away* A; all of *Blink Strike*, *Space Cut* and *Pocket of Now* |
+| Halo-Bearer | *Warm Hands*, *Dazzle* | | *Burn Bright* B; *Shelter in Light* B and mastery; all of *Flame Lance* |
+| Atru Mystic | *Scripture* | *Curse* | *Litany* and *Curse* masteries; *Curse* A; *Contradiction* B; *Sanctuary* B and mastery; all of *Hold Both* |
+| The Master | *Dragon Gazes in Mirror*, *Renowned* | *Dragon Swallows the Mountain* | *Swat Flies* A; *Lesson by Pain* mastery; *Deep Root* B and mastery; *Impatient* A and mastery; all of *Dragon Swallows the Mountain* |
+| White Hand | *Divination*, *Second Sight* | *Pocket of Now* | *Slow Time* A and mastery; *Haste* A; *Fold Away* A; all of *Blink Strike*, *Space Cut* and *Pocket of Now* |
 | Word-Smith | *Ringing Voice*, *SILENCE*, *Hoarse* | *Echo*, *Shout Down* | *Echo* B and mastery; *BREAK* B and mastery; *BURN* A and mastery; all of *Shout Down* and *Command Presence* |
 | Red Hand | *Wall*, *Mend Matter*, *Quicksand* | *Melt Armour* | *Paper Soldiers* B and mastery; *Stone Fist* B; *Melt Armour* A and mastery; *Turn to Salt* B and mastery; all of *Shape Weapon* |
 | The Refined | *Charm*, *Mirage* | | *Double*, *Bend the Mind* and *Whisper Doubt* B and mastery; *Pact* and *Contract* A and mastery; *Lovely Lie* B |

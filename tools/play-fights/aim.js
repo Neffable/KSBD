@@ -77,10 +77,12 @@ async function run(b, [name, opt, d3, url]) {
 
   // ---- an ally
   await start('cutter', 5, [2, 2]); await p.evaluate(() => KSBDPlay._t.render());
+  await p.evaluate(() => { const h = KSBDPlay.heroes.monk; h.custom = true; h.loadout.push('Mirage'); }); // a hero of your own, with Mirage, which hides an ally
   await start('monk', 5, [2, 2], { party: { cutter: 'me', monk: 'me' } });
-  s = await st(); const pal = await p.evaluate(() => { const g = KSBDPlay.state(), x = g.units.find(u => u.key === 'cutter'); x.F = 0; g.waiting.u.disc = 'Halo-Bearer'; KSBDPlay._t.render(); return x.id; }); // Kindle is the Halo-Bearer's
-  await press(tile('Kindle')); await shot('ally'); ok(await p.locator('.kp-board .kp-tok.kp-pc.kp-tgtable').count() > 0, 'allies light up', s); await tok(pal); s = await st();
-  ok(!s.pend && await p.evaluate(id => KSBDPlay.state().units.find(u => u.id === id).F, pal) > 0, 'the ally', s);
+  await p.evaluate(() => { const h = KSBDPlay.heroes.monk; h.custom = false; h.loadout.pop(); });
+  s = await st(); const pal = await p.evaluate(() => { const g = KSBDPlay.state(), x = g.units.find(u => u.key === 'cutter'); return x.id; });
+  await press(tile('Mirage')); await shot('ally'); ok(await p.locator('.kp-board .kp-tok.kp-pc.kp-tgtable').count() > 0, 'allies light up', s); await tok(pal); s = await st();
+  ok(!s.pend && await p.evaluate(id => KSBDPlay.state().units.find(u => u.id === id).st.Concealed, pal), 'the ally', s);
 
   // ---- a zone
   await start('white', 5, [2, 2]); await p.evaluate(() => { const u = KSBDPlay.state().waiting.u; u.will = 2; KSBDPlay._t.render(); });

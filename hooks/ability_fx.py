@@ -255,7 +255,7 @@ FX_OK = {"edge", "dmg", "boon", "hit", "pierce", "ignGuard", "ignScale", "ignCov
          "clash", "startF", "startHalo", "trig", "onhit", "push", "mult", "curseIn", "rider", "stat", "high", "nodiff", "flies",
          "freeWithdraw", "noClashLower", "noIntVs", "give", "self", "foe", "foes", "mark", "noInt", "int", "nocrit", "steal", "sunder", "aura", "fullArea", "artResist", "divided", "command",
          "trap", "trapFx", "terrain", "terrainFx", "summon", "traps", "breakFeat", "breakHaz", "hazPush", "hazPushSet", "pushCrash",
-         "holdDmg", "holdPush", "gate", "gateCurse", "draw", "drawHit",
+         "holdDmg", "holdPush", "gate", "draw", "drawHit",
          "irider", "frider", "prider", "tag", "again", "pressLess", "missDmg", "recoil", "slay", "pursuit", "freeSprint", "freeMove",
          "rush", "curseSelf", "pastVig", "loanF", "dr", "pullClose", "armorX", "areaArmor", "healPress", "halfOut", "pushMore",
          "buff", "hex", "cost", "critOn", "auraVs", "wall", "pressFlame", "endHurt", "reroll", "gambitCost", "lend",
@@ -266,18 +266,18 @@ TRIG_ON = {"drop", "missed", "hit", "hurt", "strikeHit", "pressHit", "clashWin",
            "turnEnd", "strikeMiss", "declMiss", "lowRoll", "allyDownAny", "allyDrop", "hookHit", "foeBloodied",
            "strikeBloodied", "fightStart", "press", "teleport", "pressed", "strikeDmg", "allyMiss", "allyCrit", "pacAttack",
            "struck", "allyStrike", "taught"}
-TRIG_WHAT = {"flame", "halo", "vig", "hp", "drain", "hurtSrc", "stSrc", "guardSrc", "clear", "allyFlame", "keep",
+TRIG_WHAT = {"flame", "halo", "haloTo", "vig", "hp", "drain", "hurtSrc", "stSrc", "guardSrc", "clear", "allyFlame", "keep",
              "keepHalf", "keepAll", "burnClose", "nextStrikeDamage", "nextStrikeEdge", "move", "nextVs", "curseSrc",
              "curseFoes", "drainNear", "teamFlame", "hatredAll", "conceal", "markFoe", "nameFoe", "extraAct",
              "clearSt", "ask", "theirFlame", "nextBoon",
              "wise", "points", "readFoe", "sheathe", "doom", "def", "freeRush", "store", "perch", "bell", "orbit", "unhide", "sate", "starve", "song", "drift", "hide", "bite", "hurtNear", "passVertigo"}
 GIVE = {"nextBoon", "vig", "def", "flame", "hp", "act", "clear", "rescue", "halo", "clearSt", "press", "strike", "swap", "conceal", "half", "zero", "fetch", "skin"}
-SELF = {"clear", "ward", "onestone", "flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt", "gate", "sheathe", "stepCut", "bloom",
+SELF = {"act", "clear", "ward", "onestone", "flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt", "gate", "sheathe", "stepCut", "bloom",
         "plant", "beg", "contempt", "undying", "cursed", "vanish", "sink", "feed", "mount", "remount", "hide", "burn", "nextHit", "strikeBoon"}
 ATK_OK = {"weight", "fist", "flat", "halo6", "take", "kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boons", "hit", "pierce", "ignGuard", "ignScale", "ignCover",
           "reach", "push", "mult", "wagerMult", "adv", "noClash", "auto", "steal", "st", "edgeFrom", "declared", "guardDrop",
           "after", "area", "half", "mainFull", "sunder", "hatred", "drain", "gain", "noInt", "move", "slay",
-          "critSt", "uses", "guardMinus", "to", "x", "once", "noFlame", "guiltySt", "unconceal", "banish", "hatredAlly", "hazx2",
+          "critSt", "uses", "guardMinus", "to", "x", "once", "noFlame", "guiltySt", "unconceal", "banish", "hatredAny", "hazx2",
           "strip", "full", "noLeave", "dmgFoes", "breakFeat", "dispel", "unbind",
           "set", "brk", "mobFull", "selfDmg", "bothDmg", "bothDrain", "bothSt", "plus", "guard2", "pressDry", "curseVs", "untilAct", "stTurns", "crash", "crashFoe", "nearSt",
           "mainSt", "chain", "landPress", "noReturn", "areaR",
@@ -305,7 +305,7 @@ COND_OK = {"declared", "bloodied", "tBloodied", "higher", "lower", "mob", "noArm
            "tNew", "firstTurn", "tRound", "tPressed", "crit", "wager", "by", "extraTurn", "headMove", "below", "bigger", "legend", "tHolds", "movedLast",
            "sorcery", "bands", "dropped", "aTag", "pressedNow", "onFeature", "usedInt", "fallen", "tier", "lesson", "own", "did",
            "resonant", "has", "hasBad", "overext", "clasher", "lost", "noKit", "fact", "onTurf", "used", "usedNow", "isStrike", "notAttacked", "gnext", "hitMe",
-           "word", "stepped", "armored", "tQuarry", "tPet", "petStrike", "tOwes", "@me", "oathOf", "studentOf", "round", "always", "movedNow", "tStruck<2", "tNamed",
+           "word", "stepped", "armored", "tQuarry", "tPet", "petStrike", "tOwes", "@me", "atPost", "tTaught", "round", "always", "movedNow", "tStruck<2", "tNamed",
            "mySt", "tWise", "tRead", "aFirst", "tAtkAlly", "voice", "walls", "fromHigh", "noAtkLast", "hurt", "knows", "mateClose", "staff", "iron", "blade", "vert", "spun", "aimed", "speed", "rode2", "mounted",
            "hunt", "huntFar", "huntGuilty", "takeable", "adrift", "crash", "drift", "beast", "claws", "winded", "hitBlood", "hideLow", "hideUp", "tBitten", "savage", "focused",
            "shown", "burnt", "isPress", "moreFlame", "depth", "lit", "fuel", "noFuel", "clarity", "eye",
@@ -686,7 +686,6 @@ def gambit_effects(s):
     sub(r"(?:is )?pushed (one|two) bands?(?: and (" + ST + r"))?",
         lambda m: (o.__setitem__("push", num(m.group(1))), o.setdefault("st", []).extend(stlist(m.group(2) or ""))))
     sub(r"^takes (\d) damage", lambda m: o.__setitem__("dmg", int(m.group(1))))
-    sub(r"^gains Hatred of an ally you choose", lambda m: o.__setitem__("hatredAlly", 1))
     sub(r"^gains Hatred of a creature you name", lambda m: o.__setitem__("hatred", 1))
     sub(r"(?:[Tt]he target|[Ii]t) loses (\d) Flame and its interrupt", lambda m: (o.__setitem__("drain", int(m.group(1))), o.__setitem__("noInt", 1)))
     sub(r"(?:[Tt]he target|[Ii]t) loses its interrupt(?: this round| until its next turn)?", lambda m: o.__setitem__("noInt", 1))
@@ -997,7 +996,6 @@ PASSIVES = [
     (r"A foe you hold takes damage equal to your Tier at the start of each of its turns", lambda m: P("holdDmg", n="T")),
     (r"A Strike against a foe you're holding pushes it (one|two) bands? when you let go", lambda m: P("holdPush", n=num(m.group(1)), on="strike")),
     (r"A Sweep against a foe you're holding also pushes it (one|two) bands? when you let go", lambda m: P("holdPush", n=num(m.group(1)), on="strike", **{"if": ["area"]})),
-    (r"Foes at Close to you take a curse on attacks against anyone else", lambda m: P("gateCurse", n=1)),
     (r"Foes can't move past you at Close (?:without spending an action|at all)", lambda m: P("gate", n=1)),
     # Shivering Arrow: what each stage of Hold does is written out in play.js (HOLD_EDGE)
     (r"A drawn Strike gets \+1 to hit for each Hold after the first \(max \+(\d)\)", lambda m: P("drawHit", n=1, max=int(m.group(1)))),
@@ -1540,7 +1538,7 @@ INT_DO = {"def", "curse", "worse", "miss", "cancel", "redirect", "half", "zero",
           "pushSrc", "stSrc", "noIntSrc", "drainSrc", "strike", "press", "follow", "reroll", "reflect", "stay1", "heal",
           "selfSt", "kettle", "moveTgt", "overbear", "after", "hurtSrc", "clashWin", "stop", "turn", "act",
           "shadePress", "hammer", "boonVs", "hold", "curseNext", "healTgt", "startFlame", "disarm", "skin", "debt",
-          "vigor2", "hook", "lackey", "soldier", "clearSelf", "flameTgt", "haloWager", "noAtk", "reflectHalf", "clashFor", "absorb", "outMiss", "shout", "vertSrc", "vertHit", "mount", "speed", "seal", "drift", "brow"}
+          "vigor2", "hook", "lackey", "soldier", "clearSelf", "flameTgt", "haloWager", "vigor", "nextStrike", "noAtk", "reflectHalf", "clashFor", "absorb", "outMiss", "shout", "vertSrc", "vertHit", "mount", "speed", "seal", "drift", "brow"}
 INT_IF = {"sorcery", "cutSpell", "form", "lesson", "adrift", "aVert", "aClose", "aTierLE", "tLower", "aWithin", "aHatred", "aPet", "devil", "aBreached", "tDebt", "mounted", "seal", "focused", "seen"}
 
 # (pattern, what it says about the moment)
@@ -1558,10 +1556,9 @@ INT_TRIG = [
     (r"[Ww]hen an attack from Short or further targets you or an ally at Close to you", dict(on="attacked", who="any", r=0, tag="ranged")),
     (r"[Ww]hen you or an ally within Short is attacked with a weapon", dict(on="attacked", who="any", r=1, tag="weapon")),
     (r"[Ww]hen you or an ally within Short is attacked", dict(on="attacked", who="any", r=1)),
-    (r"[Ww]hen you or an ally within Short is hit", dict(on="hit", who="any", r=1)),
+    (r"[Ww]hen you or an ally within Short is hit|[Ww]hen a hit lands on you or an ally within Short", dict(on="hit", who="any", r=1)),
     (r"[Ww]hen an Area is aimed at you or an ally at Close", dict(on="area", who="any", r=0)),
     (r"[Ww]hen a foe attacks you or an ally within Short", dict(on="attacked", who="any", r=1)),
-    (r"[Ww]hen an ally is attacked", dict(on="attacked", who="ally", r=9)),
     (r"[Ww]hen a Strike hits an ally at Close to you", dict(on="hit", who="ally", r=0, k="strike")),
     (r"[Ww]hen a Strike you can see coming hits you", dict(on="hit", k="strike", **{"if": ["seen"]})),
     (r"[Ww]hen a Strike you can see coming would defeat you", dict(on="defeat", k="strike", **{"if": ["seen"]})),
@@ -1572,7 +1569,7 @@ INT_TRIG = [
     (r"[Ww]hen a foe attacks an ally within Short whose Tier is lower than yours", dict(on="attacked", who="ally", r=1, **{"if": ["tLower"]})),
     (r"[Ww]hen a foe at Medium or closer Strikes an ally", dict(on="attacked", who="ally", r=9, k="strike", **{"if": ["aWithin:2"]})),
     (r"[Ww]hen a foe that hates you attacks an ally instead", dict(on="attacked", who="ally", r=9, **{"if": ["aHatred"]})),
-    (r"[Ww]hen a foe at Close to your beast attacks an ally", dict(on="attacked", who="ally", r=9, **{"if": ["aPet"]})),
+    (r"[Ww]hen a foe at Close to your beast attacks you or an ally", dict(on="attacked", who="any", r=9, **{"if": ["aPet"]})),
     (r"[Aa]fter a foe declares an attack", dict(on="attacked", who="any", r=9)),
     (r"[Ww]hen a hit would defeat you|[Ww]hen you'd be defeated", dict(on="defeat")),
     (r"[Ww]hen an ally at Close would be defeated", dict(on="defeat", who="ally", r=0)),
@@ -1604,7 +1601,6 @@ INT_FX = [
     (r"halve (?:its|the) damage|take half the damage", [dict(e="half")], dict(on="hit")),
     (r"halve a Strike's damage", [dict(e="half")], dict(on="hit", k="strike")),
     (r"halve damage from an Area", [dict(e="half")], dict(on="hit", tag="area")),
-    (r"[Aa]n ally within Short halves the damage of one hit", [dict(e="half")], dict(on="hit", who="ally", r=1)),
     (r"block it with your head: take half damage", [dict(e="brow")], None),
     (r"your head gets there first: take no damage from it", [dict(e="zero")], None),
     (r"add your Will die to their Defense, or twice your Will die against a bullet, bolt or arrow",
@@ -1628,7 +1624,7 @@ INT_FX = [
     (r"(?:it attacks an illusion instead: )?the attack misses", [dict(e="miss")], None),
     (r"[Aa] ranged Strike against you misses", [dict(e="miss")], dict(on="attacked", k="strike", tag="ranged")),
     (r"turn a missile or bullet away \(it misses\)", [dict(e="miss")], dict(on="attacked", tag="ranged")),
-    (r"teleport them one band", [dict(e="moveTgt", n=1)], None),
+    (r"teleport (?:them|that person) one band", [dict(e="moveTgt", n=1)], None),
     (r"once the attack is done, teleport them one band", [dict(e="after", what="moveTgt")], None),
     (r"once the attack is done, push the attacker one band", [dict(e="after", what="pushSrc")], None),
     (r"push it one band", [dict(e="pushSrc", n=1)], None),
@@ -1643,11 +1639,11 @@ INT_FX = [
     (r"a Strike against you rolls twice and keeps the worse", [dict(e="worse")], dict(on="attacked", k="strike")),
     (r"an attack against you hits its own maker instead", [dict(e="reflect")], dict(on="hit")),
     (r"take a hit meant for an ally at Close", [dict(e="redirect")], dict(on="hit", who="ally", r=0)),
-    (r"[Tt]ake a hit meant for an ally within Short", [dict(e="redirect")], dict(on="hit", who="ally", r=1)),
-    (r"[Tt]ake a Strike meant for an ally at Close to you, at half damage", [dict(e="redirect"), dict(e="half")], dict(on="attacked", k="strike", who="ally", r=0)),
+    (r"take it yourself at half damage, and gain Halo equal to the Flame wagered on it", [dict(e="redirect"), dict(e="half"), dict(e="haloWager")], None),
+    (r"[Tt]ake a Strike meant for you or an ally at Close to you, at half damage", [dict(e="redirect"), dict(e="half")], dict(on="attacked", k="strike", who="any", r=0)),
     (r"it hits you instead", [dict(e="redirect")], None),
     (r"absorb it; gain Flame equal to its source's Tier", [dict(e="absorb")], None),
-    (r"they stay at 1 HP", [dict(e="stay1")], None),
+    (r"(?:they )?stay at 1 HP", [dict(e="stay1")], None),
     (r"regain HP equal to your Tier instead", [dict(e="heal", n="T")], None),
     (r"(?:and )?become Weakened until the end of your next turn", [dict(e="selfSt", st=["Weakened"])], None),
     (r"halve its damage if it hits", [dict(e="kettle")], None),
@@ -1668,6 +1664,7 @@ INT_MORE = [
     (r"If that takes them out of its reach, the attack misses; if not, it takes a curse", "outMiss"),
     (r"If you win, (.+)", "win"),
     (r"On a hit, (.+)", "onHit"),
+    (r"Your next Strike against that foe gets \+1 boon", "boonVs"),
     (r"Then the clash resolves", "skip"),
     (r"Only for yourself", "skip"),
     (r"First time: (halve) it instead", "fresh"),
@@ -1769,6 +1766,9 @@ def read_interrupt(text):
                 elif where == "wall":
                     # Rising Wall: heavy cover from range, the Will die at Close
                     rec["do"] = [dict(e="def", n="W", far=2)]
+                    ok = True
+                elif where == "boonVs":
+                    rec["do"].append(dict(e="boonVs", kind="strike"))
                     ok = True
                 elif where == "outMiss":
                     # Fold Away: a miss if they land out of its reach, else a curse
