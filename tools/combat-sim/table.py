@@ -18,6 +18,9 @@ Simplifications (also listed on the playtest page):
 - Range bands are one line: each creature has a band number, and two creatures
   are at Close when they share a band. A melee scrum puts most of a fight at
   one band, which is how most table fights end up anyway.
+- RULES['foe_text'] and RULES['foe_range'] are off, so foes have only their
+  numbers: no moves, reach or movement. The rest of this list says what they do
+  with them on (playtest.md, "Foes that use their moves").
 - Foe moves are read from the compendium text by keyword (Poisoned on a Strike,
   reach, Wave or Burst Signatures, phase changes, gambits) and played by a
   simple GM: press, then strike once Flame covers Guard; targets are picked at
@@ -99,7 +102,18 @@ RULES = dict(
     halo_tier=False,        # proposal, not a rule: Halo 6+ counts as one Tier higher for Scale
     guard_floor=0,          # Presses can't take Guard below this ('tier': the target's Tier)
     legend_window=True,     # a status on a Legend can't be cleared before it has lasted one of the Legend's turns (foes.md)
+    foe_text=False,         # foes use the statuses, gambits, phases and Signatures in their stat blocks. False since 22 December
+                            #   2026, by accident: the Attacks line added to every block that day cut the moves off (load_foes)
+    foe_range=False,        # foes use the reach and movement in their stat blocks: archers and guns keep their distance,
+                            #   skirmishers step back after attacking, and a hero pays for a Withdraw to leave Close
 )
+for _kv in os.environ.get('RULES', '').split(','):  # RULES=foe_range=True python3 ..., as with TUNE below
+    if '=' in _kv:
+        _k, _v = _kv.split('=')
+        if _k not in RULES:
+            raise SystemExit(f'RULES has no setting {_k!r}')
+        RULES[_k] = {'True': True, 'False': False}.get(_v, _v)
+FIELD = (-1, 4)  # with foe_range: the bands there are, the party starting at 0 and foes at 2 or 3
 
 # Experiments for the second Discipline pass (disciplines.py); TUNE_ENV lets a run set them.
 TUNE = dict(
@@ -272,7 +286,9 @@ TUNE = dict(
     wall='self',               # the Wall of Throne guards itself as well as allies (before: 'ally', every part that only works on allies)
     lone_wall=True,            # Tenets: a Guilty foe deals half the Wall's Tier less damage to it; 1 Armor at Halo 3 only; no part of it covers allies (before: False, 2 less Guard and Armor of half its Tier)
     staff_cost=2,              # Flame Plant the Staff costs, 1 less with talent B
-    shield_self=2,             # Defense Shield Wall gives the Wall
+    wall_press='halve',        # Shield Wall: 2 Flame, and the next Strike that hits deals half damage; talent A 1 Armor, mastery two Strikes (before: 'defense', 1 Flame and +2 Defense)
+    recite='edge',             # Recite the Law: foes within Short are Guilty, and the Wall's Strikes deal half its Tier more to the Guilty; talent B a curse, mastery the full Tier (before: 'choice', Guilty or a curse)
+    shield_self=2,             # with wall_press='defense': Defense Shield Wall gives the Wall
     bless_cost=2,              # Flame Blessing costs the Mystic
     bless_boon=True,           # and whether it gives a boon as well as vigor
     wash_self=2,               # Vigor Wash gives the Halo-Bearer this many times their Tier, 1 more with the mastery
@@ -402,6 +418,8 @@ class U:
         self.judged = None      # Judgment, talent B: whose
         self.sworn = []         # Oath of Service: the named allies
         self.sworn_b = 0        # one of them: the Defense it gives
+        self.wall_hits = 0       # Shield Wall: how many more Strikes it halves this round
+        self.recited = False     # Recite the Law: more damage to the Guilty for the rest of the fight
         self.staff_half = False  # took this Strike with Plant the Staff, at half damage
         self.quarry = None
         self.pet = None         # the band the Hunter's beast is in
@@ -436,6 +454,8 @@ class U:
         self.curse_next = 0
         self.owner = None       # a minion (the Boss's crew, paper soldiers): the character it fights for
         self.moved_n = 0        # bands moved this turn (Momentum)
+        self.go = {}            # how a foe reaches and moves (RULES['foe_range'])
+        self.fleeing = 0        # bands it's about to get away (Red Smoke)
         self.kind_minion = None
         self.no_tree = False    # winrates.py --no-trees: no martial tree or spells, so plain weapon Strikes
 
@@ -467,7 +487,7 @@ class U:
     def defense(self, att=None):
         d = self.Def + self.def_until_turn
         if self.walled:
-            d += 2 if TUNE['wall'] == 'ally' else TUNE['shield_self'] if self.walled[0] is self else 1
+            d += 2 if TUNE['wall'] == 'ally' else TUNE['shield_self'] * (TUNE['wall_press'] == 'defense') if self.walled[0] is self else 1
         if self.has('Oath of Service') and TUNE['wall'] == 'self' and self.post is not None and self.on_post():
             d += 2 if self.has('Oath of Service A') else 1
         d += self.sworn_b
@@ -1066,11 +1086,11 @@ def load_foes():
     cdir = os.path.join(ROOT, 'compendium')
     pages += sorted(os.path.join(cdir, p) for p in os.listdir(cdir) if p.endswith('.md'))
     for path in pages:
-        name, cur = None, None
+        name, cur, after = None, None, None
         for line in open(path, encoding='utf-8'):
             if line.startswith('### ') or line.startswith('## '):
                 name = line.lstrip('#').strip() if line.startswith('### ') else None
-                cur = None
+                cur = after = None
                 continue
             m = re.match(r'\*\*(.+?)\*\* \*\((.+?)\)\*\. (.*)', line)
             if m:
@@ -1083,16 +1103,48 @@ def load_foes():
                 cur = dict(name=name, T=T, kind=t.group(3), role=t.group(4) or '',
                            Def=int(s.group(1)), Guard=int(s.group(2)), Edge=int(s.group(3)) - sim.FOE_BONUS * T, Armor=int(s.group(4)),
                            HP=round(int(s.group(5) or 0) / 1.5), thr=int(s.group(6) or 0), bodies=round(int(s.group(7) or 0) / 1.25),
-                           text=line, page=os.path.basename(path))
+                           text=line, moves='', page=os.path.basename(path))
                 foes[name] = cur
                 continue
+            if cur is not None and line.startswith('**Attacks.**'):
+                after = cur  # the moves come after this line; RULES['foe_text'] says if they're used
+                cur = None
+            elif after is not None and line.startswith('- '):
+                after['moves'] += '\n' + line.strip()
+            elif after is not None and line.strip():
+                after = None
             if cur is not None and line.startswith('- '):
                 cur['text'] += '\n' + line.strip()
             elif cur is not None and line.strip() == '':
                 pass
             elif cur is not None and not line.startswith('- '):
                 cur = None
+    for name, x in _blocks().items():
+        if name in foes:
+            foes[name]['move'] = x
     return foes
+
+
+def _blocks(seen={}):
+    """{foe: how it reaches and moves}, from the same reading of the stat blocks that play mode uses (hooks/foe_blocks.py).
+    reach; slip: free bands a turn; leaves: no Withdraw to pay; keeps: it stays away from anyone who fights at Close;
+    steps: it steps back after attacking; charge: Rush and Strike as one action; smoke: bands it gets away when bloodied."""
+    if seen:
+        return seen
+    sys.path.insert(0, os.path.join(ROOT, '..', '..', 'hooks'))
+    import foe_attacks
+    import foe_blocks
+    docs = os.path.join(ROOT, '..')
+    arms = foe_attacks.load(docs, ('Bladed', 'Unarmed', 'Bow', 'Thrown', 'Smashing', 'Gun'))
+    by_hand = {'Axe Gang': 1, 'Chain-blade priest': 1, 'Oscar (Dhuutholmel)': 2}  # play.js writes these foes out itself
+    for name, b in foe_blocks.compile_all(docs).items():
+        x, role = b['fx'], b['role']
+        reach = max(x.get('reach', 0), by_hand.get(name, 0), 1 if 'Thrown' in arms.get(name, {}).get('tags', []) else 0)
+        away = x.get('sig', {}).get('self', {}).get('move', 0) if x.get('sig', {}).get('when') == 'bloodied' else 0
+        seen[name] = dict(reach=reach, slip=x.get('slip', 0), charge='charge' in x, smoke=x.get('smoke', 0) or away,
+                          leaves=bool(role == 'skirmisher' or x.get('noWithdraw') or x.get('flies')),
+                          keeps=reach >= 2 and role not in ('brute', 'defender'), steps=role == 'skirmisher')
+    return seen
 
 
 def armed(f, seen={}):
@@ -1110,7 +1162,7 @@ STATUS_WORDS = ['Poisoned', 'Immobile', 'Prone', 'Dazed', 'Stunned', 'Vulnerable
 
 
 def foe_tags(f):
-    t = f['text']
+    t = f['text'] + (f.get('moves', '') if RULES['foe_text'] else '')
     lo = t.lower()
     tags = {}
     for line in t.split('\n'):
@@ -1121,7 +1173,7 @@ def foe_tags(f):
                        noguard='ignor' in l and 'guard' in l, text=line)
             tags['signature'] = sig
             continue
-        g = re.search(r'gambit, (\d) flame', l)
+        g = re.search(r'gambit(?:,| \() ?(\d) flame', l)
         if g and 'phase' not in l:
             sts = [w for w in STATUS_WORDS if w.lower() in l]
             if sts:
@@ -1178,6 +1230,10 @@ def make_foe(f, players=4, tag=''):
         u = U(f['name'] + tag, 'foe', f['T'], f['Def'], hp, f['Armor'], f['Guard'], f['Edge'], flame, kind=k, turns=turns)
     u.ftags = tags
     u.reach = tags.get('reach', 0)
+    if (RULES['foe_text'] or RULES['foe_range']) and 'move' in f:
+        u.reach = f['move']['reach']
+        if RULES['foe_range']:
+            u.go = f['move']
     u.role = f['role']
     if tags.get('concealed'):
         u.st['Concealed'] = 99
@@ -1691,6 +1747,8 @@ class Fight:
             a.quarry = None
 
     def on_bloodied(self, t):
+        if t.go.get('smoke'):
+            t.fleeing = t.go['smoke']
         if t.kind == 'Legend' or t.ftags.get('phase2'):
             p2 = t.ftags.get('phase2', '')
             t.phase = 2
@@ -1731,6 +1789,8 @@ class Fight:
             return TUNE['swat_cost'] - cheap
         if name == 'Shelter in Light' and TUNE['halo'] == 'self':
             return TUNE['shelter_cost'] - cheap
+        if name == 'Shield Wall' and TUNE['wall_press'] == 'halve':
+            return 2 - cheap
         return int(TUNE['flame_costs'] and not cheap)
 
     def can_pay(self, u, name):
@@ -1915,7 +1975,7 @@ class Fight:
                             return 1, False, None
                         self.L(f'    {w.name} uses Fold Away: {t.name} blinks a band away and the attack misses.')
                         return 0, True, None
-            if TUNE['wall'] == 'self' and t.has('Plant the Staff') and self.staff(t, t):
+            if TUNE['wall'] == 'self' and t.has('Plant the Staff') and not t.wall_hits and self.staff(t, t):
                 return 0, False, t
             for w in self.pcs:
                 if w is t or not w.alive():
@@ -2916,6 +2976,13 @@ class Fight:
         if w is t is not None and TUNE['wall'] == 'self':
             d = (d + 1) // 2
             notes.append('Pillar of Basalt halves it')
+        elif t.wall_hits and not t.staff_half and a.side == 'foe':
+            t.wall_hits -= 1
+            d = (d + 1) // 2
+            notes.append('Shield Wall halves it')
+        if a.recited and t.guilty:
+            d += a.T if a.has('Recite the Law mastery') else (a.T + 1) // 2
+            notes.append('Recite the Law')
         if w is not None and w is not t and not TUNE['lone_wall']:
             self.L(f'    Pillar of Basalt: the blow lands on {w.name} instead, at half damage.')
             t = w
@@ -3180,8 +3247,9 @@ class Fight:
     def wall_starts(self, u):
         """What the Wall put up until their next turn comes down."""
         for p in self.pcs:
-            if p.walled and p.walled[0] is u and not (u.has('Shield Wall mastery') and self.round <= p.walled[1] + 1):
+            if p.walled and p.walled[0] is u and not (TUNE['wall_press'] == 'defense' and u.has('Shield Wall mastery') and self.round <= p.walled[1] + 1):
                 p.walled = None
+                p.wall_hits = 0
         for f in self.foes:
             if f.judged is u:
                 f.judged = None
@@ -3203,6 +3271,8 @@ class Fight:
 
     def start_turn(self, u):
         self.now = u
+        if self.R.get('foe_range'):
+            u.move_tax = 0
         u.lesson = set()
         if TUNE['master'] == 'ally':
             u.taught = set()
@@ -3358,6 +3428,12 @@ class Fight:
         if u.pos == t.pos:
             return False
         frm = u.pos
+        if not u.mob and self.held(u):
+            u.move_tax = getattr(u, 'move_tax', 0) + 1  # a Withdraw
+            use(u, 'Withdraw')
+        elif self.R.get('foe_range') and u.side == 'pc' and u.has('Divided Self') and not u.once[('divided', self.turn_id)] and any(at_close(u, e) for e in self.enemies(u)):
+            u.once[('divided', self.turn_id)] = 1  # it teleports: the Will die in place of the Withdraw
+            u.will = 1
         u.pos += 1 if t.pos > u.pos else -1
         u.moved_n += 1
         if TUNE['lone_wall'] and u.side == 'foe' and any(w.alive() and w.has('Oath of Service B') and w.post == u.pos for w in self.pcs):
@@ -3375,7 +3451,9 @@ class Fight:
         walk = [f for f in self.foes if f.alive() and f.reach == 0 and not f.S('Immobile') and not any(at_close(f, p) for p in self.pcs if p.alive())]
         walk.sort(key=lambda f: (u.quarry is not None and f is not u.quarry, f.mob, band(u, f)))
         for f in walk:
-            near = min((p for p in self.pcs if p.alive()), key=lambda p: band(f, p))
+            near = min((p for p in self.pcs if p.alive()), key=lambda p: band(f, p), default=None)
+            if near is None:
+                return None
             step = f.pos + (1 if near.pos > f.pos else -1)
             if abs(step - u.pos) <= r and not any(tr[0] is u and tr[1] == step for tr in self.traps):
                 return step
@@ -3676,11 +3754,11 @@ class Fight:
             return None
         if u.S('Hatred') and u.hated is not None and u.hated.alive():
             return u.hated
-        if u.oath is not None and u.oath.alive():
+        if u.oath is not None and u.oath.alive() and self.worth_chasing(u, u.oath):
             return u.oath
-        if u.quarry is not None and u.quarry.alive():
+        if u.quarry is not None and u.quarry.alive() and self.worth_chasing(u, u.quarry):
             return u.quarry
-        if getattr(u, 'challenged', None) is not None and u.challenged.alive():
+        if getattr(u, 'challenged', None) is not None and u.challenged.alive() and self.worth_chasing(u, u.challenged):
             return u.challenged
 
         if self.quiet(u):
@@ -3703,8 +3781,67 @@ class Fight:
             k += band(u, e) * 1.5
             if e.kind == 'Legend':
                 k -= 1
+            if held and band(u, e) > max(u.reach, 0):
+                k += 2.5  # it costs an action to get away first
             return k
+        held = self.held(u)
         return min(es, key=key)
+
+    # --- foe_range: distance that matters
+    def held(self, u):
+        """Would moving away be a Withdraw for u? (an enemy at Close, and nothing that ignores it)"""
+        if not self.R.get('foe_range') or u.disc == 'White Hand' or u.go.get('leaves'):
+            return False
+        if u.has('Half-Step') and getattr(u, 'pressed', False) or u.has('Divided Self') and (u.will or 0) >= 1 and not u.once[('divided', self.turn_id)]:
+            return False
+        return any(e.alive() and at_close(u, e) for e in (self.foes if u.side == 'pc' else self.pcs + self.minions))
+
+    def worth_chasing(self, u, t):
+        """Go after the foe u has sworn, marked or challenged? Not while others are in reach and it would take most of the turn."""
+        if not self.R.get('foe_range') or band(u, t) <= max(u.reach, 0) or band(u, t) <= 3 and 'Blink Strike' in u.loadout:
+            return True
+        return not any(e is not t and band(u, e) <= max(u.reach, 0) for e in self.enemies(u)) \
+            or band(u, t) <= max(u.reach, 0) + 1 and not self.held(u)
+
+    def back_off(self, f, n, reach=9):
+        """f moves up to n bands away from the nearest hero, no further than its reach. Returns how many it moved."""
+        done = 0
+        for _ in range(n):
+            near = [p for p in self.pcs + self.minions if p.alive()]
+            if not near or not f.alive() or f.held_by is not None:
+                break
+            p = min(near, key=lambda p: band(f, p))
+            if band(f, p) + 1 > max(reach, 1):
+                break
+            d = 1 if f.pos >= p.pos else -1
+            if not FIELD[0] <= f.pos + d <= FIELD[1]:
+                if not at_close(f, p):
+                    break
+                d = -d
+            if f.S('Immobile'):
+                use(p, 'Foe kept from leaving')
+                break
+            frm = f.pos
+            self.gate_strike(f, None)
+            if not f.alive():
+                break
+            f.pos += d
+            done += 1
+            STATS['foes']['bands moved away'] += 1
+            self.L(f'    {f.name} moves away to band {f.pos}.')
+            if self.traps:
+                self.spring(f)
+            self.headlong(f, frm)
+        return done
+
+    def run_off(self):
+        """Red Smoke, Three Ways Out: a foe that was just bloodied gets away, Concealed."""
+        for f in self.foes:
+            if f.fleeing:
+                n, f.fleeing = f.fleeing, 0
+                if f.alive() and not f.S('Stunned'):
+                    f.st['Concealed'] = 99
+                    self.back_off(f, n)
 
     def pc_turn(self, u):
         self.turn_id += 1
@@ -3736,6 +3873,8 @@ class Fight:
         self.metrics['loadout_opts'].append(lo)
         self.metrics['targets'].append(nt)
         self.pc_policy(u, t, acts)
+        if self.R.get('foe_range'):
+            self.run_off()
         for m in [m for m in self.minions if m.owner is u]:
             self.minion_turn(m, u)
         self.metrics['triggers'].append(EVENTS[u.name] - ev0)
@@ -4074,7 +4213,18 @@ class Fight:
                     return
                 t = self.pick_target(u)
         guard = lambda x: self.guard_vs(u, x)
+        far = bool(self.R.get('foe_range'))
         while acts > 0 or self.haste(u):
+            if far:
+                if not u.alive():
+                    return  # it fell to a clash or an interrupt
+                self.run_off()
+                due = self.pay_tax(u)  # a Withdraw made as part of an ability
+                if due:
+                    acts = max(0, acts - due)
+                    continue
+                if t.alive() and band(u, t) > max(u.reach, 0) and not (u.moved_free and u.sprinted):
+                    t = self.pick_target(u) or t
             if acts <= 0:  # Haste: one more action, which can be a second Strike or, if that's too dear, a second Press
                 acts = 1
                 struck = pressed = False
@@ -4130,7 +4280,7 @@ class Fight:
                 self.beast_press(u, t)
                 acts -= 1
                 continue
-            if (band(u, t) == max(u.reach, 0) + 1 and 'Lunge' in u.loadout and not struck
+            if (band(u, t) == max(u.reach, 0) + 1 and 'Lunge' in u.loadout and not struck and not (far and acts < 2 and self.held(u))
                     and (u.F >= guard(t) or t.S('Exposed') or t.mob) and u.F >= 1):
                 if TUNE['lunge'] == 'sprint':
                     if u.S('Immobile') or u.held_by is not None:
@@ -4146,7 +4296,7 @@ class Fight:
                 continue
             if band(u, t) > max(u.reach, 0) and not u.S('Immobile'):
                 cap = u.T + 2 if TUNE['iron_review'] and not u.bloodied() else 99  # the most Bloody Charge can wager
-                if TUNE['knight_kit'] and 'Bloody Charge' in u.loadout and guard(t) <= u.F and u.F >= 1 and not struck \
+                if TUNE['knight_kit'] and 'Bloody Charge' in u.loadout and guard(t) <= u.F and u.F >= 1 and not struck and not (far and acts < 2 and self.held(u)) \
                         and band(u, t) <= (2 if u.has('Bloody Charge A') else 1) and self.charge_ok(u):
                     struck = True
                     acts -= 1
@@ -5265,14 +5415,16 @@ class Fight:
 
     def wall_lasts(self, u):
         """Shield Wall's mastery: the wall raised last round still stands."""
-        return bool(u.walled) and u.has('Shield Wall mastery') and u.walled[1] == self.round - 1
+        return TUNE['wall_press'] == 'defense' and bool(u.walled) and u.has('Shield Wall mastery') and u.walled[1] == self.round - 1
 
     def raise_wall(self, u):
         for p in self.pcs:
             if p.alive() and at_close(p, u) and (p is u or not TUNE['lone_wall']):
                 p.walled = (u, self.round, int(u.has('Shield Wall A')))
         use(u, 'Shield Wall')
-        self.L(f'    {u.name}: Shield Wall, +2 Defense at Close.')
+        if TUNE['wall_press'] == 'halve':
+            u.wall_hits = 1 + u.has('Shield Wall mastery')
+        self.L(f'    {u.name}: Shield Wall, ' + ('+2 Defense at Close.' if TUNE['wall_press'] == 'defense' else 'half damage from the next Strike.'))
 
     def wall_spare(self, u, t, struck, pressed):
         """Recite the Law, for free; by the old rules, it and Shield Wall for an action the Wall can't Strike with."""
@@ -5299,9 +5451,16 @@ class Fight:
         return False
 
     def recite(self, u, fs):
-        """Recite the Law: each foe becomes Guilty or takes a curse on its next attack. Foes choose at random."""
+        """Recite the Law: each foe becomes Guilty, and the Wall's Strikes hurt the Guilty more.
+        By the old rules each foe chooses, at random, to be Guilty or take a curse on its next attack."""
         use(u, 'Recite the Law')
         self.L(f'    {u.name} recites the Law.')
+        if TUNE['recite'] == 'edge':
+            u.recited = True
+            for f in fs:
+                f.guilty = True
+                f.curse_next += u.has('Recite the Law B')
+            return
         for f in fs:
             both = u.has('Recite the Law mastery') and f.T < u.T
             guilty = not f.guilty and self.rng.random() < 0.5
@@ -5797,6 +5956,17 @@ class Fight:
             drop_halo(f)
             acts -= 1
         kept_out = False
+        go = f.go
+        free, slip = not f.moved, go.get('slip', 0)
+        if go.get('keeps') and acts >= 2 and free and not go['leaves'] and at_close(f, t) and any(o is not f and o.alive() and at_close(o, t) for o in self.foes) \
+                and self.back_off(f, 1):  # someone else holds the hero there, so it's worth a Withdraw
+            acts -= 1
+            free = False
+            f.moved = True
+            if not f.alive() or acts <= 0:
+                return
+        if go and not f.moved and band(f, t) > f.reach:
+            free = False
         if not f.moved and band(f, t) > f.reach:
             if not self.foe_step(f, t):
                 # the pillar is in the way: go for someone it doesn't cover, if there is anyone
@@ -5818,12 +5988,15 @@ class Fight:
             self.add_flame(f, 1)  # nothing to hit: it Gathers
             self.end_turn(f)
             return
+        while slip and f.alive() and band(f, t) > f.reach and not f.S('Immobile') and self.foe_step(f, t):
+            slip -= 1
         attacks = self.R['mob_attacks'] if f.mob else 9
         pressed = struck = False
         while acts > 0 and attacks > 0 and t.alive() and f.alive():
             if band(f, t) > f.reach:
                 if f.S('Immobile') or f.held_by is not None:
                     break
+                run_up = go.get('charge') and band(f, t) == 1
                 if not self.foe_step(f, t):
                     break
                 self.check_ready(f)
@@ -5843,6 +6016,10 @@ class Fight:
                         self.press(f, t)
                     pressed = True
                     attacks -= 1
+                    if run_up and f.alive() and t.alive() and f.F >= max(1, self.guard_vs(f, t)):  # its Rush and Strike are one action
+                        self.strike(f, t)
+                        self.gate_strike(f, t)
+                        struck = True
                 acts -= 1 + self.pay_tax(f)
                 continue
             self.check_ready(f)  # it attacks a Ready character from within reach
@@ -5902,6 +6079,14 @@ class Fight:
                 acts -= 1
                 continue
             break
+        if go and f.alive():
+            if go['steps'] and not f.S('Prone') and any(p.alive() and at_close(p, f) for p in self.pcs + self.minions):
+                self.back_off(f, 1)
+                free = False
+            if go['keeps']:  # what's left of its movement, as far as it can still shoot
+                self.back_off(f, (free and not (self.held(f))) + slip, f.reach)
+            elif slip:
+                self.back_off(f, slip)
         # phase 3 escape
         self.end_turn(f)
 
