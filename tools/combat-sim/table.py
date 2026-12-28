@@ -116,6 +116,14 @@ TUNE = dict(
     contra_cost=2,             # Flame Contradiction costs (before: 0)
     fists_bonus=0,             # to hit with Hundred Fists (before: 1, which the rules never gave)
     prayer='first',            # Paradox Prayer: each round, the first Strike within Short gets a boon if it's an ally's and a curse if it's a foe's ('turn': free once a turn, on one creature's rolls until the end of its next turn; before that: next 'roll')
+    art_rungs=False,           # the core traits' rung 2 and the Halo actives' rung 3 of the four Art Disciplines (before: True)
+    art_binds='pressed',       # policy: a sorcerer Presses before it uses a gambit (before: 'any', which often spent the Flame its Strike needed)
+    art_press=True,            # Turn to Salt, Melt Armour, Slow Time, Bend the Mind, Whisper Doubt and BREAK come with a Press (before: gambits, and an action for BREAK)
+    paper_cost=3,              # Flame Paper Soldiers costs, once a fight (before: 0, as often as you like)
+    fist_half=True,            # Stone Fist adds half the Red Hand's Tier to its damage (before: False)
+    burn_cost=2,               # Flame BURN costs on top of its wager (before: 0)
+    lies_free=True,            # Double (1 Flame) and Contract are free (before: actions)
+    shade='curse',             # Shade Left Behind: the first attack against the White Hand each round takes a curse (before: 'swap', which the fights never played)
     paper='one',               # paper soldiers make 'one' Press between them (before: 'each' Presses)
     lovely_allies=True,        # Lovely Lie also covers allies within Short (before: only you, talent B)
     challenge2=False,          # Challenge's rung 2: a new Challenge when the first foe falls (before: True, +2 to each)
@@ -816,9 +824,9 @@ def wordsmith(T, attrs=(1, 3, 2, 2, 2, 2), weapon='light', armour='none', name='
     u.reach = 1
     u.loadout = ['PERISH', 'BURN', 'FALL']
     if T >= 3:
-        # rung 2: Open free and Words reach one band further; + Heart, Cut and Flesh deepened; SILENCE
+        # by the old rung 2, Words reach one band further; + Heart, Cut and Flesh deepened; SILENCE
         give(u, 'Cut deep', 'Flesh deep', 'SILENCE')
-        u.reach = 3
+        u.reach = 3 if TUNE['art_rungs'] else 1
         u.loadout += ['SILENCE']
     if T >= 5:
         # + Unmake, Soul, Bind deepened, Mind deepened; Shout Down, BREAK
@@ -954,7 +962,7 @@ def refined(T, attrs=(1, 3, 2, 2, 2, 2), weapon='light', armour='none', name='Lu
     u.Armor += 1   # Platinum Silk
     u.reach = 1
     u.loadout = ['Mind Spike', 'Lull', 'Whisper Doubt']
-    if T >= 2:
+    if T >= 2 and TUNE['art_rungs']:
         u.Armor += 1
         u.reach = 2
     if T >= 3:
@@ -1308,7 +1316,7 @@ class Fight:
         if 'hazard' not in fs and not lg:
             return 0
         if lg:
-            return rh.T + 2 if rh.T >= 3 else 2
+            return rh.T + 2 if rh.T >= 3 and TUNE['art_rungs'] else 2
         if rh is not None and rh.has('Stone deep'):
             return max(2, rh.T)
         return 2
@@ -2121,6 +2129,10 @@ class Fight:
                 and (abs(a.pos - a.turf_at) <= 1 if TUNE['iron_review'] else getattr(a, 'turf', False)):
             a.once['turf_r'] = self.round
             net += 1
+        if TUNE['shade'] == 'curse' and t.disc == 'White Hand' and t.halo >= 3 and a.side == 'foe' and t.once['shade_r'] != self.round:
+            t.once['shade_r'] = self.round
+            use(t, 'Shade Left Behind (Halo)')
+            net -= 1
         if 'high' in self.features.get(a.pos, ()) and a.pos != t.pos and a.side == 'pc':
             net += 1  # high ground a Red Hand raised
         if t.S('Stunned'):
@@ -2339,7 +2351,7 @@ class Fight:
         """Writhing Shadow: whoever strikes one of the Refined's illusions is Dazed (and Pacified from rung 3)."""
         if owner.disc == 'The Refined' and owner.halo >= 3 and a.alive():
             self.status(a, 'Dazed', src=owner)
-            if owner.T >= 3:
+            if owner.T >= 3 and TUNE['art_rungs']:
                 self.status(a, 'Pacified', src=owner)
             use(owner, 'Writhing Shadow (Halo)')
 
@@ -2889,6 +2901,8 @@ class Fight:
             notes.append(f'Will {a.will}')
             if a.has('Sharp Voice'):
                 pen += 1
+        if label == 'Stone Fist' and TUNE['fist_half']:
+            d += (a.T + 1) // 2
         if label in ('Stone Fist', 'Rising Spike', 'Mind Spike') and a.will:
             d += a.will
             notes.append(f'Will {a.will}')
@@ -3390,7 +3404,7 @@ class Fight:
                     use(u, 'Kindle (student, free)')
                     self.L(f'    {u.name} kindles {s_.name}: +{short} Flame (free).')
         if u.has('Command Matter'):  # Command Matter and Transmute: features, free each turn
-            n = 2 + (1 if u.T >= 2 else 0)
+            n = 2 + (1 if u.T >= 2 else 0) if TUNE['art_rungs'] else 1
             front = max((e.pos for e in es), default=2)
             for band_, f in ((u.pos, 'high'), (u.pos, 'cover'), (front + 1, 'hazard')):
                 if n and f not in self.features[band_]:
@@ -3890,6 +3904,14 @@ class Fight:
                 continue
             if u.disc == 'The Boss':
                 self.boss_free(u, t, struck)
+            if TUNE['lies_free'] and 'Double' in u.loadout and getattr(u, 'doubles', 0) == 0 and u.once['double_t'] != self.turn_id \
+                    and u.F >= 1 and (struck or u.F - 1 >= guard(t)):
+                u.once['double_t'] = self.turn_id
+                u.F -= 1
+                self.gain_halo(u)
+                u.doubles = 2 if u.has('Double A') else 1
+                use(u, 'Double (summon)')
+                self.L(f'    {u.name} summons an illusory double.')
             if TUNE['wash'] == 'free' and 'Vigor Wash' in u.loadout:
                 self.vigor_wash(u)
             if TUNE['wine'] == 'free' and 'Raining Wine' in u.loadout:
@@ -4080,6 +4102,8 @@ class Fight:
                 continue
             if not pressed:
                 self.do_press(u, t)
+                if TUNE['art_press'] and u.path == 'Art':
+                    self.art_press(u, t, struck)
                 pressed = True
                 u.press_target = t
                 acts -= 1
@@ -4498,7 +4522,7 @@ class Fight:
                 u.F -= w
                 u.will = 1
                 return
-            if 'Rising Spike' in u.loadout and not t.S('Prone') and band(u, t) <= (3 if u.has('Cut deep') else 2):
+            if 'Rising Spike' in u.loadout and not (TUNE['fist_half'] and u.has('Stone Fist')) and not t.S('Prone') and band(u, t) <= (3 if u.has('Cut deep') else 2):
                 use(u, 'Rising Spike')
                 self.strike(u, t, label='Rising Spike', art=True, declare=dec)
                 u.will = 1
@@ -4553,8 +4577,9 @@ class Fight:
                 u.F = 0
                 u.will = 1
                 return
-            if u.has('BURN') and 'BURN' in u.loadout and band(u, t) <= 1 and len([e for e in self.enemies(u) if at_close(e, t)]) >= 2:
+            if u.has('BURN') and 'BURN' in u.loadout and u.F >= g + TUNE['burn_cost'] and band(u, t) <= 1 and len([e for e in self.enemies(u) if at_close(e, t)]) >= 2:
                 use(u, 'BURN')
+                u.F -= TUNE['burn_cost']
                 w = u.F
                 dice = self.rng.getstate()
                 for o in self.burst(u, t):
@@ -4617,12 +4642,52 @@ class Fight:
                 return
         self.strike(u, t, declare=dec and (u.F >= g or ex))
 
+    def art_press(self, u, t, struck):
+        """The abilities a sorcerer adds to a Press: one of them, if the Flame isn't needed for a Strike this turn or the next."""
+        if t.mob or not t.alive() or not u.alive() or u.S('Sealed'):
+            return
+        g = self.guard_vs(u, t)
+
+        def pay(name, cost, worth):
+            if name not in u.loadout or not worth or u.F < cost:
+                return False
+            if not (struck or u.F - cost >= g or u.F < g <= u.F - cost + fpt(u.T) + 2):
+                return False
+            u.F -= cost
+            if cost:
+                self.gain_halo(u)
+            use(u, name)
+            self.L(f'    {u.name} adds {name} to the Press ({cost} Flame).')
+            return True
+        if pay('Turn to Salt', 2 if u.has('Turn to Salt A') else 3, not t.S('Weakened')):
+            self.status(t, 'Immobile', src=u)
+            self.status(t, 'Weakened', src=u)
+        elif pay('Melt Armour', 2 if u.has('Melt Armour B') else 3, t.armor() >= 2 and getattr(t, 'melted', None) is None):
+            t.melted = u
+        elif pay('Bend the Mind', 1 if u.has('Bend the Mind A') else 2, not t.S('Pacified')):
+            self.status(t, 'Pacified', src=u)
+        elif pay('Whisper Doubt', 1, t.F >= 2 or t.int_left > 0):
+            t.F = max(0, t.F - (3 if u.has('Whisper Doubt A') else 2))
+            t.int_left = 0
+        elif pay('Slow Time', 2 if u.has('Slow Time B') else 3, not t.S('Dazed') and t.kind != 'Legend'):
+            self.status(t, 'Dazed', src=u)
+            t.int_left = 0
+            t.last_in = self.round + 1  # it acts last next round
+        elif pay('BREAK', 0, t.armor() > 0 or not u.once[('disarm', id(t))]):
+            if t.armor() > 0:
+                t.Armor = max(0, t.Armor - (2 if u.has('BREAK A') else 1))
+            else:
+                u.once[('disarm', id(t))] = 1
+                t.Edge = max(0, t.Edge - 1)
+
     def gambit(self, u, t, g, pressed):
         """Spend Flame on an effect instead of a Strike. Returns True if used."""
         if t.mob or getattr(u, 'bare', False):
             return False
         F = u.F
         if F >= g:
+            return False
+        if u.path == 'Art' and TUNE['art_binds'] == 'pressed' and not pressed:
             return False
         allies_next = [p for p in self.pcs if p.alive() and p is not u and not getattr(p, 'acted_round', -1) == self.round]
 
@@ -4664,7 +4729,7 @@ class Fight:
             return go(bind, 'Held Instant', 'Dazed', art=True)
         if u.has('Shared Stillness') and 'Shared Stillness' in u.loadout and F >= bind and not t.S('Dazed') and not u.S('Sealed'):
             return go(bind, 'Shared Stillness', 'Dazed', art=True)
-        if u.has('Slow Time') and 'Slow Time' in u.loadout and F >= (2 if u.has('Slow Time B') else 3) and not t.S('Dazed') and t.kind != 'Legend':
+        if u.has('Slow Time') and not TUNE['art_press'] and 'Slow Time' in u.loadout and F >= (2 if u.has('Slow Time B') else 3) and not t.S('Dazed') and t.kind != 'Legend':
             def slow():
                 t.int_left = 0
                 if TUNE['art_review']:
@@ -4705,22 +4770,22 @@ class Fight:
         if 'Curse' in u.loadout and F >= 1 and not t.S('Vulnerable') and t.kind in ('elite', 'Legend', 'standard') \
                 and any(p.F + fpt(p.T) >= self.guard_vs(p, t) for p in allies_next):
             return go(1 if u.has('Curse B') else 2, 'Curse', 'Vulnerable')
-        if 'Turn to Salt' in u.loadout and F >= 3 and not t.S('Weakened') and t.kind in ('elite', 'Legend'):
+        if not TUNE['art_press'] and 'Turn to Salt' in u.loadout and F >= 3 and not t.S('Weakened') and t.kind in ('elite', 'Legend'):
             return go(3, 'Turn to Salt', ['Immobile', 'Weakened'])
-        if 'Melt Armour' in u.loadout and F >= 2 and t.armor() >= 2 and getattr(t, 'melted', None) is None:
+        if not TUNE['art_press'] and 'Melt Armour' in u.loadout and F >= 2 and t.armor() >= 2 and getattr(t, 'melted', None) is None:
             return go(2 if u.has('Melt Armour B') else 3, 'Melt Armour', [], also=lambda: setattr(t, 'melted', u))
         if 'Stone Grip' in u.loadout and F >= bind and t.reach == 0 and not t.S('Prone') and not u.S('Sealed') \
                 and any(p.alive() and at_close(p, t) for p in self.pcs):
             return go(bind, 'Stone Grip', ['Immobile', 'Prone'], art=True)
         if u.disc == 'The Refined' and not u.S('Sealed'):
             hate = lambda: self.refined_hatred(u, t) if (u.will or 0) >= 2 else None
-            if 'Whisper Doubt' in u.loadout and F >= 2 and t.kind in ('elite', 'Legend') and (t.F >= 2 or t.int_left > 0):
+            if not TUNE['art_press'] and 'Whisper Doubt' in u.loadout and F >= 2 and t.kind in ('elite', 'Legend') and (t.F >= 2 or t.int_left > 0):
                 def doubt():
                     t.F = max(0, t.F - (3 if u.has('Whisper Doubt A') else 2))
                     t.int_left = 0
                     hate()
                 return go(2, 'Whisper Doubt', [], art=True, also=doubt)
-            if 'Bend the Mind' in u.loadout and F >= 2 and not t.S('Pacified') and t.kind in ('elite', 'Legend', 'standard'):
+            if not TUNE['art_press'] and 'Bend the Mind' in u.loadout and F >= 2 and not t.S('Pacified') and t.kind in ('elite', 'Legend', 'standard'):
                 return go(2 if u.has('Bend the Mind A') else 3, 'Bend the Mind', 'Pacified', art=True, also=hate)
             if 'Lull' in u.loadout and F >= bind and not t.S('Pacified') and t.kind in ('elite', 'Legend', 'standard'):
                 return go(bind, 'Lull', 'Pacified', art=True, also=hate)
@@ -5264,7 +5329,10 @@ class Fight:
                 return True
         # Red Hand
         if 'Paper Soldiers' in u.loadout and not any(m.alive() for m in self.minions if m.owner is u and m.kind_minion == 'paper') \
-                and not struck and not u.S('Sealed') and (not pressed or u.F < g):
+                and not struck and not u.S('Sealed') and (not pressed or u.F < g) and u.F >= TUNE['paper_cost'] \
+                and not (TUNE['paper_cost'] and u.once['paper']):
+            u.F -= TUNE['paper_cost']
+            u.once['paper'] = 1
             self.minions = [m for m in self.minions if not (m.owner is u and m.kind_minion == 'paper')]
             self.minions.append(make_minion(u, 'paper', 3 if u.has('Paper Soldiers A') else 2, Def=7, T=u.T, guard=2, edge=1, thr=999))
             use(u, 'Paper Soldiers')
@@ -5292,7 +5360,7 @@ class Fight:
                 self.status(o, 'Immobile')
             return True
         # Word-Smith
-        if 'BREAK' in u.loadout and TUNE['art_review'] and pressed and not struck and u.F < g and not t.mob and not u.S('Sealed') \
+        if not TUNE['art_press'] and 'BREAK' in u.loadout and TUNE['art_review'] and pressed and not struck and u.F < g and not t.mob and not u.S('Sealed') \
                 and band(u, t) <= 2 and (t.armor() > 0 or not u.once[('disarm', id(t))]):
             use(u, 'BREAK')
             r, _ = self.attack_roll(u, t, 0, True)
@@ -5305,23 +5373,24 @@ class Fight:
                 self.L(f'    {u.name}: BREAK. {t.name} has Armor {t.armor()} and Edge {t.Edge}.')
             return True
         # The Refined
-        if 'Double' in u.loadout and getattr(u, 'doubles', 0) == 0 and pressed and not struck and u.F < g:
+        if not TUNE['lies_free'] and 'Double' in u.loadout and getattr(u, 'doubles', 0) == 0 and pressed and not struck and u.F < g:
             u.doubles = 2 if u.has('Double A') else 1
             use(u, 'Double (summon)')
             self.L(f'    {u.name} summons an illusory double.')
             return True
-        if 'Contract' in u.loadout and TUNE['art_review'] and pressed and u.F < g:
+        if 'Contract' in u.loadout and TUNE['art_review'] and (u.once['contract_t'] != self.turn_id if TUNE['lies_free'] else pressed and u.F < g):
             big = [e for e in self.enemies(u) if not e.mob and not u.once[('contract', id(e))] and band(u, e) <= 2]
             if big:
                 e = max(big, key=lambda x: (x.kind == 'Legend', x.kind == 'elite', x.maxHP))
                 u.once[('contract', id(e))] = 1
+                u.once['contract_t'] = self.turn_id
                 front = next((p for p in self.pcs if p.alive() and p is not u and p.path == 'Iron'), None)
                 named = min([p for p in self.pcs if p.alive() and p is not front] or [u], key=lambda p: p.HP + p.vig)
                 e.term = (named, 2 if u.has('Contract B') else 1)
                 e.term_by = u
                 use(u, 'Contract')
                 self.L(f'    {u.name} names a term to {e.name}: it must not attack {named.name}.')
-                return True
+                return not TUNE['lies_free']
         if 'Contract' in u.loadout and not TUNE['art_review'] and not u.once['contract']:
             big = [e for e in self.enemies(u) if not e.mob]
             if big:

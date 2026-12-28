@@ -306,7 +306,8 @@ SAID = {
     "It's knocked Prone": NOTE,  # Bring It Down: said with the drag above
     "Push a foe at Close to your beast one band, in any direction you choose": [A(kind="gambit", reach=9, push=1, anyDir=1, **iff("tPet"))],
     "The target is Dazed and can't use interrupts": [A(kind="gambit", st=["Dazed"], noInt=1, reach=1)],
-    "The target is Dazed and can't use interrupts, and it acts last next round": [A(kind="gambit", st=["Dazed"], noInt=1, last=1, reach=1)],
+    "The target is also Dazed and can't use interrupts, and it acts last next round": [dict(x="atk+", st=["Dazed"], loseInt=1, last=1, reach=1)],
+    "The target also loses 2 Flame and its interrupt": [dict(x="atk+", drain=2, loseInt=1)],
     "Feint costs you 1 less": NOTE,  # in the creator's Feint cost already
     "Learn the challenged foe's Defense, Armor and one ability; gain 2 Flame": [P("foe", r=9, learn="stats"), me("flame", 2)],
     "When you Strike, keep your wager hidden (dice under your hand) until anyone who means to clash has bid; then reveal it": [tag("hiddenWager")],
@@ -327,7 +328,8 @@ SAID = {
     "Shape any metal into a weapon: +1 damage for you or an ally": [P("edge", n=1, on="strike")],
     "Your Words reach Long and ignore cover": [P("wordReach", n=3), P("ignCover", n=1, on="attack", **iff("word"))],
     "A Word that misses still deals your Tier in damage": [P("missWord", n="T")],
-    "A Word that destroys a weapon, armour piece or feature": [P("foe", r=1, brk=1)],
+    "It also destroys a weapon, armour piece or feature": [dict(x="atk+", brk=1)],
+    "It deals half your Tier more damage, rounded up": [dict(x="atk+", dmg="hT")],
     "Breaking armour lowers the target's Armor by 1 for the fight; breaking a weapon lowers its damage bonus by 1 for the fight, once for each foe": NOTE,  # brk above
     "Cancel a foe's Art power, Word or Signature with a clash of wills (you add your Will die)":
         [dict(x="int", on="signature", who="any", r=9, do=[dict(e="shout")])],  # no foe casts the Art in play mode: Signatures only
@@ -335,7 +337,7 @@ SAID = {
     "Each foe it hits takes the full damage and is Poisoned (burning)": [A(st=["Poisoned"], stTurns=99)],
     "+1 boon on clashes of wills": [P("clashBoon", n=1)],
     "You can cast even while Sealed or gagged": [tag("castSealed")],
-    "The target gains Hatred of a creature you choose, or is Pacified": [A(kind="gambit", bend=1)],
+    "The target also gains Hatred of a creature you choose, or is Pacified": [dict(x="atk+", bend=1)],
     "Once a fight for each foe, name one thing it must not do on its next turn, such as attack a certain ally":
         [P("foe", r=1, term="turn", out="Exposed", perFoe=1)],
     "If it does, it becomes Exposed and owes you Debt": NOTE,  # out, above
@@ -1386,7 +1388,7 @@ TALENTS = {
         "Afterwards, teleport back to where you started": [rider("Blink Strike", goBack=1)],
         "It never counts as Withdrawing, and foes can't use interrupts against it": [rider("Blink Strike", noInt=1, noClash=1)]},
     "Slow Time": {
-        "It affects two targets": [rider("Slow Time", also=1)]},
+        "It affects two targets": [rider("Slow Time", many=2)]},
     "Haste": {
         "It affects two allies": [frider("Haste", on="give", set={"count": 2})],
         "Once a fight, the ally takes a full turn instead": [frider("Haste", on="give", set={"fullOnce": 1})]},
@@ -1435,8 +1437,8 @@ TALENTS = {
         "A miss also pushes the target one band": [prider("Echo", set={"push": 1})],
         "Once a fight, reroll a Word that misses": [P("reroll", n=1, once="fight", **iff("word"))]},
     "BREAK": {
-        "Breaking armour lowers its Armor by 2 instead": [frider("BREAK", on="foe", set={"brk": 2})],
-        "BREAK reaches Long": [frider("BREAK", on="foe", set={"r": 3})],
+        "Breaking armour lowers its Armor by 2 instead": [rider("BREAK", set={"brk": 2})],
+        "BREAK reaches Long": [rider("BREAK", reach=3)],
         "Breaks a summon or construct outright": NOTE},  # foes have none in play mode
     "SILENCE": {
         "It hits as a Burst": [rider("SILENCE", area="around")],

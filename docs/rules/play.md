@@ -177,7 +177,7 @@ Your chance to hit shows as a range once its Defense is known from both sides (*
 
 **Defeat, Scars and Wounds.** When a hero you play drops to 0 HP and hasn't used their Scar this session, you choose: take a Scar (stay up at 1 HP and pick its cost: a broken weapon, a lost name, a hurt ally or a debt to a devil) or fall and take a Wound, keeping the Scar for later. Heroes the computer plays always take the Scar. A used Scar stays used between fights until you press *New session* on the setup screen. Otherwise each defeat is a Wound. Wounds stay between fights in this browser, each locking a quarter of the hero's HP, until it clears: on the setup screen, a long rest clears one from each hero and downtime clears them all. Heroes start each fight here at full HP up to their Wounds, not at the HP they ended the last one with. Four Wounds and the hero is out of the story until downtime. Halo carries over the same way: it cools by 2 after each fight (never above 5), and either rest puts it out. At Halo 6 or more, lower-Tier enemies are shaken (a curse on their first attack each round against them). Elites build Halo too and show it on their token and stat card, so Oscar (Tier II) shakes Tier I heroes once he reaches Halo 6.
 
-**Signatures.** Heroes use theirs at Halo 6. Foes that have one use it once, when bloodied or (for an elite) at Halo 6, whichever comes first: Oscar's *Betrayal* in **Oscar's betrayal**, a Tier II Hard fight. Seo leaves a shade behind when teleporting at Halo 3 and can swap places with it when attacked.
+**Signatures.** Heroes use theirs at Halo 6. Foes that have one use it once, when bloodied or (for an elite) at Halo 6, whichever comes first: Oscar's *Betrayal* in **Oscar's betrayal**, a Tier II Hard fight. At Halo 3, the first attack against Seo each round takes a curse.
 
 **Between turns.** The bar above the map shows who has acted this round. In the app, large words across the map say whose turn is starting, and the computer waits for them to go before it acts. The fight is saved in your browser at the start of each turn, so a reload can pick it up again from the setup screen. When a fight ends you get a summary: damage dealt and taken, Flame wagered, hits, Wounds and the turning points.
 
@@ -210,7 +210,7 @@ Pick a Tier above the quick-start heroes on the setup screen to play the same si
 | Gub | Might 4. *Hundred Fists*. Node *Ringside Crowd* | Resolve 3. *Mockery*. Nodes *Bear Hug*, *Vagrant in a Barrel* |
 | Vorga | Might 4. *Swarm*. Node *Ringside Crowd* | Grace 2. *Rally*. Nodes *Dedicated to Foolishness*, *Bear Hug* |
 | Ithiel | Might 4. *Arrest*. Node *Second Petal* | Grace 2. *Oath of Service*. Nodes *Stiff Sadness*, *Shell of Ages* |
-| Seo | Wits 4. *Imperceptible Speed* teleports; *Slow Time* | Grace 3. The shade swap is free once a round; *Space Cut* |
+| Seo | Wits 4. *Slow Time* | Grace 3. *Space Cut* |
 | Nix | Grace 4. *Deadly Trap*. Node *Lizard Patience* | Resolve 3. *Snarl*, *Harry*. Nodes *Only Shadows*, *Antidote Habit* |
 
 Oath of Service names the ally with the least HP at the start of the fight, or the two with the least if you have *Name two allies*.
@@ -289,10 +289,7 @@ The four style nodes play mode doesn't run are *Law in the Bones*, *Push of Air*
 
 What's left out elsewhere is mostly about the story too: knowing who owes whom, copying someone else's technique.
 
-**What play mode doesn't run.** An ability, talent or mastery play mode can't run does nothing in a fight here, and the stat card marks it *not in play mode*. Three actives are left out: the Master's *Dragon Gazes in Mirror*, the spell *Unhappen* and the relic power *Restore the Concordance*. So are these Discipline powers, for characters from the [character creator](creator.md):
-
-- **Signatures:** *Atru's Answer*, *Sublime Parry*, *Remake the Field* and *House of Smoke*. The button is greyed out, so it never spends your Halo.
-- **Halo 3 powers:** the four Art Disciplines'.
+**What play mode doesn't run.** An ability, talent or mastery play mode can't run does nothing in a fight here, and the stat card marks it *not in play mode*. Three actives are left out: the Master's *Dragon Gazes in Mirror*, the spell *Unhappen* and the relic power *Restore the Concordance*. So are some Signatures, for characters from the [character creator](creator.md): *Atru's Answer*, *Sublime Parry*, *Remake the Field* and *House of Smoke*. The button is greyed out, so it never spends your Halo.
 
 At a table, the game master can still apply one with the *Game master's tools*, in the menu during a fight.
 

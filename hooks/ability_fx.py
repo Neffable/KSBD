@@ -279,7 +279,7 @@ ATK_OK = {"weight", "fist", "flat", "halo6", "take", "kind", "tp", "n", "close",
           "after", "area", "half", "mainFull", "sunder", "hatred", "drain", "gain", "noInt", "move", "slay",
           "critSt", "uses", "guardMinus", "to", "x", "once", "noFlame", "guiltySt", "unconceal", "banish", "hatredAlly", "hazx2",
           "strip", "full", "noLeave", "dmgFoes", "breakFeat", "dispel", "unbind",
-          "set", "mobFull", "selfDmg", "bothDmg", "bothDrain", "bothSt", "plus", "guard2", "pressDry", "curseVs", "untilAct", "stTurns", "crash", "crashFoe", "nearSt",
+          "set", "brk", "mobFull", "selfDmg", "bothDmg", "bothDrain", "bothSt", "plus", "guard2", "pressDry", "curseVs", "untilAct", "stTurns", "crash", "crashFoe", "nearSt",
           "mainSt", "chain", "landPress", "noReturn", "areaR",
           # rush: move, Press and perhaps a Strike in one action
           "bands", "noOver", "slip", "then", "perFoe", "stOnce", "stAlso", "shake", "last", "edgeMax",
@@ -648,7 +648,7 @@ class Reader:
             for k, v in o.items():
                 self.atk[k] = v
             return True
-        s2, o = gambit_effects(s)
+        s2, o = gambit_effects(re.sub(r"^The target (is )?also ", r"The target \1", s))  # what comes with a Press
         if o and empty(s2):
             for k, v in o.items():
                 self.atk.setdefault(k, v) if k != "st" else self.atk.setdefault("st", []).extend(v)
@@ -851,10 +851,10 @@ ACTIONS = [
     (r"[Dd]raw a circle at your band", lambda m: dict(x="terrain", r=0, op="add", types=["difficult"], name="Chalk circle", here=1)),
     (r"It's Difficult ground for foes, and foes in it can't teleport", lambda m: dict(x="terrainFx", foesOnly=1)),
     # summons
-    (r"Summon (?:up to )?two paper soldiers(?: \(one hit each\))?(?:; they act on your turn and can Press, giving you the Flame)?",
+    (r"[Ss]ummon (?:up to )?two paper soldiers(?: \(one hit each\))?(?:; they act on your turn and can Press, giving you the Flame)?",
      lambda m: dict(x="summon", what="paper", n=2)),
     (r"They act on your turn, take one hit each, and can Press(?: \(their hits give you the Flame\))?", lambda m: dict(x="self", what="noop", n=0)),
-    (r"Summon an illusory double you can swap places with", lambda m: dict(x="summon", what="double", n=1)),
+    (r"[Ss]ummon an illusory double you can swap places with", lambda m: dict(x="summon", what="double", n=1)),
     (r"A foe that attacks the double loses 1 Flame", lambda m: dict(x="self", what="noop", n=0)),
     # holds
     (r"Push a held foe two bands; into a hazard, double damage", lambda m: dict(x="foe", r=0, push=2, need=["held"], hazx2=1)),

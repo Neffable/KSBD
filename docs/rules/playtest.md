@@ -1425,16 +1425,18 @@ The fights also changed one habit first: a Duellist whose tree has *Through the 
 
 ### Where every Path stands
 
-Measured after Breath was finished, with the new Iron and Breath teammates, at 25,600 fights each. Edge, Iron and Breath have been reworked. Art hasn't, so its numbers are a starting point, not a verdict.
+Measured after all four Paths were finished, with the new teammates in every party, at 25,600 fights each.
 
 | Path | Wins | Best to worst |
 | --- | --- | --- |
-| Edge | Cutter 76.8%, Shadeside Knife 76.0%, Duellist 74.3%, The Hunter 74.2% | 2.7 points |
-| Iron | Wall of Throne 74.5%, The Boss 73.9%, Juggernaut 73.8%, Belligerent Knight 72.9% | 1.7 points |
-| Breath | Iron Monk 77.3%, Atru Mystic 76.6%, The Master 76.4%, Halo-Bearer 75.9% | 1.3 points |
-| Art | Red Hand 88.3%, Word-Smith 75.8%, White Hand 73.2%, The Refined 63.2% | 25.1 points |
+| Edge | Cutter 78.7%, Shadeside Knife 77.1%, The Hunter 75.5%, Duellist 75.1% | 3.6 points |
+| Iron | Wall of Throne 75.7%, The Boss 75.3%, Juggernaut 75.1%, Belligerent Knight 73.7% | 2.0 points |
+| Breath | Iron Monk 78.9%, Halo-Bearer 77.7%, The Master 77.6%, Atru Mystic 77.1% | 1.8 points |
+| Art | Red Hand 76.7%, The Refined 76.6%, White Hand 75.7%, Word-Smith 74.9% | 1.8 points |
 
-Every party has one Discipline of each Path, so finishing one Path moves the others. Iron's rework raised Edge, Breath and Art by 2 to 3 points, because the weakest two Iron Disciplines got stronger. Breath's lowered Edge, Iron and Art by 1 to 3, because its strongest got weaker. The tables of each Path show the numbers from when it was finished. Iron started at Juggernaut 86.7%, The Boss 80.3%, Wall of Throne 66.0% and Belligerent Knight 65.2%.
+All 16 are between 73.7% and 78.9%. The Cutter, the Shadeside Knife and Breath's four are up to 2 points above the target, because their teammates got better after they were finished. That is left for when the Paths are compared.
+
+Every party has one Discipline of each Path, so finishing one Path moves the others. Iron's rework raised Edge, Breath and Art by 2 to 3 points, because the weakest two Iron Disciplines got stronger. Breath's lowered Edge, Iron and Art by 1 to 3, because its strongest got weaker. Art's raised the others by 1 to 2. The tables of each Path show the numbers from when it was finished. Iron started at Juggernaut 86.7%, The Boss 80.3%, Wall of Throne 66.0% and Belligerent Knight 65.2%.
 
 The Belligerent Knight's earlier 79% came from a few chosen builds in the two fixed parties. On this test it won 65%.
 
@@ -1575,9 +1577,31 @@ All four are on target, or within half a point of its edge, and 1.3 points apart
 
 `TUNE` settings that go back: `breath_rungs`, `shared_flame`, `corona`, `sun`, `wash`, `prayer`, `litany`, `blessing`, `contra_cost`, `sanctuary`, `wine` and `student`.
 
+### Art's rework
+
+Art's four were 25 points apart, further than any other Path's.
+
+| | Before | After | Hard | Deadly | Tiers I to V |
+| --- | --- | --- | --- | --- | --- |
+| Red Hand | 88.3% | 76.7% | 81% | 70% | 80 / 81 / 79 / 67 / 76 |
+| The Refined | 63.2% | 76.6% | 84% | 66% | 83 / 78 / 63 / 71 / 88 |
+| White Hand | 73.2% | 75.7% | 80% | 70% | 76 / 74 / 69 / 78 / 81 |
+| Word-Smith | 75.8% | 74.9% | 81% | 66% | 81 / 78 / 66 / 66 / 83 |
+
+All four are on target, 1.8 points apart. Builds run from 73% to 80%. No Art Discipline has a rung 2 or 3 upgrade to its core trait or Halo active now, which finishes that change for all 16.
+
+- **A habit changed first.** The sorcerers in the fights often spent 3 Flame on a gambit before they had Pressed, and then couldn't Strike. They Press first now. That alone was worth 7 points to The Refined, 6 to the Word-Smith and 1 to 2 to the White Hand.
+- **Gambits came with a cost nobody paid.** A gambit takes the place of a Strike. *Turn to Salt*, *Melt Armour*, *Slow Time*, *Bend the Mind* and *Whisper Doubt* come with a Press now, and so does *BREAK*, which took an action.
+- **Red Hand.** *Paper Soldiers* was worth 27 points: free, as often as you liked, and foes wasted their attacks on them. It's once a fight for 3 Flame. *Stone Fist* deals half your Tier more damage, so it beats the spell *Rising Spike*.
+- **Word-Smith.** *BURN* costs 2 Flame on top of its wager. It deals full damage to everyone it catches, and was worth about 8 points.
+- **The Refined.** Without the upgrade that made *Platinum Silk* reach Medium, they stand near their allies, and *Lovely Lie* covers more of them. That was worth 6 points. *Double* and *Contract* are free.
+- **White Hand.** *Shade Left Behind* puts a curse on the first attack against you each round. It was an interrupt.
+
+`TUNE` settings that go back: `art_rungs`, `art_binds`, `art_press`, `paper_cost`, `fist_half`, `burn_cost`, `lies_free` and `shade`.
+
 ### What the fights leave out
 
-`winrates.py gaps` prints this list for any Discipline. For the twelve that have been reworked:
+`winrates.py gaps` prints this list for any Discipline. For all 16:
 
 | Discipline | Not played | Rarely comes up | Talents and masteries that do nothing |
 | --- | --- | --- | --- |
@@ -1593,6 +1617,10 @@ All four are on target, or within half a point of its edge, and 1.3 points apart
 | Halo-Bearer | *Warm Hands*, *Dazzle* | | *Burn Bright* B; *Shelter in Light* B and mastery; all of *Flame Lance*, *Rekindle* and *Blaze of Glory* |
 | Atru Mystic | *Scripture* | *Curse* | *Blessing*, *Litany* and *Curse* masteries; *Curse* A; *Contradiction* B; *Sanctuary* B and mastery; *Martyrdom* B and mastery; all of *Hold Both* |
 | The Master | *Dragon Gazes in Mirror*, *Renowned* | *Dragon Swallows the Mountain* | *Swat Flies* A; *Lesson by Pain* A and mastery; *Deep Root* B and mastery; *Impatient* A and mastery; all of *Second Student* and *Dragon Swallows the Mountain* |
+| White Hand | *Divination*, *Second Sight* | *Pocket of Now* | *Slow Time* A and mastery; *Haste* mastery; *Fold Away* A; all of *Blink Strike*, *Space Cut* and *Pocket of Now* |
+| Word-Smith | *Ringing Voice*, *SILENCE*, *Hoarse* | *Echo*, *Shout Down* | *Echo* B and mastery; *BREAK* B and mastery; *BURN* A and mastery; all of *Shout Down* and *Command Presence* |
+| Red Hand | *Wall*, *Mend Matter*, *Quicksand* | *Melt Armour* | *Paper Soldiers* B and mastery; *Stone Fist* B; *Melt Armour* A and mastery; *Turn to Salt* B and mastery; all of *Shape Weapon* |
+| The Refined | *Charm*, *Mirage* | | *Double*, *Bend the Mind* and *Whisper Doubt* B and mastery; *Pact* and *Contract* A and mastery; *Lovely Lie* B |
 
 Three more limits: *Edge Sense* counts against every attack, not only edged weapons, which flatters the Cutter. *Cut the Arrow* works on a 3 or more, as if it had Talent A. And the sample foes rarely give statuses or walk away, so anything that answers those is worth more at a table than here.
 
