@@ -18,11 +18,11 @@ Simplifications (also listed on the playtest page):
 - Range bands are one line: each creature has a band number, and two creatures
   are at Close when they share a band. A melee scrum puts most of a fight at
   one band, which is how most table fights end up anyway.
-- RULES['foe_text'] and RULES['foe_range'] are off, so foes have only their
-  numbers: no moves, reach or movement. The rest of this list says what they do
-  with them on (playtest.md, "Foes that use their moves").
-- Foe moves are read from the compendium text by keyword (Poisoned on a Strike,
-  reach, Wave or Burst Signatures, phase changes, gambits) and played by a
+- RULES['foe_text'] gives foes their moves and RULES['foe_range'] their reach and
+  movement. Results from 22 to 28 December 2026 had neither (playtest.md, "Foes
+  that use their moves"); set both to False to compare with them.
+- Foe moves come from the same reading of the stat blocks as play mode's
+  (foe_moves.py, which lists what is left out) and are played by a
   simple GM: press, then strike once Flame covers Guard; targets are picked at
   random among the closest. Foes get the full-party changes from foes.md
   (a quarter more HP, +Tier to hit, +sim.FOE_BONUS x Tier damage); RULES has the knobs.
@@ -54,6 +54,7 @@ import random
 import re
 import statistics as st
 import sys
+import foe_moves
 import sim
 from collections import Counter, defaultdict
 
@@ -102,9 +103,9 @@ RULES = dict(
     halo_tier=False,        # proposal, not a rule: Halo 6+ counts as one Tier higher for Scale
     guard_floor=0,          # Presses can't take Guard below this ('tier': the target's Tier)
     legend_window=True,     # a status on a Legend can't be cleared before it has lasted one of the Legend's turns (foes.md)
-    foe_text=False,         # foes use the statuses, gambits, phases and Signatures in their stat blocks. False since 22 December
-                            #   2026, by accident: the Attacks line added to every block that day cut the moves off (load_foes)
-    foe_range=False,        # foes use the reach and movement in their stat blocks: archers and guns keep their distance,
+    foe_text=True,          # foes use the statuses, gambits, phases and Signatures in their stat blocks (False: only their numbers,
+                            #   as every test between 22 and 28 December 2026 played them by accident)
+    foe_range=True,         # foes use the reach and movement in their stat blocks: archers and guns keep their distance,
                             #   skirmishers step back after attacking, and a hero pays for a Withdraw to leave Close
 )
 for _kv in os.environ.get('RULES', '').split(','):  # RULES=foe_range=True python3 ..., as with TUNE below
@@ -422,6 +423,7 @@ class U:
         self.noflame_first = False
         self.loadout = []
         self.phase = 1
+        self.block, self.fx = name, {}  # foes: the stat block's name, and its moves (foe_moves.py)
         self.guilty = False
         self.walled = None      # Shield Wall: (whose, the round it was raised, Armor)
         self.judged = None      # Judgment, talent B: whose
@@ -1131,6 +1133,9 @@ def load_foes():
     for name, x in _blocks().items():
         if name in foes:
             foes[name]['move'] = x
+    for name, x in foe_moves.moves().items():
+        if name in foes:
+            foes[name]['fx'] = x
     return foes
 
 
@@ -1145,7 +1150,7 @@ def _blocks(seen={}):
     import foe_blocks
     docs = os.path.join(ROOT, '..')
     arms = foe_attacks.load(docs, ('Bladed', 'Unarmed', 'Bow', 'Thrown', 'Smashing', 'Gun'))
-    by_hand = {'Axe Gang': 1, 'Chain-blade priest': 1, 'Oscar (Dhuutholmel)': 2}  # play.js writes these foes out itself
+    by_hand = {'Axe Gang': 1, 'Chain-blade priest': 1, 'Oscar (Dhuutholmel)': 2, 'Praman Nand': 1}  # play.js writes these foes out itself
     for name, b in foe_blocks.compile_all(docs).items():
         x, role = b['fx'], b['role']
         reach = max(x.get('reach', 0), by_hand.get(name, 0), 1 if 'Thrown' in arms.get(name, {}).get('tags', []) else 0)
@@ -1225,6 +1230,13 @@ def foe_tags(f):
     return tags
 
 
+def foe_book(name, seen={}):
+    """A stat block by its name or its slug, for foes that turn up in the middle of a fight."""
+    if not seen:
+        seen.update({foe_moves.slug(n): f for n, f in load_foes().items()})
+    return seen.get(foe_moves.slug(name))
+
+
 def make_foe(f, players=4, tag=''):
     k = f['kind']
     tags = foe_tags(f)
@@ -1237,6 +1249,12 @@ def make_foe(f, players=4, tag=''):
         hp = f['HP'] * (players if k == 'Legend' else 1)
         turns = {'standard': 1, 'elite': 2, 'Legend': players}[k]
         u = U(f['name'] + tag, 'foe', f['T'], f['Def'], hp, f['Armor'], f['Guard'], f['Edge'], flame, kind=k, turns=turns)
+    if RULES['foe_text']:  # the moves come from fx, so the keywords only say what kind of foe it is
+        foe_moves.arm(u, f)
+        tags = {k: v for k, v in tags.items() if k == 'devil' or k == 'norout' and 'leader' in f['role']}
+        tags.update({k: True for k, on in (('mirror', u.fx.get('mirror')), ('concealed', u.fx.get('hide')), ('signature', u.fx.get('sig'))) if on})
+        if 'signature' in tags:
+            tags['signature'] = {'area': bool(u.fx['sig'].get('area') and u.fx['sig'].get('dmg'))}
     u.ftags = tags
     u.reach = tags.get('reach', 0)
     if (RULES['foe_text'] or RULES['foe_range']) and 'move' in f:
@@ -1276,11 +1294,14 @@ ENCOUNTERS = [
 BAD = ('Stunned', 'Dazed', 'Immobile', 'Sealed', 'Vulnerable', 'Weakened', 'Exposed', 'Poisoned', 'Prone', 'Pacified', 'Hatred', 'Blinded', 'Disarmed')
 
 
-class Fight:
+class Fight(foe_moves.Moves):
+    BAD, FIELD, make_foe, foe_book = BAD, FIELD, staticmethod(lambda f: make_foe(f)), staticmethod(lambda n: foe_book(n))
+
     def __init__(self, pcs, foes, rng=random, rules=RULES):
         self.pcs, self.foes, self.rng, self.R = pcs, foes, rng, rules
         for p in pcs:  # a Scar is once a session: some fights start with it already spent
             p.scar = rng.random() >= rules.get('scar_ready', 1.0)
+        self.foe_went_for, self.foe_landed, self.again = {}, {}, None  # foes: who attacked whom this round, who hit whom last
         self.round = 0
         self.now = None  # whose turn it is
         self.turn_id = 0
@@ -1562,7 +1583,7 @@ class Fight:
         if TUNE['trance'] == 'bloodied' and u.has('Blood for Blood B') and u.bloodied():
             u.st.pop('Prone', None)
         self.metrics['halo_peak'][u.name] = max(self.metrics['halo_peak'].get(u.name, 0), u.halo)
-        if u.side == 'foe' and u.halo >= 6 and u.ftags.get('signature') and not u.once['sig']:
+        if u.side == 'foe' and u.halo >= 6 and u.ftags.get('signature') and not u.once['sig'] and u.fx.get('sig', {}).get('when') != 'bloodied':
             u.sig_ready = True  # a foe's Signature comes ready at body-flame (or when bloodied)
 
     def add_flame(self, u, n):
@@ -1574,7 +1595,7 @@ class Fight:
                 self.gain_halo(u, over // 2)
 
     def status(self, t, s, dur=1, src=None):
-        if not t.alive():
+        if not t.alive() or s in t.fx.get('immune', ()):
             return
         if t.has('Still Mind'):
             if TUNE['still_mind'] == 'old':
@@ -1617,7 +1638,9 @@ class Fight:
             self.L(f'      The flower of holy fire turns it aside.')
             return 0
         if t.mob:
-            k = max(1, d // t.thr) + (1 if area and 'Purge Formation' not in t.ftags.get('text', '') else 0)
+            k = max(1, d // t.thr) + (1 if area and not t.fx.get('noAreaBody') else 0)
+            if t.fx.get('bodyLess') and not area:
+                k = max(1, k - t.fx['bodyLess'])
             k = min(k, t.bodies)
             t.bodies -= k
             if t.owner is not None and t.kind_minion == 'crew':
@@ -1625,7 +1648,7 @@ class Fight:
             self.L(f'      {t.name} loses {k} bod{"y" if k == 1 else "ies"} ({t.bodies} left).')
             if t.bodies <= 0:
                 self.defeat(t, src)
-            elif not t.ftags.get('norout') and t.bodies <= t.start_bodies // 2 and not getattr(t, 'routed', False):
+            elif not t.ftags.get('norout') and not self.foe_stays(t) and t.bodies <= t.start_bodies // 2 and not getattr(t, 'routed', False):
                 leader = any(f.alive() and f is not t and 'leader' in f.role for f in self.foes)
                 if not leader:
                     t.routed = True
@@ -1640,6 +1663,14 @@ class Fight:
             self.L(f'      {src.name} is Guilty: {less} less damage.')
         if t.half_until_turn:
             d = (d + 1) // 2
+        if t.fx and src is not None and src.side == 'pc':
+            d = max(1, d - t.fx.get('dr', 0))
+            if t.fx.get('halve') and not t.once['halve'] and d >= min(8, t.HP):
+                t.once['halve'] = 1
+                d = (d + 1) // 2
+            if t.fx.get('last') and not t.once['last'] and d >= t.HP:
+                t.once['last'] = 1
+                d = t.HP - 1
         if t.vig and not pierce_vigor:
             s = min(t.vig, d)
             t.vig -= s
@@ -1699,6 +1730,14 @@ class Fight:
 
     def defeat(self, t, src):
         t.down = True
+        if t.fx and self.foe_falls(t, src):
+            return
+        if t.side == 'pc' and any(f.fx.get('feast') or f.fx.get('drop') for f in self.foes):
+            for f in self.foes:
+                if f.alive() and f.fx.get('feast') and band(f, t) <= 1 and not f.mob:
+                    f.HP = min(f.maxHP, f.HP + f.fx['feast'] * t.T)
+            if src is not None and src.fx.get('drop'):
+                self.add_flame(src, src.fx['drop'])
         if t.owner is not None:
             self.L(f'      {t.name} is scattered.')
             return
@@ -1758,7 +1797,14 @@ class Fight:
     def on_bloodied(self, t):
         if t.go.get('smoke'):
             t.fleeing = t.go['smoke']
-        if t.kind == 'Legend' or t.ftags.get('phase2'):
+        if self.R['foe_text'] and t.side == 'foe':
+            if t.kind == 'Legend':
+                t.st = {k: v for k, v in t.st.items() if k == 'Concealed'}
+                t.press = 0
+                self.L(f'    {t.name} changes phase (bloodied): statuses cleared.')
+                self.foe_phase(t, 2)
+            self.foe_bloodied(t)
+        elif t.kind == 'Legend' or t.ftags.get('phase2'):
             p2 = t.ftags.get('phase2', '')
             t.phase = 2
             t.st = {k: v for k, v in t.st.items() if k == 'Concealed'}
@@ -1778,7 +1824,7 @@ class Fight:
                     self.damage(p, max(0, t.T * 2 - p.armor()), t, area=True)
             if 'gains 4 flame' in p2:
                 t.F = min(10, t.F + 4)
-        if t.ftags.get('signature') and t.kind in ('elite', 'Legend') and not t.once['sig']:
+        if t.ftags.get('signature') and (t.kind in ('elite', 'Legend') or self.R['foe_text']) and not t.once['sig']:
             t.sig_ready = True
 
     # --- attacks
@@ -5899,6 +5945,25 @@ class Fight:
         return False
 
     # ----------------------------------------------------------- foe turn
+    def shouted_down(self, f):
+        """Shout Down: a clash of wills cancels f's Signature; a stand-off cancels it too."""
+        w = f.F
+        ws = next((p for p in self.enemies(f) if TUNE['art_review'] and p.has('Shout Down') and self.interrupt_free(p)
+                   and p.F + p.T + (p.will or 0) >= w + f.T), None)
+        if ws is None:
+            return False
+        self.spend_interrupt(ws)
+        ws.F -= max(0, w + f.T - ws.T - (ws.will or 0))
+        self.gain_halo(ws)
+        use(ws, 'Shout Down')
+        self.L(f'    {ws.name} shouts it down: the Signature is cancelled.')
+        ws.will = 1
+        return True
+
+    def rooted(self, t):
+        return any(m.alive() and m.disc == 'The Master' and m.halo >= 3 and (m is t or (m.T >= 3 and TUNE['breath_rungs'] and at_close(m, t)))
+                   for m in self.pcs)
+
     def foe_turn(self, f):
         self.turn_id += 1
         acts = self.start_turn(f)
@@ -5910,6 +5975,12 @@ class Fight:
             acts -= 1
         self.L(f'  {f.name} (' + (f'{f.bodies} bodies' if f.mob else f'HP {max(0, f.HP)}/{f.maxHP}') + f', Flame {f.F}' +
                (f', {", ".join(sorted(k for k in f.st if not k.startswith("_")))}' if f.st else '') + ')')
+        if self.R['foe_text']:
+            if f.kind == 'Legend' and f.phase == 2 and f.HP <= f.maxHP // 4:
+                self.foe_phase(f, 3)
+            self.foe_start(f)
+            if not f.alive():
+                return
         pcs = self.enemies(f)
         if not pcs:
             return
@@ -5956,7 +6027,25 @@ class Fight:
                 f.guilty = True
                 self.L(f'    {f.name} breaks one of Ithiel\'s tenets: Guilty.')
         # signature
-        if getattr(f, 'sig_ready', False) and not f.once['sig'] and f.F >= 3 and acts > 0:
+        sig_strike = False
+        if self.R['foe_text']:
+            if self.again is f and not self.shouted_down(f):  # Praman Nand's last breath
+                self.again = None
+                self.foe_area(f, self.caught(f, f.fx['sig']), f.F, 'Signature')
+                f.F = 0
+            if getattr(f, 'sig_ready', False) and not f.once['sig'] and acts > 0 and self.sig_worth(f):
+                self.foe_signature(f, t)
+                drop_halo(f)
+                acts -= 1
+                sig_strike = bool(f.fx['sig'].get('dmg'))  # it was this turn's Strike
+            if not f.alive():
+                return
+            if not t.alive():
+                pcs = self.enemies(f)
+                if not pcs:
+                    return
+                t = min(pcs, key=lambda p: band(f, p))
+        elif getattr(f, 'sig_ready', False) and not f.once['sig'] and f.F >= 3 and acts > 0:
             f.once['sig'] = 1
             if self.builds_halo(f):
                 self.metrics['foe_sig_halo'] += f.halo >= 6
@@ -5969,15 +6058,7 @@ class Fight:
             self.L(f'    ** {f.name} uses its Signature: {sig["text"].split(":")[0].strip("- *")} **')
             tg = [p for p in pcs if band(p, t) <= 1] if sig['area'] else [t]
             w = f.F
-            ws = next((p for p in pcs if TUNE['art_review'] and p.has('Shout Down') and self.interrupt_free(p)
-                       and p.F + p.T + (p.will or 0) >= w + f.T), None)
-            if ws is not None:  # a clash of wills; a stand-off cancels it too
-                self.spend_interrupt(ws)
-                ws.F -= max(0, w + f.T - ws.T - (ws.will or 0))
-                self.gain_halo(ws)
-                use(ws, 'Shout Down')
-                self.L(f'    {ws.name} shouts it down: the Signature is cancelled.')
-                ws.will = 1
+            if self.shouted_down(f):
                 tg = []
             elif sig['area']:
                 tg = self.swallow(f, tg)
@@ -5991,7 +6072,11 @@ class Fight:
             acts -= 1
         kept_out = False
         go = f.go
-        free, slip = not f.moved, go.get('slip', 0)
+        text = self.R['foe_text']
+        press, strike = (self.foe_press, self.foe_strike) if text else (self.press, self.strike)
+        hang = text and self.hangs(f)
+        free, slip = not f.moved, go.get('slip', 0) if f.once['slip_r'] != self.round else 0  # once a round
+        f.once['slip_r'] = self.round
         if go.get('keeps') and acts >= 2 and free and not go['leaves'] and at_close(f, t) and any(o is not f and o.alive() and at_close(o, t) for o in self.foes) \
                 and self.back_off(f, 1):  # someone else holds the hero there, so it's worth a Withdraw
             acts -= 1
@@ -6001,7 +6086,7 @@ class Fight:
                 return
         if go and not f.moved and band(f, t) > f.reach:
             free = False
-        if not f.moved and band(f, t) > f.reach:
+        if not f.moved and band(f, t) > f.reach and not hang:
             if not self.foe_step(f, t):
                 # the pillar is in the way: go for someone it doesn't cover, if there is anyone
                 kept_out = True
@@ -6025,8 +6110,16 @@ class Fight:
         while slip and f.alive() and band(f, t) > f.reach and not f.S('Immobile') and self.foe_step(f, t):
             slip -= 1
         attacks = self.R['mob_attacks'] if f.mob else 9
-        pressed = struck = False
+        pressed, struck = False, sig_strike
         while acts > 0 and attacks > 0 and t.alive() and f.alive():
+            if hang and not (self.foe_toll(f) or band(f, t) <= f.reach):
+                break
+            if hang and f.once['toll'] == self.turn_id and band(f, t) > f.reach:
+                acts -= 1
+                if f.once['tolled'] == self.turn_id:
+                    break
+                f.once['tolled'] = self.turn_id
+                continue
             if band(f, t) > f.reach:
                 if f.S('Immobile') or f.held_by is not None:
                     break
@@ -6044,14 +6137,14 @@ class Fight:
                 if at_close(f, t) and not pressed and f.reach == 0:
                     self.L(f'    {f.name} Rushes {t.name}.')
                     if self.R.get('rush'):
-                        self.press(f, t, boons=1)
+                        press(f, t, boons=1)
                         f.def_until_turn -= 2  # Overextended
                     else:
-                        self.press(f, t)
+                        press(f, t)
                     pressed = True
                     attacks -= 1
                     if run_up and f.alive() and t.alive() and f.F >= max(1, self.guard_vs(f, t)):  # its Rush and Strike are one action
-                        self.strike(f, t)
+                        strike(f, t)
                         self.gate_strike(f, t)
                         struck = True
                 acts -= 1 + self.pay_tax(f)
@@ -6062,16 +6155,21 @@ class Fight:
             if f.held_by is not None and f.held_by.alive() and f.held_by is not t:
                 t = f.held_by
             g = self.guard_vs(f, t)
-            ex = t.S('Exposed')
+            ex = t.S('Exposed') or text and self.opens(f, t)
+            if text:
+                did = self.foe_special(f, t, struck)
+                if did:
+                    struck = struck or did == 'strike'
+                    attacks -= did == 'strike'
+                    acts -= 1
+                    continue
             gm = f.ftags.get('gambits')
             if not struck and gm and f.F < g:
                 cost, sts, line = gm[0]
                 if f.F >= cost and not t.S(sts[0]):
                     f.F -= cost
                     r, _ = self.attack_roll(f, t)
-                    rooted = any(m.alive() and m.disc == 'The Master' and m.halo >= 3 and (m is t or (m.T >= 3 and TUNE['breath_rungs'] and at_close(m, t)))
-                                 for m in self.pcs)
-                    if rooted:
+                    if self.rooted(t):
                         self.L(f'    {f.name}\'s gambit on {t.name} fails against Rooted Mountain.')
                     elif r >= t.defense(f):
                         self.L(f'    {f.name} uses a gambit ({line.split(":")[0].strip("- *")}) on {t.name}: {r}, hit.')
@@ -6100,14 +6198,14 @@ class Fight:
                     if self.clash_risk(f, t, f.F) and not ex and not pressed:
                         pass
                     else:
-                        self.strike(f, t, twin=f.ftags.get('twin', False))
+                        strike(f, t, **({} if text else {'twin': f.ftags.get('twin', False)}))
                         self.gate_strike(f, t)
                 struck = True
                 attacks -= 1
                 acts -= 1
                 continue
             if not pressed:
-                self.press(f, t)
+                press(f, t)
                 pressed = True
                 attacks -= 1
                 acts -= 1
