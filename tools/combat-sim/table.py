@@ -224,7 +224,8 @@ TUNE = dict(
     shield='press',            # Shield Wall comes with your Press (before: 'action', an action of its own)
     staff='half',              # Plant the Staff: you take half the damage, and talent A deals your Tier in damage to the foe (before: 'full', half damage was talent A)
     staff_when='all',          # policy: Plant the Staff for an ally below 80% HP while the Wall is above 40% ('hurt': below 50%; 'all': for anyone, while above 25%)
-    law_when='spare',          # policy: Recite the Law with an action the Wall can't Strike with ('first': also in place of the first Press of the fight; 'press': in place of any Press it doesn't need, with two foes to judge)
+    law='fight',               # Recite the Law is free, once a fight (before: 'action', an action, as often as you like)
+    law_when='spare',          # policy, only with law='action': Recite the Law with an action the Wall can't Strike with ('first': also in place of the first Press of the fight; 'press': in place of any Press it doesn't need, with two foes to judge)
     shield_when='spare',       # policy, only with shield='action': the same for Shield Wall ('press': in place of a Press it doesn't need, with two allies at Close)
     school='',                 # the Hunter's Shadow School, from the old text: Moth, Panther, Wasp, Scorpion, Toad or Wolf
 )
@@ -4866,11 +4867,16 @@ class Fight:
         self.L(f'    {u.name}: Shield Wall, +2 Defense at Close.')
 
     def wall_spare(self, u, t, struck, pressed):
-        """Recite the Law and Shield Wall, for an action the Wall can't Strike with."""
+        """Recite the Law, for free; by the old rules, it and Shield Wall for an action the Wall can't Strike with."""
         g = self.guard_vs(u, t)
         spare = pressed and (struck or u.F < g)
         rich = not pressed and not struck and u.F >= max(1, g) and not t.mob  # it can Strike without Pressing first
-        if 'Recite the Law' in u.loadout and not struck and not t.S('Exposed'):
+        if TUNE['law'] == 'fight' and 'Recite the Law' in u.loadout and not u.once['law']:
+            fs = [f for f in self.enemies(u) if band(u, f) <= (2 if u.has('Recite the Law A') else 1)]
+            if fs:
+                u.once['law'] = 1
+                self.recite(u, fs)
+        if TUNE['law'] == 'action' and 'Recite the Law' in u.loadout and not struck and not t.S('Exposed'):
             fs = [f for f in self.enemies(u) if band(u, f) <= (2 if u.has('Recite the Law A') else 1) and (not f.guilty or u.has('Recite the Law mastery') and f.T < u.T)]
             opens = t in fs and u.F >= max(1, g - 2) and not t.mob  # it could be Struck at once if it's Guilty
             if fs and (spare and (len(fs) >= 2 or opens) or len(fs) >= 2 and not pressed and (TUNE['law_when'] == 'first' and self.round == 1 or TUNE['law_when'] == 'press' and rich)):

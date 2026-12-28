@@ -719,6 +719,7 @@
     if (/^Every foe within Short gains Hatred of you/.test(s)) s = s.replace("within Short", "at Close").replace(/Allies within Short gain 1 vigor each|Roar reaches foes within Medium/, "Roar reaches foes within Short").replace("Foes of a lower Tier are also Dazed", "Foes affected also have −1 Guard");
     // Shield Wall comes with a Press
     s = s.replace(/^You and allies at Close gain \+2 Defense until your next turn\./, "Make a Press. You and allies at Close gain +2 Defense until your next turn.");
+    s = s.replace(/^Every foe within Short who hears you must choose:/, "Once a fight, every foe within Short who hears you must choose:"); // Recite the Law took an action
     // Hold the Gate: blocking the way was its main text, and is Talent B
     s = s.replace("It also blocks foes at Short", "It also affects foes at Short").replace(/Gain 1 Flame each time a foe tries to pass|A foe that tries to pass takes your Tier in damage/, "Foes can't move past you at Close without spending an action").replace("A foe that tries to pass stops at your band", "Foes can't move past you at Close at all")
       .replace(/^Foes can't move past you at Close without spending an action\./, "Foes at Close to you take a curse on attacks against anyone else.");
@@ -10490,7 +10491,7 @@
           : bx.x === "scatter" ? true : bx.at === "t" ? band(u, t) <= bx.rng : enemies(u).some(function (f) { return band(f, u) <= bx.r; }));
         // a status alone isn't worth giving up a Strike the character can make now
         var canStrike = !T().struck && band(u, t) <= reachOf(u) && u.F >= Math.max(1, guardOf(t, u));
-        if (some && !bx.dmg && canStrike) some = false;
+        if (some && !bx.dmg && canStrike && !gFreeAct(u, name)) some = false;
         if (bx && bx.contest && goneQuiet()) some = false; // it keeps being resisted: save the Flame for a Strike
         if (some && (s.c || 0) <= u.F) { T().used["gb:" + name] = true; if (await aiDo(u, ownId(name), t)) return true; }
       }
