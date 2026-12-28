@@ -263,13 +263,12 @@ SAID = {
     "Take damage equal to your Tier, ignoring Armor": [strike(bleed="T")],
     "Then move up to one band toward a foe and Strike it for that much extra damage": [A(chargeIn=1, edge="T")],
     "Once a fight, end a status on yourself at the start of your turn": [trig("turn", "clear", once="fight", **iff("hasBad"))],
-    "You can't be surprised, and you act first in an ambush": NOTE,
     "You get one extra interrupt every round": [P("extraInt", n=1)],
-    "A Guilty foe your Strike hits is also Immobile and Sealed": [P("onhit", on="strike", st=["Immobile", "Sealed"], **iff("tGuilty"))],
-    "You gain +2 Defense until your next turn, and allies at Close gain +1": [give("def", 2, "self", 0), give("def", 1, "allies", 0)],
-    "Once a round, when a foe at Close to you moves away or attacks someone else, you can Strike it without using your interrupt": [tag("gateStrike")],
+    "A Guilty foe your Strike hits is also Immobile": [P("onhit", on="strike", st=["Immobile"], **iff("tGuilty"))],
+    "You gain +2 Defense until your next turn": [give("def", 2, "self", 0)],
+    "Once a round, when a foe at Close to you moves away, you can Strike it without using your interrupt": [tag("gateStrike")],
     "This Strike ignores Guard and has no wager, so it deals your damage bonus": NOTE,  # gateStrike() in play.js
-    "At the start of a fight, name another person, a place, or a thing you aren't carrying": [trig("fightStart", "ask", ask="post")],
+    "At the start of a fight, name a place you've sworn to hold": [trig("fightStart", "ask", ask="post")],
     "While you're at Close to it, you gain +1 Defense and can't be pushed or pulled": [P("def", n=1, **iff("atPost")), P("immune", st=["push"], **iff("atPost"))],
     "every foe within Short who hears you must choose: become Guilty or take a curse on its next attack": [P("foes", r=1, law=1)],
     "You ignore difficult features and break cover by moving through it": [P("nodiff", n=1), P("ram", n=1, types=["cover"])],
@@ -1091,29 +1090,29 @@ TALENTS = {
         "While you're bloodied, make three Presses instead": [rider("Knight's Fury", set={"n": 3}, **iff("bloodied"))]},
     "Plant the Staff": {
         "The foe also takes your Tier in damage": [irider("Plant the Staff", do=[dict(e="hurtSrc", n="T", late=1)])],
-        "It also works for allies within Short: move to Close with them first": [irider("Plant the Staff", set={"r": 1, "goto": 1})]},
+        "The foe is also knocked Prone": [irider("Plant the Staff", do=[dict(e="stSrc", st=["Prone"])])]},
     "Shield Wall": {
         "You also gain +1 Armor": [frider("Shield Wall", on="give:def", also="myArmor")],
         "The bonus lasts until the end of the following round": [frider("Shield Wall", on="give", set={"long": 1})]},
     "Arrest": {
-        "An Arrested foe is also Pacified": [P("onhit", on="strike", st=["Pacified"], **iff("tGuilty"))],
+        "An Arrested foe is also Sealed": [P("onhit", on="strike", st=["Sealed"], **iff("tGuilty"))],
         "An Arrested foe also gains Hatred of you": [P("onhit", on="strike", st=["Hatred"], **iff("tGuilty"))],
         "An Arrested foe is also Exposed to your next Strike": [P("onhit", on="strike", st=["Exposed"], **iff("tGuilty"))]},
     "Vigilance": {
         "Concealment doesn't hide foes at Short or closer from you": [tag("seeShort")],
-        "Allies at Close can't be surprised either": NOTE,
+        "You can't be surprised": NOTE,
         "You get two extra interrupts every round instead of one": [P("extraInt", n=1)]},
     "Hold the Gate": {
         "It also works on foes within Short: move to Close with them first": [tag("gateStep")],
-        "Foes can't move past you at Close without spending an action": [P("gate", n=1)],
-        "Foes can't move past you at Close at all": [P("gate", n=1)]},
+        "It also triggers when a foe at Close to you attacks someone else": [tag("gateAny")],
+        "Foes can't move past you at Close": [P("gate", n=1)]},
     "Judgment": {
         "The Strike gets +1 boon": [P("boon", n=1, on="strike", only="Judgment")],
         "Allies get +1 boon against it until your next turn": [rider("Judgment", hexIn=[P("boonIn", n=1, **iff("!@me"))])],
         "The foe also loses all its Flame": [rider("Judgment", drain=99)]},
     "Oath of Service": {
         "You gain +2 Defense instead": [prider("Oath of Service", on="def", set={"n": 2})],
-        "A foe that attacks it becomes Guilty wherever you are": [tag("postGuilty")],
+        "A foe that comes to Close to it becomes Guilty": [tag("postGuilty")],
         "While you're at Close to it, your interrupts cost no Flame": [tag("postFree", **iff("atPost"))]},
     "Recite the Law": {
         "It affects foes within Medium": [frider("Recite the Law", on="foes", set={"r": 2})],

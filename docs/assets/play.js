@@ -378,9 +378,9 @@
       name: "Ithiel", title: "Angel of the Thorn", path: "Iron", disc: "Wall of Throne", origin: "Angel", creed: "Concordant",
       Def: 5, HP: 22, armor: 3, guard: 3, edge: 2, hit: 1, F: 0, halo: 0, vigmax: 7, reach: 1,
       gear: "Knight's spear (Medium; Reach, Piercing), heavy armour.", pierce: 1,
-      form: "Resplendent Soul", abil: ["Judgment", "Shield Wall", "Plant the Staff", "Petal Shield", "Tenets", "Shield of the Law", "Law in the Bones", "Holy Fire"],
+      form: "Resplendent Soul", abil: ["Judgment", "Shield Wall", "Plant the Staff", "Petal Shield", "Tenets", "Law in the Bones", "Holy Fire"],
       loadout: ["Judgment", "Shield Wall", "Petal Shield"],
-      halo3: "Burning Emblem: Shield of the Law gives you 1 more Armor, and allies at Close to you gain 1 Armor.",
+      halo3: "Shield of the Law: You gain 1 Armor.",
       sig: "Pillar of Basalt", conv: "Protect the innocent", convWhen: "she shields or rescues an ally (Shield Wall, Petal Shield, Plant the Staff, Rescue)", convOn: "protect"
     },
     white: {
@@ -522,12 +522,12 @@
     "Pull": "Gambit (Pulling weapon). Drag the target one band toward you; into a hazard, it takes 2 damage.",
     "Recover weapon": "Spend an action to get your weapon back. Until then you fight unarmed: none of its bonuses or tags, you only reach Close, and abilities that need it don't work.",
     "Command Matter": "Art Form. Once a turn, free: take away the cover a foe within Medium hides behind, or raise cover where you stand. (Play mode picks: a foe's cover first.)",
-    "Judgment": "A Strike against a Guilty foe that ignores Armor and deals +Tier damage.",
-    "Shield Wall": "Costs 1 Flame. Make a Press. You gain +2 Defense until your next turn, and allies at Close gain +1.",
+    "Judgment": "A Strike against a Guilty foe that deals +Tier damage.",
+    "Shield Wall": "Costs 1 Flame. Make a Press. You gain +2 Defense until your next turn.",
     "Plant the Staff": "Interrupt, 2 Flame. Take a Strike meant for you or an ally at Close to you, at half damage.",
     "Petal Shield": "You and allies at Close gain vigor equal to your Tier.",
-    "Tenets": "A foe that attacks you or an ally at Close to you becomes Guilty. You Strike Guilty foes at 2 less Guard.",
-    "Shield of the Law": "You gain Armor equal to half your Tier, rounded up.",
+    "Tenets": "A foe that attacks you or an ally at Close to you becomes Guilty for the rest of the fight. Guilty foes deal less damage to you, equal to half your Tier, rounded up, starting with that attack.",
+    "Shield of the Law": "You gain 1 Armor while your Halo is active.",
     "Law in the Bones": "Your first attack against a Guilty foe gets +1 boon.",
     "Holy Fire": "Once a fight, a Strike counts as divine: it ignores Armor.",
     "Resplendent Soul": "Your Strikes ignore Armor against devils. For an action, as often as you like, show one more stage of your true form: Wings, Burning Crown, Whole Form. Folding it away is free.",
@@ -580,7 +580,7 @@
     "Knife in the Dark": "Become Concealed, then Strike every foe within Short with one wager and one roll, ignoring Guard. Each foe it hits takes the full damage. You stay Concealed afterwards.",
     "Sparrow Pecks the Ox": "A Strike that ignores Guard and Scale. The target is knocked Prone and Stunned.",
     "That's Our Boss!": "With at least one lackey standing, the whole crew piles on one foe. It's Immobile and Exposed, and every Press against it this round gives double Flame.",
-    "Pillar of Basalt": "Until your next turn, Strikes against you or an ally at Close to you hit you, at half damage, and each foe that makes one takes your Tier in damage.",
+    "Pillar of Basalt": "Until your next turn, Strikes against you deal half damage, before Tenets. Each foe that Strikes you or an ally at Close to you takes your Tier in damage.",
     "Cut the Moment": "Take a full extra turn immediately after this one.",
     "Perfect Counter": "Spend Flame as one wager. Until your next turn, every attack against you misses and is answered by a Strike with that whole wager.",
     "Sun Among Us": "Every foe within Short takes twice your Tier in damage and is Blinded.",
@@ -648,9 +648,9 @@
     "Swarm": "Foes at Close to two or more lackeys take a curse on attacks.",
     "Rally": "Free, once a fight. While a lackey stands, bring back two lost lackeys.",
     "Dedicated to Foolishness": "When you roll a 1–5 on an attack, gain 1 Flame.",
-    "Arrest": "A Guilty foe your Strike hits is also Immobile and Sealed.",
+    "Arrest": "A Guilty foe your Strike hits is also Immobile.",
     "Second Petal": "Petal Shield reaches allies at Short.",
-    "Oath of Service": "At the start of a fight, name another person or a place. While you're at Close to it, you gain +1 Defense and can't be pushed or pulled.",
+    "Oath of Service": "At the start of a fight, name a place you've sworn to hold. While you're at Close to it, you gain +1 Defense and can't be pushed or pulled.",
     "Stiff Sadness": "When an ally at Close is defeated, gain 3 Flame and 2 Halo.",
     "Shell of Ages": "+1 Armor against Areas.",
     "Slow Time": "Press (3 Flame). Make a Press. The target is also Dazed and can't use interrupts, and it acts last next round.",
@@ -765,6 +765,10 @@
       .replace("Shared Flame reaches every ally within Short.", "Inner Sun gives vigor equal to your full Tier, and one ally within Short gains half as much, rounded up.").replace("Every other ally in the scene gains 4 Flame.", "Every foe within Short takes twice your Tier in damage and is Blinded.")
       .replace("Paradox Prayer works on the first two of those Strikes each round.", "Paradox Prayer works on the first two of each.").replace("For every roll in the next round, allies roll twice and keep the better, and foes roll twice and keep the worse.", "For every roll in the next round, you roll twice and keep the better, and foes roll twice and keep the worse.")
       .replace("Once a round, after any ally acts, you can move one band, ignoring Withdraw.", "Once a round, after anyone else acts, you can move one band, ignoring Withdraw.");
+    // the Wall of Throne's traits, later that day (its abilities are in LONEWALL, below)
+    s = s.replace("Guilty. You Strike Guilty foes at 2 less Guard.", "Guilty for the rest of the fight. Guilty foes deal less damage to you, equal to half your Tier, rounded up, starting with that attack.").replace("You gain Armor equal to half your Tier, rounded up.", "You gain 1 Armor while your Halo is active.")
+      .replace("Burning Emblem: Shield of the Law gives you 1 more Armor, and allies at Close to you gain 1 Armor.", "Shield of the Law: You gain 1 Armor.")
+      .replace("Until your next turn, Strikes against you or an ally at Close to you hit you, at half damage, and each foe that makes one takes your Tier in damage.", "Until your next turn, Strikes against you deal half damage, before Tenets. Each foe that Strikes you or an ally at Close to you takes your Tier in damage.");
     // Arrest was a gambit
     s = s.replace(/^The target is Immobile; if it's Guilty, also Sealed\./, "A Guilty foe your Strike hits is also Immobile and Sealed.").replace("Arrest costs 2 Flame against Guilty foes", "An Arrested foe is also Pacified").replace("Arrest reaches Short", "An Arrested foe also gains Hatred of you");
     // Vigilance: the extra interrupt was its mastery, and Talent A gave it in the first round
@@ -870,10 +874,21 @@
     "Fold Away": [["When an ally is attacked, teleport them one band. If that takes them out of its reach, the attack misses; if not, it takes a curse", "When you or an ally within Short is attacked, teleport that person one band. If that takes them out of its reach, the attack misses; if not, it takes a curse"]],
     "Mirage": [["Hide an ally or yourself: Concealed until it attacks", "Hide yourself or an ally: Concealed until the hidden one attacks"], ["Hide two allies", "Hide two people"], ["Hidden allies also gain +1 Defense", "Anyone you hide also gains +1 Defense"], ["Hidden allies stay Concealed after their first attack", "Anyone you hide stays Concealed after their first attack"]]
   };
+  // The Wall of Throne's abilities, rewritten after that to look after the Wall alone. These run after SELFISH
+  var LONEWALL = {
+    "Plant the Staff": [["It also works for allies within Short: move to Close with them first", "The foe is also knocked Prone"]],
+    "Shield Wall": [["You gain +2 Defense until your next turn, and allies at Close gain +1", "You gain +2 Defense until your next turn"]],
+    "Arrest": [["is also Immobile and Sealed", "is also Immobile"], ["An Arrested foe is also Pacified", "An Arrested foe is also Sealed"]],
+    "Vigilance": [["You can't be surprised, and you act first in an ambush. You get one", "You get one"], ["Allies at Close can't be surprised either", "You can't be surprised"]],
+    "Hold the Gate": [["moves away or attacks someone else, you can", "moves away, you can"], ["Foes can't move past you at Close without spending an action", "It also triggers when a foe at Close to you attacks someone else"], ["Foes can't move past you at Close at all", "Foes can't move past you at Close"]],
+    "Judgment": [["that ignores Armor and deals +Tier damage", "that deals +Tier damage"]],
+    "Oath of Service": [["name another person, a place, or a thing you aren't carrying", "name a place you've sworn to hold"], ["A foe that attacks it becomes Guilty wherever you are", "A foe that comes to Close to it becomes Guilty"]]
+  };
   function talentNow(n, text) {
     var o = OLD_TALENTS[n], now = o && o[o.length - 1];
     if (o && text.indexOf(now) < 0) text = o.slice(0, -1).reduce(function (s, old) { return s.replace(old, now); }, text);
-    return (SELFISH[n] || []).reduce(function (s, x) { return s.indexOf(x[1]) < 0 ? s.replace(x[0], x[1]) : s; }, text);
+    text = (SELFISH[n] || []).reduce(function (s, x) { return s.indexOf(x[1]) < 0 ? s.replace(x[0], x[1]) : s; }, text);
+    return (LONEWALL[n] || []).reduce(function (s, x) { return s.replace(x[0], x[1]); }, text);
   }
   function registerOne(key, c) {
     if (!c || !c.name) return;
@@ -1842,8 +1857,8 @@
 
   // ------------------------------------------------------------ numbers
   function haloLit(u, n) { return u.side === "pc" && u.halo >= n; }
-  // Shield Wall (the quick-start Wall of Throne's): +2 Defense for the one who raised it, +1 for allies at Close
-  function shieldWall(t) { return !t.shieldBy || !alive(byId(t.shieldBy)) ? 0 : t.shieldBy === t.id ? 2 : 1; }
+  // Shield Wall (the quick-start Wall of Throne's): +2 Defense for the one who raised it
+  function shieldWall(t) { return t.shieldBy === t.id ? 2 : 0; }
   function defense(t, a) {
     var x = t.Def + t.defBonus;
     x += shieldWall(t);
@@ -1882,10 +1897,10 @@
   }
   // the Walls of Throne still standing: the ones who judge by the Old Law
   function wallsOf() { return G.units.filter(function (w) { return w.side === "pc" && alive(w) && w.has && w.has.Tenets; }); }
-  // Shield of the Law: Armor for a Wall of Throne. Burning Emblem adds 1, and gives 1 to allies at Close; two Walls don't add up
-  function lawShield(t) {
-    return wallsOf().reduce(function (n, w) { var lit = haloLit(w, 3) ? 1 : 0; return w === t ? Math.max(n, Math.ceil(w.T / 2) + lit) : band(w, t) === 0 ? Math.max(n, lit) : n; }, 0);
-  }
+  // Shield of the Law: 1 Armor for a Wall of Throne from Halo 3
+  function lawShield(t) { return t.has && t.has.Tenets && haloLit(t, 3) ? 1 : 0; }
+  // Tenets: how much less damage a Guilty foe deals to a Wall
+  function tenetsCut(t, a) { return a && a.side === "foe" && a.guilty && t.side === "pc" && t.has && t.has.Tenets ? Math.ceil(t.T / 2) : 0; }
   // an area's damage after Armor (Shell of Ages adds 1 Armor against Areas)
   function areaArmor(t) { return armorOf(t) + (t.has && t.has["Shell of Ages"] ? 1 : 0) + (t.gp && t.gp.length ? gsum(t, "areaArmor", null, null, { preview: true }).n : 0); }
   // hazard damage, after armor that counts against hazards
@@ -1922,7 +1937,6 @@
   function guardOf(t, a) {
     if (S(t, "Exposed")) return 0;
     var g = t.guard - t.pressHits;
-    if (a && a.has && a.has.Tenets && t.guilty) g -= 2;
     if (t.side === "foe" && swarmed(t, "swarmGuard")) g -= 1;
     g += guardUp(t) - hateGuard(t);
     return Math.max(0, g);
@@ -2133,11 +2147,11 @@
     return band(a, t) <= 1 && gtag(a, "seeShort") || sideOf(a.side).some(function (p) { return (p === a || band(p, a) === 0) && band(p, t) <= 1 && gtag(p, "lampLight"); });
   }
 
-  // Hold the Gate: once a round, a Strike at a foe at Close that has attacked someone else (aimed) or is moving away
-  // (from0, where it was). It isn't an interrupt, ignores Guard and has no wager
+  // Hold the Gate: once a round, a Strike at a foe at Close that is moving away (from0, where it was) or, with the
+  // talent, has attacked someone else (aimed). It isn't an interrupt, ignores Guard and has no wager
   async function gateStrike(f, aimed, from0) {
     if (!alive(f) || f.side !== "foe") return;
-    var on = sideOf("pc").filter(function (p) { return p.id !== aimed && alive(p) && gtag(p, "gateStrike"); });
+    var on = sideOf("pc").filter(function (p) { return p.id !== aimed && alive(p) && gtag(p, "gateStrike") && (from0 || gtag(p, "gateAny")); });
     for (var i = 0; i < on.length && alive(f) && !G.over; i++) {
       var p = on[i], far = from0 ? cellBand(from0.c, 0, p, from0.alt) : band(p, f);
       if (!alive(p) || p.vanishTill || !p.roundFlags || p.roundFlags.gate || S(p, "Stunned") || f.vanishTill || from0 && band(p, f) <= far) continue;
@@ -2366,6 +2380,7 @@
     if (n > 0) { t.cowed = false; t.hidOn = t.faceOn = false; if (o.area && ffx(t).areaWeak) { n += ffx(t).areaWeak; used(t, "areaWeak"); } }
     if (n > 0 && t.zeroBy && alive(byId(t.zeroBy))) { log("pc", nm(t) + " is inside the " + esc(t.zeroWhy || "shield") + ": no damage."); n = 0; }
     if (n > 0 && src && src.side === "foe" && t.side === "pc") n = wholeStone(t, n, src);
+    if (n > 0 && tenetsCut(t, src)) { var spared = Math.min(n, tenetsCut(t, src)); n -= spared; log("pc", nm(src) + " is Guilty: " + spared + " less damage to " + nm(t) + " (Tenets)."); }
     if (n > 0 && t.miles && src && src.side !== t.side) n = roadSoften(t, n, o);
     if (n > 0) since(t, "hurt", src, n); else if (src) since(t, "none", src);
     if (n <= 0) { log("info", nm(t) + " takes no damage.", o.math); fx("float", { on: t.id, text: "0", cls: "zero" }); return 0; }
@@ -2961,13 +2976,13 @@
       // Wall of the Throne: attacks on your allies at Close must target you
       var wl = a.side === "foe" && !t.crew && !gflag2(t, "wall") && sideOf("pc").filter(function (p) { return p !== t && band(p, t) === 0 && gflag2(p, "wall"); })[0];
       if (wl) { log("pc", nm(wl) + " is the wall: the attack on " + nm(t) + " has to go through them."); t = out.t = wl; }
-      // Tenets: whoever attacks a Wall, or someone at Close to one, is Guilty once the attack is made. So is whoever attacks what a Wall has sworn to guard
-      var warder = a.side === "foe" && wallsOf().filter(function (w) { return w === t || band(w, t) === 0 || gtag(w, "postGuilty") && w.post && w.post.id === t.id; }).sort(function (x, y) { return (y === t ? 1 : 0) - (x === t ? 1 : 0); })[0];
+      // Tenets: whoever attacks a Wall, or someone at Close to one, is Guilty once the attack is made.
+      var warder = a.side === "foe" && wallsOf().filter(function (w) { return w === t || band(w, t) === 0; }).sort(function (x, y) { return (y === t ? 1 : 0) - (x === t ? 1 : 0); })[0];
       a.atWard = warder ? warder.id : null;
       var pil = a.side === "foe" && kind === "strike" && !t.crew && sideOf("pc").filter(function (p) { return p.pillar && alive(p) && band(p, t) === 0; })[0];
+      if (t.pillar) pil = t;
       if (pil) {
-        log("pc", "The pillar of basalt " + (pil === t ? "breaks the blow on " + nm(pil) : "turns the blow onto " + nm(pil)) + ": half damage.");
-        t = out.t = pil; out.half = true;
+        if (pil === t) { log("pc", "The pillar of basalt breaks the blow on " + nm(pil) + ": half damage."); out.half = true; }
         out.after.push(function () { if (alive(a)) { log("pc", nm(a) + " is hurt by the pillar."); damage(a, pil.T, pil); } });
       }
     }
@@ -3001,7 +3016,7 @@
     if (o.noReact || TUT.on && !TUT.reacts()) return out;
     if (kind === "strike" && a.side === "foe" && await circleTurn(a, t, o, out)) return out;
     var opts = reactionOptions(a, t, kind, o);
-    if (pil) opts = opts.filter(function (x) { return !(x.c && gIntHas(x.c, "half")); }); // it's halved already
+    if (pil === t) opts = opts.filter(function (x) { return !(x.c && gIntHas(x.c, "half")); }); // it's halved already
     if (!opts.length) return out;
     var choice, cw2 = 0, w2 = o.wager || 0, reach2 = counterReach(t, a);
     // a hero can back out of the clash card to the reaction card: nothing is spent until a wager is picked
@@ -3547,6 +3562,7 @@
     if (o.mult >= 2) n *= o.mult;
     if (o.half || t.kettle || t.halfBy || skinHard(a) || gx && gmatch(a, "halfOut", "strike", t, gx).length) n = Math.ceil(n / 2);
     if (o.great) n += greatDmg(a, t, airPalms(a));
+    n -= tenetsCut(t, a);
     return a.whole ? 0 : Math.max(0, n);
   }
   function gEstSays(a, t, w, o) { return span2(gEstDmg(a, t, w, o, null, "lo"), gEstDmg(a, t, w, o, null, "hi")); }
@@ -5278,6 +5294,7 @@
     }
     await gIntMove(u, from0, leaving, how);
     await gateStrike(u, null, from0);
+    if (u.pos !== from0.c) trespass(u);
     await headlong(u, from0, teleport);
     await duelFollow(u);
     if (u.side === "pc" && alive(u)) await foeWatch(u, from0);
@@ -7797,14 +7814,13 @@
     // ---- Angel
     { id: "Judgment", group: "abil", wager: true, show: function (u) { return inLoadout(u, "Judgment"); },
       avail: function (u, t) { return first(foeTarget(t), t && !t.guilty ? "only against a Guilty foe" : "", needAct(), strikeSlot(), inReach(u, t) ? "" : "out of reach", wagerOk(u, t)); },
-      run: async function (u, t, o) { T().struck = true; T().acts--; await doHeroStrike(u, t, o.wager, { label: "Judgment", ignoreArmor: true, edge: u.T }); } },
+      run: async function (u, t, o) { T().struck = true; T().acts--; await doHeroStrike(u, t, o.wager, { label: "Judgment", edge: u.T }); } },
     { id: "Shield Wall", group: "abil", cost: 1, show: function (u) { return inLoadout(u, "Shield Wall"); },
       avail: function (u, t) { return first(foeTarget(t), needAct(), pressSlot(), inReach(u, t, reachOf(u, "press")) ? "" : "out of reach", u.F >= 1 ? "" : "needs 1 Flame"); },
       run: async function (u, t) {
         T().pressed = true; T().acts--; u.F -= 1;
-        var who = sideOf("pc").filter(function (x) { return band(x, u) === 0; });
-        who.forEach(function (x) { x.shieldBy = u.id; });
-        log("pc", nm(u) + " raises the shield wall: +2 Defense until her next turn" + (who.length > 1 ? ", and +1 for " + who.filter(function (x) { return x !== u; }).map(nm).join(", ") : "") + ".");
+        u.shieldBy = u.id;
+        log("pc", nm(u) + " raises the shield wall: +2 Defense until her next turn.");
         gainHalo(u);
         var r = await press(u, t, { label: "Shield Wall" }); if (r.hit) T().pressHits++;
       } },
@@ -8541,12 +8557,16 @@
   // still be written "dmg", and counts as "edge", the key the damage bonus is saved under.
   function clauseKind(x) { return x === "dmg" ? "edge" : x; }
   var AURA = { def: 1, armor: 1, hit: 1, edge: 1, high: 1, curseIn: 1, nohaz: 1, haloUp: 1, extraInt: 1 };
-  // Oath of Service: at Close to what they named at the start of the fight, a person (u.post.id) or a place (u.post.z).
+  // Oath of Service: at Close to the place they named at the start of the fight (u.post.z).
   // u.oath is the doctors' oath, not this one
   function atPost(u) {
-    if (!u.post) return false;
-    if (u.post.id === undefined) return u.pos === u.post.z;
-    var w = byId(u.post.id); return !!w && alive(w) && band(u, w) === 0;
+    return !!u.post && u.pos === u.post.z;
+  }
+  // the talent: a foe that walks up to that place is Guilty
+  function trespass(f) {
+    if (f.side !== "foe" || f.guilty || !alive(f)) return;
+    var w = wallsOf().filter(function (p) { return p.post && p.post.z === f.pos && gtag(p, "postGuilty"); })[0];
+    if (w) { f.guilty = true; log("pc", nm(f) + " sets foot where " + nm(w) + " has sworn to stand: <b>Guilty</b> (Oath of Service)."); }
   }
   function gAuras(u, x) {
     var out = [];
@@ -9711,14 +9731,12 @@
       return;
     }
     if (k === "post") {
-      // the computer guards the ally who fights at Close, or alone the zone where the fight will be
-      var al = allies(u).filter(function (a) { return !a.crew; }).sort(function (a, b) { return a.reach - b.reach || a.maxHP - b.maxHP; }), nf1 = nearestFoe(u);
-      var post = al[0] ? { id: al[0].id } : { z: nf1 && band(u, nf1) > 0 ? toward(u, nf1).to : u.pos };
-      if (me) post = await ask("What does " + nm(u) + " swear to guard? While they're at Close to it, they're harder to hit and can't be moved.", al.map(function (a) { return { label: a.name, v: { id: a.id } }; })
-        .concat(ZS().map(function (q) { return { label: q.name, text: bandName(dist(u.pos, q.i)) + " from " + u.name, v: { z: q.i } }; })));
+      // the computer holds the zone where the fight will be
+      var nf1 = nearestFoe(u), post = { z: nf1 && band(u, nf1) > 0 ? toward(u, nf1).to : u.pos };
+      if (me) post = await ask("What place does " + nm(u) + " swear to hold? While they're at Close to it, they're harder to hit and can't be moved.", ZS().map(function (q) { return { label: q.name, text: bandName(dist(u.pos, q.i)) + " from " + u.name, v: { z: q.i } }; }));
       if (G.token !== tok || !post) return;
       u.post = post;
-      log("pc", nm(u) + " swears to guard " + (post.id === undefined ? esc(ZS()[post.z].name) : nm(byId(post.id))) + " (" + esc(src) + ").");
+      log("pc", nm(u) + " swears to hold " + esc(ZS()[post.z].name) + " (" + esc(src) + ").");
       return;
     }
     if (k === "turf") {
@@ -11022,7 +11040,7 @@
     else if (u.sig === "Knife in the Dark") await knifeInTheDark(u, t, o.wager);
     else if (u.sig === "Sparrow Pecks the Ox") { T().struck = true; await strike(u, t, Math.max(0, o.wager || 0), { label: "Sparrow Pecks the Ox", ignoreScale: true, onHit: function (x) { setStatus(x, "Prone", 1, u); setStatus(x, "Stunned", 1, u); log("pc", nm(x) + " is knocked down and Stunned."); } }); }
     else if (u.sig === "That's Our Boss!") { setStatus(t, "Immobile", 1, u); if (t.kind !== "mob") setStatus(t, "Exposed", 1, u); G.bossPile = t.id; lackeysOf(u).forEach(function (c) { setCell(c, t.pos, rowOf(t)); }); log("pc", "The crew piles onto " + nm(t) + ": Immobile and Exposed, and every Press against it this round gives double Flame."); }
-    else if (u.sig === "Pillar of Basalt") { u.pillar = true; log("pc", "A pillar of basalt rises around " + nm(u) + ": Strikes against them or an ally at Close hit them, at half damage, and hurt whoever makes them."); }
+    else if (u.sig === "Pillar of Basalt") { u.pillar = true; log("pc", "A pillar of basalt rises around " + nm(u) + ": Strikes against them deal half damage, and a foe that Strikes them or an ally at Close is hurt."); }
     else if (u.sig === "Sun Among Us") {
       log("pc", "For a moment there are two suns.");
       enemies(u).filter(function (f) { return band(f, u) <= 1; }).forEach(function (f) { damage(f, Math.max(0, 2 * u.T - armorOf(f)), u); setStatus(f, "Blinded", 1, u); if (S(f, "Blinded")) log("pc", nm(f) + " is <b>Blinded</b>."); });
@@ -13096,7 +13114,7 @@
     if (hunts(u) && u.has["Store the Breath"]) out.push('<span class="kp-st kp-st-road" title="Store the Breath: +1 damage each when you let it go into a Strike that hits your Quarry. You can hold ' + breathMax(u) + '">Breath ' + (u.store || 0) + "/" + breathMax(u) + "</span>");
     if (circleForm(u)) out.push(isStill(u) ? '<span class="kp-st kp-st-road" title="Stillness: you can\'t be pushed, pulled or knocked Prone, and you can turn a Strike from Close by staking up to ' + turnCap(u) + ' Flame">Still</span>' :
       '<span class="kp-st" title="' + (u.unstill ? "Your Stillness is broken until the end of your next turn" : "You're not on your own feet") + '">Not Still</span>');
-    if (u.guilty) out.push('<span class="kp-st kp-st-guilty" title="Guilty under the Old Law: the Wall of Throne Strikes it at Guard − 2, and Fierce Horse Soul is stronger against it">Guilty</span>');
+    if (u.guilty) out.push('<span class="kp-st kp-st-guilty" title="Guilty under the Old Law: it deals less damage to a Wall of Throne, and Fierce Horse Soul is stronger against it">Guilty</span>');
     if (u.side === "foe" && G.units.some(function (h) { return h.quarry === u.id; })) out.push(stChip(u, "Quarry", STATUS.Quarry));
     if (swornAt(u)) out.push(stChip(u, "Oath", STATUS.Oath));
     if (duelBy(u)) out.push(stChip(u, "Challenged", STATUS.Challenged));
@@ -13707,7 +13725,7 @@
     // allies at Close (shields)
     if (id === "Shield Wall" || id === "Petal Shield") {
       zone(u.pos, "ally", "");
-      sideOf("pc").filter(function (x) { return band(x, u) === 0 && !(id === "Petal Shield" && x.crew); }).forEach(function (x) { unit(x, id === "Shield Wall" ? (x === u ? "+2 Def" : "+1 Def") : "+" + u.T + " vigor"); });
+      sideOf("pc").filter(function (x) { return id === "Shield Wall" ? x === u : band(x, u) === 0 && !x.crew; }).forEach(function (x) { unit(x, id === "Shield Wall" ? "+2 Def" : "+" + u.T + " vigor"); });
       if (id === "Petal Shield") return out;
     }
     if (!targets(a, u)) return null;
@@ -14101,7 +14119,7 @@
       if (u.tpl === "angel" && !u.once.holy && (p.id === "Strike" || p.id === "Judgment")) out += '<label class="kp-chk"><input type="checkbox" data-opt="holy" ' + (p.holy ? "checked" : "") + "> Holy Fire (once a fight: ignore Armor)</label>";
       // the amount is set here, and a tap on a lit foe attacks with it
       var capText = [a.cap && a.cap(u) < u.F ? "cap " + a.cap(u) : "", wr.far ? "and " + wr.far + " more for the distance" : "", wr.cost ? "and " + wr.cost + " more for " + esc(a.label) : ""].filter(Boolean).join(", ");
-      var rows = wagerChoices(u, t, min, max, { far: wr.far + wr.cost, hands: hands, will: a.will && p.spendWill && !a.wtext ? u.will : 0, slash: p.id === "Signature" && u.sig === "Final Slash", judge: p.id === "Judgment", ignoreArmor: p.id === "Judgment" || (p.holy && u.tpl === "angel") || !!(gat && gat.pierce === "all"), gen: gat });
+      var rows = wagerChoices(u, t, min, max, { far: wr.far + wr.cost, hands: hands, will: a.will && p.spendWill && !a.wtext ? u.will : 0, slash: p.id === "Signature" && u.sig === "Final Slash", judge: p.id === "Judgment", ignoreArmor: (p.holy && u.tpl === "angel") || !!(gat && gat.pierce === "all"), gen: gat });
       var now = rows.filter(function (c) { return c.v === p.wager; })[0] || rows[0];
       out += '<div class="kp-wcard"><p>' + wagerIntro(u, t, min, max, capText, "", true) + '</p><div class="kp-wset" role="group" aria-label="Flame to wager">' + rows.map(function (c) {
         return '<button type="button" class="kp-btn' + (c === now ? " kp-on" : "") + '" data-wset="' + c.v + '" aria-pressed="' + (c === now) + '" aria-label="' + esc(c.label) + '"><b>' + c.v + "</b><small>" + (c.v === u.F && c.v > 0 ? "all in" : c.lo === c.hi ? c.hi : c.lo + "–" + c.hi) + "</small></button>";
@@ -15810,7 +15828,7 @@
     if (sts.length) out += '<div class="kp-scst">' + sts.map(function (x) {
       var when = stWhen(u, x);
       var l = statusLink(u, x), who = l ? ' <b class="kp-stl" data-from="' + u.id + '" data-link="' + l.u.id + '">' + esc(l.how.charAt(0).toUpperCase() + l.how.slice(1) + " " + l.u.name) + ".</b>" : "";
-      return '<div><span class="kp-st kp-st-' + x.toLowerCase().replace(/ /g, "-") + '">' + esc(x) + "</span> " + esc(x === "Guilty" ? "Guilty under the Old Law: the Wall of Throne Strikes it at Guard − 2" : STATUS[x] || "") + "." + who + ' <small>(' + when + ")</small></div>";
+      return '<div><span class="kp-st kp-st-' + x.toLowerCase().replace(/ /g, "-") + '">' + esc(x) + "</span> " + esc(x === "Guilty" ? "Guilty under the Old Law: it deals less damage to a Wall of Throne" : STATUS[x] || "") + "." + who + ' <small>(' + when + ")</small></div>";
     }).join("") + "</div>";
     if (pc && !u.crew && ((u.bag || []).length || (u.wear || {}).g)) out += '<div class="kp-scab">' + ((u.wear || {}).g || []).filter(function (x) { return x.k === "relic"; }).map(function (x) { return "<p><b>" + esc(BAG.nameOf(x)) + ":</b> " + esc((x.pw || []).join(", ") || "attuned, no power awake") + "</p>"; }).join("") +
       ((u.bag || []).length ? "<p><b>One-use items:</b> " + u.bag.map(function (x) { return esc((x.n || x.of) + (x.spell ? ": " + x.spell : "")) + (x.used ? " (used)" : ""); }).join(", ") + "</p>" : "") + "</div>";
