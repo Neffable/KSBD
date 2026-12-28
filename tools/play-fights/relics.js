@@ -179,13 +179,31 @@ function tests({ X, mk, diff }) {
     return '' + r[0].startsWith('4,needs 4 Flame') && r[1].startsWith('4,') && !/needs/.test(r[1]) && r[2].startsWith('1,') && +r[1].split(',')[1] > 0 && +r[2].split(',')[1] > 0 || r;
   };
   // ---- Holy Fist
-  T['Oath of Service: +1 Defense, or +2 with the talent'] = async () => { const f = tal => { const c = mk({ abil: ['Oath of Service', 'Plant the Staff'], ally: 1, turn: 'foe', tal: { 'Oath of Service': tal } }); delete c.b.has['Oath of Service']; c.b.gp = []; return [c.u.oath === c.b.id, c.X.defense(c.b, c.f) - c.b.Def, c.X.defense(c.u, c.f) - c.u.Def].join(); }; const r = [f([]), f(['Named allies gain +2 Defense instead'])].join(' '); return r === 'true,1,0 true,2,0' || r; };
+  T['Oath of Service: +1 Defense, or +2 with the talent'] = async () => { const f = tal => { const c = mk({ abil: ['Oath of Service', 'Plant the Staff'], ally: 1, turn: 'foe', tal: { 'Oath of Service': tal } }); delete c.b.has['Oath of Service']; c.b.gp = []; return ['' + c.u.wards === c.b.id, c.X.defense(c.b, c.f) - c.b.Def, c.X.defense(c.u, c.f) - c.u.Def].join(); }; const r = [f([]), f(['Named allies gain +2 Defense instead'])].join(' '); return r === 'true,1,0 true,2,0' || r; };
   T['Oath of Service: Ithiel gives the Defense too'] = async () => {
     window.KSBDPlay.setup({ party: { angel3: 'ai', monk3: 'ai' }, enc: 'bridge', ask: false, speed: 0, tier: 0 });
-    const G = window.KSBDPlay.state(), u = G.units.find(x => x.tpl === 'angel'), t = G.units.find(x => x.id === u.oath), d = X.defense(t, G.units.find(x => x.side === 'foe')); u.oath = null;
+    const G = window.KSBDPlay.state(), u = G.units.find(x => x.tpl === 'angel'), t = G.units.find(x => x.id === u.wards[0]), d = X.defense(t, G.units.find(x => x.side === 'foe')); u.wards = null;
     return d - X.defense(t, G.units.find(x => x.side === 'foe')) === 1 || [u.has['Oath of Service'], d];
   };
-  T['Oath of Service: without Plant the Staff'] = async () => { const f = async (abil, named) => { const c = mk({ abil, ally: 1, turn: 'foe' }); c.u.intReady = true; if (!named) c.u.oath = null; c.b.HP = 3; c.b.vig = 0; const h = c.u.HP + c.u.vig; c.hit(); await c.foeStrike(4, c.b); return c.u.HP + c.u.vig < h; }; return await f(['Oath of Service'], 1) && !await f(['Oath of Service'], 0) && !await f([], 1); };
+  T['Oath of Service: two allies with the talent, and not a doctor\'s oath'] = async () => {
+    const K = window.KSBDPlay, R = 'ksbd-play-roster-v1', was = localStorage[R];
+    const f = async tal => {
+      const text = "Name an ally at the start of a fight: they gain +1 Defense, and you can Plant the Staff for them at any range, even if you don't have that ability." + (tal ? ' Talent: Name two allies.' : '');
+      localStorage[R] = JSON.stringify({ old: { name: 'Old', path: 'Iron', pathArmor: 1, disc: 'Wall of Throne', tier: 3, Def: 8, HP: 40, armor: 0, guard: 3, edge: 1, form: '', abil: ['Oath of Service'], loadout: [], sig: 'Pillar of Basalt', sigSlot: 'Strike', sigText: '', plan: { actions: [], watch: [], always: [{ name: 'Oath of Service', text }] } } });
+      K.setup({ party: { 'c:old': 'ai', monk3: 'ai', cutter3: 'ai', white3: 'ai' }, enc: 'bridge', ask: false, speed: 0, tier: 0 });
+      const G = K.state(), u = G.units.find(x => x.key === 'c:old'), foe = G.units.find(x => x.side === 'foe' && x.kind !== 'mob') || G.units.find(x => x.side === 'foe'), pcs = G.units.filter(x => x.side === 'pc' && x !== u);
+      const D = () => pcs.map(x => X.defense(x, foe)), on = D(), w = u.wards; u.wards = null; const off = D(); u.wards = w;
+      // and it takes a Strike for each ally it named, from anywhere, and for nobody else
+      const took = [];
+      for (const x of pcs) { x.HP = 3; x.vig = 0; pcs.forEach(y => { y.intReady = false; }); u.intReady = true; u.roundFlags = {}; u.F = 6; u.HP = u.maxHP; u.vig = 0; G.turn = X.newTurnCtx(foe, 2); foe.F = 6; X.rng.queue.length = 0; for (let i = 0; i < 40; i++) X.rng.queue.push(0.9); await X.strike(foe, x, 4, {}); took.push(u.HP < u.maxHP ? 1 : 0); }
+      return [on.map((d, i) => d - off[i]).join(''), took.join(''), pcs.map(x => w.indexOf(x.id) >= 0 ? 1 : 0).join(''), u.oath || 'none'];
+    };
+    try {
+      const one = await f(false), two = await f(true), n = s => s.split('1').length - 1;
+      return [one, two].every(r => r[0] === r[2] && r[1] === r[2] && r[3] === 'none') && n(one[0]) === 1 && n(two[0]) === 2 || [one, two];
+    } finally { if (was === undefined) delete localStorage[R]; else localStorage[R] = was; }
+  };
+  T['Oath of Service: without Plant the Staff'] = async () => { const f = async (abil, named) => { const c = mk({ abil, ally: 1, turn: 'foe' }); c.u.intReady = true; if (!named) c.u.wards = null; c.b.HP = 3; c.b.vig = 0; const h = c.u.HP + c.u.vig; c.hit(); await c.foeStrike(4, c.b); return c.u.HP + c.u.vig < h; }; return await f(['Oath of Service'], 1) && !await f(['Oath of Service'], 0) && !await f([], 1); };
   T['Tenets: attacking an ally at Close to the Wall'] = async () => { const f = async (disc, far) => { const c = mk({ disc, ally: 1, turn: 'foe' }); if (far) c.X.setCell(c.u, c.Z[0].links[0]); c.miss(); await foePress(c, c.b); return !!c.f.guilty; }; const g = mk({ disc: 'Wall of Throne' }), n = g.X.guardOf(g.f, g.u); g.f.guilty = true; const r = [await f('Wall of Throne'), await f('Wall of Throne', 1), await f('Test'), n - g.X.guardOf(g.f, g.u)].join(); return r === 'true,false,false,2' || r; };
   T['Tenets: attacking the helpless out of reach is no crime'] = async () => { const c = mk({ disc: 'Wall of Throne', ally: 1, turn: 'foe' }); c.X.setCell(c.u, c.Z[0].links[0]); c.X.setStatus(c.b, 'Prone', 1, c.f); c.miss(); await foePress(c, c.b); return !c.f.guilty; };
   T['Plant the Staff: half damage, and the foe takes your Tier'] = async () => {
