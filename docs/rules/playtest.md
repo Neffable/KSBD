@@ -1953,6 +1953,35 @@ To bring the Knight closer to the others alone, *Grit Teeth* goes from 1 Flame t
 
 Making *Belligerent Oath* take an action as well would bring the Knight level with the Wall alone (82.5%), but it would leave them last of the four in a party (79.1%).
 
+### Edge hits harder than Iron
+
+Ethan wants Edge to deal the most damage and Iron to last the longest. Iron did last longer, but Edge's lead in damage was thin. Edge had a flat +1 while several Iron abilities add their Tier, so without martial trees Edge hit 28% harder than Iron at Tier I and only 2% harder at Tier V. The Edge Path now adds your Tier to your damage in place of 1 (28 December 2026).
+
+This test puts one Iron and one Edge character in the same fights, 10,240 of them, in every mix of Disciplines:
+
+| | Edge before | Edge now | Iron, next to Edge now |
+| --- | --- | --- | --- |
+| Share of the party's damage | 33% | 35% | 24% |
+| Share of the party's damage, no trees | 29% | 31% | 26% |
+| The same at Tier III, no trees | 27% | 29% | 29% |
+| The same at Tier V, no trees | 29% | 32% | 31% |
+| Damage a round, alone | 11.0 | 12.4 | 10.3 |
+| Attacks it takes to drop one, party | 3.9 | 3.9 | 4.8 |
+| Attacks it takes to drop one, alone | 5.5 | 5.4 | 6.8 |
+
+An attack that misses counts too, so high Defense is part of the last two rows. Iron draws about twice as many attacks as Edge in a party, so it still goes down more often there.
+
+| Wins | Edge before | Edge now | Iron |
+| --- | --- | --- | --- |
+| Alone | 73.3% | 78.0% | 81.0% |
+| Alone, no trees | 72.3% | 77.2% | 80.6% |
+
+Parties with an Edge character win 2 to 3 points more than before: 87% with trees where it was 84%, and 86% without trees where it was 84%. On the [Discipline win-rate test](#the-discipline-win-rate-test) the Cutter wins 86.8%, the Duellist 86.6%, the Shadeside Knife 85.6% and the Hunter 84.5%. Tier I doesn't change.
+
+Halving the Tier damage from the Knight's *Fed by Wounds* and the Juggernaut's *Earthshaker* was tried first, and it moved the shares by about 1 point. The Juggernaut still deals more than three of the four Edge Disciplines in a party without trees, because it hits whole crowds.
+
+`TUNE=edge_dmg=1` goes back.
+
 ### What the fights leave out
 
 `winrates.py gaps` prints this list for any Discipline. For all 16:

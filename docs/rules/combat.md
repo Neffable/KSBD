@@ -69,7 +69,7 @@ A typical turn is Press, then Strike if the Press got you enough Flame, so the s
 | --- | --- | --- |
 | **Defense** | Target number for attacks that roll. Set by Path, barely moved by Tier. | 6–10 |
 | **Guard** | Minimum Flame to Strike you. 2 + Tier, +1 on the Breath Path. | Heroic 3–4, Demigod 6–7 |
-| **Damage bonus** | Flat damage added to a Strike's dice. Equal to your Tier, plus weapon/technique bonuses (see [Equipment](equipment.md)). When an ability just says “+1 damage”, your Strikes deal 1 more. Extra damage from two different styles doesn't add up: only the biggest counts (see [Same bonus, best one](styles.md#same-bonus-best-one)). | 1–7 |
+| **Damage bonus** | Flat damage added to a Strike's dice. Equal to your Tier, plus your Tier again on the Edge Path, plus weapon/technique bonuses (see [Equipment](equipment.md)). When an ability just says “+1 damage”, your Strikes deal 1 more. Extra damage from two different styles doesn't add up: only the biggest counts (see [Same bonus, best one](styles.md#same-bonus-best-one)). | 1–7 |
 | **Armor** | Subtracted from every instance of damage. | 0–4, more for a wall of iron |
 | **HP** | Path base + 4 per Tier. You're **bloodied** at half or less, and some abilities care about that. | Heroic ~14–18, Demigod ~30–34 |
 | **Vigor** | A temporary shield that takes damage before your HP does, capped at a quarter of HP. Comes mostly from Breath's Disciplines. | — |

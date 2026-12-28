@@ -167,6 +167,7 @@ TUNE = dict(
     lie_out=0,                 # tried, with lie_cost=0: uses a fight in which Lovely Lie makes the attack miss outright
     monk_humble=False,         # build: the Iron Monk takes Humble from Tier I (for the bottle, then for Drunken Stagger)
     one_mechanic=True,         # Iron, Edge and Breath have one mechanic each, the same for their four Disciplines (before: False, a rider for each)
+    edge_dmg='tier',           # damage the Edge Path adds: its 'tier' (before: 1)
     knife_drop=True,           # with it, the Knife alone keeps Finishing Blow, as a trait of its own (False: tried without)
     kindle_less=False,         # tried, with it: the Halo-Bearer's Kindle costs 1 less Flame, as their rider did
     master_kindle=False,       # tried, with it: the Master Kindles a student free once a round, as their rider did
@@ -563,13 +564,15 @@ def prey(u, t):
 
 # Path base Defense, HP, Armor and (optional) Edge and Guard (characters.md). paths.py swaps these to test changes.
 ART_WILL = 1  # the Art Path's Will die at the start of a fight
-PATH_BASE = {'Iron': (6, 16, 1), 'Edge': (10, 10, 0, 1), 'Breath': (8, 12, 0, 0, 1), 'Art': (7, 12, 0)}
+PATH_BASE = {'Iron': (6, 16, 1), 'Edge': (10, 10, 0, 'T'), 'Breath': (8, 12, 0, 0, 1), 'Art': (7, 12, 0)}
 
 
 def base_pc(name, path, T, attrs, weapon='medium', armour='none', origin='Human'):
     """Numbers from Characters: Path base, Tier, Attributes and equipment."""
     d, hp, ar, *more = PATH_BASE[path]
     pe, pg = (more + [0, 0])[:2]  # Path damage bonus and Guard bonuses
+    if pe == 'T':  # the Edge Path adds its Tier
+        pe = T if TUNE['edge_dmg'] == 'tier' else int(TUNE['edge_dmg'])
     if not TUNE['one_mechanic']:
         pg = 0  # Breath's Guard came with the one mechanic
     mi, gr, wi, pr, gu, re_ = (x - 2 for x in attrs)
