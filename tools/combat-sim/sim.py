@@ -7,7 +7,7 @@ Run: python3 tools/combat-sim/sim.py            (encounter tuning)
      python3 tools/combat-sim/sim.py liquor     (devil liquor test, about 15 seconds)
 """
 import os, random, statistics as st
-PATHS={'Iron':(6,16,1),'Edge':(10,10,0,1),'Breath':(8,12,0,0,1),'Art':(7,12,0)}  # Defense, HP, Armor, Edge bonus, Guard bonus
+PATHS={'Iron':(6,16,1),'Edge':(10,10,0,'T'),'Breath':(8,12,0,0,1),'Art':(7,12,0)}  # Defense, HP, Armor, Edge bonus, Guard bonus
 # A Press works without a roll (combat.md, December 2026). PRESS=flat, the default: 2 Flame and 1 Guard
 # every time. PRESS=roll goes back to the rule before that, with everything below it. PRESS=boon: flat, with
 # 1 more Flame if it would have had a boon and 1 less if a curse. PRESS=boonx: that, but Scale doesn't count.
@@ -93,6 +93,7 @@ DEFAULT_ARMOUR = {'Iron': 'heavy', 'Edge': 'none', 'Breath': 'light', 'Art': 'no
 def pc(path,T,cfg):
     d,hp,ar,*more=PATHS[path]
     pe,pg=(more+[0,0])[:2]
+    if pe=='T': pe=T  # the Edge Path adds its Tier
     hp=hp+cfg['pc_hp_per_tier']*T
     we, wh, wd = WEAPONS[cfg.get('weapon', 'medium')]
     ag, aa = ARMOUR[cfg.get('armour', DEFAULT_ARMOUR[path])]

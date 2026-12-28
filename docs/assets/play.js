@@ -604,8 +604,8 @@
   // are the Tier I hero's plus what the creator adds for each climb.
   var GROWN = {
     cutter: [
-      { d: { Def: 1, HP: 4, guard: 1, edge: 1, F: 1, vigmax: 1 }, abil: ["Still Mind", "All or Nothing"], buys: "Grace 4. Rung 2: Still Mind. Node: All or Nothing." },
-      { d: { Def: 1, HP: 8, guard: 2, edge: 2, F: 2, vigmax: 4 }, abil: ["Still Mind", "All or Nothing", "Read the Line", "Two Steps", "Divide the Many"], buys: "Grace 4, Resolve 4. Rung 3: Read the Line. Nodes: All or Nothing, Two Steps, Divide the Many." }
+      { d: { Def: 1, HP: 4, guard: 1, edge: 2, F: 1, vigmax: 1 }, abil: ["Still Mind", "All or Nothing"], buys: "Grace 4. Rung 2: Still Mind. Node: All or Nothing." },
+      { d: { Def: 1, HP: 8, guard: 2, edge: 4, F: 2, vigmax: 4 }, abil: ["Still Mind", "All or Nothing", "Read the Line", "Two Steps", "Divide the Many"], buys: "Grace 4, Resolve 4. Rung 3: Read the Line. Nodes: All or Nothing, Two Steps, Divide the Many." }
     ],
     monk: [
       { d: { HP: 5, guard: 1, edge: 1, vigmax: 1 }, abil: ["Hundred Fists", "Ringside Crowd"], load: ["Hundred Fists"], buys: "Might 4. Rung 2: Hundred Fists. Node: Ringside Crowd." },
@@ -624,8 +624,8 @@
       { d: { Def: 1, HP: 8, guard: 2, edge: 2, F: 3, vigmax: 2 }, abil: ["Slow Time", "Space Cut"], load: ["Slow Time", "Space Cut"], buys: "Wits 4, Grace 3. Rung 3: Space Cut." }
     ],
     hunter: [
-      { d: { Def: 1, HP: 4, guard: 1, edge: 1, F: 1, vigmax: 1 }, abil: ["Deadly Trap", "Lizard Patience"], load: ["Deadly Trap"], buys: "Grace 4. Rung 2: Deadly Trap. Node: Lizard Patience." },
-      { d: { Def: 1, HP: 8, guard: 2, edge: 2, F: 2, vigmax: 4 }, abil: ["Deadly Trap", "Lizard Patience", "Snarl", "Harry", "Only Shadows", "Antidote Habit"], load: ["Deadly Trap"], buys: "Grace 4, Resolve 3. Rung 3: Snarl and Harry. Nodes: Lizard Patience, Only Shadows, Antidote Habit." }
+      { d: { Def: 1, HP: 4, guard: 1, edge: 2, F: 1, vigmax: 1 }, abil: ["Deadly Trap", "Lizard Patience"], load: ["Deadly Trap"], buys: "Grace 4. Rung 2: Deadly Trap. Node: Lizard Patience." },
+      { d: { Def: 1, HP: 8, guard: 2, edge: 4, F: 2, vigmax: 4 }, abil: ["Deadly Trap", "Lizard Patience", "Snarl", "Harry", "Only Shadows", "Antidote Habit"], load: ["Deadly Trap"], buys: "Grace 4, Resolve 3. Rung 3: Snarl and Harry. Nodes: Lizard Patience, Only Shadows, Antidote Habit." }
     ]
   };
   Object.keys(GROWN).forEach(function (k) {
@@ -911,12 +911,14 @@
     var late = c.path === "Breath" && !c.pathGuard ? 1 : 0;
     // saved when the Iron Path gave 2 Armor: it gives 1 now
     var thick = c.path === "Iron" && !c.pathArmor ? 1 : 0;
-    var fix = function (a) { if (a) { a.guard += late; a.armor = Math.max(0, a.armor - thick); } return a; };
+    // saved when the Edge Path gave +1 damage: it gives your Tier now
+    var sharp = c.path === "Edge" && !c.pathEdge ? clamp(+c.tier || 1, 1, 5) - 1 : 0;
+    var fix = function (a) { if (a) { a.guard += late; a.armor = Math.max(0, a.armor - thick); if (a.edge != null) a.edge += sharp; } return a; };
     var generic = !OWNSIG[sigNamed(c.sig)]; // SIGTEXT won't do: registering a hero twice finds its own entry there
     var net = HEROES[key] && HEROES[key].net;
     BASE[key] = HEROES[key] = {
       name: c.name, title: c.title || c.disc, path: c.path, disc: c.disc, origin: c.origin, creed: c.creed, T: clamp(+c.tier || 1, 1, 5),
-      Def: c.Def, HP: c.HP, armor: Math.max(0, (c.armor || 0) - thick), guard: c.guard + late, edge: c.edge, hit: c.hit || 0, F: c.F || 0, halo: c.halo || 0,
+      Def: c.Def, HP: c.HP, armor: Math.max(0, (c.armor || 0) - thick), guard: c.guard + late, edge: c.edge + sharp, hit: c.hit || 0, F: c.F || 0, halo: c.halo || 0,
       vigmax: c.vigmax || 0, reach: c.reach || 0, will: !!c.will, feintCost: c.feintCost || 2, pierce: c.pierce || 0, smashing: !!c.smashing,
       gear: c.gear || "", form: c.form || "", clan: CLANS.indexOf(c.clan) >= 0 ? c.clan : "", formText: c.formText || "", formMore: moreOf(c), abil: (c.abil || []).map(abNamed), loadout: (c.loadout || []).map(abNamed),
       halo3: (c.halo3 || "").replace(OLD_RIPOSTE, RIPOSTE), sig: sigNamed(c.sig), sigText: c.sigText || "", atags: (c.atags || []).slice(), sigGeneric: generic && c.sigSlot === "Strike",

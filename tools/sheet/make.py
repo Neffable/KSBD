@@ -161,7 +161,7 @@ def page1():
 SUMS = [
     ("Defense", ["Path base", "Grace shift", "other"]),
     ("Guard", ["2 + Tier", "Breath +1", "other"]),
-    ("Damage", ["Tier", "weapon", "Edge Path +1"]),
+    ("Damage", ["Tier", "weapon", "Edge +Tier"]),
     ("Armor", ["Path", "armour", "other"]),
     ("Max HP", ["Path base", "4 × Tier", "Might shift"]),
     ("Vigor max", ["¼ max HP", "2 × Resolve", "other"]),
@@ -465,7 +465,7 @@ header{display:flex;gap:3mm;align-items:flex-end;border-bottom:.8mm solid var(--
 """
 
 SAMPLE = {
-    "name": "Mathra", "path": "Edge", "disc": "Cutter", "tier": "II", "def": 11, "guard": 4, "edge": "+4", "armor": 0,
+    "name": "Mathra", "path": "Edge", "disc": "Cutter", "tier": "II", "def": 11, "guard": 4, "edge": "+5", "armor": 0,
     "hit": "+1", "hp": 17, "bloodied": 8, "vigor": 6, "flame0": 1, "halo0": 0,
     "conv1": "I will master the cut", "conv2": "Never strike a beggar", "conv3": "Maya was right",
     "lit1": "Defiance: once a fight, ignore an effect that would make me Exposed.",
