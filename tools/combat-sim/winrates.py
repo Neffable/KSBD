@@ -50,13 +50,7 @@ if 'through_many' not in ENV:
 LIVE = dict(table.TUNE)
 
 # {setting: (its Path, or 'all' for a rule everyone shares; its value before)}, for changes since the copy was saved
-SINCE_SAVED = {
-    'wall': ('Iron', 'ally'), 'staff_cost': ('Iron', 1), 'shield_self': ('Iron', 2),
-    'halo': ('Breath', 'ally'), 'wash_self': ('Breath', 0), 'wash_cost': ('Breath', 2), 'sun_dmg': ('Breath', 0), 'shelter_cost': ('Breath', 1),
-    'atru': ('Breath', 'ally'), 'martyr_cost': ('Breath', 0), 'martyr_halo': ('Breath', 'wager'), 'bless_cost': ('Breath', 1), 'bless_boon': ('Breath', True),
-    'master': ('Breath', 'ally'), 'lesson_self': ('Breath', 0), 'swat_cost': ('Breath', 1),
-    'white': ('Art', 'ally'), 'haste_cost': ('Art', 3), 'harry': ('Edge', 'ally'),
-}
+SINCE_SAVED = {}
 
 # What the fights play of each Discipline: {ability: talents and mastery (M) that do something}. Everything
 # else on the Discipline's list is a gap. An ability marked '-' is played but comes up in fewer than one
