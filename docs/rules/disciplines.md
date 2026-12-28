@@ -34,6 +34,8 @@ Below those is a card for each ability you can choose (eight for most). The card
 
     Flame is easiest to track when it only moves for something you chose to do. So a talent never adds a Flame gain to an ability that has none in its main text (December 2026). Some of those abilities now cost 1 Flame instead, and the talent makes them free.
 
+    A status that stops a foe acting has to cost something, or work once (December 2026). Prone can come free. Immobile needs a cost or a limit, such as 1 Flame, a trap, or once a turn. Sealed, Dazed and Stunned always cost Flame or work once a fight on each foe. A wager isn't a cost, because you make it anyway, and a Press can't miss, so anything free on a Press lands every turn. The Art Disciplines and their words haven't been checked against this yet.
+
 ## How a Discipline works
 
 - **Rung 1 (Tier I):** the core trait (and, for an Art Discipline, its Will rider), and **two abilities** from the list.
@@ -107,7 +109,7 @@ A charger who rushes, collides and smashes foes into the scenery.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
-| **Collide** | Active · Press | Make a Press, then push that foe one band and go with it. If it hits a creature or hazard, both take damage equal to your damage bonus. | Push the foe two bands | The Press lowers Guard by 1 more | The foe is also Dazed |
+| **Collide** | Active · Press | Make a Press, then push that foe one band and go with it. If it hits a creature or hazard, both take damage equal to your damage bonus. | Push the foe two bands | The Press lowers Guard by 1 more | The first time you Collide with each foe in a fight, it's also Dazed |
 | **Battering Ram** | Passive | You ignore difficult features and break cover by moving through it. Foes at Close to a feature you break take your Tier in damage. | Allies who move with you also ignore difficult features | Those foes are also pushed one band | You can also break high ground by moving through it |
 | **Trample** | Passive | When you Rush, each foe you pass and each other foe you end at Close to takes half your Tier in damage, rounded up. | Those foes are also knocked Prone | Your Rush doesn't make you Overextended | Each foe takes twice that damage instead |
 | **Rolling Thunder** | Passive | If you moved two or more bands on your turn, you have +2 Armor until your next turn. | You also can't be pushed or pulled | Moving one band is enough to trigger it | The +2 Armor becomes +3 |
@@ -126,7 +128,7 @@ A leader whose crew fights for them.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
-| **Make an Example** | Active · Free | Once a turn, spend a lackey (remove a member) to gain 3 Flame, or to make your next gambit hit automatically. | Spending a lackey gives 4 Flame instead of 3 | You also Daze one foe at Close to you | Once a fight it costs no lackey |
+| **Make an Example** | Active · Free | Once a turn, spend a lackey (remove a member) to gain 3 Flame, or to make your next gambit hit automatically. | Spending a lackey gives 4 Flame instead of 3 | You can spend the lackey to Daze a foe at Close to you instead | Once a fight it costs no lackey |
 | **Meat Shield** | Interrupt (1 Flame) | A lackey takes a Strike meant for you. | A lackey can also take a Strike meant for an ally at Close to you | The lackey survives on a d6 roll of 4–6 | Once a round it doesn't use your interrupt |
 | **Get Him!** | Active · Press (1 Flame) | Make a Press. Every lackey that can reach the foe Presses it too. | The foe also loses 1 Flame | The foe also loses its interrupt this round | Then make a Strike against the foe as part of the same action |
 | **Lieutenant** | Passive | One lackey is a Lieutenant that can Strike: an elite with your Tier's stats − 1 and two thirds of its HP, but no bonus to hit and Damage equal to your Tier. | It fights in a Form from a tree you know | It can use two of your abilities | You have two Lieutenants; the second takes only one turn a round |
@@ -176,7 +178,7 @@ A stealth killer.
 | **Poisoned Knife** | Passive | Once a round, when a Strike of yours deals damage to a target, you can make it Poisoned. | Your poison deals +Tier damage | A foe you poison takes a curse on its next attack | The poison lasts until the fight ends and can't be purged |
 | **Distraction** | Gambit (2 Flame) | A target within Short gains Hatred of any other creature you choose, even another foe. | Distraction reaches Medium | Distraction costs 1 Flame | It affects two targets |
 | **Slip Away** | Interrupt (2 Flame) | When hit, take half the damage, move one band and become Concealed. | Your next Strike against the attacker gets +1 boon | Slip Away costs 1 Flame | Once a fight, you can take no damage instead of half |
-| **Mark the Throat** | Passive | Your crits happen on 19+ while you're Concealed. | You crit on 18+ instead | Those crits deal +2 damage | Those crits also leave the foe Dazed |
+| **Mark the Throat** | Passive | Your crits happen on 19+ while you're Concealed. | You crit on 18+ instead | Those crits deal +2 damage | Your first such crit on each foe in a fight also leaves it Dazed |
 | **Many Knives** | Active · Press | Press two foes within Short. | Press three foes | Each foe gives 1 more Flame | It doesn't end Concealed |
 
 ### Duellist
@@ -208,7 +210,7 @@ A trapper who hunts with a beast.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
-| **Trap** | Active · Free | Once a turn, set a hidden, immobilising trap in a hex within Short. The first foe to enter is Immobile. You can have three traps set at once, counting both kinds. A fourth replaces the oldest. | Set two traps at once | The foe is also Exposed | The foe is also Dazed |
+| **Trap** | Active · Free | Once a turn, set a hidden, immobilising trap in a hex within Short. The first foe to enter is Immobile. You can have three traps set at once, counting both kinds. A fourth replaces the oldest. | Set two traps at once | The foe is also Exposed | The first time each foe is caught in a fight, it's also Dazed |
 | **Deadly Trap** | Active · Free | Once a turn, instead of a *Trap*, set a hidden, deadly trap in a hex within Short. The first foe to enter takes damage equal to twice your Tier. You can have three traps set at once, counting both kinds. A fourth replaces the oldest. | It deals +1 damage | The foe is also knocked Prone | It hits every foe within Short of the trap too |
 | **Drive the Prey** | Gambit (2 Flame) | Push a foe at Close to your beast one band, in any direction you choose. | Push it two bands | Drive the Prey costs 1 Flame | If the foe lands in one of your traps, the trap isn't used up |
 | **Pack Tactics** | Passive (from rung 2) | Your own Strikes get +1 damage against foes at Close to your beast. | Those Strikes also get +1 to hit | You get +1 Defense against those foes | +2 damage instead |
@@ -240,7 +242,7 @@ A living sun: the more Flame they spend, the harder they are to put out.
 | **Warm Hands** | Passive | Between fights, you regain extra HP equal to twice your Tier, and allies regain 1. | Allies regain 3 extra HP instead | You also clear one Wound, once an adventure | You can also clear a Scar, at a cost of 1 Debt |
 | **Rekindle** | Interrupt (2 Flame) | Once a fight, when a hit would defeat you, stay at 1 HP. | You also gain vigor equal to twice your Tier | You can use it on an ally within Medium instead | Rekindle costs no Flame |
 | **Blaze of Glory** | Passive | While you're bloodied, *Inner Sun* gives double. | While bloodied you also get +1 Armor | When you become bloodied, gain 2 Halo | When you become bloodied, your Halo rises to 6 |
-| **Dazzle** | Gambit (2 Flame) | Every foe at Close is Blinded. | It affects foes within Short | Dazzle costs 1 Flame | Those foes are also Dazed |
+| **Dazzle** | Gambit (2 Flame) | Every foe at Close is Blinded. | It affects foes within Short | Dazzle costs 1 Flame | The first time you Dazzle each foe in a fight, it's also Dazed |
 
 ### Atru Mystic
 
@@ -271,10 +273,10 @@ An unarmed street fighter who mocks, drinks and fights with anything to hand.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
-| **Mockery** | Gambit (2 Flame) | The target is Dazed and gains Hatred of you. | Mockery costs 1 Flame | Mockery reaches Short | It affects every foe at Close |
+| **Mockery** | Gambit (2 Flame) | The target is Dazed and gains Hatred of you. | Mockery costs 1 Flame | Mockery reaches Short | Every foe at Close gains Hatred of you, but only the target is Dazed |
 | **Street Friends** | Passive | Outside combat, the poor of any city help you, at a price to someone powerful. | Once a session they hide you | They bring you news | Once a story, they riot on your word |
 | **Drunken Stagger** | Interrupt (1 Flame) | When attacked, move one band; it takes a curse. | Drunken Stagger costs no Flame | Move two bands | Once a fight, the attack misses outright |
-| **Bottle to the Head** | Active · Press | Press and break an improvised weapon: on a hit the target is Dazed. | A hit gives 1 more Flame | You can throw it at a foe within Short | Your first hit with it on each foe in a fight Stuns the foe instead; after that, it Dazes |
+| **Bottle to the Head** | Active · Press | Press and break an improvised weapon. The first time you do this to each foe in a fight, it's Dazed. | A hit gives 1 more Flame | You can throw it at a foe within Short | It's Stunned instead of Dazed |
 | **Iron Body** | Passive | +1 Armor while unarmoured. | +2 Armor instead | You also gain +2 HP per Tier | You also can't be Weakened |
 | **Hundred Fists** | Active · Press | Make three Presses against foes at Close, no more than two of them against the same foe. | Make four Presses | Your next Strike this turn gets +1 to hit | Then make a Strike as part of the same action |
 | **Humble** | Passive | Foes of a higher Tier underestimate you: your first Strike against each counts as against an Exposed foe. | That first Strike also adds your Tier to damage | The effect lasts until you've hit that foe with two Strikes | It applies to every Strike until that foe is bloodied |

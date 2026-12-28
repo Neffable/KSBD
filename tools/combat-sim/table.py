@@ -118,6 +118,11 @@ FIELD = (-1, 4)  # with foe_range: the bands there are, the party starting at 0 
 
 # Experiments for the second Discipline pass (disciplines.py); TUNE_ENV lets a run set them.
 TUNE = dict(
+    # statuses that work once a fight on each foe, or cost Flame (28 December 2026); before: 'always', every time and free
+    collide_daze='once',       # Collide's mastery Dazes
+    edge_daze='once',          # the masteries of Mark the Throat and Trap Daze
+    bottle_daze='once',        # Bottle to the Head Dazes
+    tree_statuses='once',      # Cleave Bone (2 Flame), Paralysing Dose's Stun, Point of Pain (Dazed in place of Immobile). Before: 'always', where Point of Pain needed a 15+ and so never came up; 'free' is 'always' with Point of Pain as its text had it, for comparing
     crew_thr='tier',           # the Boss's crew's threshold: the Boss's 'tier' + 2 (before: 'fixed' at 3; 'tier2', 2 x Tier + 1, and 'tier3', 3 x Tier, were tried)
     # each knob's default is the current rule; the other value is the text before the second Discipline pass
     jugg_heroics_rush=True,    # Juggernaut's Heroics, now Unstoppable's Flame, also trigger when it Rushes (before: only on a collision)
@@ -1621,6 +1626,13 @@ class Fight(foe_moves.Moves):
             if over >= 2:
                 self.gain_halo(u, over // 2)
 
+    def daze_each(self, u, t, why, setting, dur=1):
+        """A mastery that also Dazes: once a fight on each foe (before: every time)."""
+        if TUNE[setting] == 'once' and u.once[(why, id(t))]:
+            return
+        u.once[(why, id(t))] = 1
+        self.status(t, 'Dazed', dur, src=u)
+
     def status(self, t, s, dur=1, src=None):
         if not t.alive() or s in t.fx.get('immune', ()):
             return
@@ -2545,7 +2557,14 @@ class Fight(foe_moves.Moves):
             if TUNE['palm'] and a.has('Lock the Knee') and not t.mob and t.kind != 'Legend' and a.F >= 2 \
                     and (a.F + 3 < self.guard_vs(a, t) or self.quiet(a, t)) and a.once['lock'] != self.turn_id:
                 # Lock the Knee, Point of Pain: no Flame, a status instead, when a Strike is out of reach anyway
-                lock = ['Immobile', 'Dazed'] if a.has('Point of Pain') and r >= 15 else ['Immobile']
+                if TUNE['tree_statuses'] == 'once':
+                    lock = ['Dazed'] if a.has('Point of Pain') and not a.once[('pain', id(t))] else ['Immobile']
+                    a.once[('pain', id(t))] = 1
+                elif TUNE['tree_statuses'] == 'free':
+                    lock = ['Immobile', 'Dazed'] if a.has('Point of Pain') and not a.once[('pain', id(t))] else ['Immobile']
+                    a.once[('pain', id(t))] = 1
+                else:
+                    lock = ['Immobile', 'Dazed'] if a.has('Point of Pain') and r >= 15 else ['Immobile']
                 a.once['lock'] = self.turn_id
             if r >= 15:
                 g += 1
@@ -3327,7 +3346,7 @@ class Fight(foe_moves.Moves):
         if TUNE['jugg_shake_strike'] and a.disc == 'Juggernaut' and a.halo >= 3 and label not in ('Through the Wall',):
             self.earthshaker(a, t)
         if crit and a.has('Mark the Throat mastery') and a.unseen and TUNE['throat'] != 18 and t.alive():
-            self.status(t, 'Dazed', src=a)
+            self.daze_each(a, t, 'throat', 'edge_daze')
         if TUNE['wall_kit'] and TUNE['arrest'] == 'strike' and a.has('Arrest') and t.guilty and t.alive() and a.F >= TUNE['arrest_cost'] and not (TUNE['arrest_cost'] and t.S('Immobile')):
             use(a, 'Arrest')
             a.F -= TUNE['arrest_cost']
@@ -3644,8 +3663,10 @@ class Fight(foe_moves.Moves):
             if not t.alive():
                 return
             dur = 2 if self.now is t else 1  # to the end of its next turn
-            for s in ['Immobile'] + (['Exposed'] if u.has('Trap B') else []) + (['Dazed'] if u.has('Trap mastery') else []):
+            for s in ['Immobile'] + (['Exposed'] if u.has('Trap B') else []):
                 self.status(t, s, dur, src=u)
+            if u.has('Trap mastery'):
+                self.daze_each(u, t, 'trap', 'edge_daze', dur)
             self.bite(u, t)
             if not t.alive():
                 return
@@ -4685,7 +4706,8 @@ class Fight(foe_moves.Moves):
                 if t.alive():
                     self.press(u, t, bonus=TUNE['fists_bonus'])
             return
-        if u.has('Bottle to the Head') and 'Bottle to the Head' in u.loadout and not t.S('Dazed') and not t.mob:
+        if u.has('Bottle to the Head') and 'Bottle to the Head' in u.loadout and not t.S('Dazed') and not t.mob \
+                and not (TUNE['bottle_daze'] == 'once' and u.once[('bottle', id(t))]):
             use(u, 'Bottle to the Head')
             if self.press(u, t, label='Bottle to the Head'):
                 stun = u.has('Bottle mastery') and not (TUNE['breath_review'] and u.once[('bottle', id(t))])
@@ -4700,7 +4722,7 @@ class Fight(foe_moves.Moves):
             if t.alive():
                 self.push(u, t, far, label='Collide')
                 if t.alive() and u.has('Collide mastery'):
-                    self.status(t, 'Dazed', src=u)
+                    self.daze_each(u, t, 'collide', 'collide_daze')
                 if TUNE['hide'] == 'move':
                     u.moved_n += abs(t.pos - u.pos)  # it goes along, so it has moved
                 u.pos = t.pos
@@ -4985,8 +5007,11 @@ class Fight(foe_moves.Moves):
             use(u, 'Sever Rock')
             self.strike(u, t, label='Sever Rock', ignore_armor=True, declare=dec)
             return
-        if u.has('Cleave Bone') and 'Cleave Bone' in u.loadout and not t.S('Weakened') and not t.mob:
+        if u.has('Cleave Bone') and 'Cleave Bone' in u.loadout and not t.S('Weakened') and not t.mob \
+                and (TUNE['tree_statuses'] != 'once' or u.F - 2 >= self.guard_vs(u, t)):
             use(u, 'Cleave Bone')
+            if TUNE['tree_statuses'] == 'once':
+                u.F -= 2
             if self.strike(u, t, label='Cleave Bone', declare=dec):
                 self.status(t, 'Weakened')
             return
@@ -5228,8 +5253,11 @@ class Fight(foe_moves.Moves):
         # Artless Strike covers Flame below Guard for the monk
         if u.has('Artless Strike') and 'Artless Strike' in u.loadout and F >= (2 if u.has('The Beetle Cuts the Lion') else 3) + 1:
             return False
-        if u.has('Paralysing Dose') and 'Paralysing Dose' in u.loadout and t.S('Poisoned') and F >= 2 and not t.S('Stunned'):
-            return go(2, 'Paralysing Dose', 'Stunned', also=(lambda: self.damage(t, 2 * u.T, u)) if u.has('Screaming Dose') else None)
+        if u.has('Paralysing Dose') and 'Paralysing Dose' in u.loadout and t.S('Poisoned') and F >= 2 and not t.S('Stunned') \
+                and not (TUNE['tree_statuses'] == 'once' and u.once[('dose', id(t))] and t.S('Dazed')):
+            stale = TUNE['tree_statuses'] == 'once' and u.once[('dose', id(t))]
+            u.once[('dose', id(t))] = 1  # it counts as used even on a miss: a small error against the hero
+            return go(2, 'Paralysing Dose', 'Dazed' if stale else 'Stunned', also=(lambda: self.damage(t, 2 * u.T, u)) if u.has('Screaming Dose') else None)
         if TUNE['palm'] and u.has('Healing Press'):  # Quiet Hands
             less = 1 if u.has('Diagnosis') and getattr(u, 'touched', None) == (self.turn_id, id(t)) else 0
             slept = u.once[('slept', id(t))]

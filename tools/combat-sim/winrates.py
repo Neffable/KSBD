@@ -57,7 +57,9 @@ LIVE = dict(table.TUNE)
 SINCE_SAVED = {'edge_dmg': ('Edge', 1), 'law_gain': ('Iron', 'base'), 'arrest_cost': ('Iron', 0), 'staff_on': ('Iron', 'ally'), 'staff_hurt': ('Iron', 'T'), 'law_shield': ('Iron', 'armor'), 'law_from': ('Iron', 'first'), 'wound_boon': ('Iron', 1), 'wound_guard': ('Iron', 0), 'wound_guard_a': ('Iron', 0), 'shrug_one': ('Iron', False), 'wound_open': ('Iron', 0.5), 'wound_bind': ('Iron', 4), 'grit_cost': ('Iron', 1), 'knight_sig': ('Iron', 'heaven'), 'paid_cap': ('Iron', 3), 'paid_bleed': ('Iron', True), 'wall_press': ('Iron', 'defense'), 'recite': ('Iron', 'choice'), 'trance': ('Iron', 'damage'), 'lone_wall': ('Iron', False),
                'challenge_dmg': ('Edge', 0), 'counter_guard': ('Edge', False), 'riposte': ('Edge', 'free'),
                'unst_vigor': ('Iron', 0), 'wreck_cost': ('Iron', 2), 'hide': ('Iron', 'armor'), 'wreck_push': ('Iron', False), 'quake_dmg': ('Iron', 'tier'),
-               'swat_cost': ('Breath', 2)}
+               'swat_cost': ('Breath', 2),
+               'collide_daze': ('Iron', 'always'), 'edge_daze': ('Edge', 'always'), 'bottle_daze': ('Breath', 'always'),
+               'tree_statuses': ('all', 'always')}
 
 # What the fights play of each Discipline: {ability: talents and mastery (M) that do something}. Everything
 # else on the Discipline's list is a gap. An ability marked '-' is played but comes up in fewer than one
