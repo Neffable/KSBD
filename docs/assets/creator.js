@@ -578,7 +578,7 @@
 
   // What each bought Word cost: the first subject of your home colour is free
   // (an Art Path's free subject, or the one that came with opening the Art), and
-  // a rung-2 free verb (the Word-Smith's) makes the first other verb free.
+  // a free verb from Tier II (the Word-Smith's) makes the first other verb free.
   function wordCosts() {
     var out = {}, home = homeColour(), freeSub = false, f = (A.freeWords || {})[S.discipline], freeVerb = S.path === "Art" && f && f.rung2 && S.tier >= 2;
     S.words.forEach(function (w) {

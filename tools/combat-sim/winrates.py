@@ -74,7 +74,7 @@ PLAYS = {
     'White Hand': {'Blink Strike': '', 'Haste': 'AB', 'Fold Away': 'BM', 'Slow Time': 'B', 'Space Cut': '', 'Pocket of Now': '-'},
     'Word-Smith': {'BURN': 'B', 'Echo': '-A', 'Command Presence': '', 'BREAK': 'A', 'Shout Down': '-'},
     'Red Hand': {'Stone Fist': 'AM', 'Shape Weapon': '', 'Paper Soldiers': 'A', 'Melt Armour': '-B', 'Turn to Salt': 'A'},
-    'The Refined': {'Lovely Lie': 'AM', 'Whisper Doubt': 'A', 'Bend the Mind': 'A', 'Double': '-A', 'Pact': 'B', 'Contract': '-B'},
+    'The Refined': {'Lovely Lie': 'AM', 'Whisper Doubt': 'A', 'Bend the Mind': 'A', 'Double': 'A', 'Pact': 'B', 'Contract': 'B'},
 }
 
 # abilities the fights count under another name, and always-on ones they don't count

@@ -640,7 +640,7 @@ def parse_art(docs):
 
 def art_discipline_rules(discs, art):
     """Free Words written into Art Disciplines' core traits ("You learn the verbs Cut and Bind free"),
-    and the extra free verb a rung-2 upgrade gives."""
+    and the extra free verb that comes with Tier II."""
     out = {}
     verbs = {v["name"] for v in art["verbs"]}
     for d in discs:
@@ -649,7 +649,7 @@ def art_discipline_rules(discs, art):
             continue
         free = [w for w in m.groups() if w]
         _need(all(w in verbs for w in free), "disciplines.md", f"the free verbs of {d['name']}")
-        out[d["name"]] = {"verbs": free, "rung2": 1 if re.search(r"one more verb free", d["core"].get("upgrade") or "") else 0}
+        out[d["name"]] = {"verbs": free, "rung2": 1 if re.search(r"From Tier II, you know one more verb", d["core"]["text"]) else 0}
     return out
 
 
