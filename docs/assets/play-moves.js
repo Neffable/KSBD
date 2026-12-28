@@ -20,14 +20,14 @@ window.KSBDMoves = function (api) {
   function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
   // ------------------------------------------------------------ what can be answered
-  var STAT = ["Blinded", "Dazed", "Immobile", "Pacified", "Poisoned", "Prone", "Sealed", "Stunned", "Vulnerable", "Weakened"].map(function (s) { return [s, s]; });
+  var STAT = ["Bleeding", "Blinded", "Dazed", "Immobile", "Pacified", "Poisoned", "Prone", "Sealed", "Stunned", "Vulnerable", "Weakened"].map(function (s) { return [s, s]; });
   var ST = [["", "No status"]].concat(STAT);
   var TURNS = [[1, "Until the end of its next turn"], [2, "For 2 rounds"]];
   var REACH = [[0, "Close"], [1, "Short"], [2, "Medium"], [3, "Long"]];
   var SHOVE = [["", "Nobody moves"], ["push1", "Push one band"], ["push2", "Push two bands"], ["pull1", "Pull one band"]];
   var PIERCE = [[0, "Armor counts"], [1, "Ignores 1 Armor"], [2, "Ignores 2 Armor"], [99, "Ignores all Armor"]];
   var YES = [["", "No"], [1, "Yes"]];
-  var IFS = { bloodied: "who is bloodied", ganged: "that another enemy attacked this round", "Prone|Immobile": "that is Prone or Immobile", Dazed: "that is Dazed", Poisoned: "that is Poisoned", Vulnerable: "that is Vulnerable", Weakened: "that is Weakened", Blinded: "that is Blinded", Pacified: "that is Pacified", peer: "of its own Tier or higher", lit: "at Halo 3 or more", devil: "that is a devil" };
+  var IFS = { bloodied: "who is bloodied", ganged: "that another enemy attacked this round", "Prone|Immobile": "that is Prone or Immobile", Dazed: "that is Dazed", Poisoned: "that is Poisoned", Vulnerable: "that is Vulnerable", Weakened: "that is Weakened", Blinded: "that is Blinded", Bleeding: "that is Bleeding", Pacified: "that is Pacified", peer: "of its own Tier or higher", lit: "at Halo 3 or more", devil: "that is a devil" };
   var COND = Object.keys(IFS).map(function (k) { return [k, "Someone " + IFS[k].replace(/^that /, "who ").replace("who another", "another")]; });
 
   // a status as the rules' effects have it, and in words. Poison stays until it's cured

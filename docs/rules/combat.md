@@ -186,6 +186,7 @@ One list of conditions serves every gambit, technique and tree node. A status la
 
 | Status | Effect |
 | --- | --- |
+| **Bleeding** | Take 1 damage each time you spend an action or use an interrupt (see [Bleeding](#bleeding)) |
 | **Blinded** | Can't see past Close; a curse on attacks |
 | **Concealed** | Attacks against you from Short or further take a curse, wherever you are. It ends when you attack. Anything that ignores Concealment ignores this too |
 | **Dazed** | Only one action on your turn (the free move still works) |
@@ -201,6 +202,16 @@ One list of conditions serves every gambit, technique and tree node. A status la
 | **Stunned** | No actions on your next turn, only the free move; attacks against you get +1 boon |
 | **Vulnerable** | Take +2 damage from every hit |
 | **Weakened** | Your Strikes deal half damage |
+
+### Bleeding
+
+Every effort opens the wound. You take 1 damage each time you spend an action or use an interrupt, so a full turn of two actions costs 2 HP.
+
+- **When.** Once the action or interrupt is finished, so you always get to complete it, even if the damage drops you.
+- **Armor doesn't reduce it.** Vigor soaks it as usual.
+- **What counts.** Each action you spend: a Withdraw is one, and an ability that takes both your actions is two. Any interrupt counts, a [clash](#clash-of-wills) included, even one that an ability lets you use for free.
+- **What doesn't.** Your free move, anything *Free*, a Press you made *Ready*, and an attack an ability gives you without spending an action or interrupt.
+- **How long.** Like most statuses, until the end of your next turn, unless its source says otherwise. Bleeding twice is no worse than once.
 
 ### Disarmed
 
