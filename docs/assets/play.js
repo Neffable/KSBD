@@ -1354,8 +1354,9 @@
   }
 
   // Solo: a lone hero is the whole party, so they get the Lone Hero rules
-  // and an elite acts once a round. Foes keep their full HP (Ethan, December 2026).
-  var SOLO = { hp: 1.5, flame: 2, bodies: 1, eliteOnce: true };
+  // (flat, so a hero with little HP gains as much as a tough one) and an elite acts
+  // once a round. Foes keep their full HP (Ethan, December 2026).
+  var SOLO = { hp: 6, flame: 4, bodies: 1, eliteOnce: true };
   function soloOn(n) { return n === 1; }
   function newGame() {
     uid = 0; RNG.log = []; RNG.queue = []; zoom.auto = zoom.look = true;
@@ -1373,7 +1374,7 @@
       BAG.arm(u, k);
       if (NET.on && !TUT.on) u.pid = NET.seat(k);
       place(u, enc.zid[enc.map.pcs[i % enc.map.pcs.length]]);
-      if (solo) { u.hpk = tune.hp; u.maxHP = Math.round(u.maxHP * tune.hp); u.HP = u.maxHP; if (u.woundHP) u.woundHP = Math.round(u.woundHP * tune.hp); u.F += tune.flame; u.lone = true; }
+      if (solo) { u.maxHP += tune.hp; u.HP = u.maxHP; u.F = Math.max(u.F, Math.min(10, u.F + tune.flame)); u.lone = true; }
       var ash = Math.min((UI.setup.soul || {})[k] || 0, u.maxHP - 1);
       if (ash > 0) { u.ashes = ash; u.maxHP -= ash; u.HP = Math.min(u.HP, u.maxHP); }
       // the arena's short rests: some quarters of the bar short of full
@@ -1416,7 +1417,7 @@
     var up = tierUp(enc, FT);
     if (up) log("info", "A Tier " + ROMAN[FT] + " fight: every foe is rebuilt " + up + " Tier" + (up > 1 ? "s" : "") + " up (more Guard, damage, HP and Flame).");
     else if (!enc.built && FT < (enc.tier || 1)) log("info", "A Tier " + ROMAN[enc.tier] + " fight against a Tier " + ROMAN[FT] + " party: the foes are as the compendium prints them, and Scale works against you.");
-    if (solo) log("info", "Solo: " + nm(G.units[0]) + " fights alone as a Lone Hero (" + Math.round((tune.hp - 1) * 100) + "% more HP, +" + tune.flame + " starting Flame)." + (G.units.some(function (u) { return u.side === "foe" && u.oneTurn; }) ? " An elite acts once a round instead of twice." : ""));
+    if (solo) log("info", "Solo: " + nm(G.units[0]) + " fights alone as a Lone Hero (+" + tune.hp + " max HP, +" + tune.flame + " starting Flame)." + (G.units.some(function (u) { return u.side === "foe" && u.oneTurn; }) ? " An elite acts once a round instead of twice." : ""));
     else if (n < 4 && !enc.built) log("info", "Scaled for " + n + " heroes: fewer foes and smaller mobs.");
     sideOf("pc").filter(function (u) { return u.has && u.has.Student; }).forEach(function (u) {
       var list = sideOf("pc").filter(function (x) { return x !== u && !x.crew; }).sort(function (a, b) { return b.edge - a.edge; });
@@ -8162,7 +8163,7 @@
     if (h !== was || !sameTree) {
       u.armor += u.stanceArmor || 0;
       ["Def", "guard", "edge", "armor"].forEach(function (k) { u[k] += h[k] - was[k]; });
-      var d = Math.round(h.HP * (u.hpk || 1)) - Math.round(was.HP * (u.hpk || 1));
+      var d = h.HP - was.HP;
       u.maxHP += d; u.vigmax = Math.max(0, u.vigmax + h.vigmax - was.vigmax);
       heroHas(u, h); u.alone = null; u.noPush = false;
       genSetup(u, h, true);
@@ -14173,7 +14174,7 @@
       (camp && !inArena ? '<p class="kp-hint">This party is for <b>' + esc(camp.name || "your campaign") + "</b>. It keeps its Wounds, Halo, Scars and Debt to itself.</p>" : "") +
       (svEnc ? '<div class="kp-resume"><b>A fight in progress:</b> ' + esc(svEnc.name) + ", round " + sv.round + '. <button type="button" class="kp-btn kp-main kp-sm" data-cmd="resume">Resume it</button> <button type="button" class="kp-btn kp-sm" data-cmd="discard">Discard</button></div>' : "") +
       (inArena ? CAMP.arena.partyHtml(convRow) : '<h3>1. Your party</h3><div class="kp-row kp-mode"><span>Play</span>' + [["party", "A party (up to four)"], ["solo", "Solo (one hero)"]].map(function (o) { return '<button type="button" class="kp-btn kp-sm' + ((solo ? "solo" : "party") === o[0] ? " kp-on" : "") + '" data-playmode="' + o[0] + '">' + o[1] + "</button>"; }).join("") + "</div>" +
-      (solo ? '<p class="kp-hint">Pick one hero. Fighting alone, they are a <b>Lone Hero</b>: ' + Math.round((SOLO.hp - 1) * 100) + "% more HP and +" + SOLO.flame + " starting Flame. The foes are the one-hero version of each fight, and an elite acts once a round instead of twice." :
+      (solo ? '<p class="kp-hint">Pick one hero. Fighting alone, they are a <b>Lone Hero</b>: +' + SOLO.hp + " max HP and +" + SOLO.flame + " starting Flame. The foes are the one-hero version of each fight, and an elite acts once a round instead of twice." :
         '<p class="kp-hint">Pick up to four heroes: the quick-start heroes' + (arena ? "" : " at Tier I, II or III") + ', or your own. Play them yourself, or let the computer play some of them. With just one hero you get the solo rules.') +
       (anyHalo ? ' Halo still burning from the last fight carries into the next one (it cools by 2 after each fight).' + (anyWounds ? "" : ' <button type="button" class="kp-btn kp-sm" data-cmd="rest">Long rest</button> puts it out.') : "") +
       (anyWounds ? ' Heroes still have Wounds from earlier fights. <button type="button" class="kp-btn kp-sm" data-cmd="rest">Long rest</button> clears one each, <button type="button" class="kp-btn kp-sm" data-cmd="downtime">Downtime</button> clears them all, and both put out Halo.' : "") +

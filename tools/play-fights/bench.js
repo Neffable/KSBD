@@ -41,7 +41,7 @@ function kit() {
     localStorage.setItem('ksbd-play-roster-v1', JSON.stringify(r));
     // the page reads the roster as it loads, so put the heroes in directly
     Object.keys(r).forEach(k => { const c = r[k]; K.heroes['c:' + k] = Object.assign({}, c, { T: c.tier, will: false, custom: true, pierce: 0, sigGeneric: true, conv: '', convText: '' }); });
-    K.setup({ party, enc: 'bridge', ask: false, speed: 0, wounds: o.wounds || {}, tier: 0 });
+    K.setup({ party, enc: 'bridge', ask: false, speed: 0, wounds: o.wounds || {}, tier: 0, soloTune: { hp: 0, flame: 2 } });
     const G = K.state(); G.token = {};
     X.rng.queue.length = 0;
     const u = G.units.find(x => x.key === 'c:a'), b = G.units.find(x => x.key === 'c:b');
@@ -54,7 +54,7 @@ function kit() {
     const zoneAt = (from, n) => Z.find(z => { X.setCell(foes[0], z.i); return X.band(u, foes[0]) === n; }).i;
     X.setCell(foes[0], o.at ? zoneAt(0, o.at) : 0);
     if (o.two) X.setCell(foes[1], o.at2 === undefined ? foes[0].pos : (o.at2 ? (() => { const keep = foes[0].pos, z = zoneAt(0, o.at2); X.setCell(foes[0], keep); return z; })() : 0));
-    u.maxHP = Math.round(u.maxHP / 1.5 * (b ? 1.5 : 1)); u.HP = u.maxHP; if (o.F !== undefined) u.F = o.F;
+    if (o.F !== undefined) u.F = o.F;
     u.everActed = true;
     if (o.turn !== 'foe') { X.startTurn(u); if (o.F !== undefined) u.F = o.F; G.turn = X.newTurnCtx(u, 2); }
     G.round = 1; G.log = [];
