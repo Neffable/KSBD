@@ -264,8 +264,8 @@ SAID = {
     "Then move up to one band toward a foe and Strike it for that much extra damage": [A(chargeIn=1, edge="T")],
     "Once a fight, end a status on yourself at the start of your turn": [trig("turn", "clear", once="fight", **iff("hasBad"))],
     "You can't be surprised, and you act first in an ambush": NOTE,
-    "Name an ally at the start of a fight: you can Plant the Staff for them at any range, even if you don't have that ability":
-        [tag("oath"), dict(x="int", on="attacked", k="strike", who="ally", r=0, ward=1, unless="Plant the Staff", cost=1, do=[dict(e="redirect"), dict(e="half")])],
+    "Name an ally at the start of a fight: they gain +1 Defense, and you can Plant the Staff for them at any range, even if you don't have that ability":
+        [tag("oath"), P("aura", what="def", n=1, r=9, **iff("oathOf")), dict(x="int", on="attacked", k="strike", who="ally", r=0, ward=1, unless="Plant the Staff", cost=1, do=[dict(e="redirect"), dict(e="half")])],
     "every foe within Short who hears you must choose: become Guilty or take a curse on its next attack": [P("foes", r=1, law=1)],
     "You ignore difficult features and break cover by moving through it": [P("nodiff", n=1), P("ram", n=1, types=["cover"])],
     "Move up to two bands, through any foes in the way; each foe you pass takes your Tier + 1 in damage":
@@ -1089,7 +1089,7 @@ TALENTS = {
         "Allies get +1 boon against it until your next turn": [rider("Judgment", hexIn=[P("boonIn", n=1, **iff("!@me"))])],
         "The foe also loses all its Flame": [rider("Judgment", drain=99)]},
     "Oath of Service": {
-        "Named allies also gain +1 Defense": [P("aura", what="def", n=1, r=9, **iff("oathOf"))],
+        "Named allies gain +2 Defense instead": [prider("Oath of Service", on="aura", set={"n": 2})],
         "Once a round, Plant the Staff for them doesn't use your interrupt": [irider("Plant the Staff", set={"free": "oath"}), irider("Oath of Service", set={"free": "oath"})]},
     "Recite the Law": {
         "It affects foes within Medium": [frider("Recite the Law", on="foes", set={"r": 2})],

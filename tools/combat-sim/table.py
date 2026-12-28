@@ -222,6 +222,7 @@ TUNE = dict(
     wall_aura=True,            # Shield of the Law: the Wall and allies at Close get Armor of half the Wall's Tier, rounded up, and Burning Emblem adds 1 to it (before: False, Burning Emblem alone, 1 Armor for allies)
     gate='curse',              # Hold the Gate: foes at Close take a curse on attacks against anyone but its holder, talent B makes them pay an action to pass (before: 'pass', that was the main text)
     judgment='tier',           # Judgment deals +Tier damage, and talent A is +1 boon (before: 'armor', it only ignores Armor and the damage is talent A)
+    oath='defense',            # Oath of Service: named allies get +1 Defense, or +2 with talent B (before: 'staff', +1 with talent B only)
     shield='press',            # Shield Wall comes with your Press (before: 'action', an action of its own)
     staff='half',              # Plant the Staff: you take half the damage, and talent A deals your Tier in damage to the foe (before: 'full', half damage was talent A)
     staff_when='all',          # policy: Plant the Staff for an ally below 80% HP while the Wall is above 40% ('hurt': below 50%; 'all': for anyone, while above 25%)
@@ -340,7 +341,7 @@ class U:
         self.walled = None      # Shield Wall: (whose, the round it was raised, Armor)
         self.judged = None      # Judgment, talent B: whose
         self.sworn = []         # Oath of Service: the named allies
-        self.sworn_b = False    # one of them, with talent B
+        self.sworn_b = 0        # one of them: the Defense it gives
         self.staff_half = False  # took this Strike with Plant the Staff, at half damage
         self.quarry = None
         self.pet = None         # the band the Hunter's beast is in
@@ -399,8 +400,7 @@ class U:
         d = self.Def + self.def_until_turn
         if self.walled:
             d += 2
-        if self.sworn_b:
-            d += 1
+        d += self.sworn_b
         if self.has('Edge Sense'):
             d += 1
         if self.has('No Form at All') and att is not None and att.T > self.T:
@@ -5401,7 +5401,7 @@ class Fight:
         if TUNE['wall_kit'] and p.has('Oath of Service'):
             p.sworn = sorted((q for q in self.pcs if q is not p), key=lambda q: (q.maxHP, q.Def))[:2 if p.has('Oath of Service A') else 1]
             for q in p.sworn:
-                q.sworn_b = p.has('Oath of Service B')
+                q.sworn_b = int(TUNE['oath'] == 'defense') + p.has('Oath of Service B')
         if p.has('Prepared Ground') and TUNE['traps']:
             for _ in range(2 if p.has('Prepared Ground A') else 1):
                 self.lay_trap(p, 2, 'Prepared Ground')

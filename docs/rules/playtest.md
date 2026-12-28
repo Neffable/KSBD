@@ -1465,6 +1465,7 @@ The fights also play the whole list now. They used to skip *Recite the Law*, *Vi
 | *Shield Wall* with a Press | 74.5% | 80% | 66% | 88 / 76 / 68 / 67 / 74 |
 | *Recite the Law* free, once a fight | 74.5% | 81% | 66% | 89 / 76 / 68 / 67 / 73 |
 | *Judgment* with +Tier damage | 75.0% | 81% | 66% | 89 / 76 / 68 / 68 / 74 |
+| *Oath of Service* with +1 Defense | 75.5% | 82% | 66% | 89 / 76 / 68 / 69 / 74 |
 
 *Plant the Staff* now halves the damage in its main text. Its Talent A, which used to do that, deals your Tier in damage to the foe, whether its Strike hits or misses. Since each Strike costs it less HP, the Wall in the fights takes a Strike for any ally while it has more than a quarter of its HP, where it used to wait until the ally was hurt.
 
@@ -1475,6 +1476,8 @@ The fights also play the whole list now. They used to skip *Recite the Law*, *Vi
 *Recite the Law* used to take an action as well. It's free now, once a fight. It adds no wins that the test can measure, but it gets used, and the Wall has a Guilty foe for *Judgment* more often. Once a turn would add about 1 point, and every foe would have to choose every turn.
 
 *Judgment* deals +Tier damage in its main text now, as well as ignoring Armor. The damage was Talent A, which is +1 boon on the Strike instead. Before that, a Wall that never used *Judgment* won as often as one that did.
+
+*Oath of Service* gives the ally you name +1 Defense in its main text now, and Talent B makes it +2. Taking Strikes for them at any range adds nothing by itself in the fights, where most allies are at Close anyway.
 
 This puts the Wall on target. *Arrest* and *Vigilance* still add little.
 
