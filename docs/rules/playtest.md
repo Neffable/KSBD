@@ -2762,6 +2762,25 @@ What each style adds to a mixed party's chance to win, for one fighter of it wit
 
 Head of John, Leisure Kicks, the Shadow Arts, Murderous Blade and the other two doctors moved by less than 2 points, which is mostly noise. The sworn doctor loses most because *Point of Pain* was two of the three statuses that put a foe to sleep, on one Press.
 
+On the [Discipline win-rate test](#the-discipline-win-rate-test) the twelve Iron, Edge and Breath Disciplines win about 2 points less than before (25,600 fights each, give or take 0.5):
+
+| Discipline | Before | Now |
+| --- | --- | --- |
+| Wall of Throne | 86.5% | 83.0% |
+| The Boss | 85.5% | 82.8% |
+| Juggernaut | 82.0% | 80.1% |
+| Belligerent Knight | 81.8% | 81.8% |
+| Cutter | 89.0% | 87.5% |
+| Duellist | 88.7% | 87.0% |
+| Shadeside Knife | 87.9% | 86.5% |
+| The Hunter | 87.9% | 85.8% |
+| Iron Monk | 85.7% | 83.3% |
+| The Master | 85.4% | 83.5% |
+| Halo-Bearer | 84.5% | 82.2% |
+| Atru Mystic | 83.8% | 82.2% |
+
+Even Disciplines with no change of their own lose a point or two, because the trees in their party changed. This was measured before the Wall's new *Arrest*.
+
 These fights leave out *Dazzle*'s and *Mockery*'s masteries, the talent of *Make an Example*, *Skull Bell*, *Stone Brow*, *Meridian Map*, *Silent Voice*, *Crushing Weight*, *Toad Glands*, *Cripple the Leg*, *Skull Like a Cartwheel* and the Spider's Tier V, so those changes are only checked in play mode.
 
 `STATUS=always python3 tools/combat-sim/builds.py styles` plays the trees by the old rules, and `TUNE=collide_daze=always,edge_daze=always,bottle_daze=always,tree_statuses=free` does it in `table.py`.
