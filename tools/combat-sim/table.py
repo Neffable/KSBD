@@ -108,7 +108,14 @@ TUNE = dict(
     jugg_heroics_rush=True,    # Juggernaut's Heroics, now Unstoppable's Flame, also trigger when it Rushes (before: only on a collision)
     jugg_shake_strike=True,    # Earthshaker also goes off when the Juggernaut's Strike hits (before: pushes only)
     swat_uses='one',           # Swat Flies uses a fight: 'one' (before: 'tier'); 'half' and 'onetwo' were tried
-    prayer='turn',             # Paradox Prayer's boon or curse lasts to the end of the target's next 'turn' (before: next 'roll')
+    breath_rungs=False,        # the core traits' rung 2 and the Halo actives' rung 3 of the four Breath Disciplines (before: True)
+    shared_flame='spend',      # Shared Flame: each time the Halo-Bearer spends Flame, an ally within Short gains vigor (before: 'kindle', 1 Halo, and vigor from rung 2, for whoever they Kindle)
+    student='example',         # Student: +1 boon on Strikes against a foe the Master has attacked since their last turn (before: 'instruct', an action, free from rung 2)
+    litany='press',            # Litany: a Press that gives allies +1 Defense (before: 'action', with 1 Flame each)
+    blessing='free',           # Blessing: Free, for 1 Flame, vigor equal to your Tier (before: 'action', no Flame, Tier + 2)
+    contra_cost=2,             # Flame Contradiction costs (before: 0)
+    fists_bonus=0,             # to hit with Hundred Fists (before: 1, which the rules never gave)
+    prayer='first',            # Paradox Prayer: each round, the first Strike within Short gets a boon if it's an ally's and a curse if it's a foe's ('turn': free once a turn, on one creature's rolls until the end of its next turn; before that: next 'roll')
     paper='one',               # paper soldiers make 'one' Press between them (before: 'each' Presses)
     lovely_allies=True,        # Lovely Lie also covers allies within Short (before: only you, talent B)
     challenge2=False,          # Challenge's rung 2: a new Challenge when the first foe falls (before: True, +2 to each)
@@ -234,6 +241,11 @@ TUNE = dict(
     grab='hit',                # Grab and Throw: once a turn, a Strike that hits at Close can throw the foe (before: 'gambit', for 3 Flame)
     trample='rush',            # Trample: a Rush deals half the Tier, rounded up, to the other foes it reaches (before: 'action', never played)
     wreck_cost=2,              # Flame Wrecking Ball costs on top of its wager (before: 0)
+    corona='all',              # Corona: Shared Flame reaches every ally within Short (before: 'flame', 1 Flame for each of them as their turn starts)
+    sun=4,                     # Flame Sun Among Us gives every other ally (before: 0, everyone to 10 Flame, and 3 Halo for the others)
+    wash='free',               # Vigor Wash: Free, for 2 Flame (before: 'action', no Flame)
+    wine='free',               # Raining Wine: Free, once a fight, for 2 Flame (before: 'action', never played)
+    sanctuary='free',          # Sanctuary: Free, once a fight, for 2 Flame, and gives no vigor (before: 'action', never played)
     crew_rungs=False,          # a crew of five, with no upgrades (before: True: four, then at rung 2 six with +1 Defense, and Loyalty's rung 3, -1 Guard)
     meat_cost=1,               # Flame Meat Shield costs (before: 0)
     get_him='press',           # Get Him!: for 1 Flame, your Press brings every lackey's, which hit like any Press (before: 'action', instead of yours, each with a roll)
@@ -388,6 +400,8 @@ class U:
         self.lackeys = None
         self.disc, self.path, self.origin, self.hit, self.guile = '', '', '', 0, 0
         self.pboon = self.pcurse = 0
+        self.holy = None        # Sanctuary: (the band, the last round it lasts)
+        self.taught = set()     # foes the Master has attacked since the start of their last turn (Student)
         self.boon_next = 0      # boons and curses on the next roll (Paradox Prayer, Instruct, Iron Fetters)
         self.curse_next = 0
         self.owner = None       # a minion (the Boss's crew, paper soldiers): the character it fights for
@@ -1403,6 +1417,14 @@ class Fight:
         return self.R['nuke_halo'] > 0 and any(u.has(k) and not u.once[o] for k, o in keys)
 
     def gain_halo(self, u, n=1):
+        if u.disc == 'Halo-Bearer' and TUNE['shared_flame'] == 'spend' and n == 1 and u.side == 'pc' and u.alive():
+            near = [p for p in self.pcs if p is not u and p.alive() and band(p, u) <= 1 and p.vig < p.vigmax]
+            if near:  # Shared Flame: whoever is hurt worst
+                if not (u.halo >= 3 and TUNE['corona'] == 'all'):
+                    near = [min(near, key=lambda p: (p.HP + p.vig) / p.maxHP)]
+                for p in near:
+                    p.vig = min(p.vigmax, p.vig + (u.T + 1) // 2)
+                use(u, 'Shared Flame')
         if not self.builds_halo(u):
             return
         if u.has('Burn Bright A') or u.has('Burn Bright mastery'):
@@ -1799,7 +1821,7 @@ class Fight:
                 if w is t or not w.alive():
                     continue
                 # Iron Monk's Anything Is a Weapon also covers an ally at Close
-                if w.has('Anything Is a Weapon') and at_close(w, t) and w.once['aiw'] < (2 if w.T >= 2 else 1) \
+                if w.has('Anything Is a Weapon') and at_close(w, t) and w.once['aiw'] < (2 if w.T >= 2 and TUNE['breath_rungs'] else 1) \
                         and self.interrupt_free(w) and t.HP < t.maxHP * 0.6:
                     w.once['aiw'] += 1
                     self.spend_interrupt(w)
@@ -1917,7 +1939,7 @@ class Fight:
             if self.rng.randint(1, 6) >= 3:
                 self.L(f'    {t.name} cuts the arrow out of the air.')
                 return 0, True, None
-        if t.has('Anything Is a Weapon') and kind == 'strike' and t.once['aiw'] < (2 if t.T >= 2 else 1) \
+        if t.has('Anything Is a Weapon') and kind == 'strike' and t.once['aiw'] < (2 if t.T >= 2 and TUNE['breath_rungs'] else 1) \
                 and self.interrupt_free(t) and t.HP < t.maxHP * 0.6:
             t.once['aiw'] += 1
             self.spend_interrupt(t)
@@ -2028,8 +2050,11 @@ class Fight:
             if not p.alive() or not p.has('Contradiction') or (band(p, t) > 1 and band(p, a) > 1 and not p.has('Contradiction A')):
                 continue
             extra = p.has('Contradiction mastery') and p.once['contra_r'] != self.round
-            if not (self.interrupt_free(p) or extra):
+            if not (self.interrupt_free(p) or extra) or p.F < TUNE['contra_cost']:
                 continue
+            if TUNE['contra_cost']:
+                p.F -= TUNE['contra_cost']
+                self.gain_halo(p)
             if self.interrupt_free(p):
                 self.spend_interrupt(p)
             else:
@@ -2067,6 +2092,20 @@ class Fight:
             a.pboon = a.pcurse = 0
         if a.S('_prayed'):
             net += a.pray_amt
+        if a.side == 'foe' and any(m.alive() and m.holy and m.holy[0] == a.pos for m in self.pcs):
+            net -= 1  # Sanctuary
+        if getattr(self, 'striking', False):
+            if TUNE['prayer'] == 'first':
+                for m in self.pcs:
+                    if m.disc == 'Atru Mystic' and m is not a and m.alive() and band(m, a) <= 1:
+                        k = ('prayer', self.round)
+                        if m.once[k] < (2 if m.halo >= 3 else 1):  # Two Truths: the first two
+                            m.once[k] += 1
+                            net += 1 if a.side == 'pc' else -1
+                            use(m, 'Paradox Prayer')
+            if a.side == 'pc' and TUNE['student'] == 'example' and any(
+                    m.disc == 'The Master' and m.alive() and a in getattr(m, 'students', []) and t in m.taught for m in self.pcs):
+                net += 1  # Student
         if t.S('Concealed') and band(a, t) >= int(TUNE['concealed_from']):
             net -= 1  # Concealed: attacks from Short or further take a curse
         if a.mob and a.side == 'pc' and a.bodies >= 6:
@@ -2178,6 +2217,8 @@ class Fight:
                 return False
             if self.illusion(a, t):
                 return False
+        if a.disc == 'The Master':
+            a.taught.add(t)
         defend = t.defense(a) + getattr(t, 'foreseen', 0) + self.cover(a, t)
         r, nat = self.attack_roll(a, t, boons)
         r += a.hit + bonus if a.side == 'pc' else bonus
@@ -2342,9 +2383,9 @@ class Fight:
         if t.halo >= 3 and t.disc == 'Iron Monk':
             t.def_until_turn += 1
             use(t, 'Drunken Flow')
-            if t.T >= 3 and TUNE['flame_costs']:
+            if t.T >= 3 and TUNE['flame_costs'] and TUNE['breath_rungs']:
                 a.curse_next = getattr(a, 'curse_next', 0) + 1
-            elif t.T >= 3:
+            elif t.T >= 3 and TUNE['breath_rungs']:
                 self.add_flame(t, 1)
         gone = t.has('Already Gone')  # Afterimage once a round, without the interrupt
         if t.has('The Shade Cuts') and (t.shade_round != self.round if gone else self.interrupt_free(t)):
@@ -2379,6 +2420,8 @@ class Fight:
         a.line_now = 0
         if a.line[0] is t:  # spent on this Strike, hit or miss
             a.line_now, a.line = a.line[1], (None, 0)
+        if a.disc == 'The Master':
+            a.taught.add(t)
         ex = exposed or t.S('Exposed') or (t.exposed_to is a)
         if self.humble(a, t):
             ex = True
@@ -2976,6 +3019,9 @@ class Fight:
 
     def start_turn(self, u):
         self.now = u
+        u.taught = set()
+        if u.holy and self.round > u.holy[1]:
+            u.holy = None
         self.close_openings(u, False)
         u.moved_n = 0
         if u.disc == 'Wall of Throne':
@@ -3019,9 +3065,9 @@ class Fight:
                 u.will, u.will_reset = 6, False
         # Corona and other Halo auras
         for h in self.pcs:
-            if u.side == 'pc' and h is not u and h.alive() and h.disc == 'Halo-Bearer' and h.halo >= 3 and band(h, u) <= (2 if h.T >= 3 else 1):
+            if u.side == 'pc' and h is not u and h.alive() and h.disc == 'Halo-Bearer' and TUNE['corona'] == 'flame' and h.halo >= 3 and band(h, u) <= (2 if h.T >= 3 and TUNE['breath_rungs'] else 1):
                 self.add_flame(u, 1)
-                if h.T >= 3:
+                if h.T >= 3 and TUNE['breath_rungs']:
                     u.vig = min(u.vigmax, u.vig + 1)
                 use(h, 'Corona (Halo)')
             if u.side == 'pc' and h.alive() and h.disc == 'Wall of Throne' and h.halo >= 3 and h.T >= 3 and TUNE['emblem3'] and band(h, u) <= 1 and h is not u:
@@ -3300,7 +3346,7 @@ class Fight:
     def free_openers(self, u, t, es):
         """Free things a Discipline does at the start of its turn."""
         R = self.round
-        if u.disc == 'Atru Mystic' and TUNE['prayer'] != 'off':  # Paradox Prayer (Two Truths with Halo)
+        if u.disc == 'Atru Mystic' and TUNE['prayer'] not in ('off', 'first'):  # Paradox Prayer (Two Truths with Halo)
             n = (3 if u.T >= 3 else 2) if u.halo >= 3 else 1
             amt = 2 if (u.halo >= 3 and u.T >= 3) else 1
             friends = sorted([p for p in self.pcs if p.alive() and p is not u and band(p, u) <= 1], key=lambda p: -p.F)
@@ -3325,7 +3371,7 @@ class Fight:
             use(u, 'Paradox Prayer')
         if u.disc == 'The Master':
             studs = [s_ for s_ in getattr(u, 'students', []) if s_.alive()]
-            if u.T >= 2 and studs and u.once['instruct_r'] != R:
+            if TUNE['student'] == 'instruct' and u.T >= 2 and studs and u.once['instruct_r'] != R:
                 u.once['instruct_r'] = R
                 self.instruct(u, studs[0])
                 use(u, 'Instruct (free)')
@@ -3575,11 +3621,13 @@ class Fight:
             self.L(f'    The Empty One Watches: {u.name} vanishes from the fight.')
         elif d == 'Halo-Bearer':
             for p in self.pcs:
-                if p.alive():
+                if p.alive() and TUNE['sun']:
+                    p.F = min(10, p.F + (TUNE['sun'] if p is not u else 0))
+                elif p.alive():
                     p.F = 10
                     if p is not u:
                         self.gain_halo(p, 3)
-            self.L('    Sun Among Us: every ally to 10 Flame and +3 Halo.')
+            self.L(f"    Sun Among Us: every other ally +{TUNE['sun']} Flame." if TUNE['sun'] else '    Sun Among Us: every ally to 10 Flame and +3 Halo.')
             if ult:
                 for p in self.pcs:
                     if p.alive() and p is not u:
@@ -3842,6 +3890,14 @@ class Fight:
                 continue
             if u.disc == 'The Boss':
                 self.boss_free(u, t, struck)
+            if TUNE['wash'] == 'free' and 'Vigor Wash' in u.loadout:
+                self.vigor_wash(u)
+            if TUNE['wine'] == 'free' and 'Raining Wine' in u.loadout:
+                self.raining_wine(u)
+            if TUNE['sanctuary'] == 'free' and 'Sanctuary' in u.loadout:
+                self.sanctify(u)
+            if TUNE['blessing'] == 'free' and 'Blessing' in u.loadout:
+                self.bless(u)
             # movement
             if band(u, t) > max(u.reach, 0) and u.disc == 'Shadeside Knife' and TUNE['knife'] == 'drop' \
                     and u.once[('shadestep', self.turn_id)] == 0 and (u.T >= 2 and TUNE['knife'] == 'drop' or u.S('Concealed')):
@@ -4113,11 +4169,11 @@ class Fight:
                 near = [e for e in self.enemies(u) if e is not t and at_close(u, e)]
                 for x in [t, t] + near[:1]:
                     if x.alive():
-                        self.press(u, x, bonus=1)
+                        self.press(u, x, bonus=TUNE['fists_bonus'])
                 return
             for _ in range(3):
                 if t.alive():
-                    self.press(u, t, bonus=1)
+                    self.press(u, t, bonus=TUNE['fists_bonus'])
             return
         if u.has('Bottle to the Head') and 'Bottle to the Head' in u.loadout and not t.S('Dazed') and not t.mob:
             use(u, 'Bottle to the Head')
@@ -4180,6 +4236,13 @@ class Fight:
             self.press(u, t, label='Many Knives')
             if other:
                 self.press(u, other[0], label='Many Knives')
+            return
+        if TUNE['litany'] == 'press' and 'Litany' in u.loadout:
+            use(u, 'Litany')
+            self.press(u, t, label='Litany')
+            for p in self.pcs:
+                if p.alive() and p is not u and band(p, u) <= (2 if u.has('Litany B') else 1):
+                    p.def_until_turn += 2 if u.has('Litany A') else 1
             return
         if 'Lesson by Pain' in u.loadout and getattr(u, 'students', None):
             use(u, 'Lesson by Pain')
@@ -4801,7 +4864,7 @@ class Fight:
                 use(u, 'Re-align')
                 self.L(f'    {u.name} re-aligns {p.name}: +{2 * u.T} HP.')
                 return True
-        if u.has('Vigor Wash') and 'Vigor Wash' in u.loadout and len(hurt) >= 2 and not u.once[f'vw{R}']:
+        if TUNE['wash'] == 'action' and u.has('Vigor Wash') and 'Vigor Wash' in u.loadout and len(hurt) >= 2 and not u.once[f'vw{R}']:
             u.once[f'vw{R}'] = 1
             for p in self.pcs:
                 if p.alive() and band(p, u) <= 2:
@@ -4994,6 +5057,69 @@ class Fight:
         use(u, 'Get Him!')
         self.L(f'    {u.name}: "Get him!" {c.bodies} lackeys Press {t.name}; Guard now {self.guard_vs(u, t)}.')
 
+    def bless(self, u):
+        """Blessing: Free, once a turn, for whoever within Short is hurt worst."""
+        if u.F < 1 or u.once[('bless', self.turn_id)]:
+            return
+        low = sorted([p for p in self.pcs if p.alive() and band(p, u) <= (2 if u.has('Blessing B') else 1) and p.HP < p.maxHP and p.vig < p.vigmax],
+                     key=lambda p: (p.HP + p.vig) / p.maxHP)[:2 if u.has('Blessing A') else 1]
+        if not low:
+            return
+        u.once[('bless', self.turn_id)] = 1
+        u.F -= 1
+        self.gain_halo(u)
+        for p in low:
+            p.vig = min(p.vigmax, p.vig + u.T)
+            p.boon_next += 1
+        use(u, 'Blessing')
+
+    def vigor_wash(self, u):
+        """Vigor Wash: Free, once a turn, when two allies in reach are hurt."""
+        hurt = [p for p in self.pcs if p.alive() and p is not u and band(p, u) <= (2 if u.has('Vigor Wash A') else 1) and p.vig < p.vigmax and p.HP < p.maxHP]
+        if u.F < 2 or len(hurt) < 2 or u.once[('wash', self.turn_id)]:
+            return
+        u.once[('wash', self.turn_id)] = 1
+        u.F -= 2
+        self.gain_halo(u)
+        for p in hurt:
+            p.vig = min(p.vigmax, p.vig + u.T * (2 if u.has('Vigor Wash mastery') else 1))
+            k = next((k for k in BAD if p.S(k)), None) if u.has('Vigor Wash B') else None
+            if k:
+                p.st.pop(k)
+        use(u, 'Vigor Wash')
+
+    def raining_wine(self, u):
+        """Raining Wine: Free, once a fight, on the band within Short (Medium with the mastery) with the most foes."""
+        if u.F < 2 or u.once['wine']:
+            return
+        at = {}
+        for f in self.enemies(u):
+            if band(u, f) <= (2 if u.has('Raining Wine mastery') else 1):
+                at.setdefault(f.pos, []).append(f)
+        hit = max(at.values(), key=len, default=[])
+        if len(hit) < 2 or any(p.alive() and p.pos == hit[0].pos for p in self.pcs) and not u.has('Raining Wine B'):
+            return
+        u.once['wine'] = 1
+        u.F -= 2
+        self.gain_halo(u)
+        use(u, 'Raining Wine')
+        self.L(f'    {u.name} spits burning wine.')
+        for f in hit:
+            self.damage(f, max(1, u.T * (2 if u.has('Raining Wine A') else 1) - f.armor()), u)
+            if f.alive():
+                self.status(f, 'Blinded', 1, src=u)
+
+    def sanctify(self, u):
+        """Sanctuary: Free, once a fight, with two foes on the Mystic's ground, or an elite or Legend."""
+        here = [f for f in self.enemies(u) if f.pos == u.pos]
+        if u.F < 2 or u.once['sanctuary'] or sum(2 if f.kind in ('elite', 'Legend') else 1 for f in here) < 2:
+            return
+        u.once['sanctuary'] = 1
+        u.F -= 2
+        self.gain_halo(u)
+        u.holy = (u.pos, self.round + (1 if u.has('Sanctuary A') else 0))
+        use(u, 'Sanctuary')
+
     def boss_free(self, u, t, struck):
         """The Boss's free abilities: Rally, and Make an Example when it pays for a Strike."""
         c = self.crew(u)
@@ -5103,7 +5229,7 @@ class Fight:
             return True
         # Atru Mystic
         near = [p for p in self.pcs if p.alive() and p is not u and band(p, u) <= 1]
-        if 'Litany' in u.loadout and u.once['litany_r'] != R and pressed and not struck and u.F < g and len(near) >= 2:
+        if TUNE['litany'] == 'action' and 'Litany' in u.loadout and u.once['litany_r'] != R and pressed and not struck and u.F < g and len(near) >= 2:
             u.once['litany_r'] = R
             for p in near + [u]:
                 self.add_flame(p, 2 if u.has('Litany A') else 1)
@@ -5111,7 +5237,7 @@ class Fight:
             use(u, 'Litany')
             self.L(f'    {u.name} leads a litany: allies within Short +Flame and +1 Defense.')
             return True
-        if 'Blessing' in u.loadout and pressed and not struck and u.F < g:
+        if TUNE['blessing'] == 'action' and 'Blessing' in u.loadout and pressed and not struck and u.F < g:
             low = [p for p in near + [u] if p.HP < p.maxHP * 0.6 and p.vig < p.vigmax]
             if low:
                 p = min(low, key=lambda x: x.HP / x.maxHP)
@@ -5128,7 +5254,7 @@ class Fight:
             self.L(f'    {u.name} settles, ready to swallow a blow.')
             return True
         # The Master at rung 1: Instruct takes an action
-        if u.disc == 'The Master' and u.T < 2 and pressed and not struck and u.F < g and u.once['instruct_r'] != R:
+        if u.disc == 'The Master' and TUNE['student'] == 'instruct' and u.T < 2 and pressed and not struck and u.F < g and u.once['instruct_r'] != R:
             studs = [s_ for s_ in getattr(u, 'students', []) if s_.alive()]
             if studs:
                 u.once['instruct_r'] = R
@@ -5263,7 +5389,7 @@ class Fight:
             u.F -= cost
             self.add_flame(p, n)
             self.gain_halo(u)
-            if u.has('Shared Flame'):
+            if u.has('Shared Flame') and TUNE['shared_flame'] == 'kindle':
                 self.gain_halo(p)
                 if u.T >= 2:
                     p.vig = min(p.vigmax, p.vig + u.T)
@@ -5425,7 +5551,7 @@ class Fight:
                 if f.F >= cost and not t.S(sts[0]):
                     f.F -= cost
                     r, _ = self.attack_roll(f, t)
-                    rooted = any(m.alive() and m.disc == 'The Master' and m.halo >= 3 and (m is t or (m.T >= 3 and at_close(m, t)))
+                    rooted = any(m.alive() and m.disc == 'The Master' and m.halo >= 3 and (m is t or (m.T >= 3 and TUNE['breath_rungs'] and at_close(m, t)))
                                  for m in self.pcs)
                     if rooted:
                         self.L(f'    {f.name}\'s gambit on {t.name} fails against Rooted Mountain.')

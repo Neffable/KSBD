@@ -207,7 +207,7 @@ Pick a Tier above the quick-start heroes on the setup screen to play the same si
 | Hero | Tier II | Tier III adds |
 | --- | --- | --- |
 | Mathra | Grace 4. *Still Mind*. Node *All or Nothing* | Resolve 4. *Read the Line*. Nodes *Two Steps*, *Divide the Many* |
-| Gub | Might 4. *Anything Is a Weapon* twice a fight; *Hundred Fists*. Node *Ringside Crowd* | Resolve 3. *Drunken Flow* also gives the attacker a curse; *Mockery*. Nodes *Bear Hug*, *Vagrant in a Barrel* |
+| Gub | Might 4. *Hundred Fists*. Node *Ringside Crowd* | Resolve 3. *Mockery*. Nodes *Bear Hug*, *Vagrant in a Barrel* |
 | Vorga | Might 4. *Swarm*. Node *Ringside Crowd* | Grace 2. *Rally*. Nodes *Dedicated to Foolishness*, *Bear Hug* |
 | Ithiel | Might 4. *Arrest*. Node *Second Petal* | Grace 2. *Oath of Service*. Nodes *Stiff Sadness*, *Shell of Ages* |
 | Seo | Wits 4. *Imperceptible Speed* teleports; *Slow Time* | Grace 3. The shade swap is free once a round; *Space Cut* |
@@ -291,8 +291,8 @@ What's left out elsewhere is mostly about the story too: knowing who owes whom, 
 
 **What play mode doesn't run.** An ability, talent or mastery play mode can't run does nothing in a fight here, and the stat card marks it *not in play mode*. Three actives are left out: the Master's *Dragon Gazes in Mirror*, the spell *Unhappen* and the relic power *Restore the Concordance*. So are these Discipline powers, for characters from the [character creator](creator.md):
 
-- **Signatures:** *Sun Among Us*, *Atru's Answer*, *Sublime Parry*, *Remake the Field* and *House of Smoke*. The button is greyed out, so it never spends your Halo.
-- **Halo 3 powers:** all of them except the Boss's, the Duellist's, the Hunter's and the Shadeside Knife's.
+- **Signatures:** *Atru's Answer*, *Sublime Parry*, *Remake the Field* and *House of Smoke*. The button is greyed out, so it never spends your Halo.
+- **Halo 3 powers:** the four Art Disciplines'.
 
 At a table, the game master can still apply one with the *Game master's tools*, in the menu during a fight.
 

@@ -578,6 +578,7 @@
     "Pillar of Basalt": "Until your next turn, no foe can move to Close with you or your allies there, and Strikes on allies at Close to you hit you instead, at half damage.",
     "Cut the Moment": "Take a full extra turn immediately after this one.",
     "Perfect Counter": "Spend Flame as one wager. Until your next turn, every attack against you misses and is answered by a Strike with that whole wager.",
+    "Sun Among Us": "Every other ally in the scene gains 4 Flame.",
     "Nowhere Left": "Until the end of your next turn, one foe at Close to your beast is Immobile and can't use interrupts."
   };
 
@@ -585,7 +586,7 @@
   var SIGGUARD = { "Heaven-Reaching Blow": 1 }; // Signature Strikes that still have to beat Guard
   function sigRuns(u) { return !!(u.sigGeneric || OWNSIG[u.sig]); }
   // whose Halo 3 power play mode runs for your own characters (the quick-start heroes' all run)
-  var HALO3RUNS = { "The Boss": 1, "Duellist": 1, "The Hunter": 1, "Shadeside Knife": 1, "Wall of Throne": 1, "Juggernaut": 1, "Belligerent Knight": 1 };
+  var HALO3RUNS = { "The Boss": 1, "Duellist": 1, "The Hunter": 1, "Shadeside Knife": 1, "Wall of Throne": 1, "Juggernaut": 1, "Belligerent Knight": 1, "Halo-Bearer": 1, "Atru Mystic": 1, "Iron Monk": 1, "The Master": 1 };
 
   // Tier II and III builds of the same six heroes, made in the character
   // creator with "Starting above Tier I" (25 and 62 XP): each Tier's numbers,
@@ -599,8 +600,8 @@
       { d: { Def: 1, HP: 8, guard: 2, edge: 2, F: 2, vigmax: 4 }, abil: ["Still Mind", "All or Nothing", "Read the Line", "Two Steps", "Divide the Many"], buys: "Grace 4, Resolve 4. Rung 3: Read the Line. Nodes: All or Nothing, Two Steps, Divide the Many." }
     ],
     monk: [
-      { d: { HP: 5, guard: 1, edge: 1, vigmax: 1 }, abil: ["Hundred Fists", "Ringside Crowd"], load: ["Hundred Fists"], buys: "Might 4. Rung 2: Anything Is a Weapon twice a fight; Hundred Fists. Node: Ringside Crowd." },
-      { d: { Def: 1, HP: 9, guard: 2, edge: 2, F: 1, vigmax: 4 }, abil: ["Hundred Fists", "Ringside Crowd", "Mockery", "Bear Hug", "Vagrant in a Barrel"], load: ["Hundred Fists", "Mockery"], buys: "Might 4, Resolve 3. Rung 3: Drunken Flow also gives the attacker a curse; Mockery. Nodes: Ringside Crowd, Bear Hug, Vagrant in a Barrel (+1 Defense, counted)." }
+      { d: { HP: 5, guard: 1, edge: 1, vigmax: 1 }, abil: ["Hundred Fists", "Ringside Crowd"], load: ["Hundred Fists"], buys: "Might 4. Rung 2: Hundred Fists. Node: Ringside Crowd." },
+      { d: { Def: 1, HP: 9, guard: 2, edge: 2, F: 1, vigmax: 4 }, abil: ["Hundred Fists", "Ringside Crowd", "Mockery", "Bear Hug", "Vagrant in a Barrel"], load: ["Hundred Fists", "Mockery"], buys: "Might 4, Resolve 3. Rung 3: Mockery. Nodes: Ringside Crowd, Bear Hug, Vagrant in a Barrel (+1 Defense, counted)." }
     ],
     boss: [
       { d: { HP: 5, guard: 1, edge: 1, F: 1, vigmax: 1 }, abil: ["Swarm", "Ringside Crowd"], buys: "Might 4. Rung 2: Swarm. Node: Ringside Crowd." },
@@ -732,6 +733,14 @@
     s = s.replace("Every lackey Presses one foe you name.", "Make a Press. Every lackey that can reach the foe Presses it too.").replace("The named foe also loses its interrupt this round", "The foe also loses its interrupt this round")
       .replace(/^Spend a lackey \(remove a member\)/, "Once a turn, spend a lackey (remove a member)").replace(/^Bring back two lost lackeys\./, "Once a fight, while a lackey stands, bring back two lost lackeys.");
     s = s.replace("Each lackey Press that hits gives you 1 Flame as well. It also gives the lackey's target −1 Guard.", "Each lackey Press that hits gives you 1 Flame as well.");
+    // the Breath Disciplines, 28 December 2026
+    s = s.replace(/^Allies within Short gain vigor equal to your Tier\./, "Once a turn, allies within Short gain vigor equal to your Tier.").replace(/^An ally within Short gains vigor equal to your Tier \+ 2 and a boon\./, "Once a turn, an ally within Short gains vigor equal to your Tier and a boon.")
+      .replace(/^Every ally within Short gains 1 Flame and \+1 Defense until your next turn\./, "Make a Press. Every ally within Short gets +1 Defense until your next turn.").replace("Allies gain 2 Flame instead", "Allies get +2 Defense instead")
+      .replace("Make your band holy ground until your next turn: foes there take a curse, and allies who start their turn there gain vigor equal to your Tier.", "Once a fight, make your band holy ground until your next turn: foes there take a curse.")
+      .replace(/^Spit burning wine:/, "Once a fight, spit burning wine:").replace("Every ally in the scene gains Flame to 10 and 3 Halo.", "Every other ally in the scene gains 4 Flame.")
+      .replace(/Allies within Short gain 1 Flame at the start of their turns\.( Allies within Medium, and they gain 1 vigor too\.)?/, "Shared Flame reaches every ally within Short.")
+      .replace(/Each of your prayers affects two targets\.( Three targets, and the boon or curse is doubled\.)?/, "Paradox Prayer works on the first two of those Strikes each round.")
+      .replace("gives you +1 Defense until your next turn. The attacker also takes a curse on its next attack.", "gives you +1 Defense until your next turn.").replace("gambits against you automatically fail. Also allies at Close to you.", "gambits against you automatically fail.");
     // Arrest was a gambit
     s = s.replace(/^The target is Immobile; if it's Guilty, also Sealed\./, "A Guilty foe your Strike hits is also Immobile and Sealed.").replace("Arrest costs 2 Flame against Guilty foes", "An Arrested foe is also Pacified").replace("Arrest reaches Short", "An Arrested foe also gains Hatred of you");
     // Vigilance: the extra interrupt was its mastery, and Talent A gave it in the first round
@@ -1216,6 +1225,10 @@
     if (h.custom && h.disc === "Belligerent Knight") u.has["Fed by Wounds"] = true;
     if (h.custom && h.disc === "Wall of Throne") u.has.Tenets = true;
     if (h.custom && h.disc === "Juggernaut") u.has.Unstoppable = true;
+    if (h.custom && h.disc === "Halo-Bearer") u.has["Shared Flame"] = true;
+    if (h.custom && h.disc === "Atru Mystic") u.has["Paradox Prayer"] = true;
+    if (h.custom && h.disc === "Iron Monk") u.has["Anything Is a Weapon"] = true;
+    if (h.custom && h.disc === "The Master") u.has.Student = true;
   }
   function mkHero(key, ctrl) {
     var h = HEROES[key];
@@ -1362,6 +1375,14 @@
       u.wards = wards.map(function (x) { return x.id; });
       var od = (u.gp || []).filter(function (c) { return c.x === "aura" && (c.if || []).indexOf("oathOf") >= 0; })[0];
       log("pc", nm(u) + " swears an Oath of Service to " + wards.map(nm).join(" and ") + ": +" + (od ? od.n : 1) + " Defense, and Plant the Staff for them at any range.");
+    });
+    sideOf("pc").filter(function (u) { return u.has && u.has.Student; }).forEach(function (u) {
+      var list = sideOf("pc").filter(function (x) { return x !== u && !x.crew; }).sort(function (a, b) { return b.edge - a.edge; });
+      if (!gtag(u, "studentAll")) list = list.slice(0, 1 + (gtag(u, "student2") ? 1 : 0) + (gtag(u, "student3") ? 1 : 0));
+      if (!list.length) return;
+      u.students = list.map(function (x) { return x.id; });
+      if (list.length === 1) u.student = list[0].id;
+      log("pc", nm(u) + " teaches " + list.map(nm).join(" and ") + ": +1 boon on Strikes against any foe " + nm(u) + " has attacked since the start of their last turn (Student).");
     });
     G.units.forEach(function (u) { if (u.side === "pc" && hunterOf(u)) u.pet = { c: u.pos }; });
     G.units.forEach(function (u) { if (u.gp && u.gp.length) gtrig(u, "fightStart", null, {}); });
@@ -1885,7 +1906,16 @@
   }
   // heroes build Halo; so do elites and Legends (foes.md), but not standard foes, mobs or lackeys
   function buildsHalo(u) { return u.side === "pc" ? !u.crew : u.kind === "elite" || u.kind === "Legend"; }
+  // Shared Flame, the Halo-Bearer's: vigor for an ally within Short each time they spend Flame, and with Corona for all of them
+  function sharedFlame(u) {
+    var near = allies(u).filter(function (a) { return band(a, u) <= 1 && a.vig < a.vigmax; }).sort(function (a, b) { return (a.HP + a.vig) / a.maxHP - (b.HP + b.vig) / b.maxHP; });
+    if (!haloLit(u, 3)) near = near.slice(0, 1);
+    near.forEach(function (a) { a.vig = Math.min(a.vigmax, a.vig + given(a, u, Math.ceil(u.T / 2))); });
+    if (near.length) log("pc", near.map(nm).join(" and ") + (near.length > 1 ? " gain" : " gains") + " vigor from " + nm(u) + "'s Flame (" + (haloLit(u, 3) ? "Corona" : "Shared Flame") + ").");
+  }
+  // called each time Flame is spent
   function gainHalo(u) {
+    if (u.has && u.has["Shared Flame"] && alive(u)) sharedFlame(u);
     if (!buildsHalo(u)) return;
     u.halo = Math.min(10, u.halo + 1 + (u.gp && u.side === "pc" ? gsum(u, "haloUp", null, null, {}).n : 0));
     if (u.side === "foe" && u.halo === 6) log("foe", nm(u) + " burns with body-flame (Halo 6)" + (u.def && u.def.sig && !u.once.sig ? ": its Signature is ready." : "."));
@@ -2085,6 +2115,11 @@
       if (!G.roundShaken[a.id + ">" + t.id]) { c++; why.push("shaken by body-flame"); G.roundShaken[a.id + ">" + t.id] = true; }
     }
     if (S(t, "Concealed") && band(a, t) >= 1 && !sees) { c++; why.push("Concealed"); }
+    if (kind === "strike" && a.side !== t.side) {
+      var pray = prayedOver(a);
+      if (pray) { if (a.side === "pc") b++; else c++; why.push("Paradox Prayer"); if (!o.preview) pray.prayers = { r: G.round, n: prayersMade(pray) + 1 }; }
+      if (a.side === "pc" && taughtOn(a, t)) { b++; why.push("Student"); }
+    }
     var over = alt(a) > alt(t) || a.diving === t.id;
     if ((over || alt(a) === alt(t) && !featU(t, "high") && (featU(a, "high") || a.gp && gflag(a, "high", t, gctx(a, t, kind, o)))) && !still) { b++; why.push("high ground"); }
     if (a.diving && !o.preview) a.diving = null;
@@ -2147,6 +2182,16 @@
     return { net: b - c, why: why };
   }
 
+  // Paradox Prayer: the Atru Mystic within Short whose prayer this Strike is the first to meet this round (the first two with Two Truths)
+  function prayersMade(m) { return m.prayers && m.prayers.r === G.round ? m.prayers.n : 0; }
+  function prayedOver(a) {
+    return sideOf("pc").filter(function (m) { return m !== a && alive(m) && m.has && m.has["Paradox Prayer"] && band(m, a) <= 1 && prayersMade(m) < (haloLit(m, 3) ? 2 : 1); })[0] || null;
+  }
+  // Student: a Master who has attacked t since the start of their last turn, with a for a student
+  function studentOf(m, a) { return (m.students || []).indexOf(a.id) >= 0; }
+  function taughtOn(a, t) { return sideOf("pc").some(function (m) { return alive(m) && studentOf(m, a) && m.taught && m.taught[t.id]; }); }
+  // Rooted Mountain, the Master's Halo active: nothing moves them, and gambits against them fail
+  function rootedMountain(u) { return u.disc === "The Master" && haloLit(u, 3); }
   // foes pinned by a crew with Swarm, and what its talents add
   function swarmed(f, k) {
     return G.units.some(function (b) {
@@ -2581,15 +2626,15 @@
           out.push({ id: "likewater", who: p, label: "Like Water (Will " + p.will + ")", text: TEXT["Like Water"] });
       });
       pcs.forEach(function (p) {
-        if (p.tpl === "monk" && alive(p) && kind === "strike" && (p.once.anything || 0) < anyUses(p) && (p === t || band(p, t) === 0))
+        if (p.has["Anything Is a Weapon"] && alive(p) && kind === "strike" && (p.once.anything || 0) < anyUses(p) && (p === t || band(p, t) === 0))
           out.push({ id: "anything", who: p, label: "Anything Is a Weapon (" + p.name + ", " + (anyUses(p) - (p.once.anything || 0)) + " left this fight)", text: TEXT["Anything Is a Weapon"], noInt: true });
       });
     }
     return out.concat(gIntOpts("attacked", a, t, kind, o), kind === "strike" && areaStrike(a, o) ? gIntOpts("area", a, t, kind, o) : []);
   }
 
-  // Anything Is a Weapon: once a fight, twice from rung 2
-  function anyUses(p) { return p.T >= 2 ? 2 : 1; }
+  // Anything Is a Weapon: once a fight
+  function anyUses() { return 1; }
   function aiPickReaction(opts, a, t, kind, o) {
     var w = o.wager || 0;
     var dmgGuess = kind === "strike" ? w + a.edge + (a.kind === "mob" ? Math.floor(a.bodies / 3) : 0) - armorOf(t) : 0;
@@ -4236,6 +4281,7 @@
 
   // ------------------------------------------------------------ attacks
   function noteAttack(a, t, kind, stay) {
+    if (a.has && a.has.Student) (a.taught = a.taught || {})[t.id] = 1;
     halfStep(a, kind);
     if (G.turn && G.turn.u === a && G.turn.stepCut) { G.turn.stepCut = 0; G.turn.moved = true; G.turn.moreMove = 0; } // One Step, One Cut: the extra move was for before this
     if (t.summon === "double" && a.side !== t.side && a.F > 0) { a.F -= 1; log("pc", nm(a) + " swings at an illusion and loses 1 Flame."); }
@@ -4385,7 +4431,7 @@
       if (t.def && t.def.fx) await foeMissed(a, t, "press");
     }
     if (a.tpl === "monk" && haloLit(a, 3)) {}
-    if (!r.hit && t.tpl === "monk" && haloLit(t, 3)) drunkenFlow(t, a);
+    if (!r.hit && t.disc === "Iron Monk" && haloLit(t, 3)) drunkenFlow(t);
     rx.after.forEach(function (f) { f(); });
     if (t.gp && t.gp.length && alive(t) && alive(a)) gtrig(t, "pressed", a, {});
     toadStings(t, a);
@@ -4418,10 +4464,9 @@
     if (m.n) { log("pc", nm(a) + " misses, and it hurts anyway (" + esc(m.why.join(", ")) + ")."); damage(t, m.n, a); }
   }
 
-  function drunkenFlow(t, a) {
+  function drunkenFlow(t) {
     t.tempDef = (t.tempDef || 0) + 1;
-    if (t.T >= 3 && alive(a)) a.nextCurse = (a.nextCurse || 0) + 1;
-    log("pc", nm(t) + " sways out of it (Drunken Flow): +1 Defense" + (t.T >= 3 && alive(a) ? ", and " + nm(a) + " takes a curse on its next attack" : "") + ".");
+    log("pc", nm(t) + " sways out of it (Drunken Flow): +1 Defense.");
   }
   // The Line (Clean Line): a stack for each Press on one foe, spent on your next
   // Bladed Strike against it, hit or miss. Pressing someone else starts it over.
@@ -4578,7 +4623,7 @@
       if (a.side !== t.side && t.has && t.has["The Master Who Lost"] && gtag(t, "lessons")) learnLesson(t, a, 0); // the merchant's keystone
       if (w > 0 && !o.noPay) gainHalo(a);
       if (rx.likeWater) moveAway(t, a, 1, true);
-      if (t.tpl === "monk" && haloLit(t, 3)) drunkenFlow(t, a);
+      if (t.disc === "Iron Monk" && haloLit(t, 3)) drunkenFlow(t);
       gMissHurt(a, t, o);
       await eyeMiss(a, o);
       await driftMiss(t, a, "strike", w);
@@ -4857,6 +4902,7 @@
     if (a.drawN) dropDraw(a, "lets the arrow go for " + esc(label));
     a.F = Math.max(0, a.F - cost);
     if (cost > 0) gainHalo(a);
+    if (rootedMountain(t) && a.side !== t.side) { noteAttack(a, t, "gambit"); log("pc", nm(t) + " doesn't so much as sway: " + esc(label) + " fails (Rooted Mountain)."); return { hit: false }; }
     if (G.turn && G.turn.u === a && G.turn.bloodF) { if (gtag(a, "bloodAny")) bloodSpent(a, cost); else G.turn.bloodF = 0; }
     if (a.autoGambit) {
       a.autoGambit = false;
@@ -5193,6 +5239,7 @@
     });
     u.taunt = null;
     gExpire(u, "next");
+    if (u.taught) u.taught = {};
     if (u.noFirstFlame) u.noFirstFlame = false; else addFlame(u, u.kind === "mob" ? 1 : flamePerTurn(u));
     if (royal(u)) { addFlame(u, 1); log("pc", nm(u) + " has nothing left but this: +1 Flame (The First Step to Royalty)."); }
     if (u.will) u.will = Math.min(6, u.will + 1);
@@ -8406,9 +8453,9 @@
         if (c.x !== "aura" || c.what !== x || band(a, u) > c.r) return;
         var own = (c.if || []).filter(function (k) { return /^((form|own):|mounted$)/.test(k); });
         if (!own.every(function (k) { return gcond(k, a, null, {}); })) return;
-        if ((c.if || []).indexOf("oathOf") >= 0 && !swornTo(a, u)) return; // only an ally you swore to
+        if ((c.if || []).indexOf("oathOf") >= 0 && !swornTo(a, u) || (c.if || []).indexOf("studentOf") >= 0 && !studentOf(a, u)) return; // only an ally you swore to, or teach
         // a "lesson" is one the ability's owner knows, whoever it's helping
-        var rest = (c.if || []).filter(function (k) { return !/^((form|own):|mounted$)/.test(k) && k !== "oathOf"; }).map(function (k) { return k === "lesson" ? "lessonOf:" + a.id + "|0" : k === "lesson:2" ? "lessonOf:" + a.id + "|2" : k; });
+        var rest = (c.if || []).filter(function (k) { return !/^((form|own):|mounted$)/.test(k) && k !== "oathOf" && k !== "studentOf"; }).map(function (k) { return k === "lesson" ? "lessonOf:" + a.id + "|0" : k === "lesson:2" ? "lessonOf:" + a.id + "|2" : k; });
         out.push(Object.assign({}, c, { x: x, if: rest.length ? rest : undefined, src: c.src + " (" + a.name + ")" }));
       });
     });
@@ -9025,7 +9072,7 @@
   function slowDown(t) { t.lastRd = G.round + 1; log("pc", nm(t) + " acts last next round (Slow Time)."); }
   // a one-band push the pusher aims, like Shove; longer pushes go straight back
   async function gPush(t, u, n) { if (n === 1) await pushAway(t, u); else moveAway(t, u, n, true, true); }
-  function gpushImmune(t, by) { return centred(t) || formUp(t) >= 3 || !!t.noPush || !!t.sunk || gimmune(t, "push", by); }
+  function gpushImmune(t, by) { return centred(t) || rootedMountain(t) || formUp(t) >= 3 || !!t.noPush || !!t.sunk || gimmune(t, "push", by); }
   // everyone an area attack hits besides its target
   function gArea(u, t, at) {
     var foes = enemies(u);
@@ -10824,6 +10871,7 @@
     else if (u.sig === "Sparrow Pecks the Ox") { T().struck = true; await strike(u, t, Math.max(0, o.wager || 0), { label: "Sparrow Pecks the Ox", ignoreScale: true, onHit: function (x) { setStatus(x, "Prone", 1, u); setStatus(x, "Stunned", 1, u); log("pc", nm(x) + " is knocked down and Stunned."); } }); }
     else if (u.sig === "That's Our Boss!") { setStatus(t, "Immobile", 1, u); if (t.kind !== "mob") setStatus(t, "Exposed", 1, u); G.bossPile = t.id; lackeysOf(u).forEach(function (c) { setCell(c, t.pos, rowOf(t)); }); log("pc", "The crew piles onto " + nm(t) + ": Immobile and Exposed, and every Press against it this round gives double Flame."); }
     else if (u.sig === "Pillar of Basalt") { u.pillar = true; log("pc", "A pillar of basalt rises around " + nm(u) + ": Strikes on allies at Close hit him instead, at half damage."); }
+    else if (u.sig === "Sun Among Us") { allies(u).forEach(function (a) { addFlame(a, 4); }); log("pc", "For a moment there are two suns: every other ally gains 4 Flame."); }
     else if (u.sig === "Cut the Moment") { G.extraTurn = u.id; log("pc", nm(u) + " cuts the moment: an extra turn follows this one."); }
     else if (u.sigGeneric) { T().struck = true; await strike(u, t, Math.max(1, o.wager || 0), { label: u.sig, ignoreGuard: !SIGGUARD[u.sig], ignoreScale: !SIGGUARD[u.sig], ignoreArmor: true, edge: u.T }); }
     else if (u.sig === "Nowhere Left") {
@@ -11077,7 +11125,7 @@
     }
     if (petOf(u) && petBest(u, t) !== null) await aiDo(u, "Move the Beast", t);
     var aiSig = async function () {
-      if (haloLit(u, 6) && !actionById("Signature").avail(u, t) && (u.sig === "Pillar of Basalt" || u.sig === "Cut the Moment" || u.sig === "That's Our Boss!" || u.sig === "Nowhere Left" || u.F >= guardOf(t, u))) await aiDo(u, "Signature", t, { wager: u.F });
+      if (haloLit(u, 6) && !actionById("Signature").avail(u, t) && (u.sig === "Pillar of Basalt" || u.sig === "Cut the Moment" || u.sig === "That's Our Boss!" || u.sig === "Nowhere Left" || (u.sig === "Sun Among Us" ? allies(u).some(function (a) { return a.F <= 6; }) : u.F >= guardOf(t, u)))) await aiDo(u, "Signature", t, { wager: u.F });
     };
     await aiSig();
     await aiFetchCoin(u);

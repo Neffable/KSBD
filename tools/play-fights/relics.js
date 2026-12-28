@@ -88,6 +88,27 @@ function tests({ X, mk, diff }) {
     const a = await hit(K, 2), b = await hit(K, 3), r = [arm(K, 5), arm('Test', 5), b[0] - a[0], b[1] - a[1]];
     return '' + r === '3,0,2,2' || r;
   };
+  // ---- the Breath core traits and Halo actives. The bench gives the ally the same Discipline, so theirs is taken away
+  const breath = (disc, o) => { const c = mk(Object.assign({ disc, ally: 1 }, o)); c.b.has = {}; c.b.disc = 'Test'; return c; };
+  T['Shared Flame: vigor for an ally within Short when you spend Flame, all of them with Corona'] = async () => {
+    const f = async (halo, T, at) => { const c = breath('Halo-Bearer', { F: 6, T }); c.b.vig = 0; c.b.HP -= 3; c.u.halo = halo; if (at) { const far = c.Z.findIndex(z => z.i !== c.u.pos && !c.Z[c.u.pos].links.includes(z.i)); X.setCell(c.b, far); } c.hit(); await c.strike(4); return c.b.vig; };
+    const r = [await f(0, 1), await f(0, 3), await f(3, 3), await f(0, 1, 3)];
+    return '' + r === '1,2,2,0' || r;
+  };
+  T['Paradox Prayer: the first Strike within Short each round, or the first two with Two Truths'] = async () => {
+    const f = async (halo, who) => { const c = breath('Atru Mystic', { F: 9 }); c.u.halo = halo; const n = (a, t) => net(a, t, 'strike'), out = []; c.b.F = 9; for (let i = 0; i < 3; i++) { out.push(who === 'foe' ? n(c.f, c.b) : who === 'me' ? n(c.u, c.f) : n(c.b, c.f)); c.hit(); who === 'foe' ? X.boons(c.f, c.b, 'strike', {}) : who === 'me' ? X.boons(c.u, c.f, 'strike', {}) : X.boons(c.b, c.f, 'strike', {}); } return out.map(x => x - out[2]).join(''); };
+    const r = [await f(0, 'ally'), await f(3, 'ally'), await f(0, 'foe'), await f(0, 'me')];
+    return '' + r === '100,110,-100,000' || r;
+  };
+  T['Student: a boon on Strikes against a foe the Master has attacked'] = async () => {
+    const c = breath('The Master', {}); c.u.students = [c.b.id]; const a = net(c.b, c.f, 'strike'); await X.press(c.u, c.f, {}); return net(c.b, c.f, 'strike') - a === 1 && net(c.b, c.f, 'press') === net(c.b, c.f, 'press');
+  };
+  T['Rooted Mountain: no pushes, and gambits against the Master fail'] = async () => {
+    const f = async halo => { const c = breath('The Master', { turn: 'foe' }); c.u.halo = halo; c.f.F = 9; c.hit(); let did = 0; await X.gambit(c.f, c.u, 2, 'Shove', () => { did = 1; }, {}); return did; };
+    return '' + [await f(0), await f(3)] === '1,0';
+  };
+  T['Litany: a Press that gives allies Defense'] = async () => { const f = async tal => { const c = breath('Atru Mystic', { lo: ['Litany'], tal: { Litany: tal } }), d = X.defense(c.b, c.f), g = c.f.pressHits; const r = await c.run('Litany'); return [r, X.defense(c.b, c.f) - d, c.f.pressHits - g].join(); }; const r = [await f([]), await f(['Allies gain 2 Flame instead'])]; return r.join('|') === ',1,1|,2,1' || r; };
+  T['Blessing, Vigor Wash, Raining Wine and Sanctuary are free'] = async () => { const out = []; for (const [n, d] of [['Blessing', 'Atru Mystic'], ['Vigor Wash', 'Test'], ['Raining Wine', 'Iron Monk'], ['Sanctuary', 'Atru Mystic']]) { const c = breath(d, { lo: [n], F: 6 }); c.b.vig = 0; const acts = c.G.turn.acts, r = await c.run(n); out.push(r + (acts - c.G.turn.acts) + '/' + (6 - c.u.F)); } return '' + out === '0/1,0/2,0/2,0/2' || out; };
   T['Blood for Blood: never Prone while bloodied'] = async () => {
     const f = (tal, hp) => { const c = mk({ abil: ['Blood for Blood'], tal: { 'Blood for Blood': tal } }); if (hp) c.u.HP = hp; c.X.setStatus(c.u, 'Prone', 2, c.f); return !!c.S(c.u, 'Prone'); };
     const N = "You can't be Prone while bloodied", r = [f([N], 5), f([N]), f([], 5), f(['You also get +1 damage while bloodied'], 5), f(["You can't be knocked Prone while bloodied"], 5)];
@@ -517,13 +538,12 @@ function tests({ X, mk, diff }) {
   T['Burn Bright: allies, once a round each'] = async () => { const c = mk({ abil: ['Burn Bright'], ally: 1, tal: { 'Burn Bright': ['Once a round for each ally within Short, they also gain 2 Halo instead of 1 when they spend Flame'] } }); const spend = async () => { c.b.F = 6; const h = c.b.halo; c.hit(); await X.strike(c.b, c.f, 3, {}); return c.b.halo - h; }; const r = [await spend(), await spend()]; c.b.roundFlags = {}; r.push(await spend()); return r.join() === '2,1,2' || r; };
   T['Burn Bright: the mastery adds to the talent'] = async () => { const f = t => mk({ abil: ['Burn Bright'], tal: { 'Burn Bright': t } }).u.halo; const A = 'Start fights at Halo 1', M = 'Start fights with 3 more Halo, on top of any you already have'; const r = [f([]), f([A]), f([M]), f([A, M])].join(); return r === '0,1,3,4' || r; };
   T['Flame Lance: Halo or damage bonus, the higher'] = async () => { const f = async halo => { const c = mk({ lo: ['Flame Lance'], at: 2, F: 6 }); c.u.halo = halo; c.hit(); const r = await c.run('Flame Lance', { wager: 4 }); return r || 200 - c.f.HP; }; const r = [await f(0), await f(4), await f(9)]; return r[0] === 8 && r[1] === 8 && r[2] === 13 || r; };
-  T['Kindle: the Halo-Bearer gives an ally Flame, or twice as much vigor'] = async () => { const f = async mode => { const c = mk({ disc: 'Halo-Bearer', F: 3, ally: 1 }); c.b.vig = 0; c.b.F = 0; const r = await c.run('Kindle', { mode, ally: c.b.id, n: 2 }); return [r, c.b.F, c.b.vig, c.u.F]; }; const r = [await f('flame'), await f('vigor')]; return JSON.stringify(r) === '[["",2,0,1],["",0,4,1]]' || r; };
+  T['Kindle: the Halo-Bearer gives an ally Flame, or twice as much vigor'] = async () => { const f = async mode => { const c = mk({ disc: 'Halo-Bearer', F: 3, ally: 1 }); c.b.vig = 0; c.b.F = 0; const r = await c.run('Kindle', { mode, ally: c.b.id, n: 2 }); return [r, c.b.F, c.b.vig, c.u.F]; }; const r = [await f('flame'), await f('vigor')]; return JSON.stringify(r) === '[["",2,1,1],["",0,5,1]]' || r; };
   T['Kindle: no other Breath Discipline has it'] = async () => { const c = mk({ disc: 'Iron Monk', F: 3, ally: 1 }); return !X.action('Kindle').show(c.u) || 'shown'; };
   T['Blaze of Glory'] = async () => { const f = async a => { const c = mk({ abil: a, disc: 'Halo-Bearer', F: 2, ally: 1, wounds: {} }); c.u.HP = 5; c.b.F = 0; await c.run('Kindle', { mode: 'flame', ally: c.b.id, n: 2 }); return c.b.F; }; const r = [await f(['Blaze of Glory']), await f([])]; return r.join() === '4,2' || r; };
   T['Hold Both'] = async () => { const c = mk({ abil: ['Hold Both'], F: 5 }); c.q(0, 0.72, 0.72, 0.72); await c.strike(4); return c.f.HP < 200; };
-  T['Sanctuary'] = async () => { const c = mk({ lo: ['Sanctuary'], ally: 1 }); const a = net(c.b, c.f, 'press'), x = net(c.f, c.b, 'press'); const r = await c.run('Sanctuary'); const up = net(c.b, c.f, 'press') - a, dn = net(c.f, c.b, 'press') - x; c.b.vig = 0; c.X.startTurn(c.b); const v = c.b.vig; c.u.vig = 0; c.X.startTurn(c.u); c.b.vig = 0; c.X.startTurn(c.b); return r === '' && up === 0 && dn === -1 && v === 2 && c.u.vig === 0 && c.b.vig === 0 && net(c.f, c.b, 'press') === x || [r, up, dn, v, c.u.vig, c.b.vig]; };
-  T['Sanctuary: longer'] = async () => { const c = mk({ lo: ['Sanctuary'], ally: 1, tal: { Sanctuary: ['It lasts until the end of the following round'] } }); const a = net(c.f, c.b, 'press'); await c.run('Sanctuary'); c.X.startTurn(c.u); c.b.vig = 0; c.X.startTurn(c.b); return net(c.f, c.b, 'press') === a - 1 && c.b.vig === 2; };
-  T['Litany: 2 Flame'] = async () => { const c = mk({ lo: ['Litany'], ally: 1, tal: { Litany: ['Allies gain 2 Flame instead'] } }); const F = c.b.F; const r = await c.run('Litany'); return r === '' && c.b.F === F + 2; };
+  T['Sanctuary'] = async () => { const c = mk({ lo: ['Sanctuary'], ally: 1 }); const a = net(c.b, c.f, 'press'), x = net(c.f, c.b, 'press'); const r = await c.run('Sanctuary'); const up = net(c.b, c.f, 'press') - a, dn = net(c.f, c.b, 'press') - x; c.b.vig = 0; c.X.startTurn(c.b); const v = c.b.vig; c.u.vig = 0; c.X.startTurn(c.u); c.b.vig = 0; c.X.startTurn(c.b); return r === '' && up === 0 && dn === -1 && v === 0 && c.u.vig === 0 && c.b.vig === 0 && net(c.f, c.b, 'press') === x || [r, up, dn, v, c.u.vig, c.b.vig]; };
+  T['Sanctuary: longer'] = async () => { const c = mk({ lo: ['Sanctuary'], ally: 1, tal: { Sanctuary: ['It lasts until the end of the following round'] } }); const a = net(c.f, c.b, 'press'); await c.run('Sanctuary'); c.X.startTurn(c.u); c.b.vig = 0; c.X.startTurn(c.b); return net(c.f, c.b, 'press') === a - 1 && c.b.vig === 0; };
   T['Contradiction: once a round without your interrupt'] = async () => { const c = mk({ abil: ['Contradiction'], turn: 'foe', tal: { Contradiction: ['The foe also loses 1 Flame', "Once a round, it doesn't use your interrupt"] } }); c.u.intReady = true; c.q(0.72, 0, 0, 0); const F = c.f.F; await c.foeStrike(3); const one = c.has('Contradiction'); return one && c.u.intReady && c.f.F <= F - 1; };
   // ---- Drunken Master / Fist
   T['Mockery'] = async () => { const c = mk({ lo: ['Mockery'], two: 1, F: 5, tal: { Mockery: ['It affects every foe at Close'] } }); c.hit(); const r = await c.run('Mockery'); return r === '' && c.S(c.f, 'Hatred') && c.S(c.g, 'Hatred'); };
@@ -581,7 +601,8 @@ function tests({ X, mk, diff }) {
   T['A once-a-fight passive arrives from the creator'] = async () => { const c = mk({ abil: ['Heads and Heads'], plan: 'once', F: 5 }); c.q(0, 0.72, 0.72, 0.72); await c.strike(4); return c.f.HP < 200; };
   T['... and from a build saved before it sent them'] = async () => { const c = mk({ abil: ['Heads and Heads'], plan: 'lost', F: 5 }); c.q(0, 0.72, 0.72, 0.72); await c.strike(4); return c.f.HP < 200; };
   T['Nothing is offered by hand'] = async () => { const c = mk({ disc: 'The Master', abil: ['Oath of Service'], lo: ['Dragon Gazes in Mirror'], tal: { 'Oath of Service': ['Name two allies'] } }); return !X.action('By hand') && c.u.byhand === undefined; };
-  T['A Signature play mode can\'t run costs nothing'] = async () => { const c = mk({ disc: 'Halo-Bearer', F: 5 }), a = X.action('Signature'), why = s => { c.u.sig = s; c.u.sigGeneric = false; c.u.halo = 6; return a.avail(c.u, c.f); }; return /doesn't run/.test(why('Sun Among Us')) && why('Cut the Moment') === ''; };
+  T['Sun Among Us: 4 Flame to every other ally'] = async () => { const c = mk({ disc: 'Halo-Bearer', F: 2, ally: 1 }); c.b.F = 8; c.u.halo = 6; c.u.sig = 'Sun Among Us'; c.u.sigGeneric = false; await X.action('Signature').run(c.u); return '' + [c.u.F, c.b.F] === '2,10' || [c.u.F, c.b.F]; };
+  T['A Signature play mode can\'t run costs nothing'] = async () => { const c = mk({ disc: 'Halo-Bearer', F: 5 }), a = X.action('Signature'), why = s => { c.u.sig = s; c.u.sigGeneric = false; c.u.halo = 6; return a.avail(c.u, c.f); }; return /doesn't run/.test(why('Atru\'s Answer')) && why('Cut the Moment') === ''; };
 
   T['No charge out of deep mud, unless nothing slows you'] = async () => { const f = async ab => { const c = mk({ abil: ab, at: 1 }); c.Z[0].feats = [{ type: 'difficult', name: 'Mud' }]; c.hit(); return c.run('Rush'); }; return /Difficult/.test(await f([])) && await f(['Battering Ram']) === ''; };
 
