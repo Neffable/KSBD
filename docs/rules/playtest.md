@@ -1488,9 +1488,28 @@ The fights also play the whole list now. They used to skip *Recite the Law*, *Vi
 That is all eight abilities, and the Wall is near the top of the target.
 
 
+### The Juggernaut's rework
+
+The Juggernaut won 87%, and one combination did most of it. *Wrecking Ball* Strikes every foe at Close, and each hit set off *Earthshaker* on all the others, so a crowd took damage many times over. *Wrecking Ball* was worth 20 points, *Earthshaker* 12, and the other abilities 1 or nothing.
+
+| | Wins | Hard | Deadly | Tiers I to V |
+| --- | --- | --- | --- | --- |
+| Before | 86.7% | 91% | 80% | 90 / 83 / 96 / 87 / 77 |
+| *Earthshaker* once a turn | 81.4% | 88% | 71% | 89 / 82 / 83 / 79 / 75 |
+| The whole rework | 75.6% | 83% | 65% | 83 / 69 / 72 / 73 / 82 |
+
+- ***Unstoppable*** is only the longer Rush and its push. The Flame it gave once a round is gone, and so are the higher-rung upgrades here and in *Earthshaker*, which added no wins.
+- ***Wrecking Ball*** costs 2 Flame on top of its wager.
+- ***Trample*** used to take an action and 1 Flame. It's a passive now, and hurts the other foes your Rush reaches. It's worth about 5 points.
+- ***Collide*** used to take an action too. It's a Press now, and you go along with the foe, so you can still Strike it.
+- ***Grab and Throw*** was a gambit for 3 Flame that took the place of a Strike. It's a passive now, once a turn, when your Strike hits.
+
+*Collide* and *Grab and Throw* still add no wins that the test can measure. They depend on what stands behind the foe.
+
+
 ### What the fights leave out
 
-`winrates.py gaps` prints this list for any Discipline. For the five that have been reworked, and the Wall of Throne:
+`winrates.py gaps` prints this list for any Discipline. For the five that were reworked first, the Wall of Throne and the Juggernaut:
 
 | Discipline | Not played | Rarely comes up | Talents and masteries that do nothing |
 | --- | --- | --- | --- |
@@ -1500,6 +1519,7 @@ That is all eight abilities, and the Wall is near the top of the target.
 | The Hunter | *Beast Strike*, and *Go for the Throat* with it | *Drive the Prey*, *Bring It Down* | *Harry* mastery |
 | Belligerent Knight | | *Headlong* | *Headlong* B |
 | Wall of Throne | | *Vigilance* | *Vigilance* A and B |
+| Juggernaut | *Battering Ram* | *Brace* | *Iron Hide* A and B; *Momentum* B; *Brace* mastery; *Wrecking Ball* A and mastery |
 
 Three more limits: *Edge Sense* counts against every attack, not only edged weapons, which flatters the Cutter. *Cut the Arrow* works on a 3 or more, as if it had Talent A. And the sample foes rarely give statuses or walk away, so anything that answers those is worth more at a table than here.
 

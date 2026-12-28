@@ -50,7 +50,7 @@ if 'through_many' not in ENV:
 LIVE = dict(table.TUNE)
 
 # {setting: (its Path, or 'all' for a rule everyone shares; its value before)}, for changes since the copy was saved
-SINCE_SAVED = {'wall_kit': ('Iron', False), 'tenets': ('Iron', 'law'), 'emblem3': ('Iron', True), 'wall_aura': ('Iron', False), 'staff': ('Iron', 'full'), 'gate': ('Iron', 'pass'), 'shield': ('Iron', 'action'), 'law': ('Iron', 'action'), 'oath': ('Iron', 'staff'), 'arrest': ('Iron', 'gambit'), 'vigilance': ('Iron', 'talent'), 'quake': ('Iron', 'each'), 'jugg_rungs': ('Iron', True), 'judgment': ('Iron', 'armor'), 'staff_when': ('Iron', 'most'),
+SINCE_SAVED = {'wall_kit': ('Iron', False), 'tenets': ('Iron', 'law'), 'emblem3': ('Iron', True), 'wall_aura': ('Iron', False), 'staff': ('Iron', 'full'), 'gate': ('Iron', 'pass'), 'shield': ('Iron', 'action'), 'law': ('Iron', 'action'), 'oath': ('Iron', 'staff'), 'arrest': ('Iron', 'gambit'), 'vigilance': ('Iron', 'talent'), 'quake': ('Iron', 'each'), 'jugg_rungs': ('Iron', True), 'unstoppable': ('Iron', 'flame'), 'collide': ('Iron', 'action'), 'grab': ('Iron', 'gambit'), 'trample': ('Iron', 'action'), 'wreck_cost': ('Iron', 0), 'judgment': ('Iron', 'armor'), 'staff_when': ('Iron', 'most'),
                'law_when': ('Iron', 'spare'), 'shield_when': ('Iron', 'spare')}
 
 # What the fights play of each Discipline: {ability: talents and mastery (M) that do something}. Everything
@@ -61,7 +61,7 @@ PLAYS = {
                            "Knight's Fury": 'ABM', 'Shrug It Off': 'ABM', 'Roar': 'ABM', 'Headlong': '-AM'},
     'Wall of Throne': {'Plant the Staff': 'ABM', 'Shield Wall': 'ABM', 'Judgment': 'ABM', 'Arrest': 'ABM', 'Oath of Service': 'ABM',
                        'Recite the Law': 'ABM', 'Vigilance': '-M', 'Hold the Gate': 'ABM'},
-    'Juggernaut': {'Momentum': 'AM', 'Collide': '-B', 'Iron Hide': 'M', 'Wrecking Ball': 'B', 'Brace': '-AB', 'Grab and Throw': 'A'},
+    'Juggernaut': {'Momentum': 'AM', 'Collide': 'ABM', 'Iron Hide': 'M', 'Wrecking Ball': 'B', 'Brace': '-AB', 'Grab and Throw': 'ABM', 'Trample': 'ABM'},
     'The Boss': {'Get Him!': 'AM', 'Meat Shield': 'A', 'Make an Example': '-A', 'Swarm': '', 'Rally': 'A', 'Turf': ''},
     'Cutter': {'Draw and Cut': 'M', 'Read the Line': 'A', 'Through Many': 'B', 'Edge Sense': '', 'Still Mind': '-AB', 'Cut the Arrow': '-'},
     'The Hunter': {'Trap': 'ABM', 'Deadly Trap': 'ABM', 'Drive the Prey': '-ABM', 'Pack Tactics': 'ABM', 'Snarl': 'ABM',

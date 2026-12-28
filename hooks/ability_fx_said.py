@@ -270,8 +270,11 @@ SAID = {
         [tag("oath"), P("aura", what="def", n=1, r=9, **iff("oathOf")), dict(x="int", on="attacked", k="strike", who="ally", r=0, ward=1, unless="Plant the Staff", cost=1, do=[dict(e="redirect"), dict(e="half")])],
     "every foe within Short who hears you must choose: become Guilty or take a curse on its next attack": [P("foes", r=1, law=1)],
     "You ignore difficult features and break cover by moving through it": [P("nodiff", n=1), P("ram", n=1, types=["cover"])],
-    "Move up to two bands, through any foes in the way; each foe you pass takes your Tier + 1 in damage":
-        [P("foe", r=2, pull=-1, path=1), P("foes", r=0, dmg="T+1", path=1)],
+    # the Juggernaut
+    "Make a Press, then push that foe one band and go with it": [A(kind="press", push=1, follow=1)],
+    "If it hits a creature or hazard, both take damage equal to your damage bonus": [A(crash="E")],
+    "When you Rush, each foe you pass and each other foe you end at Close to takes half your Tier in damage, rounded up": [P("trample", n="hT")],
+    "Once a turn, when your Strike hits a foe at Close, you can throw it two bands; into a hazard, double damage": [P("throwHit", n=2, on="strike", **iff("close"))],
     "When a foe Rushes you, pushes you or moves to Close with you, it's pushed back one band instead": [dict(x="int", on="pushed", who="self", do=[dict(e="pushSrc", n=1)])],
     "Your wager must meet each target's Guard": [A(eachGuard=1)],
     "A Strike against up to three foes at one band you choose, out to Short (Wave)": [strike(area="wave", reach=1, max=3)],
@@ -1100,22 +1103,25 @@ TALENTS = {
         "A foe that picks the curse is also Pacified": [frider("Recite the Law", on="foes", set={"lawPac": 1})],
         "Foes of a lower Tier have no choice: they become both": [frider("Recite the Law", on="foes", set={"lawBoth": 1})]},
     "Collide": {
-        "Push the foe two bands": [frider("Collide", on="foe", set={"push": 2})],
-        "The foe is also Dazed": [frider("Collide", on="foe", st=["Dazed"])]},
+        "Push the foe two bands": [rider("Collide", set={"push": 2})],
+        "The Press lowers Guard by 1 more": [rider("Collide", guardDrop=2)],
+        "The foe is also Dazed": [rider("Collide", st=["Dazed"])]},
     "Battering Ram": {
         "When you break a feature, foes at Close to it take your Tier in damage": [prider("Battering Ram", on="ram", set={"dmg": "T"})],
         "Allies who move with you also ignore difficult features": NOTE,  # nobody moves with you in play mode
         "You can also break high ground by moving through it": [prider("Battering Ram", on="ram", set={"types": ["cover", "high"]})]},
     "Trample": {
-        "Each foe you pass is also knocked Prone": [frider("Trample", on="foes", st=["Prone"])],
-        "Each foe takes twice that damage instead": [frider("Trample", on="foes", set={"dmg": "2T+2"})]},
+        "Those foes are also knocked Prone": [prider("Trample", on="trample", set={"prone": 1})],
+        "Your Rush doesn't make you Overextended": [tag("steadyRush")],
+        "Each foe takes twice that damage instead": [prider("Trample", on="trample", set={"mult": 2})]},
     "Iron Hide": {
         "You also take half damage from hazards and falls": [tag("hazHalved")],
         "You also can't be pushed or pulled": [P("immune", st=["push"])],
         "The bonus becomes +2 Armor against everything": NOTE},
     "Grab and Throw": {
-        "You can throw it into another foe: both take damage equal to your damage bonus": [rider("Grab and Throw", crash="E", crashFoe=1)],
-        "Throw it three bands": [rider("Grab and Throw", set={"push": 3})]},
+        "You can throw it into another foe: both take damage equal to your damage bonus": [prider("Grab and Throw", on="throwHit", set={"foe": 1})],
+        "The foe also lands Prone": [prider("Grab and Throw", on="throwHit", set={"prone": 1})],
+        "Throw it three bands": [prider("Grab and Throw", on="throwHit", set={"n": 3})]},
     "Momentum": {
         "The bonus is +3 damage instead, or your Tier if that's higher": [prider("Momentum", set={"n": "T|3"})],
         "Those Strikes also get +1 to hit": [P("hit", n=1, on="strike", **iff("moved2"))],
