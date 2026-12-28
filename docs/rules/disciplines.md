@@ -35,8 +35,8 @@ Below those is a card for each ability you can choose (eight for most). The card
 ## How a Discipline works
 
 - **Rung 1 (Tier I):** the core trait (and, for an Art Discipline, its Will rider), and **two abilities** from the list.
-- **Rung 2 (Tier II):** the core trait's upgrade, and one more ability. The core traits of the Belligerent Knight, the Wall of Throne, the Juggernaut and Edge's Disciplines have no upgrade of their own. Some Edge abilities improve theirs instead. You can't take the ones marked *(from rung 2)* before Tier II.
-- **Rung 3 (Tier III):** the Halo active's upgrade, and one more ability. The Halo actives of the Belligerent Knight, the Wall of Throne, the Juggernaut and Edge's Disciplines have no upgrade.
+- **Rung 2 (Tier II):** the core trait's upgrade, and one more ability. The core traits of Iron's and Edge's Disciplines have no upgrade of their own. Some Edge abilities improve theirs instead. You can't take the ones marked *(from rung 2)* before Tier II.
+- **Rung 3 (Tier III):** the Halo active's upgrade, and one more ability. The Halo actives of Iron's and Edge's Disciplines have no upgrade.
 - **Rung 4 (Tier IV):** one ability's **mastery**, free, and one more ability.
 - **Rung 5 (Tier V):** one more ability, and you can start buying masteries.
 - Each ability has **two talents**, A and B. An ability comes without them, whether it was free or bought. You buy each talent separately, for **2 XP**, and you can have either, both or neither.
@@ -119,17 +119,17 @@ A charger who rushes, collides and smashes foes into the scenery.
 
 A leader whose crew fights for them.
 
-- **Core trait, *The Crew***: You come with a **Lackeys** mob of four bodies that acts on your turn and is yours alone. Their threshold is your Tier + 2, so the crew toughens as you climb. Lost lackeys come back between fights. *Rung 2:* The crew grows by two, and its members get +1 Defense.
-- **Halo active, *Loyalty***: Each lackey Press that hits gives you 1 Flame as well. *Rung 3:* It also gives the lackey's target −1 Guard.
+- **Core trait, *The Crew***: You come with a **Lackeys** mob of five bodies that acts on your turn and is yours alone. Their threshold is your Tier + 2, so the crew toughens as you climb. Lost lackeys come back between fights.
+- **Halo active, *Loyalty***: Each lackey Press that hits gives you 1 Flame as well.
 - **Signature, *That's Our Boss!*** · Action: With at least one lackey standing, the whole crew piles on one foe. It's Immobile and Exposed, and every Press against it this round gives double Flame.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
-| **Make an Example** | Active · Action | Spend a lackey (remove a member) to gain 3 Flame, or to make your next gambit hit automatically. | Spending a lackey gives 4 Flame instead of 3 | You also Daze one foe at Close to you | Once a fight it costs no lackey |
-| **Meat Shield** | Interrupt | A lackey takes a Strike meant for you. | A lackey can also take a Strike meant for an ally at Close to you | The lackey survives on a d6 roll of 4–6 | Once a round it doesn't use your interrupt |
-| **Get Him!** | Active · Action | Every lackey Presses one foe you name. | The foe also loses 1 Flame | The named foe also loses its interrupt this round | Then make a Strike against the foe as part of the same action |
+| **Make an Example** | Active · Free | Once a turn, spend a lackey (remove a member) to gain 3 Flame, or to make your next gambit hit automatically. | Spending a lackey gives 4 Flame instead of 3 | You also Daze one foe at Close to you | Once a fight it costs no lackey |
+| **Meat Shield** | Interrupt (1 Flame) | A lackey takes a Strike meant for you. | A lackey can also take a Strike meant for an ally at Close to you | The lackey survives on a d6 roll of 4–6 | Once a round it doesn't use your interrupt |
+| **Get Him!** | Active · Press (1 Flame) | Make a Press. Every lackey that can reach the foe Presses it too. | The foe also loses 1 Flame | The foe also loses its interrupt this round | Then make a Strike against the foe as part of the same action |
 | **Lieutenant** | Passive | One lackey is a Lieutenant that can Strike: an elite with your Tier's stats − 1 and two thirds of its HP, but no bonus to hit and Damage equal to your Tier. | It fights in a Form from a tree you know | It can use two of your abilities | You have two Lieutenants; the second takes only one turn a round |
-| **Rally** | Active · Action | Bring back two lost lackeys. | Bring back three lost lackeys | They come back at Close to you | Rally also heals your Lieutenant fully; without a Lieutenant, it brings back every lost lackey instead |
+| **Rally** | Active · Free | Once a fight, while a lackey stands, bring back two lost lackeys. | Bring back three lost lackeys | They come back at Close to you | Rally also heals your Lieutenant fully; without a Lieutenant, it brings back every lost lackey instead |
 | **Turf** | Passive | At the start of a fight, claim one zone: that zone and the ones touching it are your turf. While you're on your turf, +1 boon on your first attack each round. | You also get +1 Defense on your turf | Your lackeys get the boon too | The boon applies to every attack you make there |
 | **Protection Money** | Passive | Out of combat, once a session, your crew turns up money, a favour or a rumour. | The crew turns up two of these each session | They can also find you a hiding place | Once a story, a whole district owes you a large favour |
 | **Swarm** | Passive | Foes at Close to two or more lackeys take a curse on attacks. | Those foes also can't Withdraw | Those foes also have −1 Guard | They take two curses instead of one |
