@@ -1963,12 +1963,12 @@ Making *Belligerent Oath* take an action as well would bring the Knight level wi
 | *Open Wound*, never used | 79.7% | 78.7% | 84.0% | 84.0% |
 | *Open Wound* with only +1 boon | 77.8% | 77.5% | 81.3% | 81.7% |
 | +1 boon and +Tier damage | 79.7% | 79.9% | 83.9% | 84.4% |
-| +1 boon and +2 Guard (now) | 81.6% | 80.8% | 82.9% | 83.0% |
+| +1 boon and +2 Guard | 81.6% | 80.8% | 82.9% | 83.0% |
 
 - **The boon alone wasn't worth the HP.** Two actions and an interrupt cost 3 HP a round, so a Knight who never opened the wound won more. The Guard pays for it in a party. Alone, opening it still costs about a point.
 - ***Shrug It Off*** ending one status instead of all of them makes no difference anyone could notice (0.5 points or less).
 
-The four Iron Disciplines now, measured before Edge's damage went up (below), which lifts every party without trees by about 3 points:
+The four Iron Disciplines with that version, measured before Edge's damage went up (below), which lifts every party without trees by about 3 points:
 
 | | In a party | In a party, no trees | Alone | Alone, no trees |
 | --- | --- | --- | --- | --- |
@@ -1977,7 +1977,20 @@ The four Iron Disciplines now, measured before Edge's damage went up (below), wh
 | Juggernaut | 81.3% | 82.6% | 79.5% | 78.4% |
 | The Boss | 82.6% | 81.1% | 78.3% | 78.6% |
 
-`TUNE=wound_guard=0` plays the boon alone, `TUNE=wound_open=9` never opens the wound and `TUNE=shrug_one=False` ends every status.
+`TUNE=wound_open=9` never opens the wound and `TUNE=shrug_one=False` ends every status.
+
+#### Open Wound, simpler
+
+*Open Wound* now gives only +1 Guard. Talent A makes that +2, the boon on the first Strike each turn is Talent B, and the mastery makes every Strike that hits leave its target Bleeding, whether or not the Knight is (December 2026). Measured after Edge's damage went up:
+
+| The Knight with | In a party | In a party, no trees | Alone | Alone, no trees |
+| --- | --- | --- | --- | --- |
+| The version before | 81.6% | 84.2% | 82.9% | 83.0% |
+| This one (now) | 78.9% | 82.0% | 80.0% | 80.8% |
+| This one, wound never opened | 79.6% | 82.6% | 84.0% | 84.0% |
+| +2 Guard, and +3 with Talent A | 80.6% | 84.0% | 80.8% | 81.4% |
+
+Opening the wound costs about as much as it gives in a party, and 3 to 4 points alone. `TUNE=wound_guard=2` plays the last row.
 
 ### Edge hits harder than Iron
 

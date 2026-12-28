@@ -256,8 +256,9 @@ TUNE = dict(
     fed_armor=True,            # Fed by Wounds: +Tier Armor while bloodied as well (before: False)
     trance='bloodied',         # Battle Trance: the Knight counts as 'bloodied' while Halo is active, but only becomes bloodied (Shrug It Off) at half HP (before: 'damage', +2 on Strikes)
     trance_taken=0,            # damage Battle Trance adds to every hit you take (before: 1)
-    wound_boon=1,              # Open Wound: boons on the first Strike each turn while Bleeding
-    wound_guard=2,             # and Guard, 1 more with talent B
+    wound_guard=1,             # Open Wound: Guard while Bleeding
+    wound_guard_a=1,           # and this much more with talent A
+    wound_boon=1,              # talent B: boons on the first Strike each turn while Bleeding
     wound_open=0.5,            # policy: Open Wound while the Knight has more than this share of their HP, vigor included
     wound_bind=4,              # policy: bind the wound at this much HP and vigor or less, as foes do
     grit_cost=2,               # Flame Grit Teeth costs, 1 less with talent A (before: 1)
@@ -1545,7 +1546,7 @@ class Fight(foe_moves.Moves):
             if TUNE['blood_a'] == 'guard':
                 g += 2 if t.has('Blood for Blood mastery') else 1
         if t.S('Bleeding') and t.has('Open Wound'):
-            g += t.has('Open Wound B') + TUNE['wound_guard']
+            g += TUNE['wound_guard'] + (TUNE['wound_guard_a'] if t.has('Open Wound A') else 0)
         if t.S('Hatred') and t.hated is not None and getattr(t, 'roared', None) is t.hated:
             g -= 1  # Roar mastery
         if a.has('Tenets') and t.guilty and not TUNE['lone_wall']:
@@ -1905,7 +1906,7 @@ class Fight(foe_moves.Moves):
                 u.once[('vig', self.round)] += 1
                 use(u, 'Vigilance')
             u.int_mark = self.turn_id if self.R['pc_interrupts'] == 'turn' else self.round
-            if u.S('Bleeding') and not u.has('Open Wound A'):
+            if u.S('Bleeding'):
                 u.bleed_due += 1
         else:
             u.int_left -= 1
@@ -2869,7 +2870,7 @@ class Fight(foe_moves.Moves):
         if getattr(a, 'hl_boon', None) is t:
             boons += 1
             a.hl_boon = None
-        opened = a.has('Open Wound') and a.S('Bleeding') and a.on_turn and a.once['wound_t'] != self.turn_id
+        opened = a.has('Open Wound B') and a.S('Bleeding') and a.on_turn and a.once['wound_t'] != self.turn_id
         if opened:
             a.once['wound_t'] = self.turn_id
             boons += TUNE['wound_boon']
@@ -3099,7 +3100,7 @@ class Fight(foe_moves.Moves):
             t.st.pop('Exposed', None)
             if t.exposed_to is a:
                 t.exposed_to = None
-        if opened and a.has('Open Wound mastery') and t.alive():
+        if a.has('Open Wound mastery') and t.alive():
             self.status(t, 'Bleeding', 99, src=a)
         self.after_strike_hit(a, t, d, wager, crit, declare, label)
         self.staff_back(redirect, a, t)

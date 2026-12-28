@@ -431,8 +431,7 @@ SAID = {
     "Through the Guard is made at the target's Guard - 3 instead of - 2": [rider("Through the Guard", set={"guardMinus": 3})],
     "You gain 2 Flame, and your next Strike counts as your first of the fight again": [P("self", what="flame", n=2)],  # the sheathe does both
     "This also counts for any ability that triggers when you sheathe": NOTE,
-    "While you're Bleeding, you have +2 Guard, and your first Strike each turn gets +1 boon":
-        [P("guard", n=2, **iff("bleeding")), P("boon", n=1, on="strike", once="turn", **iff("bleeding"))],
+    "While you're Bleeding, you have +1 Guard": [P("guard", n=1, **iff("bleeding"))],
     "Your first Strike of the fight gets +1 boon": [P("boon", n=1, on="strike", **iff("first"))],
     "When a fight starts, move up to two bands and make a Strike before the first round": [tag("cutFirst")],
     "That Strike ignores Guard": NOTE,  # so does this
@@ -1077,9 +1076,9 @@ TALENTS = {
         "You can't be Prone while bloodied": [P("immune", st=["Prone"], **iff("bloodied"))],
         "Each bonus becomes +2": [prider("Blood for Blood", set={"n": 2})]},
     "Open Wound": {
-        "Your interrupts don't make you bleed": [tag("woundCalm")],
-        "The wound gives you +3 Guard instead": [P("guard", n=1, **iff("bleeding"))],
-        "When that Strike hits, the target also starts Bleeding": [tag("woundSpread")]},
+        "You have +2 Guard instead": [P("guard", n=1, **iff("bleeding"))],
+        "Your first Strike each turn gets +1 boon while you're Bleeding": [P("boon", n=1, on="strike", once="turn", **iff("bleeding"))],
+        "Your Strikes inflict Bleeding": [tag("woundSpread")]},
     "Shrug It Off": {
         "The vigor is twice your Tier": [trig("bloodied", "vig", "T", again=1)],
         "That status can't be put on you again until the end of the next round": [prider("Shrug It Off", set={"hold": 1})],
