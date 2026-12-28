@@ -77,7 +77,7 @@ def card(i):
             f'<span>{box(k + ".once", "Once a fight")}</span><span>{box("", "Used")}</span></div></div>')
 
 
-STATUSES = ("Blinded Concealed Dazed Disarmed Exposed Hatred Immobile Overextended "
+STATUSES = ("Bleeding Blinded Concealed Dazed Disarmed Exposed Hatred Immobile Overextended "
             "Pacified Poisoned Prone Sealed Stunned Vulnerable Weakened").split()
 ACTIONS = "Force Finesse Endure Sneak Travel Sense Study Sway Command Make".split()
 ATTRS = "Might Grace Wits Presence Guile Resolve".split()
@@ -296,6 +296,7 @@ def reference():
 </div>
 <div>
 <div class="panel">{h("Statuses", "until the end of your next turn, unless it says otherwise")}{table([
+        ("Bleeding", "1 damage per action or interrupt"),
         ("Blinded", "Can't see past Close. A curse on attacks"),
         ("Concealed", "Attacks on you from Short or further take a curse. Ends when you attack"),
         ("Dazed", "Only one action. You can still move"),
@@ -305,7 +306,7 @@ def reference():
         ("Immobile", "Can't change band"),
         ("Overextended", "−2 Defense until your next turn"),
         ("Pacified", "A curse on Strikes and gambits. No Declared Strikes"),
-        ("Poisoned", "1 damage each turn until you spend an action to end it"),
+        ("Poisoned", "1 damage a turn. An action ends it"),
         ("Prone", "+1 boon to attack you from Close. Standing up takes your move"),
         ("Sealed", "No interrupts and no Art"),
         ("Stunned", "No actions on your next turn, only your move. +1 boon to attack you"),

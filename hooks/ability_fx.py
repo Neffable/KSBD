@@ -35,9 +35,9 @@ _spec.loader.exec_module(_said)
 SAID, TALENTS = _said.SAID, _said.TALENTS
 
 NUM = {"a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6}
-STATUS = ("Blinded", "Dazed", "Exposed", "Immobile", "Pacified", "Poisoned", "Prone", "Sealed", "Stunned",
+STATUS = ("Bleeding", "Blinded", "Dazed", "Exposed", "Immobile", "Pacified", "Poisoned", "Prone", "Sealed", "Stunned",
           "Vulnerable", "Weakened", "Concealed", "Disarmed")
-ST = r"(?:Blinded|Dazed|Exposed|Immobile|Pacified|Poisoned|Prone|Sealed|Stunned|Vulnerable|Weakened|Disarmed)"
+ST = r"(?:Bleeding|Blinded|Dazed|Exposed|Immobile|Pacified|Poisoned|Prone|Sealed|Stunned|Vulnerable|Weakened|Disarmed)"
 STLIST = rf"({ST}(?:(?:, | and | or |, and ){ST})*)"
 BAND = {"Close": 0, "Short": 1, "Medium": 2, "Long": 3, "Extreme": 4}
 BANDS = r"(Close|Short|Medium|Long|Extreme)"

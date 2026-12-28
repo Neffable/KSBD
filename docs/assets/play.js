@@ -2006,6 +2006,7 @@
     if (s === "Disarmed") { if (!hasWeapon(t)) { log("info", nm(t) + " has no weapon to lose."); return; } left = 99; } // until they spend an action on it
     if (s === "Poisoned" && !t.st[s] && src && gtag(src, "venomCurse")) { t.nextCurse = (t.nextCurse || 0) + 1; log("pc", nm(t) + " takes a curse on its next attack (Poisoned Knife)."); }
     if (!t.st[s]) { fx("float", { on: t.id, text: s, cls: "status" }); if (bad(s)) since(t, "status", { name: s }); }
+    if (s === "Bleeding") bleedMark(t);
     t.st[s] = { left: left, src: src ? src.id : null };
     if (s === "Exposed") t.feintHush = null;
     if (s === "Exposed" && src && src !== t && forRound) t.st[s].round = { no: G.round, ends: !(G.turn && G.turn.u === src) };
@@ -2622,7 +2623,7 @@
       }
     }
   }
-  function bad(s) { return ["Blinded", "Dazed", "Disarmed", "Hatred", "Immobile", "Pacified", "Poisoned", "Prone", "Sealed", "Stunned", "Vulnerable", "Weakened", "Exposed"].indexOf(s) >= 0; }
+  function bad(s) { return ["Bleeding", "Blinded", "Dazed", "Disarmed", "Hatred", "Immobile", "Pacified", "Poisoned", "Prone", "Sealed", "Stunned", "Vulnerable", "Weakened", "Exposed"].indexOf(s) >= 0; }
 
   function routCheck(m, force) {
     if (m.kind !== "mob" || m.crew || m.mindless || !alive(m)) return;
@@ -2810,7 +2811,7 @@
         (kind !== "strike" ? "." : hid ? ", and hides the wager." : ", wagering <b>" + w + "</b> Flame (" + gEstSays(a, t, w, o) + " damage if it hits)."), opts.concat([{ label: "Let it happen", v: null }]));
       if (!got) break;
       if (got.id === "shield") {
-        got.f.intReady = false;
+        got.f.intReady = false; bleedInt(got.f);
         used(got.f, "shield");
         log("foe", nm(got.f) + (ffx(got.f).shield.half ? " takes half of the blow meant for " : " steps in front of ") + nm(t) + ".");
         if (ffx(got.f).shield.half) { out.half = true; o.share = got.f.id; } else out.t = got.f;
@@ -3255,6 +3256,7 @@
   // once-a-round limit. A player with "Ask me before my heroes react" picks;
   // otherwise the computer weighs what each one would save.
   function gIntUsable(p, c, a) {
+    if (bledDry(p) && !(p.ctrl === "me" && asks())) return false;
     if (!alive(p) || !(p.intReady || gIntFree(p, c)) || S(p, "Sealed") || S(p, "Stunned")) return false;
     if (armGone(p, c.src) || wrongArm(p, c.src)) return false;
     if (c.cost && p.F < gIntCost(p, c, a) && !(c.freeCost && gIntFree(p, c))) return false;
@@ -3278,7 +3280,7 @@
   // spend the round's interrupt, or an extra one (Vigilance)
   function useInt(p) {
     var x = p.gp && p.roundFlags ? gsum(p, "extraInt", null, null, { preview: true }).n : 0;
-    cutMoment(p);
+    cutMoment(p); bleedInt(p);
     if (x > (p.roundFlags.xint || 0)) {
       var xi = gmatch(p, "extraInt", null, null, {}), once = xi.filter(function (c) { return c.once; })[0], from = xi[0];
       if (once && (p.roundFlags.xint || 0) >= x - gv(once.n, p)) { onceUse(p, once); from = once; }
@@ -3445,7 +3447,7 @@
   function gIntSpend(p, c, a, by) {
     if (spendsDraw(p, c)) dropDraw(p, "lets the arrow go to pin " + nm(a));
     var noCost = c.freeCost && gIntFree(p, c);
-    if (gIntFree(p, c)) { cutMoment(p); p.roundFlags["fi:" + c.src] = true; if (c.free === "fight") p.gonce["fi:" + c.src] = true; if (c.free !== "always" && p.intReady) log("info", esc(c.src) + " doesn't use " + nm(p) + "'s interrupt this time."); }
+    if (gIntFree(p, c)) { cutMoment(p); bleedInt(p); p.roundFlags["fi:" + c.src] = true; if (c.free === "fight") p.gonce["fi:" + c.src] = true; if (c.free !== "always" && p.intReady) log("info", esc(c.src) + " doesn't use " + nm(p) + "'s interrupt this time."); }
     else useInt(p);
     p.gonce["i:" + c.src] = (+p.gonce["i:" + c.src] || 0) + 1;
     if (c.sameFoe && a) (p.gsame = p.gsame || {})[c.src] = a.id;
@@ -4298,6 +4300,7 @@
     if (dt >= at && !spell && canOverbear(a) && a.F - w >= dt - at + 1 && await gmMay(a, "Overbear", nm(t) + " " + (dt > at ? "is winning" : "has tied") + " the clash, " + dt + " to " + at + ".", "Overbear: " + (dt - at + 1) + " more Flame", a.name + " wins the clash and the Strike lands.")) {
       var more = dt - at + 1;
       if (gtag(a, "overbearFree") && a.roundFlags && !a.roundFlags.overbear) a.roundFlags.overbear = true; else a.intReady = false;
+      bleedInt(a);
       w += more; at += more;
       log("roll", nm(a) + " <b>Overbears</b>: +" + more + " Flame to the clash.");
       if (gtag(a, "overbearT")) { at += a.T; log("pc", nm(a) + " adds " + a.T + " more (Overbear)."); }
@@ -5262,7 +5265,7 @@
           if (c.ctrl === "me" && asks()) go = await askModal(c, "Reaction", nm(u) + " Withdraws from " + nm(c) + ".", [{ label: "Parting Cut: Strike it (wager " + maxw + ")", text: TEXT["Parting Cut"], v: true }, { label: "Let it go", v: null }]);
           else go = true;
           if (go) {
-            c.intReady = false;
+            c.intReady = false; bleedInt(c);
             var back = { c: u.pos, r: rowOf(u) }; setCell(u, c.pos, rowOf(c));
             log("pc", nm(c) + " cuts as " + nm(u) + " leaves (Parting Cut).");
             await strike(c, u, maxw, { label: "Parting Cut", noClash: false });
@@ -5362,6 +5365,7 @@
   }
   function readerOf(t) { return G.units.filter(function (p) { return p.side !== t.side && p.readOn && p.readOn[t.id] && alive(p); })[0]; }
   function endTurn(u) {
+    bleedOut();
     G.units.forEach(function (x) { if (x.noIntNow === u.id) x.noIntNow = null; });
     if (u.readOn && G.turn && G.turn.u === u && !G.turn.bonus) readEnd(u);
     if (G.turn && G.turn.u === u) BAG.goldEnd(G.turn);
@@ -5429,9 +5433,29 @@
     }
     if (!alive(f) && gtag(u, "orbitDrink") && healRoom(u)) { var h = Math.min(u.T, healRoom(u)); heal(u, h); log("pc", nm(u) + " regains " + h + " HP (Devil-King's Thirst)."); }
   }
+  // Bleeding (combat.md): 1 damage for each action spent and each interrupt used, once it's finished.
+  // turn.paid is how many actions were left when this last looked; bleedDue is what a unit's interrupts owe
+  function bleedInt(p) { if (S(p, "Bleeding")) p.bleedDue = (p.bleedDue || 0) + 1; }
+  function bleedOut() {
+    var tt = G.turn, n = tt && tt.paid !== undefined ? tt.paid - tt.acts : 0;
+    if (tt) tt.paid = tt.acts;
+    if (n > 0 && S(tt.u, "Bleeding")) tt.u.bleedDue = (tt.u.bleedDue || 0) + n;
+    G.units.forEach(function (u) {
+      var due = u.bleedDue; if (!due) return;
+      u.bleedDue = 0;
+      if (alive(u)) log("dmg", nm(u) + (u.kind === "mob" ? " bleed." : " bleeds."));
+      while (due-- > 0 && alive(u) && !u.scarAsk) damage(u, 1, null);
+    });
+  }
+  async function bleedNow() { bleedOut(); await settleScars(); }
+  // one more action or interrupt would drop them: the computer's heroes hold still
+  function bledDry(u) { return S(u, "Bleeding") && u.HP + (u.vig || 0) + (u.beast ? u.hide || 0 : 0) <= 1; }
+  // actions already spent when the bleeding starts don't count
+  function bleedMark(u) { if (G.turn && G.turn.u === u && !S(u, "Bleeding")) G.turn.paid = G.turn.acts; }
+  function moreActs() { G.turn.acts++; if (G.turn.paid !== undefined) G.turn.paid++; }
   function newTurnCtx(u, acts, bonus) {
     G.turnNo = (G.turnNo || 0) + 1;
-    return { u: u, no: G.turnNo, acts: acts, moved: !!bonus, pressed: false, struck: false, used: {}, pressHits: 0, extraMove: 0, halfStep: 0, bonus: !!bonus, hid0: S(u, "Concealed") };
+    return { u: u, no: G.turnNo, acts: acts, paid: acts, moved: !!bonus, pressed: false, struck: false, used: {}, pressHits: 0, extraMove: 0, halfStep: 0, bonus: !!bonus, hid0: S(u, "Concealed") };
   }
 
   // ------------------------------------------------------------ undo
@@ -7037,7 +7061,7 @@
       var acts = bonusActs ? bonusActs : startTurn(u);
       G.turn = newTurnCtx(u, acts, !!bonusActs);
       if (!bonusActs) BAG.goldTurn(u, G.turn);
-      if (goesFirst(u) && !bonusActs) { u.gonce.headStart = 1; G.turn.acts++; log("pc", nm(u) + " can't wait: first to act, with an extra action (Impatient)."); }
+      if (goesFirst(u) && !bonusActs) { u.gonce.headStart = 1; moreActs(); log("pc", nm(u) + " can't wait: first to act, with an extra action (Impatient)."); }
       if (u.extraNow) { G.turn.extra = u.extraNow; u.extraNow = null; }
       if (u.ctrl === "me" && UI.rangeFrom !== u.id) UI.rangeFrom = null;
       await settleScars();
@@ -7062,6 +7086,7 @@
     }
     if (G.token !== myToken) return;
     if (u.beast) await claws(u);
+    if (bonusActs) bleedOut();
     if (!bonusActs) { await bladeThirst(u); await burnFuel(u); if (formUp(u)) await soulEnd(u); if (G.token !== myToken) return; endTurn(u); }
     await settleScars();
     if (u.sigDrop && u.sigDrop.after === "extra" && G.turn && G.turn.extra === "extra") dropHalo(u);
@@ -7749,7 +7774,7 @@
         u.F += n; T().bloodF = n;
       } },
     { id: "Drop the curse", group: "free", label: "Ignore being winded (1 Debt)", show: function (u) { return gtag(u, "monks") && winded(u) && !(u.facts && u.facts.monks); }, avail: function () { return ""; },
-      run: async function (u) { (u.facts = u.facts || {}).monks = true; takeDebt(u, "Three Monks, to the school"); if (T().acts < 2 && !T().struck && !T().pressed && !S(u, "Dazed")) T().acts++; log("pc", nm(u) + " fights on as if fresh."); } },
+      run: async function (u) { (u.facts = u.facts || {}).monks = true; takeDebt(u, "Three Monks, to the school"); if (T().acts < 2 && !T().struck && !T().pressed && !S(u, "Dazed")) moreActs(); log("pc", nm(u) + " fights on as if fresh."); } },
     // ---- Command Matter (an Art Form): add or remove a feature
     { id: "Command Matter", group: "free", show: function (u) { return !!u.custom && u.form === "Command Matter"; },
       avail: function (u, t) { return first(T().used["Command Matter"] ? "once a turn" : "", S(u, "Sealed") ? "Sealed" : "", commandPlan(u, t) ? "" : "nothing to shape in reach"); },
@@ -8618,7 +8643,7 @@
           heal(u, n); if (n > over) log("pc", nm(u) + " regains " + (n - Math.max(0, over)) + " HP" + why + ".");
           if (over > 0 && ev === "drop" && gtag(u, "hoard") && u.vig < (u.vigmax || 0)) { u.vig = Math.min(u.vigmax, u.vig + over); log("pc", nm(u) + " keeps the rest as vigor (Soul Hoard)."); }
           break;
-        case "extraAct": if (G.turn && G.turn.u === u) { T().acts++; if (gtag(u, "extraStrike")) T().struck = false; log("pc", nm(u) + " gets an extra action" + (gtag(u, "extraStrike") ? ", which can be a second Strike" : "") + why + "."); } break;
+        case "extraAct": if (G.turn && G.turn.u === u) { moreActs(); if (gtag(u, "extraStrike")) T().struck = false; log("pc", nm(u) + " gets an extra action" + (gtag(u, "extraStrike") ? ", which can be a second Strike" : "") + why + "."); } break;
         case "nameFoe":
           var nf = enemies(u).sort(function (a, b) { return (b.kind === "Legend" ? 1 : 0) - (a.kind === "Legend" ? 1 : 0) || b.T - a.T || (b.HP || 0) - (a.HP || 0); })[0];
           if (nf && gtag(u, "lessons")) learnLesson(u, nf, 0, c.src); break;
@@ -9441,7 +9466,7 @@
     if (at.studentAct && !G.over && !givenDepth) { log("pc", nm(st) + " tries it right away."); await giveTurn(st, 1); }
   }
   // Haste: one more action this turn, which can be a second Press or Strike
-  function haste(u, name) { T().acts++; T().again = 1; log("pc", nm(u) + " has an extra action this turn, and it can be a second Press or Strike (" + esc(name) + ")."); }
+  function haste(u, name) { moreActs(); T().again = 1; log("pc", nm(u) + " has an extra action this turn, and it can be a second Press or Strike (" + esc(name) + ")."); }
   // someone else takes an action (or a full turn) now
   // An action someone gave you can't give one in turn, or two people who can
   // both do it (Haste, Quicken, Lesson by Pain) would never stop
@@ -9763,7 +9788,7 @@
         z2 = (await ask("Loose an arrow high over which band? It comes down on the first foe to walk in there, and it takes your interrupt.", zs.map(function (q) { return { label: q.name, text: bandName(dist(u.pos, q.i)) + " from " + u.name, v: q.i + 1 }; }).concat([{ label: "Hold the arrow", v: 0 }]))) - 1;
         if (G.token !== tok || z2 < 0) return;
       }
-      u.intReady = false;
+      u.intReady = false; bleedInt(u);
       G.traps.push({ by: u.id, z: z2, name: src, arrow: true, st: [], dmg: 0 });
       log("pc", nm(u) + " looses an arrow high over " + esc(ZS()[z2].name) + " (" + esc(src) + ").");
     }
@@ -10543,7 +10568,7 @@
     if (unbind && alive(t)) { setStatus(t, "Stunned", 1, u); if (t.F) log("pc", nm(t) + " loses all its Flame and is Stunned."); t.F = 0; }
   }
   // Sever: end one status on yourself (all of them with its mastery). "hold": it can't come back for a while
-  var WORST = ["Stunned", "Sealed", "Weakened", "Disarmed", "Dazed", "Immobile", "Blinded", "Pacified", "Vulnerable", "Exposed", "Poisoned", "Prone", "Hatred"];
+  var WORST = ["Stunned", "Sealed", "Weakened", "Disarmed", "Dazed", "Immobile", "Blinded", "Pacified", "Vulnerable", "Exposed", "Bleeding", "Poisoned", "Prone", "Hatred"];
   function badOn(u) { return WORST.filter(function (s) { return S(u, s); }); }
   async function severSelf(u, x, name) {
     var on = badOn(u), ask = u.ctrl === "me" && asks();
@@ -11053,6 +11078,7 @@
     if (NET.guest) { NET.act({ k: "move", to: dir.to, two: !!UI.moveTwo, sel: UI.sel }); return; }
     var z = ZS()[dir.to], snap = snapshot("move" + (z ? " to " + z.name : ""));
     await freeMove(u, dir);
+    await bleedNow(); // a Withdraw costs an action
     dropIfIdle(snap);
     render();
   }
@@ -11195,11 +11221,12 @@
   async function aiDo(u, id, t, o) {
     var a = actionById(id);
     if (!a || (a.show && !a.show(u)) || a.avail(u, t)) return false;
+    if (a.group !== "free" && bledDry(u)) return false;
     if (o && typeof o.wager === "number") o.wager = aiFlame(u, t, o.wager);
     await named(u, actName(u, a), function () { return secondOne(function () { return a.run(u, t, o || {}); }); }, targets(a, u) && t);
     await duelDue();
     if (u.beast) await claws(u);
-    afterAction(u, id); BAG.goldCount();
+    afterAction(u, id); await bleedNow(); BAG.goldCount();
     await pause(700);
     render();
     return true;
@@ -11951,7 +11978,7 @@
       damage(a, n, t);
       await settleScars();
     }
-    if (y.counter && canAnswer(t) && alive(a) && band(a, t) <= t.reach && await gmMay(t, "Answer the miss", nm(a) + " missed " + nm(t) + ".", "Press " + a.name + " back", "Uses its interrupt.")) { t.intReady = false; used(t, "counter"); log("foe", nm(t) + " answers the miss."); await press(t, a); }
+    if (y.counter && canAnswer(t) && alive(a) && band(a, t) <= t.reach && await gmMay(t, "Answer the miss", nm(a) + " missed " + nm(t) + ".", "Press " + a.name + " back", "Uses its interrupt.")) { t.intReady = false; bleedInt(t); used(t, "counter"); log("foe", nm(t) + " answers the miss."); await press(t, a); }
   }
   // a foe who steps in front of a Strike meant for its friend
   function foeShields(a, t, kind, o) {
@@ -11961,12 +11988,12 @@
   function foeShield(a, t, kind, o) {
     var g = foeShields(a, t, kind, o).filter(function (p) { return p.HP > p.maxHP * 0.3; })[0];
     if (!g || t.kind !== "mob" && t.HP / t.maxHP > g.HP / g.maxHP || rnd() > 0.75) return null;
-    g.intReady = false;
+    g.intReady = false; bleedInt(g);
     return g;
   }
   function foeForesee(a, t) { var g = foeSeers(t)[0]; return g ? foeCalls(g, t) : 0; }
   function foeCalls(g, t) {
-    g.intReady = false; used(g, "foresee");
+    g.intReady = false; bleedInt(g); used(g, "foresee");
     log("foe", nm(g) + " calls the blow before it comes: +" + ffx(g).foresee + " Defense for " + nm(t) + ".");
     return ffx(g).foresee;
   }
@@ -11980,7 +12007,7 @@
     }
     if (x.smoke && !t.once.smoke && canAnswer(t)) {
       if (gmRuns(t)) { t.slipAsk = true; return; } // asked once the blow is settled
-      t.once.smoke = true; t.intReady = false;
+      t.once.smoke = true; t.intReady = false; bleedInt(t);
       used(t, "smoke"); foeSay(t, "Gone", "It slips away and is Concealed.");
       foeSlip(t, x.smoke); t.st.Concealed = { left: 99 };
     }
@@ -11993,7 +12020,7 @@
       render();
     });
     if (c === null) return;
-    f.once.smoke = true; f.intReady = false;
+    f.once.smoke = true; f.intReady = false; bleedInt(f);
     used(f, "smoke"); foeSay(f, "Gone", "It slips away and is Concealed.");
     if (c !== f.pos) { if (f.heldBy) releaseHold(f); setCell(f, c); }
     f.st.Concealed = { left: 99 };
@@ -12121,7 +12148,7 @@
       var f = fs[i], x = ffx(f), was = dist(from.c, f.pos), now = dist(u.pos, f.pos);
       if (x.ward && now === 0 && was > 0) { used(f, "ward"); log("foe", nm(u) + " walks into the blades around " + nm(f) + "."); damage(u, x.ward, f); }
       if (alive(u) && canAnswer(f) && (x.post === "to" && now === 0 && was > 0 || x.post === "away" && was === 0 && now > 0) && await gmMay(f, "Don't let that pass", nm(u) + (now ? " walks away from " : " walks up to ") + nm(f) + ".", "Press " + u.name, x.post === "away" ? "Uses its interrupt. On a hit, they stop where they stand." : "Uses its interrupt.") && alive(u)) {
-        f.intReady = false; used(f, "post");
+        f.intReady = false; bleedInt(f); used(f, "post");
         log("foe", nm(f) + " doesn't let that pass.");
         var r = await press(f, u);
         if (r && r.hit && x.post === "away" && alive(u) && G.turn) { u.stopNo = G.turn.no; log("foe", nm(u) + " is stopped where they stand."); }
@@ -12463,7 +12490,8 @@
   // the turn of a foe someone is running: "auto" if the computer should finish it
   async function gmTurn(f, tt, only, blocked) {
     while (alive(f) && !G.over && G.turn === tt) {
-      await settleScars();
+      await bleedNow();
+      if (!alive(f) || G.over) return "end";
       if (!enemies(f).some(function (h) { return !h.down; })) return "end";
       if (only && !(f.heldBy === only.id || f.holding === only.id || S(f, "Hatred") || gtag(f, "mirror"))) only = null;
       var c = gmChoices(f, tt, only, blocked);
@@ -12502,7 +12530,7 @@
   // For whoever started it, and a friend who runs the foes (their taps come here through play-together.js).
   var MAXTOKENS = 14;
   // the statuses a game master can put on anyone: the rest point at someone, or come with a move
-  var GMST = ["Blinded", "Concealed", "Dazed", "Disarmed", "Exposed", "Guarded", "Immobile", "Pacified", "Poisoned", "Prone", "Sealed", "Stunned", "Vulnerable", "Weakened"];
+  var GMST = ["Bleeding", "Blinded", "Concealed", "Dazed", "Disarmed", "Exposed", "Guarded", "Immobile", "Pacified", "Poisoned", "Prone", "Sealed", "Stunned", "Vulnerable", "Weakened"];
   function toolsFor() { return !!G && !G.over && !TUT.on && (!NET.guest || G.gm === NET.me); }
   function toolsReady() { return !!G.waiting && !G.busy && !UI.modal && !UI.pushPick; }
   async function gmTool(m) {
@@ -12542,6 +12570,7 @@
       if (m.s === "Exposed" && u.kind === "mob") { log("info", "A mob can't be Exposed."); render(); return; }
       // the game master's word: what a creature shrugs off or ignores doesn't come into it
       if (m.s === "Disarmed" && !hasWeapon(u)) { log("info", nm(u) + (u.kind === "mob" ? " have" : " has") + " no weapon to lose."); render(); return; }
+      if (m.s === "Bleeding") bleedMark(u);
       u.st[m.s] = { left: m.long || m.s === "Disarmed" ? 99 : G.turn && G.turn.u === u ? 2 : 1, src: null };
       armsSync(u);
       log("hand", nm(u) + (u.kind === "mob" ? " are " : " is ") + m.s + by + ".");
@@ -12837,9 +12866,9 @@
     if (sprinted && !pressed && alive(f) && alive(t) && band(f, t) === 0 && f.reach === 0) { pressed = true; await foeRushIn(f, t, tt, "rushes in"); }
     while (tt.acts > 0 && alive(t) && alive(f) && guard++ < 6 && !G.over) {
       if (f.kind === "mob" && (pressed || struck)) pressed = struck = true; // a mob makes one attack a turn (foes.md)
-      await settleScars();
+      await bleedNow();
       await foeBeat();
-      if (!alive(t)) break;
+      if (!alive(t) || !alive(f)) break;
       // a foe with a charge of its own takes the run-up when it can
       if (ffx(f).charge && !pressed && !tt.used.Sprint && tt.acts >= 2 && band(f, t) === 1 && alt(f) === alt(t) && !canMove(f) && !foesAtClose(f).length) {
         tt.acts--; tt.used.Sprint = true;
@@ -12906,6 +12935,7 @@
     // actions left and nothing worth attacking: hold back (combat.md)
     var hb = 0;
     while (alive(f) && !G.over && tt.acts > 0 && hb++ < 3) {
+      await bleedNow(); if (!alive(f)) break;
       await foeBeat();
       if (!tt.used.Hide && worthHiding(f)) { foeHide(f, tt); continue; }
       if (!pressed && petNear(f)) { pressed = true; pressPet(f, petNear(f), tt); continue; } // no hero to Press: the beast will do
@@ -12962,7 +12992,7 @@
     if (NET.guest) { NET.act({ k: "act", id: id, o: o, sel: UI.sel }); return; }
     var snap = snapshot(a.label || id);
     G.busy = true; UI.pending = null; render();
-    try { await named(u, actName(u, a), function () { return secondOne(function () { return a.run(u, t, o || {}); }); }, targets(a, u) && t); await duelDue(); if (u.beast) { beastVigor(u); await claws(u); } afterAction(u, id); BAG.goldCount(); }
+    try { await named(u, actName(u, a), function () { return secondOne(function () { return a.run(u, t, o || {}); }); }, targets(a, u) && t); await duelDue(); if (u.beast) { beastVigor(u); await claws(u); } afterAction(u, id); await bleedNow(); BAG.goldCount(); }
     catch (e) { console.error(e); log("info", "Error: " + esc(e.message)); }
     G.busy = false;
     dropIfIdle(snap);
@@ -13059,6 +13089,7 @@
     return out.join("");
   }
   var STATUS = {
+    Bleeding: "1 damage each time it spends an action or uses an interrupt; Armor doesn't help",
     Blinded: "Can't see past Close; a curse on attacks", Concealed: "Attacks from Short or further take a curse; ends when it attacks",
     Dazed: "Only one action on its turn", Exposed: "The next Strike against it needs no Guard and ignores Scale", Overextended: "Charged in with a Rush: −2 Defense until its next turn", Guarded: "Guard Up: +2 Defense until its next turn", Ready: "Readied a Press: fires when its target comes within reach or attacks it",
     Hatred: "A curse on attacks that don't target the one it hates", Immobile: "Can't change band", Pacified: "A curse on Strikes and gambits",
@@ -13075,6 +13106,7 @@
   // the same, said to the one who has it: what their panel's Status row says when pointed at
   var CURSE = " (roll a d6 and take it off the d20)";
   var STATUS_YOU = {
+    Bleeding: "You take 1 damage each time you spend an action or use an interrupt, once it's finished. Your Armor doesn't help. Your free move and anything Free don't set it off.",
     Blinded: "You can't see past Close, and your Strikes, gambits and spells take a curse" + CURSE + ".",
     Concealed: "Attacks on you from Short or further take a curse" + CURSE + ". It ends when you attack.",
     Dazed: "You have only one action on your turn. Your free move still works.",
@@ -14110,7 +14142,7 @@
     if (l.cls === "press") return "✊";
     if (/vs Defense/.test(t)) return /miss/.test(t) ? "💨" : "🎲";
     if (/Flame/.test(t) && /gain|\+\d+ Flame/.test(t)) return "🔥";
-    if (/Exposed|Prone|Dazed|Immobile|Stunned|Weakened|Blinded|Poisoned|Sealed|Vulnerable|held|Hatred|Concealed/.test(t)) return "✨";
+    if (/Exposed|Prone|Dazed|Immobile|Stunned|Weakened|Blinded|Bleeding|Poisoned|Sealed|Vulnerable|held|Hatred|Concealed/.test(t)) return "✨";
     if (/moves|sprints|charges|steps|blinks|pushed|knocked/.test(t)) return "👣";
     if (/'s turn\.?$/.test(t)) return "▸";
     if (l.cls === "pc") return "◆";
@@ -16327,7 +16359,7 @@
     state: function () { return G; }, d3: D3, resume: resumeFight, saved: savedFight, ui: UI, campaigns: CAMP, newGame: newGame, heroes: HEROES, foes: FOES, encounters: ENCOUNTERS, maps: MAPS, fights: FIGHTS, monsters: MONS, looks: LOOKS, tut: TUT, net: NET, bag: BAG, base: BASE,
     setup: function (o) { Object.assign(UI.setup, { wounds: {}, halo: {}, soul: {} }, o); UI.screen = "play"; if (G) G.token = {}; newGame(); },
     // for the movement tests
-    _t: { secondOne: secondOne, useInt: useInt, seesNear: seesNear, duelDue: duelDue, duelStart: duelStart, challenged: challenged, render: render, gPush: gPush, gEstDmg: gEstDmg, swornAt: swornAt, clearStatus: clearStatus, canAnswer: canAnswer, wagerRange: wagerRange, setFire: setFire, fuelWhy: fuelWhy, clanTurn: clanTurn, headsAct: headsAct, headMove: headMove, seesComing: seesComing, rescueCost: rescueCost, justHead: justHead, gcond: gcond, airPalms: airPalms, wagerChoices: wagerChoices, gIntCost: gIntCost, judge: judge, drawBow: drawBow, holdOn: holdOn, syncHatred: syncHatred, gIntSpend: gIntSpend, gctx: gctx, aiForm: aiForm, aiArcher: aiArcher, restUp: restUp, wounds: function () { return UI.setup.wounds || {}; }, clarityOf: clarityOf, canMove: canMove, openEye: openEye, given: given, conviction: conviction, contemptOf: contemptOf, aiPride: aiPride, preySeen: preySeen, takeable: takeable, breathIn: breathIn, aiTake: aiTake, takeTurn: takeTurn, burnFuel: burnFuel, aiFurnace: aiFurnace, depthOf: depthOf, burdenOf: burdenOf, armWhy: armWhy, aimLost: aimLost, hitChance: hitChance, isSorcery: isSorcery, lendSkin: lendSkin, foeAreaHit: foeAreaHit, aiGem: aiGem, soulEnd: soulEnd, gpushImmune: gpushImmune, isStill: isStill, turnWith: turnWith, turnStake: turnStake, circleWaits: circleWaits, changeForm: changeForm, heroNow: heroNow, elementsOf: elementsOf, breakSeal: breakSeal, gunEmpty: gunEmpty, loadGun: loadGun, giveVertigo: giveVertigo, spinSettle: spinSettle, withdrawCost: withdrawCost, mountHurt: mountHurt, mountKind: mountKind, gflag: gflag, slowU: slowU, restUp: restUp, gmTool: gmTool, aiFlame: aiFlame, boons: boons, foePlan: foePlan, zoneRisk: zoneRisk, foeZones: foeZones, attackWorth: attackWorth, foeHit: foeHit, moveAway: moveAway, awayCell: awayCell, pushChoices: pushChoices, pushPick: pushPick, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, previewArea: previewArea, undo: undo, canUndo: canUndo, rng: RNG,
+    _t: { bleedNow: bleedNow, secondOne: secondOne, useInt: useInt, seesNear: seesNear, duelDue: duelDue, duelStart: duelStart, challenged: challenged, render: render, gPush: gPush, gEstDmg: gEstDmg, swornAt: swornAt, clearStatus: clearStatus, canAnswer: canAnswer, wagerRange: wagerRange, setFire: setFire, fuelWhy: fuelWhy, clanTurn: clanTurn, headsAct: headsAct, headMove: headMove, seesComing: seesComing, rescueCost: rescueCost, justHead: justHead, gcond: gcond, airPalms: airPalms, wagerChoices: wagerChoices, gIntCost: gIntCost, judge: judge, drawBow: drawBow, holdOn: holdOn, syncHatred: syncHatred, gIntSpend: gIntSpend, gctx: gctx, aiForm: aiForm, aiArcher: aiArcher, restUp: restUp, wounds: function () { return UI.setup.wounds || {}; }, clarityOf: clarityOf, canMove: canMove, openEye: openEye, given: given, conviction: conviction, contemptOf: contemptOf, aiPride: aiPride, preySeen: preySeen, takeable: takeable, breathIn: breathIn, aiTake: aiTake, takeTurn: takeTurn, burnFuel: burnFuel, aiFurnace: aiFurnace, depthOf: depthOf, burdenOf: burdenOf, armWhy: armWhy, aimLost: aimLost, hitChance: hitChance, isSorcery: isSorcery, lendSkin: lendSkin, foeAreaHit: foeAreaHit, aiGem: aiGem, soulEnd: soulEnd, gpushImmune: gpushImmune, isStill: isStill, turnWith: turnWith, turnStake: turnStake, circleWaits: circleWaits, changeForm: changeForm, heroNow: heroNow, elementsOf: elementsOf, breakSeal: breakSeal, gunEmpty: gunEmpty, loadGun: loadGun, giveVertigo: giveVertigo, spinSettle: spinSettle, withdrawCost: withdrawCost, mountHurt: mountHurt, mountKind: mountKind, gflag: gflag, slowU: slowU, restUp: restUp, gmTool: gmTool, aiFlame: aiFlame, boons: boons, foePlan: foePlan, zoneRisk: zoneRisk, foeZones: foeZones, attackWorth: attackWorth, foeHit: foeHit, moveAway: moveAway, awayCell: awayCell, pushChoices: pushChoices, pushPick: pushPick, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, previewArea: previewArea, undo: undo, canUndo: canUndo, rng: RNG,
       dist: dist, bandName: bandName, farAim: farAim, alt: alt, flies: flies, liftInfo: liftInfo, lift: lift, fall: fall, fallCheck: fallCheck, aiLevel: aiLevel, toward: toward, hazHurt: hazHurt, blackFlame: blackFlame, goesFirst: goesFirst, takeTurn: takeTurn, gBefore: gBefore, askModal: askModal, checkOver: checkOver, gRun: gRun, gtrig: gtrig, action: actionById, defense: defense, armorOf: armorOf, gimmune: gimmune, press: press, strike: strike, foeSignature: foeSignature, runGame: runGame, gfx: gfx, gatk: gatk, gsum: gsum, gtag: gtag, gambit: gambit, restUp: restUp, freeMove: freeMove, stepUnit: stepUnit, gmChoices: gmChoices, nextFoe: nextFoe, startTurn: startTurn, endTurn: endTurn, bladeThirst: bladeThirst, beastChange: beastChange, savage: savage, claws: claws, given: given, swung: swung, heal: heal, beastVigor: beastVigor, formsOf: formsOf, lastMoon: lastMoon, aiHeroTurn: aiHeroTurn, newTurnCtx: newTurnCtx, setStatus: setStatus, defeat: defeat, reachOf: reachOf, feat: feat, guardOf: guardOf, foeTurn: foeTurn, addFlame: addFlame, gIntPre: gIntPre, foeAttacks: foeAttacks, gAsk: gAsk, cutFirst: cutFirst, hazHurt: hazHurt, gambit0: gambitCost, minWager: minWager, gIntOpts: gIntOpts, zoneEnter: zoneEnter, gShielded: gShielded, lieutReady: lieutReady, lieutSetup: lieutSetup, inDebt: inDebt, debtLimit: debtLimit, takeDebt: takeDebt, setup: UI.setup, exec: exec, gmTool: gmTool, saveSetup: saveSetup }
   };
 
