@@ -2079,11 +2079,11 @@ Hard and Deadly fights. The first two rows and the last three are 10,240 fights 
 | *Shield Wall* only | 85.3% | 82.9% | 81.0% | 80.5% |
 | *Arrest* only | 83.9% | 82.1% | 81.6% | 81.7% |
 | *Recite the Law* only | 83.9% | 81.8% | 80.3% | 80.6% |
-| Belligerent Knight | 82.5% | 80.4% | 83.9% | 84.4% |
-| Juggernaut | 85.6% | 81.3% | 78.4% | 79.4% |
+| Belligerent Knight | 82.0% | 78.8% | 80.8% | 80.0% |
+| Juggernaut | 85.4% | 80.3% | 77.0% | 78.1% |
 | The Boss | 84.8% | 82.5% | 78.6% | 78.3% |
 
-- **In a party the Wall is level with the others.** Alone it's now the strongest of the four, by 3 points.
+- **In a party the Wall is level with the Boss and a little ahead of the other two.** Alone it's the strongest of the four, by 6 points without trees and 8 with them.
 - **The shield bash is the reason.** It adds 6 to 7 points alone, because a free Press gives 2 Flame a round and lowers the foe's Guard.
 - **Two softer bashes were tried**, with the other five changes in. When the free Press gives only 1 Flame: 83.9, 83.0, 83.8 and 84.0. When only a miss sets it off: 84.3, 82.1, 81.3 and 81.8.
 - **Tenets lost almost nothing.** Most foes Press before they Strike, so the attack that lands in full is usually the Press.
