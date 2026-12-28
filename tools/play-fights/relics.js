@@ -253,6 +253,11 @@ function tests({ X, mk, diff }) {
     const r = [await f('Heaven-Reaching Blow', 3, 3), await f('Heaven-Reaching Blow', 6, 6), await f('Some Other Blow', 3, 3)];
     return r[0].startsWith('4,needs 4 Flame') && r[1] === '4,14' && r[2] === '1,13' || r; // 6 or 3 from the wager, +4 damage, Declared +2, Battle Trance +2, and Tier 2 on the last
   };
+  T['Heaven-Reaching Blow hits any foe in sight, out to Long; other Signature Strikes need reach'] = async () => {
+    const f = async (sig, at, st) => { const c = mk({ disc: 'Belligerent Knight', F: 6, at }), u = c.u; u.sig = sig; u.sigGeneric = true; u.halo = 6; if (st) X.setStatus(u, st, 2, c.f); const a = X.action('Signature'), why = a.avail(u, c.f); if (why) return why; const h = c.f.HP, p = u.pos; c.hit(); await a.run(u, c.f, { wager: 6 }); return [h - c.f.HP, u.pos === p].join(); };
+    const H = 'Heaven-Reaching Blow', r = [await f(H, 0), await f(H, 1), await f(H, 3), await f(H, 4), await f(H, 2, 'Blinded'), await f('Some Other Blow', 1)];
+    return r.join('/') === '14,true/14,true/14,true/out of sight/out of sight/out of reach' || r;
+  };
   // ---- Holy Fist
   T['Oath of Service: +1 Defense and no pushes while at Close to it, or +2 with the talent'] = async () => {
     const f = (tal, post) => { const c = mk({ abil: ['Oath of Service'], ally: 1, turn: 'foe', tal: { 'Oath of Service': tal } }), d = p => { c.u.post = p; return c.X.defense(c.u, c.f); }, none = d(null), it = post(c); return [d(it) - none, !!X.gpushImmune(c.u)].join(); };

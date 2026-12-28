@@ -588,6 +588,7 @@
 
   var OWNSIG = Object.assign({}, SIGTEXT); // the ones play mode has rules for
   var SIGGUARD = { "Heaven-Reaching Blow": 1 }; // Signature Strikes played as written: they have to beat Guard, and add no damage of their own
+  var SIGSIGHT = { "Heaven-Reaching Blow": 1 }; // Signature Strikes that hit any foe in sight, which is out to Long
   function sigRuns(u) { return !!(u.sigGeneric || OWNSIG[u.sig]); }
   // whose Halo 3 power play mode runs for your own characters (the quick-start heroes' all run)
   var HALO3RUNS = { "The Boss": 1, "Duellist": 1, "The Hunter": 1, "Shadeside Knife": 1, "Wall of Throne": 1, "Juggernaut": 1, "Belligerent Knight": 1, "Halo-Bearer": 1, "Atru Mystic": 1, "Iron Monk": 1, "The Master": 1, "White Hand": 1, "Red Hand": 1, "Word-Smith": 1, "The Refined": 1 };
@@ -7890,7 +7891,7 @@
         if (u.sig === "Perfect Counter") return u.F >= 1 ? "" : "needs 1 Flame";
         if (u.sig === "That's Our Boss!") return first(foeTarget(t), lackeysOf(u).length ? "" : "the crew is gone");
         if (u.sig === "Nowhere Left") return first(foeTarget(t, true), petAt(u, t) ? "" : NOPET);
-        if (u.sigGeneric) return first(foeTarget(t), strikeSlot(), inReach(u, t) ? "" : "out of reach", gunEmpty(u, t) ? EMPTY : "", SIGGUARD[u.sig] ? wagerOk(u, t) : u.F >= 1 ? "" : "needs 1 Flame");
+        if (u.sigGeneric) return first(foeTarget(t), strikeSlot(), inReach(u, t) || SIGSIGHT[u.sig] && inReach(u, t, 3) ? "" : SIGSIGHT[u.sig] ? "out of sight" : "out of reach", gunEmpty(u, t) ? EMPTY : "", SIGGUARD[u.sig] ? wagerOk(u, t) : u.F >= 1 ? "" : "needs 1 Flame");
         return "";
       },
       run: async function (u, t, o) { await signature(u, t, o); } }
