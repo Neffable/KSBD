@@ -221,6 +221,7 @@ TUNE = dict(
     emblem3=False,             # Burning Emblem reaches Short and gives 1 vigor a turn from Tier III (before: True)
     wall_aura=True,            # Shield of the Law: the Wall and allies at Close get Armor of half the Wall's Tier, rounded up, and Burning Emblem adds 1 to it (before: False, Burning Emblem alone, 1 Armor for allies)
     gate='curse',              # Hold the Gate: foes at Close take a curse on attacks against anyone but its holder, talent B makes them pay an action to pass (before: 'pass', that was the main text)
+    judgment='tier',           # Judgment deals +Tier damage, and talent A is +1 boon (before: 'armor', it only ignores Armor and the damage is talent A)
     shield='press',            # Shield Wall comes with your Press (before: 'action', an action of its own)
     staff='half',              # Plant the Staff: you take half the damage, and talent A deals your Tier in damage to the foe (before: 'full', half damage was talent A)
     staff_when='all',          # policy: Plant the Staff for an ally below 80% HP while the Wall is above 40% ('hurt': below 50%; 'all': for anyone, while above 25%)
@@ -4286,7 +4287,8 @@ class Fight:
             return
         if u.has('Judgment') and t.guilty and 'Judgment' in u.loadout:
             use(u, 'Judgment')
-            self.strike(u, t, label='Judgment', ignore_armor=True, edge=u.T if u.has('Judgment A') or not TUNE['wall_kit'] else 0, declare=dec)
+            self.strike(u, t, label='Judgment', ignore_armor=True, edge=u.T if TUNE['judgment'] == 'tier' or u.has('Judgment A') or not TUNE['wall_kit'] else 0,
+                        boons=int(TUNE['judgment'] == 'tier' and u.has('Judgment A')), declare=dec)
             return
         if u.has('Twin Soul Form') and 'Twin Soul Form' in u.loadout:
             use(u, 'Twin Soul Form')

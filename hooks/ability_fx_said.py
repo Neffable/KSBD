@@ -1085,7 +1085,7 @@ TALENTS = {
         "Foes can't move past you at Close without spending an action": [P("gate", n=1)],
         "Foes can't move past you at Close at all": [P("gate", n=1)]},
     "Judgment": {
-        "It also adds your Tier to the damage": [rider("Judgment", dmg="T")],
+        "The Strike gets +1 boon": [P("boon", n=1, on="strike", only="Judgment")],
         "Allies get +1 boon against it until your next turn": [rider("Judgment", hexIn=[P("boonIn", n=1, **iff("!@me"))])],
         "The foe also loses all its Flame": [rider("Judgment", drain=99)]},
     "Oath of Service": {
