@@ -1916,7 +1916,7 @@ Ethan wants the Juggernaut to be about movement, pushing enemies and small areas
 | --- | --- | --- | --- | --- |
 | Before | 81.3% | 85.6% | 79.3% | 78.2% |
 | All four | 80.6% | 85.4% | 78.1% | 77.0% |
-| Belligerent Knight | 80.4% | 82.5% | 84.4% | 83.9% |
+| Belligerent Knight | 81.6% | 84.2% | 82.9% | 83.0% |
 | Wall of Throne | 83.5% | 83.6% | 82.1% | 81.7% |
 | The Boss | 82.6% | 84.8% | 78.3% | 78.6% |
 
@@ -1987,6 +1987,32 @@ To bring the Knight closer to the others alone, *Grit Teeth* goes from 1 Flame t
 | Alone, no trees | 85.9% | 83.8% |
 
 Making *Belligerent Oath* take an action as well would bring the Knight level with the Wall alone (82.5%), but it would leave them last of the four in a party (79.1%).
+
+### Open Wound replaces Belligerent Oath
+
+*Belligerent Oath* was close to the Duellist's *Challenge* and had little to do with bleeding. *Open Wound* takes its place (December 2026): the Knight starts [Bleeding](combat.md#bleeding) on purpose, and gains from it while it lasts. *Shrug It Off* changed at the same time, and now ends one status instead of all of them. 10,240 fights each, give or take 1 point:
+
+| The Knight with | In a party | In a party, no trees | Alone | Alone, no trees |
+| --- | --- | --- | --- | --- |
+| *Belligerent Oath* (before) | 80.4% | 79.3% | 84.4% | 83.9% |
+| *Open Wound*, never used | 79.7% | 78.7% | 84.0% | 84.0% |
+| *Open Wound* with only +1 boon | 77.8% | 77.5% | 81.3% | 81.7% |
+| +1 boon and +Tier damage | 79.7% | 79.9% | 83.9% | 84.4% |
+| +1 boon and +2 Guard (now) | 81.6% | 80.8% | 82.9% | 83.0% |
+
+- **The boon alone wasn't worth the HP.** Two actions and an interrupt cost 3 HP a round, so a Knight who never opened the wound won more. The Guard pays for it in a party. Alone, opening it still costs about a point.
+- ***Shrug It Off*** ending one status instead of all of them makes no difference anyone could notice (0.5 points or less).
+
+The four Iron Disciplines now, measured before Edge's damage went up (below), which lifts every party without trees by about 3 points:
+
+| | In a party | In a party, no trees | Alone | Alone, no trees |
+| --- | --- | --- | --- | --- |
+| Belligerent Knight | 81.6% | 80.8% | 82.9% | 83.0% |
+| Wall of Throne | 83.5% | 80.7% | 82.1% | 81.7% |
+| Juggernaut | 81.3% | 82.6% | 79.5% | 78.4% |
+| The Boss | 82.6% | 81.1% | 78.3% | 78.6% |
+
+`TUNE=wound_guard=0` plays the boon alone, `TUNE=wound_open=9` never opens the wound and `TUNE=shrug_one=False` ends every status.
 
 ### Edge hits harder than Iron
 
