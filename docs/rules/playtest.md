@@ -1592,7 +1592,7 @@ The Knight won 65%. Iron is the Path that takes the hits, so the strength it nee
 
 - **How often.** The Knight is bloodied on 74% of their turns, up from 61%.
 - ***Shrug It Off*** and anything else that happens when you *become* bloodied still waits for half HP. If the trance set it off, a Knight who starts a fight with their Halo active would never get it (73.1% in a party).
-- **Not tested:** martial trees built around being bloodied, such as *Exhausted Killer*.
+- **Your own abilities only.** That includes martial trees, such as *Exhausted Killer* (not tested here). Anything someone else has that works against a bloodied target, such as *Scent of Blood*, needs the Knight to be at half HP. The wins barely move: 80.1% to 80.4% in a party and 84.3% to 84.4% alone, against foes that use their moves.
 
 `TUNE=trance=damage` goes back.
 

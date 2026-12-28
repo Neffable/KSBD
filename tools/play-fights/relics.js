@@ -100,6 +100,17 @@ function tests({ X, mk, diff }) {
     out.push(await f(3) > await f(0));
     return '' + out === '3,2,false,true,0,false,false,2,0,true' || out;
   };
+  T['Battle Trance: for your own abilities, martial trees too, but nobody else\'s'] = async () => {
+    const K = 'Belligerent Knight', out = [], at = (halo, hp) => { const c = mk({ disc: K, abil: ['Exhausted Killer'] }); c.u.halo = halo; if (hp) c.u.HP = hp; return c; };
+    const dmg = c => sum(c.u, 'edge', 'strike', c.f), base = dmg(at(0));
+    // the foe has Excise the Weakness, then a bonus against bloodied targets
+    const foe = (c, how) => { const n = net(c.f, c.u, 'strike'); how(c.f); return net(c.f, c.u, 'strike') - n; };
+    const excise = f => { f.def.excise = true; }, vs = f => { f.def.fx = { vs: [{ if: 'bloodied', boon: 1 }] }; };
+    for (const [halo, hp] of [[0], [3], [0, 5]]) out.push([dmg(at(halo, hp)) - base, foe(at(halo, hp), excise), foe(at(halo, hp), vs)].join('/'));
+    // Scent of Blood, against someone in the trance
+    const c = mk({ abil: ['Scent of Blood'], ally: 1 }); c.b.disc = K; const hit = () => sum(c.u, 'hit', 'strike', c.b), h = hit(); c.b.halo = 3; out.push(hit() - h); c.b.HP = 5; out.push(hit() - h);
+    return '' + out === '0/0/0,2/0/0,2/1/1,0,1' || out;
+  };
   // ---- the Breath core traits and Halo actives. The bench gives the ally the same Discipline, so theirs is taken away
   const breath = (disc, o) => { const c = mk(Object.assign({ disc, ally: 1 }, o)); c.b.has = {}; c.b.disc = 'Test'; return c; };
   // ---- the Art core traits, Will riders and Halo actives
@@ -187,6 +198,16 @@ function tests({ X, mk, diff }) {
         "Take damage equal to your Tier, ignoring Armor. Then move up to one band toward a foe and Strike it for that much extra damage. Talent: Move up to two bands instead.",
         "Take damage equal to your Tier, ignoring Armor. Then move up to one band toward a foe and Strike it for that much extra damage. Talents: Move up to two bands instead; +1 boon on the Strike if you're bloodied.",
         'Every foe at Close gains Hatred of you. Talent: Roar reaches foes within Short.', 'Every foe at Close gains Hatred of you. Talent: Roar reaches foes within Short. Foes affected also have −1 Guard.', 'Every foe at Close gains Hatred of you. Foes affected also have −1 Guard.', "While bloodied, +1 to hit. Talent: You also get +1 Defense while bloodied.", 'Name a foe: until it falls, your Strikes against it get +2 damage, and your Strikes against other foes get −1 damage. The named foe is also Vulnerable to you while the oath lasts.', "When you become bloodied, end every status on yourself and gain vigor equal to your Tier. Talents: The vigor is twice your Tier; Those statuses can't be put on you again until the end of the next round. You can't be Dazed or Stunned while bloodied."]) || got;
+    } finally { if (was === undefined) delete localStorage[R]; else localStorage[R] = was; }
+  };
+  T['Battle Trance: every older wording a Knight was saved with gets the new one'] = async () => {
+    const K = window.KSBDPlay, R = 'ksbd-play-roster-v1', was = localStorage[R], rest = ' Anything that happens when you become bloodied still waits until you drop to half HP.', now = 'You count as bloodied for your own abilities.' + rest;
+    const old = ['+2 damage on your Strikes, but you take +1 damage from every hit.', '+2 damage on your Strikes.', 'You count as bloodied.' + rest, now], r = {};
+    old.forEach((halo3, i) => { r['old' + i] = { name: 'Old' + i, path: 'Iron', pathArmor: 1, disc: 'Belligerent Knight', tier: 2, Def: 8, HP: 16, armor: 0, guard: 3, edge: 1, form: '', abil: [], loadout: [], sig: 'Paid in Blood', sigSlot: 'Strike', sigText: '', halo3, plan: { actions: [] } }; });
+    localStorage[R] = JSON.stringify(r);
+    try {
+      K.setup({ party: { 'c:old0': 'ai' }, enc: 'bridge', ask: false, speed: 0, tier: 0 });
+      const got = old.map((_, i) => K.heroes['c:old' + i].halo3); return got.every(t => t === now) || got;
     } finally { if (was === undefined) delete localStorage[R]; else localStorage[R] = was; }
   };
   T['Shrug It Off: becoming bloodied ends every status, each time it happens'] = async () => {

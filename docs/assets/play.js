@@ -787,7 +787,7 @@
     // Plant the Staff: half damage was Talent A
     s = s.replace("Take a Strike meant for an ally at Close to you.", "Take a Strike meant for an ally at Close to you, at half damage.").replace("You take only half its damage", "The foe also takes your Tier in damage");
     return s.replace(/When a Strike damages you, gain 2 Flame\.( Gain 3 Flame instead, and 1 Halo\.)?|While you're bloodied, your Strikes get \+2 damage\.|While you're bloodied, your Strikes get \+Tier damage\./, "While you're bloodied, your Strikes get +Tier damage and you have +Tier Armor.")
-      .replace(/\+2 damage on your Strikes, but you take \+1 damage from every hit\.( \+3 damage instead\.)?|^\+2 damage on your Strikes\.$/, "You count as bloodied. Anything that happens when you become bloodied still waits until you drop to half HP.") // Battle Trance
+      .replace(/\+2 damage on your Strikes, but you take \+1 damage from every hit\.( \+3 damage instead\.)?|^\+2 damage on your Strikes\.$|You count as bloodied\. Anything that happens when you become bloodied still waits until you drop to half HP\./, "You count as bloodied for your own abilities. Anything that happens when you become bloodied still waits until you drop to half HP.") // Battle Trance
       .replace(" The hit still counts for Fed by Wounds, even if you reduce it to nothing.", "")
       .replace(/Strike any foe in sight, ignoring (Guard and )?Armor\.( If it defeats them, every foe of a lower Tier is Dazed\.)?/, "Strike a foe at Close for extra damage equal to the HP you've lost, up to three times your Tier. If it hits, the foe is Bleeding.") // Heaven-Reaching Blow, now Paid in Blood
       // Bloody Charge, both older versions
@@ -1638,8 +1638,8 @@
   function secret(u) { return !!(G && G.hide && !G.over && u && u.side === "foe" && u.read !== "stats" && u.read !== "all"); }
   function hid(u) { return secret(u) && !seesFoes(); }
   function seesFoes() { return !!UI.peek && !NET.guest || !!G.gm && (NET.on ? G.gm === NET.me : G.gm === NET.HOST); }
-  // counts as bloodied for whatever works "while bloodied": at half HP, or in the Belligerent Knight's Battle Trance (Halo active).
-  // What happens on becoming bloodied asks bloodied() alone
+  // counts as bloodied for u's own abilities, whatever tree they come from: at half HP, or in the Belligerent Knight's Battle Trance (Halo active).
+  // What happens on becoming bloodied asks bloodied() alone, and so does everything anyone else has that looks for a bloodied target
   function countsBloodied(u) { return bloodied(u) || battleTrance(u); }
   function hurt(u) { return u.kind === "mob" ? u.bodies <= u.startBodies / 2 : bloodied(u); }
   // how much of its health is left, and a foe's bar colour for it: amber starts where bloodied does
@@ -2252,7 +2252,7 @@
     if (kind === "strike" && a.headOn === t.id) { b++; why.push("Headlong"); if (!o.preview) a.headOn = null; }
     if (kind === "strike" && a.has && a.has["Read the Line"] && a.readOn && a.readOn[t.id]) { why.push(RTL); if (!o.preview) delete a.readOn[t.id]; }
     if (a.side === "foe" && swarmed(a)) { c += swarmed(a, "swarm2") ? 2 : 1; why.push("Swarm"); }
-    if (a.def && a.def.excise && countsBloodied(t)) { b++; why.push("Excise the Weakness"); }
+    if (a.def && a.def.excise && bloodied(t)) { b++; why.push("Excise the Weakness"); }
     if (o.boons) { b += o.boons; why.push(o.gen ? o.gen : "charge"); }
     if (o.curseX) { c += o.curseX; why.push(o.curseWhy || "interrupt"); }
     if (kind === "strike" && a.holdBack && gtag(a, "mercy")) { b++; why.push("Teacher's Bruise"); }
@@ -2506,7 +2506,7 @@
     var was = battleTrance(u), blood = countsBloodied(u);
     u.halo = Math.min(10, to);
     if (was || !battleTrance(u)) return;
-    log("pc", nm(u) + "'s Battle Trance starts: they count as bloodied.");
+    log("pc", nm(u) + "'s Battle Trance starts: they count as bloodied for their own abilities.");
     if (!blood && u.gp) getUpBloodied(u);
   }
   // a hero has just become bloodied. What it sets off happens once a fight, unless it says every time (again)
@@ -4427,7 +4427,7 @@
       a.guilty = true; log("pc", nm(a) + " raises a hand to " + nm(byId(a.atWard)) + " or someone under their protection: <b>Guilty</b>.");
     }
     // Fierce Horse Soul and Shivering Arrow: a hunter sees its Quarry do the same, and an archer a foe they've judged
-    if (a.side === "foe" && !a.guilty && (countsBloodied(t) || S(t, "Prone") || S(t, "Stunned") || S(t, "Immobile"))) {
+    if (a.side === "foe" && !a.guilty && (bloodied(t) || S(t, "Prone") || S(t, "Stunned") || S(t, "Immobile"))) {
       var hn = sideOf("pc").filter(function (p) { return p.quarry === a.id && hunts(p) && preySeen(p) || bowForm(p) && isJudged(p, a); })[0];
       if (hn) { a.guilty = true; log("pc", nm(hn) + " sees what " + nm(a) + " does to the helpless: <b>Guilty</b>."); }
     }
@@ -4817,7 +4817,7 @@
   // Poisoned Knife: once a round, and only used up if the poison takes
   function poisonOn(a, t, c) { setStatus(t, "Poisoned", 99, a); if (S(t, "Poisoned")) { onceUse(a, c); log("pc", nm(t) + " is Poisoned (" + esc(c.src) + ")."); } }
   // Poisoned Thirst: poison counts as blood
-  function bloodyTo(u, t) { return countsBloodied(t) || S(t, "Poisoned") && gtag(u, "poisonBlood"); }
+  function bloodyTo(u, t) { return bloodied(t) || S(t, "Poisoned") && gtag(u, "poisonBlood"); }
   var CUTTING = "The Art of Cutting", WALL = "Krayu Mat and Aguray Mat";
   function styleDmg(n, src, tr) { return { x: "edge", n: n, on: "strike", src: src, tr: tr, g: "s" }; }
   // the two that don't depend on the target: Crashing Wave's empty purse and Leisure Kicks' heels
@@ -6326,7 +6326,7 @@
   // the computer burns it on a crowd or something big, not when a Strike would do
   function aiBurns(u, t, name) {
     var near = enemies(u).filter(function (f) { return band(f, u) <= 1; });
-    if (name === "The Holy Plum Blossom") return G.round >= 2 && near.length > 0 && (near.length > 1 || sideOf(u.side).some(function (a) { return !a.crew && band(a, u) <= 1 && countsBloodied(a); }));
+    if (name === "The Holy Plum Blossom") return G.round >= 2 && near.length > 0 && (near.length > 1 || sideOf(u.side).some(function (a) { return !a.crew && band(a, u) <= 1 && bloodied(a); }));
     return near.length > 1 && (T().struck || u.F < Math.max(1, guardOf(t, u)));
   }
   // First Feather: the Wings are free, once a fight
@@ -8413,7 +8413,7 @@
       case "petStrike": return beastly(u, t);
       case "tExposedByMe": return !!t && S(t, "Exposed") && t.st.Exposed.src === u.id;
       case "aExposedByMe": return !!t && S(t, "Exposed");
-      case "allyBloodied": return allies(u).some(function (x) { return !x.crew && band(x, u) === 0 && countsBloodied(x); });
+      case "allyBloodied": return allies(u).some(function (x) { return !x.crew && band(x, u) === 0 && bloodied(x); });
       case "crowd": return foesAtClose(u).length >= (+arg || 2);
       case "noStrike": return G.turn && G.turn.u === u ? !G.turn.struck : !u.struckLast;
       case "noStrikeNow": return !!(G.turn && G.turn.u === u && !G.turn.struck);
@@ -11885,7 +11885,7 @@
   // whether a foe's bonus against some targets applies to this one
   function foeCond(c, a, t) {
     return c.split("|").some(function (s) {
-      if (s === "bloodied") return countsBloodied(t);
+      if (s === "bloodied") return bloodied(t);
       if (s === "ganged") return !!(G.roundAttacked && G.roundAttacked[t.id] && G.roundAttacked[t.id] !== a.id);
       if (s === "devil") return t.origin === "Devil";
       if (s === "peer") return t.T >= a.T;
@@ -12212,7 +12212,7 @@
   function foeSigReaches(f, t) {
     if (gunEmpty(f, t)) return false;
     var sg = f.def.sig.fx, canS = f.F >= Math.max(1, guardOf(t, f)) || S(t, "Exposed");
-    return f.F > 0 && (sg.strike.ignGuard || canS) && (sg.strike.fold || band(f, t) <= f.reach) && (sg.need !== "bloodied" || countsBloodied(t));
+    return f.F > 0 && (sg.strike.ignGuard || canS) && (sg.strike.fold || band(f, t) <= f.reach) && (sg.need !== "bloodied" || bloodied(t));
   }
   // whether a compendium foe's Signature would do anything now
   function foeSigUseful(f) {

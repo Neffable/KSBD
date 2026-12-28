@@ -91,7 +91,7 @@ class Moves:
     # --- attacks
     def foe_cond(self, c, a, t):
         for s in c.split('|'):
-            if s == 'bloodied' and t.bloodied() or s == 'hurt' and not t.mob and t.HP < t.maxHP or s == 'peer' and t.T >= a.T:
+            if s == 'bloodied' and t.half_hp() or s == 'hurt' and not t.mob and t.HP < t.maxHP or s == 'peer' and t.T >= a.T:
                 return True
             if s == 'ganged' and self.foe_went_for.get((self.round, id(t)), set()) - {id(a)}:
                 return True
@@ -329,7 +329,7 @@ class Moves:
             return 'act'
         sig = x.get('sig', {})
         if not struck and sig.get('strike') is not None and getattr(f, 'sig_ready', False) and not f.once['sig'] and f.F > 0 \
-                and (can or sig['strike'].get('ignGuard')) and (near or sig['strike'].get('fold')) and (sig.get('need') != 'bloodied' or t.bloodied()):
+                and (can or sig['strike'].get('ignGuard')) and (near or sig['strike'].get('fold')) and (sig.get('need') != 'bloodied' or t.half_hp()):
             self.foe_signature(f, t)
             return 'strike'
         kill = can and near and max(g, f.F) + f.Edge - t.armor() >= t.HP + t.vig
