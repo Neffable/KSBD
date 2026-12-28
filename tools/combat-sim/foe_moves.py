@@ -202,6 +202,7 @@ class Moves:
             else:
                 r, _ = self.attack_roll(f, p)
                 hit = r >= p.defense(f)
+                self.riposte(p, f)
             if hit and p.side == 'pc' and p.alive():
                 self.mark(f, p, st)
                 self.shove(f, p, push)
@@ -371,9 +372,11 @@ class Moves:
                 if m.get('dmg'):
                     self.damage(p, max(0, m['dmg'] - p.armor()), f)
                 self.shove(f, p, m.get('push', 0))
+                self.riposte(p, f)
             else:
                 self.L(f'    {f.name} uses a gambit ({m["n"]}) on {p.name}: {r}, miss.')
                 self.opening(p, f, 'gambit')
+                self.riposte(p, f)
 
     # --- Signatures and phases
     def sig_worth(self, f):

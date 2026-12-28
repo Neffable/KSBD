@@ -205,7 +205,9 @@ TUNE = dict(
     bind_when='pressed',       # policy: Bind the Blade only once they've Pressed and still can't Strike ('any': before the Press as well, which wastes the turn)
     counter_keep=0,            # Perfect Counter's wager is the player's choice: all of it (0), or keep this much Flame back
     counter_pull='',           # Perfect Counter doesn't draw anyone (before: 'must', the challenged foe has to attack the Duellist; 'avoid': every foe goes for someone else if it can)
-    riposte='free',            # Riposte answers only the challenged foe and takes no interrupt (before: 'old', an interrupt, any foe from Tier III; 'challenged': an interrupt, only the challenged foe)
+    challenge_dmg=1,           # Challenge: damage the Duellist's Strikes add against the challenged foe (before: 0)
+    counter_guard=True,        # Perfect Counter's answers ignore Guard (before: False)
+    riposte='always',          # Riposte: once a round, when the challenged foe attacks, hit or miss, it takes the Duellist's damage bonus, less its Armor and at least 1 (before: 'free', a Strike they pay for, only when it misses; 'old', an interrupt, any foe from Tier III; 'challenged': an interrupt, only the challenged foe)
     through_many_max=1,        # Through Many: how many other foes the cut goes on into (before, and with Talent A now: 2)
     through_many_dmg='bonus',  # and what each of them takes (tried: 'tier', 'half' the damage bonus, 'armor': the damage bonus less their Armor)
     through_many_cost=1,       # and the Flame it costs on top of the wager (before: 0)
@@ -2557,6 +2559,7 @@ class Fight(foe_moves.Moves):
             self.L(f'    {a.name} {verb(label, "Presses")} {t.name}: {r} vs {defend}, hit. Flame {a.F}' + (f'; Guard now {self.guard_vs(a, t)}' if not t.mob else '') + '.')
             if a.side == 'foe' and t.side == 'pc':
                 self.on_foe_hit(a, t)
+                self.riposte(t, a)
         else:
             self.add_flame(a, 1)
             self.L(f'    {a.name} {verb(label, "Presses")} {t.name}: {r} vs {defend}, miss. Flame {a.F}.')
@@ -2591,8 +2594,9 @@ class Fight(foe_moves.Moves):
         ult = ultimate(t)
         if TUNE['edge_review']:  # one wager, paid once, for every counter
             w = t.counter_wager
-            if a.alive() and band(t, a) <= t.reach and w >= 1 and (ult or w >= self.guard_vs(t, a) or a.mob):
-                self.strike(t, a, wager=w, single=False, no_clash=True, ignore_guard=ult, ignore_armor=ult,
+            free = ult or TUNE['counter_guard']
+            if a.alive() and band(t, a) <= t.reach and w >= 1 and (free or w >= self.guard_vs(t, a) or a.mob):
+                self.strike(t, a, wager=w, single=False, no_clash=True, ignore_guard=free, ignore_armor=ult,
                             label='Perfect Counter', declare=False)
             return
         if a.alive() and band(t, a) <= t.reach and t.F >= 1 and (ult or t.F >= self.guard_vs(t, a) or a.mob):
@@ -2631,11 +2635,22 @@ class Fight(foe_moves.Moves):
                 use(p, 'Opening')
                 self.L(f'      Opening: {p.name} gains 1 Flame.')
 
+    def riposte(self, t, a):
+        """Riposte, once a round: the challenged foe has attacked the Duellist, hit or miss, and is cut for it."""
+        if TUNE['riposte'] != 'always' or t.disc != 'Duellist' or t.halo < 3 or a is not getattr(t, 'challenged', None) \
+                or not a.alive() or not t.alive() or band(t, a) > t.reach or t.once['riposte_r'] == self.round:
+            return
+        t.once['riposte_r'] = self.round
+        use(t, 'Riposte (Halo)')
+        self.L(f'    {t.name} ripostes:')
+        self.damage(a, max(1, t.Edge - a.armor()), t)
+
     def on_missed(self, t, a, kind='strike'):
         self.opening(t, a, kind)
         parried = TUNE['edge_review'] and TUNE['duel'] in ('old', 'intent') and getattr(t, 'parrying', False)  # Parry and Riposte were one interrupt
         t.parrying = False
-        if t.disc == 'Duellist' and t.halo >= 3 and (a is getattr(t, 'challenged', None) or TUNE['riposte'] == 'old' and t.T >= 3) \
+        self.riposte(t, a)
+        if TUNE['riposte'] != 'always' and t.disc == 'Duellist' and t.halo >= 3 and (a is getattr(t, 'challenged', None) or TUNE['riposte'] == 'old' and t.T >= 3) \
                 and (parried or TUNE['riposte'] == 'free' or self.interrupt_free(t)) and t.once['riposte_r'] != self.round and a.alive() and band(t, a) <= t.reach \
                 and (t.F >= self.guard_vs(t, a) or a.mob) and t.F >= 1:
             t.once['riposte_r'] = self.round  # Riposte
@@ -2702,6 +2717,8 @@ class Fight(foe_moves.Moves):
             a.once['bar'] = 1
             boons += 1
             use(a, 'Blade at Rest')
+        if getattr(a, 'challenged', None) is t:
+            edge += int(TUNE['challenge_dmg'])
         a.first_cut_now = a.once['onecut_r'] != self.round and label not in EXTRA_STRIKES  # One Cut: hit or miss
         if label not in EXTRA_STRIKES:
             a.once['onecut_r'] = self.round
@@ -2784,6 +2801,7 @@ class Fight(foe_moves.Moves):
                     if t.exposed_to is a:
                         t.exposed_to = None
                 a.first_strike_done = True
+                self.riposte(t, a)
                 return None
         if t.side == 'pc':
             self.on_pc_attacked(a, t)
@@ -3210,6 +3228,7 @@ class Fight(foe_moves.Moves):
 
     def after_strike_hit(self, a, t, d, wager, crit, declare, label):
         if a.side == 'foe':
+            self.riposte(t, a)
             if getattr(a, 'contract', False) and t.side == 'pc' and a.alive():
                 a.contract = False  # Contract: it broke the term, so it's Exposed
                 self.status(a, 'Exposed', 2, src=getattr(a, 'term_by', None))

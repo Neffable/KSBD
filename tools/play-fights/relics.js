@@ -466,7 +466,7 @@ function tests({ X, mk, diff }) {
     const turn = c.G.turn; c.G.turn = c.X.newTurnCtx(c.f, 2);
     const h = u.HP, out = []; for (const w of [3, 2]) { const f0 = c.f.HP; c.hit(); await c.X.strike(c.f, u, w, {}); out.push(f0 - c.f.HP > 0); }
     const f1 = c.f.HP, F1 = c.f.F, before = u.F; c.hit(); await c.X.press(c.f, u); out.push(f1 > c.f.HP);
-    c.f.guard = 7; const f2 = c.f.HP; c.hit(); await c.X.strike(c.f, u, 2, {}); out.push(f2 === c.f.HP); c.f.guard = 3;
+    c.f.guard = 7; const f2 = c.f.HP; c.hit(); await c.X.strike(c.f, u, 2, {}); out.push(f2 > c.f.HP); c.f.guard = 3; // a wager under its Guard still answers
     const safe = u.HP === h; c.G.turn = turn; c.X.startTurn(u); const off = u.halo; c.hit(); await c.X.strike(c.f, u, 3, { noReact: true });
     const r = [why, paid, halo, out.join(), safe, off, u.HP < h].join('|');
     return r === '|4|6|true,true,true,true|true|0|true' || r;

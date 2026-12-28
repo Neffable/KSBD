@@ -582,7 +582,7 @@
     "That's Our Boss!": "With at least one lackey standing, the whole crew piles on one foe. It's Immobile and Exposed, and every Press against it this round gives double Flame.",
     "Pillar of Basalt": "Until your next turn, Strikes against you deal half damage, before Tenets. Each foe that Strikes you or an ally at Close to you takes your Tier in damage.",
     "Cut the Moment": "Take a full extra turn immediately after this one.",
-    "Perfect Counter": "Spend Flame as one wager. Until your next turn, every attack against you misses and is answered by a Strike with that whole wager.",
+    "Perfect Counter": "Spend Flame as one wager. Until your next turn, every attack against you misses and is answered by a Strike with that whole wager. These Strikes ignore Guard.",
     "Sun Among Us": "Every foe within Short takes twice your Tier in damage and is Blinded.",
     "Nowhere Left": "Until the end of your next turn, one foe at Close to your beast is Immobile and can't use interrupts."
   };
@@ -885,6 +885,9 @@
     "Judgment": [["that ignores Armor and deals +Tier damage", "that deals +Tier damage"]],
     "Oath of Service": [["name another person, a place, or a thing you aren't carrying", "name a place you've sworn to hold"], ["A foe that attacks it becomes Guilty wherever you are", "A foe that comes to Close to it becomes Guilty"]]
   };
+  // Riposte as a Duellist's saved character has it, and as it is now (28 December 2026)
+  var OLD_RIPOSTE = "Once a round, when your challenged foe misses you, Strike it (no interrupt used)",
+    RIPOSTE = "Once a round, when your challenged foe attacks you from within your reach, hit or miss, it takes damage equal to your damage bonus, minus its Armor (at least 1). You don't roll, and it costs no Flame and no interrupt";
   function talentNow(n, text) {
     var o = OLD_TALENTS[n], now = o && o[o.length - 1];
     if (o && text.indexOf(now) < 0) text = o.slice(0, -1).reduce(function (s, old) { return s.replace(old, now); }, text);
@@ -907,7 +910,7 @@
       Def: c.Def, HP: c.HP, armor: Math.max(0, (c.armor || 0) - thick), guard: c.guard + late, edge: c.edge, hit: c.hit || 0, F: c.F || 0, halo: c.halo || 0,
       vigmax: c.vigmax || 0, reach: c.reach || 0, will: !!c.will, feintCost: c.feintCost || 2, pierce: c.pierce || 0, smashing: !!c.smashing,
       gear: c.gear || "", form: c.form || "", clan: CLANS.indexOf(c.clan) >= 0 ? c.clan : "", formText: c.formText || "", formMore: moreOf(c), abil: (c.abil || []).map(abNamed), loadout: (c.loadout || []).map(abNamed),
-      halo3: c.halo3 || "", sig: sigNamed(c.sig), sigText: c.sigText || "", atags: (c.atags || []).slice(), sigGeneric: generic && c.sigSlot === "Strike",
+      halo3: (c.halo3 || "").replace(OLD_RIPOSTE, RIPOSTE), sig: sigNamed(c.sig), sigText: c.sigText || "", atags: (c.atags || []).slice(), sigGeneric: generic && c.sigSlot === "Strike",
       alts: altForms(c).map(fix), none: fix(noneOf(c)), forms: (c.forms || []).slice(), debtMax: c.debtMax || 0, conv: majorConv(c), convText: c.conv || "", plan: c.plan || null, custom: true, saved: c.saved,
       relic: c.relic || "", resonant: !!c.resonant, noKit: !!c.noKit, acts: dots(c.acts), attrs: dots(c.attrs), specs: (Array.isArray(c.specs) ? c.specs : []).slice(0, 12).map(String),
       // what play-items.js needs to change their gear and their XP
@@ -2695,9 +2698,9 @@
     log("pc", nm(t) + " " + p[1] + ": +1 Flame (" + p[2] + ").");
   }
   // a's attack has missed somebody: every Edge hero who can see a gains from it. Blinded, you see no further than Close
-  // t is who it missed: a Duellist it was Challenged by may Riposte (duelDue)
+  // t is who it missed
   function opening(a, t) {
-    if (t && challenged(t, a)) (G.rips = G.rips || []).push({ by: t.id, id: a.id });
+    if (t) dueled(a, t);
     G.units.forEach(function (p) { if (!p.down && !p.vanishTill && (!S(p, "Blinded") || band(p, a) === 0)) pathFlame(p, a, "miss"); });
   }
 
@@ -4645,7 +4648,7 @@
       if (cc) { o.noClash = true; onceUse(a, cc); log("pc", nm(t) + " never saw that blade: it can't clash (" + esc(cc.src) + ")."); }
     }
     var rx = await reactions(a, t, "strike", o);
-    if (rx.clashDone) { noteAttack(a, t, "strike"); a.roundFlags.struck = true; bloodSpent(a, w); return { hit: true }; }
+    if (rx.clashDone) { noteAttack(a, t, "strike"); dueled(a, t); a.roundFlags.struck = true; bloodSpent(a, w); return { hit: true }; }
     t = rx.t;
     a.keepHid = !!o.stay && S(a, "Concealed");
     // treating a foe as unaware of you, or any other Guard you ignore only so often
@@ -5009,7 +5012,7 @@
     if (a.drawN) dropDraw(a, "lets the arrow go for " + esc(label));
     a.F = Math.max(0, a.F - cost);
     if (cost > 0) gainHalo(a);
-    if (rootedMountain(t) && a.side !== t.side) { noteAttack(a, t, "gambit"); log("pc", nm(t) + " doesn't so much as sway: " + esc(label) + " fails (Rooted Mountain)."); return { hit: false }; }
+    if (rootedMountain(t) && a.side !== t.side) { noteAttack(a, t, "gambit"); dueled(a, t); log("pc", nm(t) + " doesn't so much as sway: " + esc(label) + " fails (Rooted Mountain)."); return { hit: false }; }
     if (G.turn && G.turn.u === a && G.turn.bloodF) { if (gtag(a, "bloodAny")) bloodSpent(a, cost); else G.turn.bloodF = 0; }
     if (a.autoGambit) {
       a.autoGambit = false;
@@ -6999,6 +7002,7 @@
   }
   // every attack a beast makes. One attack on several foes is one swing, and misses only if it hits nobody
   function swung(a, t, hit, o) {
+    dueled(a, t);
     if (!a.beast) return;
     var l = a.swings = a.swings || [], x = l[l.length - 1];
     if (!x || !(o && o.noPay && (o.area || o.second))) l.push(x = { hit: false, at: [], savage: savage(a) });
@@ -8146,7 +8150,7 @@
     // the status Still Mind's mastery was chosen for: the creator writes it after the mastery's text
     u.mind = gtag(u, "mindPick") ? (/this mastery \((\w+)\)/.exec(texts["Still Mind"]) || [0, "Dazed"])[1] : "";
     if (h.custom) clanSetup(u);
-    if (duels(h)) u.gp.push({ x: "def", n: 1, if: ["tDuel"], src: "Challenge", tr: "Challenge", g: "d" });
+    if (duels(h)) u.gp.push({ x: "def", n: 1, if: ["tDuel"], src: "Challenge", tr: "Challenge", g: "d" }, { x: "dmg", n: 1, on: "strike", if: ["tDuel"], src: "Challenge", tr: "Challenge", g: "d" });
     // "works twice a fight", on an interrupt
     u.gints.forEach(function (c) { (u.riders[c.src] || []).forEach(function (r) { if (r.uses) c.times = r.uses; }); });
     if (gtag(u, "alsoBladed") && u.atags.indexOf("Unarmed") >= 0 && u.atags.indexOf("Bladed") < 0) u.atags.push("Bladed"); // Sword Hand
@@ -10930,19 +10934,18 @@
     if (u.sigDrop && !u.sigDrop.after) dropHalo(u);
   }
   // Perfect Counter: an attack on someone who has it up misses, and they Strike back with the wager
-  // they already paid, when the attacker is in reach and the wager meets its Guard
+  // they already paid, when the attacker is in reach. It ignores Guard
   function countering(t, a) { return t.counterW > 0 && alive(t) && !t.down && a.side !== t.side; }
   async function perfectCounter(t, a) {
     log("pc", nm(a) + "'s attack on " + nm(t) + " misses (Perfect Counter).");
     if (!alive(a) || G.over) return;
     if (!counterReach(t, a)) log("info", nm(a) + " is out of reach of the answer.");
-    else if (t.counterW < minWager(t, a)) log("info", "A wager of " + t.counterW + " doesn't meet " + nm(a) + "'s Guard, so there's no answer.");
-    else await strike(t, a, t.counterW, { label: "Perfect Counter", noPay: true, unpaid: true, noReact: true, noClash: true });
+    else await strike(t, a, t.counterW, { label: "Perfect Counter", ignoreGuard: true, noPay: true, unpaid: true, noReact: true, noClash: true });
   }
 
   // ------------------------------------------------------------ the Duellist's Challenge
   // u.duel: the ids of the foes they have Challenged, one or (Next Challenger, mastered) two. The +1 Defense
-  // is a passive like any other, put in by genSetup() with the condition "tDuel"
+  // and +1 damage are passives like any other, put in by genSetup() with the condition "tDuel"
   function duels(h) { return !!h.custom && h.disc === "Duellist"; }
   function challenged(u, t) { return !!t && (u.duel || []).indexOf(t.id) >= 0; }
   function duelBy(f) { return f.side === "foe" ? G.units.filter(function (u) { return alive(u) && challenged(u, f); })[0] : null; }
@@ -10954,23 +10957,23 @@
     render();
     return askModal(u, title, body, foes.map(function (f) { return { label: f.name, text: bandName(span(u, f)) + " from " + u.name + ", Guard " + guardOf(f, u) + (f.kind === "mob" ? ", " + f.bodies + " bodies" : ""), v: f }; }), foes.length > 4 ? "kp-mgrid" : "");
   }
-  function nameDuel(u, f, why) { (u.duel = u.duel || []).push(f.id); log("pc", nm(u) + " Challenges " + nm(f) + ": +1 Defense against it (" + why + ")."); }
+  function nameDuel(u, f, why) { (u.duel = u.duel || []).push(f.id); log("pc", nm(u) + " Challenges " + nm(f) + ": +1 Defense and +1 damage against it (" + why + ")."); }
   async function duelStart(u, me, tok) {
     var n = gtag(u, "duelTwo") ? 2 : 1;
     u.duel = [];
     for (var i = 0; i < n; i++) {
-      var f = await duelPick(u, "Challenge", "Who does " + nm(u) + " Challenge" + (i ? " as well" : "") + "? You get +1 Defense against that foe, and from Halo 3 you can Riposte when it misses you.");
+      var f = await duelPick(u, "Challenge", "Who does " + nm(u) + " Challenge" + (i ? " as well" : "") + "? You get +1 Defense and +1 damage against that foe, and from Halo 3 you Riposte when it attacks you.");
       if (G.token !== tok || !f) return;
       nameDuel(u, f, i ? "Next Challenger" : "Challenge");
     }
   }
-  // What's owed once an attack or an action is done: a Wall of Throne's Hold the Gate, a Duellist's Riposte to a miss, then
+  // What's owed once an attack or an action is done: a Wall of Throne's Hold the Gate, a Duellist's Riposte, then
   // a new Challenge for each challenged foe that's out of the fight (Next Challenger)
   async function duelDue() {
     if (!G) return;
     var tok = G.token;
     while (G.gates && G.gates.length && !G.over) { var gt = G.gates.shift(); await gateStrike(byId(gt.id), gt.at); if (G.token !== tok) return; }
-    while (G.rips && G.rips.length && !G.over) { var q = G.rips.shift(); await riposte(byId(q.by), byId(q.id)); if (G.token !== tok) return; }
+    while (G.rips && G.rips.length && !G.over) { var q = G.rips.shift(); riposte(byId(q.by), byId(q.id)); }
     var ds = G.units.filter(function (u) { return (u.duel || []).some(function (id) { return !alive(byId(id)); }); });
     for (var i = 0; i < ds.length; i++) {
       var u = ds[i], fell = u.duel.filter(function (id) { return !alive(byId(id)); });
@@ -10985,20 +10988,16 @@
       }
     }
   }
-  // Riposte: once a round, from Halo 3, a Strike at a challenged foe that has missed. It takes no interrupt
-  async function riposte(u, f) {
+  // Riposte: once a round, from Halo 3, a challenged foe that attacks them, hit or miss, takes their damage bonus.
+  // dueled() notes the attack and duelDue() pays it out once the attack is over. It's no Strike, so nothing is asked
+  function dueled(a, t) { if (challenged(t, a)) (G.rips = G.rips || []).push({ by: t.id, id: a.id }); }
+  function riposte(u, f) {
     if (!alive(u) || !alive(f) || u.vanishTill || f.vanishTill || !haloLit(u, 3) || !challenged(u, f) || !u.roundFlags || u.roundFlags.riposte) return;
-    var lo = minWager(u, f), top = u.F - farCost(u, f), w;
     if (!counterReach(u, f)) { log("info", nm(f) + " is out of reach of " + nm(u) + "'s Riposte."); return; }
-    if (top < lo) { log("info", nm(u) + " doesn't have the Flame to Riposte (" + nm(f) + "'s Guard is " + guardOf(f, u) + ")."); return; }
-    w = aiFlame(u, f, top);
-    if (u.ctrl === "me" && asks()) {
-      render();
-      w = await askModal(u, "Riposte", nm(f) + " misses " + nm(u) + ". Strike it now? This is once a round and doesn't use your interrupt. " + wagerIntro(u, f, lo, top, ""), wagerChoices(u, f, lo, top).concat([{ label: "Let it go", text: "Save it for another miss this round", v: 0 }]));
-    }
-    if (!w || !alive(u) || !alive(f) || G.over) return;
+    var arm = armorOf(f), n = Math.max(1, u.edge - arm);
     u.roundFlags.riposte = 1;
-    await strike(u, f, w, { label: "Riposte" });
+    log("pc", nm(u) + " Ripostes: " + nm(f) + " pays for that attack.");
+    damage(f, n, u, { math: [bonusMath(u), arm && !secret(f) ? "Armor −" + arm : "", "= " + n + " damage"].filter(Boolean) });
   }
   function duelStuck(u) { return !!canMove(u, false, true) || S(u, "Prone") || S(u, "Stunned"); }
   // Next Challenger, Talent A: a band toward the new foe. Not a Withdraw, and Difficult ground doesn't slow it
@@ -11695,6 +11694,7 @@
     hit.forEach(function (x) {
       var r = rollAttack(f, x, "strike", { move: "fire" });
       log("roll", "Fire on " + nm(x) + ": " + r.txt + " — " + (r.hit ? "hit" : "miss") + ".");
+      dueled(f, x);
       if (r.hit) hurtBy(f, x, showFlame(f, bl), areaArmor(x), f, { area: true });
       else opening(f, x);
     });
@@ -11760,6 +11760,7 @@
       if (!alive(x)) return;
       var r = rollAttack(f, x, "strike", { move: "fire" });
       log("roll", "The fire catches " + nm(x) + ": " + r.txt + " — " + (r.hit ? "hit" : "miss") + ".");
+      dueled(f, x);
       if (r.hit) hurtBy(f, x, showFlame(f, bl), areaArmor(x), f, { area: true });
       else opening(f, x);
     });
@@ -11778,6 +11779,7 @@
     for (var i = 0; i < there.length; i++) {
       var x = there[i], r = rollAttack(f, x, "strike", { move: "fire" });
       log("roll", "Black flame on " + nm(x) + ": " + r.txt + " — " + (r.hit ? "hit" : "miss") + ".");
+      dueled(f, x);
       if (r.hit) hurtBy(f, x, showFlame(f, bl), areaArmor(x), f, { area: true });
       else opening(f, x);
     }
@@ -11948,6 +11950,7 @@
       if (!alive(x) || !alive(f)) return;
       var r = rollAttack(f, x, sp.dmg ? "strike" : "gambit", { move: label });
       log("roll", esc(label) + " on " + nm(x) + ": " + r.txt + " — " + (r.hit ? "hit" : "miss") + ".");
+      dueled(f, x);
       if (!r.hit) { opening(f, x); return; }
       hits++;
       if (sp.slayBelow && x.T < sp.slayBelow && x.side !== f.side) { log("foe", "The word is too big for " + nm(x) + "."); damage(x, x.kind === "mob" ? x.thr * x.bodies : x.HP + (x.vig || 0), f, { area: true }); }
@@ -13122,7 +13125,7 @@
     if (swornAt(u)) out.push(stChip(u, "Oath", STATUS.Oath));
     if (duelBy(u)) out.push(stChip(u, "Challenged", STATUS.Challenged));
     if (readerOf(u)) out.push(stChip(u, "Read the Line", STATUS["Read the Line"] + "; lasts " + stWhen(u, "Read the Line")));
-    if (u.counterW) out.push('<span class="kp-st kp-st-road" title="Perfect Counter: until their next turn, every attack against them misses and is answered by a Strike with ' + u.counterW + ' Flame">Perfect Counter ' + u.counterW + "</span>");
+    if (u.counterW) out.push('<span class="kp-st kp-st-road" title="Perfect Counter: until their next turn, every attack against them misses and is answered by a Strike with ' + u.counterW + ' Flame, ignoring Guard">Perfect Counter ' + u.counterW + "</span>");
     if (hid(u) && hurt(u)) out.push('<span class="kp-st kp-st-blood" title="At half its HP or less">Bloodied</span>');
     var lf = u.line && byId(u.line.id);
     if (lf && alive(lf)) out.push('<span class="kp-st kp-st-road" title="The Line: your next Bladed Strike against ' + esc(lf.name) + ' deals +' + u.line.n + ' damage. Pressing someone else starts it over">The Line ' + u.line.n + "</span>");
@@ -13139,7 +13142,7 @@
     Disarmed: "No weapon until it spends an action to get it back: −2 damage, it only reaches Close, and it can't use attacks that need the weapon",
     Weakened: "Its Strikes deal half damage", Quarry: "Someone's marked prey. They chase it down and store breath for it (Fierce Horse Soul)",
     Oath: "Named in a Belligerent Oath: the one who swore it deals more damage to it, and less to anyone else, until it falls",
-    Challenged: "A Duellist has Challenged it: they get +1 Defense against it, and from Halo 3 they can Riposte once a round when it misses them",
+    Challenged: "A Duellist has Challenged it: they get +1 Defense and +1 damage against it, and from Halo 3 they Riposte once a round when it attacks them",
     "Read the Line": "Pressed by someone who reads the line: their next Strike against it gets +2 to hit",
     "Nowhere Left": "Cornered by the one who hunts it: it can't use interrupts",
     Marked: "Named as Marked: the marker's abilities against it apply"
