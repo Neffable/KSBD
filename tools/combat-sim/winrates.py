@@ -50,7 +50,13 @@ if 'through_many' not in ENV:
 LIVE = dict(table.TUNE)
 
 # {setting: (its Path, or 'all' for a rule everyone shares; its value before)}, for changes since the copy was saved
-SINCE_SAVED = {}
+SINCE_SAVED = {
+    'wall': ('Iron', 'ally'), 'staff_cost': ('Iron', 1), 'shield_self': ('Iron', 2),
+    'halo': ('Breath', 'ally'), 'wash_self': ('Breath', 0), 'wash_cost': ('Breath', 2), 'sun_dmg': ('Breath', 0), 'shelter_cost': ('Breath', 1),
+    'atru': ('Breath', 'ally'), 'martyr_cost': ('Breath', 0), 'martyr_halo': ('Breath', 'wager'), 'bless_cost': ('Breath', 1), 'bless_boon': ('Breath', True),
+    'master': ('Breath', 'ally'), 'lesson_self': ('Breath', 0), 'swat_cost': ('Breath', 1),
+    'white': ('Art', 'ally'), 'haste_cost': ('Art', 3), 'harry': ('Edge', 'ally'),
+}
 
 # What the fights play of each Discipline: {ability: talents and mastery (M) that do something}. Everything
 # else on the Discipline's list is a gap. An ability marked '-' is played but comes up in fewer than one
@@ -68,10 +74,10 @@ PLAYS = {
     'Shadeside Knife': {'Backstab': 'AM', 'Poisoned Knife': 'A', 'Slip Away': 'AB', 'Mark the Throat': 'M', 'Many Knives': 'M', 'Smoke Bomb': '-'},
     'Duellist': {'Parry': 'ABM', 'Next Challenger': 'A', 'Lunge': 'ABM', 'Bind the Blade': 'ABM', 'Feint Master': 'ABM'},
     'Iron Monk': {'Bottle to the Head': '', 'Iron Body': 'A', 'Mockery': '', 'Drunken Stagger': 'A', 'Humble': '', 'Hundred Fists': '', 'Raining Wine': 'ABM'},
-    'Halo-Bearer': {'Burn Bright': 'AM', 'Shelter in Light': 'A', 'Vigor Wash': 'ABM', 'Flame Lance': '', 'Rekindle': '', 'Blaze of Glory': ''},
-    'Atru Mystic': {'Curse': '-B', 'Contradiction': 'AM', 'Litany': 'AB', 'Martyrdom': 'A', 'Hold Both': '', 'Blessing': 'AB', 'Sanctuary': 'A'},
-    'The Master': {'Swat Flies': 'BM', 'Lesson by Pain': 'B', 'Impatient': 'B', 'Second Student': '', 'Deep Root': 'A', 'Dragon Swallows the Mountain': '-'},
-    'White Hand': {'Blink Strike': '', 'Haste': 'AB', 'Fold Away': 'BM', 'Slow Time': 'B', 'Space Cut': '', 'Pocket of Now': '-'},
+    'Halo-Bearer': {'Burn Bright': 'AM', 'Shelter in Light': 'A', 'Vigor Wash': 'ABM', 'Flame Lance': '', 'Rekindle': 'ABM', 'Blaze of Glory': 'ABM'},
+    'Atru Mystic': {'Curse': '-B', 'Contradiction': 'AM', 'Litany': 'AB', 'Martyrdom': 'ABM', 'Hold Both': '', 'Blessing': 'ABM', 'Sanctuary': 'A'},
+    'The Master': {'Swat Flies': 'BM', 'Lesson by Pain': 'AB', 'Impatient': 'B', 'Second Student': 'ABM', 'Deep Root': 'A', 'Dragon Swallows the Mountain': '-'},
+    'White Hand': {'Blink Strike': '', 'Haste': 'BM', 'Fold Away': 'BM', 'Slow Time': 'B', 'Space Cut': '', 'Pocket of Now': '-'},
     'Word-Smith': {'BURN': 'B', 'Echo': '-A', 'Command Presence': '', 'BREAK': 'A', 'Shout Down': '-'},
     'Red Hand': {'Stone Fist': 'AM', 'Shape Weapon': '', 'Paper Soldiers': 'A', 'Melt Armour': '-B', 'Turn to Salt': 'A'},
     'The Refined': {'Lovely Lie': 'AM', 'Whisper Doubt': 'A', 'Bend the Mind': 'A', 'Double': 'A', 'Pact': 'B', 'Contract': 'B'},
@@ -80,7 +86,7 @@ PLAYS = {
 # abilities the fights count under another name, and always-on ones they don't count
 COUNTED_AS = {'Next Challenger': 'Challenge (new)', 'Feint Master': 'Feint', 'Double': 'Double (summon)',
               'Trap': 'Trap (sprung)', 'Deadly Trap': 'Deadly Trap (hits)'}
-UNCOUNTED = {'Edge Sense', 'Poisoned Knife', 'Mark the Throat', 'Iron Hide', 'Oath of Service', 'Swarm', 'Turf', 'Iron Body', 'Burn Bright', 'Rekindle',
+UNCOUNTED = {'Edge Sense', 'Poisoned Knife', 'Mark the Throat', 'Iron Hide', 'Oath of Service', 'Swarm', 'Turf', 'Iron Body', 'Burn Bright',
              'Blaze of Glory', 'Second Student', 'Impatient', 'Deep Root', 'Shape Weapon', 'Command Presence', 'Humble'}
 
 

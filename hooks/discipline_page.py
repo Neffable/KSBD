@@ -29,7 +29,7 @@ SOURCE = "rules/disciplines.md"
 ALWAYS, START = "Always on", "From the start"
 # Traits with no turn slot after their name that you still have, choose or use,
 # so "Always on" would be wrong. A trait with a slot gets START by itself.
-FROM_START = {"The Crew", "Challenge", "Your Beast", "Kindle", "Anything Is a Weapon", "Student", "Lineage"}
+FROM_START = {"The Crew", "Challenge", "Your Beast", "Anything Is a Weapon", "Student", "Lineage"}
 
 PLAYS = re.compile(r"^\*\*Plays like:\*\* (.+)\n\n\*\*(.+?)\*\* \((.+?)\): (.+?)(?: \*([^*]+)\*)?$", re.M)
 BULLETS = re.compile(r"^- .+(?:\n- .+)*", re.M)
