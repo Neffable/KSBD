@@ -18,6 +18,9 @@ Simplifications (also listed on the playtest page):
 - Range bands are one line: each creature has a band number, and two creatures
   are at Close when they share a band. A melee scrum puts most of a fight at
   one band, which is how most table fights end up anyway.
+- RULES['foe_text'] and RULES['foe_range'] are off, so foes have only their
+  numbers: no moves, reach or movement. The rest of this list says what they do
+  with them on (playtest.md, "Foes that use their moves").
 - Foe moves are read from the compendium text by keyword (Poisoned on a Strike,
   reach, Wave or Burst Signatures, phase changes, gambits) and played by a
   simple GM: press, then strike once Flame covers Guard; targets are picked at
