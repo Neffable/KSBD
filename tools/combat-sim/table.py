@@ -233,6 +233,7 @@ TUNE = dict(
     blood_a='defense',         # Blood for Blood's talent A: +1 Defense while bloodied (before: 'guard', +1 Guard)
     heaven='armor',            # Heaven-Reaching Blow ignores Armor only (before: 'both', Guard as well)
     fed_armor=True,            # Fed by Wounds: +Tier Armor while bloodied as well (before: False)
+    trance='bloodied',         # Battle Trance: the Knight counts as 'bloodied' while Halo is active, but only becomes bloodied (Shrug It Off) at half HP (before: 'damage', +2 on Strikes)
     trance_taken=0,            # damage Battle Trance adds to every hit you take (before: 1)
     grit_cost=1,               # Flame Grit Teeth costs, 1 less with talent A (before: 2)
     knight_free=True,          # Roar and Belligerent Oath are Free (before: False, an action each)
@@ -319,7 +320,7 @@ def fpt(T):
 
 
 if TUNE['knight'] == 'flame':  # the rules before any of it changed
-    TUNE.update(knight_kit=False, fury_cost=0, heaven='both')
+    TUNE.update(knight_kit=False, fury_cost=0, heaven='both', trance='damage')
 
 
 class Log:
@@ -451,8 +452,12 @@ class U:
             return self.bodies > 0 and not self.down
         return self.HP > 0 and not self.down
 
-    def bloodied(self):
+    def half_hp(self):
         return not self.mob and self.HP <= self.maxHP // 2
+
+    def bloodied(self):
+        """At half HP, or a Belligerent Knight in a Battle Trance, who counts as bloodied."""
+        return self.half_hp() or TUNE['trance'] == 'bloodied' and self.disc == 'Belligerent Knight' and self.halo >= 3
 
     def S(self, s):
         return self.st.get(s, 0) > 0
@@ -1487,6 +1492,8 @@ class Fight:
             u.once['burn_r'] = self.round  # once a round for each ally
             n += 1
         u.halo = min(10, u.halo + n)
+        if TUNE['trance'] == 'bloodied' and u.has('Blood for Blood B') and u.bloodied():
+            u.st.pop('Prone', None)
         self.metrics['halo_peak'][u.name] = max(self.metrics['halo_peak'].get(u.name, 0), u.halo)
         if u.side == 'foe' and u.halo >= 6 and u.ftags.get('signature') and not u.once['sig']:
             u.sig_ready = True  # a foe's Signature comes ready at body-flame (or when bloodied)
@@ -1568,7 +1575,7 @@ class Fight:
             d -= s
             if s:
                 self.L(f'      {s} soaked by vigor.')
-        was_bloodied = t.bloodied()
+        was_bloodied, was_half = t.bloodied(), t.half_hp()
         t.HP -= d
         if t.has('Blood for Blood B') and t.bloodied() and TUNE['knight'] == 'bloodied':
             t.st.pop('Prone', None)
@@ -1600,7 +1607,7 @@ class Fight:
                 return d
         if t.side == 'foe' and not was_bloodied and t.bloodied():
             self.on_bloodied(t)
-        if TUNE['knight_kit'] and t.has('Shrug It Off') and not was_bloodied and t.bloodied():
+        if TUNE['knight_kit'] and t.has('Shrug It Off') and not was_half and t.half_hp():
             bad = [k for k in BAD if t.S(k)]
             for k in bad:
                 t.st.pop(k)
@@ -3012,7 +3019,8 @@ class Fight:
         if a.has('Part Flesh'):
             pen += 1
         if a.disc == 'Belligerent Knight' and a.halo >= 3:
-            d += 3 if a.T >= 3 and TUNE['knight'] == 'flame' else 2
+            if TUNE['trance'] == 'damage':
+                d += 3 if a.T >= 3 and TUNE['knight'] == 'flame' else 2
             if TUNE['knight'] == 'flame' and TUNE['iron_review'] and a.T >= 3 and getattr(a, 'wounds', 0):
                 d += 1
             notes.append('Battle Trance')
@@ -3913,7 +3921,7 @@ class Fight:
             return False
         fs = [f for f in self.enemies(u) if band(u, f) <= (1 if u.has('Roar B') else 0) and not f.S('Hatred')]
         big = sum(2 if f.kind in ('elite', 'Legend') else 1 for f in fs)
-        if not fs or w == 'spare' and not struck or w in ('two', 'full') and big < 2 or w == 'full' and u.bloodied():
+        if not fs or w == 'spare' and not struck or w in ('two', 'full') and big < 2 or w == 'full' and u.half_hp():
             return False
         u.once[('roar', self.turn_id)] = 1
         u.F -= cost
@@ -5739,7 +5747,7 @@ class Fight:
         f.st.pop('Concealed', None) if band(f, t) <= f.reach + 1 else None
         if TUNE['tenets'] == 'law' and any(w.has('Tenets') for w in self.pcs if w.alive()) and not f.guilty:
             # the Wall's tenets: the GM rules the foe guilty once it attacks someone weaker or helpless
-            if t.disc != 'Wall of Throne' and (t.bloodied() or t.S('Stunned') or t.S('Prone') or self.rng.random() < 0.3):
+            if t.disc != 'Wall of Throne' and (t.half_hp() or t.S('Stunned') or t.S('Prone') or self.rng.random() < 0.3):
                 f.guilty = True
                 self.L(f'    {f.name} breaks one of Ithiel\'s tenets: Guilty.')
         # signature

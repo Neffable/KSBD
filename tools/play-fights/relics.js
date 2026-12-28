@@ -82,11 +82,23 @@ function tests({ X, mk, diff }) {
     const K = 'Belligerent Knight', r = [await f(K, 5) - await f(K), await f(K, 5, 4) - await f(K, 0, 4), await f('Test', 5) - await f('Test'), await hurt(K) === await hurt('Test')];
     return '' + r === '2,4,0,true' || r;
   };
-  T['Fed by Wounds: +Tier Armor while bloodied; Battle Trance: +2 damage at Halo 3'] = async () => {
+  T['Fed by Wounds: +Tier Armor while bloodied; Battle Trance: counts as bloodied at Halo 3, whoever else does not'] = async () => {
     const K = 'Belligerent Knight', arm = (disc, hp) => { const c = mk({ disc, T: 3 }), a = c.X.armorOf(c.u); c.u.HP = hp; return c.X.armorOf(c.u) - a; };
     const hit = async (disc, halo) => { const c = mk({ disc, F: 4 }), h = c.f.HP; c.u.halo = halo; c.hit(); const e = c.X.gEstDmg(c.u, c.f, 4, {}, null); await c.strike(4); return [h - c.f.HP, e]; };
-    const a = await hit(K, 2), b = await hit(K, 3), r = [arm(K, 5), arm('Test', 5), b[0] - a[0], b[1] - a[1]];
-    return '' + r === '3,0,2,2' || r;
+    const a = await hit(K, 2), b = await hit(K, 3), t = await hit('Test', 3), u = await hit('Test', 2), r = [arm(K, 5), arm('Test', 5), b[0] - a[0], b[1] - a[1], t[0] - u[0]];
+    return '' + r === '3,0,2,2,0' || r; // Tier 2
+  };
+  T['Battle Trance: Fed by Wounds, Blood for Blood and Knight\'s Fury work, and Shrug It Off waits for half HP'] = async () => {
+    const K = 'Belligerent Knight', out = [], up = "You can't be Prone while bloodied", M = "While you're bloodied, make three Presses instead";
+    const a = mk({ disc: K, abil: ['Blood for Blood', 'Shrug It Off'], tal: { 'Blood for Blood': [up] }, F: 9 }), arm = X.armorOf(a.u), v = a.u.vig;
+    a.u.halo = 2; X.setStatus(a.u, 'Prone', 3, a.f); X.setStatus(a.u, 'Weakened', 3, a.f); X.addFlame(a.u, 3); // 2 past 10 Flame is 1 Halo
+    out.push(a.u.halo, X.armorOf(a.u) - arm, !!a.S(a.u, 'Prone'), !!a.S(a.u, 'Weakened'), a.u.vig - v); // up, but nothing shrugged off
+    X.setStatus(a.u, 'Prone', 3, a.f); out.push(!!a.S(a.u, 'Prone'));
+    X.damage(a.u, a.u.vig + a.u.HP - Math.floor(a.u.maxHP / 2), a.f, {}); out.push(!!a.S(a.u, 'Weakened'), a.u.vig); // now it goes off
+    a.u.HP = a.u.maxHP; a.u.halo = 0; out.push(X.armorOf(a.u) - arm); // the trance ends with the Halo
+    const f = async halo => { const c = mk({ disc: K, lo: ["Knight's Fury"], tal: { "Knight's Fury": [M] }, F: 5 }); c.u.halo = halo; await c.run("Knight's Fury"); return c.u.F; };
+    out.push(await f(3) > await f(0));
+    return '' + out === '3,2,false,true,0,false,false,2,0,true' || out;
   };
   // ---- the Breath core traits and Halo actives. The bench gives the ally the same Discipline, so theirs is taken away
   const breath = (disc, o) => { const c = mk(Object.assign({ disc, ally: 1 }, o)); c.b.has = {}; c.b.disc = 'Test'; return c; };
@@ -251,7 +263,7 @@ function tests({ X, mk, diff }) {
   T['Heaven-Reaching Blow ignores Armor, has to beat Guard and adds no damage; other Signature Strikes ignore both and add Tier'] = async () => {
     const f = async (sig, F, wager) => { const c = mk({ disc: 'Belligerent Knight', F }), u = c.u; u.sig = sig; u.sigGeneric = true; u.halo = 6; c.f.guard = 4; c.f.armor = 3; const a = X.action('Signature'), why = a.avail(u, c.f), least = X.wagerRange(u, a, c.f).min; if (why) return [least, why].join(); const h = c.f.HP; c.hit(); await a.run(u, c.f, { wager }); return [least, h - c.f.HP].join(); };
     const r = [await f('Heaven-Reaching Blow', 3, 3), await f('Heaven-Reaching Blow', 6, 6), await f('Some Other Blow', 3, 3)];
-    return r[0].startsWith('4,needs 4 Flame') && r[1] === '4,14' && r[2] === '1,13' || r; // 6 or 3 from the wager, +4 damage, Declared +2, Battle Trance +2, and Tier 2 on the last
+    return r[0].startsWith('4,needs 4 Flame') && r[1] === '4,14' && r[2] === '1,13' || r; // 6 or 3 from the wager, +4 damage, Declared +2, Fed by Wounds +2 in a Battle Trance, and Tier 2 on the last
   };
   T['Heaven-Reaching Blow hits any foe in sight, out to Long; other Signature Strikes need reach'] = async () => {
     const f = async (sig, at, st) => { const c = mk({ disc: 'Belligerent Knight', F: 6, at }), u = c.u; u.sig = sig; u.sigGeneric = true; u.halo = 6; if (st) X.setStatus(u, st, 2, c.f); const a = X.action('Signature'), why = a.avail(u, c.f); if (why) return why; const h = c.f.HP, p = u.pos; c.hit(); await a.run(u, c.f, { wager: 6 }); return [h - c.f.HP, u.pos === p].join(); };

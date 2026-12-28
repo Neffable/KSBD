@@ -778,7 +778,7 @@
     // Plant the Staff: half damage was Talent A
     s = s.replace("Take a Strike meant for an ally at Close to you.", "Take a Strike meant for an ally at Close to you, at half damage.").replace("You take only half its damage", "The foe also takes your Tier in damage");
     return s.replace(/When a Strike damages you, gain 2 Flame\.( Gain 3 Flame instead, and 1 Halo\.)?|While you're bloodied, your Strikes get \+2 damage\.|While you're bloodied, your Strikes get \+Tier damage\./, "While you're bloodied, your Strikes get +Tier damage and you have +Tier Armor.")
-      .replace(/\+2 damage on your Strikes, but you take \+1 damage from every hit\.( \+3 damage instead\.)?/, "+2 damage on your Strikes.") // Battle Trance
+      .replace(/\+2 damage on your Strikes, but you take \+1 damage from every hit\.( \+3 damage instead\.)?|^\+2 damage on your Strikes\.$/, "You count as bloodied. Anything that happens when you become bloodied still waits until you drop to half HP.") // Battle Trance
       .replace(" The hit still counts for Fed by Wounds, even if you reduce it to nothing.", "")
       .replace(/Strike any foe in sight, ignoring Guard and Armor\.( If it defeats them, every foe of a lower Tier is Dazed\.)?/, "Strike any foe in sight, ignoring Armor.")
       // Bloody Charge, both older versions
@@ -1614,6 +1614,9 @@
   function secret(u) { return !!(G && G.hide && !G.over && u && u.side === "foe" && u.read !== "stats" && u.read !== "all"); }
   function hid(u) { return secret(u) && !seesFoes(); }
   function seesFoes() { return !!UI.peek && !NET.guest || !!G.gm && (NET.on ? G.gm === NET.me : G.gm === NET.HOST); }
+  // counts as bloodied for whatever works "while bloodied": at half HP, or in the Belligerent Knight's Battle Trance (Halo active).
+  // What happens on becoming bloodied asks bloodied() alone
+  function countsBloodied(u) { return bloodied(u) || battleTrance(u); }
   function hurt(u) { return u.kind === "mob" ? u.bodies <= u.startBodies / 2 : bloodied(u); }
   // how much of its health is left, and a foe's bar colour for it: amber starts where bloodied does
   function leftOf(u) { return u.kind === "mob" ? (u.startBodies ? clamp(u.bodies / u.startBodies, 0, 1) : 0) : clamp(u.HP / u.maxHP, 0, 1); }
@@ -1948,7 +1951,7 @@
   function addFlame(u, n) {
     if (n > 0 && u.noFlameBy) { if (alive(byId(u.noFlameBy))) return; u.noFlameBy = null; }
     u.F += n;
-    if (u.F > 10) { var over = u.F - 10; u.F = 10; if (buildsHalo(u)) u.halo = Math.min(10, u.halo + (gtag(u, "bankFire") ? over : Math.floor(over / 2))); }
+    if (u.F > 10) { var over = u.F - 10; u.F = 10; if (buildsHalo(u)) raiseHalo(u, u.halo + (gtag(u, "bankFire") ? over : Math.floor(over / 2))); }
     if (u.F < 0) u.F = 0;
   }
   // heroes build Halo; so do elites and Legends (foes.md), but not standard foes, mobs or lackeys
@@ -1965,11 +1968,11 @@
   function gainHalo(u) {
     if (u.has && u.has["Inner Sun"] && alive(u)) innerSun(u);
     if (!buildsHalo(u)) return;
-    u.halo = Math.min(10, u.halo + 1 + (u.gp && u.side === "pc" ? gsum(u, "haloUp", null, null, {}).n : 0));
+    raiseHalo(u, u.halo + 1 + (u.gp && u.side === "pc" ? gsum(u, "haloUp", null, null, {}).n : 0));
     if (u.side === "foe" && u.halo === 6) log("foe", nm(u) + " burns with body-flame (Halo 6)" + (u.def && u.def.sig && !u.once.sig ? ": its Signature is ready." : "."));
   }
   // Halo an ability gives, not Flame spent
-  function addHalo(u, n) { if (buildsHalo(u)) u.halo = Math.min(10, u.halo + n); }
+  function addHalo(u, n) { if (buildsHalo(u)) raiseHalo(u, u.halo + n); }
   function flamePerTurn(u) { return u.T >= 5 ? 3 : u.T >= 3 ? 2 : 1; }
 
   function setStatus(t, s, left, src, asked) {
@@ -2224,7 +2227,7 @@
     if (kind === "strike" && a.headOn === t.id) { b++; why.push("Headlong"); if (!o.preview) a.headOn = null; }
     if (kind === "strike" && a.has && a.has["Read the Line"] && a.readOn && a.readOn[t.id]) { why.push(RTL); if (!o.preview) delete a.readOn[t.id]; }
     if (a.side === "foe" && swarmed(a)) { c += swarmed(a, "swarm2") ? 2 : 1; why.push("Swarm"); }
-    if (a.def && a.def.excise && bloodied(t)) { b++; why.push("Excise the Weakness"); }
+    if (a.def && a.def.excise && countsBloodied(t)) { b++; why.push("Excise the Weakness"); }
     if (o.boons) { b += o.boons; why.push(o.gen ? o.gen : "charge"); }
     if (o.curseX) { c += o.curseX; why.push(o.curseWhy || "interrupt"); }
     if (kind === "strike" && a.holdBack && gtag(a, "mercy")) { b++; why.push("Teacher's Bruise"); }
@@ -2468,13 +2471,25 @@
     ["a hurt ally", "Someone you care about pays for this, now or later."],
     ["a debt to a devil", "Something got you back up, and it will come to collect."]
   ];
+  // Blood for Blood's talent: no longer Prone once they count as bloodied
+  function getUpBloodied(t) {
+    if (S(t, "Prone") && gmatch(t, "immune", null, null, {}).some(function (c) { return c.aura === undefined && c.st.indexOf("Prone") >= 0; })) { clearStatus(t, "Prone"); log("pc", nm(t) + " can't be Prone while bloodied, and gets up."); }
+  }
+  // every rise in Halo goes through here, as it can start a Battle Trance
+  function raiseHalo(u, to) {
+    var was = battleTrance(u), blood = countsBloodied(u);
+    u.halo = Math.min(10, to);
+    if (was || !battleTrance(u)) return;
+    log("pc", nm(u) + "'s Battle Trance starts: they count as bloodied.");
+    if (!blood && u.gp) getUpBloodied(u);
+  }
   // a hero has just become bloodied. What it sets off happens once a fight, unless it says every time (again)
   function bloodNow(t, src) {
     t.bloodDue = false;
     if (!t.gp) return;
     var first = !t.gBlood; t.gBlood = true;
     gtrig(t, "bloodied", src, first ? {} : { again: true });
-    if (S(t, "Prone") && gmatch(t, "immune", null, null, {}).some(function (c) { return c.aura === undefined && c.st.indexOf("Prone") >= 0; })) { clearStatus(t, "Prone"); log("pc", nm(t) + " can't be Prone while bloodied, and gets up."); }
+    getUpBloodied(t);
   }
   function takeScar(t, cost) {
     t.once.scar = true; t.scarAsk = null;
@@ -2567,7 +2582,7 @@
       log("dmg", nm(t) + " is <b>defeated</b> and takes a <b>Wound</b> (a quarter of their HP is locked until it clears). An ally at Close can Rescue them (1 action, " + rescueCost(t) + " Flame).");
       moment(t.name + " was defeated" + (src ? " by " + src.name : "") + " and took a Wound.");
       sideOf("pc").forEach(function (w) {
-        if (w !== t && w.has && w.has["Stiff Sadness"] && band(w, t) === 0) { addFlame(w, 3); w.halo = Math.min(10, w.halo + 2); log("pc", nm(w) + " grieves in silence: +3 Flame and 2 Halo (Stiff Sadness)."); if (gtag(w, "griefFire")) { w.gdecl = { why: "Grief Becomes Fire" }; log("pc", nm(w) + "'s next Strike counts as Declared (Grief Becomes Fire)."); } }
+        if (w !== t && w.has && w.has["Stiff Sadness"] && band(w, t) === 0) { addFlame(w, 3); raiseHalo(w, w.halo + 2); log("pc", nm(w) + " grieves in silence: +3 Flame and 2 Halo (Stiff Sadness)."); if (gtag(w, "griefFire")) { w.gdecl = { why: "Grief Becomes Fire" }; log("pc", nm(w) + "'s next Strike counts as Declared (Grief Becomes Fire)."); } }
       });
       heroFell(t, src);
       if (headed(t)) headFalls(t);
@@ -2650,9 +2665,9 @@
   // Finishing Blow, the Shadeside Knife's: a foe at half HP or less, or a mob at half its bodies
   function finishing(u, t) { return u.has && u.has["Finishing Blow"] && t && (bloodied(t) || t.kind === "mob" && t.bodies <= Math.ceil(t.startBodies / 2)) ? 2 : 0; }
   // Fed by Wounds, the Belligerent Knight's: more damage and more Armor while bloodied
-  function fedByWounds(u) { return u.has && u.has["Fed by Wounds"] && bloodied(u) ? u.T : 0; }
-  // Battle Trance, the Belligerent Knight's Halo active
-  function battleTrance(u) { return u.disc === "Belligerent Knight" && haloLit(u, 3) ? 2 : 0; }
+  function fedByWounds(u) { return u.has && u.has["Fed by Wounds"] && countsBloodied(u) ? u.T : 0; }
+  // Battle Trance, the Belligerent Knight's Halo active: they count as bloodied
+  function battleTrance(u) { return u.disc === "Belligerent Knight" && haloLit(u, 3); }
   function pathFlame(t, a, what) {
     var p = PATH_FLAME[t.path];
     if (!p || p[0] !== what || t.crew || !alive(t) || a.side === t.side || t.roundFlags.pathFlame) return;
@@ -3182,7 +3197,7 @@
   // the start of a turn: the Toad grows back, and the Wasp's foe isn't its own master
   async function clanTurn(u) {
     if (!alive(u) || u.down) return;
-    if (inClan(u, "Toad", 5) && u.HP <= u.maxHP / 2) { var h = Math.min(clanHalf(u), healRoom(u)); log("pc", nm(u) + " grows back " + h + " HP (Toad clan)."); heal(u, h); }
+    if (inClan(u, "Toad", 5) && countsBloodied(u)) { var h = Math.min(clanHalf(u), healRoom(u)); log("pc", nm(u) + " grows back " + h + " HP (Toad clan)."); heal(u, h); }
     var m = inClan(u, "Wasp", 5) && byId(u.gmarked);
     if (!m || !alive(m)) return;
     var n = Math.min(2, m.F); m.F -= n;
@@ -3517,7 +3532,7 @@
     o = o || {};
     var n = o.blow ? o.blow.n : flameEst(blowFlame(w, o), how);
     n += a.edge + (o.edge || 0) + (o.dmg || 0) + (o.will || 0) + (a.nextEdge || 0);
-    n += oathDmg(a, t) + fedByWounds(a) + battleTrance(a);
+    n += oathDmg(a, t) + fedByWounds(a);
     if (a.gp) { var gx = gctx(a, t, "strike", Object.assign({}, o, { preview: true })); gx.preview = true; n += gsum(a, "edge", "strike", t, gx).n; }
     if (a.kind === "mob" && a.bodies >= 3) n += Math.floor(a.bodies / 3);
     if (r && r.crit) n += a.T;
@@ -4360,7 +4375,7 @@
     if (a.side === "foe") a.hasAttacked = true;
     if (t.hasAttacked) convIf(a, "avenge");
     if (a.tpl === "hunter" && beastly(a, t)) convIf(a, "beast");
-    if (a.side === "pc" && bloodied(a)) convIf(a, "bloodied");
+    if (a.side === "pc" && countsBloodied(a)) convIf(a, "bloodied");
     if (S(a, "Concealed") && !a.keepHid && !stay && a.st.Concealed.keep) { a.st.Concealed.keep--; log("pc", nm(a) + " is still Concealed after that attack (Mirage)."); }
     else if (S(a, "Concealed") && !a.keepHid && !stay) {
       var sty = a.gp && gmatch(a, "stay", kind, t, gctx(a, t, kind, {})).filter(function (c) { return kind !== "press" || (c.if || []).indexOf("first") < 0; }).sort(function (x, y) { return (x.once ? 1 : 0) - (y.once ? 1 : 0); })[0];
@@ -4378,7 +4393,7 @@
       a.guilty = true; log("pc", nm(a) + " raises a hand to " + nm(byId(a.atWard)) + " or someone under their protection: <b>Guilty</b>.");
     }
     // Fierce Horse Soul and Shivering Arrow: a hunter sees its Quarry do the same, and an archer a foe they've judged
-    if (a.side === "foe" && !a.guilty && (bloodied(t) || S(t, "Prone") || S(t, "Stunned") || S(t, "Immobile"))) {
+    if (a.side === "foe" && !a.guilty && (countsBloodied(t) || S(t, "Prone") || S(t, "Stunned") || S(t, "Immobile"))) {
       var hn = sideOf("pc").filter(function (p) { return p.quarry === a.id && hunts(p) && preySeen(p) || bowForm(p) && isJudged(p, a); })[0];
       if (hn) { a.guilty = true; log("pc", nm(hn) + " sees what " + nm(a) + " does to the helpless: <b>Guilty</b>."); }
     }
@@ -4768,7 +4783,7 @@
   // Poisoned Knife: once a round, and only used up if the poison takes
   function poisonOn(a, t, c) { setStatus(t, "Poisoned", 99, a); if (S(t, "Poisoned")) { onceUse(a, c); log("pc", nm(t) + " is Poisoned (" + esc(c.src) + ")."); } }
   // Poisoned Thirst: poison counts as blood
-  function bloodyTo(u, t) { return bloodied(t) || S(t, "Poisoned") && gtag(u, "poisonBlood"); }
+  function bloodyTo(u, t) { return countsBloodied(t) || S(t, "Poisoned") && gtag(u, "poisonBlood"); }
   var CUTTING = "The Art of Cutting", WALL = "Krayu Mat and Aguray Mat";
   function styleDmg(n, src, tr) { return { x: "edge", n: n, on: "strike", src: src, tr: tr, g: "s" }; }
   // the two that don't depend on the target: Crashing Wave's empty purse and Leisure Kicks' heels
@@ -4828,7 +4843,6 @@
     if (oneCut(a) || o.label === "Final Slash") { dmg += 1; notes.push("One Cut +1"); }
     if (finishing(a, t)) { dmg += 2; notes.push("Finishing Blow +2"); }
     if (fedByWounds(a)) { dmg += a.T; notes.push("Fed by Wounds +" + a.T); }
-    if (battleTrance(a)) { dmg += 2; notes.push("Battle Trance +2"); }
     if (a.borrowed) { dmg += a.borrowed.n; notes.push((a.borrowed.why || "Borrowed Strength") + " +" + a.borrowed.n); a.borrowed = null; }
     if (a.def && a.def.kill) { dmg += 2; notes.push("Kill +2"); }
     if (o.bothDmg && o.both) { dmg += gv(o.bothDmg, a); notes.push("both rolls hit +" + gv(o.bothDmg, a)); }
@@ -6246,7 +6260,7 @@
   // the computer burns it on a crowd or something big, not when a Strike would do
   function aiBurns(u, t, name) {
     var near = enemies(u).filter(function (f) { return band(f, u) <= 1; });
-    if (name === "The Holy Plum Blossom") return G.round >= 2 && near.length > 0 && (near.length > 1 || sideOf(u.side).some(function (a) { return !a.crew && band(a, u) <= 1 && bloodied(a); }));
+    if (name === "The Holy Plum Blossom") return G.round >= 2 && near.length > 0 && (near.length > 1 || sideOf(u.side).some(function (a) { return !a.crew && band(a, u) <= 1 && countsBloodied(a); }));
     return near.length > 1 && (T().struck || u.F < Math.max(1, guardOf(t, u)));
   }
   // First Feather: the Wings are free, once a fight
@@ -6784,7 +6798,7 @@
   function longOdds(u) { var near = foesAtClose(u); return near.length > 1 || near.some(function (f) { return f.kind === "mob"; }); }
   // what their Depth is made of, as [number, why]
   function depthParts(u) {
-    return [[u.has["The First Step to Royalty"] ? 2 : 1, "to start"], [-burdenOf(u), "Burden"], [u.drunk || 0, "drink"], [bloodied(u) ? 1 : 0, "bloodied"], [longOdds(u) ? 1 : 0, "outnumbered"]].filter(function (p) { return p[0]; });
+    return [[u.has["The First Step to Royalty"] ? 2 : 1, "to start"], [-burdenOf(u), "Burden"], [u.drunk || 0, "drink"], [countsBloodied(u) ? 1 : 0, "bloodied"], [longOdds(u) ? 1 : 0, "outnumbered"]].filter(function (p) { return p[0]; });
   }
   function depthMax(u) { return u.has["One Hundred Thirty"] ? 99 : Math.ceil(u.T / 2) + 2; }
   function depthOf(u) { return clamp(depthParts(u).reduce(function (n, p) { return n + p[0]; }, 0), 0, depthMax(u)); }
@@ -6792,7 +6806,7 @@
   function signed(n) { return (n < 0 ? "−" : "+") + Math.abs(n); }
   // the cups after the first (after the second, with Old Friend, the Jug) spoil their aim, in whatever Form they are
   function aimLost(u) { var h = u.drunk && HEROES[u.key]; return h ? Math.max(0, u.drunk - (h.abil.indexOf("Old Friend, the Jug") >= 0 ? 2 : 1)) : 0; }
-  function royal(u) { return !!(u.has && u.has["The First Step to Royalty"]) && bloodied(u) && !burdenOf(u); }
+  function royal(u) { return !!(u.has && u.has["The First Step to Royalty"]) && countsBloodied(u) && !burdenOf(u); }
   function clingEdge(u) {
     if (!lowForm(u) || !u.has["Nothing to Cling To"] || burdenOf(u) || depthOf(u) < 3) return 0;
     // a relic, the gourd that is never empty, has a power with the same name
@@ -7247,7 +7261,7 @@
     o = o || {};
     if (o.gen && o.gen.bleed && !o.bled) return asBled(u, o.gen, function () { return wagerChoices(u, t, min, max, Object.assign({}, o, { bled: 1 })); });
     var dark = darkArm(t), arm = o.ignoreArmor || dark ? 0 : Math.max(0, armorOf(t) - (u.pierce || 0) - (u.form === "First Cut" ? 1 : 0)), out = [];
-    var base = u.edge + (u.nextEdge || 0) + (u.kind === "mob" && u.bodies >= 3 ? Math.floor(u.bodies / 3) : 0) + (oneCut(u) || o.slash ? 1 : 0) + (o.slash || o.judge ? u.T : 0) + finishing(u, t) + fedByWounds(u) + battleTrance(u) + lineOn(u, t) + (o.will || 0);
+    var base = u.edge + (u.nextEdge || 0) + (u.kind === "mob" && u.bodies >= 3 ? Math.floor(u.bodies / 3) : 0) + (oneCut(u) || o.slash ? 1 : 0) + (o.slash || o.judge ? u.T : 0) + finishing(u, t) + fedByWounds(u) + lineOn(u, t) + (o.will || 0);
     var ga = o.gen || {};
     if (ga.edge && ga.edge !== "W") base += gv(ga.edge, u);
     if (ga.edgeFrom) base += (ga.edgeFrom === "Guard" ? u.guard : u.halo || 0) - u.edge;
@@ -8282,7 +8296,7 @@
     switch (k) {
       case "declared": return !!ctx.declared;
       case "sorcery": return !!t && isSorcery(t, ctx.kind, ctx);
-      case "bloodied": return bloodied(u);
+      case "bloodied": return countsBloodied(u);
       case "atPost": return atPost(u);
       case "tTaught": return !!t && attackedLately(u, t);
       case "tBloodied": return !!t && bloodyTo(u, t);
@@ -8329,7 +8343,7 @@
       case "petStrike": return beastly(u, t);
       case "tExposedByMe": return !!t && S(t, "Exposed") && t.st.Exposed.src === u.id;
       case "aExposedByMe": return !!t && S(t, "Exposed");
-      case "allyBloodied": return allies(u).some(function (x) { return !x.crew && band(x, u) === 0 && bloodied(x); });
+      case "allyBloodied": return allies(u).some(function (x) { return !x.crew && band(x, u) === 0 && countsBloodied(x); });
       case "crowd": return foesAtClose(u).length >= (+arg || 2);
       case "noStrike": return G.turn && G.turn.u === u ? !G.turn.struck : !u.struckLast;
       case "noStrikeNow": return !!(G.turn && G.turn.u === u && !G.turn.struck);
@@ -8596,7 +8610,7 @@
       switch (c.what) {
         case "flame": addFlame(u, n); log("pc", nm(u) + " gains " + n + " Flame" + why + "."); break;
         case "halo": addHalo(u, n); log("pc", nm(u) + " gains " + n + " Halo" + why + "."); break;
-        case "haloTo": if (u.halo < n) { u.halo = n; log("pc", nm(u) + "'s Halo rises to " + n + why + "."); } break;
+        case "haloTo": if (u.halo < n) { raiseHalo(u, n); log("pc", nm(u) + "'s Halo rises to " + n + why + "."); } break;
         case "vig": if (!n) break; u.vig = Math.max(u.vig, Math.min(u.vigmax || n, u.vig + n)); log("pc", nm(u) + " gains " + n + " vigor" + why + "."); break;
         case "hp":
           if (n >= u.maxHP && ev === "drop") n = Math.max(gv("2T", u), u.maxHP - u.HP);
@@ -11794,7 +11808,7 @@
   // whether a foe's bonus against some targets applies to this one
   function foeCond(c, a, t) {
     return c.split("|").some(function (s) {
-      if (s === "bloodied") return bloodied(t);
+      if (s === "bloodied") return countsBloodied(t);
       if (s === "ganged") return !!(G.roundAttacked && G.roundAttacked[t.id] && G.roundAttacked[t.id] !== a.id);
       if (s === "devil") return t.origin === "Devil";
       if (s === "peer") return t.T >= a.T;
@@ -12120,7 +12134,7 @@
   function foeSigReaches(f, t) {
     if (gunEmpty(f, t)) return false;
     var sg = f.def.sig.fx, canS = f.F >= Math.max(1, guardOf(t, f)) || S(t, "Exposed");
-    return f.F > 0 && (sg.strike.ignGuard || canS) && (sg.strike.fold || band(f, t) <= f.reach) && (sg.need !== "bloodied" || bloodied(t));
+    return f.F > 0 && (sg.strike.ignGuard || canS) && (sg.strike.fold || band(f, t) <= f.reach) && (sg.need !== "bloodied" || countsBloodied(t));
   }
   // whether a compendium foe's Signature would do anything now
   function foeSigUseful(f) {
@@ -13761,7 +13775,7 @@
     if (u.has && u.has["Anything Is a Weapon"]) once.push(["Anything Is a Weapon", (u.once.anything || 0) >= anyUses(u) ? "used" : anyUses(u) > 1 ? (anyUses(u) - (u.once.anything || 0)) + " left" : "ready"]);
     if (u.creed === "Atru Mystic") once.push(["Atru reroll", u.once.atru ? "used" : "ready"]);
     return '<div class="kp-res">' +
-      '<div class="kp-r kp-r-hp" title="Hit points. At 0 you go down. Vigor soaks damage first."><b>HP</b><span class="kp-bar"><span style="width:' + hpPct + '%"></span></span>' + Math.max(0, u.HP) + "/" + u.maxHP + (u.vig ? ' <span class="kp-vig">+' + u.vig + " vigor</span>" : "") + (u.beast ? ' <span class="kp-vig">+' + u.hide + " Hide</span>" : "") + (bloodied(u) ? ' <span class="kp-bad">bloodied</span>' : "") + "</div>" +
+      '<div class="kp-r kp-r-hp" title="Hit points. At 0 you go down. Vigor soaks damage first."><b>HP</b><span class="kp-bar"><span style="width:' + hpPct + '%"></span></span>' + Math.max(0, u.HP) + "/" + u.maxHP + (u.vig ? ' <span class="kp-vig">+' + u.vig + " vigor</span>" : "") + (u.beast ? ' <span class="kp-vig">+' + u.hide + " Hide</span>" : "") + (countsBloodied(u) ? ' <span class="kp-bad"' + (bloodied(u) ? "" : ' title="Battle Trance: you count as bloodied while your Halo is active"') + '>bloodied</span>' : "") + "</div>" +
       toughRow(u) +
       '<div class="kp-r" title="Flame: gained by Pressing, wagered on Strikes, spent on gambits. Over 10 turns into Halo."><b>🔥 Flame</b>' + pips(u.F, 10, "kp-pipf") + " " + u.F + "</div>" +
       '<div class="kp-r" title="Halo: rises as you fight. Halo 3 and 6 light up powers; 6 readies your Signature."><b>✦ Halo</b>' + pips(u.halo, 10, "kp-piph") + " " + u.halo + (u.halo >= 6 && u.sig && sigRuns(u) && !u.sigDrop ? " · Signature ready" : u.halo >= 3 ? " · Halo 3 powers lit" : "") + "</div>" +

@@ -1425,7 +1425,7 @@ The fights also changed one habit first: a Duellist whose tree has *Through the 
 
 ### Where every Path stands
 
-Measured after [every Discipline was made selfish](#every-discipline-made-selfish), with the new teammates in every party, at 12,800 fights each.
+Measured after [every Discipline was made selfish](#every-discipline-made-selfish) and before [*Battle Trance* changed](#battle-trance-counts-as-bloodied), with the new teammates in every party, at 12,800 fights each.
 
 | Path | Wins | Best to worst |
 | --- | --- | --- |
@@ -1544,6 +1544,21 @@ The Knight won 65%. Iron is the Path that takes the hits, so the strength it nee
 - ***Grit Teeth*** costs 1 Flame, or nothing with Talent A. It was 2, or 1 (1 point).
 - ***Shrug It Off*** gives vigor equal to your Tier in its main text, and Talent A doubles it (1 to 2 points).
 - ***Roar*** and ***Belligerent Oath*** no longer take an action. They still cost 2 Flame (2 points together).
+
+### Battle Trance counts as bloodied
+
+*Battle Trance* gave +2 damage on Strikes, which any Discipline could have. Now the Knight counts as bloodied while their Halo is active, so *Fed by Wounds*, *Blood for Blood* and the mastery of *Knight's Fury* all work.
+
+| | In a party | Tiers I to V | Alone | Tiers I to V |
+| --- | --- | --- | --- | --- |
+| +2 damage (before) | 71.7% | 71 / 72 / 63 / 69 / 83 | 85.3% | 90 / 83 / 82 / 78 / 93 |
+| Counts as bloodied (now) | 73.8% | 71 / 73 / 65 / 72 / 88 | 87.1% | 89 / 84 / 84 / 82 / 96 |
+
+- **How often.** The Knight is bloodied on 74% of their turns, up from 61%.
+- ***Shrug It Off*** and anything else that happens when you *become* bloodied still waits for half HP. If the trance set it off, a Knight who starts a fight with their Halo active would never get it (73.1% in a party).
+- **Not tested:** martial trees built around being bloodied, such as *Exhausted Killer*.
+
+`TUNE=trance=damage` goes back.
 
 ### Iron, December 2026
 
