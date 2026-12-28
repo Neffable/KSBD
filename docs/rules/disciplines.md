@@ -34,7 +34,7 @@ Below those is a card for each ability you can choose (eight for most). The card
 
     Flame is easiest to track when it only moves for something you chose to do. So a talent never adds a Flame gain to an ability that has none in its main text (December 2026). Some of those abilities now cost 1 Flame instead, and the talent makes them free.
 
-    A status that stops a foe acting has to cost something, or work once (December 2026). Prone can come free. Immobile needs a cost or a limit, such as 1 Flame, a trap, or once a turn. Sealed, Dazed and Stunned always cost Flame or work once a fight on each foe. A wager isn't a cost, because you make it anyway, and a Press can't miss, so anything free on a Press lands every turn. The Art Disciplines and their words haven't been checked against this yet.
+    A status that stops a foe acting has to cost something, or work once (December 2026). Prone can come free. Immobile needs a cost or a limit, such as 1 Flame, a trap, or once a turn. Sealed, Dazed and Stunned always cost Flame or work once a fight on each foe. A wager isn't a cost, because you make it anyway, and a Press can't miss, so anything free on a Press lands every turn. The Art Disciplines follow it too, but the spells in [Words of the Art](art.md) haven't been checked against it yet.
 
 ## How a Discipline works
 
@@ -383,7 +383,7 @@ Each Art Discipline is tied to one colour of the Art. Red-White, the Art that wo
 | **BREAK** | Active · Press | Make a Press. It also destroys a weapon, armour piece or feature. Breaking armour lowers the target's Armor by 1 for the fight; breaking a weapon lowers its damage bonus by 1 for the fight, once for each foe. | Breaking armour lowers its Armor by 2 instead | BREAK reaches Long | Breaks a summon or construct outright |
 | **SILENCE** | Gambit (3 Flame) | The target is Sealed. | SILENCE costs 2 Flame | It hits as a Burst | The target stays Sealed for the fight, but a Legend shakes it off after one round |
 | **Shout Down** | Interrupt | Cancel a foe's Art power, Word or Signature with a clash of wills (you add your Will die). | Add 2 to your total in the clash | If you win, turn the power back on its user | Against lower-Tier foes it works without a clash |
-| **BURN** | Active · Strike (2 Flame) | A Word in a Burst area at Short: a Strike with one roll against every foe there. Each foe it hits takes the full damage and is Poisoned (burning). | You can centre the Burst within Medium | BURN costs 1 Flame | It hits as a Wave |
+| **BURN** | Active · Strike (3 Flame) | A Word in a Burst area at Short: a Strike with one roll against every foe there. Each foe it hits takes the full damage and is Poisoned (burning). | You can centre the Burst within Medium | BURN costs 2 Flame | It hits as a Wave |
 | **Command Presence** | Passive | +1 boon on clashes of wills. | +2 boons instead | Out of combat, people obey simple commands | Lesser beings must obey |
 | **Hoarse** | Passive | You can cast even while Sealed or gagged. | Your Words get +1 boon while you're bloodied | Start each fight with your Will die at 3 | Once a fight, a Word that uses your Will die doesn't lower it |
 

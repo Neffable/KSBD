@@ -929,7 +929,7 @@
     "Stone Fist": [["A Strike from the ground: reaches Medium, +Will die damage.", "A Strike from the ground that reaches Medium."], ["On a hit the target is also Immobile", "When it hits, you can spend 1 Flame to make the target Immobile"]],
     "Turn to Salt": [["The target is also Immobile and Weakened.", "The target is also Immobile. The first time you do this to each foe in a fight, it's also Weakened."]],
     "Quicksand": [["Foes you beat are also Immobile", "The first time you beat each foe in a fight, it's also Immobile"]],
-    "BURN": [["It adds your Will die to damage", "BURN costs 1 Flame"]],
+    "BURN": [["It adds your Will die to damage", "BURN costs 2 Flame"]],
     "Lovely Lie": [["When a foe attacks you or an ally within Short", "When a foe attacks you or an ally at Close to you"], ["It protects allies within Medium", "It protects allies within Short"]]
   };
   // Riposte as a Duellist's saved character has it, and as it is now (28 December 2026)

@@ -154,7 +154,7 @@ TUNE = dict(
     art_press=True,            # Turn to Salt, Melt Armour, Slow Time, Bend the Mind, Whisper Doubt and BREAK come with a Press (before: gambits, and an action for BREAK)
     paper_cost=2,              # Flame Paper Soldiers costs, once a fight (before: 3, and 0 before that, as often as you like)
     fist_half=True,            # Stone Fist adds half the Red Hand's Tier to its damage (before: False)
-    burn_cost=2,               # Flame BURN costs on top of its wager (before: 0)
+    burn_cost=3,               # Flame BURN costs on top of its wager, 1 less with talent B (before: 2, and 0 before that)
     lies_free=True,            # Double (1 Flame) and Contract are free (before: actions)
     shade='curse',             # Shade Left Behind: the first attack against the White Hand each round takes a curse (before: 'swap', which the fights never played)
     paper='one',               # paper soldiers make 'one' Press between them (before: 'each' Presses)
@@ -1493,6 +1493,10 @@ class Fight(foe_moves.Moves):
         if rh is not None and rh.has('Stone deep'):
             return max(2, rh.T)
         return 2
+
+    def burn_cost(self, u):
+        """What BURN costs on top of its wager: 1 less with talent B, which gave the Will die before every Strike could have it."""
+        return TUNE['burn_cost'] - (1 if TUNE['art_will'] and u.has('BURN B') else 0)
 
     def gather_way(self, a):
         """Unstoppable: once a turn, a Rush or a push gives the Juggernaut vigor."""
@@ -3319,7 +3323,7 @@ class Fight(foe_moves.Moves):
         if a.has('Silver Blades of Ovis') and a.quarry is t and not getattr(t, 'acted', False):
             d += a.T
         # Word-Smith
-        if (label in ('PERISH', 'SHATTER', 'Great Word') or label == 'BURN' and a.has('BURN B')) and a.will:
+        if (label in ('PERISH', 'SHATTER', 'Great Word') or label == 'BURN' and (a.has('BURN B') or TUNE['art_will'])) and a.will:
             d += a.will
             notes.append(f'Will {a.will}')
             if a.has('Sharp Voice'):
@@ -5168,9 +5172,9 @@ class Fight(foe_moves.Moves):
                 u.F = 0
                 u.will = 1
                 return
-            if u.has('BURN') and 'BURN' in u.loadout and u.F >= g + TUNE['burn_cost'] and band(u, t) <= 1 and len([e for e in self.enemies(u) if at_close(e, t)]) >= 2:
+            if u.has('BURN') and 'BURN' in u.loadout and u.F >= g + self.burn_cost(u) and band(u, t) <= 1 and len([e for e in self.enemies(u) if at_close(e, t)]) >= 2:
                 use(u, 'BURN')
-                u.F -= TUNE['burn_cost']
+                u.F -= self.burn_cost(u)
                 w = u.F
                 dice = self.rng.getstate()
                 for o in self.burst(u, t):
@@ -5182,7 +5186,7 @@ class Fight(foe_moves.Moves):
                         if r:
                             self.status(o, 'Poisoned', 99)
                 u.F = 0
-                if u.has('BURN B'):
+                if u.has('BURN B') or TUNE['art_will']:
                     u.will = 1
                 return
             use(u, 'PERISH')
