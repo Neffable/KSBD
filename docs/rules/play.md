@@ -117,7 +117,7 @@ How far runs get when the computer plays them is in [Simulated playtest](simulat
 **Build your own fight.** Choose *Build your own* on the setup screen, then pick a difficulty, foes and a map. All 113 foes in the [compendium](compendium/index.md) are there, with a search box and filters for Tier, kind and where they come from. The bar shows what your foes cost against the [budget](foes.md#building-a-fight) for your party, and says what the fight really is as picked. *Roll a random fight* spends the budget for you, on foes near your party's Tier who tend to belong together, and picks a map. Play on any set fight's map, with what happens there, or on one of your own. *Save this fight* keeps it in your browser.
 
 - Foes in a fight you build are used as printed, except that mobs have a fifth fewer bodies against a lone hero. The *Fight Tier* buttons only change the set fights.
-- The budgets are the table in the rules, with up to a point more for Hard and Deadly fights with two or more heroes: four heroes get 4, 6, 8 and 9 points. Heroes win a little more often here than in the mock fights the table comes from.
+- The budgets are higher than the table in the rules, by up to two points: four heroes get 4, 6, 8 and 9 points. Heroes win more often here than in the mock fights the table comes from.
 - Someone with a name of their own comes once, and pairs come together. A leader without its own followers gives its orders to whichever mob is there.
 - Demiurges and other foes far above your party can be picked by hand. *Roll a random fight* leaves them out.
 
