@@ -1622,6 +1622,34 @@ The party numbers use the old teammates, so they show each Discipline's own chan
 
 `TUNE` settings that go back: `wall`, `halo`, `atru`, `master`, `white` and `harry`, each set to `ally`.
 
+### The Lone Hero's bonus
+
+A Lone Hero, the app's rule for one character, used to have half again their max HP and +2 starting Flame. The Belligerent Knight, Wall of Throne and The Boss won 88 to 90% of their Hard and Deadly fights that way. A share of max HP gives the most to Iron, which has the most HP already. Ethan picked a flat bonus: +6 max HP and +4 starting Flame. Fights in a party don't change.
+
+| Discipline | Before | +6 HP, +4 Flame (now) | +4 HP, +4 Flame | No bonus |
+| --- | --- | --- | --- | --- |
+| Belligerent Knight | 90% | 85% | 83% | 76% |
+| Wall of Throne | 89% | 83% | 81% | 75% |
+| The Boss | 88% | 84% | 83% | 79% |
+| Iron Monk | 83% | 80% | 78% | 73% |
+| Shadeside Knife | 83% | 80% | 77% | 69% |
+| Word-Smith | 83% | 84% | 83% | 68% |
+| Juggernaut | 82% | 77% | 75% | 68% |
+| The Hunter | 82% | 80% | 78% | 72% |
+| Halo-Bearer | 82% | 79% | 77% | 70% |
+| The Master | 82% | 78% | 76% | 71% |
+| Cutter | 80% | 78% | 76% | 67% |
+| The Refined | 79% | 79% | 77% | 68% |
+| Duellist | 74% | 72% | 70% | 60% |
+| Atru Mystic | 73% | 72% | 71% | 65% |
+| Red Hand | 71% | 70% | 69% | 58% |
+| White Hand | 66% | 63% | 62% | 52% |
+| **Average** | 80% | 78% | 76% | 68% |
+
+These are Hard and Deadly fights at all five Tiers, 10,000 for each number, against foes that spend one hero's budget. In every column an elite takes one turn a round and mobs have a fifth fewer bodies. The fights are different from the party test's, so compare the Disciplines with each other, not with their party numbers.
+
+Most of the gap that's left is in the Disciplines, not the bonus. Trimming the three at the top was tried: each trim cost them about as much in a party, where they win 72 to 75% already. The White Hand is still too weak alone.
+
 ### What the fights leave out
 
 `winrates.py gaps` prints this list for any Discipline. For all 16:

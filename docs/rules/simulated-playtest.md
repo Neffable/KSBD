@@ -465,6 +465,19 @@ Gub no longer wins every solo fight: since the margin clash and the other Decemb
 
 Only the two hardest fights change. The bridge goes from 96% won to 88% on average, and Oscar's betrayal, where the foe is an elite, from 74% to 47%.
 
+**A flat bonus for a Lone Hero (December 2026).** A hero alone gets +6 max HP and +4 starting Flame, where they had half again their max HP and +2 Flame ([why](playtest.md#the-lone-heros-bonus)). Here are 40 solo fights each, with the old bonus in brackets. The alley, the Hollows and Praman stay near 100%, except that Nix wins 88% against Praman.
+
+| Hero | Bridge | Oscar | The Prison of Air (Tier III) |
+| --- | --- | --- | --- |
+| Gub (monk) | 88% (85%) | 100% (95%) | 100% (100%) |
+| Vorga (boss) | 100% (100%) | 65% (73%) | 65% (70%) |
+| Ithiel (angel) | 100% (100%) | 80% (78%) | 65% (98%) |
+| Mathra (cutter) | 90% (88%) | 10% (5%) | 65% (50%) |
+| Seo (White Hand) | 98% (98%) | 0% (0%) | 90% (55%) |
+| Nix (hunter) | 85% (83%) | 25% (20%) | 100% (95%) |
+
+Ithiel at Tier III lost the most: half again was worth 17 HP to them there. Solo runs of the arena are no harder. The first boss falls in 84% of runs (96 runs each way; 81% with the old bonus), and the second in 17 of 24 (23 of 36). Later rounds, where a hero has more HP and the flat bonus is worth less, haven't been tested.
+
 ### The arena
 
 Whole runs of the [play mode's arena](play.md), with the computer playing both sides and buying the upgrades. Heroes start as Tier I templates. They earned 4 XP a battle and 5 for a boss in these runs; a battle now pays 3, so they meet the first boss at Tier I and climb later than they did here. These runs use the rules where a Press never rolls and foes have half more HP. It's 12 runs a row for parties, so read those numbers as rough. The solo row is 146 runs, averaged over the six heroes. A player who picks their own upgrades and saves their Flame for the boss should get further.
