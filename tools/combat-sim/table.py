@@ -305,6 +305,15 @@ TUNE = dict(
     swat_cost=2,               # Flame Swat Flies costs, 1 less with talent B
     haste_cost=1,              # with it: Flame Haste costs, 1 less with talent B
     harry='self',              # Harry also answers attacks on the Hunter, and gives a boon on their next Strike (before: 'ally')
+    ch_def=1,
+    ch_dmg=0,
+    rip='now',
+    rip_from=3,
+    rip_max=1,
+    counter_guard=False,
+    lunge_dmg=0,
+    parry_rip=False,
+    chall_two=False,
     school='',                 # the Hunter's Shadow School, from the old text: Moth, Panther, Wasp, Scorpion, Toad or Wolf
 )
 for _kv in os.environ.get('TUNE', '').split(','):
@@ -512,7 +521,7 @@ class U:
         if self.prepared and sim.NOW[0] <= 1:
             d += 1
         if att is not None and getattr(self, 'challenged', None) is att:
-            d += 2 if (self.T >= 2 and TUNE['challenge2']) else 1  # Duellist's Challenge
+            d += 2 if (self.T >= 2 and TUNE['challenge2']) else int(TUNE['ch_def'])  # Duellist's Challenge
         if att is not None and getattr(self, 'brand', None) is att:
             d += 1  # Wasp school
         if TUNE['edge_halo3'] and self.disc == 'Shadeside Knife' and self.halo >= 3 and self.T >= 3 and self.S('Concealed'):
@@ -2544,8 +2553,8 @@ class Fight:
         ult = ultimate(t)
         if TUNE['edge_review']:  # one wager, paid once, for every counter
             w = t.counter_wager
-            if a.alive() and band(t, a) <= t.reach and w >= 1 and (ult or w >= self.guard_vs(t, a) or a.mob):
-                self.strike(t, a, wager=w, single=False, no_clash=True, ignore_guard=ult, ignore_armor=ult,
+            if a.alive() and band(t, a) <= t.reach and w >= 1 and (ult or TUNE['counter_guard'] or w >= self.guard_vs(t, a) or a.mob):
+                self.strike(t, a, wager=w, single=False, no_clash=True, ignore_guard=ult or TUNE['counter_guard'], ignore_armor=ult,
                             label='Perfect Counter', declare=False)
             return
         if a.alive() and band(t, a) <= t.reach and t.F >= 1 and (ult or t.F >= self.guard_vs(t, a) or a.mob):
@@ -2584,11 +2593,30 @@ class Fight:
                 use(p, 'Opening')
                 self.L(f'      Opening: {p.name} gains 1 Flame.')
 
+    def riposte(self, t, a):
+        m = TUNE['rip']
+        if m == 'off' or t.disc != 'Duellist' or t.halo < int(TUNE['rip_from']) or 'any' not in m and a is not getattr(t, 'challenged', None) \
+                or not a.alive() or not t.alive() or band(t, a) > t.reach or t.once[('rip', self.round)] >= int(TUNE['rip_max']):
+            return
+        if 'noguard' in m and t.F < 1:
+            return
+        t.once[('rip', self.round)] += 1
+        use(t, 'Riposte (Halo)')
+        self.L(f'    {t.name} ripostes:')
+        if 'flat' in m:
+            self.strike(t, a, wager=0, label='Riposte', ignore_guard=True, declare=False, edge=t.T if 'tier' in m else 0)
+        elif 'auto' in m:
+            self.damage(a, max(1, t.Edge + (t.T if 'tier' in m else 0) - (0 if 'pierce' in m else a.armor())), t)
+        else:
+            self.strike(t, a, label='Riposte', ignore_guard=True, no_clash=False)
+
     def on_missed(self, t, a, kind='strike'):
         self.opening(t, a, kind)
         parried = TUNE['edge_review'] and TUNE['duel'] in ('old', 'intent') and getattr(t, 'parrying', False)  # Parry and Riposte were one interrupt
         t.parrying = False
-        if t.disc == 'Duellist' and t.halo >= 3 and (a is getattr(t, 'challenged', None) or TUNE['riposte'] == 'old' and t.T >= 3) \
+        if TUNE['rip'] != 'now':
+            self.riposte(t, a)
+        elif t.disc == 'Duellist' and t.halo >= int(TUNE['rip_from']) and (a is getattr(t, 'challenged', None) or TUNE['riposte'] == 'old' and t.T >= 3) \
                 and (parried or TUNE['riposte'] == 'free' or self.interrupt_free(t)) and t.once['riposte_r'] != self.round and a.alive() and band(t, a) <= t.reach \
                 and (t.F >= self.guard_vs(t, a) or a.mob) and t.F >= 1:
             t.once['riposte_r'] = self.round  # Riposte
@@ -2655,6 +2683,10 @@ class Fight:
             a.once['bar'] = 1
             boons += 1
             use(a, 'Blade at Rest')
+        if TUNE['ch_dmg'] and getattr(a, 'challenged', None) is t:
+            edge += {'half': (a.T + 1) // 2, 'tier': a.T}.get(TUNE['ch_dmg']) or int(TUNE['ch_dmg'])
+        if TUNE['lunge_dmg'] and label == 'Lunge':
+            edge += {'half': (a.T + 1) // 2, 'tier': a.T}.get(TUNE['lunge_dmg']) or int(TUNE['lunge_dmg'])
         a.first_cut_now = a.once['onecut_r'] != self.round and label not in EXTRA_STRIKES  # One Cut: hit or miss
         if label not in EXTRA_STRIKES:
             a.once['onecut_r'] = self.round
@@ -3163,6 +3195,8 @@ class Fight:
 
     def after_strike_hit(self, a, t, d, wager, crit, declare, label):
         if a.side == 'foe':
+            if 'always' in TUNE['rip']:
+                self.riposte(t, a)
             if getattr(a, 'contract', False) and t.side == 'pc' and a.alive():
                 a.contract = False  # Contract: it broke the term, so it's Exposed
                 self.status(a, 'Exposed', 2, src=getattr(a, 'term_by', None))
