@@ -1462,12 +1462,15 @@ The fights also play the whole list now. They used to skip *Recite the Law*, *Vi
 | With *Shield of the Law* | 69.2% | 76% | 59% | 87 / 71 / 62 / 61 / 66 |
 | *Plant the Staff* at half damage | 71.5% | 78% | 61% | 88 / 73 / 64 / 63 / 70 |
 | *Hold the Gate* with a curse | 73.4% | 80% | 64% | 89 / 75 / 66 / 65 / 72 |
+| *Shield Wall* with a Press | 74.5% | 80% | 66% | 88 / 76 / 68 / 67 / 74 |
 
 *Plant the Staff* now halves the damage in its main text. Its Talent A, which used to do that, deals your Tier in damage to the foe, whether its Strike hits or misses. Since each Strike costs it less HP, the Wall in the fights takes a Strike for any ally while it has more than a quarter of its HP, where it used to wait until the ally was hurt.
 
 *Hold the Gate* gives foes at Close to you a curse on attacks against anyone else. Its main text used to make foes spend an action to move past you, which hardly ever came up in the fights. That is Talent B now, in place of a talent that hurt a foe for trying, and with the mastery they can't pass at all.
 
-This puts the Wall inside the target, at its lower edge.
+*Shield Wall* comes with a Press now, for the same 1 Flame. It used to take an action of its own, so the Wall hardly ever used it.
+
+This puts the Wall on target. *Arrest*, *Recite the Law* and *Vigilance* still add little.
 
 
 ### What the fights leave out
@@ -1481,7 +1484,7 @@ This puts the Wall inside the target, at its lower edge.
 | Duellist | *Footwork*, *Overbear*, *Hidden Reserve* | | *Next Challenger* B and mastery |
 | The Hunter | *Beast Strike*, and *Go for the Throat* with it | *Drive the Prey*, *Bring It Down* | *Harry* mastery |
 | Belligerent Knight | | *Headlong* | *Headlong* B |
-| Wall of Throne | | *Shield Wall*, *Recite the Law*, *Vigilance* | *Vigilance* B |
+| Wall of Throne | | *Recite the Law*, *Vigilance* | *Vigilance* B |
 
 Three more limits: *Edge Sense* counts against every attack, not only edged weapons, which flatters the Cutter. *Cut the Arrow* works on a 3 or more, as if it had Talent A. And the sample foes rarely give statuses or walk away, so anything that answers those is worth more at a table than here.
 
