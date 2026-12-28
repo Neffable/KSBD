@@ -422,6 +422,7 @@
     "Circle": "Spend your free move turning round a foe at Close. You stay where you are, and it counts as moving a band for Vertigo Bullet.",
     "Rescue": "An ally at Close who is down comes back at a quarter HP.",
     "Purge": "Purge the poison (ends Poisoned).",
+    "Bind wound": "Stop the bleeding (ends Bleeding). This action doesn't cost you 1 damage.",
     "Break free": "Break a hold (ends Immobile from a hold).",
     "Stand up": "You're no longer Prone.",
     "Draw and Cut": "Press and Strike as a single action; the Strike's wager can't exceed your Tier + 2. Your blade is out after that: spend an action to sheathe it before you use this again.",
@@ -2004,6 +2005,7 @@
     var forRound = left === 1; // Exposed lasts a round unless its source says longer: see closeOpenings()
     if (G.turn && G.turn.u === t && left < 50) left += 1;
     if (s === "Disarmed") { if (!hasWeapon(t)) { log("info", nm(t) + " has no weapon to lose."); return; } left = 99; } // until they spend an action on it
+    if (s === "Bleeding") left = 99; // the same
     if (s === "Poisoned" && !t.st[s] && src && gtag(src, "venomCurse")) { t.nextCurse = (t.nextCurse || 0) + 1; log("pc", nm(t) + " takes a curse on its next attack (Poisoned Knife)."); }
     if (!t.st[s]) { fx("float", { on: t.id, text: s, cls: "status" }); if (bad(s)) since(t, "status", { name: s }); }
     if (s === "Bleeding") bleedMark(t);
@@ -5450,6 +5452,14 @@
   async function bleedNow() { bleedOut(); await settleScars(); }
   // one more action or interrupt would drop them: the computer's heroes hold still
   function bledDry(u) { return S(u, "Bleeding") && u.HP + (u.vig || 0) + (u.beast ? u.hide || 0 : 0) <= 1; }
+  // an action on the wound ends it, and costs nothing itself: it has stopped by the time that's done
+  function bindWound(u) { bleedOut(); G.turn.acts--; clearStatus(u, "Bleeding"); G.turn.paid = G.turn.acts; log(u.side === "foe" ? "foe" : "pc", nm(u) + (u.kind === "mob" ? " bind their wounds." : u.side === "foe" ? " binds its wound." : " binds the wound.")); }
+  // is it worth half a turn to the computer? For a mob, always: it has one attack a turn, so an action to spare.
+  // Otherwise once it's down to about two more rounds of bleeding
+  function wantsBind(u) {
+    if (!S(u, "Bleeding") || !G.turn || G.turn.acts < 1) return false;
+    return u.kind === "mob" ? G.turn.acts > 1 : u.HP + (u.vig || 0) + (u.beast ? u.hide || 0 : 0) <= 4;
+  }
   // actions already spent when the bleeding starts don't count
   function bleedMark(u) { if (G.turn && G.turn.u === u && !S(u, "Bleeding")) G.turn.paid = G.turn.acts; }
   function moreActs() { G.turn.acts++; if (G.turn.paid !== undefined) G.turn.paid++; }
@@ -7918,6 +7928,8 @@
       run: async function (u, t, o) { var a = byId(o.ally); T().acts--; u.F -= rescueCost(a); getUp(a); log("pc", nm(u) + (headed(a) ? " puts " + nm(a) + "'s head back where it goes (" : " pulls " + nm(a) + " back up (") + a.HP + " HP)."); moment(u.name + " rescued " + a.name + "."); } },
     { id: "Purge", group: "other", show: function (u) { return S(u, "Poisoned"); }, avail: function (u) { return needAct(); },
       run: async function (u) { T().acts--; delete u.st.Poisoned; log("info", nm(u) + " purges the poison."); } },
+    { id: "Bind wound", group: "other", show: function (u) { return S(u, "Bleeding"); }, avail: function (u) { return needAct(); },
+      run: async function (u) { bindWound(u); } },
     { id: "Break free", group: "other", show: function (u) { return !!u.heldBy || !!u.holding; }, avail: function (u) { return needAct(); },
       run: async function (u) { T().acts--; if (u.heldBy) { var h = byId(u.heldBy); releaseHold(u); log("info", nm(u) + " breaks free of " + (h ? nm(h) : "the hold") + "."); } else if (u.holding) { var x = byId(u.holding); if (x) releaseHold(x); log("info", nm(u) + " lets go."); } } },
     { id: "Signature", group: "sig", wager: function (u) { return u.sigGeneric || ["Final Slash", "Knife in the Dark", "Sparrow Pecks the Ox", "Perfect Counter"].indexOf(u.sig) >= 0; },
@@ -11221,7 +11233,7 @@
   async function aiDo(u, id, t, o) {
     var a = actionById(id);
     if (!a || (a.show && !a.show(u)) || a.avail(u, t)) return false;
-    if (a.group !== "free" && bledDry(u)) return false;
+    if (a.group !== "free" && id !== "Bind wound" && bledDry(u)) return false;
     if (o && typeof o.wager === "number") o.wager = aiFlame(u, t, o.wager);
     await named(u, actName(u, a), function () { return secondOne(function () { return a.run(u, t, o || {}); }); }, targets(a, u) && t);
     await duelDue();
@@ -11253,6 +11265,7 @@
     var said = u.lieut && (byId(u.owner) || {}).ctrl === "me" && aimOf(u);
     var t = said && said.side === "foe" && alive(said) ? said : nearestFoe(u);
     if (!t) return;
+    if (wantsBind(u)) await aiDo(u, "Bind wound", t);
     if (S(u, "Disarmed")) await aiDo(u, "Recover weapon", t);
     if (gtag(u, "cursed") && !u.beast) await aiDo(u, "Change shape", t);
     if (u.has["The Ancient Form"] && enemies(u).some(function (f) { return gcond("bigger", u, f, {}); })) await aiDo(u, "The Ancient Form", t);
@@ -11307,6 +11320,7 @@
       if (aiShadow(u, t)) await aiDo(u, "Hide", t);
       // and stabs before it Presses, because a Press would end Concealed
       if (canStab(u, t) && S(u, "Concealed") && await aiDo(u, ownId("Backstab"), t, { wager: u.F })) continue;
+      if (wantsBind(u) && await aiDo(u, "Bind wound", t)) continue;
       await aiFree(u, t);
       if (!alive(u) || G.over) break;
       // the beast goes in where the Hunter can't reach
@@ -11382,6 +11396,7 @@
     var g2 = 0;
     while (T().acts > 0 && alive(u) && !G.over && g2++ < 3) {
       if (t && !alive(t)) t = nearestFoe(u);
+      if (await aiDo(u, "Bind wound", t)) continue; // nothing better to do
       if (u.lit && u.meals && u.fuel <= 3 && await aiDo(u, "Eat", t)) continue;
       if (await aiGeneric(u, t, "support")) continue;
       if (await aiForm(u, t, true)) continue;
@@ -11427,6 +11442,7 @@
     var aim = aimOf(c), t = aim && aim.side === "foe" && alive(aim) ? aim : nearestFoe(c);
     if (!t) return;
     G.turn.auto = true;
+    if (wantsBind(c)) bindWound(c);
     if (!G.turn.moved && band(c, t) > c.reach && !canMove(c)) { var cs = bestStep(c, t); if (cs) { G.turn.moved = true; await stepUnit(c, cs, "move"); } }
     var attacked = G.turn.struck || G.turn.pressed;
     while (G.turn.acts > 0 && alive(c) && alive(t) && !attacked) {
@@ -12479,6 +12495,7 @@
       if (!tt.used.Hide && !S(f, "Concealed") && hideSpot(f)) add({ id: "Hide", kind: "util", slot: "Action", text: "Concealed: attacks against it from Short or further take a curse, until it attacks." }, function () { foeHide(f, tt); });
       if (!noPress && petNear(f)) add({ id: "Press the beast", kind: "util", slot: "Press", text: "+2 Flame. Nothing hurts the beast itself." }, function () { pressPet(f, petNear(f), tt); });
       if (!tt.used.Gather) add({ id: "Gather", kind: "util", slot: "Action", text: "+1 Flame." }, function () { foeGather(f, tt); });
+      if (S(f, "Bleeding")) add({ id: "Bind wound", kind: "util", slot: "Action", text: "Ends Bleeding. This action doesn't cost it 1 damage." }, function () { bindWound(f); });
       if (f.heldBy || f.holding) add({ id: "Break free", label: f.heldBy ? "Break free" : "Let go", kind: "util", slot: "Action", text: f.heldBy ? "Get out of the hold." : "Drop who it's holding." }, function () {
         var h = byId(f.heldBy || f.holding); tt.acts--;
         releaseHold(f.heldBy ? f : h); log("foe", nm(f) + (f.heldBy ? " breaks free of " : " lets go of ") + nm(h) + ".");
@@ -12571,7 +12588,7 @@
       // the game master's word: what a creature shrugs off or ignores doesn't come into it
       if (m.s === "Disarmed" && !hasWeapon(u)) { log("info", nm(u) + (u.kind === "mob" ? " have" : " has") + " no weapon to lose."); render(); return; }
       if (m.s === "Bleeding") bleedMark(u);
-      u.st[m.s] = { left: m.long || m.s === "Disarmed" ? 99 : G.turn && G.turn.u === u ? 2 : 1, src: null };
+      u.st[m.s] = { left: m.long || m.s === "Disarmed" || m.s === "Bleeding" ? 99 : G.turn && G.turn.u === u ? 2 : 1, src: null };
       armsSync(u);
       log("hand", nm(u) + (u.kind === "mob" ? " are " : " is ") + m.s + by + ".");
     } else if (m.op === "unst") {
@@ -12852,6 +12869,7 @@
     // someone is running the foes: they play the turn, or leave the rest of it to the computer
     if (gmRuns(f) && await gmTurn(f, tt, only, blocked) !== "auto") { await settleScars(); if (G.turn === tt) { endTurn(f); G.turn = null; } render(); return; }
     tt.auto = true;
+    if (wantsBind(f)) { bindWound(f); render(); toSee = true; await foeBeat(); }
     if (foeSigReady(f) && tt0(f) && foeSigUseful(f)) await foeSignature(f);
     if (!alive(f) || G.over) { endTurn(f); G.turn = null; return; }
     if (!tt.pressed && !tt.struck && await foeOpen(f, tt) || !alive(f) || G.over) { endTurn(f); G.turn = null; render(); return; }
@@ -12869,6 +12887,7 @@
       await bleedNow();
       await foeBeat();
       if (!alive(t) || !alive(f)) break;
+      if (wantsBind(f)) { bindWound(f); continue; }
       // a foe with a charge of its own takes the run-up when it can
       if (ffx(f).charge && !pressed && !tt.used.Sprint && tt.acts >= 2 && band(f, t) === 1 && alt(f) === alt(t) && !canMove(f) && !foesAtClose(f).length) {
         tt.acts--; tt.used.Sprint = true;
@@ -12937,6 +12956,7 @@
     while (alive(f) && !G.over && tt.acts > 0 && hb++ < 3) {
       await bleedNow(); if (!alive(f)) break;
       await foeBeat();
+      if (S(f, "Bleeding")) { bindWound(f); continue; } // nothing better to do
       if (!tt.used.Hide && worthHiding(f)) { foeHide(f, tt); continue; }
       if (!pressed && petNear(f)) { pressed = true; pressPet(f, petNear(f), tt); continue; } // no hero to Press: the beast will do
       var coming = enemies(f).filter(function (h) { return !h.down && band(f, h) > f.reach && band(f, h) <= f.reach + 2; });
@@ -13089,7 +13109,7 @@
     return out.join("");
   }
   var STATUS = {
-    Bleeding: "1 damage each time it spends an action or uses an interrupt; Armor doesn't help",
+    Bleeding: "1 damage each time it spends an action or uses an interrupt, until it spends an action to end it; Armor doesn't help",
     Blinded: "Can't see past Close; a curse on attacks", Concealed: "Attacks from Short or further take a curse; ends when it attacks",
     Dazed: "Only one action on its turn", Exposed: "The next Strike against it needs no Guard and ignores Scale", Overextended: "Charged in with a Rush: −2 Defense until its next turn", Guarded: "Guard Up: +2 Defense until its next turn", Ready: "Readied a Press: fires when its target comes within reach or attacks it",
     Hatred: "A curse on attacks that don't target the one it hates", Immobile: "Can't change band", Pacified: "A curse on Strikes and gambits",
@@ -13106,7 +13126,7 @@
   // the same, said to the one who has it: what their panel's Status row says when pointed at
   var CURSE = " (roll a d6 and take it off the d20)";
   var STATUS_YOU = {
-    Bleeding: "You take 1 damage each time you spend an action or use an interrupt, once it's finished. Your Armor doesn't help. Your free move and anything Free don't set it off.",
+    Bleeding: "You take 1 damage each time you spend an action or use an interrupt, once it's finished. Your Armor doesn't help. Your free move and anything Free don't set it off. Spend an action on Bind wound to end it; that one costs no damage.",
     Blinded: "You can't see past Close, and your Strikes, gambits and spells take a curse" + CURSE + ".",
     Concealed: "Attacks on you from Short or further take a curse" + CURSE + ". It ends when you attack.",
     Dazed: "You have only one action on your turn. Your free move still works.",
@@ -13585,7 +13605,7 @@
     "Get Him!": "📣", "Make an Example": "💀", Shove: "✋", "Smashing Sweep": "🌀", Judgment: "⚖️", "Shield Wall": "🛡️",
     "Petal Shield": "🌸", "Blink Strike": "⚡", Haste: "💨", "Distance Cut": "🌙", "Blade of the Self": "🔪", "Shared Stillness": "🧘",
     "Knot of Distance": "➰", "Bring It Down": "🐺", Hide: "🌫️", "Mark Quarry": "🎯", "Divided Self": "👥",
-    "Crew Press": "✊", "Crew Strike": "⚔️", Sprint: "🏃", Rush: "⏩", "Guard Up": "🔰", Ready: "⏳", Gather: "🕯️", Hide: "🌫️", Aim: "🏹", Load: "🔄", Circle: "🌀", Rescue: "🤝", Purge: "💧", "Break free": "⛓️", Signature: "🌟",
+    "Crew Press": "✊", "Crew Strike": "⚔️", Sprint: "🏃", Rush: "⏩", "Guard Up": "🔰", Ready: "⏳", Gather: "🕯️", Hide: "🌫️", Aim: "🏹", Load: "🔄", Circle: "🌀", Rescue: "🤝", Purge: "💧", "Bind wound": "🩹", "Break free": "⛓️", Signature: "🌟",
     Disarm: "🔓", Hook: "🪝", Pull: "🧲", "Recover weapon": "🗡", "Command Matter": "🪨", Draw: "🏹", Judge: "⚖️", "Ease the string": "🕊️", "Swap with double": "🪞", "Mending Press": "🤲", "Gem form": "💎", "Lent skin": "💎", "The Worldstone Whole": "💠",
     "Change Form": "🔄", "Drop Form": "🧍", "Free Rush": "⏩", "Petal move": "🌸", "Hold back": "🕊️", Subdue: "🤚", "Release breath": "🌬️", "Pay in blood": "🩸", "Drop the curse": "⛓️",
     "Show form": "🔥", "Fly up": "🔼", "Fly down": "🔽", "Fold form": "🐚", Drink: "🍶", Eat: "🍗", "Light the fire": "🔥", "Put the fire out": "🧯", "The Great Palm": "🖐️", "Empty Palm Vanquishes the Wicked": "💥", "The First Palm": "🖐️", "Killing blow": "👐", "The Head Leaves the Body": "👐", "The Ancient Form": "👁️", "Yebn Bal Pura's Last Purity": "🧿",
@@ -13951,7 +13971,7 @@
   function actionGroups(u, t) {
     var groups = { attack: [], abil: [], move: [], free: [], other: [], sig: [], fly: [] };
     ACTIONS.forEach(function (a) {
-      if (u.crew ? !a.crew && a.id !== "Sprint" : a.crew) return;
+      if (u.crew ? !a.crew && a.id !== "Sprint" && a.id !== "Bind wound" : a.crew) return;
       if (a.show && !a.show(u)) return;
       if (TUT.on && !TUT.shows(a.id)) return;
       if (a.id === "Change Form" || a.id === "Drop Form" || a.id === "Gem form" || a.id === "Light the fire" || a.id === "Put the fire out") return; // on or under the stance button

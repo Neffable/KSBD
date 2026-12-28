@@ -296,7 +296,7 @@ def reference():
 </div>
 <div>
 <div class="panel">{h("Statuses", "until the end of your next turn, unless it says otherwise")}{table([
-        ("Bleeding", "1 damage per action or interrupt"),
+        ("Bleeding", "1 damage per action or interrupt. An action ends it"),
         ("Blinded", "Can't see past Close. A curse on attacks"),
         ("Concealed", "Attacks on you from Short or further take a curse. Ends when you attack"),
         ("Dazed", "Only one action. You can still move"),
@@ -322,7 +322,7 @@ def reference():
         ("Sweep 4", "Smashing weapon. Prone and Dazed")])}
 <p>High Guile makes your gambits cheaper, to 1 at least. A push or pull into a hazard does 2 damage, or the hazard's own if that's worse.</p></div>
 <div class="panel">{h("Range and cover")}{table([
-        ("Close", "Arm's reach: swords and fists"), ("Short", "A few steps: reach and thrown weapons, most spells"),
+        ("Close", "Arm's reach: swords and fists"), ("Short", "A few steps: reach, thrown, most spells"),
         ("Medium", "Shouting distance: bows, guns, some thrown weapons"), ("Long", "In sight: bows and guns"),
         ("Cover", "From Short or further: light +1 Defense, heavy +2, full can't be attacked"),
         ("High ground", "+1 boon against foes below you")])}</div>
