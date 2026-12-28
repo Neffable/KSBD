@@ -54,7 +54,7 @@ if 'through_many' not in ENV:
 LIVE = dict(table.TUNE)
 
 # {setting: (its Path, or 'all' for a rule everyone shares; its value before)}, for changes since the copy was saved
-SINCE_SAVED = {'grit_cost': ('Iron', 1), 'knight_sig': ('Iron', 'heaven'), 'paid_cap': ('Iron', 3), 'paid_bleed': ('Iron', True), 'wall_press': ('Iron', 'defense'), 'recite': ('Iron', 'choice'), 'trance': ('Iron', 'damage'), 'lone_wall': ('Iron', False),
+SINCE_SAVED = {'wound_boon': ('Iron', 1), 'wound_guard': ('Iron', 0), 'shrug_one': ('Iron', False), 'wound_open': ('Iron', 0.5), 'wound_bind': ('Iron', 4), 'grit_cost': ('Iron', 1), 'knight_sig': ('Iron', 'heaven'), 'paid_cap': ('Iron', 3), 'paid_bleed': ('Iron', True), 'wall_press': ('Iron', 'defense'), 'recite': ('Iron', 'choice'), 'trance': ('Iron', 'damage'), 'lone_wall': ('Iron', False),
                'challenge_dmg': ('Edge', 0), 'counter_guard': ('Edge', False), 'riposte': ('Edge', 'free'),
                'unst_vigor': ('Iron', 0), 'wreck_cost': ('Iron', 2),
                'swat_cost': ('Breath', 2)}
@@ -63,7 +63,7 @@ SINCE_SAVED = {'grit_cost': ('Iron', 1), 'knight_sig': ('Iron', 'heaven'), 'paid
 # else on the Discipline's list is a gap. An ability marked '-' is played but comes up in fewer than one
 # in ten of the fights it is held in (`uses`): builds only take it once they've run out of others.
 PLAYS = {
-    'Belligerent Knight': {'Bloody Charge': 'ABM', 'Grit Teeth': 'ABM', 'Belligerent Oath': 'ABM', 'Blood for Blood': 'ABM',
+    'Belligerent Knight': {'Bloody Charge': 'ABM', 'Grit Teeth': 'ABM', 'Open Wound': 'ABM', 'Blood for Blood': 'ABM',
                            "Knight's Fury": 'ABM', 'Shrug It Off': 'ABM', 'Roar': 'ABM', 'Headlong': '-AM'},
     'Wall of Throne': {'Plant the Staff': 'ABM', 'Shield Wall': 'ABM', 'Judgment': 'ABM', 'Arrest': 'ABM', 'Oath of Service': 'ABM',
                        'Recite the Law': 'ABM', 'Vigilance': '-M', 'Hold the Gate': 'ABM'},
@@ -153,7 +153,7 @@ def hero(body, disc, T, build):
         u.halo = 1 if u.attrs[3] >= 3 else 0
     if has('Stone Fist'):
         u.reach = 1
-    names = set(LISTED[disc]) | {'Parting Cut'}
+    names = set(LISTED[disc]) | {'Parting Cut', 'Belligerent Oath'}
     for f in [f for f in u.feats if re.sub(r' (mastery|A|B)$', '', f) in names]:
         del u.feats[f]
     acts = []

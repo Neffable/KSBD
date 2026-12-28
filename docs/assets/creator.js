@@ -61,7 +61,6 @@
       xpGot: [], born: 0, // XP from play mode already added, and when this character was started (see takeXp)
       origin: D.origins[0].name, people: "", order: "", fated: false, destiny: "", heirloom: "",
       path: D.paths[0].name, discipline: first.name,
-      oathAB: 1, // Belligerent Oath's talents are in their new order (see swapOath)
       abilities: {}, lost: [], mastery: "", masteries: [], // the free one from rung 4, and the ones bought at Tier V
       nodes: {}, form: "", gave: {}, gaveNote: {}, // what Twenty Five Purities has cost, by the keystone that took it
       clan: "", formGift: "", // their hidden clan, in the Shadow Arts, and a Form they keep for free (see fromSaved)
@@ -83,7 +82,6 @@
   function fromSaved(s) {
     var b = Object.assign(blank(), { attributes: {} }, s);
     if (!/^[a-z0-9-]{1,200}$/.test(b.pid)) b.pid = "";
-    b.oathAB = s.oathAB || 0;
     // Until December 2026 a Hunter's Shadow School was their clan and came with the Shadow Arts' Form.
     // One who had it keeps it free, in the clan their sheet showed.
     if (s.formGift === undefined && s.discipline === "The Hunter" && s.nodes && (s.nodes["The Shadow Arts"] || []).indexOf("root") >= 0) {
@@ -422,18 +420,6 @@
       m = isObj(m) ? m : {}; abs[n] = { talents: m.both ? [0, 1] : [m.talent ? 1 : 0], gift: true };
     });
   }
-  // Belligerent Oath's talents changed places on 27 December 2026: a character from before keeps the one they
-  // bought. The saved build itself is left as it is, so opening it again doesn't swap them back
-  function swapOath() {
-    if (S.oathAB) return;
-    var N = "Belligerent Oath", turn = function (abs) {
-      var m = (abs || {})[N], o = {}; if (!m) return abs;
-      o[N] = Object.assign({}, m, { talents: m.talents.map(function (i) { return 1 - i; }).sort() });
-      return Object.assign({}, abs, o);
-    };
-    S.oathAB = 1; S.abilities = turn(S.abilities);
-    if (S.adv && S.adv.base) S.adv = Object.assign({}, S.adv, { base: Object.assign({}, S.adv.base, { abilities: turn(S.adv.base.abilities) }) });
-  }
   function hasMastery(a) { return !!a && (S.mastery === a || S.masteries.indexOf(a) >= 0); }
   // What a mastery bought with XP still needs, or "" (GM override lifts the Tier and the talents)
   function masteryNeeds(a) {
@@ -485,10 +471,10 @@
     S.tier = Math.min(5, Math.max(1, +S.tier || 1));
     migrateTalents(S.abilities);
     if (S.adv && S.adv.base) migrateTalents(S.adv.base.abilities);
-    swapOath();
     var d = disc(S);
     S.lost = (Array.isArray(S.lost) ? S.lost : []).filter(function (l) { return isObj(l) && typeof l.n === "string"; });
     if (S.discipline === "The Hunter") { renameAbility("Hamstring", "Bring It Down"); renameAbility("Deep Mark", "Pack Tactics"); }
+    if (S.discipline === "Belligerent Knight") renameAbility("Belligerent Oath", "Open Wound"); // 28 December 2026
     Object.keys(S.abilities).forEach(function (a) {
       var ab = byName(d.abilities, a);
       if (!ab) { S.lost.push({ n: a, gift: !!S.abilities[a].gift }); delete S.abilities[a]; }
