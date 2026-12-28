@@ -1452,7 +1452,7 @@ The fights also play the whole list now. They used to skip *Recite the Law*, *Vi
 
 `TUNE=tenets=law,emblem3=True,wall_aura=False` runs the old text, and `TUNE=wall_aura=False` the simpler *Tenets* alone.
 
-### The Wall of Throne's Armor
+### The Wall of Throne's Armor and *Plant the Staff*
 
 *Shield of the Law* is a second trait: you and allies at Close to you gain Armor equal to half your Tier, rounded up. *Burning Emblem* now adds 1 to that, in place of 1 Armor for allies only. It was the biggest gain found, because it works from the first turn and nobody has to spend anything.
 
@@ -1460,8 +1460,11 @@ The fights also play the whole list now. They used to skip *Recite the Law*, *Vi
 | --- | --- | --- | --- | --- |
 | Simpler *Tenets* | 61.3% | 68% | 52% | 79 / 63 / 53 / 54 / 57 |
 | With *Shield of the Law* | 69.2% | 76% | 59% | 87 / 71 / 62 / 61 / 66 |
+| *Plant the Staff* at half damage | 71.5% | 78% | 61% | 88 / 73 / 64 / 63 / 70 |
 
-The Wall still needs about 6 points from its abilities. A Wall who never spends Flame on *Arrest* is already at 71%.
+*Plant the Staff* now halves the damage in its main text. Its Talent A, which used to do that, deals your Tier in damage to the foe, whether its Strike hits or misses. Since each Strike costs it less HP, the Wall in the fights takes a Strike for any ally while it has more than a quarter of its HP, where it used to wait until the ally was hurt.
+
+The Wall still needs about 3 to 4 points from its other abilities.
 
 
 ### What the fights leave out

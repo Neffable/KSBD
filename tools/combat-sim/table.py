@@ -220,7 +220,8 @@ TUNE = dict(
     tenets='ally',             # Tenets: a foe that attacks an ally at Close to the Wall is Guilty, and that's all (before: 'law', also one that breaks a tenet, and from Tier II the Guilty take a curse against allies)
     emblem3=False,             # Burning Emblem reaches Short and gives 1 vigor a turn from Tier III (before: True)
     wall_aura=True,            # Shield of the Law: the Wall and allies at Close get Armor of half the Wall's Tier, rounded up, and Burning Emblem adds 1 to it (before: False, Burning Emblem alone, 1 Armor for allies)
-    staff_when='most',         # policy: Plant the Staff for an ally below 80% HP while the Wall is above 40% ('hurt': below 50%; 'all': for anyone, while above 25%)
+    staff='half',              # Plant the Staff: you take half the damage, and talent A deals your Tier in damage to the foe (before: 'full', half damage was talent A)
+    staff_when='all',          # policy: Plant the Staff for an ally below 80% HP while the Wall is above 40% ('hurt': below 50%; 'all': for anyone, while above 25%)
     law_when='spare',          # policy: Recite the Law with an action the Wall can't Strike with ('first': also in place of the first Press of the fight; 'press': in place of any Press it doesn't need, with two foes to judge)
     shield_when='spare',       # policy: the same for Shield Wall ('press': in place of a Press it doesn't need, with two allies at Close)
     school='',                 # the Hunter's Shadow School, from the old text: Moth, Panther, Wasp, Scorpion, Toad or Wolf
@@ -336,7 +337,7 @@ class U:
         self.judged = None      # Judgment, talent B: whose
         self.sworn = []         # Oath of Service: the named allies
         self.sworn_b = False    # one of them, with talent B
-        self.staff_half = False  # Plant the Staff, talent A
+        self.staff_half = False  # took this Strike with Plant the Staff, at half damage
         self.quarry = None
         self.pet = None         # the band the Hunter's beast is in
         self.pet_now = False    # this attack is the beast's
@@ -1935,8 +1936,14 @@ class Fight:
         self.L(f'    {w.name} plants the staff and takes the Strike meant for {t.name}.')
         if not sworn:
             w.pos = t.pos  # the mastery: move to Close with them first
-        w.staff_half = w.has('Plant the Staff A')
+        w.staff_half = TUNE['staff'] == 'half' or w.has('Plant the Staff A')
         return True
+
+    def staff_back(self, w, a):
+        """Plant the Staff, talent A: the foe takes the Wall's Tier in damage once its Strike is over, hit or miss."""
+        if w is not None and w.staff_half and TUNE['staff'] == 'half' and w.has('Plant the Staff A') and a.alive():
+            self.L(f'    {a.name} is hurt by the staff.')
+            self.damage(a, w.T, w)
 
     def can_parry(self, t):
         if not t.has('Parry') or not TUNE['parry_when'] or not (self.interrupt_free(t) or t.has('Parry mastery') and t.once['parry_r'] != self.round):
@@ -2546,6 +2553,7 @@ class Fight:
                 d = (sim.flame(wager, self.rng) + a.Edge) // 2
                 self.L(f'    {t.name}\'s Mirror Ward turns it back: ')
                 self.damage(a, max(1, d - a.armor()), t)
+            self.staff_back(redirect, a)
             return None
         # hit
         if t.side == 'pc':
@@ -2657,6 +2665,7 @@ class Fight:
             if t.exposed_to is a:
                 t.exposed_to = None
         self.after_strike_hit(a, t, d, wager, crit, declare, label)
+        self.staff_back(redirect, a)
         return d
 
     def burst(self, u, t):

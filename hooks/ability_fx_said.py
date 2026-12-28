@@ -265,7 +265,7 @@ SAID = {
     "Once a fight, end a status on yourself at the start of your turn": [trig("turn", "clear", once="fight", **iff("hasBad"))],
     "You can't be surprised, and you act first in an ambush": NOTE,
     "Name an ally at the start of a fight: you can Plant the Staff for them at any range, even if you don't have that ability":
-        [tag("oath"), dict(x="int", on="attacked", k="strike", who="ally", r=0, ward=1, unless="Plant the Staff", cost=1, do=[dict(e="redirect")])],
+        [tag("oath"), dict(x="int", on="attacked", k="strike", who="ally", r=0, ward=1, unless="Plant the Staff", cost=1, do=[dict(e="redirect"), dict(e="half")])],
     "Every foe within Short who hears you must choose: become Guilty or take a curse on its next attack": [P("foes", r=1, law=1)],
     "You ignore difficult features and break cover by moving through it": [P("nodiff", n=1), P("ram", n=1, types=["cover"])],
     "Move up to two bands, through any foes in the way; each foe you pass takes your Tier + 1 in damage":
@@ -1068,7 +1068,7 @@ TALENTS = {
         "The two Presses can target different foes": [rider("Knight's Fury", spread=1)],
         "While you're bloodied, make three Presses instead": [rider("Knight's Fury", set={"n": 3}, **iff("bloodied"))]},
     "Plant the Staff": {
-        "You take only half its damage": [irider("Plant the Staff", do=[dict(e="half")])],
+        "The foe also takes your Tier in damage": [irider("Plant the Staff", do=[dict(e="hurtSrc", n="T", late=1)])],
         "It also works for allies within Short: move to Close with them first": [irider("Plant the Staff", set={"r": 1, "goto": 1})]},
     "Shield Wall": {
         "They also gain +1 Armor": [frider("Shield Wall", add=[buff("team", 0, "next", P("armor", n=1))])],

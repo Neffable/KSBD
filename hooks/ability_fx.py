@@ -1641,7 +1641,7 @@ INT_FX = [
     (r"an attack against you hits its own maker instead", [dict(e="reflect")], dict(on="hit")),
     (r"take a hit meant for an ally at Close", [dict(e="redirect")], dict(on="hit", who="ally", r=0)),
     (r"[Tt]ake a hit meant for an ally within Short", [dict(e="redirect")], dict(on="hit", who="ally", r=1)),
-    (r"[Tt]ake a Strike meant for an ally at Close to you", [dict(e="redirect")], dict(on="attacked", k="strike", who="ally", r=0)),
+    (r"[Tt]ake a Strike meant for an ally at Close to you, at half damage", [dict(e="redirect"), dict(e="half")], dict(on="attacked", k="strike", who="ally", r=0)),
     (r"it hits you instead", [dict(e="redirect")], None),
     (r"absorb it; gain Flame equal to its source's Tier", [dict(e="absorb")], None),
     (r"they stay at 1 HP", [dict(e="stay1")], None),
