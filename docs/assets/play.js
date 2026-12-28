@@ -521,7 +521,7 @@
     "Shield Wall": "Costs 1 Flame. You and allies at Close gain +2 Defense until your next turn.",
     "Plant the Staff": "Interrupt, 1 Flame. Take a Strike meant for an ally at Close to you.",
     "Petal Shield": "You and allies at Close gain vigor equal to your Tier.",
-    "Tenets": "A foe you see break a tenet of the Old Law becomes Guilty, and so does a foe that attacks an ally at Close to you: you may Strike it at Guard − 2. Here a foe also turns Guilty when it attacks someone who is bloodied, Prone, Stunned or Immobile.",
+    "Tenets": "A foe that attacks an ally at Close to you becomes Guilty. You Strike Guilty foes at 2 less Guard.",
     "Law in the Bones": "Your first attack against a Guilty foe gets +1 boon.",
     "Holy Fire": "Once a fight, a Strike counts as divine: it ignores Armor.",
     "Resplendent Soul": "Your Strikes ignore Armor against devils. For an action, as often as you like, show one more stage of your true form: Wings, Burning Crown, Whole Form. Folding it away is free.",
@@ -606,8 +606,8 @@
       { d: { Def: 1, HP: 9, guard: 2, edge: 2, F: 2, vigmax: 2 }, abil: ["Swarm", "Ringside Crowd", "Rally", "Dedicated to Foolishness", "Bear Hug"], load: ["Rally"], buys: "Might 4, Grace 2. Rung 3: Loyalty also drops the target's Guard; Rally. Nodes: Ringside Crowd, Dedicated to Foolishness, Bear Hug." }
     ],
     angel: [
-      { d: { HP: 6, guard: 1, edge: 1, F: 1, vigmax: 2 }, abil: ["Arrest", "Second Petal"], load: ["Arrest"], buys: "Might 4. Rung 2: Guilty foes take a curse on attacks against her allies; Arrest. Node: Second Petal." },
-      { d: { Def: 1, HP: 11, guard: 2, edge: 2, F: 2, vigmax: 3 }, abil: ["Arrest", "Second Petal", "Oath of Service", "Stiff Sadness", "Shell of Ages"], load: ["Arrest"], buys: "Might 4, Grace 2. Rung 3: Burning Emblem reaches Short and gives 1 vigor; Oath of Service. Nodes: Second Petal, Stiff Sadness, Shell of Ages." }
+      { d: { HP: 6, guard: 1, edge: 1, F: 1, vigmax: 2 }, abil: ["Arrest", "Second Petal"], load: ["Arrest"], buys: "Might 4. Rung 2: Arrest. Node: Second Petal." },
+      { d: { Def: 1, HP: 11, guard: 2, edge: 2, F: 2, vigmax: 3 }, abil: ["Arrest", "Second Petal", "Oath of Service", "Stiff Sadness", "Shell of Ages"], load: ["Arrest"], buys: "Might 4, Grace 2. Rung 3: Oath of Service. Nodes: Second Petal, Stiff Sadness, Shell of Ages." }
     ],
     white: [
       { d: { HP: 4, guard: 1, edge: 1, F: 2, vigmax: 1 }, abil: ["Slow Time"], load: ["Slow Time"], buys: "Wits 4. Rung 2: Imperceptible Speed teleports; Slow Time." },
@@ -1773,10 +1773,10 @@
   }
   // the Walls of Throne still standing: the ones who judge by the Old Law
   function wallsOf() { return G.units.filter(function (w) { return w.side === "pc" && alive(w) && w.has && w.has.Tenets; }); }
-  // the Wall's Burning Emblem: +1 Armor to allies at Close (within Short from rung 3)
+  // the Wall's Burning Emblem: +1 Armor to allies at Close
   function emblemOn(t) {
     var angel = G.units.filter(function (x) { return x.tpl === "angel" && x.side === "pc" && alive(x); })[0];
-    return !!(angel && angel !== t && haloLit(angel, 3) && band(angel, t) <= (angel.T >= 3 ? 1 : 0));
+    return !!(angel && angel !== t && haloLit(angel, 3) && band(angel, t) === 0);
   }
   // an area's damage after Armor (Shell of Ages adds 1 Armor against Areas)
   function areaArmor(t) { return armorOf(t) + (t.has && t.has["Shell of Ages"] ? 1 : 0) + (t.gp && t.gp.length ? gsum(t, "areaArmor", null, null, { preview: true }).n : 0); }
@@ -2077,7 +2077,6 @@
     if (kind === "strike" && a.headOn === t.id) { b++; why.push("Headlong"); if (!o.preview) a.headOn = null; }
     if (kind === "strike" && a.has && a.has["Read the Line"] && a.readOn && a.readOn[t.id]) { why.push(RTL); if (!o.preview) delete a.readOn[t.id]; }
     if (a.side === "foe" && swarmed(a)) { c += swarmed(a, "swarm2") ? 2 : 1; why.push("Swarm"); }
-    if (a.side === "foe" && a.guilty && t.side === "pc" && wallsOf().some(function (w) { return w.T >= 2 && w !== t; })) { c++; why.push("Guilty (Tenets)"); }
     if (a.def && a.def.excise && bloodied(t)) { b++; why.push("Excise the Weakness"); }
     if (o.boons) { b += o.boons; why.push(o.gen ? o.gen : "charge"); }
     if (o.curseX) { c += o.curseX; why.push(o.curseWhy || "interrupt"); }
@@ -4203,10 +4202,9 @@
       if (a.term && (a.term.what === t.id || a.term.what2 === t.id)) breach(a, "attacks " + nm(t));
     }
     t.cowed = false;
-    // Tenets: a foe that attacks someone helpless becomes Guilty
-    // (someone at Close to a Wall counts whatever their state; reactions() saw who was aimed at)
-    if (a.side === "foe" && !a.guilty && wallsOf().length && (a.atWard || bloodied(t) || S(t, "Prone") || S(t, "Stunned") || S(t, "Immobile"))) {
-      a.guilty = true; log("pc", nm(a) + (a.atWard ? " attacks someone under " + nm(byId(a.atWard)) + "'s protection" : " breaks a tenet of the Old Law") + ": <b>Guilty</b>.");
+    // Tenets: a foe that attacks an ally at Close to a Wall becomes Guilty (reactions() saw who was aimed at)
+    if (a.side === "foe" && !a.guilty && a.atWard && wallsOf().length) {
+      a.guilty = true; log("pc", nm(a) + " attacks someone under " + nm(byId(a.atWard)) + "'s protection: <b>Guilty</b>.");
     }
     // Fierce Horse Soul and Shivering Arrow: a hunter sees its Quarry do the same, and an archer a foe they've judged
     if (a.side === "foe" && !a.guilty && (bloodied(t) || S(t, "Prone") || S(t, "Stunned") || S(t, "Immobile"))) {
@@ -5159,11 +5157,6 @@
     if (u.has && u.has["Ringside Crowd"] && alive(u) && foesAtClose(u).length > 1) { addHalo(u, 1); log("pc", nm(u) + " has a crowd: +1 Halo (Ringside Crowd)."); }
     var hugger = u.heldBy && byId(u.heldBy);
     if (hugger && alive(hugger) && hugger.has && hugger.has["Bear Hug"] && alive(u)) { log("pc", nm(hugger) + " squeezes " + nm(u) + " (Bear Hug)."); damage(u, hugger.T, hugger); }
-    if (u.tpl === "angel" && u.T >= 3 && haloLit(u, 3)) {
-      var warm = sideOf("pc").filter(function (x) { return x !== u && !x.crew && band(x, u) <= 1 && x.vig < x.vigmax; });
-      warm.forEach(function (x) { x.vig += 1; });
-      if (warm.length) log("pc", nm(u) + "'s burning emblem warms " + warm.map(nm).join(", ") + ": +1 vigor.");
-    }
     if (u.kind === "Legend" && !u.roundFlags.cleared) {
       // once a round, a Legend clears one status that has had at least one of its turns
       var old = Object.keys(u.st).filter(function (s0) { return bad(s0) && u.st[s0].seen; })[0];

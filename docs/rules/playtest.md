@@ -1435,9 +1435,26 @@ These Disciplines aren't finished (only the Belligerent Knight has been reworked
 
 The Belligerent Knight's earlier 79% came from a few chosen builds in the two fixed parties. The main one of those wins about 70% here, and the average build 65%.
 
+### The Wall of Throne with simpler Tenets
+
+*Tenets* is now one rule: a foe that attacks an ally at Close to you becomes Guilty, and you Strike Guilty foes at 2 less Guard. There are no tenets to write. The rung 2 upgrade (a curse on Guilty foes' attacks against your allies) and the rung 3 upgrade of *Burning Emblem* (reach Short, 1 vigor a turn) are gone.
+
+The fights also play the whole list now. They used to skip *Recite the Law*, *Vigilance* and *Hold the Gate*, gave *Judgment* its first talent for free, and ignored most of the other talents. That alone changed nothing: the old text still wins 66%.
+
+| | Wins | Hard | Deadly | Tiers I to V |
+| --- | --- | --- | --- | --- |
+| Before | 66.0% | 71% | 58% | 80 / 71 / 59 / 59 / 61 |
+| Simpler *Tenets* | 61.3% | 68% | 52% | 79 / 63 / 53 / 54 / 57 |
+
+- **The lost upgrades were worth about 5 points.** The strength is meant to come back through the abilities.
+- **2 less Guard is worth nothing in these fights.** Without it the Wall wins as often, because one Press is nearly always enough to Strike.
+- **The abilities add little.** Taken alone, each one is worth between nothing and 2 points. *Arrest* loses 2, because its Flame is better spent on a Strike. *Shield Wall* and *Recite the Law* cost an action, and the Wall almost never has one to spare after its Press and Strike.
+
+`TUNE=tenets=law,emblem3=True` runs the old text.
+
 ### What the fights leave out
 
-`winrates.py gaps` prints this list for any Discipline. For the five that have been reworked:
+`winrates.py gaps` prints this list for any Discipline. For the five that have been reworked, and the Wall of Throne:
 
 | Discipline | Not played | Rarely comes up | Talents and masteries that do nothing |
 | --- | --- | --- | --- |
@@ -1446,6 +1463,7 @@ The Belligerent Knight's earlier 79% came from a few chosen builds in the two fi
 | Duellist | *Footwork*, *Overbear*, *Hidden Reserve* | | *Next Challenger* B and mastery |
 | The Hunter | *Beast Strike*, and *Go for the Throat* with it | *Drive the Prey*, *Bring It Down* | *Harry* mastery |
 | Belligerent Knight | | *Headlong* | *Headlong* B |
+| Wall of Throne | | *Shield Wall*, *Recite the Law*, *Vigilance*, *Hold the Gate* | *Vigilance* B |
 
 Three more limits: *Edge Sense* counts against every attack, not only edged weapons, which flatters the Cutter. *Cut the Arrow* works on a 3 or more, as if it had Talent A. And the sample foes rarely give statuses or walk away, so anything that answers those is worth more at a table than here.
 

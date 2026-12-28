@@ -35,8 +35,8 @@ Below those is a card for each ability you can choose (eight for most). The card
 ## How a Discipline works
 
 - **Rung 1 (Tier I):** the core trait (and, for an Art Discipline, its Will rider), and **two abilities** from the list.
-- **Rung 2 (Tier II):** the core trait's upgrade, and one more ability. The core traits of the Belligerent Knight and Edge's Disciplines have no upgrade of their own. Some Edge abilities improve theirs instead. You can't take the ones marked *(from rung 2)* before Tier II.
-- **Rung 3 (Tier III):** the Halo active's upgrade, and one more ability. The Halo actives of the Belligerent Knight and Edge's Disciplines have no upgrade.
+- **Rung 2 (Tier II):** the core trait's upgrade, and one more ability. The core traits of the Belligerent Knight, the Wall of Throne and Edge's Disciplines have no upgrade of their own. Some Edge abilities improve theirs instead. You can't take the ones marked *(from rung 2)* before Tier II.
+- **Rung 3 (Tier III):** the Halo active's upgrade, and one more ability. The Halo actives of the Belligerent Knight, the Wall of Throne and Edge's Disciplines have no upgrade.
 - **Rung 4 (Tier IV):** one ability's **mastery**, free, and one more ability.
 - **Rung 5 (Tier V):** one more ability, and you can start buying masteries.
 - Each ability has **two talents**, A and B. An ability comes without them, whether it was free or bought. You buy each talent separately, for **2 XP**, and you can have either, both or neither.
@@ -80,8 +80,8 @@ A front-line brawler who grows stronger as they bleed.
 
 A protector who holds the line and punishes those who break the law.
 
-- **Core trait, *Tenets***: Write three tenets of the Old Law; one is always "do not kill the innocent". A foe you see break one becomes **Guilty**, and so does a foe that attacks an ally at Close to you. You may Strike a Guilty foe at Guard − 2. *Rung 2:* Guilty foes also take a curse on attacks against your allies.
-- **Halo active, *Burning Emblem***: Allies at Close to you gain +1 Armor. *Rung 3:* The Armor reaches allies within Short, and they gain 1 vigor at the start of your turn.
+- **Core trait, *Tenets***: A foe that attacks an ally at Close to you becomes **Guilty**. You Strike Guilty foes at 2 less Guard.
+- **Halo active, *Burning Emblem***: Allies at Close to you gain +1 Armor.
 - **Signature, *Pillar of Basalt*** · Action: Until your next turn, no foe can move to Close with you or your allies there, and Strikes on allies at Close to you hit you instead, at half damage.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
