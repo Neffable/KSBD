@@ -261,8 +261,9 @@ TUNE = dict(
     fed_armor=True,            # Fed by Wounds: +Tier Armor while bloodied as well (before: False)
     trance='bloodied',         # Battle Trance: the Knight counts as 'bloodied' while Halo is active, but only becomes bloodied (Shrug It Off) at half HP (before: 'damage', +2 on Strikes)
     trance_taken=0,            # damage Battle Trance adds to every hit you take (before: 1)
-    wound_boon=1,              # Open Wound: boons on the first Strike each turn while Bleeding
-    wound_guard=2,             # and Guard, 1 more with talent B
+    wound_guard=1,             # Open Wound: Guard while Bleeding
+    wound_guard_a=1,           # and this much more with talent A
+    wound_boon=1,              # talent B: boons on the first Strike each turn while Bleeding
     wound_open=0.5,            # policy: Open Wound while the Knight has more than this share of their HP, vigor included
     wound_bind=4,              # policy: bind the wound at this much HP and vigor or less, as foes do
     grit_cost=2,               # Flame Grit Teeth costs, 1 less with talent A (before: 1)
@@ -305,9 +306,15 @@ TUNE = dict(
     shield_when='spare',       # policy, only with shield='action': the same for Shield Wall ('press': in place of a Press it doesn't need, with two allies at Close)
     sun=4,                     # with halo='ally': Flame Sun Among Us gives every other ally (before: 0, everyone to 10 Flame, and 3 Halo for the others)
     wall='self',               # the Wall of Throne guards itself as well as allies (before: 'ally', every part that only works on allies)
+    law_from='next',           # Tenets: the attack that makes a foe Guilty deals its full damage, and later ones less (before: 'first', that attack too)
+    law_shield='bash',         # Shield of the Law, from Halo 3: once a round, a Guilty foe at Close that attacks the Wall is Pressed for free (before: 'armor', 1 Armor)
+    staff_on='self',           # Plant the Staff: for a Strike at the Wall itself, and the foe always takes damage; talent A covers allies (before: 'ally', allies too, and the damage was talent A)
+    staff_hurt='T',            # what the foe takes: the Wall's Tier ('half': half of it, rounded up)
+    arrest_cost=1,             # Arrest: Flame it takes after the Strike, and talent A Seals each foe once a fight (before: 0, free, and Sealed each time)
     lone_wall=True,            # Tenets: a Guilty foe deals half the Wall's Tier less damage to it; 1 Armor at Halo 3 only; no part of it covers allies (before: False, 2 less Guard and Armor of half its Tier)
     staff_cost=2,              # Flame Plant the Staff costs, 1 less with talent B
-    wall_press='halve',        # Shield Wall: 2 Flame, and the next Strike that hits deals half damage; talent A 1 Armor, mastery two Strikes (before: 'defense', 1 Flame and +2 Defense)
+    wall_press='weaken',       # Shield Wall: 2 Flame, and the foe is Weakened; talent A 1 Armor, mastery every other Guilty foe at Close too (before: 'halve', the next Strike that hits deals half damage, two with the mastery; before that 'defense', 1 Flame and +2 Defense)
+    law_gain='A',              # Recite the Law: the extra damage is talent A, and the mastery reaches Medium (before: 'base', the damage is free, talent A reaches Medium, the mastery deals the full Tier)
     recite='edge',             # Recite the Law: foes within Short are Guilty, and the Wall's Strikes deal half its Tier more to the Guilty; talent B a curse, mastery the full Tier (before: 'choice', Guilty or a curse)
     shield_self=2,             # with wall_press='defense': Defense Shield Wall gives the Wall
     bless_cost=2,              # Flame Blessing costs the Mystic
@@ -448,6 +455,7 @@ class U:
         self.sworn_b = 0        # one of them: the Defense it gives
         self.wall_hits = 0       # Shield Wall: how many more Strikes it halves this round
         self.recited = False     # Recite the Law: more damage to the Guilty for the rest of the fight
+        self.just_guilty = False  # Tenets: this attack made it Guilty
         self.staff_half = False  # took this Strike with Plant the Staff, at half damage
         self.quarry = None
         self.pet = None         # the band the Hunter's beast is in
@@ -1555,7 +1563,7 @@ class Fight(foe_moves.Moves):
             if TUNE['blood_a'] == 'guard':
                 g += 2 if t.has('Blood for Blood mastery') else 1
         if t.S('Bleeding') and t.has('Open Wound'):
-            g += t.has('Open Wound B') + TUNE['wound_guard']
+            g += TUNE['wound_guard'] + (TUNE['wound_guard_a'] if t.has('Open Wound A') else 0)
         if t.S('Hatred') and t.hated is not None and getattr(t, 'roared', None) is t.hated:
             g -= 1  # Roar mastery
         if a.has('Tenets') and t.guilty and not TUNE['lone_wall']:
@@ -1688,7 +1696,7 @@ class Fight(foe_moves.Moves):
                     if src is not None:
                         self.on_drop(src, t)
             return k
-        if TUNE['lone_wall'] and t.has('Tenets') and src is not None and src.side == 'foe' and src.guilty:
+        if TUNE['lone_wall'] and t.has('Tenets') and src is not None and src.side == 'foe' and src.guilty and not src.just_guilty:
             less = d - max(1, d - (t.T + 1) // 2)
             d -= less
             self.L(f'      {src.name} is Guilty: {less} less damage.')
@@ -1878,7 +1886,7 @@ class Fight(foe_moves.Moves):
             return TUNE['swat_cost'] - cheap
         if name == 'Shelter in Light' and TUNE['halo'] == 'self':
             return TUNE['shelter_cost'] - cheap
-        if name == 'Shield Wall' and TUNE['wall_press'] == 'halve':
+        if name == 'Shield Wall' and TUNE['wall_press'] != 'defense':
             return 2 - cheap
         return int(TUNE['flame_costs'] and not cheap)
 
@@ -1922,7 +1930,7 @@ class Fight(foe_moves.Moves):
                 u.once[('vig', self.round)] += 1
                 use(u, 'Vigilance')
             u.int_mark = self.turn_id if self.R['pc_interrupts'] == 'turn' else self.round
-            if u.S('Bleeding') and not u.has('Open Wound A'):
+            if u.S('Bleeding'):
                 u.bleed_due += 1
         else:
             u.int_left -= 1
@@ -2242,7 +2250,7 @@ class Fight(foe_moves.Moves):
         """Plant the Staff: w takes the Strike meant for t. Oath of Service carries it to the named allies, at any range."""
         sworn = t in w.sworn
         near = at_close(w, t) or not TUNE['lone_wall'] and w.has('Plant the Staff mastery') and band(w, t) <= 1
-        if not (sworn or w.has('Plant the Staff') and near):
+        if not (sworn or w.has('Plant the Staff') and near) or TUNE['staff_on'] == 'self' and w is not t and not w.has('Plant the Staff A'):
             return False
         own, hurt = {'most': (0.4, 0.8), 'hurt': (0.4, 0.5), 'all': (0.25, 9)}[TUNE['staff_when']] if w is not t else (0, 9)
         free = sworn and w.has('Oath of Service mastery') and w.once['oath_r'] != self.round and TUNE['wall'] == 'ally'
@@ -2286,9 +2294,9 @@ class Fight(foe_moves.Moves):
         if p is not None and a.alive():
             self.L(f'    The pillar of basalt breaks over {a.name}.')
             self.damage(a, p.T, p)
-        if w is not None and w.staff_half and TUNE['staff'] == 'half' and w.has('Plant the Staff A') and a.alive():
+        if w is not None and w.staff_half and TUNE['staff'] == 'half' and (w.has('Plant the Staff A') or TUNE['staff_on'] == 'self') and a.alive():
             self.L(f'    {a.name} is hurt by the staff.')
-            self.damage(a, w.T, w)
+            self.damage(a, w.T if TUNE['staff_hurt'] == 'T' else (w.T + 1) // 2, w)
         if TUNE['lone_wall'] and w is not None and w.staff_half and w.has('Plant the Staff mastery') and a.alive():
             self.status(a, 'Prone', src=w)
 
@@ -2475,6 +2483,7 @@ class Fight(foe_moves.Moves):
             use(a, 'Dedicated to Foolishness')
         if getattr(a, 'breaks_law', False):
             a.breaks_law = False
+            a.just_guilty = TUNE['law_from'] == 'next'  # until its next attack
             a.guilty = True  # Tenets: it attacked someone at Close to the Wall
             self.L(f'    {a.name} attacks someone under the Wall\'s protection: Guilty.')
         return r, nat
@@ -2497,6 +2506,7 @@ class Fight(foe_moves.Moves):
         if a.first_curse:
             boons -= 1
             a.first_curse = False
+        a.just_guilty = False
         if a.has('The Circle') and a.circle_round != self.round and (t in a.attacked_me or a.has("Lord Intra's Circle") and getattr(t, 'hit_ally_round', -1) == self.round):
             boons += 1
             a.circle_round = self.round
@@ -2628,6 +2638,7 @@ class Fight(foe_moves.Moves):
         t.parrying = False
         if a.side == 'foe' and t.side == 'pc':
             self.gate_strike(a, t)
+        a.just_guilty = False
         return hit
 
     def school_hit(self, a, t):
@@ -2688,8 +2699,21 @@ class Fight(foe_moves.Moves):
                 use(p, 'Opening')
                 self.L(f'      Opening: {p.name} gains 1 Flame.')
 
+    def law_bash(self, t, a):
+        """Shield of the Law, once a round: a foe that was Guilty already has attacked the Wall from Close, hit or miss, and is Pressed for it."""
+        if not TUNE['law_shield'].startswith('bash') or t.disc != 'Wall of Throne' or t.halo < 3 or a.side != 'foe' or not a.guilty or a.just_guilty \
+                or not a.alive() or not t.alive() or t.S('Stunned') or not at_close(t, a) or t.once['bash_r'] == self.round:
+            return
+        t.once['bash_r'] = self.round
+        use(t, 'Shield of the Law (Halo)')
+        had = t.F
+        self.press(t, a, label='Shield of the Law')
+        if TUNE['law_shield'] != 'bash':
+            t.F = min(t.F, had + int(TUNE['law_shield'][4:]))
+
     def riposte(self, t, a):
         """Riposte, once a round: the challenged foe has attacked the Duellist, hit or miss, and is cut for it."""
+        self.law_bash(t, a)
         if TUNE['riposte'] != 'always' or t.disc != 'Duellist' or t.halo < 3 or a is not getattr(t, 'challenged', None) \
                 or not a.alive() or not t.alive() or band(t, a) > t.reach or t.once['riposte_r'] == self.round:
             return
@@ -2748,6 +2772,8 @@ class Fight(foe_moves.Moves):
         again: Flame that counts as wagered but isn't paid."""
         if wager is None:
             wager = a.F
+        if not area:
+            a.just_guilty = False
         g = self.guard_vs(a, t)
         a.line_now = 0
         if a.line[0] is t:  # spent on this Strike, hit or miss
@@ -2893,7 +2919,7 @@ class Fight(foe_moves.Moves):
         if getattr(a, 'hl_boon', None) is t:
             boons += 1
             a.hl_boon = None
-        opened = a.has('Open Wound') and a.S('Bleeding') and a.on_turn and a.once['wound_t'] != self.turn_id
+        opened = a.has('Open Wound B') and a.S('Bleeding') and a.on_turn and a.once['wound_t'] != self.turn_id
         if opened:
             a.once['wound_t'] = self.turn_id
             boons += TUNE['wound_boon']
@@ -3031,8 +3057,6 @@ class Fight(foe_moves.Moves):
             d = max(1, d // split)
         if t.S('Vulnerable'):
             d += 2
-        if a.S('Weakened'):
-            d //= 2
         if double:
             d *= 2
         tarm = t.armor()
@@ -3045,6 +3069,8 @@ class Fight(foe_moves.Moves):
         if t.disc == 'Belligerent Knight' and TUNE['fed_armor'] and t.bloodied():
             tarm += t.T  # Fed by Wounds
         d = max(1, d - max(0, tarm - armor_ignore))
+        if a.S('Weakened'):
+            d //= 2  # after Armor, as in the app
         if t.side == 'pc' and t.halo >= 3 and t.disc == 'Belligerent Knight':
             d += TUNE['trance_taken']
         if t.side == 'pc' and t.has('Grit Teeth') and self.interrupt_free(t) and d >= 4 and self.can_pay(t, 'Grit Teeth'):
@@ -3107,7 +3133,7 @@ class Fight(foe_moves.Moves):
             d = (d + 1) // 2
             notes.append('Shield Wall halves it')
         if a.recited and t.guilty:
-            d += a.T if a.has('Recite the Law mastery') else (a.T + 1) // 2
+            d += a.T if TUNE['law_gain'] == 'base' and a.has('Recite the Law mastery') else (a.T + 1) // 2
             notes.append('Recite the Law')
         if w is not None and w is not t and not TUNE['lone_wall']:
             self.L(f'    Pillar of Basalt: the blow lands on {w.name} instead, at half damage.')
@@ -3123,7 +3149,7 @@ class Fight(foe_moves.Moves):
             t.st.pop('Exposed', None)
             if t.exposed_to is a:
                 t.exposed_to = None
-        if opened and a.has('Open Wound mastery') and t.alive():
+        if a.has('Open Wound mastery') and t.alive():
             self.status(t, 'Bleeding', 99, src=a)
         self.after_strike_hit(a, t, d, wager, crit, declare, label)
         self.staff_back(redirect, a, t)
@@ -3136,7 +3162,7 @@ class Fight(foe_moves.Moves):
 
     def emblem_armor(self, t):
         if TUNE['lone_wall']:
-            return int(t.disc == 'Wall of Throne' and t.halo >= 3)
+            return int(TUNE['law_shield'] == 'armor' and t.disc == 'Wall of Throne' and t.halo >= 3)
         if TUNE['wall_aura'] and TUNE['wall'] == 'self':
             if t.disc == 'Wall of Throne':
                 return (t.T + 1) // 2 + (t.halo >= 3)
@@ -3321,9 +3347,12 @@ class Fight(foe_moves.Moves):
             self.earthshaker(a, t)
         if crit and a.has('Mark the Throat mastery') and a.unseen and TUNE['throat'] != 18 and t.alive():
             self.daze_each(a, t, 'throat', 'edge_daze')
-        if TUNE['wall_kit'] and TUNE['arrest'] == 'strike' and a.has('Arrest') and t.guilty and t.alive():
+        if TUNE['wall_kit'] and TUNE['arrest'] == 'strike' and a.has('Arrest') and t.guilty and t.alive() and a.F >= TUNE['arrest_cost'] and not (TUNE['arrest_cost'] and t.S('Immobile')):
             use(a, 'Arrest')
-            for s in (['Immobile'] + ['Sealed'] * a.has('Arrest A') if TUNE['lone_wall'] else ['Immobile', 'Sealed'] + ['Pacified'] * a.has('Arrest A')) + ['Hatred'] * a.has('Arrest B') + ['Exposed'] * a.has('Arrest mastery'):
+            a.F -= TUNE['arrest_cost']
+            seal = a.has('Arrest A') and not (TUNE['arrest_cost'] and t.once[('sealed', id(a))])
+            t.once[('sealed', id(a))] = 1
+            for s in (['Immobile'] + ['Sealed'] * seal if TUNE['lone_wall'] else ['Immobile', 'Sealed'] + ['Pacified'] * a.has('Arrest A')) + ['Hatred'] * a.has('Arrest B') + ['Exposed'] * a.has('Arrest mastery'):
                 self.status(t, s, src=a)
         if TUNE['grab'] == 'hit' and a.has('Grab and Throw') and a.once['grab_t'] != self.turn_id and at_close(a, t) and t.alive() and not t.mob \
                 and label not in ('Through the Wall', 'Wrecking Ball') and self.collision_behind(a, t, 3 if a.has('Grab and Throw mastery') else 2):
@@ -4727,7 +4756,7 @@ class Fight(foe_moves.Moves):
             return
         if TUNE['wall_kit'] and TUNE['shield'] == 'press' and 'Shield Wall' in u.loadout and self.can_pay(u, 'Shield Wall') and (TUNE['wall'] == 'self' or sum(at_close(p, u) for p in self.allies(u)) >= 2) and not self.wall_lasts(u):
             self.pay(u, 'Shield Wall')
-            self.raise_wall(u)
+            self.raise_wall(u, t)
         if u.has('Pack') and 'Pack' in u.loadout and u.quarry is t and (TUNE['school'] or any(p is not u and p.alive() and band(p, t) <= p.reach for p in self.allies(u))):
             use(u, 'Pack')
             self.L(f'    {u.name} and an ally close on {t.name}: Pack.')
@@ -5590,14 +5619,17 @@ class Fight(foe_moves.Moves):
         """Shield Wall's mastery: the wall raised last round still stands."""
         return TUNE['wall_press'] == 'defense' and bool(u.walled) and u.has('Shield Wall mastery') and u.walled[1] == self.round - 1
 
-    def raise_wall(self, u):
+    def raise_wall(self, u, t=None):
         for p in self.pcs:
             if p.alive() and at_close(p, u) and (p is u or not TUNE['lone_wall']):
                 p.walled = (u, self.round, int(u.has('Shield Wall A')))
         use(u, 'Shield Wall')
         if TUNE['wall_press'] == 'halve':
             u.wall_hits = 1 + u.has('Shield Wall mastery')
-        self.L(f'    {u.name}: Shield Wall, ' + ('+2 Defense at Close.' if TUNE['wall_press'] == 'defense' else 'half damage from the next Strike.'))
+        if TUNE['wall_press'] == 'weaken' and t is not None:
+            for f in [t] + [f for f in self.enemies(u) if u.has('Shield Wall mastery') and f is not t and f.guilty and at_close(u, f)]:
+                self.status(f, 'Weakened', 1, src=u)
+        self.L(f'    {u.name}: Shield Wall, ' + ('+2 Defense at Close.' if TUNE['wall_press'] == 'defense' else 'half damage from the next Strike.' if TUNE['wall_press'] == 'halve' else 'Weakened.'))
 
     def wall_spare(self, u, t, struck, pressed):
         """Recite the Law, for free; by the old rules, it and Shield Wall for an action the Wall can't Strike with."""
@@ -5605,7 +5637,7 @@ class Fight(foe_moves.Moves):
         spare = pressed and (struck or u.F < g)
         rich = not pressed and not struck and u.F >= max(1, g) and not t.mob  # it can Strike without Pressing first
         if TUNE['law'] == 'fight' and 'Recite the Law' in u.loadout and not u.once['law']:
-            fs = [f for f in self.enemies(u) if band(u, f) <= (2 if u.has('Recite the Law A') else 1)]
+            fs = [f for f in self.enemies(u) if band(u, f) <= (2 if u.has('Recite the Law A' if TUNE['law_gain'] == 'base' else 'Recite the Law mastery') else 1)]
             if fs:
                 u.once['law'] = 1
                 self.recite(u, fs)
@@ -5629,7 +5661,7 @@ class Fight(foe_moves.Moves):
         use(u, 'Recite the Law')
         self.L(f'    {u.name} recites the Law.')
         if TUNE['recite'] == 'edge':
-            u.recited = True
+            u.recited = TUNE['law_gain'] == 'base' or u.has('Recite the Law A')
             for f in fs:
                 f.guilty = True
                 f.curse_next += u.has('Recite the Law B')

@@ -1998,12 +1998,12 @@ Making *Belligerent Oath* take an action as well would bring the Knight level wi
 | *Open Wound*, never used | 79.7% | 78.7% | 84.0% | 84.0% |
 | *Open Wound* with only +1 boon | 77.8% | 77.5% | 81.3% | 81.7% |
 | +1 boon and +Tier damage | 79.7% | 79.9% | 83.9% | 84.4% |
-| +1 boon and +2 Guard (now) | 81.6% | 80.8% | 82.9% | 83.0% |
+| +1 boon and +2 Guard | 81.6% | 80.8% | 82.9% | 83.0% |
 
 - **The boon alone wasn't worth the HP.** Two actions and an interrupt cost 3 HP a round, so a Knight who never opened the wound won more. The Guard pays for it in a party. Alone, opening it still costs about a point.
 - ***Shrug It Off*** ending one status instead of all of them makes no difference anyone could notice (0.5 points or less).
 
-The four Iron Disciplines now, measured before Edge's damage went up (below), which lifts every party without trees by about 3 points:
+The four Iron Disciplines with that version, measured before Edge's damage went up (below), which lifts every party without trees by about 3 points:
 
 | | In a party | In a party, no trees | Alone | Alone, no trees |
 | --- | --- | --- | --- | --- |
@@ -2012,7 +2012,20 @@ The four Iron Disciplines now, measured before Edge's damage went up (below), wh
 | Juggernaut | 81.3% | 82.6% | 79.5% | 78.4% |
 | The Boss | 82.6% | 81.1% | 78.3% | 78.6% |
 
-`TUNE=wound_guard=0` plays the boon alone, `TUNE=wound_open=9` never opens the wound and `TUNE=shrug_one=False` ends every status.
+`TUNE=wound_open=9` never opens the wound and `TUNE=shrug_one=False` ends every status.
+
+#### Open Wound, simpler
+
+*Open Wound* now gives only +1 Guard. Talent A makes that +2, the boon on the first Strike each turn is Talent B, and the mastery makes every Strike that hits leave its target Bleeding, whether or not the Knight is (December 2026). Measured after Edge's damage went up:
+
+| The Knight with | In a party | In a party, no trees | Alone | Alone, no trees |
+| --- | --- | --- | --- | --- |
+| The version before | 81.6% | 84.2% | 82.9% | 83.0% |
+| This one (now) | 78.9% | 82.0% | 80.0% | 80.8% |
+| This one, wound never opened | 79.6% | 82.6% | 84.0% | 84.0% |
+| +2 Guard, and +3 with Talent A | 80.6% | 84.0% | 80.8% | 81.4% |
+
+Opening the wound costs about as much as it gives in a party, and 3 to 4 points alone. `TUNE=wound_guard=2` plays the last row.
 
 ### Edge hits harder than Iron
 
@@ -2042,6 +2055,48 @@ Parties with an Edge character win 2 to 3 points more than before: 87% with tree
 Halving the Tier damage from the Knight's *Fed by Wounds* and the Juggernaut's *Earthshaker* was tried first, and it moved the shares by about 1 point. The Juggernaut still deals more than three of the four Edge Disciplines in a party without trees, because it hits whole crowds.
 
 `TUNE=edge_dmg=1` goes back.
+
+### The Wall judges first
+
+Six changes to the Wall of Throne, all Ethan's:
+
+- *Tenets*: the attack that makes a foe Guilty lands in full, and only later ones deal less.
+- *Shield of the Law*: a free Press against a Guilty foe at Close that attacks you, once a round, in place of +1 Armor.
+- *Plant the Staff*: for a Strike meant for you, and the foe takes your Tier in damage. Protecting an ally is Talent A.
+- *Shield Wall*: the foe you Press is Weakened, in place of halving the next Strike that hits you.
+- *Arrest*: costs 1 Flame, and Talent A Seals each foe only the first time in a fight.
+- *Recite the Law*: only makes foes Guilty. The extra damage is Talent A, and the longer reach is the mastery.
+
+Hard and Deadly fights. The first two rows and the last three are 10,240 fights in each column, give or take 0.8. The rest are 5,120, give or take 1.1, and add one change to the Wall as it was (84.8, 82.7, 81.7 and 81.6 in that run). The columns without trees make the foes a little weaker, as [before](#shield-wall-and-recite-the-law), so read down a column and not across.
+
+| | Party, no trees | Party | Alone, no trees | Alone |
+| --- | --- | --- | --- | --- |
+| The Wall before | 83.6% | 83.4% | 81.7% | 82.1% |
+| **All six** | 85.5% | 83.8% | 86.9% | 87.9% |
+| *Tenets* only | 84.5% | 82.6% | 81.7% | 81.5% |
+| *Shield of the Law* only | 86.2% | 85.7% | 87.9% | 88.4% |
+| *Plant the Staff* only | 85.5% | 83.0% | 82.7% | 82.4% |
+| *Shield Wall* only | 85.3% | 82.9% | 81.0% | 80.5% |
+| *Arrest* only | 83.9% | 82.1% | 81.6% | 81.7% |
+| *Recite the Law* only | 83.9% | 81.8% | 80.3% | 80.6% |
+| Belligerent Knight | 82.0% | 78.8% | 80.8% | 80.0% |
+| Juggernaut | 85.4% | 80.3% | 77.0% | 78.1% |
+| The Boss | 84.8% | 82.5% | 78.6% | 78.3% |
+
+- **In a party the Wall is level with the Boss and a little ahead of the other two.** Alone it's the strongest of the four, by 6 points without trees and 8 with them.
+- **The shield bash is the reason.** It adds 6 to 7 points alone, because a free Press gives 2 Flame a round and lowers the foe's Guard.
+- **Two softer bashes were tried**, with the other five changes in. When the free Press gives only 1 Flame: 83.9, 83.0, 83.8 and 84.0. When only a miss sets it off: 84.3, 82.1, 81.3 and 81.8.
+- **Tenets lost almost nothing.** Most foes Press before they Strike, so the attack that lands in full is usually the Press.
+
+*Recite the Law* against a Wall that holds it and never uses it, with it held at every Tier, in points gained (5,120 fights):
+
+| | Party, no trees | Party | Alone, no trees | Alone |
+| --- | --- | --- | --- | --- |
+| No talent | 1.3 | 1.5 | 1.4 | 1 |
+| Talent A | 2.5 | 3.5 | 3.5 | 3.2 |
+| Talent B | 1.7 | 1.2 | 1.3 | 1.1 |
+
+`TUNE=law_from=first,law_shield=armor,staff_on=ally,wall_press=halve,arrest_cost=0,law_gain=base` goes back.
 
 ### What the fights leave out
 
@@ -2686,6 +2741,30 @@ Before the last three trims, the Belligerent Knight won 82% of Hard and Deadly f
 What each ability adds to a Knight with no other abilities, with one talent and before the trims, in points: *Knight's Fury* 4.1, *Blood for Blood* 3.7, *Roar* 2.8, *Belligerent Oath* 2.5, *Bloody Charge* 2.4, *Shrug It Off* 2.0 and *Grit Teeth* 1.2. *Headlong* isn't judged, because the simulated foes almost never move away.
 
 The custom party's own Knight now plays all of this too, which makes that party stronger: it wins 70% of these fights. So the four Edge Disciplines, measured in both parties, read 80% to 81% where they read 76% to 77% before, though none of their rules changed. Every other result on this page with a Belligerent Knight in the party is from before this. `TUNE=knight=flame,charge=rush` in `table.py` plays the old rules.
+
+## Statuses that came too easily
+
+Dazed takes away half a foe's turn, and Stunned all of it. Some abilities gave them for nothing, every turn, and since a [Press can't miss](#a-press-without-a-roll) the ones on a Press always landed. December 2026: Sealed, Dazed and Stunned cost Flame or work once a fight on each foe, and Immobile needs a cost or a limit. That changed 23 abilities, talents and masteries. The Art wasn't touched.
+
+| What changed | Which |
+| --- | --- |
+| Once a fight on each foe | The masteries of *Collide*, *Mark the Throat*, *Trap* and *Dazzle*, *Bottle to the Head*, *Kick the Head Off*, *Crack Bone*, *Skull Bell*, *Meridian Map*, *Skull Like a Cartwheel*, *Toad Glands*, *Choke on It*, and the Stun of *Paralysing Dose* (even for a Viper) and *Silent Voice* |
+| Costs Flame | *Cleave Bone* (2), *Crushing Weight* (3), *Burning Finger* (1), *Stone Brow* (1 for Immobile) and the Spider clan's Tier V (1 for Immobile) |
+| Something else | *Make an Example*'s talent Dazes in place of the Flame. *Point of Pain* gives Dazed in place of Immobile, not both. *Mockery*'s mastery Dazes only the target. *Cripple the Leg* holds until the foe spends an action |
+
+What each style adds to a mixed party's chance to win, for one fighter of it with three of other styles, at Tiers III and V (4,000 fights a cell, give or take about 1):
+
+| Style | Before | Now |
+| --- | --- | --- |
+| Medicine Palm, sworn doctor | +16.2 | +9.1 |
+| Pattram Sword Hand, cleaving | +17.4 | +13.7 |
+| Empty Palms | +17.0 | +15.3 |
+
+Head of John, Leisure Kicks, the Shadow Arts, Murderous Blade and the other two doctors moved by less than 2 points, which is mostly noise. The sworn doctor loses most because *Point of Pain* was two of the three statuses that put a foe to sleep, on one Press.
+
+These fights leave out *Dazzle*'s and *Mockery*'s masteries, the talent of *Make an Example*, *Skull Bell*, *Stone Brow*, *Meridian Map*, *Silent Voice*, *Crushing Weight*, *Toad Glands*, *Cripple the Leg*, *Skull Like a Cartwheel* and the Spider's Tier V, so those changes are only checked in play mode.
+
+`STATUS=always python3 tools/combat-sim/builds.py styles` plays the trees by the old rules, and `TUNE=collide_daze=always,edge_daze=always,bottle_daze=always,tree_statuses=free` does it in `table.py`.
 
 ## Still to test
 

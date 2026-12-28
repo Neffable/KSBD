@@ -75,7 +75,7 @@ A front-line brawler who grows stronger as they bleed.
 | **Roar** | Active · Free (2 Flame) | Every foe at Close gains Hatred of you. | Roar costs 1 Flame | Roar reaches foes within Short | Foes affected also have −1 Guard |
 | **Grit Teeth** | Interrupt (2 Flame) | When hit, reduce the damage by your Tier + 2. | Grit Teeth costs 1 Flame | You also clear one status from yourself | Halve the damage instead, if that takes off more |
 | **Blood for Blood** | Passive | While bloodied, +1 to hit. | You also get +1 Defense while bloodied | You can't be Prone while bloodied | Each bonus becomes +2 |
-| **Open Wound** | Active · Free | You start [Bleeding](combat.md#bleeding). While you're Bleeding, you have +2 Guard, and your first Strike each turn gets +1 boon. | Your interrupts don't make you bleed | The wound gives you +3 Guard instead | When that Strike hits, the target also starts Bleeding |
+| **Open Wound** | Active · Free | You start [Bleeding](combat.md#bleeding). While you're Bleeding, you have +1 Guard. | You have +2 Guard instead | Your first Strike each turn gets +1 boon while you're Bleeding | Your Strikes inflict Bleeding |
 | **Shrug It Off** | Passive | When you become bloodied, end one status on yourself and gain vigor equal to your Tier. | The vigor is twice your Tier | That status can't be put on you again until the end of the next round | You can't be Dazed or Stunned while bloodied |
 | **Headlong** | Passive | Once a round, when a foe at Close to you moves away, you can move with it and stay at Close. | Your next Strike against that foe gets +1 boon | You can also follow a foe that teleports, up to two bands | When you catch up with a foe this way, Press it for free |
 | **Knight's Fury** | Active · Press (1 Flame) | Make two Presses against one foe. | The two Presses can target different foes | The second Press lowers Guard by 1 more | While you're bloodied, make three Presses instead |
@@ -84,20 +84,20 @@ A front-line brawler who grows stronger as they bleed.
 
 A judge in armour who holds their ground and punishes whoever breaks the law.
 
-- **Core trait, *Tenets***: A foe that attacks you or an ally at Close to you becomes **Guilty** for the rest of the fight. Guilty foes deal less damage to you, equal to half your Tier, rounded up, starting with that attack.
-- **Halo active, *Shield of the Law***: You gain 1 Armor.
+- **Core trait, *Tenets***: A foe that attacks you or an ally at Close to you becomes **Guilty** for the rest of the fight. After that attack, Guilty foes deal less damage to you, equal to half your Tier, rounded up.
+- **Halo active, *Shield of the Law***: Once a round, when a Guilty foe at Close attacks you, hit or miss, you Press it for free.
 - **Signature, *Pillar of Basalt*** · Action: Until your next turn, Strikes against you deal half damage, before *Tenets*. Each foe that Strikes you or an ally at Close to you takes your Tier in damage.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
-| **Plant the Staff** | Interrupt (2 Flame) | Take a Strike meant for you or an ally at Close to you, at half damage. | The foe also takes your Tier in damage | Plant the Staff costs 1 Flame | The foe is also knocked Prone |
-| **Shield Wall** | Active · Press (2 Flame) | Make a Press. The next Strike that hits you before your next turn deals half damage. | You also gain +1 Armor until your next turn | Shield Wall costs 1 Flame | The next two Strikes that hit you deal half damage instead |
-| **Arrest** | Passive | A Guilty foe your Strike hits is also Immobile. | An Arrested foe is also Sealed | An Arrested foe also gains Hatred of you | An Arrested foe is also Exposed to your next Strike |
+| **Plant the Staff** | Interrupt (2 Flame) | Take a Strike meant for you at half damage. The foe takes your Tier in damage. | You can also take a Strike meant for an ally at Close to you | Plant the Staff costs 1 Flame | The foe is also knocked Prone |
+| **Shield Wall** | Active · Press (2 Flame) | Make a Press. The foe is Weakened. | You also gain +1 Armor until your next turn | Shield Wall costs 1 Flame | Every other Guilty foe at Close to you is Weakened too |
+| **Arrest** | Passive | When your Strike hits a Guilty foe, you can spend 1 Flame to make it Immobile. | The first time you Arrest each foe in a fight, it's also Sealed | An Arrested foe also gains Hatred of you | An Arrested foe is also Exposed to your next Strike |
 | **Vigilance** | Passive | You get one extra interrupt every round. | Concealment doesn't hide foes at Short or closer from you | You can't be surprised | You get two extra interrupts every round instead of one |
 | **Hold the Gate** | Passive | Once a round, when a foe at Close to you moves away, you can Strike it without using your interrupt. This Strike ignores Guard and has no wager, so it deals your damage bonus. | It also works on foes within Short: move to Close with them first | It also triggers when a foe at Close to you attacks someone else | Foes can't move past you at Close |
 | **Judgment** | Active · Strike | A Strike against a Guilty foe that deals +Tier damage. | The Strike gets +1 boon | Allies get +1 boon against it until your next turn | The foe also loses all its Flame |
 | **Oath of Service** | Passive | At the start of a fight, name a place you've sworn to hold. While you're at Close to it, you gain +1 Defense and can't be pushed or pulled. | You gain +2 Defense instead | A foe that comes to Close to it becomes Guilty | While you're at Close to it, your interrupts cost no Flame |
-| **Recite the Law** | Active · Free | Once a fight, every foe within Short becomes Guilty. For the rest of the fight, your Strikes deal extra damage to Guilty foes, equal to half your Tier, rounded up. | It affects foes within Medium | Those foes also take a curse on their next attack | The extra damage is your full Tier |
+| **Recite the Law** | Active · Free | Once a fight, every foe within Short becomes Guilty. | For the rest of the fight, your Strikes deal extra damage to Guilty foes, equal to half your Tier, rounded up | Those foes also take a curse on their next attack | It affects foes within Medium |
 
 ### Juggernaut
 
