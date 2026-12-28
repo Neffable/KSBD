@@ -261,7 +261,7 @@ FX_OK = {"edge", "dmg", "boon", "hit", "pierce", "ignGuard", "ignScale", "ignCov
          "buff", "hex", "cost", "critOn", "auraVs", "wall", "pressFlame", "endHurt", "reroll", "gambitCost", "lend",
          "scatter", "retort", "gather", "ram", "haloUp", "ward", "wordReach", "missWord", "clashBoon",
          "startWill", "boonIn", "dmgIn", "pierceIn", "feintLess", "swapTwo", "soldiers", "extraInt", "dodge", "stay", "actAt",
-         "first", "cantClash"}  # the fresh part of a stolen trick; a Strike nobody can clash
+         "first", "cantClash", "trample", "throwHit"}  # the fresh part of a stolen trick; a Strike nobody can clash
 TRIG_ON = {"drop", "missed", "hit", "hurt", "strikeHit", "pressHit", "clashWin", "allyDown", "bloodied", "turn",
            "turnEnd", "strikeMiss", "declMiss", "lowRoll", "allyDownAny", "allyDrop", "hookHit", "foeBloodied",
            "strikeBloodied", "fightStart", "press", "teleport", "pressed", "strikeDmg", "allyMiss", "allyCrit", "pacAttack",
@@ -292,7 +292,8 @@ ATK_OK = {"weight", "fist", "flat", "halo6", "take", "kind", "tp", "n", "close",
           "sleep", "eachFoe", "stopHeart", "noHeal", "vert", "vertClear", "ram",
           "sprintIn", "farBoon",  # Lunge
           "chargeIn", "bleed",  # Bloody Charge
-          "anyDir"}  # Drive the Prey
+          "anyDir",  # Drive the Prey
+          "follow"}  # Collide
 FOE_OK = {"x", "r", "st", "push", "pull", "hatred", "hateGuard", "dmg", "need", "hazDmg", "noInt", "at", "rng", "pierce", "curse", "hazx2", "opt",
           "turns", "drain", "if", "pre", "law", "learn", "contest", "brk", "term", "out", "sunder", "dust", "cow", "unbind",
           "unhide", "turncoat", "puppet", "clearDebt", "path", "perFoe"}

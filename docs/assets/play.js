@@ -585,7 +585,7 @@
   var SIGGUARD = { "Heaven-Reaching Blow": 1 }; // Signature Strikes that still have to beat Guard
   function sigRuns(u) { return !!(u.sigGeneric || OWNSIG[u.sig]); }
   // whose Halo 3 power play mode runs for your own characters (the quick-start heroes' all run)
-  var HALO3RUNS = { "The Boss": 1, "Duellist": 1, "The Hunter": 1, "Shadeside Knife": 1, "Wall of Throne": 1 };
+  var HALO3RUNS = { "The Boss": 1, "Duellist": 1, "The Hunter": 1, "Shadeside Knife": 1, "Wall of Throne": 1, "Juggernaut": 1 };
 
   // Tier II and III builds of the same six heroes, made in the character
   // creator with "Starting above Tier I" (25 and 62 XP): each Tier's numbers,
@@ -721,6 +721,13 @@
     s = s.replace(/^You and allies at Close gain \+2 Defense until your next turn\./, "Make a Press. You and allies at Close gain +2 Defense until your next turn.");
     s = s.replace("A Strike against a Guilty foe that ignores Armor.", "A Strike against a Guilty foe that ignores Armor and deals +Tier damage.").replace("It also adds your Tier to the damage", "The Strike gets +1 boon"); // Judgment: the damage was Talent A
     s = s.replace("start of a fight: you can Plant the Staff", "start of a fight: they gain +1 Defense, and you can Plant the Staff").replace("Named allies also gain +1 Defense", "Named allies gain +2 Defense instead"); // Oath of Service: the Defense was Talent B
+    s = s.replace("Each time your Strike hits a foe or you push one, every other foe", "Once a turn, when your Strike hits a foe or you push one, every other foe"); // Earthshaker
+    // the Juggernaut: Collide was an action, Trample too, and Grab and Throw a gambit
+    s = s.replace(/^Push a foe at Close one band; if it hits a creature or hazard, both take damage equal to your damage bonus\./, "Make a Press, then push that foe one band and go with it. If it hits a creature or hazard, both take damage equal to your damage bonus.")
+      .replace(/^Move up to two bands, through any foes in the way; each foe you pass takes your Tier + 1 in damage\./, "When you Rush, each foe you pass and each other foe you end at Close to takes half your Tier in damage, rounded up.")
+      .replace("Each foe you pass is also knocked Prone", "Those foes are also knocked Prone")
+      .replace(/^Throw the target two bands; into a hazard, double damage\./, "Once a turn, when your Strike hits a foe at Close, you can throw it two bands; into a hazard, double damage.")
+      .replace("Grab and Throw costs 2 Flame", "The foe also lands Prone");
     // Arrest was a gambit
     s = s.replace(/^The target is Immobile; if it's Guilty, also Sealed\./, "A Guilty foe your Strike hits is also Immobile and Sealed.").replace("Arrest costs 2 Flame against Guilty foes", "An Arrested foe is also Pacified").replace("Arrest reaches Short", "An Arrested foe also gains Hatred of you");
     // Vigilance: the extra interrupt was its mastery, and Talent A gave it in the first round
@@ -759,9 +766,9 @@
     "Belligerent Oath": ["Gain 2 Flame when the named foe falls", "Belligerent Oath costs no Flame", "Belligerent Oath costs 1 Flame"],
     "Plant the Staff": ["Gain 2 Flame when you use it", "Plant the Staff costs no Flame"],
     "Shield Wall": ["Each of them also gains 1 Flame", "Shield Wall costs no Flame"],
-    "Collide": ["Gain 2 Flame on a collision", "Collide costs no Flame"],
+    "Collide": ["Gain 2 Flame on a collision", "Collide costs no Flame", "The Press lowers Guard by 1 more"],
     "Battering Ram": ["Gain 1 Flame for each feature you break", "When you break a feature, foes at Close to it take your Tier in damage"],
-    "Trample": ["Gain 1 Flame for each foe you pass", "Trample costs no Flame"],
+    "Trample": ["Gain 1 Flame for each foe you pass", "Trample costs no Flame", "Your Rush doesn't make you Overextended"],
     "Brace": ["Gain 2 Flame when it happens", "Brace costs no Flame"],
     "Still Mind": ["When one of these is negated by Still Mind, gain 1 Flame (once a round)", "Use it twice a round"],
     "Read the Line": ["keep the boon against the target until the end of your next turn. Read the Line doesn't stack", "keep the boon against the target until the end of your next turn", "keep the bonus against the target until the end of your next turn. Read the Line doesn't stack"],
@@ -1202,6 +1209,7 @@
     if (h.custom && h.disc === "Shadeside Knife") u.has["Finishing Blow"] = true;
     if (h.custom && h.disc === "Belligerent Knight") u.has["Fed by Wounds"] = true;
     if (h.custom && h.disc === "Wall of Throne") u.has.Tenets = true;
+    if (h.custom && h.disc === "Juggernaut") u.has.Unstoppable = true;
   }
   function mkHero(key, ctrl) {
     var h = HEROES[key];
@@ -4349,7 +4357,7 @@
         var ppu = gsum(a, "push", "press", t, pctx);
         if (ppu.n && alive(t) && !gpushImmune(t)) await gPush(t, a, ppu.n);
       }
-      if (o.gHit) await gApply(a, t, { st: o.gHit.st, push: o.gHit.push, hatred: o.gHit.hatred, drain: o.gHit.drain, pressDry: o.gHit.pressDry, curseVs: o.gHit.curseVs, untilAct: o.gHit.untilAct, stTurns: o.gHit.stTurns, nearSt: o.gHit.nearSt, crash: o.gHit.crash, crashFoe: o.gHit.crashFoe, disarm: o.gHit.disarm, hexIn: o.gHit.hexIn, hexTill: o.gHit.hexTill, curseNext: o.gHit.curseNext, allyBoon: o.gHit.allyBoon, label: o.gHit.label, stOnce: o.gHit.stOnce });
+      if (o.gHit) await gApply(a, t, { st: o.gHit.st, push: o.gHit.push, hatred: o.gHit.hatred, drain: o.gHit.drain, pressDry: o.gHit.pressDry, curseVs: o.gHit.curseVs, untilAct: o.gHit.untilAct, stTurns: o.gHit.stTurns, nearSt: o.gHit.nearSt, crash: o.gHit.crash, follow: o.gHit.follow, crashFoe: o.gHit.crashFoe, disarm: o.gHit.disarm, hexIn: o.gHit.hexIn, hexTill: o.gHit.hexTill, curseNext: o.gHit.curseNext, allyBoon: o.gHit.allyBoon, label: o.gHit.label, stOnce: o.gHit.stOnce });
       if (letGo) await sealAnswer(a, t, letGo);
     } else {
       if (!o.noGain) addFlame(a, 1);
@@ -4777,7 +4785,10 @@
         onceUse(a, c); if (alive(t)) { c.st.forEach(function (st) { if (st === "Hatred") t.hated = a.id; setStatus(t, st, c.st.indexOf("Poisoned") >= 0 && st === "Poisoned" ? 99 : 1, a); }); log("pc", nm(t) + " is " + c.st.join(" and ") + " (" + esc(c.src) + ")."); } });
       var gpu = gsum(a, "push", "strike", t, gx);
       if (gpu.n && alive(t) && !gpushImmune(t)) await gPush(t, a, gpu.n);
+      var gth = !o.area && gmatch(a, "throwHit", "strike", t, gx)[0];
+      if (gth) await throwFoe(a, t, gth);
     }
+    quake(a, t);
     if (o.gHit) await gApply(a, t, Object.assign({}, o.gHit, { kind: "strike", dmg: 0, slay: 0, move: 0, dealt: dealt }), r.crit);
     if (gx && alive(t)) {
       gmatch(a, "breakFeat", "strike", t, gx).forEach(function (c) { if (!c.need || featU(t, c.need, t)) { breakFeat(a, t, c.types, c.src); onceUse(a, c); } });
@@ -4890,6 +4901,7 @@
     }
     if (!moved && push) log("info", nm(t) + " has nowhere further to be pushed.");
     if (moved) {
+      if (push) quake(from, t);
       if (t.heldBy) releaseHold(t);
       if (push) { t.fx = { kind: "push", at: Date.now() }; t.stillN = 0; }
       log("info", nm(t) + (push ? " is pushed" : " moves") + " to " + bandName(span(t, from)) + " from " + nm(from) + ".");
@@ -7172,7 +7184,7 @@
   // Draw and Cut works once, then again each time the blade is sheathed
   function drawOut(u) { return !!(u.gonce && u.gonce.drawOut); }
   function feintCost(u, t) { return u.gp ? gCost(u, "Feint", t, u.feintCost) : u.feintCost; }
-  function rushBands(u) { var n = 1; if (u.gp && u.gp.length) gmatch(u, "rush", null, null, {}).forEach(function (c) { n = Math.max(n, c.n); }); return n; }
+  function rushBands(u) { var n = u.has && u.has.Unstoppable ? 2 : 1; if (u.gp && u.gp.length) gmatch(u, "rush", null, null, {}).forEach(function (c) { n = Math.max(n, c.n); }); return n; }
   function pressAllies(u) { return sideOf(u.side).filter(function (a) { return a !== u && !a.crew && band(a, u) === 0; }); }
   function healSelfLeft(u) { return gtag(u, "healSelf") && !u.gonce["healSelf"]; }
 
@@ -7722,16 +7734,19 @@
     { id: "Rush", group: "move", avail: function (u, t) { var nx = nextCell(u, toward(u, t)); return first(foeTarget(t), needAct(), pressSlot(), moveGone() ? "uses your free move, already spent" : "", u.drawN ? "not while you hold a draw" : "", canMove(u), band(u, t) === 0 ? "already at Close" : alt(t) !== alt(u) && !flies(u) ? "in the air: you can't charge up there" : dist(u.pos, t.pos) + Math.abs(alt(u) - alt(t)) <= rushBands(u) ? "" : "too far: Rush moves " + (rushBands(u) > 1 ? "two bands" : "one band"), slowU(u) ? "can't charge out of Difficult ground" : ""); },
       run: async function (u, t) {
         T().acts--; T().pressed = true; T().moved = true;
+        var passed = [];
         if (band(u, t) > 1) {
           var rl = gmatch(u, "rush", null, null, {}).sort(function (a, b) { return (a.once ? 1 : 0) - (b.once ? 1 : 0); })[0];
           if (rl) onceUse(u, rl);
           await stepUnit(u, toward(u, t), "rush", true);
+          passed = enemies(u).filter(function (f) { return band(f, u) === 0; });
         }
         if (alive(u) && band(u, t) > 0) await stepUnit(u, toward(u, t), "rush", !!toward(u, t).up);
         if (gtag(u, "pounce")) log("info", nm(u) + " pounces, and isn't Overextended (Pounce).");
-        else if (gtag(u, "steadyRush")) log("info", nm(u) + " charges in behind a cloud of dust, and isn't Overextended (Kick Up Dust).");
+        else if (gtag(u, "steadyRush")) log("info", nm(u) + " keeps their feet, and isn't Overextended.");
         else { u.st.Overextended = { left: 99 }; log("info", nm(u) + " charges in: <b>Overextended</b> (−2 Defense) until their next turn."); }
         if (alive(u) && band(u, t) === 0) { var r = await press(u, t, { plus: 1, label: "Rush" }); if (r.hit) T().pressHits++; }
+        await rushEnds(u, t, passed);
       } },
     { id: "Guard Up", group: "other", avail: function (u) { return first(gaveUp(u, "Fear") ? "you gave up Fear" : "", needAct(), usedName("Guard Up")); },
       run: async function (u) { T().used["Guard Up"] = true; T().acts--; delete u.st.Overextended; u.st.Guarded = { left: 99 }; log("info", nm(u) + " guards up: +2 Defense until their next turn."); } },
@@ -8860,6 +8875,7 @@
           if (into) damage(into, cn, u);
         }
       }
+      if (at.follow && t.pos !== at0 && alive(u) && !S(u, "Immobile")) { setCell(u, t.pos); log("pc", nm(u) + " goes with " + nm(t) + "."); }
       var hz2 = at.hazx2 && alive(t) && featU(t, "hazard", t);
       if (hz2) { log("dmg", nm(t) + " lands hard in the " + esc(hz2.name.toLowerCase()) + ": double damage."); damage(t, Math.max(2, hz2.dmg || 2), u); }
     }
@@ -9198,20 +9214,66 @@
     if (u.drawN) dropDraw(u, "lets the arrow go");
   }
 
+  // ---- the Juggernaut. Unstoppable: the Rush goes two bands and can push the foe. Earthshaker: once a turn, a
+  // Strike that hits or a push hurts every other foe at Close to it. Trample: whoever the Rush runs into.
+  function quake(a, t) {
+    if (!a.has || !a.has.Unstoppable || !alive(a) || !haloLit(a, 3) || t.side === a.side || a.quakeOn === G.turnNo) return;
+    var near = sideOf(t.side).filter(function (f) { return f !== t && alive(f) && !f.down && band(f, t) === 0; });
+    if (!near.length) return;
+    a.quakeOn = G.turnNo;
+    log("pc", "The ground shakes under " + nm(t) + ": " + near.map(nm).join(", ") + " take" + (near.length > 1 ? "" : "s") + " " + a.T + " damage (Earthshaker).");
+    near.forEach(function (f) { damage(f, a.T, a); });
+  }
+  // would a push of n bands land t in a hazard (or, with foe, against another foe)?
+  function throwPays(a, t, n, foe) {
+    var c = awayCell(t, a, true);
+    return !!c && (!!feat(c.c, c.r, "hazard", t) || !!foe && G.units.some(function (x) { return x !== t && x.side === t.side && alive(x) && x.pos === c.c; }));
+  }
+  async function rushEnds(u, t, passed) {
+    if (!alive(u) || band(u, t) > 0 && !(passed || []).length) return;
+    var tr = u.gp && u.gp.length ? gmatch(u, "trample", null, null, {})[0] : null;
+    if (tr) {
+      var hit = enemies(u).filter(function (f) { return f !== t && alive(f) && (band(f, u) === 0 || (passed || []).indexOf(f) >= 0); }), n = gv(tr.n, u) * (tr.mult || 1);
+      if (hit.length) log("pc", nm(u) + " runs over " + hit.map(nm).join(", ") + ": " + n + " damage (Trample).");
+      hit.forEach(function (f) { damage(f, n, u); if (tr.prone && alive(f)) setStatus(f, "Prone", 1, u); });
+    }
+    if (u.has && u.has.Unstoppable && alive(t) && band(u, t) === 0 && !S(t, "Immobile") && !gpushImmune(t, u)) {
+      var go = u.ctrl === "me" && asks() ? await askModal(u, "Unstoppable", "Push " + t.name + " one band?", [{ label: "Push", text: "Away from you", v: 1 }, { label: "Don't push", text: "It stays at Close", v: 0 }]) : throwPays(u, t, 1);
+      if (go) await gPush(t, u, 1);
+    }
+    await settleScars();
+  }
+  // Grab and Throw: a Strike that hits can throw the foe
+  async function throwFoe(a, t, c) {
+    if (a.threwOn === G.turnNo || !alive(t) || !alive(a) || band(a, t) > 0 || S(t, "Immobile") || gpushImmune(t, a)) return;
+    var go = a.ctrl === "me" && asks() ? await askModal(a, "Grab and Throw", "Throw " + t.name + " " + ["", "one band", "two bands", "three bands"][c.n] + "?", [{ label: "Throw", text: "Away from you", v: 1 }, { label: "Don't throw", text: "It stays at Close", v: 0 }]) : throwPays(a, t, c.n, c.foe);
+    if (!go) return;
+    a.threwOn = G.turnNo;
+    var p0 = t.pos;
+    log("pc", nm(a) + " picks " + nm(t) + " up and throws it (Grab and Throw).");
+    await gPush(t, a, c.n);
+    if (t.pos === p0 || !alive(t)) return;
+    var hz = featU(t, "hazard", t), into = c.foe && G.units.filter(function (x) { return x !== t && x.side === t.side && alive(x) && x.pos === t.pos; })[0];
+    if (hz) { log("dmg", nm(t) + " lands hard in the " + esc(hz.name.toLowerCase()) + ": double damage."); damage(t, Math.max(2, hz.dmg || 2), a); }
+    if (into) { log("dmg", nm(t) + " crashes into " + nm(into) + "."); damage(t, a.edge, a); damage(into, a.edge, a); }
+    if (c.prone && alive(t)) setStatus(t, "Prone", 1, a);
+  }
   // A Rush some ability makes better: more bands, no Overextended, a Strike after it
   async function gRush(u, t, at, name) {
     T().acts--; T().pressed = true; T().moved = true;
-    var how = at.slip ? "slip" : "rush";
+    var how = at.slip ? "slip" : "rush", ran = [];
     log("pc", nm(u) + " charges " + nm(t) + " (" + esc(name) + ").");
     for (var i = 0; i < 6 && alive(u) && alive(t) && band(u, t) > 0; i++) {
       var p0 = u.pos;
       if (!await stepUnit(u, toward(u, t), how, true) || u.pos === p0) break;
+      if (band(u, t) > 0) enemies(u).forEach(function (f) { if (band(f, u) === 0) ran.push(f); });
     }
-    if (!at.noOver && alive(u) && !gtag(u, "pounce")) { u.st.Overextended = { left: 99 }; log("info", nm(u) + " charges in: <b>Overextended</b> (−2 Defense) until their next turn."); }
+    if (!at.noOver && alive(u) && !gtag(u, "pounce") && !gtag(u, "steadyRush")) { u.st.Overextended = { left: 99 }; log("info", nm(u) + " charges in: <b>Overextended</b> (−2 Defense) until their next turn."); }
     if (!alive(u) || !alive(t) || band(u, t) > 0) return;
     var r = await press(u, t, { plus: 1 + (at.plus || 0), guardMore: at.guard2, label: name, gHit: at });
     if (r.hit) T().pressHits++;
     if (r.hit && at.proneDmg && alive(t) && S(t, "Prone")) { log("pc", nm(u) + " lands on " + nm(t) + " (Fall on Them)."); damage(t, Math.max(0, gv(at.proneDmg, u) - armorOf(t)), u); await settleScars(); }
+    await rushEnds(u, t, ran);
     if (at.then) await gThen(u, t, at.then, name);
   }
   // "then make a Strike as part of the same action"
@@ -10492,6 +10554,7 @@
       if (name === "Tsunami" && !tideFull(u)) continue; // keep it for a crowd
       if (at.bleed && !canBleed(u, at)) continue;
       if (at.unleash && (u.thirst || 0) < 2) continue; // keep the Hunger until it's worth spending
+      if (phase === "strike" && at.area === "sweep" && gCost(u, name, t) && foesAtClose(u).length < 2) continue; // Wrecking Ball: a plain Strike does for one foe
       if (at.alsoMax && t && gCost(u, name, t) && !cutOn(u, t, at, []).length) continue; // Through Many: nobody else to cut, so a plain Strike
       if (phase === "strike" && k === "strike" && !T().struck && u.F - gCost(u, name, t) >= Math.max(1, guardOf(t, u)) && await aiDo(u, ownId(name), t, { wager: at.sprintIn ? lungeBid(u, t, at) : u.F, spendWill: u.will >= 3 })) return true;
       // a gambit with a Strike in it: when the Flame left still beats Guard and the foe will outlive a plain Strike

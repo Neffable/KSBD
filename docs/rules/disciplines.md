@@ -35,8 +35,8 @@ Below those is a card for each ability you can choose (eight for most). The card
 ## How a Discipline works
 
 - **Rung 1 (Tier I):** the core trait (and, for an Art Discipline, its Will rider), and **two abilities** from the list.
-- **Rung 2 (Tier II):** the core trait's upgrade, and one more ability. The core traits of the Belligerent Knight, the Wall of Throne and Edge's Disciplines have no upgrade of their own. Some Edge abilities improve theirs instead. You can't take the ones marked *(from rung 2)* before Tier II.
-- **Rung 3 (Tier III):** the Halo active's upgrade, and one more ability. The Halo actives of the Belligerent Knight, the Wall of Throne and Edge's Disciplines have no upgrade.
+- **Rung 2 (Tier II):** the core trait's upgrade, and one more ability. The core traits of the Belligerent Knight, the Wall of Throne, the Juggernaut and Edge's Disciplines have no upgrade of their own. Some Edge abilities improve theirs instead. You can't take the ones marked *(from rung 2)* before Tier II.
+- **Rung 3 (Tier III):** the Halo active's upgrade, and one more ability. The Halo actives of the Belligerent Knight, the Wall of Throne, the Juggernaut and Edge's Disciplines have no upgrade.
 - **Rung 4 (Tier IV):** one ability's **mastery**, free, and one more ability.
 - **Rung 5 (Tier V):** one more ability, and you can start buying masteries.
 - Each ability has **two talents**, A and B. An ability comes without them, whether it was free or bought. You buy each talent separately, for **2 XP**, and you can have either, both or neither.
@@ -100,20 +100,20 @@ A protector who holds the line and punishes those who break the law.
 
 A charger who rushes, collides and smashes foes into the scenery.
 
-- **Core trait, *Unstoppable***: Your Rush moves two bands, and you can push a foe you Rush into one band. Once a round, when you Rush, or push a foe into a hazard or another creature, gain 1 Flame. *Rung 2:* Your Rush moves three bands and pushes two.
-- **Halo active, *Earthshaker***: Each time your Strike hits a foe or you push one, every other foe at Close to it takes your Tier in damage. *Rung 3:* Also knocks them Prone.
+- **Core trait, *Unstoppable***: Your Rush moves two bands, and you can push a foe you Rush into one band.
+- **Halo active, *Earthshaker***: Once a turn, when your Strike hits a foe or you push one, every other foe at Close to it takes your Tier in damage.
 - **Signature, *Through the Wall*** · Strike: Charge in a line out to Long: every foe in the line takes Strike damage at your full Flame and is pushed aside, Prone.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
-| **Collide** | Active · Action (1 Flame) | Push a foe at Close one band; if it hits a creature or hazard, both take damage equal to your damage bonus. | Push the foe two bands | Collide costs no Flame | The foe is also Dazed |
+| **Collide** | Active · Press | Make a Press, then push that foe one band and go with it. If it hits a creature or hazard, both take damage equal to your damage bonus. | Push the foe two bands | The Press lowers Guard by 1 more | The foe is also Dazed |
 | **Battering Ram** | Passive | You ignore difficult features and break cover by moving through it. | Allies who move with you also ignore difficult features | When you break a feature, foes at Close to it take your Tier in damage | You can also break high ground by moving through it |
-| **Trample** | Active · Action (1 Flame) | Move up to two bands, through any foes in the way; each foe you pass takes your Tier + 1 in damage. | Each foe you pass is also knocked Prone | Trample costs no Flame | Each foe takes twice that damage instead |
+| **Trample** | Passive | When you Rush, each foe you pass and each other foe you end at Close to takes half your Tier in damage, rounded up. | Those foes are also knocked Prone | Your Rush doesn't make you Overextended | Each foe takes twice that damage instead |
 | **Iron Hide** | Passive | +1 Armor. | You also take half damage from hazards and falls | You also can't be pushed or pulled | The bonus becomes +2 Armor against everything |
-| **Grab and Throw** | Gambit (3 Flame) | Throw the target two bands; into a hazard, double damage. | You can throw it into another foe: both take damage equal to your damage bonus | Grab and Throw costs 2 Flame | Throw it three bands |
+| **Grab and Throw** | Passive | Once a turn, when your Strike hits a foe at Close, you can throw it two bands; into a hazard, double damage. | You can throw it into another foe: both take damage equal to your damage bonus | The foe also lands Prone | Throw it three bands |
 | **Momentum** | Passive | Strikes after moving two or more bands get +2 damage. | The bonus is +3 damage instead, or your Tier if that's higher | Those Strikes also get +1 to hit | Moving one band is enough to trigger it |
 | **Brace** | Interrupt (1 Flame) | When a foe Rushes you, pushes you or moves to Close with you, it's pushed back one band instead. | The attacker also takes damage equal to your damage bonus | Brace costs no Flame | The attacker is also knocked Prone |
-| **Wrecking Ball** | Active · Strike | A Strike against every foe at Close to you (Sweep). Your wager must meet each target's Guard. | Each foe hit is also pushed one band | Choose one foe hit: it takes extra damage equal to your Tier | The area becomes a Burst around any foe at Close |
+| **Wrecking Ball** | Active · Strike (2 Flame) | A Strike against every foe at Close to you (Sweep). Your wager must meet each target's Guard. | Each foe hit is also pushed one band | Choose one foe hit: it takes extra damage equal to your Tier | The area becomes a Burst around any foe at Close |
 
 ### The Boss
 

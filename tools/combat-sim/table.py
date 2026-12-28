@@ -140,6 +140,8 @@ TUNE = dict(
     knife_drop=True,           # with it, the Knife alone keeps Finishing Blow, as a trait of its own (False: tried without)
     kindle_less=False,         # tried, with it: the Halo-Bearer's Kindle costs 1 less Flame, as their rider did
     master_kindle=False,       # tried, with it: the Master Kindles a student free once a round, as their rider did
+    quake='turn',              # Earthshaker goes off once a turn (before: 'each', on every Strike that hits and every push, so a Wrecking Ball set it off once for each foe it hit)
+    jugg_rungs=False,          # Unstoppable's rung 2 (Rush three bands, push two) and Earthshaker's rung 3 (Prone) (before: True)
     jugg_flame=True,           # with it, Unstoppable gives 1 Flame a round from a Rush or a collision (False: tried without)
     one_cut='round_one',       # the Cutter's One Cut: +1 damage on the first Strike each round (before: 'round', +Tier each round; before that: 'fight', +Tier on the first Strike each fight and, from Tier II, after each foe falls; tried: 'fight_only', that without the upgrade)
     knife='half',              # the Knife's Finishing Blow: +2 damage against a foe at 'half' HP or less, and Shade-Step is an ability to pick (before: 'drop', a foe that can't see the Knife drops at half HP, and Shade-Step is free)
@@ -222,6 +224,11 @@ TUNE = dict(
     wall_aura=True,            # Shield of the Law: the Wall and allies at Close get Armor of half the Wall's Tier, rounded up, and Burning Emblem adds 1 to it (before: False, Burning Emblem alone, 1 Armor for allies)
     gate='curse',              # Hold the Gate: foes at Close take a curse on attacks against anyone but its holder, talent B makes them pay an action to pass (before: 'pass', that was the main text)
     judgment='tier',           # Judgment deals +Tier damage, and talent A is +1 boon (before: 'armor', it only ignores Armor and the damage is talent A)
+    unstoppable='push',        # Unstoppable: the longer Rush and its push (before: 'flame', and 1 Flame a round from a Rush or a collision)
+    collide='press',           # Collide: a Press that pushes, and the Juggernaut goes along (before: 'action', a push for 1 Flame)
+    grab='hit',                # Grab and Throw: once a turn, a Strike that hits at Close can throw the foe (before: 'gambit', for 3 Flame)
+    trample='rush',            # Trample: a Rush deals half the Tier, rounded up, to the other foes it reaches (before: 'action', never played)
+    wreck_cost=2,              # Flame Wrecking Ball costs on top of its wager (before: 0)
     vigilance='main',          # Vigilance: one extra interrupt every round; mastery: allies at Close get one too (before: 'talent', talent A in the first round, the mastery in every round)
     arrest='strike',           # Arrest: a Strike that hits a Guilty foe also makes it Immobile and Sealed; talent A Pacified, B Hatred (before: 'gambit', 3 Flame or 2 with talent A)
     oath='defense',            # Oath of Service: named allies get +1 Defense, or +2 with talent B (before: 'staff', +1 with talent B only)
@@ -1210,7 +1217,7 @@ class Fight:
         """Unstoppable: once a round, a Rush or a collision gives the Juggernaut 1 Flame (it was their Heroics)."""
         if not TUNE['one_mechanic']:
             self.heroics(u, why)
-        elif TUNE['jugg_flame'] and u.once['stampede_r'] != self.round:
+        elif TUNE['jugg_flame'] and TUNE['unstoppable'] == 'flame' and u.once['stampede_r'] != self.round:
             u.once['stampede_r'] = self.round
             self.add_flame(u, 1)
             use(u, 'Unstoppable (Flame)')
@@ -1282,6 +1289,18 @@ class Fight:
             return max(2, rh.T)
         return 2
 
+    def earthshaker(self, a, t):
+        """Juggernaut's Halo active: every other foe at Close to t takes a's Tier in damage, once a turn."""
+        if TUNE['quake'] == 'turn':
+            if a.once['quake_t'] == self.turn_id:
+                return
+            a.once['quake_t'] = self.turn_id
+        for o in [x for x in self.enemies(a) if x is not t and at_close(x, t)]:
+            self.damage(o, a.T, a, area=True)
+            if a.T >= 3 and TUNE['jugg_rungs']:
+                self.status(o, 'Prone')
+        use(a, 'Earthshaker (Halo)')
+
     def push(self, a, t, n=1, label='push'):
         """Push t up to n bands away from a. Returns True if it hit a creature or a hazard."""
         if not t.alive() or t.has('Deep Root') or (t.disc == 'The Master' and t.halo >= 3):
@@ -1312,11 +1331,7 @@ class Fight:
             if hit:
                 self.stampede(a, 'collision')
             if a.halo >= 3:  # Earthshaker
-                for o in [x for x in self.enemies(a) if x is not t and at_close(x, t)]:
-                    self.damage(o, a.T, a, area=True)
-                    if a.T >= 3:
-                        self.status(o, 'Prone')
-                use(a, 'Earthshaker (Halo)')
+                self.earthshaker(a, t)
         return hit
 
     def collision_behind(self, a, t, n=1):
@@ -2868,17 +2883,20 @@ class Fight:
                         use(t, 'Heroics')
             return
         if TUNE['jugg_shake_strike'] and a.disc == 'Juggernaut' and a.halo >= 3 and label not in ('Through the Wall',):
-            for o in [x for x in self.enemies(a) if x is not t and at_close(x, t)]:
-                self.damage(o, a.T, a, area=True)
-                if a.T >= 3:
-                    self.status(o, 'Prone')
-            use(a, 'Earthshaker (Halo)')
+            self.earthshaker(a, t)
         if crit and a.has('Mark the Throat mastery') and a.unseen and TUNE['throat'] != 18 and t.alive():
             self.status(t, 'Dazed', src=a)
         if TUNE['wall_kit'] and TUNE['arrest'] == 'strike' and a.has('Arrest') and t.guilty and t.alive():
             use(a, 'Arrest')
             for s in ['Immobile', 'Sealed'] + ['Pacified'] * a.has('Arrest A') + ['Hatred'] * a.has('Arrest B') + ['Exposed'] * a.has('Arrest mastery'):
                 self.status(t, s, src=a)
+        if TUNE['grab'] == 'hit' and a.has('Grab and Throw') and a.once['grab_t'] != self.turn_id and at_close(a, t) and t.alive() and not t.mob \
+                and label not in ('Through the Wall', 'Wrecking Ball') and self.collision_behind(a, t, 3 if a.has('Grab and Throw mastery') else 2):
+            a.once['grab_t'] = self.turn_id
+            use(a, 'Grab and Throw')
+            self.push(a, t, 3 if a.has('Grab and Throw mastery') else 2, label='Grab and Throw')
+            if t.alive() and a.has('Grab and Throw B'):
+                self.status(t, 'Prone')
         if label == 'Judgment' and TUNE['wall_kit']:
             if a.has('Judgment B'):
                 t.judged = a
@@ -3332,8 +3350,8 @@ class Fight:
             self.L(f'    {u.name} calls on the pact: Will die to 6.')
 
     def unstoppable(self, u, t):
-        """Juggernaut's core: a foe it Rushes into can be pushed (two bands from rung 2)."""
-        n = 2 if u.T >= 2 else 1
+        """Juggernaut's core: a foe it Rushes into can be pushed (before: two bands from rung 2)."""
+        n = 2 if u.T >= 2 and TUNE['jugg_rungs'] else 1
         splash = u.halo >= 3 and any(at_close(o, t) for o in self.enemies(u) if o is not t)
         if t.alive() and not t.mob and (self.collision_behind(u, t, n) or splash or TUNE['jugg_push_always']) and u.F < self.guard_vs(u, t):
             use(u, 'Unstoppable')
@@ -3893,8 +3911,8 @@ class Fight:
                         acts -= 1
                         continue
                     self.move_toward(u, t)
-                    if u.disc == 'Juggernaut' and not pressed:  # Unstoppable: the Rush covers two bands (three from rung 2)
-                        for _ in range(2 if u.T >= 2 else 1):
+                    if u.disc == 'Juggernaut' and not pressed:  # Unstoppable: the Rush covers two bands (before: three from rung 2)
+                        for _ in range(2 if u.T >= 2 and TUNE['jugg_rungs'] else 1):
                             if not at_close(u, t):
                                 self.move_toward(u, t)
                     if at_close(u, t) and not pressed:
@@ -3909,6 +3927,14 @@ class Fight:
                         if u.disc == 'Juggernaut':
                             if TUNE['jugg_heroics_rush']:
                                 self.stampede(u, 'Rush')
+                            if TUNE['trample'] == 'rush' and u.has('Trample'):
+                                use(u, 'Trample')
+                                if u.has('Trample B'):
+                                    u.def_until_turn += 2
+                                for o in [x for x in self.enemies(u) if at_close(x, u) and x is not t]:
+                                    self.damage(o, (u.T + 1) // 2 * (2 if u.has('Trample mastery') else 1), u, area=True)
+                                    if u.has('Trample A'):
+                                        self.status(o, 'Prone')
                             self.unstoppable(u, t)
                     else:
                         self.L(f'    {u.name} Sprints.')
@@ -4085,6 +4111,17 @@ class Fight:
                 stun = u.has('Bottle mastery') and not (TUNE['breath_review'] and u.once[('bottle', id(t))])
                 u.once[('bottle', id(t))] = 1
                 self.status(t, 'Stunned' if stun else 'Dazed')
+            return
+        far = 2 if u.has('Collide A') else 1
+        if TUNE['collide'] == 'press' and 'Collide' in u.loadout and at_close(u, t) and not t.mob and self.collision_behind(u, t, far):
+            use(u, 'Collide')
+            if self.press(u, t, label='Collide') and u.has('Collide B'):
+                t.press += 1
+            if t.alive():
+                self.push(u, t, far, label='Collide')
+                if t.alive() and u.has('Collide mastery'):
+                    self.status(t, 'Dazed', src=u)
+                u.pos = t.pos
             return
         if u.has("Knight's Fury") and "Knight's Fury" in u.loadout and u.F >= int(TUNE['fury_cost']):
             if int(TUNE['fury_cost']):
@@ -4347,10 +4384,12 @@ class Fight:
                     self.add_flame(u, 0)
                     self.strike(u, nxt[0], wager=u.F, label='Terrible Sight (again)')
             return
-        if 'Wrecking Ball' in u.loadout:
+        wc = int(TUNE['wreck_cost'])
+        if 'Wrecking Ball' in u.loadout and u.F >= wc + (self.guard_vs(u, t) if wc else 0):
             close = [e for e in self.enemies(u) if at_close(e, u) and (u.F >= self.guard_vs(u, e) or e.mob)]
             if len(close) >= 2 and t in close:
                 use(u, 'Wrecking Ball')
+                u.F -= wc
                 w = u.F
                 for i, o in enumerate(close):
                     self.strike(u, o, wager=w, label='Wrecking Ball', single=False, area=True, split=2,
@@ -4573,7 +4612,7 @@ class Fight:
             if t.S('Immobile'):
                 t.held_by = u
             return ok
-        if 'Grab and Throw' in u.loadout and F >= 3 and at_close(u, t) and self.collision_behind(u, t, 2):
+        if TUNE['grab'] == 'gambit' and 'Grab and Throw' in u.loadout and F >= 3 and at_close(u, t) and self.collision_behind(u, t, 2):
             return go(3, 'Grab and Throw', [], also=lambda: self.push(u, t, 2, label='Grab and Throw'))
         if 'Cut the Thread' in u.loadout and F >= 2 and t.kind in ('elite', 'Legend') and t.F >= 2:
             def cut():
@@ -4965,7 +5004,7 @@ class Fight:
             self.L(f'    {u.name} rallies the crew: {c.bodies} lackeys.')
             return True
         # Juggernaut
-        if 'Collide' in u.loadout and at_close(u, t) and not t.mob and pressed and not struck and u.F < g \
+        if TUNE['collide'] == 'action' and 'Collide' in u.loadout and at_close(u, t) and not t.mob and pressed and not struck and u.F < g \
                 and self.collision_behind(u, t, 1) and self.can_pay(u, 'Collide'):
             self.pay(u, 'Collide')
             use(u, 'Collide')
