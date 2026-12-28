@@ -50,7 +50,7 @@ if 'through_many' not in ENV:
 LIVE = dict(table.TUNE)
 
 # {setting: (its Path, or 'all' for a rule everyone shares; its value before)}, for changes since the copy was saved
-SINCE_SAVED = {'wall_kit': ('Iron', False), 'tenets': ('Iron', 'law'), 'emblem3': ('Iron', True), 'wall_aura': ('Iron', False), 'staff': ('Iron', 'full'), 'gate': ('Iron', 'pass'), 'shield': ('Iron', 'action'), 'law': ('Iron', 'action'), 'oath': ('Iron', 'staff'), 'arrest': ('Iron', 'gambit'), 'vigilance': ('Iron', 'talent'), 'judgment': ('Iron', 'armor'), 'staff_when': ('Iron', 'most'),
+SINCE_SAVED = {'wall_kit': ('Iron', False), 'tenets': ('Iron', 'law'), 'emblem3': ('Iron', True), 'wall_aura': ('Iron', False), 'staff': ('Iron', 'full'), 'gate': ('Iron', 'pass'), 'shield': ('Iron', 'action'), 'law': ('Iron', 'action'), 'oath': ('Iron', 'staff'), 'arrest': ('Iron', 'gambit'), 'vigilance': ('Iron', 'talent'), 'quake': ('Iron', 'each'), 'jugg_rungs': ('Iron', True), 'judgment': ('Iron', 'armor'), 'staff_when': ('Iron', 'most'),
                'law_when': ('Iron', 'spare'), 'shield_when': ('Iron', 'spare')}
 
 # What the fights play of each Discipline: {ability: talents and mastery (M) that do something}. Everything

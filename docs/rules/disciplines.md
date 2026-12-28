@@ -35,8 +35,8 @@ Below those is a card for each ability you can choose (eight for most). The card
 ## How a Discipline works
 
 - **Rung 1 (Tier I):** the core trait (and, for an Art Discipline, its Will rider), and **two abilities** from the list.
-- **Rung 2 (Tier II):** the core trait's upgrade, and one more ability. The core traits of the Belligerent Knight, the Wall of Throne and Edge's Disciplines have no upgrade of their own. Some Edge abilities improve theirs instead. You can't take the ones marked *(from rung 2)* before Tier II.
-- **Rung 3 (Tier III):** the Halo active's upgrade, and one more ability. The Halo actives of the Belligerent Knight, the Wall of Throne and Edge's Disciplines have no upgrade.
+- **Rung 2 (Tier II):** the core trait's upgrade, and one more ability. The core traits of the Belligerent Knight, the Wall of Throne, the Juggernaut and Edge's Disciplines have no upgrade of their own. Some Edge abilities improve theirs instead. You can't take the ones marked *(from rung 2)* before Tier II.
+- **Rung 3 (Tier III):** the Halo active's upgrade, and one more ability. The Halo actives of the Belligerent Knight, the Wall of Throne, the Juggernaut and Edge's Disciplines have no upgrade.
 - **Rung 4 (Tier IV):** one ability's **mastery**, free, and one more ability.
 - **Rung 5 (Tier V):** one more ability, and you can start buying masteries.
 - Each ability has **two talents**, A and B. An ability comes without them, whether it was free or bought. You buy each talent separately, for **2 XP**, and you can have either, both or neither.
@@ -100,8 +100,8 @@ A protector who holds the line and punishes those who break the law.
 
 A charger who rushes, collides and smashes foes into the scenery.
 
-- **Core trait, *Unstoppable***: Your Rush moves two bands, and you can push a foe you Rush into one band. Once a round, when you Rush, or push a foe into a hazard or another creature, gain 1 Flame. *Rung 2:* Your Rush moves three bands and pushes two.
-- **Halo active, *Earthshaker***: Each time your Strike hits a foe or you push one, every other foe at Close to it takes your Tier in damage. *Rung 3:* Also knocks them Prone.
+- **Core trait, *Unstoppable***: Your Rush moves two bands, and you can push a foe you Rush into one band. Once a round, when you Rush, or push a foe into a hazard or another creature, gain 1 Flame.
+- **Halo active, *Earthshaker***: Once a turn, when your Strike hits a foe or you push one, every other foe at Close to it takes your Tier in damage.
 - **Signature, *Through the Wall*** · Strike: Charge in a line out to Long: every foe in the line takes Strike damage at your full Flame and is pushed aside, Prone.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |

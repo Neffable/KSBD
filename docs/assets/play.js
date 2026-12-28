@@ -721,6 +721,7 @@
     s = s.replace(/^You and allies at Close gain \+2 Defense until your next turn\./, "Make a Press. You and allies at Close gain +2 Defense until your next turn.");
     s = s.replace("A Strike against a Guilty foe that ignores Armor.", "A Strike against a Guilty foe that ignores Armor and deals +Tier damage.").replace("It also adds your Tier to the damage", "The Strike gets +1 boon"); // Judgment: the damage was Talent A
     s = s.replace("start of a fight: you can Plant the Staff", "start of a fight: they gain +1 Defense, and you can Plant the Staff").replace("Named allies also gain +1 Defense", "Named allies gain +2 Defense instead"); // Oath of Service: the Defense was Talent B
+    s = s.replace("Each time your Strike hits a foe or you push one, every other foe", "Once a turn, when your Strike hits a foe or you push one, every other foe"); // Earthshaker
     // Arrest was a gambit
     s = s.replace(/^The target is Immobile; if it's Guilty, also Sealed\./, "A Guilty foe your Strike hits is also Immobile and Sealed.").replace("Arrest costs 2 Flame against Guilty foes", "An Arrested foe is also Pacified").replace("Arrest reaches Short", "An Arrested foe also gains Hatred of you");
     // Vigilance: the extra interrupt was its mastery, and Talent A gave it in the first round
