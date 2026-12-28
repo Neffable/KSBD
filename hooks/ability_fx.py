@@ -253,7 +253,7 @@ def once_of(s):
 # reads as something outside these lists counts as not read.
 FX_OK = {"edge", "dmg", "boon", "hit", "pierce", "ignGuard", "ignScale", "ignCover", "reach", "def", "armor", "guard", "immune",
          "clash", "startF", "startHalo", "trig", "onhit", "push", "mult", "curseIn", "rider", "stat", "high", "nodiff", "flies",
-         "freeWithdraw", "noClashLower", "noIntVs", "give", "self", "foe", "foes", "mark", "noInt", "int", "nocrit", "steal", "sunder", "aura", "fullArea", "artResist", "divided", "command",
+         "freeWithdraw", "noClashLower", "noIntVs", "give", "self", "foe", "foes", "noInt", "int", "nocrit", "steal", "sunder", "aura", "fullArea", "artResist", "divided", "command",
          "trap", "trapFx", "terrain", "terrainFx", "summon", "traps", "breakFeat", "breakHaz", "hazPush", "hazPushSet", "pushCrash",
          "holdDmg", "holdPush", "gate", "draw", "drawHit",
          "irider", "frider", "prider", "tag", "again", "pressLess", "missDmg", "recoil", "slay", "pursuit", "freeSprint", "freeMove",
@@ -273,7 +273,7 @@ TRIG_WHAT = {"flame", "halo", "haloTo", "vig", "hp", "drain", "hurtSrc", "stSrc"
              "wise", "points", "readFoe", "sheathe", "doom", "def", "freeRush", "store", "perch", "bell", "orbit", "unhide", "sate", "starve", "song", "drift", "hide", "bite", "hurtNear", "passVertigo"}
 GIVE = {"nextBoon", "vig", "def", "flame", "hp", "act", "clear", "rescue", "halo", "clearSt", "press", "strike", "swap", "conceal", "half", "armor", "zero", "fetch", "skin"}
 SELF = {"act", "clear", "ward", "onestone", "flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt", "gate", "sheathe", "stepCut", "bloom",
-        "plant", "beg", "contempt", "undying", "cursed", "vanish", "sink", "feed", "mount", "remount", "hide", "burn", "nextHit", "strikeBoon"}
+        "plant", "beg", "contempt", "undying", "cursed", "vanish", "sink", "feed", "mount", "remount", "hide", "burn", "nextHit", "strikeBoon", "wound"}
 ATK_OK = {"weight", "fist", "flat", "halo6", "take", "kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boons", "hit", "pierce", "ignGuard", "ignScale", "ignCover",
           "reach", "push", "mult", "wagerMult", "adv", "noClash", "auto", "steal", "st", "edgeFrom", "declared", "guardDrop",
           "after", "area", "half", "mainFull", "sunder", "hatred", "drain", "gain", "noInt", "move", "slay",
@@ -305,7 +305,7 @@ COND_OK = {"declared", "bloodied", "tBloodied", "higher", "lower", "mob", "noArm
            "tNew", "firstTurn", "tRound", "tPressed", "crit", "wager", "by", "extraTurn", "headMove", "below", "bigger", "legend", "tHolds", "movedLast",
            "sorcery", "bands", "dropped", "aTag", "pressedNow", "onFeature", "usedInt", "fallen", "tier", "lesson", "own", "did",
            "resonant", "has", "hasBad", "overext", "clasher", "lost", "noKit", "fact", "onTurf", "used", "usedNow", "isStrike", "notAttacked", "gnext", "hitMe",
-           "word", "stepped", "armored", "tQuarry", "tPet", "petStrike", "tOwes", "@me", "atPost", "tTaught", "round", "always", "movedNow", "tStruck<2", "tNamed",
+           "word", "stepped", "armored", "tQuarry", "tPet", "petStrike", "tOwes", "@me", "atPost", "tTaught", "round", "always", "movedNow", "tStruck<2", "bleeding",
            "mySt", "tWise", "tRead", "aFirst", "tAtkAlly", "voice", "walls", "fromHigh", "noAtkLast", "hurt", "knows", "mateClose", "staff", "iron", "blade", "vert", "spun", "aimed", "speed", "rode2", "mounted",
            "hunt", "huntFar", "huntGuilty", "takeable", "adrift", "crash", "drift", "beast", "claws", "winded", "hitBlood", "hideLow", "hideUp", "tBitten", "savage", "focused",
            "shown", "burnt", "isPress", "moreFlame", "depth", "lit", "fuel", "noFuel", "clarity", "eye",
@@ -767,7 +767,7 @@ ACTIONS = [
     (r"(?:spray your drink in the face of )?a foe (?:at Close|within (Short|Medium))(?:(?: meets the stillness of the Worldstone)?: it's| is| it's) " + STLIST,
      lambda m: dict(x="foe", r=BAND[m.group(1)] if m.group(1) else 0, st=stlist(m.group(2)))),
     (r"spit it at a foe within (Short|Medium): it's " + STLIST, lambda m: dict(x="foe", r=BAND[m.group(1)], st=stlist(m.group(2)))),
-    (r"Name a foe: until it falls, your Strikes against it get \+(\d) damage, and your Strikes against other foes get -(\d) damage", lambda m: dict(x="mark", edge=int(m.group(1)), other=int(m.group(2)))),
+    (r"You start Bleeding", lambda m: dict(x="self", what="wound", n=1)),
     (r"take a full extra turn(?:\. Foes can't use interrupts during it)?", lambda m: dict(x="self", what="extraTurn", n=1)),
     (r"Foes can't use interrupts during it", lambda m: dict(x="self", what="noop", n=0)),
     (r"An ally within Short takes (?:one|an extra) action now", lambda m: dict(x="give", what="act", n=1, who="ally", r=1)),
@@ -917,7 +917,7 @@ PASSIVES = [
     (r"When you win a clash of wills?, gain (\d) (Flame|Halo)", lambda m: P("trig", on="clashWin", what=m.group(2).lower(), n=int(m.group(1)))),
     (r"When you roll a 1-5 on an attack, gain 1 Flame", lambda m: P("trig", on="lowRoll", what="flame", n=1)),
     (r"At the start of your turn, one ally at Close gains (\d) Flame", lambda m: P("trig", on="turn", what="allyFlame", n=int(m.group(1)))),
-    (r"When you become bloodied, end every status on yourself", lambda m: P("trig", on="bloodied", what="clear", n=1, all=1, again=1)),
+    (r"When you become bloodied, end one status on yourself", lambda m: P("trig", on="bloodied", what="clear", n=1, again=1)),
     (r"(?:at the start of your turn, )?clear one status from yourself", lambda m: P("trig", on="turn", what="clear", n=1)),
     (r"(Bladed|Unarmed) attacks deal (\d) less damage to you", lambda m: P("dr", n=int(m.group(2)), tag=m.group(1))),
     (r"(?:Attacks against you|Foes with Hatred of you|Foes you've made Exposed this fight) take a curse(?: on (?:Strikes|attacks) against you)?",

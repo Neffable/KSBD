@@ -273,13 +273,16 @@ SAID = {
     "While you're at Close to it, you gain +1 Defense and can't be pushed or pulled": [P("def", n=1, **iff("atPost")), P("immune", st=["push"], **iff("atPost"))],
     "every foe within Short becomes Guilty": [P("foes", r=1, law=1)],
     "For the rest of the fight, your Strikes deal extra damage to Guilty foes, equal to half your Tier, rounded up": NOTE,  # lawDmg() in play.js
-    "You ignore difficult features and break cover by moving through it": [P("nodiff", n=1), P("ram", n=1, types=["cover"])],
+    "You ignore difficult features and break cover by moving through it": [P("nodiff", n=1), P("ram", n=1, types=["cover"], dmg="T")],
+    "Foes at Close to a feature you break take your Tier in damage": NOTE,  # said with the line above
     # the Juggernaut
+    "If you moved two or more bands on your turn, you have +2 Armor until your next turn": [P("armor", n=2, **iff("moved2"))],
+    "Each foe hit is pushed one band": [A(push=1)],
     "Make a Press, then push that foe one band and go with it": [A(kind="press", push=1, follow=1)],
     "If it hits a creature or hazard, both take damage equal to your damage bonus": [A(crash="E")],
     "When you Rush, each foe you pass and each other foe you end at Close to takes half your Tier in damage, rounded up": [P("trample", n="hT")],
-    "When you become bloodied, end every status on yourself and gain vigor equal to your Tier": [
-        P("trig", on="bloodied", what="clear", n=1, all=1, again=1), trig("bloodied", "vig", "T", again=1)],
+    "When you become bloodied, end one status on yourself and gain vigor equal to your Tier": [
+        P("trig", on="bloodied", what="clear", n=1, again=1), trig("bloodied", "vig", "T", again=1)],
     "Choose a second student": [tag("student2")],
     "Your own Strikes against foes you've attacked since the start of your last turn get +1 damage": [P("edge", n=1, on="strike", **iff("tTaught"))],
     "Make a Press": [A(kind="press")],
@@ -431,6 +434,7 @@ SAID = {
     "Through the Guard is made at the target's Guard - 3 instead of - 2": [rider("Through the Guard", set={"guardMinus": 3})],
     "You gain 2 Flame, and your next Strike counts as your first of the fight again": [P("self", what="flame", n=2)],  # the sheathe does both
     "This also counts for any ability that triggers when you sheathe": NOTE,
+    "While you're Bleeding, you have +1 Guard": [P("guard", n=1, **iff("bleeding"))],
     "Your first Strike of the fight gets +1 boon": [P("boon", n=1, on="strike", **iff("first"))],
     "When a fight starts, move up to two bands and make a Strike before the first round": [tag("cutFirst")],
     "That Strike ignores Guard": NOTE,  # so does this
@@ -1074,13 +1078,13 @@ TALENTS = {
         "You also get +1 Defense while bloodied": [P("def", n=1, **iff("bloodied"))],
         "You can't be Prone while bloodied": [P("immune", st=["Prone"], **iff("bloodied"))],
         "Each bonus becomes +2": [prider("Blood for Blood", set={"n": 2})]},
-    "Belligerent Oath": {
-        "Once a fight, move the oath to a new foe at no cost": [frider("Belligerent Oath", freeOnce=1, moved=1)],
-        "Gain 2 Flame when the named foe falls": [trig("drop", "flame", 2, **iff("tNamed"))],
-        "The named foe is also Vulnerable to you while the oath lasts": [frider("Belligerent Oath", on="mark", set={"vuln": 1})]},
+    "Open Wound": {
+        "You have +2 Guard instead": [P("guard", n=1, **iff("bleeding"))],
+        "Your first Strike each turn gets +1 boon while you're Bleeding": [P("boon", n=1, on="strike", once="turn", **iff("bleeding"))],
+        "Your Strikes inflict Bleeding": [tag("woundSpread")]},
     "Shrug It Off": {
         "The vigor is twice your Tier": [trig("bloodied", "vig", "T", again=1)],
-        "Those statuses can't be put on you again until the end of the next round": [prider("Shrug It Off", set={"hold": 1})],
+        "That status can't be put on you again until the end of the next round": [prider("Shrug It Off", set={"hold": 1})],
         "You can't be Dazed or Stunned while bloodied": [P("immune", st=["Dazed", "Stunned"], **iff("bloodied"))]},
     "Headlong": {
         "Your next Strike against that foe gets +1 boon": [tag("headBoon")],
@@ -1125,17 +1129,17 @@ TALENTS = {
         "The Press lowers Guard by 1 more": [rider("Collide", guardDrop=2)],
         "The foe is also Dazed": [rider("Collide", st=["Dazed"])]},
     "Battering Ram": {
-        "When you break a feature, foes at Close to it take your Tier in damage": [prider("Battering Ram", on="ram", set={"dmg": "T"})],
+        "Those foes are also pushed one band": [prider("Battering Ram", on="ram", set={"push": 1})],
         "Allies who move with you also ignore difficult features": NOTE,  # nobody moves with you in play mode
         "You can also break high ground by moving through it": [prider("Battering Ram", on="ram", set={"types": ["cover", "high"]})]},
     "Trample": {
         "Those foes are also knocked Prone": [prider("Trample", on="trample", set={"prone": 1})],
         "Your Rush doesn't make you Overextended": [tag("steadyRush")],
         "Each foe takes twice that damage instead": [prider("Trample", on="trample", set={"mult": 2})]},
-    "Iron Hide": {
-        "You also take half damage from hazards and falls": [tag("hazHalved")],
+    "Rolling Thunder": {
         "You also can't be pushed or pulled": [P("immune", st=["push"])],
-        "The bonus becomes +2 Armor against everything": NOTE},
+        "Moving one band is enough to trigger it": [prider("Rolling Thunder", swap={"moved2": "bands:1"})],
+        "The +2 Armor becomes +3": [prider("Rolling Thunder", set={"n": 3})]},
     "Grab and Throw": {
         "You can throw it into another foe: both take damage equal to your damage bonus": [prider("Grab and Throw", on="throwHit", set={"foe": 1})],
         "The foe also lands Prone": [prider("Grab and Throw", on="throwHit", set={"prone": 1})],
@@ -1148,7 +1152,7 @@ TALENTS = {
         "The attacker also takes damage equal to your damage bonus": [irider("Brace", do=[dict(e="hurtSrc", n="E")])],
         "The attacker is also knocked Prone": [irider("Brace", do=[dict(e="stSrc", st=["Prone"])])]},
     "Wrecking Ball": {
-        "Each foe hit is also pushed one band": [rider("Wrecking Ball", push=1)],
+        "They're pushed two bands instead": [rider("Wrecking Ball", set={"push": 2})],
         "Choose one foe hit: it takes extra damage equal to your Tier": [rider("Wrecking Ball", mainDmg="T")],
         "The area becomes a Burst around any foe at Close": NOTE},  # everyone at Close is at Close to each other
     "Make an Example": {

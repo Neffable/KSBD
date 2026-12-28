@@ -197,7 +197,7 @@ function tests({ X, mk, diff }) {
         'Once a round, when a foe at Close to you moves away, you can move with it and stay at Close.', 'Once a round, when a foe at Close to you moves away, you can move with it and stay at Close. Talent: Your next Strike against that foe gets +1 boon.', 'Once a round, when a foe at Close to you moves away, you can move with it and stay at Close. Talent: You can also follow a foe that teleports, up to two bands.',
         "Take damage equal to your Tier, ignoring Armor. Then move up to one band toward a foe and Strike it for that much extra damage. Talent: Move up to two bands instead.",
         "Take damage equal to your Tier, ignoring Armor. Then move up to one band toward a foe and Strike it for that much extra damage. Talents: Move up to two bands instead; +1 boon on the Strike if you're bloodied.",
-        'Every foe at Close gains Hatred of you. Talent: Roar reaches foes within Short.', 'Every foe at Close gains Hatred of you. Talent: Roar reaches foes within Short. Foes affected also have −1 Guard.', 'Every foe at Close gains Hatred of you. Foes affected also have −1 Guard.', "While bloodied, +1 to hit. Talent: You also get +1 Defense while bloodied.", 'Name a foe: until it falls, your Strikes against it get +2 damage, and your Strikes against other foes get −1 damage. The named foe is also Vulnerable to you while the oath lasts.', "When you become bloodied, end every status on yourself and gain vigor equal to your Tier. Talents: The vigor is twice your Tier; Those statuses can't be put on you again until the end of the next round. You can't be Dazed or Stunned while bloodied."]) || got;
+        'Every foe at Close gains Hatred of you. Talent: Roar reaches foes within Short.', 'Every foe at Close gains Hatred of you. Talent: Roar reaches foes within Short. Foes affected also have −1 Guard.', 'Every foe at Close gains Hatred of you. Foes affected also have −1 Guard.', "While bloodied, +1 to hit. Talent: You also get +1 Defense while bloodied.", "You start Bleeding. While you're Bleeding, you have +1 Guard. Your Strikes inflict Bleeding.", "When you become bloodied, end one status on yourself and gain vigor equal to your Tier. Talents: The vigor is twice your Tier; That status can't be put on you again until the end of the next round. You can't be Dazed or Stunned while bloodied."]) || got;
     } finally { if (was === undefined) delete localStorage[R]; else localStorage[R] = was; }
   };
   T['Battle Trance: every older wording a Knight was saved with gets the new one'] = async () => {
@@ -210,14 +210,14 @@ function tests({ X, mk, diff }) {
       const got = old.map((_, i) => K.heroes['c:old' + i].halo3); return got.every(t => t === now) || got;
     } finally { if (was === undefined) delete localStorage[R]; else localStorage[R] = was; }
   };
-  T['Shrug It Off: becoming bloodied ends every status, each time it happens'] = async () => {
+  T['Shrug It Off: becoming bloodied ends the worst status, each time it happens'] = async () => {
     const out = [], c = mk({ abil: ['Shrug It Off'] }), put = () => { for (const s of ['Weakened', 'Dazed', 'Prone']) X.setStatus(c.u, s, 3, c.f); }, n = () => out.push(Object.keys(c.u.st).length), half = Math.floor(c.u.maxHP / 2);
     c.u.vig = 0; put(); X.damage(c.u, 1, c.f); n(); X.damage(c.u, c.u.HP - half, c.f); n(); out.push(c.u.vig);
     put(); X.damage(c.u, 1, c.f); n(); c.u.HP = half + 1; c.u.vig = 0; X.damage(c.u, 1, c.f); n();
-    return '' + out === '3,0,2,3,0' || out;
+    return '' + out === '3,2,2,3,2' || out; // Weakened goes first, then the new one
   };
-  T['Shrug It Off: vigor, not those statuses again, and the mastery'] = async () => {
-    const A = 'The vigor is twice your Tier', B = "Those statuses can't be put on you again until the end of the next round", M = "You can't be Dazed or Stunned while bloodied", out = [];
+  T['Shrug It Off: vigor, not that status again, and the mastery'] = async () => {
+    const A = 'The vigor is twice your Tier', B = "That status can't be put on you again until the end of the next round", M = "You can't be Dazed or Stunned while bloodied", out = [];
     const go = (tal, first, then) => { const c = mk({ abil: ['Shrug It Off'], T: 3, tal: { 'Shrug It Off': tal } }), h = Math.floor(c.u.maxHP / 2); c.u.vig = 0; X.setStatus(c.u, first, 3, c.f); X.damage(c.u, c.u.HP - h, c.f); out.push([c.u.HP === h, c.u.vig].join('/')); for (const s of then) { X.setStatus(c.u, s, 1, c.f); out.push(+!!c.S(c.u, s)); } };
     go([A], 'Weakened', ['Weakened']); go([B], 'Weakened', ['Weakened', 'Vulnerable']); go([M], 'Weakened', ['Weakened', 'Dazed', 'Stunned']);
     const up = mk({ abil: ['Shrug It Off'], tal: { 'Shrug It Off': [M] } }); X.setStatus(up.u, 'Dazed', 1, up.f); out.push(+!!up.S(up.u, 'Dazed'));
@@ -245,7 +245,6 @@ function tests({ X, mk, diff }) {
     for (const [n, full] of [['Plant the Staff', 2], ['Swat Flies', 3]]) { const f = tal => int(mk({ abil: [n], tal: { [n]: tal } }), n).cost, r = [f([]), f([n + ' costs ' + (full - 1) + ' Flame'])].join(); if (r !== full + ',' + (full - 1)) out.push(n + ': ' + r); }
     return !out.length || out;
   };
-  T['Belligerent Oath: moved once at no cost, not the first time'] = async () => { const c = mk({ lo: ['Belligerent Oath'], F: 5, two: 1, tal: { 'Belligerent Oath': ['Once a fight, move the oath to a new foe at no cost'] } }), out = []; for (let i = 0; i < 3; i++) { next(c); const r = await c.run('Belligerent Oath'); out.push(r + c.u.F + '/' + c.G.turn.acts); } return '' + out === '3/2,3/2,1/2' || out; };
   T['Hold the Gate: with the talent, once a round, a Strike at a foe that attacks someone else'] = async () => {
     const f = async (tal, at, me) => { const c = mk({ abil: ['Hold the Gate'], ally: 1, at, turn: 'foe', tal: { 'Hold the Gate': tal } }); c.b.has = {}; c.b.gp = []; c.f.guard = 9; const F = c.u.F, out = []; for (let i = 0; i < 2; i++) { const h = c.f.HP; c.hit(); await foePress(c, me ? c.u : c.b); out.push(h > c.f.HP ? 1 : 0); } return out.join('') + (c.u.F - F) + X.band(c.u, c.f); };
     const B = ['It also triggers when a foe at Close to you attacks someone else'], S = B.concat('It also works on foes within Short: move to Close with them first'), r = [await f([], 0), await f(B, 0), await f(B, 0, 1), await f(B, 1), await f(S, 1), await f(S, 2)]; return '' + r === '0000,1000,0010,0001,1000,0002' || r;
@@ -255,20 +254,49 @@ function tests({ X, mk, diff }) {
     const r = [await f(['Hold the Gate']), await f([]), await f(['Hold the Gate'], 1)]; return '' + r === 'hit1,-1,-1' || r;
   };
   T['Hold the Gate: a foe is stopped only with the mastery'] = async () => { const f = async tal => { const c = mk({ abil: ['Hold the Gate'], at: 1, turn: 'foe', tal: { 'Hold the Gate': tal } }); foeTurnNow(c); await c.X.stepUnit(c.f, { to: 0 }, 'move'); return !!c.has('holds the gate'); }; const r = [await f([]), await f(["Foes can't move past you at Close"])]; return '' + r === 'false,true' || r; };
-  T['Battering Ram: the wreckage hurts foes at Close'] = async () => { const f = async tal => { const c = mk({ abil: ['Battering Ram'], tal: { 'Battering Ram': tal } }), to = c.Z[0].links[0]; c.Z[to].feats = [{ type: 'cover', name: 'Carts' }]; c.X.setCell(c.f, to); const h = c.f.HP; await c.X.stepUnit(c.u, { to }, 'move'); return h - c.f.HP; }; const r = [await f([]), await f(['When you break a feature, foes at Close to it take your Tier in damage'])]; return '' + r === '0,2' || r; };
+  T['Battering Ram: the wreckage hurts foes at Close, and pushes them with the talent'] = async () => { const f = async (tal, feat) => { const c = mk({ abil: ['Battering Ram'], tal: { 'Battering Ram': tal } }), to = c.Z[0].links[0]; if (feat) c.Z[to].feats = [{ type: 'cover', name: 'Carts' }]; c.X.setCell(c.f, to); const h = c.f.HP; await c.X.stepUnit(c.u, { to }, 'move'); return (h - c.f.HP) + '/' + (c.f.pos !== to); }; const r = [await f([], 1), await f(['Those foes are also pushed one band'], 1), await f(['Those foes are also pushed one band'], 0)].join(); return r === '2/false,2/true,0/false' || r; };
   T['Flame Lance: vigor for an ally'] = async () => { const c = mk({ lo: ['Flame Lance'], ally: 1, F: 6, tal: { 'Flame Lance': ['An ally of your choice also gains vigor equal to your Halo'] } }); c.u.halo = 3; c.b.vig = 0; const F = c.b.F; c.hit(); const r = await c.run('Flame Lance', { wager: 4 }); return r === '' && c.b.vig >= 3 && c.b.F === F || [r, c.b.vig, c.b.F, F]; };
   T['Hidden Reserve: +1 damage when nobody answers'] = async () => { const f = async (tal, foeF) => { const c = mk({ abil: ['Hidden Reserve'], F: 6, tal: { 'Hidden Reserve': tal } }); c.f.intReady = true; c.f.F = foeF; const h = c.f.HP; c.hit(); await c.strike(4); return [h - c.f.HP, c.u.F]; }; const a = await f([], 0), b = await f(['If nobody clashes, the Strike gets +1 damage'], 0); return b[0] - a[0] === 1 && a[1] === b[1] || [a, b]; };
   T['A talent saved with the old wording still works'] = async () => { const f = tal => int(mk({ abil: ['Grit Teeth'], tal: { 'Grit Teeth': tal } }), 'Grit Teeth').cost, r = [['You also gain 1 Flame'], ['Grit Teeth costs no Flame'], ['Grit Teeth costs 1 Flame'], []].map(f).join(); return r === '1,1,1,2' || r; };
-  T['Belligerent Oath: 2 Flame, and the foe shows it'] = async () => { const c = mk({ lo: ['Belligerent Oath'], tal: { 'Belligerent Oath': [] } }), F = c.u.F; const r = await c.run('Belligerent Oath'); return r === '' && F - c.u.F === 2 && c.X.swornAt(c.f) === c.u; };
-  T['Belligerent Oath: +2 against the named foe, 1 less against the rest while it stands, Vulnerable only to you'] = async () => {
-    const M = 'The named foe is also Vulnerable to you while the oath lasts', out = [];
-    for (const tal of [null, [], [M]]) {
-      const hit = async who => { const c = mk({ lo: ['Belligerent Oath'], F: 9, two: 1, tal: { 'Belligerent Oath': tal || [] } }), t = who ? c.G.units.filter(x => x.side === 'foe')[1] : c.f;
-        if (tal) await c.run('Belligerent Oath'); if (who === 2) c.f.HP = 0, c.f.gone = c.f.dead = true; const est = X.gEstDmg(c.u, t, 4, {}, null), h = t.HP; c.hit(); await c.strike(4, {}, t); return [est, h - t.HP]; };
-      out.push([await hit(0), await hit(1), await hit(2)]);
+  T['Open Wound: Free, +1 Guard, +2 with Talent A, and Talent B a boon on the first Strike each turn, whoever made you bleed'] = async () => {
+    const A = 'You have +2 Guard instead', B = "Your first Strike each turn gets +1 boon while you're Bleeding", out = [];
+    for (const tal of [[], [A], [B], [A, B]]) {
+      const c = mk({ lo: ['Open Wound'], F: 9, tal: { 'Open Wound': tal } }), F = c.u.F, g = X.guardOf(c.u, c.f), n = net(c.u, c.f, 'strike'), row = [], d = () => row.push([X.guardOf(c.u, c.f) - g, net(c.u, c.f, 'strike') - n].join('/'));
+      d(); row.push(await c.run('Open Wound'), F - c.u.F, c.G.turn.acts, !!c.S(c.u, 'Bleeding')); d();
+      c.hit(); await c.strike(3); d(); next(c); d(); row.push(await c.run('Open Wound'));
+      X.clearStatus(c.u, 'Bleeding'); d(); X.setStatus(c.u, 'Bleeding', 99, c.f); d(); out.push(row.join());
     }
-    const [n, p, m] = out, d = (a, i) => [0, 1].map(k => a[i][k] - n[i][k]).join('/'); const r = [d(p, 0), d(p, 1), d(p, 2), d(m, 0), d(m, 1)];
-    return '' + r === '2/2,-1/-1,0/0,4/4,-1/-1' || [r, out];
+    const want = (g, b) => ['0/0', '', 0, 2, true, g + '/' + b, g + '/0', g + '/' + b, 'no: already Bleeding', '0/0', g + '/' + b].join();
+    return '' + out === '' + [want(1, 0), want(2, 0), want(1, 1), want(2, 1)] || out;
+  };
+  T['Open Wound: actions and interrupts bleed'] = async () => {
+    const c = mk({ lo: ['Open Wound'], abil: ['Grit Teeth'], F: 9 }), out = []; c.u.vig = 0; await c.run('Open Wound');
+    let h = c.u.HP; c.G.turn.acts--; await X.bleedNow(); out.push(h - c.u.HP); h = c.u.HP; X.useInt(c.u); await X.bleedNow(); out.push(h - c.u.HP);
+    return '' + out === '1,1' || out;
+  };
+  T['Open Wound: mastered, every Strike that hits leaves the foe Bleeding, wound or no wound'] = async () => {
+    const M = 'Your Strikes inflict Bleeding', out = [];
+    const f = async (tal, open, miss, twice) => { const c = mk({ lo: ['Open Wound'], F: 9, tal: { 'Open Wound': tal } }); if (open) await c.run('Open Wound'); miss ? c.miss() : c.hit(); await c.strike(3); if (twice) { X.clearStatus(c.f, 'Bleeding'); c.hit(); await c.strike(3); } out.push(+!!c.S(c.f, 'Bleeding')); };
+    await f([M], 1); await f([], 1); await f([M], 0); await f([M], 1, 1); await f([M], 1, 0, 1);
+    return '' + out === '1,0,1,0,1' || out;
+  };
+  T['Open Wound: the computer opens it with HP to spare, and Shrug It Off leaves it alone'] = async () => {
+    const f = async hp => { const c = mk({ lo: ['Open Wound'], F: 5 }); if (hp) c.u.HP = hp; c.u.vig = 0; c.hit(); await X.takeTurn(c.u); return c.has('opens a wound'); };
+    const c = mk({ lo: ['Open Wound'], abil: ['Shrug It Off'] }); c.u.vig = 0; await c.run('Open Wound'); X.setStatus(c.u, 'Prone', 3, c.f); X.damage(c.u, c.u.HP - Math.floor(c.u.maxHP / 2), c.f);
+    const e = mk({ abil: ['Shrug It Off'] }); e.u.vig = 0; X.setStatus(e.u, 'Bleeding', 99, e.f); X.damage(e.u, e.u.HP - Math.floor(e.u.maxHP / 2), e.f);
+    const r = [await f(), await f(5), Object.keys(c.u.st).join('+'), Object.keys(e.u.st).join('+')]; return '' + r === 'true,false,Bleeding,' || r;
+  };
+  T['A Knight saved with Belligerent Oath has Open Wound, talents and mastery in the same places'] = async () => {
+    const K = window.KSBDPlay, R = 'ksbd-play-roster-v1', was = localStorage[R], N = 'Belligerent Oath';
+    const text = "Name a foe: until it falls, your Strikes against it get +2 damage, and your Strikes against other foes get \u22121 damage. Talents: Belligerent Oath costs 1 Flame; Once a fight, move the oath to a new foe at no cost. The named foe is also Vulnerable to you while the oath lasts.";
+    localStorage[R] = JSON.stringify({ old: { name: 'Old', path: 'Iron', pathArmor: 1, disc: 'Belligerent Knight', tier: 4, Def: 8, HP: 26, armor: 0, guard: 3, edge: 1, F: 3, form: '', abil: [N], loadout: [N], sig: 'Paid in Blood', sigSlot: 'Strike', sigText: '', plan: { actions: [{ name: N, text }], always: [] } } });
+    try {
+      K.setup({ party: { 'c:old': 'ai' }, enc: 'bridge', ask: false, speed: 0, tier: 0 });
+      const h = K.heroes['c:old'], u = K.state().units.find(x => x.key === 'c:old'), has = k => (u.gp || []).some(c => c.k === k || c.x === 'tag' && c.tag === k), g = X.guardOf(u, u);
+      u.st.Bleeding = { left: 99, src: u.id };
+      const r = [h.abil.join(), h.loadout.join(), h.plan.actions[0].name, u.gacts.join(), X.guardOf(u, u) - g];
+      return JSON.stringify(r.concat(h.plan.actions[0].text)) === JSON.stringify(['Open Wound', 'Open Wound', 'Open Wound', 'Open Wound', 2, "You start Bleeding. While you're Bleeding, you have +1 Guard. Talents: You have +2 Guard instead; Your first Strike each turn gets +1 boon while you're Bleeding. Your Strikes inflict Bleeding."]) || r.concat(h.plan.actions[0].text);
+    } finally { if (was === undefined) delete localStorage[R]; else localStorage[R] = was; }
   };
   T["Knight's Fury: three Presses while bloodied, with the mastery"] = async () => {
     const M = "While you're bloodied, make three Presses instead", A = 'The two Presses can target different foes', B = 'The second Press lowers Guard by 1 more', out = [];
@@ -432,15 +460,37 @@ function tests({ X, mk, diff }) {
     const f = async (disc, vig, HP) => { const c = mk({ disc, F: 9, T: 1 }); c.u.vigmax = 5; c.u.vig = vig; c.f.HP = HP; c.hit(); await c.strike(4); return c.u.vig; };
     const r = [await f('Juggernaut', 0, 1), await f('Juggernaut', 4, 1), await f('Juggernaut', 0, 200), await f('Cutter', 0, 1)].join(); return r === '3,5,0,0' || r;
   };
-  T['Earthshaker: every other foe at Close, once a turn, from Halo 3'] = async () => { const f = async halo => { const c = mk({ disc: 'Juggernaut', two: 1, F: 9 }); c.u.halo = halo; c.hit(); await c.strike(3); const a = 200 - c.g.HP; c.hit(); await c.strike(3); const b = 200 - c.g.HP; next(c); c.hit(); await c.strike(3); return [a, b, halo ? 200 - c.g.HP : 0].join('/'); }; const T3 = mk({ disc: 'Juggernaut' }).u.T, r = [await f(3), await f(0)].join(); return r === [T3, T3, 2 * T3].join('/') + ',0/0/0' || r; };
+  T['Earthshaker: every other foe at Close, once a turn, from Halo 3'] = async () => { const f = async halo => { const c = mk({ disc: 'Juggernaut', two: 1, F: 9 }); c.u.halo = halo; c.hit(); await c.strike(3); const a = 200 - c.g.HP; c.hit(); await c.strike(3); const b = 200 - c.g.HP; next(c); c.hit(); await c.strike(3); return [a, b, halo ? 200 - c.g.HP : 0].join('/'); }; const T3 = Math.ceil(mk({ disc: 'Juggernaut' }).u.T / 2), r = [await f(3), await f(0)].join(); return r === [T3, T3, 2 * T3].join('/') + ',0/0/0' || r; };
   T['Trample: a Rush hurts the other foes it reaches'] = async () => { const f = async tal => { const c = mk({ disc: 'Juggernaut', abil: ['Trample'], at: 1, two: 1, T: 3, tal: { Trample: tal } }); c.X.setCell(c.g, c.f.pos); await c.run('Rush'); return [200 - c.f.HP, 200 - c.g.HP, c.S(c.g, 'Prone') ? 'P' : '', c.S(c.u, 'Overextended') ? 'O' : ''].join('/'); }; const r = [await f([]), await f(['Those foes are also knocked Prone', "Your Rush doesn't make you Overextended", 'Each foe takes twice that damage instead'])].join(); return r === '0/2//O,0/4/P/' || r; };
   T['Trample: the foes it passes'] = async () => { const c = mk({ disc: 'Juggernaut', abil: ['Trample'], at: 2, two: 1, T: 3 }); c.X.setCell(c.g, c.X.toward(c.u, c.f).to); const r = await c.run('Rush'); return r === '' && c.X.band(c.u, c.f) === 0 && c.f.HP === 200 && c.g.HP === 198 || [r, c.f.HP, c.g.HP]; };
   T['Collide: a Press, a push, and you go with it'] = async () => { const f = async tal => { const c = mk({ lo: ['Collide'], two: 1, F: 2, tal: { Collide: tal } }), z = c.Z[c.f.pos].links; z.forEach(q => { c.Z[q].feats = []; }); const p = c.f.pos; c.X.setCell(c.g, c.X.awayCell ? c.X.awayCell(c.f, c.u, true).c : z[0]); const r = await c.run('Collide'); return [r, c.f.pos !== p, c.X.band(c.u, c.f) + (c.X.band(c.u, c.f) ? c.log() : ''), c.G.turn.pressed, c.u.F >= 2, c.f.pressHits, c.S(c.f, 'Dazed') ? 'D' : ''].join('/'); }; const r = [await f([]), await f(['The Press lowers Guard by 1 more', 'The foe is also Dazed'])].join(); return r === '/true/0/true/true/1/,/true/0/true/true/2/D' || r; };
   T['Grab and Throw: a Strike that hits, into another foe, once a turn'] = async () => { const f = async (tal, miss) => { const c = mk({ abil: ['Grab and Throw'], F: 9, two: 1, tal: { 'Grab and Throw': tal } }); c.u.edge = 5; const cells = c.Z[c.f.pos].links; cells.forEach(z => { c.Z[z].feats = [{ type: 'hazard', name: 'Fire', dmg: 3 }]; c.Z[z].links.forEach(y => { if (y !== c.f.pos) c.Z[y].feats = [{ type: 'hazard', name: 'Fire', dmg: 3 }]; }); }); const p = c.f.pos; miss ? c.miss() : c.hit(); await c.strike(3); return [c.X.dist(c.f.pos, p), c.S(c.f, 'Prone') ? 'P' : ''].join('/'); }; const r = [await f([]), await f(['The foe also lands Prone', 'Throw it three bands']), await f([], 1)].join(); return r === '2/,3/P,0/' || r; };
   T['Brace'] = async () => { const c = mk({ abil: ['Brace'] }); return !!int(c, 'Brace') && int(c, 'Brace').on === 'pushed'; };
   T['Wrecking Ball'] = async () => { const d = mk({ lo: ['Wrecking Ball'], two: 1, F: 5 }); d.f.guard = d.g.guard = 3; const no = await d.run('Wrecking Ball', { wager: 3 }); const e = mk({ lo: ['Wrecking Ball'], two: 1, F: 7 }); e.g.guard = 6; e.f.guard = 3; e.hit(); const r = await e.run('Wrecking Ball', { wager: 4 }); return !!no && r === '' && e.u.F === 0 && e.f.HP < 200 && e.g.HP === 200 || [no, r, e.u.F, e.f.HP, e.g.HP]; };
+  T['Wrecking Ball: pushes everyone it hits'] = async () => { const f = async (tal, miss) => { const c = mk({ lo: ['Wrecking Ball'], two: 1, F: 7, tal: { 'Wrecking Ball': tal } }); c.Z.forEach(z => { z.feats = []; }); c.f.guard = c.g.guard = 3; miss ? c.miss() : c.hit(); const p = c.f.pos; await c.run('Wrecking Ball', { wager: 4 }); return [c.f, c.g].map(x => c.X.dist(x.pos, p)).join('/'); }; const r = [await f([]), await f(["They're pushed two bands instead"]), await f([], 1)].join(); return r === '1/1,2/2,0/0' || r; };
   T['Brace: a foe that moves to Close'] = async () => { const f = async (abil, ready) => { const c = mk({ abil, at: 1, turn: 'foe' }); c.u.intReady = ready; foeTurnNow(c); await c.X.stepUnit(c.f, { to: 0 }, 'move'); return [c.X.band(c.u, c.f), c.u.intReady].join(); }; const r = [await f(['Brace'], true), await f([], true), await f(['Brace'], false)].join(' '); return r === '1,false 0,true 0,false' || r; };
-  T['Iron Hide: half from hazards'] = async () => { const f = async tal => { const c = mk({ abil: ['Iron Hide'], tal: { 'Iron Hide': tal } }); return c.X.hazHurt(c.u, 5, { name: 'Fire' }); }; return await f([]) === 5 && await f(['You also take half damage from hazards and falls']) === 3; };
+  T['Rolling Thunder: Armor for moving two bands, until your next turn'] = async () => {
+    const f = async (tal, n) => { const c = mk({ abil: ['Rolling Thunder'], tal: { 'Rolling Thunder': tal } }), A = () => c.X.armorOf(c.u), r = [A()]; let at = c.u.pos, seen = [at]; for (let i = 0; i < n; i++) { const to = c.Z[at].links.find(z => !seen.includes(z)); await c.X.stepUnit(c.u, { to }, 'move'); at = to; seen.push(to); } r.push(A()); c.G.turn = X.newTurnCtx(c.f, 2); r.push(A()); X.startTurn(c.u); r.push(A()); return r.join(''); };
+    const B = 'Moving one band is enough to trigger it', M = 'The +2 Armor becomes +3';
+    const r = [await f([], 1), await f([], 2), await f([B], 1), await f([M], 2)].join(); return r === '0000,0220,0220,0330' || r;
+  };
+  T['Rolling Thunder: Collide counts as moving'] = async () => { const c = mk({ abil: ['Rolling Thunder'], lo: ['Collide'], F: 2, tal: { 'Rolling Thunder': ['Moving one band is enough to trigger it'] } }); c.Z.forEach(z => { z.feats = []; }); const p = c.u.pos, r = await c.run('Collide'); return r === '' && c.u.pos !== p && c.X.armorOf(c.u) === 2 || [r, c.u.pos, p, c.X.armorOf(c.u)]; };
+  T['A Juggernaut saved with Iron Hide'] = async () => {
+    const K = window.KSBDPlay, R = 'ksbd-play-roster-v1', was = localStorage[R];
+    const f = (hide, extra) => {
+      localStorage[R] = JSON.stringify({ old: Object.assign({ name: 'Old', path: 'Iron', pathArmor: 1, disc: 'Juggernaut', tier: 4, Def: 8, HP: 30, armor: extra ? 4 : 3, guard: 6, edge: 5, form: '', abil: ['Iron Hide', 'Wrecking Ball', 'Battering Ram'], loadout: ['Wrecking Ball'], sig: 'Through the Wall', sigSlot: 'Strike', sigText: '',
+        halo3: 'Earthshaker: Once a turn, when your Strike hits a foe or you push one, every other foe at Close to it takes your Tier in damage.',
+        plan: { actions: [{ name: 'Wrecking Ball', text: "A Strike against every foe at Close to you (Sweep). Your wager must meet each target's Guard. Talents: Each foe hit is also pushed one band." }], watch: [],
+          always: [{ name: 'Iron Hide', text: '+1 Armor. Talents: ' + hide + '.' + (extra ? ' Mastery: ' + extra + '.' : '') }, { name: 'Battering Ram', text: 'You ignore difficult features and break cover by moving through it. Talents: When you break a feature, foes at Close to it take your Tier in damage.' }] } }) });
+      K.setup({ party: { 'c:old': 'ai' }, enc: 'bridge', ask: false, speed: 0, tier: 0 });
+      const u = K.state().units.find(x => x.key === 'c:old'), t = K.state().units.find(x => x.side === 'foe'), g = u.gp.filter(c => c.src === 'Rolling Thunder').map(c => c.x + (c.n || '') + (c.if || []).join('+')).sort().join('|'), ram = u.gp.find(c => c.x === 'ram') || {};
+      return [X.armorOf(u), g, ram.dmg, ram.push, (X.gatk(u, 'Wrecking Ball', t) || {}).push, /half your Tier/.test(K.heroes['c:old'].halo3)].join();
+    };
+    try {
+      const r = [f("You also can't be pushed or pulled"), f('You also take half damage from hazards and falls', 'The bonus becomes +2 Armor against everything')].join(' ; ');
+      return r === '2,armor2moved2|immune,T,1,2,true ; 2,armor3bands:1,T,1,2,true' || r;
+    } finally { if (was === undefined) delete localStorage[R]; else localStorage[R] = was; }
+  };
   T['Momentum: Tier in damage, one band'] = async () => { const c = mk({ T: 4, abil: ['Momentum'], tal: { Momentum: ['The bonus is +3 damage instead, or your Tier if that\'s higher', 'Moving one band is enough to trigger it'] } }); const a = sum(c.u, 'edge', 'strike', c.f); c.u.bandsTurn = 1; return a === 0 && sum(c.u, 'edge', 'strike', c.f) === 4; };
   T['Momentum: +3 at a low Tier'] = async () => { const c = mk({ T: 1, abil: ['Momentum'], tal: { Momentum: ['The bonus is +3 damage instead, or your Tier if that\'s higher'] } }); c.u.bandsTurn = 2; return sum(c.u, 'edge', 'strike', c.f) === 3; };
   // ---- Boss

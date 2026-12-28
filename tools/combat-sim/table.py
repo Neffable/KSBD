@@ -245,7 +245,7 @@ TUNE = dict(
     hunter_talents='',         # build: talents other than the usual ones, as pairs (GBHA: Go for the Throat B, Harry A)
     who_hunts=True,            # the Hunter's Halo active: the Quarry's Strikes against them take a curse (before: False, +1 boon on Strikes against it and a teleport)
     knight_kit=True,           # the Belligerent Knight plays the abilities as reworked on 27 December 2026, Tier + 1 of them like the Edge kits (before: False, without Roar, Shrug It Off, Headlong or the masteries)
-    knight_order='CGOBFS',     # build: a letter for each ability in the order they're taken (C Bloody Charge, G Grit Teeth, O Belligerent Oath, B Blood for Blood, F Knight's Fury, S Shrug It Off, R Roar, H Headlong)
+    knight_order='CGOBFS',     # build: a letter for each ability in the order they're taken (C Bloody Charge, G Grit Teeth, O Open Wound, B Blood for Blood, F Knight's Fury, S Shrug It Off, R Roar, H Headlong)
     knight_mastery='Grit Teeth',  # build: the free mastery from Tier IV
     fury_cost=1,               # Flame Knight's Fury costs (before: 0)
     blood_a='defense',         # Blood for Blood's talent A: +1 Defense while bloodied (before: 'guard', +1 Guard)
@@ -256,9 +256,15 @@ TUNE = dict(
     fed_armor=True,            # Fed by Wounds: +Tier Armor while bloodied as well (before: False)
     trance='bloodied',         # Battle Trance: the Knight counts as 'bloodied' while Halo is active, but only becomes bloodied (Shrug It Off) at half HP (before: 'damage', +2 on Strikes)
     trance_taken=0,            # damage Battle Trance adds to every hit you take (before: 1)
+    wound_guard=1,             # Open Wound: Guard while Bleeding
+    wound_guard_a=1,           # and this much more with talent A
+    wound_boon=1,              # talent B: boons on the first Strike each turn while Bleeding
+    wound_open=0.5,            # policy: Open Wound while the Knight has more than this share of their HP, vigor included
+    wound_bind=4,              # policy: bind the wound at this much HP and vigor or less, as foes do
     grit_cost=2,               # Flame Grit Teeth costs, 1 less with talent A (before: 1)
     knight_free=True,          # Roar and Belligerent Oath are Free (before: False, an action each)
     shrug_vigor=True,          # Shrug It Off: vigor equal to your Tier, twice that with talent A (before: False, talent A alone)
+    shrug_one=True,            # Shrug It Off ends one status, the worst (before: False, every status)
     roar_when='full',          # policy: Roar while not bloodied with two foes at Close, or an elite or Legend ('two': bloodied as well; 'spare': only after Striking; '': never)
     wall_kit=True,             # the Wall of Throne plays its whole list, each talent only when it's held (before: False, no Recite the Law, Vigilance or Hold the Gate, Judgment always with its talent A, and few talents)
     tenets='ally',             # Tenets: a foe that attacks an ally at Close to the Wall is Guilty, and that's all (before: 'law', also one that breaks a tenet, and from Tier II the Guilty take a curse against allies)
@@ -270,6 +276,9 @@ TUNE = dict(
     collide='press',           # Collide: a Press that pushes, and the Juggernaut goes along (before: 'action', a push for 1 Flame)
     grab='hit',                # Grab and Throw: once a turn, a Strike that hits at Close can throw the foe (before: 'gambit', for 3 Flame)
     trample='rush',            # Trample: a Rush deals half the Tier, rounded up, to the other foes it reaches (before: 'action', never played)
+    hide='move',               # Rolling Thunder: 2 Armor until its next turn once the Juggernaut has moved two bands (before: 'armor', Iron Hide and a flat 1)
+    wreck_push=True,           # Wrecking Ball pushes every foe it hits one band, two with talent A (before: False, talent A pushed one and wasn't played)
+    quake_dmg='half',          # Earthshaker deals half the Tier, rounded up (before: 'tier')
     wreck_cost=3,              # Flame Wrecking Ball costs on top of its wager (before: 2, and 0 before that)
     unst_vigor=3,              # Unstoppable: when the Juggernaut drops a foe, it gains this many times its Tier in vigor (before: 0)
     corona='all',              # Corona: Shared Flame reaches every ally within Short (before: 'flame', 1 Flame for each of them as their turn starts)
@@ -325,6 +334,8 @@ for _kv in os.environ.get('TUNE', '').split(','):
     if '=' in _kv:
         _k, _v = _kv.split('=')
         TUNE[_k] = {'True': True, 'False': False}.get(_v, _v)
+        if _k.startswith('wound_'):
+            TUNE[_k] = float(_v) if '.' in _v else int(_v)
 
 # Signatures that last past the turn: Halo drops as the next turn starts (The Hunter's, after its Strike)
 SIG_LASTS = ('Wall of Throne', 'The Hunter', 'The Boss', 'Duellist', 'Atru Mystic', 'The Master', 'The Refined')
@@ -407,7 +418,9 @@ class U:
         self.read = {}  # Read the Line: {foe: kept from the turn before}
         self.dark_used = False  # this turn's Smokeless Dark
         self.sig_low = None  # what Halo drops to when the Signature under way is finished
-        self.bled, self.on_turn = 0, False  # Bleeding: actions paid for this turn, and whether it's under way (foes)
+        self.bled, self.on_turn = 0, False  # Bleeding: actions paid for this turn, and whether it's under way
+        self.own_wound = False  # Open Wound: they're Bleeding by choice
+        self.bleed_due = 0  # heroes: what interrupts owe, paid once the turn is over
         self.vig = 0
         self.vigmax = HP // 4
         self.pos = 0
@@ -550,6 +563,8 @@ class U:
         a = self.Armor + self.armor_until_turn + (TUNE['halo'] == 'self' and self.has('Blaze of Glory A') and self.bloodied()) + (self.walled[2] if self.walled and (TUNE['wall'] == 'ally' or self.walled[0] is self) else 0)
         if self.has('Vomit Again') and self.bloodied():
             a += 1
+        if self.has('Rolling Thunder') and TUNE['hide'] == 'move' and self.moved_n >= (1 if self.has('Rolling Thunder B') else 2):
+            a += 3 if self.has('Rolling Thunder mastery') else 2
         if getattr(self, 'melted', None) is not None:
             return 0  # Melt Armour
         return min(sim.ARMOR_CAP, a)
@@ -814,14 +829,14 @@ def knight(T):
     return knight_ladder(u, T) if TUNE['knight_kit'] else u
 
 
-KN = {'C': ('Bloody Charge', 'B'), 'G': ('Grit Teeth', 'A'), 'B': ('Blood for Blood', 'A'), 'O': ('Belligerent Oath', 'A'),
+KN = {'C': ('Bloody Charge', 'B'), 'G': ('Grit Teeth', 'A'), 'B': ('Blood for Blood', 'A'), 'O': ('Open Wound', 'A'),
       'F': ("Knight's Fury", 'B'), 'S': ('Shrug It Off', 'A'), 'R': ('Roar', 'A'), 'H': ('Headlong', 'A')}
-KN_ACT = {'Bloody Charge', 'Belligerent Oath', "Knight's Fury", 'Roar'}
+KN_ACT = {'Bloody Charge', 'Open Wound', "Knight's Fury", 'Roar'}
 
 
 def knight_ladder(u, T):
     """Tier + 1 of the reworked abilities, each with one talent, and one mastery from Tier IV, like the Edge kits."""
-    names = {n for n, _ in KN.values()}
+    names = {n for n, _ in KN.values()} | {'Belligerent Oath'}  # the oath is only in the saved teammates' kits now
     for f in [f for f in u.feats if re.sub(r' (mastery|A|B)$', '', f) in names]:
         del u.feats[f]
     u.loadout = [x for x in u.loadout if x not in names]
@@ -919,8 +934,8 @@ def wordsmith(T, attrs=(1, 3, 2, 2, 2, 2), weapon='light', armour='none', name='
 
 def kit_juggernaut(u, T):
     u.disc = 'Juggernaut'
-    give(u, 'Momentum', 'Iron Hide', *(['Momentum A'] if TUNE['jugg_momentum_a'] else []))
-    u.Armor += 1  # Iron Hide
+    give(u, 'Momentum', 'Rolling Thunder' if TUNE['hide'] == 'move' else 'Iron Hide', *(['Momentum A'] if TUNE['jugg_momentum_a'] else []))
+    u.Armor += TUNE['hide'] != 'move'  # Iron Hide
     if T >= 3:
         give(u, 'Collide', 'Collide B', 'Wrecking Ball', 'Wrecking Ball B')
         u.loadout += ['Collide', 'Wrecking Ball']
@@ -1460,13 +1475,13 @@ class Fight(foe_moves.Moves):
         return 2
 
     def earthshaker(self, a, t):
-        """Juggernaut's Halo active: every other foe at Close to t takes a's Tier in damage, once a turn."""
+        """Juggernaut's Halo active: every other foe at Close to t takes half a's Tier in damage, once a turn."""
         if TUNE['quake'] == 'turn':
             if a.once['quake_t'] == self.turn_id:
                 return
             a.once['quake_t'] = self.turn_id
         for o in [x for x in self.enemies(a) if x is not t and at_close(x, t)]:
-            self.damage(o, a.T, a, area=True)
+            self.damage(o, (a.T + 1) // 2 if TUNE['quake_dmg'] == 'half' else a.T, a, area=True)
             if a.T >= 3 and TUNE['jugg_rungs']:
                 self.status(o, 'Prone')
         use(a, 'Earthshaker (Halo)')
@@ -1542,6 +1557,8 @@ class Fight(foe_moves.Moves):
         if t.has('Blood for Blood A') and t.bloodied() and TUNE['knight'] != 'flame':
             if TUNE['blood_a'] == 'guard':
                 g += 2 if t.has('Blood for Blood mastery') else 1
+        if t.S('Bleeding') and t.has('Open Wound'):
+            g += TUNE['wound_guard'] + (TUNE['wound_guard_a'] if t.has('Open Wound A') else 0)
         if t.S('Hatred') and t.hated is not None and getattr(t, 'roared', None) is t.hated:
             g -= 1  # Roar mastery
         if a.has('Tenets') and t.guilty and not TUNE['lone_wall']:
@@ -1720,7 +1737,7 @@ class Fight(foe_moves.Moves):
         if t.side == 'foe' and not was_bloodied and t.bloodied():
             self.on_bloodied(t)
         if TUNE['knight_kit'] and t.has('Shrug It Off') and not was_half and t.half_hp():
-            bad = [k for k in BAD if t.S(k)]
+            bad = [k for k in BAD if t.S(k) and not (k == 'Bleeding' and t.own_wound)][:1 if TUNE['shrug_one'] else None]
             for k in bad:
                 t.st.pop(k)
             use(t, 'Shrug It Off')
@@ -1901,6 +1918,8 @@ class Fight(foe_moves.Moves):
                 u.once[('vig', self.round)] += 1
                 use(u, 'Vigilance')
             u.int_mark = self.turn_id if self.R['pc_interrupts'] == 'turn' else self.round
+            if u.S('Bleeding'):
+                u.bleed_due += 1
         else:
             u.int_left -= 1
             self.bleed(u)
@@ -2881,6 +2900,11 @@ class Fight(foe_moves.Moves):
         if getattr(a, 'hl_boon', None) is t:
             boons += 1
             a.hl_boon = None
+        opened = a.has('Open Wound B') and a.S('Bleeding') and a.on_turn and a.once['wound_t'] != self.turn_id
+        if opened:
+            a.once['wound_t'] = self.turn_id
+            boons += TUNE['wound_boon']
+            use(a, 'Open Wound (boon)')
         a.struck_own = getattr(a, 'cur_turn', False)
         self.teach = (a, t) if a.disc == 'The Master' and TUNE['master'] == 'self' else None
         if a.has('Read the Line') and (a.pressed if TUNE['read_line'] == 'any' else a.read.pop(t, None) is not None):
@@ -3042,7 +3066,7 @@ class Fight(foe_moves.Moves):
                 self.add_flame(t, 1)
             use(t, 'Grit Teeth')
             if TUNE['knight_kit'] and t.has('Grit Teeth B'):
-                k = next((k for k in BAD if t.S(k)), None)
+                k = next((k for k in BAD if t.S(k) and not (k == 'Bleeding' and t.own_wound)), None)
                 if k:
                     t.st.pop(k)
                     use(t, 'Grit Teeth (status ended)')
@@ -3106,6 +3130,8 @@ class Fight(foe_moves.Moves):
             t.st.pop('Exposed', None)
             if t.exposed_to is a:
                 t.exposed_to = None
+        if a.has('Open Wound mastery') and t.alive():
+            self.status(t, 'Bleeding', 99, src=a)
         self.after_strike_hit(a, t, d, wager, crit, declare, label)
         self.staff_back(redirect, a, t)
         return d
@@ -3468,10 +3494,11 @@ class Fight(foe_moves.Moves):
                 acts -= min(cost, 2)
                 u.st.pop('Poisoned', None)
                 self.L(f'  {u.name} spends {cost} action{"s" if cost > 1 else ""} to purge the poison.')
-        if u.side == 'foe' and u.S('Bleeding') and u.HP <= 4 and not u.S('Stunned'):  # it binds the wound, which costs no damage
+        if u.S('Bleeding') and u.HP + (u.vig if u.side == 'pc' else 0) <= (TUNE['wound_bind'] if u.side == 'pc' else 4) and not u.S('Stunned'):  # it binds the wound, which costs no damage
             acts -= 1
             u.bled += 1
             u.st.pop('Bleeding')
+            u.own_wound = False
         if u.S('Stunned'):
             acts = 0
         elif u.S('Dazed'):
@@ -3960,7 +3987,7 @@ class Fight(foe_moves.Moves):
                     f.st['Concealed'] = 99
                     self.back_off(f, n)
 
-    def pc_turn(self, u):
+    def pc_acts(self, u):
         self.turn_id += 1
         u.cur_turn = True
         acts = self.start_turn(u)
@@ -4272,6 +4299,7 @@ class Fight(foe_moves.Moves):
             self.L(f'    {u.name} spends an action to mark {u.quarry.name} as the new Quarry.')
             acts -= 1
             t = u.quarry
+        self.open_wound(u)
         if u.has('Belligerent Oath') and (u.oath is None or TUNE['knight_kit'] and not u.oath.alive()) and 'Belligerent Oath' in u.loadout and acts > 0 \
                 and self.oath_ok(u, es, R):
             free = TUNE['knight_kit'] and u.oath is not None and u.has('Belligerent Oath B') and not u.once['oathB']
@@ -4673,6 +4701,8 @@ class Fight(foe_moves.Moves):
                 self.push(u, t, far, label='Collide')
                 if t.alive() and u.has('Collide mastery'):
                     self.status(t, 'Dazed', src=u)
+                if TUNE['hide'] == 'move':
+                    u.moved_n += abs(t.pos - u.pos)  # it goes along, so it has moved
                 u.pos = t.pos
             return
         if TUNE['get_him'] == 'press' and 'Get Him!' in u.loadout and u.F >= 1 and not t.mob and self.crew_reaches(u, t):
@@ -4977,9 +5007,15 @@ class Fight(foe_moves.Moves):
                 use(u, 'Wrecking Ball')
                 u.F -= wc
                 w = u.F
+                hit = []
                 for i, o in enumerate(close):
-                    self.strike(u, o, wager=w, label='Wrecking Ball', single=False, area=True, split=2,
-                                edge=u.T if (i == 0 and u.has('Wrecking Ball B')) else 0)
+                    done = self.strike(u, o, wager=w, label='Wrecking Ball', single=False, area=True, split=2,
+                                       edge=u.T if (i == 0 and u.has('Wrecking Ball B')) else 0)
+                    if done is not None and done != 'illegal':  # 0 damage is still a hit
+                        hit.append(o)
+                for o in hit if TUNE['wreck_push'] else []:
+                    if o.alive() and not o.S('Immobile'):
+                        self.push(u, o, 2 if u.has('Wrecking Ball A') else 1, label='Wrecking Ball')
                 u.F -= w
                 return
         if TUNE['smokeless'] in ('any', 'bomb') and TUNE['smokeless_use'] == 'strike' and ('Backstab' in u.loadout or u.has('Mark the Throat')):
@@ -6032,10 +6068,42 @@ class Fight(foe_moves.Moves):
             self.damage(f, n)
 
     def bleed_action(self, f):
-        """A bleeding foe's Press or Strike on its own turn: at most the two actions it has."""
+        """A bleeding foe's Press or Strike on its own turn: at most the two actions it has. A hero pays for the action before."""
+        if f.side == 'pc' and f.S('Bleeding') and f.on_turn and f.bled < 2:
+            f.bled += 1
+            if f.bled > 1:
+                self.bleed(f)
         if f.side == 'foe' and f.S('Bleeding') and f.on_turn and f.bled < 2:
             f.bled += 1
             self.bleed(f)
+
+    def settle_wounds(self):
+        """What heroes' interrupts cost them while Bleeding, once the turn they answered is over."""
+        for p in self.pcs:
+            n, p.bleed_due = p.bleed_due, 0
+            if n:
+                self.bleed(p, n)
+
+    def open_wound(self, u):
+        """Open Wound: Free, so it comes first, while there's HP to spare."""
+        if 'Open Wound' in u.loadout and not u.S('Bleeding') and u.HP + u.vig > max(TUNE['wound_bind'] + 2, u.maxHP * TUNE['wound_open']):
+            self.status(u, 'Bleeding', 99, src=u)
+            if u.S('Bleeding'):
+                u.own_wound = True
+                use(u, 'Open Wound')
+                self.L(f'    {u.name} opens a wound.')
+
+    def pc_turn(self, u):
+        """A hero's turn, and the damage from Bleeding for the last action, or for actions that weren't a Press or a Strike."""
+        u.bled, u.on_turn = 0, True
+        acts = 0 if u.S('Stunned') else 1 if u.S('Dazed') else 2
+        self.pc_acts(u)
+        u.on_turn = False
+        if u.S('Bleeding') and u.alive():
+            spent = acts if self.enemies(u) else min(acts, u.bled)
+            if spent > max(0, u.bled - 1):
+                self.bleed(u, spent - max(0, u.bled - 1))
+        self.settle_wounds()
 
     def foe_turn(self, f):
         """One turn, and the damage from Bleeding for actions that weren't a Press or a Strike."""
@@ -6045,6 +6113,7 @@ class Fight(foe_moves.Moves):
         f.on_turn = False
         if f.S('Bleeding') and f.bled < acts:
             self.bleed(f, acts - f.bled)
+        self.settle_wounds()
 
     def foe_acts(self, f):
         self.turn_id += 1
@@ -6443,7 +6512,7 @@ LOADOUT_COST = {'Judgment': 0, 'Shield Wall': 0, 'Petal Shield': 0, 'Arrest': 3,
                 'Through the Guard': 0, 'Bottle to the Head': 0, 'Pankration Hold': 3, 'Artless Strike': 3,
                 'Mockery': 1, 'Hundred Fists': 0, 'The Beetle Cuts the Lion': 0, 'Royalty Has No Steps': 0,
                 'Blink Strike': 0, 'Haste': 0, 'Fold': 0, 'Slow Time': 3, 'Space Cut': 0, 'Pocket of Now': 0,
-                'Hasten': 0, 'Bloody Charge': 0, 'Belligerent Oath': 0, 'Cleave Bone': 0, 'Sever Rock': 0,
+                'Hasten': 0, 'Bloody Charge': 0, 'Belligerent Oath': 0, 'Open Wound': 0, 'Cleave Bone': 0, 'Sever Rock': 0,
                 'Terrible Sight': 0, "Knight's Fury": 0, 'Bring It Down': 2, 'Paralysing Dose': 2, 'Black Lotus': 0,
                 'Four Knives': 0, 'Pack': 0, "Wasp's Eye": 0, 'Wrong Meridian': 2, 'Set the Bone': 0,
                 'Vigor Wash': 0, 'Flame Lance': 0, 'Stop the Heart': 4, 'Close the Channel': 3, 'Still the Heart': 4, 'Re-align': 0, 'Rekindle': 2,

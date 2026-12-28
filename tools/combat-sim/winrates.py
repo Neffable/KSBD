@@ -54,20 +54,20 @@ if 'through_many' not in ENV:
 LIVE = dict(table.TUNE)
 
 # {setting: (its Path, or 'all' for a rule everyone shares; its value before)}, for changes since the copy was saved
-SINCE_SAVED = {'edge_dmg': ('Edge', 1), 'law_gain': ('Iron', 'base'), 'arrest_cost': ('Iron', 0), 'staff_on': ('Iron', 'ally'), 'staff_hurt': ('Iron', 'T'), 'law_shield': ('Iron', 'armor'), 'law_from': ('Iron', 'first'), 'grit_cost': ('Iron', 1), 'knight_sig': ('Iron', 'heaven'), 'paid_cap': ('Iron', 3), 'paid_bleed': ('Iron', True), 'wall_press': ('Iron', 'defense'), 'recite': ('Iron', 'choice'), 'trance': ('Iron', 'damage'), 'lone_wall': ('Iron', False),
+SINCE_SAVED = {'edge_dmg': ('Edge', 1), 'law_gain': ('Iron', 'base'), 'arrest_cost': ('Iron', 0), 'staff_on': ('Iron', 'ally'), 'staff_hurt': ('Iron', 'T'), 'law_shield': ('Iron', 'armor'), 'law_from': ('Iron', 'first'), 'wound_boon': ('Iron', 1), 'wound_guard': ('Iron', 0), 'wound_guard_a': ('Iron', 0), 'shrug_one': ('Iron', False), 'wound_open': ('Iron', 0.5), 'wound_bind': ('Iron', 4), 'grit_cost': ('Iron', 1), 'knight_sig': ('Iron', 'heaven'), 'paid_cap': ('Iron', 3), 'paid_bleed': ('Iron', True), 'wall_press': ('Iron', 'defense'), 'recite': ('Iron', 'choice'), 'trance': ('Iron', 'damage'), 'lone_wall': ('Iron', False),
                'challenge_dmg': ('Edge', 0), 'counter_guard': ('Edge', False), 'riposte': ('Edge', 'free'),
-               'unst_vigor': ('Iron', 0), 'wreck_cost': ('Iron', 2),
+               'unst_vigor': ('Iron', 0), 'wreck_cost': ('Iron', 2), 'hide': ('Iron', 'armor'), 'wreck_push': ('Iron', False), 'quake_dmg': ('Iron', 'tier'),
                'swat_cost': ('Breath', 2)}
 
 # What the fights play of each Discipline: {ability: talents and mastery (M) that do something}. Everything
 # else on the Discipline's list is a gap. An ability marked '-' is played but comes up in fewer than one
 # in ten of the fights it is held in (`uses`): builds only take it once they've run out of others.
 PLAYS = {
-    'Belligerent Knight': {'Bloody Charge': 'ABM', 'Grit Teeth': 'ABM', 'Belligerent Oath': 'ABM', 'Blood for Blood': 'ABM',
+    'Belligerent Knight': {'Bloody Charge': 'ABM', 'Grit Teeth': 'ABM', 'Open Wound': 'ABM', 'Blood for Blood': 'ABM',
                            "Knight's Fury": 'ABM', 'Shrug It Off': 'ABM', 'Roar': 'ABM', 'Headlong': '-AM'},
     'Wall of Throne': {'Plant the Staff': 'ABM', 'Shield Wall': 'ABM', 'Judgment': 'ABM', 'Arrest': 'ABM', 'Oath of Service': 'ABM',
                        'Recite the Law': 'ABM', 'Vigilance': '-M', 'Hold the Gate': 'ABM'},
-    'Juggernaut': {'Momentum': 'AM', 'Collide': 'ABM', 'Iron Hide': 'M', 'Wrecking Ball': 'B', 'Brace': '-AB', 'Grab and Throw': 'ABM', 'Trample': 'ABM'},
+    'Juggernaut': {'Momentum': 'AM', 'Collide': 'ABM', 'Rolling Thunder': 'BM', 'Wrecking Ball': 'AB', 'Brace': '-AB', 'Grab and Throw': 'ABM', 'Trample': 'ABM'},
     'The Boss': {'Get Him!': 'A', 'Meat Shield': 'A', 'Make an Example': 'AM', 'Swarm': '', 'Rally': 'AM', 'Turf': ''},
     'Cutter': {'Draw and Cut': 'M', 'Read the Line': 'A', 'Through Many': 'B', 'Edge Sense': '', 'Still Mind': '-AB', 'Cut the Arrow': '-'},
     'The Hunter': {'Trap': 'ABM', 'Deadly Trap': 'ABM', 'Drive the Prey': '-ABM', 'Pack Tactics': 'ABM', 'Snarl': 'ABM',
@@ -87,7 +87,7 @@ PLAYS = {
 # abilities the fights count under another name, and always-on ones they don't count
 COUNTED_AS = {'Next Challenger': 'Challenge (new)', 'Feint Master': 'Feint', 'Double': 'Double (summon)',
               'Trap': 'Trap (sprung)', 'Deadly Trap': 'Deadly Trap (hits)'}
-UNCOUNTED = {'Edge Sense', 'Poisoned Knife', 'Mark the Throat', 'Iron Hide', 'Oath of Service', 'Swarm', 'Turf', 'Iron Body', 'Burn Bright',
+UNCOUNTED = {'Edge Sense', 'Poisoned Knife', 'Mark the Throat', 'Rolling Thunder', 'Oath of Service', 'Swarm', 'Turf', 'Iron Body', 'Burn Bright',
              'Blaze of Glory', 'Second Student', 'Impatient', 'Deep Root', 'Shape Weapon', 'Command Presence', 'Humble'}
 
 
@@ -153,7 +153,7 @@ def hero(body, disc, T, build):
         u.halo = 1 if u.attrs[3] >= 3 else 0
     if has('Stone Fist'):
         u.reach = 1
-    names = set(LISTED[disc]) | {'Parting Cut'}
+    names = set(LISTED[disc]) | {'Parting Cut', 'Iron Hide', 'Belligerent Oath'}
     for f in [f for f in u.feats if re.sub(r' (mastery|A|B)$', '', f) in names]:
         del u.feats[f]
     acts = []
@@ -163,7 +163,7 @@ def hero(body, disc, T, build):
             acts.append(a)
         if a == 'Iron Body':
             u.Armor += 2 if talent else 1
-        if a == 'Iron Hide':
+        if a == 'Rolling Thunder' and table.TUNE['hide'] == 'armor':  # Iron Hide
             u.Armor += 2 if best else 1
         if a == 'Deep Root':
             u.Armor += 2 if talent else 1
