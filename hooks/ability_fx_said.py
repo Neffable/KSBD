@@ -1081,9 +1081,9 @@ TALENTS = {
         "Allies at Close can't be surprised either": NOTE,
         "You get one extra interrupt every round": [P("extraInt", n=1)]},
     "Hold the Gate": {
-        "It also blocks foes at Short": [prider("Hold the Gate", set={"r": 1})],
-        "A foe that tries to pass takes your Tier in damage": [prider("Hold the Gate", set={"dmg": "T"})],
-        "A foe that tries to pass stops at your band": NOTE},
+        "It also affects foes at Short": [prider("Hold the Gate", on="gateCurse", set={"r": 1})],
+        "Foes can't move past you at Close without spending an action": [P("gate", n=1)],
+        "Foes can't move past you at Close at all": [P("gate", n=1)]},
     "Judgment": {
         "It also adds your Tier to the damage": [rider("Judgment", dmg="T")],
         "Allies get +1 boon against it until your next turn": [rider("Judgment", hexIn=[P("boonIn", n=1, **iff("!@me"))])],

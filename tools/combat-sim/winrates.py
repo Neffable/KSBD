@@ -50,7 +50,7 @@ if 'through_many' not in ENV:
 LIVE = dict(table.TUNE)
 
 # {setting: (its Path, or 'all' for a rule everyone shares; its value before)}, for changes since the copy was saved
-SINCE_SAVED = {'wall_kit': ('Iron', False), 'tenets': ('Iron', 'law'), 'emblem3': ('Iron', True), 'wall_aura': ('Iron', False), 'staff': ('Iron', 'full'), 'staff_when': ('Iron', 'most'),
+SINCE_SAVED = {'wall_kit': ('Iron', False), 'tenets': ('Iron', 'law'), 'emblem3': ('Iron', True), 'wall_aura': ('Iron', False), 'staff': ('Iron', 'full'), 'gate': ('Iron', 'pass'), 'staff_when': ('Iron', 'most'),
                'law_when': ('Iron', 'spare'), 'shield_when': ('Iron', 'spare')}
 
 # What the fights play of each Discipline: {ability: talents and mastery (M) that do something}. Everything
@@ -60,7 +60,7 @@ PLAYS = {
     'Belligerent Knight': {'Bloody Charge': 'ABM', 'Grit Teeth': 'ABM', 'Belligerent Oath': 'ABM', 'Blood for Blood': 'ABM',
                            "Knight's Fury": 'ABM', 'Shrug It Off': 'ABM', 'Roar': 'ABM', 'Headlong': '-AM'},
     'Wall of Throne': {'Plant the Staff': 'ABM', 'Shield Wall': '-ABM', 'Judgment': 'ABM', 'Arrest': 'ABM', 'Oath of Service': 'ABM',
-                       'Recite the Law': '-ABM', 'Vigilance': '-AM', 'Hold the Gate': '-ABM'},
+                       'Recite the Law': '-ABM', 'Vigilance': '-AM', 'Hold the Gate': 'ABM'},
     'Juggernaut': {'Momentum': 'AM', 'Collide': '-B', 'Iron Hide': 'M', 'Wrecking Ball': 'B', 'Brace': '-AB', 'Grab and Throw': 'A'},
     'The Boss': {'Get Him!': 'AM', 'Meat Shield': 'A', 'Make an Example': '-A', 'Swarm': '', 'Rally': 'A', 'Turf': ''},
     'Cutter': {'Draw and Cut': 'M', 'Read the Line': 'A', 'Through Many': 'B', 'Edge Sense': '', 'Still Mind': '-AB', 'Cut the Arrow': '-'},

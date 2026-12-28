@@ -220,6 +220,7 @@ TUNE = dict(
     tenets='ally',             # Tenets: a foe that attacks an ally at Close to the Wall is Guilty, and that's all (before: 'law', also one that breaks a tenet, and from Tier II the Guilty take a curse against allies)
     emblem3=False,             # Burning Emblem reaches Short and gives 1 vigor a turn from Tier III (before: True)
     wall_aura=True,            # Shield of the Law: the Wall and allies at Close get Armor of half the Wall's Tier, rounded up, and Burning Emblem adds 1 to it (before: False, Burning Emblem alone, 1 Armor for allies)
+    gate='curse',              # Hold the Gate: foes at Close take a curse on attacks against anyone but its holder, talent B makes them pay an action to pass (before: 'pass', that was the main text)
     staff='half',              # Plant the Staff: you take half the damage, and talent A deals your Tier in damage to the foe (before: 'full', half damage was talent A)
     staff_when='all',          # policy: Plant the Staff for an ally below 80% HP while the Wall is above 40% ('hurt': below 50%; 'all': for anyone, while above 25%)
     law_when='spare',          # policy: Recite the Law with an action the Wall can't Strike with ('first': also in place of the first Press of the fight; 'press': in place of any Press it doesn't need, with two foes to judge)
@@ -1234,11 +1235,11 @@ class Fight:
             self.L(f'    {f.name} spends 3 Flame to force its way past the pillar.')
         frm = f.pos
         if TUNE['wall_kit'] and to != frm:
-            w = next((w for w in self.pcs if w.alive() and w.has('Hold the Gate') and w.pos != to and band(w, f) <= int(w.has('Hold the Gate A')) and not w.S('Stunned')), None)
+            w = next((w for w in self.pcs if w.alive() and w.has('Hold the Gate') and w.pos != to and self.bars(w, f) and not w.S('Stunned')), None)
             if w is not None:
                 use(w, 'Hold the Gate')
                 f.move_tax = getattr(f, 'move_tax', 0) + 1
-                if w.has('Hold the Gate B'):
+                if TUNE['gate'] == 'pass' and w.has('Hold the Gate B'):
                     self.damage(f, w.T, w)
                 if w.has('Hold the Gate mastery'):
                     return False
@@ -1939,6 +1940,12 @@ class Fight:
         w.staff_half = TUNE['staff'] == 'half' or w.has('Plant the Staff A')
         return True
 
+    def bars(self, w, f):
+        """Hold the Gate: does w bar the way to f?"""
+        if TUNE['gate'] == 'pass':
+            return band(w, f) <= int(w.has('Hold the Gate A'))
+        return at_close(w, f) and (w.has('Hold the Gate B') or w.has('Hold the Gate mastery'))
+
     def staff_back(self, w, a):
         """Plant the Staff, talent A: the foe takes the Wall's Tier in damage once its Strike is over, hit or miss."""
         if w is not None and w.staff_half and TUNE['staff'] == 'half' and w.has('Plant the Staff A') and a.alive():
@@ -2049,6 +2056,11 @@ class Fight:
             net += 1
         if a.S('Blinded'):
             net -= 1
+        if a.side == 'foe' and TUNE['wall_kit'] and TUNE['gate'] == 'curse':
+            w = next((w for w in self.pcs if w.alive() and w is not t and w.has('Hold the Gate') and band(w, a) <= int(w.has('Hold the Gate A'))), None)
+            if w is not None:
+                net -= 1
+                use(w, 'Hold the Gate')
         if a.S('Hatred') and a.hated is not None and a.hated is not t and a.hated.alive():
             net -= 1
         if a.side == 'pc' and t.judged is not None and t.judged is not a:

@@ -717,6 +717,9 @@
     if (/^(Withdraw never costs you an action|Foes must spend 2 actions to Withdraw from you)\./.test(s)) s = s.replace(/^[^.]*\./, "Once a round, when a foe at Close to you moves away, you can move with it and stay at Close.").replace(/Foes must spend 2 actions to Withdraw from you|Withdraw never costs you an action/, "Your next Strike against that foe gets +1 boon").replace("Your free move covers two bands when it takes you toward a foe", "You can also follow a foe that teleports, up to two bands").replace("You can't be made Immobile", "When you catch up with a foe this way, Press it for free");
     // Roar: Talent B now says Short, and the mastery lowers Guard
     if (/^Every foe within Short gains Hatred of you/.test(s)) s = s.replace("within Short", "at Close").replace(/Allies within Short gain 1 vigor each|Roar reaches foes within Medium/, "Roar reaches foes within Short").replace("Foes of a lower Tier are also Dazed", "Foes affected also have −1 Guard");
+    // Hold the Gate: blocking the way was its main text, and is Talent B
+    s = s.replace("It also blocks foes at Short", "It also affects foes at Short").replace(/Gain 1 Flame each time a foe tries to pass|A foe that tries to pass takes your Tier in damage/, "Foes can't move past you at Close without spending an action").replace("A foe that tries to pass stops at your band", "Foes can't move past you at Close at all")
+      .replace(/^Foes can't move past you at Close without spending an action\./, "Foes at Close to you take a curse on attacks against anyone else.");
     // Plant the Staff: half damage was Talent A
     s = s.replace("Take a Strike meant for an ally at Close to you.", "Take a Strike meant for an ally at Close to you, at half damage.").replace("You take only half its damage", "The foe also takes your Tier in damage");
     return s.replace(/When a Strike damages you, gain 2 Flame\.( Gain 3 Flame instead, and 1 Halo\.)?|While you're bloodied, your Strikes get \+2 damage\./, "While you're bloodied, your Strikes get +Tier damage.")
@@ -744,7 +747,6 @@
     "Belligerent Oath": ["Gain 2 Flame when the named foe falls", "Belligerent Oath costs no Flame", "Belligerent Oath costs 1 Flame"],
     "Plant the Staff": ["Gain 2 Flame when you use it", "Plant the Staff costs no Flame"],
     "Shield Wall": ["Each of them also gains 1 Flame", "Shield Wall costs no Flame"],
-    "Hold the Gate": ["Gain 1 Flame each time a foe tries to pass", "A foe that tries to pass takes your Tier in damage"],
     "Collide": ["Gain 2 Flame on a collision", "Collide costs no Flame"],
     "Battering Ram": ["Gain 1 Flame for each feature you break", "When you break a feature, foes at Close to it take your Tier in damage"],
     "Trample": ["Gain 1 Flame for each foe you pass", "Trample costs no Flame"],
@@ -2014,6 +2016,17 @@
     return band(a, t) <= 1 && gtag(a, "seeShort") || sideOf(a.side).some(function (p) { return (p === a || band(p, a) === 0) && band(p, t) <= 1 && gtag(p, "lampLight"); });
   }
 
+  // Hold the Gate: a foe that near takes a curse on attacks against anyone but its holder. Two of them don't add up
+  function gateKeeper(a, t) {
+    var held = null;
+    if (a.side !== t.side) sideOf(t.side).forEach(function (p) {
+      if (held || p === t || !p.gp || !p.gp.length || !alive(p)) return;
+      var g = gmatch(p, "gateCurse", null, null, {})[0];
+      if (g && band(p, a) <= (g.r || 0)) held = g.src;
+    });
+    return held;
+  }
+
   // boons and curses on an attack from a to t
   function boons(a, t, kind, o) {
     var b = 0, c = 0, why = [];
@@ -2031,6 +2044,8 @@
     if (S(a, "Blinded") && !nose && !bow) { c++; why.push("Blinded"); }
     if (S(a, "Pacified") && kind !== "press") { c++; why.push("Pacified"); }
     if (S(a, "Hatred") && a.hated && a.hated !== t.id) { c++; why.push("Hatred"); }
+    var gk = gateKeeper(a, t);
+    if (gk) { c++; why.push(gk); }
     // body-flame: a lower-Tier enemy's first attack each round against it is shaken (both ways)
     if (a.side !== t.side && buildsHalo(t) && t.halo >= 6 && a.T < t.T) {
       G.roundShaken = G.roundShaken || {};

@@ -255,7 +255,7 @@ FX_OK = {"edge", "dmg", "boon", "hit", "pierce", "ignGuard", "ignScale", "ignCov
          "clash", "startF", "startHalo", "trig", "onhit", "push", "mult", "curseIn", "rider", "stat", "high", "nodiff", "flies",
          "freeWithdraw", "noClashLower", "noIntVs", "give", "self", "foe", "foes", "mark", "noInt", "int", "nocrit", "steal", "sunder", "aura", "fullArea", "artResist", "divided", "command",
          "trap", "trapFx", "terrain", "terrainFx", "summon", "traps", "breakFeat", "breakHaz", "hazPush", "hazPushSet", "pushCrash",
-         "holdDmg", "holdPush", "gate", "draw", "drawHit",
+         "holdDmg", "holdPush", "gate", "gateCurse", "draw", "drawHit",
          "irider", "frider", "prider", "tag", "again", "pressLess", "missDmg", "recoil", "slay", "pursuit", "freeSprint", "freeMove",
          "rush", "curseSelf", "pastVig", "loanF", "dr", "pullClose", "armorX", "areaArmor", "healPress", "halfOut", "pushMore",
          "buff", "hex", "cost", "critOn", "auraVs", "wall", "pressFlame", "endHurt", "reroll", "gambitCost", "lend",
@@ -995,7 +995,8 @@ PASSIVES = [
     (r"A foe you hold takes damage equal to your Tier at the start of each of its turns", lambda m: P("holdDmg", n="T")),
     (r"A Strike against a foe you're holding pushes it (one|two) bands? when you let go", lambda m: P("holdPush", n=num(m.group(1)), on="strike")),
     (r"A Sweep against a foe you're holding also pushes it (one|two) bands? when you let go", lambda m: P("holdPush", n=num(m.group(1)), on="strike", **{"if": ["area"]})),
-    (r"Foes can't move past you at Close without spending an action", lambda m: P("gate", n=1)),
+    (r"Foes at Close to you take a curse on attacks against anyone else", lambda m: P("gateCurse", n=1)),
+    (r"Foes can't move past you at Close (?:without spending an action|at all)", lambda m: P("gate", n=1)),
     # Shivering Arrow: what each stage of Hold does is written out in play.js (HOLD_EDGE)
     (r"A drawn Strike gets \+1 to hit for each Hold after the first \(max \+(\d)\)", lambda m: P("drawHit", n=1, max=int(m.group(1)))),
     (r"[Yy]our next drawn Strike gets \+1 boon", lambda m: P("boon", n=1, on="strike", **{"if": ["drawn"]})),
