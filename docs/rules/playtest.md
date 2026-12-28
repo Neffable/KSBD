@@ -1468,7 +1468,7 @@ Everyone wins less that way (56% on average), so all the foes were cut to 83% of
 
 - **The trees hide real gaps.** In parties the sixteen are 5.5 points apart with trees and 14.9 without.
 - **The Juggernaut** goes from the lowest of the Iron four to 6 points above the next. Alone it is still the lowest of them.
-- **The Duellist** is the weakest Edge Discipline by 5.6 points in parties and 10.9 alone.
+- **The Duellist** is the weakest Edge Discipline by 5.6 points in parties and 10.9 alone. It has been raised since: see [A stronger Duellist](#a-stronger-duellist).
 - **The Refined** loses the most, 10.6 points in parties and 8.8 alone, since its test character does most of its damage with spells.
 - **The Atru Mystic** gains the most alone, 9.8 points.
 
@@ -1861,6 +1861,27 @@ Random line-ups from the compendium against random mixes of the 256 parties, ave
 - **The Discipline win-rate test uses these sample fights**, so its numbers moved too: the sixteen now average 81%, from the Duellist's 75% to The Refined's and The Master's 84 to 85% (5,120 fights each, give or take 1.1). Compare them with each other rather than with 75%.
 - **The Golden Pearl is the easy one.** KILL BOSS costs 4 points but quits at half his HP.
 - **Play mode keeps its own budgets.** Its rolled fights with four heroes at Tiers II and III won 75 to 82% at Hard and 60 to 67% at Deadly, close to the targets (60 fights each, give or take 12).
+
+### A stronger Duellist
+
+The Duellist was the weakest Edge Discipline in every kind of fight, and more so without a martial tree. Three things changed (December 2026):
+
+- ***Challenge*** also gives +1 damage on Strikes against the challenged foe.
+- ***Riposte*** answers every attack from the challenged foe, hit or miss, once a round. The foe takes the Duellist's damage bonus, minus its Armor. It used to be a Strike the Duellist paid for, and only after a miss. That was worth about 0.1 points, because it needed a miss, Halo 3 and enough Flame all at once.
+- ***Perfect Counter***'s answers ignore Guard.
+
+| | Duellist before | Duellist now | Cutter | The Hunter | Shadeside Knife |
+| --- | --- | --- | --- | --- | --- |
+| In a party | 75.8% | 82.1% | 84.3% | 81.3% | 83.4% |
+| In a party, no trees | 74.6% | 81.5% | 85.3% | 82.1% | 83.8% |
+| Alone | 66.2% | 73.8% | 72.7% | 72.2% | 73.4% |
+| Alone, no trees | 62.2% | 71.9% | 72.3% | 70.7% | 73.5% |
+
+Foes use their moves here, and the party fights are the trimmed ones from [Smaller budgets](#smaller-budgets). Each party number is 5,120 fights and each number alone is 8,000, give or take 1.1. Without trees, foes keep 83% of their HP in a party and 87% alone, so compare along a row and not down a column.
+
+What the parts are worth in a party without trees, tried one at a time against the older foes without moves: *Perfect Counter* ignoring Guard 2.7 points, +2 damage from *Challenge* 2.6, +1 to hit 1.0 and +2 Defense 0.6. A free *Parry* gave 0.7, since *Parry* comes up in only 9% of fights.
+
+`TUNE=challenge_dmg=0,counter_guard=False,riposte=free` goes back.
 
 ### What the fights leave out
 
