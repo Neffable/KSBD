@@ -183,7 +183,7 @@ def hero(body, disc, T, build):
 
 TREES = True    # --no-trees sets it to False
 EASE = 1.0      # the share of their HP and bodies the foes keep
-NO_TREE_EASE = 1.0  # what --no-trees uses when --ease isn't given: it puts the sixteen near 75% on average
+NO_TREE_EASE = 0.83  # what --no-trees uses when --ease isn't given: it put the sixteen at 76% on average (December 2026)
 
 # What stays without a tree or bought Words: Origins, weapon tags, and what the Art Path and the Word-Smith's
 # core trait give for free (one subject, its colour's Form, and for the Word-Smith Cut and Bind).
@@ -398,6 +398,8 @@ def report(discs, fights):
               f"{now['fights']} check fights, not {copy['check']['won']}, so older results may not compare.")
     res, _ = run_all(discs, fights)
     encs = disciplines.encounters()
+    if not TREES and len(discs) == len(PATH_OF):
+        print(f'Average of all sixteen: {st.mean(overall(res[d]) for d in discs):.1f}%. If that is far from 75, change --ease.')
     for path in PATHS:
         mine = [d for d in discs if PATH_OF[d] == path]
         if not mine:

@@ -1440,6 +1440,42 @@ Every party has one Discipline of each Path, so finishing one Path moves the oth
 
 The Belligerent Knight's earlier 79% came from a few chosen builds in the two fixed parties. On this test it won 65%.
 
+### Without martial trees or spells
+
+Every character in the test has a martial tree or spells, and each Path only has two sets of them. So a Discipline's number is partly its trees'. This run takes them all off, teammates included, and leaves the Discipline, attributes, gear and Origin. Art keeps what its Path and Disciplines give free: a colour's Form, and *PERISH* and *FALL* for the Word-Smith.
+
+Everyone wins less that way (56% on average), so all the foes were cut to 83% of their HP and mob bodies in parties, and 87% alone. **Compare these numbers with each other, not with the 75% target.** 12,800 fights each in parties (give or take 0.7) and 6,000 alone (give or take 1.2), Hard and Deadly. Alone uses the Lone Hero rules. Measured before *Shield Wall* and *Recite the Law* changed, against foes that only use their numbers.
+
+| Discipline | Party, with trees | Party, without | Alone, with trees | Alone, without |
+| --- | --- | --- | --- | --- |
+| Juggernaut | 73.6% | 78.9% | 76.5% | 75.4% |
+| The Boss | 74.3% | 72.6% | 83.7% | 83.1% |
+| Belligerent Knight | 73.8% | 72.0% | 86.4% | 85.5% |
+| Wall of Throne | 74.4% | 71.1% | 82.2% | 80.9% |
+| Cutter | 78.0% | 81.0% | 77.4% | 75.9% |
+| Shadeside Knife | 76.6% | 77.4% | 79.6% | 77.6% |
+| The Hunter | 75.9% | 76.4% | 79.5% | 76.6% |
+| Duellist | 74.6% | 70.8% | 71.9% | 65.7% |
+| The Master | 77.0% | 78.1% | 77.4% | 82.8% |
+| Iron Monk | 79.1% | 78.0% | 79.1% | 82.9% |
+| Atru Mystic | 77.6% | 76.8% | 72.3% | 82.1% |
+| Halo-Bearer | 77.1% | 74.1% | 78.8% | 82.2% |
+| Word-Smith | 75.8% | 79.2% | 83.6% | 86.6% |
+| Red Hand | 77.4% | 78.7% | 70.2% | 75.8% |
+| White Hand | 74.2% | 77.9% | 63.6% | 69.6% |
+| The Refined | 76.7% | 66.1% | 78.9% | 70.1% |
+| *Average* | *76.0%* | *75.6%* | *77.6%* | *78.3%* |
+
+- **The trees hide real gaps.** In parties the sixteen are 5.5 points apart with trees and 14.9 without.
+- **The Juggernaut** goes from the lowest of the Iron four to 6 points above the next. Alone it is still the lowest of them.
+- **The Duellist** is the weakest Edge Discipline by 5.6 points in parties and 10.9 alone.
+- **The Refined** loses the most, 10.6 points in parties and 8.8 alone, since its test character does most of its damage with spells.
+- **The Atru Mystic** gains the most alone, 9.8 points.
+
+The order held when the foes used the moves in their stat blocks, and when their damage was eased along with their HP. The Iron Monk and the White Hand moved the most, by 2 to 5 points. The choice of ten fights still matters: the Juggernaut's lead could move by 9 points with ten others.
+
+Run it with `python3 tools/combat-sim/winrates.py --no-trees`, and `--ease 0.83` to set how much HP the foes keep. It is for comparing the Disciplines of a Path. The test with trees stays the check for the 75% target, because every real character has a tree or spells.
+
 ### The Wall of Throne with simpler Tenets
 
 *Tenets* is now one rule: a foe that attacks an ally at Close to you becomes Guilty, and you Strike Guilty foes at 2 less Guard. There are no tenets to write. The rung 2 upgrade (a curse on Guilty foes' attacks against your allies) and the rung 3 upgrade of *Burning Emblem* (reach Short, 1 vigor a turn) are gone.
