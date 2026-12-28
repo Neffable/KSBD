@@ -106,10 +106,11 @@ const tap = seed => {
   await cheat({ k: 'move', to: 999 });
   ok('nonsense from a guest changes nothing', await H.evaluate(p => { const w = KSBDPlay.state().waiting; return w.u.pos === p && w.u.key === 'monk'; }, pos0));
   await A.locator('[data-cmd="end"]').first().click(); [h, a] = await settle();
-  // an attack two players can answer
+  // an attack two players can answer: the host's Cutter borrows Gub's way of helping an ally
   await H.evaluate(() => {
     const g = KSBDPlay.state(), X = KSBDPlay._t, by = k => g.units.find(u => u.key === k), f = g.units.find(u => u.side === 'foe');
     [by('monk'), by('angel'), by('cutter')].forEach(u => { u.pos = f.pos; u.intReady = true; u.F = 6; u.HP = u.maxHP; });
+    by('cutter').has['Anything Is a Weapon'] = 1;
     window.__w = g.waiting; f.F = 3; X.rng.queue = [0.99, 0.99, 0.99, 0.99, 0.5, 0.5]; window.__done = 0; g.waiting = null; g.busy = true;
     X.strike(f, by('monk'), 3, {}).then(() => { window.__done = 1; g.busy = false; g.waiting = window.__w; X.render(); });
   });
@@ -119,7 +120,7 @@ const tap = seed => {
   ok('the Turn is asked of the one Struck, before the wager', /Stake 3/.test(await labels(A)) && !/Stake/.test(await labels(H)) && !/wagering/.test(await A.textContent('.kp-modal')), await labels(A));
   await A.locator('.kp-mopt', { hasText: "Don't turn it" }).click(); [h, a] = await settle();
   const lh = await labels(H), la = await labels(A);
-  ok('each is asked about their own interrupts', /Plant the Staff/i.test(lh) && !/Plant the Staff/i.test(la) && /Clash/i.test(la) && !/Clash/i.test(lh), lh + ' // ' + la);
+  ok('each is asked about their own interrupts', /Anything Is a Weapon \((?!Gub)/i.test(lh) && !/Anything Is a Weapon \((?!Gub)/i.test(la) && /Clash/i.test(la) && !/Clash/i.test(lh), lh + ' // ' + la);
   await H.locator('.kp-mopt', { hasText: 'Let it happen' }).click(); [h, a] = await settle();
   ok('one pass still waits for the other', h.can.modal === 0 && a.can.modal > 0 && await H.evaluate(() => window.__done) === 0);
   ok('the host is told who is being asked', /Waiting for Ana/.test(await H.textContent('.kp-netwait')));

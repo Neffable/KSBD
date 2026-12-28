@@ -2056,6 +2056,48 @@ Halving the Tier damage from the Knight's *Fed by Wounds* and the Juggernaut's *
 
 `TUNE=edge_dmg=1` goes back.
 
+### The Wall judges first
+
+Six changes to the Wall of Throne, all Ethan's:
+
+- *Tenets*: the attack that makes a foe Guilty lands in full, and only later ones deal less.
+- *Shield of the Law*: a free Press against a Guilty foe at Close that attacks you, once a round, in place of +1 Armor.
+- *Plant the Staff*: for a Strike meant for you, and the foe takes your Tier in damage. Protecting an ally is Talent A.
+- *Shield Wall*: the foe you Press is Weakened, in place of halving the next Strike that hits you.
+- *Arrest*: costs 1 Flame, and Talent A Seals each foe only the first time in a fight.
+- *Recite the Law*: only makes foes Guilty. The extra damage is Talent A, and the longer reach is the mastery.
+
+Hard and Deadly fights. The first two rows and the last three are 10,240 fights in each column, give or take 0.8. The rest are 5,120, give or take 1.1, and add one change to the Wall as it was (84.8, 82.7, 81.7 and 81.6 in that run). The columns without trees make the foes a little weaker, as [before](#shield-wall-and-recite-the-law), so read down a column and not across.
+
+| | Party, no trees | Party | Alone, no trees | Alone |
+| --- | --- | --- | --- | --- |
+| The Wall before | 83.6% | 83.4% | 81.7% | 82.1% |
+| **All six** | 85.5% | 83.8% | 86.9% | 87.9% |
+| *Tenets* only | 84.5% | 82.6% | 81.7% | 81.5% |
+| *Shield of the Law* only | 86.2% | 85.7% | 87.9% | 88.4% |
+| *Plant the Staff* only | 85.5% | 83.0% | 82.7% | 82.4% |
+| *Shield Wall* only | 85.3% | 82.9% | 81.0% | 80.5% |
+| *Arrest* only | 83.9% | 82.1% | 81.6% | 81.7% |
+| *Recite the Law* only | 83.9% | 81.8% | 80.3% | 80.6% |
+| Belligerent Knight | 82.0% | 78.8% | 80.8% | 80.0% |
+| Juggernaut | 85.4% | 80.3% | 77.0% | 78.1% |
+| The Boss | 84.8% | 82.5% | 78.6% | 78.3% |
+
+- **In a party the Wall is level with the Boss and a little ahead of the other two.** Alone it's the strongest of the four, by 6 points without trees and 8 with them.
+- **The shield bash is the reason.** It adds 6 to 7 points alone, because a free Press gives 2 Flame a round and lowers the foe's Guard.
+- **Two softer bashes were tried**, with the other five changes in. When the free Press gives only 1 Flame: 83.9, 83.0, 83.8 and 84.0. When only a miss sets it off: 84.3, 82.1, 81.3 and 81.8.
+- **Tenets lost almost nothing.** Most foes Press before they Strike, so the attack that lands in full is usually the Press.
+
+*Recite the Law* against a Wall that holds it and never uses it, with it held at every Tier, in points gained (5,120 fights):
+
+| | Party, no trees | Party | Alone, no trees | Alone |
+| --- | --- | --- | --- | --- |
+| No talent | 1.3 | 1.5 | 1.4 | 1 |
+| Talent A | 2.5 | 3.5 | 3.5 | 3.2 |
+| Talent B | 1.7 | 1.2 | 1.3 | 1.1 |
+
+`TUNE=law_from=first,law_shield=armor,staff_on=ally,wall_press=halve,arrest_cost=0,law_gain=base` goes back.
+
 ### What the fights leave out
 
 `winrates.py gaps` prints this list for any Discipline. For all 16:

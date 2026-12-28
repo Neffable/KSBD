@@ -380,8 +380,8 @@
       gear: "Knight's spear (Medium; Reach, Piercing), heavy armour.", pierce: 1,
       form: "Resplendent Soul", abil: ["Judgment", "Shield Wall", "Plant the Staff", "Petal Shield", "Tenets", "Law in the Bones", "Holy Fire"],
       loadout: ["Judgment", "Shield Wall", "Petal Shield"],
-      halo3: "Shield of the Law: You gain 1 Armor.",
-      sig: "Pillar of Basalt", conv: "Protect the innocent", convWhen: "she shields or rescues an ally (Shield Wall, Petal Shield, Plant the Staff, Rescue)", convOn: "protect"
+      halo3: "Shield of the Law: Once a round, when a Guilty foe at Close attacks you, hit or miss, you Press it for free.",
+      sig: "Pillar of Basalt", conv: "Protect the innocent", convWhen: "she shields or rescues an ally (Shield Wall, Petal Shield, Rescue)", convOn: "protect"
     },
     white: {
       name: "Seo", title: "White Hand sorcerer", path: "Art", disc: "White Hand", origin: "Human", creed: "Atru Mystic",
@@ -523,11 +523,11 @@
     "Recover weapon": "Spend an action to get your weapon back. Until then you fight unarmed: none of its bonuses or tags, you only reach Close, and abilities that need it don't work.",
     "Command Matter": "Art Form. Once a turn, free: take away the cover a foe within Medium hides behind, or raise cover where you stand. (Play mode picks: a foe's cover first.)",
     "Judgment": "A Strike against a Guilty foe that deals +Tier damage.",
-    "Shield Wall": "Costs 2 Flame. Make a Press. The next Strike that hits you before your next turn deals half damage.",
-    "Plant the Staff": "Interrupt, 2 Flame. Take a Strike meant for you or an ally at Close to you, at half damage.",
+    "Shield Wall": "Costs 2 Flame. Make a Press. The foe is Weakened.",
+    "Plant the Staff": "Interrupt, 2 Flame. Take a Strike meant for you at half damage. The foe takes your Tier in damage.",
     "Petal Shield": "You and allies at Close gain vigor equal to your Tier.",
-    "Tenets": "A foe that attacks you or an ally at Close to you becomes Guilty for the rest of the fight. Guilty foes deal less damage to you, equal to half your Tier, rounded up, starting with that attack.",
-    "Shield of the Law": "You gain 1 Armor while your Halo is active.",
+    "Tenets": "A foe that attacks you or an ally at Close to you becomes Guilty for the rest of the fight. After that attack, Guilty foes deal less damage to you, equal to half your Tier, rounded up.",
+    "Shield of the Law": "While your Halo is active: once a round, when a Guilty foe at Close attacks you, hit or miss, you Press it for free.",
     "Law in the Bones": "Your first attack against a Guilty foe gets +1 boon.",
     "Holy Fire": "Once a fight, a Strike counts as divine: it ignores Armor.",
     "Resplendent Soul": "Your Strikes ignore Armor against devils. For an action, as often as you like, show one more stage of your true form: Wings, Burning Crown, Whole Form. Folding it away is free.",
@@ -650,7 +650,7 @@
     "Swarm": "Foes at Close to two or more lackeys take a curse on attacks.",
     "Rally": "Free, once a fight. While a lackey stands, bring back two lost lackeys.",
     "Dedicated to Foolishness": "When you roll a 1–5 on an attack, gain 1 Flame.",
-    "Arrest": "A Guilty foe your Strike hits is also Immobile.",
+    "Arrest": "When your Strike hits a Guilty foe, you can spend 1 Flame to make it Immobile.",
     "Second Petal": "Petal Shield reaches allies at Short.",
     "Oath of Service": "At the start of a fight, name a place you've sworn to hold. While you're at Close to it, you gain +1 Defense and can't be pushed or pulled.",
     "Stiff Sadness": "When an ally at Close is defeated, gain 3 Flame and 2 Halo.",
@@ -778,8 +778,8 @@
       .replace("Paradox Prayer works on the first two of those Strikes each round.", "Paradox Prayer works on the first two of each.").replace("For every roll in the next round, allies roll twice and keep the better, and foes roll twice and keep the worse.", "For every roll in the next round, you roll twice and keep the better, and foes roll twice and keep the worse.")
       .replace("Once a round, after any ally acts, you can move one band, ignoring Withdraw.", "Once a round, after anyone else acts, you can move one band, ignoring Withdraw.");
     // the Wall of Throne's traits, later that day (its abilities are in LONEWALL, below)
-    s = s.replace("Guilty. You Strike Guilty foes at 2 less Guard.", "Guilty for the rest of the fight. Guilty foes deal less damage to you, equal to half your Tier, rounded up, starting with that attack.").replace("You gain Armor equal to half your Tier, rounded up.", "You gain 1 Armor while your Halo is active.")
-      .replace("Burning Emblem: Shield of the Law gives you 1 more Armor, and allies at Close to you gain 1 Armor.", "Shield of the Law: You gain 1 Armor.")
+    s = s.replace("Guilty. You Strike Guilty foes at 2 less Guard.", "Guilty for the rest of the fight. After that attack, Guilty foes deal less damage to you, equal to half your Tier, rounded up.").replace("Guilty foes deal less damage to you, equal to half your Tier, rounded up, starting with that attack.", "After that attack, Guilty foes deal less damage to you, equal to half your Tier, rounded up.").replace("You gain Armor equal to half your Tier, rounded up.", "You gain 1 Armor while your Halo is active.")
+      .replace("Burning Emblem: Shield of the Law gives you 1 more Armor, and allies at Close to you gain 1 Armor.", "Shield of the Law: You gain 1 Armor.").replace("Shield of the Law: You gain 1 Armor.", "Shield of the Law: Once a round, when a Guilty foe at Close attacks you, hit or miss, you Press it for free.")
       .replace("Until your next turn, Strikes against you or an ally at Close to you hit you, at half damage, and each foe that makes one takes your Tier in damage.", "Until your next turn, Strikes against you deal half damage, before Tenets. Each foe that Strikes you or an ally at Close to you takes your Tier in damage.");
     // Arrest was a gambit
     s = s.replace(/^The target is Immobile; if it's Guilty, also Sealed\./, "A Guilty foe your Strike hits is also Immobile and Sealed.").replace("Arrest costs 2 Flame against Guilty foes", "An Arrested foe is also Pacified").replace("Arrest reaches Short", "An Arrested foe also gains Hatred of you");
@@ -887,10 +887,12 @@
   };
   // The Wall of Throne's abilities, rewritten after that to look after the Wall alone. These run after SELFISH
   var LONEWALL = {
-    "Plant the Staff": [["It also works for allies within Short: move to Close with them first", "The foe is also knocked Prone"]],
-    "Shield Wall": [["You gain +2 Defense until your next turn, and allies at Close gain +1", "The next Strike that hits you before your next turn deals half damage"], ["You gain +2 Defense until your next turn", "The next Strike that hits you before your next turn deals half damage"], [/You also gain \+1 Armor(?! until)/, "You also gain +1 Armor until your next turn"], ["Shield Wall costs no Flame", "Shield Wall costs 1 Flame"], ["The bonus lasts until the end of the following round", "The next two Strikes that hit you deal half damage instead"]],
-    "Recite the Law": [["every foe within Short who hears you must choose: become Guilty or take a curse on its next attack", "every foe within Short becomes Guilty. For the rest of the fight, your Strikes deal extra damage to Guilty foes, equal to half your Tier, rounded up"], ["A foe that picks the curse is also Pacified", "Those foes also take a curse on their next attack"], ["Foes of a lower Tier have no choice: they become both", "The extra damage is your full Tier"]],
-    "Arrest": [["is also Immobile and Sealed", "is also Immobile"], ["An Arrested foe is also Pacified", "An Arrested foe is also Sealed"]],
+    "Plant the Staff": [["Take a Strike meant for you or an ally at Close to you, at half damage", "Take a Strike meant for you at half damage. The foe takes your Tier in damage"], ["The foe also takes your Tier in damage", "You can also take a Strike meant for an ally at Close to you"], ["It also works for allies within Short: move to Close with them first", "The foe is also knocked Prone"]],
+    "Shield Wall": [["You gain +2 Defense until your next turn, and allies at Close gain +1", "The next Strike that hits you before your next turn deals half damage"], ["You gain +2 Defense until your next turn", "The next Strike that hits you before your next turn deals half damage"], [/You also gain \+1 Armor(?! until)/, "You also gain +1 Armor until your next turn"], ["Shield Wall costs no Flame", "Shield Wall costs 1 Flame"], ["The bonus lasts until the end of the following round", "The next two Strikes that hit you deal half damage instead"], ["The next Strike that hits you before your next turn deals half damage", "The foe is Weakened"], ["The next two Strikes that hit you deal half damage instead", "Every other Guilty foe at Close to you is Weakened too"]],
+    "Recite the Law": [["every foe within Short who hears you must choose: become Guilty or take a curse on its next attack", "every foe within Short becomes Guilty"], ["every foe within Short becomes Guilty. For the rest of the fight, your Strikes deal extra damage to Guilty foes, equal to half your Tier, rounded up", "every foe within Short becomes Guilty"],
+      // the longer reach was Talent A and is the mastery now, and the damage was in the base and is Talent A now
+      [/(Talents?: (?:(?!Mastery:)[^])*?)It affects foes within Medium/, "$1For the rest of the fight, your Strikes deal extra damage to Guilty foes, equal to half your Tier, rounded up"], ["A foe that picks the curse is also Pacified", "Those foes also take a curse on their next attack"], ["Foes of a lower Tier have no choice: they become both", "It affects foes within Medium"], ["The extra damage is your full Tier", "It affects foes within Medium"]],
+    "Arrest": [["is also Immobile and Sealed", "is also Immobile"], ["An Arrested foe is also Pacified", "An Arrested foe is also Sealed"], ["A Guilty foe your Strike hits is also Immobile", "When your Strike hits a Guilty foe, you can spend 1 Flame to make it Immobile"], ["An Arrested foe is also Sealed", "The first time you Arrest each foe in a fight, it's also Sealed"]],
     "Vigilance": [["You can't be surprised, and you act first in an ambush. You get one", "You get one"], ["Allies at Close can't be surprised either", "You can't be surprised"]],
     "Hold the Gate": [["moves away or attacks someone else, you can", "moves away, you can"], ["Foes can't move past you at Close without spending an action", "It also triggers when a foe at Close to you attacks someone else"], ["Foes can't move past you at Close at all", "Foes can't move past you at Close"]],
     "Judgment": [["that ignores Armor and deals +Tier damage", "that deals +Tier damage"]],
@@ -1884,10 +1886,8 @@
 
   // ------------------------------------------------------------ numbers
   function haloLit(u, n) { return u.side === "pc" && u.halo >= n; }
-  // Shield Wall: the next Strike that hits deals half damage, unless something halves it already
-  function wallHalves(t, a) { return t.halveNext > 0 && !!a && a.side !== t.side; }
-  // Recite the Law: more damage to the Guilty for the rest of the fight
-  function lawDmg(a, t) { return a.lawUp && t.guilty ? a.lawUp > 1 ? a.T : Math.ceil(a.T / 2) : 0; }
+  // Recite the Law, Talent A: more damage to the Guilty for the rest of the fight
+  function lawDmg(a, t) { return a.lawUp && t.guilty ? Math.ceil(a.T / 2) : 0; }
   function defense(t, a) {
     var x = t.Def + t.defBonus;
     if (t.has && t.has["No Form at All"] && a && a.T > t.T) x += 1;
@@ -1924,10 +1924,8 @@
   }
   // the Walls of Throne still standing: the ones who judge by the Old Law
   function wallsOf() { return G.units.filter(function (w) { return w.side === "pc" && alive(w) && w.has && w.has.Tenets; }); }
-  // Shield of the Law: 1 Armor for a Wall of Throne from Halo 3
-  function lawShield(t) { return t.has && t.has.Tenets && haloLit(t, 3) ? 1 : 0; }
-  // Tenets: how much less damage a Guilty foe deals to a Wall
-  function tenetsCut(t, a) { return a && a.side === "foe" && a.guilty && t.side === "pc" && t.has && t.has.Tenets ? Math.ceil(t.T / 2) : 0; }
+  // Tenets: how much less damage a Guilty foe deals to a Wall, except with the attack that made it Guilty (justGuilty)
+  function tenetsCut(t, a) { return a && a.side === "foe" && a.guilty && !a.justGuilty && t.side === "pc" && t.has && t.has.Tenets ? Math.ceil(t.T / 2) : 0; }
   // an area's damage after Armor (Shell of Ages adds 1 Armor against Areas)
   function areaArmor(t) { return armorOf(t) + (t.has && t.has["Shell of Ages"] ? 1 : 0) + (t.gp && t.gp.length ? gsum(t, "areaArmor", null, null, { preview: true }).n : 0); }
   // hazard damage, after armor that counts against hazards
@@ -1944,7 +1942,7 @@
     var a = t.armor + t.armorBonus - (hard ? 0 : t.sunder || 0);
     if (t.gp) a += gsum(t, "armor", null, null, { preview: true }).n;
     if (t.side === "pc") {
-      a += lawShield(t) + fedByWounds(t);
+      a += fedByWounds(t);
       if (t.has && t.has["The Unmoved"] && isStill(t)) a += 1;
       if (skinHard(t)) a += 3;
     }
@@ -2194,6 +2192,20 @@
       if (!held && S(f, "Immobile")) { log("pc", nm(f) + " gets no further."); return; }
       setCell(f, to); if (high) f.alt = high; else delete f.alt;
     }
+  }
+
+  // Arrest: after a Strike that hit a Guilty foe, 1 Flame makes it Immobile. It's part of the Strike, so it gives no Halo of its own
+  async function arrest(u, f) {
+    var seal = gtag(u, "arrestSeal") && !f.once["sealedBy" + u.id], st = ["Immobile"].concat(seal ? "Sealed" : [], gtag(u, "arrestHate") ? "Hatred" : [], gtag(u, "arrestOpen") ? "Exposed" : []);
+    if (u.ctrl === "me" && asks()) {
+      if (!await askModal(u, "Arrest", nm(f) + " is Guilty. Spend 1 Flame to Arrest it?", [{ label: "Arrest it (1 Flame)", text: "It's " + st.join(" and ") + ".", v: 1 }, { label: "Keep the Flame", v: 0 }])) return;
+    } else if (st.every(function (s) { return S(f, s); })) return;
+    if (!alive(f) || u.F < 1) return;
+    u.F -= 1;
+    if (seal) f.once["sealedBy" + u.id] = 1;
+    if (st.indexOf("Hatred") >= 0) f.hated = u.id;
+    st.forEach(function (s) { setStatus(f, s, 1, u); });
+    log("pc", nm(u) + " spends 1 Flame: " + nm(f) + " is " + st.join(" and ") + " (Arrest).");
   }
 
   // boons and curses on an attack from a to t
@@ -2745,7 +2757,7 @@
       }
       pcs.forEach(function (p) {
         if (!p.intReady || S(p, "Sealed") || S(p, "Stunned")) return;
-        if (p.tpl === "angel" && p.F >= 2 && !p.pillar && kind === "strike" && band(p, t) === 0 && !t.crew)
+        if (p.tpl === "angel" && p.F >= 2 && !p.pillar && kind === "strike" && p === t)
           out.push({ id: "plant", who: p, label: "Plant the Staff (" + p.name + ", 2 Flame)", text: TEXT["Plant the Staff"] });
         if (p.tpl === "white" && p.F >= 2 && band(p, t) <= 1 && !t.crew)
           out.push({ id: "foldaway", who: p, label: "Fold Away (" + p.name + ", 2 Flame)", text: TEXT["Fold Away"] });
@@ -3092,10 +3104,9 @@
         break;
       case "plant":
         p.F -= 2; gainHalo(p);
-        log("pc", nm(p) + " plants the staff and takes the blow" + (p === t ? "" : " meant for " + nm(t)) + ", at half damage.");
+        log("pc", nm(p) + " plants the staff and takes the blow at half damage.");
         out.half = true;
-        if (p !== t) convIf(p, "protect");
-        out.t = p;
+        out.after.push(function () { if (alive(a)) { log("pc", nm(a) + " is hurt by the staff."); damage(a, p.T, p); } });
         if (p.creed === "Dead Man") addFlame(p, 1);
         break;
       case "foldaway":
@@ -3591,7 +3602,7 @@
     if (S(a, "Weakened")) n = Math.floor(n / 2);
     if (S(t, "Vulnerable")) n += 2;
     if (o.mult >= 2) n *= o.mult;
-    if (o.half || t.kettle || t.halfBy || wallHalves(t, a) || skinHard(a) || gx && gmatch(a, "halfOut", "strike", t, gx).length) n = Math.ceil(n / 2);
+    if (o.half || t.kettle || t.halfBy || skinHard(a) || gx && gmatch(a, "halfOut", "strike", t, gx).length) n = Math.ceil(n / 2);
     if (o.great) n += greatDmg(a, t, airPalms(a));
     n -= tenetsCut(t, a);
     return a.whole ? 0 : Math.max(0, n);
@@ -4442,7 +4453,7 @@
     a.aimed = null;
     // Tenets: a foe that attacks a Wall, or an ally at Close to one, becomes Guilty (reactions() saw who was aimed at)
     if (a.side === "foe" && !a.guilty && a.atWard && wallsOf().length) {
-      a.guilty = true; log("pc", nm(a) + " raises a hand to " + nm(byId(a.atWard)) + " or someone under their protection: <b>Guilty</b>.");
+      a.guilty = a.justGuilty = true; log("pc", nm(a) + " raises a hand to " + nm(byId(a.atWard)) + " or someone under their protection: <b>Guilty</b>.");
     }
     // Fierce Horse Soul and Shivering Arrow: a hunter sees its Quarry do the same, and an archer a foe they've judged
     if (a.side === "foe" && !a.guilty && (bloodied(t) || S(t, "Prone") || S(t, "Stunned") || S(t, "Immobile"))) {
@@ -4489,7 +4500,7 @@
   }
 
   // A Press never rolls (combat.md): it hits unless an ability turns it aside
-  async function press(a, t, o) { var r = await pressNow(a, t, o); await duelDue(); return r; }
+  async function press(a, t, o) { a.justGuilty = false; var r = await pressNow(a, t, o); a.justGuilty = false; await duelDue(); return r; }
   async function pressNow(a, t, o) {
     o = o || {};
     var label = o.label || "Press";
@@ -4617,8 +4628,10 @@
 
   // wager checks happen in the caller
   async function strike(a, t, w, o) {
+    var more = o && o.area; // an area is one attack, on several people: startTurn() or the next attack ends it
+    if (!(more && o.noPay)) a.justGuilty = false;
     try { var r = await strikeAll(a, t, w, o); await duelDue(); return r; }
-    finally { G.units.forEach(function (x) { if (x.feintHush === "struck") x.feintHush = null; }); }
+    finally { if (!more) a.justGuilty = false; G.units.forEach(function (x) { if (x.feintHush === "struck") x.feintHush = null; }); }
   }
   async function strikeAll(a, t, w, o) {
     swoop(a, t, o);
@@ -4934,7 +4947,6 @@
     if (o.flat) { dmg = o.flat; notes.push(o.label + ": " + o.flat + " damage, their max HP"); }
     if (o.half) { dmg = Math.ceil(dmg / 2); notes.push(o.halfWhy ? o.halfWhy + ", half" : "half"); }
     if ((t.kettle || t.halfBy) && !o.half) { dmg = Math.ceil(dmg / 2); notes.push((t.kettle || t.halfWhy) + ", half"); }
-    else if (!o.half && wallHalves(t, a)) { t.halveNext--; dmg = Math.ceil(dmg / 2); notes.push("Shield Wall, half"); }
     if (o.cutDmg) { var cutN = o.cutHalf ? Math.max(o.cutDmg, Math.floor(dmg / 2)) : o.cutDmg; dmg -= cutN; notes.push(o.cutWhy + " −" + cutN); }
     if (t.def && t.def.fx) dmg = foeSoak(t, dmg, o, notes);
     if (o.zeroWhy) { dmg = 0; notes.push(o.zeroWhy + ": no damage"); }
@@ -4977,6 +4989,7 @@
       gmatch(a, "onhit", "strike", t, gx).forEach(function (c) {
         if (c.hurt) { if (dealt > 0 && alive(t)) poisonOn(a, t, c); return; }
         onceUse(a, c); if (alive(t)) { c.st.forEach(function (st) { if (st === "Hatred") t.hated = a.id; setStatus(t, st, c.st.indexOf("Poisoned") >= 0 && st === "Poisoned" ? 99 : 1, a); }); log("pc", nm(t) + " is " + c.st.join(" and ") + " (" + esc(c.src) + ")."); } });
+      if (t.guilty && alive(t) && a.F > 0 && gtag(a, "arrest")) await arrest(a, t);
       var gpu = gsum(a, "push", "strike", t, gx);
       if (gpu.n && alive(t) && !gpushImmune(t)) await gPush(t, a, gpu.n);
       var gth = !o.area && gmatch(a, "throwHit", "strike", t, gx)[0];
@@ -5342,12 +5355,12 @@
     closeOpenings(u, false);
     u.intReady = true;
     u.everActed = true;
+    G.units.forEach(function (x) { x.justGuilty = false; });
     if (u.sigDrop && (u.sigDrop.after === "turn" || u.sigDrop.after === "extra" && !u.extraNow)) dropHalo(u);
     u.gateOn = false;
     u.counterW = 0;
     if (G.traps) G.traps = G.traps.filter(function (tr) { return !(tr.till && tr.by === u.id); });
     u.kettle = null;
-    u.halveNext = 0;
     u.bandsLast = u.bandsTurn || 0;
     u.movedTurn = u.stepped = false; u.bandsTurn = 0; u.circled = false; u.bloomOn = false;
     u.defBonus = 0; u.armorBonus = 0; u.tempDef = 0; u.fallOn = false;
@@ -7855,10 +7868,10 @@
       avail: function (u, t) { return first(foeTarget(t), needAct(), pressSlot(), inReach(u, t, reachOf(u, "press")) ? "" : "out of reach", u.F >= 2 ? "" : "needs 2 Flame"); },
       run: async function (u, t) {
         T().pressed = true; T().acts--; u.F -= 2;
-        u.halveNext = 1;
-        log("pc", nm(u) + " raises the shield wall: the next Strike that hits deals half damage.");
+        log("pc", nm(u) + " raises the shield wall.");
         gainHalo(u);
         var r = await press(u, t, { label: "Shield Wall" }); if (r.hit) T().pressHits++;
+        if (alive(t)) { setStatus(t, "Weakened", 1, u); if (S(t, "Weakened")) log("pc", nm(t) + " is <b>Weakened</b>."); }
       } },
     { id: "Petal Shield", group: "abil", show: function (u) { return inLoadout(u, "Petal Shield"); },
       avail: function (u) { return first(needAct(), usedName("Petal Shield")); },
@@ -9325,7 +9338,7 @@
         if (at.bothSt) at.bothSt.forEach(function (st) { setStatus(t, st, 1, u); log("pc", "Both kicks at once: " + nm(t) + " is <b>" + st + "</b>."); });
       }
       // what comes with the Press, whether or not it landed (Shield Wall)
-      if (alive(u) && (s.fx || []).some(function (x) { return x.x !== "first"; })) await gEffects(u, t, gfx(u, name), name, o);
+      if (alive(u) && gfx(u, name).length) await gEffects(u, t, gfx(u, name), name, o);
       if (at.after === "move" && alive(u)) { T().halfStep = 1; if (at.landPress) T().landPress = 1; }
       return;
     }
@@ -10013,7 +10026,7 @@
           else if (x.what === "clearSt") (x.st || []).forEach(function (st) { if (S(a, st)) clearStatus(a, st); });
           else if (x.what === "conceal") a.st.Concealed = { left: 99, keep: x.keep || 0 };
           else if (x.what === "fetch") { if (a.heldBy) releaseHold(a); setCell(a, u.pos); var b3 = Object.keys(a.st).filter(bad)[0]; if (b3) clearStatus(a, b3); }
-          else if (x.what === "halveNext") { a.halveNext = n; if (x.also === "myArmor") a.armorBonus += 1; }
+          else if (x.what === "armor") a.armorBonus += n;
           else if (x.what === "half") { a.halfBy = u.id; a.halfWhy = name; }
           else if (x.what === "zero") { a.zeroBy = u.id; a.zeroWhy = "flower of holy fire"; }
           if (sp.palm === 0 && sp.src === "Medicine Palm" && (x.what === "hp" || x.what === "vig") && a === needy) palmGift(u, a, x.what);
@@ -10024,7 +10037,7 @@
         });
         var said = { vig: "gain " + half(amt(x.n)) + " vigor", def: "gain +" + amt(x.n) + " Defense until " + (x.long ? "the end of the next round" : esc(u.name) + "'s next turn"), flame: "gain " + amt(x.n) + " Flame", nextBoon: "get +1 boon on their next attack",
           halo: "gain " + amt(x.n) + " Halo", hp: "regain " + half(amt(x.n)) + " HP", clear: "shake off a status", clearSt: "shake off " + (x.st || []).join(" and "),
-          conceal: "become Concealed", fetch: "is swept up to Close and shakes off a status", halveNext: "take half damage from the next " + (x.n > 1 ? "two Strikes" : "Strike") + " that " + (x.n > 1 ? "hit" : "hits") + " before " + esc(u.name) + "'s next turn", half: "take half damage until " + esc(u.name) + "'s next turn", zero: "take no damage until " + esc(u.name) + "'s next turn" }[x.what];
+          conceal: "become Concealed", fetch: "is swept up to Close and shakes off a status", armor: "gain +" + amt(x.n) + " Armor until " + esc(u.name) + "'s next turn", half: "take half damage until " + esc(u.name) + "'s next turn", zero: "take no damage until " + esc(u.name) + "'s next turn" }[x.what];
         if (who.length === 1) said = said.replace(/^(gain|get|regain|shake|become|take)\b/, "$1s");
         if (who.length) log("pc", nm(u) + " uses " + esc(name) + ": " + who.map(nm).join(", ") + " " + said + ".");
         else if (!(sp.fx || []).some(function (y) { return y.x === "self" || y.who === "self"; })) log("info", "No one is in reach of " + esc(name) + ".");
@@ -10156,9 +10169,9 @@
           if (x.noInt) f.intReady = false;
           if (x.unhide) showUp(f, " (" + esc(name) + ")");
           if (x.drain) f.F = Math.max(0, f.F - x.drain);
-          // Recite the Law: guilt, and more damage to the Guilty (lawDmg)
+          // Recite the Law: guilt, and with Talent A (law 2) more damage to the Guilty (lawDmg)
           if (x.law) {
-            u.lawUp = x.law;
+            if (x.law > 1) u.lawUp = 1;
             if (!f.guilty) { f.guilty = true; log("pc", nm(f) + " is judged: <b>Guilty</b> (" + esc(name) + ")."); }
           }
           if (x.guard) f.pressHits += x.guard;
@@ -10624,7 +10637,7 @@
     if (t.summon) { log("pc", nm(u) + " cuts the binding: " + nm(t) + " is gone."); defeat(t, u); return; }
     var buffs = ["Guarded", "Ready", "Concealed"].filter(function (s) { return t.st[s]; });
     if (buffs.length) { buffs.slice(0, 1).forEach(function (b) { delete t.st[b]; if (b === "Ready") t.readyOn = null; log("pc", nm(t) + " loses " + b + "."); }); }
-    else if (t.tempDef || t.halfBy || t.halveNext) { t.tempDef = 0; t.halfBy = null; t.halveNext = 0; log("pc", nm(t) + "'s protection is cut away."); }
+    else if (t.tempDef || t.halfBy) { t.tempDef = 0; t.halfBy = null; log("pc", nm(t) + "'s protection is cut away."); }
     else if (!unbind) log("info", nm(t) + " has nothing to cut.");
     if (unbind && alive(t)) { setStatus(t, "Stunned", 1, u); if (t.F) log("pc", nm(t) + " loses all its Flame and is Stunned."); t.F = 0; }
   }
@@ -11003,6 +11016,7 @@
     var tok = G.token;
     while (G.gates && G.gates.length && !G.over) { var gt = G.gates.shift(); await gateStrike(byId(gt.id), gt.at); if (G.token !== tok) return; }
     while (G.rips && G.rips.length && !G.over) { var q = G.rips.shift(); riposte(byId(q.by), byId(q.id)); }
+    while (G.bashes && G.bashes.length && !G.over) { var ba = G.bashes.shift(); await lawBash(byId(ba.by), byId(ba.id)); if (G.token !== tok) return; }
     var ds = G.units.filter(function (u) { return (u.duel || []).some(function (id) { return !alive(byId(id)); }); });
     for (var i = 0; i < ds.length; i++) {
       var u = ds[i], fell = u.duel.filter(function (id) { return !alive(byId(id)); });
@@ -11019,7 +11033,16 @@
   }
   // Riposte: once a round, from Halo 3, a challenged foe that attacks them, hit or miss, takes their damage bonus.
   // dueled() notes the attack and duelDue() pays it out once the attack is over. It's no Strike, so nothing is asked
-  function dueled(a, t) { if (challenged(t, a)) (G.rips = G.rips || []).push({ by: t.id, id: a.id }); }
+  function dueled(a, t) {
+    if (challenged(t, a)) (G.rips = G.rips || []).push({ by: t.id, id: a.id });
+    if (a.side === "foe" && a.guilty && !a.justGuilty && t.has && t.has.Tenets) (G.bashes = G.bashes || []).push({ by: t.id, id: a.id });
+  }
+  // Shield of the Law: once a round, from Halo 3, a foe at Close that was Guilty already and attacks them, hit or miss, is Pressed for free
+  async function lawBash(u, f) {
+    if (!alive(u) || !alive(f) || u.vanishTill || f.vanishTill || !haloLit(u, 3) || !u.roundFlags || u.roundFlags.lawBash || S(u, "Stunned") || band(u, f) > 0) return;
+    u.roundFlags.lawBash = 1;
+    await press(u, f, { label: "Shield of the Law", noReact: true });
+  }
   function riposte(u, f) {
     if (!alive(u) || !alive(f) || u.vanishTill || f.vanishTill || !haloLit(u, 3) || !challenged(u, f) || !u.roundFlags || u.roundFlags.riposte) return;
     if (!counterReach(u, f)) { log("info", nm(f) + " is out of reach of " + nm(u) + "'s Riposte."); return; }

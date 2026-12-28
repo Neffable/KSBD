@@ -82,20 +82,20 @@ A front-line brawler who grows stronger as they bleed.
 
 A judge in armour who holds their ground and punishes whoever breaks the law.
 
-- **Core trait, *Tenets***: A foe that attacks you or an ally at Close to you becomes **Guilty** for the rest of the fight. Guilty foes deal less damage to you, equal to half your Tier, rounded up, starting with that attack.
-- **Halo active, *Shield of the Law***: You gain 1 Armor.
+- **Core trait, *Tenets***: A foe that attacks you or an ally at Close to you becomes **Guilty** for the rest of the fight. After that attack, Guilty foes deal less damage to you, equal to half your Tier, rounded up.
+- **Halo active, *Shield of the Law***: Once a round, when a Guilty foe at Close attacks you, hit or miss, you Press it for free.
 - **Signature, *Pillar of Basalt*** · Action: Until your next turn, Strikes against you deal half damage, before *Tenets*. Each foe that Strikes you or an ally at Close to you takes your Tier in damage.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
-| **Plant the Staff** | Interrupt (2 Flame) | Take a Strike meant for you or an ally at Close to you, at half damage. | The foe also takes your Tier in damage | Plant the Staff costs 1 Flame | The foe is also knocked Prone |
-| **Shield Wall** | Active · Press (2 Flame) | Make a Press. The next Strike that hits you before your next turn deals half damage. | You also gain +1 Armor until your next turn | Shield Wall costs 1 Flame | The next two Strikes that hit you deal half damage instead |
-| **Arrest** | Passive | A Guilty foe your Strike hits is also Immobile. | An Arrested foe is also Sealed | An Arrested foe also gains Hatred of you | An Arrested foe is also Exposed to your next Strike |
+| **Plant the Staff** | Interrupt (2 Flame) | Take a Strike meant for you at half damage. The foe takes your Tier in damage. | You can also take a Strike meant for an ally at Close to you | Plant the Staff costs 1 Flame | The foe is also knocked Prone |
+| **Shield Wall** | Active · Press (2 Flame) | Make a Press. The foe is Weakened. | You also gain +1 Armor until your next turn | Shield Wall costs 1 Flame | Every other Guilty foe at Close to you is Weakened too |
+| **Arrest** | Passive | When your Strike hits a Guilty foe, you can spend 1 Flame to make it Immobile. | The first time you Arrest each foe in a fight, it's also Sealed | An Arrested foe also gains Hatred of you | An Arrested foe is also Exposed to your next Strike |
 | **Vigilance** | Passive | You get one extra interrupt every round. | Concealment doesn't hide foes at Short or closer from you | You can't be surprised | You get two extra interrupts every round instead of one |
 | **Hold the Gate** | Passive | Once a round, when a foe at Close to you moves away, you can Strike it without using your interrupt. This Strike ignores Guard and has no wager, so it deals your damage bonus. | It also works on foes within Short: move to Close with them first | It also triggers when a foe at Close to you attacks someone else | Foes can't move past you at Close |
 | **Judgment** | Active · Strike | A Strike against a Guilty foe that deals +Tier damage. | The Strike gets +1 boon | Allies get +1 boon against it until your next turn | The foe also loses all its Flame |
 | **Oath of Service** | Passive | At the start of a fight, name a place you've sworn to hold. While you're at Close to it, you gain +1 Defense and can't be pushed or pulled. | You gain +2 Defense instead | A foe that comes to Close to it becomes Guilty | While you're at Close to it, your interrupts cost no Flame |
-| **Recite the Law** | Active · Free | Once a fight, every foe within Short becomes Guilty. For the rest of the fight, your Strikes deal extra damage to Guilty foes, equal to half your Tier, rounded up. | It affects foes within Medium | Those foes also take a curse on their next attack | The extra damage is your full Tier |
+| **Recite the Law** | Active · Free | Once a fight, every foe within Short becomes Guilty. | For the rest of the fight, your Strikes deal extra damage to Guilty foes, equal to half your Tier, rounded up | Those foes also take a curse on their next attack | It affects foes within Medium |
 
 ### Juggernaut
 
