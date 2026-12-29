@@ -374,7 +374,7 @@
       gear: "Cleaver (Medium; Smashing), light armour. Comes with a crew of 4 + Tier lackeys.", smashing: true,
       form: "The Circle", abil: ["Get Him!", "Make an Example", "Pankration Hold", "Round and Back", "No Form at All", "Shove", "Smashing Sweep"],
       loadout: ["Get Him!", "Make an Example", "Pankration Hold"],
-      halo3: "Loyalty: each lackey Press that hits gives you 1 Flame as well.",
+      halo3: "Loyalty: each lackey Press that hits gives you 1 Flame as well, except the Presses from Get Him!",
       sig: "That's Our Boss!", conv: "My crew eats first", convWhen: "a lackey's Press hits", convOn: "crew"
     },
     angel: {
@@ -514,7 +514,7 @@
     "It Can Hear the String": "If you end your turn at Hold 3 or more, each foe you've judged loses 1 Flame.",
     "Wild with Joy": "Once a fight, when a foe you've judged falls to your arrow, you and every ally get +1 boon on your next attack.",
     "Get Him!": "Costs 1 Flame. Make a Press. Every lackey that can reach the foe Presses it too.",
-    "Make an Example": "Free, once a turn. Spend a lackey to gain 3 Flame, or to make your next gambit hit automatically.",
+    "Make an Example": "Free, once a turn. Spend a lackey to gain 2 Flame, or to make your next gambit hit automatically.",
     "No Form at All": "+1 Defense against foes of a higher Tier.",
     "Fly up": "Go up one band. It costs movement like any other band: your free move, or a Sprint. Your height counts as range: one band up is Short from the ground, two is Medium. In the air you're clear of hazards and Difficult ground, you get no cover, and you have high ground on anyone lower. Hitting someone lower by hand brings you down to them, and you can't go up once you've attacked. Prone or Stunned, you fall: 2 damage for each band.",
     "Fly down": "Come down one band. It costs movement like any other band: your free move, or a Sprint.",
@@ -808,6 +808,8 @@
     return s.replace(/When a Strike damages you, gain 2 Flame\.( Gain 3 Flame instead, and 1 Halo\.)?|While you're bloodied, your Strikes get \+2 damage\.|While you're bloodied, your Strikes get \+Tier damage\./, "While you're bloodied, your Strikes get +Tier damage and you have +Tier Armor.")
       // the roles of the Knight, the Wall and the Juggernaut (29 December 2026; the abilities are in LEVELED, below)
       .replace("While you're bloodied, your Strikes get +Tier damage and you have +Tier Armor.", "While you're bloodied, your Strikes deal extra damage equal to twice your Tier, and you have extra Armor equal to half your Tier, rounded up.")
+      .replace("you have extra Armor equal to half your Tier, rounded up.", "you have 1 extra Armor for each foe at Close to you, up to 4. A mob counts as one foe.")
+      .replace(/(Each lackey Press that hits gives you 1 Flame as well)\./i, "$1, except the Presses from Get Him!") // Loyalty
       .replace("After that attack, Guilty foes deal less damage to you, equal to half your Tier, rounded up.", "After that attack, Guilty foes deal less damage to you, equal to your Tier.")
       .replace("when your Strike hits a foe or you push one, every other foe", "when you push a foe, every other foe")
       .replace(/(when you push a foe, every other foe at Close to it takes half your Tier in damage, rounded up\.)(?! If there are none)/, "$1 If there are none, the pushed foe takes it instead.") // Earthshaker
@@ -958,6 +960,8 @@
     "Blessing": [[/you gain vigor equal to your Tier and a boon(?!,)/, "you gain vigor equal to your Tier and a boon, and your next Strike deals +1 damage"], [/An ally within Short gains the same(?! vigor)/, "An ally within Short gains the same vigor"]],
     "Martyrdom": [["When a hit lands on you or an ally within Short, take it yourself at half damage", "When a hit lands on you, take it at half damage"], ["It reaches allies within Medium", "You can also take a hit meant for an ally within Short"]],
     "Lesson by Pain": [["Your student gains 1 Flame too", "Your next Strike this turn deals +2 damage"]],
+    // the Boss trimmed for solo play (29 December 2026)
+    "Make an Example": [["to gain 3 Flame, or", "to gain 2 Flame, or"], ["Spending a lackey gives 4 Flame instead of 3", "Spending a lackey gives 3 Flame instead of 2"]],
     "Judgment": [["that deals +Tier damage", "that deals extra damage equal to half your Tier, rounded up"]],
     "Plant the Staff": [[/\. The foe takes (your Tier in damage|damage equal to half your Tier, rounded up)(?=\.|$)/, ""]],
     // three Disciplines evened out from Tier to Tier (29 December 2026)
@@ -1620,7 +1624,7 @@
   // the computer spends a lackey when that pays for a Strike it couldn't make
   function exampleWorth(u, t) {
     var c = byId(u.crewId), g = Math.max(1, guardOf(t, u));
-    return alive(c) && (c.bodies > 1 || gtag(u, "exampleFree") && !u.gonce.example) && !T().struck && T().acts > 0 && t.kind !== "mob" && band(u, t) <= reachOf(u) && u.F < g && u.F + (gtag(u, "example4") ? 4 : 3) >= g;
+    return alive(c) && (c.bodies > 1 || gtag(u, "exampleFree") && !u.gonce.example) && !T().struck && T().acts > 0 && t.kind !== "mob" && band(u, t) <= reachOf(u) && u.F < g && u.F + (gtag(u, "example3") ? 3 : 2) >= g;
   }
   // who is Dazed by it, with the talent: the foe you're aiming at, or else the strongest at Close
   function exampleSees(u, t) {
@@ -2013,7 +2017,7 @@
     var a = t.armor + t.armorBonus - (hard ? 0 : t.sunder || 0);
     if (t.gp) a += gsum(t, "armor", null, null, { preview: true }).n;
     if (t.side === "pc") {
-      a += Math.ceil(fedByWounds(t) / 4); // half their Tier
+      if (fedByWounds(t)) a += Math.min(4, foesAtClose(t).length);
       if (t.has && t.has["The Unmoved"] && isStill(t)) a += 1;
       if (skinHard(t)) a += 3;
     }
@@ -7597,7 +7601,7 @@
           if (band(c, t) > c.reach) setCell(c, t.pos, rowOf(t));
           var k = c.kind === "mob" ? c.bodies : 1, hits = 0;
           for (var i = 0; i < k && alive(t) && alive(c); i++) {
-            hits++; t.pressHits += 1; if (haloLit(u, 3)) addFlame(u, 1);
+            hits++; t.pressHits += 1; // Loyalty gives no Flame for these
             if (t.kind === "mob" && t.pressBody !== G.round) { t.pressBody = G.round; damage(t, 1, c, { oneBody: true }); }
           }
           if (hits) addFlame(c, 2);
@@ -7618,7 +7622,7 @@
         if (o.mode === "daze" && !xd) return;
         T().used["Make an Example"] = true;
         var c = byId(u.crewId);
-        var spare = gtag(u, "exampleFree") && !u.gonce.example, xf = gtag(u, "example4") ? 4 : 3;
+        var spare = gtag(u, "exampleFree") && !u.gonce.example, xf = gtag(u, "example3") ? 3 : 2;
         if (spare) { u.gonce.example = true; log("pc", "It costs no lackey this time (once a fight)."); } else c.bodies -= 1;
         if (xd) { log("pc", nm(u) + " makes an example of a lackey in front of " + nm(xd) + "."); setStatus(xd, "Dazed", 1, u); if (S(xd, "Dazed")) log("pc", nm(xd) + " is Dazed by the sight."); }
         else if (o.mode === "auto") { u.autoGambit = true; log("pc", nm(u) + " makes an example of a lackey: the next gambit hits automatically."); }
@@ -16602,7 +16606,7 @@
     setup: function (o) { Object.assign(UI.setup, { wounds: {}, halo: {}, soul: {} }, o); UI.screen = "play"; if (G) G.token = {}; newGame(); },
     // for the movement tests
     _t: { bleedNow: bleedNow, clashForBid: clashForBid, secondOne: secondOne, useInt: useInt, seesNear: seesNear, duelDue: duelDue, duelStart: duelStart, challenged: challenged, render: render, gPush: gPush, gEstDmg: gEstDmg, clearStatus: clearStatus, canAnswer: canAnswer, wagerRange: wagerRange, setFire: setFire, fuelWhy: fuelWhy, clanTurn: clanTurn, headsAct: headsAct, headMove: headMove, seesComing: seesComing, rescueCost: rescueCost, justHead: justHead, gcond: gcond, airPalms: airPalms, wagerChoices: wagerChoices, gIntCost: gIntCost, judge: judge, drawBow: drawBow, holdOn: holdOn, syncHatred: syncHatred, gIntSpend: gIntSpend, gctx: gctx, aiForm: aiForm, aiArcher: aiArcher, restUp: restUp, wounds: function () { return UI.setup.wounds || {}; }, clarityOf: clarityOf, canMove: canMove, openEye: openEye, given: given, conviction: conviction, contemptOf: contemptOf, aiPride: aiPride, preySeen: preySeen, takeable: takeable, breathIn: breathIn, aiTake: aiTake, takeTurn: takeTurn, burnFuel: burnFuel, aiFurnace: aiFurnace, depthOf: depthOf, burdenOf: burdenOf, armWhy: armWhy, aimLost: aimLost, hitChance: hitChance, isSorcery: isSorcery, lendSkin: lendSkin, foeAreaHit: foeAreaHit, aiGem: aiGem, soulEnd: soulEnd, gpushImmune: gpushImmune, isStill: isStill, turnWith: turnWith, turnStake: turnStake, circleWaits: circleWaits, changeForm: changeForm, heroNow: heroNow, elementsOf: elementsOf, breakSeal: breakSeal, gunEmpty: gunEmpty, loadGun: loadGun, giveVertigo: giveVertigo, spinSettle: spinSettle, withdrawCost: withdrawCost, mountHurt: mountHurt, mountKind: mountKind, gflag: gflag, slowU: slowU, restUp: restUp, gmTool: gmTool, aiFlame: aiFlame, boons: boons, foePlan: foePlan, zoneRisk: zoneRisk, foeZones: foeZones, attackWorth: attackWorth, foeHit: foeHit, moveAway: moveAway, awayCell: awayCell, pushChoices: pushChoices, pushPick: pushPick, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, previewArea: previewArea, undo: undo, canUndo: canUndo, rng: RNG,
-      talentNow: talentNow, dist: dist, bandName: bandName, farAim: farAim, alt: alt, flies: flies, liftInfo: liftInfo, lift: lift, fall: fall, fallCheck: fallCheck, aiLevel: aiLevel, toward: toward, hazHurt: hazHurt, blackFlame: blackFlame, goesFirst: goesFirst, takeTurn: takeTurn, gBefore: gBefore, askModal: askModal, checkOver: checkOver, gRun: gRun, gtrig: gtrig, action: actionById, defense: defense, armorOf: armorOf, gimmune: gimmune, press: press, strike: strike, foeSignature: foeSignature, runGame: runGame, gfx: gfx, gatk: gatk, gsum: gsum, gtag: gtag, gambit: gambit, restUp: restUp, freeMove: freeMove, stepUnit: stepUnit, gmChoices: gmChoices, nextFoe: nextFoe, startTurn: startTurn, endTurn: endTurn, bladeThirst: bladeThirst, beastChange: beastChange, savage: savage, claws: claws, given: given, swung: swung, heal: heal, beastVigor: beastVigor, formsOf: formsOf, lastMoon: lastMoon, aiHeroTurn: aiHeroTurn, newTurnCtx: newTurnCtx, setStatus: setStatus, defeat: defeat, reachOf: reachOf, feat: feat, guardOf: guardOf, foeTurn: foeTurn, addFlame: addFlame, gIntPre: gIntPre, foeAttacks: foeAttacks, gAsk: gAsk, cutFirst: cutFirst, hazHurt: hazHurt, gambit0: gambitCost, minWager: minWager, gIntOpts: gIntOpts, zoneEnter: zoneEnter, gShielded: gShielded, lieutReady: lieutReady, lieutSetup: lieutSetup, inDebt: inDebt, debtLimit: debtLimit, takeDebt: takeDebt, setup: UI.setup, exec: exec, gmTool: gmTool, saveSetup: saveSetup }
+      talentNow: talentNow, rulesNow: rulesNow, dist: dist, bandName: bandName, farAim: farAim, alt: alt, flies: flies, liftInfo: liftInfo, lift: lift, fall: fall, fallCheck: fallCheck, aiLevel: aiLevel, toward: toward, hazHurt: hazHurt, blackFlame: blackFlame, goesFirst: goesFirst, takeTurn: takeTurn, gBefore: gBefore, askModal: askModal, checkOver: checkOver, gRun: gRun, gtrig: gtrig, action: actionById, defense: defense, armorOf: armorOf, gimmune: gimmune, press: press, strike: strike, foeSignature: foeSignature, runGame: runGame, gfx: gfx, gatk: gatk, gsum: gsum, gtag: gtag, gambit: gambit, restUp: restUp, freeMove: freeMove, stepUnit: stepUnit, gmChoices: gmChoices, nextFoe: nextFoe, startTurn: startTurn, endTurn: endTurn, bladeThirst: bladeThirst, beastChange: beastChange, savage: savage, claws: claws, given: given, swung: swung, heal: heal, beastVigor: beastVigor, formsOf: formsOf, lastMoon: lastMoon, aiHeroTurn: aiHeroTurn, newTurnCtx: newTurnCtx, setStatus: setStatus, defeat: defeat, reachOf: reachOf, feat: feat, guardOf: guardOf, foeTurn: foeTurn, addFlame: addFlame, gIntPre: gIntPre, foeAttacks: foeAttacks, gAsk: gAsk, cutFirst: cutFirst, hazHurt: hazHurt, gambit0: gambitCost, minWager: minWager, gIntOpts: gIntOpts, zoneEnter: zoneEnter, gShielded: gShielded, lieutReady: lieutReady, lieutSetup: lieutSetup, inDebt: inDebt, debtLimit: debtLimit, takeDebt: takeDebt, setup: UI.setup, exec: exec, gmTool: gmTool, saveSetup: saveSetup }
   };
 
   if (GAME.init) GAME.init({ esc: esc, toolsFor: toolsFor, UI: UI, root: root, APP_HOME: APP_HOME, HEROES: HEROES, FOES: FOES, ENCOUNTERS: ENCOUNTERS, MAPS: MAPS, CAMP: CAMP, NET: NET, TUT: TUT,
