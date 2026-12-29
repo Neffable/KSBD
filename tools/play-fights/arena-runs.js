@@ -29,6 +29,8 @@ async function run(b, i) {
       for (let more = true; more && a.trophy.length;) more = a.trophy.some(t => A.standing().some(k => A.trophy(k, t)));
       if (ATTUNE) A.standing().forEach(k => { const p = K.bag.packOf(k); p.items.forEach(it => { if (it.k === 'relic' && !p.on.includes(it.id) && !(K.bag.D.relics.find(r => r.name === it.of).gear || {}).size) K.bag.op({ op: 'on', k, id: it.id }); }); });
       if (a.gates.length > 1 && (GATE === 'hard' || GATE === 'any' && Math.random() < 0.5)) A.pick(1);
+      // pilgrim's wraps, for whoever is hurt
+      A.standing().forEach(k => { const w = K.bag.packOf(k).items.find(x => x.of === "Pilgrim's wraps"); if (w && (K.ui.setup.hp || {})[k]) K.bag.op({ op: 'take', k, id: w.id }); });
       const ring = A.ringNow(a), s2 = C.scene();
       const foes = K.fights.names(s2.fb.foes), p = { n: A.standing().length, T: Math.max(...A.standing().map(k => K.heroes[k].T)) }, hp = A.standing().map(k => (K.ui.setup.hp || {})[k] || 4).join('');
       const pts = K.fights.total(s2.fb.foes, p), want = A.budget(a.n, p), n = a.n;
