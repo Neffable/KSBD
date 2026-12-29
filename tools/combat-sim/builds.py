@@ -1787,7 +1787,9 @@ def take(t, d, src=None):
 
 
 # Five Elements Internal Technique, a companion art (styles.md#companion-arts):
-# seals=dict(answers=..., ups=..., cycle=..., cap=...). A foe's element is drawn
+# seals=dict(answers=..., ups=..., pair=..., cycle=..., cap=...), and since the tidy-up of 29 December 2026
+# free (a fed seal costs and gives no Flame), fire (its damage), own (more vigor with no ally at Close) and
+# hold (how often The Mountain Leans costs the foe a turn). five_elements.py plays it. A foe's element is drawn
 # to match the compendium's Attacks lines: about half blades and guns, four in
 # ten bodies, and the rest split between the other three.
 CYCLE = ('wood', 'fire', 'earth', 'metal', 'water')
@@ -1821,7 +1823,7 @@ def break_seal(c, el, self_made=False):
     c.held = c.last = el
     if fed and s.get('cycle') and not s.get('free'):  # Each Feeds the Next, before 29 December 2026
         c.F = min(10, c.F + FEED[self_made])
-    if s.get('cap') and c.run >= s.get('need', 5) and (s['cap'] != 'halo' or ROUND[0] >= HALO_ROUND):  # Five Breaths, One Body
+    if s.get('cap') and c.run == 5 and (s['cap'] != 'halo' or ROUND[0] >= HALO_ROUND):  # Five Breaths, One Body
         c.whole, c.run, c.broken = True, 0, set()
         STAT['whole'] += 1
 
@@ -1860,30 +1862,22 @@ def answer(a, t, enemies):
     a.held, a.whole = None, False
     if 'wood' in known:
         near = [p for p in getattr(a, 'team', ()) if p is not a and p.alive()] if 'wood' in ups else []
-        if near and s.get('shelter', True) and random.random() < BESIDE:  # Shelter of the Branches
+        if near and random.random() < BESIDE:  # Shelter of the Branches
             q = min(near, key=lambda p: p.HP + getattr(p, 'vig', 0))
-            q.vig = max(getattr(q, 'vig', 0), min(q.maxHP // 4, getattr(q, 'vig', 0) + s.get('wood', a.T)))
+            q.vig = max(getattr(q, 'vig', 0), min(q.maxHP // 4, getattr(q, 'vig', 0) + a.T))
         plus = s.get('own', 0) if 'wood' in ups else 0
-        a.vig = max(getattr(a, 'vig', 0), min(a.maxHP // 4, getattr(a, 'vig', 0) + s.get('wood', a.T) + plus))
+        a.vig = max(getattr(a, 'vig', 0), min(a.maxHP // 4, getattr(a, 'vig', 0) + a.T + plus))
     if 'fire' in known:
         for e in [t] + ([e for e in at_close(enemies) if e is not t] if 'fire' in ups else []):
             if e.alive():
                 take(e, s.get('fire', FIRE[0]))
     if 'earth' in known and 'earth' in ups and t.alive():
-        if s.get('crash') and random.random() < s.get('wall', 0.5):  # The Mountain Leans: into a wall, or into somebody
-            take(t, s['crash'])
-            beside = [e for e in at_close(enemies) if e is not t]
-            if beside and s.get('both') and random.random() < 0.5:
-                take(beside[0], s['crash'])
         if s.get('hold') and t.mob is None and random.random() < s['hold']:
-            t.held_down = True
+            t.held_down = True  # The Mountain Leans
     if 'metal' in known and 'metal' in ups and t.mob is None:
         t.press += 1
     if s.get('free'):
-        spend = s['free'] == 'int' and not s.get('breath')
-        if s['free'] != 'start' and first and a.breathed != ROUND[0] and feeds(a) and s.get('cycle') and not (spend and getattr(a, 'intr_round', 0) == ROUND[0]):
-            if spend:
-                a.intr_round = ROUND[0]
+        if first and a.breathed != ROUND[0] and feeds(a) and s.get('cycle'):
             a.breathed = ROUND[0]
             break_seal(a, feeds(a), True)
     elif s.get('cycle') and first and a.breathed != ROUND[0] and after(a.last) not in a.broken and a.F + FEED[1] >= 0:
@@ -4123,8 +4117,6 @@ def fight_b(pcs, foes, cfg, maxr=15):
             if p.alive():
                 stop = p.m.get('stop_time') and 'stop' not in p.used and r >= HALO_ROUND
                 p.owes = int(bool(stop))  # Stop Time costs an action of the turn you use it in
-                if (p.m.get('seals') or {}).get('free') == 'start' and p.m['seals'].get('cycle') and not p.held and feeds(p):
-                    break_seal(p, feeds(p), True)  # Each Feeds the Next
                 if p.m.get('doctor'):
                     doctor_turn(p, pcs, foes, cfg)
                 elif p.m.get('judge'):
@@ -4346,7 +4338,8 @@ def riders(N=2000):
 # What Five Elements holds at each Tier: two answers from the start, all five
 # with their upgrades and the cycle at Tier III, everything at Tier V.
 def seals(T):
-    return dict(answers=CYCLE if T >= 3 else ('metal', 'wood'), ups=T >= 3, cycle=T >= 3, cap=T >= 5)
+    return dict(answers=CYCLE if T >= 3 else ('metal', 'wood'), ups=T >= 3, pair=T >= 3, cycle=T >= 3, cap='halo' if T >= 5 else False,
+                free=True, fire=2 + (T >= 4), hold=0.5)
 
 
 # And Fierce Horse Soul: the practice and Store the Breath from the start, everything
