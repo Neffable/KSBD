@@ -107,10 +107,11 @@ window.KSBDGame = (function () {
         item('data-mon="open"', "foe", "Enemy builder") +
         (root.dataset.backup ? link(root.dataset.backup, "save", "Back up", "Save or load your characters, maps, fights and campaigns") : "")) +
         '<div class="kg-minor"><button type="button" class="kg-round" data-game="sound" aria-label="Sound ' + (A.soundOn() ? "on" : "off") + '" title="Sound">' + icon(A.soundOn() ? "speaker" : "speaker-off") + "</button>" +
+        (A.musicRow() ? '<button type="button" class="kg-round" data-game="music" aria-label="Music" title="Music" aria-expanded="' + !!S.music + '">' + ui("music") + "</button>" : "") +
         (CAN_FULL && !standalone() ? '<button type="button" class="kg-round" data-game="full" aria-label="Full screen" title="Full screen">' + ui("full") + "</button>" : "") +
-        '<a class="kg-round" href="' + A.esc(A.APP_HOME) + '" aria-label="Rules and lore site" title="Rules and lore site">' + ui("site") + "</a></div></nav>" +
+        '<a class="kg-round" href="' + A.esc(A.APP_HOME) + '" aria-label="Rules and lore site" title="Rules and lore site">' + ui("site") + "</a>" + (S.music && A.musicRow() ? '<div class="kg-music">' + A.musicRow() + "</div>" : "") + "</div></nav>" +
       (ios && !standalone() ? '<p class="kg-tip">To play full screen: Share, then Add to Home Screen.</p>' : "") +
-      '<p class="kg-credit">Kill Six Billion Demons is by Abbadon. Icons: game-icons.net (Lorc, Delapouite and others), CC BY 3.0. Music: \'Juggernaut\', \'Goliath\' and \'Beyond These Walls\' by Scott Buckley, released under CC BY 4.0, www.scottbuckley.com.au (cut to loop).</p></div></div>';
+      '<p class="kg-credit">Kill Six Billion Demons is by Abbadon. Icons: game-icons.net (Lorc, Delapouite and others), CC BY 3.0. Music: \'Sanctuary\', \'Juggernaut\', \'Goliath\' and \'Beyond These Walls\' by Scott Buckley, released under CC BY 4.0, www.scottbuckley.com.au (cut to loop).</p></div></div>';
     var wheel = document.getElementById("kg-wheel");
     if (wheel) root.querySelector(".kg-wheel").appendChild(wheel.content.cloneNode(true));
     embers(root.querySelector(".kg-embers"));
@@ -279,6 +280,7 @@ window.KSBDGame = (function () {
     if (!el || el.kgDone || !el.classList || el.classList.contains("kg-title")) return;
     if (UI.screen === "setup" && S.toTitle) { S.toTitle = false; UI.screen = "title"; title(); return; }
     el.kgDone = true;
+    S.music = false; // its volume is shut when you come back to the title
     if (UI.screen === "maps" || UI.screen === "monsters") S.tab = "fight"; // where the builder's own way back leads
     var home = el.querySelector(".kpa-home"), play = !!el.querySelector(".kpa-main"), n = document.createElement("button");
     n.type = "button"; n.className = "kg-round kpa-home";
@@ -317,6 +319,7 @@ window.KSBDGame = (function () {
     else if (k === "menu") { S.menu = !S.menu; A.render(); }
     else if (k === "hero") { S.open[b.dataset.k] = !S.open[b.dataset.k]; b.closest(".kg-hero").classList.toggle("kg-open", S.open[b.dataset.k]); }
     else if (k === "sound") { UI.setup.sound = !A.soundOn(); A.saveSetup(); if (UI.setup.sound) A.sfx("blip"); A.render(); }
+    else if (k === "music") { S.music = !S.music; A.render(); root.querySelector('[data-game="music"]').focus(); }
     else if (k === "full") {
       if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(function () { /* the browser said no */ });
     }

@@ -1,4 +1,4 @@
-// The arena's and the tutorial's music: the pieces join without a seam (the loop too), the right track plays
+// The menu's, the arena's and the tutorial's music: the pieces join without a seam (the loop too), the right track plays
 // for the run, the boss and the end of it, and its volume and the sound switch are obeyed.
 // usage: mkdocs build -d /tmp/site && node tools/play-fights/music.js /tmp/site [screenshot folder]
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), A = require('assert');
@@ -36,9 +36,23 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   got.length = 0;
 
   // ---- a run
-  A.equal((await st()).want, null, 'the title screen is quiet');
   const tap = async s => { await p.locator(s).first().tap(); };
-  await tap('[data-arena=open]'); A.equal((await st()).want, null);
+  A.equal((await st()).want, 'sanctuary', 'the title screen has its own');
+  // it plays from the first tap on, wherever that lands, and its volume opens under the note
+  await tap('[data-game=music]'); await p.waitForFunction(() => KSBDSound.context().state === 'running' && KSBDMusic.state().played > 0, null, { timeout: 10000 });
+  const fits = () => p.evaluate(() => [...document.querySelectorAll('.kg-music [data-musicset]')].map(x => x.getBoundingClientRect()).every(r => r.width && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight));
+  A.equal(await p.locator('.kg-music [data-musicset]').count(), 4); A.ok(await fits());
+  if (OUT) { await p.waitForTimeout(700); await p.screenshot({ path: path.join(OUT, 'title-music.png') }); }
+  await tap('.kg-music [data-musicset=off]'); A.equal((await st()).now, null);
+  await tap('.kg-music [data-musicset=quiet]'); A.deepEqual([(await st()).now, (await st()).level], ['sanctuary', 'quiet']);
+  await tap('[data-game=sound]'); A.equal((await st()).now, null, 'the sound switch silences it'); await tap('[data-game=sound]');
+  await tap('.kg-music [data-musicset=normal]'); await tap('[data-game=music]'); A.equal(await p.locator('.kg-music').count(), 0);
+  // the other menus carry it on without starting it again
+  await p.waitForFunction(() => KSBDMusic.state().played > 0, null, { timeout: 10000 }); const menus = () => got.filter(x => x === 'sanctuary-00.mp3').length, once = menus();
+  for (const s of ['[data-camp=list]', '[data-mapset=build]', '[data-mon=open]', '[data-game=new]']) {
+    await tap(s); A.equal((await st()).now, 'sanctuary', s); await p.evaluate(() => { KSBDPlay.ui.screen = 'title'; KSBDPlay._t.render(); });
+  }
+  await tap('[data-arena=open]'); A.equal((await st()).now, 'sanctuary'); A.equal(menus(), once); got.length = 0;
   await p.locator('[data-game=tab][data-k=fight]').tap(); await tap('[data-arena=start]');
   await p.waitForFunction(() => KSBDMusic.state().now === 'juggernaut', null, { timeout: 60000 });
   await p.waitForFunction(() => KSBDMusic.state().played > 0, null, { timeout: 10000 });
@@ -83,22 +97,22 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
 
   // ---- the boss falls, then the run ends
   A.equal(await set('KSBDPlay.state().over = "win"'), 'juggernaut');
-  A.equal(await set('KSBDPlay.ui.setup.camp.arena.over = true'), null);
+  A.equal(await set('KSBDPlay.ui.setup.camp.arena.over = true'), null, 'the run is over');
 
   // ---- the tutorial has its own, quieter at every volume, and it stops when you leave
   const arenaLoud = await p.evaluate(() => { KSBDPlay.ui.setup.camp.arena.over = false; KSBDPlay._t.render(); return KSBDMusic.state().loud; });
   A.ok(arenaLoud > 0);
   await p.reload(); await p.evaluate(() => { localStorage.clear(); }); await p.reload();
-  got.length = 0; await tap('[data-game=learn]'); A.equal((await st()).want, null); await tap('[data-coach=start]');
-  await p.waitForFunction(() => KSBDMusic.state().played > 0, null, { timeout: 10000 });
-  A.equal(got[0], 'beyond-these-walls-00.mp3'); A.equal((await st()).loud, arenaLoud / 2);
+  got.length = 0; await tap('[data-game=learn]'); A.equal((await st()).want, 'sanctuary'); await tap('[data-coach=start]');
+  await p.waitForFunction(() => KSBDMusic.state().now === 'beyond-these-walls' && KSBDMusic.state().played > 0, null, { timeout: 10000 });
+  got.splice(0, got.indexOf('beyond-these-walls-00.mp3')); A.equal(got[0], 'beyond-these-walls-00.mp3'); A.equal((await st()).loud, arenaLoud / 2);
   await p.locator('[data-coach=next]').first().tap(); A.equal(got.filter(x => x === got[0]).length, 1, 'the next step does not start it again');
   await tap('[data-game=menu]');
   if (OUT) { await p.waitForTimeout(400); await p.screenshot({ path: path.join(OUT, 'tutorial-menu.png') }); }
   await tap('[data-musicset=loud]'); A.deepEqual([(await st()).now, (await st()).loud], ['beyond-these-walls', 0.25]);
   await tap('[data-musicset=off]'); A.equal((await st()).now, null);
   await tap('[data-musicset=normal]'); A.equal((await st()).now, 'beyond-these-walls');
-  await tap('.kg-menu [data-cmd=setup]'); A.equal((await st()).want, null, 'leaving the tutorial stops it');
+  await tap('.kg-menu [data-cmd=setup]'); A.equal((await st()).want, 'sanctuary', 'leaving the tutorial brings back the menu\'s');
 
   // ---- no music, and no volume for it, in any other fight
   await p.reload(); await p.evaluate(() => { localStorage.clear(); }); await p.reload();
