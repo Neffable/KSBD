@@ -116,7 +116,7 @@ A charger who rushes, collides and smashes foes into the scenery.
 | **Grab and Throw** | Passive | Once a turn, when your Strike hits a foe at Close, you can throw it two bands; into a hazard, double damage. | You can throw it into another foe: both take damage equal to your damage bonus | The foe also lands Prone | Throw it three bands |
 | **Momentum** | Passive | Strikes after moving two or more bands get +2 damage. | The bonus is +3 damage instead, or your Tier if that's higher | Those Strikes also get +1 to hit | Moving one band is enough to trigger it |
 | **Brace** | Interrupt (1 Flame) | When a foe Rushes you, pushes you or moves to Close with you, it's pushed back one band instead. | The attacker also takes damage equal to your damage bonus | Brace costs no Flame | The attacker is also knocked Prone |
-| **Wrecking Ball** | Active · Strike (4 Flame) | A Strike against every foe at Close to you (Sweep). Your wager must meet each target's Guard. Each foe hit is pushed one band. | They're pushed two bands instead | Choose one foe hit: it takes extra damage equal to your Tier | The area becomes a Burst around any foe at Close |
+| **Wrecking Ball** | Active · Strike (4 Flame) | A Strike against every foe at Close to you (Sweep). Your wager must meet each target's Guard. Each foe hit takes only your damage bonus in damage, and is pushed one band. | They're pushed two bands instead | Choose one foe hit: it takes extra damage equal to your Tier | The area becomes a Burst around any foe at Close |
 
 ### The Boss
 

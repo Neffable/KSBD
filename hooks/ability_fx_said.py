@@ -278,6 +278,7 @@ SAID = {
     # the Juggernaut
     "If you moved two or more bands on your turn, you have +2 Armor until your next turn": [P("armor", n=2, **iff("moved2"))],
     "Each foe hit is pushed one band": [A(push=1)],
+    "Each foe hit takes only your damage bonus in damage, and is pushed one band": [A(push=1, bonusOnly=1, full=1)],  # Wrecking Ball
     "Make a Press, then push that foe one band and go with it": [A(kind="press", push=1, follow=1)],
     "If it hits a creature or hazard, both take damage equal to your damage bonus": [A(crash="E")],
     "When you Rush, you can push each foe you pass, and each other foe you end at Close to, one band": [P("trample", n=0, push=1)],

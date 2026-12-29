@@ -2891,6 +2891,31 @@ What it's worth to a Wall that always holds it (5,120 fights, give or take 1.1),
 
 `TUNE=ground=False` goes back.
 
+## Wrecking Ball deals only the damage bonus
+
+Each foe *Wrecking Ball* hits now takes only the Juggernaut's damage bonus, plus the push (December 2026). Before, it took half a Strike's damage, so a bigger wager hit harder. The wager only has to meet Guard now, and the Juggernaut keeps the rest of its Flame. It still costs 4 Flame, and Talent B still adds the Tier to one foe.
+
+| `level.py`, 10,240 fights, no trees | Party | Tiers I to V | Alone | Tiers I to V |
+| --- | --- | --- | --- | --- |
+| Before: half a Strike's damage | 80.2 | 83, 79, 79, 79, 80 | 76.8 | 73, 76, 80, 78, 78 |
+| **Now: the damage bonus** | **80.0** | 83, 79, 79, 78, 81 | **76.2** | 73, 76, 79, 75, 78 |
+
+- **It hits about a third less hard at Tiers III and IV,** where it was strongest: 7 damage to a single foe became 5 at Tier IV. At Tiers I and II, half a Strike was no more than the damage bonus, so nothing changes there.
+- **The Juggernaut's share of a party's damage hardly moves** (31%). Most of what *Wrecking Ball* does in these fights is to mobs, and an area always takes at least one extra body from a mob, however little damage it deals.
+
+`TUNE=wreck_dmg=half` goes back.
+
+The four Iron Disciplines in the same fights, with this change:
+
+| | Party: damage share | Falls | HP lost a round | Alone: damage a round | Falls | HP lost a round | Bands moved a turn, party |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Wall of Throne | 22% | 50% | 6.1 | 7.6 | 22% | 3.6 | 0.6 |
+| Belligerent Knight | 24% | 59% | 7.9 | 10.2 | 21% | 5.5 | 0.8 |
+| Juggernaut | 31% | 43% | 5.8 | 8.8 | 24% | 3.9 | 0.9 |
+| The Boss | 22% | 52% | 6.6 | 8.8 | 20% | 3.5 | 0.7 |
+
+*Falls* is how many fights in a hundred it goes down in. HP lost leaves out what vigor soaked.
+
 ## Still to test
 
 - Iron's Armor of 1 instead of 2: the win rates, and the gaps between Paths and between Iron's four Disciplines.

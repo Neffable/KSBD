@@ -911,7 +911,7 @@
   var JUGG = {
     "Battering Ram": [["When you break a feature, foes at Close to it take your Tier in damage", "Those foes are also pushed one band"], [/^(You ignore difficult features and break cover by moving through it\.)(?! Foes at Close to a)/, "$1 Foes at Close to a feature you break take your Tier in damage."]],
     "Rolling Thunder": [[/^\+1 Armor\./, "If you moved two or more bands on your turn, you have +2 Armor until your next turn."], ["You also take half damage from hazards and falls", "Moving one band is enough to trigger it"], ["The bonus becomes +2 Armor against everything", "The +2 Armor becomes +3"]],
-    "Wrecking Ball": [["Each foe hit is also pushed one band", "They're pushed two bands instead"], [/(Your wager must meet each target's Guard\.)(?! Each foe hit is pushed)/, "$1 Each foe hit is pushed one band."]]
+    "Wrecking Ball": [["Each foe hit is also pushed one band", "They're pushed two bands instead"], [/(Your wager must meet each target's Guard\.)(?! Each foe hit )/, "$1 Each foe hit is pushed one band."], ["Each foe hit is pushed one band.", "Each foe hit takes only your damage bonus in damage, and is pushed one band."]]
   };
   // Statuses that came too easily, reworded after that (28 December 2026): these run last
   var ONCE_EACH = {
@@ -2196,7 +2196,7 @@
     return damage(x, n, src, { area: o.area, math: [b.w ? "Wager " + b.w + " Flame: " + b.txt : "", bonusMath(f), arm ? "Armor −" + arm : "", o.half ? "Half" : "", "= " + n + " damage"].filter(Boolean) });
   }
   // the wager of a Strike as its damage counts it (some abilities count it more than once)
-  function blowFlame(w, o) { return o.wagerMult ? Math.floor(w * o.wagerMult) : w * (o.doubleWager ? 2 : 1); }
+  function blowFlame(w, o) { return o.bonusOnly ? 0 : o.wagerMult ? Math.floor(w * o.wagerMult) : w * (o.doubleWager ? 2 : 1); }
   // the damage dice of one Strike. Everyone an area hits takes the same roll
   function strikeBlow(a, t, w, o) {
     var n = blowFlame(w, o), key = [G.turnNo, a.id, o.label, n].join(), b = o.area && o.noPay && a.areaBlow && a.areaBlow.key === key ? a.areaBlow : null;
@@ -3636,6 +3636,7 @@
     if (a.kind === "mob" && a.bodies >= 3) n += Math.floor(a.bodies / 3);
     if (r && r.crit) n += a.T;
     if (o.declared || (w > 0 && w >= a.F && !S(a, "Pacified"))) n += a.T;
+    if (o.bonusOnly) n = a.edge + (o.mainDmg || 0);
     n -= o.ignoreArmor || metalOn(a, t) ? 0 : Math.max(0, armorOf(t) - (o.pierce || 0) - (a.pierce || 0));
     if (S(a, "Weakened")) n = Math.floor(n / 2);
     if (S(t, "Vulnerable")) n += 2;
@@ -4965,6 +4966,8 @@
     if ((ignore || pen > 0) && ar0 > 0 && gtag(cover || t, "adamant")) { ignore = false; pen = 0; notes.push(t.name + "'s Armor can't be ignored"); }
     var ax = !ignore && ar0 > 0 && t.gp && t.gp.length ? gmatch(t, "armorX", null, a, { crit: !!r.crit })[0] : null;
     if (ax) { onceUse(t, ax, a); ar0 *= ax.n; notes.push(ax.src + ": Armor ×" + ax.n); }
+    // Wrecking Ball: no damage dice and nothing on top but its own talent
+    if (o.bonusOnly) { dmg = a.edge + (o.mainDmg || 0); notes = o.mainDmg ? [o.label + " +" + o.mainDmg] : []; }
     var arm = ignore ? 0 : Math.max(0, ar0 - pen);
     dmg -= arm;
     if (arm) notes.push("Armor −" + arm);
@@ -7423,10 +7426,11 @@
       if (ga.fist && t.guilty) arm = 0;
       gb += (u.borrowed ? u.borrowed.n : 0) + (o.hands ? 2 * contemptOf(u) : 0);
       if (o.hands && u.has["Both Hands"]) arm = 0;
-      var cnt = blowFlame(x, { doubleWager: o.doubleWager, wagerMult: ga.wagerMult }), dms = ["lo", "", "hi"].map(function (how) {
+      var cnt = blowFlame(x, { doubleWager: o.doubleWager, wagerMult: ga.wagerMult, bonusOnly: ga.bonusOnly }), dms = ["lo", "", "hi"].map(function (how) {
         var dm = Math.max(0, flameEst(cnt, how) + base + gb + (all ? u.T : 0) - (gpn >= 99 ? 0 : Math.max(0, arm - gpn)));
         if (ga.mult) dm *= ga.mult;
         if (ga.flat) dm = gv(ga.flat, u);
+        if (ga.bonusOnly) dm = Math.max(0, u.edge + (ga.mainDmg ? gv(ga.mainDmg, u) : 0) - arm);
         if (skinHard(u) || gx && gmatch(u, "halfOut", "strike", t, gx).length) dm = Math.ceil(dm / 2);
         if (great) dm += greatDmg(u, t, palms);
         return u.whole ? 0 : dm;
@@ -9064,6 +9068,7 @@
     if (u.disc === "Word-Smith" && (afx(name) || {}).verb === "Cut" && !x.will && !x.edge) { x.will = u.will || 0; u.will = Math.ceil((u.will || 0) / 2); }
     if (at.edgeFrom) { var ef = (at.edgeFrom === "Guard" ? u.guard : u.halo || 0) - u.edge; x.edge = (x.edge || 0) + (at.edgeMax ? Math.max(0, ef) : ef); }
     if (at.dmg) x.dmg = gv(at.dmg, u);
+    if (at.bonusOnly) x.bonusOnly = 1;
     if (at.flat) x.flat = gv(at.flat, u);
     if (at.fist) { x.breath2 = 1; if (o.t && o.t.guilty) x.ignoreArmor = true; }
     if (at.boons) x.boons = at.boons;
@@ -10910,7 +10915,7 @@
       if (at.unleash && (u.thirst || 0) < 2) continue; // keep the Hunger until it's worth spending
       if (phase === "strike" && at.area === "sweep" && gCost(u, name, t) && foesAtClose(u).length < 2) continue; // Wrecking Ball: a plain Strike does for one foe
       if (at.alsoMax && t && gCost(u, name, t) && !cutOn(u, t, at, []).length) continue; // Through Many: nobody else to cut, so a plain Strike
-      if (phase === "strike" && k === "strike" && !T().struck && u.F - gCost(u, name, t) >= Math.max(1, guardOf(t, u)) && await aiDo(u, ownId(name), t, { wager: at.sprintIn ? lungeBid(u, t, at) : u.F, spendWill: u.will >= 3 })) return true;
+      if (phase === "strike" && k === "strike" && !T().struck && u.F - gCost(u, name, t) >= Math.max(1, guardOf(t, u)) && await aiDo(u, ownId(name), t, { wager: at.sprintIn ? lungeBid(u, t, at) : at.bonusOnly ? foesAtClose(u).reduce(function (n, f) { return Math.max(n, guardOf(f, u)); }, 1) : u.F, spendWill: u.will >= 3 })) return true;
       // a gambit with a Strike in it: when the Flame left still beats Guard and the foe will outlive a plain Strike
       if (phase === "strike" && k === "gambit" && at.then && !T().struck && t.kind !== "mob" && !S(t, "Weakened") && u.F - gCost(u, name, t) >= Math.max(1, guardOf(t, u)) && t.HP + (t.vig || 0) > u.F + u.edge && await aiDo(u, ownId(name), t)) return true;
       if (k === "gambit" && at.anyDir) continue; // Drive the Prey has a turn of its own

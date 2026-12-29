@@ -296,6 +296,7 @@ TUNE = dict(
     grab='hit',                # Grab and Throw: once a turn, a Strike that hits at Close can throw the foe (before: 'gambit', for 3 Flame)
     trample='push',            # Trample: a Rush can push the other foes it reaches one band, which isn't played, and the mastery hurts them (before: 'rush', half the Tier, rounded up, in damage to each; 'action', never played)
     hide='move',               # Rolling Thunder: 2 Armor until its next turn once the Juggernaut has moved two bands (before: 'armor', Iron Hide and a flat 1)
+    wreck_dmg='bonus',         # Wrecking Ball: each foe hit takes only the Juggernaut's damage bonus, so it wagers no more than Guard asks (before: 'half', half a Strike's damage, as areas do)
     wreck_push=True,           # Wrecking Ball pushes every foe it hits one band, two with talent A (before: False, talent A pushed one and wasn't played)
     quake_dmg='half',          # Earthshaker deals half the Tier, rounded up (before: 'tier')
     wreck_cost=4,              # Flame Wrecking Ball costs on top of its wager (before: 3, then 2 and 0 before that)
@@ -3105,6 +3106,8 @@ class Fight(foe_moves.Moves):
                 d += a.bodies // 3
             if a.ftags.get('pen'):
                 armor_ignore = 9
+        if label == 'Wrecking Ball' and TUNE['wreck_dmg'] == 'bonus':
+            split, d = 1, a.Edge + edge
         if split > 1:
             d = max(1, d // split)
         if t.S('Vulnerable'):
@@ -5143,7 +5146,7 @@ class Fight(foe_moves.Moves):
             if len(close) >= 2 and t in close:
                 use(u, 'Wrecking Ball')
                 u.F -= wc
-                w = u.F
+                w = u.F if TUNE['wreck_dmg'] == 'half' else min(u.F, max(1, *(self.guard_vs(u, e) for e in close)))
                 hit = []
                 for i, o in enumerate(close):
                     done = self.strike(u, o, wager=w, label='Wrecking Ball', single=False, area=True, split=2,

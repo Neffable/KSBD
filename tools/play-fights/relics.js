@@ -499,6 +499,12 @@ function tests({ X, mk, diff }) {
   T['Brace'] = async () => { const c = mk({ abil: ['Brace'] }); return !!int(c, 'Brace') && int(c, 'Brace').on === 'pushed'; };
   T['Wrecking Ball'] = async () => { const d = mk({ lo: ['Wrecking Ball'], two: 1, F: 5 }); d.f.guard = d.g.guard = 3; const no = await d.run('Wrecking Ball', { wager: 3 }); const e = mk({ lo: ['Wrecking Ball'], two: 1, F: 7 }); e.g.guard = 6; e.f.guard = 3; e.hit(); const r = await e.run('Wrecking Ball', { wager: 4 }); return !!no && r === '' && e.u.F === 0 && e.f.HP < 200 && e.g.HP === 200 || [no, r, e.u.F, e.f.HP, e.g.HP]; };
   T['Wrecking Ball: pushes everyone it hits'] = async () => { const f = async (tal, miss) => { const c = mk({ lo: ['Wrecking Ball'], two: 1, F: 7, tal: { 'Wrecking Ball': tal } }); c.Z.forEach(z => { z.feats = []; }); c.f.guard = c.g.guard = 3; miss ? c.miss() : c.hit(); const p = c.f.pos; await c.run('Wrecking Ball', { wager: 4 }); return [c.f, c.g].map(x => c.X.dist(x.pos, p)).join('/'); }; const r = [await f([]), await f(["They're pushed two bands instead"]), await f([], 1)].join(); return r === '1/1,2/2,0/0' || r; };
+  T['Wrecking Ball: only the damage bonus, whatever the wager, and the Tier on one foe with the talent'] = async () => {
+    const f = async (tal, wager) => { const c = mk({ lo: ['Wrecking Ball'], two: 1, F: 13, T: 3, tal: { 'Wrecking Ball': tal } }); c.u.edge = 5; c.f.guard = c.g.guard = 3; c.f.armor = 0; c.g.armor = 1; c.hit(); await c.run('Wrecking Ball', { wager }); return [200 - c.f.HP, 200 - c.g.HP].join('/'); };
+    const B = 'Choose one foe hit: it takes extra damage equal to your Tier', c = mk({ lo: ['Wrecking Ball'], two: 1, F: 13 }); c.u.edge = 5; c.f.armor = 1;
+    const w = c.X.wagerChoices(c.u, c.f, 3, 9, { gen: c.X.gatk(c.u, 'Wrecking Ball', c.f) }).map(x => x.lo + '-' + x.hi);
+    const r = [await f([], 3), await f([], 9), await f([B], 9), [...new Set(w)]].join(); return r === '5/4,5/4,8/4,5-5' || r; // the foe's Armor isn't known yet, so the preview leaves it out
+  };
   T['Brace: a foe that moves to Close'] = async () => { const f = async (abil, ready) => { const c = mk({ abil, at: 1, turn: 'foe' }); c.u.intReady = ready; foeTurnNow(c); await c.X.stepUnit(c.f, { to: 0 }, 'move'); return [c.X.band(c.u, c.f), c.u.intReady].join(); }; const r = [await f(['Brace'], true), await f([], true), await f(['Brace'], false)].join(' '); return r === '1,false 0,true 0,false' || r; };
   T['Rolling Thunder: Armor for moving two bands, until your next turn'] = async () => {
     const f = async (tal, n) => { const c = mk({ abil: ['Rolling Thunder'], tal: { 'Rolling Thunder': tal } }), A = () => c.X.armorOf(c.u), r = [A()]; let at = c.u.pos, seen = [at]; for (let i = 0; i < n; i++) { const to = c.Z[at].links.find(z => !seen.includes(z)); await c.X.stepUnit(c.u, { to }, 'move'); at = to; seen.push(to); } r.push(A()); c.G.turn = X.newTurnCtx(c.f, 2); r.push(A()); X.startTurn(c.u); r.push(A()); return r.join(''); };
@@ -515,11 +521,11 @@ function tests({ X, mk, diff }) {
           always: [{ name: 'Iron Hide', text: '+1 Armor. Talents: ' + hide + '.' + (extra ? ' Mastery: ' + extra + '.' : '') }, { name: 'Battering Ram', text: 'You ignore difficult features and break cover by moving through it. Talents: When you break a feature, foes at Close to it take your Tier in damage.' }] } }) });
       K.setup({ party: { 'c:old': 'ai' }, enc: 'bridge', ask: false, speed: 0, tier: 0 });
       const u = K.state().units.find(x => x.key === 'c:old'), t = K.state().units.find(x => x.side === 'foe'), g = u.gp.filter(c => c.src === 'Rolling Thunder').map(c => c.x + (c.n || '') + (c.if || []).join('+')).sort().join('|'), ram = u.gp.find(c => c.x === 'ram') || {};
-      return [X.armorOf(u), g, ram.dmg, ram.push, (X.gatk(u, 'Wrecking Ball', t) || {}).push, /half your Tier/.test(K.heroes['c:old'].halo3)].join();
+      return [X.armorOf(u), g, ram.dmg, ram.push, (X.gatk(u, 'Wrecking Ball', t) || {}).push, (X.gatk(u, 'Wrecking Ball', t) || {}).bonusOnly, /half your Tier/.test(K.heroes['c:old'].halo3)].join();
     };
     try {
       const r = [f("You also can't be pushed or pulled"), f('You also take half damage from hazards and falls', 'The bonus becomes +2 Armor against everything')].join(' ; ');
-      return r === '2,armor2moved2|immune,T,1,2,true ; 2,armor3bands:1,T,1,2,true' || r;
+      return r === '2,armor2moved2|immune,T,1,2,1,true ; 2,armor3bands:1,T,1,2,1,true' || r;
     } finally { if (was === undefined) delete localStorage[R]; else localStorage[R] = was; }
   };
   T['Momentum: Tier in damage, one band'] = async () => { const c = mk({ T: 4, abil: ['Momentum'], tal: { Momentum: ['The bonus is +3 damage instead, or your Tier if that\'s higher', 'Moving one band is enough to trigger it'] } }); const a = sum(c.u, 'edge', 'strike', c.f); c.u.bandsTurn = 1; return a === 0 && sum(c.u, 'edge', 'strike', c.f) === 4; };
