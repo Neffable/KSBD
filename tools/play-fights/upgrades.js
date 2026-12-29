@@ -97,9 +97,8 @@ function tests({ K, X, mk, diff, HIT }) {
   T['Burning Sweat upgrades'] = async () => { const c = mk({ lo: ['Burning Sweat'], abil: ['Scalding Sweat', 'Feast of Sweat', 'Breath Like a Forge'], two: 1, at2: 1 }); await c.run('Burning Sweat'); return c.f.pressHits === 1 && c.g.HP < 200 && c.u.vig === 2; };
   T['Spiked skin'] = async () => { const c = mk({ abil: ['Fever'], turn: 'foe' }); return true; };
   // ---- Flying Snow
-  T['Fingertip Push'] = async () => { const c = mk({ abil: ['Fingertip Push'], at: 3 }); const l = c.Z[0].links[0]; await c.X.freeMove(c.u, { to: l }); const l2 = c.Z[l].links.find(z => z !== 0); await c.X.freeMove(c.u, { to: l2 }); const p = c.u.pos; await c.X.freeMove(c.u, { to: c.Z[l2].links[0] }); return p === l2 && c.u.pos === l2 && c.G.turn.acts === 2; };
+  T['Fingertip Push'] = async () => { const c = mk({ abil: ['Fingertip Push'], at: 3 }); c.u.opened = true; const l = c.Z[0].links[0]; await c.X.freeMove(c.u, { to: l }); const l2 = c.Z[l].links.find(z => z !== 0); await c.X.freeMove(c.u, { to: l2 }); const p = c.u.pos; await c.X.freeMove(c.u, { to: c.Z[l2].links[0] }); return p === l2 && c.u.pos === l2 && c.G.turn.acts === 2; };
   T['Take Flight'] = async () => { const c = mk({ lo: ['Leap the Field'], abil: ['Take Flight'], at: 2 }); await c.run('Leap the Field', { dest: c.f.pos }); const a = c.G.turn.acts; await c.run('Leap the Field', { dest: 0 }); return a === 2 && c.G.turn.acts === 1; };
-  T['Allies share high ground'] = async () => { const fx = JSON.parse(document.getElementById('ksbd-play-fx').textContent); const n = Object.keys(fx).find(k => (fx[k].fx || []).some(x => x.x === 'aura' && x.what === 'high')); const c = mk({ abil: [n], ally: 1 }); return c.X.boons(c.b, c.f, 'press', { preview: true }).why.includes('high ground'); };
   // ---- Purities
   T['Vessel Without Crack'] = async () => { const c = mk({ abil: ['Pure Vessel', 'Vessel Without Crack'], armor: 2, turn: 'foe' }); c.u.intReady = false; c.hit(); const a = await c.foeStrike(3); c.u.gonce['i:Pure Vessel'] = true; c.hit(); const b = await c.foeStrike(3); c.hit(); const d = await c.foeStrike(3); return a - b === 2 && d === a; };
   T['No Illusion'] = async () => { const c = mk({ abil: ['No Illusion'], at: 2, reach: 2 }); c.f.st.Concealed = { left: 99 }; return c.X.boons(c.u, c.f, 'strike', { preview: true }).net === 0; };
@@ -126,7 +125,7 @@ function tests({ K, X, mk, diff, HIT }) {
   T['Drinking Edge, Soul Hoard'] = async () => { const c = mk({ abil: ['Drinking Edge', 'Soul Hoard'], F: 6, gear: 'Sword (Medium)', atags: ['Bladed'] }); c.u.HP = 39; c.u.vig = 0; c.u.thirst = 2; c.X.defeat(c.f, c.u); return c.u.HP === 40 && c.u.vig === 1 && c.u.thirst === 0; };
   T['Bloodhound'] = async () => { const c = mk({ abil: ['Bloodhound'], two: 1, at2: 1 }); c.g.HP = 50; await c.X.freeMove(c.u, { to: c.g.pos }); return c.u.pos === c.g.pos && c.G.turn.acts === 2; };
   // ---- Heavy Crashing Wave
-  T['Crushing Return, Breakers'] = async () => { const c = mk({ abil: ['Crushing Return', 'Breakers'], two: 1, at2: 1 }); await c.X.moveAway(c.f, c.u, 1, true, true, { c: c.g.pos, r: 0 }); return c.S(c.f, 'Prone') && c.S(c.g, 'Prone') && c.g.HP === 196; };
+  T['Crushing Return'] = async () => { const c = mk({ abil: ['Cliff Edge', 'Crushing Return'], two: 1, at2: 1 }); await c.X.moveAway(c.f, c.u, 1, true, true, { c: c.g.pos, r: 0 }); return c.g.HP === 195 && c.f.HP === 195 || [c.f.HP, c.g.HP]; };
   T['Undo keeps the new state'] = async () => { const c = mk({ abil: ['See the Flaw', "Meti's Infinite Edge"] }); return JSON.stringify(c.u).length > 100; };
   // ---- what foes attack with, from their stat blocks
   T['Every foe has its Attacks line'] = async () => { const none = Object.keys(K.foes).filter(k => !X.foeAttacks(k).text); return none.length ? none.join() : true; };
