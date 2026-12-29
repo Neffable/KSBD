@@ -168,7 +168,7 @@ window.KSBDWheel = (function () {
       : { up: tall ? 40 : 30, x: 0.5, y: tall ? 0.42 : 0.6, size: tall ? Math.max(w * 0.98, h * 0.42) : Math.max(w * 0.4, h * 0.62) };
   }
   /* Draws the Wheel on `cv` for as long as it's on the page. o: view "tilt" or "face",
-   * still (one picture, no movement), tipped (when it started to tip over from edge-on to
+   * still (one picture, no movement), side (hold it edge-on), tipped (when it started to tip over from edge-on to
    * its place, which takes OPEN ms; a redraw carries that on). */
   function start(cv, o) {
     var art = fire(cv, o), cx, me; if (art) cv = kept.cv;
@@ -180,11 +180,14 @@ window.KSBDWheel = (function () {
       if (!w || !h) return;
       if (cv.width !== Math.round(w * k) || cv.height !== Math.round(h * k)) { cv.width = Math.round(w * k); cv.height = Math.round(h * k); }
       if (cx) { cx.setTransform(k, 0, 0, k, 0, 0); cx.clearRect(0, 0, w, h); }
-      to = place(o.view, w, h); p = from === null ? 1 : smooth(0, OPEN, now - from); wide = Math.max(w, h);
+      to = place(o.view, w, h); p = o.side ? 0 : from === null ? 1 : smooth(0, OPEN, now - from); wide = Math.max(w, h);
       if (p >= 1) from = null;
-      var at = { up: to.up * p, roll: 82 * (1 - smooth(0, 0.8, p)), x: 0.5, y: mix(0.5, to.y, p), size: mix(wide * 0.5, to.size, p), t: o.still ? 7 : now / 1000 };
+      // the opening is a camera pulling back from the rim and up over the Wheel in one move: turn, roll and distance all follow how far open the Wheel looks, not its angle,
+      // which goes on creeping up long after it looks face on
+      var k1 = Math.sin(p * Math.PI / 2), near = wide * 0.62;
+      var at = { up: to.up * p, roll: 82 * (1 - k1), x: 0.5, y: mix(0.5, to.y, k1), size: near * Math.pow(to.size / near, k1), t: o.still ? 7 : now / 1000 };
       if (cx) return draw(cx, w, h, at);
-      at.size *= k; at.dab = Math.max(1, 1.3 * k); at.edge = 1 - smooth(1, 15, at.up); at.turn = at.t / TURN * TAU; at.t %= 3600; art.draw(at);
+      at.cam = 2 * near / at.size; at.size *= k; at.dab = Math.max(1, 1.3 * k); at.fly = 1 - smooth(0.6, 1, p); at.edge = 1 - smooth(1, 15, at.up); at.turn = at.t / TURN * TAU; at.t %= 3600; art.draw(at);
     }
     function step(now) {
       if (cv.wheelRun !== me) return;
@@ -197,13 +200,13 @@ window.KSBDWheel = (function () {
       requestAnimationFrame(step);
       if (now - last < 30) return; // about 30 frames a second is plenty
       // a device that can't keep up gets a coarser picture, then a still one
-      if (last && now - last < 1000) { slow += now - last; if (++seen === 30) { if (slow / seen > 52) { if (sharp > 0.4) sharp *= 0.75; else if (from === null) o.still = true; } slow = seen = 0; } }
+      if (last && now - last < 1000) { slow += now - last; if (++seen === 30) { if (slow / seen > 52) { if (sharp > 0.4) sharp *= 0.75; else if (from === null && !o.side) o.still = true; } slow = seen = 0; } }
       last = now; frame(now);
     }
     frame(performance.now()); // at once: the menu is redrawn whole at each press, and mustn't blink
     requestAnimationFrame(step);
   }
-  var OPEN = 2600;
+  var OPEN = 3000;
   // The painted Wheel (play-wheel-fire.js) keeps one canvas, moved into each redraw of the menu, since
   // setting it up takes a moment. It's let go a few seconds after the title screen is left.
   var kept = null, noFire = false;

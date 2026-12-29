@@ -31,7 +31,7 @@ window.KSBDWheelFire = (function () {
   var VERT = "attribute vec2 p; varying vec2 q; void main(){ q = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }";
   var HEAD = "#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nvarying vec2 q;\n#define TAU 6.2831853\n#define UNDER .34\n";
 
-  var SCENE = HEAD + "uniform sampler2D noi; uniform vec2 res, mid; uniform float R, up, roll, t, turn, edge, beams;" +
+  var SCENE = HEAD + "uniform sampler2D noi; uniform vec2 res, mid; uniform float R, up, roll, t, turn, edge, beams, cam, fly;" +
     "float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }" +
     // the noise again, without the creases a stretched picture shows
     "vec4 soft(vec2 p){ p = p * 512. - .5; vec2 i = floor(p), f = p - i; return texture2D(noi, (i + f * f * (3. - 2. * f) + .5) / 512.); }" +
@@ -105,19 +105,25 @@ window.KSBDWheelFire = (function () {
     "  ln += smoothstep(.004, .001, abs(r - .02)); x += (texture2D(noi, p * 2.4).b - .5) * .12; lay(o, paint(x - .42 * clamp(ln, 0., 1.)), smoothstep(.125, .118, r)); }" +
     " return o; }" +
     "float stars(vec2 p, float c){ vec2 g = p * c, i = floor(g), f = fract(g) - .5; float z = hash(i); vec2 o = vec2(hash(i + 3.1), hash(i + 7.7)) - .5; float d = length(f - o * .7); return step(.9, z) * smoothstep(.09, 0., d) * (.35 + .65 * hash(i + 1.3)) * (.75 + .25 * sin(t * 1.5 + z * 90.)); }" +
+    // a flat place for each direction, as on the six faces of a box
+    "vec2 sky(vec3 v){ vec3 a = abs(v); return a.y > a.x && a.y > a.z ? v.xz / a.y + 3. : a.z > a.x ? v.xy / a.z + vec2(6., v.z > 0. ? 3. : 9.) : v.zy / a.x + vec2(12., v.x > 0. ? 3. : 9.); }" +
     "vec3 hue(float x){ return x < .3 ? vec3(.12, .8, .7) : x < .48 ? vec3(.2, .75, .85) : x < .62 ? vec3(.85, .2, .75) : x < .74 ? vec3(.5, .28, .95) : x < .86 ? vec3(.8, .85, .25) : vec3(1., .6, .35); }" +
     "vec3 streak(float a, float d, float c, float s){ float g = a / TAU * c, i = floor(g), f = fract(g) - .5, z = hash(vec2(i, s)); float w = .5 * c / TAU / max(d, .05) / R; float l = smoothstep(w * 1.5 + .012, w * .5, abs(f - (hash(vec2(i, s + 4.)) - .5) * .6)); float run = fract(d * .35 - t * (.05 + .1 * z) + z * 7.); return hue(hash(vec2(i, s + 2.))) * l * step(.42, z) * (.12 + .5 * hash(vec2(i, s + 9.)) + 1.1 * smoothstep(.6, .85, run) * smoothstep(1., .9, run)); }" +
-    "void main(){ vec2 s = (gl_FragCoord.xy - vec2(mid.x, res.y - mid.y)) / R, bg = (gl_FragCoord.xy - .5 * res) / res.y; float cr = cos(roll), sr = sin(roll); s = vec2(s.x * cr - s.y * sr, s.x * sr + s.y * cr);" +
+    "void main(){ vec2 s = (gl_FragCoord.xy - vec2(mid.x, res.y - mid.y)) / R; float cr = cos(roll), sr = sin(roll); s = vec2(s.x * cr - s.y * sr, s.x * sr + s.y * cr);" +
+    // the camera: cam away from the Wheel, up from its plane, looking at its middle. The Wheel and the sky stay where they are
+    " float se = sin(up), ce = cos(up); vec3 O = vec3(0., se, ce) * cam, D = normalize(vec3(0., -se, -ce) * cam + vec3(s.x, 0., 0.) + s.y * vec3(0., ce, -se));" +
     // the dark behind it
-    " float n = texture2D(noi, bg * .55 + vec2(t * .0013, 0.)).r, n2 = texture2D(noi, bg * 1.3 - vec2(0., t * .002)).g, d = length(s);" +
-    " vec3 c = vec3(.012, .009, .011) + vec3(.075, .022, .01) * n * n2 * exp(-d * .5) + vec3(.004, .03, .032) * pow(1. - n, 2.) * n2;" +
-    " c += vec3(.8, .72, .6) * stars(bg + 3., 26.) * .3 * (1. - edge);" +
+    " vec3 v = D * D; float n = dot(v, vec3(texture2D(noi, D.zy * .9).r, texture2D(noi, D.xz * .9 + t * .0013).r, texture2D(noi, D.xy * .9 + .4).r)), n2 = dot(v, vec3(texture2D(noi, D.zy * 2.1).g, texture2D(noi, D.xz * 2.1 - t * .002).g, texture2D(noi, D.xy * 2.1 + .4).g)), d = length(s);" +
+    " vec3 c = vec3(.012, .009, .011) + vec3(.075, .022, .01) * n * n2 * exp(-d * .5) + vec3(.004, .03, .032) * pow(1. - n, 2.) * n2 * (1. + 3. * fly) + vec3(.1, .012, .05) * smoothstep(.5, .9, n) * n2 * fly;" +
+    " c += vec3(.8, .72, .6) * stars(sky(D), 44.) * (.3 + 1.3 * fly) * (1. - edge * .6);" +
+    // and some nearer sparks, on a great ball around the Wheel, that slide past the stars as the camera moves
+    " if (fly > 0.) { float od = dot(O, D); vec3 b = O + D * (sqrt(max(od * od - dot(O, O) + 30., 0.)) - od); c += vec3(1., .5, .2) * stars(sky(b) + 7., 13.) * 1.5 * fly; }" +
     // light thrown out of it, in the colours of its worlds
     " vec2 l = vec2(s.x - clamp(s.x, -1., 1.) * .62 * edge, s.y); float la = atan(l.y, l.x), ld = length(l);" +
     " c += (streak(la, ld, 190., 1.) + streak(la + .3, ld, 330., 2.) * .8 + streak(la + 1.1, ld, 80., 3.)) * beams * smoothstep(.04, .5, ld);" +
     " if (edge > 0.) { c += edge * vec3(.003, .055, .055) * (texture2D(noi, s * .22 + 3.).r * exp(-pow(abs(d - 1.1), 2.) * 1.5)) * 1.6; }" +
     // the Wheel
-    " float body = 1. - edge; if (body > 0.) { float se = sin(up), ce = cos(up); vec3 O = vec3(0., se, ce) * 2.8, D = normalize(vec3(0., -se, -ce) * 2.8 + vec3(s.x, 0., 0.) + s.y * vec3(0., ce, -se)); float dy = min(D.y, -.02);" +
+    " float body = 1. - edge; if (body > 0.) { float dy = min(D.y, -.02);" +
     "  vec2 P = (O + D * (-O.y / dy)).xz; float deep = smoothstep(1.57, 1.2, up); vec4 w = wheel(P, normalize(mix(vec3(0., -1., 0.), vec3(D.x, dy, D.z), deep)), deep, smoothstep(-.5, 1.1, s.y)); w.rgb += vec3(.5, .3, .1) * .55 * exp(-length(P) * 6.);" +
     // the Flame in the middle, a pillar when it's seen from the side
     "  float hy = s.y / max(ce, .05); if (s.y > 0.) { float bw = .035 + hy * .1, bx = s.x / bw, bn = texture2D(noi, vec2(bx * .22, hy * .25 - t * .16)).b; w.rgb += .6 * ce * exp(-bx * bx) * (.2 + bn) * mix(vec3(1.3, 1.1, .8), vec3(.85, .2, .08), smoothstep(0., .5, hy)) * exp(-hy * .9); }" +
@@ -183,7 +189,7 @@ window.KSBDWheelFire = (function () {
           [pic, dab, s1, s2, w1, w2].forEach(drop); var a = Math.max(8, W >> 2), b = Math.max(8, H >> 2), c = Math.max(4, W >> 4), d = Math.max(4, H >> 4);
           pic = target(W, H); dab = target(W, H); s1 = target(a, b); s2 = target(a, b); w1 = target(c, d); w2 = target(c, d);
         }
-        pass(scene, pic, { noi: noi, res: [W, H], mid: [o.x * W, o.y * H], R: o.size, up: o.up * Math.PI / 180, roll: o.roll * Math.PI / 180, t: o.t, turn: o.turn, edge: o.edge, beams: 0.012 + 0.5 * o.edge });
+        pass(scene, pic, { noi: noi, res: [W, H], mid: [o.x * W, o.y * H], R: o.size, up: o.up * Math.PI / 180, roll: o.roll * Math.PI / 180, t: o.t, turn: o.turn, edge: o.edge, cam: o.cam, fly: o.fly, beams: 0.012 + 0.5 * o.edge });
         pass(brush, dab, { pic: pic, px: [o.dab / W, o.dab / H] });
         pass(glow, s1, { pic: dab, dir: [1.2 / s1.w, 0], cut: 0.3 }); pass(glow, s2, { pic: s1, dir: [0, 1.2 / s1.h], cut: 0 });
         pass(glow, w1, { pic: s2, dir: [1.3 / w1.w, 0], cut: 0 }); pass(glow, w2, { pic: w1, dir: [0, 1.3 / w1.h], cut: 0 });
