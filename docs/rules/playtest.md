@@ -857,7 +857,7 @@ The script leaves out the capstone, hazards, high ground beyond *High Ground Alw
 
 ## The furnace
 
-In December 2026 [Demon Flips the Cart](styles/demon-flips-the-cart.md#the-furnace) was rebuilt around food. Hunger used to be a bonus: 1 Flame a round for 1 HP, and one node took the HP cost away. Now you light a fire that gives +2 damage at once and burns 1 Fuel a turn. When the Fuel runs out, it burns the fighter. (In between, for a short while, the damage climbed round by round.)
+In December 2026 [Demon Flips the Cart](styles/demon-flips-the-cart.md#the-furnace) was rebuilt around food. Hunger used to be a bonus: 1 Flame a round for 1 HP, and one node took the HP cost away. Now you light a fire that gives +2 damage at once and burns 1 Fuel a turn. When the Fuel runs out, it burns the fighter. (In between, for a short while, the damage climbed round by round.) These numbers are from before the tree was [tidied up](#demon-flips-the-cart-tidied-up), when the fire gave +2 damage. It gives +3 now.
 
 **How the script plays it.** One fighter of the style joins three others, as in [One of each style](#one-of-each-style), 2,500 fights for each number, so chance moves one by about 1 point. Everyone lights the fire on their first turn and leaves it lit. *Fed* starts with 4 Fuel and three meals. It eats when it has an action to spare, takes the free meal of *Eat Like Three*, and gives up its Press to eat when the fire is about to kill it. *No money for food* is the same fighter with 1 Fuel and no meals. *Starving* has the Last Meal branch and eats nothing on purpose (from Tier II, when *Empty Belly* opens). In *long* fights everyone has twice the HP.
 
@@ -899,9 +899,33 @@ Nobody comes out ahead by more than chance. (At Tier I Pilgrim Fist gains about 
 
 The script has no bands, so throwing people about isn't in these numbers, and neither are *Dead Men and Horses*, *Share the Table*, *Last Meal* itself or the capstone. It also doesn't burn your friends when you combust, and nobody in it puts the fire out.
 
-**First things to change** if it's too strong at your table: let the fire burn 2 Fuel a turn from Tier III (about 1 or 2 points), then lower the Form to +1 damage (about 3 points). If it's too weak at Tiers I and II, give it +3 damage there (about 4 points at Tier I).
+**First things to change** if it's too strong at your table: let the fire burn 2 Fuel a turn from Tier III (about 1 or 2 points), then lower the Form to +1 damage (about 3 points). It was too weak at Tiers I and II, so it gives +3 damage now, at every Tier.
 
 `python3 tools/combat-sim/builds.py demons` prints the first table, and `demons carried` the short fights of the second.
+
+## Demon Flips the Cart, tidied up
+
+[Demon Flips the Cart](styles.md#demon-flips-the-cart) kept its fire and its Fuel, and got rules of its own for the rest: the strength comes all at once, Fuel is the only thing to count, everything is something to throw, you're big and in the way, the hunger is never free, and burning up is a way to win. The fire now gives +3 damage instead of +2. Thirteen nodes and all three keystones changed. Most of them used to be small bonuses that any style could have had.
+
+One fighter of the style, played up one branch, in fights with bands, pushes and foes that use their moves: how many more fights in 100 are won than with a fighter who has no style. Before / after, 2,560 fights a cell. Differences of 2 points are mostly luck.
+
+| Tier | Party: Lift the Cart | Party: Hold the Bridge | Party: Last Meal | Alone: Lift the Cart | Alone: Hold the Bridge | Alone: Last Meal |
+| --- | --- | --- | --- | --- | --- | --- |
+| I | 3 / 4 | 4 / 4 | 2 / 4 | 10 / 13 | 10 / 13 | 8 / 13 |
+| II | 2 / 6 | 4 / 4 | 8 / 8 | 11 / 13 | 13 / 15 | 12 / 15 |
+| III | 8 / 8 | 5 / 7 | 5 / 7 | 19 / 19 | 15 / 17 | 12 / 13 |
+| IV | 10 / 9 | 8 / 10 | 5 / 13 | 17 / 17 | 15 / 22 | 5 / 14 |
+| V | 10 / 11 | 7 / 13 | 6 / 11 | 13 / 13 | 11 / 16 | 3 / 6 |
+
+- **The low Tiers are better,** mostly alone. At +4 damage the fire would add only about half a point more in a party.
+- **The Last Meal branch gained the most,** because its keystone buys a turn nothing can hurt you in.
+- ***Ox in the Arms* swings the foe you hit.** A version that needed a foe already held added nothing.
+- ***Shoulder It* takes your Tier off a hit.** Twice your Tier was too strong for someone fighting alone.
+- **Some changes are for the feel of it.** *Immovable Bulk* made no difference that could be measured, and *Dead Men and Horses* and *Steaming Body* are worth about 1 point each.
+- **The stronger fire is still safe to carry into other Forms.** Ten other fist styles were tried with it. At Tiers III and V they came out level or behind. At Tier I Pankrash gained about 6 points.
+- **Not played by the script:** *Shut the Damper*, *Steam Cloud*, the explosion you choose with *Last Meal*, *Embers Remain*, cover on the map and the capstone. It also lets the Press land in *Immovable Bulk*.
+
+`python3 tools/combat-sim/demon.py 2560 old:lift new:lift` runs one branch (also `hold` and `last`; add `modes=party` or `modes=solo`). The older `builds.py demons` plays the new tree too, but has no bands, so it misses most of it. `DEMON=old` gives the tree from before.
 
 ## The lent skin
 
@@ -3387,7 +3411,6 @@ How many fights in 100 are won, before / after. Each row is a fighter who follow
 - **Not played by the script:** Immobile, Sealed, Disarmed, pushes, movement, hazards, reach, *Poem of Steel* and the capstone. It counts half the foes as at Close.
 
 `python3 tools/combat-sim/sword_souls.py` runs both tables. It lets anyone Declare, as the Sword Law test does.
-
 
 ## Still to test
 

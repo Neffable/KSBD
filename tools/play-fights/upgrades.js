@@ -84,7 +84,7 @@ function tests({ K, X, mk, diff, HIT }) {
   // ---- Head of John
   T['Brow Like a Wall'] = async () => { const i = mk({ abil: ['Take It on the Brow', 'Brow Like a Wall', 'Seen It Coming'] }).u.gints.find(x => x.src === 'Take It on the Brow'); return i.who === 'any' && i.do.some(e => e.e === 'curseNext'); };
   // ---- Demon Flips the Cart
-  T['Man Into Men'] = async () => { const c = mk({ lo: ['Hurl a Man'], abil: ['Man Into Men'], F: 9 }); return c.X.gatk(c.u, 'Hurl a Man').crash === 'E'; };
+  T['Man Into Men'] = async () => { const c = mk({ lo: ['Hurl a Man'], abil: ['Man Into Men'], F: 9 }); return c.u.gp.some(x => x.x === 'pushCrash' && x.n === 'bonus'); };
   T['Burning Sweat upgrades'] = async () => { const c = mk({ lo: ['Burning Sweat'], abil: ['Scalding Sweat', 'Feast of Sweat', 'Breath Like a Forge'], two: 1, at2: 1 }); await c.run('Burning Sweat'); return c.f.pressHits === 1 && c.g.HP < 200 && c.u.vig === 2; };
   T['Spiked skin'] = async () => { const c = mk({ abil: ['Fever'], turn: 'foe' }); return true; };
   // ---- Flying Snow
