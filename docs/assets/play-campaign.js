@@ -426,7 +426,9 @@ window.KSBDCampaigns = function (api) {
   }
 
   // ------------------------------------------------------------ the scene, on the setup screen
-  function paras(t) { return t.split(/\n+/).filter(function (x) { return x.trim(); }).map(function (x) { return "<p>" + esc(x) + "</p>"; }).join(""); }
+  // a line that is all somebody's words is a speech bubble (play-speech.js, in the app)
+  var SPEECH = api.APP && window.KSBDSpeech;
+  function paras(t) { return t.split(/\n+/).filter(function (x) { return x.trim(); }).map(function (x) { return SPEECH && SPEECH.line(x) || "<p>" + esc(x) + "</p>"; }).join(""); }
   function btn(attrs, text, cls) { return '<button type="button" class="kp-btn kp-sm' + (cls ? " " + cls : "") + '" ' + attrs + ">" + text + "</button>"; }
   function place(r) { return r.i < r.scenes.length ? "Scene " + (r.i + 1) + " of " + r.scenes.length : "The end"; }
   function canFight() { return team().some(function (k) { return ((UI.setup.wounds || {})[k] || 0) < 4; }); }
@@ -704,7 +706,7 @@ window.KSBDCampaigns = function (api) {
     if (s.t === "chapter") f = '<p class="kp-hint">A title card that starts a new session, so everyone can take a Scar again.</p>';
     if (s.t === "grow") f = '<label class="kp-chk"><input type="checkbox" data-kpc="climb"' + (s.tier ? " checked" : "") + '> Everyone climbs a Tier</label><label>XP for each hero <input type="number" inputmode="numeric" min="0" max="99" data-kpc="xp" value="' + s.xp + '"></label><p class="kp-hint">Quick-start heroes climb by themselves, as far as Tier III. Players raise their own characters in the character creator.</p>';
     return '<div class="kpc-body"><label>Title <input type="text" maxlength="80" data-kpc="title" placeholder="' + esc(label(Object.assign({}, s, { title: "" }))) + '" value="' + esc(s.title) + '"></label>' + f +
-      "<label>" + (s.t === "fight" ? "What happens before it" : "Text") + ' <textarea rows="5" maxlength="' + MAXTEXT + '" data-kpc="text">' + esc(s.text) + "</textarea></label>" + more +
+      "<label>" + (s.t === "fight" ? "What happens before it" : "Text") + ' <textarea rows="5" maxlength="' + MAXTEXT + '" data-kpc="text">' + esc(s.text) + "</textarea></label>" + (SPEECH ? '<p class="kp-hint">To give somebody a speech bubble, put what they say on its own line, like this: The guard: "The gate is shut."</p>' : "") + more +
       (s.t === "check" || s.t === "story" && s.ways.length ? "" : "<label>" + (s.t === "fight" ? "If they win, it leads to " : s.t === "dungeon" ? "If they leave some other way, or skip it, it leads to " : "Then it leads to ") + toHtml("to", s.to) + "</label>") +
       '<label>Game master\'s notes, which players don\'t see <textarea rows="3" maxlength="' + MAXTEXT + '" data-kpc="gm">' + esc(s.gm) + "</textarea></label>" + cardFields(s, "scene") + "</div>";
   }

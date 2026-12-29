@@ -1,3 +1,6 @@
+shantell-500.woff2, shantell-700.woff2, shantell-700-italic.woff2
+Copyright 2022 The Shantell Sans Project Authors (https://github.com/arrowtype/shantell-sans)
+
 play-title.js (letter shapes from Anton)
 Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont.git)
 
