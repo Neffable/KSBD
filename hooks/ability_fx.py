@@ -269,11 +269,11 @@ TRIG_ON = {"drop", "missed", "hit", "hurt", "strikeHit", "pressHit", "clashWin",
 TRIG_WHAT = {"flame", "halo", "haloTo", "vig", "hp", "drain", "hurtSrc", "stSrc", "guardSrc", "clear", "allyFlame", "keep",
              "keepHalf", "keepAll", "burnClose", "nextStrikeDamage", "nextStrikeEdge", "move", "nextVs", "curseSrc",
              "curseFoes", "drainNear", "teamFlame", "hatredAll", "conceal", "markFoe", "nameFoe", "extraAct",
-             "clearSt", "ask", "theirFlame", "nextBoon", "strikeUp",
+             "clearSt", "ask", "theirFlame", "nextBoon", "strikeUp", "pushSrc",
              "wise", "points", "readFoe", "sheathe", "doom", "def", "freeRush", "store", "perch", "bell", "orbit", "unhide", "sate", "starve", "song", "drift", "hide", "bite", "hurtNear", "passVertigo"}
 GIVE = {"nextBoon", "vig", "def", "flame", "hp", "act", "clear", "rescue", "halo", "clearSt", "press", "strike", "swap", "conceal", "half", "armor", "zero", "fetch", "skin"}
 SELF = {"act", "clear", "steady", "ward", "onestone", "flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt", "gate", "sheathe", "stepCut", "bloom",
-        "plant", "beg", "contempt", "undying", "cursed", "vanish", "sink", "feed", "mount", "remount", "hide", "burn", "nextHit", "nextDmg", "strikeBoon", "wound"}
+        "plant", "beg", "calm", "contempt", "undying", "cursed", "vanish", "sink", "feed", "mount", "remount", "hide", "burn", "nextHit", "nextDmg", "strikeBoon", "wound"}
 ATK_OK = {"weight", "fist", "flat", "halo6", "take", "kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boons", "hit", "pierce", "ignGuard", "ignScale", "ignCover",
           "reach", "push", "mult", "wagerMult", "adv", "noClash", "auto", "steal", "st", "edgeFrom", "declared", "guardDrop", "turnDmg",
           "after", "area", "half", "mainFull", "sunder", "hatred", "drain", "gain", "noInt", "move", "slay",
@@ -1123,10 +1123,12 @@ LINKS = [
      P("dmg", n=2, on="strike", **iff("bigger", "form:Aligned Meridians"))),
     (r"In Aligned Meridians, they reach one band further than your Strikes", NOTE),  # airReach in play.js
     (r"If Ovis' Palm pushes the target into a hazard or another foe, both take damage equal to your damage bonus", rider("Ovis' Palm", crash="E")),
-    (r"After Ovis' Palm, you may move one band toward the target for free", rider("Ovis' Palm", after="move")),
+    (r"After Ovis' Palm, you can move one band any way you like, for free, ignoring Withdraw", rider("Ovis' Palm", after="move")),
     (r"Little-Finger Parry works on a roll of 3-6", irider("Little-Finger Parry", set={"chance": 3})),
     (r"Little-Finger Parry can protect an ally at Close instead of you", irider("Little-Finger Parry", set={"who": "any", "r": 0})),
-    (r"A foe at Close that misses you also loses 1 Guard, as if you'd hit it with a Press", P("trig", on="missed", what="guardSrc", n=1, **iff("close"))),
+    (r"When a foe at Close misses you, push it one band away", P("trig", on="missed", what="pushSrc", n=1, **iff("close"))),
+    (r"The foe Knees and Jabs pushes also takes 2 damage", P("trig", on="missed", what="hurtSrc", n=2, **iff("close"))),
+    (r"Made for Monsters adds your Tier in damage instead of 2", P("dmg", n="T-2", on="strike", **iff("bigger", "form:Aligned Meridians"))),
     # Krayu Mat and Aguray Mat
     (r"Resplendent Soul also counts against the dead and anything raised or bound by the Art", tag("divineDead")),
     (r"Strikes that Resplendent Soul makes divine also deal \+Tier damage", tag("divineDeep")),
@@ -1316,7 +1318,7 @@ CODED = {
     "Driving Force", "By the Ankle", "Wave Off the Mountain",
     # Empty Palms
     "Aligned Meridians", "No Wasted Palm", "A Palm for Everyone", "Every Palm Lands", "Too Many to Count", "Empty Palm Vanquishes the Wicked",
-    "It Looked Like Nothing", "The Great Palm", "Handprint in the Street", "The First Palm",
+    "It Looked Like Nothing", "No Sky for the Wicked", "Restraint", "The Great Palm", "Handprint in the Street", "The First Palm",
 }
 
 
