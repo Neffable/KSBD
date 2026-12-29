@@ -543,25 +543,24 @@ The oldest martial art in existence. An angel is a flame wearing a suit of armou
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **First Feather** | Upgrade of *Resplendent Soul* | Form | Once a fight, you can show your Wings without spending an action, and move one band for free as you do, ignoring Withdraw. |
-| I | **Descend Like Judgment** | Passive | Form | While your Wings show, your first attack each turn after you move a band gets +1 boon. |
-| I | **Eyes in the Wings** | Passive | Form | While your Wings show, your attacks ignore cover. |
-| I | **Law in the Bones** | Passive | Form | You know when someone in sight breaks a vow, and your first attack against an oathbreaker gets +1 boon. |
-| II | **Long Feathers** | Upgrade of *Resplendent Soul* | First Feather | While your Wings show, your Presses reach Short too. |
+| I | **Descend Like Judgment** | Passive | Form | While your Wings show, your first Strike each turn after you move a band gets +1 to hit and +1 damage for each stage showing. |
+| I | **Eyes in the Wings** | Passive | Form | While your Wings show, your attacks ignore cover. Once your Burning Crown shows, foes can't be Concealed from you. |
+| I | **Law in the Bones** | Passive | Form | You know when someone in sight breaks a vow, and you can't be ambushed. At the start of each fight, name one foe as an oathbreaker: your first Strike against it each turn gets +1 boon. |
+| II | **Long Feathers** | Upgrade of *Resplendent Soul* | First Feather | While your Wings show, your Presses reach Short too. In your Whole Form, your Presses and Strikes reach Medium. |
 | II | **One Down, Next** | Passive | Descend Like Judgment | Once a turn, when you drop a foe, Rush another foe for free. |
-| II | **Doom Is Near** | Passive | Law in the Bones or Eyes in the Wings | You can't be ambushed, and at the start of a fight you know if a devil is hiding nearby. |
-| II | **Kick From Above** | Passive | First Feather + Light Toes ([Leisure Kicks](#leisure-kicks)) | While your Wings show, your first Press each fight gives 1 more Flame. |
-| III | **Wind Off the Wings** | Active · Action | Long Feathers | Push every foe at Close one band. |
-| III | **Nothing to Hold** | Passive | Long Feathers or One Down, Next | While your Wings show, you can't be pushed or made Immobile. |
-| III | **Carried Out of It** | Active · Action | One Down, Next or Doom Is Near | An ally within Short comes to Close to you and clears one status. |
+| II | **Kick From Above** | Passive | First Feather + Light Toes ([Leisure Kicks](#leisure-kicks)) | While your Wings show, your first Press each turn against a foe below you takes 1 more Guard. |
+| III | **Wind Off the Wings** | Active · Action | Long Feathers | Push every foe at Close one band for each stage showing. |
+| III | **Nothing to Hold** | Passive | Long Feathers or One Down, Next | While your Wings show, you can't be made Immobile. Once your Burning Crown shows, you can't be knocked Prone either. |
+| III | **Carried Out of It** | Active · Action | One Down, Next or Eyes in the Wings or Law in the Bones | Fly up to one band for each stage showing and clear one status from yourself. You can bring an ally at Close, who clears one too. |
 | IV | **Six Wings** | Active · Strike | Wind Off the Wings or Nothing to Hold | Once a fight, a Strike in a Wave out to Medium that deals full damage to every foe in it. |
-| IV | **Nowhere Is Far** | Upgrade of *Six Wings* | Six Wings | Six Wings also knocks every foe it hits Prone. |
+| IV | **Nowhere Is Far** | Upgrade of *Six Wings* | Six Wings | Six Wings also pushes every foe it hits one band for each stage showing. |
 
 **Branch: Twin Soul** (killing what's bigger than you). Keystone **Ten Thousand Places** adds to the Form: while your Whole Form shows, your Strikes are divine against everything.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Primal Movement** | Passive | Form | +1 damage against foes bigger than you or of a higher Tier. |
-| I | **Holy Fire Hands** | Upgrade of *Resplendent Soul* | Form | Resplendent Soul also counts against the dead and anything raised or bound by the Art. |
+| I | **Holy Fire Hands** | Upgrade of *Resplendent Soul* | Form | Resplendent Soul also counts against the dead and anything raised or bound by the Art, and against anything bigger than you or of a higher Tier. |
 | I | **Old Shell** | Passive | Form | Start each fight with vigor equal to half your Tier (rounded up). |
 | II | **Twin Soul Form** | Active · Strike | Primal Movement | Body and soul strike at once: a Strike that rolls twice and keeps the better. |
 | II | **Older Than Gods** | Upgrade of *Primal Movement* | Primal Movement | Primal Movement's bonus also counts against every Legend, whatever its size or Tier. |
@@ -579,18 +578,18 @@ The oldest martial art in existence. An angel is a flame wearing a suit of armou
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Petal Shield** | Active · Action | Form | You and allies at Close gain vigor equal to your Tier. |
-| I | **Soul for Tinder** | Passive | Form | Once a turn, when your Strike hits, you can burn your soul for your Tier + 1 to deal +3 damage per Tier. |
-| I | **Falling Petals** | Passive | Form | When an ally at Close is hit, you can move to Close with the attacker as your free move on your next turn, even if you've used it. |
-| II | **Second Petal** | Upgrade of *Petal Shield* | Petal Shield | Petal Shield reaches allies at Short. |
+| I | **Soul for Tinder** | Active · Free | Form | Once a turn, when your Strike hits, you can burn your soul for your Tier + 1 to deal +3 damage per Tier. |
+| I | **Falling Petals** | Passive | Form | Once a round, when a foe within Short damages you or an ally at Close, it takes holy fire equal to half your Tier (round up), ignoring Armor. |
+| II | **Second Petal** | Upgrade of *Petal Shield* | Petal Shield | Petal Shield reaches allies at Short, and gives half your Tier more vigor (round up). |
 | II | **Pyre** | Active · Action | Soul for Tinder | Burn your soul for your Tier + 3: every foe within Short takes damage equal to your Tier x 2, ignoring Armor. |
-| II | **Stiff Sadness** | Passive | Petal Shield or Falling Petals | When an ally at Close is defeated, gain 3 Flame and 2 Halo. |
-| II | **Light Before the Dark** | Interrupt | Petal Shield or Falling Petals | Once a round, when a devil or a thing of black flame attacks an ally at Close, clash it for them. |
+| II | **Stiff Sadness** | Passive | Petal Shield or Falling Petals | Once a fight, when an ally at Close is defeated or you're first bloodied, the next time you burn your soul costs nothing. |
+| II | **Light Before the Dark** | Interrupt | Petal Shield or Falling Petals | Once a round, when a foe hits you or an ally at Close, burn your soul for your Tier to halve the damage. |
 | III | **Burn Brighter** | Upgrade of *Pyre* | Pyre | Pyre reaches foes at Medium. |
 | III | **What's Left Burns Hotter** | Passive | Pyre | While a quarter or more of your maximum HP is burned away, your Strikes get +2 damage. |
 | III | **Grief Becomes Fire** | Passive | Stiff Sadness + Primal Movement | After Stiff Sadness triggers, your next Strike this fight counts as Declared, and a miss loses only 1 Flame. |
-| III | **Pinned Blossom** | Passive | Petal Shield + Pankration Hold ([Pankrash Circle Fighting](#pankrash-circle-fighting)) | Foes you've made Immobile take a curse on attacks against your allies. |
+| III | **Pinned Blossom** | Passive | Petal Shield + Pankration Hold ([Pankrash Circle Fighting](#pankrash-circle-fighting)) | Foes you've made Immobile take a curse on attacks against you and your allies. |
 | IV | **The Holy Plum Blossom** | Active · Action | Burn Brighter or What's Left Burns Hotter or Grief Becomes Fire | Once a fight, burn your soul for three times your Tier: a great wall of holy fire opens like a flower around everyone at Short or closer. Every foe inside takes damage equal to your Tier x 2, ignoring Armor. Until the start of your next turn, you and your allies in it take no damage, and foes can't move into it. |
-| IV | **Blinding Bloom** | Upgrade of *The Holy Plum Blossom* | The Holy Plum Blossom | Foes inside the flower when it opens are Blinded. |
+| IV | **The Flower Closes** | Upgrade of *The Holy Plum Blossom* | The Holy Plum Blossom | When the flower closes at the start of your next turn, every foe within Short burns again for your Tier, ignoring Armor. |
 
 **Capstone (Tier V, two keystones):** **The Ancient Form** · Free: for a moment you are what angels were when they fought lesser gods. Once a fight, on your turn, show your Whole Form at once. Until the end of your next turn it costs you no Defense, your soul strikes every foe within Short instead of one, and your Strikes deal double damage to devils, Legends and anything bigger than you or of a higher Tier. You take a Law Nature scene afterwards: you must enforce the Old Law on the nearest offender.
 

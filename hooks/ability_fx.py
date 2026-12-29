@@ -315,7 +315,7 @@ COND_OK = {"declared", "tMocked", "bloodied", "tBloodied", "higher", "lower", "m
            "word", "stepped", "armored", "tQuarry", "tPet", "petStrike", "tOwes", "@me", "atPost", "tTaught", "round", "always", "movedNow", "tStruck<2", "bleeding",
            "mySt", "tWise", "tRead", "aFirst", "tAtkAlly", "voice", "walls", "fromHigh", "noAtkLast", "hurt", "knows", "mateClose", "staff", "iron", "blade", "vert", "spun", "aimed", "speed", "rode2", "mounted",
            "hunt", "huntFar", "huntGuilty", "takeable", "adrift", "crash", "drift", "beast", "claws", "winded", "hitBlood", "hideLow", "hideUp", "tBitten", "savage", "focused", "breath", "tSundered",
-           "shown", "burnt", "isPress", "moreFlame", "depth", "lit", "fuel", "noFuel", "threw", "clarity", "eye",
+           "shown", "tUnder", "burnt", "isPress", "moreFlame", "depth", "lit", "fuel", "noFuel", "threw", "clarity", "eye",
            "fresh", "mateAt", "tFlame", "clan", "foeNew", "packOn"}  # The Shadow Arts: a trick nobody here has seen, a foe your partner is on too
 
 
@@ -1144,12 +1144,12 @@ LINKS = [
     (r"The foe Knees and Jabs pushes also takes 2 damage", P("trig", on="missed", what="hurtSrc", n=2, **iff("close"))),
     (r"Made for Monsters adds your Tier in damage instead of 2", P("dmg", n="T-2", on="strike", **iff("bigger", "form:Aligned Meridians"))),
     # Krayu Mat and Aguray Mat
-    (r"Resplendent Soul also counts against the dead and anything raised or bound by the Art", tag("divineDead")),
+    (r"Resplendent Soul also counts against the dead and anything raised or bound by the Art, and against anything bigger than you or of a higher Tier", tag("divineDead")),
     (r"Strikes that Resplendent Soul makes divine also deal \+Tier damage", tag("divineDeep")),
     (r"Primal Movement's bonus also counts against every Legend, whatever its size or Tier", P("edge", n=1, on="strike", **iff("legend", "!higher"))),
     (r"If both rolls of Twin Soul Form would hit, add your Tier to the damage", rider("Twin Soul Form", bothDmg="T")),
-    (r"Foes inside the flower when it opens are Blinded", frider("The Holy Plum Blossom", add=[dict(x="foes", r=1, st=["Blinded"])])),
-    (r"Six Wings also knocks every foe it hits Prone", rider("Six Wings", st=["Prone"])),
+    (r"When the flower closes at the start of your next turn, every foe within Short burns again for your Tier, ignoring Armor", tag("bloomShuts")),
+    (r"Six Wings also pushes every foe it hits one band for each stage showing", rider("Six Wings", push="shown")),
     (r"Pyre reaches foes at Medium", frider("Pyre", on="foes", set={"r": 2})),
     (r"After Stiff Sadness triggers, your next Strike this fight counts as Declared, and a miss loses only 1 Flame", tag("griefFire")),
     # Twenty Five Purities / Pattram and others
@@ -1305,8 +1305,8 @@ LINKS = [
 CODED = {
     "Clean Line",
     "No Form at All",
-    "Two Steps", "Second Petal", "Shell of Ages", "Divide the Many",
-    "Dedicated to Foolishness", "All or Nothing", "Bear Hug", "Ringside Crowd", "Stiff Sadness", "Still Mind", "Antidote Habit",
+    "Two Steps", "Shell of Ages", "Divide the Many",
+    "Dedicated to Foolishness", "All or Nothing", "Bear Hug", "Ringside Crowd", "Still Mind", "Antidote Habit",
     "Deep Well", "Read the Line", "Swarm", "Resplendent Soul", "The Circle", "First Cut", "Pankration Hold", "Lizard Skin", "Only Shadows", "Borrowed Face",
     "Make an Example", "Get Him!", "Rally", "Draw and Cut",
     # Pankrash Circle Fighting

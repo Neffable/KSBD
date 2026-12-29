@@ -90,6 +90,10 @@ const srv = http.createServer((q, s) => {
   A.deepEqual(old.nodes, { [FHS]: kept }); A.equal(old.form, '');
   old = await oldSave({ [FIVE]: ['root', 'Answer in Wood'], [FHS]: full, 'Sword Law': ['root'] }, 'Sword Law'); // one companion art each
   A.deepEqual(old.nodes, { [FIVE]: ['root', 'Answer in Wood'], 'Sword Law': ['root'] });
+  // Krayu Mat tidied up (29 December 2026): Doom Is Near is part of Law in the Bones, Blinding Bloom has a new name, and what Doom Is Near opened stays open
+  const KM = 'Krayu Mat and Aguray Mat';
+  old = await oldSave({ [KM]: ['root', 'Law in the Bones', 'Doom Is Near', 'Carried Out of It', 'Soul for Tinder'] }, KM);
+  A.deepEqual(old.nodes[KM], ['root', 'Law in the Bones', 'Carried Out of It', 'Soul for Tinder']);
   // Leisure Kicks tidied up (29 December 2026): two nodes have new names, two gambits became passives, and Sweep needs a kicking node now
   const LK = 'Leisure Kicks';
   old = await oldSave({ [LK]: ['root', 'Flicker Kick', 'Flicker Again', 'Is That All?', 'Hands in Sleeves', 'They All Saw That', 'Perhaps You Were Worthy', 'Sweep', 'Mock the Fallen', 'Laugh at Them', 'Shame'] }, LK, ['t:' + LK + ':Is That All?', 't:' + LK + ':Shame', 't:' + LK + ':Sweep']);
