@@ -165,6 +165,8 @@ def _relink(text, body):
 def _box(style, node):
     """The attack tag an ability needs, for the corner of its card ("" for none)."""
     tag = _weapons.get((style, node))
+    if tag == "Blunt":  # it asks for nothing
+        return '<span class="kx-need" title="An Unarmed blow with no edge: never Bladed">Blunt</span>'
     return f'<span class="kx-need" title="Needs this kind of attack"><span class="kx-sr">Needs: </span>{tag}</span>' if tag else ""
 
 
@@ -173,7 +175,7 @@ def _cards(table, keystone, style):
     for tier, name, kind, needs, effect in _rows(table):
         key = _plain(name) == keystone
         box = _box(style, _plain(name))
-        kind = re.sub(r" · (?:Bladed|Unarmed|Bow|Thrown|Smashing|Gun)\b(?: or \w+)*", "", kind)  # it's in the box
+        kind = re.sub(r" · (?:Bladed|Unarmed|Bow|Thrown|Smashing|Gun|Blunt)\b(?: (?:or|\+) \w+)*", "", kind)  # it's in the box
         out.append(f'<div class="kx-node{" kx-node--key" if key else ""}{" kx-node--need" if box else ""}" markdown>\n\n'
                    f'{box + chr(10) + "{ .kx-node__need }" + chr(10) * 2 if box else ""}'
                    f"### {_plain(name)} {{ #{_node_id(_plain(name))} }}\n\n"

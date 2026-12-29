@@ -70,5 +70,5 @@ def load(docs, attack_tags):
 if __name__ == "__main__":
     import sys
 
-    for foe, a in load(sys.argv[1] if len(sys.argv) > 1 else "docs", ("Bladed", "Unarmed", "Bow", "Thrown", "Smashing", "Gun")).items():
+    for foe, a in load(sys.argv[1] if len(sys.argv) > 1 else "docs", ("Bladed", "Unarmed", "Bow", "Thrown", "Smashing", "Gun", "Blunt")).items():
         print(f"{foe}: {', '.join(a['tags']) or '-'}  [{a['text']}]")

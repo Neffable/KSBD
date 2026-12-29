@@ -258,7 +258,7 @@ FX_OK = {"edge", "dmg", "boon", "hit", "pierce", "ignGuard", "ignScale", "ignCov
          "trap", "trapFx", "terrain", "terrainFx", "summon", "traps", "breakFeat", "breakHaz", "hazPush", "hazPushSet", "pushCrash",
          "holdDmg", "holdPush", "gate", "draw", "drawHit",
          "irider", "frider", "prider", "tag", "again", "pressLess", "missDmg", "recoil", "slay", "pursuit", "freeSprint", "freeMove",
-         "rush", "curseSelf", "pastVig", "loanF", "dr", "pullClose", "armorX", "areaArmor", "healPress", "halfOut", "pushMore",
+         "rush", "curseSelf", "pastVig", "dr", "pullClose", "armorX", "areaArmor", "healPress", "halfOut", "pushMore",
          "buff", "hex", "cost", "critOn", "auraVs", "wall", "pressFlame", "endHurt", "reroll", "gambitCost", "lend",
          "scatter", "retort", "gather", "ram", "haloUp", "ward", "wordReach", "missWord",
          "startWill", "boonIn", "dmgIn", "pierceIn", "feintLess", "swapTwo", "soldiers", "extraInt", "dodge", "stay", "actAt",
@@ -270,11 +270,11 @@ TRIG_ON = {"drop", "missed", "hit", "hurt", "strikeHit", "pressHit", "clashWin",
 TRIG_WHAT = {"flame", "halo", "haloTo", "vig", "hp", "drain", "hurtSrc", "stSrc", "guardSrc", "clear", "allyFlame", "keep",
              "keepHalf", "keepAll", "burnClose", "nextStrikeDamage", "nextStrikeEdge", "move", "nextVs", "curseSrc",
              "curseFoes", "drainNear", "teamFlame", "hatredAll", "conceal", "markFoe", "nameFoe", "extraAct",
-             "clearSt", "ask", "theirFlame", "nextBoon",
+             "clearSt", "ask", "theirFlame", "nextBoon", "pushSrc",
              "wise", "points", "readFoe", "sheathe", "doom", "def", "freeRush", "store", "perch", "bell", "orbit", "unhide", "sate", "starve", "song", "drift", "hide", "bite", "hurtNear", "passVertigo"}
 GIVE = {"nextBoon", "vig", "def", "flame", "hp", "act", "clear", "rescue", "halo", "clearSt", "press", "strike", "swap", "conceal", "half", "armor", "zero", "fetch", "skin"}
 SELF = {"act", "clear", "ward", "onestone", "flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt", "gate", "sheathe", "stepCut", "bloom",
-        "plant", "beg", "contempt", "undying", "cursed", "vanish", "sink", "feed", "mount", "remount", "hide", "burn", "nextHit", "nextDmg", "strikeBoon", "wound"}
+        "plant", "beg", "calm", "contempt", "undying", "cursed", "vanish", "sink", "feed", "mount", "remount", "hide", "burn", "nextHit", "nextDmg", "strikeBoon", "wound"}
 ATK_OK = {"weight", "fist", "flat", "halo6", "take", "kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boons", "hit", "pierce", "ignGuard", "ignScale", "ignCover",
           "reach", "push", "mult", "wagerMult", "adv", "noClash", "auto", "steal", "st", "edgeFrom", "declared", "guardDrop", "turnDmg",
           "after", "area", "half", "mainFull", "sunder", "hatred", "drain", "gain", "noInt", "move", "slay",
@@ -296,7 +296,8 @@ ATK_OK = {"weight", "fist", "flat", "halo6", "take", "kind", "tp", "n", "close",
           "anyDir",  # Drive the Prey
           "follow",  # Collide
           "heart",  # The Points Close
-          "bonusOnly"}  # Wrecking Ball
+          "bonusOnly",  # Wrecking Ball
+          "breaths", "breathBack", "same"}  # Sever Rock, Thirty Places, Terrible Sight
 FOE_OK = {"x", "r", "st", "push", "pull", "hatred", "hateGuard", "dmg", "need", "hazDmg", "noInt", "at", "rng", "pierce", "curse", "hazx2", "opt",
           "turns", "drain", "if", "pre", "law", "learn", "contest", "brk", "term", "out", "sunder", "dust", "cow", "unbind",
           "unhide", "turncoat", "puppet", "clearDebt", "path", "perFoe"}
@@ -311,7 +312,7 @@ COND_OK = {"declared", "bloodied", "tBloodied", "higher", "lower", "mob", "noArm
            "resonant", "has", "hasBad", "overext", "clasher", "lost", "noKit", "fact", "used", "usedNow", "isStrike", "notAttacked", "gnext", "hitMe",
            "word", "stepped", "armored", "tQuarry", "tPet", "petStrike", "tOwes", "@me", "atPost", "tTaught", "round", "always", "movedNow", "tStruck<2", "bleeding",
            "mySt", "tWise", "tRead", "aFirst", "tAtkAlly", "voice", "walls", "fromHigh", "noAtkLast", "hurt", "knows", "mateClose", "staff", "iron", "blade", "vert", "spun", "aimed", "speed", "rode2", "mounted",
-           "hunt", "huntFar", "huntGuilty", "takeable", "adrift", "crash", "drift", "beast", "claws", "winded", "hitBlood", "hideLow", "hideUp", "tBitten", "savage", "focused",
+           "hunt", "huntFar", "huntGuilty", "takeable", "adrift", "crash", "drift", "beast", "claws", "winded", "hitBlood", "hideLow", "hideUp", "tBitten", "savage", "focused", "breath", "tSundered",
            "shown", "burnt", "isPress", "moreFlame", "depth", "lit", "fuel", "noFuel", "clarity", "eye",
            "fresh", "mateAt", "tFlame"}  # The Shadow Arts: a trick nobody here has seen, a foe your partner is on too
 
@@ -957,8 +958,7 @@ PASSIVES = [
     (r"(?:[Dd]ifficult features(?: and hazards of the ground)? never slow you|in combat, you can't be slowed|Your free move ignores difficult features|Every move you make ignores difficult features: .+)",
      lambda m: P("nodiff", n=1)),
     (r"While bloodied, \+(\d) damage", lambda m: P("edge", n=int(m.group(1)), on="strike", **{"if": ["bloodied"]})),
-    (r"While bloodied, your Strikes deal \+(\d) damage, and being winded doesn't curse your attacks",
-     lambda m: [P("dmg", n=int(m.group(1)), on="strike", **{"if": ["bloodied"]}), prider("Sword Hand", on="curseSelf", addIf=["!bloodied"])]),
+    (r"Being winded doesn't curse your attacks", lambda m: P("tag", k="calm")),
     (r"While bloodied, your Strikes deal \+(\d) damage",
      lambda m: P("dmg", n=int(m.group(1)), on="strike", **{"if": ["bloodied"]})),
     (r"While your Depth is (\d) or more, \+1 Defense for each foe at Close beyond the first \(max \+(\d)\)",
@@ -1136,10 +1136,12 @@ LINKS = [
      P("dmg", n=2, on="strike", **iff("bigger", "form:Aligned Meridians"))),
     (r"In Aligned Meridians, they reach one band further than your Strikes", NOTE),  # airReach in play.js
     (r"If Ovis' Palm pushes the target into a hazard or another foe, both take damage equal to your damage bonus", rider("Ovis' Palm", crash="E")),
-    (r"After Ovis' Palm, you may move one band toward the target for free", rider("Ovis' Palm", after="move")),
+    (r"After Ovis' Palm, you can move one band any way you like, for free, ignoring Withdraw", rider("Ovis' Palm", after="move")),
     (r"Little-Finger Parry works on a roll of 3-6", irider("Little-Finger Parry", set={"chance": 3})),
     (r"Little-Finger Parry can protect an ally at Close instead of you", irider("Little-Finger Parry", set={"who": "any", "r": 0})),
-    (r"A foe at Close that misses you also loses 1 Guard, as if you'd hit it with a Press", P("trig", on="missed", what="guardSrc", n=1, **iff("close"))),
+    (r"When a foe at Close misses you, push it one band away", P("trig", on="missed", what="pushSrc", n=1, **iff("close"))),
+    (r"The foe Knees and Jabs pushes also takes 2 damage", P("trig", on="missed", what="hurtSrc", n=2, **iff("close"))),
+    (r"Made for Monsters adds your Tier in damage instead of 2", P("dmg", n="T-2", on="strike", **iff("bigger", "form:Aligned Meridians"))),
     # Krayu Mat and Aguray Mat
     (r"Resplendent Soul also counts against the dead and anything raised or bound by the Art", tag("divineDead")),
     (r"Strikes that Resplendent Soul makes divine also deal \+Tier damage", tag("divineDeep")),
@@ -1150,25 +1152,26 @@ LINKS = [
     (r"Pyre reaches foes at Medium", frider("Pyre", on="foes", set={"r": 2})),
     (r"After Stiff Sadness triggers, your next Strike this fight counts as Declared, and a miss loses only 1 Flame", tag("griefFire")),
     # Twenty Five Purities / Pattram and others
-    (r"your Unarmed attacks, with the edge of a hand, foot or finger, are also Bladed", tag("alsoBladed")),
-    (r"Your Unarmed Strikes get \+4 damage \(\+6 from Tier III\) until you're winded",
-     [P("edge", n=4, on="strike", tag="Unarmed", **iff("!winded")), P("edge", n=2, on="strike", tag="Unarmed", **iff("!winded", "tier:3"))]),
-    # what "winded" means is play.js winded(): one action a turn, too
-    (r"From round 4 on you're winded: you lose that extra damage, take a curse on all attacks and have only one action a turn",
-     [tag("wind"), P("curseSelf", n=1, on="attack", **iff("winded"))]),
-    (r"Dropping a foe gives you your wind back until the end of your next turn", NOTE),
-    (r"In rounds 1-3, your Unarmed Strikes get \+1 to hit", P("hit", n=1, on="strike", tag="Unarmed", **iff("round<=3"))),
+    # what a breath is, and what "winded" means: play.js, breathe() and winded()
+    (r"your Unarmed attacks, with the edge of a hand, foot or finger, are also Bladed, unless they're Blunt", [tag("alsoBladed"), tag("wind")]),
+    (r"Each Strike you make in this Form that's both Unarmed and Bladed costs one breath, hit or miss, and deals \+4 damage \(\+6 from Tier III\)",
+     [P("edge", n=4, on="strike", tag="Unarmed + Bladed", **iff("breath")), P("edge", n=2, on="strike", tag="Unarmed + Bladed", **iff("breath", "tier:3"))]),
+    (r"With no breath left you're winded(?: \(below\))?", NOTE),
+    (r"While you have breath, your Strikes get \+1 to hit", P("hit", n=1, on="strike", tag="Unarmed + Bladed", **iff("breath"))),
     (r"Your Strikes deal their damage straight past vigor", P("pastVig", n=1, on="strike")),
     (r"Drawn Strikes also deal their damage straight past vigor", P("pastVig", n=1, on="strike", **iff("drawn"))),
-    (r"On a crit, Sunder Armour lowers the target's Armor by 2", P("sunder", n=1, on="strike", **iff("crit"))),
-    (r"A foe Sever Rock drops is scattered to thirty places: it can't be Rescued, and a devil or angel can't return", rider("Sever Rock", noReturn=1)),
-    (r"First Blood gives \+2 starting Flame if you Strike on your first turn", P("loanF", n=1)),
+    (r"Sunder Armour lowers the target's Armor by 2 instead of 1", prider("Sunder Armour", set={"n": 2})),
+    (r"A foe Sever Rock drops is scattered to thirty places: it can't be Rescued, and a devil or angel can't return", rider("Sever Rock", noReturn=1, breathBack=1)),
+    (r"First Blood gives \+2 starting Flame instead of \+1", P("startF", n=1)),
     (r"A Few Serious Blows also applies to your first Strike against each new foe", prider("A Few Serious Blows", swap={"first": "tNew"})),
     (r"If your Press and Strike both hit the same foe in one turn, the Strike deals \+1 damage", P("dmg", n=1, on="strike", **iff("tPressed"))),
     (r"Two Blows, One Breath adds \+2 damage instead of \+1", P("dmg", n=1, on="strike", **iff("tPressed"))),
     (r"Each foe Terrible Sight drops gives another Strike at a new foe in reach, up to your Tier Strikes in all", rider("Terrible Sight", set={"chain": "T"})),
-    (r"Unarmed attacks deal 1 less damage to you", P("dr", n=1, **iff("aTag:Unarmed"))),
-    (r"Strike, and if it drops the target, Strike again at another foe in reach", dict(x="atk", atk={"kind": "strike", "chain": 2})),
+    (r"A foe that hits you with an Unarmed attack takes 1 damage",
+     [P("trig", on="hit", what="hurtSrc", n=1, **iff("aTag:Unarmed")), P("trig", on="pressed", what="hurtSrc", n=1, **iff("aTag:Unarmed"))]),
+    (r"Strike, and if it drops the target, Strike another foe in reach, wagering the same Flame again at no cost", dict(x="atk", atk={"kind": "strike", "chain": 2, "same": 1})),
+    (r"Each Strike costs its breath as usual", NOTE),
+    (r"It gets Sword Hand's extra damage and costs no breath, even if you're winded", NOTE),  # play.js, strikeNow (o.last)
     # Two Kicks and the kicking trees
     (r"Your first Press each fight gives 1 more Flame", P("pressFlame", n=1, on="press", once="fight")),
     (r"Flicker Kick covers your first two Presses each turn", prider("Flicker Kick", swap={"firstTurn": "firstTurn:2"})),
@@ -1326,9 +1329,11 @@ CODED = {
     "Rising Tide", "High Tide", "Undertow", "Breaking Wave", "Heavy Crash", "One Hundred Thirty", "Riptide", "Second Wave", "Shout That Moves the Sea",
     "Mendicant's Vow", "Old Friend, the Jug", "Nothing to Cling To", "Swinging Wide", "Pass the Jug", "Nowhere Left to Fall", "The First Step to Royalty",
     "Driving Force", "By the Ankle", "Wave Off the Mountain",
+    # Pattram Sword Hand
+    "Train Until You Vomit", "Vomit Again", "Three Monks",
     # Empty Palms
     "Aligned Meridians", "No Wasted Palm", "A Palm for Everyone", "Every Palm Lands", "Too Many to Count", "Empty Palm Vanquishes the Wicked",
-    "It Looked Like Nothing", "The Great Palm", "Handprint in the Street", "The First Palm",
+    "It Looked Like Nothing", "No Sky for the Wicked", "Restraint", "The Great Palm", "Handprint in the Street", "The First Palm",
 }
 
 

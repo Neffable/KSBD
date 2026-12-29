@@ -472,14 +472,17 @@ SAID = {
     "A Press against one foe at Close: ten thousand blows in a moment": [A(kind="press", close=1)],
     "Its Guard drops by your Tier instead of 1": [A(guardDrop="T")],
     "Foes you've Pacified can't use interrupts against you": [P("noInt", n=1, **iff("mySt:Pacified"))],
-    "Attacks against you never get boons from your being Prone or Blinded, or from high ground": [tag("readAir")],
-    "Once a fight, ask the GM which foe is weakest; your first attack on it gets +1 boon":
-        [trig("fightStart", "wise"), P("boon", n=1, on="attack", **iff("tWise", "tNew"))],
-    "Wisdom also tells you that foe's Defense and Armor, and works twice a fight": [tag("wiseTwo")],
+    "Light and heavy cover don't help against your attacks, and neither does being Concealed": [P("ignCover", n=1), tag("readAir")],
+    "When a fight starts, the GM tells you which foe is weakest": [trig("fightStart", "wise")],
+    "Your first Strike on it gets +1 boon": [P("boon", n=1, on="strike", **iff("tWise", "tNew"))],
+    "Wisdom also tells you that foe's Defense and Armor": [tag("wiseTells")],
+    "When it drops, the GM names the next weakest": [tag("wiseNext")],
+    "Once a fight, ask forgiveness for the violence you're about to inflict: gain 2 Flame and let go of any Hatred":
+        [dict(x="self", what="flame", n=2), dict(x="self", what="calm")],
     "Your first Strike against the foe Wisdom named deals +Tier damage": [P("dmg", n="T", on="strike", **iff("tWise", "tNew"))],
-    "You can't be Dazed, Pacified or given Hatred, and when Restraint gives you Flame you also get +1 Defense until your next turn":
-        [P("immune", st=["Dazed", "Pacified", "Hatred"]), trig("turnEnd", "def", 1, **iff("noStrikeNow", "knows:Restraint"))],
-    "Your Strikes can leave a foe alive and beaten instead of dead; a Strike you make this way gets +1 boon": [tag("mercy")],
+    "You can't be Dazed, Pacified or given Hatred": [P("immune", st=["Dazed", "Pacified", "Hatred"])],
+    "Your Strikes can leave a foe alive and beaten instead of dead": [tag("mercy")],
+    "A Strike you make this way at a bloodied foe gets +1 boon": NOTE,  # boons() does it
 
     # ---- Krayu Mat and Aguray Mat
     "Once a turn, when you drop a foe, Rush another foe for free": [trig("drop", "freeRush", once="turn")],
@@ -514,11 +517,15 @@ SAID = {
         [give("zero", 1, "team", 1), me("bloom")],
 
     # ---- Pattram Sword Hand, Leisure Kicks
-    "Your Strikes against objects and features ignore Armor, and once a fight a Strike can also remove one cover feature at Close":
-        [P("breakFeat", on="strike", types=["cover"], need="cover", once="fight", **iff("close"))],
-    "After a Press hit with a kick this turn, your Sword Hand Strike ignores 1 more Armor": [P("pierce", n=1, on="strike", tag="Unarmed", **iff("pressHit"))],
-    "Your Unarmed Strikes can't be Disarmed or broken, and striking stone, iron or armour never hurts you": [P("immune", st=["Disarmed"])],
-    "You may ignore being winded for the rest of the fight by taking 1 Debt to your school": [tag("monks")],
+    "Your Strikes ignore the Armor of objects and features": NOTE,
+    "When your Strike hits a foe, it also destroys one feature next to it": [P("breakFeat", on="strike", types=["cover", "high", "difficult"])],
+    "Your Strikes deal +2 damage to a foe whose Armor you've lowered this fight": [P("edge", n=2, on="strike", **iff("tSundered"))],
+    "Your first Strike each fight deals extra damage equal to your Tier": [P("edge", n="T", on="strike", **iff("first"))],
+    "After a Press hit with a kick this turn, your Strike ignores 1 more Armor": [P("pierce", n=1, on="strike", **iff("pressHit"))],
+    "A Strike that costs 2 breaths, and you need both": [A(kind="strike", breaths=2)],
+    "It deals extra damage equal to your Tier, and if it hits, the target has no Armor for the rest of the fight": [A(dmg="T", sunderAll=1)],
+    "While you're winded, your Strikes still deal +2 damage": [P("edge", n=2, on="strike", **iff("winded"))],
+    "While you're winded, your Strikes that are both Unarmed and Bladed deal +2 damage": [P("edge", n=2, on="strike", tag="Unarmed + Bladed", **iff("winded"))],
     "The second gives 1 Flame": [A(light2=1)],
     "Once a fight, stop for a drink: gain 2 Contempt": [me("contempt", 2)],
     "Once an adventure, buy a favour from somebody in office with no roll: a gate opens, or a magistrate looks the other way": STORY,
