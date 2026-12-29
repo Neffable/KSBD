@@ -98,10 +98,10 @@ OWN_WORDS = {
     "Vertigo Bullet": r"\bVertigo\b",
     "Rider of the Endless Path": r"\bSpeed\b",
     "Invincible Heavy Crashing Wave": r"\bDepth\b|\bthe wave\b|\byour wave\b|\bcups\b|\byou Drink\b",
-    "Twenty Five Purities Path": r"\bClarity\b|\bthe eye\b",
+    "Twenty Five Purities Path": r"\bClarity\b|\bthe eye\b|\bclear moment\b|\bStill Water\b",
 }
 # ...and these, which name such a thing but do something without it too
-OWN_NOT = {"Fold the Wind", "Fingertip Push", "Two Palms, One Wave", "Nowhere to Hide"}
+OWN_NOT = {"Kettle Body", "Fold the Wind", "Fingertip Push", "Two Palms, One Wave", "Nowhere to Hide"}
 
 
 def own_form(tree, form, node):

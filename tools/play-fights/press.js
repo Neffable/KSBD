@@ -41,6 +41,15 @@ function tests({ K, X, mk }) {
     };
     try { return eq([f('Iron'), f('Iron', 1), f('Edge')], [[3, 3, 2, 1], [4, 4, 3, 2], [4, 4, 3, 2]]); } finally { if (was === undefined) delete localStorage[R]; else localStorage[R] = was; }
   };
+  // numbers saved when Pure Vessel gave +1 Armor at all times lose it in First Purity, where play mode adds 2 while unmarked
+  T['A reader saved before the change loses Pure Vessel\'s flat Armor'] = async () => {
+    const R = 'ksbd-play-roster-v1', was = localStorage[R], f = (vesselArmor, abil) => {
+      localStorage[R] = JSON.stringify({ old: { name: 'Old', path: 'Edge', disc: 'Cutter', tier: 5, Def: 10, HP: 30, armor: 2, guard: 5, edge: 5, pathGuard: 1, pathArmor: 1, pathEdge: 1, vesselArmor, form: 'First Purity', alts: [{ form: 'First Purity', armor: 2 }, { form: 'B', armor: 1 }], none: { armor: 0 }, sig: 'x', abil } });
+      for (let i = 0; i < 2; i++) K.setup({ party: { 'c:old': 'ai' }, enc: 'bridge', ask: false, speed: 0, tier: 0 });
+      const u = K.state().units.find(x => x.key === 'c:old'), h = K.heroes['c:old']; return [u.armor].concat(h.alts.map(x => x.armor), h.none.armor);
+    };
+    try { return eq([f(undefined, ['Pure Vessel']), f(1, ['Pure Vessel']), f(undefined, [])], [[1, 1, 1, 0], [2, 2, 1, 0], [2, 2, 1, 0]]); } finally { if (was === undefined) delete localStorage[R]; else localStorage[R] = was; }
+  };
   // numbers saved when Edge gave a flat +1 damage get the rest of their Tier, in every Form and in none, and only once
   T['An Edge character saved before the change gets +Tier damage'] = async () => {
     const R = 'ksbd-play-roster-v1', was = localStorage[R], f = (path, tier, pathEdge) => {

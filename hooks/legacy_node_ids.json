@@ -264,8 +264,8 @@
   "0-2": "Starve Untroubled",
   "0-3": "Pure Vessel",
   "1-0": "Unclouded",
-  "1-1": "No Illusion",
-  "1-2": "Perfect Will",
+  "1-1": "Mind Like a Closed Gate",
+  "1-2": "Broken Mirror",
   "1-3": "Refuse",
   "2-0": "See the Flaw",
   "2-1": "Strike the Imperfection",
@@ -274,8 +274,13 @@
   "Refusal Feeds Me": "Bent to My Shape",
   "Bare Feet on Stone": "Through the Typhoon",
   "Cold Breath": "Through the Typhoon",
-  "Through Every Veil": "No Illusion",
-  "Drink Nothing": "Look Away"
+  "Through Every Veil": "Mind Like a Closed Gate",
+  "Drink Nothing": "Look Away",
+  "No Illusion": "Mind Like a Closed Gate",
+  "Unbent": "Mind Like a Closed Gate",
+  "Perfect Will": "Broken Mirror",
+  "Guardian of the Font": "Share the Font",
+  "Water Finds the Flaw": "I Already Knew"
  },
  "The Shadow Arts": {
   "0-0": "Lizard Skin",
