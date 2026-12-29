@@ -53,11 +53,11 @@
   var STEPS = [
     { text: function () { return "You play <b>Mathra</b>, a duelist. A guild bravo wants her purse. The coach lights up what to tap. For two rounds the dice are set, so you see each rule work."; }, next: "Start" },
 
-    { text: function () { return "<b>Read your screen.</b> The green bar is your <b>HP</b>: at 0 you're down. The flame is your <b>Flame</b>, " + me().F + " now. It rises as you fight, and it's what you spend to hurt people."; },
-      hi: [".kpa-bar .kpa-hp, .kpa-bar .kpa-res", ".kp-res .kp-r-hp, .kp-res .kp-r-hp + .kp-r"] },
+    { text: function () { return "<b>Read your screen.</b> The green " + (A.app && document.querySelector(".kpa-bar") ? "bar" : "ring") + " is your <b>HP</b>: at 0 you're down. The flame is your <b>Flame</b>, " + me().F + " now. It rises as you fight, and it's what you spend to hurt people."; },
+      hi: [".kpa-bar .kpa-hp, .kpa-bar .kpa-res", ".kp-res .kp-r-hp, .kp-res .kp-r-flame"] },
 
-    { text: function () { return "The two " + (A.app ? "gold diamonds" : "dots by Turn") + " are your <b>actions</b>. The " + (A.app ? "sun" : "star") + " is <b>Halo</b>: it goes up by 1 when you spend Flame on an attack. At 3 and 6 it turns on stronger powers."; },
-      hi: [".kpa-bar .kpa-pips, .kpa-bar .kpa-res", ".kp-res .kp-r-turn, .kp-res .kp-r-hp + .kp-r + .kp-r"] },
+    { text: function () { return "The two gold diamonds are your <b>actions</b>. The " + (A.app ? "sun" : "star") + " is <b>Halo</b>: it goes up by 1 when you spend Flame on an attack. At 3 and 6 it turns on stronger powers."; },
+      hi: [".kpa-bar .kpa-pips, .kpa-bar .kpa-res", ".kp-res .kp-r-turn, .kp-res .kp-r-halo"] },
 
     { move: true, text: function () { return "<b>Move.</b> Your sword only reaches <b>Close</b>: the same hex. You get one free move a turn. Tap the bravo's hex."; },
       done: function () { return A.band(me(), foe()) === 0 && myTurn(); } },

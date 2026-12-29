@@ -14432,7 +14432,7 @@
   function gmPanel(w) {
     if (w.kind === "choose") return '<div class="kp-panel"><h3>Which foe acts next?</h3><p class="kp-hint">You run the foes. Pick one (or tap its token).</p>' + gmPickHtml(w) + "</div>";
     var f = w.u, o = gmPending(w);
-    var head = partyHtml() + '<div class="kp-me"><b>' + esc(f.name) + "</b> <span>you run the foes</span></div>" + (f.kind === "mob" ? crewResHtml(f, G.turn) : resHtml(f, G.turn)) + gmTargets(w);
+    var head = partyHtml() + (f.kind === "mob" ? crewResHtml : resHtml)(f, G.turn, "you run the foes") + gmTargets(w);
     return '<div class="kp-panel">' + head + (o ? gmCard(w, o) : '<div class="kp-groups"><div><h4>Act</h4><div class="kp-row kp-tiles">' + gmTiles(w) + "</div></div><div><h4>Move</h4>" + gmMoves(w) + '</div></div><div class="kp-row kp-endrow">' + gmAuto() + (endOnTop() ? "" : gmEnd()) + "</div>") + "</div>";
   }
   function gmBar(w) {
@@ -14692,7 +14692,8 @@
       (title ? ' title="' + esc(title + (l ? " (" + l.how + " " + l.u.name + ")" : "")) + '"' : "") + ">" + esc(s) + (named ? '<i>: ' + esc(linkName(l.u)) + "</i>" : "") + "</span>";
   }
   // the target's statuses under its name: on a crowded band the map has no room for them
-  function targetStatus(t) { var h = statusChips(t); return h ? '<p class="kp-tgtst">' + h + "</p>" : ""; }
+  function targetStatus(t, u) { // u: whose panel it's in, where their own Line is on the button already
+    var h = Object.keys(t.st).filter(function (s) { return s !== "Knotted"; }).map(function (s) { return stChip(t, s, STATUS[s] || s); }).concat(tallyChips(t).filter(function (c) { return !(u && u.line && u.line.id === t.id && c.indexOf(esc(lineSays(u))) >= 0); })).join(""); return h ? '<p class="kp-tgtst">' + (u ? '<span class="kp-tgton">On ' + esc(t.name) + ":</span> " : "") + h + "</p>" : ""; }
   function statusChips(u) {
     return Object.keys(u.st).filter(function (s) { return s !== "Knotted"; }).map(function (s) { return stChip(u, s, STATUS[s] || s); }).concat(tallyChips(u)).join("");
   }
@@ -14847,7 +14848,7 @@
     return '<div class="kp-r"><b>Status</b>' + on.map(function (k) {
       var l = statusLink(u, k);
       return '<span class="kp-slot kp-bad kp-stt' + (l ? " kp-stl" : "") + '" tabindex="0" data-stof="' + u.id + '" data-st="' + esc(k) + '"' + (l ? ' data-from="' + u.id + '" data-link="' + l.u.id + '"' : "") + ">" +
-        esc(k) + (l ? ": " + esc(l.how === "from" ? "from " : "") + esc(l.u.name) : "") + "</span>";
+        esc(k) + (l && l.how !== "from" ? ": " + esc(l.u.name) : "") + "</span>"; // who it's from is in its note
     }).join("") + "</div>";
   }
   // the same chips in the side panel, each with a note to point at or tap in place of its title
@@ -15499,10 +15500,12 @@
   }
   function pendingArea() { showArea(UI.pending && G && myWait() && myWait().kind === "act" ? UI.pending.id : null); }
 
-  // the party as portrait cards: HP ring, Flame, who is acting or ready
-  function partyHtml() {
+  // the party as a row of portraits: HP ring, Flame, who is acting or ready.
+  // brief: over the acting hero's own panel, which has their numbers, so a party of one needs no row
+  function partyHtml(brief) {
     var w = myWait(), me = w && w.kind === "act" ? w.u : G.turn && G.turn.u;
     var pcs = sideOf("pc").filter(function (u) { return !u.crew; });
+    if (brief && pcs.length < 2) return "";
     return '<div class="kp-party">' + pcs.map(function (u) {
       var ready = w && w.kind === "choose" && w.ready.indexOf(u) >= 0, act = me === u;
       var frac = clamp(Math.max(0, u.HP) / u.maxHP, 0, 1);
@@ -15512,7 +15515,7 @@
         ' title="' + esc(u.name + ": HP " + Math.max(0, u.HP) + "/" + u.maxHP + ", Flame " + u.F + ", Halo " + u.halo + (ready ? ". Tap to act." : act ? ". Acting now." : done ? ". Has acted." : "")) + '">' +
         '<span class="kp-ppa kp-pp-' + esc(u.tpl || u.key) + '" style="--hp:' + Math.round(frac * 360) + "deg;--hpc:" + col + '"><span>' + face(u, initials(u.name)) + "</span></span>" +
         '<span class="kp-ppn">' + esc(u.name) + (u.ctrl === "ai" ? " <small>AI</small>" : NET.on ? " <small>" + esc(localU(u) ? "you" : NET.name(pidOf(u))) + "</small>" : "") + "</span>" +
-        '<span class="kp-ppr">' + Math.max(0, u.HP) + "/" + u.maxHP + ' · 🔥' + u.F + (u.halo ? " · ✦" + u.halo : "") + "</span>" +
+        '<span class="kp-ppr">' + (act && brief ? "Acting" : Math.max(0, u.HP) + "/" + u.maxHP + ' 🔥' + u.F + (u.halo ? " ✦" + u.halo : "")) + "</span>" +
         (ready ? '<span class="kp-ppgo">Act</span>' : u.down ? '<span class="kp-ppgo">' + (headed(u) ? "Head" : "Down") + "</span>" : "") + "</button>";
     }).join("") + "</div>";
   }
@@ -15527,39 +15530,62 @@
       { k: "Guard", s: "Guard", n: g, cls: way(g, u.guard), why: "The least Flame a Strike on you must wager" + (g !== u.guard ? ": base " + u.guard + guardWhy(u) : ""), note: g !== u.guard ? "of " + u.guard : "" },
       { k: "Armor", s: "Armor", n: a, cls: way(a, u.armor + u.armorBonus), why: "Taken off the damage of each hit on you", note: "" }];
   }
+  // an icon from the game's own set; the rules page, which has none, does without
+  function gi(name) { return GAME.icon ? GAME.icon(name) : ""; }
   function toughRow(u) {
-    return '<div class="kp-r kp-r-tough"><b>Defense</b>' + toughOf(u).map(function (x, i) { return '<span class="kp-slot' + x.cls + '" title="' + esc(x.why) + '">' + (i ? x.k + " " : "") + "<strong>" + x.n + "</strong>" + (x.note ? " <small>" + esc(x.note) + "</small>" : "") + "</span>"; }).join("") + "</div>";
+    return '<div class="kp-r kp-r-tough">' + toughOf(u).map(function (x) { return '<span class="' + x.cls.trim() + '" title="' + esc(x.why) + '">' + gi(x.k === "Guard" ? "shield" : STATICON[x.k]) + x.k + " <strong>" + x.n + "</strong>" + (x.note ? " <small>" + esc(x.note) + "</small>" : "") + "</span>"; }).join("") +
+      (u.will !== undefined ? '<span title="Will die: spend it on spells and Art movement for its value.">' + gi("third-eye") + "Will <strong>" + u.will + "</strong></span>" : "") + "</div>";
   }
   function toughLine(u) {
     return '<span class="kpa-tough">' + toughOf(u).map(function (x) { return '<span class="' + x.cls.trim() + '" title="' + esc(x.why) + '">' + x.s + " <b>" + x.n + "</b>" + (x.k === "Defense" && x.note ? " <small>" + esc(x.note) + "</small>" : "") + "</span>"; }).join("") + "</span>";
   }
 
-  // the acting hero's resources, as a bar
-  function resHtml(u, tt) {
+  // The top of the panel: a portrait ringed with health, and Flame (and Halo) as gauges.
+  // o: { sub, left, of, lost: what the badge and the ring count, badge, why, note }
+  function medalHtml(u, o) {
+    var hp = clamp(o.left / o.of, 0, 1), marks = u.kind === "mob" ? [] : [haloOn(u), 6];
+    function gauge(cls, name, n, glyph, why) {
+      var out = ""; for (var i = 1; i <= 10; i++) out += "<i" + (i <= n || cls === "halo" && marks.indexOf(i) >= 0 ? ' class="' + (i <= n ? "kp-on" : "") + (cls === "halo" && marks.indexOf(i) >= 0 ? " kp-mark" : "") + '"' : "") + "></i>";
+      return '<div class="kp-gauge kp-r-' + cls + '" title="' + esc(why) + '" role="img" aria-label="' + name + " " + n + '"><span>' + glyph + "</span><span>" + out + "</span><b>" + n + "</b></div>";
+    }
+    return '<div class="kp-medal"><div class="kp-medl"><span class="kp-ppa kp-pp-' + esc(u.tpl || u.key) + '" style="--hp:' + Math.round(hp * 360) + "deg;--hpc:" + (hp > 0.5 ? "#6fbf73" : hp > 0.25 ? "#d8b968" : "#e07a62") + '"><span>' + face(u, initials(u.name)) + "</span></span>" +
+      '<span class="kp-r-hp" title="' + esc(o.why) + '">' + o.badge + "</span></div>" +
+      '<div class="kp-medr"><div class="kp-me"><b>' + esc(u.name) + "</b> <span>" + esc(o.sub) + "</span></div>" +
+      gauge("flame", "Flame", u.F, "🔥", u.kind === "mob" ? "The crew's own Flame, for its Strikes." : "Flame: gained by Pressing, wagered on Strikes, spent on gambits. Over 10 turns into Halo.") +
+      (u.kind === "mob" ? "" : gauge("halo", "Halo", u.halo || 0, "✦", "Halo: rises as you fight. Halo " + haloOn(u) + " and 6 light up powers; 6 readies your Signature.")) +
+      (o.note ? '<small class="kp-medn">' + o.note + "</small>" : "") + "</div></div>";
+  }
+  // what's left of the turn: a token each, lit until it's used. slots: [name, icon, lit, words]
+  function turnTokens(tt, slots, why) {
+    var acts = ""; for (var i = 0; i < Math.max(2, tt.acts); i++) acts += '<i class="' + (i < tt.acts ? "kp-pipa" : "kp-pip0") + '"></i>';
+    return '<div class="kp-r-turn" title="' + esc(why) + '">' + [["Actions", "", tt.acts > 0, tt.acts + " left"]].concat(slots).map(function (x) {
+      return '<span class="kp-tok1' + (x[2] ? " kp-lit" : "") + '" aria-label="' + esc(x[0] + ": " + (x[3] || (x[2] ? "ready" : "used"))) + '"><span class="kp-toki">' + (x[1] ? gi(x[1]) : acts) + "</span><span>" + esc(x[0]) + "</span></span>";
+    }).join("") + "</div>";
+  }
+  // statuses, counters and the folded passives, one after another
+  function chipsHtml(u, first) { var h = (first || "") + statusRow(u) + nowRow(u) + (u.kind === "mob" ? "" : passiveRow(u)); return h ? '<div class="kp-chips">' + h + "</div>" : ""; }
+
+  // the acting hero's resources; sub goes by the name, recap is what was done to them
+  function resHtml(u, tt, sub, recap) {
     function pips(n, of, cls) { var o = ""; for (var i = 0; i < of; i++) o += '<i class="' + (i < n ? cls : "kp-pip0") + '"></i>'; return o; }
-    var hpPct = clamp(Math.round(100 * Math.max(0, u.HP) / u.maxHP), 0, 100);
-    var once = [];
-    if (u.sig) once.push([u.sig, !sigRuns(u) ? "not in play mode yet" : u.sigDrop ? "in use" : u.halo >= 6 ? "ready" : "needs Halo 6"]);
+    var once = [], sig = u.sig ? !sigRuns(u) ? "not in play mode yet" : u.sigDrop ? "in use" : u.halo >= 6 ? "ready" : "at 6 Halo" : "";
     if (u.tpl === "angel") once.push(["Holy Fire", u.once.holy ? "used" : "ready"]);
     if (u.has && u.has["Anything Is a Weapon"]) once.push(["Anything Is a Weapon", (u.once.anything || 0) >= anyUses(u) ? "used" : anyUses(u) > 1 ? (anyUses(u) - (u.once.anything || 0)) + " left" : "ready"]);
     if (u.creed === "Atru Mystic") once.push(["Atru reroll", u.once.atru ? "used" : "ready"]);
+    var hurtChip = countsBloodied(u) ? '<span class="kp-slot kp-bad"' + (bloodied(u) ? "" : ' title="Battle Trance: you count as bloodied while your Halo is active"') + ">Bloodied</span>" : "";
     return '<div class="kp-res">' +
-      '<div class="kp-r kp-r-hp" title="Hit points. At 0 you go down. Vigor soaks damage first."><b>HP</b><span class="kp-bar"><span style="width:' + hpPct + '%"></span></span>' + Math.max(0, u.HP) + "/" + u.maxHP + (u.vig ? ' <span class="kp-vig">+' + u.vig + " vigor</span>" : "") + (u.beast ? ' <span class="kp-vig">+' + u.hide + " Hide</span>" : "") + (countsBloodied(u) ? ' <span class="kp-bad"' + (bloodied(u) ? "" : ' title="Battle Trance: you count as bloodied while your Halo is active"') + '>bloodied</span>' : "") + "</div>" +
-      toughRow(u) +
-      '<div class="kp-r" title="Flame: gained by Pressing, wagered on Strikes, spent on gambits. Over 10 turns into Halo."><b>🔥 Flame</b>' + pips(u.F, 10, "kp-pipf") + " " + u.F + "</div>" +
-      '<div class="kp-r" title="Halo: rises as you fight. Halo ' + haloOn(u) + ' and 6 light up powers; 6 readies your Signature."><b>✦ Halo</b>' + pips(u.halo, 10, "kp-piph") + " " + u.halo + (u.halo >= 6 && u.sig && sigRuns(u) && !u.sigDrop ? " · Signature ready" : u.halo >= haloOn(u) ? " · Halo active" : "") + "</div>" +
+      medalHtml(u, { sub: sub, left: Math.max(0, u.HP), of: u.maxHP, why: "Hit points. At 0 you go down." + (u.vig ? " Vigor (" + u.vig + ") soaks damage first." : ""),
+        badge: Math.max(0, u.HP) + "/" + u.maxHP + (u.vig ? ' <span class="kp-vig">+' + u.vig + "</span>" : "") + (u.beast ? ' <span class="kp-vig">+' + u.hide + " Hide</span>" : ""),
+        note: [u.halo >= haloOn(u) ? "Halo active" : "", sig && '<span class="' + (sig === "ready" ? "kp-sigon" : "") + '">' + esc(u.sig) + " " + sig + "</span>"].filter(Boolean).join(" · ") }) +
+      toughRow(u) + (recap ? '<p class="kp-recap">' + recap + "</p>" : "") +
+      (READ && !READ.live ? '<div class="kp-r kp-r-turn1"><b>Until your turn</b><span class="kp-slot' + (u.intReady ? " kp-ok" : "") + '">Interrupt ' + (u.intReady ? "ready" : "used") + "</span></div>" :
+        turnTokens(tt, [[tt.moved && tt.halfStep ? "Half-Step" : tt.moved && tt.extraMove ? "Will rider" : "Move", "footsteps", !tt.moved || !!(tt.halfStep || tt.extraMove)], ["Press", "fist", !tt.pressed], ["Strike", "crossed-swords", !tt.struck], ["Interrupt", "lightning-trio", !!u.intReady]],
+          "This turn: two actions, a free move, one Press and one Strike (or gambit). The interrupt is for other people's turns.")) +
       clanRow(u) +
       (bowForm(u) ? '<div class="kp-r" title="' + esc(HOLD_TEXT[u.drawN || 0]) + '"><b>Hold</b>' + pips(u.drawN || 0, holdMax(u), "kp-pipa") + " " + (u.drawN || 0) + (theJudged(u).length ? " · for " + theJudged(u).map(function (f) { return esc(f.name); }).join(" and ") : " · no one judged") + "</div>" : "") +
-      (u.will !== undefined ? '<div class="kp-r" title="Will die: spend it on spells and Art movement for its value."><b>◆ Will</b>' + u.will + "</div>" : "") +
       (u.debt ? '<div class="kp-r" title="Debt: power borrowed against the future. At the limit every roll takes a curse. It stays between fights; pay it off on the setup screen."><b>Debt</b>' + u.debt + " of " + debtLimit(u) + (inDebt(u) ? ' <span class="kp-bad">too much: a curse on every roll</span>' : "") + "</div>" : "") +
-      (READ && !READ.live ? '<div class="kp-r kp-r-turn"><b>Until your turn</b>' : '<div class="kp-r kp-r-turn" title="This turn: two actions, a free move, one Press and one Strike (or gambit)."><b>Turn</b>' +
-        '<span class="kp-slot' + (tt.acts ? " kp-ok" : "") + '">' + pips(tt.acts, Math.max(2, tt.acts), "kp-pipa") + " actions</span>" +
-        '<span class="kp-slot' + (tt.moved && !tt.halfStep && !tt.extraMove ? "" : " kp-ok") + '">' + (tt.moved ? (tt.halfStep ? "Half-Step move" : tt.extraMove ? "Will rider move" : "move used") : "free move") + "</span>" +
-        '<span class="kp-slot' + (tt.pressed ? "" : " kp-ok") + '">Press ' + (tt.pressed ? "used" : "ready") + "</span>" +
-        '<span class="kp-slot' + (tt.struck ? "" : " kp-ok") + '">Strike ' + (tt.struck ? "used" : "ready") + "</span>") +
-        '<span class="kp-slot' + (u.intReady ? " kp-ok" : "") + '">Interrupt ' + (u.intReady ? "ready" : "used") + "</span></div>" +
       (once.length ? '<div class="kp-r"><b>Specials</b>' + once.map(function (o) { return '<span class="kp-slot' + (o[1] === "ready" ? " kp-ok" : "") + '">' + esc(o[0]) + ": " + o[1] + "</span>"; }).join("") + "</div>" : "") +
-      statusRow(u) + nowRow(u) + passiveRow(u) +
+      chipsHtml(u, hurtChip) +
       "</div>";
   }
 
@@ -15583,20 +15609,23 @@
         speedHtml() +
         (canUndo() ? '<div class="kp-row">' + undoBtn() + "</div>" : "") + keysHtml() + (rd ? '<div class="kp-reading">' + readHtml(rd) + "</div>" : "") + "</div>";
     }
-    return '<div class="kp-panel">' + partyHtml() + turnHtml(w.u) + "</div>";
+    return '<div class="kp-panel">' + partyHtml(true) + turnHtml(w.u) + "</div>";
   }
   function readHtml(u) { return reading(u, function () { return turnHtml(u); }); }
   // a hero's numbers and actions: on their turn, or to read between turns (READ)
   function turnHtml(u) {
     var t = byId(UI.sel), tt = G.turn;
-    var head = '<div class="kp-me"><b>' + esc(u.name) + "</b> <span>" + esc(u.crew ? "Lackeys, on " + (byId(u.owner) || {}).name + "'s turn" : u.lieut ? "on " + (byId(u.owner) || {}).name + "'s turn" + (u.form ? ", in " + u.form : "") : u.title) + "</span></div>" + (function (h) { return h && '<p class="kp-recap">' + h + "</p>"; })(READ ? "" : recapHtml(u)) + (u.crew ? crewResHtml(u, tt) : resHtml(u, tt)) + stanceBar(u) + crewToggle(u) + (READ ? "" : speedHtml());
+    var sub = u.crew ? "Lackeys, on " + (byId(u.owner) || {}).name + "'s turn" : u.lieut ? "on " + (byId(u.owner) || {}).name + "'s turn" + (u.form ? ", in " + u.form : "") : u.title;
+    var told = READ ? "" : recapHtml(u); if (/nobody touched you\.$/.test(told)) told = ""; // nothing to say
+    var head = (u.crew ? crewResHtml(u, tt, sub) : resHtml(u, tt, sub, told)) + stanceBar(u) + crewToggle(u) + (READ ? "" : speedHtml());
     var foes = enemies(u).slice().sort(function (a, b) { return band(a, u) - band(b, u); });
-    var tgt = '<div class="kp-tgts"><span class="kp-hint">Target</span>' + foes.map(function (f) {
-      var r = inReach(u, f);
-      return '<button type="button" class="kp-btn kp-sm kp-tg' + (t === f ? " kp-on" : "") + (r ? " kp-tg-in" : "") + '" data-tgt="' + f.id + '" title="' + esc(f.name + ": " + bandName(span(u, f)) + (r ? ", in reach" : ", out of reach")) + '">' + esc(f.name) + ' <small>' + bandName(span(u, f)) + (r ? " ⚔" : "") + "</small>" + (u.line && u.line.id === f.id ? '<small class="kp-tgline">The Line ' + u.line.n + "</small>" : "") + "</button>";
-    }).join("") + "</div>" +
-      (t ? '<p class="kp-target">' + nm(t) + " · " + bandName(span(u, t)) + (inReach(u, t) ? " (in reach)" : " (out of reach " + bandName(reachOf(u)) + ")") + (hid(t) ? " · " + esc(hidBits(t, u).join(" · ")) : " · Defense " + defense(t, u) + " · Guard " + guardOf(t, u) + (t.armor ? " · Armor " + armorOf(t) : "") + (t.kind === "mob" ? " · " + t.bodies + " bodies, threshold " + t.thr : " · " + Math.max(0, t.HP) + "/" + t.maxHP + " HP")) + "</p>" + targetStatus(t)
-        : '<p class="kp-target kp-hint">No foe targeted: tap one above or on the map.</p>');
+    // the one targeted says what you know of it on its own button
+    function about(f) { return hid(f) ? hidBits(f, u) : ["Defense " + defense(f, u), "Guard " + guardOf(f, u), f.armor ? "Armor " + armorOf(f) : "", f.kind === "mob" ? f.bodies + " bodies, threshold " + f.thr : Math.max(0, f.HP) + "/" + f.maxHP + " HP"].filter(Boolean); }
+    var tgt = '<div class="kp-tgts" role="group" aria-label="Target">' + foes.map(function (f) {
+      var r = inReach(u, f), on = t === f, far = bandName(span(u, f));
+      return '<button type="button" class="kp-btn kp-sm kp-tg' + (on ? " kp-on" : "") + (r ? " kp-tg-in" : "") + '" data-tgt="' + f.id + '" aria-pressed="' + on + '" title="' + esc(f.name + ": " + far + (r ? ", in reach" : ", out of reach")) + '"><b>' + esc(f.name) + "</b> <small>" +
+        (on ? far + (r ? ", in reach" : ", out of reach (" + bandName(reachOf(u)) + ")") + " · " + esc(about(f).join(" · ")) : far + (r ? " ⚔" : "")) + "</small>" + (u.line && u.line.id === f.id ? '<small class="kp-tgline" title="' + esc(lineSays(u)) + '">The Line ' + u.line.n + "</small>" : "") + "</button>";
+    }).join("") + "</div>" + (t ? targetStatus(t, u) : '<p class="kp-target kp-hint">No foe targeted: tap one above or on the map.</p>');
     if (UI.pending && !READ) return head + tgt + pendingHtml(u, t);
     if (readNow(u)) return head + tgt + readCard(readNow(u), u); // still open when their turn comes, until Back
     var groups = actionGroups(u, t);
@@ -15606,29 +15635,30 @@
     var mv = '<div class="kp-row kp-moves">' + (steps.length ? steps.map(function (z) { var mi = moveInfo(z.i, 0); return '<button type="button" class="kp-btn kp-sm" data-move="' + z.i + '" title="' + esc(myStepTo(z.i, 0)) + '">→ ' + esc(z.name) + "<small>" + esc(mi.cost) + (mi.notes.some(function (n) { return /⚠/.test(n); }) ? " ⚠" : "") + "</small></button>"; }).join("") : '<span class="kp-hint">' + (tt.moved ? "Move used." : READ ? "You move on your turn." : "Can't move now.") + "</span>") +
       (u.disc === "White Hand" && !tt.moved && !READ ? '<label class="kp-chk"><input type="checkbox" data-two ' + (UI.moveTwo ? "checked" : "") + '> teleport 2 bands</label>' : "") +
       (S(u, "Prone") && !tt.moved && !READ ? '<span class="kp-hint">Your free move stands you up.</span>' : "") + "</div>";
-    var legend = '<div class="kp-legend">' + ["attack", "gambit", "support", "move", "util"].map(function (k) { return '<span class="kp-lg kp-k-' + k + '" title="' + esc(KINDS[k].text) + '">' + KINDS[k].label + "</span>"; }).join("") + '<span class="kp-hint">' + (READ ? "It isn't your turn, but you can still read: hover an action (or tap it) to see what it does." + (readable().length > 1 && !myWait() ? " Tap a portrait to read another hero's." : "") : "Hover an action (or tap it) to see what it does. Keys 1-9 pick an action; ? lists the other keys.") + "</span></div>";
+    var legend = READ ? '<p class="kp-hint">It isn\'t your turn, but you can still read: hover an action (or tap it) to see what it does.' + (readable().length > 1 && !myWait() ? " Tap a portrait to read another hero's." : "") + "</p>" : "";
+    var help = '<button type="button" class="kp-btn kp-sm kp-help" data-cmd="help" aria-expanded="' + !!UI.keys + '" aria-label="What the colors and keys mean" title="What the colors and keys mean (?)">?</button>';
     var fly = groups.fly.length ? '<div class="kp-fly"><h4>Height: ' + (alt(u) ? altName(u) : "on the ground") + '</h4><div class="kp-row kp-tiles">' + groups.fly.join("") + "</div></div>" : "";
     return head + fly + tgt + legend +
       '<div class="kp-groups">' +
-      '<div><h4>Attack</h4><div class="kp-row kp-tiles">' + groups.attack.join("") + "</div></div>" +
+      '<div><h4>Attack' + help + "</h4>" + helpHtml() + '<div class="kp-row kp-tiles">' + groups.attack.join("") + "</div></div>" +
       (groups.abil.length ? '<div><h4>Abilities</h4><div class="kp-row kp-tiles">' + groups.abil.join("") + "</div></div>" : "") +
       '<div><h4>Move</h4>' + mv + '<div class="kp-row kp-tiles">' + groups.move.join("") + groups.free.join("") + "</div></div>" +
       (groups.other.length || groups.sig.length ? '<div><h4>Other</h4><div class="kp-row kp-tiles">' + groups.sig.join("") + groups.other.join("") + "</div></div>" : "") +
-      "</div>" + (READ ? "" : '<div class="kp-row kp-endrow">' + (endOnTop() ? "" : undoBtn()) + (u.crew || u.lieut ? '<button type="button" class="kp-btn" data-cmd="crewauto" title="The crew finishes this turn on its own: it closes on your target and attacks if it hasn\'t yet.">Let them loose</button>' : "") + (endOnTop() ? "" : endBtn(u)) + "</div>" + keysHtml());
+      "</div>" + (READ ? "" : '<div class="kp-row kp-endrow">' + (endOnTop() ? "" : undoBtn()) + (u.crew || u.lieut ? '<button type="button" class="kp-btn" data-cmd="crewauto" title="The crew finishes this turn on its own: it closes on your target and attacks if it hasn\'t yet.">Let them loose</button>' : "") + (endOnTop() ? "" : endBtn(u)) + "</div>");
+  }
+  // what the tiles' colors and the keys mean: "?" opens it
+  function helpHtml() {
+    if (!UI.keys) return "";
+    return '<div class="kp-legend">' + ["attack", "gambit", "support", "move", "util"].map(function (k) { return '<span class="kp-lgl"><span class="kp-lg kp-k-' + k + '">' + KINDS[k].label + "</span> " + esc(KINDS[k].text) + "</span>"; }).join("") +
+      '<span class="kp-hint">Hover an action (or tap it) to see what it does.</span></div>' + keysHtml();
   }
   // the crew's numbers, in place of a hero's HP, Halo and turn slots
-  function crewResHtml(u, tt) {
-    function pips(n, of, cls) { var o = ""; for (var i = 0; i < of; i++) o += '<i class="' + (i < n ? cls : "kp-pip0") + '"></i>'; return o; }
+  function crewResHtml(u, tt, sub) {
     var att = tt.pressed || tt.struck;
     return '<div class="kp-res">' +
-      '<div class="kp-r" title="Lackeys left. A Strike removes one body for every full threshold of damage."><b>Bodies</b>' + pips(u.bodies, u.startBodies, "kp-pipa") + " " + u.bodies + " of " + u.startBodies + " · threshold " + u.thr + "</div>" +
-      '<div class="kp-r" title="The crew\'s own Flame, for its Strikes."><b>🔥 Flame</b>' + pips(u.F, 10, "kp-pipf") + " " + u.F + "</div>" +
-      '<div class="kp-r kp-r-turn" title="A mob has two actions, a free move and one attack a turn."><b>Turn</b>' +
-        '<span class="kp-slot' + (tt.acts ? " kp-ok" : "") + '">' + pips(tt.acts, Math.max(2, tt.acts), "kp-pipa") + " actions</span>" +
-        '<span class="kp-slot' + (tt.moved ? "" : " kp-ok") + '">' + (tt.moved ? "move used" : "free move") + "</span>" +
-        '<span class="kp-slot' + (att ? "" : " kp-ok") + '">Attack ' + (att ? "used" : "ready") + "</span></div>" +
-      statusRow(u) + nowRow(u) +
-      "</div>";
+      medalHtml(u, { sub: sub, left: u.bodies, of: u.startBodies, badge: u.bodies + "/" + u.startBodies, why: "Bodies left. A Strike removes one body for every full threshold of damage.", note: bodiesOf(u) + " · threshold " + u.thr }) +
+      turnTokens(tt, [["Move", "footsteps", !tt.moved], ["Attack", "crossed-swords", !att]], "A mob has two actions, a free move and one attack a turn.") +
+      chipsHtml(u) + "</div>";
   }
   // "Command crew": shown on the Boss's turn and the crew's own
   function crewToggle(u) {
@@ -18011,6 +18041,7 @@
       if (ds.cmd === "newsession") { UI.setup.scars = {}; UI.setup.seen = {}; saveSetup(); render(); return; }
       if (ds.cmd === "log") { UI.logOpen = !UI.logOpen; try { localStorage.setItem(LOG_KEY, UI.logOpen ? "open" : "min"); } catch (e) { /* no storage */ } UI.still = true; render(); return; }
       if (ds.cmd === "undo") { undo(); render(); return; }
+      if (ds.cmd === "help") { UI.keys = !UI.keys; render(); return; }
       if (ds.cmd === "sound") { UI.setup.sound = !soundOn(); saveSetup(); if (UI.setup.sound) sfx("blip"); render(); return; }
       if (ds.cmd === "end" && myWait() && myWait().kind === "act" && !G.busy) { endMine(); return; }
       if (ds.cmd === "crewauto" && myWait() && myWait().kind === "act" && (myWait().u.crew || myWait().u.lieut) && !G.busy) { looseCrew(); return; }
