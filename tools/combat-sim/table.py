@@ -339,6 +339,7 @@ TUNE = dict(
     meat_cost=1,               # Flame Meat Shield costs (before: 0)
     get_him='press',           # Get Him!: for 1 Flame, your Press brings every lackey's, which hit like any Press (before: 'action', instead of yours, each with a roll)
     lieut_turns=2,             # turns a round the Boss's Lieutenant takes, 1 when the Boss fights alone (a setting to measure it with: Ethan keeps it at 2)
+    ho_cost=1, ho_cut='half', ho_min=2, ho_left=35, ho_armor=False, pay_dmg=1, ho_flame=0, ho_back='',  # scratch
     lieut_hp='third',          # its HP: a 'third' of an elite's, less 1 (before: 'two', two thirds)
     lieut_fee=2,               # Flame each of its turns costs the Boss; unpaid, it does nothing (before: 0)
     lieut_left=2,              # the other lackeys a Boss keeps beside it (before: 99, all but the bodies the Lieutenants replace)
@@ -1796,11 +1797,47 @@ class Fight(foe_moves.Moves):
         self.L(f'      {t.name} is {s}.')
 
     # --- damage
+    def pay_due(self, t, src):
+        """You'll Pay for That: this foe dropped one of the Boss's lackeys."""
+        if t.owner is not None and t.kind_minion in ('crew', 'lieut') and src is not None and src.side == 'foe' and t.owner.has("You'll Pay for That"):
+            src.pay = t.owner
+
+    def hands_off(self, t, d, src, area):
+        """Hands Off My Crew: once the damage is known, the Boss takes it in the lackeys' place, their Tier less."""
+        b = t.owner
+        if not (b.has('Hands Off My Crew') and b.alive() and self.interrupt_free(b) and b.F >= TUNE['ho_cost'] - b.has('Hands Off My Crew A') and band(b, t) <= (1 if b.has('Hands Off My Crew B') else 0)):
+            return False
+        lost = min(t.bodies, max(1, d // t.thr) + bool(area)) if t.mob else 9 if d >= t.HP else 0
+        cut = {'T': b.T, '2T': 2 * b.T, 'half': d - (d + 1) // 2, 'T2': b.T + 2}[TUNE['ho_cut']]
+        mine = max(0, d - cut - (b.armor() if TUNE['ho_armor'] else 0))
+        if lost < min(TUNE['ho_min'], t.bodies or 9) or b.HP + b.vig - mine < b.maxHP * TUNE['ho_left'] / 100:
+            return False
+        self.spend_interrupt(b)
+        b.F -= TUNE['ho_cost'] - b.has('Hands Off My Crew A')
+        if TUNE['ho_cost'] - b.has('Hands Off My Crew A'):
+            self.gain_halo(b)
+        use(b, 'Hands Off My Crew')
+        self.L(f'      {b.name}: "Hands off my crew!" They take it themselves.')
+        if TUNE['ho_flame']:
+            self.add_flame(b, TUNE['ho_flame'])
+        self.damage(b, mine, src)
+        if src.alive() and 'edge' in TUNE['ho_back']:
+            src.ho_mark = b
+        if src.alive() and 'press' in TUNE['ho_back'] and band(t, src) <= t.reach + 1:
+            src.press += t.bodies if t.mob else 1
+        if src.alive() and ('hurt' in TUNE['ho_back'] or b.has('Hands Off My Crew mastery')) and band(b, src) <= 1:
+            self.damage(src, b.T, b)
+        if 'vigor' in TUNE['ho_back'] and b.alive():
+            b.vig = min(b.vigmax, b.vig + b.T)
+        return True
+
     def damage(self, t, d, src=None, area=False, pierce_vigor=False, what='hit'):
         if not t.alive() or d <= 0:
             return 0
         if getattr(t, 'aguray_by', None) is not None:
             self.L(f'      The flower of holy fire turns it aside.')
+            return 0
+        if t.owner is not None and t.kind_minion in ('crew', 'lieut') and src is not None and src.side == 'foe' and self.hands_off(t, d, src, area):
             return 0
         if t.mob:
             k = max(1, d // t.thr) + (1 if area and not t.fx.get('noAreaBody') else 0)
@@ -1808,6 +1845,7 @@ class Fight(foe_moves.Moves):
                 k = max(1, k - t.fx['bodyLess'])
             k = min(k, t.bodies)
             t.bodies -= k
+            self.pay_due(t, src)
             if t.owner is not None and t.kind_minion == 'crew':
                 self.old_heroics(t.owner, 'a lackey lost')
             self.L(f'      {t.name} loses {k} bod{"y" if k == 1 else "ies"} ({t.bodies} left).')
@@ -1904,6 +1942,7 @@ class Fight(foe_moves.Moves):
             if src is not None and src.fx.get('drop'):
                 self.add_flame(src, src.fx['drop'])
         if t.owner is not None:
+            self.pay_due(t, src)
             self.L(f'      {t.name} is scattered.')
             return
         if t.side == 'foe':
@@ -2713,6 +2752,7 @@ class Fight(foe_moves.Moves):
                         self.defeat(t, a)
             if sim.AUTO and t.mob and sim.bodies(t):
                 t.bodies -= 1
+                self.pay_due(t, a)
                 self.L(f'      The Press drops one of {t.name}.')
                 if t.bodies <= 0:
                     self.defeat(t, a)
@@ -3072,6 +3112,8 @@ class Fight(foe_moves.Moves):
         if getattr(a, 'hl_boon', None) is t:
             boons += 1
             a.hl_boon = None
+        if getattr(t, 'pay', None) is a and a.has("You'll Pay for That A"):
+            boons += 1
         opened = a.has('Open Wound B') and a.S('Bleeding') and a.on_turn and a.once['wound_t'] != self.turn_id
         if opened:
             a.once['wound_t'] = self.turn_id
@@ -3425,6 +3467,16 @@ class Fight(foe_moves.Moves):
             d += TUNE['fed_dmg'] * a.T
             notes.append('Fed by Wounds')
             use(a, 'Fed by Wounds')
+        if getattr(t, 'ho_mark', None) is a:
+            d += a.T
+            t.ho_mark = None
+        if getattr(t, 'pay', None) is a:
+            d += (a.T + 1) // 2 * (1 + a.has("You'll Pay for That mastery")) if TUNE['pay_dmg'] == 'half' else a.T * (TUNE['pay_dmg'] + a.has("You'll Pay for That mastery"))
+            if a.has("You'll Pay for That B"):
+                pen += 9
+            t.pay = None
+            use(a, "You'll Pay for That")
+            notes.append("You'll Pay for That")
         if a.has('Two Blows, One Breath') and a.press_target is t and a.press_hits:
             d += 2 if a.has('Three Blows') else 1
         if a.has('A Few Serious Blows') and not extra and (not a.once['afsb'] or (a.has('Serious Blow') and t.name not in a.once)):
