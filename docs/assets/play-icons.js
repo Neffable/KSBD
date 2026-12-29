@@ -127,6 +127,24 @@ window.KSBDIcons = {
   "Word-Smith": "scroll-quill",
   "The Refined": "gems"
  },
+ "hue": {
+  "Belligerent Knight": "#6484e0",
+  "Wall of Throne": "#c3ecff",
+  "Juggernaut": "#5cbcf5",
+  "The Boss": "#93a0c4",
+  "Cutter": "#f04a5c",
+  "Shadeside Knife": "#b0709c",
+  "Duellist": "#fdc6c4",
+  "The Hunter": "#dc8f86",
+  "Halo-Bearer": "#d4e42a",
+  "Atru Mystic": "#a0ffc4",
+  "Iron Monk": "#6fa51e",
+  "The Master": "#46c283",
+  "White Hand": "#ecdcf4",
+  "Red Hand": "#cc5ca6",
+  "Word-Smith": "#b0a0fb",
+  "The Refined": "#836ef9"
+ },
  "foe": [
   [
    "king\\b|satrap|emperor|solomon",

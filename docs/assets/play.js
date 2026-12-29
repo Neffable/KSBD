@@ -16000,6 +16000,7 @@
     if (camp && !(sv && sv.camp && sv.camp.id === camp.id)) svEnc = null;
     var arena = CAMP.arena.picking(), inArena = !!CAMP.arena.run();
     if (arena) { svEnc = null; anyWounds = anyHalo = anyScar = anySeen = anyTwice = anyFall = false; burned = oaths = []; }
+    var foesBy = (NET.foesHtml && !arena && (!camp || CAMP.tag() && !(inArena && camp.arena.over)) ? '<div class="kp-row kp-mode kp-foesby"><span>Who runs the foes</span>' + NET.foesHtml() + "</div>" + (s.gm ? '<p class="kp-hint">' + (s.gm === NET.HOST ? "You move the foes, pick their attacks" : esc(NET.name(s.gm)) + " moves the foes, picks their attacks") + ", and " + (s.gm === NET.HOST ? "are" : "is") + " asked before a foe interrupts. The computer can finish any foe's turn.</p>" : "") : ""); // in the arena it's with the options
     return '<div class="kp-setup">' +
       (GAME.title || camp ? "" : '<p><button type="button" class="kp-btn kp-sm" data-camp="list">Campaigns</button> ' + (arena ? '<button type="button" class="kp-btn kp-sm" data-arena="cancel">Back to single fights</button>' : '<button type="button" class="kp-btn kp-sm" data-arena="open">Arena</button>') + ' <span class="kp-hint">Play a story in scenes, or build one. Or fight waves of foes until you fall.</span></p>') +
       (camp && !inArena ? '<p class="kp-hint">This party is for <b>' + esc(camp.name || "your campaign") + "</b>. It keeps its Wounds, Halo, Scars and Debt to itself.</p>" : "") +
@@ -16026,8 +16027,8 @@
       '<div class="kp-row kp-mode"><span>Fight Tier</span><button type="button" class="kp-btn kp-sm' + (!+s.tier ? " kp-on" : "") + '" data-tierset="0">Party\'s (' + ROMAN[fightTier()] + ")</button>" + [1, 2, 3, 4, 5].map(function (t) { return '<button type="button" class="kp-btn kp-sm' + (+s.tier === t ? " kp-on" : "") + '" data-tierset="' + t + '">' + ROMAN[t] + "</button>"; }).join("") + "</div>" +
       (fightTier() > 1 ? '<p class="kp-hint">At Tier ' + ROMAN[fightTier()] + " every foe in a fight written for a lower Tier is rebuilt up to it with the foe-building rules: +1 Guard, to hit, starting Flame and mob threshold a Tier, +4 damage a Tier, and +4.5 HP a Tier (elites +6.75).</p>" : "") +
       '<div class="kp-encs">' + encRows + "</div>" + MAPS.setupRow())) +
-      (NET.foesHtml && !arena && (!camp || CAMP.tag() && !(inArena && camp.arena.over)) ? '<div class="kp-row kp-mode kp-foesby"><span>Who runs the foes</span>' + NET.foesHtml() + "</div>" + (s.gm ? '<p class="kp-hint">' + (s.gm === NET.HOST ? "You move the foes, pick their attacks" : esc(NET.name(s.gm)) + " moves the foes, picks their attacks") + ", and " + (s.gm === NET.HOST ? "are" : "is") + " asked before a foe interrupts. The computer can finish any foe's turn.</p>" : "") : "") +
-      '' + (NET.setupHtml ? NET.setupHtml() : "") + '<h3>3. Options</h3><label class="kp-chk"><input type="checkbox" data-ask ' + (s.ask ? "checked" : "") + "> Ask me before my heroes react (clash, Plant the Staff, Fold Away…)</label>" +
+      (inArena ? "" : foesBy) +
+      '' + (NET.setupHtml ? NET.setupHtml() : "") + '<h3>3. Options</h3>' + (inArena ? foesBy : "") + '<label class="kp-chk"><input type="checkbox" data-ask ' + (s.ask ? "checked" : "") + "> Ask me before my heroes react (clash, Plant the Staff, Fold Away…)</label>" +
       (Object.keys(s.party || {}).some(function (k) { return s.party[k] && s.party[k] !== "off" && HEROES[k] && HEROES[k].disc === "The Boss"; })
         ? '<label class="kp-chk"><input type="checkbox" data-cmdcrew ' + (s.cmdCrew ? "checked" : "") + "> Command the Boss's crew: move it and pick its attack yourself (untick and it acts on its own after the Boss)</label>" : "") +
       '<label class="kp-chk"><input type="checkbox" data-confirm ' + (s.confirm !== false ? "checked" : "") + "> Show what an action does before using it (untick and one that needs no target starts on the first tap)</label>" +
@@ -16283,7 +16284,14 @@
       return '<div class="kp-looks" role="group" aria-label="Model">' + ALL.map(function (a) { return b("m", a[0], a[0] === o.m, (a[0] ? '<img src="' + esc(src(a[0])) + '" alt="" loading="lazy" draggable="false">' : '<i aria-hidden="true">?</i>') + "<span>" + esc(a[1]) + "</span>", "kp-look"); }).join("") + "</div>" +
         '<div class="kp-row kp-looksize" role="group" aria-label="Size">' + SIZES.map(function (s) { return b("z", s[0], s[0] === o.z, s[1], "kp-btn kp-sm"); }).join("") + '</div><p class="kp-hint">Models stand on the 3D map, on computers. On the flat map its picture is on the token.</p>';
     }
-    return { ALL: ALL, clean: clean, pic: pic, name: name, html: html };
+    // foes who can share another's model: Layla Brimstone is a Gun Witch, a knight's master is a knight, and a satrap dresses in gold like a warlord
+    var SAME = { "layla-brimstone": "gun-witch", "imperial-satrap": "golden-army-warlord", "belligerent-knight-master": "belligerent-knight", warband: "wardevil", "void-drift-devils": "unbound-devil", "thorn-knight-captain": "6-juggernaut-star", "thorn-outrider": "6-juggernaut-star", "thorn-lance": "6-juggernaut-star" };
+    // the picture of the model someone wears in 3D when nobody has picked one, or "": by their name, then what they are
+    function worn(who, key) {
+      var pair = /^Blue Bellied (Meng)\b/.exec(who), l = [pair ? pair[1].toLowerCase() : String(who).toLowerCase().split(/[\s\d]/)[0], key, SAME[key]].filter(function (m) { return m && m !== "plain" && find(m); });
+      return l.length ? src(l[0]) : "";
+    }
+    return { ALL: ALL, base: at.replace(/play\.js.*$/, ""), SAME: SAME, worn: worn, clean: clean, pic: pic, name: name, html: html };
   })();
   function dressOf(u) { return u && (u.dress || G && G.enc && G.enc.looks && u.side === "foe" && has(G.enc.looks, u.key) && G.enc.looks[u.key] || u.def && u.def.dress) || null; }
   root.addEventListener("click", function (ev) {
@@ -16409,12 +16417,10 @@
       var c = u.side === "pc" ? DICE.color(u) : "#7d3226", tok = root.querySelector('.kp-board .kp-tok[data-unit="' + u.id + '"]'), has = function (n) { return tok && tok.classList.contains(n); };
       var dr = dressOf(u) || { m: "", z: 1 }, as = u.kind === "mob" ? "crowd of foes" : u.side === "pc" ? "hero" : "foe";
       return { id: u.id, zone: u.pos, side: u.side, up: alt(u), color: c, size: dr.z * (u.kind === "Legend" ? 1.45 : u.kind === "elite" || lent(u) === "jagganoth" ? 1.2 : u.crew ? 0.85 : 1), bodies: u.kind === "mob" ? Math.max(1, u.bodies) : 0, down: !!u.down,
-        looks: dr.m === "plain" ? [as] : [dr.m, lent(u) || twin(u) || first(u), u.tpl || u.key || u.def && u.def.key || "", SAME[u.tpl || u.key] || "", as],
+        looks: dr.m === "plain" ? [as] : [dr.m, lent(u) || twin(u) || first(u), u.tpl || u.key || u.def && u.def.key || "", LOOKS.SAME[u.tpl || u.key] || "", as],
         ring: has("kp-tgtable") ? u.side === "pc" ? "#58e0cc" : "#ff6a48" : has("kp-act") ? "#ffd77e" : has("kp-sel") ? "#e0523c" : has("kp-ready") ? "#58e0cc" : "" };
     }
     function pet3(u) { return { id: petId(u), zone: u.pet.c, side: "pc", up: 0, color: DICE.color(u), size: 1, bodies: 0, down: false, looks: ["hound"], ring: "", pet: true }; }
-    // foes who can share another's model: Layla Brimstone is a Gun Witch, a knight's master is a knight, and a satrap dresses in gold like a warlord
-    var SAME = { "layla-brimstone": "gun-witch", "imperial-satrap": "golden-army-warlord", "belligerent-knight-master": "belligerent-knight", warband: "wardevil", "void-drift-devils": "unbound-devil", "thorn-knight-captain": "6-juggernaut-star", "thorn-outrider": "6-juggernaut-star", "thorn-lance": "6-juggernaut-star" };
     // and a pair with one stat block, told apart by name. Nameless Pursuers take turns: the ring dancer, the archer, the frog
     function twin(u) {
       if (u.key === "pursuer") return ["", "archer", "frog"][G.units.filter(function (x) { return x.key === u.key; }).indexOf(u) % 3];
@@ -18151,7 +18157,7 @@
   registerRoster();
 
   // campaigns: the builder, and the one being played
-  CAMP = window.KSBDCampaigns({ esc: esc, restUp: restUp, UI: UI, root: root, APP: APP, APP_HOME: APP_HOME, creator: CREATOR, BAG: BAG, HEROES: HEROES, BASE: BASE, isCustom: isCustom, roster: roster, registerOne: registerOne, FOES: FOES, ENCOUNTERS: ENCOUNTERS, ROMAN: ROMAN, FIGHTS: FIGHTS, MAPS: MAPS, NET: NET, tab: GAME.tab, tabNow: GAME.tabNow,
+  CAMP = window.KSBDCampaigns({ esc: esc, SOLO: SOLO, look: LOOKS.worn, assets: LOOKS.base, restUp: restUp, UI: UI, root: root, APP: APP, APP_HOME: APP_HOME, creator: CREATOR, BAG: BAG, HEROES: HEROES, BASE: BASE, isCustom: isCustom, roster: roster, registerOne: registerOne, FOES: FOES, ENCOUNTERS: ENCOUNTERS, ROMAN: ROMAN, FIGHTS: FIGHTS, MAPS: MAPS, NET: NET, tab: GAME.tab, tabNow: GAME.tabNow,
     findEnc: findEnc, saved: savedFight, dropFight: dropFight, endFight: function () { if (G) { G.token = {}; G.waiting = null; } }, saveSetup: saveSetup, render: render, log: log, state: function () { return G; } });
   // the grandest of the arena's floors, as a fight of its own
   (function (e) { gatherField(e); buildMap(e); ENCOUNTERS.push(e); })({ id: "champion", name: "The Champion's Floor", level: "Standard", text: "A bout on the arena's grandest floor, round the block where its champions are made.",

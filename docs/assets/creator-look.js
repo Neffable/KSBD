@@ -19,14 +19,8 @@ window.KSBDLook = function (K) {
   // blindness. Kept clear of gold (XP), teal (actives) and orange-red (interrupts).
   // The four in a Path also differ in lightness, and a colour never stands alone: there's always a crest and a name.
   var PATHS = { Iron: ["#91c8f8", "shield"], Edge: ["#f0447c", "crescent-blade"], Breath: ["#b4e46a", "lotus-flower"], Art: ["#ad86fa", "third-eye"] };
-  var DISCS = {
-    "Belligerent Knight": "#6484e0", "Wall of Throne": "#c3ecff", "Juggernaut": "#5cbcf5", "The Boss": "#93a0c4",
-    "Cutter": "#f04a5c", "Shadeside Knife": "#b0709c", "Duellist": "#fdc6c4", "The Hunter": "#dc8f86",
-    "Halo-Bearer": "#d4e42a", "Atru Mystic": "#a0ffc4", "Iron Monk": "#6fa51e", "The Master": "#46c283",
-    "White Hand": "#ecdcf4", "Red Hand": "#cc5ca6", "Word-Smith": "#b0a0fb", "The Refined": "#836ef9"
-  };
   var LOOKS = [["flags", "Hanging flags", "Abilities are icons. Pick one to read it large."], ["ledger", "Ledger", "Every ability on its own row, for comparing."]];
-  var KEY = "ksbd-creator-look", IC = window.KSBDIcons || { body: {}, disc: {} }, D = K.D, esc = K.esc, root = K.root;
+  var KEY = "ksbd-creator-look", IC = window.KSBDIcons || { body: {}, disc: {}, hue: {} }, DISCS = IC.hue, D = K.D, esc = K.esc, root = K.root;
   var open = "", menu = false;
 
   function now() { var v = null; try { v = localStorage.getItem(KEY); } catch (e) { /* no storage */ } return v === "ledger" ? v : "flags"; }
