@@ -108,12 +108,12 @@ function tests({ X, mk, diff }) {
     return '' + out === '4,1,false,true,0,false,false,2,0,true' || out;
   };
   T['Battle Trance: for your own abilities, martial trees too, but nobody else\'s'] = async () => {
-    const K = 'Belligerent Knight', out = [], at = (halo, hp) => { const c = mk({ disc: K, abil: ['Red Flush'] }); c.u.halo = halo; if (hp) c.u.HP = hp; return c; };
-    const dmg = c => sum(c.u, 'edge', 'strike', c.f), base = dmg(at(0));
+    const K = 'Belligerent Knight', out = [], at = (halo, hp) => { const c = mk({ disc: K, abil: ["Mendicant's Body"] }); c.u.halo = halo; if (hp) c.u.HP = hp; return c; };
+    const less = c => sum(c.u, 'dr', null, c.f), base = less(at(0)); // Mendicant's Body: attacks deal 1 less while you're bloodied
     // the foe has Excise the Weakness, then a bonus against bloodied targets
     const foe = (c, how) => { const n = net(c.f, c.u, 'strike'); how(c.f); return net(c.f, c.u, 'strike') - n; };
     const excise = f => { f.def.excise = true; }, vs = f => { f.def.fx = { vs: [{ if: 'bloodied', boon: 1 }] }; };
-    for (const [halo, hp] of [[3], [4], [0, 5]]) out.push([dmg(at(halo, hp)) - base, foe(at(halo, hp), excise), foe(at(halo, hp), vs)].join('/'));
+    for (const [halo, hp] of [[3], [4], [0, 5]]) out.push([less(at(halo, hp)) - base, foe(at(halo, hp), excise), foe(at(halo, hp), vs)].join('/'));
     // Scent of Blood, against someone in the trance
     const c = mk({ abil: ['Scent of Blood'], ally: 1 }); c.b.disc = K; const hit = () => sum(c.u, 'hit', 'strike', c.b), h = hit(); c.b.halo = 4; out.push(hit() - h); c.b.HP = 5; out.push(hit() - h);
     return '' + out === '0/0/0,1/0/0,1/1/1,0,1' || out;
