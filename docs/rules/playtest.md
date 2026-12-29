@@ -3512,6 +3512,39 @@ How many fights in 100 are won, before / after. Each row is a fighter who follow
 
 `python3 tools/combat-sim/sword_souls.py` runs both tables. It lets anyone Declare, as the Sword Law test does.
 
+## Ki Rata, reworked
+
+[Ki Rata](styles.md#ki-rata) got rules of its own: one point and one foe, too much power hurts you, total concentration, and it stands alone. It's still meant to be the strongest style, with every drawback kept. Points now pushes past the limit, Gentle Forms is about holding your focus and not tearing yourself apart, and Time Stop ends the fight before it matters. *Terror of Stillness*, *Numbing Point*, *Lasting Numbness*, *Mercy of the Temple* and *Second Breath* are gone.
+
+One Ki Rata fighter with three fighters of other styles: how many fights in 100 the party wins. Before / after, 1,500 fights a cell, three kinds of fight averaged. Differences of 1 or 2 points are mostly luck.
+
+| Tier | Points | Gentle Forms | Time Stop | The Art of Cutting | No style |
+| --- | --- | --- | --- | --- | --- |
+| I | 67 / 70 | 65 / 66 | 75 / 74 | 58 | 52 |
+| II | 83 / 87 | 82 / 81 | 86 / 85 | 69 | 59 |
+| III | 77 / 80 | 74 / 77 | 80 / 80 | 74 | 53 |
+| IV | 84 / 91 | 81 / 82 | 90 / 89 | 76 | 52 |
+| V | 92 / 96 | 90 / 93 | 93 / 96 | 98 | 77 |
+
+Alone, 3,000 fights a cell:
+
+| Tier | Points | Gentle Forms | Time Stop | The Art of Cutting | No style |
+| --- | --- | --- | --- | --- | --- |
+| I | 78 / 82 | 78 / 77 | 91 / 91 | 64 | 53 |
+| II | 93 / 95 | 91 / 90 | 93 / 94 | 70 | 53 |
+| III | 85 / 88 | 79 / 87 | 89 / 92 | 78 | 44 |
+| IV | 93 / 94 | 86 / 91 | 94 / 94 | 74 | 41 |
+| V | 90 / 97 | 82 / 90 | 88 / 97 | 97 | 35 |
+
+- **It leads up to Tier IV, but not at Tier V.** There The Art of Cutting is level with it. With one more elite in every fight, it's behind: 75 (Points), 64 and 73, against 82. Before the rework they were 58, 51 and 60.
+- **Much of the old lead was *Coil Away*.** Halving a Strike every round is worth about 8 points. It stays free.
+- ***Count the Points* is the biggest gain,** about 4 points for the boon.
+- **Gentle Forms' safety hardly shows in one fight.** The script's fighter loses about half a HP to each Strike, so there's little to save. It's worth more when HP has to last.
+- **Foes that go for its focus** change little: with elites and Legends trying to Daze, Points gains a point or so and the other branches are level.
+- **Not played by the script:** *Breathe Again*, *Nine Strikes*, *The 46th Strike*, *Unseen Fingers*, *Meridian Map* and being hunted.
+
+`python3 tools/combat-sim/ki_rata.py` runs the first table; add `alone`, `crowd` or `daze` after the Tiers for the others. Like Sword Law's, it lets anyone Declare, so don't compare it with the older style tables.
+
 ## Leisure Kicks, reworked
 
 [Leisure Kicks](styles.md#leisure-kicks) got one idea to follow: *nobody here deserves my hands*. Feet are for the fight and hands are for the kill, and everything that taunts now happens because a foe missed, not in place of your Strike. Nineteen things changed. The Form, Contempt, the torn silk, the killing blow and the capstone didn't.

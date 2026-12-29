@@ -565,6 +565,7 @@
     "Lent skin": "The gem skin an ally lent you. Harden or let go, free, once a turn, before you attack: +3 Armor while you're hard, but your Strikes deal half damage.",
     "Yebn Bal Pura's Last Purity": "Free, once a story. For the rest of the fight your Clarity is 5, the eye can't hurt you, and you're immune to every status.",
     "The Worldstone Whole": "Once a story: for the rest of the fight, nothing below your Tier can hurt you or any ally within Short, and everything else deals half damage to you. Any foe whose Strike hits you takes damage equal to your Tier, ignoring Armor. Your Strikes deal no damage until the fight is over.",
+    "One Slow Breath": "One action, before your Strike. However much Flame you put into this turn's Strike, none of it is past your limit, and the foe counts as Pressed.",
     "Change Form": "One action. Switch to another Form you know. Its effect, upgrades and keystones take over from the old one's. Your passives and interrupts stay on. Your loadout stays the same, and anything you've already used up stays used.",
     "Drop Form": "Free, once a turn, before you attack. Drop your Form and stand in none: you lose its effect, upgrades and keystones, and keep everything else. Taking up a Form again is a Change Form, for an action.",
     "Free Rush": "One Down, Next. You dropped a foe: Rush another one, without spending an action, your Press or your free move.",
@@ -2243,9 +2244,20 @@
     if (hold) { onceUse(u, hold); log("pc", nm(u) + " is " + how + ", but keeps their focus (Monk's Silence)."); return; }
     u.unfocused = true;
     log("pc", nm(u) + " is " + how + ", and their focus breaks: no extra damage from Single Point until their next turn.");
-    if (S(u, "Exposed")) return;
-    setStatus(u, "Exposed", 99);
-    if (S(u, "Exposed")) u.st.Exposed.focus = true;
+    if (!S(u, "Exposed")) {
+      setStatus(u, "Exposed", 99);
+      if (S(u, "Exposed")) u.st.Exposed.focus = true;
+    }
+    // Breathe Again: the computer pays at once, and settleScars() asks a player once the blow is done
+    if (!breathInt(u)) return;
+    if (u.ctrl === "me" && asks()) u.breathAsk = true; else breatheAgain(u);
+  }
+  function focusBack(u) { u.unfocused = false; if (S(u, "Exposed") && u.st.Exposed.focus) delete u.st.Exposed; }
+  function breathInt(u) { return u.unfocused && (u.gints || []).filter(function (c) { return c.on === "focus" && gIntUsable(u, c); })[0]; }
+  function breatheAgain(u) {
+    var c = breathInt(u); if (!c) return;
+    gIntSpend(u, c, u); focusBack(u);
+    log("pc", nm(u) + " breathes, and their focus is whole again (Breathe Again).");
   }
   function clearStatus(t, s) { delete t.st[s]; if (s === "Disarmed") armsSync(t); if (s === "Immobile" && t.heldBy) releaseHold(t); }
   function releaseHold(t) {
@@ -2736,6 +2748,10 @@
     }
     while (G.gone && G.gone.length && !G.over) { var gn = G.gone.shift(); if (byId(gn.id)) { await headlong(byId(gn.id), gn.from, true); await duelFollow(byId(gn.id)); } } // foes that teleported
     await gLastActs();
+    for (var ki = 0, kl = G.units.filter(function (u) { return u.breathAsk; }); ki < kl.length; ki++) {
+      kl[ki].breathAsk = false;
+      if (breathInt(kl[ki]) && await askModal(kl[ki], "Breathe Again", nm(kl[ki]) + "'s focus is broken. Spend 2 Flame and your interrupt to get it back at once?", [{ label: "Breathe", text: "You have " + kl[ki].F + " Flame", v: true }, { label: "Let it go", text: "Exposed to the next Strike, and no extra damage from Single Point, until your next turn", v: false }])) breatheAgain(kl[ki]);
+    }
     for (var si = 0, sl = G.units.filter(function (u) { return u.slipAsk; }); si < sl.length; si++) { sl[si].slipAsk = false; if (canAnswer(sl[si])) await gmSlip(sl[si]); }
     var hs = G.units.filter(function (u) { return u.scarAsk && !u.down && !u.gone; });
     for (var i = 0; i < hs.length; i++) {
@@ -3830,6 +3846,7 @@
     gIntSpend(pick.who, pick.c);
     log("pc", nm(pick.who) + " uses " + esc(pick.c.src) + ": " + nm(pick.by) + " acts before " + nm(f) + ".");
     var w0 = G.waiting, b0 = G.busy; G.busy = false;
+    if (pick.c.src === "Stolen Moment") pick.by.stolenNow = f.id;
     await takeTurn(pick.by, 1);
     G.busy = b0; if (!G.over) G.waiting = w0;
     await settleScars();
@@ -5147,27 +5164,75 @@
     if (a.side === "foe") a.once.firstStrike = true;
     if (r.hit && declared && !o.noPay && alive(a) && !G.over) await fateLands(a, t);
     if (a.gp && a.gp.length && alive(a) && !o.noPay) {
-      var rc = overFlame(a, w);
-      if (rc && rc.spare) { rc.by.spare--; log("pc", nm(a) + " lets the force out through a hidden channel: no self-damage this time (Hidden Channel)."); }
-      else if (rc) { log("pc", nm(a) + "'s own body pays for it: " + rc.n + " damage (" + rc.why + ")."); damage(a, rc.n, null); await settleScars(); }
+      var rc = overFlame(a, w), slow = slowBlow(a);
+      if (slow) G.turn.slow = false; // One Slow Breath is for one Strike
+      if (rc && await throughChannel(a, rc)) log("pc", nm(a) + " lets the force out through a hidden channel: no self-damage this time, and no Flame at the start of the next turn (Hidden Channel).");
+      else if (rc) { log("pc", nm(a) + "'s own body pays for it: " + rc.n + " damage (" + rc.why + ")."); await selfHurt(a, rc.n); }
+      if (r.hit && !G.over && alive(a)) await doubling(a, r.on || t, w, declared, o, slow);
       if (r.hit && !G.over) await gAgain(a, t, w, r, declared, o);
     }
     return r;
   }
 
-  // Single Point: each Flame wagered over your Tier + 2 costs you 1 HP (what a
+  // Single Point: each Flame wagered past your limit (Tier + 2, or 6) costs you 1 HP (what a
   // Strike with that wager costs, or null)
   function overFlame(u, w) {
-    var c = u.gp && u.gp.length ? gmatch(u, "recoil", null, null, {})[0] : null, safe = c ? Math.max(c.floor, u.T + c.over) : 0;
-    if (!c || w <= safe) return null;
-    var half = !!(u.has && u.has["Ten-Point Blow"]); // the Points keystone
-    return { by: c, safe: safe, spare: c.spare > 0, n: half ? Math.ceil((w - safe) / 2) : w - safe, why: esc(c.src) + ": " + w + " Flame, and " + safe + " is safe" + (half ? ", halved by Ten-Point Blow" : "") };
+    var c = u.gp && u.gp.length ? gmatch(u, "recoil", null, null, {})[0] : null, safe = c ? Math.max(c.floor, u.T + c.over) + (!u.swung && G.turn && G.turn.u === u && gtag(u, "heldBreath") ? 2 : 0) : 0;
+    if (!c || w <= safe || slowBlow(u)) return null;
+    var half = !!(u.has && u.has["Silent Voice"]); // the Gentle Forms keystone
+    return { by: c, safe: safe, over: w - safe, spare: !!gtagRec(u, "channel"), n: half ? Math.ceil((w - safe) / 2) : w - safe, why: esc(c.src) + ": " + w + " Flame, and " + safe + " is safe" + (half ? ", halved by Silent Voice" : "") };
+  }
+  // One Slow Breath: an action already breathed into this turn's Strike
+  function slowBlow(u) { return !!(G.turn && G.turn.u === u && G.turn.slow); }
+  // Ten-Point Blow, the Points keystone: 2 more damage for each Flame past the limit
+  function overDmg(u, w) { var c = u.has && u.has["Ten-Point Blow"] ? overFlame(u, w) : null; return c ? 2 * c.over : 0; }
+  // Hidden Channel: once a fight, and it costs the next turn's Flame, so a player is asked
+  async function throughChannel(u, rc) {
+    var c = gtagRec(u, "channel"); if (!c) return false;
+    if (u.ctrl === "me" && asks()) {
+      if (!await askModal(u, "Hidden Channel", "That Strike costs " + nm(u) + " " + rc.n + " HP. Once a fight, you can let the force out through a hidden channel instead.", [{ label: "Use it", text: "No self-damage, and no Flame at the start of your next turn", v: true }, { label: "Take the damage", text: rc.n + " damage. You have " + u.HP + " HP", v: false }])) return false;
+    } else if (rc.n < 2 && rc.n < u.HP) return false;
+    onceUse(u, c); u.noFirstFlame = true;
+    return true;
+  }
+  // damage Ki Rata does to its own user. Nine Strikes: once a fight, it can't drop you
+  async function selfHurt(u, n) {
+    var c = n >= u.HP + (u.vig || 0) ? gtagRec(u, "nineStrikes") : null;
+    if (c) {
+      onceUse(u, c); u.vig = 0; u.HP = 1;
+      log("pc", nm(u) + " should be dead from that, and isn't: 1 HP left (Nine Strikes).");
+      setStatus(u, "Dazed", 1);
+    } else damage(u, n, null);
+    await settleScars();
+  }
+  // Doubling: a Strike that drops its target is made again at another foe in reach, as hard as the first, for half your Tier in HP
+  async function doubling(u, t, w, declared, o, slow) {
+    var cost = Math.ceil(u.T / 2), at = o.gname ? gatk(u, o.gname, t) : null, far = function (f) { return band(u, f) <= (at ? gReach(u, at) : o.reach === undefined ? reachOf(u, "strike") : Math.max(o.reach, reachOf(u, "strike"))); };
+    var pressed = slow || !!(G.turn && G.turn.u === u && (G.turn.pHit || {})[t.id]);
+    if (o.area || !gtag(u, "doubling")) return;
+    while (!alive(t) && alive(u) && !G.over) {
+      var near = enemies(u).filter(far).sort(function (a, b) { return (a.kind === "mob" ? 1 : 0) - (b.kind === "mob" ? 1 : 0) || a.HP - b.HP; }), f = near[0];
+      if (!f) return;
+      if (u.ctrl === "me" && asks()) f = await askModal(u, "Doubling", nm(t) + " falls. Make the same blow again? It costs no Flame and ignores Guard, and " + nm(u) + " takes " + cost + " damage.", near.map(function (q) { return { label: q.name, text: secret(q) ? defSeen(q, u) : "Defense " + defense(q, u), v: q }; }).concat([{ label: "Stop here", v: null }]));
+      else if (u.HP + (u.vig || 0) <= cost + 0.15 * u.maxHP) return;
+      if (!f) return;
+      log("pc", nm(u) + " makes the same blow again at " + nm(f) + " (Doubling).");
+      await selfHurt(u, cost);
+      if (!alive(u) || !alive(f) || G.over) return;
+      var tn = G.turn, was = tn && tn.u === u ? (tn.pHit = tn.pHit || {})[f.id] : 0;
+      if (pressed) tn.pHit[f.id] = 1;
+      var more = { label: "Doubling", noPay: true, ignoreGuard: true, declared: declared, softMiss: "Doubling", slow: slow };
+      ["dmg", "edge", "ignoreArmor", "pierce", "ignCover", "ignoreScale", "wagerMult", "mult", "gname", "gen", "gHit", "boons", "hit", "will", "holy"].forEach(function (k) { if (o[k] !== undefined) more[k] = o[k]; });
+      await strike(u, f, w, more);
+      if (pressed && !was) delete tn.pHit[f.id];
+      t = f;
+    }
   }
   // how much Flame the computer puts into a Strike like that: not enough to
   // fall over, and past 8 only when the damage is worth the blood
   function aiFlame(u, t, w) {
     var c = overFlame(u, w); if (!c || c.spare) return w;
-    if (w > 8 && c.n === w - c.safe && u.has["Eight Points"]) { w = 8; c = overFlame(u, w); }
+    if (w > 8 && c.n === c.over && u.has["Eight Points"] && !u.has["Ten-Point Blow"]) { w = 8; c = overFlame(u, w); }
     return c && c.n >= u.HP + (u.vig || 0) ? Math.min(w, Math.max(c.safe, t ? minWager(u, t) : 0)) : w;
   }
 
@@ -5225,9 +5290,9 @@
   function bloodyTo(u, t) { return bloodied(t) || S(t, "Poisoned") && gtag(u, "poisonBlood"); }
   var CUTTING = "The Art of Cutting", WALL = "Krayu Mat and Aguray Mat";
   function styleDmg(n, src, tr) { return { x: "edge", n: n, on: "strike", src: src, tr: tr, g: "s" }; }
-  // the two that don't depend on the target: Crashing Wave's empty purse and Leisure Kicks' heels
+  // the ones that don't depend on the target: Ki Rata past the limit, Crashing Wave's empty purse and Leisure Kicks' heels
   function plainStyleDmg(a, o) {
-    var out = [], cl = clingEdge(a), he = o.hands ? 0 : heelDmg(a);
+    var ov = o.slow ? 0 : overDmg(a, o.wager || 0), out = ov ? [styleDmg(ov, "Ten-Point Blow", "Ki Rata")] : [], cl = clingEdge(a), he = o.hands ? 0 : heelDmg(a);
     if (cl) out.push(styleDmg(cl, "Nothing to Cling To", "Invincible Heavy Crashing Wave"));
     if (he) out.push(styleDmg(he, "Rain of Heels", "Leisure Kicks"));
     return out;
@@ -5827,7 +5892,8 @@
     if (u.lastStand) u.lastStand.on = true;
     if (u.lifeCut) { u.lifeCut.on = true; addFlame(u, 4); log("pc", nm(u) + " gains 4 Flame, and their Strikes this turn can't miss (The Life Cut)."); }
     if (u.side === "foe" && !S(u, "Concealed") && !(u.def && u.def.invisible)) u.wasSeen = true;
-    if (u.unfocused) { u.unfocused = false; if (S(u, "Exposed") && u.st.Exposed.focus) delete u.st.Exposed; }
+    if (u.unfocused) focusBack(u);
+    u.breathAsk = false;
     if (u.st.Overextended) delete u.st.Overextended;
     if (u.st.Guarded) delete u.st.Guarded;
     if (u.st.Ready) delete u.st.Ready;
@@ -5913,7 +5979,7 @@
         if (u.lifeCut && u.lifeCut.on) { u.lifeCut = null; log("info", nm(u) + "'s borrowed moment is over (The Life Cut)."); }
       }
       if (mine && !G.turn.bonus) { // Sword Law: what your last turn was like
-        u.swung = !!(G.turn.struck || G.turn.nStrike); u.opened = true;
+        u.swung = !!(G.turn.struck || G.turn.nStrike); u.opened = true; u.lastPress = G.turn.pHit || null;
         if (u.heap && !--u.heap) log("info", "What " + nm(u) + " propped in the way falls over.");
         u.dropLast = !!u.dropNew; u.dropNew = false;
       }
@@ -5940,6 +6006,10 @@
       if (u.mocks) Object.keys(u.mocks).forEach(function (id) { if (!--u.mocks[id]) delete u.mocks[id]; });
     }
     if (G.turn && G.turn.u === u && !G.turn.bonus) u.dryTurn = null;
+    if (u.heart && alive(u) && G.turn && G.turn.u === u && !G.turn.bonus) {
+      if (u.heart.now) u.heart.now = false; // hit as this turn was starting: its next one is still to come
+      else { var ht = u.heart; u.heart = null; log("pc", nm(u) + "'s heart stops for a beat (The Points Close)."); damage(u, ht.n, byId(ht.by)); }
+    }
     u.struckLast = !!(G.turn && G.turn.u === u && G.turn.struck); u.fromHid = false;
     if (!(G.turn && G.turn.bonus)) u.eyeHit = false;
     var hz = alive(u) && featU(u, "hazard", u);
@@ -7808,6 +7878,7 @@
       if (!bonusActs) BAG.goldTurn(u, G.turn);
       if (goesFirst(u) && !bonusActs) { u.gonce.headStart = 1; moreActs(); log("pc", nm(u) + " can't wait: first to act, with an extra action (Impatient)."); }
       if (u.extraNow) { G.turn.extra = u.extraNow; u.extraNow = null; }
+      if (bonusActs && u.stolenNow) { G.turn.stolen = u.stolenNow; u.stolenNow = null; }
       if (u.ctrl === "me" && UI.rangeFrom !== u.id) UI.rangeFrom = null;
       await settleScars();
       if (u.vanishTill) await gReturn(u);
@@ -8045,7 +8116,7 @@
       var gdec = u.gdecl && (!u.gdecl.id || u.gdecl.id === t.id);
       var all = (x === u.F - (o.far || 0) || gdec) && x > 0;
       var gx = u.gp && u.gp.length ? gctx(u, t, "strike", { wager: x, preview: true, declared: all, crash: !!ga.weight, gname: ga.gname || o.label }) : null;
-      var gb = gsum(u, "edge", "strike", t, Object.assign({ preview: true }, gx || {}, { also: plainStyleDmg(u, o) })).n;
+      var gb = gsum(u, "edge", "strike", t, Object.assign({ preview: true }, gx || {}, { also: plainStyleDmg(u, Object.assign({}, o, { wager: x })) })).n;
       var gpn = gx ? gsum(u, "pierce", "strike", t, gx).n : 0;
       if (u.relOn && u.relOn !== "mend" && u.quarry === t.id && hunts(u)) gb += (u.store || 0) * (ga.fist ? 2 : 1);
       if (ga.fist && t.guilty) arm = 0;
@@ -8502,6 +8573,9 @@
         await changeForm(u, to);
       } },
     // free, but before you attack, so you can't use a Form and skip its price. Gem Skin has its own way out
+    { id: "One Slow Breath", group: "other", label: "Breathe slowly", show: function (u) { return gtag(u, "slowBreath"); },
+      avail: function (u) { return first(T().slow ? "you've already breathed out" : "", strikeSlot(), T().acts < 2 ? "takes two actions: this and the Strike" : ""); },
+      run: async function (u) { T().slow = true; T().acts--; log("pc", nm(u) + " takes one slow breath: this turn's Strike can't tear them, and its target counts as Pressed (One Slow Breath)."); } },
     { id: "Drop Form", group: "free", show: function (u) { return !!u.custom && !!u.form && u.form !== "Gem Skin"; },
       avail: function (u) { return first(u.beast ? "the beast has only one way to fight" : S(u, "Stunned") ? "Stunned" : "", usedName("Drop Form"), beforeAttack(), T().attacked ? "only before you attack" : "", HEROES[u.key].none ? "" : "open this character once in the character creator first"); },
       run: async function (u) { T().used["Drop Form"] = true; await changeForm(u, NOFORM); } },
@@ -9182,7 +9256,8 @@
       case "firstTurn": return !!(G.turn && G.turn.u === u) && ((ctx.kind === "press" ? G.turn.nPress : ctx.kind === "strike" ? G.turn.nStrike : G.turn.nAny) || 0) + (ctx.pre || 0) <= (+arg || 1);
       case "focused": return !u.unfocused;
       case "tMocked": return !!t && mocked(u, t);
-      case "tPressed": return !!t && !!(G.turn && G.turn.u === u && G.turn.pHit && G.turn.pHit[t.id]);
+      // One Slow Breath counts, and so does last turn's Press in a Stolen Moment
+      case "tPressed": return !!t && !!(G.turn && G.turn.u === u && (G.turn.pHit && G.turn.pHit[t.id] || G.turn.slow && ctx.kind === "strike" || G.turn.stolen && u.lastPress && u.lastPress[t.id]));
       case "crit": return !!ctx.crit;
       case "wager": return (ctx.wager || 0) >= +arg;
       case "by": return !!t && !!(t.by && t.by[u.id + "|" + arg]);
@@ -9521,9 +9596,10 @@
           if (tells) u.wise.forEach(function (id) { learnToughness(byId(id)); });
           if (u.wise.length) log("pc", nm(u) + " sees who is weakest" + why + ": " + u.wise.map(function (id) { var f = byId(id); return nm(f) + (tells ? " (" + toughSays(f) + ")" : ""); }).join(" and ") + ".");
           break;
-        case "points": // Count the Points: the toughest foe, as Mark Quarry picks it
-          var pf = enemies(u).sort(function (a, b) { return (a.kind === "mob" ? 1 : 0) - (b.kind === "mob" ? 1 : 0) || b.T - a.T || b.HP - a.HP; })[0];
-          if (pf) { learnToughness(pf); log("pc", nm(u) + " counts the points on " + nm(pf) + ": " + toughSays(pf) + why + "."); }
+        case "points": // Count the Points: each foe's first Press, and a boon on the next Strike at it
+          if (!other || !firstSt(u, other, "Count the Points", ["points"]).length) break;
+          learnToughness(other); (other.by = other.by || {})[u.id + "|Count the Points"] = 1;
+          log("pc", nm(u) + " counts the points on " + nm(other) + ": " + toughSays(other) + ", and +1 boon on the next Strike at it" + why + ".");
           break;
         case "readFoe":
           if (u.readId && alive(byId(u.readId))) break;
@@ -9783,7 +9859,7 @@
     if (at.declIf && o.t && at.declIf.every(function (k) { return gcond(k, u, o.t, {}); })) { x.declared = true; x.softMiss = name; }
     if (at.boonIf && o.t && at.boonIf.every(function (k) { return gcond(k, u, o.t, {}); })) x.boons = (x.boons || 0) + 1;
     if (at.choice || at.devilSt || at.disarm || at.curseNext || at.loseInt || at.fear || at.haloDrain || at.term || at.knot || at.hexIn || at.allyBoon || at.allyVig || at.drain || at.deep || at.sunderAll) x.gHit = Object.assign({ label: name }, at);
-    if (at.st || at.stFirst || at.stPay || at.push || at.hatred || at.critSt || at.dispel || at.unbind || at.breakFeat || at.untilAct || at.curseVs || at.pressDry || at.crash) x.gHit = Object.assign({ label: name }, at);
+    if (at.st || at.stFirst || at.stPay || at.push || at.hatred || at.critSt || at.dispel || at.unbind || at.breakFeat || at.untilAct || at.curseVs || at.pressDry || at.crash || at.heart) x.gHit = Object.assign({ label: name }, at);
     return x;
   }
   // statuses that work only once a fight on each foe: the ones u hasn't given t with `why` yet, now used up
@@ -9838,6 +9914,7 @@
       else { setStatus(t, "Exposed", 1, u); log("pc", nm(t) + " drops its guard rather than take that again: Exposed."); }
       if (!alive(t)) return;
     }
+    if (at.heart) { t.heart = { by: u.id, n: gv(at.heart, u), now: !!(G.turn && G.turn.u === u && G.turn.stolen === t.id) }; log("pc", nm(t) + "'s heart will stop for a beat at the end of its next turn (The Points Close)."); }
     if (at.pressDry) { t.pressDry = at.label || "shaken"; log("pc", nm(t) + " will gain no Flame from its next Press."); }
     if (at.curseVs) { t.curseVs = { id: u.id, why: at.label || "shaken" }; log("pc", nm(t) + "'s next attack against " + nm(u) + " takes a curse."); }
     if (at.noLeave) { t.leash = u.id; log("pc", nm(t) + " can't move away from " + nm(u) + "."); }
@@ -10191,7 +10268,7 @@
       await settleScars();
     }
     if (at.goBack && o.from0 !== undefined && o.from0 !== u.pos && alive(u) && (u.ctrl === "me" && asks() ? await askModal(u, name, nm(u) + " can teleport back to " + esc(ZS()[o.from0].name) + ".", [{ label: "Go back", v: true }, { label: "Stay here", v: null }]) : bloodied(u))) { setCell(u, o.from0); log("pc", nm(u) + " blinks back to " + esc(ZS()[o.from0].name) + "."); }
-    if (at.selfDmg && alive(u)) { log("pc", nm(u) + " pays for " + esc(name) + " in flesh."); damage(u, gv(at.selfDmg, u), null); await settleScars(); }
+    if (at.selfDmg && alive(u)) { log("pc", nm(u) + " pays for " + esc(name) + " in flesh."); await selfHurt(u, gv(at.selfDmg, u)); }
     if (at.chain) await gChain(u, t, at, name, x, w);
     if (at.after === "move" && alive(u)) T().halfStep = 1;
   }
@@ -12128,6 +12205,11 @@
     if (T().freeRush && !bloodied(u)) { var fr = enemies(u).filter(function (f) { return !actionById("Free Rush").avail(u, f); })[0]; if (fr) await aiDo(u, "Free Rush", fr); }
     if (u.has["Ten Thousand Fed"] && foesAtClose(u).length) await aiDo(u, "Ten Thousand Fed", t);
     if (T().struck || !alive(u) || !alive(t) || band(u, t) > reachOf(u)) return;
+    // a slow breath in place of a Press, when a big blow would cost a lot of blood
+    if (gtag(u, "slowBreath") && !T().pressed && !T().slow && T().acts === 2 && t.kind !== "mob" && u.F >= Math.max(1, guardOf(t, u))) {
+      var tear = overFlame(u, Math.min(10, u.F + (gtagRec(u, "channel") ? 0 : 4)));
+      if (tear && !tear.spare && (tear.n >= 3 && u.F >= 8 || tear.n >= u.HP - 2)) await aiDo(u, "One Slow Breath", t);
+    }
     // blood only for a Strike that's a little short, from someone who can spare it
     var miss = Math.max(1, guardOf(t, u)) - u.F;
     if (miss > 0 && miss <= 3 && u.HP > u.maxHP * 0.6 && T().acts > 0 && u.F + miss <= 10) await aiDo(u, "Pay in blood", t, { n: miss });
@@ -12200,6 +12282,7 @@
       if (wantsBind(u) && await aiDo(u, "Bind wound", t)) continue;
       await aiFree(u, t);
       if (!alive(u) || G.over) break;
+      if (T().slow && !T().struck && alive(t) && (u.gacts && u.gacts.indexOf("Ten-Point Blow") >= 0 && t.HP > u.F + u.edge + 2 * u.T && u.HP > u.T + 4 && await aiDo(u, "Ten-Point Blow", t, { wager: u.F }) || await aiGeneric(u, t, "strike") || await aiDo(u, "Strike", t, { wager: u.F }))) continue; // the breath is for this Strike
       // the beast goes in where the Hunter can't reach
       if (u.petMore && petBest(u, t) !== null) await aiDo(u, "Move the Beast", t);
       // the beast Presses when the Hunter can't: too far, or they've Pressed and still can't pay for a Strike
@@ -12249,6 +12332,8 @@
       if (!T().struck && u.has["The First Palm"] && enemies(u).length > 2 && u.F >= 4 && await aiDo(u, "The First Palm", t, { wager: u.F })) continue;
       if (!T().struck && circleWaits(u, t)) break; // let them come
       var waits = !T().struck && driftWaits(u, t);
+      // Ten-Point Blow, once a fight: at a real foe an ordinary Strike won't finish, with HP to pay for it
+      if (!T().struck && !waits && u.gacts && u.gacts.indexOf("Ten-Point Blow") >= 0 && t.kind !== "mob" && u.HP > u.T + 4 && t.HP + (t.vig || 0) > u.F + u.edge + u.T && u.F >= Math.max(1, guardOf(t, u)) && await aiDo(u, "Ten-Point Blow", t, { wager: u.F })) continue;
       if (!T().struck && !waits && await aiGeneric(u, t, "strike")) continue;
       g = guardOf(t, u);
       if (!T().struck && u.tpl === "angel" && t.guilty && u.F >= g && await aiDo(u, "Judgment", t, { wager: u.F })) continue;
@@ -14505,7 +14590,7 @@
     "Knot of Distance": "➰", "Bring It Down": "🐺", Hide: "🌫️", "Mark Quarry": "🎯", "Divided Self": "👥",
     "Crew Press": "✊", "Crew Strike": "⚔️", "Lieutenant Strike": "⚔️", Sprint: "🏃", Rush: "⏩", "Guard Up": "🔰", Ready: "⏳", Gather: "🕯️", Hide: "🌫️", Aim: "🏹", Load: "🔄", Circle: "🌀", Rescue: "🤝", Purge: "💧", "Bind wound": "🩹", "Break free": "⛓️", Signature: "🌟",
     Disarm: "🔓", Hook: "🪝", Pull: "🧲", "Recover weapon": "🗡", "Command Matter": "🪨", Draw: "🏹", Judge: "⚖️", "Ease the string": "🕊️", "Swap with double": "🪞", "Mending Press": "🤲", "Gem form": "💎", "Lent skin": "💎", "The Worldstone Whole": "💠",
-    "Change Form": "🔄", "Drop Form": "🧍", "Free Rush": "⏩", "Petal move": "🌸", "Hold back": "🕊️", Subdue: "🤚", "Release breath": "🌬️", "Pay in blood": "🩸", "Train Until You Vomit": "🤮", "Three Monks": "⛓️", "Drop the curse": "⛓️",
+    "One Slow Breath": "🌬️", "Change Form": "🔄", "Drop Form": "🧍", "Free Rush": "⏩", "Petal move": "🌸", "Hold back": "🕊️", Subdue: "🤚", "Release breath": "🌬️", "Pay in blood": "🩸", "Train Until You Vomit": "🤮", "Three Monks": "⛓️", "Drop the curse": "⛓️",
     "Show form": "🔥", "Fly up": "🔼", "Fly down": "🔽", "Fold form": "🐚", Drink: "🍶", Eat: "🍗", "Light the fire": "🔥", "Put the fire out": "🧯", "The Great Palm": "🖐️", "Hold back the Press": "✋", "Empty Palm Vanquishes the Wicked": "💥", "The First Palm": "🖐️", "Killing blow": "👐", "The Head Leaves the Body": "👐", "The Ancient Form": "👁️", "Yebn Bal Pura's Last Purity": "🧿",
     Glide: "🦇", "Put Out the Lights": "🌑", "Throw a Voice": "🦊", "The Dead Call": "👻", "Clan Trap": "🦂", Trap: "🪤", "Deadly Trap": "🪤", "Move the Beast": "🐾", "New ground": "⛨", "Beast Strike": "🐺", "Beast Press": "🐺", "Drive the Prey": "🐺", "The Thirteenth School": "🗡️"
   };
@@ -14516,7 +14601,7 @@
   function flameCost(a, u) { var c = typeof a.cost === "number" ? a.cost : a.cost ? a.cost(u) : 0; return a.id === "Rescue" ? cheapRescue(u) : c; }
   // The turn slot an action spends, tagged as on the rules pages
   // (combat.md#turn-slots): Strike, Press, Action, Move, Interrupt or Free.
-  var SLOTS = { "Change Form": "Action", Press: "Press", Feint: "Press", "Mending Press": "Press", "Crew Press": "Attack", "Crew Strike": "Attack", "Lieutenant Strike": "Strike", "Draw and Cut": "Press + Strike", "Bottle to the Head": "Press", Rush: "Press + Move", Ready: "Press", Draw: "Press",
+  var SLOTS = { "Change Form": "Action", "One Slow Breath": "Action", Press: "Press", Feint: "Press", "Mending Press": "Press", "Crew Press": "Attack", "Crew Strike": "Attack", "Lieutenant Strike": "Strike", "Draw and Cut": "Press + Strike", "Bottle to the Head": "Press", Rush: "Press + Move", Ready: "Press", Draw: "Press",
     Aim: "Action + Move", "Stand up": "Move", Circle: "Move", Load: "Move", "Fly up": "Move", "Fly down": "Move" };
   function slotWord(a, u) {
     if (a.id === "Load" && T().moved) return "Action";

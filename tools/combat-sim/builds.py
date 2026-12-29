@@ -353,8 +353,10 @@ BUILDS = {
     # (December 2026, "one of each style": Tier + 2 in Edge, Eight Points 8 damage, Breathing
     #  Method 2 Flame at the start and 2 on a Press that hits. Tier V also throws the Burst of
     #  Ten-Point Blow, once a fight.)
-    'Ki Rata': lambda T: dict(dmg_press=T + 2, pen=9, first_touch=1, eight=8 if T >= 3 else 0, drain=1, flame0=2 + int(T >= 5 and LESS_FLAME[0]), bloodied_flame=int(T >= 5 and not LESS_FLAME[0]), press_flame=2, ten=T >= 5, hp_t=int(T >= 5),
-                              safe=max(6, T + 2), selfhalf=T >= 5, channel=T >= 5, doom=1, focus=True),
+    # (29 December 2026, "Ki Rata, reworked": Count the Points gives a boon, Empty the Lungs takes 2 Flame. V: Ten-Point
+    #  Blow at one foe, 2 damage for each Flame past the limit, The Points Close and Doubling. ki_rata.py has every branch.)
+    'Ki Rata': lambda T: dict(dmg_press=T + 2, pen=9, count=1, eight=8 if T >= 3 else 0, drain=2 if T >= 2 else 0, flame0=2, press_flame=2,
+                              safe=max(6, T + 2), doom=1, focus=True, **(dict(over_dmg=2, ten1=3 * T, ten_n=1, heart=3 * T, dbl=.5, dbl_ng=1, dbl_n=9) if T >= 5 else {})),
     # III: Drinking Edge, Taste, Scent of Blood, Frenzy, Drink the Fire,
     #      Starve the Blade, Choke on It, Feed Now.
     # V adds Soul Draw, Never Sated (keystone), Long Draught, Loose the Leash,
@@ -1670,13 +1672,14 @@ def take(t, d, src=None):
         return
     m = getattr(t, 'm', None)
     if m is not None and m.get('outside') and src is not None and getattr(t, 'intr_round', 0) != ROUND[0]:
-        if ('coil' not in t.used or m.get('coil_round')) and (d >= (4 if m.get('coil_round') else 6) or d >= t.HP + getattr(t, 'vig', 0)):
+        if t.F >= m.get('coil_cost', 0) and ('coil' not in t.used or m.get('coil_round')) and (d >= ((4 + m.get('coil_cost', 0)) if m.get('coil_round') else 6) or d >= t.HP + getattr(t, 'vig', 0)):
             t.intr_round = ROUND[0]
             again = 'coil' in t.used and m.get('step_once', True)
             t.used.add('coil')
             if m['outside'] == 'step' and not again and t.F >= 3 and not getattr(t, 'unfocused', False):
                 t.F -= 3  # Outside the Moment: the Strike misses
                 return
+            t.F -= m.get('coil_cost', 0)
             d //= 2  # Coil Away
     if m is not None and src is not None and getattr(t, 'team', None):
         d = thrown(t, d, src)
@@ -2083,10 +2086,58 @@ def lesson_def(t, a):
 
 def self_cost(a, m, w):
     """Single Point: 1 damage to you for each Flame wagered over your safe limit."""
-    over = max(0, w - m['safe'])
-    if m.get('channel') and 'channel' not in a.used:
+    over = max(0, w - safe_now(a, m))
+    if m.get('channel') and 'channel' not in a.used or getattr(a, 'slowing', False):
         return 0
     return (over + 1) // 2 if m.get('selfhalf') else over
+
+
+def safe_now(a, m):
+    """The Flame that can't hurt you: more with Held Breath, after a turn without a Strike."""
+    return m['safe'] + (m.get('held', 0) if not getattr(a, 'swung', False) else 0)
+
+
+PUSH = [float(os.environ.get("PUSH", 1))]
+
+
+def push(a, t, m, low, chance, armor, presses):
+    """How much Flame a Ki Rata fighter puts in: the wager that's worth most, counting the HP it costs."""
+    best, foe_hp = (None, a.F), t.HP + getattr(t, 'vig', 0)
+    for w in range(max(1, low), a.F + 1):
+        cost = self_cost(a, m, w)
+        if cost >= a.HP:
+            continue
+        over = 0 if getattr(a, 'slowing', False) and not m.get('slow_over') else max(0, w - safe_now(a, m))
+        d = w * 7 / 6 + a.Edge + m.get('dmg_press', 0) * presses + (m.get('eight', 0) if w >= 8 else 0) + m.get('over_dmg', 0) * over + (a.T if w == a.F else 0)
+        d = d * (2 if getattr(a, 'open', False) else 1) - max(0, armor - m.get('pen', 0))
+        worth = chance * (min(d, foe_hp) + 0.6 * (a.F - w)) - (1 - chance) * (0.6 * a.F if w == a.F else 0.6) - cost * PUSH[0] * (1.5 if a.HP <= a.maxHP // 2 else 1)
+        if best[0] is None or worth > best[0]:
+            best = worth, w
+    return best[1]
+
+
+def heart(t):
+    """The Points Close: at the end of its next turn, the foe's heart stops for a beat."""
+    if getattr(t, 'heart', 0) and t.alive():
+        t.HP -= t.heart
+        t.heart = 0
+
+
+def stolen(a, foes):
+    """Stolen Moment: once a fight, a Strike at the start of a foe's turn, when the last one missed."""
+    m, up = a.m, [e for e in foes if e.alive() and (e.mob is not None or a.F >= e.guard)]
+    if not m.get('stolen') or 'stolen' in a.used or a.F < 5 or not up or getattr(a, 'intr_round', 0) == ROUND[0]:
+        return
+    a.used.add('stolen')
+    a.intr_round = ROUND[0]
+    t = min(up, key=lambda e: (e.mob is None, e.HP))
+    w = max(1 if t.mob is not None else t.guard, min(a.F, safe_now(a, m)))
+    if roll(max(-3, min(3, a.T - t.T)) + sim.attack_bonus(a)) >= t.Def:
+        take(t, max(1, sim.flame(w) + a.Edge + (m.get('dmg_press', 0) if m['stolen'] == 'set' and t.mob is None and t.press else 0) - max(0, getattr(t, 'Armor', 0) - m.get('pen', 0))))
+        t.press = 0
+        a.F -= w
+    else:
+        a.F -= 1
 
 
 ROUND = [1]
@@ -2170,7 +2221,8 @@ def change_form(a, to):
 
 
 def turn(a, allies, enemies, cfg, foes_acted):
-    a.F = min(10, a.F + cfg['fpt'](a.T) + (4 if getattr(a, 'dying', False) else 0))  # The Life Cut: 4 Flame
+    a.F = min(10, a.F + (0 if getattr(a, 'spent_breath', False) else cfg['fpt'](a.T)) + (4 if getattr(a, 'dying', False) else 0))  # The Life Cut: 4 Flame
+    a.spent_breath = False  # Hidden Channel: no Flame at the start of the next turn
     if getattr(a, 'up', False):
         a.up = False
         a.Def -= 2
@@ -2520,7 +2572,19 @@ def turn(a, allies, enemies, cfg, foes_acted):
     armor_t = getattr(t, 'Armor', 0)
     if getattr(t, 'm', None) is not None and t.HP <= t.maxHP // 2:
         armor_t = min(3, armor_t + t.m.get('armor_bloodied', 0))
-    while acts > 0 and t.alive():
+    burning = m.get('slayer') if isinstance(m.get('slayer'), dict) else None
+    if burning and 'slayer' not in a.used and ROUND[0] >= HALO_ROUND and acts and a.F >= 4 and sum(e.HP if e.mob is None else 5 * e.mob for e in tgts) >= burning.get('min', 1.5) * a.T * 7:
+        a.used.add('slayer')
+        a.open = True  # Slayer of Immortals: every channel open until it burns you down
+    if getattr(a, 'open', False):
+        pressed, press_hits, a.again = True, 1, burning.get('strikes', 2) - 1
+    while acts > 0 and (t.alive() or getattr(a, 'open', False) and any(e.alive() for e in enemies)):
+        if not t.alive():
+            t = min((e for e in enemies if e.alive()), key=lambda e: (e.mob is not None, e.HP))
+            scale, armor_t = max(-3, min(3, a.T - t.T)), getattr(t, 'Armor', 0)
+        if getattr(a, 'open', False) and struck and a.again > 0:
+            a.again -= 1
+            struck = False
         exposed = has(t, 'Exposed') or (m.get('ambush') and not a.first_done)
         if prey is t and not struck and a.F >= 3 and m['hunt'].get('take') and (a.F < t.guard or a.F + a.Edge - armor_t < t.HP) and t.HP + getattr(t, 'vig', 0) <= a.T * (HUNT['take'] + (HUNT['guilty'] if getattr(t, 'guilty', False) else 0)):
             a.F -= 3  # Taken Alive
@@ -2607,6 +2671,19 @@ def turn(a, allies, enemies, cfg, foes_acted):
             continue
         if not struck and m.get('split') and acts == 2 and not pressed and a.F >= t.guard and a.F * (m['split'] - 1) >= 3 and t.mob is None:
             a.splitting = True  # Splitting Blow: both actions on one Strike
+        if not struck and m.get('slayer') is True and 'slayer' not in a.used and (pressed or acts == 1) and ROUND[0] >= HALO_ROUND and a.F >= 5 and t.mob is None and a.HP > a.maxHP // 2 + 1:
+            big = max((e for e in enemies if e.alive()), key=lambda e: (e.mob is None, e.HP))
+            if big.HP >= 2 * a.F:
+                a.used.add('slayer')
+                a.opened = ROUND[0]  # Slayer of Immortals: every channel open for the round
+        if (getattr(a, 'opened', 0) == ROUND[0] or getattr(a, 'open', False)) and a.F >= 1:
+            feed = True
+        a.slowing = False
+        if not struck and m.get('slow') and acts == 2 and not pressed and t.mob is None and a.F >= t.guard:
+            f1 = min(10, a.F + 2 + m.get('press_flame', 0))
+            hurt = self_cost(a, m, f1)
+            if hurt >= m['slow'] and a.F >= 8 or hurt >= a.HP - 2:
+                a.slowing, press_hits = True, 1  # One Slow Breath: Strike + Action, counts as if you'd Pressed
         a.under_now = False
         quick = not struck and m.get('no_guard') and t.mob is None and a.F >= 3 and (
             ROUND[0] == 1 or getattr(a, 'dropped_last', False) and m['no_guard'] == 'drops')
@@ -2628,7 +2705,9 @@ def turn(a, allies, enemies, cfg, foes_acted):
         waiting = m.get('circle_turn') and waits(a, t, exposed, armor_t)
         if waiting and pressed:
             break  # it waits for the foe to hit it: the action goes on leftover()
-        if not struck and not waiting and not floating and (a.F >= t.guard or ((exposed or feed) and a.F >= 1)) and (getattr(a, 'splitting', False) or pressed or exposed or a.F >= t.guard + cfg['press_first_margin'] and not (m.get('pride') or {}).get('patient') or t.mob is not None):
+        if DECLARE[0] and m.get('safe') and not struck and not pressed and not a.slowing and acts > 1 and t.mob is None and a.F + a.Edge < t.HP + getattr(t, 'vig', 0):
+            waiting = True  # Single Point wants a Press first
+        if not struck and not waiting and not floating and (a.F >= t.guard or ((exposed or feed) and a.F >= 1)) and (getattr(a, 'splitting', False) or getattr(a, 'slowing', False) or pressed or exposed or a.F >= t.guard + cfg['press_first_margin'] and not (m.get('pride') or {}).get('patient') or t.mob is not None):
             if exposed:
                 scale = max(scale, 0)
                 t.st.pop('Exposed', None)
@@ -2644,7 +2723,9 @@ def turn(a, allies, enemies, cfg, foes_acted):
             if m.get('safe'):  # Single Point: no more Flame than you need or can survive
                 # past 8, each Flame is 1 damage for 1 HP: a fair trade only once the keystone halves it
                 w = min(a.F, max(8, m['safe'])) if m.get('eight') and not m.get('selfhalf') else a.F
-                if self_cost(a, m, w) >= a.HP:
+                if DECLARE[0]:
+                    w = push(a, t, m, 1 if exposed or feed or t.mob is not None else t.guard, min(0.95, max(0.05, (21 - t.Def + 3.5 * (scale + (m.get('count', 0) if id(t) not in a.unders else 0))) / 20)), armor_t, press_hits)
+                elif self_cost(a, m, w) >= a.HP:
                     w = min(w, max(m['safe'], 0 if exposed or feed else t.guard))
                 kept, a.F = a.F - w, w
             if m.get('circle_turn') and t.HP + getattr(t, 'vig', 0) > a.F + a.Edge - armor_t and t.mob is None:
@@ -2697,6 +2778,9 @@ def turn(a, allies, enemies, cfg, foes_acted):
             a.F -= back
             clashed = how == 'turned' or not how and CLASH[0] and not hands and clash(a, t, m)
             sb = m.get('first_boon', 0) if not a.first_done else 0
+            if m.get('count') and t.mob is None and id(t) not in a.unders:
+                a.unders.add(id(t))  # Count the Points: the first Strike at each foe you've Pressed
+                sb += m['count'] if press_hits else 0
             sb += getattr(a, 'lucky', 0)  # a boon from an ally's upgrade
             if pr and pr.get('mockboon') and getattr(t, 'mocked', (None, 0))[0] is a and t.mocked[1] >= ROUND[0] - 1:
                 sb += 1  # Laugh at Them
@@ -2732,6 +2816,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 worth = m.get('declared', 0) + (a.T if DECLARE[0] else 0) + (m.get('soaked', 0) if a.HP <= a.maxHP // 2 else 0)
                 lost = {'half': a.F // 2 - 1, 'one': 0}.get(m.get('steady'), a.F - 2)  # what a miss costs over the usual 1 Flame
                 says = 'name' not in a.used and m.get('keep') or p * worth > (1 - p) * max(0, lost)
+                if m.get('safe') and kept:
+                    says = False  # it isn't all your Flame
             tm = getattr(t, 'm', None) or {}
             if (tm.get('paradox') or tm.get('curse_first')) and getattr(t, 'rint', 0) != ROUND[0]:
                 t.rint = ROUND[0]  # relic interrupts: once a round, a Strike at you rolls twice (keep lower) or takes a curse
@@ -2928,6 +3014,14 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     d += max(0, wn['edge'] - m.get('edge', 0))  # same bonus, best one
                 if m.get('eight') and a.F >= 8:
                     d += m['eight']
+                if m.get('over_dmg'):
+                    d += m['over_dmg'] * (max(0, a.F - safe_now(a, m)) if not a.slowing or m.get('slow_over') else 0)
+                if m.get('ten1') and t.mob is None and getattr(a, 'tens', 0) < m.get('ten_n', 1) and ROUND[0] >= HALO_ROUND and a.HP > a.T + 4 and (t.HP + getattr(t, 'vig', 0) > d):
+                    a.tens = getattr(a, 'tens', 0) + 1  # Ten-Point Blow, at one foe
+                    d += m['ten1']
+                    a.HP -= a.T
+                    if m.get('heart'):
+                        t.heart = m['heart']
                 if m.get('edge_legend') and t.mob is None and t.T >= a.T and t.turns > 2:
                     d += m['edge_legend']
                 if m.get('higher_dmg') and t.T > a.T:
@@ -2971,6 +3065,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     pen = 9  # Both Hands
                 if br and br.get('pierce') and fresh:
                     pen = 9
+                if getattr(a, 'opened', 0) == ROUND[0] or getattr(a, 'open', False):
+                    d *= 2  # Slayer of Immortals
                 gross = d
                 d -= max(0, armor_t - pen)
                 d = max(1, d)
@@ -2999,6 +3095,24 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     t.st[m['strike_st']] = 1
                     if m.get('deathly'):
                         t.deathly = ROUND[0]  # Fill Him with Death
+                if m.get('dbl') is not None and not getattr(a, 'slowing', False):  # Doubling: the same blow again, at another foe
+                    cost, last, n = -int(-m['dbl'] * a.T // 1), t, 0
+                    while n < m.get('dbl_n', 1) and (not last.alive() or m.get('dbl_any')) and a.HP > cost + m.get('dbl_keep', 0.15) * a.maxHP + self_cost(a, m, f0):
+                        near = [e for e in at_close(enemies) if e is not last and e.alive() and (e.mob is not None or f0 >= e.guard or m.get('dbl_ng'))]
+                        if not near:
+                            break
+                        n += 1
+                        last = max(near, key=lambda q: (q.mob is None, -q.HP))
+                        a.HP -= cost
+                        if roll(max(-3, min(3, a.T - last.T)) + sim.attack_bonus(a)) < last.Def:
+                            break
+                        take(last, max(1, gross - max(0, getattr(last, 'Armor', 0) - pen)))
+                        if m.get('dbl_mob') and last.mob is not None:
+                            last.mob = 0
+                        last.press = 0
+                        a.drops += not last.alive()
+                if m.get('oblit') and getattr(a, 'stopped', False) and t.mob is not None:
+                    t.mob = 0  # Total Life Obliteration
                 if hands:
                     if t.alive():
                         swell(a, -99)  # worthy after all
@@ -3249,12 +3363,15 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 a.F = min(10, a.F + kept)
             if m.get('safe'):  # Single Point: hit or miss, ignoring Armor
                 a.F = min(10, a.F + kept)
-                hurt = self_cost(a, m, f0)
+                hurt, slow_ = self_cost(a, m, f0), a.slowing
+                acts -= slow_  # it took the other action too
+                a.slowing = False
                 if hurt:
                     a.HP -= hurt
                     if not a.alive():
                         break
-                elif f0 > m['safe']:
+                elif f0 > safe_now(a, m) and m.get('channel') and 'channel' not in a.used and not slow_:
+                    a.spent_breath = m['channel'] == 'pay'
                     a.used.add('channel')  # Hidden Channel: once a fight, it doesn't hurt
         elif not pressed:
             ct = m.get('circle_turn') or {}
@@ -3388,6 +3505,14 @@ def turn(a, allies, enemies, cfg, foes_acted):
         a.drops_then = a.drops
         if m.get('hesitate') and not struck and at_close(enemies):
             a.F = max(0, a.F - 1)  # Law of Shape: hesitation is defeat
+    if a.side == 'pc' and getattr(a, 'open', False) and a.alive() and any(e.alive() for e in enemies):
+        burn_ = int(a.maxHP * burning.get('burn', 0.25))
+        if a.HP > burn_:
+            a.HP -= burn_
+        else:  # Palm of the Almighty: everything that's left, at every foe within Short
+            for e in at_close(enemies):
+                take(e, a.F + burning.get('halo', 8))
+            a.HP, a.F, a.open = 1, 0, False
     if m.get('soul') and a.alive():
         soul_end(a, allies, enemies, struck)
     for _ in range(getattr(a, 'pack', 0)):  # each beast the Pack raised makes a Press, and the Flame is yours
@@ -3922,19 +4047,30 @@ def fight_b(pcs, foes, cfg, maxr=15):
                 p.owes = 0
                 if stop and p.alive():
                     p.used.add('stop')  # and gives a full extra turn
+                    p.stopped = True
                     turn(p, pcs, foes, cfg, foes_acted=i > 0)
+                    p.stopped = False
                 orbit(p, foes)
                 hunger(p, pcs, foes)
                 burn_fuel(p, foes)
             if i < len(foes) and foes[i].alive():
                 shrug(foes[i])
                 for _ in range(foes[i].turns):
-                    turn(foes[i], foes, pcs, cfg, True)
+                    for p in pcs:
+                        if p.m.get('stolen') and p.alive():
+                            stolen(p, foes)
+                    if not DECLARE[0] or foes[i].alive() and any(p.alive() for p in pcs):  # the older tables let a foe finish its turns even if it died between them
+                        turn(foes[i], foes, pcs, cfg, True)
+                    heart(foes[i])
         for f in foes[len(pcs):]:
             shrug(f)
             for _ in range(f.turns):
                 if f.alive():
                     turn(f, foes, pcs, cfg, True)
+                    heart(f)
+        for p in pcs:
+            if getattr(p, 'opened', 0) == r and p.alive():
+                p.HP -= p.maxHP // 2
         if any(p.alive() for p in pcs):
             for p in pcs:
                 if not p.alive() and p.m.get('head') and not p.m['head'].get('dead'):
@@ -4338,7 +4474,8 @@ PALMS = ['Empty Palms', 'Empty Palms, many palms only', 'Empty Palms, great palm
 PROUD = ['Leisure Kicks', 'Leisure Kicks, rich', 'Leisure Kicks, hands never out']
 BEGGARS = ['Invincible Heavy Crashing Wave', 'Crashing Wave, sober', 'Crashing Wave, a purse of 2', 'Crashing Wave, a purse of 4']
 # What those builds were before the pass, for `styles before`.
-OLD_KI = lambda T: dict(hp_t=0, dmg_press=T, eight=5 if T >= 3 else 0, flame0=1, press_flame=1)
+OLD_KI = lambda T: dict(hp_t=0, dmg_press=T, eight=5 if T >= 3 else 0, flame0=1, press_flame=1, count=0, drain=1, first_touch=1, ten=T >= 5, selfhalf=T >= 5,
+                        channel=T >= 5, bloodied_flame=0, over_dmg=0, ten1=0, heart=0, dbl=None)
 OLD_DEMON = lambda T: dict(  # going hungry: a Flame a round for 1 HP
     furnace=None, edge=2 + (T >= 5), blood_vig=1, hungry=1 if T < 5 else 'fed', burn=dict(scald=T >= 3, free=False),
     **(dict(dmg=1, bloodied_dmg=1, haze='first', belly=True) if T >= 3 else {}),
