@@ -679,44 +679,66 @@ SAID = {
     "Walls and ceilings count as high ground and never slow you": [P("nodiff", n=1, **iff("walls")), P("high", n=1, **iff("walls"))],
     "First time: a Strike from a wall or ceiling deals +Tier damage": [P("dmg", n="T", on="strike", **iff("walls", "fresh:Spider Climb"))],
     "First time: even with a foe at Close": NOTE,  # the Hide action
-    "Once a fight, when you become Concealed, step out wearing the face of someone a foe trusts: its next attack must target someone else":
-        [tag("borrowed", once="fight")],
+    # a line that starts with a clan's name is for that clan only ("clan:X"); the ones on something with
+    # a button (Bat Glide, Fox Whisper, Scorpion Wire) change what the clan does for free, in play.js
+    "Spider: after you Strike, you can climb one band away, ignoring Withdraw": [tag("climbOff", **iff("clan:Spider"))],
+    "Moth: once a round, when an attack misses you, you can drift one band, ignoring Withdraw": [tag("mothDrift", **iff("clan:Moth"))],
+    "Bat: your free glide covers two bands, and the Strike after it deals your whole Tier in extra damage, not half": NOTE,
+    "Viper: the first Strike each round by a foe you've Poisoned takes a curse": [tag("secondVenom", **iff("clan:Viper"))],
+    "Toad: the first foe to hit you from Close each round takes damage equal to your Tier, less its Armor": [tag("spines", **iff("clan:Toad"))],
+    "Fox: your free voice does this too, so it costs no action": NOTE,
+    "Scorpion: the upgrades of this node work on all your clan's traps, and the first time those catch each foe, they deal your whole Tier, not half": NOTE,
     "Once a round, when an attack misses you, you become Concealed": [trig("missed", "conceal", once="round", **iff("!concealed"))],
     "First time: your next Strike this turn deals +Tier damage": [P("first", add=[me("nextHit", "T")])],
     "The first trick you'd use up each fight stays fresh": [tag("oneMore")],
-    "Once a round, a trick you use while you're Concealed stays fresh": [tag("nobodySaw")],
-    "Mimic any voice; once a fight, a foe who hears it acts against its own ally (clash of wills to resist)": [P("foe", r=2, contest=1, turncoat=1)],
+    "When you drop a foe with a Strike from concealment, one trick that's known is fresh again": [tag("nobodySaw")],
+    "Once a fight, mimic a voice: a foe within Medium who hears it acts against its own ally (clash of wills to resist)": [P("foe", r=2, contest=1, turncoat=1)],
     "First time: it also loses 2 Flame": [trig("strikeHit", "drain", 2, **iff("tFlame", "fresh:Coated Edge"))],
     "A foe you've Poisoned also loses 1 Flame at the start of each of its turns": [tag("venomDrain")],
     "Spit venom at a foe within Short: it's Poisoned": [P("foe", r=1, st=["Poisoned"])],
     "First time: it's also Blinded, but never the same foe twice in a fight": [P("first", on="foe", stFirst=["Blinded"])],
     "You can't be Disarmed, and your Unarmed attacks can be Bladed": [P("immune", st=["Disarmed"]), tag("alsoBladed")],
-    "First time: a Strike at Close deals extra damage equal to half your Tier (round up), as something comes out of your arm": [P("dmg", n="hT", on="strike", **iff("close", "fresh:Knives of Bone"))],
+    "First time: a Strike at Close ignores Guard, as something comes out of your arm, but never on the same foe twice in a fight":
+        [P("ignGuard", n=1, on="strike", **iff("close", "fresh:Knives of Bone", "foeNew:Knives of Bone"))],
+    "A thrown charge: the target and every foe at Close to it take damage equal to your Tier, and you're Concealed in the smoke":
+        [P("atk", atk={"kind": "gambit", "area": "around", "dmg": "T", "hide": 1})],
+    "A Strike against a Poisoned foe that deals double damage and uses up the poison":
+        [P("atk", atk={"kind": "strike", "if": ["tSt:Poisoned"], "mult": 2, "useUp": "Poisoned"})],
+    "That Strike doesn't poison the foe again": NOTE,
     "A Poisoned target is Dazed": [P("atk", atk={"kind": "gambit", "st": ["Dazed"], "if": ["tSt:Poisoned"]})],
     "First time: it's Stunned instead, but never the same foe twice in a fight": [P("first", atk={"stOnce": "Stunned"})],
     "Hold weapons in teeth and toes; +1 damage with a light weapon": [P("edge", n=1, on="strike", **iff("light"))],
     "First time: nobody saw that knife, so your Strike can't be clashed": [P("cantClash", n=1, on="strike", **iff("fresh:Centipede Grip"))],
     "At the start of a fight, name an ally": [trig("fightStart", "ask", ask="partner")],
     "While you're both at Close to the same foe, you each get +1 Defense": [P("def", n=1, **iff("mateClose"))],
+    "If you're alone, name a foe as your prey instead, and get this against it": [tag("prey")],
+    "+1 boon on attacks against foes at Close to an ally, or against your prey": [P("boon", n=1, on="attack", **iff("packOn"))],
+    "Once a round, when a Strike against you is over, hit or miss, move one band, ignoring Withdraw":
+        [dict(x="int", on="attacked", who="self", k="strike", once="round", do=[dict(e="after", what="move")])],
     "First time: your attack on that foe gets +1 boon": [P("boon", n=1, on="attack", **iff("mateAt", "fresh:Wolf's Partner"))],
     "A Strike that splits its wager between two foes at Close (each part must beat that foe's Guard)": [strike(close=1, knives=2)],
     "First time: between up to four foes": [P("first", atk={"knives": 4})],
     "Four Knives used from concealment doesn't end it": [rider("Four Knives", stay=1)],
     "Four Knives can split among foes at Short, not just at Close": [rider("Four Knives", set={"close": 0, "reach": 1})],
     "You make no sound, and foes don't notice you until you attack": [trig("fightStart", "conceal")],
-    "First time: your attack from concealment doesn't end it": [P("stay", n=1, on="attack", **iff("concealed", "fresh:Panther Silence"))],
+    "First time: your Press from concealment doesn't end it": [P("stay", n=1, on="press", **iff("concealed", "fresh:Panther Silence"))],
     "You walk on water, take no damage from falls, and difficult features never slow you": [P("nodiff", n=1), tag("noFall")],
     "First time: a Strike on a turn you've moved gets +1 boon": [P("boon", n=1, on="strike", **iff("movedNow", "fresh:Moth Step"))],
-    "Your first Press from concealment each fight can't be answered by an interrupt and doesn't end concealment":
-        [P("noInt", n=1, on="press", once="fight", **iff("concealed")), P("stay", n=1, on="press", once="fight", **iff("concealed"))],
+    "Your Presses from concealment can't be answered by an interrupt, and lower Guard by 1 more":
+        [P("noInt", n=1, on="press", **iff("concealed")), tag("kickDark")],
     "First time: your attack against it gets +1 boon": [P("boon", n=1, on="attack", **iff("tMarked", "fresh:Wasp's Brand"))],
     "A foe within Medium hears a voice it knows: it takes a curse on its next attack": [P("foe", r=2, curse=1)],
-    "First time: it also looks round, and is Exposed": [P("first", on="foe", st=["Exposed"])],
+    "First time: it also looks round, and is Exposed, but never the same foe twice in a fight": [P("first", on="foe", stFirst=["Exposed"])],
     "First time: it also takes damage equal to your damage bonus": [P("first", on="trapFx", set={"dmg": "E"})],
     "Your heartbeat follows your Marked foe's: you sense it at any distance and it can't become Concealed from you": [tag("syncHeart")],
-    "Descending onto a foe from high ground or a wall makes your Strike ignore Guard": [P("ignGuard", n=1, on="strike", **iff("fromHigh"))],
+    "Once a fight on each foe, descending onto it from high ground or a wall makes your Strike ignore Guard":
+        [P("ignGuard", n=1, on="strike", **iff("fromHigh", "foeNew:Weightless Drop"))],
     "Once a fight, see through your Marked foe's eyes until your next turn and move its body one band (clash of wills to resist)":
-        [P("foe", r=4, contest=1, puppet=1, need=["Marked"])],
+        [P("foe", r=4, contest=1, puppet=1, noHit=1, need=["Marked"])],
+    "Until then its attacks can't hit you either": NOTE,  # noHit
+    "You can have two foes Marked at once": [tag("twoMarks")],
+    "When one drops, Mark another at once": [trig("drop", "markFoe", **iff("tMarked"))],
+    "You can keep one more trap set": [P("traps", n=1)],
 
     # ---- Sword Souls ("voice": your weapons still hear you, play.js gcond)
     "your Strikes and Presses reach Short, because your weapon flies out, cuts and returns to your hand":
