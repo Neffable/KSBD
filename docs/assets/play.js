@@ -4043,8 +4043,11 @@
     var list = CYCLE.filter(function (e) { return out[e]; });
     return list.length ? list : ["water"];
   }
-  // the element the cycle feeds next, if that seal is whole
-  function sealFed(p) { var s = p.seals, e = s && s.last && p.has["Each Feeds the Next"] ? sealAfter(s.last) : ""; return e && !s.broken[e] ? e : ""; }
+  // the element the cycle feeds next, if that seal is whole and both answers are known (One Feeds the Other)
+  function sealFed(p) {
+    var s = p.seals, e = s && s.last && p.has["One Feeds the Other"] ? sealAfter(s.last) : "";
+    return e && !s.broken[e] && p.has[SEALS[e].answer] && p.has[SEALS[s.last].answer] ? e : "";
+  }
   // the seals this foe's hit could break, the best one first
   function sealChoices(p, a) {
     if (!p.seals) return [];
@@ -4054,15 +4057,14 @@
   }
   async function sealPick(p, a) {
     var can = sealChoices(p, a), e = can[0];
-    if (can.length > 1 && p.ctrl === "me" && asks()) e = await askModal(p, "Which seal?", nm(a) + "'s hit can break more than one seal. You hold the element that breaks.", can.map(function (x) { return { label: SEALS[x].name + (x === sealFed(p) ? " (fed by the cycle: +1 Flame)" : ""), text: p.has[SEALS[x].answer] ? "You know " + SEALS[x].answer + "." : "You don't know its answer yet.", v: x }; })) || e;
+    if (can.length > 1 && p.ctrl === "me" && asks()) e = await askModal(p, "Which seal?", nm(a) + "'s hit can break more than one seal. You hold the element that breaks.", can.map(function (x) { return { label: SEALS[x].name + (x === sealFed(p) ? " (fed by the cycle)" : ""), text: p.has[SEALS[x].answer] ? "You know " + SEALS[x].answer + "." : "You don't know its answer yet.", v: x }; })) || e;
     if (e) breakSeal(p, e);
   }
   function breakSeal(p, e, self) {
-    var s = p.seals, next = !!s.last && e === sealAfter(s.last), feeds = next && !!p.has["Each Feeds the Next"];
+    var s = p.seals, next = !!s.last && e === sealAfter(s.last);
     s.run = next ? s.run + 1 : 1;
     s.broken[e] = 1; s.held = s.last = e;
     log("pc", nm(p) + (self ? " breaks their own seal of " : "'s seal of ") + "<b>" + SEALS[e].name + "</b>" + (self ? "" : " breaks") + ", and they hold it.");
-    if (feeds && !self) { addFlame(p, 1); log("pc", nm(p) + " gains 1 Flame (Each Feeds the Next)."); }
     if (s.run >= 5 && p.has["Five Breaths, One Body"]) { s.whole = true; s.run = 0; log("pc", "All five, in order: " + nm(p) + "'s next hit can land every answer at once (Five Breaths, One Body, at Halo 6)."); }
   }
   function metalOn(a, t) { return !!a.metalOn && a.metalOn.id === t.id && a.metalOn.no === G.turnNo; }
@@ -4084,9 +4086,10 @@
     var near = enemies(a).filter(function (f) { return f !== t && band(f, t) === 0; }); // before anyone is pushed
     if (list.indexOf("wood") >= 0) {
       var pal = up("wood") && allies(a).filter(function (x) { return !x.crew && band(x, a) === 0; }).sort(function (x, y) { return x.HP + x.vig - y.HP - y.vig; })[0];
-      [a].concat(pal ? [pal] : []).forEach(function (x) { x.vig = Math.max(x.vig, Math.min(x.vigmax || a.T, x.vig + given(x, a, a.T))); log("pc", nm(x) + " has " + x.vig + " vigor" + why("wood")); });
+      var lone = up("wood") && !pal ? Math.floor(a.T / 2) : 0; // Shelter of the Branches, with nobody beside you
+      [a].concat(pal ? [pal] : []).forEach(function (x) { x.vig = Math.max(x.vig, Math.min(x.vigmax || a.T, x.vig + given(x, a, a.T + lone))); log("pc", nm(x) + " has " + x.vig + " vigor" + why("wood")); });
     }
-    if (list.indexOf("fire") >= 0) [t].concat(up("fire") ? near : []).forEach(function (f) { if (alive(f)) { log("pc", nm(f) + " burns" + why("fire")); damage(f, 2, a); } });
+    if (list.indexOf("fire") >= 0) [t].concat(up("fire") ? near : []).forEach(function (f) { if (alive(f)) { log("pc", nm(f) + " burns" + why("fire")); damage(f, a.T >= 4 ? 3 : 2, a); } });
     if (list.indexOf("metal") >= 0 && up("metal") && alive(t)) { t.pressHits += 1; log("pc", nm(t) + "'s Guard is now " + guardOf(t, a) + " (Filed to an Edge)."); }
     if (list.indexOf("earth") >= 0 && alive(t)) {
       // the computer pushes when that won't cost it its own next blow
@@ -4094,18 +4097,18 @@
       if (gpushImmune(t, a)) push = false;
       else if (ask) push = await askModal(a, "Answer in Earth", "Push " + nm(t) + " one band?", [{ label: "Push", v: true }, { label: "Leave it there", v: false }]);
       if (push) await gPush(t, a, 1);
-      if (up("earth") && alive(t)) { setStatus(t, "Prone", 1, a); if (S(t, "Prone")) log("pc", nm(t) + " is Prone (The Mountain Leans)."); }
+      if (up("earth") && alive(t)) { setStatus(t, "Immobile", 1, a); if (S(t, "Immobile")) log("pc", nm(t) + " is Immobile (The Mountain Leans)."); }
     }
     if (list.indexOf("water") >= 0) {
       if (mine) { T().extraMove = (T().extraMove || 0) + 1; log("pc", nm(a) + " can move one band now, ignoring Withdraw" + why("water")); }
       var st = up("water") && Object.keys(a.st).filter(bad)[0];
       if (st) { clearStatus(a, st); log("pc", nm(a) + " is no longer " + st + " (Water Takes Any Shape)."); }
     }
-    var next = sealFed(a);
-    if (next && a.F >= 1 && !a.roundFlags.fedSeal && alive(a) && !G.over) {
-      var go = !mine || T().struck || !alive(t) || a.F - 1 >= Math.max(1, guardOf(t, a));
-      if (ask) go = await askModal(a, "Each Feeds the Next", SEALS[next].name + " is fed. Spend 1 Flame to break its seal yourself and hold it?" + (a.has[SEALS[next].answer] ? "" : " You don't know its answer yet."), [{ label: "Break it (1 Flame)", v: true }, { label: "Not now", v: false }]);
-      if (go) { a.roundFlags.fedSeal = true; a.F -= 1; gainHalo(a); breakSeal(a, next, true); }
+    var next = a.has["Each Feeds the Next"] ? sealFed(a) : "";
+    if (next && !a.roundFlags.fedSeal && alive(a) && !G.over) {
+      var go = true;
+      if (ask) go = await askModal(a, "Each Feeds the Next", SEALS[next].name + " is fed. Break its seal yourself, for free, and hold it?", [{ label: "Break it", v: true }, { label: "Not now", v: false }]);
+      if (go) { a.roundFlags.fedSeal = true; breakSeal(a, next, true); }
     }
   }
 
