@@ -103,12 +103,23 @@ const srv = http.createServer((q, s) => {
   const FS = 'Flying Snow';
   old = await oldSave({ [FS]: ['root', 'On One Leaf', 'Snow Underfoot', 'Snow Veil', 'Drift Aside', 'Drift Away', 'Mock and Bound', 'Descend'] }, FS, ['t:' + FS + ':Mock and Bound', 't:' + FS + ':Descend']);
   A.deepEqual(old.nodes[FS], ['root', 'On One Leaf', 'Lost in the Snow', 'Drift Aside', 'Mock and Bound', 'Descend']); A.deepEqual(old.loadout, ['t:' + FS + ':Mock and Bound', 't:' + FS + ':Descend']);
+  // and Howl of the Cursed the same day: Flesh Knits became Nothing Holding It Back, and Know the Signs went into Breathe First
+  const HC = 'Howl of the Cursed';
+  old = await oldSave({ [HC]: ['root', 'Know the Signs', 'Claws Come Out', 'Feed', 'Flesh Knits'] }, HC);
+  A.deepEqual(old.nodes[HC], ['root', 'Claws Come Out', 'Feed', 'Nothing Holding It Back']);
   old = await oldSave({ [LK]: ['root', 'Hands in Sleeves', 'Sweep'] }, LK);
   A.deepEqual(old.nodes[LK], ['root', 'Hands in Sleeves']); // its XP comes back
   // Rider of the Endless Path tidied up the same day: two nodes became others, and one is part of No Fare, No Toll now
   const RI = 'Rider of the Endless Path';
   old = await oldSave({ [RI]: ['root', 'Between You and the Blade', 'Feed and Oil', 'Patch It Up', 'Stubborn Thing', 'Get Up, Old Friend', 'No Fare, No Toll', 'Every Gate Is Open', 'Couched Blow', 'Ram', 'Off Their Feet'] }, RI, ['t:' + RI + ':Get Up, Old Friend', 't:' + RI + ':Ram']);
   A.deepEqual(old.nodes[RI], ['root', 'Between You and the Blade', 'Feed and Oil', 'Patch It Up', 'It Has a Temper', 'Not Without a Fight', 'No Fare, No Toll', 'Couched Blow', 'Ram', 'Into Each Other']); A.deepEqual(old.loadout, ['t:' + RI + ':Ram']);
+  // Vertigo Bullet tidied up (29 December 2026): Long Barrel and One Draw, One Shot have new names, and nobody loses a node they had
+  const VBT = 'Vertigo Bullet';
+  old = await oldSave({ [VBT]: ['root', 'Long Barrel', 'Call the Shot', 'Say It and Fire', 'Round the Corner', 'Through One, Into the Next', 'Fire Without Looking', 'One Draw, One Shot', 'Turn Them Round'] }, VBT, ['t:' + VBT + ':Turn Them Round', 't:' + VBT + ':Fire Without Looking']);
+  A.deepEqual(old.nodes[VBT], ['root', 'Round the Corner', 'Call the Shot', 'Say It and Fire', 'Through One, Into the Next', 'Fire Without Looking', 'Still in the Air', 'Turn Them Round']); // one copy of Round the Corner: the other's XP comes back
+  A.deepEqual(old.loadout, ['t:' + VBT + ':Turn Them Round', 't:' + VBT + ':Fire Without Looking']);
+  old = await oldSave({ [VBT]: ['root', 'Long Barrel', 'Bullet Meets Bullet'] }, VBT);
+  A.deepEqual(old.nodes[VBT], ['root', 'Round the Corner', 'Bullet Meets Bullet']);
   // abilities the rules have dropped: another takes each one's place at no cost, with the free talent it had
   {
     const c = await b.newContext({ viewport: { width: 1440, height: 900 } }), p = await c.newPage();

@@ -291,7 +291,7 @@ ATK_OK = {"weight", "leapIn", "fist", "blast", "flat", "halo6", "take", "kind", 
           "hitFlame", "dry2", "disarm", "allyVig", "dmgWill", "goBack", "sunderAll",
           # styles
           "asTier1", "asDrawn", "hitMove", "proneDmg", "knives", "crashHaz", "unleash", "like", "drink", "sip", "deep", "lit", "pullIn",
-          "sleep", "eachFoe", "stopHeart", "noHeal", "vert", "vertClear", "ram", "ramTwo",
+          "sleep", "eachFoe", "stopHeart", "noHeal", "vert", "vertClear", "turnRound", "pressSlot", "ram", "ramTwo",
           "sprintIn", "farBoon",  # Lunge
           "chargeIn", "bleed",  # Bloody Charge
           "anyDir",  # Drive the Prey
@@ -315,7 +315,7 @@ COND_OK = {"declared", "tMocked", "tMissedMe", "overhead", "bloodied", "tBloodie
            "sorcery", "bands", "dropped", "aTag", "pressedNow", "onFeature", "usedInt", "fallen", "tier", "lesson", "own", "did",
            "resonant", "has", "hasBad", "overext", "clasher", "lost", "noKit", "fact", "used", "usedNow", "isStrike", "notAttacked", "gnext", "hitMe",
            "word", "stepped", "armored", "tQuarry", "tPet", "petStrike", "tOwes", "@me", "atPost", "tTaught", "round", "always", "movedNow", "tStruck<2", "bleeding",
-           "mySt", "tWise", "tRead", "aFirst", "tAtkUs", "tJudged", "voice", "walls", "fromHigh", "noAtkLast", "hurt", "knows", "mateClose", "staff", "iron", "blade", "vert", "spun", "aimed", "speed", "rode2", "ride", "slip", "mounted",
+           "mySt", "tWise", "tRead", "aFirst", "tAtkUs", "tJudged", "voice", "walls", "fromHigh", "noAtkLast", "hurt", "knows", "mateClose", "staff", "iron", "blade", "vert", "spun", "speed", "rode2", "ride", "slip", "mounted",
            "hunt", "huntGuilty", "takeable", "adrift", "crash", "drift", "beast", "claws", "winded", "hitBlood", "hideLow", "hideUp", "tBitten", "savage", "focused", "breath", "tSundered",
            "shown", "tUnder", "burnt", "isPress", "moreFlame", "depth", "lit", "fuel", "noFuel", "threw", "clarity", "eye",
            "fresh", "mateAt", "tFlame", "clan", "foeNew", "packOn"}  # The Shadow Arts: a trick nobody here has seen, a foe your partner is on too
@@ -1869,6 +1869,10 @@ def read_ability(name, typ, slot, cost, text, upgrades=None, tree=None, verb=Non
         spec["miles"] = int(m.group(1))  # Pilgrim Fist: what it costs besides the action
     if r.atk:
         spec["atk"] = r.atk
+        if r.atk.get("eachFoe"):
+            spec.pop("once", None)  # once on each foe, not once in all
+        if r.atk.get("pressSlot"):
+            spec["slot"] = "Press"  # a gambit that takes the Press (Which Way Is Down)
     if r.fx:
         spec["fx"] = r.fx
     if typ == "Passive" and any(x["x"] in ("self", "foe") for x in r.fx):

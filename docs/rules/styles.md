@@ -1805,7 +1805,7 @@ Nobody teaches this. Something bit you, or someone cursed you, and now moonlight
 
 ??? note "Design note"
 
-    The lore gives the trigger, the pain, the monstrous shape, the vile meal and a curse that can turn on you when you falter. The Hide, being savage and the three branches are this game's own. The first version counted Wildness from 0 to 3 and turned you human, Dazed, when the Hide broke. Ethan didn't want a second thing to keep track of, or to lose the beast in the middle of a fight, so now the Hide is all there is to watch: the danger comes from being hurt, and a healer is what makes you safe to stand beside. Vigor counts as healing because most healing in a fight is vigor, and because two spare health bars at once is one too many.
+    The lore gives the trigger, the pain, the monstrous shape, the vile meal and a curse that can turn on you when you falter. The Hide, being savage and the three branches are this game's own. The first version counted Wildness from 0 to 3 and turned you human, Dazed, when the Hide broke. Ethan didn't want a second thing to keep track of, or to lose the beast in the middle of a fight, so now the Hide is all there is to watch: the danger comes from being hurt, and a healer is what makes you safe to stand beside. Vigor counts as healing because most healing in a fight is vigor, and because two spare health bars at once is one too many. In December 2026 the tree was tidied up: being savage used to be only bad, so The Beast now makes it worth the risk, and no node hands out or takes small amounts of Flame.
 
 ???+ info "Tree diagram"
 
@@ -1813,32 +1813,31 @@ Nobody teaches this. Something bit you, or someone cursed you, and now moonlight
 
     Scroll sideways on a small screen, or [open it full size](tree-diagrams/howl-of-the-cursed.svg).
 
-**Branch: The Beast** (raw power). Keystone **Bigger Than the Door** adds to the Form: the Hide has 1 more HP per Tier.
+**Branch: The Beast** (raw power). Keystone **Bigger Than the Door** adds to the Form: when you're savage and your Strike hits, your claws also catch another foe at Close to you, if there is one, who takes damage equal to your Tier.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Claws Come Out** | Passive | Form | Your bare hands are claws: they count as a medium weapon, and they're Bladed as well as Unarmed. |
-| I | **Thick Pelt** | Upgrade of *Cursed Flesh* | Form | The Hide has 2 more HP. |
+| I | **Thick Pelt** | Upgrade of *Cursed Flesh* | Form | The Hide has 1 more HP per Tier, plus 1. |
 | II | **Feed** | Upgrade of *Cursed Flesh* | Claws Come Out | Once a round, when your Strike hits a bloodied foe, the Hide regains HP equal to your Tier. |
 | II | **Pounce** | Passive | Claws Come Out or Thick Pelt | Your Rushes don't leave you Overextended. |
 | II | **Shrug Off the Spears** | Passive | Thick Pelt | You can't be pushed or made Immobile. |
-| II | **Eat Like a Beast** | Passive | Claws Come Out + Eat Like Three ([Demon Flips the Cart](#demon-flips-the-cart)) | When you drop a foe, gain 2 Flame. |
+| II | **Eat Like a Beast** | Upgrade of *Cursed Flesh* | Claws Come Out + Eat Like Three ([Demon Flips the Cart](#demon-flips-the-cart)) | When you drop a foe, the Hide regains HP equal to twice your Tier, not your Tier. |
 | III | **Maul** | Active · Strike | Feed or Pounce | A Strike with +2 damage that knocks the target Prone. |
-| III | **Flesh Knits** | Upgrade of *Cursed Flesh* | Feed or Shrug Off the Spears | At the start of your turn, if the Hide has any HP left, it regains 1 HP. |
+| III | **Nothing Holding It Back** | Upgrade of *Cursed Flesh* | Feed or Shrug Off the Spears | While you're savage, your Strikes get +2 damage. |
 | III | **Cornered** | Passive | Pounce or Shrug Off the Spears | While the Hide is at half its HP or less, your Strikes get +1 damage. |
-| IV | **Bigger Than the Door** | Active · Strike | Maul or Flesh Knits or Cornered | Once a fight, a Strike that hits every foe at Close to you (Sweep) at full damage. |
-| IV | **Door and All** | Upgrade of *Bigger Than the Door* | Bigger Than the Door | Foes Bigger Than the Door hits are also Prone. |
+| IV | **Bigger Than the Door** | Active · Strike | Maul or Nothing Holding It Back or Cornered | Once a fight, a Strike that hits every foe at Close to you (Sweep) at full damage. |
+| IV | **Door and All** | Upgrade of *Bigger Than the Door* | Bigger Than the Door | Foes Bigger Than the Door hits are also thrown two bands away, through doors, railings and thin walls. |
 
 **Branch: The Leash** (control). Keystone **It Knows My Name** adds to the Form: when a savage attack misses, your claws catch another foe at Close to you, if there is one, before any ally.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Bite Your Tongue** | Upgrade of *Cursed Flesh* | Form | When a savage attack misses, you can spend 1 Flame so that your claws catch nobody. |
-| I | **A Name to Answer To** | Upgrade of *Cursed Flesh* | Form | Once a round, when an ally gives you HP or vigor, the Hide also regains 2 HP, and that ally gets +1 boon on their next attack. |
-| I | **Know the Signs** | Passive | Form | In either shape, you can smell your trigger before it reaches you, and once a session you can hold off a change you don't want until the scene ends. |
-| II | **Come Back** | Active · Action | Bite Your Tongue or A Name to Answer To | Once a fight, hold still until you know yourself again: the Hide regains HP equal to your Tier. |
+| I | **A Name to Answer To** | Upgrade of *Cursed Flesh* | Form | Once a round, when the Hide regains HP from anything, it regains 2 more. If an ally's healing did it, that ally gets +1 boon on their next attack. |
+| II | **Come Back** | Active · Action | Bite Your Tongue or A Name to Answer To | Once a fight, hold still until you know yourself again: the Hide regains HP equal to twice your Tier. |
 | II | **Eyes Stay Yours** | Passive | A Name to Answer To | While the Hide has any HP left, you get +1 to hit. |
-| II | **Breathe First** | Passive | Bite Your Tongue + Unclouded ([Twenty Five Purities Path](#twenty-five-purities-path)) | You can't be Dazed or Pacified. |
+| II | **Breathe First** | Passive | Bite Your Tongue | As the beast, you can't be Dazed or Pacified. In either shape, you can smell your trigger before it reaches you, and once a session you can hold off a change you don't want until the scene ends. |
 | III | **Wake Up Swinging** | Upgrade of *Cursed Flesh* | Come Back or Eyes Stay Yours | Once a fight, when the Hide breaks, your next Strike gets +2 damage. |
 | III | **Second Skin** | Upgrade of *Cursed Flesh* | Come Back | Healing can mend the Hide before your own HP, if you like. |
 | III | **Half-Changed** | Upgrade of *Cursed Flesh* | Come Back + Claws Come Out | In either shape, you keep your claws, and your Strikes in your own shape get +1 damage. |
@@ -1851,19 +1850,19 @@ Nobody teaches this. Something bit you, or someone cursed you, and now moonlight
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **The Howl** | Active · Action | Form | Once a fight, every foe at Short or closer takes a curse on its next attack. |
-| I | **Bad Blood** | Passive | Form | Once a round, a foe that Strikes you from Close takes 1 damage. |
-| I | **The Look on Their Faces** | Upgrade of *Cursed Flesh* | Form | When you change, every foe at Close loses 1 Flame. |
-| II | **The Bite** | Passive | The Howl or Bad Blood | Your teeth leave the curse behind: the first time your Strike hits a foe, it loses 1 Flame, and it's Bitten until the end of the fight. |
-| II | **Answering Howl** | Upgrade of *The Howl* | The Howl | The Howl also gives one ally within Short +1 boon on their next attack. |
-| II | **Hackles Up** | Upgrade of *The Howl* | The Howl or The Look on Their Faces | Foes The Howl reaches also lose 1 Flame. |
+| I | **Bad Blood** | Passive | Form | Once a round, a foe that Strikes you from Close takes 1 damage, or 2 from Tier IV. |
+| I | **The Look on Their Faces** | Upgrade of *Cursed Flesh* | Form | When you change, you can make every foe at Close back away one band. |
+| II | **The Bite** | Passive | The Howl or Bad Blood | Your teeth leave the curse behind: the first time your Strike hits a foe, it's Bitten until the end of the fight, and the Hide regains HP equal to your Tier. |
+| II | **Answering Howl** | Upgrade of *The Howl* | The Howl | The Howl also gives you or one ally within Short +1 boon on their next attack. |
+| II | **Hackles Up** | Upgrade of *The Howl* | The Howl or The Look on Their Faces | Once a fight, when your Hide breaks, The Howl tears out of you by itself. It costs no action, and it works even if you've already used The Howl. Answering Howl adds nothing to it. |
 | III | **Fever** | Upgrade of *The Bite* | The Bite + Coated Edge ([The Shadow Arts](#the-shadow-arts)) | A foe you Bite is also Poisoned. |
 | III | **Blood Calls to Blood** | Passive | The Bite | Your Strikes against a foe you've Bitten deal +2 damage. |
 | III | **Turn on Them** | Active · Action (3 Flame) | The Bite | Once a fight against each foe: a foe you've Bitten within Short forgets its friends and attacks the nearest of them at once. |
 | III | **Old Fear** | Passive | Answering Howl or Hackles Up | While you're savage, foes at Close take a curse on attacks against you. |
-| IV | **The Pack** | Active · Action | Blood Calls to Blood or Turn on Them or Old Fear | Once a fight, a foe you've Bitten that has dropped gets up as a beast on your side. Until the end of the fight it makes one Press at your band on each of your turns. |
+| IV | **The Pack** | Active · Action | Blood Calls to Blood or Turn on Them or Old Fear | Once a fight, a foe you've Bitten that has dropped gets up as a beast on your side. Until the end of the fight on each of your turns it moves toward a foe and claws one at Close to it, who takes damage equal to half your Tier, rounded up. |
 | IV | **Litter** | Upgrade of *The Pack* | The Pack | The Pack brings back two beasts, if two foes you've Bitten have dropped. |
 
-**Capstone (Tier V, two keystones):** **The Last Moon**: when you learn this, choose for good which of you wins. *You win*: you don't need your trigger any more, you're never savage, the beast's Strikes get +1 more damage, and you turn human after a fight without eating. *The beast wins*: you start every fight as the beast with twice the HP in your Hide, but you're always savage, whatever the Hide has left, and It Knows My Name does nothing.
+**Capstone (Tier V, two keystones):** **The Last Moon**: when you learn this, choose for good which of you wins. *You win*: you don't need your trigger any more, you're never savage, the beast's Strikes get +2 more damage, and you turn human after a fight without eating. *The beast wins*: you start every fight as the beast with half again as much HP in your Hide (round up), but you're always savage, whatever the Hide has left, and It Knows My Name does nothing.
 
 ## Vertigo Bullet
 
@@ -1881,8 +1880,9 @@ A gun is a fist that arrives early. Gun Witches step inside your guard, put the 
 { #vertigo }
 
 - **Counting it.** A foe can have 0 to 3 Vertigo and starts each fight at 0. It's one count, however many gunfighters are turning round it, and a mob counts as one foe. At the end of a round in which nobody using this style attacked it or gave it Vertigo, it falls to 0.
-- **Moving a band.** Your free move, a Sprint, a Rush, a Withdraw or a teleport on your own turn all count. Being pushed doesn't.
+- **Moving a band.** Your free move, a Sprint, a Rush, a Withdraw or a teleport on your own turn all count. Being pushed doesn't, and neither does going with a foe you push.
 - **Circling.** You can also spend your free move to circle a foe at Close. You stay in the same band, so you don't need to Withdraw, and it counts as moving one band for this style. You can't circle while something stops you moving.
+- **Spending it.** When a Strike of yours makes a foe's Vertigo fall to 0, it falls as you make the Strike, hit or miss, so the Form's extra damage doesn't count on that Strike.
 
 ???+ info "Tree diagram"
 
@@ -1890,19 +1890,19 @@ A gun is a fist that arrives early. Gun Witches step inside your guard, put the 
 
     Scroll sideways on a small screen, or [open it full size](tree-diagrams/vertigo-bullet.svg).
 
-**Branch: The Gun Is a Fist** (arm's reach). Keystone **Point of Contact** adds to the Form: +1 damage on gun Strikes at Close.
+**Branch: The Gun Is a Fist** (arm's reach). Keystone **Point of Contact** adds to the Form: before you Strike a foe at Close, you can spend all its Vertigo for +2 damage each.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Pistol-Whip** | Active · Press | Form | A Press at Close. On a hit, the target's Guard drops by 1 more. |
 | I | **Powder Burn** | Passive · Gun | Form | Your Strikes against foes at Close deal +1 damage. |
-| I | **Juggler's Hands** | Passive · Gun | Form | Your guns never need loading, and you can't be Disarmed. |
+| I | **Juggler's Hands** | Passive · Gun | Form | You can't be Disarmed. The first time each foe reaches 3 Vertigo in a fight, you have its weapon: it's Disarmed. |
 | II | **Muzzle to the Ribs** | Upgrade of *Powder Burn* | Powder Burn | Your Strikes against foes at Close also ignore 1 Armor. |
-| II | **Elbow, Barrel, Knee** | Upgrade of *Pistol-Whip* | Pistol-Whip | When Pistol-Whip hits, the target takes a curse on its next attack. |
+| II | **Elbow, Barrel, Knee** | Upgrade of *Pistol-Whip* | Pistol-Whip | When Pistol-Whip hits, the target gains 1 Vertigo and takes a curse on its next attack. |
 | II | **Faster Than the Fist** | Interrupt | Pistol-Whip or Juggler's Hands | When a foe at Close attacks you, Press it first. |
-| III | **Both Barrels** | Active · Strike | Muzzle to the Ribs or Elbow, Barrel, Knee | Once a fight, a Strike at Close that pushes the target one band and knocks it Prone. |
-| III | **Reload on the Beat** | Upgrade of *Juggler's Hands* | Juggler's Hands + Muzzle to the Ribs | Once a round, a Strike that hits a foe at Close costs you 1 less Flame. |
-| III | **No Such Thing as a Fair Draw** | Passive · Gun | Faster Than the Fist + Pankration Hold ([Pankrash Circle Fighting](#pankrash-circle-fighting)) | Prone foes take +2 damage from your Strikes. |
+| III | **Both Barrels** | Active · Strike | Muzzle to the Ribs or Elbow, Barrel, Knee | Once a fight, a Strike at Close against a foe with 2 or more Vertigo. Its Vertigo falls to 0, and the Flame you wager counts twice for damage. |
+| III | **Reload on the Beat** | Upgrade of *Barrel to the Chest* | Juggler's Hands + Muzzle to the Ribs | Once a turn, when your gun Strike hits a foe at Close, it gains 1 Vertigo. |
+| III | **No Such Thing as a Fair Draw** | Passive · Gun | Faster Than the Fist + Pankration Hold ([Pankrash Circle Fighting](#pankrash-circle-fighting)) | Once a turn, when you attack a Prone foe at Close, it gains 1 Vertigo. |
 | IV | **Point of Contact** | Passive · Gun | Both Barrels or Reload on the Beat or No Such Thing as a Fair Draw | Your Strikes at Close can't be answered by an interrupt. |
 | IV | **Second Barrel** | Upgrade of *Both Barrels* | Both Barrels | Both Barrels can be used twice a fight. |
 
@@ -1910,42 +1910,42 @@ A gun is a fist that arrives early. Gun Witches step inside your guard, put the 
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Spin Step** | Passive | Form | Once a turn, after a Press, move one band, ignoring Withdraw. |
-| I | **Turn Them Round** | Gambit (2 Flame) | Form | The target gains 1 Vertigo and is pushed one band. |
+| I | **Spin Step** | Passive | Form | Once a turn, after a Press, move one band, ignoring Withdraw, or circle. It counts as moving a band for this style. |
+| I | **Turn Them Round** | Active · Press | Form | A Press at Close that also gives the target 1 Vertigo. You can push it one band and go with it. |
 | I | **Off the Wall** | Passive | Form | On a turn you've moved a band, you get +1 Defense until your next turn. |
 | II | **Where Did She Go** | Passive | Spin Step or Off the Wall | Moving away from a foe with any Vertigo ignores Withdraw. |
 | II | **Slide Under** | Interrupt | Off the Wall | When an attack misses you, move one band away. The attacker gains 1 Vertigo. |
 | II | **Sick to the Stomach** | Upgrade of *Barrel to the Chest* | Turn Them Round or Spin Step | A foe with 2 or more Vertigo also takes a curse on attacks against you. |
 | II | **Lost Their Footing** | Upgrade of *Turn Them Round* | Turn Them Round | A foe that already has 2 or more Vertigo is also Prone. |
-| III | **Shoot From the Fall** | Passive · Gun | Where Did She Go + On One Leaf ([Flying Snow](#flying-snow)) | On a turn you've moved two or more bands, your Strikes get +1 damage. |
-| III | **Which Way Is Down** | Gambit (3 Flame) | Sick to the Stomach or Lost Their Footing | Against a foe with 3 Vertigo: it's Stunned, and its Vertigo falls to 0. |
+| III | **Shoot From the Fall** | Passive · Gun | Where Did She Go + On One Leaf ([Flying Snow](#flying-snow)) | On a turn you've moved two or more bands, the Vertigo your Form gives is 1 more. |
+| III | **Which Way Is Down** | Gambit (3 Flame) | Sick to the Stomach or Lost Their Footing | Against a foe with 3 Vertigo: it's Stunned, and its Vertigo falls to 0. It takes the place of your Press, not your Strike. Once a fight on each foe. |
 | III | **Wrong One** | Interrupt | Slide Under or Sick to the Stomach | When a foe with 2 or more Vertigo misses you, a foe at Close to it takes damage equal to your Tier. If there's nobody there, the attacker takes it. |
 | III | **It's Catching** | Upgrade of *Barrel to the Chest* | Sick to the Stomach | When you drop a foe, its Vertigo passes to another foe within Short of it. |
 | IV | **The Room Spins** | Upgrade of *Barrel to the Chest* | Which Way Is Down or Wrong One or It's Catching | When you give a foe Vertigo by moving and attacking, every other foe at Close to it gains 1 too. |
 | IV | **Nobody Left Standing** | Upgrade of *Barrel to the Chest* | The Room Spins | Foes with 3 Vertigo can't use interrupts against you. |
 
-**Branch: A Bullet with a Will** (will). Keystone **Will in the Bullet** adds to the Form: your Declared gun Strikes deal +1 damage.
+**Branch: A Bullet with a Will** (will). Keystone **Will in the Bullet** adds to the Form: once a turn, when your gun Strike misses a foe with 2 or more Vertigo, its Vertigo falls to 0 and you roll again.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Call the Shot** | Passive · Gun | Form | Your first Strike each fight gets +1 boon. |
-| I | **Long Barrel** | Passive · Gun | Form | Your Strikes reach Long. |
+| I | **Round the Corner** | Passive · Gun | Form | Your bullets curve. While a foe is at Close to you, your gun Strikes can hit any other foe within Short as if it were at Close, and they ignore cover. |
 | I | **Old Argument** | Passive | Form | +1 to clashes of wills against anyone with more Flame than you. |
-| II | **Round the Corner** | Passive · Gun | Long Barrel | Your Strikes ignore cover. |
-| II | **Say It and Fire** | Upgrade of *Call the Shot* | Call the Shot | You also get +1 damage on Declared Strikes. |
-| II | **Bullet Meets Bullet** | Interrupt | Long Barrel or Old Argument | When a foe at Short or further attacks you, it takes a curse on that attack. If the attack misses, the attacker loses 1 Flame. |
-| III | **Through One, Into the Next** | Upgrade of *Round the Corner* | Round the Corner | Once a round, when your Strike hits, another foe at Close to the target takes damage equal to half your Tier (rounded up). |
-| III | **Fire Without Looking** | Active · Strike | Round the Corner or Bullet Meets Bullet | Once a fight, a Strike that reaches Extreme, ignores cover and Armor, and can't be clashed. |
-| III | **The Argument** | Passive | Old Argument + Steel ([Words of the Art](art.md#steel)) | An Art user who tries to turn your bullet aside doesn't add their Will die. |
-| III | **One Draw, One Shot** | Passive · Gun | Say It and Fire + Round the Corner | After you Aim, your next Strike this turn deals +Tier damage. |
-| IV | **Will in the Bullet** | Passive | Through One, Into the Next or Fire Without Looking or The Argument or One Draw, One Shot | Art users can't turn your bullets aside: they carry your will, as a sword would. |
+| II | **Say It and Fire** | Upgrade of *Call the Shot* | Call the Shot | You also get +1 boon on Declared Strikes against a foe with any Vertigo. |
+| II | **Past Your Ear** | Passive · Gun | Round the Corner or Call the Shot | When your gun Strike misses a foe, it gains 1 Vertigo. |
+| II | **Bullet Meets Bullet** | Interrupt | Round the Corner or Old Argument | When a foe attacks you, from any distance, it takes a curse on that attack. If the attack misses, the attacker gains 1 Vertigo. |
+| III | **Through One, Into the Next** | Upgrade of *Round the Corner* | Round the Corner | Once a round, when your Strike hits, another foe at Close to the target takes damage equal to half your Tier (rounded up) and gains 1 Vertigo. |
+| III | **Fire Without Looking** | Active · Strike | Round the Corner or Past Your Ear or Bullet Meets Bullet | Once a fight, a Strike at Close against a foe with 3 Vertigo that ignores Guard and Armor and can't be clashed. Its Vertigo falls to 0. |
+| III | **The Argument** | Upgrade of *Old Argument* | Old Argument + Steel ([Words of the Art](art.md#steel)) | A foe that clashes with you gains 1 Vertigo, win or lose. |
+| III | **Still in the Air** | Passive · Gun | Say It and Fire + Round the Corner | When your gun Strike misses, the bullet finds its way back: the target takes damage equal to your Tier at the start of its next turn. |
+| IV | **Will in the Bullet** | Passive | Through One, Into the Next or Fire Without Looking or The Argument or Still in the Air | Art users can't turn your bullets aside: they carry your will, as a sword would. |
 | IV | **It Knows Your Name** | Upgrade of *Will in the Bullet* | Will in the Bullet | Once a fight, when a Strike of yours misses, keep all the Flame you wagered. |
 
 **Capstone (Tier V, two keystones):** **The World Turns Round the Gun** · Strike: once a fight, you stop turning and the world does it for you. Every foe within Medium has 3 Vertigo. Then make a Strike that counts as Declared, ignores Armor, and can't be answered by an interrupt.
 
 ??? note "Design note"
 
-    The lore gives Vertigo Bullet two lines: guns work in arm's reach as precise melee weapons, and a master never has to stop to reload. The Form is those two lines, written for these rules. The Gun Witches as its practitioners are this game's choice; the lore doesn't say who uses it. Vertigo comes from the style's name, and *Will in the Bullet* answers the old argument that a sword carries its wielder's will and a bullet doesn't. A gunfighter gives up nothing to load, so the free move that everyone else spends on reloading is the one a Vertigo Bullet fighter spends on circling. Guns and bows stay separate: [Shivering Arrow](#shivering-arrow) is for great bows only, and nothing in either tree works with, or needs a node from, the other.
+    The lore gives Vertigo Bullet two lines: guns work in arm's reach as precise melee weapons, and a master never has to stop to reload. The Form is those two lines, written for these rules. The Gun Witches as its practitioners are this game's choice; the lore doesn't say who uses it. Vertigo comes from the style's name, and it's the only thing to count: every branch gives it, uses it or spends it. The fist spends it on one heavy Strike, the spinner on their feet leaves foes unable to stand or answer, and a bullet with a will curves and comes back while you stay at arm's reach. *Will in the Bullet* answers the old argument that a sword carries its wielder's will and a bullet doesn't. A gunfighter gives up nothing to load, so the free move that everyone else spends on reloading is the one a Vertigo Bullet fighter spends on circling. Guns and bows stay separate: [Shivering Arrow](#shivering-arrow) is for great bows only, and nothing in either tree works with, or needs a node from, the other.
 
 ## Rider of the Endless Path
 

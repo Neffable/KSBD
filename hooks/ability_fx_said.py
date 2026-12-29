@@ -1058,16 +1058,19 @@ SAID = {
     # a medium weapon: +1 damage, without a light one's +1 to hit
     "Your bare hands are claws: they count as a medium weapon, and they're Bladed as well as Unarmed":
         [P("edge", n=1, on="strike", **iff("claws", "light")), P("hit", n=-1, on="attack", **iff("claws", "light"))],
-    "The Hide has 2 more HP": [tag("pelt")],
+    "The Hide has 1 more HP per Tier, plus 1": [tag("pelt")],
+    "When you drop a foe, the Hide regains HP equal to twice your Tier, not your Tier": [trig("drop", "hide", "T", **iff("beast"))],  # with the Form's own
     "Once a round, when your Strike hits a bloodied foe, the Hide regains HP equal to your Tier":
         [trig("strikeHit", "hide", "T", once="round", **iff("beast", "hitBlood"))],
     "Your Rushes don't leave you Overextended": [tag("pounce")],
-    "At the start of your turn, if the Hide has any HP left, it regains 1 HP": [trig("turn", "hide", 1, **iff("hideUp"))],
+    "While you're savage, your Strikes get +2 damage": [P("edge", n=2, on="strike", **iff("savage"))],
     "While the Hide is at half its HP or less, your Strikes get +1 damage": [P("edge", n=1, on="strike", **iff("hideLow"))],
-    "Foes Bigger Than the Door hits are also Prone": [rider("Bigger Than the Door", st=["Prone"])],
+    "Foes Bigger Than the Door hits are also thrown two bands away, through doors, railings and thin walls": [rider("Bigger Than the Door", push=2)],
     "When a savage attack misses, you can spend 1 Flame so that your claws catch nobody": [tag("biteTongue")],
-    "Once a round, when an ally gives you HP or vigor, the Hide also regains 2 HP, and that ally gets +1 boon on their next attack": [tag("trueName")],
-    "Once a fight, hold still until you know yourself again: the Hide regains HP equal to your Tier": [me("hide", "T")],
+    "Once a round, when the Hide regains HP from anything, it regains 2 more": [tag("trueName")],
+    "If an ally's healing did it, that ally gets +1 boon on their next attack": NOTE,
+    "As the beast, you can't be Dazed or Pacified": [P("immune", st=["Dazed", "Pacified"], **iff("beast"))],
+    "Once a fight, hold still until you know yourself again: the Hide regains HP equal to twice your Tier": [me("hide", "2T")],
     "While the Hide has any HP left, you get +1 to hit": [P("hit", n=1, on="attack", **iff("hideUp"))],
     "Once a fight, when the Hide breaks, your next Strike gets +2 damage": [tag("wakeUp")],
     "Healing can mend the Hide before your own HP, if you like": [tag("hideFirst")],
@@ -1077,45 +1080,57 @@ SAID = {
     "Once a session, as the beast, you can spend your free move to change again: the Hide is full": [tag("myTerms")],
     "Once a fight, the beast can change Form, into any Form you know but Ki Rata's": [tag("beastLearns")],
     "You're still the beast, with what's left of your Hide, and you can still be savage": NOTE,
-    "When you change, every foe at Close loses 1 Flame": [tag("theLook")],
-    "Your teeth leave the curse behind: the first time your Strike hits a foe, it loses 1 Flame, and it's Bitten until the end of the fight":
-        [trig("strikeHit", "bite", 1, **iff("!tBitten"))],
+    "When you change, you can make every foe at Close back away one band": [tag("theLook")],
+    "Your teeth leave the curse behind: the first time your Strike hits a foe, it's Bitten until the end of the fight, and the Hide regains HP equal to your Tier":
+        [trig("strikeHit", "bite", "T", **iff("!tBitten"))],
     "A foe you Bite is also Poisoned": [tag("fever")],
-    "The Howl also gives one ally within Short +1 boon on their next attack": [frider("The Howl", add=[give("nextBoon", 1, "ally", 1)])],
-    "Foes The Howl reaches also lose 1 Flame": [frider("The Howl", on="foes", set={"drain": 1})],
+    "The Howl also gives you or one ally within Short +1 boon on their next attack": [frider("The Howl", add=[give("nextBoon", 1, "ally", 1, me=1)])],
+    "Once a fight, when your Hide breaks, The Howl tears out of you by itself": [tag("rehowl")],
+    "It costs no action, and it works even if you've already used The Howl": NOTE,
+    "Answering Howl adds nothing to it": NOTE,
+    "Once a round, a foe that Strikes you from Close takes 1 damage, or 2 from Tier IV": [P("trig", on="hit", what="hurtSrc", n="badBlood", once="round", **{"if": ["close"]})],
     "Your Strikes against a foe you've Bitten deal +2 damage": [P("dmg", n=2, on="strike", **iff("tBitten"))],
     "Once a fight against each foe: a foe you've Bitten within Short forgets its friends and attacks the nearest of them at once":
         [P("foe", r=1, turncoat=1, perFoe=1, **iff("tBitten"))],
     "While you're savage, foes at Close take a curse on attacks against you": [P("curseIn", n=1, **iff("savage", "aClose"))],
     "Once a fight, a foe you've Bitten that has dropped gets up as a beast on your side": [P("summon", what="beast", n=1)],
-    "Until the end of the fight it makes one Press at your band on each of your turns": NOTE,
+    "Until the end of the fight on each of your turns it moves toward a foe and claws one at Close to it, who takes damage equal to half your Tier, rounded up": NOTE,
     "The Pack brings back two beasts, if two foes you've Bitten have dropped": [frider("The Pack", on="summon", set={"n": 2})],
 
-    # ---- Vertigo Bullet ("vert:2": the target has 2 or more Vertigo, "spun:2": you've moved or circled
+    # ---- Vertigo Bullet ("vert:2": the target has 2 or more Vertigo, "spun": you've moved or circled
     # two bands this turn). Giving Vertigo and the empty gun are in play.js: gunSpin, shotFired.
-    # The keystones' additions to the Form are here too ("own:").
+    # So are the keystones' additions to the Form (spinSpend, bulletBack), what a miss does (bulletMissed) and curving Strikes (bends).
     "your guns work at Close as precise melee weapons, and they never need loading":
-        [tag("noLoad"), P("edge", n=1, on="strike", tag="Gun", **iff("close", "own:Point of Contact")),
-         P("dmg", n=1, on="strike", tag="Gun", **iff("declared", "own:Will in the Bullet"))],
+        [tag("noLoad")],
     "Once a turn, when you attack a foe at Close after moving a band this turn, it gains 1 Vertigo, and your gun Strikes deal +1 damage to a foe with 2 Vertigo, or +2 to a foe with 3":
         [tag("vertigo")] + [P("dmg", n=1, on="strike", tag="Gun", **iff(f"vert:{k}")) for k in (2, 3)],
     "On a hit, the target's Guard drops by 1 more": [A(guardDrop=2)],
-    "Your guns never need loading, and you can't be Disarmed": [tag("noLoad"), P("immune", st=["Disarmed"])],
+    "You can't be Disarmed": [P("immune", st=["Disarmed"])],
+    "The first time each foe reaches 3 Vertigo in a fight, you have its weapon: it's Disarmed": [tag("vertSteal")],
     "Your Strikes against foes at Close deal +1 damage": [P("dmg", n=1, on="strike", **iff("close"))],
     "Your Strikes against foes at Close also ignore 1 Armor": [P("pierce", n=1, on="strike", **iff("close"))],
-    "When Pistol-Whip hits, the target takes a curse on its next attack": [rider("Pistol-Whip", curseNext=1)],
-    "Once a round, a Strike that hits a foe at Close costs you 1 less Flame": [tag("onTheBeat")],
+    "When Pistol-Whip hits, the target gains 1 Vertigo and takes a curse on its next attack": [rider("Pistol-Whip", curseNext=1, vert=1)],
+    "Once a fight, a Strike at Close against a foe with 2 or more Vertigo": [A(kind="strike", close=1, **iff("vert:2"))],
+    "Its Vertigo falls to 0, and the Flame you wager counts twice for damage": [A(vertClear=1, wagerMult=2)],
+    "Once a turn, when your gun Strike hits a foe at Close, it gains 1 Vertigo": [tag("onTheBeat")],
+    "Once a turn, when you attack a Prone foe at Close, it gains 1 Vertigo": [tag("vertProne")],
     "Your Strikes at Close can't be answered by an interrupt": [P("noInt", n=1, on="strike", **iff("close"))],
-    "Once a turn, after a Press, move one band, ignoring Withdraw": [trig("press", "move", 1, once="turn")],
-    "The target gains 1 Vertigo and is pushed one band": [A(kind="gambit", vert=1, push=1)],
+    "Once a turn, after a Press, move one band, ignoring Withdraw, or circle": [trig("press", "move", 1, once="turn"), tag("spinStep")],
+    "It counts as moving a band for this style": NOTE,
+    "A Press at Close that also gives the target 1 Vertigo": [A(kind="press", close=1, vert=1)],
+    "You can push it one band and go with it": [A(turnRound=1)],
     "On a turn you've moved a band, you get +1 Defense until your next turn": [P("def", n=1, **iff("spun"))],
     "Moving away from a foe with any Vertigo ignores Withdraw": [tag("vertSlip")],
-    "If the attack misses, the attacker loses 1 Flame": [irider("Bullet Meets Bullet", miss=[dict(e="drainSrc", n=1)])],
     "The attacker gains 1 Vertigo": [irider("Slide Under", do=[dict(e="vertSrc", n=1)])],
     "A foe with 2 or more Vertigo also takes a curse on attacks against you": [P("curseIn", n=1, **iff("vert:2"))],
     "A foe that already has 2 or more Vertigo is also Prone": [rider("Turn Them Round", st=["Prone"], **iff("vert:2"))],
-    "On a turn you've moved two or more bands, your Strikes get +1 damage": [P("edge", n=1, on="strike", **iff("spun:2"))],
+    "On a turn you've moved two or more bands, the Vertigo your Form gives is 1 more": [tag("vertFall")],
     "Against a foe with 3 Vertigo: it's Stunned, and its Vertigo falls to 0": [A(kind="gambit", st=["Stunned"], vertClear=1, **iff("vert:3"))],
+    "It takes the place of your Press, not your Strike": [A(pressSlot=1)],
+    "Once a fight on each foe": [A(eachFoe=1)],
+    "Your bullets curve": NOTE,
+    "While a foe is at Close to you, your gun Strikes can hit any other foe within Short as if it were at Close, and they ignore cover":
+        [tag("curve"), P("ignCover", n=1, on="strike", tag="Gun")],
     "When a foe with 2 or more Vertigo misses you, a foe at Close to it takes damage equal to your Tier":
         [dict(x="int", on="missed", who="self", do=[dict(e="vertHit", n="T")], **iff("aVert:2"))],
     "If there's nobody there, the attacker takes it": NOTE,
@@ -1123,11 +1138,16 @@ SAID = {
     "When you give a foe Vertigo by moving and attacking, every other foe at Close to it gains 1 too": [tag("vertRoom")],
     "Foes with 3 Vertigo can't use interrupts against you": [P("noInt", n=1, **iff("vert:3"))],
     "Your first Strike each fight gets +1 boon": [P("boon", n=1, on="strike", **iff("first"))],
-    "You also get +1 damage on Declared Strikes": [P("edge", n=1, on="strike", **iff("declared"))],
-    "When a foe at Short or further attacks you, it takes a curse on that attack": [dict(x="int", on="attacked", who="self", tag="ranged", do=[dict(e="curse")])],
-    "Once a round, when your Strike hits, another foe at Close to the target takes damage equal to half your Tier (rounded up)": [trig("strikeHit", "hurtNear", "hT", once="round")],
-    "An Art user who tries to turn your bullet aside doesn't add their Will die": NOTE,  # no foe casts the Art in play mode
-    "After you Aim, your next Strike this turn deals +Tier damage": [P("dmg", n="T", on="strike", once="turn", **iff("aimed"))],
+    "You also get +1 boon on Declared Strikes against a foe with any Vertigo": [P("boon", n=1, on="strike", **iff("declared", "vert:1"))],
+    "When your gun Strike misses a foe, it gains 1 Vertigo": [tag("pastEar")],
+    "When a foe attacks you, from any distance, it takes a curse on that attack": [dict(x="int", on="attacked", who="self", do=[dict(e="curse")])],
+    "If the attack misses, the attacker gains 1 Vertigo": [irider("Bullet Meets Bullet", miss=[dict(e="vertSrc", n=1)])],
+    "Once a round, when your Strike hits, another foe at Close to the target takes damage equal to half your Tier (rounded up) and gains 1 Vertigo": [trig("strikeHit", "hurtNear", "hT", once="round")],
+    "Once a fight, a Strike at Close against a foe with 3 Vertigo that ignores Guard and Armor and can't be clashed":
+        [A(kind="strike", close=1, ignGuard=1, pierce="all", noClash=1, **iff("vert:3"))],
+    "Its Vertigo falls to 0": [A(vertClear=1)],
+    "A foe that clashes with you gains 1 Vertigo, win or lose": [tag("vertClash")],
+    "When your gun Strike misses, the bullet finds its way back: the target takes damage equal to your Tier at the start of its next turn": [tag("bulletLate")],
     "Art users can't turn your bullets aside: they carry your will, as a sword would": NOTE,
 
     # ---- Five Elements Internal Technique, a companion art. The interrupt is here; what a held

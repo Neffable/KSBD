@@ -386,7 +386,7 @@ Four of the build together:
 
 ## The beast's Hide
 
-[Howl of the Cursed](styles.md#howl-of-the-cursed) gives you a second health bar, the Hide, for as long as you're the beast, and makes you dangerous to your friends when it's gone. It was rebuilt in December 2026: Wildness, being beaten back and turning human in a fight all went. The script plays three characters: the *beast* who feeds and heals, the *leash* who keeps a hold on it, and the *curse* who spreads it. All of them change on their first turn. The script has no bands, so half the time a savage miss finds an ally at Close, and otherwise it hurts the beast. 3,000 fights a cell.
+[Howl of the Cursed](styles.md#howl-of-the-cursed) gives you a second health bar, the Hide, for as long as you're the beast, and makes you dangerous to your friends when it's gone. It was rebuilt in December 2026: Wildness, being beaten back and turning human in a fight all went. The tree has been [tidied up](#howl-of-the-cursed-tidied-up) since, and the script here still plays the older nodes. The script plays three characters: the *beast* who feeds and heals, the *leash* who keeps a hold on it, and the *curse* who spreads it. All of them change on their first turn. The script has no bands, so half the time a savage miss finds an ally at Close, and otherwise it hurts the beast. 3,000 fights a cell.
 
 One of the build in a bare party, which is closer to a real one:
 
@@ -3796,6 +3796,72 @@ It's a side dish, so it should never beat putting the same XP into your main sty
 - **Not played by the script:** Earth's push, Water's step and the status it ends. *The Mountain Leans* is counted as a lost turn for the foe half the time in a party, and 8 times in 10 alone. That's a guess.
 
 `python3 tools/combat-sim/five_elements.py` explains how to run it. It lets anyone Declare, so don't compare it with the older style tables.
+
+## Vertigo Bullet, tidied
+
+[Vertigo Bullet](styles.md#vertigo-bullet) got one idea to follow: *a gun is a fist that arrives early*. Vertigo is the only thing to count, every branch builds it or spends it, and A Bullet with a Will stops being the long-range branch: its bullets curve and come back while you stay close. Twenty things changed. The Form, how Vertigo is counted, the three branches and the capstone didn't.
+
+One gunfighter with three fighters of other styles: how many fights in 100 the party wins. Before / after, 15,000 fights a cell, three kinds of fight averaged. Differences of 1 point are mostly luck.
+
+| Tier | No style | The Gun Is a Fist | Which Way Is Up | A Bullet with a Will | Sword Law | The Art of Cutting |
+| --- | --- | --- | --- | --- | --- | --- |
+| I | 51 | 55 / 55 | 52 / 56 | 54 / 53 | 65 | 57 |
+| II | 60 | 65 / 68 | 62 / 66 | 65 / 69 | 73 | 69 |
+| III | 55 | 60 / 64 | 58 / 62 | 65 / 68 | 72 | 76 |
+| IV | 56 | 66 / 70 | 61 / 75 | 69 / 72 | 71 | 78 |
+| V | 78 | 85 / 88 | 82 / 89 | 88 / 89 | 91 | 98 |
+
+The same fighter with no party, 20,000 fights a cell, four small fights averaged:
+
+| Tier | No style | The Gun Is a Fist | Which Way Is Up | A Bullet with a Will | Sword Law | The Art of Cutting |
+| --- | --- | --- | --- | --- | --- | --- |
+| I | 50 | 60 / 60 | 57 / 62 | 58 / 57 | 76 | 61 |
+| II | 49 | 66 / 68 | 60 / 75 | 60 / 73 | 74 | 66 |
+| III | 34 | 47 / 48 | 37 / 58 | 43 / 60 | 66 | 71 |
+| IV | 26 | 58 / 63 | 33 / 59 | 46 / 63 | 53 | 65 |
+| V | 16 | 46 / 56 | 34 / 57 | 45 / 52 | 62 | 94 |
+
+- **The fist never got the foe dizzy.** About 80% of its Strikes hit a foe with 1 Vertigo, where the Form gives nothing. With *Reload on the Beat* and *Elbow, Barrel, Knee* giving Vertigo, that's about 3% at Tier III.
+- ***Elbow, Barrel, Knee* keeps its curse.** Trading the curse for the Vertigo cost the fist about 6 points alone at Tier II.
+- ***Which Way Is Down* takes your Press.** In place of your Strike, as gambits usually are, it was slightly worse than never using it.
+- ***Bullet Meets Bullet* at any distance** is worth about 4 points at Tier III, and *Still in the Air* 1 at most.
+- **What to lower first.** *Shoot From the Fall*. It's worth up to 9 points at Tier III.
+- **Not played by the script:** pushes, bands, cover, the curve of *Round the Corner*, *No Such Thing as a Fair Draw*, *It's Catching*, *The Argument* and the capstone.
+
+`python3 tools/combat-sim/vertigo.py` runs the first table, and adding `alone` runs the second. `builds.py gunfighters`, further up this page, still plays the tree as it was before.
+
+## Howl of the Cursed, tidied up
+
+[Howl of the Cursed](styles.md#howl-of-the-cursed) got one idea to follow: *the beast is stronger than you, and it doesn't care who your friends are*. The Hide, being savage and the craving didn't change. Being savage used to be only bad, so The Beast now makes it worth the risk. No node hands out or takes small amounts of Flame any more.
+
+One cursed fighter with three fighters of other styles: how many fights in 100 the party wins, before / after. 15,000 fights a cell over a Hard fight, a Deadly fight and a crowd. A gap of 2 or less can be chance.
+
+| Tier | No style | The Beast | The Leash | The Curse |
+| --- | --- | --- | --- | --- |
+| I | 51 | 61 / 60 | 58 / 58 | 63 / 62 |
+| II | 60 | 71 / 72 | 69 / 72 | 76 / 77 |
+| III | 55 | 72 / 75 | 68 / 70 | 74 / 74 |
+| IV | 56 | 79 / 80 | 71 / 73 | 80 / 82 |
+| V | 78 | 90 / 92 | 88 / 89 | 91 / 94 |
+
+The same fighter alone, on the Lone Hero rules, against an elite, two standard foes, or a standard foe and a mob:
+
+| Tier | No style | The Beast | The Leash | The Curse |
+| --- | --- | --- | --- | --- |
+| I | 78 | 89 / 90 | 87 / 89 | 92 / 92 |
+| II | 77 | 89 / 90 | 86 / 90 | 91 / 94 |
+| III | 69 | 90 / 93 | 83 / 87 | 86 / 90 |
+| IV | 64 | 91 / 92 | 87 / 90 | 87 / 94 |
+| V | 57 | 91 / 94 | 86 / 92 | 86 / 95 |
+
+- **A savage miss alone isn't too heavy.** It costs a lone beast 1 to 3 wins in 100. It comes up less than once a fight, because a Press can't miss.
+- **Letting the Hide break is a fair bet.** A Tier III beast that is savage all fight, whatever its Hide has left, wins 75 in 100 in a party, the same as one that isn't. Before, it won 71 against 72.
+- **The capstone's two ways are level.** Savage claws made *the beast wins* 1 to 3 points better, so its Hide is half again as big, not twice. *You win* gives up the claws and gets +2 damage, not +1. At Tier V they win 90 to 94 in a party either way.
+- **The Pack had to be small.** A beast that deals your full Tier every turn was worth about 5 points in a party at Tier IV. Half of it is worth about 2.
+- **What to lower first.** *Bad Blood*. Two damage at Tier III took a lone Curse from 90 to 93.
+- **What the script leaves out.** Where people stand, pushes and throws, *Pounce*, *Shrug Off the Spears*, *Eat Like a Beast*, *Breathe First*, *Second Skin*, *Half-Changed*, *On My Terms*, *The Beast Learns*, *Fever* and *Turn on Them*.
+
+`python3 tools/combat-sim/howl.py` explains how to run it. It lets anyone Declare, so don't compare it with the older style tables.
 
 ## Rider of the Endless Path, tidied up
 
