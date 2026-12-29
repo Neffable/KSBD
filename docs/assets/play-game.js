@@ -34,7 +34,7 @@ window.KSBDGame = (function () {
   function swapText(t) {
     var p = t.parentNode, s = t.nodeValue;
     if (!p || !/[^\u0000-\u024f]/.test(s) || p.closest("svg, select, textarea, script, style")) return;
-    var feat = p.closest(".kp-feat"), re = feat ? FEA : EMO, map = feat ? IC.feat : IC.emoji;
+    var feat = p.closest(".kp-feat, .kp-gi"), re = feat ? FEA : EMO, map = feat ? IC.feat : IC.emoji;
     re.lastIndex = 0;
     if (!re.test(s) || s === "◆" && p.classList.contains("kp-li")) return; // in the log a ◆ only marks a hero's line
     re.lastIndex = 0;

@@ -6,15 +6,15 @@ const R = process.argv[2], SHOTS = process.argv[3];
 const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponent(q.url.split('?')[0])); if (fs.existsSync(p) && fs.statSync(p).isDirectory()) p = path.join(p, 'index.html'); if (!fs.existsSync(p)) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': TYPES[path.extname(p)] || 'text/html' }); s.end(fs.readFileSync(p)); });
 const WANT = [
-  [{ type: 'cover', grade: 'light', name: 'Crates' }, 'kg-low-wall', '+1', 'Light cover +1 Defense against attacks from Short or further. (Crates)'],
-  [{ type: 'cover', grade: 'heavy', name: 'Broken pillar' }, 'stone-wall', '+2', 'Heavy cover +2 Defense against attacks from Short or further. (Broken pillar)'],
-  [{ type: 'cover', grade: 'full', name: 'Gatehouse' }, 'defensive-wall', 'Full', "Full cover Can't be attacked from Short or further. (Gatehouse)"],
-  [{ type: 'high', name: 'Ledge' }, 'mountaintop', '', 'High ground +1 boon on attacks against anyone not on high ground. (Ledge)'],
-  [{ type: 'difficult', name: 'Rubble' }, 'swamp', '', 'Difficult Stepping in is a normal move; moving out of it takes your Sprint as well as your move. (Rubble)'],
-  [{ type: 'conceal', name: 'Smoke' }, 'fog', '', "Concealment You can Hide here: an action, and you're Concealed until you attack. Just standing here does nothing. (Smoke)"],
-  [{ type: 'hazard', name: 'Spikes', dmg: 3 }, 'spikes', '−3', "Hazard (Sharp) 3 damage when you're pushed into it. (Spikes)"],
-  [{ type: 'hazard', name: 'Long drop', dmg: 4, tags: ['falling'] }, 'falling', '−4', "Hazard (Falling) 4 damage when you're pushed into it; you land Prone. (Long drop)"],
-  [{ type: 'hazard', name: 'Boiling oil', dmg: 2, tags: ['lingering', 'hindering'] }, 'fire big-wave', '−2', "Hazard (Lingering, Hindering) 2 damage when you're pushed into it; again whenever you end your turn in it; moving out of it takes your Sprint as well as your move. (Boiling oil)"]
+  [{ type: 'cover', grade: 'light', name: 'Crates' }, 'kg-low-wall', '+1', 'Light cover: Crates | +1 Defense against attacks from Short or further'],
+  [{ type: 'cover', grade: 'heavy', name: 'Broken pillar' }, 'stone-wall', '+2', 'Heavy cover: Broken pillar | +2 Defense against attacks from Short or further'],
+  [{ type: 'cover', grade: 'full', name: 'Gatehouse' }, 'defensive-wall', 'Full', 'Full cover: Gatehouse | Safe from attacks from Short or further'],
+  [{ type: 'high', name: 'Ledge' }, 'mountaintop', '', 'High ground: Ledge | +1 boon on attacks against anyone not on high ground'],
+  [{ type: 'difficult', name: 'Rubble' }, 'swamp', '', 'Difficult: Rubble | [Move] Step in: your move | [Move + Sprint] Step out: your move and your Sprint'],
+  [{ type: 'conceal', name: 'Smoke' }, 'fog', '', "Concealment: Smoke | Hide An action, and you're Concealed until you attack. Just standing here does nothing."],
+  [{ type: 'hazard', name: 'Spikes', dmg: 3 }, 'spikes', '−3', 'Hazard (Sharp): Spikes | −3 HP when pushed in'],
+  [{ type: 'hazard', name: 'Long drop', dmg: 4, tags: ['falling'] }, 'falling', '−4', 'Hazard (Falling): Long drop | −4 HP when pushed in, and you land Prone'],
+  [{ type: 'hazard', name: 'Boiling oil', dmg: 2, tags: ['lingering', 'hindering'] }, 'fire big-wave', '−2', 'Hazard (Lingering, Hindering): Boiling oil | −2 HP when pushed in | −2 HP when you end your turn here | [Move + Sprint] Step out: your move and your Sprint']
 ];
 
 async function run(b, name, view, map3d) {
@@ -34,8 +34,10 @@ async function run(b, name, view, map3d) {
     A.equal(got.icons, icon, why); A.equal(got.mark, mark, why); A(got.w > 5, why + ': not to be seen');
     await p.evaluate(i => document.querySelector('.kp-board .kp-dz[data-col="' + i + '"] .kp-colh').click(), i);
     await p.waitForSelector('.kp-pop:not([hidden]) li');
-    A.equal((await p.locator('.kp-pop li').innerText()).replace(/\s+/g, ' ').trim(), card, why);
-    if (i === 1) await shot('card');
+    const got2 = await p.evaluate(() => { const t = e => { const i = e.querySelector('[aria-label]'); return (i ? '[' + i.getAttribute('aria-label') + '] ' : e.querySelector('b').textContent + ' ') + e.querySelector('small').textContent; }; return [document.querySelector('.kp-pop .kp-fb > small').textContent, ...[...document.querySelectorAll('.kp-pop .kp-fbig > div')].map(t)].join(' | '); });
+    A.equal(got2, card, why);
+    A(await p.evaluate(() => { const e = document.querySelector('.kp-pop'), r = e.getBoundingClientRect(); return e.scrollWidth <= e.clientWidth && r.bottom <= innerHeight && r.right <= innerWidth; }), why + ': the card runs over');
+    if ([1, 4, 8].includes(i)) await shot('card-' + f.type);
     await p.keyboard.press('Escape'); await p.evaluate(() => { document.querySelector('.kp-pop').hidden = true; });
   }
   await p.evaluate(() => KSBDPlay._t.render()); await shot('every-type');
