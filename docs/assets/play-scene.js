@@ -796,7 +796,10 @@
         s.cvs.push(layer(job, wide ? [-0.6, -0.6, W + 0.6, HH + 0.6] : [0, 0, W, HH], fine, W, HH));
         s.last = jobs[next - 1]; s.last.set = s; made.push(s); if (made.length > 3) made.shift();
       }
-      (s.from ? s.from.cvs : []).concat(s.cvs).reverse().forEach(function (c) { board.insertBefore(c, board.firstChild); });
+      var all = (s.from ? s.from.cvs : []).concat(s.cvs), there = board.querySelectorAll(".kp-ground");
+      if (all.length === there.length && all.every(function (c, i) { return there[i] === c; })) return; // still there from the last time
+      there.forEach(function (c) { c.remove(); });
+      all.reverse().forEach(function (c) { board.insertBefore(c, board.firstChild); });
     }
   };
 })(typeof self !== "undefined" ? self : globalThis);

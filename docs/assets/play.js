@@ -16099,7 +16099,7 @@
   function logHtml(where) {
     var open = UI.logOpen || where === "kpa-logs", over = where === "kpa-log";
     var base = Math.max(0, G.log.length - 120);
-    var items = G.log.slice(-120).map(function (l, i) { return '<li class="kp-l-' + l.cls + (l.m && !veiled(l) ? " kp-hasm" : "") + '"' + (l.m && !veiled(l) ? ' data-li="' + (base + i) + '" tabindex="0"' : "") + '><span class="kp-li" aria-hidden="true">' + logIcon(l) + "</span><span>" + logText(l) + "</span></li>"; }).join("");
+    var items = G.log.slice(-120).map(function (l, i) { return '<li data-n="' + (base + i) + '" class="kp-l-' + l.cls + (l.m && !veiled(l) ? " kp-hasm" : "") + '"' + (l.m && !veiled(l) ? ' data-li="' + (base + i) + '" tabindex="0"' : "") + '><span class="kp-li" aria-hidden="true">' + logIcon(l) + "</span><span>" + logText(l) + "</span></li>"; }).join("");
     return '<div class="kp-log' + (where ? " " + where : "") + (open ? "" : " kp-closed") + '"><div class="kp-logh"><b>Combat log</b>' + (where === "kpa-logs" ? "" : '<button type="button" class="kp-btn kp-sm" data-cmd="log" aria-expanded="' + open + '"' + (over ? ' aria-label="' + (open ? "Minimize" : "Open") + ' the combat log" title="' + (open ? "Minimize" : "Open") + '">' + (open ? "–" : "+") : ">" + (open ? "Hide" : "Show")) + "</button>") + "</div><ol>" + items + "</ol></div>";
   }
 
@@ -16266,6 +16266,82 @@
     panes.put = o.side ? o.side.scrollTop : 0;
     panes.drawn = { turn: o.turn, pick: pick, sheet: UI.sheet, who: who };
   }
+  // The app's fight screen is drawn from words of HTML each time, but only what has changed since the last
+  // drawing is touched: PATCH holds on to that drawing, compares the new one with it piece by piece, and
+  // leaves everything that reads the same where it is, icons and all. A piece with words of its own is
+  // replaced whole; anything else is gone into. What the page adds to a fighter or a hex afterwards (the
+  // colours of a blow, the lit ground) is taken off each time, as whoever added it puts it back.
+  // window.KSBD_REDRAW = true draws all of it afresh every time; tools/play-fights/patch.js compares the two.
+  var PATCH = (function () {
+    var self = { draws: 0 }, was = null, key = "", box = document.createElement("template");
+    // drawn afresh whatever happened: play-game.js takes these apart or pops them up, and a control goes back to what it says
+    var FRESH = ".kpa-top, .kp-order, .kp-end, .kp-modal, select, input, textarea, details", ADDED = ".kg-menu, .kp-aoetag, .kp-utag";
+    function words(e) { for (var n = e.firstChild; n; n = n.nextSibling) if (n.nodeType !== 1) return true; return false; }
+    // a new piece of the page, each part of it known by the drawing it came from
+    function make(raw) {
+      var el = document.importNode(raw, true);
+      (function pair(r, l) { r.kpLive = l; l.kpRaw = r; for (r = r.firstElementChild, l = l.firstElementChild; r; r = r.nextElementSibling, l = l.nextElementSibling) pair(r, l); })(raw, el);
+      return el;
+    }
+    // what a piece is, to find it again in the next drawing
+    function name(e, seen) {
+      var d = e.dataset || {}, n = e.tagName + ":" + (d.unit || d.pet || d.col || d.act || d.tgt || d.n || (e.getAttribute("class") || "").split(" ")[0]);
+      seen[n] = (seen[n] || 0) + 1; return n + "#" + seen[n];
+    }
+    function attrs(live, old, now) {
+      var i, a, had, has;
+      for (i = old.attributes.length - 1; i >= 0; i--) { a = old.attributes[i].name; if (a !== "class" && !now.hasAttribute(a)) live.removeAttribute(a); }
+      for (i = 0; i < now.attributes.length; i++) { a = now.attributes[i]; if (a.name !== "class" && old.getAttribute(a.name) !== a.value) live.setAttribute(a.name, a.value); }
+      if (old.getAttribute("class") === now.getAttribute("class")) return;
+      had = Array.prototype.slice.call(old.classList); has = Array.prototype.slice.call(now.classList);
+      had.forEach(function (c) { if (has.indexOf(c) < 0) live.classList.remove(c); }); has.forEach(function (c) { live.classList.add(c); });
+    }
+    // it reads the same as before, all the way down: the new drawing takes over what's there
+    function same(old, now) {
+      var l = old.kpLive; now.kpLive = l; if (l) l.kpRaw = now;
+      for (old = old.firstElementChild, now = now.firstElementChild; old; old = old.nextElementSibling, now = now.nextElementSibling) same(old, now);
+    }
+    function patch(live, old, now) {
+      attrs(live, old, now); now.kpLive = live; live.kpRaw = now;
+      var had = {}, seen = {}, last = null, e;
+      for (e = old.firstElementChild; e; e = e.nextElementSibling) had[name(e, seen)] = e;
+      seen = {};
+      var kept = [], list = [];
+      for (e = now.firstElementChild; e; e = e.nextElementSibling) {
+        var o = had[name(e, seen)], l = o && o.kpLive, keep = l && l.parentNode === live && !e.matches(FRESH);
+        if (keep && !o.isEqualNode(e)) keep = !words(o) && !words(e) && o.tagName === e.tagName && !!e.firstElementChild;
+        list.push([e, keep ? o : null]); if (keep) kept.push(l);
+      }
+      for (e = old.firstElementChild; e; e = e.nextElementSibling) if (e.kpLive && e.kpLive.parentNode === live && kept.indexOf(e.kpLive) < 0) e.kpLive.remove();
+      list.forEach(function (x) {
+        var l = x[1] ? x[1].kpLive : make(x[0]), at = last ? last.nextSibling : live.firstChild;
+        while (at && at !== l && !at.kpRaw) at = at.nextSibling; // the picture of the map, or a button laid over it
+        if (at !== l) live.insertBefore(l, at);
+        if (x[1]) { if (x[1].isEqualNode(x[0])) same(x[1], x[0]); else patch(l, x[1], x[0]); }
+        last = l;
+      });
+    }
+    // true if the whole screen is new
+    self.draw = function (html, k) {
+      self.draws++; box.innerHTML = html;
+      var now = box.content.firstElementChild, live = root.firstChild; box.content.removeChild(now);
+      if (window.KSBD_REDRAW || !was || k !== key || !live || was.kpLive !== live) { root.textContent = ""; root.appendChild(make(now)); was = now; key = k; return true; }
+      live.querySelectorAll(ADDED).forEach(function (e) { e.remove(); });
+      live.kgDone = false; // play-game.js goes over it again
+      live.querySelectorAll(".kp-dz, .kp-tok, .kp-pet").forEach(function (e) {
+        // still sliding to its hex: it's measured where it will stand, and animateTokens() slides it on from where it was
+        if (e.style.transition) e.style.transition = e.style.transform = "";
+        var c = e.kpRaw && e.kpRaw.getAttribute("class"); if (!c) return;
+        FIT.forEach(function (f) { if (e.classList.contains(f)) c += " " + f; }); // fitZones() sees to these
+        if (e.className !== c) e.className = c;
+      });
+      patch(live, was, now); was = now;
+      // a button you clicked doesn't keep the keyboard: Enter is for the open action
+      var on = document.activeElement; if (on && on !== root && root.contains(on) && !on.matches(":focus-visible")) on.blur();
+      return false;
+    };
+    return self;
+  })();
   function render() {
     music();
     if (DICE.hold()) { if (NET.host) NET.changed(); return; } // the dice are still rolling: draw what came of it when they land
@@ -16295,8 +16371,11 @@
     if (UI.setup.speed && !UI.still) before = tokSpots(); // the map changes size with the log: nobody has moved
     UI.still = false;
     var mapScroll = mapView(), keepTop = mapScroll ? mapScroll.scrollTop : 0, keepLeft = mapScroll ? mapScroll.scrollLeft : 0;
-    var spots = APP && keepPanes(), spot = viewSpot(), shift = null;
-    if (APP) { lastWide = wideApp(); root.innerHTML = appHtml(); }
+    var spots = APP && keepPanes(), spot = viewSpot(), shift = null, fresh = true;
+    if (APP) {
+      lastWide = wideApp(); var page = appHtml(); // after a lesson's or the last drawing, or for another map or another way to show it, all of it is new
+      fresh = PATCH.draw(page, TUT.on || G.over ? NaN : [G.enc.id, D3.now, lastWide, onSide(), LOW.on, window.innerWidth, window.innerHeight].join());
+    }
     else root.innerHTML = '<div class="kp">' +
       '<div class="kp-top"><b>' + esc(G.enc.name) + '</b><span class="kp-pill">Round ' + G.round + "</span>" +
       (G.turn && G.turn.u ? '<span class="kp-pill kp-turnp">' + esc(G.turn.u.name) + "</span>" : "") +
@@ -16305,19 +16384,24 @@
       '<div class="kp-cols2"><div>' + panelHtml() + foeCard(sel) + "</div>" + logHtml() + "</div>" +
       modalHtml() + "</div>";
     if (!D3.now) SCENE.attach(root.querySelector(".kp-dmap"), G.enc, onSide(), mapFills(), featsAt);
-    hearPinch(); DICE.load(); DICE.tidy();
+    if (fresh) hearPinch(); DICE.load(); DICE.tidy();
     if (TUT.after) TUT.after();
     if (GAME.after) GAME.after();
     var ol = root.querySelector(".kp-log ol");
     if (ol) ol.scrollTop = atBottom ? ol.scrollHeight : logScroll;
     toolBox = root.querySelector(".kp-tools .kp-mbox"); if (toolBox) toolBox.scrollTop = toolTop;
     if (zoom.enc !== G.enc.id) { zoom.enc = G.enc.id; zoom.auto = zoom.look = true; }
-    if (!D3.now) { sizeZoom(); fitZones(); }
+    if (!D3.now) {
+      // the map is only measured again if the room for it, or who it has to show, has changed
+      if (fresh || pinch || zoom.look || sizeKey() !== zoom.key) { if (APP && mapScroll === mapView()) mapScroll.removeAttribute("style"); sizeZoom(); fitZones(); zoom.key = sizeKey(); }
+      else fitZones(true);
+    }
     var tipped = tipFor && tipFor.dataset.read;
-    numberTiles(); hideTip();
+    var over = [tipFor, tipSoon]; numberTiles(); hideTip();
     if (APP) putPanes(spots);
     // the foes' moves redraw the screen: what you were reading stays up if it's still under the mouse
     if (tipped && reader()) { var under = document.elementFromPoint(tipAt[0], tipAt[1]), still = under && under.closest(".kp-tile[data-read]"); if (still && still.dataset.read === tipped) showTip(still); }
+    if (!tipFor && !fresh && MOUSE.matches) tipAgain(over[0], over[1]);
     var mp = mapView();
     // a phone's action card lies over the foot of the map, which scrolls far enough to show what's under it
     var card = mp && !D3.now && !mapFills() && root.querySelector(".kpa-pend"); if (card) mp.style.paddingBottom = card.offsetHeight + 6 + "px";
@@ -16348,11 +16432,14 @@
   // Keep every token inside its zone on the drawn map: a crowded zone first
   // drops the small print under its tokens, then uses smaller tokens, then
   // shrinks the whole group until it fits below the zone's name.
-  function fitZones() {
+  // With `same`, the map is as big as it was, so a zone with nothing new in it still fits.
+  var FIT = ["kp-fit1", "kp-fit2", "kp-pack", "kp-nohead"];
+  function fitZones(same) {
     root.querySelectorAll(".kp-dmap .kp-dz").forEach(function (dz) {
-      var box = dz.querySelector(".kp-dzt");
-      if (!box) return;
-      dz.classList.remove("kp-fit1", "kp-fit2", "kp-pack", "kp-nohead");
+      var box = dz.querySelector(".kp-dzt"), what = dz.kpRaw ? dz.kpRaw.innerHTML : "";
+      if (!box || same && what && dz.kpFits === what) return;
+      dz.kpFits = what;
+      FIT.forEach(function (f) { dz.classList.remove(f); });
       Array.prototype.forEach.call(box.children, function (k) { if (dz.dataset.packed) k.style.left = k.style.top = ""; }); delete dz.dataset.packed;
       box.style.transform = "";
       if (!box.children.length) return;
@@ -16731,7 +16818,7 @@
       if (!self.now) return;
       var e = G.enc, m = mapView(), board = root.querySelector(".kp-board");
       m.classList.add("kp-in3d"); m.removeAttribute("style");
-      board.insertBefore(view.canvas, board.firstChild);
+      if (board.firstChild !== view.canvas) board.insertBefore(view.canvas, board.firstChild);
       zoom.k = zoom.base = 1;
       view.size(board.clientWidth, board.clientHeight);
       lay(e, featsAt);
@@ -17088,6 +17175,13 @@
     setZoom(Math.max(zoom.open, zoom.usual) > 1.05 ? Math.max(zoom.open, zoom.usual) : 1.8); if (u) lookAt(u.id, true);
   }
   // measure the board at its normal size, then put the zoom back on
+  // everything sizeZoom() goes by: the room round the panels, how far in it is, and on a phone whose turn it shows
+  function sizeKey() {
+    var v = mapView(), w = myWait(), u = w && w.kind === "act" && w.u, f = mapFree();
+    function at(e) { if (!e) return ""; var r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round).join(); }
+    return [window.innerWidth, window.innerHeight, zoom.k, zoom.auto, UI.logOpen, at(v), f && [f.left, f.top, f.right, f.bottom].map(Math.round), at(root.querySelector(".kpa-log")), at(root.querySelector(".kpa-pend, .kpa-told")),
+      mapFills() || !u ? !!u : [G.turnNo, u.id, UI.sel, UI.pending && UI.pending.id, G.units.map(function (x) { return x.gone ? "" : x.pos + (alive(x) || x.down ? "" : "x"); })]].join("|");
+  }
   function sizeZoom() {
     var v = mapView(), z = v && v.querySelector(".kp-mapz");
     if (!z) return;
@@ -17138,7 +17232,7 @@
       v.parentNode.insertBefore(fit, v.nextSibling);
     } else if (!big && fit) { fit.remove(); fit = null; }
     if (fit) {
-      fit.textContent = on ? "Whole map" : "Zoom in";
+      fit.textContent = on ? "Whole map" : "Zoom in"; fit.style.left = "0"; // its words stay on one line while it's measured
       var side = mapFills() && root.querySelector(".kpa-side"); // clear of the panel over the map
       fit.style.top = (side ? side.offsetTop : v.offsetTop) + 8 + "px"; fit.style.left = (side ? side.offsetLeft : v.offsetLeft + v.offsetWidth) - fit.offsetWidth - 8 + "px";
     }
@@ -17259,12 +17353,17 @@
   var AIM = (function () {
     var self = {}, on = null, timer = 0;
     self.clear = function () { clearTimeout(timer); if (on) on.els.forEach(function (e) { e.line.remove(); e.ring.remove(); }); on = null; };
+    // where a token will stand, if it or the map under it is still sliding
+    function stood(id) {
+      var r = tokRect(id), m = r && slideOf(id), k = zoom.k / zoom.base, w = r && root.querySelector(".kp-mapwrap"), n = new DOMMatrix(w ? getComputedStyle(w).transform : "none");
+      if (r) { r.x -= m.e * k + n.e; r.y -= m.f * k + n.f; } return r;
+    }
     self.place = function () {
       if (!on) return;
       if (UI.screen !== "play") { self.clear(); return; }
-      var v = mapView() && mapFree(), a = D3.now ? D3.spot(on.from) : tokRect(on.from);
+      var v = mapView() && mapFree(), a = D3.now ? D3.spot(on.from) : stood(on.from);
       on.els.forEach(function (e) {
-        var b = D3.now ? D3.spot(e.to) : tokRect(e.to), sees = function (p) { return p && v && p.x > v.left && p.x < v.right && p.y > v.top && p.y < v.bottom; }, ok = sees(a) && sees(b);
+        var b = D3.now ? D3.spot(e.to) : stood(e.to), sees = function (p) { return p && v && p.x > v.left && p.x < v.right && p.y > v.top && p.y < v.bottom; }, ok = sees(a) && sees(b);
         e.line.hidden = !ok; e.ring.hidden = !sees(b); if (!sees(b)) return;
         var rb = D3.now ? 26 : b.h / 2 + 7;
         e.ring.style.left = b.x + "px"; e.ring.style.top = b.y + "px"; e.ring.style.width = e.ring.style.height = rb * 2 + "px";
@@ -17924,9 +18023,12 @@
   // opening the full text makes the card taller, and a redraw keeps it open
   pop.addEventListener("toggle", function (ev) { if (UI.card && ev.target.isConnected && !!UI.card.full !== ev.target.open) { UI.card.full = ev.target.open; placePop(); } }, true);
   pop.addEventListener("click", function (ev) { if (ev.target.closest(".kp-popx")) { UI.card = null; placePop(); } });
+  // a click on a hex's name or a fighter leaves the card alone, unless it did something that redrew the fight
+  var clicked = { draws: 0, named: null };
+  document.addEventListener("click", function (ev) { clicked = { draws: PATCH.draws, named: D3.named(ev.target) }; }, true);
   document.addEventListener("click", function (ev) {
     if (!UI.card || ev.held) return; // letting go after holding a finger there leaves the card open
-    if (pop.contains(ev.target) || D3.named(ev.target) || ev.target.closest("#ksbd-play .kp-colh") || ev.target.closest("#ksbd-play .kp-board .kp-tok")) return;
+    if (pop.contains(ev.target) || clicked.named || clicked.draws === PATCH.draws && (ev.target.closest("#ksbd-play .kp-colh") || ev.target.closest("#ksbd-play .kp-board .kp-tok"))) return;
     UI.card = null; placePop();
   });
   document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && UI.card) { UI.card = null; placePop(); } else if (ev.key === "Escape" && UI.hand && !UI.modal) { UI.hand = null; render(); } else if (ev.key === "Escape" && !UI.modal && root.querySelector(".kp-modal .kpc-call")) root.querySelector('[data-camp="call-shut"]').click(); else if (ev.key === "Escape" && UI.tools && !UI.modal) { UI.tools = false; render(); } });
@@ -18059,8 +18161,14 @@
   var tip = document.createElement("div");
   tip.className = "kp-tip"; tip.hidden = true; tip.setAttribute("role", "tooltip");
   document.body.appendChild(tip);
-  var tipTimer = null, tipFor = null, tipAt = [0, 0];
-  function hideTip() { clearTimeout(tipTimer); var had = tipFor; tipFor = null; tip.hidden = true; tip.classList.remove("kp-tipm"); if (had && had.dataset && had.dataset.act) pendingArea(); }
+  var tipTimer = null, tipFor = null, tipSoon = null, tipAt = [0, 0];
+  function hideTip() { clearTimeout(tipTimer); tipSoon = null; var had = tipFor; tipFor = null; tip.hidden = true; tip.classList.remove("kp-tipm"); if (had && had.dataset && had.dataset.act) pendingArea(); }
+  // a redraw closes the card, but what the mouse is over may still be there, and then nothing tells us it's over it
+  function tipAgain(was, soon) {
+    var el = was || soon; if (!el || !root.contains(el) || !el.matches(":hover")) return;
+    if (!was) tipIn(el); else if (el.matches(".kp-tile")) showTip(el); else if (el.matches("li")) showMath(el); else showSt(el);
+  }
+  function tipIn(el) { clearTimeout(tipTimer); tipSoon = el; tipTimer = setTimeout(function () { tipSoon = null; showTip(el); }, tipFor ? 0 : 220); }
   function showTip(el) {
     var html = tipHtml(el.dataset.act || el.dataset.read);
     if (!html) return hideTip();
@@ -18101,11 +18209,11 @@
     if (!el) { if (tipFor && (tipFor.dataset.act || tipFor.dataset.read) && !(ev.relatedTarget && tipFor.contains(ev.relatedTarget))) hideTip(); return; }
     tipAt = [ev.clientX, ev.clientY];
     if (el === tipFor) return;
-    clearTimeout(tipTimer); tipTimer = setTimeout(function () { showTip(el); }, tipFor ? 0 : 220);
+    tipIn(el);
   });
   root.addEventListener("pointerout", function (ev) {
     var el = tileOf(ev);
-    if (el && !(ev.relatedTarget && el.contains(ev.relatedTarget))) { clearTimeout(tipTimer); if (tipFor === el) hideTip(); }
+    if (el && !(ev.relatedTarget && el.contains(ev.relatedTarget))) { clearTimeout(tipTimer); tipSoon = null; if (tipFor === el) hideTip(); }
   });
   // a status in your panel says what it does: mouse over it, tab to it or tap it
   function stOf(ev) { var el = ev.target.closest && ev.target.closest(".kp-stt[data-st], .kp-note"); return el && root.contains(el) ? el : null; }
