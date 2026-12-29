@@ -47,7 +47,7 @@ async function run(b, job) {
   return r;
 }
 (async () => {
-  const b = await chromium.launch();
+  const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
   let jobs = [];
   if (mode === 'foes') {
     const pg = await b.newPage(); await pg.addInitScript(() => { try { localStorage.setItem('ksbd-play-map3d', 'off'); } catch (e) { /* none */ } }); await pg.goto('http://localhost:' + srv.address().port + '/app/');

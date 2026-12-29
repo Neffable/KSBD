@@ -86,14 +86,34 @@ window.KSBDGame = (function () {
       link(root.dataset.creator + "#tutorial", "hero", "Make a character", "One choice at a time, with a coach") +
       item('data-coach="start"', "fight", "Fight a battle", "One hero, one foe, three rounds");
   }
+  // Browsers keep a page silent until it's pressed or a key is. Where this one does, the title opens on
+  // "Press anywhere to begin", so the music is playing by the time the menu shows (play.js wakes the sound).
+  // S.gate: "wait" while the browser makes up its mind, "ask" while the opening is up, "" once it's over
+  function arm() {
+    var ac = A.audio();
+    S.gate = "";
+    if (!ac || ac.state === "running") return;
+    S.gate = "wait";
+    ac.addEventListener("statechange", function () { if (ac.state === "running") open(); });
+    try { ac.resume().catch(function () { /* not yet */ }); } catch (e) { /* no audio */ }
+    setTimeout(function () { if (S.gate === "wait") { S.gate = "ask"; if (UI.screen === "title") A.render(); } }, 300);
+    window.addEventListener("keydown", function (ev) {
+      // these don't count as a key press to the browser
+      if (S.gate !== "ask" || UI.screen !== "title" || /^(Escape|Shift|Control|Alt|AltGraph|Meta|CapsLock|Fn)$/.test(ev.key) || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      ev.preventDefault(); open();
+      var b = root.querySelector(".kg-items .kg-item"); if (b) b.focus();
+    });
+  }
+  function open() { if (!S.gate) return; S.gate = ""; if (UI.screen === "title") A.render(); }
   function title() {
+    if (S.gate === undefined) arm();
     UI.arenaPick = false; A.CAMP.leave(); // the title screen is where one-off fights start
     var sv = A.saved(), enc = null;
     try { enc = sv && (sv.built || A.encOf(sv.enc)); } catch (e) { /* a fight that no longer exists */ }
     var ios = /iPhone|iPad|iPod/.test(navigator.userAgent), first = !enc && !learned();
     S.menu = false;
     var back = root.querySelector(".kg-title");
-    root.innerHTML = '<div class="kp kpa kg-title' + (back ? "" : " kg-new") + '"><div class="kg-wheel"></div><canvas class="kg-embers" aria-hidden="true"></canvas>' +
+    root.innerHTML = '<div class="kp kpa kg-title' + (back ? "" : " kg-new") + (S.gate ? " kg-gate" : "") + '"><div class="kg-wheel"></div><canvas class="kg-embers" aria-hidden="true"></canvas>' +
       '<div class="kg-tbody"><h1><span>Kill</span> <span>Six Billion</span> <span>Demons</span></h1><p class="kg-sub">Fights for the fan-made tabletop game</p>' +
       '<nav class="kg-items" aria-label="' + (S.learn ? "Tutorials" : "Main menu") + '">' + (S.learn ? lessons() :
         (enc ? item('data-cmd="resume"', "resume", "Continue", A.esc(enc.name) + ", round " + sv.round, true) : "") +
@@ -111,7 +131,8 @@ window.KSBDGame = (function () {
         (CAN_FULL && !standalone() ? '<button type="button" class="kg-round" data-game="full" aria-label="Full screen" title="Full screen">' + ui("full") + "</button>" : "") +
         '<a class="kg-round" href="' + A.esc(A.APP_HOME) + '" aria-label="Rules and lore site" title="Rules and lore site">' + ui("site") + "</a>" + (S.music && A.musicRow() ? '<div class="kg-music">' + A.musicRow() + "</div>" : "") + "</div></nav>" +
       (ios && !standalone() ? '<p class="kg-tip">To play full screen: Share, then Add to Home Screen.</p>' : "") +
-      '<p class="kg-credit">Kill Six Billion Demons is by Abbadon. Icons: game-icons.net (Lorc, Delapouite and others), CC BY 3.0. Music: \'Sanctuary\', \'Juggernaut\', \'Goliath\' and \'Beyond These Walls\' by Scott Buckley, released under CC BY 4.0, www.scottbuckley.com.au (cut to loop).</p></div></div>';
+      '<p class="kg-credit">Kill Six Billion Demons is by Abbadon. Icons: game-icons.net (Lorc, Delapouite and others), CC BY 3.0. Music: \'Sanctuary\', \'Juggernaut\', \'Goliath\' and \'Beyond These Walls\' by Scott Buckley, released under CC BY 4.0, www.scottbuckley.com.au (cut to loop).</p></div>' +
+      (S.gate === "ask" ? '<button type="button" class="kg-begin" data-game="begin"><span>Press anywhere to begin</span></button>' : "") + "</div>";
     var wheel = document.getElementById("kg-wheel");
     if (wheel) root.querySelector(".kg-wheel").appendChild(wheel.content.cloneNode(true));
     embers(root.querySelector(".kg-embers"));
@@ -319,6 +340,7 @@ window.KSBDGame = (function () {
     else if (k === "menu") { S.menu = !S.menu; A.render(); }
     else if (k === "hero") { S.open[b.dataset.k] = !S.open[b.dataset.k]; b.closest(".kg-hero").classList.toggle("kg-open", S.open[b.dataset.k]); }
     else if (k === "sound") { UI.setup.sound = !A.soundOn(); A.saveSetup(); if (UI.setup.sound) A.sfx("blip"); A.render(); }
+    else if (k === "begin") open();
     else if (k === "music") { S.music = !S.music; A.render(); root.querySelector('[data-game="music"]').focus(); }
     else if (k === "full") {
       if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(function () { /* the browser said no */ });

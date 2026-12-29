@@ -15,7 +15,7 @@ const srv = http.createServer((q, s) => {
   const html = p.endsWith('.html'), body = html ? page(fs.readFileSync(p, 'utf8')) : fs.readFileSync(p);
   setTimeout(() => { s.writeHead(200, { 'content-type': TYPES[path.extname(p)] || 'application/octet-stream', 'cache-control': 'no-store' }); s.end(body); }, html ? slow : 0);
 }).listen(0, async () => {
-  const b = await chromium.launch(), U = 'http://localhost:' + srv.address().port, errs = [];
+  const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), U = 'http://localhost:' + srv.address().port, errs = [];
   try {
     const c = await b.newContext(); await c.addInitScript(() => { window.KSBD_RELAY = ''; window.KSBD_KEEP = true; });
     const p = await c.newPage(); p.on('pageerror', e => errs.push(e.stack));

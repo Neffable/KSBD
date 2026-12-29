@@ -132,7 +132,7 @@ async function does(b) {
 }
 
 (async () => {
-  const b = await chromium.launch(), out = [], t = Date.now();
+  const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), out = [], t = Date.now();
   if (ONLY.includes('tap')) await tap(b); if (ONLY.includes('looks')) await looks(b); if (ONLY.includes('does')) await does(b);
   if (ONLY.includes('moves')) { const r = await Promise.all([0, 1, 2].map(i => { return moves(b, i, 3); })); out.push(r[0].moves + ' moves in ' + r.reduce((n, x) => n + x.n, 0) + ' fights, ' + new Set(r.flatMap(x => x.seen)).size + ' names seen in play'); }
   A.deepEqual(errs, []); console.log('ok: ' + ONLY.join(', ') + (out.length ? '; ' + out : '') + ' (' + Math.round((Date.now() - t) / 1000) + ' s)'); await b.close(); srv.close();

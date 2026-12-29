@@ -14,7 +14,7 @@ const srv = http.createServer((q, s) => {
 }).listen(0);
 
 (async () => {
-  const b = await chromium.launch(), errs = [], url = 'http://localhost:' + srv.address().port;
+  const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), errs = [], url = 'http://localhost:' + srv.address().port;
   let total = 0;
   for (const [name, width, height] of [['computer', 1400, 900], ['phone', 390, 844]]) {
     const p = await b.newPage({ viewport: { width, height }, deviceScaleFactor: 2 });

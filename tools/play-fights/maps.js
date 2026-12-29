@@ -4,7 +4,7 @@
 const { chromium, devices } = require('playwright'); const http=require('http'),fs=require('fs'),path=require('path'),A=require('assert');
 const R=process.argv[2],SHOTS=process.argv[3];const shot=(p,n,o)=>SHOTS?p.screenshot({path:path.join(SHOTS,n+'.png'),...o}):null;
 const srv=http.createServer((q,s)=>{let p=path.join(R,decodeURIComponent(q.url.split('?')[0]));if(fs.existsSync(p)&&fs.statSync(p).isDirectory())p=path.join(p,'index.html');if(!fs.existsSync(p)){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':{'.js':'text/javascript','.css':'text/css'}[path.extname(p)]||'text/html'});fs.createReadStream(p).pipe(s)}).listen(0);
-(async()=>{const b=await chromium.launch(),U='http://localhost:'+srv.address().port,errs=[];
+(async()=>{const b=await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }),U='http://localhost:'+srv.address().port,errs=[];
 const ctx=await b.newContext({...devices['iPhone 13'],defaultBrowserType:undefined});const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.stack));
 await p.goto(U+'/app/');
 // compendium maps: checks

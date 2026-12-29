@@ -13,7 +13,7 @@ const srv = http.createServer((q, s) => {
 }).listen(0);
 
 (async () => {
-  const U = 'http://localhost:' + srv.address().port, b = await chromium.launch(), errs = [];
+  const U = 'http://localhost:' + srv.address().port, b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), errs = [];
   const SIZES = [['wide', { viewport: { width: 2560, height: 1222 } }], ['laptop', { viewport: { width: 1440, height: 800 } }], ['small', { viewport: { width: 1000, height: 760 } }], ['phone', { ...devices['iPhone 13'], defaultBrowserType: undefined }]];
   await Promise.all(SIZES.map(async ([tag, opts]) => {
     const c = await b.newContext({ ...opts, ...(shots ? { deviceScaleFactor: 2 } : {}) }), p = await c.newPage(); p.setDefaultTimeout(8000);

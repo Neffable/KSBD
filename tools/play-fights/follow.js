@@ -8,7 +8,7 @@ const R = process.argv[2], SHOTS = process.argv[3];
 const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponent(q.url.split('?')[0])); if (fs.existsSync(p) && fs.statSync(p).isDirectory()) p = path.join(p, 'index.html'); if (!fs.existsSync(p)) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': TYPES[path.extname(p)] || 'text/html' }); s.end(fs.readFileSync(p)); }).listen(0);
 (async () => {
-  const b = await chromium.launch(), errs = [];
+  const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), errs = [];
   const open = async opt => { const o = { ...opt }; delete o.defaultBrowserType; const p = await (await b.newContext(o)).newPage(); p.on('pageerror', e => errs.push(e.stack)); await p.addInitScript(() => { window.KSBD_RELAY = ''; try { localStorage.setItem('ksbd-play-map3d', 'off'); } catch (e) { /* none */ } }); await p.goto('http://localhost:' + srv.address().port + '/app/'); return p; };
   const start = async (p, enc, speed = 0, party = { cutter: 'me', monk: 'me' }) => {
     await p.evaluate(([party, enc, speed]) => KSBDPlay.setup({ party, enc, ask: false, speed }), [party, enc, speed]);

@@ -42,7 +42,7 @@ async function run(b, name, view, map3d) {
   A.deepEqual(errs, [], name); console.log('ok ' + name + ', ' + Math.min(n, WANT.length) + ' kinds'); await p.close();
 }
 srv.listen(0, async () => {
-  const b = await chromium.launch(); let bad = 0;
+  const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }); let bad = 0;
   await Promise.all([['3d', { width: 1440, height: 850 }, 'on'], ['flat', { width: 1440, height: 850 }, 'off'], ['phone', { width: 390, height: 800 }, 'off']].map(a => run(b, ...a).catch(e => { bad = 1; console.error(e.message); })));
   await b.close(); srv.close(); process.exit(bad);
 });

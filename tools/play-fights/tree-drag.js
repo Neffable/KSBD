@@ -14,7 +14,7 @@ const srv = http.createServer((q, s) => {
 
 (async () => {
   // Playwright hides scroll bars unless told not to; the test needs them
-  const b = await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] }), errs = [];
+  const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'], ignoreDefaultArgs: ['--hide-scrollbars'] }), errs = [];
   const p = await b.newPage({ viewport: { width: 1000, height: 700 } });
   p.on('pageerror', e => errs.push(e.stack));
   await p.goto('http://localhost:' + srv.address().port + '/app/creator/');

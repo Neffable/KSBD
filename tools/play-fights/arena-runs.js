@@ -46,7 +46,7 @@ async function run(b, i) {
   return Object.assign(r, { heroes: heroes.join(' '), errs });
 }
 (async () => {
-  const b = await chromium.launch(), out = []; let at = 0;
+  const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), out = []; let at = 0;
   await Promise.all(Array.from({ length: JOBS }, async () => { while (at < RUNS) { const r = await run(b, at++); out.push(r); if (process.env.V) { console.log('--', r.heroes, r.won, 'left', r.left); r.log.forEach(l => console.log('  ', JSON.stringify(l))); } if (r.err || r.errs.length) console.log('!!', r.heroes, r.err, r.errs.slice(0, 3), JSON.stringify(r.log.slice(-1))); } }));
   const won = out.map(r => r.won || 0).sort((x, y) => x - y), by = {};
   out.forEach(r => r.log.filter(l => !l.ring).forEach(l => { const k = l.n; by[k] = by[k] || [0, 0, 0]; by[k][0]++; if (l.over === 'win') by[k][1]++; by[k][2] += l.rounds; }));
