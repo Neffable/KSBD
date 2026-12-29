@@ -1,0 +1,26 @@
+/* KSBD play app: the patch notes (play-notes.js), a card over the title screen's Wheel, and their button */
+#ksbd-play.kg .kg-notes { position: relative; display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.4rem; padding: 0 0.95rem 0 0.75rem; flex: none; border-radius: 1.3rem; border: 1px solid var(--kg-gold-2); color: var(--kg-bone); font: 700 0.86rem/1 Cinzel, Georgia, serif; letter-spacing: 0.03em; white-space: nowrap; cursor: pointer;
+  background: linear-gradient(180deg, #3a2b29, #171112); }
+.kg .kg-notes .kg-i { width: 1.15rem; height: 1.15rem; color: var(--kg-gold); }
+.kg .kg-notes:focus-visible { outline: 2px solid #f0cf7a; outline-offset: 2px; }
+@media (hover: hover) { .kg .kg-notes:hover { filter: brightness(1.22); } }
+.kn-dot { position: absolute; top: -0.1rem; right: 0.3rem; width: 0.75rem; height: 0.75rem; box-sizing: border-box; border-radius: 50%; border: 2px solid #171112; background: #ff6a3c; box-shadow: 0 0 8px #ff6a3c; }
+@media (max-width: 30em) { .kg .kg-minor { gap: 0.55rem; } }
+/* a very narrow phone: just the scroll */
+@media (max-width: 22em) { #ksbd-play.kg .kg-notes { width: 2.5rem; padding: 0; justify-content: center; } .kg-notes > span { display: none; } .kn-dot { right: -0.1rem; } }
+
+/* the days scroll inside the card, so the way back stays in reach */
+.kn-wrap { display: flex; overflow: visible; }
+.kn-wrap .ki-card { display: flex; flex-direction: column; width: 100%; min-height: 0; padding-bottom: 0.6rem; }
+.kn-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 0.5rem; }
+.kn-head h1 { margin: 0; }
+.kn-days { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #6b533a transparent; padding-right: 0.6rem; }
+.kn-days:focus-visible { outline: 2px solid #f0cf7a; outline-offset: 2px; }
+.kn-days details { border-top: 1px solid rgba(217, 169, 78, 0.28); }
+.kn-days summary { padding: 0.7rem 0; font: 700 1.08rem/1.3 Cinzel, Georgia, serif; color: #f6dfa9; cursor: pointer; }
+.kn-days summary::marker { color: var(--kg-gold); }
+.kn-days summary:focus-visible { outline: 2px solid #f0cf7a; outline-offset: -2px; }
+.kn-days h2 { margin: 0.2rem 0 0.3rem; font: 700 0.92rem/1.3 Inter, sans-serif; color: var(--kg-gold); }
+.kn-days ul { margin: 0 0 0.9rem; padding-left: 1.15rem; }
+.kn-days li { margin: 0 0 0.35rem; font-size: 0.95rem; line-height: 1.45; } .kn-days li::marker { color: #8a6d45; }
+.kn-days li b { color: #fff3dc; }
