@@ -269,10 +269,10 @@ TRIG_ON = {"drop", "missed", "hit", "hurt", "strikeHit", "pressHit", "clashWin",
 TRIG_WHAT = {"heap", "flame", "halo", "haloTo", "vig", "hp", "drain", "hurtSrc", "stSrc", "guardSrc", "clear", "allyFlame", "keep",
              "keepHalf", "keepAll", "burnClose", "nextStrikeDamage", "nextStrikeEdge", "move", "nextVs", "curseSrc",
              "curseFoes", "drainNear", "teamFlame", "hatredAll", "conceal", "markFoe", "nameFoe",
-             "clearSt", "ask", "theirFlame", "nextBoon", "pushSrc",
+             "clearSt", "ask", "theirFlame", "nextBoon", "strikeUp", "pushSrc",
              "wise", "points", "readFoe", "sheathe", "doom", "def", "freeRush", "store", "perch", "bell", "orbit", "unhide", "sate", "starve", "calm", "bargain", "song", "drift", "hide", "bite", "hurtNear", "poem", "passVertigo"}
 GIVE = {"nextBoon", "vig", "def", "flame", "hp", "act", "clear", "rescue", "halo", "clearSt", "press", "strike", "swap", "conceal", "half", "armor", "zero", "fetch", "skin"}
-SELF = {"act", "clear", "ward", "onestone", "flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt", "gate", "sheathe", "stepCut", "bloom",
+SELF = {"act", "clear", "steady", "ward", "onestone", "flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt", "gate", "sheathe", "stepCut", "bloom",
         "plant", "beg", "calm", "contempt", "undying", "cursed", "vanish", "sink", "feed", "mount", "remount", "hide", "burn", "nextHit", "nextDmg", "strikeBoon", "wound"}
 ATK_OK = {"weight", "fist", "flat", "halo6", "take", "kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boons", "hit", "pierce", "ignGuard", "ignScale", "ignCover",
           "reach", "push", "mult", "wagerMult", "adv", "noClash", "auto", "steal", "st", "edgeFrom", "declared", "guardDrop", "turnDmg",
@@ -304,6 +304,7 @@ COND_OK = {"declared", "bloodied", "tBloodied", "higher", "lower", "mob", "noArm
            "tSt", "first", "firstRound", "devil", "tHatesMe", "light", "round<=3", "tag", "area", "aHatred", "aPet",
            "aExposedByMe", "tExposedByMe", "aClose", "allyBloodied", "crowd", "noStrike", "form", "angel", "living", "near", "noStrikeNow",
            "swung", "openTurn", "dropLast", "noRetreat",  # Sword Law
+           "noLoan",  # Diamond Soul
            "noAttackNow", "art", "tAlone", "tMarked", "tFresh", "tHeld", "drawn",
            "tNew", "firstTurn", "tRound", "tPressed", "crit", "wager", "by", "extraTurn", "headMove", "below", "bigger", "legend", "tHolds", "movedLast",
            "sorcery", "bands", "dropped", "aTag", "pressedNow", "onFeature", "usedInt", "fallen", "tier", "lesson", "own", "did",
@@ -1262,7 +1263,8 @@ LINKS = [
     (r"You can't be Dazed or Pacified while in Gem Skin", P("immune", st=["Dazed", "Pacified"], **iff("form:Gem Skin"))),
     (r"You also can't be given Hatred while in Gem Skin", P("immune", st=["Hatred"], **iff("form:Gem Skin"))),
     (r"You can't be pushed while in Gem Skin", P("immune", st=["push"], **iff("form:Gem Skin"))),
-    (r"Allies at Close to you can't be pushed while you're in Gem Skin", P("immune", st=["push"], aura=0, **iff("form:Gem Skin"))),
+    (r"You and allies at Close can't be pushed or knocked Prone while you're in Gem Skin",
+     [P("immune", st=["push", "Prone"], **iff("form:Gem Skin")), P("immune", st=["push", "Prone"], aura=0, **iff("form:Gem Skin"))]),
     (r"If you win a clash of wills while in Gem Skin, your wager costs 2 less Flame", P("trig", on="clashWin", what="keep", n=2, **iff("form:Gem Skin"))),
     # Pilgrim Fist and songs
     (r"Regain HP equal to your Tier at the end of each fight|Heal on the Road heals your Tier x 2", STORY_LINE),
