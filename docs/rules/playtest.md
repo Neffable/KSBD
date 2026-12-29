@@ -306,9 +306,47 @@ Four doctors together:
 - **Four healers were close to unbeatable at Tier V.** Each brought their own *Last Press*, and they won 99% of fights. Now only one *Last Press* works in a fight, however many doctors are in it.
 - **Long Ache holds the sworn doctor up.** Without it, statuses run out before the third arrives and four of them win under one fight in ten at Tier V.
 - **A real party hardly moves.** In the full table, with Ama as a doctor who keeps the oath, the custom party wins 88% of Hard and Deadly fights when she heals first and 89% when she works to put foes to sleep. It was 87% with the old tree.
-- **What to lower first.** If healing is too much at your table, take *Last Press* back to 1 HP and nothing more. *Point of Pain* used to give both Immobile and Dazed, and is now a choice between them (see [Statuses that came too easily](#statuses-that-came-too-easily)).
+- **A choice of points.** *Point of Pain* used to give both Immobile and Dazed, and is now a choice between them (see [Statuses that came too easily](#statuses-that-came-too-easily)).
 
-`python3 tools/combat-sim/builds.py doctors` prints the tables.
+`python3 tools/combat-sim/builds.py doctors` prints the tables, with the tree as it was then.
+
+## Medicine Palm, tidied up
+
+In December 2026 the tree was measured again, in a party and alone, and then changed. The oath stayed as it was. The party is one doctor and three fighters of other styles. *No style* is the same character with no tree at all. Each number is the share of fights won: 3,000 of each of three fights in a party, and 5,000 of each of four alone. The noise is about 1 point.
+
+| In a party | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| No style | 51% | 60% | 56% | 56% | 78% |
+| Healer, before | 43% | 53% | 59% | 77% | 92% |
+| Healer, now | 54% | 64% | 68% | 79% | 93% |
+| Sworn doctor, before | 43% | 57% | 59% | 64% | 91% |
+| Sworn doctor, now | 56% | 68% | 66% | 70% | 91% |
+| Fallen doctor, before | 46% | 58% | 58% | 61% | 81% |
+| Fallen doctor, now | 54% | 65% | 68% | 70% | 88% |
+| Sword Law | 65% | 72% | 71% | 71% | 91% |
+| Diamond Soul | 61% | 76% | 71% | 75% | 90% |
+| Head of John | 61% | 69% | 73% | 74% | 91% |
+
+| Alone | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| No style | 50% | 49% | 34% | 26% | 16% |
+| Healer, before | 46% | 44% | 32% | 21% | 50% |
+| Healer, now | 57% | 58% | 47% | 57% | 61% |
+| Sworn doctor, before | 46% | 83% | 83% | 90% | 86% |
+| Sworn doctor, now | 57% | 78% | 78% | 84% | 92% |
+| Fallen doctor, before | 47% | 48% | 35% | 40% | 29% |
+| Fallen doctor, now | 54% | 65% | 51% | 62% | 60% |
+| Sword Law | 76% | 74% | 66% | 53% | 62% |
+| Diamond Soul | 72% | 69% | 62% | 55% | 70% |
+| Head of John | 79% | 81% | 82% | 83% | 86% |
+
+- **Healing cost too much.** *Healing Press* took the turn's Press and gave no Flame, so at Tiers I and II a doctor did worse than someone with no style. Paying the usual 2 Flame is worth 11 to 13 points there.
+- **You can treat yourself.** You get a little less than an ally would, and that keeps the healer in a lone fight.
+- **Last Press costs 3 Flame.** For free it was worth about 8 points at Tier IV.
+- **Blood Runs Backward is a Press.** As a gambit it was rarely worth giving up the Strike for. As a Press it adds 3 to 8 points.
+- **Sleep is still the strong way to fight alone.** Putting one foe at a time out of the fight counts for more when it's the only foe. In a party it's in line with the other styles.
+
+The test leaves out distance, statuses on heroes and clearing them, the nodes shared with other trees, *Know Where It Hurts*, *Douse the Fire* and the capstone. `python3 tools/combat-sim/medicine_palm.py` prints the tables; add `alone` for the second.
 
 ## Miles and Lessons
 
@@ -793,7 +831,7 @@ At first each turn showed one more stage for free, and the Burning Crown burned 
 
 ## At your lowest
 
-In December 2026 [Invincible Heavy Crashing Wave](styles.md#invincible-heavy-crashing-wave) was rebuilt around humility. The lower a fighter has sunk, the more bodies their wave catches. It used to be an area Strike that was as good for a rich student as for a beggar.
+In December 2026 [Invincible Heavy Crashing Wave](styles.md#invincible-heavy-crashing-wave) was rebuilt around humility. The lower a fighter has sunk, the more bodies their wave catches. It used to be an area Strike that was as good for a rich student as for a beggar. This is the test of that first version. The tree has since been [tidied up](#crashing-wave-tidied-up), and the script still plays the older nodes.
 
 **How the script plays it.** One fighter of the style joins three others, as in [One of each style](#one-of-each-style), 2,500 fights for each number, so chance moves one by about 1 point. The fighter drinks a cup a turn while there's a crowd, and stops while their aim is still good against one or two foes. The wave goes through the mobs first and saves the toughest foe for last, when it's at its biggest. Two more fights were added: *Lone*, one Legend a Tier above the party, and *Horde*, three mobs of 8 and two standard foes.
 
@@ -828,7 +866,7 @@ The script has no bands, so pushes, pulls, drops and *Swinging Wide* aren't in t
 
 ## Drift and the crash
 
-In December 2026 [Flying Snow](styles/flying-snow.md#drift) was rebuilt. A third of the old tree was heavy attacks from a weightless body. Now you hit softly and are hard to catch while you float, and moving and being missed build Drift. Taking your weight back spends all of it on one Strike, and leaves you solid until your next turn.
+In December 2026 [Flying Snow](styles/flying-snow.md#drift) was rebuilt. A third of the old tree was heavy attacks from a weightless body. Now you hit softly and are hard to catch while you float, and moving and being missed build Drift. Taking your weight back spends all of it on one Strike, and leaves you solid until your next turn. The tree has been [tidied up](#flying-snow-tidied-up) since.
 
 **How the script plays it.** One fighter of the style beside three others, as in [One of each style](#one-of-each-style), 4,000 fights each. The script has no bands, so from Tier III it assumes the fighter moves two bands every turn, and one band before that. The fighter doesn't Strike until it has 3 Drift, unless a light Strike would finish the foe or it has 8 Flame.
 
@@ -3566,6 +3604,61 @@ One Leisure Kicks fighter with three fighters of other styles: how many more fig
 - **Not played by the script:** pushes, bands, Prone, Halo, *Flicker Kick*, *Out of Nowhere* and the capstone.
 
 `python3 tools/combat-sim/leisure.py` runs the table. It lets anyone Declare, so don't compare it with the older style tables. `builds.py proud`, further up this page, still plays the tree as it was before.
+
+## Crashing Wave, tidied up
+
+[Invincible Heavy Crashing Wave](styles.md#invincible-heavy-crashing-wave) kept its Depth, its Burden, its cups and its wave, and got rules of its own for the rest: weakness is power, owning things holds you back, throw people into people, everything is a weapon, one lone foe is your bad day, and it's funny before it's frightening. Small gains of Flame and favours from friends made way for things that use your Depth or throw somebody. *Roll Them Back* and *Breakers* are gone.
+
+One fighter who owns nothing, played up one branch, in fights with bands, pushes and foes that use their moves: how many more fights in 100 are won than with a fighter who has no style. Before / after, 1,920 fights a cell. Differences of 2 points are mostly luck.
+
+| Tier | Party: The Wave | Party: Nothing to Cling To | Party: Off the Mountain | Alone: The Wave | Alone: Nothing to Cling To | Alone: Off the Mountain |
+| --- | --- | --- | --- | --- | --- | --- |
+| I | 5 / 6 | 6 / 8 | 5 / 5 | 1 / 2 | 2 / 3 | 0 / 0 |
+| II | 6 / 7 | 8 / 11 | 5 / 7 | 2 / 3 | 6 / 10 | 0 / 2 |
+| III | 5 / 6 | 8 / 10 | 3 / 6 | 4 / 6 | 9 / 13 | 2 / 7 |
+| IV | 8 / 10 | 8 / 10 | 9 / 15 | 7 / 14 | 12 / 14 | 5 / 16 |
+| V | 11 / 12 | 11 / 13 | 9 / 13 | 8 / 10 | 11 / 13 | 7 / 13 |
+
+- ***Off the Mountain* gained the most.** Being thrown into walls and other foes is worth about 4 points. The script puts a wall in one band out of four, so an open field makes the branch weaker and a crowded street makes it stronger.
+- **It jumps at Tier IV,** when *Kin Kiran's Fall* and *Crushing Return* add up against a wall. If that's too strong at your table, let *Crushing Return* count only against other foes. That takes about 2 points off in a party at Tiers IV and V.
+- **Alone, the style is still weak at Tiers I and II,** apart from *Nothing to Cling To*. There's nobody to throw anyone into.
+- ***Mendicant's Vow* is worth about 1 point** in a party, and so is *Ripples Spread*. *Swinging Wide* comes up once in ten fights, and it's there because it's funny.
+- **Not played by the script:** *Whatever's to Hand*, *Feet Like Roots*, *Unstoppable Push*, *Tide Pulls In*, the nodes that need another style, size and the capstone.
+
+`python3 tools/combat-sim/crashing_wave.py 1920 old:wave new:wave` runs one branch (also `low` and `off`; add `modes=party` or `modes=solo`, and `scene=0` after a build's name with an `&` for a field with no walls or drops).
+
+## Flying Snow, tidied up
+
+[Flying Snow](styles.md#flying-snow) got one idea to follow: *you can't hit snow, until it all comes down at once*. Thirteen things changed. The Form, Drift, being solid, the crash and the capstone didn't.
+
+One Flying Snow fighter with three fighters of other styles: how many more fights in 100 the party wins than with a fighter who has no style. Before / after, 5,400 fights a cell, three kinds of fight averaged. Differences of 1 or 2 points are mostly luck.
+
+| Tier | Leaf | Wind | Avalanche | A mix, after | Sword Law | The Art of Cutting |
+| --- | --- | --- | --- | --- | --- | --- |
+| I | −2 / 8 | 1 / 8 | 2 / 8 | 8 | 14 | 7 |
+| II | 1 / 10 | 5 / 10 | 1 / 9 | 12 | 14 | 10 |
+| III | 4 / 10 | 2 / 8 | 8 / 11 | 15 | 16 | 21 |
+| IV | 9 / 14 | 4 / 10 | 13 / 14 | 20 | 15 | 22 |
+| V | 8 / 9 | 7 / 8 | 10 / 10 | 11 | 13 | 20 |
+
+The same fighter alone, 10,000 fights a cell, against foes with 1.4 times the usual HP:
+
+| Tier | Leaf | Wind | Avalanche | A mix, after | Sword Law | The Art of Cutting |
+| --- | --- | --- | --- | --- | --- | --- |
+| I | 2 / 16 | 10 / 16 | 6 / 23 | 17 | 27 | 9 |
+| II | −3 / 16 | 9 / 24 | −4 / 13 | 28 | 26 | 14 |
+| III | 8 / 16 | 5 / 23 | 15 / 24 | 38 | 32 | 36 |
+| IV | 15 / 19 | 3 / 36 | 19 / 26 | 46 | 27 | 38 |
+| V | 28 / 33 | 28 / 47 | 37 / 40 | 49 | 45 | 78 |
+
+- **The first crash decides it.** Landing it a turn sooner is worth up to 10 points in a party. The old tree added next to nothing at Tiers I and II, so now each branch has its own quick start: *Lost in the Snow* and *Mock and Bound*, *Fingertip Push*, or *Descend*.
+- **Mocking can't cost your Strike.** As a gambit, *Mock and Bound* lost about 11 points alone at Tier II. It's a Press now.
+- **Waiting still pays.** Floating to 3 Drift beats crashing every turn by up to 3 points in a party and up to 12 alone. In a party, Avalanche comes out about level.
+- **It still needs room.** With no Drift from moving, the style is worse than none. That's its bad day, and nothing in the tree buys it off.
+- **The keystone's price hardly matters.** *You Can't Hit Snow* measures about the same at 1 Drift as at 2, and a little worse at 3.
+- **Not played by the script:** pushes, hiding, areas, real height, *Leap the Field*, *Lead Them a Dance*, *Laughing All the Way* and the capstone.
+
+`python3 tools/combat-sim/flying_snow.py` explains how to run it. It lets anyone Declare, so don't compare it with the older style tables.
 
 ## Vertigo Bullet, tidied
 

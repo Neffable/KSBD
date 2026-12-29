@@ -274,14 +274,15 @@ TRIG_WHAT = {"heap", "contempt", "flame", "halo", "haloTo", "vig", "hp", "drain"
              "wise", "points", "readFoe", "sheathe", "doom", "def", "freeRush", "store", "perch", "bell", "orbit", "unhide", "sate", "starve", "calm", "bargain", "song", "drift", "hide", "bite", "hurtNear", "poem", "passVertigo"}
 GIVE = {"nextBoon", "vig", "def", "flame", "hp", "act", "clear", "rescue", "halo", "clearSt", "press", "strike", "swap", "conceal", "half", "armor", "zero", "fetch", "skin"}
 SELF = {"act", "clear", "steady", "ward", "onestone", "flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt", "gate", "sheathe", "stepCut", "bloom",
-        "plant", "beg", "calm", "contempt", "undying", "cursed", "vanish", "sink", "feed", "mount", "remount", "hide", "burn", "nextHit", "nextDmg", "strikeBoon", "wound"}
-ATK_OK = {"weight", "fist", "flat", "halo6", "take", "kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boons", "hit", "pierce", "ignGuard", "ignScale", "ignCover",
+        "plant", "beg", "calm", "contempt", "drift", "undying", "cursed", "vanish", "sink", "feed", "mount", "remount", "hide", "burn", "nextHit", "nextDmg", "strikeBoon", "wound"}
+ATK_OK = {"weight", "leapIn", "fist", "flat", "halo6", "take", "kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boons", "hit", "pierce", "ignGuard", "ignScale", "ignCover",
           "reach", "push", "mult", "wagerMult", "adv", "noClash", "auto", "steal", "st", "edgeFrom", "declared", "guardDrop", "turnDmg",
           "after", "area", "half", "mainFull", "sunder", "hatred", "drain", "gain", "noInt", "move", "slay",
           "critSt", "uses", "guardMinus", "to", "x", "once", "noFlame", "guiltySt", "unconceal", "banish", "hatredAny", "hazx2",
           "strip", "full", "noLeave", "dmgFoes", "breakFeat", "dispel", "unbind",
           "set", "brk", "mobFull", "selfDmg", "bothDmg", "bothPush", "bothSt", "plus", "guard2", "pressDry", "curseVs", "untilAct", "stTurns", "crash", "crashFoe", "nearSt",
-          "mainSt", "chain", "landPress", "noReturn", "areaR",
+          "mainSt", "chain", "landPress", "noReturn", "areaR", "dry", "knee", "cripple",  # Medicine Palm's Presses, Cripple the Arm
+         
           # rush: move, Press and perhaps a Strike in one action
           "bands", "noOver", "slip", "then", "perFoe", "stOnce", "stFirst", "dropStep", "stPay", "actSt", "stMain", "critOnce", "shake", "last", "edgeMax",
           "res", "choice", "missHalf", "devilSt", "devilFull", "halfAll", "debt", "debt2", "allyBoon", "allIn", "dmgHits", "autoW", "eachGuard",
@@ -289,7 +290,7 @@ ATK_OK = {"weight", "fist", "flat", "halo6", "take", "kind", "tp", "n", "close",
           "loseInt", "fear", "haloDrain", "term", "knot", "spread", "hexIn", "hexTill", "mainDmg", "alsoMax", "alsoFull", "alsoPlus", "stay", "stayDrop", "also",
           "hitFlame", "dry2", "disarm", "allyVig", "dmgWill", "goBack", "sunderAll",
           # styles
-          "asTier1", "asDrawn", "hitMove", "proneDmg", "knives", "crashHaz", "unleash", "like", "drink", "sip", "deep", "water", "lit", "pullIn",
+          "asTier1", "asDrawn", "hitMove", "proneDmg", "knives", "crashHaz", "unleash", "like", "drink", "sip", "deep", "lit", "pullIn",
           "sleep", "eachFoe", "stopHeart", "noHeal", "vert", "vertClear", "turnRound", "pressSlot", "ram",
           "sprintIn", "farBoon",  # Lunge
           "chargeIn", "bleed",  # Bloody Charge
@@ -302,12 +303,13 @@ ATK_OK = {"weight", "fist", "flat", "halo6", "take", "kind", "tp", "n", "close",
 FOE_OK = {"x", "r", "st", "push", "pull", "hatred", "hateGuard", "dmg", "need", "hazDmg", "noInt", "at", "rng", "pierce", "curse", "hazx2", "opt",
           "turns", "drain", "if", "pre", "law", "learn", "contest", "brk", "term", "out", "sunder", "dust", "cow", "unbind",
           "unhide", "turncoat", "puppet", "noHit", "clearDebt", "path", "perFoe"}
-COND_OK = {"declared", "tMocked", "bloodied", "tBloodied", "higher", "lower", "mob", "noArmor", "still", "moved2", "concealed",
+COND_OK = {"declared", "tMocked", "tMissedMe", "overhead", "bloodied", "tBloodied", "higher", "lower", "mob", "noArmor", "still", "moved2", "concealed",
            "unarmoured", "allyClose", "close", "far", "farDef", "pressHit", "lowFlame", "notActed", "tAllyClose", "tGuilty",
            "tSt", "first", "firstRound", "devil", "tHatesMe", "light", "round<=3", "tag", "area", "aHatred", "aPet",
            "aExposedByMe", "tExposedByMe", "aClose", "allyBloodied", "crowd", "noStrike", "form", "angel", "living", "near", "noStrikeNow",
-           "swung", "openTurn", "dropLast", "noRetreat",  # Sword Law
+           "swung", "forbade", "openTurn", "dropLast", "noRetreat",  # Sword Law
            "noLoan",  # Diamond Soul
+           "poor",  # Crashing Wave
            "noAttackNow", "art", "tAlone", "tMarked", "tFresh", "tHeld", "drawn",
            "tNew", "firstTurn", "tRound", "tPressed", "crit", "wager", "by", "extraTurn", "headMove", "tUnbutted", "below", "bigger", "legend", "tHolds", "movedLast",
            "sorcery", "bands", "dropped", "aTag", "pressedNow", "onFeature", "usedInt", "fallen", "tier", "lesson", "own", "did",
@@ -952,6 +954,7 @@ PASSIVES = [
     (r"(?:Once a round, )?[Ww]hen a foe misses you, clear one status from yourself", lambda m: P("trig", on="missed", what="clear", n=1, once="round", **iff("hasBad"))),
     (r"The first foe whose Strike hits you each fight takes damage equal to half your Tier \(rounded up\)", lambda m: P("trig", on="hit", what="hurtSrc", n="hT", once="fight")),
     (r"While you're bloodied, attacks deal 1 less damage to you", lambda m: P("dr", n=1, **iff("bloodied"))),
+    (r"While you're bloodied, attacks deal less damage to you, equal to half your Depth", lambda m: P("dr", n="hD", **iff("bloodied"))),
     (r"A clash of wills that would be a stand-off is a win for you", lambda m: tag("tieWins")),
     (r"\+(\d) to clashes of wills against anyone with more Flame than you", lambda m: P("clash", n=int(m.group(1)), **iff("moreFlame"))),
     (r"You ignore hazards and push effects", lambda m: [P("immune", st=["push"]), P("nohaz", n=1)]),
@@ -992,7 +995,7 @@ PASSIVES = [
     (r"Features you remove with Break the Ground become hazards", lambda m: P("breakHaz", n=1)),
     (r"Your Areas destroy features and leave hazards", lambda m: [P("breakFeat", on="strike", types=["cover", "high"], **{"if": ["area"]}), P("breakHaz", n=1)]),
     (r"A Strike that pushes a foe into a hazard deals \+Tier damage", lambda m: P("hazPush", n="T")),
-    (r"Pushing a foe into a hazard deals your Tier \+ 2 damage(?: instead of 2)?", lambda m: P("hazPushSet", n="T+2")),
+    (r"Pushing a foe into a hazard(?: or a wall)? deals your Tier \+ 2 damage(?: instead of 2)?", lambda m: P("hazPushSet", n="T+2")),
     (r"When you push a foe into a band that holds another foe, both take damage equal to your damage bonus", lambda m: P("pushCrash", n="E")),
     # marks
     (r"You always know where it is", lambda m: P("stat", n=0)),
@@ -1219,12 +1222,8 @@ LINKS = [
     # Flying Snow
     (r"[Dd]ifficult features never slow you, and you can stand on water, branches, banners or falling debris", P("nodiff", n=1)),
     (r"You can have three traps set at once, counting both kinds|A fourth replaces the oldest", NOTE),  # setTrap in play.js
-    (r"You leave no tracks and make no sound", NOTE),
-    (r"If you start a fight standing on a feature, you may begin Concealed", P("trig", on="fightStart", what="conceal", n=1, **iff("onFeature"))),
-    (r"Your free move doesn't end your concealment|Moving doesn't end your concealment, even across open ground", NOTE),
-    (r"Drift Aside costs 2 Flame", irider("Drift Aside", set={"cost": 2})),
+    (r"Moving doesn't end your concealment, even across open ground", NOTE),
     (r"Your free move covers two bands", P("freeMove", n=2)),
-    (r"The first attack each round of each ally at Close to you also counts as made from high ground", P("aura", what="high", n=1, r=0, **iff("firstRound"))),
     (r"Leap the Field costs no action", frider("Leap the Field", freeOnce=1)),
     (r"You fly freely", P("flies", n=1)),
     # halfAll: once a fight, but the others still take half
@@ -1267,11 +1266,8 @@ LINKS = [
     (r"The attacker is also Disarmed", irider("Turn All Edges", do=[dict(e="disarm")])),
     (r"Scatter the Field also hits foes at Short to you, for half damage", rider("Scatter the Field", areaR=1)),
     # Medicine Palm and Ki channels
-    (r"Set the Bone also gives the ally vigor equal to your Tier", frider("Set the Bone", add=[dict(x="give", what="vig", n="T", who="ally", r=0)])),
     (r"[Oo]nce a turn, an ally at Close you Press \(no roll\) regains vigor equal to your Tier \+ 1", P("healPress", n="T+1")),
     (r"an ally at Close you Press \(no roll\) regains vigor equal to your Tier \+ 1", P("healPress", n="T+1")),
-    (r"Healing Press can also reach a second ally at Close, who regains half as much", tag("healSecond")),
-    (r"use Healing Press on yourself", tag("healSelf")),
     (r"The ally also regains HP equal to your Tier", irider("Last Press", do=[dict(e="healTgt", n="T")])),
     (r"Close the Channel also ends one stance or ongoing technique on the target", rider("Close the Channel", dispel=1)),
     # Diamond Soul
@@ -1297,7 +1293,6 @@ LINKS = [
     # Invincible Heavy Crashing Wave (most of it is written out in play.js: see CODED)
     (r"Pushes move one extra band", P("pushMore", n=1)),
     (r"Your pushes ignore Scale", tag("pushScale")),
-    (r"Both foes are also knocked Prone", prider("Crushing Return", on="pushCrash", set={"st": ["Prone"]})),
 ]
 
 # Abilities play.js has written out by hand and looks up by name (u.has): full
@@ -1326,9 +1321,11 @@ CODED = {
     "Beneath My Feet", "Fine Silk", "The Sleeve Falls Back", "They All Saw That", "Wipe Your Hands", "Not Worthy After All", "Both Hands",
     "Out of Nowhere", "Nobody Gets Up",
     # Invincible Heavy Crashing Wave
-    "Rising Tide", "High Tide", "Undertow", "Breaking Wave", "Heavy Crash", "One Hundred Thirty", "Riptide", "Second Wave", "Shout That Moves the Sea",
-    "Mendicant's Vow", "Old Friend, the Jug", "Nothing to Cling To", "Swinging Wide", "Pass the Jug", "Nowhere Left to Fall", "The First Step to Royalty",
+    "Rising Tide", "High Tide", "Undertow", "Breaking Wave", "Heavy Crash", "One Hundred Thirty", "Riptide", "Second Wave", "Ripples Spread", "Shout That Moves the Sea",
+    "Old Friend, the Jug", "Crowd at the Gate", "Nothing to Cling To", "Swinging Wide", "Pass the Jug", "Nowhere Left to Fall", "The First Step to Royalty",
     "Driving Force", "By the Ankle", "Wave Off the Mountain",
+    # Flying Snow
+    "You Can't Hit Snow",
     # Pattram Sword Hand
     "Train Until You Vomit", "Vomit Again", "Three Monks",
     # Empty Palms
