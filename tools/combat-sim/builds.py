@@ -761,7 +761,7 @@ def pc(path, T, cfg, mods):
     c.st = {}
     c.broken, c.held, c.last, c.run, c.whole = set(), None, None, 0, False  # Five Elements: its seals
     c.speed = 0
-    c.drift, c.solid, c.falling = 0, False, False   # Flying Snow: Drift held, whether its weight is back
+    c.drift, c.solid, c.falling = (m.get('snow') or {}).get('start', 0), False, False   # Flying Snow: Drift held, whether its weight is back
     c.Def += m['snow']['light'] if m.get('snow') else 0
     c.stored = c.kettled = c.nights = c.warded = 0
     c.hold, c.judged = (m.get('judge') or {}).get('start', 0), None  # Shivering Arrow
@@ -1555,6 +1555,25 @@ def flurry(a, t, enemies, hit):
 
 def leftover(a, m, allies, enemies, acts):
     """No Strike this turn: what the spare action goes on. Returns the actions left."""
+    if (m.get('snow') or {}).get('idle') == 'gather':
+        a.F = min(10, a.F + 1)
+        return acts - 1
+    if (m.get('snow') or {}).get('idle') == 'guard' and not a.solid:
+        a.up = True  # Guard Up while it floats
+        a.Def += 2
+        return acts - 1
+    if (m.get('snow') or {}).get('mock') and a.F >= 1:
+        near = [e for e in enemies if e.alive() and e.mob is None]
+        if near:
+            e = max(near, key=lambda e: (e.turns, e.F))
+            a.F -= 1  # Mock and Bound
+            if roll(max(-3, min(3, a.T - e.T)) + sim.attack_bonus(a)) >= e.Def:
+                e.goaded = a
+                STAT['mock'] = STAT.get('mock', 0) + 1
+            else:
+                a.F = max(0, a.F - 1)
+            drifted(a, int(m['snow']['per'] < 2))
+            return acts - 1
     if m.get('prayer') and 'prayer' not in a.used:
         a.used.add('prayer')  # Prayer of Forgiveness
         a.F = min(10, a.F + m['prayer'])
@@ -2346,7 +2365,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
         weigh(a, False)  # your weight goes at the start of your turn
         if not has(a, 'Immobile'):
             drifted(a, sn['per'])
-        a.falling = False
+        a.falling = a.leapt = False
+        a.moved = not has(a, 'Immobile')
     if m.get('road'):
         if has(a, 'Prone'):
             a.st.pop('Prone')  # the free move goes on standing up: no Mile
@@ -2702,7 +2722,12 @@ def turn(a, allies, enemies, cfg, foes_acted):
             feed = bought = True
             a.HP -= (1 if m['hunger'].get('cheap') and a.HP > a.maxHP // 2 else 2) * (t.guard - a.F)
             a.F, a.paid = t.guard, ROUND[0]
-        floating = sn and t.mob is None and a.drift < min(sn['at'], sn['cap']) and a.F <= sn.get('bank', 7) and not a.F // 2 + a.Edge >= t.HP
+        if sn and sn.get('leap') and 'leap' not in a.used and not struck and pressed and t.mob is None and a.drift < 3 <= a.drift + sn['leap'] and a.F >= t.guard - sn.get('hail', 0):
+            a.used.add('leap')  # Descend: up, and down on them
+            STAT['leap'] = STAT.get('leap', 0) + 1
+            a.leapt, a.drift = True, min(sn['cap'], a.drift + sn['leap'])
+            feed = True
+        floating = sn and not getattr(a, 'leapt', False) and t.mob is None and a.drift < min(sn['at'], sn['cap']) and a.F <= sn.get('bank', 7) and not a.F // 2 + a.Edge >= t.HP
         waiting = m.get('circle_turn') and waits(a, t, exposed, armor_t)
         if waiting and pressed:
             break  # it waits for the foe to hit it: the action goes on leftover()
@@ -2772,7 +2797,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
             line = 0
             if m.get('line') and a.line[0] is t:
                 line, a.line = a.line[1], (None, 0)  # spent on this Strike, hit or miss
-            if sn and a.drift >= min(sn['at'], sn['cap']):
+            if sn and (a.leapt or a.drift >= min(sn['at'], sn['cap'])):
                 a.falling = True
                 weigh(a, True)
             back, how = turned(a, t, m, allies) if a.side == 'foe' else (0, None)
@@ -2801,6 +2826,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 sb += 1  # Blade at Rest: a boon on your first Strike
             if m.get('high1') and not pressed:
                 sb += 1  # High Ground Always, on your first attack of the turn
+            if sn and a.falling:
+                sb += bool(a.leapt) + (sn.get('tired', 0) if getattr(t, 'miss_me', (None, 0))[0] is a and t.miss_me[1] >= ROUND[0] - 1 else 0)
             great = a.side == 'pc' and great_palm(a, t)
             if m.get('mercy') == 'always' or m.get('mercy') and bl:
                 sb += 1  # Teacher's Bruise
@@ -2808,7 +2835,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
             if great:
                 scale = max(scale, 0)
                 sb += m['palm'].get('sure', 0) if bigger(a, t) else 0  # hard to miss the side of a temple
-            r = roll(scale + sb + sim.attack_bonus(a)) + (rd.get('hit', 0) if rd and a.speed >= 2 else 0) + getattr(a, 'strike_hit', 0) + (m.get('bloodied_hit', 0) if bl else 0) + aim + (hw['eyes'] if hw and hw.get('eyes') and a.hide else 0)
+            r = roll(scale + sb + sim.attack_bonus(a)) + (rd.get('hit', 0) if rd and a.speed >= 2 else 0) + getattr(a, 'strike_hit', 0) + (m.get('bloodied_hit', 0) if bl else 0) + aim + (sn.get('blown', 0) if sn and a.falling else 0) + (hw['eyes'] if hw and hw.get('eyes') and a.hide else 0)
             if pr:
                 r += (max(random.randint(1, 6) for _ in range(pr['boon'])) if pr['boon'] else 0) if hands else a.contempt
             says = 0
@@ -2874,9 +2901,23 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     t.F -= tm.get('parry_cost', 0)
                     if random.randint(1, 6) >= tm['parry']:
                         r = -1
+                ns = (tm.get('snow') or {}).get('nosell')
+                if r >= t.Def and ns and not t.solid and t.drift >= ns and getattr(t, 'intr_round', 0) != ROUND[0] and getattr(t, 'snow_r', 0) != ROUND[0]:
+                    hurt = a.F * 1.17 + a.Edge - t.Armor
+                    if hurt >= min(tm['snow'].get('fear', 6), t.HP):
+                        t.drift -= ns  # You Can't Hit Snow: spend Drift and the blow misses
+                        STAT['nosell'] = STAT.get('nosell', 0) + 1
+                        t.snow_r = ROUND[0]
+                        if tm['snow'].get('nosell_int'):
+                            t.intr_round = ROUND[0]
+                        r = -99
                 if r < t.Def and tm.get('snow'):
-                    drifted(t, 2 if tm['snow']['hard'] and a.F >= 5 else 1)
-                    a.F = max(0, a.F - tm['snow'].get('tire', 0))
+                    if r != -99:
+                        drifted(t, 2 if tm['snow']['hard'] and a.F >= 5 else 1)
+                    a.miss_me = (t, ROUND[0])
+                    if tm['snow'].get('tire') and getattr(t, 'tire_r', 0) != ROUND[0] and not t.solid:
+                        t.tire_r = ROUND[0]
+                        a.F = max(0, a.F - tm['snow']['tire'])
                 if r < t.Def:
                     sim.opening(t, enemies)
                     if tm.get('miss_orbit') and not shoots(a):
@@ -3043,9 +3084,10 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 if has(a, 'Weakened'):
                     d //= 2
                 if sn and a.falling:
-                    d += sn['dmg'] * a.drift if a.drift >= sn['big'] else 0
+                    d += sn['dmg'] * a.drift + sn.get('above', 0) if a.drift >= sn['big'] else 0
                 elif sn:
                     d = max(1, d // 2)  # a blow with no weight behind it
+                    drifted(a, sn.get('weightless', 0))
                 pen = max(m.get('pen', 0), m.get('st_pen', 0) if st_paid else 0) + (m.get('ambush_pen', 0) if m.get('ambush') and not a.first_done else 0)
                 if known and ls.get('pen') and armor_t - pen >= 2 and a.miles >= ls['pen']:
                     a.miles -= ls['pen']  # Lesson of the Silent Monk
@@ -3323,7 +3365,9 @@ def turn(a, allies, enemies, cfg, foes_acted):
             if sn and a.falling:
                 hit = r >= t.Def
                 a.drift = a.drift // 2 if sn['keep'] and not hit else 0
-                a.falling = False
+                a.falling = a.leapt = False
+                if not hit and sn.get('weightless'):
+                    pass
                 if hit and sn['again'] and 'again' not in a.used:
                     a.used.add('again')  # Light Again
                     weigh(a, False)
@@ -3418,6 +3462,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 press_hits += 1
                 if m.get('line'):  # The Line: a stack for each Press on one foe
                     a.line = (t, (a.line[1] if a.line[0] is t else 0) + (m['line'] if a.F > t.F else 1))
+                if sn and sn.get('mockp') and t.mob is None:
+                    t.hates = a  # Mock and Bound, as a Press
                 if m.get('pride'):
                     swell(a, 1 + (m['pride'].get('toes', 0) if 'toes' not in a.used else 0))  # Light Toes
                     a.used.add('toes')
