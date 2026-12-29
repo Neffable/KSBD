@@ -820,7 +820,7 @@ def parse_equipment(docs):
                        "cost": plain(c) if c.strip() != "—" else ""})
     armour_tags = [{"name": plain(t), "text": plain(e)}
                    for t, e in table(secs["Armour"].split("one **tag**", 1)[1])[1:]]
-    consumables = [dict(zip(("name", "slot"), named_slot(i)), text=plain(e)) for i, e in table(secs["Consumables"])[1:]]
+    consumables = [dict(zip(("name", "slot"), named_slot(i)), text=plain(e), rare=e.rstrip().endswith("*Rare*")) for i, e in table(secs["Consumables"])[1:]]
     # devil liquor and medicine: the same, with what they need in Resources; "rare" ones are never simply bought
     _need("### Devil liquor" in secs["Consumables"] and "### Rare medicine" in secs["Consumables"], "equipment.md", "the liquor and medicine tables")
     subs = dict(sections(secs["Consumables"], 3))

@@ -70,8 +70,8 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   if (await p.evaluate(() => KSBDPlay.state().waiting.kind === 'choose')) { await p.evaluate(() => { const w = KSBDPlay.state().waiting; w.resolve(w.ready[0]); }); await waits(); }
   let u = await unit(); A.deepEqual(u.bag.map(x => x.of), ['Blade poison', 'Smoke pellet', 'Wine of Lam']); A.equal(u.wear.g[0].of, 'A puresilver pistol'); A(u.gp > 0);
   A.equal(await p.evaluate(() => { const g = KSBDPlay.state(); return KSBDPlay._t.action('use:Black powder charge').show(g.units[0]); }), false); // left behind: only three go in
-  const act = async (i, o) => { await p.evaluate(([i, o]) => KSBDPlay._t.exec(i, o), [i, o]); await waits(); return unit(); };
-  await shot('fight'); u = await act('use:Blade poison'); A.equal(u.coated, true); u = await act('use:Smoke pellet'); A(u.st.includes('Concealed')); const F0 = u.F; u = await act('use:Wine of Lam'); A.equal(u.F, F0 + 2); A.equal(u.curse, true); A.equal(u.acts, 1);
+  const act = async (i, o) => { await p.evaluate(([i, o]) => { const t = KSBDPlay.state().turn; t.moved = false; t.used = {}; return KSBDPlay._t.exec(i, o); }, [i, o]); await waits(); return unit(); };
+  await shot('fight'); u = await act('use:Blade poison'); A.equal(u.coated, true); u = await act('use:Smoke pellet'); A(u.st.includes('Concealed')); const F0 = u.F; u = await act('use:Wine of Lam'); A.equal(u.F, F0 + 2); A.equal(u.curse, true); A.equal(u.acts, 2);
   A(u.bag.every(x => x.used)); await p.evaluate(() => KSBDPlay._t.undo()); u = await unit(); A.equal(u.bag[2].used, undefined); A.equal(u.F, F0); // Undo gives it back
   // something handed over in the middle of a fight is ready at once
   A.equal(await op({ op: 'award', what: 'item', to: 'cutter', item: 'use:Herbal brew' }), ''); u = await unit(); A.equal(u.bag[3].of, 'Herbal brew');

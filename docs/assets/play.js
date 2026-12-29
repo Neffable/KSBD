@@ -1666,7 +1666,7 @@
       if (ash > 0) { u.ashes = ash; u.maxHP -= ash; u.HP = Math.min(u.HP, u.maxHP); }
       // the arena's short rests: some quarters of the bar short of full
       var hpq = (UI.setup.hp || {})[k];
-      if (hpq > 0) u.HP = Math.min(u.maxHP, Math.max(1, Math.floor((u.maxHP + (u.woundHP || 0) + (u.ashes || 0)) / 4) * hpq));
+      if (hpq > 0) u.HP = Math.min(u.maxHP, Math.max(1, Math.floor((u.maxHP + (u.woundHP || 0) + (u.ashes || 0)) / 4) * hpq) + BAG.mended(k));
       G.units.push(u);
       if (k === "boss" || HEROES[k].disc === "The Boss") {
         var c = mkFoe("thugs", 4, "");
@@ -2646,6 +2646,8 @@
     var nat = o.nat || TUT.on && TUT.nat(a, t, kind) || d(20), bd = boonDie(bc.net);
     var low = 0, thrown = [{ n: nat, b: bd }]; // every die rolled, for the ones on the map
     if (o.adv) { var nat2a = d(20); thrown.push({ n: nat2a }); low = Math.min(nat, nat2a); if (nat2a > nat) nat = nat2a; }
+    // Liar's knucklebone: the next attack roll is made twice. An area's shared roll counts once
+    if (a.liar && (kind === "strike" || kind === "gambit") && !o.palm && a.side !== t.side && (!o.nat || o.lead)) { var natL = d(20); thrown.push({ n: natL }); if (natL > nat) { nat = natL; if (o.lead) a.newNat = natL; } bc.why.push(a.liar + ": the better of two rolls"); a.liar = null; }
     if (o.worse) { var nat2w = d(20); thrown.push({ n: nat2w }); if (nat2w < nat) nat = nat2w; bc.why.push(o.worse + ": the worse of two d20s"); }
     var gh = a.gp ? gsum(a, "hit", kind, t, gctx(a, t, kind, o)) : { n: 0 };
     var jug = aimLost(a), scorn = kickAim(a, kind, o), far = farAim(a, t, kind), taught = kind === "strike" && a.side === "pc" && taughtOn(a, t) ? 1 : 0, mod = (a.hit || 0) + (o.hit || 0) + taught + gh.n - jug + scorn - far + readHit(bc.why);
@@ -2812,6 +2814,8 @@
     if (gotUp) t.HP = t.T * (gtag(t, "getUpMore") ? 2 : 1);
     var saved = t.HP <= 0 && src && src.side !== t.side && !t.undying ? rideSaves(t) : null;
     if (saved) t.HP = 1;
+    var pearl = t.HP <= 0 && !t.undying && !t.hold1 && t.pearl;
+    if (pearl) { t.HP = 1; t.pearl = null; fx("float", { on: t.id, text: "Still breathing!", cls: "crit" }); }
     if (t.HP <= 0 && perk(t, "Not Yet") && !t.once.notYet && src && src.side !== t.side && !t.hold1 && !t.undying) {
       t.once.notYet = true; t.HP = 1; t.notYet = { on: false };
       fx("float", { on: t.id, text: "Not yet!", cls: "crit" });
@@ -2823,6 +2827,7 @@
     else if (pelt && t.hide <= 0) hideBreaks(t);
     if (gotUp) roadGetUp(t);
     if (saved) rideSave(t, saved, src);
+    if (pearl) log("pc", nm(t) + " bites down on " + esc(pearl) + " and stays up at 1 HP.");
     if (t.holding && ffx(t).gam && ffx(t).gam.some(function (m) { return m.held && m.held.free && n >= m.held.free; })) { var cut = byId(t.holding); if (cut) { log("pc", nm(cut) + " is cut free."); releaseHold(cut); } }
     if (t.HP <= 0 && t.hold1) { log("pc", nm(t) + " stays up at 1 HP (" + esc(t.hold1) + ")."); t.HP = 1; t.hold1 = null; }
     if (!wasBloodied && bloodied(t) && t.HP > 0) {
@@ -4622,6 +4627,7 @@
   async function gIntHit(a, t, kind, o, r, w, ro) {
     var hx = { t: t, r: r, after: [], cut: 0 };
     if (a.cantHit === t.id) { log("pc", nm(t) + " sees it coming through " + nm(a) + "'s own eyes: it can't hit (Wasp's Eye)."); hx.miss = true; return hx; }
+    if (kind === "strike" && t.martyr && a.side !== t.side) { log("pc", nm(a) + "'s Strike tears up " + esc(t.martyr) + " instead of " + nm(t) + ": it misses."); t.martyr = null; hx.miss = true; return hx; }
     // Edge Sense, mastered: an edged weapon may simply not touch you
     var dg = t.gp && t.gp.length && gmatch(t, "dodge", null, a, {})[0];
     if (dg) { var dd = d(6); diceOne(t, dd, dg.src); onceUse(t, dg); var dn = dg.decl && o.declared ? dg.decl : dg.n; log("roll", nm(t) + " rolls a d6 for " + esc(dg.src) + ": " + dd + (dd >= dn ? ", <b>it never touches them</b>." : ".")); if (dd >= dn) { hx.miss = true; return hx; } }
@@ -6351,7 +6357,7 @@
   function moreActs() { G.turn.acts++; if (G.turn.paid !== undefined) G.turn.paid++; }
   function newTurnCtx(u, acts, bonus) {
     G.turnNo = (G.turnNo || 0) + 1;
-    return { u: u, no: G.turnNo, acts: acts, paid: acts, moved: !!bonus, pressed: false, struck: false, used: {}, pressHits: 0, extraMove: 0, halfStep: 0, bonus: !!bonus };
+    return { u: u, no: G.turnNo, acts: acts, paid: acts, moved: !!bonus, pressed: false, struck: false, used: {}, pressHits: 0, extraMove: 0, halfStep: 0, bonus: !!bonus, began: acts };
   }
 
   // ------------------------------------------------------------ undo
@@ -15504,6 +15510,7 @@
   var SLOTS = { "Change Form": "Action", "One Slow Breath": "Action", Press: "Press", Feint: "Press", "Mending Press": "Press", "Crew Press": "Attack", "Crew Strike": "Attack", "Lieutenant Strike": "Strike", "Draw and Cut": "Press + Strike", "Bottle to the Head": "Press", Rush: "Press + Move", Ready: "Press", Draw: "Press",
     Aim: "Action + Move", "Stand up": "Move", Circle: "Move", Load: "Move", "Fly up": "Move", "Fly down": "Move" };
   function slotWord(a, u) {
+    if (a.item && SLOTS[a.id] === "Move" && T() && moveGone()) return "Action"; // a one-use item: the free move, or an action
     if (a.id === "Load" && T().moved) return "Action";
     if ((a.id === "Fly up" || a.id === "Fly down") && u && T().moved) { var li = liftInfo(u, a.id === "Fly up" ? 1 : -1); return li.why ? "Move" : li.how === "sprint" ? (sprintFree(u) ? "Free Sprint" : "Sprint") : "Free step"; }
     if (SLOTS[a.id]) return SLOTS[a.id];
@@ -18404,7 +18411,7 @@
     resolve: function (h) { return (h.attrs || {}).Resolve || 2; }, creator: CREATOR,
     state: function () { return G; }, saveSetup: saveSetup, render: render, log: log, usable: function (n) { return genUsable(afx(n)); }, level: function (n) { var s = afx(n); return playLevel(n) || s && s.s === "story"; }, dup: function (src, n) { return !!AFX[src + "::" + n]; },
     fight: { ACTIONS: ACTIONS, TEXT: TEXT, SLOTS: SLOTS, ICONS: ICONS, nm: nm, byId: byId, alive: alive, dist: dist, band: band, reachOf: reachOf, guardOf: guardOf, areaArmor: areaArmor, damage: damage, diceOne: diceOne, sip: sip, addFlame: addFlame, setStatus: setStatus, clearStatus: clearStatus, bad: bad, sideOf: sideOf, zones: ZS, gv: gv,
-      first: first, needAct: needAct, askModal: askModal, settle: settleScars, aiDo: aiDo, gRun: gRun, gAvail: gAvail, cost: gCost, spell: genParts } });
+      moveGone: moveGone, canMove: canMove, step: stepUnit, addHaz: addHaz, pushAway: pushAway, foeTarget: foeTarget, first: first, needAct: needAct, askModal: askModal, settle: settleScars, aiDo: aiDo, gRun: gRun, gAvail: gAvail, cost: gCost, spell: genParts } });
   registerRoster();
 
   // campaigns: the builder, and the one being played
@@ -18429,7 +18436,7 @@
     state: function () { return G; }, d3: D3, resume: resumeFight, saved: savedFight, ui: UI, campaigns: CAMP, newGame: newGame, heroes: HEROES, foes: FOES, encounters: ENCOUNTERS, maps: MAPS, fights: FIGHTS, monsters: MONS, looks: LOOKS, tut: TUT, net: NET, bag: BAG, base: BASE,
     setup: function (o) { Object.assign(UI.setup, { wounds: {}, halo: {}, soul: {} }, o); UI.screen = "play"; if (G) G.token = {}; newGame(); },
     // for the movement tests
-    _t: { summonTurns: summonTurns,
+    _t: { rollAttack: rollAttack, summonTurns: summonTurns,
       PERKS: PERKS, perksOf: perksOf, rollFlame: rollFlame, flameEst: flameEst, dropHalo: dropHalo, hurtBy: hurtBy, // Attribute perks
       pairAt: pairAt, climbAway: climbAway, // The Shadow Arts
       bonusNow: bonusNow, clubWith: clubWith, foeRushIn: foeRushIn, // Demon Flips the Cart
