@@ -473,14 +473,17 @@ SAID = {
     "A Press against one foe at Close: ten thousand blows in a moment": [A(kind="press", close=1)],
     "Its Guard drops by your Tier instead of 1": [A(guardDrop="T")],
     "Foes you've Pacified can't use interrupts against you": [P("noInt", n=1, **iff("mySt:Pacified"))],
-    "Attacks against you never get boons from your being Prone or Blinded, or from high ground": [tag("readAir")],
-    "Once a fight, ask the GM which foe is weakest; your first attack on it gets +1 boon":
-        [trig("fightStart", "wise"), P("boon", n=1, on="attack", **iff("tWise", "tNew"))],
-    "Wisdom also tells you that foe's Defense and Armor, and works twice a fight": [tag("wiseTwo")],
+    "Light and heavy cover don't help against your attacks, and neither does being Concealed": [P("ignCover", n=1), tag("readAir")],
+    "When a fight starts, the GM tells you which foe is weakest": [trig("fightStart", "wise")],
+    "Your first Strike on it gets +1 boon": [P("boon", n=1, on="strike", **iff("tWise", "tNew"))],
+    "Wisdom also tells you that foe's Defense and Armor": [tag("wiseTells")],
+    "When it drops, the GM names the next weakest": [tag("wiseNext")],
+    "Once a fight, ask forgiveness for the violence you're about to inflict: gain 2 Flame and let go of any Hatred":
+        [dict(x="self", what="flame", n=2), dict(x="self", what="calm")],
     "Your first Strike against the foe Wisdom named deals +Tier damage": [P("dmg", n="T", on="strike", **iff("tWise", "tNew"))],
-    "You can't be Dazed, Pacified or given Hatred, and when Restraint gives you Flame you also get +1 Defense until your next turn":
-        [P("immune", st=["Dazed", "Pacified", "Hatred"]), trig("turnEnd", "def", 1, **iff("noStrikeNow", "knows:Restraint"))],
-    "Your Strikes can leave a foe alive and beaten instead of dead; a Strike you make this way gets +1 boon": [tag("mercy")],
+    "You can't be Dazed, Pacified or given Hatred": [P("immune", st=["Dazed", "Pacified", "Hatred"])],
+    "Your Strikes can leave a foe alive and beaten instead of dead": [tag("mercy")],
+    "A Strike you make this way at a bloodied foe gets +1 boon": NOTE,  # boons() does it
 
     # ---- Krayu Mat and Aguray Mat
     "Once a turn, when you drop a foe, Rush another foe for free": [trig("drop", "freeRush", once="turn")],
