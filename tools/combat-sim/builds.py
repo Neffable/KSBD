@@ -746,7 +746,8 @@ def pc(path, T, cfg, mods):
     if m.get('soul', {}).get('burnt'):       # carried in from earlier fights
         burn_soul(c, c.maxHP // 2, True)
     c.prey, c.breath = None, 0               # Fierce Horse Soul: the Quarry, and the breath stored for it
-    c.miles = 0
+    c.miles = (m.get('road') or {}).get('start', 0)  # Road Songs
+    c.walked, c.kinds, c.hymn = False, set(), (0, 0)
     c.look = c.stung = c.sore = 0            # Twenty Five Purities: Clarity, the round a wound last stirred the eye, and what it owes
     c.contempt, c.silk = 0, 0                # Leisure Kicks: Contempt, and hits Fine Silk still takes
     if m.get('pride'):
@@ -1702,8 +1703,12 @@ def take(t, d, src=None):
     if getattr(t, 'beast', False):
         mended(t)
     v = getattr(t, 'vig', 0)
+    if m is not None and src is not None and getattr(t, 'hymn', (0, 0))[0] and ROUND[0] <= t.hymn[1] + 1 and d > 1:
+        d, t.hymn = max(1, d - t.hymn[0]), (0, 0)  # Hymn for the Road
     if m is not None and m.get('road') and src is not None:
         d = on_the_road(t, d, src)
+        t.miles = min(t.m['road'].get('cap', 5), t.miles + getattr(t, 'owed', 0))
+        t.owed = 0
     if m is not None and riding(t) and src is not None:
         d = mounted(t, d, src)
     if m is not None and m.get('seals') and src is not None:
@@ -1874,8 +1879,14 @@ def on_the_road(t, d, src):
             t.miles -= 2
             d = max(0, d - t.T)
         if ls.get('thanks') and id(src) not in t.lessons:
-            t.F = min(10, t.F + 1)  # Thank You for the Lesson
+            if ls['thanks'] == 'miles':
+                t.owed = ls.get('owed', 2)  # Thank You for the Lesson: Miles, once this blow is over
+            else:
+                t.F = min(10, t.F + 1)
         t.lessons[id(src)] = t.lessons.get(id(src), 0) + 1
+        if getattr(t, 'named', None) is src:
+            t.named = None  # now it has hit you too
+        t.kinds.add(src.name)
     if d >= left:  # it would drop you: soften it if that's enough, or else Get Back Up
         if d - t.miles < left:
             k = d - left + 1
@@ -2073,14 +2084,30 @@ def shell_bursts(a):
         burn(p, 2 * a.T)
 
 
+def knows(t, a):
+    """Whether t knows a's Lesson, or with Studied Many Masters the Lesson of its kind."""
+    return id(a) in t.lessons or bool(t.m['lesson'].get('kind')) and a.name in t.kinds
+
+
 def lesson_def(t, a):
     """The Defense a Lesson gives t against a, its own or a pilgrim's at Close."""
     if a.side != 'foe':
         return 0
     n = 0
     ls = getattr(t, 'm', {}).get('lesson')
-    if ls is not None and id(a) in t.lessons:
-        n = 2 if ls.get('deep') and t.lessons[id(a)] >= 2 else 1
+    if ls is not None and knows(t, a):
+        n = 2 if ls.get('deep') and t.lessons.get(id(a), 0) >= 2 else 1
+    team = [p for p in getattr(t, 'team', ()) if p.alive()]
+    for p in team:
+        pm = getattr(p, 'm', {})
+        near = p is t or t in at_close([q for q in team if q is not p])
+        if near and (pm.get('song') or {}).get('loud') and p.walked and p.miles >= pm['song']['loud']:
+            n += 1  # Drum in the Chest: the beat is louder the more Miles you hold
+            break
+    for p in team:
+        if p is not t and (getattr(p, 'm', {}).get('lesson') or {}).get('guard') and knows(p, a) and t in at_close([q for q in team if q is not p]):
+            n += 1  # Caravan Guard
+            break
     return n + getattr(t, 'song_def', 0) + ride_def(t)
 
 
@@ -2349,8 +2376,10 @@ def turn(a, allies, enemies, cfg, foes_acted):
     if m.get('road'):
         if has(a, 'Prone'):
             a.st.pop('Prone')  # the free move goes on standing up: no Mile
+            a.walked = False
         else:
             a.miles = min(m['road'].get('cap', 5), a.miles + m['road']['per'])
+            a.walked = True
         if m['road'].get('sprint') and acts:
             acts -= 1  # an action on a Sprint every turn, for the second Mile
         a.song_def = 0
@@ -2480,11 +2509,13 @@ def turn(a, allies, enemies, cfg, foes_acted):
         circled(a, t, enemies)
     ls = m.get('lesson') or {}
     if ls.get('know') and t.mob is None and not a.lessons:
-        a.lessons[id(t if len(tgts) < 2 else max(tgts, key=lambda e: (e.turns, e.HP)))] = 1  # Know the Style
-    known = bool(ls) and id(t) in a.lessons
+        a.named = t if len(tgts) < 2 else max(tgts, key=lambda e: (e.turns, e.HP))
+        a.lessons[id(a.named)] = 1  # Know the Style
+        a.kinds.add(a.named.name)
+    known = bool(ls) and knows(a, t)
     if known and ls.get('noscale') and scale < 0:
         scale = 0
-    sung = 1 if a.side == 'pc' and any(p is not a and p.alive() and p.m.get('song', {}).get('beat') and a in at_close([q for q in allies if q is not p]) for p in allies) else 0
+    sung = 1 if a.side == 'pc' and any(p is not a and p.alive() and p.m.get('song', {}).get('beat') and (p.walked or p.m['song']['beat'] != 'walk') and a in at_close([q for q in allies if q is not p]) for p in allies) else 0
     aim = sung + (ls.get('hit', 0) if known else 0)
     if lo:
         aim -= max(0, a.cups - lo['free'])  # the jug spoils your aim
@@ -2992,6 +3023,9 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     d += a.speed
                 if known:
                     d += ls.get('edge', 0)
+                if ls.get('mimic') and a.lessons.get(id(t), 0) >= 1 and t.mob is None and ('mimic', id(t)) not in a.used and t is not getattr(a, 'named', None):
+                    a.used.add(('mimic', id(t)))
+                    d += eval(ls['mimic'], dict(T=a.T))  # Seen That Before: its own move
                 if m.get('road', {}).get('blow') and a.miles > (m['road'].get('up') or 0):
                     k = min(m['road']['blow'], a.miles)  # Road Behind the Blow
                     a.miles -= k
@@ -3231,6 +3265,10 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     a.F_next = m['hit_flame']
                 if before and not t.alive():
                     a.drops += 1
+                    for p in allies if a.side == 'pc' else ():
+                        if (p.m.get('song') or {}).get('win') == 'mile' and p.alive() and getattr(p, 'won', 0) != ROUND[0] and (p is a or a in at_close([q for q in allies if q is not p])):
+                            p.won = ROUND[0]  # Song of Winning, for a Mile
+                            p.miles = min(p.m['road'].get('cap', 5), p.miles + 1)
                     if a.side == 'pc' and any(p.alive() and won_song(p) for p in allies):
                         for p in allies:  # Song of Winning
                             p.F = min(10, p.F + 1) if p.alive() and p is not a else p.F
@@ -3407,7 +3445,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     pressed = True
                     continue
             net = scale - (getattr(t, 'm', None) or {}).get('press_curse', 0) + sim.attack_bonus(a) + (1 if m.get('circle') else 0) + (1 if m.get('high1') else 0) + (1 if m.get('soul', {}).get('dive') and a.shown else 0) + m.get('press_boon', 0)
-            r = roll(net) + getattr(a, 'press_hit', 0) + aim + m.get('kick', 0) + getattr(a, 'contempt', 0) + m.get('press_aim', 0) + (hw['eyes'] if hw and hw.get('eyes') and a.hide else 0)
+            r = roll(net) + getattr(a, 'press_hit', 0) + aim + m.get('kick', 0) + getattr(a, 'contempt', 0) + m.get('press_aim', 0) + (1 if a.side == 'pc' and a.walked and not pressed and (m.get('song') or {}).get('beat') == 'walk' else 0) + (hw['eyes'] if hw and hw.get('eyes') and a.hide else 0)
             tm = getattr(t, 'm', None) or {}
             if sim.AUTO:
                 r = 14
@@ -3465,13 +3503,16 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 q.given = False
                 acts -= 1
         fresh = [p for p in mates if getattr(p, 'sung', 0) != ROUND[0]]
-        if acts > 0 and sg and a.miles >= sg.get('cost', 1) and fresh:
+        if acts > 0 and sg and a.miles >= sg.get('cost', 1) and (fresh or sg.get('own_def')) and not (m['road'].get('wind') and not fresh and a.miles >= 2 and a.HP <= a.maxHP * 3 // 4):
             a.miles -= sg.get('cost', 1)  # Marching Song, with Hymn for the Road
             for p in fresh:
                 p.sung = ROUND[0]
-                p.F = min(10, p.F + 1)
+                p.F = min(10, p.F + sg.get('flame', 1))
+                p.hymn = (sg.get('soft', 0), ROUND[0])
                 p.song_def = getattr(p, 'song_def', 0) + sg['hymn']
             a.F = min(10, a.F + sg['own'])
+            a.song_def += sg.get('own_def', 0)
+            a.hymn = (sg.get('own_soft', 0), ROUND[0])
         elif acts > 0 and m['road'].get('wind') and a.miles >= m['road']['wind'] and a.HP + getattr(a, 'vig', 0) <= a.maxHP * 3 // 4:
             a.miles -= m['road']['wind']  # Second Wind
             a.vig = min(a.maxHP // 4, getattr(a, 'vig', 0) + 2 * a.T)
