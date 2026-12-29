@@ -126,6 +126,18 @@ const srv = http.createServer((q, s) => {
     });
     A.deepEqual(got, ['Open Wound,Roar', '1', 'Open Wound', 'd:Roar,d:Open Wound', 0]); await c.close();
   }
+  // Sworn Ground took Oath of Service's place, and the character from before a level-up has it too
+  {
+    const c = await b.newContext({ viewport: { width: 1440, height: 900 } }), p = await c.newPage();
+    p.on('pageerror', e => errs.push('ground: ' + e.stack)); await p.goto(U + '/rules/creator/'); await p.waitForFunction(() => window.KSBDCreator);
+    const got = await p.evaluate(() => {
+      const K = KSBDCreator, B = Object.assign(K.blank(), { name: 'Old Wall', tier: 4, xpEarned: 40, path: 'Iron', discipline: 'Wall of Throne', mastery: 'Oath of Service' });
+      B.abilities = { 'Oath of Service': { talents: [1] }, Judgment: { talents: [0] } };
+      K.use(K.fromSaved(B)); K.S.adv = Object.assign({}, K.S.adv, { base: { abilities: { 'Oath of Service': { talents: [0] } } } }); K.normalize();
+      return [Object.keys(K.S.abilities).sort().join(), K.S.abilities['Sworn Ground'].talents.join(), K.S.mastery, Object.keys(K.S.adv.base.abilities).join(), K.S.lost.length];
+    });
+    A.deepEqual(got, ['Judgment,Sworn Ground', '1', 'Sworn Ground', 'Sworn Ground', 0]); await c.close();
+  }
   // a Hunter from when the Shadow School was their clan: the Form stays free, Hamstring has a new name
   {
     const c = await b.newContext({ viewport: { width: 1440, height: 900 } }), p = await c.newPage();
