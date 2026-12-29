@@ -3241,8 +3241,7 @@ One Sword Law fighter with three fighters of other styles: how many more fights 
 
 `python3 tools/combat-sim/sword_law.py` runs the table. It lets anyone Declare, which the older style tables don't, so compare it only with itself.
 
-## Pattram, by the breath
-{ #pattram-breaths }
+## Pattram, by the breath { #pattram-breaths }
 
 [Pattram Sword Hand](styles.md#pattram-sword-hand) was winded from round 4, whatever you'd done until then. Now each Strike costs a breath, and you have as many as your Might. Nearly every node changed with it, so that the tree is about killing before you run out.
 
@@ -3267,6 +3266,28 @@ One Pattram fighter with three fighters of other styles: how many more fights in
 `python3 tools/combat-sim/pattram.py` runs the branches. It lets anyone Declare, which the older style tables don't, so compare it only with itself. The sample Belligerent Knight in the full fight test (`table.py`) still plays the old tree, so the difficulty numbers are untouched.
 
 **Blunt.** The same change added the [Blunt](equipment.md#attack-tags) tag for blows with no edge. It only takes the damage of blade passives off palms, headbutts, holds and points, which no build in these tables was using.
+
+## Pankrash, tidied up
+
+[Pankrash Circle Fighting](styles.md#pankrash-circle-fighting) got rules of its own: the enemy's strength is your weapon, you stand still, you read them and then bet, you make them come to you, it has bad days, and it looks like nothing. Eight nodes broke one of them and were changed: *Vagrant in a Barrel*, *Dedicated to Foolishness*, *Holy Fool*, *Two Masters*, *False Opening*, *Borrowed Strength*, *Ringside Crowd* and *Nothing Is Too Big*.
+
+One Pankrash fighter with three fighters of other styles: how many more fights in 100 the party wins than with a fighter who has no style. Before / after, 6,000 fights a cell, three kinds of fight averaged. Differences of 1 point are mostly luck.
+
+| Tier | The Axis | The Orbit | The Hold |
+| --- | --- | --- | --- |
+| I | 9 / 9 | 9 / 9 | 7 / 7 |
+| II | 15 / 14 | 12 / 12 | 9 / 8 |
+| III | 14 / 15 | 11 / 11 | 10 / 9 |
+| IV | 16 / 15 | 13 / 14 | 8 / 8 |
+| V | 10 / 10 | 9 / 10 | 7 / 8 |
+
+- **It's as strong as it was.** The changes are about where the strength comes from.
+- **Archers are still its bad day.** Against nothing but archers it adds 2 or 3 points at most, before and after.
+- **The Hold is the weakest branch from Tier II on.** Several other keystones were tried, and none moved it.
+- ***False Opening* is on the Press for a reason.** As something added to *Come and Try* it lost 2 or 3 points, because the gambit costs Flame and an action the fighter needs for the next Turn.
+- **Not played by the script:** throws, hazards, Halo from a crowd, allies' Strikes turned, *Arrows Too*, *Empty the Hand* and the capstone.
+
+`python3 tools/combat-sim/pankrash.py` runs the table. Like Sword Law's, it lets anyone Declare, so don't compare it with the older style tables.
 
 ## Still to test
 

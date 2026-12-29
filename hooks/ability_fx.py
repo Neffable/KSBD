@@ -1091,7 +1091,6 @@ LINKS = [
     (r"You can't be knocked Prone while you hold a sword", P("immune", st=["Prone"], tag="Bladed")),
     (r"\+1 to clashes of wills? against devils and anything of black flame", P("clash", n=1, **iff("devil"))),
     # Pankrash Circle Fighting (the Turn and Stillness are written out in play.js)
-    (r"On a natural 1, Dedicated to Foolishness gives 3 Flame instead of 1", tag("holyFool")),
     (r"Your One-Point Blow against a foe you hold gets \+1 boon", rider("One-Point Blow", boons=1, **iff("tHeld"))),
     # Ki Rata
     (r"your Unarmed Strikes deal extra damage equal to your Tier \+ 2 to a foe you've hit with a Press this turn",
@@ -1298,7 +1297,7 @@ CODED = {
     # Pankrash Circle Fighting
     "Lam Tavern Stance", "Planted Feet", "Round and Back", "Heavier Than It Looks", "Take Root", "Behind the Stone", "The Unmoved", "Into the Next One",
     "Empty the Hand", "Borrowed Strength", "Arrows Too", "Meant for Them", "Everything Comes Round", "Bigger They Are", "Over the Hip", "Caught Mid-Swing",
-    "Shield of Meat", "Nothing Is Too Big", "The Beetle and the Lion",
+    "Shield of Meat", "Nothing Is Too Big", "Vagrant in a Barrel", "Holy Fool", "Two Masters", "False Opening", "The Beetle and the Lion",
     # Diamond Soul
     "The Worldstone Whole",
     # Head of John
