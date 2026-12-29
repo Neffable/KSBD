@@ -83,15 +83,17 @@ Every attack also carries **attack tags** that say what it's made with. They're 
 | **Thrown** | A Thrown weapon when you throw it, and anything a style lets you throw |
 | **Smashing** | A weapon with the Smashing tag |
 | **Gun** | A weapon with the Gun tag |
+| **Blunt** | An Unarmed blow with no edge, such as an open palm, a headbutt, a hold or a fingertip on a nerve. It's never Bladed, whatever makes your other Unarmed attacks Bladed |
 
 - An attack can carry more than one: devil claws are Bladed and Unarmed.
 - Foes have them too: every stat block has an **Attacks** line (see [Foes and encounters](foes.md#building-a-foe)).
 - Some style abilities add a tag. Pattram Sword Hand's Form and Sword Law's *The Hand Becomes the Sword* make your Unarmed attacks Bladed too, so a fist fighter can use sword passives.
+- A Blunt attack is always Unarmed as well, so fist passives work for it. Ordinary punches, kicks and claws aren't Blunt. An ability with a <span class="kx-need">Blunt</span> box is always done with your body, even if you're holding a weapon. Blunt isn't Smashing, which is a weapon tag.
 - A staff, a club or a whip carries no kind tag unless it has the Smashing tag. That's fine: it just doesn't pick up blade or fist passives.
 
 ??? note "Design note"
 
-    There are only six attack tags, and four of them already existed as weapon tags or style needs, so nobody has to learn a new list.
+    There are only seven attack tags, and four of them already existed as weapon tags or style needs, so nobody has to learn a new list. Blunt came last. Pattram Sword Hand turns every Unarmed attack into a blade, and Ethan didn't want that to reach blows that can't have an edge, like a palm of air or a headbutt.
 
 ??? note "Design note"
 
