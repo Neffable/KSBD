@@ -177,7 +177,7 @@ window.KSBDWheel = (function () {
     var from = o.tipped && !o.still && performance.now() - o.tipped < OPEN ? o.tipped : null, last = 0, sharp = 1, slow = 0, seen = 0, size = "";
     if (!art && !cx) return null;
     function frame(now) {
-      var w = cv.clientWidth, h = cv.clientHeight, k = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(1.7e6 / Math.max(1, w * h))) * sharp, p, to, wide;
+      var w = cv.clientWidth, h = cv.clientHeight, k = Math.min(window.devicePixelRatio || 1, art ? 2 : 1.5, Math.sqrt((art ? 4.2e6 : 1.7e6) / Math.max(1, w * h))) * sharp, p, to, wide;
       if (!w || !h) return;
       if (cv.width !== Math.round(w * k) || cv.height !== Math.round(h * k)) { cv.width = Math.round(w * k); cv.height = Math.round(h * k); }
       if (cx) { cx.setTransform(k, 0, 0, k, 0, 0); cx.clearRect(0, 0, w, h); }
@@ -198,7 +198,7 @@ window.KSBDWheel = (function () {
       requestAnimationFrame(step);
       if (now - last < 30) return; // about 30 frames a second is plenty
       // a device that can't keep up gets a coarser picture, then a still one
-      if (last && now - last < 1000) { slow += now - last; if (++seen === 30) { if (slow / seen > 62) { if (sharp > 0.5) sharp -= 0.25; else if (from === null && !o.side) o.still = true; } slow = seen = 0; } }
+      if (last && now - last < 1000) { slow += now - last; if (++seen === 30) { if (slow / seen > 52) { if (sharp > 0.4) sharp *= 0.75; else if (from === null && !o.side) o.still = true; } slow = seen = 0; } }
       last = now; frame(now);
     }
     frame(performance.now()); // at once: the menu is redrawn whole at each press, and mustn't blink
