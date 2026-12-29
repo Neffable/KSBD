@@ -810,7 +810,7 @@
       .replace("While you're bloodied, your Strikes get +Tier damage and you have +Tier Armor.", "While you're bloodied, your Strikes deal extra damage equal to twice your Tier, and you have extra Armor equal to half your Tier, rounded up.")
       .replace("After that attack, Guilty foes deal less damage to you, equal to half your Tier, rounded up.", "After that attack, Guilty foes deal less damage to you, equal to your Tier.")
       .replace("when your Strike hits a foe or you push one, every other foe", "when you push a foe, every other foe")
-      .replace(/\+2 damage on your Strikes, but you take \+1 damage from every hit\.( \+3 damage instead\.)?|^\+2 damage on your Strikes\.$|You count as bloodied\. Anything that happens when you become bloodied still waits until you drop to half HP\./, "You count as bloodied for your own abilities. Anything that happens when you become bloodied still waits until you drop to half HP.") // Battle Trance
+      .replace(/\+2 damage on your Strikes, but you take \+1 damage from every hit\.( \+3 damage instead\.)?|^\+2 damage on your Strikes\.$|You count as bloodied(?: for your own abilities)?\. Anything that happens when you become bloodied still waits until you drop to half HP\./, "At Halo 4 or higher, you count as bloodied for your own abilities. Anything that happens when you become bloodied still waits until you drop to half HP.") // Battle Trance
       .replace(" The hit still counts for Fed by Wounds, even if you reduce it to nothing.", "")
       .replace(/Strike any foe in sight, ignoring (Guard and )?Armor\.( If it defeats them, every foe of a lower Tier is Dazed\.)?/, "Strike a foe at Close for extra damage equal to the HP you've lost, up to three times your Tier. If it hits, the foe is Bleeding.") // Heaven-Reaching Blow, now Paid in Blood
       // Bloody Charge, both older versions
@@ -1942,6 +1942,9 @@
   function actName(u, a) { return a.id === "Signature" ? u.sig : (a.label || a.id).replace(/ \([^)]*\)$/, ""); }
 
   // ------------------------------------------------------------ numbers
+  // the Halo a Discipline's Halo active turns on at: 3, unless its text names another level
+  function haloAt(text) { var m = /At Halo (\d+) or higher/.exec(text || ""); return m ? +m[1] : 3; }
+  function haloOn(u) { return u.disc === "Belligerent Knight" ? 4 : 3; }
   function haloLit(u, n) { return u.side === "pc" && u.halo >= n; }
   // Recite the Law, Talent A: more damage to the Guilty for the rest of the fight
   function lawDmg(a, t) { return a.lawUp && t.guilty ? Math.ceil(a.T / 2) : 0; }
@@ -2780,8 +2783,8 @@
   function finishing(u, t) { return u.has && u.has["Finishing Blow"] && t && (bloodied(t) || t.kind === "mob" && t.bodies <= Math.ceil(t.startBodies / 2)) ? 2 : 0; }
   // Fed by Wounds, the Belligerent Knight's: twice their Tier more damage while bloodied, and half their Tier in Armor (armorOf)
   function fedByWounds(u) { return u.has && u.has["Fed by Wounds"] && countsBloodied(u) ? 2 * u.T : 0; }
-  // Battle Trance, the Belligerent Knight's Halo active: they count as bloodied
-  function battleTrance(u) { return u.disc === "Belligerent Knight" && haloLit(u, 3); }
+  // Battle Trance, the Belligerent Knight's Halo active: from Halo 4 they count as bloodied
+  function battleTrance(u) { return u.disc === "Belligerent Knight" && haloLit(u, haloOn(u)); }
   function pathFlame(t, a, what) {
     var p = PATH_FLAME[t.path];
     if (!p || p[0] !== what || t.crew || !alive(t) || a.side === t.side || t.roundFlags.pathFlame) return;
@@ -14036,7 +14039,7 @@
       '<div class="kp-r kp-r-hp" title="Hit points. At 0 you go down. Vigor soaks damage first."><b>HP</b><span class="kp-bar"><span style="width:' + hpPct + '%"></span></span>' + Math.max(0, u.HP) + "/" + u.maxHP + (u.vig ? ' <span class="kp-vig">+' + u.vig + " vigor</span>" : "") + (u.beast ? ' <span class="kp-vig">+' + u.hide + " Hide</span>" : "") + (countsBloodied(u) ? ' <span class="kp-bad"' + (bloodied(u) ? "" : ' title="Battle Trance: you count as bloodied while your Halo is active"') + '>bloodied</span>' : "") + "</div>" +
       toughRow(u) +
       '<div class="kp-r" title="Flame: gained by Pressing, wagered on Strikes, spent on gambits. Over 10 turns into Halo."><b>🔥 Flame</b>' + pips(u.F, 10, "kp-pipf") + " " + u.F + "</div>" +
-      '<div class="kp-r" title="Halo: rises as you fight. Halo 3 and 6 light up powers; 6 readies your Signature."><b>✦ Halo</b>' + pips(u.halo, 10, "kp-piph") + " " + u.halo + (u.halo >= 6 && u.sig && sigRuns(u) && !u.sigDrop ? " · Signature ready" : u.halo >= 3 ? " · Halo 3 powers lit" : "") + "</div>" +
+      '<div class="kp-r" title="Halo: rises as you fight. Halo ' + haloOn(u) + ' and 6 light up powers; 6 readies your Signature."><b>✦ Halo</b>' + pips(u.halo, 10, "kp-piph") + " " + u.halo + (u.halo >= 6 && u.sig && sigRuns(u) && !u.sigDrop ? " · Signature ready" : u.halo >= haloOn(u) ? " · Halo active" : "") + "</div>" +
       clanRow(u) +
       (bowForm(u) ? '<div class="kp-r" title="' + esc(HOLD_TEXT[u.drawN || 0]) + '"><b>Hold</b>' + pips(u.drawN || 0, holdMax(u), "kp-pipa") + " " + (u.drawN || 0) + (theJudged(u).length ? " · for " + theJudged(u).map(function (f) { return esc(f.name); }).join(" and ") : " · no one judged") + "</div>" : "") +
       (u.will !== undefined ? '<div class="kp-r" title="Will die: spend it on spells and Art movement for its value."><b>◆ Will</b>' + u.will + "</div>" : "") +
@@ -14391,7 +14394,7 @@
     if (t.side === "pc") {
       var h = HEROES[t.key];
       if (!h) return '<div class="kp-card"><b>' + esc(t.name) + "</b><p>" + esc(FOES.thugs.moves) + "</p></div>";
-      return '<div class="kp-card"><b>' + esc(t.name) + "</b>, " + esc(h.title) + " (" + esc(h.disc) + ", " + esc(h.path) + " Path)<p>Defense " + defense(t) + ", Guard " + t.guard + ", damage bonus " + signed(t.edge) + ", Armor " + armorOf(t) + ". " + esc(h.gear) + "</p><p>Halo 3+: " + esc(h.halo3) + " Halo 6: " + esc(h.sig) + ": " + esc(SIGTEXT[h.sig]) + "</p></div>";
+      return '<div class="kp-card"><b>' + esc(t.name) + "</b>, " + esc(h.title) + " (" + esc(h.disc) + ", " + esc(h.path) + " Path)<p>Defense " + defense(t) + ", Guard " + t.guard + ", damage bonus " + signed(t.edge) + ", Armor " + armorOf(t) + ". " + esc(h.gear) + "</p><p>Halo " + haloAt(h.halo3) + "+: " + esc(h.halo3) + " Halo 6: " + esc(h.sig) + ": " + esc(SIGTEXT[h.sig]) + "</p></div>";
     }
     if (hid(t)) return '<div class="kp-card"><b>' + esc(t.name) + "</b><p>" + esc(hidLine(t)) + ".</p>" + shownHtml(t) + "</div>";
     return '<div class="kp-card"><b>' + esc(t.name) + "</b> <span class=\"kp-hint\">Tier " + t.T + " " + esc(t.kind) + ", " + esc(t.role) + "</span><p>Defense " + t.Def + ", Guard " + t.guard + ", damage bonus " + signed(t.edge) + ", Armor " + t.armor +
@@ -16028,12 +16031,12 @@
         (h.loadout.length ? "<p><b>Loadout:</b> " + h.loadout.map(function (n) { return esc(n) + needBox(n) + mark(n); }).join(", ") + "</p>" : "") +
         ((pl.watch || []).length ? "<p><b>Interrupts:</b> " + list(pl.watch) + "</p>" : "") +
         ((pl.always || []).concat(pl.opening || [], pl.once || [], pl.bloodied || []).length ? "<p><b>Always on:</b> " + list((pl.always || []).concat(pl.opening || [], pl.once || [], pl.bloodied || [])) + "</p>" : "") +
-        "<p><b>Halo 3:</b> " + esc(h.halo3) + (HALO3RUNS[h.disc] ? "" : ' <small class="kp-why">(not in play mode yet)</small>') + '</p><p><b>Signature (Halo 6):</b> ' + esc(h.sig) + ": " + esc(SIGTEXT[h.sig] || "") + "</p>" +
+        "<p><b>Halo " + haloAt(h.halo3) + ":</b> " + esc(h.halo3) + (HALO3RUNS[h.disc] ? "" : ' <small class="kp-why">(not in play mode yet)</small>') + '</p><p><b>Signature (Halo 6):</b> ' + esc(h.sig) + ": " + esc(SIGTEXT[h.sig] || "") + "</p>" +
         (h.convText ? "<p><b>Convictions:</b> <i>" + esc(h.convText) + "</i>" + (u && u.conv ? ". The Major gives +1 Flame once a round when " + esc(u.convWhen) + " (pick when on the setup screen)" : "") + "</p>" : "") + "</div>";
     } else if (h) {
       out += '<div class="kp-scab"><p><b>Form:</b> ' + esc(h.form) + ". <b>Gear:</b> " + esc(h.gear) + "</p>" +
         "<p><b>Abilities:</b> " + h.abil.map(function (a) { return '<span title="' + esc(TEXT[a] || "") + '">' + esc(a) + "</span>"; }).join(", ") + "</p>" +
-        "<p><b>Halo 3:</b> " + esc(h.halo3) + "</p><p><b>Signature (Halo 6):</b> " + esc(h.sig) + ": " + esc(SIGTEXT[h.sig] || "") + "</p>" +
+        "<p><b>Halo " + haloAt(h.halo3) + ":</b> " + esc(h.halo3) + "</p><p><b>Signature (Halo 6):</b> " + esc(h.sig) + ": " + esc(SIGTEXT[h.sig] || "") + "</p>" +
         (u.conv ? "<p><b>Conviction:</b> <i>" + esc(u.conv) + "</i>: +1 Flame once a round when " + esc(u.convWhen) + ".</p>" : "") + "</div>";
     } else if (dark) {
       out += shownHtml(u);

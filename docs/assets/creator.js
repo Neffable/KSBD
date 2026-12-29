@@ -18,6 +18,8 @@
   var STORE = "ksbd-creator-v1";
   var KINDS = ["Bladed", "Unarmed", "Bow"]; // weapon kinds, the free attack tags (equipment.md#attack-tags)
   var ROMAN = ["", "I", "II", "III", "IV", "V"];
+  // the Halo a Discipline's Halo active turns on at: 3, unless its text names another level
+  function haloAt(d) { var m = /At Halo (\d+) or higher/.exec(d.halo.text); return m ? +m[1] : 3; }
   var TIER_NAMES = ["", "Heroic", "Haloed", "Flame-bodied", "Golden", "Demigod"];
   var SLOT_TYPES = { Active: 1, Gambit: 1 };  // interrupts are an action type everyone has: no slot
   var LOADOUT_MAX = 6;
@@ -1711,7 +1713,7 @@
     var det = '<div class="kc-detail">' + feat(path(S).mechanic, "Path", path(S).mechanicText) + (d.rider ? feat(d.rider.name, "", d.rider.text) : "") +
       feat("Core trait" + (d.core.slot ? " · " + d.core.slot : ""), d.core.name, d.core.text, S.tier >= 2 && d.core.upgrade ? "Rung 2: " + d.core.upgrade : "");
     d.extras.forEach(function (e) { det += feat("Trait", e.name, e.text); });
-    det += feat("Halo 3+" + (d.halo.slot ? " · " + d.halo.slot : ""), d.halo.name, d.halo.text, S.tier >= 3 && d.halo.upgrade ? "Rung 3: " + d.halo.upgrade : "") +
+    det += feat("Halo " + haloAt(d) + "+" + (d.halo.slot ? " · " + d.halo.slot : ""), d.halo.name, d.halo.text, S.tier >= 3 && d.halo.upgrade ? "Rung 3: " + d.halo.upgrade : "") +
       feat("Signature" + (d.signature.slot ? " · " + d.signature.slot : ""), d.signature.name, d.signature.text) + "</div>";
     h += section("Discipline", esc(d.name), cards + det);
     var fa = freeAbilities(), ta = takenAbilities().length;
@@ -2447,9 +2449,9 @@
     // Halo
     var tell = P.halo >= 10 ? "Golden" : P.halo >= 6 ? "Body-flame" : P.halo >= 3 ? "Halo" : P.halo >= 1 ? "Spark" : "Unlit";
     h += '<section class="kc-pcard"><header><h3>Halo</h3><span class="kc-pbig">' + P.halo + '</span><span class="kc-plbl">' + tell + "</span></header><div class=\"kc-ptrack tap\">";
-    for (var hl = 0; hl <= 10; hl++) h += '<button type="button" class="' + (hl <= P.halo && hl ? "on" : "") + (hl === 3 || hl === 6 || hl === 10 ? " mark" : "") + '"' + attrs("p", "halo:" + hl) + ">" + hl + "</button>";
+    for (var hl = 0; hl <= 10; hl++) h += '<button type="button" class="' + (hl <= P.halo && hl ? "on" : "") + (hl === haloAt(d) || hl === 6 || hl === 10 ? " mark" : "") + '"' + attrs("p", "halo:" + hl) + ">" + hl + "</button>";
     h += "</div>";
-    if (P.halo >= 3) h += feat("Halo 3+" + (d.halo.slot ? " · " + d.halo.slot : ""), d.halo.name, d.halo.text, S.tier >= 3 && d.halo.upgrade ? "Rung 3: " + d.halo.upgrade : "");
+    if (P.halo >= haloAt(d)) h += feat("Halo " + haloAt(d) + "+" + (d.halo.slot ? " · " + d.halo.slot : ""), d.halo.name, d.halo.text, S.tier >= 3 && d.halo.upgrade ? "Rung 3: " + d.halo.upgrade : "");
     if (P.halo >= 6) h += feat("Signature" + (d.signature.slot ? " · " + d.signature.slot : ""), d.signature.name, d.signature.text) + '<div class="kc-prow">' + pb("signature", "Use Signature (Halo to " + (P.halo >= 10 ? 5 : 0) + ")", "primary") + "</div>";
     else h += '<p class="kc-hint">At 6: ' + esc(d.signature.name) + ", plus your capstone and Tier IV once-a-fight actives. Halo 6+ also means no stealth.</p>";
     h += "</section>";
@@ -2563,7 +2565,7 @@
     rungs.forEach(function (r, i) {
       h += '<div class="rung"><span class="box' + (S.tier > i ? " x" : "") + '"></span><b>' + r[0] + "</b> " + r[1] + " " + L(S.tier > i ? r[2] : "") + "</div>";
     });
-    h += "</div>" + F(6, d.halo.name, "Halo active effect (3+)") + "</div></div>";
+    h += "</div>" + F(6, d.halo.name, "Halo active effect (" + haloAt(d) + "+)") + "</div></div>";
     h += '<h4>Discipline abilities <span class="hint">' + freeAbilities() + " free at Tier " + ROMAN[S.tier] + ", more for 3 XP each · talents " + TALENT_COST + " XP each</span></h4>";
     h += '<div class="abil"><div class="ah">Ability</div><div class="ah">Talents</div><div class="ah">Notes</div>';
     var tk = takenAbilities();
@@ -2625,7 +2627,7 @@
     if (d.rider) h += card(d.rider.name, "", d.rider.text);
     h += card(d.core.name, "Core trait", d.core.text + (S.tier >= 2 && d.core.upgrade ? " Rung 2: " + d.core.upgrade : ""), d.core.slot);
     d.extras.forEach(function (e) { h += card(e.name, "", e.text); });
-    h += card(d.halo.name, "Halo active 3+", d.halo.text + (S.tier >= 3 && d.halo.upgrade ? " Rung 3: " + d.halo.upgrade : ""), d.halo.slot);
+    h += card(d.halo.name, "Halo active " + haloAt(d) + "+", d.halo.text + (S.tier >= 3 && d.halo.upgrade ? " Rung 3: " + d.halo.upgrade : ""), d.halo.slot);
     h += card(d.signature.name, "Signature", d.signature.text, d.signature.slot);
     tk.forEach(function (a) {
       var m = S.abilities[a.name];

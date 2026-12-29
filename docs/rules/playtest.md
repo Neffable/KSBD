@@ -2980,6 +2980,24 @@ The Wall of Throne should be the hardest to bring down, the Belligerent Knight s
 
 `TUNE=fed_dmg=1,fed_armor=True,tenets_cut=half,judgment=tier,staff_hurt=T,jugg_shake_strike=True` goes back.
 
+## Battle Trance starts at Halo 4
+
+The Belligerent Knight's *Battle Trance* counts them as bloodied before they have lost much HP, and [their role](#each-iron-discipline-gets-its-role) made being bloodied worth more. It now starts at Halo 4, not 3 (December 2026). Everything the Knight gains still hangs on being bloodied, so there is only one thing to track.
+
+`level.py` fights, 10,240 for each number, no trees:
+
+| *Battle Trance* starts at | Party | Alone |
+| --- | --- | --- |
+| Halo 3 (before) | 75.2 | 81.1 |
+| **Halo 4 (now)** | **74.5** | **79.6** |
+| Halo 5 | 74.1 | 77.9 |
+| Halo 6 | 73.9 | 77.1 |
+| Never | 72.5 | 74.9 |
+
+The level a Halo active starts at is a way to tune any Discipline without changing what it does. The others still start at Halo 3.
+
+`TUNE=trance_halo=3` goes back.
+
 ## Still to test
 
 - Iron's Armor of 1 instead of 2: the win rates, and the gaps between Paths and between Iron's four Disciplines.

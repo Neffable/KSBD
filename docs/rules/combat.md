@@ -252,7 +252,7 @@ Halo is a 0–10 track for how brightly your atum is burning. Elites and Legends
 | --- | --- | --- |
 | 0 | Unlit | — |
 | 1–2 | Spark: eyes or brand glow | Origin passive only |
-| 3–5 | Halo: a ring or aura of light | Your **Discipline's active effect** turns on |
+| 3–5 | Halo: a ring or aura of light | Your **Discipline's active effect** turns on at 3, or at the level it names |
 | 6–9 | Body-flame: smokeless fire over the body | Active effect improves; you can't use stealth, unless your active effect gives you Concealment. Lower-Tier enemies are **shaken**: the first attack each of them makes against you each round takes a curse. This works both ways: an elite or Legend at Halo 6+ shakes lower-Tier characters. You may use your **Signature**, which drops Halo to 0 once it's finished, and your **big powers**: capstones and Tier IV actives that work once a fight or once a story (these don't lower Halo). |
 | 10 | Golden or iconic | As 6–9, but a Signature used at Halo 10 drops Halo only to 5. |
 

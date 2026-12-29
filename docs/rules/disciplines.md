@@ -18,7 +18,7 @@ The big numbers under a Path are what it starts you with. Attributes, Tier and g
 Every Discipline has the same parts, and the label on each part says when it works:
 
 - **Always on** or **From the start**: its **core trait**, and any smaller traits. *Always on* works by itself. *From the start* is something you have, choose or use.
-- **While Halo is active**: its **Halo active effect**, which turns on at Halo 3.
+- **While Halo is active**: its **Halo active effect**, which turns on at Halo 3 unless it names its own level.
 - **Signature**: its biggest move, which you can use at Halo 6. The [turn slot](combat.md#turn-slots) it spends comes after the word.
 - **Will rider** (Art only): how the Discipline changes the Will die.
 
@@ -31,6 +31,8 @@ Below those is a card for each ability you can choose (eight for most). The card
     In Iron, Edge and Breath the Path mechanic is the same for all four Disciplines (December 2026, see [Characters](characters.md)). Anything that used to change it for one Discipline is gone, or is now one of that Discipline's own traits. Art still has a rider for each Discipline.
 
     Every Discipline is for the character who has it, and none of them is a support class (December 2026). Each core trait, Halo active, Signature, ability and mastery has to help its owner more than any one ally, and still work with no ally there. At most one talent on an ability shares it. Support comes from [martial trees](styles.md) and the [Words of the Art](art.md), which anyone can learn.
+
+    A Halo active can name its own level, higher than 3, when it is worth more than the others (December 2026). *Battle Trance* is the first.
 
     Flame is easiest to track when it only moves for something you chose to do. So a talent never adds a Flame gain to an ability that has none in its main text (December 2026). Some of those abilities now cost 1 Flame instead, and the talent makes them free.
 
@@ -66,7 +68,7 @@ Below those is a card for each ability you can choose (eight for most). The card
 A front-line brawler who grows stronger as they bleed.
 
 - **Core trait, *Fed by Wounds***: While you're bloodied, your Strikes deal extra damage equal to twice your Tier, and you have extra Armor equal to half your Tier, rounded up.
-- **Halo active, *Battle Trance***: You count as bloodied for your own abilities. Anything that happens when you become bloodied still waits until you drop to half HP.
+- **Halo active, *Battle Trance***: At Halo 4 or higher, you count as bloodied for your own abilities. Anything that happens when you become bloodied still waits until you drop to half HP.
 - **Signature, *Paid in Blood*** · Strike: Strike a foe at Close for extra damage equal to the HP you've lost, up to three times your Tier. If it hits, the foe is [Bleeding](combat.md#bleeding).
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |

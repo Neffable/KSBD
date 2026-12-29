@@ -327,7 +327,7 @@ def reference():
         ("Cover", "From Short or further: light +1 Defense, heavy +2, full can't be attacked"),
         ("High ground", "+1 boon against foes below you")])}</div>
 <div class="panel">{h("Halo", "+1 for each action you spend Flame on")}{table([
-        ("1 to 2", "Your Origin's Halo effect"), ("3 to 5", "Your Discipline's Halo effect too"),
+        ("1 to 2", "Your Origin's Halo effect"), ("3 to 5", "Your Discipline's too, or later if it says"),
         ("6 to 9", "Your Signature (Halo then drops to 0), capstones and Tier IV once-a-fight powers. The first attack each lower-Tier foe makes on you each round takes a curse. No stealth"),
         ("10", "A Signature drops you to 5, not 0")])}</div>
 </div></div>
