@@ -274,7 +274,7 @@ TRIG_WHAT = {"heap", "contempt", "flame", "halo", "haloTo", "vig", "hp", "drain"
              "wise", "points", "readFoe", "sheathe", "doom", "def", "freeRush", "store", "perch", "bell", "orbit", "unhide", "sate", "starve", "calm", "bargain", "song", "drift", "hide", "bite", "hurtNear", "poem", "passVertigo"}
 GIVE = {"nextBoon", "vig", "def", "flame", "hp", "act", "clear", "rescue", "halo", "clearSt", "press", "strike", "swap", "conceal", "half", "armor", "zero", "fetch", "skin"}
 SELF = {"act", "clear", "steady", "ward", "onestone", "flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt", "gate", "sheathe", "stepCut", "bloom",
-        "plant", "beg", "calm", "contempt", "undying", "cursed", "vanish", "sink", "feed", "mount", "remount", "hide", "burn", "nextHit", "nextDmg", "strikeBoon", "wound"}
+        "plant", "beg", "calm", "contempt", "undying", "cursed", "vanish", "sink", "feed", "mount", "snatch", "hide", "burn", "nextHit", "nextDmg", "strikeBoon", "wound"}
 ATK_OK = {"weight", "fist", "flat", "halo6", "take", "kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boons", "hit", "pierce", "ignGuard", "ignScale", "ignCover",
           "reach", "push", "mult", "wagerMult", "adv", "noClash", "auto", "steal", "st", "edgeFrom", "declared", "guardDrop", "turnDmg",
           "after", "area", "half", "mainFull", "sunder", "hatred", "drain", "gain", "noInt", "move", "slay",
@@ -290,7 +290,7 @@ ATK_OK = {"weight", "fist", "flat", "halo6", "take", "kind", "tp", "n", "close",
           "hitFlame", "dry2", "disarm", "allyVig", "dmgWill", "goBack", "sunderAll",
           # styles
           "asTier1", "asDrawn", "hitMove", "proneDmg", "knives", "crashHaz", "unleash", "like", "drink", "sip", "deep", "water", "lit", "pullIn",
-          "sleep", "eachFoe", "stopHeart", "noHeal", "vert", "vertClear", "ram",
+          "sleep", "eachFoe", "stopHeart", "noHeal", "vert", "vertClear", "ram", "ramTwo",
           "sprintIn", "farBoon",  # Lunge
           "chargeIn", "bleed",  # Bloody Charge
           "anyDir",  # Drive the Prey
@@ -313,7 +313,7 @@ COND_OK = {"declared", "tMocked", "bloodied", "tBloodied", "higher", "lower", "m
            "sorcery", "bands", "dropped", "aTag", "pressedNow", "onFeature", "usedInt", "fallen", "tier", "lesson", "own", "did",
            "resonant", "has", "hasBad", "overext", "clasher", "lost", "noKit", "fact", "used", "usedNow", "isStrike", "notAttacked", "gnext", "hitMe",
            "word", "stepped", "armored", "tQuarry", "tPet", "petStrike", "tOwes", "@me", "atPost", "tTaught", "round", "always", "movedNow", "tStruck<2", "bleeding",
-           "mySt", "tWise", "tRead", "aFirst", "tAtkAlly", "voice", "walls", "fromHigh", "noAtkLast", "hurt", "knows", "mateClose", "staff", "iron", "blade", "vert", "spun", "aimed", "speed", "rode2", "mounted",
+           "mySt", "tWise", "tRead", "aFirst", "tAtkAlly", "voice", "walls", "fromHigh", "noAtkLast", "hurt", "knows", "mateClose", "staff", "iron", "blade", "vert", "spun", "aimed", "speed", "rode2", "ride", "slip", "mounted",
            "hunt", "huntFar", "huntGuilty", "takeable", "adrift", "crash", "drift", "beast", "claws", "winded", "hitBlood", "hideLow", "hideUp", "tBitten", "savage", "focused", "breath", "tSundered",
            "shown", "burnt", "isPress", "moreFlame", "depth", "lit", "fuel", "noFuel", "threw", "clarity", "eye",
            "fresh", "mateAt", "tFlame", "clan", "foeNew", "packOn"}  # The Shadow Arts: a trick nobody here has seen, a foe your partner is on too

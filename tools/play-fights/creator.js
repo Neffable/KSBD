@@ -97,6 +97,10 @@ const srv = http.createServer((q, s) => {
   ['Shame', 'Is That All?', 'Not Worthy After All'].forEach(n => A(old.play.abil.includes(n), n + ' reaches play mode'));
   old = await oldSave({ [LK]: ['root', 'Hands in Sleeves', 'Sweep'] }, LK);
   A.deepEqual(old.nodes[LK], ['root', 'Hands in Sleeves']); // its XP comes back
+  // Rider of the Endless Path tidied up the same day: two nodes became others, and one is part of No Fare, No Toll now
+  const RI = 'Rider of the Endless Path';
+  old = await oldSave({ [RI]: ['root', 'Between You and the Blade', 'Feed and Oil', 'Patch It Up', 'Stubborn Thing', 'Get Up, Old Friend', 'No Fare, No Toll', 'Every Gate Is Open', 'Couched Blow', 'Ram', 'Off Their Feet'] }, RI, ['t:' + RI + ':Get Up, Old Friend', 't:' + RI + ':Ram']);
+  A.deepEqual(old.nodes[RI], ['root', 'Between You and the Blade', 'Feed and Oil', 'Patch It Up', 'It Has a Temper', 'Not Without a Fight', 'No Fare, No Toll', 'Couched Blow', 'Ram', 'Into Each Other']); A.deepEqual(old.loadout, ['t:' + RI + ':Ram']);
   // abilities the rules have dropped: another takes each one's place at no cost, with the free talent it had
   {
     const c = await b.newContext({ viewport: { width: 1440, height: 900 } }), p = await c.newPage();

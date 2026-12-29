@@ -452,7 +452,7 @@ Four of the build together:
 
 ## The rider and the mount
 
-[Rider of the Endless Path](styles.md#rider-of-the-endless-path) is new, and so are the [rules for mounts](combat.md#mounts). The script plays three characters: the *lancer*, who rides a beast and hits hard, the *keeper*, whose machine takes blows for them, and the *courier*, who rides a shade and helps the others. 2,000 fights a cell.
+[Rider of the Endless Path](styles.md#rider-of-the-endless-path) is new, and so are the [rules for mounts](combat.md#mounts). These numbers are from before the tree was [tidied up](#rider-of-the-endless-path-tidied-up). The script plays three characters: the *lancer*, who rides a beast and hits hard, the *keeper*, whose machine takes blows for them, and the *courier*, who rides a shade and helps the others. 2,000 fights a cell.
 
 One of the build in a bare party, which is closer to a real one:
 
@@ -3566,6 +3566,39 @@ One Leisure Kicks fighter with three fighters of other styles: how many more fig
 - **Not played by the script:** pushes, bands, Prone, Halo, *Flicker Kick*, *Out of Nowhere* and the capstone.
 
 `python3 tools/combat-sim/leisure.py` runs the table. It lets anyone Declare, so don't compare it with the older style tables. `builds.py proud`, further up this page, still plays the tree as it was before.
+
+## Rider of the Endless Path, tidied up
+
+[Rider of the Endless Path](styles.md#rider-of-the-endless-path) got one idea to follow: *one fighter with two bodies, and the road is your run-up*. Twelve things changed. The Form, Speed, the bond and the capstone didn't.
+
+How many fights in 100 the party wins with one Rider and three fighters of other styles. Before / after, 12,000 fights a cell, three kinds of fight averaged. The Charge rides a beast here, The Bond a machine and The Endless Road a shade. Differences of 1 point are mostly luck.
+
+| Tier | The Charge | The Bond | The Endless Road | No style | Sword Law |
+| --- | --- | --- | --- | --- | --- |
+| I | 56 / 63 | 60 / 59 | 56 / 57 | 51 | 65 |
+| II | 64 / 69 | 67 / 67 | 67 / 69 | 59 | 72 |
+| III | 62 / 68 | 62 / 65 | 63 / 66 | 55 | 72 |
+| IV | 62 / 70 | 64 / 66 | 68 / 70 | 56 | 71 |
+| V | 82 / 87 | 83 / 86 | 88 / 90 | 78 | 91 |
+
+One Rider alone, 12,000 fights a cell, four kinds of fight averaged:
+
+| Tier | The Charge | The Bond | The Endless Road | No style | Sword Law |
+| --- | --- | --- | --- | --- | --- |
+| I | 62 / 72 | 69 / 69 | 61 / 61 | 50 | 77 |
+| II | 62 / 73 | 67 / 67 | 62 / 67 | 48 | 74 |
+| III | 51 / 65 | 50 / 58 | 45 / 53 | 34 | 66 |
+| IV | 38 / 62 | 41 / 49 | 46 / 46 | 26 | 53 |
+| V | 27 / 53 | 30 / 44 | 43 / 54 | 16 | 61 |
+
+- **The Charge was the weakest branch in long fights.** *Couched Blow* now counts every Speed, and the mount joins in with *Hooves, Wheels and Smoke*. Those two make most of the difference.
+- **What you ride matters.** Three nodes do something different for a machine, a beast and a shade. In the new tree the kinds stay close in a party: 66, 68 and 64 wins in 100 at Tier III, and 88, 88 and 87 at Tier V. The beast leads a little alone.
+- **The beast's bite works again.** It counted every attack, and since a Press always hits, it almost never bit. It now looks at your Strike or gambit.
+- **Two rescues for the mount are gone.** *Get Up, Old Friend* and *Stubborn Thing* measured the same as nothing.
+- ***Ram* and *Lance Through Plate* measure about zero.** They're there for the foe by a wall and the foe in heavy armour.
+- **Not played by the script:** distances, walls, Prone, attacks on the mount, *Shot from the Saddle*, *Crack in the World* and the capstone. It assumes that a rammed foe crashes 7 times in 10.
+
+`python3 tools/combat-sim/rider.py` runs the first table, and `rider.py 3000 alone` the second. `builds.py riders`, further up this page, still plays the tree as it was before.
 
 ## Still to test
 
