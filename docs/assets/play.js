@@ -810,6 +810,7 @@
       .replace("While you're bloodied, your Strikes get +Tier damage and you have +Tier Armor.", "While you're bloodied, your Strikes deal extra damage equal to twice your Tier, and you have extra Armor equal to half your Tier, rounded up.")
       .replace("After that attack, Guilty foes deal less damage to you, equal to half your Tier, rounded up.", "After that attack, Guilty foes deal less damage to you, equal to your Tier.")
       .replace("when your Strike hits a foe or you push one, every other foe", "when you push a foe, every other foe")
+      .replace(/(when you push a foe, every other foe at Close to it takes half your Tier in damage, rounded up\.)(?! If there are none)/, "$1 If there are none, the pushed foe takes it instead.") // Earthshaker
       .replace(/\+2 damage on your Strikes, but you take \+1 damage from every hit\.( \+3 damage instead\.)?|^\+2 damage on your Strikes\.$|You count as bloodied(?: for your own abilities)?\. Anything that happens when you become bloodied still waits until you drop to half HP\./, "At Halo 4 or higher, you count as bloodied for your own abilities. Anything that happens when you become bloodied still waits until you drop to half HP.") // Battle Trance
       .replace(" The hit still counts for Fed by Wounds, even if you reduce it to nothing.", "")
       .replace(/Strike any foe in sight, ignoring (Guard and )?Armor\.( If it defeats them, every foe of a lower Tier is Dazed\.)?/, "Strike a foe at Close for extra damage equal to the HP you've lost, up to three times your Tier. If it hits, the foe is Bleeding.") // Heaven-Reaching Blow, now Paid in Blood
@@ -9562,10 +9563,11 @@
   }
 
   // ---- the Juggernaut. Unstoppable: the Rush goes two bands and can push the foe, and dropping one gives vigor (in defeat). Earthshaker: once a turn, a
-  // push hurts every other foe at Close to the one pushed. Trample: whoever the Rush runs into.
+  // push hurts every other foe at Close to the one pushed, or that one if it's alone. Trample: whoever the Rush runs into.
   function quake(a, t) {
     if (!a.has || !a.has.Unstoppable || !alive(a) || !haloLit(a, 3) || t.side === a.side || a.quakeOn === G.turnNo) return;
     var near = sideOf(t.side).filter(function (f) { return f !== t && alive(f) && !f.down && band(f, t) === 0; });
+    if (!near.length && alive(t)) near = [t];
     if (!near.length) return;
     var n = Math.ceil(a.T / 2);
     a.quakeOn = G.turnNo;

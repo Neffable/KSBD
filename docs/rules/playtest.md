@@ -2998,6 +2998,19 @@ The level a Halo active starts at is a way to tune any Discipline without changi
 
 `TUNE=trance_halo=3` goes back.
 
+## Earthshaker works on a lone foe
+
+Alone, the Juggernaut was the weakest of the four Iron Disciplines, because *Earthshaker* needs a crowd and a solo fight has only two or three foes. Now a foe you push with no other foe at Close to it takes the damage itself (December 2026). It is still once a turn.
+
+`level.py` fights, 10,240 for each number, no trees:
+
+| | Party | Alone | Tiers I to V alone |
+| --- | --- | --- | --- |
+| Other foes only (before) | 77.3 | 75.0 | 73 / 75 / 77 / 73 / 77 |
+| **The pushed foe if it's alone (now)** | **77.6** | **76.0** | 73 / 76 / 78 / 74 / 79 |
+
+`TUNE=quake_lone=False` goes back.
+
 ## Still to test
 
 - Iron's Armor of 1 instead of 2: the win rates, and the gaps between Paths and between Iron's four Disciplines.

@@ -106,7 +106,7 @@ A judge in armour who holds their ground and punishes whoever breaks the law.
 A charger who rushes, collides and smashes foes into the scenery.
 
 - **Core trait, *Unstoppable***: Your Rush moves two bands, and you can push a foe you Rush into one band. Once a turn, when you Rush, or push or drop a foe, gain vigor equal to three times your Tier.
-- **Halo active, *Earthshaker***: Once a turn, when you push a foe, every other foe at Close to it takes half your Tier in damage, rounded up.
+- **Halo active, *Earthshaker***: Once a turn, when you push a foe, every other foe at Close to it takes half your Tier in damage, rounded up. If there are none, the pushed foe takes it instead.
 - **Signature, *Through the Wall*** · Strike: Charge in a line out to Long: every foe in the line takes Strike damage at your full Flame and is pushed aside, Prone.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
