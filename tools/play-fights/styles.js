@@ -397,7 +397,7 @@ function tests({ K, X, mk, diff }) {
   };
   T['Mock and Bound, the computer: a step off and back for Drift'] = async () => { const c = snow(1, { lo: ['Mock and Bound'], F: 6 }); await X.aiHeroTurn(c.u); return c.S(c.f, 'Hatred') && c.u.solid && c.has('3 of 3') || [c.u.drift, c.u.solid, c.u.pos]; };
   T["You Can't Hit Snow has no button of its own"] = async () => { const c = snow(3, { lo: ["You Can't Hit Snow"] }); return !c.u.gacts.includes("You Can't Hit Snow"); };
-  T['Fingertip Push still moves you two bands in another Form'] = async () => { const c = mk({ form: 'Law of Shape', abil: ['Fingertip Push'] }); c.u.opened = true; return X.moveBands(c.u) === 2; };
+  T['Fingertip Push still moves you two bands in another Form'] = async () => { const c = mk({ form: 'Law of Shape', abil: ['Fingertip Push'] }); c.u.opened = true; await X.freeMove(c.u, { to: c.Z[0].links[0] }); return c.G.turn.moreMove === 1; };
   T['Nothing to Strike'] = async () => { const c = mk({ abil: ['Nothing to Strike'], ally: 1 }); const l = await X.gShielded(c.f, [c.u, c.b], 3); return l.length === 1 && l[0] === c.b; };
   T['Lost in the Snow'] = async () => { const c = mk({ form: 'Light Body', lo: ['Lost in the Snow'] }); const a = await c.run('Lost in the Snow'), h = c.S(c.u, 'Concealed'), n = c.G.turn.acts, d = c.u.drift; next(c); return a === '' && h && n === 2 && d === 1 && /^no/.test(await c.run('Lost in the Snow')); };
   T["Wind's Ear"] = async () => { const f = ab => { const c = mk({ abil: ab }); c.f.def.concealed = true; return net(c.f, c.u, 'strike'); }; return f([]) - f(["Wind's Ear"]) === 1; };
