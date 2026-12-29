@@ -118,6 +118,13 @@ FIELD = (-1, 4)  # with foe_range: the bands there are, the party starting at 0 
 
 # Experiments for the second Discipline pass (disciplines.py); TUNE_ENV lets a run set them.
 TUNE = dict(
+    # evening out three Disciplines from Tier to Tier (29 December 2026)
+    words='tier',              # Words of Power: a Word adds the Will die or the Word-Smith's Tier, whichever is higher, and the die drops to 1 (before: 'half', the Will die, which drops only to half)
+    words_reset='tier',        # the Word-Smith's Will rider: dropping a foe raises the die by their Tier (before: 'max', to 6)
+    silk_dmg=2,                # Platinum Silk: damage it adds to Strikes (before: 0)
+    double_a='drain',          # Double's talent A: a foe that attacks the double loses 2 Flame (before: 'two', two doubles)
+    lie_mastery='interrupt',   # Lovely Lie's mastery: once a fight it doesn't use the interrupt (before: 'both', and costs no Flame)
+    dragon_cost=2,             # Flame Dragon Swallows the Mountain costs (before: 0, and it gave Flame equal to the foe's Tier)
     # leveling all sixteen without trees (28 December 2026)
     rescue='any',              # policy: 'any' character with a fallen ally within Short brings them back (before: 'breath', only the Breath Path and the Wall of Throne did, from any distance)
     fist_burst=3,              # policy: Stone Fist's mastery hits a Burst with this many foes in it (before: 2, though each takes half)
@@ -1082,6 +1089,7 @@ def refined(T, attrs=(1, 3, 2, 2, 2, 2), weapon='light', armour='none', name='Lu
     give(u, 'Voice of Command', 'Platinum Silk', 'Exquisite', 'Mind Spike', 'Lull', 'Mirror Image',
          'Lovely Lie', 'Lovely Lie A', 'Whisper Doubt', 'Whisper Doubt A')
     u.Armor += 1   # Platinum Silk
+    u.Edge += TUNE['silk_dmg']
     u.reach = 1
     u.loadout = ['Mind Spike', 'Lull', 'Whisper Doubt']
     if T >= 2 and TUNE['art_rungs']:
@@ -2195,14 +2203,18 @@ class Fight(foe_moves.Moves):
                     if TUNE['art_review']:
                         free = w.has('Lovely Lie mastery') and not w.once['ll_free'] and (w.will or 1) >= 4
                         cost = int(TUNE['lie_cost'])
-                        if cost:  # mastery: once a fight it costs no Flame and doesn't use the interrupt
+                        if cost:  # the old mastery: once a fight it costs no Flame and doesn't use the interrupt
                             free = w.has('Lovely Lie mastery') and not w.once['ll_free'] \
-                                and (w.F < cost or not self.interrupt_free(w))
-                        if not (cost and free) and (not self.interrupt_free(w) or (w.F < cost if cost else (w.will or 1) < 2)):
+                                and (w.F < cost or not self.interrupt_free(w)) and TUNE['lie_mastery'] == 'both'
+                        extra = cost and TUNE['lie_mastery'] == 'interrupt' and w.has('Lovely Lie mastery') and not w.once['ll_free'] \
+                            and w.F >= cost and not self.interrupt_free(w)  # mastery: once a fight it doesn't use the interrupt
+                        if not (cost and free) and not extra and (not self.interrupt_free(w) or (w.F < cost if cost else (w.will or 1) < 2)):
                             continue
                         if cost and free:
                             w.once['ll_free'] = 1
                             cost = 0
+                        elif extra:
+                            w.once['ll_free'] = 1
                         else:
                             self.spend_interrupt(w)
                         use(w, 'Lovely Lie')
@@ -2731,9 +2743,10 @@ class Fight(foe_moves.Moves):
         """A Refined's Double takes the attack half the time: it misses and the attacker loses 1 Flame."""
         if getattr(t, 'doubles', 0) > 0 and self.rng.random() < 0.5:
             t.doubles -= 1
-            a.F = max(0, a.F - 1)
+            lost = 2 if t.has('Double A') and TUNE['double_a'] == 'drain' else 1
+            a.F = max(0, a.F - lost)
             use(t, 'Double')
-            self.L(f'    {a.name} attacks {t.name}\'s double: it bursts like smoke, and {a.name} loses 1 Flame.')
+            self.L(f'    {a.name} attacks {t.name}\'s double: it bursts like smoke, and {a.name} loses {lost} Flame.')
             self.writhing(t, a)
             self.opening(t, a, 'double')
             return True
@@ -2985,6 +2998,9 @@ class Fight(foe_moves.Moves):
                 bonus_hit += int(TUNE['read_hit'])
             else:
                 boons += 1
+        if a.has('Hoarse A') and art and a.bloodied():
+            boons += 1
+            use(a, 'Hoarse (boon)')
         if a.has('Feint Master A') and t.S('Exposed') and t.open_by is not None and t.open_by[0] is a:
             boons += 1
         if a.has("Wasp's Brand") and a.quarry is t and a.once['mq_r'] != self.round:
@@ -3021,6 +3037,10 @@ class Fight(foe_moves.Moves):
             r = self.after_roll_defence(a, t, r, defend, boons, bonus_hit, art)
         if miss_auto:
             r = -99
+        if r < defend and label == 'PERISH' and a.has('Echo mastery') and not a.once['echo'] and not miss_auto:
+            a.once['echo'] = 1  # once a fight, reroll a Word that misses
+            use(a, 'Echo (reroll)')
+            r = self.attack_roll(a, t, boons, art)[0] + a.hit + bonus_hit + (a.will if a.has('Voice of Command') else 0)
         a.first_strike_done = True
         if t.side == 'pc':
             t.attacked_me.add(a)
@@ -3047,6 +3067,9 @@ class Fight(foe_moves.Moves):
                 self.L(f'    {a.name} {verb(label)} {t.name} (wager {wager}): {r if r > -50 else "auto"} vs {defend}, miss. Flame {a.F}.')
             if a.side == 'pc' and a.has('Echo A') and label in ('PERISH',):
                 self.damage(t, 2 * a.T, a)
+                use(a, 'Echo')
+            elif a.has('Echo') and label == 'PERISH':
+                self.damage(t, a.T, a)
                 use(a, 'Echo')
             if a.side == 'pc' and a.has('Loose Wrists'):
                 self.damage(t, (a.T + 1) // 2, a)
@@ -3343,8 +3366,11 @@ class Fight(foe_moves.Moves):
             d += a.T
         # Word-Smith
         if (label in ('PERISH', 'SHATTER', 'Great Word') or label == 'BURN' and (a.has('BURN B') or TUNE['art_will'])) and a.will:
-            d += a.will
-            notes.append(f'Will {a.will}')
+            word = max(a.will, a.T) if a.disc == 'Word-Smith' and TUNE['words'] == 'tier' else a.will
+            d += word
+            notes.append(f'Will {word}')
+            if a.has('Ringing Voice mastery'):
+                pen += 2
             if a.has('Sharp Voice'):
                 pen += 1
         if label == 'Stone Fist' and TUNE['fist_half']:
@@ -3539,7 +3565,7 @@ class Fight(foe_moves.Moves):
         if u.will is not None:
             u.will = min(6, u.will + 1)
             if getattr(u, 'will_reset', False):
-                u.will, u.will_reset = 6, False
+                u.will, u.will_reset = 6 if TUNE['words_reset'] == 'max' else min(6, u.will + u.T), False
         # Corona and other Halo auras
         for h in self.pcs:
             if u.side == 'pc' and h is not u and h.alive() and h.disc == 'Halo-Bearer' and TUNE['corona'] == 'flame' and h.halo >= 3 and band(h, u) <= (2 if h.T >= 3 and TUNE['breath_rungs'] else 1):
@@ -3858,13 +3884,14 @@ class Fight(foe_moves.Moves):
         for m in self.pcs:
             if m.alive() and m.has('Dragon Swallows the Mountain') and (self.interrupt_free(m) if TUNE['breath_review'] else getattr(m, 'dstm_ready', False)):
                 safe = [x for x in tg if x is m or (at_close(m, x) and x.side == 'pc')]
-                if safe:
+                if safe and m.F >= TUNE['dragon_cost']:
                     m.dstm_ready = False
                     if TUNE['breath_review']:
                         self.spend_interrupt(m)
-                    self.add_flame(m, f.T)
+                    m.F -= TUNE['dragon_cost']
+                    self.add_flame(m, 0 if TUNE['dragon_cost'] else f.T)
                     use(m, 'Dragon Swallows the Mountain')
-                    self.L(f'    {m.name} swallows the blow (Dragon Swallows the Mountain): +{f.T} Flame.')
+                    self.L(f'    {m.name} swallows the blow (Dragon Swallows the Mountain).')
                     return [x for x in tg if x not in safe]
         return tg
 
@@ -4521,7 +4548,7 @@ class Fight(foe_moves.Moves):
                 u.once['double_t'] = self.turn_id
                 u.F -= 1
                 self.gain_halo(u)
-                u.doubles = 2 if u.has('Double A') else 1
+                u.doubles = 2 if u.has('Double A') and TUNE['double_a'] == 'two' else 1
                 use(u, 'Double (summon)')
                 self.L(f'    {u.name} summons an illusory double.')
             if TUNE['wash'] == 'free' and 'Vigor Wash' in u.loadout:
@@ -5252,7 +5279,11 @@ class Fight(foe_moves.Moves):
                 return
             use(u, 'PERISH')
             self.strike(u, t, label='PERISH', art=True, declare=dec)
-            u.will = (u.will + 1) // 2  # Words of Power: the Will die drops only to half
+            if u.has('Hoarse mastery') and not u.once['hoarse'] and u.will >= 4:
+                u.once['hoarse'] = 1  # once a fight, a Word doesn't lower the die
+                use(u, 'Hoarse (die stays)')
+                return
+            u.will = (u.will + 1) // 2 if TUNE['words'] == 'half' else 1  # Words of Power
             return
         if u.has('Draw and Cut') and 'Draw and Cut' in u.loadout and not u.pressed_twice and acts >= 1 and not u.pressed is False:
             pass
