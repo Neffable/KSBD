@@ -119,7 +119,7 @@ window.KSBDIcons = {
   "The Hunter": "hunter-eyes",
   "Halo-Bearer": "sun",
   "Atru Mystic": "yin-yang",
-  "Iron Monk": "mailed-fist",
+  "Iron Monk": "broken-bottle",
   "The Master": "meditation",
   "White Hand": "magic-palm",
   "Red Hand": "evil-hand",

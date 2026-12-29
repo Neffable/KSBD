@@ -1,5 +1,6 @@
 // Levelling up in the character builder: what the character already had shows at full
-// brightness with a lock, and only what can't be bought is grey.
+// brightness with a lock, and only what can't be bought is grey. Runs in the ledger look,
+// which shows every ability in full; creator-look.js covers the hanging flags.
 // usage: mkdocs build -d /tmp/site && node tools/play-fights/level-up.js /tmp/site [screenshot folder]
 const { chromium, devices } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path'), A = require('assert');
@@ -14,8 +15,9 @@ const srv = http.createServer((q, s) => {
 
 (async () => {
   const U = 'http://localhost:' + srv.address().port, b = await chromium.launch(), errs = [];
+  const storageState = { cookies: [], origins: [{ origin: U, localStorage: [{ name: 'ksbd-creator-look', value: 'ledger' }] }] };
   const run = async (tag, opts) => {
-    const c = await b.newContext(opts), p = await c.newPage(); p.setDefaultTimeout(5000);
+    const c = await b.newContext({ ...opts, storageState }), p = await c.newPage(); p.setDefaultTimeout(5000);
     p.on('pageerror', e => errs.push(tag + ': ' + e.stack));
     const $ = s => p.locator('#ksbd-creator ' + s), step = t => $('.kc-step').filter({ hasText: t }).first().click();
     const shot = async (n, l) => { if (!shots) return; await p.addStyleTag({ content: '.ka-top, .kc-flash { visibility: hidden }' }); await l.first().screenshot({ path: path.join(shots, n + '-' + tag + '.png') }); };
@@ -40,7 +42,7 @@ const srv = http.createServer((q, s) => {
     // with XP each is bright, and is bought and given back on its own
     A.equal(await bright(tal.nth(1)), 1); await shot('abilities', sec('Abilities'));
     const left = () => p.evaluate(() => { const d = JSON.parse(localStorage.getItem('ksbd-creator-v1')); return d.abilities; });
-    await card.locator('.kc-abil-h').click({ force: true }); A.equal(await own.count(), n, 'an owned ability stays');
+    await card.locator('.kl-name').click(); if (!await tal.first().isVisible()) await card.locator('.kl-name').click(); A.equal(await own.count(), n, 'an owned ability stays');
     await tal.nth(1).click(); A.equal(await had.count(), 1); A.match(await $('.kc-advbar').innerText(), /7 XP to spend/);
     await tal.nth(0).click(); A.equal(await had.count(), 2); A.match(await $('.kc-advbar').innerText(), /5 XP to spend/);
     A.deepEqual(Object.values(await left())[0].talents, [0, 1]); await shot('talents', card);
@@ -48,6 +50,7 @@ const srv = http.createServer((q, s) => {
     // the next level-up locks the talent they bought, and only that one
     await $('[data-act=advdone]').first().click(); await $('[data-act=advstart]').first().click(); await step('Discipline');
     A.equal(await card.locator('.kc-talent .kc-lock').count(), 1);
+    if (!await tal.first().isVisible()) await card.locator('.kl-name').click();
     await tal.nth(1).click({ force: true }); A.equal(await had.count(), 1, 'a talent from before stays');
     // Attributes, actions and Merits: every dot they have is bright
     for (const [t, name] of [['Attributes', 'dots'], ['Merits', 'merits']]) {
@@ -63,7 +66,7 @@ const srv = http.createServer((q, s) => {
   };
   // abilities marked "(from rung 2)" can't be taken at Tier I, and go again if the Tier drops
   {
-    const p = await b.newPage(); p.on('pageerror', e => errs.push('rungs: ' + e.stack)); await p.goto(U + '/app/creator/');
+    const p = await b.newPage({ storageState }); p.on('pageerror', e => errs.push('rungs: ' + e.stack)); await p.goto(U + '/app/creator/');
     const r = await p.evaluate(() => {
       const K = KSBDCreator, B = K.blank(); B.path = 'Edge'; B.discipline = 'The Hunter'; K.use(B); K.normalize();
       const nc = K.disc().abilities.find(a => a.name === 'Snarl'), low = K.abilityBlock(nc);
@@ -74,7 +77,7 @@ const srv = http.createServer((q, s) => {
   }
   // a character saved when an ability came with a talent keeps what they had, for no XP
   {
-    const p = await b.newPage(); p.on('pageerror', e => errs.push('old saves: ' + e.stack)); await p.goto(U + '/app/creator/');
+    const p = await b.newPage({ storageState }); p.on('pageerror', e => errs.push('old saves: ' + e.stack)); await p.goto(U + '/app/creator/');
     const r = await p.evaluate(() => {
       const K = KSBDCreator, B = K.blank(); B.path = 'Edge'; B.discipline = 'The Hunter'; K.use(B); K.normalize();
       const full = K.xpLeft(), [x, y] = K.disc().abilities.filter(a => !K.abilityBlock(a)).map(a => a.name);
@@ -86,7 +89,7 @@ const srv = http.createServer((q, s) => {
   }
   // masteries: one free from Tier IV, more for 6 XP at Tier V, each needing both of its ability's talents
   {
-    const p = await b.newPage(); p.setDefaultTimeout(5000); p.on('pageerror', e => errs.push('masteries: ' + e.stack)); await p.goto(U + '/app/creator/');
+    const p = await b.newPage({ storageState }); p.setDefaultTimeout(5000); p.on('pageerror', e => errs.push('masteries: ' + e.stack)); await p.goto(U + '/app/creator/');
     await p.evaluate(() => {
       const K = KSBDCreator, B = K.blank(); B.path = 'Edge'; B.discipline = 'Cutter'; B.tier = 4; B.tab = 'discipline'; K.use(B); K.normalize();
       ['Draw and Cut', 'Parting Cut', 'Still Mind'].forEach(n => { K.S.abilities[n] = K.newAbility(); }); K.render();
@@ -107,7 +110,7 @@ const srv = http.createServer((q, s) => {
   }
   // Still Mind's mastery: the status picked in the builder reaches play mode
   {
-    const p = await b.newPage(); p.setDefaultTimeout(5000); p.on('pageerror', e => errs.push('still mind: ' + e.stack)); await p.goto(U + '/app/creator/');
+    const p = await b.newPage({ storageState }); p.setDefaultTimeout(5000); p.on('pageerror', e => errs.push('still mind: ' + e.stack)); await p.goto(U + '/app/creator/');
     await p.evaluate(() => {
       const K = KSBDCreator, B = K.blank(); B.path = 'Edge'; B.discipline = 'Cutter'; B.tier = 4; B.tab = 'discipline'; B.name = 'Test'; K.use(B); K.normalize();
       K.S.abilities['Still Mind'] = K.newAbility(); K.S.mastery = 'Still Mind'; K.render();

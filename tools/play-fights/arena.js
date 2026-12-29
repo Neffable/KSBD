@@ -62,7 +62,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   A((s.hp[K1] || 4) <= 3, 'never past the Wounds');
   // the rest of the round, with the computer spending
   await go(p, 'win'); await next(p); await same(); const had = await left();
-  await tap('[data-arena=spend][data-id="' + K1 + '"]', p); await p.locator('iframe.kp-arshow').waitFor(); await frame(p).getByRole('button', { name: 'Spend it for me' }).tap(); await frame(p).getByRole('button', { name: 'Back to the arena' }).tap();
+  await tap('[data-arena=spend][data-id="' + K1 + '"]', p); await p.locator('iframe.kp-arshow').waitFor(); await frame(p).getByRole('button', { name: 'Spend it for me' }).tap(); await frame(p).locator('.ka-top a').tap();
   await p.locator('iframe.kp-arshow').waitFor({ state: 'detached' }); A(await left() < had, 'bought in the builder'); const now = await left();
   await tap('[data-game=menu]', p).catch(() => {}); await p.reload(); await tap('[data-arena=open]', p); await idle(p); A.equal(await left(), now, 'what was bought is kept');
   await go(p, 'win'); await next(p);
@@ -136,7 +136,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   A.equal(await L(H), 3); A.equal(await G.locator('[data-arena=mine]').count(), 1); A.equal(await H.locator('[data-arena=spend][data-id="' + K + '"]').count(), 0);
   A.match(await text(H), /Kay: not ready yet[\s\S]*Open the gate anyway/i); await shot('host-waiting', H);
   await tap('[data-arena=mine]', G); await shown(G); await H.waitForTimeout(300); A.match(await text(H), /Kay: choosing upgrades/); await shot('guest-spend', G);
-  await gframe.getByRole('button', { name: 'Spend it for me' }).tap(); await gframe.getByRole('button', { name: 'Back to the arena' }).tap(); await gone(G); await H.waitForTimeout(500);
+  await gframe.getByRole('button', { name: 'Spend it for me' }).tap(); await gframe.locator('.ka-top a').tap(); await gone(G); await H.waitForTimeout(500);
   A(await L(H) < 3, 'the host has what they bought'); A.equal(await L(G), await L(H)); const kept = await L(H);
   // the computer spends only for the host's own
   const other = Object.keys((await arena(H)).heroes).find(k => k !== K); await tap('[data-arena=auto]', H); await idle(H); A(await H.evaluate(k => KSBDPlay.bag.left(k), other) < 3); A.equal(await L(H), kept);

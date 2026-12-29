@@ -84,7 +84,7 @@ const srv = http.createServer((q, s) => {
     A(await p.locator('.kc-steps').isVisible() && await p.locator('.kc-toolbar').isVisible(), 'the whole builder is back');
     A.match(await saved(p), /Ama Vantablack.*\|.*Old Friend.*Ama Vantablack/s);
     A.equal(await p.evaluate(() => sessionStorage.length), 0);
-    await p.reload(); A.equal(await p.locator('.kc-coach').count(), 0); A.equal(await p.locator('.kc-cname').first().innerText(), 'Ama Vantablack');
+    await p.reload(); A.equal(await p.locator('.kc-coach').count(), 0); A.equal(await p.locator('.kl-who small').first().innerText(), 'Ama Vantablack');
     // the other lesson is the battle, and the title screen is the main menu after it
     await p.goto(U + '/app/'); await p.locator('.kg-item', { hasText: 'Tutorial' }).click(); await p.locator('.kg-item', { hasText: 'Fight a battle' }).click();
     await p.locator('.kp-coach').waitFor(); A(await p.evaluate(() => KSBDPlay.tut.on));
@@ -126,6 +126,7 @@ const srv = http.createServer((q, s) => {
     const t = text(); while (q('[data-coach=back]')) q('[data-coach=back]').click(); return t;
   }), /Choose 2 abilities/);
   // ---------------------------------------------- Pick for me never spends XP they don't have
+  await p.evaluate(() => localStorage.setItem('ksbd-creator-look', 'ledger')); // the look with every talent on screen at once
   const broke = await p.evaluate(() => {
     const K = KSBDCreator, q = s => document.querySelector(s), tap = a => q('.kc-coach [data-coach="' + a + '"]').click(), name = () => q('.kc-coach > small').textContent.split(',')[0], text = () => q('.kc-coach p').textContent, out = {};
     const all = (act, max) => { for (let i = 0; i < max; i++) { const e = [...document.querySelectorAll('[data-act=' + act + '][aria-pressed=false]')].find(x => x.offsetParent && x.getAttribute('aria-disabled') !== 'true'); if (!e) return; e.click(); } };
