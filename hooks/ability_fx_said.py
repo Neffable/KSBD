@@ -473,14 +473,17 @@ SAID = {
     "A Press against one foe at Close: ten thousand blows in a moment": [A(kind="press", close=1)],
     "Its Guard drops by your Tier instead of 1": [A(guardDrop="T")],
     "Foes you've Pacified can't use interrupts against you": [P("noInt", n=1, **iff("mySt:Pacified"))],
-    "Attacks against you never get boons from your being Prone or Blinded, or from high ground": [tag("readAir")],
-    "Once a fight, ask the GM which foe is weakest; your first attack on it gets +1 boon":
-        [trig("fightStart", "wise"), P("boon", n=1, on="attack", **iff("tWise", "tNew"))],
-    "Wisdom also tells you that foe's Defense and Armor, and works twice a fight": [tag("wiseTwo")],
+    "Light and heavy cover don't help against your attacks, and neither does being Concealed": [P("ignCover", n=1), tag("readAir")],
+    "When a fight starts, the GM tells you which foe is weakest": [trig("fightStart", "wise")],
+    "Your first Strike on it gets +1 boon": [P("boon", n=1, on="strike", **iff("tWise", "tNew"))],
+    "Wisdom also tells you that foe's Defense and Armor": [tag("wiseTells")],
+    "When it drops, the GM names the next weakest": [tag("wiseNext")],
+    "Once a fight, ask forgiveness for the violence you're about to inflict: gain 2 Flame and let go of any Hatred":
+        [dict(x="self", what="flame", n=2), dict(x="self", what="calm")],
     "Your first Strike against the foe Wisdom named deals +Tier damage": [P("dmg", n="T", on="strike", **iff("tWise", "tNew"))],
-    "You can't be Dazed, Pacified or given Hatred, and when Restraint gives you Flame you also get +1 Defense until your next turn":
-        [P("immune", st=["Dazed", "Pacified", "Hatred"]), trig("turnEnd", "def", 1, **iff("noStrikeNow", "knows:Restraint"))],
-    "Your Strikes can leave a foe alive and beaten instead of dead; a Strike you make this way gets +1 boon": [tag("mercy")],
+    "You can't be Dazed, Pacified or given Hatred": [P("immune", st=["Dazed", "Pacified", "Hatred"])],
+    "Your Strikes can leave a foe alive and beaten instead of dead": [tag("mercy")],
+    "A Strike you make this way at a bloodied foe gets +1 boon": NOTE,  # boons() does it
 
     # ---- Krayu Mat and Aguray Mat
     "Once a turn, when you drop a foe, Rush another foe for free": [trig("drop", "freeRush", once="turn")],
@@ -515,11 +518,15 @@ SAID = {
         [give("zero", 1, "team", 1), me("bloom")],
 
     # ---- Pattram Sword Hand, Leisure Kicks
-    "Your Strikes against objects and features ignore Armor, and once a fight a Strike can also remove one cover feature at Close":
-        [P("breakFeat", on="strike", types=["cover"], need="cover", once="fight", **iff("close"))],
-    "After a Press hit with a kick this turn, your Sword Hand Strike ignores 1 more Armor": [P("pierce", n=1, on="strike", tag="Unarmed", **iff("pressHit"))],
-    "Your Unarmed Strikes can't be Disarmed or broken, and striking stone, iron or armour never hurts you": [P("immune", st=["Disarmed"])],
-    "You may ignore being winded for the rest of the fight by taking 1 Debt to your school": [tag("monks")],
+    "Your Strikes ignore the Armor of objects and features": NOTE,
+    "When your Strike hits a foe, it also destroys one feature next to it": [P("breakFeat", on="strike", types=["cover", "high", "difficult"])],
+    "Your Strikes deal +2 damage to a foe whose Armor you've lowered this fight": [P("edge", n=2, on="strike", **iff("tSundered"))],
+    "Your first Strike each fight deals extra damage equal to your Tier": [P("edge", n="T", on="strike", **iff("first"))],
+    "After a Press hit with a kick this turn, your Strike ignores 1 more Armor": [P("pierce", n=1, on="strike", **iff("pressHit"))],
+    "A Strike that costs 2 breaths, and you need both": [A(kind="strike", breaths=2)],
+    "It deals extra damage equal to your Tier, and if it hits, the target has no Armor for the rest of the fight": [A(dmg="T", sunderAll=1)],
+    "While you're winded, your Strikes still deal +2 damage": [P("edge", n=2, on="strike", **iff("winded"))],
+    "While you're winded, your Strikes that are both Unarmed and Bladed deal +2 damage": [P("edge", n=2, on="strike", tag="Unarmed + Bladed", **iff("winded"))],
     "The second gives no Flame": [A(dry2=1)],
     "Once a fight, stop for a drink: gain 2 Contempt": [me("contempt", 2)],
     "Once an adventure, buy a favour from somebody in office with no roll: a gate opens, or a magistrate looks the other way": STORY,
@@ -560,23 +567,23 @@ SAID = {
     "While you're just a head, you can also Strike a foe your teeth can reach at the end of the round": [tag("headWeeks")],
 
     # ---- Demon Flips the Cart
-    # The furnace: "fireEdge" is 2, and 3 with a keystone; the two after it are the other keystones' gifts to
-    # the Form (0 without them). Lighting the fire, Fuel, meals, what the fire takes and the strength it
-    # carries into other Forms are in play.js: setFire, burnFuel, carriedFire.
+    # The furnace: "fireEdge" is the fire's damage. Lighting it, Fuel, meals, what the fire takes, the strength it
+    # carries into other Forms and what the three keystones add to the Form are in play.js: setFire, burnFuel,
+    # carriedFire, flung (Throw the Ship), shoulder (Shoulder It), lastStand (Last Meal).
     "you can light the fire in your flesh, and put it out (below)": [tag("furnace"), trig("fightStart", "ask", ask="fed")],
-    "While it's lit, your Unarmed Strikes and thrown objects get +2 damage":
-        [P("edge", n="fireEdge", on="strike", tag=["Unarmed", "Thrown"], **iff("lit")), P("armor", n="fireArmor", **iff("lit", "fuel")), P("dmg", n="lastMeal", on="strike", **iff("noFuel"))],
+    "While it's lit, your Unarmed Strikes and thrown objects get +3 damage": [P("edge", n="fireEdge", on="strike", tag=["Unarmed", "Thrown"], **iff("lit"))],
     "While you're burning empty, your Unarmed Strikes and thrown objects deal +2 damage, and the fire takes 2 HP less from you":
-        [tag("emptyBelly"), P("dmg", n=2, on="strike", tag=["Unarmed", "Thrown"], **iff("noFuel"))],
-    "While you're burning empty, your Strikes deal +2 damage": [P("dmg", n=2, on="strike", **iff("noFuel"))],
+        [tag("emptyBelly"), P("dmg", n="emptyBelly", on="strike", tag=["Unarmed", "Thrown"], **iff("noFuel"))],
+    "Empty Belly's extra damage is your Tier, not 2": NOTE,  # gv("emptyBelly") in play.js
+    "While the fire is lit, you can't be Weakened or Poisoned": [P("immune", st=["Weakened", "Poisoned"], **iff("lit"))],
+    "While the fire is lit, steam hides you: attacks against you from Short or further take a curse": [P("curseIn", n=1, **iff("lit", "!aClose"))],
     "While the fire is lit, whatever you throw at a foe beyond Close hits as a Burst": [tag("boulder", **iff("lit"))],
     "While the fire is lit, your Strikes ignore Scale and cover": [P("ignScale", on="strike", **iff("lit")), P("ignCover", **iff("lit"))],
-    "When you drop a foe, you prop it in the way: +1 Defense until your next turn": [trig("drop", "def", 1)],
-    "You can't be pushed by a foe of your size or smaller": [P("immune", st=["push"], **iff("!bigger"))],
-    "Your Unarmed Strikes and thrown objects (Thrown) deal +1 damage, and Hook costs you 1 less Flame":
-        [P("dmg", n=1, on="strike"), cost("Hook", less=1, min=1)],
+    "When you drop a foe at Close, you prop it in the way until the end of your next turn: you have heavy cover, and other foes must spend an extra action to come to Close to you":
+        [trig("drop", "heap", 1, **iff("close"))],
+    "While the fire is lit, nothing can push you or knock you Prone": [P("immune", st=["push", "Prone"], **iff("lit"))],
     "When you throw a foe into another creature, both take your Tier in damage and the second is Dazed (once a fight for each foe)":
-        [P("pushCrash", n="T", st2=["Dazed"], **iff("did:Hurl a Man"))],
+        [P("pushCrash", n="T", st2=["Dazed"], **iff("threw"))],
     "If an ally Rescues you after Last Meal, you come back at half HP instead of a quarter": STORY,
 
     "The first Strike against you each round from a foe at Close takes a curse": [P("curseIn", n=1, once="round", **iff("aClose", "isStrike"))],
@@ -721,7 +728,7 @@ SAID = {
     "At the end of your turn it swings round once more: one foe at Short or closer takes 1 orbit damage":
         [trig("turnEnd", "orbit", 1, **iff("voice"))],
     "You command it out loud, with a word or a whistle, so this Form does nothing while you're Sealed": NOTE,
-    "Your first Press each fight against a foe at Short gives 1 more Flame": [P("pressFlame", n=1, on="press", once="fight", **iff("far", "near:1"))],
+    "The first time you deal orbit damage each fight, one foe takes extra damage equal to half your Tier (rounded up)": [tag("orbitFirst", once="fight")],
     "You always know where every weapon within Medium is, held or hidden": STORY,
     "Yours comes when you call: you can't be Disarmed": [P("immune", st=["Disarmed"])],
     "A gesture commands your weapons as well as a word: being Sealed stops them only while you're also Immobile": [tag("gesture")],
@@ -737,8 +744,12 @@ SAID = {
     "In Ride the Blade, you always count as having high ground": [P("high", n=1, **iff("form:Ride the Blade", "voice"))],
     "Many weapons circle you now, not one": NOTE,
     "Orbit damage hits every foe at Close, or one foe at Short if none is at Close": [tag("orbitMany")],
-    "+1 damage per three weapons you keep in the air (max +1)": [trig("fightStart", "ask", ask="blades"), P("edge", n="blades3", max=1, on="strike")],
-    "Many Edges counts one per two weapons instead of three (max +2)": [prider("Many Edges", on="edge", set={"n": "blades2", "max": 2})],
+    "Your orbit damage is 2, not 1": [tag("orbitTwo")],
+    "Orbit damage hits one foe at Short as well as every foe at Close": [tag("orbitFar")],
+    "In Answering Blade, Strikes from foes at Close deal 2 less damage to you": [P("dr", n=2, **iff("form:Answering Blade", "voice", "close"))],
+    "Once a turn, when you drop a foe, your blade flies on: another foe at Short or closer takes damage equal to your Tier, minus Armor":
+        [trig("drop", "poem", "T", once="turn")],
+    "When your orbit damage hurts a mob, it cuts down one more body": [tag("orbitReap")],
     "Jagganoth's own secret: it needs his oath or his blade": STORY,
     "When your orbit damage hurts a bloodied foe, regain 1 vigor for each": [tag("orbitDrain")],
     "Your orbit damage gets +1 against a foe you've hit with a Press this turn": [tag("orbitPressed")],
@@ -747,7 +758,6 @@ SAID = {
     "Your orbit damage gets +1 against a bloodied foe": [tag("orbitBlood")],
     "When your orbit damage drops a foe, regain HP equal to your Tier": [tag("orbitDrink")],
     "A Strike that may push the target up to two bands; into a hazard it also takes damage equal to your damage bonus": [strike(push=2, crash="E", crashHaz=1)],
-    "Once a fight, you can use two interrupts in one round": [P("extraInt", n=1, once="fight")],
     "Foes hit by your area Strikes can't use interrupts until your next turn": [tag("poem")],
 
     # ---- Medicine Palm

@@ -91,7 +91,7 @@ Well-built parties win about 99% of the [sample](compendium/encounters.md) Stand
 | **Leader** | — | Gives allies Flame or actions; mobs it leads never rout |
 | **Defender** | Armor +1, Guard +1 | Takes hits for allies, punishes attackers |
 
-**Attacks.** Say what the foe fights with and give it the [attack tags](equipment.md#attack-tags) that fit: Bladed, Unarmed, Bow, Thrown, Smashing or Gun. Abilities that care how you're attacked read this line: Bladed attacks deal 1 less damage to someone with *Skin Turns Blades*, whether they come from a sword or a claw.
+**Attacks.** Say what the foe fights with and give it the [attack tags](equipment.md#attack-tags) that fit: Bladed, Unarmed, Bow, Thrown, Smashing, Gun or Blunt. Abilities that care how you're attacked read this line: Bladed attacks deal 1 less damage to someone with *Skin Turns Blades*, whether they come from a sword or a claw.
 
 **Flying.** If the foe has wings or hovers, say "it flies" in one of its abilities, and it can use [height](combat.md#height). A foe that flies and also shoots stays on the ground for now: a bow, a gun, a thrown weapon or attacks that reach Medium or further. In the air it would never have to come down, and a party without a bow couldn't touch it.
 

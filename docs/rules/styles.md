@@ -60,6 +60,7 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 - **Nothing starts over.** Whatever you've used up this fight, round or turn stays used up, even if you come back to a Form. Anything a Form, its upgrades or its keystones give you at the start of a fight comes only from the Form you started in. Start-of-fight gifts from passives always come.
 - **What a Form has stored waits in it.** Miles, Hunger, a drawn bow and the like stay as you left them, and do nothing until you're back in that Form. The one exception is the fire of [Demon Flips the Cart](styles/demon-flips-the-cart.md#the-furnace), which keeps burning whatever Form you're in.
 - **Your HP.** If the new Form has a higher max HP, you don't regain any HP. If it has a lower one, you lose only what's over it.
+- **You don't get your breath back.** If you're winded when you leave [Sword Hand](#pattram-sword-hand), you stay winded, with the curse and the one action a turn, until you drop a foe.
 - **Leaving Ki Rata breaks your focus.** Until the start of your next turn you're Exposed to the next Strike against you.
 - **A beast can't change Form**, unless it knows *The Beast Learns*, and then once a fight (see [Howl of the Cursed](#howl-of-the-cursed)). It takes its Hide along, but leaves the rest of what *Cursed Flesh* gives, as with any other Form.
 
@@ -68,8 +69,7 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 
 - **What you lose.** The Form's effect, its upgrades and its keystones. Everything else you own [stays on](#always-on), and your techniques still work. With no Form you have no colour of the Art either, so your Turn spells aren't ready.
 - **Taking one up again** is a *Change Form*, for an action, even if it's the Form you just dropped. What it had stored is still waiting in it.
-- **The rest works like changing Form.** Nothing starts over, your HP follows the same rule, and leaving Ki Rata breaks your focus.
-- **You don't get your breath back.** If you're winded when you drop [Sword Hand](#pattram-sword-hand), you stay winded, with the curse and the one action a turn, until you drop a foe or change to another Form.
+- **The rest works like changing Form.** Nothing starts over, your HP follows the same rule, you stay winded if you were, and leaving Ki Rata breaks your focus.
 - **Gem Skin keeps its own rule.** You can let it go and take it back for free, once a turn. If you've dropped a different Form, going into Gem Skin takes the action.
 - **A beast can't drop its Form**, even if it knows *The Beast Learns*.
 
@@ -91,7 +91,7 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 
     Once worn armour took damage off every hit, nearly everyone would have worn plate. So each martial art says what armour its Form allows. Ethan wanted that limit on the Form alone, to keep it simple.
 
-**Attack tags: how styles combo.** Some abilities carry an [attack tag](equipment.md#attack-tags): Bladed, Unarmed, Bow, Gun and so on. It stands in a <span class="kx-need">Bladed</span> box in the corner of the ability. A tagged passive works only for attacks that carry its tag, whichever Form you're in. That's how styles combo: a Sword Law fighter who learned *All or Nothing* uses it with any blade, and a Pattram fighter, whose fists are Bladed, can use Sword Law's *Naked Instrument*. A tagged gambit, active or interrupt (*Cut the Tendon*, say) can only be used while you're armed for it: a Bladed one needs a Bladed weapon in your hand, or fists that count as Bladed. An upgrade of a tagged ability goes with it. A tag written *Unarmed or Thrown* means either. A few abilities have the box because their own text names the attack, as *Clean Line* does with "your next Bladed Strike": only the part the text names needs it.
+**Attack tags: how styles combo.** Some abilities carry an [attack tag](equipment.md#attack-tags): Bladed, Unarmed, Bow, Gun and so on. It stands in a <span class="kx-need">Bladed</span> box in the corner of the ability. A tagged passive works only for attacks that carry its tag, whichever Form you're in. That's how styles combo: a Sword Law fighter who learned *All or Nothing* uses it with any blade, and a Pattram fighter, whose fists are Bladed, can use Sword Law's *Naked Instrument*. A tagged gambit, active or interrupt (*Cut the Tendon*, say) can only be used while you're armed for it: a Bladed one needs a Bladed weapon in your hand, or fists that count as Bladed. An upgrade of a tagged ability goes with it. A tag written *Unarmed or Thrown* means either, and *Unarmed + Bladed* means the attack must carry both. The Blunt box is different: it doesn't ask for anything, it says what the blow is. *Ovis' Palm* is an Unarmed blow with no edge, whatever is in your other hand, so no blade passive helps it. A few abilities have the box because their own text names the attack, as *Clean Line* does with "your next Bladed Strike": only the part the text names needs it.
 { #attack-tags }
 
 **Companion arts.** A companion art is a small tree that has a **practice** where other styles have a Form. The practice isn't a Form, so you never stand in it: you choose your Form from another style as usual, and everything you own in the companion art works beside it, without a loadout slot, its gambits and Strikes too. There are two of them, [Five Elements Internal Technique](#five-elements-internal-technique) and [Fierce Horse Soul](#fierce-horse-soul). Three limits keep a companion art a side dish. You can learn only **one companion art**. It still has to share your one interrupt a round with everything else you know. And Ki Rata shuts it out: while you're in *Single Point*, none of it works. It counts as one style for "same bonus, best one" below. No node in another tree needs one from a companion art, because you might have chosen the other. Nodes cost what they always do, and the capstone needs Halo 6 like any other.
@@ -314,7 +314,7 @@ The still centre. You stand where you are, let the foe swing with everything it 
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Pankration Hold** | Gambit (3 Flame) | Form | The target is Immobile and you're at Close with it until one of you spends an action to break free. The fighters of the Ring of Power still learn this much. |
+| I | **Pankration Hold** | Gambit · Blunt (3 Flame) | Form | The target is Immobile and you're at Close with it until one of you spends an action to break free. The fighters of the Ring of Power still learn this much. |
 | I | **Drag Them In** | Gambit (2 Flame) | Form | Pull a foe within Short to Close with you. |
 | II | **Bear Hug** | Upgrade of *Pankration Hold* | Pankration Hold | A foe you hold takes damage equal to your Tier at the start of each of its turns. |
 | II | **Bigger They Are** | Upgrade of *Pankration Hold* | Pankration Hold | Pankration Hold ignores Scale and size: a giant has a wrist like anyone else. |
@@ -367,16 +367,16 @@ Force focused on a point smaller than a pin-prick. The most dangerous fist art o
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **One-Point Blow** | Active · Strike | Form | A Strike that ignores Armor. |
+| I | **One-Point Blow** | Active · Strike · Blunt | Form | A Strike that ignores Armor. |
 | I | **Count the Points** | Passive | Form | Once a fight, learn a foe's Defense and Armor. |
-| II | **Two-Point Blow** | Active · Strike | One-Point Blow | A Strike that reaches Short (air pressure from a flicked finger). |
+| II | **Two-Point Blow** | Active · Strike · Blunt | One-Point Blow | A Strike that reaches Short (air pressure from a flicked finger). |
 | II | **Pin-Prick** | Upgrade of *One-Point Blow* | One-Point Blow | A One-Point Blow that crits leaves the target Vulnerable. |
 | II | **First Touch** | Passive · Unarmed | One-Point Blow or Count the Points | Your Strikes deal +1 damage to a foe that hasn't acted yet this round. |
 | II | **Meridian Map** | Passive | One-Point Blow + Wrong Meridian ([Medicine Palm](#medicine-palm)) | A One-Point Blow against a Weakened foe also leaves it Sealed until the end of its next turn, once a fight for each foe. |
 | III | **Eight Points** | Upgrade of *Single Point* | Two-Point Blow or Pin-Prick | When you wager 8+ Flame on a Strike at one foe, it deals 8 extra damage. |
 | III | **Four Points** | Upgrade of *Two-Point Blow* | Two-Point Blow | Two-Point Blow reaches Medium and ignores cover. |
 | III | **Point Through the Palm** | Passive · Unarmed | Two-Point Blow + Bell Across the Yard ([Empty Palms](#empty-palms)) | Your Presses reach Short, and a Press that hits from Short gives +1 Flame. |
-| IV | **Ten-Point Blow** | Active · Strike | Eight Points or Four Points | Once a fight, a Strike that hits as a Burst. You take damage equal to your Tier, on top of Single Point's. |
+| IV | **Ten-Point Blow** | Active · Strike · Blunt | Eight Points or Four Points | Once a fight, a Strike that hits as a Burst. You take damage equal to your Tier, on top of Single Point's. |
 | IV | **The Points Close** | Upgrade of *Ten-Point Blow* | Ten-Point Blow | A foe Ten-Point Blow damages is also Poisoned and Sealed. |
 | IV | **Doubling** | Upgrade of *Ten-Point Blow* | Ten-Point Blow | Ten-Point Blow can be used twice a fight, and each use costs you its self-damage. Reeve calls this a rumour; it isn't. |
 
@@ -388,8 +388,8 @@ Force focused on a point smaller than a pin-prick. The most dangerous fist art o
 | I | **Monk's Silence** | Passive | Form | +1 to clashes of will. Once a fight, when your focus would break, it holds. |
 | II | **Conservation of Life** | Passive | Slow, Frightening Form | You can choose to leave any foe you drop alive and conscious, and they can't act until the end of the scene. |
 | II | **Terror of Stillness** | Upgrade of *Slow, Frightening Form* | Slow, Frightening Form | Its target also gains no Flame from its next Press. |
-| II | **Numbing Point** | Gambit (3 Flame) | Slow, Frightening Form | The target is Weakened and Immobile. |
-| III | **The 46th Strike** | Gambit (3 Flame) | Conservation of Life or Terror of Stillness | Against a foe at least two Tiers below you, defeat it outright. |
+| II | **Numbing Point** | Gambit · Blunt (3 Flame) | Slow, Frightening Form | The target is Weakened and Immobile. |
+| III | **The 46th Strike** | Gambit · Blunt (3 Flame) | Conservation of Life or Terror of Stillness | Against a foe at least two Tiers below you, defeat it outright. |
 | III | **Mercy of the Temple** | Upgrade of *Conservation of Life* | Conservation of Life | Each foe you leave alive this way gives you 2 Halo. |
 | III | **Lasting Numbness** | Upgrade of *Numbing Point* | Numbing Point | Numbing Point lasts until the target spends an action to shake it off. |
 | IV | **Silent Voice** | Gambit (4 Flame) | The 46th Strike or Mercy of the Temple | The target is Sealed. The first time you use it on each foe in a fight, it's also Stunned. |
@@ -423,7 +423,7 @@ An open hand, moving gently, thirty paces from you. Then a palm of air that nobo
 
 **Armour:** None. The meridians have to line up, and nothing may press on them.
 
-**Form (root):** **Aligned Meridians**: your Unarmed attacks throw invisible palms of air, and every Strike is a flurry of them (below).
+**Form (root):** **Aligned Meridians**: your Unarmed attacks throw invisible palms of air, and every Strike is a flurry of them (below). A palm of air is Blunt.
 
 **Many palms.** Throw everything, then throw it again. These four rules are the whole style.
 { #many-palms }
@@ -444,14 +444,14 @@ An open hand, moving gently, thirty paces from you. Then a palm of air that nobo
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **No Wasted Palm** | Upgrade of *Aligned Meridians* | Form | Once a turn, when one of the palms after your first misses, roll it again. |
-| I | **Made for Monsters** | Upgrade of *Aligned Meridians* | Form | Your Strikes deal +2 damage to anything bigger than you: devils unbound, monsters, Legends and foes of a higher Tier. |
-| II | **Knees and Jabs** | Passive | No Wasted Palm | When a foe at Close misses you, gain 1 Flame. |
-| II | **Nerve Pinch** | Gambit (2 Flame) | No Wasted Palm or Made for Monsters | Two fingers on the right nerve: the target is Weakened. |
-| II | **A Palm for Everyone** | Upgrade of *Aligned Meridians* | No Wasted Palm | When your palms hit two or more different foes in one flurry, each of those foes loses 1 Flame. |
-| II | **Every Palm Lands** | Upgrade of *Aligned Meridians* | No Wasted Palm | When every palm of a flurry hits, the last one deals 1 more damage. |
-| III | **Fast Hands** | Passive | Knees and Jabs or Two Fingers | Foes at Close gain 1 less Flame from Presses against you. |
-| III | **Answering Knee** | Upgrade of *Knees and Jabs* | Knees and Jabs | A foe at Close that misses you also loses 1 Guard, as if you'd hit it with a Press. |
-| III | **Burning Finger** | Active · Strike (1 Flame) | Nerve Pinch or Restraint | A Strike that ignores Armor; the target is Vulnerable until the end of its next turn. |
+| I | **It Looked Like Nothing** | Upgrade of *Aligned Meridians* | Form | A foe that isn't at Close can't clash your Strikes. |
+| II | **Knees and Jabs** | Passive | No Wasted Palm | When a foe at Close misses you, push it one band away. |
+| II | **No Sky for the Wicked** | Upgrade of *Aligned Meridians* | No Wasted Palm or It Looked Like Nothing | When your Strike hits a flying or climbing foe, it [falls](combat.md#height): 2 damage for each band, and it's Prone. |
+| II | **A Palm for Everyone** | Upgrade of *Aligned Meridians* | No Wasted Palm | Every palm that hits a mob removes a body, instead of one body between them. |
+| II | **Every Palm Lands** | Upgrade of *Aligned Meridians* | No Wasted Palm | When every palm of a flurry hits, throw one more. |
+| III | **Fast Hands** | Passive | Knees and Jabs or Two Fingers | Your free move ignores Withdraw. |
+| III | **Answering Knee** | Upgrade of *Knees and Jabs* | Knees and Jabs | The foe Knees and Jabs pushes also takes 2 damage. |
+| III | **Burning Finger** | Active · Strike · Blunt (1 Flame) | No Sky for the Wicked or Restraint | A Strike that ignores Armor; the target is Vulnerable until the end of its next turn. |
 | III | **Too Many to Count** | Upgrade of *Aligned Meridians* | A Palm for Everyone or Every Palm Lands | A foe hit by two or more palms of one flurry takes a curse on its next attack. |
 | IV | **Empty Palm Vanquishes the Wicked** | Active · Free | Burning Finger or Too Many to Count | Once a fight, right after a flurry in which three or more palms hit, finish it with a thrust that cracks the air. The foe you Struck and every foe at Close to it take damage equal to your Tier and are Dazed. |
 
@@ -460,44 +460,44 @@ An open hand, moving gently, thirty paces from you. Then a palm of air that nobo
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Bell Across the Yard** | Passive · Unarmed | Form | Your Presses reach Medium. In Aligned Meridians, they reach one band further than your Strikes. |
-| I | **Push of Air** | Passive | Form | You can push, ring, flip or knock over anything a strong shove would move, as far away as your attacks reach: a bell, a lever, a door, a lamp. |
-| I | **It Looked Like Nothing** | Upgrade of *Aligned Meridians* | Form | Your first Strike each fight can't be clashed and can't be answered by an interrupt. |
-| II | **The Great Palm** | Upgrade of *Aligned Meridians* | Bell Across the Yard or It Looked Like Nothing | Instead of a flurry, you can throw all your palms as one: an invisible palm the size of a house. It's one roll, at one foe. It ignores Scale. If it hits, all your other palms land with it, and against anything bigger than you each of them deals 2 more damage. If it misses, they all miss. |
-| II | **Ovis' Palm** | Active · Strike | Bell Across the Yard | A Strike that pushes the target two bands. |
+| I | **Push of Air** | Upgrade of *Aligned Meridians* | Form | You can push, ring, flip or knock over anything a strong shove would move, as far away as your attacks reach: a bell, a lever, a door, a lamp. |
+| I | **Made for Monsters** | Upgrade of *Aligned Meridians* | Form | Your Strikes deal +2 damage to anything bigger than you: devils unbound, monsters, Legends and foes of a higher Tier. |
+| II | **The Great Palm** | Upgrade of *Aligned Meridians* | Bell Across the Yard or Made for Monsters | Instead of a flurry, you can throw all your palms as one: an invisible palm the size of a house. It's one roll, at one foe. It ignores Scale, and gets +1 boon against anything bigger than you. If it hits, all your other palms land with it, and against anything bigger than you each of them deals 2 more damage. If it misses, they all miss. |
+| II | **Ovis' Palm** | Active · Strike · Blunt | Bell Across the Yard | A Strike that pushes the target two bands. |
 | II | **Ringing Bell** | Upgrade of *Bell Across the Yard* | Bell Across the Yard | A Press that hits from Medium also pushes the target one band. |
-| II | **Read the Air** | Passive | Bell Across the Yard or Push of Air | Attacks against you never get boons from your being Prone or Blinded, or from high ground. |
-| III | **Handprint in the Street** | Upgrade of *The Great Palm* | The Great Palm | When the great palm hits, it also knocks the target Prone, and every other foe at Close to it takes 2 damage. |
-| III | **Ox-Cart Force** | Passive · Unarmed | The Great Palm or Ovis' Palm | Your Strikes deal +2 damage to foes of a higher Tier. |
+| II | **Read the Air** | Passive | Bell Across the Yard or Push of Air | Light and heavy cover don't help against your attacks, and neither does being Concealed. |
+| III | **Handprint in the Street** | Upgrade of *The Great Palm* | The Great Palm | When the great palm hits, it also knocks the target Prone, and every other foe at Close to it takes damage equal to your Tier. Armor doesn't lessen it. |
+| III | **Ox-Cart Force** | Upgrade of *Made for Monsters* | Made for Monsters + The Great Palm | Made for Monsters adds your Tier in damage instead of 2. |
 | III | **Cart Over the Cliff** | Upgrade of *Ovis' Palm* | Ovis' Palm | If Ovis' Palm pushes the target into a hazard or another foe, both take damage equal to your damage bonus. |
 | III | **Ovis' Second Lesson** | Passive · Unarmed | Ovis' Palm + Primal Movement ([Krayu Mat and Aguray Mat](#krayu-mat-and-aguray-mat)) | Your Unarmed Strikes ignore Scale against unbound devils and things of the void. |
-| III | **Palm on the Wind** | Passive | Ovis' Palm + Fingertip Push ([Flying Snow](#flying-snow)) | After Ovis' Palm, you may move one band toward the target for free. |
-| IV | **YISUN's Open Palm** | Active · Strike | Handprint in the Street or Ox-Cart Force or Cart Over the Cliff | Once a fight, a Strike that can't be clashed, can't miss (treat any roll as a hit) and ignores Guard. |
+| III | **Palm on the Wind** | Upgrade of *Ovis' Palm* | Ovis' Palm + Fingertip Push ([Flying Snow](#flying-snow)) | After Ovis' Palm, you can move one band any way you like, for free, ignoring Withdraw. |
+| IV | **YISUN's Open Palm** | Active · Strike · Blunt | Handprint in the Street or Ox-Cart Force or Cart Over the Cliff | Once a fight, a Strike that can't be clashed, can't miss (treat any roll as a hit) and ignores Guard. |
 
 **Branch: Trigram Mantra** (calm). Keystone **Turn the Point** adds to the Form: Little-Finger Parry costs no Flame.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Wisdom** | Passive | Form | Once a fight, ask the GM which foe is weakest; your first attack on it gets +1 boon. |
-| I | **Prayer of Forgiveness** | Active · Action | Form | Once a fight, ask forgiveness for the violence you're about to inflict: gain 2 Flame. |
+| I | **Wisdom** | Passive | Form | When a fight starts, the GM tells you which foe is weakest. Your first Strike on it gets +1 boon. |
+| I | **Prayer of Forgiveness** | Active · Action | Form | Once a fight, ask forgiveness for the violence you're about to inflict: gain 2 Flame and let go of any Hatred. |
 | I | **Little-Finger Parry** | Interrupt (1 Flame) | Form | In Aligned Meridians, once a round, turn a hit from a weapon into a miss on a d6 roll of 4–6. |
 | I | **Still Water** | Passive | Form | +1 Defense while you have 2 Flame or less. |
-| II | **Restraint** | Passive | Wisdom | When you choose not to Strike on a turn, gain 2 Flame. |
-| II | **Detachment** | Upgrade of *Wisdom* | Wisdom | Wisdom also tells you that foe's Defense and Armor, and works twice a fight. |
+| II | **Restraint** | Upgrade of *Aligned Meridians* | Wisdom | On a turn when you don't use your Press, your Strike throws one more palm. Once it has, your Press is spent for the turn. |
+| II | **Detachment** | Upgrade of *Wisdom* | Wisdom | Wisdom also tells you that foe's Defense and Armor. When it drops, the GM names the next weakest. |
 | II | **A Short Lecture** | Passive · Unarmed | Wisdom | Your first Strike against the foe Wisdom named deals +Tier damage. |
 | II | **Two Fingers** | Upgrade of *Little-Finger Parry* | Little-Finger Parry | Little-Finger Parry works on a roll of 3–6. |
 | II | **Guard the Guest** | Upgrade of *Little-Finger Parry* | Little-Finger Parry | Little-Finger Parry can protect an ally at Close instead of you. |
-| III | **Emptiness** | Passive | Restraint + Knees and Jabs | You can't be Dazed, Pacified or given Hatred, and when Restraint gives you Flame you also get +1 Defense until your next turn. |
-| III | **Teacher's Bruise** | Passive | Restraint | Your Strikes can leave a foe alive and beaten instead of dead; a Strike you make this way gets +1 boon. |
+| III | **Emptiness** | Passive | Restraint + Knees and Jabs | You can't be Dazed, Pacified or given Hatred. |
+| III | **Teacher's Bruise** | Upgrade of *Aligned Meridians* | Restraint | Your Strikes can leave a foe alive and beaten instead of dead. A Strike you make this way at a bloodied foe gets +1 boon. |
 | IV | **Turn the Point** | Interrupt (3 Flame) | Fast Hands or Emptiness | Once a fight, cancel a Strike entirely and the attacker loses its wagered Flame. |
 | IV | **No Bottom to the Well** | Upgrade of *Turn the Point* | Turn the Point | Turn the Point can be used twice a fight. |
 
-**Capstone (Tier V, two keystones):** **The First Palm** · Strike: the style the god Ovis taught the angels. Once a fight, one palm for every foe there is: you Strike every foe you can see at full damage.
+**Capstone (Tier V, two keystones):** **The First Palm** · Strike: the style the god Ovis taught the angels. Once a fight, one palm for every foe there is: you Strike every foe you can see at full damage. Every palm is Blunt.
 
-**An example.** Ama is a Tier IV student with *The Great Palm* and *No Wasted Palm*, across a courtyard from an elite and two guards. All three are within Long, so she never has to move. She Presses the elite and Strikes it, and throws two more palms at the guards. The Strike hits. One palm hits a guard for 2, the other misses, she rolls it again, and it hits. Next turn the gate falls and something much bigger looks in. It's a Tier above her, which would mean a curse on every attack. She puts all three palms into one, so there's no curse. The Strike hits for its full damage, plus 4 for each of the other two palms.
+**An example.** Ama is a Tier IV student with *The Great Palm* and *No Wasted Palm*, across a courtyard from an elite and two guards. All three are within Long, so she never has to move. She Presses the elite and Strikes it, and throws two more palms at the guards. The Strike hits. One palm hits a guard for 2, the other misses, she rolls it again, and it hits. Next turn the gate falls and something much bigger looks in. It's a Tier above her, which would mean a curse on every attack. She puts all three palms into one, so there's no curse, and something that big is hard to miss: she gets a boon instead. The Strike hits for its full damage, plus 4 for each of the other two palms.
 
 ??? note "Design note"
 
-    The old Form was +1 damage to big things, which said nothing about how the style looks. Ethan's reading of the comic is that Empty Palms is strong and straightforward, known for many strikes at once and for invisible palms of air thrown a long way, and that the one enormous palm it can throw is how it fights titans. So that's the whole style now: many palms or one great one, and nothing to keep count of between turns. The number of palms, the great palm's rules and the way anger spoils a flurry are this game's own. Little-Finger Parry used to be free, and was worth more than the palms were, so now it costs Flame (see the [mock fights](playtest.md#many-palms)). [Leisure Kicks](#leisure-kicks) also throws flurries, but those are Presses, at Close, and feed its pride.
+    The old Form was +1 damage to big things, which said nothing about how the style looks. Ethan's reading of the comic is that Empty Palms is strong and straightforward, known for many strikes at once and for invisible palms of air thrown a long way, and that the one enormous palm it can throw is how it fights titans. So that's the whole style now: many palms or one great one, and nothing to keep count of between turns. The number of palms, the great palm's rules and the way anger spoils a flurry are this game's own. Little-Finger Parry used to be free, and was worth more than the palms were, so now it costs Flame (see the [mock fights](playtest.md#many-palms)). In December 2026 the nodes were tidied so that each branch answers one question: how many you hit, how big you can fight, and how you keep your head (see [the tidy-up](playtest.md#empty-palms-tidied-up)). [Leisure Kicks](#leisure-kicks) also throws flurries, but those are Presses, at Close, and feed its pride.
 
 ## Krayu Mat and Aguray Mat
 
@@ -605,7 +605,15 @@ The edge of the hand made a blade. A killing school: devastating early, exhausti
 
 **Armour:** Light. It wears you out fast enough without plate.
 
-**Form (root):** **Sword Hand**: your Unarmed attacks, with the edge of a hand, foot or finger, are also Bladed. Your Unarmed Strikes get +4 damage (+6 from Tier III) until you're winded. From round 4 on you're winded: you lose that extra damage, take a curse on all attacks and have only one action a turn. Dropping a foe gives you your wind back until the end of your next turn.
+**Form (root):** **Sword Hand**: your Unarmed attacks, with the edge of a hand, foot or finger, are also Bladed, unless they're Blunt. You have breaths equal to your Might. Each Strike you make in this Form that's both Unarmed and Bladed costs one breath, hit or miss, and deals +4 damage (+6 from Tier III). With no breath left you're winded (below).
+
+**Kill them before you run out of breath.** The school teaches nothing about what to do if the fight goes on.
+{ #breath }
+
+- **Breaths.** You start each fight with breaths equal to your Might. The Strike that spends your last one still counts as made with breath. Presses and gambits cost none, and neither does a [Blunt](equipment.md#attack-tags) blow, which has no edge and gets no extra damage either.
+- **Winded.** With no breath left your Strikes lose the extra damage and all your attacks take a curse. From your next turn on, you have only one action a turn.
+- **A kill gets you a breath.** If you have no breath left when you drop a foe, you get one back. If you still have some, you don't. A mob counts only when its last body falls.
+- **It follows you.** Changing your Form, or dropping it, doesn't rest you. You stay winded in any Form, or in none, until you drop a foe.
 
 ???+ info "Tree diagram"
 
@@ -613,54 +621,58 @@ The edge of the hand made a blade. A killing school: devastating early, exhausti
 
     Scroll sideways on a small screen, or [open it full size](tree-diagrams/pattram-sword-hand.svg).
 
-**Branch: Edge of the Hand** (cutting). Keystone **Sever Rock** adds to the Form: ignore 2 Armor.
+**Branch: Edge of the Hand** (cutting). Keystone **Sever Rock** adds to the Form: while you have breath, your Strikes ignore all Armor.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Part Flesh** | Passive · Unarmed | Form | Your Strikes ignore 1 Armor. |
-| I | **Practice on Trees** | Passive | Form | Your Strikes against objects and features ignore Armor, and once a fight a Strike can also remove one cover feature at Close. |
-| II | **Sunder Armour** | Passive · Unarmed | Part Flesh | A Strike that hits lowers the target's Armor by 1 for the rest of the fight. |
+| I | **Part Flesh** | Passive · Unarmed + Bladed | Form | Your Strikes ignore 1 Armor. |
+| I | **Practice on Trees** | Passive · Unarmed + Bladed | Form | Your Strikes ignore the Armor of objects and features. When your Strike hits a foe, it also destroys one feature next to it. |
+| II | **Sunder Armour** | Passive · Unarmed + Bladed | Part Flesh | A Strike that hits lowers the target's Armor by 1 for the rest of the fight. |
 | II | **Hand Like a Cleaver** | Upgrade of *Part Flesh* | Part Flesh | Your Strikes deal their damage straight past vigor. |
-| II | **Bare-Skin Killer** | Passive · Unarmed | Part Flesh | Your Unarmed Strikes deal +1 damage to foes with no Armor. |
+| II | **Bare-Skin Killer** | Passive · Unarmed + Bladed | Sunder Armour | Your Strikes deal +2 damage to a foe whose Armor you've lowered this fight. |
 | II | **Disarming Chop** | Gambit (2 Flame) | Part Flesh | A chop to the wrist: the target is Disarmed. |
-| II | **Hands and Feet** | Passive | Part Flesh + Long Legs ([Leisure Kicks](#leisure-kicks)) | After a Press hit with a kick this turn, your Sword Hand Strike ignores 1 more Armor. |
+| II | **Hands and Feet** | Passive · Unarmed + Bladed | Part Flesh + Long Legs ([Leisure Kicks](#leisure-kicks)) | After a Press hit with a kick this turn, your Strike ignores 1 more Armor. |
 | III | **Cleave Bone** | Active · Strike (2 Flame) | Sunder Armour or Practice on Trees | A Strike that also makes the target Weakened. |
-| III | **Strip to the Bone** | Upgrade of *Sunder Armour* | Sunder Armour | On a crit, Sunder Armour lowers the target's Armor by 2. |
-| III | **Spine Break** | Upgrade of *Cleave Bone* | Cleave Bone | On a crit, Cleave Bone also leaves the target Immobile. |
-| IV | **Sever Rock** | Active · Strike | Cleave Bone or Strip to the Bone | A Strike that ignores Armor and cover and removes one feature at the target's band. |
-| IV | **Thirty Places** | Upgrade of *Sever Rock* | Sever Rock | A foe Sever Rock drops is scattered to thirty places: it can't be Rescued, and a devil or angel can't return. |
+| III | **Strip to the Bone** | Upgrade of *Sunder Armour* | Sunder Armour | Sunder Armour lowers the target's Armor by 2 instead of 1. |
+| III | **Spine Break** | Upgrade of *Cleave Bone* | Cleave Bone | Cleave Bone also leaves the target Immobile. |
+| IV | **Sever Rock** | Active · Strike | Cleave Bone or Strip to the Bone | A Strike that costs 2 breaths, and you need both. It deals extra damage equal to your Tier, and if it hits, the target has no Armor for the rest of the fight. |
+| IV | **Thirty Places** | Upgrade of *Sever Rock* | Sever Rock | A foe Sever Rock drops is scattered to thirty places: it can't be Rescued, and a devil or angel can't return. You get a breath back for it even if you have some left. |
 
-**Branch: Killing School** (speed). Keystone **Terrible Sight** adds to the Form: you're winded from round 5, not round 4.
+**Branch: Killing School** (speed). Keystone **Terrible Sight** adds to the Form: while you have breath, you can Strike with 2 less Flame than the target's Guard asks for.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **First Blood** | Passive | Form | +1 starting Flame. |
-| I | **Low Oak Opening** | Upgrade of *Sword Hand* | Form | In rounds 1–3, your Unarmed Strikes get +1 to hit. |
-| II | **A Few Serious Blows** | Passive · Unarmed | First Blood | Your first Strike each fight deals +1 damage, or +Tier against a foe of a higher Tier. |
-| II | **Blood Before Breakfast** | Upgrade of *First Blood* | First Blood | First Blood gives +2 starting Flame if you Strike on your first turn. |
-| II | **Two Blows, One Breath** | Passive · Unarmed | First Blood | If your Press and Strike both hit the same foe in one turn, the Strike deals +1 damage. |
+| I | **Low Oak Opening** | Upgrade of *Sword Hand* | Form | While you have breath, your Strikes get +1 to hit. |
+| II | **A Few Serious Blows** | Passive · Unarmed + Bladed | First Blood | Your first Strike each fight deals extra damage equal to your Tier. |
+| II | **Blood Before Breakfast** | Upgrade of *First Blood* | First Blood | First Blood gives +2 starting Flame instead of +1. |
+| II | **Two Blows, One Breath** | Passive · Unarmed + Bladed | First Blood | If your Press and Strike both hit the same foe in one turn, the Strike deals +1 damage. |
 | II | **Killer's Stare** | Gambit (2 Flame) | First Blood | The target gains Hatred of you and can't move away from you on its next turn. |
 | III | **Kill to Rest** | Passive · Unarmed | A Few Serious Blows or Blood Before Breakfast | Dropping a foe gives you 2 Flame. |
 | III | **Serious Blow** | Upgrade of *A Few Serious Blows* | A Few Serious Blows | A Few Serious Blows also applies to your first Strike against each new foe. |
 | III | **Three Blows** | Upgrade of *Two Blows, One Breath* | Two Blows, One Breath | Two Blows, One Breath adds +2 damage instead of +1. |
-| IV | **Terrible Sight** | Active · Strike | Kill to Rest or Serious Blow | Once a fight, Strike, and if it drops the target, Strike again at another foe in reach. |
+| IV | **Terrible Sight** | Active · Strike | Kill to Rest or Serious Blow | Once a fight, Strike, and if it drops the target, Strike another foe in reach, wagering the same Flame again at no cost. Each Strike costs its breath as usual. |
 | IV | **No One Left Standing** | Upgrade of *Terrible Sight* | Terrible Sight | Each foe Terrible Sight drops gives another Strike at a new foe in reach, up to your Tier Strikes in all. |
 
-**Branch: Low Oak Training** (endurance). Keystone **Three Monks** adds to the Form: +1 Armor.
+**Branch: Low Oak Training** (endurance). Keystone **Three Monks** adds to the Form: +1 damage for each Debt you owe your school, up to +3, winded or not.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Train Until You Vomit** | Passive | Form | +1 HP per Tier. |
-| I | **Fists Like Wood** | Passive · Unarmed | Form | Your Unarmed Strikes can't be Disarmed or broken, and striking stone, iron or armour never hurts you. |
+| I | **Train Until You Vomit** | Active · Free | Form | Once a turn, when you have no breath left, lose HP equal to twice your Tier to get one back. |
+| I | **Fists Like Wood** | Passive · Unarmed + Bladed | Form | While you're winded, your Strikes still deal +2 damage. |
 | II | **Ruined Body** | Passive | Train Until You Vomit or Fists Like Wood | You can't be Weakened. |
-| II | **Vomit Again** | Upgrade of *Train Until You Vomit* | Train Until You Vomit | +1 Armor while bloodied. |
-| II | **Iron Skull Drills** | Passive | Train Until You Vomit + Impervious ([Head of John](#head-of-john)) | Unarmed attacks deal 1 less damage to you. |
-| III | **Last Strength** | Interrupt | Ruined Body or Vomit Again | Once a fight, when you'd be defeated, make a Strike first. |
-| III | **Exhausted Killer** | Passive | Ruined Body + A Few Serious Blows | While bloodied, your Strikes deal +2 damage, and being winded doesn't curse your attacks. |
+| II | **Vomit Again** | Upgrade of *Train Until You Vomit* | Train Until You Vomit | Train Until You Vomit costs HP equal to your Tier instead of twice your Tier. |
+| II | **Iron Skull Drills** | Passive | Train Until You Vomit + Impervious ([Head of John](#head-of-john)) | A foe that hits you with an Unarmed attack takes 1 damage. |
+| III | **Last Strength** | Interrupt | Ruined Body or Vomit Again | Once a fight, when you'd be defeated, make a Strike first. It gets Sword Hand's extra damage and costs no breath, even if you're winded. |
+| III | **Exhausted Killer** | Passive | Ruined Body + A Few Serious Blows | Being winded doesn't curse your attacks. While you're winded, your Strikes that are both Unarmed and Bladed deal +2 damage. |
 | III | **Predator's Hunger** | Upgrade of *Sword Hand* | Ruined Body | While bloodied, your Unarmed Strikes get +1 to hit. |
-| IV | **Three Monks** | Passive | Last Strength or Exhausted Killer | You may ignore being winded for the rest of the fight by taking 1 Debt to your school. |
+| IV | **Three Monks** | Active · Free | Last Strength or Exhausted Killer | Once a turn, when you have no breath left, take 1 Debt to your school to get one back. |
 
-**Capstone (Tier V, two keystones):** **Evil School** · Free: once a fight, for the rest of the round every unarmed Strike you make ignores Guard and drops any foe it leaves bloodied. Afterwards you're Stunned and take a Scar.
+**Capstone (Tier V, two keystones):** **Evil School** · Strike: once a fight, make one Strike for each breath you have left, at any foes in reach, splitting your Flame between them. They ignore Guard and drop any foe they leave bloodied. Afterwards you have no breath left, you're Stunned and you take a Scar.
+
+??? note "Design note"
+
+    Being winded used to start in round 4, whatever you'd done until then. Ethan asked whether it could follow the blows you strike instead, and then whether an Attribute could set the number, so it's a breath for each Strike and Might says how many. A usual fight takes two or three Strikes, so Might 2 runs out in about half of them, and Might 4 in about one in five. A kill gives a breath only to someone who has none, because with a breath for every kill a fighter with Might 4 was almost never winded (see the [mock fights](playtest.md#pattram-breaths)).
 
 ## Leisure Kicks
 
@@ -766,7 +778,7 @@ Three metal studs, driven through your own skull. After that nothing can cut you
 { #the-head-that-wont-die }
 
 - **Seeing it coming.** A perfect blow goes for the head, which is why a crit does nothing to you. But you have to meet it. A Strike from a Concealed foe, or any Strike while you're Blinded or Stunned, finds the rest of you. So do Areas, poison, hazards and gambits.
-- **With your head.** Any Unarmed Strike at Close can be made with your head, whatever style it comes from. *Headbutt* and *Forehead Beam* always are.
+- **With your head.** Any Unarmed Strike at Close can be made with your head, whatever style it comes from. *Headbutt* and *Forehead Beam* always are. A blow with your head is [Blunt](equipment.md#attack-tags).
 - **When your body falls.** At 0 HP you're defeated and take a Wound, like anyone. You're also *just a head*, lying where you fell. This works whichever Form you're in: the studs don't come out.
 - **Just a head.** Nothing can hurt you. You gain Flame each round as usual, and at the end of the round you do one thing: Press a foe at Close with your teeth, or Gather. You can't move, Strike, clash or use interrupts. A fight with nobody left standing is lost, however many heads are still shouting.
 - **Put back together.** If an ally Rescues you before the fight ends, your head goes back on and no harm's done: you lose the Wound from that fall too. After the fight the body has gone cold, and the Wound stays until you rest.
@@ -785,16 +797,16 @@ Three metal studs, driven through your own skull. After that nothing can cut you
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Headbutt** | Active · Strike | Form | A Strike at Close with your head. It ignores Armor. |
+| I | **Headbutt** | Active · Strike · Blunt | Form | A Strike at Close with your head. It ignores Armor. |
 | I | **Thick Skull** | Passive | Form | You can't be Dazed. |
 | II | **Break the Wall** | Passive | Headbutt | Strikes with your head ignore cover and destroy one feature at Close: a door, a pillar, a temple wall. |
-| II | **Skull Charge** | Gambit (2 Flame) | Headbutt | Rush the target head down as part of the attack, ending at Close to it: it's Prone. |
+| II | **Skull Charge** | Gambit · Blunt (2 Flame) | Headbutt | Rush the target head down as part of the attack, ending at Close to it: it's Prone. |
 | II | **Iron Brow** | Upgrade of *Headbutt* | Headbutt | Headbutt pushes the target one band. |
 | II | **Stone Brow** | Upgrade of *Headbutt* | Headbutt | When a Headbutt hits, you can spend 1 Flame to leave the target Immobile. |
 | III | **Crack Bone** | Passive | Break the Wall | Your first Headbutt that hits each foe in a fight makes it Dazed. |
 | III | **Skull Bell** | Upgrade of *Headbutt* | Iron Brow or Stone Brow | Your first Headbutt that crits on each foe in a fight leaves it Stunned. |
 | III | **Through the Shield Line** | Upgrade of *Skull Charge* | Skull Charge | Skull Charge also knocks Prone a second foe at Close to the target. |
-| IV | **Forehead Beam** | Active · Strike | Crack Bone or Skull Bell or Through the Shield Line | A Strike that reaches Long, using your Guard as your damage bonus. |
+| IV | **Forehead Beam** | Active · Strike · Blunt | Crack Bone or Skull Bell or Through the Shield Line | A Strike that reaches Long, using your Guard as your damage bonus. |
 | IV | **The Skull Rings Out** | Upgrade of *Forehead Beam* | Forehead Beam | Forehead Beam hits as a Burst. |
 
 **Branch: Second Stud: The Skin** (meeting the blow). Keystone **No Blade Cuts It** adds to the Form: Take It on the Brow costs 1 less Flame.
@@ -850,7 +862,7 @@ You are a furnace. Weeks of herbs and pain have soaked your flesh in hot black A
 
 **Armour:** Any. With the fire lit, plate weighs nothing.
 
-**Form (root):** **Kindled Flesh**: you can light the fire in your flesh, and put it out (below). While it's lit, your Unarmed Strikes and thrown objects get +2 damage.
+**Form (root):** **Kindled Flesh**: you can light the fire in your flesh, and put it out (below). While it's lit, your Unarmed Strikes and thrown objects get +3 damage.
 
 **The furnace.** The strength is all there the moment you light it. So is the hunger.
 { #the-furnace }
@@ -858,7 +870,7 @@ You are a furnace. Weeks of herbs and pain have soaked your flesh in hot black A
 - **Light the fire** · Free: while you're in *Kindled Flesh*, once on each of your turns, before you attack, you can light the fire or put it out. You start every fight with it out. Until you light it you have no more strength than anyone else, and you burn no food.
 - **Your strength** comes all at once, and depends on your Tier (see the table). While the fire is lit, anything you can lift, you can throw.
 - **Fuel** is the food in your belly, from 0 to 6. While the fire is lit, it burns 1 at the end of each of your turns. If you have none, it eats you instead: you lose HP equal to twice your Tier. Armor, vigor and interrupts can't stop it. A fire that's lit while you have no Fuel is *burning empty*.
-- **It doesn't go out by itself.** If you change to another Form, you keep the +2 damage and the lifting, and the fire keeps burning your food, and then you. To put it out you have to come back to *Kindled Flesh*. The Form's upgrades and keystones stay behind, as [they always do](#always-on). [Ki Rata](#ki-rata)'s *Single Point* shuts out the strength but not the hunger. The fire goes out when you go down, and when the fight ends.
+- **It doesn't go out by itself.** If you change to another Form, you keep the +3 damage and the lifting, and the fire keeps burning your food, and then you. To put it out you have to come back to *Kindled Flesh*. The Form's upgrades and keystones stay behind, as [they always do](#always-on). [Ki Rata](#ki-rata)'s *Single Point* shuts out the strength but not the hunger. The fire goes out when you go down, and when the fight ends.
 - **Eat** · Action: once a turn, in any Form, get a whole meal down in the middle of the fight and gain 3 Fuel. You carry three meals into each fight. They don't count as items.
 - **Combustion.** If the fire takes your last HP, you go up in flames as you fall. Everyone at Close, friend or foe, takes damage equal to twice your Tier.
 - **What you ate today** decides how you start. If you ate three or four times what anyone else does, you have 4 Fuel and three meals on you. If you ate what everybody else eats, you have 1 Fuel and no meals. If you ate nothing, you have neither.
@@ -878,7 +890,7 @@ You are a furnace. Weeks of herbs and pain have soaked your flesh in hot black A
 
     Scroll sideways on a small screen, or [open it full size](tree-diagrams/demon-flips-the-cart.svg).
 
-**Branch: Lift the Cart** (throwing bigger and bigger things). Keystone **Throw the Ship** adds to the Form: +1 more damage while the fire is lit.
+**Branch: Lift the Cart** (throwing bigger and bigger things). Keystone **Throw the Ship** adds to the Form: while the fire is lit, any foe you throw, or hit with something you throw, is also Prone.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -887,45 +899,45 @@ You are a furnace. Weeks of herbs and pain have soaked your flesh in hot black A
 | II | **Hurl a Man** | Active · Strike | One Finger or By the Belt | A Strike that pushes the target three bands. |
 | II | **Pick Up the Wall** | Upgrade of *One Finger* | One Finger | Thrown objects reach Medium. |
 | II | **Lift From the Ring** | Passive | One Finger + Pankration Hold ([Pankrash Circle Fighting](#pankrash-circle-fighting)) | A Strike against a foe you're holding pushes it two bands when you let go. |
-| II | **Ox in the Arms** | Passive · Unarmed or Thrown | One Finger or By the Belt | Your Unarmed Strikes and thrown objects (Thrown) deal +1 damage, and Hook costs you 1 less Flame. |
+| II | **Ox in the Arms** | Passive · Unarmed | One Finger or By the Belt | While the fire is lit, when your Unarmed Strike hits a foe at Close, you swing it into another. One other foe at Close to you takes damage equal to your damage bonus, minus Armor. |
 | II | **Skull Like a Cartwheel** | Passive | One Finger + Headbutt ([Head of John](#head-of-john)) | When you throw a foe into another creature, both take your Tier in damage and the second is Dazed (once a fight for each foe). |
 | III | **House-Sized Boulder** | Upgrade of *Kindled Flesh* | Hurl a Man or Pick Up the Wall | While the fire is lit, whatever you throw at a foe beyond Close hits as a Burst. |
 | III | **Tear Down the House** | Upgrade of *Kindled Flesh* | Pick Up the Wall or Ox in the Arms | While the fire is lit, your Strikes ignore Scale and cover. |
-| III | **Man Into Men** | Upgrade of *Hurl a Man* | Hurl a Man | A foe hurled into another foe deals damage equal to your damage bonus to both. |
+| III | **Man Into Men** | Passive | Hurl a Man | When you throw a foe into another foe, both take damage equal to your damage bonus. |
 | IV | **Throw the Ship** | Active · Strike | House-Sized Boulder or Man Into Men or Tear Down the House | Once a fight, while the fire is lit, hurl something huge: Wave area, Strike damage to all in it. |
-| IV | **Landslide** | Upgrade of *Throw the Ship* | Throw the Ship | Foes Throw the Ship hits are also Prone. |
+| IV | **Landslide** | Upgrade of *Throw the Ship* | Throw the Ship | Foes Throw the Ship hits are buried: Immobile until they spend an action to dig themselves out. |
 
-**Branch: Hold the Bridge** (steaming, fed, and in the way). Keystone **Shoulder It** adds to the Form: +1 Armor while the fire is lit and you have Fuel.
+**Branch: Hold the Bridge** (steaming, fed, and in the way). Keystone **Shoulder It** adds to the Form: once a round, when a foe hurts you while the fire is lit, you can burn 1 Fuel to take less damage, equal to your Tier.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Steaming Body** | Passive | Form | The first time you're bloodied each fight, gain vigor equal to half your Tier (rounded up). |
-| I | **Load Bearer** | Passive | Form | You can't be pushed by a foe of your size or smaller. |
+| I | **Steaming Body** | Passive | Form | While the fire is lit, steam hides you: attacks against you from Short or further take a curse. |
+| I | **Load Bearer** | Passive | Form | While the fire is lit, nothing can push you or knock you Prone. |
 | I | **Eat Like Three** | Upgrade of *Kindled Flesh* | Form | A meal gives you 4 Fuel, not 3, and the first time you Eat each fight is Free. |
 | II | **Clog the Bridge** | Passive | Steaming Body or Load Bearer | Foes can't move past you at Close without your leave. |
-| II | **Hot to Touch** | Upgrade of *Steaming Body* | Steaming Body | A foe that Presses you from Close takes 1 damage. |
+| II | **Hot to Touch** | Upgrade of *Steaming Body* | Steaming Body | While the fire is lit, a foe that Presses you from Close takes damage equal to half your Tier (rounded up), minus Armor. |
 | II | **Heat Haze** | Upgrade of *Steaming Body* | Steaming Body | The first Strike against you each round from a foe at Close takes a curse. |
 | II | **Shut the Damper** | Upgrade of *Kindled Flesh* | Eat Like Three | Once a fight, when you put the fire out, gain vigor equal to the Fuel you have left. |
-| III | **Dead Men and Horses** | Passive | Clog the Bridge | When you drop a foe, you prop it in the way: +1 Defense until your next turn. |
-| III | **Immovable Bulk** | Upgrade of *Clog the Bridge* | Clog the Bridge | You can't be pushed while a foe is at Close to you. |
+| III | **Dead Men and Horses** | Passive | Clog the Bridge | When you drop a foe at Close, you prop it in the way until the end of your next turn: you have heavy cover, and other foes must spend an extra action to come to Close to you. |
+| III | **Immovable Bulk** | Passive | Clog the Bridge | While the fire is lit, a foe that Rushes you bounces off: its Press does nothing, and it falls Prone. |
 | III | **Burn the Miss** | Passive | Clog the Bridge or Hot to Touch | When a foe at Close misses you, it takes damage equal to half your Tier (rounded up). |
-| III | **Share the Table** | Upgrade of *Kindled Flesh* | Shut the Damper | When you Eat, an ally at Close eats too and regains HP equal to your Tier. Once a fight for each ally. |
+| III | **Share the Table** | Upgrade of *Kindled Flesh* | Shut the Damper | When you Eat, an ally at Close eats too, and you both regain HP equal to your Tier. Once a fight for each of you. |
 | IV | **Shoulder It** | Interrupt | Dead Men and Horses or Immovable Bulk or Share the Table | Once a round, take a hit meant for an ally at Close. |
 
-**Branch: Last Meal** (stop eating, and burn). Keystone **Last Meal** adds to the Form: +1 more damage while you're burning empty.
+**Branch: Last Meal** (stop eating, and burn). Keystone **Last Meal** adds to the Form: once a fight, if you'd go down while you're burning empty, you keep standing at 1 HP and nothing can hurt you until the end of your next turn. Then you go up in flames.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Burning Sweat** | Active · Action | Form | Foes at Close take damage equal to your Tier. |
-| I | **Burning Blood** | Passive | Form | While bloodied, you can't be Weakened. |
+| I | **Burning Blood** | Passive | Form | While the fire is lit, you can't be Weakened or Poisoned. |
 | II | **Empty Belly** | Upgrade of *Kindled Flesh* | Burning Sweat or Burning Blood | While you're burning empty, your Unarmed Strikes and thrown objects deal +2 damage, and the fire takes 2 HP less from you. |
 | II | **Let It Out** | Upgrade of *Kindled Flesh* | Burning Sweat or Burning Blood | When the fire eats you, every foe at Close takes damage equal to your Tier. |
-| II | **Red Flush** | Passive | Burning Sweat or Burning Blood | While bloodied, +1 damage. |
+| II | **Red Flush** | Passive | Burning Sweat or Burning Blood | While you're burning empty, +1 to hit. |
 | II | **Scalding Sweat** | Upgrade of *Burning Sweat* | Burning Sweat | Each foe Burning Sweat hurts also loses 1 Guard, as if you'd hit it with a Press. |
 | II | **Feast of Sweat** | Passive | Burning Sweat + Taste ([Murderous Blade](#murderous-blade)) | Each foe Burning Sweat hurts gives you 1 vigor. |
 | III | **Steam Cloud** | Gambit (2 Flame) | Red Flush or Let It Out | Everyone at Close is Blinded until your next turn (not you). |
-| III | **Fire in the Belly** | Upgrade of *Kindled Flesh* | Empty Belly | While you're burning empty, your Strikes deal +2 damage. |
-| III | **Crimson Flush** | Upgrade of *Red Flush* | Red Flush | Red Flush also gives +1 to hit. |
+| III | **Fire in the Belly** | Upgrade of *Empty Belly* | Empty Belly | Empty Belly's extra damage is your Tier, not 2. |
+| III | **Crimson Flush** | Upgrade of *Red Flush* | Red Flush | While you're burning empty, your Strikes can't be clashed. |
 | III | **Breath Like a Forge** | Upgrade of *Burning Sweat* | Scalding Sweat | Burning Sweat also hurts foes at Short. |
 | IV | **Last Meal** | Active · Action | Steam Cloud or Fire in the Belly or Crimson Flush | Once a story, while you're burning empty, burn up: everything at Short or closer takes your max HP in damage, and you die unless an ally Rescues you this round. |
 | IV | **Embers Remain** | Upgrade of *Last Meal* | Last Meal | If an ally Rescues you after Last Meal, you come back at half HP instead of a quarter. |
@@ -934,7 +946,7 @@ You are a furnace. Weeks of herbs and pain have soaked your flesh in hot black A
 
 ??? note "Design note"
 
-    The lore says masters eat three or four times as much as anyone else or burst into flames, and that the oldest stop eating so that their last battle burns up everyone in it. In the first version of this tree hunger was a small bonus you could switch on, and one node took its cost away. Now nothing does. For a short while the strength climbed round by round. Ethan pointed out that the lore says nothing of the kind: the training makes you strong, and that's that. So it's all there at once, and lighting the fire, or leaving it burning in another Form, is your choice. The numbers, eating in the middle of a fight and the rules for lighting the fire are this game's reading. [Pattram Sword Hand](#pattram-sword-hand) is deadly from the first round too, but it tires whatever you do. This style never tires while there's food. It's also a hard one for a beggar: the penniless [Mendicant Knights](#invincible-heavy-crashing-wave) are fond of it, and how they feed it is a story worth telling. The [mock fights](playtest.md#the-furnace) show what a full belly is worth.
+    The lore says masters eat three or four times as much as anyone else or burst into flames, and that the oldest stop eating so that their last battle burns up everyone in it. In the first version of this tree hunger was a small bonus you could switch on, and one node took its cost away. Now nothing does. For a short while the strength climbed round by round. Ethan pointed out that the lore says nothing of the kind: the training makes you strong, and that's that. So it's all there at once, and lighting the fire, or leaving it burning in another Form, is your choice. The numbers, eating in the middle of a fight and the rules for lighting the fire are this game's reading. [Pattram Sword Hand](#pattram-sword-hand) is deadly from the first round too, but it tires whatever you do. This style never tires while there's food. It's also a hard one for a beggar: the penniless [Mendicant Knights](#invincible-heavy-crashing-wave) are fond of it, and how they feed it is a story worth telling. The [mock fights](playtest.md#the-furnace) show what a full belly is worth. Later the tree was [tidied up](playtest.md#demon-flips-the-cart-tidied-up). Everything you can throw matters now, small bonuses made way for things you do, and the third keystone lets you win by burning up.
 
 ## Flying Snow
 
@@ -1377,47 +1389,45 @@ Your weapon leaves your hand, cuts, and comes back because you told it to. A beg
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Quick Whistle** | Passive | Form | Your first Press each fight against a foe at Short gives 1 more Flame. |
+| I | **Quick Whistle** | Passive | Form | The first time you deal orbit damage each fight, one foe takes extra damage equal to half your Tier (rounded up). |
 | I | **Blade Sense** | Passive | Form | You always know where every weapon within Medium is, held or hidden. Yours comes when you call: you can't be Disarmed. |
 | II | **A Lifted Hand** | Passive | Quick Whistle or Blade Sense | A gesture commands your weapons as well as a word: being Sealed stops them only while you're also Immobile. |
 | II | **Ride the Blade** | Stance | Quick Whistle or Blade Sense | A second Form: you stand on your weapon and fly. Your free move covers two bands and ignores Withdraw, and difficult features never slow you. While you're flying, +1 Defense. Your weapon is under your feet, so you fight with what's in your hands: no extra reach and no orbit damage. You command it the same way, so being Sealed grounds you. |
 | II | **Ten Thousand Clean Lines** | Passive | Quick Whistle + Clean Line ([The Art of Cutting](#the-art-of-cutting)) | Your orbit damage gets +1 against a foe you've hit with a Press this turn. |
 | III | **Will Alone** | Passive | A Lifted Hand | You need no word and no gesture: being Sealed never stops your weapons. In Answering Blade, your Strikes and Presses reach Medium. |
 | III | **Blades in Orbit** | Upgrade of *Answering Blade* | Will Alone | Many weapons circle you now, not one. Orbit damage hits every foe at Close, or one foe at Short if none is at Close. |
-| III | **Many Edges** | Passive · Bladed or Smashing | Will Alone | +1 damage per three weapons you keep in the air (max +1). |
+| III | **Many Edges** | Upgrade of *Answering Blade* | Will Alone | Your orbit damage is 2, not 1. |
 | III | **Drive Into the Sea** | Active · Strike | A Lifted Hand | A Strike that may push the target up to two bands; into a hazard it also takes damage equal to your damage bonus. |
 | III | **Look Down on Them** | Upgrade of *Ride the Blade* | Ride the Blade | In Ride the Blade, you always count as having high ground. |
 | IV | **Crushing Weight** | Active · Action (3 Flame) | Blades in Orbit or Drive Into the Sea | Your weapons bear down on a foe within Short: it's Immobile and Vulnerable. |
-| IV | **Thousand Edges** | Upgrade of *Many Edges* | Many Edges | Many Edges counts one per two weapons instead of three (max +2). |
+| IV | **Thousand Edges** | Upgrade of *Answering Blade* | Blades in Orbit | Orbit damage hits one foe at Short as well as every foe at Close. |
 | IV | **Blood Draining Sword Soul** | Upgrade of *Answering Blade* | Crushing Weight + Blades in Orbit | Jagganoth's own secret: it needs his oath or his blade. When your orbit damage hurts a bloodied foe, regain 1 vigor for each. |
 
-**Branch: Edges Turn From Flesh** (defence). Keystone **Turn All Edges** adds to the Form: +1 Armor.
+**Branch: Edges Turn From Flesh** (defence). Keystone **Turn All Edges** adds to the Form: a foe at Close whose Strike misses you takes your orbit damage.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Spinning Ward** | Interrupt (2 Flame) | Form | Once a round, halve a Strike's damage. |
 | I | **Blade at Your Shoulder** | Passive | Form | Your weapon hovers beside you and bats missiles out of the air: +1 Defense against attacks from Short or further. |
 | II | **Red God** | Passive | Spinning Ward | Bladed attacks can't crit against you. |
-| II | **Cage of Blades** | Gambit (3 Flame) | Spinning Ward | Your weapon circles the target faster than it can follow: it's Immobile and Sealed. |
+| II | **Cage of Blades** | Gambit (3 Flame) | Spinning Ward | Your weapon circles the target's head faster than it can speak: it's Sealed. |
 | II | **Ward of Knives** | Upgrade of *Spinning Ward* | Spinning Ward | When Spinning Ward halves a Strike from Close, the attacker takes damage equal to your Tier. |
 | II | **Go to Them** | Upgrade of *Spinning Ward* | Spinning Ward | Spinning Ward can protect an ally at Short or closer instead of you. |
 | II | **Turn Back the Parry** | Interrupt | Spinning Ward or Blade at Your Shoulder | When a foe blocks or clashes your Strike, it takes damage equal to your Tier anyway. |
-| III | **Woven Steel** | Passive | Red God or Ward of Knives | +2 Guard. |
-| III | **Red God's Mantle** | Upgrade of *Red God* | Red God | Bladed attacks also deal 1 less damage to you. |
-| III | **Shroud of Steel** | Upgrade of *Woven Steel* | Woven Steel | Woven Steel also gives +1 Armor against Areas. |
-| III | **Second Ward** | Passive | Turn Back the Parry | Once a fight, you can use two interrupts in one round. |
-| IV | **Turn All Edges** | Interrupt | Woven Steel or Red God's Mantle | Once a fight, an attack against you hits its own maker instead. |
+| III | **Woven Steel** | Passive | Red God or Ward of Knives | In Answering Blade, Strikes from foes at Close deal 2 less damage to you. |
+| III | **Second Ward** | Upgrade of *Spinning Ward* | Ward of Knives or Go to Them | Once a fight, you can use Spinning Ward a second time in the same round. |
+| IV | **Turn All Edges** | Interrupt (3 Flame) | Woven Steel or Second Ward | Once a fight, an attack against you hits its own maker instead. |
 | IV | **Iron Flower Opens** | Upgrade of *Turn All Edges* | Turn All Edges | The attacker is also Disarmed. |
 
-**Branch: Blood Sated** (devastation). Keystone **Cleave the Mountain** adds to the Form: Scatter the Field may push each foe it hits one band.
+**Branch: Blood Sated** (devastation). Keystone **Cleave the Mountain** adds to the Form: when you make an area Strike, your orbit damage that turn also hits every foe the Strike hit.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Death Poetry** | Passive | Form | When you drop a foe, gain 2 Flame and 1 Halo. |
+| I | **Death Poetry** | Passive | Form | Once a turn, when you drop a foe, your blade flies on: another foe at Short or closer takes damage equal to your Tier, minus Armor. |
 | I | **Hungry Steel** | Passive | Form | Your orbit damage gets +1 against a bloodied foe. |
 | II | **Scatter the Field** | Active · Strike | Death Poetry | A Strike in a Sweep area, each foe for half damage. |
 | II | **Blades Already Drawn** | Passive | Death Poetry or Hungry Steel | The first foe whose Strike hits you each fight takes damage equal to half your Tier (rounded up). Your blade was already moving. |
-| II | **Reaping Ring** | Passive | Death Poetry or Hungry Steel | +1 to hit against mobs. |
+| II | **Reaping Ring** | Passive | Death Poetry or Hungry Steel | When your orbit damage hurts a mob, it cuts down one more body. |
 | II | **Devil-King's Thirst** | Passive | Death Poetry + Taste ([Murderous Blade](#murderous-blade)) | When your orbit damage drops a foe, regain HP equal to your Tier. |
 | II | **Lesson of the Law** | Passive | Scatter the Field + Wide Arc ([Sword Law](#sword-law)) | Your area Strikes deal +1 damage to each foe. |
 | III | **Wreck the Ground** | Passive | Scatter the Field | Your Areas destroy features and leave hazards. |
@@ -1476,18 +1486,18 @@ An art of healing and medicine first. Its doctors re-align the Atum with precise
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Wrong Meridian** | Gambit (2 Flame) | Form | A numb arm: the target is Weakened. |
+| I | **Wrong Meridian** | Gambit · Blunt (2 Flame) | Form | A numb arm: the target is Weakened. |
 | I | **Lock the Knee** | Passive | Form | Once a turn, when your Press hits, you can take no Flame from it and leave the target Immobile instead. |
-| II | **Close the Channel** | Gambit (3 Flame) | Wrong Meridian or Lock the Knee | A closed throat: the target is Sealed. |
+| II | **Close the Channel** | Gambit · Blunt (3 Flame) | Wrong Meridian or Lock the Knee | A closed throat: the target is Sealed. |
 | II | **Long Ache** | Passive | Wrong Meridian or Lock the Knee | Statuses you give with this style last at least until the end of your next turn. |
 | II | **Point of Pain** | Upgrade of *Lock the Knee* | Lock the Knee | The first time you use Lock the Knee on each foe, you can leave it Dazed instead of Immobile. |
 | II | **Three Points** | Passive | Wrong Meridian + Lock the Knee | A foe with three different statuses you gave it with this style falls asleep: it's out of the fight, unhurt. A Legend, or a foe of a higher Tier than you, is Stunned instead, once a fight. Mobs don't fall asleep. |
 | III | **Sleeping Draught** | Upgrade of *Three Points* | Three Points + Coated Edge ([The Shadow Arts](#the-shadow-arts)) | Poisoned counts for Three Points if the poison is yours. |
 | III | **Catch Them Falling** | Upgrade of *Three Points* | Three Points | When you put a foe to sleep, an ally at Close regains vigor equal to your Tier. |
-| III | **Unclench the Fist** | Gambit (2 Flame) | Close the Channel | The fight goes out of its hands: the target is Pacified. |
+| III | **Unclench the Fist** | Gambit · Blunt (2 Flame) | Close the Channel | The fight goes out of its hands: the target is Pacified. |
 | III | **Douse the Fire** | Upgrade of *Close the Channel* | Close the Channel | Close the Channel also ends one stance or ongoing technique on the target. |
 | III | **Diagnosis** | Passive | Close the Channel + Doctor's Eye | Your gambits cost 1 less against a foe you hit with a Press this turn. |
-| IV | **Still the Heart** | Gambit (4 Flame) | Unclench the Fist or Diagnosis or Catch Them Falling | A bloodied foe of your Tier or lower drops into a deathlike sleep: it's out of the fight, and wakes unharmed. A bloodied Legend, or a bloodied foe of a higher Tier, is Stunned instead, once a fight. |
+| IV | **Still the Heart** | Gambit · Blunt (4 Flame) | Unclench the Fist or Diagnosis or Catch Them Falling | A bloodied foe of your Tier or lower drops into a deathlike sleep: it's out of the fight, and wakes unharmed. A bloodied Legend, or a bloodied foe of a higher Tier, is Stunned instead, once a fight. |
 
 **Branch: Forbidden Points** (the oathbreaker). Keystone **Stop the Heart** adds to the Form: Forbidden Points cost 1 Flame less.
 
@@ -1495,15 +1505,15 @@ Every gambit here breaks [the oath](#the-doctors-oath).
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Blood Runs Backward** | Gambit (2 Flame) | Form | The target takes damage equal to your Tier + 2, ignoring Armor. |
-| I | **Cripple the Arm** | Gambit (3 Flame) | Form | The target is Weakened for the rest of the fight. |
+| I | **Blood Runs Backward** | Gambit · Blunt (2 Flame) | Form | The target takes damage equal to your Tier + 2, ignoring Armor. |
+| I | **Cripple the Arm** | Gambit · Blunt (3 Flame) | Form | The target is Weakened for the rest of the fight. |
 | II | **Seal the Spring** | Upgrade of *Blood Runs Backward* | Blood Runs Backward | The target also can't regain HP or vigor for the rest of the fight. |
 | II | **No Going Back** | Passive | Blood Runs Backward or Cripple the Arm | The first Forbidden Point you use each fight costs no Flame. |
 | III | **Doctor's Knowledge** | Passive | No Going Back | Your Strikes ignore 2 Armor against living foes. |
 | III | **Bare the Nerve** | Upgrade of *Blood Runs Backward* | Blood Runs Backward | Blood Runs Backward also leaves the target Vulnerable. |
 | III | **Cripple the Leg** | Upgrade of *Cripple the Arm* | Cripple the Arm | Cripple the Arm also leaves the target Immobile until it spends an action to stand on the leg. |
 | III | **Know Where It Hurts** | Passive | No Going Back + Diagnosis | Your Forbidden Points get +1 boon against a foe with a status you gave it with Quiet Hands. |
-| IV | **Stop the Heart** | Gambit (4 Flame) | Doctor's Knowledge or Bare the Nerve or Cripple the Leg | Once a fight against each foe: it takes damage equal to your Tier × 3, ignoring Armor, and is Stunned. A bloodied foe of your Tier or lower dies, unless it's a Legend. |
+| IV | **Stop the Heart** | Gambit · Blunt (4 Flame) | Doctor's Knowledge or Bare the Nerve or Cripple the Leg | Once a fight against each foe: it takes damage equal to your Tier × 3, ignoring Armor, and is Stunned. A bloodied foe of your Tier or lower dies, unless it's a Legend. |
 | IV | **No Pulse** | Upgrade of *Stop the Heart* | Stop the Heart | A foe Stop the Heart drops can't be Rescued or come back, and every foe within Short takes a curse on its next attack. |
 
 **Capstone (Tier V, two keystones):** **Blood Flower Bloom** · Action: once a story, restore every ally in the scene to full HP, clear all statuses, and remove one Scar from someone. It's healing, so a broken oath stops it, and a fallen doctor restores half of each ally's HP instead.

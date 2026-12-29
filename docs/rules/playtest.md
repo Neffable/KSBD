@@ -855,7 +855,7 @@ The script leaves out the capstone, hazards, high ground beyond *High Ground Alw
 
 ## The furnace
 
-In December 2026 [Demon Flips the Cart](styles/demon-flips-the-cart.md#the-furnace) was rebuilt around food. Hunger used to be a bonus: 1 Flame a round for 1 HP, and one node took the HP cost away. Now you light a fire that gives +2 damage at once and burns 1 Fuel a turn. When the Fuel runs out, it burns the fighter. (In between, for a short while, the damage climbed round by round.)
+In December 2026 [Demon Flips the Cart](styles/demon-flips-the-cart.md#the-furnace) was rebuilt around food. Hunger used to be a bonus: 1 Flame a round for 1 HP, and one node took the HP cost away. Now you light a fire that gives +2 damage at once and burns 1 Fuel a turn. When the Fuel runs out, it burns the fighter. (In between, for a short while, the damage climbed round by round.) These numbers are from before the tree was [tidied up](#demon-flips-the-cart-tidied-up), when the fire gave +2 damage. It gives +3 now.
 
 **How the script plays it.** One fighter of the style joins three others, as in [One of each style](#one-of-each-style), 2,500 fights for each number, so chance moves one by about 1 point. Everyone lights the fire on their first turn and leaves it lit. *Fed* starts with 4 Fuel and three meals. It eats when it has an action to spare, takes the free meal of *Eat Like Three*, and gives up its Press to eat when the fire is about to kill it. *No money for food* is the same fighter with 1 Fuel and no meals. *Starving* has the Last Meal branch and eats nothing on purpose (from Tier II, when *Empty Belly* opens). In *long* fights everyone has twice the HP.
 
@@ -897,9 +897,33 @@ Nobody comes out ahead by more than chance. (At Tier I Pilgrim Fist gains about 
 
 The script has no bands, so throwing people about isn't in these numbers, and neither are *Dead Men and Horses*, *Share the Table*, *Last Meal* itself or the capstone. It also doesn't burn your friends when you combust, and nobody in it puts the fire out.
 
-**First things to change** if it's too strong at your table: let the fire burn 2 Fuel a turn from Tier III (about 1 or 2 points), then lower the Form to +1 damage (about 3 points). If it's too weak at Tiers I and II, give it +3 damage there (about 4 points at Tier I).
+**First things to change** if it's too strong at your table: let the fire burn 2 Fuel a turn from Tier III (about 1 or 2 points), then lower the Form to +1 damage (about 3 points). It was too weak at Tiers I and II, so it gives +3 damage now, at every Tier.
 
 `python3 tools/combat-sim/builds.py demons` prints the first table, and `demons carried` the short fights of the second.
+
+## Demon Flips the Cart, tidied up
+
+[Demon Flips the Cart](styles.md#demon-flips-the-cart) kept its fire and its Fuel, and got rules of its own for the rest: the strength comes all at once, Fuel is the only thing to count, everything is something to throw, you're big and in the way, the hunger is never free, and burning up is a way to win. The fire now gives +3 damage instead of +2. Thirteen nodes and all three keystones changed. Most of them used to be small bonuses that any style could have had.
+
+One fighter of the style, played up one branch, in fights with bands, pushes and foes that use their moves: how many more fights in 100 are won than with a fighter who has no style. Before / after, 2,560 fights a cell. Differences of 2 points are mostly luck.
+
+| Tier | Party: Lift the Cart | Party: Hold the Bridge | Party: Last Meal | Alone: Lift the Cart | Alone: Hold the Bridge | Alone: Last Meal |
+| --- | --- | --- | --- | --- | --- | --- |
+| I | 3 / 4 | 4 / 4 | 2 / 4 | 10 / 13 | 10 / 13 | 8 / 13 |
+| II | 2 / 6 | 4 / 4 | 8 / 8 | 11 / 13 | 13 / 15 | 12 / 15 |
+| III | 8 / 8 | 5 / 7 | 5 / 7 | 19 / 19 | 15 / 17 | 12 / 13 |
+| IV | 10 / 9 | 8 / 10 | 5 / 13 | 17 / 17 | 15 / 22 | 5 / 14 |
+| V | 10 / 11 | 7 / 13 | 6 / 11 | 13 / 13 | 11 / 16 | 3 / 6 |
+
+- **The low Tiers are better,** mostly alone. At +4 damage the fire would add only about half a point more in a party.
+- **The Last Meal branch gained the most,** because its keystone buys a turn nothing can hurt you in.
+- ***Ox in the Arms* swings the foe you hit.** A version that needed a foe already held added nothing.
+- ***Shoulder It* takes your Tier off a hit.** Twice your Tier was too strong for someone fighting alone.
+- **Some changes are for the feel of it.** *Immovable Bulk* made no difference that could be measured, and *Dead Men and Horses* and *Steaming Body* are worth about 1 point each.
+- **The stronger fire is still safe to carry into other Forms.** Ten other fist styles were tried with it. At Tiers III and V they came out level or behind. At Tier I Pankrash gained about 6 points.
+- **Not played by the script:** *Shut the Damper*, *Steam Cloud*, the explosion you choose with *Last Meal*, *Embers Remain*, cover on the map and the capstone. It also lets the Press land in *Immovable Bulk*.
+
+`python3 tools/combat-sim/demon.py 2560 old:lift new:lift` runs one branch (also `hold` and `last`; add `modes=party` or `modes=solo`). The older `builds.py demons` plays the new tree too, but has no bands, so it misses most of it. `DEMON=old` gives the tree from before.
 
 ## The lent skin
 
@@ -1065,7 +1089,7 @@ The script has no bands and no capstone, so it doesn't count reach. That makes t
 
 **First things to change** if it's too strong at your table: the third palm waits until Tier V. If it's too weak, *No Wasted Palm* rolls every missed palm again, not just one.
 
-`python3 tools/combat-sim/builds.py palms` prints the tables.
+`python3 tools/combat-sim/builds.py palms` prints the tables. Several nodes have changed since (see [Empty Palms, tidied up](#empty-palms-tidied-up)), so it no longer gives exactly these numbers.
 
 ## One obsession
 
@@ -3241,6 +3265,66 @@ One Sword Law fighter with three fighters of other styles: how many more fights 
 
 `python3 tools/combat-sim/sword_law.py` runs the table. It lets anyone Declare, which the older style tables don't, so compare it only with itself.
 
+## Pattram, by the breath { #pattram-breaths }
+
+[Pattram Sword Hand](styles.md#pattram-sword-hand) was winded from round 4, whatever you'd done until then. Now each Strike costs a breath, and you have as many as your Might. Nearly every node changed with it, so that the tree is about killing before you run out.
+
+One Pattram fighter with three fighters of other styles: how many more fights in 100 the party wins than with a fighter who has no style. 2,000 fights a cell or a little fewer, three kinds of fight averaged. Differences of 1 or 2 points are mostly luck. Before is Might 2, which didn't matter to the old Form.
+
+| Tier | Edge of the Hand: before | after, Might 2 / 3 / 4 | Killing School: before | after, Might 2 / 3 / 4 | Low Oak: before | after, Might 2 / 3 / 4 |
+| --- | --- | --- | --- | --- | --- | --- |
+| I | 11 | 8 / 11 / 14 | 12 | 10 / 14 / 16 | 10 | 8 / 10 / 11 |
+| II | 7 | 7 / 10 / 11 | 11 | 10 / 14 / 16 | 11 | 8 / 10 / 10 |
+| III | 8 | 7 / 8 / 10 | 15 | 14 / 17 / 18 | 14 | 10 / 12 / 12 |
+| IV | 6 | 7 / 9 / 11 | 15 | 16 / 19 / 21 | 19 | 11 / 14 / 13 |
+| V | 7 | 6 / 7 / 9 | 8 | 8 / 9 / 11 | 13 | 10 / 11 / 11 |
+
+- **Might matters now.** The dots cost something elsewhere, and the table counts that: Might 4 leaves less for starting Flame and Defense.
+- **A kill helps only when you have no breath left.** In the Killing School, Might 2 ends 49 to 64% of its fights winded, Might 3 28 to 49%, and Might 4 11 to 27%. With a breath for every kill, Might 4 was winded in 2 to 7%, and the price of the style was gone.
+- **A usual fight takes two or three Strikes.** So breaths past 3 rarely matter, and Might 5 gains little on Might 4 after Tier I.
+- **Killing School is still the best branch** up to Tier IV.
+- **Low Oak gave up its toughness.** It lost the HP and the Armor, and *Three Monks* no longer switches winded off for the whole fight. It's the branch that lost the most, up to 8 points at Tier IV.
+- **Evil School** came out no stronger or weaker than the old capstone, within a point.
+- **Not played by the script:** features, cover, *Disarming Chop*, *Killer's Stare*, *Iron Skull Drills* and *Last Strength*.
+
+`python3 tools/combat-sim/pattram.py` runs the branches. It lets anyone Declare, which the older style tables don't, so compare it only with itself. The sample Belligerent Knight in the full fight test (`table.py`) still plays the old tree, so the difficulty numbers are untouched.
+
+**Blunt.** The same change added the [Blunt](equipment.md#attack-tags) tag for blows with no edge. It only takes the damage of blade passives off palms, headbutts, holds and points, which no build in these tables was using.
+
+## Empty Palms, tidied up
+
+[Empty Palms](styles.md#empty-palms) kept its Form, flurry, keystones and capstone, and 20 of its other nodes changed, so that each branch answers one question. *Many Palms* is how many you hit, *The Great Palm* is how big you can fight, and *Trigram Mantra* is how you keep your head. Nodes about small bits of Flame, about fighting at Close and about waiting are gone.
+
+One Empty Palms fighter with three fighters of other styles, following one branch to its keystone before spending anything elsewhere: how many more fights in 100 the party wins than with a fighter who has no style. Before / after, 3,000 fights a cell, three kinds of fight averaged. Differences of 1 or 2 points are mostly luck.
+
+| Tier | Many Palms | The Great Palm | Trigram Mantra |
+| --- | --- | --- | --- |
+| I | 8 / 8 | 4 / 6 | 10 / 10 |
+| II | 10 / 11 | 4 / 5 | 15 / 13 |
+| III | 5 / 10 | 4 / 6 | 20 / 18 |
+| IV | 20 / 23 | 11 / 13 | 31 / 27 |
+| V | 12 / 14 | 9 / 12 | 18 / 17 |
+
+Against one Legend a Tier above the party:
+
+| Tier | Many Palms | The Great Palm | Trigram Mantra |
+| --- | --- | --- | --- |
+| I | 4 / 2 | -1 / 4 | 2 / 3 |
+| II | 2 / 1 | 3 / 7 | 7 / 4 |
+| III | 1 / 3 | 9 / 16 | 16 / 10 |
+| IV | 10 / 8 | 14 / 24 | 27 / 20 |
+| V | 12 / 12 | 11 / 14 | 15 / 12 |
+
+- **The great palm does its own job now.** The boon against bigger things is most of it. From Tier II, nothing else in the tree is as good against something huge.
+- **It's still the weakest branch in an ordinary fight.** Part of its worth is reach and pushing, which the script can't show.
+- **One more palm is worth having.** *Every Palm Lands* adds about 4 points at Tiers II and III.
+- ***Teacher's Bruise* gave a boon on every Strike for nothing.** That was worth about 3 points, so now it needs a bloodied foe.
+- ***Restraint* is a real choice.** Giving up the Press for one more palm, and spending the spare action on Guard Up, comes out level with Pressing.
+- **A fighter who takes the best of all three branches is as strong as before.**
+- **Not played by the script:** pushes, movement, reach, cover, flying foes, being Prone, Hatred and the capstone.
+
+`python3 tools/combat-sim/palms.py` runs the table. It lets anyone Declare, which the older style tables don't, so compare it only with itself.
+
 ## Pankrash, tidied up
 
 [Pankrash Circle Fighting](styles.md#pankrash-circle-fighting) got rules of its own: the enemy's strength is your weapon, you stand still, you read them and then bet, you make them come to you, it has bad days, and it looks like nothing. Eight nodes broke one of them and were changed: *Vagrant in a Barrel*, *Dedicated to Foolishness*, *Holy Fool*, *Two Masters*, *False Opening*, *Borrowed Strength*, *Ringside Crowd* and *Nothing Is Too Big*.
@@ -3262,6 +3346,41 @@ One Pankrash fighter with three fighters of other styles: how many more fights i
 - **Not played by the script:** throws, hazards, Halo from a crowd, allies' Strikes turned, *Arrows Too*, *Empty the Hand* and the capstone.
 
 `python3 tools/combat-sim/pankrash.py` runs the table. Like Sword Law's, it lets anyone Declare, so don't compare it with the older style tables.
+
+## Sword Souls, tidied up
+
+Ethan agreed one rule above all for [Sword Souls](styles.md#sword-souls): the weapons fight by themselves, and everything feeds their orbit damage. Eleven things changed. *Many Edges* no longer asks you to count weapons, the small gains of Flame are gone, three plain toughness nodes became one, and *Turn All Edges* costs 3 Flame.
+
+How many fights in 100 are won, before / after. Each row is a fighter who follows one branch to its keystone first. Differences of 1 or 2 are mostly luck.
+
+**In a party**, with three fighters of other styles (4,000 fights a cell, three kinds of fight averaged):
+
+| Tier | No style | Command | Edges Turn From Flesh | Blood Sated |
+| --- | --- | --- | --- | --- |
+| I | 51 | 56 / 58 | 53 / 54 | 58 / 57 |
+| II | 58 | 67 / 66 | 63 / 63 | 64 / 64 |
+| III | 52 | 64 / 68 | 63 / 66 | 64 / 64 |
+| IV | 52 | 68 / 77 | 80 / 76 | 71 / 73 |
+| V | 76 | 87 / 91 | 93 / 92 | 88 / 90 |
+
+**Alone**, against foes with half more HP than usual (2,500 fights a cell):
+
+| Tier | No style | Command | Edges Turn From Flesh | Blood Sated |
+| --- | --- | --- | --- | --- |
+| I | 47 | 72 / 70 | 68 / 68 | 72 / 69 |
+| II | 44 | 71 / 71 | 68 / 67 | 64 / 64 |
+| III | 32 | 61 / 63 | 72 / 72 | 64 / 63 |
+| IV | 28 | 69 / 76 | 92 / 86 | 66 / 67 |
+| V | 22 | 64 / 75 | 92 / 89 | 56 / 68 |
+
+- **The branches are closer together.** At Tier IV in a party they were 12 points apart, and now they're 4 apart.
+- **It's level with [Sword Law](#sword-law-reworked)** at Tiers IV and V, which wins 74 to 75 and 90 to 91 in the same test.
+- **Blood Sated is the crowd branch.** At Tier IV it adds 34 points against a crowd, and 13 against a Legend with two others.
+- **Turning a blow back for free was too much.** It was worth about 14 points at Tier IV, close to half of what its branch gave.
+- **Orbit damage of 3 at Tier IV was too much as well,** so *Thousand Edges* reaches one more foe instead.
+- **Not played by the script:** Immobile, Sealed, Disarmed, pushes, movement, hazards, reach, *Poem of Steel* and the capstone. It counts half the foes as at Close.
+
+`python3 tools/combat-sim/sword_souls.py` runs both tables. It lets anyone Declare, as the Sword Law test does.
 
 ## Leisure Kicks, reworked
 
