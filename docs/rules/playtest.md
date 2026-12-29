@@ -528,6 +528,8 @@ Four of the build together:
 
 ## A companion beside every style
 
+These numbers are from before the tree was tidied up on 29 December 2026: see [Five Elements, tidied up](#five-elements-tidied-up).
+
 [Five Elements Internal Technique](styles.md#five-elements-internal-technique) is the first [companion art](styles.md#companion-arts): twelve abilities that work beside any Form. That makes it a danger to every other style at once, so it was run beside the strongest ones. Each cell shows the build without it, then with it. The script gives it the practice and two answers at Tier I, everything but the capstone at Tier III, and all of it at Tier V. 2,000 fights a cell.
 
 One of the build in a bare party, which is closer to a real one:
@@ -1673,7 +1675,6 @@ The fights also play the whole list now. They used to skip *Recite the Law*, *Vi
 
 That is all eight abilities, and the Wall is near the top of the target.
 
-
 ### The Juggernaut's rework
 
 The Juggernaut won 87%, and one combination did most of it. *Wrecking Ball* Strikes every foe at Close, and each hit set off *Earthshaker* on all the others, so a crowd took damage many times over. *Wrecking Ball* was worth 20 points, *Earthshaker* 12, and the other abilities 1 or nothing.
@@ -1692,7 +1693,6 @@ The Juggernaut won 87%, and one combination did most of it. *Wrecking Ball* Stri
 
 *Collide* and *Grab and Throw* still add no wins that the test can measure. They depend on what stands behind the foe.
 
-
 ### The Boss's rework
 
 The Boss won 80%, and the crew did nearly all of it. With no abilities at all the Boss won 76%. *Get Him!* and *Rally* each took an action that was better spent on a Strike, so they hardly came up.
@@ -1709,7 +1709,6 @@ The Boss won 80%, and the crew did nearly all of it. With no abilities at all th
 - ***Meat Shield*** costs 1 Flame.
 
 The abilities still add little each. The crew is often scattered by one good hit, and four of the five need lackeys. The size of the crew sets the Boss's strength: four lackeys win 73.5%.
-
 
 ### The Belligerent Knight, tougher
 
@@ -1751,7 +1750,6 @@ The Knight won 65%. Iron is the Path that takes the hits, so the strength it nee
 | Belligerent Knight | 74.8% | 80% | 66% | 80 / 73 / 68 / 72 / 80 | 70–81% |
 
 All four are on target, 1.8 points apart. They were 21.5 points apart before.
-
 
 ### Breath's rework
 
@@ -3769,6 +3767,35 @@ The Long Draw alone, after the change, by when the archer lets go:
 - **First things to change.** If Road Warden is too strong, let *Thorned Arrow* add 2 damage instead of a point of Hold. If the long draw is too weak at high Tiers, give *Peregrine's Eye* your whole Tier for the fourth Hold.
 
 `python3 tools/combat-sim/arrow.py 1000 'draw:new&go=3;road:new' party` plays two of the builds, and the top of the script lists what it leaves out. The tables in [One of each style](#one-of-each-style) still use the old tree.
+
+## Five Elements, tidied up
+
+[Five Elements Internal Technique](styles.md#five-elements-internal-technique) got one idea to follow: *the first blow of each kind breaks on you, and then you give it back*. Four abilities changed and one is new, *One Feeds the Other*, so the order of the cycle matters from Tier II. The seals, the cycle and the capstone didn't change.
+
+It's a side dish, so it should never beat putting the same XP into your main style. This test plays it beside eight of them: Sword Law, Pankrash, Pattram Sword Hand, Head of John, Murderous Blade, Krayu Mat, Empty Palms and the Endless Path rider. Tier I uses only the four whose Form can be played without its Tier I abilities: Sword Law, Pankrash, Pattram and Murderous Blade. Each number is how many more fights in 100 are won than by the same fighter with that XP unspent. Differences of 1 or 2 points are mostly luck.
+
+| | Tier I | Tier II | Tier III | Tier IV | Tier V |
+| --- | --- | --- | --- | --- | --- |
+| **One in a mixed party**: Five Elements before | 2 | 3 | 2 | 3 | 2 |
+| Five Elements after | 2 | 3 | 4 | 4 | 3 |
+| The same XP in the main style | 3 | 2 | 6 | 7 | 4 |
+| **Alone**: Five Elements before | 3 | 3 | 5 | 4 | 4 |
+| Five Elements after | 3 | 5 | 7 | 8 | 9 |
+| The same XP in the main style | 4 | 2 | 7 | 8 | 6 |
+| **All four in the party**: Five Elements before | 11 | 10 | 11 | 10 | 11 |
+| Five Elements after | 11 | 11 | 16 | 14 | 14 |
+| The same XP in the main style | 7 | 8 | 24 | 18 | 20 |
+
+- **From Tier III, a party does better with the main style.** At Tier II the companion is ahead by a little, as it was before. The script has no distances, and many Tier II abilities are about movement.
+- **Alone at Tier V it's ahead by 2 points.** That comes from Pattram, whose late abilities make it do worse alone in this script.
+- **It wants your interrupt.** With half of the rounds' interrupts spent on something else, the lone fighter gains only 3 to 4 points from Tier II up.
+- **Watch Pankrash alone at Tier V.** The companion gives it 15 points, against 5 for its own abilities.
+- **A seal still takes off 1.** At 2 damage from Tier V, a lone fighter gained about 11 points there, against 7 for the main style.
+- **Making the cycle cost your interrupt was worse.** Breaking the fed seal yourself then lost a lone fighter more than it gave at Tiers III and IV, and the capstone hardly ever came up.
+- **What to change first.** If it's still too good alone, take the extra vigor out of *Shelter of the Branches*.
+- **Not played by the script:** Earth's push, Water's step and the status it ends. *The Mountain Leans* is counted as a lost turn for the foe half the time in a party, and 8 times in 10 alone. That's a guess.
+
+`python3 tools/combat-sim/five_elements.py` explains how to run it. It lets anyone Declare, so don't compare it with the older style tables.
 
 ## Vertigo Bullet, tidied
 
