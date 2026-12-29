@@ -49,14 +49,16 @@ TYPE_CELL = re.compile(r"^(\w+)(?: · ([A-Za-z +·]+?))?(?: \((\d+) Flame\))?(?:
 # Attack tags (equipment.md#attack-tags): a style passive tagged with one
 # ("Passive · Bladed") works only for attacks that carry the tag. Any other
 # ability with one ("Gambit · Bladed", "Active · Action · Bladed") can only be
-# used with a weapon that has it.
-ATTACK_TAGS = ("Bladed", "Unarmed", "Bow", "Thrown", "Smashing", "Gun")
+# used with a weapon that has it. "Unarmed + Bladed" asks for both. Blunt asks for
+# nothing: it says the blow is Unarmed and never Bladed.
+ATTACK_TAGS = ("Bladed", "Unarmed", "Bow", "Thrown", "Smashing", "Gun", "Blunt")
 
 
 def attack_tags(cell):
-    """'Unarmed or Thrown' -> ['Unarmed', 'Thrown'], or None if any part is unknown."""
+    """'Unarmed or Thrown' -> ['Unarmed', 'Thrown'], 'Unarmed + Bladed' -> ['Unarmed + Bladed'],
+    or None if any part is unknown."""
     parts = [p.strip() for p in cell.split(" or ")]
-    return parts if all(p in ATTACK_TAGS for p in parts) else None
+    return parts if all(t in ATTACK_TAGS for p in parts for t in p.split(" + ")) else None
 
 
 # A node that names the attack in its own words ("your next Bladed Strike") shows
@@ -85,7 +87,6 @@ def weapon_box(node, nodes):
 OWN_WORDS = {
     "Pankrash Circle Fighting": r"\bStill\b|\bturn(?:ed)? a blow\b|\bsend a blow back\b",
     "Krayu Mat and Aguray Mat": r"\bWings show\b|\bWhole Form\b",
-    "Pattram Sword Hand": r"\bignore being winded\b",
     "Demon Flips the Cart": r"\bthe fire (?:is lit|out)\b|\bFuel\b|\bburning empty\b|\byou Eat\b",
     "Leisure Kicks": r"\bContempt\b|\bkilling blow\b",
     "Flying Snow": r"\blight\b|\bDrift\b|\bcrash\b",

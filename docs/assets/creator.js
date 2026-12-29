@@ -1062,7 +1062,8 @@
     if (t.indexOf("Unarmed") >= 0 && t.indexOf("Bladed") < 0 && unarmedIsBladed()) t.push("Bladed");
     return t;
   }
-  function tagOk(n) { var at = attackTags(); return !n.tag || n.tag.some(function (x) { return at.indexOf(x) >= 0; }); }
+  // "Unarmed + Bladed" asks for both. Blunt asks for nothing: it only says the blow has no edge
+  function tagOk(n) { var at = attackTags(); return !n.tag || n.tag.some(function (x) { return x === "Blunt" || x.split(" + ").every(function (y) { return at.indexOf(y) >= 0; }); }); }
   // A passive tagged Bladed works only for those attacks; an upgrade goes with it.
   function nodeTag(t, n) {
     if (n.tag) return n.tag;
@@ -1366,7 +1367,7 @@
     var sl = slotOf(o); return sl && sl !== o.type ? '<span class="kc-slotb" title="Turn slot: what it spends on your turn">' + esc(sl) + "</span>" : "";
   }
   // The attack tag it needs, in a box of its own colour (hooks/creator_data.py, weapon_box)
-  function needBox(o) { return o && o.weapon ? '<span class="kx-need" data-n="' + o.weapon.length + '" title="Needs this kind of attack">' + esc(o.weapon.join(" or ")) + "</span>" : ""; }
+  function needBox(o) { return o && o.weapon ? '<span class="kx-need" data-n="' + o.weapon.length + '" title="' + (o.weapon[0] === "Blunt" ? "An Unarmed blow with no edge: never Bladed" : "Needs this kind of attack") + '">' + esc(o.weapon.join(" or ")) + "</span>" : ""; }
   function section(title, meta, body) {
     return '<section class="kc-sec"><header><h3>' + esc(title) + "</h3>" + (meta ? '<span class="kc-meta">' + meta + "</span>" : "") + "</header>" + body + "</section>";
   }
