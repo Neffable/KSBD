@@ -71,20 +71,15 @@ window.KSBDGame = (function () {
   }
 
   // ------------------------------------------------------------ the title screen
+  // the introduction and the list of lessons, behind Tutorial (play-intro.js)
+  var INTRO = null;
   var CAN_FULL = !!(document.documentElement.requestFullscreen && document.fullscreenEnabled);
   function standalone() { return !!(navigator.standalone || window.matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches); }
-  function learned() { try { return !!localStorage.getItem("ksbd-play-tutorial-v1"); } catch (e) { return false; } }
   function item(attrs, ic, label, note, main) {
     return '<button type="button" class="kg-item' + (main ? " kg-main" : "") + '" ' + attrs + ">" + ui(ic) + "<span><b>" + label + "</b>" + (note ? "<small>" + note + "</small>" : "") + "</span></button>";
   }
   function link(href, ic, label, note) {
     return '<a class="kg-item" href="' + A.esc(href) + '">' + ui(ic) + "<span><b>" + label + "</b><small>" + note + "</small></span></a>";
-  }
-  // Tutorial on the title screen: which one?
-  function lessons() {
-    return item('data-game="learn"', "back", "Back") +
-      link(root.dataset.creator + "#tutorial", "hero", "Make a character", "One choice at a time, with a coach") +
-      item('data-coach="start"', "fight", "Fight a battle", "One hero, one foe, three rounds");
   }
   // The app opens on the Wheel seen from its side, with no menu and no message, until a click, tap or key tips
   // it over and brings the menu (S.gate; S.tipped: when). That press is also what lets a browser play the music
@@ -106,31 +101,32 @@ window.KSBDGame = (function () {
   function open() { if (!S.gate) return; S.gate = false; S.tipped = performance.now(); if (UI.screen === "title") A.render(); }
   function title() {
     if (S.gate === undefined) arrive();
+    var lesson = S.learn && !S.gate;
     UI.arenaPick = false; A.CAMP.leave(); // the title screen is where one-off fights start
     var sv = A.saved(), enc = null;
     try { enc = sv && (sv.built || A.encOf(sv.enc)); } catch (e) { /* a fight that no longer exists */ }
-    var ios = /iPhone|iPad|iPod/.test(navigator.userAgent), first = !enc && !learned();
+    var ios = /iPhone|iPad|iPod/.test(navigator.userAgent), fresh = INTRO.fresh(), first = !enc && (fresh || !INTRO.learned());
     S.menu = false;
     var back = root.querySelector(".kg-title");
     root.innerHTML = '<div class="kp kpa kg-title' + (back ? "" : " kg-new") + (S.gate ? " kg-gate" : "") + '"><canvas class="kg-wheel" aria-hidden="true"></canvas><canvas class="kg-embers" aria-hidden="true"></canvas>' +
+      (lesson ? '<div class="ki-wrap"><section class="ki-card" aria-label="Tutorials">' + INTRO.html() + "</section></div>" :
       '<div class="kg-tbody"><h1><span>Kill</span> <span>Six Billion</span> <span>Demons</span></h1><p class="kg-sub">Fights for the fan-made tabletop game</p>' +
-      '<nav class="kg-items" aria-label="' + (S.learn ? "Tutorials" : "Main menu") + '">' + (S.learn ? lessons() :
+      '<nav class="kg-items" aria-label="Main menu">' +
         (enc ? item('data-cmd="resume"', "resume", "Continue", A.esc(enc.name) + ", round " + sv.round, true) : "") +
-        (root.dataset.creator ? item('data-game="learn"', "learn", "Tutorial", first ? "Make a hero, learn to fight" : "", first)
-          : item('data-coach="start"', "learn", "Tutorial", first ? "One hero, one foe, three rounds" : "", first)) +
+        item('data-game="learn"', "learn", "Tutorial", first ? fresh ? "The game in two minutes" : "Learn to fight, make a hero" : "", first) +
         item('data-game="new"', "play", enc ? "New fight" : "Fight", enc ? "" : "Pick a party and a fight", !enc && !first) +
         item('data-arena="open"', "win", "Arena", A.esc(A.CAMP.arena.note())) +
         item('data-camp="list"', "log", "Campaigns", "Fights and story, scene by scene") +
         (root.dataset.creator ? link(root.dataset.creator, "hero", "Character builder", "Make a hero or level one up") : "") +
         item('data-mapset="build"', "map", "Map builder") +
         item('data-mon="open"', "foe", "Enemy builder") +
-        (root.dataset.backup ? link(root.dataset.backup, "save", "Back up", "Save or load everything") : "")) +
+        (root.dataset.backup ? link(root.dataset.backup, "save", "Back up", "Save or load everything") : "") +
         '<div class="kg-minor"><button type="button" class="kg-round" data-game="sound" aria-label="Sound ' + (A.soundOn() ? "on" : "off") + '" title="Sound">' + icon(A.soundOn() ? "speaker" : "speaker-off") + "</button>" +
         (A.musicRow() ? '<button type="button" class="kg-round" data-game="music" aria-label="Music" title="Music" aria-expanded="' + !!S.music + '">' + ui("music") + "</button>" : "") +
         (CAN_FULL && !standalone() ? '<button type="button" class="kg-round" data-game="full" aria-label="Full screen" title="Full screen">' + ui("full") + "</button>" : "") +
         '<a class="kg-round" href="' + A.esc(A.APP_HOME) + '" aria-label="Rules and lore site" title="Rules and lore site">' + ui("site") + "</a>" + (S.music && A.musicRow() ? '<div class="kg-music">' + A.musicRow() + "</div>" : "") + "</div></nav>" +
       (ios && !standalone() ? '<p class="kg-tip">To play full screen: Share, then Add to Home Screen.</p>' : "") +
-      '<p class="kg-credit">Kill Six Billion Demons is by Abbadon. Icons: game-icons.net (Lorc, Delapouite and others), CC BY 3.0. Music: \'Sanctuary\', \'Juggernaut\', \'Goliath\' and \'Beyond These Walls\' by Scott Buckley, released under CC BY 4.0, www.scottbuckley.com.au (cut to loop).</p></div>' + (S.gate ? '<button type="button" class="kg-begin" data-game="begin" aria-label="Open the menu"></button>' : "") + "</div>";
+      '<p class="kg-credit">Kill Six Billion Demons is by Abbadon. Icons: game-icons.net (Lorc, Delapouite and others), CC BY 3.0. Music: \'Sanctuary\', \'Juggernaut\', \'Goliath\' and \'Beyond These Walls\' by Scott Buckley, released under CC BY 4.0, www.scottbuckley.com.au (cut to loop).</p></div>') + (S.gate ? '<button type="button" class="kg-begin" data-game="begin" aria-label="Open the menu"></button>' : "") + "</div>";
     if (window.KSBDWheel) KSBDWheel.start(root.querySelector(".kg-wheel"), { view: "face", side: S.gate, tipped: S.tipped, still: A.reducedMotion() || document.documentElement.classList.contains("kp-plain") });
     embers(root.querySelector(".kg-embers"));
   }
@@ -330,7 +326,7 @@ window.KSBDGame = (function () {
     }
     ev.stopPropagation();
     var k = b.dataset.game;
-    if (k === "learn") { S.learn = !S.learn; A.render(); root.querySelector(S.learn ? '.kg-items a' : '[data-game="learn"]').focus(); }
+    if (k === "learn") { S.learn = !S.learn; if (S.learn) INTRO.open(); A.render(); if (S.learn) INTRO.focus(); else root.querySelector('[data-game="learn"]').focus(); }
     else if (k === "begin") open();
     else if (k === "new") { UI.screen = "setup"; S.tab = "party"; A.render(); }
     else if (k === "title") { UI.screen = "title"; A.render(); }
@@ -352,6 +348,7 @@ window.KSBDGame = (function () {
 
   function init(api) {
     A = api; root = A.root; UI = A.UI;
+    INTRO = window.KSBDIntro({ root: root, icon: icon, icons: IC.ui, creator: root.dataset.creator });
     root.classList.add("kg");
     root.addEventListener("click", click, true);
     document.addEventListener("fullscreenchange", function () { if (S.menu || UI.screen === "title") A.render(); });

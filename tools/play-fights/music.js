@@ -148,7 +148,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   const arenaLoud = await p.evaluate(() => { KSBDPlay.ui.setup.camp.arena.over = false; KSBDPlay._t.render(); return KSBDMusic.state().loud; });
   A.ok(arenaLoud > 0);
   await p.reload(); await p.evaluate(() => { localStorage.clear(); }); await p.reload();
-  got.length = 0; await tap('[data-game=learn]'); A.equal((await st()).want, 'sanctuary'); await tap('[data-coach=start]');
+  got.length = 0; await tap('[data-game=learn]'); A.equal((await st()).want, 'sanctuary'); if (await p.locator('[data-intro=skip]').count()) await tap('[data-intro=skip]'); await tap('[data-coach=start]');
   await p.waitForFunction(() => KSBDMusic.state().now === 'beyond-these-walls' && KSBDMusic.state().played > 0, null, { timeout: 10000 });
   got.splice(0, got.indexOf('beyond-these-walls-00.mp3')); A.equal(got[0], 'beyond-these-walls-00.mp3'); A.equal((await st()).loud, arenaLoud / 2);
   await p.locator('[data-coach=next]').first().tap(); A.equal(got.filter(x => x === got[0]).length, 1, 'the next step does not start it again');

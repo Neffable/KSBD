@@ -1,0 +1,33 @@
+/* KSBD play app: the introduction and the list of lessons (play-intro.js), a card over the title screen's Wheel */
+.ki-wrap { position: relative; z-index: 1; width: min(100%, 39rem); max-height: 100%; overflow-y: auto; scrollbar-width: none; box-sizing: border-box; padding: calc(0.8rem + env(safe-area-inset-top)) calc(0.8rem + env(safe-area-inset-right)) calc(0.8rem + env(safe-area-inset-bottom)) calc(0.8rem + env(safe-area-inset-left)); }
+.ki-card { box-sizing: border-box; padding: 1.3rem 1.4rem 1.1rem; font-size: 1rem; line-height: 1.5; color: var(--kg-bone); border: 1px solid var(--kg-gold-2); border-radius: 6px;
+  background: linear-gradient(180deg, rgba(43, 29, 27, 0.97), rgba(18, 13, 14, 0.97)); box-shadow: inset 0 0 0 3px #0f0b0c, inset 0 0 0 4px rgba(217, 169, 78, 0.22), 0 10px 40px #000; }
+.ki-card h1 { margin: 0 0 0.6rem; font: 700 clamp(1.45rem, 5.4vw, 2rem)/1.1 Cinzel, Georgia, serif; color: #f6dfa9; }
+.ki-card h1:focus { outline: 0; }
+#ksbd-play .ki-card p { margin: 0 0 0.7rem; }
+.ki-card p b { color: #fff3dc; }
+.ki-list { display: grid; gap: 0.5rem; margin: 0.2rem 0 0.8rem; }
+.kg .ki-card .kg-item > span { flex: 1; }
+.kg .ki-card .kg-item small { font-size: 0.84rem; }
+.ki-done { flex: none; display: flex; align-items: center; gap: 0.3rem; font-style: normal; font-size: 0.86rem; color: #b7e38a; }
+.ki-done svg { width: 1.2rem; height: 1.2rem; fill: currentColor; }
+.ki-foot { display: flex; align-items: center; gap: 0.7rem; margin-top: 0.4rem; }
+#ksbd-play.kg .ki-card .kp-btn { display: inline-flex; flex-direction: row; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 1.1rem; font-size: 1rem; }
+#ksbd-play.kg .ki-card .kp-btn:disabled { opacity: 0.4; cursor: default; }
+.ki-text { min-height: 2.75rem; padding: 0 0.25rem; border: 0; background: none; color: #c9bba3; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.ki-text:focus-visible { outline: 2px solid #f0cf7a; outline-offset: 2px; }
+.ki-dots { display: flex; gap: 0.35rem; margin-left: auto; }
+.ki-dots i { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: #5a4a3c; } .ki-dots .ki-on { background: var(--kg-gold); }
+.ki-dice { display: flex; gap: 0.5rem; margin: 0.2rem 0 0.8rem; }
+.ki-dice span { width: 3rem; height: 3rem; display: grid; place-items: center; border-radius: 8px; background: #e9dcc3; color: #2a1a14; font: 700 1.5rem Inter, sans-serif; opacity: 0.5; }
+.ki-dice .ki-best { opacity: 1; box-shadow: 0 0 0 3px #e0672f; }
+.ki-two { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin: 0.2rem 0 0.8rem; }
+.ki-two > div { padding: 0.6rem 0.7rem; border: 1px solid rgba(217, 169, 78, 0.3); border-radius: 4px; background: rgba(0, 0, 0, 0.35); }
+.ki-duel strong { display: block; font: 700 1rem/1.3 Cinzel, Georgia, serif; } .ki-duel small { font-size: 0.86rem; color: #c9bba3; }
+.ki-pips { display: flex; gap: 0.2rem; margin-top: 0.2rem; font-size: 1.3rem; } .ki-pips .kg-i-shield { color: #9cc8ee; } .ki-card .ki-pips .ki-off { color: #4a3d37; }
+.ki-card .ki-paths > div { display: flex; gap: 0.6rem; border-color: var(--c); } .ki-paths .kg-i { width: 1.5rem; height: 1.5rem; color: var(--c); }
+#ksbd-play .ki-paths p { margin: 0; font-size: 0.9rem; line-height: 1.35; } .ki-paths p b { display: block; font: 700 1rem/1.3 Cinzel, Georgia, serif; color: var(--c); }
+@media (max-width: 30em) { .ki-card { padding: 1rem 1rem 0.85rem; } .ki-lg { display: none; } .ki-card .ki-paths > div { display: block; } .ki-foot { gap: 0.5rem; } }
+/* a very narrow phone: just the tick */
+@media (max-width: 22em) { .ki-done { font-size: 0; } .ki-done svg { width: 1.2rem; height: 1.2rem; } .kg .ki-card .kg-item { gap: 0.6rem; padding: 0.45rem 0.7rem; } }
+@media (prefers-reduced-motion: no-preference) { .kg-new .ki-card, .ki-card h1 { animation: kg-in 0.3s ease-out; } }
