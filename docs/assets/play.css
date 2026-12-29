@@ -864,10 +864,16 @@
   #ksbd-play .kp-pushbar { left: 0.5rem; right: 0.5rem; bottom: 0.5rem; transform: none; max-width: none; font-size: 0.78rem; padding: 0.45rem 0.55rem; gap: 0.3rem 0.4rem; }
   #ksbd-play .kp-pushbar b { flex-basis: 100%; text-align: center; }
 }
-/* the Boss's "Command crew" switch, in the turn panel and the phone's target row */
-#ksbd-play .kp-crewcmd { white-space: nowrap; font-size: 0.9em; }
-#ksbd-play .kpa-tgtrow .kp-crewcmd { margin: 0 0 0 0.5rem; flex: none; }
-#ksbd-play .kpa-barrow [data-cmd="crewauto"] { white-space: nowrap; }
+/* the Boss and the crew, on the Boss's turn: who you're moving */
+#ksbd-play .kp-gang { margin: 0 0 0.5rem; }
+#ksbd-play .kp-gangr { display: flex; gap: 0.35rem; }
+#ksbd-play .kp-gangr .kp-btn { flex: 1 1 0; min-width: 0; min-height: 2.6rem; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; }
+#ksbd-play .kp-gangr b, #ksbd-play .kp-gangr small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#ksbd-play .kp-gangr small { margin: 0; }
+#ksbd-play .kp-gangr .kp-idle:not(.kp-on) { border-color: var(--kp-accent); }
+#ksbd-play .kp-gangask { margin: 0.35rem 0 0; color: #f0c674; font-weight: 600; }
+#ksbd-play .kpa-bar .kp-gang { margin: 0.15rem 0 0.3rem; }
+#ksbd-play .kp-board .kp-tok.kp-swap { cursor: pointer; }
 /* keyboard shortcuts (desktop): the list "?" shows under the turn panel */
 #ksbd-play .kp-keys { display: flex; flex-wrap: wrap; gap: 0.25rem 0.8rem; margin-top: 0.5rem; padding: 0.4rem 0.55rem; border: 1px solid var(--kp-line, #3a332c); border-radius: 6px; font-size: 0.72rem; color: var(--kp-muted); }
 #ksbd-play .kp-keys b { width: 100%; color: inherit; }
