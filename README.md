@@ -13,6 +13,7 @@ The knowledge base website is published at https://ksbd.neffable.au/, a custom d
 - `research/lore-bible.md`: the original single-file lore bible the lore pages were split from, kept as a research snapshot.
 - `research/notes/`: the topic research notes, with inline sources. The site shows these directly, so edit them here.
 - `research/design-notes.md`: game-design ideas for the future rules. Not published: the lore site is purely informational, so design suggestions go here, not in `docs/` or `research/notes/`.
+- `patch-notes/`: what's new, shown behind Patch notes on the app's title screen. Every pull request a player would notice adds one new file. See `patch-notes/README.md`.
 - `art/`: the art collection to draw from, sorted into sections. Not published: pictures chosen for a page are copied to `docs/assets/art/`, shrunk and credited. See `art/README.md`.
 - `mkdocs.yml`, `hooks/`: site configuration.
   - `spoiler_tags.py`: book tags such as `[B4]` become badges, red from Book 4 onward.
