@@ -347,6 +347,7 @@ SAID = {
     "Your Words reach Long and ignore cover": [P("wordReach", n=3), P("ignCover", n=1, on="attack", **iff("word"))],
     "A Word that misses still deals your Tier in damage": [P("missWord", n="T")],
     "It also destroys a weapon, armour piece or feature": [dict(x="atk+", brk=1)],
+    "A Strike against a Guilty foe that deals extra damage equal to half your Tier, rounded up": [strike(edge="hT", **iff("tGuilty"))],
     "It deals half your Tier more damage, rounded up": [dict(x="atk+", dmg="hT")],
     "Breaking armour lowers the target's Armor by 1 for the fight; breaking a weapon lowers its damage bonus by 1 for the fight, once for each foe": NOTE,  # brk above
     "Cancel a foe's Art power, Word or Signature with a clash of wills (you add your Will die)":

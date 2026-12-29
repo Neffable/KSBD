@@ -2949,6 +2949,37 @@ The four Iron Disciplines in the same fights, with this change:
 
 *Falls* is how many fights in a hundred it goes down in. HP lost leaves out what vigor soaked.
 
+## Each Iron Discipline gets its role
+
+The Wall of Throne should be the hardest to bring down, the Belligerent Knight should deal the most damage and take the most, and the Juggernaut should lead on movement and area attacks but not on damage or toughness. In parties the Juggernaut led on both (December 2026). What changed, on top of [*Wrecking Ball*](#wrecking-ball-deals-only-the-damage-bonus):
+
+- **Knight, *Fed by Wounds*:** twice your Tier in extra damage while bloodied (before: your Tier), and Armor equal to half your Tier, rounded up (before: your Tier). *Battle Trance* still counts as bloodied.
+- **Wall, *Tenets*:** Guilty foes deal your Tier less damage to you (before: half your Tier, rounded up).
+- **Wall, to pay for it:** *Judgment* and *Plant the Staff* deal half your Tier, rounded up (before: your Tier).
+- **Juggernaut, *Earthshaker*:** it goes off only when you push a foe (before: also when your Strike hit).
+
+`level.py` fights, 10,240 for each number, no trees. *Falls* is how many fights in a hundred the character goes down in:
+
+| Party | Wins | Damage share | Falls | HP lost a round |
+| --- | --- | --- | --- | --- |
+| Wall of Throne | 76.2 to **78.2** | 22% to **22%** | 50 to **46** | 6.1 to **5.5** |
+| Belligerent Knight | 74.9 to **75.2** | 24% to **26%** | 59 to **59** | 7.9 to **8.3** |
+| Juggernaut | 80.0 to **77.3** | 31% to **28%** | 43 to **47** | 5.8 to **5.9** |
+| The Boss (no change) | 77.5 to **77.0** | 22% to **22%** | 52 to **52** | 6.6 to **6.6** |
+
+| Alone | Wins | Damage a round | Falls | HP lost a round |
+| --- | --- | --- | --- | --- |
+| Wall of Throne | 77.2 to **80.3** | 7.6 to **7.2** | 22 to **19** | 3.6 to **3.2** |
+| Belligerent Knight | 78.7 to **81.1** | 10.2 to **11.4** | 21 to **19** | 5.5 to **5.7** |
+| Juggernaut | 76.2 to **75.0** | 8.8 to **8.6** | 24 to **25** | 3.9 to **3.9** |
+| The Boss (no change) | 79.7 to **79.7** | 8.8 to **8.8** | 20 to **20** | 3.5 to **3.5** |
+
+- **The Wall and the Knight have their roles.** The Wall loses the least HP of the three, and the Knight loses the most and hits single foes the hardest: 5.7 damage a round to them in a party, against 5.3 for the Juggernaut and 4.3 for the Wall.
+- **The Juggernaut still deals slightly more in total in a party,** because about a quarter of its damage is to several foes at once, mostly mobs. It also goes down less often than the Knight, and about as often as the Wall.
+- **A deeper cut costs it too much alone.** *Unstoppable*'s vigor at twice the Tier, tried before the *Earthshaker* change, dropped it from 76% to about 73%.
+
+`TUNE=fed_dmg=1,fed_armor=True,tenets_cut=half,judgment=tier,staff_hurt=T,jugg_shake_strike=True` goes back.
+
 ## Still to test
 
 - Iron's Armor of 1 instead of 2: the win rates, and the gaps between Paths and between Iron's four Disciplines.

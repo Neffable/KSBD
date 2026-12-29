@@ -525,11 +525,11 @@
     "Pull": "Gambit (Pulling weapon). Drag the target one band toward you; into a hazard, it takes 2 damage.",
     "Recover weapon": "Spend an action to get your weapon back. Until then you fight unarmed: none of its bonuses or tags, you only reach Close, and abilities that need it don't work.",
     "Command Matter": "Art Form. Once a turn, free: take away the cover a foe within Medium hides behind, or raise cover where you stand. (Play mode picks: a foe's cover first.)",
-    "Judgment": "A Strike against a Guilty foe that deals +Tier damage.",
+    "Judgment": "A Strike against a Guilty foe that deals extra damage equal to half your Tier, rounded up.",
     "Shield Wall": "Costs 2 Flame. Make a Press. The foe is Weakened.",
-    "Plant the Staff": "Interrupt, 2 Flame. Take a Strike meant for you at half damage. The foe takes your Tier in damage.",
+    "Plant the Staff": "Interrupt, 2 Flame. Take a Strike meant for you at half damage. The foe takes damage equal to half your Tier, rounded up.",
     "Petal Shield": "You and allies at Close gain vigor equal to your Tier.",
-    "Tenets": "A foe that attacks you or an ally at Close to you becomes Guilty for the rest of the fight. After that attack, Guilty foes deal less damage to you, equal to half your Tier, rounded up.",
+    "Tenets": "A foe that attacks you or an ally at Close to you becomes Guilty for the rest of the fight. After that attack, Guilty foes deal less damage to you, equal to your Tier.",
     "Shield of the Law": "While your Halo is active: once a round, when a Guilty foe at Close attacks you and misses, you Press it for free.",
     "Law in the Bones": "Your first attack against a Guilty foe gets +1 boon.",
     "Holy Fire": "Once a fight, a Strike counts as divine: it ignores Armor.",
@@ -806,6 +806,10 @@
     s = s.replace("Your Will die resets to its highest value when you drop a foe.", "When you drop a foe, your Will die rises by your Tier (max 6).").replace(/shouted aloud: your Cut spells \(\*?PERISH\*? and the rest\) add your Will die to the damage, and when they do it drops only to half \(round up\) instead of to 1\./, "shouted aloud. Your Cut spells (PERISH and the rest), BURN and The Great Word always add your Will die or your Tier to the damage, whichever is higher. The die then drops to 1, as when you spend it.")
       .replace("Fine clothing gives Armor 1 and works as a weapon that reaches Short.", "Fine clothing gives Armor 1 and works as a weapon that reaches Short and deals +2 damage.");
     return s.replace(/When a Strike damages you, gain 2 Flame\.( Gain 3 Flame instead, and 1 Halo\.)?|While you're bloodied, your Strikes get \+2 damage\.|While you're bloodied, your Strikes get \+Tier damage\./, "While you're bloodied, your Strikes get +Tier damage and you have +Tier Armor.")
+      // the roles of the Knight, the Wall and the Juggernaut (29 December 2026; the abilities are in LEVELED, below)
+      .replace("While you're bloodied, your Strikes get +Tier damage and you have +Tier Armor.", "While you're bloodied, your Strikes deal extra damage equal to twice your Tier, and you have extra Armor equal to half your Tier, rounded up.")
+      .replace("After that attack, Guilty foes deal less damage to you, equal to half your Tier, rounded up.", "After that attack, Guilty foes deal less damage to you, equal to your Tier.")
+      .replace("when your Strike hits a foe or you push one, every other foe", "when you push a foe, every other foe")
       .replace(/\+2 damage on your Strikes, but you take \+1 damage from every hit\.( \+3 damage instead\.)?|^\+2 damage on your Strikes\.$|You count as bloodied\. Anything that happens when you become bloodied still waits until you drop to half HP\./, "You count as bloodied for your own abilities. Anything that happens when you become bloodied still waits until you drop to half HP.") // Battle Trance
       .replace(" The hit still counts for Fed by Wounds, even if you reduce it to nothing.", "")
       .replace(/Strike any foe in sight, ignoring (Guard and )?Armor\.( If it defeats them, every foe of a lower Tier is Dazed\.)?/, "Strike a foe at Close for extra damage equal to the HP you've lost, up to three times your Tier. If it hits, the foe is Bleeding.") // Heaven-Reaching Blow, now Paid in Blood
@@ -942,6 +946,8 @@
     "Quicksand": [["Foes you beat are also Immobile", "The first time you beat each foe in a fight, it's also Immobile"]],
     "BURN": [["It adds your Will die to damage", "BURN costs 2 Flame"]],
     "Lovely Lie": [["When a foe attacks you or an ally within Short", "When a foe attacks you or an ally at Close to you"], ["It protects allies within Medium", "It protects allies within Short"], ["Once a fight, it costs no Flame and doesn't use your interrupt", "Once a fight, it doesn't use your interrupt"]],
+    "Judgment": [["that deals +Tier damage", "that deals extra damage equal to half your Tier, rounded up"]],
+    "Plant the Staff": [["The foe takes your Tier in damage", "The foe takes damage equal to half your Tier, rounded up"]],
     // three Disciplines evened out from Tier to Tier (29 December 2026)
     "Double": [["Summon two doubles", "A foe that attacks the double loses 2 Flame instead"]],
     "Dragon Swallows the Mountain": [["absorb it; gain Flame equal to its source's Tier", "absorb it: it does nothing to any of you"]]
@@ -1976,7 +1982,7 @@
   // the Walls of Throne still standing: the ones who judge by the Old Law
   function wallsOf() { return G.units.filter(function (w) { return w.side === "pc" && alive(w) && w.has && w.has.Tenets; }); }
   // Tenets: how much less damage a Guilty foe deals to a Wall, except with the attack that made it Guilty (justGuilty)
-  function tenetsCut(t, a) { return a && a.side === "foe" && a.guilty && !a.justGuilty && t.side === "pc" && t.has && t.has.Tenets ? Math.ceil(t.T / 2) : 0; }
+  function tenetsCut(t, a) { return a && a.side === "foe" && a.guilty && !a.justGuilty && t.side === "pc" && t.has && t.has.Tenets ? t.T : 0; }
   // an area's damage after Armor (Shell of Ages adds 1 Armor against Areas)
   function areaArmor(t) { return armorOf(t) + (t.has && t.has["Shell of Ages"] ? 1 : 0) + (t.gp && t.gp.length ? gsum(t, "areaArmor", null, null, { preview: true }).n : 0); }
   // hazard damage, after armor that counts against hazards
@@ -1993,7 +1999,7 @@
     var a = t.armor + t.armorBonus - (hard ? 0 : t.sunder || 0);
     if (t.gp) a += gsum(t, "armor", null, null, { preview: true }).n;
     if (t.side === "pc") {
-      a += fedByWounds(t);
+      a += Math.ceil(fedByWounds(t) / 4); // half their Tier
       if (t.has && t.has["The Unmoved"] && isStill(t)) a += 1;
       if (skinHard(t)) a += 3;
     }
@@ -2772,8 +2778,8 @@
   function oneCut(u) { return !!(u.has && u.has["One Cut"] && !(u.roundFlags && u.roundFlags.struck)); }
   // Finishing Blow, the Shadeside Knife's: a foe at half HP or less, or a mob at half its bodies
   function finishing(u, t) { return u.has && u.has["Finishing Blow"] && t && (bloodied(t) || t.kind === "mob" && t.bodies <= Math.ceil(t.startBodies / 2)) ? 2 : 0; }
-  // Fed by Wounds, the Belligerent Knight's: more damage and more Armor while bloodied
-  function fedByWounds(u) { return u.has && u.has["Fed by Wounds"] && countsBloodied(u) ? u.T : 0; }
+  // Fed by Wounds, the Belligerent Knight's: twice their Tier more damage while bloodied, and half their Tier in Armor (armorOf)
+  function fedByWounds(u) { return u.has && u.has["Fed by Wounds"] && countsBloodied(u) ? 2 * u.T : 0; }
   // Battle Trance, the Belligerent Knight's Halo active: they count as bloodied
   function battleTrance(u) { return u.disc === "Belligerent Knight" && haloLit(u, 3); }
   function pathFlame(t, a, what) {
@@ -3155,7 +3161,7 @@
         p.F -= 2; gainHalo(p);
         log("pc", nm(p) + " plants the staff and takes the blow at half damage.");
         out.half = true;
-        out.after.push(function () { if (alive(a)) { log("pc", nm(a) + " is hurt by the staff."); damage(a, p.T, p); } });
+        out.after.push(function () { if (alive(a)) { log("pc", nm(a) + " is hurt by the staff."); damage(a, Math.ceil(p.T / 2), p); } });
         if (p.creed === "Dead Man") addFlame(p, 1);
         break;
       case "foldaway":
@@ -4957,7 +4963,7 @@
     if (o.declared) { dmg += a.T; notes.push("Declared +" + a.T); }
     if (oneCut(a) || o.label === "Final Slash") { dmg += 1; notes.push("One Cut +1"); }
     if (finishing(a, t)) { dmg += 2; notes.push("Finishing Blow +2"); }
-    if (fedByWounds(a)) { dmg += a.T; notes.push("Fed by Wounds +" + a.T); }
+    if (fedByWounds(a)) { dmg += fedByWounds(a); notes.push("Fed by Wounds +" + fedByWounds(a)); }
     if (a.borrowed) { dmg += a.borrowed.n; notes.push((a.borrowed.why || "Borrowed Strength") + " +" + a.borrowed.n); a.borrowed = null; }
     if (a.def && a.def.kill) { dmg += 2; notes.push("Kill +2"); }
     if (o.bothDmg && o.both) { dmg += gv(o.bothDmg, a); notes.push("both rolls hit +" + gv(o.bothDmg, a)); }
@@ -5052,7 +5058,6 @@
       var gth = !o.area && gmatch(a, "throwHit", "strike", t, gx)[0];
       if (gth) await throwFoe(a, t, gth);
     }
-    quake(a, t);
     if (o.gHit) await gApply(a, t, Object.assign({}, o.gHit, { kind: "strike", dmg: 0, slay: 0, move: 0, dealt: dealt }), r.crit);
     if (gx && alive(t)) {
       gmatch(a, "breakFeat", "strike", t, gx).forEach(function (c) { if (!c.need || featU(t, c.need, t)) { breakFeat(a, t, c.types, c.src); onceUse(a, c); } });
@@ -7419,7 +7424,7 @@
     o = o || {};
     if (o.gen && o.gen.bleed && !o.bled) return asBled(u, o.gen, function () { return wagerChoices(u, t, min, max, Object.assign({}, o, { bled: 1 })); });
     var dark = darkArm(t), arm = o.ignoreArmor || dark ? 0 : Math.max(0, armorOf(t) - (u.pierce || 0) - (u.form === "First Cut" ? 1 : 0)), out = [];
-    var base = u.edge + (u.nextEdge || 0) + (u.kind === "mob" && u.bodies >= 3 ? Math.floor(u.bodies / 3) : 0) + (oneCut(u) || o.slash ? 1 : 0) + (o.slash || o.judge ? u.T : 0) + (o.paid ? paidFor(u) : 0) + finishing(u, t) + fedByWounds(u) + lineOn(u, t) + (o.will || 0);
+    var base = u.edge + (u.nextEdge || 0) + (u.kind === "mob" && u.bodies >= 3 ? Math.floor(u.bodies / 3) : 0) + (oneCut(u) || o.slash ? 1 : 0) + (o.slash ? u.T : o.judge ? Math.ceil(u.T / 2) : 0) + (o.paid ? paidFor(u) : 0) + finishing(u, t) + fedByWounds(u) + lineOn(u, t) + (o.will || 0);
     var ga = o.gen || {};
     if (ga.edge && ga.edge !== "W") base += gv(ga.edge, u);
     if (ga.edgeFrom) base += (ga.edgeFrom === "Guard" ? u.guard : u.halo || 0) - u.edge;
@@ -7931,7 +7936,7 @@
     // ---- Angel
     { id: "Judgment", group: "abil", wager: true, show: function (u) { return inLoadout(u, "Judgment"); },
       avail: function (u, t) { return first(foeTarget(t), t && !t.guilty ? "only against a Guilty foe" : "", needAct(), strikeSlot(), inReach(u, t) ? "" : "out of reach", wagerOk(u, t)); },
-      run: async function (u, t, o) { T().struck = true; T().acts--; await doHeroStrike(u, t, o.wager, { label: "Judgment", edge: u.T }); } },
+      run: async function (u, t, o) { T().struck = true; T().acts--; await doHeroStrike(u, t, o.wager, { label: "Judgment", edge: Math.ceil(u.T / 2) }); } },
     { id: "Shield Wall", group: "abil", cost: 2, show: function (u) { return inLoadout(u, "Shield Wall"); },
       avail: function (u, t) { return first(foeTarget(t), needAct(), pressSlot(), inReach(u, t, reachOf(u, "press")) ? "" : "out of reach", u.F >= 2 ? "" : "needs 2 Flame"); },
       run: async function (u, t) {
@@ -9554,7 +9559,7 @@
   }
 
   // ---- the Juggernaut. Unstoppable: the Rush goes two bands and can push the foe, and dropping one gives vigor (in defeat). Earthshaker: once a turn, a
-  // Strike that hits or a push hurts every other foe at Close to it. Trample: whoever the Rush runs into.
+  // push hurts every other foe at Close to the one pushed. Trample: whoever the Rush runs into.
   function quake(a, t) {
     if (!a.has || !a.has.Unstoppable || !alive(a) || !haloLit(a, 3) || t.side === a.side || a.quakeOn === G.turnNo) return;
     var near = sideOf(t.side).filter(function (f) { return f !== t && alive(f) && !f.down && band(f, t) === 0; });

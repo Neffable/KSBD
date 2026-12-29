@@ -147,7 +147,7 @@ TUNE = dict(
     crew_thr='least3',         # the Boss's crew's threshold: the Boss's Tier, but at least 3 (before: 'fixed' at 3, then 'tier', Tier + 2; 'tier1', Tier + 1, 'tier2', 2 x Tier + 1, and 'tier3', 3 x Tier, were tried)
     # each knob's default is the current rule; the other value is the text before the second Discipline pass
     jugg_heroics_rush=True,    # Juggernaut's Heroics, now Unstoppable's Flame, also trigger when it Rushes (before: only on a collision)
-    jugg_shake_strike=True,    # Earthshaker also goes off when the Juggernaut's Strike hits (before: pushes only)
+    jugg_shake_strike=False,   # Earthshaker also goes off when the Juggernaut's Strike hits (before: True; pushes only now)
     swat_uses='one',           # Swat Flies uses a fight: 'one' (before: 'tier'); 'half' and 'onetwo' were tried
     breath_rungs=False,        # the core traits' rung 2 and the Halo actives' rung 3 of the four Breath Disciplines (before: True)
     shared_flame='spend',      # Shared Flame: each time the Halo-Bearer spends Flame, an ally within Short gains vigor (before: 'kindle', 1 Halo, and vigor from rung 2, for whoever they Kindle)
@@ -279,7 +279,9 @@ TUNE = dict(
     paid_cap=3,                # Paid in Blood adds the HP lost, up to this many times their Tier
     paid_bleed=True,           # Paid in Blood leaves the foe Bleeding
     heaven='armor',            # Heaven-Reaching Blow ignores Armor only (before: 'both', Guard as well)
-    fed_armor=True,            # Fed by Wounds: +Tier Armor while bloodied as well (before: False)
+    fed_armor='half',          # Fed by Wounds: Armor while bloodied as well: 'half' the Tier, rounded up (before: True, the Tier; before that: False)
+    fed_dmg=2,                 # and how many times the Tier it adds to Strikes (before: 1)
+    tenets_cut='tier',         # Tenets: how much less a Guilty foe deals to the Wall: the Wall's 'tier' (before: 'half' of it, rounded up)
     trance='bloodied',         # Battle Trance: the Knight counts as 'bloodied' while Halo is active, but only becomes bloodied (Shrug It Off) at half HP (before: 'damage', +2 on Strikes)
     trance_taken=0,            # damage Battle Trance adds to every hit you take (before: 1)
     wound_guard=1,             # Open Wound: Guard while Bleeding
@@ -297,7 +299,7 @@ TUNE = dict(
     emblem3=False,             # Burning Emblem reaches Short and gives 1 vigor a turn from Tier III (before: True)
     wall_aura=True,            # Shield of the Law: the Wall and allies at Close get Armor of half the Wall's Tier, rounded up, and Burning Emblem adds 1 to it (before: False, Burning Emblem alone, 1 Armor for allies)
     gate='curse',              # Hold the Gate: foes at Close take a curse on attacks against anyone but its holder, talent B makes them pay an action to pass (before: 'pass', that was the main text)
-    judgment='tier',           # Judgment deals +Tier damage, and talent A is +1 boon (before: 'armor', it only ignores Armor and the damage is talent A)
+    judgment='half',           # Judgment deals half the Tier more, rounded up, and talent A is +1 boon (before: 'tier', the whole Tier; before that: 'armor', it only ignores Armor and the damage is talent A)
     unstoppable='push',        # Unstoppable: the longer Rush and its push (before: 'flame', and 1 Flame a round from a Rush or a collision)
     collide='press',           # Collide: a Press that pushes, and the Juggernaut goes along (before: 'action', a push for 1 Flame)
     grab='hit',                # Grab and Throw: once a turn, a Strike that hits at Close can throw the foe (before: 'gambit', for 3 Flame)
@@ -332,7 +334,7 @@ TUNE = dict(
     law_from='next',           # Tenets: the attack that makes a foe Guilty deals its full damage, and later ones less (before: 'first', that attack too)
     law_shield='bashmiss',     # Shield of the Law, from Halo 3: once a round, a Guilty foe at Close that attacks the Wall and misses is Pressed for free (before: 'bash', hit or miss, and 'armor', 1 Armor)
     staff_on='self',           # Plant the Staff: for a Strike at the Wall itself, and the foe always takes damage; talent A covers allies (before: 'ally', allies too, and the damage was talent A)
-    staff_hurt='T',            # what the foe takes: the Wall's Tier ('half': half of it, rounded up)
+    staff_hurt='half',            # what the foe takes: half the Wall's Tier, rounded up (before: 'T', all of it)
     arrest_cost=1,             # Arrest: Flame it takes after the Strike, and talent A Seals each foe once a fight (before: 0, free, and Sealed each time)
     ground=True,               # Sworn Ground: the Wall names a band with no foes in it. While they're there they can't be pushed, and a foe that comes there is Guilty; talent A +1 Defense there, B a new band once a fight, mastery free interrupts there (before: False, Oath of Service: any band, +1 Defense there, talent A +2, B the Guilty)
     ground_spot='near',        # policy: the band it names, the free one nearest the foes ('here': where the Wall starts)
@@ -1751,7 +1753,7 @@ class Fight(foe_moves.Moves):
                         self.on_drop(src, t)
             return k
         if TUNE['lone_wall'] and t.has('Tenets') and src is not None and src.side == 'foe' and src.guilty and not src.just_guilty:
-            less = d - max(1, d - (t.T + 1) // 2)
+            less = d - max(1, d - (t.T if TUNE['tenets_cut'] == 'tier' else (t.T + 1) // 2))
             d -= less
             self.L(f'      {src.name} is Guilty: {less} less damage.')
         if t.half_until_turn:
@@ -3145,7 +3147,7 @@ class Fight(foe_moves.Moves):
         if t.side == 'pc':
             tarm = min(sim.ARMOR_CAP, tarm + self.emblem_armor(t))
         if t.disc == 'Belligerent Knight' and TUNE['fed_armor'] and t.bloodied():
-            tarm += t.T  # Fed by Wounds
+            tarm += (t.T + 1) // 2 if TUNE['fed_armor'] == 'half' else t.T  # Fed by Wounds
         d = max(1, d - max(0, tarm - armor_ignore))
         if a.S('Weakened'):
             d //= 2  # after Armor, as in the app
@@ -3335,7 +3337,7 @@ class Fight(foe_moves.Moves):
             notes.append('Battle Trance')
             use(a, 'Battle Trance (Halo)')
         if a.disc == 'Belligerent Knight' and a.bloodied() and TUNE['knight'] == 'bloodied':
-            d += a.T
+            d += TUNE['fed_dmg'] * a.T
             notes.append('Fed by Wounds')
             use(a, 'Fed by Wounds')
         if a.has('Two Blows, One Breath') and a.press_target is t and a.press_hits:
@@ -5114,8 +5116,8 @@ class Fight(foe_moves.Moves):
             return
         if u.has('Judgment') and t.guilty and 'Judgment' in u.loadout:
             use(u, 'Judgment')
-            self.strike(u, t, label='Judgment', ignore_armor=not TUNE['lone_wall'], edge=u.T if TUNE['judgment'] == 'tier' or u.has('Judgment A') or not TUNE['wall_kit'] else 0,
-                        boons=int(TUNE['judgment'] == 'tier' and u.has('Judgment A')), declare=dec)
+            self.strike(u, t, label='Judgment', ignore_armor=not TUNE['lone_wall'], edge=(u.T + 1) // 2 if TUNE['judgment'] == 'half' else u.T if TUNE['judgment'] == 'tier' or u.has('Judgment A') or not TUNE['wall_kit'] else 0,
+                        boons=int(TUNE['judgment'] in ('tier', 'half') and u.has('Judgment A')), declare=dec)
             return
         if u.has('Twin Soul Form') and 'Twin Soul Form' in u.loadout:
             use(u, 'Twin Soul Form')
