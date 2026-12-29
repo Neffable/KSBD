@@ -268,9 +268,9 @@ TRIG_ON = {"drop", "missed", "hit", "hurt", "strikeHit", "pressHit", "clashWin",
            "struck", "allyStrike", "taught"}
 TRIG_WHAT = {"flame", "halo", "haloTo", "vig", "hp", "drain", "hurtSrc", "stSrc", "guardSrc", "clear", "allyFlame", "keep",
              "keepHalf", "keepAll", "burnClose", "nextStrikeDamage", "nextStrikeEdge", "move", "nextVs", "curseSrc",
-             "curseFoes", "drainNear", "teamFlame", "hatredAll", "conceal", "markFoe", "nameFoe", "extraAct",
+             "curseFoes", "drainNear", "teamFlame", "hatredAll", "conceal", "markFoe", "nameFoe",
              "clearSt", "ask", "theirFlame", "nextBoon",
-             "wise", "points", "readFoe", "sheathe", "doom", "def", "freeRush", "store", "perch", "bell", "orbit", "unhide", "sate", "starve", "song", "drift", "hide", "bite", "hurtNear", "passVertigo"}
+             "wise", "points", "readFoe", "sheathe", "doom", "def", "freeRush", "store", "perch", "bell", "orbit", "unhide", "sate", "starve", "calm", "bargain", "song", "drift", "hide", "bite", "hurtNear", "passVertigo"}
 GIVE = {"nextBoon", "vig", "def", "flame", "hp", "act", "clear", "rescue", "halo", "clearSt", "press", "strike", "swap", "conceal", "half", "armor", "zero", "fetch", "skin"}
 SELF = {"act", "clear", "ward", "onestone", "flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt", "gate", "sheathe", "stepCut", "bloom",
         "plant", "beg", "contempt", "undying", "cursed", "vanish", "sink", "feed", "mount", "remount", "hide", "burn", "nextHit", "nextDmg", "strikeBoon", "wound"}
@@ -288,7 +288,7 @@ ATK_OK = {"weight", "fist", "flat", "halo6", "take", "kind", "tp", "n", "close",
           "loseInt", "fear", "haloDrain", "term", "knot", "spread", "hexIn", "hexTill", "mainDmg", "alsoMax", "alsoFull", "alsoPlus", "stay", "stayDrop", "also",
           "hitFlame", "light2", "disarm", "allyVig", "dmgWill", "goBack", "sunderAll",
           # styles
-          "asTier1", "asDrawn", "hitMove", "proneDmg", "knives", "crashHaz", "unleash", "like", "drink", "water", "lit", "pullIn",
+          "asTier1", "asDrawn", "hitMove", "proneDmg", "knives", "crashHaz", "unleash", "like", "drink", "sip", "deep", "water", "lit", "pullIn",
           "sleep", "eachFoe", "stopHeart", "noHeal", "vert", "vertClear", "ram",
           "sprintIn", "farBoon",  # Lunge
           "chargeIn", "bleed",  # Bloody Charge
@@ -1170,7 +1170,6 @@ LINKS = [
     (r"Your first Headbutt that hits each foe in a fight makes it Dazed", rider("Headbutt", stFirst=["Dazed"])),
     (r"When a Headbutt hits, you can spend 1 Flame to leave the target Immobile", rider("Headbutt", stPay=["Immobile"])),
     (r"Your first Headbutt that crits on each foe in a fight leaves it Stunned", rider("Headbutt", critSt=["Stunned"], critOnce=1)),
-    (r"The Strike that first leaves a foe bloodied also makes it Dazed", P("trig", on="strikeBloodied", what="stSrc", n=["Dazed"], foeOnce=1)),
     (r"The first time you use it on each foe in a fight, it's also Stunned", P("atk+", stFirst=["Stunned"])),
     (r"Bladed attacks deal 1 less damage to you, and a foe whose Bladed attack hits you loses 1 Guard, as if you'd hit it with a Press",
      [P("dr", n=1, **iff("aTag:Bladed")), P("trig", on="hit", what="guardSrc", n=1, **iff("aTag:Bladed")), P("trig", on="pressed", what="guardSrc", n=1, **iff("aTag:Bladed"))]),
@@ -1268,14 +1267,8 @@ LINKS = [
     (r"Marching Song also gives each ally it reaches \+1 Defense until your next turn", frider("Marching Song", add=[dict(x="give", what="def", n=1, who="allies", r="same")])),
     (r"Steady Beat also gives \+1 Defense", P("aura", what="def", n=1, r=0, song="Drum in the Chest")),
     (r"Chorus also makes one foe within Short lose its interrupt this round", frider("Chorus", add=[dict(x="foe", r=1, noInt=1, opt=1)])),
-    # Murderous Blade
-    (r"The blade drinks as it cuts: when your Strike deals damage, regain vigor equal to half of it", P("trig", on="strikeDmg", what="vig", n="halfDealt")),
-    (r"Healing from Drinking Edge above your max HP becomes vigor", tag("hoard")),
-    (r"Fading Flame gives you 1 more Halo", P("trig", on="drop", what="halo", n=1)),
+    # Murderous Blade (the rest is in ability_fx_said.py)
     (r"Your free move toward a bloodied foe ignores Withdraw", P("pursuit", n=1, of="bloodied")),
-    (r"\+1 damage for each foe you've dropped or left bloodied this fight \(each foe counts once; max \+2\)", P("edge", n="fallen", max=2, on="strike")),
-    (r"dropping a foe gives you an extra action", P("trig", on="drop", what="extraAct", n=1, once="turn")),
-    (r"The extra action from Never Sated can be a second Strike", tag("extraStrike")),
     (r"Foes of a lower Tier take a curse to attack you", P("curseIn", n=1, **iff("lower"))),
     (r"Mobs of any Tier also take the curse to attack you", P("curseIn", n=1, **iff("mob", "!lower"))),
     # Invincible Heavy Crashing Wave (most of it is written out in play.js: see CODED)
