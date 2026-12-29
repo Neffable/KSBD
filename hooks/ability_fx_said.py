@@ -517,11 +517,15 @@ SAID = {
         [give("zero", 1, "team", 1), me("bloom")],
 
     # ---- Pattram Sword Hand, Leisure Kicks
-    "Your Strikes against objects and features ignore Armor, and once a fight a Strike can also remove one cover feature at Close":
-        [P("breakFeat", on="strike", types=["cover"], need="cover", once="fight", **iff("close"))],
-    "After a Press hit with a kick this turn, your Sword Hand Strike ignores 1 more Armor": [P("pierce", n=1, on="strike", tag="Unarmed", **iff("pressHit"))],
-    "Your Unarmed Strikes can't be Disarmed or broken, and striking stone, iron or armour never hurts you": [P("immune", st=["Disarmed"])],
-    "You may ignore being winded for the rest of the fight by taking 1 Debt to your school": [tag("monks")],
+    "Your Strikes ignore the Armor of objects and features": NOTE,
+    "When your Strike hits a foe, it also destroys one feature next to it": [P("breakFeat", on="strike", types=["cover", "high", "difficult"])],
+    "Your Strikes deal +2 damage to a foe whose Armor you've lowered this fight": [P("edge", n=2, on="strike", **iff("tSundered"))],
+    "Your first Strike each fight deals extra damage equal to your Tier": [P("edge", n="T", on="strike", **iff("first"))],
+    "After a Press hit with a kick this turn, your Strike ignores 1 more Armor": [P("pierce", n=1, on="strike", **iff("pressHit"))],
+    "A Strike that costs 2 breaths, and you need both": [A(kind="strike", breaths=2)],
+    "It deals extra damage equal to your Tier, and if it hits, the target has no Armor for the rest of the fight": [A(dmg="T", sunderAll=1)],
+    "While you're winded, your Strikes still deal +2 damage": [P("edge", n=2, on="strike", **iff("winded"))],
+    "While you're winded, your Strikes that are both Unarmed and Bladed deal +2 damage": [P("edge", n=2, on="strike", tag="Unarmed + Bladed", **iff("winded"))],
     "The second gives 1 Flame": [A(light2=1)],
     "Once a fight, stop for a drink: gain 2 Contempt": [me("contempt", 2)],
     "Once an adventure, buy a favour from somebody in office with no roll: a gate opens, or a magistrate looks the other way": STORY,
