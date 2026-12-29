@@ -1,4 +1,4 @@
-/* The burning Wheel of Creation behind the app's title screen (play-game.js starts it).
+/* The burning Wheel of Creation, all flame, behind the app's title screen (play-game.js starts it).
  *
  * One drawing, seen from any height: `up` is how far the eye is above the Wheel, 90 looking
  * straight down on it, about 30 leaning as if you stood outside it, 0 edge-on, where all
@@ -15,15 +15,8 @@ window.KSBDWheel = (function () {
   function mix(a, b, k) { return a + (b - a) * k; }
   function smooth(a, b, x) { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }
 
-  // what stands on the spokes: [spoke, distance from the hub, off to the side, length, width, height, kind]
-  var TOWN = [];
-  for (var s = 0; s < SPOKES; s++) for (var i = 0; i < 6; i++) {
-    var q = s * 31 + i * 7, u = 0.33 + i * 0.096 + rnd(q) * 0.03;
-    if (rnd(q + 1) < 0.1) continue;
-    TOWN.push([s, u, (rnd(q + 2) - 0.5) * 0.03, 0.026 + rnd(q + 3) * 0.026, 0.02 + rnd(q + 4) * 0.018, 0.03 + Math.pow(rnd(q + 5), 2) * 0.1, rnd(q + 6) < 0.24 ? 1 : 0]);
-  }
   var RAYS = [], HUES = ["#2fb9a4", "#35c7c9", "#c93fb4", "#8d4fe0", "#c9cf45", "#e39a63", "#e2543c", "#58c98a"];
-  for (i = 0; i < 420; i++) RAYS.push({ a: rnd(i + 0.3) * TAU, c: HUES[Math.floor(rnd(i + 500) * HUES.length)], w: rnd(i + 900) < 0.1 ? 2.2 : 0.8, o: 0.3 + rnd(i + 1300) * 0.6, v: 0.12 + rnd(i + 1700) * 0.3, p: rnd(i + 2100) });
+  for (var i = 0; i < 420; i++) RAYS.push({ a: rnd(i + 0.3) * TAU, c: HUES[Math.floor(rnd(i + 500) * HUES.length)], w: rnd(i + 900) < 0.1 ? 2.2 : 0.8, o: 0.3 + rnd(i + 1300) * 0.6, v: 0.12 + rnd(i + 1700) * 0.3, p: rnd(i + 2100) });
 
   // o: { up, roll (degrees), x, y (centre, 0 to 1), size (radius in px), glow (0 to 1), t (seconds) }
   function draw(cx, w, h, o) {
@@ -83,7 +76,7 @@ window.KSBDWheel = (function () {
         for (i = n; i >= 0; i--) {
           a = mix(a0, a1, i / n); var z = rnd(i + deep * 100), b = deep * (0.95 + z * 0.4 + 0.08 * Math.sin(t * 3 + i * 1.9));
           polar(a, r, -deep * 0.8); line();
-            if (i) { polar(a - (a1 - a0) / n * 0.8, r, -deep * 0.85); var x = ox, y = oy; polar(a - (a1 - a0) / n * 0.3, r, -b); cx.quadraticCurveTo(x, y, ox, oy); }
+          if (i) { polar(a - (a1 - a0) / n * 0.8, r, -deep * 0.85); var x = ox, y = oy; polar(a - (a1 - a0) / n * 0.3, r, -b); cx.quadraticCurveTo(x, y, ox, oy); }
         }
         cx.closePath();
         polar((a0 + a1) / 2, r, 0); var y0 = oy; polar((a0 + a1) / 2, r, -deep); var g = cx.createLinearGradient(0, Y0 - R * se, 0, Math.max(y0, oy) + 1); g.addColorStop(0, c1); g.addColorStop(1, c2); cx.fillStyle = g; cx.fill(); cx.stroke();
@@ -91,24 +84,15 @@ window.KSBDWheel = (function () {
       if (D > 0.004) {
         wall(0.88, Math.PI, TAU, D * 0.6, "#4d120c", "#6e1c10");
         wall(1.0, 0, Math.PI, D, "#a82a16", "#c93a1c");
-        // an eye on the wall between each pair of spokes
-        for (s = 0; s < SPOKES; s++) {
-          var a = (turn + (s + 0.5) / SPOKES * TAU) % TAU; if (a > Math.PI - 0.08 || a < 0.08) continue;
-          [[0.036, INK], [0.029, "#d9552c"], [0.021, "#123a42"], [0.009, "#7fd6cf"]].forEach(function (c) {
-            cx.beginPath(); for (var j = 0; j < 14; j++) { var b = j / 14 * TAU; polar(a + Math.cos(b) * c[0], 1.0, -D * 0.47 + Math.sin(b) * c[0] * 1.05); if (j) line(); else move(); } cx.closePath(); cx.fillStyle = c[1]; cx.fill();
-          });
-          cx.beginPath(); [0, 1, 2, 3].forEach(function (j) { var b = j * TAU / 4 + TAU / 8; polar(a + Math.cos(b) * 0.03, 1.0, -D * 0.47 + Math.sin(b) * 0.032); move(); polar(a + Math.cos(b) * 0.056, 1.0, -D * 0.47 + Math.sin(b) * 0.058); line(); });
-          cx.lineWidth = R * 0.011; cx.stroke(); cx.lineWidth = lw;
-        }
       }
-      // the rim: a red ring of fire, an orange one in it, a pale road along the middle
+      // the rim: a red ring of fire, an orange one in it, the hottest of it along the middle
       [["#c4351a", 1.0, 0.875, 0.075, 60], ["#ee7431", 0.985, 0.893, 0.03, 84], ["#f8b06a", 0.957, 0.918, 0.014, 90]].forEach(function (c, i) {
         cx.beginPath(); licks(c[1], 1, c[4], c[3], 0); cx.closePath(); licks(c[2], -1, c[4] - 14, c[3], 0, 0.4); cx.closePath();
         cx.fillStyle = c[0]; cx.fill("evenodd"); if (!i) cx.stroke();
       });
 
       // the spokes, the far ones first
-      var order = []; for (s = 0; s < SPOKES; s++) order.push(turn + s / SPOKES * TAU);
+      var order = []; for (var s = 0; s < SPOKES; s++) order.push(turn + s / SPOKES * TAU);
       order.sort(function (a, b) { return Math.sin(a) - Math.sin(b); });
       order.forEach(function (a) {
         var id = Math.round(((a - turn) / TAU) * SPOKES), ca = Math.cos(a), sa = Math.sin(a), sway = Math.sin(t * 1.3 + id * 2) * 0.012;
@@ -132,33 +116,15 @@ window.KSBDWheel = (function () {
         });
       });
 
-      // the towns on them, and Throne in the middle, from the back to the front
-      function face(ps, c) { cx.beginPath(); ps.forEach(function (p, i) { at(p[0], p[1], p[2]); if (i) line(); else move(); }); cx.closePath(); cx.fillStyle = c; cx.fill(); cx.stroke(); }
-      cx.lineWidth = lw * 0.8;
-      var towns = TOWN.map(function (b) { var a = turn + b[0] / SPOKES * TAU; return { b: b, a: a, z: Math.sin(a) * b[1] }; }).sort(function (a, b) { return a.z - b.z; }), done = false;
-      towns.forEach(function (n) {
-        if (n.z > 0 && !done) { done = true; throne(); cx.strokeStyle = INK; cx.lineWidth = lw * 0.8; }
-        var b = n.b, ca = Math.cos(n.a), sa = Math.sin(n.a), c = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(function (k) { var u = b[1] + k[0] * b[3] / 2, v = b[2] + k[1] * b[4] / 2; return [ca * u - sa * v, sa * u + ca * v]; }), H = b[5];
-        if (b[6]) { // a dome
-          var mx = ca * b[1] - sa * b[2], mz = sa * b[1] + ca * b[2], r = b[3] * 0.62; at(mx, 0, mz); var x = ox, y = oy; at(mx, r, mz); var up = Math.sqrt((ox - x) * (ox - x) + (oy - y) * (oy - y)), rr = r * R;
-          cx.beginPath(); cx.ellipse(x, y, rr, Math.max(up, rr * se), ro, Math.PI, TAU); cx.ellipse(x, y, rr, rr * se, ro, 0, Math.PI); cx.closePath(); cx.fillStyle = "#3d8b95"; cx.fill(); cx.stroke();
-          cx.beginPath(); cx.ellipse(x - rr * 0.3, y - up * 0.45, rr * 0.22, rr * 0.16, ro - 0.5, 0, TAU); cx.fillStyle = "#9adbd8"; cx.fill(); return;
-        }
-        for (var k = 0; k < 4; k++) { // only the walls that face you
-          var p = c[k], q = c[(k + 1) % 4], nz = -(q[0] - p[0]), nx = q[1] - p[1]; if (nz <= 0) continue;
-          face([[p[0], 0, p[1]], [q[0], 0, q[1]], [q[0], H, q[1]], [p[0], H, p[1]]], nx > 0 ? "#1b4a57" : "#2b6b78");
-        }
-        face(c.map(function (p) { return [p[0], H, p[1]]; }), "#59aeb3");
-      });
-      if (!done) throne();
+      cx.lineWidth = lw * 0.8; sun();
     }
-    function ring(r, y, c, ink) { cx.beginPath(); for (var j = 0; j < 40; j++) { polar(j / 40 * TAU, r, y); if (j) line(); else move(); } cx.closePath(); cx.fillStyle = c; cx.fill(); if (ink) cx.stroke(); }
-    function throne() {
+    function ring(r, y, c) { cx.beginPath(); for (var j = 0; j < 40; j++) { polar(j / 40 * TAU, r, y); if (j) line(); else move(); } cx.closePath(); cx.fillStyle = c; cx.fill(); }
+    // the hub: a small sun
+    function sun() {
+      var j;
       cx.beginPath(); licks(0.17, 1, 34, 0.11, 0.004); cx.closePath(); cx.fillStyle = "#bfeef0"; cx.fill();
       cx.beginPath(); licks(0.15, 1, 30, 0.06, 0.004, 1); cx.closePath(); cx.fillStyle = "#fff"; cx.fill();
-      cx.strokeStyle = "#04191c"; cx.lineWidth = lw * 1.2;
-      ring(0.128, 0, "#0c3a3b", 1); ring(0.128, 0.03, "#1f7f73", 1); ring(0.098, 0.03, "#0e4a48", 1); ring(0.076, 0.05, "#2a9a86", 1); ring(0.045, 0.05, "#5c1c10", 1);
-      for (var j = 0; j < 14; j++) { polar(turn + j / 14 * TAU, 0.113, 0.03); cx.fillStyle = "#8ff0d8"; cx.beginPath(); cx.arc(ox, oy, R * 0.0055, 0, TAU); cx.fill(); }
+      ring(0.085, 0, "#ffe9b8"); ring(0.055, 0, "#fff");
       // the axle: the Flame Immortal, rising out of it
       var tall = ce * (o.axle == null ? 1 : o.axle);
       cx.globalCompositeOperation = "lighter";
@@ -246,7 +212,7 @@ window.KSBDWheel = (function () {
   function fire(cv, o) {
     if (o.view !== "face" || noFire || !window.KSBDWheelFire) return null;
     if (!kept) {
-      var c = cv.cloneNode(), art = KSBDWheelFire.create(c, Math.max(window.innerWidth, window.innerHeight) * (window.devicePixelRatio || 1) > 1300);
+      var c = cv.cloneNode(), art = KSBDWheelFire.create(c);
       if (!art) { noFire = true; return null; }
       kept = { cv: c, art: art };
     }
