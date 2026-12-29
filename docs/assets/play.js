@@ -11370,7 +11370,7 @@
   function goneQuiet() { return G.round - (G.lastHurt || 0) > 3; }
   // Clashes that only stop the Strike can go on for ever when both sides get back the
   // same Flame every round. Once it's gone quiet the computer lets half of the Strikes come.
-  function idleClash(a, t, w, bid) { return goneQuiet() && bid + t.T <= w + a.T && rnd() < 0.5; }
+  function idleClash(a, t, w, bid) { return goneQuiet() && bid + t.T + clashAdd(t, a) <= w + a.T + clashAdd(a, t, true) && rnd() < 0.5; }
   function bestStep(u, t, blocked, how) {
     var stale = goneQuiet();
     var best = null, wd = stale ? {} : walkDist(u, t.pos), bd = wd[u.pos] !== undefined ? wd[u.pos] : dist(u.pos, t.pos), bscore = 1e9;
