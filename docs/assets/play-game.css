@@ -55,7 +55,7 @@ body.kpa-page input, body.kpa-page textarea { -webkit-user-select: text; user-se
 .kg-title::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, transparent calc(50% - 19rem), rgba(12, 9, 10, 0.55) calc(50% - 11rem), rgba(12, 9, 10, 0.55) calc(50% + 11rem), transparent calc(50% + 19rem)), linear-gradient(0deg, rgba(12, 9, 10, 0.7), transparent 30%); }
 .kg-tbody { position: relative; z-index: 1; width: min(100%, 27rem); max-height: 100%; overflow-y: auto; scrollbar-width: none; padding: 1.2rem 1.4rem calc(1rem + env(safe-area-inset-bottom)); box-sizing: border-box; text-align: center; }
 /* the lettering is drawn (play-title.js), on one line, or on two where the screen is narrow */
-.kg-tbody h1 { margin: 0 auto; font: 800 2rem/1 Cinzel, Georgia, serif; color: #f3dfb8; filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.75)); }
+.kg-tbody h1 { margin: 0 auto; font: 800 2rem/1 Cinzel, Georgia, serif; color: #f3dfb8; filter: drop-shadow(0 3px 0 #2a0d08) drop-shadow(0 0 9px rgba(12, 4, 2, 0.8)); }
 .kg-logo { display: block; width: 100%; height: auto; } .kg-logo-one { display: none; }
 .kg-sub { margin: 0.9rem 0 1.5rem !important; font: 600 0.8rem/1.3 Cinzel, Georgia, serif; letter-spacing: 0.08em; color: #f3dfb8; text-shadow: 0 1px 3px #000, 0 0 8px #000, 0 0 14px #000; }
 .kg-items { display: grid; gap: 0.55rem; }

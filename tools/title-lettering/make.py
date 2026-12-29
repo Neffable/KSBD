@@ -1,6 +1,6 @@
 """Makes docs/assets/play-title.js: the lettering of the play app's title screen, as drawn shapes.
 usage: pip install fonttools brotli; npm pack @fontsource/anton and unpack it, then
-       python3 tools/title-lettering/make.py <that folder>/package/files/anton-latin-400-normal.woff2 [red|purple|black]
+       python3 tools/title-lettering/make.py <that folder>/package/files/anton-latin-400-normal.woff2
 The capitals are Anton (SIL Open Font License, see docs/assets/fonts/OFL.txt), a little wider.
 The 6 with an eye is our own drawing in the manner of the comic's; the comic's logo itself isn't used."""
 import json, math, os, sys
@@ -42,26 +42,30 @@ def art(stack):
     a, c, e = S, SX, GAP; S, SX, GAP = S * f, SX * f, GAP * f; h = 100 * f
     d, _ = word("DEMONS", 0, 100 + 15 + h); S, SX, GAP = a, c, e
     return k + b + d, [(s, 0)], [rule(-9, x + 9, -11), rule(-9, x + 9, 126 + h)], (-14, -30, x + 28, 160 + h)
-LOOK = {  # letters, outline, 6, 6's outline
-  "red":    ("#dc3a1e", "#fff", 7, "#dc3a1e", "#fff"),
-  "purple": ("#6b3a94", "#0c0709", 9, "#cc3b28", "#0c0709"),
-  "black":  ("#0c0709", "#fff", 7, "#cc3b28", "#fff"),
-}
-def svg(look, stack):
-    fill, out, w, six, sixout = LOOK[look]; L, sixes, rules, vb = art(stack); sx, sy = sixes[0]; g = 'transform="translate(%.1f %.1f) scale(1.11 1)"' % (sx, sy)
-    red = "#cc3b28"
-    h = '<svg class="kg-logo kg-logo-%s" viewBox="%s" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' % ("two" if stack else "one", " ".join("%.0f" % v for v in vb))
+GOLD = [(0, "#fff2cf"), (.45, "#e9b75c"), (1, "#a34a22")]
+EMBER = [(0, "#ff9a4a"), (.4, "#d8401d"), (1, "#7a160c")]
+DARK, SOOT = "#2a0d08", "#0c0709"
+def grad(id, stops, y0, y1):
+    return '<linearGradient id="%s" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="%d" y2="%d">' % (id, y0, y1) + "".join('<stop offset="%s" stop-color="%s"/>' % s for s in stops) + "</linearGradient>"
+def svg(stack):
+    L, sixes, rules, vb = art(stack); sx, sy = sixes[0]; g = 'transform="translate(%.1f %.1f) scale(1.11 1)"' % (sx, sy)
+    n = "two" if stack else "one"; h = '<svg class="kg-logo kg-logo-%s" viewBox="%s" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' % (n, " ".join("%.0f" % v for v in vb))
+    # painted like the Wheel and the buttons: gold letters, an ember 6; two lines get the gold twice over
+    end = vb[1] + vb[3] - 30; gold = GOLD
+    if stack: gold = [(round(o * .38, 2), c) for o, c in GOLD] + [(round(.4 + o * .6, 2), c) for o, c in GOLD]
+    h += "<defs>" + grad("kgt-g-" + n, gold, 0, end if stack else 100) + grad("kgt-e-" + n, EMBER, -20, 106)
+    # a lit upper edge, as if they were raised
+    h += ('<filter id="kgt-b-%s" x="-5%%" y="-10%%" width="110%%" height="120%%"><feGaussianBlur in="SourceAlpha" stdDeviation="1.6"/><feSpecularLighting surfaceScale="3" specularConstant=".55" specularExponent="45" lighting-color="#ffe9b8" result="l"><feDistantLight azimuth="235" elevation="42"/></feSpecularLighting>'
+          '<feComposite in="l" in2="SourceAlpha" operator="in"/><feComposite in="SourceGraphic" operator="arithmetic" k1="0" k2="1" k3="1" k4="0"/></filter></defs>') % n
+    r = "".join(rules); lit = 'filter="url(#kgt-b-%s)"' % n
     h += '<g stroke-linejoin="round">'
     # a dark edge round everything keeps it clear of the fire
-    h += '<path d="%s" fill="#0c0709" stroke="#0c0709" stroke-width="4"/>' % "".join(rules)
-    h += '<path d="%s" fill="#0c0709" stroke="#0c0709" stroke-width="%d"/><path %s d="%s" stroke="#0c0709" stroke-width="%d"/>' % (L, w + 7, g, SIX, w + 7)
-    h += '<path d="%s" fill="%s"/>' % ("".join(rules), red)
-    h += '<path d="%s" fill="%s" stroke="%s" stroke-width="%d"/><path d="%s" fill="%s"/>' % (L, out, out, w, L, fill)
-    h += '<g %s><path d="%s" fill="%s" stroke="%s" stroke-width="%d"/><path d="%s" fill="%s"/><path d="%s" fill="#fff"/><path d="%s" fill="%s"/></g>' % (g, SIX, sixout, sixout, w + 1, SIX, six, EYE, SLIT, six)
+    h += '<path d="%s" fill="%s" stroke="%s" stroke-width="4"/><path d="%s" fill="%s" stroke="%s" stroke-width="14"/><path %s d="%s" stroke="%s" stroke-width="14"/>' % (r, SOOT, SOOT, L, SOOT, SOOT, g, SIX, SOOT)
+    h += '<path d="%s" fill="#d9a94e"/><path d="%s" fill="%s" stroke="%s" stroke-width="3"/><path d="%s" fill="url(#kgt-g-%s)" %s/>' % (r, L, DARK, DARK, L, n, lit)
+    h += '<g %s><path d="%s" fill="%s" stroke="%s" stroke-width="5"/><path d="%s" fill="url(#kgt-e-%s)" %s/><path d="%s" fill="#fff2cf"/><path d="%s" fill="#4a0f08"/></g>' % (g, SIX, DARK, DARK, SIX, n, lit, EYE, SLIT)
     return h + "</g></svg>"
 if __name__ == "__main__":
-    look = sys.argv[2] if len(sys.argv) > 2 else "red"
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "docs", "assets", "play-title.js")
     with open(out, "w", encoding="utf-8") as f:
         f.write("/* The title screen's lettering, on one line and on two. Made by tools/title-lettering/make.py: change it there. */\n")
-        f.write("window.KSBDTitle = %s;\n" % json.dumps(svg(look, False) + svg(look, True)))
+        f.write("window.KSBDTitle = %s;\n" % json.dumps(svg(False) + svg(True)))
