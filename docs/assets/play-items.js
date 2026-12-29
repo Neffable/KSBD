@@ -37,7 +37,7 @@
 window.KSBDItems = function (api) {
   "use strict";
   var esc = api.esc, UI = api.UI, root = api.root, HEROES = api.HEROES, BASE = api.BASE, ROMAN = api.ROMAN, NET = api.NET, TUT = api.TUT, afx = api.afx;
-  var LEDGER = "ksbd-play-xp-v1", BRING = 3, SLOTS_MAX = 6, MAXITEMS = 30, MAXENTRIES = 100;
+  var LEDGER = "ksbd-play-xp-v1", BRING = 3, ATTUNED = 3, SLOTS_MAX = 6, MAXITEMS = 30, MAXENTRIES = 100;
   var D = (function () {
     var el = document.getElementById("ksbd-play-items");
     try { return JSON.parse(el.textContent); } catch (e) { return { use: [], sizes: [], armour: [], weapons: [], spells: [], materials: {}, relics: [], legendCost: 8 }; }
@@ -97,6 +97,15 @@ window.KSBDItems = function (api) {
   function packOf(k) { var p = cleanPack(packs()[k]); p.on = p.on.filter(function (id) { return !tooHeavy(k, byId(p, id)); }); return p; }
   // armour that the stance they start in doesn't allow (styles.md#armour-in-a-form)
   function tooHeavy(k, it) { return !!it && slotOf(it) === "armour" && !!BASE[k] && !!BASE[k].form && !!api.armWhy(BASE[k].form, gearText(gearOf(it))); }
+  // how many relics they're attuned to with these things on: their sheet's too, but not their own once it's put away
+  function attuned(k, p, on) {
+    var b = BASE[k], its = (on || p.on).map(function (id) { return byId(p, id); }).filter(Boolean), away = b.relicAt && b.relicAt !== "worn" && its.some(function (x) { return slotOf(x) === b.relicAt; });
+    return ((b.relicAt || b.relic) && !away ? 1 : 0) + (b.relicsOther || 0) + its.filter(function (x) { return x.k === "relic"; }).length;
+  }
+  // Three at most (relics.md#attunement). A hero saved with more keeps them, but can't add another.
+  function tooMany(k, p, on) { var n = attuned(k, p, on); return n > ATTUNED && n > attuned(k, p); }
+  // what's on once this goes on: it takes the place of the weapon or armour in use
+  function putOn(p, it) { var s = slotOf(it); return p.on.filter(function (x) { return x !== it.id && (s === "worn" || slotOf(byId(p, x)) !== s); }).concat(it.id); }
   // the one-use items on a creator character's own sheet
   function ownItems(k, p) {
     return ((BASE[k] && BASE[k].kit) || []).slice(0, 6).map(function (n, i) {
@@ -336,11 +345,10 @@ window.KSBDItems = function (api) {
     else if (m.op === "on") {
       if (!slotOf(it)) return "";
       if (tooHeavy(k, it)) return nameOf(it) + " is too heavy for " + BASE[k].form + ", the stance " + BASE[k].name + " starts in." + (api.isCustom(k) ? " They can start in another one, picked in the character creator." : "");
-      both(function (P) {
-        var q = P(k), s = slotOf(it); if (!byId(q, id)) return;
-        q.on = q.on.filter(function (x) { return x !== id && (s === "worn" || slotOf(byId(q, x)) !== s); }).concat(id);
-      });
+      if (tooMany(k, p, putOn(p, it))) return BASE[k].name + " can't attune to more than three relics. End another attunement first." + (BASE[k].relicsOther ? " Their character sheet lists " + many(BASE[k].relicsOther, "other relic") + " they're attuned to." : "");
+      both(function (P) { var q = P(k); if (byId(q, id)) q.on = putOn(q, it); });
     }
+    else if (/^(off|drop|give)$/.test(m.op) && tooMany(k, p, without(p.on, id))) return "Without " + nameOf(it) + ", " + BASE[k].name + " takes up their own relic again, and that's more than three. End another attunement first.";
     else if (m.op === "off") both(function (P) { var q = P(k); q.on = without(q.on, id); });
     else if (m.op === "drop") both(function (P) { var q = P(k); q.on = without(q.on, id); q.items = q.items.filter(function (x) { return x.id !== id; }); });
     else if (m.op === "give") {
@@ -482,9 +490,9 @@ window.KSBDItems = function (api) {
     g = gift1(r); first = !BASE[k].relic && !p.on.some(function (id) { return byId(p, id).k === "relic"; });
     both(function (P) {
       var q = P(k), s = slotOf(it); q.items.push(Object.assign({}, it)); q.woke[it.id] = [g.name];
-      if (first) q.on = q.on.filter(function (x) { return s === "worn" || slotOf(byId(q, x)) !== s; }).concat(it.id);
+      if (first && !tooMany(k, q, putOn(q, it))) q.on = q.on.filter(function (x) { return s === "worn" || slotOf(byId(q, x)) !== s; }).concat(it.id);
     });
-    done(); return first ? "on" : "bag";
+    done(); return packOf(k).on.indexOf(it.id) >= 0 ? "on" : "bag";
   }
   function prize(k, of) { var it = make("use:" + of); if (!it || !BASE[k] || packOf(k).items.length >= MAXITEMS) return false; both(function (P) { P(k).items.push(Object.assign({}, it)); }); done(); return true; }
   // XP that went into relics: it stays behind with them, so a copy's original gets it back
@@ -713,7 +721,7 @@ window.KSBDItems = function (api) {
       "<p><b>" + x + " XP to spend.</b> " + (h.custom ? "XP from the game master goes onto their sheet in the " + (NET.guest || BASE[k].net ? "character creator" : '<a href="' + esc(api.creator) + '">character creator</a>') + ". A relic's powers can be paid for here." : "A quick-start hero can spend it on a relic's powers.") + "</p>" +
       '<p class="kp-hint">' + esc(h.gear) + "<br>Damage bonus +" + h.edge + ", Guard " + h.guard + ", Defense " + h.Def + ", Armor " + h.armor + ", HP " + h.HP + ", starting Flame " + h.F + (h.slow ? " and none on the first turn (too many relics)" : "") + ".</p>" +
       (h.could && (h.over || p.aside.length) ? "<h4>Abilities to bring</h4><p class=\"kp-hint\">" + (h.over ? "They know " + many(h.over, "ability").replace("abilitys", "abilities") + " too many. Six fit into a fight: untick what stays behind, or the last ones do." : "Six fit into a fight.") + "</p>" + h.could.map(function (a) { return '<label class="kp-chk"><input type="checkbox" data-bag="aside" data-k="' + esc(k) + '" data-n="' + esc(a) + '"' + (p.aside.indexOf(a) < 0 ? " checked" : "") + "> " + esc(a) + "</label>"; }).join("") : "") +
-      "<h4>Weapons, armour and relics</h4>" + (gear || '<p class="kp-hint">Nothing found yet.</p>') + (list.some(function (it) { return it.k === "relic"; }) ? '<p class="kp-hint">The first relic is free to attune to. Each one more costs 1 starting Flame.</p>' : "") +
+      "<h4>Weapons, armour and relics</h4>" + (gear || '<p class="kp-hint">Nothing found yet.</p>') + (list.some(function (it) { return it.k === "relic"; }) ? '<p class="kp-hint">Attuned to ' + attuned(k, p) + " of " + ATTUNED + ' relics. The first is free. Each one more costs 1 starting Flame.</p>' : "") +
       "<h4>One-use items</h4>" + (uses ? '<p class="kp-hint">Up to three go into a fight. In hand now: ' + n + ".</p>" + uses : '<p class="kp-hint">None.</p>') + (things ? "<h4>Other things</h4>" + things : "") + kissHtml(k, p, uses) +
       '<div class="kp-row kp-toolend"><button type="button" class="kp-btn kp-main" data-bag="close">Done</button></div>';
   }
