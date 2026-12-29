@@ -120,6 +120,12 @@ const srv = http.createServer((q, s) => {
   A.deepEqual(old.loadout, ['t:' + VBT + ':Turn Them Round', 't:' + VBT + ':Fire Without Looking']);
   old = await oldSave({ [VBT]: ['root', 'Long Barrel', 'Bullet Meets Bullet'] }, VBT);
   A.deepEqual(old.nodes[VBT], ['root', 'Round the Corner', 'Bullet Meets Bullet']);
+  // Pilgrim Fist tidied up (29 December 2026): two nodes are part of Useful News, one is gone, and two need something else now
+  const PF = 'Pilgrim Fist';
+  old = await oldSave({ [PF]: ['root', 'Marching Song', 'Steady Beat', 'Off the Beat', 'Chorus', 'Wrong Note', 'Friend in Every Inn', 'Dance at the Crossroads', 'Shared Wager', 'Seen That Before', 'Know the Style', 'Useful News'] }, PF, ['t:' + PF + ':Marching Song', 't:' + PF + ':Chorus']);
+  A.deepEqual(old.nodes[PF], ['root', 'Marching Song', 'Steady Beat', 'Off the Beat', 'Chorus', 'Useful News', 'Dance at the Crossroads', 'Shared Wager', 'Seen That Before', 'Know the Style']); A.deepEqual(old.loadout, ['t:' + PF + ':Marching Song', 't:' + PF + ':Chorus']);
+  old = await oldSave({ [PF]: ['root', 'Friend in Every Inn', 'Favours Owed', 'Dance at the Crossroads'] }, PF);
+  A.deepEqual(old.nodes[PF], ['root', 'Useful News']); // the Dance needs a song now, so its XP comes back
   // abilities the rules have dropped: another takes each one's place at no cost, with the free talent it had
   {
     const c = await b.newContext({ viewport: { width: 1440, height: 900 } }), p = await c.newPage();

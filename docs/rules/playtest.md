@@ -350,6 +350,8 @@ The test leaves out distance, statuses on heroes and clearing them, the nodes sh
 
 ## Miles and Lessons
 
+*These numbers are from before 29 December 2026. The newer ones are in [Pilgrim Fist, tidied up](#pilgrim-fist-tidied-up).*
+
 [Pilgrim Fist](styles.md#pilgrim-fist) was rebuilt around Miles (earned by walking) and Lessons (learned by being hit). The script plays three characters: the *pilgrim* who keeps getting up, the *troubadour* who sings for everyone else, and the *merchant* who studies whoever hurts them. The older Pilgrim Fist rows on this page are from before the rebuild. 3,000 fights a cell.
 
 One of the build in a bare party, which is closer to a real one:
@@ -379,7 +381,7 @@ Four of the build together:
 - **Pacing for Miles doesn't pay.** Someone who spends an action on a Sprint every turn for the second Mile gives up a Press or a Strike for it, and four of them drop from 78% to 37% in the Tier V Deadly fight (pilgrim). A free second Mile would be too good: in an earlier run it took four of any of the three to 94% or more. That's why it takes a Sprint, however far another style lets you move.
 - **Get Back Up carries the pilgrim.** Without it one pilgrim at Tier V wins 43% of Hard fights instead of 56%. It takes all your Miles so that the second time in a fight is slow to come round.
 - **Songs don't stack.** Each song helps an ally once a round however many troubadours sing it, and there's one *Song for the Fallen* a fight for the whole party. That song is the troubadour's strongest node.
-- **What to lower first.** If pilgrims won't stay down at your table, make *Get Back Up* cost at least 5 Miles. If the songs carry the party, make *Marching Song* cost 2 Miles (*Song of Winning* is once a fight since [one of each style](#one-of-each-style)).
+- **What to lower first.** If pilgrims won't stay down at your table, make *Get Back Up* cost at least 5 Miles. If the songs carry the party, make *Marching Song* cost 2 Miles.
 - **What the script leaves out.** Knowing a foe from an earlier defeat, *Caravan Guard*, *Ringside Lessons* and everything that happens between fights.
 
 `python3 tools/combat-sim/builds.py pilgrims` prints the tables.
@@ -3931,6 +3933,40 @@ One Rider alone, 12,000 fights a cell, four kinds of fight averaged:
 - **Not played by the script:** what the keystones cost you, the capstone, moving and pushing, most statuses, and nodes that help allies. Mind and Water are worth more than the tables show, because their immunities and status clearing never come up. *Strike the Imperfection* and *Silent Rebuke* barely register.
 
 `python3 tools/combat-sim/purities.py 3000` runs both tables. Anyone can Declare in it, so don't compare it with the older style tables.
+
+## Pilgrim Fist, tidied up
+
+[Pilgrim Fist](styles.md#pilgrim-fist) kept its Miles and Lessons, and got a theme for the rest: you lose, you learn, and you get up again. Songs now give movement, Miles or Defense and never Flame, and the singer hears them too. The merchant's branch gives a foe its own move back. Twenty-one nodes changed, moved or went, and one keystone changed.
+
+One fighter of the style, played up one branch, in fights with foes that use their moves. The numbers are wins in 100, before / after, over three kinds of fight. In a party (6,000 fights a cell, 3,000 for Sword Law):
+
+| Tier | No style | The Long Road | Troubadour's Rhythm | Merchant's Network | Sword Law |
+| --- | --- | --- | --- | --- | --- |
+| I | 51 | 55 / 55 | 56 / 59 | 57 / 61 | 65 |
+| II | 60 | 65 / 65 | 68 / 69 | 65 / 67 | 72 |
+| III | 56 | 62 / 64 | 69 / 70 | 61 / 64 | 71 |
+| IV | 56 | 65 / 69 | 71 / 71 | 63 / 67 | 71 |
+| V | 78 | 83 / 86 | 87 / 91 | 83 / 86 | 91 |
+
+Alone (5,000 fights a cell):
+
+| Tier | No style | The Long Road | Troubadour's Rhythm | Merchant's Network | Sword Law |
+| --- | --- | --- | --- | --- | --- |
+| I | 64 | 77 / 77 | 80 / 81 | 79 / 84 | 86 |
+| II | 63 | 76 / 76 | 75 / 77 | 79 / 77 | 84 |
+| III | 59 | 70 / 71 | 64 / 69 | 74 / 74 | 84 |
+| IV | 56 | 81 / 82 | 66 / 74 | 71 / 81 | 82 |
+| V | 54 | 81 / 87 | 72 / 78 | 79 / 86 | 94 |
+
+- **It stays a step behind Sword Law,** as it should: pilgrims lose more than they win. In a party the troubadour catches up with it by Tier III.
+- **A troubadour alone has a use for their songs.** They gain 5 to 8 points from Tier III, where the old songs only helped other people.
+- **The first Miles matter most.** *Road Songs* and *Thank You for the Lesson* give 2 Miles each, and each is worth about 3 points.
+- ***Seen That Before* is the merchant's big blow.** At twice your Tier it adds about 10 points alone. At your Tier it would add about 5.
+- ***Drum in the Chest* is worth a point at most.**
+- **What to lower first.** If the merchant is too strong alone, make *Seen That Before* deal extra damage equal to your Tier.
+- **Not played by the script:** distances and free moves, being Prone, *Off the Beat*, *Shared Wager*, the status from *Seen That Before* and the capstone. The songs are worth more at a table where moving a friend out of trouble matters.
+
+`python3 tools/combat-sim/pilgrim.py` prints the tables. The older `builds.py pilgrims`, and the tables in [Miles and Lessons](#miles-and-lessons), still play the tree from before.
 
 ## Still to test
 

@@ -376,11 +376,13 @@
   "1-3": "Chorus",
   "2-0": "Useful News",
   "2-1": "Know the Style",
-  "2-2": "Favours Owed",
+  "2-2": "Useful News",
   "2-3": "The Master Who Lost",
   "Planted Feet": "Never Stay Long",
   "Pilgrim's Stride": "Never Stay Long",
-  "Warned in Time": "The Master Who Lost"
+  "Warned in Time": "The Master Who Lost",
+  "Friend in Every Inn": "Useful News",
+  "Favours Owed": "Useful News"
  },
  "Murderous Blade": {
   "0-0": "Taste",

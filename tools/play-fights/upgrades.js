@@ -122,8 +122,7 @@ function tests({ K, X, mk, diff, HIT }) {
   // ---- Diamond Soul
   T['Gem Skin'] = async () => { const c = mk({ form: 'Gem Skin', F: 6 }); const a = c.X.armorOf(c.u); c.hit(); const h = await c.strike(3); await c.run('Gem form'); c.u.F = 6; const b = c.X.armorOf(c.u); c.hit(); const p = await c.strike(3); return a === 3 && b === 0 && h === Math.ceil(p / 2); };
   // ---- Pilgrim Fist
-  T['Verse and Refrain'] = async () => { const c = mk({ lo: ['Marching Song'], abil: ['Verse and Refrain', 'Hymn for the Road'], ally: 1 }); c.u.miles = 1; const F = c.b.F, z = c.Z.find(q => { c.X.setCell(c.b, q.i); return c.X.band(c.u, c.b) === 2; }); await c.run('Marching Song'); return c.b.F === F + 1 && c.b.tempDef === 1; };
-  T['Wrong Note'] = async () => { const c = mk({ lo: ['Chorus'], abil: ['Wrong Note'], ally: 1 }); c.f.intReady = true; const fx = c.X.gfx(c.u, 'Chorus'); return fx.some(x => x.opt && x.noInt); };
+  T['Verse and Refrain'] = async () => { const c = mk({ lo: ['Marching Song'], abil: ['Verse and Refrain', 'Hymn for the Road'], ally: 1 }); c.u.miles = 1; const F = c.b.F, z = c.Z.find(q => { c.X.setCell(c.b, q.i); return c.X.band(c.u, c.b) === 2; }); await c.run('Marching Song'); return c.b.F === F && !!c.b.hymn && c.u.miles === 0; };
   T['Know the Style'] = async () => { const c = mk({ form: 'Road Stance', abil: ['Know the Style'] }); return Object.keys(c.u.lessons).length === 1; };
   // ---- Murderous Blade
   T['Drinking Edge, Soul Hoard'] = async () => { const c = mk({ abil: ['Drinking Edge', 'Soul Hoard'], F: 6, gear: 'Sword (Medium)', atags: ['Bladed'] }); c.u.HP = 39; c.u.vig = 0; c.u.thirst = 2; c.X.defeat(c.f, c.u); return c.u.HP === 40 && c.u.vig === 1 && c.u.thirst === 0; };
