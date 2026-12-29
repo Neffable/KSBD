@@ -1843,22 +1843,34 @@ HUNT = dict(cap=1, take=2, guilty=1)  # breath held above your Tier; HP taken al
 
 
 def breathe(a, n):
-    a.breath = min(a.T + HUNT['cap'], a.breath + n)
+    a.breath = min(a.T + a.m['hunt'].get('cap', HUNT['cap']), a.breath + n)
 
 
 def let_go(a, t):
     """A Strike hits the Quarry: the breath goes into the blow, or mends you if you need it more."""
     h = a.m['hunt']
+    if h.get('keep') and t.mob is None and 'fist' not in a.used and h.get('fist') and ROUND[0] < HALO_ROUND:
+        return 0  # it's saving the breath for the Fist
     k, a.breath = a.breath, 0
-    if h.get('fist') and 'fist' not in a.used and ROUND[0] >= HALO_ROUND and k >= 4:
+    if h.get('fist') and 'fist' not in a.used and ROUND[0] >= HALO_ROUND and k >= h.get('from', 4):
         a.used.add('fist')  # Evil-Quelling Fist
-        return 2 * k + (getattr(t, 'Armor', 0) if getattr(t, 'guilty', False) else 0)
+        STAT['fist'] += 1
+        run = h.get('run', 0) * (random.random() < .5)  # the run-up, when there's room for one
+        if h.get('blast') and 'blast' not in a.used:
+            a.used.add('blast')
+            a.blast = a.maxHP
+            return a.maxHP
+        return h.get('times', 2) * k + run * h.get('run_times', 2) + (getattr(t, 'Armor', 0) if getattr(t, 'guilty', False) else 0)
     if h.get('mend') and a.HP <= a.maxHP // 2:
         a.HP = min(a.maxHP, a.HP + k)  # Breath Mends Body
         return 0
     return k
 
 
+BLAST = [0.6]  # how many of the other foes stand behind the Quarry when the blast goes off
+CHASE = [0.8]  # how often a hunter is near enough to follow a Quarry that goes for somebody else
+BREAK_FREE = [0.6]  # how often a foe held and Pacified spends an action on it, instead of taking the curse
+DRIFTS = [0.25]  # how often the Quarry has got away since your last turn, so that you close in again
 FIRE = [2]    # damage from Answer in Fire, ignoring Armor
 FEED = [1, -1]  # Flame for the next seal in the cycle: broken by a hit, and by yourself
 
@@ -2438,10 +2450,21 @@ def turn(a, allies, enemies, cfg, foes_acted):
         bow = next((e for e in tgts if e.m.get('judge') and e.hold >= 2 and e.judged is a), None)
         if bow is not None and random.random() < ARROW['lure']:
             t = bow  # it knows who the arrow is for
+    chased = 0
+    if a.side == 'foe' and a.mob is None and acts:
+        for q in tgts:  # Run It Down: your Quarry goes for somebody else
+            if q is not t and q.prey is a and (q.m.get('hunt') or {}).get('chase') and getattr(q, 'intr_round', 0) != ROUND[0] and random.random() < CHASE[0]:
+                q.intr_round = ROUND[0]
+                STAT['chase'] += 1
+                if q.m['hunt']['chase'] == 'take' and q.HP * t.maxHP > t.HP * q.maxHP:
+                    t = q  # Every Step Followed: it has to deal with you
+                else:
+                    chased = 1
+                break
     prey = None
     if m.get('hunt') and a.side == 'pc' and t.mob is None:
         if a.prey is None or not a.prey.alive():
-            a.prey, a.breath = t, 0
+            a.prey, a.breath, a.closed = t, 0, True
         prey = t = a.prey
     scale = max(-3, min(3, a.T - t.T))
     if m.get('noscale') and scale < 0:
@@ -2459,7 +2482,15 @@ def turn(a, allies, enemies, cfg, foes_acted):
     if a.side == 'foe' and has(t, 'Prone'):
         scale += 1
     if a.side == 'foe':
-        scale -= spite
+        scale -= spite + chased
+        if getattr(a, 'pinned', None):
+            if a.pinned == 'peace' and random.random() < BREAK_FREE[0]:
+                acts -= 1  # Without Harm: an action to break free
+            elif a.pinned == 'peace':
+                scale -= 1  # or fight on Pacified
+            elif len(tgts) > 1 and random.random() < CLAN['wire']:
+                acts -= 1  # Close and Pin: Immobile, and the foe it wants is somewhere else
+            a.pinned = None
         if a.mob is not None and (t.m.get('hunger') or {}).get('whisper'):
             scale -= 1  # Name Spoken in Whispers
         if bow is not None and t is not bow:
@@ -2586,7 +2617,22 @@ def turn(a, allies, enemies, cfg, foes_acted):
             a.again -= 1
             struck = False
         exposed = has(t, 'Exposed') or (m.get('ambush') and not a.first_done)
-        if prey is t and not struck and a.F >= 3 and m['hunt'].get('take') and (a.F < t.guard or a.F + a.Edge - armor_t < t.HP) and t.HP + getattr(t, 'vig', 0) <= a.T * (HUNT['take'] + (HUNT['guilty'] if getattr(t, 'guilty', False) else 0)):
+        if (prey is t and not struck and m['hunt'].get('pin') is True and not getattr(t, 'pinned', None) and a.F >= 2 and a.F < t.guard and not exposed
+                and (pressed or press_hits or acts == 1) and t.HP + getattr(t, 'vig', 0) > a.F + a.Edge - armor_t):
+            a.F -= 2  # Close and Pin, on a turn with too little Flame to Strike
+            STAT['pin'] += 1
+            if roll(scale + sim.attack_bonus(a)) + aim >= t.Def:
+                harm = m['hunt'].get('harm')
+                t.pinned = 'peace' if harm == 'old' or harm and t.HP <= t.maxHP // 2 else 'held'
+                a.held_it = True
+            else:
+                a.F = max(0, a.F - 1)
+            struck = True
+            acts -= 1
+            continue
+        tk = m['hunt'].get('limit', (HUNT['take'], HUNT['guilty'])) if prey is t else None
+        if prey is t and not struck and a.F >= 3 and m['hunt'].get('take') and (a.F < t.guard or a.F + a.Edge - armor_t < t.HP) and t.HP + getattr(t, 'vig', 0) <= a.T * (tk[0] + (tk[1] if getattr(t, 'guilty', False) else 0)):
+            STAT['taken'] += 1
             a.F -= 3  # Taken Alive
             if roll(scale + sim.attack_bonus(a)) + aim >= t.Def:
                 t.HP = 0
@@ -2935,6 +2981,11 @@ def turn(a, allies, enemies, cfg, foes_acted):
                         d += ((a.T + 1) // 2 if m['stone'].get('half') else a.T) + a.stored  # Shatter Out, Stored Force
                     if prey is t and a.breath:
                         d += let_go(a, t)
+                        if getattr(a, 'blast', 0):  # Great Chariot Cannon: the blast carries on past the Quarry
+                            for e in enemies:
+                                if e is not t and e.alive() and random.random() < BLAST[0]:
+                                    take(e, max(1, a.blast // 2 - getattr(e, 'Armor', 0)))
+                            a.blast = 0
                 if eye:
                     d += a.look * eye['dmg'] * (2 if a.clean else 1) + a.sore
                     a.sore, a.clean = 0, False
@@ -3415,6 +3466,12 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 if getattr(a, 'deathly', -9) < ROUND[0] - 1 or a.side == 'pc':  # Fill Him with Death: no Flame from Presses
                     a.F += (sim.pressed_for(net, a.path == 'Edge', sim.hurt_half(t), scale) if sim.AUTO else 2) + m.get('press_flame', 0)
                 press_hits += 1
+                if prey is t and m['hunt'].get('pin') == 'press' and not getattr(t, 'pinned', None):
+                    cost, harm = m['hunt'].get('pin_cost', 1), m['hunt'].get('harm')
+                    if a.F >= cost and (a.F - cost >= t.guard or a.F < t.guard and m['hunt'].get('eager')) and not (m['hunt'].get('wise') and t.HP > t.maxHP // 2) and (harm and t.HP <= t.maxHP // 2 or len([p for p in allies if p.alive()]) > 1):
+                        a.F -= cost  # Close and Pin on a Press
+                        t.pinned, a.held_it = 'peace' if harm == 'old' or harm and t.HP <= t.maxHP // 2 else 'held', True
+                        STAT['pin'] += 1
                 if m.get('line'):  # The Line: a stack for each Press on one foe
                     a.line = (t, (a.line[1] if a.line[0] is t else 0) + (m['line'] if a.F > t.F else 1))
                 if m.get('pride'):
@@ -3490,7 +3547,11 @@ def turn(a, allies, enemies, cfg, foes_acted):
             a.nights += 1  # Three Nights of Typhoon
             a.Armor = min(sim.ARMOR_CAP, a.Armor + 1)
         if m.get('hunt') and prey is not None and prey.alive():
-            breathe(a, 1 if struck else 2)  # Store the Breath
+            if m['hunt'].get('near'):  # 2 on a turn you closed in or held it
+                breathe(a, 2 if getattr(a, 'closed', False) or getattr(a, 'held_it', False) or random.random() < DRIFTS[0] else 1)
+            else:
+                breathe(a, 1 if struck else 2)  # Store the Breath
+        a.closed = a.held_it = False
         if m.get('stone'):
             if a.stone:
                 a.stored = min((a.T + 1) // 2 if m['stone']['stored'] == 'half' else a.T, a.stored + 1) if m['stone']['stored'] else 0
