@@ -173,6 +173,7 @@
       conv: S.convictions.filter(Boolean).join(" · "), saved: Date.now(),
       pathGuard: 1, // guard counts the Breath Path's +1 (see registerOne in play.js)
       leveled: 1, // Def counts Imperceptible Speed's +2 and HP Iron Body's (the same)
+      silk: 1, // the damage bonus counts Platinum Silk's +2 (the same)
       pathArmor: 1, // armor counts the Iron Path's +1, not the +2 it used to be (the same)
       pathEdge: 1, // the damage bonus counts the Edge Path's +Tier, not the +1 it used to be (the same)
       acts: Object.assign({}, S.actions), attrs: Object.assign({}, S.attributes), specs: S.specialties.filter(function (q) { return q.t.trim(); }).map(function (q) { return q.a + ": " + q.t.trim(); })
@@ -1138,6 +1139,8 @@
     }
     var dm = /^You have \+(\d) Defense\./.exec(d.core.text);
     if (dm) add({ def: +dm[1] }, d.core.name);
+    var em = /deals \+(\d) damage\./.exec(d.core.text); // Platinum Silk
+    if (em) add({ edge: +em[1] }, d.core.name);
     ownedRelicPowers().forEach(function (p) { if (p.type === "Passive") add(p.bonus, p.name); });
     var ft = S.form && tree(formTree(S.form)) ? formTree(S.form) : "";
     if (ft) {

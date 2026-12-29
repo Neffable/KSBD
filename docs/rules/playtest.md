@@ -2833,7 +2833,7 @@ The Cutter, Duellist, Shadeside Knife, Belligerent Knight, Boss, Halo-Bearer, At
 
 **Mistakes in the test, fixed.** Only Breath characters and the Wall ever Rescued a fallen ally, though anyone can, which made them look better in a party. A status put on a foe during its own turn ended at once, when it should last until the end of its next turn. And the Red Hand's mastered *Stone Fist* hit two foes at half damage, where one Strike does as much.
 
-**What's left.** The Boss ([since changed](#the-bosss-crew-grows-as-4-tier)) and the Word-Smith are weaker at Tiers IV and V than at I, and the Refined is stronger. The martial trees aren't leveled again yet: with trees and spells the Disciplines are about 6 points apart in a party and 10 alone, on a small run of 1,280 fights each. That comes next, then the foes. The fights don't play *Quicksand*, *Trample*'s push, *Slow Time*'s longer reach or most talents that work outside a fight.
+**What's left.** The Boss ([since changed](#the-bosss-crew-grows-as-4-tier)) and the Word-Smith are weaker at Tiers IV and V than at I, and the Refined is stronger ([both since changed](#three-disciplines-evened-out-across-the-tiers)). The martial trees aren't leveled again yet: with trees and spells the Disciplines are about 6 points apart in a party and 10 alone, on a small run of 1,280 fights each. That comes next, then the foes. The fights don't play *Quicksand*, *Trample*'s push, *Slow Time*'s longer reach or most talents that work outside a fight.
 
 `level.py try 'setting=value' Discipline` tries a rule on one Discipline, `level.py roles` sorts the wins by the foes' roles, and `level.py foes` counts the roles. The rules before this one are `TUNE=rescue=breath,fist_burst=2,art_will=,white_def=0,pack_dmg=1,white_shades=1,cut_tier=,cut_talents=False,writhe=always,slow_daze=always,salt_weak=always,paper_cost=3,burn_cost=2,lovely_allies=True,law_shield=bash,way_vigor=0,unst_vigor=3,trample=rush,wreck_cost=3,beast_move=1,body_hp=0`.
 
@@ -2854,6 +2854,39 @@ The Boss won 85% of party fights at Tier I but only 70% and 72% at Tiers IV and 
 - The rules never gave the lackeys' numbers. They do now, as play mode and these fights always had them: Tier I *Guild thugs* with no bonus to hit and Damage 1.
 
 The rule before is `TUNE=crew_size=5,crew_thr=tier`. *Lieutenant* isn't simulated here; in play mode it still takes the place of one lackey.
+
+## Three Disciplines evened out across the Tiers
+
+The Word-Smith, the Refined and the Master won about as often as the others overall, but not at every Tier: the Word-Smith faded, the Refined started slowly and then ran away, and the Master jumped at Tier V (December 2026). `level.py`, 10,240 fights for each number, give or take 0.8, no trees:
+
+| Discipline | Party | Tiers I to V | Alone | Tiers I to V |
+| --- | --- | --- | --- | --- |
+| Word-Smith, before | 77.7 | 82, 78, 77, 74, 77 | 76.6 | 80, 84, 79, 67, 73 |
+| **Word-Smith, now** | **77.9** | 80, 77, 79, 75, 78 | **77.7** | 77, 82, 80, 73, 77 |
+| The Refined, before | 76.8 | 77, 71, 74, 78, 85 | 77.5 | 70, 72, 76, 77, 92 |
+| **The Refined, now** | **76.3** | 79, 73, 74, 73, 81 | **77.6** | 78, 75, 77, 71, 87 |
+| The Master, before | 79.6 | 79, 78, 79, 77, 85 | 75.8 | 72, 76, 75, 73, 83 |
+| **The Master, now** | **78.2** | 79, 79, 79, 76, 79 | **75.7** | 72, 76, 75, 73, 82 |
+| *All sixteen, now* | *77.3* | *79, 77, 78, 75, 78* | *77.2* | *74, 76, 79, 75, 83* |
+
+Compare each Tier with the last row, because some Tiers are easier for everyone.
+
+| Discipline | Change | Why |
+| --- | --- | --- |
+| Word-Smith | A Word adds the Will die or the Word-Smith's Tier, whichever is higher, and the die then drops to 1, not to half | A die up to 6 is a lot at Tier I and little at Tier V |
+| Word-Smith | Dropping a foe raises the Will die by their Tier. It used to go straight to 6 | It gave the most at low Tiers, where foes fall fastest |
+| The Refined | *Platinum Silk* deals +2 damage | A flat bonus helps most at Tier I |
+| The Refined | *Double*'s Talent A drains 2 Flame. It used to summon two doubles | *Double* was the strongest ability by far: worth about 20 points alone at Tier V |
+| The Refined | *Lovely Lie*'s mastery no longer makes it free | It was worth about 5 points in parties, and only from Tier IV |
+| The Master | *Dragon Swallows the Mountain* costs 2 Flame and gives none | It was worth about 9 points in a Tier V party, and nearly nothing alone |
+
+- **What's left.** Alone, the Word-Smith is still 6 points ahead at Tier II and 6 behind at Tier V (8 and 12 before), and the Refined is 4 behind at Tier IV and 4 ahead at Tier V. More damage at Tier V would put the Word-Smith ahead in parties, so the rest would have to come from protection.
+- **The Master's jump was partly the test's.** Its builds take *Dragon Swallows the Mountain* last, so only Tier V characters have it. One who takes it earlier would have had the same edge sooner.
+- **The test played too little of the Word-Smith.** It left out *Hoarse*, *Ringing Voice* and *Echo* without its talent, and gave no mastery, so a Tier V Word-Smith held one ability fewer than the others. They're in now, which was worth a point or less.
+- **With trees and spells** (a small run, 1,280 fights each) the sixteen are 7 points apart in a party and 10 alone.
+- **Tried and dropped:** a Word that adds the whole Will die and the Tier (82 in a party, 84 alone); *BURN* for 4 Flame; *Lovely Lie* or *Double* for 2 Flame, which hurt the Refined's start; *Swat Flies*' mastery twice a fight, which changed nothing.
+
+The rules before are `TUNE=words=half,words_reset=max,silk_dmg=0,double_a=two,lie_mastery=both,dragon_cost=0`.
 
 ## Sworn Ground replaces Oath of Service
 

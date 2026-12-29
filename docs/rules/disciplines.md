@@ -299,7 +299,7 @@ A teacher who learns a foe as they fight it, and turns its blows aside.
 | **Lesson by Pain** | Active · Press | Make a Press. You gain 1 more Flame from it. | Your student gains 1 Flame too | It also lowers the foe's Guard by 2 | Then make a Strike as part of the same action |
 | **Deep Root** | Passive | +1 Armor and you ignore push and Prone. | +2 Armor instead | Allies at Close also ignore push and Prone | You also can't be made Immobile |
 | **Impatient** | Passive | Start every fight with +2 Flame. | Start with +3 Flame instead | You also start at Halo 1 | You take the first turn of the fight, with one extra action |
-| **Dragon Swallows the Mountain** | Interrupt | When an Area is aimed at you or an ally at Close, absorb it; gain Flame equal to its source's Tier. | Then release it as your own Area against your foes | It protects allies within Short | Once a fight, it doesn't use your interrupt |
+| **Dragon Swallows the Mountain** | Interrupt (2 Flame) | When an Area is aimed at you or an ally at Close, absorb it: it does nothing to any of you. | Then release it as your own Area against your foes | It protects allies within Short | Once a fight, it doesn't use your interrupt |
 | **Renowned** | Passive | Out of combat, your name opens doors at any school or court. | Rivals send challenges you can use | Students come to you | An order of your own |
 
 ## Art
@@ -371,8 +371,8 @@ Each Art Discipline is tied to one colour of the Art. Red-White, the Art that wo
 
 *Red-White (force).* Words of power such as PERISH: a direct blaster.
 
-- **Will rider**: Your Will die resets to its highest value when you drop a foe.
-- **Core trait, *Words of Power***: You learn the verbs Cut and Bind free, and your spells are Words of power, shouted aloud: your Cut spells (*PERISH* and the rest) add your Will die to the damage, and when they do it drops only to half (round up) instead of to 1. From Tier II, you know one more verb of your choice.
+- **Will rider**: When you drop a foe, your Will die rises by your Tier (max 6).
+- **Core trait, *Words of Power***: You learn the verbs Cut and Bind free, and your spells are Words of power, shouted aloud. Your Cut spells (*PERISH* and the rest), *BURN* and *The Great Word* always add your Will die or your Tier to the damage, whichever is higher. The die then drops to 1, as when you spend it. From Tier II, you know one more verb of your choice.
 - **Halo active, *Thunderous***: Your Words also push the target one band.
 - **Signature, *The Great Word*** · Strike: A Word that hits every foe up to Long, ignoring Guard. Foes of a higher Tier take half damage, since their will resists.
 
@@ -392,21 +392,21 @@ Each Art Discipline is tied to one colour of the Art. Red-White, the Art that wo
 *Red-White (mind).* Illusions, charm and pacts: a subtle manipulator who makes deals and bends people.
 
 - **Will rider**: Spending your Will die on a Red-White spell also gives a foe Hatred of another creature.
-- **Core trait, *Platinum Silk***: Fine clothing gives Armor 1 and works as a weapon that reaches Short. In shabby clothes you take a curse on everything.
+- **Core trait, *Platinum Silk***: Fine clothing gives Armor 1 and works as a weapon that reaches Short and deals +2 damage. In shabby clothes you take a curse on everything.
 - *Exquisite*: Feint costs you 1 less Flame.
 - **Halo active, *Writhing Shadow***: The first time each foe in a fight strikes one of your illusions, it's Dazed.
 - **Signature, *House of Smoke*** · Action: For one round, rearrange every feature at Short or closer as an illusion, and every foe there is Pacified. At the end of the round, as many changes as your Will die shows become real.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
-| **Double** | Active · Free (1 Flame) | Once a turn, summon an illusory double you can swap places with. A foe that attacks the double loses 1 Flame. | Summon two doubles | You can swap places as an interrupt | A foe that attacks a double is also Dazed |
+| **Double** | Active · Free (1 Flame) | Once a turn, summon an illusory double you can swap places with. A foe that attacks the double loses 1 Flame. | A foe that attacks the double loses 2 Flame instead | You can swap places as an interrupt | A foe that attacks a double is also Dazed |
 | **Pact** | Passive | You have a patron (a devil, a master or a ruler) who grants a favour each session while pleased and asks one when displeased. Once per fight, call on the pact to refill your Will die; the GM gains a Doom point. | Call on it twice a fight | Calling on it also ends one status on you | Once a story, the GM gains no Doom point for it |
 | **Bend the Mind** | Active · Press (2 Flame) | Make a Press. The target also gains Hatred of a creature you choose, or is Pacified. | Bend the Mind costs 1 Flame | It reaches Long | The target gains Hatred and is Pacified |
 | **Charm** | Passive | Out of combat, a clash of wills makes someone treat you as a friend for a scene. | It lasts a day | Charm two people at once | Until you betray them |
 | **Mirage** | Active · Action | Hide yourself or an ally: Concealed until the hidden one attacks. | Hide two people | Anyone you hide also gains +1 Defense | Anyone you hide stays Concealed after their first attack |
 | **Whisper Doubt** | Active · Press (1 Flame) | Make a Press. The target also loses 2 Flame and its interrupt. | The target loses 3 Flame instead | It reaches Long | Its Strikes can't be Declared for the rest of the fight |
 | **Contract** | Active · Free | Once a fight for each foe, name one thing it must not do on its next turn, such as attack a certain ally. If it does, it becomes Exposed and owes you Debt. | Name two things | It lasts for the foe's next two turns | It's also Stunned on breaking it |
-| **Lovely Lie** | Interrupt (1 Flame) | When a foe attacks you or an ally at Close to you, it attacks an illusion instead: the attack misses. | The attacker is also Dazed | It protects allies within Short | Once a fight, it costs no Flame and doesn't use your interrupt |
+| **Lovely Lie** | Interrupt (1 Flame) | When a foe attacks you or an ally at Close to you, it attacks an illusion instead: the attack misses. | The attacker is also Dazed | It protects allies within Short | Once a fight, it doesn't use your interrupt |
 
 ## The Fated: a Nature anyone can take
 

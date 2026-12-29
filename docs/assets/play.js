@@ -802,6 +802,9 @@
     s = s.replace("Once a round, when a Guilty foe at Close attacks you, hit or miss, you Press it for free.", "Once a round, when a Guilty foe at Close attacks you and misses, you Press it for free.").replace("When you drop a foe, gain vigor equal to three times your Tier.", "Once a turn, when you Rush, or push or drop a foe, gain vigor equal to three times your Tier.")
       .replace(/^Once a round, after anyone else acts, you can move one band, ignoring Withdraw\./, "You have +2 Defense. Once a round, after anyone else acts, you can move one band, ignoring Withdraw.").replace("shades of yourself behind. The first attack against you each round takes a curse.", "shades of yourself behind. The first two attacks against you each round take a curse.")
       .replace("Anyone who strikes one of your illusions is Dazed.", "The first time each foe in a fight strikes one of your illusions, it's Dazed.").replace("Once a turn, it can move one band for free.", "Once a turn, it can move two bands for free.");
+    // three Disciplines evened out from Tier to Tier (29 December 2026)
+    s = s.replace("Your Will die resets to its highest value when you drop a foe.", "When you drop a foe, your Will die rises by your Tier (max 6).").replace(/shouted aloud: your Cut spells \(\*?PERISH\*? and the rest\) add your Will die to the damage, and when they do it drops only to half \(round up\) instead of to 1\./, "shouted aloud. Your Cut spells (PERISH and the rest), BURN and The Great Word always add your Will die or your Tier to the damage, whichever is higher. The die then drops to 1, as when you spend it.")
+      .replace("Fine clothing gives Armor 1 and works as a weapon that reaches Short.", "Fine clothing gives Armor 1 and works as a weapon that reaches Short and deals +2 damage.");
     return s.replace(/When a Strike damages you, gain 2 Flame\.( Gain 3 Flame instead, and 1 Halo\.)?|While you're bloodied, your Strikes get \+2 damage\.|While you're bloodied, your Strikes get \+Tier damage\./, "While you're bloodied, your Strikes get +Tier damage and you have +Tier Armor.")
       .replace(/\+2 damage on your Strikes, but you take \+1 damage from every hit\.( \+3 damage instead\.)?|^\+2 damage on your Strikes\.$|You count as bloodied\. Anything that happens when you become bloodied still waits until you drop to half HP\./, "You count as bloodied for your own abilities. Anything that happens when you become bloodied still waits until you drop to half HP.") // Battle Trance
       .replace(" The hit still counts for Fed by Wounds, even if you reduce it to nothing.", "")
@@ -938,7 +941,10 @@
     "Turn to Salt": [["The target is also Immobile and Weakened.", "The target is also Immobile. The first time you do this to each foe in a fight, it's also Weakened."]],
     "Quicksand": [["Foes you beat are also Immobile", "The first time you beat each foe in a fight, it's also Immobile"]],
     "BURN": [["It adds your Will die to damage", "BURN costs 2 Flame"]],
-    "Lovely Lie": [["When a foe attacks you or an ally within Short", "When a foe attacks you or an ally at Close to you"], ["It protects allies within Medium", "It protects allies within Short"]]
+    "Lovely Lie": [["When a foe attacks you or an ally within Short", "When a foe attacks you or an ally at Close to you"], ["It protects allies within Medium", "It protects allies within Short"], ["Once a fight, it costs no Flame and doesn't use your interrupt", "Once a fight, it doesn't use your interrupt"]],
+    // three Disciplines evened out from Tier to Tier (29 December 2026)
+    "Double": [["Summon two doubles", "A foe that attacks the double loses 2 Flame instead"]],
+    "Dragon Swallows the Mountain": [["absorb it; gain Flame equal to its source's Tier", "absorb it: it does nothing to any of you"]]
   };
   // Riposte as a Duellist's saved character has it, and as it is now (28 December 2026)
   var OLD_RIPOSTE = "Once a round, when your challenged foe misses you, Strike it (no interrupt used)",
@@ -968,6 +974,8 @@
     [c, c.none].concat(c.alts || []).forEach(juggNow);
     // saved when the Edge Path gave +1 damage: it gives your Tier now
     var sharp = c.path === "Edge" && !c.pathEdge ? clamp(+c.tier || 1, 1, 5) - 1 : 0;
+    // saved before Platinum Silk dealt +2 damage (29 December 2026)
+    if (c.disc === "The Refined" && !c.silk) sharp += 2;
     // saved before the White Hand had +2 Defense and Iron Body gave HP (28 December 2026)
     var quick = c.disc === "White Hand" && !c.leveled ? 2 : 0, tough = (c.abil || []).indexOf("Iron Body") >= 0 && !c.leveled ? clamp(+c.tier || 1, 1, 5) : 0;
     var fix = function (a) { if (a) { a.guard += late; if (a.Def != null) a.Def += quick; if (a.HP != null) a.HP += tough; a.armor = Math.max(0, a.armor - thick); if (a.edge != null) a.edge += sharp; } return a; };
@@ -2648,7 +2656,7 @@
     if (src && src.side !== t.side && src.has && src.has["By the Ankle"] && alive(src) && G.turn && G.turn.u === src) { src.borrowed = { n: src.T, ends: 2, why: "By the Ankle" }; log("pc", nm(src) + " still has " + nm(t) + " by the ankle: +" + src.T + " damage on the next Strike."); }
     if (src && src.gp && src.side !== t.side) gtrig(src, "drop", t, {});
     if (src && src.side !== t.side) gatherWay(src);
-    if (src && src.side !== t.side && src.disc === "Word-Smith" && alive(src)) { src.will = 6; log("pc", nm(src) + "'s Will die is back at 6 (Will rider)."); }
+    if (src && src.side !== t.side && src.disc === "Word-Smith" && alive(src)) { src.will = Math.min(6, (src.will || 1) + src.T); log("pc", nm(src) + "'s Will die rises to " + src.will + " (Will rider)."); }
     // Rot Spreads: the poison jumps to one foe at Close
     if (t.side === "foe" && !t.asleep && S(t, "Poisoned") && sideOf("pc").some(function (p) { return gtag(p, "rot"); })) {
       var rotTo = sideOf("foe").filter(function (x) { return x !== t && band(x, t) === 0 && !S(x, "Poisoned"); })[0];
@@ -3517,7 +3525,7 @@
         case "clearSelf": return "end one status on you";
         case "flameTgt": return "+" + x.n + " Flame for " + who;
         case "drainSrc": return "it loses " + x.n + " Flame";
-        case "absorb": return "it does nothing to anyone " + (c.r ? "within Short" : "at Close") + ", +" + a.T + " Flame" + (c.spit ? ", then breathe it back out" : "");
+        case "absorb": return "it does nothing to anyone " + (c.r ? "within Short" : "at Close") + (c.spit ? ", then breathe it back out" : "");
         case "haloWager": return "+" + ((G.turn && G.turn.lastW) || 0) + " Halo";
       }
       return "";
@@ -3673,7 +3681,7 @@
         case "curse": v += est * Math.min(ph, 0.15); break;
         case "worse": v += est * ph * (1 - ph); break;
         case "miss": case "cancel": v += est * ph; break;
-        case "absorb": v += est * ph + a.T * 0.5; break;
+        case "absorb": v += est * ph; break;
         case "boonVs": v += 0.7; break;
         case "redirect": if (p !== t && gLeft(p) > est * 1.5 && (bloodied(t) || est >= gLeft(t))) v += est * ph * 0.8; break;
         case "press": v += 2; break;
@@ -4470,7 +4478,7 @@
     if (a.has && a.has.Student) (a.taught = a.taught || {})[t.id] = 1;
     halfStep(a, kind);
     if (G.turn && G.turn.u === a && G.turn.stepCut) { G.turn.stepCut = 0; G.turn.moved = true; G.turn.moreMove = 0; } // One Step, One Cut: the extra move was for before this
-    if (t.summon === "double" && a.side !== t.side && a.F > 0) { a.F -= 1; log("pc", nm(a) + " swings at an illusion and loses 1 Flame."); }
+    if (t.summon === "double" && a.side !== t.side && a.F > 0) { var lost = Math.min(a.F, byId(t.owner) && gtag(byId(t.owner), "doubleDrain") ? 2 : 1); a.F -= lost; log("pc", nm(a) + " swings at an illusion and loses " + lost + " Flame."); }
     if (t.summon === "double" && a.side !== t.side && byId(t.owner) && !S(a, "Dazed") && (gtag(byId(t.owner), "doubleDaze") || writhes(byId(t.owner)) && firstSt(byId(t.owner), a, "Writhing Shadow", ["Dazed"]).length)) { setStatus(a, "Dazed", 1, byId(t.owner)); if (S(a, "Dazed")) log("pc", nm(a) + " is Dazed: it hit nothing (Double)."); }
     lineAttack(a, t);
     if (!G.roundAttacked) G.roundAttacked = {};
@@ -9060,11 +9068,12 @@
   // what a strike-like generic ability adds to a Strike
   function gStrikeOpts(u, name, at, o) {
     var x = { label: name, art: !!at.art, gen: name };
+    var word = isWord(u, name, at);
     if (at.edge) x.edge = at.edge === "W" ? (o.spendWill ? spendWill(u) : 0) : gv(at.edge, u);
     if (at.willDecl) { if (o.spendWill) { spendWill(u); x.declared = true; x.softMiss = name; } }
+    // Words of Power: a Word adds the Will die or the Word-Smith's Tier, whichever is higher, without asking
+    else if (word && !x.edge) x.will = Math.max(spendWill(u), u.T);
     else if (at.dmgWill || (at.art || artist(u)) && o.spendWill && at.edge !== "W" && !at.term) x.will = spendWill(u);
-    // Words of Power: a Word-Smith's Cut spells add the die by themselves, and it drops only to half
-    if (u.disc === "Word-Smith" && (afx(name) || {}).verb === "Cut" && !x.will && !x.edge) { x.will = u.will || 0; u.will = Math.ceil((u.will || 0) / 2); }
     if (at.edgeFrom) { var ef = (at.edgeFrom === "Guard" ? u.guard : u.halo || 0) - u.edge; x.edge = (x.edge || 0) + (at.edgeMax ? Math.max(0, ef) : ef); }
     if (at.dmg) x.dmg = gv(at.dmg, u);
     if (at.flat) x.flat = gv(at.flat, u);
@@ -9767,8 +9776,7 @@
   function areaStrike(a, o) { var x = ffx(a); return a.side === "foe" && !o.area && !!(x.burst || x.sweep || x.wave || o.fxBurst || o.burst); }
   // Dragon Swallows the Mountain: p takes in an Area from f that wagered w
   function swallow(p, c, f, w) {
-    addFlame(p, f.T);
-    log("pc", nm(p) + " swallows it whole: no harm to anyone " + (c.r ? "within Short" : "at Close") + ", and +" + f.T + " Flame (" + esc(c.src) + ").");
+    log("pc", nm(p) + " swallows it whole: no harm to anyone " + (c.r ? "within Short" : "at Close") + " (" + esc(c.src) + ").");
     if (!c.spit) return;
     var back = enemies(p).filter(function (x) { return band(x, f) === 0; });
     log("pc", nm(p) + " breathes it back out over " + back.map(nm).join(", ") + ".");
@@ -9787,7 +9795,7 @@
     return out;
   }
   // what swallowing it saves; an Area with no wager is all statuses
-  function swallowWorth(q, f, list, w) { return swallowSafe(q, list).reduce(function (n, x) { return n + (w ? 0.6 * Math.max(0, w + f.edge - areaArmor(x)) : 1.5); }, f.T * 0.5); }
+  function swallowWorth(q, f, list, w) { return swallowSafe(q, list).reduce(function (n, x) { return n + (w ? 0.6 * Math.max(0, w + f.edge - areaArmor(x)) : 1.5); }, 0); }
   function swallowed(q, f, list, w) {
     var safe = swallowSafe(q, list);
     gIntSpend(q.who, q.c, f);
@@ -11040,12 +11048,14 @@
   // Half-Step: after your own Press, and after your Strike with Two Steps
   function halfStep(u, kind) { if (u.has && u.has["Half-Step"] && (kind === "press" || kind === "strike" && u.has["Two Steps"]) && alive(u) && G.turn && G.turn.u === u) T().halfStep = 1; }
 
-  // the four Art Disciplines can spend the Will die on any Strike (a Word-Smith's Cut spells add it by themselves)
+  // the Words that Words of Power works on: a Word-Smith's Cut spells and BURN
+  function isWord(u, name, at) { var s = afx(name) || {}; return u.disc === "Word-Smith" && (s.verb === "Cut" || name === "BURN") && !at.willDecl && !at.term; }
+  // the four Art Disciplines can spend the Will die on any Strike (a Word-Smith's Words add it by themselves)
   function artist(u) { return !!u && ["White Hand", "Red Hand", "Word-Smith", "The Refined"].indexOf(u.disc) >= 0; }
   function willOn(u, a) {
     if (!u.will || a.will) return !!u.will;
     var at = a.gen ? gatk(u, a.gname) : {};
-    return artist(u) && a.wager === true && !a.crew && (a.gen ? at.kind === "strike" && !at.dmgWill && !at.term && !at.edgeFrom && (afx(a.gname) || {}).verb !== "Cut" : ["Strike", "Blink Strike", "Space Cut"].indexOf(a.id) >= 0);
+    return artist(u) && a.wager === true && !a.crew && (a.gen ? at.kind === "strike" && !at.dmgWill && !at.term && !at.edgeFrom && (afx(a.gname) || {}).verb !== "Cut" && !isWord(u, a.gname, at) : ["Strike", "Blink Strike", "Space Cut"].indexOf(a.id) >= 0);
   }
 
   async function doHeroStrike(u, t, w, o) {

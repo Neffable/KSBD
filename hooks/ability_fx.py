@@ -1647,7 +1647,7 @@ INT_FX = [
     (r"take it yourself at half damage, and gain Halo equal to the Flame wagered on it", [dict(e="redirect"), dict(e="half"), dict(e="haloWager")], None),
     (r"[Tt]ake a Strike meant for you at half damage", [dict(e="redirect"), dict(e="half")], dict(on="attacked", k="strike", who="self", r=0)),
     (r"it hits you instead", [dict(e="redirect")], None),
-    (r"absorb it; gain Flame equal to its source's Tier", [dict(e="absorb")], None),
+    (r"absorb it: it does nothing to any of you", [dict(e="absorb")], None),
     (r"(?:they )?stay at 1 HP", [dict(e="stay1")], None),
     (r"regain HP equal to your Tier instead", [dict(e="heal", n="T")], None),
     (r"(?:and )?become Weakened until the end of your next turn", [dict(e="selfSt", st=["Weakened"])], None),
