@@ -269,9 +269,9 @@ TRIG_ON = {"drop", "missed", "hit", "hurt", "strikeHit", "pressHit", "clashWin",
            "struck", "allyStrike", "taught"}
 TRIG_WHAT = {"heap", "flame", "halo", "haloTo", "vig", "hp", "drain", "hurtSrc", "stSrc", "guardSrc", "clear", "allyFlame", "keep",
              "keepHalf", "keepAll", "burnClose", "nextStrikeDamage", "nextStrikeEdge", "move", "nextVs", "curseSrc",
-             "curseFoes", "drainNear", "teamFlame", "hatredAll", "conceal", "markFoe", "nameFoe", "extraAct",
+             "curseFoes", "drainNear", "teamFlame", "hatredAll", "conceal", "markFoe", "nameFoe",
              "clearSt", "ask", "theirFlame", "nextBoon", "strikeUp", "pushSrc",
-             "wise", "points", "readFoe", "sheathe", "doom", "def", "freeRush", "store", "perch", "bell", "orbit", "unhide", "sate", "starve", "song", "drift", "hide", "bite", "hurtNear", "poem", "passVertigo"}
+             "wise", "points", "readFoe", "sheathe", "doom", "def", "freeRush", "store", "perch", "bell", "orbit", "unhide", "sate", "starve", "calm", "bargain", "song", "drift", "hide", "bite", "hurtNear", "poem", "passVertigo"}
 GIVE = {"nextBoon", "vig", "def", "flame", "hp", "act", "clear", "rescue", "halo", "clearSt", "press", "strike", "swap", "conceal", "half", "armor", "zero", "fetch", "skin"}
 SELF = {"act", "clear", "steady", "ward", "onestone", "flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt", "gate", "sheathe", "stepCut", "bloom",
         "plant", "beg", "calm", "contempt", "undying", "cursed", "vanish", "sink", "feed", "mount", "remount", "hide", "burn", "nextHit", "nextDmg", "strikeBoon", "wound"}
@@ -289,7 +289,7 @@ ATK_OK = {"weight", "fist", "flat", "halo6", "take", "kind", "tp", "n", "close",
           "loseInt", "fear", "haloDrain", "term", "knot", "spread", "hexIn", "hexTill", "mainDmg", "alsoMax", "alsoFull", "alsoPlus", "stay", "stayDrop", "also",
           "hitFlame", "light2", "disarm", "allyVig", "dmgWill", "goBack", "sunderAll",
           # styles
-          "asTier1", "asDrawn", "hitMove", "proneDmg", "knives", "crashHaz", "unleash", "like", "drink", "water", "lit", "pullIn",
+          "asTier1", "asDrawn", "hitMove", "proneDmg", "knives", "crashHaz", "unleash", "like", "drink", "sip", "deep", "water", "lit", "pullIn",
           "sleep", "eachFoe", "stopHeart", "noHeal", "vert", "vertClear", "ram",
           "sprintIn", "farBoon",  # Lunge
           "chargeIn", "bleed",  # Bloody Charge
@@ -297,10 +297,11 @@ ATK_OK = {"weight", "fist", "flat", "halo6", "take", "kind", "tp", "n", "close",
           "follow",  # Collide
           "heart",  # The Points Close
           "bonusOnly",  # Wrecking Ball
+          "hide", "useUp",  # Black Powder, Black Lotus
           "breaths", "breathBack", "same"}  # Sever Rock, Thirty Places, Terrible Sight
 FOE_OK = {"x", "r", "st", "push", "pull", "hatred", "hateGuard", "dmg", "need", "hazDmg", "noInt", "at", "rng", "pierce", "curse", "hazx2", "opt",
           "turns", "drain", "if", "pre", "law", "learn", "contest", "brk", "term", "out", "sunder", "dust", "cow", "unbind",
-          "unhide", "turncoat", "puppet", "clearDebt", "path", "perFoe"}
+          "unhide", "turncoat", "puppet", "noHit", "clearDebt", "path", "perFoe"}
 COND_OK = {"declared", "bloodied", "tBloodied", "higher", "lower", "mob", "noArmor", "still", "moved2", "concealed",
            "unarmoured", "allyClose", "close", "far", "farDef", "pressHit", "lowFlame", "notActed", "tAllyClose", "tGuilty",
            "tSt", "first", "firstRound", "devil", "tHatesMe", "light", "round<=3", "tag", "area", "aHatred", "aPet",
@@ -315,7 +316,7 @@ COND_OK = {"declared", "bloodied", "tBloodied", "higher", "lower", "mob", "noArm
            "mySt", "tWise", "tRead", "aFirst", "tAtkAlly", "voice", "walls", "fromHigh", "noAtkLast", "hurt", "knows", "mateClose", "staff", "iron", "blade", "vert", "spun", "aimed", "speed", "rode2", "mounted",
            "hunt", "huntFar", "huntGuilty", "takeable", "adrift", "crash", "drift", "beast", "claws", "winded", "hitBlood", "hideLow", "hideUp", "tBitten", "savage", "focused", "breath", "tSundered",
            "shown", "burnt", "isPress", "moreFlame", "depth", "lit", "fuel", "noFuel", "threw", "clarity", "eye",
-           "fresh", "mateAt", "tFlame"}  # The Shadow Arts: a trick nobody here has seen, a foe your partner is on too
+           "fresh", "mateAt", "tFlame", "clan", "foeNew", "packOn"}  # The Shadow Arts: a trick nobody here has seen, a foe your partner is on too
 
 
 def conds_ok(cs):
@@ -984,7 +985,6 @@ PASSIVES = [
                                                    n=int(m.group(1)), r=0, **({"if": c} if c else {})))(cond_list(m.group(3)))),
     (r"[Aa] foe that Strikes you from Close takes (\d) damage", lambda m: P("trig", on="hit", what="hurtSrc", n=int(m.group(1)), **{"if": ["close"]})),
     # traps, the field, pushes into hazards
-    (r"You can keep two traps set at once", lambda m: P("traps", n=2)),
     (r"Your Strikes remove one feature(?: \(cover, high ground\))? at the target's band", lambda m: P("breakFeat", on="strike", types=["cover", "high"])),
     (r"A Strike that hits a foe in cover also removes that cover", lambda m: P("breakFeat", on="strike", types=["cover"], need="cover")),
     (r"Your Strikes ignore cover and destroy one feature at Close",
@@ -1188,7 +1188,6 @@ LINKS = [
     (r"Your first Headbutt that hits each foe in a fight makes it Dazed", rider("Headbutt", stFirst=["Dazed"])),
     (r"When a Headbutt hits, you can spend 1 Flame to leave the target Immobile", rider("Headbutt", stPay=["Immobile"])),
     (r"Your first Headbutt that crits on each foe in a fight leaves it Stunned", rider("Headbutt", critSt=["Stunned"], critOnce=1)),
-    (r"The Strike that first leaves a foe bloodied also makes it Dazed", P("trig", on="strikeBloodied", what="stSrc", n=["Dazed"], foeOnce=1)),
     (r"The first time you use it on each foe in a fight, it's also Stunned", P("atk+", stFirst=["Stunned"])),
     (r"Bladed attacks deal 1 less damage to you, and a foe whose Bladed attack hits you loses 1 Guard, as if you'd hit it with a Press",
      [P("dr", n=1, **iff("aTag:Bladed")), P("trig", on="hit", what="guardSrc", n=1, **iff("aTag:Bladed")), P("trig", on="pressed", what="guardSrc", n=1, **iff("aTag:Bladed"))]),
@@ -1287,14 +1286,8 @@ LINKS = [
     (r"Marching Song also gives each ally it reaches \+1 Defense until your next turn", frider("Marching Song", add=[dict(x="give", what="def", n=1, who="allies", r="same")])),
     (r"Steady Beat also gives \+1 Defense", P("aura", what="def", n=1, r=0, song="Drum in the Chest")),
     (r"Chorus also makes one foe within Short lose its interrupt this round", frider("Chorus", add=[dict(x="foe", r=1, noInt=1, opt=1)])),
-    # Murderous Blade
-    (r"The blade drinks as it cuts: when your Strike deals damage, regain vigor equal to half of it", P("trig", on="strikeDmg", what="vig", n="halfDealt")),
-    (r"Healing from Drinking Edge above your max HP becomes vigor", tag("hoard")),
-    (r"Fading Flame gives you 1 more Halo", P("trig", on="drop", what="halo", n=1)),
+    # Murderous Blade (the rest is in ability_fx_said.py)
     (r"Your free move toward a bloodied foe ignores Withdraw", P("pursuit", n=1, of="bloodied")),
-    (r"\+1 damage for each foe you've dropped or left bloodied this fight \(each foe counts once; max \+2\)", P("edge", n="fallen", max=2, on="strike")),
-    (r"dropping a foe gives you an extra action", P("trig", on="drop", what="extraAct", n=1, once="turn")),
-    (r"The extra action from Never Sated can be a second Strike", tag("extraStrike")),
     (r"Foes of a lower Tier take a curse to attack you", P("curseIn", n=1, **iff("lower"))),
     (r"Mobs of any Tier also take the curse to attack you", P("curseIn", n=1, **iff("mob", "!lower"))),
     # Invincible Heavy Crashing Wave (most of it is written out in play.js: see CODED)
@@ -1310,7 +1303,7 @@ CODED = {
     "No Form at All",
     "Two Steps", "Second Petal", "Shell of Ages", "Divide the Many",
     "Dedicated to Foolishness", "All or Nothing", "Bear Hug", "Ringside Crowd", "Stiff Sadness", "Still Mind", "Antidote Habit",
-    "Deep Well", "Read the Line", "Swarm", "Resplendent Soul", "The Circle", "First Cut", "Pankration Hold", "Lizard Skin", "Only Shadows",
+    "Deep Well", "Read the Line", "Swarm", "Resplendent Soul", "The Circle", "First Cut", "Pankration Hold", "Lizard Skin", "Only Shadows", "Borrowed Face",
     "Make an Example", "Get Him!", "Rally", "Draw and Cut",
     # Pankrash Circle Fighting
     "Lam Tavern Stance", "Planted Feet", "Round and Back", "Heavier Than It Looks", "Take Root", "Behind the Stone", "The Unmoved", "Into the Next One",
@@ -1711,6 +1704,7 @@ INT_MORE = [
     (r"Only for yourself", "skip"),
     (r"A foe you Pressed on your last turn still counts as Pressed", "skip"),  # Stolen Moment, in play.js
     (r"First time: (halve) it instead", "fresh"),
+    (r"First time: it goes back to whoever sent it, for damage equal to your damage bonus, less its Armor", "back"),
     (r"Against a Close attack, add your Will die to their Defense instead", "wall"),
 ]
 INT_MISS = [
@@ -1812,6 +1806,10 @@ def read_interrupt(text):
                     ok = True
                 elif where == "boonVs":
                     rec["do"].append(dict(e="boonVs", kind="strike"))
+                    ok = True
+                elif where == "back":
+                    # Stone Beetle Skin: while it's fresh, the shot also hurts whoever sent it
+                    rec["fresh"] = rec["do"] + [dict(e="hurtSrc", n="E", armor=1, late=1)]
                     ok = True
                 elif where == "hurt":
                     rec["do"].append(dict(e="hurtSrc", n="T", late=1))
