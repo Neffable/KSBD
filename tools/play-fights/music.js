@@ -63,9 +63,23 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   await tap('[data-musicset=normal]'); A.equal((await st()).now, 'goliath'); A.equal(await p.evaluate(() => KSBDPlay.ui.setup.sound), true);
   A.equal(await p.evaluate(() => localStorage.getItem('ksbd-play-music')), 'normal');
 
-  // ---- out of sight, out of hearing
+  // ---- out of sight it plays on, with over a minute queued in case the browser slows the page's timers
   const hide = v => p.evaluate(v => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => v }); document.dispatchEvent(new Event('visibilitychange')); }, v);
-  await hide(true); A.equal((await st()).now, null); await hide(false); A.equal((await st()).now, 'goliath');
+  const first = got.filter(x => x === 'goliath-00.mp3').length;
+  await hide(true); A.equal((await st()).now, 'goliath');
+  await p.waitForFunction(() => KSBDMusic.state().ahead > 75, null, { timeout: 20000 });
+  // the timers stop altogether: a piece ending still queues the next
+  const n = (await st()).played; await p.evaluate(() => { window._st = window.setTimeout; window.setTimeout = () => 0; });
+  for (const end = Date.now() + 40000; Date.now() < end && (await st()).played <= n;) await new Promise(r => setTimeout(r, 500));
+  A.ok((await st()).played > n, 'it queues on without timers'); A.ok((await st()).ahead > 60);
+  await p.evaluate(() => { window.setTimeout = window._st; });
+  // a track that changes while you're away changes there
+  A.equal(await set('KSBDPlay.state().over = "win"'), 'juggernaut'); A.equal((await st()).now, 'juggernaut');
+  A.equal(await set('KSBDPlay.state().over = null'), 'goliath');
+  await hide(false); A.equal((await st()).now, 'goliath'); A.equal(got.filter(x => x === 'goliath-00.mp3').length, first + 1, 'coming back does not start it again');
+  // a phone silenced the page: coming back wakes it
+  await p.evaluate(() => KSBDSound.context().suspend()); await hide(true); await hide(false);
+  await p.waitForFunction(() => KSBDSound.context().state === 'running', null, { timeout: 5000 });
 
   // ---- the boss falls, then the run ends
   A.equal(await set('KSBDPlay.state().over = "win"'), 'juggernaut');

@@ -9,17 +9,19 @@ window.KSBDMusic = (function () {
   // n pieces of len seconds. After the last comes "loop": the first with the ending still ringing over it
   // gain: how loud a track is beside the others. The tutorial's is there to be read over
   var TRACKS = { juggernaut: { n: 14, len: 15.08793, gain: 1 }, goliath: { n: 25, len: 14.882, gain: 1 }, "beyond-these-walls": { n: 27, len: 15.07593, gain: 0.5 } };
-  var LEVELS = { quiet: 0.1, normal: 0.25, loud: 0.5 }, JOIN = 0.1, FADE = 1.6, AHEAD = 8;
+  var LEVELS = { quiet: 0.1, normal: 0.25, loud: 0.5 }, JOIN = 0.1, FADE = 1.6, AHEAD = 8, AWAY = 75;
   var me = document.currentScript, home = me ? me.src.replace(/play-music\.js.*$/, "music/") : "music/";
   var now = null, level = "normal", ctx = null;
 
   function url(name, i) { var n = TRACKS[name].n; return home + name + "-" + (i && i % n === 0 ? "loop" : ("0" + i % n).slice(-2)) + ".mp3"; }
 
-  // pieces are put in the queue a few seconds before they're due
+  // pieces are put in the queue a few seconds before they're due, or over a minute before
+  // while the page is out of sight, where a browser may run its timers only once a minute
   function feed(v) {
     if (v !== now || v.busy) return;
+    clearTimeout(v.timer);
     var len = TRACKS[v.name].len;
-    if (v.next - ctx.currentTime > AHEAD) { v.timer = setTimeout(function () { feed(v); }, 1000); return; }
+    if (v.next - ctx.currentTime > (document.hidden ? AWAY : AHEAD)) { v.timer = setTimeout(function () { feed(v); }, 1000); return; }
     v.busy = true;
     fetch(url(v.name, v.i)).then(function (r) { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
       // the callback form too, for older iPhones
@@ -34,18 +36,18 @@ window.KSBDMusic = (function () {
         if (v.i) { g.gain.setValueAtTime(0, at + JOIN); g.gain.linearRampToValueAtTime(1, at + 2 * JOIN); }
         g.gain.setValueAtTime(1, at + len + JOIN); g.gain.linearRampToValueAtTime(0, at + len + 2 * JOIN);
         s.start(at); s.stop(at + len + 3 * JOIN);
-        v.live.push(s); s.onended = function () { v.live.splice(v.live.indexOf(s), 1); g.disconnect(); };
+        v.live.push(s); s.onended = function () { v.live.splice(v.live.indexOf(s), 1); g.disconnect(); feed(v); };
         v.next = at + len; v.i++; v.played++;
         feed(v);
       })
       .catch(function () { v.busy = false; if (v === now && ++v.tries < 6) v.timer = setTimeout(function () { feed(v); }, 2000 * v.tries); });
   }
   function loud(name) { return LEVELS[level] * TRACKS[name].gain; }
-  function begin(name, from) {
+  function begin(name) {
     var out = ctx.createGain(), t = ctx.currentTime;
-    out.gain.setValueAtTime(0.0001, t); out.gain.linearRampToValueAtTime(loud(name), t + (from ? 1 : 0.3));
+    out.gain.setValueAtTime(0.0001, t); out.gain.linearRampToValueAtTime(loud(name), t + 0.3);
     out.connect(ctx.destination);
-    now = { name: name, out: out, i: from || 0, next: t + 0.1, live: [], busy: false, tries: 0, played: 0 };
+    now = { name: name, out: out, i: 0, next: t + 0.1, live: [], busy: false, tries: 0, played: 0 };
     feed(now);
   }
   function end(fade) {
@@ -57,11 +59,11 @@ window.KSBDMusic = (function () {
     setTimeout(function () { v.out.disconnect(); }, fade * 1000 + 200);
   }
 
-  var want = null, held = null; // held: where the music was when the page was hidden
+  var want = null;
   // name: a track, or null for silence. Asking again for what's playing changes nothing
   function play(name, lvl, ac) {
     if (!Object.prototype.hasOwnProperty.call(TRACKS, name || "")) name = null;
-    if (!name && !now && !held) { want = null; return; }
+    if (!name && !now) { want = null; return; }
     if (name === want && lvl === level) return;
     try {
       if (!ctx) ctx = ac(); // the same one as the sounds, which every touch wakes
@@ -71,16 +73,17 @@ window.KSBDMusic = (function () {
         if (now) { var g = now.out.gain, t = ctx.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(loud(now.name), t + 0.2); }
       }
       if (name === want) return;
-      want = name; held = null; end(FADE);
-      if (name && !document.hidden) begin(name); else if (name) held = { i: 0 };
+      want = name; end(FADE);
+      if (name) begin(name);
     } catch (e) { /* no audio */ }
   }
-  // nobody wants it playing on from a phone's pocket or another tab
+  // It plays on in another tab or behind another window, so the queue is filled as the page goes
+  // out of sight. A phone may silence the page all the same, so coming back wakes it.
   document.addEventListener("visibilitychange", function () {
-    if (!ctx || !want) return;
-    if (document.hidden) { if (now) { held = { i: Math.max(0, now.i - now.live.length) }; end(0.2); } }
-    else if (!now) { var h = held || { i: 0 }; held = null; begin(want, h.i); }
+    if (!now) return;
+    if (!document.hidden && ctx.state !== "running") try { ctx.resume().catch(function () { /* the next touch will */ }); } catch (e) { /* no audio */ }
+    feed(now);
   });
 
-  return { play: play, levels: Object.keys(LEVELS), tracks: TRACKS, url: url, state: function () { return { want: want, now: now && now.name, level: level, loud: now ? loud(now.name) : 0, i: now ? now.i : 0, played: now ? now.played : 0 }; } };
+  return { play: play, levels: Object.keys(LEVELS), tracks: TRACKS, url: url, state: function () { return { want: want, now: now && now.name, level: level, loud: now ? loud(now.name) : 0, i: now ? now.i : 0, played: now ? now.played : 0, ahead: now ? now.next - ctx.currentTime : 0 }; } };
 })();
