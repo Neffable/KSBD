@@ -308,6 +308,8 @@ TUNE = dict(
     hide='move',               # Rolling Thunder: 2 Armor until its next turn once the Juggernaut has moved two bands (before: 'armor', Iron Hide and a flat 1)
     wreck_dmg='bonus',         # Wrecking Ball: each foe hit takes only the Juggernaut's damage bonus, so it wagers no more than Guard asks (before: 'half', half a Strike's damage, as areas do)
     wreck_push=True,           # Wrecking Ball pushes every foe it hits one band, two with talent A (before: False, talent A pushed one and wasn't played)
+    quake_lone=True,           # Earthshaker hits the pushed foe itself when no other foe is at Close to it (before: False)
+    law_halo=3,                # the Halo Shield of the Law starts at
     quake_dmg='half',          # Earthshaker deals half the Tier, rounded up (before: 'tier')
     wreck_cost=4,              # Flame Wrecking Ball costs on top of its wager (before: 3, then 2 and 0 before that)
     unst_vigor=0,              # Unstoppable: when the Juggernaut drops a foe, it gains this many times its Tier in vigor, however often (before: 3)
@@ -335,7 +337,7 @@ TUNE = dict(
     law_from='next',           # Tenets: the attack that makes a foe Guilty deals its full damage, and later ones less (before: 'first', that attack too)
     law_shield='bashmiss',     # Shield of the Law, from Halo 3: once a round, a Guilty foe at Close that attacks the Wall and misses is Pressed for free (before: 'bash', hit or miss, and 'armor', 1 Armor)
     staff_on='self',           # Plant the Staff: for a Strike at the Wall itself, and the foe always takes damage; talent A covers allies (before: 'ally', allies too, and the damage was talent A)
-    staff_hurt='half',            # what the foe takes: half the Wall's Tier, rounded up (before: 'T', all of it)
+    staff_hurt=0,              # the damage the foe takes: none (before: 'half' the Wall's Tier, rounded up, and before that 'T', all of it)
     arrest_cost=1,             # Arrest: Flame it takes after the Strike, and talent A Seals each foe once a fight (before: 0, free, and Sealed each time)
     ground=True,               # Sworn Ground: the Wall names a band with no foes in it. While they're there they can't be pushed, and a foe that comes there is Guilty; talent A +1 Defense there, B a new band once a fight, mastery free interrupts there (before: False, Oath of Service: any band, +1 Defense there, talent A +2, B the Guilty)
     ground_spot='near',        # policy: the band it names, the free one nearest the foes ('here': where the Wall starts)
@@ -1534,13 +1536,16 @@ class Fight(foe_moves.Moves):
             use(a, 'Unstoppable (moving)')
 
     def earthshaker(self, a, t):
-        """Juggernaut's Halo active: every other foe at Close to t takes half a's Tier in damage, once a turn."""
+        """Juggernaut's Halo active: every other foe at Close to t takes half a's Tier in damage, once a turn, or t itself if there are none."""
         if TUNE['quake'] == 'turn':
             if a.once['quake_t'] == self.turn_id:
                 return
             a.once['quake_t'] = self.turn_id
-        for o in [x for x in self.enemies(a) if x is not t and at_close(x, t)]:
-            self.damage(o, (a.T + 1) // 2 if TUNE['quake_dmg'] == 'half' else a.T if TUNE['quake_dmg'] == 'tier' else int(TUNE['quake_dmg']), a, area=True)
+        near = [x for x in self.enemies(a) if x is not t and at_close(x, t)]
+        if not near and TUNE['quake_lone'] and t.alive():
+            near = [t]
+        for o in near:
+            self.damage(o, (a.T + 1) // 2 if TUNE['quake_dmg'] == 'half' else a.T if TUNE['quake_dmg'] == 'tier' else int(TUNE['quake_dmg']), a, area=o is not t)
             if a.T >= 3 and TUNE['jugg_rungs']:
                 self.status(o, 'Prone')
         use(a, 'Earthshaker (Halo)')
@@ -2352,14 +2357,13 @@ class Fight(foe_moves.Moves):
         return at_close(w, f) and (w.has('Hold the Gate B') and not TUNE['lone_wall'] or w.has('Hold the Gate mastery'))
 
     def staff_back(self, w, a, t=None):
-        """Plant the Staff, talent A: the foe takes the Wall's Tier in damage once its Strike is over, hit or miss. Mastery: it's Prone too."""
+        """Plant the Staff, talent A: with a staff_hurt setting, the foe takes damage once its Strike is over, hit or miss. Mastery: it's Prone too."""
         p = self.pillar_over(t) if t is not None and t.side == 'pc' and TUNE['wall'] == 'self' else None
         if p is not None and a.alive():
             self.L(f'    The pillar of basalt breaks over {a.name}.')
             self.damage(a, p.T, p)
         if w is not None and w.staff_half and TUNE['staff'] == 'half' and (w.has('Plant the Staff A') or TUNE['staff_on'] == 'self') and a.alive():
-            self.L(f'    {a.name} is hurt by the staff.')
-            self.damage(a, w.T if TUNE['staff_hurt'] == 'T' else (w.T + 1) // 2, w)
+            self.damage(a, {'T': w.T, 'half': (w.T + 1) // 2}.get(TUNE['staff_hurt'], 0), w)
         if TUNE['lone_wall'] and w is not None and w.staff_half and w.has('Plant the Staff mastery') and a.alive():
             self.status(a, 'Prone', src=w)
 
@@ -2769,7 +2773,7 @@ class Fight(foe_moves.Moves):
 
     def law_bash(self, t, a):
         """Shield of the Law, once a round: a foe that was Guilty already has attacked the Wall from Close, hit or miss, and is Pressed for it."""
-        if not TUNE['law_shield'].startswith('bash') or t.disc != 'Wall of Throne' or t.halo < 3 or a.side != 'foe' or not a.guilty or a.just_guilty \
+        if not TUNE['law_shield'].startswith('bash') or t.disc != 'Wall of Throne' or t.halo < TUNE['law_halo'] or a.side != 'foe' or not a.guilty or a.just_guilty \
                 or not a.alive() or not t.alive() or t.S('Stunned') or not at_close(t, a) or t.once['bash_r'] == self.round:
             return
         t.once['bash_r'] = self.round

@@ -92,7 +92,7 @@ A judge in armour who holds their ground and punishes whoever breaks the law.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
-| **Plant the Staff** | Interrupt (2 Flame) | Take a Strike meant for you at half damage. The foe takes damage equal to half your Tier, rounded up. | You can also take a Strike meant for an ally at Close to you | Plant the Staff costs 1 Flame | The foe is also knocked Prone |
+| **Plant the Staff** | Interrupt (2 Flame) | Take a Strike meant for you at half damage. | You can also take a Strike meant for an ally at Close to you | Plant the Staff costs 1 Flame | The foe is also knocked Prone |
 | **Shield Wall** | Active · Press (2 Flame) | Make a Press. The foe is Weakened. | You also gain +1 Armor until your next turn | Shield Wall costs 1 Flame | Every other Guilty foe at Close to you is Weakened too |
 | **Arrest** | Passive | When your Strike hits a Guilty foe, you can spend 1 Flame to make it Immobile. | The first time you Arrest each foe in a fight, it's also Sealed | An Arrested foe also gains Hatred of you | An Arrested foe is also Exposed to your next Strike |
 | **Vigilance** | Passive | You get one extra interrupt every round. | Concealment doesn't hide foes at Short or closer from you | You can't be surprised | You get two extra interrupts every round instead of one |
@@ -106,7 +106,7 @@ A judge in armour who holds their ground and punishes whoever breaks the law.
 A charger who rushes, collides and smashes foes into the scenery.
 
 - **Core trait, *Unstoppable***: Your Rush moves two bands, and you can push a foe you Rush into one band. Once a turn, when you Rush, or push or drop a foe, gain vigor equal to three times your Tier.
-- **Halo active, *Earthshaker***: Once a turn, when you push a foe, every other foe at Close to it takes half your Tier in damage, rounded up.
+- **Halo active, *Earthshaker***: Once a turn, when you push a foe, every other foe at Close to it takes half your Tier in damage, rounded up. If there are none, the pushed foe takes it instead.
 - **Signature, *Through the Wall*** · Strike: Charge in a line out to Long: every foe in the line takes Strike damage at your full Flame and is pushed aside, Prone.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |

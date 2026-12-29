@@ -527,7 +527,7 @@
     "Command Matter": "Art Form. Once a turn, free: take away the cover a foe within Medium hides behind, or raise cover where you stand. (Play mode picks: a foe's cover first.)",
     "Judgment": "A Strike against a Guilty foe that deals extra damage equal to half your Tier, rounded up.",
     "Shield Wall": "Costs 2 Flame. Make a Press. The foe is Weakened.",
-    "Plant the Staff": "Interrupt, 2 Flame. Take a Strike meant for you at half damage. The foe takes damage equal to half your Tier, rounded up.",
+    "Plant the Staff": "Interrupt, 2 Flame. Take a Strike meant for you at half damage.",
     "Petal Shield": "You and allies at Close gain vigor equal to your Tier.",
     "Tenets": "A foe that attacks you or an ally at Close to you becomes Guilty for the rest of the fight. After that attack, Guilty foes deal less damage to you, equal to your Tier.",
     "Shield of the Law": "While your Halo is active: once a round, when a Guilty foe at Close attacks you and misses, you Press it for free.",
@@ -810,6 +810,7 @@
       .replace("While you're bloodied, your Strikes get +Tier damage and you have +Tier Armor.", "While you're bloodied, your Strikes deal extra damage equal to twice your Tier, and you have extra Armor equal to half your Tier, rounded up.")
       .replace("After that attack, Guilty foes deal less damage to you, equal to half your Tier, rounded up.", "After that attack, Guilty foes deal less damage to you, equal to your Tier.")
       .replace("when your Strike hits a foe or you push one, every other foe", "when you push a foe, every other foe")
+      .replace(/(when you push a foe, every other foe at Close to it takes half your Tier in damage, rounded up\.)(?! If there are none)/, "$1 If there are none, the pushed foe takes it instead.") // Earthshaker
       .replace(/\+2 damage on your Strikes, but you take \+1 damage from every hit\.( \+3 damage instead\.)?|^\+2 damage on your Strikes\.$|You count as bloodied(?: for your own abilities)?\. Anything that happens when you become bloodied still waits until you drop to half HP\./, "At Halo 4 or higher, you count as bloodied for your own abilities. Anything that happens when you become bloodied still waits until you drop to half HP.") // Battle Trance
       .replace(" The hit still counts for Fed by Wounds, even if you reduce it to nothing.", "")
       .replace(/Strike any foe in sight, ignoring (Guard and )?Armor\.( If it defeats them, every foe of a lower Tier is Dazed\.)?/, "Strike a foe at Close for extra damage equal to the HP you've lost, up to three times your Tier. If it hits, the foe is Bleeding.") // Heaven-Reaching Blow, now Paid in Blood
@@ -947,7 +948,7 @@
     "BURN": [["It adds your Will die to damage", "BURN costs 2 Flame"]],
     "Lovely Lie": [["When a foe attacks you or an ally within Short", "When a foe attacks you or an ally at Close to you"], ["It protects allies within Medium", "It protects allies within Short"], ["Once a fight, it costs no Flame and doesn't use your interrupt", "Once a fight, it doesn't use your interrupt"]],
     "Judgment": [["that deals +Tier damage", "that deals extra damage equal to half your Tier, rounded up"]],
-    "Plant the Staff": [["The foe takes your Tier in damage", "The foe takes damage equal to half your Tier, rounded up"]],
+    "Plant the Staff": [[/\. The foe takes (your Tier in damage|damage equal to half your Tier, rounded up)(?=\.|$)/, ""]],
     // three Disciplines evened out from Tier to Tier (29 December 2026)
     "Double": [["Summon two doubles", "A foe that attacks the double loses 2 Flame instead"]],
     "Dragon Swallows the Mountain": [["absorb it; gain Flame equal to its source's Tier", "absorb it: it does nothing to any of you"]]
@@ -3164,7 +3165,6 @@
         p.F -= 2; gainHalo(p);
         log("pc", nm(p) + " plants the staff and takes the blow at half damage.");
         out.half = true;
-        out.after.push(function () { if (alive(a)) { log("pc", nm(a) + " is hurt by the staff."); damage(a, Math.ceil(p.T / 2), p); } });
         if (p.creed === "Dead Man") addFlame(p, 1);
         break;
       case "foldaway":
@@ -9562,10 +9562,11 @@
   }
 
   // ---- the Juggernaut. Unstoppable: the Rush goes two bands and can push the foe, and dropping one gives vigor (in defeat). Earthshaker: once a turn, a
-  // push hurts every other foe at Close to the one pushed. Trample: whoever the Rush runs into.
+  // push hurts every other foe at Close to the one pushed, or that one if it's alone. Trample: whoever the Rush runs into.
   function quake(a, t) {
     if (!a.has || !a.has.Unstoppable || !alive(a) || !haloLit(a, 3) || t.side === a.side || a.quakeOn === G.turnNo) return;
     var near = sideOf(t.side).filter(function (f) { return f !== t && alive(f) && !f.down && band(f, t) === 0; });
+    if (!near.length && alive(t)) near = [t];
     if (!near.length) return;
     var n = Math.ceil(a.T / 2);
     a.quakeOn = G.turnNo;
