@@ -793,7 +793,7 @@ At first each turn showed one more stage for free, and the Burning Crown burned 
 
 ## At your lowest
 
-In December 2026 [Invincible Heavy Crashing Wave](styles.md#invincible-heavy-crashing-wave) was rebuilt around humility. The lower a fighter has sunk, the more bodies their wave catches. It used to be an area Strike that was as good for a rich student as for a beggar.
+In December 2026 [Invincible Heavy Crashing Wave](styles.md#invincible-heavy-crashing-wave) was rebuilt around humility. The lower a fighter has sunk, the more bodies their wave catches. It used to be an area Strike that was as good for a rich student as for a beggar. This is the test of that first version. The tree has since been [tidied up](#crashing-wave-tidied-up), and the script still plays the older nodes.
 
 **How the script plays it.** One fighter of the style joins three others, as in [One of each style](#one-of-each-style), 2,500 fights for each number, so chance moves one by about 1 point. The fighter drinks a cup a turn while there's a crowd, and stops while their aim is still good against one or two foes. The wave goes through the mobs first and saves the toughest foe for last, when it's at its biggest. Two more fights were added: *Lone*, one Legend a Tier above the party, and *Horde*, three mobs of 8 and two standard foes.
 
@@ -3566,6 +3566,28 @@ One Leisure Kicks fighter with three fighters of other styles: how many more fig
 - **Not played by the script:** pushes, bands, Prone, Halo, *Flicker Kick*, *Out of Nowhere* and the capstone.
 
 `python3 tools/combat-sim/leisure.py` runs the table. It lets anyone Declare, so don't compare it with the older style tables. `builds.py proud`, further up this page, still plays the tree as it was before.
+
+## Crashing Wave, tidied up
+
+[Invincible Heavy Crashing Wave](styles.md#invincible-heavy-crashing-wave) kept its Depth, its Burden, its cups and its wave, and got rules of its own for the rest: weakness is power, owning things holds you back, throw people into people, everything is a weapon, one lone foe is your bad day, and it's funny before it's frightening. Small gains of Flame and favours from friends made way for things that use your Depth or throw somebody. *Roll Them Back* and *Breakers* are gone.
+
+One fighter who owns nothing, played up one branch, in fights with bands, pushes and foes that use their moves: how many more fights in 100 are won than with a fighter who has no style. Before / after, 1,920 fights a cell. Differences of 2 points are mostly luck.
+
+| Tier | Party: The Wave | Party: Nothing to Cling To | Party: Off the Mountain | Alone: The Wave | Alone: Nothing to Cling To | Alone: Off the Mountain |
+| --- | --- | --- | --- | --- | --- | --- |
+| I | 5 / 6 | 6 / 8 | 5 / 5 | 1 / 2 | 2 / 3 | 0 / 0 |
+| II | 6 / 7 | 8 / 11 | 5 / 7 | 2 / 3 | 6 / 10 | 0 / 2 |
+| III | 5 / 6 | 8 / 10 | 3 / 6 | 4 / 6 | 9 / 13 | 2 / 7 |
+| IV | 8 / 10 | 8 / 10 | 9 / 15 | 7 / 14 | 12 / 14 | 5 / 16 |
+| V | 11 / 12 | 11 / 13 | 9 / 13 | 8 / 10 | 11 / 13 | 7 / 13 |
+
+- ***Off the Mountain* gained the most.** Being thrown into walls and other foes is worth about 4 points. The script puts a wall in one band out of four, so an open field makes the branch weaker and a crowded street makes it stronger.
+- **It jumps at Tier IV,** when *Kin Kiran's Fall* and *Crushing Return* add up against a wall. If that's too strong at your table, let *Crushing Return* count only against other foes. That takes about 2 points off in a party at Tiers IV and V.
+- **Alone, the style is still weak at Tiers I and II,** apart from *Nothing to Cling To*. There's nobody to throw anyone into.
+- ***Mendicant's Vow* is worth about 1 point** in a party, and so is *Ripples Spread*. *Swinging Wide* comes up once in ten fights, and it's there because it's funny.
+- **Not played by the script:** *Whatever's to Hand*, *Feet Like Roots*, *Unstoppable Push*, *Tide Pulls In*, the nodes that need another style, size and the capstone.
+
+`python3 tools/combat-sim/crashing_wave.py 1920 old:wave new:wave` runs one branch (also `low` and `off`; add `modes=party` or `modes=solo`, and `scene=0` after a build's name with an `&` for a field with no walls or drops).
 
 ## Still to test
 

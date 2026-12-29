@@ -502,18 +502,19 @@
     "Breaking Wave": "The wave can catch a foe at Close or Short to the last one.",
     "Heavy Crash": "The last foe the wave catches takes extra damage equal to half your Tier (rounded up).",
     "One Hundred Thirty": "Your Depth has no upper limit.",
-    "Riptide": "Foes pulled by Undertow are also Prone.",
+    "Riptide": "While your Depth is 3 or more, foes pulled by Undertow are also Prone.",
     "Second Wave": "Once a fight, when the wave has caught two or more foes, it rolls back through all of them but the last for the same damage again.",
     "Shout That Moves the Sea": "Tsunami's wave catches every foe within Long of you.",
-    "Mendicant's Vow": "+1 Guard while you have no Burden: no dots of Resources or Artifact.",
+    "Ripples Spread": "Each time your Strike or its wave drops a foe, the wave catches one more body. A mob counts once, when its last body goes.",
+    "Crowd at the Gate": "While two or more foes, or a mob, are at Close to you, your Depth is 1 higher, and so is its limit.",
     "Old Friend, the Jug": "Your second cup doesn't spoil your aim either.",
-    "Swinging Wide": "When you miss a foe with two or more cups in you, the next ally to attack it before your next turn gets +1 boon.",
-    "Pass the Jug": "When you Drink, an ally at Close can have a cup as well: they gain 1 Flame, and take a curse on their next attack.",
+    "Swinging Wide": "With two or more cups in you, a Strike that misses a foe at Close stumbles into somebody else: the wave starts anyway, with another foe at Close to the one you missed.",
+    "Pass the Jug": "When you Drink, you can share it with a foe at Close, right in the face: a curse on its next attack.",
     "Nowhere Left to Fall": "Once a session, while you have no Burden, a hit that would defeat you leaves you at 1 HP instead.",
-    "The First Step to Royalty": "While you have no Burden and you're bloodied, your Strikes ignore Scale and you gain 1 more Flame at the start of each of your turns. Your Depth starts at 2 (the keystone's bonus).",
+    "The First Step to Royalty": "While you have no Burden and you're bloodied, your Strikes ignore Scale and your cups don't spoil your aim. Once a round, when a Strike from a foe at Close hits you, you fall into it, and the wave starts with that foe (the keystone's bonus).",
     "Driving Force": "After the wave, you can push the foe you Struck and every foe the wave caught one band. A foe can't be pushed and pulled by the same wave.",
     "By the Ankle": "When you drop a foe on your turn, your next Strike before the end of your next turn deals extra damage equal to your Tier.",
-    "Wave Off the Mountain": "Elite foes your wave pushes off a drop are also out of the fight (not Legends).",
+    "Wave Off the Mountain": "Your wave's pushes move foes as many bands as half your Depth (rounded up, never more than 3). Elite foes it pushes off a drop are also out of the fight (not Legends).",
     "Judge": "Free, once a turn. Name a foe you can see and say what it has done. Your held draw is meant for it: against anyone else it counts as Hold 1. If you change your mind while you hold, your Hold drops to 1.",
     "Draw": "Instead of a Press: gain 2 Flame and 1 Hold, up to your Tier + 1 (4 at most). Your next Strike spends it. Hold 1: +2 damage, reaches Extreme. Hold 2: +4, and the foe you judged has Hatred of you. Hold 3: +8, ignores cover, and shots at you and allies at Close take a curse. Hold 4: +12, ignores Armor, can't miss or be clashed, and it's a crit. Draw every turn or it's gone.",
     "Ease the string": "Free. Let the string back without shooting: your Hold is gone, and you can Sprint, Rush and Withdraw again.",
@@ -2398,7 +2399,6 @@
     if (shivering(a, t, o)) { c++; why.push("the air shivers"); }
     if (a.gboon && a.gboon.id === t.id && (!a.gboon.only || a.gboon.only === o.label) && (!a.gboon.kind || a.gboon.kind === kind)) { b++; why.push(a.gboon.why); if (!o.preview) a.gboon = null; }
     if (a.duelNew && a.duelNew.indexOf(t.id) >= 0) { b++; why.push("Next Challenger"); if (!o.preview) a.duelNew = a.duelNew.filter(function (id) { return id !== t.id; }); }
-    if (t.wide && a.side === "pc" && t.wide !== a.id) { b++; why.push("Swinging Wide"); if (!o.preview) t.wide = null; }
     if (o.hands && a.has["The Sleeve Falls Back"]) { b++; why.push("The Sleeve Falls Back"); }
     if (a.curseVs && a.curseVs.id === t.id) { c++; why.push(a.curseVs.why); if (!o.preview) a.curseVs = null; }
     if (a.kind === "mob" && a.bodies >= 6) { b++; why.push("big mob"); }
@@ -4923,7 +4923,6 @@
       if (letGo) await sealAnswer(a, t, letGo);
     } else {
       if (!o.noGain) addFlame(a, 1);
-      swungWide(a, t);
       gAllyTrig(a, "allyMiss");
       if (rx.likeWater) moveAway(t, a, 1, true);
       if (t.gp) gtrig(t, "missed", a, gctx(t, a, "press", {}));
@@ -4997,6 +4996,7 @@
   async function strikeAll(a, t, w, o) {
     swoop(a, t, o);
     var near = lowForm(a) && band(a, t) <= (a.has["Two Palms, One Wave"] ? 1 : 0), bow = (a.drawN || a.asHold) && !(o && o.noPay) ? holdOn(a, t) : 0, r;
+    if (near) { o = o || {}; o.wide = false; }
     if (bow >= 4) { o = o || {}; o.legend = o.auto = o.noClash = true; }
     a.fromHid = S(a, "Concealed");
     if (airForm(a) && band(a, t) >= 1 && a.has["It Looked Like Nothing"]) { o = o || {}; o.noClash = true; }
@@ -5017,6 +5017,8 @@
     if (bow) await bowLoosed(a, t, bow, r);
     if (formUp(a) >= 3) await soulBlow(a, t);
     if (near && r.hit && r.on && !G.over) await crashWave(a, r.on, o || {});
+    else if (near && !r.hit && o && o.wide && !G.over && alive(a)) await crashWave(a, t, { stumble: true });
+    if (r.hit && r.on && !G.over) await lowHit(r.on, a);
     if (r.hit && a.lit && furnaceOn(a) && a.has["By the Belt"] && !(o && o.area) && alive(r.on || t) && band(a, r.on || t) === 0) await byTheBelt(a, r.on || t);
     if (o && o.hands) await handsDone(a, r.on || t, r, o);
     return r;
@@ -5134,7 +5136,7 @@
     } else {
       var lostF = 0;
       a.borrowed = null;
-      swungWide(a, t);
+      if (lowForm(a) && a.has["Swinging Wide"] && a.drunk >= 2 && !o.area && band(a, t) === 0) o.wide = true;
       gAllyTrig(a, "allyMiss");
       if (o.noPay) { /* a second target of an area: the wager was paid once */ }
       else if (gtagRec(a, "noMissLoss")) { var nml = gtagRec(a, "noMissLoss"); onceUse(a, nml); log("pc", nm(a) + " loses no Flame on the miss (" + esc(nml.src) + ")."); }
@@ -5555,6 +5557,18 @@
     if (teleport && S(u, "Knotted")) return "can't teleport";
     return null;
   }
+  // something solid to be thrown into: heavy or full cover
+  function solidAt(z) { return ((ZS()[z] || {}).feats || []).some(function (f) { return f.type === "cover" && (f.grade === "heavy" || f.grade === "full"); }); }
+  // Cliff Edge: who a pushed foe runs into there. Foes thrown by the same wave don't hit each other
+  function crashFoeAt(t, from) { return G.units.filter(function (x) { return x !== t && x.side === t.side && alive(x) && x.pos === t.pos && alt(x) === alt(t) && !(from.inWave && from.inWave.indexOf(x.id) >= 0); })[0]; }
+  // ...and what a wall does to it, with Kin Kiran's Fall and Crushing Return
+  function intoWall(t, from, what) {
+    var cs = gmatch(from, "pushCrash", null, t, {}).filter(function (c) { return c.stop; }), hs = gmatch(from, "hazPushSet", null, t, {})[0];
+    var d = cs.reduce(function (n, c) { var v = c.n === "E" ? bonusNow(from, t) : gv(c.n, from); return n + (hs && c.n !== "E" ? Math.max(v, gv(hs.n, from)) : v); }, 0);
+    if (!d) return;
+    log("dmg", nm(t) + " is thrown into " + what + " (Cliff Edge).");
+    damage(t, d, from);
+  }
   function moveAway(t, from, n, free, push, to) {
     if (!alive(t)) return;
     if (push && !G.drive && from.gp && from.gp.length) n += gsum(from, "pushMore", null, t, {}).n; // Driving Force
@@ -5562,12 +5576,15 @@
     if (push && (ffx(t).steady || ffx(t).rooted)) { log("info", nm(t) + " can't be pushed."); used(t, ["steady", "rooted"]); return; }
     if (push && centred(t)) { log("pc", nm(t) + " doesn't move: the centre holds."); return; }
     if (push && t.gp && gpushImmune(t, from)) { log("pc", nm(t) + " can't be pushed."); return; }
+    var stops = push && t.side !== from.side && from.gp && from.gp.length && gtag(from, "cliff"), wall = "";
     var moved = false, np = null, over = push && t.side !== from.side && gtag(from, "cliff") && (t.kind !== "elite" || from.inWave && !!from.has["Wave Off the Mountain"]) && t.kind !== "Legend";
     for (var i = 0; i < n; i++) {
       var ac = i === 0 && to ? to : awayCell(t, from, push);
-      if (!ac) { if (over && band(t, from) >= 4) { log("pc", nm(t) + " is driven right out of the fight (Cliff Edge)."); defeat(t, from); return; } break; } var pz = t.pos; setCell(t, ac.c, ac.r); np = ac; moved = true; zoneEnter(t, pz, ac.c); if (!alive(t)) return;
+      if (!ac) { if (over && band(t, from) >= 4) { log("pc", nm(t) + " is driven right out of the fight (Cliff Edge)."); defeat(t, from); return; } if (stops) wall = "the wall"; break; } var pz = t.pos; setCell(t, ac.c, ac.r); np = ac; moved = true; zoneEnter(t, pz, ac.c); if (!alive(t)) return;
+      if (stops && (falls(feat(ac.c, ac.r, "hazard", t)) || crashFoeAt(t, from))) break;
+      if (stops && solidAt(ac.c)) { wall = "something solid"; break; }
     }
-    if (!moved && push) log("info", nm(t) + " has nowhere further to be pushed.");
+    if (!moved && push && !wall) log("info", nm(t) + " has nowhere further to be pushed.");
     if (moved) {
       if (push) { if (from.side !== t.side) gatherWay(from); quake(from, t); }
       if (t.heldBy) releaseHold(t);
@@ -5589,12 +5606,14 @@
       if (push && from.throwing) flung(from, t);
       // Crushing Return, Man Into Men: pushed or thrown into another foe, both are hurt
       var pcs = push && from.gp && from.gp.length ? gmatch(from, "pushCrash", null, t, {}) : [];
-      var other = pcs.length && G.units.filter(function (x) { return x !== t && x.side === t.side && alive(x) && x.pos === t.pos && alt(x) === alt(t); })[0];
+      var other = pcs.length && crashFoeAt(t, from);
       if (other) pcs.forEach(function (pc) {
-        var cd = pc.n === "bonus" ? bonusNow(from, t) : gv(pc.n, from); log("dmg", nm(t) + " crashes into " + nm(other) + " (" + esc(pc.src) + ")."); if (alive(t)) damage(t, cd, from); if (alive(other)) damage(other, cd, from);
+        var cd = pc.n === "bonus" || pc.stop ? pc.n === "hT" ? gv(pc.n, from) : bonusNow(from, t) : gv(pc.n, from); log("dmg", nm(t) + " crashes into " + nm(other) + " (" + esc(pc.src) + ")."); if (alive(t)) damage(t, cd, from); if (alive(other)) damage(other, cd, from);
         [t, other].forEach(function (q) { (pc.st || []).concat(q === other ? firstSt(from, q, pc.src, pc.st2) : []).forEach(function (st) { if (alive(q)) { setStatus(q, st, 1, from); if (S(q, st)) log("pc", nm(q) + " is " + st + "."); } }); });
       });
+      if (other) wall = "";
     }
+    if (wall && alive(t)) intoWall(t, from, wall);
   }
   // ---- Disarmed (combat.md#disarmed): the weapon is gone until they spend an action to get it back.
   // u.armLost holds what went with it. The status is what counts: armsSync() puts the numbers in step with it.
@@ -5902,7 +5921,6 @@
     G.units.forEach(function (x) {
       if (x.lent && x.lent.by === u.id && x.lent.round) endLoan(x, "One Stone is over");
       if (x.halfBy === u.id) { x.halfBy = null; x.halfWhy = null; }
-      if (x.wide === u.id) x.wide = null;
       if (x.zeroBy === u.id) { x.zeroBy = null; x.zeroWhy = null; }
       if (x.noFlameBy === u.id) x.noFlameBy = null;
       if (x.stripBy === u.id) x.stripBy = null;
@@ -5913,7 +5931,7 @@
     gExpire(u, "next");
     if (u.taught) { u.taughtOld = u.taught; u.taught = {}; }
     if (u.noFirstFlame) u.noFirstFlame = false; else addFlame(u, u.kind === "mob" ? 1 : flamePerTurn(u));
-    if (royal(u)) { addFlame(u, 1); log("pc", nm(u) + " has nothing left but this: +1 Flame (The First Step to Royalty)."); }
+    if (u.bowl) u.bowl = false; // what it holds lasts to the end of this turn
     if (u.will) u.will = Math.min(6, u.will + 1);
     // Sanctuary: allies who start their turn on holy ground
     (G.wards || []).forEach(function (w) {
@@ -5959,6 +5977,7 @@
   function readerOf(t) { return G.units.filter(function (p) { return p.side !== t.side && p.readOn && p.readOn[t.id] && alive(p); })[0]; }
   function endTurn(u) {
     bleedOut();
+    if (u.alms && !u.bowl && G.turn && G.turn.u === u && !G.turn.bonus) u.alms = 0;
     G.units.forEach(function (x) { if (x.noIntNow === u.id) x.noIntNow = null; });
     if (u.readOn && G.turn && G.turn.u === u && !G.turn.bonus) readEnd(u);
     if (G.turn && G.turn.u === u) BAG.goldEnd(G.turn);
@@ -7632,24 +7651,26 @@
   function lowForm(u) { return !!u && u.form === "Rising Tide"; }
   function burdenOf(u) { var h = HEROES[u.key]; return h ? h.burden || 0 : 0; }
   function longOdds(u) { var near = foesAtClose(u); return near.length > 1 || near.some(function (f) { return f.kind === "mob"; }); }
-  // what their Depth is made of, as [number, why]
+  // what their Depth is made of, as [number, why]; the bowl's alms come on top, past the limit
   function depthParts(u) {
-    return [[u.has["The First Step to Royalty"] ? 2 : 1, "to start"], [-burdenOf(u), "Burden"], [u.drunk || 0, "drink"], [countsBloodied(u) ? 1 : 0, "bloodied"], [longOdds(u) ? 1 : 0, "outnumbered"]].filter(function (p) { return p[0]; });
+    return [[1, "to start"], [-burdenOf(u), "Burden"], [u.drunk || 0, "drink"], [countsBloodied(u) ? 1 : 0, "bloodied"], [longOdds(u) ? 1 : 0, "outnumbered"], [gateCrowd(u), "Crowd at the Gate"]].filter(function (p) { return p[0]; });
   }
-  function depthMax(u) { return u.has["One Hundred Thirty"] ? 99 : Math.ceil(u.T / 2) + 2; }
-  function depthOf(u) { return clamp(depthParts(u).reduce(function (n, p) { return n + p[0]; }, 0), 0, depthMax(u)); }
-  function depthWhy(u) { return depthParts(u).map(function (p) { return signed(p[0]) + " " + p[1]; }).join(", ") + (depthMax(u) < 99 ? "; never above " + depthMax(u) : ""); }
+  function gateCrowd(u) { return u.has["Crowd at the Gate"] && longOdds(u) ? 1 : 0; }
+  function depthMax(u) { return u.has["One Hundred Thirty"] ? 99 : Math.ceil(u.T / 2) + 2 + gateCrowd(u); }
+  function depthOf(u) { return clamp(depthParts(u).reduce(function (n, p) { return n + p[0]; }, 0), 0, depthMax(u)) + (u.alms || 0); }
+  function halfDepth(u) { return lowForm(u) ? Math.min(3, Math.ceil(depthOf(u) / 2)) : 0; }
+  function depthWhy(u) { return depthParts(u).map(function (p) { return signed(p[0]) + " " + p[1]; }).join(", ") + (depthMax(u) < 99 ? "; never above " + depthMax(u) : "") + (u.alms ? "; +" + u.alms + " in the bowl" : ""); }
   function signed(n) { return (n < 0 ? "−" : "+") + Math.abs(n); }
   // the cups after the first (after the second, with Old Friend, the Jug) spoil their aim, in whatever Form they are
-  function aimLost(u) { var h = u.drunk && HEROES[u.key]; return h ? Math.max(0, u.drunk - (h.abil.indexOf("Old Friend, the Jug") >= 0 ? 2 : 1)) : 0; }
+  function aimLost(u) { var h = u.drunk && HEROES[u.key]; return h && !(lowForm(u) && royal(u)) ? Math.max(0, u.drunk - (h.abil.indexOf("Old Friend, the Jug") >= 0 ? 2 : 1)) : 0; }
   function royal(u) { return !!(u.has && u.has["The First Step to Royalty"]) && countsBloodied(u) && !burdenOf(u); }
   function clingEdge(u) {
-    if (!lowForm(u) || !u.has["Nothing to Cling To"] || burdenOf(u) || depthOf(u) < 3) return 0;
+    if (!lowForm(u) || !u.has["Nothing to Cling To"] || burdenOf(u)) return 0;
     // a relic, the gourd that is never empty, has a power with the same name
     var h = HEROES[u.key], n = 0;
-    if (!h || (h.relicPw || []).indexOf("Nothing to Cling To") < 0) return 1;
+    if (!h || (h.relicPw || []).indexOf("Nothing to Cling To") < 0) return halfDepth(u);
     Object.keys(h.plan || {}).forEach(function (k) { n += h.plan[k].filter(function (x) { return x.name === "Nothing to Cling To"; }).length; });
-    return n > 1 ? 1 : 0;
+    return n > 1 ? halfDepth(u) : 0;
   }
   // a cup of anything strong: their own jug, Wine of Lam or devil liquor
   function sip(u) {
@@ -7658,47 +7679,54 @@
     log("pc", nm(u) + " has " + (u.drunk === 1 ? "a cup" : "cup number " + u.drunk) + ": Depth " + depthOf(u) + (aimLost(u) > was ? ", and −" + aimLost(u) + " to all attack rolls" : "") + ".");
   }
   async function passJug(u) {
-    var list = allies(u).filter(function (a) { return !a.crew && alive(a) && band(a, u) === 0 && a.F < 10; }), a = null;
+    var list = foesAtClose(u).filter(alive), f = null;
     if (!list.length) return;
-    if (u.ctrl === "me" && asks()) a = await askModal(u, "Pass the Jug", "Who else is drinking? It's worth 1 Flame, and a curse on their next attack.", list.map(function (x) { return { label: x.name, text: x.F + " Flame", v: x }; }).concat([{ label: "Nobody", v: null }]));
-    else a = list.filter(function (x) { var f = nearestFoe(x); return f && x.F + 1 === guardOf(f, x); })[0]; // the one more Flame that makes a Strike
-    if (!a) return;
-    addFlame(a, 1); a.nextCurse = (a.nextCurse || 0) + 1;
-    log("pc", nm(a) + " has a cup as well: +1 Flame, and a curse on the next attack (Pass the Jug).");
+    if (u.ctrl === "me" && asks()) f = await askModal(u, "Pass the Jug", "Who gets the rest of it in the face? A curse on their next attack.", list.map(function (x) { return { label: x.name, text: S(x, "Dazed") ? "Dazed" : "", v: x }; }).concat([{ label: "Nobody", v: null }]));
+    else f = list.slice().sort(function (x, y) { return (x.nextCurse || 0) - (y.nextCurse || 0) || (y.kind !== "mob") - (x.kind !== "mob") || y.F - x.F; })[0];
+    if (!f) return;
+    f.nextCurse = (f.nextCurse || 0) + 1;
+    log("pc", nm(f) + " gets the rest in the face: a curse on its next attack (Pass the Jug).");
   }
-  function givers(u) { return allies(u).filter(function (a) { return !a.crew && alive(a) && a.F > 0 && band(a, u) <= 1; }); }
-  function begBowl(u) {
-    var g = givers(u);
-    g.forEach(function (a) { a.F -= 1; });
-    addFlame(u, g.length);
-    log("pc", nm(u) + " holds out the bowl: " + (g.length ? g.map(nm).join(", ") + (g.length > 1 ? " give" : " gives") + " 1 Flame" + (g.length > 1 ? " each" : "") : "nobody has anything to give") + ".");
+  // Begging Bowl: until their next turn starts, every Strike that hits them is alms
+  function begBowl(u) { u.bowl = true; u.alms = 0; log("pc", nm(u) + " holds out the bowl. Until their next turn, each foe's Strike that hits them adds 1 to their Depth (Begging Bowl)."); }
+  // a foe's Strike has hit someone in Rising Tide: alms for the bowl, and The First Step to Royalty's fall
+  async function lowHit(u, f) {
+    if (!lowForm(u) || u.side === f.side || !alive(u)) return;
+    if (u.bowl) { u.alms = (u.alms || 0) + 1; log("pc", nm(u) + " takes what they're given: Depth " + depthOf(u) + " (Begging Bowl)."); }
+    if (!u.has["The First Step to Royalty"] || !alive(f) || band(u, f) !== 0 || u.roundFlags && u.roundFlags.fell || !depthOf(u)) return;
+    u.roundFlags = u.roundFlags || {}; u.roundFlags.fell = true;
+    log("pc", nm(u) + " falls into " + nm(f) + " (The First Step to Royalty).");
+    await crashWave(u, f, { fell: true });
   }
-  function swungWide(a, t) { if (lowForm(a) && a.has["Swinging Wide"] && a.drunk >= 2 && alive(t)) { t.wide = a.id; log("pc", "Nobody saw that coming: the next ally to attack " + nm(t) + " gets +1 boon (Swinging Wide)."); } }
   // Tsunami is worth it when it reaches more than the wave would anyway
   function tideFull(u) { var r = u.has["Shout That Moves the Sea"] ? 3 : 2; return enemies(u).filter(function (f) { return band(f, u) <= r; }).reduce(function (n, f) { return n + (f.kind === "mob" ? f.bodies : 1); }, 0) >= 4; }
   // The wave: once a turn, a foe hit at Close goes into the next one, and so on for Depth
   // more bodies. No roll; the nth takes n + 1 damage, and a mob loses a body each time.
   async function crashWave(a, t, o) {
-    if (!alive(a) || a.waved === G.turnNo + ":" + (G.turn ? G.turn.u.id : "")) return;
-    a.waved = G.turnNo + ":" + (G.turn ? G.turn.u.id : "");
+    if (!alive(a) || !o.fell && a.waved === G.turnNo + ":" + (G.turn ? G.turn.u.id : "")) return;
+    if (!o.fell) a.waved = G.turnNo + ":" + (G.turn ? G.turn.u.id : "");
     var all = o.gname === "Tsunami" || o.label === "Tsunami", far = all ? a.has["Shout That Moves the Sea"] ? 3 : 2 : a.has["Breaking Wave"] ? 1 : 0;
-    var deep = depthOf(a), left = all ? 999 : deep + (a.has["High Tide"] && G.turn && G.turn.u === a && G.turn.pressHits ? 1 : 0);
-    var hit = {}, caught = [], from = t, n = 0;
+    var deep = depthOf(a), left = all ? 999 : deep + (a.has["High Tide"] && !o.fell && !o.stumble && G.turn && G.turn.u === a && G.turn.pressHits ? 1 : 0);
+    // Tsunami's keystone: each foe twice and the one Struck once, never twice in a row
+    var hit = {}, caught = [], from = t, n = 0, twice = !all && a.has.Tsunami, big = gtag(a, "bigWave") && gcond("bigger", a, t, {}) ? 1 : 0;
+    if (a.has["Ripples Spread"] && !o.fell && !o.stumble && !alive(t)) { left++; log("pc", nm(t) + " is down, and the wave carries one more (Ripples Spread)."); }
     function next() {
-      var list = enemies(a).filter(function (f) { return alive(f) && band(f, all ? a : from) <= far && (f.kind === "mob" || f !== t && !hit[f.id]); });
-      var mobs = list.filter(function (f) { return f.kind === "mob"; }), rest = list.filter(function (f) { return f.kind !== "mob"; }).sort(function (x, y) { return x.HP - y.HP; });
+      var list = enemies(a).filter(function (f) { return alive(f) && band(f, all ? a : from) <= far && (f.kind === "mob" || (twice ? f !== from && (hit[f.id] || 0) < (f === t && !o.fell ? 1 : 2) : f !== t && !hit[f.id])); });
+      if (o.fell && !n) return t;
+      var mobs = list.filter(function (f) { return f.kind === "mob"; }), rest = list.filter(function (f) { return f.kind !== "mob"; }).sort(function (x, y) { return (hit[x.id] || 0) - (hit[y.id] || 0) || (x === t) - (y === t) || x.HP - y.HP; });
       // through the mobs first and the toughest foe last: that's when it's at its biggest
-      return mobs.length && (!rest.length || rest.length < left) ? mobs[0] : rest[0];
+      return mobs.length && (!rest.length || rest.length * (twice ? 2 : 1) < left) ? mobs[0] : rest[0];
     }
     function crash(f, dmg) { if (f.kind === "mob") damage(f, 1, a, { oneBody: true }); else damage(f, dmg, a, { math: ["The wave: " + a.name + " → " + f.name, "Armor included, at least 1", "= " + dmg + " damage"] }); }
     for (var f = left > 0 && next(); f; f = left > 0 && next()) {
-      if (!n) log("pc", "The wave: " + nm(t) + " goes flying (" + (all ? "Tsunami" : "Depth " + deep) + ").");
+      if (!n) log("pc", (o.fell ? "The wave goes from there (" : o.stumble ? nm(a) + " misses, stumbles past " + nm(t) + " and takes somebody else along (Swinging Wide, " : "The wave: " + nm(t) + " goes flying (") + (all ? "Tsunami" : "Depth " + deep) + ").");
       n++; left--;
-      var dmg = Math.max(1, n + 1 + (a.has.Tsunami ? 1 : 0) - armorOf(f));
-      hit[f.id] = 1; caught.push({ f: f, dmg: dmg });
+      var dmg = Math.max(1, n + 1 + big - armorOf(f));
+      hit[f.id] = (hit[f.id] || 0) + 1; caught.push({ f: f, dmg: dmg });
       crash(f, dmg);
       from = f;
       if (G.over) return;
+      if (a.has["Ripples Spread"] && !alive(f)) { left++; log("pc", nm(f) + " is down, and the wave carries one more (Ripples Spread)."); }
     }
     if (n) moment(a.name + "'s wave caught " + n + (n > 1 ? " more bodies." : " more body."));
     var last = caught[caught.length - 1];
@@ -7709,29 +7737,35 @@
       again.reverse().forEach(function (c) { if (alive(c.f)) crash(c.f, c.dmg); });
     }
     await settleScars();
-    if (G.over || !alive(a)) return;
-    await waveCarry(a, t, caught.map(function (c) { return c.f; }).filter(function (x, i, l) { return l.indexOf(x) === i; }));
+    if (G.over || !alive(a) || o.fell) return;
+    await waveCarry(a, o.stumble ? null : t, caught.map(function (c) { return c.f; }).filter(function (x, i, l) { return l.indexOf(x) === i; }));
     await settleScars();
   }
   // Driving Force pushes everyone it touched, and Undertow drags those it caught
   async function waveCarry(a, t, caught) {
-    var out = a.has["Driving Force"] ? caught.concat(caught.indexOf(t) < 0 ? [t] : []).filter(function (f) { return alive(f) && !gpushImmune(f, a); }) : [];
+    var out = a.has["Driving Force"] ? caught.concat(t && caught.indexOf(t) < 0 ? [t] : []).filter(function (f) { return alive(f) && !gpushImmune(f, a); }) : [];
     var back = a.has.Undertow ? caught.filter(function (f) { return alive(f) && band(f, a) > 0 && !gpushImmune(f, a); }) : [];
     if (!out.length && !back.length) return;
-    var go;
-    if (a.ctrl === "me" && asks()) go = await askModal(a, "After the wave", "Where does it leave them?", (out.length ? [{ label: "Push them back a band", text: out.map(function (f) { return f.name; }).join(", ") + " (Driving Force)", v: "out" }] : []).concat(back.length ? [{ label: "Pull them in a band", text: back.map(function (f) { return f.name; }).join(", ") + " (Undertow)", v: "back" }] : [], [{ label: "Leave them where they lie", v: null }]));
-    // the computer wants its crowd close: it only pushes over an edge or into someone
-    else go = out.some(function (f) {
-      var c = awayCell(f, a, true); if (!c) return false;
-      return a.has["Cliff Edge"] && falls(feat(c.c, c.r, "hazard", f)) || a.has["Crushing Return"] && enemies(a).some(function (x) { return x !== f && out.indexOf(x) < 0 && x.pos === c.c; });
+    var go, far = a.has["Wave Off the Mountain"] ? Math.max(1, halfDepth(a)) : 1, bands = far + gsum(a, "pushMore", null, t, {}).n, wet = depthOf(a) >= 3;
+    if (a.ctrl === "me" && asks()) go = await askModal(a, "After the wave", "Where does it leave them?", (out.length ? [{ label: "Push them back " + (bands > 1 ? bands + " bands" : "a band"), text: out.map(function (f) { return f.name; }).join(", ") + " (Driving Force)", v: "out" }] : []).concat(back.length ? [{ label: "Pull them in a band", text: back.map(function (f) { return f.name; }).join(", ") + " (Undertow)", v: "back" }] : [], [{ label: "Leave them where they lie", v: null }]));
+    // the computer wants its crowd close: it only pushes over an edge, or into something or someone
+    else go = a.has["Cliff Edge"] && out.some(function (f) {
+      var from = f.pos, row = f.row, hits = false;
+      for (var i = 0; i < bands && !hits; i++) {
+        var c = awayCell(f, a, true); if (!c || solidAt(c.c)) { hits = true; break; }
+        hits = !!feat(c.c, c.r, "hazard", f) || enemies(a).some(function (x) { return x !== f && out.indexOf(x) < 0 && x.pos === c.c && alt(x) === alt(f); });
+        f.pos = c.c; f.row = c.r;
+      }
+      f.pos = from; f.row = row;
+      return hits;
     }) ? "out" : back.length ? "back" : null;
     if (go === "out") {
-      a.inWave = true;
-      out.forEach(function (f) { if (alive(f)) moveAway(f, a, 1, true, true); });
-      a.inWave = false;
+      a.inWave = out.map(function (f) { return f.id; });
+      out.forEach(function (f) { if (alive(f)) moveAway(f, a, far, true, true); });
+      a.inWave = null;
     } else if (go === "back") back.forEach(function (f) {
       var p0 = f.pos; pullToward(f, a);
-      if (f.pos !== p0 && alive(f) && a.has.Riptide) { setStatus(f, "Prone", 1, a); if (S(f, "Prone")) log("pc", nm(f) + " goes under: Prone (Riptide)."); }
+      if (f.pos !== p0 && alive(f) && wet && a.has.Riptide) { setStatus(f, "Prone", 1, a); if (S(f, "Prone")) log("pc", nm(f) + " goes under: Prone (Riptide)."); }
     });
   }
   // the computer drinks deep in a crowd, and stops while its aim is good against one or two
@@ -7739,8 +7773,7 @@
     if (!lowForm(u)) return;
     var up = enemies(u), crowd = up.length > 2 || up.some(function (f) { return f.kind === "mob"; });
     if (crowd || (u.drunk || 0) < (u.has["Old Friend, the Jug"] ? 2 : 1)) await aiDo(u, "Drink", t);
-    var give = givers(u).length, need = Math.max(1, guardOf(t, u));
-    if (give && (give > 1 || u.F < need && u.F + give >= need)) await aiDo(u, "Begging Bowl", t);
+    if (foesAtClose(u).length > 1 || G.round > 1 && foesAtClose(u).length) await aiDo(u, "Begging Bowl", t);
   }
 
   // Howl of the Cursed (Cursed Flesh). u.beast: changed, until they've eaten after the fight;
@@ -8992,7 +9025,6 @@
     if (eyeForm(u)) eyeRecords(u);
     if (gtag(u, "mercy")) u.holdBack = true;
     if (prideForm(u) && !again && (h.wealth || 0) >= 2) { u.contempt = 1; log("pc", nm(u) + " arrives in fine silk, with good wine already inside: 1 Contempt."); }
-    if (u.has["Mendicant's Vow"] && !burdenOf(u)) { u.guard += 1; u.vowOn = true; }
   }
   // a tree with a Form of its own: a companion art has none, and works beside any
   function styleSrc(src) { return Object.keys(AFX).some(function (n) { return AFX[n].t === "F" && AFX[n].src === src; }); }
@@ -9057,7 +9089,7 @@
     u.waits = u.waits || {};
     if (!sameTree) u.waits[(afx(now) || {}).src || now] = { drawN: u.drawN, clanFirst: u.clanFirst };
     if (u.formOff) { u.form = u.formOff; u.formOff = null; }
-    if (u.vowOn) { u.guard -= 1; u.vowOn = false; }
+    if (u.vowOn) { u.guard -= 1; u.vowOn = false; } // a fight saved while Mendicant's Vow was a flat +1
     var keep = {};
     ["gonce", "miles", "drift", "contempt", "lessons", "mount", "speed", "noKit", "oath", "post", "holdBack"].forEach(function (k) { keep[k] = u[k]; });
     if (u.seals) u.sealsKept = u.seals;
@@ -9141,6 +9173,7 @@
       case "-T": return -T;
       case "T-2": return T - 2;
       case "hT": return Math.ceil(T / 2);
+      case "hD": return halfDepth(u);
       case "E": return u.edge;
       case "H": return u.halo || 0;
       case "W": return u.will || 0;
@@ -9191,6 +9224,7 @@
       case "mob": return !!t && t.kind === "mob";
       case "isPress": return ctx.kind === "press";
       case "depth": return lowForm(u) && depthOf(u) >= +arg;
+      case "poor": return !burdenOf(u);
       case "headMove": return headMove(u, t, ctx);
       case "tUnbutted": return !!t && ctx.label === "Headbutt" && unbutted(u, t);
       case "lit": return !!u.lit;
@@ -11578,13 +11612,13 @@
         if (dk && !zonesIn(u, dk.n).some(function (z) { return z !== u.pos && darkAt(u, z); })) return "no Concealment within " + bandName(dk.n);
       }
       var give = fx.filter(function (x) { return x.x === "give" && x.who === "ally"; })[0];
+      if (!lowForm(u) && fx.some(function (x) { return x.what === "beg"; })) return "only in Rising Tide";
       if (give && give.what !== "skin" && !sideOf(u.side).some(function (a) { return !a.crew && band(a, u) <= give.r && (give.me || a !== u); })) return "no ally in reach";
       if (SONGS[name] && !sideOf(u.side).some(function (a) { return !a.crew && a !== u && alive(a) && band(a, u) <= fx[0].r && !a.roundFlags["song:" + name]; })) return "no ally in reach who hasn't heard it this round";
       return "";
     }
     var reach = gReach(u, at);
     var slot = at.kind === "press" ? pressSlot() : strikeSlot();
-    if (at.water && !sceneWater()) return "there's no water here";
     if (at.lit && !u.lit) return "the fire isn't lit";
     var why = first(foeTarget(t), slot, at.anyDir && t && S(t, "Immobile") ? "it's Immobile, and can't be pushed" : "", t && band(u, t) > reach && !(at.kind === "strike" && farCost(u, t)) ? "out of reach" : "", gNeedWhy(u, t, at), at.tp !== undefined ? canMove(u, true) : "", at.sprintIn ? lungeWhy(u, t) : "", at.chargeIn ? chargeWhy(u, t) : "");
     if (why) return why;
@@ -11595,11 +11629,6 @@
     if (at.kind === "strike") return wagerOk(u, t, !!at.ignGuard, undefined, guardLess(u, name, at), cost);
     if (at.kind === "gambit" && t && t.kind === "mob" && (at.st || []).indexOf("Exposed") >= 0 && at.st.length === 1) return "a mob can't be Exposed";
     return "";
-  }
-  // a pool, a cistern, a canal, rain
-  function sceneWater() {
-    var wet = /water|river|canal|pool|cistern|rain|fountain|well\b|bath|sea\b|barge|dock|flood/i;
-    return G.enc.map.bg === "water" || ZS().some(function (z) { return wet.test(z.name) || (z.feats || []).some(function (f) { return wet.test(f.name || ""); }); });
   }
   function pressAlliesAny(u) { return allies(u).some(function (a) { return !a.crew; }); }
   function gKind(s) {

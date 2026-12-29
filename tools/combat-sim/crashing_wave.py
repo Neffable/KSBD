@@ -269,7 +269,7 @@ class Fight(table.Fight):
             if thing == 'wall':
                 if self.new() and self.n('Cliff Edge') and me.k['crash']:
                     STAT['walls'] += 1
-                    self.damage(f, me.T + 2 if self.n("Kin Kiran's Fall") else self.crash(), me)
+                    self.damage(f, me.T + 2 + (me.Edge if self.n('Crushing Return') else 0) if self.n("Kin Kiran's Fall") else self.crash(), me)
                 if not table.FIELD[0] <= p <= table.FIELD[1]:
                     return
                 f.pos = p

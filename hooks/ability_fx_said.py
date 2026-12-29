@@ -1131,13 +1131,19 @@ SAID = {
     # ---- Invincible Heavy Crashing Wave (the wave, Depth and Drink are written out in play.js)
     "Your Strikes reach Short, and the wave can start there": [P("reach", n=1, on="strike")],
     "Once a fight, a Strike whose wave doesn't stop at your Depth: it catches every foe within Medium of you, and every body of every mob there": [strike()],
-    "Once a fight, hold out your bowl: each ally within Short who has Flame gives you 1": [me("beg")],
+    "Once a fight, hold out your bowl and take whatever they give you": [me("beg")],
+    "Until the start of your next turn, each foe's Strike that hits you adds 1 to your Depth, past its limit": NOTE,
+    "It lasts until the end of that turn": NOTE,
+    "While you have no Burden, add half your Depth to your Guard": [P("guard", n="hD", **iff("poor"))],
     "Improvised weapons are Medium in your hands, with no curse: a bench, a door, a cartwheel, somebody's uncle": NOTE,
     "Foes pushed off Extreme or into a drop are out of the fight": [tag("cliff")],
-    "Your pushes move foes of any size, and a foe you push into another foe makes both take damage equal to your Tier":
-        [tag("pushScale"), P("pushCrash", n="T")],
-    "Needs water in the scene (a pool, a cistern, rain)": [A(water=1)],
-    "A lash of it grabs a foe at Short: pull it to Close and it's Immobile": [A(kind="gambit", reach=1, pullIn=1, st=["Immobile"])],
+    "A foe you push into a wall or another foe stops there and takes damage equal to half your Tier (rounded up), and so does whoever it hits": [P("pushCrash", n="hT", stop=1)],
+    "Foes thrown by the same wave don't hit each other": NOTE,
+    "When you push a foe into a wall or another foe, add your damage bonus to the damage": [P("pushCrash", n="E", stop=1)],
+    "Your pushes move foes of any size": [tag("pushScale")],
+    "When you Strike a foe bigger than a person, every body its wave catches takes 1 more damage": [tag("bigWave")],
+    "Lash out with whatever's there: a wet coat, a rope, a tablecloth, somebody's belt": NOTE,
+    "It grabs a foe at Short: pull it to Close and it's Immobile": [A(kind="gambit", reach=1, pullIn=1, st=["Immobile"])],
 }
 
 # ------------------------------------------------------------ talents and masteries

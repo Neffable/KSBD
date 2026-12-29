@@ -289,7 +289,7 @@ ATK_OK = {"weight", "fist", "flat", "halo6", "take", "kind", "tp", "n", "close",
           "loseInt", "fear", "haloDrain", "term", "knot", "spread", "hexIn", "hexTill", "mainDmg", "alsoMax", "alsoFull", "alsoPlus", "stay", "stayDrop", "also",
           "hitFlame", "dry2", "disarm", "allyVig", "dmgWill", "goBack", "sunderAll",
           # styles
-          "asTier1", "asDrawn", "hitMove", "proneDmg", "knives", "crashHaz", "unleash", "like", "drink", "sip", "deep", "water", "lit", "pullIn",
+          "asTier1", "asDrawn", "hitMove", "proneDmg", "knives", "crashHaz", "unleash", "like", "drink", "sip", "deep", "lit", "pullIn",
           "sleep", "eachFoe", "stopHeart", "noHeal", "vert", "vertClear", "ram",
           "sprintIn", "farBoon",  # Lunge
           "chargeIn", "bleed",  # Bloody Charge
@@ -302,7 +302,7 @@ ATK_OK = {"weight", "fist", "flat", "halo6", "take", "kind", "tp", "n", "close",
 FOE_OK = {"x", "r", "st", "push", "pull", "hatred", "hateGuard", "dmg", "need", "hazDmg", "noInt", "at", "rng", "pierce", "curse", "hazx2", "opt",
           "turns", "drain", "if", "pre", "law", "learn", "contest", "brk", "term", "out", "sunder", "dust", "cow", "unbind",
           "unhide", "turncoat", "puppet", "noHit", "clearDebt", "path", "perFoe"}
-COND_OK = {"declared", "tMocked", "bloodied", "tBloodied", "higher", "lower", "mob", "noArmor", "still", "moved2", "concealed",
+COND_OK = {"declared", "poor", "tMocked", "bloodied", "tBloodied", "higher", "lower", "mob", "noArmor", "still", "moved2", "concealed",
            "unarmoured", "allyClose", "close", "far", "farDef", "pressHit", "lowFlame", "notActed", "tAllyClose", "tGuilty",
            "tSt", "first", "firstRound", "devil", "tHatesMe", "light", "round<=3", "tag", "area", "aHatred", "aPet",
            "aExposedByMe", "tExposedByMe", "aClose", "allyBloodied", "crowd", "noStrike", "form", "angel", "living", "near", "noStrikeNow",
@@ -952,6 +952,7 @@ PASSIVES = [
     (r"(?:Once a round, )?[Ww]hen a foe misses you, clear one status from yourself", lambda m: P("trig", on="missed", what="clear", n=1, once="round", **iff("hasBad"))),
     (r"The first foe whose Strike hits you each fight takes damage equal to half your Tier \(rounded up\)", lambda m: P("trig", on="hit", what="hurtSrc", n="hT", once="fight")),
     (r"While you're bloodied, attacks deal 1 less damage to you", lambda m: P("dr", n=1, **iff("bloodied"))),
+    (r"While you're bloodied, attacks deal less damage to you, equal to half your Depth", lambda m: P("dr", n="hD", **iff("bloodied"))),
     (r"A clash of wills that would be a stand-off is a win for you", lambda m: tag("tieWins")),
     (r"\+(\d) to clashes of wills against anyone with more Flame than you", lambda m: P("clash", n=int(m.group(1)), **iff("moreFlame"))),
     (r"You ignore hazards and push effects", lambda m: [P("immune", st=["push"]), P("nohaz", n=1)]),
@@ -992,7 +993,7 @@ PASSIVES = [
     (r"Features you remove with Break the Ground become hazards", lambda m: P("breakHaz", n=1)),
     (r"Your Areas destroy features and leave hazards", lambda m: [P("breakFeat", on="strike", types=["cover", "high"], **{"if": ["area"]}), P("breakHaz", n=1)]),
     (r"A Strike that pushes a foe into a hazard deals \+Tier damage", lambda m: P("hazPush", n="T")),
-    (r"Pushing a foe into a hazard deals your Tier \+ 2 damage(?: instead of 2)?", lambda m: P("hazPushSet", n="T+2")),
+    (r"Pushing a foe into a hazard(?: or a wall)? deals your Tier \+ 2 damage(?: instead of 2)?", lambda m: P("hazPushSet", n="T+2")),
     (r"When you push a foe into a band that holds another foe, both take damage equal to your damage bonus", lambda m: P("pushCrash", n="E")),
     # marks
     (r"You always know where it is", lambda m: P("stat", n=0)),
@@ -1297,7 +1298,6 @@ LINKS = [
     # Invincible Heavy Crashing Wave (most of it is written out in play.js: see CODED)
     (r"Pushes move one extra band", P("pushMore", n=1)),
     (r"Your pushes ignore Scale", tag("pushScale")),
-    (r"Both foes are also knocked Prone", prider("Crushing Return", on="pushCrash", set={"st": ["Prone"]})),
 ]
 
 # Abilities play.js has written out by hand and looks up by name (u.has): full
@@ -1326,8 +1326,8 @@ CODED = {
     "Beneath My Feet", "Fine Silk", "The Sleeve Falls Back", "They All Saw That", "Wipe Your Hands", "Not Worthy After All", "Both Hands",
     "Out of Nowhere", "Nobody Gets Up",
     # Invincible Heavy Crashing Wave
-    "Rising Tide", "High Tide", "Undertow", "Breaking Wave", "Heavy Crash", "One Hundred Thirty", "Riptide", "Second Wave", "Shout That Moves the Sea",
-    "Mendicant's Vow", "Old Friend, the Jug", "Nothing to Cling To", "Swinging Wide", "Pass the Jug", "Nowhere Left to Fall", "The First Step to Royalty",
+    "Rising Tide", "High Tide", "Undertow", "Breaking Wave", "Heavy Crash", "One Hundred Thirty", "Riptide", "Second Wave", "Ripples Spread", "Shout That Moves the Sea",
+    "Old Friend, the Jug", "Crowd at the Gate", "Nothing to Cling To", "Swinging Wide", "Pass the Jug", "Nowhere Left to Fall", "The First Step to Royalty",
     "Driving Force", "By the Ankle", "Wave Off the Mountain",
     # Pattram Sword Hand
     "Train Until You Vomit", "Vomit Again", "Three Monks",
