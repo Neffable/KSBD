@@ -727,7 +727,7 @@
   var CLANS = ["Lizard", "Panther", "Bat", "Moth", "Spider", "Viper", "Toad", "Centipede", "Wolf", "Stone Beetle", "Scorpion", "Wasp", "Fox"];
   // characters and fights saved before a Signature was renamed
   function sigNamed(n) { return { "Bladeless Cut": "Final Slash", "The Empty One Watches": "Nowhere Left", "Heaven-Reaching Blow": "Paid in Blood" }[n] || n || ""; }
-  function abNamed(n) { return { Hamstring: "Bring It Down", "Deep Mark": "Pack Tactics", "Iron Hide": "Rolling Thunder", "Belligerent Oath": "Open Wound", "Oath of Service": "Sworn Ground", "Turf": "You'll Pay for That", "Protection Money": "Hands Off My Crew", "Perhaps You Were Worthy": "Not Worthy After All", "Flicker Again": "Flicker Kick" }[n] || n; } // renamed in December 2026
+  function abNamed(n) { return { Hamstring: "Bring It Down", "Deep Mark": "Pack Tactics", "Iron Hide": "Rolling Thunder", "Belligerent Oath": "Open Wound", "Oath of Service": "Sworn Ground", "Turf": "You'll Pay for That", "Protection Money": "Hands Off My Crew", "Perhaps You Were Worthy": "Not Worthy After All", "Flicker Again": "Flicker Kick", "Snow Veil": "Lost in the Snow", "Snow Underfoot": "Lost in the Snow", "Snow Leaves No Track": "Lost in the Snow", "Drift Away": "Drift Aside" }[n] || n; } // renamed in December 2026
   // Until December 2026 the damage bonus was a stat called Edge. A character saved before that has the old
   // words in its abilities' text, which has to match the rules for its talents to work (texts[n].indexOf in registerGen).
   function plainDamage(s) {
@@ -886,7 +886,8 @@
     "Every Palm Lands": ["When every palm of a flurry hits, gain 1 Flame", "When every palm of a flurry hits, the last one deals 1 more damage", "When every palm of a flurry hits, throw one more"],
     "Laugh at Them": ["You gain the Flame the foe loses", "Once a round, that foe also takes a curse on its next attack", "Your Strikes against a foe you've mocked also get +1 boon"],
     "Fire in the Belly": ["If you're burning empty at the start of your turn, gain 1 Flame", "While you're burning empty, your Strikes deal +2 damage", "Empty Belly's extra damage is your Tier, not 2"],
-    "Drift Away": ["Drift Aside also gives you 1 Flame", "Drift Aside costs 2 Flame"],
+    "Hailstone": ["Descend also lowers the target's Guard by 1 more", "Descend is made at the target's Guard − 2"],
+    "Above the Fight": ["The first attack each round of each ally at Close to you also counts as made from high ground", "When you crash on a foe who is really below you, because you're in the air or on high ground, the crash deals extra damage equal to half your Tier (rounded up)"],
     "Wild with Joy": ["when a foe you've judged falls to your arrow, you and every ally gain 2 Flame", "when a foe you've judged falls to your arrow, you and every ally get +1 boon on your next attack"],
     "I Already Knew": ["Once a fight, when the eye would hurt you, gain that much Flame instead", "Once a fight, when the eye would hurt you, it doesn't"],
     "Set It Right": ["Set the Bone also gives the ally 1 Flame", "Set the Bone also gives the ally vigor equal to your Tier"],
@@ -2387,7 +2388,7 @@
       if (prays(t, "foe")) { c++; why.push("Paradox Prayer"); if (!o.preview) prayed(t, "foe"); }
       if (a.has && a.has.Student && attackedLately(a, t)) { b++; why.push("Student"); }
     }
-    var over = alt(a) > alt(t) || a.diving === t.id;
+    var over = alt(a) > alt(t) || a.diving === t.id || !!o.fromSky; // Descend
     if ((over || alt(a) === alt(t) && !featU(t, "high") && (featU(a, "high") || a.gp && gflag(a, "high", t, gctx(a, t, kind, o))))) { b++; why.push("high ground"); }
     if (a.diving && !o.preview) a.diving = null;
     if (a.gp && a.gp.length) { var gb = gsum(a, "boon", kind, t, gctx(a, t, kind, o)); if (gb.n) { b += gb.n; why.push(gb.why.join(", ")); } }
@@ -3878,6 +3879,10 @@
   // how: "lo" or "hi" for the least or the most its dice can do. Once they're rolled (o.blow) it's what they show
   function gEstDmg(a, t, w, o, r, how) {
     o = o || {};
+    if (o.fromSky && !a.fall && !o.sky) { // Descend, looked at before the leap: with the Drift the leap will give
+      var held = a.drift || 0, near = band(a, t); a.drift = Math.min(driftCap(a), held + 2 + near);
+      var sky = gEstDmg(a, t, w, Object.assign({}, o, { sky: true }), r, how); a.drift = held; return sky;
+    }
     var n = o.blow ? o.blow.n : flameEst(blowFlame(w, o), how);
     n += a.edge + (o.edge || 0) + (o.dmg || 0) + (o.will || 0) + nextDmg(a);
     n += lawDmg(a, t) + fedByWounds(a) + payOn(a, t) + corona(a);
@@ -4419,6 +4424,7 @@
     // Edge Sense, mastered: an edged weapon may simply not touch you
     var dg = t.gp && t.gp.length && gmatch(t, "dodge", null, a, {})[0];
     if (dg) { var dd = d(6); diceOne(t, dd, dg.src); onceUse(t, dg); var dn = dg.decl && o.declared ? dg.decl : dg.n; log("roll", nm(t) + " rolls a d6 for " + esc(dg.src) + ": " + dd + (dd >= dn ? ", <b>it never touches them</b>." : ".")); if (dd >= dn) { hx.miss = true; return hx; } }
+    if (await cantHitSnow(a, t, kind, o, r, w)) { hx.miss = true; return hx; }
     if (G.turn) G.turn.lastW = w || 0;
     if (!sideOf(t.side).some(function (p) { return p.gints && p.gints.length; })) return hx;
     var est = kind === "strike" ? gEstDmg(a, t, w, o, r) : 0;
@@ -5034,7 +5040,7 @@
     if (!a.gp || !gtag(a, "drift")) { r = await strikeNow(a, t, w, o); a.stepped = false; return r; }
     if (!await driftFall(a, t, w, o)) return { hit: false };
     r = await strikeNow(a, t, w, o); a.stepped = false;
-    driftLand(a, t, o);
+    await driftLand(a, t, o);
     return r;
   }
   async function strikeNow(a, t, w, o) {
@@ -5837,7 +5843,7 @@
     } else setCell(u, np.c, np.r);
     if (circleForm(u) && u.form !== "Lam Tavern Stance" && leaving.some(function (f) { return alive(f) && band(f, u) > 0; })) loseStill(u, "steps away");
     if (along) { setCell(along, np.c, np.r); log("pc", nm(along) + " rides along with " + nm(u) + " (Room for One More)."); }
-    if (tc && u.gp) { roadMile(u, tc, from0.c, np.c, teleport); rideBand(u, tc, from0.c, np.c, teleport); if (!teleport && (up || from0.c !== np.c)) driftBands(u, 1); }
+    if (tc && u.gp) { roadMile(u, tc, from0.c, np.c, teleport); rideBand(u, tc, from0.c, np.c, teleport); if ((!teleport || gtag(u, "foldWind")) && (up || from0.c !== np.c)) driftBands(u, 1); }
     if (tc) {
       tc.drop = high0 && !featU(u, "high"); // Weightless Drop
       // Fold the Wind: two bands in one move is a teleport
@@ -5974,7 +5980,7 @@
     G.units.forEach(function (x) { if (x.noIntNow === u.id) x.noIntNow = null; });
     if (u.readOn && G.turn && G.turn.u === u && !G.turn.bonus) readEnd(u);
     if (G.turn && G.turn.u === u) BAG.goldEnd(G.turn);
-    if (G.turn && G.turn.u === u && !G.turn.bonus) u.since = [];
+    if (G.turn && G.turn.u === u && !G.turn.bonus) { u.since = []; u.missedBy = null; }
     if (u.roundFlags) delete u.roundFlags.aim;
     u.stepped = false;
     if (G.turn && G.turn.u === u && !G.turn.bonus) u.taughtOld = null;
@@ -6683,13 +6689,15 @@
     if (u.drift > was) log("pc", nm(u) + " gathers Drift (" + u.drift + " of " + driftCap(u) + ")" + (why ? " (" + esc(why) + ")" : "") + ".");
     return u.drift - was;
   }
-  // bands moved on your own turn: 1 each, up to 2 a turn
+  // bands moved on your own turn: 1 each, up to 2 a turn (3 on the first, with Fingertip Push)
   function driftBands(u, n) {
     var tc = G.turn && G.turn.u === u ? G.turn : null;
     if (!tc || !isLight(u)) return;
-    n = Math.min(n, 2 - (tc.drifted || 0)); if (n <= 0) return;
+    n = Math.min(n, (!u.opened && gtag(u, "farStart") ? 3 : 2) - (tc.drifted || 0)); if (n <= 0) return;
     tc.drifted = (tc.drifted || 0) + n; addDrift(u, n);
   }
+  // Fold the Wind: a teleport gives Drift as moving does
+  function driftBlink(u, from) { if (gtag(u, "foldWind")) driftBands(u, dist(from, u.pos)); }
   // the zones a blow can carry them to: next door, or two away with You Can't Hit Snow
   function driftZones(t) {
     var far = t.has && t.has["You Can't Hit Snow"] ? 2 : 1;
@@ -6698,10 +6706,14 @@
   // an attack has missed them: the wind of it is Drift, and once a round it carries them
   async function driftMiss(t, a, kind, w) {
     if (alive(t) && a.side !== t.side) await mothDrift(t, a);
+    if (a.side !== t.side && t.gp && gtag(t, "drift") && !(G.turn && G.turn.u === t)) (t.missedBy = t.missedBy || {})[a.id] = 1; // Tired of Chasing
     if (!isLight(t) || !alive(t) || a.side === t.side) return;
-    if (a.F > 0 && t.roundFlags && !t.roundFlags.chased && gtag(t, "chased")) { t.roundFlags.chased = 1; a.F -= 1; log("pc", nm(a) + " is tired of chasing: it loses 1 more Flame (Tired of Chasing)."); }
+    var spent = t.snowSpent; t.snowSpent = false; // You Can't Hit Snow paid for this miss
     if (S(t, "Prone") || S(t, "Immobile") || t.heldBy) return;
-    addDrift(t, kind === "strike" && w >= 5 && gtag(t, "harder") ? 2 : 1, "the wind of the blow");
+    if (!spent) {
+      addDrift(t, kind === "strike" && w >= 5 && gtag(t, "harder") ? 2 : 1, "the wind of the blow");
+      if (t.roundFlags && !t.roundFlags.laughing && gtag(t, "laughing") && S(a, "Hatred") && a.hated === t.id && addDrift(t, 1, "Laughing All the Way")) t.roundFlags.laughing = 1;
+    }
     if (!t.roundFlags || t.roundFlags.carried || G.over) return;
     var zs = driftZones(t), to = null, close = band(a, t) === 0, dance = close && alive(a) && gtag(t, "dance") && !S(a, "Immobile") && !ffx(a).steady && !ffx(a).rooted && !gpushImmune(a, t);
     if (t.ctrl === "me" && asks()) {
@@ -6729,15 +6741,41 @@
     var hz2 = feat(to, 0, "hazard", a), go = t.ctrl === "me" && asks() ? await askModal(t, "Lead Them a Dance", "Does " + nm(a) + " stumble after " + nm(t) + " to " + esc(ZS()[to].name) + (hz2 ? " and into the " + esc(hz2.name.toLowerCase()) : "") + "?", [{ label: "Lead it on", v: true }, { label: "Leave it behind", v: null }]) : !!hz2;
     if (go) { log("pc", nm(a) + " stumbles after " + nm(t) + " (Lead Them a Dance)."); moveAway(a, t, 1, true, true, { c: to, r: 0 }); }
   }
+  // You Can't Hit Snow: once a round, 2 Drift turn a hit into a miss. The computer spends it on a Strike worth stopping
+  async function cantHitSnow(a, t, kind, o, r, w) {
+    if (!isLight(t) || (t.drift || 0) < 2 || a.side === t.side || !knowsActive(t, "You Can't Hit Snow") || !t.roundFlags || t.roundFlags.onlySnow) return false;
+    var est = kind === "strike" ? gEstDmg(a, t, w, o, r) : 0, go;
+    if (t.ctrl === "me" && asks()) go = await askModal(t, "You Can't Hit Snow", nm(a) + " hits " + nm(t) + (kind === "strike" ? ": about <b>" + est + "</b> damage" : " with a " + (kind === "press" ? "Press" : "gambit")) + ". Spend 2 of " + t.drift + " Drift to make it miss?", [
+      { label: "Spend 2 Drift", text: "It misses. That miss gives you no Drift, but it can still carry you", v: true }, { label: "Keep the Drift", v: false }]);
+    else go = est >= Math.min(6, gLeft(t));
+    if (!go) return false;
+    t.roundFlags.onlySnow = 1; t.drift -= 2; t.snowSpent = true;
+    log("pc", "There's nothing there but snow: " + nm(t) + " spends 2 Drift and it misses (You Can't Hit Snow).");
+    return true;
+  }
+  // Descend: a band to the foe if it isn't at Close, whoever is in the way, and 2 Drift
+  function leapWhy(u, t) {
+    if (!t || band(u, t) === 0) return "";
+    return canMove(u, false, true) || (u.ctrl === "ai" && feat(t.pos, 0, "hazard", u) ? "there's a hazard there" : "");
+  }
+  async function leapIn(u, t, name) {
+    log("pc", nm(u) + " leaps, and hangs in the air over " + nm(t) + " (" + esc(name) + ").");
+    if (band(u, t) > 0) await stepUnit(u, toward(u, t), "slip", true);
+    if (!alive(u) || !alive(t) || band(u, t) > 0) { if (alive(u) && alive(t)) log("info", nm(u) + " doesn't get to " + nm(t) + ", so there's no Strike."); return false; }
+    addDrift(u, 2, name);
+    return true;
+  }
   // the damage a Strike would do made light, or as a crash
   function driftSays(a, t, w, o, crash, text) {
     var was = a.fallOn; a.fallOn = crash;
     var n = text ? gEstSays(a, t, w, o) : gEstDmg(a, t, w, o); a.fallOn = was; return n;
   }
+  // really above a foe, not just counting as it (Above the Fight): in the air, on high ground, or coming down from a leap
+  function isOver(a, t, o) { return !!(o && o.fromSky) || alt(a) > alt(t) || alt(a) === alt(t) && !!featU(a, "high") && !featU(t, "high"); }
   // before a Strike is rolled: does it take their weight back? False if the player thinks better of the Strike
   async function driftFall(a, t, w, o) {
     a.fall = null;
-    if (o.noPay && o.area && a.fell) { a.fall = { n: a.fell.n, crash: true, rest: true }; return true; } // the rest of an area
+    if (o.noPay && o.area && a.fell) { a.fall = { n: a.fell.n, crash: true, rest: true, over: isOver(a, t, o) }; return true; } // the rest of an area
     a.fell = null;
     if (!isLight(a)) return true; // already solid: an ordinary Strike
     var n = a.drift || 0, go = !!(o.crash || a.fallOn);
@@ -6748,16 +6786,16 @@
       else { var left = gLeft(t); go = n >= 3 || driftSays(a, t, w, o, false) < left && driftSays(a, t, w, o, true) >= left; }
     }
     a.fallOn = false;
-    a.fall = { n: go ? n : 0, crash: !!go };
+    a.fall = { n: go ? n : 0, crash: !!go, over: isOver(a, t, o) };
     if (go) { a.solid = true; a.drift = 0; a.fell = a.fall; log("pc", nm(a) + " takes their weight back and comes down" + (driftDmg(n) ? ": " + n + " Drift, +" + driftDmg(n) + " damage" : "") + "."); }
     return true;
   }
-  function driftLand(a, t, o) {
+  async function driftLand(a, t, o) {
     var f = a.fall; a.fall = null;
     if (!f || f.rest || !alive(a)) return;
     if (!f.crash) { if (f.hit && gtag(a, "lightHit")) addDrift(a, 1, "Weightless Blade"); return; }
     if (!f.hit) { var k = gtag(a, "settle") ? Math.floor(f.n / 2) : 0; if (k) { a.drift = k; log("pc", nm(a) + " keeps " + k + " Drift (Snow Settles)."); } return; }
-    if (f.n >= 3 && alive(t) && gtag(a, "intoGround")) { setStatus(t, "Prone", 1, a); if (S(t, "Prone")) log("pc", nm(t) + " is driven into the ground: Prone (Into the Ground)."); }
+    if (f.n >= 3 && alive(t) && gtag(a, "intoGround")) { log("pc", "The weight of it drives " + nm(t) + " back (Into the Ground)."); await pushAway(t, a); }
     var ag = gtagRec(a, "lightAgain");
     if (ag) { onceUse(a, ag); a.solid = false; log("pc", nm(a) + " is light again at once (Light Again)."); }
   }
@@ -6765,6 +6803,22 @@
   function driftWaits(u, t) {
     if (!isLight(u) || !t || t.kind === "mob" || (u.drift || 0) >= 3 || u.F >= 8 || goneQuiet()) return false;
     return driftSays(u, t, u.F, {}, true) < gLeft(t);
+  }
+  // Descend, for the computer: when the leap makes the 3 Drift a crash needs, or it would finish the foe
+  function descendNow(u, t) {
+    if (!isLight(u) || !u.gacts || u.gacts.indexOf("Descend") < 0 || T().struck || !t || t.kind === "mob" || band(u, t) > 1 || goneQuiet()) return false;
+    return (u.drift || 0) < 3 && (T().pressed || T().acts === 1);
+  }
+  // and after Mock and Bound: a step off for Drift, and back if the free move is there. With no Strike to make it stays away
+  async function mockStep(u, t) {
+    var tc = T();
+    if (!tc.halfStep || !isLight(u) || !(tc.did && tc.did["Mock and Bound"]) || (u.drift || 0) >= driftCap(u) || (tc.drifted || 0) >= 2 || S(u, "Prone") || canMove(u, false, true)) return;
+    var back = !tc.moved && !canMove(u) && !slowU(u);
+    if (!back && !tc.struck && !driftWaits(u, t)) return;
+    var home = u.pos, z = links(home).filter(function (c) { return !feat(c, 0, "hazard", u) && !(back && feat(c, 0, "difficult", u)) && !enemies(u).some(function (f) { return f.pos === c; }); })[0];
+    if (z === undefined) return;
+    await freeMove(u, { to: z });
+    if (back && alive(u) && u.pos === z && !G.over) await freeMove(u, { to: home });
   }
   // the computer goes out and back for Drift before it attacks
   async function driftDance(u, t) {
@@ -9135,7 +9189,7 @@
     u.HP = Math.min(hp, u.maxHP); // a bigger maximum doesn't heal you
     if (h.vigmax < was.vigmax) u.vig = Math.min(u.vig, u.vigmax);
     if (gtag(u, "mercy") !== mercy) u.holdBack = !mercy;
-    u.relOn = false; u.fallOn = false; u.shown = 0; u.ancient = 0; // the true form goes back in the shell
+    u.relOn = false; u.fallOn = false; u.missedBy = null; u.snowSpent = false; u.shown = 0; u.ancient = 0; // the true form goes back in the shell
     u.clar = 0; u.last25 = false;
     if (!sameTree) {
       var back = u.waits[(afx(to) || {}).src || to] || {};
@@ -9315,6 +9369,8 @@
       case "firstTurn": return !!(G.turn && G.turn.u === u) && ((ctx.kind === "press" ? G.turn.nPress : ctx.kind === "strike" ? G.turn.nStrike : G.turn.nAny) || 0) + (ctx.pre || 0) <= (+arg || 1);
       case "focused": return !u.unfocused;
       case "tMocked": return !!t && mocked(u, t);
+      case "tMissedMe": return !!t && !!(u.missedBy && u.missedBy[t.id]);
+      case "overhead": return !!t && (u.fall ? !!u.fall.over : isOver(u, t, ctx.fromSky ? { fromSky: 1 } : null));
       // One Slow Breath counts, and so does last turn's Press in a Stolen Moment
       case "tPressed": return !!t && !!(G.turn && G.turn.u === u && (G.turn.pHit && G.turn.pHit[t.id] || G.turn.slow && ctx.kind === "strike" || G.turn.stolen && u.lastPress && u.lastPress[t.id]));
       case "crit": return !!ctx.crit;
@@ -9432,7 +9488,7 @@
       declared: !!o.declared || (kind === "strike" && (o.wager || 0) > 0 && o.wager >= a.F && !S(a, "Pacified")),
       firstStrike: !!a.firstStrike, firstAttack: (a.nAtk || 0) + pre <= 1,
       firstRound: ((a.roundFlags && a.roundFlags.nAtk) || 0) + pre <= 1,
-      wasConcealed: !!o.wasConcealed, art: !!o.art, move: o.move || "", drawn: kind === "strike" && !o.unpaid && (a.drawN || a.asHold || 0) > 0
+      wasConcealed: !!o.wasConcealed, art: !!o.art, crash: !!o.crash, fromSky: !!o.fromSky, move: o.move || "", drawn: kind === "strike" && !o.unpaid && (a.drawN || a.asHold || 0) > 0
     };
   }
   function hitsOn(a, t) { return (a.hitsOn && a.hitsOn[t.id]) || 0; }
@@ -9790,6 +9846,7 @@
     if (at.reach !== undefined) r = Math.max(r, at.reach);
     if ((afx(at.gname) || {}).word) r = Math.max(r, wordReach(u));
     if (at.close) r = 0;
+    if (at.leapIn) r = Math.max(r, 1);
     if (at.sprintIn) r += 1; // the Sprint comes first
     if (at.chargeIn) r += at.chargeIn; // and so does the charge
     return r;
@@ -9879,7 +9936,7 @@
     var bad1 = at.if.filter(function (k) { return !gcond(k, u, t, ctx); })[0];
     if (!bad1) return "";
     var k = bad1.split(":");
-    return k[0] === "drift" ? (u.solid ? "you're solid until your next turn" : "needs " + k[1] + " Drift") : k[0] === "tOwes" ? "only against a foe who owes you Debt" : k[0] === "tAtkAlly" ? "only against a foe that has attacked an ally this round" : k[0] === "tSt" ? "only against a " + k[1].split("|").join(" or ") + " foe" : k[0] === "tBloodied" ? "only against a bloodied foe" : k[0] === "tGuilty" ? "only against a Guilty foe" : k[0] === "bloodied" ? "only while you're bloodied" : k[0] === "drawn" ? "draw first" : k[0] === "tMarked" ? "only against your Marked foe" : k[0] === "did" ? "only after " + k[1] + " this turn" : k[0] === "concealed" ? "only while you're Concealed" : k[0] === "tPet" ? NOPET : k[0] === "tQuarry" ? "only on your Quarry" : k[0] === "takeable" ? "it has too much HP left (" + u.T * (t.guilty ? 3 : 2) + " at most)" : k[0] === "hitMe" ? "only against a foe that has hit you" : "not right now";
+    return k[0] === "adrift" ? (u.solid ? "you're solid until your next turn" : "only in Light Body") : k[0] === "drift" ? (u.solid ? "you're solid until your next turn" : "needs " + k[1] + " Drift") : k[0] === "tOwes" ? "only against a foe who owes you Debt" : k[0] === "tAtkAlly" ? "only against a foe that has attacked an ally this round" : k[0] === "tSt" ? "only against a " + k[1].split("|").join(" or ") + " foe" : k[0] === "tBloodied" ? "only against a bloodied foe" : k[0] === "tGuilty" ? "only against a Guilty foe" : k[0] === "bloodied" ? "only while you're bloodied" : k[0] === "drawn" ? "draw first" : k[0] === "tMarked" ? "only against your Marked foe" : k[0] === "did" ? "only after " + k[1] + " this turn" : k[0] === "concealed" ? "only while you're Concealed" : k[0] === "tPet" ? NOPET : k[0] === "tQuarry" ? "only on your Quarry" : k[0] === "takeable" ? "it has too much HP left (" + u.T * (t.guilty ? 3 : 2) + " at most)" : k[0] === "hitMe" ? "only against a foe that has hit you" : "not right now";
   }
   // what a strike-like generic ability adds to a Strike
   function gStrikeOpts(u, name, at, o) {
@@ -9914,6 +9971,7 @@
     if (at.breathBack) x.breathBack = true;
     if (at.seen) x.seen = true;
     if (at.weight) x.crash = true; // Avalanche
+    if (at.leapIn) x.fromSky = true; // Descend
     if (at.steal) x.steal = gv(at.steal, u);
     if (at.sunder) x.sunder = at.sunder;
     x.gname = name;
@@ -10257,11 +10315,12 @@
     }
     // a Strike
     T().struck = true; T().acts--;
-    if (at.tp !== undefined && band(u, t) > 0) { var from = { c: u.pos, r: 0 }; o.from0 = u.pos; beside(u, t); log("pc", nm(u) + " is at Close with " + nm(t) + " in a blink."); gtrig(u, "teleport", t, {}); }
+    if (at.tp !== undefined && band(u, t) > 0) { var from = { c: u.pos, r: 0 }; o.from0 = u.pos; beside(u, t); log("pc", nm(u) + " is at Close with " + nm(t) + " in a blink."); driftBlink(u, from.c); gtrig(u, "teleport", t, {}); }
     if (cost) { u.F = Math.max(0, u.F - cost); if (typeof o.wager === "number") o.wager = Math.min(o.wager, u.F); log("pc", nm(u) + " spends " + cost + " Flame on " + esc(name) + "."); } // no Halo of its own: the wager is the same action
     var w = at.autoW ? gv(at.autoW, u) : at.allIn ? u.F : typeof o.wager === "number" ? o.wager : u.F;
     if (at.asDrawn) u.asHold = at.asDrawn;
     if (at.sprintIn && !await lungeIn(u, t)) return;
+    if (at.leapIn && !await leapIn(u, t, name)) return;
     if (at.bleed) { // before the roll, so being bloodied by it counts for this Strike
       log("pc", nm(u) + " pays for " + esc(name) + " in blood.");
       damage(u, gv(at.bleed, u), null); await settleScars();
@@ -10975,14 +11034,15 @@
         else if (x.what === "strikeBoon") { T().strikeBoon = name; log("pc", nm(u) + "'s next Strike this turn gets +1 boon (" + esc(name) + ")."); }
         else if (x.what === "sink") { u.st.Concealed = { left: 99 }; u.sunk = true; log("pc", nm(u) + " sinks into the stone: Concealed, and nothing can push them until they move (" + esc(name) + ")."); }
         else if (x.what === "move") {
-          if (x.tp && o.dest !== undefined && dist(u.pos, o.dest) <= n2) { var from = { c: u.pos, r: 0 }; setCell(u, o.dest); if (name === "Leap the Field") driftBands(u, dist(from.c, u.pos)); log("pc", nm(u) + " teleports to " + esc(ZS()[o.dest].name) + " (" + esc(name) + ")."); gtrig(u, "teleport", t, {}); }
-          else if (x.tp && !o.dest && u.ctrl !== "me" && t) { var to = jumpToward(u, t, n2, x.dark); if (to !== undefined && to !== u.pos) { var tf = u.pos; setCell(u, to); if (name === "Leap the Field") driftBands(u, dist(tf, to)); log("pc", nm(u) + " teleports toward " + nm(t) + " (" + esc(name) + ")."); gtrig(u, "teleport", t, {}); } }
+          if (x.tp && o.dest !== undefined && dist(u.pos, o.dest) <= n2) { var from = { c: u.pos, r: 0 }; setCell(u, o.dest); if (name === "Leap the Field") driftBands(u, dist(from.c, u.pos)); else driftBlink(u, from.c); log("pc", nm(u) + " teleports to " + esc(ZS()[o.dest].name) + " (" + esc(name) + ")."); gtrig(u, "teleport", t, {}); }
+          else if (x.tp && !o.dest && u.ctrl !== "me" && t) { var to = jumpToward(u, t, n2, x.dark); if (to !== undefined && to !== u.pos) { var tf = u.pos; setCell(u, to); if (name === "Leap the Field") driftBands(u, dist(tf, to)); else driftBlink(u, tf); log("pc", nm(u) + " teleports toward " + nm(t) + " (" + esc(name) + ")."); gtrig(u, "teleport", t, {}); } }
           else { T().extraMove = (T().extraMove || 0) + n2; log("pc", nm(u) + " can move " + n2 + " band" + (n2 > 1 ? "s" : "") + " now, ignoring Withdraw (" + esc(name) + ")."); if (x.tp) gtrig(u, "teleport", t, {}); }
         }
         else if (x.what === "burn") { if (!burnSoul(u, n2, name)) return; }
         else if (x.what === "beg") begBowl(u);
         else if (x.what === "calm") { if (S(u, "Hatred")) { clearStatus(u, "Hatred"); u.hated = null; log("pc", nm(u) + " lets go of the Hatred (" + esc(name) + ")."); } }
         else if (x.what === "contempt") gainContempt(u, n2, name);
+        else if (x.what === "drift") addDrift(u, n2, name);
         else if (x.what === "bloom") { u.bloomOn = true; log("pc", "Until " + nm(u) + "'s next turn, no foe can move into the flower (" + esc(name) + ")."); }
         else if (x.what === "extraTurn") { G.extraTurn = u.id; u.extraBy = name; log("pc", nm(u) + " will take a full extra turn after this one (" + esc(name) + ")."); }
         else if (x.what === "nextDmg") { u.blessDmg = n2; log("pc", nm(u) + "'s next Strike deals +" + n2 + " damage (" + esc(name) + ")."); }
@@ -11246,7 +11306,7 @@
     } else if (x.carry && close.length && me) who = [await askModal(u, name, "Who does it carry?", [u].concat(close).map(function (a) { return { label: a === u ? "You" : a.name, v: a }; }))];
     var z = o.dest !== undefined && dist(u.pos, o.dest) <= n ? o.dest : t ? jumpToward(u, t, n) : u.pos;
     if (z === u.pos) { log("info", "There's nowhere to go."); return; }
-    who.forEach(function (a) { if (a.heldBy) releaseHold(a); if (a.planted) pullUp(a); setCell(a, z); gtrig(a, "teleport", t, {}); });
+    who.forEach(function (a) { if (a.heldBy) releaseHold(a); if (a.planted) pullUp(a); var af = a.pos; setCell(a, z); driftBlink(a, af); gtrig(a, "teleport", t, {}); });
     log("pc", who.map(nm).join(", ") + (who.length > 1 ? " are" : " is") + " at " + esc(ZS()[z].name) + " in an instant (" + esc(name) + ").");
   }
 
@@ -11663,7 +11723,7 @@
     var slot = at.kind === "press" ? pressSlot() : strikeSlot();
     if (at.water && !sceneWater()) return "there's no water here";
     if (at.lit && !u.lit) return "the fire isn't lit";
-    var why = first(foeTarget(t), slot, at.anyDir && t && S(t, "Immobile") ? "it's Immobile, and can't be pushed" : "", t && band(u, t) > reach && !(at.kind === "strike" && farCost(u, t)) ? "out of reach" : "", gNeedWhy(u, t, at), at.tp !== undefined ? canMove(u, true) : "", at.sprintIn ? lungeWhy(u, t) : "", at.chargeIn ? chargeWhy(u, t) : "");
+    var why = first(foeTarget(t), slot, at.anyDir && t && S(t, "Immobile") ? "it's Immobile, and can't be pushed" : "", t && band(u, t) > reach && !(at.kind === "strike" && farCost(u, t)) ? "out of reach" : "", gNeedWhy(u, t, at), at.tp !== undefined ? canMove(u, true) : "", at.sprintIn ? lungeWhy(u, t) : "", at.leapIn ? leapWhy(u, t) : "", at.chargeIn ? chargeWhy(u, t) : "");
     if (why) return why;
     if (at.kind === "strike" && gunEmpty(u, t)) return EMPTY;
     if (at.breaths && breathOf(u) < at.breaths) return "needs " + at.breaths + " breaths, and you have " + (breathOf(u) || "none");
@@ -11743,6 +11803,7 @@
       if ((at.breaths || at.same) && t) { var soon = u.F + u.edge + (hasBreath(u) ? 4 : 0) - armorOf(t) >= t.HP + (t.vig || 0); if (at.breaths ? soon || t.kind === "mob" : !soon) continue; }
       if (name === "Tsunami" && !tideFull(u)) continue; // keep it for a crowd
       if (at.bleed && !canBleed(u, at)) continue;
+      if (at.leapIn) continue; // descendNow has its moment
       if (at.unleash && (u.thirst || 0) < 2) continue; // keep the Hunger until it's worth spending
       if (phase === "strike" && at.area === "sweep" && gCost(u, name, t) && foesAtClose(u).length < 2) continue; // Wrecking Ball: a plain Strike does for one foe
       if (at.alsoMax && t && gCost(u, name, t) && !cutOn(u, t, at, []).length) continue; // Through Many: nobody else to cut, so a plain Strike
@@ -11829,6 +11890,7 @@
       if (fx.some(function (x) { return x.x === "self" && x.what === "gate"; })) go = foesAtClose(u).length === 0 && sideOf("pc").some(function (p) { return p !== u && !p.crew && band(p, u) <= 1; });
       if (fx.some(function (x) { return x.x === "self" && x.what === "plant"; })) go = foesAtClose(u).length > 0 && pressAllies(u).length > 0;
       if (fx.some(function (x) { return x.x === "self" && x.what === "sheathe"; })) { sh = !u.firstStrike && !T().struck && T().acts > 1 && band(u, t) <= reachOf(u) && u.F + 2 >= guardOf(t, u); go = sh; }
+      if (fx.some(function (x) { return x.x === "self" && x.what === "drift"; })) { lay = true; go = isLight(u) && (u.drift || 0) < driftCap(u); } // free too: Lost in the Snow
       // one a turn, and not at the cost of an attack: only when the Flame won't
       // make a Strike yet or the foe is still far off (a summon is always worth it)
       if (!go || T().used.g1 || (!sm && !sh && !lay && s.slot !== "Move" && u.F >= Math.max(1, guardOf(t, u)) && band(u, t) <= reachOf(u) + 1)) continue;
@@ -12339,7 +12401,7 @@
     if (!alive(u) || G.over) return;
     if (!alive(t)) t = nearestFoe(u); if (!t) return;
     if (band(u, t) >= 1 && band(u, t) <= rushBands(u) && (reachOf(u) === 0 || gtag(u, "vertigo")) && !bloodied(u) && !t0.moved && !T().pressed && await aiDo(u, "Rush", t)) { /* charged */ }
-    if (band(u, t) > r && !t0.moved && !canMove(u)) { var st0 = bestStep(u, t); if (st0) await freeMove(u, st0); if (T().moreMove > 0 && alive(u) && alive(t) && band(u, t) > r && (st0 = bestStep(u, t))) await freeMove(u, st0); }
+    if (band(u, t) > r && !t0.moved && !canMove(u)) { var st0 = bestStep(u, t); if (st0) await freeMove(u, st0); while (T().moreMove > 0 && alive(u) && alive(t) && band(u, t) > r && (st0 = bestStep(u, t))) { var was0 = u.pos; await freeMove(u, st0); if (u.pos === was0) break; } }
     await aiStepCut(u, t, r);
     if ((u.tpl === "white" || u.form === "Divided Self") && band(u, t) > Math.max(2, reachOf(u))) await aiDo(u, "Divided Self", t, { dest: jumpToward(u, t, 2), n: 2 });
     if (u.form === "Command Matter" && await aiDo(u, "Command Matter", t)) { /* shaped the ground */ }
@@ -12383,6 +12445,10 @@
         if (!T().struck && u.F >= g && t.armor + coverBonus(t, u) > 0 && await aiDo(u, "Space Cut", t, { wager: u.F, spendWill: u.will >= 3 })) continue;
         if (!T().struck && u.F >= g && await aiDo(u, "Distance Cut", t, { wager: u.F, spendWill: u.will >= 3 })) continue;
       }
+      await mockStep(u, t);
+      if (!alive(u) || G.over) break;
+      if (!alive(t)) continue;
+      if (descendNow(u, t) && u.F >= Math.max(1, g) && await aiDo(u, ownId("Descend"), t, { wager: u.F })) continue;
       if (band(u, t) > (hid(t) ? 0 : walkUp ? r : reachOf(u)) && !(u.tpl === "white" && band(u, t) <= 2 && !hid(t))) {
         if (band(u, t) <= rushBands(u) && await aiDo(u, "Rush", t)) continue;
         if (u.gacts && u.gacts.indexOf("Lunge") >= 0 && !T().struck && u.F >= Math.max(1, g) && await aiDo(u, ownId("Lunge"), t, { wager: lungeBid(u, t, gatk(u, "Lunge", t)) })) continue;
