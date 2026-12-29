@@ -3590,7 +3590,6 @@
   // what it costs to answer a: Turn the Word asks more for a stronger maker (not with Wide Wall)
   function gIntCost(p, c, a) {
     if (gtag(p, "postFree")) return 0; // Sworn Ground, mastered
-    if (c.src === "Take It on the Brow" && p.form === SKULL && p.has["No Blade Cuts It"]) return Math.max(0, c.cost - 1);
     if (c.src === "Little-Finger Parry" && p.has["Turn the Point"]) return 0; // Empty Palms' calm keystone
     var past = p.has["Nothing Gets Past"] ? 1 : 0; // the keystone, for both throws
     if (c.src === "Thrown Skin") return Math.max(0, c.cost - past);
@@ -3620,7 +3619,7 @@
   // an interrupt that costs none: always, or the first time each round or fight
   // Second Ward: Spinning Ward has gone this round, and once a fight it can go again
   function wardAgain(p, c) { return c.src === "Spinning Ward" && !!(p.roundFlags && p.roundFlags.ward1) && !(p.gonce && p.gonce.ward2) && gtag(p, "ward2"); }
-  function gIntFree(p, c) { return c.free === "fight" ? !p.gonce["fi:" + c.src] : c.free === "always" || !!c.free && !(p.roundFlags && p.roundFlags["fi:" + c.src]); }
+  function gIntFree(p, c) { if (c.src === "Take It on the Brow" && p.form === SKULL && p.has["No Blade Cuts It"]) return true; return c.free === "fight" ? !p.gonce["fi:" + c.src] : c.free === "always" || !!c.free && !(p.roundFlags && p.roundFlags["fi:" + c.src]); }
   // who the moment happens to: you, an ally (not you), or either, within c.r bands of you
   function gIntWho(p, c, t) {
     if (c.who === "self") return p === t;
@@ -3935,7 +3934,7 @@
         case "reroll": v += est * 0.5; break;
         case "half": v += est / 2; break;
         case "zero": v += est; break;
-        case "brow": v += browStops(p, t, a, kind, o, r) ? est + (gtag(p, "scalp") ? 1 : 0) + (breaksOn(p, a) ? 2 : 0) : est / 2; if (gtag(p, "studDrain") && tagsNow(a, p, gctx(a, p, kind, o)).indexOf("Bladed") >= 0) v += 1; break;
+        case "brow": v += browStops(p, t, a, kind, o, r) ? est + (breaksOn(p, a) ? 2 : 0) : est / 2; if (gtag(p, "scalp") && band(p, a) === 0) v += Math.ceil(p.T / 2); if (studsCatch(p, a, kind, o)) v += 2; break;
         case "mount": v += Math.min(est, e.n, p.mount.HP) * (p.mount.HP > e.n ? 1.2 : 0.3); break;
         case "speed": if ((p.speed || 0) < speedCap(p)) v += 0.5; break;
         case "seal": v += Math.min(est, e.n) + (p.seals.held ? 0.5 : 1); break;
@@ -4449,7 +4448,8 @@
         case "zero": hx.zero = c.src; if (c.src === "No Blade Cuts It") hx.head = 1; break;
         case "brow":
           if (browStops(p, t, a, kind, o, hx.r)) { hx.zero = c.src; hx.head = 1; } else hx.half = c.src;
-          if (gtag(p, "studDrain") && tagsNow(a, p, gctx(a, p, kind, o)).indexOf("Bladed") >= 0) { a.F = Math.max(0, a.F - 2); log("pc", nm(a) + "'s blade skids off the studs: −2 Flame (Twenty-Five Studs)."); }
+          hx.brow = p;
+          if (studsCatch(p, a, kind, o)) hx.after.push(function () { if (!alive(a)) return; log("pc", nm(a) + "'s blade sticks fast between " + nm(p) + "'s studs (Twenty-Five Studs)."); disarm(a, p); });
           break;
         case "cut": var cn = x.n === "W" ? p.will || 0 : gv(x.n, p); if (x.n === "W") p.will = 1; hx.cut += cn; hx.cutWhy = c.src; hx.cutHalf = !!x.orHalf; break;
         case "mount": var mn = Math.min(gv(x.n, p), est, p.mount.HP); hx.cut += mn; hx.cutWhy = c.src; mountHurt(p, mn, c.src); break;
@@ -4639,10 +4639,10 @@
   function counterReach(t, a) { return band(t, a) <= reachOf(t, "strike") && !gunEmpty(t, a); }
   // a won clash's counter-Strike deals the winning margin, rolled like wagered Flame, + the damage bonus, minus Armor.
   // how: "lo" or "hi" for the least or the most, a number for what was rolled, nothing for the average
-  function counterDmg(t, a, margin, arm, how) { var d = (typeof how === "number" ? how : flameEst(margin, how)) + t.edge - (arm === undefined ? armorOf(a) : arm); if (S(t, "Weakened")) d = Math.floor(d / 2); if (isLight(t)) d = Math.ceil(d / 2); if (S(a, "Vulnerable")) d += 2; return Math.max(0, d); }
+  function counterDmg(t, a, margin, arm, how) { var sb = stoneBrow(t, a), d = (typeof how === "number" ? how : flameEst(margin, how)) + t.edge + (sb ? stoneDmg(t, a) : 0) - (sb ? 0 : arm === undefined ? armorOf(a) : arm); if (S(t, "Weakened")) d = Math.floor(d / 2); if (isLight(t)) d = Math.ceil(d / 2); if (S(a, "Vulnerable")) d += 2; return Math.max(0, d); }
   // that damage as far as the players can know it: "9", "6–9" once its Armor is narrowed down, or "9 minus Armor"
   function counterSays(t, a, margin) {
-    if (!darkArm(a)) return span2(counterDmg(t, a, margin, undefined, "lo"), counterDmg(t, a, margin, undefined, "hi"));
+    if (!darkArm(a) || stoneBrow(t, a)) return span2(counterDmg(t, a, margin, undefined, "lo"), counterDmg(t, a, margin, undefined, "hi"));
     var m = /^(\d+)–(\d+)$/.exec(armSeen(a));
     if (!m) return span2(counterDmg(t, a, margin, 0, "lo"), counterDmg(t, a, margin, 0, "hi")) + " minus Armor";
     return span2(counterDmg(t, a, margin, +m[2], "lo"), counterDmg(t, a, margin, +m[1], "hi"));
@@ -4723,19 +4723,21 @@
       if (cb.rolls.length) { log("roll", "Counter-Strike: " + flameTxt(cb.w) + " [" + cb.rolls.join(", ") + "] = <b>" + cb.n + "</b>."); await pause(250); }
       if (!dmg) { log("info", nm(t) + " wins the clash by " + (dt - at) + " and turns the " + what + " aside; the counter-Strike doesn't get past " + nm(a) + "'s Armor."); return true; }
       if (gtag(a, "brow")) {
-        addFlame(t, 2); a.pressHits += 1;
-        log("pc", nm(t) + " wins the clash by " + (dt - at) + ", and the counter-Strike rings off " + nm(a) + "'s brow (Brow Takes the Answer): no damage, " + nm(t) + " gains 2 Flame and " + nm(a) + "'s Guard drops by 1.");
+        log("pc", nm(t) + " wins the clash by " + (dt - at) + ", and the counter-Strike rings off " + nm(a) + "'s brow: no damage (Brow Takes the Answer).");
+        rang(a, t); scalped(a, t); await settleScars();
         return;
       }
-      log("info", nm(t) + " wins the clash by " + (dt - at) + ", and their counter-Strike lands.");
+      var sbrow = stoneBrow(t, a), sdmg = sbrow ? stoneDmg(t, a) : 0;
+      log("info", nm(t) + " wins the clash by " + (dt - at) + ", and their counter-Strike lands" + (sbrow ? ": a Headbutt (Stone Brow)" : "") + ".");
       if (t.side === "foe") book(t).e = 1;
-      var ca = armorOf(a), cwhy = [ca ? "Armor −" + ca : "", S(t, "Weakened") ? "Weakened, half" : "", isLight(t) ? "light, half" : "", S(a, "Vulnerable") ? "Vulnerable +2" : ""];
-      whyLine([cb.rolls.length ? "" : "Won by " + cb.n, bonusSays(t)].concat(secret(a) ? cwhy.slice(1) : cwhy));
+      var ca = sbrow ? 0 : armorOf(a), cwhy = [ca ? "Armor −" + ca : "", S(t, "Weakened") ? "Weakened, half" : "", isLight(t) ? "light, half" : "", S(a, "Vulnerable") ? "Vulnerable +2" : ""];
+      whyLine([cb.rolls.length ? "" : "Won by " + cb.n, bonusSays(t), sbrow ? "Stone Brow +" + sdmg : ""].concat(secret(a) ? cwhy.slice(1) : cwhy));
       shotFired(t, a);
       stat(t, "counter", dmg);
       var hp1 = a.HP;
-      damage(a, dmg, t, { math: ["Counter-Strike: " + t.name + " → " + a.name, "Won by " + cb.w + ": " + cb.txt, bonusMath(t)].concat(cwhy.filter(Boolean), "= " + dmg + " damage") });
+      damage(a, dmg, t, { math: ["Counter-Strike: " + t.name + " → " + a.name, "Won by " + cb.w + ": " + cb.txt, bonusMath(t)].concat(sbrow ? ["Stone Brow +" + sdmg] : [], cwhy.filter(Boolean), "= " + dmg + " damage") });
       if (a.HP < hp1) tearSilk(a);
+      if (sbrow) { butted(t, a); if (alive(a) && t.has["Iron Brow"]) await gApply(t, a, { label: "Headbutt", push: 1 }); }
       await settleScars();
     } else if (spell) {
       log("info", nm(a) + " wins the clash, and the power goes ahead.");
@@ -5077,7 +5079,7 @@
       if (ho.blow.rolls.length) { log("roll", "Damage: " + flameTxt(ho.blow.w) + " [" + ho.blow.rolls.join(", ") + "] = <b>" + ho.blow.n + "</b>."); await pause(250); }
       if (shell === "half" && !ho.half) { ho.half = true; ho.halfWhy = "The shell (Stone Beetle)"; }
       // interrupts that answer the hit, before its damage
-      var hx, onHead = null;
+      var hx, onHead = null, onBrow = null;
       if (r.crit && a.side !== t.side && gtag(t, "headCrit") && seesComing(t, a, ho)) { hx = { t: t, r: r, after: [], zero: "Studded Skull", head: 1 }; log("pc", "The perfect blow comes down on " + nm(t) + "'s brow, and " + nm(t) + " is still there (Studded Skull)."); }
       else hx = await gIntHit(a, t, "strike", ho, r, w, ro);
       r = hx.r;
@@ -5087,6 +5089,7 @@
         if (hx.half) { ho.half = true; ho.halfWhy = hx.half; }
         if (hx.zero) ho.zeroWhy = hx.zero;
         if (hx.zero && hx.head) onHead = t;
+        onBrow = hx.brow || onHead;
         if (hx.skin) ho.skin = hx.skin.id;
         if (hx.cut) { ho.cutDmg = hx.cut; ho.cutWhy = hx.cutWhy; ho.cutHalf = hx.cutHalf; }
       }
@@ -5105,6 +5108,7 @@
       var hp1 = t.HP;
       r.dealt = await landStrike(a, t, w, ho, r); r.on = t;
       if (onHead) rang(onHead, a);
+      if (onBrow) scalped(onBrow, a);
       if (kicks(a) && !o.hands && a.side !== t.side) gainContempt(a, 1, "a kick lands");
       if (t.HP < hp1 && a.side !== t.side) tearSilk(t);
       if (letGo) await sealAnswer(a, t, letGo);
@@ -5383,6 +5387,7 @@
       if (gth) await throwFoe(a, t, gth);
     }
     if (o.gHit) await gApply(a, t, Object.assign({}, o.gHit, { kind: "strike", dmg: 0, slay: 0, move: 0, dealt: dealt }), r.crit);
+    if (o.label === "Headbutt") butted(a, t);
     if (gx && alive(t)) {
       gmatch(a, "breakFeat", "strike", t, gx).forEach(function (c) { if (!c.need || featU(t, c.need, t)) { breakFeat(a, t, c.types, c.src); onceUse(a, c); } });
       // a Strike against a foe you hold: let go, and it flies
@@ -6256,6 +6261,7 @@
         await duelDue();
         if (G.token !== myToken) return;
         checkOver();
+        if (loneHead()) break; // nobody left to fight: the head has its bite now
         side = side === "pc" ? "foe" : "pc";
       }
       await headsAct(myToken);
@@ -6284,7 +6290,7 @@
     if (G.over) return;
     if (called === "lose") G.over = "lose"; else
     if (!sideOf("foe").length) { G.units.forEach(function (u) { if (u.undFell && !u.down) { u.down = true; u.wounds = (u.wounds || 0) + 1; u.newWounds = (u.newWounds || 0) + 1; log("dmg", "The fight is over, and " + nm(u) + " falls at last: a <b>Wound</b>."); } }); G.over = "win"; log("round", "Victory in " + G.round + " round" + (G.round > 1 ? "s" : "") + "."); }
-    else if (!heroes().some(alive) || heroes().filter(alive).every(spent)) { G.over = "lose"; log("round", "Defeat. The party has fallen."); }
+    else if (heroes().filter(alive).every(spent) && !loneHead()) { G.over = "lose"; log("round", "Defeat. The party has fallen."); }
     if (G.over) {
       G.waiting = null;
       heroes().forEach(function (u) { if (u.beast && alive(u)) log("info", nm(u) + " is still the beast. " + (u.moon === "win" ? "They turn back when they like (The Last Moon)." : "They have to eat what they crave before they turn back, or get back any HP; play mode takes it that they do.")); });
@@ -7209,9 +7215,21 @@
   function breaksOn(p, a) { return gtag(p, "browBreak") && !a.brokenW && (a.atags || []).length > 0 && armed(a) && !isSorcery(a, "strike", {}); }
   // a Strike met the head and did nothing
   function rang(p, a) {
-    if (gtag(p, "scalp")) { addFlame(p, 1); log("pc", nm(p) + " grins: +1 Flame (Callused Scalp)."); }
     if (alive(a) && breaksOn(p, a)) { a.brokenW = true; a.edge -= 2; log("pc", nm(a) + "'s weapon breaks on it: −2 damage for the fight (Broken on the Brow)."); }
   }
+  // a Strike from Close met the head, all of it or half: Callused Scalp hurts whoever threw it
+  function scalped(p, a) {
+    if (!gtag(p, "scalp") || !alive(a) || band(p, a) > 0) return;
+    log("pc", nm(a) + " hurts itself on " + nm(p) + "'s skull (Callused Scalp).");
+    damage(a, Math.ceil(p.T / 2), p);
+  }
+  // Twenty-Five Studs: a weapon with an edge can stick
+  function studsCatch(p, a, kind, o) { return gtag(p, "studCatch") && hasWeapon(a) && tagsNow(a, p, gctx(a, p, kind, o)).indexOf("Bladed") >= 0; }
+  // Stone Brow: a clash won at Close is answered with the head, as a Headbutt
+  function stoneBrow(t, a) { return gtag(t, "stoneBrow") && band(t, a) === 0; }
+  function stoneDmg(t, a) { return t.T + (t.form === SKULL ? gv("skull", t) : 0) + (t.has["Crack Bone"] && unbutted(t, a) ? t.T : 0); }
+  function unbutted(u, t) { return !(t.butted && t.butted[u.id]); }
+  function butted(u, t) { (t.butted = t.butted || {})[u.id] = 1; }
   function fallenBy(u) { return heroes().filter(function (x) { return x.down && band(x, u) === 0; }); }
   function rescueCost(x) { return x.has && x.has["Good Thread"] ? 1 : 3; }
   function cheapRescue(u) { return fallenBy(u).reduce(function (n, x) { return Math.min(n, rescueCost(x)); }, 3); }
@@ -7231,7 +7249,41 @@
     log("pc", nm(t) + " takes the body of " + nm(bodies[0]) + " and gets up on it: " + t.HP + " HP, no Wound, and the next Headbutt deals double damage (The Elder's Neck, once a story).");
     moment(t.name + " got up on somebody else's body.");
   }
+  // alone: the only hero there is has fallen, and the head has one bite left to win the body back
+  function loneHead() { var hs = heroes(); return hs.length === 1 && justHead(hs[0]) && !hs[0].gonce.loneBite && sideOf("foe").length > 0 ? hs[0] : null; }
+  async function loneBite(u, tok) {
+    var at = u.pos, prev = G.turn, need = 3 * u.T;
+    u.gonce.loneBite = true; u.st = {};
+    addFlame(u, flamePerTurn(u));
+    G.turn = newTurnCtx(u, 1);
+    render();
+    var near = enemies(u).filter(function (f) { return band(f, u) <= 1 && u.F >= minWager(u, f); });
+    if (!near.length) { log("pc", nm(u) + "'s head snaps its teeth, but there's nobody in reach it has the Flame to bite."); G.turn = prev; return; }
+    // the computer goes for one it can finish, then the easiest to hurt
+    near.sort(function (a, b) { return (a.kind === "mob") - (b.kind === "mob") || a.Def + armorOf(a) - b.Def - armorOf(b) || a.HP - b.HP; });
+    var f = near[0], w = u.F;
+    if (u.ctrl === "me") {
+      f = await askModal(u, "Just a head", nm(u) + "'s body is down, and there's nobody else. The head gets one Strike with its teeth. If it does <b>" + need + "</b> damage or more, or drops the foe, " + nm(u) + " is back on their feet. If not, the fight is lost.",
+        near.map(function (x) { return { label: "Bite " + x.name, text: "Guard " + guardOf(x, u) + ". You have " + u.F + " Flame", v: x }; }));
+      if (G.token !== tok) return;
+      var m = minWager(u, f);
+      w = await askModal(u, "Teeth: " + f.name, wagerIntro(u, f, m, u.F, ""), wagerChoices(u, f, m, u.F, { label: "Teeth" }));
+      if (G.token !== tok) return;
+    }
+    var r = await strike(u, f, w, { label: "Teeth", reach: 1 });
+    if (G.token !== tok) return;
+    u.pos = at; u.st = {}; G.turn = prev;
+    var did = r && r.hit ? r.dealt || 0 : 0, on = r && r.on || f;
+    if (did >= need || r && r.hit && !alive(on)) {
+      getUp(u);
+      log("pc", nm(u) + "'s teeth " + (alive(on) ? "do " + did + " damage" : "finish " + nm(on)) + ", and the body is back under them: " + u.HP + " HP.");
+      moment(u.name + " bit " + on.name + " hard enough to stand up again.");
+    } else log("info", nm(u) + "'s head did " + did + " damage, and needed " + need + ".");
+    render();
+  }
   async function headsAct(tok) {
+    var lone = loneHead();
+    if (lone) { await loneBite(lone, tok); if (G.token === tok) await settleScars(); return; }
     var hs = heroes().filter(justHead);
     for (var i = 0; i < hs.length && !G.over && sideOf("foe").length && heroes().some(alive); i++) {
       await headAct(hs[i], tok);
@@ -7248,13 +7300,14 @@
     render();
     var r = gtag(u, "headThrow") && sideOf("pc").some(function (x) { return !x.summon && band(x, u) === 0; }) ? 1 : 0;
     var near = enemies(u).filter(function (f) { return band(f, u) <= r; }).sort(function (a, b) { return (a.kind === "mob") - (b.kind === "mob") || guardOf(a, u) - guardOf(b, u); });
-    var pals = gtag(u, "headShout") ? sideOf("pc").filter(function (x) { return !x.crew && !x.summon && band(x, u) <= 1; }).sort(function (a, b) { return a.F - b.F; }) : [];
+    var pals = gtag(u, "headShout") ? sideOf("pc").filter(function (x) { return !x.crew && !x.summon && band(x, u) <= 1; }).sort(function (a, b) { return !!a.nextBoon - !!b.nextBoon || b.edge - a.edge; }) : [];
     var weeks = gtag(u, "headWeeks"), opts = [];
     near.forEach(function (f) {
       if (weeks && u.F >= minWager(u, f)) opts.push({ label: "Strike " + f.name, text: "With your teeth: choose what to wager", v: { f: f, w: 1 } });
       opts.push({ label: "Bite " + f.name, text: "A Press" + (gtag(u, "headBite") ? " that leaves it Immobile" : "") + (band(f, u) ? ", thrown by an ally" : ""), v: { f: f } });
     });
-    pals.forEach(function (x) { opts.push({ label: "Shout at " + x.name, text: "+1 Flame for them", v: { a: x } }); });
+    pals.forEach(function (x) { opts.push({ label: "Shout advice at " + x.name, text: "+1 boon on their next attack", v: { a: x } }); });
+    if (gtag(u, "headShout")) enemies(u).filter(function (f) { return band(f, u) <= 1; }).forEach(function (f) { opts.push({ label: "Insult " + f.name, text: "A curse on its next attack", v: { c: f } }); });
     opts.push({ label: "Gather", text: "+1 Flame", v: {} });
     // the computer bites if it can, spends a full jaw on a Strike, and shouts otherwise
     var pick = opts.filter(function (o) { return o.v.w && u.F >= minWager(u, o.v.f) + 3; })[0] || opts.filter(function (o) { return o.v.f && !o.v.w; })[0] || opts[0], v = pick.v;
@@ -7262,14 +7315,15 @@
     if (G.token !== tok) return;
     if (v.w) {
       var m = minWager(u, v.f), w = u.F;
-      if (u.ctrl === "me") w = await askModal(u, "Teeth: " + v.f.name, wagerIntro(u, v.f, m, u.F, ""), wagerChoices(u, v.f, m, u.F));
+      if (u.ctrl === "me") w = await askModal(u, "Teeth: " + v.f.name, wagerIntro(u, v.f, m, u.F, ""), wagerChoices(u, v.f, m, u.F, { label: "Teeth" }));
       if (G.token !== tok) return;
       await strike(u, v.f, w, { label: "Teeth", reach: r });
     } else if (v.f) {
       var b = await press(u, v.f, { label: "Teeth" });
       if (G.token !== tok) return;
       if (b.hit && gtag(u, "headBite") && alive(v.f)) setStatus(v.f, "Immobile", 1, u);
-    } else if (v.a) { addFlame(v.a, 1); log("pc", nm(u) + "'s head shouts advice at " + nm(v.a) + ": +1 Flame (Keep Talking)."); }
+    } else if (v.a) luck(v.a, "Keep Talking");
+    else if (v.c) { v.c.nextCurse = (v.c.nextCurse || 0) + 1; log("pc", nm(u) + "'s head tells " + nm(v.c) + " what it thinks of it: a curse on its next attack (Keep Talking)."); }
     else { addFlame(u, 1); log("info", nm(u) + "'s head grits its teeth: +1 Flame."); }
     u.pos = at; u.st = {}; // whatever a blow would do to the rest of you, there isn't any
     G.turn = prev;
@@ -7990,7 +8044,7 @@
     for (var x = max; x >= min; x--) {
       var gdec = u.gdecl && (!u.gdecl.id || u.gdecl.id === t.id);
       var all = (x === u.F - (o.far || 0) || gdec) && x > 0;
-      var gx = u.gp && u.gp.length ? gctx(u, t, "strike", { wager: x, preview: true, declared: all, crash: !!ga.weight, gname: ga.gname }) : null;
+      var gx = u.gp && u.gp.length ? gctx(u, t, "strike", { wager: x, preview: true, declared: all, crash: !!ga.weight, gname: ga.gname || o.label }) : null;
       var gb = gsum(u, "edge", "strike", t, Object.assign({ preview: true }, gx || {}, { also: plainStyleDmg(u, o) })).n;
       var gpn = gx ? gsum(u, "pierce", "strike", t, gx).n : 0;
       if (u.relOn && u.relOn !== "mend" && u.quarry === t.id && hunts(u)) gb += (u.store || 0) * (ga.fist ? 2 : 1);
@@ -9064,6 +9118,7 @@
       case "isPress": return ctx.kind === "press";
       case "depth": return lowForm(u) && depthOf(u) >= +arg;
       case "headMove": return headMove(u, t, ctx);
+      case "tUnbutted": return !!t && ctx.label === "Headbutt" && unbutted(u, t);
       case "lit": return !!u.lit;
       case "threw": return !!u.throwing || !!(G.turn && G.turn.u === u && G.turn.did && G.turn.did["Hurl a Man"]);
       case "fuel": return larder(u).fuel > 0;
@@ -14944,7 +14999,7 @@
       if (u.tpl === "angel" && !u.once.holy && (p.id === "Strike" || p.id === "Judgment")) out += '<label class="kp-chk"><input type="checkbox" data-opt="holy" ' + (p.holy ? "checked" : "") + "> Holy Fire (once a fight: ignore Armor)</label>";
       // the amount is set here, and a tap on a lit foe attacks with it
       var capText = [a.cap && a.cap(u) < u.F ? "cap " + a.cap(u) : "", wr.far ? "and " + wr.far + " more for the distance" : "", wr.cost ? "and " + wr.cost + " more for " + esc(a.label) : ""].filter(Boolean).join(", ");
-      var rows = wagerChoices(u, t, min, max, { far: wr.far + wr.cost, hands: hands, will: willOn(u, a) && p.spendWill && !a.wtext ? u.will : 0, slash: p.id === "Signature" && u.sig === "Final Slash", paid: p.id === "Signature" && u.sig === "Paid in Blood", judge: p.id === "Judgment", ignoreArmor: (p.holy && u.tpl === "angel") || !!(gat && gat.pierce === "all"), gen: gat });
+      var rows = wagerChoices(u, t, min, max, { label: a.gname || "", far: wr.far + wr.cost, hands: hands, will: willOn(u, a) && p.spendWill && !a.wtext ? u.will : 0, slash: p.id === "Signature" && u.sig === "Final Slash", paid: p.id === "Signature" && u.sig === "Paid in Blood", judge: p.id === "Judgment", ignoreArmor: (p.holy && u.tpl === "angel") || !!(gat && gat.pierce === "all"), gen: gat });
       var now = rows.filter(function (c) { return c.v === p.wager; })[0] || rows[0];
       out += '<div class="kp-wcard"><p>' + wagerIntro(u, t, min, max, capText, "", true) + '</p><div class="kp-wset" role="group" aria-label="Flame to wager">' + rows.map(function (c) {
         return '<button type="button" class="kp-btn' + (c === now ? " kp-on" : "") + '" data-wset="' + c.v + '" aria-pressed="' + (c === now) + '" aria-label="' + esc(c.label) + '"><b>' + c.v + "</b><small>" + (c.v === u.F && c.v > 0 ? "all in" : c.lo === c.hi ? c.hi : c.lo + "–" + c.hi) + "</small></button>";
