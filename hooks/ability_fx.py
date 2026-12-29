@@ -274,8 +274,8 @@ TRIG_WHAT = {"heap", "contempt", "flame", "halo", "haloTo", "vig", "hp", "drain"
              "wise", "points", "readFoe", "sheathe", "doom", "def", "freeRush", "store", "perch", "bell", "orbit", "unhide", "sate", "starve", "calm", "bargain", "song", "drift", "hide", "bite", "hurtNear", "poem", "passVertigo"}
 GIVE = {"nextBoon", "vig", "def", "flame", "hp", "act", "clear", "rescue", "halo", "clearSt", "press", "strike", "swap", "conceal", "half", "armor", "zero", "fetch", "skin"}
 SELF = {"act", "clear", "steady", "ward", "onestone", "flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt", "gate", "sheathe", "stepCut", "bloom",
-        "plant", "beg", "calm", "contempt", "undying", "cursed", "vanish", "sink", "feed", "mount", "remount", "hide", "burn", "nextHit", "nextDmg", "strikeBoon", "wound"}
-ATK_OK = {"weight", "fist", "flat", "halo6", "take", "kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boons", "hit", "pierce", "ignGuard", "ignScale", "ignCover",
+        "plant", "beg", "calm", "contempt", "drift", "undying", "cursed", "vanish", "sink", "feed", "mount", "remount", "hide", "burn", "nextHit", "nextDmg", "strikeBoon", "wound"}
+ATK_OK = {"weight", "leapIn", "fist", "flat", "halo6", "take", "kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boons", "hit", "pierce", "ignGuard", "ignScale", "ignCover",
           "reach", "push", "mult", "wagerMult", "adv", "noClash", "auto", "steal", "st", "edgeFrom", "declared", "guardDrop", "turnDmg",
           "after", "area", "half", "mainFull", "sunder", "hatred", "drain", "gain", "noInt", "move", "slay",
           "critSt", "uses", "guardMinus", "to", "x", "once", "noFlame", "guiltySt", "unconceal", "banish", "hatredAny", "hazx2",
@@ -302,7 +302,7 @@ ATK_OK = {"weight", "fist", "flat", "halo6", "take", "kind", "tp", "n", "close",
 FOE_OK = {"x", "r", "st", "push", "pull", "hatred", "hateGuard", "dmg", "need", "hazDmg", "noInt", "at", "rng", "pierce", "curse", "hazx2", "opt",
           "turns", "drain", "if", "pre", "law", "learn", "contest", "brk", "term", "out", "sunder", "dust", "cow", "unbind",
           "unhide", "turncoat", "puppet", "noHit", "clearDebt", "path", "perFoe"}
-COND_OK = {"declared", "tMocked", "bloodied", "tBloodied", "higher", "lower", "mob", "noArmor", "still", "moved2", "concealed",
+COND_OK = {"declared", "tMocked", "tMissedMe", "overhead", "bloodied", "tBloodied", "higher", "lower", "mob", "noArmor", "still", "moved2", "concealed",
            "unarmoured", "allyClose", "close", "far", "farDef", "pressHit", "lowFlame", "notActed", "tAllyClose", "tGuilty",
            "tSt", "first", "firstRound", "devil", "tHatesMe", "light", "round<=3", "tag", "area", "aHatred", "aPet",
            "aExposedByMe", "tExposedByMe", "aClose", "allyBloodied", "crowd", "noStrike", "form", "angel", "living", "near", "noStrikeNow",
@@ -1219,12 +1219,8 @@ LINKS = [
     # Flying Snow
     (r"[Dd]ifficult features never slow you, and you can stand on water, branches, banners or falling debris", P("nodiff", n=1)),
     (r"You can have three traps set at once, counting both kinds|A fourth replaces the oldest", NOTE),  # setTrap in play.js
-    (r"You leave no tracks and make no sound", NOTE),
-    (r"If you start a fight standing on a feature, you may begin Concealed", P("trig", on="fightStart", what="conceal", n=1, **iff("onFeature"))),
-    (r"Your free move doesn't end your concealment|Moving doesn't end your concealment, even across open ground", NOTE),
-    (r"Drift Aside costs 2 Flame", irider("Drift Aside", set={"cost": 2})),
+    (r"Moving doesn't end your concealment, even across open ground", NOTE),
     (r"Your free move covers two bands", P("freeMove", n=2)),
-    (r"The first attack each round of each ally at Close to you also counts as made from high ground", P("aura", what="high", n=1, r=0, **iff("firstRound"))),
     (r"Leap the Field costs no action", frider("Leap the Field", freeOnce=1)),
     (r"You fly freely", P("flies", n=1)),
     # halfAll: once a fight, but the others still take half
@@ -1329,6 +1325,8 @@ CODED = {
     "Rising Tide", "High Tide", "Undertow", "Breaking Wave", "Heavy Crash", "One Hundred Thirty", "Riptide", "Second Wave", "Shout That Moves the Sea",
     "Mendicant's Vow", "Old Friend, the Jug", "Nothing to Cling To", "Swinging Wide", "Pass the Jug", "Nowhere Left to Fall", "The First Step to Royalty",
     "Driving Force", "By the Ankle", "Wave Off the Mountain",
+    # Flying Snow
+    "You Can't Hit Snow",
     # Pattram Sword Hand
     "Train Until You Vomit", "Vomit Again", "Three Monks",
     # Empty Palms

@@ -66,16 +66,16 @@ const srv = http.createServer((q, s) => {
   // characters saved while Fierce Horse Soul was a full style (it's a companion art now): they keep
   // what still exists, get the XP of the rest back, and need another style's Form
   const FHS = 'Fierce Horse Soul', FIVE = 'Five Elements Internal Technique';
-  const oldSave = async (nodes, form, loadout) => {
+  const oldSave = async (nodes, form, loadout, more) => {
     const c = await b.newContext({ viewport: { width: 1440, height: 900 } }), p = await c.newPage();
     p.on('pageerror', e => errs.push('old save: ' + e.stack));
     await p.goto(U + '/rules/creator/'); await p.locator('#ksbd-creator [data-act=template]').first().click();
-    const key = await p.evaluate(([nodes, form, loadout]) => {
+    const key = await p.evaluate(([nodes, form, loadout, more]) => {
       const key = Object.keys(localStorage).find(k => { try { return JSON.parse(localStorage[k]).nodes; } catch (e) { return 0; } }), s = JSON.parse(localStorage[key]);
-      Object.assign(s, { name: 'Old Hand', tier: 5, nodes, form, loadout: loadout || [] });
+      Object.assign(s, { name: 'Old Hand', tier: 5, nodes, form, loadout: loadout || [] }, more);
       window.addEventListener('beforeunload', () => localStorage.setItem(key, JSON.stringify(s)));
       return key;
-    }, [nodes, form, loadout]);
+    }, [nodes, form, loadout, more]);
     await p.reload(); await p.waitForTimeout(300);
     await p.locator('#ksbd-creator .kc-step').nth(1).click(); // any press saves the build as the page now reads it
     const out = await p.evaluate(key => { const s = JSON.parse(localStorage[key]), h = Object.values(JSON.parse(localStorage['ksbd-play-roster-v1'] || '{}')).find(x => x.name === 'Old Hand'); return { nodes: s.nodes, form: s.form, loadout: s.loadout, play: h && { form: h.form, abil: h.abil, actions: h.plan.actions.map(x => x.name) } }; }, key);
@@ -92,13 +92,17 @@ const srv = http.createServer((q, s) => {
   A.deepEqual(old.nodes, { [FIVE]: ['root', 'Answer in Wood'], 'Sword Law': ['root'] });
   // Krayu Mat tidied up (29 December 2026): Doom Is Near is part of Law in the Bones, Blinding Bloom has a new name, and what Doom Is Near opened stays open
   const KM = 'Krayu Mat and Aguray Mat';
-  old = await oldSave({ [KM]: ['root', 'Law in the Bones', 'Doom Is Near', 'Carried Out of It', 'Soul for Tinder'] }, KM);
+  old = await oldSave({ [KM]: ['root', 'Law in the Bones', 'Doom Is Near', 'Carried Out of It', 'Soul for Tinder'] }, KM, [], { origin: 'Angel' });
   A.deepEqual(old.nodes[KM], ['root', 'Law in the Bones', 'Carried Out of It', 'Soul for Tinder']);
   // Leisure Kicks tidied up (29 December 2026): two nodes have new names, two gambits became passives, and Sweep needs a kicking node now
   const LK = 'Leisure Kicks';
   old = await oldSave({ [LK]: ['root', 'Flicker Kick', 'Flicker Again', 'Is That All?', 'Hands in Sleeves', 'They All Saw That', 'Perhaps You Were Worthy', 'Sweep', 'Mock the Fallen', 'Laugh at Them', 'Shame'] }, LK, ['t:' + LK + ':Is That All?', 't:' + LK + ':Shame', 't:' + LK + ':Sweep']);
   A.deepEqual(old.nodes[LK], ['root', 'Flicker Kick', 'Is That All?', 'Hands in Sleeves', 'They All Saw That', 'Not Worthy After All', 'Sweep', 'Mock the Fallen', 'Laugh at Them', 'Shame']); A.deepEqual(old.loadout, ['t:' + LK + ':Sweep']);
   ['Shame', 'Is That All?', 'Not Worthy After All'].forEach(n => A(old.play.abil.includes(n), n + ' reaches play mode'));
+  // and Flying Snow the same day: three quiet nodes became Lost in the Snow, and Drift Away is part of Drift Aside
+  const FS = 'Flying Snow';
+  old = await oldSave({ [FS]: ['root', 'On One Leaf', 'Snow Underfoot', 'Snow Veil', 'Drift Aside', 'Drift Away', 'Mock and Bound', 'Descend'] }, FS, ['t:' + FS + ':Mock and Bound', 't:' + FS + ':Descend']);
+  A.deepEqual(old.nodes[FS], ['root', 'On One Leaf', 'Lost in the Snow', 'Drift Aside', 'Mock and Bound', 'Descend']); A.deepEqual(old.loadout, ['t:' + FS + ':Mock and Bound', 't:' + FS + ':Descend']);
   old = await oldSave({ [LK]: ['root', 'Hands in Sleeves', 'Sweep'] }, LK);
   A.deepEqual(old.nodes[LK], ['root', 'Hands in Sleeves']); // its XP comes back
   // abilities the rules have dropped: another takes each one's place at no cost, with the free talent it had

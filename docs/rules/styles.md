@@ -10,31 +10,33 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 
 | Style | Kind | Needs | [Armour](#armour-in-a-form) |
 | --- | --- | --- | --- |
-| [The Art of Cutting](#the-art-of-cutting) | Sword art; White-touched | A Bladed weapon | Light |
-| [Sword Law](#sword-law) | Sword creed | A medium or heavy Bladed weapon: a sword or heavier | Any |
-| [Pankrash Circle Fighting](#pankrash-circle-fighting) | Fist art, armed or not; defensive | Any weapon or none | Light |
+| [The Art of Cutting](#the-art-of-cutting) | Internal and external sword art; White-touched | A Bladed weapon | Light |
+| [Sword Law](#sword-law) | External sword creed | A medium or heavy Bladed weapon: a sword or heavier | Any |
+| [Pankrash Circle Fighting](#pankrash-circle-fighting) | External fist art, armed or not; defensive | Any weapon or none | Light |
 | [Ki Rata](#ki-rata) | Internal and external fist art | Unarmed | None |
 | [Empty Palms](#empty-palms) | Internal, cold Atum; many palms, thrown far | Unarmed | None |
-| [Krayu Mat and Aguray Mat](#krayu-mat-and-aguray-mat) | Angelic arts | Angels only | Any |
+| [Krayu Mat and Aguray Mat](#krayu-mat-and-aguray-mat) | Internal, angelic arts | Angels only | Any |
 | [Pattram Sword Hand](#pattram-sword-hand) | External killing school | Unarmed | Light |
 | [Leisure Kicks](#leisure-kicks) | External, feet only; the hands only for killing blows | Unarmed | None |
 | [Head of John](#head-of-john) | Internal, hardening; the head only | Three studs set into the skull (one per branch you start) | Light |
 | [Demon Flips the Cart](#demon-flips-the-cart) | Internal and external, strength | Humans and devils only (hot black Atum). You eat three or four times as much as anyone else | Any |
 | [Flying Snow](#flying-snow) | Internal, lightness | Learned over years by listening to the wind; the root costs 6 XP | None |
-| [Shivering Arrow](#shivering-arrow) | Archery, Peregrine Knights; patient | A heavy Bow: a great bow | Any |
+| [Shivering Arrow](#shivering-arrow) | Internal and external archery, Peregrine Knights; patient | A heavy Bow: a great bow | Any |
 | [Twenty Five Purities Path](#twenty-five-purities-path) | Internal, perfection | One of the eighty-eight copies of the manual | None |
-| [The Shadow Arts](#the-shadow-arts) | Assassin schools | Initiation into one of the thirteen hidden clans, and its clan law | Light |
-| [Sword Souls](#sword-souls) | Weapons moved by will | A weapon of your own that you swing or throw. Jagganoth's two secrets need his oath or his blade | Any |
-| [Medicine Palm](#medicine-palm) | Healing art of travelling doctors | A copy of the Blood Flower Manual or a doctor of the order to teach you, and an oath to do no harm | Light |
+| [The Shadow Arts](#the-shadow-arts) | Internal and external assassin schools | Initiation into one of the thirteen hidden clans, and its clan law | Light |
+| [Sword Souls](#sword-souls) | Internal, weapons moved by will | A weapon of your own that you swing or throw. Jagganoth's two secrets need his oath or his blade | Any |
+| [Medicine Palm](#medicine-palm) | Internal healing art of travelling doctors | A copy of the Blood Flower Manual or a doctor of the order to teach you, and an oath to do no harm | Light |
 | [Diamond Soul](#diamond-soul) | Internal, gem-body; protective | A shard of the Worldstone to commune with daily | None |
-| [Pilgrim Fist](#pilgrim-fist) | Wandering order's fist art | Join the wandering order of pilgrims, troubadours and merchants. A staff, a spear, a blade or bare hands | Light |
-| [Murderous Blade](#murderous-blade) | Forbidden draining art | One iron or steel weapon, bonded to you with your own blood and fed fresh blood at every long rest | Any |
-| [Howl of the Cursed](#howl-of-the-cursed) | A curse, not a school | A curse: settle its trigger, its beast and its craving with the GM. Any weapon, or none | Light |
-| [Vertigo Bullet](#vertigo-bullet) | Gun Witches' gun art | One or more guns, and a Gun Witch to teach you | Light |
-| [Rider of the Endless Path](#rider-of-the-endless-path) | Mounted art | A bonded mount: a beast, a machine or a bound shade. Any weapon | Any |
-| [Invincible Heavy Crashing Wave](#invincible-heavy-crashing-wave) | Mendicant Knights' art, for crowds | Taught by Mendicant Knights. Strongest if you own nothing | None |
+| [Pilgrim Fist](#pilgrim-fist) | External, a wandering order's fist art | Join the wandering order of pilgrims, troubadours and merchants. A staff, a spear, a blade or bare hands | Light |
+| [Murderous Blade](#murderous-blade) | Internal, a forbidden draining art | One iron or steel weapon, bonded to you with your own blood and fed fresh blood at every long rest | Any |
+| [Howl of the Cursed](#howl-of-the-cursed) | Neither internal nor external: a curse, not a school | A curse: settle its trigger, its beast and its craving with the GM. Any weapon, or none | Light |
+| [Vertigo Bullet](#vertigo-bullet) | External, the Gun Witches' gun art | One or more guns, and a Gun Witch to teach you | Light |
+| [Rider of the Endless Path](#rider-of-the-endless-path) | External mounted art | A bonded mount: a beast, a machine or a bound shade. Any weapon | Any |
+| [Invincible Heavy Crashing Wave](#invincible-heavy-crashing-wave) | Internal and external, the Mendicant Knights' art, for crowds | Taught by Mendicant Knights. Strongest if you own nothing | None |
 | [Five Elements Internal Technique](#five-elements-internal-technique) | Companion art; internal | A teacher of the exercises, and time to do them. Works beside any Form except Ki Rata's | — |
 | [Fierce Horse Soul](#fierce-horse-soul) | Companion art; internal, defensive | An angelic order to teach you. Any Origin, though most who practise it are angels. Works beside any Form except Ki Rata's | — |
+
+**Internal and external.** An internal style works through the soul and the Atum. An external style is trained into the body by practice and hard knocks. Some styles are both. These words only describe a style: no rule uses them. The lore gives the label for Ki Rata, Empty Palms, Pattram Sword Hand, Leisure Kicks, Head of John, Demon Flips the Cart, Flying Snow, the Shadow Arts, Five Elements and Fierce Horse Soul. For every other style, the label is this game's own reading.
 
 ## How to read a tree
 
@@ -112,7 +114,7 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 
 ## The Art of Cutting
 
-*Sword art; White-touched.* Lore: [The Art of Cutting](../lore/martial-arts/cutting.md).
+*Internal and external sword art; White-touched.* Lore: [The Art of Cutting](../lore/martial-arts/cutting.md).
 
 One act, perfected: cutting down your opponent. The tree rewards single, decisive Strikes and will over steel.
 
@@ -182,7 +184,7 @@ One act, perfected: cutting down your opponent. The tree rewards single, decisiv
 
 ## Sword Law
 
-*Sword creed.* Lore: [Sword Law](../lore/martial-arts/sword-law.md).
+*External sword creed.* Lore: [Sword Law](../lore/martial-arts/sword-law.md).
 
 A sword is a tool for splitting men. No hesitation, no subtlety: the hand becomes the sword.
 
@@ -254,7 +256,7 @@ A sword is a tool for splitting men. No hesitation, no subtlety: the hand become
 
 ## Pankrash Circle Fighting
 
-*Fist art, armed or not; defensive; a road to Royalty.* Lore: [Pankrash Circle Fighting](../lore/martial-arts/pankrash.md).
+*External fist art, armed or not; defensive; a road to Royalty.* Lore: [Pankrash Circle Fighting](../lore/martial-arts/pankrash.md).
 
 The still centre. You stand where you are, let the foe swing with everything it has, and send its own strength back at it. The beetle doesn't need to be stronger than the lion.
 
@@ -500,7 +502,7 @@ An open hand, moving gently, thirty paces from you. Then a palm of air that nobo
 
 ## Krayu Mat and Aguray Mat
 
-*Angelic arts.* Lore: [Krayu Mat and Aguray Mat](../lore/martial-arts/krayu-mat.md).
+*Internal, angelic arts.* Lore: [Krayu Mat and Aguray Mat](../lore/martial-arts/krayu-mat.md).
 
 The oldest martial art in existence. An angel is a flame wearing a suit of armour, and Krayu Mat lets the flame out: first the wings, then a burning crown, then the whole of what's inside. It's terrible to face, but the more of you there is outside the armour, the less there is in it. Aguray Mat is the art within the art, where you burn your own soul to make holy fire.
 
@@ -974,50 +976,47 @@ You can't hit snow. The wind of the blow carries it away. Drift until they're ti
 
     Scroll sideways on a small screen, or [open it full size](tree-diagrams/flying-snow.svg).
 
-**Branch: Leaf** (drifting and mockery). Keystone **You Can't Hit Snow** adds to the Form: a blow that carries you can carry you two bands.
+**Branch: Leaf** (how you make them miss). Keystone **You Can't Hit Snow** adds to the Form: a blow that carries you can carry you two bands.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **On One Leaf** | Passive | Form | While you're light, +1 Defense. |
-| I | **Snow Underfoot** | Upgrade of *Light Body* | Form | You leave no tracks and make no sound. If you start a fight standing on a feature, you may begin Concealed. |
-| II | **Drift Aside** | Interrupt (3 Flame) | On One Leaf | Once a round, after a hit while you're light, move one band away, halve the damage and gain 1 Drift. |
-| II | **The Harder They Swing** | Upgrade of *Light Body* | On One Leaf or Snow Underfoot | A Strike with 5 or more Flame behind it gives you 2 Drift when it misses you, not 1. |
-| II | **Mock and Bound** | Gambit (1 Flame) | On One Leaf | The target gains Hatred of you, and you move one band. |
-| II | **Snow Veil** | Active · Action | On One Leaf or Wind's Ear | Once a fight, vanish into drifting snow and wind: you're Concealed. |
-| II | **Snow Leaves No Track** | Passive | On One Leaf + Lizard Skin ([The Shadow Arts](#the-shadow-arts)) | Your free move doesn't end your concealment. |
+| I | **On One Leaf** | Passive | Form | If you moved on your turn, +1 Defense while you're light, until the start of your next turn. |
+| I | **Lost in the Snow** | Active · Free | Form | You leave no tracks. Once a fight, vanish into a flurry of snow: you're Concealed, even with foes at Close, and gain 1 Drift. |
+| I | **Mock and Bound** | Active · Press | Form | A Press that also gives the target Hatred of you. Then you can move one band, ignoring Withdraw. |
+| II | **Drift Aside** | Interrupt (2 Flame) | On One Leaf or Lost in the Snow | Once a round, after a hit while you're light, move one band away, halve the damage and gain 1 Drift. |
+| II | **The Harder They Swing** | Upgrade of *Light Body* | On One Leaf or Mock and Bound | A Strike with 5 or more Flame behind it gives you 2 Drift when it misses you, not 1. |
 | III | **Nothing to Strike** | Passive | Drift Aside or The Harder They Swing | Areas can't target you unless you're at their centre. |
-| III | **Drift Away** | Upgrade of *Drift Aside* | Drift Aside | Drift Aside costs 2 Flame. |
-| III | **Lost in the Snow** | Passive | Drift Aside | Once a fight, become Concealed as a free action, even with foes at Close. |
 | III | **Lead Them a Dance** | Passive | Mock and Bound | When a foe at Close misses you and the blow carries you, it can stumble after you into the band you land in. If there's a hazard there, the foe is hurt as if you'd pushed it in. |
-| III | **Tired of Chasing** | Passive | The Harder They Swing or Mock and Bound | Once a round, when a foe misses you while you're light, it loses 1 more Flame. |
-| IV | **You Can't Hit Snow** | Passive | Nothing to Strike or Drift Away or Tired of Chasing | Once a round while you're light, an attack that would hit you misses instead on a d6 roll of 6, or 5–6 if it's Declared. |
+| III | **Tired of Chasing** | Passive | The Harder They Swing or Mock and Bound | Your crash gets +1 boon against a foe that has missed you since your last turn. |
+| III | **Laughing All the Way** | Passive | Mock and Bound + Is That All? ([Leisure Kicks](#leisure-kicks)) | Once a round, when a foe with Hatred of you misses you, gain 1 more Drift. |
+| IV | **You Can't Hit Snow** | Active · Free | Nothing to Strike or Lead Them a Dance or Tired of Chasing | Once a round while you're light, when an attack hits you, you can spend 2 Drift to make it miss. That miss gives you no Drift. |
 
-**Branch: Wind** (leaping and flying). Keystone **Flight** adds to the Form: your Rush can cross any number of bands through the air, and Difficult ground doesn't stop it.
+**Branch: Wind** (where you can go). Keystone **Flight** adds to the Form: your Rush can cross any number of bands through the air, and Difficult ground doesn't stop it.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Fingertip Push** | Passive | Form | Your free move covers two bands. |
+| I | **Fingertip Push** | Passive | Form | Your free move covers two bands. On your first turn each fight it covers three, and can give you 3 Drift. |
 | I | **Wind's Ear** | Passive | Form | You hear anything that moves within Medium, so Concealed foes there get no boon against you. |
 | II | **High Ground Always** | Passive | Fingertip Push or Wind's Ear | Your first attack each round counts as made from high ground, wherever you stand. |
 | II | **Ride the Gust** | Upgrade of *Fingertip Push* | Fingertip Push | Your free move ignores Withdraw. |
 | III | **Leap the Field** | Active · Action | High Ground Always or Ride the Gust | Move to any band you can see, ignoring Withdraw. |
-| III | **Fold the Wind** | Passive | High Ground Always + Self ([Words of the Art](art.md#self)) | A move of two or more bands counts as a teleport for your abilities (you still gain Drift from it), and the first time you teleport each round, gain 1 Flame. |
-| III | **Above the Fight** | Upgrade of *High Ground Always* | High Ground Always | The first attack each round of each ally at Close to you also counts as made from high ground. |
+| III | **Fold the Wind** | Passive | High Ground Always + Self ([Words of the Art](art.md#self)) | A move of two or more bands counts as a teleport for your abilities, and your teleports give Drift as moving does. |
+| III | **Above the Fight** | Upgrade of *High Ground Always* | High Ground Always | When you crash on a foe who is really below you, because you're in the air or on high ground, the crash deals extra damage equal to half your Tier (rounded up). |
 | III | **Take Flight** | Upgrade of *Leap the Field* | Leap the Field | Once a fight, Leap the Field costs no action. |
 | IV | **Flight** | Passive | Leap the Field or Fold the Wind | You fly freely. |
 | IV | **Storm Rider** | Upgrade of *Flight* | Flight | Your free move covers three bands, and tight spaces no longer keep blows from carrying you. |
 
-**Branch: Avalanche** (the crash). Keystone **Avalanche** adds to the Form: you can hold up to 5 Drift.
+**Branch: Avalanche** (how you come down). Keystone **Avalanche** adds to the Form: you can hold up to 5 Drift.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Descend** | Active · Press + Move | Form | Once a fight, a Rush from above. The Press gives 1 more Flame, on top of the Rush's, and the target is Prone. |
+| I | **Descend** | Active · Strike | Form | Once a fight, leap at a foe within Short, ignoring Withdraw, gain 2 Drift, then crash on it from high ground. |
 | I | **Highest Branch** | Passive | Form | You start each fight with 1 Drift, and on high ground if there is any in the scene. |
-| II | **Hailstone** | Upgrade of *Descend* | Descend | Descend also lowers the target's Guard by 1 more. |
+| II | **Hailstone** | Upgrade of *Descend* | Descend | Descend is made at the target's Guard − 2. |
 | II | **Fall on Them** | Passive | Descend or Highest Branch | Your crash ignores 2 Armor. |
 | II | **Weightless Blade** | Passive | Highest Branch | When a Strike you make while light hits, gain 1 Drift. |
 | III | **Wind-Blown Blade** | Passive | Weightless Blade + Fingertip Push | If you've moved two or more bands this turn, your crash gets +1 to hit. |
-| III | **Into the Ground** | Passive | Hailstone or Fall on Them | A crash that spends 3 or more Drift also leaves the target Prone. |
+| III | **Into the Ground** | Passive | Hailstone or Fall on Them | When a crash that spends 3 or more Drift hits, it also pushes the target one band. |
 | III | **Snow Settles** | Passive | Fall on Them | If your crash misses, keep half your Drift, rounded down. |
 | III | **Light Again** | Passive | Fall on Them or Weightless Blade | Once a fight, when your crash hits, you're light again at once. |
 | IV | **Avalanche** | Active · Strike | Into the Ground or Snow Settles or Light Again | Once a fight, crash with at least 3 Drift: the Strike also deals half damage to every foe at Close to the target. |
@@ -1029,9 +1028,11 @@ You can't hit snow. The wind of the blow carries it away. Drift until they're ti
 
     The lore has a master nobody could touch, and never shows one killing with this art. The old tree was a third heavy attacks, which is the opposite of weightless, and nothing tied them to the rest. Drift does. Taking your weight back at full speed is Ethan's idea and this game's own reading, not something the lore says. Drift adds nothing below 3 so that floating and then crashing beats crashing every turn.
 
+    The nodes were tidied up around one idea: *you can't hit snow, until it all comes down at once*. Each branch has its own quick way to the first crash, because reaching it a turn sooner matters most at low Tiers. *You Can't Hit Snow* spends the Drift you'd crash with, so you choose between safety and a bigger blow. Small rooms, crowds and being held are still this style's bad days. The [tests](playtest.md#flying-snow-tidied-up) compare the old tree with this one.
+
 ## Shivering Arrow
 
-*Archery, Peregrine Knights; patient.* Lore: [Shivering Arrow](../lore/martial-arts/shivering-arrow.md).
+*Internal and external archery, Peregrine Knights; patient.* Lore: [Shivering Arrow](../lore/martial-arts/shivering-arrow.md).
 
 You decide that someone has to die, and you say so. Then you draw, and hold, and everyone waits. The air shivers, your foe grows desperate, stone stops mattering. You can let go whenever you like: early is a good shot, and late is a legend.
 
@@ -1232,7 +1233,7 @@ Twenty-five ways to hone the soul, written down by a madman. Your skin turns bla
 
 ## The Shadow Arts
 
-*Assassin schools.* Lore: [The Shadow Arts](../lore/martial-arts/shadow-arts.md).
+*Internal and external assassin schools.* Lore: [The Shadow Arts](../lore/martial-arts/shadow-arts.md).
 
 Thirteen hidden clans, and each does one thing better than anyone alive. You belong to one of them. Its art is your obsession and it never fails you. Everything else you know, you stole, and a stolen trick only works properly once.
 
@@ -1354,7 +1355,7 @@ Thirteen hidden clans, and each does one thing better than anyone alive. You bel
 
 ## Sword Souls
 
-*Weapons moved by will, up to a devil-king's own art.* Lore: [Sword Souls](../lore/martial-arts/sword-souls.md).
+*Internal, weapons moved by will, up to a devil-king's own art.* Lore: [Sword Souls](../lore/martial-arts/sword-souls.md).
 
 Your weapon leaves your hand, cuts, and comes back because you told it to. A beginner calls one weapon with a word or a whistle. A master holds a storm of them in the air and never opens their mouth.
 
@@ -1439,7 +1440,7 @@ Your weapon leaves your hand, cuts, and comes back because you told it to. A beg
 
 ## Medicine Palm
 
-*Healing art of travelling doctors.* Lore: [Medicine Palm](../lore/martial-arts/medicine-palm.md).
+*Internal healing art of travelling doctors.* Lore: [Medicine Palm](../lore/martial-arts/medicine-palm.md).
 
 An art of healing and medicine first. Its doctors re-align the Atum with precise presses of the fingers, for people of every race. The same fingers can numb an arm, cripple it for good or stop a heart, and every student learns where those points are. That's why they all swear to do no harm.
 
@@ -1605,7 +1606,7 @@ A shard of the shattered Worldstone teaches your body to be as hard as it is. Bl
 
 ## Pilgrim Fist
 
-*Wandering order's fist art.* Lore: [Pilgrim Fist](../lore/martial-arts/pilgrim-fist.md).
+*External, a wandering order's fist art.* Lore: [Pilgrim Fist](../lore/martial-arts/pilgrim-fist.md).
 
 The road never ends, so neither do you. Pilgrims hit lightly, lose often and get up again, and whoever beats them once has taught them something. One famous master lost both arms to a junior Ki Rata monk in three moves. The order still tells that story, because it's a lesson.
 
@@ -1690,7 +1691,7 @@ The road never ends, so neither do you. Pilgrims hit lightly, lose often and get
 
 ## Murderous Blade
 
-*Forbidden draining art.* Lore: [Murderous Blade](../lore/martial-arts/murderous-blade.md).
+*Internal, a forbidden draining art.* Lore: [Murderous Blade](../lore/martial-arts/murderous-blade.md).
 
 Blood tastes of iron. Wake the iron in your weapon and it drinks from everyone it cuts, and shares the life with you. It feeds you for as long as you feed it. It's always hungry, and the hungrier it gets, the harder it hits.
 
@@ -1777,7 +1778,7 @@ Blood tastes of iron. Wake the iron in your weapon and it drinks from everyone i
 
 ## Howl of the Cursed
 
-*A curse, not a school.* Lore: [Howl of the Cursed](../lore/martial-arts/howl-of-the-cursed.md).
+*Neither internal nor external: a curse, not a school.* Lore: [Howl of the Cursed](../lore/martial-arts/howl-of-the-cursed.md).
 
 Nobody teaches this. Something bit you, or someone cursed you, and now moonlight or a mouthful of the wrong drink turns you into a monster. It hurts. The beast is stronger than you and very hard to put down. Hurt it badly enough, though, and it stops caring who your friends are.
 
@@ -1864,7 +1865,7 @@ Nobody teaches this. Something bit you, or someone cursed you, and now moonlight
 
 ## Vertigo Bullet
 
-*Gun Witches' gun art.* Lore: [Vertigo Bullet](../lore/martial-arts/other-styles.md).
+*External, the Gun Witches' gun art.* Lore: [Vertigo Bullet](../lore/martial-arts/other-styles.md).
 
 A gun is a fist that arrives early. Gun Witches step inside your guard, put the barrel against your ribs and keep turning round you, until you can't say which way is up or where the next shot is coming from.
 
@@ -1946,7 +1947,7 @@ A gun is a fist that arrives early. Gun Witches step inside your guard, put the 
 
 ## Rider of the Endless Path
 
-*Mounted art; two bodies, one fighter.* Lore: [Rider of the Endless Path](../lore/martial-arts/other-styles.md).
+*External mounted art; two bodies, one fighter.* Lore: [Rider of the Endless Path](../lore/martial-arts/other-styles.md).
 
 You and your mount are one fighter with two bodies. The further you ride before the blow, the harder it lands. On foot you are half of yourself.
 
@@ -2032,7 +2033,7 @@ You and your mount are one fighter with two bodies. The further you ride before 
 
 ## Invincible Heavy Crashing Wave
 
-*Mendicant Knights' art; for crowds, and for people who own nothing.* Lore: [Invincible Heavy Crashing Wave](../lore/martial-arts/other-styles.md).
+*Internal and external, the Mendicant Knights' art; for crowds, and for people who own nothing.* Lore: [Invincible Heavy Crashing Wave](../lore/martial-arts/other-styles.md).
 
 Power from humility. You throw the first foe into the second and those two into the third, and the wave runs further the lower you've sunk: penniless, drunk, bleeding and outnumbered.
 
