@@ -1621,7 +1621,7 @@ The road never ends, so neither do you. Pilgrims hit lightly, lose often and get
 **Miles and Lessons.** You earn Miles on the road and Lessons the hard way.
 { #miles-and-lessons }
 
-- **Miles.** Your free move, a Withdraw and a Rush all count, but you earn only 1 Mile a turn, or 2 if you spend an action to Sprint. Going back over a band you've already crossed this turn earns nothing. Neither does teleporting, being pushed, pulled or carried, or moving on someone else's turn. You start each fight with none and lose what's left when it ends.
+- **Miles.** Your free move, a Withdraw and a Rush all count, but you earn only 1 Mile a turn, or 2 if you spend an action to Sprint. Going back over a band you've already crossed this turn earns nothing. Neither does teleporting, being pushed, pulled or carried, or moving on someone else's turn. You start each fight with none and lose what's left when it ends. If you earn one you have no room for, it still counts as earned.
 - **Lessons.** You learn one for each foe, and a mob counts as one foe. Lessons fade when the fight ends, except for a foe that defeated you: you still know its Lesson the next time you meet.
 - **Songs.** An ally can gain from each song once a round, however many troubadours are singing.
 
@@ -1638,58 +1638,57 @@ The road never ends, so neither do you. Pilgrims hit lightly, lose often and get
 | I | **Never Stay Long** | Passive | Form | Your free move ignores Withdraw. |
 | I | **Heal on the Road** | Passive | Form | Regain HP equal to your Tier at the end of each fight. |
 | I | **Walking Staff** | Passive | Form | Your staff or bare hands count as a medium weapon with the Shield tag while you're in Road Stance. |
-| I | **Road Behind the Blow** | Passive | Form | When your Strike hits, you can spend up to 2 Miles to deal +1 damage for each. |
+| I | **Road Behind the Blow** | Upgrade of *Road Stance* | Form | When your Strike hits, you can spend up to 2 Miles to deal +1 damage for each. |
 | II | **Pilgrim's Feet** | Passive | Never Stay Long or Heal on the Road | Travel never tires you. Your free move ignores difficult features. |
 | II | **Second Wind** | Active · Action | Never Stay Long or Heal on the Road | Spend 2 Miles: regain vigor equal to your Tier × 2. |
 | II | **Bad Roads Make Hard Feet** | Passive | Heal on the Road or Walking Staff | +1 Armor while bloodied. |
 | II | **Staff Sweep** | Gambit (2 Flame) | Walking Staff | Your walking staff takes the target's legs: it's Prone. |
-| III | **Walk It Off** | Passive | Second Wind or Bad Roads Make Hard Feet | At the start of your turn, you can spend 1 Mile to clear one status. At a long rest, you clear one more Wound. |
+| III | **Walk It Off** | Upgrade of *Road Stance* | Second Wind or Bad Roads Make Hard Feet | At the start of your turn, you can spend 1 Mile to clear one status. At a long rest, you clear one more Wound. |
 | III | **Road Doctor** | Passive | Pilgrim's Feet + Walk On ([Medicine Palm](#medicine-palm)) | Heal on the Road also heals each ally who fought beside you, for half as much. |
 | III | **Bread and Salt** | Upgrade of *Heal on the Road* | Heal on the Road | Heal on the Road heals your Tier × 2. |
-| IV | **Get Back Up** | Passive | Walk It Off or Road Doctor or Bread and Salt | When a hit would defeat you, you can spend all your Miles, at least 4, to stay up. You have HP equal to your Tier and you're Prone. |
+| IV | **Get Back Up** | Passive | Walk It Off or Road Doctor or Bread and Salt | If a hit would defeat you and you hold at least 4 Miles, you lose them all and stay up with HP equal to your Tier, Prone. |
 | IV | **Last One Standing** | Upgrade of *Get Back Up* | Get Back Up | Get Back Up leaves you with HP equal to twice your Tier. |
 
-**Branch: Troubadour's Rhythm** (the troubadour). Keystone **Chorus** adds to the Form: Marching Song also gives you 1 Flame.
+**Branch: Troubadour's Rhythm** (the troubadour). Keystone **Chorus** adds to the Form: you hear your own songs in full, as your allies do.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Marching Song** | Active · Action | Form | Spend 1 Mile: allies within Short gain 1 Flame. |
-| I | **Road Songs** | Passive | Form | Once a fight, when an ally at Close hits with a Strike, gain 1 Flame. |
-| II | **Steady Beat** | Passive | Marching Song | Allies at Close get +1 to hit. |
+| I | **Marching Song** | Active · Action | Form | Spend 1 Mile: allies within Short can each move one band, ignoring Withdraw, and get +2 Defense until your next turn. You hear it too, for +1 Defense. |
+| I | **Road Songs** | Passive | Form | You start each fight with 2 Miles. |
+| II | **Steady Beat** | Passive | Marching Song | On a turn when you earn a Mile, you keep the beat: allies at Close get +1 to hit until your next turn, and you get +1 to hit with your Press this turn. |
 | II | **Verse and Refrain** | Upgrade of *Marching Song* | Marching Song | Marching Song reaches allies within Medium. |
-| II | **Hymn for the Road** | Upgrade of *Marching Song* | Marching Song | Marching Song also gives each ally it reaches +1 Defense until your next turn. |
-| II | **Shared Wager** | Passive | Marching Song or Road Songs | Once a round, when an ally at Close clashes or is clashed, add up to your Tier in Flame from your own pool to their total. It doesn't use your interrupt. |
+| II | **Hymn for the Road** | Upgrade of *Marching Song* | Marching Song | The next hit on each ally who heard Marching Song deals less damage: half your Tier (rounded up) + 1. For you, it's half your Tier (rounded up). Lasts until your next turn. |
+| II | **Shared Wager** | Active · Free | Marching Song or Road Songs | Once a round, when an ally at Close clashes or is clashed, add up to your Tier in Flame from your own pool to their total. It doesn't use your interrupt. |
+| II | **Dance at the Crossroads** | Passive | Marching Song or Road Songs | At the start of a fight, you and each ally at Close can move one band. |
 | II | **Warden's Song** | Passive | Marching Song + Quick Shot ([Shivering Arrow](#shivering-arrow)) | Allies who hear Marching Song get +1 to hit with ranged attacks until your next turn. |
 | III | **Off the Beat** | Gambit (1 Flame) | Steady Beat or Verse and Refrain | The target loses its interrupt this round. |
-| III | **Drum in the Chest** | Upgrade of *Steady Beat* | Steady Beat | Steady Beat also gives +1 Defense. |
-| III | **Song of Winning** | Passive | Steady Beat | Once a fight, when you or an ally at Close drops a foe, allies within Short gain 1 Flame. |
+| III | **Drum in the Chest** | Upgrade of *Steady Beat* | Steady Beat | While you keep the beat and hold 2 or more Miles, you and allies at Close get +1 Defense. |
+| III | **Song of Winning** | Passive | Steady Beat | Once a round, when you or an ally at Close drops a foe, you gain 1 Mile and whoever dropped it can move one band. |
 | III | **Song for the Fallen** | Active · Action | Hymn for the Road | Once a fight for the whole party, spend 5 Miles: a defeated ally within Short gets up as if Rescued, at no Flame cost. |
 | IV | **Chorus** | Active · Action | Off the Beat or Drum in the Chest or Song for the Fallen | Spend 2 Miles: an ally within Short takes an extra action now. |
-| IV | **Wrong Note** | Upgrade of *Chorus* | Chorus | Chorus also makes one foe within Short lose its interrupt this round. |
 
 **Branch: Merchant's Network** (the merchant). Keystone **The Master Who Lost** adds to the Form: a foe's Strike that misses you teaches you its Lesson too.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Useful News** | Passive | Form | Once a session, learn one rumour about a place or foe you'll face. |
-| I | **Friend in Every Inn** | Passive | Form | In any town you can find a bed, a meal and one friendly face who owes the order. |
-| I | **Thank You for the Lesson** | Passive | Form | The first time each foe's Strike hits you in a fight, gain 1 Flame. |
+| I | **Useful News** | Passive | Form | In any town, a friend of the order gives you a bed and a meal. Once a session, one gives you a rumour about a place or foe you'll face. Once a story, one lends you a weapon, a guide or a hiding place. |
+| I | **Thank You for the Lesson** | Passive | Form | The first time each foe's Strike hits you in a fight, gain 2 Miles once the damage is done. |
 | II | **Know the Style** | Passive | Useful News | At the start of a fight, name one foe: you already know its Lesson. |
-| II | **Studied Many Masters** | Upgrade of *Road Stance* | Useful News or Thank You for the Lesson | You also get +1 to hit against a foe whose Lesson you know. |
-| II | **Dance at the Crossroads** | Passive | Useful News or Friend in Every Inn | At the start of a fight, you and each ally at Close gain 1 Flame. |
-| III | **Walk in Their Rhythm** | Upgrade of *Road Stance* | Studied Many Masters | Once a foe's Strikes have hit you twice in a fight, its Lesson gives +2 Defense instead of +1. |
-| III | **Lesson of the Silent Monk** | Passive | Studied Many Masters | When you Strike a foe whose Lesson you know, you can spend 3 Miles to ignore its Armor. |
-| III | **Seen That Before** | Interrupt | Know the Style or Studied Many Masters | When a foe whose Lesson you know hits you with a Strike, spend 2 Miles to take your Tier less damage. |
+| II | **Studied Many Masters** | Upgrade of *Road Stance* | Useful News or Thank You for the Lesson | A Lesson covers every foe of the same kind. |
+| III | **Walk in Their Rhythm** | Interrupt | Studied Many Masters | When a foe whose Lesson you know moves away from you, move one band with it. |
+| III | **Lesson of the Silent Monk** | Upgrade of *Road Stance* | Studied Many Masters | When you Strike a foe whose Lesson you know, you can spend 3 Miles to ignore its Armor. |
+| III | **Seen That Before** | Active · Strike | Know the Style or Studied Many Masters | Once a fight against each foe that has hit you with a Strike, use its own move on it. If you hit, choose one: deal extra damage equal to your Tier × 2, or give it the status its last hit gave you. |
 | III | **Ringside Lessons** | Passive | Studied Many Masters + Ringside Crowd ([Pankrash Circle Fighting](#pankrash-circle-fighting)) | When a foe's Strike hits an ally at Close to you, you learn its Lesson too. |
 | III | **Caravan Guard** | Passive | Know the Style + Steady Beat | Allies at Close to you also get the Defense your Lessons give you. |
-| III | **Favours Owed** | Passive | Know the Style or Friend in Every Inn | Once a story, a contact lends you a weapon, a guide or a hiding place. |
-| IV | **The Master Who Lost** | Passive | Lesson of the Silent Monk or Seen That Before or Caravan Guard or Favours Owed | Your attacks ignore Scale against a foe whose Lesson you know. |
+| IV | **The Master Who Lost** | Passive | Lesson of the Silent Monk or Seen That Before or Caravan Guard or Walk in Their Rhythm | Your attacks ignore Scale against a foe whose Lesson you know. |
 
 **Capstone (Tier V, two keystones):** **The Long Pilgrimage** · Action: once a story, call in the order: allies of the road arrive at the start of the next round (GM sets them at your Tier − 1).
 
 ??? note "Design note"
 
     The lore gives this style one famous defeat and a road, so those are its two rules. The old Form gave +1 Defense and +1 Armor for moving one band, and nothing else in the tree cared about the road. *Lesson of the Silent Monk* no longer needs a node from Ki Rata, which [stands alone](#always-on) and wouldn't teach it.
+
+    In December 2026 we tidied the tree up around one idea: you lose, you learn, and you get up again. Songs now give movement, Miles or Defense, never Flame, and the singer hears them too, so a troubadour alone on the road still has a use for them. *Seen That Before* used to soften a blow, which Miles already do, and now it gives the blow back. The ways to spend Miles are upgrades of *Road Stance*, because you choose when to use them. *Friend in Every Inn* and *Favours Owed* are part of *Useful News*, and *Wrong Note* went because *Off the Beat* does the same job. The [playtest page](playtest.md#pilgrim-fist-tidied-up) has the numbers.
 
 ## Murderous Blade
 

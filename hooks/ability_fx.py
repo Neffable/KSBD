@@ -271,8 +271,8 @@ TRIG_WHAT = {"heap", "contempt", "flame", "halo", "haloTo", "vig", "hp", "drain"
              "keepHalf", "keepAll", "burnClose", "nextStrikeDamage", "nextStrikeEdge", "move", "nextVs", "curseSrc",
              "curseFoes", "drainNear", "teamFlame", "hatredAll", "conceal", "markFoe", "nameFoe",
              "clearSt", "ask", "theirFlame", "nextBoon", "strikeUp", "pushSrc",
-             "wise", "points", "readFoe", "sheathe", "doom", "def", "freeRush", "store", "perch", "bell", "orbit", "unhide", "sate", "starve", "calm", "bargain", "song", "drift", "hide", "bite", "hurtNear", "poem", "passVertigo"}
-GIVE = {"nextBoon", "vig", "def", "flame", "hp", "act", "clear", "rescue", "halo", "clearSt", "press", "strike", "swap", "conceal", "half", "armor", "zero", "fetch", "skin"}
+             "wise", "points", "readFoe", "sheathe", "doom", "def", "freeRush", "store", "perch", "bell", "orbit", "unhide", "sate", "starve", "calm", "bargain", "miles", "steps", "win", "drift", "hide", "bite", "hurtNear", "poem", "passVertigo"}
+GIVE = {"nextBoon", "vig", "def", "flame", "hp", "act", "clear", "rescue", "halo", "clearSt", "press", "strike", "swap", "conceal", "half", "armor", "zero", "fetch", "skin", "step", "hymn"}
 SELF = {"act", "clear", "steady", "ward", "onestone", "flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt", "gate", "sheathe", "stepCut", "bloom",
         "plant", "beg", "calm", "contempt", "undying", "cursed", "vanish", "sink", "feed", "mount", "remount", "hide", "burn", "nextHit", "nextDmg", "strikeBoon", "wound"}
 ATK_OK = {"weight", "fist", "flat", "halo6", "take", "kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boons", "hit", "pierce", "ignGuard", "ignScale", "ignCover",
@@ -298,7 +298,8 @@ ATK_OK = {"weight", "fist", "flat", "halo6", "take", "kind", "tp", "n", "close",
           "heart",  # The Points Close
           "bonusOnly",  # Wrecking Ball
           "hide", "useUp",  # Black Powder, Black Lotus
-          "breaths", "breathBack", "same"}  # Sever Rock, Thirty Places, Terrible Sight
+          "breaths", "breathBack", "same",  # Sever Rock, Thirty Places, Terrible Sight
+          "seen"}  # Seen That Before
 FOE_OK = {"x", "r", "st", "push", "pull", "hatred", "hateGuard", "dmg", "need", "hazDmg", "noInt", "at", "rng", "pierce", "curse", "hazx2", "opt",
           "turns", "drain", "if", "pre", "law", "learn", "contest", "brk", "term", "out", "sunder", "dust", "cow", "unbind",
           "unhide", "turncoat", "puppet", "noHit", "clearDebt", "path", "perFoe"}
@@ -313,7 +314,7 @@ COND_OK = {"declared", "tMocked", "bloodied", "tBloodied", "higher", "lower", "m
            "sorcery", "bands", "dropped", "aTag", "pressedNow", "onFeature", "usedInt", "fallen", "tier", "lesson", "own", "did",
            "resonant", "has", "hasBad", "overext", "clasher", "lost", "noKit", "fact", "used", "usedNow", "isStrike", "notAttacked", "gnext", "hitMe",
            "word", "stepped", "armored", "tQuarry", "tPet", "petStrike", "tOwes", "@me", "atPost", "tTaught", "round", "always", "movedNow", "tStruck<2", "bleeding",
-           "mySt", "tWise", "tRead", "aFirst", "tAtkAlly", "voice", "walls", "fromHigh", "noAtkLast", "hurt", "knows", "mateClose", "staff", "iron", "blade", "vert", "spun", "aimed", "speed", "rode2", "mounted",
+           "mySt", "tWise", "tRead", "aFirst", "tAtkAlly", "voice", "walls", "fromHigh", "noAtkLast", "hurt", "knows", "mateClose", "staff", "iron", "blade", "vert", "spun", "aimed", "speed", "rode2", "mounted", "beat", "beatNow",
            "hunt", "huntFar", "huntGuilty", "takeable", "adrift", "crash", "drift", "beast", "claws", "winded", "hitBlood", "hideLow", "hideUp", "tBitten", "savage", "focused", "breath", "tSundered",
            "shown", "burnt", "isPress", "moreFlame", "depth", "lit", "fuel", "noFuel", "threw", "clarity", "eye",
            "fresh", "mateAt", "tFlame", "clan", "foeNew", "packOn"}  # The Shadow Arts: a trick nobody here has seen, a foe your partner is on too
@@ -1287,9 +1288,6 @@ LINKS = [
     # Pilgrim Fist and songs
     (r"Regain HP equal to your Tier at the end of each fight|Heal on the Road heals your Tier x 2", STORY_LINE),
     (r"Marching Song reaches allies within Medium", frider("Marching Song", on="give", set={"r": 2})),
-    (r"Marching Song also gives each ally it reaches \+1 Defense until your next turn", frider("Marching Song", add=[dict(x="give", what="def", n=1, who="allies", r="same")])),
-    (r"Steady Beat also gives \+1 Defense", P("aura", what="def", n=1, r=0, song="Drum in the Chest")),
-    (r"Chorus also makes one foe within Short lose its interrupt this round", frider("Chorus", add=[dict(x="foe", r=1, noInt=1, opt=1)])),
     # Murderous Blade (the rest is in ability_fx_said.py)
     (r"Your free move toward a bloodied foe ignores Withdraw", P("pursuit", n=1, of="bloodied")),
     (r"Foes of a lower Tier take a curse to attack you", P("curseIn", n=1, **iff("lower"))),
@@ -1573,7 +1571,7 @@ INT_DO = {"def", "curse", "worse", "miss", "cancel", "redirect", "half", "zero",
           "pushSrc", "stSrc", "noIntSrc", "drainSrc", "strike", "press", "follow", "reroll", "reflect", "stay1", "heal",
           "selfSt", "kettle", "moveTgt", "overbear", "after", "hurtSrc", "clashWin", "stop", "turn", "act", "takeHalf",
           "shadePress", "hammer", "boonVs", "hold", "curseNext", "healTgt", "startFlame", "disarm", "skin", "debt",
-          "vigor2", "hook", "lackey", "soldier", "clearSelf", "flameTgt", "haloWager", "vigor", "nextStrike", "noAtk", "reflectHalf", "clashFor", "absorb", "outMiss", "shout", "vertSrc", "vertHit", "mount", "speed", "seal", "drift", "focus", "brow"}
+          "vigor2", "hook", "lackey", "soldier", "clearSelf", "flameTgt", "haloWager", "vigor", "nextStrike", "noAtk", "reflectHalf", "clashFor", "absorb", "outMiss", "shout", "vertSrc", "vertHit", "mount", "speed", "seal", "drift", "focus", "brow", "with"}
 INT_IF = {"sorcery", "cutSpell", "form", "lesson", "adrift", "aVert", "aClose", "aTierLE", "tLower", "aWithin", "aHatred", "aPet", "devil", "aBreached", "tDebt", "mounted", "seal", "focused", "seen"}
 
 # (pattern, what it says about the moment)
@@ -1866,7 +1864,7 @@ def read_ability(name, typ, slot, cost, text, upgrades=None, tree=None, verb=Non
         spec["slot"] = slot
     if cost:
         spec["c"] = cost
-    if r.once:
+    if r.once and not (r.atk or {}).get("seen"):  # Seen That Before is once against each foe, not once
         spec["once"] = r.once
     m = re.search(r"\b[Ss]pend (\d) Miles?: ", text) if typ == "Active" else None
     if m:
@@ -1883,6 +1881,9 @@ def read_ability(name, typ, slot, cost, text, upgrades=None, tree=None, verb=Non
             spec["once"] = lim.group(1).lower()
     if typ == "Active" and r.fx and not r.atk and all(x["x"] == "trig" and x["on"] == "fightStart" for x in r.fx):
         spec["t"] = "P"  # done before the fight (Named Arrow): nothing to press during it
+        spec.pop("slot", None)
+    if name == "Shared Wager":
+        spec["t"] = "P"  # free, and asked about in the clash itself: no button of its own
         spec.pop("slot", None)
     if re.search(r"\bWord\b", text) or (tree == "Word-Smith" and name.isupper()):
         spec["word"] = 1  # a Word of power, for the abilities about Words

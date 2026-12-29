@@ -2183,6 +2183,7 @@
     if (!t.st[s]) { fx("float", { on: t.id, text: s, cls: "status" }); if (bad(s)) since(t, "status", { name: s }); }
     if (s === "Bleeding") bleedMark(t);
     t.st[s] = { left: left, src: src ? src.id : null };
+    if (src && src.side !== t.side && t.lessons && s !== "Hatred") (t.gaveSt = t.gaveSt || {})[src.id] = s; // for Seen That Before
     if (s === "Exposed") t.feintHush = null;
     if (s === "Exposed" && src && src !== t && forRound) t.st[s].round = { no: G.round, ends: !(G.turn && G.turn.u === src) };
     if (s === "Hatred") t.st[s].of = t.hated;
@@ -2585,6 +2586,7 @@
     if (n > 0 && t.zeroBy && alive(byId(t.zeroBy))) { log("pc", nm(t) + " is inside the " + esc(t.zeroWhy || "shield") + ": no damage."); n = 0; }
     if (n > 0 && src && src.side === "foe" && t.side === "pc") n = wholeStone(t, n, src);
     if (n > 0 && tenetsCut(t, src)) { var spared = Math.min(n, tenetsCut(t, src)); n -= spared; log("pc", nm(src) + " is Guilty: " + spared + " less damage to " + nm(t) + " (Tenets)."); }
+    if (n > 0 && t.hymn && src && src.side !== t.side) n = hymnTakes(t, n);
     if (n > 0 && t.miles && src && src.side !== t.side) n = roadSoften(t, n, o);
     if (n > 0) since(t, "hurt", src, n); else if (src) since(t, "none", src);
     if (n <= 0) { log("info", nm(t) + " takes no damage.", o.math); fx("float", { on: t.id, text: "0", cls: "zero" }); return 0; }
@@ -2742,6 +2744,7 @@
       log("pc", "The arrow " + nm(fb) + " loosed before the fight comes down on " + nm(ft) + " (Nowhere to Hide).");
       await strike(fb, ft, guardOf(ft, fb), { label: "Nowhere to Hide", dmg: ft.guilty ? 0 : fb.T, noPay: true, unpaid: true, noReact: true });
     }
+    while (G.steps && G.steps.length && !G.over) { var stp = G.steps.shift(); if (alive(byId(stp.id))) await freeStep(byId(stp.id), stp.why); }
     while (G.bites && G.bites.length && !G.over) {
       var bt = G.bites.shift(), bh = byId(bt.by), bq = byId(bt.id);
       if (alive(bh) && alive(bq)) await trapBite(bh, bq);
@@ -3732,6 +3735,7 @@
         case "strike": return "Strike it (wager " + p.F + ")";
         case "press": return "Press it first";
         case "follow": return "follow it to Close";
+        case "with": return "move one band with it";
         case "stop": return "it stops one band short";
         case "reroll": return "it rerolls and keeps the lower";
         case "reflect": return "the blow lands on the attacker instead";
@@ -4557,6 +4561,7 @@
           if (c.prey && (p.quarry !== u.id || !preySeen(p) || !gtag(p, "everyStep") && (how === "teleport" || hardGround(u, p)))) return;
           if ((c.if || []).indexOf("aClose") >= 0) { if (leaving.indexOf(p) < 0 || now === 0 || how === "teleport" || how === "slip") return; }
           else if (now <= before) return;
+          if ((c.if || []).indexOf("lesson") >= 0 && !knowsLesson(p, u)) return;
         } else {
           if (c.tag === "toward" && now >= before) return;
           var aw = (c.if || []).filter(function (k) { return k.indexOf("aWithin:") === 0; })[0];
@@ -4566,7 +4571,7 @@
           if (spendsDraw(p, c) && p.ctrl !== "me") return; // not worth the arrow
         }
         if (gIntHas(c, "strike") && p.F < Math.max(1, guardOf(u, p))) return;
-        if (gIntHas(c, "follow") && canMove(p)) return;
+        if ((gIntHas(c, "follow") || gIntHas(c, "with")) && canMove(p, false, true)) return;
         out0(p, c);
       });
       function out0(p, c) { opts.push({ id: "gint", who: p, c: c, label: c.src + " (" + p.name + "): " + gIntSays(p, c, u, u), text: c.text || "" }); }
@@ -4576,6 +4581,7 @@
       var p = x.who, v = 0;
       x.c.do.forEach(function (e) {
         if (e.e === "strike") v += 4;
+        if (e.e === "with") v += bloodied(p) || band(p, u) <= reachOf(p) ? 0 : 2.5;
         if (e.e === "follow") v += foesAtClose(p).length || bloodied(p) ? 0 : 2;
         if (e.e === "stop") v += 3;
         if (e.e === "hook") v += 2.5;
@@ -4600,6 +4606,7 @@
           log("pc", nm(u) + "'s move is cancelled (" + esc(c.src) + ").");
         } else if (alive(u)) setCell(u, back);
       } else if (x.e === "follow") { setCell(p, u.pos); log("pc", nm(p) + " follows " + nm(u) + " to Close."); }
+      else if (x.e === "with") { if (alive(u) && band(p, u) > 0) await stepUnit(p, toward(p, u), "slip", true); }
       else if (x.e === "stSrc") gIntSt(u, x.st, p, c);
       else if (x.e === "hook") {
         await gambit(p, u, 0, "Hook", function (q) { setCell(q, from0.c); setStatus(q, "Immobile", 1, p); if (S(q, "Immobile")) log("pc", nm(q) + " is hooked mid-step: the move is cancelled and it's Immobile (" + esc(c.src) + ")."); gtrig(p, "hookHit", q, {}); });
@@ -4698,7 +4705,7 @@
     var short = at <= dt ? { u: a, n: dt - at + 1 } : { u: t, n: at - dt + 1 };
     if (short.u.side === "pc") {
       var lend = allies(short.u).filter(function (p) { return band(p, short.u) === 0 && p.F >= short.n && p.T >= short.n && gtagRec(p, "shareWager"); })[0];
-      if (lend) {
+      if (lend && (lend.ctrl !== "me" || !asks() || await askModal(lend, "Shared Wager", nm(short.u) + " is about to lose the clash, " + Math.max(at, dt) + " to " + Math.min(at, dt) + ". Add " + short.n + " of " + nm(lend) + "'s Flame to win it?", [{ label: "Add " + short.n + " Flame", text: "You have " + lend.F + ". Once a round, and it doesn't use your interrupt", v: true }, { label: "Keep it", v: false }]))) {
         onceUse(lend, gtagRec(lend, "shareWager")); lend.F -= short.n; gainHalo(lend);
         if (short.u === a) at += short.n; else dt += short.n;
         log("pc", nm(lend) + " adds " + short.n + " Flame to " + nm(short.u) + "'s total (Shared Wager).");
@@ -5120,7 +5127,7 @@
       a.strHits = a.strHits || {}; a.strHits[t.id] = (a.strHits[t.id] || 0) + 1;
       if (r.crit) gAllyTrig(a, "allyCrit");
       gAllyTrig(a, "allyStrike");
-      if (a.side !== t.side) { roadLesson(t, a); await roadAsk(a, t, w, ho, r); await roadStrike(a, t, ho); await soulTinder(a, t, ho); }
+      if (a.side !== t.side) { roadLesson(t, a); await roadAsk(a, t, w, ho, r); await roadStrike(a, t, ho); if (ho.seen) await roadSeen(a, t, ho); await soulTinder(a, t, ho); }
       var letGo = sealGo(a, t);
       var hp1 = t.HP;
       r.dealt = await landStrike(a, t, w, ho, r); r.on = t;
@@ -5129,6 +5136,7 @@
       if (kicks(a) && !o.hands && a.side !== t.side) gainContempt(a, 1, "a kick lands");
       if (t.HP < hp1 && a.side !== t.side) tearSilk(t);
       if (letGo) await sealAnswer(a, t, letGo);
+      if (t.thanks) { t.thanks = false; if (a.side !== t.side) gtrig(t, "taught", a, {}); } // the first time, once the damage is done
       if (t.hold1) t.hold1 = null;
       t.mileUse = undefined;
     } else {
@@ -5317,6 +5325,7 @@
     if (o.line && o.line.id === t.id) put(o.line.n, "The Line", CUTTING);
     if (o.hands) { dmg += handsDmg(a, o); notes.push("the killing blow +" + handsDmg(a, o)); if (a.has["Both Hands"]) { ignore = true; notes.push("Both Hands: ignores Armor"); } }
     if (o.road) { dmg += o.road; notes.push("Road Behind the Blow +" + o.road); }
+    if (o.seenDmg) { dmg += o.seenDmg; notes.push("Seen That Before +" + o.seenDmg); }
     if (o.pierce) pen += o.pierce;
     if (metalOn(a, t)) { ignore = true; notes.push("Answer in Metal: ignores Armor"); }
     var recited = lawDmg(a, t); if (recited) { dmg += recited; notes.push("Recite the Law +" + recited); }
@@ -5485,6 +5494,7 @@
       if (a.def && a.def.jaws && band(a, t) === 0 && !t.heldBy && !shrugsOff(t, "Immobile") && !(hunts(t) && gimmune(t, "Immobile"))) { t.heldBy = a.id; a.holding = t.id; t.st.Immobile = { left: 99 }; log("foe", nm(a) + "'s jaws lock on " + nm(t) + ": held."); }
       if (a.def && a.def.knuckle) await pushAway(t, a);
       if (o.onHit) o.onHit(t);
+      if (o.seenSt) { setStatus(t, o.seenSt, o.seenSt === "Poisoned" || o.seenSt === "Bleeding" ? 99 : 1, a); if (S(t, o.seenSt)) log("pc", nm(t) + " is <b>" + o.seenSt + "</b>, by its own move (Seen That Before)."); }
       if (gtag(a, "woundSpread") && !S(t, "Bleeding")) { setStatus(t, "Bleeding", 99, a); if (S(t, "Bleeding")) log("pc", nm(t) + " is <b>Bleeding</b> (Open Wound)."); }
       // a crit with a Smashing weapon may knock the target back one band, free
       if (r.crit && a.smashing && alive(t) && !S(t, "Immobile")) {
@@ -5888,6 +5898,8 @@
     u.bandsLast = u.bandsTurn || 0;
     u.movedTurn = u.stepped = u.retreated = false; u.bandsTurn = 0; u.circled = false; u.bloomOn = false;
     u.defBonus = 0; u.armorBonus = 0; u.tempDef = 0; u.fallOn = false;
+    u.beat = false;
+    G.units.forEach(function (x) { if (x.hymn && x.hymn.by === u.id) x.hymn = null; });
     if (u.solid) { u.solid = false; if (gtag(u, "drift")) log("pc", nm(u) + " is light again."); }
     if (u.lastStand) u.lastStand.on = true;
     if (u.lifeCut) { u.lifeCut.on = true; addFlame(u, 4); log("pc", nm(u) + " gains 4 Flame, and their Strikes this turn can't miss (The Life Cut)."); }
@@ -6505,10 +6517,47 @@
 
   // Pilgrim Fist (Road Stance). u.miles is how many Miles they hold, and
   // u.lessons maps each foe they've learned to how often its Strikes have hit them.
+  // u.beat: they've earned a Mile since their last turn began. u.gaveSt maps a foe to the status its last hit gave them.
   var GETUP = 4; // the least Get Back Up can be paid with
   var SONGS = { "Marching Song": 1, "Chorus": 1 };
   function mileCap(u) { return u.has && u.has["Get Back Up"] ? 7 : 5; } // the pilgrim's keystone
-  function knowsLesson(u, f) { return !!f && !!u && !!u.lessons && u.lessons[f.id] !== undefined && gtag(u, "lessons"); }
+  function foeKind(f) { return f.def && f.def.name || f.key || f.name; }
+  function knowsLesson(u, f) {
+    if (!f || !u || !u.lessons || !gtag(u, "lessons")) return false;
+    return u.lessons[f.id] !== undefined || gtag(u, "lessonKind") && Object.keys(u.lessons).some(function (id) { var x = byId(id); return !!x && foeKind(x) === foeKind(f); });
+  }
+  function gainMiles(u, n, why) {
+    if (!gtag(u, "miles")) return;
+    var was = u.miles || 0; u.miles = Math.min(mileCap(u), was + n);
+    if (u.miles > was) log("pc", nm(u) + " gains " + (u.miles - was) + " Mile" + (u.miles - was > 1 ? "s" : "") + " (" + u.miles + " of " + mileCap(u) + ", " + esc(why) + ").");
+  }
+  function chorusKey(u) { return u.form === "Road Stance" && !!u.has && !!u.has.Chorus; } // the troubadour's keystone
+  // Hymn for the Road: the next hit on someone who heard it
+  function hymnTakes(t, n) {
+    var h = t.hymn, cut = Math.min(n, h.n); t.hymn = null;
+    log("pc", nm(t) + " takes " + cut + " less damage (Hymn for the Road)."); return n - cut;
+  }
+  // one band outside your own free move. slip: it ignores Withdraw (Marching Song); without it, nobody
+  // can walk away from a foe at Close (Dance at the Crossroads, Song of Winning)
+  async function freeStep(a, why, slip) {
+    if (!alive(a) || a.crew || S(a, "Prone") || canMove(a, false, true) || !slip && mustWithdraw(a, null)) return;
+    var to = null, me = a.ctrl === "me" && asks(), f = nearestFoe(a);
+    if (me) {
+      render();
+      to = await askModal(a, why, nm(a) + " can move one band" + (slip ? ", ignoring Withdraw" : "") + ". It doesn't use their free move.", links(a.pos).map(function (z) {
+        var hz = feat(z, 0, "hazard", a);
+        return { label: ZS()[z].name, text: (f ? bandName(dist(z, f.pos)) + " from " + f.name : "") + (hz ? ", " + hz.name.toLowerCase() + " (hazard)" : "") + (feat(z, 0, "high") ? ", high ground" : "") + (feat(z, 0, "cover") ? ", cover" : ""), v: z + 1 };
+      }).concat([{ label: "Stay here", v: 0 }]), "kp-mgrid");
+      to = to ? to - 1 : null;
+    } else if (f && !goneQuiet()) { // the computer closes in when nobody is in reach, and shooters step back
+      if (band(a, f) > reachOf(a) && !bloodied(a)) to = nextCell(a, toward(a, f)).c;
+      else if (slip && band(a, f) === 0 && reachOf(a) > 0) { var away = awayCell(a, f); if (away) to = away.c; }
+      if (to !== null && (to === a.pos || feat(to, 0, "hazard", a))) to = null;
+    }
+    if (to === null || !alive(a)) return;
+    log("pc", nm(a) + " moves one band (" + esc(why) + ").");
+    await stepUnit(a, { to: to }, "slip", true);
+  }
   function spendMiles(u, n) { u.miles = Math.max(0, (u.miles || 0) - n); }
   // a song each ally can hear once a round; asking uses it up
   function hears(a, song) {
@@ -6522,22 +6571,25 @@
     tc.trod = tc.trod || {}; tc.trod[from] = 1;
     if (tc.trod[to]) return;
     tc.trod[to] = 1;
-    if (teleport || (tc.miles || 0) >= (tc.paidSprint ? 2 : 1) || (u.miles || 0) >= mileCap(u)) return;
+    if (teleport || (tc.miles || 0) >= (tc.paidSprint ? 2 : 1)) return;
+    if (!u.beat && gtag(u, "beat")) { u.beat = true; log("pc", nm(u) + " keeps the beat until their next turn (Steady Beat)."); }
+    if ((u.miles || 0) >= mileCap(u)) return; // earned, with no room for it
     tc.miles = (tc.miles || 0) + 1; u.miles = (u.miles || 0) + 1;
     log("pc", nm(u) + " walks a Mile (" + u.miles + " of " + mileCap(u) + ").");
   }
   // hits: 1 when a Strike of theirs has just hit you, 0 when you learn it some other way
   function learnLesson(u, f, hits, why) {
     u.lessons = u.lessons || {};
-    var isNew = u.lessons[f.id] === undefined;
+    var isNew = u.lessons[f.id] === undefined && !knowsLesson(u, f);
     u.lessons[f.id] = (u.lessons[f.id] || 0) + hits;
-    if (isNew) log("pc", nm(u) + " learns " + nm(f) + "'s Lesson: +1 Defense against it" + (why ? " (" + esc(why) + ")" : "") + ".");
+    if (isNew) log("pc", nm(u) + " learns " + nm(f) + "'s Lesson: +1 Defense against " + (gtag(u, "lessonKind") ? "all its kind" : "it") + (why ? " (" + esc(why) + ")" : "") + ".");
   }
   function roadLesson(t, a) {
     if (gtag(t, "lessons")) {
       t.taught = t.taught || {};
       learnLesson(t, a, 1);
-      if (!t.taught[a.id]) { t.taught[a.id] = 1; gtrig(t, "taught", a, {}); }
+      if (t.gaveSt) delete t.gaveSt[a.id];
+      if (!t.taught[a.id]) { t.taught[a.id] = 1; t.thanks = true; }
     }
     sideOf(t.side).forEach(function (p) { if (p !== t && alive(p) && band(p, t) === 0 && gtag(p, "ringside") && gtag(p, "lessons") && !knowsLesson(p, a)) learnLesson(p, a, 0, "Ringside Lessons"); });
   }
@@ -6547,7 +6599,7 @@
   async function roadAsk(a, t, w, o, r) {
     t.mileUse = undefined;
     if (!t.miles || !gtag(t, "miles") || t.ctrl !== "me" || !asks() || o.zeroWhy) return;
-    var est = Math.max(0, gEstDmg(a, t, w, o, r) - (o.cutDmg || 0)), left = gLeft(t), up = gtag(t, "getUp"), opts = [];
+    var est = Math.max(0, gEstDmg(a, t, w, o, r) - (o.cutDmg || 0) - (t.hymn ? t.hymn.n : 0)), left = gLeft(t), up = gtag(t, "getUp"), opts = [];
     if (!est) return;
     for (var k = 0; k <= Math.min(t.miles, est); k++) {
       var after = est - k, falls = after >= left;
@@ -6591,12 +6643,19 @@
       if (k) { spendMiles(a, k); o.road = k; }
     }
   }
+  // Seen That Before: the foe's own move, for more damage or for the status it gave them
+  async function roadSeen(a, t, o) {
+    var st = (a.gaveSt || {})[t.id], n = 2 * a.T, pick = "dmg";
+    if (st && (S(t, st) || t.kind === "mob" && st === "Exposed")) st = null;
+    if (st && a.ctrl === "me" && asks()) pick = await askModal(a, "Seen That Before", nm(a) + " hits " + nm(t) + " with its own move.", [{ label: "+" + n + " damage", v: "dmg" }, { label: "It's " + st, text: "The status its last hit gave you", v: "st" }]) || "dmg";
+    if (pick === "st") o.seenSt = st; else o.seenDmg = n;
+  }
   // the computer keeps walking: a step out after the blow, a step back in next turn
   async function roadWander(u) {
     var tc = T();
     if (!(gtag(u, "miles") && (u.miles || 0) < mileCap(u) || isLight(u) && (u.drift || 0) < driftCap(u)) || !alive(u) || G.over || tc.moved || S(u, "Prone") || canMove(u)) return;
     if (foesAtClose(u).length && !gflag(u, "freeWithdraw")) return;
-    var sing = u.has && (u.has["Steady Beat"] || u.has["Caravan Guard"]), here = allies(u).some(function (x) { return !x.crew && x.pos === u.pos; });
+    var sing = u.has && (u.beat || u.has["Caravan Guard"]), here = allies(u).some(function (x) { return !x.crew && x.pos === u.pos; });
     if (sing && here) return; // they're worth more beside the people they help
     var best = null, bs = -99;
     links(u.pos).forEach(function (c) {
@@ -8869,7 +8928,7 @@
     if (h.abil.concat(h.form || []).some(function (n) { return (afx(n) || {}).src === "Medicine Palm"; })) { var kept = (UI.setup.oath || {})[u.key]; u.oath = OATHS[kept] ? kept : "kept"; }
     u.iron = ironArm(h.gear, u.atags);
     u.unarmed = u.atags.indexOf("Unarmed") >= 0;
-    u.miles = 0; u.lessons = {}; u.mount = null; u.drift = 0; u.contempt = 0;
+    u.miles = 0; u.lessons = {}; u.beat = false; u.hymn = null; u.gaveSt = {}; u.mount = null; u.drift = 0; u.contempt = 0;
     if (h.abil.concat(h.form || []).some(function (n) { return (afx(n) || {}).src === RIDER; }) && !again) mountSetup(u);
     var on = {}, texts = {}, pl = h.plan;
     if (pl) {
@@ -9283,8 +9342,10 @@
       case "usedInt": return !!(u.gonce && u.gonce["i:" + arg]);
       case "fallen": return Object.keys(u.felled || {}).length >= +arg;
       case "tier": return u.T >= +arg;
-      case "lesson": return arg === "2" ? knowsLesson(u, t) && u.lessons[t.id] >= 2 : knowsLesson(u, t);
-      case "lessonOf": var lo = arg.split("|"), lu = byId(lo[0]); return knowsLesson(lu, t) && lu.lessons[t.id] >= +lo[1]; // an ally's Lesson, for Caravan Guard
+      case "lesson": return knowsLesson(u, t);
+      case "lessonOf": return knowsLesson(byId(arg), t); // an ally's Lesson, for Caravan Guard
+      case "beat": return !!u.beat && (u.miles || 0) >= (+arg || 0);
+      case "beatNow": return !!u.beat && !!G.turn && G.turn.u === u;
       case "own": return !!(u.has && u.has[arg]);
       case "has": return arg.split("|").some(function (s) { return S(u, s); });
       case "hasBad": return Object.keys(u.st).some(bad);
@@ -9430,10 +9491,10 @@
       if (a === u || a.side !== u.side || !alive(a) || !a.gp) return;
       a.gp.forEach(function (c) {
         if (c.x !== "aura" || c.what !== x || band(a, u) > c.r) return;
-        var own = (c.if || []).filter(function (k) { return /^((form|own):|mounted$)/.test(k); });
+        var own = (c.if || []).filter(function (k) { return /^((form|own|beat):|beat$|mounted$)/.test(k); });
         if (!own.every(function (k) { return gcond(k, a, null, {}); })) return;
         // a "lesson" is one the ability's owner knows, whoever it's helping
-        var rest = (c.if || []).filter(function (k) { return !/^((form|own):|mounted$)/.test(k); }).map(function (k) { return k === "lesson" ? "lessonOf:" + a.id + "|0" : k === "lesson:2" ? "lessonOf:" + a.id + "|2" : k; });
+        var rest = (c.if || []).filter(function (k) { return !/^((form|own|beat):|beat$|mounted$)/.test(k); }).map(function (k) { return k === "lesson" ? "lessonOf:" + a.id : k; });
         out.push(Object.assign({}, c, { x: x, if: rest.length ? rest : undefined, src: c.src + " (" + a.name + ")" }));
       });
     });
@@ -9535,10 +9596,14 @@
         case "nameFoe":
           var nf = enemies(u).sort(function (a, b) { return (b.kind === "Legend" ? 1 : 0) - (a.kind === "Legend" ? 1 : 0) || b.T - a.T || (b.HP || 0) - (a.HP || 0); })[0];
           if (nf && gtag(u, "lessons")) learnLesson(u, nf, 0, c.src); break;
-        case "song":
-          var hs = sideOf(u.side).filter(function (x) { return x !== u && !x.crew && band(x, u) <= c.r && hears(x, c.src); });
-          hs.forEach(function (x) { addFlame(x, n); });
-          if (hs.length) log("pc", hs.map(nm).join(", ") + " gain " + n + " Flame" + why + "."); break;
+        case "miles": gainMiles(u, n, c.src); break;
+        // settleScars() asks where they go
+        case "steps": sideOf(u.side).filter(function (x) { return !x.crew && band(x, u) === 0; }).forEach(function (x) { (G.steps = G.steps || []).push({ id: x.id, why: c.src }); }); break;
+        case "win":
+          var won = ev === "drop" ? u : other;
+          if (!u.roundFlags || u.roundFlags.win) break; // once a round, whoever drops it
+          u.roundFlags.win = 1; gainMiles(u, 1, c.src);
+          if (won && alive(won)) (G.steps = G.steps || []).push({ id: won.id, why: c.src }); break;
         case "drain": if (other && alive(other)) { if (c.gain) addFlame(u, Math.min(n, other.F)); other.F = Math.max(0, other.F - n); log("pc", nm(other) + " loses " + n + " Flame" + why + "."); } break;
         case "pushSrc": if (other && alive(other)) { log("pc", nm(other) + " is pushed back" + why + "."); moveAway(other, u, n, true, true); } break;
         case "heap": u.heap = G.turn && G.turn.u === u && !G.turn.bonus ? 2 : 1; log("pc", nm(u) + " props " + nm(other) + " in the way: heavy cover, and an extra action to come to Close, until the end of " + nm(u) + "'s next turn" + why + "."); break; // turns' ends still to come
@@ -9847,6 +9912,7 @@
     if (at.noReturn) x.noReturn = true;
     if (at.breaths) x.breaths = at.breaths;
     if (at.breathBack) x.breathBack = true;
+    if (at.seen) x.seen = true;
     if (at.weight) x.crash = true; // Avalanche
     if (at.steal) x.steal = gv(at.steal, u);
     if (at.sunder) x.sunder = at.sunder;
@@ -10139,8 +10205,6 @@
       if (s.miles) spendMiles(u, s.miles);
       if (name === "Song for the Fallen") G.fallenSong = true;
       await gEffects(u, t, gfx(u, name), name, o);
-      // the troubadour's keystone adds to the Form
-      if (name === "Marching Song" && u.form === "Road Stance" && u.has && u.has.Chorus && alive(u)) { addFlame(u, 1); log("pc", nm(u) + " gains 1 Flame from their own song (Chorus)."); }
       return;
     }
     if (at.debt && !(at.debt2 && (u.gonce["a:" + name] || 0) > 1)) takeDebt(u, name);
@@ -10847,6 +10911,18 @@
           if (sw) { var p0 = u.pos; setCell(u, sw.pos); setCell(sw, p0); log("pc", nm(u) + " and " + nm(sw) + " swap places (" + esc(name) + ")."); }
           continue;
         }
+        // Marching Song's step, and the Hymn sung over it
+        if (x.what === "step") { for (var si = 0; si < who.length && !G.over; si++) await freeStep(who[si], name, true); continue; }
+        if (x.what === "hymn") {
+          who.forEach(function (a) { var hn = amt(x.n) + (x.plus || (a === u && chorusKey(u) ? 1 : 0)); a.hymn = { n: hn, by: u.id }; log("pc", "The next hit on " + nm(a) + " deals " + hn + " less damage (Hymn for the Road)."); });
+          continue;
+        }
+        if (x.till === "next") {
+          var dn2 = x.loud && chorusKey(u) ? x.loud : amt(x.n);
+          who.forEach(function (a) { gHold(u, a, [{ x: "def", n: dn2 }], "next", name + " (Defense)"); }); // a name of its own, beside the Warden's Song
+          if (who.length) log("pc", who.map(nm).join(", ") + (who.length > 1 ? " get +" : " gets +") + dn2 + " Defense until " + (who[0] === u ? "their" : esc(u.name) + "'s") + " next turn (" + esc(name) + ").");
+          continue;
+        }
         // Medicine Palm: a fallen doctor heals half, and Mercy goes to whoever needs it most
         var needy = who.slice().sort(function (a, b) { return a.HP / a.maxHP - b.HP / b.maxHP; })[0], half = function (n) { return sp.palm === 0 && (x.what === "hp" || x.what === "vig") ? palmHalf(u, n) : n; };
         who.forEach(function (a) {
@@ -11548,6 +11624,7 @@
     if (burnOf(u, name)) { var noBurn = burnWhy(u, burnOf(u, name)); if (noBurn) return noBurn; }
     if (at.halo6 && !haloLit(u, 6)) return "needs Halo 6";
     if (at.eachFoe && t && u.gonce["ef:" + name + t.id]) return "once a fight against each foe";
+    if (at.seen && t && !((u.lessons || {})[t.id] >= 1)) return nm(t) + " hasn't hit you with a Strike";
     if (at.kind === "rush") return first(foeTarget(t), pressSlot(), moveGone() ? "uses your free move, already spent" : "", canMove(u), !at.slip && slowU(u) ? "can't charge out of Difficult ground" : "", t && band(u, t) === 0 ? "already at Close" : t && band(u, t) > Math.max(gReach(u, at), rushBands(u)) ? "too far: it moves " + (gReach(u, at) > 1 ? ["", "", "two", "three", "four"][gReach(u, at)] + " bands" : "one band") : "", featU(u, "difficult") && !at.slip && slowU(u) ? "can't charge out of Difficult ground" : "", gNeedWhy(u, t, at));
     if (!at.kind) {
       var fx = gfx(u, name).filter(function (x) { return !x.opt; });
@@ -11579,7 +11656,7 @@
       }
       var give = fx.filter(function (x) { return x.x === "give" && x.who === "ally"; })[0];
       if (give && give.what !== "skin" && !sideOf(u.side).some(function (a) { return !a.crew && band(a, u) <= give.r && (give.me || a !== u); })) return "no ally in reach";
-      if (SONGS[name] && !sideOf(u.side).some(function (a) { return !a.crew && a !== u && alive(a) && band(a, u) <= fx[0].r && !a.roundFlags["song:" + name]; })) return "no ally in reach who hasn't heard it this round";
+      if (SONGS[name] && !sideOf(u.side).some(function (a) { return !a.crew && (a !== u || name === "Marching Song") && alive(a) && band(a, u) <= fx[0].r && !a.roundFlags["song:" + name]; })) return name === "Marching Song" ? "you and every ally in reach have heard it this round" : "no ally in reach who hasn't heard it this round";
       return "";
     }
     var reach = gReach(u, at);
@@ -11692,8 +11769,8 @@
         fx.forEach(function (x) {
           if (x.x === "give" && (x.what === "hp" || x.what === "vig")) need = need || sideOf(u.side).some(function (a) { return !a.crew && band(a, u) <= x.r && bloodied(a); });
           if (x.x === "give" && x.what === "clear") need = need || sideOf(u.side).some(function (a) { return !a.crew && a !== u && band(a, u) <= x.r && Object.keys(a.st).some(bad); });
-          if (x.x === "give" && x.what === "def") need = need || foesAtClose(u).length > 0;
-          if (x.x === "give" && x.what === "flame") need = need || !SONGS[name] || sideOf(u.side).some(function (a) { return !a.crew && a !== u && band(a, u) <= x.r && a.F < 8; });
+          if (x.x === "give" && x.what === "def") need = need || (SONGS[name] ? sideOf(u.side).some(function (a) { return !a.crew && band(a, u) <= x.r && foesAtClose(a).length > 0; }) : foesAtClose(u).length > 0);
+          if (x.x === "give" && x.what === "flame") need = true;
           if (x.x === "self" && x.what === "clear") need = need || badOn(u).some(function (s) { return WORST.indexOf(s) < 7; });
           if (x.x === "self" && (x.what === "flame")) need = need || u.F < 3;
           if (x.x === "self" && x.what === "feed") need = need || u.F < 3 && !bloodied(u) && u.HP > u.maxHP / 2 + u.T + 1;
@@ -14031,7 +14108,8 @@
     if (gunEmpty(u)) out.push('<span class="kp-st kp-st-empty" title="Its gun is empty: no Strike with it until it\'s loaded, with the free move or an action">Empty gun</span>');
     if (gtag(u, "miles")) {
       out.push('<span class="kp-st kp-st-road" title="Road Stance: each band you move on your turn earns a Mile, one a turn, or two if you spend an action to Sprint. Each one you spend takes 1 off a hit">Miles ' + (u.miles || 0) + "/" + mileCap(u) + "</span>");
-      var known = Object.keys(u.lessons || {}).map(byId).filter(alive);
+      if (u.beat) out.push('<span class="kp-st kp-st-road" title="Steady Beat: until your next turn, allies at Close get +1 to hit">On the beat</span>');
+      var known = enemies(u).filter(function (f) { return knowsLesson(u, f); });
       if (known.length) out.push('<span class="kp-st kp-st-road" title="Lessons: +1 Defense against ' + esc(known.map(function (f) { return f.name; }).join(", ")) + '">Lessons ' + known.length + "</span>");
     }
     if (gtag(u, "drift") || u.solid) out.push(u.solid ? '<span class="kp-st kp-st-snow" title="Solid after a crash, until the start of your next turn: no Defense from being light, −1 more, and no Drift">Solid</span>'

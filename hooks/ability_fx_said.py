@@ -868,37 +868,49 @@ SAID = {
     "Travel never tires you": STORY,
     "Heal on the Road also heals each ally who fought beside you, for half as much": STORY,
     "At a long rest, you clear one more Wound": STORY,
-    "In any town you can find a bed, a meal and one friendly face who owes the order": STORY,
-    "Once a fight, when an ally at Close hits with a Strike, gain 1 Flame": [trig("allyStrike", "flame", 1, once="fight", **iff("aClose"))],
+    "In any town, a friend of the order gives you a bed and a meal": STORY,
+    "Once a session, one gives you a rumour about a place or foe you'll face": STORY,
+    "Once a story, one lends you a weapon, a guide or a hiding place": STORY,
+    "You start each fight with 2 Miles": [trig("fightStart", "miles", 2)],
+    "At the start of a fight, you and each ally at Close can move one band": [trig("fightStart", "steps")],
     "Once a round, when an ally at Close clashes or is clashed, add up to your Tier in Flame from your own pool to their total": [tag("shareWager", once="round")],
     "It doesn't use your interrupt": NOTE,
     "Allies who hear Marching Song get +1 to hit with ranged attacks until your next turn":
         [frider("Marching Song", add=[buff("allies", "same", "next", P("hit", n=1, on="attack", **iff("far")))])],
-    # Miles and Lessons ("lesson": you know that foe's Lesson, "lesson:2": its Strikes have hit
-    # you twice). Earning, softening and Get Back Up are in play.js: roadMile, roadSoften.
+    # Miles and Lessons ("lesson": you know that foe's Lesson; "beat": you've earned a Mile since your
+    # last turn began). Earning, softening and Get Back Up are in play.js: roadMile, roadSoften.
     "moving a band on your own turn earns you a Mile, and you can hold up to 5": [tag("miles")],
     "When a hit damages you, you can spend Miles to take 1 less damage for each": NOTE,
     "When a foe's Strike hits you, you learn its Lesson: you get +1 Defense against that foe": [tag("lessons"), P("def", n=1, **iff("lesson"))],
     "When your Strike hits, you can spend up to 2 Miles to deal +1 damage for each": [tag("roadBlow")],
     "Spend 2 Miles: regain vigor equal to your Tier x 2": [me("vig", "2T")],
     "At the start of your turn, you can spend 1 Mile to clear one status": [trig("turn", "clear", miles=1)],
-    "When a hit would defeat you, you can spend all your Miles, at least 4, to stay up": [tag("getUp")],
-    "You have HP equal to your Tier and you're Prone": NOTE,
+    "If a hit would defeat you and you hold at least 4 Miles, you lose them all and stay up with HP equal to your Tier, Prone": [tag("getUp")],
     "Get Back Up leaves you with HP equal to twice your Tier": [tag("getUpMore")],
-    "Spend 1 Mile: allies within Short gain 1 Flame": [give("flame", 1, "allies", 1)],
-    "Allies at Close get +1 to hit": [P("aura", what="hit", n=1, r=0, song="Steady Beat")],
-    "Once a fight, when you or an ally at Close drops a foe, allies within Short gain 1 Flame":
-        [trig("drop", "song", 1, r=1, once="fight"), trig("allyDrop", "song", 1, r=1, once="fight", **iff("aClose"))],
+    "Spend 1 Mile: allies within Short can each move one band, ignoring Withdraw, and get +2 Defense until your next turn":
+        [give("step", 1, "allies", 1), give("def", 2, "allies", 1, till="next")],
+    # "loud": what it is for the singer with Chorus, who hears their own songs in full
+    "You hear it too, for +1 Defense": [give("def", 1, "self", 0, till="next", loud=2)],
+    "The next hit on each ally who heard Marching Song deals less damage: half your Tier (rounded up) + 1":
+        [frider("Marching Song", add=[give("hymn", "hT", "allies", "same", plus=1)])],
+    "For you, it's half your Tier (rounded up)": [frider("Marching Song", add=[give("hymn", "hT", "self", 0)])],
+    "Lasts until your next turn": NOTE,
+    "On a turn when you earn a Mile, you keep the beat: allies at Close get +1 to hit until your next turn, and you get +1 to hit with your Press this turn":
+        [tag("beat"), P("aura", what="hit", n=1, r=0, song="Steady Beat", **iff("beat")), P("hit", n=1, on="press", **iff("beatNow"))],
+    "While you keep the beat and hold 2 or more Miles, you and allies at Close get +1 Defense":
+        [P("def", n=1, **iff("beat:2")), P("aura", what="def", n=1, r=0, song="Drum in the Chest", **iff("beat:2"))],
+    "Once a round, when you or an ally at Close drops a foe, you gain 1 Mile and whoever dropped it can move one band":
+        [trig("drop", "win"), trig("allyDrop", "win", **iff("aClose"))],
     "Once a fight for the whole party, spend 5 Miles: a defeated ally within Short gets up as if Rescued, at no Flame cost": [give("rescue", 0, "ally", 1)],
     "Spend 2 Miles: an ally within Short takes an extra action now": [give("act", 1, "ally", 1)],
-    "The first time each foe's Strike hits you in a fight, gain 1 Flame": [trig("taught", "flame", 1)],
+    "The first time each foe's Strike hits you in a fight, gain 2 Miles once the damage is done": [trig("taught", "miles", 2)],
     "At the start of a fight, name one foe: you already know its Lesson": [trig("fightStart", "nameFoe", 1)],
-    "You also get +1 to hit against a foe whose Lesson you know": [P("hit", n=1, on="attack", **iff("lesson"))],
-    "Once a foe's Strikes have hit you twice in a fight, its Lesson gives +2 Defense instead of +1":
-        [P("def", n=1, **iff("lesson:2")), P("aura", what="def", n=1, r=0, song="Caravan Guard, deeper", **iff("own:Caravan Guard", "lesson:2"))],
+    "A Lesson covers every foe of the same kind": [tag("lessonKind")],
+    "When a foe whose Lesson you know moves away from you, move one band with it":
+        [dict(x="int", on="foeLeaves", who="self", do=[dict(e="with")], **iff("lesson"))],
     "When you Strike a foe whose Lesson you know, you can spend 3 Miles to ignore its Armor": [tag("silentMonk")],
-    "When a foe whose Lesson you know hits you with a Strike, spend 2 Miles to take your Tier less damage":
-        [dict(x="int", on="hit", who="self", k="strike", miles=2, **iff("lesson"), do=[dict(e="cut", n="T")])],
+    "Once a fight against each foe that has hit you with a Strike, use its own move on it": [A(kind="strike", eachFoe=1, seen=1)],
+    "If you hit, choose one: deal extra damage equal to your Tier x 2, or give it the status its last hit gave you": NOTE,  # roadSeen
     "When a foe's Strike hits an ally at Close to you, you learn its Lesson too": [tag("ringside")],
     "Allies at Close to you also get the Defense your Lessons give you": [P("aura", what="def", n=1, r=0, song="Caravan Guard", **iff("lesson"))],
     "Your attacks ignore Scale against a foe whose Lesson you know": [P("ignScale", n=1, on="attack", **iff("lesson"))],
