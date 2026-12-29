@@ -232,12 +232,12 @@ A trapper who hunts with a beast.
 A living sun: the more Flame they spend, the harder they are to put out.
 
 - **Core trait, *Inner Sun***: Each time you spend Flame, you gain vigor equal to half your Tier, rounded up.
-- **Halo active, *Corona***: *Inner Sun* gives vigor equal to your full Tier, and one ally within Short gains half as much, rounded up.
+- **Halo active, *Corona***: *Inner Sun* gives vigor equal to your full Tier, and your Strikes deal +1 damage.
 - **Signature, *Sun Among Us*** · Action: Every foe within Short takes twice your Tier in damage and is Blinded.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
-| **Vigor Wash** | Active · Free (3 Flame) | Once a turn, you gain vigor equal to twice your Tier, and allies within Short gain half your Tier, rounded up. | It reaches allies within Medium | You also clear one status | You gain three times your Tier instead |
+| **Vigor Wash** | Active · Free (3 Flame) | Once a turn, you gain vigor equal to twice your Tier. | Allies within Short gain half your Tier, rounded up | You also clear one status | You gain three times your Tier instead |
 | **Burn Bright** | Passive | Your Halo rises by 2 instead of 1 when you spend Flame. | Once a round for each ally within Short, they also gain 2 Halo instead of 1 when they spend Flame | Start fights at Halo 1 | Start fights with 3 more Halo, on top of any you already have |
 | **Shelter in Light** | Interrupt (1 Flame) | When a hit lands on you or an ally within Short, reduce the damage by your Tier. | Shelter in Light costs no Flame | It reaches allies within Medium | Once a fight, cancel the damage completely |
 | **Flame Lance** | Active · Strike | A Strike that reaches Medium, using your Halo as your damage bonus if it's higher than your own. | It reaches Long | An ally of your choice also gains vigor equal to your Halo | It hits as a Burst |
@@ -256,20 +256,20 @@ A priest whose paradox prayers bless their own hand and spoil their enemy's.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
-| **Blessing** | Active · Free (2 Flame) | Once a turn, you gain vigor equal to your Tier and a boon. | An ally within Short gains the same | You gain twice your Tier instead | It also clears every status on you |
+| **Blessing** | Active · Free (2 Flame) | Once a turn, you gain vigor equal to your Tier and a boon, and your next Strike deals +1 damage. | An ally within Short gains the same vigor | You gain twice your Tier instead | It also clears every status on you |
 | **Curse** | Gambit (2 Flame) | The target is Vulnerable. | Curse reaches Medium | Curse costs 1 Flame | The target is also Weakened |
 | **Hold Both** | Passive | Once a fight, roll an attack twice and keep either. | Use it twice a fight | You can use it on an ally's attack within Short | Use it once a round instead of once a fight |
 | **Litany** | Active · Press | Make a Press. You get +1 Defense until your next turn. | You get +2 Defense instead | Allies within Short get +1 Defense too | The Defense lasts until the end of the following round |
 | **Contradiction** | Interrupt (2 Flame) | When a foe hits, it must reroll and keep the lower. | The foe also loses 1 Flame | It works on any foe you can see | Once a round, it doesn't use your interrupt |
 | **Scripture** | Passive | Out of combat, once a session, ask one question of a holy text and get a true but riddling answer. | Ask two questions | The answer comes plainly, without riddles | Once a story, put the question to a god instead |
 | **Sanctuary** | Active · Free (2 Flame) | Once a fight, make your band holy ground until your next turn: foes there take a curse. | It lasts until the end of the following round | The band also counts as cover for allies | Bless every band you choose within Short |
-| **Martyrdom** | Interrupt (2 Flame) | When a hit lands on you or an ally within Short, take it yourself at half damage, and gain Halo equal to the Flame wagered on it. | Your next Strike gets +1 boon | It reaches allies within Medium | Once a fight, you take no damage at all |
+| **Martyrdom** | Interrupt (2 Flame) | When a hit lands on you, take it at half damage, and gain Halo equal to the Flame wagered on it. | Your next Strike gets +1 boon | You can also take a hit meant for an ally within Short | Once a fight, you take no damage at all |
 
 ### Iron Monk
 
 An unarmed street fighter who mocks, drinks and fights with anything to hand.
 
-- **Core trait, *Anything Is a Weapon***: Improvised weapons work as real ones for you. Once per fight, break one to cancel a Strike against you or an ally at Close to you.
+- **Core trait, *Anything Is a Weapon***: Improvised weapons work as real ones for you. Once per fight, break one to cancel a Strike against you. If the attacker is at Close to you, it takes your Tier in damage.
 - **Halo active, *Drunken Flow***: Every attack that misses you gives you +1 Defense until your next turn.
 - **Signature, *Sparrow Pecks the Ox*** · Strike: A Strike that ignores Guard, Scale and size. The target is knocked Prone and Stunned.
 
@@ -298,7 +298,7 @@ A teacher who learns a foe as they fight it, and turns its blows aside.
 | **Swat Flies** | Interrupt (3 Flame) | Once a fight, turn a hit from a foe of your Tier or lower into a miss. | It works on foes of any Tier | Swat Flies costs 2 Flame | Use it once a round instead of once a fight |
 | **Dragon Gazes in Mirror** | Active · Action | Copy the last technique a foe used against you; use it this turn. | You can use the copied technique for the rest of the fight | Once a fight it costs no action | Learn it permanently for 3 XP. You keep one learned technique at a time: learning another replaces it |
 | **Second Student** | Passive | Choose a second student. Your own Strikes against foes you've attacked since the start of your last turn get +1 damage. | Choose a third student too | You get +1 Defense against those foes | The damage becomes +2, and every ally counts as a student |
-| **Lesson by Pain** | Active · Press | Make a Press. You gain 1 more Flame from it. | Your student gains 1 Flame too | It also lowers the foe's Guard by 2 | Then make a Strike as part of the same action |
+| **Lesson by Pain** | Active · Press | Make a Press. You gain 1 more Flame from it. | Your next Strike this turn deals +2 damage | It also lowers the foe's Guard by 2 | Then make a Strike as part of the same action |
 | **Deep Root** | Passive | +1 Armor and you ignore push and Prone. | +2 Armor instead | Allies at Close also ignore push and Prone | You also can't be made Immobile |
 | **Impatient** | Passive | Start every fight with +2 Flame. | Start with +3 Flame instead | You also start at Halo 1 | You take the first turn of the fight, with one extra action |
 | **Dragon Swallows the Mountain** | Interrupt (2 Flame) | When an Area is aimed at you or an ally at Close, absorb it: it does nothing to any of you. | Then release it as your own Area against your foes | It protects allies within Short | Once a fight, it doesn't use your interrupt |

@@ -273,9 +273,9 @@ TRIG_WHAT = {"flame", "halo", "haloTo", "vig", "hp", "drain", "hurtSrc", "stSrc"
              "wise", "points", "readFoe", "sheathe", "doom", "def", "freeRush", "store", "perch", "bell", "orbit", "unhide", "sate", "starve", "song", "drift", "hide", "bite", "hurtNear", "passVertigo"}
 GIVE = {"nextBoon", "vig", "def", "flame", "hp", "act", "clear", "rescue", "halo", "clearSt", "press", "strike", "swap", "conceal", "half", "armor", "zero", "fetch", "skin"}
 SELF = {"act", "clear", "ward", "onestone", "flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt", "gate", "sheathe", "stepCut", "bloom",
-        "plant", "beg", "contempt", "undying", "cursed", "vanish", "sink", "feed", "mount", "remount", "hide", "burn", "nextHit", "strikeBoon", "wound"}
+        "plant", "beg", "contempt", "undying", "cursed", "vanish", "sink", "feed", "mount", "remount", "hide", "burn", "nextHit", "nextDmg", "strikeBoon", "wound"}
 ATK_OK = {"weight", "fist", "flat", "halo6", "take", "kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boons", "hit", "pierce", "ignGuard", "ignScale", "ignCover",
-          "reach", "push", "mult", "wagerMult", "adv", "noClash", "auto", "steal", "st", "edgeFrom", "declared", "guardDrop",
+          "reach", "push", "mult", "wagerMult", "adv", "noClash", "auto", "steal", "st", "edgeFrom", "declared", "guardDrop", "turnDmg",
           "after", "area", "half", "mainFull", "sunder", "hatred", "drain", "gain", "noInt", "move", "slay",
           "critSt", "uses", "guardMinus", "to", "x", "once", "noFlame", "guiltySt", "unconceal", "banish", "hatredAny", "hazx2",
           "strip", "full", "noLeave", "dmgFoes", "breakFeat", "dispel", "unbind",
@@ -284,7 +284,7 @@ ATK_OK = {"weight", "fist", "flat", "halo6", "take", "kind", "tp", "n", "close",
           # rush: move, Press and perhaps a Strike in one action
           "bands", "noOver", "slip", "then", "perFoe", "stOnce", "stFirst", "stPay", "actSt", "stMain", "critOnce", "shake", "last", "edgeMax",
           "res", "choice", "missHalf", "devilSt", "devilFull", "halfAll", "debt", "debt2", "allyBoon", "allIn", "dmgHits", "autoW", "eachGuard",
-          "declIf", "willDecl", "max", "split", "many", "student", "studentAct", "bend", "seeHidden", "boonIf", "curseNext", "curseIf", "splash",
+          "declIf", "willDecl", "max", "split", "many", "bend", "seeHidden", "boonIf", "curseNext", "curseIf", "splash",
           "loseInt", "fear", "haloDrain", "term", "knot", "spread", "hexIn", "hexTill", "mainDmg", "alsoMax", "alsoFull", "alsoPlus", "stay", "stayDrop", "also",
           "hitFlame", "light2", "disarm", "allyVig", "dmgWill", "goBack", "sunderAll",
           # styles
@@ -1562,6 +1562,7 @@ INT_TRIG = [
     (r"[Ww]hen you or an ally within Short is attacked with a weapon", dict(on="attacked", who="any", r=1, tag="weapon")),
     (r"[Ww]hen you or an ally within Short is attacked", dict(on="attacked", who="any", r=1)),
     (r"[Ww]hen you or an ally within Short is hit|[Ww]hen a hit lands on you or an ally within Short", dict(on="hit", who="any", r=1)),
+    (r"[Ww]hen a hit lands on you", dict(on="hit")),
     (r"[Ww]hen an Area is aimed at you or an ally at Close", dict(on="area", who="any", r=0)),
     (r"[Ww]hen a foe attacks you or an ally within Short", dict(on="attacked", who="any", r=1)),
     (r"[Ww]hen a foe attacks you or an ally at Close to you", dict(on="attacked", who="any", r=0)),
@@ -1645,7 +1646,7 @@ INT_FX = [
     (r"a Strike against you rolls twice and keeps the worse", [dict(e="worse")], dict(on="attacked", k="strike")),
     (r"an attack against you hits its own maker instead", [dict(e="reflect")], dict(on="hit")),
     (r"take a hit meant for an ally at Close", [dict(e="redirect")], dict(on="hit", who="ally", r=0)),
-    (r"take it yourself at half damage, and gain Halo equal to the Flame wagered on it", [dict(e="redirect"), dict(e="half"), dict(e="haloWager")], None),
+    (r"take it (?:yourself )?at half damage, and gain Halo equal to the Flame wagered on it", [dict(e="redirect"), dict(e="half"), dict(e="haloWager")], None),
     (r"[Tt]ake a Strike meant for you at half damage", [dict(e="redirect"), dict(e="half")], dict(on="attacked", k="strike", who="self", r=0)),
     (r"it hits you instead", [dict(e="redirect")], None),
     (r"absorb it: it does nothing to any of you", [dict(e="absorb")], None),
