@@ -1386,47 +1386,45 @@ Your weapon leaves your hand, cuts, and comes back because you told it to. A beg
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Quick Whistle** | Passive | Form | Your first Press each fight against a foe at Short gives 1 more Flame. |
+| I | **Quick Whistle** | Passive | Form | The first time you deal orbit damage each fight, one foe takes extra damage equal to half your Tier (rounded up). |
 | I | **Blade Sense** | Passive | Form | You always know where every weapon within Medium is, held or hidden. Yours comes when you call: you can't be Disarmed. |
 | II | **A Lifted Hand** | Passive | Quick Whistle or Blade Sense | A gesture commands your weapons as well as a word: being Sealed stops them only while you're also Immobile. |
 | II | **Ride the Blade** | Stance | Quick Whistle or Blade Sense | A second Form: you stand on your weapon and fly. Your free move covers two bands and ignores Withdraw, and difficult features never slow you. While you're flying, +1 Defense. Your weapon is under your feet, so you fight with what's in your hands: no extra reach and no orbit damage. You command it the same way, so being Sealed grounds you. |
 | II | **Ten Thousand Clean Lines** | Passive | Quick Whistle + Clean Line ([The Art of Cutting](#the-art-of-cutting)) | Your orbit damage gets +1 against a foe you've hit with a Press this turn. |
 | III | **Will Alone** | Passive | A Lifted Hand | You need no word and no gesture: being Sealed never stops your weapons. In Answering Blade, your Strikes and Presses reach Medium. |
 | III | **Blades in Orbit** | Upgrade of *Answering Blade* | Will Alone | Many weapons circle you now, not one. Orbit damage hits every foe at Close, or one foe at Short if none is at Close. |
-| III | **Many Edges** | Passive · Bladed or Smashing | Will Alone | +1 damage per three weapons you keep in the air (max +1). |
+| III | **Many Edges** | Upgrade of *Answering Blade* | Will Alone | Your orbit damage is 2, not 1. |
 | III | **Drive Into the Sea** | Active · Strike | A Lifted Hand | A Strike that may push the target up to two bands; into a hazard it also takes damage equal to your damage bonus. |
 | III | **Look Down on Them** | Upgrade of *Ride the Blade* | Ride the Blade | In Ride the Blade, you always count as having high ground. |
 | IV | **Crushing Weight** | Active · Action (3 Flame) | Blades in Orbit or Drive Into the Sea | Your weapons bear down on a foe within Short: it's Immobile and Vulnerable. |
-| IV | **Thousand Edges** | Upgrade of *Many Edges* | Many Edges | Many Edges counts one per two weapons instead of three (max +2). |
+| IV | **Thousand Edges** | Upgrade of *Answering Blade* | Blades in Orbit | Orbit damage hits one foe at Short as well as every foe at Close. |
 | IV | **Blood Draining Sword Soul** | Upgrade of *Answering Blade* | Crushing Weight + Blades in Orbit | Jagganoth's own secret: it needs his oath or his blade. When your orbit damage hurts a bloodied foe, regain 1 vigor for each. |
 
-**Branch: Edges Turn From Flesh** (defence). Keystone **Turn All Edges** adds to the Form: +1 Armor.
+**Branch: Edges Turn From Flesh** (defence). Keystone **Turn All Edges** adds to the Form: a foe at Close whose Strike misses you takes your orbit damage.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Spinning Ward** | Interrupt (2 Flame) | Form | Once a round, halve a Strike's damage. |
 | I | **Blade at Your Shoulder** | Passive | Form | Your weapon hovers beside you and bats missiles out of the air: +1 Defense against attacks from Short or further. |
 | II | **Red God** | Passive | Spinning Ward | Bladed attacks can't crit against you. |
-| II | **Cage of Blades** | Gambit (3 Flame) | Spinning Ward | Your weapon circles the target faster than it can follow: it's Immobile and Sealed. |
+| II | **Cage of Blades** | Gambit (3 Flame) | Spinning Ward | Your weapon circles the target's head faster than it can speak: it's Sealed. |
 | II | **Ward of Knives** | Upgrade of *Spinning Ward* | Spinning Ward | When Spinning Ward halves a Strike from Close, the attacker takes damage equal to your Tier. |
 | II | **Go to Them** | Upgrade of *Spinning Ward* | Spinning Ward | Spinning Ward can protect an ally at Short or closer instead of you. |
 | II | **Turn Back the Parry** | Interrupt | Spinning Ward or Blade at Your Shoulder | When a foe blocks or clashes your Strike, it takes damage equal to your Tier anyway. |
-| III | **Woven Steel** | Passive | Red God or Ward of Knives | +2 Guard. |
-| III | **Red God's Mantle** | Upgrade of *Red God* | Red God | Bladed attacks also deal 1 less damage to you. |
-| III | **Shroud of Steel** | Upgrade of *Woven Steel* | Woven Steel | Woven Steel also gives +1 Armor against Areas. |
-| III | **Second Ward** | Passive | Turn Back the Parry | Once a fight, you can use two interrupts in one round. |
-| IV | **Turn All Edges** | Interrupt | Woven Steel or Red God's Mantle | Once a fight, an attack against you hits its own maker instead. |
+| III | **Woven Steel** | Passive | Red God or Ward of Knives | In Answering Blade, Strikes from foes at Close deal 2 less damage to you. |
+| III | **Second Ward** | Upgrade of *Spinning Ward* | Ward of Knives or Go to Them | Once a fight, you can use Spinning Ward a second time in the same round. |
+| IV | **Turn All Edges** | Interrupt (3 Flame) | Woven Steel or Second Ward | Once a fight, an attack against you hits its own maker instead. |
 | IV | **Iron Flower Opens** | Upgrade of *Turn All Edges* | Turn All Edges | The attacker is also Disarmed. |
 
-**Branch: Blood Sated** (devastation). Keystone **Cleave the Mountain** adds to the Form: Scatter the Field may push each foe it hits one band.
+**Branch: Blood Sated** (devastation). Keystone **Cleave the Mountain** adds to the Form: when you make an area Strike, your orbit damage that turn also hits every foe the Strike hit.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Death Poetry** | Passive | Form | When you drop a foe, gain 2 Flame and 1 Halo. |
+| I | **Death Poetry** | Passive | Form | Once a turn, when you drop a foe, your blade flies on: another foe at Short or closer takes damage equal to your Tier, minus Armor. |
 | I | **Hungry Steel** | Passive | Form | Your orbit damage gets +1 against a bloodied foe. |
 | II | **Scatter the Field** | Active · Strike | Death Poetry | A Strike in a Sweep area, each foe for half damage. |
 | II | **Blades Already Drawn** | Passive | Death Poetry or Hungry Steel | The first foe whose Strike hits you each fight takes damage equal to half your Tier (rounded up). Your blade was already moving. |
-| II | **Reaping Ring** | Passive | Death Poetry or Hungry Steel | +1 to hit against mobs. |
+| II | **Reaping Ring** | Passive | Death Poetry or Hungry Steel | When your orbit damage hurts a mob, it cuts down one more body. |
 | II | **Devil-King's Thirst** | Passive | Death Poetry + Taste ([Murderous Blade](#murderous-blade)) | When your orbit damage drops a foe, regain HP equal to your Tier. |
 | II | **Lesson of the Law** | Passive | Scatter the Field + Wide Arc ([Sword Law](#sword-law)) | Your area Strikes deal +1 damage to each foe. |
 | III | **Wreck the Ground** | Passive | Scatter the Field | Your Areas destroy features and leave hazards. |

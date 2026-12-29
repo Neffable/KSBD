@@ -270,7 +270,7 @@ TRIG_WHAT = {"flame", "halo", "haloTo", "vig", "hp", "drain", "hurtSrc", "stSrc"
              "keepHalf", "keepAll", "burnClose", "nextStrikeDamage", "nextStrikeEdge", "move", "nextVs", "curseSrc",
              "curseFoes", "drainNear", "teamFlame", "hatredAll", "conceal", "markFoe", "nameFoe",
              "clearSt", "ask", "theirFlame", "nextBoon", "pushSrc",
-             "wise", "points", "readFoe", "sheathe", "doom", "def", "freeRush", "store", "perch", "bell", "orbit", "unhide", "sate", "starve", "calm", "bargain", "song", "drift", "hide", "bite", "hurtNear", "passVertigo"}
+             "wise", "points", "readFoe", "sheathe", "doom", "def", "freeRush", "store", "perch", "bell", "orbit", "unhide", "sate", "starve", "calm", "bargain", "song", "drift", "hide", "bite", "hurtNear", "poem", "passVertigo"}
 GIVE = {"nextBoon", "vig", "def", "flame", "hp", "act", "clear", "rescue", "halo", "clearSt", "press", "strike", "swap", "conceal", "half", "armor", "zero", "fetch", "skin"}
 SELF = {"act", "clear", "ward", "onestone", "flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt", "gate", "sheathe", "stepCut", "bloom",
         "plant", "beg", "calm", "contempt", "undying", "cursed", "vanish", "sink", "feed", "mount", "remount", "hide", "burn", "nextHit", "nextDmg", "strikeBoon", "wound"}
@@ -1180,7 +1180,6 @@ LINKS = [
      [P("dr", n=1, **iff("aTag:Bladed")), P("dr", n=2, **iff("aTag:Unarmed", "!aTag:Bladed")), P("trig", on="hit", what="guardSrc", n=1, **iff("aTag:Unarmed", "!aTag:Bladed")),
       P("trig", on="pressed", what="guardSrc", n=1, **iff("aTag:Unarmed", "!aTag:Bladed"))]),
     (r"Bladed attacks (?:can't crit you|can't crit against you)", P("nocrit", n=1, **iff("aTag:Bladed"))),
-    (r"Bladed attacks also deal 1 less damage to you", P("dr", n=1, **iff("aTag:Bladed"))),
     (r"Skull Charge also knocks Prone a second foe at Close to the target", rider("Skull Charge", nearSt=["Prone"])),
     (r"Take It on the Brow can also block a Strike aimed at an ally at Close", irider("Take It on the Brow", set={"who": "any", "r": 0})),
     (r"When you use Take It on the Brow, the attacker takes a curse on its next attack", irider("Take It on the Brow", do=[dict(e="curseNext")])),
@@ -1244,7 +1243,7 @@ LINKS = [
     (r"Spinning Ward can protect an ally at Short or closer instead of you", irider("Spinning Ward", set={"who": "any", "r": 1})),
     (r"When Spinning Ward halves a Strike from Close, the attacker takes damage equal to your Tier",
      irider("Spinning Ward", do=[dict(e="hurtSrc", n="T", close=1)])),
-    (r"Woven Steel also gives \+1 Armor against Areas", P("areaArmor", n=1)),
+    (r"Once a fight, you can use Spinning Ward a second time in the same round", tag("ward2")),
     (r"The attacker is also Disarmed", irider("Turn All Edges", do=[dict(e="disarm")])),
     (r"Scatter the Field also hits foes at Short to you, for half damage", rider("Scatter the Field", areaR=1)),
     # Medicine Palm and Ki channels

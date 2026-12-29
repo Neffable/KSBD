@@ -3484,7 +3484,8 @@
   // otherwise the computer weighs what each one would save.
   function gIntUsable(p, c, a) {
     if (bledDry(p) && !(p.ctrl === "me" && asks())) return false;
-    if (!alive(p) || !(p.intReady || gIntFree(p, c)) || S(p, "Sealed") || S(p, "Stunned")) return false;
+    var again = wardAgain(p, c); // Second Ward
+    if (!alive(p) || !(p.intReady || again || gIntFree(p, c)) || S(p, "Sealed") || S(p, "Stunned")) return false;
     if (armGone(p, c.src) || wrongArm(p, c.src)) return false;
     if (c.cost && payer(p).F < gIntCost(p, c, a) && !(c.freeCost && gIntFree(p, c))) return false;
     if (c.miles && (p.miles || 0) < c.miles) return false;
@@ -3492,7 +3493,7 @@
     if (c.unless && p.has && p.has[c.unless]) return false;
     if (c.src === "Last Press" && (p.oath === "broken" || G.lastPress)) return false; // one a fight for the whole side
     if (c.uses && (p.gonce["n:" + c.src] || 0) >= gv(c.uses, p)) return false;
-    return onceFree(p, c);
+    return again || onceFree(p, c);
   }
   // what it costs to answer a: Turn the Word asks more for a stronger maker, and less with its keystone
   function gIntCost(p, c, a) {
@@ -3523,6 +3524,8 @@
     onceUse(p, cm); f.F--; log("pc", nm(p) + " cuts between moments: " + nm(f) + " loses 1 Flame.");
   }
   // an interrupt that costs none: always, or the first time each round or fight
+  // Second Ward: Spinning Ward has gone this round, and once a fight it can go again
+  function wardAgain(p, c) { return c.src === "Spinning Ward" && !!(p.roundFlags && p.roundFlags.ward1) && !(p.gonce && p.gonce.ward2) && gtag(p, "ward2"); }
   function gIntFree(p, c) { return c.free === "fight" ? !p.gonce["fi:" + c.src] : c.free === "always" || !!c.free && !(p.roundFlags && p.roundFlags["fi:" + c.src]); }
   // who the moment happens to: you, an ally (not you), or either, within c.r bands of you
   function gIntWho(p, c, t) {
@@ -3673,8 +3676,10 @@
   // spend the interrupt (and the ability's own limits and Flame)
   function gIntSpend(p, c, a, by) {
     if (spendsDraw(p, c)) dropDraw(p, "lets the arrow go to pin " + nm(a));
-    var noCost = c.freeCost && gIntFree(p, c);
-    if (gIntFree(p, c)) { cutMoment(p); bleedInt(p); p.roundFlags["fi:" + c.src] = true; if (c.free === "fight") p.gonce["fi:" + c.src] = true; if (c.free !== "always" && p.intReady) log("info", esc(c.src) + " doesn't use " + nm(p) + "'s interrupt this time."); }
+    var noCost = c.freeCost && gIntFree(p, c), again = wardAgain(p, c);
+    if (c.src === "Spinning Ward") p.roundFlags.ward1 = true;
+    if (again) { cutMoment(p); bleedInt(p); p.gonce.ward2 = true; log("pc", "The blades turn again for " + nm(p) + " (Second Ward)."); }
+    else if (gIntFree(p, c)) { cutMoment(p); bleedInt(p); p.roundFlags["fi:" + c.src] = true; if (c.free === "fight") p.gonce["fi:" + c.src] = true; if (c.free !== "always" && p.intReady) log("info", esc(c.src) + " doesn't use " + nm(p) + "'s interrupt this time."); }
     else useInt(p);
     p.gonce["i:" + c.src] = (+p.gonce["i:" + c.src] || 0) + 1;
     if (c.sameFoe && a) (p.gsame = p.gsame || {})[c.src] = a.id;
@@ -4956,6 +4961,7 @@
       else { lostF = Math.min(1, a.F); a.F = Math.max(0, a.F - 1); }
       if (a.gp && !o.noPay) { gtrig(a, declared ? "declMiss" : "strikeMiss", t, { lost: lostF }); if (declared) gtrig(a, "strikeMiss", t, { lost: lostF }); }
       if (t.gp) gtrig(t, "missed", a, gctx(t, a, "strike", {}));
+      if (a.side !== t.side && alive(a) && band(a, t) === 0 && bladeKey(t, "Turn All Edges")) orbit(t, a, orbitN(t), " by the blades it missed (Turn All Edges)");
       if (a.side !== t.side && t.has && t.has["The Master Who Lost"] && gtag(t, "lessons")) learnLesson(t, a, 0); // the merchant's keystone
       if (w > 0 && !o.noPay) gainHalo(a);
       if (rx.likeWater) moveAway(t, a, 1, true);
@@ -5768,14 +5774,19 @@
 
   // Blades That Drink: a storm of cuts feeds you
   function drinkBlades(u, n) { var v = Math.min(n, u.vigmax - u.vig); if (v > 0) { u.vig += v; log("pc", nm(u) + " drinks from " + n + " wounds: +" + v + " vigor (Blades That Drink)."); } }
-  // the weapons around you catch a foe: Armor counts, as for any damage
-  function orbit(u, f, n, why) {
+  // what orbit damage starts from: 2 with Many Edges
+  function orbitN(u) { return gtag(u, "orbitTwo") ? 2 : 1; }
+  // Answering Blade, with one of its branches' keystones
+  function bladeKey(u, k) { return !!(u.has && u.has[k]) && u.form === "Answering Blade" && gcond("voice", u, null, {}); }
+  // the weapons around you catch a foe: Armor counts, as for any damage. plus: Quick Whistle, on top
+  function orbit(u, f, n, why, plus) {
     var bl = bloodyTo(u, f), keystone = u.has && u.has["Crushing Weight"], pressed = G.turn && G.turn.u === u && G.turn.pHit && G.turn.pHit[f.id];
-    n = Math.max(0, n - Math.max(0, armorOf(f) - (keystone ? 1 : 0))) + (gtag(u, "orbitBlood") && bl ? 1 : 0) + (gtag(u, "orbitPressed") && pressed ? 1 : 0);
+    n = Math.max(0, n - Math.max(0, armorOf(f) - (keystone ? 1 : 0))) + (gtag(u, "orbitBlood") && bl ? 1 : 0) + (gtag(u, "orbitPressed") && pressed ? 1 : 0) + (plus || 0);
     log("pc", nm(f) + " is caught" + why + ".");
     if (damage(f, n, u) > 0) {
       G.orbited = (G.orbited || 0) + 1;
       if (bl && gtag(u, "orbitDrain") && u.vig < u.vigmax) { u.vig += 1; log("pc", nm(u) + " drinks: +1 vigor (Blood Draining Sword Soul)."); }
+      if (f.kind === "mob" && alive(f) && gtag(u, "orbitReap")) { log("pc", "The blade goes on into one more of them (Reaping Ring)."); damage(f, 1, u, { oneBody: true }); }
     }
     if (!alive(f) && gtag(u, "orbitDrink") && healRoom(u)) { var h = Math.min(u.T, healRoom(u)); heal(u, h); log("pc", nm(u) + " regains " + h + " HP (Devil-King's Thirst)."); }
   }
@@ -8652,16 +8663,16 @@
     await formFacts(u);
   }
   // what a Form needs to know about them, if it hasn't been asked: what they ate
-  // today, how many weapons they keep in the air. Then the GM's Doom for a first look at Ki Rata
+  // today. Then the GM's Doom for a first look at Ki Rata
   async function formFacts(u) {
     var me = u.ctrl === "me" && asks(), tok = G.token, qs = {};
     u.facts = u.facts || {};
     u.gp.forEach(function (c) { if (c.x === "trig" && c.what === "ask" && !qs[c.ask]) qs[c.ask] = c.src; });
-    var ks = ["fed", "blades"];
+    var ks = ["fed"];
     for (var i = 0; i < ks.length; i++) {
       var k = ks[i];
       if (!qs[k]) continue;
-      if (k === "blades" ? u.blades === undefined : u.facts[k] === undefined) { await gAsk(u, k, qs[k], me, tok); if (G.token !== tok) return; }
+      if (u.facts[k] === undefined) { await gAsk(u, k, qs[k], me, tok); if (G.token !== tok) return; }
     }
     gtrig(u, "fightStart", null, { only: "doom" });
   }
@@ -8726,7 +8737,6 @@
       case "eye": return 2 * clarityOf(u) * (eyeClean(u) ? 2 : 1);
       case "eyeCrit": return 20 - clarityOf(u);
       case "sore": return u.sore || 0;
-      case "blades3": return Math.floor((u.blades || 0) / 3);
       case "skull": return u.has["Forehead Beam"] ? 3 : 2; // Head of John's extra damage, with its keystone's gift
       case "fireEdge": return furnaceOn(u) ? FIRE_EDGE + (u.has["Throw the Ship"] ? 1 : 0) : 0; // Demon Flips the Cart
       case "fireArmor": return u.has["Shoulder It"] ? 1 : 0; // what the other two keystones add to the Form
@@ -8735,7 +8745,6 @@
       case "2blade": return 2 * (u.thirst || 0);
       case "beastEdge": return u.moon === "win" ? 2 : 1; // Howl of the Cursed's extra damage
       case "speed": return riding(u) ? u.speed || 0 : 0;
-      case "blades2": return Math.floor((u.blades || 0) / 2);
     }
     var m = /^(2?)T([+|])(\d)$/.exec(v); // T+1, 2T+2, and T|3: your Tier, or 3 if that's more
     return !m ? 0 : m[2] === "|" ? Math.max(T, +m[3]) : (m[1] ? 2 : 1) * T + +m[3];
@@ -9124,10 +9133,25 @@
         // Answering Blade: one foe at Short or closer, the one you're aiming at if it's there;
         // with Blades in Orbit, every foe at Close instead if there is one
         case "orbit":
-          var near = gtag(u, "orbitMany") ? foesAtClose(u) : [];
-          if (near.length) { near.forEach(function (f) { orbit(u, f, n, why); }); break; }
-          var os = enemies(u).filter(function (f) { return band(f, u) <= 1; }).sort(function (a, b) { return (b === aimOf(u) ? 1 : 0) - (a === aimOf(u) ? 1 : 0) || gLeft(a) - gLeft(b); })[0];
-          if (os) orbit(u, os, n, why); break;
+          // Thousand Edges adds one at Short, and Cleave the Mountain's keystone everyone your area Strike hit
+          var aimed = function (a, b) { return (b === aimOf(u) ? 1 : 0) - (a === aimOf(u) ? 1 : 0) || gLeft(a) - gLeft(b); };
+          var near = gtag(u, "orbitMany") ? foesAtClose(u).slice() : [];
+          if (!near.length || gtag(u, "orbitFar")) {
+            var os = enemies(u).filter(function (f) { return band(f, u) <= 1 && near.indexOf(f) < 0; }).sort(aimed)[0];
+            if (os) near.push(os);
+          }
+          if (bladeKey(u, "Cleave the Mountain") && G.turn && G.turn.u === u) (G.turn.swept || []).forEach(function (f) { if (alive(f) && near.indexOf(f) < 0) near.push(f); });
+          if (!near.length) break;
+          n = orbitN(u);
+          var qw = gtagRec(u, "orbitFirst"), first = qw ? near.slice().sort(function (a, b) { return (a.kind === "mob" ? 1 : 0) - (b.kind === "mob" ? 1 : 0) || aimed(a, b); })[0] : null;
+          if (qw) { onceUse(u, qw); log("pc", nm(u) + "'s weapon goes for " + nm(first) + " (Quick Whistle)."); }
+          near.forEach(function (f) { if (alive(f)) orbit(u, f, n, why, f === first ? Math.ceil(u.T / 2) : 0); });
+          break;
+        // Death Poetry: the blade flies on
+        case "poem":
+          var pf = enemies(u).filter(function (f) { return f !== other && alive(f) && band(f, u) <= 1; }).sort(function (a, b) { return (a.kind === "mob" ? 1 : 0) - (b.kind === "mob" ? 1 : 0) || gLeft(a) - gLeft(b); })[0];
+          if (pf) { log("pc", nm(u) + "'s blade flies on into " + nm(pf) + why + "."); damage(pf, Math.max(0, n - armorOf(pf)), u); }
+          break;
         case "wise":
           u.wise = enemies(u).filter(alive).sort(function (a, b) { return a.T - b.T || (a.kind === "mob" ? 0 : a.maxHP) - (b.kind === "mob" ? 0 : b.maxHP); }).slice(0, 1).map(function (f) { return f.id; });
           var tells = gtag(u, "wiseTells"); // Detachment: their Defense and Armor too
@@ -9768,6 +9792,7 @@
       var r3 = await strike(u, others[j], w, Object.assign({}, x, { half: !fullO, area: true, noPay: true }));
       if (r3 && r3.hit) hits.push(others[j]);
     }
+    if (at.area && G.turn && G.turn.u === u) G.turn.swept = (G.turn.swept || []).concat(hits);
     if (at.area && [t].concat(others).some(function (f) { return !alive(f); })) await secondHelping(u, t, w);
     if (at.area && hits.length >= 2 && alive(u) && gtag(u, "bladesDrink")) drinkBlades(u, hits.length);
     if (at.dropStep && alive(u) && hits.some(function (f) { return !alive(f); })) { T().halfStep = 1; log("pc", nm(u) + " may move one band for free, ignoring Withdraw (Grass Before the Scythe)."); }
@@ -10148,7 +10173,7 @@
     }
   }
   // Before the first round, one question at a time: what only the player knows (does this fight decide your geas), and turns taken early
-  var ASKS = ["geas", "fed", "blades", "partner", "arrow", "loose", "owes", "terms", "mount", "trap", "post"];
+  var ASKS = ["geas", "fed", "partner", "arrow", "loose", "owes", "terms", "mount", "trap", "post"];
   async function gAsk(u, k, src, me, tok) {
     var yn = { geas: "Does this fight stand between " + u.name + " and the task of their geas?" }[k];
     var ask = function (body, opts) { return askModal(u, src, body, opts, opts.length > 4 ? "kp-mgrid" : ""); };
@@ -10197,17 +10222,6 @@
       }
       log("info", u.mount.HP > 0 ? nm(u) + " rides a " + u.mount.kind + " (HP " + u.mount.HP + "/" + u.mount.max + ")." : nm(u) + "'s mount is still wrecked, and they fight on foot until a long rest.");
       return;
-    }
-    if (k === "blades") {
-      var had = (UI.setup.blades || {})[u.key];
-      u.blades = had === undefined ? 6 : had;
-      if (me) {
-        var ns = [0, 2, 3, 4, 6, 8, 9, 10, 12, 15]; if (had !== undefined) ns = [had].concat(ns.filter(function (n) { return n !== had; }));
-        u.blades = (await ask("How many weapons does " + nm(u) + " keep in the air?" + (had !== undefined ? " Last time it was " + had + "." : ""), ns.map(function (n) { return { label: String(n), v: n + 1 }; }))) - 1;
-        if (G.token !== tok) return;
-        (UI.setup.blades = UI.setup.blades || {})[u.key] = u.blades; saveSetup();
-      }
-      log("info", nm(u) + " keeps " + u.blades + " weapons in the air.");
     }
     if (k === "trap") { // the Scorpion's, before anyone has moved
       var tz = ZS().filter(function (q) { return dist(u.pos, q.i) <= 2; }), tf = nearestFoe(u), at = tf ? trapZone(u, { r: 2 }) : u.pos;
