@@ -326,6 +326,9 @@ TUNE = dict(
     staff_on='self',           # Plant the Staff: for a Strike at the Wall itself, and the foe always takes damage; talent A covers allies (before: 'ally', allies too, and the damage was talent A)
     staff_hurt='T',            # what the foe takes: the Wall's Tier ('half': half of it, rounded up)
     arrest_cost=1,             # Arrest: Flame it takes after the Strike, and talent A Seals each foe once a fight (before: 0, free, and Sealed each time)
+    ground=True,               # Sworn Ground: the Wall names a band with no foes in it. While they're there they can't be pushed, and a foe that comes there is Guilty; talent A +1 Defense there, B a new band once a fight, mastery free interrupts there (before: False, Oath of Service: any band, +1 Defense there, talent A +2, B the Guilty)
+    ground_spot='near',        # policy: the band it names, the free one nearest the foes ('here': where the Wall starts)
+    ground_wait='first',       # policy: on that band with nobody in reach, the Wall lets melee foes come to it in round 1 ('always': in any round; '': it never waits)
     lone_wall=True,            # Tenets: a Guilty foe deals half the Wall's Tier less damage to it; 1 Armor at Halo 3 only; no part of it covers allies (before: False, 2 less Guard and Armor of half its Tier)
     staff_cost=2,              # Flame Plant the Staff costs, 1 less with talent B
     wall_press='weaken',       # Shield Wall: 2 Flame, and the foe is Weakened; talent A 1 Armor, mastery every other Guilty foe at Close too (before: 'halve', the next Strike that hits deals half damage, two with the mastery; before that 'defense', 1 Flame and +2 Defense)
@@ -540,8 +543,8 @@ class U:
         d = self.Def + self.def_until_turn
         if self.walled:
             d += 2 if TUNE['wall'] == 'ally' else TUNE['shield_self'] * (TUNE['wall_press'] == 'defense') if self.walled[0] is self else 1
-        if self.has('Oath of Service') and TUNE['wall'] == 'self' and self.post is not None and self.on_post():
-            d += 2 if self.has('Oath of Service A') else 1
+        if self.oath_of() and TUNE['wall'] == 'self' and self.on_post():
+            d += int(self.oath_of(' A')) + (not TUNE['ground'])
         d += self.sworn_b
         if self.has('Edge Sense'):
             d += 1
@@ -573,10 +576,14 @@ class U:
             d += int(TUNE['white_def'])
         return d
 
-    post = None  # Oath of Service: what the Wall guards, an ally or a band
+    post = None  # Sworn Ground, before that Oath of Service: what the Wall guards, a band (or an ally)
+
+    def oath_of(self, part=''):
+        """Has it Sworn Ground (or that talent)? The saved teammates still call it Oath of Service."""
+        return self.has('Sworn Ground' + part) or self.has('Oath of Service' + part)
 
     def on_post(self):
-        return self.post.alive() and at_close(self, self.post) if isinstance(self.post, U) else self.post == self.pos
+        return self.post is not None and (self.post.alive() and at_close(self, self.post) if isinstance(self.post, U) else self.post == self.pos)
 
     quickened = False
     prepared = False  # Prepared Ground, talent B before the traps that catch flying foes (trap_dmg='edge'): +1 Defense in the first round
@@ -670,7 +677,7 @@ def wall(T):
          'Tenets', 'Holy Fire', 'Thorn', 'Piercing')
     u.loadout = ['Judgment', 'Shield Wall', 'Petal Shield']
     if T >= 3:
-        give(u, 'Second Petal', 'Stiff Sadness', 'Blossoming Fire', 'Primal Movement', 'Arrest', 'Oath of Service')
+        give(u, 'Second Petal', 'Stiff Sadness', 'Blossoming Fire', 'Primal Movement', 'Arrest', 'Sworn Ground')
         u.loadout += ['Arrest', 'Blossoming Fire']
     if T >= 5:
         give(u, 'Older Than Gods', 'Twin Soul Form', 'Made Against Giants', 'Soul Leads', 'Holy Fire Burns Deep',
@@ -682,7 +689,7 @@ def wall(T):
     if TUNE['wall_kit']:
         give(u, 'Plant the Staff A', 'Judgment A', 'Shield Wall B')
         if T >= 3:
-            give(u, 'Arrest A', 'Oath of Service B')
+            give(u, 'Arrest A', 'Sworn Ground A')
     return u
 
 
@@ -1349,7 +1356,7 @@ BAD = ('Stunned', 'Dazed', 'Immobile', 'Sealed', 'Vulnerable', 'Weakened', 'Expo
 
 
 class Fight(foe_moves.Moves):
-    BAD, FIELD, make_foe, foe_book = BAD, FIELD, staticmethod(lambda f: make_foe(f)), staticmethod(lambda n: foe_book(n))
+    BAD, FIELD, TUNE, make_foe, foe_book = BAD, FIELD, TUNE, staticmethod(lambda f: make_foe(f)), staticmethod(lambda n: foe_book(n))
 
     def __init__(self, pcs, foes, rng=random, rules=RULES):
         self.pcs, self.foes, self.rng, self.R = pcs, foes, rng, rules
@@ -1437,7 +1444,7 @@ class Fight(foe_moves.Moves):
                 self.old_heroics(w, f'{t.name} attacked at Close')
                 if (TUNE['iron_review'] or TUNE['tenets'] == 'ally') and w.has('Tenets') and not a.guilty:
                     a.breaks_law = True  # Guilty once this attack is rolled
-            if TUNE['wall'] == 'self' and w.alive() and w.has('Tenets') and not a.guilty and (w is t or w.has('Oath of Service B') and w.post is t):
+            if TUNE['wall'] == 'self' and w.alive() and w.has('Tenets') and not a.guilty and (w is t or w.oath_of(' B') and w.post is t):
                 a.breaks_law = True
 
     def pillar_over(self, t):
@@ -1915,7 +1922,7 @@ class Fight(foe_moves.Moves):
                     'Trample': 'B', 'Brace': 'B', 'Slip Away': 'B', 'Harry': 'A', 'Shelter in Light': 'A', 'Drunken Stagger': 'A', 'Swat Flies': 'B'}
 
     def new_cost(self, u, name):
-        cheap = u.has(f'{name} {self.FLAME_TALENT[name]}') or name == 'Plant the Staff' and TUNE['wall'] == 'self' and u.has('Oath of Service mastery') and u.post is not None and u.on_post()
+        cheap = u.has(f'{name} {self.FLAME_TALENT[name]}') or name == 'Plant the Staff' and TUNE['wall'] == 'self' and u.oath_of(' mastery') and u.on_post()
         if name == 'Slip Away' and TUNE['flame_costs']:
             return int(TUNE['slip_cost'].split('/')[cheap])
         if name in ('Grit Teeth', 'Belligerent Oath') and TUNE['flame_costs'] and TUNE['knight'] != 'flame':
@@ -3638,6 +3645,36 @@ class Fight(foe_moves.Moves):
         if u.held_by is not None and not u.held_by.alive():
             u.held_by = None
 
+    def trespass(self, f):
+        """Sworn Ground: a foe that moves to the Wall's ground while the Wall is there is Guilty (Oath of Service: talent B, and wherever the Wall is)."""
+        for w in self.pcs if TUNE['lone_wall'] and f.side == 'foe' and not f.guilty else []:
+            if w.alive() and w.post == f.pos and w.oath_of('' if TUNE['ground'] else ' B') and (w.on_post() or not TUNE['ground']):
+                f.guilty = True
+                use(w, 'Sworn Ground (Guilty)')
+                self.L(f'    {f.name} comes to the ground {w.name} has sworn to hold: Guilty.')
+
+    def swear(self, w, again=False):
+        """Sworn Ground: name a band with no foes in it. again: talent B, once a fight, on the Wall's turn."""
+        taken = {f.pos for f in self.foes if f.alive()}
+        near = min(taken, key=lambda b: abs(b - w.pos), default=w.pos)
+        if again:  # the band it stands on, once it's clear and there are melee foes still to come
+            if self.round < 2 or w.pos in taken or w.on_post() or w.once['ground'] or not any(f.reach < 1 for f in self.foes if f.alive()):
+                return
+            w.once['ground'] = 1
+            w.post = w.pos
+        else:
+            free = near + (1 if w.pos > near else -1 if w.pos < near else 0)
+            w.post = free if TUNE['ground_spot'] == 'near' and free not in taken else w.pos if w.pos not in taken else None
+        if w.post is not None:
+            use(w, 'Sworn Ground')
+            self.L(f'    {w.name} swears to hold band {w.post}.')
+
+    def waits(self, u, t):
+        """Does the Wall stay on its ground this turn and let the foes come? Only if one can get there and attack."""
+        return TUNE['ground'] and TUNE['lone_wall'] and u.oath_of() and u.on_post() and band(u, t) > max(u.reach, 0) \
+            and (TUNE['ground_wait'] == 'always' or TUNE['ground_wait'] == 'first' and self.round == 1) \
+            and any(f.reach < 1 and band(f, u) <= 2 and not f.S('Immobile') for f in self.enemies(u))
+
     def move_toward(self, u, t, free=True):
         if u.S('Immobile') or u.held_by is not None:
             return False
@@ -3652,8 +3689,7 @@ class Fight(foe_moves.Moves):
             u.will = 1
         u.pos += 1 if t.pos > u.pos else -1
         u.moved_n += 1
-        if TUNE['lone_wall'] and u.side == 'foe' and any(w.alive() and w.has('Oath of Service B') and w.post == u.pos for w in self.pcs):
-            u.guilty = True  # Oath of Service, talent B: it has come to the place the Wall has sworn to hold
+        self.trespass(u)
         if self.traps:
             self.spring(u)
         d = self.R.get('difficult')
@@ -4347,10 +4383,23 @@ class Fight(foe_moves.Moves):
         # free move toward the target (melee); ranged characters hold back
         u.moved_free = u.moved
         u.sprinted = False
-        if not u.moved and band(u, t) > u.reach:
+        if TUNE['ground'] and u.oath_of(' B') and u.post is not None:
+            self.swear(u, True)
+        if not u.moved and band(u, t) > u.reach and not self.waits(u, t):
             self.move_toward(u, t)
             u.moved_free = True
             acts -= self.pay_tax(u)
+        if acts > 0 and self.waits(u, t):
+            use(u, 'Sworn Ground (waits)')
+            come = [f for f in es if f.reach < 1 and band(f, u) <= 2]
+            u.ready = max(come, key=lambda f: (-band(u, f), not f.mob, f.maxHP or 0))
+            use(u, 'Ready (set)')
+            self.L(f'    {u.name} waits on the ground they swore to hold, Ready for {u.ready.name}.')
+            if acts > 1:
+                u.def_until_turn = max(0, u.def_until_turn) + 2
+                use(u, 'Guard Up')
+                self.L(f'    {u.name}: Guard Up.')
+            return
         # Aim: a ranged character with Flame to spare and a hard shot gives up the move for a boon
         if (self.R.get('basic') and not u.moved_free and u.reach >= 1 and 1 <= band(u, t) <= u.reach and acts >= 2
                 and not t.mob and u.F >= self.guard_vs(u, t) + 2 and not self.should_declare(u, t)):
@@ -6508,7 +6557,9 @@ class Fight(foe_moves.Moves):
                 self.L(f"    {f.name} walks into {p.name}'s trap.")
                 self.damage(f, max(0, p.Edge - f.armor()), p)
                 self.status(f, 'Immobile', src=p)
-        if TUNE['wall_kit'] and p.has('Oath of Service') and TUNE['wall'] == 'self':
+        if TUNE['wall_kit'] and p.oath_of() and TUNE['ground'] and TUNE['lone_wall']:
+            self.swear(p)
+        elif TUNE['wall_kit'] and p.oath_of() and TUNE['wall'] == 'self':
             # the ground the foes stand on, where the fight will be (before lone_wall: the ally who fights at Close, or alone the ground halfway)
             near = min((f.pos for f in self.foes), key=lambda b: abs(b - p.pos), default=p.pos)
             p.post = near if TUNE['lone_wall'] else next((q for q in sorted(self.pcs, key=lambda q: (q.reach, q.maxHP)) if q is not p), (p.pos + near) // 2)

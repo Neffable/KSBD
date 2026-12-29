@@ -209,11 +209,11 @@ Pick a Tier above the quick-start heroes on the setup screen to play the same si
 | Mathra | Grace 4. *Still Mind*. Node *All or Nothing* | Resolve 4. *Read the Line*. Nodes *Two Steps*, *Divide the Many* |
 | Gub | Might 4. *Hundred Fists*. Node *Ringside Crowd* | Resolve 3. *Mockery*. Nodes *Bear Hug*, *Vagrant in a Barrel* |
 | Vorga | Might 4. *Swarm*. Node *Ringside Crowd* | Grace 2. *Rally*. Nodes *Dedicated to Foolishness*, *Bear Hug* |
-| Ithiel | Might 4. *Arrest*. Node *Second Petal* | Grace 2. *Oath of Service*. Nodes *Stiff Sadness*, *Shell of Ages* |
+| Ithiel | Might 4. *Arrest*. Node *Second Petal* | Grace 2. *Sworn Ground*. Nodes *Stiff Sadness*, *Shell of Ages* |
 | Seo | Wits 4. *Slow Time* | Grace 3. *Space Cut* |
 | Nix | Grace 4. *Deadly Trap*. Node *Lizard Patience* | Resolve 3. *Snarl*, *Harry*. Nodes *Only Shadows*, *Antidote Habit* |
 
-Oath of Service asks at the start of the fight which zone you've sworn to hold. The computer names the zone towards the foes. *Hold the Gate* asks each time a foe gives you the chance, and *Harry*, *Shelter in Light* and *Martyrdom* are offered for attacks on you as well as on your allies.
+*Sworn Ground* asks at the start of the fight which hex you've sworn to hold, and a ⛨ marks it on the map. Hexes with a foe in them aren't offered, and a foe that's pushed there doesn't become Guilty, because the move wasn't its own. With Talent B, *New ground* is a free action. The computer names the hex next to it on the way to the foes, but it doesn't wait there for them. *Hold the Gate* asks each time a foe gives you the chance, and *Harry*, *Shelter in Light* and *Martyrdom* are offered for attacks on you as well as on your allies.
 
 ## Tier II and III fights
 
