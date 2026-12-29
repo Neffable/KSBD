@@ -901,6 +901,30 @@ The script has no bands, so throwing people about isn't in these numbers, and ne
 
 `python3 tools/combat-sim/builds.py demons` prints the first table, and `demons carried` the short fights of the second.
 
+## Demon Flips the Cart, tidied up
+
+[Demon Flips the Cart](styles.md#demon-flips-the-cart) kept its fire and its Fuel, and got rules of its own for the rest: the strength comes all at once, Fuel is the only thing to count, everything is something to throw, you're big and in the way, the hunger is never free, and burning up is a way to win. The fire now gives +3 damage instead of +2. Thirteen nodes and all three keystones changed. Most of them used to be small bonuses that any style could have had.
+
+One fighter of the style, played up one branch, in fights with bands, pushes and foes that use their moves: how many more fights in 100 are won than with a fighter who has no style. Before / after, 2,560 fights a cell. Differences of 2 points are mostly luck.
+
+| Tier | Party: Lift the Cart | Party: Hold the Bridge | Party: Last Meal | Alone: Lift the Cart | Alone: Hold the Bridge | Alone: Last Meal |
+| --- | --- | --- | --- | --- | --- | --- |
+| I | 3 / 4 | 4 / 4 | 2 / 4 | 10 / 13 | 10 / 13 | 8 / 13 |
+| II | 2 / 6 | 4 / 4 | 8 / 8 | 11 / 13 | 13 / 15 | 12 / 15 |
+| III | 8 / 8 | 5 / 7 | 5 / 7 | 19 / 19 | 15 / 17 | 12 / 13 |
+| IV | 10 / 9 | 8 / 10 | 5 / 13 | 17 / 17 | 15 / 22 | 5 / 14 |
+| V | 10 / 11 | 7 / 13 | 6 / 11 | 13 / 13 | 11 / 16 | 3 / 6 |
+
+- **The low Tiers are better,** mostly alone. At +4 damage the fire would add only about half a point more in a party.
+- **The Last Meal branch gained the most,** because its keystone buys a turn nothing can hurt you in.
+- ***Ox in the Arms* swings the foe you hit.** A version that needed a foe already held added nothing.
+- ***Shoulder It* takes your Tier off a hit.** Twice your Tier was too strong for someone fighting alone.
+- **Some changes are for the feel of it.** *Immovable Bulk* made no difference that could be measured, and *Dead Men and Horses* and *Steaming Body* are worth about 1 point each.
+- **The stronger fire is still safe to carry into other Forms.** Ten other fist styles were tried with it. At Tiers III and V they came out level or behind. At Tier I Pankrash gained about 6 points.
+- **Not played by the script:** *Shut the Damper*, *Steam Cloud*, the explosion you choose with *Last Meal*, *Embers Remain*, cover on the map and the capstone. It also lets the Press land in *Immovable Bulk*.
+
+`python3 tools/combat-sim/demon.py 2560 old:lift new:lift` runs one branch (also `hold` and `last`; add `modes=party` or `modes=solo`). The older `builds.py demons` plays the new tree too, but has no bands, so it misses most of it. `DEMON=old` gives the tree from before.
+
 ## The lent skin
 
 Diamond Soul was rebuilt in December 2026. A fighter hardens their own body, throws that hardness at sorcery and at blows meant for friends, and a master [lends it](styles/diamond-soul.md#the-gem-skin) to someone else. Being hard always halves the damage of your Strikes. The old tree had a way around that: burst out of the skin for a full blow, then be hard again before the foes moved.
@@ -3323,29 +3347,40 @@ One Pankrash fighter with three fighters of other styles: how many more fights i
 
 `python3 tools/combat-sim/pankrash.py` runs the table. Like Sword Law's, it lets anyone Declare, so don't compare it with the older style tables.
 
-## Demon Flips the Cart, tidied up
+## Sword Souls, tidied up
 
-[Demon Flips the Cart](styles.md#demon-flips-the-cart) kept its fire and its Fuel, and got rules of its own for the rest: the strength comes all at once, Fuel is the only thing to count, everything is something to throw, you're big and in the way, the hunger is never free, and burning up is a way to win. The fire now gives +3 damage instead of +2. Thirteen nodes and all three keystones changed. Most of them used to be small bonuses that any style could have had.
+Ethan agreed one rule above all for [Sword Souls](styles.md#sword-souls): the weapons fight by themselves, and everything feeds their orbit damage. Eleven things changed. *Many Edges* no longer asks you to count weapons, the small gains of Flame are gone, three plain toughness nodes became one, and *Turn All Edges* costs 3 Flame.
 
-One fighter of the style, played up one branch, in fights with bands, pushes and foes that use their moves: how many more fights in 100 are won than with a fighter who has no style. Before / after, 2,560 fights a cell. Differences of 2 points are mostly luck.
+How many fights in 100 are won, before / after. Each row is a fighter who follows one branch to its keystone first. Differences of 1 or 2 are mostly luck.
 
-| Tier | Party: Lift the Cart | Party: Hold the Bridge | Party: Last Meal | Alone: Lift the Cart | Alone: Hold the Bridge | Alone: Last Meal |
-| --- | --- | --- | --- | --- | --- | --- |
-| I | 3 / 4 | 4 / 4 | 2 / 4 | 10 / 13 | 10 / 13 | 8 / 13 |
-| II | 2 / 6 | 4 / 4 | 8 / 8 | 11 / 13 | 13 / 15 | 12 / 15 |
-| III | 8 / 8 | 5 / 7 | 5 / 7 | 19 / 19 | 15 / 17 | 12 / 13 |
-| IV | 10 / 9 | 8 / 10 | 5 / 13 | 17 / 17 | 15 / 22 | 5 / 14 |
-| V | 10 / 11 | 7 / 13 | 6 / 11 | 13 / 13 | 11 / 16 | 3 / 6 |
+**In a party**, with three fighters of other styles (4,000 fights a cell, three kinds of fight averaged):
 
-- **The low Tiers are better,** mostly alone. At +4 damage the fire would add only about half a point more in a party.
-- **The Last Meal branch gained the most,** because its keystone buys a turn nothing can hurt you in.
-- ***Ox in the Arms* swings the foe you hit.** A version that needed a foe already held added nothing.
-- ***Shoulder It* takes your Tier off a hit.** Twice your Tier was too strong for someone fighting alone.
-- **Some changes are for the feel of it.** *Immovable Bulk* made no difference that could be measured, and *Dead Men and Horses* and *Steaming Body* are worth about 1 point each.
-- **The stronger fire is still safe to carry into other Forms.** Ten other fist styles were tried with it. At Tiers III and V they came out level or behind. At Tier I Pankrash gained about 6 points.
-- **Not played by the script:** *Shut the Damper*, *Steam Cloud*, the explosion you choose with *Last Meal*, *Embers Remain*, cover on the map and the capstone. It also lets the Press land in *Immovable Bulk*.
+| Tier | No style | Command | Edges Turn From Flesh | Blood Sated |
+| --- | --- | --- | --- | --- |
+| I | 51 | 56 / 58 | 53 / 54 | 58 / 57 |
+| II | 58 | 67 / 66 | 63 / 63 | 64 / 64 |
+| III | 52 | 64 / 68 | 63 / 66 | 64 / 64 |
+| IV | 52 | 68 / 77 | 80 / 76 | 71 / 73 |
+| V | 76 | 87 / 91 | 93 / 92 | 88 / 90 |
 
-`python3 tools/combat-sim/demon.py 2560 old:lift new:lift` runs one branch (also `hold` and `last`; add `modes=party` or `modes=solo`). The older `builds.py demons` plays the new tree too, but has no bands, so it misses most of it. `DEMON=old` gives the tree from before.
+**Alone**, against foes with half more HP than usual (2,500 fights a cell):
+
+| Tier | No style | Command | Edges Turn From Flesh | Blood Sated |
+| --- | --- | --- | --- | --- |
+| I | 47 | 72 / 70 | 68 / 68 | 72 / 69 |
+| II | 44 | 71 / 71 | 68 / 67 | 64 / 64 |
+| III | 32 | 61 / 63 | 72 / 72 | 64 / 63 |
+| IV | 28 | 69 / 76 | 92 / 86 | 66 / 67 |
+| V | 22 | 64 / 75 | 92 / 89 | 56 / 68 |
+
+- **The branches are closer together.** At Tier IV in a party they were 12 points apart, and now they're 4 apart.
+- **It's level with [Sword Law](#sword-law-reworked)** at Tiers IV and V, which wins 74 to 75 and 90 to 91 in the same test.
+- **Blood Sated is the crowd branch.** At Tier IV it adds 34 points against a crowd, and 13 against a Legend with two others.
+- **Turning a blow back for free was too much.** It was worth about 14 points at Tier IV, close to half of what its branch gave.
+- **Orbit damage of 3 at Tier IV was too much as well,** so *Thousand Edges* reaches one more foe instead.
+- **Not played by the script:** Immobile, Sealed, Disarmed, pushes, movement, hazards, reach, *Poem of Steel* and the capstone. It counts half the foes as at Close.
+
+`python3 tools/combat-sim/sword_souls.py` runs both tables. It lets anyone Declare, as the Sword Law test does.
 
 ## Still to test
 
