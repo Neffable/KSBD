@@ -975,7 +975,7 @@ In December 2026 [Shivering Arrow](styles/shivering-arrow.md#judgment-and-the-dr
 - **The first version was far too weak**, worse than having no style at all. An archer who only draws makes no Flame and has nothing to put behind the arrow. That's why a Draw takes the place of your Press and gives 2 Flame.
 - **First things to change.** If it's too strong, make Hold 3 worth +6 damage and Hold 4 worth +10. If it's too weak, let only a hit of three times your Tier cost Hold, for everyone.
 
-The script leaves out bands, the capstone and *Road Warden*. Shooting from far away is worth more at a real table than it looks here, and so is *Pin*. It also lets every archer judge rightly.
+Some nodes have changed since, and [Shivering Arrow, tidied up](#shivering-arrow-tidied-up) has the newer numbers. The script leaves out bands, the capstone and *Road Warden*. Shooting from far away is worth more at a real table than it looks here, and so is *Pin*. It also lets every archer judge rightly.
 
 `python3 tools/combat-sim/builds.py archers` prints the first table. The second comes from changing `lure` in `ARROW`.
 
@@ -3566,6 +3566,45 @@ One Leisure Kicks fighter with three fighters of other styles: how many more fig
 - **Not played by the script:** pushes, bands, Prone, Halo, *Flicker Kick*, *Out of Nowhere* and the capstone.
 
 `python3 tools/combat-sim/leisure.py` runs the table. It lets anyone Declare, so don't compare it with the older style tables. `builds.py proud`, further up this page, still plays the tree as it was before.
+
+## Shivering Arrow, tidied up
+
+In December 2026 fifteen nodes of [Shivering Arrow](styles/shivering-arrow.md) changed. Judging, drawing, the Hold and the capstone stayed as [the held arrow](#the-held-arrow) describes. The old tree had three problems: waiting for a long draw barely beat shooting every turn, one ordinary Draw beat *Quick Shot*, and several nodes were quiet passives that would fit any archer.
+
+**Method.** One archer of each branch, in two tests. In the party test they fight beside three fighters of other styles, 6,000 fights for each number. In the other they fight alone, 8,000 fights for each number. Chance moves a number by about 1 point. Each number is the better of two plans: letting go at once, or waiting for Hold 3. Fights won, before / after:
+
+| In a party | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| The Long Draw | 58 / 59% | 68 / 69% | 65 / 66% | 72 / 73% | 88 / 90% |
+| Right and Proper | 59 / 58% | 71 / 69% | 67 / 66% | 74 / 75% | 89 / 89% |
+| Road Warden | 53 / 56% | 69 / 73% | 67 / 70% | 69 / 72% | 92 / 93% |
+| *No style* | 51% | 61% | 56% | 56% | 78% |
+| *Sword Law* | 65% | 72% | 71% | 71% | 91% |
+| *The Art of Cutting* | 57% | 68% | 77% | 78% | 98% |
+
+| Alone | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| The Long Draw | 76 / 76% | 72 / 72% | 64 / 66% | 61 / 72% | 59 / 76% |
+| Right and Proper | 75 / 80% | 79 / 79% | 69 / 70% | 63 / 65% | 64 / 66% |
+| Road Warden | 64 / 73% | 72 / 78% | 57 / 65% | 54 / 60% | 64 / 76% |
+| *No style* | 54% | 53% | 43% | 41% | 36% |
+| *Sword Law* | 80% | 77% | 73% | 67% | 80% |
+| *The Art of Cutting* | 64% | 70% | 78% | 75% | 97% |
+
+The Long Draw alone, after the change, by when the archer lets go:
+
+| | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| At once | 72% | 68% | 66% | 72% | 76% |
+| At Hold 3 | 76% | 72% | 63% | 61% | 65% |
+
+- **Road Warden gains the most**, at every Tier and in both tests. It's the branch to take if you often fight alone.
+- **Waiting is right early on, and not later.** At Tiers I and II a lone archer does best by waiting for Hold 3. From Tier III on, letting go sooner wins more fights, because the foes are on you before the long draw is ready.
+- **Quick Shot at Hold 3 was far too strong.** It added 23 points at Tier I in a party, so it counts as Hold 1, or 2 with *Thorned Arrow*.
+- **The keystone of *Breaking Day* is worth about 5 points alone** at Tiers IV and V. *Here It Comes* made no difference the test could measure.
+- **First things to change.** If Road Warden is too strong, let *Thorned Arrow* add 2 damage instead of a point of Hold. If the long draw is too weak at high Tiers, give *Peregrine's Eye* your whole Tier for the fourth Hold.
+
+`python3 tools/combat-sim/arrow.py 1000 'draw:new&go=3;road:new' party` plays two of the builds, and the top of the script lists what it leaves out. The tables in [One of each style](#one-of-each-style) still use the old tree.
 
 ## Still to test
 

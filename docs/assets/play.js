@@ -47,7 +47,7 @@
   function bandFrom(c, u, t) { return Math.min(4, Math.max(dist(c, t.pos), Math.abs(alt(u) - alt(t)))); }
 
   // each space past Extreme is −1 to hit, unless it's a drawn arrow with Fifteen Miles
-  function farAim(a, t, kind) { return kind === "clash" || kind === "strike" && (a.drawN || a.asHold) && a.has && a.has["Fifteen Miles"] ? 0 : Math.max(0, span(a, t) - 4 || 0); }
+  function farAim(a, t, kind) { return kind === "clash" || kind === "strike" && heldN(a) && a.has && a.has["Fifteen Miles"] ? 0 : Math.max(0, span(a, t) - 4 || 0); }
 
   // ---- height (combat.md, Height). u.alt: bands above the ground, only for those
   // who can fly. A band up or down is paid for like any other band of movement.
@@ -523,9 +523,11 @@
     "Whiskers Blown Off": "When you let go at Hold 3 or more, every foe at Close to you is knocked Prone, and one other foe at Close to your target takes half the arrow's damage.",
     "Blown Aside": "Once a round, when a foe comes to Close to you while you're at Hold 3 or more, it's pushed back one band.",
     "Over the Horizon": "Once a fight, when an arrow you let go at Hold 4 drops its target, you're at Hold 2 again.",
-    "Say It Aloud": "The first foe you judge each fight loses 2 Flame.",
+    "Say It Aloud": "The first time you judge each foe in a fight, it has to move one band toward you or one band away.",
+    "Peregrine's Eye": "For each Hold after the first, your drawn Strike deals extra damage equal to half your Tier, rounded up.",
+    "Thorned Arrow": "Your Strike after a Quick Shot counts as Hold 2 instead.",
     "Judge Twice": "You can have two judged foes at once.",
-    "It Can Hear the String": "If you end your turn at Hold 3 or more, each foe you've judged loses 1 Flame.",
+    "It Can Hear the String": "While you're at Hold 3 or more, a foe you've judged that ends its turn without attacking you or moving away from you is Exposed.",
     "Wild with Joy": "Once a fight, when a foe you've judged falls to your arrow, you and every ally get +1 boon on your next attack.",
     "Get Him!": "Costs 1 Flame. Make a Press. Every lackey that can reach the foe Presses it too.",
     "Make an Example": "Free, once a turn. Spend a lackey to gain 2 Flame, or to make your next gambit hit automatically.",
@@ -2106,14 +2108,14 @@
     if (u.gp && u.gp.length) gmatch(u, "reach", kind || "strike", null, {}).forEach(function (c) { r = Math.max(r, gv(c.n, u)); });
     if (u.disc === "The Refined") r = Math.max(r, 1); // Platinum Silk is a weapon that reaches Short
     if (airForm(u) && u.atags.indexOf("Unarmed") >= 0) r = Math.max(r, airReach(u, kind || "strike")); // palms of air
-    if (u.drawN && (kind || "strike") === "strike") r = 4; // the string sings
+    if ((u.drawN || quickN(u)) && (kind || "strike") === "strike") r = 4; // the string sings
     if (S(u, "Blinded") && !blindAim(u) || u.armLost) r = 0;
     return r;
   }
-  // Peregrine's Eye, No Wall Between Us: an archer who doesn't need to see
-  function blindAim(u, t) {
+  // No Wall Between Us: an archer who doesn't need to see
+  function blindAim(u) {
     if (!u.gp || !u.gp.length) return false;
-    return gtag(u, "eyeSeen") && (!t || !!t.wasSeen) || gtag(u, "lifeAim") && (!t || !(t.def && t.def.mindless) || !!t.def.undead);
+    return gtag(u, "lifeAim");
   }
   // who hides from whom: a Marked foe can't, from the hunter whose heart beats with it
   function heartOf(a, t) { return isMarked(a, t) && gtag(a, "syncHeart"); }
@@ -2363,12 +2365,12 @@
       if (sc > 0) { b += sc; why.push("Scale"); } else if (sc < 0) { c -= sc; why.push("Scale"); }
     }
     if (kind === "strike" && (o.great || o.preview && !o.area && greatOn(a)) && gcond("bigger", a, t, {})) { b++; why.push("The Great Palm"); }
-    var bow = blindAim(a, t);
+    var bow = blindAim(a);
     if (S(t, "Prone") && band(a, t) === 0) { b++; why.push("Prone"); }
     if (S(t, "Stunned")) { b++; why.push("Stunned"); }
     if (a.roundFlags && a.roundFlags.aim && kind === "strike" && band(a, t) >= 1) { b++; why.push("Aimed"); delete a.roundFlags.aim; }
     var nose = a.def && a.def.smells;
-    var sees = nose || bow || seesNear(a, t) || heartOf(a, t) || gtag(a, "arrowBend") || gtag(a, "readAir") || o.seeHidden || (a.gp && (gtag(a, "seeHidden") || gtag(a, "wordSees") && (afx(o.gname || o.label) || {}).word)); // No Illusion: concealment hides nothing
+    var sees = nose || bow || seesNear(a, t) || heartOf(a, t) || gtag(a, "readAir") || o.seeHidden || (a.gp && (gtag(a, "seeHidden") || gtag(a, "wordSees") && (afx(o.gname || o.label) || {}).word)); // No Illusion: concealment hides nothing
     if (S(a, "Blinded") && !nose && !bow) { c++; why.push("Blinded"); }
     if (S(a, "Pacified") && kind !== "press") { c++; why.push("Pacified"); }
     if (S(a, "Hatred") && a.hated && a.hated !== t.id) { c++; why.push("Hatred"); }
@@ -3029,7 +3031,7 @@
   // Hidden Reserve, Talent A: a hidden wager nobody clashes with hits harder
   function unanswered(a, o) { o.unanswered = 1; log("pc", "No one answers " + nm(a) + "'s hidden wager: +1 damage if it hits (Hidden Reserve)."); }
   function foeMayClash(a, t, kind, o) {
-    return kind === "strike" && t.intReady && !hushed(t) && !mocked(a, t) && !S(t, "Sealed") && !o.noClash && !o.noReact && t.kind !== "mob" && G.clashRound !== G.round + ":" + t.id && !(a.gp && t.T < a.T && gflag(a, "noClashLower"));
+    return kind === "strike" && t.intReady && !hushed(t) && !mocked(a, t) && !tooQuick(a) && !S(t, "Sealed") && !o.noClash && !o.noReact && t.kind !== "mob" && G.clashRound !== G.round + ":" + t.id && !(a.gp && t.T < a.T && gflag(a, "noClashLower"));
   }
   async function foeClash(a, t, cw, o, out) {
     var w = o.wager || 0, short = cw + t.T < w + a.T;
@@ -3733,6 +3735,7 @@
         case "press": return "Press it first";
         case "follow": return "follow it to Close";
         case "stop": return "it stops one band short";
+        case "halt": return "the move doesn't happen";
         case "reroll": return "it rerolls and keeps the lower";
         case "reflect": return "the blow lands on the attacker instead";
         case "stay1": return (t ? t.name : "they") + " stays at 1 HP";
@@ -4561,8 +4564,9 @@
           if (c.tag === "toward" && now >= before) return;
           var aw = (c.if || []).filter(function (k) { return k.indexOf("aWithin:") === 0; })[0];
           if (aw && Math.min(before, now) > +aw.slice(8)) return;
+          if ((c.if || []).indexOf("tJudged") >= 0 && !(bowForm(p) && isJudged(p, u) && p.drawN >= 2)) return; // Here It Comes
           if (gIntHas(c, "hook") && (canMove(u) || p.F < 0)) return;
-          if (gIntHas(c, "stSrc") && (now > reachOf(p) || S(u, "Immobile"))) return;
+          if ((gIntHas(c, "stSrc") || gIntHas(c, "halt")) && (now > reachOf(p) || S(u, "Immobile"))) return;
           if (spendsDraw(p, c) && p.ctrl !== "me") return; // not worth the arrow
         }
         if (gIntHas(c, "strike") && p.F < Math.max(1, guardOf(u, p))) return;
@@ -4579,7 +4583,7 @@
         if (e.e === "follow") v += foesAtClose(p).length || bloodied(p) ? 0 : 2;
         if (e.e === "stop") v += 3;
         if (e.e === "hook") v += 2.5;
-        if (e.e === "stSrc") { var near = sideOf("pc").filter(function (h) { return !h.crew; }).some(function (h) { return band(u, h) < cellBand(from0.c, 0, h, from0.alt); }); v += near ? 2.5 : 0.5; }
+        if (e.e === "stSrc" || e.e === "halt") { var near = sideOf("pc").filter(function (h) { return !h.crew; }).some(function (h) { return band(u, h) < cellBand(from0.c, 0, h, from0.alt); }); v += near ? 2.5 : 0.5; }
       });
       return v;
     });
@@ -4591,7 +4595,7 @@
       var x = c.do[i];
       if (x.e === "strike") {
         var back = u.pos; if (band(p, u) > reachOf(p)) setCell(u, from0.c);
-        log("pc", nm(p) + " cuts as " + nm(u) + " leaves.");
+        log("pc", c.src === "Here It Comes" ? nm(u) + " moves, and " + nm(p) + " lets go." : nm(p) + " cuts as " + nm(u) + " leaves.");
         // Parting Cut, trained: up to your Tier more in the wager, for free
         var fw = c.freeW ? gv(c.freeW, p) : 0, cutR = await strike(p, u, p.F, { label: c.src, dmg: fw });
         if (cutR && cutR.hit) (c.onHit || []).forEach(function (e) { if (e.e === "stSrc") gIntSt(u, e.st, p, c); });
@@ -4604,6 +4608,7 @@
       else if (x.e === "hook") {
         await gambit(p, u, 0, "Hook", function (q) { setCell(q, from0.c); setStatus(q, "Immobile", 1, p); if (S(q, "Immobile")) log("pc", nm(q) + " is hooked mid-step: the move is cancelled and it's Immobile (" + esc(c.src) + ")."); gtrig(p, "hookHit", q, {}); });
       }
+      else if (x.e === "halt") { setCell(u, from0.c); if (from0.alt) u.alt = from0.alt; else delete u.alt; log("pc", "An arrow lands at " + nm(u) + "'s feet: the move doesn't happen (" + esc(c.src) + ")."); }
       else if (x.e === "stop") { setCell(u, from0.c); u.st.Immobile = { left: 1, src: p.id }; log("pc", nm(u) + " stops one band short."); }
       else await gIntAlso(p, c, x, u, p, []);
     }
@@ -4819,6 +4824,7 @@
     if (kind === "strike" && G.turn && G.turn.u === a) G.turn.cut = true; // a Strike, not a gambit
     if (kind === "strike") { a.strOn = a.strOn || {}; a.strOn[t.id] = (a.strOn[t.id] || 0) + 1; }
     t.atkBy = t.atkBy || {}; t.atkBy[a.id] = G.round;
+    t.atkNo = t.atkNo || {}; t.atkNo[a.id] = G.turnNo || 0;
     if (rolls && a.roundFlags) a.roundFlags["at:" + t.id] = (a.roundFlags["at:" + t.id] || 0) + 1;
     if (G.turn && G.turn.u === a) {
       if (rolls) G.turn.nAny = (G.turn.nAny || 0) + 1;
@@ -4996,7 +5002,8 @@
   }
   async function strikeAll(a, t, w, o) {
     swoop(a, t, o);
-    var near = lowForm(a) && band(a, t) <= (a.has["Two Palms, One Wave"] ? 1 : 0), bow = (a.drawN || a.asHold) && !(o && o.noPay) ? holdOn(a, t) : 0, r;
+    var near = lowForm(a) && band(a, t) <= (a.has["Two Palms, One Wave"] ? 1 : 0), bow = heldN(a) && !(o && o.noPay) ? holdOn(a, t) : 0, r;
+    if (tooQuick(a)) { o = o || {}; o.noClash = true; }
     if (bow >= 4) { o = o || {}; o.legend = o.auto = o.noClash = true; }
     a.fromHid = S(a, "Concealed");
     if (airForm(a) && band(a, t) >= 1 && a.has["It Looked Like Nothing"]) { o = o || {}; o.noClash = true; }
@@ -5875,6 +5882,7 @@
 
   // ------------------------------------------------------------ turns
   function startTurn(u) {
+    if (u.side === "foe") { u.farFrom = {}; sideOf("pc").forEach(function (p) { if (bowForm(p)) u.farFrom[p.id] = band(p, u); }); }
     armsSync(u);
     closeOpenings(u, false);
     u.intReady = true;
@@ -5975,7 +5983,7 @@
       if (G.orbited >= 2 && gtag(u, "bladesDrink")) drinkBlades(u, G.orbited);
       if (mine) {
         bloodSpent(u, 0);
-        u.petalTo = null; u.turnsDone = (u.turnsDone || 0) + 1; u.atkLast = !!(G.turn.struck || G.turn.pressed);
+        u.petalTo = null; u.turnsDone = (u.turnsDone || 0) + 1; if (!G.turn.bonus) u.doneNo = G.turn.no; u.atkLast = !!(G.turn.struck || G.turn.pressed);
         if (u.lifeCut && u.lifeCut.on) { u.lifeCut = null; log("info", nm(u) + "'s borrowed moment is over (The Life Cut)."); }
       }
       if (mine && !G.turn.bonus) { // Sword Law: what your last turn was like
@@ -5992,6 +6000,7 @@
     if (alive(u)) circleEnd(u);
     if (alive(u) && G.turn && G.turn.u === u && !G.turn.bonus) huntEnd(u);
     if (alive(u) && !(G.turn && G.turn.bonus)) foeEnd(u);
+    if (u.side === "foe" && alive(u) && G.turn && G.turn.u === u) hearsString(u);
     if (u.oath && !(G.turn && G.turn.bonus)) palmEnd(u);
     if (u.mount && alive(u) && G.turn && G.turn.u === u) rideEnd(u);
     if (u.side === "foe" && alive(u)) sideOf("pc").forEach(function (p) {
@@ -7083,7 +7092,8 @@
 
   // ---- Shivering Arrow, judgment and the held draw (Drawn Breath)
   // u.drawN is their Hold and u.judged the ids of the foes they've judged. u.asHold is
-  // the Hold a Strike counts as without a draw, while it's being made (Breaking Day).
+  // the Hold a Strike counts as without a draw, while it's being made (Breaking Day), and
+  // quickN() the same for the Strike after a Quick Shot.
   var HOLD_EDGE = [0, 2, 4, 8, 12];
   var HOLD_TEXT = ["No arrow on the string.", "Hold 1, the string sings: the next Strike gets +2 damage and reaches Extreme.", "Hold 2, your foe knows: +4 damage, and the foe you judged has Hatred of you.",
     "Hold 3, the air shivers: +8 damage, ignores cover, and shots at you and allies at Close take a curse.", "Hold 4, stone stops mattering: +12 damage, ignores Armor, can't miss or be clashed, and it's a crit."];
@@ -7093,13 +7103,19 @@
   function isJudged(u, t) { return !!t && !!u.judged && u.judged.indexOf(t.id) >= 0; }
   function theJudged(u) { return (u.judged || []).map(byId).filter(function (f) { return f && alive(f); }); }
   // what the draw is worth against this foe: it's meant for the one they judged
-  function holdOn(u, t) { var n = u.drawN || 0; return Math.max(u.asHold || 0, isJudged(u, t) ? n : Math.min(n, 1)); }
+  function quickNow(u) { return bowForm(u) && !!G.turn && G.turn.u === u && !!G.turn.quickShot; }
+  function quickN(u) { return !quickNow(u) || G.turn.quickGone ? 0 : u.has["Thorned Arrow"] ? 2 : 1; }
+  function heldN(u) { return Math.max(u.drawN || 0, u.asHold || 0, quickN(u)); }
+  // Breaking Day's keystone: after a Quick Shot, nobody has time to clash
+  function tooQuick(u) { return quickNow(u) && !!u.has["Breaking Day"]; }
+  function holdOn(u, t) { var n = u.drawN || 0; return Math.max(u.asHold || 0, quickN(u), isJudged(u, t) ? n : Math.min(n, 1)); }
   // what it adds to the Strike, as clauses gmatch() can count
   function drawnGives(u, x, t, ctx) {
     var out = [], n = ctx.drawn ? holdOn(u, t) : 0, give = function (k, src) { if (k) out.push({ x: x, n: k, src: src, tr: "Shivering Arrow", g: "s" }); };
     if (x === "edge" && bowForm(u) && u.has["Seeking Flight"] && isJudged(u, t)) give(2, "Seeking Flight");
     if (!n) return out;
     if (x === "edge") give(HOLD_EDGE[n], "Hold " + n);
+    if (x === "edge" && u.has["Peregrine's Eye"]) give((n - 1) * Math.ceil(u.T / 2), "Peregrine's Eye");
     if (x === "hit") { var hc = (u.gp || []).filter(function (c) { return c.x === "drawHit"; })[0]; if (hc) give(Math.min(gv(hc.max, u), n - 1), hc.src); }
     var stone = n >= 2 && u.has["Through Stone"];
     if (x === "pierce" && (n >= 4 || stone)) give(99, stone ? "Through Stone" : "Hold 4");
@@ -7111,8 +7127,25 @@
     u.judged = was.slice(Math.max(0, was.length - room + 1)).map(function (f) { return f.id; }).concat([t.id]);
     log("pc", nm(u) + " passes judgment on " + nm(t) + ". It's right and proper that this one falls.");
     if (was.length >= room && u.drawN > 1) { u.drawN = 1; log("info", nm(u) + " changes their mind about who the arrow is for: Hold 1."); }
-    if (u.has["Say It Aloud"] && !u.once.aloud) { u.once.aloud = true; if (t.F > 0) { t.F = Math.max(0, t.F - 2); log("pc", "Everyone hears it: " + nm(t) + " loses 2 Flame (Say It Aloud)."); } }
+    if (u.has["Say It Aloud"] && !(u.aloud || []).some(function (id) { return id === t.id; })) { u.aloud = (u.aloud || []).concat([t.id]); heardIt(u, t); }
     syncHatred(u);
+  }
+  // Say It Aloud: it comes one band closer or backs off one. A fighter comes, a shooter goes
+  function heardIt(u, t) {
+    if (canMove(t, true)) { log("info", nm(t) + " hears it, and can't move."); return; }
+    var comes = band(u, t) > 0 && t.reach < 2, was = band(u, t);
+    log("pc", "Everyone hears it, and " + nm(t) + (comes ? " comes for " : " backs away from ") + nm(u) + " (Say It Aloud).");
+    if (comes) pullToward(t, u); else moveAway(t, u, 1, true);
+    if (band(u, t) === was) log("info", nm(t) + " has nowhere to go.");
+  }
+  // It Can Hear the String: at Hold 3, a judged foe that neither attacked nor backed off is Exposed
+  function hearsString(f) {
+    sideOf("pc").forEach(function (p) {
+      if (!alive(p) || !bowForm(p) || !(p.drawN >= 3) || !p.has["It Can Hear the String"] || !isJudged(p, f)) return;
+      if (((p.atkNo || {})[f.id] || 0) >= G.turn.no || band(p, f) > (f.farFrom || {})[p.id]) return;
+      setStatus(f, "Exposed", 1, p);
+      if (S(f, "Exposed")) log("pc", nm(f) + " can hear the string, and can't think of anything else: <b>Exposed</b> (It Can Hear the String).");
+    });
   }
   function drawBow(u) {
     var was = u.drawN || 0;
@@ -7140,7 +7173,6 @@
   function armTires(u) {
     if (!u.drawN || !bowForm(u)) return;
     if (!G.turn.drew) { dropDraw(u, "can't hold the string any longer"); return; }
-    if (u.drawN >= 3 && u.has["It Can Hear the String"]) theJudged(u).forEach(function (f) { if (f.F > 0) { f.F--; log("pc", nm(f) + " can hear the string: it loses 1 Flame (It Can Hear the String)."); } });
     syncHatred(u);
   }
   // Hold 3: anything shot or thrown at them, or at an ally at Close to them, takes a curse
@@ -7160,7 +7192,7 @@
   // the arrow has gone, at stage n against t; r.on is whoever it hit in the end
   async function bowLoosed(a, t, n, r) {
     var held = a.drawN > 0, meant = isJudged(a, t), to = r.on || t, fell = r.hit && !alive(to);
-    a.drawN = 0; a.asHold = 0;
+    a.drawN = 0; a.asHold = 0; if (quickNow(a)) G.turn.quickGone = true;
     if (n >= 3 && a.has["Whiskers Blown Off"]) {
       foesAtClose(a).forEach(function (f) { setStatus(f, "Prone", 1, a); if (S(f, "Prone")) log("pc", "The wind of it knocks " + nm(f) + " Prone (Whiskers Blown Off)."); });
       var by = r.hit && r.dealt > 0 && enemies(a).filter(function (f) { return f !== to && f.pos === to.pos; }).sort(function (x, y) { return gLeft(y) - gLeft(x); })[0];
@@ -7184,6 +7216,8 @@
     if (!big) return false;
     if (!theJudged(u).length) await aiDo(u, "Judge", big);
     var t = theJudged(u)[0];
+    // a Road Warden shoots quickly instead: the usual attacks follow
+    if (t && !u.drawN && u.has["Thorned Arrow"] && !u.has["Peregrine's Eye"] && (await aiDo(u, "own:Quick Shot", t) || await aiDo(u, "own:Quick Shot", enemies(u).sort(function (a, b) { return band(u, a) - band(u, b); })[0]))) return false;
     if (!t || !u.drawN && t.kind !== "Legend" && t.kind !== "elite" && gLeft(t) <= u.edge + u.F + 2) return false;
     if (!await aiDo(u, "Draw", t)) return u.drawN > 0;
     if (u.F >= Math.max(1, guardOf(t, u)) && band(u, t) <= reachOf(u) && T().acts > 0 &&
@@ -9250,6 +9284,7 @@
       case "tFresh": return !!t && !t.everActed;
       case "tHeld": return !!t && t.heldBy === u.id;
       case "drawn": return !!ctx.drawn || (!!ctx.need && (u.drawN || 0) > 0);
+      case "tJudged": return isJudged(u, t);
       // your first attack (or Strike) against this foe, this fight or this round
       case "tNew": return !!t && ((ctx.kind === "strike" ? u.strOn : u.atkOn) || {})[t.id] + (ctx.pre || 0) <= 1 || !!t && !((ctx.kind === "strike" ? u.strOn : u.atkOn) || {})[t.id];
       case "tRound": return !!t && ((u.roundFlags && u.roundFlags["at:" + t.id]) || 0) + (ctx.pre || 0) <= 1;
@@ -9322,7 +9357,8 @@
       case "tWise": return !!t && (u.wise || []).indexOf(t.id) >= 0;
       case "tRead": return !!t && u.readId === t.id;
       case "aFirst": return !!t && !(t.roundFlags && t.roundFlags["ro:" + u.id]);
-      case "tAtkAlly": return !!t && allies(u).some(function (x) { return !x.crew && band(x, u) <= +arg && (x.atkBy || {})[t.id] === G.round; });
+      // it has attacked you, or an ally this close, since your last turn ended
+      case "tAtkUs": return !!t && [u].concat(allies(u)).some(function (x) { return !x.crew && band(x, u) <= +arg && ((x.atkNo || {})[t.id] || 0) > (u.doneNo || 0); });
       // Sword Souls: your weapons answer a voice, then a gesture, then your will alone
       case "voice": return !S(u, "Sealed") || gtag(u, "willAlone") || gtag(u, "gesture") && !S(u, "Immobile");
       // Vertigo Bullet: how far gone the target is, how far you've turned, and a shot you aimed
@@ -9371,7 +9407,7 @@
       declared: !!o.declared || (kind === "strike" && (o.wager || 0) > 0 && o.wager >= a.F && !S(a, "Pacified")),
       firstStrike: !!a.firstStrike, firstAttack: (a.nAtk || 0) + pre <= 1,
       firstRound: ((a.roundFlags && a.roundFlags.nAtk) || 0) + pre <= 1,
-      wasConcealed: !!o.wasConcealed, art: !!o.art, move: o.move || "", drawn: kind === "strike" && !o.unpaid && (a.drawN || a.asHold || 0) > 0
+      wasConcealed: !!o.wasConcealed, art: !!o.art, move: o.move || "", drawn: kind === "strike" && !o.unpaid && heldN(a) > 0
     };
   }
   function hitsOn(a, t) { return (a.hitsOn && a.hitsOn[t.id]) || 0; }
@@ -9814,7 +9850,7 @@
     var bad1 = at.if.filter(function (k) { return !gcond(k, u, t, ctx); })[0];
     if (!bad1) return "";
     var k = bad1.split(":");
-    return k[0] === "drift" ? (u.solid ? "you're solid until your next turn" : "needs " + k[1] + " Drift") : k[0] === "tOwes" ? "only against a foe who owes you Debt" : k[0] === "tAtkAlly" ? "only against a foe that has attacked an ally this round" : k[0] === "tSt" ? "only against a " + k[1].split("|").join(" or ") + " foe" : k[0] === "tBloodied" ? "only against a bloodied foe" : k[0] === "tGuilty" ? "only against a Guilty foe" : k[0] === "bloodied" ? "only while you're bloodied" : k[0] === "drawn" ? "draw first" : k[0] === "tMarked" ? "only against your Marked foe" : k[0] === "did" ? "only after " + k[1] + " this turn" : k[0] === "concealed" ? "only while you're Concealed" : k[0] === "tPet" ? NOPET : k[0] === "tQuarry" ? "only on your Quarry" : k[0] === "takeable" ? "it has too much HP left (" + u.T * (t.guilty ? 3 : 2) + " at most)" : k[0] === "hitMe" ? "only against a foe that has hit you" : "not right now";
+    return k[0] === "drift" ? (u.solid ? "you're solid until your next turn" : "needs " + k[1] + " Drift") : k[0] === "tOwes" ? "only against a foe who owes you Debt" : k[0] === "tAtkUs" ? "only against a foe that has attacked you or an ally since your last turn" : k[0] === "tJudged" ? "only against a foe you've judged" : k[0] === "tSt" ? "only against a " + k[1].split("|").join(" or ") + " foe" : k[0] === "tBloodied" ? "only against a bloodied foe" : k[0] === "tGuilty" ? "only against a Guilty foe" : k[0] === "bloodied" ? "only while you're bloodied" : k[0] === "drawn" ? "draw first" : k[0] === "tMarked" ? "only against your Marked foe" : k[0] === "did" ? "only after " + k[1] + " this turn" : k[0] === "concealed" ? "only while you're Concealed" : k[0] === "tPet" ? NOPET : k[0] === "tQuarry" ? "only on your Quarry" : k[0] === "takeable" ? "it has too much HP left (" + u.T * (t.guilty ? 3 : 2) + " at most)" : k[0] === "hitMe" ? "only against a foe that has hit you" : "not right now";
   }
   // what a strike-like generic ability adds to a Strike
   function gStrikeOpts(u, name, at, o) {
@@ -10179,6 +10215,7 @@
         var r = await press(u, pt, { label: label, plus: at.plus, guardMore: i === 1 ? at.guard2 : 0, noReact: at.noInt, gen: name, gHit: at, guardDrop: at.guardDrop, hitFlame: at.hitFlame, noGain: !!(i && at.dry2), stay: at.stay });
         if (r.hit) { T().pressHits++; landed.push(pt); }
       }
+      if (name === "Quick Shot") T().quickShot = true;
       if (at.hitMove && landed.length && alive(u)) { T().halfStep = 1; log("pc", nm(u) + " can move one band, ignoring Withdraw (" + esc(name) + ")."); }
       if (at.turnDmg && G.turn && G.turn.u === u) { T().lessonDmg = at.turnDmg; log("pc", nm(u) + "'s next Strike this turn deals +" + at.turnDmg + " damage (" + esc(name) + ")."); }
       if (at.then && alive(u)) await gThen(u, landed.filter(alive)[0] || t, at.then, name);
