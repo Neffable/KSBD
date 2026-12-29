@@ -2474,7 +2474,6 @@
   function damage(t, n, src, o) {
     o = o || {};
     if (!alive(t)) return 0;
-    if (n > 0) G.lastHurt = G.round;
     if (n > 0 && t.vanishTill) { log("pc", nm(t) + " isn't there to be hurt."); n = 0; }
     if (n > 0) { t.cowed = false; t.hidOn = t.faceOn = false; if (o.area && ffx(t).areaWeak) { n += ffx(t).areaWeak; used(t, "areaWeak"); } }
     if (n > 0 && t.zeroBy && alive(byId(t.zeroBy))) { log("pc", nm(t) + " is inside the " + esc(t.zeroWhy || "shield") + ": no damage."); n = 0; }
@@ -2483,6 +2482,8 @@
     if (n > 0 && t.miles && src && src.side !== t.side) n = roadSoften(t, n, o);
     if (n > 0) since(t, "hurt", src, n); else if (src) since(t, "none", src);
     if (n <= 0) { log("info", nm(t) + " takes no damage.", o.math); fx("float", { on: t.id, text: "0", cls: "zero" }); return 0; }
+    // hitting someone who can't be defeated brings the end of the fight no closer
+    if (!(t.undying && t.HP <= 0)) G.lastHurt = G.round;
     if (t.kind === "mob") {
       var k = Math.max(1, Math.floor(n / t.thr)) + (o.area ? 1 : 0);
       if (o.oneBody) k = 1;
@@ -2841,7 +2842,7 @@
     var hurts = kind === "strike" && dmgGuess >= t.HP + t.vig;
     function find(id) { return opts.filter(function (x) { return x.id === id; })[0]; }
     var c = find("clash");
-    if (c && t.F + t.T >= overbearMax(a, w) + a.T) return c;
+    if (c && t.F + t.T >= overbearMax(a, w) + a.T && !idleClash(a, t, overbearMax(a, w), clashBid(a, t, overbearMax(a, w), t.F))) return c;
     if (kind === "strike" && dmgGuess >= 4) {
       if (find("anything") && hurts) return find("anything");
       if (find("foldaway") && (foldsOut(a, t, kind, 1) || hurts)) return find("foldaway");
@@ -3108,7 +3109,7 @@
         // a hidden wager (Hidden Reserve): the foe can only guess at it
         var hid = a.gp && gtag(a, "hiddenWager"), cw = clashBid(a, t, hid ? Math.min(w, Math.max(1, guardOf(t, a)) + 1) : w, t.F);
         if (TEST.oldClash && t.F >= need && counterReach(t, a)) cw = Math.max(cw, need);
-        if (cw >= 1 && cw <= t.F && rnd() < 0.85) {
+        if (cw >= 1 && cw <= t.F && rnd() < 0.85 && !idleClash(a, t, w, cw)) {
           await foeClash(a, t, cw, o, out);
         } else if (hid && gtag(a, "hiddenDmg") && w > 0) unanswered(a, o);
       }
@@ -11364,6 +11365,9 @@
   // three rounds with nobody hurt: a hazard cuts the map in two and both sides are
   // waiting (or somebody is standing in it), so the computer's characters go through it
   function goneQuiet() { return G.round - (G.lastHurt || 0) > 3; }
+  // Clashes that only stop the Strike can go on for ever when both sides get back the
+  // same Flame every round. Once it's gone quiet the computer lets half of the Strikes come.
+  function idleClash(a, t, w, bid) { return goneQuiet() && bid + t.T <= w + a.T && rnd() < 0.5; }
   function bestStep(u, t, blocked, how) {
     var stale = goneQuiet();
     var best = null, wd = stale ? {} : walkDist(u, t.pos), bd = wd[u.pos] !== undefined ? wd[u.pos] : dist(u.pos, t.pos), bscore = 1e9;
@@ -11394,10 +11398,11 @@
   // ---- how the computer uses height
   // Get u to a height it can hit t from: down (or up) to it if it's out of reach that way,
   // or, before it attacks, up for the high ground if everything it does still reaches.
+  // An invisible foe can only be attacked at Close, so nobody hovers over one.
   async function aiLevel(u, t) {
     if (!flies(u) || !t || !alive(t)) return false;
     if (grounded(u)) { while (alt(u)) if (!await lift(u, -1)) break; return false; } // up there in a fight saved before
-    var r = Math.min(reachOf(u), reachOf(u, "press")), gap = alt(u) - alt(t), n = 0;
+    var r = t.def && t.def.invisible ? 0 : Math.min(reachOf(u), reachOf(u, "press")), gap = alt(u) - alt(t), n = 0;
     while (alive(u) && alive(t) && Math.abs(alt(u) - alt(t)) > r && n++ < 3) if (!await lift(u, alt(u) > alt(t) ? -1 : 1)) return n > 1;
     if (n) return true;
     if (gap < 0 || gap + 1 > r || T().moved || Math.max(dist(u.pos, t.pos), gap + 1) > r || gap >= 2) return false;
@@ -11555,7 +11560,7 @@
         if (band(u, t) <= rushBands(u) && await aiDo(u, "Rush", t)) continue;
         if (u.gacts && u.gacts.indexOf("Lunge") >= 0 && !T().struck && u.F >= Math.max(1, g) && await aiDo(u, ownId("Lunge"), t, { wager: lungeBid(u, t, gatk(u, "Lunge", t)) })) continue;
         if (u.gacts && u.gacts.indexOf("Bloody Charge") >= 0 && !T().struck && u.F >= Math.max(1, g) && canBleed(u, gatk(u, "Bloody Charge", t)) && await aiDo(u, ownId("Bloody Charge"), t, { wager: u.F })) continue;
-        if (Math.abs(alt(u) - alt(t)) > reachOf(u)) {
+        if (Math.abs(alt(u) - alt(t)) > (hid(t) ? 0 : reachOf(u))) {
           if (await aiLevel(u, t)) continue;
           var low = enemies(u).filter(function (f) { return band(u, f) <= reachOf(u) && !(f.def && f.def.invisible); })[0];
           if (low) { t = low; continue; } // someone it can hit instead
