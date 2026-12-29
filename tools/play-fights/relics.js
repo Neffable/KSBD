@@ -219,7 +219,7 @@ function tests({ X, mk, diff }) {
     try {
       K.setup({ party: { 'c:old': 'ai' }, enc: 'bridge', ask: false, speed: 0, tier: 0 });
       const h = K.heroes['c:old'], FED = "While you're bloodied, your Strikes deal extra damage equal to twice your Tier, and you have 1 extra Armor for each foe at Close to you, up to 4. A mob counts as one foe."; if (h.sig !== 'Paid in Blood') return h.sig; const got = [h.sigText, h.plan.watch[0].text, h.plan.always[0].text].concat(h.plan.always.slice(1).map(x => x.text));
-      return JSON.stringify(got) === JSON.stringify(["Strike a foe at Close for extra damage equal to the HP you've lost, up to three times your Tier. If it hits, the foe is Bleeding.", 'When hit, reduce the damage by your Tier + 2. You also clear one status from yourself.', FED, FED,
+      return JSON.stringify(got) === JSON.stringify(["Strike a foe at Close for extra damage equal to the HP you've lost, up to 5 plus twice your Tier. If it hits, the foe is Bleeding.", 'When hit, reduce the damage by your Tier + 2. You also clear one status from yourself.', FED, FED,
         'Once a round, when a foe at Close to you moves away, you can move with it and stay at Close.', 'Once a round, when a foe at Close to you moves away, you can move with it and stay at Close. Talent: Your next Strike against that foe gets +1 boon.', 'Once a round, when a foe at Close to you moves away, you can move with it and stay at Close. Talent: You can also follow a foe that teleports, up to two bands.',
         "Take damage equal to your Tier, ignoring Armor. Then move up to one band toward a foe and Strike it for that much extra damage. Talent: Move up to two bands instead.",
         "Take damage equal to your Tier, ignoring Armor. Then move up to one band toward a foe and Strike it for that much extra damage. Talents: Move up to two bands instead; +1 boon on the Strike if you're bloodied.",
@@ -335,10 +335,16 @@ function tests({ X, mk, diff }) {
     const r = [await f(0), await f(1)];
     return '' + r === 'needs 1 Flame,4/1' || r;
   };
-  T['Paid in Blood: the HP you have lost up to three times your Tier, against Guard and Armor, and Bleeding on a hit'] = async () => {
+  T['Paid in Blood: the HP you have lost up to 5 plus twice your Tier, against Guard and Armor, and Bleeding on a hit'] = async () => {
     const f = async (o, prep) => { const c = mk(Object.assign({ disc: 'Test', F: 6 }, o)), u = c.u; u.sig = 'Paid in Blood'; u.sigGeneric = false; u.halo = 6; c.f.guard = 4; c.f.armor = 3; if (prep) prep(c); const a = X.action('Signature'), why = a.avail(u, c.f); if (why) return why; const h = c.f.HP, least = X.wagerRange(u, a, c.f).min; c.hit(); await a.run(u, c.f, { wager: 6 }); return [least, h - c.f.HP, !!c.S(c.f, 'Bleeding'), u.halo].join(); };
     const r = [await f(), await f({}, c => { c.u.HP -= 4; }), await f({}, c => { c.u.HP = 1; }), await f({ F: 3 }), await f({ at: 1 }), await f({ at: 1 }, c => { c.u.reach = 1; })];
-    return r.join('/') === '4,9,true,0/4,13,true,0/4,15,true,0/needs 4 Flame (Guard 4)/only at Close/only at Close' || r; // Tier 2: at most 6 extra
+    return r.join('/') === '4,9,true,0/4,13,true,0/4,18,true,0/needs 4 Flame (Guard 4)/only at Close/only at Close' || r; // Tier 2: at most 9 extra
+  };
+  T['Paid in Blood: a Knight saved with the older cap gets the new one'] = async () => {
+    const K = window.KSBDPlay, R = 'ksbd-play-roster-v1', was = localStorage[R];
+    localStorage[R] = JSON.stringify({ old: { name: 'Old', path: 'Iron', pathArmor: 1, disc: 'Belligerent Knight', tier: 1, Def: 8, HP: 16, armor: 0, guard: 3, edge: 1, form: '', abil: [], loadout: [], sig: 'Paid in Blood', sigSlot: 'Strike', sigText: "Strike a foe at Close for extra damage equal to the HP you've lost, up to three times your Tier. If it hits, the foe is Bleeding.", plan: { actions: [] } } });
+    try { K.setup({ party: { 'c:old': 'ai' }, enc: 'bridge', ask: false, speed: 0, tier: 0 }); const got = K.heroes['c:old'].sigText; return got === "Strike a foe at Close for extra damage equal to the HP you've lost, up to 5 plus twice your Tier. If it hits, the foe is Bleeding." || got; }
+    finally { if (was === undefined) delete localStorage[R]; else localStorage[R] = was; }
   };
   T['Paid in Blood: no Bleeding on a miss; a Signature Strike without rules of its own ignores Guard and Armor'] = async () => {
     const c = mk({ disc: 'Belligerent Knight', F: 6 }), u = c.u; u.sig = 'Paid in Blood'; u.sigGeneric = false; u.halo = 6; u.HP = 5; c.miss(); await X.action('Signature').run(u, c.f, { wager: 6 });

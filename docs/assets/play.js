@@ -588,14 +588,14 @@
     "Cut the Moment": "Take a full extra turn immediately after this one.",
     "Perfect Counter": "Spend Flame as one wager. Until your next turn, every attack against you misses and is answered by a Strike with that whole wager. These Strikes ignore Guard.",
     "Sun Among Us": "Every foe within Short takes twice your Tier in damage and is Blinded.",
-    "Paid in Blood": "Strike a foe at Close for extra damage equal to the HP you've lost, up to three times your Tier. If it hits, the foe is Bleeding.",
+    "Paid in Blood": "Strike a foe at Close for extra damage equal to the HP you've lost, up to 5 plus twice your Tier. If it hits, the foe is Bleeding.",
     "Nowhere Left": "Until the end of your next turn, one foe at Close to your beast is Immobile and can't use interrupts."
   };
 
   var OWNSIG = Object.assign({}, SIGTEXT); // the ones play mode has rules for
   var SIGPLAIN = { "Final Slash": 1, "Paid in Blood": 1 }; // Signature Strikes that have to beat Guard, as a plain Strike does
-  // Paid in Blood's extra damage: the HP its user has lost, up to three times their Tier
-  function paidFor(u) { return clamp(u.maxHP - u.HP, 0, 3 * u.T); }
+  // Paid in Blood's extra damage: the HP its user has lost, up to 5 plus twice their Tier
+  function paidFor(u) { return clamp(u.maxHP - u.HP, 0, 5 + 2 * u.T); }
   function sigRuns(u) { return !!(u.sigGeneric || OWNSIG[u.sig]); }
   // whose Halo 3 power play mode runs for your own characters (the quick-start heroes' all run)
   var HALO3RUNS = { "The Boss": 1, "Duellist": 1, "The Hunter": 1, "Shadeside Knife": 1, "Wall of Throne": 1, "Juggernaut": 1, "Belligerent Knight": 1, "Halo-Bearer": 1, "Atru Mystic": 1, "Iron Monk": 1, "The Master": 1, "White Hand": 1, "Red Hand": 1, "Word-Smith": 1, "The Refined": 1 };
@@ -819,7 +819,8 @@
       .replace("to cancel a Strike against you or an ally at Close to you.", "to cancel a Strike against you. If the attacker is at Close to you, it takes your Tier in damage.")
       .replace(/\+2 damage on your Strikes, but you take \+1 damage from every hit\.( \+3 damage instead\.)?|^\+2 damage on your Strikes\.$|You count as bloodied(?: for your own abilities)?\. Anything that happens when you become bloodied still waits until you drop to half HP\./, "At Halo 4 or higher, you count as bloodied for your own abilities. Anything that happens when you become bloodied still waits until you drop to half HP.") // Battle Trance
       .replace(" The hit still counts for Fed by Wounds, even if you reduce it to nothing.", "")
-      .replace(/Strike any foe in sight, ignoring (Guard and )?Armor\.( If it defeats them, every foe of a lower Tier is Dazed\.)?/, "Strike a foe at Close for extra damage equal to the HP you've lost, up to three times your Tier. If it hits, the foe is Bleeding.") // Heaven-Reaching Blow, now Paid in Blood
+      .replace(/Strike any foe in sight, ignoring (Guard and )?Armor\.( If it defeats them, every foe of a lower Tier is Dazed\.)?/, "Strike a foe at Close for extra damage equal to the HP you've lost, up to 5 plus twice your Tier. If it hits, the foe is Bleeding.") // Heaven-Reaching Blow, now Paid in Blood
+      .replace("the HP you've lost, up to three times your Tier.", "the HP you've lost, up to 5 plus twice your Tier.")
       // Bloody Charge, both older versions
       .replace(/Rush, then Strike the same foe with \+1 damage\.( The Strike's wager can't exceed your Tier \+ 2, unless you're bloodied\.)?|As one action, Rush one band toward a foe, with no Press, and Strike it\. Before the Strike, .*? deals that much extra\./, "Take damage equal to your Tier, ignoring Armor. Then move up to one band toward a foe and Strike it for that much extra damage.")
       .replace(/The Rush moves one extra band|Move up to two bands toward the foe instead of Rushing, so you aren't Overextended/, "Move up to two bands instead")
@@ -11535,7 +11536,7 @@
     // Sworn Ground again, where they stand, once it's clear and someone may still walk up
     if (G.round > 1 && gtag(u, "postAgain") && !atPost(u) && !alt(u) && newGround(u).indexOf(u.pos) >= 0 && enemies(u).some(function (f) { return reachOf(f) === 0; })) await aiDo(u, "New ground", t, { dest: u.pos });
     var aiSig = async function () {
-      if (haloLit(u, 6) && !actionById("Signature").avail(u, t) && (u.sig === "Pillar of Basalt" || u.sig === "Cut the Moment" || u.sig === "That's Our Boss!" || u.sig === "Nowhere Left" || (u.sig === "Sun Among Us" ? enemies(u).some(function (f) { return band(f, u) <= 1; }) : u.F >= guardOf(t, u) && (u.sig !== "Paid in Blood" || paidFor(u) >= u.T)))) await aiDo(u, "Signature", t, { wager: u.F });
+      if (haloLit(u, 6) && !actionById("Signature").avail(u, t) && (u.sig === "Pillar of Basalt" || u.sig === "Cut the Moment" || u.sig === "That's Our Boss!" || u.sig === "Nowhere Left" || (u.sig === "Sun Among Us" ? enemies(u).some(function (f) { return band(f, u) <= 1; }) : u.F >= guardOf(t, u) && (u.sig !== "Paid in Blood" || bloodied(u))))) await aiDo(u, "Signature", t, { wager: u.F });
     };
     await aiSig();
     await aiFetchCoin(u);

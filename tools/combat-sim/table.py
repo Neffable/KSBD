@@ -293,7 +293,9 @@ TUNE = dict(
     fury_cost=1,               # Flame Knight's Fury costs (before: 0)
     blood_a='defense',         # Blood for Blood's talent A: +1 Defense while bloodied (before: 'guard', +1 Guard)
     knight_sig='paid',         # the Knight's Signature: 'paid', Paid in Blood (before: 'heaven', Heaven-Reaching Blow)
-    paid_cap=3,                # Paid in Blood adds the HP lost, up to this many times their Tier
+    paid_cap=2,                # Paid in Blood adds the HP lost, up to this many times their Tier (before: 3)...
+    paid_base=5,               # ...plus this much (before: 0)
+    paid_when='half',          # when the fights use it: 'half', once the Knight is truly at half HP (before: 'T', once they've lost their Tier in HP)
     paid_bleed=True,           # Paid in Blood leaves the foe Bleeding
     heaven='armor',            # Heaven-Reaching Blow ignores Armor only (before: 'both', Guard as well)
     fed_armor='foes',          # Fed by Wounds: Armor while bloodied as well: 1 for each of the 'foes' at Close, up to 4 (before: 'half', half the Tier, rounded up; before that: True, the Tier; before that: False)
@@ -5277,12 +5279,13 @@ class Fight(foe_moves.Moves):
         STATS[u.name][f'lunge chain {n}'] += 1
 
     def paid_in_blood(self, u, t, g):
-        """The Knight's Signature, in place of a Strike: once they've lost HP equal to their Tier, and not on a mob or a
-        foe that a plain Strike drops. It ends their Battle Trance. True if it was used."""
-        lost = min(u.maxHP - u.HP, int(TUNE['paid_cap']) * u.T)
+        """The Knight's Signature, in place of a Strike: once they're at half HP, as it ends their Battle Trance, and
+        not on a mob or a foe that a plain Strike drops. True if it was used."""
+        lost = min(u.maxHP - u.HP, int(TUNE['paid_base']) + int(TUNE['paid_cap']) * u.T)
+        hurt = u.half_hp() if TUNE['paid_when'] == 'half' else lost >= u.T
         plain = u.F + u.Edge + (u.T if u.bloodied() else 0) - t.armor()
         if u.disc != 'Belligerent Knight' or TUNE['knight_sig'] != 'paid' or not u.cur_turn or u.halo < self.R['signature_halo'] or u.sig_low is not None \
-                or self.nukes_left(u) or t.mob or lost < u.T or t.HP <= plain or not at_close(u, t) or u.F < max(1, 0 if t.S('Exposed') else g):
+                or self.nukes_left(u) or t.mob or not hurt or t.HP <= plain or not at_close(u, t) or u.F < max(1, 0 if t.S('Exposed') else g):
             return False
         self.metrics['sig_used'][u.disc] += 1
         use(u, 'Signature')
