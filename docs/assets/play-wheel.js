@@ -182,12 +182,12 @@ window.KSBDWheel = (function () {
       if (cx) { cx.setTransform(k, 0, 0, k, 0, 0); cx.clearRect(0, 0, w, h); }
       to = place(o.view, w, h); p = o.side ? 0 : from === null ? 1 : smooth(0, OPEN, now - from); wide = Math.max(w, h);
       if (p >= 1) from = null;
-      // the turn, the roll and the zoom out are one movement: all follow how far open the Wheel looks, not its angle,
+      // the opening is a camera pulling back from the rim and up over the Wheel in one move: turn, roll and distance all follow how far open the Wheel looks, not its angle,
       // which goes on creeping up long after it looks face on
       var k1 = Math.sin(p * Math.PI / 2), near = wide * 0.62;
       var at = { up: to.up * p, roll: 82 * (1 - k1), x: 0.5, y: mix(0.5, to.y, k1), size: near * Math.pow(to.size / near, k1), t: o.still ? 7 : now / 1000 };
       if (cx) return draw(cx, w, h, at);
-      at.size *= k; at.dab = Math.max(1, 1.3 * k); at.edge = 1 - smooth(1, 15, at.up); at.turn = at.t / TURN * TAU; at.t %= 3600; art.draw(at);
+      at.cam = 2 * near / at.size; at.size *= k; at.dab = Math.max(1, 1.3 * k); at.fly = 1 - smooth(0.6, 1, p); at.edge = 1 - smooth(1, 15, at.up); at.turn = at.t / TURN * TAU; at.t %= 3600; art.draw(at);
     }
     function step(now) {
       if (cv.wheelRun !== me) return;
@@ -206,7 +206,7 @@ window.KSBDWheel = (function () {
     frame(performance.now()); // at once: the menu is redrawn whole at each press, and mustn't blink
     requestAnimationFrame(step);
   }
-  var OPEN = 2600;
+  var OPEN = 3000;
   // The painted Wheel (play-wheel-fire.js) keeps one canvas, moved into each redraw of the menu, since
   // setting it up takes a moment. It's let go a few seconds after the title screen is left.
   var kept = null, noFire = false;
