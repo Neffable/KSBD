@@ -13,8 +13,8 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   await p.goto('http://localhost:' + srv.address().port + '/app/');
   const st = () => p.evaluate(() => KSBDMusic.state());
 
-  // ---- a browser that keeps a page silent until it's pressed: the title opens on "Press anywhere to begin",
-  // after a refresh too, and the press or key that opens the menu starts the music
+  // ---- a browser that keeps a page silent until it's pressed: the menu shows at once,
+  // after a refresh too, and the first press or key starts the music
   const b2 = await chromium.launch({ args: ['--autoplay-policy=document-user-activation-required'] });
   const q = await (await b2.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true })).newPage();
   q.on('pageerror', e => errs.push(e.stack));
@@ -22,16 +22,16 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   // Playwright's own look at a page counts as a press to the browser, so this one looks through the debugger
   const cdp = await q.context().newCDPSession(q), rest = ms => new Promise(r => setTimeout(r, ms));
   const see = async e => (await cdp.send('Runtime.evaluate', { expression: e, returnByValue: true })).result.value;
-  const heard = async why => { await rest(400); A.equal(await see("KSBDSound.context().state + ' ' + KSBDMusic.state().now"), 'running sanctuary', why); A.equal(await q.locator('.kg-begin').count(), 0, why); A.ok(await q.locator('[data-game=new]').isVisible(), why); };
-  const silent = async () => { await rest(900); A.equal(await see("!!document.querySelector('.kg-begin') + ' ' + getComputedStyle(document.querySelector('[data-game=new]')).visibility + ' ' + KSBDSound.context().state"), 'true hidden suspended'); };
+  const heard = async why => { await rest(400); A.equal(await see("KSBDSound.context().state + ' ' + KSBDMusic.state().now"), 'running sanctuary', why); A.ok(await q.locator('[data-game=new]').isVisible(), why); };
+  const silent = async () => { await rest(900); A.equal(await see("getComputedStyle(document.querySelector('[data-game=new]')).visibility + ' ' + KSBDSound.context().state"), 'visible suspended'); };
   for (const [w, h, n] of [[390, 844, 'phone'], [740, 360, 'sideways'], [1720, 605, 'wide']]) {
     await q.setViewportSize({ width: w, height: h }); await q.reload(); await silent();
     if (OUT) { await q.waitForTimeout(700); await q.screenshot({ path: path.join(OUT, 'opening-' + n + '.png') }); }
     await q.mouse.click(5, h - 5); await heard('a click, ' + n);
   }
   await q.reload(); await silent(); await q.touchscreen.tap(5, 300); await heard('a tap');
-  await q.reload(); await silent(); await q.keyboard.press('Escape'); await silent(); await q.keyboard.press('Enter'); await heard('a key'); A.equal(await q.evaluate(() => KSBDPlay.ui.screen), 'title', 'the key only opens the menu');
-  // coming back to the title in the same visit shows the menu at once, and so does having the music off
+  await q.reload(); await silent(); await q.keyboard.press('Escape'); await silent(); await q.keyboard.press('Enter'); await heard('a key'); A.equal(await q.evaluate(() => KSBDPlay.ui.screen), 'title', 'the key only starts the music');
+  // coming back to the title in the same visit carries on, and having the music off stays silent
   await q.locator('[data-game=new]').click(); await q.evaluate(() => { KSBDPlay.ui.screen = 'title'; KSBDPlay._t.render(); }); await heard('coming back');
   // the character builder is another page: the track goes on there from where it was, and back again
   const at = async () => see('(s => s.i * KSBDMusic.tracks.sanctuary.len - s.ahead)(KSBDMusic.state())');
@@ -52,10 +52,10 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   await q.locator('.ka-note').click(); await q.locator('.ka-vol [data-v=normal]').click(); A.equal(await see('KSBDMusic.state().now'), 'sanctuary'); A.equal(await see("JSON.parse(localStorage['ksbd-play-v1']).sound"), true);
   await q.goto('http://localhost:' + srv.address().port + '/app/');
   await q.evaluate(() => localStorage.setItem('ksbd-play-music', 'off')); await q.reload(); await q.waitForTimeout(500);
-  A.equal(await q.locator('.kg-begin').count(), 0); A.ok(await q.locator('[data-game=new]').isVisible(), 'no music, no opening');
+  await q.mouse.click(5, 300); await rest(400); A.equal(await see('KSBDMusic.state().now'), null, 'music off');
   await b2.close();
   // a browser that lets it plays it at once
-  await p.waitForFunction(() => KSBDSound.context().state === 'running'); A.equal(await p.locator('.kg-begin').count(), 0);
+  await p.waitForFunction(() => KSBDSound.context().state === 'running');
 
   // ---- where one piece hands over to the next, both hold the same music at the same moment
   const joins = await p.evaluate(async () => {

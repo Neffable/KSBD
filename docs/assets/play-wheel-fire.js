@@ -29,7 +29,7 @@ window.KSBDWheelFire = (function () {
   }
 
   var VERT = "attribute vec2 p; varying vec2 q; void main(){ q = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }";
-  var HEAD = "#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nvarying vec2 q;\n#define TAU 6.2831853\n";
+  var HEAD = "#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nvarying vec2 q;\n#define TAU 6.2831853\n#define UNDER .34\n";
 
   var SCENE = HEAD + "uniform sampler2D noi; uniform vec2 res, mid; uniform float R, up, roll, t, turn, edge, beams;" +
     "float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }" +
@@ -50,35 +50,54 @@ window.KSBDWheelFire = (function () {
     " return o; }" +
     // lays colour c over what's there
     "void lay(inout vec4 o, vec3 c, float a){ o = vec4(mix(o.rgb, c, a), max(o.a, a)); }" +
-    // the Wheel at p. lit: how much the cold light from above catches it here
-    "vec4 wheel(vec2 p, float lit){ float r = length(p), a = atan(p.y, p.x) - turn, f = a / TAU; vec4 o = vec4(0.); if (r > 1.3) return o;" +
-    " vec4 big = texture2D(noi, vec2(f * 5., r * .8 - t * .02));" +
-    " float s = TAU / 12., id = mod(floor(a / s + .5), 12.), m = a - floor(a / s + .5) * s, u = r * cos(m), y0 = r * sin(m), mid = smoothstep(.12, .4, u) * smoothstep(.95, .6, u);" +
-    // a warm smudge under everything, like rubbed pigment
-    " float y = y0 + (texture2D(noi, vec2(u * .8 - t * .05, id * .173)).r - .5) * .075 * mid * smoothstep(.5, .36, abs(m) / s), d = r - .93, sm = max(exp(-abs(d) * 13.), exp(-abs(y) * 18.) * smoothstep(1.02, .9, u)); sm = max(sm, exp(-max(r - .12, 0.) * 12.));" +
-    " o = vec4(vec3(.46, .125, .02) * sm * (.2 + 1.5 * big.g * big.g + .4 * big.b), sm * .8);" +
-    // a spike of fire past the end of each spoke: hot where it leaves the rim, red and flickering at its tip
-    " if (u > .93 && u < 1.17) { float ln = .19 + .02 * sin(t * 1.7 + id * 2.4), th = clamp((u - .95) / ln, 0., 1.), tw = .036 * pow(1. - th, 1.15) * (1. + .25 * sin(th * 9. - t * 2.6 + id));" +
+    // how far round a tube of flame a point on it is: -1 to 1 over the top, and on to 3 underneath
+    "float wrap(float side, float high){ side = clamp(side, -1., 1.); return high >= 0. ? side : (side < 0. ? -1. : 1.) * (2. - abs(side)); }" +
+    // spoke number id, and the spike of fire past its end, as the look D through O passes it: u along it, y0 off to its side
+    "void spoke(inout vec4 o, vec3 O, vec3 D, float id, float lit){ float an = turn + id * TAU / 12.; vec3 A = vec3(cos(an), 0., sin(an)), S = vec3(-A.z, 0., A.x); float b = dot(D, A), q1 = max(1. - b * b, .01), u = (dot(A, O) - b * dot(D, O)) / q1; if (u < .05 || u > 1.17) return;" +
+    " vec3 N = cross(D, A) / sqrt(q1); float y0 = dot(O, N), SN = dot(S, N), mid = smoothstep(.12, .4, u) * smoothstep(.95, .6, u); if (abs(y0) > .4) return; id = mod(id, 12.);" +
+    // the spike: hot where it leaves the rim, red and flickering at its tip
+    " if (u > .93) { float ln = .19 + .02 * sin(t * 1.7 + id * 2.4), th = clamp((u - .95) / ln, 0., 1.), tw = .036 * pow(1. - th, 1.15) * (1. + .25 * sin(th * 9. - t * 2.6 + id));" +
     "  float ty = y0 - .03 * th * th * sin(id * 2.7 + t * .5) - .009 * th * sin(th * 8. - t * 2.2 + id * 1.9), y2 = ty / max(tw, .002), a2 = clamp(3. / (max(tw, .004) * R), .02, .4);" +
     "  vec4 g3 = soft(vec2(u * 1.3 - t * .09 + id * .37, ty * 3. + id * .23)); float b3 = lock(y2 * 1.1 + (g3.r - .5) * 2.6, a2);" +
     "  lay(o, paint(.84 - .5 * th + (b3 - .55) * .36 + (g3.g - .5) * .4 - .16 * y2 * y2), smoothstep(.0025, -.0025, abs(ty) - tw) * step(th, .999)); }" +
-    // smoke-dark tongues behind the bright ones
-    " { float in0 = d < 0. ? 1. : 0.; vec3 l = licks(f * 26. + t * .02 + .4, abs(d) - .042, 26., TAU * .93 / 26., mix(.19, .1, in0), 400. + in0 * 60.); lay(o, mix(vec3(.36, .1, .025), vec3(.12, .045, .03), l.y), l.x * .7); }" +
-    // the spokes: broad and white-hot at the hub, thin and rusty at the rim
-    " if (u > .05 && u < .95) { float sg = y < 0. ? 1. : 0.; float n0 = texture2D(noi, vec2(u * 1.5 - t * .07 + id * .29, sg * .37 + id * .41)).g;" +
+    // broad and white-hot at the hub, thin and rusty at the rim
+    " if (u < .95) { float y = y0 + SN * (texture2D(noi, vec2(u * .8 - t * .05, id * .173)).r - .5) * .075 * mid * smoothstep(.5, .36, abs(atan(y0, u)) / TAU * 12.), sg = y < 0. ? 1. : 0.; float n0 = texture2D(noi, vec2(u * 1.5 - t * .07 + id * .29, sg * .37 + id * .41)).g;" +
     "  float w = mix(.043, .017, smoothstep(.35, .82, u)) + .012 * smoothstep(.18, .32, u) * mid + ((n0 - .45) * .058 + (texture2D(noi, vec2(u * 2.6 - t * .14 + id * .3, sg * .4)).b - .5) * .017) * mid; float e = abs(y) - w;" +
-    "  vec3 l = licks((u + t * .012) / .13, e, 97., .13, .135 * mid + .001, id * 7. + sg * 50.); lay(o, paint((.86 - .45 * l.y - .18 * u - .34 * l.z * l.z)), l.x * .95);" +
-    "  float y1 = y / max(w, .004), aa = clamp(3. / (w * R), .02, .4); vec4 g1 = soft(vec2(u * .55 - t * .045 + id * .37, id * .21 + y * 1.3)), g2 = soft(vec2(u * 1.4 - t * .08 + id * .13, y * 3. + id * .57));" +
+    "  vec3 l = licks((u + t * .012) / .13, e, 97., .13, .135 * mid + .001, id * 7. + sg * 50.); lay(o, paint(.86 - .45 * l.y - .18 * u - .34 * l.z * l.z), l.x * .95); if (e > .0025) return;" +
+    // where the look meets its round side
+    "  float back = sqrt(max(w * w - y * y, 0.)) / sqrt(q1), high = (y * N.y - D.y * back) / w, y1 = wrap((y * SN - dot(D, S) * back) / max(w, .004), high); u = clamp(u - b * back, .05, .95); y = y1 * w;" +
+    "  float aa = clamp(3. / (w * R), .02, .4); vec4 g1 = soft(vec2(u * .55 - t * .045 + id * .37, id * .21 + y * 1.3)), g2 = soft(vec2(u * 1.4 - t * .08 + id * .13, y * 3. + id * .57));" +
     "  float ph = y1 * 1.5 + (g1.r - .5) * 3.8 + (g2.g - .5) * 1.5 + (g2.b - .5) * .45 * smoothstep(.15, .5, u), big1 = lock(ph, aa), fine = lock(ph * 2.7 + (g2.r - .5) * 1.6, aa * 1.6), hair = texture2D(noi, vec2(u * 1.1 - t * .06 + id * .3, ph * .42 + id * .11)).a, who = hash1(floor(ph) + id * 9.);" +
-    "  float x = .69 - .34 * smoothstep(.13, .82, u) + (big1 - .55) * .42 + (fine - .5) * .1 + (hair - .5) * .26 + (who - .5) * .26 + (g1.g - .5) * .5 - .2 * smoothstep(-.012, 0., e) + .12 * smoothstep(.7, 0., abs(y1));" +
-    "  vec3 c = paint(x); c = mix(c, vec3(.66, .72, .6), lit * .6 * smoothstep(.4, .75, u) * smoothstep(.55, .95, big1) * smoothstep(.4, .7, g2.r)); c = mix(c, vec3(.6, .12, .06), .3 * (1. - big1) * smoothstep(.25, .6, u)); lay(o, c, smoothstep(.0025, -.0025, e)); }" +
+    "  float x = .69 - .34 * smoothstep(.13, .82, u) + (big1 - .55) * .42 + (fine - .5) * .1 + (hair - .5) * .26 + (who - .5) * .26 + (g1.g - .5) * .5 - .2 * smoothstep(-.012, 0., e) + .12 * smoothstep(.7, 0., abs(y1)) - UNDER * smoothstep(.45, -.7, high);" +
+    "  vec3 c = paint(x); c = mix(c, vec3(.66, .72, .6), lit * .6 * smoothstep(.4, .75, u) * smoothstep(.55, .95, big1) * smoothstep(.4, .7, g2.r)); c = mix(c, vec3(.6, .12, .06), .3 * (1. - big1) * smoothstep(.25, .6, u)); lay(o, c, smoothstep(.0025, -.0025, e)); } }" +
+    // the Wheel where the look D meets its plane at p. The rim and spokes are round, the hub a thick disc. deep: 0 when
+    // it's seen dead on and none of that shows. lit: how much the cold light from above catches it here
+    "vec4 wheel(vec2 p, vec3 D, float deep, float lit){ float r = length(p), a = atan(p.y, p.x) - turn, f = a / TAU; vec4 o = vec4(0.); if (r > 1.3 + 2. * deep) return o; vec3 O = vec3(p.x, 0., p.y);" +
+    " vec4 big = texture2D(noi, vec2(f * 5., r * .8 - t * .02));" +
+    " float s = TAU / 12., id = floor(a / s + .5), m = a - id * s, u = r * cos(m), y = r * sin(m);" +
+    // where the look passes closest to the rim's middle, X: d beyond or inside it, off how far away
+    " vec3 X = O; vec2 n = p / max(r, .001); for (int i = 0; i < 6; i++) { X = O + D * dot(vec3(n.x, 0., n.y) * .93 - O, D); n = normalize(X.xz + 1e-5); } float d = length(X.xz) - .93, off = length(vec2(d, X.y)); f = (atan(n.y, n.x) - turn) / TAU;" +
+    // a warm smudge under everything, like rubbed pigment
+    " float sm = max(exp(-off * 13.), exp(-abs(y) * 18.) * smoothstep(1.02, .9, u)); sm = max(sm, exp(-max(r - .12, 0.) * 12.));" +
+    " o = vec4(vec3(.46, .125, .02) * sm * (.2 + 1.5 * big.g * big.g + .4 * big.b), sm * .8);" +
+    // smoke-dark tongues behind the bright ones
+    " float in1 = d < 0. ? 1. : 0.; { vec3 l = licks(f * 26. + t * .02 + .4, off - .042, 26., TAU * .93 / 26., mix(.19, .1, in1), 400. + in1 * 60.); lay(o, mix(vec3(.36, .1, .025), vec3(.12, .045, .03), l.y), l.x * .7); }" +
+    // the spokes: with depth, the neighbours can lean into view too, so those are painted from the farthest to the nearest
+    " if (deep <= 0.) spoke(o, O, D, id, lit); else { vec3 z = vec3(sin(turn + (id - 1.) * s), sin(turn + id * s), sin(turn + (id + 1.) * s)), k = vec3(-1., 0., 1.); if (z.x > z.y) { z = z.yxz; k = k.yxz; } if (z.y > z.z) { z = z.xzy; k = k.xzy; } if (z.x > z.y) { z = z.yxz; k = k.yxz; }" +
+    "  spoke(o, O, D, id + k.x, lit); spoke(o, O, D, id + k.y, lit); spoke(o, O, D, id + k.z, lit); }" +
     // the rim: a thick rope of flame, its strands winding round it
-    " { float in1 = d < 0. ? 1. : 0.; float n0 = texture2D(noi, vec2(f * 9. + t * .012, in1 * .43)).g, w = .05 + (n0 - .45) * .026 + (texture2D(noi, vec2(f * 18. + t * .03, in1 * .43 + .2)).b - .5) * .011, e = abs(d) - w;" +
-    "  vec3 l = licks(f * 40. + t * .03, e, 40., TAU * .93 / 40., mix(.13, .075, in1), 200. + in1 * 60.); lay(o, paint((mix(.68, .86, in1) - .45 * l.y - .34 * l.z * l.z)), l.x * .95);" +
-    "  float k = d / w, aa = clamp(3. / (w * R), .02, .4); vec4 g1 = soft(vec2(f * 5. + t * .01, d * 1.2)), g2 = soft(vec2(f * 13. + t * .02, d * 2.6 + .3));" +
+    " { float n0 = texture2D(noi, vec2(f * 9. + t * .012, in1 * .43)).g, w = .05 + (n0 - .45) * .026 + (texture2D(noi, vec2(f * 18. + t * .03, in1 * .43 + .2)).b - .5) * .011, e = off - w;" +
+    "  vec3 l = licks(f * 40. + t * .03, e, 40., TAU * .93 / 40., mix(.13, .075, in1), 200. + in1 * 60.); lay(o, paint(mix(.68, .86, in1) - .45 * l.y - .34 * l.z * l.z), l.x * .95);" +
+    "  if (e < .0025) { float bt = dot(D, vec3(-n.y, 0., n.x)); vec3 H = X - D * sqrt(max(w * w - off * off, 0.)) / sqrt(max(1. - bt * bt, .15)); float high = H.y / w, k = wrap((length(H.xz) - .93) / w, high); f = (atan(H.z, H.x) - turn) / TAU; d = k * w;" +
+    "  float aa = clamp(3. / (w * R), .02, .4); vec4 g1 = soft(vec2(f * 5. + t * .01, d * 1.2)), g2 = soft(vec2(f * 13. + t * .02, d * 2.6 + .3));" +
     "  float ph = k * 1.25 + f * 48. + (g1.r - .5) * 3.8 + (g2.g - .5) * 1.6 + (g2.b - .5) * .4 + t * .02, big1 = lock(ph, aa), fine = lock(ph * 3. + (g2.r - .5) * 2., aa * 1.6), hair = texture2D(noi, vec2(f * 12. + t * .02, ph * .5)).a, who = hash1(mod(floor(ph - t * .02), 48.));" +
-    "  float x = .43 - .15 * k + (big1 - .55) * .42 + (fine - .5) * .1 + (hair - .5) * .26 + (who - .5) * .26 + (g1.g - .5) * .5 - .2 * smoothstep(.75, 1., k) + .3 * smoothstep(-.4, -.85, k) * smoothstep(-1.1, -.9, k);" +
-    "  vec3 c = paint(x); float up1 = smoothstep(-.3, .5, k); c = mix(c, vec3(.55, .13, .07), .35 * (1. - big1) * up1); c = mix(c, mix(vec3(.5, .56, .47), vec3(.74, .86, .76), hair), lit * .85 * smoothstep(.5, .95, big1) * smoothstep(.42, .66, g2.r) * up1); c = mix(c, vec3(.62, .45, .44), .5 * lit * smoothstep(.75, 1., k)); lay(o, c, smoothstep(.0025, -.0025, e)); }" +
+    "  float x = .43 - .15 * clamp(k, -1., 1.) + (big1 - .55) * .42 + (fine - .5) * .1 + (hair - .5) * .26 + (who - .5) * .26 + (g1.g - .5) * .5 - .2 * smoothstep(.75, 1., k) + .3 * (1. - .8 * deep) * smoothstep(-.4, -.85, k) * smoothstep(-1.1 - deep, -.9 - deep, k) - .2 * deep * smoothstep(.3, -.9, H.z) - UNDER * smoothstep(.45, -.7, high);" +
+    "  vec3 c = paint(x); float up1 = smoothstep(-.3, .5, k); c = mix(c, vec3(.55, .13, .07), .35 * (1. - big1) * up1); c = mix(c, mix(vec3(.5, .56, .47), vec3(.74, .86, .76), hair), lit * .85 * smoothstep(.5, .95, big1) * smoothstep(.42, .66, g2.r) * up1); c = mix(c, vec3(.62, .45, .44), .5 * lit * smoothstep(.75, 1., k)); lay(o, c, smoothstep(.0025, -.0025, e)); } }" +
+    // what's further off is dimmer
+    " o.rgb *= mix(vec3(1.), vec3(.86, .62, .42), deep * smoothstep(.2, -1., p.y));" +
+    // the hub's side, in slices from the bottom up, then its top
+    " if (deep > 0.) for (int i = 0; i < 6; i++) { float h = float(i) / 6.; vec2 g = p + D.xz / D.y * (h * 2. - 1.) * .06; lay(o, paint(.42 + .4 * h + .25 * (texture2D(noi, vec2(atan(g.y, g.x) / TAU * 6., h * .15)).b - .5)), smoothstep(.172, .16, length(g))); }" +
+    " p += D.xz / D.y * .06; r = length(p); a = atan(p.y, p.x) - turn; f = a / TAU;" +
     // the hub: a medallion with a flower on it, nearly lost in its own light
     " float hb = r + (texture2D(noi, vec2(f * 4., t * .03)).g - .5) * .03; lay(o, mix(paint(.95), paint(.78), smoothstep(.13, .19, hb)), smoothstep(.185, .135, hb));" +
     " if (r < .125) { float c8 = abs(cos(a * 4.)), c16 = abs(sin(a * 4.)), x = .82, e1 = .03 + .052 * pow(c8, .65), e2 = .03 + .05 * pow(c16, .8); float ln = smoothstep(.004, .001, abs(r - .112)) + .6 * smoothstep(.003, .001, abs(r - .099));" +
@@ -98,8 +117,8 @@ window.KSBDWheelFire = (function () {
     " c += (streak(la, ld, 190., 1.) + streak(la + .3, ld, 330., 2.) * .8 + streak(la + 1.1, ld, 80., 3.)) * beams * smoothstep(.04, .5, ld);" +
     " if (edge > 0.) { c += edge * vec3(.003, .055, .055) * (texture2D(noi, s * .22 + 3.).r * exp(-pow(abs(d - 1.1), 2.) * 1.5)) * 1.6; }" +
     // the Wheel
-    " float body = 1. - edge; if (body > 0.) { float se = sin(up), ce = cos(up); vec3 O = vec3(0., se, ce) * 4.2, D = normalize(vec3(0., -se, -ce) * 4.2 + vec3(s.x, 0., 0.) + s.y * vec3(0., ce, -se)); float dy = min(D.y, -.02);" +
-    "  vec2 P = (O + D * (-O.y / dy)).xz; vec4 w = wheel(P, smoothstep(-.5, 1.1, s.y)); w.rgb += vec3(.5, .3, .1) * .55 * exp(-length(P) * 6.);" +
+    " float body = 1. - edge; if (body > 0.) { float se = sin(up), ce = cos(up); vec3 O = vec3(0., se, ce) * 2.8, D = normalize(vec3(0., -se, -ce) * 2.8 + vec3(s.x, 0., 0.) + s.y * vec3(0., ce, -se)); float dy = min(D.y, -.02);" +
+    "  vec2 P = (O + D * (-O.y / dy)).xz; float deep = smoothstep(1.57, 1.2, up); vec4 w = wheel(P, normalize(mix(vec3(0., -1., 0.), vec3(D.x, dy, D.z), deep)), deep, smoothstep(-.5, 1.1, s.y)); w.rgb += vec3(.5, .3, .1) * .55 * exp(-length(P) * 6.);" +
     // the Flame in the middle, a pillar when it's seen from the side
     "  float hy = s.y / max(ce, .05); if (s.y > 0.) { float bw = .035 + hy * .1, bx = s.x / bw, bn = texture2D(noi, vec2(bx * .22, hy * .25 - t * .16)).b; w.rgb += .6 * ce * exp(-bx * bx) * (.2 + bn) * mix(vec3(1.3, 1.1, .8), vec3(.85, .2, .08), smoothstep(0., .5, hy)) * exp(-hy * .9); }" +
     "  c = mix(c, c * (1. - w.a) + w.rgb, body); }" +

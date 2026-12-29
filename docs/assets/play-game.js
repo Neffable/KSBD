@@ -86,39 +86,26 @@ window.KSBDGame = (function () {
       link(root.dataset.creator + "#tutorial", "hero", "Make a character", "One choice at a time, with a coach") +
       item('data-coach="start"', "fight", "Fight a battle", "One hero, one foe, three rounds");
   }
-  // Browsers keep a page silent until it's pressed or a key is. Where this one does, the title opens on
-  // "Press anywhere to begin", so the music is playing by the time the menu shows (play.js wakes the sound).
-  // S.gate: "wait" while the browser makes up its mind, "ask" while the opening is up, "" once it's over
-  function arm() {
+  // The first time the title shows, the Wheel tips over from its side (S.tipped: when), and the music is asked
+  // for. A browser that keeps a page silent until it's pressed plays it from the first press or key (play.js wakes the sound).
+  function arrive() {
+    S.tipped = performance.now();
     var ac = A.audio();
-    S.gate = "";
-    if (!ac || ac.state === "running") return;
-    S.gate = "wait";
-    ac.addEventListener("statechange", function () { if (ac.state === "running") open(); });
-    try { ac.resume().catch(function () { /* not yet */ }); } catch (e) { /* no audio */ }
-    setTimeout(function () { if (S.gate === "wait") { S.gate = "ask"; if (UI.screen === "title") A.render(); } }, 300);
-    window.addEventListener("keydown", function (ev) {
-      // these don't count as a key press to the browser
-      if (S.gate !== "ask" || UI.screen !== "title" || /^(Escape|Shift|Control|Alt|AltGraph|Meta|CapsLock|Fn)$/.test(ev.key) || ev.ctrlKey || ev.metaKey || ev.altKey) return;
-      ev.preventDefault(); open();
-      var b = root.querySelector(".kg-items .kg-item"); if (b) b.focus();
-    });
+    if (ac && ac.state !== "running") try { ac.resume().catch(function () { /* not yet */ }); } catch (e) { /* no audio */ }
   }
-  function open() { if (!S.gate) return; S.gate = ""; S.tipped = performance.now(); // the Wheel tips over from its side
-    if (UI.screen === "title") A.render(); }
   function title() {
-    if (S.gate === undefined) arm();
+    if (S.tipped === undefined) arrive();
     UI.arenaPick = false; A.CAMP.leave(); // the title screen is where one-off fights start
     var sv = A.saved(), enc = null;
     try { enc = sv && (sv.built || A.encOf(sv.enc)); } catch (e) { /* a fight that no longer exists */ }
     var ios = /iPhone|iPad|iPod/.test(navigator.userAgent), first = !enc && !learned();
     S.menu = false;
     var back = root.querySelector(".kg-title");
-    root.innerHTML = '<div class="kp kpa kg-title' + (back ? "" : " kg-new") + (S.gate ? " kg-gate" : "") + '"><canvas class="kg-wheel" aria-hidden="true"></canvas><canvas class="kg-embers" aria-hidden="true"></canvas>' +
+    root.innerHTML = '<div class="kp kpa kg-title' + (back ? "" : " kg-new") + '"><canvas class="kg-wheel" aria-hidden="true"></canvas><canvas class="kg-embers" aria-hidden="true"></canvas>' +
       '<div class="kg-tbody"><h1><span>Kill</span> <span>Six Billion</span> <span>Demons</span></h1><p class="kg-sub">Fights for the fan-made tabletop game</p>' +
       '<nav class="kg-items" aria-label="' + (S.learn ? "Tutorials" : "Main menu") + '">' + (S.learn ? lessons() :
         (enc ? item('data-cmd="resume"', "resume", "Continue", A.esc(enc.name) + ", round " + sv.round, true) : "") +
-        (root.dataset.creator ? item('data-game="learn"', "learn", "Tutorial", first ? "Make a character or learn to fight" : "", first)
+        (root.dataset.creator ? item('data-game="learn"', "learn", "Tutorial", first ? "Make a hero, learn to fight" : "", first)
           : item('data-coach="start"', "learn", "Tutorial", first ? "One hero, one foe, three rounds" : "", first)) +
         item('data-game="new"', "play", enc ? "New fight" : "Fight", enc ? "" : "Pick a party and a fight", !enc && !first) +
         item('data-arena="open"', "win", "Arena", A.esc(A.CAMP.arena.note())) +
@@ -126,15 +113,14 @@ window.KSBDGame = (function () {
         (root.dataset.creator ? link(root.dataset.creator, "hero", "Character builder", "Make a hero or level one up") : "") +
         item('data-mapset="build"', "map", "Map builder") +
         item('data-mon="open"', "foe", "Enemy builder") +
-        (root.dataset.backup ? link(root.dataset.backup, "save", "Back up", "Save or load your characters, maps, fights and campaigns") : "")) +
+        (root.dataset.backup ? link(root.dataset.backup, "save", "Back up", "Save or load everything") : "")) +
         '<div class="kg-minor"><button type="button" class="kg-round" data-game="sound" aria-label="Sound ' + (A.soundOn() ? "on" : "off") + '" title="Sound">' + icon(A.soundOn() ? "speaker" : "speaker-off") + "</button>" +
         (A.musicRow() ? '<button type="button" class="kg-round" data-game="music" aria-label="Music" title="Music" aria-expanded="' + !!S.music + '">' + ui("music") + "</button>" : "") +
         (CAN_FULL && !standalone() ? '<button type="button" class="kg-round" data-game="full" aria-label="Full screen" title="Full screen">' + ui("full") + "</button>" : "") +
         '<a class="kg-round" href="' + A.esc(A.APP_HOME) + '" aria-label="Rules and lore site" title="Rules and lore site">' + ui("site") + "</a>" + (S.music && A.musicRow() ? '<div class="kg-music">' + A.musicRow() + "</div>" : "") + "</div></nav>" +
       (ios && !standalone() ? '<p class="kg-tip">To play full screen: Share, then Add to Home Screen.</p>' : "") +
-      '<p class="kg-credit">Kill Six Billion Demons is by Abbadon. Icons: game-icons.net (Lorc, Delapouite and others), CC BY 3.0. Music: \'Sanctuary\', \'Juggernaut\', \'Goliath\' and \'Beyond These Walls\' by Scott Buckley, released under CC BY 4.0, www.scottbuckley.com.au (cut to loop).</p></div>' +
-      (S.gate === "ask" ? '<button type="button" class="kg-begin" data-game="begin"><span>Press anywhere to begin</span></button>' : "") + "</div>";
-    if (window.KSBDWheel) KSBDWheel.start(root.querySelector(".kg-wheel"), { view: "face", side: !!S.gate, tipped: S.tipped, still: A.reducedMotion() || document.documentElement.classList.contains("kp-plain") });
+      '<p class="kg-credit">Kill Six Billion Demons is by Abbadon. Icons: game-icons.net (Lorc, Delapouite and others), CC BY 3.0. Music: \'Sanctuary\', \'Juggernaut\', \'Goliath\' and \'Beyond These Walls\' by Scott Buckley, released under CC BY 4.0, www.scottbuckley.com.au (cut to loop).</p></div></div>';
+    if (window.KSBDWheel) KSBDWheel.start(root.querySelector(".kg-wheel"), { view: "face", tipped: S.tipped, still: A.reducedMotion() || document.documentElement.classList.contains("kp-plain") });
     embers(root.querySelector(".kg-embers"));
   }
   // sparks rising behind the menu, for as long as its canvas is on the page
@@ -340,7 +326,6 @@ window.KSBDGame = (function () {
     else if (k === "menu") { S.menu = !S.menu; A.render(); }
     else if (k === "hero") { S.open[b.dataset.k] = !S.open[b.dataset.k]; b.closest(".kg-hero").classList.toggle("kg-open", S.open[b.dataset.k]); }
     else if (k === "sound") { UI.setup.sound = !A.soundOn(); A.saveSetup(); if (UI.setup.sound) A.sfx("blip"); A.render(); }
-    else if (k === "begin") open();
     else if (k === "music") { S.music = !S.music; A.render(); root.querySelector('[data-game="music"]').focus(); }
     else if (k === "full") {
       if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(function () { /* the browser said no */ });

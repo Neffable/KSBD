@@ -168,20 +168,19 @@ window.KSBDWheel = (function () {
       : { up: tall ? 40 : 30, x: 0.5, y: tall ? 0.42 : 0.6, size: tall ? Math.max(w * 0.98, h * 0.42) : Math.max(w * 0.4, h * 0.62) };
   }
   /* Draws the Wheel on `cv` for as long as it's on the page. o: view "tilt" or "face",
-   * still (one picture, no movement), side (hold edge-on until open() is called),
-   * tipped (when it started to tip over from edge-on, if a redraw has to carry that on).
-   * open() tips it over from edge-on to its place. */
+   * still (one picture, no movement), tipped (when it started to tip over from edge-on to
+   * its place, which takes OPEN ms; a redraw carries that on). */
   function start(cv, o) {
     var art = fire(cv, o), cx, me; if (art) cv = kept.cv;
     cx = art ? null : cv.getContext("2d"); me = cv.wheelRun = (cv.wheelRun || 0) + 1;
     var from = o.tipped && !o.still && performance.now() - o.tipped < OPEN ? o.tipped : null, last = 0, sharp = 1, slow = 0, seen = 0, size = "";
-    if (!art && !cx) return null;
+    if (!art && !cx) return;
     function frame(now) {
       var w = cv.clientWidth, h = cv.clientHeight, k = Math.min(window.devicePixelRatio || 1, art ? 2 : 1.5, Math.sqrt((art ? 4.2e6 : 1.7e6) / Math.max(1, w * h))) * sharp, p, to, wide;
       if (!w || !h) return;
       if (cv.width !== Math.round(w * k) || cv.height !== Math.round(h * k)) { cv.width = Math.round(w * k); cv.height = Math.round(h * k); }
       if (cx) { cx.setTransform(k, 0, 0, k, 0, 0); cx.clearRect(0, 0, w, h); }
-      to = place(o.view, w, h); p = o.side ? 0 : from === null ? 1 : smooth(0, OPEN, now - from); wide = Math.max(w, h);
+      to = place(o.view, w, h); p = from === null ? 1 : smooth(0, OPEN, now - from); wide = Math.max(w, h);
       if (p >= 1) from = null;
       var at = { up: to.up * p, roll: 82 * (1 - smooth(0, 0.8, p)), x: 0.5, y: mix(0.5, to.y, p), size: mix(wide * 0.5, to.size, p), t: o.still ? 7 : now / 1000 };
       if (cx) return draw(cx, w, h, at);
@@ -198,12 +197,11 @@ window.KSBDWheel = (function () {
       requestAnimationFrame(step);
       if (now - last < 30) return; // about 30 frames a second is plenty
       // a device that can't keep up gets a coarser picture, then a still one
-      if (last && now - last < 1000) { slow += now - last; if (++seen === 30) { if (slow / seen > 52) { if (sharp > 0.4) sharp *= 0.75; else if (from === null && !o.side) o.still = true; } slow = seen = 0; } }
+      if (last && now - last < 1000) { slow += now - last; if (++seen === 30) { if (slow / seen > 52) { if (sharp > 0.4) sharp *= 0.75; else if (from === null) o.still = true; } slow = seen = 0; } }
       last = now; frame(now);
     }
     frame(performance.now()); // at once: the menu is redrawn whole at each press, and mustn't blink
     requestAnimationFrame(step);
-    return { open: function () { if (!o.side) return; o.side = false; size = ""; if (!o.still) from = performance.now(); }, canvas: cv };
   }
   var OPEN = 2600;
   // The painted Wheel (play-wheel-fire.js) keeps one canvas, moved into each redraw of the menu, since
