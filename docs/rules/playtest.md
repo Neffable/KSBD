@@ -927,6 +927,8 @@ One fighter of the style, played up one branch, in fights with bands, pushes and
 
 ## The lent skin
 
+*These numbers are from before 29 December 2026, when half of the tree was turned towards its bearer. The newer ones are in [The stone on your own](#the-stone-on-your-own).*
+
 Diamond Soul was rebuilt in December 2026. A fighter hardens their own body, throws that hardness at sorcery and at blows meant for friends, and a master [lends it](styles/diamond-soul.md#the-gem-skin) to someone else. Being hard always halves the damage of your Strikes. The old tree had a way around that: burst out of the skin for a full blow, then be hard again before the foes moved.
 
 **Method.** The same as [One of each style](#one-of-each-style): one fighter of the style beside three others, 4,000 fights each. One foe in ten fights with sorcery, which is about the compendium's share. The fighter stays hard unless a full blow would drop a foe that a half blow wouldn't. A friend in a lent skin lets go of it to Strike, unless they're badly hurt.
@@ -3346,6 +3348,50 @@ One Pankrash fighter with three fighters of other styles: how many more fights i
 - **Not played by the script:** throws, hazards, Halo from a crowd, allies' Strikes turned, *Arrows Too*, *Empty the Hand* and the capstone.
 
 `python3 tools/combat-sim/pankrash.py` runs the table. Like Sword Law's, it lets anyone Declare, so don't compare it with the older style tables.
+
+## The stone on your own
+
+A [Diamond Soul](styles.md#diamond-soul) fighter with no friends to guard was barely better than a fighter with no style. Ethan asked for an even split between helping yourself and helping your allies. The price of being hard, half damage from your Strikes, stays as it was, and so do the three branches. Most of the nodes that only helped someone else now help you too.
+
+How many more fights in 100 are won than by a fighter who has no style. Before / after, 1,600 fights a cell, three kinds of fight averaged. Differences of 2 or 3 points are mostly luck.
+
+| Alone, by Tier | I | II | III | IV | V | Mean |
+| --- | --- | --- | --- | --- | --- | --- |
+| Worldstone Body | 1 / 1 | −5 / 10 | −10 / 15 | 23 / 32 | 26 / 37 | **7 / 19** |
+| Thrown Hardness | 3 / 16 | −11 / 17 | −9 / 15 | −8 / 18 | 26 / 35 | **0 / 20** |
+| The Vessel | 1 / 6 | −8 / 10 | −6 / 20 | −2 / 20 | 33 / 43 | **4 / 20** |
+
+| In a party, by Tier | I | II | III | IV | V | Mean |
+| --- | --- | --- | --- | --- | --- | --- |
+| Worldstone Body | 4 / 4 | 6 / 8 | 4 / 10 | 16 / 17 | 12 / 14 | **8 / 11** |
+| Thrown Hardness | 10 / 10 | 10 / 17 | 9 / 14 | 10 / 20 | 12 / 13 | **10 / 15** |
+| The Vessel | 2 / 4 | 4 / 8 | 10 / 17 | 11 / 18 | 12 / 16 | **8 / 12** |
+
+| Other styles, mean of the five Tiers | Alone | In a party |
+| --- | --- | --- |
+| Sword Law | 27 | 14 |
+| Pankrash Circle Fighting | 28 | 14 |
+| Head of John | 21 | 12 |
+| Empty Palms | 25 | 14 |
+
+To see who the style helps, the same party was played twice more: once with only the parts that help the fighter, and once with only the parts that help the others.
+
+| Means of the five Tiers | Helps you | Helps your allies | Share that's yours |
+| --- | --- | --- | --- |
+| Worldstone Body | 5 / 7 | 1 / 1 | 83% / 83% |
+| Thrown Hardness | 3 / 7 | 6 / 7 | 28% / 50% |
+| The Vessel | 3 / 7 | 3 / 4 | 57% / 65% |
+
+- **It can stand alone now.** Each branch adds about 20 points alone, level with Head of John. It's still a little behind the styles that hit harder, which fits a skin that halves your Strikes.
+- **The guard is the even one.** *Thrown Hardness* is half and half. The body was always about yourself, so the whole tree leans to you, at about 64 to 36.
+- **In a party it's no stronger than the others.** *Thrown Hardness* is the best branch, level with Sword Law.
+- **Lending at 1 Flame was too much.** With vigor equal to a full Tier for each person, the vessel passed Sword Law by 6 to 9 points at Tiers III and IV. So it costs 2, and gives half your Tier.
+- **The old capstone lost every fight you had alone.** You couldn't be hurt much, but your Strikes dealt nothing. In a separate test at Tier V, a fighter alone won 94 fights in 100 with the new one, and 86 without using it.
+- **Tier V alone is high for every style.** Compare the styles with each other there, not with the lower Tiers.
+- **Not played by the script:** distance, pushes, and statuses on heroes. So *Steady Hand*, *Cut From One Stone*, *Rooted Together* and *Weight of the World* are worth more than it shows. *Shatter the Blade* and *Wide Wall* aren't in it either.
+- **First things to change.** If *Thrown Hardness* is too strong in a party, make its keystone lower only *Turn the Word* again.
+
+`python3 tools/combat-sim/diamond_soul.py` runs the tables. Like Sword Law's, it lets anyone Declare, so don't compare it with the older style tables.
 
 ## Sword Souls, tidied up
 

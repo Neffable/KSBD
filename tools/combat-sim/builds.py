@@ -439,21 +439,22 @@ BUILDS = {
     'Twenty Five Purities, calm': lambda T: dict(
         eye=dict(dmg=2, floor=0, away=True, flame=T >= 3, less=int(T >= 5), font=T >= 5), armor=1, first_boon=1, still_water=2,
         **(dict(nights=1) if T >= 2 else {}), **(dict(font=1, regen=1, skin=0.5, skin_off=1, skin_guard=1) if T >= 5 else {})),
-    # Rebuilt in December 2026: harden your own body, throw that hardness at sorcery and at blows
-    # meant for friends, and lend it. See thrown() below for the keys of `gem`.
-    # III: Facets, Gem Weight, Hardness, Thrown Skin, Turn the Word, Glittering Guard, Stone Doesn't Answer, Wide Wall.
-    # V adds Longer Throw (from IV here), Adamant, Unbreakable (keystone, +1 Armor out of the skin), Stone All Through, Rooted
-    #      Together, Nothing Gets Past (keystone: a throw costs 1 less), Send It Back.
+    # Harden your own body, throw that hardness at sorcery and at blows, and lend it. Half of it is for
+    # you (reworked 29 December 2026). See thrown() below for the keys of `gem`. diamond_soul.py has every branch, before and after.
+    # The Thrown Hardness branch. III: Thrown Skin, Glittering Guard, Turn the Word, Gem Weight, Hardness, Facets.
+    #      IV: Nothing Gets Past (keystone: a throw costs 1 less), Longer Throw.
+    # V adds Adamant, Unbreakable (keystone, +1 Armor while hard), Stone All Through, Send It Back.
     'Diamond Soul': lambda T: dict(
-        gem=dict(throw=2, turn=2 - (T >= 5), far=T >= 4, guard=T >= 2, back=T >= 5), facets=True,
-        hp_t=int(T >= 2), armor=int(T >= 5), cancel=int(T >= 5)),
-    # The one who lends it. III: Facet of Calm, Steady Hand, Lend the Skin, Thrown Skin, Turn the Word,
-    #      Glittering Guard, Clear Stone, Gem Weight.
-    # V adds Longer Vein, Facets, Hardness, Adamant, Unbreakable (keystone), Stone All Through, One Stone
-    #      (keystone: lending costs 1 less), Two at Once.
+        gem=dict(throw=2 - (T >= 4), turn=2 - (T >= 4), far=T >= 4, guard=T >= 2, back=T >= 5, through=T >= 5, twice=True, more=int(T >= 2) + int(T >= 5)),
+        facets=T >= 3, hp_t=int(T >= 3), cancel=int(T >= 5)),
+    # The one who lends it. III: Facet of Calm, Patience of Stone, Lend the Skin, Thrown Skin, Turn the Word,
+    #      Glittering Guard, Gem Weight.  IV: One Stone (keystone: lending costs 1 less).
+    # V adds Two at Once, Facets, Hardness, Adamant, Stone All Through.
     'Diamond Soul, vessel': lambda T: dict(
-        gem=dict(throw=2, turn=2, far=False, guard=T >= 2, lend=int(T < 5) if T >= 3 else None, two=T >= 5, all=T >= 5), facets=T >= 5,
-        hp_t=int(T >= 2), armor=int(T >= 5), cancel=int(T >= 5)),
+        gem=dict(calm=True, boon='once', throw=2 if T >= 2 else 99, turn=2 if T >= 3 else None, far=False, guard=T >= 3, twice=True, more=int(T >= 3) + int(T >= 5),
+                 lend=2 - (T >= 4) if T >= 3 else None, two=T >= 5, all=T >= 4, whole=T >= 4, spare=T >= 5, through=T >= 5,
+                 **(dict(layer=(T + 1) // 2 / T, give=(T + 1) // 2 / T) if T >= 3 else {})),
+        facets=T >= 5, hp_t=int(T >= 3), cancel=int(T >= 5)),
     # (December 2026, "at your lowest": Depth, from poverty, drink, wounds and long odds, is how many
     #  more bodies your Strike's wave catches. See depth() and crash_on() below. The old tree is in BEFORE.)
     # III: High Tide, Undertow, Breaking Wave, Heavy Crash, Mendicant's Vow, Mendicant's Body, Old
@@ -731,7 +732,7 @@ def pc(path, T, cfg, mods):
     c.stone = bool(m.get('stone') or m.get('gem'))  # Diamond Soul: in Gem Skin
     c.bare_armor = c.Armor
     if c.stone:
-        c.Armor = min(sim.ARMOR_CAP, c.Armor + 3)
+        c.Armor = min(sim.ARMOR_CAP, c.Armor + 3 + (m.get('gem') or {}).get('more', 0))
     c.cancels = m.get('cancel', 0)
     c.points = m.get('turn_point', 0)
     c.taught = set()  # A Short Lecture: the foes it has been used on
@@ -770,6 +771,11 @@ def clash(a, t, m):
         if 'ward' in t.m and (d + 1) // 2 < left or d < left and d * 5 < t.maxHP * 2:
             return False  # not worth your Flame
     elif d < 5 or random.random() > 0.85:
+        return False
+    if a.side == 'pc' and (m.get('gem') or {}).get('calm') and 'calm' not in a.used:
+        a.used.add('calm')  # Facet of Calm: it spends the Flame for nothing
+        t.intr_round = ROUND[0]
+        t.F -= bid
         return False
     t.intr_round = ROUND[0]
     if m.get('heavy') and random.random() > RANGED:
@@ -1076,6 +1082,8 @@ def wards(t, d, src):
         return 0
     if t.cancels and (d >= 8 or d >= left):
         t.cancels -= 1  # Pure Vessel, Unbreakable
+        if (m.get('gem') or {}).get('through'):
+            take(src, t.T)  # Stone All Through
         t.intr_round = ROUND[0]
         return 0
     if m.get('kettle') and 'kettle' not in t.used and d >= 5:
@@ -1147,7 +1155,7 @@ def weigh(c, solid):
 def in_stone(c, on):
     """Diamond Soul: into Gem Skin or out of it. The old tree's `stone` and the `gem` it is now."""
     c.stone = on
-    c.Armor = min(sim.ARMOR_CAP, c.bare_armor + (3 if on else 0))
+    c.Armor = min(sim.ARMOR_CAP, c.bare_armor + (3 + ((c.m.get('gem') or {}).get('more', 0)) + getattr(c, 'spare', 0) if on else 0))
 
 
 SORCERY = [0.1]  # how many foes fight with sorcery (about the compendium's share)
@@ -1180,26 +1188,57 @@ def gem_turn(a, allies, tgts):
     """The start of a Diamond Soul fighter's turn: whose skin is on, and who gets it.
     Hard unless letting go drops a foe that a half-strength Strike wouldn't."""
     g = a.m['gem']
-    soft = GEM['soft'] and drops_it(a, tgts)
+    soft = GEM['soft'] and 'cap' not in a.used and drops_it(a, tgts)
+    if 'cap' in g and 'cap' not in a.used and ROUND[0] >= HALO_ROUND:
+        a.used.add('cap')
+        in_stone(a, True)
+        return 1
+    a.thorny = -9
+    a.spare = int(bool(g.get('spare')) and not any(p.lent is a and p.alive() for p in allies))  # Two at Once: wear the other one
     in_stone(a, not soft)
+    if g.get('boon') and getattr(a, 'struck_hard', False) and not (g['boon'] == 'once' and 'patient' in a.used):
+        a.used.add('patient')
+        a.lucky = max(getattr(a, 'lucky', 0), 1)  # Patience of Stone: you were hit while hard
+    a.struck_hard = False
+    alone = not [p for p in allies if p is not a and p.alive()] or g.get('selfish')
+    if g.get('layer') and not soft and getattr(a, 'layers', 0) < g.get('layers', 1) and a.F >= (g.get('lend') or 0) and a.HP <= a.maxHP * g.get('layer_at', 0.75) and (
+            alone or a.HP <= a.maxHP // 2):
+        a.layers = getattr(a, 'layers', 0) + 1  # Lend the Skin on yourself: a second layer
+        a.F -= g.get('lend') or 0
+        a.vig = min(a.maxHP // 4, getattr(a, 'vig', 0) + round(g['layer'] * a.T))
+        return
+    if g.get('whole') and alone and 'all' not in a.used and not soft and ROUND[0] >= HALO_ROUND and a.F >= 3 and len(tgts) >= g.get('whole_at', 2):
+        a.used.add('all')  # One Stone, on your own
+        a.F -= 3
+        a.thorny = ROUND[0]
+        return 1
+    if g.get('selfish'):
+        return
     out = [p for p in allies if p.lent is a and p.alive()]
     for p in out if 'all' in a.used else []:
         if p.loan == 'round':
             lend(p, None)
             out = [q for q in out if q is not p]
     if len(out) >= (2 if g.get('two') else 1):
-        return
+        hurt = [p for p in allies if p is not a and p.alive() and id(p) not in a.used and not p.lent and p.Armor < 2 and p.HP <= p.maxHP // 2]
+        if not (g.get('give') and hurt and a.F >= (g.get('lend') or 0)) or soft or has(a, 'Dazed') or has(a, 'Stunned'):
+            return
+        lend(out[0], None)  # it moves on to someone who needs it more
+        out = out[1:]
     if soft or g.get('lend') is None or has(a, 'Dazed') or has(a, 'Stunned'):
         return
     up = sorted([p for p in allies if p is not a and p.alive() and p.Armor < 2 and not p.lent], key=lambda p: p.HP / p.maxHP)
     if g.get('all') and 'all' not in a.used and ROUND[0] >= HALO_ROUND and a.F >= 3 and len(up) > 1:
         a.used.add('all')  # One Stone
         a.F -= 3
+        a.thorny = ROUND[0] if g.get('whole') else -9
         for p in up:
             p.loan = 'round'
-    elif up and a.F >= g['lend']:
+        g_cost = 1
+    elif up and a.F >= g['lend'] and not (g.get('lone_layer') and a.HP <= a.maxHP // 2):
         a.F -= g['lend']
         up = up[:2 if g.get('two') else 1]
+        g_cost = 0
         for p in up:
             p.loan = 'stays'
     else:
@@ -1207,19 +1246,36 @@ def gem_turn(a, allies, tgts):
     for p in up:
         p.unlent = p.Armor
         lend(p, a)
+        if g.get('give') and id(p) not in a.used:
+            a.used.add(id(p))  # a fresh skin: vigor, the first time each fight for each person
+            p.vig = min(p.maxHP // 4, getattr(p, 'vig', 0) + round(g['give'] * a.T))
+    return g_cost
 
 
 def thrown(t, d, src):
     """A foe's Strike has hit t. Diamond Soul fighters throw their hardness at it. Keys of `gem`:
     throw (Thrown Skin's cost), turn (Turn the Word's), far (Longer Throw), guard (Glittering Guard),
-    back (Send It Back), lend, two, all (Lend the Skin, Two at Once, One Stone)."""
+    back (Send It Back), lend, two, all (Lend the Skin, Two at Once, One Stone), twice (Thrown Skin on
+    yourself), more (other Armor while hard), through (Stone All Through), calm (Facet of Calm), boon
+    (Patience of Stone), layer and give (vigor, x Tier, the first time you or a friend get a fresh skin),
+    spare (Two at Once, worn by you), whole (One Stone hurts whoever hits it), cap (the capstone)."""
     if not hasattr(src, 'sorcery'):
         src.sorcery = random.random() < SORCERY[0]
+    giver = t if t.stone else t.lent if t.hard else None  # One Stone: whoever hits the skin is hurt by it, until your next turn
+    if t.stone and 'cap' in t.used and d > 0:  # The Worldstone Whole
+        take(src, t.m['gem']['cap'] * t.T)
+        d = (d + 1) // 2
+    if giver and getattr(giver, 'thorny', -9) >= 0 and d > 0:
+        take(src, giver.T * giver.m["gem"].get("thorn", 1))
     for p in t.team:
         g = p.m.get('gem')
         if not g or not p.stone or not p.alive():
             continue
         near = p is t or t in at_close([q for q in t.team if q is not p])
+        if g.get('selfish') and p is not t:
+            continue  # what is it worth to you alone?
+        if g.get('altruist') and p is t:
+            continue
         if g['guard'] and near and p is not t and t.Armor < sim.ARMOR_CAP and d > 0:
             d -= 1
         if getattr(p, 'intr_round', 0) == ROUND[0] or not near and not g['far']:
@@ -1237,6 +1293,12 @@ def thrown(t, d, src):
             p.intr_round = ROUND[0]
             p.F -= g['throw']
             d = max(0, d - cut)
+        elif p is t and g.get('twice') and p.F >= g['throw'] and d >= g.get('worth', 3):
+            p.intr_round = ROUND[0]
+            p.F -= g['throw']
+            d = max(1, d - p.Armor)  # Thrown Skin on yourself: your Armor counts twice
+        if p is t and d > 0:
+            p.struck_hard = True
     return d
 
 
@@ -2120,7 +2182,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
         if m.get('stone') and not a.stone:
             in_stone(a, True)
         if m.get('gem'):
-            gem_turn(a, allies, tgts)
+            acts -= gem_turn(a, allies, tgts) or 0
         elif a.lent:
             loan_turn(a, tgts)
         if m.get('burn') and m['burn']['free'] and a.F >= m['burn'].get('cost', 0):
@@ -2832,7 +2894,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 d -= max(0, armor_t - pen)
                 d = max(1, d)
                 if a.side == 'pc' and (m.get('gem') and a.stone or a.lent and a.hard):
-                    d = (d + 1) // 2  # Gem Skin, yours or on loan: Strikes deal half damage
+                    d = 0 if 'cap' in a.used else (d + 1) // 2  # Gem Skin, yours or on loan: Strikes deal half damage
                 if great:
                     d += (m['palm']['n'] + a.restrained) * palm_dmg(a, t, True)
                     if m['palm'].get('print'):  # Handprint in the Street
