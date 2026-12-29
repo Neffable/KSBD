@@ -5065,6 +5065,8 @@
     a.line.n += gtag(a, "cleanLine2") && a.F > t.F ? 2 : 1;
     log("info", nm(a) + " has The Line against " + nm(t) + ": +" + a.line.n + " damage on the next Bladed Strike (Clean Line).");
   }
+  function linesOn(t) { return G.units.filter(function (h) { return h.line && h.line.id === t.id && alive(h); }); }
+  function lineSays(h) { return h.name + "'s next Bladed Strike against it deals +" + h.line.n + " damage. If " + h.name + " Presses someone else, it's lost"; }
   function lineOn(a, t, o) { return a.line && t && a.line.id === t.id && tagsNow(a, t, gctx(a, t, "strike", o)).indexOf("Bladed") >= 0 ? a.line.n : 0; }
   function lineTake(a, t, o) { var l = lineOn(a, t, o) ? a.line : null; if (l) a.line = null; return l; }
 
@@ -14753,8 +14755,10 @@
     if (readerOf(u)) out.push(stChip(u, "Read the Line", STATUS["Read the Line"] + "; lasts " + stWhen(u, "Read the Line")));
     if (u.counterW) out.push('<span class="kp-st kp-st-road" title="Perfect Counter: until their next turn, every attack against them misses and is answered by a Strike with ' + u.counterW + ' Flame, ignoring Guard">Perfect Counter ' + u.counterW + "</span>");
     if (hid(u) && hurt(u)) out.push('<span class="kp-st kp-st-blood" title="At half its HP or less">Bloodied</span>');
+    // The Line stands on the foe it's against, where the target is picked; its owner's panel names the foe
+    linesOn(u).forEach(function (h) { out.push('<span class="kp-st kp-st-road" title="' + esc(lineSays(h)) + '">The Line ' + h.line.n + "</span>"); });
     var lf = u.line && byId(u.line.id);
-    if (lf && alive(lf)) out.push('<span class="kp-st kp-st-road" title="The Line: your next Bladed Strike against ' + esc(lf.name) + ' deals +' + u.line.n + ' damage. Pressing someone else starts it over">The Line ' + u.line.n + (own ? "<i>: " + esc(lf.name) + "</i>" : "") + "</span>");
+    if (own && lf && alive(lf)) out.push('<span class="kp-st kp-st-road" title="The Line: your next Bladed Strike against ' + esc(lf.name) + ' deals +' + u.line.n + ' damage. Pressing someone else starts it over">The Line ' + u.line.n + "<i>: " + esc(lf.name) + "</i>" + "</span>");
     else if (own && u.has && u.has["Clean Line"]) out.push('<span class="kp-st kp-st-none" title="The Line: Press a foe to gain a stack against it. Your next Bladed Strike against that foe deals +1 damage for each">The Line 0</span>');
     if (own && nextDmg(u)) out.push('<span class="kp-st kp-st-road" title="Your next Strike deals this much more damage, then it\'s gone">Next Strike +' + nextDmg(u) + " damage</span>");
     if (own && u.nextBoon) out.push('<span class="kp-st kp-st-road" title="' + esc("Your next attack gets a boon (roll a d6 and add it to the d20)" + (u.nextBoonWhy ? ": " + u.nextBoonWhy : "")) + '">Next attack +' + u.nextBoon + " boon" + (u.nextBoon > 1 ? "s" : "") + "</span>");
@@ -15571,7 +15575,7 @@
     var foes = enemies(u).slice().sort(function (a, b) { return band(a, u) - band(b, u); });
     var tgt = '<div class="kp-tgts"><span class="kp-hint">Target</span>' + foes.map(function (f) {
       var r = inReach(u, f);
-      return '<button type="button" class="kp-btn kp-sm kp-tg' + (t === f ? " kp-on" : "") + (r ? " kp-tg-in" : "") + '" data-tgt="' + f.id + '" title="' + esc(f.name + ": " + bandName(span(u, f)) + (r ? ", in reach" : ", out of reach")) + '">' + esc(f.name) + ' <small>' + bandName(span(u, f)) + (r ? " ⚔" : "") + "</small></button>";
+      return '<button type="button" class="kp-btn kp-sm kp-tg' + (t === f ? " kp-on" : "") + (r ? " kp-tg-in" : "") + '" data-tgt="' + f.id + '" title="' + esc(f.name + ": " + bandName(span(u, f)) + (r ? ", in reach" : ", out of reach")) + '">' + esc(f.name) + ' <small>' + bandName(span(u, f)) + (r ? " ⚔" : "") + "</small>" + (u.line && u.line.id === f.id ? '<small class="kp-tgline">The Line ' + u.line.n + "</small>" : "") + "</button>";
     }).join("") + "</div>" +
       (t ? '<p class="kp-target">' + nm(t) + " · " + bandName(span(u, t)) + (inReach(u, t) ? " (in reach)" : " (out of reach " + bandName(reachOf(u)) + ")") + (hid(t) ? " · " + esc(hidBits(t, u).join(" · ")) : " · Defense " + defense(t, u) + " · Guard " + guardOf(t, u) + (t.armor ? " · Armor " + armorOf(t) : "") + (t.kind === "mob" ? " · " + t.bodies + " bodies, threshold " + t.thr : " · " + Math.max(0, t.HP) + "/" + t.maxHP + " HP")) + "</p>" + targetStatus(t)
         : '<p class="kp-target kp-hint">No foe targeted: tap one above or on the map.</p>');
@@ -17506,6 +17510,7 @@
       var l = statusLink(u, x), who = l ? ' <b class="kp-stl" data-from="' + u.id + '" data-link="' + l.u.id + '">' + esc(l.how.charAt(0).toUpperCase() + l.how.slice(1) + " " + l.u.name) + ".</b>" : "";
       return '<div><span class="kp-st kp-st-' + x.toLowerCase().replace(/ /g, "-") + '">' + esc(x) + "</span> " + esc(x === "Guilty" ? "Guilty under the Old Law: it deals less damage to a Wall of Throne" : STATUS[x] || "") + "." + who + ' <small>(' + when + ")</small></div>";
     }).join("") + "</div>";
+    if (linesOn(u).length) out += '<div class="kp-scst">' + linesOn(u).map(function (h) { return '<div><span class="kp-st kp-st-road">The Line ' + h.line.n + "</span> " + esc(lineSays(h)) + ".</div>"; }).join("") + "</div>";
     if (pc && !u.crew && ((u.bag || []).length || (u.wear || {}).g)) out += '<div class="kp-scab">' + ((u.wear || {}).g || []).filter(function (x) { return x.k === "relic"; }).map(function (x) { return "<p><b>" + esc(BAG.nameOf(x)) + ":</b> " + esc((x.pw || []).join(", ") || "attuned, no power awake") + "</p>"; }).join("") +
       ((u.bag || []).length ? "<p><b>One-use items:</b> " + u.bag.map(function (x) { return esc((x.n || x.of) + (x.spell ? ": " + x.spell : "")) + (x.used ? " (used)" : ""); }).join(", ") + "</p>" : "") + "</div>";
     // what it can do

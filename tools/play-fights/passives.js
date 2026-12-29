@@ -33,6 +33,19 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   await note(p, 'The Line 2').hover(); t = await tip(p); A.ok(t.in); A.ok(t.text.includes('next Bladed Strike against ' + foe + ' deals +2 damage'), t.text);
   if (SHOTS) await p.screenshot({ path: path.join(SHOTS, 'the-line.png') });
   await p.mouse.move(700, 300); A.equal(await tip(p), null);
+  // on the map it stands on the foe, not on Mathra, and in the target's row and card. Pressing another moves it, a Strike spends it
+  const line = () => p.evaluate(() => { const g = KSBDPlay.state(), on = {}; g.units.forEach(u => { const e = document.querySelector('.kp-tok[data-unit="' + u.id + '"] .kp-sts'), m = e && /The Line \d+/.exec(e.textContent); if (m) on[u.name] = m[0]; }); return on; });
+  A.deepEqual(await line(), { [foe]: 'The Line 2' });
+  A.match(await p.evaluate(() => [...document.querySelectorAll('.kp-tgtst .kp-st')].map(e => e.textContent + ': ' + e.title).join()), /The Line 2: Mathra's next Bladed Strike against it deals \+2 damage/);
+  const fid = await p.evaluate(() => KSBDPlay.state().units.find(x => x.side === 'foe').id);
+  await p.locator('.kp-tok[data-unit="' + fid + '"]').hover(); await p.waitForFunction(() => /The Line 2\s+Mathra's next Bladed Strike/.test((document.querySelector('.kp-scst') || {}).textContent || ''), null, { timeout: 5000 });
+  if (SHOTS) await p.screenshot({ path: path.join(SHOTS, 'the-line-on-the-foe.png') });
+  await p.mouse.move(700, 20);
+  const next = await p.evaluate(async () => { const g = KSBDPlay.state(), T = KSBDPlay._t, u = g.turn.u, f = g.units.filter(x => x.side === 'foe')[1]; await T.press(u, f); T.render(); return f.name; });
+  A.deepEqual(await line(), { [next]: 'The Line 1' });
+  A.deepEqual(await p.evaluate(() => [...document.querySelectorAll('.kp-tg .kp-tgline')].map(e => [e.parentNode.dataset.tgt === KSBDPlay.state().units.filter(x => x.side === 'foe')[1].id, e.textContent])), [[true, 'The Line 1']]); // whoever is targeted
+  await p.evaluate(async () => { const g = KSBDPlay.state(), T = KSBDPlay._t, u = g.turn.u; u.F = 9; await T.strike(u, g.units.filter(x => x.side === 'foe')[1], 4, {}); T.render(); });
+  A.deepEqual(await line(), {}); A.ok((await now(p)).includes('The Line 0'));
   A.deepEqual(await pass(p), ['One Cut', 'Clean Line', 'Edge of Intent', 'Half-Step', 'Hair-Fine Edge', 'Parting Cut']);
   await note(p, 'Half-Step').hover(); A.match((await tip(p)).text, /After a Press, move one band for free/);
   await note(p, 'Hair-Fine Edge').hover(); A.match((await tip(p)).text, /ignore 1 Armor\. Off until Halo 3\./);
