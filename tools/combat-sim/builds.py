@@ -579,16 +579,17 @@ BUILDS = {
     'Shadow Arts': lambda T: shadow(T, 'Viper'),
     'Shadow Arts, many blades': lambda T: shadow(T, 'Centipede'),
     # III: Answering Blade, Quick Whistle, A Lifted Hand, Will Alone, Blades in
-    #      Orbit, Many Edges (six weapons), Hungry Steel, Blades Already Drawn.
+    #      Orbit, Many Edges, Hungry Steel, Blades Already Drawn.
     # V adds Crushing Weight (keystone: orbit damage ignores 1 Armor), Thousand
     #      Edges, Blood Draining Sword Soul, Death Poetry, Scatter the Field,
     #      Wreck the Ground, Cleave the Mountain (keystone).
+    # sword_souls.py plays each branch, at every Tier.
     # Orbit damage never rolls. With no bands here, half the living foes (rounded
     # up) count as at Close.
     'Sword Souls': lambda T: dict(
-        edge=2 if T >= 5 else 1, drawn_first=1,
-        orbit=dict(dmg=1, blood=1, pierce=int(T >= 5), drink=int(T >= 5)),
-        **(dict(drop_flame=2, scatter=1, cleave=1) if T >= 5 else {})),
+        drawn_first=1,
+        orbit=dict(dmg=1 + (T >= 3), blood=1, pierce=int(T >= 5), drink=int(T >= 5), many=T >= 3, first=(T + 1) // 2, far=int(T >= 5), swept=T >= 5),
+        **(dict(poem=T, scatter=1, cleave=1) if T >= 5 else {})),
     # The same with Spinning Ward, which halves one Strike a round for 2 Flame.
     'Sword Souls, warded': lambda T: dict(BUILDS['Sword Souls'](T), ward=-2),
     # The three ways to fight with Vertigo Bullet. Every one circles each turn, so the
@@ -639,7 +640,7 @@ COMBOS = {
     'Cutting + Sword Law dip': ('Cutting', lambda T: dict(edge=1, pen=1)),
     # A Sword Law fighter with Clean Line (The Line).
     'Sword Law + Clean Line': ('Sword Law', lambda T: dict(line=1)),
-    # Sword Law with Many Edges (six weapons in the air; Thousand Edges at Tier V).
+    # Sword Law with Many Edges as it was until 29 December 2026 (six weapons in the air; Thousand Edges at Tier V).
     'Sword Law + Many Edges': ('Sword Law', lambda T: dict(edge=min(T, 3 if T >= 5 else 2))),
     # Pankrash with No Sword Needed, Naked Instrument and Iron Wrist.
     'Pankrash + Sword Law dip': ('Pankrash', lambda T: dict(edge=1, pen=1)),
@@ -3772,7 +3773,7 @@ OLD_DEMON = lambda T: dict(  # going hungry: a Flame a round for 1 HP
     furnace=None, edge=2 + (T >= 5), blood_vig=1, hungry=1 if T < 5 else 'fed', burn=dict(scald=T >= 3, free=False),
     **(dict(dmg=1, bloodied_dmg=1, haze='first', belly=True) if T >= 3 else {}),
     **(dict(kill_heal=T, miss_hurt=1, bloodied_aim=1) if T >= 5 else {}))
-OLD_SOULS = lambda T: dict(edge=3 if T >= 5 else 2, flame0=2, orbit=dict(BUILDS['Sword Souls'](T)['orbit'], dmg=(T + 1) // 2))
+OLD_SOULS = lambda T: dict(edge=3 if T >= 5 else 2, flame0=2, orbit=dict(dmg=(T + 1) // 2, blood=1, pierce=int(T >= 5), drink=int(T >= 5)))
 BEFORE = {
     **dict.fromkeys(('Ki Rata', 'Ki Rata, later fights'), lambda T: OLD_KI(T)),
     'Ki Rata, dodging': lambda T: dict(OLD_KI(T), coil_round=False, step_once=False, outside='step' if T >= 3 else 'coil' if T >= 2 else None, **{'def': int(T >= 5)}),

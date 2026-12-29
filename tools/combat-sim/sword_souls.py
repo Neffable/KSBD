@@ -1,4 +1,4 @@
-"""Sword Souls, before and after the tidy-up proposed on 29 December 2026 (not in the rules yet).
+"""Sword Souls, before and after the tidy-up of 29 December 2026 (playtest.md, "Sword Souls, tidied up").
 
 One fighter, played by branch: each branch goes to its keystone before it spends anything elsewhere. The gain is
 how much more often the fight is won than by a fighter with no style in the same seat.
