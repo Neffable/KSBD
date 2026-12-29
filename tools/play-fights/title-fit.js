@@ -15,7 +15,7 @@ const bad_ = e => e.actual ? e.actual.join("\n") : e.stack;
       await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(60);
       const r = await p.evaluate(() => { const t = document.querySelector('.kg-tbody'), out = [], W = innerWidth, H = innerHeight;
         if (t.scrollHeight > t.clientHeight + 1) out.push('scrolls by ' + (t.scrollHeight - t.clientHeight));
-        t.querySelectorAll('h1 svg, .kg-item, .kg-round, .kg-credit').forEach(e => { const q = e.getBoundingClientRect(); if (q.left < -1 || q.right > W + 1 || q.top < -1 || q.bottom > H + 1) out.push('off the screen: ' + e.textContent.slice(0, 20)); });
+        t.querySelectorAll('h1 svg, .kg-item, .kg-round, .kg-notes, .kg-credit').forEach(e => { const q = e.getBoundingClientRect(); if (q.left < -1 || q.right > W + 1 || q.top < -1 || q.bottom > H + 1) out.push('off the screen: ' + e.textContent.slice(0, 20)); });
         t.querySelectorAll('.kg-item').forEach(e => { if (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1) out.push('spills: ' + e.textContent.slice(0, 20)); });
         if ([...t.querySelectorAll('h1 svg')].filter(e => e.getClientRects().length).length !== 1) out.push('the title should show once');
         return out; });
