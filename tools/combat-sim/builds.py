@@ -1773,6 +1773,7 @@ def take(t, d, src=None):
 # ten bodies, and the rest split between the other three.
 CYCLE = ('wood', 'fire', 'earth', 'metal', 'water')
 ELEMENTS = ('metal',) * 10 + ('wood',) * 8 + ('fire', 'earth', 'water')
+BESIDE = 0.6  # how often an ally is at Close to you
 SOFTEN = [1]   # what a seal takes off a hit
 BUSY = [0.0]   # how often your interrupt is already spent on something else
 
@@ -1781,16 +1782,29 @@ def after(el):
     return CYCLE[(CYCLE.index(el) + 1) % 5]
 
 
+def feeds(c):
+    """The seal the last one fed, if it still holds. One Feeds the Other needs both answers."""
+    s = c.m['seals']
+    if c.last is None or not (s.get('cycle') or s.get('pair')):
+        return None
+    nxt = after(c.last)
+    if nxt in c.broken or not s.get('cycle') and not {c.last, nxt} <= set(s['answers']):
+        return None
+    return nxt
+
+
 def break_seal(c, el, self_made=False):
     s = c.m['seals']
     fed = c.last is not None and el == after(c.last)
+    STAT['seal'] += 1
     c.run = c.run + 1 if fed else 1
     c.broken.add(el)
     c.held = c.last = el
-    if fed and s.get('cycle'):  # Each Feeds the Next
+    if fed and s.get('cycle') and not s.get('free'):  # Each Feeds the Next, before 29 December 2026
         c.F = min(10, c.F + FEED[self_made])
-    if s.get('cap') and c.run == 5:  # Five Breaths, One Body
+    if s.get('cap') and c.run >= s.get('need', 5) and (s['cap'] != 'halo' or ROUND[0] >= HALO_ROUND):  # Five Breaths, One Body
         c.whole, c.run, c.broken = True, 0, set()
+        STAT['whole'] += 1
 
 
 def soften(t, d, src):
@@ -1804,13 +1818,13 @@ def soften(t, d, src):
     if not hasattr(src, 'element'):
         src.element = random.choice(ELEMENTS)
     can = [src.element] if src.element not in t.broken else []
-    if s.get('cycle') and t.last and after(t.last) not in t.broken:
-        can = [after(t.last)]  # fed: any hit will do
+    if feeds(t):
+        can = [feeds(t)]  # fed: any hit will do
     if not can:
         return d
     t.intr_round = ROUND[0]
     break_seal(t, can[0])
-    return max(0, d - SOFTEN[0])
+    return max(0, d - s.get('soft', SOFTEN[0]))
 
 
 def answer(a, t, enemies):
@@ -1820,17 +1834,40 @@ def answer(a, t, enemies):
     if not s or not a.held:
         return False
     known = [e for e in (CYCLE if a.whole else (a.held,)) if e in s['answers']]
+    ups = s.get('ups') or ()
+    ups = CYCLE if ups is True else ups
+    STAT['answers'] += len(known)
     first = a.held if a.held in s['answers'] else None
     a.held, a.whole = None, False
     if 'wood' in known:
-        a.vig = min(a.maxHP // 4, getattr(a, 'vig', 0) + a.T)
+        near = [p for p in getattr(a, 'team', ()) if p is not a and p.alive()] if 'wood' in ups else []
+        if near and s.get('shelter', True) and random.random() < BESIDE:  # Shelter of the Branches
+            q = min(near, key=lambda p: p.HP + getattr(p, 'vig', 0))
+            q.vig = max(getattr(q, 'vig', 0), min(q.maxHP // 4, getattr(q, 'vig', 0) + s.get('wood', a.T)))
+        plus = s.get('own', 0) if 'wood' in ups else 0
+        a.vig = max(getattr(a, 'vig', 0), min(a.maxHP // 4, getattr(a, 'vig', 0) + s.get('wood', a.T) + plus))
     if 'fire' in known:
-        for e in [t] + ([e for e in at_close(enemies) if e is not t] if s.get('ups') else []):
+        for e in [t] + ([e for e in at_close(enemies) if e is not t] if 'fire' in ups else []):
             if e.alive():
-                take(e, FIRE[0])
-    if 'metal' in known and s.get('ups') and t.mob is None:
+                take(e, s.get('fire', FIRE[0]))
+    if 'earth' in known and 'earth' in ups and t.alive():
+        if s.get('crash') and random.random() < s.get('wall', 0.5):  # The Mountain Leans: into a wall, or into somebody
+            take(t, s['crash'])
+            beside = [e for e in at_close(enemies) if e is not t]
+            if beside and s.get('both') and random.random() < 0.5:
+                take(beside[0], s['crash'])
+        if s.get('hold') and t.mob is None and random.random() < s['hold']:
+            t.held_down = True
+    if 'metal' in known and 'metal' in ups and t.mob is None:
         t.press += 1
-    if s.get('cycle') and first and a.breathed != ROUND[0] and after(a.last) not in a.broken and a.F + FEED[1] >= 0:
+    if s.get('free'):
+        spend = s['free'] == 'int' and not s.get('breath')
+        if s['free'] != 'start' and first and a.breathed != ROUND[0] and feeds(a) and s.get('cycle') and not (spend and getattr(a, 'intr_round', 0) == ROUND[0]):
+            if spend:
+                a.intr_round = ROUND[0]
+            a.breathed = ROUND[0]
+            break_seal(a, feeds(a), True)
+    elif s.get('cycle') and first and a.breathed != ROUND[0] and after(a.last) not in a.broken and a.F + FEED[1] >= 0:
         a.breathed = ROUND[0]
         break_seal(a, after(a.last), True)
     return 'metal' in known
@@ -2564,6 +2601,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
     if getattr(a, 'wired', False) and random.random() < CLAN['wire']:
         acts -= 1  # Immobile, and the foe it wants is somewhere else
     a.wired = False
+    if getattr(a, 'held_down', False):  # The Mountain Leans: pushed away and Immobile, for a turn
+        a.held_down, acts = False, 0
     if pressed:
         acts -= 1
     struck = dazed  # a gambit takes the Strike's place
@@ -4038,6 +4077,8 @@ def fight_b(pcs, foes, cfg, maxr=15):
             if p.alive():
                 stop = p.m.get('stop_time') and 'stop' not in p.used and r >= HALO_ROUND
                 p.owes = int(bool(stop))  # Stop Time costs an action of the turn you use it in
+                if (p.m.get('seals') or {}).get('free') == 'start' and p.m['seals'].get('cycle') and not p.held and feeds(p):
+                    break_seal(p, feeds(p), True)  # Each Feeds the Next
                 if p.m.get('doctor'):
                     doctor_turn(p, pcs, foes, cfg)
                 elif p.m.get('judge'):
