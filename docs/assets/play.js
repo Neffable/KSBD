@@ -961,6 +961,7 @@
     "Martyrdom": [["When a hit lands on you or an ally within Short, take it yourself at half damage", "When a hit lands on you, take it at half damage"], ["It reaches allies within Medium", "You can also take a hit meant for an ally within Short"]],
     "Lesson by Pain": [["Your student gains 1 Flame too", "Your next Strike this turn deals +2 damage"]],
     // the Boss trimmed for solo play (29 December 2026)
+    "Lieutenant": [[/^One lackey is a Lieutenant that can Strike: .*?Damage equal to your Tier\./, "One lackey is a Lieutenant, an elite that can Strike, and you keep only two others. It has your Tier's stats − 1 with a third of the HP, no bonus to hit and Damage equal to your Tier. Each of its turns costs you 2 Flame; if you don't pay, it does nothing that turn."]],
     "Make an Example": [["to gain 3 Flame, or", "to gain 2 Flame, or"], ["Spending a lackey gives 4 Flame instead of 3", "Spending a lackey gives 3 Flame instead of 2"]],
     "Judgment": [["that deals +Tier damage", "that deals extra damage equal to half your Tier, rounded up"]],
     "Plant the Staff": [[/\. The foe takes (your Tier in damage|damage equal to half your Tier, rounded up)(?=\.|$)/, ""]],
@@ -1591,22 +1592,22 @@
 
   // The Lieutenant (disciplines.md, The Boss): one of the lackeys is an elite, two with the
   // mastery. It has the elite row of the foe-building table (foes.md) at the Boss's Tier with
-  // two thirds of its HP and every number one lower, but no bonus to hit and only its Tier in damage. Each one takes
-  // the place of a body in the crew.
-  var LIEUT = { turns: 2 };
+  // a third of its HP and every number one lower, but no bonus to hit and only its Tier in damage. The Boss
+  // keeps two other lackeys, and pays 2 Flame for each of its turns.
+  var LIEUT = { turns: 2, fee: 2 };
   function addLieuts(boss, c, solo) {
-    Object.assign(LIEUT, { turns: 2 }, UI.setup.lieutTune || {});
+    Object.assign(LIEUT, { turns: 2, fee: 2 }, UI.setup.lieutTune || {});
     var n = gtag(boss, "lieut2") ? 2 : 1, T = boss.T;
-    c.bodies = c.startBodies = c.startBodies - n;
+    c.bodies = c.startBodies = Math.min(2, c.startBodies - n);
     boss.lieuts = [];
     for (var i = 0; i < n; i++) {
       var l = baseUnit({
         key: "lieut", tpl: "lieut", side: "pc", ctrl: "ai", kind: "elite", role: "lieutenant", lieut: true, owner: boss.id, no: i, custom: true,
         name: boss.name + "'s Lieutenant" + (n > 1 ? " " + (i + 1) : ""), title: "elite lackey", T: T,
-        Def: 7 + (T >= 2 ? 1 : 0), armor: 0, guard: T + 2, edge: T, hit: 0, F: T - 1, vigmax: 0, reach: boss.reach, has: {}, loadout: [], form: "",
+        Def: 7, armor: 0, guard: T + 2, edge: T, hit: 0, F: T - 1, vigmax: 0, reach: boss.reach, has: {}, loadout: [], form: "",
         feintCost: 2, pierce: 0, smashing: boss.smashing, hooked: boss.hooked, flexible: boss.flexible, pulling: boss.pulling, firstStrike: true, firstAttack: true
       });
-      l.maxHP = l.HP = Math.round((6 + 3 * T) * 1.5) - 1;
+      l.maxHP = l.HP = [6, 8, 11, 13, 15][clamp(T, 1, 5) - 1]; // a third of an elite's, less 1
       l.once.scar = true; // a Scar is for heroes
       if (solo || LIEUT.turns === 1 || i > 0) l.oneTurn = true; // the second one takes a single turn a round
       lieutKit(l, boss, "", []);
@@ -1633,6 +1634,19 @@
     return near.indexOf(t) >= 0 ? t : near[0];
   }
   function lackeysOf(boss) { return [byId(boss.crewId)].concat(lieutsOf(boss)).filter(function (c) { return c && alive(c); }); }
+  // each of a Lieutenant's turns costs the Boss 2 Flame: you're asked, and the computer pays when it can
+  async function lieutPaid(l) {
+    var boss = byId(l.owner), tok = G.token;
+    if (!alive(boss) || !alive(l)) return false;
+    var yes = boss.F >= LIEUT.fee && (boss.ctrl !== "me" || !!await askModal(boss, l.name + "'s turn", "Pay " + LIEUT.fee + " Flame for " + nm(l) + " to act? You have " + boss.F + ".", [
+      { label: "Pay " + LIEUT.fee + " Flame", text: "It takes its turn", v: 1 }, { label: "Hold it back", text: "It does nothing this turn", v: 0 }]));
+    if (G.token !== tok) return false;
+    if (!yes) { log("pc", nm(l) + " does nothing this turn: " + nm(boss) + (boss.F < LIEUT.fee ? " hasn't the " + LIEUT.fee + " Flame it costs." : " holds it back.")); return false; }
+    boss.F -= LIEUT.fee;
+    log("pc", nm(boss) + " spends " + LIEUT.fee + " Flame, and " + nm(l) + " acts.");
+    gainHalo(boss);
+    return true;
+  }
   // whose lackey this is, if it's one
   function bossOf(u) { return (u.crew && !u.summon || u.lieut) && u.owner ? byId(u.owner) : null; }
   // give it a Form and abilities of the Boss's (its talents): they run as they do for your own characters
@@ -5888,10 +5902,10 @@
   function shakeOff(t) { clearStatus(t, "Sealed"); log("foe", nm(t) + " finds its voice again: it's no longer Sealed."); }
   // turns a round: an elite two (one in solo), a Legend one per hero, anyone else one
   function foeTurns(u) { return u.kind === "elite" && !u.oneTurn ? 2 : u.kind === "Legend" ? Math.max(1, G.pcCount || 1) : 1; }
-  // A Lieutenant's second turn is its own, later in the round. With the Boss down, it still gets one.
+  // A Lieutenant's second turn is its own, later in the round. With the Boss down nobody pays for it, so it takes none.
   function lieutReady(l) {
     var boss = byId(l.owner);
-    if (!alive(boss)) { l.ctrl = "ai"; return !l.acted; }
+    if (!alive(boss)) return false;
     l.ctrl = crewCommanded(boss) ? "me" : "ai";
     return l.acted === 1 && !l.oneTurn;
   }
@@ -7216,7 +7230,7 @@
   function goesFirst(u) { return G.round === 1 && gtag(u, "headStart") && !(u.gonce && u.gonce.headStart); }
   // `again`: the turn is already under way (taken back with Undo past End turn)
   async function takeTurn(u, bonusActs, again) {
-    var prev = again ? null : G.turn;
+    var prev = again ? null : G.turn, idle = false;
     if (!again) {
       if (!bonusActs) u.acted = u.lieut ? (u.acted || 0) + 1 : 1;
       var acts = bonusActs ? bonusActs : startTurn(u);
@@ -7233,10 +7247,16 @@
       if (!bonusActs) announce(u);
       if (!bonusActs && eyeForm(u) && alive(u)) { var eyeTok = G.token; render(); await openEye(u); if (G.token !== eyeTok) return; }
       if (!bonusActs && hunts(u) && (!u.quarry || quarryFell(u))) { u.quarryLocked = false; autoQuarry(u); }
+      if (u.lieut && !bonusActs && acts > 0) {
+        var feeTok = G.token; render(); idle = !(await lieutPaid(u));
+        if (G.token !== feeTok) return;
+        if (idle) { G.turn.acts = 0; G.turn.moved = true; }
+      }
     }
     var myToken = G.token;
     render();
-    if (u.ctrl === "me" && alive(u)) {
+    if (idle) await pause(250);
+    else if (u.ctrl === "me" && alive(u)) {
       await playerTurn(u);
       // "Let them loose", or the computer takes over for a player who left
       if ((u.lieut && G.turn && G.turn.crewAuto || G.turn && G.turn.handed) && G.token === myToken && alive(u) && !G.over) await aiHeroTurn(u);
@@ -16606,7 +16626,7 @@
     setup: function (o) { Object.assign(UI.setup, { wounds: {}, halo: {}, soul: {} }, o); UI.screen = "play"; if (G) G.token = {}; newGame(); },
     // for the movement tests
     _t: { bleedNow: bleedNow, clashForBid: clashForBid, secondOne: secondOne, useInt: useInt, seesNear: seesNear, duelDue: duelDue, duelStart: duelStart, challenged: challenged, render: render, gPush: gPush, gEstDmg: gEstDmg, clearStatus: clearStatus, canAnswer: canAnswer, wagerRange: wagerRange, setFire: setFire, fuelWhy: fuelWhy, clanTurn: clanTurn, headsAct: headsAct, headMove: headMove, seesComing: seesComing, rescueCost: rescueCost, justHead: justHead, gcond: gcond, airPalms: airPalms, wagerChoices: wagerChoices, gIntCost: gIntCost, judge: judge, drawBow: drawBow, holdOn: holdOn, syncHatred: syncHatred, gIntSpend: gIntSpend, gctx: gctx, aiForm: aiForm, aiArcher: aiArcher, restUp: restUp, wounds: function () { return UI.setup.wounds || {}; }, clarityOf: clarityOf, canMove: canMove, openEye: openEye, given: given, conviction: conviction, contemptOf: contemptOf, aiPride: aiPride, preySeen: preySeen, takeable: takeable, breathIn: breathIn, aiTake: aiTake, takeTurn: takeTurn, burnFuel: burnFuel, aiFurnace: aiFurnace, depthOf: depthOf, burdenOf: burdenOf, armWhy: armWhy, aimLost: aimLost, hitChance: hitChance, isSorcery: isSorcery, lendSkin: lendSkin, foeAreaHit: foeAreaHit, aiGem: aiGem, soulEnd: soulEnd, gpushImmune: gpushImmune, isStill: isStill, turnWith: turnWith, turnStake: turnStake, circleWaits: circleWaits, changeForm: changeForm, heroNow: heroNow, elementsOf: elementsOf, breakSeal: breakSeal, gunEmpty: gunEmpty, loadGun: loadGun, giveVertigo: giveVertigo, spinSettle: spinSettle, withdrawCost: withdrawCost, mountHurt: mountHurt, mountKind: mountKind, gflag: gflag, slowU: slowU, restUp: restUp, gmTool: gmTool, aiFlame: aiFlame, boons: boons, foePlan: foePlan, zoneRisk: zoneRisk, foeZones: foeZones, attackWorth: attackWorth, foeHit: foeHit, moveAway: moveAway, awayCell: awayCell, pushChoices: pushChoices, pushPick: pushPick, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, previewArea: previewArea, undo: undo, canUndo: canUndo, rng: RNG,
-      talentNow: talentNow, rulesNow: rulesNow, dist: dist, bandName: bandName, farAim: farAim, alt: alt, flies: flies, liftInfo: liftInfo, lift: lift, fall: fall, fallCheck: fallCheck, aiLevel: aiLevel, toward: toward, hazHurt: hazHurt, blackFlame: blackFlame, goesFirst: goesFirst, takeTurn: takeTurn, gBefore: gBefore, askModal: askModal, checkOver: checkOver, gRun: gRun, gtrig: gtrig, action: actionById, defense: defense, armorOf: armorOf, gimmune: gimmune, press: press, strike: strike, foeSignature: foeSignature, runGame: runGame, gfx: gfx, gatk: gatk, gsum: gsum, gtag: gtag, gambit: gambit, restUp: restUp, freeMove: freeMove, stepUnit: stepUnit, gmChoices: gmChoices, nextFoe: nextFoe, startTurn: startTurn, endTurn: endTurn, bladeThirst: bladeThirst, beastChange: beastChange, savage: savage, claws: claws, given: given, swung: swung, heal: heal, beastVigor: beastVigor, formsOf: formsOf, lastMoon: lastMoon, aiHeroTurn: aiHeroTurn, newTurnCtx: newTurnCtx, setStatus: setStatus, defeat: defeat, reachOf: reachOf, feat: feat, guardOf: guardOf, foeTurn: foeTurn, addFlame: addFlame, gIntPre: gIntPre, foeAttacks: foeAttacks, gAsk: gAsk, cutFirst: cutFirst, hazHurt: hazHurt, gambit0: gambitCost, minWager: minWager, gIntOpts: gIntOpts, zoneEnter: zoneEnter, gShielded: gShielded, lieutReady: lieutReady, lieutSetup: lieutSetup, inDebt: inDebt, debtLimit: debtLimit, takeDebt: takeDebt, setup: UI.setup, exec: exec, gmTool: gmTool, saveSetup: saveSetup }
+      talentNow: talentNow, rulesNow: rulesNow, dist: dist, bandName: bandName, farAim: farAim, alt: alt, flies: flies, liftInfo: liftInfo, lift: lift, fall: fall, fallCheck: fallCheck, aiLevel: aiLevel, toward: toward, hazHurt: hazHurt, blackFlame: blackFlame, goesFirst: goesFirst, takeTurn: takeTurn, gBefore: gBefore, askModal: askModal, checkOver: checkOver, gRun: gRun, gtrig: gtrig, action: actionById, defense: defense, armorOf: armorOf, gimmune: gimmune, press: press, strike: strike, foeSignature: foeSignature, runGame: runGame, gfx: gfx, gatk: gatk, gsum: gsum, gtag: gtag, gambit: gambit, restUp: restUp, freeMove: freeMove, stepUnit: stepUnit, gmChoices: gmChoices, nextFoe: nextFoe, startTurn: startTurn, endTurn: endTurn, bladeThirst: bladeThirst, beastChange: beastChange, savage: savage, claws: claws, given: given, swung: swung, heal: heal, beastVigor: beastVigor, formsOf: formsOf, lastMoon: lastMoon, aiHeroTurn: aiHeroTurn, newTurnCtx: newTurnCtx, setStatus: setStatus, defeat: defeat, reachOf: reachOf, feat: feat, guardOf: guardOf, foeTurn: foeTurn, addFlame: addFlame, gIntPre: gIntPre, foeAttacks: foeAttacks, gAsk: gAsk, cutFirst: cutFirst, hazHurt: hazHurt, gambit0: gambitCost, minWager: minWager, gIntOpts: gIntOpts, zoneEnter: zoneEnter, gShielded: gShielded, lieutReady: lieutReady, lieutPaid: lieutPaid, answer: answer, lieutSetup: lieutSetup, inDebt: inDebt, debtLimit: debtLimit, takeDebt: takeDebt, setup: UI.setup, exec: exec, gmTool: gmTool, saveSetup: saveSetup }
   };
 
   if (GAME.init) GAME.init({ esc: esc, toolsFor: toolsFor, UI: UI, root: root, APP_HOME: APP_HOME, HEROES: HEROES, FOES: FOES, ENCOUNTERS: ENCOUNTERS, MAPS: MAPS, CAMP: CAMP, NET: NET, TUT: TUT,

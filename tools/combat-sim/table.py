@@ -339,8 +339,9 @@ TUNE = dict(
     meat_cost=1,               # Flame Meat Shield costs (before: 0)
     get_him='press',           # Get Him!: for 1 Flame, your Press brings every lackey's, which hit like any Press (before: 'action', instead of yours, each with a roll)
     lieut_turns=2,             # turns a round the Boss's Lieutenant takes, 1 when the Boss fights alone (a setting to measure it with: Ethan keeps it at 2)
-    lieut_hp=100, lieut_dmg='T', lieut_cost=1, lieut_strikes=9, lieut_cap=99, lieut_guard=0, lieut_acts=2, lieut_fee=0, lieut_left=-1, crew_both='', lieut_body=True,  # scratch: options
-    lieut_def=7,               # and its Defense: the elite row's 8, less 1
+    lieut_hp='third',          # its HP: a 'third' of an elite's, less 1 (before: 'two', two thirds)
+    lieut_fee=2,               # Flame each of its turns costs the Boss; unpaid, it does nothing (before: 0)
+    lieut_left=2,              # the other lackeys a Boss keeps beside it (before: 99, all but the bodies the Lieutenants replace)
     example_flame=2,           # Flame Make an Example gives, 1 more with talent A (before: 3)
     him_loyal=False,           # the lackeys' Presses from Get Him! give the Boss Loyalty's Flame (before: True)
     example='free',            # Make an Example: Free, once a turn (before: 'action')
@@ -1176,9 +1177,9 @@ def make_minion(owner, kind, bodies, Def, T, guard, edge, thr):
 
 
 def make_lieutenant(owner, no, alone):
-    """The Boss's Lieutenant (disciplines.md; play.md): an elite of the Boss's Tier, every number 1 lower and two thirds of the HP."""
+    """The Boss's Lieutenant (disciplines.md; play.md): an elite of the Boss's Tier, every number 1 lower and a third of the HP."""
     T = owner.T
-    u = U(f"{owner.name}'s Lieutenant{no or ''}", 'pc', T, TUNE['lieut_def'], max(1, (13, 17, 22, 26, 31)[T - 1] * TUNE['lieut_hp'] // 100), 0, T + 2 + TUNE['lieut_guard'], T if TUNE['lieut_dmg'] == 'T' else (T + 1) // 2 if TUNE['lieut_dmg'] == 'half' else int(TUNE['lieut_dmg']), T - 1, kind='elite', reach=owner.reach)
+    u = U(f"{owner.name}'s Lieutenant{no or ''}", 'pc', T, 7, ((6, 8, 11, 13, 15) if TUNE['lieut_hp'] == 'third' else (13, 17, 22, 26, 31))[T - 1], 0, T + 2, T, T - 1, kind='elite', reach=owner.reach)
     u.vigmax = 0
     u.owner, u.kind_minion = owner, 'lieut'
     u.bare = True
@@ -1458,10 +1459,9 @@ class Fight(foe_moves.Moves):
             if p.disc == 'The Boss':
                 self.minions.append(make_minion(p, "crew", crew_size(p.T), Def=7 + (1 if p.T >= 2 and TUNE['crew_rungs'] else 0),
                                                 T=1, guard=2, edge=1, thr=crew_threshold(p.T)))
-                if p.has('Lieutenant') and TUNE['lieut_body']:  # each takes the place of a lackey
+                if p.has('Lieutenant'):  # each takes the place of a lackey
                     c, n = self.minions[-1], 2 if p.has('Lieutenant mastery') else 1
-                    c.bodies = c.start_bodies = (min(c.bodies - n, TUNE['lieut_left']) if TUNE['lieut_left'] >= 0 else max(0, c.bodies - n * TUNE['lieut_cost']))
-                    c.down = c.bodies <= 0
+                    c.bodies = c.start_bodies = min(c.bodies - n, TUNE['lieut_left'])
                     self.minions += [make_lieutenant(p, k, len(pcs) == 1) for k in range(n)]
 
     # --- helpers
@@ -4058,11 +4058,11 @@ class Fight(foe_moves.Moves):
         """A Lieutenant's turn, with an elite's two actions: get there, Press, Strike."""
         self.turn_id += 1
         m.bled, m.on_turn = 0, True
-        acts = left = min(TUNE['lieut_acts'], self.start_turn(m))
+        acts = left = self.start_turn(m)
         if m.S('Disarmed') and left > 0:
             self.rearm(m)
             left -= 1
-        if left > 0 and TUNE['lieut_fee']:
+        if left > 0 and TUNE['lieut_fee']:  # policy: pay whenever there's the Flame
             if u.F >= TUNE['lieut_fee'] and u.alive():
                 u.F -= TUNE['lieut_fee']
                 self.gain_halo(u)
@@ -4085,9 +4085,8 @@ class Fight(foe_moves.Moves):
                 if band(m, t) > m.reach:
                     break
                 ready = m.F >= max(1, self.guard_vs(m, t))
-                if not struck and ready and (pressed or left == 1) and m.once[('struck', self.round)] < TUNE['lieut_strikes']:
-                    m.once[('struck', self.round)] += 1
-                    self.strike(m, t, wager=min(m.F, max(TUNE['lieut_cap'], self.guard_vs(m, t))), label='Strike')
+                if not struck and ready and (pressed or left == 1):
+                    self.strike(m, t, wager=m.F, label='Strike')
                     struck = True
                 elif not pressed:
                     self.press(m, t)
@@ -4130,11 +4129,6 @@ class Fight(foe_moves.Moves):
                 self.strike(m, t, wager=m.F, label='Strike')
             else:
                 self.press(m, t)
-                if TUNE['crew_both'] and m.owner.has('Lieutenant') and t.alive() and m.F >= max(1, self.guard_vs(m, t)):
-                    m.lt_edge = m.Edge
-                    m.Edge = m.owner.T if TUNE['crew_both'] == 'T' else m.Edge
-                    self.strike(m, t, wager=m.F, label='Strike')
-                    m.Edge = m.lt_edge
         self.end_turn(m)
 
     # ----------------------------------------------------------- PC turn
