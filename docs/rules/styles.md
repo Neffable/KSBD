@@ -1141,6 +1141,8 @@ Twenty-five ways to hone the soul, written down by a madman. Your skin turns bla
 - **Clarity.** At the start of each of your turns, choose how clearly to look, from 0 to 3. That's your Clarity until your next turn. In another Form it's 0.
 - **What you see in them.** Your Strikes deal 2 extra damage for each point of Clarity. Anyone else who has read the manual has no flaw for you to find.
 - **What you see in yourself.** Each time you miss an attack, and the first time each round a foe's attack takes HP from you, you lose HP equal to your Clarity. Nothing reduces it, and it can defeat you. An attack on several foes misses only if it misses the first of them.
+- **A clear moment.** Some nodes give you one. Your next Strike counts your Clarity as 1 higher, and that uses it up whether you hit or miss. You can only hold one, and it does nothing in another Form. The eye still hurts you by the Clarity you chose.
+- **Unmarked.** You're unmarked until a foe's attack takes HP from you. Then you're marked until the end of your next turn.
 - **It stops closing.** Once you own two of this style's keystones, the lowest Clarity you can choose is 1.
 
 **What it costs.** Every great purity takes something human from you. When you learn one of this style's keystones, choose something from this list that you haven't given up yet. No rest, medicine or sorcery ever brings it back.
@@ -1160,78 +1162,75 @@ Twenty-five ways to hone the soul, written down by a madman. Your skin turns bla
 
     Scroll sideways on a small screen, or [open it full size](tree-diagrams/twenty-five-purities-path.svg).
 
-**Branch: Purity of Flesh** (the untouchable body). Keystone **Pure Vessel** adds to the Form: +1 more Armor.
+**Branch: Purity of Flesh** (what can't hurt you). Keystone **Pure Vessel** adds to the Form: +2 Armor while you're unmarked.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Skin Turns Blades** | Passive | Form | Bladed attacks deal 1 less damage to you, and a foe whose Bladed attack hits you loses 1 Guard, as if you'd hit it with a Press. |
-| I | **Nothing Got In** | Passive | Form | Once a round, when a foe's Strike hits you and takes no HP, gain 1 Flame. |
+| I | **Nothing Got In** | Passive | Form | Once a round, when a foe's Strike hits you and takes no HP, you get a clear moment. |
 | II | **Through the Typhoon** | Passive | Skin Turns Blades or Nothing Got In | Fire, frost, floods and broken ground are only weather: hazards never hurt you, nothing on the ground slows you, and you can't be pushed. |
 | II | **Skin Turns Fists** | Upgrade of *Skin Turns Blades* | Skin Turns Blades | Skin Turns Blades also works against Unarmed attacks, and it takes 2 off the damage instead of 1. |
-| II | **Blood Stays In** | Upgrade of *First Purity* | Nothing Got In | A wound that takes no more HP than half your Tier (rounded up) doesn't stir the eye. |
-| II | **Kettle Body** | Interrupt | Skin Turns Blades | Once a fight, before an attack on you is rolled, halve its damage if it hits. If it misses, the attacker loses 1 Flame. |
-| III | **Not a Mark on You** | Upgrade of *First Purity* | Through the Typhoon or Blood Stays In | If no foe has taken HP from you since your last turn, the first Strike you hit with this turn counts your Clarity twice. |
+| II | **Blood Stays In** | Upgrade of *First Purity* | Nothing Got In | A wound that takes no more HP than half your Tier (rounded up) doesn't mark you. The eye still hurts you for it. |
+| II | **Kettle Body** | Interrupt | Skin Turns Blades | Once a fight, before an attack on you is rolled, halve its damage if it hits. If it misses, you get a clear moment. |
+| III | **Not a Mark on You** | Upgrade of *First Purity* | Through the Typhoon or Blood Stays In | If you're unmarked, the first Strike you hit with on your turn counts your Clarity twice. |
 | III | **Starve Untroubled** | Passive | Through the Typhoon | Each Wound locks off only half as much of your HP. |
 | III | **Purity of Blood** | Upgrade of *First Purity* | Through the Typhoon | While your Clarity is 2 or more, you can't be Weakened or Blinded. |
-| IV | **Pure Vessel** | Interrupt | Not a Mark on You or Starve Untroubled or Purity of Blood | Once a fight, cancel all damage from one hit. |
+| IV | **Pure Vessel** | Interrupt (3 Flame) | Not a Mark on You or Starve Untroubled or Purity of Blood | Once a fight, cancel all damage from one hit. |
 | IV | **Vessel Without Crack** | Upgrade of *Pure Vessel* | Pure Vessel | Once you've used Pure Vessel, once a round when you're hit, double your Armor against that hit. |
 
-**Branch: Purity of Sight** (finding the flaw, and one perfect cut). Keystone **Twenty Five Cuts** adds to the Form: your Strikes also ignore as much Armor as your Clarity.
+**Branch: Purity of Sight** (what you see in them). Keystone **Twenty Five Cuts** adds to the Form: your Strikes also ignore as much Armor as your Clarity.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **See the Flaw** | Passive | Form | Once a fight, learn a foe's lowest defence; your first attack gets +1 boon. |
+| I | **See the Flaw** | Active · Free | Form | Once a fight, learn a foe's Defense, Guard and Armor. Your first attack against it gets +1 boon. |
 | I | **Look Harder** | Upgrade of *First Purity* | Form | After you miss an attack and the eye has hurt you for it, you can raise your Clarity by 1 (max 3). |
-| II | **Strike the Imperfection** | Gambit (2 Flame) | See the Flaw | The target is Exposed. |
+| II | **Strike the Imperfection** | Gambit (2 Flame) | See the Flaw | Only while your Clarity is 2 or more. The target is Exposed to you alone, until the end of your next turn. |
 | II | **Flaw Remembered** | Upgrade of *Strike the Imperfection* | Strike the Imperfection | For the rest of the fight, your first attack each round against a foe you've Exposed this way gets +1 boon. |
-| III | **Every Weakness** | Upgrade of *First Purity* | Strike the Imperfection or Look Harder | Each point of Clarity makes your Strikes crit 1 lower: on 19+ at 1, 18+ at 2 and 17+ at 3. |
+| III | **Every Weakness** | Upgrade of *First Purity* | Strike the Imperfection or Look Harder | Each point of Clarity makes your Strikes crit 1 lower: on 19+ at 1, 18+ at 2, 17+ at 3, and so on. |
 | III | **Flaws in Everything** | Upgrade of *See the Flaw* | See the Flaw | See the Flaw works once on each foe, not once a fight. |
-| III | **Self-Loathing Clarity** | Upgrade of *First Purity* | Look Harder + Unclouded | When the eye hurts you, the next Strike you hit with deals that much extra damage. Only the last hurt counts. |
+| III | **Self-Loathing Clarity** | Upgrade of *First Purity* | Look Harder + Unclouded | When the eye hurts you, the next Strike you hit with deals twice that much extra damage. Only the last hurt counts. |
 | III | **See the Death Coming** | Passive | See the Flaw | +1 Defense against foes you've used See the Flaw on. |
 | IV | **Twenty Five Cuts** | Active · Strike | Every Weakness or Flaws in Everything or Self-Loathing Clarity | A Strike that ignores Armor and Guard against an Exposed foe and leaves it Vulnerable. |
-| IV | **The Perfect Cut** | Upgrade of *Twenty Five Cuts* | Twenty Five Cuts | Once a fight, while your Clarity is 3, Twenty Five Cuts can't miss, and it needs no Exposed foe. |
+| IV | **The Perfect Cut** | Upgrade of *Twenty Five Cuts* | Twenty Five Cuts | Once a fight, while your Clarity is 3 or more, Twenty Five Cuts can't miss, and it needs no Exposed foe. |
 
-**Branch: Purity of Mind** (a will nothing can bend). Keystone **Refuse** adds to the Form: the eye takes 1 less HP from you each time.
+**Branch: Purity of Mind** (what can't bend you). Keystone **Refuse** adds to the Form: add your Clarity to your total in clashes of will.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Unclouded** | Passive | Form | You can't be Dazed or charmed unless you choose. |
-| I | **Empty Bowl** | Passive | Form | Once a fight, ignore a curse on one roll. |
-| II | **No Illusion** | Passive | Unclouded | You see through illusions and concealment, and you know a disguised creature's true face. |
-| II | **Unbent** | Upgrade of *Unclouded* | Unclouded | You also can't be Pacified, and you're immune to Hatred. |
-| II | **Mind Like a Closed Gate** | Passive | Unclouded or Empty Bowl | Places, hazards and auras can't warp or taint you or what you carry (a broken world's rot, a hell's pull on the mind). Powers aimed straight at you still work, and it doesn't undo a change you already have. |
-| II | **Silent Rebuke** | Gambit (2 Flame) | Unclouded or Empty Bowl | One look of pure contempt for the impure: the target is Pacified. |
+| I | **They See It Too** | Passive | Form | When a foe's attack makes the eye hurt you, that foe loses the same HP. Armor doesn't count. |
+| I | **Empty Bowl** | Active · Free | Form | Once a fight, ignore a curse on one roll. |
+| II | **Mind Like a Closed Gate** | Passive | Unclouded or Empty Bowl | You can't be Pacified, and you're immune to Hatred. You see through illusions, disguises and concealment. |
+| II | **Silent Rebuke** | Gambit (2 Flame) | Unclouded or Empty Bowl | Only while your Clarity is 2 or more. One look of pure contempt for the impure: the target is Pacified. |
 | III | **Make Them Look** | Upgrade of *Silent Rebuke* | Silent Rebuke | They see what you see: the target also takes damage equal to twice your Clarity, and Armor doesn't count. |
-| III | **I Already Knew** | Upgrade of *First Purity* | No Illusion or Silent Rebuke | Once a fight, when the eye would hurt you, it doesn't. |
-| III | **Perfect Will** | Passive | No Illusion or Unbent | +2 to clashes of will. |
-| III | **Clear as Stone** | Passive | No Illusion + Clear Stone ([Diamond Soul](#diamond-soul)) | When you win a clash of wills, gain 2 Halo. |
-| III | **Word Without Lies** | Active · Action | No Illusion or Unbent | Speak one plain truth: every illusion and charm within Short ends, and every Concealed foe there is no longer Concealed. |
-| IV | **Refuse** | Interrupt | I Already Knew or Perfect Will or Clear as Stone | Once a fight, ignore the effect of the Art on you. |
-| IV | **Bent to My Shape** | Passive | Refuse | A power that would change your body or mind for good (a curse, a transformation, a rewritten memory) only makes a small change that fits who you are. You and the GM choose it. It can't touch what you gave up yourself. |
+| III | **Broken Mirror** | Upgrade of *They See It Too* | They See It Too | When you miss a foe and the eye hurts you for it, that foe loses the same HP too. |
+| III | **Clear as Stone** | Passive | Mind Like a Closed Gate + Clear Stone ([Diamond Soul](#diamond-soul)) | When you win a clash of wills, gain 2 Halo. |
+| III | **Word Without Lies** | Active · Action | Mind Like a Closed Gate | Speak one plain truth: every illusion and charm within Short ends, and every Concealed foe there is no longer Concealed. |
+| IV | **Refuse** | Interrupt | Make Them Look or Broken Mirror or Clear as Stone | Once a fight, ignore the effect of the Art on you. |
+| IV | **Bent to My Shape** | Passive | Refuse | A power that would change your body or mind for good (a curse, a transformation, a rewritten memory) only makes a small change that fits who you are. You and the GM choose it. It can't touch what you gave up yourself. Places, hazards and auras can't warp or taint you or what you carry (a broken world's rot, a hell's pull on the mind). |
 
-**Branch: Purity of Water** (quieting the eye, and looking after others). Keystone **The Font Within** adds to the Form: you can always choose Clarity 0, and when you do, regain vigor equal to half your Tier (rounded up).
+**Branch: Purity of Water** (how you live with the eye). Keystone **The Font Within** adds to the Form: you can always choose Clarity 0, and when you do, regain vigor equal to half your Tier (rounded up).
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Still Water** | Passive | Form | Once a fight, when you spend a turn without attacking, gain 2 Flame. |
+| I | **Still Water** | Passive | Form | When you spend a turn without attacking, you get a clear moment. |
 | I | **Look Away** | Upgrade of *First Purity* | Form | Once a fight, when the eye would hurt you, shut it: you lose no HP, and your Clarity is 0 until your next turn. |
 | I | **Twenty-Five Breaths** | Passive | Form | You start each fight with 2 Halo. |
-| II | **Three Nights of Typhoon** | Passive | Still Water | Each round you don't move, +1 Armor (max +1), lost when you move. |
-| II | **Guardian of the Font** | Passive | Still Water or Look Away | Allies at Close to you can't be Poisoned or Weakened. |
+| II | **Three Nights of Typhoon** | Passive | Still Water | If you didn't move on your last turn, +1 Armor while you're unmarked. |
 | II | **Deeper Water** | Upgrade of *Still Water* | Still Water | Still Water also clears one status from you. |
-| II | **Font and Palm** | Passive | Still Water + Wisdom ([Empty Palms](#empty-palms)) | When Still Water gives you Flame, also gain 1 Halo. |
-| II | **Share the Font** | Active · Action | Still Water or Twenty-Five Breaths | Once a fight, clear one status from yourself or an ally at Close, who also regains HP equal to your Tier. |
+| II | **Font and Palm** | Passive | Still Water + Wisdom ([Empty Palms](#empty-palms)) | Once a fight, when Still Water gives you a clear moment, gain 2 Halo. |
+| II | **Share the Font** | Active · Action | Still Water or Twenty-Five Breaths | Once a fight, clear one status from an ally at Close, who also regains HP equal to twice your Tier. You lose HP equal to your Tier. |
 | III | **Breath Between Purities** | Passive | Three Nights of Typhoon or Deeper Water | Once a round, when a foe misses you, clear one status from yourself. |
-| III | **Water Finds the Flaw** | Passive | Guardian of the Font + See the Flaw | See the Flaw also tells your allies at Close; their first attack against that foe gets +1 boon. |
-| III | **Unmoved Monk** | Upgrade of *Three Nights of Typhoon* | Three Nights of Typhoon | The Armor stays until you're pushed, not until you move. |
-| IV | **The Font Within** | Interrupt | Breath Between Purities or Water Finds the Flaw or Unmoved Monk | Once a fight, when you'd be bloodied, regain HP equal to your Tier instead. |
-| IV | **Ovis's Clear Spring** | Upgrade of *The Font Within* | The Font Within | The Font Within also restores your Flame to its starting amount. |
+| III | **Unmoved Monk** | Upgrade of *Three Nights of Typhoon* | Three Nights of Typhoon | Three Nights of Typhoon works even if you moved. A push still ends its Armor until your next turn. |
+| III | **I Already Knew** | Upgrade of *First Purity* | Look Away or Share the Font | Once a round, when the eye would hurt you, put the pain off until the end of your next turn. If you hit with a Strike before then, you lose only half as much (rounded down). You can't put off another pain while one is waiting. |
+| IV | **The Font Within** | Interrupt | Breath Between Purities or Unmoved Monk or I Already Knew | Once a fight, when you'd be bloodied, regain HP equal to your Tier instead. |
+| IV | **Ovis's Clear Spring** | Upgrade of *The Font Within* | The Font Within | Once The Font Within has healed you, you can choose a Clarity of 4 for the rest of the fight. |
 
 **Capstone (Tier V, three keystones):** **Yebn Bal Pura's Last Purity** · Free: once a story, for the rest of the fight, your Clarity is 5, the eye can't hurt you, and you're immune to every status, because there's nothing left in you to find. Learning it costs you a piece of your body.
 
 ??? note "Design note"
 
-    The lore says the book frees its readers from poison, disease and age, turns blades on their skin, and makes them so aware of their own imperfections that it destroys them. Its author, Yebn Bal Pura, cut away much of his own body and starved. The lore also says that a reader can learn where anyone is most vulnerable. The tree used to list the immunities and leave the madness to a Flaw on the sheet. Now both halves are one thing: the eye, and how clearly you dare to look each turn. Clarity, the list of things you give up and the piece of your body are this game's own reading. In the [mock fights](playtest.md#the-eye-that-cant-close), choosing each turn beats staring as hard as you can.
+    The lore says the book frees its readers from poison, disease and age, turns blades on their skin, and makes them so aware of their own imperfections that it destroys them. Its author, Yebn Bal Pura, cut away much of his own body and starved. The lore also says that a reader can learn where anyone is most vulnerable. The tree used to list the immunities and leave the madness to a Flaw on the sheet. Now both halves are one thing: the eye, and how clearly you dare to look each turn. Clarity, the list of things you give up and the piece of your body are this game's own reading. In the [mock fights](playtest.md#the-eye-that-cant-close), choosing each turn beats staring as hard as you can. The tree was [tidied up](playtest.md#twenty-five-purities-tidied-up) later that month: you can put the pain off or turn it on a foe, but no node switches the eye off for free.
 
 ## The Shadow Arts
 
@@ -1962,7 +1961,7 @@ You and your mount are one fighter with two bodies. The further you ride before 
 { #the-mount }
 
 - **The bond.** You have one bonded mount at a time. Bonding a new one takes a long rest. It has HP equal to 4 + your Tier × 2, as any mount does.
-- **Its nature.** Choose one when you bond. A **machine** has +1 Armor and extra HP equal to your Tier. A **beast** fights by itself: if none of your attacks hit this turn, at the end of it the beast deals 1 damage (2 from Tier IV) to a foe at Close, less Armor. A **shade** rides through walls and ignores Difficult ground, and you can [Hide](combat.md#holding-back) anywhere while you ride it.
+- **Its nature.** Choose one when you bond. A **machine** has +1 Armor and extra HP equal to your Tier. A **beast** fights by itself: if you made a Strike or gambit this turn and it missed, at the end of the turn the beast deals 1 damage (2 from Tier IV) to a foe at Close, less Armor. A **shade** rides through walls and ignores Difficult ground, and you can [Hide](combat.md#holding-back) anywhere while you ride it.
 - **Speed.** Riding out and back counts. Teleporting, being pushed and moving on someone else's turn don't. Your Speed drops to 0 when a turn ends in which you didn't ride, and when you're no longer mounted.
 - **Wrecked.** At 0 HP a bonded mount is wrecked, not dead. It's out of action until you take a long rest.
 - **On foot.** Nothing in this tree works unless you're mounted, except nodes that say **Works on foot**.
@@ -1977,17 +1976,18 @@ You and your mount are one fighter with two bodies. The further you ride before 
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Couched Blow** | Passive | Form | Your Strikes get +1 to hit while you have 2 or more Speed. |
+| I | **Couched Blow** | Passive | Form | Your Strikes get +1 to hit for each Speed you have. |
 | I | **Ride Through** | Passive | Form | Your free move ignores Withdraw. |
 | I | **Kick Up Dust** | Passive | Form | A Rush doesn't leave you Overextended. |
-| II | **Ram** | Gambit (2 Flame) | Couched Blow or Ride Through | Your mount hits the target: push it one band and deal 1 damage for each Speed you have. Your Speed drops to 0. |
+| II | **Ram** | Gambit (2 Flame) | Couched Blow or Ride Through | Your mount hits the target: push it one band. If a wall or another creature stops it, it crashes: it and one creature it hits each take damage equal to your Tier + your Speed, less Armor. Your Speed drops to 0. |
 | II | **Full Tilt** | Passive | Couched Blow | When you spend an action to Sprint, gain 1 more Speed. |
 | II | **No Brakes** | Upgrade of *Two Bodies, One Road* | Couched Blow or Kick Up Dust | When your Strike misses, you keep your Speed. |
 | II | **Shot from the Saddle** | Passive | Couched Blow + Quick Shot ([Shivering Arrow](#shivering-arrow)) | Your ranged attacks get +1 to hit on a turn you've ridden two or more bands. |
 | III | **Ride Them Under** | Active · Strike | Ram | Strike in a Sweep. Each foe you hit takes half damage and is Prone. |
-| III | **Off Their Feet** | Upgrade of *Ram* | Ram | Ram also leaves the target Prone. |
+| III | **Into Each Other** | Upgrade of *Ram* | Ram | Ram also pushes a second foe at Close to you, and that one can crash too. |
 | III | **Wheel Around** | Passive | Full Tilt or No Brakes | After your Strike, you can ride one band, ignoring Withdraw. It gives you 1 Speed. |
-| III | **Lance Through Plate** | Passive | Full Tilt | Your Strikes ignore 1 Armor while you have 2 or more Speed. |
+| III | **Lance Through Plate** | Passive | Full Tilt | Your Strikes ignore 1 Armor for each Speed you have. |
+| III | **Hooves, Wheels and Smoke** | Passive | Full Tilt or No Brakes | When you Strike with 2 or more Speed, your mount joins in. **Machine:** if you hit, it ploughs into another foe at Close for 2 damage + your Speed, less Armor. **Beast:** your Strike deals 1 more damage, or 2 from Tier IV. **Shade:** the target can't clash or use an interrupt against the Strike. |
 | IV | **Run Them Down** | Active · Strike | Ride Them Under or Wheel Around or Lance Through Plate | Once a fight, a Strike in a Wave out to Medium. |
 | IV | **Nothing Left Standing** | Upgrade of *Run Them Down* | Run Them Down | Run Them Down also pushes each foe it hits one band. |
 
@@ -2003,9 +2003,9 @@ You and your mount are one fighter with two bodies. The further you ride before 
 | II | **Roll with the Wreck** | Passive | Between You and the Blade or It Knows Your Whistle | Works on foot. When you're thrown or your mount goes down, you take no damage and you aren't Prone. |
 | II | **Horse Doctor** | Upgrade of *Patch It Up* | Patch It Up + Set the Bone ([Medicine Palm](#medicine-palm)) | Patch It Up also gives you vigor equal to your Tier. |
 | III | **Cover Them Too** | Upgrade of *Between You and the Blade* | Between You and the Blade + Room for One More | You can also use Between You and the Blade when a Strike hits an ally at Close to you. |
-| III | **Get Up, Old Friend** | Active · Action (3 Flame) | Patch It Up or Roll with the Wreck | Works on foot. Once a fight, your wrecked mount gets up with half its HP and you're mounted. |
-| III | **Stubborn Thing** | Passive | Patch It Up or Shared Pulse | Once a fight, when your mount would be wrecked, it stays up at 1 HP. |
-| IV | **Nothing Kills It** | Passive | Cover Them Too or Get Up, Old Friend or Stubborn Thing | Once a fight, when a hit would defeat you and your mount has more than half its HP, you can spend all your Flame, at least 3. Your mount is wrecked instead and you're Prone at 1 HP. |
+| III | **Not Without a Fight** | Passive | Patch It Up or Roll with the Wreck | Once a fight, when a foe's attack wrecks your mount, that foe takes damage equal to your Tier × 2, less Armor. |
+| III | **It Has a Temper** | Upgrade of *Between You and the Blade* | Between You and the Blade | Your mount answers the blow in its own way. **Machine:** it takes 4 of the damage instead of 2. **Beast:** if the attacker is at Close, it takes damage equal to half your Tier (rounded up) + 1, less Armor. **Shade:** the blow goes through it, so your mount loses no HP. |
+| IV | **Nothing Kills It** | Passive | Cover Them Too or Not Without a Fight or It Has a Temper | Once a fight, when a hit would defeat you and your mount has more than half its HP, you can spend all your Flame, at least 3. Your mount is wrecked instead and you're Prone at 1 HP. |
 | IV | **Carry Me Home** | Upgrade of *Nothing Kills It* | Nothing Kills It | When you use Nothing Kills It, you aren't Prone and you land up to two bands away. |
 
 **Branch: The Endless Road** (allies, walls and worlds). Keystone **Off the Edge of the Map** adds to the Form: you start each fight with 3 Speed.
@@ -2014,23 +2014,23 @@ You and your mount are one fighter with two bodies. The further you ride before 
 | --- | --- | --- | --- | --- |
 | I | **Room for One More** | Passive | Form | When you ride on your turn, one ally at Close can come with you. |
 | I | **Any Road Will Do** | Passive | Form | Difficult ground doesn't slow you. You can ride over water, ice and rubble. |
-| I | **No Fare, No Toll** | Passive | Form | Travel costs you and your companions nothing, and you arrive in half the time. |
+| I | **No Fare, No Toll** | Passive | Form | Travel costs you and your companions nothing, and you arrive in half the time. Once a story, ride through a sealed gate, a locked border or a closed King's Road with your companions, as if it were open. |
 | II | **Up the Wall** | Passive | Any Road Will Do | You can ride up walls and across ceilings. Once a fight, one of your Strikes gets the boon for high ground. |
-| II | **Slipstream** | Passive | Room for One More | Allies on foot at Close to you get +1 Defense. |
-| II | **Snatch Them Up** | Active · Action | Room for One More | An ally within Short comes to Close to you and clears one status. |
+| II | **Slipstream** | Passive | Room for One More | On a turn you've ridden two or more bands, you and allies on foot at Close to you get +1 Defense until your next turn. |
+| II | **Snatch Them Up** | Active · Action | Room for One More | Ride one band, ignoring Withdraw, and carry somebody at Close to you along. An ally also clears one status. A foe has to be hit first, with a roll against its Defense: it takes damage equal to your Tier, less Armor, and is dragged with you. On a miss, you ride on without it. |
 | II | **Pilgrim's Shortcut** | Passive | No Fare, No Toll + Useful News ([Pilgrim Fist](#pilgrim-fist)) | Once a session, ask the GM for a road nobody else knows to a place you've heard of. There is one. |
 | III | **Too Fast to Hit** | Passive | Up the Wall or Slipstream | Your +1 Defense in the saddle counts against every attack, not only foes on foot at Close. |
 | III | **Swing from the Saddle** | Active · Action (2 Flame) | Slipstream or Snatch Them Up | An ally at Close can Strike now, with +1 damage for each Speed you have. Your Speed drops to 0. |
 | III | **Crack in the World** | Active · Move | Up the Wall + Space ([Words of the Art](art.md#space)) | Once a fight, teleport within Long. Room for One More works with it. |
-| III | **Every Gate Is Open** | Passive | No Fare, No Toll or Any Road Will Do | Once a story, ride through a sealed gate, a locked border or a closed King's Road with your companions, as if it were open. |
-| IV | **Off the Edge of the Map** | Passive | Too Fast to Hit or Swing from the Saddle or Crack in the World or Every Gate Is Open | Foes can't use interrupts against you on a turn you've ridden two or more bands. |
+| III | **Its Own Kind of Road** | Passive | Any Road Will Do | Once a fight, your free Sprint in the saddle does more. **Machine:** it covers three bands. **Beast:** it ends in a leap, and one foe at Close where you land is Prone. **Shade:** you're Concealed when it ends. |
+| IV | **Off the Edge of the Map** | Passive | Too Fast to Hit or Swing from the Saddle or Crack in the World or Its Own Kind of Road | Foes can't use interrupts against you on a turn you've ridden two or more bands. |
 | IV | **No Horizon** | Upgrade of *Off the Edge of the Map* | Off the Edge of the Map | Your free move can cover two bands. |
 
 **Capstone (Tier V, two keystones):** **Into the Void** · Move: once a fight, ride out of the world into the Void between worlds. You're gone until the start of your next turn, and nothing can touch you. You come back at any band, with as much Speed as you can hold, and your next Strike ignores Guard. Outside a fight, once a story, ride with your companions to any world on the Wheel.
 
 ??? note "Design note"
 
-    The lore gives this style one line, so the tree is mostly invented. All it supplies is the picture of a rider with one of many kinds of mount. Speed is the style's own rule, and being thrown is its weakness: a foe who Unhorses you takes away the whole tree until you're back in the saddle. For what a master might look like, think of Juggernaut Star's bio-organic motorcycle or the Thorn Knights' steeds of glass and fire. That link is this game's, not the lore's.
+    The lore gives this style one line, so the tree is mostly invented. A few nodes do something different for a machine, a beast and a shade, because Ethan wanted what you ride to matter after you've chosen it. All it supplies is the picture of a rider with one of many kinds of mount. Speed is the style's own rule, and being thrown is its weakness: a foe who Unhorses you takes away the whole tree until you're back in the saddle. For what a master might look like, think of Juggernaut Star's bio-organic motorcycle or the Thorn Knights' steeds of glass and fire. That link is this game's, not the lore's.
 
 ## Invincible Heavy Crashing Wave
 

@@ -492,7 +492,7 @@ Four of the build together:
 
 ## The rider and the mount
 
-[Rider of the Endless Path](styles.md#rider-of-the-endless-path) is new, and so are the [rules for mounts](combat.md#mounts). The script plays three characters: the *lancer*, who rides a beast and hits hard, the *keeper*, whose machine takes blows for them, and the *courier*, who rides a shade and helps the others. 2,000 fights a cell.
+[Rider of the Endless Path](styles.md#rider-of-the-endless-path) is new, and so are the [rules for mounts](combat.md#mounts). These numbers are from before the tree was [tidied up](#rider-of-the-endless-path-tidied-up). The script plays three characters: the *lancer*, who rides a beast and hits hard, the *keeper*, whose machine takes blows for them, and the *courier*, who rides a shade and helps the others. 2,000 fights a cell.
 
 One of the build in a bare party, which is closer to a real one:
 
@@ -1066,8 +1066,9 @@ Twenty Five Purities Path was rebuilt in December 2026. At the start of each tur
 - **At Tier V, staring is nearly safe.** You have the HP to pay for a miss, and *The Perfect Cut* wants you at 3. If that's too easy at your table, let every wound stir the eye, not just the first each round.
 - **First things to change.** If the style is too strong, make *Every Weakness* crit on 19+ whatever your Clarity. If it seems weak, let the eye start hurting only from Clarity 2.
 - **What the script leaves out.** Everything you give up for a keystone, the piece of your body, the capstone, *Look Harder*, and most statuses. So a master's real number is a little lower than the table's, and *Purity of Blood* and *Unbent* are worth more than it shows.
+- **The tree has changed since.** These numbers are from before it was [tidied up](#twenty-five-purities-tidied-up).
 
-`python3 tools/combat-sim/builds.py eyes` prints the table.
+`python3 tools/combat-sim/builds.py eyes` prints the table, for the tree as it is now.
 
 ## Pride
 
@@ -3864,6 +3865,74 @@ The same fighter alone, on the Lone Hero rules, against an elite, two standard f
 - **What the script leaves out.** Where people stand, pushes and throws, *Pounce*, *Shrug Off the Spears*, *Eat Like a Beast*, *Breathe First*, *Second Skin*, *Half-Changed*, *On My Terms*, *The Beast Learns*, *Fever* and *Turn on Them*.
 
 `python3 tools/combat-sim/howl.py` explains how to run it. It lets anyone Declare, so don't compare it with the older style tables.
+
+## Rider of the Endless Path, tidied up
+
+[Rider of the Endless Path](styles.md#rider-of-the-endless-path) got one idea to follow: *one fighter with two bodies, and the road is your run-up*. Twelve things changed. The Form, Speed, the bond and the capstone didn't.
+
+How many fights in 100 the party wins with one Rider and three fighters of other styles. Before / after, 12,000 fights a cell, three kinds of fight averaged. The Charge rides a beast here, The Bond a machine and The Endless Road a shade. Differences of 1 point are mostly luck.
+
+| Tier | The Charge | The Bond | The Endless Road | No style | Sword Law |
+| --- | --- | --- | --- | --- | --- |
+| I | 56 / 63 | 60 / 59 | 56 / 57 | 51 | 65 |
+| II | 64 / 69 | 67 / 67 | 67 / 69 | 59 | 72 |
+| III | 62 / 68 | 62 / 65 | 63 / 66 | 55 | 72 |
+| IV | 62 / 70 | 64 / 66 | 68 / 70 | 56 | 71 |
+| V | 82 / 87 | 83 / 86 | 88 / 90 | 78 | 91 |
+
+One Rider alone, 12,000 fights a cell, four kinds of fight averaged:
+
+| Tier | The Charge | The Bond | The Endless Road | No style | Sword Law |
+| --- | --- | --- | --- | --- | --- |
+| I | 62 / 72 | 69 / 69 | 61 / 61 | 50 | 77 |
+| II | 62 / 73 | 67 / 67 | 62 / 67 | 48 | 74 |
+| III | 51 / 65 | 50 / 58 | 45 / 53 | 34 | 66 |
+| IV | 38 / 62 | 41 / 49 | 46 / 46 | 26 | 53 |
+| V | 27 / 53 | 30 / 44 | 43 / 54 | 16 | 61 |
+
+- **The Charge was the weakest branch in long fights.** *Couched Blow* now counts every Speed, and the mount joins in with *Hooves, Wheels and Smoke*. Those two make most of the difference.
+- **What you ride matters.** Three nodes do something different for a machine, a beast and a shade. In the new tree the kinds stay close in a party: 66, 68 and 64 wins in 100 at Tier III, and 88, 88 and 87 at Tier V. The beast leads a little alone.
+- **The beast's bite works again.** It counted every attack, and since a Press always hits, it almost never bit. It now looks at your Strike or gambit.
+- **Two rescues for the mount are gone.** *Get Up, Old Friend* and *Stubborn Thing* measured the same as nothing.
+- ***Ram* and *Lance Through Plate* measure about zero.** They're there for the foe by a wall and the foe in heavy armour.
+- **Not played by the script:** distances, walls, Prone, attacks on the mount, *Shot from the Saddle*, *Crack in the World* and the capstone. It assumes that a rammed foe crashes 7 times in 10.
+
+`python3 tools/combat-sim/rider.py` runs the first table, and `rider.py 3000 alone` the second. `builds.py riders`, further up this page, still plays the tree as it was before.
+
+## Twenty Five Purities, tidied up
+
+[Twenty Five Purities Path](styles.md#twenty-five-purities-path) kept [the eye that can't close](#the-eye-that-cant-close), what each keystone costs you and its capstone. The nodes around them now follow one idea: you can see the flaw in anyone, and you can't stop seeing your own. Most nodes change your Clarity or what it does. Small gains of Flame became *a clear moment*, and the extra Armor lasts only while you're *unmarked*. Six immunities in Purity of Mind became three, *They See It Too* and *Broken Mirror* turn the eye on your foe, and only *Look Away* and *I Already Knew* handle the pain.
+
+**Method.** One reader, each branch played to its keystone before anything else is bought. Fights won in 100, before / after, 3,000 fights a cell, three kinds of fight averaged. Differences of 1 or 2 points are mostly luck.
+
+**In a party,** with three fighters of other styles:
+
+| Tier | No style | Flesh | Sight | Mind | Water |
+| --- | --- | --- | --- | --- | --- |
+| I | 51 | 54 / 56 | 59 / 59 | 54 / 58 | 58 / 57 |
+| II | 60 | 72 / 72 | 67 / 67 | 61 / 65 | 67 / 68 |
+| III | 56 | 74 / 74 | 67 / 68 | 61 / 64 | 62 / 64 |
+| IV | 56 | 84 / 81 | 70 / 70 | 62 / 64 | 70 / 69 |
+| V | 78 | 93 / 91 | 88 / 88 | 84 / 84 | 87 / 87 |
+
+**Alone,** as a Lone Hero:
+
+| Tier | No style | Flesh | Sight | Mind | Water |
+| --- | --- | --- | --- | --- | --- |
+| I | 64 | 64 / 64 | 69 / 70 | 62 / 76 | 69 / 68 |
+| II | 62 | 75 / 75 | 69 / 68 | 61 / 71 | 73 / 73 |
+| III | 58 | 82 / 82 | 77 / 80 | 63 / 74 | 68 / 70 |
+| IV | 56 | 93 / 88 | 85 / 87 | 66 / 74 | 76 / 76 |
+| V | 53 | 94 / 90 | 91 / 92 | 75 / 83 | 86 / 85 |
+
+- **It's about as strong as it was in a party.** Mind, the weakest branch, gained 2 to 4 points up to Tier IV.
+- **Mind can fight alone now.** *They See It Too* does most of that. For a reader of Flesh or Sight on their own it adds 14 or 15 points at Tier I and 2 to 5 at Tiers IV and V, so it's a strong pick for anyone who came alone. In a party it adds 0 to 5.
+- ***Pure Vessel* costs 3 Flame.** Cancelling a hit for nothing was most of Flesh's jump at Tier IV.
+- **Looking hard is still a choice.** At Tier I, alone, it wins no more fights than not looking.
+- **First things to change.** If *They See It Too* is too strong alone, let it work only at Clarity 2 or more. If Mind feels weak in a party, that's the first node to look at too.
+- **Not played by the script:** what the keystones cost you, the capstone, moving and pushing, most statuses, and nodes that help allies. Mind and Water are worth more than the tables show, because their immunities and status clearing never come up. *Strike the Imperfection* and *Silent Rebuke* barely register.
+
+`python3 tools/combat-sim/purities.py 3000` runs both tables. Anyone can Declare in it, so don't compare it with the older style tables.
 
 ## Pilgrim Fist, tidied up
 

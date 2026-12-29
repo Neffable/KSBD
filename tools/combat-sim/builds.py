@@ -117,8 +117,8 @@ def starving(T):
 
 
 # Twenty Five Purities, by Flesh and Sight: see clarity() and gaze() for the keys.
-EYE = lambda T: dict(dmg=2, floor=int(T >= 5), numb=(T + 1) // 2 if T >= 2 else 0, unmarked=True,
-                     crit=T >= 3, clean=T >= 3, pen=T >= 5, perfect=T >= 5, loathe=T >= 5)
+EYE = lambda T: dict(dmg=2, floor=int(T >= 5), nomark=(T + 1) // 2 if T >= 2 else 0, unmarked='clear',
+                     crit=T >= 3, clean=T >= 3, pen=T >= 5, perfect=T >= 5, loathe=2 * (T >= 5), shield=2 * (T >= 5))
 
 
 LESS_FLAME = [True]  # upgrades give other bonuses, not Flame (December 2026); False: before
@@ -462,20 +462,21 @@ BUILDS = {
     'Shivering Arrow, hasty': lambda T: judging(T, wait=1),
     'Shivering Arrow, patient': lambda T: judging(T, wait=9),
     # Rebuilt in December 2026, "the eye that can't close": Clarity, 0 to 3, chosen every turn. See
-    # clarity() and gaze(). The old tree is in BEFORE.
+    # clarity() and gaze(). The old tree is in BEFORE. Tidied up on 29 December 2026: purities.py has every
+    # branch, before and after.
     # III: Skin Turns Blades, Nothing Got In, See the Flaw, Look Harder (left out), Skin Turns Fists,
     #      Blood Stays In, Kettle Body, Every Weakness, Not a Mark on You.
     # V adds Unclouded, Through the Typhoon, Self-Loathing Clarity, Starve Untroubled, Pure Vessel (keystone,
-    #      +1 Armor), Twenty Five Cuts (keystone, its Form bonus), The Perfect Cut.
+    #      +2 Armor while unmarked), Twenty Five Cuts (keystone, its Form bonus), The Perfect Cut.
     'Twenty Five Purities': lambda T: dict(
-        eye=EYE(T), armor=1 + (T >= 5), skin=0.9 if T >= 2 else 0.5, skin_off=1 + (T >= 2), skin_guard=1, first_boon=1,
-        **(dict(kettle='one') if T >= 3 else {}), **(dict(cancel=1) if T >= 5 else {})),
-    # The one who quiets it, by Mind and Water. III: Still Water, Look Away, See the Flaw, Unclouded, Three
-    #      Nights of Typhoon, Deeper Water, Silent Rebuke, I Already Knew, Unmoved Monk.
+        eye=EYE(T), armor=1, skin=0.9 if T >= 2 else 0.5, skin_off=1 + (T >= 2), skin_guard=1, first_boon=1,
+        **(dict(kettle='one') if T >= 3 else {}), **(dict(cancel=1, cancel_cost=3) if T >= 5 else {})),
+    # The one who lives with it, by Water. III: Still Water, Look Away, See the Flaw, Three
+    #      Nights of Typhoon, Deeper Water, I Already Knew, Unmoved Monk.
     # V adds Skin Turns Blades, Breath Between Purities, Refuse (keystone), The Font Within (keystone), Ovis's Clear Spring.
     'Twenty Five Purities, calm': lambda T: dict(
-        eye=dict(dmg=2, floor=0, away=True, flame=T >= 3, less=int(T >= 5), font=T >= 5), armor=1, first_boon=1, still_water=2,
-        **(dict(nights=1) if T >= 2 else {}), **(dict(font=1, regen=1, skin=0.5, skin_off=1, skin_guard=1) if T >= 5 else {})),
+        eye=dict(dmg=2, floor=0, away=True, later=T >= 3, clash=T >= 5, font=T >= 5, spring=T >= 5, shield=int(T >= 2)), armor=1, first_boon=1, still_water='clear',
+        **(dict(font=1, regen=1, skin=0.5, skin_off=1, skin_guard=1) if T >= 5 else {})),
     # Harden your own body, throw that hardness at sorcery and at blows, and lend it. Half of it is for
     # you (reworked 29 December 2026). See thrown() below for the keys of `gem`. diamond_soul.py has every branch, before and after.
     # The Thrown Hardness branch. III: Thrown Skin, Glittering Guard, Turn the Word, Gem Weight, Hardness, Facets.
@@ -749,7 +750,7 @@ def pc(path, T, cfg, mods):
     c.prey, c.breath = None, 0               # Fierce Horse Soul: the Quarry, and the breath stored for it
     c.miles = (m.get('road') or {}).get('start', 0)  # Road Songs
     c.walked, c.kinds, c.hymn = False, set(), (0, 0)
-    c.look = c.stung = c.sore = 0            # Twenty Five Purities: Clarity, the round a wound last stirred the eye, and what it owes
+    c.look = c.stung = c.sore = c.clear = c.later = c.lit = 0  # Twenty Five Purities: Clarity, the round a wound last stirred the eye, and what it owes
     c.contempt, c.silk = 0, 0                # Leisure Kicks: Contempt, and hits Fine Silk still takes
     if m.get('pride'):
         c.silk = int(m['pride']['fine'])
@@ -772,6 +773,10 @@ def pc(path, T, cfg, mods):
     if c.stone:
         c.Armor = min(sim.ARMOR_CAP, c.Armor + 3 + (m.get('gem') or {}).get('more', 0))
     c.cancels = m.get('cancel', 0)
+    c.F_start = c.F
+    if m.get('eye') and m['eye'].get('shield'):
+        c.lit = m['eye']['shield']  # Armor while unmarked
+        c.Armor += c.lit
     c.points = m.get('turn_point', 0)
     c.taught = set()  # A Short Lecture: the foes it has been used on
     c.shown_by = set()  # Pankrash: foes who have to show their wager first
@@ -800,9 +805,13 @@ def clash(a, t, m):
     the Strike, or one more to win and hit back. True if the Strike is cancelled."""
     if getattr(t, 'mocked', (None, 0))[0] is a and t.mocked[1] >= ROUND[0] - 1:
         return False  # Laugh at Them: too busy being laughed at
+    rd = a.m.get('ride') if a.side == 'pc' and riding(a) else None
+    if rd and (rd.get('edge') or rd.get('hooves') and rd['nature'] == 'shade' and a.speed >= 2):
+        return False  # Off the Edge of the Map; Hooves, Wheels and Smoke
     if t.mob is not None or a.mob is not None or m.get('imperceptible') or m.get('unseen') and (random.random() > PALM_NEAR if m['unseen'] == 'far' else not a.first_done) or clan_of(a).get('own') == 'Centipede' or clan_of(a).get('name') == 'Panther' and clan_of(a)['step'] >= 3 and a.sly or getattr(t, 'intr_round', 0) == ROUND[0]:
         return False
-    bid = max(1, a.F + a.T - t.T)
+    minds = lambda u: u.look if u.side == 'pc' and (u.m.get('eye') or {}).get('clash') else 0  # Refuse, the keystone
+    bid = max(1, a.F + a.T - t.T + minds(a) - minds(t))
     if t.F < bid:
         return False
     d = a.F + a.Edge - getattr(t, 'Armor', 0)  # what it looks like it will do
@@ -825,6 +834,8 @@ def clash(a, t, m):
         take(t, max(0, a.T - getattr(t, 'Armor', 0)))  # Weight of the Blade: you can stop a sword, not its weight
     win = t.F > bid
     t.F -= bid + win
+    if win and t.side == 'pc' and (t.m.get('eye') or {}).get('mirror'):
+        take(a, 2 * t.look)  # Broken Mirror
     if win:
         if a.side == 'pc':
             break_focus(a)
@@ -1172,7 +1183,8 @@ def wards(t, d, src):
         t.intr_round = ROUND[0]
         take(src, d)
         return 0
-    if t.cancels and (d >= 8 or d >= left):
+    if t.cancels and (d >= 8 or d >= left) and t.F >= m.get('cancel_cost', 0):
+        t.F -= m.get('cancel_cost', 0)
         t.cancels -= 1  # Pure Vessel, Unbreakable
         if (m.get('gem') or {}).get('through'):
             take(src, t.T)  # Stone All Through
@@ -1194,10 +1206,13 @@ def wards(t, d, src):
 
 
 # Twenty Five Purities Path: the eye that can't close (styles.md). `eye` holds: floor (the lowest
-# Clarity you can choose), numb (the most HP a wound can take without stirring
-# the eye), less (Refuse), loathe (Self-Loathing Clarity), away (Look Away), flame (I Already Knew),
+# Clarity you can choose), nomark (the most HP a wound can take without marking you), loathe
+# (Self-Loathing Clarity, times what it hurt), away (Look Away), later (I Already Knew), shared and both
+# (They See It Too, Broken Mirror), clash (Refuse), shield (Armor while unmarked), spring (Ovis's Clear
+# Spring), seek and need (which gambit, and the Clarity it needs), and from before the tidy-up numb, less and flame,
 # clean (Not a Mark on You), dmg (what a point adds to a Strike), crit (Every Weakness), pen (the Twenty
-# Five Cuts keystone), perfect (The Perfect Cut), font (The Font Within's Form bonus), unmarked (Nothing Got In).
+# Five Cuts keystone), perfect (The Perfect Cut), font (The Font Within's Form bonus), unmarked (Nothing Got In: 'clear' is a clear moment).
+EYEKN = dict(gap=1)
 LOOK = [None]  # always this Clarity, or None to choose each turn
 
 
@@ -1207,10 +1222,13 @@ def clarity(a, tgts):
     if LOOK[0] is not None:
         return max(e['floor'], LOOK[0])
     ready = a.F + 2 >= min(t.guard for t in tgts)
-    return max(e['floor'], 0 if not ready or a.HP <= 3 else 1 if a.HP <= 6 else 3)
+    top = e.get('cap', 3) + bool(e.get('spring') and 'font' in a.used)  # Ovis's Clear Spring
+    if e.get('chicken'):  # with something else to spend Clarity on than Strikes
+        return max(e['floor'], 0 if a.HP <= 3 else 1 if a.HP <= 6 else top)
+    return max(e['floor'], 0 if not ready or a.HP <= 3 else 1 if a.HP <= 6 else top)
 
 
-def gaze(a):
+def gaze(a, src=None):
     """You miss, or a foe draws blood: you see your own failure just as clearly."""
     e = a.m['eye']
     n = max(0, a.look - e.get('less', 0))
@@ -1225,9 +1243,14 @@ def gaze(a):
         if not LESS_FLAME[0]:  # I Already Knew
             a.F = min(10, a.F + n)
         return
+    if src is not None and e.get('shared'):
+        take(src, n)  # They See It Too
+    if e.get('later') and getattr(a, 'put_off', 0) != ROUND[0] and not a.later:
+        a.put_off, a.later = ROUND[0], n  # I Already Knew: it comes at the end of your next turn
+        return
     a.HP -= n
     if e.get('loathe'):
-        a.sore = n
+        a.sore = n * int(e['loathe'])
 
 
 def drifted(t, n=1):
@@ -1646,7 +1669,7 @@ def riding(c):
     return bool(getattr(c, 'mount', None))
 
 
-def mount_hit(t, d):
+def mount_hit(t, d, src=None):
     """The mount takes it. Wrecked at 0, and its rider is thrown."""
     rd = t.m['ride']
     t.mount = max(0, t.mount - max(0, d - t.mount_armor))
@@ -1655,8 +1678,12 @@ def mount_hit(t, d):
         t.mount = 1
     if t.mount == 0:
         t.speed = 0
-        t.st['Prone'] = 9
-        t.HP -= 2
+        if not rd.get('roll'):
+            t.st['Prone'] = 9
+            t.HP -= 2
+        if rd.get('last') and 'last' not in t.used and src is not None:
+            t.used.add('last')  # Not Without a Fight
+            take(src, max(0, 2 * t.T - max(0, getattr(src, 'Armor', 0))))
 
 
 def mounted(t, d, src):
@@ -1666,9 +1693,15 @@ def mounted(t, d, src):
         t.intr_round = ROUND[0]  # Between You and the Blade: the mount takes part of the blow
         t.F -= 1
         t.speed = min(rd['cap'], t.speed + rd.get('pulse', 0))  # Shared Pulse
-        part = min(d, 2, t.mount)
+        part = min(d, 4 if rd.get('temper') and rd['nature'] == 'machine' else 2, t.mount)
         d -= part
-        mount_hit(t, part + t.mount_armor)  # its Armor doesn't help here
+        tm = rd.get('temper')
+        if tm and rd['nature'] == 'shade':
+            part = 0  # Temper: the blow goes through it
+        elif tm and random.random() > RANGED:
+            if rd['nature'] == 'beast':
+                take(src, max(0, (t.T + 1) // 2 + 1 - max(0, getattr(src, 'Armor', 0))))
+        mount_hit(t, part + t.mount_armor if part else 0, src)  # its Armor doesn't help here
         if not t.mount:
             return d
     if rd.get('nothing') and t.mount * 2 > t.mount_max and t.F >= 3 and d >= t.HP + getattr(t, 'vig', 0) and 'nki' not in t.used:
@@ -1685,7 +1718,7 @@ def ride_def(t):
     if not getattr(t, 'm', None) or t.side != 'pc':
         return 0
     if riding(t):
-        return 1
+        return 1 + t.m['ride'].get('stream', 0) + (2 if getattr(t, 'veil', 0) == ROUND[0] else 0)
     return (1 if any(p is not t and p.alive() and riding(p) and p.m['ride'].get('slip') and t in at_close([q for q in p.team if q is not p]) for p in t.team) else 0)
 
 
@@ -1769,13 +1802,19 @@ def take(t, d, src=None):
         bargain(t)
     if m is not None and m.get('eye') and src is not None:
         if d > 0:
-            t.marked = True
+            if d > m['eye'].get('nomark', 0):
+                t.marked = True
+                t.Armor -= t.lit
+                t.lit = 0
             if t.HP > 0 and d > m['eye'].get('numb', 0) and t.stung != ROUND[0]:
                 t.stung = ROUND[0]
-                gaze(t)
+                gaze(t, src)
         elif m['eye'].get('unmarked') and getattr(t, 'proud', 0) != ROUND[0]:
             t.proud = ROUND[0]
-            t.F = min(10, t.F + 1)  # Nothing Got In
+            if m['eye']['unmarked'] == 'clear':
+                t.clear = 1
+            else:
+                t.F = min(10, t.F + 1)  # Nothing Got In
     if m is not None and m.get('pride') and src is not None and d > 0:
         torn(t)
     if m is not None and t.HP <= 0 and d > 0 and getattr(t, 'shown', 0) >= 3:
@@ -1791,6 +1830,8 @@ def take(t, d, src=None):
         t.used.add('font')  # The Font Within
         t.intr_round = ROUND[0]
         t.HP = min(t.maxHP, t.HP + m['font'] * t.T)
+        if m.get('spring_flame'):
+            t.F = max(t.F, t.F_start)
     if was_up and m.get('bloodied_flame') and 0 < t.HP <= t.maxHP // 2 and 'bf' not in t.used:
         t.used.add('bf')
         t.F = min(10, t.F + m['bloodied_flame'])  # Devil-bound: the devil wants you alive
@@ -2499,7 +2540,13 @@ def turn(a, allies, enemies, cfg, foes_acted):
         if a.mount and has(a, 'Prone'):
             a.st.pop('Prone')
         elif a.mount:
-            a.speed = min(rd['cap'], a.speed + 1)
+            a.speed = min(rd['cap'], a.speed + 1 + rd.get('horizon', 0))
+            if rd.get('road') and 'road' not in a.used and ROUND[0] >= (1 if rd['nature'] == 'shade' else 2):
+                a.used.add('road')  # Its Own Kind of Road
+                if rd['nature'] == 'machine':
+                    a.speed = min(rd['cap'], a.speed + 2)
+                elif rd['nature'] == 'shade':
+                    a.veil = ROUND[0]
         elif rd.get('getup') and 'up' not in a.used and a.F >= 3 and acts:
             a.used.add('up')  # Get Up, Old Friend
             a.F -= 3
@@ -2596,6 +2643,9 @@ def turn(a, allies, enemies, cfg, foes_acted):
     if eye:
         a.look = clarity(a, tgts)
         a.clean, a.marked = eye.get('clean') and not getattr(a, 'marked', True), False
+        if eye.get('shield') and not a.lit:
+            a.lit = eye['shield']
+            a.Armor += a.lit
         if not a.look and eye.get('font'):
             a.vig = min(a.maxHP // 4, getattr(a, 'vig', 0) + (a.T + 1) // 2)
     scale += m.get('boon', 0)  # Angel-stuff against devils
@@ -2604,6 +2654,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
         scale -= 1
     if a.side == 'foe' and has(t, 'Prone'):
         scale += 1
+    if a.side == 'foe' and has(a, 'Pacified'):
+        scale -= 1
     if a.side == 'foe' and getattr(t, 'beast', False) and t.m['howl'].get('old_fear') and is_savage(t) and not shoots(a):
         scale -= 1  # Old Fear
     if a.side == 'foe':
@@ -2754,7 +2806,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
         if getattr(a, 'open', False) and struck and a.again > 0:
             a.again -= 1
             struck = False
-        exposed = has(t, 'Exposed') or (m.get('ambush') and not a.first_done)
+        exposed = has(t, 'Exposed') or getattr(t, 'flaw', None) is a and a.flaw_r >= ROUND[0] - 1 or (m.get('ambush') and not a.first_done)
         if (prey is t and not struck and m['hunt'].get('pin') is True and not getattr(t, 'pinned', None) and a.F >= 2 and a.F < t.guard and not exposed
                 and (pressed or press_hits or acts == 1) and t.HP + getattr(t, 'vig', 0) > a.F + a.Edge - armor_t):
             a.F -= 2  # Close and Pin, on a turn with too little Flame to Strike
@@ -2804,7 +2856,50 @@ def turn(a, allies, enemies, cfg, foes_acted):
             struck = True
             acts -= 1
             continue
+        if rd and acts == 2 and not pressed and not struck and t.mob is None and not exposed and a.F >= t.guard + rd.get('tiltf', 2) and (rd.get('tilt') or rd.get('snatch')) and a.speed < rd['cap']:
+            if rd.get('snatch'):
+                a.F -= rd.get('snatch_cost', 0)  # Snatch Them Up, and the road does the rest
+                if roll(scale + sim.attack_bonus(a)) + aim >= t.Def:
+                    take(t, max(0, a.T - max(0, armor_t)))
+                a.speed = min(rd['cap'], a.speed + 1)
+            else:
+                a.speed = min(rd['cap'], a.speed + 2)  # Sprint with Full Tilt
+            pressed, a.tilted = True, ROUND[0]
+            acts -= 1
+            continue
+        if rd and rd.get('ram') and not struck and pressed and t.mob is None and not exposed and 2 <= a.F < t.guard and a.speed >= 1:
+            a.F -= 2  # Ram
+            if roll(scale + sim.attack_bonus(a)) + aim >= t.Def:
+                hits = [t] + ([e for e in enemies if e.alive() and e is not t][:1])
+                for e in hits if rd['ram'] == 'new' and random.random() < 0.7 else []:
+                    take(e, max(0, a.T + a.speed - max(0, getattr(e, 'Armor', 0))))
+                if rd['ram'] == 'old':
+                    take(t, max(0, a.speed - max(0, armor_t)))
+                a.speed = 0
+            else:
+                a.F = max(0, a.F - 1)
+            struck = True
+            acts -= 1
+            continue
         g = m.get('gambit')
+        if eye and eye.get('seek') and not struck and t.mob is None and not exposed and a.look >= eye.get('need', 0) and 2 <= a.F < t.guard - EYEKN['gap'] and (pressed or acts == 1):
+            a.F -= 2  # Strike the Imperfection, or Silent Rebuke with Make Them Look
+            if roll(scale + sim.attack_bonus(a)) + aim >= t.Def:
+                if eye['seek'] == 'flaw':
+                    t.flaw, a.flaw_r = a, ROUND[0]
+                elif eye['seek'] == 'expose':
+                    t.st['Exposed'] = 1
+                else:
+                    t.st['Pacified'] = 1
+                    if eye['seek'] == 'look':
+                        take(t, 2 * a.look)
+                a.F = min(10, a.F)
+            else:
+                a.F = max(0, a.F - 1)
+                gaze(a, t if eye.get('both') else None)
+            struck = True
+            acts -= 1
+            continue
         if (vt and vt.get('down') == 'press' and not pressed and t.mob is None and ('down', id(t)) not in a.used and getattr(t, 'vert', 0) >= 3
                 and a.F - 3 >= t.guard and not has(t, 'Stunned')):
             a.F -= 3  # Which Way Is Down, in place of a Press
@@ -2917,6 +3012,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
             if exposed:
                 scale = max(scale, 0)
                 t.st.pop('Exposed', None)
+                found, t.flaw = getattr(t, 'flaw', None) is a, None
             wide = area_strike(a, enemies, scale) if a.side == 'pc' else None
             if wide is not None:
                 a.F = min(10, getattr(a, 'F_next', 0)) if wide else max(0, a.F - 1)
@@ -2999,6 +3095,12 @@ def turn(a, allies, enemies, cfg, foes_acted):
             if m.get('count') and t.mob is None and id(t) not in a.unders:
                 a.unders.add(id(t))  # Count the Points: the first Strike at each foe you've Pressed
                 sb += m['count'] if press_hits else 0
+            if exposed and eye and eye.get('remember') and found:
+                sb += 1  # Flaw Remembered
+            if eye and eye.get('flaws') and a.first_done and t.mob is None and ('flaw', id(t)) not in a.used:
+                sb += 1  # Flaws in Everything
+            if eye:
+                a.used.add(('flaw', id(t)))
             sb += getattr(t, 'vprone', False) and a.side == 'pc' and (vt is not None or not shoots(a))
             sb += getattr(a, 'lucky', 0)  # a boon from an ally's upgrade
             if pr and pr.get('mockboon') and getattr(t, 'mocked', (None, 0))[0] is a and t.mocked[1] >= ROUND[0] - 1:
@@ -3028,7 +3130,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
             if great:
                 scale = max(scale, 0)
                 sb += m['palm'].get('sure', 0) if bigger(a, t) else 0  # hard to miss the side of a temple
-            r = roll(scale + sb + sim.attack_bonus(a)) + (rd.get('hit', 0) if rd and a.speed >= 2 else 0) + getattr(a, 'strike_hit', 0) + (m.get('bloodied_hit', 0) if bl else 0) + aim + (sn.get('blown', 0) if sn and a.falling else 0) + (hw['eyes'] if hw and hw.get('eyes') and a.hide else 0)
+            r = roll(scale + sb + sim.attack_bonus(a)) + ((a.speed if rd.get('hit') == 'per' else rd.get('hit', 0) if a.speed >= 2 else 0) if rd else 0) + getattr(a, 'strike_hit', 0) + (m.get('bloodied_hit', 0) if bl else 0) + aim + (sn.get('blown', 0) if sn and a.falling else 0) + (hw['eyes'] if hw and hw.get('eyes') and a.hide else 0)
             if pr:
                 r += (max(random.randint(1, 6) for _ in range(pr['boon'])) if pr['boon'] else 0) if hands else a.contempt
             says = 0
@@ -3068,7 +3170,9 @@ def turn(a, allies, enemies, cfg, foes_acted):
             if perfect:  # The Perfect Cut: at Clarity 3 it can't miss, once a fight
                 a.used.add('perfect')
                 r = max(r, tdef)
-            crit = r >= m.get('crit', 20) - (a.look if eye and eye.get('crit') else 0)  # Every Weakness
+            seen = a.look + a.clear if eye else 0
+            a.clear = 0
+            crit = r >= m.get('crit', 20) - (seen if eye and eye.get('crit') else 0)  # Every Weakness
             both = False
             if m.get('twin') and a.side == 'pc' and not clashed:  # Twin Soul Form: roll twice, keep the better
                 r2 = roll(scale + sb + sim.attack_bonus(a)) + getattr(a, 'strike_hit', 0) + aim
@@ -3199,7 +3303,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
                                     take(e, max(1, a.blast // 2 - getattr(e, 'Armor', 0)))
                             a.blast = 0
                 if eye:
-                    d += a.look * eye['dmg'] * (2 if a.clean else 1) + a.sore
+                    d += (seen + (eye['clean_add'] if a.clean else 0) if 'clean_add' in eye else seen * (2 if a.clean else 1)) * eye['dmg'] + a.sore
+                    a.later = a.later // 2
                     a.sore, a.clean = 0, False
                 if hands:
                     d += (pr['dmg'] + a.bet) * a.contempt
@@ -3263,7 +3368,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 if m.get('first') and not a.first_done:
                     d += m['first']
                 if rd:
-                    d += a.speed
+                    d += a.speed + (rd.get('hooves', 0) and rd['nature'] == 'beast' and a.speed >= 2) * (1 + (a.T >= 4))
                 if known:
                     d += ls.get('edge', 0)
                 if ls.get('mimic') and a.lessons.get(id(t), 0) >= 1 and t.mob is None and ('mimic', id(t)) not in a.used and t is not getattr(a, 'named', None):
@@ -3327,8 +3432,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 if known and ls.get('pen') and armor_t - pen >= 2 and a.miles >= ls['pen']:
                     a.miles -= ls['pen']  # Lesson of the Silent Monk
                     pen = 9
-                if rd and a.speed >= 2:
-                    pen += rd.get('lance', 0)  # Lance Through Plate
+                if rd:
+                    pen += a.speed if rd.get('lance') == 'per' else rd.get('lance', 0) if a.speed >= 2 else 0  # Lance Through Plate
                 if sn and a.falling:
                     pen += sn['pen']
                 if m.get('whole_pen') and a.shown >= 3:
@@ -3342,7 +3447,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 if clan_of(a).get('name') == 'Panther' and clan_of(a)['step'] >= 3 and a.sly:
                     pen = 9
                 if eye and (eye.get('pen') or perfect):
-                    pen += 9 if perfect else a.look  # Twenty Five Cuts, the keystone and the Strike
+                    pen += 9 if perfect else seen  # Twenty Five Cuts, the keystone and the Strike
                 if hands and pr['pen']:
                     pen = 9  # Both Hands
                 if br and br.get('pierce') and fresh:
@@ -3598,7 +3703,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     onward = True
             else:
                 if eye:
-                    gaze(a)
+                    gaze(a, t if eye.get('both') else None)
                 if m.get('miss_dmg') and not clashed and t.alive():
                     wrist = (a.T + 1) // 2 if m['miss_dmg'] == 'half' else a.T
                     take(t, max(0, wrist - max(0, armor_t - m.get('pen', 0))))  # Loose Wrists
@@ -3620,6 +3725,9 @@ def turn(a, allies, enemies, cfg, foes_acted):
                         a.st['Exposed'] = 2  # until your next turn is over
                 if hw and not clashed:
                     lash(a, allies, enemies, t)
+            if rd and rd.get('hooves') and rd['nature'] == 'machine' and a.speed >= 2 and r >= t.Def:
+                for e in [e for e in at_close(enemies) if e is not t][:1]:
+                    take(e, max(0, a.speed + rd.get('plough', 2) - max(0, getattr(e, 'Armor', 0))))  # it ploughs into the next one
             if rd and (r >= t.Def or not rd.get('brakes')):
                 a.speed = rd.get('wheel', 0)  # spent, and Wheel Around rides on
             if sn and a.falling:
@@ -3763,7 +3871,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 if hw:
                     lash(a, allies, enemies, t)
                 if eye:
-                    gaze(a)
+                    gaze(a, t if eye.get('both') else None)
                 if tm.get('pride'):
                     swell(t, tm['pride']['miss'])
                 if tm.get('snow'):
@@ -3806,8 +3914,11 @@ def turn(a, allies, enemies, cfg, foes_acted):
         if m.get('calm') and not struck:
             a.F = min(10, a.F + m['calm'])  # Restraint
         if m.get('still_water') and not struck and press_hits == 0 and 'sw' not in a.used and not pressed:
-            a.used.add('sw')
-            a.F = min(10, a.F + m['still_water'])
+            if m['still_water'] == 'clear':
+                a.clear = 1
+            else:
+                a.used.add('sw')
+                a.F = min(10, a.F + m['still_water'])
         if m.get('nights') and a.nights < m['nights']:
             a.nights += 1  # Three Nights of Typhoon
             a.Armor = min(sim.ARMOR_CAP, a.Armor + 1)
@@ -3827,6 +3938,11 @@ def turn(a, allies, enemies, cfg, foes_acted):
             return
     if a.side == 'pc' and a.alive():
         a.swung = struck
+        if a.later and getattr(a, 'put_off', 0) != ROUND[0]:
+            a.HP -= a.later
+            if m['eye'].get('loathe'):
+                a.sore = a.later * int(m['eye']['loathe'])
+            a.later = 0
         a.dropped_last = a.drops > getattr(a, 'drops_then', 0)
         a.drops_then = a.drops
         if m.get('hesitate') and not struck and at_close(enemies):
@@ -3864,7 +3980,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
         if acts > 0 and rd.get('patch') and a.F >= 1 and a.mount <= a.mount_max - rd['patch']:
             a.F -= 1
             a.mount += rd['patch']
-        if rd['nature'] == 'beast' and f and f[0].alive() and sum(e.HP for e in enemies) >= ride_hp:
+        bite = rd.get('bite', 'dry')  # dry: a turn with no damage; miss: a Strike that missed; strict: not even a Press
+        if rd['nature'] == 'beast' and f and f[0].alive() and sum(e.HP for e in enemies) >= ride_hp and (bite == 'dry' or struck and (bite == 'miss' or getattr(a, 'tilted', 0) == ROUND[0])):
             big = t if t.alive() else f[0]
             take(big, max(0, (2 if a.T >= 4 else 1) - getattr(big, 'Armor', 0)))  # it bites when you hit nobody
     if hasattr(a, 'st'):
@@ -4845,7 +4962,7 @@ BEFORE = {
     'Demon Flips the Cart': lambda T: dict(OLD_DEMON(T), burn=dict(scald=T >= 3, free=T >= 5), **(dict(dmg=2, bloodied_dmg=2, haze=True) if T >= 3 else {})),
     'Demon Flips the Cart, starving': lambda T: OLD_DEMON(T),
     # the tree with no eye: flat immunities, a crit range and a still body
-    'Twenty Five Purities': lambda T: dict(eye=None, **(dict(kettle=True, crit=18, nights=2, still_water=2) if T >= 3 else {}),
+    'Twenty Five Purities': lambda T: dict(eye=None, cancel_cost=0, armor=1 + (T >= 5), **(dict(kettle=True, crit=18, nights=2, still_water=2) if T >= 3 else {}),
                                            **(dict(font=2, regen=1) if T >= 5 else {})),
     # one general-purpose assassin, and one with the Centipede's and Wolf's nodes
     'Shadow Arts': lambda T: dict(clan=None, armor=0, ambush=True, ambush_pen=9, poison=T if T >= 5 else 1, two_venoms=True,
