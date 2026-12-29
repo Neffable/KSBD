@@ -977,50 +977,47 @@ You can't hit snow. The wind of the blow carries it away. Drift until they're ti
 
     Scroll sideways on a small screen, or [open it full size](tree-diagrams/flying-snow.svg).
 
-**Branch: Leaf** (drifting and mockery). Keystone **You Can't Hit Snow** adds to the Form: a blow that carries you can carry you two bands.
+**Branch: Leaf** (how you make them miss). Keystone **You Can't Hit Snow** adds to the Form: a blow that carries you can carry you two bands.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **On One Leaf** | Passive | Form | While you're light, +1 Defense. |
-| I | **Snow Underfoot** | Upgrade of *Light Body* | Form | You leave no tracks and make no sound. If you start a fight standing on a feature, you may begin Concealed. |
-| II | **Drift Aside** | Interrupt (3 Flame) | On One Leaf | Once a round, after a hit while you're light, move one band away, halve the damage and gain 1 Drift. |
-| II | **The Harder They Swing** | Upgrade of *Light Body* | On One Leaf or Snow Underfoot | A Strike with 5 or more Flame behind it gives you 2 Drift when it misses you, not 1. |
-| II | **Mock and Bound** | Gambit (1 Flame) | On One Leaf | The target gains Hatred of you, and you move one band. |
-| II | **Snow Veil** | Active · Action | On One Leaf or Wind's Ear | Once a fight, vanish into drifting snow and wind: you're Concealed. |
-| II | **Snow Leaves No Track** | Passive | On One Leaf + Lizard Skin ([The Shadow Arts](#the-shadow-arts)) | Your free move doesn't end your concealment. |
+| I | **On One Leaf** | Passive | Form | If you moved on your turn, +1 Defense while you're light, until the start of your next turn. |
+| I | **Lost in the Snow** | Active · Free | Form | You leave no tracks. Once a fight, vanish into a flurry of snow: you're Concealed, even with foes at Close, and gain 1 Drift. |
+| I | **Mock and Bound** | Active · Press | Form | A Press that also gives the target Hatred of you. Then you can move one band, ignoring Withdraw. |
+| II | **Drift Aside** | Interrupt (2 Flame) | On One Leaf or Lost in the Snow | Once a round, after a hit while you're light, move one band away, halve the damage and gain 1 Drift. |
+| II | **The Harder They Swing** | Upgrade of *Light Body* | On One Leaf or Mock and Bound | A Strike with 5 or more Flame behind it gives you 2 Drift when it misses you, not 1. |
 | III | **Nothing to Strike** | Passive | Drift Aside or The Harder They Swing | Areas can't target you unless you're at their centre. |
-| III | **Drift Away** | Upgrade of *Drift Aside* | Drift Aside | Drift Aside costs 2 Flame. |
-| III | **Lost in the Snow** | Passive | Drift Aside | Once a fight, become Concealed as a free action, even with foes at Close. |
 | III | **Lead Them a Dance** | Passive | Mock and Bound | When a foe at Close misses you and the blow carries you, it can stumble after you into the band you land in. If there's a hazard there, the foe is hurt as if you'd pushed it in. |
-| III | **Tired of Chasing** | Passive | The Harder They Swing or Mock and Bound | Once a round, when a foe misses you while you're light, it loses 1 more Flame. |
-| IV | **You Can't Hit Snow** | Passive | Nothing to Strike or Drift Away or Tired of Chasing | Once a round while you're light, an attack that would hit you misses instead on a d6 roll of 6, or 5–6 if it's Declared. |
+| III | **Tired of Chasing** | Passive | The Harder They Swing or Mock and Bound | Your crash gets +1 boon against a foe that has missed you since your last turn. |
+| III | **Laughing All the Way** | Passive | Mock and Bound + Is That All? ([Leisure Kicks](#leisure-kicks)) | Once a round, when a foe with Hatred of you misses you, gain 1 more Drift. |
+| IV | **You Can't Hit Snow** | Active · Free | Nothing to Strike or Lead Them a Dance or Tired of Chasing | Once a round while you're light, when an attack hits you, you can spend 2 Drift to make it miss. That miss gives you no Drift. |
 
-**Branch: Wind** (leaping and flying). Keystone **Flight** adds to the Form: your Rush can cross any number of bands through the air, and Difficult ground doesn't stop it.
+**Branch: Wind** (where you can go). Keystone **Flight** adds to the Form: your Rush can cross any number of bands through the air, and Difficult ground doesn't stop it.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Fingertip Push** | Passive | Form | Your free move covers two bands. |
+| I | **Fingertip Push** | Passive | Form | Your free move covers two bands. On your first turn each fight it covers three, and can give you 3 Drift. |
 | I | **Wind's Ear** | Passive | Form | You hear anything that moves within Medium, so Concealed foes there get no boon against you. |
 | II | **High Ground Always** | Passive | Fingertip Push or Wind's Ear | Your first attack each round counts as made from high ground, wherever you stand. |
 | II | **Ride the Gust** | Upgrade of *Fingertip Push* | Fingertip Push | Your free move ignores Withdraw. |
 | III | **Leap the Field** | Active · Action | High Ground Always or Ride the Gust | Move to any band you can see, ignoring Withdraw. |
-| III | **Fold the Wind** | Passive | High Ground Always + Self ([Words of the Art](art.md#self)) | A move of two or more bands counts as a teleport for your abilities (you still gain Drift from it), and the first time you teleport each round, gain 1 Flame. |
-| III | **Above the Fight** | Upgrade of *High Ground Always* | High Ground Always | The first attack each round of each ally at Close to you also counts as made from high ground. |
+| III | **Fold the Wind** | Passive | High Ground Always + Self ([Words of the Art](art.md#self)) | A move of two or more bands counts as a teleport for your abilities, and your teleports give Drift as moving does. |
+| III | **Above the Fight** | Upgrade of *High Ground Always* | High Ground Always | When you crash on a foe who is really below you, because you're in the air or on high ground, the crash deals extra damage equal to half your Tier (rounded up). |
 | III | **Take Flight** | Upgrade of *Leap the Field* | Leap the Field | Once a fight, Leap the Field costs no action. |
 | IV | **Flight** | Passive | Leap the Field or Fold the Wind | You fly freely. |
 | IV | **Storm Rider** | Upgrade of *Flight* | Flight | Your free move covers three bands, and tight spaces no longer keep blows from carrying you. |
 
-**Branch: Avalanche** (the crash). Keystone **Avalanche** adds to the Form: you can hold up to 5 Drift.
+**Branch: Avalanche** (how you come down). Keystone **Avalanche** adds to the Form: you can hold up to 5 Drift.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Descend** | Active · Press + Move | Form | Once a fight, a Rush from above. The Press gives 1 more Flame, on top of the Rush's, and the target is Prone. |
+| I | **Descend** | Active · Strike | Form | Once a fight, leap at a foe within Short, ignoring Withdraw, gain 2 Drift, then crash on it from high ground. |
 | I | **Highest Branch** | Passive | Form | You start each fight with 1 Drift, and on high ground if there is any in the scene. |
-| II | **Hailstone** | Upgrade of *Descend* | Descend | Descend also lowers the target's Guard by 1 more. |
+| II | **Hailstone** | Upgrade of *Descend* | Descend | Descend is made at the target's Guard − 2. |
 | II | **Fall on Them** | Passive | Descend or Highest Branch | Your crash ignores 2 Armor. |
 | II | **Weightless Blade** | Passive | Highest Branch | When a Strike you make while light hits, gain 1 Drift. |
 | III | **Wind-Blown Blade** | Passive | Weightless Blade + Fingertip Push | If you've moved two or more bands this turn, your crash gets +1 to hit. |
-| III | **Into the Ground** | Passive | Hailstone or Fall on Them | A crash that spends 3 or more Drift also leaves the target Prone. |
+| III | **Into the Ground** | Passive | Hailstone or Fall on Them | When a crash that spends 3 or more Drift hits, it also pushes the target one band. |
 | III | **Snow Settles** | Passive | Fall on Them | If your crash misses, keep half your Drift, rounded down. |
 | III | **Light Again** | Passive | Fall on Them or Weightless Blade | Once a fight, when your crash hits, you're light again at once. |
 | IV | **Avalanche** | Active · Strike | Into the Ground or Snow Settles or Light Again | Once a fight, crash with at least 3 Drift: the Strike also deals half damage to every foe at Close to the target. |
@@ -1031,6 +1028,8 @@ You can't hit snow. The wind of the blow carries it away. Drift until they're ti
 ??? note "Design note"
 
     The lore has a master nobody could touch, and never shows one killing with this art. The old tree was a third heavy attacks, which is the opposite of weightless, and nothing tied them to the rest. Drift does. Taking your weight back at full speed is Ethan's idea and this game's own reading, not something the lore says. Drift adds nothing below 3 so that floating and then crashing beats crashing every turn.
+
+    The nodes were tidied up around one idea: *you can't hit snow, until it all comes down at once*. Each branch has its own quick way to the first crash, because reaching it a turn sooner matters most at low Tiers. *You Can't Hit Snow* spends the Drift you'd crash with, so you choose between safety and a bigger blow. Small rooms, crowds and being held are still this style's bad days. The [tests](playtest.md#flying-snow-tidied-up) compare the old tree with this one.
 
 ## Shivering Arrow
 

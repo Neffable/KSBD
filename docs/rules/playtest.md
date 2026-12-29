@@ -866,7 +866,7 @@ The script has no bands, so pushes, pulls, drops and *Swinging Wide* aren't in t
 
 ## Drift and the crash
 
-In December 2026 [Flying Snow](styles/flying-snow.md#drift) was rebuilt. A third of the old tree was heavy attacks from a weightless body. Now you hit softly and are hard to catch while you float, and moving and being missed build Drift. Taking your weight back spends all of it on one Strike, and leaves you solid until your next turn.
+In December 2026 [Flying Snow](styles/flying-snow.md#drift) was rebuilt. A third of the old tree was heavy attacks from a weightless body. Now you hit softly and are hard to catch while you float, and moving and being missed build Drift. Taking your weight back spends all of it on one Strike, and leaves you solid until your next turn. The tree has been [tidied up](#flying-snow-tidied-up) since.
 
 **How the script plays it.** One fighter of the style beside three others, as in [One of each style](#one-of-each-style), 4,000 fights each. The script has no bands, so from Tier III it assumes the fighter moves two bands every turn, and one band before that. The fighter doesn't Strike until it has 3 Drift, unless a light Strike would finish the foe or it has 8 Flame.
 
@@ -3604,6 +3604,39 @@ One Leisure Kicks fighter with three fighters of other styles: how many more fig
 - **Not played by the script:** pushes, bands, Prone, Halo, *Flicker Kick*, *Out of Nowhere* and the capstone.
 
 `python3 tools/combat-sim/leisure.py` runs the table. It lets anyone Declare, so don't compare it with the older style tables. `builds.py proud`, further up this page, still plays the tree as it was before.
+
+## Flying Snow, tidied up
+
+[Flying Snow](styles.md#flying-snow) got one idea to follow: *you can't hit snow, until it all comes down at once*. Thirteen things changed. The Form, Drift, being solid, the crash and the capstone didn't.
+
+One Flying Snow fighter with three fighters of other styles: how many more fights in 100 the party wins than with a fighter who has no style. Before / after, 5,400 fights a cell, three kinds of fight averaged. Differences of 1 or 2 points are mostly luck.
+
+| Tier | Leaf | Wind | Avalanche | A mix, after | Sword Law | The Art of Cutting |
+| --- | --- | --- | --- | --- | --- | --- |
+| I | −2 / 8 | 1 / 8 | 2 / 8 | 8 | 14 | 7 |
+| II | 1 / 10 | 5 / 10 | 1 / 9 | 12 | 14 | 10 |
+| III | 4 / 10 | 2 / 8 | 8 / 11 | 15 | 16 | 21 |
+| IV | 9 / 14 | 4 / 10 | 13 / 14 | 20 | 15 | 22 |
+| V | 8 / 9 | 7 / 8 | 10 / 10 | 11 | 13 | 20 |
+
+The same fighter alone, 10,000 fights a cell, against foes with 1.4 times the usual HP:
+
+| Tier | Leaf | Wind | Avalanche | A mix, after | Sword Law | The Art of Cutting |
+| --- | --- | --- | --- | --- | --- | --- |
+| I | 2 / 16 | 10 / 16 | 6 / 23 | 17 | 27 | 9 |
+| II | −3 / 16 | 9 / 24 | −4 / 13 | 28 | 26 | 14 |
+| III | 8 / 16 | 5 / 23 | 15 / 24 | 38 | 32 | 36 |
+| IV | 15 / 19 | 3 / 36 | 19 / 26 | 46 | 27 | 38 |
+| V | 28 / 33 | 28 / 47 | 37 / 40 | 49 | 45 | 78 |
+
+- **The first crash decides it.** Landing it a turn sooner is worth up to 10 points in a party. The old tree added next to nothing at Tiers I and II, so now each branch has its own quick start: *Lost in the Snow* and *Mock and Bound*, *Fingertip Push*, or *Descend*.
+- **Mocking can't cost your Strike.** As a gambit, *Mock and Bound* lost about 11 points alone at Tier II. It's a Press now.
+- **Waiting still pays.** Floating to 3 Drift beats crashing every turn by up to 3 points in a party and up to 12 alone. In a party, Avalanche comes out about level.
+- **It still needs room.** With no Drift from moving, the style is worse than none. That's its bad day, and nothing in the tree buys it off.
+- **The keystone's price hardly matters.** *You Can't Hit Snow* measures about the same at 1 Drift as at 2, and a little worse at 3.
+- **Not played by the script:** pushes, hiding, areas, real height, *Leap the Field*, *Lead Them a Dance*, *Laughing All the Way* and the capstone.
+
+`python3 tools/combat-sim/flying_snow.py` explains how to run it. It lets anyone Declare, so don't compare it with the older style tables.
 
 ## Still to test
 
