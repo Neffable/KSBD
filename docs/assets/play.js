@@ -1488,6 +1488,9 @@
     var n = kind === "strike" ? "Right Where You Want Them" : kind === "gambit" && isGambit((o || {}).gname || (o || {}).label || (o || {}).move) ? "The Setup" : "";
     return n && perk(a, n) && !(a.sure || {})[kind + t.id] ? n : "";
   }
+  // a known weakness (a Scar): the first Strike rolled against them in a fight can't miss
+  var KNOWN = "a known weakness";
+  function knownWeak(a, t, kind, o) { return kind === "strike" && a.side !== t.side && !(o || {}).palm && !t.once.known && scarOn(t, "weak"); }
   // Iron Will: the first status a foe gives them doesn't take. One that changes nothing isn't worth it
   function ironWill(t, s, src, left) {
     if (!perk(t, "Iron Will") || t.once.ironWill || !src || src.side === t.side || !bad(s) || S(t, s) && t.st[s].left >= (left || 1)) return false;
@@ -1535,6 +1538,7 @@
   }
   function woundsOf(k) { return (UI.setup.wounds && UI.setup.wounds[k]) || 0; }
   // a Scar is once a session: remembered between fights until a new session
+  // (what it costs them stays longer: carriedScars)
   function scarOf(k) { return (UI.setup.scars && UI.setup.scars[k]) || ""; }
   // Ki Rata gives the GM its Doom once a session, kept the same way
   function kiSeen(k) { return !!(UI.setup.seen && UI.setup.seen[k]); }
@@ -1555,7 +1559,7 @@
     return CONV_TRIGGERS[v] ? v : "avenge";
   }
   function heroHas(u, h) {
-    u.has = {};
+    u.has = {}; h = forgets(h, u.forgot);
     h.abil.concat([h.form]).forEach(function (a) { u.has[a] = true; });
     // these core traits aren't in the creator's list of abilities
     if (h.custom && h.disc === "Cutter") u.has["One Cut"] = true;
@@ -1568,6 +1572,7 @@
     if (h.custom && h.disc === "Iron Monk") u.has["Anything Is a Weapon"] = true;
     if (h.custom && h.disc === "The Master") u.has.Student = true;
   }
+  function scarAim(u) { return (scarOn(u, "eye") ? 2 : 0) + (scarOn(u, "vow") ? 1 : 0); }
   function mkHero(key, ctrl) {
     var h = HEROES[key];
     var u = baseUnit({
@@ -1577,6 +1582,13 @@
       sig: h.sig, conv: h.conv, convOn: convOnOf(key), convWhen: h.custom ? CONV_TRIGGERS[convOnOf(key)] : h.convWhen, feintCost: h.custom && h.disc === "The Refined" ? Math.max(1, (h.feintCost || 2) - 1) : h.feintCost || 2, pierce: h.pierce || 0, smashing: !!h.smashing, firstStrike: true, firstAttack: true,
       school: h.school || "", custom: !!h.custom, sigGeneric: !!h.sigGeneric
     });
+    u.scarred = carriedScars(key).map(function (e) { return Object.assign({}, e); });
+    u.forgot = forgotOf(u.scarred);
+    u.loadout = u.loadout.filter(function (n) { return u.forgot.indexOf(n) < 0; });
+    forgotNumbers(u, h);
+    if (scarOn(u, "weapon")) u.edge -= (u.wpnScar = weaponScar(u.T));
+    if (scarOn(u, "leg")) u.Def -= 3;
+    u.hit = (u.hit || 0) - scarAim(u);
     heroHas(u, h);
     u.perks = perksOf(h).map(function (p) { return p.name; });
     if (h.will) u.will = 1;
@@ -1585,14 +1597,14 @@
     u.debt = debtOf(key);
     u.owesSchool = Math.min(u.debt, (UI.setup.school || {})[key] || 0); // Three Monks
     if (h.slow) u.noFirstFlame = true; // more relics than their Flame can feed
-    if (u.wounds) { u.woundHP = u.wounds * Math.floor(h.HP / 4); u.maxHP = u.HP = h.HP - u.woundHP; }
+    if (u.wounds) { u.woundHP = u.wounds * Math.floor(h.HP / 4); u.maxHP = u.HP = h.HP - (u.lostHP || 0) - u.woundHP; }
     // weapon tags that give gambits (combat.md): Hooked (Disarm, Hook), Flexible (Hook), Pulling (Pull)
     u.hooked = /\bHooked\b/.test(h.gear || ""); u.flexible = /\bFlexible\b/.test(h.gear || ""); u.pulling = /\bPulling\b/.test(h.gear || "");
     if (u.tpl === "hunter") { u.st.Concealed = { left: 99 }; u.clanFirst = true; }
     if (u.custom && u.form === "Clan Initiate") { u.st.Concealed = { left: 99 }; u.clanFirst = true; }
     if (u.tpl === "white") u.dividedUsed = false;
     genSetup(u, h);
-    if (u.woundHP) u.maxHP = u.HP = h.HP - woundLock(u);
+    if (u.woundHP) u.maxHP = u.HP = h.HP - (u.lostHP || 0) - woundLock(u);
     var sf = gsum(u, "startF", null, null, {}), shl = gsum(u, "startHalo", null, null, {});
     if (sf.n) u.F += sf.n;
     if (u.will) u.will = Math.max(u.will, gsum(u, "startWill", null, null, {}).n);
@@ -1669,6 +1681,7 @@
       // the arena's short rests: some quarters of the bar short of full
       var hpq = (UI.setup.hp || {})[k];
       if (hpq > 0) u.HP = Math.min(u.maxHP, Math.max(1, Math.floor((u.maxHP + (u.woundHP || 0) + (u.ashes || 0)) / 4) * hpq) + BAG.mended(k));
+      if (scarOn(u, "debt")) u.HP = Math.max(1, u.HP - u.T - 1); // a debt to a devil
       G.units.push(u);
       if (k === "boss" || HEROES[k].disc === "The Boss") {
         var c = mkFoe("thugs", 4, "");
@@ -2162,7 +2175,8 @@
   }
   // what makes up a Defense number, for the log's maths
   function defLines(t, a) {
-    var out = ["base " + t.Def];
+    var out = ["base " + (t.Def + (scarOn(t, "leg") ? 3 : 0))];
+    if (scarOn(t, "leg")) out.push("−3 a maimed leg");
     if (t.defBonus) out.push((t.defBonus > 0 ? "+" : "") + t.defBonus + " gear/abilities");
     if (t.has && t.has["No Form at All"] && a && a.T > t.T) out.push("+1 No Form at All");
     if (barrel(t)) out.push("+1 Vagrant in a Barrel");
@@ -2509,10 +2523,12 @@
   // boons and curses on an attack from a to t
   function boons(a, t, kind, o) {
     var b = 0, c = 0, why = [];
-    var ignoreScale = o.ignoreScale || (kind === "strike" && (o.great || o.preview && !o.area && greatOn(a) || bared(t, a) || royal(a) && t.T > a.T)) || (a.gp && a.gp.length && gmatch(a, "ignScale", kind, t, gctx(a, t, kind, o)).length > 0);
+    var aT = a.T - (scarOn(a, "name") ? 1 : 0); // a lost name
+    var ignoreScale = o.ignoreScale || (kind === "strike" && (o.great || o.preview && !o.area && greatOn(a) || bared(t, a) || royal(a) && t.T > aT)) || (a.gp && a.gp.length && gmatch(a, "ignScale", kind, t, gctx(a, t, kind, o)).length > 0);
     if (!ignoreScale) {
-      var sc = clamp(a.T - t.T, -3, 3);
-      if (sc > 0) { b += sc; why.push("Scale"); } else if (sc < 0) { c -= sc; why.push("Scale"); }
+      var sc = clamp(aT - t.T, -3, 3);
+      if (sc || aT !== a.T) why.push(aT === a.T ? "Scale" : "Scale, with a lost name");
+      if (sc > 0) b += sc; else c -= sc;
     }
     if (kind === "strike" && (o.great || o.preview && !o.area && greatOn(a)) && gcond("bigger", a, t, {})) { b++; why.push("The Great Palm"); }
     var bow = blindAim(a);
@@ -2669,6 +2685,7 @@
     if (nat <= 5 && a.gp && !o.palm) gtrig(a, "lowRoll", t);
     learnDef(t, total, def);
     var res = { nat: nat, total: total, def: def, hit: total >= def, crit: total >= cAt, why: bc.why };
+    if (knownWeak(a, t, kind, o)) { t.once.known = true; bc.why.push(KNOWN); if (!res.hit) { res.hit = true; bc.why.push("can't miss"); } }
     var sure = sureOf(a, t, kind, o);
     if (sure) { (a.sure = a.sure || {})[kind + t.id] = 1; o.auto = true; bc.why.push(sure); }
     if (o.auto && !res.hit) { res.hit = true; bc.why.push("can't miss"); }
@@ -2732,7 +2749,7 @@
     if (o.defBonus) dl.push("+" + o.defBonus + " this attack");
     MATH[mi] = [(o.palm ? "Palm" : kind === "gambit" ? "Gambit" : kind === "clash" ? "Clash" : "Strike") + " roll: " + a.name + " → " + t.name,
       "d20 rolled " + nat + (nat === 20 ? " (natural 20)" : ""),
-      mod ? "To hit " + signed(mod) : null,
+      mod || scarAim(a) ? "To hit " + signed(mod) + (scarAim(a) ? " (−" + scarAim(a) + " of it from Scars)" : "") : null,
       bd.rolls ? (bc.net > 0 ? "+" : "−") + Math.abs(bd.v) + ": best of " + bd.rolls.length + "d6 [" + bd.rolls.join(", ") + "] from " + Math.abs(bc.net) + (bc.net > 0 ? " boon" : " curse") + (Math.abs(bc.net) > 1 ? "s" : "") : null,
       bc.why.length ? "Why: " + bc.why.join(", ") : null,
       "= " + total + " against Defense " + def + (dl.length ? " (" + dl.join(", ") + ")" : ""),
@@ -2856,7 +2873,7 @@
   }
 
   function defeatMaybe(t, src, n, o) {
-    if (t.side === "pc" && !t.once.scar) {
+    if (t.side === "pc" && !t.once.scar && HEROES[t.key] && scarsFor(t.key, t.scarred).length) {
       // a Scar: once a session, drop to 1 HP instead of falling. It's the
       // player's choice: their hero waits at 0 HP until settleScars() asks
       // them, at the next point the game can stop. AI heroes always take it.
@@ -2881,13 +2898,90 @@
     return n;
   }
 
-  // the lasting costs a Scar can mark (combat.md, Defeat and injury)
-  var SCAR_COSTS = [
-    ["a broken weapon", "Something you carry, maybe the thing you fight with, is broken past mending."],
-    ["a lost name", "A title, a name or a reputation is gone, and someone else picks it up."],
-    ["a hurt ally", "Someone you care about pays for this, now or later."],
-    ["a debt to a devil", "Something got you back up, and it will come to collect."]
+  // ---- Scars (combat.md, Scars). Each has a cost in every fight until it clears, all worth about the same.
+  // UI.setup.scars[k] says a hero has used this session's Scar. What they carry is in UI.setup.scarred[k],
+  // a list of { id, of: what they have forgotten }, and in u.scarred during a fight, where the one just
+  // taken is marked fresh: its cost starts with the next fight. Nothing cancels one (Iron Will and so on).
+  var SCARS = [
+    { id: "weapon", name: "a broken weapon", cost: function (T) { return "Your weapon breaks, or the hand or voice you fight with: every Strike you make deals " + weaponScar(T) + " less damage."; }, clear: "Have it remade by someone worth the trip." },
+    { id: "name", name: "a lost name", cost: function () { return "When you attack, you count as one Tier lower for Scale."; }, clear: "Win the name back, or earn a new one." },
+    { id: "debt", name: "a debt to a devil", cost: function (T) { return "Take 1 Debt, and start each fight down " + (T + 1) + " HP."; }, clear: "Pay off that Debt." },
+    { id: "leg", name: "a maimed leg", cost: function () { return "\u22123 Defense."; }, clear: "A new leg, or a healer who can regrow it." },
+    { id: "eye", name: "a maimed eye", cost: function () { return "\u22122 to hit."; }, clear: "A new eye, or a healer who can regrow it." },
+    { id: "forget", name: "a forgotten technique", cost: function (T, e) { return e && e.of && e.of.length ? "You can't use " + e.of.join(" or ") + "." : "Roll for " + (T >= 4 ? "two" : "one") + " of your Discipline's abilities: you can't use " + (T >= 4 ? "them" : "it") + "."; }, clear: "Find a teacher, or relearn it in downtime." },
+    { id: "vow", name: "a broken vow", cost: function () { return "Your Convictions give no Flame, and \u22121 to hit."; }, clear: "Make peace with the vow, or swear a new one." },
+    { id: "nerve", name: "a shaken nerve", cost: function () { return "The first time you're bloodied in each fight, you lose the actions on your next turn. You keep the free move."; }, clear: "Face whatever nearly killed you." },
+    { id: "weak", name: "a known weakness", cost: function () { return "The first Strike against you in each fight can't miss."; }, clear: "Silence whoever is spreading it." }
   ];
+  function scarInfo(id) { return SCARS.filter(function (s) { return s.id === id; })[0]; }
+  function weaponScar(T) { return Math.ceil(T / 2); }
+  function carriedScars(k) { var l = (UI.setup.scarred || {})[k]; return Array.isArray(l) ? l.filter(function (e) { return e && scarInfo(e.id); }) : []; }
+  // a Scar that counts in this fight
+  function scarOn(u, id) { return !!u && !!u.scarred && u.scarred.some(function (e) { return e.id === id && !e.fresh; }); }
+  // what a forgotten technique can take: their Discipline's own abilities, without its core traits
+  function canForget(h, had) {
+    return h.abil.concat(h.loadout).filter(function (n, i, all) {
+      var s = AFX[h.disc + "::" + n] || afx(n);
+      return s && s.g === "d" && s.src === h.disc && all.indexOf(n) === i && had.indexOf(n) < 0;
+    });
+  }
+  function forgotOf(list) { return (list || []).reduce(function (o, e) { return e.id === "forget" && !e.fresh ? o.concat(e.of || []) : o; }, []); }
+  // the Scars a hero can take now: none twice, and none that would cost them nothing
+  function scarsFor(k, list) {
+    var h = HEROES[k], had = list || carriedScars(k);
+    return SCARS.filter(function (s) {
+      return !had.some(function (e) { return e.id === s.id; }) && (s.id !== "vow" || !!h.conv && (h.gave || []).indexOf("Joy") < 0) && (s.id !== "forget" || canForget(h, []).length > 0);
+    });
+  }
+  // a Scar as it's written down, with the abilities rolled for
+  function newScar(k, id) {
+    var e = { id: id }, h = HEROES[k];
+    if (id === "forget") { var from = canForget(h, []); e.of = []; while (from.length && e.of.length < ((h.T || 1) >= 4 ? 2 : 1)) e.of.push(from.splice(d(from.length) - 1, 1)[0]); }
+    return e;
+  }
+  function keepScar(k, e) {
+    var all = UI.setup.scarred = UI.setup.scarred || {};
+    all[k] = carriedScars(k).concat(e.of ? { id: e.id, of: e.of } : { id: e.id });
+    if (e.id === "debt") { UI.setup.debt = UI.setup.debt || {}; UI.setup.debt[k] = debtOf(k) + 1; }
+  }
+  // one clears, and a devil's debt is paid with it
+  function clearScar(k, id) {
+    var l = carriedScars(k), left = l.filter(function (e) { return e.id !== id; });
+    if (left.length === l.length) return;
+    if (left.length) UI.setup.scarred[k] = left; else delete UI.setup.scarred[k];
+    if (id === "debt" && debtOf(k)) UI.setup.debt[k] = debtOf(k) - 1;
+  }
+  function clearScars(k) { carriedScars(k).forEach(function (e) { clearScar(k, e.id); }); }
+  // Undo gave the units back as they were: what they carry follows
+  function scarSync() {
+    G.units.forEach(function (u) {
+      if (u.side !== "pc" || !u.scarred || !HEROES[u.key]) return;
+      carriedScars(u.key).forEach(function (e) { if (!u.scarred.some(function (x) { return x.id === e.id; })) { clearScar(u.key, e.id); if (!u.once.scar && UI.setup.scars) delete UI.setup.scars[u.key]; } });
+    });
+  }
+  // a hero without what they have forgotten, for setting up a fight
+  function forgets(h, gone) {
+    if (!gone || !gone.length) return h;
+    var knows = function (n) { return gone.indexOf(n) < 0; }, o = Object.assign({}, h, { abil: h.abil.filter(knows), loadout: h.loadout.filter(knows) });
+    if (h.plan) { o.plan = Object.assign({}, h.plan); Object.keys(h.plan).forEach(function (k) { if (Array.isArray(h.plan[k])) o.plan[k] = h.plan[k].filter(function (x) { return knows(x.name); }); }); }
+    return o;
+  }
+  // two abilities are in a hero's numbers already, and go out of them
+  function forgotNumbers(u, h) {
+    (u.forgot || []).forEach(function (n) {
+      if (n !== "Iron Body" && n !== "Deep Root") return;
+      var text = "";
+      Object.keys(h.plan || {}).forEach(function (k) { (Array.isArray(h.plan[k]) ? h.plan[k] : []).forEach(function (x) { if (x.name === n) text = x.text || ""; }); });
+      if (n === "Deep Root" || !/\b(light|heavy) armour/i.test(h.gear || "")) u.armor = Math.max(0, u.armor - (/\+2 Armor/.test(text) ? 2 : 1));
+      if (n === "Iron Body") { var hp = u.T * (/\+2 HP per Tier/.test(text) ? 3 : 1); u.maxHP -= hp; u.HP = u.maxHP; u.vigmax = Math.max(0, u.vigmax - Math.floor(h.HP / 4) + Math.floor((h.HP - hp) / 4)); u.lostHP = hp; }
+    });
+  }
+  function scarChips(u) {
+    return (u.scarred || []).map(function (e) {
+      var s = scarInfo(e.id), done = e.id === "nerve" ? u.once.nerve : e.id === "weak" ? u.once.known : false; if (!s) return "";
+      return '<span class="kp-st kp-scar" title="A Scar: ' + esc(s.cost(u.T, e)) + (e.fresh ? " It starts with your next fight." : done ? " Over for this fight." : "") + " To clear it: " + esc(s.clear) + '">' + esc(s.name.replace(/^an? /, "").replace(/^./, function (c) { return c.toUpperCase(); })) + (e.fresh ? " (new)" : done ? " (over)" : "") + "</span>";
+    }).filter(Boolean);
+  }
   // Blood for Blood's talent: no longer Prone once they count as bloodied
   function getUpBloodied(t) {
     if (S(t, "Prone") && gmatch(t, "immune", null, null, {}).some(function (c) { return c.aura === undefined && c.st.indexOf("Prone") >= 0; })) { clearStatus(t, "Prone"); log("pc", nm(t) + " can't be Prone while bloodied, and gets up."); }
@@ -2903,21 +2997,27 @@
   // a hero has just become bloodied. What it sets off happens once a fight, unless it says every time (again)
   function bloodNow(t, src) {
     t.bloodDue = false;
+    if (scarOn(t, "nerve") && !t.once.nerve) { t.once.nerve = true; t.nerveDue = true; log("pc", nm(t) + " remembers the last time (a shaken nerve): no actions on their next turn."); }
     stiffen(t);
     if (!t.gp) return;
     var first = !t.gBlood; t.gBlood = true;
     gtrig(t, "bloodied", src, first ? {} : { again: true });
     getUpBloodied(t);
   }
-  function takeScar(t, cost) {
+  // id: which one they chose; the computer's heroes take any they can
+  function takeScar(t, id) {
+    var can = scarsFor(t.key, t.scarred), e = newScar(t.key, id || pick(can).id), s = scarInfo(e.id);
     t.once.scar = true; t.scarAsk = null;
     t.HP = 1;
     UI.setup.scars = UI.setup.scars || {};
-    UI.setup.scars[t.key] = cost || "a Scar";
-    log("pc", nm(t) + " refuses to fall and takes a <b>Scar</b>" + (cost ? ", " + esc(cost) : "") + " (once a session): back to 1 HP.");
+    UI.setup.scars[t.key] = s.name;
+    keepScar(t.key, e);
+    t.scarred = (t.scarred || []).concat(Object.assign({ fresh: 1 }, e));
+    log("pc", nm(t) + " refuses to fall and takes a <b>Scar</b>, " + s.name + " (once a session): back to 1 HP. " + (e.of ? "They roll for what they lose: " + e.of.map(function (n) { return "<b>" + esc(n) + "</b>"; }).join(" and ") + ". " : "") + "The cost starts with their next fight.");
+    if (e.id === "debt") takeDebt(t, "a Scar");
     if (t.bloodDue) bloodNow(t, null);
     fx("float", { on: t.id, text: "Scar!", cls: "crit" });
-    moment(t.name + " took a Scar" + (cost ? ", " + cost + "," : "") + " rather than fall.");
+    moment(t.name + " took a Scar, " + s.name + ", rather than fall.");
   }
   // a hero the player controls has dropped to 0 HP with their Scar unused: ask
   async function settleScars() {
@@ -2953,8 +3053,8 @@
       t.scarAsk = null;
       if (t.once.scar) { defeat(t, src); continue; }
       render();
-      var v = await askModal(t, t.name + " is going down", nm(t) + " drops to 0 HP" + (src ? " from " + nm(src) + "'s attack" : "") + ". Once a session, instead of falling, a hero can take a <b>Scar</b>: back up at 1 HP, at a lasting cost in the story. Scars clear at story milestones.",
-        SCAR_COSTS.map(function (c) { return { label: "Take a Scar: " + c[0], text: c[1], v: c[0] }; }).concat([{ label: "Fall", text: "Defeated: take a Wound (" + (t.wounds + 1) + " of 4) and keep the Scar for later. An ally at Close can Rescue you.", v: null, dim: true }]), "kp-mscar");
+      var v = await askModal(t, t.name + " is going down", nm(t) + " drops to 0 HP" + (src ? " from " + nm(src) + "'s attack" : "") + ". Once a session, instead of falling, a hero can take a <b>Scar</b>: back up at 1 HP, at a cost that starts with the next fight and lasts until the Scar clears.",
+        scarsFor(t.key, t.scarred).map(function (s) { return { label: "Take a Scar: " + s.name, text: s.cost(t.T), v: s.id }; }).concat([{ label: "Fall", text: "Defeated: take a Wound (" + (t.wounds + 1) + " of 4) and keep the Scar for later. An ally at Close can Rescue you.", v: null, dim: true }]), "kp-mscar");
       if (v) takeScar(t, v); else defeat(t, src);
       render();
     }
@@ -3075,6 +3175,7 @@
   function conviction(u) {
     if (!u || !u.conv || u.side !== "pc" || u.crew || !alive(u) || u.roundFlags.conv) return;
     u.roundFlags.conv = true;
+    if (scarOn(u, "vow")) { log("info", nm(u) + " does what they believe in, and it rings hollow (a broken vow): no Flame."); return; }
     if (gaveUp(u, "Joy")) { log("info", nm(u) + " does what they believe in, and feels nothing: no Flame."); return; }
     addFlame(u, 1);
     log("pc", nm(u) + " acts on a Conviction, <i>" + esc(u.conv) + "</i>: +1 Flame.");
@@ -6228,7 +6329,8 @@
       if (old) { u.roundFlags.cleared = true; clearStatus(u, old); log("foe", nm(u) + " shrugs off " + old + "."); }
       Object.keys(u.st).forEach(function (s0) { u.st[s0].seen = true; });
     }
-    var acts = S(u, "Stunned") ? 0 : S(u, "Dazed") ? 1 : 2;
+    var acts = S(u, "Stunned") || u.nerveDue ? 0 : S(u, "Dazed") ? 1 : 2;
+    u.nerveNow = !!u.nerveDue; u.nerveDue = false; // a shaken nerve
     var gasp = acts > 1 && winded(u);
     u.gasp = gasp;
     if (gasp) { acts = 1; log("pc", nm(u) + " is winded: one action this turn."); }
@@ -6421,7 +6523,7 @@
     if (!inTurnUndo()) return undoEnd();
     var s = G.undo.list.pop();
     fx("undo", {});
-    restoreUnits(s.units);
+    restoreUnits(s.units); scarSync();
     restoreFeats(s.feats);
     var t = G.turn;
     Object.keys(t).forEach(function (k) { if (k !== "u") delete t[k]; });
@@ -6450,7 +6552,7 @@
     var h = G.hist.pop();
     G.token = {}; // the turns that followed are dropped; the loop starts again inside this one
     G.waiting = null;
-    restoreUnits(h.units);
+    restoreUnits(h.units); scarSync();
     restoreFeats(h.feats);
     var g = JSON.parse(h.g);
     UNDO_G.forEach(function (k) { G[k] = g[k]; });
@@ -8593,7 +8695,7 @@
     if (u.vanishTill) await gReturn(u);
     if (!bonusActs) await clanTurn(u);
     if (u.bonusFull) { G.turn.moved = false; u.bonusFull = false; }
-    if (!quiet) log("turn", nm(u) + (bonusActs ? " takes an action now" : "'s turn") + (acts === 0 ? " (Stunned: no actions)" : acts === 1 && !bonusActs && S(u, "Dazed") ? " (Dazed: one action)" : "") + ".");
+    if (!quiet) log("turn", nm(u) + (bonusActs ? " takes an action now" : "'s turn") + (acts === 0 ? S(u, "Stunned") ? " (Stunned: no actions)" : " (a shaken nerve: no actions)" : acts === 1 && !bonusActs && S(u, "Dazed") ? " (Dazed: one action)" : "") + ".");
     if (!bonusActs && !quiet) announce(u);
     if (!bonusActs && eyeForm(u) && alive(u)) { var eyeTok = G.token; render(); await openEye(u); if (G.token !== eyeTok) return false; }
     if (!bonusActs && hunts(u) && (!u.quarry || quarryFell(u))) { u.quarryLocked = false; autoQuarry(u); }
@@ -8794,7 +8896,7 @@
     var base = u.edge + nextDmg(u) + corona(u) + (u.kind === "mob" && u.bodies >= 3 ? Math.floor(u.bodies / 3) : 0) + (oneCut(u) || o.slash ? 1 : 0) + (o.slash ? u.T : o.judge ? Math.ceil(u.T / 2) : 0) + (o.paid ? paidFor(u) : 0) + finishing(u, t) + fedByWounds(u) + payOn(u, t) + lineOn(u, t, { preview: true, gname: o.gen && o.gen.gname }) + (o.will || 0);
     var ga = o.gen || {};
     if (ga.edge && ga.edge !== "W") base += gv(ga.edge, u);
-    if (ga.edgeFrom) base += (ga.edgeFrom === "Guard" ? u.guard : u.halo || 0) - u.edge;
+    if (ga.edgeFrom) base += (ga.edgeFrom === "Guard" ? u.guard : u.halo || 0) - u.edge - (u.wpnScar || 0);
     if (ga.dmg) base += gv(ga.dmg, u);
     if (ga.pierce && ga.pierce !== "all") arm = Math.max(0, arm - ga.pierce);
     if (ga.asDrawn) u.asHold = ga.asDrawn;
@@ -9551,6 +9653,7 @@
   // Set up a character's abilities from the rules data (your own characters:
   // the quick-start heroes run on the hand-written code alone).
   function genSetup(u, h, again) {
+    h = forgets(h, u.forgot); // a Scar: a forgotten technique
     u.stanceArmor = 0;
     u.gp = []; u.gacts = []; u.riders = {}; u.gonce = {}; u.gints = []; u.reso = !!h.resonant; u.noKit = !!h.noKit; u.resoOf = h.resoOf || null;
     u.clan = clanFor(h); u.known = again && u.known || {};
@@ -10556,7 +10659,7 @@
     // Words of Power: a Word adds the Will die or the Word-Smith's Tier, whichever is higher, without asking
     else if (word && !x.edge) x.will = Math.max(spendWill(u), u.T);
     else if (at.dmgWill || (at.art || artist(u)) && o.spendWill && at.edge !== "W" && !at.term) x.will = spendWill(u);
-    if (at.edgeFrom) { var ef = (at.edgeFrom === "Guard" ? u.guard : u.halo || 0) - u.edge; x.edge = (x.edge || 0) + (at.edgeMax ? Math.max(0, ef) : ef); }
+    if (at.edgeFrom) { var ef = (at.edgeFrom === "Guard" ? u.guard : u.halo || 0) - u.edge - (u.wpnScar || 0); x.edge = (x.edge || 0) + (at.edgeMax ? Math.max(0, ef) : ef); }
     if (at.dmg) x.dmg = gv(at.dmg, u);
     if (at.bonusOnly) x.bonusOnly = 1;
     if (at.flat) x.flat = gv(at.flat, u);
@@ -14967,7 +15070,7 @@
   // happen. On a token (statusChips) and in the side panel (nowRow), so a new one shows in both.
   // own: for their panel, which has rows of its own for Hold, the Hide and lowered Guard
   function tallyChips(u, own) {
-    var out = [];
+    var out = own ? scarChips(u) : [];
     if (u.airWings) out.push('<span class="kp-st kp-st-form" title="Wings on the Breath: you fly, Strikes reach Short, and one that hits deals +' + 3 * u.T + " damage, once a turn. If your focus breaks, or a Strike misses, they fold and you take " + 2 * u.T + ' damage">Wings ' + u.airWings + "</span>");
     if (u.holdT) out.push('<span class="kp-st" title="Stop Time: until your next turn starts, if your focus breaks you take ' + 3 * u.T + ' damage, ignoring Armor. A Strike that misses in the extra turn breaks it">Holding Stop Time</span>');
     if (gtag(u, "drinks") && u.thirst) out.push('<span class="kp-st kp-st-blood" title="Drinking Edge: +' + hungerDmg(u) + " damage" + (u.feast ? ". Until the fight ends the weapon drinks from a foe at Close at the end of each turn" : u.thirst >= 3 ? ". At the end of each turn the weapon drinks from its bearer or an ally at Close, until it drops a foe" : ". At 3 the weapon starts to drink") + '">Hunger ' + u.thirst + "</span>");
@@ -15134,7 +15237,7 @@
     var h = u.side === "pc" && !u.crew && !u.lieut && HEROES[u.key] ? heroNow(u) : null, on = [], ints = [], seen = {};
     if (!h) return [];
     function put(to, name, text, off) { if (!seen[name] && name !== h.form) { seen[name] = 1; to.push({ name: name, text: text, off: off || "" }); } }
-    function shut(n) { return u.alone && u.alone.indexOf(n) >= 0 ? "Off: " + u.form + " shuts out other styles." : ""; }
+    function shut(n) { return (u.forgot || []).indexOf(n) >= 0 ? "Forgotten: a Scar." : u.alone && u.alone.indexOf(n) >= 0 ? "Off: " + u.form + " shuts out other styles." : ""; }
     [h.custom ? h : null, h.custom ? null : h.lootKit].forEach(function (k) {
       var pl = k && k.plan; if (!pl) return;
       ["always", "opening", "bloodied", "once", "watch"].forEach(function (g) {
@@ -15144,7 +15247,7 @@
     if (!h.custom) h.abil.forEach(function (n) {
       var s = afx(n), text = TEXT[n] || UNSAID[n] || "";
       if (s ? isActive(s) : actionById(n)) return;
-      put(s && s.t === "I" || /^(Interrupt|Spell \([^)]*\), interrupt)/.test(text) ? ints : on, n, text, "");
+      put(s && s.t === "I" || /^(Interrupt|Spell \([^)]*\), interrupt)/.test(text) ? ints : on, n, text, shut(n));
     });
     perksOf(h).forEach(function (p) {
       var used = u.perks && perkUsed(u, p.name);
@@ -15577,6 +15680,7 @@
     a.roundFlags = rf; t.once = on;
     var gh = a.gp && a.gp.length ? gsum(a, "hit", kind, t, Object.assign(gctx(a, t, kind, Object.assign({ preview: true }, o || {})), { preview: true })).n : 0;
     if (sureOf(a, t, kind, o)) return { p: 100, why: [sureOf(a, t, kind, o) + ": it can't miss"], net: bc.net };
+    if (knownWeak(a, t, kind, o)) return { p: 100, why: ["A known weakness: it can't miss"], net: bc.net };
     if (kind === "strike" && holdOn(a, t) >= 4) return { p: 100, why: ["Hold 4: it can't miss"], net: bc.net };
     if (kind === "strike" && a.lifeCut && a.lifeCut.on) return { p: 100, why: ["The Life Cut: it can't miss"], net: bc.net };
     var far = farAim(a, t, kind), need = defense(t, a) - (a.hit || 0) - gh + far + aimLost(a) - kickAim(a, kind, o) - readHit(bc.why), n = Math.min(Math.abs(bc.net), 6), p = 0;
@@ -16231,6 +16335,15 @@
       Object.keys(CONV_TRIGGERS).map(function (t) { return '<option value="' + t + '"' + (t === on ? " selected" : "") + ">" + esc(CONV_TRIGGERS[t]) + "</option>"; }).join("") + "</select></p>";
   }
 
+  // the Scars a hero carries, what each costs, and a button for when the story clears it
+  function scarsHtml(k, look) {
+    var h = HEROES[k], l = carriedScars(k); if (!l.length) return "";
+    return '<ul class="kp-scars">' + l.map(function (e) {
+      var s = scarInfo(e.id);
+      return "<li><span><strong>Scar: " + esc(s.name) + ".</strong> " + esc(s.cost(h.T || 1, e)) + (look ? "" : ' <span class="kp-hint">To clear it: ' + esc(s.clear.charAt(0).toLowerCase() + s.clear.slice(1)) + "</span>") + "</span>" +
+        (look ? "" : '<button type="button" class="kp-btn kp-sm" data-clearscar="' + esc(k) + '" data-id="' + e.id + '" aria-label="Clear ' + esc(h.name) + "'s Scar: " + esc(s.name) + '" title="When the story clears it, or as the one Scar you clear at a Tier climb">Clear</button>') + "</li>";
+    }).join("") + "</ul>";
+  }
   function setupHtml() {
     var s = UI.setup, camp = CAMP.run();
     registerRoster();
@@ -16238,10 +16351,10 @@
       var h = HEROES[k], v = s.party[k] || "off";
       var wd = woundsOf(k), sc = scarOf(k);
       return '<div class="kp-hero"><div><b>' + esc(h.name) + "</b>, " + esc(h.title) + (h.base ? ' <span class="kp-pill">Tier ' + ROMAN[h.T] + "</span>" : "") + (h.custom ? ' <span class="kp-pill">Tier ' + ROMAN[h.T] + '</span> <button type="button" class="kp-btn kp-sm kp-forget" data-forget="' + esc(k) + '" title="Remove from this list (the creator keeps the build)">Remove</button>' : "") + (wd && !CAMP.arena.picking() ? ' <span class="kp-wound">' + (wd >= 4 ? "4 Wounds: out of the story" : wd + " Wound" + (wd > 1 ? "s" : "") + ", max HP " + (h.HP - wd * Math.floor(h.HP / 4)) + "/" + h.HP) + "</span>" : "") +
-        (sc ? ' <span class="kp-pill kp-scar" title="Once a session; Scars clear at story milestones">Scar: ' + esc(sc) + "</span>" : "") +
+        (sc && !CAMP.arena.picking() ? ' <span class="kp-pill" title="A Scar is once a session: this hero can\'t take another until a new one">Scar used</span>' : "") +
         (haloCarried(k) > h.halo ? ' <span class="kp-pill kp-halocarry" title="Halo cools by 2 after a fight; a long rest puts it out">✦ Halo ' + haloCarried(k) + " still lit</span>" : "") +
         (debtOf(k) ? ' <span class="kp-pill" title="Debt stays between fights. At the limit every roll takes a curse.">Debt ' + debtOf(k) + " of " + (debtBase(h) + (h.abil.indexOf("Good Credit") >= 0 ? 2 : 0)) + '</span> <button type="button" class="kp-btn kp-sm" data-paydebt="' + esc(k) + '" title="A service, a treasure, a Conviction betrayed or a Scar pays off 1 Debt">Pay 1</button>' : "") +
-        '<p class="kp-hint">' + esc(h.disc) + " · " + esc(h.path) + " Path · " + esc(h.gear) + "</p>" + (v !== "off" ? "<p>" + BAG.pill(k) + "</p>" : "") + (h.buys ? '<p class="kp-hint">Since Tier I: ' + esc(h.buys) + "</p>" : "") + convRow(k) + "</div>" +
+        '<p class="kp-hint">' + esc(h.disc) + " · " + esc(h.path) + " Path · " + esc(h.gear) + "</p>" + (v !== "off" ? "<p>" + BAG.pill(k) + "</p>" : "") + (CAMP.arena.picking() ? "" : scarsHtml(k)) + (h.buys ? '<p class="kp-hint">Since Tier I: ' + esc(h.buys) + "</p>" : "") + convRow(k) + "</div>" +
         '<div class="kp-seg">' + [["off", "Out"], ["me", NET.host && v === "me" && NET.seat(k) !== NET.me ? NET.name(NET.seat(k)) : "You"], ["ai", "AI"]].map(function (o) { return '<button type="button" class="kp-btn kp-sm' + (v === o[0] ? " kp-on" : "") + '" data-party="' + k + '" data-v="' + o[0] + '">' + esc(o[1]) + "</button>"; }).join("") + "</div></div>";
     };
     var qsT = CAMP.arena.picking() ? 1 : clamp(+s.qsTier || 1, 1, 3);
@@ -17994,7 +18107,7 @@
     ps.forEach(function (g) { g[1].forEach(function (x) { seen[x.name] = 1; if (!m || x.name !== m[1]) (g[0] === "Interrupts" ? ints : on).push(x); }); });
     var chip = function (n, off) { return '<span class="kp-kc' + (off ? " kp-poff" : "") + '">' + esc(n) + "</span>"; };
     var acts = (h.custom ? h.loadout : h.abil).filter(function (n) { return !seen[n] && n !== h.form; });
-    rows.push(["Abilities", acts.map(function (n) { return chip(n); }).join("")], ["Interrupts", ints.map(function (x) { return chip(x.name, x.off); }).join("")], ["Passives", on.map(function (x) { return chip(x.name, x.off); }).join("")],
+    rows.push(["Abilities", acts.map(function (n) { return chip(n, (u.forgot || []).indexOf(n) >= 0); }).join("")], ["Interrupts", ints.map(function (x) { return chip(x.name, x.off); }).join("")], ["Passives", on.map(function (x) { return chip(x.name, x.off); }).join("")],
       ["Halo", (m ? chip(at + " " + m[1], u.halo < at) : "") + (h.sig ? chip("6 " + h.sig, u.halo < 6) : "")], ["Gear", esc(h.gear || "")]);
     return (h.form && !h.noForm ? '<div class="kp-kform">' + gi("yin-yang") + "<span><b>" + esc(h.form) + "</b> " + esc(text.charAt(0).toUpperCase() + text.slice(1)) + "</span></div>" : "") +
       '<div class="kp-kit">' + rows.filter(function (r) { return r[1]; }).map(function (r) { return "<small>" + r[0] + "</small><div>" + r[1] + "</div>"; }).join("") + "</div>";
@@ -18475,7 +18588,8 @@
     }
     if (ds.tierset !== undefined) { UI.setup.tier = +ds.tierset; saveSetup(); render(); return; }
     if (ds.qstier) { UI.setup.qsTier = +ds.qstier; saveSetup(); render(); return; }
-    if (ds.paydebt) { UI.setup.debt[ds.paydebt] = Math.max(0, debtOf(ds.paydebt) - 1); CAMP.paid(ds.paydebt); saveSetup(); render(); return; }
+    if (ds.clearscar) { clearScar(ds.clearscar, ds.id); CAMP.healed(ds.clearscar, ds.id); saveSetup(); render(); return; }
+    if (ds.paydebt) { UI.setup.debt[ds.paydebt] = Math.max(0, debtOf(ds.paydebt) - 1); CAMP.paid(ds.paydebt); if (!debtOf(ds.paydebt)) { clearScar(ds.paydebt, "debt"); CAMP.healed(ds.paydebt, "debt"); } saveSetup(); render(); return; }
     if (ds.tidy) {
       if (ds.tidy === "open") tidyOpen(); else if (ds.tidy === "go") tidyGo(); else if (ds.tidy === "back") tidyBack(); else UI.tidy = null;
       saveSetup(); render(); return;
@@ -18620,7 +18734,7 @@
     attacks: function (k) { return foeAttacks(k).text; }, buildMap: buildMap, gatherField: gatherField, saveSetup: saveSetup, render: render });
 
   // XP, bags and loot
-  BAG = window.KSBDItems({ esc: esc, UI: UI, root: root, HEROES: HEROES, BASE: BASE, ROMAN: ROMAN, NET: NET, TUT: TUT, afx: afx, isCustom: isCustom, armWhy: armWhy,
+  BAG = window.KSBDItems({ esc: esc, UI: UI, root: root, HEROES: HEROES, BASE: BASE, ROMAN: ROMAN, NET: NET, TUT: TUT, afx: afx, isCustom: isCustom, armWhy: armWhy, scarsFor: scarsFor, newScar: newScar, scarInfo: scarInfo,
     resolve: function (h) { return (h.attrs || {}).Resolve || 2; }, creator: CREATOR,
     state: function () { return G; }, saveSetup: saveSetup, render: render, log: log, usable: function (n) { return genUsable(afx(n)); }, level: function (n) { var s = afx(n); return playLevel(n) || s && s.s === "story"; }, dup: function (src, n) { return !!AFX[src + "::" + n]; },
     fight: { ACTIONS: ACTIONS, TEXT: TEXT, SLOTS: SLOTS, ICONS: ICONS, nm: nm, byId: byId, alive: alive, dist: dist, band: band, reachOf: reachOf, guardOf: guardOf, areaArmor: areaArmor, damage: damage, diceOne: diceOne, sip: sip, addFlame: addFlame, setStatus: setStatus, clearStatus: clearStatus, bad: bad, sideOf: sideOf, zones: ZS, gv: gv,
@@ -18628,7 +18742,7 @@
   registerRoster();
 
   // campaigns: the builder, and the one being played
-  CAMP = window.KSBDCampaigns({ esc: esc, SOLO: SOLO, look: LOOKS.worn, assets: LOOKS.base, restUp: restUp, UI: UI, root: root, APP: APP, APP_HOME: APP_HOME, creator: CREATOR, BAG: BAG, HEROES: HEROES, BASE: BASE, isCustom: isCustom, roster: roster, registerOne: registerOne, FOES: FOES, ENCOUNTERS: ENCOUNTERS, ROMAN: ROMAN, FIGHTS: FIGHTS, MAPS: MAPS, NET: NET, tab: GAME.tab, tabNow: GAME.tabNow,
+  CAMP = window.KSBDCampaigns({ esc: esc, SOLO: SOLO, look: LOOKS.worn, assets: LOOKS.base, restUp: restUp, scarsOf: carriedScars, clearScar: clearScar, clearScars: clearScars, scarsHtml: scarsHtml, UI: UI, root: root, APP: APP, APP_HOME: APP_HOME, creator: CREATOR, BAG: BAG, HEROES: HEROES, BASE: BASE, isCustom: isCustom, roster: roster, registerOne: registerOne, FOES: FOES, ENCOUNTERS: ENCOUNTERS, ROMAN: ROMAN, FIGHTS: FIGHTS, MAPS: MAPS, NET: NET, tab: GAME.tab, tabNow: GAME.tabNow,
     findEnc: findEnc, saved: savedFight, dropFight: dropFight, endFight: function () { if (G) { G.token = {}; G.waiting = null; } }, saveSetup: saveSetup, render: render, log: log, state: function () { return G; } });
   // the grandest of the arena's floors, as a fight of its own
   (function (e) { gatherField(e); buildMap(e); ENCOUNTERS.push(e); })({ id: "champion", name: "The Champion's Floor", level: "Standard", text: "A bout on the arena's grandest floor, round the block where its champions are made.",
@@ -18647,9 +18761,10 @@
   // test hook: lets an automated check read the state and run fights
   window.KSBDPlay = {
     state: function () { return G; }, d3: D3, resume: resumeFight, saved: savedFight, ui: UI, campaigns: CAMP, newGame: newGame, heroes: HEROES, foes: FOES, encounters: ENCOUNTERS, maps: MAPS, fights: FIGHTS, monsters: MONS, looks: LOOKS, tut: TUT, net: NET, bag: BAG, base: BASE,
-    setup: function (o) { Object.assign(UI.setup, { wounds: {}, halo: {}, soul: {} }, o); UI.screen = "play"; if (G) G.token = {}; newGame(); },
+    setup: function (o) { Object.keys(UI.setup.scarred || {}).forEach(clearScars); Object.assign(UI.setup, { wounds: {}, halo: {}, soul: {} }, o); UI.screen = "play"; if (G) G.token = {}; newGame(); },
     // for the movement tests
     _t: { rollAttack: rollAttack, summonTurns: summonTurns,
+      SCARS: SCARS, carriedScars: carriedScars, scarsFor: scarsFor, newScar: newScar, keepScar: keepScar, clearScar: clearScar, scarSync: scarSync, takeScar: takeScar, mkHero: mkHero, boonsOn: boons, undoNow: undo, tallyChips: tallyChips, passivesOf: passivesOf,
       PERKS: PERKS, perksOf: perksOf, rollFlame: rollFlame, flameEst: flameEst, dropHalo: dropHalo, hurtBy: hurtBy, // Attribute perks
       pairAt: pairAt, climbAway: climbAway, // The Shadow Arts
       bonusNow: bonusNow, clubWith: clubWith, foeRushIn: foeRushIn, // Demon Flips the Cart

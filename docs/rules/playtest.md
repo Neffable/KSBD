@@ -4065,6 +4065,33 @@ python3 tools/combat-sim/level.py try 'perks=False' 'perks=True' -- Cutter
 python3 tools/combat-sim/level.py try 'perks=none' 'perks=Heavy Hands' -- Cutter
 ```
 
+## Scars
+
+At the end of December 2026 [Scars](combat.md#scars) got costs you feel in a fight. Each was measured on one hero of each Discipline, in a party of four and alone, at every Tier, without martial trees: 20,480 fights a line in each column. The yardstick is the same hero with this session's Scar used up and no cost, who wins 80.8% in a party and 77.1% alone.
+
+| Scar | Wins lost in 100, in a party | Alone | Average |
+| --- | --- | --- | --- |
+| Broken weapon | 1.2 | 5.4 | 3.3 |
+| Lost name | 1.8 | 6.0 | 3.9 |
+| Debt to a devil | 1.5 | 5.2 | 3.4 |
+| Maimed leg | 2.5 | 5.2 | 3.9 |
+| Maimed eye | 1.1 | 4.8 | 3.0 |
+| Forgotten technique | 1.7 | 4.7 | 3.2 |
+| Broken vow | 1.7 | 5.2 | 3.5 |
+| Shaken nerve | 2.2 | 5.6 | 3.9 |
+| Known weakness | 2.1 | 4.9 | 3.5 |
+| *A Wound, to compare* | 2.7 | 9.8 | 6.3 |
+
+- **Having a Scar ready is worth 6.5 wins in 100**, about twice what carrying one costs. So taking one is a good trade the first time, and a poor one by the third.
+- **With martial trees they cost less**, 2 to 3.3 on average (320 fights each), because everyone wins more.
+- **It depends a little on who you are.** Picking the cheapest Scar for their Discipline, a hero loses 2 on average, and at least 1.1.
+- **The broken vow is partly a guess.** The test's heroes have no Convictions, so it takes it that one gives Flame on 60% of turns.
+- **Tried and dropped**: losing your Signature (8 for the Mystic, nothing for the Cutter), choosing which ability to forget (free for some), no interrupts, no Attribute perks, starting at 0 Flame, and a first Strike that misses.
+
+```
+python3 tools/combat-sim/scars.py 1280 spent dmg=h low_atk hp=T1 def=3 hit=2
+```
+
 ## Still to test
 
 - Iron's Armor of 1 instead of 2: the win rates, and the gaps between Paths and between Iron's four Disciplines.
