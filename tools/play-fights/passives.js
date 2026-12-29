@@ -36,7 +36,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   // on the map it stands on the foe, not on Mathra, and in the target's row and card. Pressing another moves it, a Strike spends it
   const line = () => p.evaluate(() => { const g = KSBDPlay.state(), on = {}; g.units.forEach(u => { const e = document.querySelector('.kp-tok[data-unit="' + u.id + '"] .kp-sts'), m = e && /The Line \d+/.exec(e.textContent); if (m) on[u.name] = m[0]; }); return on; });
   A.deepEqual(await line(), { [foe]: 'The Line 2' });
-  A.match(await p.evaluate(() => [...document.querySelectorAll('.kp-tgtst .kp-st')].map(e => e.textContent + ': ' + e.title).join()), /The Line 2: Mathra's next Bladed Strike against it deals \+2 damage/);
+  A.match(await p.evaluate(() => [...document.querySelectorAll('.kp-tg.kp-on .kp-tgline')].map(e => e.textContent + ': ' + e.title).join()), /The Line 2: Mathra's next Bladed Strike against it deals \+2 damage/);
   const fid = await p.evaluate(() => KSBDPlay.state().units.find(x => x.side === 'foe').id);
   await p.locator('.kp-tok[data-unit="' + fid + '"]').hover(); await p.waitForFunction(() => /The Line 2\s+Mathra's next Bladed Strike/.test((document.querySelector('.kp-scst') || {}).textContent || ''), null, { timeout: 5000 });
   if (SHOTS) await p.screenshot({ path: path.join(SHOTS, 'the-line-on-the-foe.png') });
