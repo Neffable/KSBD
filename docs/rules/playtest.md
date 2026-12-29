@@ -579,7 +579,7 @@ Four of the build together, every one of them with the companion:
 
 ### The hunt beside every style
 
-[Fierce Horse Soul](styles.md#fierce-horse-soul) used to be a full style, and came last of the 24 in [One of each style](#one-of-each-style). As the second companion art it went through the same fights. Several styles have been rebuilt since the tables above, so these were run again for everyone. Each cell shows the build alone, then with Five Elements, then with Fierce Horse Soul. 2,000 fights a cell.
+[Fierce Horse Soul](styles.md#fierce-horse-soul) used to be a full style, and came last of the 24 in [One of each style](#one-of-each-style). As the second companion art it went through the same fights. (It has been [tidied](#fierce-horse-soul-tidied) since, so these are the older numbers.) Several styles have been rebuilt since the tables above, so these were run again for everyone. Each cell shows the build alone, then with Five Elements, then with Fierce Horse Soul. 2,000 fights a cell.
 
 One of the build in a bare party:
 
@@ -3629,6 +3629,51 @@ One Leisure Kicks fighter with three fighters of other styles: how many more fig
 - **Not played by the script:** pushes, bands, Prone, Halo, *Flicker Kick*, *Out of Nowhere* and the capstone.
 
 `python3 tools/combat-sim/leisure.py` runs the table. It lets anyone Declare, so don't compare it with the older style tables. `builds.py proud`, further up this page, still plays the tree as it was before.
+
+## Fierce Horse Soul, tidied
+
+[Fierce Horse Soul](styles.md#fierce-horse-soul) kept its shape and got one idea to follow: *you chose one person, and you won't stop until they answer for it*. Nine of its twelve nodes changed. *Hardship*, *Breath Mends Body* and *Taken Alive* didn't.
+
+The main style is the average of seven: Sword Law, Pattram, Pankrash, Krayu Mat, Murderous Blade, Head of John and the Rider. *Free on top* adds the whole companion art to it. *Same XP* pays for the art by leaving out the main style's newest nodes. Fights won in 100, before / after. Differences of 1 point are mostly luck.
+
+One hunter with three fighters of other styles:
+
+| Tier | Main style only | Free on top | Same XP |
+| --- | --- | --- | --- |
+| I | 61 | 63 / 62 | the same |
+| II | 70 | 70 / 70 | 70 / 68 |
+| III | 69 | 70 / 68 | 64 / 64 |
+| IV | 73 | 74 / 74 | 69 / 68 |
+| V | 89 | 90 / 90 | 86 / 86 |
+
+One hunter alone, against ordinary groups:
+
+| Tier | Main style only | Free on top | Same XP |
+| --- | --- | --- | --- |
+| I | 74 | 77 / 76 | the same |
+| II | 74 | 77 / 76 | 75 / 73 |
+| III | 70 | 74 / 73 | 66 / 66 |
+| IV | 67 | 72 / 71 | 67 / 65 |
+| V | 69 | 74 / 73 | 66 / 66 |
+
+One hunter alone, against a single Legend. It's a Tier lower than the hunter, except at Tier I:
+
+| Tier | Main style only | Free on top | Same XP |
+| --- | --- | --- | --- |
+| I | 13 | 19 / 16 | the same |
+| II | 67 | 76 / 72 | 72 / 69 |
+| III | 81 | 87 / 87 | 80 / 80 |
+| IV | 59 | 75 / 72 | 65 / 62 |
+| V | 74 | 82 / 81 | 75 / 74 |
+
+- **It's still a side dish.** For the same XP it's level with the main style or a little behind. The one place it's ahead is alone against one strong foe, which is what it's for.
+- **The old pin wasn't worth using.** *Close and Pin* was a gambit, so it cost the turn's Strike and lowered the win rate. As a Press for 1 Flame it's safe to use. *Before* leaves the old pin out.
+- **Breath is stored by closing in, not by holding back a Strike.** It's capped at your Tier now. At Tier + 1, the art was 6 points better than the same XP at Tier II against a Legend.
+- **The fist runs instead of doubling.** A run-up of two bands and breath that counts twice were too strong together.
+- **The capstone isn't in the tables,** because it works once a story. In the one fight it's used, it takes a lone hunter from 81 to 88 against a Legend at Tier V.
+- **Not played by the script:** distance. It guesses how often a foe walks away or stands in the blast. It also leaves out the hunter's safety from pushes, Dazed, Stunned and Prone.
+
+`python3 tools/combat-sim/fierce_horse.py 1500 12345 party` runs the first table. Use `alone` or `legend` in place of `party` for the others.
 
 ## Crashing Wave, tidied up
 

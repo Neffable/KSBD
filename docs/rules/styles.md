@@ -2198,7 +2198,7 @@ The angels' art of the long hunt. You choose one quarry, run it down wherever it
 
 **Needs:** An angelic order to teach you. Any Origin can learn it, though most who practise it are angels. It's a [companion art](#companion-arts): it works beside any Form except Ki Rata's *Single Point*, and you can learn only one.
 
-**Practice (root):** **Relentless Pursuit** · Free: at the start of a fight, name one foe you can see as your **Quarry**. While you can see it, your free move toward it ignores difficult features and Withdraw, and you can't be pushed or made Immobile. If it's **Guilty**, you also can't be Dazed, Stunned or knocked Prone.
+**Practice (root):** **Relentless Pursuit** · Free: at the start of a fight, name one foe you can see as your **Quarry**. While you can see it, your free move toward it ignores difficult features and Withdraw, and you can't be pushed or made Immobile. If it's **Guilty**, you also can't be Dazed, Stunned or knocked Prone. A blow of yours that would drop your Quarry can leave it alive and helpless instead.
 
 **The Quarry.** Everything in this art is about one foe at a time.
 
@@ -2217,36 +2217,38 @@ The angels' art of the long hunt. You choose one quarry, run it down wherever it
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Unlimited Chariot** | Passive | Practice | While you can see your Quarry and it isn't at Close, Sprint is free once a turn. Out of combat, you can run any distance and never tire. |
-| II | **Run It Down** | Interrupt | Unlimited Chariot | When your Quarry Withdraws or moves away from you, follow it to Close. |
-| III | **Every Step Followed** | Upgrade of *Run It Down* | Run It Down | You can follow however it goes: up, over water, through a door or by teleport. It takes a curse on its next attack. |
+| I | **Unlimited Chariot** | Passive | Practice | Your free move toward your Quarry can cross two bands. Out of combat, you can run any distance and never tire. |
+| II | **Run It Down** | Interrupt | Unlimited Chariot | When your Quarry moves away from you or attacks someone else, and it's within Medium, move to Close to it. If it was attacking, that attack takes a curse. |
+| III | **Every Step Followed** | Upgrade of *Run It Down* | Run It Down | You can follow however it goes: up, over water, through a door or by teleport. If it was attacking someone else, you can become the target instead. |
 
-**Branch: The Arrest** (without harm).
+**Branch: The Arrest** (alive if you can).
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Close and Pin** | Gambit (2 Flame) | Practice | Your Quarry is Immobile until the end of its next turn. |
-| II | **Without Harm** | Upgrade of *Close and Pin* | Close and Pin | Your Quarry is also Pacified, and both last until it spends an action to break free. A blow of yours that would drop your Quarry can leave it alive and helpless instead. |
+| I | **Close and Pin** | Active · Press (1 Flame) | Practice | Press your Quarry. It's also Immobile until the end of its next turn. |
+| II | **Without Harm** | Upgrade of *Close and Pin* | Close and Pin | If your Quarry is bloodied, it's also Pacified, and both last until it spends an action to break free. |
 | III | **Taken Alive** | Gambit (3 Flame) | Without Harm | Your Quarry must be at Close, with HP no higher than twice your Tier, or three times your Tier if it's Guilty. You take it alive: it's out of the fight, and counts as beaten. |
 
 **Branch: The Long Breath** (saved up for years).
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Store the Breath** | Passive | Practice | At the end of each of your turns, if you can see your Quarry, store 1 breath, or 2 if you didn't Strike. You can hold up to your Tier + 1. When your Strike hits your Quarry, you can let all of it go for +1 damage each. |
+| I | **Store the Breath** | Passive | Practice | At the end of each of your turns, if you can see your Quarry, store 1 breath, or 2 if you moved closer to it this turn or it's Immobile. You can hold up to your Tier. When your Strike hits your Quarry, you can let all of it go for +1 damage each. |
 | II | **Hardship** | Upgrade of *Store the Breath* | Store the Breath | Once a round, when an attack damages you, store 1 breath. |
 | III | **Breath Mends Body** | Upgrade of *Store the Breath* | Hardship | When you let your breath go, you can regain that much HP instead of dealing the damage. |
 
-**Shared: The Quelling Fist** (all three roads in one blow).
+**Shared: The Quelling Fist** (the hunt in one blow).
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| IV | **Evil-Quelling Fist** | Active · Strike | Run It Down + Without Harm + Hardship | Once a fight, a Strike at Close against your Quarry. It can't be clashed, and breath you let go with it counts twice. If your Quarry is Guilty, it also ignores Armor. |
+| IV | **Evil-Quelling Fist** | Active · Strike | Hardship + Run It Down or Without Harm | Once a fight, run up to two bands toward your Quarry, then make a Strike against it at Close. Each band you run stores 1 breath, even past your limit. The Strike can't be clashed. If your Quarry is Guilty, it also ignores Armor. |
 
-**Capstone (Tier V, needs Evil-Quelling Fist):** **The Ten-Thousand-Year Evil-Quelling Fist** · Strike: only the oldest masters. Once a story, a Strike at Close against your Quarry that deals damage equal to your max HP. It can't be clashed.
+**Capstone (Tier V, needs Evil-Quelling Fist):** **The Ten-Thousand-Year Evil-Quelling Fist** · Strike: only the oldest masters. Once a story, a Strike at Close against your Quarry that deals damage equal to your max HP. It can't be clashed. On a hit the blast carries on: every other foe behind your Quarry, out to Medium, takes half as much.
 
-**An example.** Oru is a Tier III fighter in Pankrash's *The Circle*, and hunts a slaver who has just cut down a man on his knees. The slaver is Guilty, so no shove or stunning blow will stop Oru on the way. When it backs off across the yard, Oru follows it to Close with *Run It Down*. Two rounds of blows later Oru has stored 4 breath. The Strike hits, all 4 go into it, and the slaver is left with 7 HP. That's under three times Oru's Tier, so next turn 3 Flame and a gambit put it in chains instead of a grave.
+**An example.** Oru is a Tier III fighter in Pankrash's *The Circle*, and hunts a slaver who has just cut down a man on his knees. The slaver is Guilty, so no shove or stunning blow will stop Oru on the way. When it turns on one of Oru's friends across the yard, *Run It Down* puts Oru at its side and spoils the blow. Oru moved in and stayed on it, so after two turns they hold 3 breath, as much as a Tier III fighter can. The next Strike hits, all 3 go into it, and the slaver is left with 7 HP. That's under three times Oru's Tier, so next turn 3 Flame and a gambit put it in chains instead of a grave.
 
 ??? note "Design note"
 
-    This was a full style of 33 nodes, but what the lore says about it is narrow: closing with a quarry, subduing it without harm, running without tiring, and power stored for an age. As a whole style it was also the weakest in the [mock fights](playtest.md#one-of-each-style), because a fighter who only chases has little to do once they arrive. Ethan made it a companion art, so a hunter can arrive with any style they like. The nodes that were about something else went: herds, extra Armor, riding shots and finger strikes. The lore makes its user unstoppable within sight of a guilty target, and that's the picture behind the practice. See [Playtest results](playtest.md#a-companion-beside-every-style) for how it was measured.
+    This was a full style of 33 nodes, but what the lore says about it is narrow: closing with a quarry, subduing it without harm, running without tiring, and power stored for an age. As a whole style it was also the weakest in the [mock fights](playtest.md#one-of-each-style), because a fighter who only chases has little to do once they arrive. Ethan made it a companion art, so a hunter can arrive with any style they like. The nodes that were about something else went: herds, extra Armor, riding shots and finger strikes. The lore makes its user unstoppable within sight of a guilty target, and that's the picture behind the practice.
+
+    The art has one theme: you chose one person, and you won't stop until they answer for it. Six rules follow from that. It's a side dish, never better than the same XP in your main style. It works on one foe at a time, and only the blast at the very top breaks that. Guilt makes you unstoppable. You take them alive if you can: the arrest comes first, and the fist is for foes too dangerous to subdue. Patience is stored. And there's nowhere to run. The Chase is how you reach them, the Arrest is how you stop them, and the Long Breath is what you've been saving up. See Playtest results for [how it was measured](playtest.md#a-companion-beside-every-style) and [what the last tidy-up changed](playtest.md#fierce-horse-soul-tidied).
