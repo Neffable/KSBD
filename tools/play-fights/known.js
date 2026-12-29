@@ -49,6 +49,14 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
     return { n: m.bodies, of: m.startBodies, disc: e.querySelector('.kg-n').textContent, said: e.getAttribute('aria-label'), log: l.html, maths: /threshold/.test(String(l.m)) };
   });
   A.equal(mob.n, mob.of - 1); A.equal(mob.disc, String(mob.n)); A.ok(mob.said.includes(mob.n + ' bodies'), mob.said); A.match(mob.log, new RegExp('\\(' + mob.n + ' left\\)')); A.ok(mob.maths && /kp-hd/.test(mob.log), 'the maths stays veiled');
+  // the total is always there, for one foe or a mob; how it becomes bodies only once its numbers aren't hidden
+  const sums = await p.evaluate(() => {
+    const t = KSBDPlay._t, g = KSBDPlay.state(), m = g.units.find(u => u.key === 'thugs'), was = [m.bodies, m.startBodies, m.thr], a = g.units.find(u => u.tpl === 'monk');
+    const hit = (n, o, hide = true) => { m.bodies = m.startBodies = 20; m.thr = 3; g.hide = hide; const at = g.log.length; t.damage(m, n, a, o); g.hide = true; return g.log[at].html; };
+    const seen = h => h.replace(/<span class="kp-hd">[^<]*<\/span>/g, '').replace(/<[^>]*>/g, '').replace(m.name + ' ', ''), out = [hit(6), hit(7, { area: true }), hit(1, { oneBody: true }), hit(6, {}, false), hit(2, {}, false)].map(seen);
+    [m.bodies, m.startBodies, m.thr] = was; t.render(); return out;
+  });
+  A.deepEqual(sums, ['takes 6 damage and loses 2 bodies (18 left).', 'takes 7 damage and loses 3 bodies (17 left). An area takes one more.', 'loses 1 body (19 left).', 'takes 6 damage and loses 2 bodies (18 left). One for every 3 damage.', 'takes 2 damage and loses 1 body (19 left). Short of its threshold of 3, but a hit always takes one.']);
   k = await card('thugs'); A.ok(k.t.includes(mob.n + '/' + mob.of + ' bodies'), k.t); A.doesNotMatch(k.t, /threshold/i); await shot('mob'); await shut();
 
   // a hit gives the top, a miss the bottom, the same for the other rogue
