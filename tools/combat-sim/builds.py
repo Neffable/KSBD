@@ -255,10 +255,10 @@ def clan_struck(a, t, enemies, hit):
 
 def palms(T, **how):
     return dict(
-        palm={**dict(n=PALM['n'][T - 1] + (T >= 5), dmg=PALM['dmg'], again=True, great=T >= 2, all=T >= 5, many=T >= 5, boom=T >= 5), **how},
+        palm={**dict(n=PALM['n'][T - 1] + (T >= 5), dmg=PALM['dmg'], again=True, great=T >= 2, sure=1, all=False, chain=T >= 5, many=T >= 5, boom=T >= 5), **how},
         big=2, prayer=2, first_boon=1, parry=3 if T >= 2 else 4, parry_p=0.6, parry_cost=int(T < 5),
-        **(dict(calm=2, pen=0 if STATUS == 'once' else 9, st_pen=9, strike_st='Vulnerable', st_cost=1) if T >= 3 else {}),
-        **(dict(miss_flame=1, turn_point=1, turn_cost=3) if T >= 5 else {}))
+        **(dict(restrain=1, pen=0 if STATUS == 'once' else 9, st_pen=9, strike_st='Vulnerable', st_cost=1) if T >= 3 else {}),
+        **(dict(knee='new', turn_point=1, turn_cost=3) if T >= 5 else {}))
 
 
 def abbess(T, start=0, **pride):
@@ -734,6 +734,7 @@ def pc(path, T, cfg, mods):
         c.Armor = min(sim.ARMOR_CAP, c.Armor + 3)
     c.cancels = m.get('cancel', 0)
     c.points = m.get('turn_point', 0)
+    c.taught = set()  # A Short Lecture: the foes it has been used on
     c.shown_by = set()  # Pankrash: foes who have to show their wager first
     c.unders = set()  # Through the Guard: the foes you've used it on
     c.line = (None, 0)  # The Line (Clean Line): the foe and the stacks
@@ -750,13 +751,14 @@ def pc(path, T, cfg, mods):
 
 HATE = [0.6]      # how often a foe with Hatred goes for the one it hates, instead of taking the curse
 DECLARE = [False]  # anyone may Declare: +Tier damage, all their Flame on a miss
+PALM_NEAR = 0.3  # how often a foe has got to Close with someone who throws palms of air
 CLASH = [False]  # clashes of wills, for both sides (the `styles` test plays them; the older tables don't)
 
 
 def clash(a, t, m):
     """Clash of wills (combat.md): the target may spend its interrupt and enough Flame to match
     the Strike, or one more to win and hit back. True if the Strike is cancelled."""
-    if t.mob is not None or a.mob is not None or m.get('imperceptible') or clan_of(a).get('own') == 'Centipede' or clan_of(a).get('name') == 'Panther' and clan_of(a)['step'] >= 3 and a.sly or getattr(t, 'intr_round', 0) == ROUND[0]:
+    if t.mob is not None or a.mob is not None or m.get('imperceptible') or m.get('unseen') and (random.random() > PALM_NEAR if m['unseen'] == 'far' else not a.first_done) or clan_of(a).get('own') == 'Centipede' or clan_of(a).get('name') == 'Panther' and clan_of(a)['step'] >= 3 and a.sly or getattr(t, 'intr_round', 0) == ROUND[0]:
         return False
     bid = max(1, a.F + a.T - t.T)
     if t.F < bid:
@@ -1336,13 +1338,16 @@ def great_palm(a, t):
 
 def palm_dmg(a, t, great=False):
     p = a.m['palm']
-    return p['dmg'] + (PALM['great'] if great and bigger(a, t) else 0)
+    return p['dmg'] + (p.get('plus', PALM['great']) if great and bigger(a, t) else 0)
 
 
 def flurry(a, t, enemies, hit):
     """The rest of the palms. `hit`: the first one landed."""
     p, again, landed, swept = a.m['palm'], a.m['palm']['again'], [t] if hit else [], False
-    for _ in range(p['n']):
+    left = p['n'] + getattr(a, 'restrained', 0)
+    thrown_, chain = left, p.get('chain')
+    while left:
+        left -= 1
         up = [e for e in enemies if e.alive()]
         if not up:
             break
@@ -1355,11 +1360,16 @@ def flurry(a, t, enemies, hit):
             r, again = roll(net), False  # No Wasted Palm
         if r >= e.Def:
             landed.append(e)
-            swept = swept or e.mob is not None  # the extra palms take one body between them
+            swept = swept or e.mob is not None and not p.get('bodies')  # the extra palms take one body between them, or one each (A Palm for Everyone)
             take(e, palm_dmg(a, e))
             a.drops += not e.alive()
+        if not left and chain and len(landed) > thrown_:
+            left, chain = 1, False  # Every Palm Lands: one more palm
+    if p.get('sap') and len({id(e) for e in landed}) > 1:
+        for e in {id(e): e for e in landed}.values():
+            e.F = max(0, e.F - 1)  # A Palm for Everyone, as it was before 29 December 2026
     if p['all'] and len(landed) > p['n']:
-        if LESS_FLAME[0]:  # Every Palm Lands: 1 more damage from the last one
+        if LESS_FLAME[0]:  # Every Palm Lands, as it was: 1 more damage from the last one
             if landed[-1].alive() and landed[-1].mob is None:
                 take(landed[-1], PALM['all'])
                 a.drops += not landed[-1].alive()
@@ -1995,6 +2005,9 @@ def change_form(a, to):
 
 def turn(a, allies, enemies, cfg, foes_acted):
     a.F = min(10, a.F + cfg['fpt'](a.T) + (4 if getattr(a, 'dying', False) else 0))  # The Life Cut: 4 Flame
+    if getattr(a, 'up', False):
+        a.up = False
+        a.Def -= 2
     if a.side == 'pc' and getattr(a, 'unfocused', False):
         a.unfocused = False
         a.st.pop('Exposed', None)  # a split second: over by your next turn
@@ -2411,8 +2424,12 @@ def turn(a, allies, enemies, cfg, foes_acted):
             if m.get('high1') and not pressed:
                 sb += 1  # High Ground Always, on your first attack of the turn
             great = a.side == 'pc' and great_palm(a, t)
+            if m.get('mercy') == 'always' or m.get('mercy') and bl:
+                sb += 1  # Teacher's Bruise
+            a.restrained = m.get('restrain_n', 1) if m.get('restrain') and not pressed and a.F >= t.guard + m['restrain'] - 1 else 0
             if great:
                 scale = max(scale, 0)
+                sb += m['palm'].get('sure', 0) if bigger(a, t) else 0  # hard to miss the side of a temple
             r = roll(scale + sb + sim.attack_bonus(a)) + (rd.get('hit', 0) if rd and a.speed >= 2 else 0) + getattr(a, 'strike_hit', 0) + (m.get('bloodied_hit', 0) if bl else 0) + aim + (hw['eyes'] if hw and hw.get('eyes') and a.hide else 0)
             if pr:
                 r += (max(random.randint(1, 6) for _ in range(pr['boon'])) if pr['boon'] else 0) if hands else a.contempt
@@ -2490,6 +2507,12 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     else:
                         t.F = min(10, t.F + tm.get('miss_flame', 0))
                     a.press += tm.get('miss_guard', 0)
+                    if tm.get('knee') and random.random() < PALM_NEAR:  # Knees and Jabs, Answering Knee, before and after
+                        if tm['knee'] == 'old':
+                            t.F = min(10, t.F + 1)
+                            a.press += t.T >= 3 and a.mob is None
+                        elif t.T >= 3:
+                            take(a, 2)
                     if tm.get('miss_hurt'):  # Burn the Miss
                         take(a, tm['miss_hurt'] * ((t.T + 1) // 2))
                     a.F = max(0, a.F - tm.get('miss_drain', 0))
@@ -2514,7 +2537,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 if a.side == 'pc':
                     if a.under_now:
                         d += 2  # Through the Guard
-                    if m.get('big') and t.turns > 2:
+                    if m.get('big') and (bigger(a, t) if m.get('palm') else t.turns > 2):
                         d += m['big']  # Made for Monsters
                     if m.get('twin_dmg') and both:
                         d += a.T  # Soul Leads
@@ -2629,7 +2652,16 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 if a.side == 'pc' and (m.get('gem') and a.stone or a.lent and a.hard):
                     d = (d + 1) // 2  # Gem Skin, yours or on loan: Strikes deal half damage
                 if great:
-                    d += m['palm']['n'] * palm_dmg(a, t, True)
+                    d += (m['palm']['n'] + a.restrained) * palm_dmg(a, t, True)
+                    if m['palm'].get('print'):  # Handprint in the Street
+                        for e in at_close(enemies):
+                            if e is not t:
+                                take(e, a.T if m['palm']['print'] == 'tier' else 2)
+                                a.drops += not e.alive()
+                named = m.get('lecture') and t.mob is None and id(t) not in a.taught and (len(a.taught) < m['lecture'] or m['lecture'] == 9 and not any(e.alive() and id(e) in a.taught for e in enemies))
+                if named:
+                    a.taught.add(id(t))
+                    d += a.T  # A Short Lecture: the first Strike on the foe Wisdom named
                 before = t.alive()
                 was_bl = t.mob is None and t.HP <= t.maxHP // 2
                 a.total = r
@@ -2788,6 +2820,10 @@ def turn(a, allies, enemies, cfg, foes_acted):
             if m.get('palm') and m['palm']['n'] and not great:
                 flurry(a, t, enemies, r >= t.Def)
             struck = True
+            if getattr(a, 'restrained', 0):  # Restraint: no Press this turn, and the action goes on Guard Up
+                a.restrained, pressed, a.up = 0, True, True
+                a.Def += 2
+                acts -= 1
             a.first_done = True
             if a.side == 'pc':
                 clan_struck(a, t, enemies, r >= tdef)
