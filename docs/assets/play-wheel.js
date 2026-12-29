@@ -8,7 +8,7 @@
  * Seen face on, a device with a graphics chip gets the painted one in play-wheel-fire.js instead. */
 window.KSBDWheel = (function () {
   "use strict";
-  var TAU = Math.PI * 2, SPOKES = 14, TURN = 150; // seconds for one turn
+  var TAU = Math.PI * 2, SPOKES = 12, TURN = 150; // seconds for one turn
   var INK = "#1c0608";
   // the same "random" numbers every time, so a redraw never jumps
   function rnd(n) { var s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); }
@@ -185,7 +185,7 @@ window.KSBDWheel = (function () {
       if (p >= 1) from = null;
       var at = { up: to.up * p, roll: 82 * (1 - smooth(0, 0.8, p)), x: 0.5, y: mix(0.5, to.y, p), size: mix(wide * 0.5, to.size, p), t: o.still ? 7 : now / 1000 };
       if (cx) return draw(cx, w, h, at);
-      at.size *= k; at.edge = 1 - smooth(1, 15, at.up); at.turn = at.t / TURN * TAU; at.t %= 3600; art.draw(at);
+      at.size *= k; at.dab = Math.max(1, 1.3 * k); at.edge = 1 - smooth(1, 15, at.up); at.turn = at.t / TURN * TAU; at.t %= 3600; art.draw(at);
     }
     function step(now) {
       if (cv.wheelRun !== me) return;

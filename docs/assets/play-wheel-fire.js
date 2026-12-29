@@ -1,9 +1,10 @@
-/* The title screen's Wheel, seen face on: a wheel of nothing but flame. play-wheel.js uses this
- * where the device has a graphics chip, and its own inked drawing where it doesn't.
+/* The title screen's Wheel, seen face on: flame, painted as if with a brush. play-wheel.js uses
+ * this where the device has a graphics chip, and its own inked drawing where it doesn't.
  *
- * SCENE burns the fire in two sheets, one a little nearer than the other, which gives it depth.
- * GLOW and FINISH then let the bright parts bleed into the dark. The fire reads its noise from a
- * small picture made once, so it stays cheap. */
+ * Every part is a shape filled with long strokes: noise stretched along the way the flame runs,
+ * then stepped into a few tones (tone) and coloured from one palette (paint). licks() adds the
+ * curling tongues along the edges. BRUSH then smooths each small patch to its calmest quarter,
+ * which is what makes it look laid on, and GLOW and FINISH let the bright parts bleed a little. */
 window.KSBDWheelFire = (function () {
   "use strict";
   function rnd(n) { var s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); }
@@ -31,62 +32,84 @@ window.KSBDWheelFire = (function () {
   var HEAD = "#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nvarying vec2 q;\n#define TAU 6.2831853\n";
 
   var SCENE = HEAD + "uniform sampler2D noi; uniform vec2 res, mid; uniform float R, up, roll, t, turn, edge, beams;" +
-    "vec3 heat(float x){ x = max(x, 0.); return vec3(1.9 * x, .74 * x * x, .2 * x * x * x * x) * 1.15; }" +
-    // threads of brighter flame: the crests of the noise
-    "float thread(float n){ return pow(1. - abs(n * 2. - 1.), 5.); }" +
-    // the fire on one flat sheet, at p; k sets the two sheets apart
-    "vec3 fire(vec2 p, float k){ float r = length(p), a0 = atan(p.y, p.x) - turn; if (r > 1.75) return vec3(0.);" +
-    " float lag = texture2D(noi, vec2(a0 / TAU * 5. + k, r * .9 - t * .035)).r - .5, a = a0 + lag * .075 * smoothstep(.15, 1., r) + max(0., r - 1.) * .4, f = a / TAU;" +
-    " float n1 = texture2D(noi, vec2(f * 9. + k, r * 1.1 - t * .085)).g, n2 = texture2D(noi, vec2(f * 22. - k + lag * .2, r * 2.7 - t * .21)).b, n3 = texture2D(noi, vec2(f * 47. + n1 * .25, r * 6. - t * .37)).a;" +
-    " float n = n1 * .5 + n2 * .34 + n3 * .22, lick = pow(n1 * .55 + n2 * .5, 2.2) * 1.5;" +
-    // the rim: it runs round and round, with tongues outwards and a lower burn inwards
-    " float d = r - .93 + lag * .03, g1 = texture2D(noi, vec2(f * 7. + t * .045 + k, d * 2.6 + lag * .4)).g, g2 = texture2D(noi, vec2(f * 17. + t * .085 - k, d * 6.5 + g1 * .5)).b, run = g1 * .55 + g2 * .5;" +
-    " float o = d > 0. ? (d - .012) / (.05 + .33 * lick) : (-d - .012) / (.035 + .12 * lick), body = 1. - clamp(o, 0., 1.), core = exp(-d * d * 1100.);" +
-    " float rim = body * body * (.12 + .92 * n) + core * (.02 + .62 * run * run + .42 * thread(g2));" +
-    // the spokes: they stream from the hub, through the rim, into a long point
-    " float s = TAU / 14., id = floor(a / s + .5), m = a - id * s, u = r * cos(m), y = r * sin(m) + (texture2D(noi, vec2(u * 1.1 - t * .13 + id * .29, id * .173)).r - .5) * .035 * smoothstep(.15, .6, u), v = abs(y);" +
-    " float s1 = texture2D(noi, vec2(u * .8 - t * .1 + id * .37, y * 2.4 + id * .21 + k)).g, s2 = texture2D(noi, vec2(u * 2.3 - t * .27 + id * .13, y * 6. + k + s1 * .3)).b, s3 = texture2D(noi, vec2(u * 5. - t * .45 + id * .7, y * 13. + s2 * .2)).a;" +
-    " float sn = s1 * .5 + s2 * .34 + s3 * .22, far = clamp((u - 1.) / (.32 + .2 * s1), 0., 1.), w = (.008 + .02 * clamp((u - .1) / .6, 0., 1.)) * (1. - far); float tongue = (.014 + .15 * pow(s1 * .55 + s2 * .5, 2.) * 1.6 * smoothstep(.05, .5, u)) * (1. + .5 * far) * (1. - far * far * .8);" +
-    " float sb = 1. - clamp((v - w * .4) / tongue, 0., 1.), sc = exp(-v * v / (w * w + 1e-5) * .8), last = smoothstep(.06, .16, u) * (1. - far * far) * smoothstep(1., .9, far);" +
-    " float spoke = (sb * sb * (.12 + .95 * sn) + sc * (.02 + .5 * s2 * s2 + .42 * thread(s2) + .25 * s3 * s3)) * last * smoothstep(.5, .36, abs(m) / s);" +
-    " float x = max(rim, spoke) + .35 * min(rim, spoke); float tip = smoothstep(.3, .95, far) * step(rim, spoke);" +
-    " vec3 c = mix(heat(x), vec3(.2, .95, .88) * x * 1.25, tip);" +
-    // the hub: a small sun, its surface boiling, in a white and teal corona
-    " float cr = (r - .085) / (.04 + .2 * pow(n1 * .6 + n2 * .5, 2.)), co = 1. - clamp(cr, 0., 1.); vec2 h = p * 2.2; float b1 = texture2D(noi, h + vec2(t * .03, -t * .02)).g, b2 = texture2D(noi, h * 2.7 - vec2(t * .05, t * .03) + b1 * .4).a, sun = smoothstep(.1, .075, r);" +
-    " c = mix(c, vec3(1.6, .95, .36) * (.25 + .7 * b1 * b1 + .8 * thread(b2) + .9 * exp(-r * r * 500.)), sun); c += co * co * (.3 + n) * vec3(.6, .85, .85) * (1. - sun * .8);" +
-    " return c; }" +
     "float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }" +
+    "float hash1(float n){ return fract(sin(n * 91.345) * 4378.545); }" +
+    // from the shadows to the hottest: umber, rust, orange, gold, straw, cream
+    "vec3 paint(float x){ x = clamp(x, 0., 1.); vec3 c = mix(vec3(.13, .03, .01), vec3(.55, .15, .03), smoothstep(0., .22, x)); c = mix(c, vec3(.88, .37, .08), smoothstep(.2, .42, x)); c = mix(c, vec3(.98, .6, .17), smoothstep(.42, .62, x)); c = mix(c, vec3(1., .82, .36), smoothstep(.62, .8, x)); return mix(c, vec3(1., .97, .8), smoothstep(.8, 1., x)); }" +
+    "float tone(float x){ float g = x * 7., f = fract(g); return (floor(g) + smoothstep(.12, .88, f)) / 7.; }" +
+    // tongues along an edge: x along it (n cells to the whole), h away from it, len their height. Gives how
+    // much of one is here, and how far up it
+    "vec2 licks(float x, float h, float n, float cell, float len, float seed){ if (h < -.03 || h > len * 1.3) return vec2(0.); vec2 o = vec2(0.); float i0 = floor(x);" +
+    " for (int j = -2; j < 2; j++) { float i = i0 + float(j), id = mod(i, n) + seed, z = hash1(id), ph = t * (.1 + .08 * hash1(id + 3.)) + z * 9., gen = floor(ph), life = fract(ph); z = hash1(id + gen * 17.);" +
+    "  if (z < .3) continue; float L = len * (.3 + 1.1 * pow(hash1(id + gen * 5.), 1.6)) * pow(sin(life * 3.1416), .7), k = clamp(h / max(L, .001), 0., 1.);" +
+    "  float mid = i + .3 + .4 * hash1(id + gen * 3.) + (k * k * .75 + .3 * sin(k * 5.5 - t * 1.3 + z * 20.) * k) * L / cell * (.7 + z); float w = (.012 + .012 * z) / cell * (pow(1. - k, .7) * (.75 + .35 * sin(k * 7. + z * 30.)) + 1.5 * pow(1. - k, 6.));" +
+    "  float m = smoothstep(w, w * .4, abs(x - mid)) * smoothstep(1., .72, k); if (m > o.x) o = vec2(m, k); }" +
+    " return o; }" +
+    // lays colour c over what's there
+    "void lay(inout vec4 o, vec3 c, float a){ o = vec4(mix(o.rgb, c, a), max(o.a, a)); }" +
+    // the Wheel at p. lit: how much the cold light from above catches it here
+    "vec4 wheel(vec2 p, float lit){ float r = length(p), a = atan(p.y, p.x) - turn, f = a / TAU; vec4 o = vec4(0.); if (r > 1.3) return o;" +
+    " vec4 big = texture2D(noi, vec2(f * 5., r * .8 - t * .02));" +
+    " float s = TAU / 12., id = mod(floor(a / s + .5), 12.), m = a - floor(a / s + .5) * s, u = r * cos(m), y0 = r * sin(m), mid = smoothstep(.12, .4, u) * smoothstep(.95, .6, u);" +
+    // a warm smudge under everything, like rubbed pigment
+    " float y = y0 + (texture2D(noi, vec2(u * .8 - t * .05, id * .173)).r - .5) * .075 * mid * smoothstep(.5, .36, abs(m) / s), d = r - .93, sm = max(exp(-abs(d) * 13.), exp(-abs(y) * 18.) * smoothstep(1.02, .9, u)); sm = max(sm, exp(-max(r - .12, 0.) * 12.));" +
+    " o = vec4(vec3(.46, .125, .02) * sm * (.2 + 1.5 * big.g * big.g + .4 * big.b), sm * .8);" +
+    // thorns, one past the end of each spoke
+    " float th = clamp((u - .95) / .185, 0., 1.), tw = .03 * pow(1. - th, 1.5), ty = y0 - .012 * th * th * sin(id * 2.7); float tm = smoothstep(tw + .003, tw - .002, abs(ty)) * step(.95, u) * step(u, 1.135);" +
+    " float tn = texture2D(noi, vec2(u * 1.7, ty * 9. + id * .31)).b; lay(o, mix(mix(vec3(.2, .3, .25), vec3(.55, .74, .62), smoothstep(-.5, .5, ty / max(tw, .002) + tn - .5)), vec3(.86, .5, .16), smoothstep(.45, .75, tn) * .8 + .5 * (1. - th) * .6), tm);" +
+    // the spokes: broad and white-hot at the hub, thin and rusty at the rim
+    " if (u > .05 && u < .95) { float sg = y < 0. ? 1. : 0.; float n0 = texture2D(noi, vec2(u * 1.5 - t * .07 + id * .29, sg * .37 + id * .41)).g;" +
+    "  float w = mix(.043, .017, smoothstep(.35, .82, u)) + .012 * smoothstep(.18, .32, u) * mid + (n0 - .45) * .058 * mid; float e = abs(y) - w;" +
+    "  vec2 l = licks((u + t * .012) / .13, e, 97., .13, .135 * mid + .001, id * 7. + sg * 50.); lay(o, paint(tone(.66 - .4 * l.y - .18 * u)), l.x * .95);" +
+    "  float w1 = texture2D(noi, vec2(u * .7 - t * .05 + id * .37, y * 2.2 + id * .21)).r, n1 = texture2D(noi, vec2(u * .62 - t * .06 + id * .13, y * 6.5 + w1 * .75)).g, n2 = texture2D(noi, vec2(u * .95 - t * .085 + id * .7, y * 12. + w1 * 1.2)).b;" +
+    "  float x = .74 - .36 * smoothstep(.14, .8, u) + (n1 - .5) * .72 + (n2 - .5) * .5 + .3 * pow(1. - abs(n2 * 2. - 1.), 6.) * smoothstep(.95, .4, u) - .24 * smoothstep(-.016, 0., e) + .1 * smoothstep(.6, 0., abs(y) / w);" +
+    "  vec3 c = paint(tone(x)); c = mix(c, vec3(.62, .7, .56), lit * .55 * smoothstep(.62, .74, n2) * smoothstep(.35, .7, u)); lay(o, c, smoothstep(.004, -.003, e)); }" +
+    // the rim: a thick rope of flame, its strands winding round it
+    " { float in1 = d < 0. ? 1. : 0.; float n0 = texture2D(noi, vec2(f * 9. + t * .012, in1 * .43)).g, w = .05 + (n0 - .45) * .034, e = abs(d) - w;" +
+    "  vec2 l = licks(f * 40. + t * .03, e, 40., TAU * .93 / 40., mix(.13, .075, in1), 200. + in1 * 60.); lay(o, paint(tone(mix(.5, .7, in1) - .42 * l.y)), l.x * .95);" +
+    "  float w1 = texture2D(noi, vec2(f * 6. + t * .01, d * 2.4)).r, v = d * 4.2 + f * 13. + w1 * .45, n1 = texture2D(noi, vec2(f * 4. + t * .012, v)).g, n2 = texture2D(noi, vec2(f * 7. + t * .02, v * 1.9 + .3)).b, n3 = texture2D(noi, vec2(f * 12. + t * .025, v * 2.6)).a;" +
+    "  float k = d / w, x = .4 - .2 * k + (n1 - .5) * .6 + (n2 - .5) * .45 + .3 * pow(1. - abs(n1 * 2. - 1.), 7.) - .2 * smoothstep(.72, 1., k) + .3 * smoothstep(-.35, -.8, k) * smoothstep(-1.08, -.85, k);" +
+    "  vec3 c = paint(tone(x)); c = mix(c, mix(vec3(.42, .5, .42), vec3(.68, .8, .7), n3), lit * .85 * smoothstep(.55, .68, n3 * .55 + n2 * .5) * smoothstep(-.35, .35, k)); lay(o, c, smoothstep(.004, -.003, e)); }" +
+    // the hub: a medallion with a flower on it, nearly lost in its own light
+    " float hb = r + (texture2D(noi, vec2(f * 4., t * .03)).g - .5) * .03; lay(o, mix(paint(.95), paint(.78), smoothstep(.13, .19, hb)), smoothstep(.185, .135, hb));" +
+    " if (r < .125) { float c8 = abs(cos(a * 4.)), c16 = abs(sin(a * 4.)), x = .9, e1 = .03 + .052 * pow(c8, .65), e2 = .03 + .05 * pow(c16, .8); float ln = smoothstep(.004, .001, abs(r - .112)) + .6 * smoothstep(.003, .001, abs(r - .099));" +
+    "  x -= .1 * smoothstep(.1, .095, r); x += .13 * smoothstep(e2 + .002, e2 - .004, r) * smoothstep(.0, .06, r); ln += .7 * smoothstep(.0035, .001, abs(r - e2)) * step(e1, r); x += .1 * smoothstep(e1 + .002, e1 - .004, r) * smoothstep(.01, .075, r); ln += smoothstep(.0038, .001, abs(r - e1)) + .55 * smoothstep(.12, .03, c16) * step(r, e1) * step(.024, r);" +
+    "  ln += smoothstep(.004, .001, abs(r - .02)); x += (texture2D(noi, p * 2.4).b - .5) * .12; lay(o, paint(x - .3 * clamp(ln, 0., 1.)), smoothstep(.125, .118, r)); }" +
+    " return o; }" +
     "float stars(vec2 p, float c){ vec2 g = p * c, i = floor(g), f = fract(g) - .5; float z = hash(i); vec2 o = vec2(hash(i + 3.1), hash(i + 7.7)) - .5; float d = length(f - o * .7); return step(.9, z) * smoothstep(.09, 0., d) * (.35 + .65 * hash(i + 1.3)) * (.75 + .25 * sin(t * 1.5 + z * 90.)); }" +
     "vec3 hue(float x){ return x < .3 ? vec3(.12, .8, .7) : x < .48 ? vec3(.2, .75, .85) : x < .62 ? vec3(.85, .2, .75) : x < .74 ? vec3(.5, .28, .95) : x < .86 ? vec3(.8, .85, .25) : vec3(1., .6, .35); }" +
     "vec3 streak(float a, float d, float c, float s){ float g = a / TAU * c, i = floor(g), f = fract(g) - .5, z = hash(vec2(i, s)); float w = .5 * c / TAU / max(d, .05) / R; float l = smoothstep(w * 1.5 + .012, w * .5, abs(f - (hash(vec2(i, s + 4.)) - .5) * .6)); float run = fract(d * .35 - t * (.05 + .1 * z) + z * 7.); return hue(hash(vec2(i, s + 2.))) * l * step(.42, z) * (.12 + .5 * hash(vec2(i, s + 9.)) + 1.1 * smoothstep(.6, .85, run) * smoothstep(1., .9, run)); }" +
     "void main(){ vec2 s = (gl_FragCoord.xy - vec2(mid.x, res.y - mid.y)) / R, bg = (gl_FragCoord.xy - .5 * res) / res.y; float cr = cos(roll), sr = sin(roll); s = vec2(s.x * cr - s.y * sr, s.x * sr + s.y * cr);" +
     // the dark behind it
     " float n = texture2D(noi, bg * .55 + vec2(t * .0013, 0.)).r, n2 = texture2D(noi, bg * 1.3 - vec2(0., t * .002)).g, d = length(s);" +
-    " vec3 c = vec3(.004, .003, .005) + vec3(.13, .028, .014) * pow(n, 2.) * n2 * 1.5 * exp(-d * .35) + vec3(.006, .045, .05) * pow(1. - n, 2.5) * n2 * 1.5;" +
-    " c += vec3(.95, .9, .82) * (stars(bg + 3., 26.) * .8 + stars(bg + 9., 52.) * .5) * (1. - .8 * edge);" +
+    " vec3 c = vec3(.012, .009, .011) + vec3(.075, .022, .01) * n * n2 * exp(-d * .5) + vec3(.004, .03, .032) * pow(1. - n, 2.) * n2;" +
+    " c += vec3(.8, .72, .6) * stars(bg + 3., 26.) * .3 * (1. - edge);" +
     // light thrown out of it, in the colours of its worlds
     " vec2 l = vec2(s.x - clamp(s.x, -1., 1.) * .62 * edge, s.y); float la = atan(l.y, l.x), ld = length(l);" +
     " c += (streak(la, ld, 190., 1.) + streak(la + .3, ld, 330., 2.) * .8 + streak(la + 1.1, ld, 80., 3.)) * beams * smoothstep(.04, .5, ld);" +
     " if (edge > 0.) { c += edge * vec3(.003, .055, .055) * (texture2D(noi, s * .22 + 3.).r * exp(-pow(abs(d - 1.1), 2.) * 1.5)) * 1.6; }" +
     // the Wheel
     " float body = 1. - edge; if (body > 0.) { float se = sin(up), ce = cos(up); vec3 O = vec3(0., se, ce) * 4.2, D = normalize(vec3(0., -se, -ce) * 4.2 + vec3(s.x, 0., 0.) + s.y * vec3(0., ce, -se)); float dy = min(D.y, -.02);" +
-    "  vec2 P0 = (O + D * (-O.y / dy)).xz, Pa = (O + D * ((.018 - O.y) / dy)).xz, Pb = (O + D * ((-.018 - O.y) / dy)).xz;" +
-    "  vec3 w = fire(Pb, .31);" +
-    "  w = w * .64 + fire(Pa, .77) * .56;" +
-    "  float r0 = length(P0); w += vec3(.5, .1, .02) * (.13 * exp(-pow((r0 - .97) * 5., 2.)) + .06 * exp(-r0 * 1.4)) + vec3(.7, .7, .62) * .3 * exp(-r0 * 7.);" +
-    // the Flame in the middle: a point of light from above, a pillar from the side
-    "  float fl = exp(-r0 * 22.) * .5; w += vec3(1., .86, .62) * fl;" +
-    "  float hy = s.y / max(ce, .05); if (s.y > 0.) { float bw = .035 + hy * .1, bx = s.x / bw, bn = texture2D(noi, vec2(bx * .22, hy * .25 - t * .16)).b; w += ce * exp(-bx * bx) * (.35 + bn) * mix(vec3(1.3, 1.1, .8), vec3(.85, .2, .08), smoothstep(0., .5, hy)) * exp(-hy * .9); }" +
-    "  c = c * (1. - .75 * body * clamp(w.r, 0., 1.)) + w * body; }" +
+    "  vec2 P = (O + D * (-O.y / dy)).xz; vec4 w = wheel(P, smoothstep(-.5, 1.1, s.y)); w.rgb += vec3(.5, .3, .1) * .55 * exp(-length(P) * 6.);" +
+    // the Flame in the middle, a pillar when it's seen from the side
+    "  float hy = s.y / max(ce, .05); if (s.y > 0.) { float bw = .035 + hy * .1, bx = s.x / bw, bn = texture2D(noi, vec2(bx * .22, hy * .25 - t * .16)).b; w.rgb += .6 * ce * exp(-bx * bx) * tone(.2 + bn) * mix(vec3(1.3, 1.1, .8), vec3(.85, .2, .08), smoothstep(0., .5, hy)) * exp(-hy * .9); }" +
+    "  c = mix(c, c * (1. - w.a) + w.rgb, body); }" +
     // edge-on, all that's left of it: a line in a flame
     " if (edge > 0.) { float x = abs(s.x), f = texture2D(noi, vec2(s.x * .7 - t * .05, s.y * 3. + t * .1)).g - .5, y = abs(s.y) * (1. + f * .5); vec3 e = vec3(0.); float w1 = .05 * exp(-x * x * 1.1) + .008, w2 = .032 * exp(-x * x * 5.) + .001, w3 = .026 * exp(-x * x * 12.);" +
     "  e += vec3(1.5, .2, .05) * exp(-y / w1) * exp(-x * .5) + vec3(1.7, .7, .15) * exp(-y * y / (w2 * w2)) * exp(-x * x * 3.) + vec3(1.8, 1.6, 1.1) * exp(-y * y / (w3 * w3 + 1e-6)) * exp(-x * x * 9.);" +
-    "  e += vec3(1.8, 1.65, 1.5) * exp(-pow(s.y * R * .75, 2.)) + vec3(.3) * exp(-pow(s.x * R * .9, 2.)); e += vec3(.4, .1, .03) * exp(-y * 5.) * exp(-x * x * 1.6); c += e * edge; }" +
-    " gl_FragColor = vec4(sqrt(c / (1. + c * .55)) * .8, 1.); }";
+    "  e += vec3(1.8, 1.65, 1.5) * exp(-pow(s.y * R * .75, 2.)) + vec3(.3) * exp(-pow(s.x * R * .9, 2.)); e += vec3(.4, .1, .03) * exp(-y * 5.) * exp(-x * x * 1.6); c += (1. - exp(-e * 1.3)) * edge; }" +
+    " gl_FragColor = vec4(c, 1.); }";
 
   var GLOW = HEAD + "uniform sampler2D pic; uniform vec2 dir; uniform float cut; void main(){ vec3 c = vec3(0.); float k = 0.; for (int i = -7; i <= 7; i++) { float f = float(i), w = exp(-f * f * .045); vec3 s = texture2D(pic, q + dir * f).rgb; c += max(s * s - cut, 0.) * w; k += w; } gl_FragColor = vec4(sqrt(c / k), 1.); }";
-  var FINISH = HEAD + "uniform sampler2D pic, small, wide; uniform float grain; float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }" +
-    "void main(){ vec3 c = texture2D(pic, q).rgb, a = texture2D(small, q).rgb, b = texture2D(wide, q).rgb; c = c * c + a * a * .42 + b * b * .5; float y = dot(c, vec3(.3, .59, .11)); c = max(mix(vec3(y), c, 1.22), 0.) * 1.45; c = c * (1. + c * .16) / (1. + c * .62); c = pow(c, vec3(.56)); c = mix(c, c * c * (3. - 2. * c), .45); c += (hash(gl_FragCoord.xy) - .5) * .014; gl_FragColor = vec4(c, 1.); }";
+  // each point takes the colour of whichever quarter around it varies least: flat dabs with firm edges
+  var BRUSH = HEAD + "uniform sampler2D pic; uniform vec2 px; void main(){ vec3 best = vec3(0.); float low = 1e3;" +
+    " for (int k = 0; k < 4; k++) { vec2 g = vec2(k == 0 || k == 2 ? 1. : -1., k < 2 ? 1. : -1.); vec3 m = vec3(0.), q2 = vec3(0.);" +
+    "  for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++) { vec3 c = texture2D(pic, q + g * vec2(float(i), float(j)) * px).rgb; m += c; q2 += c * c; }" +
+    "  m /= 9.; q2 = abs(q2 / 9. - m * m); float v = q2.r + q2.g + q2.b; if (v < low) { low = v; best = m; } }" +
+    " gl_FragColor = vec4(best, 1.); }";
+  var FINISH = HEAD + "uniform sampler2D pic, small, wide, noi; void main(){ vec3 c = texture2D(pic, q).rgb, a = texture2D(small, q).rgb, b = texture2D(wide, q).rgb; c = 1. - (1. - c) * (1. - a * a * .16) * (1. - b * b * .3);" +
+    // the tooth of the canvas
+    " vec2 u = gl_FragCoord.xy / 256.; c *= .955 + .09 * texture2D(noi, u * 3.3).a; gl_FragColor = vec4(c, 1.); }";
 
   /* Sets the painting up on a canvas. Returns null where there's no graphics chip to do it.
    * draw(o): the same measures as play-wheel.js's own draw, in canvas pixels. */
@@ -118,10 +141,10 @@ window.KSBDWheelFire = (function () {
     }
     try {
       gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-      var scene = prog(SCENE), glow = prog(GLOW), finish = prog(FINISH);
+      var scene = prog(SCENE), glow = prog(GLOW), finish = prog(FINISH), brush = prog(BRUSH);
       var noi = { x: tex(noise(256), 256, 256, true) };
     } catch (e) { if (window.KSBD_WHEEL_ANY) throw e; return null; }
-    var pic, s1, s2, w1, w2;
+    var pic, dab, s1, s2, w1, w2;
     cv.addEventListener("webglcontextlost", function () { dead = true; });
     return {
       dead: function () { return dead; },
@@ -129,13 +152,14 @@ window.KSBDWheelFire = (function () {
       draw: function (o) {
         var W = cv.width, H = cv.height;
         if (!pic || pic.w !== W || pic.h !== H) {
-          [pic, s1, s2, w1, w2].forEach(drop); var a = Math.max(8, W >> 2), b = Math.max(8, H >> 2), c = Math.max(4, W >> 4), d = Math.max(4, H >> 4);
-          pic = target(W, H); s1 = target(a, b); s2 = target(a, b); w1 = target(c, d); w2 = target(c, d);
+          [pic, dab, s1, s2, w1, w2].forEach(drop); var a = Math.max(8, W >> 2), b = Math.max(8, H >> 2), c = Math.max(4, W >> 4), d = Math.max(4, H >> 4);
+          pic = target(W, H); dab = target(W, H); s1 = target(a, b); s2 = target(a, b); w1 = target(c, d); w2 = target(c, d);
         }
-        pass(scene, pic, { noi: noi, res: [W, H], mid: [o.x * W, o.y * H], R: o.size, up: o.up * Math.PI / 180, roll: o.roll * Math.PI / 180, t: o.t, turn: o.turn, edge: o.edge, beams: 0.05 + 0.5 * o.edge });
-        pass(glow, s1, { pic: pic, dir: [1.2 / s1.w, 0], cut: 0.3 }); pass(glow, s2, { pic: s1, dir: [0, 1.2 / s1.h], cut: 0 });
+        pass(scene, pic, { noi: noi, res: [W, H], mid: [o.x * W, o.y * H], R: o.size, up: o.up * Math.PI / 180, roll: o.roll * Math.PI / 180, t: o.t, turn: o.turn, edge: o.edge, beams: 0.012 + 0.5 * o.edge });
+        pass(brush, dab, { pic: pic, px: [o.dab / W, o.dab / H] });
+        pass(glow, s1, { pic: dab, dir: [1.2 / s1.w, 0], cut: 0.3 }); pass(glow, s2, { pic: s1, dir: [0, 1.2 / s1.h], cut: 0 });
         pass(glow, w1, { pic: s2, dir: [1.3 / w1.w, 0], cut: 0 }); pass(glow, w2, { pic: w1, dir: [0, 1.3 / w1.h], cut: 0 });
-        pass(finish, null, { pic: pic, small: s2, wide: w2 });
+        pass(finish, null, { noi: noi, pic: dab, small: s2, wide: w2 });
       }
     };
   }
