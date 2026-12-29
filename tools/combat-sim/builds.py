@@ -129,7 +129,7 @@ CLAN = dict(near=0.6, spider=0.8, alone=0.6, wire=0.6, spring=0.7, purge=3)
 CLANS = ('Lizard', 'Panther', 'Bat', 'Moth', 'Spider', 'Viper', 'Toad', 'Centipede', 'Wolf', 'Stone Beetle', 'Scorpion', 'Wasp', 'Fox')
 
 
-def shadow(T, clan, tricks=True, obsession=True):
+def shadow(T, clan, tricks=True, obsession=True, era=None, **kn):
     """The Shadow Arts from inside one clan. Everyone here knows the same stolen tricks: Coated Edge
     and Two Venoms, from II Beetle's Back, from III Paralysing Dose, and at V Black Lotus (keystone:
     poison deals Tier), Screaming Dose, Lizard Patience, Spider Climb, Knives of Bone and Wasp's Brand.
@@ -147,6 +147,13 @@ def shadow(T, clan, tricks=True, obsession=True):
             b.update(gambit=(2, 'Stunned', 1), gambit_need='Poisoned', gambit_stale=None if clan == 'Viper' else 'Dazed')
         if T >= 5:
             b.update(ambush_pen=9, gambit_dmg=2 * T)
+    if era:  # 'old' or 'new': each clan's own tricks played by their words, before and after 29 December 2026 (shadow_arts.py)
+        new = era == 'new'
+        b['clan'].update(era=era, lotus=T >= 4 and ('spend' if new else 'keep'), coat=2, **(dict(
+            glide=T >= 3, sick=T >= 2, wire=T >= 2, marks=1 + (T >= 2), voice=True, bounce=T >= 4, stab=T >= 3, spines=T >= 3) if new else {}))
+        if T >= 4:
+            b['poison'] = T
+        b['clan'].update(kn)
     return b
 
 
@@ -159,6 +166,8 @@ def paired(a):
     for w in getattr(a, 'team', ()):
         if clan_of(w).get('name') == 'Wolf' and w.alive():
             mate = next((p for p in w.team if p is not w and p.alive()), None)
+            if mate is None and a is w and clan_of(w).get('era') == 'new':
+                return w  # alone: the foe is the prey
             if a is w and mate or a is mate:
                 return w
     return None
@@ -169,12 +178,18 @@ def clan_turn(a, tgts):
     c, n = a.m['clan'], a.m['clan']['name']
     step, solid = c['step'], [e for e in tgts if e.mob is None]
     a.sly = not a.first_done or n == 'Lizard' or n == 'Bat' and step >= 2 or n == 'Panther' and getattr(a, 'gone', False)
+    if n == 'Panther' and c.get('era') == 'old':
+        a.sly = a.gone = True  # Panther Silence, always fresh: attacking never shows you
     a.stung_r = False
     if n == 'Toad' and step >= 3 and a.HP <= a.maxHP // 2:
         a.HP = min(a.maxHP, a.HP + c['half'])
     if n == 'Fox':
-        for e in sorted(solid, key=lambda e: e.guard)[:2 if step >= 2 else 1]:
+        a.heard = getattr(a, 'heard', set())
+        for e in sorted(solid, key=lambda e: (bool(c.get('voice')) and a.first_done and id(e) in a.heard, e.guard))[:2 if step >= 2 else 1]:
             e.howled = True
+            if c.get('voice') and a.first_done and id(e) not in a.heard:
+                a.heard.add(id(e))
+                e.st['Exposed'] = 1  # Fox Whisper: the first time each foe hears it
         if step >= 3 and 'dead' not in a.used and ROUND[0] >= 2:
             a.used.add('dead')  # The dead call, once someone is ready to be struck
             for e in solid:
@@ -188,30 +203,44 @@ def clan_turn(a, tgts):
             if random.random() > CLAN['spring']:
                 continue
             e.wired = True
-            take(e, c['half'])
+            first = c.get('wire') and (c['wire'] == 'always' or ('wire', id(e)) not in a.used)
+            if first:
+                a.used.add(('wire', id(e)))  # Scorpion Wire: a clan trap does its damage too, the first time it catches each foe
+            take(e, c['half'] + ((max(0, a.Edge - getattr(e, 'Armor', 0)) if c['wire'] in ('always', 'bonus') else a.T - c['half']) if first else 0))
     if n == 'Wasp' or c.get('brand'):
         if getattr(a, 'mark', None) is None or not a.mark.alive() and n == 'Wasp':
             a.mark = min(solid, key=lambda e: e.guard) if solid else None
-        if n == 'Wasp' and step >= 3 and a.mark:
-            a.mark.F = max(0, a.mark.F - 2)
+        if n == 'Wasp' and c.get('marks', 1) > 1 and (getattr(a, 'mark2', None) is None or not a.mark2.alive() or a.mark2 is a.mark):
+            left = [e for e in solid if e is not a.mark]
+            a.mark2 = min(left, key=lambda e: e.guard) if left else None
+        if n == 'Wasp' and step >= 3:
+            for e in (a.mark, getattr(a, 'mark2', None)):
+                if e:
+                    e.F = max(0, e.F - 2)
+
+
+def marked(a, t):
+    return t is not None and t in (getattr(a, 'mark', None), getattr(a, 'mark2', None))
 
 
 def clan_edge(a, t):
     """The damage an obsession, and a trick, adds to a Strike that hits."""
     d, w = 0, paired(a)
-    if w and random.random() < CLAN['near']:
+    if w and (len(w.team) < 2 or random.random() < CLAN['near']):
         d += clan_of(w)['half']
     c = clan_of(a)
     if not c:
         return d
     n = c['name']
     on = {'Lizard': a.sly, 'Panther': a.sly, 'Bat': True, 'Moth': True, 'Toad': True, 'Fox': True, 'Viper': True,
-          'Spider': random.random() < CLAN['spider'], 'Wasp': getattr(a, 'mark', None) is t,
+          'Spider': random.random() < CLAN['spider'], 'Wasp': marked(a, t),
           'Scorpion': getattr(t, 'wired', False)}.get(n, False)
     if on:
-        d += c['half']
+        d += a.T if n == 'Bat' and c.get('glide') else c['half']
     if c.get('bone'):  # Knives of Bone and Spider Climb: each once, or every turn in its own clan
         for trick in ('Toad', 'Spider'):
+            if trick == 'Toad' and c.get('era') == 'new':
+                continue  # Knives of Bone ignores Guard now
             if trick not in a.used and (a.T >= 5 or trick == c['own']):
                 d += a.T if trick == 'Spider' else c['half']
                 if c['own'] != trick:
@@ -224,6 +253,9 @@ def clan_foil(t, a):
     """Curses on a foe's Strike at someone in a clan, or None if it can't be made at all."""
     c = clan_of(t)
     n, step = c.get('name'), c.get('step', 0)
+    if has(a, 'Poisoned') and getattr(a, 'sick_r', 0) != ROUND[0] and any(clan_of(p).get('sick') and clan_of(p)['name'] == 'Viper' for p in getattr(t, 'team', ())):
+        a.sick_r = ROUND[0]  # Two Venoms, a Viper's
+        return 1
     if n == 'Lizard' and step >= 2:
         return None if step >= 3 and shoots(a) else 1
     if n == 'Panther' and getattr(t, 'gone', False):
@@ -231,8 +263,11 @@ def clan_foil(t, a):
     if n == 'Stone Beetle' and shoots(a) and step >= 2:
         if step >= 3 or getattr(t, 'plate', 0) != ROUND[0]:
             t.plate = ROUND[0]
+            if c.get('bounce') and getattr(t, 'intr_round', 0) != ROUND[0]:
+                t.intr_round = ROUND[0]  # Stone Beetle Skin: back where it came from
+                take(a, max(0, t.Edge - getattr(a, 'Armor', 0)))
             return None
-    if (n == 'Spider' and not shoots(a) or n == 'Wasp' and getattr(t, 'mark', None) is a) and step >= 2 and getattr(t, 'foiled', 0) != ROUND[0]:
+    if (n == 'Spider' and not shoots(a) or n == 'Wasp' and marked(t, a)) and step >= 2 and getattr(t, 'foiled', 0) != ROUND[0]:
         t.foiled = ROUND[0]
         return 1
     return 0
@@ -241,7 +276,7 @@ def clan_foil(t, a):
 def clan_struck(a, t, enemies, hit):
     """After a Strike: the other blade, the partner's wolf, and whether anyone can still see you."""
     c, w = clan_of(a), paired(a)
-    if w and w is not a and hit and clan_of(w)['step'] >= 3 and t.alive() and getattr(w, 'there', 0) != ROUND[0] and random.random() < CLAN['near']:
+    if w and (w is not a or len(w.team) < 2) and hit and clan_of(w)['step'] >= 3 and t.alive() and getattr(w, 'there', 0) != ROUND[0] and random.random() < CLAN['near']:
         w.there = ROUND[0]
         take(t, max(0, w.Edge - getattr(t, 'Armor', 0)))
     if not c:
@@ -2135,6 +2170,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
             acts -= 1
     if a.side == 'pc':
         t = min(tgts, key=lambda e: (e.mob is None, e.guard if e.mob is None else 0))
+        if (m.get('clan') or {}).get('lotus') and m['clan'].get('hunts', True):  # Black Lotus: go for whoever is Poisoned
+            t = min([e for e in tgts if e.mob is None and has(e, 'Poisoned')] or [t], key=lambda e: e.guard)
     else:
         if BREAKERS[0] and acts and not any(has(e, 'Exposed') for e in tgts) and daze(a, tgts):
             acts -= 1
@@ -2288,6 +2325,15 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 and 3 <= a.F < t.guard):
             a.used.add('ng')  # relic: once a fight, a Strike that needs no Guard
             feed = True
+        cl = m.get('clan') or {}
+        if cl.get('stab') and not struck and pressed and t.mob is None and 3 <= a.F < t.guard and (cl['name'] == 'Toad' or a.T >= 5 and 'Toad' not in a.used) and ('bone', id(t)) not in a.used:
+            a.used |= {'Toad', ('bone', id(t))}  # Knives of Bone: ignores Guard, once on each foe
+            feed = True
+        if cl.get('era') == 'old' and cl['name'] == 'Fox' and not struck and not pressed and not exposed and t.mob is None and acts == 2 and a.F >= 3 and a.F + 2 < t.guard - 1:
+            t.st['Exposed'] = 1  # Fox Whisper, always fresh: an action, every turn
+            pressed = True
+            acts -= 1
+            continue
         if not struck and m.get('split') and acts == 2 and not pressed and a.F >= t.guard and a.F * (m['split'] - 1) >= 3 and t.mob is None:
             a.splitting = True  # Splitting Blow: both actions on one Strike
         a.under_now = False
@@ -2359,7 +2405,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
             if m.get('soul', {}).get('dive') and a.shown and not pressed:
                 sb += 1  # Descend Like Judgment, on the turn's first attack
             if m.get('clan'):
-                sb += m['clan'].get('brand', False) and (a.mark is t) and ('brand' not in a.used or m['clan']['own'] == 'Wasp')
+                sb += m['clan'].get('brand', False) and marked(a, t) and ('brand' not in a.used or m['clan']['own'] == 'Wasp')
                 a.used.add('brand')
                 sb += m['clan']['name'] == 'Panther' and m['clan']['step'] >= 2 and a.sly
                 sb += m['clan']['own'] == 'Moth' and a.T >= 2
@@ -2558,6 +2604,11 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 if m.get('foreclose') and 'fc' not in a.used and a.hit_by >= 2:
                     a.used.add('fc')
                     d += min(2 * a.hit_by, 2 * a.T)
+                lotus = (m.get('clan') or {}).get('lotus') if t.mob is None and has(t, 'Poisoned') else None
+                if lotus:
+                    d *= 2  # Black Lotus
+                    if lotus == 'spend':
+                        t.st.pop('Poisoned')
                 if has(t, 'Vulnerable'):
                     d += 2
                 if has(a, 'Weakened'):
@@ -2680,7 +2731,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     t.st['Dazed'] = 1  # Choke on It
                 if hw and hw.get('feed') and a.beast and (was_bl or t.mob is not None):
                     a.hide = min(hide_max(a), a.hide + a.T)  # Feed
-                if m.get('poison') and t.alive() and t.mob is None:
+                if m.get('poison') and t.alive() and t.mob is None and lotus != 'spend':
                     t.st['Poisoned'] = m['poison']
                     t.st['purge'] = 2 if m.get('two_venoms') else 1
                     if m.get('clan'):
@@ -2692,6 +2743,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
                             t.F = max(0, t.F - 2)
                 if a.side == 'foe' and clan_of(t).get('name') == 'Toad' and clan_of(t)['step'] >= 2 and a.mob is None and not shoots(a) and getattr(t, 'spat', 0) != ROUND[0]:
                     t.spat = ROUND[0]
+                    if clan_of(t).get('spines'):  # Knives of Bone, a Toad's
+                        take(a, max(0, t.T - getattr(a, 'Armor', 0)))
                     a.st['Poisoned'], a.venom = tm.get('poison', 1), 2 if tm.get('two_venoms') else 1
                 if m.get('hit_flame'):
                     a.F_next = m['hit_flame']
