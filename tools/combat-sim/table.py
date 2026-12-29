@@ -118,6 +118,11 @@ FIELD = (-1, 4)  # with foe_range: the bands there are, the party starting at 0 
 
 # Experiments for the second Discipline pass (disciplines.py); TUNE_ENV lets a run set them.
 TUNE = dict(
+    # smoothing the Boss, the Red Hand and the Word-Smith from Tier to Tier (29 December 2026)
+    rally_cost=3,              # Flame Rally costs (before: 0)
+    fist_dmg=2,                # damage Stone Fist adds (before: 'half' the Tier, rounded up)
+    fist_mastery='main',       # Stone Fist's mastery: the target takes full damage and the others in the Burst half (before: 'half', all of them)
+    command='half',            # Command Presence adds half the Word-Smith's Tier, rounded up, to clashes of wills (before: 'boon', which the fights play as 2), and talent A gives 1 Halo for winning one
     # evening out three Disciplines from Tier to Tier (29 December 2026)
     words='tier',              # Words of Power: a Word adds the Will die or the Word-Smith's Tier, whichever is higher, and the die drops to 1 (before: 'half', the Will die, which drops only to half)
     words_reset='tier',        # the Word-Smith's Will rider: dropping a foe raises the die by their Tier (before: 'max', to 6)
@@ -127,7 +132,7 @@ TUNE = dict(
     dragon_cost=2,             # Flame Dragon Swallows the Mountain costs (before: 0, and it gave Flame equal to the foe's Tier)
     # leveling all sixteen without trees (28 December 2026)
     rescue='any',              # policy: 'any' character with a fallen ally within Short brings them back (before: 'breath', only the Breath Path and the Wall of Throne did, from any distance)
-    fist_burst=3,              # policy: Stone Fist's mastery hits a Burst with this many foes in it (before: 2, though each takes half)
+    fist_burst=2,              # policy: Stone Fist's mastery hits a Burst with this many foes in it (before: 3, while the target took only half as well)
     art_will='strike',         # the Will die can add its damage to any Strike of an Art character (before: '', only where an ability says so)
     white_def=2,               # Imperceptible Speed: Defense it gives (before: 0)
     white_shades=2,            # Shade Left Behind: how many attacks a round it curses (before: 1)
@@ -144,7 +149,7 @@ TUNE = dict(
     edge_daze='once',          # the masteries of Mark the Throat and Trap Daze
     bottle_daze='once',        # Bottle to the Head Dazes
     tree_statuses='once',      # Cleave Bone (2 Flame), Paralysing Dose's Stun, Point of Pain (Dazed in place of Immobile). Before: 'always', where Point of Pain needed a 15+ and so never came up; 'free' is 'always' with Point of Pain as its text had it, for comparing
-    crew_thr='least3',         # the Boss's crew's threshold: the Boss's Tier, but at least 3 (before: 'fixed' at 3, then 'tier', Tier + 2; 'tier1', Tier + 1, 'tier2', 2 x Tier + 1, and 'tier3', 3 x Tier, were tried)
+    crew_thr='tier1',          # the Boss's crew's threshold: Tier + 1 (before: 'least3', the Tier but at least 3; before that 'fixed' at 3, then 'tier', Tier + 2; 'tier2', 2 x Tier + 1, and 'tier3', 3 x Tier, were tried)
     # each knob's default is the current rule; the other value is the text before the second Discipline pass
     jugg_heroics_rush=True,    # Juggernaut's Heroics, now Unstoppable's Flame, also trigger when it Rushes (before: only on a collision)
     jugg_shake_strike=False,   # Earthshaker also goes off when the Juggernaut's Strike hits (before: True; pushes only now)
@@ -1115,6 +1120,13 @@ KITS = {'Juggernaut': kit_juggernaut, 'The Boss': kit_boss, 'Shadeside Knife': k
         'Duellist': kit_duellist, 'Atru Mystic': kit_atru, 'The Master': kit_master}
 
 
+def command_presence(u):
+    """What Command Presence adds to a character's total in a clash of wills."""
+    if not u.has('Command Presence'):
+        return 0
+    return 2 if TUNE['command'] == 'boon' else (u.T + 1) // 2
+
+
 def crew_threshold(T):
     """The Boss's crew's mob threshold at the Boss's Tier T (disciplines.md, The Crew)."""
     return {'fixed': 3, 'tier': T + 2, 'tier2': 2 * T + 1, 'tier3': 3 * T, 'tier1': T + 1, 'least3': max(3, T)}[TUNE['crew_thr']]
@@ -2013,8 +2025,8 @@ class Fight(foe_moves.Moves):
         need = self.guard_vs(t, a)
         if t.F < need or t.F < 1:
             return None
-        bonus_t = 2 if t.has('Command Presence') else 0
-        bonus_a = 2 if a.has('Command Presence') else 0
+        bonus_t = command_presence(t)
+        bonus_a = command_presence(a)
         if t.side == 'pc':
             self.metrics['interrupt_prompts'] += 1
         att_total = wager + a.T + bonus_a
@@ -2038,8 +2050,8 @@ class Fight(foe_moves.Moves):
 
     def clash_bid(self, a, t, wager):
         """The least Flame t must wager to block a's Strike (a tie cancels it, with no counter)."""
-        bonus_t = 2 if t.has('Command Presence') else 0
-        bonus_a = 2 if a.has('Command Presence') else 0
+        bonus_t = command_presence(t)
+        bonus_a = command_presence(a)
         return max(1, wager + a.T + bonus_a - t.T - bonus_t)
 
     def clash_margin(self, a, t, wager):
@@ -2060,8 +2072,8 @@ class Fight(foe_moves.Moves):
         self.spend_interrupt(t)
         t.clash_round = self.round
         self.metrics['clashes'] += 1
-        bonus_t = 2 if t.has('Command Presence') else 0
-        bonus_a = 2 if a.has('Command Presence') else 0
+        bonus_t = command_presence(t)
+        bonus_a = command_presence(a)
         margin = bid + t.T + bonus_t - (wager + a.T + bonus_a)
         t.F -= bid
         if t.side == 'pc':
@@ -2072,6 +2084,8 @@ class Fight(foe_moves.Moves):
                    f'A tie: the Strike is cancelled, with no counter-Strike.')
             return 'def'
         self.metrics['clash_won_def'] += 1
+        if t.has('Command Presence A') and TUNE['command'] == 'half':
+            self.gain_halo(t)
         self.L(f'    {t.name} clashes with {bid} Flame: {bid + t.T + bonus_t} against {wager + a.T + bonus_a}. {t.name} wins.')
         if band(t, a) <= t.reach:
             d = sim.flame(margin, self.rng) + t.Edge - max(0, a.armor())
@@ -3381,7 +3395,7 @@ class Fight(foe_moves.Moves):
             if a.has('Sharp Voice'):
                 pen += 1
         if label == 'Stone Fist' and TUNE['fist_half']:
-            d += (a.T + 1) // 2
+            d += (a.T + 1) // 2 if TUNE['fist_dmg'] == 'half' else int(TUNE['fist_dmg'])
         if label in ('Blink Strike', 'Space Cut') and TUNE['cut_tier']:
             d += a.T if TUNE['cut_tier'] == 'full' else (a.T + 1) // 2
         if TUNE['cut_talents'] and label == 'Space Cut' and a.has('Space Cut B'):
@@ -5208,7 +5222,8 @@ class Fight(foe_moves.Moves):
                 w = u.F
                 for o in self.burst(u, t):
                     if w >= self.guard_vs(u, o) or o.mob:
-                        self.strike(u, o, wager=w, label='Stone Fist', art=True, single=False, area=True, split=2)
+                        self.strike(u, o, wager=w, label='Stone Fist', art=True, single=False, area=True,
+                                    split=1 if o is t and TUNE['fist_mastery'] == 'main' else 2)
                 u.F -= w
                 u.will = 1
                 return
@@ -5948,8 +5963,11 @@ class Fight(foe_moves.Moves):
         c = self.crew(u)
         if c is None or not c.alive():
             return
-        if TUNE['rally'] == 'free' and 'Rally' in u.loadout and not u.once['rally'] and c.bodies <= c.start_bodies - 2:
+        if TUNE['rally'] == 'free' and 'Rally' in u.loadout and u.F >= int(TUNE['rally_cost']) and not u.once['rally'] and c.bodies <= c.start_bodies - 2:
             u.once['rally'] = 1
+            u.F -= int(TUNE['rally_cost'])
+            if int(TUNE['rally_cost']):
+                self.gain_halo(u)
             c.bodies = c.start_bodies if u.has('Rally mastery') else min(c.start_bodies, c.bodies + (3 if u.has('Rally A') else 2))
             use(u, 'Rally')
             self.L(f'    {u.name} rallies the crew: {c.bodies} lackeys.')

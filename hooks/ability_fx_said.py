@@ -354,7 +354,8 @@ SAID = {
         [dict(x="int", on="signature", who="any", r=9, do=[dict(e="shout")])],  # no foe casts the Art in play mode: Signatures only
     "A Word in a Burst area at Short: a Strike with one roll against every foe there": [A(kind="strike", area="burst", reach=1, split=0, full=1)],
     "Each foe it hits takes the full damage and is Poisoned (burning)": [A(st=["Poisoned"], stTurns=99)],
-    "+1 boon on clashes of wills": [P("clashBoon", n=1)],
+    "Add half your Tier, rounded up, to your total in clashes of wills": [P("clash", n="hT")],
+    "It deals 2 more damage": [dict(x="atk+", dmg=2)],
     "You can cast even while Sealed or gagged": [tag("castSealed")],
     "The target also gains Hatred of a creature you choose, or is Pacified": [dict(x="atk+", bend=1)],
     "Once a fight for each foe, name one thing it must not do on its next turn, such as attack a certain ally":
@@ -1436,7 +1437,7 @@ TALENTS = {
         "They can Strike, wagering your Flame": [tag("paperStrike")]},
     "Stone Fist": {
         "When it hits, you can spend 1 Flame to make the target Immobile": [rider("Stone Fist", stPay=["Immobile"])],
-        "It hits as a Burst": [rider("Stone Fist", area="burst")]},
+        "It also deals half damage to every foe at Close to the target": [rider("Stone Fist", area="burst", mainFull=1)]},
     "Melt Armour": {
         "The Armor stays at 0 for the fight": [rider("Melt Armour", sunderAll=1)],
         "The target is also Vulnerable": [rider("Melt Armour", st=["Vulnerable"])]},
@@ -1474,7 +1475,7 @@ TALENTS = {
         "You can centre the Burst within Medium": [rider("BURN", reach=2)],
         "It hits as a Wave": [rider("BURN", area="wave")]},
     "Command Presence": {
-        "+2 boons instead": [prider("Command Presence", set={"n": 2})],
+        "When you win a clash of wills, gain 1 Halo": [P("trig", on="clashWin", what="halo", n=1)],
         "Out of combat, people obey simple commands": STORY, "Lesser beings must obey": STORY},
     "Hoarse": {
         "Your Words get +1 boon while you're bloodied": [P("boon", n=1, on="attack", **iff("word", "bloodied"))],

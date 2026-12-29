@@ -60,11 +60,12 @@ SINCE_SAVED = {'edge_dmg': ('Edge', 1), 'law_gain': ('Iron', 'base'), 'arrest_co
                'swat_cost': ('Breath', 2),
                'collide_daze': ('Iron', 'always'), 'edge_daze': ('Edge', 'always'), 'bottle_daze': ('Breath', 'always'),
                'tree_statuses': ('all', 'always'),
-               'rescue': ('all', 'breath'), 'fist_burst': ('Art', 2), 'art_will': ('Art', ''), 'white_def': ('Art', 0), 'white_shades': ('Art', 1),
+               'rescue': ('all', 'breath'), 'art_will': ('Art', ''), 'white_def': ('Art', 0), 'white_shades': ('Art', 1),
                'cut_tier': ('Art', ''), 'cut_talents': ('Art', False), 'writhe': ('Art', 'always'), 'slow_daze': ('Art', 'always'), 'salt_weak': ('Art', 'always'),
                'paper_cost': ('Art', 3), 'burn_cost': ('Art', 2), 'lovely_allies': ('Art', True), 'body_hp': ('Breath', 0), 'beast_move': ('Edge', 1), 'pack_dmg': ('Edge', 1),
                'crew_size': ('Iron', 5), 'crew_thr': ('Iron', 'tier'),
                'words': ('Art', 'half'), 'words_reset': ('Art', 'max'), 'silk_dmg': ('Art', 0), 'double_a': ('Art', 'two'), 'lie_mastery': ('Art', 'both'), 'dragon_cost': ('Breath', 0),
+               'rally_cost': ('Iron', 0), 'fist_dmg': ('Art', 'half'), 'fist_mastery': ('Art', 'half'), 'command': ('Art', 'boon'),
                'ground': ('Iron', False), 'ground_spot': ('Iron', 'near'), 'ground_wait': ('Iron', 'first')}
 
 # What the fights play of each Discipline: {ability: talents and mastery (M) that do something}. Everything
@@ -87,7 +88,7 @@ PLAYS = {
     'Atru Mystic': {'Curse': '-B', 'Contradiction': 'AM', 'Litany': 'AB', 'Martyrdom': 'ABM', 'Hold Both': '', 'Blessing': 'ABM', 'Sanctuary': 'A'},
     'The Master': {'Swat Flies': 'BM', 'Lesson by Pain': 'AB', 'Impatient': 'B', 'Second Student': 'ABM', 'Deep Root': 'A', 'Dragon Swallows the Mountain': '-'},
     'White Hand': {'Blink Strike': 'A', 'Haste': 'BM', 'Fold Away': 'BM', 'Slow Time': 'B', 'Space Cut': 'B', 'Pocket of Now': '-'},
-    'Word-Smith': {'BURN': 'B', 'Command Presence': '', 'BREAK': 'A', 'Echo': '-AM', 'Shout Down': '-', 'Hoarse': '-ABM', 'Ringing Voice': '-M'},
+    'Word-Smith': {'BURN': 'B', 'Command Presence': 'A', 'BREAK': 'A', 'Echo': '-AM', 'Shout Down': '-', 'Hoarse': '-ABM', 'Ringing Voice': '-M'},
     'Red Hand': {'Stone Fist': 'AM', 'Shape Weapon': '', 'Paper Soldiers': 'A', 'Melt Armour': '-B', 'Turn to Salt': 'A'},
     'The Refined': {'Lovely Lie': 'AM', 'Whisper Doubt': 'A', 'Bend the Mind': 'A', 'Double': 'A', 'Pact': 'B', 'Contract': 'B'},
 }
