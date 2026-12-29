@@ -103,6 +103,10 @@ const srv = http.createServer((q, s) => {
   const FS = 'Flying Snow';
   old = await oldSave({ [FS]: ['root', 'On One Leaf', 'Snow Underfoot', 'Snow Veil', 'Drift Aside', 'Drift Away', 'Mock and Bound', 'Descend'] }, FS, ['t:' + FS + ':Mock and Bound', 't:' + FS + ':Descend']);
   A.deepEqual(old.nodes[FS], ['root', 'On One Leaf', 'Lost in the Snow', 'Drift Aside', 'Mock and Bound', 'Descend']); A.deepEqual(old.loadout, ['t:' + FS + ':Mock and Bound', 't:' + FS + ':Descend']);
+  // and Howl of the Cursed the same day: Flesh Knits became Nothing Holding It Back, and Know the Signs went into Breathe First
+  const HC = 'Howl of the Cursed';
+  old = await oldSave({ [HC]: ['root', 'Know the Signs', 'Claws Come Out', 'Feed', 'Flesh Knits'] }, HC);
+  A.deepEqual(old.nodes[HC], ['root', 'Claws Come Out', 'Feed', 'Nothing Holding It Back']);
   old = await oldSave({ [LK]: ['root', 'Hands in Sleeves', 'Sweep'] }, LK);
   A.deepEqual(old.nodes[LK], ['root', 'Hands in Sleeves']); // its XP comes back
   // Vertigo Bullet tidied up (29 December 2026): Long Barrel and One Draw, One Shot have new names, and nobody loses a node they had
