@@ -3217,6 +3217,30 @@ The Lieutenant before is `TUNE=lieut_acts=0,lieut_fee=2,lieut_left=2`. *Rally* b
 
 The cap before is `TUNE=paid_base=0,paid_cap=3`, and the use before is `paid_when=T`.
 
+## Sword Law, reworked
+
+Ethan asked for the whole [Sword Law](styles.md#sword-law) tree to push you to act: hesitation is defeat. Its two gambits, *Kill Your Master* and *Fill Him with Death*, took the place of your Strike, so they worked against the tree. Both are now things your Strike does. The Form gives +1 to hit after a turn with a Strike, where it gave +1 Defense, and ten other nodes and the capstone changed with it.
+
+One Sword Law fighter with three fighters of other styles: how many more fights in 100 the party wins than with a fighter who has no style. Before / after, 4,000 fights a cell, three kinds of fight averaged. Differences of 1 or 2 points are mostly luck.
+
+| Tier | Command | Weight | Shape | The Art of Cutting |
+| --- | --- | --- | --- | --- |
+| I | 14 / 14 | 15 / 15 | 14 / 13 | 6 |
+| II | 16 / 17 | 13 / 13 | 12 / 12 | 10 |
+| III | 21 / 21 | 15 / 17 | 15 / 15 | 22 |
+| IV | 19 / 22 | 20 / 22 | 18 / 19 | 23 |
+| V | 15 / 16 | 15 / 15 | 15 / 15 | 23 |
+
+- **It keeps its place.** Strong from the first lesson, level with The Art of Cutting at Tiers III and IV, and passed by it at Tier V.
+- **Gambits were the weak part.** Played as a gambit that Dazes, *Fill Him with Death* cost the party 6 points at Tier IV, because the fighter gave up a Strike for it.
+- **The penalty is a nudge.** Losing 1 Flame for hesitating costs about half a point. The script plays it now.
+- ***Thought Is Slower* needs its boon.** Ignoring Guard in place of the boon lost about 4 points, since a first-turn Strike has little Flame behind it.
+- ***No Hesitation* stays.** An ordinary miss costs only 1 Flame already, so "keep half your Flame on any miss" would have been worse than nothing.
+- **Watch Command at Tier III.** It's still the best branch there.
+- **Not played by the script:** pushes, free moves, cover, *Break the Answer* and the capstone.
+
+`python3 tools/combat-sim/sword_law.py` runs the table. It lets anyone Declare, which the older style tables don't, so compare it only with itself.
+
 ## Still to test
 
 - Iron's Armor of 1 instead of 2: the win rates, and the gaps between Paths and between Iron's four Disciplines.

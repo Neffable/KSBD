@@ -284,16 +284,13 @@ BUILDS = {
         pen=1 + (T >= 4), line=2 if T >= 3 else 1, draw_cut=True, declared=(T + 1) // 2 + (T >= 5) if T >= 2 else 0,
         under=(T >= 2) * 2 + (T >= 5), **(dict(splash=dict(n=1, plus=0)) if T >= 3 else {}),
         **(dict(stream=True, life_cut=True, imperceptible=True, **{'def': 2}) if T >= 5 else {})),
-    # III: Law of Shape, Naked Instrument, Hungry for Blood, Iron Wrist,
-    #      Blade Without Fear, Never Step Back, Splitting Blow.
-    # V adds The Hand Becomes the Sword (keystone, +1 damage), Split the
-    #      Mountain, Thought Is Slower, Kill Your Master, No Hesitation, Wide Arc.
-    # (December 2026, "one of each style": Law of Shape gives +2 damage, +3 from Tier III,
-    #  +1 Defense and 1 HP per Tier; the keystone also gives +1 Armor and 1 HP per Tier.)
-    'Sword Law': lambda T: dict(edge=3 + 2 * (T >= 3) + (T >= 5), pen=int(T >= 2), hp_t=1 + (T >= 5), armor=int(T >= 5), **{'def': 2}),
-    # The same, using Splitting Blow (both actions, a bigger wager) and Thought Is Slower.
-    'Sword Law, splitting': lambda T: dict(
-        BUILDS['Sword Law'](T), first_boon=1, split=2 if T >= 5 else 1.5 if T >= 3 else 0),
+    # Sword Law since the rework of 29 December 2026 (sword_law.py plays it by branch, against the old tree).
+    # III: Law of Shape, Naked Instrument, Iron Wrist, Weight of the Blade, Blade Without Fear, Never Step Back.
+    # V adds The Hand Becomes the Sword (keystone: +1 damage, +1 Armor, 1 HP per Tier) and Thought Is Slower.
+    'Sword Law': lambda T: dict(edge=3 + (T >= 3) + (T >= 5), pen=int(T >= 2), hp_t=1 + (T >= 5), armor=int(T >= 5), momentum=1, hesitate=True,
+                                heavy=T >= 2, fearless='all' if T >= 3 else None, **(dict(no_guard=True, first_boon=1) if T >= 5 else {}), **{'def': 1}),
+    # The same, using Splitting Blow (both actions, a bigger wager).
+    'Sword Law, splitting': lambda T: dict(BUILDS['Sword Law'](T), split=2 if T >= 5 else 1.5 if T >= 3 else 0),
     # III: Sword Hand, Part Flesh, First Blood, A Few Serious Blows,
     #      Two Blows One Breath, Kill to Rest, Train Until You Vomit.
     # V adds Three Blows, Exhausted Killer, Ruined Body, Blood Before

@@ -190,7 +190,7 @@ A sword is a tool for splitting men. No hesitation, no subtlety: the hand become
 
 **Armour:** Any. Many Belligerent Knights wear power armour.
 
-**Form (root):** **Law of Shape**: +2 damage (+3 from Tier III); +1 Defense; +1 HP per Tier. When your Strike hits, you may push the target one band. Hesitation is defeat: if you end your turn with a foe at Close and you didn't make a Strike, lose 1 Flame.
+**Form (root):** **Law of Shape**: +2 damage (+3 from Tier III); +1 HP per Tier. If you made a Strike on your last turn, your Strikes get +1 to hit. When your Strike hits, you may push the target one band. Hesitation is defeat: if you end your turn with a foe at Close and you didn't make a Strike, lose 1 Flame.
 
 **The poison of the hilt.** Sword Law is strong from the first lesson and stays strong, and it never lets go of you. Once you own *The Hand Becomes the Sword*, whatever Form you're in:
 
@@ -211,10 +211,10 @@ A sword is a tool for splitting men. No hesitation, no subtlety: the hand become
 | I | **Step Through** | Upgrade of *Law of Shape* | Form | When a Strike pushes a foe, you may follow it one band for free. |
 | II | **Hungry for Blood** | Passive · Bladed | Naked Instrument | A Strike that pushes a foe into a hazard deals +Tier damage. |
 | II | **Iron Wrist** | Upgrade of *Naked Instrument* | Naked Instrument | Your Strikes also ignore 1 Armor. |
-| II | **Weight of the Blade** | Passive · Bladed | Naked Instrument | A Strike that hits a foe in cover also removes that cover. |
-| II | **Let Us Cut God** | Passive · Bladed | Naked Instrument | +1 damage against a foe of a higher Tier. Let us see if he bleeds. |
+| II | **Weight of the Blade** | Passive · Bladed | Naked Instrument | You can stop a sword, but not its weight: a foe at Close that clashes your Strike takes damage equal to your Tier, minus Armor, whoever wins. |
+| II | **Let Us Cut God** | Passive · Bladed | Naked Instrument | Your Strikes take no curse for a foe's higher Tier. Let us see if he bleeds. |
 | III | **Splitting Blow** | Active · Strike + Action | Hungry for Blood or Iron Wrist | A Strike with your wager counted one and a half times (round down). |
-| III | **Blade Without Fear** | Passive · Bladed | Iron Wrist | +1 damage for each foe at Close to you beyond the first (max Tier). |
+| III | **Blade Without Fear** | Passive · Bladed | Iron Wrist | +1 damage for each foe at Close to you (max Tier). |
 | III | **Break the Answer** | Interrupt | Iron Wrist | Once a round, when a foe at Close Strikes you, clash it. If you win, it's also Disarmed. |
 | IV | **The Hand Becomes the Sword** | Passive · Unarmed | Splitting Blow or Blade Without Fear | Your Unarmed attacks are also Bladed and count as your sword, and you can't be Disarmed. |
 | IV | **Split the Mountain** | Upgrade of *Splitting Blow* | Splitting Blow | Splitting Blow counts your wager twice instead of one and a half times. |
@@ -230,27 +230,27 @@ A sword is a tool for splitting men. No hesitation, no subtlety: the hand become
 | II | **Shape of Ryam** | Passive · Bladed | Wide Arc + Clean Line ([The Art of Cutting](#the-art-of-cutting)) | Your area Strikes ignore 1 Armor and can be Declared. |
 | II | **Crowd Is a Wall** | Passive | Wide Arc or Wide Stance | While two or more foes are at Close to you, attacks against you from Short or further take a curse. They have to shoot past their friends. |
 | III | **Cleaving Line** | Active · Strike | Break the Ground or Wheel of Steel | A Strike against every foe at one band from you, up to Short (Wave), each for half damage. |
-| III | **Shape and Weight** | Passive | Break the Ground + Hungry for Blood | Features you remove with Break the Ground become hazards. |
-| III | **Grass Before the Scythe** | Upgrade of *Wide Arc* | Wheel of Steel | Wide Arc deals full damage to mobs. |
+| III | **Shape and Weight** | Upgrade of *Break the Ground* | Break the Ground + Hungry for Blood | Features you remove with Break the Ground become hazards. |
+| III | **Grass Before the Scythe** | Upgrade of *Wide Arc* | Wheel of Steel | Wide Arc deals full damage to mobs. If it drops a foe, you may move one band for free, ignoring Withdraw. |
 | IV | **God of Shapes** | Passive | Cleaving Line or Shape and Weight | Your area Strikes deal full damage instead of half. |
 
 **Branch: Command** (will). Keystone **Fill Him with Death** adds to the Form: foes at Close can't Withdraw from you without spending 2 actions.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Thought Is Slower** | Passive | Form | +1 boon on your first attack each fight. |
-| I | **Never Step Back** | Passive | Form | +1 Defense against foes at Close while you haven't moved this turn. |
-| II | **Kill Your Master** | Gambit (3 Flame) | Thought Is Slower | The target gains Hatred of you. |
-| II | **Faster Than Thought** | Upgrade of *Thought Is Slower* | Thought Is Slower | The boon applies to your first attack against each foe, not just your first each fight. |
+| I | **Thought Is Slower** | Passive | Form | On your first turn of a fight, your first Strike ignores Guard and gets +1 boon. |
+| I | **Never Step Back** | Passive | Form | +1 Defense against foes at Close while you haven't moved away from a foe this turn. A move that brings you closer to any foe doesn't count. |
+| II | **Kill Your Master** | Passive | Thought Is Slower | A foe your Strike hits gains Hatred of you until the end of its next turn. |
+| II | **Faster Than Thought** | Upgrade of *Thought Is Slower* | Thought Is Slower | After you drop a foe, your first Strike on your next turn ignores Guard too. |
 | II | **The Law Does Not Move** | Passive | Never Step Back | You can't be pushed, and foes gain 1 less Flame from Presses that hit you. |
 | II | **Law of the Old Law** | Passive | Thought Is Slower + Law in the Bones ([Krayu Mat and Aguray Mat](#krayu-mat-and-aguray-mat)) | +1 to clashes of wills against devils and anything of black flame. |
 | III | **No Hesitation** | Passive | Kill Your Master or Faster Than Thought | When a Declared Strike misses, you keep half your Flame. |
 | III | **Hatred Is a Leash** | Upgrade of *Kill Your Master* | Kill Your Master | A foe with Hatred of you also can't Withdraw from you. |
 | III | **Soaked with Death** | Passive | Never Step Back or No Hesitation | Death is already in your body: you can't be Pacified, and while you're bloodied your Declared Strikes deal +2 damage. |
-| IV | **Fill Him with Death** | Gambit (4 Flame) | No Hesitation or Hatred Is a Leash | The target is Pacified and can't gain Flame from Presses until its next turn. |
+| IV | **Fill Him with Death** | Passive | No Hesitation or Hatred Is a Leash | The first time your Strike hits each foe in a fight, it's Dazed and gains no Flame from Presses until the end of its next turn. |
 | IV | **Death Has No Armour** | Upgrade of *Fill Him with Death* | Fill Him with Death | Your next Strike against a foe you filled with death ignores Armor. |
 
-**Capstone (Tier V, two keystones):** **The Nameless Technique** · Strike: once a fight, a Strike made only for killing. It ignores Guard, Armor and cover, and a foe of your Tier or lower that it drops is slain outright (or cannot return, for devils and angels).
+**Capstone (Tier V, two keystones):** **The Nameless Technique** · Strike: once a fight, a Strike made only for killing. It can't be clashed, it ignores Guard, Armor and cover, and a foe of your Tier or lower that it drops is slain outright (or cannot return, for devils and angels).
 
 ## Pankrash Circle Fighting
 
