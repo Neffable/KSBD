@@ -576,23 +576,23 @@ SAID = {
     "While you're just a head, you can also Strike a foe your teeth can reach at the end of the round": [tag("headWeeks")],
 
     # ---- Demon Flips the Cart
-    # The furnace: "fireEdge" is 2, and 3 with a keystone; the two after it are the other keystones' gifts to
-    # the Form (0 without them). Lighting the fire, Fuel, meals, what the fire takes and the strength it
-    # carries into other Forms are in play.js: setFire, burnFuel, carriedFire.
+    # The furnace: "fireEdge" is the fire's damage. Lighting it, Fuel, meals, what the fire takes, the strength it
+    # carries into other Forms and what the three keystones add to the Form are in play.js: setFire, burnFuel,
+    # carriedFire, flung (Throw the Ship), shoulder (Shoulder It), lastStand (Last Meal).
     "you can light the fire in your flesh, and put it out (below)": [tag("furnace"), trig("fightStart", "ask", ask="fed")],
-    "While it's lit, your Unarmed Strikes and thrown objects get +2 damage":
-        [P("edge", n="fireEdge", on="strike", tag=["Unarmed", "Thrown"], **iff("lit")), P("armor", n="fireArmor", **iff("lit", "fuel")), P("dmg", n="lastMeal", on="strike", **iff("noFuel"))],
+    "While it's lit, your Unarmed Strikes and thrown objects get +3 damage": [P("edge", n="fireEdge", on="strike", tag=["Unarmed", "Thrown"], **iff("lit"))],
     "While you're burning empty, your Unarmed Strikes and thrown objects deal +2 damage, and the fire takes 2 HP less from you":
-        [tag("emptyBelly"), P("dmg", n=2, on="strike", tag=["Unarmed", "Thrown"], **iff("noFuel"))],
-    "While you're burning empty, your Strikes deal +2 damage": [P("dmg", n=2, on="strike", **iff("noFuel"))],
+        [tag("emptyBelly"), P("dmg", n="emptyBelly", on="strike", tag=["Unarmed", "Thrown"], **iff("noFuel"))],
+    "Empty Belly's extra damage is your Tier, not 2": NOTE,  # gv("emptyBelly") in play.js
+    "While the fire is lit, you can't be Weakened or Poisoned": [P("immune", st=["Weakened", "Poisoned"], **iff("lit"))],
+    "While the fire is lit, steam hides you: attacks against you from Short or further take a curse": [P("curseIn", n=1, **iff("lit", "!aClose"))],
     "While the fire is lit, whatever you throw at a foe beyond Close hits as a Burst": [tag("boulder", **iff("lit"))],
     "While the fire is lit, your Strikes ignore Scale and cover": [P("ignScale", on="strike", **iff("lit")), P("ignCover", **iff("lit"))],
-    "When you drop a foe, you prop it in the way: +1 Defense until your next turn": [trig("drop", "def", 1)],
-    "You can't be pushed by a foe of your size or smaller": [P("immune", st=["push"], **iff("!bigger"))],
-    "Your Unarmed Strikes and thrown objects (Thrown) deal +1 damage, and Hook costs you 1 less Flame":
-        [P("dmg", n=1, on="strike"), cost("Hook", less=1, min=1)],
+    "When you drop a foe at Close, you prop it in the way until the end of your next turn: you have heavy cover, and other foes must spend an extra action to come to Close to you":
+        [trig("drop", "heap", 1, **iff("close"))],
+    "While the fire is lit, nothing can push you or knock you Prone": [P("immune", st=["push", "Prone"], **iff("lit"))],
     "When you throw a foe into another creature, both take your Tier in damage and the second is Dazed (once a fight for each foe)":
-        [P("pushCrash", n="T", st2=["Dazed"], **iff("did:Hurl a Man"))],
+        [P("pushCrash", n="T", st2=["Dazed"], **iff("threw"))],
     "If an ally Rescues you after Last Meal, you come back at half HP instead of a quarter": STORY,
 
     "The first Strike against you each round from a foe at Close takes a curse": [P("curseIn", n=1, once="round", **iff("aClose", "isStrike"))],
@@ -803,31 +803,42 @@ SAID = {
     "A foe Stop the Heart drops can't be Rescued or come back, and every foe within Short takes a curse on its next attack": [tag("noPulse")],
 
     # ---- Diamond Soul
-    "In Gem Skin, your Armor can't be ignored or lowered": [tag("adamant", **iff("form:Gem Skin"))],
+    "In Gem Skin, you have +1 Armor, and your Armor can't be ignored or lowered":
+        [P("armor", n=1, **iff("form:Gem Skin")), tag("adamant", **iff("form:Gem Skin"))],
     "In Gem Skin, you can sink into a stone feature at your band: you're Concealed and can't be pushed until you move": [me("sink")],
     "Once a fight, ignore a clash of wills you'd lose": [tag("facet", once="fight")],
-    "Each round you spend in Gem Skin without attacking gives you 1 Halo": [trig("turnEnd", "halo", 1, **iff("form:Gem Skin", "noAttackNow"))],
-    "Your Strikes make spirits, ghosts and Concealed foes solid and visible until the end of their next turn": [trig("strikeHit", "unhide")],
+    "Once a fight, after a Strike hits you in Gem Skin, you get +1 boon on your next Strike": [trig("hit", "strikeUp", once="fight", **iff("form:Gem Skin"))],
+    "In Gem Skin, a foe at Close to you must pay 2 Flame to Withdraw": [tag("toll", **iff("form:Gem Skin"))],
+    "You and allies at Close get +1 Armor while you're in Gem Skin": [P("armor", n=1, **iff("form:Gem Skin")), P("aura", what="armor", n=1, r=0, **iff("form:Gem Skin"))],
+    "Once a turn, in Gem Skin, clear one status from yourself or from a willing ally at Close": [me("steady")],
+    "If it was an ally's, you have it instead, unless you can't be given it": NOTE,
     "You start a fight with it on": NOTE,
     "If you end your turn in Gem Skin without having moved, gain vigor equal to half your Tier (rounded up)": [trig("turnEnd", "vig", "hT", **iff("form:Gem Skin", "still"))],
     "Whoever hits you when you use Unbreakable takes damage equal to your Tier": [irider("Unbreakable", do=[dict(e="hurtSrc", n="T")])],
     "In Gem Skin, when a Strike hits an ally at Close, they use your Armor against it instead of theirs":
-        [P("int", on="hit", k="strike", who="ally", r=0, do=[dict(e="skin")], **iff("form:Gem Skin"))],
+        [P("int", on="hit", k="strike", who="any", r=0, do=[dict(e="skin")], **iff("form:Gem Skin"))],
+    "When a Strike hits you, your Armor counts twice against it": NOTE,
     "In Gem Skin, when sorcery would touch you or an ally at Close, it breaks on your hardness and does nothing to that person":
         [P("int", on="hit", who="any", r=0, tierCost=1, do=[dict(e="miss")], **iff("form:Gem Skin", "sorcery"))],
     "It costs 1 more Flame for each Tier its maker is above you": NOTE,
     "In Gem Skin, sorcery aimed at you takes a curse": [P("curseIn", n=1, **iff("form:Gem Skin", "sorcery"))],
     "Thrown Skin and Turn the Word reach allies within Short": [irider("Thrown Skin", set={"r": 1}), irider("Turn the Word", set={"r": 1})],
     "When sorcery covers an area, one Turn the Word protects you and every ally in its reach": [tag("wideWall")],
+    "Turn the Word costs no more against a maker above your Tier": [tag("wordFlat")],
     "Once a fight, when you use Thrown Skin against a Strike made with a weapon, the weapon chips and the foe is Disarmed": [tag("chip", once="fight")],
     "In Gem Skin, once a fight: until the start of your next turn, sorcery does nothing to you or to allies within Short": [me("ward")],
     "Once a fight, sorcery you turn breaks back over its maker, who takes damage equal to your Tier x 2, ignoring Armor": [tag("sendBack", once="fight")],
-    "Once a turn, in Gem Skin, give a willing ally at Close a gem skin of their own: +3 Armor, and their Strikes deal half damage": [give("skin", 1, "ally", 0)],
+    "Once a turn, in Gem Skin, give a willing ally at Close a gem skin of their own: +3 Armor, and their Strikes deal half damage": [give("skin", 1, "ally", 0, me=1)],
     "It lasts until the fight ends, you fall, or you lend it to someone else": NOTE,
+    "Or grow a fresh layer on yourself": NOTE,
+    "The first time each fight you do this for someone, you included, they gain vigor equal to half your Tier (rounded up)": NOTE,
     "Lend the Skin reaches allies within Short": [tag("lendFar")],
-    "While hard, whoever wears your skin can't be Dazed, Pacified or pushed": [tag("lendFirm")],
+    "While hard, you and whoever wears your skin can't be Dazed, Pacified, Weakened or pushed":
+        [P("immune", st=["Dazed", "Pacified", "Weakened", "push"], **iff("form:Gem Skin"))],
     "In Gem Skin, once a fight: every willing ally within Short wears your skin until the start of your next turn": [me("onestone")],
+    "Until then, whoever hits you or one of them with a Strike takes damage equal to your Tier": NOTE,
     "Two allies can wear your skin at the same time": [tag("lendTwo")],
+    "While nobody else wears it, you wear a second one yourself: +1 Armor in Gem Skin": [P("armor", n=1, **iff("form:Gem Skin", "noLoan"))],
 
     # ---- Pilgrim Fist
     # Shield: +1 Defense, -1 damage; a medium weapon: +1 damage, without a light one's +1 to hit

@@ -69,7 +69,7 @@ const srv = http.createServer((q, s) => {
     return out;
   }, who.id);
   A.deepEqual([...new Set(bad)], []);
-  // Demon Flips the Cart's fire stays lit in every other Form: its strength (the best of the styles' damage, 2 at
+  // Demon Flips the Cart's fire stays lit in every other Form: its strength (the best of the styles' damage, 3 at
   // least with the fists, less what a Form like Road Stance takes off), and its hunger. Ki Rata shuts out the strength.
   // Sword Law's Form is already in the card's numbers and gives as much, so the fire adds nothing there.
   const fire = await p.evaluate(async id => {
@@ -80,7 +80,7 @@ const srv = http.createServer((q, s) => {
     for (const f of h.alts.map(a => a.form).filter(f => f !== 'Kindled Flesh')) {
       await X.changeForm(u, 'Kindled Flesh'); X.setFire(u, true); u.fuel = 3; await X.changeForm(u, f); u.atags = ['Unarmed'];
       const on = edge(); await X.burnFuel(u); const fuel = u.fuel; u.lit = false; const off = edge();
-      if (fuel !== 2 || (f === 'Single Point' || f === 'Law of Shape' ? on !== off : on < Math.min(2, off + 2) || on < off || on > off + 2)) out.push([f, off, on, fuel].join(' '));
+      if (fuel !== 2 || (f === 'Single Point' || f === 'Law of Shape' ? on !== off : on < Math.min(3, off + 3) || on < off || on > off + 3)) out.push([f, off, on, fuel].join(' '));
     }
     return out;
   }, who.id);

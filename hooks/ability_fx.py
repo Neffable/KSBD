@@ -266,13 +266,13 @@ TRIG_ON = {"drop", "missed", "hit", "hurt", "strikeHit", "pressHit", "clashWin",
            "turnEnd", "strikeMiss", "declMiss", "lowRoll", "allyDownAny", "allyDrop", "hookHit", "foeBloodied",
            "strikeBloodied", "fightStart", "press", "teleport", "pressed", "strikeDmg", "allyMiss", "allyCrit", "pacAttack",
            "struck", "allyStrike", "taught"}
-TRIG_WHAT = {"flame", "halo", "haloTo", "vig", "hp", "drain", "hurtSrc", "stSrc", "guardSrc", "clear", "allyFlame", "keep",
+TRIG_WHAT = {"heap", "flame", "halo", "haloTo", "vig", "hp", "drain", "hurtSrc", "stSrc", "guardSrc", "clear", "allyFlame", "keep",
              "keepHalf", "keepAll", "burnClose", "nextStrikeDamage", "nextStrikeEdge", "move", "nextVs", "curseSrc",
              "curseFoes", "drainNear", "teamFlame", "hatredAll", "conceal", "markFoe", "nameFoe", "extraAct",
-             "clearSt", "ask", "theirFlame", "nextBoon", "pushSrc",
+             "clearSt", "ask", "theirFlame", "nextBoon", "strikeUp", "pushSrc",
              "wise", "points", "readFoe", "sheathe", "doom", "def", "freeRush", "store", "perch", "bell", "orbit", "unhide", "sate", "starve", "song", "drift", "hide", "bite", "hurtNear", "poem", "passVertigo"}
 GIVE = {"nextBoon", "vig", "def", "flame", "hp", "act", "clear", "rescue", "halo", "clearSt", "press", "strike", "swap", "conceal", "half", "armor", "zero", "fetch", "skin"}
-SELF = {"act", "clear", "ward", "onestone", "flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt", "gate", "sheathe", "stepCut", "bloom",
+SELF = {"act", "clear", "steady", "ward", "onestone", "flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt", "gate", "sheathe", "stepCut", "bloom",
         "plant", "beg", "calm", "contempt", "undying", "cursed", "vanish", "sink", "feed", "mount", "remount", "hide", "burn", "nextHit", "nextDmg", "strikeBoon", "wound"}
 ATK_OK = {"weight", "fist", "flat", "halo6", "take", "kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boons", "hit", "pierce", "ignGuard", "ignScale", "ignCover",
           "reach", "push", "mult", "wagerMult", "adv", "noClash", "auto", "steal", "st", "edgeFrom", "declared", "guardDrop", "turnDmg",
@@ -304,6 +304,7 @@ COND_OK = {"declared", "bloodied", "tBloodied", "higher", "lower", "mob", "noArm
            "tSt", "first", "firstRound", "devil", "tHatesMe", "light", "round<=3", "tag", "area", "aHatred", "aPet",
            "aExposedByMe", "tExposedByMe", "aClose", "allyBloodied", "crowd", "noStrike", "form", "angel", "living", "near", "noStrikeNow",
            "swung", "openTurn", "dropLast", "noRetreat",  # Sword Law
+           "noLoan",  # Diamond Soul
            "noAttackNow", "art", "tAlone", "tMarked", "tFresh", "tHeld", "drawn",
            "tNew", "firstTurn", "tRound", "tPressed", "crit", "wager", "by", "extraTurn", "headMove", "tUnbutted", "below", "bigger", "legend", "tHolds", "movedLast",
            "sorcery", "bands", "dropped", "aTag", "pressedNow", "onFeature", "usedInt", "fallen", "tier", "lesson", "own", "did",
@@ -311,7 +312,7 @@ COND_OK = {"declared", "bloodied", "tBloodied", "higher", "lower", "mob", "noArm
            "word", "stepped", "armored", "tQuarry", "tPet", "petStrike", "tOwes", "@me", "atPost", "tTaught", "round", "always", "movedNow", "tStruck<2", "bleeding",
            "mySt", "tWise", "tRead", "aFirst", "tAtkAlly", "voice", "walls", "fromHigh", "noAtkLast", "hurt", "knows", "mateClose", "staff", "iron", "blade", "vert", "spun", "aimed", "speed", "rode2", "mounted",
            "hunt", "huntFar", "huntGuilty", "takeable", "adrift", "crash", "drift", "beast", "claws", "winded", "hitBlood", "hideLow", "hideUp", "tBitten", "savage", "focused", "breath", "tSundered",
-           "shown", "burnt", "isPress", "moreFlame", "depth", "lit", "fuel", "noFuel", "clarity", "eye",
+           "shown", "burnt", "isPress", "moreFlame", "depth", "lit", "fuel", "noFuel", "threw", "clarity", "eye",
            "fresh", "mateAt", "tFlame"}  # The Shadow Arts: a trick nobody here has seen, a foe your partner is on too
 
 
@@ -1186,16 +1187,17 @@ LINKS = [
     # Demon Flips the Cart (the fire, Fuel and eating are written out in play.js: see CODED)
     (r"Lift or throw anything up to a cart; thrown objects deal Strike damage at Short", P("reach", n=1, on="strike")),
     (r"Thrown objects reach Medium", P("reach", n=2, on="strike")),
-    (r"A foe hurled into another foe deals damage equal to your damage bonus to both", rider("Hurl a Man", crash="E", crashFoe=1)),
-    (r"Foes Throw the Ship hits are also Prone", rider("Throw the Ship", st=["Prone"])),
+    (r"When you throw a foe into another foe, both take damage equal to your damage bonus", P("pushCrash", n="bonus", **iff("threw"))),
+    (r"Foes Throw the Ship hits are buried: Immobile until they spend an action to dig themselves out", rider("Throw the Ship", st=["Immobile"], untilAct=1)),
     (r"while the fire is lit, hurl something huge: Wave area, Strike damage to all in it", dict(x="atk", atk={"lit": 1, "kind": "strike", "area": "wave", "reach": 2, "full": 1})),
-    (r"A foe that Presses you from Close takes 1 damage", P("trig", on="pressed", what="hurtSrc", n=1, **iff("close"))),
-    (r"You can't be pushed while a foe is at Close to you", P("immune", st=["push"], **iff("crowd:1"))),
+    (r"While the fire is lit, a foe that Presses you from Close takes damage equal to half your Tier \(rounded up\), minus Armor",
+     P("trig", on="pressed", what="hurtSrc", n="hT", arm=1, **iff("close", "lit"))),
     (r"Foes can't move past you at Close without your leave", P("gate", n=1)),
     (r"Each foe Burning Sweat hurts also loses 1 Guard, as if you'd hit it with a Press", frider("Burning Sweat", on="foes", set={"guard": 1})),
     (r"Each foe Burning Sweat hurts gives you 1 vigor", frider("Burning Sweat", on="foes", set={"vigPer": 1})),
     (r"Burning Sweat also hurts foes at Short", frider("Burning Sweat", on="foes", set={"r": 1})),
-    (r"Red Flush also gives \+1 to hit", P("hit", n=1, on="attack", **iff("bloodied"))),
+    (r"While you're burning empty, \+1 to hit", P("hit", n=1, on="attack", **iff("noFuel"))),
+    (r"While you're burning empty, your Strikes can't be clashed", P("cantClash", n=1, on="strike", **iff("noFuel"))),
     # Flying Snow
     (r"[Dd]ifficult features never slow you, and you can stand on water, branches, banners or falling debris", P("nodiff", n=1)),
     (r"You can have three traps set at once, counting both kinds|A fourth replaces the oldest", NOTE),  # setTrap in play.js
@@ -1261,7 +1263,8 @@ LINKS = [
     (r"You can't be Dazed or Pacified while in Gem Skin", P("immune", st=["Dazed", "Pacified"], **iff("form:Gem Skin"))),
     (r"You also can't be given Hatred while in Gem Skin", P("immune", st=["Hatred"], **iff("form:Gem Skin"))),
     (r"You can't be pushed while in Gem Skin", P("immune", st=["push"], **iff("form:Gem Skin"))),
-    (r"Allies at Close to you can't be pushed while you're in Gem Skin", P("immune", st=["push"], aura=0, **iff("form:Gem Skin"))),
+    (r"You and allies at Close can't be pushed or knocked Prone while you're in Gem Skin",
+     [P("immune", st=["push", "Prone"], **iff("form:Gem Skin")), P("immune", st=["push", "Prone"], aura=0, **iff("form:Gem Skin"))]),
     (r"If you win a clash of wills while in Gem Skin, your wager costs 2 less Flame", P("trig", on="clashWin", what="keep", n=2, **iff("form:Gem Skin"))),
     # Pilgrim Fist and songs
     (r"Regain HP equal to your Tier at the end of each fight|Heal on the Road heals your Tier x 2", STORY_LINE),
@@ -1303,7 +1306,7 @@ CODED = {
     # Head of John
     "Good Thread", "The Elder's Neck",
     # Demon Flips the Cart
-    "By the Belt", "Eat Like Three", "Shut the Damper", "Share the Table", "Let It Out",
+    "By the Belt", "Eat Like Three", "Shut the Damper", "Share the Table", "Let It Out", "Ox in the Arms", "Immovable Bulk",
     # Shivering Arrow
     "Hold the Draw", "Through Stone", "Breath Held Long", "Whiskers Blown Off", "Blown Aside", "Over the Horizon", "Say It Aloud", "Judge Twice",
     "It Can Hear the String", "Wild with Joy",

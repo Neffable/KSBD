@@ -855,7 +855,7 @@ The script leaves out the capstone, hazards, high ground beyond *High Ground Alw
 
 ## The furnace
 
-In December 2026 [Demon Flips the Cart](styles/demon-flips-the-cart.md#the-furnace) was rebuilt around food. Hunger used to be a bonus: 1 Flame a round for 1 HP, and one node took the HP cost away. Now you light a fire that gives +2 damage at once and burns 1 Fuel a turn. When the Fuel runs out, it burns the fighter. (In between, for a short while, the damage climbed round by round.)
+In December 2026 [Demon Flips the Cart](styles/demon-flips-the-cart.md#the-furnace) was rebuilt around food. Hunger used to be a bonus: 1 Flame a round for 1 HP, and one node took the HP cost away. Now you light a fire that gives +2 damage at once and burns 1 Fuel a turn. When the Fuel runs out, it burns the fighter. (In between, for a short while, the damage climbed round by round.) These numbers are from before the tree was [tidied up](#demon-flips-the-cart-tidied-up), when the fire gave +2 damage. It gives +3 now.
 
 **How the script plays it.** One fighter of the style joins three others, as in [One of each style](#one-of-each-style), 2,500 fights for each number, so chance moves one by about 1 point. Everyone lights the fire on their first turn and leaves it lit. *Fed* starts with 4 Fuel and three meals. It eats when it has an action to spare, takes the free meal of *Eat Like Three*, and gives up its Press to eat when the fire is about to kill it. *No money for food* is the same fighter with 1 Fuel and no meals. *Starving* has the Last Meal branch and eats nothing on purpose (from Tier II, when *Empty Belly* opens). In *long* fights everyone has twice the HP.
 
@@ -897,11 +897,37 @@ Nobody comes out ahead by more than chance. (At Tier I Pilgrim Fist gains about 
 
 The script has no bands, so throwing people about isn't in these numbers, and neither are *Dead Men and Horses*, *Share the Table*, *Last Meal* itself or the capstone. It also doesn't burn your friends when you combust, and nobody in it puts the fire out.
 
-**First things to change** if it's too strong at your table: let the fire burn 2 Fuel a turn from Tier III (about 1 or 2 points), then lower the Form to +1 damage (about 3 points). If it's too weak at Tiers I and II, give it +3 damage there (about 4 points at Tier I).
+**First things to change** if it's too strong at your table: let the fire burn 2 Fuel a turn from Tier III (about 1 or 2 points), then lower the Form to +1 damage (about 3 points). It was too weak at Tiers I and II, so it gives +3 damage now, at every Tier.
 
 `python3 tools/combat-sim/builds.py demons` prints the first table, and `demons carried` the short fights of the second.
 
+## Demon Flips the Cart, tidied up
+
+[Demon Flips the Cart](styles.md#demon-flips-the-cart) kept its fire and its Fuel, and got rules of its own for the rest: the strength comes all at once, Fuel is the only thing to count, everything is something to throw, you're big and in the way, the hunger is never free, and burning up is a way to win. The fire now gives +3 damage instead of +2. Thirteen nodes and all three keystones changed. Most of them used to be small bonuses that any style could have had.
+
+One fighter of the style, played up one branch, in fights with bands, pushes and foes that use their moves: how many more fights in 100 are won than with a fighter who has no style. Before / after, 2,560 fights a cell. Differences of 2 points are mostly luck.
+
+| Tier | Party: Lift the Cart | Party: Hold the Bridge | Party: Last Meal | Alone: Lift the Cart | Alone: Hold the Bridge | Alone: Last Meal |
+| --- | --- | --- | --- | --- | --- | --- |
+| I | 3 / 4 | 4 / 4 | 2 / 4 | 10 / 13 | 10 / 13 | 8 / 13 |
+| II | 2 / 6 | 4 / 4 | 8 / 8 | 11 / 13 | 13 / 15 | 12 / 15 |
+| III | 8 / 8 | 5 / 7 | 5 / 7 | 19 / 19 | 15 / 17 | 12 / 13 |
+| IV | 10 / 9 | 8 / 10 | 5 / 13 | 17 / 17 | 15 / 22 | 5 / 14 |
+| V | 10 / 11 | 7 / 13 | 6 / 11 | 13 / 13 | 11 / 16 | 3 / 6 |
+
+- **The low Tiers are better,** mostly alone. At +4 damage the fire would add only about half a point more in a party.
+- **The Last Meal branch gained the most,** because its keystone buys a turn nothing can hurt you in.
+- ***Ox in the Arms* swings the foe you hit.** A version that needed a foe already held added nothing.
+- ***Shoulder It* takes your Tier off a hit.** Twice your Tier was too strong for someone fighting alone.
+- **Some changes are for the feel of it.** *Immovable Bulk* made no difference that could be measured, and *Dead Men and Horses* and *Steaming Body* are worth about 1 point each.
+- **The stronger fire is still safe to carry into other Forms.** Ten other fist styles were tried with it. At Tiers III and V they came out level or behind. At Tier I Pankrash gained about 6 points.
+- **Not played by the script:** *Shut the Damper*, *Steam Cloud*, the explosion you choose with *Last Meal*, *Embers Remain*, cover on the map and the capstone. It also lets the Press land in *Immovable Bulk*.
+
+`python3 tools/combat-sim/demon.py 2560 old:lift new:lift` runs one branch (also `hold` and `last`; add `modes=party` or `modes=solo`). The older `builds.py demons` plays the new tree too, but has no bands, so it misses most of it. `DEMON=old` gives the tree from before.
+
 ## The lent skin
+
+*These numbers are from before 29 December 2026, when half of the tree was turned towards its bearer. The newer ones are in [The stone on your own](#the-stone-on-your-own).*
 
 Diamond Soul was rebuilt in December 2026. A fighter hardens their own body, throws that hardness at sorcery and at blows meant for friends, and a master [lends it](styles/diamond-soul.md#the-gem-skin) to someone else. Being hard always halves the damage of your Strikes. The old tree had a way around that: burst out of the skin for a full blow, then be hard again before the foes moved.
 
@@ -1029,6 +1055,38 @@ The script has no bands and no capstone, and leaves out *Pour Another*, *Sweep* 
 The script leaves out the capstone, bands, Rescue with no harm done, and everything that happens between fights. So a party with a healer gets more from this style than the table shows.
 
 `python3 tools/combat-sim/builds.py heads` prints the table, with the tree as it is now. It was [tidied](#head-of-john-tidied) after these numbers were written down.
+
+## Head of John, tidied
+
+[Head of John](styles.md#head-of-john) got a theme of its own: *use your head*. Only the head is hard, you meet the blow with it, it's your weapon, and losing your body isn't the end. Nodes that any style could have had now do something with the head. *Head First* replaces *Thick Skull*, and *Iron in the Bone* and *Closed Meridians* are gone, with what they did folded into *Impervious* and *Meridian Block*. *Stone Brow*, *Crack Bone*, *Forehead Beam*, *Callused Scalp*, *Brow Takes the Answer*, *Twenty-Five Studs* and *Keep Talking* do something new, and *Take It on the Brow* starts at Tier I. A head whose owner came alone gets one bite to win the body back.
+
+**In a party.** One Head of John fighter with three fighters of other styles: how many more fights in 100 the party wins than with a fighter who has no style. Before / after, 2,500 fights a cell, three kinds of fight averaged. Differences of 1 or 2 points are mostly luck.
+
+| Tier | The Force | The Skin | The Life |
+| --- | --- | --- | --- |
+| I | 10 / 9 | 10 / 9 | 9 / 10 |
+| II | 8 / 9 | 9 / 9 | 9 / 8 |
+| III | 8 / 12 | 14 / 14 | 10 / 9 |
+| IV | 7 / 13 | 24 / 19 | 16 / 16 |
+| V | 8 / 11 | 14 / 15 | 11 / 13 |
+
+**Alone.** The same fighters with nobody beside them, against foes with 1.4 times the usual HP and their Tier to hit. Fights won in 100, before / after, 6,000 fights a cell. The last column is what the lone head's bite adds.
+
+| Tier | No style | The Force | The Skin | The Life | The bite |
+| --- | --- | --- | --- | --- | --- |
+| I | 50 | 72 / 78 | 72 / 82 | 72 / 77 | 4 to 5 |
+| II | 49 | 73 / 76 | 80 / 82 | 73 / 76 | 2 |
+| III | 34 | 64 / 71 | 78 / 79 | 71 / 73 | 2 to 3 |
+| IV | 26 | 61 / 75 | 88 / 85 | 70 / 75 | 3 to 8 |
+| V | 16 | 72 / 86 | 84 / 88 | 71 / 82 | 3 to 4 |
+
+- **The Force caught up.** It had fallen to the bottom from Tier III on, because a Daze and a hold don't do much for a style that hits things.
+- **The jump at Tier IV is smaller.** *No Blade Cuts It* took 1 Flame off every *Take It on the Brow*, which made a wall out of one keystone. Now the block leaves your interrupt free.
+- **The bite follows the usual rules for a reason.** One that ignored Guard and Armor added up to 15 points. Letting the last of a fallen party use it added 4 to 6 in parties, so it's only for someone who came alone.
+- ***Flat Against the Studs* stays at a total of 15.** Tying it to how far a Strike beats your Defense changed nothing, because a foe's bonus to hit grows with its Tier either way.
+- **Not played by the script:** the immunities, pushes, Prone, *Head First*, how far *Forehead Beam* reaches, *Brow Takes the Answer*, nodes shared with other trees and the capstone.
+
+`python3 tools/combat-sim/head_of_john.py` runs the first table, and `alone` after it runs the second. Anyone can Declare in it, so don't compare it with the older style tables.
 
 ## Many palms
 
@@ -3322,37 +3380,49 @@ One Pankrash fighter with three fighters of other styles: how many more fights i
 
 `python3 tools/combat-sim/pankrash.py` runs the table. Like Sword Law's, it lets anyone Declare, so don't compare it with the older style tables.
 
-## Head of John, tidied
+## The stone on your own
 
-[Head of John](styles.md#head-of-john) got a theme of its own: *use your head*. Only the head is hard, you meet the blow with it, it's your weapon, and losing your body isn't the end. Nodes that any style could have had now do something with the head. *Head First* replaces *Thick Skull*, and *Iron in the Bone* and *Closed Meridians* are gone, with what they did folded into *Impervious* and *Meridian Block*. *Stone Brow*, *Crack Bone*, *Forehead Beam*, *Callused Scalp*, *Brow Takes the Answer*, *Twenty-Five Studs* and *Keep Talking* do something new, and *Take It on the Brow* starts at Tier I. A head whose owner came alone gets one bite to win the body back.
+A [Diamond Soul](styles.md#diamond-soul) fighter with no friends to guard was barely better than a fighter with no style. Ethan asked for an even split between helping yourself and helping your allies. The price of being hard, half damage from your Strikes, stays as it was, and so do the three branches. Most of the nodes that only helped someone else now help you too.
 
-**In a party.** One Head of John fighter with three fighters of other styles: how many more fights in 100 the party wins than with a fighter who has no style. Before / after, 2,500 fights a cell, three kinds of fight averaged. Differences of 1 or 2 points are mostly luck.
+How many more fights in 100 are won than by a fighter who has no style. Before / after, 1,600 fights a cell, three kinds of fight averaged. Differences of 2 or 3 points are mostly luck.
 
-| Tier | The Force | The Skin | The Life |
+| Alone, by Tier | I | II | III | IV | V | Mean |
+| --- | --- | --- | --- | --- | --- | --- |
+| Worldstone Body | 1 / 1 | −5 / 10 | −10 / 15 | 23 / 32 | 26 / 37 | **7 / 19** |
+| Thrown Hardness | 3 / 16 | −11 / 17 | −9 / 15 | −8 / 18 | 26 / 35 | **0 / 20** |
+| The Vessel | 1 / 6 | −8 / 10 | −6 / 20 | −2 / 20 | 33 / 43 | **4 / 20** |
+
+| In a party, by Tier | I | II | III | IV | V | Mean |
+| --- | --- | --- | --- | --- | --- | --- |
+| Worldstone Body | 4 / 4 | 6 / 8 | 4 / 10 | 16 / 17 | 12 / 14 | **8 / 11** |
+| Thrown Hardness | 10 / 10 | 10 / 17 | 9 / 14 | 10 / 20 | 12 / 13 | **10 / 15** |
+| The Vessel | 2 / 4 | 4 / 8 | 10 / 17 | 11 / 18 | 12 / 16 | **8 / 12** |
+
+| Other styles, mean of the five Tiers | Alone | In a party |
+| --- | --- | --- |
+| Sword Law | 27 | 14 |
+| Pankrash Circle Fighting | 28 | 14 |
+| Head of John | 21 | 12 |
+| Empty Palms | 25 | 14 |
+
+To see who the style helps, the same party was played twice more: once with only the parts that help the fighter, and once with only the parts that help the others.
+
+| Means of the five Tiers | Helps you | Helps your allies | Share that's yours |
 | --- | --- | --- | --- |
-| I | 10 / 9 | 10 / 9 | 9 / 10 |
-| II | 8 / 9 | 9 / 9 | 9 / 8 |
-| III | 8 / 12 | 14 / 14 | 10 / 9 |
-| IV | 7 / 13 | 24 / 19 | 16 / 16 |
-| V | 8 / 11 | 14 / 15 | 11 / 13 |
+| Worldstone Body | 5 / 7 | 1 / 1 | 83% / 83% |
+| Thrown Hardness | 3 / 7 | 6 / 7 | 28% / 50% |
+| The Vessel | 3 / 7 | 3 / 4 | 57% / 65% |
 
-**Alone.** The same fighters with nobody beside them, against foes with 1.4 times the usual HP and their Tier to hit. Fights won in 100, before / after, 6,000 fights a cell. The last column is what the lone head's bite adds.
+- **It can stand alone now.** Each branch adds about 20 points alone, level with Head of John. It's still a little behind the styles that hit harder, which fits a skin that halves your Strikes.
+- **The guard is the even one.** *Thrown Hardness* is half and half. The body was always about yourself, so the whole tree leans to you, at about 64 to 36.
+- **In a party it's no stronger than the others.** *Thrown Hardness* is the best branch, level with Sword Law.
+- **Lending at 1 Flame was too much.** With vigor equal to a full Tier for each person, the vessel passed Sword Law by 6 to 9 points at Tiers III and IV. So it costs 2, and gives half your Tier.
+- **The old capstone lost every fight you had alone.** You couldn't be hurt much, but your Strikes dealt nothing. In a separate test at Tier V, a fighter alone won 94 fights in 100 with the new one, and 86 without using it.
+- **Tier V alone is high for every style.** Compare the styles with each other there, not with the lower Tiers.
+- **Not played by the script:** distance, pushes, and statuses on heroes. So *Steady Hand*, *Cut From One Stone*, *Rooted Together* and *Weight of the World* are worth more than it shows. *Shatter the Blade* and *Wide Wall* aren't in it either.
+- **First things to change.** If *Thrown Hardness* is too strong in a party, make its keystone lower only *Turn the Word* again.
 
-| Tier | No style | The Force | The Skin | The Life | The bite |
-| --- | --- | --- | --- | --- | --- |
-| I | 50 | 72 / 78 | 72 / 82 | 72 / 77 | 4 to 5 |
-| II | 49 | 73 / 76 | 80 / 82 | 73 / 76 | 2 |
-| III | 34 | 64 / 71 | 78 / 79 | 71 / 73 | 2 to 3 |
-| IV | 26 | 61 / 75 | 88 / 85 | 70 / 75 | 3 to 8 |
-| V | 16 | 72 / 86 | 84 / 88 | 71 / 82 | 3 to 4 |
-
-- **The Force caught up.** It had fallen to the bottom from Tier III on, because a Daze and a hold don't do much for a style that hits things.
-- **The jump at Tier IV is smaller.** *No Blade Cuts It* took 1 Flame off every *Take It on the Brow*, which made a wall out of one keystone. Now the block leaves your interrupt free.
-- **The bite follows the usual rules for a reason.** One that ignored Guard and Armor added up to 15 points. Letting the last of a fallen party use it added 4 to 6 in parties, so it's only for someone who came alone.
-- ***Flat Against the Studs* stays at a total of 15.** Tying it to how far a Strike beats your Defense changed nothing, because a foe's bonus to hit grows with its Tier either way.
-- **Not played by the script:** the immunities, pushes, Prone, *Head First*, how far *Forehead Beam* reaches, *Brow Takes the Answer*, nodes shared with other trees and the capstone.
-
-`python3 tools/combat-sim/head_of_john.py` runs the first table, and `alone` after it runs the second. Anyone can Declare in it, so don't compare it with the older style tables.
+`python3 tools/combat-sim/diamond_soul.py` runs the tables. Like Sword Law's, it lets anyone Declare, so don't compare it with the older style tables.
 
 ## Sword Souls, tidied up
 
