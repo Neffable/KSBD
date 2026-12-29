@@ -1681,6 +1681,8 @@ def take(t, d, src=None):
             hide_breaks(t)
     was_up = m is not None and t.HP > t.maxHP // 2
     t.HP -= d
+    if was_up and t.HP <= t.maxHP // 2:
+        bargain(t)
     if m is not None and m.get('eye') and src is not None:
         if d > 0:
             t.marked = True
@@ -2188,6 +2190,14 @@ def turn(a, allies, enemies, cfg, foes_acted):
         acts = 0
     elif has(a, 'Dazed'):
         acts = min(acts, 1)
+    if getattr(a, 'bleeding', False) and acts > 0:
+        if a.turns > 1 or a.HP <= 2:
+            acts -= 1  # binds the wound
+            a.bleeding = False
+        else:
+            a.HP -= acts  # an action, a point (a little early)
+            if not a.alive():
+                return
     if a.side == 'pc' and m.get('soul'):
         acts -= soul_turn(a, acts)
     if m.get('heal'):
@@ -2341,6 +2351,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
         scale += 1
     if a.side == 'foe':
         scale -= spite
+        if a.mob is not None and (t.m.get('hunger') or {}).get('whisper'):
+            scale -= 1  # Name Spoken in Whispers
         if bow is not None and t is not bow:
             scale -= 1  # Hatred of the archer
         if t.m.get('judge') and t.hold >= 3 and shoots(a):
@@ -2447,7 +2459,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
         acts -= 1
     struck = dazed  # a gambit takes the Strike's place
     press_hits = 0
-    metal = False
+    metal = onward = loosed = feed_free = False
     armor_t = getattr(t, 'Armor', 0)
     if getattr(t, 'm', None) is not None and t.HP <= t.maxHP // 2:
         armor_t = min(3, armor_t + t.m.get('armor_bloodied', 0))
@@ -2464,6 +2476,29 @@ def turn(a, allies, enemies, cfg, foes_acted):
             acts -= 1
             continue
         feed = m.get('feed_now') and t.mob is None and t.HP <= t.maxHP // 2  # Feed Now: ignore Guard vs bloodied
+        hs = m.get('hunger') if a.side == 'pc' else None
+        if feed_free:
+            feed, feed_free = True, False
+        if hs and hs.get('feast') and ROUND[0] >= HALO_ROUND and 'feast' not in a.used:
+            a.used.add('feast')  # Ten Thousand Fed
+            a.hungry, a.feast = 3, hs['feast']
+        if hs and hs.get('feed') and not pressed and a.hungry >= hs.get('feed_from', 2) and a.HP > a.maxHP // 2 and not getattr(a, 'quiet', False) and t.mob is None:
+            bitten(a, a, hs)  # Feed the Blade
+            a.F = min(10, a.F + hs['drink'] + hs.get('feed_plus', 0))
+            a.quiet, pressed = 'now', True
+            acts -= 1
+            if not a.alive():
+                break
+            continue
+        if hs and hs.get('sip') and not struck and pressed and t.mob is None and not exposed and not feed and 2 <= a.F < t.guard and t.F >= 3:
+            a.F -= 2  # Sip the Flame
+            if roll(scale + sim.attack_bonus(a)) + aim >= t.Def:
+                got = min(t.F, hs['sip'])
+                t.F -= got
+                a.F = min(10, a.F + got)
+            struck = True
+            acts -= 1
+            continue
         g = m.get('gambit')
         if (vt and vt.get('down') and not struck and t.mob is None and getattr(t, 'vert', 0) >= 3 and a.F >= 3 and a.F < t.guard
                 and not exposed and not has(t, 'Stunned')):
@@ -2528,6 +2563,10 @@ def turn(a, allies, enemies, cfg, foes_acted):
         if m.get('pride') and not m['pride'].get('never') and a.contempt and not struck and t.mob is None and 1 <= a.F < t.guard and t.HP <= t.maxHP // 2 and (
                 t.HP + getattr(t, 'vig', 0) <= a.F + a.Edge - (0 if m['pride']['pen'] else armor_t) + m['pride']['dmg'] * a.contempt):
             feed = True  # the killing blow ignores Guard
+        if not struck and (m.get('hunger') or {}).get('price') and t.mob is None and not feed and not exposed and pressed and a.side == 'pc' and 0 < t.guard - a.F <= 2 and getattr(a, 'paid', 0) != ROUND[0] and a.HP - 2 * (t.guard - a.F) > a.maxHP // 4:
+            feed = bought = True
+            a.HP -= (1 if m['hunger'].get('cheap') and a.HP > a.maxHP // 2 else 2) * (t.guard - a.F)
+            a.F, a.paid = t.guard, ROUND[0]
         floating = sn and t.mob is None and a.drift < min(sn['at'], sn['cap']) and a.F <= sn.get('bank', 7) and not a.F // 2 + a.Edge >= t.HP
         waiting = m.get('circle_turn') and waits(a, t, exposed, armor_t)
         if waiting and pressed:
@@ -2570,6 +2609,15 @@ def turn(a, allies, enemies, cfg, foes_acted):
             if not st_paid and m.get('strike_st') and t.mob is None and not has(t, m['strike_st']) and a.F - m['st_cost'] >= (max(3, t.guard) if m.get('deathly') else 1 if exposed or feed else t.guard):
                 a.F -= m['st_cost']  # Burning Finger, Cleave Bone
                 st_paid = True
+            hg, loosed, deep = m.get('hunger') if a.side == 'pc' else None, False, False
+            if hg and hg.get('tick'):
+                if hg.get('leash') and a.hungry >= hg.get('leash_from', 3):
+                    loosed = True
+                elif hg.get('deep') and t.mob is None and a.F - hg.get('deep_cost', 0) >= (1 if exposed or feed else t.guard):
+                    a.F -= hg.get('deep_cost', 0)
+                    deep = True
+            if hg and hg.get('price'):
+                a.F += blood_price(a, t, hg, 0 if exposed or feed else t.guard, armor_t, m)
             f0 = a.F  # the Flame you Strike with
             wind_dmg = blow2 = 0
             if br:
@@ -2753,11 +2801,14 @@ def turn(a, allies, enemies, cfg, foes_acted):
                         t.bitten = a  # The Bite
                         t.F = max(0, t.F - 1)
                 if m.get('hunger'):
-                    d += a.hungry
+                    d += a.hungry * m['hunger'].get('per', 1)
                     a.fed = True
-                    if m['hunger']['leash'] and a.hungry == 3:  # Loose the Leash
-                        d += m['hunger']['leash'] * a.hungry
-                        a.hungry = 0
+                    hg, h_then = m['hunger'], a.hungry
+                    d += (hg.get('frenzy', 0) if a.hungry == 3 else 0) + getattr(a, 'thirst', 0)
+                    a.thirst = 0
+                    if loosed or hg['leash'] and not hg.get('tick') and a.hungry == 3:  # Loose the Leash
+                        d += hg['leash'] * a.hungry
+                        a.hungry = 0 if not getattr(a, 'feast', False) else 3
                 if m.get('soul'):
                     so = m['soul']
                     giant = t.mob is None and (t.turns > 2 or t.T > a.T)
@@ -2943,6 +2994,25 @@ def turn(a, allies, enemies, cfg, foes_acted):
                             take(e, max(1, d + max(0, armor_t - pen) - getattr(e, 'Armor', 0)))
                 if m.get('frenzy') == 2 and t.mob is None and not was_bl and t.alive() and t.HP <= t.maxHP // 2:
                     a.blooded = getattr(a, 'blooded', set()) | {id(t)}  # Frenzy also counts foes you've left bloodied
+                hg = m.get('hunger') if a.side == 'pc' else None
+                if hg:
+                    if hg.get('vig'):  # Red Mouth
+                        a.vig = max(getattr(a, 'vig', 0), min(a.maxHP // 4, getattr(a, 'vig', 0) + (d // 2 if hg['vig'] is True or hg['vig'] == 1 else hg['vig'])))
+                    if hg.get('taste') and (('taste', id(t)) not in a.used or crit and hg.get('long')):
+                        a.used.add(('taste', id(t)))
+                        drinks_in(a, hg['taste'], hg)
+                    if deep:
+                        t.HP -= hg['deep']
+                        drinks_in(a, hg['deep'], hg)
+                    if getattr(a, 'feast', False) == 'old':
+                        a.HP = min(a.maxHP, a.HP + d)
+                    if t.mob is None and not was_bl and t.alive() and t.HP <= t.maxHP // 2:
+                        if hg.get('bleed'):
+                            t.bleeding = True  # Choke on It
+                        if hg.get('hells'):
+                            t.howled = True  # Hundred Hells
+                        if hg.get('killer'):
+                            a.quiet = 'still'  # Killer's Appetite
                 if m.get('vigor_drink'):
                     a.HP = min(a.maxHP, a.HP + d // 4)  # vigor is capped at a quarter of HP
                 if m.get('choke') and t.mob is None and not was_bl and t.alive() and t.HP <= t.maxHP // 2 and not (STATUS == 'once' and ('choke', id(t)) in a.used):
@@ -2985,8 +3055,14 @@ def turn(a, allies, enemies, cfg, foes_acted):
                         biter.pack = min(2, getattr(biter, 'pack', 0) + 1)  # The Pack, Litter
                         if biter.beast:
                             biter.hide = min(hide_max(biter), biter.hide + biter.T)
-                    if m.get('hunger'):
+                    if m.get('hunger') and m['hunger'].get('meal'):
+                        well_fed(a, m['hunger'])
+                    elif m.get('hunger'):
                         a.hungry = min(a.hungry, m['hunger']['floor'])
+                    for q in allies if a.side == 'pc' else ():
+                        hq = q.m.get('hunger') or {}
+                        if q is not a and q.alive() and hq.get('ally') and random.random() < hq['ally']:
+                            well_fed(q, hq)  # Fading Flame: an ally's kill feeds it too
                 if br and t.mob is None:
                     k = getattr(t, 'Armor', 0) if blow2 else min(br.get('sunder', 0), getattr(t, 'Armor', 0))
                     if k:
@@ -3017,6 +3093,14 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 t.press = 0
                 a.F = 0 + getattr(a, 'F_next', 0)
                 a.F_next = 0
+                if hg and hg.get('keep_h') and hg.get('sated') and not t.alive() and getattr(a, 'sated', 0) != ROUND[0]:
+                    a.hungry = max(a.hungry, h_then)
+                if loosed and hg.get('bite') and t.alive():
+                    bitten(a, a, hg)
+                if hg and hg.get('sated') and not t.alive() and getattr(a, 'sated', 0) != ROUND[0] and any(e.alive() for e in enemies):
+                    a.sated = ROUND[0]  # Never Sated: an extra action
+                    acts += 1
+                    onward = True
             else:
                 if eye:
                     gaze(a)
@@ -3031,6 +3115,10 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     a.F = (a.F + 1) // 2
                 else:
                     a.F = 0 if m.get('allin') or says and m.get('steady') != 'one' else max(0, a.F - 1)
+                if loosed:
+                    a.hungry = 0
+                    if m['hunger'].get('bite'):
+                        bitten(a, a, m['hunger'])
                 if hands:
                     swell(a, -99)
                 if hw and not clashed:
@@ -3053,6 +3141,19 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 a.Def += 2
                 acts -= 1
             a.first_done = True
+            if onward:
+                onward = False
+                t = min([e for e in enemies if e.alive()], key=lambda e: (e.mob is None, e.guard if e.mob is None else 0))
+                scale, armor_t = max(-3, min(3, a.T - t.T)), getattr(t, 'Armor', 0)
+                struck = not m['hunger'].get('again')
+                if m['hunger']['sated'] == 'free':
+                    struck = False
+                    acts = max(acts, 1)
+                    a.F = min(10, f0) if m['hunger'].get('whole') else (min(10, f0) + 1) // 2
+                    feed_free = True
+                    pressed = True
+                if struck and pressed:
+                    a.F = min(10, a.F + 1)  # Gather
             if a.side == 'pc':
                 clan_struck(a, t, enemies, r >= tdef)
             if not a.alive():
@@ -3489,18 +3590,114 @@ FIRE_EATS = [2]  # HP for each Tier
 APPETITE = [1]   # Fuel a turn
 
 
-def hunger(a, allies):
-    """Murderous Blade: the end of the turn. No blood drawn: hungrier. At 3 it drinks,
-    from you while you're above half HP, or else from the healthiest one standing."""
+def blood_price(a, t, h, need, armor_t, m):
+    """Blood Price: Flame bought with HP, if it finishes the foe or is cheap."""
+    if getattr(a, 'paid', 0) == ROUND[0] or t.mob is not None:
+        return 0
+    n, hp, cheap, lacks = 0, a.HP, 0, 0
+    lacks = max(0, need - a.F)
+    kill = max(0, round((t.HP + getattr(t, 'vig', 0) + max(0, armor_t - m.get('pen', 0)) - a.Edge - a.hungry - 1.17 * a.F) / 1.17) + 1)
+    while a.F + n < 10:
+        c = 1 if h.get('cheap') and hp > a.maxHP // 2 else 2
+        want = n < lacks or (n < kill <= PRICE[0]) or (c == 1 and n < PRICE[1])
+        if not want or hp - c <= a.maxHP // 4:
+            break
+        hp -= c
+        n += 1
+    if n < lacks:
+        return 0
+    if n:
+        a.paid = ROUND[0]
+        up = a.HP > a.maxHP // 2
+        a.HP = hp
+        if up and hp <= a.maxHP // 2:
+            bargain(a)
+    return n
+
+
+PRICE = [4, 3]  # the most Flame bought to finish a foe, and when it's cheap
+
+
+def bitten(a, who, h):
+    """The weapon drinks from who: you, or an ally. Vigor and Armor don't stop it."""
+    up = who.HP > who.maxHP // 2
+    who.HP -= h['drink']
+    DRUNK[0] += h['drink']
+    if up and who.HP <= who.maxHP // 2:
+        bargain(who)
+    a.thirst = h.get('thirst', 0)  # Thirsting Steel: your next Strike
+    if who is not a:
+        who.lucky = getattr(who, 'lucky', 0) + int(bool(h.get('borrowed')))  # Borrowed Blood
+
+
+DRUNK = [0]  # HP the weapon has drunk from its own side
+
+
+def bargain(a):
+    """Bargain in Red: the first time you're bloodied, Hunger is 3 and the weapon waits a turn."""
+    h = (getattr(a, 'm', None) or {}).get('hunger')
+    if h and h.get('bargain') and 'bargain' not in a.used and a.HP > 0:
+        a.used.add('bargain')
+        a.hungry, a.sober = 3, True  # the next time it would drink from its own side, it doesn't
+
+
+def well_fed(a, h, foe=True):
+    """A foe dropped: HP, Soul Draw, and Hunger falls."""
+    more = h.get('meal', 1) * a.T
+    if h.get('soul', 0) > sum(k[0] == 'soul' for k in a.used) and (a.HP <= a.maxHP // 2 or h.get('soul_any')) and a.HP < a.maxHP:
+        a.used.add(('soul', len(a.used)))
+        more = max(more, a.maxHP - a.HP)
+    drinks_in(a, more, h)
+    if not getattr(a, 'feast', False):
+        a.hungry = min(a.hungry, h['floor'])
+
+
+def drinks_in(a, n, h):
+    over = max(0, a.HP + n - a.maxHP)
+    a.HP = min(a.maxHP, a.HP + n)
+    if h.get('hoard'):  # Soul Hoard
+        a.vig = max(getattr(a, 'vig', 0), min(a.maxHP // 4, getattr(a, 'vig', 0) + over))
+
+
+def from_a_foe(a, foes, h):
+    near = [f for f in at_close(foes) if f.alive() and f.mob is None]
+    if not near:
+        return False
+    f = min(near, key=lambda f: f.HP)
+    f.HP -= h['drink']
+    drinks_in(a, h['drink'], h)
+    if not f.alive():
+        a.drops += 1
+        well_fed(a, h)
+    return True
+
+
+def hunger(a, allies, foes=()):
+    """Murderous Blade: the end of the turn. No blood drawn (or, with 'tick', nobody dropped):
+    hungrier. At 3 it drinks, from you while you're above half HP, or else from the healthiest one standing."""
     h = getattr(a, 'm', {}).get('hunger')
     if not h or not a.alive():
         return
+    quiet, a.quiet = getattr(a, 'quiet', False), False
+    if h.get('tick'):
+        a.fed = a.drops > getattr(a, 'drops_ate', 0) or quiet == 'still'
+        a.drops_ate = a.drops
     if not getattr(a, 'fed', False):
         a.hungry = min(3, a.hungry + 1)
-    a.fed = False
-    if a.hungry == 3:
-        who = a if a.HP > a.maxHP // 2 else max((p for p in allies if p.alive()), key=lambda p: p.HP / p.maxHP)
-        who.HP -= h['drink']  # vigor and Armor don't stop it
+    full, a.fed = a.fed if h.get('tick') else False, False
+    if a.hungry == 3 and not quiet and not (full and h.get('tick') and not getattr(a, 'feast', False)):
+        if getattr(a, 'feast', False) and from_a_foe(a, foes, h):
+            return
+        if h.get('thirst_foe', 0) > sum(k[0] == 'thirst' for k in a.used) and from_a_foe(a, foes, h):
+            a.used.add(('thirst', len(a.used)))
+            a.thirst = h.get('thirst', 0)
+            return
+        if getattr(a, 'sober', False):
+            a.sober = False
+            return
+        near = [p for p in allies if p.alive() and (p is a or not h.get('tick') or random.random() < .6)]
+        who = a if a.HP > a.maxHP // 2 else max(near, key=lambda p: p.HP / p.maxHP)
+        bitten(a, who, h)
 
 
 def at_close(foes):
@@ -3644,7 +3841,7 @@ def fight_b(pcs, foes, cfg, maxr=15):
                     p.used.add('stop')  # and gives a full extra turn
                     turn(p, pcs, foes, cfg, foes_acted=i > 0)
                 orbit(p, foes)
-                hunger(p, pcs)
+                hunger(p, pcs, foes)
                 burn_fuel(p, foes)
             if i < len(foes) and foes[i].alive():
                 shrug(foes[i])

@@ -108,15 +108,15 @@ function tests({ X, mk, diff }) {
     return '' + out === '4,1,false,true,0,false,false,2,0,true' || out;
   };
   T['Battle Trance: for your own abilities, martial trees too, but nobody else\'s'] = async () => {
-    const K = 'Belligerent Knight', out = [], at = (halo, hp) => { const c = mk({ disc: K, abil: ['Red Flush'] }); c.u.halo = halo; if (hp) c.u.HP = hp; return c; };
-    const dmg = c => sum(c.u, 'edge', 'strike', c.f), base = dmg(at(0));
+    const K = 'Belligerent Knight', out = [], at = (halo, hp) => { const c = mk({ disc: K, abil: ['Soaked with Death'] }); c.u.halo = halo; if (hp) c.u.HP = hp; return c; };
+    const dmg = c => sum(c.u, 'edge', 'strike', c.f, { declared: true }), base = dmg(at(0));
     // the foe has Excise the Weakness, then a bonus against bloodied targets
     const foe = (c, how) => { const n = net(c.f, c.u, 'strike'); how(c.f); return net(c.f, c.u, 'strike') - n; };
     const excise = f => { f.def.excise = true; }, vs = f => { f.def.fx = { vs: [{ if: 'bloodied', boon: 1 }] }; };
     for (const [halo, hp] of [[3], [4], [0, 5]]) out.push([dmg(at(halo, hp)) - base, foe(at(halo, hp), excise), foe(at(halo, hp), vs)].join('/'));
     // Scent of Blood, against someone in the trance
     const c = mk({ abil: ['Scent of Blood'], ally: 1 }); c.b.disc = K; const hit = () => sum(c.u, 'hit', 'strike', c.b), h = hit(); c.b.halo = 4; out.push(hit() - h); c.b.HP = 5; out.push(hit() - h);
-    return '' + out === '0/0/0,1/0/0,1/1/1,0,1' || out;
+    return '' + out === '0/0/0,2/0/0,2/1/1,0,1' || out;
   };
   // ---- the Breath core traits and Halo actives. The bench gives the ally the same Discipline, so theirs is taken away
   const breath = (disc, o) => { const c = mk(Object.assign({ disc, ally: 1 }, o)); c.b.has = {}; c.b.disc = 'Test'; return c; };
