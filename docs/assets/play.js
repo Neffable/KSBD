@@ -15313,10 +15313,15 @@
   }
   // of the reasons an action can't be used, those that will still be true next turn
   function lasting(why) { return !why || READ.live || /\b(fight|session|rest|story|weapon|wrecked|gave up)\b|by hand/i.test(why) ? why : ""; }
+  // what an action does, for its cards; a Signature has its owner's own words, then what it costs in Halo
+  function aboutHtml(a, u) {
+    if (a.id !== "Signature") return TEXT[a.textId || a.id] ? "<p>" + esc(TEXT[a.textId || a.id]) + "</p>" : "";
+    return (SIGTEXT[u.sig] ? "<p>" + esc(SIGTEXT[u.sig]) + "</p>" : "") + "<p>Needs Halo 6. Using it drops Halo to " + (u.halo >= 10 ? 5 : 0) + ".</p>";
+  }
   function readCard(id, u) {
     var a = actionById(id), k = kindOf(a), sig = id === "Signature";
-    return '<div class="kp-pending kp-pk-' + k + '"><h4><span class="kp-lg kp-k-' + k + '">' + KINDS[k].label + "</span> " + esc(sig ? u.sig : a.label || id) + needBox(id) + '</h4><p class="kp-cost">' + esc(costText(a, u)) + "</p><p>" + esc(sig ? SIGTEXT[u.sig] || "" : TEXT[a.textId || id] || "") +
-      '</p><div class="kp-row"><button type="button" class="kp-btn" data-read="">Back</button></div></div>';
+    return '<div class="kp-pending kp-pk-' + k + '"><h4><span class="kp-lg kp-k-' + k + '">' + KINDS[k].label + "</span> " + esc(sig ? u.sig : a.label || id) + needBox(id) + '</h4><p class="kp-cost">' + esc(costText(a, u)) + "</p>" + aboutHtml(a, u) +
+      '<div class="kp-row"><button type="button" class="kp-btn" data-read="">Back</button></div></div>';
   }
   function readNow(u) { return UI.read && UI.read.u === u.id && actionById(UI.read.id) ? UI.read.id : null; }
   // the hover card for an action tile
@@ -15330,7 +15335,7 @@
     try { why = a.avail(u, t); } catch (e) { why = "pick a foe"; }
     if (READ) { why = READ.live ? "" : lasting(why); t = null; }
     var out = '<div class="kp-tiph kp-k-' + k + '"><span class="kp-ti">' + iconOf(a) + '</span><b>' + esc(a.id === "Signature" ? u.sig : a.label || a.id) + '</b><span class="kp-lg kp-k-' + k + '">' + KINDS[k].label + "</span>" + needBox(id) + "</div>" +
-      '<p class="kp-cost">' + esc(costText(a, u)) + "</p>" + (TEXT[a.textId || a.id] ? "<p>" + esc(TEXT[a.textId || a.id]) + "</p>" : "");
+      '<p class="kp-cost">' + esc(costText(a, u)) + "</p>" + aboutHtml(a, u);
     if (!why && t && t.side === "foe" && (k === "attack" || k === "gambit") && a.id !== "Make an Example") {
       var pr = isPressTile(a.id), pc = pr ? "" : oddsSeen(hid(t), u, t, k === "gambit" ? "gambit" : "strike", a.id === "Killing blow" || a.id === "The Head Leaves the Body" ? { hands: true } : null);
       if (pr || pc) out += '<p class="kp-odds">vs ' + esc(t.name) + ": <b>" + (pr ? pressSays(u, t, a.id === "Rush" ? { plus: 1 } : null) + "</b>" : pc + "</b> to hit") + "</p>";
@@ -15715,7 +15720,7 @@
     var p = UI.pending, a = actionById(p.id), k = kindOf(a);
     var why; try { why = a.avail(u, t); } catch (e) { why = "pick a foe"; }
     var out = '<div class="kp-pending kp-pk-' + k + '"><h4><span class="kp-lg kp-k-' + k + '">' + KINDS[k].label + "</span> " + esc(p.id === "Signature" ? u.sig : a.label || p.id) + needBox(p.id) + '</h4><p class="kp-cost">' + esc(costText(a, u)) + "</p>";
-    var about = "<p>" + esc(p.id === "Signature" ? SIGTEXT[u.sig] : TEXT[a.textId || p.id] || "") + "</p>";
+    var about = aboutHtml(a, u);
     if (t && t.side === "foe" && (k === "attack" || k === "gambit") && a.id !== "Get Him!" && a.id !== "Make an Example") {
       var pr = isPressTile(a.id), oo = a.id === "Killing blow" || a.id === "The Head Leaves the Body" ? { hands: true } : petActs(u, a) ? { beast: 1 } : null, ga = a.gen && gatk(u, a.gname, t), odds = function () { return hitChance(u, t, pr ? "press" : k === "gambit" ? "gambit" : "strike", oo); }, hc = ga && ga.bleed ? asBled(u, ga, function () { oo = { label: a.gname }; return odds(); }) : odds();
       var pc = pr ? "" : oddsSeen(hid(t), u, t, k === "gambit" ? "gambit" : "strike", oo);
