@@ -775,7 +775,10 @@ def clash(a, t, m):
     if win:
         if a.side == 'pc':
             break_focus(a)
+        hd = (getattr(t, 'm', None) or {}).get('head') or {}
         back = 1 + t.Edge - getattr(a, 'Armor', 0)
+        if hd.get('stone') and random.random() > RANGED:
+            back = 1 + t.Edge + t.T  # Stone Brow: a counter-Strike with the head
         if back > 0:
             take(a, back)
     return True
@@ -931,7 +934,11 @@ UNSEEN = 0.1  # Head of John: how many Strikes come from somewhere you aren't lo
 def rang(t, src):
     """Head of John: a blow has met the head and done nothing."""
     h = t.m['head']
-    if h.get('scalp'):
+    if h.get('scalp') == 'hurt':
+        STAT['scalp'] += 1
+        if random.random() > RANGED and src.mob is None:
+            take(src, (t.T + 1) // 2 if h.get('scalp_dmg') != 'T' else t.T)
+    elif h.get('scalp'):
         t.F = min(10, t.F + 1)  # Callused Scalp
     if h.get('smash') and src.mob is None and kind(src) < 0.6 and not getattr(src, 'smashed', False):
         src.smashed = True  # Broken on the Brow
@@ -946,21 +953,60 @@ def brow(p, t, d, src):
     h = p.m['head']
     if not d or random.random() < UNSEEN:
         return d
+    STAT['met'] += 1
     if p is t and src.total >= 20:
+        STAT['crit'] += 1
         return rang(p, src)  # Studded Skull: a crit goes for the head
-    if getattr(p, 'intr_round', 0) == ROUND[0] or h['brow'] is None:
+    if getattr(p, 'brow_round' if h.get('free_int') else 'intr_round', 0) == ROUND[0] or h['brow'] is None:
         return d
     left = t.HP + getattr(t, 'vig', 0)
-    after = 0 if p is t and h.get('flat') and src.total >= 15 else (d + 1) // 2  # a friend's blow only half meets you
+    after = 0 if p is t and h.get('flat') and (src.total >= 15 if h['flat'] is True else getattr(src, 'die', 0) >= h['flat'] if h['flat'] > 0 else src.total >= p.Def - h['flat']) else (d + 1) // 2  # a friend's blow only half meets you
     if p is t and h.get('last') and 'last' not in p.used and after >= left:
         p.used.add('last')
         p.intr_round = ROUND[0]
         return rang(p, src)
     if p.F >= h['brow'] and d - after >= 2:
-        p.intr_round = ROUND[0]
+        setattr(p, 'brow_round' if h.get('free_int') else 'intr_round', ROUND[0])
         p.F -= h['brow']
+        STAT['brow'] += 1
+        STAT['stopped'] += not after
+        if after and h.get('scalp') == 'hurt' and src.mob is None and random.random() > RANGED:
+            take(src, (p.T + 1) // 2)  # Callused Scalp, on a blow half stopped
         return after or rang(p, src)
     return d
+
+
+import collections
+STAT = collections.Counter()
+
+
+def bite_back(p, foes, cfg):
+    """Head of John, with nobody left standing: once a fight, one Strike with the teeth. `lone`: the damage it must
+    do for each Tier, and `lone_flat` on top. If it does, the body's back on, as if Rescued."""
+    h = p.m['head']
+    if not h.get('lone') or 'lone' in p.used or h.get('dead'):
+        return False
+    p.used.add('lone')
+    p.F = min(10, p.F + cfg['fpt'](p.T))
+    near = [f for f in foes if f.alive()]
+    t = min(near, key=lambda f: (f.mob is not None, f.Def, getattr(f, 'Armor', 0)))
+    STAT['fell'] += 1
+    if h.get('lone_guard') and t.mob is None and p.F < t.guard:
+        t = min(near, key=lambda f: (f.mob is None and p.F < f.guard, f.mob is not None, f.Def))
+        if t.mob is None and p.F < t.guard:
+            return False  # not enough Flame to get past its Guard
+    r = roll(max(-3, min(3, p.T - t.T)) + sim.attack_bonus(p)) + getattr(p, 'strike_hit', 0)
+    if r < t.Def:
+        return False
+    d = max(1, sim.flame(p.F) + p.Edge + (p.T if r >= 20 else 0) - (0 if h.get('lone_pen', True) else getattr(t, 'Armor', 0)))
+    take(t, d)
+    p.F = 0
+    if d < h['lone'] * p.T + h.get('lone_flat', 0):
+        return False
+    STAT['rose'] += 1
+    p.st = {}
+    p.HP = p.maxHP // (2 if h.get('weeks') else 4)
+    return True
 
 
 def just_a_head(p, allies, foes, cfg):
@@ -975,7 +1021,10 @@ def just_a_head(p, allies, foes, cfg):
         up = [a for a in allies if a.alive()]
         if h.get('shout') and up:
             a = min(up, key=lambda a: a.F)
-            a.F = min(10, a.F + 1)
+            if h['shout'] == 'boon':
+                random.choice(up).lucky = 1
+            else:
+                a.F = min(10, a.F + 1)
         return
     t = min(near, key=lambda f: (f.mob is not None, f.guard))
     net = max(-3, min(3, p.T - t.T)) + sim.attack_bonus(p)
@@ -2526,6 +2575,9 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     d += m['circle_turn'].get('held', 0)  # Nothing Is Too Big
                 d += getattr(a, 'borrowed', 0)  # Borrowed Strength
                 a.borrowed = 0
+                if m.get('crack') and t.mob is None and ('crack', id(t)) not in a.used:
+                    a.used.add(('crack', id(t)))
+                    d += a.T if m['crack'] == 'T' else (a.T + 1) // 2
                 if m.get('first') and not a.first_done:
                     d += m['first']
                 if rd:
@@ -2594,6 +2646,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 before = t.alive()
                 was_bl = t.mob is None and t.HP <= t.maxHP // 2
                 a.total = r
+                a.die = sim.DIE[0]
                 take(t, d, a if a.side == 'foe' else None)
                 if m.get('hate') and t.mob is None:
                     t.hates = a  # Kill Your Master
@@ -3311,7 +3364,11 @@ def fight_b(pcs, foes, cfg, maxr=15):
         if not any(f.alive() for f in foes):
             return r, True
         if not any(p.alive() for p in pcs):
-            return r, False
+            back = [p for p in pcs if (p.m.get('head') or {}).get('lone') and bite_back(p, foes, cfg)]
+            if not any(f.alive() for f in foes):
+                return r, True
+            if not back:
+                return r, False
     return maxr, None
 
 
