@@ -813,6 +813,7 @@
 #ksbd-play .kp-stl, .kp-sc .kp-stl, #ksbd-play .kp-stt { cursor: help; }
 /* what a hero has built up, and what they have that no button shows, each with a note */
 #ksbd-play .kp-note { cursor: help; }
+#ksbd-play .kp-tg small.kp-tgline { display: block; color: #ffd98a; opacity: 1; }
 #ksbd-play .kp-r-now .kp-st { font-size: 0.72rem; line-height: 1.5; border-radius: 1em; padding: 0 0.45rem; }
 #ksbd-play .kp-r-now .kp-st i { display: inline; width: auto; height: auto; margin: 0; }
 #ksbd-play .kp-st-none { background: transparent; color: var(--kp-muted); }
