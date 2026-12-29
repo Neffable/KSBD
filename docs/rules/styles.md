@@ -1962,7 +1962,7 @@ You and your mount are one fighter with two bodies. The further you ride before 
 { #the-mount }
 
 - **The bond.** You have one bonded mount at a time. Bonding a new one takes a long rest. It has HP equal to 4 + your Tier × 2, as any mount does.
-- **Its nature.** Choose one when you bond. A **machine** has +1 Armor and extra HP equal to your Tier. A **beast** fights by itself: if none of your attacks hit this turn, at the end of it the beast deals 1 damage (2 from Tier IV) to a foe at Close, less Armor. A **shade** rides through walls and ignores Difficult ground, and you can [Hide](combat.md#holding-back) anywhere while you ride it.
+- **Its nature.** Choose one when you bond. A **machine** has +1 Armor and extra HP equal to your Tier. A **beast** fights by itself: if you made a Strike or gambit this turn and it missed, at the end of the turn the beast deals 1 damage (2 from Tier IV) to a foe at Close, less Armor. A **shade** rides through walls and ignores Difficult ground, and you can [Hide](combat.md#holding-back) anywhere while you ride it.
 - **Speed.** Riding out and back counts. Teleporting, being pushed and moving on someone else's turn don't. Your Speed drops to 0 when a turn ends in which you didn't ride, and when you're no longer mounted.
 - **Wrecked.** At 0 HP a bonded mount is wrecked, not dead. It's out of action until you take a long rest.
 - **On foot.** Nothing in this tree works unless you're mounted, except nodes that say **Works on foot**.
@@ -1977,17 +1977,18 @@ You and your mount are one fighter with two bodies. The further you ride before 
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Couched Blow** | Passive | Form | Your Strikes get +1 to hit while you have 2 or more Speed. |
+| I | **Couched Blow** | Passive | Form | Your Strikes get +1 to hit for each Speed you have. |
 | I | **Ride Through** | Passive | Form | Your free move ignores Withdraw. |
 | I | **Kick Up Dust** | Passive | Form | A Rush doesn't leave you Overextended. |
-| II | **Ram** | Gambit (2 Flame) | Couched Blow or Ride Through | Your mount hits the target: push it one band and deal 1 damage for each Speed you have. Your Speed drops to 0. |
+| II | **Ram** | Gambit (2 Flame) | Couched Blow or Ride Through | Your mount hits the target: push it one band. If a wall or another creature stops it, it crashes: it and one creature it hits each take damage equal to your Tier + your Speed, less Armor. Your Speed drops to 0. |
 | II | **Full Tilt** | Passive | Couched Blow | When you spend an action to Sprint, gain 1 more Speed. |
 | II | **No Brakes** | Upgrade of *Two Bodies, One Road* | Couched Blow or Kick Up Dust | When your Strike misses, you keep your Speed. |
 | II | **Shot from the Saddle** | Passive | Couched Blow + Quick Shot ([Shivering Arrow](#shivering-arrow)) | Your ranged attacks get +1 to hit on a turn you've ridden two or more bands. |
 | III | **Ride Them Under** | Active · Strike | Ram | Strike in a Sweep. Each foe you hit takes half damage and is Prone. |
-| III | **Off Their Feet** | Upgrade of *Ram* | Ram | Ram also leaves the target Prone. |
+| III | **Into Each Other** | Upgrade of *Ram* | Ram | Ram also pushes a second foe at Close to you, and that one can crash too. |
 | III | **Wheel Around** | Passive | Full Tilt or No Brakes | After your Strike, you can ride one band, ignoring Withdraw. It gives you 1 Speed. |
-| III | **Lance Through Plate** | Passive | Full Tilt | Your Strikes ignore 1 Armor while you have 2 or more Speed. |
+| III | **Lance Through Plate** | Passive | Full Tilt | Your Strikes ignore 1 Armor for each Speed you have. |
+| III | **Hooves, Wheels and Smoke** | Passive | Full Tilt or No Brakes | When you Strike with 2 or more Speed, your mount joins in. **Machine:** if you hit, it ploughs into another foe at Close for 2 damage + your Speed, less Armor. **Beast:** your Strike deals 1 more damage, or 2 from Tier IV. **Shade:** the target can't clash or use an interrupt against the Strike. |
 | IV | **Run Them Down** | Active · Strike | Ride Them Under or Wheel Around or Lance Through Plate | Once a fight, a Strike in a Wave out to Medium. |
 | IV | **Nothing Left Standing** | Upgrade of *Run Them Down* | Run Them Down | Run Them Down also pushes each foe it hits one band. |
 
@@ -2003,9 +2004,9 @@ You and your mount are one fighter with two bodies. The further you ride before 
 | II | **Roll with the Wreck** | Passive | Between You and the Blade or It Knows Your Whistle | Works on foot. When you're thrown or your mount goes down, you take no damage and you aren't Prone. |
 | II | **Horse Doctor** | Upgrade of *Patch It Up* | Patch It Up + Set the Bone ([Medicine Palm](#medicine-palm)) | Patch It Up also gives you vigor equal to your Tier. |
 | III | **Cover Them Too** | Upgrade of *Between You and the Blade* | Between You and the Blade + Room for One More | You can also use Between You and the Blade when a Strike hits an ally at Close to you. |
-| III | **Get Up, Old Friend** | Active · Action (3 Flame) | Patch It Up or Roll with the Wreck | Works on foot. Once a fight, your wrecked mount gets up with half its HP and you're mounted. |
-| III | **Stubborn Thing** | Passive | Patch It Up or Shared Pulse | Once a fight, when your mount would be wrecked, it stays up at 1 HP. |
-| IV | **Nothing Kills It** | Passive | Cover Them Too or Get Up, Old Friend or Stubborn Thing | Once a fight, when a hit would defeat you and your mount has more than half its HP, you can spend all your Flame, at least 3. Your mount is wrecked instead and you're Prone at 1 HP. |
+| III | **Not Without a Fight** | Passive | Patch It Up or Roll with the Wreck | Once a fight, when a foe's attack wrecks your mount, that foe takes damage equal to your Tier × 2, less Armor. |
+| III | **It Has a Temper** | Upgrade of *Between You and the Blade* | Between You and the Blade | Your mount answers the blow in its own way. **Machine:** it takes 4 of the damage instead of 2. **Beast:** if the attacker is at Close, it takes damage equal to half your Tier (rounded up) + 1, less Armor. **Shade:** the blow goes through it, so your mount loses no HP. |
+| IV | **Nothing Kills It** | Passive | Cover Them Too or Not Without a Fight or It Has a Temper | Once a fight, when a hit would defeat you and your mount has more than half its HP, you can spend all your Flame, at least 3. Your mount is wrecked instead and you're Prone at 1 HP. |
 | IV | **Carry Me Home** | Upgrade of *Nothing Kills It* | Nothing Kills It | When you use Nothing Kills It, you aren't Prone and you land up to two bands away. |
 
 **Branch: The Endless Road** (allies, walls and worlds). Keystone **Off the Edge of the Map** adds to the Form: you start each fight with 3 Speed.
@@ -2014,23 +2015,23 @@ You and your mount are one fighter with two bodies. The further you ride before 
 | --- | --- | --- | --- | --- |
 | I | **Room for One More** | Passive | Form | When you ride on your turn, one ally at Close can come with you. |
 | I | **Any Road Will Do** | Passive | Form | Difficult ground doesn't slow you. You can ride over water, ice and rubble. |
-| I | **No Fare, No Toll** | Passive | Form | Travel costs you and your companions nothing, and you arrive in half the time. |
+| I | **No Fare, No Toll** | Passive | Form | Travel costs you and your companions nothing, and you arrive in half the time. Once a story, ride through a sealed gate, a locked border or a closed King's Road with your companions, as if it were open. |
 | II | **Up the Wall** | Passive | Any Road Will Do | You can ride up walls and across ceilings. Once a fight, one of your Strikes gets the boon for high ground. |
-| II | **Slipstream** | Passive | Room for One More | Allies on foot at Close to you get +1 Defense. |
-| II | **Snatch Them Up** | Active · Action | Room for One More | An ally within Short comes to Close to you and clears one status. |
+| II | **Slipstream** | Passive | Room for One More | On a turn you've ridden two or more bands, you and allies on foot at Close to you get +1 Defense until your next turn. |
+| II | **Snatch Them Up** | Active · Action | Room for One More | Ride one band, ignoring Withdraw, and carry somebody at Close to you along. An ally also clears one status. A foe has to be hit first, with a roll against its Defense: it takes damage equal to your Tier, less Armor, and is dragged with you. On a miss, you ride on without it. |
 | II | **Pilgrim's Shortcut** | Passive | No Fare, No Toll + Useful News ([Pilgrim Fist](#pilgrim-fist)) | Once a session, ask the GM for a road nobody else knows to a place you've heard of. There is one. |
 | III | **Too Fast to Hit** | Passive | Up the Wall or Slipstream | Your +1 Defense in the saddle counts against every attack, not only foes on foot at Close. |
 | III | **Swing from the Saddle** | Active · Action (2 Flame) | Slipstream or Snatch Them Up | An ally at Close can Strike now, with +1 damage for each Speed you have. Your Speed drops to 0. |
 | III | **Crack in the World** | Active · Move | Up the Wall + Space ([Words of the Art](art.md#space)) | Once a fight, teleport within Long. Room for One More works with it. |
-| III | **Every Gate Is Open** | Passive | No Fare, No Toll or Any Road Will Do | Once a story, ride through a sealed gate, a locked border or a closed King's Road with your companions, as if it were open. |
-| IV | **Off the Edge of the Map** | Passive | Too Fast to Hit or Swing from the Saddle or Crack in the World or Every Gate Is Open | Foes can't use interrupts against you on a turn you've ridden two or more bands. |
+| III | **Its Own Kind of Road** | Passive | Any Road Will Do | Once a fight, your free Sprint in the saddle does more. **Machine:** it covers three bands. **Beast:** it ends in a leap, and one foe at Close where you land is Prone. **Shade:** you're Concealed when it ends. |
+| IV | **Off the Edge of the Map** | Passive | Too Fast to Hit or Swing from the Saddle or Crack in the World or Its Own Kind of Road | Foes can't use interrupts against you on a turn you've ridden two or more bands. |
 | IV | **No Horizon** | Upgrade of *Off the Edge of the Map* | Off the Edge of the Map | Your free move can cover two bands. |
 
 **Capstone (Tier V, two keystones):** **Into the Void** · Move: once a fight, ride out of the world into the Void between worlds. You're gone until the start of your next turn, and nothing can touch you. You come back at any band, with as much Speed as you can hold, and your next Strike ignores Guard. Outside a fight, once a story, ride with your companions to any world on the Wheel.
 
 ??? note "Design note"
 
-    The lore gives this style one line, so the tree is mostly invented. All it supplies is the picture of a rider with one of many kinds of mount. Speed is the style's own rule, and being thrown is its weakness: a foe who Unhorses you takes away the whole tree until you're back in the saddle. For what a master might look like, think of Juggernaut Star's bio-organic motorcycle or the Thorn Knights' steeds of glass and fire. That link is this game's, not the lore's.
+    The lore gives this style one line, so the tree is mostly invented. A few nodes do something different for a machine, a beast and a shade, because Ethan wanted what you ride to matter after you've chosen it. All it supplies is the picture of a rider with one of many kinds of mount. Speed is the style's own rule, and being thrown is its weakness: a foe who Unhorses you takes away the whole tree until you're back in the saddle. For what a master might look like, think of Juggernaut Star's bio-organic motorcycle or the Thorn Knights' steeds of glass and fire. That link is this game's, not the lore's.
 
 ## Invincible Heavy Crashing Wave
 

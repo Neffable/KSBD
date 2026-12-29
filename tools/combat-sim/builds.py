@@ -804,6 +804,9 @@ def clash(a, t, m):
     the Strike, or one more to win and hit back. True if the Strike is cancelled."""
     if getattr(t, 'mocked', (None, 0))[0] is a and t.mocked[1] >= ROUND[0] - 1:
         return False  # Laugh at Them: too busy being laughed at
+    rd = a.m.get('ride') if a.side == 'pc' and riding(a) else None
+    if rd and (rd.get('edge') or rd.get('hooves') and rd['nature'] == 'shade' and a.speed >= 2):
+        return False  # Off the Edge of the Map; Hooves, Wheels and Smoke
     if t.mob is not None or a.mob is not None or m.get('imperceptible') or m.get('unseen') and (random.random() > PALM_NEAR if m['unseen'] == 'far' else not a.first_done) or clan_of(a).get('own') == 'Centipede' or clan_of(a).get('name') == 'Panther' and clan_of(a)['step'] >= 3 and a.sly or getattr(t, 'intr_round', 0) == ROUND[0]:
         return False
     minds = lambda u: u.look if u.side == 'pc' and (u.m.get('eye') or {}).get('clash') else 0  # Refuse, the keystone
@@ -1665,7 +1668,7 @@ def riding(c):
     return bool(getattr(c, 'mount', None))
 
 
-def mount_hit(t, d):
+def mount_hit(t, d, src=None):
     """The mount takes it. Wrecked at 0, and its rider is thrown."""
     rd = t.m['ride']
     t.mount = max(0, t.mount - max(0, d - t.mount_armor))
@@ -1674,8 +1677,12 @@ def mount_hit(t, d):
         t.mount = 1
     if t.mount == 0:
         t.speed = 0
-        t.st['Prone'] = 9
-        t.HP -= 2
+        if not rd.get('roll'):
+            t.st['Prone'] = 9
+            t.HP -= 2
+        if rd.get('last') and 'last' not in t.used and src is not None:
+            t.used.add('last')  # Not Without a Fight
+            take(src, max(0, 2 * t.T - max(0, getattr(src, 'Armor', 0))))
 
 
 def mounted(t, d, src):
@@ -1685,9 +1692,15 @@ def mounted(t, d, src):
         t.intr_round = ROUND[0]  # Between You and the Blade: the mount takes part of the blow
         t.F -= 1
         t.speed = min(rd['cap'], t.speed + rd.get('pulse', 0))  # Shared Pulse
-        part = min(d, 2, t.mount)
+        part = min(d, 4 if rd.get('temper') and rd['nature'] == 'machine' else 2, t.mount)
         d -= part
-        mount_hit(t, part + t.mount_armor)  # its Armor doesn't help here
+        tm = rd.get('temper')
+        if tm and rd['nature'] == 'shade':
+            part = 0  # Temper: the blow goes through it
+        elif tm and random.random() > RANGED:
+            if rd['nature'] == 'beast':
+                take(src, max(0, (t.T + 1) // 2 + 1 - max(0, getattr(src, 'Armor', 0))))
+        mount_hit(t, part + t.mount_armor if part else 0, src)  # its Armor doesn't help here
         if not t.mount:
             return d
     if rd.get('nothing') and t.mount * 2 > t.mount_max and t.F >= 3 and d >= t.HP + getattr(t, 'vig', 0) and 'nki' not in t.used:
@@ -1704,7 +1717,7 @@ def ride_def(t):
     if not getattr(t, 'm', None) or t.side != 'pc':
         return 0
     if riding(t):
-        return 1
+        return 1 + t.m['ride'].get('stream', 0) + (2 if getattr(t, 'veil', 0) == ROUND[0] else 0)
     return (1 if any(p is not t and p.alive() and riding(p) and p.m['ride'].get('slip') and t in at_close([q for q in p.team if q is not p]) for p in t.team) else 0)
 
 
@@ -2498,7 +2511,13 @@ def turn(a, allies, enemies, cfg, foes_acted):
         if a.mount and has(a, 'Prone'):
             a.st.pop('Prone')
         elif a.mount:
-            a.speed = min(rd['cap'], a.speed + 1)
+            a.speed = min(rd['cap'], a.speed + 1 + rd.get('horizon', 0))
+            if rd.get('road') and 'road' not in a.used and ROUND[0] >= (1 if rd['nature'] == 'shade' else 2):
+                a.used.add('road')  # Its Own Kind of Road
+                if rd['nature'] == 'machine':
+                    a.speed = min(rd['cap'], a.speed + 2)
+                elif rd['nature'] == 'shade':
+                    a.veil = ROUND[0]
         elif rd.get('getup') and 'up' not in a.used and a.F >= 3 and acts:
             a.used.add('up')  # Get Up, Old Friend
             a.F -= 3
@@ -2806,6 +2825,31 @@ def turn(a, allies, enemies, cfg, foes_acted):
             struck = True
             acts -= 1
             continue
+        if rd and acts == 2 and not pressed and not struck and t.mob is None and not exposed and a.F >= t.guard + rd.get('tiltf', 2) and (rd.get('tilt') or rd.get('snatch')) and a.speed < rd['cap']:
+            if rd.get('snatch'):
+                a.F -= rd.get('snatch_cost', 0)  # Snatch Them Up, and the road does the rest
+                if roll(scale + sim.attack_bonus(a)) + aim >= t.Def:
+                    take(t, max(0, a.T - max(0, armor_t)))
+                a.speed = min(rd['cap'], a.speed + 1)
+            else:
+                a.speed = min(rd['cap'], a.speed + 2)  # Sprint with Full Tilt
+            pressed, a.tilted = True, ROUND[0]
+            acts -= 1
+            continue
+        if rd and rd.get('ram') and not struck and pressed and t.mob is None and not exposed and 2 <= a.F < t.guard and a.speed >= 1:
+            a.F -= 2  # Ram
+            if roll(scale + sim.attack_bonus(a)) + aim >= t.Def:
+                hits = [t] + ([e for e in enemies if e.alive() and e is not t][:1])
+                for e in hits if rd['ram'] == 'new' and random.random() < 0.7 else []:
+                    take(e, max(0, a.T + a.speed - max(0, getattr(e, 'Armor', 0))))
+                if rd['ram'] == 'old':
+                    take(t, max(0, a.speed - max(0, armor_t)))
+                a.speed = 0
+            else:
+                a.F = max(0, a.F - 1)
+            struck = True
+            acts -= 1
+            continue
         g = m.get('gambit')
         if eye and eye.get('seek') and not struck and t.mob is None and not exposed and a.look >= eye.get('need', 0) and 2 <= a.F < t.guard - EYEKN['gap'] and (pressed or acts == 1):
             a.F -= 2  # Strike the Imperfection, or Silent Rebuke with Make Them Look
@@ -3055,7 +3099,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
             if great:
                 scale = max(scale, 0)
                 sb += m['palm'].get('sure', 0) if bigger(a, t) else 0  # hard to miss the side of a temple
-            r = roll(scale + sb + sim.attack_bonus(a)) + (rd.get('hit', 0) if rd and a.speed >= 2 else 0) + getattr(a, 'strike_hit', 0) + (m.get('bloodied_hit', 0) if bl else 0) + aim + (sn.get('blown', 0) if sn and a.falling else 0) + (hw['eyes'] if hw and hw.get('eyes') and a.hide else 0)
+            r = roll(scale + sb + sim.attack_bonus(a)) + ((a.speed if rd.get('hit') == 'per' else rd.get('hit', 0) if a.speed >= 2 else 0) if rd else 0) + getattr(a, 'strike_hit', 0) + (m.get('bloodied_hit', 0) if bl else 0) + aim + (sn.get('blown', 0) if sn and a.falling else 0) + (hw['eyes'] if hw and hw.get('eyes') and a.hide else 0)
             if pr:
                 r += (max(random.randint(1, 6) for _ in range(pr['boon'])) if pr['boon'] else 0) if hands else a.contempt
             says = 0
@@ -3293,7 +3337,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 if m.get('first') and not a.first_done:
                     d += m['first']
                 if rd:
-                    d += a.speed
+                    d += a.speed + (rd.get('hooves', 0) and rd['nature'] == 'beast' and a.speed >= 2) * (1 + (a.T >= 4))
                 if known:
                     d += ls.get('edge', 0)
                 if m.get('road', {}).get('blow') and a.miles > (m['road'].get('up') or 0):
@@ -3354,8 +3398,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 if known and ls.get('pen') and armor_t - pen >= 2 and a.miles >= ls['pen']:
                     a.miles -= ls['pen']  # Lesson of the Silent Monk
                     pen = 9
-                if rd and a.speed >= 2:
-                    pen += rd.get('lance', 0)  # Lance Through Plate
+                if rd:
+                    pen += a.speed if rd.get('lance') == 'per' else rd.get('lance', 0) if a.speed >= 2 else 0  # Lance Through Plate
                 if sn and a.falling:
                     pen += sn['pen']
                 if m.get('whole_pen') and a.shown >= 3:
@@ -3643,6 +3687,9 @@ def turn(a, allies, enemies, cfg, foes_acted):
                         a.st['Exposed'] = 2  # until your next turn is over
                 if hw and not clashed:
                     lash(a, allies, enemies, t)
+            if rd and rd.get('hooves') and rd['nature'] == 'machine' and a.speed >= 2 and r >= t.Def:
+                for e in [e for e in at_close(enemies) if e is not t][:1]:
+                    take(e, max(0, a.speed + rd.get('plough', 2) - max(0, getattr(e, 'Armor', 0))))  # it ploughs into the next one
             if rd and (r >= t.Def or not rd.get('brakes')):
                 a.speed = rd.get('wheel', 0)  # spent, and Wheel Around rides on
             if sn and a.falling:
@@ -3892,7 +3939,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
         if acts > 0 and rd.get('patch') and a.F >= 1 and a.mount <= a.mount_max - rd['patch']:
             a.F -= 1
             a.mount += rd['patch']
-        if rd['nature'] == 'beast' and f and f[0].alive() and sum(e.HP for e in enemies) >= ride_hp:
+        bite = rd.get('bite', 'dry')  # dry: a turn with no damage; miss: a Strike that missed; strict: not even a Press
+        if rd['nature'] == 'beast' and f and f[0].alive() and sum(e.HP for e in enemies) >= ride_hp and (bite == 'dry' or struck and (bite == 'miss' or getattr(a, 'tilted', 0) == ROUND[0])):
             big = t if t.alive() else f[0]
             take(big, max(0, (2 if a.T >= 4 else 1) - getattr(big, 'Armor', 0)))  # it bites when you hit nobody
     if hasattr(a, 'st'):

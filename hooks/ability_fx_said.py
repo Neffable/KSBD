@@ -952,9 +952,27 @@ SAID = {
     "Your Strikes deal +1 damage for each Speed": [P("dmg", n="speed", on="strike")],
     "After you Strike, hit or miss, your Speed drops to 0": NOTE,
     "Works on foot": NOTE,
-    "Your Strikes get +1 to hit while you have 2 or more Speed": [P("hit", n=1, on="strike", **iff("speed:2"))],
+    "Your Strikes get +1 to hit for each Speed you have": [P("hit", n="speed", on="strike")],
     "A Rush doesn't leave you Overextended": [tag("steadyRush")],
-    "Your mount hits the target: push it one band and deal 1 damage for each Speed you have": [A(kind="gambit", push=1, dmg="speed", ram=1)],
+    "Your mount hits the target: push it one band": [A(kind="gambit", ram=1)],  # play.js, ramInto
+    "If a wall or another creature stops it, it crashes: it and one creature it hits each take damage equal to your Tier + your Speed, less Armor": NOTE,
+    "Ram also pushes a second foe at Close to you, and that one can crash too": [rider("Ram", ramTwo=1)],
+    # the kinds of mount: "ride:beast" and so on
+    "When you Strike with 2 or more Speed, your mount joins in": NOTE,
+    "Machine: if you hit, it ploughs into another foe at Close for 2 damage + your Speed, less Armor": [tag("plough", **iff("ride:machine"))],
+    "Beast: your Strike deals 1 more damage, or 2 from Tier IV":
+        [P("dmg", n=1, on="strike", **iff("ride:beast", "speed:2")), P("dmg", n=1, on="strike", **iff("ride:beast", "speed:2", "tier:4"))],
+    "Shade: the target can't clash or use an interrupt against the Strike":
+        [P("noInt", n=1, on="strike", **iff("ride:shade", "speed:2")), P("cantClash", n=1, on="strike", **iff("ride:shade", "speed:2"))],
+    "Your mount answers the blow in its own way": [tag("temper")],  # play.js, gIntHit ("mount")
+    "Machine: it takes 4 of the damage instead of 2": NOTE,
+    "Beast: if the attacker is at Close, it takes damage equal to half your Tier (rounded up) + 1, less Armor": NOTE,
+    "Shade: the blow goes through it, so your mount loses no HP": NOTE,
+    "Once a fight, when a foe's attack wrecks your mount, that foe takes damage equal to your Tier x 2, less Armor": [tag("lastBlow", once="fight")],
+    "Once a fight, your free Sprint in the saddle does more": [tag("ownRoad", once="fight")],  # play.js, ownRoad
+    "Machine: it covers three bands": NOTE,
+    "Beast: it ends in a leap, and one foe at Close where you land is Prone": NOTE,
+    "Shade: you're Concealed when it ends": NOTE,
     "Your Speed drops to 0": NOTE,
     "When you spend an action to Sprint, gain 1 more Speed": [tag("fullTilt")],
     "When your Strike misses, you keep your Speed": [tag("noBrakes")],
@@ -963,7 +981,7 @@ SAID = {
     "Each foe you hit takes half damage and is Prone": [A(st=["Prone"])],
     "After your Strike, you can ride one band, ignoring Withdraw": [tag("wheel")],
     "It gives you 1 Speed": NOTE,
-    "Your Strikes ignore 1 Armor while you have 2 or more Speed": [P("pierce", n=1, on="strike", **iff("speed:2"))],
+    "Your Strikes ignore 1 Armor for each Speed you have": [P("pierce", n="speed", on="strike")],
     "When a Strike hits you, your mount takes 2 of the damage for you": [dict(x="int", on="hit", who="self", k="strike", do=[dict(e="mount", n=2)])],
     "Its Armor doesn't help": NOTE,
     "Your mount has extra HP equal to your Tier": [tag("feedOil")],
@@ -974,8 +992,6 @@ SAID = {
     "When you're thrown or your mount goes down, you take no damage and you aren't Prone": [tag("rollWreck")],
     "Patch It Up also gives you vigor equal to your Tier": [frider("Patch It Up", add=[me("vig", "T")])],
     "You can also use Between You and the Blade when a Strike hits an ally at Close to you": [irider("Between You and the Blade", set=dict(who="any", r=0))],
-    "Once a fight, your wrecked mount gets up with half its HP and you're mounted": [me("remount")],
-    "Once a fight, when your mount would be wrecked, it stays up at 1 HP": [tag("stubborn", once="fight")],
     "Once a fight, when a hit would defeat you and your mount has more than half its HP, you can spend all your Flame, at least 3": [tag("nothingKills", once="fight")],
     "Your mount is wrecked instead and you're Prone at 1 HP": NOTE,
     "When you use Nothing Kills It, you aren't Prone and you land up to two bands away": [tag("carryHome")],
@@ -985,8 +1001,12 @@ SAID = {
     "Travel costs you and your companions nothing, and you arrive in half the time": STORY,
     "You can ride up walls and across ceilings": STORY,
     "Once a fight, one of your Strikes gets the boon for high ground": [P("boon", n=1, on="strike", once="fight")],
-    "Allies on foot at Close to you get +1 Defense": [P("aura", what="def", n=1, r=0, **iff("!mounted"))],
-    "An ally within Short comes to Close to you and clears one status": [give("fetch", 1, "ally", 1)],
+    "On a turn you've ridden two or more bands, you and allies on foot at Close to you get +1 Defense until your next turn":
+        [tag("slipstream"), P("def", n=1, **iff("slip")), P("aura", what="def", n=1, r=0, **iff("slip", "!mounted"))],
+    "Ride one band, ignoring Withdraw, and carry somebody at Close to you along": [me("snatch")],  # play.js, snatch
+    "An ally also clears one status": NOTE,
+    "A foe has to be hit first, with a roll against its Defense: it takes damage equal to your Tier, less Armor, and is dragged with you": NOTE,
+    "On a miss, you ride on without it": NOTE,
     "Your +1 Defense in the saddle counts against every attack, not only foes on foot at Close": [tag("tooFast")],
     "An ally at Close can Strike now, with +1 damage for each Speed you have": [give("strike", 0, "ally", 0, dmg="speed")],
     "Once a fight, teleport within Long": [me("move", 3, tp=1, one=1)],
