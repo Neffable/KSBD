@@ -84,6 +84,13 @@ body.kpa-page #ksbd-play { position: fixed; inset: 0; margin: 0; max-width: none
   #ksbd-play .kpa-setup .kp-heroes { display: grid; grid-template-columns: repeat(auto-fill, minmax(28rem, 1fr)); gap: 0 0.6rem; }
   #ksbd-play .kpa-setup .kp-encs { grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: 0.6rem; }
 }
+/* between two of the arena's battles the panel fills the whole screen */
+#ksbd-play .kpa-setup .kpa-scroll:has(.kg-sec-fight:not([hidden]) > .kpar-run) { display: flex; flex-direction: column; padding: 0; }
+#ksbd-play .kpa-setup .kpa-scroll > .kp-setup:has(.kg-sec-fight:not([hidden]) > .kpar-run) { flex: 1 0 auto; display: flex; flex-direction: column; width: 100%; max-width: none; margin: 0; }
+#ksbd-play .kp-setup:has(.kg-sec-fight:not([hidden]) > .kpar-run) > .kg-sec-fight { flex: 1 0 auto; flex-direction: column; margin: 0; }
+#ksbd-play .kp-setup:has(.kg-sec-fight:not([hidden]) > .kpar-run) > .kg-sec-fight:not([hidden]) { display: flex; }
+#ksbd-play .kg-sec-fight > .kpar-run { flex: 1 0 auto; display: flex; flex-direction: column; margin: 0; border-radius: 0; }
+#ksbd-play .kg-sec-fight > .kpar-run > .kpar-in { flex: 1 0 auto; }
 
 /* the round's order: one line that scrolls sideways */
 #ksbd-play .kpa .kp-order { display: flex; align-items: center; gap: 0.4rem; }

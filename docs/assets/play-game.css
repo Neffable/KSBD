@@ -313,3 +313,6 @@ body.kpa-page .kp-fx-float.kp-fx-flame, body.kpa-page .kp-fx-float.kp-fx-status 
 /* ---- campaigns ---- */
 #ksbd-play.kg .kpc-title { font-family: Cinzel, Georgia, serif; color: #f8e8c6; }
 #ksbd-play.kg .kpc-prose { color: #dccdb2; font-size: 1rem; }
+
+/* the arena between battles: the names in the app's own lettering */
+#ksbd-play.kg :is(.kpar-who > b, .kpar-foe > b, .kpar-name > b, .kpar-relic > b, .kpar-wish b, .kpar-sol, .kpar-track small) { font-family: Cinzel, Georgia, serif; font-weight: 700; }

@@ -1063,29 +1063,185 @@
 .kp-arframe.kp-arshow { visibility: visible; pointer-events: auto; z-index: 1000; }
 html.kp-arlock, html.kp-arlock body { overflow: hidden; }
 #ksbd-play .kpar-rules { margin: 0 0 0.8rem; padding-left: 1.2rem; line-height: 1.55; }
-#ksbd-play .kpar-track { display: flex; gap: 0.35rem; list-style: none; margin: 0.4rem 0 0.8rem; padding: 0; max-width: 26rem; }
-#ksbd-play .kpar-track li { flex: 1; margin: 0; padding: 0.35rem 0; text-align: center; font-weight: 700; border: 1px solid var(--kp-line-2); border-radius: var(--kp-radius); color: var(--kp-muted); background: var(--kp-surface); }
-#ksbd-play .kpar-track .kpar-boss { flex: 1.6; }
-#ksbd-play .kpar-track .kpar-won { color: var(--kp-text, inherit); background: rgba(111, 191, 106, 0.22); border-color: #6fbf6a; }
-#ksbd-play .kpar-track .kpar-now { color: inherit; border: 2px solid var(--kp-accent); }
-#ksbd-play .kpar-gates { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 0.5rem; margin: 0.4rem 0 0.6rem; }
-#ksbd-play .kpar-gate { display: flex; flex-direction: column; gap: 0.3rem; align-items: flex-start; margin: 0; padding: 0.7rem 0.8rem; text-align: left; font: inherit; line-height: 1.4; color: inherit; background: var(--kp-surface); border: 1px solid var(--kp-line-2); border-radius: var(--kp-radius); }
+/* between battles: the road, the heroes' flags and the gates. Dark on the rules page's light theme too. Sizes go by --u, which
+   follows the panel's own width, so the same rules serve the app, a phone and the rules page's narrow column */
+#ksbd-play .kpar-run { container: kpar / inline-size; padding: 0; overflow: hidden; border: 0; }
+#ksbd-play .kpar-in, #ksbd-play .kpar-guest { --kp-text: #f1e6d4; --kp-muted: #c0b19e; --kp-gold: #e6b95c; --kp-surface: rgba(20, 13, 11, 0.72); --kp-line-2: rgba(230, 200, 150, 0.28);
+  position: relative; color: #f1e6d4; background: radial-gradient(ellipse at 50% 100%, #4a2413, #1a1010 55%, #0c0909); }
+#ksbd-play .kpar-in { display: flex; flex-direction: column; gap: 1rem; padding: 1rem clamp(0.7rem, 1.6cqw, 2.4rem) 0; box-sizing: border-box; }
+#ksbd-play .kpar-guest { container: kpar / inline-size; margin: 0.6rem 0; padding: 0.7rem 0.7rem 0; border-radius: var(--kp-radius); }
+#ksbd-play .kpar-in p { margin: 0; }
+#ksbd-play .kpar-head { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 0.6rem 2rem; }
+#ksbd-play .kpar-in .kpc-title { margin: 0; font-size: 1.6rem; line-height: 1.15; color: #f7ecd8; }
+#ksbd-play .kpar-last { margin-top: 0.3rem !important; line-height: 1.45; color: #dccdb8; }
+#ksbd-play .kpar-do { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; }
+#ksbd-play .kpar-track { display: flex; align-items: flex-end; list-style: none; margin: 0; padding: 0; }
+#ksbd-play .kpar-track li { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; margin: 0; padding: 0; color: #a99a88; }
+#ksbd-play .kpar-track li + li { margin-left: 0.7rem; padding-left: 1.5rem; background: linear-gradient(rgba(230, 200, 150, 0.4), rgba(230, 200, 150, 0.4)) 0 calc(100% - 0.55rem) / 0.8rem 1px no-repeat; }
+#ksbd-play .kpar-track small { font-size: 0.78rem; line-height: 1; white-space: nowrap; }
+#ksbd-play .kpar-track li > span[role] { display: flex; align-items: center; gap: 0.38rem; height: 1.2rem; }
+#ksbd-play .kpar-track i { width: 0.6rem; height: 0.6rem; border: 1px solid #8d7c69; transform: rotate(45deg); }
+#ksbd-play .kpar-track .kpar-won { background: #6fbf73; border-color: #6fbf73; }
+#ksbd-play .kpar-track .kpar-now { background: #ffcf70; border-color: #ffcf70; box-shadow: 0 0 0.7rem rgba(255, 190, 90, 0.8); }
+#ksbd-play .kpar-track .kpar-boss { width: 0.85rem; height: 0.85rem; }
+#ksbd-play .kpar-track .kpar-boss:has(.kg-i) { width: auto; height: auto; border: 0; background: none; box-shadow: none; transform: none; font-size: 1.15rem; line-height: 1; color: #8d7c69; }
+#ksbd-play .kpar-track .kpar-boss.kpar-won { color: #6fbf73; }
+#ksbd-play .kpar-track .kpar-here { color: #ffd98c; }
+#ksbd-play .kpar-track .kpar-here small { font-weight: 700; }
+#ksbd-play .kpar-track .kpar-here i { width: 0.8rem; height: 0.8rem; }
+#ksbd-play .kpar-track .kpar-here .kpar-boss { color: #ee7a5c; font-size: 1.35rem; }
+#ksbd-play .kpar-track .kpar-here .kpar-now.kpar-boss { color: #ffcf70; filter: drop-shadow(0 0 0.4rem rgba(255, 180, 80, 0.9)); }
+#ksbd-play .kpar-track .kpar-sol { flex-direction: row; align-items: center; gap: 0.5rem; color: #e6b95c; font-weight: 700; font-size: 0.85rem; line-height: 1.1; }
+#ksbd-play .kpar-sol img { width: 2.1rem; height: 2.1rem; object-fit: cover; object-position: 58% 22%; border-radius: 50%; border: 2px solid #c9a050; }
+#ksbd-play .kpar-sol span { width: min-content; }
+#ksbd-play .kpar-sol.kpar-here img { box-shadow: 0 0 1rem rgba(190, 90, 230, 0.9); }
+#ksbd-play .kpar-sol small { display: block; }
+#ksbd-play .kpar-main { flex: 1 0 auto; display: grid; grid-template-columns: minmax(0, 34fr) minmax(0, 66fr); gap: 2rem; }
+#ksbd-play .kpar-main.kpar-lone { grid-template-columns: minmax(13rem, 17fr) minmax(0, 83fr); }
+#ksbd-play .kpar-side { display: flex; flex-direction: column; gap: 0.7rem; min-width: 0; }
+#ksbd-play .kpar-ringp { max-width: 60rem; margin: 0 auto !important; text-align: center; line-height: 1.5; }
+/* a hero's flag: --d is their Discipline's colour */
+#ksbd-play .kpar-team { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.8rem; list-style: none; margin: 0 0 1.2rem; padding: 0; }
+#ksbd-play .kpar-flag { display: flex; flex-direction: column; align-items: center; gap: 0.55rem; margin: 0; padding: 1rem 0.7rem 3rem; text-align: center; border-top: 5px solid #d9a94e;
+  background: linear-gradient(color-mix(in srgb, var(--d) 46%, #1c1212), color-mix(in srgb, var(--d) 20%, #1a1111) 62%, #170f0f); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 1.8rem), 50% 100%, 0 calc(100% - 1.8rem)); }
+#ksbd-play .kpar-flag.kpar-out { filter: grayscale(0.85) brightness(0.75); }
+#ksbd-play .kpar-medal { position: relative; flex: none; display: grid; place-items: center; width: min(8.4rem, 100%); margin-bottom: 0.45rem; aspect-ratio: 1; border-radius: 50%; background: conic-gradient(var(--ring)); }
+#ksbd-play .kpar-medal::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: linear-gradient(#170f0f, #170f0f) 50% / 4px 100% no-repeat, linear-gradient(#170f0f, #170f0f) 50% / 100% 4px no-repeat; }
+#ksbd-play .kpar-medal > span { position: relative; display: grid; place-items: center; width: calc(100% - 1rem); aspect-ratio: 1; border-radius: 50%; overflow: hidden; color: #fff6e4; background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--d) 60%, #241818), color-mix(in srgb, var(--d) 25%, #120c0c)); box-shadow: 0 0 0 3px #170f0f; }
+#ksbd-play .kpar-medal img { width: 100%; height: 100%; object-fit: contain; }
+#ksbd-play .kpar-medal .kg-i { font-size: 3.6rem; }
+#ksbd-play .kpar-medal > span > b { font-size: 3rem; line-height: 1; }
+#ksbd-play .kpar-medal em { position: absolute; bottom: -0.35rem; padding: 0.1rem 0.6rem; font-style: normal; font-weight: 700; font-size: 0.95rem; line-height: 1.3; color: #fff; background: #120c0c; border: 1px solid var(--hc); border-radius: 1rem; }
+#ksbd-play .kpar-who { display: flex; flex-direction: column; gap: 0.15rem; max-width: 100%; }
+#ksbd-play .kpar-who > b { font-size: 1.25rem; line-height: 1.1; color: #fff6e4; overflow-wrap: anywhere; }
+#ksbd-play .kpar-flag small { line-height: 1.35; color: #e4d6c2; }
+#ksbd-play .kpar-stats { display: flex; justify-content: space-around; width: 100%; padding: 0.4rem 0; border: solid rgba(255, 240, 210, 0.22); border-width: 1px 0; }
+#ksbd-play .kpar-stats > span { display: inline-flex; align-items: center; gap: 0.3rem; }
+#ksbd-play .kpar-stats b { font-size: 1.2rem; line-height: 1.2; }
+#ksbd-play .kpar-stats > span:has(small) { flex-direction: column; gap: 0; }
+#ksbd-play .kpar-stats small { font-size: 0.68rem; }
+#ksbd-play .kpar-stats .kg-i { color: #ffe0a0; }
+#ksbd-play .kpar-xp { width: 100%; height: 0.4rem; margin-top: auto; background: rgba(0, 0, 0, 0.5); }
+#ksbd-play .kpar-xp i { display: block; height: 100%; background: linear-gradient(90deg, #c98a2e, #ffd27a); }
+#ksbd-play .kpar-flag > .kp-btn { align-items: center; width: 100%; min-height: 2.6rem; justify-content: center; justify-items: center; text-align: center; white-space: normal; }
+/* the gates */
+#ksbd-play .kpar-gatesh { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 0.2rem 0.8rem; text-align: center; }
+#ksbd-play .kpar-gatesh h4 { margin: 0; font-size: 1.15rem; color: #f7ecd8; }
+#ksbd-play .kpar-words { flex-basis: 100%; }
+#ksbd-play .kpar-gates { flex: 1 0 auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem; width: 100%; max-width: 100rem; min-height: 22rem; margin: 0 auto; }
+#ksbd-play .kpar-gates.kpar-one { grid-template-columns: minmax(0, 1fr); max-width: 52rem; }
+#ksbd-play .kpar-gate { --edge: #2a211c; position: relative; display: flex; flex-direction: column; margin: 0; padding: 0; overflow: hidden; font: inherit; line-height: 1.35; text-align: center; color: #f1e6d4; border: 1.1rem solid #6d6155; border-bottom: 0; border-radius: 46% 46% 0 0 / 11rem 11rem 0 0;
+  background: linear-gradient(rgba(12, 7, 6, 0.5), rgba(30, 9, 5, 0.4) 60%, #120b0a 92%), var(--floor, none) 50% 60% / cover #120b0a; box-shadow: 0 0 0 3px var(--edge); }
+#ksbd-play .kpar-gate::after { content: ""; position: absolute; inset: 0; border-radius: 40% 40% 0 0 / 10rem 10rem 0 0; box-shadow: inset 0 0 0 4px var(--edge), inset 0 0 5rem 0.6rem #000; pointer-events: none; }
+#ksbd-play .kpar-gate > * { position: relative; }
 #ksbd-play button.kpar-gate { cursor: pointer; }
-#ksbd-play button.kpar-gate:hover { border-color: var(--kp-gold); }
-#ksbd-play .kpar-gate.kpar-on { border-color: var(--kp-gold); box-shadow: inset 0 0 0 1px var(--kp-gold); }
-#ksbd-play .kpar-gate .kp-btn { margin-top: auto; }
-#ksbd-play .kpar-prize { color: var(--kp-gold); font-weight: 700; }
-#ksbd-play .kpar-hard { border-color: #c0563e; color: #e58a70; }
-#ksbd-play .kpar-wish { border-color: var(--kp-gold); }
-#ksbd-play .kpar-last { padding: 0.5rem 0.7rem; border-left: 3px solid var(--kp-gold); background: var(--kp-surface); }
-#ksbd-play .kpar-team { list-style: none; margin: 0.4rem 0; padding: 0; }
-#ksbd-play .kpar-team li { display: flex; align-items: center; justify-content: space-between; gap: 0.7rem; margin: 0 0 0.35rem; padding: 0.5rem 0.7rem; border: 1px solid var(--kp-line-2); border-radius: var(--kp-radius); background: var(--kp-surface); }
-#ksbd-play .kpar-team li > .kp-btn { flex: none; max-width: 48%; min-height: 2.6rem; white-space: normal; }
-#ksbd-play .kpar-team .kpar-out { opacity: 0.6; }
-#ksbd-play .kpar-bar { display: inline-flex; gap: 2px; width: 8rem; max-width: 100%; height: 0.55rem; margin: 0.35rem 0 0.1rem; vertical-align: middle; }
-#ksbd-play .kpar-bar i { flex: 1; border-radius: 1px; background: rgba(128, 118, 108, 0.35); }
-#ksbd-play .kpar-bar .kpar-hp { background: #6fbf6a; }
-#ksbd-play .kpar-bar .kpar-wd { background: repeating-linear-gradient(135deg, #a83a24 0 3px, transparent 3px 6px); }
+#ksbd-play button.kpar-gate:hover:not(.kpar-on) { border-color: #97866f; }
+#ksbd-play button.kpar-gate:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+#ksbd-play .kpar-gate.kpar-on { --edge: #5a3b14; border-color: #c49a4a; box-shadow: 0 0 0 3px var(--edge), 0 0 3rem rgba(255, 180, 70, 0.4); }
+#ksbd-play .kpar-gate .kpar-bars { position: absolute; inset: 0; opacity: 0.6; background: repeating-linear-gradient(90deg, transparent 0 2.4rem, #3b332e 2.4rem 2.85rem), repeating-linear-gradient(0deg, transparent 0 4rem, #3b332e 4rem 4.4rem); }
+#ksbd-play .kpar-on .kpar-bars { opacity: 1; transform: translateY(calc(-100% + 5.5rem)); }
+#ksbd-play .kpar-up .kpar-bars { animation: kpar-lift 0.7s cubic-bezier(0.3, 0, 0.3, 1) backwards; }
+@keyframes kpar-lift { from { transform: none; } }
+#ksbd-play .kpar-foes { flex: 1; display: flex; align-items: flex-end; justify-content: center; gap: 1rem; padding: min(5.4rem, 9vh) 1.6rem 0.8rem; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
+#ksbd-play .kpar-foe { flex: 0 1 14rem; display: flex; flex-direction: column; align-items: center; min-width: 0; }
+#ksbd-play .kpar-pic { display: grid; place-items: end center; width: 100%; color: #ffc0a8; }
+#ksbd-play .kpar-pic img { width: min(15rem, 125%, 27vh); max-width: none; margin: 0 -20%; aspect-ratio: 1; object-fit: contain; filter: drop-shadow(0 0.5rem 0.5rem rgba(0, 0, 0, 0.8)); }
+#ksbd-play .kpar-pic .kg-i { margin: 0.6rem 0 1.2rem; font-size: min(7.5rem, 14cqw, 15vh); filter: drop-shadow(0 0.4rem 0.4rem rgba(0, 0, 0, 0.8)); }
+#ksbd-play .kpar-many .kpar-pic .kg-i { font-size: min(5rem, 9cqw); }
+#ksbd-play .kpar-foe > b { line-height: 1.15; color: #fff3df; }
+#ksbd-play .kpar-foe > small { min-height: 1.35em; color: #e4d6c2; }
+#ksbd-play .kpar-ring { background-size: auto, cover; background-position: 0 0, 50% 12%; }
+#ksbd-play .kpar-ring .kpar-foes { min-height: min(24rem, 38vh); }
+#ksbd-play .kpar-gates:has(.kpar-ring) { max-width: 38rem; }
+#ksbd-play .kpar-ring .kpar-foe > b { font-size: 1.5rem; }
+#ksbd-play .kpar-ring .kpar-bars { display: none; }
+#ksbd-play .kpar-sill { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.3rem 1rem; padding: 0.7rem 1.1rem; background: rgba(14, 9, 8, 0.92); border-top: 1px solid rgba(217, 169, 78, 0.4); z-index: 1; }
+#ksbd-play .kpar-name { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.5rem; }
+#ksbd-play .kpar-name > b { font-size: 1.1rem; color: #fff3df; }
+#ksbd-play .kpar-tag { padding: 0.05rem 0.55rem; font-size: 0.82rem; font-weight: 700; border: 1px solid; border-radius: 1rem; }
+#ksbd-play .kpar-chosen { color: #2a1a05; background: #ffcf70; border-color: #ffcf70; }
+#ksbd-play .kpar-hard { color: #ffb09a; background: #4a1a12; border-color: #c0563e; }
+#ksbd-play .kpar-prize { color: #f0c872; font-weight: 700; }
+#ksbd-play .kpar-votes { flex-basis: 100%; text-align: left; }
+#ksbd-play .kpar-relics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem; width: 100%; max-width: 90rem; margin: auto; }
+#ksbd-play .kpar-relic { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; padding: 1.3rem 1.1rem 1.1rem; text-align: center; line-height: 1.45; background: linear-gradient(#3a2413, #170f0f 70%); border: 1px solid #a57c38; border-top: 5px solid #d9a94e; }
+#ksbd-play .kpar-relic > .kg-i { font-size: 4rem; color: #ffcf70; }
+#ksbd-play .kpar-relic > b { font-size: 1.2rem; color: #fff3df; }
+#ksbd-play .kpar-relic .kp-btn { align-items: center; width: 100%; min-height: 2.4rem; justify-content: center; justify-items: center; text-align: center; }
+#ksbd-play .kpar-relic .kp-btn:first-of-type { margin-top: auto; }
+#ksbd-play .kpar-wish { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.8rem 2rem; padding: 1rem 1.3rem; line-height: 1.5; background: linear-gradient(90deg, rgba(120, 60, 160, 0.45), rgba(200, 140, 50, 0.3)); border: 1px solid #e6b95c; }
+#ksbd-play .kpar-wish > div { flex: 1 1 24rem; }
+#ksbd-play .kpar-wish b { font-size: 1.3rem; color: #ffe3a6; }
+#ksbd-play .kpar-more { max-width: 60rem; padding-bottom: 1.2rem; line-height: 1.5; }
+@container kpar (max-width: 100rem) {
+  #ksbd-play .kpar-in .kpc-title { font-size: 1.35rem; }
+  #ksbd-play .kpar-head { gap: 0.6rem 1.4rem; }
+  #ksbd-play .kpar-main { gap: 1.3rem; }
+  #ksbd-play .kpar-main:not(.kpar-lone) .kpar-team { gap: 0.5rem; }
+  #ksbd-play .kpar-main:not(.kpar-lone) .kpar-flag { padding-inline: 0.45rem; }
+  #ksbd-play .kpar-main:not(.kpar-lone) .kpar-stats b { font-size: 1rem; }
+  #ksbd-play .kpar-main:not(.kpar-lone) .kpar-stats > span { gap: 0.1rem; }
+  #ksbd-play .kpar-main:not(.kpar-lone) .kpar-medal .kg-i { font-size: 2.6rem; }
+}
+@container kpar (max-width: 74rem) {
+  #ksbd-play .kpar-head { grid-template-columns: minmax(0, 1fr) auto; }
+  #ksbd-play .kpar-track { grid-column: 1 / -1; grid-row: 2; justify-content: center; }
+}
+@container kpar (max-width: 60rem) {
+  #ksbd-play .kpar-main, #ksbd-play .kpar-main.kpar-lone { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }
+  #ksbd-play .kpar-side { order: -1; }
+  #ksbd-play .kpar-gates { gap: 0.6rem; min-height: 0; }
+  #ksbd-play .kpar-gate { border-width: 0.55rem; border-bottom: 0; border-radius: 46% 46% 0 0 / 5rem 5rem 0 0; }
+  #ksbd-play .kpar-gate::after { border-radius: 42% 42% 0 0 / 4.6rem 4.6rem 0 0; box-shadow: inset 0 0 0 3px var(--edge), inset 0 0 2.5rem 0.2rem #000; }
+  #ksbd-play .kpar-gate .kpar-bars { background: repeating-linear-gradient(90deg, transparent 0 1.4rem, #3b332e 1.4rem 1.7rem), repeating-linear-gradient(0deg, transparent 0 2.6rem, #3b332e 2.6rem 2.9rem); }
+  #ksbd-play .kpar-on .kpar-bars { transform: translateY(calc(-100% + 2.9rem)); }
+  #ksbd-play .kpar-foes { gap: 0.6rem; padding: 3.2rem 0.5rem 0.6rem; }
+  #ksbd-play .kpar-flag .kpar-medal { width: min(7rem, 100%); }
+  /* a hero alone: the flag lies on its side */
+  #ksbd-play .kpar-lone .kpar-flag { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.5rem 1.1rem; text-align: left; padding: 0.9rem 0.9rem 2.6rem; }
+  #ksbd-play .kpar-lone .kpar-medal { grid-row: 1 / 3; }
+  #ksbd-play .kpar-lone .kpar-who { align-self: end; }
+  #ksbd-play .kpar-lone .kpar-stats { justify-content: flex-start; gap: 1.2rem; align-self: start; }
+  #ksbd-play .kpar-lone .kpar-flag > :nth-child(n + 4) { grid-column: 1 / -1; }
+}
+@container kpar (max-width: 48rem) {
+  /* the road: the round they're in is drawn out, the others are a mark each */
+  #ksbd-play .kpar-track { order: 0; align-items: center; }
+  #ksbd-play .kpar-track li + li { margin-left: 0.4rem; padding-left: 0.9rem; background-position: 0 50%; background-size: 0.5rem 1px; }
+  #ksbd-play .kpar-track li:not(.kpar-here, .kpar-sol) small, #ksbd-play .kpar-track li:not(.kpar-here) i:not(.kpar-boss) { display: none; }
+  #ksbd-play .kpar-track .kpar-here { flex-direction: column; }
+  #ksbd-play .kpar-sol span { display: none; }
+}
+@container kpar (max-width: 34rem) {
+  #ksbd-play .kpar-head { display: flex; flex-direction: column; align-items: stretch; text-align: center; gap: 0.7rem; }
+  #ksbd-play .kpar-in .kpc-title { font-size: 1.35rem; }
+  #ksbd-play .kpar-do { justify-content: center; }
+  #ksbd-play .kpar-gate .kpar-foes { flex-direction: column; align-items: center; justify-content: flex-end; }
+  #ksbd-play .kpar-foe { flex: none; width: 100%; font-size: 0.92rem; }
+  #ksbd-play .kpar-pic img { width: 6.2rem; margin: 0; }
+  #ksbd-play .kpar-pic .kg-i, #ksbd-play .kpar-many .kpar-pic .kg-i { margin: 0.4rem 0 0.6rem; font-size: 3.6rem; }
+  #ksbd-play .kpar-foes:has(> :nth-child(3)) .kpar-pic img { width: 4.6rem; }
+  #ksbd-play .kpar-foes:has(> :nth-child(3)) .kpar-pic .kg-i { margin: 0.2rem 0 0.3rem; font-size: 2.7rem; }
+  #ksbd-play .kpar-one .kpar-foes .kpar-pic img { width: 9rem; }
+  #ksbd-play .kpar-ring .kpar-foes { min-height: 17rem; }
+  #ksbd-play .kpar-sill { flex-direction: column; justify-content: flex-start; padding: 0.6rem 0.4rem 0.8rem; }
+  #ksbd-play .kpar-gate .kpar-name { justify-content: center; }
+  #ksbd-play .kpar-votes { flex-basis: auto; text-align: center; }
+  #ksbd-play .kpar-main:not(.kpar-lone) .kpar-team { gap: 0.35rem; }
+  #ksbd-play .kpar-main:not(.kpar-lone) .kpar-flag { padding: 0.7rem 0.3rem 2.4rem; font-size: 0.82rem; }
+  #ksbd-play .kpar-main:not(.kpar-lone) .kpar-who > b { font-size: 0.95rem; }
+  #ksbd-play .kpar-main:not(.kpar-lone) .kpar-medal > span > b { font-size: 1.7rem; }
+  #ksbd-play .kpar-main:not(.kpar-lone) .kpar-stats { display: none; }
+  #ksbd-play .kpar-main:not(.kpar-lone) .kpar-medal .kg-i { font-size: 2.2rem; }
+  #ksbd-play .kpar-main:not(.kpar-lone) .kpar-medal em { font-size: 0.8rem; padding: 0 0.4rem; }
+  #ksbd-play .kpar-main:not(.kpar-lone) .kpar-flag > .kp-btn { padding: 0.4rem 0.2rem; font-size: 0.85rem; line-height: 1.2; }
+}
+@container kpar (max-width: 26rem) {
+  #ksbd-play .kpar-lone .kpar-flag .kpar-medal { width: 6.2rem; }
+  #ksbd-play .kpar-lone .kpar-stats { gap: 0.8rem; }
+  #ksbd-play .kpar-track li + li { margin-left: 0.2rem; padding-left: 0.6rem; background-size: 0.4rem 1px; }
+}
+@media (prefers-reduced-motion: reduce) { #ksbd-play .kpar-up .kpar-bars { animation: none; } }
 #ksbd-play .kpar-best { margin: 0.3rem 0; padding-left: 1.4rem; line-height: 1.6; }
 #ksbd-play .kpar-busy { display: flex; align-items: center; gap: 0.5rem; }
 #ksbd-play .kpar-busy i { width: 1rem; height: 1rem; border: 2px solid var(--kp-line-2); border-top-color: var(--kp-gold); border-radius: 50%; animation: kpar-spin 0.8s linear infinite; }

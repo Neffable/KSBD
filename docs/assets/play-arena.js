@@ -41,6 +41,10 @@
  * the friend's own browser opens the creator on it, and the result comes back (theirs(),
  * fromFriend(), fromHost()). The host sees who is ready, but can open the gate anyway.
  *
+ * Between battles (setupHtml): the road to Solomon David, the heroes as flags in their Discipline's
+ * colour, and the two gates, each an arch onto a picture of the floor (art/arena, made by
+ * tools/arena-floors.js) with its foes in it. The rules page has the same without the drawn icons.
+ *
  * The best runs are saved under "ksbd-play-arena-v1": { id: { id, name, n, T, at } }.
  * Test: tools/play-fights/arena.js, and arena-keep.js for the copies. Balance: tools/play-fights/arena-runs.js.
  */
@@ -365,7 +369,7 @@ window.KSBDArena = function (api, camp) {
     return h.out ? "" : btn("mine", h.pick.length ? "Spend " + esc(h.pick.join(", ")) : "Look over", "kp-sm" + (h.pick.length ? " kp-main" : ""), ' data-id="' + esc(k) + '"');
   }
   function guestReady(c) {
-    var d = c.friends[NET.me], g = c.gates.length ? gatesHtml(c.gates, c.gate, c.votes, c.vote, d === undefined || c.vote || !c.voting ? "" : "vote", NET.me, !!c.voting) : ""; if (d === undefined) return g + status();
+    var d = c.friends[NET.me], g = c.gates.length ? '<div class="kpar-guest">' + gatesHtml(c.gates, c.gate, c.votes, c.vote, d === undefined || c.vote || !c.voting ? "" : "vote", NET.me, !!c.voting, { floor: c.floor, boss: c.boss }) + "</div>" : ""; if (d === undefined) return g + status();
     return g + status() + '<div class="kp-row">' + (d === "ready" ? '<span class="kpar-yes" role="status">You\'re ready.</span> ' + btn("unready", "Not yet", "kp-sm") : btn("ready", "I'm ready", "kp-main")) + "</div>";
   }
 
@@ -580,10 +584,20 @@ window.KSBDArena = function (api, camp) {
       (no.length ? '<p class="kpf-warn">⚠ ' + esc(no.map(function (k) { return HEROES[k].name; }).join(", ")) + (no.length > 1 ? " were" : " was") + ' saved before the arena was built, so it can\'t level them yet. Open them once in the <a href="' + esc(api.creator) + '">character creator</a> and come back.</p>' : "") + status() + undoHtml() + bestHtml(5) + "</div>";
   }
   function introGo() { return '<button type="button" class="kp-btn kp-main" data-campgo data-arena="start"' + (busy || !team().length || lacking().length ? " disabled" : "") + ">Enter the arena</button>"; }
+  // the drawn icons and crests are the app's; the rules page does without
+  var GAME = api.APP && window.KSBDGame || {}, HUE = window.KSBDIcons && window.KSBDIcons.hue || {};
+  function ic(n) { return GAME.icon ? GAME.icon(n) : ""; }
+  function art(p) { return esc(api.assets + "art/" + p); }
+  // the road: five rounds of five battles, then Solomon David. Past him, the round they're in and two more
   function track(a) {
-    var at = a.over ? -1 : a.n % ROUND, done = a.n % ROUND, h = "";
-    for (var i = 0; i < ROUND; i++) h += '<li class="' + (i < done ? "kpar-won" : i === at ? "kpar-now" : "") + (i === ROUND - 1 ? " kpar-boss" : "") + '"' + (i === at ? ' aria-current="step"' : "") + "><span>" + (i === ROUND - 1 ? "Boss" : i + 1) + "</span></li>";
-    return '<ol class="kpar-track" aria-label="Battles this round">' + h + "</ol>";
+    var end = FINAL / ROUND, now = roundOf(a.n), ring = ringNow(a), first = a.won ? now : 1, l = [];
+    for (var r = first; r < first + (a.won ? 3 : end); r++) {
+      var on = r === now && !ring, won = Math.max(0, Math.min(ROUND, a.n - (r - 1) * ROUND)), h = "";
+      for (var i = 0; i < ROUND; i++) h += '<i class="' + (i < won ? "kpar-won" : i === won && on ? "kpar-now" : "") + (i === ROUND - 1 ? " kpar-boss" : "") + '">' + (i === ROUND - 1 ? ic("horned-skull") : "") + "</i>";
+      l.push('<li class="' + (on ? "kpar-here" : "") + '"' + (on ? ' aria-current="step"' : "") + '><small>Round ' + r + '</small><span role="img" aria-label="' + won + " of " + ROUND + ' battles won">' + h + "</span></li>");
+    }
+    var sol = '<li class="kpar-sol' + (ring ? " kpar-here" : "") + '"' + (ring ? ' aria-current="step"' : "") + '><img src="' + art("characters/solomon-david.jpg") + '" alt=""><span>Solomon David' + (a.won ? "<small>beaten</small>" : "") + "</span></li>";
+    return '<ol class="kpar-track" aria-label="The road to Solomon David">' + (a.won ? sol + l.join("") : l.join("") + sol) + "</ol>";
   }
   function quarters(k) { var q = (UI.setup.hp || {})[k]; return Math.min(q || 4, 4 - wounds(k)); }
   function barHtml(k) {
@@ -592,52 +606,81 @@ window.KSBDArena = function (api, camp) {
     return '<span class="kpar-bar" role="img" aria-label="HP: ' + q + " of 4 quarters" + (w ? ", " + many(w, "Wound") : "") + '">' + h + "</span>";
   }
   function toPick(k) { var l = run().arena.heroes[k].left || {}, x = BAG.left(k); return [x > 0 ? x + " XP" : "", l.abilities ? many(l.abilities, "free ability").replace("abilitys", "abilities") : "", l.mastery ? "a mastery" : ""].filter(Boolean); }
+  // what they start the next battle with, as newGame() works it out: [HP, of]
+  function hpOf(k) {
+    var h = HEROES[k], q = (UI.setup.hp || {})[k], full = h.HP + (standing().length === 1 ? api.SOLO.hp : 0), most = full - wounds(k) * Math.floor(h.HP / 4);
+    return [q > 0 ? Math.min(most, Math.max(1, Math.floor(full / 4) * q)) : most, full];
+  }
+  function medal(k) {
+    var h = HEROES[k], q = quarters(k), w = wounds(k), hp = hpOf(k), pic = api.look(h.name, h.base || k), c = "", out = w >= 4;
+    for (var i = 0; i < 4; i++) c += (i ? ", " : "") + (!out && i < q ? "var(--hc)" : i >= 4 - w ? "#8c2c1c" : "#3a302c") + " " + i * 90 + "deg " + (i + 1) * 90 + "deg";
+    return '<span class="kpar-medal" style="--hc:' + (q > 2 ? "#6fbf73" : q > 1 ? "#d8b968" : "#e07a62") + ";--ring:" + c + '" role="img" aria-label="' + (out ? "Out of the run" : "HP: " + hp[0] + " of " + hp[1] + (w ? ", " + many(w, "Wound") : "")) + '"><span>' +
+      (pic ? '<img src="' + esc(pic) + '" alt="">' : GAME.crestOf ? ic(GAME.crestOf(h, k)) : "<b>" + esc(h.name.charAt(0)) + "</b>") + "</span><em>" + (out ? "Out" : hp[0] + "/" + hp[1]) + "</em></span>";
+  }
+  function stat(n, icon, v) { return '<span title="' + n + '">' + (ic(icon) || "<small>" + n + "</small> ") + '<b aria-label="' + n + " " + v + '">' + v + "</b></span>"; }
   function heroesHtml() {
-    var ks = keys(), some = yours().filter(function (k) { return toPick(k).length; });
-    return '<h4>Your heroes</h4><ul class="kpar-team">' + ks.map(function (k) {
-      var h = HEROES[k], out = wounds(k) >= 4, l = toPick(k), by = theirs(k); if (!h) return "";
-      return '<li class="' + (out ? "kpar-out" : "") + '"><div><b>' + esc(h.name) + '</b> <span class="kp-pill">Tier ' + ROMAN[h.T] + "</span>" + (wounds(k) ? ' <span class="kp-wound">' + (out ? "4 Wounds: out of the run" : many(wounds(k), "Wound")) + "</span>" : "") + "<br>" + barHtml(k) + (out || h.T > 4 ? "" : '<br><span class="kp-hint">Tier ' + ROMAN[h.T + 1] + " in " + Math.max(1, CLIMB[h.T] - earned(k)) + " XP</span>") + (run().arena.n || !run().arena.heroes[k].own || BAG.left(k) < 1 ? "" : '<br><span class="kp-hint">The ' + BAG.left(k) + " XP is unspent on the original's sheet.</span>") + "</div>" +
-        (out ? "" : by ? '<span class="kp-hint">' + esc(NET.name(by)) + " plays them" + (l.length ? "<br>" + esc(l.join(", ")) + " to spend" : "") + "</span>" : btn("spend", l.length ? "Spend " + esc(l.join(", ")) : "Look over", "kp-sm" + (l.length ? " kp-main" : ""), ' data-id="' + esc(k) + '" aria-label="' + esc(h.name) + ": " + (l.length ? "spend " + esc(l.join(", ")) : "look over") + '"')) + "</li>";
-    }).join("") + "</ul>" + (some.length ? "<p>" + btn("auto", "Spend it all for me", "kp-sm") + ' <span class="kp-hint">The computer buys more of what each hero already knows.</span></p>' : "");
+    var first = run().arena.n === 0;
+    return '<ul class="kpar-team" aria-label="Your heroes">' + keys().map(function (k) {
+      var h = HEROES[k], l = toPick(k), by = theirs(k); if (!h) return "";
+      var w = wounds(k), out = w >= 4, up = h.T > 4 ? 0 : CLIMB[h.T], from = h.T > 1 ? CLIMB[h.T - 1] : 0, got = earned(k);
+      return '<li class="kpar-flag' + (out ? " kpar-out" : "") + '" style="--d:' + (HUE[h.disc] || "#d4a84a") + '">' + medal(k) + '<div class="kpar-who"><b>' + esc(h.name) + '</b><span>Tier ' + ROMAN[h.T] + " " + esc(h.disc) + "</span>" + (w ? '<span class="kp-wound">' + many(w, "Wound") + "</span>" : "") + "</div>" +
+        '<div class="kpar-stats">' + stat("Defense", "archery-target", h.Def) + stat("Guard", "shield", h.guard) + stat("Armor", "visored-helm", h.armor) + "</div>" +
+        (out || !up ? "" : '<div class="kpar-xp"><i style="width:' + Math.max(0, Math.min(100, Math.round(100 * (got - from) / (up - from)))) + '%"></i></div><small class="kpar-next">Tier ' + ROMAN[h.T + 1] + " in " + Math.max(1, up - got) + " XP</small>") +
+        (first && run().arena.heroes[k].own && BAG.left(k) > 0 ? "<small>The " + BAG.left(k) + " XP is unspent on the original's sheet.</small>" : "") +
+        (out ? "" : by ? "<small>" + esc(NET.name(by)) + " plays them" + (l.length ? ". " + esc(l.join(", ")) + " to spend" : "") + "</small>" : btn("spend", l.length ? "Spend " + esc(l.join(", ")) : "Look over", l.length ? "kp-main" : "", ' data-id="' + esc(k) + '" aria-label="' + esc(h.name) + ": " + (l.length ? "spend " + esc(l.join(", ")) : "look over") + '"')) + "</li>";
+    }).join("") + "</ul>";
   }
   function lastWords(l) {
     return (l.ring ? "One drop of blood." : l.boss ? "The boss is down." : "Battle won.") + " " + (l.xp ? "+" + l.xp + " XP each. " : "") + (l.boss ? "A long rest: full HP, and one Wound cleared from each hero." : "A short rest: HP climbs to the next quarter.") + (l.climbed ? (l.all ? " Everyone climbs to Tier " + ROMAN[l.climbed] : " Heroes with enough XP climb a Tier") + "." : "") + (l.got ? " Your prize: " + l.got : "");
   }
   function kindOf(e) { var f = FOES[e[0]]; return (e[1] > 1 ? e[1] + " × " : "") + f.name + (f.kind === "standard" ? "" : " (" + f.kind + ")"); }
   function prizeText(p) { return ITEMS.indexOf(p) >= 0 ? PRIZES[p] + " (one use)" + (standing().length > 1 ? " for each hero" : "") : PRIZES[p] || ""; }
-  // the two gates. how: "gate" to pick one, "vote" to vote, "" to look; me: whose vote is whose; open: the vote isn't over
-  function gatesHtml(gs, on, votes, tally, how, me, open) {
-    var words = tally ? tally.coin ? "The vote is tied, " + tally.c.join(" to ") + ". A coin is flipped, and it picks the " + (on ? "right" : "left") + " gate." : "The vote is " + Math.max(tally.c[0], tally.c[1]) + " to " + Math.min(tally.c[0], tally.c[1]) + " for the " + (on ? "right" : "left") + " gate." : open ? "Everyone votes. A tie is settled by a coin." : "";
-    return "<h4>" + (gs.length > 1 ? open ? "Vote for a gate" : "Choose your gate" : "Next through the gate") + "</h4>" + (words ? '<p class="kp-hint" role="status">' + words + "</p>" : "") + '<div class="kpar-gates">' + gs.map(function (g, i) {
-      var by = Object.keys(votes || {}).filter(function (p) { return votes[p] === i; }).map(function (p) { return p === me ? "You" : NET.name(p); }), sel = open ? !!me && (votes || {})[me] === i : on === i;
-      var body = (gs.length > 1 ? "<b>" + (i ? "Right gate" : "Left gate") + "</b>" + (g.hard ? ' <span class="kp-pill kpar-hard">Harder</span>' : "") + (sel ? ' <span class="kp-pill kp-good">' + (open ? "Your vote" : "Chosen") + "</span>" : "") : "") +
-        '<span class="kpar-foes">' + esc(g.names) + "</span>" + (g.text ? '<span class="kpar-prize">🏆 ' + esc(g.text) + "</span>" : "") + (by.length ? '<span class="kp-hint">Votes: ' + esc(by.join(", ")) + "</span>" : "");
-      return gs.length > 1 && how ? '<button type="button" class="kpar-gate' + (sel ? " kpar-on" : "") + '" data-arena="' + how + '" data-id="' + i + '" aria-pressed="' + sel + '"' + (busy ? " disabled" : "") + ">" + body + "</button>" : '<div class="kpar-gate' + (gs.length > 1 && sel ? " kpar-on" : "") + '">' + body + "</div>";
+  function sort(f, n) { var one = { mob: "mob", elite: "elite", Legend: "Legend" }[f.kind] || "foe"; return (n > 1 ? many(n, one) : (one === "elite" ? "An " : "A ") + one) + (one === "mob" && f.bodies ? " of " + f.bodies : ""); }
+  function foeHtml(e) {
+    var f = FOES[e[0]]; if (!f) return "";
+    var pic = api.look(f.name, e[0]), sol = /^ring-solomon/.test(e[0]);
+    return '<span class="kpar-foe">' + (sol ? "" : '<span class="kpar-pic">' + (pic ? '<img src="' + esc(pic) + '" alt="">' : GAME.crestOf ? ic(GAME.crestFoe(f)) : "") + "</span>") + "<b>" + esc(f.name) + "</b><small>" + sort(f, e[1]) + "</small></span>";
+  }
+  // the gates. how: "gate" to pick one, "vote" to vote, "" to look; me: whose vote is whose; open: the vote isn't over;
+  // floor: its number, behind the arches; boss: the round's last battle; up: the one just picked, whose bars go up
+  function gatesHtml(gs, on, votes, tally, how, me, open, o) {
+    o = o || {};
+    var f = FLOORS[o.floor], two = gs.length > 1, words = tally ? tally.coin ? "The vote is tied, " + tally.c.join(" to ") + ". A coin is flipped, and it picks the " + (on ? "right" : "left") + " gate." : "The vote is " + Math.max(tally.c[0], tally.c[1]) + " to " + Math.min(tally.c[0], tally.c[1]) + " for the " + (on ? "right" : "left") + " gate." : open ? "Everyone votes. A tie is settled by a coin." : "";
+    return '<div class="kpar-gatesh"><h4>' + (two ? open ? "Vote for a gate" : tally ? "The vote is in" : "Choose your gate" : "Next through the gate") + "</h4>" + (f ? '<span class="kp-hint">' + (two ? "Both open onto " : "Onto ") + esc(f[0].replace(/^The/, "the")) + "</span>" : "") + (words ? '<span class="kpar-words" role="status">' + words + "</span>" : "") + "</div>" +
+      '<div class="kpar-gates' + (two ? "" : " kpar-one") + '"' + (f ? ' style="--floor:url(' + art("arena/floor-" + o.floor + ".webp") + ')"' : "") + ">" + gs.map(function (g, i) {
+      var by = Object.keys(votes || {}).filter(function (p) { return votes[p] === i; }).map(function (p) { return p === me ? "You" : NET.name(p); }), sel = !two || (open ? !!me && (votes || {})[me] === i : on === i);
+      var sol = g.foes && /^ring-solomon/.test((g.foes[0] || [])[0]), cls = "kpar-gate" + (sel ? " kpar-on" : "") + (sel && o.up ? " kpar-up" : "") + (sol ? " kpar-ring" : "");
+      var body = '<span class="kpar-bars" aria-hidden="true"></span>' + (g.foes ? '<span class="kpar-foes' + (g.foes.length > 3 ? " kpar-many" : "") + '">' + g.foes.map(foeHtml).join("") + "</span>" : '<span class="kpar-foes">' + esc(g.names) + "</span>") +
+        '<span class="kpar-sill"><span class="kpar-name"><b>' + (two ? i ? "Right gate" : "Left gate" : sol ? "The Ring of Power" : o.boss ? "The boss" : "The gate") + "</b>" + (g.hard ? ' <span class="kpar-tag kpar-hard">Harder</span>' : "") + (two && sel ? ' <span class="kpar-tag kpar-chosen">' + (open ? "Your vote" : "Chosen") + "</span>" : "") + "</span>" +
+        (g.text || o.boss ? '<span class="kpar-prize">🏆 ' + esc(g.text || "A trophy: pick one of three relics") + "</span>" : "") + (by.length ? '<span class="kpar-votes">Votes: ' + esc(by.join(", ")) + "</span>" : "") + "</span>";
+      return two && how ? '<button type="button" class="' + cls + '" data-arena="' + how + '" data-id="' + i + '" aria-pressed="' + sel + '"' + (busy ? " disabled" : "") + ">" + body + "</button>" : '<div class="' + cls + '"' + (sol ? ' style="--floor:url(' + art("characters/solomon-david.jpg") + ')"' : "") + ">" + body + "</div>";
     }).join("") + "</div>";
   }
-  function gateList(a) { return a.gates.map(function (g) { return { names: g.foes.map(kindOf).join(", "), hard: g.hard, text: prizeText(g.prize) }; }); }
+  function gateList(a) { return a.gates.map(function (g) { return { foes: g.foes, names: g.foes.map(kindOf).join(", "), hard: g.hard, text: prizeText(g.prize) }; }); }
   // one of three relics, for whoever can use it
   function trophyHtml(a) {
     var ks = standing(); if (!a.trophy.length || NET.guest) return "";
-    return '<h4>Pick one trophy</h4><p class="kp-hint">It stays with you until the run ends. You can awaken more of its powers with XP, in the bag.</p><div class="kpar-gates">' + a.trophy.map(function (n) {
+    return '<div class="kpar-gatesh"><h4>Pick one trophy</h4><span class="kp-hint">It stays with you until the run ends. You can awaken more of its powers with XP, in the bag.</span></div><div class="kpar-relics">' + a.trophy.map(function (n) {
       var t = BAG.trophy(n), who = ks.filter(function (k) { return BAG.suits(k, n); });
-      return '<div class="kpar-gate"><b>' + esc(t.name) + '</b><span class="kp-hint">' + esc(t.item.charAt(0).toUpperCase() + t.item.slice(1)) + ". " + esc(t.material) + '.</span><span class="kpar-prize">' + esc(t.wakes) + ": " + esc(t.text) + "</span>" +
+      return '<div class="kpar-relic">' + ic("laurel-crown") + "<b>" + esc(t.name) + '</b><span class="kp-hint">' + esc(t.item.charAt(0).toUpperCase() + t.item.slice(1)) + ". " + esc(t.material) + '.</span><span class="kpar-prize">' + esc(t.wakes) + ": " + esc(t.text) + "</span>" +
         who.map(function (k) { return btn("trophy", ks.length > 1 ? "For " + esc(HEROES[k].name) : "Take it", "kp-sm kp-main", ' data-id="' + esc(k) + '" data-n="' + esc(n) + '" aria-label="' + esc(n + " for " + HEROES[k].name) + '"'); }).join(" ") + "</div>";
     }).join("") + "</div><p>" + btn("notrophy", "Leave them all", "kp-sm") + "</p>";
   }
-  var sure = false, took = "";
+  var sure = false, took = "", lifted = false; // lifted: a gate has just been picked, so its bars go up
   function setupHtml() {
     var r = run(), a = r.arena, s = camp.scene();
     if (gone) return '<h3>2. The arena</h3><div class="kpc kpar"><h2 class="kpc-title">This run has ended</h2><p>It was ended in another window, or a new one was started there. This window can\'t go on with it.</p><div class="kp-row kpc-nav">' + btn("leave", "Leave the arena") + "</div></div>";
     if (a.over) return '<h3>2. The arena</h3><div class="kpc kpar"><h2 class="kpc-title">' + (a.won ? "You won the Ring of Power" : "The run is over") + '</h2><p>' + (a.won ? "Somebody drew a drop of Solomon David\'s blood, and the wish is yours. <b>" + many(a.n, "battle") + "</b> won before and after it." : a.n === FINAL ? "The party won <b>" + many(a.n, "battle") + "</b> and fell to Solomon David in the Ring of Power." : a.n ? "The party won <b>" + many(a.n, "battle") + "</b> and fell in round " + roundOf(a.n) + "." : "The party fell in its first battle.") + "</p>" + status() + keepHtml() + undoHtml() + (dropping ? '<p class="kpf-warn" role="alert">⚠ What ' + esc(unsaved().map(nameOf).join(" and ")) + " gained isn't saved to the original. Press again to leave it behind.</p>" : "") + bestHtml(10) + '<div class="kp-row kpc-nav">' + btn("leave", "Leave the arena") + "</div></div>";
-    var p = party(), fb = s && a.wave === a.n && s.fb;
-    return '<h3>2. The arena</h3><div class="kpc kpar"><h2 class="kpc-title">' + esc(at(a)) + "</h2>" + (ringNow(a) ? '<p>Solomon David steps down onto the sand. He holds back to a Tier above yours, as he does with every challenger. <b>Draw one drop of his blood and you win:</b> the bout ends the moment he\'s bloodied, at half his HP.</p>' : track(a)) +
-      (a.won && a.last && a.last.ring ? '<div class="kpc-fight kpar-wish"><div><b>You\'ve won.</b><p>You drew one drop of Solomon David\'s blood, and your heart\'s desire is yours. Stop here with the win, or fight on for as long as you last. The win counts either way.</p>' + btn("finish", "Stop here, victorious", "kp-main") + "</div></div>" : "") +
-      (a.last ? '<p class="kpar-last" role="status">' + esc(lastWords(a.last)) + "</p>" : "") + (took ? '<p class="kpar-last" role="status">' + esc(took) + "</p>" : "") + status() + trophyHtml(a) + heroesHtml() + keepHtml() + undoHtml() + friendsHtml() +
-      (fb ? '<div class="kpc-fight">' + MAPS.thumb(MAPS.clean(fb.own.map)) + "<div><b>" + esc(fb.own.name) + '</b><p class="kp-hint">' + (a.gates.length > 1 ? "Both gates open onto this floor." : "") + "</p></div></div>" +
-        gatesHtml(a.gates.length ? gateList(a) : [{ names: FIGHTS.names(fb.foes) }], a.gate, a.votes, a.vote, mine() || a.vote ? "" : voting() ? "vote" : "gate", NET.HOST, voting()) + (voting() ? "<p>" + btn("count", "Count the votes now", "kp-sm") + "</p>" : "") : busy ? "" : "<p>" + btn("retry", "Go on", "kp-main") + "</p>") +
-      (p.n < keys().length ? '<p class="kp-hint">Fewer foes come for a smaller party' + (p.n === 1 ? ", and a hero alone fights as a Lone Hero" : "") + ".</p>" : "") +
-      '<div class="kp-row kpc-nav">' + btn("leave", "Leave for now") + btn("quit", sure ? "End this run for good?" : "End the run", sure ? "kpf-sure" : "") + "</div></div>";
+    var p = party(), fb = s && a.wave === a.n && s.fb, some = yours().some(function (k) { return toPick(k).length; }), trophies = trophyHtml(a), up = lifted; lifted = false;
+    var more = keepHtml() + undoHtml() + friendsHtml() + (p.n < keys().length ? '<p class="kp-hint">Fewer foes come for a smaller party' + (p.n === 1 ? ", and a hero alone fights as a Lone Hero" : "") + ".</p>" : "");
+    return '<h3>2. The arena</h3><div class="kpc kpar kpar-run"><div class="kpar-in"><header class="kpar-head"><div class="kpar-at"><h2 class="kpc-title">' + esc(at(a)) + "</h2>" +
+      (a.last ? '<p class="kpar-last" role="status">' + esc(lastWords(a.last)) + "</p>" : "") + (took ? '<p class="kpar-last" role="status">' + esc(took) + "</p>" : "") + "</div>" + track(a) +
+      '<div class="kpar-do">' + (some ? btn("auto", "Spend it all for me", "kp-sm", ' title="The computer buys more of what each hero already knows."') : "") + btn("leave", "Leave for now", "kp-sm") + btn("quit", sure ? "End this run for good?" : "End the run", "kp-sm" + (sure ? " kpf-sure" : "")) + "</div></header>" + status() +
+      (a.won && a.last && a.last.ring ? '<div class="kpar-wish"><div><b>You\'ve won.</b><p>You drew one drop of Solomon David\'s blood, and your heart\'s desire is yours. Stop here with the win, or fight on for as long as you last. The win counts either way.</p></div>' + btn("finish", "Stop here, victorious", "kp-main") + "</div>" : "") +
+      '<div class="kpar-main' + (keys().length < 2 ? " kpar-lone" : "") + '">' + heroesHtml() + '<div class="kpar-side">' +
+      (ringNow(a) && !trophies ? '<p class="kpar-ringp">Solomon David steps down onto the sand. He holds back to a Tier above yours, as he does with every challenger. <b>Draw one drop of his blood and you win:</b> the bout ends the moment he\'s bloodied, at half his HP.</p>' : "") +
+      (trophies || (fb ? gatesHtml(a.gates.length ? gateList(a) : [{ names: FIGHTS.names(fb.foes) }], a.gate, a.votes, a.vote, mine() || a.vote ? "" : voting() ? "vote" : "gate", NET.HOST, voting(), { floor: a.floor, boss: step(a.n) === ROUND && !ringNow(a), up: up }) + (voting() ? "<p>" + btn("count", "Count the votes now", "kp-sm") + "</p>" : "") : busy ? "" : "<p>" + btn("retry", "Go on", "kp-main") + "</p>")) +
+      "</div></div>" + (more ? '<div class="kpar-more">' + more + "</div>" : "") + "</div></div>";
   }
   function mine() { var f = api.saved(); return !!(f && f.camp && f.camp.id === ID); }
   function goHtml() {
@@ -661,7 +704,7 @@ window.KSBDArena = function (api, camp) {
     var r = run(), a = r.arena, hs = {}, fs = {};
     if (!a.over) { keys().forEach(function (k) { hs[k] = { out: wounds(k) >= 4, pick: toPick(k) }; }); friends().forEach(function (p) { fs[p] = does(p); }); }
     var on = !a.over && a.wave === a.n && !climbing();
-    return { arena: { heroes: hs, friends: fs, music: tune(null), gates: on ? gateList(a) : [], gate: a.gate, votes: a.votes, vote: a.vote, voting: on && voting() }, ways: [], check: null, map: null, room: "", said: "", bag: [], find: "", name: r.name, at: a.over ? "The run is over" : at(a), title: a.over ? a.won ? "You won the Ring of Power" : "The run is over" : at(a), text: a.over ? many(a.n, "battle") + " won." : a.last ? lastWords(a.last) + (a.trophy.length ? " The host is picking a trophy: " + a.trophy.join(", ") + "." : "") : "Fight your way to Solomon David.", fight: !a.over && a.wave === a.n, tier: false };
+    return { arena: { heroes: hs, friends: fs, music: tune(null), gates: on ? gateList(a) : [], gate: a.gate, floor: a.floor, boss: step(a.n) === ROUND && !ringNow(a), votes: a.votes, vote: a.vote, voting: on && voting() }, ways: [], check: null, map: null, room: "", said: "", bag: [], find: "", name: r.name, at: a.over ? "The run is over" : at(a), title: a.over ? a.won ? "You won the Ring of Power" : "The run is over" : at(a), text: a.over ? many(a.n, "battle") + " won." : a.last ? lastWords(a.last) + (a.trophy.length ? " The host is picking a trophy: " + a.trophy.join(", ") + "." : "") : "Fight your way to Solomon David.", fight: !a.over && a.wave === a.n, tier: false };
   }
   // for the title screen: how the run stands, or the best there's been
   function note() {
@@ -696,7 +739,7 @@ window.KSBDArena = function (api, camp) {
     else if (what === "ready" || what === "unready") NET.arena({ op: "ready", on: what === "ready" });
     else if (NET.guest) return;
     else if (what === "start") start();
-    else if (what === "gate") { pick(+b.dataset.id); api.render(); again("gate", b.dataset.id); }
+    else if (what === "gate") { lifted = run().arena.gate !== +b.dataset.id; pick(+b.dataset.id); api.render(); again("gate", b.dataset.id); }
     else if (what === "vote") { vote(NET.HOST, +b.dataset.id); api.render(); again("vote", b.dataset.id); }
     else if (what === "count") { count(); api.saveSetup(); api.render(); }
     else if (what === "trophy") { trophy(b.dataset.id, b.dataset.n); api.render(); }
