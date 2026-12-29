@@ -76,7 +76,7 @@ A Creed is the philosophy your character lives by, drawn from the setting's fait
 Debt is power borrowed against the future. Creditors include devils, the Bank, a patron, a guild or a crime boss.
 
 - **Borrow** (any time, even mid-fight): take **1 Debt** to refill your Flame to 10, gain 3 Halo, or buy one tree node or Word of the Art now (even without the XP). Note who you owe.
-- **Collecting**: once a session, the GM can call in one Debt from a creditor. You pay with a service, a treasure, a Conviction betrayed, or a Scar. Paying clears it.
+- **Collecting**: once a session, the GM can call in one Debt from a creditor. You pay with a service, a treasure, a Conviction betrayed, or a [Scar](combat.md#scars) (any but another debt). Paying clears it.
 - **Too much**: at Debt equal to 3 + your Tier, every roll takes a curse until you pay some off.
 - **The Devil's Kiss**: Debt owed for the Black Flame can't be paid with service. Each unpaid point at the end of a story becomes a growth, a part of your body turned devil: +1 damage, but you count as a devil for anything that hurts devils. Three growths and the devil owns you. [Devil liquor](equipment.md#marks-of-the-devils-kiss) can leave growths too, but those give no extra damage.
 - **Contracts as weapons**: if you know the terms of a foe's contract or binding, you can force a breach as a gambit (3 Flame): the foe is Exposed, and a bound devil is unbound.
@@ -111,7 +111,7 @@ An **adventure** is a run of trouble with one goal, from setting out to being sa
 - **Long rests are limited.** The GM says how many an adventure has when it starts: about one for every three fights, and none for a short or rushed one. Any other night is only sleep, and restores nothing.
 - **Choosing when**: the party decides when to use a long rest, if there's somewhere safe. Resting early wastes HP you hadn't lost and puts out Halo you'd built.
 - **Medicine**: [pale liquor](equipment.md#devil-liquor) clears a Wound once an adventure, at a price, and one very [rare pill](equipment.md#rare-medicine) clears them all. Marks from devil liquor fade in downtime.
-- **Scars**: clear one at each Tier climb, or by a story of its own.
+- **[Scars](combat.md#scars)**: clear one of your choice at each Tier climb, or each by a story of its own.
 
 ??? note "Design note"
 

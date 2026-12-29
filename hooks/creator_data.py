@@ -854,6 +854,13 @@ def parse_beyond(docs):
     return actions, creeds, merits
 
 
+def parse_scars(docs):
+    body = dict(sections(read(docs, "combat.md"), 3)).get("Scars", "")
+    rows = table(body)
+    _need(rows and rows[0] == ["Scar", "What it costs you", "How it clears"] and len(rows) == 10, "combat.md", "the table of Scars")
+    return [{"name": plain(n), "cost": plain(c), "clear": plain(w)} for n, c, w in rows[1:]]
+
+
 def parse_attributes(docs):
     body = dict(sections(read(docs, "characters.md"), 2)).get("Attributes", "")
     rows = table(body)
@@ -905,6 +912,7 @@ def build(docs):
         "equipment": parse_equipment(docs),
         "relics": parse_relics(docs),
         "attributes": parse_attributes(docs),
+        "scars": parse_scars(docs),
         "actions": actions,
         "creeds": creeds,
         "merits": merits,

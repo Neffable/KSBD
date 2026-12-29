@@ -93,7 +93,7 @@ Roll a d6 for each dot in the action and each dot in the Attribute that fits, an
 | **Path** | Your role in a fight: Iron, Edge, Breath or Art ([Characters](characters.md#the-seven-layers)) |
 | **Relic** | A weapon or object with powers of its own that grow with you ([Relics](relics.md)) |
 | **Scale** | The boon you get for each Tier you are above your target, or the curse for each Tier below, up to three ([Power scale](power-scale.md#how-tiers-interact-in-a-fight)) |
-| **Scar** | A lasting cost you can take, once a session, so you aren't defeated ([Defeat and injury](combat.md#defeat-and-injury)) |
+| **Scar** | A lasting cost you can take, once a session, so you aren't defeated. It weighs on every fight until it clears ([Scars](combat.md#scars)) |
 | **Signature** | Your Discipline's greatest move. It needs Halo 6 |
 | **Status** | A condition such as Prone or Dazed ([Statuses](combat.md#statuses)) |
 | **Tier** | How powerful you are, from I to V ([Power scale](power-scale.md)) |

@@ -53,7 +53,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   await give('cutter', 'Pale liquor', 'Pale liquor', 'Tiger and Wolf Killing Medicine'); await setup({ wounds: { cutter: 3 }, halo: { cutter: 4 }, scars: {} });
   const w = () => p.evaluate(() => [KSBDPlay.ui.setup.wounds.cutter || 0, KSBDPlay.ui.setup.halo.cutter || 0, KSBDPlay.ui.setup.scars.cutter || '']);
   A.match(await op({ op: 'take', k: 'cutter', id: 'i0' }), /Wound closes/); A.deepEqual(await w(), [2, 4, '']); A.match(await op({ op: 'take', k: 'cutter', id: 'i1' }), /once an adventure/); A.equal((await pack('cutter')).items.length, 2);
-  A.match(await op({ op: 'take', k: 'cutter', id: 'i2' }), /five days/); A.deepEqual(await w(), [0, 0, 'a heart that nearly burst']);
+  A.match(await op({ op: 'take', k: 'cutter', id: 'i2' }), /five days/); A.deepEqual(await w(), [0, 0, 'a shaken nerve']);
   await p.evaluate(() => KSBDPlay._t.restUp(false)); A((await pack('cutter')).paled); await p.evaluate(() => KSBDPlay._t.restUp(true)); k = await pack('cutter'); A.deepEqual([k.marks, k.paled, k.pilled], [0, false, false]);
 
   // ---- a computer's hero drinks in front of an elite, and stops short of a growth

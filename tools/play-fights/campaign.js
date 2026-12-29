@@ -79,12 +79,12 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   // a long rest clears one Wound each, but doesn't bring back a hero with four
   await p.evaluate(() => { const s = KSBDPlay.ui.setup; s.wounds = { cutter: 1, angel: 2, monk: 4 }; s.halo = { cutter: 5 }; });
   await camp('next'); A.deepEqual([(await S()).wounds, (await S()).halo], [{ angel: 1, monk: 4 }, {}]); await p.evaluate(() => { KSBDPlay.ui.setup.wounds = {}; });
-  await p.evaluate(() => { KSBDPlay.ui.setup.scars = { cutter: 'a lost name' }; KSBDPlay.ui.setup.debt = { cutter: 2 }; }); await shot('chapter');
-  await camp('next'); A.deepEqual((await S()).scars, {});
+  await p.evaluate(() => { KSBDPlay.ui.setup.scars = { cutter: 'a lost name' }; KSBDPlay.ui.setup.scarred = { cutter: [{ id: 'name' }], monk: [{ id: 'leg' }, { id: 'eye' }] }; KSBDPlay.ui.setup.debt = { cutter: 2 }; }); await shot('chapter');
+  await camp('next'); A.deepEqual((await S()).scars, {}); const marks = () => p.evaluate(() => { const o = {}, s = KSBDPlay.ui.setup.scarred; Object.keys(s).forEach(k => { o[k.replace(/\d$/, '')] = s[k].map(e => e.id).join(); }); return o; }); A.deepEqual(await marks(), { cutter: 'name', monk: 'leg,eye' }, 'a chapter keeps what they carry');
   // edited while under way: a scene goes in before the place it's at
   await tap('[data-game=camps]'); A.deepEqual(await S(), own); await shot('list'); await camp('edit', c.id); await camp('open', c.scenes[0].id); await camp('add', 'story'); await body({ title: 'Added later' });
   await camp('play', c.id); await shot('climb'); A.match(await text(), /climbs a Tier[\s\S]*goes to Tier II/); A.equal((await S()).camp.i, 6);
-  await camp('next'); let s = await S(); A.deepEqual([Object.keys(s.party).filter(k => s.party[k] === 'me').sort(), s.debt, s.camp.xp], [['angel2', 'cutter2'], { cutter2: 2 }, 6]);
+  await camp('next'); A.deepEqual(await marks(), { monk: 'leg,eye' }, 'one Scar clears at a climb, and two wait to be picked from'); let s = await S(); A.deepEqual([Object.keys(s.party).filter(k => s.party[k] === 'me').sort(), s.debt, s.camp.xp], [['angel2', 'cutter2'], { cutter2: 2 }, 6]);
   await shot('end'); A.match(await text(), /The end[\s\S]*1 fight won, 1 lost[\s\S]*6 XP/i);
   await camp('back'); await camp('next'); A.equal((await S()).camp.xp, 6); A.equal((await S()).party.cutter2, 'me'); // once only
   await camp('finish'); A.deepEqual(await S(), own); A.equal(await p.evaluate(() => localStorage['ksbd-play-runs-v1']), '{}');

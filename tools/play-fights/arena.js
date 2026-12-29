@@ -74,7 +74,8 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   A(after[1] >= before[1]);
   A.match(await text(p), /Face the boss/); await shot('boss', p);
   await same();
-  await go(p, 'win', { hp: 0.2 }); await next(p); await shot('round2', p); s = await S(p); A.notEqual(await floor(), one, 'a new floor after the boss');
+  await p.evaluate(k => { KSBDPlay.ui.setup.scarred = { [k]: [{ id: 'debt' }, { id: 'leg' }] }; KSBDPlay.ui.setup.debt = { [k]: 1 }; }, K1);
+  await go(p, 'win', { hp: 0.2 }); await next(p); await shot('round2', p); s = await S(p); A.deepEqual(await p.evaluate(k => [KSBDPlay.ui.setup.scarred, KSBDPlay.ui.setup.debt[k]], K1), [{}, 0], 'Scars clear after the boss'); A.notEqual(await floor(), one, 'a new floor after the boss');
   A.deepEqual([s.camp.arena.n, s.hp, s.wounds], [5, {}, {}], 'a long rest'); A.equal((await abil(p))[0], 2, 'Tier II'); A.match(await text(p), /5 XP each[\s\S]*long rest/i); A.match(await text(p), /Everyone climbs to Tier II\.[\s\S]*Tier III in \d+ XP/);
   // harder than round one
   A(await p.evaluate(() => { const x = KSBDPlay.campaigns.arena, q = { n: 4, T: 2 }; return [0, 1, 2, 3, 4].every(i => [1, 2, 3, 4, 5, 6, 7].every(r => x.budget(r * 5 + i, q) > x.budget(r * 5 - 5 + i, q))); }), 'each round is harder');

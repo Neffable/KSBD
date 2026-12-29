@@ -546,7 +546,7 @@ window.KSBDArena = function (api, camp) {
     if (ring) { a.won = true; a.wave = -1; } else a.n++;
     keys().forEach(function (k) { delete a.heroes[k].build.adv; }); // what was bought before this battle is locked now
     if (last.boss) {
-      api.restUp(false); UI.setup.hp = {}; UI.setup.scars = {}; UI.setup.seen = {};
+      api.restUp(false); UI.setup.hp = {}; UI.setup.scars = {}; keys().forEach(api.clearScars); UI.setup.seen = {};
       Object.keys(UI.setup.packs || {}).forEach(function (k) { if (isObj(UI.setup.packs[k])) { UI.setup.packs[k].gone = []; UI.setup.packs[k].paled = false; } });
     } else shortRest();
     if (ITEMS.indexOf(p) >= 0) { standing().forEach(function (k) { BAG.prize(k, PRIZES[p]); }); last.got = PRIZES[p] + (standing().length > 1 ? " for each hero" : "") + ", in the bag."; }
@@ -626,6 +626,7 @@ window.KSBDArena = function (api, camp) {
       return '<li class="kpar-flag' + (out ? " kpar-out" : "") + '" style="--d:' + (HUE[h.disc] || "#d4a84a") + '">' + medal(k) + '<div class="kpar-who"><b>' + esc(h.name) + '</b><span>Tier ' + ROMAN[h.T] + " " + esc(h.disc) + "</span>" + (w ? '<span class="kp-wound">' + many(w, "Wound") + "</span>" : "") + "</div>" +
         '<div class="kpar-stats">' + stat("Defense", "archery-target", h.Def) + stat("Guard", "shield", h.guard) + stat("Armor", "visored-helm", h.armor) + "</div>" +
         (out || !up ? "" : '<div class="kpar-xp"><i style="width:' + Math.max(0, Math.min(100, Math.round(100 * (got - from) / (up - from)))) + '%"></i></div><small class="kpar-next">Tier ' + ROMAN[h.T + 1] + " in " + Math.max(1, up - got) + " XP</small>") +
+        (out ? "" : api.scarsHtml(k, true)) +
         (first && run().arena.heroes[k].own && BAG.left(k) > 0 ? "<small>The " + BAG.left(k) + " XP is unspent on the original's sheet.</small>" : "") +
         (out ? "" : by ? "<small>" + esc(NET.name(by)) + " plays them" + (l.length ? ". " + esc(l.join(", ")) + " to spend" : "") + "</small>" : btn("spend", l.length ? "Spend " + esc(l.join(", ")) : "Look over", l.length ? "kp-main" : "", ' data-id="' + esc(k) + '" aria-label="' + esc(h.name) + ": " + (l.length ? "spend " + esc(l.join(", ")) : "look over") + '"')) + "</li>";
     }).join("") + "</ul>";
