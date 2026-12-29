@@ -3426,7 +3426,7 @@ def fight_b(pcs, foes, cfg, maxr=15):
                     for p in pcs:
                         if p.m.get('stolen') and p.alive():
                             stolen(p, foes)
-                    if foes[i].alive() and any(p.alive() for p in pcs):
+                    if not DECLARE[0] or foes[i].alive() and any(p.alive() for p in pcs):  # the older tables let a foe finish its turns even if it died between them
                         turn(foes[i], foes, pcs, cfg, True)
                     heart(foes[i])
         for f in foes[len(pcs):]:
