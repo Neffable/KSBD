@@ -105,7 +105,7 @@ window.KSBDGame = (function () {
       '<div class="kg-tbody"><h1><span>Kill</span> <span>Six Billion</span> <span>Demons</span></h1><p class="kg-sub">Fights for the fan-made tabletop game</p>' +
       '<nav class="kg-items" aria-label="' + (S.learn ? "Tutorials" : "Main menu") + '">' + (S.learn ? lessons() :
         (enc ? item('data-cmd="resume"', "resume", "Continue", A.esc(enc.name) + ", round " + sv.round, true) : "") +
-        (root.dataset.creator ? item('data-game="learn"', "learn", "Tutorial", first ? "Make a character or learn to fight" : "", first)
+        (root.dataset.creator ? item('data-game="learn"', "learn", "Tutorial", first ? "Make a hero, learn to fight" : "", first)
           : item('data-coach="start"', "learn", "Tutorial", first ? "One hero, one foe, three rounds" : "", first)) +
         item('data-game="new"', "play", enc ? "New fight" : "Fight", enc ? "" : "Pick a party and a fight", !enc && !first) +
         item('data-arena="open"', "win", "Arena", A.esc(A.CAMP.arena.note())) +
@@ -113,7 +113,7 @@ window.KSBDGame = (function () {
         (root.dataset.creator ? link(root.dataset.creator, "hero", "Character builder", "Make a hero or level one up") : "") +
         item('data-mapset="build"', "map", "Map builder") +
         item('data-mon="open"', "foe", "Enemy builder") +
-        (root.dataset.backup ? link(root.dataset.backup, "save", "Back up", "Save or load your characters, maps, fights and campaigns") : "")) +
+        (root.dataset.backup ? link(root.dataset.backup, "save", "Back up", "Save or load everything") : "")) +
         '<div class="kg-minor"><button type="button" class="kg-round" data-game="sound" aria-label="Sound ' + (A.soundOn() ? "on" : "off") + '" title="Sound">' + icon(A.soundOn() ? "speaker" : "speaker-off") + "</button>" +
         (A.musicRow() ? '<button type="button" class="kg-round" data-game="music" aria-label="Music" title="Music" aria-expanded="' + !!S.music + '">' + ui("music") + "</button>" : "") +
         (CAN_FULL && !standalone() ? '<button type="button" class="kg-round" data-game="full" aria-label="Full screen" title="Full screen">' + ui("full") + "</button>" : "") +
