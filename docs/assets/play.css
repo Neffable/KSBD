@@ -767,6 +767,29 @@
 .kp-sc .kp-scab { margin-top: 0.4rem; padding-top: 0.35rem; border-top: 1px solid rgba(255,255,255,0.1); font-size: 0.7rem; }
 .kp-sc .kp-scab p { margin: 0.2rem 0 0; }
 .kp-sc .kp-scab span[title] { text-decoration: underline dotted; cursor: help; }
+/* a foe's card: --px and --py are the padding its banner runs over */
+.kp-pop { --px: 0.75rem; --py: 0.6rem; } #ksbd-play .kpa-foe .kp-sc { --px: 0.6rem; --py: 0.5rem; overflow: hidden; }
+.kp-sc .kp-fb { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 5.2rem; box-sizing: border-box; margin: calc(-1 * var(--py)) calc(-1 * var(--px)) 0; padding: 0.55rem 7rem 0.55rem var(--px); background: radial-gradient(circle at 78% 45%, #8c3524, #4a1a13 55%, #23110f); }
+.kp-sc .kp-fb > b { font: 700 1.08rem/1.15 Cinzel, Georgia, serif; color: #fff0d0; overflow-wrap: anywhere; }
+.kp-sc .kp-fb > small { color: #e2c8b4; font-size: 0.7rem; }
+.kp-sc .kp-fbpic { position: absolute; right: 1rem; top: 50%; width: 4.4rem; height: 4.4rem; transform: translateY(-50%); object-fit: contain; color: #f0d9b8; display: grid; place-items: center; font: 700 2.6rem Cinzel, Georgia, serif; }
+.kp-pop:not(.kp-hovered) .kp-fbpic { right: 1.9rem; }
+.kp-popf .kp-popx { position: absolute; z-index: 1; float: none; top: 0.3rem; right: 0.35rem; margin: 0; color: #f0d9b8; }
+.kp-sc .kp-fhp { display: flex; gap: 3px; height: 0.3rem; margin: 0 calc(-1 * var(--px)); background: #120d0d; }
+.kp-sc .kp-fhp > span, .kp-sc .kp-fhp > i { background: var(--hpc); } .kp-sc .kp-fhp > span { flex: 1; } .kp-sc .kp-fhp > .kp-off { background: rgba(255,255,255,0.12); }
+.kp-sc .kp-fbig { display: flex; margin: 0.55rem 0 0.1rem; text-align: center; }
+.kp-sc .kp-fbig > div { flex: 1 1 0; min-width: 0; border-left: 1px solid rgba(217,169,78,0.2); } .kp-sc .kp-fbig > div:first-child { border: 0; }
+.kp-sc .kp-fbig b { display: flex; align-items: center; justify-content: center; gap: 0.3rem; font: 700 1.5rem/1.1 Cinzel, Georgia, serif; color: #fff3dc; }
+.kp-sc .kp-fbig s { font-size: 0.95rem; color: #a99f90; text-decoration: none; } .kp-sc .kp-fbig .kg-i { font-size: 1.15rem; }
+.kp-sc .kp-fbig small, .kp-sc .kp-fst small { display: block; font-size: 0.66rem; color: #b9ad9b; }
+.kp-sc .kp-fbig i, .kp-sc .kp-fst i { display: block; font-size: 0.58rem; color: #c9a86a; font-style: normal; }
+.kp-sc .kp-fvs { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin: 0.55rem 0; padding: 0.35rem 0.55rem; border-left: 3px solid #e0644a; border-radius: 3px; background: rgba(224,100,74,0.14); color: #f3d9cf; font-size: 0.7rem; }
+.kp-sc .kp-fvs.kp-in { border-color: #3fb8a8; background: rgba(63,184,168,0.13); color: #cfe6df; }
+.kp-sc .kp-fvs b { color: #fff; } .kp-sc .kp-fvs > span:first-child b { display: block; } .kp-sc .kp-fvs > span:last-child { white-space: nowrap; }
+.kp-sc .kp-fst { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.3rem, 1fr)); gap: 0.4rem 0; margin: 0.5rem -0.3rem 0; text-align: center; }
+.kp-sc .kp-fst .kg-i { display: block; margin: 0 auto 0.1rem; font-size: 1rem; color: #d9a94e; }
+.kp-sc .kp-fst b { display: block; font-size: 0.92rem; line-height: 1.25; color: #fff; }
+.kp-pop .kp-fun, .kp-sc .kp-fun { margin: 0.45rem 0 0; font-size: 0.7rem; color: #a99f90; }
 #ksbd-play .kpa-foe .kp-sc { background: #1c1917; color: #e8dfd0; border-radius: 8px; padding: 0.5rem 0.6rem; margin: 0.3rem 0 0.6rem; }
 /* ---- readable combat log: icons, colour bands, hover maths ---- */
 #ksbd-play .kp-log li { display: flex; gap: 0.35rem; align-items: baseline; padding: 0.12rem 0.3rem; border-radius: 0 4px 4px 0; }

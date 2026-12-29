@@ -20,7 +20,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
     await t.strike(a, f, 3, { nat, noReact: true }); f.st = {}; t.render();
     return { def, base: f.Def, armor: f.armor, total: def + by, log: document.querySelector('#ksbd-play').innerHTML && g.log.slice(at).map(l => l.html).join('\n') };
   }, [by, o]);
-  const card = async (key = 'rog', n = 0) => { const id = await p.evaluate(([k, n]) => { const u = KSBDPlay.state().units.filter(u => u.key === k)[n]; KSBDPlay.ui.card = { type: 'unit', id: u.id }; KSBDPlay._t.render(); return u.id; }, [key, n]); const t = await p.locator('.kp-pop').innerText(), c = {}; for (const d of await p.locator('.kp-pop .kp-scg > div').all()) c[(await d.locator('small').textContent())] = (await d.locator('b').textContent()) + (await d.locator('i').count() ? ' | ' + await d.locator('i').textContent() : ''); return { c, t, id }; };
+  const card = async (key = 'rog', n = 0) => { const id = await p.evaluate(([k, n]) => { const u = KSBDPlay.state().units.filter(u => u.key === k)[n]; KSBDPlay.ui.card = { type: 'unit', id: u.id }; KSBDPlay._t.render(); return u.id; }, [key, n]); const t = await p.locator('.kp-pop').innerText().then(x => x.replace(/\s+/g, ' ')), c = {}; for (const n of ['Defense', 'Armor', 'Damage', 'Reach', 'To hit']) c[n] = '?'; for (const d of await p.locator('.kp-pop .kp-fbig > div, .kp-pop .kp-fst > div').all()) c[(await d.locator('small').textContent())] = (await d.locator('b').textContent()).replace('🛡', '') + (await d.locator('i').count() ? ' | ' + await d.locator('i').textContent() : ''); return { c, t, id }; };
   const shut = () => p.evaluate(() => { KSBDPlay.ui.card = null; KSBDPlay._t.render(); });
 
   await p.goto(U + '/app/'); await setup();
@@ -40,7 +40,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   }, hp));
   A.deepEqual(seen.map(x => seen.findIndex(y => y[0] === x[0])), [0, 1, 1, 3, 3, 5, 5, 7, 7], 'full, over half, half, a quarter, an eighth');
   A.ok(seen.every(x => !x[1] && x[2]), 'the bar follows its HP, without the number: ' + JSON.stringify(seen));
-  k = await card(); A.doesNotMatch(k.t, /\d+\/\d+ HP/); await shut();
+  k = await card(); A.equal(k.c.HP, undefined); await shut();
 
   // a mob's bodies always show, as they fall: on the map, its card and the log. Its threshold doesn't, nor the maths that names it
   const mob = await p.evaluate(() => {
@@ -57,7 +57,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
     [m.bodies, m.startBodies, m.thr] = was; t.render(); return out;
   });
   A.deepEqual(sums, ['takes 6 damage and loses 2 bodies (18 left).', 'takes 7 damage and loses 3 bodies (17 left). An area takes one more.', 'loses 1 body (19 left).', 'takes 6 damage and loses 2 bodies (18 left). One for every 3 damage.', 'takes 2 damage and loses 1 body (19 left). Short of its threshold of 3, but a hit always takes one.']);
-  k = await card('thugs'); A.ok(k.t.includes(mob.n + '/' + mob.of + ' bodies'), k.t); A.doesNotMatch(k.t, /threshold/i); await shot('mob'); await shut();
+  k = await card('thugs'); A.ok(k.c.Bodies === mob.n + '/' + mob.of, k.t); A.doesNotMatch(k.t, /threshold/i); await shot('mob'); await shut();
 
   // a hit gives the top, a miss the bottom, the same for the other rogue
   let r = await attack(5); const D = r.base; A.equal(r.def, D, 'nothing changes its Defense here');
@@ -76,7 +76,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
 
   // the same for what it does
   await shut(); await p.evaluate(async () => { const t = KSBDPlay._t, g = KSBDPlay.state(), f = g.units.find(u => u.key === 'rog'), a = g.units.find(u => u.tpl === 'monk'); a.HP = a.maxHP = 200; a.gints = []; f.F = 5; await t.strike(f, a, 1, { nat: 20, noReact: true }); t.render(); });
-  k = await card(); const f = await p.evaluate(() => { const u = KSBDPlay.state().units.find(u => u.key === 'rog'); return { e: u.edge, h: u.hit }; }); A.equal(k.c.Damage, '+' + f.e); A.equal(k.c['To hit'], '+' + f.h); A.match(k.c.Reach, /or more/); A.match(k.t, /Attacks/); await shut();
+  k = await card(); const f = await p.evaluate(() => { const u = KSBDPlay.state().units.find(u => u.key === 'rog'); return { e: u.edge, h: u.hit }; }); A.equal(k.c.Damage, '+' + f.e); A.equal(k.c['To hit'], '+' + f.h); A.match(k.c.Reach, /\+$/); A.match(k.t, /Attacks/); await shut();
   // nothing slips out of the foe's own number while it's hidden
   const kept = await p.evaluate(() => JSON.stringify(KSBDPlay.state().known)); await p.evaluate(() => { const s = KSBDPlay.state(); s.waiting.kind; window.dispatchEvent(new Event('pagehide')); });
   const saved = await p.evaluate(() => { const d = JSON.parse(localStorage['ksbd-play-fight-v3'] || 'null'); return d && typeof d.known; }); A.equal(saved, 'object');
@@ -103,7 +103,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   q = await clash({}, 50); A.match(q.rows[0], /counter for \d+–\d+ minus Armor/); await land();
 
   // the option turns it all off, and stays off
-  await setup({ hideFoes: false }); k = await card(); A.match(k.c.Defense, /^\d+/); A.match(k.t, /\/\d+ HP/);
+  await setup({ hideFoes: false }); k = await card(); A.match(k.c.Defense, /^\d+/); A.match(k.c.HP, /^\d+\/\d+/);
   await shut(); A.deepEqual(await guards(), [true, true, true]);
   A.deepEqual(errs, []); console.log('known: all good'); await b.close(); srv.close(); process.exit(0);
 })().catch(e => { console.error(e); process.exit(1); });
