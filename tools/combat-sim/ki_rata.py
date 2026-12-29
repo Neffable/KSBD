@@ -63,7 +63,7 @@ def new(T, br):
         if T >= 2: p += [dict(drain=2), COIL]
         if T >= 3: p += [EIGHT]
         if T >= 4: p += [KEY, dict(heart=3 * T), DBL]
-        if T >= 5: p += [STEP, dict(slayer=True), {'def': 2, 'stop_time': True}]
+        if T >= 5: p += [STEP, dict(slayer=True), {'def': 2, 'stop_time': True, 'hold': 3}]
     if br == 'gentle':
         p += [dict(hold_focus=True, channel='pay')]
         p += [BREATH]
@@ -75,7 +75,7 @@ def new(T, br):
         p += [BREATH, COIL]
         if T >= 2: p += [dict(drain=2), dict(first_touch=ft)]
         if T >= 3: p += [STEP]
-        if T >= 4: p += [{'def': 2, 'stop_time': True}, EIGHT]
+        if T >= 4: p += [{'def': 2, 'stop_time': True, 'hold': 3}, EIGHT]
         if T >= 5: p += [dict(stolen='set', oblit=True, slayer=True, count=1), KEY, DBL]
     return mk(*p)
 
@@ -85,6 +85,9 @@ for _n, _br in (('Points', 'points'), ('Gentle Forms', 'gentle'), ('Time Stop', 
     for _f, _when in ((old, 'before'), (new, 'after')):
         NAMES.append(f'Ki Rata, {_n}, {_when}')
         b.BUILDS[NAMES[-1]], b.HOME[NAMES[-1]] = (lambda T, f=_f, br=_br: f(T, br)), 'Ki Rata'
+for _n, _br in (('Points', 'points'), ('Time Stop', 'time')):  # Stop Time as it was, with nothing to lose hold of
+    NAMES.append(f'Ki Rata, {_n}, safe Stop Time')
+    b.BUILDS[NAMES[-1]], b.HOME[NAMES[-1]] = (lambda T, br=_br: dict(new(T, br), hold=0)), 'Ki Rata'
 NAMES.append('Cutting, every cut')
 
 

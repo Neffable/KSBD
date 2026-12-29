@@ -780,6 +780,10 @@ ACTIONS = [
     (r"You start Bleeding", lambda m: dict(x="self", what="wound", n=1)),
     (r"take a full extra turn(?:\. Foes can't use interrupts during it)?", lambda m: dict(x="self", what="extraTurn", n=1)),
     (r"Foes can't use interrupts during it", lambda m: dict(x="self", what="noop", n=0)),
+    # Stop Time: play.js holds the rest (u.holdT, breakFocus and settleScars)
+    (r"You can't use this while your focus is broken", lambda m: dict(x="self", what="noop", n=0)),
+    (r"If your focus breaks before the start of your next turn after it, take damage equal to three times your Tier, ignoring Armor", lambda m: dict(x="self", what="noop", n=0)),
+    (r"A Strike that misses during the extra turn breaks your focus", lambda m: dict(x="self", what="noop", n=0)),
     (r"An ally within Short takes (?:one|an extra) action now", lambda m: dict(x="give", what="act", n=1, who="ally", r=1)),
     (r"(?:clear|Clear) one status from yourself or an ally at Close, who also regains HP equal to your Tier",
      lambda m: [dict(x="give", what="clear", n=1, who="ally", r=0, me=1), dict(x="give", what="hp", n="T", who="ally", r=0, me=1)]),
