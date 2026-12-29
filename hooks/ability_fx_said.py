@@ -518,11 +518,15 @@ SAID = {
         [give("zero", 1, "team", 1), me("bloom")],
 
     # ---- Pattram Sword Hand, Leisure Kicks
-    "Your Strikes against objects and features ignore Armor, and once a fight a Strike can also remove one cover feature at Close":
-        [P("breakFeat", on="strike", types=["cover"], need="cover", once="fight", **iff("close"))],
-    "After a Press hit with a kick this turn, your Sword Hand Strike ignores 1 more Armor": [P("pierce", n=1, on="strike", tag="Unarmed", **iff("pressHit"))],
-    "Your Unarmed Strikes can't be Disarmed or broken, and striking stone, iron or armour never hurts you": [P("immune", st=["Disarmed"])],
-    "You may ignore being winded for the rest of the fight by taking 1 Debt to your school": [tag("monks")],
+    "Your Strikes ignore the Armor of objects and features": NOTE,
+    "When your Strike hits a foe, it also destroys one feature next to it": [P("breakFeat", on="strike", types=["cover", "high", "difficult"])],
+    "Your Strikes deal +2 damage to a foe whose Armor you've lowered this fight": [P("edge", n=2, on="strike", **iff("tSundered"))],
+    "Your first Strike each fight deals extra damage equal to your Tier": [P("edge", n="T", on="strike", **iff("first"))],
+    "After a Press hit with a kick this turn, your Strike ignores 1 more Armor": [P("pierce", n=1, on="strike", **iff("pressHit"))],
+    "A Strike that costs 2 breaths, and you need both": [A(kind="strike", breaths=2)],
+    "It deals extra damage equal to your Tier, and if it hits, the target has no Armor for the rest of the fight": [A(dmg="T", sunderAll=1)],
+    "While you're winded, your Strikes still deal +2 damage": [P("edge", n=2, on="strike", **iff("winded"))],
+    "While you're winded, your Strikes that are both Unarmed and Bladed deal +2 damage": [P("edge", n=2, on="strike", tag="Unarmed + Bladed", **iff("winded"))],
     "The second gives 1 Flame": [A(light2=1)],
     "Once a fight, stop for a drink: gain 2 Contempt": [me("contempt", 2)],
     "Once an adventure, buy a favour from somebody in office with no roll: a gate opens, or a magistrate looks the other way": STORY,
@@ -725,7 +729,7 @@ SAID = {
     "At the end of your turn it swings round once more: one foe at Short or closer takes 1 orbit damage":
         [trig("turnEnd", "orbit", 1, **iff("voice"))],
     "You command it out loud, with a word or a whistle, so this Form does nothing while you're Sealed": NOTE,
-    "Your first Press each fight against a foe at Short gives 1 more Flame": [P("pressFlame", n=1, on="press", once="fight", **iff("far", "near:1"))],
+    "The first time you deal orbit damage each fight, one foe takes extra damage equal to half your Tier (rounded up)": [tag("orbitFirst", once="fight")],
     "You always know where every weapon within Medium is, held or hidden": STORY,
     "Yours comes when you call: you can't be Disarmed": [P("immune", st=["Disarmed"])],
     "A gesture commands your weapons as well as a word: being Sealed stops them only while you're also Immobile": [tag("gesture")],
@@ -741,8 +745,12 @@ SAID = {
     "In Ride the Blade, you always count as having high ground": [P("high", n=1, **iff("form:Ride the Blade", "voice"))],
     "Many weapons circle you now, not one": NOTE,
     "Orbit damage hits every foe at Close, or one foe at Short if none is at Close": [tag("orbitMany")],
-    "+1 damage per three weapons you keep in the air (max +1)": [trig("fightStart", "ask", ask="blades"), P("edge", n="blades3", max=1, on="strike")],
-    "Many Edges counts one per two weapons instead of three (max +2)": [prider("Many Edges", on="edge", set={"n": "blades2", "max": 2})],
+    "Your orbit damage is 2, not 1": [tag("orbitTwo")],
+    "Orbit damage hits one foe at Short as well as every foe at Close": [tag("orbitFar")],
+    "In Answering Blade, Strikes from foes at Close deal 2 less damage to you": [P("dr", n=2, **iff("form:Answering Blade", "voice", "close"))],
+    "Once a turn, when you drop a foe, your blade flies on: another foe at Short or closer takes damage equal to your Tier, minus Armor":
+        [trig("drop", "poem", "T", once="turn")],
+    "When your orbit damage hurts a mob, it cuts down one more body": [tag("orbitReap")],
     "Jagganoth's own secret: it needs his oath or his blade": STORY,
     "When your orbit damage hurts a bloodied foe, regain 1 vigor for each": [tag("orbitDrain")],
     "Your orbit damage gets +1 against a foe you've hit with a Press this turn": [tag("orbitPressed")],
@@ -751,7 +759,6 @@ SAID = {
     "Your orbit damage gets +1 against a bloodied foe": [tag("orbitBlood")],
     "When your orbit damage drops a foe, regain HP equal to your Tier": [tag("orbitDrink")],
     "A Strike that may push the target up to two bands; into a hazard it also takes damage equal to your damage bonus": [strike(push=2, crash="E", crashHaz=1)],
-    "Once a fight, you can use two interrupts in one round": [P("extraInt", n=1, once="fight")],
     "Foes hit by your area Strikes can't use interrupts until your next turn": [tag("poem")],
 
     # ---- Medicine Palm

@@ -3243,6 +3243,32 @@ One Sword Law fighter with three fighters of other styles: how many more fights 
 
 `python3 tools/combat-sim/sword_law.py` runs the table. It lets anyone Declare, which the older style tables don't, so compare it only with itself.
 
+## Pattram, by the breath { #pattram-breaths }
+
+[Pattram Sword Hand](styles.md#pattram-sword-hand) was winded from round 4, whatever you'd done until then. Now each Strike costs a breath, and you have as many as your Might. Nearly every node changed with it, so that the tree is about killing before you run out.
+
+One Pattram fighter with three fighters of other styles: how many more fights in 100 the party wins than with a fighter who has no style. 2,000 fights a cell or a little fewer, three kinds of fight averaged. Differences of 1 or 2 points are mostly luck. Before is Might 2, which didn't matter to the old Form.
+
+| Tier | Edge of the Hand: before | after, Might 2 / 3 / 4 | Killing School: before | after, Might 2 / 3 / 4 | Low Oak: before | after, Might 2 / 3 / 4 |
+| --- | --- | --- | --- | --- | --- | --- |
+| I | 11 | 8 / 11 / 14 | 12 | 10 / 14 / 16 | 10 | 8 / 10 / 11 |
+| II | 7 | 7 / 10 / 11 | 11 | 10 / 14 / 16 | 11 | 8 / 10 / 10 |
+| III | 8 | 7 / 8 / 10 | 15 | 14 / 17 / 18 | 14 | 10 / 12 / 12 |
+| IV | 6 | 7 / 9 / 11 | 15 | 16 / 19 / 21 | 19 | 11 / 14 / 13 |
+| V | 7 | 6 / 7 / 9 | 8 | 8 / 9 / 11 | 13 | 10 / 11 / 11 |
+
+- **Might matters now.** The dots cost something elsewhere, and the table counts that: Might 4 leaves less for starting Flame and Defense.
+- **A kill helps only when you have no breath left.** In the Killing School, Might 2 ends 49 to 64% of its fights winded, Might 3 28 to 49%, and Might 4 11 to 27%. With a breath for every kill, Might 4 was winded in 2 to 7%, and the price of the style was gone.
+- **A usual fight takes two or three Strikes.** So breaths past 3 rarely matter, and Might 5 gains little on Might 4 after Tier I.
+- **Killing School is still the best branch** up to Tier IV.
+- **Low Oak gave up its toughness.** It lost the HP and the Armor, and *Three Monks* no longer switches winded off for the whole fight. It's the branch that lost the most, up to 8 points at Tier IV.
+- **Evil School** came out no stronger or weaker than the old capstone, within a point.
+- **Not played by the script:** features, cover, *Disarming Chop*, *Killer's Stare*, *Iron Skull Drills* and *Last Strength*.
+
+`python3 tools/combat-sim/pattram.py` runs the branches. It lets anyone Declare, which the older style tables don't, so compare it only with itself. The sample Belligerent Knight in the full fight test (`table.py`) still plays the old tree, so the difficulty numbers are untouched.
+
+**Blunt.** The same change added the [Blunt](equipment.md#attack-tags) tag for blows with no edge. It only takes the damage of blade passives off palms, headbutts, holds and points, which no build in these tables was using.
+
 ## Empty Palms, tidied up
 
 [Empty Palms](styles.md#empty-palms) kept its Form, flurry, keystones and capstone, and 20 of its other nodes changed, so that each branch answers one question. *Many Palms* is how many you hit, *The Great Palm* is how big you can fight, and *Trigram Mantra* is how you keep your head. Nodes about small bits of Flame, about fighting at Close and about waiting are gone.
@@ -3342,6 +3368,41 @@ To see who the style helps, the same party was played twice more: once with only
 - **First things to change.** If *Thrown Hardness* is too strong in a party, make its keystone lower only *Turn the Word* again.
 
 `python3 tools/combat-sim/diamond_soul.py` runs the tables. Like Sword Law's, it lets anyone Declare, so don't compare it with the older style tables.
+
+## Sword Souls, tidied up
+
+Ethan agreed one rule above all for [Sword Souls](styles.md#sword-souls): the weapons fight by themselves, and everything feeds their orbit damage. Eleven things changed. *Many Edges* no longer asks you to count weapons, the small gains of Flame are gone, three plain toughness nodes became one, and *Turn All Edges* costs 3 Flame.
+
+How many fights in 100 are won, before / after. Each row is a fighter who follows one branch to its keystone first. Differences of 1 or 2 are mostly luck.
+
+**In a party**, with three fighters of other styles (4,000 fights a cell, three kinds of fight averaged):
+
+| Tier | No style | Command | Edges Turn From Flesh | Blood Sated |
+| --- | --- | --- | --- | --- |
+| I | 51 | 56 / 58 | 53 / 54 | 58 / 57 |
+| II | 58 | 67 / 66 | 63 / 63 | 64 / 64 |
+| III | 52 | 64 / 68 | 63 / 66 | 64 / 64 |
+| IV | 52 | 68 / 77 | 80 / 76 | 71 / 73 |
+| V | 76 | 87 / 91 | 93 / 92 | 88 / 90 |
+
+**Alone**, against foes with half more HP than usual (2,500 fights a cell):
+
+| Tier | No style | Command | Edges Turn From Flesh | Blood Sated |
+| --- | --- | --- | --- | --- |
+| I | 47 | 72 / 70 | 68 / 68 | 72 / 69 |
+| II | 44 | 71 / 71 | 68 / 67 | 64 / 64 |
+| III | 32 | 61 / 63 | 72 / 72 | 64 / 63 |
+| IV | 28 | 69 / 76 | 92 / 86 | 66 / 67 |
+| V | 22 | 64 / 75 | 92 / 89 | 56 / 68 |
+
+- **The branches are closer together.** At Tier IV in a party they were 12 points apart, and now they're 4 apart.
+- **It's level with [Sword Law](#sword-law-reworked)** at Tiers IV and V, which wins 74 to 75 and 90 to 91 in the same test.
+- **Blood Sated is the crowd branch.** At Tier IV it adds 34 points against a crowd, and 13 against a Legend with two others.
+- **Turning a blow back for free was too much.** It was worth about 14 points at Tier IV, close to half of what its branch gave.
+- **Orbit damage of 3 at Tier IV was too much as well,** so *Thousand Edges* reaches one more foe instead.
+- **Not played by the script:** Immobile, Sealed, Disarmed, pushes, movement, hazards, reach, *Poem of Steel* and the capstone. It counts half the foes as at Close.
+
+`python3 tools/combat-sim/sword_souls.py` runs both tables. It lets anyone Declare, as the Sword Law test does.
 
 ## Still to test
 
