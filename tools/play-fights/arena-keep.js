@@ -17,6 +17,8 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   const get = k => p.evaluate(k => JSON.parse(localStorage[k] || '{}'), k), mine = async () => (await get('ksbd-play-roster-v1'))[ID], sheet = () => get('ksbd-creator-v1');
   const left = (k = K) => p.evaluate(k => KSBDPlay.bag.left(k), k), copyOf = () => p.evaluate(k => { const h = KSBDPlay.heroes[k]; return { T: h.T, abil: h.abil.slice().sort() }; }, K);
   const win = async () => {
+    if (await p.locator('[data-arena=notrophy]').count()) await tap('[data-arena=notrophy]');
+    await p.evaluate(() => { KSBDPlay.ui.setup.camp.arena.gates.forEach(g => { g.prize = 'smoke'; }); });
     await tap('[data-cmd=start]'); await p.waitForFunction(() => KSBDPlay.state() && !KSBDPlay.state().over && KSBDPlay.state().waiting);
     await p.evaluate(() => { KSBDPlay.state().units.forEach(u => { if (u.side !== 'pc') { u.down = u.gone = true; u.HP = u.bodies = 0; } }); KSBDPlay._t.checkOver(); });
     await p.waitForFunction(() => KSBDPlay.state().over); await p.locator('[data-cmd=setup]').last().tap(); await idle();

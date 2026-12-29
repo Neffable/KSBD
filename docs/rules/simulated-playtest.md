@@ -491,6 +491,19 @@ Whole runs of the [play mode's arena](play.md), with the computer playing both s
 
 Since foes keep their full HP against a lone hero, solo runs end sooner. In 36 new solo runs, 92% beat the first boss, 58% the second and 44% the third. With the old solo HP and the same damage dice it was 97, 77 and 66%.
 
+**Since the gates, trophies and Solomon David** (December 2026), with the same computer players and today's rules. The computer takes the first trophy on offer and never awakens more of its powers. These are 24 to 36 solo runs a row, and 8 for the parties, so read them as rough.
+
+| Runs | Beat the first boss | Beat the second | Beat the third | Reached Solomon David |
+| --- | --- | --- | --- | --- |
+| Solo, before the change (36) | 89% | 83% | 56% | 14% reached round 6 |
+| Solo, always the plain gate (24) | 96% | 75% | 67% | 38% |
+| Solo, a coin for each gate (24) | 75% | 67% | 38% | 8% |
+| Solo, always the harder gate (24) | 58% | 33% | 17% | none |
+| Four heroes, before the change (8) | 100% | 63% | 63% | not tested |
+| Four heroes, always the plain gate (8) | 100% | 100% | 88% | not tested |
+
+The harder gate is a gamble. It's for when a hero is fresh, not for every battle. In 60 bouts with Tier III heroes who had no relics, a lone hero drew Solomon David's blood 72% of the time: Gub, Vorga and the angel every time, the hunter in 6 of 10, Mathra in 4 and Seo in 3.
+
 Solo depends a lot on the hero. Vorga (the Boss) and Gub (the monk) beat the third boss in nine runs out of ten or more, Mathra (the cutter) in a little under half, and Seo (White Hand) in 1 run of 40.
 
 The foe budget starts at one point a hero, less than that in the first two battles of a round and more in the last two, and each round adds half a point for a party of four. Three changes came out of earlier runs, under the older rules. With a bigger boss budget, a party of four lost to the first boss six times in ten. A pair lost to it about half the time while it brought a mob along, so in round 1 a pair now meets the boss alone. A Lone Hero, on the other hand, needed the budget to grow much faster than their share of a party's. Solo waves were all single mobs at first, because one point buys one foe and the roller leaned towards mobs. Now a lone hero meets mobs and single fighters in turn, and a mob with someone beside it in the fourth battle. That made the first round a little harder. From round 8 the budget climbs faster still, because heroes are near Tier V by then.
