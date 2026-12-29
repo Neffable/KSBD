@@ -545,25 +545,24 @@ The oldest martial art in existence. An angel is a flame wearing a suit of armou
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **First Feather** | Upgrade of *Resplendent Soul* | Form | Once a fight, you can show your Wings without spending an action, and move one band for free as you do, ignoring Withdraw. |
-| I | **Descend Like Judgment** | Passive | Form | While your Wings show, your first attack each turn after you move a band gets +1 boon. |
-| I | **Eyes in the Wings** | Passive | Form | While your Wings show, your attacks ignore cover. |
-| I | **Law in the Bones** | Passive | Form | You know when someone in sight breaks a vow, and your first attack against an oathbreaker gets +1 boon. |
-| II | **Long Feathers** | Upgrade of *Resplendent Soul* | First Feather | While your Wings show, your Presses reach Short too. |
+| I | **Descend Like Judgment** | Passive | Form | While your Wings show, your first Strike each turn after you move a band gets +1 to hit and +1 damage for each stage showing. |
+| I | **Eyes in the Wings** | Passive | Form | While your Wings show, your attacks ignore cover. Once your Burning Crown shows, foes can't be Concealed from you. |
+| I | **Law in the Bones** | Passive | Form | You know when someone in sight breaks a vow, and you can't be ambushed. At the start of each fight, name one foe as an oathbreaker: your first Strike against it each turn gets +1 boon. |
+| II | **Long Feathers** | Upgrade of *Resplendent Soul* | First Feather | While your Wings show, your Presses reach Short too. In your Whole Form, your Presses and Strikes reach Medium. |
 | II | **One Down, Next** | Passive | Descend Like Judgment | Once a turn, when you drop a foe, Rush another foe for free. |
-| II | **Doom Is Near** | Passive | Law in the Bones or Eyes in the Wings | You can't be ambushed, and at the start of a fight you know if a devil is hiding nearby. |
-| II | **Kick From Above** | Passive | First Feather + Light Toes ([Leisure Kicks](#leisure-kicks)) | While your Wings show, your first Press each fight gives 1 more Flame. |
-| III | **Wind Off the Wings** | Active · Action | Long Feathers | Push every foe at Close one band. |
-| III | **Nothing to Hold** | Passive | Long Feathers or One Down, Next | While your Wings show, you can't be pushed or made Immobile. |
-| III | **Carried Out of It** | Active · Action | One Down, Next or Doom Is Near | An ally within Short comes to Close to you and clears one status. |
+| II | **Kick From Above** | Passive | First Feather + Light Toes ([Leisure Kicks](#leisure-kicks)) | While your Wings show, your first Press each turn against a foe below you takes 1 more Guard. |
+| III | **Wind Off the Wings** | Active · Action | Long Feathers | Push every foe at Close one band for each stage showing. |
+| III | **Nothing to Hold** | Passive | Long Feathers or One Down, Next | While your Wings show, you can't be made Immobile. Once your Burning Crown shows, you can't be knocked Prone either. |
+| III | **Carried Out of It** | Active · Action | One Down, Next or Eyes in the Wings or Law in the Bones | Fly up to one band for each stage showing and clear one status from yourself. You can bring an ally at Close, who clears one too. |
 | IV | **Six Wings** | Active · Strike | Wind Off the Wings or Nothing to Hold | Once a fight, a Strike in a Wave out to Medium that deals full damage to every foe in it. |
-| IV | **Nowhere Is Far** | Upgrade of *Six Wings* | Six Wings | Six Wings also knocks every foe it hits Prone. |
+| IV | **Nowhere Is Far** | Upgrade of *Six Wings* | Six Wings | Six Wings also pushes every foe it hits one band for each stage showing. |
 
 **Branch: Twin Soul** (killing what's bigger than you). Keystone **Ten Thousand Places** adds to the Form: while your Whole Form shows, your Strikes are divine against everything.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Primal Movement** | Passive | Form | +1 damage against foes bigger than you or of a higher Tier. |
-| I | **Holy Fire Hands** | Upgrade of *Resplendent Soul* | Form | Resplendent Soul also counts against the dead and anything raised or bound by the Art. |
+| I | **Holy Fire Hands** | Upgrade of *Resplendent Soul* | Form | Resplendent Soul also counts against the dead and anything raised or bound by the Art, and against anything bigger than you or of a higher Tier. |
 | I | **Old Shell** | Passive | Form | Start each fight with vigor equal to half your Tier (rounded up). |
 | II | **Twin Soul Form** | Active · Strike | Primal Movement | Body and soul strike at once: a Strike that rolls twice and keeps the better. |
 | II | **Older Than Gods** | Upgrade of *Primal Movement* | Primal Movement | Primal Movement's bonus also counts against every Legend, whatever its size or Tier. |
@@ -581,18 +580,18 @@ The oldest martial art in existence. An angel is a flame wearing a suit of armou
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Petal Shield** | Active · Action | Form | You and allies at Close gain vigor equal to your Tier. |
-| I | **Soul for Tinder** | Passive | Form | Once a turn, when your Strike hits, you can burn your soul for your Tier + 1 to deal +3 damage per Tier. |
-| I | **Falling Petals** | Passive | Form | When an ally at Close is hit, you can move to Close with the attacker as your free move on your next turn, even if you've used it. |
-| II | **Second Petal** | Upgrade of *Petal Shield* | Petal Shield | Petal Shield reaches allies at Short. |
+| I | **Soul for Tinder** | Active · Free | Form | Once a turn, when your Strike hits, you can burn your soul for your Tier + 1 to deal +3 damage per Tier. |
+| I | **Falling Petals** | Passive | Form | Once a round, when a foe within Short damages you or an ally at Close, it takes holy fire equal to half your Tier (round up), ignoring Armor. |
+| II | **Second Petal** | Upgrade of *Petal Shield* | Petal Shield | Petal Shield reaches allies at Short, and gives half your Tier more vigor (round up). |
 | II | **Pyre** | Active · Action | Soul for Tinder | Burn your soul for your Tier + 3: every foe within Short takes damage equal to your Tier x 2, ignoring Armor. |
-| II | **Stiff Sadness** | Passive | Petal Shield or Falling Petals | When an ally at Close is defeated, gain 3 Flame and 2 Halo. |
-| II | **Light Before the Dark** | Interrupt | Petal Shield or Falling Petals | Once a round, when a devil or a thing of black flame attacks an ally at Close, clash it for them. |
+| II | **Stiff Sadness** | Passive | Petal Shield or Falling Petals | Once a fight, when an ally at Close is defeated or you're first bloodied, the next time you burn your soul costs nothing. |
+| II | **Light Before the Dark** | Interrupt | Petal Shield or Falling Petals | Once a round, when a foe hits you or an ally at Close, burn your soul for your Tier to halve the damage. |
 | III | **Burn Brighter** | Upgrade of *Pyre* | Pyre | Pyre reaches foes at Medium. |
 | III | **What's Left Burns Hotter** | Passive | Pyre | While a quarter or more of your maximum HP is burned away, your Strikes get +2 damage. |
 | III | **Grief Becomes Fire** | Passive | Stiff Sadness + Primal Movement | After Stiff Sadness triggers, your next Strike this fight counts as Declared, and a miss loses only 1 Flame. |
-| III | **Pinned Blossom** | Passive | Petal Shield + Pankration Hold ([Pankrash Circle Fighting](#pankrash-circle-fighting)) | Foes you've made Immobile take a curse on attacks against your allies. |
+| III | **Pinned Blossom** | Passive | Petal Shield + Pankration Hold ([Pankrash Circle Fighting](#pankrash-circle-fighting)) | Foes you've made Immobile take a curse on attacks against you and your allies. |
 | IV | **The Holy Plum Blossom** | Active · Action | Burn Brighter or What's Left Burns Hotter or Grief Becomes Fire | Once a fight, burn your soul for three times your Tier: a great wall of holy fire opens like a flower around everyone at Short or closer. Every foe inside takes damage equal to your Tier x 2, ignoring Armor. Until the start of your next turn, you and your allies in it take no damage, and foes can't move into it. |
-| IV | **Blinding Bloom** | Upgrade of *The Holy Plum Blossom* | The Holy Plum Blossom | Foes inside the flower when it opens are Blinded. |
+| IV | **The Flower Closes** | Upgrade of *The Holy Plum Blossom* | The Holy Plum Blossom | When the flower closes at the start of your next turn, every foe within Short burns again for your Tier, ignoring Armor. |
 
 **Capstone (Tier V, two keystones):** **The Ancient Form** · Free: for a moment you are what angels were when they fought lesser gods. Once a fight, on your turn, show your Whole Form at once. Until the end of your next turn it costs you no Defense, your soul strikes every foe within Short instead of one, and your Strikes deal double damage to devils, Legends and anything bigger than you or of a higher Tier. You take a Law Nature scene afterwards: you must enforce the Old Law on the nearest offender.
 
@@ -1068,12 +1067,12 @@ You decide that someone has to die, and you say so. Then you draw, and hold, and
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Hold the Draw** | Upgrade of *Drawn Breath* | Form | Only a hit that deals damage of three times your Tier or more costs you Hold. |
-| I | **Peregrine's Eye** | Passive · Bow | Form | Blinded and concealment don't curse your Bow attacks against a foe you've already seen this fight. |
+| I | **Peregrine's Eye** | Upgrade of *Drawn Breath* | Form | For each Hold after the first, your drawn Strike deals extra damage equal to half your Tier (rounded up). |
 | I | **Brew and Prayer** | Passive | Form | Once a fight, drink the foul herbal brew and pray before you draw: your next drawn Strike gets +1 boon. |
 | II | **Through Stone** | Upgrade of *Drawn Breath* | Hold the Draw or Peregrine's Eye | From Hold 2, your drawn Strike ignores cover and Armor. |
 | II | **Breath Held Long** | Upgrade of *Drawn Breath* | Hold the Draw | Once a fight, a hit that would cost you Hold doesn't. |
 | II | **Aim Into the Wound** | Passive | Hold the Draw | A drawn Strike gets +1 to hit for each Hold after the first (max +2). |
-| II | **Arrow Through the Fold** | Passive | Hold the Draw + Space ([Words of the Art](art.md#space)) | Once a fight, your drawn Strike comes out of a fold a hand's breadth from its target: it ignores cover, and no one can use an interrupt against it. |
+| II | **Arrow Through the Fold** | Passive | Hold the Draw + Space ([Words of the Art](art.md#space)) | Once a fight, your drawn Strike comes out of a fold a hand's breadth from its target: no one can use an interrupt against it. |
 | III | **Whiskers Blown Off** | Upgrade of *Drawn Breath* | Through Stone | When you let go at Hold 3 or more, the wind of it knocks every foe at Close to you Prone, and one other foe at Close to your target takes half the arrow's damage. |
 | III | **Blown Aside** | Upgrade of *Drawn Breath* | Breath Held Long | Once a round, when a foe comes to Close to you while you're at Hold 3 or more, the shivering air pushes it back one band. |
 | III | **Through the Mountain** | Upgrade of *Through Stone* | Through Stone | Drawn Strikes also deal their damage straight past vigor. |
@@ -1084,43 +1083,45 @@ You decide that someone has to die, and you say so. Then you draw, and hold, and
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Meditate First** | Passive | Form | Meditate on one person for a scene, and the GM tells you truly whether it's right and proper to slay them. If it is, you get +1 boon against them for the story. |
-| I | **Say It Aloud** | Upgrade of *Drawn Breath* | Form | Your voice carries. The first foe you judge each fight loses 2 Flame. |
-| I | **Peregrine's Oath** | Passive | Form | You can't be made to attack an ally, and you get +1 to clashes of will against anyone who tries. |
+| I | **Meditate First** | Passive | Form | If the foe you've judged deserves to die, your drawn Strikes against it get +1 boon. You can meditate on one person for a scene, and the GM tells you truly whether they do. Nobody can make you attack someone you haven't judged. |
+| I | **Say It Aloud** | Upgrade of *Drawn Breath* | Form | Your voice carries. The first time you judge each foe in a fight, it has to choose: move one band toward you, or one band away. |
 | II | **Named Arrow** | Active · Free | Meditate First | In a rest, purify one arrow speaking a name; it can't miss that creature. |
 | II | **Judge Twice** | Upgrade of *Drawn Breath* | Meditate First or Say It Aloud | You can have two judged foes at once. Your Hold counts in full against either, and both have Hatred of you. |
-| II | **No Wall Between Us** | Passive · Bow | Meditate First or Peregrine's Oath | You aim by the life in things: darkness, smoke and fog never curse your Bow attacks against a living or undead foe. |
+| II | **No Wall Between Us** | Passive · Bow | Meditate First | You aim by the life in things: darkness, smoke, fog, concealment and being Blinded never curse your Bow attacks. |
+| II | **Here It Comes** | Interrupt · Bow | Meditate First or Say It Aloud | Once a fight, when a foe you've judged moves while you're at Hold 2 or more, let go at it: a Strike with your bow. |
 | III | **Tyrant's Bane** | Passive · Bow | Named Arrow or Judge Twice | +Tier damage against Guilty foes, and against anyone else who abuses those under their power. |
-| III | **It Can Hear the String** | Upgrade of *Drawn Breath* | Judge Twice | If you end your turn at Hold 3 or more, each foe you've judged loses 1 Flame. |
+| III | **It Can Hear the String** | Upgrade of *Drawn Breath* | Judge Twice | While you're at Hold 3 or more, a foe you've judged that ends its turn without attacking you or moving away from you is Exposed. |
 | III | **Name Carved Deep** | Upgrade of *Named Arrow* | Named Arrow | A Strike with a Named Arrow counts as Declared, and it can't miss, so it never costs you your Flame. |
 | III | **Warden of the King's Road** | Passive | Meditate First + Useful News ([Pilgrim Fist](#pilgrim-fist)) | In a fight on a road, you and your allies choose your starting bands. |
 | III | **Nowhere to Hide** | Interrupt | Tyrant's Bane | When a fight starts, loose an arrow high over one band with no foe in it. The first foe to enter that band takes a Strike from you as if you'd wagered its Guard (no Flame spent), with Tyrant's Bane. If no one enters, it falls harmlessly when the fight ends. |
-| IV | **Seeking Flight** | Passive | Tyrant's Bane or Name Carved Deep or It Can Hear the String | Your arrows bend around cover and concealment. |
+| IV | **Seeking Flight** | Passive | Tyrant's Bane or Name Carved Deep or It Can Hear the String | Your arrows bend around cover, even full cover. |
 | IV | **Wild with Joy** | Upgrade of *Seeking Flight* | Seeking Flight | Once a fight, when a foe you've judged falls to your arrow, you and every ally get +1 boon on your next attack. |
 
-**Branch: Road Warden** (quick shots, for when travellers can't wait). Keystone **Breaking Day** adds to the Form: +1 Defense.
+**Branch: Road Warden** (quick shots, for when travellers can't wait). Keystone **Breaking Day** adds to the Form: on a turn you use *Quick Shot*, your Bow Strikes can't be clashed.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Quick Shot** | Active · Press | Form | A Press with the bow at Medium; on a hit move one band. For when the knight must act now. |
+| I | **Quick Shot** | Active · Press | Form | A Press with the bow at Medium, then move one band. In *Drawn Breath*, your Strike this turn counts as Hold 1. For when the knight must act now. |
 | I | **Peregrine Bell** | Passive | Form | You wear the order's bells. At the start of a fight, no foe can begin Concealed within Medium of you or an ally. |
-| II | **Pin** | Interrupt | Quick Shot or Peregrine Bell | Once a round, when a foe moves, shoot it: it's Immobile. |
-| II | **Guard the Pilgrim** | Passive · Bow | Quick Shot or Peregrine Bell | When a foe attacks an ally within Medium of you, your next Bow Strike against it this round gets +2 damage. |
-| II | **Thorned Arrow** | Passive · Bow | Quick Shot or Peregrine Bell | Your Bow Strikes deal +1 damage. |
-| II | **Past the Eyes** | Gambit (2 Flame) | Quick Shot or Peregrine Bell | An arrow close enough to brush the lashes: the target, at any range your bow reaches, is Blinded. |
+| II | **Pin** | Interrupt | Quick Shot or Peregrine Bell | Once a round, when a foe moves, put an arrow at its feet: that move doesn't happen. It can still spend an action to Sprint. |
+| II | **Guard the Pilgrim** | Passive · Bow | Quick Shot or Peregrine Bell | When a foe attacks you or an ally within Medium of you, your next Bow Strike against it gets +2 damage, until the end of your next turn. |
+| II | **Thorned Arrow** | Upgrade of *Quick Shot* | Quick Shot | Your Strike after a Quick Shot counts as Hold 2 instead. |
+| II | **Past the Eyes** | Gambit (2 Flame) | Quick Shot or Peregrine Bell | Once a fight, an arrow close enough to brush the lashes: a foe you've judged, at any range your bow reaches, is Blinded. |
 | III | **Walk the Road** | Passive | Pin or Guard the Pilgrim | Never stay long: once a fight, after you Strike, move two bands for free. Out of a fight, you can walk the King's Road without rest. |
 | III | **Shot From the Branch** | Passive | Quick Shot + On One Leaf ([Flying Snow](#flying-snow)) | Quick Shot's move ignores Withdraw and can end on high ground. |
 | III | **Hold the Road** | Passive | Pin + Hold the Draw | Using Pin doesn't spend or break your draw. |
-| IV | **Breaking Day** | Active · Strike | Walk the Road or Hold the Road | Once a fight, a Strike at a foe within Long that has attacked an ally this round. You need no judgment and no waiting: it counts as Hold 3, and can't be clashed. |
+| IV | **Breaking Day** | Active · Strike | Walk the Road or Hold the Road | Once a fight, a Strike at a foe within Long that has attacked you or an ally since your last turn. You need no judgment and no waiting: it counts as Hold 3, and can't be clashed. |
 | IV | **The Bell Rings Twice** | Upgrade of *Breaking Day* | Breaking Day | Breaking Day can be used twice a fight. |
 
 **Capstone (Tier V, two keystones):** **The Valley Rejoices** · Strike: once a story, at Hold 4, let go at a foe you've judged anywhere in the world you've seen. Nothing can stop, turn or soften it, and it deals extra damage equal to your max HP.
 
-**An example.** Sefa is a Tier III knight with *Say It Aloud*. A slaver captain with Guard 6 and 22 HP stands behind a stone wall, and Sefa judges it: it loses 2 Flame. She has 4 Flame herself. She Draws (Hold 1, 6 Flame) and Gathers (7). Next turn she Draws again (Hold 2, 10 Flame with what a new turn gives), and the captain comes over the wall for her, with a curse on every blow it aims at anyone else. Her friends meet it halfway. On the third turn the air shivers: Hold 3. She could wait one more turn and leave nothing to chance. She lets go with all 10 Flame, +8 damage from the draw and 5 of her own. That's a Declared Strike, so it deals 3 more for her Tier: 26 damage if it hits, less the captain's Armor of 1. The captain never reaches her.
+**An example.** Sefa is a Tier III knight with *Say It Aloud*. A slaver captain with Guard 6 and 22 HP stands behind a stone wall, and Sefa judges it, out loud. It has to come one band closer or back off one, and it starts to climb. She has 4 Flame. She Draws (Hold 1, 6 Flame) and Gathers (7). Next turn she Draws again (Hold 2, 10 Flame with what a new turn gives), and the captain is over the wall and coming for her, with a curse on every blow it aims at anyone else. Her friends meet it halfway. On the third turn the air shivers: Hold 3. She could wait one more turn and leave nothing to chance. She lets go with all 10 Flame, +8 damage from the draw and 5 of her own. That's a Declared Strike, so it deals 3 more for her Tier: 26 damage if it hits, less the captain's Armor of 1. The captain never reaches her.
 
 ??? note "Design note"
 
     The comic's knight decides that it's "right and proper to slay this man", climbs for three days, holds the draw for minutes "anguished with concentration", and lets go once. The old tree made that an action with a bonus. Now the waiting is the exciting part, because each turn of it changes the fight, and you choose when to stop. The stages, the Hatred, the shivering air and the amends are this game's own reading. Drawing takes the place of your Press, so a drawn bow still feeds your Flame, but it does nothing to your foe's Guard. It's at its best with friends who keep the foe away (see the [mock fights](playtest.md#the-held-arrow)). Guns have their own style, [Vertigo Bullet](#vertigo-bullet), and share nothing with this one.
+
+    In late December 2026 the tree was tidied up. In the [mock fights](playtest.md#shivering-arrow-tidied-up), waiting for a long draw hardly beat shooting every turn, so *Peregrine's Eye* now pays you to hold. *Quick Shot* did no more than an ordinary Press, so it now counts as a short draw. Fear used to take a little Flame; now it makes your foe act.
 
 ## Twenty Five Purities Path
 

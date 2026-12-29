@@ -457,6 +457,7 @@ BUILDS = {
     # V adds Breath Held Long, Fifteen Miles (keystone: Hold 1 from the start), Over the Horizon, It Can
     #      Hear the String, Tyrant's Bane, Seeking Flight (keystone: +2 damage), Wild with Joy.
     'Shivering Arrow': lambda T: judging(T),
+    # This is still the tree from before its tidy-up in December 2026; arrow.py plays the new one.
     # The same nodes, let go as soon as there's Flame for it, and never before the last stage.
     'Shivering Arrow, hasty': lambda T: judging(T, wait=1),
     'Shivering Arrow, patient': lambda T: judging(T, wait=9),

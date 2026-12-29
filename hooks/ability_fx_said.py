@@ -486,21 +486,32 @@ SAID = {
 
     # ---- Krayu Mat and Aguray Mat
     "Once a turn, when you drop a foe, Rush another foe for free": [trig("drop", "freeRush", once="turn")],
-    "When an ally at Close is hit, you can move to Close with the attacker as your free move on your next turn, even if you've used it": [tag("petals")],
-    "Once a round, when a devil or a thing of black flame attacks an ally at Close, clash it for them":
-        [dict(x="int", on="attacked", who="ally", r=0, k="strike", once="round", do=[dict(e="clashFor")], **iff("devil"))],
-    "Foes you've made Immobile take a curse on attacks against your allies": [tag("pinned")],
-    "You can't be ambushed, and at the start of a fight you know if a devil is hiding nearby": NOTE,
+    # Falling Petals, Law in the Bones, Second Petal, Stiff Sadness and Carried Out of It are in play.js
+    # (petalsFall, nameBreaker, stiffen and an action of its own), by the name of the node
+    "Once a round, when a foe within Short damages you or an ally at Close, it takes holy fire equal to half your Tier (round up), ignoring Armor": [tag("petals")],
+    "Petal Shield reaches allies at Short, and gives half your Tier more vigor (round up)": [tag("petal2")],
+    "Once a fight, when an ally at Close is defeated or you're first bloodied, the next time you burn your soul costs nothing": [tag("stiff")],
+    "Once a round, when a foe hits you or an ally at Close, burn your soul for your Tier to halve the damage":
+        [dict(x="int", on="hit", who="any", r=0, k="strike", once="round", burn="T", do=[dict(e="half")])],
+    "Foes you've made Immobile take a curse on attacks against you and your allies": [tag("pinned")],
+    "You know when someone in sight breaks a vow, and you can't be ambushed": NOTE,
+    "At the start of each fight, name one foe as an oathbreaker: your first Strike against it each turn gets +1 boon": [tag("breaker")],
+    "Push every foe at Close one band for each stage showing": [P("foes", r=0, push="shown")],
+    "Fly up to one band for each stage showing and clear one status from yourself": [me("move", "shown"), me("clear")],
+    "You can bring an ally at Close, who clears one too": NOTE,
     "Halve one hit's damage from a hazard or the Art": [tag("hazHalf")],
 
     # the true form and the burned soul themselves are in play.js (showForm, burnSoul)
     "Once a fight, you can show your Wings without spending an action, and move one band for free as you do, ignoring Withdraw": [tag("featherStep", once="fight")],
-    "While your Wings show, your first attack each turn after you move a band gets +1 boon":
-        [P("boon", n=1, on="attack", once="turn", **iff("shown:1", "movedNow"))],
+    "While your Wings show, your first Strike each turn after you move a band gets +1 to hit and +1 damage for each stage showing":
+        [P("hit", n=1, on="strike", **iff("shown:1", "movedNow", "firstTurn")), P("edge", n="shown", on="strike", **iff("shown:1", "movedNow", "firstTurn"))],
+    "Once your Burning Crown shows, foes can't be Concealed from you": [tag("seeHidden", **iff("shown:2"))],
+    "In your Whole Form, your Presses and Strikes reach Medium": [P("reach", n=2, on="press", **iff("shown:3")), P("reach", n=2, on="strike", **iff("shown:3"))],
     "While your Wings show, your attacks ignore cover": [P("ignCover", n=1, on="attack", **iff("shown:1"))],
     "While your Wings show, your Presses reach Short too": [P("reach", n=1, on="press", **iff("shown:1"))],
-    "While your Wings show, your first Press each fight gives 1 more Flame": [P("pressFlame", n=1, on="press", once="fight", **iff("shown:1"))],
-    "While your Wings show, you can't be pushed or made Immobile": [P("immune", st=["push", "Immobile"], **iff("shown:1"))],
+    "While your Wings show, your first Press each turn against a foe below you takes 1 more Guard": [trig("pressHit", "guardSrc", 1, once="turn", **iff("shown:1", "tUnder"))],
+    "While your Wings show, you can't be made Immobile": [P("immune", st=["Immobile"], **iff("shown:1"))],
+    "Once your Burning Crown shows, you can't be knocked Prone either": [P("immune", st=["Prone"], **iff("shown:2"))],
     "Once a fight, a Strike in a Wave out to Medium that deals full damage to every foe in it":
         [P("atk", atk={"kind": "strike", "area": "wave", "reach": 2, "full": 1})],
     "Once a fight, when you fold away two or more stages at once, gain vigor equal to your Tier x 2": [tag("foldBack", once="fight")],
@@ -634,32 +645,36 @@ SAID = {
 
     # ---- Shivering Arrow (Judge, Draw and each stage of Hold are in play.js, HOLD_EDGE)
     "your Bow Strikes reach Long, and you have Judge, Draw and Hold (below)": [P("reach", n=3, on="strike", tag="Bow")],
-    "Blinded and concealment don't curse your Bow attacks against a foe you've already seen this fight": [tag("eyeSeen")],
-    "An arrow close enough to brush the lashes: the target, at any range your bow reaches, is Blinded": [A(kind="gambit", st=["Blinded"])],
-    "Once a fight, your drawn Strike comes out of a fold a hand's breadth from its target: it ignores cover, and no one can use an interrupt against it":
-        [P("ignCover", n=1, on="strike", once="fight", **iff("drawn")), P("noInt", n=1, on="strike", once="fight", **iff("drawn"))],
-    # no foe turns an ally's will against them
-    "You can't be made to attack an ally, and you get +1 to clashes of will against anyone who tries": NOTE,
-    "Meditate on one person for a scene, and the GM tells you truly whether it's right and proper to slay them": STORY,
-    "If it is, you get +1 boon against them for the story": STORY,
+    "Once a fight, an arrow close enough to brush the lashes: a foe you've judged, at any range your bow reaches, is Blinded":
+        [A(kind="gambit", st=["Blinded"], **iff("tJudged"))],
+    "Once a fight, your drawn Strike comes out of a fold a hand's breadth from its target: no one can use an interrupt against it":
+        [P("noInt", n=1, on="strike", once="fight", **iff("drawn"))],
+    # whether they deserve it is the GM's to say: play mode takes the archer's word
+    "If the foe you've judged deserves to die, your drawn Strikes against it get +1 boon": [P("boon", n=1, on="strike", **iff("drawn", "tJudged"))],
+    "You can meditate on one person for a scene, and the GM tells you truly whether they do": STORY,
+    "Nobody can make you attack someone you haven't judged": NOTE,
+    "Once a fight, when a foe you've judged moves while you're at Hold 2 or more, let go at it: a Strike with your bow":
+        [dict(x="int", on="foeMove", who="self", once="fight", do=[dict(e="strike")], **iff("tJudged"))],
     # play mode knows who is Guilty; "anyone else who abuses" is the GM's to say
     "+Tier damage against Guilty foes, and against anyone else who abuses those under their power": [P("dmg", n="T", on="strike", **iff("tGuilty"))],
-    "You aim by the life in things: darkness, smoke and fog never curse your Bow attacks against a living or undead foe": [tag("lifeAim")],
+    "You aim by the life in things: darkness, smoke, fog, concealment and being Blinded never curse your Bow attacks": [tag("lifeAim")],
     "A Strike with a Named Arrow counts as Declared, and it can't miss, so it never costs you your Flame": [tag("arrowDeep")],
     "In a rest, purify one arrow speaking a name; it can't miss that creature": [trig("fightStart", "ask", ask="arrow")],
     "When a fight starts, loose an arrow high over one band with no foe in it": [trig("fightStart", "ask", ask="loose")],
     "The first foe to enter that band takes a Strike from you as if you'd wagered its Guard (no Flame spent), with Tyrant's Bane": NOTE,
     "If no one enters, it falls harmlessly when the fight ends": NOTE,
     "Bands past Extreme don't make them harder to hit with": NOTE,
-    "Your arrows bend around cover and concealment": [P("ignCover", n=1, tag="Bow"), tag("arrowBend")],
-    "A Press with the bow at Medium; on a hit move one band": [A(kind="press", reach=2, hitMove=1)],
+    "Your arrows bend around cover, even full cover": [P("ignCover", n=1, tag="Bow"), tag("arrowBend")],
+    "A Press with the bow at Medium, then move one band": [A(kind="press", reach=2, hitMove=1)],
+    "In Drawn Breath, your Strike this turn counts as Hold 1": NOTE,  # play.js, quickN()
+    "It can still spend an action to Sprint": NOTE,
     "For when the knight must act now": NOTE,
     "You wear the order's bells": NOTE,
     "At the start of a fight, no foe can begin Concealed within Medium of you or an ally": [trig("fightStart", "bell")],
-    "When a foe attacks an ally within Medium of you, your next Bow Strike against it this round gets +2 damage":
-        [P("edge", n=2, on="strike", once="round", **iff("tAtkAlly:2"))],
+    "When a foe attacks you or an ally within Medium of you, your next Bow Strike against it gets +2 damage, until the end of your next turn":
+        [P("edge", n=2, on="strike", once="round", **iff("tAtkUs:2"))],
     "Quick Shot's move ignores Withdraw and can end on high ground": NOTE,
-    "Once a fight, a Strike at a foe within Long that has attacked an ally this round": [strike(reach=3, **iff("tAtkAlly:9"))],
+    "Once a fight, a Strike at a foe within Long that has attacked you or an ally since your last turn": [strike(reach=3, **iff("tAtkUs:9"))],
     "You need no judgment and no waiting: it counts as Hold 3, and can't be clashed": [A(asDrawn=3, noClash=1)],
 
     # ---- Twenty Five Purities Path (the eye itself is play.js, "the eye that can't close")
