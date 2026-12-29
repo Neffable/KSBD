@@ -9,7 +9,7 @@ title: Fierce Horse Soul
 - **Movement.** Its movement techniques are often borrowed by other schools. The best known is **Unlimited Chariot Sprinting**, which lets the user run at incredible speed over long distances without tiring.
 - **Endurance.** Students learn to endure harm, hardship and exhaustion in pursuit of a quarry, and build a unique constitution and command of internal force.
 - **The Ten-Thousand-Year Evil-Quelling Fist.** Its energy-conservation methods mean that a master who has trained for an age or more can release an attack of staggering power at very close range. It is aimed at foes who are too dangerous to subdue, or impossible to, and it takes huge concentration and a great store of internal force. Only the oldest angels can do it. "If any of them truly exist and can be roused to action, it would be a most terrible sight indeed."
-- **Great Chariot Cannon.** In the comic, an angel calls out "Fierce Horse Soul", "Evil-Crushing Fist!" and "Great! Chariot! Cannon!", and runs in low with lightning trailing behind. The point-blank punch goes off as a huge blast that carries on far past the foe.
+- **Great Chariot Cannon.** In the Ring of Power, 10 Vigilant Gaze calls out "Fierce Horse Soul", "Evil-Crushing Fist!" and "Great! Chariot! Cannon!" and runs in low at 6 Juggernaut Star, with lightning trailing behind. The point-blank punch goes off as a huge blast that carries on far past the foe (KoS 9-127).
 - **User:** **10 Vigilant Gaze Purges the Horizon** ([More people](../characters/others.md#10-vigilant-gaze-purges-the-horizon)).
 - **In Broken Worlds** [BW]: Fierce Horse Soul, Unlimited Chariot and Burning Finger are techniques of the **Law**, the enforcer of the Old Law.
 
