@@ -119,6 +119,10 @@ FIELD = (-1, 4)  # with foe_range: the bands there are, the party starting at 0 
 
 # Experiments for the second Discipline pass (disciplines.py); TUNE_ENV lets a run set them.
 TUNE = dict(
+    # Attribute perks (29 December 2026). True: a perk at 3 dots and another at 5 from Tier III, and a hero's best Attribute is
+    # at 5 dots by Tier III. False: the old numbers (a dot above 2 moved HP, Defense, starting Flame, Halo, gambits or Vigor).
+    # 'none', or names joined by '+' ('Heavy Hands+Iron Will'): level.py's Hero has exactly those perks, everyone else their own.
+    perks=True,
     # the Breath Disciplines help allies less and themselves more (29 December 2026)
     corona_ally=False,         # Corona also gives an ally within Short half as much vigor (before: True)
     corona_dmg=1,              # Corona: damage it adds to the Halo-Bearer's Strikes ('half': half their Tier, rounded up, was tried; before: 0)
@@ -415,6 +419,8 @@ def drop_halo(u):
     """A Signature is finished: Halo drops to 0, or to 5 if it was used at Halo 10."""
     if u.sig_low is not None:
         u.halo, u.sig_low = min(u.halo, u.sig_low), None
+        if 'Never Goes Out' in u.perks:
+            u.halo = max(u.halo, 3)
 
 
 HALO_END = {}  # character name -> Halo at the end of their last fight (for halo_carry)
@@ -480,6 +486,8 @@ class U:
         self.palm_turns = 0     # Medicine Palm: turns this doctor has ended
         self.st = {}            # status -> turns left (ticks at the end of the bearer's turn)
         self.halo = 0
+        self.perks = ()  # Attribute perks
+        self.not_yet = 0  # Not Yet: beaten, but up until this many of their turns have ended
         self.struck_own = False  # made a Strike on their own turn
         self.read = {}  # Read the Line: {foe: kept from the turn before}
         self.dark_used = False  # this turn's Smokeless Dark
@@ -660,6 +668,26 @@ def prey(u, t):
 # ---------------------------------------------------------------- the party
 
 # Path base Defense, HP, Armor and (optional) Edge and Guard (characters.md). paths.py swaps these to test changes.
+PERKS = [('Heavy Hands', 'Something Breaks'), ('Steady Hand', 'Roll with the Blow'), ('Quick Off the Mark', 'Two Moves Ahead'),
+         ('Already Burning', 'Never Goes Out'), ('The Setup', 'Right Where You Want Them'), ('Iron Will', 'Not Yet')]
+
+
+def grown(attrs, T):
+    """A hero's Attributes: by Tier III the best one has been raised to 5."""
+    best = max(attrs)
+    return tuple(5 if T >= 3 and i == attrs.index(best) else a for i, a in enumerate(attrs))
+
+
+def perks_of(attrs, T):
+    return tuple(p for a, (three, five) in zip(attrs, PERKS) for p, need, tier in ((three, 3, 1), (five, 5, 3)) if a >= need and T >= tier)
+
+
+def set_perks(u, perks):
+    u.perks = tuple(perks)
+    if 'Already Burning' in u.perks:
+        u.halo += 3
+
+
 ART_WILL = 1  # the Art Path's Will die at the start of a fight
 PATH_BASE = {'Iron': (6, 16, 1), 'Edge': (10, 10, 0, 'T'), 'Breath': (8, 12, 0, 0, 1), 'Art': (7, 12, 0)}
 
@@ -672,7 +700,11 @@ def base_pc(name, path, T, attrs, weapon='medium', armour='none', origin='Human'
         pe = T if TUNE['edge_dmg'] == 'tier' else int(TUNE['edge_dmg'])
     if not TUNE['one_mechanic']:
         pg = 0  # Breath's Guard came with the one mechanic
-    mi, gr, wi, pr, gu, re_ = (x - 2 for x in attrs)
+    if TUNE['perks']:
+        attrs = grown(attrs, T)
+        mi, gr, wi, pr, gu, re_ = (0,) * 6
+    else:
+        mi, gr, wi, pr, gu, re_ = (x - 2 for x in attrs)
     we, wh, wd = sim.WEAPONS[weapon]
     ag, aa = sim.ARMOUR[armour]
     u = U(name, 'pc', T, d + gr + wd, hp + 4 * T + mi, ar + aa, 2 + T + ag + pg, T + we + pe, T - 1 + wi)
@@ -680,12 +712,14 @@ def base_pc(name, path, T, attrs, weapon='medium', armour='none', origin='Human'
     u.quick = sim.LIGHT_FIRST if weapon == 'light' else 0  # its first Press each fight gives this much more Flame
     u.attrs, u.weapon, u.armour = attrs, weapon, armour
     u.vigmax = u.maxHP // 4 + 2 * re_
-    u.guile = gu
+    u.guile = gu + 2  # dots: gambits cost 1 Flame less for each above 2 (old rule)
     if u.F < 0:
         u.F = 0
         u.noflame_first = True
     if pr >= 1:
         u.halo = 1
+    if TUNE['perks']:
+        set_perks(u, perks_of(attrs, T))
     if path == 'Art':
         u.will = ART_WILL
     return u
@@ -730,7 +764,7 @@ def wall(T):
              'Plant the Staff mastery')
         u.loadout = ['Judgment', 'Twin Soul Form', 'Petal Shield', 'Blossoming Fire', 'Aguray Mat', 'Ten Thousand Places']
     u.vig = (T + 1) // 2  # Old Shell
-    u.vigmax = u.maxHP // 4 + 2
+    u.vigmax = u.maxHP // 4 + (0 if TUNE['perks'] else 2)
     if TUNE['wall_kit']:
         give(u, 'Plant the Staff A', 'Judgment A', 'Shield Wall B')
         if T >= 3:
@@ -899,7 +933,7 @@ def knight(T):
         give(u, 'Cleave Bone', 'Three Blows', 'Ruined Body', 'Exhausted Killer', 'Sever Rock', 'Terrible Sight',
              'Serious Blow', 'Evil School', "Knight's Fury", 'Shrug It Off', 'Grit Teeth mastery')
         u.loadout = ['Bloody Charge', 'Belligerent Oath', 'Cleave Bone', 'Sever Rock', 'Terrible Sight', "Knight's Fury"]
-    u.vigmax = u.maxHP // 4 + 2
+    u.vigmax = u.maxHP // 4 + (0 if TUNE['perks'] else 2)
     return knight_ladder(u, T) if TUNE['knight_kit'] else u
 
 
@@ -964,7 +998,7 @@ def halobearer(T):
             give(u, 'Close the Channel', "Doctor's Knowledge", 'Re-align', 'Set It Right', 'Last Press', 'Herb Lore',
                  'Stop the Heart', 'Diagnosis', 'Rekindle', 'Blaze of Glory', 'Burn Bright mastery')
             u.loadout = ['Wrong Meridian', 'Vigor Wash', 'Flame Lance', 'Stop the Heart', 'Re-align', 'Rekindle']
-            u.halo = 3
+            u.halo = 6 if 'Already Burning' in u.perks else 3
         return u
     # Ama keeps the oath: healing and Quiet Hands, never a Forbidden Point
     give(u, 'Healing Press', 'Set the Bone', 'Wrong Meridian', 'Lock the Knee', 'Burn Bright A', 'Shelter in Light',
@@ -977,7 +1011,7 @@ def halobearer(T):
         give(u, "Doctor's Eye", 'Physician, Heal Yourself', 'Re-align', 'Herb Lore', 'Last Press',
              'Diagnosis', 'Still the Heart', 'Rekindle', 'Blaze of Glory', 'Burn Bright mastery')
         u.loadout = ['Wrong Meridian', 'Close the Channel', 'Still the Heart', 'Re-align', 'Vigor Wash', 'Flame Lance']
-        u.halo = 3
+        u.halo = 6 if 'Already Burning' in u.perks else 3
     return u
 
 
@@ -1450,6 +1484,7 @@ class Fight(foe_moves.Moves):
             # Halo cools by 2 between fights and never carries above 5; a start value is a minimum
             if rules.get('halo_carry') and p.name in HALO_END and rng.random() < 0.5:
                 p.halo = max(p.halo, min(5, HALO_END[p.name] - 2))
+        self.striker = None  # whose Strike is under way
         self.fresh = {}  # Legend status window: (id, status) -> the Legend's turn count when it was put on
         if rules.get('foe_hp', 1) != 1:
             for f in foes:
@@ -1770,6 +1805,11 @@ class Fight(foe_moves.Moves):
     def status(self, t, s, dur=1, src=None):
         if not t.alive() or s in t.fx.get('immune', ()):
             return
+        if 'Iron Will' in t.perks and s in BAD and src is not t and not t.once['iron will'] and not (s == 'Bleeding' and t.own_wound) and not self.kept_out(t, s):
+            t.once['iron will'] = 1
+            use(t, 'Iron Will')
+            self.L(f'      {t.name}: Iron Will. {s} doesn\'t take hold.')
+            return
         if t.has('Still Mind'):
             if TUNE['still_mind'] == 'old':
                 if s == 'Dazed':
@@ -1805,6 +1845,13 @@ class Fight(foe_moves.Moves):
             t.hated = src
         self.L(f'      {t.name} is {s}.')
 
+    def kept_out(self, t, s):
+        """Would one of t's own abilities stop this status anyway? Then Iron Will isn't used up."""
+        return (s in ('Dazed', 'Pacified', 'Hatred') and TUNE['still_mind'] != 'old' and t.has('Still Mind') and t.once['mind_r'] != self.round
+                or s == 'Immobile' and t.has('Unbreakable Order')
+                or s in ('Dazed', 'Stunned') and TUNE['knight_kit'] and t.has('Shrug It Off mastery') and t.bloodied()
+                or bool(getattr(t, 'barred', None)) and s in t.barred[0] and self.round <= t.barred[1])
+
     # --- damage
     def pay_due(self, t, src):
         """You'll Pay for That: this foe dropped one of the Boss's lackeys."""
@@ -1836,7 +1883,7 @@ class Fight(foe_moves.Moves):
         return True
 
     def damage(self, t, d, src=None, area=False, pierce_vigor=False, what='hit'):
-        if not t.alive() or d <= 0:
+        if not t.alive() or d <= 0 or t.not_yet:
             return 0
         if getattr(t, 'aguray_by', None) is not None:
             self.L(f'      The flower of holy fire turns it aside.')
@@ -1870,6 +1917,11 @@ class Fight(foe_moves.Moves):
             self.L(f'      {src.name} is Guilty: {less} less damage.')
         if t.half_until_turn:
             d = (d + 1) // 2
+        if 'Roll with the Blow' in t.perks and src is not None and src.side == 'foe' and src is self.striker and not t.once['roll with']:
+            t.once['roll with'] = 1
+            d = (d + 1) // 2
+            use(t, 'Roll with the Blow')
+            self.L(f'      {t.name} rolls with the blow: half damage.')
         if t.fx and src is not None and src.side == 'pc':
             d = max(1, d - t.fx.get('dr', 0))
             if t.fx.get('halve') and not t.once['halve'] and d >= min(8, t.HP):
@@ -1906,6 +1958,11 @@ class Fight(foe_moves.Moves):
                     self.L(f'      {w.name} rekindles: {t.name} stays at 1 HP.')
                     break
         if t.HP <= 0:
+            if 'Not Yet' in t.perks and not t.once['not yet'] and src is not None and src.side == 'foe':
+                t.once['not yet'], t.not_yet, t.HP = 1, 2 if t.on_turn else 1, 1
+                use(t, 'Not Yet')
+                self.L(f'      {t.name}: Not Yet. Up until the end of their next turn.')
+                return d
             if t.side == 'pc' and not t.scar and self.R['scar']:
                 t.scar = True
                 t.HP = 1
@@ -2139,7 +2196,7 @@ class Fight(foe_moves.Moves):
         self.metrics['clash_won_def'] += 1
         w = t.F
         t.F = 0
-        d = sim.flame(w, self.rng) + t.Edge - max(0, a.armor())
+        d = sim.flame(w, self.rng, t.perks) + t.Edge - max(0, a.armor())
         self.damage(a, max(1, d), t)
         return 'def'
 
@@ -2187,7 +2244,7 @@ class Fight(foe_moves.Moves):
             self.gain_halo(t)
         self.L(f'    {t.name} clashes with {bid} Flame: {bid + self.ct(t) + bonus_t} against {wager + self.ct(a) + bonus_a}. {t.name} wins.')
         if band(t, a) <= t.reach:
-            d = sim.flame(margin, self.rng) + t.Edge - max(0, a.armor())
+            d = sim.flame(margin, self.rng, t.perks) + t.Edge - max(0, a.armor())
             if d > 0:
                 self.damage(a, d, t)
         else:
@@ -2951,13 +3008,21 @@ class Fight(foe_moves.Moves):
     def blow(self, a, w, label, single):
         """The damage a wager deals. An area rolls it once for everyone it hits."""
         if single:
-            return sim.flame(w, self.rng)
+            return sim.flame(w, self.rng, a.perks)
         key = (id(a), self.turn_id, label, w)
         if getattr(self, 'area_blow', (None,))[0] != key:
-            self.area_blow = (key, sim.flame(w, self.rng))
+            self.area_blow = (key, sim.flame(w, self.rng, a.perks))
         return self.area_blow[1]
 
-    def strike(self, a, t, wager=None, label='Strike', exposed=False, boons=0, bonus_hit=0, edge=0, pen=0,
+    def strike(self, a, *how, **more):
+        """A Strike, noting who is behind it: Roll with the Blow asks."""
+        before, self.striker = self.striker, a
+        try:
+            return self.one_strike(a, *how, **more)
+        finally:
+            self.striker = before
+
+    def one_strike(self, a, t, wager=None, label='Strike', exposed=False, boons=0, bonus_hit=0, edge=0, pen=0,
                declare=None, ignore_guard=False, twin=False, area=False, no_clash=False, art=False, double=False,
                ignore_armor=False, single=True, split=1, hold=None, again=0):
         """A Strike (or a technique that is one). Returns damage dealt or None on a miss.
@@ -3155,6 +3220,17 @@ class Fight(foe_moves.Moves):
             twin = True
             use(a, 'Hold Both')
         r, nat = self.attack_roll(a, t, boons, art)
+        if a.perks and not miss_auto:
+            need = defend - a.hit - bonus_hit - (a.will if a.will and art and a.has('Voice of Command') else 0)
+            if 'Right Where You Want Them' in a.perks and not a.once[('sure strike', id(t))]:
+                a.once[('sure strike', id(t))] = 1
+                if r < need:
+                    r = need
+                    use(a, 'Right Where You Want Them')
+            elif 'Steady Hand' in a.perks and r < need and not a.once['steady hand']:
+                a.once['steady hand'] = 1
+                use(a, 'Steady Hand')
+                r, nat = self.attack_roll(a, t, boons, art)
         self.striking = False
         if twin:
             r2, _ = self.attack_roll(a, t, boons, art)
@@ -3766,6 +3842,11 @@ class Fight(foe_moves.Moves):
         if getattr(u, 'opener', False):  # Cut Before the Bow spent one of the first turn's actions
             u.opener = False
             acts -= 1
+        if u.perks and not u.S('Stunned'):
+            for perk, n in (('Quick Off the Mark', 1), ('Two Moves Ahead', 2)):
+                if perk in u.perks and u.turns_taken == n:
+                    acts += 1
+                    use(u, perk)
         return acts
 
     def in_smoke(self, u):
@@ -3787,6 +3868,11 @@ class Fight(foe_moves.Moves):
             use(u, 'Smokeless Dark (Halo)')
 
     def end_turn(self, u):
+        if u.not_yet:
+            u.not_yet -= 1
+            if not u.not_yet and any(f.alive() for f in self.foes):
+                self.L(f'      {u.name} falls at last.')
+                self.damage(u, u.HP + u.vig, None)
         if TUNE['master'] == 'self':
             u.taught = set(u.lesson)
         self.close_openings(u, True)
@@ -5617,6 +5703,7 @@ class Fight(foe_moves.Moves):
             self.gain_halo(u)
             use(u, label)
             r, nat = self.attack_roll(u, t, 0, art)
+            r = self.sure_gambit(u, t, r)
             r += u.hit + (u.will if art and u.will and u.has('Voice of Command') else 0)
             if r >= t.defense(u):
                 self.L(f'    {u.name} uses {label} ({cost} Flame) on {t.name}: {r} vs {t.defense(u)}, hit.')
@@ -5725,6 +5812,14 @@ class Fight(foe_moves.Moves):
             return go(ftf, 'Find the flaw', 'Vulnerable', dur=2)
         return False
 
+    def sure_gambit(self, u, t, r):
+        """The Setup: the first gambit against each foe can't miss."""
+        if 'The Setup' in u.perks and not u.once[('sure gambit', id(t))]:
+            u.once[('sure gambit', id(t))] = 1
+            use(u, 'The Setup')
+            return max(r, t.defense(u) - u.hit)
+        return r
+
     def feint_cost(self, u):
         return max(1, 2 - (1 if u.has('Balanced') else 0) - max(0, u.guile - 2)
                    - (1 if (u.has('Feint Master') or u.has('Exquisite')) else 0))
@@ -5757,7 +5852,7 @@ class Fight(foe_moves.Moves):
         u.F -= cost
         self.gain_halo(u)
         use(u, 'Feint')
-        r = self.attack_roll(u, t, 0, False)[0] + u.hit
+        r = self.sure_gambit(u, t, self.attack_roll(u, t, 0, False)[0]) + u.hit
         hit = r >= t.defense(u)
         self.L(f'    {u.name} uses Feint ({cost} Flame) on {t.name}: {r} vs {t.defense(u)}, {"hit" if hit else "miss"}.')
         if hit:

@@ -44,7 +44,7 @@ Every open question in the first draft now has a decision. The reasons behind th
 | Grid or range bands? | Range bands, no grid | [Combat](combat.md#range-bands) |
 | Five Tiers or three? | Five Tiers | [Power scale](power-scale.md) |
 | How much system outside combat? | Light: ten actions and one d6 roll, with Attributes and specialties adding dice | [Beyond combat](beyond-combat.md) |
-| Attributes and Abilities? | Six Attributes in two even groups (Body, Spirit) that feed action rolls and a few sheet numbers but never add a choice in a turn; actions are the Abilities, with specialties. Action dots, specialties and Merits can be bought with XP | [Characters](characters.md#attributes) |
+| Attributes and Abilities? | Six Attributes in two even groups (Body, Spirit) that feed action rolls and give a perk in a fight at 3 dots and at 5; actions are the Abilities, with specialties. Action dots, specialties and Merits can be bought with XP | [Characters](characters.md#attributes) |
 | How much XP at creation? | 12 XP (was 6); the usual XP marks for each Tier are 25 / 62 / 100 / 150, a pace of about 28–46 sessions to Tier V | [Experience and trees](trees.md#experience-growing-between-tiers) |
 | Is the Art a Path? | Yes (the Art Path), but anyone can open the Art for XP. It isn't a tree: it's Words of the Art (verbs and subjects that combine into spells), plus workings outside combat | [Words of the Art](art.md) |
 | A shared party resource? | No. Teamwork comes from focused Presses, Exposed, and the support in the martial trees and sorceries. Disciplines look after their owner first | [Combat](combat.md) |

@@ -45,7 +45,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
 
   // Still Mind: no question about the status you're immune to, one about the others, and its name over your head either way
   const over = () => p.evaluate(() => [...document.querySelectorAll('.kp-fx-act')].map(e => e.textContent).join()), modal = p.locator('.kp-modal');
-  await p.evaluate(() => { const g = KSBDPlay.state(), T = KSBDPlay._t, u = g.turn.u; KSBDPlay.ui.setup.speed = 1; KSBDPlay.ui.setup.ask = true; u.st = {}; u.roundFlags = {}; u.has['Still Mind'] = 1; u.mind = 'Dazed'; T.setStatus(u, 'Dazed', 1, g.units.find(x => x.side === 'foe')); T.settleScars(); T.render(); });
+  await p.evaluate(() => { const g = KSBDPlay.state(), T = KSBDPlay._t, u = g.turn.u; KSBDPlay.ui.setup.speed = 1; KSBDPlay.ui.setup.ask = true; u.st = {}; u.roundFlags = {}; u.has['Still Mind'] = 1; u.once.ironWill = true; u.mind = 'Dazed'; T.setStatus(u, 'Dazed', 1, g.units.find(x => x.side === 'foe')); T.settleScars(); T.render(); });
   A.equal(await over(), 'Still Mind'); A.equal(await modal.count(), 0, 'asked about the status they are immune to');
   if (SHOTS) await p.screenshot({ path: path.join(SHOTS, 'still-mind-immune.png') });
   await p.waitForTimeout(1800); A.equal(await over(), 'Still Mind', 'it goes too soon'); await p.waitForTimeout(1500); A.equal(await over(), '');

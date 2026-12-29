@@ -9,7 +9,7 @@ A character has seven layers. Each is simple on its own, and the depth comes fro
 ## The seven layers
 
 1. **Origin** (by flame): Human, Devil, Angel or one of the Servant peoples. Each gives **two Advantages**, a **passive Halo effect**, a **Nature** (the flaw that can take you over) and its own rule for death. See [Origins](origins.md). Any Origin can swap its Nature for **the Fated**.
-2. **Attributes**: six ratings in two groups that shape your out-of-combat rolls and set a few numbers on your sheet. Two characters on the same Path and Discipline come out with different bodies and temperaments. See [Attributes](#attributes) below.
+2. **Attributes**: six ratings in two groups that shape your out-of-combat rolls. Each gives a perk in a fight at 3 dots and another at 5, so two characters on the same Path and Discipline don't fight the same way. See [Attributes](#attributes) below.
 3. **Path**: your role in a fight. There are four:
 
     | Path | Role | Base Def / HP, benefit | Path mechanic |
@@ -39,8 +39,8 @@ The [character creator](creator.md) walks through these steps, checks the number
 3. Rate your **Attributes**: 3 dots in Body and 3 in Spirit, on top of 1 in each.
 4. Rate your **actions** (6 dots) and pick **2 specialties**.
 5. Spend **12 XP** on tree nodes, Discipline abilities and their talents, an Attribute dot, action dots, specialties, Merit dots or [relic powers](relics.md) (see [Experience](trees.md#experience-growing-between-tiers)).
-6. Write **Convictions** (one Major, two Minor), pick a **Creed**, and take **Merits** (3 points, shifted by Presence; more cost XP).
-7. Choose [equipment](equipment.md), then work out your numbers: Defense (Path base + Grace shift), Guard (2 + Tier, +1 on the Breath Path), Armor (Path + worn armour), damage bonus (Tier + weapon, and your Tier again on the Edge Path), your weapon's bonus to hit, HP (Path base + 4 per Tier + Might shift), Vigor max (a quarter of HP + 2 × Resolve shift), Flame at start (Tier − 1 + Wits shift).
+6. Write **Convictions** (one Major, two Minor), pick a **Creed**, and take **Merits** (3 points; more cost XP).
+7. Choose [equipment](equipment.md), then work out your numbers: Defense (Path base, and a shield if you carry one), Guard (2 + Tier, +1 on the Breath Path), Armor (Path + worn armour), damage bonus (Tier + weapon, and your Tier again on the Edge Path), your weapon's bonus to hit, HP (Path base + 4 per Tier), Vigor max (a quarter of HP), Flame at start (Tier − 1), and Halo at start (0, or 3 with Presence 3).
 8. Choose your **loadout**: six active abilities and your Signature. Then pick the **Form** you start fights in. Forms, stances and interrupts don't need a slot.
 
 ### Starting above Tier I
@@ -55,26 +55,38 @@ The [character creator](creator.md) does this when you pick a Tier: it sets the 
 
 ## Attributes
 
-Every character rates **six Attributes**. They add depth at creation without adding anything to decide during a turn. An Attribute does two jobs:
+Every character rates **six Attributes** from 1 to 5. An Attribute does two jobs:
 
 - **It adds dice to action rolls** outside combat: you roll your action's dots plus the dots of the Attribute that fits how you do it (see [The action roll](beyond-combat.md#the-action-roll)).
-- **It sets a few numbers on your sheet**, worked out once when you make the character. Nothing on this list is a choice you make in a fight.
+- **It gives you a perk in a fight at 3 dots, and a second one at 5.** Perks work by themselves. There's nothing to pay and nothing to choose.
 
-Each Attribute is rated 1 to 5. A rating of **2 is the baseline**. Its **shift** is the rating minus 2: −1 at 1, 0 at 2, +1 at 3, +2 at 4, +3 at 5. The sheet numbers use the shift.
+| Attribute | Group | Covers | At 3 dots | At 5 dots, from Tier III |
+| --- | --- | --- | --- | --- |
+| **Might** | Body | Strength, toughness, raw physical power | **Heavy Hands.** When you roll damage dice, a 1 or a 2 counts as a 3. | **Something Breaks.** Each damage die that rolls a 6 adds another die, and that one can do it too. |
+| **Grace** | Body | Speed, balance, reflexes, a steady hand | **Steady Hand.** The first time your Strike misses in a fight, roll it again. | **Roll with the Blow.** The first Strike that hits you in a fight deals half damage. |
+| **Wits** | Body | Awareness, reaction, thinking on your feet | **Quick Off the Mark.** You have an extra action on your first turn of a fight. | **Two Moves Ahead.** You have an extra action on your second turn too. |
+| **Presence** | Spirit | Bearing, charm, menace, being noticed | **Already Burning.** You start each fight at Halo 3, so your Discipline's Halo active is on from the start (unless it needs a higher Halo). | **Never Goes Out.** Your Halo can't drop below 3 during a fight, even after your Signature. |
+| **Guile** | Spirit | Cunning, deceit, reading people and plans | **The Setup.** Your first gambit against each foe can't miss. | **Right Where You Want Them.** Your first Strike against each foe can't miss. It can still be clashed. |
+| **Resolve** | Spirit | Willpower, focus, faith, enduring pain | **Iron Will.** The first status a foe puts on you in a fight doesn't take hold. | **Not Yet.** Once a fight, when a hit would defeat you, you stay up and can't be hurt until the end of your next turn. Then you fall, unless the fight is over. |
 
-| Attribute | Group | Covers | Sheet numbers (per point of shift) |
-| --- | --- | --- | --- |
-| **Might** | Body | Strength, toughness, raw physical power | ±1 Max HP |
-| **Grace** | Body | Speed, balance, reflexes, a steady hand | ±1 Defense |
-| **Wits** | Body | Awareness, reaction, thinking on your feet | ±1 Flame at the start of a fight |
-| **Presence** | Spirit | Bearing, charm, menace, being noticed | ±1 Merit point at creation; at 3 or more, start each fight at Halo 1 |
-| **Guile** | Spirit | Cunning, deceit, reading people and plans | ∓1 Flame on the cost of your gambits (never below 1) |
-| **Resolve** | Spirit | Willpower, focus, faith, enduring pain | ±2 Vigor max and ±1 to your Debt limit |
+At 5 dots you have both perks, but the second one only works once you reach **Tier III**. A rating of 1 has no penalty in a fight. You just roll fewer dice outside one.
 
-**At creation**: every Attribute starts at 1. Place **3 more dots in each group** (so each group adds up to 6), up to 4 in one Attribute. A spread of 2, 2, 2 changes nothing on the sheet; 3, 2, 1 trades one number for another. The groups are split evenly on purpose: no spread makes a character stronger in a fight overall, it only makes them different, and the price of a body built for war is paid in the Spirit group and in the action rolls that use it.
-
-**Low Wits**: if your Flame at the start of a fight would be below 0, you start at 0 and gain no Flame at the start of your first turn.
+**At creation**: every Attribute starts at 1. Place **3 more dots in each group** (so each group adds up to 6), up to 4 in one Attribute. Someone with 3, 2, 1 has a perk. Someone with 2, 2, 2 is good at everything outside a fight and has no perk yet.
 
 **Growing**: an Attribute dot costs **6 XP**, at most one bought dot per Tier you've reached. The cap is **5** at every Tier, so a Tier I character can place 4 dots and buy the fifth with creation XP (see [Experience](trees.md#experience-growing-between-tiers)). A climb in Tier never raises Attributes on its own.
 
-**Why so few numbers**: everything an Attribute changes is a number you write down once, Defense, HP, Vigor, starting Flame and Halo, your gambit costs, a Debt limit. Your turn is still one move, two actions and the six abilities in your loadout.
+### How the perks work
+
+- **Damage dice** (*Heavy Hands*, *Something Breaks*) are the d6s your wagered Flame turns into: in a Strike, in the answer when you win a clash, and in anything else that deals damage by its wager. Flame left over isn't a die.
+- **A Strike that can't miss** is still rolled, because it can still crit. It can be clashed, halved or stopped by an interrupt like any other. The same goes for a gambit. If it's clashed or stopped before you roll, you haven't used the perk yet.
+- **Steady Hand** works before you count the miss, so a Declared Strike that lands the second time costs you nothing extra.
+- **Roll with the Blow** halves the damage after Armor, rounded up.
+- **An extra action** (*Quick Off the Mark*, *Two Moves Ahead*) follows the usual limits: still one Press and one Strike or gambit a turn. If you're Stunned that turn, you don't get it.
+- **Iron Will** covers [statuses](combat.md#statuses) from a foe. What your own abilities cost you, and hazards, don't use it up.
+- **Not Yet** doesn't wait for you to choose. When you fall at the end, you can still take a [Scar](combat.md#defeat-and-injury) if you have it. Healing before then doesn't stop the fall.
+
+??? note "Design note"
+
+    Until December 2026 each dot above or below 2 moved a number: HP, Defense, starting Flame, Merit points, gambit costs, or Vigor and Debt. In test fights a dot was worth next to nothing, and nobody noticed it at the table. The perks replace those numbers, and everybody now has what a rating of 2 used to give. [What each perk is worth](playtest.md#attribute-perks).
+
+    A character made before the change keeps their dots, their Merits and what they paid for them, and may move their Attribute dots around **once, for free**.

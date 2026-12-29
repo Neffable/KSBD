@@ -246,7 +246,7 @@ Each step is one attack roll at most, a die or two of damage, and some addition.
 
 ## Halo
 
-Halo is a 0–10 track for how brightly your atum is burning. Elites and Legends build it too ([Foes](foes.md#building-a-foe)); standard foes and mobs don't. It rises by 1 each time you spend Flame on a Strike, gambit or technique (once per action, not per point), and from overflow Flame. It **cools rather than resets**: when a fight ends, Halo drops by 2, and never stays above 5, so body-flame always has to be lit again in the new fight. A **long rest** or downtime puts it out (back to 0). Back-to-back fights start warmer, and running hot through a city has a cost: your atum is still showing when the next trouble finds you. Anything that starts you at a set Halo (Presence 3+, Soul Flame, Kindled and the like) is a minimum: if you are carrying more, keep it. The steps reuse the lore's atum tells:
+Halo is a 0–10 track for how brightly your atum is burning. Elites and Legends build it too ([Foes](foes.md#building-a-foe)); standard foes and mobs don't. It rises by 1 each time you spend Flame on a Strike, gambit or technique (once per action, not per point), and from overflow Flame. It **cools rather than resets**: when a fight ends, Halo drops by 2, and never stays above 5, so body-flame always has to be lit again in the new fight. A **long rest** or downtime puts it out (back to 0). Back-to-back fights start warmer, and running hot through a city has a cost: your atum is still showing when the next trouble finds you. Anything that starts you at a set Halo (*Already Burning* at Presence 3, Soul Flame, Kindled and the like) is a minimum: if you are carrying more, keep it. The steps reuse the lore's atum tells:
 
 | Halo | Tell | Effect |
 | --- | --- | --- |
@@ -256,7 +256,7 @@ Halo is a 0–10 track for how brightly your atum is burning. Elites and Legends
 | 6–9 | Body-flame: smokeless fire over the body | Active effect improves; you can't use stealth, unless your active effect gives you Concealment. Lower-Tier enemies are **shaken**: the first attack each of them makes against you each round takes a curse. This works both ways: an elite or Legend at Halo 6+ shakes lower-Tier characters. You may use your **Signature**, which drops Halo to 0 once it's finished, and your **big powers**: capstones and Tier IV actives that work once a fight or once a story (these don't lower Halo). |
 | 10 | Golden or iconic | As 6–9, but a Signature used at Halo 10 drops Halo only to 5. |
 
-**When Halo drops.** Your Halo drops when your Signature is finished, not when you start it, so your Halo active and body-flame still count during it. Halo you gain in the meantime goes too. If the Signature lasts past your turn, as *Perfect Counter* does, your Halo stays up until the start of your next turn. *Cut the Moment* drops it after its last extra turn. You can't use another Signature until your Halo has dropped.
+**When Halo drops.** Your Halo drops when your Signature is finished, not when you start it, so your Halo active and body-flame still count during it. Halo you gain in the meantime goes too. If the Signature lasts past your turn, as *Perfect Counter* does, your Halo stays up until the start of your next turn. *Cut the Moment* drops it after its last extra turn. You can't use another Signature until your Halo has dropped. With *Never Goes Out* (Presence 5) it only drops to 3.
 
 So a fight visibly heats up: the Signature and the big Tier IV and V powers come out when the fight earns them (around round 2 or 3) rather than in the first turn.
 

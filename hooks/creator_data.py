@@ -857,9 +857,16 @@ def parse_beyond(docs):
 def parse_attributes(docs):
     body = dict(sections(read(docs, "characters.md"), 2)).get("Attributes", "")
     rows = table(body)
-    _need(rows and rows[0][:4] == ["Attribute", "Group", "Covers", "Sheet numbers (per point of shift)"],
+    _need(rows and rows[0][:5] == ["Attribute", "Group", "Covers", "At 3 dots", "At 5 dots, from Tier III"],
           "characters.md", "the Attribute table")
-    attrs = [{"name": plain(a), "group": plain(g), "text": plain(c), "effect": plain(e)} for a, g, c, e in rows[1:]]
+
+    def perk(cell, dots, tier):
+        m = re.match(r"\*\*(.+?)\.\*\* (.+)$", cell.strip())
+        _need(m, "characters.md", "an Attribute perk as **Name.** Text")
+        return {"name": plain(m.group(1)), "text": plain(m.group(2)), "dots": dots, "tier": tier}
+
+    attrs = [{"name": plain(a), "group": plain(g), "text": plain(c), "perks": [perk(p3, 3, 1), perk(p5, 5, 3)]}
+             for a, g, c, p3, p5 in rows[1:]]
     _need(len(attrs) == 6 and {a["group"] for a in attrs} == {"Body", "Spirit"}, "characters.md", "six Attributes in Body and Spirit")
     return attrs
 

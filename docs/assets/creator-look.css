@@ -22,6 +22,7 @@ body:has(#ksbd-creator.kl) .md-content__inner > p { margin: 0; line-height: 0; }
 #ksbd-creator.kl .kc-meter span { background: #d9a94e; }
 #ksbd-creator.kl .kc-meter.over span { background: var(--kc-red); }
 #ksbd-creator.kl :is(h2, h3, h4, h5) { font-family: var(--kl-serif); color: #fff0d0; text-transform: none; letter-spacing: 0.02em; }
+#ksbd-creator.kl .ksbd-sheet :is(h2, h3, h4, h5) { font-family: inherit; color: var(--cs-red); text-transform: uppercase; letter-spacing: 0.05em; } /* the sheet is paper: keep its own headings */
 #ksbd-creator.kl .kc-sec > header h3 { font-size: 0.95rem; }
 
 /* ---- the top bar ---- */

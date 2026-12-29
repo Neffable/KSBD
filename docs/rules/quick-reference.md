@@ -62,7 +62,7 @@ Roll a d6 for each dot in the action and each dot in the Attribute that fits, an
 | **Active** | An ability you choose to use, and that takes a place in your loadout |
 | **Area** | An attack that hits more than one foe: a Burst, Sweep, Wave or Field ([Range bands](combat.md#range-bands)) |
 | **Armor** | Taken off the damage of every hit on you |
-| **Attribute** | One of six ratings for what you're like: Might, Grace, Wits, Presence, Guile, Resolve ([Attributes](characters.md#attributes)) |
+| **Attribute** | One of six ratings for what you're like: Might, Grace, Wits, Presence, Guile, Resolve. Each gives a perk in a fight at 3 dots and another at 5 ([Attributes](characters.md#attributes)) |
 | **Bloodied** | At half HP or less |
 | **Boon, curse** | A d6 added to your attack roll, or taken off it. They cancel out. If more than one is left, only the highest die counts ([The two attacks](combat.md#the-two-attacks)) |
 | **Capstone** | The last and greatest technique of a martial style |

@@ -92,8 +92,8 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
     await until(/Reaction/); pick(/^Clash of wills/); await until(/^Clash of wills/);
     const body = document.querySelector('.kp-modal').textContent, rows = [...document.querySelectorAll('.kp-mopt')].map(e => e.textContent), hp = f.HP = f.maxHP = 200, top = { margin: 9 + a.T - 3 - f.T, edge: a.edge };
     window._clash = async () => { pick(/^Wager 9/); await s; const lost = hp - f.HP; KSBDPlay.ui.setup.ask = was; f.armor = arm; t.render(); return lost; };
-    const m = top.margin, k = Math.floor(m / 3); // the margin is rolled: 1d6 for every 3, 1 for each left over
-    return { body, rows, lo: k + m % 3 + top.edge, hi: 6 * k + m % 3 + top.edge };
+    const m = top.margin, k = Math.floor(m / 3); // the margin is rolled: 1d6 for every 3 (never under 3: Heavy Hands), 1 for each left over
+    return { body, rows, lo: 3 * k + m % 3 + top.edge, hi: 6 * k + m % 3 + top.edge };
   }, [known, armor]);
   const land = () => p.evaluate(() => window._clash());
   let q = await clash({}); A.match(q.rows.join('|'), new RegExp('Wager 9: you win and counter for ' + q.lo + '–' + q.hi + ' minus Armor')); A.match(q.body, /Armor \(not known yet\)/); await shot('clash'); let got = await land(); A.ok(got >= q.lo - 2 && got <= q.hi - 2, 'countered for ' + got);
