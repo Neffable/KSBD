@@ -199,6 +199,8 @@ One character with the build in a bare party, which is closer to a real one:
 
 ### The hungry blade
 
+*The tree has been rebuilt since: see [Murderous Blade, reworked](#murderous-blade-reworked). This section is about the older one.*
+
 [Murderous Blade](styles.md#murderous-blade) used to need feeding only at rests, so its price hardly ever mattered in a fight, and from Tier II every kill healed all your HP. Now it has Hunger: up to +3 damage, paid for in blood. It's meant to be strong, but behind Ki Rata against one great foe and behind Sword Souls against anything. 3,000 fights a cell. *Murderous Blade* here is Drinking Edge, Taste, Scent of Blood, Frenzy, Drink the Fire, Starve the Blade, Choke on It and Feed Now at Tier III; Tier V adds Soul Draw, Never Sated, Long Draught, Loose the Leash, Deep Cut and Red Mouth.
 
 | Four of the build | Tier III Hard (2 elites) | Tier III Legend alone | Tier III Deadly | Tier V Hard (2 elites) | Tier V Legend alone | Tier V Deadly |
@@ -1126,6 +1128,29 @@ The [Shadow Arts](styles.md#the-shadow-arts) used to be one general-purpose assa
 **If it's too strong at your table,** make *Beetle's Back* cost 2 Flame, or have the Toad's blood Poison one foe a fight. **If it's too weak,** let every trick be fresh again when you've dropped a foe.
 
 `python3 tools/combat-sim/builds.py clans` prints the table, and `clans long` the long fights.
+
+## The Shadow Arts, tidied up
+
+Many of the [Shadow Arts](styles.md#the-shadow-arts) clans had tricks that only repeated their own obsession: a Bat paid an action for a glide it had for free, and a Wolf without a partner had nothing. Twenty-three nodes changed so that a clan's own tricks add to what it already does. Some have a line for that clan alone, and a lone Wolf names a prey.
+
+How many fights in 100 are won, before / after, 7,500 fights a cell. The party is one Shadow Arts fighter with three of other styles. Alone, foes have more HP so that the numbers don't all sit near 100. Differences of 1 or 2 points are mostly luck.
+
+| Tier | In a party, average of the clans | Alone, average of the clans | Alone, the Wolf |
+| --- | --- | --- | --- |
+| I | 58 / 58 | 77 / 77 | 70 / 75 |
+| II | 71 / 71 | 82 / 83 | 77 / 80 |
+| III | 68 / 68 | 74 / 77 | 61 / 77 |
+| IV | 75 / 75 | 78 / 80 | 67 / 78 |
+| V | 91 / 92 | 87 / 89 | 75 / 90 |
+
+- **In a party nothing much moves.** Every clan's average over the five Tiers changes by less than 2 points.
+- **The Wolf can hunt alone.** It was the weakest clan alone from Tier III, and now it's in the middle or above.
+- **The Panther pays a little.** *Panther Silence* used to mean that attacking never gave a Panther away. Now only a Press doesn't, which costs about 3 or 4 points at Tiers III and IV in a party.
+- **Tried and dropped.** A Scorpion's free traps dealing the damage bonus every time was worth 7 points at Tier III, so they deal the whole Tier, and only the first time for each foe. A Toad with no flat damage and no spines fell to 64% alone at Tier III.
+- ***Black Lotus* hardly shows.** Only about 1 Strike in 100 meets a foe that's already Poisoned, because poisoned foes are usually dead by then.
+- **Not played by the script:** movement, *Black Powder*, *Nobody Saw*, *Kick From the Dark*, *Weightless Drop*, *Wolf Pair*, *Wasp's Eye*, *Flicker Away* and the capstone.
+
+`python3 tools/combat-sim/shadow_arts.py 2500 party` runs the table, and `solo ease=1.35,1.4,1.4,1.6,1.8` the lone fights. The older table in [One obsession](#one-obsession) uses the tricks as they were.
 
 ## Path balance
 
@@ -3348,6 +3373,34 @@ One Pankrash fighter with three fighters of other styles: how many more fights i
 - **Not played by the script:** throws, hazards, Halo from a crowd, allies' Strikes turned, *Arrows Too*, *Empty the Hand* and the capstone.
 
 `python3 tools/combat-sim/pankrash.py` runs the table. Like Sword Law's, it lets anyone Declare, so don't compare it with the older style tables.
+
+## Murderous Blade, reworked
+
+The idea is that the weapon feeds you for as long as you feed it. The old tree didn't hold to that. Its Hunger only rose on a round when you drew no blood, which hardly ever happened, and many of its nodes gave a little Flame, which any other style can do. Now Hunger rises at the end of every turn on which you don't drop a foe, hit or miss, and gives +2 damage a point. One amount, a drink (your Tier + 1), runs through the tree, and most of its healing comes from blood and deaths.
+
+`murderous_blade.py` plays each branch to its keystone, and adds a few nodes from the rest of the tree at Tier V. The numbers are wins in 100 over three kinds of fight, 2,000 of each, before and after. They're good to about 2 points.
+
+| One fighter in a mixed party | Tier I | Tier II | Tier III | Tier IV | Tier V |
+| --- | --- | --- | --- | --- | --- |
+| No style | 50 | 58 | 52 | 51 | 75 |
+| Drain | 62 / 65 | 75 / 74 | 69 / 67 | 75 / 71 | 88 / 89 |
+| Hunger | 52 / 56 | 63 / 69 | 57 / 61 | 58 / 67 | 84 / 88 |
+| The Bargain | 53 / 57 | 62 / 67 | 58 / 60 | 59 / 66 | 87 / 89 |
+
+| Alone | Tier I | Tier II | Tier III | Tier IV | Tier V |
+| --- | --- | --- | --- | --- | --- |
+| No style | 77 | 78 | 69 | 63 | 57 |
+| Drain | 93 / 92 | 94 / 92 | 89 / 83 | 88 / 79 | 83 / 79 |
+| Hunger | 83 / 84 | 82 / 85 | 76 / 81 | 71 / 83 | 81 / 87 |
+| The Bargain | 81 / 85 | 82 / 86 | 73 / 77 | 78 / 85 | 89 / 92 |
+
+- **The three branches are closer together.** Drain used to be far ahead in a party, by up to 17 points at Tier IV. It's still a little ahead at most Tiers, and Hunger and The Bargain have caught up.
+- **Drain alone gives up the most:** 9 points at Tier IV. A lone fighter gets fewer kills to feed on, and *Deep Cut* costs Flame now. With no cost it was worth 7 points on its own, which was too much.
+- **+1 damage a point wasn't enough.** With the new clock, the Form was then worth 0 to 1 point from Tier III, because the weapon drinks far more often.
+- **The size of the drink sets the balance.** At twice your Tier, the Hunger branch loses 1 to 3 points in a party and up to 11 alone.
+- **Never Sated is a Strike now, not an action.** The extra action did nothing in the test, because nobody had Flame left to use it.
+- **Watch the capstone.** *Ten Thousand Fed* adds 1 to 5 points in a party. Alone it adds 2 to 14, and Drain gets the most: it goes from 81 to 95.
+- *Killer's Appetite*, *Red Haze*, *Bloodhound* and feeding at rests aren't in these numbers. The script has no map, so a foe or an ally is at Close about as often as not.
 
 ## The stone on your own
 

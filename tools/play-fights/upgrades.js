@@ -111,7 +111,6 @@ function tests({ K, X, mk, diff, HIT }) {
   T['Know the Style'] = async () => { const c = mk({ form: 'Road Stance', abil: ['Know the Style'] }); return Object.keys(c.u.lessons).length === 1; };
   // ---- Murderous Blade
   T['Drinking Edge, Soul Hoard'] = async () => { const c = mk({ abil: ['Drinking Edge', 'Soul Hoard'], F: 6, gear: 'Sword (Medium)', atags: ['Bladed'] }); c.u.HP = 39; c.u.vig = 0; c.u.thirst = 2; c.X.defeat(c.f, c.u); return c.u.HP === 40 && c.u.vig === 1 && c.u.thirst === 0; };
-  T['Never Sated, Always Hungrier'] = async () => { const c = mk({ abil: ['Never Sated', 'Always Hungrier'] }); c.G.turn.struck = true; c.G.turn.acts = 0; c.X.defeat(c.f, c.u); return c.G.turn.acts === 1 && !c.G.turn.struck; };
   T['Bloodhound'] = async () => { const c = mk({ abil: ['Bloodhound'], two: 1, at2: 1 }); c.g.HP = 50; await c.X.freeMove(c.u, { to: c.g.pos }); return c.u.pos === c.g.pos && c.G.turn.acts === 2; };
   // ---- Heavy Crashing Wave
   T['Crushing Return, Breakers'] = async () => { const c = mk({ abil: ['Crushing Return', 'Breakers'], two: 1, at2: 1 }); await c.X.moveAway(c.f, c.u, 1, true, true, { c: c.g.pos, r: 0 }); return c.S(c.f, 'Prone') && c.S(c.g, 'Prone') && c.g.HP === 196; };
