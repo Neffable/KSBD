@@ -2146,13 +2146,13 @@ Slow exercises, done every day, that set a seal in the body for each element. Th
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Answer in Wood** | Passive | Practice | When you let Wood go, gain vigor equal to your Tier. |
-| II | **Shelter of the Branches** | Upgrade of *Answer in Wood* | Answer in Wood | One ally at Close to you gains the same vigor. |
+| II | **Shelter of the Branches** | Upgrade of *Answer in Wood* | Answer in Wood | One ally at Close to you gains the same vigor. If no ally is at Close, you gain extra vigor instead, equal to half your Tier (rounded down). |
 
 **Branch: Fire** (it spreads).
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Answer in Fire** | Passive | Practice | When you let Fire go, the target takes 2 damage, ignoring Armor. |
+| I | **Answer in Fire** | Passive | Practice | When you let Fire go, the target takes 2 damage, or 3 from Tier IV, ignoring Armor. |
 | II | **Fire Finds Fuel** | Upgrade of *Answer in Fire* | Answer in Fire | Every other foe at Close to the target takes the same damage. |
 
 **Branch: Earth** (it moves you).
@@ -2160,7 +2160,7 @@ Slow exercises, done every day, that set a seal in the body for each element. Th
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Answer in Earth** | Passive | Practice | When you let Earth go, you may push the target one band. |
-| II | **The Mountain Leans** | Upgrade of *Answer in Earth* | Answer in Earth | The target is also Prone. |
+| II | **The Mountain Leans** | Upgrade of *Answer in Earth* | Answer in Earth | The target is also Immobile until the end of its next turn. |
 
 **Branch: Metal** (it cuts through).
 
@@ -2180,15 +2180,18 @@ Slow exercises, done every day, that set a seal in the body for each element. Th
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| III | **Each Feeds the Next** | Passive | Answer in Wood + Answer in Fire + Answer in Earth + Answer in Metal + Answer in Water | After you break a seal, the next one in the cycle is *fed*. You can break a fed seal against any hit that damages you, whatever its element, and you gain 1 Flame when a hit breaks it. Once a round, when an answer lands, you may also spend 1 Flame to break the fed seal yourself, without being hit, and hold its element. |
+| II | **One Feeds the Other** | Passive | Answer in Wood or Answer in Fire or Answer in Earth or Answer in Metal or Answer in Water | After you break a seal, the next one in the cycle is *fed*, as long as you know both of their answers. You can break a fed seal against any hit that damages you, whatever its element. |
+| III | **Each Feeds the Next** | Passive | One Feeds the Other + Answer in Wood + Answer in Fire + Answer in Earth + Answer in Metal + Answer in Water | Once a round, when an answer lands, you may break the fed seal yourself for free, without being hit, and hold its element. |
 
 **Capstone (Tier V, needs Each Feeds the Next):** **Five Breaths, One Body**: when you've broken five seals in a row in the order of the cycle, starting anywhere, your next attack that hits lands all five answers at once, and all five seals mend.
 
-**An example.** Vess fights in Sword Law and knows the whole cycle. A devil's claws hit for 6: Vess breaks Wood, takes 5 and holds it. On Vess's turn the Press hits, so Wood goes and Vess gains vigor. Fire is fed now, and Vess pays 1 Flame to break it at once. The Strike that follows hits, and the devil takes 2 more damage, straight through its Armor. Earth is fed next, and the hammer that comes back at Vess, or any other hit, will break it.
+**An example.** Vess fights in Sword Law and knows the whole cycle. A devil's claws hit for 6: Vess breaks Wood, takes 5 and holds it. On Vess's turn the Press hits, so Wood goes and Vess gains vigor. Fire is fed now, and Vess breaks it at once, for free. The Strike that follows hits, and the devil takes 2 more damage, straight through its Armor. Earth is fed next, and the hammer that comes back at Vess, or any other hit, will break it.
 
 ??? note "Design note"
 
-    The lore gives this style one short entry, which is about not being hurt the first time. That's too thin for a full tree and too good to be a single node, so it became the first companion art: about 50 XP for all of it, a third of a full style. The exercises, the five elements and "only the first time" come from the lore. The answers and the cycle are this game's own. See [Playtest results](playtest.md#a-companion-beside-every-style) for how it was measured.
+    The lore gives this style one short entry, which is about not being hurt the first time. That's too thin for a full tree and too good to be a single node, so it became the first companion art: about 54 XP for all of it, a third of a full style. The exercises, the five elements and "only the first time" come from the lore. The answers and the cycle are this game's own. See [Playtest results](playtest.md#five-elements-tidied-up) for how it was measured.
+
+    In the tests, a seal that took off 2 damage at Tier V made a lone fighter stronger than the same XP in their main style. So a seal always takes off 1, and it's the answers that grow.
 
 ## Fierce Horse Soul
 
