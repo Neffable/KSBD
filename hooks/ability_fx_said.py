@@ -568,23 +568,23 @@ SAID = {
     "While you're just a head, you can also Strike a foe your teeth can reach at the end of the round": [tag("headWeeks")],
 
     # ---- Demon Flips the Cart
-    # The furnace: "fireEdge" is 2, and 3 with a keystone; the two after it are the other keystones' gifts to
-    # the Form (0 without them). Lighting the fire, Fuel, meals, what the fire takes and the strength it
-    # carries into other Forms are in play.js: setFire, burnFuel, carriedFire.
+    # The furnace: "fireEdge" is the fire's damage. Lighting it, Fuel, meals, what the fire takes, the strength it
+    # carries into other Forms and what the three keystones add to the Form are in play.js: setFire, burnFuel,
+    # carriedFire, flung (Throw the Ship), shoulder (Shoulder It), lastStand (Last Meal).
     "you can light the fire in your flesh, and put it out (below)": [tag("furnace"), trig("fightStart", "ask", ask="fed")],
-    "While it's lit, your Unarmed Strikes and thrown objects get +2 damage":
-        [P("edge", n="fireEdge", on="strike", tag=["Unarmed", "Thrown"], **iff("lit")), P("armor", n="fireArmor", **iff("lit", "fuel")), P("dmg", n="lastMeal", on="strike", **iff("noFuel"))],
+    "While it's lit, your Unarmed Strikes and thrown objects get +3 damage": [P("edge", n="fireEdge", on="strike", tag=["Unarmed", "Thrown"], **iff("lit"))],
     "While you're burning empty, your Unarmed Strikes and thrown objects deal +2 damage, and the fire takes 2 HP less from you":
-        [tag("emptyBelly"), P("dmg", n=2, on="strike", tag=["Unarmed", "Thrown"], **iff("noFuel"))],
-    "While you're burning empty, your Strikes deal +2 damage": [P("dmg", n=2, on="strike", **iff("noFuel"))],
+        [tag("emptyBelly"), P("dmg", n="emptyBelly", on="strike", tag=["Unarmed", "Thrown"], **iff("noFuel"))],
+    "Empty Belly's extra damage is your Tier, not 2": NOTE,  # gv("emptyBelly") in play.js
+    "While the fire is lit, you can't be Weakened or Poisoned": [P("immune", st=["Weakened", "Poisoned"], **iff("lit"))],
+    "While the fire is lit, steam hides you: attacks against you from Short or further take a curse": [P("curseIn", n=1, **iff("lit", "!aClose"))],
     "While the fire is lit, whatever you throw at a foe beyond Close hits as a Burst": [tag("boulder", **iff("lit"))],
     "While the fire is lit, your Strikes ignore Scale and cover": [P("ignScale", on="strike", **iff("lit")), P("ignCover", **iff("lit"))],
-    "When you drop a foe, you prop it in the way: +1 Defense until your next turn": [trig("drop", "def", 1)],
-    "You can't be pushed by a foe of your size or smaller": [P("immune", st=["push"], **iff("!bigger"))],
-    "Your Unarmed Strikes and thrown objects (Thrown) deal +1 damage, and Hook costs you 1 less Flame":
-        [P("dmg", n=1, on="strike"), cost("Hook", less=1, min=1)],
+    "When you drop a foe at Close, you prop it in the way until the end of your next turn: you have heavy cover, and other foes must spend an extra action to come to Close to you":
+        [trig("drop", "heap", 1, **iff("close"))],
+    "While the fire is lit, nothing can push you or knock you Prone": [P("immune", st=["push", "Prone"], **iff("lit"))],
     "When you throw a foe into another creature, both take your Tier in damage and the second is Dazed (once a fight for each foe)":
-        [P("pushCrash", n="T", st2=["Dazed"], **iff("did:Hurl a Man"))],
+        [P("pushCrash", n="T", st2=["Dazed"], **iff("threw"))],
     "If an ally Rescues you after Last Meal, you come back at half HP instead of a quarter": STORY,
 
     "The first Strike against you each round from a foe at Close takes a curse": [P("curseIn", n=1, once="round", **iff("aClose", "isStrike"))],
