@@ -13,6 +13,7 @@ What's there now (all by Scott Buckley, CC BY 4.0, from www.scottbuckley.com.au)
   cut.py Juggernaut.mp3 juggernaut 1.6 1.929 213.16
   cut.py sb_goliath.mp3 goliath 0.6 0.80 372.85
   cut.py sb_beyondthesewalls.mp3 beyond-these-walls 1.1 1.43 408.48
+  cut.py sb_sanctuary.mp3 sanctuary 0.85 1.15 241.2
 """
 import pathlib
 import subprocess

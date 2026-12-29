@@ -1,4 +1,4 @@
-// The arena's and the tutorial's music, for play.js, which says which track to play and how loud.
+// The menu's, the arena's and the tutorial's music, for play.js, which says which track to play and how loud.
 // Each track is cut into short pieces (tools/music/cut.py) that are fetched as they're
 // needed and played back to back, for ever: a whole one, unpacked, is more memory than
 // a phone will spare. Every piece runs on a little under the next, and one fades into
@@ -7,8 +7,9 @@
 window.KSBDMusic = (function () {
   "use strict";
   // n pieces of len seconds. After the last comes "loop": the first with the ending still ringing over it
-  // gain: how loud a track is beside the others. The tutorial's is there to be read over
-  var TRACKS = { juggernaut: { n: 14, len: 15.08793, gain: 1 }, goliath: { n: 25, len: 14.882, gain: 1 }, "beyond-these-walls": { n: 27, len: 15.07593, gain: 0.5 } };
+  // gain: how loud a track is beside the others. The menu's and the tutorial's are there to be read over
+  var TRACKS = { juggernaut: { n: 14, len: 15.08793, gain: 1 }, goliath: { n: 25, len: 14.882, gain: 1 }, "beyond-these-walls": { n: 27, len: 15.07593, gain: 0.5 },
+    sanctuary: { n: 16, len: 15.00312, gain: 0.5 } };
   var LEVELS = { quiet: 0.1, normal: 0.25, loud: 0.5 }, JOIN = 0.1, FADE = 1.6, AHEAD = 8, AWAY = 75;
   var me = document.currentScript, home = me ? me.src.replace(/play-music\.js.*$/, "music/") : "music/";
   var now = null, level = "normal", ctx = null;

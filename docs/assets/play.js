@@ -17436,17 +17436,17 @@
     return '<div class="kp-row kp-speed"><span>Sound</span>' + VOLS.map(function (o) { var on = o[0] === now; return '<button type="button" class="kp-btn kp-sm' + (on ? " kp-on" : "") + '" aria-pressed="' + on + '" data-soundset="' + o[0] + '">' + o[1] + "</button>"; }).join("") + "</div>";
   }
   ["pointerdown", "touchend", "keydown"].forEach(function (k) { document.addEventListener(k, function () { if (soundOn() && SND.wake) SND.wake(); }, { capture: true, passive: true }); });
-  // The arena and the tutorial have music, with a volume of its own, and the sound switch silences it too.
+  // The app's menus, the arena and the tutorial have music, with a volume of its own, and the sound switch silences it too.
   // A friend's copy of the fight carries the track's name (G.tune), since the run is the host's.
-  var MUSIC_KEY = "ksbd-play-music";
+  var MUSIC_KEY = "ksbd-play-music", MENU_TUNE = GAME.title ? "sanctuary" : null; // the rules page has no menu music
   function musicLevel() { try { var v = localStorage.getItem(MUSIC_KEY); return v === "off" || MUS.levels && MUS.levels.indexOf(v) >= 0 ? v : "normal"; } catch (e) { return "normal"; } }
   function tune() {
-    if (TUT.on) return UI.screen === "play" ? "beyond-these-walls" : null;
+    if (TUT.on && UI.screen === "play") return "beyond-these-walls";
     var fight = UI.screen === "play" && G;
-    if (NET.guest) return fight ? G.tune || null : UI.screen === "together" ? NET.tune() : null;
+    if (NET.guest) return fight ? G.tune || null : UI.screen === "together" && NET.tune() || MENU_TUNE;
     var t = fight || UI.screen === "setup" ? CAMP.arena.tune(fight ? G : null) : null;
     if (fight) G.tune = t || undefined;
-    return t;
+    return t || (fight ? null : MENU_TUNE);
   }
   function music() { var t = tune(), v = musicLevel(); if (MUS.play) MUS.play(soundOn() && v !== "off" ? t : null, v, SND.context); }
   function setMusic(v) {
