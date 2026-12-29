@@ -597,36 +597,40 @@ SAID = {
 
     # ---- Flying Snow
     "Areas can't target you unless you're at their centre": [tag("noArea")],
-    "Once a fight, become Concealed as a free action, even with foes at Close": [me("conceal")],
+    "You leave no tracks": NOTE,
+    "Once a fight, vanish into a flurry of snow: you're Concealed, even with foes at Close, and gain 1 Drift": [me("conceal"), me("drift")],
+    "A Press that also gives the target Hatred of you": [dict(x="atk", atk={"kind": "press", "hatred": 1, "hitMove": 1})],
+    "Then you can move one band, ignoring Withdraw": NOTE,
     # Drift ("adrift": light, not solid; "crash": this Strike takes your weight back; "drift:3": 3 or
     # more Drift). Earning it, drifting off a miss and the crash itself are in play.js: addDrift, driftMiss, driftFall.
     "you weigh almost nothing": NOTE,
     "You have +1 Defense, but your Strikes deal half damage": [P("def", n=1, **iff("adrift")), P("halfOut", n=1, on="strike", **iff("adrift", "!crash"))],
     "You gather Drift when you move and when attacks miss you, and you can take your weight back to put all of it into one Strike":
         [tag("drift"), P("dmg", n="drift", on="strike", **iff("crash"))],
-    "While you're light, +1 Defense": [P("def", n=1, **iff("adrift"))],
+    "If you moved on your turn, +1 Defense while you're light, until the start of your next turn": [P("def", n=1, **iff("adrift", "movedNow"))],
     "Once a round, after a hit while you're light, move one band away, halve the damage and gain 1 Drift":
         [dict(x="int", on="hit", who="self", once="round", **iff("adrift"), do=[dict(e="move", n=1), dict(e="half"), dict(e="drift", n=1)])],
     "A Strike with 5 or more Flame behind it gives you 2 Drift when it misses you, not 1": [tag("harder")],
     "When a foe at Close misses you and the blow carries you, it can stumble after you into the band you land in": [tag("dance")],
     "If there's a hazard there, the foe is hurt as if you'd pushed it in": NOTE,
-    "Once a round, when a foe misses you while you're light, it loses 1 more Flame": [tag("chased")],
-    "Once a round while you're light, an attack that would hit you misses instead on a d6 roll of 6, or 5-6 if it's Declared":
-        [P("dodge", n=6, decl=5, once="round", **iff("adrift"))],
+    "Your crash gets +1 boon against a foe that has missed you since your last turn": [P("boon", n=1, on="strike", **iff("crash", "tMissedMe"))],
+    "Once a round, when a foe with Hatred of you misses you, gain 1 more Drift": [tag("laughing")],
     "Your free move covers three bands, and tight spaces no longer keep blows from carrying you": [P("freeMove", n=3)],
     "You start each fight with 1 Drift, and on high ground if there is any in the scene": [trig("fightStart", "perch"), trig("fightStart", "drift")],
     "Your crash ignores 2 Armor": [P("pierce", n=2, on="strike", **iff("crash"))],
     "When a Strike you make while light hits, gain 1 Drift": [tag("lightHit")],
     "If you've moved two or more bands this turn, your crash gets +1 to hit": [P("hit", n=1, on="strike", **iff("crash", "moved2"))],
-    "A crash that spends 3 or more Drift also leaves the target Prone": [tag("intoGround")],
+    "When a crash that spends 3 or more Drift hits, it also pushes the target one band": [tag("intoGround")],
     "If your crash misses, keep half your Drift, rounded down": [tag("settle")],
     "Once a fight, when your crash hits, you're light again at once": [tag("lightAgain", once="fight")],
     "You hear anything that moves within Medium, so Concealed foes there get no boon against you": [tag("windEar")],
-    "A move of two or more bands counts as a teleport for your abilities (you still gain Drift from it), and the first time you teleport each round, gain 1 Flame":
-        [tag("foldWind"), trig("teleport", "flame", 1, once="round")],
-    "Once a fight, a Rush from above": [rush()],
-    "The Press gives 1 more Flame, on top of the Rush's, and the target is Prone": [A(plus=1, st=["Prone"])],
-    "Descend also lowers the target's Guard by 1 more": [rider("Descend", guard2=1)],
+    "A move of two or more bands counts as a teleport for your abilities, and your teleports give Drift as moving does": [tag("foldWind")],
+    "On your first turn each fight it covers three, and can give you 3 Drift": [P("freeMove", n=3, **iff("openTurn")), tag("farStart")],
+    "When you crash on a foe who is really below you, because you're in the air or on high ground, the crash deals extra damage equal to half your Tier (rounded up)":
+        [P("dmg", n="hT", on="strike", **iff("crash", "overhead"))],
+    "Once a fight, leap at a foe within Short, ignoring Withdraw, gain 2 Drift, then crash on it from high ground":
+        [dict(x="atk", atk={"kind": "strike", "weight": 1, "leapIn": 1, "if": ["adrift"]})],
+    "Descend is made at the target's Guard − 2": [rider("Descend", guardMinus=2)],
 
     # ---- Shivering Arrow (Judge, Draw and each stage of Hold are in play.js, HOLD_EDGE)
     "your Bow Strikes reach Long, and you have Judge, Draw and Hold (below)": [P("reach", n=3, on="strike", tag="Bow")],
@@ -1141,13 +1145,19 @@ SAID = {
     # ---- Invincible Heavy Crashing Wave (the wave, Depth and Drink are written out in play.js)
     "Your Strikes reach Short, and the wave can start there": [P("reach", n=1, on="strike")],
     "Once a fight, a Strike whose wave doesn't stop at your Depth: it catches every foe within Medium of you, and every body of every mob there": [strike()],
-    "Once a fight, hold out your bowl: each ally within Short who has Flame gives you 1": [me("beg")],
+    "Once a fight, hold out your bowl and take whatever they give you": [me("beg")],
+    "Until the start of your next turn, each foe's Strike that hits you adds 1 to your Depth, past its limit": NOTE,
+    "It lasts until the end of that turn": NOTE,
+    "While you have no Burden, add half your Depth to your Guard": [P("guard", n="hD", **iff("poor"))],
     "Improvised weapons are Medium in your hands, with no curse: a bench, a door, a cartwheel, somebody's uncle": NOTE,
     "Foes pushed off Extreme or into a drop are out of the fight": [tag("cliff")],
-    "Your pushes move foes of any size, and a foe you push into another foe makes both take damage equal to your Tier":
-        [tag("pushScale"), P("pushCrash", n="T")],
-    "Needs water in the scene (a pool, a cistern, rain)": [A(water=1)],
-    "A lash of it grabs a foe at Short: pull it to Close and it's Immobile": [A(kind="gambit", reach=1, pullIn=1, st=["Immobile"])],
+    "A foe you push into a wall or another foe stops there and takes damage equal to half your Tier (rounded up), and so does whoever it hits": [P("pushCrash", n="hT", stop=1)],
+    "Foes thrown by the same wave don't hit each other": NOTE,
+    "When you push a foe into a wall or another foe, add your damage bonus to the damage": [P("pushCrash", n="E", stop=1)],
+    "Your pushes move foes of any size": [tag("pushScale")],
+    "When you Strike a foe bigger than a person, every body its wave catches takes 1 more damage": [tag("bigWave")],
+    "Lash out with whatever's there: a wet coat, a rope, a tablecloth, somebody's belt": NOTE,
+    "It grabs a foe at Short: pull it to Close and it's Immobile": [A(kind="gambit", reach=1, pullIn=1, st=["Immobile"])],
 }
 
 # ------------------------------------------------------------ talents and masteries

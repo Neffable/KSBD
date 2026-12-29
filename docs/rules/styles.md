@@ -977,50 +977,47 @@ You can't hit snow. The wind of the blow carries it away. Drift until they're ti
 
     Scroll sideways on a small screen, or [open it full size](tree-diagrams/flying-snow.svg).
 
-**Branch: Leaf** (drifting and mockery). Keystone **You Can't Hit Snow** adds to the Form: a blow that carries you can carry you two bands.
+**Branch: Leaf** (how you make them miss). Keystone **You Can't Hit Snow** adds to the Form: a blow that carries you can carry you two bands.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **On One Leaf** | Passive | Form | While you're light, +1 Defense. |
-| I | **Snow Underfoot** | Upgrade of *Light Body* | Form | You leave no tracks and make no sound. If you start a fight standing on a feature, you may begin Concealed. |
-| II | **Drift Aside** | Interrupt (3 Flame) | On One Leaf | Once a round, after a hit while you're light, move one band away, halve the damage and gain 1 Drift. |
-| II | **The Harder They Swing** | Upgrade of *Light Body* | On One Leaf or Snow Underfoot | A Strike with 5 or more Flame behind it gives you 2 Drift when it misses you, not 1. |
-| II | **Mock and Bound** | Gambit (1 Flame) | On One Leaf | The target gains Hatred of you, and you move one band. |
-| II | **Snow Veil** | Active · Action | On One Leaf or Wind's Ear | Once a fight, vanish into drifting snow and wind: you're Concealed. |
-| II | **Snow Leaves No Track** | Passive | On One Leaf + Lizard Skin ([The Shadow Arts](#the-shadow-arts)) | Your free move doesn't end your concealment. |
+| I | **On One Leaf** | Passive | Form | If you moved on your turn, +1 Defense while you're light, until the start of your next turn. |
+| I | **Lost in the Snow** | Active · Free | Form | You leave no tracks. Once a fight, vanish into a flurry of snow: you're Concealed, even with foes at Close, and gain 1 Drift. |
+| I | **Mock and Bound** | Active · Press | Form | A Press that also gives the target Hatred of you. Then you can move one band, ignoring Withdraw. |
+| II | **Drift Aside** | Interrupt (2 Flame) | On One Leaf or Lost in the Snow | Once a round, after a hit while you're light, move one band away, halve the damage and gain 1 Drift. |
+| II | **The Harder They Swing** | Upgrade of *Light Body* | On One Leaf or Mock and Bound | A Strike with 5 or more Flame behind it gives you 2 Drift when it misses you, not 1. |
 | III | **Nothing to Strike** | Passive | Drift Aside or The Harder They Swing | Areas can't target you unless you're at their centre. |
-| III | **Drift Away** | Upgrade of *Drift Aside* | Drift Aside | Drift Aside costs 2 Flame. |
-| III | **Lost in the Snow** | Passive | Drift Aside | Once a fight, become Concealed as a free action, even with foes at Close. |
 | III | **Lead Them a Dance** | Passive | Mock and Bound | When a foe at Close misses you and the blow carries you, it can stumble after you into the band you land in. If there's a hazard there, the foe is hurt as if you'd pushed it in. |
-| III | **Tired of Chasing** | Passive | The Harder They Swing or Mock and Bound | Once a round, when a foe misses you while you're light, it loses 1 more Flame. |
-| IV | **You Can't Hit Snow** | Passive | Nothing to Strike or Drift Away or Tired of Chasing | Once a round while you're light, an attack that would hit you misses instead on a d6 roll of 6, or 5–6 if it's Declared. |
+| III | **Tired of Chasing** | Passive | The Harder They Swing or Mock and Bound | Your crash gets +1 boon against a foe that has missed you since your last turn. |
+| III | **Laughing All the Way** | Passive | Mock and Bound + Is That All? ([Leisure Kicks](#leisure-kicks)) | Once a round, when a foe with Hatred of you misses you, gain 1 more Drift. |
+| IV | **You Can't Hit Snow** | Active · Free | Nothing to Strike or Lead Them a Dance or Tired of Chasing | Once a round while you're light, when an attack hits you, you can spend 2 Drift to make it miss. That miss gives you no Drift. |
 
-**Branch: Wind** (leaping and flying). Keystone **Flight** adds to the Form: your Rush can cross any number of bands through the air, and Difficult ground doesn't stop it.
+**Branch: Wind** (where you can go). Keystone **Flight** adds to the Form: your Rush can cross any number of bands through the air, and Difficult ground doesn't stop it.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Fingertip Push** | Passive | Form | Your free move covers two bands. |
+| I | **Fingertip Push** | Passive | Form | Your free move covers two bands. On your first turn each fight it covers three, and can give you 3 Drift. |
 | I | **Wind's Ear** | Passive | Form | You hear anything that moves within Medium, so Concealed foes there get no boon against you. |
 | II | **High Ground Always** | Passive | Fingertip Push or Wind's Ear | Your first attack each round counts as made from high ground, wherever you stand. |
 | II | **Ride the Gust** | Upgrade of *Fingertip Push* | Fingertip Push | Your free move ignores Withdraw. |
 | III | **Leap the Field** | Active · Action | High Ground Always or Ride the Gust | Move to any band you can see, ignoring Withdraw. |
-| III | **Fold the Wind** | Passive | High Ground Always + Self ([Words of the Art](art.md#self)) | A move of two or more bands counts as a teleport for your abilities (you still gain Drift from it), and the first time you teleport each round, gain 1 Flame. |
-| III | **Above the Fight** | Upgrade of *High Ground Always* | High Ground Always | The first attack each round of each ally at Close to you also counts as made from high ground. |
+| III | **Fold the Wind** | Passive | High Ground Always + Self ([Words of the Art](art.md#self)) | A move of two or more bands counts as a teleport for your abilities, and your teleports give Drift as moving does. |
+| III | **Above the Fight** | Upgrade of *High Ground Always* | High Ground Always | When you crash on a foe who is really below you, because you're in the air or on high ground, the crash deals extra damage equal to half your Tier (rounded up). |
 | III | **Take Flight** | Upgrade of *Leap the Field* | Leap the Field | Once a fight, Leap the Field costs no action. |
 | IV | **Flight** | Passive | Leap the Field or Fold the Wind | You fly freely. |
 | IV | **Storm Rider** | Upgrade of *Flight* | Flight | Your free move covers three bands, and tight spaces no longer keep blows from carrying you. |
 
-**Branch: Avalanche** (the crash). Keystone **Avalanche** adds to the Form: you can hold up to 5 Drift.
+**Branch: Avalanche** (how you come down). Keystone **Avalanche** adds to the Form: you can hold up to 5 Drift.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Descend** | Active · Press + Move | Form | Once a fight, a Rush from above. The Press gives 1 more Flame, on top of the Rush's, and the target is Prone. |
+| I | **Descend** | Active · Strike | Form | Once a fight, leap at a foe within Short, ignoring Withdraw, gain 2 Drift, then crash on it from high ground. |
 | I | **Highest Branch** | Passive | Form | You start each fight with 1 Drift, and on high ground if there is any in the scene. |
-| II | **Hailstone** | Upgrade of *Descend* | Descend | Descend also lowers the target's Guard by 1 more. |
+| II | **Hailstone** | Upgrade of *Descend* | Descend | Descend is made at the target's Guard − 2. |
 | II | **Fall on Them** | Passive | Descend or Highest Branch | Your crash ignores 2 Armor. |
 | II | **Weightless Blade** | Passive | Highest Branch | When a Strike you make while light hits, gain 1 Drift. |
 | III | **Wind-Blown Blade** | Passive | Weightless Blade + Fingertip Push | If you've moved two or more bands this turn, your crash gets +1 to hit. |
-| III | **Into the Ground** | Passive | Hailstone or Fall on Them | A crash that spends 3 or more Drift also leaves the target Prone. |
+| III | **Into the Ground** | Passive | Hailstone or Fall on Them | When a crash that spends 3 or more Drift hits, it also pushes the target one band. |
 | III | **Snow Settles** | Passive | Fall on Them | If your crash misses, keep half your Drift, rounded down. |
 | III | **Light Again** | Passive | Fall on Them or Weightless Blade | Once a fight, when your crash hits, you're light again at once. |
 | IV | **Avalanche** | Active · Strike | Into the Ground or Snow Settles or Light Again | Once a fight, crash with at least 3 Drift: the Strike also deals half damage to every foe at Close to the target. |
@@ -1031,6 +1028,8 @@ You can't hit snow. The wind of the blow carries it away. Drift until they're ti
 ??? note "Design note"
 
     The lore has a master nobody could touch, and never shows one killing with this art. The old tree was a third heavy attacks, which is the opposite of weightless, and nothing tied them to the rest. Drift does. Taking your weight back at full speed is Ethan's idea and this game's own reading, not something the lore says. Drift adds nothing below 3 so that floating and then crashing beats crashing every turn.
+
+    The nodes were tidied up around one idea: *you can't hit snow, until it all comes down at once*. Each branch has its own quick way to the first crash, because reaching it a turn sooner matters most at low Tiers. *You Can't Hit Snow* spends the Drift you'd crash with, so you choose between safety and a bigger blow. Small rooms, crowds and being held are still this style's bad days. The [tests](playtest.md#flying-snow-tidied-up) compare the old tree with this one.
 
 ## Shivering Arrow
 
@@ -2048,7 +2047,7 @@ Power from humility. You throw the first foe into the second and those two into 
 **At your lowest.** The less you have to hold on to, the harder you are to stop.
 { #at-your-lowest }
 
-- **Depth** is how low you've sunk. Start at 1 and take away your Burden. Then add 1 for each cup you've drunk this fight, 1 while you're bloodied, and 1 while two or more foes, or a mob, are at Close to you. Depth is never below 0, and never above half your Tier (rounded up) + 2.
+- **Depth** is how low you've sunk. Start at 1 and take away your Burden. Then add 1 for each cup you've drunk this fight, 1 while you're bloodied, and 1 while two or more foes, or a mob, are at Close to you. Depth is never below 0, and never above half your Tier (rounded up) + 2. Where a node says *half your Depth*, round it up. It's never more than 3.
 - **Burden** is what you own: 1 for each dot of Resources or Artifact you have (see [Merits](beyond-combat.md#merits)). Anything made to drink from is free, even a relic. Asking a friend to hold your purse changes nothing, because it's still yours. Give it away for good and its Burden goes with it.
 - **Drink** · Free: once a turn, have a cup from your own jug, up to three in a fight. The first only warms you up. Each one after it takes 1 off all your attack rolls until the fight ends. Wine of Lam and [devil liquor](equipment.md#devil-liquor) count as a cup too, on top of what they do.
 - **The wave.** Once a turn, when your Strike hits a foe at Close, you throw it into another foe at Close to it, then both of them into the next. The wave catches as many more bodies as your Depth, and there's no roll. The first takes 2 damage, the next 3, the next 4 and so on, minus Armor (at least 1). It catches each foe once. A mob is as many bodies as it has left: it loses one each time the wave catches it.
@@ -2059,38 +2058,38 @@ Power from humility. You throw the first foe into the second and those two into 
 
     Scroll sideways on a small screen, or [open it full size](tree-diagrams/invincible-heavy-crashing-wave.svg).
 
-**Branch: The Wave** (rolling through crowds). Keystone **Tsunami** adds to the Form: every body the wave catches takes 1 more damage.
+**Branch: The Wave** (rolling through crowds). Keystone **Tsunami** adds to the Form: the wave rolls back and forth. It can catch each foe twice and the foe you Struck once, but never the same foe twice in a row.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **High Tide** | Upgrade of *Rising Tide* | Form | When your Press hits, the wave from your next Strike this turn catches one body more than your Depth. |
-| I | **Undertow** | Passive | Form | After the wave, you can pull every foe it caught one band toward you. |
+| I | **Undertow** | Upgrade of *Rising Tide* | Form | After the wave, you can pull every foe it caught one band toward you. |
 | II | **Breaking Wave** | Upgrade of *Rising Tide* | High Tide | Bodies fly further: the wave can catch a foe at Close or Short to the last one. |
-| II | **Ripples Spread** | Passive | High Tide or Undertow | When you drop a foe, every other foe at Close to it loses 1 Flame. |
+| II | **Ripples Spread** | Passive | High Tide or Undertow | Each time your Strike or its wave drops a foe, the wave catches one more body. A mob counts once, when its last body goes. |
 | II | **Two Palms, One Wave** | Passive | High Tide + Bell Across the Yard ([Empty Palms](#empty-palms)) | Your Strikes reach Short, and the wave can start there. |
 | III | **Heavy Crash** | Upgrade of *Rising Tide* | Breaking Wave | The last foe the wave catches takes extra damage equal to half your Tier (rounded up). |
 | III | **One Hundred Thirty** | Upgrade of *Rising Tide* | Breaking Wave | Your Depth has no upper limit. |
-| III | **Riptide** | Upgrade of *Undertow* | Undertow | Foes pulled by Undertow are also Prone. |
+| III | **Riptide** | Upgrade of *Undertow* | Undertow | While your Depth is 3 or more, foes pulled by Undertow are also Prone. |
 | III | **Second Wave** | Upgrade of *Rising Tide* | Breaking Wave + Undertow | Once a fight, when the wave has caught two or more foes, it rolls back through all of them but the last. Each takes the same damage again. |
 | IV | **Tsunami** | Active · Strike | Heavy Crash or One Hundred Thirty or Riptide | Once a fight, a Strike whose wave doesn't stop at your Depth: it catches every foe within Medium of you, and every body of every mob there. |
 | IV | **Shout That Moves the Sea** | Upgrade of *Tsunami* | Tsunami | Tsunami's wave catches every foe within Long of you. |
 
-**Branch: Nothing to Cling To** (poverty, drink, wounds and long odds). Keystone **The First Step to Royalty** adds to the Form: your Depth starts at 2 instead of 1.
+**Branch: Nothing to Cling To** (poverty, drink, wounds and long odds). Keystone **The First Step to Royalty** adds to the Form: once a round, when a Strike from a foe at Close hits you, you fall into it. The wave starts with that foe, and can't push or pull anyone.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Mendicant's Vow** | Passive | Form | +1 Guard while you have no Burden. |
-| I | **Mendicant's Body** | Passive | Form | While you're bloodied, attacks deal 1 less damage to you. |
+| I | **Mendicant's Vow** | Passive | Form | While you have no Burden, add half your Depth to your Guard. |
+| I | **Mendicant's Body** | Passive | Form | While you're bloodied, attacks deal less damage to you, equal to half your Depth. |
 | II | **Old Friend, the Jug** | Upgrade of *Rising Tide* | Mendicant's Vow or Mendicant's Body | Your second cup doesn't spoil your aim either. |
-| II | **Nothing to Cling To** | Passive | Mendicant's Vow | Greater still is the power drawn from ultimate weakness: +1 damage while you have no Burden and your Depth is 3 or more. |
+| II | **Nothing to Cling To** | Passive | Mendicant's Vow | Greater still is the power drawn from ultimate weakness: while you have no Burden, your Strikes deal extra damage equal to half your Depth. |
 | II | **Many Against One** | Passive | Mendicant's Body | While your Depth is 2 or more, +1 Defense for each foe at Close beyond the first (max +2). |
-| II | **Crowd at the Gate** | Passive | Mendicant's Body + Ringside Crowd ([Pankrash Circle Fighting](#pankrash-circle-fighting)) | At the start of your turn, gain 1 Flame for every two foes at Close to you. |
-| II | **Swinging Wide** | Passive | Mendicant's Vow or Mendicant's Body | When you miss a foe with two or more cups in you, the next ally to attack it before your next turn gets +1 boon. Nobody saw that coming, least of all you. |
-| II | **Pass the Jug** | Passive | Mendicant's Vow + Marching Song ([Pilgrim Fist](#pilgrim-fist)) | When you Drink, an ally at Close can have a cup as well: they gain 1 Flame, and take a curse on their next attack. |
-| III | **Begging Bowl** | Active · Free | Nothing to Cling To | Once a fight, hold out your bowl: each ally within Short who has Flame gives you 1. |
+| II | **Crowd at the Gate** | Passive | Mendicant's Body + Ringside Crowd ([Pankrash Circle Fighting](#pankrash-circle-fighting)) | While two or more foes, or a mob, are at Close to you, your Depth is 1 higher, and so is its limit. |
+| II | **Swinging Wide** | Passive | Mendicant's Vow or Mendicant's Body | With two or more cups in you, a Strike that misses a foe at Close stumbles into somebody else. The wave starts anyway, with another foe at Close to the one you missed. Nobody saw that coming, least of all you. |
+| II | **Pass the Jug** | Upgrade of *Rising Tide* | Mendicant's Vow + Marching Song ([Pilgrim Fist](#pilgrim-fist)) | When you Drink, you can share it with a foe at Close, right in the face: it takes a curse on its next attack. |
+| III | **Begging Bowl** | Active · Free | Nothing to Cling To | Once a fight, hold out your bowl and take whatever they give you. Until the start of your next turn, each foe's Strike that hits you adds 1 to your Depth, past its limit. It lasts until the end of that turn. |
 | III | **Weather the Storm** | Interrupt | Many Against One | Once a round, halve damage from an Area. |
 | III | **Nowhere Left to Fall** | Passive | Nothing to Cling To or Many Against One | Once a session, while you have no Burden, a hit that would defeat you leaves you at 1 HP instead. |
-| IV | **The First Step to Royalty** | Passive | Begging Bowl or Nowhere Left to Fall | While you have no Burden and you're bloodied, your Strikes ignore Scale, and you gain 1 more Flame at the start of each of your turns. |
+| IV | **The First Step to Royalty** | Passive | Begging Bowl or Nowhere Left to Fall | While you have no Burden and you're bloodied, your Strikes ignore Scale and your cups don't spoil your aim. |
 
 **Branch: Off the Mountain** (throwing people off things). Keystone **Crushing Return** adds to the Form: your pushes move one extra band.
 
@@ -2100,21 +2099,19 @@ Power from humility. You throw the first foe into the second and those two into 
 | I | **Whatever's to Hand** | Passive | Form | Improvised weapons are Medium in your hands, with no curse: a bench, a door, a cartwheel, somebody's uncle. |
 | I | **Feet Like Roots** | Passive | Form | You can't be pushed while you haven't moved this turn. |
 | II | **By the Ankle** | Passive | Whatever's to Hand | When you drop a foe on your turn, you still have it by the ankle: your next Strike before the end of your next turn deals extra damage equal to your Tier. |
-| II | **Cliff Edge** | Passive | Driving Force | Foes pushed off Extreme or into a drop are out of the fight. |
-| II | **Beggar Knight's Strength** | Passive | Driving Force + One Finger ([Demon Flips the Cart](#demon-flips-the-cart)) | Your pushes move foes of any size, and a foe you push into another foe makes both take damage equal to your Tier. |
+| II | **Cliff Edge** | Passive | Driving Force | Foes pushed off Extreme or into a drop are out of the fight. A foe you push into a wall or another foe stops there and takes damage equal to half your Tier (rounded up), and so does whoever it hits. Foes thrown by the same wave don't hit each other. |
+| II | **Beggar Knight's Strength** | Passive | Driving Force + One Finger ([Demon Flips the Cart](#demon-flips-the-cart)) | Your pushes move foes of any size. When you Strike a foe bigger than a person, every body its wave catches takes 1 more damage. |
 | II | **Unstoppable Push** | Upgrade of *Driving Force* | Driving Force | Your pushes ignore Scale. |
-| II | **Tide Pulls In** | Gambit (3 Flame) | Driving Force or Feet Like Roots | Needs water in the scene (a pool, a cistern, rain). A lash of it grabs a foe at Short: pull it to Close and it's Immobile. |
-| III | **Roll Them Back** | Active · Action | Cliff Edge | Push every foe at Close one band. |
-| III | **Wave Off the Mountain** | Passive | Cliff Edge + Undertow | Elite foes your wave pushes off a drop are also out of the fight (not Legends). |
-| III | **Kin Kiran's Fall** | Upgrade of *Cliff Edge* | Cliff Edge | Pushing a foe into a hazard deals your Tier + 2 damage. |
-| IV | **Crushing Return** | Passive | Roll Them Back or Wave Off the Mountain or Kin Kiran's Fall | When you push a foe into a band that holds another foe, both take damage equal to your damage bonus. |
-| IV | **Breakers** | Upgrade of *Crushing Return* | Crushing Return | Both foes are also knocked Prone. |
+| II | **Tide Pulls In** | Gambit (3 Flame) | Driving Force or Feet Like Roots | Lash out with whatever's there: a wet coat, a rope, a tablecloth, somebody's belt. It grabs a foe at Short: pull it to Close and it's Immobile. |
+| III | **Wave Off the Mountain** | Passive | Cliff Edge + Undertow | Your wave's pushes move foes as many bands as half your Depth (rounded up, never more than 3). Elite foes it pushes off a drop are also out of the fight (not Legends). |
+| III | **Kin Kiran's Fall** | Upgrade of *Cliff Edge* | Cliff Edge | Pushing a foe into a hazard or a wall deals your Tier + 2 damage. |
+| IV | **Crushing Return** | Upgrade of *Cliff Edge* | Wave Off the Mountain or Kin Kiran's Fall | When you push a foe into a wall or another foe, add your damage bonus to the damage. |
 
 **Capstone (Tier V, two keystones):** **Weishu Haoyang's Wave** · Action: once a story, while you have no Burden, sweep every foe in the scene out of it, defeating every mob and Tier I foe and pushing the rest to Extreme.
 
 ??? note "Design note"
 
-    The comic gives this style one line, the day Weishu Haoyang threw Kin Kiran and all 130 of her students off a mountain. Everything else here is our own reading, built on what the lore says about its owners: the Mendicant Knights are penniless, drunk and the strongest of the four orders, and one of them taught that the power drawn from ultimate weakness is greater still. Ethan's idea was that owning wealth should weaken the style. Burden counts dots the sheet already has, so nobody has to keep a purse, and it means a master of this style gives up relics. Against one lone foe there's nobody to throw it into, and that's its other price (see the [mock fights](playtest.md#at-your-lowest)). The drunk in [Pankrash](#pankrash-circle-fighting)'s *Lam Tavern Stance* sways and stays put; this one falls into people.
+    The comic gives this style one line, the day Weishu Haoyang threw Kin Kiran and all 130 of her students off a mountain. Everything else here is our own reading, built on what the lore says about its owners: the Mendicant Knights are penniless, drunk and the strongest of the four orders, and one of them taught that the power drawn from ultimate weakness is greater still. Ethan's idea was that owning wealth should weaken the style. Burden counts dots the sheet already has, so nobody has to keep a purse, and it means a master of this style gives up relics. Later the tree was [tidied up](playtest.md#crashing-wave-tidied-up): small gains of Flame and favours from friends made way for things that depend on how low you've sunk. Against one lone foe there's nobody to throw it into, and that's its other price (see the [mock fights](playtest.md#at-your-lowest)). The drunk in [Pankrash](#pankrash-circle-fighting)'s *Lam Tavern Stance* sways and stays put; this one falls into people.
 
 ## Five Elements Internal Technique
 
