@@ -12,6 +12,7 @@ Every Discipline meets the same teammates, foes and dice. No martial trees or bo
 
 Run: python3 tools/combat-sim/level.py [Path or Discipline ...] [--fights N] [--modes party,solo] [--trees]
      python3 tools/combat-sim/level.py try 'setting=value,...' [...] -- Discipline ...     (rule changes side by side)
+     python3 tools/combat-sim/level.py try 'perks=none' 'perks=Heavy Hands+Something Breaks' -- Cutter     (Attribute perks, on that hero only)
      python3 tools/combat-sim/level.py roles [Discipline ...]     (win rates by the foes' role)
      python3 tools/combat-sim/level.py foes                       (how often each role and foe comes up)
 """
@@ -84,6 +85,11 @@ def member(disc, T, rng, name):
     """A character of the Discipline: one of the table's two bodies for its Path, and any of its builds."""
     u = W.hero(rng.choice(W.bodies(W.PATH_OF[disc])), disc, T, rng.choice(W.builds(disc)))
     u.name = name
+    only = table.TUNE['perks']
+    if name == 'Hero' and isinstance(only, str):  # measuring a perk: the Hero has these (the 5-dot ones from Tier III) and no others
+        u.halo -= 3 * ('Already Burning' in u.perks)
+        late = [five for _, five in table.PERKS]
+        table.set_perks(u, [p for p in only.split('+') if p != 'none' and (T >= 3 or p not in late)])
     return u
 
 

@@ -125,8 +125,8 @@
         });
       } },
 
-    attributes("Body", "<b>Their body.</b> Place 3 dots. 2 is average, and each dot above or below changes one number on your sheet: <b>Might</b> is HP, <b>Grace</b> is Defense, and <b>Wits</b> is the Flame you start a fight with."),
-    attributes("Spirit", "<b>Their spirit.</b> 3 more dots. <b>Presence</b> gives you more friends and favours, <b>Guile</b> makes tricks in a fight cheaper, and <b>Resolve</b> lets you hold more Vigor, a shield that's lost before HP."),
+    attributes("Body", "<b>Their body.</b> Place 3 dots. Outside a fight you roll a die for each dot. In a fight, <b>3 dots in one gives you a perk</b>: with <b>Might</b> you hit harder, with <b>Grace</b> your first miss gets a second try, and with <b>Wits</b> you start fast. At 5 dots there’s a second perk, from Tier III."),
+    attributes("Spirit", "<b>Their spirit.</b> 3 more dots. At 3 dots, <b>Presence</b> starts your fights with your Halo already lit, <b>Guile</b> makes sure your first trick on each foe works, and <b>Resolve</b> shrugs off the first status a foe puts on you."),
 
     { tab: "attributes", show: ["Actions"], name: "Actions", text: function () {
         return "<b>What are they good at outside a fight?</b> Place " + C.actionsFree() + " dots, up to " + C.actionTop + " in one. To try something risky you roll a die for each dot here, plus one for each dot in the Attribute that fits. The best die counts, and a 6 is a clean success.";

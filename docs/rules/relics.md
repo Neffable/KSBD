@@ -26,7 +26,7 @@ You attune to a relic in a scene of focus, bloodshed or ritual. Only one person 
 
 - **The waking gift**: when you first attune, its [material's trait](#materials) wakes, and so does one Tier I power of your choice, both for free.
 - **Wielded, not owned**: a relic's powers work only while you wield or wear it. A weapon's powers work only on attacks made with it.
-- **Attunement has a cost**: your first relic is free, and **each relic beyond the first costs 1 starting Flame** in every fight while you stay attuned to it. Wonders don't count. If this takes your starting Flame below 0, it works like low Wits: you start at 0 and gain no Flame on your first turn. You can end an attunement in a scene of rest; your awakened powers come back when you attune to it again.
+- **Attunement has a cost**: your first relic is free, and **each relic beyond the first costs 1 starting Flame** in every fight while you stay attuned to it. Wonders don't count. If this takes your starting Flame below 0, you start at 0 and gain no Flame on your first turn. You can end an attunement in a scene of rest; your awakened powers come back when you attune to it again.
 
 ??? note "Design note"
 
