@@ -43,6 +43,8 @@ CROPS = {
     "characters/solomon-david-hermit": ("martial-arts/ki-rata-2.jpg", (519, 310, 980, 654)),
     "characters/white-chain-ki-rata": ("martial-arts/ki-rata-1.jpg", (448, 786, 980, 1020)),
     "martial-arts/ki-rata": ("martial-arts/ki-rata-1.jpg", (0, 1030, 980, 1515)),
+    "martial-arts/krayu-mat": ("martial-arts/krayu-mat-2.png", (36, 1070, 956, 1481)),
+    "martial-arts/krayu-mat-wing": ("martial-arts/krayu-mat-2.png", (172, 236, 672, 760)),
 }
 
 for name, (source, box) in CROPS.items():
