@@ -11,7 +11,8 @@ const form = 'It fights in a Form from a tree you know', two = 'It can use two o
 // name: [abilities added, their talents, options]
 const KITS = {
   'no fifth ability': [[], {}],
-  Turf: [['Turf'], {}],
+  'Hands Off My Crew': [['Hands Off My Crew'], {}],
+  "You'll Pay for That": [["You'll Pay for That"], {}],
   Swarm: [['Swarm'], {}],
   Lieutenant: [['Lieutenant'], {}],
   'Lieutenant, one turn': [['Lieutenant'], {}, { turns: 1 }],

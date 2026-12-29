@@ -339,7 +339,8 @@ TUNE = dict(
     meat_cost=1,               # Flame Meat Shield costs (before: 0)
     get_him='press',           # Get Him!: for 1 Flame, your Press brings every lackey's, which hit like any Press (before: 'action', instead of yours, each with a roll)
     lieut_turns=2,             # turns a round the Boss's Lieutenant takes, 1 when the Boss fights alone (a setting to measure it with: Ethan keeps it at 2)
-    ho_cost=1, ho_cut='half', ho_min=2, ho_left=35, ho_armor=False, pay_dmg=1, ho_flame=0, ho_back='',  # scratch
+    hands_cost=2,              # Flame Hands Off My Crew costs, 1 less with Talent A (tried: 1)
+    hands_cut='half',          # the Boss takes 'half' the damage (tried: 'tier', their Tier less)
     lieut_hp='third',          # its HP: a 'third' of an elite's, less 1 (before: 'two', two thirds)
     lieut_fee=2,               # Flame each of its turns costs the Boss; unpaid, it does nothing (before: 0)
     lieut_left=2,              # the other lackeys a Boss keeps beside it (before: 99, all but the bodies the Lieutenants replace)
@@ -1020,7 +1021,7 @@ def kit_boss(u, T):
         give(u, 'Make an Example', 'Make an Example A', 'Swarm', 'Swarm B')
         u.loadout += ['Make an Example']
     if T >= 5:
-        give(u, 'Rally', 'Rally A', 'Turf', 'Get Him! mastery')
+        give(u, 'Rally', 'Rally A', "You'll Pay for That", 'Get Him! mastery')
         u.loadout += ['Rally']
 
 
@@ -1803,32 +1804,27 @@ class Fight(foe_moves.Moves):
             src.pay = t.owner
 
     def hands_off(self, t, d, src, area):
-        """Hands Off My Crew: once the damage is known, the Boss takes it in the lackeys' place, their Tier less."""
+        """Hands Off My Crew: once the damage of a hit on the crew is known, the Boss takes it instead, at half.
+        Used when it saves two lackeys or a Lieutenant and leaves the Boss at least 35% of their HP."""
         b = t.owner
-        if not (b.has('Hands Off My Crew') and b.alive() and self.interrupt_free(b) and b.F >= TUNE['ho_cost'] - b.has('Hands Off My Crew A') and band(b, t) <= (1 if b.has('Hands Off My Crew B') else 0)):
+        cost = TUNE['hands_cost'] - b.has('Hands Off My Crew A')
+        if not (b.has('Hands Off My Crew') and b.alive() and self.interrupt_free(b) and b.F >= cost and band(b, t) <= b.has('Hands Off My Crew B')):
             return False
         lost = min(t.bodies, max(1, d // t.thr) + bool(area)) if t.mob else 9 if d >= t.HP else 0
-        cut = {'T': b.T, '2T': 2 * b.T, 'half': d - (d + 1) // 2, 'T2': b.T + 2}[TUNE['ho_cut']]
-        mine = max(0, d - cut - (b.armor() if TUNE['ho_armor'] else 0))
-        if lost < min(TUNE['ho_min'], t.bodies or 9) or b.HP + b.vig - mine < b.maxHP * TUNE['ho_left'] / 100:
+        mine = (d + 1) // 2 if TUNE['hands_cut'] == 'half' else max(0, d - b.T)
+        if lost < min(2, t.bodies or 9) or b.HP + b.vig - mine < b.maxHP * 0.35:
             return False
         self.spend_interrupt(b)
-        b.F -= TUNE['ho_cost'] - b.has('Hands Off My Crew A')
-        if TUNE['ho_cost'] - b.has('Hands Off My Crew A'):
+        b.F -= cost
+        if cost:
             self.gain_halo(b)
         use(b, 'Hands Off My Crew')
-        self.L(f'      {b.name}: "Hands off my crew!" They take it themselves.')
-        if TUNE['ho_flame']:
-            self.add_flame(b, TUNE['ho_flame'])
+        self.L(f'      {b.name}: Hands Off My Crew. They take the blow themselves.')
+        if TUNE['one_mechanic']:
+            self.heroics(b, 'hit')
         self.damage(b, mine, src)
-        if src.alive() and 'edge' in TUNE['ho_back']:
-            src.ho_mark = b
-        if src.alive() and 'press' in TUNE['ho_back'] and band(t, src) <= t.reach + 1:
-            src.press += t.bodies if t.mob else 1
-        if src.alive() and ('hurt' in TUNE['ho_back'] or b.has('Hands Off My Crew mastery')) and band(b, src) <= 1:
+        if src.alive() and b.has('Hands Off My Crew mastery') and at_close(b, src):
             self.damage(src, b.T, b)
-        if 'vigor' in TUNE['ho_back'] and b.alive():
-            b.vig = min(b.vigmax, b.vig + b.T)
         return True
 
     def damage(self, t, d, src=None, area=False, pierce_vigor=False, what='hit'):
@@ -2280,6 +2276,7 @@ class Fight(foe_moves.Moves):
                     use(b, 'Meat Shield')
                     self.L(f'    {b.name}: Meat Shield. A lackey throws itself in front of {t.name}.')
                     c.bodies -= 1
+                    self.pay_due(c, a)
                     self.old_heroics(b, 'a lackey lost')
                     if c.bodies <= 0:
                         self.defeat(c, a)
@@ -3194,6 +3191,8 @@ class Fight(foe_moves.Moves):
                 elif single:
                     a.F += max(0, wager - 1)
                 self.L(f'    {a.name} {verb(label)} {t.name} (wager {wager}): {r if r > -50 else "auto"} vs {defend}, miss. Flame {a.F}.')
+            if getattr(t, 'pay', None) is a:
+                t.pay = None  # You'll Pay for That: the next Strike, hit or miss
             if a.side == 'pc' and a.has('Echo A') and label in ('PERISH',):
                 self.damage(t, 2 * a.T, a)
                 use(a, 'Echo')
@@ -3467,11 +3466,8 @@ class Fight(foe_moves.Moves):
             d += TUNE['fed_dmg'] * a.T
             notes.append('Fed by Wounds')
             use(a, 'Fed by Wounds')
-        if getattr(t, 'ho_mark', None) is a:
-            d += a.T
-            t.ho_mark = None
         if getattr(t, 'pay', None) is a:
-            d += (a.T + 1) // 2 * (1 + a.has("You'll Pay for That mastery")) if TUNE['pay_dmg'] == 'half' else a.T * (TUNE['pay_dmg'] + a.has("You'll Pay for That mastery"))
+            d += a.T * (1 + a.has("You'll Pay for That mastery"))
             if a.has("You'll Pay for That B"):
                 pen += 9
             t.pay = None
@@ -6843,7 +6839,7 @@ class Fight(foe_moves.Moves):
             p.F += 2
             if p.has('Impatient B'):
                 p.halo = max(p.halo, 1)
-        if p.has('Turf'):
+        if p.has('Turf'):  # only the frozen teammates still have it: You'll Pay for That took its place
             p.turf = self.rng.random() < 0.5  # a fight on ground the Boss has claimed (the old text)
             near = min((f.pos for f in self.foes), key=lambda b: abs(b - p.pos), default=p.pos)
             p.turf_at = (p.pos + near) // 2  # the claimed band: this one and the ones touching it
