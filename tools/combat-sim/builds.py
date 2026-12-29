@@ -796,6 +796,8 @@ CLASH = [False]  # clashes of wills, for both sides (the `styles` test plays the
 def clash(a, t, m):
     """Clash of wills (combat.md): the target may spend its interrupt and enough Flame to match
     the Strike, or one more to win and hit back. True if the Strike is cancelled."""
+    if getattr(t, 'mocked', (None, 0))[0] is a and t.mocked[1] >= ROUND[0] - 1:
+        return False  # Laugh at Them: too busy being laughed at
     if t.mob is not None or a.mob is not None or m.get('imperceptible') or m.get('unseen') and (random.random() > PALM_NEAR if m['unseen'] == 'far' else not a.first_done) or clan_of(a).get('own') == 'Centipede' or clan_of(a).get('name') == 'Panther' and clan_of(a)['step'] >= 3 and a.sly or getattr(t, 'intr_round', 0) == ROUND[0]:
         return False
     bid = max(1, a.F + a.T - t.T)
@@ -2252,6 +2254,11 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 after = to
     m = getattr(a, 'm', {})
     if a.side == 'pc':
+        if m.get('pride') and m['pride'].get('den') and len(at_close(enemies)) >= 2:
+            if m['pride']['den'] == 'flame':
+                a.F = min(10, a.F + 1)
+            else:
+                swell(a, 1)
         for p in allies:
             if p.shielded is not None and p.shielded[0] is a:
                 p.shielded = None  # the flower lasts until your next turn
@@ -2418,8 +2425,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
         g = getattr(a, 'goaded', None)
         if g is not None:
             t, a.goaded = g if g.alive() else t, None
-        h = getattr(a, 'hates', None)
-        if h is not None:  # Kill Your Master: it goes for you, or takes the curse
+        h = a.mad = getattr(a, 'hates', None)
+        if h is not None:  # Kill Your Master, Is That All?: it goes for you, or takes the curse
             a.hates = None
             if h.alive() and random.random() < HATE[0]:
                 t = h
@@ -2688,7 +2695,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
             a.unders.add(id(t))  # Through the Guard, 2 below Guard or 3 with Guard Means Nothing
             feed = a.under_now = True
         if m.get('pride') and not m['pride'].get('never') and a.contempt and not struck and t.mob is None and 1 <= a.F < t.guard and t.HP <= t.maxHP // 2 and (
-                t.HP + getattr(t, 'vig', 0) <= a.F + a.Edge - (0 if m['pride']['pen'] else armor_t) + m['pride']['dmg'] * a.contempt):
+                t.HP + getattr(t, 'vig', 0) <= a.F + a.Edge - (0 if m['pride']['pen'] else armor_t) + (m['pride']['dmg'] + m['pride'].get('bet', 0)) * a.contempt):
             feed = True  # the killing blow ignores Guard
         if not struck and (m.get('hunger') or {}).get('price') and t.mob is None and not feed and not exposed and pressed and a.side == 'pc' and 0 < t.guard - a.F <= 2 and getattr(a, 'paid', 0) != ROUND[0] and a.HP - 2 * (t.guard - a.F) > a.maxHP // 4:
             feed = bought = True
@@ -2700,7 +2707,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
             break  # it waits for the foe to hit it: the action goes on leftover()
         if DECLARE[0] and m.get('safe') and not struck and not pressed and not a.slowing and acts > 1 and t.mob is None and a.F + a.Edge < t.HP + getattr(t, 'vig', 0):
             waiting = True  # Single Point wants a Press first
-        if not struck and not waiting and not floating and (a.F >= t.guard or ((exposed or feed) and a.F >= 1)) and (getattr(a, 'splitting', False) or getattr(a, 'slowing', False) or pressed or exposed or a.F >= t.guard + cfg['press_first_margin'] or t.mob is not None):
+        if not struck and not waiting and not floating and (a.F >= t.guard or ((exposed or feed) and a.F >= 1)) and (getattr(a, 'splitting', False) or getattr(a, 'slowing', False) or pressed or exposed or a.F >= t.guard + cfg['press_first_margin'] and not (m.get('pride') or {}).get('patient') or t.mob is not None):
             if exposed:
                 scale = max(scale, 0)
                 t.st.pop('Exposed', None)
@@ -2732,6 +2739,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
             if pr and bl and a.contempt and not pr.get('never'):
                 # the hands come out when only they will finish it, or when they save Flame for the next foe
                 need = max(1, t.HP + getattr(t, 'vig', 0) - a.Edge - pr['dmg'] * a.contempt + (0 if pr['pen'] else armor_t))
+                a.bet = pr.get('bet', 0) if need > a.F else 0
+                need = max(1, need - a.bet * a.contempt)
                 hands = need <= a.F and (a.F < t.guard or a.F + a.Edge - armor_t < t.HP + getattr(t, 'vig', 0) or a.F - need >= pr['thrift'])
                 if hands:
                     kept = a.F - need
@@ -2773,6 +2782,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 a.unders.add(id(t))  # Count the Points: the first Strike at each foe you've Pressed
                 sb += m['count'] if press_hits else 0
             sb += getattr(a, 'lucky', 0)  # a boon from an ally's upgrade
+            if pr and pr.get('mockboon') and getattr(t, 'mocked', (None, 0))[0] is a and t.mocked[1] >= ROUND[0] - 1:
+                sb += 1  # Laugh at Them
             a.lucky = 0
             if m.get('soul', {}).get('dive') and a.shown and not pressed:
                 sb += 1  # Descend Like Judgment, on the turn's first attack
@@ -2839,7 +2850,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 foil = clan_foil(t, a)
                 if foil is None:
                     r = -1
-                cursed = (1 if hazy else 0) + (1 if has(a, 'Angry') else 0) + (foil or 0) + (1 if has(a, 'Blinded') else 0)
+                cursed = (1 if hazy else 0) + (1 if has(a, 'Angry') else 0) + (1 if tm.get('too_angry') and getattr(a, 'mad', None) is t else 0) + (foil or 0) + (1 if has(a, 'Blinded') else 0)
                 if cursed and r >= t.Def:
                     r -= max(random.randint(1, 6) for _ in range(cursed))
                 if tm.get('flicker') and r >= t.Def and t.F >= tm.get('flicker_cost', 0) and getattr(t, 'intr_round', 0) != ROUND[0]:
@@ -2871,6 +2882,15 @@ def turn(a, allies, enemies, cfg, foes_acted):
                         cut(t, a)  # Turn All Edges' keystone, as tested
                     if tm.get('pride'):
                         swell(t, tm['pride']['miss'])
+                        if tm['pride'].get('taunt'):
+                            a.hates = t  # Is That All?
+                        if tm['pride'].get('laugh'):
+                            a.mocked = (t, ROUND[0])  # Laugh at Them
+                        if tm['pride'].get('shame') and a.mob is None and ('shame', id(a)) not in t.used:
+                            t.used.add(('shame', id(a)))  # Shame: the first miss of each foe
+                            a.goaded = t
+                            if tm['pride']['shame'] != 'goad':
+                                a.st['Weakened'] = 2
                     if tm.get('miss_drain') and LESS_FLAME[0]:  # Laugh at Them, once a round
                         if tm.get('miss_flame') and getattr(t, 'laughed', 0) != ROUND[0]:
                             t.laughed, a.howled = ROUND[0], True
@@ -2919,13 +2939,15 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     d += a.look * eye['dmg'] * (2 if a.clean else 1) + a.sore
                     a.sore, a.clean = 0, False
                 if hands:
-                    d += pr['dmg'] * a.contempt
+                    d += (pr['dmg'] + a.bet) * a.contempt
                 elif pr and pr['kick']:
                     d += a.contempt // 2  # Rain of Heels
                 if lo and lo['cling'] and not lo['burden']:
                     d += depth(a, enemies) >= 3  # Nothing to Cling To
                 if fu:
                     d += fu.get('thin', 0) + (BELLY[0] if fu.get('belly') and LESS_FLAME[0] else 0) if not a.fuel else 0
+                if pr and pr.get('deeper') and (getattr(t, 'hates', None) is a or has(t, 'Angry')):
+                    d += pr['deeper']  # Deeper Into Trouble
                 d += m.get('dmg', 0) + m.get('dmg_press', 0) * press_hits + line + m.get('allin', 0)
                 if m.get('frenzy'):  # +1 per foe dropped (and, from December 2026, per foe left bloodied)
                     d += min(m.get('frenzy_max', a.T), a.drops + len(getattr(a, 'blooded', ())))
@@ -3094,9 +3116,11 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 if hands:
                     if t.alive():
                         swell(a, -99)  # worthy after all
+                        if a.bet and hasattr(a, 'st'):
+                            a.st['Exposed'] = 2  # until your next turn is over
                     else:
                         if pr['wipe']:
-                            a.F_next = max(getattr(a, 'F_next', 0), (a.contempt + 1) // 2)  # Wipe Your Hands
+                            a.F_next = max(getattr(a, 'F_next', 0), a.contempt if pr['wipe'] == 'all' else (a.contempt + 1) // 2)  # Wipe Your Hands
                         for e in at_close(enemies) if pr['saw'] else []:
                             e.press += e.mob is None  # They All Saw That
                         near = [e for e in at_close(enemies) if e is not t and e.mob is None and e.alive() and e.HP <= e.maxHP // 2]
@@ -3289,6 +3313,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
                         bitten(a, a, m['hunger'])
                 if hands:
                     swell(a, -99)
+                    if a.bet and hasattr(a, 'st'):
+                        a.st['Exposed'] = 2  # until your next turn is over
                 if hw and not clashed:
                     lash(a, allies, enemies, t)
             if rd and (r >= t.Def or not rd.get('brakes')):
@@ -3359,10 +3385,10 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 if sim.AUTO:
                     r = 14
                 if sim.AUTO or r >= t.Def:
-                    a.F += (1 if light else 2 + (r >= 15)) + (1 if a.path == 'Edge' and r >= 15 and not light else 0)
+                    a.F += (m['pride'].get('second', 1) if light and m.get('pride') else 1 if light else 2 + (r >= 15)) + (1 if a.path == 'Edge' and r >= 15 and not light else 0)
                     press_hits += 1
                     if m.get('pride'):
-                        swell(a, 1)
+                        swell(a, m['pride'].get('second_c', 1))
                     if r >= 15:
                         t.F = max(0, t.F - 1)
                         if m.get('press_daze') and t.mob is None:
@@ -3392,7 +3418,10 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 if m.get('line'):  # The Line: a stack for each Press on one foe
                     a.line = (t, (a.line[1] if a.line[0] is t else 0) + (m['line'] if a.F > t.F else 1))
                 if m.get('pride'):
-                    swell(a, 1)
+                    swell(a, 1 + (m['pride'].get('toes', 0) if 'toes' not in a.used else 0))  # Light Toes
+                    a.used.add('toes')
+                    if m['pride'].get('look') and t.mob is None:
+                        t.hates = a  # Not Even Looking
                 if r >= 15:
                     a.F += 1 + m.get('press15_flame', 0)
                     t.F = max(0, t.F - 1)
