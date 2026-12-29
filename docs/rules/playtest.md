@@ -3200,6 +3200,23 @@ Two more changes to the Boss (December 2026). The Lieutenant's own Flame and its
 
 The Lieutenant before is `TUNE=lieut_acts=0,lieut_fee=2,lieut_left=2`. *Rally* before is `rally_limit=fight`.
 
+## Paid in Blood hits harder at low Tiers
+
+*Paid in Blood*, the Belligerent Knight's Signature, added the HP they'd lost, up to three times their Tier. At Tier I that was only 3 damage, no better than not using it. The cap is now 5 plus twice their Tier (December 2026): 7, 9, 11, 13 and 15 instead of 3, 6, 9, 12 and 15. `level.py`'s fights, no trees, 10,240 each, give or take 0.8:
+
+| The Knight | Party | Tiers I to V | Alone | Tiers I to V |
+| --- | --- | --- | --- | --- |
+| Before: three times the Tier | 75.7 | 81, 77, 75, 72, 73 | 78.8 | 76, 76, 79, 77, 86 |
+| 5 plus twice the Tier, used as before | 75.8 | 82, 78, 75, 72, 73 | 79.0 | 77, 76, 79, 77, 86 |
+| **Now: used only at half HP** | **75.8** | 83, 77, 75, 72, 73 | **79.6** | 78, 77, 79, 78, 85 |
+| Never used | 75.8 | 82, 78, 76, 72, 71 | 77.6 | 76, 74, 78, 76, 83 |
+
+- **When the fights use it.** The simulated Knight used it once they'd lost their Tier in HP. That's often while *Battle Trance* alone makes them count as bloodied, and the Signature ends the trance. Now they wait until they're truly at half HP, where the damage is always at the cap.
+- **How often** (1,024 fights a Tier): about once every 2 to 4 fights in a party, and once every 4 to 6 alone.
+- **What's left.** In a party the Signature still doesn't change how often the Knight wins.
+
+The cap before is `TUNE=paid_base=0,paid_cap=3`, and the use before is `paid_when=T`.
+
 ## Still to test
 
 - Iron's Armor of 1 instead of 2: the win rates, and the gaps between Paths and between Iron's four Disciplines.

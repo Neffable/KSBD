@@ -69,7 +69,7 @@ A front-line brawler who grows stronger as they bleed.
 
 - **Core trait, *Fed by Wounds***: While you're bloodied, your Strikes deal extra damage equal to twice your Tier, and you have 1 extra Armor for each foe at Close to you, up to 4. A mob counts as one foe.
 - **Halo active, *Battle Trance***: At Halo 4 or higher, you count as bloodied for your own abilities. Anything that happens when you become bloodied still waits until you drop to half HP.
-- **Signature, *Paid in Blood*** · Strike: Strike a foe at Close for extra damage equal to the HP you've lost, up to three times your Tier. If it hits, the foe is [Bleeding](combat.md#bleeding).
+- **Signature, *Paid in Blood*** · Strike: Strike a foe at Close for extra damage equal to the HP you've lost, up to 5 plus twice your Tier. If it hits, the foe is [Bleeding](combat.md#bleeding).
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
