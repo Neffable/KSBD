@@ -61,7 +61,7 @@ async function size(b, w, h) {
   A.deepEqual(errs, []); await p.close(); console.log(w + 'x' + h, 'ok');
 }
 (async () => {
-  const b = await chromium.launch();
+  const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
   await Promise.all([[2576, 912], [1920, 1000], [1280, 720], [1000, 650]].map(s => size(b, ...s)));
   await b.close(); srv.close(); console.log('all good');
 })().catch(e => { console.error(e); process.exit(1); });

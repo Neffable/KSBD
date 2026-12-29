@@ -84,7 +84,7 @@ async function run(b, url, enc) {
   A.deepEqual(errs, []); console.log(url, enc, 'ok', c ? '' : '(no second step to click)'); await p.close();
 }
 (async () => {
-  const b = await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] });
+  const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'], ignoreDefaultArgs: ['--hide-scrollbars'] });
   await Promise.all([run(b, '/app/', 'bridge'), run(b, '/app/', 'pursuers'), run(b, '/rules/play/', 'bridge')]);
   await b.close(); srv.close(); console.log('all good');
 })().catch(e => { console.error(e); process.exit(1); });

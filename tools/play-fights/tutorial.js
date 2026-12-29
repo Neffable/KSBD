@@ -10,7 +10,7 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
 let bad = 0;
 const ok = (c, what) => { if (!c) { bad++; console.log('FAIL', what); } };
 (async () => {
-  const b = await chromium.launch(), base = 'http://localhost:' + srv.address().port;
+  const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), base = 'http://localhost:' + srv.address().port;
   const runs = [];
   for (const where of ['app', 'page']) for (const wager of ['first', 'last']) for (const clash of ['win', 'tie', 'lose', 'no']) runs.push({ where, wager, clash });
   runs.push({ where: 'desk', wager: 'first', clash: 'win' }, { where: 'desk', wager: 'last', clash: 'no' }); // the app on a computer, where the fight is in 3D

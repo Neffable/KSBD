@@ -11,7 +11,7 @@ let bad = 0;
 const ok = (c, what) => { if (!c) { bad++; console.log('FAIL', what); } };
 const near = (a, b, by) => Math.abs(a - b) <= by;
 (async () => {
-  const b = await chromium.launch(), base = 'http://localhost:' + srv.address().port;
+  const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), base = 'http://localhost:' + srv.address().port;
   const runs = [['phone', 'iPhone 13', '/app/'], ['sideways', 'iPhone 13 landscape', '/app/'], ['tablet', 'iPad Mini', '/app/'], ['page', 'iPhone 13', '/rules/play/']].filter(r => !process.argv[4] || r[0] === process.argv[4]);
   for (const [name, dev, url] of runs) {
     const ctx = await b.newContext(devices[dev]), pg = await ctx.newPage(), cdp = await ctx.newCDPSession(pg);

@@ -14,7 +14,7 @@ const srv = http.createServer((q, s) => {
 }).listen(0);
 
 (async () => {
-  const U = 'http://localhost:' + srv.address().port, b = await chromium.launch(), errs = [];
+  const U = 'http://localhost:' + srv.address().port, b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), errs = [];
   const storageState = { cookies: [], origins: [{ origin: U, localStorage: [{ name: 'ksbd-creator-look', value: 'ledger' }] }] };
   const run = async (tag, opts) => {
     const c = await b.newContext({ ...opts, storageState }), p = await c.newPage(); p.setDefaultTimeout(5000);

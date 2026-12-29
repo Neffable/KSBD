@@ -108,7 +108,7 @@ async function run(b, [name, opt, d3, url]) {
   A.deepEqual(errs, [], name); console.log('ok: ' + name); await p.context().close();
 }
 (async () => {
-  const b = await chromium.launch(), only = process.env.ONLY; let bad = 0;
+  const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), only = process.env.ONLY; let bad = 0;
   await Promise.all(kinds.filter(k => !only || k[0] === only).map(k => run(b, k).catch(e => { bad++; console.log('FAIL ' + k[0] + ': ' + e.stack.split('\n').slice(0, 9).join('\n')); })));
   await b.close(); srv.close(); process.exit(bad ? 1 : 0);
 })();

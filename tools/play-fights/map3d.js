@@ -260,7 +260,7 @@ async function without(b) {
 }
 
 (async () => {
-  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), only = process.env.ONLY;
+  const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), only = process.env.ONLY;
   const r = await Promise.allSettled(Object.entries({ desk, touch, phone, fight, every, names, crowds, beast, without }).filter(([k]) => !only || only === k).map(([k, f]) => f(b).catch(e => { throw new Error(k + ': ' + e.stack); })));
   await b.close(); srv.close(); const bad = r.filter(x => x.reason); bad.forEach(x => console.error(x.reason.message)); if (bad.length) process.exit(1); console.log('map3d: ok');
 })();

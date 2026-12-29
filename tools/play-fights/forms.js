@@ -16,7 +16,7 @@ const srv = http.createServer((q, s) => {
 }).listen(0);
 
 (async () => {
-  const U = 'http://localhost:' + srv.address().port, b = await chromium.launch(), errs = [];
+  const U = 'http://localhost:' + srv.address().port, b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), errs = [];
   // a hero from the first template, who also knows these trees (all of them: every node)
   const build = async (p, trees, form, armour) => {
     await p.goto(U + '/rules/creator/');

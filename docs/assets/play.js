@@ -17455,7 +17455,7 @@
   ["pointerdown", "touchend", "keydown"].forEach(function (k) { document.addEventListener(k, function () { if (soundOn() && SND.wake) SND.wake(); }, { capture: true, passive: true }); });
   // The app's menus, the arena and the tutorial have music, with a volume of its own, and the sound switch silences it too.
   // A friend's copy of the fight carries the track's name (G.tune), since the run is the host's.
-  var MUSIC_KEY = "ksbd-play-music", MENU_TUNE = GAME.title ? "sanctuary" : null; // the rules page has no menu music
+  var MUSIC_KEY = "ksbd-play-music", MENU_TUNE = GAME.title && MUS.menu || null; // the rules page has no menu music
   function musicLevel() { try { var v = localStorage.getItem(MUSIC_KEY); return v === "off" || MUS.levels && MUS.levels.indexOf(v) >= 0 ? v : "normal"; } catch (e) { return "normal"; } }
   function tune() {
     if (TUT.on && UI.screen === "play") return "beyond-these-walls";
@@ -18180,7 +18180,7 @@
   };
 
   if (GAME.init) GAME.init({ esc: esc, toolsFor: toolsFor, UI: UI, root: root, APP_HOME: APP_HOME, HEROES: HEROES, FOES: FOES, ENCOUNTERS: ENCOUNTERS, MAPS: MAPS, CAMP: CAMP, NET: NET, TUT: TUT,
-    state: function () { return G; }, render: render, wide: wideApp, portrait: portrait, saved: savedFight, encOf: findEnc, soundOn: soundOn, sfx: sfx, speedRow: speedRow, diceRow: diceRow, lowRow: LOW.row, soundRow: soundRow, musicRow: musicRow, saveSetup: saveSetup, reducedMotion: reducedMotion, mapFree: mapFree, clamp: clamp });
+    state: function () { return G; }, render: render, wide: wideApp, portrait: portrait, saved: savedFight, encOf: findEnc, soundOn: soundOn, sfx: sfx, speedRow: speedRow, diceRow: diceRow, lowRow: LOW.row, soundRow: soundRow, musicRow: musicRow, audio: function () { return MUS.play && SND.context && soundOn() && musicLevel() !== "off" ? SND.context() : null; }, saveSetup: saveSetup, reducedMotion: reducedMotion, mapFree: mapFree, clamp: clamp });
   if (NET.guest) CAMP.leave();
   CAMP.arena.register(); // the rules page can reload in the middle of a run
   BAG.regear();

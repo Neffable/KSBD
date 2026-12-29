@@ -18,7 +18,7 @@ const painted = p => p.waitForFunction(() => { const cs = [...document.querySele
 const look = p => p.evaluate(() => { const c = [...document.querySelectorAll('.kp-board .kp-ground')].pop(), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, s = new Set(); let sum = 0; for (let i = 0; i < d.length; i += 4 * 997) { s.add((d[i] >> 4) * 256 + (d[i + 1] >> 4) * 16 + (d[i + 2] >> 4)); sum = (sum * 31 + d[i] + d[i + 1]) % 1e9; } return { colours: s.size, sum }; });
 
 (async () => {
-  const b = await chromium.launch();
+  const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
   await Promise.all([[1440, 850], [390, 800]].map(async ([w, h]) => {
     const p = await open(b, { viewport: { width: w, height: h } });
     for (const enc of ENCS) {

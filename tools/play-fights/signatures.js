@@ -12,7 +12,7 @@ const roster = {};
 SIGS.forEach((s, i) => { roster['s' + i] = { name: 'Hero' + i, tier: 1, path: 'Edge', disc: 'Test', origin: 'Human', Def: 9, HP: 40, armor: 0, guard: 2, edge: 1, hit: 0, F: 3, halo: 0, vigmax: 2, reach: 0, will: false, feintCost: 2, atags: ['Unarmed'], gear: 'Fists', form: '', forms: [], abil: [], loadout: [], sig: s.sig, sigText: s.text, sigSlot: s.slot, plan: null }; });
 (async () => {
   await new Promise(r => srv.listen(0, r));
-  const b = await chromium.launch(), errs = [];
+  const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), errs = [];
   const open = async o => {
     const p = await (await b.newContext(Object.assign({ deviceScaleFactor: 2 }, o))).newPage(); p.on('pageerror', e => errs.push(e.stack));
     await p.addInitScript(r => { window.KSBD_RELAY = ''; localStorage.setItem('ksbd-play-map3d', 'off'); localStorage.setItem('ksbd-play-roster-v1', r); }, JSON.stringify(roster));

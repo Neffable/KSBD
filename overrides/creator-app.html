@@ -18,13 +18,21 @@
     .ka-top a { display: inline-flex; align-items: center; min-height: 2.2rem; padding: 0 0.4rem; color: #e9c07a; font-size: 0.75rem; font-weight: 600; white-space: nowrap; }
     .ka-top a:focus-visible { outline: 2px solid #f0cf7a; outline-offset: -2px; }
     .ka-top h1 { margin: 0; font: 700 0.85rem/1.2 Cinzel, Georgia, serif; letter-spacing: 0.05em; }
+    .ka-music { margin-left: auto; } .ka-music[hidden], .ka-vol[hidden] { display: none; }
+    .ka-top .ka-music:not([hidden]) ~ .kl-bar { margin-left: 0; }
+    .ka-music button { min-height: 2.2rem; padding: 0 0.6rem; border: 1px solid transparent; border-radius: 0.2rem; background: none; color: #e9c07a; font: 600 0.75rem/1 Inter, sans-serif; cursor: pointer; }
+    .ka-music button:focus-visible { outline: 2px solid #f0cf7a; outline-offset: -2px; }
+    .ka-note svg { display: block; width: 1.2rem; height: 1.2rem; fill: currentColor; }
+    .ka-vol { position: absolute; right: calc(0.6rem + env(safe-area-inset-right)); top: calc(100% + 0.3rem); display: flex; gap: 0.3rem; padding: 0.5rem; background: #1b1415; border: 1px solid #8a6a35; border-radius: 0.3rem; box-shadow: 0 0.4rem 1.4rem #000c; }
+    .ka-vol button { border-color: #5a4630; color: #efe8dc; } .ka-vol button[aria-pressed=true] { border-color: #d9a94e; background: #4a3719; color: #ffe0a6; }
     .md-main__inner { margin-top: 0;  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
     .md-content__inner { padding-top: 0.8rem; } .md-content__inner::before { display: none; }
     @media print { .ka-top { display: none; } }
   </style>
 {% endblock %}
 {% block header %}
-  <header class="ka-top"><a href="../">← Title screen</a><h1>Character builder</h1></header>
+  <header class="ka-top"><a href="../">← Title screen</a><h1>Character builder</h1>
+    <div class="ka-music" hidden><button type="button" class="ka-note" aria-label="Music" title="Music" aria-expanded="false"><svg viewBox="0 0 512 512" aria-hidden="true"><path d="M98.05 18.54c-11.46-.08-23.59 1.28-36.08 3.99L130.1 261.1c-14.2-5.1-31.18-6.2-48.09-3.2c-39.17 6.9-67.15 33.8-62.52 59.8c4.64 26.1 40.14 41.7 79.33 34.7c39.08-6.9 67.08-33.7 62.38-59.8c-22.1-80.8-44.4-163-66.39-244.21c50.69 3.59 72.59 31.58 90.59 60.31c-.5-62.33-37.7-89.81-87.35-90.16m310.65 30.7c-13.9.1-28.8 2.59-44.1 7.22l87.1 232.44c-14.6-3.9-31.6-3.7-48.3.7c-38.4 10-64.2 39-57.5 64.6c6.7 25.7 43.4 38.3 81.8 28.2c38.5-10 64.2-39 57.5-64.6c-28.6-78.8-57.3-158.9-85.8-238.2c50.8-.5 74.9 25.7 95.2 52.9c-5.2-58.55-40.4-83.61-85.9-83.26M258.4 163.5l1.8 248.1c-12.3-8.6-28.4-14.3-45.6-15.9c-39.4-3.8-73.7 14.5-76.2 41c-2.5 26.3 27.7 50.8 67.1 54.5c39.7 3.9 73.7-14.5 76.3-40.9c.2-83.8.8-168.9 1.3-253.1c47.9 17 61.6 49.8 71.2 82.4c19.9-74.1-27.9-112.3-95.9-116.1"/></svg></button><div class="ka-vol" role="group" aria-label="Music volume" hidden></div></div></header>
 {% endblock %}
 {% block tabs %}{% endblock %}
 {% block site_nav %}{% endblock %}
@@ -32,4 +40,8 @@
 {% block footer %}{% endblock %}
 {#- no site scripts: they expect the header, search and menus left out above -#}
 {% block config %}{% endblock %}
-{% block scripts %}{% endblock %}
+{% block scripts %}
+  <script src="{{ base_url }}/assets/play-sound.js"></script>
+  <script src="{{ base_url }}/assets/play-music.js"></script>
+  <script src="{{ base_url }}/assets/creator-music.js"></script>
+{% endblock %}

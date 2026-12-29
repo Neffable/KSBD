@@ -21,7 +21,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
   const used = [...new Set(src.match(/"ksbd-[a-z-]+(?:-v\d+)?"/g).map(s => s.slice(1, -1)))].filter(k => /-v\d+$|-(name|look)$/.test(k) && !/-undo-v\d+$/.test(k));
   A.deepEqual(used.sort(), [...KEYS].sort(), 'a saved key is missing from the backup page');
 
-  const oldSrv = serve(), newSrv = serve(), b = await chromium.launch(), errs = [];
+  const oldSrv = serve(), newSrv = serve(), b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), errs = [];
   const OLD = 'http://localhost:' + oldSrv.address().port, NEW = 'http://localhost:' + newSrv.address().port;
   const context = async o => { const c = await b.newContext(o); c.on('page', p => p.on('pageerror', e => errs.push(e.stack))); return c; };
   const store = p => p.evaluate(ks => Object.fromEntries(ks.map(k => [k, localStorage.getItem(k)])), KEYS);

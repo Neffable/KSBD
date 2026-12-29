@@ -5,7 +5,7 @@ const { chromium } = require('playwright'), http = require('http'), fs = require
 const R = process.argv[2], SHOTS = process.argv[3], TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponent(q.url.split('?')[0])); if (fs.existsSync(p) && fs.statSync(p).isDirectory()) p = path.join(p, 'index.html'); if (!fs.existsSync(p)) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': TYPES[path.extname(p)] || 'text/html' }); fs.createReadStream(p).pipe(s); }).listen(0);
 (async () => {
-  const b = await chromium.launch(), errs = [];
+  const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), errs = [];
   const open = async o => { const c = await b.newContext(o || { viewport: { width: 1366, height: 768 } }), p = await c.newPage(); p.on('pageerror', e => errs.push(e.stack)); await p.addInitScript(() => { window.KSBD_RELAY = ''; }); await p.goto('http://localhost:' + srv.address().port + '/app/'); return p; };
   const fight = async p => { await p.evaluate(() => KSBDPlay.setup({ party: { cutter: 'me', monk: 'me' }, enc: 'alley', ask: true, speed: 1, map: '', gm: '' })); await p.waitForFunction(() => { const g = KSBDPlay.state(); return g && g.waiting && !g.busy; }, null, { timeout: 60000 }); };
   const now3 = (p, on) => p.waitForFunction(on => !!KSBDPlay.d3.now === on, on, { timeout: 30000 });
