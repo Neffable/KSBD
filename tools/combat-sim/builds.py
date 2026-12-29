@@ -63,7 +63,8 @@ KICK_DAZE = os.environ.get('KICK_DAZE', STATUS if sim.AUTO else '')  # with PRES
 #   over it), selfhalf (half that damage, rounded up),
 #   channel (once a fight, it doesn't hurt), focus (Dazed breaks it: Exposed to the
 #   next Strike until your next turn), hold (damage, x Tier, if focus breaks during
-#   Stop Time's extra turn or before the next one; a miss breaks it), hold_focus (once a fight it doesn't break),
+#   Stop Time's extra turn or before the next one; a miss breaks it), wings (Wings on the Breath: dmg and
+#   price, x Tier), hold_focus (once a fight it doesn't break),
 #   outside ('coil': Coil Away halves a hit once a fight; 'step': Outside the Moment
 #   makes it miss instead, for 3 Flame and only with your focus whole),
 #   doom (Doom the GM gets to spend),
@@ -2346,9 +2347,9 @@ def break_focus(t):
         return
     t.unfocused = True
     t.st['Exposed'] = 1
-    if getattr(t, 'holding', False):  # lost hold of Stop Time before the next turn
-        t.holding = False
-        t.HP -= t.m['hold'] * t.T
+    cost = max(t.m['hold'] if getattr(t, 'holding', False) else 0, t.m['wings']['price'] if getattr(t, 'winged', 0) else 0)
+    t.holding, t.winged = False, 0  # lost hold of Stop Time, or of the wings: the worse of the two
+    t.HP -= cost * t.T
 
 
 def daze(a, enemies):
@@ -2403,6 +2404,13 @@ def turn(a, allies, enemies, cfg, foes_acted):
     if getattr(a, 'up', False):
         a.up = False
         a.Def -= 2
+    if getattr(a, 'm', {}).get('wings'):  # Wings on the Breath: this turn and the next, once a fight
+        a.wing_hit = False
+        if 'wings' not in a.used:
+            a.used.add('wings')
+            a.winged = 2
+        elif getattr(a, 'winged', 0):
+            a.winged -= 1
     a.holding = getattr(a, 'stopped', False) and bool(getattr(a, 'm', {}).get('hold'))
     if a.side == 'pc' and getattr(a, 'unfocused', False):
         a.unfocused = False
@@ -3321,6 +3329,9 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     d += fu.get('thin', 0) + (BELLY[0] if fu.get('belly') and LESS_FLAME[0] else 0) if not a.fuel else 0
                 if pr and pr.get('deeper') and (getattr(t, 'hates', None) is a or has(t, 'Angry')):
                     d += pr['deeper']  # Deeper Into Trouble
+                if getattr(a, 'winged', 0) and not a.wing_hit:
+                    d += m['wings']['dmg'] * a.T
+                    a.wing_hit = True
                 d += m.get('dmg', 0) + m.get('dmg_press', 0) * press_hits + line + m.get('allin', 0)
                 if m.get('frenzy'):  # +1 per foe dropped (and, from December 2026, per foe left bloodied)
                     d += min(m.get('frenzy_max', a.T), a.drops + len(getattr(a, 'blooded', ())))
@@ -3709,8 +3720,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
             else:
                 if eye:
                     gaze(a, t if eye.get('both') else None)
-                if getattr(a, 'stopped', False) and m.get('hold'):
-                    break_focus(a)  # Stop Time: a miss in the extra turn breaks your focus
+                if getattr(a, 'stopped', False) and m.get('hold') or getattr(a, 'winged', 0):
+                    break_focus(a)  # Stop Time, Wings on the Breath: a miss breaks your focus
                 if m.get('miss_dmg') and not clashed and t.alive():
                     wrist = (a.T + 1) // 2 if m['miss_dmg'] == 'half' else a.T
                     take(t, max(0, wrist - max(0, armor_t - m.get('pen', 0))))  # Loose Wrists

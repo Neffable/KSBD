@@ -588,6 +588,7 @@
     "Lent skin": "The gem skin an ally lent you. Harden or let go, free, once a turn, before you attack: +3 Armor while you're hard, but your Strikes deal half damage.",
     "Yebn Bal Pura's Last Purity": "Free, once a story. For the rest of the fight your Clarity is 5, the eye can't hurt you, and you're immune to every status.",
     "The Worldstone Whole": "Once a story: for the rest of the fight, nothing below your Tier can hurt you or any ally within Short, and everything else deals half damage to you. Any foe whose Strike hits you takes damage equal to your Tier, ignoring Armor. Your Strikes deal no damage until the fight is over.",
+    "Wings on the Breath": "Free, once a fight. Wings open from your back for this turn and your next: you can fly, your Strikes reach Short, and once a turn a Strike that hits deals extra damage equal to three times your Tier. Miss a Strike, or have your focus broken, and they fold and you take twice your Tier.",
     "One Slow Breath": "One action, before your Strike. However much Flame you put into this turn's Strike, none of it is past your limit, and the foe counts as Pressed.",
     "Change Form": "One action. Switch to another Form you know. Its effect, upgrades and keystones take over from the old one's. Your passives and interrupts stay on. Your loadout stays the same, and anything you've already used up stays used.",
     "Drop Form": "Free, once a turn, before you attack. Drop your Form and stand in none: you lose its effect, upgrades and keystones, and keep everything else. Taking up a Form again is a Change Form, for an action.",
@@ -2369,11 +2370,16 @@
   // end when your next turn starts, and focus that's already broken can't break again
   function breakFocus(u, how) {
     var focused = !u.unfocused && gtag(u, "focus");
-    if (!alive(u) || !focused && !u.holdT) return;
+    if (!alive(u) || !focused && !u.holdT && !u.airWings) return;
     var hold = gtagRec(u, "holdFocus");
     if (hold) { onceUse(u, hold); log("pc", nm(u) + " is " + how + ", but keeps their focus (Monk's Silence)."); return; }
     // Stop Time, in any Form: lose hold of it before your next turn and settleScars() deals the damage
     if (u.holdT) { u.holdT = false; u.tearDue = 3 * u.T; log("pc", nm(u) + " is " + how + ", and loses hold of Stop Time."); }
+    if (u.airWings) {
+      u.airWings = 0; u.tearDue = Math.max(u.tearDue || 0, 2 * u.T);
+      log("pc", nm(u) + " is " + how + ", and the wings fold (Wings on the Breath).");
+      if (alt(u)) u.fallDue = true; // settleScars(): falling knocks you Prone, and that would come back here
+    }
     if (!focused) return;
     u.unfocused = true;
     log("pc", nm(u) + " is " + how + ", and their focus breaks: no extra damage from Single Point until their next turn.");
@@ -2924,9 +2930,10 @@
     }
     while (G.gone && G.gone.length && !G.over) { var gn = G.gone.shift(); if (byId(gn.id)) { await headlong(byId(gn.id), gn.from, true); await duelFollow(byId(gn.id)); } } // foes that teleported
     await gLastActs();
+    G.units.forEach(function (x) { if (x.fallDue) { x.fallDue = false; fallCheck(); } });
     for (var ti = 0, tl = G.units.filter(function (u) { return u.tearDue; }); ti < tl.length; ti++) {
       var tn = tl[ti].tearDue; tl[ti].tearDue = 0;
-      if (alive(tl[ti]) && !G.over) { log("pc", "The strain tears through " + nm(tl[ti]) + ": " + tn + " damage (Stop Time)."); await selfHurt(tl[ti], tn); }
+      if (alive(tl[ti]) && !G.over) { log("pc", "The strain tears through " + nm(tl[ti]) + ": " + tn + " damage (" + (tn === 3 * tl[ti].T ? "Stop Time" : "Wings on the Breath") + ")."); await selfHurt(tl[ti], tn); }
     }
     for (var ki = 0, kl = G.units.filter(function (u) { return u.breathAsk; }); ki < kl.length; ki++) {
       kl[ki].breathAsk = false;
@@ -5370,7 +5377,7 @@
       else if (gtagRec(a, "noMissLoss")) { var nml = gtagRec(a, "noMissLoss"); onceUse(a, nml); log("pc", nm(a) + " loses no Flame on the miss (" + esc(nml.src) + ")."); }
       else if (declared && !o.softMiss) { log("info", nm(a) + " loses all their Flame on the Declared miss."); stat(a, "wager", a.F); lostF = a.F; a.F = 0; }
       else { lostF = Math.min(1, a.F); a.F = Math.max(0, a.F - 1); }
-      if (!o.noPay && G.turn && G.turn.u === a && G.turn.extra === "Stop Time") breakFocus(a, "thrown off by the miss");
+      if (!o.noPay && G.turn && G.turn.u === a && (G.turn.extra === "Stop Time" || a.airWings)) breakFocus(a, "thrown off by the miss");
       if (a.gp && !o.noPay) { gtrig(a, declared ? "declMiss" : "strikeMiss", t, { lost: lostF }); if (declared) gtrig(a, "strikeMiss", t, { lost: lostF }); }
       if (t.gp) gtrig(t, "missed", a, gctx(t, a, "strike", {}));
       if (a.side !== t.side && alive(a) && band(a, t) === 0 && bladeKey(t, "Turn All Edges")) orbit(t, a, orbitN(t), " by the blades it missed (Turn All Edges)");
@@ -6158,6 +6165,10 @@
     if (u.lifeCut) { u.lifeCut.on = true; addFlame(u, 4); log("pc", nm(u) + " gains 4 Flame, and their Strikes this turn can't miss (The Life Cut)."); }
     if (u.side === "foe" && !S(u, "Concealed") && !(u.def && u.def.invisible)) u.wasSeen = true;
     if (u.unfocused) focusBack(u);
+    if (u.airWings && --u.airWings === 0) {
+      if (alt(u) && !flies(u)) u.alt = 0;
+      log("pc", nm(u) + "'s wings fold, and it costs them nothing (Wings on the Breath).");
+    }
     if (u.holdT && !u.extraNow) { u.holdT = false; log("pc", nm(u) + " held Stop Time to the end, and it costs them nothing."); } // the extra turn itself doesn't end the hold
     u.breathAsk = false;
     if (u.st.Overextended) delete u.st.Overextended;
@@ -9227,6 +9238,13 @@
     { id: "One Slow Breath", group: "other", label: "Breathe slowly", show: function (u) { return gtag(u, "slowBreath"); },
       avail: function (u) { return first(T().slow ? "you've already breathed out" : "", strikeSlot(), T().acts < 2 ? "takes two actions: this and the Strike" : ""); },
       run: async function (u) { T().slow = true; T().acts--; log("pc", nm(u) + " takes one slow breath: this turn's Strike can't tear them, and its target counts as Pressed (One Slow Breath)."); } },
+    { id: "Wings on the Breath", group: "free", label: "Wings on the breath", show: function (u) { return !!gtagRec(u, "breathWings"); },
+      avail: function (u) { return u.unfocused ? "your focus is broken" : ""; },
+      run: async function (u) {
+        onceUse(u, gtagRec(u, "breathWings")); u.airWings = 2;
+        fx("float", { on: u.id, text: "Wings!", cls: "status" });
+        log("pc", nm(u) + " breathes out, and wings open from their back: until the turn after next, they fly, Strike at Short and hit harder once a turn. If their focus breaks, it costs them " + 2 * u.T + " HP (Wings on the Breath).");
+      } },
     { id: "Drop Form", group: "free", show: function (u) { return !!u.custom && !!u.form && u.form !== "Gem Skin"; },
       avail: function (u) { return first(u.beast ? "the beast has only one way to fight" : S(u, "Stunned") ? "Stunned" : "", usedName("Drop Form"), beforeAttack(), T().attacked ? "only before you attack" : "", HEROES[u.key].none ? "" : "open this character once in the character creator first"); },
       run: async function (u) { T().used["Drop Form"] = true; await changeForm(u, NOFORM); } },
@@ -9490,7 +9508,7 @@
   function ownId(n) { return OWN[n] ? "own:" + n : n; }
   Object.keys(OWN).forEach(function (n) { var a = actionById(n), sh = a.show; a.show = function (u) { return !u.custom && sh(u); }; });
   // written out by hand, but only for a quick-start hero: your own characters run them from the rules, where play mode can read them
-  var HAND_ONLY_QUICK = { "Sworn Ground": 1, "Arrest": 1, "Coated Edge": 1 };
+  var HAND_ONLY_QUICK = { "Wings on the Breath": 1, "Sworn Ground": 1, "Arrest": 1, "Coated Edge": 1 };
   function isActive(s) { return s && (s.t === "A" || s.t === "G" || s.t === "L"); }
   function genUsable(s) {
     if (!isActive(s) || s.s === "none" || s.s === "story") return false;
@@ -9921,6 +9939,7 @@
       case "tRound": return !!t && ((u.roundFlags && u.roundFlags["at:" + t.id]) || 0) + (ctx.pre || 0) <= 1;
       case "firstTurn": return !!(G.turn && G.turn.u === u) && ((ctx.kind === "press" ? G.turn.nPress : ctx.kind === "strike" ? G.turn.nStrike : G.turn.nAny) || 0) + (ctx.pre || 0) <= (+arg || 1);
       case "focused": return !u.unfocused;
+      case "winged": return !!u.airWings; // Wings on the Breath
       case "tMocked": return !!t && mocked(u, t);
       case "tMissedMe": return !!t && !!(u.missedBy && u.missedBy[t.id]);
       case "overhead": return !!t && (u.fall ? !!u.fall.over : isOver(u, t, ctx.fromSky ? { fromSky: 1 } : null));
@@ -12990,6 +13009,8 @@
     if (T().freeRush && !bloodied(u)) { var fr = enemies(u).filter(function (f) { return !actionById("Free Rush").avail(u, f); })[0]; if (fr) await aiDo(u, "Free Rush", fr); }
     if (u.has["Ten Thousand Fed"] && foesAtClose(u).length) await aiDo(u, "Ten Thousand Fed", t);
     if (T().struck || !alive(u) || !alive(t) || band(u, t) > reachOf(u)) return;
+    // the wings, for someone who can take the fall if it goes wrong
+    if (gtagRec(u, "breathWings") && !u.unfocused && t.kind !== "mob" && u.HP > 5 * u.T && u.F >= Math.max(1, guardOf(t, u))) await aiDo(u, "Wings on the Breath", t);
     // a slow breath in place of a Press, when a big blow would cost a lot of blood
     if (gtag(u, "slowBreath") && !T().pressed && !T().slow && T().acts === 2 && t.kind !== "mob" && u.F >= Math.max(1, guardOf(t, u))) {
       var tear = overFlame(u, Math.min(10, u.F + (gtagRec(u, "channel") ? 0 : 4)));
@@ -14842,6 +14863,7 @@
   // own: for their panel, which has rows of its own for Hold, the Hide and lowered Guard
   function tallyChips(u, own) {
     var out = [];
+    if (u.airWings) out.push('<span class="kp-st kp-st-form" title="Wings on the Breath: you fly, Strikes reach Short, and one that hits deals +' + 3 * u.T + " damage, once a turn. If your focus breaks, or a Strike misses, they fold and you take " + 2 * u.T + ' damage">Wings ' + u.airWings + "</span>");
     if (u.holdT) out.push('<span class="kp-st" title="Stop Time: until your next turn starts, if your focus breaks you take ' + 3 * u.T + ' damage, ignoring Armor. A Strike that misses in the extra turn breaks it">Holding Stop Time</span>');
     if (gtag(u, "drinks") && u.thirst) out.push('<span class="kp-st kp-st-blood" title="Drinking Edge: +' + hungerDmg(u) + " damage" + (u.feast ? ". Until the fight ends the weapon drinks from a foe at Close at the end of each turn" : u.thirst >= 3 ? ". At the end of each turn the weapon drinks from its bearer or an ally at Close, until it drops a foe" : ". At 3 the weapon starts to drink") + '">Hunger ' + u.thirst + "</span>");
     out = out.concat(BAG.chips(u));
@@ -15468,7 +15490,7 @@
     "Knot of Distance": "➰", "Bring It Down": "🐺", Hide: "🌫️", "Mark Quarry": "🎯", "Divided Self": "👥",
     "Crew Press": "✊", "Crew Strike": "⚔️", "Lieutenant Strike": "⚔️", Sprint: "🏃", Rush: "⏩", "Guard Up": "🔰", Ready: "⏳", Gather: "🕯️", Hide: "🌫️", Aim: "🏹", Load: "🔄", Circle: "🌀", Rescue: "🤝", Purge: "💧", "Bind wound": "🩹", "Break free": "⛓️", Signature: "🌟",
     Disarm: "🔓", Hook: "🪝", Pull: "🧲", "Recover weapon": "🗡", "Command Matter": "🪨", Draw: "🏹", Judge: "⚖️", "Ease the string": "🕊️", "Swap with double": "🪞", "Mending Press": "🤲", "Gem form": "💎", "Lent skin": "💎", "The Worldstone Whole": "💠",
-    "One Slow Breath": "🌬️", "Change Form": "🔄", "Drop Form": "🧍", "Free Rush": "⏩", "Hold back": "🕊️", "Release breath": "🌬️", "Pay in blood": "🩸", "Train Until You Vomit": "🤮", "Three Monks": "⛓️", "Drop the curse": "⛓️",
+    "One Slow Breath": "🌬️", "Wings on the Breath": "🪽", "Change Form": "🔄", "Drop Form": "🧍", "Free Rush": "⏩", "Hold back": "🕊️", "Release breath": "🌬️", "Pay in blood": "🩸", "Train Until You Vomit": "🤮", "Three Monks": "⛓️", "Drop the curse": "⛓️",
     "Show form": "🔥", "Fly up": "🔼", "Fly down": "🔽", "Fold form": "🐚", Drink: "🍶", Eat: "🍗", "Light the fire": "🔥", "Put the fire out": "🧯", "The Great Palm": "🖐️", "Hold back the Press": "✋", "Empty Palm Vanquishes the Wicked": "💥", "The First Palm": "🖐️", "Killing blow": "👐", "The Head Leaves the Body": "👐", "The Ancient Form": "👁️", "Yebn Bal Pura's Last Purity": "🧿",
     Glide: "🦇", "Put Out the Lights": "🌑", "Throw a Voice": "🦊", "The Dead Call": "👻", "Clan Trap": "🦂", Trap: "🪤", "Deadly Trap": "🪤", "Move the Beast": "🐾", "New ground": "⛨", "Beast Strike": "🐺", "Beast Press": "🐺", "Drive the Prey": "🐺", "The Thirteenth School": "🗡️"
   };

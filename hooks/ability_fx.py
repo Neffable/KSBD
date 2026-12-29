@@ -317,7 +317,7 @@ COND_OK = {"declared", "tMocked", "tMissedMe", "overhead", "bloodied", "tBloodie
            "resonant", "has", "hasBad", "overext", "clasher", "lost", "noKit", "fact", "used", "usedNow", "isStrike", "notAttacked", "gnext", "hitMe",
            "word", "stepped", "armored", "tQuarry", "tPet", "petStrike", "tOwes", "@me", "atPost", "tTaught", "round", "always", "movedNow", "tStruck<2", "bleeding",
            "mySt", "tWise", "tRead", "aFirst", "tAtkUs", "tJudged", "voice", "walls", "fromHigh", "noAtkLast", "hurt", "knows", "mateClose", "staff", "iron", "blade", "vert", "spun", "speed", "rode2", "ride", "slip", "mounted", "beat", "beatNow",
-           "hunt", "huntGuilty", "takeable", "adrift", "crash", "drift", "beast", "claws", "winded", "hitBlood", "hideLow", "hideUp", "tBitten", "savage", "focused", "breath", "tSundered",
+           "hunt", "huntGuilty", "takeable", "adrift", "crash", "drift", "beast", "claws", "winded", "hitBlood", "hideLow", "hideUp", "tBitten", "savage", "focused", "winged", "breath", "tSundered",
            "shown", "tUnder", "burnt", "isPress", "moreFlame", "depth", "lit", "fuel", "noFuel", "threw", "clarity", "eye", "stoodLast", "unmarked",
            "fresh", "mateAt", "tFlame", "clan", "foeNew", "packOn"}  # The Shadow Arts: a trick nobody here has seen, a foe your partner is on too
 
@@ -1118,6 +1118,13 @@ LINKS = [
     (r"You can't do this while your focus is broken", NOTE),
     (r"While you're in this Form, passives and interrupts from your other styles don't work, and neither does a companion art", tag("alone")),
     (r"Once a fight, Single Point's self-damage doesn't hurt you, but you gain no Flame at the start of your next turn", tag("channel", once="fight")),
+    # Wings on the Breath: a button of its own in play.js (u.airWings: turns left)
+    (r"Once a fight, on your turn, you can show your Krayu Mat Wings in Single Point without spending an action", tag("breathWings", once="fight")),
+    (r"They stay out through this turn and your next one, then fold safely", NOTE),
+    (r"While these Wings are out, you can fly, your Strikes reach Short, and once a turn a Strike that hits deals extra damage equal to three times your Tier",
+     [P("flies", n=1, **iff("winged")), P("reach", n=1, on="strike", **iff("winged")), P("dmg", n="3T", on="strike", once="turn", **iff("winged"))]),
+    (r"A Strike that misses while they're out breaks your focus", NOTE),
+    (r"If your focus breaks while they're out, they fold and you take damage equal to twice your Tier, ignoring Armor", NOTE),
     # One Slow Breath is a button of its own in play.js
     (r"You can put your other action into a Strike \(Strike \+ Action\)", tag("slowBreath")),
     (r"However much Flame you use, none of it is past your limit, and the foe counts as Pressed", NOTE),

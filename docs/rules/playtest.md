@@ -3620,6 +3620,17 @@ Alone, 3,000 fights a cell:
 - **It goes wrong** about 3 times in 10 at Tier IV and 2 in 10 at Tier V, nearly always on a missed Strike. Foes that try to Daze raise Tier IV to 4 or 5 in 10.
 - **The script never holds back.** It uses *Stop Time* whatever its HP, so a careful player loses less.
 
+**Wings on the Breath, the same day.** An angel can have Krayu Mat's Wings out in Ki Rata's Form for two turns, once a fight: three times your Tier in extra damage once a turn, against twice your Tier in damage if focus breaks. Party / alone, 1,500 fights a cell:
+
+| Fighter, Time Stop branch | Tier III | Tier IV | Tier V |
+| --- | --- | --- | --- |
+| Without it | 82 / 93 | 88 / 92 | 94 / 93 |
+| With it | 83 / 91 | 87 / 92 | 94 / 93 |
+| With it and *Monk's Silence* | 86 / 95 | 91 / 97 | 96 / 95 |
+
+- **It's level until you can hold it.** Focus breaks about half the time in those two turns, and *Monk's Silence* is what makes the wings pay. At three times your Tier, like *Stop Time*, using them lost 1 to 5 fights in 100.
+- **Flight and reach aren't in these numbers**, nor is the XP for *First Feather* and the Form it needs.
+
 `python3 tools/combat-sim/ki_rata.py` runs the first table; add `alone`, `crowd` or `daze` after the Tiers for the others. Like Sword Law's, it lets anyone Declare, so don't compare it with the older style tables.
 
 ## Leisure Kicks, reworked
