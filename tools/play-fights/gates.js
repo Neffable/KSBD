@@ -51,6 +51,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   a = await arena(p); A.equal(a.n, 25); await tap('[data-arena=notrophy]', p); A.match(await text(p), /The Ring of Power[\s\S]*Draw one drop of his blood/); A.match(a.gates[0].foes[0][0], /^ring-solomon-\d$/); await shot('ring', p);
   await tap('[data-cmd=start]', p); await p.waitForFunction(() => KSBDPlay.state() && !KSBDPlay.state().over && KSBDPlay.state().waiting); await shot('ring-fight', p);
   A.equal(await p.evaluate(() => KSBDMusic.state().want), 'goliath');
+  A(await p.evaluate(() => { const u = KSBDPlay.state().units.find(x => x.side === 'foe'); return /solomon-david\.webp$/.test(KSBDPlay.looks.worn(u.name, u.key)); }), 'he wears his own model');
   const f = await p.evaluate(() => { const g = KSBDPlay.state(), u = g.units.find(x => x.side === 'foe'), me = g.units.find(x => x.side === 'pc'); KSBDPlay._t.damage(u, Math.ceil(u.maxHP / 2) - 1, me); const still = !g.over && !u.gone && u.HP > u.maxHP / 2; KSBDPlay._t.damage(u, 2, me); KSBDPlay._t.checkOver(); return { still, over: g.over, HP: u.HP, name: u.name }; });
   A.deepEqual([f.still, f.over, f.name], [true, 'win', 'Solomon David']); A(f.HP > 0, 'first blood is enough'); await shot('ring-won', p); A.match(await text(p), /One drop of Solomon David's blood after/);
   await p.locator('[data-cmd=setup]').last().tap(); await idle(p); a = await arena(p); A.deepEqual([a.n, a.won, a.over], [25, true, false]); A.match(await text(p), /You've won/); A.equal(a.trophy.length, 3); await shot('won', p);
