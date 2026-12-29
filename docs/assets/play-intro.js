@@ -51,7 +51,7 @@ window.KSBDIntro = function (H) {
     },
     function () {
       return "<h1>You say what you do</h1><p>One player is the <b>game master</b>, who describes the world and plays everyone in it. The rest play one hero each. Most of the game is talk, like this:</p>" +
-        '<p>A guard bars the gate you need to get through. <b>What do you do?</b></p><div class="ki-list">' + WAYS.map(function (w, i) {
+        '<p>A guard bars the gate you need to get through.</p>' + (window.KSBDSpeech ? window.KSBDSpeech.line('The guard: "Gate\'s shut. Come back when it\'s *somebody else\'s* shift."') : "") + '<p><b>What do you do?</b></p><div class="ki-list">' + WAYS.map(function (w, i) {
           return '<button type="button" class="kg-item" data-intro="way" data-k="' + i + '">' + row(w.ic, w.name, w.by + ": roll " + w.dice + " dice") + "</button>";
         }).join("") + "</div>" + foot("");
     },

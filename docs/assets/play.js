@@ -1652,6 +1652,7 @@
     var n = party.length;
     var solo = soloOn(n), tune = Object.assign({}, SOLO, UI.setup.soloTune || {});
     var FT = enc.built ? enc.tier : fightTier();
+    SAY.said = {};
     G = { camp: TUT.on ? null : CAMP.tag(), tier: FT, solo: solo, pcCount: n, units: [], round: 0, log: [], enc: enc, over: null, turn: null, waiting: null, busy: false, token: {}, gm: TUT.on ? "" : UI.setup.gm || "", hide: !TUT.on && hidesFoes(), shown: {}, known: {}, stats: {}, moments: [], traps: [], wards: [], turnNo: 0, hist: [] };
     enc.Z.forEach(function (z) { z.feats = z.feats0.slice(); });
     party.forEach(function (k, i) {
@@ -2074,7 +2075,7 @@
   function watched() { return !!UI.setup.speed && !G.fast; }
   function sayName(u, name) {
     if (!name || G.over || doing && doing.id === u.id && doing.tok === G.token) return false;
-    fx("act", { on: u.id, text: name });
+    fx("act", { on: u.id, text: name, shout: name === u.sig || !!(u.def && u.def.sig && u.def.sig.name === name) });
     return true;
   }
   // `at`: who it's aimed at, one fighter or several. They're marked before the dice
@@ -2816,6 +2817,7 @@
     if (t.HP <= 0 && t.hold1) { log("pc", nm(t) + " stays up at 1 HP (" + esc(t.hold1) + ")."); t.HP = 1; t.hold1 = null; }
     if (!wasBloodied && bloodied(t) && t.HP > 0) {
       log("info", nm(t) + " is bloodied.");
+      SAY.hurt(t);
       if (t.def && t.def.fx) foeBloody(t, src);
       bloodNow(t, src);
       if (src && src.side !== t.side) (src.felled = src.felled || {})[t.id] = 1;
@@ -6539,6 +6541,7 @@
       sceneChanges();
       }
       render();
+      if (!resume && G.round === 1) SAY.open();
       var side = resume ? (G.side || "pc") : "pc";
       resume = false;
       while (!G.over) {
@@ -16293,7 +16296,7 @@
     UI.look = null; zoom.look = false;
     if (fxQueue.length) flushFx(); // once the map has stopped moving, so they land on the right heads
     hear();
-    pendingArea(); AIM.place();
+    pendingArea(); AIM.place(); SAY.place();
     animateTokens(before);
     placePop();
     if (shift && UI.setup.speed && !reducedMotion()) {
@@ -16617,7 +16620,7 @@
         k.at = { x: at.head.x, top: top };
       });
       spread();
-      if (!end) AIM.place();
+      if (!end) { AIM.place(); SAY.place(); }
       clearTimeout(tidyTimer); tidyTimer = setTimeout(tidy, 90);
     }
     // the model hangs from the pointer while it's dragged, its feet on the ground there; with no pointer it goes back to its hex
@@ -17194,6 +17197,7 @@
     if (GAME.turn) { if (kind === "turn") { var tg = G; DICE.then(function () { if (G && (G === tg || NET.guest)) GAME.turn(o); }); } else if (kind === "act") GAME.hush(); }
     if (kind === "turn") return;
     if (kind === "aim") { AIM.draw(o); return; }
+    if (kind === "say") { DICE.then(function () { if (G && !G.over && UI.screen !== "setup") drawName(o); }); return; } // not before the blow it answers
     if (kind === "act") { AIM.clear(); drawName(o); if (o.snd) sfx(o.snd); return; } // at once: a redraw would wait for the dice
     if (kind === "ko") o = Object.assign({ rect: tokRect(o.on) }, o);
     fxQueue.push(Object.assign({ kind: kind }, o));
@@ -17243,18 +17247,67 @@
     var t = tokRect(o.on), u = byId(o.on), v = mapView();
     if (!t || !u) return;
     fxLayer.querySelectorAll(".kp-fx-act").forEach(function (e) { if (e.dataset.on === String(o.on)) e.remove(); });
-    // a token still sliding is headed for where its slide ends
-    var tok = root.querySelector('.kp-board .kp-tok[data-unit="' + o.on + '"]'), m = new DOMMatrix(getComputedStyle(tok).transform);
+    var m = slideOf(o.on);
     var r = v ? mapFree() : { left: 0, top: 0, right: window.innerWidth }, ms = Math.round(2800 / clamp(UI.setup.speed, 0.5, 2));
-    var el = document.createElement("div");
-    el.className = "kp-fx-act kp-fx-act-" + u.side; el.dataset.on = o.on; el.textContent = o.text;
+    var el = document.createElement("div"), said = SPEECH && (o.say || o.shout);
+    if (o.say && !said) return;
+    if (o.say) ms = Math.round(ms * 1.5); // more to read
+    el.className = "kp-fx-act kp-fx-act-" + u.side; el.dataset.on = o.on;
+    if (said) { el.className += " kp-fx-say"; el.innerHTML = SPEECH.html(u.name, o.say || /[!?.]$/.test(o.text) ? o.text : o.text + "!", !!o.shout); }
+    else el.textContent = o.text;
     el.style.animationDuration = ms + "ms";
     fxLayer.appendChild(el);
-    var w = el.offsetWidth / 2 + 4, left = Math.max(0, r.left) + w, right = Math.min(window.innerWidth, r.right) - w;
-    el.style.left = clamp(t.x - m.e, left, Math.max(left, right)) + "px";
-    el.style.top = Math.max(t.y - m.f - t.h / 2 - 7, Math.max(0, r.top) + el.offsetHeight + 4) + "px";
+    seatName(el, t.x - m.e, t.y - m.f - t.h / 2, r);
     setTimeout(function () { el.remove(); }, ms);
   }
+  // a token still sliding is headed for where its slide ends
+  function slideOf(id) { var tok = root.querySelector('.kp-board .kp-tok[data-unit="' + id + '"]'); return new DOMMatrix(tok ? getComputedStyle(tok).transform : "none"); }
+  // over the head at x, top: inside the map, and a bubble's tail still finds them
+  function seatName(el, x, top, r) {
+    var b = el.querySelector("ksbd-say"), edge = b ? 12 : 4, w = el.offsetWidth / 2 + edge, left = Math.max(0, r.left) + w, right = Math.min(window.innerWidth, r.right) - w;
+    var cx = clamp(x, left, Math.max(left, right)), y = Math.max(top - (b ? 19 : 7), Math.max(0, r.top) + el.offsetHeight + edge);
+    el.style.left = cx + "px"; el.style.top = y + "px";
+    if (b) { b.tip = [clamp(x - cx + b.offsetWidth / 2, 10, b.offsetWidth - 10), b.offsetHeight + 15]; SPEECH.ink(b); }
+  }
+  // What foes say (the lines are in play-speech.js): the one who matters most as the fight
+  // opens, and each of them once when first bloodied. Only for show: it isn't in the log,
+  // nothing waits for it, and the dice and Undo know nothing of it.
+  var SPEECH = APP && window.KSBDSpeech;
+  var SAY = (function () {
+    var self = { said: {} };
+    function line(u, n) { return SPEECH && !TUT.on && u.side === "foe" ? SPEECH.taunt(u.name.replace(/ \d$/, ""), n) : ""; }
+    self.open = function () {
+      if (!SPEECH || NET.guest || !UI.setup.speed || G.fast) return;
+      SPEECH.warm();
+      var rank = { Legend: 3, elite: 2, standard: 1 }, tok = G.token, tries = 0;
+      var u = sideOf("foe").filter(function (f) { return line(f, 0); }).sort(function (a, b) { return (rank[b.kind] || 0) - (rank[a.kind] || 0) || b.T - a.T; })[0];
+      if (!u) return;
+      // once the map is up, unless they've already begun to act
+      (function wait() {
+        if (!G || G.token !== tok || G.over || G.round !== 1 || !alive(u) || u.acted || tries++ > 20) return;
+        if (UI.modal || !tokRect(u.id) || G.turn && G.turn.u === u) { setTimeout(wait, 300); return; }
+        fx("say", { on: u.id, text: line(u, 0), say: true });
+      })();
+    };
+    self.hurt = function (u) {
+      var t = !self.said[u.id] && line(u, 1);
+      if (!t) return;
+      self.said[u.id] = 1; fx("say", { on: u.id, text: t, say: true });
+    };
+    // the map has moved under a bubble
+    self.place = function () {
+      var l = fxLayer.querySelectorAll(".kp-fx-say"); if (!l.length) return;
+      var v = mapView() && mapFree() || { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight };
+      l.forEach(function (el) {
+        var t = UI.screen === "play" && tokRect(el.dataset.on), m = t && slideOf(el.dataset.on);
+        if (t) { t.x -= m.e; t.y -= m.f; }
+        var sees = t && t.x > v.left && t.x < v.right && t.y > v.top && t.y < v.bottom;
+        el.style.visibility = sees ? "" : "hidden";
+        if (sees) seatName(el, t.x, t.y - t.h / 2, v);
+      });
+    };
+    return self;
+  })();
   function flushFx() {
     fxFlushing = false;
     var q = fxQueue; fxQueue = [];
