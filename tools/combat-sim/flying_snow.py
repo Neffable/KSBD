@@ -1,4 +1,13 @@
-"""Flying Snow by branch. Run: python3 flying_snow.py N tiers party|alone 'name[&k=v];...'"""
+"""Flying Snow by branch, before and after the tidy-up of 29 December 2026 (playtest.md, "Flying Snow, tidied up").
+
+usage: python3 flying_snow.py N tiers party|alone ['build[&knob=value];...']
+e.g.   python3 flying_snow.py 1800 12345 party
+       python3 flying_snow.py 2500 24 alone 'leaf:new;leaf:new&start=0;Sword Law'
+
+N is fights per kind of fight. A build is leaf, wind, aval or mix, then :old or :new. A knob is a key of the
+snow settings in builds.py, or ward or high1; knob@24=value sets it at Tiers II and IV only.
+Not played: pushes, hiding, areas, real height, Leap the Field, Lead Them a Dance, Laughing All the Way, the capstone.
+"""
 import random, statistics as st, sys
 from multiprocessing import Pool
 import builds as b
