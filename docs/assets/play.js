@@ -69,7 +69,7 @@
     if (!t.moved) return { how: "move", cost: "Move" };
     if (t.halfStep) return { how: "half", cost: "Free step" };
     if (t.extraMove) return { how: "extra", cost: "Free step" };
-    if (t.moreMove > 0) return { how: "more", cost: "Move: next band" };
+    if (t.moreMove > 0 && !t.chase) return { how: "more", cost: "Move: next band" };
     if (!t.used.Sprint && !u.drawN && (t.acts >= 1 || sprintFree(u))) return { how: "sprint", cost: sprintFree(u) ? "Sprint: free" : "Sprint: 1 action" };
     return { why: t.used.Sprint ? "you've already moved and used your Sprint" : u.drawN ? "you've already moved" : "no actions left" };
   }
@@ -129,6 +129,7 @@
     return d.some(function (n) { return n > 0; }) && !d.some(function (n) { return n < 0; });
   }
   function setCell(u, c) {
+    if (u.quarry && u.pos !== c && G && G.turn && G.turn.u === u) { var prey = byId(u.quarry); if (prey && dist(c, prey.pos) < dist(u.pos, prey.pos)) G.turn.closer = true; } // Store the Breath
     if (u.pos !== c) { u.prevPos = u.pos; if (G && G.turn && G.turn.u === u && G.enc && G.enc.D) { u.movedTurn = u.stepped = true; u.bandsTurn = (u.bandsTurn || 0) + dist(u.pos, c); if (gaveGround(u, c)) u.retreated = true; } }
     if (u.sunk && u.pos !== c) { u.sunk = false; delete u.st.Concealed; } // Stone That Listens: only until you move
     u.pos = c; u.row = 0; coinCheck(u);
@@ -577,7 +578,6 @@
     "Drop Form": "Free, once a turn, before you attack. Drop your Form and stand in none: you lose its effect, upgrades and keystones, and keep everything else. Taking up a Form again is a Change Form, for an action.",
     "Free Rush": "One Down, Next. You dropped a foe: Rush another one, without spending an action, your Press or your free move.",
     "Hold back": "Teacher's Bruise. While it's on, a foe your Strikes drop is beaten, not dead, and your Strikes get +1 boon against bloodied foes.",
-    "Subdue": "Without Harm. Your next Strike deals no damage; on a hit the target is Pacified and can't act on its next turn.",
     "Release breath": "Store the Breath. Your next Strike lets out all the Flame you've stored, as extra damage.",
     "Pay in blood": "Blood Price, once a round. Turn HP into Flame for this turn's Strike: 2 HP for each. What you don't use is gone.",
     "Ten Thousand Fed": "Free, once a fight. Hunger rises to 3 and stays there until the fight ends, even when you drop a foe. At the end of each of your turns the weapon drinks from a foe at Close, and you regain that much HP. It drinks from you or an ally only if no foe is at Close.",
@@ -3666,6 +3666,7 @@
   }
   function gIntFits(p, c, a, t, kind, o) {
     if (c.k && c.k !== kind) return false;
+    if (c.prey && (p.quarry !== a.id || !preySeen(p) || band(a, p) > 0 && !gtag(p, "everyStep") && hardGround(a, p))) return false;
     if (c.sameFoe && p.gsame && p.gsame[c.src] && p.gsame[c.src] !== a.id) return false;
     if (c.tag === "melee" && band(a, t) > 0) return false;
     if (c.tag === "ranged" && band(a, t) < 1) return false;
@@ -3715,7 +3716,7 @@
     if (c.burn && burnWhy(p, gv(c.burn, p))) return false;
     if (gIntHas(c, "press") && band(p, a) > reachOf(p, "press") && !(c.if || []).some(function (k) { return k.indexOf("aWithin") === 0; })) return false;
     if (gIntHas(c, "strike") && (p.F < Math.max(1, guardOf(a, p)) || gunEmpty(p, a))) return false;
-    if (gIntHas(c, "follow") && canMove(p)) return false;
+    if (gIntHas(c, "follow") && band(p, a) > 0 && canMove(p)) return false;
     if (c.goto !== undefined && band(p, t) > 0 && canMove(p)) return false;
     if (gIntHas(c, "lackey")) { var cr = byId(p.crewId); if (!alive(cr)) return false; }
     if (gIntHas(c, "soldier") && !soldiersOf(p).length) return false;
@@ -3754,7 +3755,7 @@
         case "noIntSrc": return "it loses its interrupt";
         case "strike": return "Strike it (wager " + p.F + ")";
         case "press": return "Press it first";
-        case "follow": return "follow it to Close";
+        case "follow": return a === t ? "follow it to Close" : band(p, a) > 0 ? "move to Close to it" : "";
         case "stop": return "it stops one band short";
         case "halt": return "the move doesn't happen";
         case "reroll": return "it rerolls and keeps the lower";
@@ -3949,6 +3950,7 @@
         case "miss": case "cancel": v += est * ph; break;
         case "absorb": v += est * ph; break;
         case "boonVs": v += 0.7; break;
+        case "follow": if (band(p, a) > 0 && reachOf(p) === 0 && !foesAtClose(p).length && !bloodied(p)) v += 1; break;
         case "redirect": if (p !== t && gLeft(p) > est * 1.5 && (bloodied(t) || est >= gLeft(t))) v += est * ph * 0.8; break;
         case "press": v += 2; break;
         case "clashFor": v += est * ph + 1; break;
@@ -4150,6 +4152,7 @@
           if (x.lose && kind === "strike" && o.wager) { var lw = Math.min(a.F, o.wager); a.F -= lw; out.lostWager = true; log("pc", nm(a) + "'s Strike is cancelled, and it loses the " + lw + " Flame it wagered."); }
           break;
         case "absorb": out.cancel = true; a.swallowed = true; swallow(p, c, a, o.wager || 0); break;
+        case "follow": if (band(p, a) > 0) { setCell(p, a.pos); log("pc", nm(p) + " runs " + nm(a) + " down, to Close."); } break;
         case "redirect": out.t = p; if (p !== t) log("pc", nm(p) + " steps in to take it instead of " + nm(t) + "."); break;
         case "clashFor":
           var stopped = await clash(a, p, o.wager || o.spell || 0, clamp(clashForBid(a, p, o), 1, p.F), Object.assign({}, o, { landOn: t }));
@@ -4587,6 +4590,7 @@
         var before = cellBand(from0.c, 0, p, from0.alt), now = band(u, p);
         if (c.on === "foeLeaves") {
           if (c.prey && (p.quarry !== u.id || !preySeen(p) || !gtag(p, "everyStep") && (how === "teleport" || hardGround(u, p)))) return;
+          if ((c.if || []).indexOf("aWithin:2") >= 0 && now > 2) return;
           if ((c.if || []).indexOf("aClose") >= 0) { if (leaving.indexOf(p) < 0 || now === 0 || how === "teleport" || how === "slip") return; }
           else if (now <= before) return;
         } else {
@@ -5456,7 +5460,7 @@
     if (dealt > 0 && t.drinkBy === a.id && a.vig < a.vigmax) { var dv = Math.min(a.vigmax - a.vig, dealt); a.vig += dv; log("pc", nm(a) + " drinks from the wound: +" + dv + " vigor (Taste the Wound)."); }
     if (a.side === "foe" && t.side === "pc") (t.struckBy = t.struckBy || {})[a.id] = 1;
     if (o.area && a.side === "pc" && alive(t) && gtag(a, "poem")) { t.noIntBy = a.id; log("pc", nm(t) + " can't interrupt until " + nm(a) + "'s next turn (Poem of Steel)."); }
-    if (!alive(t) && t.side === "foe" && t.kind !== "mob" && a.quarry === t.id && hunts(a) && a.has["Without Harm"]) log("pc", nm(t) + " is left alive and helpless, if " + nm(a) + " wants it so (Without Harm).");
+    if (!alive(t) && t.side === "foe" && t.kind !== "mob" && a.quarry === t.id && hunts(a)) log("pc", nm(t) + " is left alive and helpless, if " + nm(a) + " wants it so (Relentless Pursuit).");
     if (a.holdBack && !alive(t) && t.side === "foe" && t.kind !== "mob" && gtag(a, "mercy")) log("pc", nm(t) + " is beaten, not dead (Teacher's Bruise).");
     var sl = gx && alive(t) ? gmatch(a, "slay", "strike", t, gx)[0] : null;
     if (sl) { log("pc", nm(t) + " is destroyed outright (" + esc(sl.src) + ")."); defeat(t, a); }
@@ -5806,7 +5810,7 @@
   // Difficult: moving out of it takes the Sprint as well as the move (stepping in is free).
   // Returns why the step can't be paid for, or "" if it can (or costs nothing extra).
   function slowU(u) { if (flies(u) || u.gp && gflag(u, "nodiff") || shadeRide(u) || ffx(u).noDiff) return null; var hz = featU(u, "hazard", u); return featU(u, "difficult", u) || (hz && hazOf(hz).slow ? hz : null); }
-  function sprintFree(u) { return (riding(u) || !!(u.gp && u.gp.length) && gflag(u, "freeSprint")) && !(G.turn && G.turn.used.Sprint); } // in the saddle, or Unlimited Chariot
+  function sprintFree(u) { return (riding(u) || !!(u.gp && u.gp.length) && gflag(u, "freeSprint")) && !(G.turn && G.turn.used.Sprint); } // in the saddle, or an ability that says so
   // Relentless Pursuit, Scent of Blood: a free move toward a foe can ignore Withdraw
   // (and Difficult ground, unless it only smells blood)
   function pursues(u, c) {
@@ -5814,7 +5818,7 @@
     var ps = gmatch(u, "pursuit", null, null, {}).filter(function (p) {
       return enemies(u).some(function (f) { return (p.of !== "bloodied" || bloodied(f)) && (p.of !== "quarry" || f.id === u.quarry && preySeen(u)) && dist(c, f.pos) < dist(u.pos, f.pos); });
     });
-    return ps.length ? { diff: ps.some(function (p) { return p.of !== "bloodied"; }) } : null;
+    return ps.length ? { diff: ps.some(function (p) { return p.of !== "bloodied"; }), prey: ps.some(function (p) { return p.of === "quarry"; }) } : null;
   }
   // a foe that can't walk away from a hero: Killer's Stare, Hatred Is a Leash
   function leashedBy(u, c, up) {
@@ -8216,7 +8220,7 @@
     if (u.pos === p.pos) return false;
     return !!feat(u.pos, 0, "high") && !feat(p.pos, 0, "high") || (ZS()[u.pos] || {}).t === "water" && (ZS()[p.pos] || {}).t !== "water";
   }
-  function breathMax(u) { return u.T + 1; }
+  function breathMax(u) { return u.T; }
   function breathIn(u, n, why) {
     var had = u.store || 0;
     u.store = Math.max(had, Math.min(breathMax(u), had + n));
@@ -8225,7 +8229,7 @@
   // a Strike has hit: the damage that stored breath adds, if it's let go now
   function letGo(a, t, o) {
     if (!a.relOn || !a.store || a.side !== "pc" || a.quarry !== t.id || !hunts(a)) return 0;
-    var n = a.store * (o.breath2 ? 2 : 1), mend = a.relOn === "mend";
+    var n = a.store, mend = a.relOn === "mend";
     a.store = 0; a.relOn = false;
     if (!mend) { log("pc", nm(a) + " lets the whole breath go: +" + n + " damage (Store the Breath)."); return n; }
     var hp = Math.min(n, healRoom(a));
@@ -8240,7 +8244,7 @@
   function huntEnd(u) {
     if (!hunts(u)) return;
     if (u.quarry) u.quarryLocked = true;
-    if (u.has["Store the Breath"] && preySeen(u)) breathIn(u, G.turn.cut ? 1 : 2, "");
+    if (u.has["Store the Breath"] && preySeen(u)) breathIn(u, G.turn.closer || S(byId(u.quarry), "Immobile") ? 2 : 1, "");
   }
   // the computer takes its Quarry alive when a Strike wouldn't end it
   async function aiTake(u, t) {
@@ -8327,7 +8331,7 @@
       var gx = u.gp && u.gp.length ? gctx(u, t, "strike", { wager: x, preview: true, declared: all, crash: !!ga.weight, gname: ga.gname || o.label }) : null;
       var gb = gsum(u, "edge", "strike", t, Object.assign({ preview: true }, gx || {}, { also: plainStyleDmg(u, Object.assign({}, o, { wager: x })) })).n;
       var gpn = gx ? gsum(u, "pierce", "strike", t, gx).n : 0;
-      if (u.relOn && u.relOn !== "mend" && u.quarry === t.id && hunts(u)) gb += (u.store || 0) * (ga.fist ? 2 : 1);
+      if (u.relOn && u.relOn !== "mend" && u.quarry === t.id && hunts(u)) gb += u.store || 0;
       if (ga.fist && t.guilty) arm = 0;
       gb += (u.borrowed ? u.borrowed.n : 0) + (o.hands ? handsDmg(u, o) : 0);
       if (o.hands && u.has["Both Hands"]) arm = 0;
@@ -9527,7 +9531,6 @@
       case "word": return !!(afx(ctx.label) || {}).word;
       case "armored": return !!t && t.armor > 0;
       case "hunt": return preySeen(u); // your Quarry is in sight
-      case "huntFar": return preySeen(u) && band(u, byId(u.quarry)) > 0;
       case "huntGuilty": return preySeen(u) && !!byId(u.quarry).guilty;
       case "takeable": return takeable(u, t);
       case "tPet": return petAt(u, t); // at Close to the Hunter's beast
@@ -9974,17 +9977,24 @@
   }
   // Bloody Charge: a move of a band or two that brings the foe into reach, then the Strike, as one action. It
   // doesn't spend the free move, unless there's a Withdraw or Difficult ground to pay for (as with Lunge)
-  function chargeWhy(u, t) {
-    if (!t || band(u, t) <= reachOf(u)) return "";
+  function chargeWhy(u, t, at) {
+    if (!t || band(u, t) <= (at.close ? 0 : reachOf(u))) return "";
     return first(canMove(u), diffNeed(u, nextCell(u, toward(u, t)), "sprint"));
   }
   async function chargeIn(u, t, at) {
-    for (var i = 0; i < at.chargeIn && alive(u) && alive(t) && band(u, t) > reachOf(u); i++) {
+    var r = at.close ? 0 : reachOf(u), ran = 0;
+    for (var i = 0; i < at.chargeIn && alive(u) && alive(t) && band(u, t) > r; i++) {
       var dir = toward(u, t);
       if (!i && !T().moved && mustWithdraw(u, pursues(u, nextCell(u, dir).c))) { T().moved = true; log("info", nm(u) + " uses the free move as well to Withdraw from Close."); }
       if (!await stepUnit(u, dir, "sprint")) break;
+      ran++;
     }
-    if (alive(u) && alive(t) && band(u, t) <= reachOf(u)) return true;
+    // each band run stores a breath, over the limit too (Evil-Quelling Fist)
+    if (at.fist && ran && alive(u) && u.has["Store the Breath"]) {
+      u.store = (u.store || 0) + ran; log("pc", nm(u) + " breathes in on the run: " + u.store + " held.");
+      if (!u.relOn && alive(t)) u.relOn = u.ctrl === "me" && asks() ? await askModal(u, at.label || "Evil-Quelling Fist", "Let all " + u.store + " breath go if this hits?", [{ label: "Let it go", text: "+" + u.store + " damage", v: true }, { label: "Hold it", v: false }]) || false : true;
+    }
+    if (alive(u) && alive(t) && band(u, t) <= r) return true;
     if (alive(u) && alive(t)) log("info", nm(u) + " doesn't get to " + nm(t) + ", so there's no Strike.");
     return false;
   }
@@ -10055,7 +10065,7 @@
     if (at.dmg) x.dmg = gv(at.dmg, u);
     if (at.bonusOnly) x.bonusOnly = 1;
     if (at.flat) x.flat = gv(at.flat, u);
-    if (at.fist) { x.breath2 = 1; if (o.t && o.t.guilty) x.ignoreArmor = true; }
+    if (at.fist && o.t && o.t.guilty) x.ignoreArmor = true;
     if (at.boons) x.boons = at.boons;
     if (at.hit) x.hit = at.hit;
     if (at.pierce === "all") x.ignoreArmor = true; else if (at.pierce) x.pierce = at.pierce;
@@ -10539,17 +10549,36 @@
       sp.forEach(function (f) { damage(f, Math.max(0, u.T - armorOf(f)), u); });
       await settleScars();
     }
+    // The Ten-Thousand-Year Evil-Quelling Fist: the blast goes on past the Quarry
+    if (at.blast && r1 && r1.hit && alive(u)) {
+      var bl = behindOf(u, t), bn = Math.floor(gv(at.flat, u) / 2);
+      if (bl.length) log("pc", "The blast carries on past " + nm(t) + " into " + bl.map(nm).join(", ") + ": " + bn + " damage each (" + esc(name) + ").");
+      bl.forEach(function (f) { damage(f, bn, u); });
+      if (bl.length) await settleScars();
+    }
     if (at.goBack && o.from0 !== undefined && o.from0 !== u.pos && alive(u) && (u.ctrl === "me" && asks() ? await askModal(u, name, nm(u) + " can teleport back to " + esc(ZS()[o.from0].name) + ".", [{ label: "Go back", v: true }, { label: "Stay here", v: null }]) : bloodied(u))) { setCell(u, o.from0); log("pc", nm(u) + " blinks back to " + esc(ZS()[o.from0].name) + "."); }
     if (at.selfDmg && alive(u)) { log("pc", nm(u) + " pays for " + esc(name) + " in flesh."); await selfHurt(u, gv(at.selfDmg, u)); }
     if (at.chain) await gChain(u, t, at, name, x, w);
     if (at.after === "move" && alive(u)) T().halfStep = 1;
   }
 
+  function hexMid(i) { var z = ZS()[i], odd = Math.abs(z.h[1] + ((G.enc.map || {}).odd || 0)) % 2; return [z.h[0] + odd / 2, z.h[1] * Math.sqrt(3) / 2]; }
+  // Everyone else behind t, out to Medium of u: those standing with it, and those further off in
+  // a cone 90 degrees wide. With t at Close u chooses where it stands, so the cone points
+  // wherever it catches the most.
+  function behindOf(u, t) {
+    var rest = enemies(u).filter(function (f) { return f !== t && band(u, f) <= 2; }), p = hexMid(u.pos);
+    var with0 = rest.filter(function (f) { return f.pos === t.pos; }), far = rest.filter(function (f) { return f.pos !== t.pos && f.pos !== u.pos; });
+    function way(i) { var q = hexMid(i), x = q[0] - p[0], y = q[1] - p[1], n = Math.hypot(x, y) || 1; return [x / n, y / n]; }
+    var axes = t.pos !== u.pos ? [way(t.pos)] : ZS().filter(function (z) { return z.i !== u.pos && dist(z.i, u.pos) <= 2; }).map(function (z) { return way(z.i); });
+    var best = [];
+    axes.forEach(function (a) { var got = far.filter(function (f) { var w = way(f.pos); return w[0] * a[0] + w[1] * a[1] > 0.7; }); if (got.length > best.length) best = got; });
+    return with0.concat(best);
+  }
   // Is zone c on the straight line from zone a through zone b? The line runs between the
   // middles of the hexes and takes in every hex it touches.
   function inLine(a, b, c) {
-    function mid(i) { var z = ZS()[i], odd = Math.abs(z.h[1] + ((G.enc.map || {}).odd || 0)) % 2; return [z.h[0] + odd / 2, z.h[1] * Math.sqrt(3) / 2]; }
-    var p = mid(a), q = mid(b), r = mid(c), dx = q[0] - p[0], dy = q[1] - p[1], ex = r[0] - p[0], ey = r[1] - p[1], len = Math.hypot(dx, dy);
+    var p = hexMid(a), q = hexMid(b), r = hexMid(c), dx = q[0] - p[0], dy = q[1] - p[1], ex = r[0] - p[0], ey = r[1] - p[1], len = Math.hypot(dx, dy);
     return !!len && dx * ex + dy * ey > 0 && Math.abs(dx * ey - dy * ex) / len < 0.51;
   }
   // Who else Through Many's cut can go on into, once it has reached t and `cut`: anyone in reach who
@@ -11862,7 +11891,7 @@
     var reach = gReach(u, at);
     var slot = at.kind === "press" ? pressSlot() : strikeSlot();
     if (at.lit && !u.lit) return "the fire isn't lit";
-    var why = first(foeTarget(t), slot, at.anyDir && t && S(t, "Immobile") ? "it's Immobile, and can't be pushed" : "", t && band(u, t) > reach && !(at.kind === "strike" && farCost(u, t)) ? "out of reach" : "", gNeedWhy(u, t, at), at.tp !== undefined ? canMove(u, true) : "", at.sprintIn ? lungeWhy(u, t) : "", at.leapIn ? leapWhy(u, t) : "", at.chargeIn ? chargeWhy(u, t) : "");
+    var why = first(foeTarget(t), slot, at.anyDir && t && S(t, "Immobile") ? "it's Immobile, and can't be pushed" : "", t && band(u, t) > reach && !(at.kind === "strike" && farCost(u, t)) ? "out of reach" : "", gNeedWhy(u, t, at), at.tp !== undefined ? canMove(u, true) : "", at.sprintIn ? lungeWhy(u, t) : "", at.leapIn ? leapWhy(u, t) : "", at.chargeIn ? chargeWhy(u, t, at) : "");
     if (why) return why;
     if (at.kind === "strike" && gunEmpty(u, t)) return EMPTY;
     if (at.breaths && breathOf(u) < at.breaths) return "needs " + at.breaths + " breaths, and you have " + (breathOf(u) || "none");
@@ -11938,6 +11967,7 @@
       if ((at.breaths || at.same) && t) { var soon = u.F + u.edge + (hasBreath(u) ? 4 : 0) - armorOf(t) >= t.HP + (t.vig || 0); if (at.breaths ? soon || t.kind === "mob" : !soon) continue; }
       if (name === "Tsunami" && !tideFull(u)) continue; // keep it for a crowd
       if (at.bleed && !canBleed(u, at)) continue;
+      if (name === "Close and Pin" && t && S(t, "Immobile")) continue; // it's stuck already: a plain Press costs nothing
       if (at.leapIn) continue; // descendNow has its moment
       if (at.unleash && (u.thirst || 0) < 2) continue; // keep the Hunger until it's worth spending
       if (phase === "strike" && at.area === "sweep" && gCost(u, name, t) && foesAtClose(u).length < 2) continue; // Wrecking Ball: a plain Strike does for one foe
@@ -12308,9 +12338,10 @@
     render();
   }
   function gflagSafe(u, x) { return !!(u.gp && u.gp.length) && gflag(u, x); }
-  function moveBands(u) { var n = 1; if (u.gp && u.gp.length) gmatch(u, "freeMove", null, null, {}).forEach(function (c) { n = Math.max(n, c.n); }); return n; }
+  // (hunt: what pursues() says about the step; Unlimited Chariot's second band is only for closing on the Quarry)
+  function moveBands(u, hunt) { var n = 1; if (u.gp && u.gp.length) gmatch(u, "freeMove", null, null, {}).forEach(function (c) { if (c.of !== "quarry" || hunt && hunt.prey) n = Math.max(n, c.n); }); return n; }
   // the second band of a two-band free move: Withdraw and Difficult ground still stop it
-  function canMoreMove(u, c, hunt) { return !!(G.turn.moreMove > 0) && (!holders(u).length || !!hunt || u.role === "skirmisher" || gflagSafe(u, "freeWithdraw")) && (!slowU(u) || !!(hunt && hunt.diff)); }
+  function canMoreMove(u, c, hunt) { return !!(G.turn.moreMove > 0) && (!G.turn.chase || !!(hunt && hunt.prey)) && (!holders(u).length || !!hunt || u.role === "skirmisher" || gflagSafe(u, "freeWithdraw")) && (!slowU(u) || !!(hunt && hunt.diff)); }
   // leaving Close is a Withdraw for u: a foe holds it there and nothing lets it slip away
   function mustWithdraw(u, hunt) { return holders(u).length > 0 && !hunt && u.disc !== "White Hand" && u.role !== "skirmisher" && !(u.gp && gflag(u, "freeWithdraw")); }
   async function freeMove(u, dir) {
@@ -12338,7 +12369,8 @@
       if (how === "move" && !canMove(u) && inb) {
         if (!(hunt && hunt.diff)) payDiff(u, np, "move");
         how = "paid";
-        t.moreMove = moveBands(u) - 1; // Fingertip Push, Flight: the free move covers two bands
+        t.moreMove = moveBands(u, hunt) - 1; // Fingertip Push, Flight, Unlimited Chariot: the free move covers two bands
+        t.chase = moveBands(u) <= t.moreMove;
       }
     }
     else if (t.halfStep) { t.halfStep = 0; how = "slip"; }
@@ -12488,7 +12520,7 @@
     // blood only for a Strike that's a little short, from someone who can spare it
     var miss = Math.max(1, guardOf(t, u)) - u.F;
     if (miss > 0 && miss <= 3 && u.HP > u.maxHP * 0.6 && T().acts > 0 && u.F + miss <= 10) await aiDo(u, "Pay in blood", t, { n: miss });
-    if (u.store >= 2 && !u.relOn && t.id === u.quarry && u.F >= Math.max(1, guardOf(t, u))) await aiDo(u, bloodied(u) && u.has["Breath Mends Body"] ? "Mend with breath" : "Release breath", t);
+    if (u.store >= Math.min(2, breathMax(u)) && !u.relOn && t.id === u.quarry && u.F >= Math.max(1, guardOf(t, u))) await aiDo(u, bloodied(u) && u.has["Breath Mends Body"] ? "Mend with breath" : "Release breath", t);
   }
   // someone else on your side still to act this round, to use what you set up
   function mateReady(u) { return sideOf("pc").some(function (p) { return !p.acted && p !== u; }); }
@@ -14870,7 +14902,7 @@
     "Knot of Distance": "➰", "Bring It Down": "🐺", Hide: "🌫️", "Mark Quarry": "🎯", "Divided Self": "👥",
     "Crew Press": "✊", "Crew Strike": "⚔️", "Lieutenant Strike": "⚔️", Sprint: "🏃", Rush: "⏩", "Guard Up": "🔰", Ready: "⏳", Gather: "🕯️", Hide: "🌫️", Aim: "🏹", Load: "🔄", Circle: "🌀", Rescue: "🤝", Purge: "💧", "Bind wound": "🩹", "Break free": "⛓️", Signature: "🌟",
     Disarm: "🔓", Hook: "🪝", Pull: "🧲", "Recover weapon": "🗡", "Command Matter": "🪨", Draw: "🏹", Judge: "⚖️", "Ease the string": "🕊️", "Swap with double": "🪞", "Mending Press": "🤲", "Gem form": "💎", "Lent skin": "💎", "The Worldstone Whole": "💠",
-    "One Slow Breath": "🌬️", "Change Form": "🔄", "Drop Form": "🧍", "Free Rush": "⏩", "Hold back": "🕊️", Subdue: "🤚", "Release breath": "🌬️", "Pay in blood": "🩸", "Train Until You Vomit": "🤮", "Three Monks": "⛓️", "Drop the curse": "⛓️",
+    "One Slow Breath": "🌬️", "Change Form": "🔄", "Drop Form": "🧍", "Free Rush": "⏩", "Hold back": "🕊️", "Release breath": "🌬️", "Pay in blood": "🩸", "Train Until You Vomit": "🤮", "Three Monks": "⛓️", "Drop the curse": "⛓️",
     "Show form": "🔥", "Fly up": "🔼", "Fly down": "🔽", "Fold form": "🐚", Drink: "🍶", Eat: "🍗", "Light the fire": "🔥", "Put the fire out": "🧯", "The Great Palm": "🖐️", "Hold back the Press": "✋", "Empty Palm Vanquishes the Wicked": "💥", "The First Palm": "🖐️", "Killing blow": "👐", "The Head Leaves the Body": "👐", "The Ancient Form": "👁️", "Yebn Bal Pura's Last Purity": "🧿",
     Glide: "🦇", "Put Out the Lights": "🌑", "Throw a Voice": "🦊", "The Dead Call": "👻", "Clan Trap": "🦂", Trap: "🪤", "Deadly Trap": "🪤", "Move the Beast": "🐾", "New ground": "⛨", "Beast Strike": "🐺", "Beast Press": "🐺", "Drive the Prey": "🐺", "The Thirteenth School": "🗡️"
   };
