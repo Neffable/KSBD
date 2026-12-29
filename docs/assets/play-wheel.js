@@ -4,7 +4,8 @@
  * straight down on it, about 30 leaning as if you stood outside it, 0 edge-on, where all
  * that's left is a white line in a flame with the light of every world streaming off it.
  * Everything is drawn by code on one canvas: flat colours and ink lines, no blurs, so it is
- * cheap; a slow device gets a coarser canvas, and a still picture if it asks for one. */
+ * cheap; a slow device gets a coarser canvas, and a still picture if it asks for one.
+ * Seen face on, a device with a graphics chip gets the painted one in play-wheel-fire.js instead. */
 window.KSBDWheel = (function () {
   "use strict";
   var TAU = Math.PI * 2, SPOKES = 14, TURN = 150; // seconds for one turn
@@ -197,7 +198,7 @@ window.KSBDWheel = (function () {
   // where the Wheel sits behind the menu, in a window w by h
   function place(view, w, h) {
     var tall = h > w, face = view === "face";
-    return face ? { up: 90, x: 0.5, y: tall ? 0.4 : 0.5, size: tall ? Math.max(w * 0.78, h * 0.36) : Math.min(h * 0.6, w * 0.4) }
+    return face ? { up: 90, x: 0.5, y: tall ? 0.38 : 0.5, size: tall ? w * 0.52 : Math.min(h * 0.43, w * 0.36) }
       : { up: tall ? 40 : 30, x: 0.5, y: tall ? 0.42 : 0.6, size: tall ? Math.max(w * 0.98, h * 0.42) : Math.max(w * 0.4, h * 0.62) };
   }
   /* Draws the Wheel on `cv` for as long as it's on the page. o: view "tilt" or "face",
@@ -205,19 +206,25 @@ window.KSBDWheel = (function () {
    * tipped (when it started to tip over from edge-on, if a redraw has to carry that on).
    * open() tips it over from edge-on to its place. */
   function start(cv, o) {
-    var cx = cv.getContext("2d"), from = o.tipped && !o.still && performance.now() - o.tipped < OPEN ? o.tipped : null, last = 0, sharp = 1, slow = 0, seen = 0, size = "";
-    if (!cx) return null;
+    var art = fire(cv, o), cx, me; if (art) cv = kept.cv;
+    cx = art ? null : cv.getContext("2d"); me = cv.wheelRun = (cv.wheelRun || 0) + 1;
+    var from = o.tipped && !o.still && performance.now() - o.tipped < OPEN ? o.tipped : null, last = 0, sharp = 1, slow = 0, seen = 0, size = "";
+    if (!art && !cx) return null;
     function frame(now) {
       var w = cv.clientWidth, h = cv.clientHeight, k = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(1.7e6 / Math.max(1, w * h))) * sharp, p, to, wide;
       if (!w || !h) return;
       if (cv.width !== Math.round(w * k) || cv.height !== Math.round(h * k)) { cv.width = Math.round(w * k); cv.height = Math.round(h * k); }
-      cx.setTransform(k, 0, 0, k, 0, 0); cx.clearRect(0, 0, w, h);
+      if (cx) { cx.setTransform(k, 0, 0, k, 0, 0); cx.clearRect(0, 0, w, h); }
       to = place(o.view, w, h); p = o.side ? 0 : from === null ? 1 : smooth(0, OPEN, now - from); wide = Math.max(w, h);
       if (p >= 1) from = null;
-      draw(cx, w, h, { up: to.up * p, roll: 82 * (1 - smooth(0, 0.8, p)), x: 0.5, y: mix(0.5, to.y, p), size: mix(wide * 0.5, to.size, p), t: o.still ? 7 : now / 1000 });
+      var at = { up: to.up * p, roll: 82 * (1 - smooth(0, 0.8, p)), x: 0.5, y: mix(0.5, to.y, p), size: mix(wide * 0.5, to.size, p), t: o.still ? 7 : now / 1000 };
+      if (cx) return draw(cx, w, h, at);
+      at.size *= k; at.edge = 1 - smooth(1, 15, at.up); at.turn = at.t / TURN * TAU; at.t %= 3600; art.draw(at);
     }
     function step(now) {
-      if (!cv.isConnected) return;
+      if (cv.wheelRun !== me) return;
+      if (!cv.isConnected) { if (art) setTimeout(function () { if (kept && kept.cv === cv && !cv.isConnected) { kept = null; art.free(); } }, 5000); return; }
+      if (art && art.dead()) { kept = null; noFire = true; var c = cv.cloneNode(); cv.replaceWith(c); start(c, o); return; } // the graphics chip gave up: ink it
       if (o.still) { // redrawn only when the window changes
         if (size !== cv.clientWidth + "x" + cv.clientHeight) { size = cv.clientWidth + "x" + cv.clientHeight; frame(now); }
         setTimeout(function () { requestAnimationFrame(step); }, 400); return;
@@ -230,8 +237,20 @@ window.KSBDWheel = (function () {
     }
     frame(performance.now()); // at once: the menu is redrawn whole at each press, and mustn't blink
     requestAnimationFrame(step);
-    return { open: function () { if (!o.side) return; o.side = false; size = ""; if (!o.still) from = performance.now(); }, look: function (view) { o.view = view; size = ""; } };
+    return { open: function () { if (!o.side) return; o.side = false; size = ""; if (!o.still) from = performance.now(); }, canvas: cv };
   }
   var OPEN = 2600;
+  // The painted Wheel (play-wheel-fire.js) keeps one canvas, moved into each redraw of the menu, since
+  // setting it up takes a moment. It's let go a few seconds after the title screen is left.
+  var kept = null, noFire = false;
+  function fire(cv, o) {
+    if (o.view !== "face" || noFire || !window.KSBDWheelFire) return null;
+    if (!kept) {
+      var c = cv.cloneNode(), art = KSBDWheelFire.create(c, Math.max(window.innerWidth, window.innerHeight) * (window.devicePixelRatio || 1) > 1300);
+      if (!art) { noFire = true; return null; }
+      kept = { cv: c, art: art };
+    }
+    cv.replaceWith(kept.cv); return kept.art;
+  }
   return { draw: draw, start: start };
 })();

@@ -25,5 +25,12 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
     (async () => { const p = await open(strict, { ...W, reducedMotion: 'reduce' }); A.ok(await p.see("!!document.querySelector('.kg-begin')")); A.ok(!await moves(p), 'motion off: the side view holds still'); await p.mouse.click(60, 400); await p.waitForTimeout(700); await shot(p, 'still'); A.ok(!await moves(p), 'motion off: the Wheel holds still'); })(),
     (async () => { const p = await open(free, W, true); await p.waitForTimeout(1000); A.ok(await p.evaluate(() => document.documentElement.classList.contains('kp-plain')), 'Low graphics is on'); A.ok(!await moves(p), 'Low graphics: it holds still'); })()
   ]);
+  // the painted Wheel, on a graphics chip made of software: it compiles, turns, and keeps its one canvas through a redraw
+  const chip = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
+  { const c = await chip.newContext({ viewport: { width: 640, height: 480 } }), p = await c.newPage(); p.on('pageerror', e => errs.push(e.stack)); await p.addInitScript(() => { window.KSBD_RELAY = ''; window.KSBD_WHEEL_ANY = 1; }); await p.goto(U); await p.waitForTimeout(4500);
+    const has = () => p.evaluate(() => { const w = document.querySelectorAll('.kg-wheel'); return w.length === 1 && !!w[0].getContext('webgl') && !w[0].getContext('webgl').getError(); }); A.ok(await has(), 'painted');
+    await p.evaluate(() => { window.was = document.querySelector('.kg-wheel'); }); await p.click('[data-game=learn]'); A.ok(await has()); A.ok(await p.evaluate(() => window.was === document.querySelector('.kg-wheel')), 'one canvas'); await shot(p, 'painted');
+    await p.evaluate(() => window.was.getContext('webgl').getExtension('WEBGL_lose_context').loseContext()); await p.waitForTimeout(1200); A.ok(await p.evaluate(() => !!document.querySelector('.kg-wheel').getContext('2d')), 'a lost chip: inked instead'); }
+  await chip.close();
   A.deepEqual(errs, []); console.log('ok: the Wheel'); await free.close(); await strict.close(); srv.close();
 })().catch(e => { console.error(e); process.exit(1); });
