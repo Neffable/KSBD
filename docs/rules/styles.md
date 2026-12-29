@@ -1448,14 +1448,14 @@ An art of healing and medicine first. Its doctors re-align the Atum with precise
 
 **Armour:** Light. Doctors dress for the road and keep their fingers free.
 
-**Form (root):** **Healing Press**: once a turn, an ally at Close you Press (no roll) regains vigor equal to your Tier + 1. It works on every race with an Atum: humans, servants, devils and angels alike.
+**Form (root):** **Healing Press**: once a turn, an ally at Close you Press (no roll) regains vigor equal to your Tier + 1. You can press your own points instead, and regain vigor equal to your Tier. Like any Press, it gives you 2 Flame. It works on every race with an Atum: humans, servants, devils and angels alike.
 
 **The oath: do no harm.** Everyone who learns this style swears it.
 { #the-doctors-oath }
 
-- **While you keep it**, any foe you drop in this Form is knocked out, not killed. Each foe you drop or put to sleep gives you **Mercy**: the next time you heal with this style, one ally regains your Tier more. You hold one Mercy at a time, and it's gone when the fight ends.
-- **Using a Forbidden Point breaks it**, whether it hits or misses. That means any gambit in the Forbidden Points branch. Knowing its passives doesn't. You lose Mercy, and Healing Press and the whole Blood Flower Manual branch stop working until the end of your next long rest. Then the oath is whole again.
-- **Killing with one** also turns the order against you. Until you make amends, no doctor shelters or teaches you: *Doctor's Welcome* does nothing, and you can't learn new nodes in the first two branches.
+- **While you keep it**, any foe you drop in this Form is knocked out, not killed. Each foe you drop or put to sleep gives you **Mercy**: the next time you heal with this style, you or one ally regains your Tier more. You hold one Mercy at a time, and it's gone when the fight ends.
+- **Using a Forbidden Point breaks it**, whether it hits or misses. That means any gambit or active in the Forbidden Points branch. Knowing its passives doesn't. You lose Mercy, and Healing Press and the whole Blood Flower Manual branch stop working until the end of your next long rest. Then the oath is whole again.
+- **Killing with one** also turns the order against you. Until you make amends, no doctor shelters or teaches you: *Walk On* finds you no shelter and no news, and you can't learn new nodes in the first two branches.
 - **Renouncing it** is for good, and you can do it whenever you like. The order never takes you back, and you never gain Mercy again. Your healing works at half strength (round down, at least 1), and Forbidden Points no longer cost you anything but Flame. That's the fallen doctor.
 
 ???+ info "Tree diagram"
@@ -1464,51 +1464,49 @@ An art of healing and medicine first. Its doctors re-align the Atum with precise
 
     Scroll sideways on a small screen, or [open it full size](tree-diagrams/medicine-palm.svg).
 
-**Branch: Blood Flower Manual** (the healer). Keystone **Last Press** adds to the Form: Healing Press also gives 1 Flame.
+**Branch: Blood Flower Manual** (the healer). Keystone **Last Press** adds to the Form: Healing Press also clears one status.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Set the Bone** | Active · Action | Form | An ally at Close clears one status. |
 | I | **Doctor's Eye** | Passive | Form | You know every ally's HP and statuses at a glance, and once a fight a foe's too. |
-| I | **Walk On** | Passive | Form | You and allies recover one Wound each week of travel. |
-| II | **Herb Lore** | Passive | Set the Bone or Doctor's Eye | Allies you treat between fights regain 2 extra HP each. |
-| II | **Physician, Heal Yourself** | Passive | Set the Bone | Once a fight, use Healing Press on yourself. |
+| I | **Walk On** | Passive | Form | You and allies recover one Wound each week of travel, and allies you treat between fights regain 2 extra HP each. Once a session, a community gives you shelter or one piece of news. |
+| II | **Physician, Heal Yourself** | Passive | Set the Bone | Set the Bone and Re-align can treat you too. Re-align gives you half as much. |
 | II | **Pure Physician** | Passive | Set the Bone + Unclouded ([Twenty Five Purities Path](#twenty-five-purities-path)) | An ally you use Set the Bone on can't be Poisoned or Dazed until the end of the round. |
-| II | **Doctor's Welcome** | Passive | Walk On | Once a session, a community gives you shelter or one piece of news. |
-| III | **Re-align** | Active · Action | Herb Lore or Two Hands | An ally at Close regains HP equal to your Tier × 2. |
-| III | **Knit the Meridians** | Passive | Herb Lore + Flesh ([Words of the Art](art.md#flesh)) | Your Re-align and your *Knit* spell also clear one status. |
-| III | **Set It Right** | Upgrade of *Set the Bone* | Set the Bone | Set the Bone also gives the ally vigor equal to your Tier. |
-| III | **Two Hands** | Upgrade of *Healing Press* | Set the Bone | Healing Press can also reach a second ally at Close, who regains half as much. |
-| III | **Triage** | Active · Action | Herb Lore or Doctor's Welcome | Up to three allies within Short regain vigor equal to your Tier. |
-| IV | **Last Press** | Interrupt | Re-align or Knit the Meridians or Triage | Once a fight, when an ally at Close would be defeated, they stay at 1 HP. The ally also regains HP equal to your Tier. Only one Last Press works in a fight, however many doctors are in it. |
+| III | **Re-align** | Active · Action (2 Flame) | Set the Bone or Physician, Heal Yourself | An ally at Close regains HP equal to your Tier × 3. |
+| III | **Knit the Meridians** | Passive | Set the Bone + Flesh ([Words of the Art](art.md#flesh)) | Your Re-align and your *Knit* spell also clear one status. |
+| III | **Set It Right** | Upgrade of *Set the Bone* | Set the Bone | Set the Bone clears every status, not just one. |
+| III | **Two Hands** | Upgrade of *Healing Press* | Set the Bone | When you use Healing Press, your other hand Presses a foe at Close with the same action. You gain the 2 Flame only once. |
+| III | **Triage** | Active · Action | Doctor's Eye or Walk On | You and every ally within Short regain vigor equal to your Tier. |
+| IV | **Last Press** | Interrupt (3 Flame) | Re-align or Knit the Meridians or Triage | Once a fight, when an ally at Close would be defeated, they stay at 1 HP. The ally also regains HP equal to your Tier. Only one Last Press works in a fight, however many doctors are in it. |
 
-**Branch: Quiet Hands** (the sworn doctor). Keystone **Still the Heart** adds to the Form: +1 to hit with Quiet Hands gambits.
+**Branch: Quiet Hands** (the sworn doctor). Keystone **Still the Heart** adds to the Form: mobs can fall asleep too, and once a turn, when you Press a mob, extra bodies equal to half your Tier (round up) go to sleep.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Wrong Meridian** | Gambit · Blunt (2 Flame) | Form | A numb arm: the target is Weakened. |
-| I | **Lock the Knee** | Passive | Form | Once a turn, when your Press hits, you can take no Flame from it and leave the target Immobile instead. |
+| I | **Lock the Knee** | Active · Press · Blunt | Form | A Press that gives no Flame and leaves the target Immobile. |
 | II | **Close the Channel** | Gambit · Blunt (3 Flame) | Wrong Meridian or Lock the Knee | A closed throat: the target is Sealed. |
 | II | **Long Ache** | Passive | Wrong Meridian or Lock the Knee | Statuses you give with this style last at least until the end of your next turn. |
 | II | **Point of Pain** | Upgrade of *Lock the Knee* | Lock the Knee | The first time you use Lock the Knee on each foe, you can leave it Dazed instead of Immobile. |
-| II | **Three Points** | Passive | Wrong Meridian + Lock the Knee | A foe with three different statuses you gave it with this style falls asleep: it's out of the fight, unhurt. A Legend, or a foe of a higher Tier than you, is Stunned instead, once a fight. Mobs don't fall asleep. |
+| II | **Three Points** | Passive | Wrong Meridian + Lock the Knee | A foe with three different statuses you gave it with this style falls asleep: it's out of the fight, unhurt. A Legend, or a foe of a higher Tier than you, is Stunned instead, once a fight. Mobs don't fall asleep until you know *Still the Heart*. |
 | III | **Sleeping Draught** | Upgrade of *Three Points* | Three Points + Coated Edge ([The Shadow Arts](#the-shadow-arts)) | Poisoned counts for Three Points if the poison is yours. |
-| III | **Catch Them Falling** | Upgrade of *Three Points* | Three Points | When you put a foe to sleep, an ally at Close regains vigor equal to your Tier. |
+| III | **Catch Them Falling** | Upgrade of *Three Points* | Three Points | When you put a foe to sleep, you or an ally at Close regains vigor equal to your Tier. |
 | III | **Unclench the Fist** | Gambit · Blunt (2 Flame) | Close the Channel | The fight goes out of its hands: the target is Pacified. |
 | III | **Douse the Fire** | Upgrade of *Close the Channel* | Close the Channel | Close the Channel also ends one stance or ongoing technique on the target. |
 | III | **Diagnosis** | Passive | Close the Channel + Doctor's Eye | Your gambits cost 1 less against a foe you hit with a Press this turn. |
 | IV | **Still the Heart** | Gambit · Blunt (4 Flame) | Unclench the Fist or Diagnosis or Catch Them Falling | A bloodied foe of your Tier or lower drops into a deathlike sleep: it's out of the fight, and wakes unharmed. A bloodied Legend, or a bloodied foe of a higher Tier, is Stunned instead, once a fight. |
 
-**Branch: Forbidden Points** (the oathbreaker). Keystone **Stop the Heart** adds to the Form: Forbidden Points cost 1 Flame less.
+**Branch: Forbidden Points** (the oathbreaker). Keystone **Stop the Heart** adds to the Form: each Forbidden Point you hit with adds 1 damage to your Strikes and Forbidden Points until the fight ends, up to your Tier.
 
-Every gambit here breaks [the oath](#the-doctors-oath).
+Every gambit and active here breaks [the oath](#the-doctors-oath).
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Blood Runs Backward** | Gambit · Blunt (2 Flame) | Form | The target takes damage equal to your Tier + 2, ignoring Armor. |
-| I | **Cripple the Arm** | Gambit · Blunt (3 Flame) | Form | The target is Weakened for the rest of the fight. |
+| I | **Blood Runs Backward** | Active · Press · Blunt | Form | A Press that gives no Flame. The target takes damage equal to your Tier + 2, ignoring Armor. |
+| I | **Cripple the Arm** | Gambit · Blunt (3 Flame) | Form | The target drops its weapon and can't use one for the rest of the fight: it's Disarmed, and no action gets the weapon back. A foe that fights without a weapon is Weakened until the end of its next turn instead. |
 | II | **Seal the Spring** | Upgrade of *Blood Runs Backward* | Blood Runs Backward | The target also can't regain HP or vigor for the rest of the fight. |
-| II | **No Going Back** | Passive | Blood Runs Backward or Cripple the Arm | The first Forbidden Point you use each fight costs no Flame. |
+| II | **No Going Back** | Passive | Blood Runs Backward or Cripple the Arm | Once you've used a Forbidden Point in a fight, your Strikes deal 3 more damage until it ends. |
 | III | **Doctor's Knowledge** | Passive | No Going Back | Your Strikes ignore 2 Armor against living foes. |
 | III | **Bare the Nerve** | Upgrade of *Blood Runs Backward* | Blood Runs Backward | Blood Runs Backward also leaves the target Vulnerable. |
 | III | **Cripple the Leg** | Upgrade of *Cripple the Arm* | Cripple the Arm | Cripple the Arm also leaves the target Immobile until it spends an action to stand on the leg. |
@@ -1516,11 +1514,13 @@ Every gambit here breaks [the oath](#the-doctors-oath).
 | IV | **Stop the Heart** | Gambit · Blunt (4 Flame) | Doctor's Knowledge or Bare the Nerve or Cripple the Leg | Once a fight against each foe: it takes damage equal to your Tier × 3, ignoring Armor, and is Stunned. A bloodied foe of your Tier or lower dies, unless it's a Legend. |
 | IV | **No Pulse** | Upgrade of *Stop the Heart* | Stop the Heart | A foe Stop the Heart drops can't be Rescued or come back, and every foe within Short takes a curse on its next attack. |
 
-**Capstone (Tier V, two keystones):** **Blood Flower Bloom** · Action: once a story, restore every ally in the scene to full HP, clear all statuses, and remove one Scar from someone. It's healing, so a broken oath stops it, and a fallen doctor restores half of each ally's HP instead.
+**Capstone (Tier V, two keystones):** **Blood Flower Bloom** · Action: once a story, restore yourself and every ally in the scene to full HP, clear all statuses, and remove one Scar from someone. It's healing, so a broken oath stops it, and a fallen doctor restores half of each person's HP instead.
 
 ??? note "Design note"
 
     The oath only means something if the killing points are real, so they're in the tree and every doctor could learn them. *Three Points* works only on statuses from this style, so allies can't fill in the third for you.
+
+    A healer gives up a Press to heal, so Healing Press pays the same 2 Flame. Without it, a doctor fought worse than someone with no style at all. The forbidden branch is the quick way: it hurts more the longer the fight goes on, and it takes your healing away. The numbers are in [Medicine Palm, tidied up](playtest.md#medicine-palm-tidied-up).
 
 ## Diamond Soul
 
@@ -2046,7 +2046,7 @@ Power from humility. You throw the first foe into the second and those two into 
 **At your lowest.** The less you have to hold on to, the harder you are to stop.
 { #at-your-lowest }
 
-- **Depth** is how low you've sunk. Start at 1 and take away your Burden. Then add 1 for each cup you've drunk this fight, 1 while you're bloodied, and 1 while two or more foes, or a mob, are at Close to you. Depth is never below 0, and never above half your Tier (rounded up) + 2.
+- **Depth** is how low you've sunk. Start at 1 and take away your Burden. Then add 1 for each cup you've drunk this fight, 1 while you're bloodied, and 1 while two or more foes, or a mob, are at Close to you. Depth is never below 0, and never above half your Tier (rounded up) + 2. Where a node says *half your Depth*, round it up. It's never more than 3.
 - **Burden** is what you own: 1 for each dot of Resources or Artifact you have (see [Merits](beyond-combat.md#merits)). Anything made to drink from is free, even a relic. Asking a friend to hold your purse changes nothing, because it's still yours. Give it away for good and its Burden goes with it.
 - **Drink** · Free: once a turn, have a cup from your own jug, up to three in a fight. The first only warms you up. Each one after it takes 1 off all your attack rolls until the fight ends. Wine of Lam and [devil liquor](equipment.md#devil-liquor) count as a cup too, on top of what they do.
 - **The wave.** Once a turn, when your Strike hits a foe at Close, you throw it into another foe at Close to it, then both of them into the next. The wave catches as many more bodies as your Depth, and there's no roll. The first takes 2 damage, the next 3, the next 4 and so on, minus Armor (at least 1). It catches each foe once. A mob is as many bodies as it has left: it loses one each time the wave catches it.
@@ -2057,38 +2057,38 @@ Power from humility. You throw the first foe into the second and those two into 
 
     Scroll sideways on a small screen, or [open it full size](tree-diagrams/invincible-heavy-crashing-wave.svg).
 
-**Branch: The Wave** (rolling through crowds). Keystone **Tsunami** adds to the Form: every body the wave catches takes 1 more damage.
+**Branch: The Wave** (rolling through crowds). Keystone **Tsunami** adds to the Form: the wave rolls back and forth. It can catch each foe twice and the foe you Struck once, but never the same foe twice in a row.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **High Tide** | Upgrade of *Rising Tide* | Form | When your Press hits, the wave from your next Strike this turn catches one body more than your Depth. |
-| I | **Undertow** | Passive | Form | After the wave, you can pull every foe it caught one band toward you. |
+| I | **Undertow** | Upgrade of *Rising Tide* | Form | After the wave, you can pull every foe it caught one band toward you. |
 | II | **Breaking Wave** | Upgrade of *Rising Tide* | High Tide | Bodies fly further: the wave can catch a foe at Close or Short to the last one. |
-| II | **Ripples Spread** | Passive | High Tide or Undertow | When you drop a foe, every other foe at Close to it loses 1 Flame. |
+| II | **Ripples Spread** | Passive | High Tide or Undertow | Each time your Strike or its wave drops a foe, the wave catches one more body. A mob counts once, when its last body goes. |
 | II | **Two Palms, One Wave** | Passive | High Tide + Bell Across the Yard ([Empty Palms](#empty-palms)) | Your Strikes reach Short, and the wave can start there. |
 | III | **Heavy Crash** | Upgrade of *Rising Tide* | Breaking Wave | The last foe the wave catches takes extra damage equal to half your Tier (rounded up). |
 | III | **One Hundred Thirty** | Upgrade of *Rising Tide* | Breaking Wave | Your Depth has no upper limit. |
-| III | **Riptide** | Upgrade of *Undertow* | Undertow | Foes pulled by Undertow are also Prone. |
+| III | **Riptide** | Upgrade of *Undertow* | Undertow | While your Depth is 3 or more, foes pulled by Undertow are also Prone. |
 | III | **Second Wave** | Upgrade of *Rising Tide* | Breaking Wave + Undertow | Once a fight, when the wave has caught two or more foes, it rolls back through all of them but the last. Each takes the same damage again. |
 | IV | **Tsunami** | Active · Strike | Heavy Crash or One Hundred Thirty or Riptide | Once a fight, a Strike whose wave doesn't stop at your Depth: it catches every foe within Medium of you, and every body of every mob there. |
 | IV | **Shout That Moves the Sea** | Upgrade of *Tsunami* | Tsunami | Tsunami's wave catches every foe within Long of you. |
 
-**Branch: Nothing to Cling To** (poverty, drink, wounds and long odds). Keystone **The First Step to Royalty** adds to the Form: your Depth starts at 2 instead of 1.
+**Branch: Nothing to Cling To** (poverty, drink, wounds and long odds). Keystone **The First Step to Royalty** adds to the Form: once a round, when a Strike from a foe at Close hits you, you fall into it. The wave starts with that foe, and can't push or pull anyone.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Mendicant's Vow** | Passive | Form | +1 Guard while you have no Burden. |
-| I | **Mendicant's Body** | Passive | Form | While you're bloodied, attacks deal 1 less damage to you. |
+| I | **Mendicant's Vow** | Passive | Form | While you have no Burden, add half your Depth to your Guard. |
+| I | **Mendicant's Body** | Passive | Form | While you're bloodied, attacks deal less damage to you, equal to half your Depth. |
 | II | **Old Friend, the Jug** | Upgrade of *Rising Tide* | Mendicant's Vow or Mendicant's Body | Your second cup doesn't spoil your aim either. |
-| II | **Nothing to Cling To** | Passive | Mendicant's Vow | Greater still is the power drawn from ultimate weakness: +1 damage while you have no Burden and your Depth is 3 or more. |
+| II | **Nothing to Cling To** | Passive | Mendicant's Vow | Greater still is the power drawn from ultimate weakness: while you have no Burden, your Strikes deal extra damage equal to half your Depth. |
 | II | **Many Against One** | Passive | Mendicant's Body | While your Depth is 2 or more, +1 Defense for each foe at Close beyond the first (max +2). |
-| II | **Crowd at the Gate** | Passive | Mendicant's Body + Ringside Crowd ([Pankrash Circle Fighting](#pankrash-circle-fighting)) | At the start of your turn, gain 1 Flame for every two foes at Close to you. |
-| II | **Swinging Wide** | Passive | Mendicant's Vow or Mendicant's Body | When you miss a foe with two or more cups in you, the next ally to attack it before your next turn gets +1 boon. Nobody saw that coming, least of all you. |
-| II | **Pass the Jug** | Passive | Mendicant's Vow + Marching Song ([Pilgrim Fist](#pilgrim-fist)) | When you Drink, an ally at Close can have a cup as well: they gain 1 Flame, and take a curse on their next attack. |
-| III | **Begging Bowl** | Active · Free | Nothing to Cling To | Once a fight, hold out your bowl: each ally within Short who has Flame gives you 1. |
+| II | **Crowd at the Gate** | Passive | Mendicant's Body + Ringside Crowd ([Pankrash Circle Fighting](#pankrash-circle-fighting)) | While two or more foes, or a mob, are at Close to you, your Depth is 1 higher, and so is its limit. |
+| II | **Swinging Wide** | Passive | Mendicant's Vow or Mendicant's Body | With two or more cups in you, a Strike that misses a foe at Close stumbles into somebody else. The wave starts anyway, with another foe at Close to the one you missed. Nobody saw that coming, least of all you. |
+| II | **Pass the Jug** | Upgrade of *Rising Tide* | Mendicant's Vow + Marching Song ([Pilgrim Fist](#pilgrim-fist)) | When you Drink, you can share it with a foe at Close, right in the face: it takes a curse on its next attack. |
+| III | **Begging Bowl** | Active · Free | Nothing to Cling To | Once a fight, hold out your bowl and take whatever they give you. Until the start of your next turn, each foe's Strike that hits you adds 1 to your Depth, past its limit. It lasts until the end of that turn. |
 | III | **Weather the Storm** | Interrupt | Many Against One | Once a round, halve damage from an Area. |
 | III | **Nowhere Left to Fall** | Passive | Nothing to Cling To or Many Against One | Once a session, while you have no Burden, a hit that would defeat you leaves you at 1 HP instead. |
-| IV | **The First Step to Royalty** | Passive | Begging Bowl or Nowhere Left to Fall | While you have no Burden and you're bloodied, your Strikes ignore Scale, and you gain 1 more Flame at the start of each of your turns. |
+| IV | **The First Step to Royalty** | Passive | Begging Bowl or Nowhere Left to Fall | While you have no Burden and you're bloodied, your Strikes ignore Scale and your cups don't spoil your aim. |
 
 **Branch: Off the Mountain** (throwing people off things). Keystone **Crushing Return** adds to the Form: your pushes move one extra band.
 
@@ -2098,21 +2098,19 @@ Power from humility. You throw the first foe into the second and those two into 
 | I | **Whatever's to Hand** | Passive | Form | Improvised weapons are Medium in your hands, with no curse: a bench, a door, a cartwheel, somebody's uncle. |
 | I | **Feet Like Roots** | Passive | Form | You can't be pushed while you haven't moved this turn. |
 | II | **By the Ankle** | Passive | Whatever's to Hand | When you drop a foe on your turn, you still have it by the ankle: your next Strike before the end of your next turn deals extra damage equal to your Tier. |
-| II | **Cliff Edge** | Passive | Driving Force | Foes pushed off Extreme or into a drop are out of the fight. |
-| II | **Beggar Knight's Strength** | Passive | Driving Force + One Finger ([Demon Flips the Cart](#demon-flips-the-cart)) | Your pushes move foes of any size, and a foe you push into another foe makes both take damage equal to your Tier. |
+| II | **Cliff Edge** | Passive | Driving Force | Foes pushed off Extreme or into a drop are out of the fight. A foe you push into a wall or another foe stops there and takes damage equal to half your Tier (rounded up), and so does whoever it hits. Foes thrown by the same wave don't hit each other. |
+| II | **Beggar Knight's Strength** | Passive | Driving Force + One Finger ([Demon Flips the Cart](#demon-flips-the-cart)) | Your pushes move foes of any size. When you Strike a foe bigger than a person, every body its wave catches takes 1 more damage. |
 | II | **Unstoppable Push** | Upgrade of *Driving Force* | Driving Force | Your pushes ignore Scale. |
-| II | **Tide Pulls In** | Gambit (3 Flame) | Driving Force or Feet Like Roots | Needs water in the scene (a pool, a cistern, rain). A lash of it grabs a foe at Short: pull it to Close and it's Immobile. |
-| III | **Roll Them Back** | Active · Action | Cliff Edge | Push every foe at Close one band. |
-| III | **Wave Off the Mountain** | Passive | Cliff Edge + Undertow | Elite foes your wave pushes off a drop are also out of the fight (not Legends). |
-| III | **Kin Kiran's Fall** | Upgrade of *Cliff Edge* | Cliff Edge | Pushing a foe into a hazard deals your Tier + 2 damage. |
-| IV | **Crushing Return** | Passive | Roll Them Back or Wave Off the Mountain or Kin Kiran's Fall | When you push a foe into a band that holds another foe, both take damage equal to your damage bonus. |
-| IV | **Breakers** | Upgrade of *Crushing Return* | Crushing Return | Both foes are also knocked Prone. |
+| II | **Tide Pulls In** | Gambit (3 Flame) | Driving Force or Feet Like Roots | Lash out with whatever's there: a wet coat, a rope, a tablecloth, somebody's belt. It grabs a foe at Short: pull it to Close and it's Immobile. |
+| III | **Wave Off the Mountain** | Passive | Cliff Edge + Undertow | Your wave's pushes move foes as many bands as half your Depth (rounded up, never more than 3). Elite foes it pushes off a drop are also out of the fight (not Legends). |
+| III | **Kin Kiran's Fall** | Upgrade of *Cliff Edge* | Cliff Edge | Pushing a foe into a hazard or a wall deals your Tier + 2 damage. |
+| IV | **Crushing Return** | Upgrade of *Cliff Edge* | Wave Off the Mountain or Kin Kiran's Fall | When you push a foe into a wall or another foe, add your damage bonus to the damage. |
 
 **Capstone (Tier V, two keystones):** **Weishu Haoyang's Wave** · Action: once a story, while you have no Burden, sweep every foe in the scene out of it, defeating every mob and Tier I foe and pushing the rest to Extreme.
 
 ??? note "Design note"
 
-    The comic gives this style one line, the day Weishu Haoyang threw Kin Kiran and all 130 of her students off a mountain. Everything else here is our own reading, built on what the lore says about its owners: the Mendicant Knights are penniless, drunk and the strongest of the four orders, and one of them taught that the power drawn from ultimate weakness is greater still. Ethan's idea was that owning wealth should weaken the style. Burden counts dots the sheet already has, so nobody has to keep a purse, and it means a master of this style gives up relics. Against one lone foe there's nobody to throw it into, and that's its other price (see the [mock fights](playtest.md#at-your-lowest)). The drunk in [Pankrash](#pankrash-circle-fighting)'s *Lam Tavern Stance* sways and stays put; this one falls into people.
+    The comic gives this style one line, the day Weishu Haoyang threw Kin Kiran and all 130 of her students off a mountain. Everything else here is our own reading, built on what the lore says about its owners: the Mendicant Knights are penniless, drunk and the strongest of the four orders, and one of them taught that the power drawn from ultimate weakness is greater still. Ethan's idea was that owning wealth should weaken the style. Burden counts dots the sheet already has, so nobody has to keep a purse, and it means a master of this style gives up relics. Later the tree was [tidied up](playtest.md#crashing-wave-tidied-up): small gains of Flame and favours from friends made way for things that depend on how low you've sunk. Against one lone foe there's nobody to throw it into, and that's its other price (see the [mock fights](playtest.md#at-your-lowest)). The drunk in [Pankrash](#pankrash-circle-fighting)'s *Lam Tavern Stance* sways and stays put; this one falls into people.
 
 ## Five Elements Internal Technique
 
