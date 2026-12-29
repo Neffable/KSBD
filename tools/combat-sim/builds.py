@@ -62,7 +62,8 @@ KICK_DAZE = os.environ.get('KICK_DAZE', STATUS if sim.AUTO else '')  # with PRES
 #   Press hit), safe (Flame you can wager unhurt: 1 damage to you for each
 #   over it), selfhalf (half that damage, rounded up),
 #   channel (once a fight, it doesn't hurt), focus (Dazed breaks it: Exposed to the
-#   next Strike until your next turn), hold_focus (once a fight it doesn't break),
+#   next Strike until your next turn), hold (damage, x Tier, if focus breaks during
+#   Stop Time's extra turn or before the next one; a miss breaks it), hold_focus (once a fight it doesn't break),
 #   outside ('coil': Coil Away halves a hit once a fight; 'step': Outside the Moment
 #   makes it miss instead, for 3 Flame and only with your focus whole),
 #   doom (Doom the GM gets to spend),
@@ -2345,6 +2346,9 @@ def break_focus(t):
         return
     t.unfocused = True
     t.st['Exposed'] = 1
+    if getattr(t, 'holding', False):  # lost hold of Stop Time before the next turn
+        t.holding = False
+        t.HP -= t.m['hold'] * t.T
 
 
 def daze(a, enemies):
@@ -2399,6 +2403,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
     if getattr(a, 'up', False):
         a.up = False
         a.Def -= 2
+    a.holding = getattr(a, 'stopped', False) and bool(getattr(a, 'm', {}).get('hold'))
     if a.side == 'pc' and getattr(a, 'unfocused', False):
         a.unfocused = False
         a.st.pop('Exposed', None)  # a split second: over by your next turn
@@ -3704,6 +3709,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
             else:
                 if eye:
                     gaze(a, t if eye.get('both') else None)
+                if getattr(a, 'stopped', False) and m.get('hold'):
+                    break_focus(a)  # Stop Time: a miss in the extra turn breaks your focus
                 if m.get('miss_dmg') and not clashed and t.alive():
                     wrist = (a.T + 1) // 2 if m['miss_dmg'] == 'half' else a.T
                     take(t, max(0, wrist - max(0, armor_t - m.get('pen', 0))))  # Loose Wrists

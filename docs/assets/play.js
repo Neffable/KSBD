@@ -2368,9 +2368,13 @@
   // a clash, you lose the Form's extra damage and the next Strike finds you Exposed. Both
   // end when your next turn starts, and focus that's already broken can't break again
   function breakFocus(u, how) {
-    if (!alive(u) || u.unfocused || !gtag(u, "focus")) return;
+    var focused = !u.unfocused && gtag(u, "focus");
+    if (!alive(u) || !focused && !u.holdT) return;
     var hold = gtagRec(u, "holdFocus");
     if (hold) { onceUse(u, hold); log("pc", nm(u) + " is " + how + ", but keeps their focus (Monk's Silence)."); return; }
+    // Stop Time, in any Form: lose hold of it before your next turn and settleScars() deals the damage
+    if (u.holdT) { u.holdT = false; u.tearDue = 3 * u.T; log("pc", nm(u) + " is " + how + ", and loses hold of Stop Time."); }
+    if (!focused) return;
     u.unfocused = true;
     log("pc", nm(u) + " is " + how + ", and their focus breaks: no extra damage from Single Point until their next turn.");
     if (!S(u, "Exposed")) {
@@ -2920,6 +2924,10 @@
     }
     while (G.gone && G.gone.length && !G.over) { var gn = G.gone.shift(); if (byId(gn.id)) { await headlong(byId(gn.id), gn.from, true); await duelFollow(byId(gn.id)); } } // foes that teleported
     await gLastActs();
+    for (var ti = 0, tl = G.units.filter(function (u) { return u.tearDue; }); ti < tl.length; ti++) {
+      var tn = tl[ti].tearDue; tl[ti].tearDue = 0;
+      if (alive(tl[ti]) && !G.over) { log("pc", "The strain tears through " + nm(tl[ti]) + ": " + tn + " damage (Stop Time)."); await selfHurt(tl[ti], tn); }
+    }
     for (var ki = 0, kl = G.units.filter(function (u) { return u.breathAsk; }); ki < kl.length; ki++) {
       kl[ki].breathAsk = false;
       if (breathInt(kl[ki]) && await askModal(kl[ki], "Breathe Again", nm(kl[ki]) + "'s focus is broken. Spend 2 Flame and your interrupt to get it back at once?", [{ label: "Breathe", text: "You have " + kl[ki].F + " Flame", v: true }, { label: "Let it go", text: "Exposed to the next Strike, and no extra damage from Single Point, until your next turn", v: false }])) breatheAgain(kl[ki]);
@@ -5362,6 +5370,7 @@
       else if (gtagRec(a, "noMissLoss")) { var nml = gtagRec(a, "noMissLoss"); onceUse(a, nml); log("pc", nm(a) + " loses no Flame on the miss (" + esc(nml.src) + ")."); }
       else if (declared && !o.softMiss) { log("info", nm(a) + " loses all their Flame on the Declared miss."); stat(a, "wager", a.F); lostF = a.F; a.F = 0; }
       else { lostF = Math.min(1, a.F); a.F = Math.max(0, a.F - 1); }
+      if (!o.noPay && G.turn && G.turn.u === a && G.turn.extra === "Stop Time") breakFocus(a, "thrown off by the miss");
       if (a.gp && !o.noPay) { gtrig(a, declared ? "declMiss" : "strikeMiss", t, { lost: lostF }); if (declared) gtrig(a, "strikeMiss", t, { lost: lostF }); }
       if (t.gp) gtrig(t, "missed", a, gctx(t, a, "strike", {}));
       if (a.side !== t.side && alive(a) && band(a, t) === 0 && bladeKey(t, "Turn All Edges")) orbit(t, a, orbitN(t), " by the blades it missed (Turn All Edges)");
@@ -6149,6 +6158,7 @@
     if (u.lifeCut) { u.lifeCut.on = true; addFlame(u, 4); log("pc", nm(u) + " gains 4 Flame, and their Strikes this turn can't miss (The Life Cut)."); }
     if (u.side === "foe" && !S(u, "Concealed") && !(u.def && u.def.invisible)) u.wasSeen = true;
     if (u.unfocused) focusBack(u);
+    if (u.holdT && !u.extraNow) { u.holdT = false; log("pc", nm(u) + " held Stop Time to the end, and it costs them nothing."); } // the extra turn itself doesn't end the hold
     u.breathAsk = false;
     if (u.st.Overextended) delete u.st.Overextended;
     if (u.st.Guarded) delete u.st.Guarded;
@@ -11664,7 +11674,7 @@
         else if (x.what === "contempt") gainContempt(u, n2, name);
         else if (x.what === "drift") addDrift(u, n2, name);
         else if (x.what === "bloom") { u.bloomOn = true; log("pc", "Until " + nm(u) + "'s next turn, no foe can move into the flower (" + esc(name) + ")."); }
-        else if (x.what === "extraTurn") { G.extraTurn = u.id; u.extraBy = name; log("pc", nm(u) + " will take a full extra turn after this one (" + esc(name) + ")."); }
+        else if (x.what === "extraTurn") { G.extraTurn = u.id; u.extraBy = name; if (name === "Stop Time") u.holdT = true; log("pc", nm(u) + " will take a full extra turn after this one (" + esc(name) + ")."); }
         else if (x.what === "nextDmg") { u.blessDmg = n2; log("pc", nm(u) + "'s next Strike deals +" + n2 + " damage (" + esc(name) + ")."); }
         else if (x.what === "nextHit") { T().nextHit = 1; log("pc", nm(u) + "'s next Strike this turn deals +" + gv(x.n, u) + " damage (" + esc(name) + ")."); }
         else if (x.what === "act") haste(u, name);
@@ -12309,6 +12319,7 @@
     if (s.src === RIDER && u.mount && !riding(u) && !FOOTED[name]) return "only in the saddle";
     if (name === "Snatch Them Up" && canMove(u, false, true)) return canMove(u, false, true);
     if (name === "Patch It Up" && u.mount.HP >= u.mount.max) return "your mount isn't hurt";
+    if (name === "Stop Time" && u.unfocused) return "your focus is broken";
     if (burnOf(u, name)) { var noBurn = burnWhy(u, burnOf(u, name)); if (noBurn) return noBurn; }
     if (at.halo6 && !haloLit(u, 6)) return "needs Halo 6";
     if (at.eachFoe && t && u.gonce["ef:" + name + t.id]) return "once a fight against each foe";
@@ -14831,6 +14842,7 @@
   // own: for their panel, which has rows of its own for Hold, the Hide and lowered Guard
   function tallyChips(u, own) {
     var out = [];
+    if (u.holdT) out.push('<span class="kp-st" title="Stop Time: until your next turn starts, if your focus breaks you take ' + 3 * u.T + ' damage, ignoring Armor. A Strike that misses in the extra turn breaks it">Holding Stop Time</span>');
     if (gtag(u, "drinks") && u.thirst) out.push('<span class="kp-st kp-st-blood" title="Drinking Edge: +' + hungerDmg(u) + " damage" + (u.feast ? ". Until the fight ends the weapon drinks from a foe at Close at the end of each turn" : u.thirst >= 3 ? ". At the end of each turn the weapon drinks from its bearer or an ally at Close, until it drops a foe" : ". At 3 the weapon starts to drink") + '">Hunger ' + u.thirst + "</span>");
     out = out.concat(BAG.chips(u));
     if (u.vertigo) out.push('<span class="kp-st kp-st-spin" title="Vertigo: a Vertigo Bullet fighter\'s gun Strikes deal +1 damage to it at 2, and +2 at 3. It falls to 0 after a round without one of them on it">Vertigo ' + u.vertigo + "</span>");

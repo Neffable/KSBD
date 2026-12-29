@@ -3609,6 +3609,17 @@ Alone, 3,000 fights a cell:
 - **Foes that go for its focus** change little: with elites and Legends trying to Daze, Points gains a point or so and the other branches are level.
 - **Not played by the script:** *Breathe Again*, *Nine Strikes*, *The 46th Strike*, *Unseen Fingers*, *Meridian Map* and being hunted.
 
+**Stop Time, later the same day.** *Stop Time* had no danger of its own. Now, if your focus breaks before your next turn starts, or a Strike misses in the extra turn, you take three times your Tier. Held to the end, it still costs nothing. Before / after, 1,500 fights a cell, played by the Time Stop branch:
+
+| Fights | Tier IV | Tier V |
+| --- | --- | --- |
+| Party | 90 / 88 | 95 / 94 |
+| Alone | 94 / 92 | 98 / 93 |
+| Party, foes that go for its focus | 93 / 90 | 96 / 95 |
+
+- **It goes wrong** about 3 times in 10 at Tier IV and 2 in 10 at Tier V, nearly always on a missed Strike. Foes that try to Daze raise Tier IV to 4 or 5 in 10.
+- **The script never holds back.** It uses *Stop Time* whatever its HP, so a careful player loses less.
+
 `python3 tools/combat-sim/ki_rata.py` runs the first table; add `alone`, `crowd` or `daze` after the Tiers for the others. Like Sword Law's, it lets anyone Declare, so don't compare it with the older style tables.
 
 ## Leisure Kicks, reworked
