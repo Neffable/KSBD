@@ -310,7 +310,7 @@ window.KSBDMaps = function (api) {
       var fs = z && z.feats || [];
       var say = z ? z.name + ", " + GROUNDS[z.t] + fs.map(function (f) { return ", " + f.name + " (" + api.featLabel(f) + ")"; }).join("") + (pi >= 0 ? ", heroes start " + (pi + 1) : "") + (fi >= 0 ? ", foes start " + (fi + 1) : "") : "Empty hex " + "ABCDEFGHIJ"[c.c] + (c.r + 1);
       return '<button type="button" class="kpm-cell" data-c="' + c.c + '" data-r="' + c.r + '" aria-label="' + esc(say) + '" style="left:' + ((x - w / 2) / W * 100).toFixed(2) + "%;top:" + ((y - h / 2) / H * 100).toFixed(2) + "%;width:" + (w / W * 100).toFixed(2) + "%;height:" + (h / H * 100).toFixed(2) + '%">' +
-        (z ? '<span class="kpm-n">' + esc(z.name) + "</span>" + (fs.length ? "<span>" + fs.map(function (f) { return '<span class="kp-feat kp-f-' + f.type + '">' + api.featInfo(f).icon + (f.from ? " R" + f.from : "") + "</span>"; }).join("") + "</span>" : "") +
+        (z ? '<span class="kpm-n">' + esc(z.name) + "</span>" + (fs.length ? "<span>" + fs.map(function (f) { return '<span class="kp-feat kp-f-' + f.type + '">' + api.featMark(f) + (f.from ? " R" + f.from : "") + "</span>"; }).join("") + "</span>" : "") +
           (pi >= 0 ? '<span class="kpm-s kpm-s-pc">Hero ' + (pi + 1) + "</span>" : "") + (fi >= 0 ? '<span class="kpm-s kpm-s-foe">Foe ' + (fi + 1) + "</span>" : "") : '<span class="kpm-plus">+</span>') + "</button>";
     }).join("");
     return { html: svg + btns, ar: W + " / " + H, W: W, H: H, cs: cs, pt: pt };
@@ -319,7 +319,7 @@ window.KSBDMaps = function (api) {
   function swatch(k) { return '<i class="kpm-sw" style="background:' + FLAT[k] + '"></i>'; }
   function paletteHtml() {
     var t = ED.tool[ED.tab];
-    function feats(ps) { return ps.map(function (p, i) { return btn('data-tool="' + i + '"', '<span><span class="kp-feat kp-f-' + p.f.type + '">' + api.featInfo(p.f).icon + "</span> " + p.label + "</span>", t === i); }).join(""); }
+    function feats(ps) { return ps.map(function (p, i) { return btn('data-tool="' + i + '"', '<span><span class="kp-feat kp-f-' + p.f.type + '">' + api.featMark(p.f) + "</span> " + p.label + "</span>", t === i); }).join(""); }
     if (ED.tab === "ground") return Object.keys(GROUNDS).map(function (k) { return btn('data-tool="' + k + '"', "<span>" + swatch(k) + GROUNDS[k] + "</span>", t === k); }).join("") + btn('data-tool="erase"', "<span>✕ Remove hex</span>", t === "erase");
     if (ED.tab === "terrain") return feats(TERRAIN);
     if (ED.tab === "hazard") return feats(HAZARDS);

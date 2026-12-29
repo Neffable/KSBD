@@ -184,6 +184,7 @@
 #ksbd-play .kp-f-high { border-color: #b8963f; color: #d8b968; }
 #ksbd-play .kp-f-difficult { border-color: #8a7a5a; color: #c4b48e; }
 #ksbd-play .kp-f-hazard { border-color: #b3422c; color: #e07a62; }
+#ksbd-play .kp-fmk { margin-left: 0.15em; font-weight: 700; letter-spacing: 0; }
 #ksbd-play .kp-f-conceal { border-color: #6d6a8a; color: #aaa6cc; }
 #ksbd-play .kp-col.kp-hasf { background-image: repeating-linear-gradient(135deg, transparent 0 8px, rgba(255,255,255,0.025) 8px 16px); }
 #ksbd-play .kp-scene { margin: 0.4rem 0 0.2rem; font-size: 0.72rem; color: var(--kp-muted); display: flex; flex-direction: column; gap: 0.2rem; }

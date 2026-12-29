@@ -177,7 +177,7 @@ body.kpa-page input, body.kpa-page textarea { -webkit-user-select: text; user-se
 #ksbd-play.kg .kp-av .kp-gd::before { -webkit-mask-image: var(--kg-guard); mask-image: var(--kg-guard); }
 #ksbd-play.kg .kp-av .kp-ha::before { -webkit-mask-image: var(--kg-halo); mask-image: var(--kg-halo); }
 #ksbd-play.kg .kp-feat .kg-i { width: 1em; height: 1em; }
-#ksbd-play.kg .kp-dmap .kp-fi { font-size: 0.7rem; background: rgba(12, 9, 10, 0.6); }
+#ksbd-play.kg .kp-dmap .kp-fi { font-size: 0.7rem; background: rgba(12, 9, 10, 0.82); }
 #ksbd-play.kg .kpa-told { background: rgba(14, 10, 11, 0.86); border-color: var(--kg-line); border-radius: 3px; color: #dccdb2; font-size: 0.74rem; }
 
 /* ---- the fight: the hero's panel and hotbar ---- */
@@ -272,7 +272,7 @@ body.kpa-page .kp-fx-float.kp-fx-flame, body.kpa-page .kp-fx-float.kp-fx-status 
   #ksbd-play.kg .kp-dmap .kp-dz .kp-colh { gap: 0.1rem 0.2rem; line-height: 1.05; }
   #ksbd-play.kg .kp-dmap .kp-zr { font-size: 0.46rem; }
   #ksbd-play.kg .kp-dmap .kp-dz:has(.kp-tok) .kp-colh { max-width: 74%; }
-  #ksbd-play.kg .kp-dmap .kp-dz:has(.kp-tok) .kp-fi { font-size: 0.55rem; }
+  #ksbd-play.kg .kp-dmap .kp-fi { font-size: 0.55rem; line-height: 1.1; }
   #ksbd-play.kg .kp-dmap .kp-tok .kp-av { width: 2.25rem; height: 2.25rem; }
   #ksbd-play.kg .kp-dmap .kp-fit2 .kp-tok .kp-av { width: 2.1rem; height: 2.1rem; }
   #ksbd-play.kg .kp-dmap .kp-fit2 .kp-tn { display: none; }
