@@ -2625,13 +2625,16 @@
     if (t.kind === "mob") {
       var k = Math.max(1, Math.floor(n / t.thr)) + (o.area ? 1 : 0);
       if (o.oneBody) k = 1;
-      k = foeBodies(t, Math.min(k, t.bodies), o);
+      var due = Math.min(k, t.bodies);
+      k = foeBodies(t, due, o);
       t.fx = { kind: "hit", at: Date.now() };
       fx("float", { on: t.id, text: "−" + k + " bod" + (k > 1 ? "ies" : "y"), cls: "dmg" });
       stat(src, "bodies", k); stat(src, "dealt", n); stat(t, "taken", n);
       if (!G.firstBlood && src) { G.firstBlood = true; moment(src.name + " drew first blood on " + t.name + "."); }
       t.bodies -= k;
-      log("dmg", nm(t) + " loses " + k + " bod" + (k > 1 ? "ies" : "y") + " (" + t.bodies + " left)" + veil(t, "") + ".", o.math ? o.math.concat([n + " ÷ threshold " + t.thr + " = " + k + " bod" + (k > 1 ? "ies" : "y") + (o.area ? " (area +1)" : "")]) : null);
+      // the total first, as for a single foe, then how it becomes bodies. The threshold is veiled with the rest of a hidden foe's numbers
+      var how = o.oneBody ? "" : n < t.thr ? " Short of its threshold of " + t.thr + ", but a hit always takes one." : " One for every " + t.thr + " damage.";
+      log("dmg", nm(t) + (o.oneBody ? "" : " takes <b>" + n + "</b> damage and") + " loses " + k + " bod" + (k > 1 ? "ies" : "y") + " (" + t.bodies + " left)." + veil(t, how) + (o.area && !o.oneBody ? " An area takes one more." : "") + (k < due ? " Its own ability saves " + (due - k) + "." : ""), o.math ? o.math.concat([n + " ÷ threshold " + t.thr + " = " + k + " bod" + (k > 1 ? "ies" : "y") + (o.area ? " (area +1)" : "")]) : null);
       crewDropped(t, src);
       if (t.bodies <= 0) { defeat(t, src); return n; }
       routCheck(t);
