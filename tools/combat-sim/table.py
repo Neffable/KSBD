@@ -348,7 +348,8 @@ TUNE = dict(
     example_flame=2,           # Flame Make an Example gives, 1 more with talent A (before: 3)
     him_loyal=False,           # the lackeys' Presses from Get Him! give the Boss Loyalty's Flame (before: True)
     example='free',            # Make an Example: Free, once a turn (before: 'action')
-    rally='free',              # Rally: Free, once a fight while a lackey stands (before: 'action', any turn)
+    rally='free',              # Rally: Free, while a lackey stands (before: 'action', any turn)
+    rally_limit='none',        # how often Rally can be used: 'none', as often as there's Flame for it (tried: 'turn', once a turn; before: 'fight', once a fight)
     vigilance='main',          # Vigilance: one extra interrupt every round; mastery: allies at Close get one too (before: 'talent', talent A in the first round, the mastery in every round)
     arrest='strike',           # Arrest: a Strike that hits a Guilty foe also makes it Immobile and Sealed; talent A Pacified, B Hatred (before: 'gambit', 3 Flame or 2 with talent A)
     oath='defense',            # Oath of Service: named allies get +1 Defense, or +2 with talent B (before: 'staff', +1 with talent B only)
@@ -6165,20 +6166,27 @@ class Fight(foe_moves.Moves):
         u.holy = (u.pos, self.round + (1 if u.has('Sanctuary A') else 0))
         use(u, 'Sanctuary')
 
-    def rally_lieut(self, u, c, down):
-        """Rally with a Lieutenant: a fallen one is a lost lackey and the first back, at a quarter of its HP. The mastery heals them fully."""
-        full, n = u.has('Rally mastery'), 3 if u.has('Rally A') else 2
-        hurt = full and any(2 * m.HP <= m.maxHP for m in self.lieuts(u))
-        if 'Rally' not in u.loadout or u.F < int(TUNE['rally_cost']) or u.once['rally'] or not (down or hurt or max(0, c.bodies) <= c.start_bodies - 2):
-            return
-        u.once['rally'] = 1
-        u.F -= int(TUNE['rally_cost'])
-        self.gain_halo(u)
-        for m in down[:n]:
+    def rally_call(self, u):
+        """Rally: whether it's worth its Flame now, and what comes back. True if it was used."""
+        c, cost, lim = self.crew(u), int(TUNE['rally_cost']), TUNE['rally_limit']
+        if 'Rally' not in u.loadout or u.F < cost or not self.lackeys(u) or lim == 'fight' and u.once['rally'] or lim == 'turn' and u.once[('rally', self.turn_id)]:
+            return False
+        beside = self.lieuts(u, True)
+        down = [m for m in beside if not m.alive()]
+        hurt = beside and u.has('Rally mastery') and any(2 * m.HP <= m.maxHP for m in self.lieuts(u))
+        gone = c.start_bodies - max(0, c.bodies) + len(down)
+        if not (down or hurt or gone >= 2):  # policy
+            return False
+        u.once['rally'] = u.once[('rally', self.turn_id)] = 1
+        u.F -= cost
+        if cost:
+            self.gain_halo(u)
+        n = 99 if u.has('Rally mastery') and not beside else 3 if u.has('Rally A') else 2
+        for m in down[:n]:  # a fallen Lieutenant is a lost lackey and the first back, at a quarter of its HP
             n -= 1
             m.down, m.st, m.press = False, {}, 0
             m.HP, m.pos = (m.maxHP + 3) // 4, u.pos
-        if full:
+        if u.has('Rally mastery'):
             for m in self.lieuts(u):
                 m.HP = m.maxHP
         n = min(n, c.start_bodies - max(0, c.bodies))
@@ -6188,23 +6196,15 @@ class Fight(foe_moves.Moves):
             c.bodies += n
         use(u, 'Rally')
         self.L(f'    {u.name} rallies the crew: {c.bodies} lackeys and {len(self.lieuts(u))} Lieutenants.')
+        return True
 
     def boss_free(self, u, t, struck):
         """The Boss's free abilities: Rally, and Make an Example when it pays for a Strike."""
         c = self.crew(u)
         if c is None or not self.lackeys(u):
             return
-        down = [m for m in self.lieuts(u, True) if not m.alive()]
-        if self.lieuts(u, True) and TUNE['rally'] == 'free':
-            self.rally_lieut(u, c, down)
-        elif TUNE['rally'] == 'free' and 'Rally' in u.loadout and u.F >= int(TUNE['rally_cost']) and not u.once['rally'] and c.bodies <= c.start_bodies - 2:
-            u.once['rally'] = 1
-            u.F -= int(TUNE['rally_cost'])
-            if int(TUNE['rally_cost']):
-                self.gain_halo(u)
-            c.bodies = c.start_bodies if u.has('Rally mastery') else min(c.start_bodies, c.bodies + (3 if u.has('Rally A') else 2))
-            use(u, 'Rally')
-            self.L(f'    {u.name} rallies the crew: {c.bodies} lackeys.')
+        while TUNE['rally'] == 'free' and self.rally_call(u):
+            pass
         if TUNE['example'] == 'free' and c.alive() and 'Make an Example' in u.loadout and not struck and not t.mob and band(u, t) <= u.reach \
                 and u.once[('mae', self.turn_id)] == 0:
             g, n = self.guard_vs(u, t), int(TUNE['example_flame']) + u.has('Make an Example A')

@@ -3170,6 +3170,36 @@ The Boss's abilities should strengthen the gang, spend it, or shield it with the
 
 The other cost is `TUNE=hands_cost=1`, and the Tier off is `hands_cut=tier`.
 
+## The Lieutenant with one action, and Rally without a limit
+
+Two more changes to the Boss (December 2026). The Lieutenant's own Flame and its upkeep were too much to track, so it has neither now, and it takes one action a round. *Rally* lost its once-a-fight limit. `level.py`'s fights, no trees, give or take 0.8 at 10,240 and 1 at 7,680:
+
+| The Boss, with the Lieutenant taken first | Party | Tiers I to V | Alone | Tiers I to V |
+| --- | --- | --- | --- | --- |
+| Before: two turns a round, 2 Flame each, two other lackeys | 79.4 | | 80.5 | |
+| One action, two other lackeys | 79.4 | 84, 82, 82, 74, 75 | 83.4 | 82, 82, 84, 82, 87 |
+| **Now: one action, one other lackey** | **76.8** | 82, 79, 78, 73, 73 | **79.4** | 79, 78, 79, 77, 84 |
+| **Now, mastered: two actions** | **76.9** | 82, 79, 78, 73, 73 | **80.5** | 79, 78, 79, 81, 86 |
+
+- **No Flame of its own.** Its Press pays the Boss, and its Strike has no wager and ignores Guard, so it deals only its damage bonus.
+- **A second Lieutenant** as the mastery won 80.1 in a party and 84.0 alone, 92 alone at Tiers IV and V, so the mastery is a second action instead.
+- **Two actions from the start** gave 79.1 / 83.9 with one other lackey (5,120 fights).
+- **Not played:** its talents A and B, which need a style tree.
+
+| *Rally*, taken first | Party | Alone | Uses a fight, party / alone |
+| --- | --- | --- | --- |
+| Before: once a fight (2,560 fights) | 77.3 | 80.5 | 0.4 / 0.6 |
+| **Now: 3 Flame, no limit** | **76.9** | **80.5** | 0.8 / 1.6 |
+| **Now, mastered** | **77.4** | **82.0** | 0.7 / 1.4 |
+| 4 Flame, no limit | 76.4 | 78.9 | 0.6 / 1.2 |
+| 4 Flame, mastered | 76.8 | 79.5 | 0.5 / 1.1 |
+| **Any build, now** | **77.2** | **79.9** | |
+
+- **The Flame is limit enough.** *Rally* costs what a Strike would, and *Make an Example* gives back 2 Flame (3 with its talent), once a turn, so the two can't pay for each other forever.
+- **What's left.** Alone at Tier V the mastered *Rally* wins 91. At 4 Flame it wins 87.
+
+The Lieutenant before is `TUNE=lieut_acts=0,lieut_fee=2,lieut_left=2`. *Rally* before is `rally_limit=fight`.
+
 ## Still to test
 
 - Iron's Armor of 1 instead of 2: the win rates, and the gaps between Paths and between Iron's four Disciplines.

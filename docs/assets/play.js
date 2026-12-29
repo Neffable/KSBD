@@ -652,7 +652,7 @@
     "Bear Hug": "A foe you hold takes damage equal to your Tier at the start of each of its turns.",
     "Vagrant in a Barrel": "+1 Defense while you wear no armour.",
     "Swarm": "Foes at Close to two or more lackeys take a curse on attacks.",
-    "Rally": "Free (3 Flame), once a fight. While a lackey stands, bring back two lost lackeys.",
+    "Rally": "Free (3 Flame). While a lackey stands, bring back two lost lackeys.",
     "Dedicated to Foolishness": "When you roll a 1–5 on an attack, gain 1 Flame.",
     "Arrest": "When your Strike hits a Guilty foe, you can spend 1 Flame to make it Immobile.",
     "Second Petal": "Petal Shield reaches allies at Short.",
@@ -962,6 +962,7 @@
     "Martyrdom": [["When a hit lands on you or an ally within Short, take it yourself at half damage", "When a hit lands on you, take it at half damage"], ["It reaches allies within Medium", "You can also take a hit meant for an ally within Short"]],
     "Lesson by Pain": [["Your student gains 1 Flame too", "Your next Strike this turn deals +2 damage"]],
     // the Boss trimmed for solo play (29 December 2026)
+    "Rally": [["Once a fight, while a lackey stands, bring", "While a lackey stands, bring"]],
     "Lieutenant": [[/^One lackey is a Lieutenant(?:, an elite)? that can Strike[^]*?Damage equal to your Tier\.(?: Each of its turns costs you 2 Flame; if you don't pay, it does nothing that turn\.)?/, "One lackey is a Lieutenant, an elite, and you keep only one other. On your turn it moves and takes one action: a Press or a Strike. Its Press gives you the Flame. Its Strike has no wager and ignores Guard, so it deals its damage bonus. It has your Tier's stats − 1 with a third of the HP, no bonus to hit and Damage equal to your Tier."],
       [/It can use two of your abilities(?!, and you pay)/, "It can use two of your abilities, and you pay their Flame"], ["You have two Lieutenants; the second takes only one turn a round", "It takes two actions instead of one"]],
     "Make an Example": [["to gain 3 Flame, or", "to gain 2 Flame, or"], ["Spending a lackey gives 4 Flame instead of 3", "Spending a lackey gives 3 Flame instead of 2"]],
@@ -7670,9 +7671,9 @@
         if (c && c.bodies <= 0) { c.gone = true; log("info", "The crew is gone."); }
       } },
     { id: "Rally", group: "abil", cost: 3, show: function (u) { return inLoadout(u, "Rally"); },
-      avail: function (u) { return first(u.gonce.rally ? "already used this fight" : "", lackeysOf(u).length ? "" : "no lackeys left", lostLackeys(u) || lieutHurt(u) ? "" : "the crew is whole", u.F >= 3 ? "" : "needs 3 Flame"); },
+      avail: function (u) { return first(lackeysOf(u).length ? "" : "no lackeys left", lostLackeys(u) || lieutHurt(u) ? "" : "the crew is whole", u.F >= 3 ? "" : "needs 3 Flame"); },
       run: async function (u) {
-        u.gonce.rally = true; u.F -= 3; gainHalo(u);
+        u.F -= 3; gainHalo(u);
         var c = byId(u.crewId), full = gtag(u, "rallyLieut"), left = full && !lieutsOf(u).length ? 99 : gtag(u, "rally3") ? 3 : 2;
         // a fallen Lieutenant is one of the lost lackeys, and the first one back
         lieutsOf(u).filter(function (l) { return l.down; }).slice(0, left).forEach(function (l) {
