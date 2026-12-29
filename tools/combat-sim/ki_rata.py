@@ -88,6 +88,10 @@ for _n, _br in (('Points', 'points'), ('Gentle Forms', 'gentle'), ('Time Stop', 
 for _n, _br in (('Points', 'points'), ('Time Stop', 'time')):  # Stop Time as it was, with nothing to lose hold of
     NAMES.append(f'Ki Rata, {_n}, safe Stop Time')
     b.BUILDS[NAMES[-1]], b.HOME[NAMES[-1]] = (lambda T, br=_br: dict(new(T, br), hold=0)), 'Ki Rata'
+WINGS = dict(wings=dict(dmg=3, price=2))
+for _n, _m in (('wings', WINGS), ("wings, Monk's Silence", dict(WINGS, hold_focus=True))):  # from Tier III, down the Time Stop branch
+    NAMES.append(f'Ki Rata, {_n}')
+    b.BUILDS[NAMES[-1]], b.HOME[NAMES[-1]] = (lambda T, m=_m: dict(new(T, 'time'), **(m if T >= 3 else {}))), 'Ki Rata'
 NAMES.append('Cutting, every cut')
 
 
