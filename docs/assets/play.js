@@ -260,32 +260,39 @@
   }
   // scene features: each sits on a zone of the map
   var FEAT = {
-    cover: { label: "Cover", icon: "▣", text: "Against attacks from Short or further: light cover +1 Defense, heavy cover +2. Full cover can't be attacked from Short or further at all." },
+    cover: { label: "Cover" }, // what it does goes by its grade, below
     high: { label: "High ground", icon: "▲", text: "+1 boon on attacks against anyone not on high ground." },
     difficult: { label: "Difficult", icon: "≈", text: "Stepping in is a normal move; moving out of it takes your Sprint as well as your move." },
     hazard: { label: "Hazard", icon: "✕", text: "Deals damage when you're pushed into it (at least 2)." },
     conceal: { label: "Concealment", icon: "◐", text: "You can Hide here: an action, and you're Concealed until you attack. Just standing here does nothing." }
   };
+  // "mark" goes beside the icon on the map, so the grades can be told apart without pointing at them
+  var COVER = {
+    light: { label: "Light cover", icon: "▄", mark: "+1", text: "+1 Defense against attacks from Short or further." },
+    heavy: { label: "Heavy cover", icon: "▣", mark: "+2", text: "+2 Defense against attacks from Short or further." },
+    full: { label: "Full cover", icon: "■", mark: "Full", text: "Can't be attacked from Short or further." }
+  };
   // Hazards carry tags for what they do. Every hazard hurts when you're
   // pushed into it; the tags add the rest, and a hazard can have several
   // (boiling oil: Lingering, Hindering). No tags means Sharp: damage only.
   var HAZ = {
-    lingering: { label: "Lingering", icon: "✸", lasting: true, text: "hurts again whenever you end your turn in it" },
+    lingering: { label: "Lingering", icon: "✸", lasting: true, text: "again whenever you end your turn in it" },
     falling: { label: "Falling", icon: "⤓", prone: true, text: "you land Prone" },
     hindering: { label: "Hindering", icon: "≋", slow: true, text: "moving out of it takes your Sprint as well as your move" },
     sharp: { label: "Sharp", icon: "✕", text: "" }
   };
   function hazOf(f) {
     var ts = (f.tags || []).filter(function (t) { return HAZ[t]; }); if (!ts.length) ts = ["sharp"];
-    var h = { label: "Hazard (" + ts.map(function (t) { return HAZ[t].label; }).join(", ") + ")", icon: HAZ[ts[0]].icon };
+    var h = { label: "Hazard (" + ts.map(function (t) { return HAZ[t].label; }).join(", ") + ")", icon: ts.map(function (t) { return HAZ[t].icon; }).join(""), mark: "−" + (f.dmg || 2) };
     var more = ts.map(function (t) { return HAZ[t].text; }).filter(Boolean);
     ts.forEach(function (t) { ["lasting", "prone", "slow"].forEach(function (k) { if (HAZ[t][k]) h[k] = true; }); });
-    h.text = "Deals damage when you're pushed into it (at least 2)" + (more.length ? "; " + more.join("; ") : "") + ".";
+    h.text = (f.dmg || 2) + " damage when you're pushed into it" + (more.length ? "; " + more.join("; ") : "") + ".";
     return h;
   }
-  function featInfo(f) { return f.type === "hazard" ? hazOf(f) : FEAT[f.type]; }
+  function featInfo(f) { return f.type === "hazard" ? hazOf(f) : f.type === "cover" ? COVER[f.grade] || COVER.light : FEAT[f.type]; }
+  function featMark(f) { var x = featInfo(f); return x.icon + (x.mark ? '<b class="kp-fmk">' + x.mark + "</b>" : ""); }
   // "Heavy cover", "Light cover", the hazard's kind, or the plain label for other features
-  function featLabel(f) { return f.type === "cover" ? (f.grade === "heavy" ? "Heavy cover" : f.grade === "full" ? "Full cover" : "Light cover") : featInfo(f).label; }
+  function featLabel(f) { return featInfo(f).label; }
   function coverBonus(t, a) {
     if (!a || !t || band(a, t) < 1) return 0; // at Close cover protects both sides alike
     if (t.heap) return 2; // Dead Men and Horses
@@ -15133,7 +15140,7 @@
       var cls = (here ? " kp-zs-here" : "") + (reach ? " kp-zs-reach" : "") + (inr && !reach ? " kp-zs-zreach" : "") + (mi && /⚠/.test(reach) ? " kp-zs-danger" : "") + (UI.card && UI.card.type === "zone" && UI.card.col === c ? " kp-zs-card" : "");
       if (cls) hi.push('<polygon class="kp-zs' + cls + '" points="' + hexPts(z, 4) + '"/>');
       if (z.propIf && !SCENE.can(e) && feat(c, 0, z.propIf) && PROPS[z.prop]) hi.push(propSvg(z, 80));
-      var chips = fs.map(function (f) { return '<span class="kp-feat kp-f-' + f.type + ' kp-fi" title="' + esc(f.name + " (" + featLabel(f) + "): " + featInfo(f).text) + '">' + featInfo(f).icon + "</span>"; }).join("");
+      var chips = fs.map(function (f) { return '<span class="kp-feat kp-f-' + f.type + ' kp-fi" title="' + esc(featLabel(f) + ": " + featInfo(f).text + " (" + f.name + ")") + '">' + featMark(f) + "</span>"; }).join("");
       var bx = pt ? [r[1], r[0], r[3], r[2]] : r;
       // keep the name and tokens inside the hex (padding % is of the board's width)
       var pad = pt ? [0.07 * bx[3], 0.1 * bx[2], 0.1 * bx[3], 0.1 * bx[2]] : [0.13 * bx[3], 0.05 * bx[2], 0.2 * bx[3], 0.05 * bx[2]];
@@ -15224,7 +15231,7 @@
     return '<div class="kp-scene"><b>Scene</b>' + fl.map(function (f) {
       var gone = f.until && G.round >= f.until, on = (!f.from || G.round >= f.from) && !gone;
       return '<span class="kp-scf' + (on ? "" : " kp-off") + '"><span class="kp-feat kp-f-' + f.type + '">' + featInfo(f).icon + " " + esc(f.name) + "</span> " +
-        esc(featLabel(f) + (f.type === "hazard" ? " (" + (f.dmg || 2) + " damage)" : "") + ": " + featInfo(f).text) +
+        esc(featLabel(f) + ": " + featInfo(f).text) +
         (f.immune ? " Not the " + esc(f.immune.map(function (k) { return FOES[k] ? FOES[k].name.toLowerCase() : k; }).join(", ")) + "." : "") +
         (gone ? " Gone since round " + f.until + "." : on ? (f.until ? " Until round " + f.until + "." : "") : " From round " + f.from + ".") + "</span>";
     }).join("") + "</div>";
@@ -17460,7 +17467,7 @@
     var mi = moveInfo(c, r);
     return "<b>" + esc(z ? z.name : "Zone") + "</b>" +
       (me ? ' <span class="kp-hint">' + bandName(Math.max(dist(c, me.pos), alt(me))) + " from " + esc(me.name) + "</span>" : "") +
-      (fs.length ? "<ul>" + fs.map(function (f) { return '<li><span class="kp-feat kp-f-' + f.type + '">' + featInfo(f).icon + " " + esc(f.name) + "</span> " + esc(featLabel(f) + (f.type === "hazard" ? " (" + (f.dmg || 2) + " damage)" : "") + ": " + featInfo(f).text) + (f.immune ? " Not the " + esc(f.immune.map(function (k) { return FOES[k] ? FOES[k].name.toLowerCase() : k; }).join(", ")) + "." : "") + (f.until ? " Until round " + f.until + "." : "") + "</li>"; }).join("") + "</ul>" : '<p class="kp-hint">Open ground: no features.</p>') +
+      (fs.length ? "<ul>" + fs.map(function (f) { return '<li><span class="kp-feat kp-f-' + f.type + '">' + featInfo(f).icon + " " + esc(featLabel(f)) + "</span> " + esc(featInfo(f).text) + ' <span class="kp-hint">(' + esc(f.name) + ")</span>" + (f.immune ? " Not the " + esc(f.immune.map(function (k) { return FOES[k] ? FOES[k].name.toLowerCase() : k; }).join(", ")) + "." : "") + (f.until ? " Until round " + f.until + "." : "") + "</li>"; }).join("") + "</ul>" : '<p class="kp-hint">Open ground: no features.</p>') +
       (later.length ? '<p class="kp-hint">From round ' + later[0].from + ": " + esc(later.map(function (f) { return f.name + " (" + featLabel(f) + ")"; }).join(", ")) + ".</p>" : "") +
       (who.length ? "<p>" + who.map(function (u) { return nm(u) + ' <span class="kp-hint">' + (hid(u) ? esc(hidLine(u)) : u.kind === "mob" ? u.bodies + " bodies" : Math.max(0, u.HP) + "/" + u.maxHP + " HP") + (u.down ? ", down" : "") + "</span>"; }).join("<br>") + "</p>" : '<p class="kp-hint">Nobody is here.</p>') +
       (mi ? '<p class="kp-mvp">' + esc(myStepTo(c, r)) + ". Tap the zone to go.</p>" : "");
@@ -18067,7 +18074,7 @@
   // the map builder: its screen, and the player's own maps
   SCENE.start({ hexPts: hexPts, mapDefs: mapDefs, failed: function () { if (G && G.enc && UI.screen !== "setup") render(); } });
   var MAPS = window.KSBDMaps({ esc: esc, UI: UI, root: root, APP: APP, APP_HOME: APP_HOME, MAPW: MAPW, ENCOUNTERS: ENCOUNTERS, FEAT: FEAT, HAZ: HAZ, PROPS: PROPS,
-    featInfo: featInfo, featLabel: featLabel, buildMap: buildMap, hexPts: hexPts, mapDefs: mapDefs, propSvg: propSvg, portrait: portrait, onSide: onSide, saveSetup: saveSetup, render: render, d3: D3 });
+    featInfo: featInfo, featMark: featMark, featLabel: featLabel, buildMap: buildMap, hexPts: hexPts, mapDefs: mapDefs, propSvg: propSvg, portrait: portrait, onSide: onSide, saveSetup: saveSetup, render: render, d3: D3 });
 
   // the fight builder: fights the player puts together, or rolls
   var MONS = window.KSBDMonsters({ LOOKS: LOOKS, foeBonus: FOE_BONUS, attacks: function (k) { return k ? foeAttacks(k).text : ""; }, tags: function (k) { return k ? foeAttacks(k).tags.slice() : []; },

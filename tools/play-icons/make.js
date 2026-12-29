@@ -16,7 +16,7 @@ const EMOJI = {
   '🌬': 'fluffy-wing', '🩸': 'drop', '🎲': 'perspective-dice-six-faces-random', '✚': 'healing-shield', '👣': 'footsteps', '⚙': 'cog', '⏱': 'hourglass', '✨': 'sparkles', '🔊': 'speaker', '🔇': 'speaker-off'
 };
 // scene features, swapped only inside their own chips
-const FEAT = { '▣': 'stone-wall', '▲': 'mountaintop', '≈': 'swamp', '✕': 'spikes', '◐': 'fog', '✸': 'fire', '⤓': 'falling', '≋': 'big-wave' };
+const FEAT = { '▄': 'kg-low-wall', '▣': 'stone-wall', '■': 'defensive-wall', '▲': 'mountaintop', '≈': 'swamp', '✕': 'spikes', '◐': 'fog', '✸': 'fire', '⤓': 'falling', '≋': 'big-wave' };
 // the menus
 const UI = { menu: 'hamburger-menu', back: 'kg-back', play: 'crossed-swords', resume: 'hourglass', learn: 'open-book', map: 'treasure-map', log: 'scroll-unfurled', gm: 'scroll-quill', full: 'expand', leave: 'exit-door', party: 'three-friends', fight: 'battle-gear', friends: 'shaking-hands', options: 'cog', site: 'secret-book', hero: 'visored-helm', save: 'save', win: 'laurel-crown', lose: 'broken-skull', foe: 'death-skull' };
 // a crest for each hero and Discipline
@@ -35,7 +35,9 @@ const FOE = [
 const ROLE = { brute: 'mailed-fist', skirmisher: 'cloak-dagger', controller: 'evil-eyes', defender: 'shield', leader: 'crown', artillery: 'bow-arrow' };
 
 // drawn here
-const OWN = { 'kg-back': '<path d="M330 70 392 132 268 256 392 380 330 442 144 256z"/>' };
+const OWN = { 'kg-back': '<path d="M330 70 392 132 268 256 392 380 330 442 144 256z"/>',
+  // light cover: the wall only comes up to the waist
+  'kg-low-wall': '<path d="M20 250h140v104H20zM184 250h144v104H184zM352 250h140v104H352zM20 378h62v104H20zM106 378h138v104H106zM268 378h138v104H268zM430 378h62v104h-62z"/>' };
 
 const names = new Set(), miss = [];
 [EMOJI, FEAT, UI, HERO, DISC, ROLE].forEach(m => Object.values(m).forEach(n => names.add(n)));
