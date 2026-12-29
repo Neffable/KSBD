@@ -361,19 +361,20 @@ BUILDS = {
         **(dict(twin=True, twin_dmg=True, noscale=True, whole_pen=9) if T >= 5 else {})),
     # Rebuilt in December 2026, "the head that won't die": only the head is hard, and it goes on when the
     # body falls. See brow() and just_a_head() for the keys of `head`. The old tree is in BEFORE.
-    # III: Headbutt, Impervious, Callused Scalp, Take It on the Brow, Break the Wall, Broken on the Brow, Flat Against
+    # Tidied up on 29 December 2026 (head_of_john.py plays the branches before and after).
+    # III: Headbutt, Impervious, Take It on the Brow, Callused Scalp, Break the Wall, Broken on the Brow, Flat Against
     #      the Studs, Crack Bone.
-    # V adds Skull Charge, Forehead Beam (keystone: +1 damage), Brow Like a Wall, No Blade Cuts It (keystone: the brow is free),
-    #      Iron in the Bone, Keep Talking, The Skull Rings Out.
+    # V adds Stone Brow, Forehead Beam (keystone: +1 damage), Brow Like a Wall, No Blade Cuts It (keystone: the brow
+    #      doesn't use your interrupt), Keep Talking, The Skull Rings Out.
     'Head of John': lambda T: dict(
-        edge=2 + (T >= 5), pen=9, strike_st='Dazed' if T >= 3 else None, st_first=True,
-        head=dict(brow=None if T < 2 else 1 if T >= 5 else 2, flat=T >= 3, smash=T >= 3, scalp=True, last=T >= 5, wall=T >= 5, shout=T >= 5)),
-    # The one who lives on as a head. III: Headbutt, Keep Talking, Read the Heart, Bite Down, Impervious, Take It on the
-    #      Brow, Throw Me, Crack Bone.
-    # V adds Good Thread, Four Weeks (keystone), Forehead Beam (keystone), Meridian Block, Seen It Coming, Skull Charge, Closed Meridians.
+        edge=2 + (T >= 5), pen=9, **(dict(crack='T') if T >= 3 else {}),
+        head=dict(brow=2, flat=T >= 3, smash=T >= 3, scalp='hurt' if T >= 2 else None, stone=T >= 5, free_int=T >= 5, last=T >= 5, wall=T >= 5, shout='boon' if T >= 5 else None)),
+    # The one who lives on as a head. III: Headbutt, Keep Talking, Read the Heart, Bite Down, Take It on the
+    #      Brow, Throw Me!, Crack Bone.
+    # V adds Good Thread, Four Weeks (keystone), Forehead Beam (keystone), Meridian Block, Seen It Coming, Skull Charge.
     'Head of John, talking head': lambda T: dict(
-        edge=2 + (T >= 5), pen=9, strike_st='Dazed' if T >= 3 else None, st_first=True,
-        head=dict(brow=None if T < 2 else 2, shout=True, teeth=T >= 2, throw=T >= 3, weeks=T >= 5)),
+        edge=2 + (T >= 5), pen=9, **(dict(crack='T') if T >= 3 else {}),
+        head=dict(brow=None if T < 2 else 2, shout='boon', teeth=T >= 2, throw=T >= 3, weeks=T >= 5)),
     # The nine styles the script had never played (December 2026, "one of each style").
     # Rebuilt in December 2026: a Strike is a flurry of palms, or one great palm. See flurry().
     # III: No Wasted Palm, Made for Monsters, The Great Palm, Prayer of Forgiveness, Wisdom, Little-Finger
@@ -1004,7 +1005,7 @@ STAT = collections.Counter()
 
 def bite_back(p, foes, cfg):
     """Head of John, with nobody left standing: once a fight, one Strike with the teeth. `lone`: the damage it must
-    do for each Tier, and `lone_flat` on top. If it does, the body's back on, as if Rescued."""
+    do for each Tier, and `lone_flat` on top. All the Flame it has goes in, so it's Declared. If it does, the body's back on, as if Rescued."""
     h = p.m['head']
     if not h.get('lone') or 'lone' in p.used or h.get('dead'):
         return False
@@ -1020,7 +1021,7 @@ def bite_back(p, foes, cfg):
     r = roll(max(-3, min(3, p.T - t.T)) + sim.attack_bonus(p)) + getattr(p, 'strike_hit', 0)
     if r < t.Def:
         return False
-    d = max(1, sim.flame(p.F) + p.Edge + (p.T if r >= 20 else 0) - (0 if h.get('lone_pen', True) else getattr(t, 'Armor', 0)))
+    d = max(1, sim.flame(p.F) + p.Edge + (p.T if r >= 20 else 0) + p.T - (0 if h.get('lone_pen', True) else getattr(t, 'Armor', 0)))
     take(t, d)
     p.F = 0
     if d < h['lone'] * p.T + h.get('lone_flat', 0):
@@ -3825,7 +3826,7 @@ BEFORE = {
         **dict({'def': int(T >= 3)}, **(dict(miss_dmg=True) if T >= 3 else {})), **(dict(hit_flame=3, edge=1) if T >= 5 else {})),
     # a harder body: flat Armor, 2 off a blade, and half of one Strike a round
     **dict.fromkeys(('Head of John', 'Head of John, talking head'), lambda T: dict(
-        head=None, pen=0, armor=1 + (T >= 5), skin=0.5, edge=2, **(dict(ward=-1) if T >= 2 else {}), **({'def': 1} if T >= 5 else {}))),
+        head=None, pen=0, armor=1 + (T >= 5), skin=0.5, edge=2, crack=None, **(dict(strike_st='Dazed', st_first=True) if T >= 3 else {}), **(dict(ward=-1) if T >= 2 else {}), **({'def': 1} if T >= 5 else {}))),
     # Aligned Meridians as a reach and +1 on giants, with an extra Guard from the keystone
     'Empty Palms': lambda T: dict(palm=None, big=2, parry_cost=0, turn_cost=0, parry_p=1 if T >= 5 else 0.6, miss_guard=int(T >= 5), press_curse=int(T >= 5), turn_point=2 * (T >= 5), guard=int(T >= 5), first=T if T >= 3 else 0),
     'Demon Flips the Cart': lambda T: dict(OLD_DEMON(T), burn=dict(scald=T >= 3, free=T >= 5), **(dict(dmg=2, bloodied_dmg=2, haze=True) if T >= 3 else {})),
