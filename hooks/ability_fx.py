@@ -293,7 +293,8 @@ ATK_OK = {"weight", "fist", "flat", "halo6", "take", "kind", "tp", "n", "close",
           "sprintIn", "farBoon",  # Lunge
           "chargeIn", "bleed",  # Bloody Charge
           "anyDir",  # Drive the Prey
-          "follow"}  # Collide
+          "follow",  # Collide
+          "bonusOnly"}  # Wrecking Ball
 FOE_OK = {"x", "r", "st", "push", "pull", "hatred", "hateGuard", "dmg", "need", "hazDmg", "noInt", "at", "rng", "pierce", "curse", "hazx2", "opt",
           "turns", "drain", "if", "pre", "law", "learn", "contest", "brk", "term", "out", "sunder", "dust", "cow", "unbind",
           "unhide", "turncoat", "puppet", "clearDebt", "path", "perFoe"}
@@ -1672,6 +1673,7 @@ INT_MORE = [
     (r"Your next Strike against that foe gets \+1 boon", "boonVs"),
     (r"Then the clash resolves", "skip"),
     (r"The foe takes your Tier in damage", "hurt"),
+    (r"The foe takes damage equal to half your Tier, rounded up", "hurtHalf"),  # Plant the Staff
     (r"Only for yourself", "skip"),
     (r"First time: (halve) it instead", "fresh"),
     (r"Against a Close attack, add your Will die to their Defense instead", "wall"),
@@ -1776,8 +1778,8 @@ def read_interrupt(text):
                 elif where == "boonVs":
                     rec["do"].append(dict(e="boonVs", kind="strike"))
                     ok = True
-                elif where == "hurt":
-                    rec["do"].append(dict(e="hurtSrc", n="T", late=1))
+                elif where in ("hurt", "hurtHalf"):
+                    rec["do"].append(dict(e="hurtSrc", n="T" if where == "hurt" else "hT", late=1))
                     ok = True
                 elif where == "outMiss":
                     # Fold Away: a miss if they land out of its reach, else a curse

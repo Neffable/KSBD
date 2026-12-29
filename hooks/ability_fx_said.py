@@ -278,6 +278,7 @@ SAID = {
     # the Juggernaut
     "If you moved two or more bands on your turn, you have +2 Armor until your next turn": [P("armor", n=2, **iff("moved2"))],
     "Each foe hit is pushed one band": [A(push=1)],
+    "Each foe hit takes only your damage bonus in damage, and is pushed one band": [A(push=1, bonusOnly=1, full=1)],  # Wrecking Ball
     "Make a Press, then push that foe one band and go with it": [A(kind="press", push=1, follow=1)],
     "If it hits a creature or hazard, both take damage equal to your damage bonus": [A(crash="E")],
     "When you Rush, you can push each foe you pass, and each other foe you end at Close to, one band": [P("trample", n=0, push=1)],
@@ -346,6 +347,7 @@ SAID = {
     "Your Words reach Long and ignore cover": [P("wordReach", n=3), P("ignCover", n=1, on="attack", **iff("word"))],
     "A Word that misses still deals your Tier in damage": [P("missWord", n="T")],
     "It also destroys a weapon, armour piece or feature": [dict(x="atk+", brk=1)],
+    "A Strike against a Guilty foe that deals extra damage equal to half your Tier, rounded up": [strike(edge="hT", **iff("tGuilty"))],
     "It deals half your Tier more damage, rounded up": [dict(x="atk+", dmg="hT")],
     "Breaking armour lowers the target's Armor by 1 for the fight; breaking a weapon lowers its damage bonus by 1 for the fight, once for each foe": NOTE,  # brk above
     "Cancel a foe's Art power, Word or Signature with a clash of wills (you add your Will die)":
