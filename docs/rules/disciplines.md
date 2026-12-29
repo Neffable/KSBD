@@ -124,7 +124,7 @@ A charger who rushes, collides and smashes foes into the scenery.
 
 A leader whose crew fights for them.
 
-- **Core trait, *The Crew***: You come with a **Lackeys** mob that acts on your turn and is yours alone. It has 4 + your Tier bodies: five lackeys at Tier I, nine at Tier V. Its threshold is your Tier, but never less than 3. At every Tier it otherwise fights as a mob of Tier I *Guild thugs* ([Foes and encounters](foes.md#sample-foes)), but with no bonus to hit and Damage 1. Lost lackeys come back between fights.
+- **Core trait, *The Crew***: You come with a **Lackeys** mob that acts on your turn and is yours alone. It has 4 + your Tier bodies: five lackeys at Tier I, nine at Tier V. Its threshold is 1 + your Tier. At every Tier it otherwise fights as a mob of Tier I *Guild thugs* ([Foes and encounters](foes.md#sample-foes)), but with no bonus to hit and Damage 1. Lost lackeys come back between fights.
 - **Halo active, *Loyalty***: Each lackey Press that hits gives you 1 Flame as well.
 - **Signature, *That's Our Boss!*** · Action: With at least one lackey standing, the whole crew piles on one foe. It's Immobile and Exposed, and every Press against it this round gives double Flame.
 
@@ -134,7 +134,7 @@ A leader whose crew fights for them.
 | **Meat Shield** | Interrupt (1 Flame) | A lackey takes a Strike meant for you. | A lackey can also take a Strike meant for an ally at Close to you | The lackey survives on a d6 roll of 4–6 | Once a round it doesn't use your interrupt |
 | **Get Him!** | Active · Press (1 Flame) | Make a Press. Every lackey that can reach the foe Presses it too. | The foe also loses 1 Flame | The foe also loses its interrupt this round | Then make a Strike against the foe as part of the same action |
 | **Lieutenant** | Passive | One lackey is a Lieutenant that can Strike: an elite with your Tier's stats − 1 and two thirds of its HP, but no bonus to hit and Damage equal to your Tier. | It fights in a Form from a tree you know | It can use two of your abilities | You have two Lieutenants; the second takes only one turn a round |
-| **Rally** | Active · Free | Once a fight, while a lackey stands, bring back two lost lackeys. | Bring back three lost lackeys | They come back at Close to you | Rally also heals your Lieutenant fully; without a Lieutenant, it brings back every lost lackey instead |
+| **Rally** | Active · Free (3 Flame) | Once a fight, while a lackey stands, bring back two lost lackeys. | Bring back three lost lackeys | They come back at Close to you | Rally also heals your Lieutenant fully; without a Lieutenant, it brings back every lost lackey instead |
 | **Turf** | Passive | At the start of a fight, claim one zone: that zone and the ones touching it are your turf. While you're on your turf, +1 boon on your first attack each round. | You also get +1 Defense on your turf | Your lackeys get the boon too | The boon applies to every attack you make there |
 | **Protection Money** | Passive | Out of combat, once a session, your crew turns up money, a favour or a rumour. | The crew turns up two of these each session | They can also find you a hiding place | Once a story, a whole district owes you a large favour |
 | **Swarm** | Passive | Foes at Close to two or more lackeys take a curse on attacks. | Those foes also can't Withdraw | Those foes also have −1 Guard | They take two curses instead of one |
@@ -361,7 +361,7 @@ Each Art Discipline is tied to one colour of the Art. Red-White, the Art that wo
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
 | **Paper Soldiers** | Active · Action (2 Flame) | Once a fight, summon up to two paper soldiers. They act on your turn, take one hit each, and between them make one Press (its Flame is yours). | Summon up to three | They can Strike, wagering your Flame | Five, or one elite paper knight |
-| **Stone Fist** | Active · Strike | A Strike from the ground that reaches Medium. It deals half your Tier more damage, rounded up. | It reaches Long | When it hits, you can spend 1 Flame to make the target Immobile | It hits as a Burst |
+| **Stone Fist** | Active · Strike | A Strike from the ground that reaches Medium. It deals 2 more damage. | It reaches Long | When it hits, you can spend 1 Flame to make the target Immobile | It also deals half damage to every foe at Close to the target |
 | **Melt Armour** | Active · Press (3 Flame) | Make a Press. The target's Armor is 0 until your next turn. | The Armor stays at 0 for the fight | Melt Armour costs 2 Flame | The target is also Vulnerable |
 | **Wall** | Active · Action | Raise cover at a band within Medium that blocks movement through it. | Raise two walls | A wall can take one hit meant for an ally behind it | Topple a wall onto its band: Strike damage to every foe there |
 | **Shape Weapon** | Passive | Shape any metal into a weapon: +1 damage for you or an ally. | +2 damage instead | Arm two allies at once | It ignores 1 Armor, and returns to you when thrown |
@@ -386,7 +386,7 @@ Each Art Discipline is tied to one colour of the Art. Red-White, the Art that wo
 | **SILENCE** | Gambit (3 Flame) | The target is Sealed. | SILENCE costs 2 Flame | It hits as a Burst | The target stays Sealed for the fight, but a Legend shakes it off after one round |
 | **Shout Down** | Interrupt | Cancel a foe's Art power, Word or Signature with a clash of wills (you add your Will die). | Add 2 to your total in the clash | If you win, turn the power back on its user | Against lower-Tier foes it works without a clash |
 | **BURN** | Active · Strike (3 Flame) | A Word in a Burst area at Short: a Strike with one roll against every foe there. Each foe it hits takes the full damage and is Poisoned (burning). | You can centre the Burst within Medium | BURN costs 2 Flame | It hits as a Wave |
-| **Command Presence** | Passive | +1 boon on clashes of wills. | +2 boons instead | Out of combat, people obey simple commands | Lesser beings must obey |
+| **Command Presence** | Passive | Add half your Tier, rounded up, to your total in clashes of wills. | When you win a clash of wills, gain 1 Halo | Out of combat, people obey simple commands | Lesser beings must obey |
 | **Hoarse** | Passive | You can cast even while Sealed or gagged. | Your Words get +1 boon while you're bloodied | Start each fight with your Will die at 3 | Once a fight, a Word that uses your Will die doesn't lower it |
 
 ### The Refined
