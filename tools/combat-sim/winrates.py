@@ -63,7 +63,8 @@ SINCE_SAVED = {'edge_dmg': ('Edge', 1), 'law_gain': ('Iron', 'base'), 'arrest_co
                'rescue': ('all', 'breath'), 'fist_burst': ('Art', 2), 'art_will': ('Art', ''), 'white_def': ('Art', 0), 'white_shades': ('Art', 1),
                'cut_tier': ('Art', ''), 'cut_talents': ('Art', False), 'writhe': ('Art', 'always'), 'slow_daze': ('Art', 'always'), 'salt_weak': ('Art', 'always'),
                'paper_cost': ('Art', 3), 'burn_cost': ('Art', 2), 'lovely_allies': ('Art', True), 'body_hp': ('Breath', 0), 'beast_move': ('Edge', 1), 'pack_dmg': ('Edge', 1),
-               'crew_size': ('Iron', 5), 'crew_thr': ('Iron', 'tier')}
+               'crew_size': ('Iron', 5), 'crew_thr': ('Iron', 'tier'),
+               'ground': ('Iron', False), 'ground_spot': ('Iron', 'near'), 'ground_wait': ('Iron', 'first')}
 
 # What the fights play of each Discipline: {ability: talents and mastery (M) that do something}. Everything
 # else on the Discipline's list is a gap. An ability marked '-' is played but comes up in fewer than one
@@ -71,7 +72,7 @@ SINCE_SAVED = {'edge_dmg': ('Edge', 1), 'law_gain': ('Iron', 'base'), 'arrest_co
 PLAYS = {
     'Belligerent Knight': {'Bloody Charge': 'ABM', 'Grit Teeth': 'ABM', 'Open Wound': 'ABM', 'Blood for Blood': 'ABM',
                            "Knight's Fury": 'ABM', 'Shrug It Off': 'ABM', 'Roar': 'ABM', 'Headlong': '-AM'},
-    'Wall of Throne': {'Plant the Staff': 'ABM', 'Shield Wall': 'ABM', 'Judgment': 'ABM', 'Arrest': 'ABM', 'Oath of Service': 'ABM',
+    'Wall of Throne': {'Plant the Staff': 'ABM', 'Shield Wall': 'ABM', 'Judgment': 'ABM', 'Arrest': 'ABM', 'Sworn Ground': 'ABM',
                        'Recite the Law': 'ABM', 'Vigilance': '-M', 'Hold the Gate': 'ABM'},
     'Juggernaut': {'Momentum': 'AM', 'Collide': 'ABM', 'Rolling Thunder': 'BM', 'Wrecking Ball': 'AB', 'Brace': '-AB', 'Grab and Throw': 'ABM', 'Trample': 'ABM'},
     'The Boss': {'Get Him!': 'A', 'Meat Shield': 'A', 'Make an Example': 'AM', 'Swarm': '', 'Rally': 'AM', 'Turf': ''},
@@ -93,7 +94,7 @@ PLAYS = {
 # abilities the fights count under another name, and always-on ones they don't count
 COUNTED_AS = {'Next Challenger': 'Challenge (new)', 'Feint Master': 'Feint', 'Double': 'Double (summon)',
               'Trap': 'Trap (sprung)', 'Deadly Trap': 'Deadly Trap (hits)'}
-UNCOUNTED = {'Edge Sense', 'Poisoned Knife', 'Mark the Throat', 'Rolling Thunder', 'Oath of Service', 'Swarm', 'Turf', 'Iron Body', 'Burn Bright',
+UNCOUNTED = {'Edge Sense', 'Poisoned Knife', 'Mark the Throat', 'Rolling Thunder', 'Sworn Ground', 'Swarm', 'Turf', 'Iron Body', 'Burn Bright',
              'Blaze of Glory', 'Second Student', 'Impatient', 'Deep Root', 'Shape Weapon', 'Command Presence', 'Humble'}
 
 
@@ -159,7 +160,7 @@ def hero(body, disc, T, build):
         u.halo = 1 if u.attrs[3] >= 3 else 0
     if has('Stone Fist'):
         u.reach = 1
-    names = set(LISTED[disc]) | {'Parting Cut', 'Iron Hide', 'Belligerent Oath'}
+    names = set(LISTED[disc]) | {'Parting Cut', 'Iron Hide', 'Belligerent Oath', 'Oath of Service'}
     for f in [f for f in u.feats if re.sub(r' (mastery|A|B)$', '', f) in names]:
         del u.feats[f]
     acts = []

@@ -320,20 +320,45 @@ function tests({ X, mk, diff }) {
     return '' + [!!c.S(c.f, 'Bleeding'), h - d.f.HP] === 'false,13' || [c.S(c.f, 'Bleeding'), h - d.f.HP];
   };
   // ---- Holy Fist
-  T['Oath of Service: +1 Defense and no pushes while at Close to it, or +2 with the talent'] = async () => {
-    const f = (tal, post) => { const c = mk({ abil: ['Oath of Service'], ally: 1, turn: 'foe', tal: { 'Oath of Service': tal } }), d = p => { c.u.post = p; return c.X.defense(c.u, c.f); }, none = d(null), it = post(c); return [d(it) - none, !!X.gpushImmune(c.u)].join(); };
+  const GROUND = { A: 'You also gain +1 Defense there', B: 'Once a fight, on your turn, you can name a new hex the same way', M: 'Your interrupts cost no Flame there' };
+  T['Sworn Ground: no pushes while at Close to it, and +1 Defense there with the talent'] = async () => {
+    const f = (tal, post) => { const c = mk({ abil: ['Sworn Ground'], ally: 1, turn: 'foe', tal: { 'Sworn Ground': tal } }), d = p => { c.u.post = p; return c.X.defense(c.u, c.f); }, none = d(null), it = post(c); return [d(it) - none, !!X.gpushImmune(c.u)].join(); };
     const here = c => ({ z: c.u.pos }), there = c => ({ z: c.Z[0].links[0] });
-    const r = [f([], here), f([], there), f(['You gain +2 Defense instead'], here)]; return r.join('|') === '1,true|0,false|2,true' || r;
+    const r = [f([], here), f([], there), f([GROUND.A], here), f([GROUND.A], there)]; return r.join('|') === '0,true|0,false|1,true|0,false' || r;
   };
-  T['Oath of Service: Ithiel names a place too'] = async () => {
+  T['Sworn Ground: Ithiel names a hex with no foes in it'] = async () => {
     window.KSBDPlay.setup({ party: { angel3: 'ai', monk3: 'ai' }, enc: 'bridge', ask: false, speed: 0, tier: 0 });
-    const G = window.KSBDPlay.state(), u = G.units.find(x => x.tpl === 'angel'), foe = G.units.find(x => x.side === 'foe');
-    await X.gBefore(u); const named = !!u.post && u.post.z >= 0 && u.post.z !== u.pos; X.setCell(u, u.post.z); const d = X.defense(u, foe); u.post = null;
-    return named && d - X.defense(u, foe) === 1 || [named, d, X.defense(u, foe)];
+    const G = window.KSBDPlay.state(), u = G.units.find(x => x.tpl === 'angel');
+    await X.gBefore(u); return !!u.post && u.post.z >= 0 && !G.units.some(x => x.side === 'foe' && x.pos === u.post.z) || u.post;
   };
-  T['Oath of Service, talent and mastery: whoever walks up to it is Guilty, and free interrupts'] = async () => {
-    const f = async (tal, to) => { const c = mk({ disc: 'Wall of Throne', abil: ['Oath of Service', 'Plant the Staff'], at: 1, turn: 'foe', T: 5, tal: { 'Oath of Service': tal } }), far = c.Z[0].links[0]; c.u.post = { z: to ? 0 : far }; foeTurnNow(c); await c.X.stepUnit(c.f, { to: 0 }, 'move'); const cost = X.gIntCost(c.u, int(c, 'Plant the Staff')); X.setCell(c.u, c.u.post.z); return [!!c.f.guilty, cost, X.gIntCost(c.u, int(c, 'Plant the Staff'))].join(); };
-    const G = ['A foe that comes to Close to it becomes Guilty'], r = [await f([], 1), await f(G, 1), await f(G), await f(['While you\'re at Close to it, your interrupts cost no Flame'])]; return r.join('|') === 'false,2,2|true,2,2|false,2,2|false,2,0' || r;
+  T['Sworn Ground: whoever walks up to it is Guilty, but only while the Wall is there, and not if pushed'] = async () => {
+    const f = async (at, how) => { const c = mk({ disc: 'Wall of Throne', abil: ['Sworn Ground'], at: 1, turn: 'foe', T: 5 }); c.u.post = { z: at === 'away' ? c.Z[0].links.find(z => z !== c.f.pos) : c.u.pos }; if (at === 'left') { X.setCell(c.u, c.Z[0].links.find(z => z !== c.f.pos)); } foeTurnNow(c); if (how === 'push') X.setCell(c.f, 0); else await c.X.stepUnit(c.f, { to: 0 }, 'move'); return !!c.f.guilty; };
+    const r = [await f('here'), await f('away'), await f('left'), await f('here', 'push')]; return r.join() === 'true,false,false,false' || r;
+  };
+  T['Sworn Ground, mastered: interrupts cost no Flame there'] = async () => {
+    const f = tal => { const c = mk({ disc: 'Wall of Throne', abil: ['Sworn Ground', 'Plant the Staff'], turn: 'foe', T: 5, tal: { 'Sworn Ground': tal } }), cost = z => { c.u.post = { z }; return X.gIntCost(c.u, int(c, 'Plant the Staff')); }; return [cost(c.u.pos), cost(c.Z[0].links[0])].join(); };
+    const r = [f([]), f([GROUND.M])]; return r.join('|') === '2,2|0,2' || r;
+  };
+  T['Sworn Ground, Talent B: a new hex once a fight, never one with a foe in it'] = async () => {
+    const c = mk({ disc: 'Wall of Throne', abil: ['Sworn Ground'], at: 1, tal: { 'Sworn Ground': [GROUND.B] } }), none = mk({ disc: 'Wall of Throne', abil: ['Sworn Ground'], at: 1 }), a = X.action('New ground');
+    const shown = [a.show(none.u), a.show(c.u)]; c.u.post = { z: c.Z[0].links.find(z => z !== c.f.pos) };
+    await a.run(c.u, c.f, { dest: c.f.pos }); const no = c.u.post.z !== c.f.pos && !c.u.gonce.ground;
+    await a.run(c.u, c.f, { dest: c.u.pos }); const r = [...shown, no, c.u.post.z === c.u.pos, a.avail(c.u, c.f)]; return r.join() === 'false,true,true,true,already used this fight' || r;
+  };
+  T['A Wall saved with Oath of Service has Sworn Ground, talents and mastery in the same places'] = async () => {
+    const K = window.KSBDPlay, R = 'ksbd-play-roster-v1', was = localStorage[R], N = 'Oath of Service', BASE = "At the start of a fight, name a hex you can see with no foes at Close to it. While you're at Close to that hex, you can't be pushed or pulled, and any foe that moves to Close to it becomes Guilty.";
+    const last = "At the start of a fight, name a place you've sworn to hold. While you're at Close to it, you gain +1 Defense and can't be pushed or pulled.", first = "Name an ally at the start of a fight: you can Plant the Staff for them at any range, even if you don't have that ability.";
+    const olds = [last + " Talents: You gain +2 Defense instead; A foe that comes to Close to it becomes Guilty. Mastery: While you're at Close to it, your interrupts cost no Flame.", first + " Talents: Name two allies; Named allies also gain +1 Defense. Mastery: Once a round, Plant the Staff for them doesn't use your interrupt."];
+    try {
+      for (const text of olds) {
+        localStorage[R] = JSON.stringify({ old: { name: 'Old', path: 'Iron', pathArmor: 1, disc: 'Wall of Throne', tier: 4, Def: 8, HP: 26, armor: 0, guard: 3, edge: 1, F: 3, form: '', abil: [N], loadout: [], sig: 'Pillar of Basalt', sigSlot: 'Strike', sigText: '', plan: { actions: [], always: [{ name: N, text }] } } });
+        K.setup({ party: { 'c:old': 'ai' }, enc: 'bridge', ask: false, speed: 0, tier: 0 });
+        const h = K.heroes['c:old'], u = K.state().units.find(x => x.key === 'c:old'), p = h.plan.always[0], d = X.defense(u, u); u.post = { z: u.pos };
+        const r = [h.abil.join(), p.name, X.defense(u, u) - d, X.action('New ground').show(u), u.gp.some(c => c.k === 'postFree'), u.gp.some(c => c.k === 'postGuilty')].join(), want = BASE + ' Talents: ' + GROUND.A + '; ' + GROUND.B + '. Mastery: ' + GROUND.M + '.';
+        if (r !== 'Sworn Ground,Sworn Ground,1,true,true,true' || p.text !== want) return [r, p.text];
+      }
+      return true;
+    } finally { if (was === undefined) delete localStorage[R]; else localStorage[R] = was; }
   };
   T['Tenets: attacking the Wall, or an ally at Close to it'] = async () => { const f = async (disc, far, me) => { const c = mk({ disc, ally: 1, turn: 'foe' }); c.b.has = {}; c.b.disc = 'Test'; if (far) c.X.setCell(c.b, c.Z[0].links[0]); c.miss(); await foePress(c, me ? c.u : c.b); return !!c.f.guilty; }; const r = [await f('Wall of Throne'), await f('Wall of Throne', 1), await f('Wall of Throne', 0, 1), await f('Test', 0, 1)].join(); return r === 'true,false,true,false' || r; };
   T['Tenets: a Guilty foe deals half your Tier less, to you alone, and the estimate knows'] = async () => { const f = async (disc, T, me, guilty) => { const c = mk({ disc, ally: 1, turn: 'foe', T, armor: 0 }); c.b.has = {}; c.b.disc = 'Test'; c.u.vig = c.b.vig = 0; c.f.guilty = guilty; const t = me ? c.u : c.b, h = t.HP, e = X.gEstDmg(c.f, t, 6, {}, null); c.hit(); await c.foeStrike(6, t); return [h - t.HP, e]; }; const r = []; for (const T of [1, 3, 4]) { const n = await f('Test', T, 1, true), g = await f('Wall of Throne', T, 1, true), al = await f('Wall of Throne', T, 0, true), al0 = await f('Test', T, 0, true); r.push(n[0] - g[0], n[1] - g[1], al0[0] - al[0]); } return '' + r === '1,1,0,2,2,0,2,2,0' || r; };
@@ -355,7 +380,7 @@ function tests({ X, mk, diff }) {
     try {
       K.setup({ party: { 'c:old': 'ai' }, enc: 'bridge', ask: false, speed: 0, tier: 0 });
       const got = K.heroes['c:old'].plan.watch.map(x => x.text);
-      return JSON.stringify(got) === JSON.stringify([now, now + ' Talent: The foe also takes your Tier in damage.', now, gate, "Name an ally at the start of a fight: they gain +1 Defense, and you can Plant the Staff for them at any range, even if you don't have that ability. Talent: Named allies gain +2 Defense instead.", 'A Strike against a Guilty foe that ignores Armor and deals +Tier damage. Talent: The Strike gets +1 boon.', 'Once a fight, every foe within Short who hears you must choose: become Guilty or take a curse on its next attack.', 'Make a Press. You and allies at Close gain +2 Defense until your next turn. Talent: They also gain +1 Armor.', gate + " Talents: It also affects foes at Short; Foes can't move past you at Close without spending an action. Mastery: Foes can't move past you at Close at all."]) || got;
+      return JSON.stringify(got) === JSON.stringify([now, now + ' Talent: The foe also takes your Tier in damage.', now, gate, "At the start of a fight, name a hex you can see with no foes at Close to it. While you're at Close to that hex, you can't be pushed or pulled, and any foe that moves to Close to it becomes Guilty. Talent: Once a fight, on your turn, you can name a new hex the same way.", 'A Strike against a Guilty foe that ignores Armor and deals +Tier damage. Talent: The Strike gets +1 boon.', 'Once a fight, every foe within Short who hears you must choose: become Guilty or take a curse on its next attack.', 'Make a Press. You and allies at Close gain +2 Defense until your next turn. Talent: They also gain +1 Armor.', gate + " Talents: It also affects foes at Short; Foes can't move past you at Close without spending an action. Mastery: Foes can't move past you at Close at all."]) || got;
     } finally { if (was === undefined) delete localStorage[R]; else localStorage[R] = was; }
   };
   T['A Wall saved on 28 December 2026 keeps every talent and mastery'] = async () => {
@@ -814,7 +839,7 @@ function tests({ X, mk, diff }) {
   // ---- what the creator sends along
   T['A once-a-fight passive arrives from the creator'] = async () => { const c = mk({ abil: ['Heads and Heads'], plan: 'once', F: 5 }); c.q(0, 0.72, 0.72, 0.72); await c.strike(4); return c.f.HP < 200; };
   T['... and from a build saved before it sent them'] = async () => { const c = mk({ abil: ['Heads and Heads'], plan: 'lost', F: 5 }); c.q(0, 0.72, 0.72, 0.72); await c.strike(4); return c.f.HP < 200; };
-  T['Nothing is offered by hand'] = async () => { const c = mk({ disc: 'The Master', abil: ['Oath of Service'], lo: ['Dragon Gazes in Mirror'], tal: { 'Oath of Service': ['You gain +2 Defense instead'] } }); return !X.action('By hand') && c.u.byhand === undefined; };
+  T['Nothing is offered by hand'] = async () => { const c = mk({ disc: 'The Master', abil: ['Sworn Ground'], lo: ['Dragon Gazes in Mirror'], tal: { 'Sworn Ground': ['You also gain +1 Defense there'] } }); return !X.action('By hand') && c.u.byhand === undefined; };
   T['Sun Among Us: every foe within Short is burned and Blinded'] = async () => { const c = mk({ disc: 'Halo-Bearer', F: 2, ally: 1, two: 1, at: 1, at2: 2, T: 3 }); c.f.armor = 1; c.b.F = 8; c.u.halo = 6; c.u.sig = 'Sun Among Us'; c.u.sigGeneric = false; await X.action('Signature').run(c.u); const r = [200 - c.f.HP, !!c.S(c.f, 'Blinded'), c.g.HP, c.b.F]; return '' + r === '5,true,200,8' || r; };
   T['Pillar of Basalt: half damage to you, and a foe that Strikes you or an ally at Close is hurt'] = async () => { const f = async (sig, me) => { const c = mk({ ally: 1, T: 3, disc: 'Test' }); c.u.sig = 'Pillar of Basalt'; c.u.sigGeneric = false; c.u.halo = 6; if (sig) await c.run('Signature'); c.u.F = 0; c.u.vig = c.b.vig = 0; const h = [c.u.HP, c.b.HP]; c.hit(); await c.foeStrike(6, me ? c.u : c.b); return [h[0] - c.u.HP, h[1] - c.b.HP, 200 - c.f.HP]; }; const n = (await f(0, 1))[0], al = (await f(0, 0))[1], r = [await f(1, 1), await f(1, 0)]; return r.join('|') === [[Math.ceil(n / 2), 0, 3], [0, al, 3]].join('|') || [n, r]; };
   T['A Signature play mode can\'t run costs nothing'] = async () => { const c = mk({ disc: 'Halo-Bearer', F: 5 }), a = X.action('Signature'), why = s => { c.u.sig = s; c.u.sigGeneric = false; c.u.halo = 6; return a.avail(c.u, c.f); }; return /doesn't run/.test(why('Atru\'s Answer')) && why('Cut the Moment') === ''; };

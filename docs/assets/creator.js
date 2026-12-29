@@ -406,14 +406,17 @@
     if (l) { m.was = l.n; if (l.gift) m.gift = true; }
     return m;
   }
-  // the rules gave an ability a new name: a character who has it keeps its talents and mastery
+  // the rules gave an ability a new name: a character who has it keeps its talents and mastery, and so does
+  // the one they were before they leveled up
   function renameAbility(from, to) {
-    if (!S.abilities[from]) return;
-    if (!S.abilities[to]) S.abilities[to] = S.abilities[from];
-    delete S.abilities[from];
-    if (S.mastery === from) S.mastery = to;
-    if (Array.isArray(S.masteries)) S.masteries = S.masteries.map(function (n) { return n === from ? to : n; });
-    if (Array.isArray(S.loadout)) S.loadout = S.loadout.map(function (id) { return id === "d:" + from ? "d:" + to : id; });
+    [S, S.adv && S.adv.base].forEach(function (c) {
+      if (!c) return;
+      var abs = c.abilities;
+      if (abs && abs[from]) { if (!abs[to]) abs[to] = abs[from]; delete abs[from]; }
+      if (c.mastery === from) c.mastery = to;
+      if (Array.isArray(c.masteries)) c.masteries = c.masteries.map(function (n) { return n === from ? to : n; });
+      if (Array.isArray(c.loadout)) c.loadout = c.loadout.map(function (id) { return id === "d:" + from ? "d:" + to : id; });
+    });
   }
   // Iron Hide became Rolling Thunder on 28 December 2026. "You can't be pushed" was its Talent B and is A
   // now; whoever had the old Talent A (half damage from hazards) has the new B
@@ -423,10 +426,6 @@
       if (m && Array.isArray(m.talents)) m.talents = m.talents.map(function (i) { return 1 - i; }).sort();
     });
     renameAbility("Iron Hide", "Rolling Thunder");
-    var b = S.adv && S.adv.base;
-    if (b && b.abilities && b.abilities["Iron Hide"]) { b.abilities["Rolling Thunder"] = b.abilities["Iron Hide"]; delete b.abilities["Iron Hide"]; }
-    if (b && b.mastery === "Iron Hide") b.mastery = "Rolling Thunder";
-    if (b && Array.isArray(b.masteries)) b.masteries = b.masteries.map(function (n) { return n === "Iron Hide" ? "Rolling Thunder" : n; });
   }
   function dropAbility(n) { var m = S.abilities[n]; delete S.abilities[n]; if (m && m.was) S.lost.unshift({ n: m.was, gift: !!m.gift }); }
   function migrateTalents(abs) {
@@ -491,6 +490,7 @@
     if (S.discipline === "Juggernaut") rollingThunder();
     if (S.discipline === "The Hunter") { renameAbility("Hamstring", "Bring It Down"); renameAbility("Deep Mark", "Pack Tactics"); }
     if (S.discipline === "Belligerent Knight") renameAbility("Belligerent Oath", "Open Wound"); // 28 December 2026
+    if (S.discipline === "Wall of Throne") renameAbility("Oath of Service", "Sworn Ground"); // 29 December 2026
     Object.keys(S.abilities).forEach(function (a) {
       var ab = byName(d.abilities, a);
       if (!ab) { S.lost.push({ n: a, gift: !!S.abilities[a].gift }); delete S.abilities[a]; }
