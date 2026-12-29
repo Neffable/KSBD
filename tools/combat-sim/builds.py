@@ -255,10 +255,10 @@ def clan_struck(a, t, enemies, hit):
 
 def palms(T, **how):
     return dict(
-        palm={**dict(n=PALM['n'][T - 1] + (T >= 5), dmg=PALM['dmg'], again=True, great=T >= 2, all=T >= 5, many=T >= 5, boom=T >= 5), **how},
+        palm={**dict(n=PALM['n'][T - 1] + (T >= 5), dmg=PALM['dmg'], again=True, great=T >= 2, sure=1, all=False, chain=T >= 5, many=T >= 5, boom=T >= 5), **how},
         big=2, prayer=2, first_boon=1, parry=3 if T >= 2 else 4, parry_p=0.6, parry_cost=int(T < 5),
-        **(dict(calm=2, pen=0 if STATUS == 'once' else 9, st_pen=9, strike_st='Vulnerable', st_cost=1) if T >= 3 else {}),
-        **(dict(miss_flame=1, turn_point=1, turn_cost=3) if T >= 5 else {}))
+        **(dict(restrain=1, pen=0 if STATUS == 'once' else 9, st_pen=9, strike_st='Vulnerable', st_cost=1) if T >= 3 else {}),
+        **(dict(knee='new', turn_point=1, turn_cost=3) if T >= 5 else {}))
 
 
 def abbess(T, start=0, **pride):
@@ -1338,16 +1338,16 @@ def flurry(a, t, enemies, hit):
             r, again = roll(net), False  # No Wasted Palm
         if r >= e.Def:
             landed.append(e)
-            swept = swept or e.mob is not None and not p.get('bodies')  # the extra palms take one body between them, or one each (A Palm for Everyone, tested)
+            swept = swept or e.mob is not None and not p.get('bodies')  # the extra palms take one body between them, or one each (A Palm for Everyone)
             take(e, palm_dmg(a, e))
             a.drops += not e.alive()
         if not left and chain and len(landed) > thrown_:
-            left, chain = 1, False  # Every Palm Lands, tested: one more palm
+            left, chain = 1, False  # Every Palm Lands: one more palm
     if p.get('sap') and len({id(e) for e in landed}) > 1:
         for e in {id(e): e for e in landed}.values():
-            e.F = max(0, e.F - 1)  # A Palm for Everyone
+            e.F = max(0, e.F - 1)  # A Palm for Everyone, as it was before 29 December 2026
     if p['all'] and len(landed) > p['n']:
-        if LESS_FLAME[0]:  # Every Palm Lands: 1 more damage from the last one
+        if LESS_FLAME[0]:  # Every Palm Lands, as it was: 1 more damage from the last one
             if landed[-1].alive() and landed[-1].mob is None:
                 take(landed[-1], PALM['all'])
                 a.drops += not landed[-1].alive()
@@ -2781,7 +2781,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
             if m.get('palm') and m['palm']['n'] and not great:
                 flurry(a, t, enemies, r >= t.Def)
             struck = True
-            if getattr(a, 'restrained', 0):  # Restraint, tested: no Press this turn, and the action goes on Guard Up
+            if getattr(a, 'restrained', 0):  # Restraint: no Press this turn, and the action goes on Guard Up
                 a.restrained, pressed, a.up = 0, True, True
                 a.Def += 2
                 acts -= 1
