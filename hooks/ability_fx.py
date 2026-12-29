@@ -307,7 +307,7 @@ COND_OK = {"declared", "bloodied", "tBloodied", "higher", "lower", "mob", "noArm
            "swung", "openTurn", "dropLast", "noRetreat",  # Sword Law
            "noLoan",  # Diamond Soul
            "noAttackNow", "art", "tAlone", "tMarked", "tFresh", "tHeld", "drawn",
-           "tNew", "firstTurn", "tRound", "tPressed", "crit", "wager", "by", "extraTurn", "headMove", "below", "bigger", "legend", "tHolds", "movedLast",
+           "tNew", "firstTurn", "tRound", "tPressed", "crit", "wager", "by", "extraTurn", "headMove", "tUnbutted", "below", "bigger", "legend", "tHolds", "movedLast",
            "sorcery", "bands", "dropped", "aTag", "pressedNow", "onFeature", "usedInt", "fallen", "tier", "lesson", "own", "did",
            "resonant", "has", "hasBad", "overext", "clasher", "lost", "noKit", "fact", "used", "usedNow", "isStrike", "notAttacked", "gnext", "hitMe",
            "word", "stepped", "armored", "tQuarry", "tPet", "petStrike", "tOwes", "@me", "atPost", "tTaught", "round", "always", "movedNow", "tStruck<2", "bleeding",
@@ -1171,8 +1171,7 @@ LINKS = [
     (r"Sweep also knocks Prone a second foe at Close to the target", rider("Sweep", nearSt=["Prone"])),
     (r"[Ww]hile an ally is at Close to your target, your Press from Short gives 1 more Flame", P("pressFlame", n=1, on="press", once="round", **iff("tAllyClose", "far"))),
     # Head of John
-    (r"Your first Headbutt that hits each foe in a fight makes it Dazed", rider("Headbutt", stFirst=["Dazed"])),
-    (r"When a Headbutt hits, you can spend 1 Flame to leave the target Immobile", rider("Headbutt", stPay=["Immobile"])),
+    (r"Your first Headbutt that hits each foe in a fight deals your Tier in extra damage", P("dmg", n="T", on="strike", **iff("tUnbutted"))),
     (r"Your first Headbutt that crits on each foe in a fight leaves it Stunned", rider("Headbutt", critSt=["Stunned"], critOnce=1)),
     (r"The first time you use it on each foe in a fight, it's also Stunned", P("atk+", stFirst=["Stunned"])),
     (r"Bladed attacks deal 1 less damage to you, and a foe whose Bladed attack hits you loses 1 Guard, as if you'd hit it with a Press",
