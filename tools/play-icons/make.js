@@ -23,6 +23,13 @@ const UI = { menu: 'hamburger-menu', back: 'kg-back', music: 'musical-notes', pl
 const HERO = { cutter: 'katana', monk: 'sake-bottle', boss: 'crown', angel: 'angel-wings', white: 'magic-palm', hunter: 'thrown-daggers' };
 const DISC = { 'Belligerent Knight': 'crossed-swords', 'Wall of Throne': 'angel-wings', Juggernaut: 'mailed-fist', 'The Boss': 'crown', Cutter: 'katana', 'Shadeside Knife': 'cloak-dagger', Duellist: 'sword-clash', 'The Hunter': 'hunter-eyes',
   'Halo-Bearer': 'sun', 'Atru Mystic': 'yin-yang', 'Iron Monk': 'broken-bottle', 'The Master': 'meditation', 'White Hand': 'magic-palm', 'Red Hand': 'evil-hand', 'Word-Smith': 'scroll-quill', 'The Refined': 'gems' };
+// a colour for each Discipline: the character builder and the arena's flags
+const HUE = {
+  'Belligerent Knight': '#6484e0', 'Wall of Throne': '#c3ecff', Juggernaut: '#5cbcf5', 'The Boss': '#93a0c4',
+  Cutter: '#f04a5c', 'Shadeside Knife': '#b0709c', Duellist: '#fdc6c4', 'The Hunter': '#dc8f86',
+  'Halo-Bearer': '#d4e42a', 'Atru Mystic': '#a0ffc4', 'Iron Monk': '#6fa51e', 'The Master': '#46c283',
+  'White Hand': '#ecdcf4', 'Red Hand': '#cc5ca6', 'Word-Smith': '#b0a0fb', 'The Refined': '#836ef9',
+};
 // foes: the first pattern found at the start of a word in the name, then their role
 const FOE = [
   ['king\\b|satrap|emperor|solomon', 'crown'], ['axe gang', 'battle-axe'], ['canallan|flinderfish', 'fish-monster'], ['butchers?|flayer', 'meat-cleaver'], ['bound shades|puppeted|hollowed', 'shadow-grasp'], ['gutternight|gutlicker', 'poison-bottle'],
@@ -51,6 +58,6 @@ const body = {};
 });
 if (miss.length) { console.error('no such icon: ' + miss.join(', ')); process.exit(1); }
 const out = '/* Made by tools/play-icons/make.js: edit that, not this.\n * Icons from game-icons.net by Lorc, Delapouite and contributors, CC BY 3.0. */\nwindow.KSBDIcons = ' +
-  JSON.stringify({ emoji: EMOJI, feat: FEAT, ui: UI, hero: HERO, disc: DISC, foe: FOE, role: ROLE, body }, null, 1) + ';\n';
+  JSON.stringify({ emoji: EMOJI, feat: FEAT, ui: UI, hero: HERO, disc: DISC, hue: HUE, foe: FOE, role: ROLE, body }, null, 1) + ';\n';
 fs.writeFileSync(path.join(__dirname, '../../docs/assets/play-icons.js'), out);
 console.log(names.size + ' icons, ' + Math.round(out.length / 1024) + ' KB');
