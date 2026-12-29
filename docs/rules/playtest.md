@@ -306,9 +306,47 @@ Four doctors together:
 - **Four healers were close to unbeatable at Tier V.** Each brought their own *Last Press*, and they won 99% of fights. Now only one *Last Press* works in a fight, however many doctors are in it.
 - **Long Ache holds the sworn doctor up.** Without it, statuses run out before the third arrives and four of them win under one fight in ten at Tier V.
 - **A real party hardly moves.** In the full table, with Ama as a doctor who keeps the oath, the custom party wins 88% of Hard and Deadly fights when she heals first and 89% when she works to put foes to sleep. It was 87% with the old tree.
-- **What to lower first.** If healing is too much at your table, take *Last Press* back to 1 HP and nothing more. *Point of Pain* used to give both Immobile and Dazed, and is now a choice between them (see [Statuses that came too easily](#statuses-that-came-too-easily)).
+- **A choice of points.** *Point of Pain* used to give both Immobile and Dazed, and is now a choice between them (see [Statuses that came too easily](#statuses-that-came-too-easily)).
 
-`python3 tools/combat-sim/builds.py doctors` prints the tables.
+`python3 tools/combat-sim/builds.py doctors` prints the tables, with the tree as it was then.
+
+## Medicine Palm, tidied up
+
+In December 2026 the tree was measured again, in a party and alone, and then changed. The oath stayed as it was. The party is one doctor and three fighters of other styles. *No style* is the same character with no tree at all. Each number is the share of fights won: 3,000 of each of three fights in a party, and 5,000 of each of four alone. The noise is about 1 point.
+
+| In a party | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| No style | 51% | 60% | 56% | 56% | 78% |
+| Healer, before | 43% | 53% | 59% | 77% | 92% |
+| Healer, now | 54% | 64% | 68% | 79% | 93% |
+| Sworn doctor, before | 43% | 57% | 59% | 64% | 91% |
+| Sworn doctor, now | 56% | 68% | 66% | 70% | 91% |
+| Fallen doctor, before | 46% | 58% | 58% | 61% | 81% |
+| Fallen doctor, now | 54% | 65% | 68% | 70% | 88% |
+| Sword Law | 65% | 72% | 71% | 71% | 91% |
+| Diamond Soul | 61% | 76% | 71% | 75% | 90% |
+| Head of John | 61% | 69% | 73% | 74% | 91% |
+
+| Alone | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| No style | 50% | 49% | 34% | 26% | 16% |
+| Healer, before | 46% | 44% | 32% | 21% | 50% |
+| Healer, now | 57% | 58% | 47% | 57% | 61% |
+| Sworn doctor, before | 46% | 83% | 83% | 90% | 86% |
+| Sworn doctor, now | 57% | 78% | 78% | 84% | 92% |
+| Fallen doctor, before | 47% | 48% | 35% | 40% | 29% |
+| Fallen doctor, now | 54% | 65% | 51% | 62% | 60% |
+| Sword Law | 76% | 74% | 66% | 53% | 62% |
+| Diamond Soul | 72% | 69% | 62% | 55% | 70% |
+| Head of John | 79% | 81% | 82% | 83% | 86% |
+
+- **Healing cost too much.** *Healing Press* took the turn's Press and gave no Flame, so at Tiers I and II a doctor did worse than someone with no style. Paying the usual 2 Flame is worth 11 to 13 points there.
+- **You can treat yourself.** You get a little less than an ally would, and that keeps the healer in a lone fight.
+- **Last Press costs 3 Flame.** For free it was worth about 8 points at Tier IV.
+- **Blood Runs Backward is a Press.** As a gambit it was rarely worth giving up the Strike for. As a Press it adds 3 to 8 points.
+- **Sleep is still the strong way to fight alone.** Putting one foe at a time out of the fight counts for more when it's the only foe. In a party it's in line with the other styles.
+
+The test leaves out distance, statuses on heroes and clearing them, the nodes shared with other trees, *Know Where It Hurts*, *Douse the Fire* and the capstone. `python3 tools/combat-sim/medicine_palm.py` prints the tables; add `alone` for the second.
 
 ## Miles and Lessons
 
@@ -975,7 +1013,7 @@ In December 2026 [Shivering Arrow](styles/shivering-arrow.md#judgment-and-the-dr
 - **The first version was far too weak**, worse than having no style at all. An archer who only draws makes no Flame and has nothing to put behind the arrow. That's why a Draw takes the place of your Press and gives 2 Flame.
 - **First things to change.** If it's too strong, make Hold 3 worth +6 damage and Hold 4 worth +10. If it's too weak, let only a hit of three times your Tier cost Hold, for everyone.
 
-The script leaves out bands, the capstone and *Road Warden*. Shooting from far away is worth more at a real table than it looks here, and so is *Pin*. It also lets every archer judge rightly.
+Some nodes have changed since, and [Shivering Arrow, tidied up](#shivering-arrow-tidied-up) has the newer numbers. The script leaves out bands, the capstone and *Road Warden*. Shooting from far away is worth more at a real table than it looks here, and so is *Pin*. It also lets every archer judge rightly.
 
 `python3 tools/combat-sim/builds.py archers` prints the first table. The second comes from changing `lure` in `ARROW`.
 
@@ -3666,6 +3704,46 @@ The same fighter alone, 10,000 fights a cell, against foes with 1.4 times the us
 - **Not played by the script:** pushes, hiding, areas, real height, *Leap the Field*, *Lead Them a Dance*, *Laughing All the Way* and the capstone.
 
 `python3 tools/combat-sim/flying_snow.py` explains how to run it. It lets anyone Declare, so don't compare it with the older style tables.
+
+## Shivering Arrow, tidied up
+
+In December 2026 fifteen nodes of [Shivering Arrow](styles/shivering-arrow.md) changed. Judging, drawing, the Hold and the capstone stayed as [the held arrow](#the-held-arrow) describes. The old tree had three problems: waiting for a long draw barely beat shooting every turn, one ordinary Draw beat *Quick Shot*, and several nodes were quiet passives that would fit any archer.
+
+**Method.** One archer of each branch, in two tests. In the party test they fight beside three fighters of other styles, 6,000 fights for each number. In the other they fight alone, 8,000 fights for each number. Chance moves a number by about 1 point. Each number is the better of two plans: letting go at once, or waiting for Hold 3. Fights won, before / after:
+
+| In a party | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| The Long Draw | 58 / 59% | 68 / 69% | 65 / 66% | 72 / 73% | 88 / 90% |
+| Right and Proper | 59 / 58% | 71 / 69% | 67 / 66% | 74 / 75% | 89 / 89% |
+| Road Warden | 53 / 56% | 69 / 73% | 67 / 70% | 69 / 72% | 92 / 93% |
+| *No style* | 51% | 61% | 56% | 56% | 78% |
+| *Sword Law* | 65% | 72% | 71% | 71% | 91% |
+| *The Art of Cutting* | 57% | 68% | 77% | 78% | 98% |
+
+| Alone | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| The Long Draw | 76 / 76% | 72 / 72% | 64 / 66% | 61 / 72% | 59 / 76% |
+| Right and Proper | 75 / 80% | 79 / 79% | 69 / 70% | 63 / 65% | 64 / 66% |
+| Road Warden | 64 / 73% | 72 / 78% | 57 / 65% | 54 / 60% | 64 / 76% |
+| *No style* | 54% | 53% | 43% | 41% | 36% |
+| *Sword Law* | 80% | 77% | 73% | 67% | 80% |
+| *The Art of Cutting* | 64% | 70% | 78% | 75% | 97% |
+
+The Long Draw alone, after the change, by when the archer lets go:
+
+| | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| At once | 76% | 72% | 63% | 61% | 65% |
+| At Hold 3, or the longest draw | 72% | 68% | 66% | 72% | 76% |
+
+- **Road Warden gains at every Tier in both tests**: 1 to 4 points in a party, and 6 to 12 alone.
+- **Waiting now pays when you're alone from Tier III**, by 11 points at Tiers IV and V. At Tiers I and II letting go at once still wins about 4 more fights in 100. In a party the two plans come out within 3 points of each other.
+- **Meditate First is counted for one foe in four.** The test takes it that you rarely had a scene to meditate on the foe beforehand. If your archer always does, Right and Proper is stronger than it looks here.
+- **Quick Shot at Hold 3 was far too strong.** It added 23 points at Tier I in a party, so it counts as Hold 1, or 2 with *Thorned Arrow*.
+- **The keystone of *Breaking Day* is worth about 5 points alone** at Tiers IV and V. *Here It Comes* made no difference the test could measure.
+- **First things to change.** If Road Warden is too strong, let *Thorned Arrow* add 2 damage instead of a point of Hold. If the long draw is too weak at high Tiers, give *Peregrine's Eye* your whole Tier for the fourth Hold.
+
+`python3 tools/combat-sim/arrow.py 1000 'draw:new&go=3;road:new' party` plays two of the builds, and the top of the script lists what it leaves out. The tables in [One of each style](#one-of-each-style) still use the old tree.
 
 ## Still to test
 

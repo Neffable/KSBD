@@ -634,32 +634,36 @@ SAID = {
 
     # ---- Shivering Arrow (Judge, Draw and each stage of Hold are in play.js, HOLD_EDGE)
     "your Bow Strikes reach Long, and you have Judge, Draw and Hold (below)": [P("reach", n=3, on="strike", tag="Bow")],
-    "Blinded and concealment don't curse your Bow attacks against a foe you've already seen this fight": [tag("eyeSeen")],
-    "An arrow close enough to brush the lashes: the target, at any range your bow reaches, is Blinded": [A(kind="gambit", st=["Blinded"])],
-    "Once a fight, your drawn Strike comes out of a fold a hand's breadth from its target: it ignores cover, and no one can use an interrupt against it":
-        [P("ignCover", n=1, on="strike", once="fight", **iff("drawn")), P("noInt", n=1, on="strike", once="fight", **iff("drawn"))],
-    # no foe turns an ally's will against them
-    "You can't be made to attack an ally, and you get +1 to clashes of will against anyone who tries": NOTE,
-    "Meditate on one person for a scene, and the GM tells you truly whether it's right and proper to slay them": STORY,
-    "If it is, you get +1 boon against them for the story": STORY,
+    "Once a fight, an arrow close enough to brush the lashes: a foe you've judged, at any range your bow reaches, is Blinded":
+        [A(kind="gambit", st=["Blinded"], **iff("tJudged"))],
+    "Once a fight, your drawn Strike comes out of a fold a hand's breadth from its target: no one can use an interrupt against it":
+        [P("noInt", n=1, on="strike", once="fight", **iff("drawn"))],
+    # whether they deserve it is the GM's to say: play mode takes the archer's word
+    "If the foe you've judged deserves to die, your drawn Strikes against it get +1 boon": [P("boon", n=1, on="strike", **iff("drawn", "tJudged"))],
+    "You can meditate on one person for a scene, and the GM tells you truly whether they do": STORY,
+    "Nobody can make you attack someone you haven't judged": NOTE,
+    "Once a fight, when a foe you've judged moves while you're at Hold 2 or more, let go at it: a Strike with your bow":
+        [dict(x="int", on="foeMove", who="self", once="fight", do=[dict(e="strike")], **iff("tJudged"))],
     # play mode knows who is Guilty; "anyone else who abuses" is the GM's to say
     "+Tier damage against Guilty foes, and against anyone else who abuses those under their power": [P("dmg", n="T", on="strike", **iff("tGuilty"))],
-    "You aim by the life in things: darkness, smoke and fog never curse your Bow attacks against a living or undead foe": [tag("lifeAim")],
+    "You aim by the life in things: darkness, smoke, fog, concealment and being Blinded never curse your Bow attacks": [tag("lifeAim")],
     "A Strike with a Named Arrow counts as Declared, and it can't miss, so it never costs you your Flame": [tag("arrowDeep")],
     "In a rest, purify one arrow speaking a name; it can't miss that creature": [trig("fightStart", "ask", ask="arrow")],
     "When a fight starts, loose an arrow high over one band with no foe in it": [trig("fightStart", "ask", ask="loose")],
     "The first foe to enter that band takes a Strike from you as if you'd wagered its Guard (no Flame spent), with Tyrant's Bane": NOTE,
     "If no one enters, it falls harmlessly when the fight ends": NOTE,
     "Bands past Extreme don't make them harder to hit with": NOTE,
-    "Your arrows bend around cover and concealment": [P("ignCover", n=1, tag="Bow"), tag("arrowBend")],
-    "A Press with the bow at Medium; on a hit move one band": [A(kind="press", reach=2, hitMove=1)],
+    "Your arrows bend around cover, even full cover": [P("ignCover", n=1, tag="Bow"), tag("arrowBend")],
+    "A Press with the bow at Medium, then move one band": [A(kind="press", reach=2, hitMove=1)],
+    "In Drawn Breath, your Strike this turn counts as Hold 1": NOTE,  # play.js, quickN()
+    "It can still spend an action to Sprint": NOTE,
     "For when the knight must act now": NOTE,
     "You wear the order's bells": NOTE,
     "At the start of a fight, no foe can begin Concealed within Medium of you or an ally": [trig("fightStart", "bell")],
-    "When a foe attacks an ally within Medium of you, your next Bow Strike against it this round gets +2 damage":
-        [P("edge", n=2, on="strike", once="round", **iff("tAtkAlly:2"))],
+    "When a foe attacks you or an ally within Medium of you, your next Bow Strike against it gets +2 damage, until the end of your next turn":
+        [P("edge", n=2, on="strike", once="round", **iff("tAtkUs:2"))],
     "Quick Shot's move ignores Withdraw and can end on high ground": NOTE,
-    "Once a fight, a Strike at a foe within Long that has attacked an ally this round": [strike(reach=3, **iff("tAtkAlly:9"))],
+    "Once a fight, a Strike at a foe within Long that has attacked you or an ally since your last turn": [strike(reach=3, **iff("tAtkUs:9"))],
     "You need no judgment and no waiting: it counts as Hold 3, and can't be clashed": [A(asDrawn=3, noClash=1)],
 
     # ---- Twenty Five Purities Path (the eye itself is play.js, "the eye that can't close")
@@ -799,26 +803,37 @@ SAID = {
     "Your Re-align and your Knit spell also clear one status":
         [frider("Re-align", on="give:hp", also="clear"), frider("Knit", on="give:hp", also="clear")],
     "Your gambits cost 1 less against a foe you hit with a Press this turn": [cost("gambits", less=1, min=1, **iff("tPressed"))],
-    "You and allies recover one Wound each week of travel": STORY,
-    # the oath, Mercy and the keystones are play.js's own ("palm" there)
+    "You and allies recover one Wound each week of travel, and allies you treat between fights regain 2 extra HP each": STORY,
+    # Healing Press, the oath, Mercy and the keystones are play.js's own ("palm" there)
+    "You can press your own points instead, and regain vigor equal to your Tier": NOTE,
+    "Like any Press, it gives you 2 Flame": NOTE,
+    "Set the Bone and Re-align can treat you too": [frider("Set the Bone", on="give:clear", set={"me": 1}), frider("Re-align", on="give:hp", set={"me": 1})],
+    "Re-align gives you half as much": NOTE,
+    "An ally at Close regains HP equal to your Tier x 3": [give("hp", "3T", "ally", 0)],
+    "Set the Bone clears every status, not just one": [frider("Set the Bone", on="give:clear", set={"all": 1})],
+    "When you use Healing Press, your other hand Presses a foe at Close with the same action": [tag("twoHands")],
+    "You gain the 2 Flame only once": NOTE,
+    "You and every ally within Short regain vigor equal to your Tier": [give("vig", "T", "team", 1)],
     "Only one Last Press works in a fight, however many doctors are in it": NOTE,
-    "Once a turn, when your Press hits, you can take no Flame from it and leave the target Immobile instead": [tag("lockKnee")],
+    "A Press that gives no Flame and leaves the target Immobile": [A(kind="press", dry=1, knee=1, st=["Immobile"])],
+    "A Press that gives no Flame": [A(kind="press", dry=1)],
     "Press and break an improvised weapon": [A(kind="press")],
     "The first time you do this to each foe in a fight, it's Dazed": [A(stFirst=["Dazed"])],
     "The first time you use Lock the Knee on each foe, you can leave it Dazed instead of Immobile": [tag("pointPain")],
     "Statuses you give with this style last at least until the end of your next turn": [tag("longAche")],
     "A foe with three different statuses you gave it with this style falls asleep: it's out of the fight, unhurt": [tag("threePoints")],
     "A Legend, or a foe of a higher Tier than you, is Stunned instead, once a fight": NOTE,
-    "Mobs don't fall asleep": NOTE,
+    "Mobs don't fall asleep until you know Still the Heart": NOTE,
     "Poisoned counts for Three Points if the poison is yours": [tag("draught")],
-    "When you put a foe to sleep, an ally at Close regains vigor equal to your Tier": [tag("catchFalling")],
+    "When you put a foe to sleep, you or an ally at Close regains vigor equal to your Tier": [tag("catchFalling")],
     "A bloodied foe of your Tier or lower drops into a deathlike sleep: it's out of the fight, and wakes unharmed":
         [A(kind="gambit", sleep=1, **iff("tBloodied"))],
     "A bloodied Legend, or a bloodied foe of a higher Tier, is Stunned instead, once a fight": NOTE,
-    "The target takes damage equal to your Tier + 2, ignoring Armor": [A(kind="gambit", dmg="T+2")],
-    "The target is Weakened for the rest of the fight": [A(kind="gambit", st=["Weakened"], stTurns=99)],
+    "The target takes damage equal to your Tier + 2, ignoring Armor": [A(dmg="T+2")],
+    "The target drops its weapon and can't use one for the rest of the fight: it's Disarmed, and no action gets the weapon back": [A(kind="gambit", cripple=1)],
+    "A foe that fights without a weapon is Weakened until the end of its next turn instead": NOTE,
     "The target also can't regain HP or vigor for the rest of the fight": [rider("Blood Runs Backward", noHeal=1)],
-    "The first Forbidden Point you use each fight costs no Flame": [tag("noGoing")],
+    "Once you've used a Forbidden Point in a fight, your Strikes deal 3 more damage until it ends": [P("edge", n=3, on="strike", **iff("forbade"))],
     "Cripple the Arm also leaves the target Immobile until it spends an action to stand on the leg": [rider("Cripple the Arm", st=["Immobile"], actSt=["Immobile"])],
     "Your Forbidden Points get +1 boon against a foe with a status you gave it with Quiet Hands": [tag("readBody")],
     "Once a fight against each foe: it takes damage equal to your Tier x 3, ignoring Armor, and is Stunned":

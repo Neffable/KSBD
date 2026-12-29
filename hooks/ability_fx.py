@@ -281,7 +281,8 @@ ATK_OK = {"weight", "leapIn", "fist", "blast", "flat", "halo6", "take", "kind", 
           "critSt", "uses", "guardMinus", "to", "x", "once", "noFlame", "guiltySt", "unconceal", "banish", "hatredAny", "hazx2",
           "strip", "full", "noLeave", "dmgFoes", "breakFeat", "dispel", "unbind",
           "set", "brk", "mobFull", "selfDmg", "bothDmg", "bothPush", "bothSt", "plus", "guard2", "pressDry", "curseVs", "untilAct", "stTurns", "crash", "crashFoe", "nearSt",
-          "mainSt", "chain", "landPress", "noReturn", "areaR",
+          "mainSt", "chain", "landPress", "noReturn", "areaR", "dry", "knee", "cripple",  # Medicine Palm's Presses, Cripple the Arm
+         
           # rush: move, Press and perhaps a Strike in one action
           "bands", "noOver", "slip", "then", "perFoe", "stOnce", "stFirst", "dropStep", "stPay", "actSt", "stMain", "critOnce", "shake", "last", "edgeMax",
           "res", "choice", "missHalf", "devilSt", "devilFull", "halfAll", "debt", "debt2", "allyBoon", "allIn", "dmgHits", "autoW", "eachGuard",
@@ -306,7 +307,7 @@ COND_OK = {"declared", "tMocked", "tMissedMe", "overhead", "bloodied", "tBloodie
            "unarmoured", "allyClose", "close", "far", "farDef", "pressHit", "lowFlame", "notActed", "tAllyClose", "tGuilty",
            "tSt", "first", "firstRound", "devil", "tHatesMe", "light", "round<=3", "tag", "area", "aHatred", "aPet",
            "aExposedByMe", "tExposedByMe", "aClose", "allyBloodied", "crowd", "noStrike", "form", "angel", "living", "near", "noStrikeNow",
-           "swung", "openTurn", "dropLast", "noRetreat",  # Sword Law
+           "swung", "forbade", "openTurn", "dropLast", "noRetreat",  # Sword Law
            "noLoan",  # Diamond Soul
            "poor",  # Crashing Wave
            "noAttackNow", "art", "tAlone", "tMarked", "tFresh", "tHeld", "drawn",
@@ -314,7 +315,7 @@ COND_OK = {"declared", "tMocked", "tMissedMe", "overhead", "bloodied", "tBloodie
            "sorcery", "bands", "dropped", "aTag", "pressedNow", "onFeature", "usedInt", "fallen", "tier", "lesson", "own", "did",
            "resonant", "has", "hasBad", "overext", "clasher", "lost", "noKit", "fact", "used", "usedNow", "isStrike", "notAttacked", "gnext", "hitMe",
            "word", "stepped", "armored", "tQuarry", "tPet", "petStrike", "tOwes", "@me", "atPost", "tTaught", "round", "always", "movedNow", "tStruck<2", "bleeding",
-           "mySt", "tWise", "tRead", "aFirst", "tAtkAlly", "voice", "walls", "fromHigh", "noAtkLast", "hurt", "knows", "mateClose", "staff", "iron", "blade", "vert", "spun", "aimed", "speed", "rode2", "mounted",
+           "mySt", "tWise", "tRead", "aFirst", "tAtkUs", "tJudged", "voice", "walls", "fromHigh", "noAtkLast", "hurt", "knows", "mateClose", "staff", "iron", "blade", "vert", "spun", "aimed", "speed", "rode2", "mounted",
            "hunt", "huntGuilty", "takeable", "adrift", "crash", "drift", "beast", "claws", "winded", "hitBlood", "hideLow", "hideUp", "tBitten", "savage", "focused", "breath", "tSundered",
            "shown", "burnt", "isPress", "moreFlame", "depth", "lit", "fuel", "noFuel", "threw", "clarity", "eye",
            "fresh", "mateAt", "tFlame", "clan", "foeNew", "packOn"}  # The Shadow Arts: a trick nobody here has seen, a foe your partner is on too
@@ -1265,11 +1266,8 @@ LINKS = [
     (r"The attacker is also Disarmed", irider("Turn All Edges", do=[dict(e="disarm")])),
     (r"Scatter the Field also hits foes at Short to you, for half damage", rider("Scatter the Field", areaR=1)),
     # Medicine Palm and Ki channels
-    (r"Set the Bone also gives the ally vigor equal to your Tier", frider("Set the Bone", add=[dict(x="give", what="vig", n="T", who="ally", r=0)])),
     (r"[Oo]nce a turn, an ally at Close you Press \(no roll\) regains vigor equal to your Tier \+ 1", P("healPress", n="T+1")),
     (r"an ally at Close you Press \(no roll\) regains vigor equal to your Tier \+ 1", P("healPress", n="T+1")),
-    (r"Healing Press can also reach a second ally at Close, who regains half as much", tag("healSecond")),
-    (r"use Healing Press on yourself", tag("healSelf")),
     (r"The ally also regains HP equal to your Tier", irider("Last Press", do=[dict(e="healTgt", n="T")])),
     (r"Close the Channel also ends one stance or ongoing technique on the target", rider("Close the Channel", dispel=1)),
     # Diamond Soul
@@ -1317,7 +1315,7 @@ CODED = {
     # Demon Flips the Cart
     "By the Belt", "Eat Like Three", "Shut the Damper", "Share the Table", "Let It Out", "Ox in the Arms", "Immovable Bulk",
     # Shivering Arrow
-    "Hold the Draw", "Through Stone", "Breath Held Long", "Whiskers Blown Off", "Blown Aside", "Over the Horizon", "Say It Aloud", "Judge Twice",
+    "Hold the Draw", "Through Stone", "Breath Held Long", "Whiskers Blown Off", "Blown Aside", "Over the Horizon", "Say It Aloud", "Judge Twice", "Peregrine's Eye", "Thorned Arrow",
     "It Can Hear the String", "Wild with Joy",
     # Leisure Kicks
     "Beneath My Feet", "Fine Silk", "The Sleeve Falls Back", "They All Saw That", "Wipe Your Hands", "Not Worthy After All", "Both Hands",
@@ -1570,10 +1568,10 @@ def _trig_effects(rest, ev, c, once):
 INT_ON = {"attacked", "hit", "missed", "defeat", "bloodied", "foeLeaves", "foeMove", "clash", "allyTurnEnd", "foeTurn", "pushed", "area", "signature", "crewHit", "focus"}
 INT_DO = {"def", "curse", "worse", "miss", "cancel", "redirect", "half", "zero", "cut", "move", "conceal", "flame",
           "pushSrc", "stSrc", "noIntSrc", "drainSrc", "strike", "press", "follow", "reroll", "reflect", "stay1", "heal",
-          "selfSt", "kettle", "moveTgt", "overbear", "after", "hurtSrc", "clashWin", "stop", "turn", "act", "takeHalf",
+          "selfSt", "kettle", "moveTgt", "overbear", "after", "hurtSrc", "clashWin", "stop", "halt", "turn", "act", "takeHalf",
           "shadePress", "hammer", "boonVs", "hold", "curseNext", "healTgt", "startFlame", "disarm", "skin", "debt",
           "vigor2", "hook", "lackey", "soldier", "clearSelf", "flameTgt", "haloWager", "vigor", "nextStrike", "noAtk", "reflectHalf", "clashFor", "absorb", "outMiss", "shout", "vertSrc", "vertHit", "mount", "speed", "seal", "drift", "focus", "brow"}
-INT_IF = {"sorcery", "cutSpell", "form", "lesson", "adrift", "aVert", "aClose", "aTierLE", "tLower", "aWithin", "aHatred", "aPet", "devil", "aBreached", "tDebt", "mounted", "seal", "focused", "seen"}
+INT_IF = {"sorcery", "cutSpell", "form", "lesson", "adrift", "aVert", "aClose", "aTierLE", "tLower", "aWithin", "aHatred", "aPet", "devil", "aBreached", "tDebt", "mounted", "seal", "focused", "seen", "tJudged"}
 
 # (pattern, what it says about the moment)
 INT_TRIG = [
@@ -1669,7 +1667,7 @@ INT_FX = [
     (r"follow it to Close", [dict(e="follow")], None),
     (r"[Hh]ook it at no Flame cost", [dict(e="hook")], None),
     (r"it stops one band short", [dict(e="stop")], None),
-    (r"shoot it: it's Immobile", [dict(e="stSrc", st=["Immobile"])], None),
+    (r"put an arrow at its feet: that move doesn't happen", [dict(e="halt")], None),
     (r"it must reroll and keep the lower", [dict(e="reroll")], None),
     (r"the attacker rolls twice and keeps the lower result", [dict(e="worse")], None),
     (r"a Strike against you rolls twice and keeps the worse", [dict(e="worse")], dict(on="attacked", k="strike")),

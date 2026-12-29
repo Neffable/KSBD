@@ -457,6 +457,7 @@ BUILDS = {
     # V adds Breath Held Long, Fifteen Miles (keystone: Hold 1 from the start), Over the Horizon, It Can
     #      Hear the String, Tyrant's Bane, Seeking Flight (keystone: +2 damage), Wild with Joy.
     'Shivering Arrow': lambda T: judging(T),
+    # This is still the tree from before its tidy-up in December 2026; arrow.py plays the new one.
     # The same nodes, let go as soon as there's Flame for it, and never before the last stage.
     'Shivering Arrow, hasty': lambda T: judging(T, wait=1),
     'Shivering Arrow, patient': lambda T: judging(T, wait=9),
@@ -1742,9 +1743,10 @@ def take(t, d, src=None):
             d //= 2
         elif not any('last' in q.used for q in getattr(t, 'team', ())):  # Last Press: one a fight, whoever has it
             for q in getattr(t, 'team', ()):
-                if q is not t and q.alive() and q.m.get('last_press'):
+                if q is not t and q.alive() and q.m.get('last_press') and q.F >= q.m.get('last_cost', 0):
                     q.used.add('last')
-                    d = t.HP + v - 1 - q.T
+                    q.F -= q.m.get('last_cost', 0)
+                    d = t.HP + v - 1 - (0 if q.m.get('last_bare') else q.T)
                     break
     if v:
         soak = min(v, d); t.vig = v - soak; d -= soak
