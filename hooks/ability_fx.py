@@ -275,7 +275,7 @@ TRIG_WHAT = {"heap", "contempt", "flame", "halo", "haloTo", "vig", "hp", "drain"
 GIVE = {"nextBoon", "vig", "def", "flame", "hp", "act", "clear", "rescue", "halo", "clearSt", "press", "strike", "swap", "conceal", "half", "armor", "zero", "fetch", "skin"}
 SELF = {"act", "clear", "steady", "ward", "onestone", "flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt", "gate", "sheathe", "stepCut", "bloom", "bowl",
         "plant", "beg", "calm", "contempt", "drift", "undying", "cursed", "vanish", "sink", "feed", "mount", "remount", "hide", "burn", "nextHit", "nextDmg", "strikeBoon", "wound"}
-ATK_OK = {"weight", "leapIn", "fist", "flat", "halo6", "take", "kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boons", "hit", "pierce", "ignGuard", "ignScale", "ignCover",
+ATK_OK = {"weight", "leapIn", "fist", "blast", "flat", "halo6", "take", "kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boons", "hit", "pierce", "ignGuard", "ignScale", "ignCover",
           "reach", "push", "mult", "wagerMult", "adv", "noClash", "auto", "steal", "st", "edgeFrom", "declared", "guardDrop", "turnDmg",
           "after", "area", "half", "mainFull", "sunder", "hatred", "drain", "gain", "noInt", "move", "slay",
           "critSt", "uses", "guardMinus", "to", "x", "once", "noFlame", "guiltySt", "unconceal", "banish", "hatredAny", "hazx2",
@@ -291,7 +291,7 @@ ATK_OK = {"weight", "leapIn", "fist", "flat", "halo6", "take", "kind", "tp", "n"
           "hitFlame", "dry2", "openMine", "disarm", "allyVig", "dmgWill", "goBack", "sunderAll",
           # styles
           "asTier1", "asDrawn", "hitMove", "proneDmg", "knives", "crashHaz", "unleash", "like", "drink", "sip", "deep", "lit", "pullIn",
-          "sleep", "eachFoe", "stopHeart", "noHeal", "vert", "vertClear", "ram",
+          "sleep", "eachFoe", "stopHeart", "noHeal", "vert", "vertClear", "turnRound", "pressSlot", "ram",
           "sprintIn", "farBoon",  # Lunge
           "chargeIn", "bleed",  # Bloody Charge
           "anyDir",  # Drive the Prey
@@ -315,9 +315,9 @@ COND_OK = {"declared", "tMocked", "tMissedMe", "overhead", "bloodied", "tBloodie
            "sorcery", "bands", "dropped", "aTag", "pressedNow", "onFeature", "usedInt", "fallen", "tier", "lesson", "own", "did",
            "resonant", "has", "hasBad", "overext", "clasher", "lost", "noKit", "fact", "used", "usedNow", "isStrike", "notAttacked", "gnext", "hitMe",
            "word", "stepped", "armored", "tQuarry", "tPet", "petStrike", "tOwes", "@me", "atPost", "tTaught", "round", "always", "movedNow", "tStruck<2", "bleeding",
-           "mySt", "tWise", "tRead", "aFirst", "tAtkAlly", "voice", "walls", "fromHigh", "noAtkLast", "hurt", "knows", "mateClose", "staff", "iron", "blade", "vert", "spun", "aimed", "speed", "rode2", "mounted",
-           "hunt", "huntFar", "huntGuilty", "takeable", "adrift", "crash", "drift", "beast", "claws", "winded", "hitBlood", "hideLow", "hideUp", "tBitten", "savage", "focused", "breath", "tSundered",
-           "shown", "burnt", "isPress", "moreFlame", "depth", "lit", "fuel", "noFuel", "threw", "clarity", "eye", "stoodLast", "unmarked",
+           "mySt", "tWise", "tRead", "aFirst", "tAtkUs", "tJudged", "voice", "walls", "fromHigh", "noAtkLast", "hurt", "knows", "mateClose", "staff", "iron", "blade", "vert", "spun", "speed", "rode2", "mounted",
+           "hunt", "huntGuilty", "takeable", "adrift", "crash", "drift", "beast", "claws", "winded", "hitBlood", "hideLow", "hideUp", "tBitten", "savage", "focused", "breath", "tSundered",
+           "shown", "tUnder", "burnt", "isPress", "moreFlame", "depth", "lit", "fuel", "noFuel", "threw", "clarity", "eye", "stoodLast", "unmarked",
            "fresh", "mateAt", "tFlame", "clan", "foeNew", "packOn"}  # The Shadow Arts: a trick nobody here has seen, a foe your partner is on too
 
 
@@ -1147,12 +1147,12 @@ LINKS = [
     (r"The foe Knees and Jabs pushes also takes 2 damage", P("trig", on="missed", what="hurtSrc", n=2, **iff("close"))),
     (r"Made for Monsters adds your Tier in damage instead of 2", P("dmg", n="T-2", on="strike", **iff("bigger", "form:Aligned Meridians"))),
     # Krayu Mat and Aguray Mat
-    (r"Resplendent Soul also counts against the dead and anything raised or bound by the Art", tag("divineDead")),
+    (r"Resplendent Soul also counts against the dead and anything raised or bound by the Art, and against anything bigger than you or of a higher Tier", tag("divineDead")),
     (r"Strikes that Resplendent Soul makes divine also deal \+Tier damage", tag("divineDeep")),
     (r"Primal Movement's bonus also counts against every Legend, whatever its size or Tier", P("edge", n=1, on="strike", **iff("legend", "!higher"))),
     (r"If both rolls of Twin Soul Form would hit, add your Tier to the damage", rider("Twin Soul Form", bothDmg="T")),
-    (r"Foes inside the flower when it opens are Blinded", frider("The Holy Plum Blossom", add=[dict(x="foes", r=1, st=["Blinded"])])),
-    (r"Six Wings also knocks every foe it hits Prone", rider("Six Wings", st=["Prone"])),
+    (r"When the flower closes at the start of your next turn, every foe within Short burns again for your Tier, ignoring Armor", tag("bloomShuts")),
+    (r"Six Wings also pushes every foe it hits one band for each stage showing", rider("Six Wings", push="shown")),
     (r"Pyre reaches foes at Medium", frider("Pyre", on="foes", set={"r": 2})),
     (r"After Stiff Sadness triggers, your next Strike this fight counts as Declared, and a miss loses only 1 Flame", tag("griefFire")),
     # Twenty Five Purities / Pattram and others
@@ -1300,8 +1300,8 @@ LINKS = [
 CODED = {
     "Clean Line",
     "No Form at All",
-    "Two Steps", "Second Petal", "Shell of Ages", "Divide the Many",
-    "Dedicated to Foolishness", "All or Nothing", "Bear Hug", "Ringside Crowd", "Stiff Sadness", "Still Mind", "Antidote Habit",
+    "Two Steps", "Shell of Ages", "Divide the Many",
+    "Dedicated to Foolishness", "All or Nothing", "Bear Hug", "Ringside Crowd", "Still Mind", "Antidote Habit",
     "Deep Well", "Read the Line", "Swarm", "Resplendent Soul", "The Circle", "First Cut", "Pankration Hold", "Lizard Skin", "Only Shadows", "Borrowed Face",
     "Make an Example", "Get Him!", "Rally", "Draw and Cut",
     # Pankrash Circle Fighting
@@ -1315,7 +1315,7 @@ CODED = {
     # Demon Flips the Cart
     "By the Belt", "Eat Like Three", "Shut the Damper", "Share the Table", "Let It Out", "Ox in the Arms", "Immovable Bulk",
     # Shivering Arrow
-    "Hold the Draw", "Through Stone", "Breath Held Long", "Whiskers Blown Off", "Blown Aside", "Over the Horizon", "Say It Aloud", "Judge Twice",
+    "Hold the Draw", "Through Stone", "Breath Held Long", "Whiskers Blown Off", "Blown Aside", "Over the Horizon", "Say It Aloud", "Judge Twice", "Peregrine's Eye", "Thorned Arrow",
     "It Can Hear the String", "Wild with Joy",
     # Leisure Kicks
     "Beneath My Feet", "Fine Silk", "The Sleeve Falls Back", "They All Saw That", "Wipe Your Hands", "Not Worthy After All", "Both Hands",
@@ -1568,10 +1568,10 @@ def _trig_effects(rest, ev, c, once):
 INT_ON = {"attacked", "hit", "missed", "defeat", "bloodied", "foeLeaves", "foeMove", "clash", "allyTurnEnd", "foeTurn", "pushed", "area", "signature", "crewHit", "focus"}
 INT_DO = {"def", "curse", "worse", "miss", "cancel", "redirect", "half", "zero", "cut", "move", "conceal", "flame",
           "pushSrc", "stSrc", "noIntSrc", "drainSrc", "strike", "press", "follow", "reroll", "reflect", "stay1", "heal",
-          "selfSt", "eyeClear", "kettle", "moveTgt", "overbear", "after", "hurtSrc", "clashWin", "stop", "turn", "act", "takeHalf",
+          "selfSt", "eyeClear", "kettle", "moveTgt", "overbear", "after", "hurtSrc", "clashWin", "stop", "halt", "turn", "act", "takeHalf",
           "shadePress", "hammer", "boonVs", "hold", "curseNext", "healTgt", "startFlame", "disarm", "skin", "debt",
           "vigor2", "hook", "lackey", "soldier", "clearSelf", "flameTgt", "haloWager", "vigor", "nextStrike", "noAtk", "reflectHalf", "clashFor", "absorb", "outMiss", "shout", "vertSrc", "vertHit", "mount", "speed", "seal", "drift", "focus", "brow"}
-INT_IF = {"sorcery", "cutSpell", "form", "lesson", "adrift", "aVert", "aClose", "aTierLE", "tLower", "aWithin", "aHatred", "aPet", "devil", "aBreached", "tDebt", "mounted", "seal", "focused", "seen"}
+INT_IF = {"sorcery", "cutSpell", "form", "lesson", "adrift", "aVert", "aClose", "aTierLE", "tLower", "aWithin", "aHatred", "aPet", "devil", "aBreached", "tDebt", "mounted", "seal", "focused", "seen", "tJudged"}
 
 # (pattern, what it says about the moment)
 INT_TRIG = [
@@ -1609,7 +1609,6 @@ INT_TRIG = [
     (r"[Ww]hen an ally at Close would be defeated", dict(on="defeat", who="ally", r=0)),
     (r"[Ww]hen you'd be bloodied", dict(on="bloodied")),
     (r"[Ww]hen a foe Withdraws from Close", dict(on="foeLeaves", **{"if": ["aClose"]})),
-    (r"[Ww]hen your Quarry Withdraws or moves away from you", dict(on="foeLeaves", prey=1)),
     (r"[Ww]hen a foe moves", dict(on="foeMove")),
     (r"[Ww]hen a foe within Short moves", dict(on="foeMove", **{"if": ["aWithin:1"]})),
     (r"[Ww]hen a foe moves toward you", dict(on="foeMove", tag="toward")),
@@ -1668,7 +1667,7 @@ INT_FX = [
     (r"follow it to Close", [dict(e="follow")], None),
     (r"[Hh]ook it at no Flame cost", [dict(e="hook")], None),
     (r"it stops one band short", [dict(e="stop")], None),
-    (r"shoot it: it's Immobile", [dict(e="stSrc", st=["Immobile"])], None),
+    (r"put an arrow at its feet: that move doesn't happen", [dict(e="halt")], None),
     (r"it must reroll and keep the lower", [dict(e="reroll")], None),
     (r"the attacker rolls twice and keeps the lower result", [dict(e="worse")], None),
     (r"a Strike against you rolls twice and keeps the worse", [dict(e="worse")], dict(on="attacked", k="strike")),
@@ -1871,6 +1870,10 @@ def read_ability(name, typ, slot, cost, text, upgrades=None, tree=None, verb=Non
         spec["miles"] = int(m.group(1))  # Pilgrim Fist: what it costs besides the action
     if r.atk:
         spec["atk"] = r.atk
+        if r.atk.get("eachFoe"):
+            spec.pop("once", None)  # once on each foe, not once in all
+        if r.atk.get("pressSlot"):
+            spec["slot"] = "Press"  # a gambit that takes the Press (Which Way Is Down)
     if r.fx:
         spec["fx"] = r.fx
     if typ == "Passive" and any(x["x"] in ("self", "foe") for x in r.fx):

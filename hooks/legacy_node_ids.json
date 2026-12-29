@@ -118,7 +118,9 @@
   "Many Lives Remembered": "Burst the Seams",
   "Stone, Fire and Darkness": "Carried Out of It",
   "Wall Against Black Flame": "From Both Sides",
-  "Unbreakable Order": "Six Wings"
+  "Unbreakable Order": "Six Wings",
+  "Doom Is Near": "Law in the Bones",
+  "Blinding Bloom": "The Flower Closes"
  },
  "Fierce Horse Soul": {
   "0-0": "Unlimited Chariot",
@@ -143,6 +145,10 @@
   "2-1": "Ruined Body",
   "2-2": "Last Strength",
   "2-3": "Three Monks"
+ },
+ "Vertigo Bullet": {
+  "Long Barrel": "Round the Corner",
+  "One Draw, One Shot": "Still in the Air"
  },
  "Leisure Kicks": {
   "0-0": "Flicker Kick",
@@ -243,7 +249,8 @@
   "Volley": "Breaking Day",
   "Locust Rain": "The Bell Rings Twice",
   "Two Arrows": "Guard the Pilgrim",
-  "Light Quiver": "Peregrine Bell"
+  "Light Quiver": "Peregrine Bell",
+  "Peregrine's Oath": "Meditate First"
  },
  "Twenty Five Purities Path": {
   "0-0": "Skin Turns Blades",
@@ -444,5 +451,8 @@
   "2-1": "Wither",
   "2-2": "Reshaped",
   "2-3": "Unmake the Body"
+ },
+ "Howl of the Cursed": {
+  "Flesh Knits": "Nothing Holding It Back"
  }
 }
