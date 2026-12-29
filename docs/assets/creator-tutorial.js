@@ -117,7 +117,7 @@
       }, pick: function () { setDiscipline(guide().discipline); } },
 
     { tab: "discipline", show: ["Abilities"], name: "Abilities", text: function () {
-        return "<b>Choose " + plural(C.freeAbilities(), "ability", "abilities") + ".</b> Tap a name to take it. Under each are two talents, small extras that cost " + C.talentCost + " XP apiece. You can leave them for later. The tag says when you use it: a <b>Strike</b> or <b>Action</b> on your turn, an <b>Interrupt</b> on someone else's, and a <b>Passive</b> is always on.";
+        return "<b>Choose " + plural(C.freeAbilities(), "ability", "abilities") + ".</b> " + (C.look() === "flags" ? "Tap one to read it, then tap <b>Learn it</b>" : "Tap a name to take it") + ". Under each are two talents, small extras that cost " + C.talentCost + " XP apiece. You can leave them for later. The tag says when you use it: a <b>Strike</b> or <b>Action</b> on your turn, an <b>Interrupt</b> on someone else's, and a <b>Passive</b> is always on.";
       }, need: function () { var n = C.freeAbilities() - C.abilities().length; return n > 0 ? "Pick " + n + (C.abilities().length ? " more" : "") : ""; },
       pick: function () {
         guide().abilities.concat(C.shuffle(C.disc().abilities.map(function (a) { return a.name; }))).forEach(function (n) {

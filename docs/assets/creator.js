@@ -102,6 +102,8 @@
   // The guided lesson (creator-tutorial.js) plugs in here. While it's on, S is a
   // practice sheet: it isn't saved, and the character in this browser is left alone.
   var LESSON = { on: false, after: null };
+  // how the app's builder looks (creator-look.js); empty on the rules page, which keeps the plain page
+  var LOOK = {};
   function save() { if (ARENA) { arenaSave(); return; } if (LESSON.on) return; if (S.name) playId(); try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) { /* private mode */ } saveToPlay(); }
 
   // ------------------------------------------------------------ play mode roster
@@ -1695,6 +1697,24 @@
       '<p class="kc-hint">The portrait stays in this browser and in downloaded build files. It isn\'t uploaded anywhere and isn\'t included in share links.</p></div></div>';
   }
 
+  function abilityRules() {
+    var fa = freeAbilities();
+    return fa + " abilities are free at Tier " + ROMAN[S.tier] + "; after that each costs 3 XP. An ability's two talents are extras: buy either, both or neither, for " + TALENT_COST + " XP each." + (takenAbilities().some(function (a) { return S.abilities[a.name].gift; }) ? " The talents this character had before they had a price stay free." : "") + " Greyed-out options can't be bought: tap one to see why." + lockedHint() + (S.tier >= 4 ? " One ability gets its mastery free, from Tier IV. At Tier V you can buy the mastery of any ability with both talents, for " + MASTERY_COST + " XP." : "");
+  }
+  // an ability's two talents and, from Tier IV, its mastery
+  function abilityExtras(a) {
+    var mine = S.abilities[a.name], h = "";
+    a.talents.forEach(function (t, i) {
+      var on = mine && mine.talents.indexOf(i) >= 0, tw = mine ? talentWhy(a.name, i) : "", free = mine && mine.gift && !mine.talents.length;
+      h += '<button type="button" class="kc-talent' + (on ? " on" : "") + dim(tw, on) + '"' + attrs("talent", i, ' data-a="' + esc(a.name) + '"') + (mine ? ' aria-pressed="' + on + '"' + blocked(tw) : " disabled") + '><span class="kc-tl">' + (i ? "B" : "A") + "</span><span>" + (on ? lockMark(tw) : "") + esc(t) + "</span>" +
+        (on ? "" : '<span class="kc-cost">' + (free ? "free" : TALENT_COST + " XP") + "</span>") + "</button>";
+    });
+    if (mine && S.tier >= 4) {
+      h += '<div class="kc-abil-x">' + chip(hasMastery(a.name), "mastery", a.name, "Mastery · " + (masteryFree(a.name) ? "free" : MASTERY_COST + " XP"), a.mastery, masteryWhy(a.name)) + "</div>";
+      h += '<p class="' + (hasMastery(a.name) ? "kc-up" : "kc-hint") + '">Mastery: ' + esc(a.mastery) + "</p>" + (hasMastery(a.name) ? masterySelect(a) : "");
+    }
+    return h;
+  }
   function panelDiscipline() {
     var h = "", d = disc(S);
     var cards = '<div class="kc-cards kc-cards4">';
@@ -1719,22 +1739,14 @@
     det += feat("Halo " + haloAt(d) + "+" + (d.halo.slot ? " · " + d.halo.slot : ""), d.halo.name, d.halo.text, S.tier >= 3 && d.halo.upgrade ? "Rung 3: " + d.halo.upgrade : "") +
       feat("Signature" + (d.signature.slot ? " · " + d.signature.slot : ""), d.signature.name, d.signature.text) + "</div>";
     h += section("Discipline", esc(d.name), cards + det);
+    if (LOOK.discipline) return LOOK.discipline(h);
     var fa = freeAbilities(), ta = takenAbilities().length;
-    var ab = '<p class="kc-hint">' + fa + " abilities are free at Tier " + ROMAN[S.tier] + "; after that each costs 3 XP. An ability's two talents are extras: buy either, both or neither, for " + TALENT_COST + " XP each." + (takenAbilities().some(function (a) { return S.abilities[a.name].gift; }) ? " The talents this character had before they had a price stay free." : "") + " Greyed-out options can't be bought: tap one to see why." + lockedHint() + (S.tier >= 4 ? " One ability gets its mastery free, from Tier IV. At Tier V you can buy the mastery of any ability with both talents, for " + MASTERY_COST + " XP." : "") + '</p><div class="kc-abils">';
+    var ab = '<p class="kc-hint">' + abilityRules() + '</p><div class="kc-abils">';
     d.abilities.forEach(function (a) {
       var mine = S.abilities[a.name], why = abilityBlock(a), paid = !mine && takenAbilities().length >= freeAbilities();
       ab += '<div class="kc-abil' + (mine ? " on" : "") + dim(why, mine) + '"><button type="button" class="kc-abil-h"' + attrs("ability", a.name) + ' aria-pressed="' + !!mine + '"' + blocked(why) +
         '><span class="kc-tick"></span><b>' + (mine ? lockMark(why) : "") + esc(a.name) + "</b>" + (paid && !why ? '<span class="kc-cost">3 XP</span>' : "") + typeBadge(a.type + (a.cost ? " " + a.cost + " Flame" : "")) + slotBadge(a) + (a.rung > 1 ? '<span class="kc-type">Rung ' + a.rung + "</span>" : "") + "</button>";
-      ab += '<p class="kc-abil-t">' + esc(a.text) + '</p><div class="kc-talents">';
-      a.talents.forEach(function (t, i) {
-        var on = mine && mine.talents.indexOf(i) >= 0, tw = mine ? talentWhy(a.name, i) : "", free = mine && mine.gift && !mine.talents.length;
-        ab += '<button type="button" class="kc-talent' + (on ? " on" : "") + dim(tw, on) + '"' + attrs("talent", i, ' data-a="' + esc(a.name) + '"') + (mine ? ' aria-pressed="' + on + '"' + blocked(tw) : " disabled") + '><span class="kc-tl">' + (i ? "B" : "A") + "</span><span>" + (on ? lockMark(tw) : "") + esc(t) + "</span>" +
-          (on ? "" : '<span class="kc-cost">' + (free ? "free" : TALENT_COST + " XP") + "</span>") + "</button>";
-      });
-      if (mine) {
-        if (S.tier >= 4) ab += '<div class="kc-abil-x">' + chip(hasMastery(a.name), "mastery", a.name, "Mastery · " + (masteryFree(a.name) ? "free" : MASTERY_COST + " XP"), a.mastery, masteryWhy(a.name)) + "</div>";
-        if (S.tier >= 4) ab += '<p class="' + (hasMastery(a.name) ? "kc-up" : "kc-hint") + '">Mastery: ' + esc(a.mastery) + "</p>" + (hasMastery(a.name) ? masterySelect(a) : "");
-      }
+      ab += '<p class="kc-abil-t">' + esc(a.text) + '</p><div class="kc-talents">' + abilityExtras(a);
       ab += "</div></div>";
     });
     h += section("Abilities", '<span class="kc-pill' + (ta >= fa ? " ok" : "") + '">' + ta + " taken · " + fa + " free</span>", ab + "</div>");
@@ -2710,13 +2722,19 @@
     root.innerHTML = '<div class="kc-ui"><div class="kc-bars"></div><nav class="kc-steps" aria-label="Steps"></nav><div class="kc-body"><div class="kc-main"><div class="kc-panel"></div><div class="kc-nav"></div></div>' +
       '<aside class="kc-aside" aria-live="polite"></aside></div></div><div class="ksbd-sheet kc-sheet"></div>';
     stepper = root.querySelector(".kc-steps"); aside = root.querySelector(".kc-aside"); panel = root.querySelector(".kc-panel"); sheet = root.querySelector(".kc-sheet");
+    if (APP && window.KSBDLook) LOOK = window.KSBDLook({
+      get S() { return S; }, D: D, root: root, arena: !!ARENA, lesson: LESSON, roman: ROMAN, tiers: TIER_NAMES, render: function () { render(); },
+      esc: esc, attrs: attrs, blocked: blocked, dim: dim, lockMark: lockMark, typeBadge: typeBadge, slotBadge: slotBadge,
+      path: function () { return path(S); }, disc: function () { return disc(S); }, discsFor: discsFor, pathBlock: pathBlock, lockedWhy: lockedWhy, haloAt: haloAt,
+      free: freeAbilities, taken: takenAbilities, abilityBlock: abilityBlock, abilityRules: abilityRules, abilityExtras: abilityExtras, xpLeft: xpLeft, arenaSpend: function () { arenaSpend(); render(); }
+    });
   }
 
   function renderSteps() {
     var cur = stepIndex();
     stepper.innerHTML = STEPS.map(function (s, i) {
       var done = s.id !== "sheet" && stepDone(s.id);
-      return '<button type="button" class="kc-step' + (i === cur ? " on" : "") + (done ? " done" : "") + '"' + attrs("tab", s.id) + (i === cur ? ' aria-current="step"' : "") +
+      return '<button type="button" class="kc-step' + (i === cur ? " on" : "") + (done ? " done" : "") + '"' + attrs("tab", s.id) + (i === cur ? ' aria-current="step"' : "") + ' title="' + esc(s.label) + '"' +
         '><span class="kc-step-n">' + (done ? "✓" : i + 1) + '</span><span class="kc-step-l">' + esc(s.label) + "</span></button>";
     }).join("");
   }
@@ -2735,7 +2753,7 @@
     if (!S.adv) h += '<button type="button" class="kc-btn kc-small"' + attrs("advstart") + ' title="Add XP and buy upgrades for this character, keeping what it already has">Level up this character</button>';
     if (!ARENA) h += '<div class="kc-gm">' + toggle(S.override, "override", null, "GM override") + '<span class="kc-hint">' + (S.override ? "Rules limits are off: XP, free picks and caps." : "Lets the GM break XP and pick limits.") + "</span></div>";
     h += todoList();
-    aside.innerHTML = h;
+    aside.innerHTML = LOOK.aside ? LOOK.aside(h) : h;
   }
 
   function todoList() {
@@ -2769,8 +2787,8 @@
     fitMaps(spot);
   }
 
-  function render() { normalize(); save(); renderSteps(); renderAside(); renderPanel(); renderNav(); if (LESSON.after) LESSON.after(true); }
-  function soft() { save(); renderSteps(); renderAside(); sheet.innerHTML = sheetHTML(); if (LESSON.after) LESSON.after(false); }
+  function render() { normalize(); save(); renderSteps(); renderAside(); renderPanel(); renderNav(); if (LOOK.after) LOOK.after(); if (LESSON.after) LESSON.after(true); }
+  function soft() { save(); renderSteps(); renderAside(); sheet.innerHTML = sheetHTML(); if (LOOK.after) LOOK.after(); if (LESSON.after) LESSON.after(false); }
   function sheetOnly() { save(); sheet.innerHTML = sheetHTML(); }
 
   // ------------------------------------------------------------ events
@@ -2830,7 +2848,7 @@
       case "fated": S.fated = !S.fated; break;
       case "override": S.override = !S.override; break;
       case "path": if (S.path !== v) { S.path = v; S.discipline = discsFor(v)[0].name; S.abilities = {}; S.lost = []; S.formGift = ""; S.mastery = ""; S.masteries = []; } break;
-      case "discipline": if (S.discipline !== v) { S.discipline = v; S.abilities = {}; S.lost = []; S.formGift = ""; S.mastery = ""; S.masteries = []; } break;
+      case "discipline": if (S.discipline !== v) { S.discipline = v; S.path = disc(S).path; S.abilities = {}; S.lost = []; S.formGift = ""; S.mastery = ""; S.masteries = []; } break;
       case "ability": if (S.abilities[v]) dropAbility(v); else S.abilities[v] = newAbility(); break;
       case "talent": {
         var ab = S.abilities[el.getAttribute("data-a")], at = ab ? ab.talents.indexOf(+v) : -1;
@@ -2923,7 +2941,7 @@
       case "reset":
         if (el.getAttribute("data-confirm") === "1") { S = blank(); S.born = Date.now(); viewTree = null; break; }
         el.setAttribute("data-confirm", "1"); el.textContent = "Click again to clear everything"; return;
-      default: return;
+      default: if (!LOOK.act || !LOOK.act(a, v, el)) return;
     }
     var y = window.scrollY;
     render();
@@ -3158,7 +3176,7 @@
     groupDots: groupDots, groupMax: ATTR_GROUP_DOTS, actionsUsed: actionFreeUsed, actionsFree: function () { return actionCap().total; }, actionTop: ACTION_FREE_TOP,
     specCount: specCount, specMax: specialtyMax, meritPoints: meritPoints, meritFree: meritFree,
     tree: tree, treeBlock: treeBlock, nodeGate: nodeGate, owned: owned, has: has, xpLeft: xpLeft, forms: formOptions, formFits: formFits, formName: function (f) { return formInfo(f).name; }, armourLimit: function (f) { return limitText(armourLimit(f)); },
-    extraAbilities: function () { return Math.max(0, takenAbilities().length - freeAbilities()); }, actionsBought: actionBought, specsBought: specBought,
+    look: function () { return LOOK.now ? LOOK.now() : ""; }, extraAbilities: function () { return Math.max(0, takenAbilities().length - freeAbilities()); }, actionsBought: actionBought, specsBought: specBought,
     canPay: function (t, id) { return !xpBlock(nodeCost(t, id, freeRootTree()), ""); },
     artColours: artColours, homeColour: homeColour, knows: knows, wordGate: wordGate,
     artifact: artifactRating, relicMaterial: relicMaterial, relicPowers: relicPowers, relicOwned: ownedRelicPowers, relicGate: relicGate,

@@ -22,7 +22,7 @@ const UI = { menu: 'hamburger-menu', back: 'kg-back', play: 'crossed-swords', re
 // a crest for each hero and Discipline
 const HERO = { cutter: 'katana', monk: 'sake-bottle', boss: 'crown', angel: 'angel-wings', white: 'magic-palm', hunter: 'thrown-daggers' };
 const DISC = { 'Belligerent Knight': 'crossed-swords', 'Wall of Throne': 'angel-wings', Juggernaut: 'mailed-fist', 'The Boss': 'crown', Cutter: 'katana', 'Shadeside Knife': 'cloak-dagger', Duellist: 'sword-clash', 'The Hunter': 'hunter-eyes',
-  'Halo-Bearer': 'sun', 'Atru Mystic': 'yin-yang', 'Iron Monk': 'mailed-fist', 'The Master': 'meditation', 'White Hand': 'magic-palm', 'Red Hand': 'evil-hand', 'Word-Smith': 'scroll-quill', 'The Refined': 'gems' };
+  'Halo-Bearer': 'sun', 'Atru Mystic': 'yin-yang', 'Iron Monk': 'broken-bottle', 'The Master': 'meditation', 'White Hand': 'magic-palm', 'Red Hand': 'evil-hand', 'Word-Smith': 'scroll-quill', 'The Refined': 'gems' };
 // foes: the first pattern found at the start of a word in the name, then their role
 const FOE = [
   ['king\\b|satrap|emperor|solomon', 'crown'], ['axe gang', 'battle-axe'], ['canallan|flinderfish', 'fish-monster'], ['butchers?|flayer', 'meat-cleaver'], ['bound shades|puppeted|hollowed', 'shadow-grasp'], ['gutternight|gutlicker', 'poison-bottle'],

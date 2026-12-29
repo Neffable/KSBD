@@ -203,6 +203,7 @@
 .kc-abil-t { margin: 0 0.65rem 0.4rem 2.1rem; font-size: 0.68rem; line-height: 1.4; }
 .kc-talents { display: flex; flex-direction: column; gap: 0.25rem; padding: 0.45rem 0.65rem 0.55rem; border-top: 1px solid var(--kc-line); margin-top: auto; }
 .kc-talent { display: flex; gap: 0.45rem; align-items: baseline; text-align: left; padding: 0.3rem 0.45rem; border-radius: 4px; border: 1px solid transparent; background: var(--kc-surface); font-size: 0.66rem; line-height: 1.35; }
+#ksbd-creator .kc-talent { font-size: 0.66rem; } /* the button rule at the top would make it larger than its ability */
 .kc-talent:disabled { opacity: 0.55; cursor: default; background: transparent; }
 .kc-talent.on { border-color: var(--kc-accent); background: var(--kc-accent-bg); }
 .kc-tl { flex: none; font-weight: 700; font-size: 0.56rem; width: 1rem; height: 1rem; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--kc-line-2); }
