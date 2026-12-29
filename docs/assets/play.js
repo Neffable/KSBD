@@ -56,11 +56,14 @@
   // open sky goes up to Long; under a roof there's only Short
   function ceiling() { var m = G.enc.map; return m.ceil || (m.bg === "wall" ? 1 : 3); }
   function altName(u) { return bandName(alt(u)) + " up"; }
+  // a foe that flies and shoots stays on the ground until the rules have an answer to it
+  // (foes.md, Flying): from the air it never has to come within a sword's reach
+  function grounded(u) { return u.side === "foe" && flies(u) && shoots(u); }
   // what the next band up or down would cost u: { why } if it can't, else { how, cost }
   function liftInfo(u, up) {
     var t = G.turn;
     if (!t || t.u !== u) return { why: "not your turn" };
-    var stop = first(up < 0 && !alt(u) ? "on the ground already" : "", up > 0 && t.attacked ? "not after you've attacked this turn" : "", up > 0 && alt(u) >= ceiling() ? (ceiling() < 2 ? "the roof is in the way" : "as high as you can go") : "",
+    var stop = first(up < 0 && !alt(u) ? "on the ground already" : "", up > 0 && grounded(u) ? "foes that shoot stay on the ground" : "", up > 0 && t.attacked ? "not after you've attacked this turn" : "", up > 0 && alt(u) >= ceiling() ? (ceiling() < 2 ? "the roof is in the way" : "as high as you can go") : "",
       S(u, "Prone") ? "stand up first: that's your free move" : "", S(u, "Stunned") ? "Stunned" : "", canMove(u, false, true) || "");
     if (stop) return { why: stop };
     if (!t.moved) return { how: "move", cost: "Move" };
@@ -11369,6 +11372,7 @@
   // or, before it attacks, up for the high ground if everything it does still reaches.
   async function aiLevel(u, t) {
     if (!flies(u) || !t || !alive(t)) return false;
+    if (grounded(u)) { while (alt(u)) if (!await lift(u, -1)) break; return false; } // up there in a fight saved before
     var r = Math.min(reachOf(u), reachOf(u, "press")), gap = alt(u) - alt(t), n = 0;
     while (alive(u) && alive(t) && Math.abs(alt(u) - alt(t)) > r && n++ < 3) if (!await lift(u, alt(u) > alt(t) ? -1 : 1)) return n > 1;
     if (n) return true;
