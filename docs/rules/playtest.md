@@ -2888,6 +2888,42 @@ Compare each Tier with the last row, because some Tiers are easier for everyone.
 
 The rules before are `TUNE=words=half,words_reset=max,silk_dmg=0,double_a=two,lie_mastery=both,dragon_cost=0`.
 
+## Sworn Ground replaces Oath of Service
+
+*Oath of Service* gave the Wall of Throne +1 Defense at a place named as the fight began. *Sworn Ground* takes its place (December 2026): the hex can't have a foe in it, everything works only while the Wall is there, and foes that walk up to it become Guilty. `level.py`, 10,240 fights for each number, give or take 0.8, no trees:
+
+| The Wall of Throne | Party | Tiers I to V | Alone | Tiers I to V |
+| --- | --- | --- | --- | --- |
+| *Oath of Service* (before) | 77.1 | 80, 76, 77, 74, 78 | 78.3 | 75, 75, 79, 75, 88 |
+| ***Sworn Ground*** | **76.3** | 79, 75, 76, 75, 77 | **77.2** | 74, 74, 79, 73, 86 |
+| *Sworn Ground*, and the Wall never waits on it | 76.2 | 79, 75, 76, 73, 77 | 77.3 | 75, 74, 77, 74, 86 |
+
+The Wall stays level. In a smaller run of all sixteen (2,560 fights each, give or take 1.6) it wins 77.2 in a party, where the average is 77.8, and 77.9 alone, where the average is 77.3.
+
+What it's worth to a Wall that always holds it (5,120 fights, give or take 1.1), and next to *Recite the Law*, which also makes foes Guilty early:
+
+| | Party | Alone |
+| --- | --- | --- |
+| Held and never used | 76.4 | 75.9 |
+| No talent | 75.8 | 76.3 |
+| Talent A, +1 Defense there | 76.0 | 77.0 |
+| Talent B, a new hex | 75.8 | 76.3 |
+| *Oath of Service*, no talent | 77.4 | 77.1 |
+
+| | Party | Alone |
+| --- | --- | --- |
+| Neither ability | 74.2 | 73.0 |
+| Only *Sworn Ground* | 75.4 | 73.6 |
+| Only *Recite the Law* | 75.9 | 74.4 |
+| Both | 75.7 | 73.6 |
+
+- **On its own it adds about nothing here.** Every difference in the first of these two tables is within the noise of the run or close to it. Waiting on the ground makes about two foes Guilty in a party fight and one alone, but the Wall gives up its first turn's attacks for that. If the Wall walks on to the foes, almost nobody comes to its ground.
+- **It overlaps with *Recite the Law*.** Either one helps a Wall that has neither. Together they do no better than *Recite the Law* alone.
+- **How the fights play it.** The Wall names the free band next to the foes, goes there, and in round 1 gets Ready and Guards Up if a melee foe can reach it. With Talent B it names the band it stands in, from round 2, once no foe is there.
+- **What the fights can't show.** They have one line of bands and no map, so choosing the hex means nothing in them: a doorway, a bridge, an ambush, or ground beside an ally. Foes always walk up to the Wall, where a person would play them to go around. Being pushed off the ground is rare too.
+
+`TUNE=ground=False` goes back.
+
 ## Still to test
 
 - Iron's Armor of 1 instead of 2: the win rates, and the gaps between Paths and between Iron's four Disciplines.

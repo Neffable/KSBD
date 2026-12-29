@@ -269,8 +269,8 @@ SAID = {
     "The foe is Weakened": [A(st=["Weakened"])],
     "Once a round, when a foe at Close to you moves away, you can Strike it without using your interrupt": [tag("gateStrike")],
     "This Strike ignores Guard and has no wager, so it deals your damage bonus": NOTE,  # gateStrike() in play.js
-    "At the start of a fight, name a place you've sworn to hold": [trig("fightStart", "ask", ask="post")],
-    "While you're at Close to it, you gain +1 Defense and can't be pushed or pulled": [P("def", n=1, **iff("atPost")), P("immune", st=["push"], **iff("atPost"))],
+    "At the start of a fight, name a hex you can see with no foes at Close to it": [trig("fightStart", "ask", ask="post")],
+    "While you're at Close to that hex, you can't be pushed or pulled, and any foe that moves to Close to it becomes Guilty": [P("immune", st=["push"], **iff("atPost")), tag("postGuilty")],
     "every foe within Short becomes Guilty": [P("foes", r=1, law=1)],
     "For the rest of the fight, your Strikes deal extra damage to Guilty foes, equal to half your Tier, rounded up": NOTE,  # lawDmg() in play.js
     "You ignore difficult features and break cover by moving through it": [P("nodiff", n=1), P("ram", n=1, types=["cover"], dmg="T")],
@@ -1120,10 +1120,10 @@ TALENTS = {
         "The Strike gets +1 boon": [P("boon", n=1, on="strike", only="Judgment")],
         "Allies get +1 boon against it until your next turn": [rider("Judgment", hexIn=[P("boonIn", n=1, **iff("!@me"))])],
         "The foe also loses all its Flame": [rider("Judgment", drain=99)]},
-    "Oath of Service": {
-        "You gain +2 Defense instead": [prider("Oath of Service", on="def", set={"n": 2})],
-        "A foe that comes to Close to it becomes Guilty": [tag("postGuilty")],
-        "While you're at Close to it, your interrupts cost no Flame": [tag("postFree", **iff("atPost"))]},
+    "Sworn Ground": {
+        "You also gain +1 Defense there": [P("def", n=1, **iff("atPost"))],
+        "Once a fight, on your turn, you can name a new hex the same way": [tag("postAgain")],
+        "Your interrupts cost no Flame there": [tag("postFree", **iff("atPost"))]},
     "Recite the Law": {
         "It affects foes within Medium": [frider("Recite the Law", on="foes", set={"r": 2})],
         "Those foes also take a curse on their next attack": [frider("Recite the Law", on="foes", set={"curse": 1})],

@@ -56,11 +56,14 @@
   // open sky goes up to Long; under a roof there's only Short
   function ceiling() { var m = G.enc.map; return m.ceil || (m.bg === "wall" ? 1 : 3); }
   function altName(u) { return bandName(alt(u)) + " up"; }
+  // a foe that flies and shoots stays on the ground until the rules have an answer to it
+  // (foes.md, Flying): from the air it never has to come within a sword's reach
+  function grounded(u) { return u.side === "foe" && flies(u) && shoots(u); }
   // what the next band up or down would cost u: { why } if it can't, else { how, cost }
   function liftInfo(u, up) {
     var t = G.turn;
     if (!t || t.u !== u) return { why: "not your turn" };
-    var stop = first(up < 0 && !alt(u) ? "on the ground already" : "", up > 0 && t.attacked ? "not after you've attacked this turn" : "", up > 0 && alt(u) >= ceiling() ? (ceiling() < 2 ? "the roof is in the way" : "as high as you can go") : "",
+    var stop = first(up < 0 && !alt(u) ? "on the ground already" : "", up > 0 && grounded(u) ? "foes that shoot stay on the ground" : "", up > 0 && t.attacked ? "not after you've attacked this turn" : "", up > 0 && alt(u) >= ceiling() ? (ceiling() < 2 ? "the roof is in the way" : "as high as you can go") : "",
       S(u, "Prone") ? "stand up first: that's your free move" : "", S(u, "Stunned") ? "Stunned" : "", canMove(u, false, true) || "");
     if (stop) return { why: stop };
     if (!t.moved) return { how: "move", cost: "Move" };
@@ -617,7 +620,7 @@
     ],
     angel: [
       { d: { HP: 6, guard: 1, edge: 1, F: 1, vigmax: 2 }, abil: ["Arrest", "Second Petal"], buys: "Might 4. Rung 2: Arrest. Node: Second Petal." },
-      { d: { Def: 1, HP: 11, guard: 2, edge: 2, F: 2, vigmax: 3 }, abil: ["Arrest", "Second Petal", "Oath of Service", "Stiff Sadness", "Shell of Ages"], buys: "Might 4, Grace 2. Rung 3: Oath of Service. Nodes: Second Petal, Stiff Sadness, Shell of Ages." }
+      { d: { Def: 1, HP: 11, guard: 2, edge: 2, F: 2, vigmax: 3 }, abil: ["Arrest", "Second Petal", "Sworn Ground", "Stiff Sadness", "Shell of Ages"], buys: "Might 4, Grace 2. Rung 3: Sworn Ground. Nodes: Second Petal, Stiff Sadness, Shell of Ages." }
     ],
     white: [
       { d: { HP: 4, guard: 1, edge: 1, F: 2, vigmax: 1 }, abil: ["Slow Time"], load: ["Slow Time"], buys: "Wits 4. Rung 2: Slow Time." },
@@ -652,7 +655,8 @@
     "Dedicated to Foolishness": "When you roll a 1–5 on an attack, gain 1 Flame.",
     "Arrest": "When your Strike hits a Guilty foe, you can spend 1 Flame to make it Immobile.",
     "Second Petal": "Petal Shield reaches allies at Short.",
-    "Oath of Service": "At the start of a fight, name a place you've sworn to hold. While you're at Close to it, you gain +1 Defense and can't be pushed or pulled.",
+    "Sworn Ground": "At the start of a fight, name a hex you can see with no foes at Close to it. While you're at Close to that hex, you can't be pushed or pulled, and any foe that moves to Close to it becomes Guilty.",
+    "New ground": "Free, once a fight. Name a new hex for Sworn Ground, one with no foes at Close to it.",
     "Stiff Sadness": "When an ally at Close is defeated, gain 3 Flame and 2 Halo.",
     "Shell of Ages": "+1 Armor against Areas.",
     "Slow Time": "Press (3 Flame). Make a Press. The target can't use interrupts, and it acts last next round. The first time you do this to each foe in a fight, it's also Dazed.",
@@ -705,7 +709,7 @@
   var CLANS = ["Lizard", "Panther", "Bat", "Moth", "Spider", "Viper", "Toad", "Centipede", "Wolf", "Stone Beetle", "Scorpion", "Wasp", "Fox"];
   // characters and fights saved before a Signature was renamed
   function sigNamed(n) { return { "Bladeless Cut": "Final Slash", "The Empty One Watches": "Nowhere Left", "Heaven-Reaching Blow": "Paid in Blood" }[n] || n || ""; }
-  function abNamed(n) { return { Hamstring: "Bring It Down", "Deep Mark": "Pack Tactics", "Iron Hide": "Rolling Thunder", "Belligerent Oath": "Open Wound" }[n] || n; } // renamed in December 2026
+  function abNamed(n) { return { Hamstring: "Bring It Down", "Deep Mark": "Pack Tactics", "Iron Hide": "Rolling Thunder", "Belligerent Oath": "Open Wound", "Oath of Service": "Sworn Ground" }[n] || n; } // renamed in December 2026
   // Until December 2026 the damage bonus was a stat called Edge. A character saved before that has the old
   // words in its abilities' text, which has to match the rules for its talents to work (texts[n].indexOf in registerGen).
   function plainDamage(s) {
@@ -874,7 +878,7 @@
     "Arrest": [["An Arrested foe is also Exposed to your allies' next Strike", "An Arrested foe is also Exposed to your next Strike"]],
     "Vigilance": [["Allies at Close also get one extra interrupt every round", "You get two extra interrupts every round instead of one"]],
     "Hold the Gate": [["Foes at Close to you take a curse on attacks against anyone else", "Once a round, when a foe at Close to you moves away or attacks someone else, you can Strike it without using your interrupt. This Strike ignores Guard and has no wager, so it deals your damage bonus"], ["It also affects foes at Short", "It also works on foes within Short: move to Close with them first"]],
-    "Oath of Service": [["Name an ally at the start of a fight: they gain +1 Defense, and you can Plant the Staff for them at any range, even if you don't have that ability", "At the start of a fight, name another person, a place, or a thing you aren't carrying. While you're at Close to it, you gain +1 Defense and can't be pushed or pulled"], ["Name two allies", "You gain +2 Defense instead"], ["Named allies gain +2 Defense instead", "A foe that attacks it becomes Guilty wherever you are"], ["Once a round, Plant the Staff for them doesn't use your interrupt", "While you're at Close to it, your interrupts cost no Flame"]],
+    "Sworn Ground": [["Name an ally at the start of a fight: they gain +1 Defense, and you can Plant the Staff for them at any range, even if you don't have that ability", "At the start of a fight, name another person, a place, or a thing you aren't carrying. While you're at Close to it, you gain +1 Defense and can't be pushed or pulled"], ["Name two allies", "You gain +2 Defense instead"], ["Named allies gain +2 Defense instead", "A foe that attacks it becomes Guilty wherever you are"], ["Once a round, Plant the Staff for them doesn't use your interrupt", "While you're at Close to it, your interrupts cost no Flame"]],
     "Distraction": [["A target within Short gains Hatred of an ally you choose", "A target within Short gains Hatred of any other creature you choose, even another foe"]],
     "Harry": [["When a foe at Close to your beast attacks an ally, your beast gets in the way and the attack takes a curse", "When a foe at Close to your beast attacks you or an ally, your beast gets in the way and the attack takes a curse. Your next Strike against that foe gets +1 boon"]],
     "Vigor Wash": [["Once a turn, allies within Short gain vigor equal to your Tier", "Once a turn, you gain vigor equal to twice your Tier, and allies within Short gain half your Tier, rounded up"], ["Each ally also clears one status", "You also clear one status"], ["The vigor equals twice your Tier", "You gain three times your Tier instead"]],
@@ -903,7 +907,10 @@
     "Vigilance": [["You can't be surprised, and you act first in an ambush. You get one", "You get one"], ["Allies at Close can't be surprised either", "You can't be surprised"]],
     "Hold the Gate": [["moves away or attacks someone else, you can", "moves away, you can"], ["Foes can't move past you at Close without spending an action", "It also triggers when a foe at Close to you attacks someone else"], ["Foes can't move past you at Close at all", "Foes can't move past you at Close"]],
     "Judgment": [["that ignores Armor and deals +Tier damage", "that deals +Tier damage"]],
-    "Oath of Service": [["name another person, a place, or a thing you aren't carrying", "name a place you've sworn to hold"], ["A foe that attacks it becomes Guilty wherever you are", "A foe that comes to Close to it becomes Guilty"]]
+    // Oath of Service until 29 December 2026: each talent becomes the one in its place, since the Guilt of Talent B is in the base now
+    "Sworn Ground": [["name another person, a place, or a thing you aren't carrying", "name a place you've sworn to hold"], ["A foe that attacks it becomes Guilty wherever you are", "A foe that comes to Close to it becomes Guilty"],
+      ["At the start of a fight, name a place you've sworn to hold. While you're at Close to it, you gain +1 Defense and can't be pushed or pulled", "At the start of a fight, name a hex you can see with no foes at Close to it. While you're at Close to that hex, you can't be pushed or pulled, and any foe that moves to Close to it becomes Guilty"],
+      ["You gain +2 Defense instead", "You also gain +1 Defense there"], ["A foe that comes to Close to it becomes Guilty", "Once a fight, on your turn, you can name a new hex the same way"], ["While you're at Close to it, your interrupts cost no Flame", "Your interrupts cost no Flame there"]]
   };
   // The Juggernaut's, later that day: moving, pushing and small areas. Iron Hide is Rolling Thunder now (abNamed), and
   // its number comes off the saved Armor in registerOne
@@ -948,10 +955,10 @@
     text = (SELFISH[n] || []).reduce(function (s, x) { return s.indexOf(x[1]) < 0 ? s.replace(x[0], x[1]) : s; }, text);
     return (LONEWALL[n] || JUGG[n] || []).concat(ONCE_EACH[n] || [], LEVELED[n] || []).reduce(function (s, x) { return s.replace(x[0], x[1]); }, text);
   }
-  // a saved plan's Juggernaut abilities, by the names and words they have now
+  // a saved plan's Juggernaut abilities, and Sworn Ground, by the names and words they have now
   function juggNow(o) {
     if (o && o.plan) Object.keys(o.plan).forEach(function (k) {
-      if (Array.isArray(o.plan[k])) o.plan[k] = o.plan[k].map(function (x) { var n = x && abNamed(x.name); return JUGG[n] ? Object.assign({}, x, { name: n, text: talentNow(n, x.text || "") }) : x; });
+      if (Array.isArray(o.plan[k])) o.plan[k] = o.plan[k].map(function (x) { var n = x && abNamed(x.name); return JUGG[n] || n === "Sworn Ground" ? Object.assign({}, x, { name: n, text: talentNow(n, x.text || "") }) : x; });
     });
   }
   function registerOne(key, c) {
@@ -3370,7 +3377,7 @@
   }
   // what it costs to answer a: Turn the Word asks more for a stronger maker, and less with its keystone
   function gIntCost(p, c, a) {
-    if (gtag(p, "postFree")) return 0; // Oath of Service, mastered
+    if (gtag(p, "postFree")) return 0; // Sworn Ground, mastered
     if (c.src === "Take It on the Brow" && p.form === SKULL && p.has["No Blade Cuts It"]) return Math.max(0, c.cost - 1);
     if (c.src === "Little-Finger Parry" && p.has["Turn the Point"]) return 0; // Empty Palms' calm keystone
     if (!c.cost || !c.tierCost) return c.cost || 0;
@@ -5387,7 +5394,7 @@
     }
     await gIntMove(u, from0, leaving, how);
     await gateStrike(u, null, from0);
-    if (u.pos !== from0.c) trespass(u);
+    if (u.pos !== from0.c || up) trespass(u);
     await headlong(u, from0, teleport);
     await duelFollow(u);
     if (u.side === "pc" && alive(u)) await foeWatch(u, from0);
@@ -7696,6 +7703,14 @@
         if (T().used["Move the Beast"]) u.petMore = 0; else T().used["Move the Beast"] = true;
         movePet(u, z);
       } },
+    // Sworn Ground, Talent B
+    { id: "New ground", group: "free", picker: "gzone", gzone: { x: "post" }, show: function (u) { return gtag(u, "postAgain"); },
+      avail: function (u) { return first(u.gonce && u.gonce.ground ? "already used this fight" : "", newGround(u).length ? "" : "foes everywhere"); },
+      run: async function (u, t, o) {
+        var z = o && o.dest !== undefined ? o.dest : groundFor(u);
+        if (z === null || newGround(u).indexOf(z) < 0) return;
+        u.gonce.ground = 1; swearGround(u, z);
+      } },
     { id: "Beast Press", group: "attack", show: function (u) { return !!petOf(u); },
       avail: function (u, t) { return first(foeTarget(t, true), usedName("Beast Press"), needAct(), petAt(u, t) ? "" : NOPET); },
       run: async function (u, t) { T().used["Beast Press"] = true; T().acts--; await petPress(u, t); } },
@@ -8106,7 +8121,7 @@
   function ownId(n) { return OWN[n] ? "own:" + n : n; }
   Object.keys(OWN).forEach(function (n) { var a = actionById(n), sh = a.show; a.show = function (u) { return !u.custom && sh(u); }; });
   // written out by hand, but only for a quick-start hero: your own characters run them from the rules, where play mode can read them
-  var HAND_ONLY_QUICK = { "Law in the Bones": 1, "Oath of Service": 1, "Arrest": 1, "Coated Edge": 1 };
+  var HAND_ONLY_QUICK = { "Law in the Bones": 1, "Sworn Ground": 1, "Arrest": 1, "Coated Edge": 1 };
   function isActive(s) { return s && (s.t === "A" || s.t === "G" || s.t === "L"); }
   function genUsable(s) {
     if (!isActive(s) || s.s === "none" || s.s === "story") return false;
@@ -8131,7 +8146,7 @@
       // a quick-start hero's stolen tricks go stale too, so those passives come from the rules
       h.abil.forEach(function (n) { var q = afx(n); if (q && q.clan && q.t === "P") (q.fx || []).forEach(function (x) { u.gp.push(Object.assign({ src: n, tr: q.src, g: "s" }, x)); }); });
       // and so do Ithiel's oath and her Arrest
-      ["Oath of Service", "Arrest"].forEach(function (n) {
+      ["Sworn Ground", "Arrest"].forEach(function (n) {
         if (h.abil.indexOf(n) >= 0) afx(n).fx.forEach(function (x) { u.gp.push(Object.assign({ src: n, tr: "Wall of Throne", g: "d" }, x)); });
       });
       clanSetup(u); if (!h.lootKit) return;
@@ -8662,16 +8677,23 @@
   // still be written "dmg", and counts as "edge", the key the damage bonus is saved under.
   function clauseKind(x) { return x === "dmg" ? "edge" : x; }
   var AURA = { def: 1, armor: 1, hit: 1, edge: 1, high: 1, curseIn: 1, nohaz: 1, haloUp: 1, extraInt: 1 };
-  // Oath of Service: at Close to the place they named at the start of the fight (u.post.z).
+  // Sworn Ground: at Close to the hex they named (u.post.z), on the ground.
   // u.oath is the doctors' oath, not this one
-  function atPost(u) {
-    return !!u.post && u.pos === u.post.z;
+  function atPost(u) { return !!u.post && u.pos === u.post.z && !alt(u); }
+  // the hexes that can be named: no foe at Close to them
+  function groundZones(u) { return ZS().map(function (q) { return q.i; }).filter(function (z) { return !enemies(u).some(function (f) { return cellBand(z, 0, f) === 0; }); }); }
+  // the computer's choice: the next hex toward the foes, or the one it's in
+  function groundFor(u) {
+    var f = nearestFoe(u), all = groundZones(u), z = f && band(u, f) > 0 ? toward(u, f).to : undefined;
+    return all.indexOf(z) >= 0 ? z : all.indexOf(u.pos) >= 0 ? u.pos : null;
   }
-  // the talent: a foe that walks up to that place is Guilty
+  function newGround(u) { return groundZones(u).filter(function (z) { return !u.post || z !== u.post.z; }); }
+  function swearGround(u, z) { u.post = { z: z }; log("pc", nm(u) + " swears to hold " + esc(ZS()[z].name) + " (Sworn Ground)."); }
+  // a foe that moves up to that hex while they hold it is Guilty. A push isn't its own move, so stepUnit calls this and gPush doesn't
   function trespass(f) {
-    if (f.side !== "foe" || f.guilty || !alive(f)) return;
-    var w = wallsOf().filter(function (p) { return p.post && p.post.z === f.pos && gtag(p, "postGuilty"); })[0];
-    if (w) { f.guilty = true; log("pc", nm(f) + " sets foot where " + nm(w) + " has sworn to stand: <b>Guilty</b> (Oath of Service)."); }
+    if (f.side !== "foe" || f.guilty || !alive(f) || alt(f)) return;
+    var w = wallsOf().filter(function (p) { return atPost(p) && p.post.z === f.pos && gtag(p, "postGuilty"); })[0];
+    if (w) { f.guilty = true; log("pc", nm(f) + " sets foot on " + nm(w) + "'s sworn ground: <b>Guilty</b>."); }
   }
   function gAuras(u, x) {
     var out = [];
@@ -9858,12 +9880,10 @@
       return;
     }
     if (k === "post") {
-      // the computer holds the zone where the fight will be
-      var nf1 = nearestFoe(u), post = { z: nf1 && band(u, nf1) > 0 ? toward(u, nf1).to : u.pos };
-      if (me) post = await ask("What place does " + nm(u) + " swear to hold? While they're at Close to it, they're harder to hit and can't be moved.", ZS().map(function (q) { return { label: q.name, text: bandName(dist(u.pos, q.i)) + " from " + u.name, v: { z: q.i } }; }));
-      if (G.token !== tok || !post) return;
-      u.post = post;
-      log("pc", nm(u) + " swears to hold " + esc(ZS()[post.z].name) + " (" + esc(src) + ").");
+      var gz = groundZones(u), gp = groundFor(u);
+      if (me && gz.length) gp = (await ask("Which hex does " + nm(u) + " swear to hold? While they're at Close to it, they can't be moved, and any foe that walks up to it is Guilty.", (gp === null ? [] : [gp]).concat(gz.filter(function (z) { return z !== gp; })).map(function (z) { return { label: ZS()[z].name, text: bandName(dist(u.pos, z)) + " from " + u.name, v: z + 1 }; }))) - 1;
+      if (G.token !== tok || gp === null || !(gp >= 0)) return;
+      swearGround(u, gp);
       return;
     }
     if (k === "turf") {
@@ -11362,6 +11382,7 @@
   // or, before it attacks, up for the high ground if everything it does still reaches.
   async function aiLevel(u, t) {
     if (!flies(u) || !t || !alive(t)) return false;
+    if (grounded(u)) { while (alt(u)) if (!await lift(u, -1)) break; return false; } // up there in a fight saved before
     var r = Math.min(reachOf(u), reachOf(u, "press")), gap = alt(u) - alt(t), n = 0;
     while (alive(u) && alive(t) && Math.abs(alt(u) - alt(t)) > r && n++ < 3) if (!await lift(u, alt(u) > alt(t) ? -1 : 1)) return n > 1;
     if (n) return true;
@@ -11451,6 +11472,8 @@
       await aiDo(u, "Rescue", null, { ally: dn.id });
     }
     if (petOf(u) && petBest(u, t) !== null) await aiDo(u, "Move the Beast", t);
+    // Sworn Ground again, where they stand, once it's clear and someone may still walk up
+    if (G.round > 1 && gtag(u, "postAgain") && !atPost(u) && !alt(u) && newGround(u).indexOf(u.pos) >= 0 && enemies(u).some(function (f) { return reachOf(f) === 0; })) await aiDo(u, "New ground", t, { dest: u.pos });
     var aiSig = async function () {
       if (haloLit(u, 6) && !actionById("Signature").avail(u, t) && (u.sig === "Pillar of Basalt" || u.sig === "Cut the Moment" || u.sig === "That's Our Boss!" || u.sig === "Nowhere Left" || (u.sig === "Sun Among Us" ? enemies(u).some(function (f) { return band(f, u) <= 1; }) : u.F >= guardOf(t, u) && (u.sig !== "Paid in Blood" || paidFor(u) >= u.T)))) await aiDo(u, "Signature", t, { wager: u.F });
     };
@@ -13582,6 +13605,7 @@
   function gzones(u, a, t, p) {
     var gx = a.gzone;
     if (gx.x === "pet") return petZones(u);
+    if (gx.x === "post") return newGround(u);
     if (gx.x === "self") return zonesIn(u, gx.wn && p && p.spendWill ? gx.wn : gx.n).filter(function (z) { return z !== u.pos && !(gx.dark && !darkAt(u, z)); }); // a teleport
     if (gx.x !== "terrain") return zonesIn(u, gx.r);
     return groundPlans(u, gx, null, t).map(function (q) { return q.z; }).filter(function (z, i, all) { return all.indexOf(z) === i; });
@@ -13623,7 +13647,8 @@
         (pp ? '<span class="kp-aoetag">' + esc(pp.tag) + "</span>" : "") +
         '<div class="kp-colh"><span class="kp-zn">' + esc(z.name) + "</span>" + (lab ? '<span class="kp-zr">' + esc(lab) + "</span>" : "") + chips +
         traps.map(function (tr) { return '<span class="kp-feat kp-f-trap kp-fi" title="' + esc(byId(tr.by).name + "'s " + (tr.line ? "line" : "trap") + " (" + tr.name + ")" + (tr.line ? ": a foe that crosses or attacks across it is hurt and stopped" : (tr.own ? ", hidden from foes" : "") + ": springs on the first foe to " + (tr.leave ? "enter or leave" : "enter"))) + '">' + (tr.line ? "┅" : "⌖") + "</span>"; }).join("") + 
-        heroes().filter(function (b) { return alive(b) && b.has && b.has.Turf && onTurf({ pos: c }, b); }).map(function (b) { return '<span class="kp-feat kp-fi" title="' + esc(b.name + "'s turf (Turf)") + '">⚑</span>'; }).join("") + "</div>" +
+        heroes().filter(function (b) { return alive(b) && b.has && b.has.Turf && onTurf({ pos: c }, b); }).map(function (b) { return '<span class="kp-feat kp-fi" title="' + esc(b.name + "'s turf (Turf)") + '">⚑</span>'; }).join("") +
+        heroes().filter(function (b) { return alive(b) && b.post && b.post.z === c; }).map(function (b) { return '<span class="kp-feat kp-fi" title="' + esc(b.name + "'s sworn ground (Sworn Ground)") + '">⛨</span>'; }).join("") + "</div>" +
         (mi ? '<span class="kp-mv' + (mi.cost === "Move" ? " kp-mv-plain" : "") + '"><b>' + esc(mi.cost) + "</b>" + mi.notes.map(function (n) { return "<i>" + n + "</i>"; }).join("") + "</span>" : "") +
         '<div class="kp-dzt">' +
         pets().filter(function (u) { return u.pet.c === c; }).map(petHtml).join("") +
@@ -13780,7 +13805,7 @@
     Disarm: "🔓", Hook: "🪝", Pull: "🧲", "Recover weapon": "🗡", "Command Matter": "🪨", Draw: "🏹", Judge: "⚖️", "Ease the string": "🕊️", "Swap with double": "🪞", "Mending Press": "🤲", "Gem form": "💎", "Lent skin": "💎", "The Worldstone Whole": "💠",
     "Change Form": "🔄", "Drop Form": "🧍", "Free Rush": "⏩", "Petal move": "🌸", "Hold back": "🕊️", Subdue: "🤚", "Release breath": "🌬️", "Pay in blood": "🩸", "Drop the curse": "⛓️",
     "Show form": "🔥", "Fly up": "🔼", "Fly down": "🔽", "Fold form": "🐚", Drink: "🍶", Eat: "🍗", "Light the fire": "🔥", "Put the fire out": "🧯", "The Great Palm": "🖐️", "Empty Palm Vanquishes the Wicked": "💥", "The First Palm": "🖐️", "Killing blow": "👐", "The Head Leaves the Body": "👐", "The Ancient Form": "👁️", "Yebn Bal Pura's Last Purity": "🧿",
-    Glide: "🦇", "Put Out the Lights": "🌑", "Throw a Voice": "🦊", "The Dead Call": "👻", "Clan Trap": "🦂", Trap: "🪤", "Deadly Trap": "🪤", "Move the Beast": "🐾", "Beast Strike": "🐺", "Beast Press": "🐺", "Drive the Prey": "🐺", "The Thirteenth School": "🗡️"
+    Glide: "🦇", "Put Out the Lights": "🌑", "Throw a Voice": "🦊", "The Dead Call": "👻", "Clan Trap": "🦂", Trap: "🪤", "Deadly Trap": "🪤", "Move the Beast": "🐾", "New ground": "⛨", "Beast Strike": "🐺", "Beast Press": "🐺", "Drive the Prey": "🐺", "The Thirteenth School": "🗡️"
   };
   var KICON = { attack: "⚔️", gambit: "🎲", support: "✚", move: "👣", util: "⚙️", sig: "✦" };
   function iconOf(a) { return ICONS[a.id] || KICON[kindOf(a)] || "•"; }
@@ -14298,7 +14323,7 @@
     }
     if (a.picker === "gzone") {
       var gx = a.gzone, zl = gzones(u, a, t, p);
-      if (p.dest === undefined || zl.indexOf(p.dest) < 0) p.dest = gx.x === "pet" ? (t && petBest(u, t) !== null ? petBest(u, t) : zl[0]) : gx.x === "self" ? (t && zl.indexOf(t.pos) >= 0 ? t.pos : zl[0]) : gx.x === "ward" ? (t && zl.indexOf(t.pos) >= 0 ? t.pos : u.pos) : gx.x === "terrain" ? zl[0] : trapZone(u, gx, null);
+      if (p.dest === undefined || zl.indexOf(p.dest) < 0) p.dest = gx.x === "pet" ? (t && petBest(u, t) !== null ? petBest(u, t) : zl[0]) : gx.x === "post" ? (zl.indexOf(u.pos) >= 0 ? u.pos : zl[0]) : gx.x === "self" ? (t && zl.indexOf(t.pos) >= 0 ? t.pos : zl[0]) : gx.x === "ward" ? (t && zl.indexOf(t.pos) >= 0 ? t.pos : u.pos) : gx.x === "terrain" ? zl[0] : trapZone(u, gx, null);
       out += '<div class="kp-row">' +
         zl.map(function (z) { return '<button type="button" class="kp-btn kp-sm' + (p.dest === z ? " kp-on" : "") + '" data-dest="' + z + '">' + esc(ZS()[z].name) + "</button>"; }).join("") + "</div>";
       if (gx.x === "terrain") {

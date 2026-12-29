@@ -186,7 +186,8 @@ class Moves:
                 self.status(t, s, n, src=f)
 
     def shove(self, f, t, n):
-        if n and self.R['foe_range'] and t.alive() and not t.S('Immobile') and t.held_by is None:
+        if n and self.R['foe_range'] and t.alive() and not t.S('Immobile') and t.held_by is None \
+                and not (self.TUNE['ground'] and t.oath_of() and t.on_post()):  # Sworn Ground
             lo, hi = self.FIELD
             way = 1 if t.pos > f.pos else -1
             t.pos = max(lo, min(hi, t.pos + way * n))
@@ -452,6 +453,7 @@ class Moves:
             q = s['strike']
             if q.get('fold'):
                 f.pos = t.pos
+                self.trespass(f)
             out = self.foe_strike(f, t, declare=bool(q.get('declared')), boons=q.get('boon', 0), ignore_guard=bool(q.get('ignGuard')), pen=q.get('pierce', 0))
             if out not in (None, 'illegal') and t.side == 'pc':
                 self.mark(f, t, q.get('st', []))
