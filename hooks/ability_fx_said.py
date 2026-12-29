@@ -1479,7 +1479,7 @@ TALENTS = {
         "Start each fight with your Will die at 3": [P("startWill", n=3)],
         "Once a fight, a Word that uses your Will die doesn't lower it": [tag("wordWill", once="fight")]},
     "Double": {
-        "Summon two doubles": [frider("Double", on="summon", set={"n": 2})],
+        "A foe that attacks the double loses 2 Flame instead": [tag("doubleDrain")],
         "A foe that attacks a double is also Dazed": [tag("doubleDaze")]},
     "Bend the Mind": {
         "The target gains Hatred and is Pacified": [rider("Bend the Mind", bend=1)]},
@@ -1498,5 +1498,5 @@ TALENTS = {
     "Lovely Lie": {
         "The attacker is also Dazed": [irider("Lovely Lie", do=[dict(e="stSrc", st=["Dazed"])])],
         "It protects allies within Short": [irider("Lovely Lie", set={"r": 1})],
-        "Once a fight, it costs no Flame and doesn't use your interrupt": [irider("Lovely Lie", set={"free": "fight", "freeCost": 1})]},
+        "Once a fight, it doesn't use your interrupt": [irider("Lovely Lie", set={"free": "fight"})]},
 }

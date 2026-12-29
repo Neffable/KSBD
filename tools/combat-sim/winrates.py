@@ -63,7 +63,8 @@ SINCE_SAVED = {'edge_dmg': ('Edge', 1), 'law_gain': ('Iron', 'base'), 'arrest_co
                'rescue': ('all', 'breath'), 'fist_burst': ('Art', 2), 'art_will': ('Art', ''), 'white_def': ('Art', 0), 'white_shades': ('Art', 1),
                'cut_tier': ('Art', ''), 'cut_talents': ('Art', False), 'writhe': ('Art', 'always'), 'slow_daze': ('Art', 'always'), 'salt_weak': ('Art', 'always'),
                'paper_cost': ('Art', 3), 'burn_cost': ('Art', 2), 'lovely_allies': ('Art', True), 'body_hp': ('Breath', 0), 'beast_move': ('Edge', 1), 'pack_dmg': ('Edge', 1),
-               'crew_size': ('Iron', 5), 'crew_thr': ('Iron', 'tier')}
+               'crew_size': ('Iron', 5), 'crew_thr': ('Iron', 'tier'),
+               'words': ('Art', 'half'), 'words_reset': ('Art', 'max'), 'silk_dmg': ('Art', 0), 'double_a': ('Art', 'two'), 'lie_mastery': ('Art', 'both'), 'dragon_cost': ('Breath', 0)}
 
 # What the fights play of each Discipline: {ability: talents and mastery (M) that do something}. Everything
 # else on the Discipline's list is a gap. An ability marked '-' is played but comes up in fewer than one
@@ -85,7 +86,7 @@ PLAYS = {
     'Atru Mystic': {'Curse': '-B', 'Contradiction': 'AM', 'Litany': 'AB', 'Martyrdom': 'ABM', 'Hold Both': '', 'Blessing': 'ABM', 'Sanctuary': 'A'},
     'The Master': {'Swat Flies': 'BM', 'Lesson by Pain': 'AB', 'Impatient': 'B', 'Second Student': 'ABM', 'Deep Root': 'A', 'Dragon Swallows the Mountain': '-'},
     'White Hand': {'Blink Strike': 'A', 'Haste': 'BM', 'Fold Away': 'BM', 'Slow Time': 'B', 'Space Cut': 'B', 'Pocket of Now': '-'},
-    'Word-Smith': {'BURN': 'B', 'Echo': '-A', 'Command Presence': '', 'BREAK': 'A', 'Shout Down': '-'},
+    'Word-Smith': {'BURN': 'B', 'Command Presence': '', 'BREAK': 'A', 'Echo': '-AM', 'Shout Down': '-', 'Hoarse': '-ABM', 'Ringing Voice': '-M'},
     'Red Hand': {'Stone Fist': 'AM', 'Shape Weapon': '', 'Paper Soldiers': 'A', 'Melt Armour': '-B', 'Turn to Salt': 'A'},
     'The Refined': {'Lovely Lie': 'AM', 'Whisper Doubt': 'A', 'Bend the Mind': 'A', 'Double': 'A', 'Pact': 'B', 'Contract': 'B'},
 }
@@ -181,6 +182,10 @@ def hero(body, disc, T, build):
         for f in [f for f in u.feats if re.search(r' [AB]$', f)]:
             del u.feats[f]
         table.give(u, 'no talents')
+    if has('Ringing Voice'):  # its Words reach Long
+        u.reach = 3
+    if has('Hoarse B'):
+        u.will = 3
     if not TREES:
         no_trees(u)
         u.feats.pop('Bottle mastery', None)  # the kit's, not one this build holds
@@ -215,6 +220,8 @@ def no_trees(u):
     plain = table.base_pc(u.name, u.path, u.T, u.attrs, u.weapon, u.armour, u.origin)
     for k in ('Edge', 'F', 'HP', 'maxHP', 'vig', 'vigmax'):  # no Discipline changes these before the fight
         setattr(u, k, getattr(plain, k))
+    if u.disc == 'The Refined':
+        u.Edge += table.TUNE['silk_dmg']  # Platinum Silk
     if not u.has('Burn Bright mastery'):
         u.halo = plain.halo
     if u.disc == 'White Hand' or u.disc == 'Red Hand' and not u.has('Stone Fist'):
