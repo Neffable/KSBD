@@ -7,7 +7,7 @@ const http = require('http'), fs = require('fs'), path = require('path');
 const root = process.argv[2], T = +process.argv[3] || 1, N = +process.argv[4] || 30, W = +process.env.W || 4, CAP = 25;
 const ENC = (process.argv[5] || { 1: 'hollows,praman', 2: 'oscar,pearl', 3: 'hell71' }[T]).split(',');
 const PARTIES = [['hunter', 'angel', 'white'], ['cutter', 'hunter', 'monk']];
-const form = 'It fights in a Form from a tree you know', two = 'It can use two of your abilities', both = 'You have two Lieutenants; the second takes only one turn a round';
+const form = 'It fights in a Form from a tree you know', two = 'It can use two of your abilities, and you pay their Flame', twice = 'It takes two actions instead of one';
 // name: [abilities added, their talents, options]
 const KITS = {
   'no fifth ability': [[], {}],
@@ -15,10 +15,9 @@ const KITS = {
   "You'll Pay for That": [["You'll Pay for That"], {}],
   Swarm: [['Swarm'], {}],
   Lieutenant: [['Lieutenant'], {}],
-  'Lieutenant, one turn': [['Lieutenant'], {}, { turns: 1 }],
   'Lieutenant + Form': [['Lieutenant'], { Lieutenant: [form] }],
   'Lieutenant + abilities': [['Lieutenant'], { Lieutenant: [two] }],
-  'two Lieutenants': [['Lieutenant'], { Lieutenant: [form, two, both] }]
+  'Lieutenant, mastered': [['Lieutenant'], { Lieutenant: [form, two, twice] }]
 };
 const only = process.env.KITS ? process.env.KITS.split(',') : Object.keys(KITS);
 const srv = http.createServer((q, s) => { let p = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (fs.existsSync(p) && fs.statSync(p).isDirectory()) p = path.join(p, 'index.html'); if (!fs.existsSync(p)) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': p.endsWith('.js') ? 'text/javascript' : p.endsWith('.css') ? 'text/css' : 'text/html' }); fs.createReadStream(p).pipe(s); }).listen(0);
@@ -41,7 +40,7 @@ const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
         delete c.base;
         localStorage.setItem('ksbd-play-roster-v1', JSON.stringify({ b: c }));
         const set = { 'c:b': 'ai' }; mates.forEach(k => { set[up(k)] = 'ai'; });
-        KSBDPlay.setup({ party: set, enc, ask: false, speed: 0, tier: 0, lieutTune: kit[2] || null });
+        KSBDPlay.setup({ party: set, enc, ask: false, speed: 0, tier: 0 });
         const t0 = Date.now(), S = KSBDPlay.state;
         while (!S().over && S().round <= CAP && Date.now() - t0 < 60000) await new Promise(r => setTimeout(r, 5));
         const G = S(), pcs = G.units.filter(u => u.side === 'pc' && u.kind === 'pc');

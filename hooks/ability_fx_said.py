@@ -303,9 +303,11 @@ SAID = {
     "A Strike against up to three foes at one band you choose, out to Short (Wave)": [strike(area="wave", reach=1, max=3)],
     "Roll once; on a hit, divide the damage evenly between the targets, and each subtracts its own Armor": [A(split=1)],
     "A lackey takes a Strike meant for you": [dict(x="int", on="attacked", k="strike", who="self", do=[dict(e="lackey")])],
-    "One lackey is a Lieutenant, an elite that can Strike, and you keep only two others": [tag("lieut")],
+    "One lackey is a Lieutenant, an elite, and you keep only one other": [tag("lieut")],
     "It has your Tier's stats - 1 with a third of the HP, no bonus to hit and Damage equal to your Tier": NOTE,  # in addLieuts, play.js
-    "Each of its turns costs you 2 Flame; if you don't pay, it does nothing that turn": NOTE,  # lieutPaid
+    "On your turn it moves and takes one action: a Press or a Strike": NOTE,  # lieutCan
+    "Its Press gives you the Flame": NOTE,  # press()
+    "Its Strike has no wager and ignores Guard, so it deals its damage bonus": NOTE,  # Lieutenant Strike
     "Once you know the damage of a hit on your crew or Lieutenant at Close, take it yourself instead, at half damage":
         [dict(x="int", on="crewHit", who="ally", r=0, do=[dict(e="takeHalf")])],  # crewSaved, play.js
     "When a foe drops one of your lackeys, your next Strike against it deals extra damage equal to your Tier": [tag("pay")],  # payOn
@@ -1185,8 +1187,8 @@ TALENTS = {
         "Rally also heals your Lieutenant fully; without a Lieutenant, it brings back every lost lackey instead": [tag("rallyLieut")]},
     "Lieutenant": {
         "It fights in a Form from a tree you know": [tag("lieutForm")],
-        "It can use two of your abilities": [tag("lieutAbil")],
-        "You have two Lieutenants; the second takes only one turn a round": [tag("lieut2")]},
+        "It can use two of your abilities, and you pay their Flame": [tag("lieutAbil")],
+        "It takes two actions instead of one": [tag("lieutTwice")]},
     "Hands Off My Crew": {
         "If the attacker is at Close to you, it takes your Tier in damage": [irider("Hands Off My Crew", do=[dict(e="hurtSrc", n="T", close=1)])]},
     "You'll Pay for That": {
