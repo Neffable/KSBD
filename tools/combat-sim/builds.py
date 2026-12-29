@@ -750,6 +750,8 @@ def pc(path, T, cfg, mods):
     return c
 
 
+HATE = [0.6]      # how often a foe with Hatred goes for the one it hates, instead of taking the curse
+DECLARE = [False]  # anyone may Declare: +Tier damage, all their Flame on a miss
 CLASH = [False]  # clashes of wills, for both sides (the `styles` test plays them; the older tables don't)
 
 
@@ -769,6 +771,8 @@ def clash(a, t, m):
     elif d < 5 or random.random() > 0.85:
         return False
     t.intr_round = ROUND[0]
+    if m.get('heavy') and random.random() > RANGED:
+        take(t, max(0, a.T - getattr(t, 'Armor', 0)))  # Weight of the Blade: you can stop a sword, not its weight
     win = t.F > bid
     t.F -= bid + win
     if win:
@@ -2138,10 +2142,17 @@ def turn(a, allies, enemies, cfg, foes_acted):
         if BREAKERS[0] and acts and not any(has(e, 'Exposed') for e in tgts) and daze(a, tgts):
             acts -= 1
             dazed = True
-        t = random.choice([e for e in tgts if has(e, 'Exposed')] or tgts)
+        t, spite = random.choice([e for e in tgts if has(e, 'Exposed')] or tgts), False
         g = getattr(a, 'goaded', None)
         if g is not None:
             t, a.goaded = g if g.alive() else t, None
+        h = getattr(a, 'hates', None)
+        if h is not None:  # Kill Your Master: it goes for you, or takes the curse
+            a.hates = None
+            if h.alive() and random.random() < HATE[0]:
+                t = h
+            elif h.alive() and t is not h:
+                spite = True
         bow = next((e for e in tgts if e.m.get('judge') and e.hold >= 2 and e.judged is a), None)
         if bow is not None and random.random() < ARROW['lure']:
             t = bow  # it knows who the arrow is for
@@ -2166,6 +2177,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
     if a.side == 'foe' and has(t, 'Prone'):
         scale += 1
     if a.side == 'foe':
+        scale -= spite
         if bow is not None and t is not bow:
             scale -= 1  # Hatred of the archer
         if t.m.get('judge') and t.hold >= 3 and shoots(a):
@@ -2194,6 +2206,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
         aim -= max(0, a.cups - lo['free'])  # the jug spoils your aim
     if m.get('opening') and ROUND[0] <= 3:
         aim += m['opening']  # Low Oak Opening
+    if m.get('momentum') and getattr(a, 'swung', False):
+        aim += m['momentum']  # Law of Shape: you made a Strike last turn
     if m.get('bloodied_aim') and a.HP <= a.maxHP // 2:
         aim += m['bloodied_aim']  # Crimson Flush
     if rd:
@@ -2259,6 +2273,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 stale = m.get('gambit_stale') and a.gambits_used > 1 or STATUS == 'once' and g[1] == 'Stunned' and ('dose', id(t)) in a.used
                 a.used.add(('dose', id(t)))
                 t.st[(m.get('gambit_stale') or 'Dazed') if stale else g[1]] = g[2]
+                if m.get('deathly'):
+                    t.deathly = ROUND[0]
                 if m.get('gambit_dmg'):
                     take(t, m['gambit_dmg'])
             else:
@@ -2278,6 +2294,10 @@ def turn(a, allies, enemies, cfg, foes_acted):
         if not struck and m.get('split') and acts == 2 and not pressed and a.F >= t.guard and a.F * (m['split'] - 1) >= 3 and t.mob is None:
             a.splitting = True  # Splitting Blow: both actions on one Strike
         a.under_now = False
+        quick = not struck and m.get('no_guard') and t.mob is None and a.F >= 3 and (
+            ROUND[0] == 1 or getattr(a, 'dropped_last', False) and m['no_guard'] == 'drops')
+        if quick and (pressed or acts == 1):
+            feed = True  # Thought Is Slower
         if not struck and m.get('under') and id(t) not in a.unders and pressed and t.mob is None and t.guard - m['under'] <= a.F < t.guard and a.F >= 3:
             a.unders.add(id(t))  # Through the Guard, 2 below Guard or 3 with Guard Means Nothing
             feed = a.under_now = True
@@ -2323,7 +2343,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     kept = a.F - need
                     a.F -= kept
             st_paid = STATUS != 'once' or not m.get('st_cost')
-            if not st_paid and m.get('strike_st') and t.mob is None and not has(t, m['strike_st']) and a.F - m['st_cost'] >= (1 if exposed or feed else t.guard):
+            if not st_paid and m.get('strike_st') and t.mob is None and not has(t, m['strike_st']) and a.F - m['st_cost'] >= (max(3, t.guard) if m.get('deathly') else 1 if exposed or feed else t.guard):
                 a.F -= m['st_cost']  # Burning Finger, Cleave Bone
                 st_paid = True
             f0 = a.F  # the Flame you Strike with
@@ -2361,9 +2381,11 @@ def turn(a, allies, enemies, cfg, foes_acted):
             if pr:
                 r += (max(random.randint(1, 6) for _ in range(pr['boon'])) if pr['boon'] else 0) if hands else a.contempt
             says = 0
-            if m.get('declared'):  # Declare it only when that's worth losing all your Flame on a miss
+            if m.get('declared') or DECLARE[0] and a.side == 'pc':  # Declare it only when that's worth losing all your Flame on a miss
                 p = 1 if getattr(a, 'dying', False) else min(0.95, max(0.05, (21 - t.Def + getattr(a, 'strike_hit', 0) + aim + 3.5 * (scale + sb)) / 20))
-                says = 'name' not in a.used and m.get('keep') or p * m['declared'] > (1 - p) * max(0, a.F - 2)
+                worth = m.get('declared', 0) + (a.T if DECLARE[0] else 0) + (m.get('soaked', 0) if a.HP <= a.maxHP // 2 else 0)
+                lost = {'half': a.F // 2 - 1, 'one': 0}.get(m.get('steady'), a.F - 2)  # what a miss costs over the usual 1 Flame
+                says = 'name' not in a.used and m.get('keep') or p * worth > (1 - p) * max(0, lost)
             tm = getattr(t, 'm', None) or {}
             if (tm.get('paradox') or tm.get('curse_first')) and getattr(t, 'rint', 0) != ROUND[0]:
                 t.rint = ROUND[0]  # relic interrupts: once a round, a Strike at you rolls twice (keep lower) or takes a curse
@@ -2501,7 +2523,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
                         d += BURN['tinder'][1](a.T)  # Soul for Tinder
                 if vt is not None:
                     d += max(0, getattr(t, 'vert', 0) - 1)  # +1 damage at 2 Vertigo, +2 at 3
-                d += m.get('declared', 0) if says else 0
+                d += worth if says else 0
+                d += min(a.T, len(at_close(enemies)) - (m['fearless'] != 'all')) if m.get('fearless') else 0  # Blade Without Fear
                 if m.get('circle_turn') and getattr(t, 'grip', None) is a:
                     d += m['circle_turn'].get('held', 0)  # Nothing Is Too Big
                 d += getattr(a, 'borrowed', 0)  # Borrowed Strength
@@ -2575,9 +2598,13 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 was_bl = t.mob is None and t.HP <= t.maxHP // 2
                 a.total = r
                 take(t, d, a if a.side == 'foe' else None)
+                if m.get('hate') and t.mob is None:
+                    t.hates = a  # Kill Your Master
                 if m.get('strike_st') and t.alive() and t.mob is None and st_paid and not (STATUS == 'once' and m.get('st_first') and ('st', id(t)) in a.used):
                     a.used.add(('st', id(t)))  # Crack Bone: the first Headbutt on each foe
                     t.st[m['strike_st']] = 1
+                    if m.get('deathly'):
+                        t.deathly = ROUND[0]  # Fill Him with Death
                 if hands:
                     if t.alive():
                         swell(a, -99)  # worthy after all
@@ -2704,8 +2731,10 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     a.F = 0
                 elif says and m.get('keep') and 'name' not in a.used:
                     a.used.add('name')  # It Knows Your Name: once a fight, a miss costs no Flame
+                elif says and m.get('steady') == 'half':
+                    a.F = (a.F + 1) // 2
                 else:
-                    a.F = 0 if m.get('allin') or says else max(0, a.F - 1)
+                    a.F = 0 if m.get('allin') or says and m.get('steady') != 'one' else max(0, a.F - 1)
                 if hands:
                     swell(a, -99)
                 if hw and not clashed:
@@ -2781,7 +2810,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
             if sim.AUTO:
                 r = 14
             if sim.AUTO or r >= t.Def + (2 if tm.get('zero_def') and t.F == 0 else 0) + lesson_def(t, a):
-                a.F += (sim.pressed_for(net, a.path == 'Edge', sim.hurt_half(t), scale) if sim.AUTO else 2) + m.get('press_flame', 0)
+                if getattr(a, 'deathly', -9) < ROUND[0] - 1 or a.side == 'pc':  # Fill Him with Death: no Flame from Presses
+                    a.F += (sim.pressed_for(net, a.path == 'Edge', sim.hurt_half(t), scale) if sim.AUTO else 2) + m.get('press_flame', 0)
                 press_hits += 1
                 if m.get('line'):  # The Line: a stack for each Press on one foe
                     a.line = (t, (a.line[1] if a.line[0] is t else 0) + (m['line'] if a.F > t.F else 1))
@@ -2864,6 +2894,12 @@ def turn(a, allies, enemies, cfg, foes_acted):
         if getattr(a, 'dying', False):
             a.HP, a.dying = 0, False  # the Life Cut is over
             return
+    if a.side == 'pc' and a.alive():
+        a.swung = struck
+        a.dropped_last = a.drops > getattr(a, 'drops_then', 0)
+        a.drops_then = a.drops
+        if m.get('hesitate') and not struck and at_close(enemies):
+            a.F = max(0, a.F - 1)  # Law of Shape: hesitation is defeat
     if m.get('soul') and a.alive():
         soul_end(a, allies, enemies, struck)
     for _ in range(getattr(a, 'pack', 0)):  # each beast the Pack raised makes a Press, and the Flame is yours
@@ -3192,7 +3228,7 @@ def area_strike(a, enemies, scale):
     in place of a Strike at one foe, when enough foes are in reach. None if not."""
     m = getattr(a, 'm', {})
     ship = (m.get('furnace') or {}).get('ship')  # Throw the Ship
-    if not m.get('cleave') and not m.get('scatter') and not m.get('ten') and not ship:
+    if not m.get('cleave') and not m.get('scatter') and not m.get('ten') and not ship and not m.get('arc'):
         return None
     near = at_close(enemies)
     full = (m.get('cleave') or m.get('ten') or ship) and 'cleave' not in a.used and ROUND[0] >= HALO_ROUND and len(near) >= 2
@@ -3201,7 +3237,12 @@ def area_strike(a, enemies, scale):
         if m.get('ten'):
             a.HP -= a.T  # Ten-Point Blow hurts whoever throws it
     else:
-        if not m.get('scatter') or len(near) < 3:
+        arc = m.get('arc')
+        if arc:  # Wide Arc, when it adds up to more than a Strike at one foe
+            whole = sum(1 if arc == 'full' or arc == 'mobs' and e.mob is not None else 0.5 for e in near if e.mob is not None or a.F >= e.guard)
+            if whole < 1.5:
+                return None
+        elif not m.get('scatter') or len(near) < 3:
             return None
     w, any_hit = a.F, False
     blow = sim.flame(w)  # an area rolls its damage once
@@ -3213,7 +3254,7 @@ def area_strike(a, enemies, scale):
             continue
         any_hit = True
         d = max(1, blow + a.Edge + (m.get('dmg', 0) if ship else 0) + (a.T if r >= 20 else 0) - getattr(e, 'Armor', 0))
-        take(e, d if full else (d + 1) // 2)
+        take(e, d if full or m.get('arc') == 'full' or m.get('arc') == 'mobs' and e.mob is not None else (d + 1) // 2)
         e.press = 0
         if not e.alive():
             a.drops += 1
