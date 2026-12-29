@@ -378,7 +378,7 @@
     },
     monk: {
       name: "Gub", title: "Iron Monk brawler", path: "Breath", disc: "Iron Monk", origin: "Human", creed: "Dead Man",
-      Def: 8, HP: 17, armor: 1, guard: 4, edge: 1, hit: 2, F: 0, halo: 3, vigmax: 4, reach: 0,
+      Def: 8, HP: 17, armor: 1, guard: 4, edge: 1, hit: 2, F: 0, halo: 1, vigmax: 4, reach: 0,
       attrs: { Might: 3, Grace: 2, Wits: 1, Presence: 3, Guile: 1, Resolve: 2 },
       gear: "Fists and a wine jug (Light). Iron Body: +1 Armor, +1 HP per Tier.",
       form: "The Circle", abil: ["Bottle to the Head", "Pankration Hold", "Anything Is a Weapon", "Planted Feet", "Round and Back"],
@@ -388,7 +388,7 @@
     },
     boss: {
       name: "Vorga", title: "Devil gang boss", path: "Iron", disc: "The Boss", origin: "Devil", creed: "Knight Belligerent",
-      Def: 6, HP: 20, armor: 2, guard: 3, edge: 2, hit: 1, F: 0, halo: 3, vigmax: 5, reach: 0,
+      Def: 6, HP: 20, armor: 2, guard: 3, edge: 2, hit: 1, F: 0, halo: 1, vigmax: 5, reach: 0,
       attrs: { Might: 3, Grace: 1, Wits: 2, Presence: 3, Guile: 2, Resolve: 1 },
       gear: "Cleaver (Medium; Smashing), light armour. Comes with a crew of 4 + Tier lackeys.", smashing: true,
       form: "The Circle", abil: ["Get Him!", "Make an Example", "Pankration Hold", "Round and Back", "No Form at All", "Shove", "Smashing Sweep"],
@@ -1107,9 +1107,11 @@
       if (c.none) c.none = Object.assign({}, c.none);
       [c].concat(c.alts || [], c.none || []).forEach(plain);
       c.F = Math.max(0, T0 - 1 - (+c.relicsOther || 0));
-      c.halo = at.Presence >= 3 ? 3 : c.halo;
+      c.halo = at.Presence >= 3 ? Math.max(1, c.halo || 0) : c.halo;
       c.feintCost = /\bBalanced\b/.test(c.gear || "") ? 1 : 2;
     }
+    // saved while Already Burning started a fight at Halo 3 (29 December 2026). A Key of rank III still does, and gives 1 Guard
+    if (c.perks === 1 && c.halo === 3 && dots(c.attrs).Presence >= 3 && c.guard + late <= 2 + T0 + (c.path === "Breath" ? 1 : 0)) c.halo = 1;
     var generic = !OWNSIG[sigNamed(c.sig)]; // SIGTEXT won't do: registering a hero twice finds its own entry there
     var net = HEROES[key] && HEROES[key].net;
     BASE[key] = HEROES[key] = {
@@ -1463,7 +1465,7 @@
     Might: [["Heavy Hands", "When you roll damage dice, a 1 or a 2 counts as a 3."], ["Something Breaks", "Each damage die that rolls a 6 adds another die, and that one can do it too."]],
     Grace: [["Steady Hand", "The first time your Strike misses in a fight, roll it again."], ["Roll with the Blow", "The first Strike that hits you in a fight deals half damage."]],
     Wits: [["Quick Off the Mark", "You have an extra action on your first turn of a fight."], ["Two Moves Ahead", "You have an extra action on your second turn too."]],
-    Presence: [["Already Burning", "You start each fight at Halo 3, so your Discipline's Halo active is on from the start (unless it needs a higher Halo)."], ["Never Goes Out", "Your Halo can't drop below 3 during a fight, even after your Signature."]],
+    Presence: [["Already Burning", "You start each fight at Halo 1, so your Discipline's Halo active comes on sooner."], ["Never Goes Out", "Once your Halo reaches 3 in a fight, it can't drop below 3 again, even after your Signature."]],
     Guile: [["The Setup", "Your first gambit against each foe can't miss."], ["Right Where You Want Them", "Your first Strike against each foe can't miss. It can still be clashed."]],
     Resolve: [["Iron Will", "The first status a foe puts on you in a fight doesn't take hold."], ["Not Yet", "Once a fight, when a hit would defeat you, you stay up and can't be hurt until the end of your next turn. Then you fall, unless the fight is over."]]
   };
@@ -14216,7 +14218,7 @@
         if (pal) { h.hated = pal.id; setStatus(h, "Hatred", 1, f); if (S(h, "Hatred")) log("foe", nm(h) + " turns on " + nm(pal) + ": Hatred."); }
       }
       if (m.drain && h.F > 0) { var n = Math.min(h.F, m.drain); h.F -= n; log("foe", nm(h) + " loses " + n + " Flame."); }
-      if (m.halo && h.halo) { var low = perk(h, "Never Goes Out") ? 3 : 0; if (h.halo > low) { h.halo = low; log("foe", nm(h) + (low ? "'s Halo drops to 3, and won't go out (Never Goes Out)." : "'s Halo goes out.")); } }
+      if (m.halo && h.halo) { var low = perk(h, "Never Goes Out") && h.halo >= 3 ? 3 : 0; if (h.halo > low) { h.halo = low; log("foe", nm(h) + (low ? "'s Halo drops to 3, and won't go out (Never Goes Out)." : "'s Halo goes out.")); } }
       if (m.dmg) damage(h, m.dmg, f);
       foeShove(f, h, m.push);
     });

@@ -685,7 +685,7 @@ def perks_of(attrs, T):
 def set_perks(u, perks):
     u.perks = tuple(perks)
     if 'Already Burning' in u.perks:
-        u.halo += 3
+        u.halo += 1
 
 
 ART_WILL = 1  # the Art Path's Will die at the start of a fight
@@ -998,7 +998,7 @@ def halobearer(T):
             give(u, 'Close the Channel', "Doctor's Knowledge", 'Re-align', 'Set It Right', 'Last Press', 'Herb Lore',
                  'Stop the Heart', 'Diagnosis', 'Rekindle', 'Blaze of Glory', 'Burn Bright mastery')
             u.loadout = ['Wrong Meridian', 'Vigor Wash', 'Flame Lance', 'Stop the Heart', 'Re-align', 'Rekindle']
-            u.halo = 6 if 'Already Burning' in u.perks else 3
+            u.halo = 4 if 'Already Burning' in u.perks else 3
         return u
     # Ama keeps the oath: healing and Quiet Hands, never a Forbidden Point
     give(u, 'Healing Press', 'Set the Bone', 'Wrong Meridian', 'Lock the Knee', 'Burn Bright A', 'Shelter in Light',
@@ -1011,7 +1011,7 @@ def halobearer(T):
         give(u, "Doctor's Eye", 'Physician, Heal Yourself', 'Re-align', 'Herb Lore', 'Last Press',
              'Diagnosis', 'Still the Heart', 'Rekindle', 'Blaze of Glory', 'Burn Bright mastery')
         u.loadout = ['Wrong Meridian', 'Close the Channel', 'Still the Heart', 'Re-align', 'Vigor Wash', 'Flame Lance']
-        u.halo = 6 if 'Already Burning' in u.perks else 3
+        u.halo = 4 if 'Already Burning' in u.perks else 3
     return u
 
 

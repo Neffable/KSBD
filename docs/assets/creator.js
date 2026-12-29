@@ -184,7 +184,7 @@
       conv: S.convictions.filter(Boolean).join(" · "), saved: Date.now(),
       pathGuard: 1, // guard counts the Breath Path's +1 (see registerOne in play.js)
       leveled: 1, // Def counts Imperceptible Speed's +2 and HP Iron Body's (the same)
-      perks: 1, // none of these numbers count an Attribute (the same)
+      perks: 2, // none of these numbers count an Attribute, and Already Burning starts at Halo 1 (the same)
       silk: 1, // the damage bonus counts Platinum Silk's +2 (the same)
       pathArmor: 1, // armor counts the Iron Path's +1, not the +2 it used to be (the same)
       vesselArmor: 1, // armor leaves out Pure Vessel's, which play mode adds while they're unmarked (the same)
@@ -1218,12 +1218,12 @@
     var flame = S.tier - 1 - ro, vigor = Math.floor(hp / 4);
     notes.vigor = "¼ HP " + Math.floor(hp / 4);
     notes.flame = "Tier " + S.tier + " − 1" + (ro ? ", " + ro + " more relic" + (ro > 1 ? "s" : "") + " attuned −" + ro : "") + (flame < 0 ? ": start at 0 and gain no Flame on your first turn" : "");
-    var lit = attr("Presence") >= 3, halo = lit || kr >= 3 ? 3 : kr ? 1 : 0;
+    var lit = attr("Presence") >= 3, halo = kr >= 3 ? 3 : lit || kr ? 1 : 0;
     return {
       def: def, armor: armor, guard: guard, edge: edge, hp: hp,
       bloodied: Math.floor(hp / 2), vigor: vigor, will: will,
       flameStart: Math.max(0, flame), flameSkip: flame < 0, flameTurn: S.tier >= 5 ? 3 : S.tier >= 3 ? 2 : 1,
-      haloStart: halo, haloFrom: lit ? "Presence" : "Key", keyRank: kr, hit: sz.hit, notes: notes, tech: tb,
+      haloStart: halo, haloFrom: lit && kr < 3 ? "Presence" : "Key", keyRank: kr, hit: sz.hit, notes: notes, tech: tb,
       debt: 3 + S.tier, feint: hasTag("Balanced") ? 1 : 2, gambits: gearGambits()
     };
   }
