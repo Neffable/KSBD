@@ -2880,7 +2880,7 @@ Compare each Tier with the last row, because some Tiers are easier for everyone.
 | The Refined | *Lovely Lie*'s mastery no longer makes it free | It was worth about 5 points in parties, and only from Tier IV |
 | The Master | *Dragon Swallows the Mountain* costs 2 Flame and gives none | It was worth about 9 points in a Tier V party, and nearly nothing alone |
 
-- **What's left.** Alone, the Word-Smith is still 6 points ahead at Tier II and 6 behind at Tier V (8 and 12 before), and the Refined is 4 behind at Tier IV and 4 ahead at Tier V. More damage at Tier V would put the Word-Smith ahead in parties, so the rest would have to come from protection.
+- **What's left.** Alone, the Word-Smith is still 6 points ahead at Tier II and 6 behind at Tier V (8 and 12 before), and the Refined is 4 behind at Tier IV and 4 ahead at Tier V. More damage at Tier V would put the Word-Smith ahead in parties, so the rest would have to come from protection. [The Word-Smith has since changed](#the-boss-the-red-hand-and-the-word-smith-smoothed-from-tier-to-tier).
 - **The Master's jump was partly the test's.** Its builds take *Dragon Swallows the Mountain* last, so only Tier V characters have it. One who takes it earlier would have had the same edge sooner.
 - **The test played too little of the Word-Smith.** It left out *Hoarse*, *Ringing Voice* and *Echo* without its talent, and gave no mastery, so a Tier V Word-Smith held one ability fewer than the others. They're in now, which was worth a point or less.
 - **With trees and spells** (a small run, 1,280 fights each) the sixteen are 7 points apart in a party and 10 alone.
@@ -3027,6 +3027,38 @@ Alone, the Wall of Throne was the strongest of the sixteen. *Plant the Staff* st
 The Wall is as tough as it was, and still loses the least HP of the four Iron Disciplines. Starting *Shield of the Law* at Halo 4 as well was tried and adds little: 76.6 in a party and 78.2 alone.
 
 `TUNE=staff_hurt=half` goes back.
+
+## The Boss, the Red Hand and the Word-Smith smoothed from Tier to Tier
+
+These three won about as often as the others overall, but not at every Tier: the Boss started strong and faded in a party, and alone the Red Hand dipped at Tier II and jumped at Tier III, while the Word-Smith faded (December 2026). `level.py`, 10,240 fights for each number, give or take 0.8 overall and about 2 for a single Tier, no trees:
+
+| Discipline | Party | Tiers I to V | Alone | Tiers I to V |
+| --- | --- | --- | --- | --- |
+| The Boss, before | 76.8 | 85, 79, 77, 71, 72 | 79.7 | 83, 79, 76, 76, 85 |
+| **The Boss, now** | **77.2** | 81, 79, 79, 72, 75 | **80.1** | 78, 78, 79, 78, 87 |
+| Red Hand, before | 75.9 | 78, 74, 80, 72, 75 | 75.7 | 69, 70, 84, 71, 85 |
+| **Red Hand, now** | **77.8** | 79, 76, 80, 76, 78 | **77.6** | 71, 72, 84, 76, 84 |
+| Word-Smith, before | 77.3 | 80, 77, 78, 75, 77 | 77.7 | 77, 82, 80, 73, 77 |
+| **Word-Smith, now** | **77.2** | 78, 76, 79, 75, 78 | **78.5** | 76, 78, 81, 73, 84 |
+| *All sixteen, now* | *77.1* | *78, 76, 78, 76, 78* | *77.4* | *73, 76, 79, 75, 84* |
+
+Compare each Tier with the last row, because some Tiers are easier for everyone.
+
+| Discipline | Change | Why |
+| --- | --- | --- |
+| The Boss | The crew's threshold is 1 + the Boss's Tier. It was the Tier, but at least 3 | Lackeys are easier to drop at Tier I and harder from Tier III. The crew is still 4 + Tier |
+| The Boss | *Rally* costs 3 Flame. It was free | It pays for the tougher crew. *Rally* is the Boss's best ability alone, worth about 6 points at Tier IV |
+| Red Hand | *Stone Fist* deals 2 more damage. It was half the Tier, rounded up | That was 1 at Tiers I and II, then doubled at Tier III |
+| Red Hand | *Stone Fist*'s mastery gives the target full damage and every other foe at Close to it half. It gave them all half | The mastery made a Red Hand worse: without it they won 4 points more alone at Tier IV |
+| Word-Smith | *Command Presence* adds half the Tier, rounded up, to clashes of wills. It was a boon | A flat bonus is worth most at low Tiers. It was worth about 10 points alone at Tier II and 3 at Tier V |
+| Word-Smith | *Command Presence*'s Talent A gives 1 Halo for winning a clash. It was a second boon | Adding 1 more to the total instead was worth 5 points alone |
+
+- **What's left.** The Boss is still 3 or 4 points behind in a party at Tiers IV and V, and 5 ahead alone at Tier I. The Red Hand is still 4 behind alone at Tier II and 5 ahead at Tier III. Part of that is the test's: a quarter of its Tier II Red Hands don't have *Stone Fist* yet, and all of them do from Tier III.
+- **The fights undersold *Command Presence*.** They played its boon as 2, but a d6 averages 3.5, so at the table a Word-Smith was stronger alone than these numbers said. The new bonus isn't rolled, so now the two match.
+- **Tried and dropped:** for the Boss, *Loyalty* from Halo 2 or 4, more Defense or damage for the crew, a dearer *Meat Shield* (all under 1 point), and a flat crew of six; for the Red Hand, dearer third paper soldiers, which hurt Tier II; for the Word-Smith, more damage or vigor from Tier IV, and Words that push two bands and knock Prone (82 alone, most of it at low Tiers).
+- **With trees and spells** (2,560 fights each, give or take 1.3) the Boss wins 90.5 in a party and 86.6 alone, the Word-Smith 86.4 and 81.1, and the Red Hand 85.3 and 78.8.
+
+The rules before are `TUNE=crew_thr=least3,rally_cost=0,fist_dmg=half,fist_mastery=half,fist_burst=3,command=boon`.
 
 ## Still to test
 
