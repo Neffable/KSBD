@@ -306,9 +306,47 @@ Four doctors together:
 - **Four healers were close to unbeatable at Tier V.** Each brought their own *Last Press*, and they won 99% of fights. Now only one *Last Press* works in a fight, however many doctors are in it.
 - **Long Ache holds the sworn doctor up.** Without it, statuses run out before the third arrives and four of them win under one fight in ten at Tier V.
 - **A real party hardly moves.** In the full table, with Ama as a doctor who keeps the oath, the custom party wins 88% of Hard and Deadly fights when she heals first and 89% when she works to put foes to sleep. It was 87% with the old tree.
-- **What to lower first.** If healing is too much at your table, take *Last Press* back to 1 HP and nothing more. *Point of Pain* used to give both Immobile and Dazed, and is now a choice between them (see [Statuses that came too easily](#statuses-that-came-too-easily)).
+- **A choice of points.** *Point of Pain* used to give both Immobile and Dazed, and is now a choice between them (see [Statuses that came too easily](#statuses-that-came-too-easily)).
 
-`python3 tools/combat-sim/builds.py doctors` prints the tables.
+`python3 tools/combat-sim/builds.py doctors` prints the tables, with the tree as it was then.
+
+## Medicine Palm, tidied up
+
+In December 2026 the tree was measured again, in a party and alone, and then changed. The oath stayed as it was. The party is one doctor and three fighters of other styles. *No style* is the same character with no tree at all. Each number is the share of fights won: 3,000 of each of three fights in a party, and 5,000 of each of four alone. The noise is about 1 point.
+
+| In a party | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| No style | 51% | 60% | 56% | 56% | 78% |
+| Healer, before | 43% | 53% | 59% | 77% | 92% |
+| Healer, now | 54% | 64% | 68% | 79% | 93% |
+| Sworn doctor, before | 43% | 57% | 59% | 64% | 91% |
+| Sworn doctor, now | 56% | 68% | 66% | 70% | 91% |
+| Fallen doctor, before | 46% | 58% | 58% | 61% | 81% |
+| Fallen doctor, now | 54% | 65% | 68% | 70% | 88% |
+| Sword Law | 65% | 72% | 71% | 71% | 91% |
+| Diamond Soul | 61% | 76% | 71% | 75% | 90% |
+| Head of John | 61% | 69% | 73% | 74% | 91% |
+
+| Alone | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| No style | 50% | 49% | 34% | 26% | 16% |
+| Healer, before | 46% | 44% | 32% | 21% | 50% |
+| Healer, now | 57% | 58% | 47% | 57% | 61% |
+| Sworn doctor, before | 46% | 83% | 83% | 90% | 86% |
+| Sworn doctor, now | 57% | 78% | 78% | 84% | 92% |
+| Fallen doctor, before | 47% | 48% | 35% | 40% | 29% |
+| Fallen doctor, now | 54% | 65% | 51% | 62% | 60% |
+| Sword Law | 76% | 74% | 66% | 53% | 62% |
+| Diamond Soul | 72% | 69% | 62% | 55% | 70% |
+| Head of John | 79% | 81% | 82% | 83% | 86% |
+
+- **Healing cost too much.** *Healing Press* took the turn's Press and gave no Flame, so at Tiers I and II a doctor did worse than someone with no style. Paying the usual 2 Flame is worth 11 to 13 points there.
+- **You can treat yourself.** You get a little less than an ally would, and that keeps the healer in a lone fight.
+- **Last Press costs 3 Flame.** For free it was worth about 8 points at Tier IV.
+- **Blood Runs Backward is a Press.** As a gambit it was rarely worth giving up the Strike for. As a Press it adds 3 to 8 points.
+- **Sleep is still the strong way to fight alone.** Putting one foe at a time out of the fight counts for more when it's the only foe. In a party it's in line with the other styles.
+
+The test leaves out distance, statuses on heroes and clearing them, the nodes shared with other trees, *Know Where It Hurts*, *Douse the Fire* and the capstone. `python3 tools/combat-sim/medicine_palm.py` prints the tables; add `alone` for the second.
 
 ## Miles and Lessons
 

@@ -281,7 +281,8 @@ ATK_OK = {"weight", "leapIn", "fist", "flat", "halo6", "take", "kind", "tp", "n"
           "critSt", "uses", "guardMinus", "to", "x", "once", "noFlame", "guiltySt", "unconceal", "banish", "hatredAny", "hazx2",
           "strip", "full", "noLeave", "dmgFoes", "breakFeat", "dispel", "unbind",
           "set", "brk", "mobFull", "selfDmg", "bothDmg", "bothPush", "bothSt", "plus", "guard2", "pressDry", "curseVs", "untilAct", "stTurns", "crash", "crashFoe", "nearSt",
-          "mainSt", "chain", "landPress", "noReturn", "areaR",
+          "mainSt", "chain", "landPress", "noReturn", "areaR", "dry", "knee", "cripple",  # Medicine Palm's Presses, Cripple the Arm
+         
           # rush: move, Press and perhaps a Strike in one action
           "bands", "noOver", "slip", "then", "perFoe", "stOnce", "stFirst", "dropStep", "stPay", "actSt", "stMain", "critOnce", "shake", "last", "edgeMax",
           "res", "choice", "missHalf", "devilSt", "devilFull", "halfAll", "debt", "debt2", "allyBoon", "allIn", "dmgHits", "autoW", "eachGuard",
@@ -306,7 +307,7 @@ COND_OK = {"declared", "tMocked", "tMissedMe", "overhead", "bloodied", "tBloodie
            "unarmoured", "allyClose", "close", "far", "farDef", "pressHit", "lowFlame", "notActed", "tAllyClose", "tGuilty",
            "tSt", "first", "firstRound", "devil", "tHatesMe", "light", "round<=3", "tag", "area", "aHatred", "aPet",
            "aExposedByMe", "tExposedByMe", "aClose", "allyBloodied", "crowd", "noStrike", "form", "angel", "living", "near", "noStrikeNow",
-           "swung", "openTurn", "dropLast", "noRetreat",  # Sword Law
+           "swung", "forbade", "openTurn", "dropLast", "noRetreat",  # Sword Law
            "noLoan",  # Diamond Soul
            "poor",  # Crashing Wave
            "noAttackNow", "art", "tAlone", "tMarked", "tFresh", "tHeld", "drawn",
@@ -1265,11 +1266,8 @@ LINKS = [
     (r"The attacker is also Disarmed", irider("Turn All Edges", do=[dict(e="disarm")])),
     (r"Scatter the Field also hits foes at Short to you, for half damage", rider("Scatter the Field", areaR=1)),
     # Medicine Palm and Ki channels
-    (r"Set the Bone also gives the ally vigor equal to your Tier", frider("Set the Bone", add=[dict(x="give", what="vig", n="T", who="ally", r=0)])),
     (r"[Oo]nce a turn, an ally at Close you Press \(no roll\) regains vigor equal to your Tier \+ 1", P("healPress", n="T+1")),
     (r"an ally at Close you Press \(no roll\) regains vigor equal to your Tier \+ 1", P("healPress", n="T+1")),
-    (r"Healing Press can also reach a second ally at Close, who regains half as much", tag("healSecond")),
-    (r"use Healing Press on yourself", tag("healSelf")),
     (r"The ally also regains HP equal to your Tier", irider("Last Press", do=[dict(e="healTgt", n="T")])),
     (r"Close the Channel also ends one stance or ongoing technique on the target", rider("Close the Channel", dispel=1)),
     # Diamond Soul
