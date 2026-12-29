@@ -1247,7 +1247,7 @@ Thirteen hidden clans, and each does one thing better than anyone alive. You bel
 - **Your obsession.** It's the line for your clan in the table below. You have it while you're in this Form, it costs no XP, and it grows with your Tier. You keep the earlier steps when you reach a new one.
 - **Tricks.** A node that names a clan (*Viper trick*) is a trick. It does what it says every time. What comes after *First time* happens only while the trick is fresh.
 - **Fresh or known.** Every trick is fresh when a fight starts. Once you've had the good of its *First time*, everyone there has seen how it's done, and it's known for the rest of the fight. Tick it off.
-- **Your own clan's tricks are always fresh** while you're in this Form. In any other Form they're used up like the rest.
+- **Your own clan's tricks are always fresh** while you're in this Form. Some also have a line that starts with your clan's name (*Viper:*), and only that clan gets it, in this Form. In any other Form they're used up like the rest.
 - **You fade.** A long fight uses up your surprises, and then you have your obsession and little else. Finish it, or be somewhere else.
 - **Clan law.** Your clan's secrets are its life. Teach them, sell them or explain them to an outsider, and your clan will flay you or bury you alive. If somebody asks how you got into a room, you can't say.
 - **Stealing.** You learn another clan's tricks from a traitor, a stolen scroll or a corpse. The first time each session you use one in a fight and someone who saw it gets away, the GM gains 1 Doom, and that clan starts looking for you.
@@ -1262,7 +1262,7 @@ Thirteen hidden clans, and each does one thing better than anyone alive. You bel
 | **Viper** | *Poison.* Your Strikes deal extra damage equal to half your Tier (round up) and leave the foe Poisoned. Your poison deals that much too, not 1. | Purging your poison takes two actions. | Nobody can purge your poison. |
 | **Toad** | *Flesh.* Your body grows its own weapons: you can't be Disarmed, your Unarmed attacks can be Bladed, and your Strikes deal extra damage equal to half your Tier (round up). | Your own blood does it: the first foe to hit you from Close each round is Poisoned. | You grow back: while you're bloodied, regain HP equal to half your Tier (round up) at the start of each of your turns. |
 | **Centipede** | *One blade more.* After your first Strike each turn, hit or miss, another blade finds a foe at Close: half your Tier in damage (round up), less its Armor. It needs no roll. | It finds two foes at Close. | It deals your whole Tier. |
-| **Wolf** | *The pair.* At the start of a fight, name an ally as your partner. Against a foe you're both at Close to, your Strikes and theirs deal extra damage equal to half your Tier (round up). | Once a round, the first Strike against that foe, yours or theirs, gets +1 boon. | Once a round, when your partner's Strike hits a foe at Close to you, you're already there: it also takes damage equal to your damage bonus, less its Armor. |
+| **Wolf** | *The pair.* At the start of a fight, name an ally as your partner. Against a foe you're both at Close to, your Strikes and theirs deal extra damage equal to half your Tier (round up). If you have nobody to name, or your partner is down, name a foe as your prey, and another when it falls: against your prey you count as a pair. | Once a round, the first Strike against that foe, yours or theirs, gets +1 boon. | Once a round, when your partner's Strike hits a foe at Close to you, you're already there: it also takes damage equal to your damage bonus, less its Armor. Against your prey, your own hit does this. |
 | **Stone Beetle** | *The shell.* +1 Armor. The first shot, bullet or thrown thing that hits you each round deals half damage. | The first of those each round misses you instead. | All of them miss you, and the first melee Strike that hits you each round deals half damage. |
 | **Scorpion** | *The trap.* Before the first round, set a trap at any band out to Medium: the first foe to enter is Immobile until it spends an action, and takes half your Tier in damage (round up). Your Strikes against Immobile foes deal extra damage equal to half your Tier (round up). | Once a turn, for free, set another within Short. You can have two at a time. | Once a round, when a foe changes bands, say that the trap was there all along. It works where it's standing. |
 | **Wasp** | *The brand.* At the start of a fight, one foe is Marked, and another when it falls. You get +1 Defense against it, and your Strikes against it deal extra damage equal to half your Tier (round up). | You see through its eyes: its first attack against you each round takes a curse. | Its body isn't its own: at the start of each of your turns it loses 2 Flame, and you can move it one band. |
@@ -1278,19 +1278,19 @@ Thirteen hidden clans, and each does one thing better than anyone alive. You bel
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Lizard Skin** | Passive | Form | Lizard trick. You can become Concealed as a free action whenever no foe is at Close. First time: even with a foe at Close. |
-| I | **Panther Silence** | Passive | Form | Panther trick. You make no sound, and foes don't notice you until you attack. First time: your attack from concealment doesn't end it. |
-| II | **Spider Climb** | Passive | Lizard Skin or Panther Silence | Spider trick. Walls and ceilings count as high ground and never slow you. First time: a Strike from a wall or ceiling deals +Tier damage. |
-| II | **Moth Step** | Passive | Lizard Skin or Panther Silence | Moth trick. You walk on water, take no damage from falls, and difficult features never slow you. First time: a Strike on a turn you've moved gets +1 boon. |
+| I | **Lizard Skin** | Active · Free | Form | Lizard trick. Once a turn, become Concealed if no foe is at Close. First time: even with a foe at Close. |
+| I | **Panther Silence** | Passive | Form | Panther trick. You make no sound, and foes don't notice you until you attack. First time: your Press from concealment doesn't end it. |
+| II | **Spider Climb** | Passive | Lizard Skin or Panther Silence | Spider trick. Walls and ceilings count as high ground and never slow you. First time: a Strike from a wall or ceiling deals +Tier damage. Spider: after you Strike, you can climb one band away, ignoring Withdraw. |
+| II | **Moth Step** | Passive | Lizard Skin or Panther Silence | Moth trick. You walk on water, take no damage from falls, and difficult features never slow you. First time: a Strike on a turn you've moved gets +1 boon. Moth: once a round, when an attack misses you, you can drift one band, ignoring Withdraw. |
 | II | **Lizard Patience** | Upgrade of *Clan Initiate* | Lizard Skin | Your first Strike from concealment each fight also ignores Armor. |
 | II | **Only Shadows** | Upgrade of *Lizard Skin* | Lizard Skin | Becoming Concealed also gives +1 Defense until your next turn. |
-| II | **Kick From the Dark** | Passive | Panther Silence + Flicker Kick ([Leisure Kicks](#leisure-kicks)) | Your first Press from concealment each fight can't be answered by an interrupt and doesn't end concealment. |
-| III | **Bat Glide** | Active · Action | Spider Climb or Moth Step | Bat trick. Move two bands through darkness and become Concealed. First time: your next Strike this turn deals +Tier damage. |
-| III | **Borrowed Face** | Passive | Spider Climb + Mind ([Words of the Art](art.md#mind)) | Once a fight, when you become Concealed, step out wearing the face of someone a foe trusts: its next attack must target someone else. |
+| II | **Kick From the Dark** | Passive | Panther Silence + Flicker Kick ([Leisure Kicks](#leisure-kicks)) | Your Presses from concealment can't be answered by an interrupt, and lower Guard by 1 more. |
+| III | **Bat Glide** | Active · Action | Spider Climb or Moth Step | Bat trick. Move two bands through darkness and become Concealed. First time: your next Strike this turn deals +Tier damage. Bat: your free glide covers two bands, and the Strike after it deals your whole Tier in extra damage, not half. |
+| III | **Borrowed Face** | Active · Free | Spider Climb + Mind ([Words of the Art](art.md#mind)) | Once a fight, while you're Concealed, step out wearing the face of someone a foe trusts: its next attack must target someone else. |
 | III | **Shadow Walk** | Passive | Only Shadows or Moth Step | Once a round, when an attack misses you, you become Concealed. |
-| III | **Weightless Drop** | Passive | Moth Step + Spider Climb | Descending onto a foe from high ground or a wall makes your Strike ignore Guard. |
+| III | **Weightless Drop** | Passive | Moth Step + Spider Climb | Once a fight on each foe, descending onto it from high ground or a wall makes your Strike ignore Guard. |
 | III | **One More Trick** | Passive | Spider Climb or Only Shadows | The first trick you'd use up each fight stays fresh. |
-| IV | **Nobody Saw** | Passive | Bat Glide or Shadow Walk or One More Trick | Once a round, a trick you use while you're Concealed stays fresh. |
+| IV | **Nobody Saw** | Passive | Bat Glide or Shadow Walk or One More Trick | When you drop a foe with a Strike from concealment, one trick that's known is fresh again. |
 
 **Branch: Venom and Flesh (Viper, Toad)** (poison, and what grows in you). Keystone **Black Lotus** adds to the Form: your poison deals your Tier in damage, not 1.
 
@@ -1299,15 +1299,15 @@ Thirteen hidden clans, and each does one thing better than anyone alive. You bel
 | I | **Coated Edge** | Passive | Form | Viper trick. Your Strikes that hit make the target Poisoned (1 damage at the start of each turn until it spends an action). First time: it also loses 2 Flame. |
 | I | **Antidote Habit** | Passive | Form | You can't be Poisoned. |
 | II | **Slow Rot** | Passive | Coated Edge | Poisoned foes can't regain HP or vigor. |
-| II | **Two Venoms** | Upgrade of *Coated Edge* | Coated Edge | Purging your poison takes two actions. |
+| II | **Two Venoms** | Upgrade of *Coated Edge* | Coated Edge | Purging your poison takes two actions. Viper: the first Strike each round by a foe you've Poisoned takes a curse. |
 | II | **Wrong-Meridian Poisons** | Passive | Coated Edge + Wrong Meridian ([Medicine Palm](#medicine-palm)) | A foe you've Poisoned also loses 1 Flame at the start of each of its turns. |
 | II | **Toad Glands** | Active · Action | Coated Edge or Antidote Habit | Toad trick. Spit venom at a foe within Short: it's Poisoned. First time: it's also Blinded, but never the same foe twice in a fight. |
-| II | **Black Powder** | Gambit (3 Flame) | Coated Edge or Antidote Habit | A thrown charge: the target and every foe at Close to it are Dazed. |
-| III | **Knives of Bone** | Passive | Toad Glands | Toad trick. You can't be Disarmed, and your Unarmed attacks can be Bladed. First time: a Strike at Close deals extra damage equal to half your Tier (round up), as something comes out of your arm. |
+| II | **Black Powder** | Gambit (3 Flame) | Coated Edge or Antidote Habit | A thrown charge: the target and every foe at Close to it take damage equal to your Tier, and you're Concealed in the smoke. |
+| III | **Knives of Bone** | Passive | Toad Glands | Toad trick. You can't be Disarmed, and your Unarmed attacks can be Bladed. First time: a Strike at Close ignores Guard, as something comes out of your arm, but never on the same foe twice in a fight. Toad: the first foe to hit you from Close each round takes damage equal to your Tier, less its Armor. |
 | III | **Paralysing Dose** | Gambit (2 Flame) | Slow Rot or Two Venoms | Viper trick. A Poisoned target is Dazed. First time: it's Stunned instead, but never the same foe twice in a fight. |
 | III | **Rot Spreads** | Upgrade of *Slow Rot* | Slow Rot | When a Poisoned foe is defeated, one foe at Close to it becomes Poisoned. |
 | III | **Screaming Dose** | Upgrade of *Paralysing Dose* | Paralysing Dose | Paralysing Dose also deals damage equal to your Tier × 2. |
-| IV | **Black Lotus** | Active · Strike | Paralysing Dose or Rot Spreads or Knives of Bone | A Strike against a Poisoned foe that deals double damage. |
+| IV | **Black Lotus** | Active · Strike | Paralysing Dose or Rot Spreads or Knives of Bone | A Strike against a Poisoned foe that deals double damage and uses up the poison. That Strike doesn't poison the foe again. |
 | IV | **The Last Sleep** | Upgrade of *Black Lotus* | Black Lotus | Black Lotus against a Stunned foe ignores Guard. |
 
 **Branch: The Many Blades (Centipede, Wolf, Stone Beetle)** (fighting). Keystone **Stone Beetle Skin** adds to the Form: Four Knives splits without the Guard check for Exposed foes and while you're Concealed.
@@ -1315,31 +1315,31 @@ Thirteen hidden clans, and each does one thing better than anyone alive. You bel
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Centipede Grip** | Passive · Bladed | Form | Centipede trick. Hold weapons in teeth and toes; +1 damage with a light weapon. First time: nobody saw that knife, so your Strike can't be clashed. |
-| I | **Wolf's Partner** | Passive | Form | Wolf trick. At the start of a fight, name an ally. While you're both at Close to the same foe, you each get +1 Defense. First time: your attack on that foe gets +1 boon. |
+| I | **Wolf's Partner** | Passive | Form | Wolf trick. At the start of a fight, name an ally. While you're both at Close to the same foe, you each get +1 Defense. If you're alone, name a foe as your prey instead, and get this against it. First time: your attack on that foe gets +1 boon. |
 | II | **Four Knives** | Active · Strike | Centipede Grip or Wolf's Partner | Centipede trick. A Strike that splits its wager between two foes at Close (each part must beat that foe's Guard). First time: between up to four foes. |
 | II | **Hundred Legs** | Upgrade of *Centipede Grip* | Centipede Grip | You can't be Disarmed, and drawing or throwing a blade costs no action. |
 | II | **Beetle's Back** | Interrupt (1 Flame) | Centipede Grip or Wolf's Partner | Stone Beetle trick. When a Strike hits you, reduce the damage by your Tier. First time: halve it instead. |
-| III | **Wolf Pair** | Passive | Four Knives | +1 boon on attacks against foes at Close to an ally. |
+| III | **Wolf Pair** | Passive | Four Knives | +1 boon on attacks against foes at Close to an ally, or against your prey. |
 | III | **Knives From Nowhere** | Passive | Four Knives + Lizard Skin | Four Knives used from concealment doesn't end it. |
 | III | **Thrown Knives** | Upgrade of *Four Knives* | Four Knives | Four Knives can split among foes at Short, not just at Close. |
-| III | **Flicker Away** | Interrupt (1 Flame) | Four Knives or Beetle's Back | Once a round, a Strike against you rolls twice and keeps the worse. |
-| IV | **Stone Beetle Skin** | Interrupt | Wolf Pair or Knives From Nowhere or Thrown Knives or Flicker Away | Once a round, turn a missile or bullet away (it misses). |
+| III | **Flicker Away** | Interrupt (1 Flame) | Four Knives or Beetle's Back | Once a round, when a Strike against you is over, hit or miss, move one band, ignoring Withdraw. |
+| IV | **Stone Beetle Skin** | Interrupt | Wolf Pair or Knives From Nowhere or Thrown Knives or Flicker Away | Stone Beetle trick. Once a round, turn a missile or bullet away (it misses). First time: it goes back to whoever sent it, for damage equal to your damage bonus, less its Armor. |
 | IV | **Body of Shadow** | Upgrade of *Stone Beetle Skin* | Stone Beetle Skin | Stone Beetle Skin also turns away a melee Strike, once a fight. |
 
-**Branch: The Hunt (Scorpion, Predator Wasp, Fox)** (the mark, the trap and the voice). Keystone **Wasp's Eye** adds to the Form: your first Strike from concealment each fight also ignores Armor against a Marked foe.
+**Branch: The Hunt (Scorpion, Predator Wasp, Fox)** (the mark, the trap and the voice). Keystone **Wasp's Eye** adds to the Form: your Strikes from concealment ignore Armor against a Marked foe.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Wasp's Brand** | Passive | Form | Wasp trick. At the start of a fight, name one foe as Marked. You always know where it is, and your first attack against it each round gets +1 to hit. First time: your attack against it gets +1 boon. |
-| I | **Fox Whisper** | Active · Action | Form | Fox trick. A foe within Medium hears a voice it knows: it takes a curse on its next attack. First time: it also looks round, and is Exposed. |
-| II | **Scorpion Wire** | Active · Action | Wasp's Brand or Fox Whisper | Scorpion trick. Set a trap at a band up to Short. The first foe to enter or leave that band is Immobile until it spends an action. First time: it also takes damage equal to your damage bonus. |
-| II | **Two Marks** | Upgrade of *Wasp's Brand* | Wasp's Brand | When your Marked foe drops, Mark another foe at once. |
+| I | **Fox Whisper** | Active · Action | Form | Fox trick. A foe within Medium hears a voice it knows: it takes a curse on its next attack. First time: it also looks round, and is Exposed, but never the same foe twice in a fight. Fox: your free voice does this too, so it costs no action. |
+| II | **Scorpion Wire** | Active · Action | Wasp's Brand or Fox Whisper | Scorpion trick. Set a trap at a band up to Short. The first foe to enter or leave that band is Immobile until it spends an action. First time: it also takes damage equal to your damage bonus. Scorpion: the upgrades of this node work on all your clan's traps, and the first time those catch each foe, they deal your whole Tier, not half. |
+| II | **Two Marks** | Upgrade of *Wasp's Brand* | Wasp's Brand | You can have two foes Marked at once. When one drops, Mark another at once. |
 | II | **Stinging Wire** | Upgrade of *Scorpion Wire* | Scorpion Wire | Scorpion Wire also makes the foe Poisoned. |
 | III | **Synchronized Heart** | Passive | Wasp's Brand + Panther Silence | Your heartbeat follows your Marked foe's: you sense it at any distance and it can't become Concealed from you. |
-| III | **Tripwire Garden** | Upgrade of *Scorpion Wire* | Scorpion Wire | You can keep two traps set at once. |
+| III | **Tripwire Garden** | Upgrade of *Scorpion Wire* | Scorpion Wire | You can keep one more trap set. |
 | III | **Silver Blades of Ovis** | Passive | Synchronized Heart or Two Marks | Your Strikes against a Marked foe that hasn't acted yet this fight deal +Tier damage. |
-| IV | **Fox Voice** | Passive | Fox Whisper + Scorpion Wire | Mimic any voice; once a fight, a foe who hears it acts against its own ally (clash of wills to resist). |
-| IV | **Wasp's Eye** | Active · Action | Silver Blades of Ovis or Tripwire Garden | Once a fight, see through your Marked foe's eyes until your next turn and move its body one band (clash of wills to resist). |
+| IV | **Fox Voice** | Active · Action | Fox Whisper + Scorpion Wire | Once a fight, mimic a voice: a foe within Medium who hears it acts against its own ally (clash of wills to resist). |
+| IV | **Wasp's Eye** | Active · Action | Silver Blades of Ovis or Tripwire Garden | Once a fight, see through your Marked foe's eyes until your next turn and move its body one band (clash of wills to resist). Until then its attacks can't hit you either. |
 | IV | **Five-Way Sword** | Upgrade of *Silver Blades of Ovis* | Silver Blades of Ovis | Against a Marked foe that hasn't acted yet this fight, or that can't see you because you're Concealed, Silver Blades of Ovis adds twice your Tier instead. |
 
 **Capstone (Tier V, two keystones):** **The Thirteenth School** · Strike: once a fight, vanish and reappear at Close to any foe: Strike it with your whole Flame, ignoring Guard and Armor. If it drops, become Concealed again. Every trick you know is fresh again.
@@ -1348,7 +1348,7 @@ Thirteen hidden clans, and each does one thing better than anyone alive. You bel
 
 ??? note "Design note"
 
-    The old tree blended every hidden clan into one general assassin, and the lore says the opposite: each school "specializes in one technique to the point of obsession". Now you have one clan, and the others' arts are stolen. The obsessions, the way a trick goes stale and the hunt for thieves are this game's own reading. Everything about a fresh trick is one tick on your sheet, once a fight, so nobody has to remember which foe has seen what. Thirteen clans are in the table. The Cat school of the Spires is known only by its name, so what it does is left to your table. See the [mock fights](playtest.md#one-obsession).
+    The old tree blended every hidden clan into one general assassin, and the lore says the opposite: each school "specializes in one technique to the point of obsession". Now you have one clan, and the others' arts are stolen. Your own clan's tricks add to your obsession instead of repeating it. The obsessions, the way a trick goes stale and the hunt for thieves are this game's own reading. Everything about a fresh trick is one tick on your sheet, once a fight, so nobody has to remember which foe has seen what. Thirteen clans are in the table. The Cat school of the Spires is known only by its name, so what it does is left to your table. See the [mock fights](playtest.md#one-obsession).
 
 ## Sword Souls
 

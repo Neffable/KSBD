@@ -1127,6 +1127,29 @@ The [Shadow Arts](styles.md#the-shadow-arts) used to be one general-purpose assa
 
 `python3 tools/combat-sim/builds.py clans` prints the table, and `clans long` the long fights.
 
+## The Shadow Arts, tidied up
+
+Many of the [Shadow Arts](styles.md#the-shadow-arts) clans had tricks that only repeated their own obsession: a Bat paid an action for a glide it had for free, and a Wolf without a partner had nothing. Twenty-three nodes changed so that a clan's own tricks add to what it already does. Some have a line for that clan alone, and a lone Wolf names a prey.
+
+How many fights in 100 are won, before / after, 7,500 fights a cell. The party is one Shadow Arts fighter with three of other styles. Alone, foes have more HP so that the numbers don't all sit near 100. Differences of 1 or 2 points are mostly luck.
+
+| Tier | In a party, average of the clans | Alone, average of the clans | Alone, the Wolf |
+| --- | --- | --- | --- |
+| I | 58 / 58 | 77 / 77 | 70 / 75 |
+| II | 71 / 71 | 82 / 83 | 77 / 80 |
+| III | 68 / 68 | 74 / 77 | 61 / 77 |
+| IV | 75 / 75 | 78 / 80 | 67 / 78 |
+| V | 91 / 92 | 87 / 89 | 75 / 90 |
+
+- **In a party nothing much moves.** Every clan's average over the five Tiers changes by less than 2 points.
+- **The Wolf can hunt alone.** It was the weakest clan alone from Tier III, and now it's in the middle or above.
+- **The Panther pays a little.** *Panther Silence* used to mean that attacking never gave a Panther away. Now only a Press doesn't, which costs about 3 or 4 points at Tiers III and IV in a party.
+- **Tried and dropped.** A Scorpion's free traps dealing the damage bonus every time was worth 7 points at Tier III, so they deal the whole Tier, and only the first time for each foe. A Toad with no flat damage and no spines fell to 64% alone at Tier III.
+- ***Black Lotus* hardly shows.** Only about 1 Strike in 100 meets a foe that's already Poisoned, because poisoned foes are usually dead by then.
+- **Not played by the script:** movement, *Black Powder*, *Nobody Saw*, *Kick From the Dark*, *Weightless Drop*, *Wolf Pair*, *Wasp's Eye*, *Flicker Away* and the capstone.
+
+`python3 tools/combat-sim/shadow_arts.py 2500 party` runs the table, and `solo ease=1.35,1.4,1.4,1.6,1.8` the lone fights. The older table in [One obsession](#one-obsession) uses the tricks as they were.
+
 ## Path balance
 
 Parties of four of the same Path in the bare engine don't come out even, and aren't meant to: Iron is the wall. `python3 tools/combat-sim/paths.py bare` runs them from Standard to Deadly at Tiers I, III and V (1,000 fights per cell). Before the first December 2026 pass Iron won 96% on average, Breath 88%, Edge 80% and Art 75%, and in a Deadly fight at Tier I Iron won 81% against Art's 20%.

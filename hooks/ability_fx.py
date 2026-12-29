@@ -295,10 +295,11 @@ ATK_OK = {"weight", "fist", "flat", "halo6", "take", "kind", "tp", "n", "close",
           "anyDir",  # Drive the Prey
           "follow",  # Collide
           "bonusOnly",  # Wrecking Ball
+          "hide", "useUp",  # Black Powder, Black Lotus
           "breaths", "breathBack", "same"}  # Sever Rock, Thirty Places, Terrible Sight
 FOE_OK = {"x", "r", "st", "push", "pull", "hatred", "hateGuard", "dmg", "need", "hazDmg", "noInt", "at", "rng", "pierce", "curse", "hazx2", "opt",
           "turns", "drain", "if", "pre", "law", "learn", "contest", "brk", "term", "out", "sunder", "dust", "cow", "unbind",
-          "unhide", "turncoat", "puppet", "clearDebt", "path", "perFoe"}
+          "unhide", "turncoat", "puppet", "noHit", "clearDebt", "path", "perFoe"}
 COND_OK = {"declared", "bloodied", "tBloodied", "higher", "lower", "mob", "noArmor", "still", "moved2", "concealed",
            "unarmoured", "allyClose", "close", "far", "farDef", "pressHit", "lowFlame", "notActed", "tAllyClose", "tGuilty",
            "tSt", "first", "firstRound", "devil", "tHatesMe", "light", "round<=3", "tag", "area", "aHatred", "aPet",
@@ -313,7 +314,7 @@ COND_OK = {"declared", "bloodied", "tBloodied", "higher", "lower", "mob", "noArm
            "mySt", "tWise", "tRead", "aFirst", "tAtkAlly", "voice", "walls", "fromHigh", "noAtkLast", "hurt", "knows", "mateClose", "staff", "iron", "blade", "vert", "spun", "aimed", "speed", "rode2", "mounted",
            "hunt", "huntFar", "huntGuilty", "takeable", "adrift", "crash", "drift", "beast", "claws", "winded", "hitBlood", "hideLow", "hideUp", "tBitten", "savage", "focused", "breath", "tSundered",
            "shown", "burnt", "isPress", "moreFlame", "depth", "lit", "fuel", "noFuel", "threw", "clarity", "eye",
-           "fresh", "mateAt", "tFlame"}  # The Shadow Arts: a trick nobody here has seen, a foe your partner is on too
+           "fresh", "mateAt", "tFlame", "clan", "foeNew", "packOn"}  # The Shadow Arts: a trick nobody here has seen, a foe your partner is on too
 
 
 def conds_ok(cs):
@@ -982,7 +983,6 @@ PASSIVES = [
                                                    n=int(m.group(1)), r=0, **({"if": c} if c else {})))(cond_list(m.group(3)))),
     (r"[Aa] foe that Strikes you from Close takes (\d) damage", lambda m: P("trig", on="hit", what="hurtSrc", n=int(m.group(1)), **{"if": ["close"]})),
     # traps, the field, pushes into hazards
-    (r"You can keep two traps set at once", lambda m: P("traps", n=2)),
     (r"Your Strikes remove one feature(?: \(cover, high ground\))? at the target's band", lambda m: P("breakFeat", on="strike", types=["cover", "high"])),
     (r"A Strike that hits a foe in cover also removes that cover", lambda m: P("breakFeat", on="strike", types=["cover"], need="cover")),
     (r"Your Strikes ignore cover and destroy one feature at Close",
@@ -1296,7 +1296,7 @@ CODED = {
     "No Form at All",
     "Two Steps", "Second Petal", "Shell of Ages", "Divide the Many",
     "Dedicated to Foolishness", "All or Nothing", "Bear Hug", "Ringside Crowd", "Stiff Sadness", "Still Mind", "Antidote Habit",
-    "Deep Well", "Read the Line", "Swarm", "Resplendent Soul", "The Circle", "First Cut", "Pankration Hold", "Lizard Skin", "Only Shadows",
+    "Deep Well", "Read the Line", "Swarm", "Resplendent Soul", "The Circle", "First Cut", "Pankration Hold", "Lizard Skin", "Only Shadows", "Borrowed Face",
     "Make an Example", "Get Him!", "Rally", "Draw and Cut",
     # Pankrash Circle Fighting
     "Lam Tavern Stance", "Planted Feet", "Round and Back", "Heavier Than It Looks", "Take Root", "Behind the Stone", "The Unmoved", "Into the Next One",
@@ -1694,6 +1694,7 @@ INT_MORE = [
     (r"The foe takes your Tier in damage", "hurt"),
     (r"Only for yourself", "skip"),
     (r"First time: (halve) it instead", "fresh"),
+    (r"First time: it goes back to whoever sent it, for damage equal to your damage bonus, less its Armor", "back"),
     (r"Against a Close attack, add your Will die to their Defense instead", "wall"),
 ]
 INT_MISS = [
@@ -1795,6 +1796,10 @@ def read_interrupt(text):
                     ok = True
                 elif where == "boonVs":
                     rec["do"].append(dict(e="boonVs", kind="strike"))
+                    ok = True
+                elif where == "back":
+                    # Stone Beetle Skin: while it's fresh, the shot also hurts whoever sent it
+                    rec["fresh"] = rec["do"] + [dict(e="hurtSrc", n="E", armor=1, late=1)]
                     ok = True
                 elif where == "hurt":
                     rec["do"].append(dict(e="hurtSrc", n="T", late=1))
