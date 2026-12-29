@@ -63,6 +63,10 @@ function tests({ K, X, mk: make }) {
     const f = async (cw, ...d) => { const c = mk({ F: 9 }); c.G.clashRound = ''; c.q(...d.map(face)); const h = c.f.HP; await X.clash(c.f, c.u, 3, cw, {}); return h - c.f.HP - edge; };
     return eq([await f(5), await f(6, 6), await f(8, 2)], [2, 6, 4]); // by 2: 2; by 3: 1d6; by 5: 1d6 + 2
   };
+  T['A clash goes to the higher wager, whatever the Tiers'] = async () => {
+    const f = async (T, fT, w, cw) => { const c = mk({ F: 9, T, fT }); c.G.clashRound = ''; c.f.F = 9; await X.clash(c.f, c.u, w, cw, {}); return (/Clash of wills\. .*? (\d+) against .*? (\d+)\./.exec(c.G.log.map(l => l.html.replace(/<[^>]+>/g, '')).join('\n')) || []).slice(1).join() + (X.clashForBid(c.f, c.u, { wager: 4 })); };
+    return eq([await f(1, 5, 3, 3), await f(5, 1, 3, 4)], ['3,35', '3,45']);
+  };
   T['A Strike that wins a clash rolls its damage'] = async () => {
     const c = mk({ F: 9 }); c.G.clashRound = ''; c.q(face(6), face(6)); const h = c.f.HP; await X.clash(c.u, c.f, 6, 1, {}); return eq([h - c.f.HP - edge, damage(c)], [12, ['Damage: 2d6 [6, 6] = 12.']]);
   };

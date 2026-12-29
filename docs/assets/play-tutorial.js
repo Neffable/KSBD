@@ -83,7 +83,7 @@
       }, hi: [AIM + ", .kp-wset", TILE("Strike")], enter: function () { mem.hp = foe().HP; mem.f0 = me().F; },
       done: function () { return G().turn && G().turn.struck && myTurn(); } },
 
-    { text: function () { return "<b>" + (mem.hp - foe().HP) + " damage</b>. Every 3 Flame you wager rolls a <b>six-sided die</b>, and any left over adds 1 each. Then comes your <b>damage bonus</b> of " + me().edge + ", which you add to every Strike that lands, and Mathra's own tricks. The bravo has " + foe().HP + " of its " + foe().maxHP + " HP left."; } },
+    { text: function () { return "<b>" + (mem.hp - foe().HP) + " damage</b>. Every 3 Flame you wager rolls a <b>six-sided die</b>, and any left over adds 1 each. Then comes your <b>damage bonus</b> of " + me().edge + ", which you add to every Strike that lands, and Mathra's own tricks. The bravo has " + foe().HP + " of its " + foe().maxHP + " HP left. You're both <b>Tier " + me().T + "</b>: Tier is how powerful someone is, from 1 to 5, and it raises HP, Guard and damage."; } },
 
     { text: function () { return "Flame you wager is spent" + (me().F >= mem.f0 ? ", but her Creed and Conviction pay some back for going all in: you have " + flame(me().F) + "." : ", so you have " + flame(me().F) + " left.") + " Spending it raised your Halo to " + me().halo + ". A Strike that lands also puts the bravo's Guard back to " + A.guardOf(foe(), me()) + "."; } },
 
@@ -113,7 +113,7 @@
 
     { beat: true, early: true, text: function () {
         if (UI.modal && /^Clash/.test(UI.modal.title)) return "Match its total and the Strike is cancelled. Beat it and you <b>hit back</b>. Flame you wager is spent either way.";
-        if (UI.modal) return "Now it Strikes, and you can answer with a <b>Clash of wills</b>. Each side adds the Flame it wagers to its <b>Tier</b>, and the higher total wins. Tier is how powerful someone is, from 1 to 5. You're both Tier " + me().T + ".";
+        if (UI.modal) return "Now it Strikes, and you can answer with a <b>Clash of wills</b>. You bid Flame against the Flame behind the Strike, and the higher wager wins.";
         if (!hold) return "The Strike comes in.";
         var hurt = mem.mhp - me().HP, back = mem.hp - foe().HP;
         var what = G().clashRound === "2:" + me().id

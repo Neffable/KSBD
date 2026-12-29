@@ -2992,7 +2992,7 @@
       // Clash
       if (kind === "strike" && t.intReady && !S(t, "Sealed") && !t.crew && G.clashRound !== G.round + ":" + t.id) {
         var need = guardOf(a, t);
-        if (t.F >= 1) out.push({ id: "clash", who: t, label: "Clash of wills (" + t.name + ")", text: "Wager any Flame. Both add Flame + Tier. Match their total and the Strike is cancelled; " + (counterReach(t, a) ? "beat it and your counter-Strike also deals your winning margin (1d6 for every 3, +1 for each left over) + your damage bonus, minus their Armor." : gunEmpty(t, a) ? "your gun is empty, so there's no counter-Strike." : "they're beyond your reach, so there's no counter-Strike.") + (canOverbear(a) ? " Careful: " + a.name + " can Overbear, answering your bid with up to " + (a.F - (o.wager || 0)) + " more Flame." : "") });
+        if (t.F >= 1) out.push({ id: "clash", who: t, label: "Clash of wills (" + t.name + ")", text: "Wager any Flame against theirs. Match their total and the Strike is cancelled; " + (counterReach(t, a) ? "beat it and your counter-Strike also deals your winning margin (1d6 for every 3, +1 for each left over) + your damage bonus, minus their Armor." : gunEmpty(t, a) ? "your gun is empty, so there's no counter-Strike." : "they're beyond your reach, so there's no counter-Strike.") + (canOverbear(a) ? " Careful: " + a.name + " can Overbear, answering your bid with up to " + (a.F - (o.wager || 0)) + " more Flame." : "") });
       }
       pcs.forEach(function (p) {
         if (!p.intReady || S(p, "Sealed") || S(p, "Stunned")) return;
@@ -3021,7 +3021,7 @@
     var hurts = kind === "strike" && dmgGuess >= t.HP + t.vig;
     function find(id) { return opts.filter(function (x) { return x.id === id; })[0]; }
     var c = find("clash");
-    if (c && t.F + t.T + clashAdd(t, a) >= overbearMax(a, w) + a.T + clashAdd(a, t, true) && !idleClash(a, t, overbearMax(a, w), clashBid(a, t, overbearMax(a, w), t.F))) return c;
+    if (c && t.F + clashAdd(t, a) >= overbearMax(a, w) + clashAdd(a, t, true) && !idleClash(a, t, overbearMax(a, w), clashBid(a, t, overbearMax(a, w), t.F))) return c;
     if (kind === "strike" && dmgGuess >= 4) {
       if (find("anything") && hurts) return find("anything");
       if (find("foldaway") && (foldsOut(a, t, kind, 1) || hurts)) return find("foldaway");
@@ -3091,20 +3091,21 @@
     return kind === "strike" && t.intReady && !hushed(t) && !mocked(a, t) && !tooQuick(a) && !S(t, "Sealed") && !o.noClash && !o.noReact && t.kind !== "mob" && G.clashRound !== G.round + ":" + t.id && !(a.gp && t.T < a.T && gflag(a, "noClashLower"));
   }
   async function foeClash(a, t, cw, o, out) {
-    var w = o.wager || 0, short = cw + t.T < w + a.T;
+    var w = o.wager || 0, short = cw + clashAdd(t, a) < w + clashAdd(a, t, true);
     await clash(a, t, w, cw, o); out.clashDone = true;
     if (short && t.F > 0 && a.gp && gtag(a, "hiddenWager") && gtag(a, "hiddenDrain")) { t.F -= 1; log("pc", nm(t) + " guessed wrong and loses 1 more Flame (Hidden Reserve)."); }
   }
   // the same, when someone runs the foes: they pick who answers a hero's attack, and how
   async function gmReact(a, t, kind, o, out) {
-    var hid = a.gp && gtag(a, "hiddenWager"), w = o.wager || 0, theirs = w + a.T, called = false;
+    var hid = a.gp && gtag(a, "hiddenWager"), w = o.wager || 0, called = false,
+      theirs = w + clashAdd(a, t, true), adds = clashAdd(t, a);
     for (;;) {
       var opts = [], add = function (f, id, label, text) { opts.push({ label: label + " (" + f.name + ")", text: text, who: f.id, v: { id: id, f: f } }); };
       if (a.side === "pc" && !called) {
         foeShields(a, t, kind, o).forEach(function (p) { var half = ffx(p).shield.half; add(p, "shield", half ? "Share the blow" : "Step in front", half ? "Takes half of the damage meant for " + t.name + "." : "Takes the Strike instead of " + t.name + ". " + Math.max(0, p.HP) + "/" + p.maxHP + " HP."); });
         if (kind !== "press") foeSeers(t).forEach(function (p) { add(p, "foresee", "Call the blow", "+" + ffx(p).foresee + " Defense for " + t.name + " against this attack."); });
       }
-      if (foeMayClash(a, t, kind, o) && t.F >= 1 && (hid || t.F + t.T >= theirs)) add(t, "clash", "Clash of wills", "Wager Flame against theirs. Match their total and the Strike is cancelled; beat it and " + t.name + " counters.");
+      if (foeMayClash(a, t, kind, o) && t.F >= 1 && (hid || t.F + adds >= theirs)) add(t, "clash", "Clash of wills", "Wager Flame against theirs. Match their total and the Strike is cancelled; beat it and " + t.name + " counters.");
       if (!opts.length) break;
       var got = await askModal(null, "The foes' answer", nm(a) + " " + (kind === "strike" ? "Strikes" : kind === "press" ? "Presses" : "uses a gambit on") + " " + nm(t) +
         (kind !== "strike" ? "." : hid ? ", and hides the wager." : ", wagering <b>" + w + "</b> Flame (" + gEstSays(a, t, w, o) + " damage if it hits)."), opts.concat([{ label: "Let it happen", v: null }]));
@@ -3119,11 +3120,11 @@
       if (got.id === "foresee") { called = true; out.defBonus += foeCalls(got.f, t); continue; }
       var bids = [];
       for (var x = t.F; x >= 1; x--) {
-        var win = x + t.T >= theirs, tie = x + t.T === theirs, cm = x + t.T - theirs, cd = win && !tie && counterReach(t, a) && counterDmg(t, a, cm, undefined, "hi") ? span2(counterDmg(t, a, cm, undefined, "lo"), counterDmg(t, a, cm, undefined, "hi")) : 0;
+        var win = x + adds >= theirs, tie = x + adds === theirs, cm = x + adds - theirs, cd = win && !tie && counterReach(t, a) && counterDmg(t, a, cm, undefined, "hi") ? span2(counterDmg(t, a, cm, undefined, "lo"), counterDmg(t, a, cm, undefined, "hi")) : 0;
         if (hid) bids.push({ label: "Wager " + x, v: x });
-        else if (win) bids.push({ label: "Wager " + x + (tie ? ": a tie, the Strike is cancelled (no counter)" : cd ? ": it wins and counters for " + cd : ": it wins, the Strike is cancelled"), text: canOverbear(a) && x + t.T < a.F + a.T ? "Overbear could still push them past it" : "", v: x });
+        else if (win) bids.push({ label: "Wager " + x + (tie ? ": a tie, the Strike is cancelled (no counter)" : cd ? ": it wins and counters for " + cd : ": it wins, the Strike is cancelled"), text: canOverbear(a) && x + adds < theirs - w + a.F ? "Overbear could still push them past it" : "", v: x });
       }
-      var bid = await askModal(t, "Clash of wills", nm(t) + "'s total is the wager + " + t.T + ". " + (hid ? "Theirs is hidden." : "Theirs is " + theirs + ".") + " A tie cancels the Strike; only a higher total counters.", bids.concat([{ label: "Don't clash", text: "Keep its Flame and its interrupt: let it happen", v: null }]));
+      var bid = await askModal(t, "Clash of wills", nm(t) + "'s total is the wager" + (adds ? " + " + adds : "") + ". " + (hid ? "Theirs is hidden." : "Theirs is " + theirs + ".") + " A tie cancels the Strike; only a higher total counters.", bids.concat([{ label: "Don't clash", text: "Keep its Flame and its interrupt: let it happen", v: null }]));
       if (bid) { await foeClash(a, t, bid, o, out); return; }
       break;
     }
@@ -3332,16 +3333,16 @@
       if (TEST.oldClash && t.F >= guardOf(a, t) && reach2) cw2 = Math.max(cw2, guardOf(a, t));
       if (TEST.turtle) cw2 = t.F;
       if (!(choice.who.ctrl === "me" && asks())) break;
-      var choices = [], wins = 0, theirs = w2 + a.T;
+      var choices = [], wins = 0, theirs = w2 + clashAdd(a, t, true), adds = clashAdd(t, a);
       for (var x = t.F; x >= 1; x--) {
-        var win = x + t.T >= theirs, tie = x + t.T === theirs, cd = win && !tie && reach2 ? counterSays(t, a, x + t.T - theirs) : "0";
+        var win = x + adds >= theirs, tie = x + adds === theirs, cd = win && !tie && reach2 ? counterSays(t, a, x + adds - theirs) : "0";
         if (win) wins++;
         choices.push({ label: "Wager " + x + (tie ? ": a tie, their Strike is cancelled (no counter)" : win ? (cd !== "0" ? ": you win and counter for " + cd : ": you win, their Strike is cancelled") : ": you lose"), v: x, dim: !win,
-          text: win ? (canOverbear(a) && x + t.T < a.F + a.T ? "Overbear could still push them past you" : "") : "Their Strike lands anyway and the Flame is gone" });
+          text: win ? (canOverbear(a) && x + adds < theirs - w2 + a.F ? "Overbear could still push them past you" : "") : "Their Strike lands anyway and the Flame is gone" });
       }
       var back = { label: wins ? "Back" : "Cancel the clash", text: wins ? "Keep your Flame and your interrupt" : "Every wager loses: keep your Flame and your interrupt", v: 0 };
       if (wins) choices.push(back); else choices.unshift(back);
-      var picked = await askModal(choice.who, "Clash of wills", "Your total is wager + " + t.T + ". Theirs is " + theirs + ". A tie cancels their Strike; only a higher total counters. " + (wins ? "" : "<b>You can't stop this one: you have " + t.F + " Flame and need " + Math.max(1, theirs - t.T) + ".</b> ") + (reach2 ? "If you win, your counter-Strike deals the margin (1d6 for every 3, +1 for each left over) + your damage bonus (" + t.edge + "), minus their Armor (" + (!secret(a) ? armorOf(a) : esc(armSeen(a)) || "not known yet") + ")." : a.name + " is beyond your reach (" + bandName(span(t, a)) + "), so winning only cancels the Strike.") + (canOverbear(a) && a.F > w2 ? " " + a.name + " can Overbear: if you're ahead, it can add up to " + (a.F - w2) + " more Flame, so it could reach " + (a.F + a.T) + "." : ""), choices);
+      var picked = await askModal(choice.who, "Clash of wills", "Your total is your wager" + (adds ? " + " + adds : "") + ". Theirs is " + theirs + ". A tie cancels their Strike; only a higher total counters. " + (wins ? "" : "<b>You can't stop this one: you have " + t.F + " Flame and need " + Math.max(1, theirs - adds) + ".</b> ") + (reach2 ? "If you win, your counter-Strike deals the margin (1d6 for every 3, +1 for each left over) + your damage bonus (" + t.edge + "), minus their Armor (" + (!secret(a) ? armorOf(a) : esc(armSeen(a)) || "not known yet") + ")." : a.name + " is beyond your reach (" + bandName(span(t, a)) + "), so winning only cancels the Strike.") + (canOverbear(a) && a.F > w2 ? " " + a.name + " can Overbear: if you're ahead, it can add up to " + (a.F - w2) + " more Flame, so it could reach " + (theirs - w2 + a.F) + "." : ""), choices);
       if (picked) { cw2 = picked; break; }
       // back to the reaction card, without the clash if it can't be won
       if (!wins) opts = opts.filter(function (x) { return x.id !== "clash"; });
@@ -4246,7 +4247,7 @@
   // behind it; matching its total is enough to cancel (a stand-off), beating it wins.
   function shoutBid(p, c, f) {
     if (c.noClash && f.T < p.T) return { free: true, flame: 0 };
-    return { flame: Math.max(0, f.F + f.T - p.T - (p.will || 0) - (c.add || 0) - clashAdd(p, f)) };
+    return { flame: Math.max(0, f.F - (p.will || 0) - (c.add || 0) - clashAdd(p, f)) };
   }
   async function shoutDown(f, sg) {
     var t = sideOf("pc").filter(function (p) { return !p.crew; })[0];
@@ -4256,10 +4257,10 @@
     var p = pick.who, c = pick.c, bid = shoutBid(p, c, f);
     gIntSpend(p, c, f);
     if (bid.free) { log("pc", nm(p) + " shouts it down: " + nm(f) + "'s Signature is cancelled, without a clash (" + esc(c.src) + ")."); return true; }
-    var w = Math.min(p.F, bid.flame), their = f.F + f.T;
+    var w = Math.min(p.F, bid.flame), their = f.F;
     p.wordNow = true;
     var die = spendWill(p); p.wordNow = false;
-    var mine = w + p.T + die + (c.add || 0) + clashAdd(p, f);
+    var mine = w + die + (c.add || 0) + clashAdd(p, f);
     p.F -= w; if (w) gainHalo(p);
     f.F = 0;
     log("roll", "<b>Clash of wills.</b> " + nm(p) + " " + mine + " against " + nm(f) + " " + their + ": the Signature is cancelled (" + esc(c.src) + ").");
@@ -4756,10 +4757,10 @@
     if (!m) return span2(counterDmg(t, a, margin, 0, "lo"), counterDmg(t, a, margin, 0, "hi")) + " minus Armor";
     return span2(counterDmg(t, a, margin, +m[2], "lo"), counterDmg(t, a, margin, +m[1], "hi"));
   }
-  // the clasher's wager: enough to tie (which cancels the Strike) against an attacker total of w + Tier,
+  // the clasher's wager: enough to tie (which cancels the Strike) against an attacker total of w,
   // or one more when it can afford it and the counter-Strike would land and hurt
   function clashBid(a, t, w, F) {
-    var tie = Math.max(1, w + a.T + clashAdd(a, t, true) - t.T - clashAdd(t, a));
+    var tie = Math.max(1, w + clashAdd(a, t, true) - clashAdd(t, a));
     return tie + 1 <= F && counterReach(t, a) && counterDmg(t, a, 1) > 0 ? tie + 1 : tie;
   }
   // the same for a clash an ability gives. o.spell: a power of the Art, which wagers the Flame it cost
@@ -4782,7 +4783,7 @@
     await callOut(t, "Clash", a);
     var aF = a.F, tF = t.F;
     t.F -= cw; gainHalo(t);
-    var at = w + a.T, dt = cw + t.T;
+    var at = w, dt = cw;
     var gca = a.gp && a.gp.length ? gsum(a, "clash", null, t, { mine: aF, theirs: tF }).n : 0, gct = t.gp && t.gp.length ? gsum(t, "clash", null, a, { clasher: true, mine: tF, theirs: aF }).n : 0;
     if (gca) { at += gca; log("pc", nm(a) + " adds +" + gca + " to the clash."); }
     if (gct) { dt += gct; log("pc", nm(t) + " adds +" + gct + " to the clash."); }
@@ -11084,17 +11085,17 @@
   // answers if it can afford to, and a tie holds you off. Returns those who lose.
   async function contest(u, foes, name) {
     if (!foes.length) return [];
-    var w = Math.min(u.F, Math.max(1, Math.min(4, Math.max.apply(null, foes.map(function (f) { return f.F + f.T - u.T + 1; })))));
+    var w = Math.min(u.F, Math.max(1, Math.min(4, Math.max.apply(null, foes.map(function (f) { return f.F + 1; })))));
     if (u.ctrl === "me" && asks() && u.F > 0) {
-      var add = clashAdd(u, foes[0]), ch = []; for (var k = 0; k <= u.F; k++) ch.push({ label: "Wager " + k, text: "Your total: " + (k + u.T) + (add ? " + " + add : ""), v: k + 1 });
-      w = (await askModal(u, name + ": clash of wills", foes.map(function (f) { return nm(f) + " can reach " + (f.F + f.T); }).join(", ") + ". Both sides add Flame and Tier; a tie resists you.", ch, "kp-mgrid")) - 1;
+      var add = clashAdd(u, foes[0]), ch = []; for (var k = 0; k <= u.F; k++) ch.push({ label: "Wager " + k, text: "Your total: " + (k + add), v: k + 1 });
+      w = (await askModal(u, name + ": clash of wills", foes.map(function (f) { return nm(f) + " can reach " + f.F; }).join(", ") + ". The higher wager wins; a tie resists you.", ch, "kp-mgrid")) - 1;
     }
     u.F -= w; if (w) gainHalo(u);
-    var tot = w + u.T + clashAdd(u, foes[0]);
+    var tot = w + clashAdd(u, foes[0]);
     return foes.filter(function (f) {
-      var need = Math.max(1, tot - f.T);
-      if (f.F >= need && f.kind !== "mob") { f.F -= need; gainHalo(f); log("roll", "<b>Clash of wills.</b> " + nm(u) + " " + tot + " against " + nm(f) + " " + (need + f.T) + ": it resists " + esc(name) + "."); return false; }
-      log("roll", "<b>Clash of wills.</b> " + nm(u) + " " + tot + " against " + nm(f) + " " + f.T + ": it can't answer.");
+      var need = Math.max(1, tot);
+      if (f.F >= need && f.kind !== "mob") { f.F -= need; gainHalo(f); log("roll", "<b>Clash of wills.</b> " + nm(u) + " " + tot + " against " + nm(f) + " " + need + ": it resists " + esc(name) + "."); return false; }
+      log("roll", "<b>Clash of wills.</b> " + nm(u) + " " + tot + " against " + nm(f) + "'s " + f.F + " Flame: it can't answer.");
       return true;
     });
   }
@@ -12752,7 +12753,7 @@
   function goneQuiet() { return G.round - (G.lastHurt || 0) > 3; }
   // Clashes that only stop the Strike can go on for ever when both sides get back the
   // same Flame every round. Once it's gone quiet the computer lets half of the Strikes come.
-  function idleClash(a, t, w, bid) { return goneQuiet() && bid + t.T + clashAdd(t, a) <= w + a.T + clashAdd(a, t, true) && rnd() < 0.5; }
+  function idleClash(a, t, w, bid) { return goneQuiet() && bid + clashAdd(t, a) <= w + clashAdd(a, t, true) && rnd() < 0.5; }
   function bestStep(u, t, blocked, how) {
     var stale = goneQuiet();
     var best = null, wd = stale ? {} : walkDist(u, t.pos), bd = wd[u.pos] !== undefined ? wd[u.pos] : dist(u.pos, t.pos), bscore = 1e9;

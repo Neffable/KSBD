@@ -3968,6 +3968,28 @@ Alone (5,000 fights a cell):
 
 `python3 tools/combat-sim/pilgrim.py` prints the tables. The older `builds.py pilgrims`, and the tables in [Miles and Lessons](#miles-and-lessons), still play the tree from before.
 
+## Clashes without Tier
+
+Both sides of a [clash of wills](combat.md#clash-of-wills) used to add their Tier to the Flame they wagered. Since 29 December 2026 the higher wager wins. Between fighters of the same Tier nothing changes, because both added the same number.
+
+How often the heroes won, before and after. The ordinary fights are `level.py`'s (2,560 for each Discipline). The others are 200 fights for each Tier with a party and 400 alone, and the last row is 1,000 for each of Tiers III to V.
+
+| Fights | With Tier | Without |
+| --- | --- | --- |
+| Ordinary fights, a party | 78% | 77% |
+| Ordinary fights, alone | 78% | 77% |
+| A party against a Legend one Tier up | 11% | 15% |
+| A party against two elites one Tier up | 44% | 56% |
+| Alone against an elite one Tier up | 24% | 34% |
+| A party against four elites one Tier down, with their HP raised to make it close | 55% | 48% |
+
+- **Bosses aren't shut down.** Heroes cancel about 17% of the Strikes from a Legend one Tier up, where they cancelled 12%.
+- **Saving Flame only to clash a bigger foe** usually won fewer fights than attacking.
+- **Weaker foes are a bit more dangerous,** since clashing them costs more Flame and they can clash you for less.
+- **Not played by the script:** *Overbear*.
+
+`RULES=clash_tier=True python3 tools/combat-sim/level.py` plays the old rule.
+
 ## Still to test
 
 - Iron's Armor of 1 instead of 2: the win rates, and the gaps between Paths and between Iron's four Disciplines.

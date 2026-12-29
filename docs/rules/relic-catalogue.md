@@ -104,7 +104,7 @@ Forged in secret by its first owner and broken on its first use, it cuts along a
 | III | **Turns Bullets** | Interrupt | Heir's Grip | A ranged Strike against you misses. |
 | III | **Longer Than the Steel** | Upgrade of *Projected Edge* | Projected Edge + Maybe Cut | Projected Edge reaches Medium. |
 | IV | **Divide the Room** | Active · Strike | Maybe Cut | Once a fight, Strike in a Wave out to Medium, at full damage. |
-| V | **Owner's Will** | Passive | Divide the Room or Turns Bullets | When you clash while holding it, add your Tier twice. |
+| V | **Owner's Will** | Passive | Divide the Room or Turns Bullets | When you clash while holding it, add your Tier to your total. |
 | IV | **The Cut That Might Be** | Legend · Strike | Divide the Room + Turns Bullets | Once a story, declare a Strike before you roll. If it hits, it ignores Guard, Armor and Scale. If it misses, it lands anyway at half damage. |
 
 ### A plain jian with a long name
