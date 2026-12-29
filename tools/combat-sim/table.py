@@ -137,7 +137,7 @@ TUNE = dict(
     edge_daze='once',          # the masteries of Mark the Throat and Trap Daze
     bottle_daze='once',        # Bottle to the Head Dazes
     tree_statuses='once',      # Cleave Bone (2 Flame), Paralysing Dose's Stun, Point of Pain (Dazed in place of Immobile). Before: 'always', where Point of Pain needed a 15+ and so never came up; 'free' is 'always' with Point of Pain as its text had it, for comparing
-    crew_thr='tier',           # the Boss's crew's threshold: the Boss's 'tier' + 2 (before: 'fixed' at 3; 'tier2', 2 x Tier + 1, and 'tier3', 3 x Tier, were tried)
+    crew_thr='least3',         # the Boss's crew's threshold: the Boss's Tier, but at least 3 (before: 'fixed' at 3, then 'tier', Tier + 2; 'tier1', Tier + 1, 'tier2', 2 x Tier + 1, and 'tier3', 3 x Tier, were tried)
     # each knob's default is the current rule; the other value is the text before the second Discipline pass
     jugg_heroics_rush=True,    # Juggernaut's Heroics, now Unstoppable's Flame, also trigger when it Rushes (before: only on a collision)
     jugg_shake_strike=True,    # Earthshaker also goes off when the Juggernaut's Strike hits (before: pushes only)
@@ -304,7 +304,8 @@ TUNE = dict(
     wash='free',               # Vigor Wash: Free, for 2 Flame (before: 'action', no Flame)
     wine='free',               # Raining Wine: Free, once a fight, for 2 Flame (before: 'action', never played)
     sanctuary='free',          # Sanctuary: Free, once a fight, for 2 Flame, and gives no vigor (before: 'action', never played)
-    crew_rungs=False,          # a crew of five, with no upgrades (before: True: four, then at rung 2 six with +1 Defense, and Loyalty's rung 3, -1 Guard)
+    crew_size='tier',          # the Boss's crew has 4 + Tier lackeys (before: a number: 5 at every Tier)
+    crew_rungs=False,          # no upgrades to the crew (before: True: four, then at rung 2 six with +1 Defense, and Loyalty's rung 3, -1 Guard)
     meat_cost=1,               # Flame Meat Shield costs (before: 0)
     get_him='press',           # Get Him!: for 1 Flame, your Press brings every lackey's, which hit like any Press (before: 'action', instead of yours, each with a roll)
     example='free',            # Make an Example: Free, once a turn (before: 'action')
@@ -1095,7 +1096,14 @@ KITS = {'Juggernaut': kit_juggernaut, 'The Boss': kit_boss, 'Shadeside Knife': k
 
 def crew_threshold(T):
     """The Boss's crew's mob threshold at the Boss's Tier T (disciplines.md, The Crew)."""
-    return {'fixed': 3, 'tier': T + 2, 'tier2': 2 * T + 1, 'tier3': 3 * T}[TUNE['crew_thr']]
+    return {'fixed': 3, 'tier': T + 2, 'tier2': 2 * T + 1, 'tier3': 3 * T, 'tier1': T + 1, 'least3': max(3, T)}[TUNE['crew_thr']]
+
+
+def crew_size(T):
+    """How many lackeys the Boss brings at Tier T."""
+    if TUNE['crew_rungs']:
+        return 6 if T >= 2 else 4
+    return 4 + T if TUNE['crew_size'] == 'tier' else TUNE['crew_size']
 
 
 def make_minion(owner, kind, bodies, Def, T, guard, edge, thr):
@@ -1376,7 +1384,7 @@ class Fight(foe_moves.Moves):
         self.pile = None       # That's Our Boss!: (target, round)
         for p in pcs:
             if p.disc == 'The Boss':
-                self.minions.append(make_minion(p, "crew", 6 if p.T >= 2 and TUNE['crew_rungs'] else 4 if TUNE['crew_rungs'] else 5, Def=7 + (1 if p.T >= 2 and TUNE['crew_rungs'] else 0),
+                self.minions.append(make_minion(p, "crew", crew_size(p.T), Def=7 + (1 if p.T >= 2 and TUNE['crew_rungs'] else 0),
                                                 T=1, guard=2, edge=1, thr=crew_threshold(p.T)))
 
     # --- helpers

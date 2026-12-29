@@ -122,7 +122,7 @@ A charger who rushes, collides and smashes foes into the scenery.
 
 A leader whose crew fights for them.
 
-- **Core trait, *The Crew***: You come with a **Lackeys** mob of five bodies that acts on your turn and is yours alone. Their threshold is your Tier + 2, so the crew toughens as you climb. Lost lackeys come back between fights.
+- **Core trait, *The Crew***: You come with a **Lackeys** mob that acts on your turn and is yours alone. It has 4 + your Tier bodies: five lackeys at Tier I, nine at Tier V. Its threshold is your Tier, but never less than 3. At every Tier it otherwise fights as a mob of Tier I *Guild thugs* ([Foes and encounters](foes.md#sample-foes)), but with no bonus to hit and Damage 1. Lost lackeys come back between fights.
 - **Halo active, *Loyalty***: Each lackey Press that hits gives you 1 Flame as well.
 - **Signature, *That's Our Boss!*** · Action: With at least one lackey standing, the whole crew piles on one foe. It's Immobile and Exposed, and every Press against it this round gives double Flame.
 

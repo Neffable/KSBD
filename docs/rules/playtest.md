@@ -2833,9 +2833,27 @@ The Cutter, Duellist, Shadeside Knife, Belligerent Knight, Boss, Halo-Bearer, At
 
 **Mistakes in the test, fixed.** Only Breath characters and the Wall ever Rescued a fallen ally, though anyone can, which made them look better in a party. A status put on a foe during its own turn ended at once, when it should last until the end of its next turn. And the Red Hand's mastered *Stone Fist* hit two foes at half damage, where one Strike does as much.
 
-**What's left.** The Boss and the Word-Smith are weaker at Tiers IV and V than at I, and the Refined is stronger. The martial trees aren't leveled again yet: with trees and spells the Disciplines are about 6 points apart in a party and 10 alone, on a small run of 1,280 fights each. That comes next, then the foes. The fights don't play *Quicksand*, *Trample*'s push, *Slow Time*'s longer reach or most talents that work outside a fight.
+**What's left.** The Boss ([since changed](#the-bosss-crew-grows-as-4-tier)) and the Word-Smith are weaker at Tiers IV and V than at I, and the Refined is stronger. The martial trees aren't leveled again yet: with trees and spells the Disciplines are about 6 points apart in a party and 10 alone, on a small run of 1,280 fights each. That comes next, then the foes. The fights don't play *Quicksand*, *Trample*'s push, *Slow Time*'s longer reach or most talents that work outside a fight.
 
 `level.py try 'setting=value' Discipline` tries a rule on one Discipline, `level.py roles` sorts the wins by the foes' roles, and `level.py foes` counts the roles. The rules before this one are `TUNE=rescue=breath,fist_burst=2,art_will=,white_def=0,pack_dmg=1,white_shades=1,cut_tier=,cut_talents=False,writhe=always,slow_daze=always,salt_weak=always,paper_cost=3,burn_cost=2,lovely_allies=True,law_shield=bash,way_vigor=0,unst_vigor=3,trample=rush,wreck_cost=3,beast_move=1,body_hp=0`.
+
+## The Boss's crew grows as 4 + Tier
+
+The Boss won 85% of party fights at Tier I but only 70% and 72% at Tiers IV and V, because the crew stayed at five while the foes kept growing. *The Crew* is now 4 + Tier lackeys: five at Tier I, nine at Tier V (December 2026). `level.py`, 10,240 fights for each number, give or take 0.8, no trees:
+
+| The Boss's crew | Party | Tiers I to V | Alone | Tiers I to V |
+| --- | --- | --- | --- | --- |
+| Before: five, threshold Tier + 2 | 77.0 | 85, 80, 78, 70, 72 | 78.3 | 83, 80, 77, 73, 79 |
+| 4 + Tier, threshold Tier + 2 | 82.0 | 85, 83, 84, 78, 80 | 85.2 | 83, 84, 85, 85, 90 |
+| **4 + Tier, threshold Tier, at least 3** | **78.3** | 85, 80, 78, 73, 75 | **79.7** | 83, 79, 76, 76, 85 |
+
+- **The bigger crew needed a price.** With the old threshold the Boss won more than every other Discipline, by 2 points in a party and 6 alone. The crew's worth is the hits it soaks, so its threshold pays: each lackey is as easy to drop as before at Tier I, and easier from Tier II.
+- **Other prices did little.** Tried with a threshold of Tier + 1: a dearer *Meat Shield*, a weaker *Rally*, a weaker Signature, less Defense, Guard or damage for the crew, and no boon for a big mob each took less than 1 point. Fewer lackeys Pressing with *Get Him!* did nothing.
+- **Alone the Boss is now the highest,** by about 1 point. A threshold of Tier, at least 2, brings that to 77.0, but drops Tier II to 70%.
+- With trees and spells (a small run, 1,280 fights each): 90.2 in a party and 86.2 alone, from 88.4 and 83.5.
+- The rules never gave the lackeys' numbers. They do now, as play mode and these fights always had them: Tier I *Guild thugs* with no bonus to hit and Damage 1.
+
+The rule before is `TUNE=crew_size=5,crew_thr=tier`. *Lieutenant* isn't simulated here; in play mode it still takes the place of one lackey.
 
 ## Still to test
 

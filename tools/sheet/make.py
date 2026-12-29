@@ -143,8 +143,8 @@ def page1():
 <div>{h("Passives", "always on")}{rows("pas", 4)}</div>
 <div class="comp">{h("Companion", "crew, beast or mount")}
 <div class="cv"><small>Name</small><span class="line">{v("comp")}</span></div>
-<div class="cv"><small>Lackeys</small><span class="six">{box()*6}</span><small>Threshold</small><span class="line">{v("thr")}</span></div>
-<div class="cv"><small>HP</small><span class="line"></span><small>Def</small><span class="line"></span><small>Dmg</small><span class="line"></span></div>
+<div class="cv"><small>Lackeys</small><span class="six">{box()*9}</span></div>
+<div class="cv"><small>HP</small><span class="line"></span><small>Def</small><span class="line"></span><small>Dmg</small><span class="line"></span><small>Threshold</small><span class="line">{v("thr")}</span></div>
 {lines("comp.text", 1)}</div>
 </div>
 
