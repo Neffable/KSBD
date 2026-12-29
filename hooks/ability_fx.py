@@ -258,7 +258,7 @@ FX_OK = {"edge", "dmg", "boon", "hit", "pierce", "ignGuard", "ignScale", "ignCov
          "holdDmg", "holdPush", "gate", "draw", "drawHit",
          "irider", "frider", "prider", "tag", "again", "pressLess", "missDmg", "recoil", "slay", "pursuit", "freeSprint", "freeMove",
          "rush", "curseSelf", "pastVig", "loanF", "dr", "pullClose", "armorX", "areaArmor", "healPress", "halfOut", "pushMore",
-         "buff", "hex", "cost", "critOn", "auraVs", "wall", "pressFlame", "endHurt", "reroll", "gambitCost", "lend",
+         "buff", "hex", "cost", "critOn", "auraVs", "wall", "pressFlame", "pressContempt", "endHurt", "reroll", "gambitCost", "lend",
          "scatter", "retort", "gather", "ram", "haloUp", "ward", "wordReach", "missWord",
          "startWill", "boonIn", "dmgIn", "pierceIn", "feintLess", "swapTwo", "soldiers", "extraInt", "dodge", "stay", "actAt",
          "first", "cantClash", "trample", "throwHit"}  # the fresh part of a stolen trick; a Strike nobody can clash
@@ -270,7 +270,7 @@ TRIG_WHAT = {"flame", "halo", "haloTo", "vig", "hp", "drain", "hurtSrc", "stSrc"
              "keepHalf", "keepAll", "burnClose", "nextStrikeDamage", "nextStrikeEdge", "move", "nextVs", "curseSrc",
              "curseFoes", "drainNear", "teamFlame", "hatredAll", "conceal", "markFoe", "nameFoe", "extraAct",
              "clearSt", "ask", "theirFlame", "nextBoon",
-             "wise", "points", "readFoe", "sheathe", "doom", "def", "freeRush", "store", "perch", "bell", "orbit", "unhide", "sate", "starve", "song", "drift", "hide", "bite", "hurtNear", "passVertigo"}
+             "wise", "points", "readFoe", "sheathe", "doom", "def", "freeRush", "store", "perch", "bell", "orbit", "unhide", "sate", "starve", "song", "drift", "hide", "bite", "hurtNear", "passVertigo", "contempt"}
 GIVE = {"nextBoon", "vig", "def", "flame", "hp", "act", "clear", "rescue", "halo", "clearSt", "press", "strike", "swap", "conceal", "half", "armor", "zero", "fetch", "skin"}
 SELF = {"act", "clear", "ward", "onestone", "flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt", "gate", "sheathe", "stepCut", "bloom",
         "plant", "beg", "contempt", "undying", "cursed", "vanish", "sink", "feed", "mount", "remount", "hide", "burn", "nextHit", "nextDmg", "strikeBoon", "wound"}
@@ -279,14 +279,14 @@ ATK_OK = {"weight", "fist", "flat", "halo6", "take", "kind", "tp", "n", "close",
           "after", "area", "half", "mainFull", "sunder", "hatred", "drain", "gain", "noInt", "move", "slay",
           "critSt", "uses", "guardMinus", "to", "x", "once", "noFlame", "guiltySt", "unconceal", "banish", "hatredAny", "hazx2",
           "strip", "full", "noLeave", "dmgFoes", "breakFeat", "dispel", "unbind",
-          "set", "brk", "mobFull", "selfDmg", "bothDmg", "bothDrain", "bothSt", "plus", "guard2", "pressDry", "curseVs", "untilAct", "stTurns", "crash", "crashFoe", "nearSt",
+          "set", "brk", "mobFull", "selfDmg", "bothDmg", "bothPush", "bothSt", "plus", "guard2", "pressDry", "curseVs", "untilAct", "stTurns", "crash", "crashFoe", "nearSt",
           "mainSt", "chain", "landPress", "noReturn", "areaR",
           # rush: move, Press and perhaps a Strike in one action
           "bands", "noOver", "slip", "then", "perFoe", "stOnce", "stFirst", "dropStep", "stPay", "actSt", "stMain", "critOnce", "shake", "last", "edgeMax",
           "res", "choice", "missHalf", "devilSt", "devilFull", "halfAll", "debt", "debt2", "allyBoon", "allIn", "dmgHits", "autoW", "eachGuard",
           "declIf", "willDecl", "max", "split", "many", "bend", "seeHidden", "boonIf", "curseNext", "curseIf", "splash",
           "loseInt", "fear", "haloDrain", "term", "knot", "spread", "hexIn", "hexTill", "mainDmg", "alsoMax", "alsoFull", "alsoPlus", "stay", "stayDrop", "also",
-          "hitFlame", "light2", "disarm", "allyVig", "dmgWill", "goBack", "sunderAll",
+          "hitFlame", "dry2", "disarm", "allyVig", "dmgWill", "goBack", "sunderAll",
           # styles
           "asTier1", "asDrawn", "hitMove", "proneDmg", "knives", "crashHaz", "unleash", "like", "drink", "water", "lit", "pullIn",
           "sleep", "eachFoe", "stopHeart", "noHeal", "vert", "vertClear", "ram",
@@ -311,7 +311,7 @@ COND_OK = {"declared", "bloodied", "tBloodied", "higher", "lower", "mob", "noArm
            "mySt", "tWise", "tRead", "aFirst", "tAtkAlly", "voice", "walls", "fromHigh", "noAtkLast", "hurt", "knows", "mateClose", "staff", "iron", "blade", "vert", "spun", "aimed", "speed", "rode2", "mounted",
            "hunt", "huntFar", "huntGuilty", "takeable", "adrift", "crash", "drift", "beast", "claws", "winded", "hitBlood", "hideLow", "hideUp", "tBitten", "savage", "focused",
            "shown", "burnt", "isPress", "moreFlame", "depth", "lit", "fuel", "noFuel", "clarity", "eye",
-           "fresh", "mateAt", "tFlame"}  # The Shadow Arts: a trick nobody here has seen, a foe your partner is on too
+           "fresh", "mateAt", "tFlame", "tMocked"}  # The Shadow Arts: a trick nobody here has seen, a foe your partner is on too
 
 
 def conds_ok(cs):
@@ -1156,16 +1156,21 @@ LINKS = [
     (r"Unarmed attacks deal 1 less damage to you", P("dr", n=1, **iff("aTag:Unarmed"))),
     (r"Strike, and if it drops the target, Strike again at another foe in reach", dict(x="atk", atk={"kind": "strike", "chain": 2})),
     # Two Kicks and the kicking trees
-    (r"Your first Press each fight gives 1 more Flame", P("pressFlame", n=1, on="press", once="fight")),
-    (r"Flicker Kick covers your first two Presses each turn", prider("Flicker Kick", swap={"firstTurn": "firstTurn:2"})),
-    (r"If both kicks of Two Kicks are at the same foe, it also loses 1 Flame", rider("Two Kicks", bothDrain=1)),
+    (r"Your first Press each fight gives 1 more Contempt", P("pressContempt", n=1, on="press", once="fight")),
+    (r"None of your Presses can be answered by an interrupt", P("noInt", n=1, on="press")),
+    (r"If both kicks of Two Kicks are at the same foe, you may also push it one band", rider("Two Kicks", bothPush=1)),
     (r"After Rain of Heels moves you, make one Press against a foe at Close to where you land", rider("Rain of Heels", landPress=1)),
-    (r"Its target also takes a curse on its first attack against you", rider("Is That All?", curseVs=1)),
-    (r"Once a round, that foe also takes a curse on its next attack", P("trig", on="missed", what="curseSrc", n=1, once="round")),
+    # what a miss does is in play.js: prideMiss, scornHate, mocked, shameOn
+    (r"A foe whose attack misses you gains Hatred of you until the end of its next turn", tag("scornMiss")),
+    (r"A foe you Press gains the same Hatred", tag("scornPress")),
+    (r"When a foe misses you, it can't clash with you or use an interrupt against you until the end of your next turn", tag("mock")),
+    (r"Your Strikes against a foe you've mocked also get \+1 boon", P("boon", n=1, on="strike", **iff("tMocked"))),
+    (r"The first time each foe misses you in a fight, it can't attack anyone but you until the end of its next turn", tag("shame")),
+    (r"At the start of your turn, gain 1 Contempt if two or more foes are at Close", P("trig", on="turn", what="contempt", n=1, **iff("crowd:2"))),
     (r"After a Press hit this turn, your kicks also reach Short when you Strike", P("reach", n=1, on="strike", tag="Unarmed", **iff("pressHit"))),
     (r"A Press that hits from Short also pulls the target to Close", P("pullClose", n=1, on="press", **iff("far"))),
     (r"Sweep also knocks Prone a second foe at Close to the target", rider("Sweep", nearSt=["Prone"])),
-    (r"[Ww]hile an ally is at Close to your target, your Press from Short gives 1 more Flame", P("pressFlame", n=1, on="press", once="round", **iff("tAllyClose", "far"))),
+    (r"[Ww]hile an ally is at Close to your target, your Press from Short gives 1 more Contempt", P("pressContempt", n=1, on="press", once="round", **iff("tAllyClose", "far"))),
     # Head of John
     (r"Your first Headbutt that hits each foe in a fight makes it Dazed", rider("Headbutt", stFirst=["Dazed"])),
     (r"When a Headbutt hits, you can spend 1 Flame to leave the target Immobile", rider("Headbutt", stPay=["Immobile"])),
@@ -1307,7 +1312,8 @@ CODED = {
     "Hold the Draw", "Through Stone", "Breath Held Long", "Whiskers Blown Off", "Blown Aside", "Over the Horizon", "Say It Aloud", "Judge Twice",
     "It Can Hear the String", "Wild with Joy",
     # Leisure Kicks
-    "Beneath My Feet", "Fine Silk", "The Sleeve Falls Back", "They All Saw That", "Wipe Your Hands", "Perhaps You Were Worthy", "Both Hands",
+    "Beneath My Feet", "Fine Silk", "The Sleeve Falls Back", "They All Saw That", "Wipe Your Hands", "Not Worthy After All", "Both Hands",
+    "Out of Nowhere", "Nobody Gets Up",
     # Invincible Heavy Crashing Wave
     "Rising Tide", "High Tide", "Undertow", "Breaking Wave", "Heavy Crash", "One Hundred Thirty", "Riptide", "Second Wave", "Shout That Moves the Sea",
     "Mendicant's Vow", "Old Friend, the Jug", "Nothing to Cling To", "Swinging Wide", "Pass the Jug", "Nowhere Left to Fall", "The First Step to Royalty",

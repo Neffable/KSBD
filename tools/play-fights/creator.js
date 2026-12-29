@@ -90,6 +90,13 @@ const srv = http.createServer((q, s) => {
   A.deepEqual(old.nodes, { [FHS]: kept }); A.equal(old.form, '');
   old = await oldSave({ [FIVE]: ['root', 'Answer in Wood'], [FHS]: full, 'Sword Law': ['root'] }, 'Sword Law'); // one companion art each
   A.deepEqual(old.nodes, { [FIVE]: ['root', 'Answer in Wood'], 'Sword Law': ['root'] });
+  // Leisure Kicks tidied up (29 December 2026): two nodes have new names, two gambits became passives, and Sweep needs a kicking node now
+  const LK = 'Leisure Kicks';
+  old = await oldSave({ [LK]: ['root', 'Flicker Kick', 'Flicker Again', 'Is That All?', 'Hands in Sleeves', 'They All Saw That', 'Perhaps You Were Worthy', 'Sweep', 'Mock the Fallen', 'Laugh at Them', 'Shame'] }, LK, ['t:' + LK + ':Is That All?', 't:' + LK + ':Shame', 't:' + LK + ':Sweep']);
+  A.deepEqual(old.nodes[LK], ['root', 'Flicker Kick', 'Is That All?', 'Hands in Sleeves', 'They All Saw That', 'Not Worthy After All', 'Sweep', 'Mock the Fallen', 'Laugh at Them', 'Shame']); A.deepEqual(old.loadout, ['t:' + LK + ':Sweep']);
+  ['Shame', 'Is That All?', 'Not Worthy After All'].forEach(n => A(old.play.abil.includes(n), n + ' reaches play mode'));
+  old = await oldSave({ [LK]: ['root', 'Hands in Sleeves', 'Sweep'] }, LK);
+  A.deepEqual(old.nodes[LK], ['root', 'Hands in Sleeves']); // its XP comes back
   // abilities the rules have dropped: another takes each one's place at no cost, with the free talent it had
   {
     const c = await b.newContext({ viewport: { width: 1440, height: 900 } }), p = await c.newPage();

@@ -1000,7 +1000,7 @@ What this showed:
 - **The killing blow earns its place.** It's worth 3 to 6 points, though it isn't something a fighter does every turn.
 - **Wealth helps, but only a little**: about 2 points.
 - **It's still below Crashing Wave**, as the lore says it should be, and close to Sword Souls and Diamond Soul.
-- **Tier II is its best Tier**, because *Two Kicks* arrives there. It was the same before the rebuild (+25). Two full Presses in one action were too much with Contempt on top (+32 at Tier II), so the second kick now gives 1 Flame if it hits and none if it misses.
+- **Tier II is its best Tier**, because *Two Kicks* arrives there. It was the same before the rebuild (+25). Two full Presses in one action were too much with Contempt on top (+32 at Tier II), so the second kick gave only 1 Flame. It has given none since [the tidy-up](#leisure-kicks-reworked).
 - **A cheap blow was easy to answer.** With only a little Flame behind it, foes could clash with the killing blow for next to nothing, and about half of them failed at Tier V. That's why nobody can clash with it.
 
 The script has no bands and no capstone, and leaves out *Pour Another*, *Sweep* and what follows from it. Reach and room to move make the style a little better than it looks here.
@@ -3262,6 +3262,28 @@ One Pankrash fighter with three fighters of other styles: how many more fights i
 - **Not played by the script:** throws, hazards, Halo from a crowd, allies' Strikes turned, *Arrows Too*, *Empty the Hand* and the capstone.
 
 `python3 tools/combat-sim/pankrash.py` runs the table. Like Sword Law's, it lets anyone Declare, so don't compare it with the older style tables.
+
+## Leisure Kicks, reworked
+
+[Leisure Kicks](styles.md#leisure-kicks) got one idea to follow: *nobody here deserves my hands*. Feet are for the fight and hands are for the kill, and everything that taunts now happens because a foe missed, not in place of your Strike. Nineteen things changed. The Form, Contempt, the torn silk, the killing blow and the capstone didn't.
+
+One Leisure Kicks fighter with three fighters of other styles: how many more fights in 100 the party wins than with a fighter who has no style. Before / after, 12,000 fights a cell (7,500 for the two styles on the right), three kinds of fight averaged. Differences of 1 point are mostly luck.
+
+| Tier | Faster Than the Eye | Den of Sin | Unworthy of My Fists | Sword Law | The Art of Cutting |
+| --- | --- | --- | --- | --- | --- |
+| I | 4 / 5 | −6 / 3 | 4 / 5 | 14 | 6 |
+| II | 12 / 8 | −4 / 8 | 4 / 6 | 13 | 10 |
+| III | 18 / 14 | 5 / 18 | 9 / 10 | 17 | 23 |
+| IV | 23 / 19 | 7 / 19 | 12 / 12 | 15 | 23 |
+| V | 12 / 12 | 11 / 14 | 13 / 10 | 15 | 23 |
+
+- **Den of Sin was worse than no style at all.** *Is That All?* and *Shame* were gambits, and a gambit spends your Strike. *Shame* alone cost 11 points at Tier IV. Both now happen when a foe misses you.
+- **The kicks come down a little.** The second kick's 1 Flame was worth about 5 points at Tier II, so it's gone. The best mix of branches at Tier II went from 14 to 10.
+- ***Mock the Fallen* stops clashes for a reason.** As a loss of 1 Guard it measured the same as nothing.
+- **The hands still pay.** At Tier IV the killing blow is worth about 6 points.
+- **Not played by the script:** pushes, bands, Prone, Halo, *Flicker Kick*, *Out of Nowhere* and the capstone.
+
+`python3 tools/combat-sim/leisure.py` runs the table. It lets anyone Declare, so don't compare it with the older style tables. `builds.py proud`, further up this page, still plays the tree as it was before.
 
 ## Still to test
 

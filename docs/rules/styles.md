@@ -693,17 +693,19 @@ Pride with legs. You fight with your hands in your sleeves, because nobody here 
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Flicker Kick** | Passive · Unarmed | Form | Your first Press each turn can't be answered by an interrupt. |
-| I | **Light Toes** | Passive · Unarmed | Form | Your first Press each fight gives 1 more Flame. |
+| I | **Flicker Kick** | Passive · Unarmed | Form | None of your Presses can be answered by an interrupt. |
+| I | **Light Toes** | Passive · Unarmed | Form | Your first Press each fight gives 1 more Contempt. |
 | I | **Long Legs** | Passive · Unarmed | Form | Your Presses reach Short. |
-| II | **Two Kicks** | Active · Press | Flicker Kick | Make two Presses. The second gives 1 Flame. |
-| II | **Flicker Again** | Upgrade of *Flicker Kick* | Flicker Kick | Flicker Kick covers your first two Presses each turn. |
+| II | **Two Kicks** | Active · Press | Flicker Kick | Make two Presses. The second gives no Flame. |
+| II | **Sweep** | Active · Press | Flicker Kick or Light Toes | A Press that also knocks the target Prone on a hit. |
 | II | **Kick Them While Down** | Passive · Unarmed | Flicker Kick or Light Toes | +2 to hit Prone foes. |
 | II | **Longer Legs** | Upgrade of *Long Legs* | Long Legs | After a Press hit this turn, your kicks also reach Short when you Strike. |
 | II | **Hook the Ankle** | Upgrade of *Long Legs* | Long Legs | A Press that hits from Short also pulls the target to Close. |
-| II | **Wolf Kicks** | Passive · Unarmed | Long Legs + Wolf's Partner ([The Shadow Arts](#the-shadow-arts)) | Once a round, while an ally is at Close to your target, your Press from Short gives 1 more Flame. |
+| II | **Wolf Kicks** | Passive · Unarmed | Long Legs + Wolf's Partner ([The Shadow Arts](#the-shadow-arts)) | Once a round, while an ally is at Close to your target, your Press from Short gives 1 more Contempt. |
 | III | **Kick the Head Off** | Passive · Unarmed | Two Kicks | If both kicks of Two Kicks are at the same foe, it's also Dazed, once a fight for each foe. |
-| III | **Both Feet** | Upgrade of *Two Kicks* | Two Kicks | If both kicks of Two Kicks are at the same foe, it also loses 1 Flame. |
+| III | **Both Feet** | Upgrade of *Two Kicks* | Two Kicks | If both kicks of Two Kicks are at the same foe, you may also push it one band. |
+| III | **Spinning Sweep** | Upgrade of *Sweep* | Sweep | Sweep also knocks Prone a second foe at Close to the target. |
+| III | **Kick Out of the Ring** | Passive | Sweep + Pankration Hold ([Pankrash Circle Fighting](#pankrash-circle-fighting)) | A Sweep against a foe you're holding also pushes it one band when you let go. |
 | III | **Kicked Off the Leaf** | Passive | Two Kicks + Fingertip Push ([Flying Snow](#flying-snow)) | After your second Press hit in a turn, move one band for free, ignoring Withdraw. |
 | IV | **Rain of Heels** | Active · Press | Kick the Head Off or Both Feet | Make a Press against every foe at Close, then move one band. |
 | IV | **Land Kicking** | Upgrade of *Rain of Heels* | Rain of Heels | After Rain of Heels moves you, make one Press against a foe at Close to where you land. |
@@ -712,19 +714,19 @@ Pride with legs. You fight with your hands in your sleeves, because nobody here 
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Is That All?** | Gambit (1 Flame) | Form | The target gains Hatred of you. |
+| I | **Is That All?** | Passive | Form | A foe whose attack misses you gains Hatred of you until the end of its next turn. |
 | I | **Fine Silk** | Passive | Form | The first time each fight that a Strike would cost you Contempt, it doesn't. You had the good robe on. |
 | I | **Stand on One Foot** | Passive | Form | You can't be knocked Prone, and difficult features never slow you. |
-| II | **Mock the Fallen** | Passive | Is That All? | When a foe misses you, it loses 1 Flame. |
-| II | **Not Even Looking** | Upgrade of *Is That All?* | Is That All? | Its target also takes a curse on its first attack against you. |
+| II | **Mock the Fallen** | Passive | Is That All? | When a foe misses you, it can't clash with you or use an interrupt against you until the end of your next turn. |
+| II | **Not Even Looking** | Upgrade of *Is That All?* | Is That All? | A foe you Press gains the same Hatred. |
 | II | **Too Angry to Aim** | Passive | Is That All? | Foes with Hatred of you take a curse on Strikes against you. |
 | II | **Pour Another** | Active · Action | Is That All? or Fine Silk | Once a fight, stop for a drink: gain 2 Contempt. Every foe within Short gains Hatred of you. |
 | II | **Bribes and Favours** | Passive | Fine Silk | Once an adventure, buy a favour from somebody in office with no roll: a gate opens, or a magistrate looks the other way. They'll want one back. |
-| III | **Den of Sin** | Passive | Mock the Fallen or Pour Another | Gain +1 Flame each round you're in reach of two or more foes. |
-| III | **Laugh at Them** | Upgrade of *Mock the Fallen* | Mock the Fallen | Once a round, that foe also takes a curse on its next attack. |
+| III | **Den of Sin** | Passive | Mock the Fallen or Pour Another | At the start of your turn, gain 1 Contempt if two or more foes are at Close. |
+| III | **Laugh at Them** | Upgrade of *Mock the Fallen* | Mock the Fallen | Your Strikes against a foe you've mocked also get +1 boon. |
 | III | **Deeper Into Trouble** | Passive · Unarmed | Mock the Fallen | Your Strikes deal +2 damage to foes with Hatred of you. |
 | III | **Don't Touch the Silk** | Interrupt | Fine Silk | When hit by a foe at Close, push it one band and move one band away. |
-| IV | **Shame** | Gambit (3 Flame) | Den of Sin or Laugh at Them | The target is Weakened and can't use its Form until your next turn. |
+| IV | **Shame** | Passive | Den of Sin or Laugh at Them | The first time each foe misses you in a fight, it can't attack anyone but you until the end of its next turn. |
 
 **Branch: Unworthy of My Fists** (the killing blow, and everyone who saw it). Keystone **Both Hands** adds to the Form: the killing blow ignores Armor.
 
@@ -732,20 +734,21 @@ Pride with legs. You fight with your hands in your sleeves, because nobody here 
 | --- | --- | --- | --- | --- |
 | I | **Hands in Sleeves** | Passive | Form | The first time a foe misses you each fight, gain 2 Halo. You never took your hands out of your sleeves. |
 | I | **The Sleeve Falls Back** | Upgrade of *Beneath My Feet* | Form | Your killing blow gets +1 boon. |
-| II | **Sweep** | Active · Press | Hands in Sleeves or The Sleeve Falls Back | A Press that also knocks the target Prone on a hit. |
+| II | **Out of Nowhere** | Upgrade of *Beneath My Feet* | Hands in Sleeves or The Sleeve Falls Back | Before a killing blow, you may move one band toward the target for free, ignoring Withdraw. |
 | II | **They All Saw That** | Passive | Hands in Sleeves or The Sleeve Falls Back | When your killing blow drops a foe, every other foe within Short of you loses 1 Guard, as if a Press had hit it. |
 | III | **Wipe Your Hands** | Passive | They All Saw That | When your killing blow drops a foe, gain Flame equal to half your Contempt (rounded up). |
-| III | **Perhaps You Were Worthy** | Passive | They All Saw That | When your killing blow leaves a foe standing, gain 1 Halo for each Contempt you lose. |
-| III | **Heel on the Neck** | Passive | Sweep + Mock the Fallen | A foe you've knocked Prone loses 1 Flame at the start of its turn and needs an action, not its free move, to stand. |
-| III | **Spinning Sweep** | Upgrade of *Sweep* | Sweep | Sweep also knocks Prone a second foe at Close to the target. |
-| III | **Kick Out of the Ring** | Passive | Sweep + Pankration Hold ([Pankrash Circle Fighting](#pankrash-circle-fighting)) | A Sweep against a foe you're holding also pushes it one band when you let go. |
-| IV | **Both Hands** | Passive | Wipe Your Hands or Perhaps You Were Worthy or Spinning Sweep | Once a turn, when your killing blow drops a foe, your other hand can hit another bloodied foe at Close for half that damage, with no roll. If that one is still standing, you lose all your Contempt. |
+| III | **Not Worthy After All** | Passive | They All Saw That | When your killing blow drops a foe, gain 1 Halo for each Contempt you hold. |
+| III | **Nobody Gets Up** | Upgrade of *Beneath My Feet* | Out of Nowhere or They All Saw That | Before you roll a killing blow, you can bet more. It deals 4 extra damage for each Contempt instead of 2. If the foe is still standing, you're also Exposed. |
+| III | **Heel on the Neck** | Passive | Sweep + Mock the Fallen | A foe you've knocked Prone needs an action, not its free move, to stand. |
+| IV | **Both Hands** | Passive | Wipe Your Hands or Not Worthy After All or Nobody Gets Up | Once a turn, when your killing blow drops a foe, your other hand can hit another bloodied foe at Close for half that damage, with no roll. If that one is still standing, you lose all your Contempt. |
 
 **Capstone (Tier V, two keystones):** **The Head Leaves the Body** · Strike: once a fight, while you hold as much Contempt as you can, a killing blow against any foe at Close, bloodied or not. If it leaves the target bloodied, the target is defeated.
 
 ??? note "Design note"
 
     This style used to follow every kick with a punch, every turn, and the lore says the opposite. The hands are for killing blows only. So now they're the rarest thing in the style, and using them on someone who survives costs you everything. The oath and the wine are Kin Kiran's own, from the lore. Contempt, the torn silk and what they do in a fight are our reading. It's a mirror of [Invincible Heavy Crashing Wave](#invincible-heavy-crashing-wave), the style that threw her off her mountain: that one is strongest at its lowest and is weakened by wealth, while this one is strongest untouched and likes a little luxury (see the [mock fights](playtest.md#pride)).
+
+    The nodes were tidied up around one idea: *nobody here deserves my hands*. The first branch is how you kick, so the sweeps are there. The second is how you get under their skin: a miss is what sets it off, so none of it costs you your Strike. The third is the finish, and both new nodes there are about the killing blow. The [tests](playtest.md#leisure-kicks-reworked) compare the old tree with this one.
 
 ## Head of John
 
