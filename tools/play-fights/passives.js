@@ -44,7 +44,9 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   const next = await p.evaluate(async () => { const g = KSBDPlay.state(), T = KSBDPlay._t, u = g.turn.u, f = g.units.filter(x => x.side === 'foe')[1]; await T.press(u, f); T.render(); return f.name; });
   A.deepEqual(await line(), { [next]: 'The Line 1' });
   A.deepEqual(await p.evaluate(() => [...document.querySelectorAll('.kp-tg .kp-tgline')].map(e => [e.parentNode.dataset.tgt === KSBDPlay.state().units.filter(x => x.side === 'foe')[1].id, e.textContent])), [[true, 'The Line 1']]); // whoever is targeted
-  await p.evaluate(async () => { const g = KSBDPlay.state(), T = KSBDPlay._t, u = g.turn.u; u.F = 9; await T.strike(u, g.units.filter(x => x.side === 'foe')[1], 4, {}); T.render(); });
+  // the Strike adds it to the damage and spends it (a foe with bodies to spare, so it isn't gone just because the foe is)
+  const dealt = await p.evaluate(async () => { const g = KSBDPlay.state(), T = KSBDPlay._t, u = g.turn.u, f = g.units.filter(x => x.side === 'foe')[1], n = g.log.length; f.bodies = f.startBodies = 40; f.Def = -20; u.F = 9; await T.strike(u, f, 4, {}); T.render(); return g.log.slice(n).map(e => e.html).join(' | '); });
+  A.match(dealt, /The Line \+1/);
   A.deepEqual(await line(), {}); A.ok((await now(p)).includes('The Line 0'));
   A.deepEqual(await pass(p), ['One Cut', 'Clean Line', 'Edge of Intent', 'Half-Step', 'Hair-Fine Edge', 'Parting Cut']);
   await note(p, 'Half-Step').hover(); A.match((await tip(p)).text, /After a Press, move one band for free/);
