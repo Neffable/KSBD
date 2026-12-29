@@ -482,12 +482,14 @@
     "Both Hands": "Once a turn, when your killing blow drops a foe, your other hand can hit another bloodied foe at Close for half that damage, with no roll. If that one is still standing, you lose all your Contempt. Your killing blow ignores Armor (the keystone's bonus).",
     "Aligned Meridians": "Your Presses and Strikes are invisible palms of air: they reach Short at Tier I, Medium from Tier II and Long from Tier IV. Once a turn, a Strike at one foe throws 2 palms, or 3 from Tier IV. The first is the Strike. Each of the others rolls its own d20 at any foe in reach and deals 2 damage that ignores Armor. While you have Hatred, you throw only one.",
     "No Wasted Palm": "Once a turn, when one of the palms after your first misses, roll it again.",
-    "A Palm for Everyone": "When your palms hit two or more different foes in one flurry, each of them loses 1 Flame.",
-    "Every Palm Lands": "When every palm of a flurry hits, the last one deals 1 more damage.",
+    "A Palm for Everyone": "Every palm that hits a mob removes a body, instead of one body between them.",
+    "Every Palm Lands": "When every palm of a flurry hits, throw one more.",
     "Too Many to Count": "A foe hit by two or more palms of one flurry takes a curse on its next attack.",
-    "It Looked Like Nothing": "Your first Strike each fight can't be clashed and can't be answered by an interrupt.",
-    "The Great Palm": "Free. Throw all your palms as one, until you turn it off: one roll, at one foe, and it ignores Scale. If it hits, your other palms land with it, for 2 damage each, or 4 against anything bigger than you. If it misses, they all miss.",
-    "Handprint in the Street": "When the great palm hits, the target is knocked Prone, and every other foe at Close to it takes 2 damage.",
+    "It Looked Like Nothing": "A foe that isn't at Close can't clash your Strikes.",
+    "No Sky for the Wicked": "When your Strike hits a foe in the air, it falls: 2 damage for each band, and it's Prone.",
+    "Hold back the Press": "Restraint. While it's on, a Strike you make before you've used your Press throws one more palm, and your Press is spent for the turn. A Strike with your last action always gets it.",
+    "The Great Palm": "Free. Throw all your palms as one, until you turn it off: one roll, at one foe, and it ignores Scale. Against anything bigger than you it gets +1 boon. If it hits, your other palms land with it, for 2 damage each, or 4 against anything bigger than you. If it misses, they all miss.",
+    "Handprint in the Street": "When the great palm hits, the target is knocked Prone, and every other foe at Close to it takes damage equal to your Tier. Armor doesn't lessen it.",
     "Empty Palm Vanquishes the Wicked": "Free, once a fight, at Halo 6, right after a flurry in which three or more palms hit. The foe you Struck and every foe at Close to it take damage equal to your Tier and are Dazed. You throw one more palm (the keystone's bonus).",
     "The First Palm": "Once a fight, at Halo 6: Strike every foe you can see, at full damage, for one wager.",
     "Rising Tide": "The wave: once a turn, when your Strike hits a foe at Close, you throw it into the next foe at Close to it, and so on. It catches as many more as your Depth, with no roll, for 2 damage, then 3, then 4, minus Armor. Depth: 1, less your Burden, and 1 more for each cup, while you're bloodied, and while two foes or a mob are at Close.",
@@ -564,7 +566,7 @@
     "Drop Form": "Free, once a turn, before you attack. Drop your Form and stand in none: you lose its effect, upgrades and keystones, and keep everything else. Taking up a Form again is a Change Form, for an action.",
     "Free Rush": "One Down, Next. You dropped a foe: Rush another one, without spending an action, your Press or your free move.",
     "Petal move": "Falling Petals. Move to Close with the foe that hit an ally at your side, as your free move, even if you've used it.",
-    "Hold back": "Teacher's Bruise. While it's on, your Strikes get +1 boon and a foe they drop is beaten, not dead.",
+    "Hold back": "Teacher's Bruise. While it's on, a foe your Strikes drop is beaten, not dead, and your Strikes get +1 boon against bloodied foes.",
     "Subdue": "Without Harm. Your next Strike deals no damage; on a hit the target is Pacified and can't act on its next turn.",
     "Release breath": "Store the Breath. Your next Strike lets out all the Flame you've stored, as extra damage.",
     "Pay in blood": "Blood Price, once a round. Turn HP into Flame for this turn's Strike: 2 HP for each. What you don't use is gone.",
@@ -875,7 +877,7 @@
     // style nodes, the same change
     "The Shade Cuts": ["The shade Afterimage leaves behind makes a Press against the attacker with your bonus, and you gain its Flame", "The shade Afterimage leaves behind makes a Press against the attacker with your bonus, which gives you no Flame but lowers its Guard by 2"],
     "Second Breath": ["+1 HP per Tier. Also gain 1 Flame the first time you're bloodied each fight", "+1 HP per Tier. Start each fight with +1 Flame"],
-    "Every Palm Lands": ["When every palm of a flurry hits, gain 1 Flame", "When every palm of a flurry hits, the last one deals 1 more damage"],
+    "Every Palm Lands": ["When every palm of a flurry hits, gain 1 Flame", "When every palm of a flurry hits, the last one deals 1 more damage", "When every palm of a flurry hits, throw one more"],
     "Laugh at Them": ["You gain the Flame the foe loses", "Once a round, that foe also takes a curse on its next attack"],
     "Fire in the Belly": ["If you're burning empty at the start of your turn, gain 1 Flame", "While you're burning empty, your Strikes deal +2 damage"],
     "Drift Away": ["Drift Aside also gives you 1 Flame", "Drift Aside costs 2 Flame"],
@@ -2323,12 +2325,13 @@
       var sc = clamp(a.T - t.T, -3, 3);
       if (sc > 0) { b += sc; why.push("Scale"); } else if (sc < 0) { c -= sc; why.push("Scale"); }
     }
-    var still = gtag(t, "readAir"), bow = blindAim(a, t); // Read the Air: nothing about how you stand helps them
-    if (S(t, "Prone") && band(a, t) === 0 && !still) { b++; why.push("Prone"); }
+    if (kind === "strike" && (o.great || o.preview && !o.area && greatOn(a)) && gcond("bigger", a, t, {})) { b++; why.push("The Great Palm"); }
+    var bow = blindAim(a, t);
+    if (S(t, "Prone") && band(a, t) === 0) { b++; why.push("Prone"); }
     if (S(t, "Stunned")) { b++; why.push("Stunned"); }
     if (a.roundFlags && a.roundFlags.aim && kind === "strike" && band(a, t) >= 1) { b++; why.push("Aimed"); delete a.roundFlags.aim; }
     var nose = a.def && a.def.smells;
-    var sees = nose || bow || seesNear(a, t) || heartOf(a, t) || gtag(a, "arrowBend") || o.seeHidden || (a.gp && (gtag(a, "seeHidden") || gtag(a, "wordSees") && (afx(o.gname || o.label) || {}).word)); // No Illusion: concealment hides nothing
+    var sees = nose || bow || seesNear(a, t) || heartOf(a, t) || gtag(a, "arrowBend") || gtag(a, "readAir") || o.seeHidden || (a.gp && (gtag(a, "seeHidden") || gtag(a, "wordSees") && (afx(o.gname || o.label) || {}).word)); // No Illusion: concealment hides nothing
     if (S(a, "Blinded") && !nose && !bow) { c++; why.push("Blinded"); }
     if (S(a, "Pacified") && kind !== "press") { c++; why.push("Pacified"); }
     if (S(a, "Hatred") && a.hated && a.hated !== t.id) { c++; why.push("Hatred"); }
@@ -2347,7 +2350,7 @@
       if (a.has && a.has.Student && attackedLately(a, t)) { b++; why.push("Student"); }
     }
     var over = alt(a) > alt(t) || a.diving === t.id;
-    if ((over || alt(a) === alt(t) && !featU(t, "high") && (featU(a, "high") || a.gp && gflag(a, "high", t, gctx(a, t, kind, o)))) && !still) { b++; why.push("high ground"); }
+    if ((over || alt(a) === alt(t) && !featU(t, "high") && (featU(a, "high") || a.gp && gflag(a, "high", t, gctx(a, t, kind, o))))) { b++; why.push("high ground"); }
     if (a.diving && !o.preview) a.diving = null;
     if (a.gp && a.gp.length) { var gb = gsum(a, "boon", kind, t, gctx(a, t, kind, o)); if (gb.n) { b += gb.n; why.push(gb.why.join(", ")); } }
     if (t.gp) { var gc = gsum(t, "curseIn", null, a, gctx(t, a, kind, o)); if (gc.n) { c += gc.n; why.push(gc.why.join(", ")); } }
@@ -2393,7 +2396,7 @@
     if (a.def && a.def.excise && bloodied(t)) { b++; why.push("Excise the Weakness"); }
     if (o.boons) { b += o.boons; why.push(o.gen ? o.gen : "charge"); }
     if (o.curseX) { c += o.curseX; why.push(o.curseWhy || "interrupt"); }
-    if (kind === "strike" && a.holdBack && gtag(a, "mercy")) { b++; why.push("Teacher's Bruise"); }
+    if (kind === "strike" && a.holdBack && !o.palm && bloodied(t) && gtag(a, "mercy")) { b++; why.push("Teacher's Bruise"); }
     if (a.side === "foe" && S(a, "Immobile")) {
       var pin = sideOf("pc").filter(function (p) { return p !== t && (a.heldBy === p.id || a.st.Immobile.src === p.id) && gtag(p, "pinned"); })[0];
       if (pin && t.side === "pc") { c++; why.push("Pinned Blossom"); }
@@ -2474,7 +2477,7 @@
     var def = defense(t, a) + (o.defBonus || 0);
     var cov = coverBonus(t, a);
     if (cov) {
-      var icv = !o.ignCover && a.gp && (kind === "strike" || gtag(a, "arrowBend")) && gmatch(a, "ignCover", null, t, gctx(a, t, kind, o)).sort(function (x, y) { return (x.once ? 1 : 0) - (y.once ? 1 : 0); })[0];
+      var icv = !o.ignCover && a.gp && (kind === "strike" || gtag(a, "arrowBend") || gtag(a, "readAir")) && gmatch(a, "ignCover", null, t, gctx(a, t, kind, o)).sort(function (x, y) { return (x.once ? 1 : 0) - (y.once ? 1 : 0); })[0];
       if (icv) onceUse(a, icv);
       if (o.ignCover || icv) def -= cov;
     }
@@ -2685,6 +2688,7 @@
   // a hero the player controls has dropped to 0 HP with their Scar unused: ask
   async function settleScars() {
     if (!G) return;
+    G.units.forEach(function (x) { if (x.wiseDue) { x.wiseDue = false; if (alive(x) && enemies(x).some(alive)) gtrig(x, "fightStart", null, { only: "wise" }); } }); // Detachment: the next weakest
     for (var bi = 0, bl = G.units.filter(function (u) { return u.beast; }); bi < bl.length; bi++) { beastVigor(bl[bi]); if (!(G.turn && G.turn.u === bl[bi])) await claws(bl[bi]); }
     while (G.falling && G.falling.length && !G.over) {
       var fa = G.falling.shift(), fb = byId(fa.by), ft = byId(fa.id);
@@ -2730,6 +2734,7 @@
     if (src && src.side !== t.side) breathKill(src, t);
     if (src && src.side !== t.side && src.has && src.has["By the Ankle"] && alive(src) && G.turn && G.turn.u === src) { src.borrowed = { n: src.T, ends: 2, why: "By the Ankle" }; log("pc", nm(src) + " still has " + nm(t) + " by the ankle: +" + src.T + " damage on the next Strike."); }
     if (src && src.gp && src.side !== t.side) gtrig(src, "drop", t, {});
+    G.units.forEach(function (x) { if (x.side !== t.side && x.wise && x.wise.indexOf(t.id) >= 0 && alive(x) && gtag(x, "wiseNext")) x.wiseDue = true; }); // Detachment, once it's down
     if (src && src.side !== t.side) gatherWay(src);
     if (src && src.side !== t.side && src.disc === "Word-Smith" && alive(src)) { src.will = Math.min(6, (src.will || 1) + src.T); log("pc", nm(src) + "'s Will die rises to " + src.will + " (Will rider)."); }
     // Rot Spreads: the poison jumps to one foe at Close
@@ -3747,7 +3752,7 @@
     if (S(t, "Vulnerable")) n += 2;
     if (o.mult >= 2) n *= o.mult;
     if (o.half || t.kettle || t.halfBy || skinHard(a) || gx && gmatch(a, "halfOut", "strike", t, gx).length) n = Math.ceil(n / 2);
-    if (o.great) n += greatDmg(a, t, airPalms(a));
+    if (o.great) n += greatDmg(a, t, o.greatN || airPalms(a));
     n -= tenetsCut(t, a);
     return a.whole ? 0 : Math.max(0, n);
   }
@@ -4790,10 +4795,15 @@
     var near = lowForm(a) && band(a, t) <= (a.has["Two Palms, One Wave"] ? 1 : 0), bow = (a.drawN || a.asHold) && !(o && o.noPay) ? holdOn(a, t) : 0, r;
     if (bow >= 4) { o = o || {}; o.legend = o.auto = o.noClash = true; }
     a.fromHid = S(a, "Concealed");
-    if (airForm(a) && a.firstStrike && a.has["It Looked Like Nothing"]) { o = o || {}; o.noClash = o.noReact = true; }
+    if (airForm(a) && band(a, t) >= 1 && a.has["It Looked Like Nothing"]) { o = o || {}; o.noClash = true; }
     var palms = o && (o.area || o.noPay) ? 0 : palmsLeft(a);
-    if (palms) { o = o || {}; T().flurry = true; o.great = throwsGreat(a, t); }
+    if (palms) {
+      o = o || {}; o.great = throwsGreat(a, t); o.greatN = palms;
+      if (restrained(a)) { T().pressed = true; log("pc", nm(a) + " holds back the Press and throws one more palm (Restraint)."); }
+      T().flurry = true;
+    }
     r = await strikeOnce(a, t, w, o);
+    if (airForm(a) && r.hit && a.has["No Sky for the Wicked"]) { var sky = r.on || t; if (alive(sky) && alt(sky)) fall(sky, "is knocked out of the air (No Sky for the Wicked)", a); }
     if (o && o.stayDrop && a.fromHid && r.hit && alive(a) && !alive(r.on || t) && !S(a, "Concealed")) { a.st.Concealed = { left: 99 }; log("pc", nm(a) + " stays Concealed (" + esc(o.label) + ")."); }
     await clanStrike(a, t, r);
     if (palms && !G.over && alive(a)) { if (o.great) await greatLands(a, r, palms); else await flurry(a, t, palms, r); }
@@ -7041,7 +7051,13 @@
   // palms besides the Strike; anger spoils all of them
   function airPalms(u) {
     if (!airForm(u) || u.atags.indexOf("Unarmed") < 0 || S(u, "Hatred")) return 0;
-    return (u.T >= 4 ? 2 : 1) + (u.has["Empty Palm Vanquishes the Wicked"] ? 1 : 0);
+    return (u.T >= 4 ? 2 : 1) + (u.has["Empty Palm Vanquishes the Wicked"] ? 1 : 0) + (restrained(u) ? 1 : 0);
+  }
+  // Restraint: a Strike instead of a Press this turn, not before one. It costs nothing with the
+  // last action; otherwise the player says so with a button, and the computer always does it
+  function restrained(u) {
+    var t = G.turn;
+    return !!u.has["Restraint"] && !!t && t.u === u && !t.pressed && !t.flurry && (u.ctrl !== "me" || !!u.noPress || t.acts < (t.struck ? 1 : 2));
   }
   // what's still to throw this turn
   function palmsLeft(u) { return G.turn && G.turn.u === u && !G.turn.flurry ? airPalms(u) : 0; }
@@ -7049,19 +7065,20 @@
   function throwsGreat(u, t) {
     if (!u.has["The Great Palm"]) return false;
     // the computer saves it for something big
-    return u.ctrl === "me" ? !!u.onePalm : t.kind !== "mob" && gcond("bigger", u, t, {});
+    if (u.ctrl === "me") return !!u.onePalm;
+    return t.kind !== "mob" && (gcond("bigger", u, t, {}) || !!u.has["Handprint in the Street"] && enemies(u).filter(function (f) { return f !== t && alive(f) && f.pos === t.pos; }).length > 1);
   }
   function greatDmg(u, t, n) { return t.kind === "mob" ? 0 : n * (AIR_DMG + (gcond("bigger", u, t, {}) ? 2 : 0)); }
   async function greatLands(u, r, n) {
     var t = r.hit && r.on; if (!t) return;
     log("pc", "A palm the size of a house, and nobody saw it" + (alive(t) ? ": the other " + (n > 1 ? n + " palms land" : "palm lands") + " with it." : "."));
     var pos = t.pos;
-    if (alive(t)) damage(t, t.kind === "mob" ? AIR_DMG : greatDmg(u, t, n), u, { oneBody: true });
+    if (alive(t)) for (var k = t.kind === "mob" && u.has["A Palm for Everyone"] ? n : 1; k > 0 && alive(t); k--) damage(t, t.kind === "mob" ? AIR_DMG : greatDmg(u, t, n), u, { oneBody: true });
     if (u.has["Handprint in the Street"]) {
       if (alive(t)) { setStatus(t, "Prone", 1, u); if (S(t, "Prone")) log("pc", nm(t) + " is flat on its back in a handprint (Handprint in the Street): Prone."); }
       var by = enemies(u).filter(function (f) { return f !== t && alive(f) && f.pos === pos; });
       if (by.length) log("pc", "The street caves in around " + nm(t) + ": " + by.map(nm).join(", ") + (by.length > 1 ? " are" : " is") + " caught (Handprint in the Street).");
-      by.forEach(function (f) { damage(f, Math.max(0, AIR_DMG - areaArmor(f)), u, { oneBody: true }); });
+      by.forEach(function (f) { damage(f, u.T, u, { oneBody: true }); });
     }
     await settleScars();
   }
@@ -7074,19 +7091,24 @@
     }).sort(function (a, b) { return b.v - a.v; })[0].f;
   }
   async function flurry(u, t, n, r) {
-    var tok = G.token, aim = null, spread = false, on = r.hit && r.on ? [r.on] : [], swept = false, list = palmTargets(u), missed = !on.length;
+    var tok = G.token, aim = null, spread = false, on = r.hit && r.on ? [r.on] : [], swept = false, list = palmTargets(u), missed = !on.length, each = !!u.has["A Palm for Everyone"], more = false;
+    // Every Palm Lands: one more, once, when nothing missed
+    function another() {
+      if (more || missed || on.length !== n + 1 || !u.has["Every Palm Lands"] || !palmTargets(u).length) return false;
+      log("pc", "Every palm lands, and " + nm(u) + " throws one more (Every Palm Lands).");
+      return (more = true);
+    }
     if (list.length > 1 && u.ctrl === "me" && asks()) {
       list.sort(function (a, b) { return (b === t) - (a === t) || band(u, a) - band(u, b); });
       aim = await askModal(u, "Many palms", nm(u) + " has <b>" + n + "</b> more palm" + (n > 1 ? "s" : "") + " in the air, for " + AIR_DMG + " damage" + (n > 1 ? " each" : "") + ". Who " + (n > 1 ? "do they go to" : "does it go to") + "?",
-        list.map(function (f) { return { label: (n > 1 ? "All at " : "") + f.name, text: (function (p) { return p && p + " to hit"; })(oddsSeen(secret(f), u, f, "strike", { palm: true })) + (secret(f) ? "" : f.kind === "mob" ? ", one body at most" : ""), v: f }; })
+        list.map(function (f) { return { label: (n > 1 ? "All at " : "") + f.name, text: (function (p) { return p && p + " to hit"; })(oddsSeen(secret(f), u, f, "strike", { palm: true })) + (secret(f) ? "" : f.kind === "mob" ? u.has["A Palm for Everyone"] ? ", a body each" : ", one body at most" : ""), v: f }; })
           .concat(n > 1 ? [{ label: "Spread them out", text: "One each, nearest first, then around again", v: "spread" }] : []));
       if (G.token !== tok) return;
       if (aim === "spread") { spread = true; aim = null; list.sort(function (a, b) { return (a === t) - (b === t) || band(u, a) - band(u, b); }); }
     }
-    for (var i = 0; i < n && alive(u) && !G.over; i++) {
+    for (var i = 0; alive(u) && !G.over && (i < n || another()); i++) {
       var up = palmTargets(u); if (!up.length) break;
       var left = spread ? list.filter(alive) : [];
-      var last = i === n - 1 && !missed && on.length === n && u.has["Every Palm Lands"] ? 1 : 0;
       var f = aim && alive(aim) ? aim : left.length ? left[i % left.length] : bestPalm(u, up, swept);
       var x = rollAttack(u, f, "strike", { palm: true });
       if (!x.hit && u.has["No Wasted Palm"] && !T().used["No Wasted Palm"]) {
@@ -7098,19 +7120,13 @@
       if (!x.hit) { missed = true; continue; }
       on.push(f);
       if (f.kind === "mob" && swept) { log("info", "The flurry has already taken a body."); continue; }
-      swept = swept || f.kind === "mob";
-      if (last) log("pc", "Every palm lands: the last one deals 1 more damage.");
-      damage(f, AIR_DMG + last, u, { oneBody: true });
+      swept = swept || f.kind === "mob" && !each;
+      damage(f, AIR_DMG, u, { oneBody: true });
       await settleScars();
     }
     if (!alive(u) || G.over) return;
     var who = on.filter(function (f, k) { return on.indexOf(f) === k; });
     T().airHits = { n: on.length, name: t.name, pos: (r.on || t).pos };
-    if (who.length > 1 && u.has["A Palm for Everyone"]) {
-      var lost = who.filter(function (f) { return alive(f) && f.F > 0; });
-      lost.forEach(function (f) { f.F--; });
-      if (lost.length) log("pc", lost.map(nm).join(", ") + (lost.length > 1 ? " lose" : " loses") + " 1 Flame (A Palm for Everyone).");
-    }
     if (u.has["Too Many to Count"]) who.forEach(function (f) {
       if (!alive(f) || on.indexOf(f) === on.lastIndexOf(f)) return;
       f.nextCurse = (f.nextCurse || 0) + 1; log("pc", nm(f) + " lost count: a curse on its next attack (Too Many to Count).");
@@ -8004,6 +8020,8 @@
     // ---- Empty Palms: one great palm, the finisher, and a palm for every foe
     { id: "The Great Palm", group: "free", label: "All your palms as one (on or off)", show: function (u) { return airForm(u) && !!u.has["The Great Palm"]; }, avail: function () { return ""; },
       run: async function (u) { u.onePalm = !u.onePalm; log("info", nm(u) + (u.onePalm ? " gathers every palm into one: the next Strike each turn is the great palm" : " goes back to many palms") + " (The Great Palm)."); } },
+    { id: "Hold back the Press", group: "free", label: "One more palm instead of a Press (on or off)", show: function (u) { return airForm(u) && !!u.has.Restraint; }, avail: function () { return ""; },
+      run: async function (u) { u.noPress = !u.noPress; log("info", nm(u) + (u.noPress ? " holds back the Press: a Strike before it throws one more palm" : " stops holding back the Press") + " (Restraint)."); } },
     { id: "Empty Palm Vanquishes the Wicked", group: "free", show: function (u) { return airForm(u) && inLoadout(u, "Empty Palm Vanquishes the Wicked"); },
       avail: function (u) { return first(u.once.boom ? "once a fight" : "", haloLit(u, 6) ? "" : "needs Halo 6", (T().airHits || {}).n >= 3 ? "" : "right after a flurry in which three or more palms hit"); },
       run: async function (u) {
@@ -8078,7 +8096,7 @@
         for (var i = 0; i < 6 && alive(u) && alive(f) && band(u, f) > 0; i++) { var p0 = u.pos; if (!await stepUnit(u, toward(u, f), "slip", true) || u.pos === p0) break; }
       } },
     { id: "Hold back", group: "free", label: "Strike to beat, not kill (on or off)", show: function (u) { return gtag(u, "mercy"); }, avail: function () { return ""; },
-      run: async function (u) { u.holdBack = !u.holdBack; log("info", nm(u) + (u.holdBack ? " holds back: +1 boon on Strikes, and foes they drop are beaten, not dead" : " stops holding back") + " (Teacher's Bruise)."); } },
+      run: async function (u) { u.holdBack = !u.holdBack; log("info", nm(u) + (u.holdBack ? " holds back: foes they drop are beaten, not dead, with +1 boon on Strikes at bloodied foes" : " stops holding back") + " (Teacher's Bruise)."); } },
     { id: "Crash", group: "free", label: "Take your weight back", show: function (u) { return gtag(u, "drift"); }, avail: function (u) { return u.solid ? "solid until your next turn" : strikeSlot(); },
       run: async function (u) { u.fallOn = !u.fallOn; log("info", nm(u) + (u.fallOn ? "'s next Strike is a crash: full damage" + (driftDmg(u.drift || 0) ? ", +" + driftDmg(u.drift) + " from Drift" : "") : " stays light after all") + " (Light Body)."); } },
     { id: "Release breath", group: "free", label: "Let the breath go on the next hit", textId: "Store the Breath", show: function (u) { return hunts(u) && u.has["Store the Breath"] && u.store > 0; }, avail: function () { return strikeSlot(); },
@@ -8617,6 +8635,7 @@
       case "2T": return 2 * T;
       case "3T": return 3 * T;
       case "-T": return -T;
+      case "T-2": return T - 2;
       case "hT": return Math.ceil(T / 2);
       case "E": return u.edge;
       case "H": return u.halo || 0;
@@ -9005,6 +9024,7 @@
           hs.forEach(function (x) { addFlame(x, n); });
           if (hs.length) log("pc", hs.map(nm).join(", ") + " gain " + n + " Flame" + why + "."); break;
         case "drain": if (other && alive(other)) { if (c.gain) addFlame(u, Math.min(n, other.F)); other.F = Math.max(0, other.F - n); log("pc", nm(other) + " loses " + n + " Flame" + why + "."); } break;
+        case "pushSrc": if (other && alive(other)) { log("pc", nm(other) + " is pushed back" + why + "."); moveAway(other, u, n, true, true); } break;
         case "hurtSrc": if (other && alive(other)) { log("pc", nm(other) + " is hurt" + why + "."); damage(other, n, u); } break;
         case "stSrc": if (other && alive(other) && c.n.forEach) (c.foeOnce ? firstSt(u, other, c.src, c.n) : c.n).forEach(function (s) { setStatus(other, s, 1, u); }); break;
         case "guardSrc": if (other && alive(other)) { other.pressHits += n; log("pc", nm(other) + "'s Guard drops by " + n + why + "."); } break;
@@ -9038,8 +9058,8 @@
           var os = enemies(u).filter(function (f) { return band(f, u) <= 1; }).sort(function (a, b) { return (b === aimOf(u) ? 1 : 0) - (a === aimOf(u) ? 1 : 0) || gLeft(a) - gLeft(b); })[0];
           if (os) orbit(u, os, n, why); break;
         case "wise":
-          u.wise = enemies(u).slice().sort(function (a, b) { return a.T - b.T || (a.kind === "mob" ? 0 : a.maxHP) - (b.kind === "mob" ? 0 : b.maxHP); }).slice(0, gtag(u, "wiseTwo") ? 2 : 1).map(function (f) { return f.id; });
-          var tells = gtag(u, "wiseTwo"); // Detachment: their Defense and Armor too
+          u.wise = enemies(u).filter(alive).sort(function (a, b) { return a.T - b.T || (a.kind === "mob" ? 0 : a.maxHP) - (b.kind === "mob" ? 0 : b.maxHP); }).slice(0, 1).map(function (f) { return f.id; });
+          var tells = gtag(u, "wiseTells"); // Detachment: their Defense and Armor too
           if (tells) u.wise.forEach(function (id) { learnToughness(byId(id)); });
           if (u.wise.length) log("pc", nm(u) + " sees who is weakest" + why + ": " + u.wise.map(function (id) { var f = byId(id); return nm(f) + (tells ? " (" + toughSays(f) + ")" : ""); }).join(" and ") + ".");
           break;
@@ -10350,6 +10370,7 @@
         }
         else if (x.what === "burn") { if (!burnSoul(u, n2, name)) return; }
         else if (x.what === "beg") begBowl(u);
+        else if (x.what === "calm") { if (S(u, "Hatred")) { clearStatus(u, "Hatred"); u.hated = null; log("pc", nm(u) + " lets go of the Hatred (" + esc(name) + ")."); } }
         else if (x.what === "contempt") gainContempt(u, n2, name);
         else if (x.what === "bloom") { u.bloomOn = true; log("pc", "Until " + nm(u) + "'s next turn, no foe can move into the flower (" + esc(name) + ")."); }
         else if (x.what === "extraTurn") { G.extraTurn = u.id; u.extraBy = name; log("pc", nm(u) + " will take a full extra turn after this one (" + esc(name) + ")."); }
@@ -14005,8 +14026,8 @@
     "Knot of Distance": "➰", "Bring It Down": "🐺", Hide: "🌫️", "Mark Quarry": "🎯", "Divided Self": "👥",
     "Crew Press": "✊", "Crew Strike": "⚔️", "Lieutenant Strike": "⚔️", Sprint: "🏃", Rush: "⏩", "Guard Up": "🔰", Ready: "⏳", Gather: "🕯️", Hide: "🌫️", Aim: "🏹", Load: "🔄", Circle: "🌀", Rescue: "🤝", Purge: "💧", "Bind wound": "🩹", "Break free": "⛓️", Signature: "🌟",
     Disarm: "🔓", Hook: "🪝", Pull: "🧲", "Recover weapon": "🗡", "Command Matter": "🪨", Draw: "🏹", Judge: "⚖️", "Ease the string": "🕊️", "Swap with double": "🪞", "Mending Press": "🤲", "Gem form": "💎", "Lent skin": "💎", "The Worldstone Whole": "💠",
-    "Change Form": "🔄", "Drop Form": "🧍", "Free Rush": "⏩", "Petal move": "🌸", "Hold back": "🕊️", Subdue: "🤚", "Release breath": "🌬️", "Pay in blood": "🩸", "Train Until You Vomit": "🤮", "Three Monks": "⛓️",
-    "Show form": "🔥", "Fly up": "🔼", "Fly down": "🔽", "Fold form": "🐚", Drink: "🍶", Eat: "🍗", "Light the fire": "🔥", "Put the fire out": "🧯", "The Great Palm": "🖐️", "Empty Palm Vanquishes the Wicked": "💥", "The First Palm": "🖐️", "Killing blow": "👐", "The Head Leaves the Body": "👐", "The Ancient Form": "👁️", "Yebn Bal Pura's Last Purity": "🧿",
+    "Change Form": "🔄", "Drop Form": "🧍", "Free Rush": "⏩", "Petal move": "🌸", "Hold back": "🕊️", Subdue: "🤚", "Release breath": "🌬️", "Pay in blood": "🩸", "Train Until You Vomit": "🤮", "Three Monks": "⛓️", "Drop the curse": "⛓️",
+    "Show form": "🔥", "Fly up": "🔼", "Fly down": "🔽", "Fold form": "🐚", Drink: "🍶", Eat: "🍗", "Light the fire": "🔥", "Put the fire out": "🧯", "The Great Palm": "🖐️", "Hold back the Press": "✋", "Empty Palm Vanquishes the Wicked": "💥", "The First Palm": "🖐️", "Killing blow": "👐", "The Head Leaves the Body": "👐", "The Ancient Form": "👁️", "Yebn Bal Pura's Last Purity": "🧿",
     Glide: "🦇", "Put Out the Lights": "🌑", "Throw a Voice": "🦊", "The Dead Call": "👻", "Clan Trap": "🦂", Trap: "🪤", "Deadly Trap": "🪤", "Move the Beast": "🐾", "New ground": "⛨", "Beast Strike": "🐺", "Beast Press": "🐺", "Drive the Prey": "🐺", "The Thirteenth School": "🗡️"
   };
   var KICON = { attack: "⚔️", gambit: "🎲", support: "✚", move: "👣", util: "⚙️", sig: "✦" };

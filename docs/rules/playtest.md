@@ -1065,7 +1065,7 @@ The script has no bands and no capstone, so it doesn't count reach. That makes t
 
 **First things to change** if it's too strong at your table: the third palm waits until Tier V. If it's too weak, *No Wasted Palm* rolls every missed palm again, not just one.
 
-`python3 tools/combat-sim/builds.py palms` prints the tables.
+`python3 tools/combat-sim/builds.py palms` prints the tables. Several nodes have changed since (see [Empty Palms, tidied up](#empty-palms-tidied-up)), so it no longer gives exactly these numbers.
 
 ## One obsession
 
@@ -3266,6 +3266,40 @@ One Pattram fighter with three fighters of other styles: how many more fights in
 `python3 tools/combat-sim/pattram.py` runs the branches. It lets anyone Declare, which the older style tables don't, so compare it only with itself. The sample Belligerent Knight in the full fight test (`table.py`) still plays the old tree, so the difficulty numbers are untouched.
 
 **Blunt.** The same change added the [Blunt](equipment.md#attack-tags) tag for blows with no edge. It only takes the damage of blade passives off palms, headbutts, holds and points, which no build in these tables was using.
+
+## Empty Palms, tidied up
+
+[Empty Palms](styles.md#empty-palms) kept its Form, flurry, keystones and capstone, and 20 of its other nodes changed, so that each branch answers one question. *Many Palms* is how many you hit, *The Great Palm* is how big you can fight, and *Trigram Mantra* is how you keep your head. Nodes about small bits of Flame, about fighting at Close and about waiting are gone.
+
+One Empty Palms fighter with three fighters of other styles, following one branch to its keystone before spending anything elsewhere: how many more fights in 100 the party wins than with a fighter who has no style. Before / after, 3,000 fights a cell, three kinds of fight averaged. Differences of 1 or 2 points are mostly luck.
+
+| Tier | Many Palms | The Great Palm | Trigram Mantra |
+| --- | --- | --- | --- |
+| I | 8 / 8 | 4 / 6 | 10 / 10 |
+| II | 10 / 11 | 4 / 5 | 15 / 13 |
+| III | 5 / 10 | 4 / 6 | 20 / 18 |
+| IV | 20 / 23 | 11 / 13 | 31 / 27 |
+| V | 12 / 14 | 9 / 12 | 18 / 17 |
+
+Against one Legend a Tier above the party:
+
+| Tier | Many Palms | The Great Palm | Trigram Mantra |
+| --- | --- | --- | --- |
+| I | 4 / 2 | -1 / 4 | 2 / 3 |
+| II | 2 / 1 | 3 / 7 | 7 / 4 |
+| III | 1 / 3 | 9 / 16 | 16 / 10 |
+| IV | 10 / 8 | 14 / 24 | 27 / 20 |
+| V | 12 / 12 | 11 / 14 | 15 / 12 |
+
+- **The great palm does its own job now.** The boon against bigger things is most of it. From Tier II, nothing else in the tree is as good against something huge.
+- **It's still the weakest branch in an ordinary fight.** Part of its worth is reach and pushing, which the script can't show.
+- **One more palm is worth having.** *Every Palm Lands* adds about 4 points at Tiers II and III.
+- ***Teacher's Bruise* gave a boon on every Strike for nothing.** That was worth about 3 points, so now it needs a bloodied foe.
+- ***Restraint* is a real choice.** Giving up the Press for one more palm, and spending the spare action on Guard Up, comes out level with Pressing.
+- **A fighter who takes the best of all three branches is as strong as before.**
+- **Not played by the script:** pushes, movement, reach, cover, flying foes, being Prone, Hatred and the capstone.
+
+`python3 tools/combat-sim/palms.py` runs the table. It lets anyone Declare, which the older style tables don't, so compare it only with itself.
 
 ## Pankrash, tidied up
 
