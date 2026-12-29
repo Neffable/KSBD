@@ -413,7 +413,7 @@ window.KSBDTogether = function (NET, A) {
       modal: m ? { title: m.title, body: m.body, cls: m.cls, who: m.who, passed: m.passed, n: m.n, limit: m.limit,
         opts: m.opts.map(function (o) { return { label: o.label, text: o.text, dim: o.dim, off: o.off, who: o.who, none: o.v === null || o.v === 0 }; }) } : null,
       push: p ? { t: p.t, from: p.from, opts: p.opts, title: p.title, optional: p.optional, go: p.go, who: p.who } : null,
-      undoL: A.inTurnUndo() ? A.undoLabel() : null, cmdCrew: !!UI.setup.cmdCrew
+      undoL: A.inTurnUndo() ? A.undoLabel() : null
     };
   }
   // The log only grows, or is cut back by Undo: say what to drop and what to add.
@@ -461,7 +461,7 @@ window.KSBDTogether = function (NET, A) {
     sendKeep();
   }
   // what a guest needs to take over
-  var KEPT = ["party", "wounds", "halo", "scars", "seen", "debt", "packs", "oath", "mounts", "soul", "hp", "xp", "gave", "convOn", "lieut", "mode", "enc", "lastEnc", "qsTier", "fb", "cmdCrew", "netLimit", "gm", "tier", "camp", "hideFoes"];
+  var KEPT = ["party", "wounds", "halo", "scars", "seen", "debt", "packs", "oath", "mounts", "soul", "hp", "xp", "gave", "convOn", "lieut", "mode", "enc", "lastEnc", "qsTier", "fb", "netLimit", "gm", "tier", "camp", "hideFoes"];
   function sendKeep() {
     if (!RELAY || !altId) return;
     var f = inFight() && !G().over ? A.saved() : null, setup = {};
@@ -534,7 +534,7 @@ window.KSBDTogether = function (NET, A) {
     else if (w.kind === "foe") { if (!A.gmRuns(w.u)) { w.resolve("auto"); return; } }
     else if (w.kind === "choose") { if (!w.ready.some(function (u) { return u.ctrl === "me"; })) w.resolve(w.ready[0]); return; }
     var on = w.u || w.ready[0];
-    if (w.u && auto(w.u.id)) { g.turn[w.u.owner ? "crewAuto" : "handed"] = true; w.resolve(); return; }
+    if (w.u && auto(w.u.id)) { g.turn.handed = true; w.resolve(); return; }
     // a turn that isn't moving: offer the host to step in
     var who = A.pidOf(on), key = fightNo + "|" + g.turnNo + "|" + on.id + "|" + g.log.length;
     if (who === HOST || slow.key === key) return;
@@ -596,15 +596,14 @@ window.KSBDTogether = function (NET, A) {
     else if (m.k === "choose") { var u = A.byId(m.u); if (w && w.kind === "choose" && w.ready.indexOf(u) >= 0) w.resolve(u); }
     else if (m.k === "foe") { if (w && w.kind === "foe" && !g.busy) w.resolve(String(m.key), +m.w); }
     else if (m.k === "speed") { if (w && (w.kind === "choose" || act)) A.seoSpeed(+m.to); }
-    else if (m.k === "crew") UI.setup.cmdCrew = !!m.on;
     else if (!act) return;
-    else if (m.k === "end") A.endMine();
+    else if (m.k === "end") A.endMine(true);
     else if (m.k === "undo") { A.undo(); A.render(); }
-    else if (m.k === "loose") { if (act.crew || act.lieut) A.looseCrew(); }
+    else if (m.k === "gang") A.gangPick(A.byId(m.u));
     else if (m.k === "move") { if (g.enc.Z[m.to] && A.dist(act.pos, m.to) <= 2) A.heroMove(act, { to: +m.to, two: !!m.two }); }
     else if (m.k === "act") {
       var a = A.actionById(m.id), o = Object.assign({}, m.o);
-      if (!a || (act.crew ? !a.crew && a.id !== "Sprint" : a.crew) || a.show && !a.show(act)) return;
+      if (!a || (act.crew ? !a.crew && a.id !== "Sprint" && a.id !== "Bind wound" : a.crew) || a.show && !a.show(act)) return;
       if (o.wager !== undefined) o.wager = Math.max(0, Math.min(act.F, Math.floor(+o.wager) || 0));
       A.exec(m.id, o);
     }
@@ -778,7 +777,6 @@ window.KSBDTogether = function (NET, A) {
     var w = f.waiting;
     g.waiting = w ? { kind: w.kind, foe: w.foe, ts: w.ts, opts: w.opts, u: at[w.u], ready: (w.ready || []).map(function (id) { return at[id]; }), resolve: function (u) { NET.act({ k: "choose", u: u.id }); } } : null;
     A.setState(g);
-    UI.setup.cmdCrew = f.cmdCrew;
     UI.modal = f.modal && Object.assign(f.modal, { opts: f.modal.opts.map(function (o) { o.v = o.none ? null : 1; return o; }) });
     UI.pushPick = f.push;
     var mine = A.myWait();
@@ -791,7 +789,6 @@ window.KSBDTogether = function (NET, A) {
   // Send what was tapped. Until the host answers there's nothing to tap here.
   NET.act = function (m) {
     link.send(m);
-    if (m.k === "crew") return;
     G().waiting = null; UI.modal = UI.pushPick = UI.pending = UI.gm = null;
     A.render();
   };

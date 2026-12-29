@@ -1775,7 +1775,7 @@
     l.oneTurn = true; // unlike a foe's elite
     lieutKit(l, boss, "", []);
     setCell(l, boss.pos, boss.row);
-    l.ctrl = crewCommanded(boss) ? "me" : "ai";
+    l.ctrl = boss.ctrl;
     boss.lieuts = [l.id];
     G.units.push(l);
   }
@@ -6376,7 +6376,7 @@
     var t = Object.assign({}, G.turn); delete t.u;
     var g = {}; UNDO_G.forEach(function (k) { g[k] = G[k]; });
     var snap = {
-      label: label, units: unitsJson(), feats: featsJson(),
+      label: label, who: G.turn.u.id, units: unitsJson(), feats: featsJson(),
       turn: JSON.stringify(t), g: JSON.stringify(g), log: G.log.slice(), logN: G.logN || 0, rngAt: RNG.log.length, sel: UI.sel
     };
     G.undo.list.push(snap);
@@ -6405,7 +6405,7 @@
     // a shared fight: only your own turn, and never back past End turn (that would undo other people's turns)
     if (NET.on) return NET.guest ? !!(G.undoL && myWait()) : !!(inTurnUndo() && G.turn.u && mineU(G.turn.u));
     if (inTurnUndo()) return true;
-    return !!(G.hist && G.hist.length && (G.waiting.kind === "act" || G.waiting.kind === "choose") && !(G.turn && G.turn.u && (G.turn.u.crew || G.turn.u.lieut)));
+    return !!(G.hist && G.hist.length && (G.waiting.kind === "act" || G.waiting.kind === "choose"));
   }
   function undoLabel() {
     if (NET.guest) return G.undoL;
@@ -6424,6 +6424,7 @@
     var t = G.turn;
     Object.keys(t).forEach(function (k) { if (k !== "u") delete t[k]; });
     Object.assign(t, JSON.parse(s.turn));
+    t.u = byId(s.who) || t.u; if (G.waiting) G.waiting.u = t.u; // the Boss or one of the crew
     Object.assign(G, JSON.parse(s.g));
     G.log = s.log; G.logN = s.logN;
     RNG.queue = RNG.log.slice(s.rngAt).concat(RNG.queue);
@@ -6465,12 +6466,18 @@
     G.logN = h.logN;
     runGame(true, u).catch(function (e) { console.error(e); log("info", "Something went wrong: " + esc(e.message)); render(); });
   }
-  function looseCrew() {
+  // the first press only says so if some of a Boss's crew haven't done anything yet (sure: it was said already)
+  function endMine(sure) {
+    if (!G.waiting || G.waiting.kind !== "act" || G.busy) return;
     UI.pending = null;
-    if (NET.guest) { NET.act({ k: "loose", sel: UI.sel }); return; }
-    G.turn.crewAuto = true; G.waiting.resolve();
+    if (sure !== true && gangIdle().length && !endAsked()) { UI.endAsk = endKey(); render(); return; }
+    UI.endAsk = null;
+    if (NET.guest) { NET.act({ k: "end", sel: UI.sel }); return; }
+    if (G.turn.gang) gangTo(byId(G.turn.lead)); // Undo comes back to the Boss
+    checkpoint(); G.waiting.resolve();
   }
-  function endMine() { if (!G.waiting || G.waiting.kind !== "act" || G.busy) return; UI.pending = null; if (NET.guest) { NET.act({ k: "end", sel: UI.sel }); return; } checkpoint(); G.waiting.resolve(); }
+  function endKey() { return [G.turn.no, G.logN || 0].join(); }
+  function endAsked() { return !!UI.endAsk && !!G.turn && UI.endAsk === endKey(); }
   function undoBtn(cls) {
     if (!canUndo()) return "";
     return '<button type="button" class="kp-btn ' + (cls || "") + ' kp-undo" data-cmd="undo" title="' + esc("Take back: " + undoLabel() + ". Any dice it rolled stay rolled.") + ' (U)" aria-keyshortcuts="U Control+Z">↶ Undo</button>';
@@ -6596,10 +6603,10 @@
           if (!u) continue;
           await takeTurn(u, 0, again);
           if (G.token !== myToken) return;
-          if (u.crewId) { var crew = byId(u.crewId); if (alive(crew)) await crewTurn(crew, u); }
+          if (u.crewId) { var crew = byId(u.crewId); if (alive(crew) && !crew.acted && u.ctrl !== "me") await crewTurn(crew); }
           for (var li = 0, ls = lieutsOf(u); li < ls.length && !G.over && G.token === myToken; li++) {
-            // with the crew, on the Boss's turn
-            if (alive(ls[li]) && !ls[li].acted && enemies(ls[li]).length) { ls[li].ctrl = crewCommanded(u) ? "me" : "ai"; await takeTurn(ls[li]); }
+            // with the crew, on the Boss's turn (a player moves both during it: openGang)
+            if (u.ctrl !== "me" && alive(ls[li]) && !ls[li].acted && enemies(ls[li]).length) { ls[li].ctrl = "ai"; await takeTurn(ls[li]); }
           }
           if (u.summons && !G.over && G.token === myToken) await summonTurns(u);
           if (!G.over && G.token === myToken) await gIntAfterAlly(u);
@@ -8531,47 +8538,28 @@
   // `again`: the turn is already under way (taken back with Undo past End turn)
   async function takeTurn(u, bonusActs, again) {
     var prev = again ? null : G.turn;
-    if (!again) {
-      if (!bonusActs) u.acted = 1;
-      var acts = bonusActs ? bonusActs : startTurn(u);
-      if (u.lieut && !bonusActs && !gtag(bossOf(u), "lieutTwice")) acts = Math.min(acts, 1);
-      G.turn = newTurnCtx(u, acts, !!bonusActs);
-      G.turn.winded = !bonusActs && !!u.gasp; // a breath bought now gives the second action back (breathBuy)
-      if (!bonusActs) BAG.goldTurn(u, G.turn);
-      if (goesFirst(u) && !bonusActs) { u.gonce.headStart = 1; moreActs(); log("pc", nm(u) + " can't wait: first to act, with an extra action (Impatient)."); }
-      if (!bonusActs && u.side === "pc") {
-        u.turnsHad = (u.turnsHad || 0) + 1;
-        var early = u.turnsHad === 1 ? "Quick Off the Mark" : u.turnsHad === 2 ? "Two Moves Ahead" : "";
-        if (early && perk(u, early) && acts > 0) { moreActs(); log("pc", nm(u) + " has an extra action this turn (" + early + ")."); }
-      }
-      if (u.extraNow) { G.turn.extra = u.extraNow; u.extraNow = null; }
-      if (bonusActs && u.stolenNow) { G.turn.stolen = u.stolenNow; u.stolenNow = null; }
-      if (u.ctrl === "me" && UI.rangeFrom !== u.id) UI.rangeFrom = null;
-      await settleScars();
-      if (u.vanishTill) await gReturn(u);
-      if (!bonusActs) await clanTurn(u);
-      if (u.bonusFull) { G.turn.moved = false; u.bonusFull = false; }
-      log("turn", nm(u) + (bonusActs ? " takes an action now" : "'s turn") + (acts === 0 ? " (Stunned: no actions)" : acts === 1 && !bonusActs && S(u, "Dazed") ? " (Dazed: one action)" : "") + ".");
-      if (!bonusActs) announce(u);
-      if (!bonusActs && eyeForm(u) && alive(u)) { var eyeTok = G.token; render(); await openEye(u); if (G.token !== eyeTok) return; }
-      if (!bonusActs && hunts(u) && (!u.quarry || quarryFell(u))) { u.quarryLocked = false; autoQuarry(u); }
-      if (u.lieut) purse(u, true);
-    }
+    if (!again && !await beginTurn(u, bonusActs)) return;
     var myToken = G.token;
     render();
     if (u.ctrl === "me" && alive(u)) {
+      if (!again && !bonusActs && await openGang(u) === false) return;
       await playerTurn(u);
-      // "Let them loose", or the computer takes over for a player who left
-      if ((u.lieut && G.turn && G.turn.crewAuto || G.turn && G.turn.handed) && G.token === myToken && alive(u) && !G.over) await aiHeroTurn(u);
+      // the computer takes over for a player who left
+      if (G.turn && G.turn.handed && G.token === myToken && !G.over) {
+        if (G.turn.gang) gangTo(u);
+        if (alive(u)) await aiHeroTurn(u);
+        if (G.token === myToken) await gangAuto();
+      }
     }
     else if (alive(u)) {
       if (APP && !bonusActs && !again) { await pause(turnGap(u)); if (G.token !== myToken) return; }
       await aiHeroTurn(u);
     }
     if (G.token !== myToken) return;
+    if (G.turn && G.turn.gang) { await closeGang(u); if (G.token !== myToken) return; }
     if (u.beast) await claws(u);
     if (bonusActs) bleedOut();
-    if (!bonusActs) { await bladeThirst(u); await burnFuel(u); if (formUp(u)) await soulEnd(u); await timesUp(u); if (G.token !== myToken) return; endTurn(u); }
+    if (!bonusActs) { await lastBits(u); if (G.token !== myToken) return; endTurn(u); }
     await settleScars();
     if (u.sigDrop && u.sigDrop.after === "extra" && G.turn && G.turn.extra === "extra") dropHalo(u);
     G.turn = prev;
@@ -8579,6 +8567,36 @@
     UI.pending = null;
     if (G.extraTurn === u.id && !bonusActs) { G.extraTurn = null; u.extraNow = u.extraBy || "extra"; u.extraBy = null; log("pc", nm(u) + (u.extraNow === "Stop Time" ? " moves so fast the world seems to stand still, and acts again." : " cuts the moment and acts again.")); await takeTurn(u); }
     render();
+  }
+  async function lastBits(u) { await bladeThirst(u); await burnFuel(u); if (formUp(u)) await soulEnd(u); await timesUp(u); }
+  // everything up to the first move; false if the fight was dropped meanwhile. quiet: one of a
+  // Boss's crew, whose turn is part of the Boss's
+  async function beginTurn(u, bonusActs, quiet) {
+    if (!bonusActs) u.acted = 1;
+    var acts = bonusActs ? bonusActs : startTurn(u);
+    if (u.lieut && !bonusActs && !gtag(bossOf(u), "lieutTwice")) acts = Math.min(acts, 1);
+    G.turn = newTurnCtx(u, acts, !!bonusActs);
+    G.turn.winded = !bonusActs && !!u.gasp; // a breath bought now gives the second action back (breathBuy)
+    if (!bonusActs) BAG.goldTurn(u, G.turn);
+    if (goesFirst(u) && !bonusActs) { u.gonce.headStart = 1; moreActs(); log("pc", nm(u) + " can't wait: first to act, with an extra action (Impatient)."); }
+    if (!bonusActs && u.side === "pc") {
+      u.turnsHad = (u.turnsHad || 0) + 1;
+      var early = u.turnsHad === 1 ? "Quick Off the Mark" : u.turnsHad === 2 ? "Two Moves Ahead" : "";
+      if (early && perk(u, early) && acts > 0) { moreActs(); log("pc", nm(u) + " has an extra action this turn (" + early + ")."); }
+    }
+    if (u.extraNow) { G.turn.extra = u.extraNow; u.extraNow = null; }
+    if (bonusActs && u.stolenNow) { G.turn.stolen = u.stolenNow; u.stolenNow = null; }
+    if (u.ctrl === "me" && UI.rangeFrom !== u.id) UI.rangeFrom = null;
+    await settleScars();
+    if (u.vanishTill) await gReturn(u);
+    if (!bonusActs) await clanTurn(u);
+    if (u.bonusFull) { G.turn.moved = false; u.bonusFull = false; }
+    if (!quiet) log("turn", nm(u) + (bonusActs ? " takes an action now" : "'s turn") + (acts === 0 ? " (Stunned: no actions)" : acts === 1 && !bonusActs && S(u, "Dazed") ? " (Dazed: one action)" : "") + ".");
+    if (!bonusActs && !quiet) announce(u);
+    if (!bonusActs && eyeForm(u) && alive(u)) { var eyeTok = G.token; render(); await openEye(u); if (G.token !== eyeTok) return false; }
+    if (!bonusActs && hunts(u) && (!u.quarry || quarryFell(u))) { u.quarryLocked = false; autoQuarry(u); }
+    if (u.lieut) purse(u, true);
+    return true;
   }
 
   // changing a Quarry that still stands takes an action (Fierce Horse Soul); naming another when it falls is free
@@ -8845,7 +8863,7 @@
     { id: "Lieutenant Strike", label: "Strike", group: "attack", show: function (u) { return !!u.lieut; },
       avail: function (u, t) { return first(foeTarget(t), needAct(), strikeSlot(), inReach(u, t) ? "" : "out of reach"); },
       run: async function (u, t) { T().struck = true; T().acts--; await strike(u, t, 0, { ignoreGuard: true, noPay: true, unpaid: true }); } },
-    // ---- the Boss's crew, when you command it: a mob makes one attack a turn (foes.md)
+    // ---- the Boss's crew: a mob makes one attack a turn (foes.md)
     { id: "Crew Press", label: "Press", textId: "Crew Press", group: "attack", crew: true,
       avail: function (u, t) { return first(foeTarget(t), needAct(), crewAttack(), inReach(u, t) ? "" : "out of reach"); },
       run: async function (u, t) { T().pressed = true; T().struck = true; T().acts--; await press(u, t); } },
@@ -12836,6 +12854,7 @@
     await freeMove(u, dir);
     await bleedNow(); // a Withdraw costs an action
     dropIfIdle(snap);
+    gangFell();
     render();
   }
   function gflagSafe(u, x) { return !!(u.gp && u.gp.length) && gflag(u, x); }
@@ -13211,28 +13230,105 @@
     if (u.gp) await roadWander(u);
   }
 
-  // the Boss's crew: a mob that acts on the boss's turn (disciplines.md, The
-  // Crew). By default it goes after the foe you have targeted (or the nearest)
-  // on its own; with "Command crew" on, you play its move and its one attack.
-  function crewCommanded(boss) { return boss.ctrl === "me" && !!UI.setup.cmdCrew; }
-  async function crewTurn(c, boss) {
+  // the Boss's crew: a mob that acts on the boss's turn (disciplines.md, The Crew).
+  // The computer's Boss acts, then its crew goes after the nearest foe: this is that turn.
+  async function crewTurn(c) {
     if (!enemies(c).length) return;
+    c.acted = 1;
     var acts = startTurn(c);
     G.turn = newTurnCtx(c, acts);
     announce(c);
-    if (crewCommanded(boss) && acts > 0) {
-      log("turn", nm(c) + " waits for " + nm(boss) + "'s orders.");
-      await playerTurn(c);
-      if (G.turn && G.turn.crewAuto && alive(c) && !G.over) await crewAuto(c);
-    } else {
-      log("turn", nm(c) + " piles in.");
-      if (APP) { var tok = G.token; render(); await pause(turnGap(c)); if (G.token !== tok) return; }
-      await crewAuto(c);
-    }
+    log("turn", nm(c) + " piles in.");
+    if (APP) { var tok = G.token; render(); await pause(turnGap(c)); if (G.token !== tok) return; }
+    await crewAuto(c);
     endTurn(c);
     G.turn = null;
     UI.pending = null;
     render();
+  }
+  // A player's crew never plays itself. It and the Lieutenant are moved during the Boss's turn, in
+  // any order: tap one, and G.turn becomes its turn (gangTo) until you tap another. G.turn stays the
+  // same object throughout, so Undo reaches across them; what the others have left waits in
+  // G.turn.gang by id, and G.turn.lead is the Boss. Only the Boss's End turn ends any of it.
+  var SHARED = { u: 1, gang: 1, lead: 1, handed: 1 };
+  async function openGang(boss) {
+    if (!boss.crewId && !boss.lieuts) return;
+    G.turn.gang = {}; G.turn.lead = boss.id;
+    return joinGang();
+  }
+  // also after an action of the Boss's: Rally can bring back someone who hasn't had a turn yet
+  async function joinGang() {
+    var t = G.turn, tok = G.token, boss = t && t.gang && byId(t.lead);
+    if (!boss || G.over) return;
+    var l = lackeysOf(boss).filter(function (m) { return !m.acted && !t.gang[m.id] && m !== t.u; });
+    for (var i = 0; i < l.length; i++) {
+      var m = l[i];
+      G.turnNo = t.no - 1; // it's all one turn: they share its number
+      if (m.lieut) { m.ctrl = "me"; if (!await beginTurn(m, 0, true)) return false; }
+      else { m.acted = 1; var acts = startTurn(m); G.turn = newTurnCtx(m, acts); }
+      await settleScars();
+      if (G.token !== tok) return false;
+      var own = G.turn; delete own.u;
+      t.gang[m.id] = own; G.turn = t; G.turnNo = t.no;
+      if (m.lieut) purse(m);
+    }
+  }
+  function gangTo(u) {
+    var t = G.turn, was = t && t.u, kept = {};
+    if (!u || u === was || !t.gang || !t.gang[u.id]) return false;
+    Object.keys(t).forEach(function (k) { if (!SHARED[k]) { kept[k] = t[k]; delete t[k]; } });
+    var next = t.gang[u.id]; delete t.gang[u.id]; t.gang[was.id] = kept;
+    Object.assign(t, next); t.u = u;
+    if (was.lieut) purse(was);
+    if (u.lieut) purse(u, true);
+    if (G.waiting && G.waiting.kind === "act") G.waiting.u = u;
+    return true;
+  }
+  // someone you can turn to now, by tapping them
+  function gangCan(u) {
+    var w = myWait(), t = G.turn;
+    return !!(u && w && w.kind === "act" && !G.busy && t && t.gang && t.gang[u.id] && (alive(u) || u.id === t.lead) && !(u.lieut && !alive(byId(t.lead))));
+  }
+  function gangPick(u) {
+    if (!gangCan(u)) return false;
+    UI.pending = UI.card = UI.endAsk = UI.rangeFrom = UI.stances = UI.read = null;
+    if (NET.guest) NET.act({ k: "gang", u: u.id, sel: UI.sel }); else { gangTo(u); render(); }
+    return true;
+  }
+  // who has done nothing yet but could
+  function gangIdle() {
+    var t = G.turn;
+    if (!t || !t.gang || !sideOf("foe").length) return [];
+    return lackeysOf(byId(t.lead)).filter(function (m) { var x = t.u === m ? t : t.gang[m.id]; return x && x.acts > 0 && x.acts >= x.began && !x.moved && !(m.lieut && !alive(byId(t.lead))); });
+  }
+  // back to the Boss if the one you were moving has fallen
+  function gangFell() { var t = G.turn; if (t && t.gang && t.u.id !== t.lead && !alive(t.u)) gangTo(byId(t.lead)); }
+  // the player left: the computer plays what's left of the crew's turn
+  async function gangAuto() {
+    var t = G.turn, tok = G.token;
+    if (!t.gang) return;
+    var l = lackeysOf(byId(t.lead)).filter(function (m) { return t.gang[m.id]; });
+    for (var i = 0; i < l.length && !G.over; i++) {
+      if (!alive(l[i]) || !gangTo(l[i])) continue;
+      if (l[i].lieut) { l[i].ctrl = "ai"; await aiHeroTurn(l[i]); } else await crewAuto(l[i]);
+      if (G.token !== tok) return;
+    }
+  }
+  // the Boss's turn is over, and the crew's with it
+  async function closeGang(boss) {
+    var t = G.turn, tok = G.token, ids = Object.keys(t.gang).concat(t.u.id).filter(function (id) { return id !== t.lead; });
+    for (var i = 0; i < ids.length; i++) {
+      var m = byId(ids[i]);
+      if (!m) continue;
+      gangTo(m);
+      if (m.lieut) { if (m.beast) await claws(m); await lastBits(m); }
+      if (G.token !== tok) return;
+      endTurn(m);
+      await settleScars();
+      if (G.token !== tok) return;
+    }
+    gangTo(boss);
+    delete t.gang; delete t.lead;
   }
   // the crew's own choice: move toward the target, then its one attack
   async function crewAuto(c) {
@@ -14829,11 +14925,12 @@
     if (NET.guest) { NET.act({ k: "act", id: id, o: o, sel: UI.sel }); return; }
     var snap = snapshot(a.label || id);
     G.busy = true; UI.pending = null; render();
-    try { await named(u, actName(u, a), function () { return secondOne(function () { return a.run(u, t, o || {}); }); }, targets(a, u) && t); await duelDue(); if (u.beast) { beastVigor(u); await claws(u); } await climbAway(u); afterAction(u, id); await bleedNow(); BAG.goldCount(); }
+    try { await named(u, actName(u, a), function () { return secondOne(function () { return a.run(u, t, o || {}); }); }, targets(a, u) && t); await duelDue(); if (u.beast) { beastVigor(u); await claws(u); } await climbAway(u); afterAction(u, id); await bleedNow(); BAG.goldCount(); await joinGang(); }
     catch (e) { console.error(e); log("info", "Error: " + esc(e.message)); }
     G.busy = false;
     dropIfIdle(snap);
     checkOver();
+    gangFell();
     if (G.over && G.waiting) { var w = G.waiting; w.resolve(); }
     render();
   }
@@ -15099,6 +15196,7 @@
     var cls = "kp-tok kp-" + u.side + (act ? " kp-act" : "") + (sel ? " kp-sel" : "") + (u.down ? " kp-down" : "") + (u.crew || u.lieut ? " kp-crew" : "") + (alt(u) ? " kp-aloft" : "");
     var ready = myWait() && myWait().kind === "choose" && myWait().ready.indexOf(u) >= 0;
     if (ready) cls += " kp-ready";
+    if (gangCan(u)) cls += " kp-swap";
     var me = myWait() && myWait().kind === "act" ? myWait().u : null;
     if (me && u.side === "foe" && alive(u) && band(me, u) <= reachOf(me)) cls += " kp-inreach";
     if (me && u === me && !G.busy && (!UI.pending || (UI.pending.id === "Sprint" || UI.pending.id === "Rush"))) cls += " kp-drag";
@@ -15136,7 +15234,7 @@
     if (G.over) return "";
     function chip(u) {
       var need = u.kind === "elite" && !u.oneTurn ? 2 : 1;
-      var now = G.turn && G.turn.u === u, done = (u.acted || 0) >= need && !now;
+      var now = G.turn && G.turn.u === u, done = (u.acted || 0) >= need && !now && !(G.turn && G.turn.gang && G.turn.gang[u.id]);
       return '<button type="button" class="kp-oc kp-' + u.side + (done ? " kp-done" : "") + (now ? " kp-now" : "") + '" data-unit="' + u.id + '" title="' + esc(u.name + (done ? ": has acted" : now ? ": acting now" : ": still to act")) + '">' +
         face(u, u.kind === "mob" ? u.name : initials(u.name)) + (need > 1 ? " " + Math.min(need, u.acted || 0) + "/" + need : "") + "</button>";
     }
@@ -15687,7 +15785,7 @@
       var ready = w && w.kind === "choose" && w.ready.indexOf(u) >= 0, act = me === u;
       var frac = clamp(Math.max(0, u.HP) / u.maxHP, 0, 1);
       var col = frac > 0.5 ? "#6fbf73" : frac > 0.25 ? "#d8b968" : "#e07a62";
-      var done = !act && !ready && !!u.acted;
+      var done = !act && !ready && !!u.acted && !(G.turn && G.turn.gang && G.turn.gang[u.id]);
       return '<button type="button" class="kp-pp' + (act ? " kp-pp-act" : "") + (ready ? " kp-pp-ready" : "") + (done ? " kp-pp-done" : "") + (u.down ? " kp-pp-down" : "") + '" ' + (ready ? 'data-pick="' + u.id + '"' : 'data-unit="' + u.id + '"') +
         ' title="' + esc(u.name + ": HP " + Math.max(0, u.HP) + "/" + u.maxHP + ", Flame " + u.F + ", Halo " + u.halo + (ready ? ". Tap to act." : act ? ". Acting now." : done ? ". Has acted." : "")) + '">' +
         '<span class="kp-ppa kp-pp-' + esc(u.tpl || u.key) + '" style="--hp:' + Math.round(frac * 360) + "deg;--hpc:" + col + '"><span>' + face(u, initials(u.name)) + "</span></span>" +
@@ -15794,7 +15892,7 @@
     var t = byId(UI.sel), tt = G.turn;
     var sub = u.crew ? "Lackeys, on " + (byId(u.owner) || {}).name + "'s turn" : u.lieut ? "on " + (byId(u.owner) || {}).name + "'s turn" + (u.form ? ", in " + u.form : "") : u.title;
     var told = READ ? "" : recapHtml(u); if (/nobody touched you\.$/.test(told)) told = ""; // nothing to say
-    var head = (u.crew ? crewResHtml(u, tt, sub) : resHtml(u, tt, sub, told)) + stanceBar(u) + crewToggle(u) + (READ ? "" : speedHtml());
+    var head = gangRow(u) + (u.crew ? crewResHtml(u, tt, sub) : resHtml(u, tt, sub, told)) + stanceBar(u) + (READ ? "" : speedHtml());
     var foes = enemies(u).slice().sort(function (a, b) { return band(a, u) - band(b, u); });
     // the one targeted says what you know of it on its own button
     function about(f) { return hid(f) ? hidBits(f, u) : ["Defense " + defense(f, u), "Guard " + guardOf(f, u), f.armor ? "Armor " + armorOf(f) : "", f.kind === "mob" ? f.bodies + " bodies, threshold " + f.thr : Math.max(0, f.HP) + "/" + f.maxHP + " HP"].filter(Boolean); }
@@ -15821,7 +15919,7 @@
       (groups.abil.length ? '<div><h4>Abilities</h4><div class="kp-row kp-tiles">' + groups.abil.join("") + "</div></div>" : "") +
       '<div><h4>Move</h4>' + mv + '<div class="kp-row kp-tiles">' + groups.move.join("") + groups.free.join("") + "</div></div>" +
       (groups.other.length || groups.sig.length ? '<div><h4>Other</h4><div class="kp-row kp-tiles">' + groups.sig.join("") + groups.other.join("") + "</div></div>" : "") +
-      "</div>" + (READ ? "" : '<div class="kp-row kp-endrow">' + (endOnTop() ? "" : undoBtn()) + (u.crew || u.lieut ? '<button type="button" class="kp-btn" data-cmd="crewauto" title="The crew finishes this turn on its own: it closes on your target and attacks if it hasn\'t yet.">Let them loose</button>' : "") + (endOnTop() ? "" : endBtn(u)) + "</div>");
+      "</div>" + (READ ? "" : '<div class="kp-row kp-endrow">' + (endOnTop() ? "" : undoBtn()) + (endOnTop() ? "" : endBtn(u)) + "</div>");
   }
   // what the tiles' colors and the keys mean: "?" opens it
   function helpHtml() {
@@ -15837,11 +15935,17 @@
       turnTokens(tt, [["Move", "footsteps", !tt.moved], ["Attack", "crossed-swords", !att]], "A mob has two actions, a free move and one attack a turn.") +
       chipsHtml(u) + "</div>";
   }
-  // "Command crew": shown on the Boss's turn and the crew's own
-  function crewToggle(u) {
-    var boss = u.crew || u.lieut ? byId(u.owner) : u.crewId || u.lieuts ? u : null;
-    if (!boss || boss.ctrl !== "me" || !lackeysOf(boss).length) return "";
-    return '<label class="kp-chk kp-crewcmd" title="Off: the crew goes after your target on its own right after your turn. On: you move it and pick its attack."><input type="checkbox" data-cmdcrew ' + (UI.setup.cmdCrew ? "checked" : "") + "> Command crew</label>";
+  // The Boss and the crew, on the Boss's turn: who you're moving, and what the others have left
+  function gangRow(u) {
+    var t = G.turn;
+    if (READ || !t || !t.gang || t.u !== u) return "";
+    var boss = byId(t.lead), l = [boss].concat(lackeysOf(boss)).filter(function (m) { return m === u || gangCan(m); }), idle = gangIdle();
+    if (l.length < 2) return "";
+    return '<div class="kp-gang"><div class="kp-gangr" role="group" aria-label="Who you\'re moving">' + l.map(function (m) {
+      var x = m === u ? t : t.gang[m.id], on = m === u, left = [x.moved ? "" : "move", x.acts ? x.acts + (x.acts > 1 ? " actions" : " action") : ""].filter(Boolean).join(" + ");
+      return '<button type="button" class="kp-btn kp-sm' + (on ? " kp-on" : "") + (idle.indexOf(m) >= 0 ? " kp-idle" : "") + '" data-gang="' + m.id + '" aria-pressed="' + on + '" title="' + esc(on ? "You're moving " + m.name : "Move " + m.name + ". Tapping them on the map does the same") + '"><b>' +
+        esc(m.crew ? "Crew ×" + m.bodies : m.lieut ? "Lieutenant" : m.name) + "</b><small>" + (left ? left + " left" : "done") + "</small></button>";
+    }).join("") + "</div>" + (endAsked() && idle.length ? '<p class="kp-gangask" role="status">' + (idle.length > 1 ? "Your crew and Lieutenant haven\'t acted" : idle[0].lieut ? "Your Lieutenant hasn\'t acted" : "Your crew hasn\'t acted") + " yet. End turn again to leave them.</p>" : "") + "</div>";
   }
 
   // The stance button: a wide one that always shows the stance a hero is in and
@@ -15913,7 +16017,7 @@
   // End turn, with Undo beside it: top right of the app's header in a wide window, where
   // it stays put while the panel scrolls; by your thumb on phones; in the panel on the rules page
   function endOnTop() { return APP && wideApp(); }
-  function endBtn(u, cls, crewSays) { return '<button type="button" class="kp-btn kp-main ' + (cls || "") + '" data-cmd="end" title="End the turn (E)" aria-keyshortcuts="E">' + (u.crew ? crewSays || "Crew done" : "End turn") + "</button>"; }
+  function endBtn(u, cls, says) { return '<button type="button" class="kp-btn kp-main ' + (cls || "") + '" data-cmd="end" title="End the turn (E)" aria-keyshortcuts="E">' + (endAsked() && gangIdle().length ? "End anyway" : says || "End turn") + "</button>"; }
   function topEnd() {
     var w = !G.over && myWait();
     if (!w || w.kind === "choose") return "";
@@ -15936,9 +16040,9 @@
     return '<div class="kpa-bar">' +
       '<div class="kpa-barrow"><span class="kp-ppa kp-ppa-sm kp-pp-' + esc(u.tpl || u.key) + '" style="--hp:' + Math.round(hp * 3.6) + 'deg;--hpc:' + (hp > 50 ? "#6fbf73" : hp > 25 ? "#d8b968" : "#e07a62") + '"><span>' + face(u, initials(u.name)) + '</span></span><b>' + esc(u.name) + '</b><span class="kpa-hp" title="' + (u.crew ? "Bodies" : "HP") + '"><span style="width:' + hp + '%"></span></span><small>' + (u.crew ? u.bodies + "/" + u.startBodies + " bodies" : Math.max(0, u.HP) + "/" + u.maxHP + (u.vig ? " +" + u.vig : "")) + "</small>" +
         '<span class="kpa-res">🔥' + u.F + (u.crew ? "" : " ✦" + u.halo) + (u.will !== undefined ? " ◆" + u.will : "") + "</span>" + '<span class="kp-r kpa-pips">' + acts + "</span>" + '<span class="kpa-mv">' + (tt.moved ? "moved" : "move: tap a zone") + "</span>" + toughLine(u) +
-        '<span class="kp-sp"></span>' + (u.crew || u.lieut ? '<button type="button" class="kp-btn kp-sm" data-cmd="crewauto" title="The crew finishes this turn on its own">Let loose</button>' : "") + '<button type="button" class="kp-btn kp-sm" data-sheet="turn">Details</button></div>' +
-      '<div class="kpa-picks"><div class="kpa-barrow kpa-tgtrow">' + (t ? '<button type="button" class="kp-btn kp-sm kpa-tgt" data-sheet="target">🎯 ' + esc(t.name) + " <small>" + bandName(span(u, t)) + (inReach(u, t) ? " ⚔ in reach" : ", out of reach") + (function (d) { return d && " · Def " + esc(d); })(hid(t) ? defSeen(t, u) : String(defense(t, u))) + " · Guard " + guardOf(t, u) + "</small></button>" : '<button type="button" class="kp-btn kp-sm kpa-tgt" data-sheet="target">🎯 Pick a target</button>') + crewToggle(u) + "</div>" + stanceBar(u, true) + "</div>" + fireBar(u) +
-      '<div class="kpa-actrow"><div class="kpa-acts">' + row + '</div>' + undoBtn("kpa-end") + endBtn(u, "kpa-end", "Done") + "</div>" + keysHtml() + "</div>";
+        '<span class="kp-sp"></span>' + '<button type="button" class="kp-btn kp-sm" data-sheet="turn">Details</button></div>' +
+      gangRow(u) + '<div class="kpa-picks"><div class="kpa-barrow kpa-tgtrow">' + (t ? '<button type="button" class="kp-btn kp-sm kpa-tgt" data-sheet="target">🎯 ' + esc(t.name) + " <small>" + bandName(span(u, t)) + (inReach(u, t) ? " ⚔ in reach" : ", out of reach") + (function (d) { return d && " · Def " + esc(d); })(hid(t) ? defSeen(t, u) : String(defense(t, u))) + " · Guard " + guardOf(t, u) + "</small></button>" : '<button type="button" class="kp-btn kp-sm kpa-tgt" data-sheet="target">🎯 Pick a target</button>') + "</div>" + stanceBar(u, true) + "</div>" + fireBar(u) +
+      '<div class="kpa-actrow"><div class="kpa-acts">' + row + '</div>' + undoBtn("kpa-end") + endBtn(u, "kpa-end") + "</div>" + keysHtml() + "</div>";
   }
   function sheetHtml() {
     var k = UI.sheet;
@@ -16189,8 +16293,6 @@
       '<div class="kp-encs">' + encRows + "</div>" + MAPS.setupRow())) +
       (inArena ? "" : foesBy) +
       '' + (NET.setupHtml ? NET.setupHtml() : "") + '<h3>3. Options</h3>' + (inArena ? foesBy : "") + '<label class="kp-chk"><input type="checkbox" data-ask ' + (s.ask ? "checked" : "") + "> Ask me before my heroes react (clash, Plant the Staff, Fold Away…)</label>" +
-      (Object.keys(s.party || {}).some(function (k) { return s.party[k] && s.party[k] !== "off" && HEROES[k] && HEROES[k].disc === "The Boss"; })
-        ? '<label class="kp-chk"><input type="checkbox" data-cmdcrew ' + (s.cmdCrew ? "checked" : "") + "> Command the Boss's crew: move it and pick its attack yourself (untick and it acts on its own after the Boss)</label>" : "") +
       '<label class="kp-chk"><input type="checkbox" data-confirm ' + (s.confirm !== false ? "checked" : "") + "> Show what an action does before using it (untick and one that needs no target starts on the first tap)</label>" +
       '<label class="kp-chk"><input type="checkbox" data-hidefoes ' + (hidesFoes() ? "checked" : "") + "> Hide the foes' stats: players see only Flame, Guard and whether a foe is bloodied. Its moves show once it has used them, and your attacks narrow down its Defense and Armor" + (NET.on ? ". Whoever runs the foes still sees everything" : "") + "</label>" +
       speedRow() + diceRow() + LOW.row() +
@@ -18297,7 +18399,6 @@
     }
     if (ds.hidefoes !== undefined && el.tagName === "INPUT") { UI.setup.hideFoes = el.checked; saveSetup(); return; }
     if (ds.confirm !== undefined && el.tagName === "INPUT") { UI.setup.confirm = el.checked; saveSetup(); return; }
-    if (ds.cmdcrew !== undefined && el.tagName === "INPUT") { UI.setup.cmdCrew = el.checked; if (NET.guest) NET.act({ k: "crew", on: el.checked }); saveSetup(); if (G && UI.screen !== "setup") render(); return; }
     if (ds.musicset) { setMusic(ds.musicset); return; }
     if (ds.soundset) { setVolume(ds.soundset); return; }
     if (ds.lowset) { LOW.set(ds.lowset === "on"); render(); return; }
@@ -18325,7 +18426,6 @@
       if (ds.cmd === "help") { UI.keys = !UI.keys; render(); return; }
       if (ds.cmd === "sound") { UI.setup.sound = !soundOn(); saveSetup(); if (UI.setup.sound) sfx("blip"); render(); return; }
       if (ds.cmd === "end" && myWait() && myWait().kind === "act" && !G.busy) { endMine(); return; }
-      if (ds.cmd === "crewauto" && myWait() && myWait().kind === "act" && (myWait().u.crew || myWait().u.lieut) && !G.busy) { looseCrew(); return; }
     }
     if (!G) return;
     if (gmClick(ds, el)) return;
@@ -18333,6 +18433,8 @@
     if (ds.readst) { var rs = reader(); UI.stances = ds.readst === "open" && rs ? rs.id : null; render(); return; }
     if (ds.sheet) { UI.sheet = ds.sheet === "close" || UI.sheet === ds.sheet && el.closest(".kpa-top, .kpa-main, .kpa-bar") ? null : ds.sheet; render(); return; }
     if (ds.unit && UI.pending && myWait() && myWait().kind === "act" && !G.busy && aimUnit(byId(ds.unit))) return;
+    if (ds.gang) { gangPick(byId(ds.gang)); return; }
+    if (ds.unit && gangPick(byId(ds.unit))) return; // the Boss, or one of the crew: now you're moving them
     if (ds.unit) {
       var u = byId(ds.unit);
       UI.rangeFrom = ds.unit;
@@ -18430,7 +18532,7 @@
     state: function () { return G; }, saved: savedFight, resume: resumeFight, setState: function (g) { G = g; }, render: render, fx: fx, byId: byId, alive: alive, dist: dist, mineU: mineU, pidOf: pidOf, myWait: myWait, askedMe: askedMe,
     CAMP: CAMP, BAG: BAG, gmTool: gmTool, lend: MONS.lend, packFight: FIGHTS.pack, roster: function () { var r = roster(); Object.keys(r).forEach(function (k) { if (r[k]) delete r[k].build; }); return r; }, isCustom: isCustom, registerOne: registerOne, registerGen: registerGen, templateKeys: templateKeys, saveSetup: saveSetup, convOnOf: convOnOf,
     encounter: function (id, ref, map, built) { return built ? FIGHTS.unpack(built) : MAPS.withMap(findEnc(id), ref, map); }, aimFirst: aimFirst, gmAim: gmAim, gmRuns: gmRuns, nextFoe: nextFoe, awayCell: awayCell, log: log, inTurnUndo: inTurnUndo, undoLabel: undoLabel,
-    exec: exec, heroMove: heroMove, endMine: endMine, undo: undo, looseCrew: looseCrew, seoSpeed: seoSpeed, answer: answer, myPush: myPush, actionById: actionById });
+    exec: exec, heroMove: heroMove, endMine: endMine, undo: undo, gangPick: gangPick, seoSpeed: seoSpeed, answer: answer, myPush: myPush, actionById: actionById });
 
   // test hook: lets an automated check read the state and run fights
   window.KSBDPlay = {
