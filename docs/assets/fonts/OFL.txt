@@ -1,3 +1,6 @@
+play-title.js (letter shapes from Anton)
+Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont.git)
+
 cinzel.woff2
 Copyright 2020 The Cinzel Project Authors (https://github.com/NDISCOVER/Cinzel)
 
