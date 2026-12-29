@@ -28,7 +28,7 @@ Run: python3 tools/combat-sim/builds.py             (tree builds)
      python3 tools/combat-sim/builds.py palms       (Empty Palms: many palms, the great palm, or one plain one)
      python3 tools/combat-sim/builds.py beggars     (Crashing Wave: poor or rich, drunk or sober, few foes or many)
      python3 tools/combat-sim/builds.py shapes      (Tier by Tier, in usual and long fights)
-     python3 tools/combat-sim/builds.py demons      (Demon Flips the Cart: fed, poor and starving;
+     python3 tools/combat-sim/builds.py demons      (Demon Flips the Cart: fed, poor and starving, DEMON=old for the tree before its tidy-up;
                                                       add `carried` for its fire in other styles' Forms)
      python3 tools/combat-sim/builds.py styles      (one of every style in a mixed party; add
                                                      `before` for the texts before the pass)
@@ -91,24 +91,29 @@ SNOW = lambda T: dict(
 ARROW = dict(edge=(0, 2, 4, 8, 12), flame=2, lure=0.35)  # Shivering Arrow: Edge at each stage of Hold, Flame for drawing, and how often a judged foe comes for the archer
 
 
+# DEMON=old plays the tree as it was before its tidy-up (29 December 2026): +2 damage, and small bonuses for keystones.
+DEMON_OLD = os.environ.get('DEMON') == 'old'
+STRENGTH = [2 if DEMON_OLD else 3]  # the Form's damage
+
+
 def furnace(T, fuel=4, meals=3):
     """Demon Flips the Cart on a full belly, for stoke() and burn_fuel()."""
-    return dict(
-        edge=STRENGTH[0] + (T >= 5), furnace=dict(fuel=fuel, meals=meals, meal=4, quick=True, boulder=T >= 3, ship=T >= 5, plate=T >= 5),
-        **(dict(blood_vig=1, dmg=1, haze='first') if T >= 3 else {}), **(dict(miss_hurt=1) if T >= 5 else {}))
+    fire = dict(fuel=fuel, meals=meals, meal=4, quick=True, boulder=T >= 3, ship=T >= 5, plate=T >= 5 and DEMON_OLD)
+    old = dict(blood_vig=1, dmg=1) if DEMON_OLD and T >= 3 else {}
+    return dict(edge=STRENGTH[0] + (T >= 5 and DEMON_OLD), furnace=fire, **old, **(dict(haze='first') if T >= 3 else {}), **(dict(miss_hurt=1) if T >= 5 else {}))
 
 
 def starving(T):
     """The same style on an empty one, from Tier II, when Empty Belly opens."""
     if T < 2:
         return furnace(T)
-    return dict(
-        edge=STRENGTH[0], furnace=dict(fuel=0, meals=0, out=True, belly=T >= 3, thin=2 + (T >= 5)),
-        burn=dict(scald=T >= 3, free=False),
-        **(dict(blood_vig=1, bloodied_dmg=1) if T >= 3 else {}), **(dict(miss_hurt=1, haze='first', bloodied_aim=1) if T >= 5 else {}))
-
-
-STRENGTH = [2]  # the Form's Edge
+    late = dict(miss_hurt=1, haze='first') if T >= 5 else {}
+    if DEMON_OLD:
+        return dict(
+            edge=STRENGTH[0], furnace=dict(fuel=0, meals=0, out=True, belly=T >= 3, thin=2 + (T >= 5)), burn=dict(scald=T >= 3, free=False),
+            **(dict(blood_vig=1, bloodied_dmg=1) if T >= 3 else {}), **late, **(dict(bloodied_aim=1) if T >= 5 else {}))
+    # Fire in the Belly makes Empty Belly's extra damage the Tier. Red Flush is +1 to hit with no Fuel, which is always
+    return dict(edge=STRENGTH[0], furnace=dict(fuel=0, meals=0, out=True, thin=T if T >= 3 else 2, flush=T >= 3), burn=dict(scald=T >= 3, free=False), **late)
 
 
 # Twenty Five Purities, by Flesh and Sight: see clarity() and gaze() for the keys.
@@ -389,20 +394,18 @@ BUILDS = {
     'Leisure Kicks': lambda T: abbess(T),
     'Leisure Kicks, rich': lambda T: abbess(T, start=1),
     'Leisure Kicks, hands never out': lambda T: abbess(T, never=True),
-    # The furnace (December 2026): +2 damage while the fire is lit, for a Fuel a turn, which is food.
+    # The furnace (December 2026): +3 damage (+2 before its tidy-up) while the fire is lit, for a Fuel a turn, which is food.
     # Everyone here lights it on their first turn. See stoke() and burn_fuel() below. The old tree, with its bonus for going hungry, is in BEFORE.
-    # Fed, and lifting. I: One Finger, Eat Like Three. III adds Steaming Body, Ox in the Arms, Heat
-    #      Haze, Hurl a Man, House-Sized Boulder.
-    # V adds Throw the Ship (keystone: +1 damage), Clog the Bridge, Burn the Miss,
-    #      Immovable Bulk, Shoulder It (keystone: Armor while there's Fuel). This script has no bands, so
-    #      throwing people about isn't counted, nor are Dead Men and Horses and Share the Table.
+    # Fed, and lifting. I: One Finger, Eat Like Three. III adds Steaming Body, Heat Haze, Hurl a Man, House-Sized Boulder.
+    # V adds Throw the Ship, Clog the Bridge, Burn the Miss, Shoulder It. This script has no bands, so
+    #      throwing people about isn't counted, nor is most of what the tidy-up added (Ox in the Arms, the
+    #      keystones, Dead Men and Horses, Share the Table). demon.py plays those.
     'Demon Flips the Cart': furnace,
     # Lives on what everybody else eats, and has nothing in the bag.
     'Demon Flips the Cart, no money for food': lambda T: furnace(T, fuel=1, meals=0),
     # The Last Meal branch: nothing eaten, on purpose. II: Burning Sweat, Empty Belly, Let It Out.
-    #      III adds Red Flush, Scalding Sweat, Steaming Body, Fire in the Belly.
-    # V adds Crimson Flush, Breath Like a Forge, Last Meal (keystone: +1 damage with no Fuel),
-    #      Heat Haze, Clog the Bridge, Burn the Miss, Shoulder It (keystone).
+    #      III adds Red Flush, Scalding Sweat, Fire in the Belly.
+    # V adds Breath Like a Forge, Steaming Body, Heat Haze, Clog the Bridge, Burn the Miss. Crimson Flush and Last Meal aren't played.
     'Demon Flips the Cart, starving': lambda T: starving(T),
     # III: On One Leaf, Drift Aside, The Harder They Swing, Fingertip Push, Ride the Gust, High
     #      Ground Always, Descend, Fall on Them.
@@ -2271,6 +2274,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
         aim += m['breath']['aim']  # Low Oak Opening
     if m.get('momentum') and getattr(a, 'swung', False):
         aim += m['momentum']  # Law of Shape: you made a Strike last turn
+    if (m.get('furnace') or {}).get('flush') and not a.fuel:
+        aim += 1  # Red Flush
     if m.get('mob_aim') and t.mob is not None:
         aim += m['mob_aim']  # Reaping Ring, before the tidy-up
     if m.get('bloodied_aim') and a.HP <= a.maxHP // 2:
