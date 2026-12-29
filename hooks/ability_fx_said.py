@@ -465,8 +465,6 @@ SAID = {
     "Your area Strikes ignore 1 Armor and can be Declared": [P("pierce", n=1, on="strike", **iff("area")), tag("areaDecl")],
 
     # ---- Pankrash Circle Fighting (its Form, stance and most of its nodes are written out in play.js)
-    "When a foe's clash cancels your Strike (a stand-off or a loss), you get back half your wager (round up)": [tag("falseOpening")],
-    "A clasher who wins by only 1 gets no counter-Strike": [tag("noCounter1")],
     "Pull a foe within Short to Close with you": [A(kind="gambit", reach=1, pullIn=1)],
 
     # ---- Ki Rata, Empty Palms
