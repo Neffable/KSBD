@@ -438,21 +438,22 @@ BUILDS = {
     'Twenty Five Purities, calm': lambda T: dict(
         eye=dict(dmg=2, floor=0, away=True, flame=T >= 3, less=int(T >= 5), font=T >= 5), armor=1, first_boon=1, still_water=2,
         **(dict(nights=1) if T >= 2 else {}), **(dict(font=1, regen=1, skin=0.5, skin_off=1, skin_guard=1) if T >= 5 else {})),
-    # Rebuilt in December 2026: harden your own body, throw that hardness at sorcery and at blows
-    # meant for friends, and lend it. See thrown() below for the keys of `gem`.
-    # III: Facets, Gem Weight, Hardness, Thrown Skin, Turn the Word, Glittering Guard, Stone Doesn't Answer, Wide Wall.
-    # V adds Longer Throw (from IV here), Adamant, Unbreakable (keystone, +1 Armor out of the skin), Stone All Through, Rooted
-    #      Together, Nothing Gets Past (keystone: a throw costs 1 less), Send It Back.
+    # Harden your own body, throw that hardness at sorcery and at blows, and lend it. Half of it is for
+    # you (reworked 29 December 2026). See thrown() below for the keys of `gem`. diamond_soul.py has every branch, before and after.
+    # The Thrown Hardness branch. III: Thrown Skin, Glittering Guard, Turn the Word, Gem Weight, Hardness, Facets.
+    #      IV: Nothing Gets Past (keystone: a throw costs 1 less), Longer Throw.
+    # V adds Adamant, Unbreakable (keystone, +1 Armor while hard), Stone All Through, Send It Back.
     'Diamond Soul': lambda T: dict(
-        gem=dict(throw=2, turn=2 - (T >= 5), far=T >= 4, guard=T >= 2, back=T >= 5), facets=True,
-        hp_t=int(T >= 2), armor=int(T >= 5), cancel=int(T >= 5)),
-    # The one who lends it. III: Facet of Calm, Steady Hand, Lend the Skin, Thrown Skin, Turn the Word,
-    #      Glittering Guard, Clear Stone, Gem Weight.
-    # V adds Longer Vein, Facets, Hardness, Adamant, Unbreakable (keystone), Stone All Through, One Stone
-    #      (keystone: lending costs 1 less), Two at Once.
+        gem=dict(throw=2 - (T >= 4), turn=2 - (T >= 4), far=T >= 4, guard=T >= 2, back=T >= 5, through=T >= 5, twice=True, more=int(T >= 2) + int(T >= 5)),
+        facets=T >= 3, hp_t=int(T >= 3), cancel=int(T >= 5)),
+    # The one who lends it. III: Facet of Calm, Patience of Stone, Lend the Skin, Thrown Skin, Turn the Word,
+    #      Glittering Guard, Gem Weight.  IV: One Stone (keystone: lending costs 1 less).
+    # V adds Two at Once, Facets, Hardness, Adamant, Stone All Through.
     'Diamond Soul, vessel': lambda T: dict(
-        gem=dict(throw=2, turn=2, far=False, guard=T >= 2, lend=int(T < 5) if T >= 3 else None, two=T >= 5, all=T >= 5), facets=T >= 5,
-        hp_t=int(T >= 2), armor=int(T >= 5), cancel=int(T >= 5)),
+        gem=dict(calm=True, boon='once', throw=2 if T >= 2 else 99, turn=2 if T >= 3 else None, far=False, guard=T >= 3, twice=True, more=int(T >= 3) + int(T >= 5),
+                 lend=2 - (T >= 4) if T >= 3 else None, two=T >= 5, all=T >= 4, whole=T >= 4, spare=T >= 5, through=T >= 5,
+                 **(dict(layer=(T + 1) // 2 / T, give=(T + 1) // 2 / T) if T >= 3 else {})),
+        facets=T >= 5, hp_t=int(T >= 3), cancel=int(T >= 5)),
     # (December 2026, "at your lowest": Depth, from poverty, drink, wounds and long odds, is how many
     #  more bodies your Strike's wave catches. See depth() and crash_on() below. The old tree is in BEFORE.)
     # III: High Tide, Undertow, Breaking Wave, Heavy Crash, Mendicant's Vow, Mendicant's Body, Old
@@ -1235,7 +1236,10 @@ def gem_turn(a, allies, tgts):
 def thrown(t, d, src):
     """A foe's Strike has hit t. Diamond Soul fighters throw their hardness at it. Keys of `gem`:
     throw (Thrown Skin's cost), turn (Turn the Word's), far (Longer Throw), guard (Glittering Guard),
-    back (Send It Back), lend, two, all (Lend the Skin, Two at Once, One Stone)."""
+    back (Send It Back), lend, two, all (Lend the Skin, Two at Once, One Stone), twice (Thrown Skin on
+    yourself), more (other Armor while hard), through (Stone All Through), calm (Facet of Calm), boon
+    (Patience of Stone), layer and give (vigor, x Tier, the first time you or a friend get a fresh skin),
+    spare (Two at Once, worn by you), whole (One Stone hurts whoever hits it), cap (the capstone)."""
     if not hasattr(src, 'sorcery'):
         src.sorcery = random.random() < SORCERY[0]
     giver = t if t.stone else t.lent if t.hard else None  # One Stone: whoever hits the skin is hurt by it, until your next turn

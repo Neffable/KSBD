@@ -4230,7 +4230,12 @@
     var drops = t.kind !== "mob" && full >= gLeft(t) && Math.ceil(full / 2) < gLeft(t);
     if (now === "Gem Skin" && drops === (u.form === now)) await aiDo(u, "Gem form", t);
     if (u.lent && (drops || can && u.HP > u.maxHP * 0.3) === u.lent.hard) await aiDo(u, "Lent skin", t);
-    if (u.form !== "Gem Skin" || (u.gacts || []).indexOf("Lend the Skin") < 0) return;
+    if (u.form !== "Gem Skin") return;
+    // before it attacks: clear what would spoil the turn, and One Stone in a crowd when the Flame left still makes a Strike
+    var knows = function (n) { return (u.gacts || []).indexOf(n) >= 0; };
+    if (knows("Steady Hand") && steadyBest(u)) await aiDo(u, ownId("Steady Hand"), t);
+    if (knows("One Stone") && foesAtClose(u).length > 1 && u.F >= gCost(u, "One Stone", t) + Math.max(1, guardOf(t, u))) await aiDo(u, ownId("One Stone"), t);
+    if (!knows("Lend the Skin")) return;
     // a fresh layer for itself, when it's hurt
     if (canLend(u).indexOf(u) >= 0 && u.HP <= u.maxHP * (allies(u).some(function (x) { return !x.crew; }) ? 0.5 : 0.75) && await aiDo(u, ownId("Lend the Skin"), t, { ally: u.id })) return;
     if (lentOut(u).length >= (u.has["Two at Once"] ? 2 : 1)) return;
