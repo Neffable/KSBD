@@ -8547,7 +8547,7 @@
     G.turn = prev;
     if (u.lieut) purse(u);
     UI.pending = null;
-    if (G.extraTurn === u.id && !bonusActs) { G.extraTurn = null; u.extraNow = u.extraBy || "extra"; u.extraBy = null; log("pc", nm(u) + " cuts the moment and acts again."); await takeTurn(u); }
+    if (G.extraTurn === u.id && !bonusActs) { G.extraTurn = null; u.extraNow = u.extraBy || "extra"; u.extraBy = null; log("pc", nm(u) + (u.extraNow === "Stop Time" ? " moves so fast the world seems to stand still, and acts again." : " cuts the moment and acts again.")); await takeTurn(u); }
     render();
   }
 

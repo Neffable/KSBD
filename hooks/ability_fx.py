@@ -1109,7 +1109,7 @@ LINKS = [
      r"until the start of your next turn, you lose Single Point's extra damage and you're Exposed to the next Strike against you", tag("focus")),
     (r"Once a fight, when your focus would break, it holds", tag("holdFocus", once="fight")),
     # a second way to spend a use of Coil Away ("with")
-    (r"(?:Once a fight, )?[Ww]hen you use Coil Away, you can spend 3 Flame to step outside the moment: the Strike misses instead, and you may move one band",
+    (r"(?:Once a fight, )?[Ww]hen you use Coil Away, you can spend 3 Flame to be gone before the blow lands: the Strike misses instead, and you may move one band",
      dict(x="int", on="hit", k="strike", who="self", once="fight", cost=3, do=[dict(e="miss"), dict(e="move", n=1)], **{"with": "Coil Away", "if": ["focused"]})),
     (r"You can't do this while your focus is broken", NOTE),
     (r"While you're in this Form, passives and interrupts from your other styles don't work, and neither does a companion art", tag("alone")),

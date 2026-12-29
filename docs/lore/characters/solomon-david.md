@@ -36,8 +36,8 @@ A citizen-soldier of Rayuba's home guard, with a wife, daughters and a big homes
 
 - **The first Concordance** [B1]. He politely corrects Mottom and is mocked as a would-be hero.
 - **Zaid** [B3]. He buys Zaid from Mammon's priests "for a fair price".
-- **King of Swords** [B4]. He calls a second Concordance, ends an argument by shattering the stone table with his little finger, and declares the Pact still stands. At the 313th **Ring of Power** he notices Allison's Key, turns the tournament into a battle royale, and kills every competitor who moves with **Total Life Obliteration** in frozen time. He duels White Chain, shatters her armor, and is bruised by her spirit's strike; with the crowd cheering, he names her the winner. Before he can answer her demand that he step down, Jadis appears with a warning, and Jagganoth destroys the arena.
-- **Rayuba** [B5]. He invokes the Pact, calls Jagganoth by his birth name, Yaun, and fights him nearly alone: ten thousand blows in time stopped inside stopped time, an eight-point Ki Rata strike that strips his armor, and the binding wrapped round the Red God. After the defeat his people surround him, and an old woman who served 25 years for drinking tells him he failed her. He unleashes the forbidden **Slayer of Immortal Souls**, drives Jagganoth across the worlds to the sky over Throne, sees his dead wife call him pathetic, and seals them both in the **Technique of Relief**.
+- **King of Swords** [B4]. He calls a second Concordance, ends an argument by shattering the stone table with his little finger, and declares the Pact still stands. At the 313th **Ring of Power** he notices Allison's Key, turns the tournament into a battle royale, and kills every competitor who moves with **Total Life Obliteration**, so fast that the crowd seems frozen. He duels White Chain, shatters her armor, and is bruised by her spirit's strike; with the crowd cheering, he names her the winner. Before he can answer her demand that he step down, Jadis appears with a warning, and Jagganoth destroys the arena.
+- **Rayuba** [B5]. He invokes the Pact, calls Jagganoth by his birth name, Yaun, and fights him nearly alone: ten thousand blows, faster even than the speed that makes time seem to stop, an eight-point Ki Rata strike that strips his armor, and the binding wrapped round the Red God. After the defeat his people surround him, and an old woman who served 25 years for drinking tells him he failed her. He unleashes the forbidden **Slayer of Immortal Souls**, drives Jagganoth across the worlds to the sky over Throne, sees his dead wife call him pathetic, and seals them both in the **Technique of Relief**.
 - **The hermit** [B6]. He survived. He gave his Key to White Chain ("I curse you with strength") and vanished to **Svelben**, a fringe world of the old empire, where he guards the locals and is worshipped as the god of the mountain. When White Chain finds him ice fishing and demands he take the Key back, he refuses: he burned 500 years of life, his right arm is ruined, he can no longer use Ki Rata, and the seal on Jagganoth will hold for ten more days.
 
 <figure class="kx-plate" markdown>
@@ -47,7 +47,7 @@ A citizen-soldier of Rayuba's home guard, with a wife, daughters and a big homes
 
 ## Ki Rata
 
-Focuses maximum force on the smallest point. It can vaporize bone or level cities, move in stopped time, and kill careless users. Its lower forms are deliberately slow and frightening, "aimed at the conservation of life" (Musko Reeve).
+Focuses maximum force on the smallest point. It can vaporize bone or level cities, and its power and speed can make time seem to stop. That takes total concentration, and it can kill a user whose body or focus gives out. Its lower forms are deliberately slow and frightening, "aimed at the conservation of life" (Musko Reeve).
 
 ## Notes
 
