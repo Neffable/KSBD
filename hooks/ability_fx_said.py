@@ -303,7 +303,9 @@ SAID = {
     "A Strike against up to three foes at one band you choose, out to Short (Wave)": [strike(area="wave", reach=1, max=3)],
     "Roll once; on a hit, divide the damage evenly between the targets, and each subtracts its own Armor": [A(split=1)],
     "A lackey takes a Strike meant for you": [dict(x="int", on="attacked", k="strike", who="self", do=[dict(e="lackey")])],
-    "One lackey is a Lieutenant that can Strike: an elite with your Tier's stats - 1 and two thirds of its HP, but no bonus to hit and Damage equal to your Tier": [tag("lieut")],
+    "One lackey is a Lieutenant, an elite that can Strike, and you keep only two others": [tag("lieut")],
+    "It has your Tier's stats - 1 with a third of the HP, no bonus to hit and Damage equal to your Tier": NOTE,  # in addLieuts, play.js
+    "Each of its turns costs you 2 Flame; if you don't pay, it does nothing that turn": NOTE,  # lieutPaid
     "At the start of a fight, claim one zone: that zone and the ones touching it are your turf": [trig("fightStart", "ask", ask="turf")],
     "While you're on your turf, +1 boon on your first attack each round": [P("boon", n=1, on="attack", **iff("firstRound", "onTurf"))],
     "+1 Defense against edged weapons": [P("def", n=1, **iff("aTag:Bladed"))],

@@ -66,7 +66,7 @@ SINCE_SAVED = {'edge_dmg': ('Edge', 1), 'law_gain': ('Iron', 'base'), 'arrest_co
                'rescue': ('all', 'breath'), 'art_will': ('Art', ''), 'white_def': ('Art', 0), 'white_shades': ('Art', 1),
                'cut_tier': ('Art', ''), 'cut_talents': ('Art', False), 'writhe': ('Art', 'always'), 'slow_daze': ('Art', 'always'), 'salt_weak': ('Art', 'always'),
                'paper_cost': ('Art', 3), 'burn_cost': ('Art', 2), 'lovely_allies': ('Art', True), 'body_hp': ('Breath', 0), 'beast_move': ('Edge', 1), 'pack_dmg': ('Edge', 1),
-               'crew_size': ('Iron', 5), 'example_flame': ('Iron', 3), 'him_loyal': ('Iron', True), 'crew_thr': ('Iron', 'tier'),
+               'crew_size': ('Iron', 5), 'example_flame': ('Iron', 3), 'him_loyal': ('Iron', True), 'lieut_turns': ('Iron', 2), 'lieut_hp': ('Iron', 'two'), 'lieut_fee': ('Iron', 0), 'lieut_left': ('Iron', 99), 'crew_thr': ('Iron', 'tier'),
                'words': ('Art', 'half'), 'words_reset': ('Art', 'max'), 'silk_dmg': ('Art', 0), 'double_a': ('Art', 'two'), 'lie_mastery': ('Art', 'both'), 'dragon_cost': ('Breath', 0),
                'rally_cost': ('Iron', 0), 'fist_dmg': ('Art', 'half'), 'fist_burst': ('Art', 3), 'fist_mastery': ('Art', 'half'), 'command': ('Art', 'boon'),
                'ground': ('Iron', False), 'ground_spot': ('Iron', 'near'), 'ground_wait': ('Iron', 'first')}
@@ -80,7 +80,7 @@ PLAYS = {
     'Wall of Throne': {'Plant the Staff': 'ABM', 'Shield Wall': 'ABM', 'Judgment': 'ABM', 'Arrest': 'ABM', 'Sworn Ground': 'ABM',
                        'Recite the Law': 'ABM', 'Vigilance': '-M', 'Hold the Gate': 'ABM'},
     'Juggernaut': {'Momentum': 'AM', 'Collide': 'ABM', 'Rolling Thunder': 'BM', 'Wrecking Ball': 'AB', 'Brace': '-AB', 'Grab and Throw': 'ABM', 'Trample': 'ABM'},
-    'The Boss': {'Get Him!': 'A', 'Meat Shield': 'A', 'Make an Example': 'AM', 'Swarm': '', 'Rally': 'AM', 'Turf': ''},
+    'The Boss': {'Get Him!': 'A', 'Meat Shield': 'A', 'Make an Example': 'AM', 'Swarm': '', 'Rally': 'AM', 'Turf': '', 'Lieutenant': 'M'},
     'Cutter': {'Draw and Cut': 'M', 'Read the Line': 'A', 'Through Many': 'B', 'Edge Sense': '', 'Still Mind': '-AB', 'Cut the Arrow': '-'},
     'The Hunter': {'Trap': 'ABM', 'Deadly Trap': 'ABM', 'Drive the Prey': '-ABM', 'Pack Tactics': 'ABM', 'Snarl': 'ABM',
                    'Bring It Down': '-ABM', 'Harry': 'AB'},
@@ -99,7 +99,7 @@ PLAYS = {
 # abilities the fights count under another name, and always-on ones they don't count
 COUNTED_AS = {'Next Challenger': 'Challenge (new)', 'Feint Master': 'Feint', 'Double': 'Double (summon)',
               'Trap': 'Trap (sprung)', 'Deadly Trap': 'Deadly Trap (hits)'}
-UNCOUNTED = {'Edge Sense', 'Poisoned Knife', 'Mark the Throat', 'Rolling Thunder', 'Sworn Ground', 'Swarm', 'Turf', 'Iron Body', 'Burn Bright',
+UNCOUNTED = {'Edge Sense', 'Poisoned Knife', 'Mark the Throat', 'Rolling Thunder', 'Sworn Ground', 'Lieutenant', 'Swarm', 'Turf', 'Iron Body', 'Burn Bright',
              'Blaze of Glory', 'Second Student', 'Impatient', 'Deep Root', 'Shape Weapon', 'Command Presence', 'Humble'}
 
 

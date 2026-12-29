@@ -2209,7 +2209,7 @@ Every Path's four Disciplines now sit within about 5 points (Iron 6, the rest 4 
 
 How the simulation plays the eight newer Disciplines, where the rules leave it open:
 
-- **The Boss's crew** is the Lackeys mob from the rules: five Tier I Guild thugs (four, then six with +1 Defense from rung 2, when the numbers here were measured) that act on the Boss's turn and that foes can target. The simulated Boss takes *Get Him!* and *Meat Shield* at Tier I, *Make an Example* and *Swarm* at Tier III, and *Rally* and *Turf* at Tier V (it claims the ground between the Boss and the foes). *Lieutenant* isn't simulated.
+- **The Boss's crew** is the Lackeys mob from the rules: five Tier I Guild thugs (four, then six with +1 Defense from rung 2, when the numbers here were measured) that act on the Boss's turn and that foes can target. The simulated Boss takes *Get Him!* and *Meat Shield* at Tier I, *Make an Example* and *Swarm* at Tier III, and *Rally* and *Turf* at Tier V (it claims the ground between the Boss and the foes). *Lieutenant* wasn't simulated until 29 December 2026.
 - **Pushes and features** sit on the one line of bands: a push moves a foe one band away, and it hits a creature if another stands in the band it lands in. A Red Hand's *Transmute* and *Command Matter* raise high ground and cover at its own band and a hazard behind the foes.
 - **Paper soldiers** have the Red Hand's Tier and Defense 7. **Doubles** take an attack on the Refined half the time. A **Contract** is accepted by a lower-Tier foe and by others half the time, and the foe breaks it with its first Strike on the party.
 - **Students:** the Master teaches the party's Edge or Iron character, and *Instruct* and the free Kindle go to them.
@@ -3113,9 +3113,38 @@ Best to worst, all sixteen are now 3.6 points apart in parties and 2.8 alone.
 - **What's left.** The Knight and the Boss are still 3 or 4 points behind the average in parties at Tiers IV and V.
 - **Tried for the Knight** (5,120 fights, party / alone, from 73.7 / 79.2): vigor equal to the Tier when they drop a foe while bloodied 74.8 / 81.2, or when any foe at Close drops 76.8 / 81.2; 2 more Armor with two foes at Close 76.9 / 80.1; Tier more damage with two foes at Close 74.2 / 79.8; the new Armor capped at 2 or 3 instead of 4 74.4 or 75.4 / 78.3.
 - **Tried for the Boss** (5,120 fights, from 77.1 / 80.0): *Rally* brings back one lackey 76.7 / 79.5; *Meat Shield* at 2 Flame 77.2 / 79.5; *Get Him!* at 2 Flame 76.9 / 79.6; the crew with no damage bonus 77.0 / 79.6; *Swarm* only with four lackeys 76.4 / 80.1.
-- **Not in these fights:** the Lieutenant, which the test doesn't play.
+- **Not in these fights:** the Lieutenant, which the test didn't play yet. See the next section.
 
 The rules before are `TUNE=fed_armor=half,example_flame=3,him_loyal=True`.
+
+## The Boss's Lieutenant
+
+The fights played every part of the Boss's crew except the *Lieutenant*. Now they do (December 2026), and it was far stronger than any other ability in the game. `level.py`'s fights, no trees. Every Boss in a row takes the Lieutenant first, or never:
+
+| The Boss | Party | Tiers I to V | Alone | Tiers I to V |
+| --- | --- | --- | --- | --- |
+| Without the Lieutenant | 77.2 | 82, 80, 79, 72, 74 | 78.6 | 77, 77, 78, 76, 85 |
+| With it, before | 92.7 | 94, 93, 94, 92, 90 | 96.3 | 92, 95, 97, 98, 98 |
+| With it and its mastery, before | 94.4 | 94, 93, 94, 96, 94 | 96.8 | 92, 95, 97, 100, 100 |
+| **With it, now** | **80.3** | 85, 80, 81, 77, 78 | **79.0** | 79, 75, 76, 78, 87 |
+| **With it and its mastery, now** | **82.2** | 85, 80, 81, 82, 83 | **81.6** | 79, 75, 76, 84, 94 |
+
+The rows before are 5,120 fights each, give or take 1.1; the others are 10,240, give or take 0.8. A Boss who takes any other ability first wins 77 to 79.
+
+| Change | Before |
+| --- | --- |
+| A third of an elite's HP | Two thirds |
+| Each of its turns costs the Boss 2 Flame; unpaid, it does nothing | Free |
+| Two other lackeys stay | All but one of the 4 + Tier |
+
+It still takes two turns a round, or one when the Boss fights alone.
+
+- **No single cut was enough** (1,280 to 2,560 fights, party / alone): one turn a round 89.5 / 96.6, no damage bonus 90.4 / 95.3, a quarter of its old HP 86.3 / 91.6, none of the crew 85.5 / 89.7, never Striking 85.1 / 89.1. A Lieutenant that only stands there is worth 2 or 3 points, because foes attack it.
+- **Other ways to level it** (5,120 fights): in place of the whole crew, with a third of an elite's HP and no cost, 78.5 / 77.7, but then *Meat Shield* and *Make an Example* have no lackeys to use. With no body of its own, only letting the crew Press and Strike in one turn, 77.8 / 81.5.
+- **What's left.** The mastery is a little high alone at Tier V. The Lieutenant's two talents aren't played, because they need a style tree. The simulated Boss pays whenever there's Flame to pay with.
+- **The Boss's builds** in `level.py` can now hold the Lieutenant, as any other ability: 80.4 in a party and 79.9 alone (5,120 fights).
+
+The rules before are `TUNE=lieut_hp=two,lieut_fee=0,lieut_left=99`.
 
 ## Still to test
 
