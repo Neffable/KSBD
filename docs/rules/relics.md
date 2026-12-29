@@ -26,11 +26,12 @@ You attune to a relic in a scene of focus, bloodshed or ritual. Only one person 
 
 - **The waking gift**: when you first attune, its [material's trait](#materials) wakes, and so does one Tier I power of your choice, both for free.
 - **Wielded, not owned**: a relic's powers work only while you wield or wear it. A weapon's powers work only on attacks made with it.
-- **Attunement has a cost**: your first relic is free, and **each relic beyond the first costs 1 starting Flame** in every fight while you stay attuned to it. Wonders don't count. If this takes your starting Flame below 0, you start at 0 and gain no Flame on your first turn. You can end an attunement in a scene of rest; your awakened powers come back when you attune to it again.
+- **Three at most**: you can be attuned to up to three relics at a time. To attune to another, end one attunement first. Wonders don't count toward the limit or the cost.
+- **Attunement has a cost**: your first relic is free, and **each relic beyond the first costs 1 starting Flame** in every fight while you stay attuned to it. If this takes your starting Flame below 0, you start at 0 and gain no Flame on your first turn. You can end an attunement in a scene of rest; your awakened powers come back when you attune to it again.
 
 ??? note "Design note"
 
-    Carrying many relics drains your power. One relic is free, so the usual case costs nothing; a character attuned to three relics starts every fight 2 Flame down. In the mock fights, a second relic on one character still helped the party a lot more than the Flame it cost (`relics.py materials`).
+    Carrying many relics drains your power. One relic is free, so the usual case costs nothing; a character attuned to three relics, the most you can have, starts every fight 2 Flame down. The limit is there because the cost alone stops counting once your starting Flame is gone: at Tier I, a third or fourth relic would be free. It also makes choosing your three part of building your character. In the mock fights, a second relic on one character still helped the party a lot more than the Flame it cost (`relics.py materials`).
 
 ## Awakening powers
 

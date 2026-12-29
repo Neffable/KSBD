@@ -21,7 +21,7 @@ const SIZES = { wide: [2560, 1115], laptop: [1366, 768], tablet: [820, 1180], ph
       const [w, h] = SIZES[k]; await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(150);
       if (rules) await p.locator('.kpar-run').scrollIntoViewIfNeeded(); else await p.evaluate(() => { document.querySelector('.kpa-scroll').scrollTop = 0; });
       const r = await p.evaluate(() => {
-        const run = document.querySelector('.kpar-run'), box = run.getBoundingClientRect(), scr = document.querySelector('.kpa-scroll'), sill = document.querySelector('.kpar-sill');
+        const run = document.querySelector('.kpar-run'), box = run.getBoundingClientRect(), scr = document.querySelector('.kpa-scroll'), sill = [...document.querySelectorAll('.kpar-name')].pop();
         const out = [...run.querySelectorAll('*')].filter(e => { const c = e.getBoundingClientRect(); return c.width && !e.closest('.kpar-pic, .kpar-bars') && (c.right > box.right + 1 || c.left < box.left - 1 || c.bottom > box.bottom + 1); }).map(e => e.className || e.tagName);
         const cut = [...run.querySelectorAll('.kp-btn, .kpar-who > b, .kpar-foe > b, .kpar-stats, .kpar-relic, .kpar-sill')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.trim().slice(0, 30) + ' ' + e.scrollWidth + '>' + e.clientWidth);
         return { out, cut, page: document.documentElement.scrollWidth - innerWidth, sill: sill && scr ? sill.getBoundingClientRect().bottom - scr.getBoundingClientRect().bottom : 0 };

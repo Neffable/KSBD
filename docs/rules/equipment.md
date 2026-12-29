@@ -177,21 +177,44 @@ A relic is a weapon, piece of armour or object with a name, a history and power 
 | **3: Great relic** | A relic of legend, with powers up to Tier V and a **legend power** |
 
 - **Relic stats**: a relic weapon gets +1 damage on top of its size and can take three tags. Relic armour gives +1 Armor more than its weight.
+- **Three at a time**: you can be attuned to up to three relics. The first is free, and each one after it costs 1 starting Flame.
 - **Powers grow with you**: once attuned, you awaken a relic's powers one at a time with XP. Each relic has its own short list of powers. Each relic is made of a material that gives it a trait and a theme. See [Relics](relics.md) for the rules and materials, and the [relic catalogue](relic-catalogue.md) for thirty sample relics.
 
 ## Consumables
 
-One-use items are bought with **Resources** (a fitting purchase is just made; something rare is a roll or a story). Carry up to three into a fight; anything marked *Outside a fight* doesn't count. Each one is tagged with the turn slot it uses (see [Turn slots](combat.md#turn-slots)).
+One-use items are bought with **Resources** (a fitting purchase is just made; something rare is a roll or a story). Carry up to three into a fight; anything marked *Outside a fight* doesn't count.
+
+**Using one costs your free move, or an action if you've already moved. You can use one a turn.** Two kinds cost something else:
+
+- **Anything thrown at foes, or set as a trap**, always costs an action.
+- **A paper talisman** costs whatever its spell costs.
+
+The tag after each name is the [turn slot](combat.md#turn-slots) it uses. *Move* here always means the free move or, once that's gone, an action.
 
 | Item | Effect |
 | --- | --- |
-| **Blade poison** · Free | Coat a weapon before a fight: your first Strike that hits leaves the target Poisoned |
-| **Herbal brew** · Action | Gain vigor equal to your Tier + 2, or clear one status |
+| **Blade poison** · Move | Coat a weapon: your next Strike that hits leaves the target Poisoned |
+| **Herbal brew** · Move | Gain vigor equal to your Tier + 2, or clear one status |
 | **Fire dust** · Action | Thrown to Short: a Burst; everyone in it takes 2 damage and is Blinded |
-| **Smoke pellet** · Free | You and allies at Close become Concealed until you attack |
+| **Smoke pellet** · Move | You and allies at Close become Concealed until you attack |
 | **Black powder charge** · Action | Thrown to Short, or set as a trap: a Burst dealing your Tier + 3 damage; destroys cover |
-| **Wine of Lam** · Action | Gain 2 Flame and take a curse on your next attack. Iron Monks, and students of Pankrash or the [Crashing Wave](styles/invincible-heavy-crashing-wave.md#at-your-lowest), ignore the curse |
+| **Wine of Lam** · Move | Gain 2 Flame and take a curse on your next attack. Iron Monks, and students of Pankrash or the [Crashing Wave](styles/invincible-heavy-crashing-wave.md#at-your-lowest), ignore the curse |
 | **Paper talisman** | One use of a Red spell you name when it's made (*Reshape Ground* or *Fold Soldiers*, say), even if you have no Art |
+| **Breath pearl** · Move | Hold it under your tongue: the next time you'd drop to 0 HP this fight, you stay at 1. *Rare* |
+| **Paper martyr** · Move | A folded paper you. The next Strike that hits you this fight tears it up instead, and misses. *Rare* |
+| **Devil-sneeze salts** · Move | End Dazed, Stunned and Blinded on you or an ally at Close. If that's you, you get back the actions they took this turn. You can use them while Stunned |
+| **Liar's knucklebone** · Move | Roll your next attack twice this fight and keep the better roll |
+| **Thief's skyhook** · Move | Pull yourself to any spot at Short, up or across, without needing to Withdraw |
+| **Pocket fortress** · Move | Unfold heavy cover where you stand. It lasts until the fight ends |
+| **Bottled furnace** · Action | Thrown to Short: that spot burns until the fight ends, a Lingering hazard that deals 2 damage |
+| **Heaven-fisher's net** · Action | One foe at Short is Immobile until the end of its next turn |
+| **Thunder egg** · Action | Thrown to Short: a Burst; everyone else in it is pushed 1 band away from you |
+| **Pilgrim's wraps** · Outside a fight | Heal 1d6 + 1 HP, but not past your Wounds. You can use one after each fight |
+| **Papers of an honest man** · Outside a fight | Get past one guard or gate that checks who you are |
+| **Lullaby powder** · Outside a fight | In food or drink, puts one ordinary person to sleep until morning |
+| **Locksmith's regret** · Outside a fight | A stick of wax that opens one ordinary lock, without a roll |
+
+*Rare* ones are never simply bought: finding one is a roll or a story.
 
 ### Devil liquor
 
@@ -200,10 +223,10 @@ Liquor distilled from devils, a colour for each kind. Every cup lends you someth
 | Liquor | Resources | Effect |
 | --- | --- | --- |
 | **Blue liquor** · Outside a fight | 1 | For three days you speak and understand any language, and you have small horns. Then a little blue devil climbs out of your mouth. Eat it to keep the gift for three more days (and take another mark), or let it go |
-| **Pale liquor** · Action | 2 | Heal a quarter of your full HP, then roll for a [mutation](#pale-mutations). Once an adventure, a cup drunk outside a fight also clears one Wound |
-| **Red liquor** · Free | 2 | Until the fight ends, +2 damage and −2 Defense. Iron Monks, and students of Pankrash or the Crashing Wave, hold it better: −1 Defense. In a scene, add 2 dice to Force, and anything careful takes a curse |
+| **Pale liquor** · Move | 2 | Heal a quarter of your full HP, then roll for a [mutation](#pale-mutations). Once an adventure, a cup drunk outside a fight also clears one Wound |
+| **Red liquor** · Move | 2 | Until the fight ends, +2 damage and −2 Defense. Iron Monks, and students of Pankrash or the Crashing Wave, hold it better: −1 Defense. In a scene, add 2 dice to Force, and anything careful takes a curse |
 | **Green liquor** · Outside a fight | 2 | For a scene you see what's hidden: ghosts, spirits, bound devils and the Art at work. Add 2 dice to Sense and Study rolls about them, and take a curse on everything else. Ask the GM one question: a verdant devil answers it truly, as a riddle. You shed your skin the next day |
-| **Gold liquor** · Free | 3, and a story | This turn and your next, you have a third action, and can Press or Strike one more time. On the turn after that you crash, and have only one action. Leaves **two** marks. Outside a fight, you work for three days without sleep, then sleep for one |
+| **Gold liquor** · Move | 3, and a story | This turn and your next, you have a third action, and can Press or Strike one more time. On the turn after that you crash, and have only one action. Leaves **two** marks. Outside a fight, you work for three days without sleep, then sleep for one |
 
 - **Buying it**: the Resources column is the rating you need to buy a cup without trouble. Any bar in Throne sells blue. Gold is so rare that you have to find it first.
 - **Making it**: in downtime, with a still, a devil to put in it and a Make roll. On a 6 you get two cups of that devil's colour, on a 5 one cup and somebody who wants a word about it. On anything less the devil is wasted, or it gets out: the GM says which.

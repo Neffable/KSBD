@@ -39,6 +39,7 @@ const tap = seed => {
   if (all('.kp-pending [data-cancel]').length) return go(all('.kp-pending [data-cancel]'));
   if (all('[data-pick]').length) return go(all('[data-pick]'));
   if (all('.kp-pending [data-gmgo]').length) return go(all('.kp-pending [data-gmgo]'));
+  if (all('[data-gang]:not(.kp-on)').length && rnd(5) === 0) return go(all('[data-gang]:not(.kp-on)')); // the Boss and the crew
   if (all('[data-gmgo="end"]').length) { // running the foes
     const near = all('.kp-tg-in[data-tgt]').filter(e => !e.classList.contains('kp-on')), hit = all('.kp-tile[data-gmo]').filter(e => !/^(Guard Up|Gather|Ready)/.test(e.dataset.gmo)), mv = all('.kp-moves [data-gmgo]');
     if (rnd(15) === 0) return go(all('[data-gmgo="auto"]'));
@@ -242,7 +243,7 @@ const tap = seed => {
   for (let k = 0; k < PER; k++) for (const enc of encs) {
     const party = parties[(fights + SEED) % 2], mine = [party[1], party[3 * (k % 2)]];
     await A.evaluate(() => [...document.querySelectorAll('[data-net="stand"]')].forEach(e => e.click()));
-    await H.evaluate(p => { KSBDPlay.ui.setup.party = Object.fromEntries(p.map(x => [x, 'me'])); KSBDPlay.ui.setup.cmdCrew = true; KSBDPlay._t.render(); }, party);
+    await H.evaluate(p => { KSBDPlay.ui.setup.party = Object.fromEntries(p.map(x => [x, 'me'])); KSBDPlay._t.render(); }, party);
     for (const m of mine) { await A.click('[data-net="sit"][data-key="' + m + '"]'); await A.waitForSelector('[data-net="stand"][data-key="' + m + '"]'); }
     // the computer, the guest and the host take turns running the foes
     const gm = ['', 'guest', 'host'][(fights + SEED) % 3];

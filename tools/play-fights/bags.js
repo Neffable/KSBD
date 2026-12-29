@@ -62,6 +62,32 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
     return out;
   }, key); A.deepEqual(bad, []);
 
+  // three attuned relics at most: the hero's own counts unless it's put away, wonders and weapons don't, and a saved hero over the limit keeps them all
+  const three = await p.evaluate(key => {
+    const X = KSBDPlay, B = X.bag, P = X.ui.setup.packs, was = JSON.stringify(P), D = B.D.relics, by = s => D.filter(r => r.gear.slot === s).map(r => r.name), W = by('worn'), G = by('weapon'), b = X.base.cutter, kept = Object.assign({}, b), out = {};
+    const set = (names, on, more) => { Object.assign(b, { relic: '', relicAt: '', relicsOther: 0 }, more); P.cutter = { items: names.map((n, i) => ({ id: 'ir' + i, k: n === 'Greatsword' ? 'weapon' : 'relic', of: n, n: '' })), on: on.map(i => 'ir' + i) }; };
+    const go = (op, i) => B.op({ op, k: 'cutter', id: 'ir' + i }), on = () => B.packOf('cutter').on.length;
+    set([...W.slice(0, 4), G[0], G[1]], []); out.first = [0, 1, 2].map(i => go('on', i)); out.fourth = go('on', 3); out.on = on(); out.swap = [go('off', 0), go('on', 4), go('on', 5), on()];
+    set([...W.slice(0, 5)], [0, 1, 2, 3]); X.ui.bag = 'cutter'; X._t.render(); out.old = [on(), go('on', 4), on(), document.querySelector('.kpb').innerText.match(/Attuned to \d of \d relics/)[0]]; X.ui.bag = null; out.fewer = [go('off', 0), go('off', 1), go('on', 4), on()];
+    set(W.slice(0, 2), [], { relicAt: 'worn', relicsOther: 1 }); out.sheet = [go('on', 0), go('on', 1), on()];
+    set([...W.slice(0, 3), 'Greatsword'], [], { relicAt: 'weapon' }); out.away = [go('on', 3), go('on', 0), go('on', 1), go('on', 2), on(), go('off', 3), go('drop', 3), B.packOf('cutter').items.length];
+    set([], [], { relicAt: 'worn', relicsOther: 2 }); const t = D.find(r => r.gear.slot === 'worn' && B.suits('cutter', r.name)); out.trophy = [B.takeTrophy('cutter', t.name), on()];
+    Object.assign(b, kept); X.ui.setup.packs = JSON.parse(was); B.regear(); X._t.saveSetup(); X._t.render(); return out;
+  }, key);
+  A.deepEqual(three.first, ['', '', '']); A.match(three.fourth, /more than three relics/); A.equal(three.on, 3); A.deepEqual(three.swap, ['', '', '', 3]);
+  A.equal(three.old[0], 4); A.match(three.old[1], /more than three/); A.deepEqual(three.old.slice(2), [4, 'Attuned to 4 of 3 relics']); A.deepEqual(three.fewer, ['', '', '', 3]);
+  A.equal(three.sheet[0], ''); A.match(three.sheet[1], /lists 1 other relic they/); A.equal(three.sheet[2], 1);
+  A.deepEqual(three.away.slice(0, 5), ['', '', '', '', 4]); A.match(three.away[5], /takes up their own relic/); A.match(three.away[6], /takes up their own relic/); A.equal(three.away[7], 4); A.deepEqual(three.trophy, ['bag', 0]);
+  // the creator: two others beside your own, and a character saved with more keeps them until they lower it
+  const c = await ctx.newPage(); await c.goto(U + '/rules/creator/'); const sheet0 = await c.evaluate(() => localStorage['ksbd-creator-v1']);
+  const others = async (n, type) => {
+    await c.evaluate(([s, n]) => { const o = JSON.parse(s); o.merits = Object.assign({}, o.merits, { Artifact: 2 }); o.relicsOther = n; localStorage['ksbd-creator-v1'] = JSON.stringify(o); }, [sheet0, n]); await c.reload();
+    await c.evaluate(() => document.querySelector('[data-act=tab][data-v=gear]').click()); await c.locator('[data-k=relicsOther]').first().waitFor({ state: 'attached' }); await c.evaluate(v => { const e = document.querySelector('[data-k=relicsOther]'); e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); }, type);
+    return c.evaluate(() => JSON.parse(localStorage['ksbd-creator-v1']).relicsOther);
+  };
+  A.equal(await others(0, 4), 2); A.equal(await others(4, 5), 4); A.equal(await others(4, 3), 3);
+  await c.evaluate(s => { localStorage['ksbd-creator-v1'] = s; }, sheet0); await c.close(); await p.bringToFront();
+
   // ---- into a fight: the relic is on, its power has a tile or works by itself, and the items have tiles
   for (const it of ['Blade poison', 'Smoke pellet', 'Wine of Lam', 'Black powder charge']) await op({ op: 'award', what: 'item', to: 'cutter', item: 'use:' + it });
   A.equal(await p.evaluate(() => KSBDPlay.bag.packOf('cutter').items.filter(x => x.k === 'use').length), 4);
@@ -70,8 +96,8 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   if (await p.evaluate(() => KSBDPlay.state().waiting.kind === 'choose')) { await p.evaluate(() => { const w = KSBDPlay.state().waiting; w.resolve(w.ready[0]); }); await waits(); }
   let u = await unit(); A.deepEqual(u.bag.map(x => x.of), ['Blade poison', 'Smoke pellet', 'Wine of Lam']); A.equal(u.wear.g[0].of, 'A puresilver pistol'); A(u.gp > 0);
   A.equal(await p.evaluate(() => { const g = KSBDPlay.state(); return KSBDPlay._t.action('use:Black powder charge').show(g.units[0]); }), false); // left behind: only three go in
-  const act = async (i, o) => { await p.evaluate(([i, o]) => KSBDPlay._t.exec(i, o), [i, o]); await waits(); return unit(); };
-  await shot('fight'); u = await act('use:Blade poison'); A.equal(u.coated, true); u = await act('use:Smoke pellet'); A(u.st.includes('Concealed')); const F0 = u.F; u = await act('use:Wine of Lam'); A.equal(u.F, F0 + 2); A.equal(u.curse, true); A.equal(u.acts, 1);
+  const act = async (i, o) => { await p.evaluate(([i, o]) => { const t = KSBDPlay.state().turn; t.moved = false; t.used = {}; return KSBDPlay._t.exec(i, o); }, [i, o]); await waits(); return unit(); };
+  await shot('fight'); u = await act('use:Blade poison'); A.equal(u.coated, true); u = await act('use:Smoke pellet'); A(u.st.includes('Concealed')); const F0 = u.F; u = await act('use:Wine of Lam'); A.equal(u.F, F0 + 2); A.equal(u.curse, true); A.equal(u.acts, 2);
   A(u.bag.every(x => x.used)); await p.evaluate(() => KSBDPlay._t.undo()); u = await unit(); A.equal(u.bag[2].used, undefined); A.equal(u.F, F0); // Undo gives it back
   // something handed over in the middle of a fight is ready at once
   A.equal(await op({ op: 'award', what: 'item', to: 'cutter', item: 'use:Herbal brew' }), ''); u = await unit(); A.equal(u.bag[3].of, 'Herbal brew');

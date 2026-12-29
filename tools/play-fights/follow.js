@@ -77,6 +77,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
         T.strike(a, t, 3, { noReact: true }).then(() => { g.busy = false; window.done = true; });
       }, foe);
       await p.waitForSelector('.kp-fx-ring:not([hidden])', { state: 'attached' });
+      await p.waitForFunction(() => !document.querySelector('.kp-board .kp-tok[data-unit="' + window.want[1] + '"]').getAnimations({ subtree: true }).some(a => isFinite(a.effect.getComputedTiming().endTime) && a.playState === 'running') && !document.querySelector('.kp-mapwrap').getAnimations().length); // it and the map have stopped sliding or shaking
       const off = await p.evaluate(() => { const r = document.querySelector('.kp-fx-ring').getBoundingClientRect(), t = document.querySelector('.kp-board .kp-tok[data-unit="' + window.want[1] + '"] .kp-av').getBoundingClientRect(); return Math.hypot(r.left + r.width / 2 - t.left - t.width / 2, r.top + r.height / 2 - t.top - t.height / 2); });
       A.ok(off < 4, name + ': the ring is ' + off + ' px off'); if (SHOTS) await p.screenshot({ path: path.join(SHOTS, 'aim-' + name + (foe ? '-foe' : '') + '.png') });
       await p.waitForFunction(() => window.done && window.vs, null, { timeout: 15000 });

@@ -2119,6 +2119,8 @@
     return h;
   }
 
+  // Three attuned relics at most, so two besides this one. A character saved with more keeps them until they lower it.
+  function othersTop() { return S.override ? 5 : Math.max(2, +S.relicsOther || 0); }
   function relicPanel() {
     var art = artifactRating();
     if (!art) return '<p class="kc-hint">Relics come from the Artifact Merit (Life step): 1 is a wonder, 2 a relic, 3 a great relic. See <a href="' + RULES + 'relics/">Relics</a> and the <a href="' + RULES + 'relic-catalogue/">relic catalogue</a>.</p>';
@@ -2137,8 +2139,8 @@
       h += "</optgroup>";
     });
     h += "</select></label>";
-    h += '<label class="kc-field"><span>Other relics you\'re attuned to</span><input type="number" min="0" max="5" data-k="relicsOther" value="' + (+S.relicsOther || 0) + '"></label>' +
-      '<p class="kc-hint">Attunement has an ongoing cost: each relic beyond the first costs 1 starting Flame.</p>';
+    h += '<label class="kc-field"><span>Other relics you\'re attuned to</span><input type="number" min="0" max="' + othersTop() + '" data-k="relicsOther" value="' + (+S.relicsOther || 0) + '"></label>' +
+      '<p class="kc-hint">You can be attuned to three relics at most, this one included. Each one beyond the first costs 1 starting Flame.</p>';
     h += '<p class="kc-hint">Awaken one power a session, after a fight or scene with the relic. A power costs its Tier + 2 XP, the legend power ' + D.relics.legendCost + ". Your first Tier I power is the waking gift, free. " +
       (art >= 3 ? "A great relic reaches Tier V." : "A relic's powers stop at Tier III.") + " Active powers and gambits take a loadout slot; interrupts are ready while you wield it.</p>";
     if (rs) {
@@ -3003,7 +3005,7 @@
     else if (k === "mpick") { if (S.abilities[el.getAttribute("data-i")]) S.abilities[el.getAttribute("data-i")].pick = el.value; }
     else if (k === "gave") S.gave[el.getAttribute("data-i")] = el.value;
     else if (k === "spec-a") { specAt(+el.getAttribute("data-i")).a = el.value; soft(); return; }
-    else if (k === "relicsOther") S.relicsOther = Math.min(5, Math.max(0, parseInt(el.value, 10) || 0));
+    else if (k === "relicsOther") S.relicsOther = Math.min(othersTop(), Math.max(0, parseInt(el.value, 10) || 0));
     else if (k === "meritStory") S.meritStory = Math.max(0, parseInt(el.value, 10) || 0);
     else if (k === "xpEarned") S.xpEarned = el.value === "" ? null : Math.max(0, +el.value);
     else return;
