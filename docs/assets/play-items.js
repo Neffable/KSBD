@@ -446,29 +446,76 @@ window.KSBDItems = function (api) {
     done(); return "";
   }
   // ---- the arena's prizes (play-arena.js)
-  // relics a hero could take as a trophy: ones that do something in play mode, that they can use, and that don't fight them
-  function suits(k, r) {
+  // relics a hero could take as a trophy: ones they don't have that help them in the arena's fights, that they can use, and that
+  // don't fight them. n is how many heroes are standing: some powers only help beside an ally
+  function suits(k, r, n) {
     var b = BASE[k], h = HEROES[k], g = r.gear || {}, own = handed(b), had = packOf(k).items;
-    if (b.relic === r.name || had.some(function (it) { return it.of === r.name; }) || resonance(b, r) === "no" || !gift1(r)) return false;
+    if (b.relic === r.name || had.some(function (it) { return it.of === r.name; }) || resonance(b, r) === "no" || !gift1(k, r, n)) return false;
     if (g.slot === "armour") return !tooHeavy(k, { k: "relic", of: r.name }) && armorAdd(g.weight) + 1 > armorAdd(own ? own.weight : "None") + (b.armRelic ? 1 : 0);
     if (g.slot !== "weapon") return true;
     // a weapon their own attacks still work with, no worse than the one in hand
     if (!own || !!g.ranged !== own.ranged || !(g.kinds || []).some(function (x) { return (h.atags || []).indexOf(x) >= 0; })) return false;
-    var n = numbers(g), o = numbers(own);
-    return n.edge + 1 >= o.edge + (b.wpnRelic ? 1 : 0) && n.reach >= o.reach && n.Def >= o.Def;
+    var w = numbers(g), o = numbers(own);
+    return w.edge + 1 >= o.edge + (b.wpnRelic ? 1 : 0) && w.reach >= o.reach && w.Def >= o.Def;
   }
-  // the Tier I power it wakes with: the first one that play mode runs
-  function gift1(r) { return r.powers.filter(function (p) { var x = afx(idOf(r, p.name)); return p.tier === 1 && !!x && /^(full|part)$/.test(x.s) && api.level(idOf(r, p.name)) !== "hand"; })[0] || null; }
-  // n different ones, each for somebody in ks; the ones that know them come up more often
-  function trophies(ks, n, great) {
-    return D.relics.filter(function (r) { return (!great || r.rating > 2) && ks.some(function (k) { return suits(k, r); }); })
-      .map(function (r) { return { r: r, w: Math.random() * (ks.some(function (k) { return suits(k, r) && resonance(BASE[k], r) === "yes"; }) ? 2 : 1) }; })
-      .sort(function (a, b) { return b.w - a.w; }).slice(0, n).map(function (x) { return x.r.name; });
+  // Can this part of a power come up for this hero, whatever foes and floor the arena sends? Not if it waits for
+  // something the arena rarely has (devils, poison, foes in hiding, one kind of ground), asks about the story, or
+  // needs an ally, a spell or a weapon they don't have.
+  var RARE = ["devil", "angel"], RARETAG = ["lampLight", "seeHidden", "seeShort", "nofire", "nohaz"], RAREST = ["Poisoned", "Blinded"];
+  function helps(k, r, x, n) {
+    var h = HEROES[k], g = r.gear || {}, c = x.if || [], on = function (f) { return c.indexOf(f) >= 0; };
+    if (c.some(function (f) { return RARE.indexOf(f) >= 0; }) || c.some(function (f) { return /^fact:/.test(f); }) || on("resonant") && resonance(BASE[k], r) !== "yes") return false;
+    if (n < 2 && (x.x === "aura" || has(x, "aura") || /^ally/.test(x.on || "") || /^(ally|their)/.test(x.what || "") || x.what === "hatredAll" || on("higher"))) return false;
+    if (x.what === "ask" || x.what === "nohaz" || x.x === "nodiff" || x.x === "tag" && RARETAG.indexOf(x.k) >= 0) return false;
+    if (x.x === "immune" && x.st.every(function (f) { return RAREST.indexOf(f) >= 0; })) return false;
+    if (x.on === "hookHit") return (g.tags || []).indexOf("Hooked") >= 0 || /\bHooked\b/.test(h.gear || "");
+    if (x.x === "reach") return Math.max(h.reach || 0, g.slot === "weapon" ? numbers(g).reach : 0) < x.n;
+    if (x.x === "cost") return h.abil.concat(h.loadout).some(function (a) { var s = afx(a); return !!s && s.col === x.to && !!s.verb && s.c > 0; });
+    if (on("noKit")) return (h.atags || []).indexOf("Unarmed") >= 0 && !brought(k).length && !!(BASE[k].noKit || (BASE[k].kit || []).length);
+    return true;
   }
-  function trophy(name) { var r = named(D.relics, name), g = r && gift1(r); return r && { name: r.name, item: r.item, material: r.material, gear: gearText(r.gear), wakes: g && g.name, text: g && g.text }; }
-  function takeTrophy(k, name) {
-    var r = named(D.relics, name), it = r && cleanItem({ k: "relic", of: name }), p = packOf(k), g, first; if (!it || !BASE[k] || !suits(k, r)) return "";
-    g = gift1(r); first = !BASE[k].relic && !p.on.some(function (id) { return byId(p, id).k === "relic"; });
+  // the Tier I power it wakes with: the first one that play mode runs and that helps this hero
+  function gift1(k, r, n) {
+    n = n || team().length;
+    return r.powers.filter(function (p) {
+      var id = idOf(r, p.name), x = afx(id);
+      return p.tier === 1 && !!x && /^(full|part)$/.test(x.s) && api.level(id) !== "hand" && (x.fx || []).some(function (f) { return helps(k, r, f, n); });
+    })[0] || null;
+  }
+  // how many of the heroes in ks can each have a different one of these relics
+  function fits(ks, names, n) {
+    if (!ks.length) return 0;
+    var rest = ks.slice(1), best = fits(rest, names, n);
+    for (var i = 0; i < names.length && best < ks.length; i++) if (suits(ks[0], named(D.relics, names[i]), n)) best = Math.max(best, 1 + fits(rest, names.filter(function (x, j) { return j !== i; }), n));
+    return best;
+  }
+  // what a trophy offers: as many relics as there are heroes, so that each can take a different one, and two for
+  // a hero alone. Ones that know a hero come up more often, and ones a friend already has only if nothing else is
+  // left. great: great relics first. keep: the ones the gate showed, which stay if they still work out
+  function offer(ks, great, keep) {
+    var n = ks.length, out = [], got = 0, all = n === 1 ? 2 : n;
+    D.relics.map(function (r) {
+      var who = ks.filter(function (k) { return suits(k, r, n); }), had = ks.some(function (k) { return BASE[k].relic === r.name || packOf(k).items.some(function (it) { return it.of === r.name; }); });
+      return { n: r.name, w: !who.length ? -99 : Math.random() * (who.some(function (k) { return resonance(BASE[k], r) === "yes"; }) ? 2 : 1) + (great && r.rating > 2 ? 9 : 0) - (had ? 20 : 0) + ((keep || []).indexOf(r.name) >= 0 ? 50 : 0) };
+    }).filter(function (x) { return x.w > -99; }).sort(function (a, b) { return b.w - a.w; }).forEach(function (x) {
+      if (out.length >= all) return;
+      var f = n === 1 ? 0 : fits(ks, out.concat(x.n), n); if (n === 1 || f > got) { out.push(x.n); got = f; }
+    });
+    return out;
+  }
+  // a relic as it's offered to the heroes in ks: who can take it, and each power it could wake with
+  function trophy(name, ks) {
+    var r = named(D.relics, name), t = r && { name: r.name, item: r.item, material: r.material, gear: gearText(r.gear), who: [], wakes: [] };
+    if (t) (ks || []).forEach(function (k) {
+      if (!suits(k, r, ks.length)) return;
+      var g = gift1(k, r, ks.length), w = t.wakes.filter(function (x) { return x.name === g.name; })[0]; t.who.push(k);
+      if (w) w.who.push(k); else t.wakes.push({ name: g.name, text: g.text, who: [k] });
+    });
+    return t;
+  }
+  function takeTrophy(k, name, n) {
+    var r = named(D.relics, name), it = r && cleanItem({ k: "relic", of: name }), p = packOf(k), g, first; if (!it || !BASE[k] || !suits(k, r, n)) return "";
+    g = gift1(k, r, n); first = !BASE[k].relic && !p.on.some(function (id) { return byId(p, id).k === "relic"; });
     both(function (P) {
       var q = P(k), s = slotOf(it); q.items.push(Object.assign({}, it)); q.woke[it.id] = [g.name];
       if (first) q.on = q.on.filter(function (x) { return s === "worn" || slotOf(byId(q, x)) !== s; }).concat(it.id);
@@ -735,6 +782,6 @@ window.KSBDItems = function (api) {
     Object.keys(far.xp).forEach(function (k) { if (k.indexOf(pre) === 0 && far.xp[k].length) credit(k.slice(pre.length), (BASE[k] || {}).name, far.xp[k]); });
   }
 
-  return { D: D, op: op, rested: rested, goldTurn: goldTurn, goldCount: goldCount, goldEnd: goldEnd, chips: chips, limit: limit, regear: regear, wore: wore, late: late, arm: arm, settle: settle, boom: boom, ai: ai, html: html, over: over, click: click, pill: pill, awardBtn: awardBtn, share: share, arrive: arrive, give: give, trophies: trophies, trophy: trophy, takeTrophy: takeTrophy, suits: function (k, n) { var r = named(D.relics, n); return !!r && suits(k, r); }, prize: prize, sunk: sunk, credit: credit, left: left, entries: entries, packOf: packOf, dress: dress, wearOf: wearOf,
+  return { D: D, op: op, rested: rested, goldTurn: goldTurn, goldCount: goldCount, goldEnd: goldEnd, chips: chips, limit: limit, regear: regear, wore: wore, late: late, arm: arm, settle: settle, boom: boom, ai: ai, html: html, over: over, click: click, pill: pill, awardBtn: awardBtn, share: share, arrive: arrive, give: give, offer: offer, fits: fits, says: function (of) { return (named(D.use, of) || {}).text || ""; }, trophy: trophy, takeTrophy: takeTrophy, suits: function (k, name, n) { var r = named(D.relics, name); return !!r && suits(k, r, n); }, fasts: fasts, prize: prize, sunk: sunk, credit: credit, left: left, entries: entries, packOf: packOf, dress: dress, wearOf: wearOf,
     cleanItem: cleanItem, cleanItems: cleanItems, make: make, nameOf: nameOf, fullName: fullName, itemMenu: itemMenu, spells: SPELLS, cleanPack: cleanPack, cleanEntries: cleanEntries };
 };

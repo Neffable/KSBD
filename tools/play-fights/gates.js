@@ -33,15 +33,21 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   // each prize
   const left = () => p.evaluate(k => KSBDPlay.bag.left(k), K);
   await prize(p, 'xp3'); let had = await left(); await win(p, 0.3); A.equal(await left(), had + 6, 'double XP'); A.equal((await S(p)).hp[K], 2);
-  await prize(p, 'brew'); await win(p); s = await S(p); A.equal(s.packs[K].items.filter(x => x.of === 'Herbal brew').length, 1); A.match(await text(p), /Your prize: Herbal brew/); await shot('prize', p);
+  await prize(p, 'brew'); await p.evaluate(() => KSBDPlay.campaigns.arena.pick(0)); await tap('[data-game=tab][data-k=party]', p); await tap('[data-game=tab][data-k=fight]', p); await prize(p, 'brew'); await win(p); s = await S(p); A.equal(s.packs[K].items.filter(x => x.of === 'Herbal brew').length, 1); A.match(await text(p), /Your prize: Herbal brew/); await shot('prize', p);
   await prize(p, 'rest'); await win(p, 0.2); A.deepEqual((await S(p)).hp, {}, 'full HP');
   await p.evaluate(k => { KSBDPlay.ui.setup.wounds[k] = 2; }, K); await prize(p, 'wound'); await win(p); A.equal((await S(p)).wounds[K], 1);
   // the boss has one gate, and leaves a trophy that has to be dealt with first
-  a = await arena(p); A.equal(a.gates.length, 1); A.equal(await p.locator('[data-arena=gate]').count(), 0); await win(p);
-  a = await arena(p); A.equal(a.trophy.length, 3); A(await p.locator('[data-arena=wait]').first().isDisabled()); await shot('trophy', p);
+  a = await arena(p); A.equal(a.gates.length, 1); A.equal(await p.locator('[data-arena=gate]').count(), 0); const shown = a.gates[0].relics; A.equal(shown.length, 2); A((await text(p)).includes(shown[0]), 'the gate names its relics'); await shot('boss-gate', p); await win(p);
+  a = await arena(p); A.equal(a.trophy.length, 2, 'one of two alone'); A.deepEqual([...a.trophy].sort(), [...shown].sort(), 'what the gate showed'); A(await p.locator('[data-arena=wait]').first().isDisabled()); await shot('trophy', p);
   const want = a.trophy[0]; await tap('[data-arena=trophy][data-n="' + want.replace(/"/g, '\\"') + '"]', p); s = await S(p); const it = s.packs[K].items.find(x => x.of === want);
   A(it && s.packs[K].on.includes(it.id) && s.packs[K].woke[it.id].length === 1, 'attuned, with a power awake'); A.match(await text(p), /attunes to it/); A.equal((await arena(p)).trophy.length, 0); await shot('after-trophy', p);
-  // every relic it could offer works for a hero in a fight
+  // every relic it could offer wakes with a power that helps that hero in a fight, alone or in a party
+  const offers = await p.evaluate(k => { const B = KSBDPlay.bag, of = n => { const o = {}; B.D.relics.forEach(r => { if (!B.suits(k, r.name, n)) return; const ks = Array(n).fill(k), t = B.trophy(r.name, ks); o[r.name] = t.wakes[0]; }); return o; }; return { solo: of(1), party: of(4) }; }, K);
+  A(Object.keys(offers.solo).length > 5, 'enough to choose from'); A(Object.keys(offers.party).length > Object.keys(offers.solo).length);
+  ['solo', 'party'].forEach(m => { Object.values(offers[m]).forEach(w => A(!/out of a fight|contract|devils|Poisoned/i.test(w.text), m + ': ' + w.name)); ['A contract pen', 'A crown of grave-iron', 'A veil of the Eye Revealed', 'A Peregrine bell'].forEach(n => A(!offers[m][n], n)); });
+  A(!offers.solo["A boss's signet ring"]); A.equal(offers.party["A boss's signet ring"].name, 'My People');
+  // a run saved with a relic that's no longer offered isn't stuck on it
+  A.equal(await p.evaluate(() => { const C = KSBDPlay.campaigns.arena, a = C.run().arena; a.trophy = ['A contract pen']; C.setupHtml(); return a.trophy.length; }), 0);
   A(await p.evaluate(k => KSBDPlay.heroes[k].wearing.length > 0, K));
   // XP put into a relic stays with the original when the gains are saved
   A.equal(await p.evaluate(k => { const B = KSBDPlay.bag, was = B.sunk(k); B.give([k], -4, 'Awakened A Thing, relic'); return B.sunk(k) - was; }, K), 4);
@@ -53,7 +59,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   A.equal(await p.evaluate(() => KSBDMusic.state().want), 'goliath');
   const f = await p.evaluate(() => { const g = KSBDPlay.state(), u = g.units.find(x => x.side === 'foe'), me = g.units.find(x => x.side === 'pc'); KSBDPlay._t.damage(u, Math.ceil(u.maxHP / 2) - 1, me); const still = !g.over && !u.gone && u.HP > u.maxHP / 2; KSBDPlay._t.damage(u, 2, me); KSBDPlay._t.checkOver(); return { still, over: g.over, HP: u.HP, name: u.name }; });
   A.deepEqual([f.still, f.over, f.name], [true, 'win', 'Solomon David']); A(f.HP > 0, 'first blood is enough'); await shot('ring-won', p); A.match(await text(p), /One drop of Solomon David's blood after/);
-  await p.locator('[data-cmd=setup]').last().tap(); await idle(p); a = await arena(p); A.deepEqual([a.n, a.won, a.over], [25, true, false]); A.match(await text(p), /You've won/); A.equal(a.trophy.length, 3); await shot('won', p);
+  await p.locator('[data-cmd=setup]').last().tap(); await idle(p); a = await arena(p); A.deepEqual([a.n, a.won, a.over], [25, true, false]); A.match(await text(p), /You've won/); A.equal(a.trophy.length, 2); await shot('won', p);
   // fight on, then stop
   await tap('[data-arena=notrophy]', p); A.match(await text(p), /Round 6, battle 1/i); await win(p); A.equal((await arena(p)).n, 26); A(!/You've won\./.test(await text(p)));
   await tap('[data-arena=quit]', p); await tap('[data-arena=quit]', p); A.match(await text(p), /You won the Ring of Power/); A.match(await text(p), /26 battles won, drew Solomon David's blood/); await shot('over', p);
@@ -73,6 +79,20 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   // one each: the coin decides, and it can land either way
   await tap('[data-arena=vote][data-id="0"]', H); await tap('[data-arena=vote][data-id="1"]', G); await H.waitForTimeout(500); A.deepEqual((await arena(H)).vote, { c: [1, 1], coin: true }); A.match(await text(G), /tied, 1 to 1\. A coin is flipped/); await shot('coin', G);
   const lands = await H.evaluate(() => { const x = KSBDPlay.campaigns.arena, a = x.run().arena, out = [0, 0]; for (let i = 0; i < 40; i++) { a.vote = null; a.votes = {}; x.count(); out[a.gate]++; } return out; }); A(lands[0] > 4 && lands[1] > 4, 'a fair coin: ' + lands);
+
+  // ---- a party's relics: one each, all different, and nobody is left without
+  const held = await H.evaluate(() => { const B = KSBDPlay.bag, A = KSBDPlay.campaigns.arena, ks = A.standing(); for (let i = 0; i < 60; i++) { const l = B.offer(ks); if (l.length !== ks.length || new Set(l).size !== l.length || B.fits(ks, l, ks.length) !== ks.length) return l; } return ''; }); A.equal(held, '');
+  // the friend plays Mathra or Gub: find whose is whose, then offer one relic only the monk can use and one both can
+  const both = await H.evaluate(() => { const B = KSBDPlay.bag, A = KSBDPlay.campaigns.arena, a = A.run().arena, ks = A.standing(), all = B.D.relics.map(r => r.name), can = n => ks.filter(k => B.suits(k, n, 2)); const any = all.find(n => can(n).length === 2), one = all.find(n => can(n).length === 1), only = can(one)[0], other = ks.find(k => k !== only); a.trophy = [any, one]; a.took = []; KSBDPlay.campaigns.arena.setupHtml(); return { any, one, only, other, bad: A.trophy(only, any), left: a.trophy.length }; });
+  A.deepEqual([both.bad, both.left], [false, 2], 'a pick that strands someone is held back');
+  const seat = await H.evaluate(ks => ks.find(k => KSBDPlay.net.seat(k) !== KSBDPlay.net.HOST), [both.only, both.other]), hers = seat === both.only ? both.one : both.any, his = seat === both.only ? both.any : both.one, him = seat === both.only ? both.other : both.only;
+  await H.evaluate(l => { const a = KSBDPlay.ui.setup.camp.arena, g = a.gates[a.gate]; a.trophy = []; g.prize = 'relic'; g.relics = l; }, [both.any, both.one]); await win(H); await H.waitForTimeout(600);
+  a = await arena(H); A.deepEqual([...a.trophy].sort(), [both.any, both.one].sort());
+  await shot('relics-host', H); await shot('relics-guest', G); A.equal(await G.locator('[data-arena=trophy]:not([data-id="' + seat + '"])').count(), 0, 'only for their own hero');
+  await G.locator('[data-arena=trophy][data-n="' + hers.replace(/"/g, '\\"') + '"]').tap(); await H.waitForTimeout(600); a = await arena(H); A.deepEqual([a.trophy, a.took], [[his], [seat]]);
+  await H.locator('[data-arena=trophy][data-id="' + him + '"]').tap(); a = await arena(H); A.deepEqual([a.trophy, a.took], [[], []]); s = await S(H); A(s.packs[seat].items.some(x => x.of === hers) && s.packs[him].items.some(x => x.of === his));
+  // the bag opens from the flags
+  A.equal(await H.locator('.kpar-flag [data-bag=open]').count(), 2); await tap('.kpar-flag [data-bag=open]', H); await H.locator('[data-bag=close]').waitFor(); await shot('bag', H); await tap('[data-bag=close]', H);
 
   A.deepEqual(errs, []); console.log('all gate checks passed'); await b.close(); srv.close();
 })().catch(e => { console.error(e); process.exit(1); });
