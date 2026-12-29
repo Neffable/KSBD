@@ -128,7 +128,7 @@ SAID = {
     # A broken heirloom blade
     "Resonant: that Strike also ignores 1 Armor": [P("pierce", n=1, on="strike", once="fight", **iff("declared", "resonant"))],
     "If it hits, the target chooses: take the damage again, or be Exposed until your next turn": [A(choice=1)],
-    "When you clash while holding it, add your Tier twice": [P("clash", n="T", **iff("clasher"))],
+    "When you clash while holding it, add your Tier to your total": [P("clash", n="T", **iff("clasher"))],
     "Once a story, declare a Strike before you roll": [strike(declared=1)],
     "If it hits, it ignores Guard, Armor and Scale": [A(ignGuard=1, ignScale=1, pierce="all")],
     "If it misses, it lands anyway at half damage": [A(missHalf=1)],

@@ -268,7 +268,7 @@ Workings are the slow, grand sorcery of the comic, cast outside combat. Each is 
 | **Wall into Door** | Open + Stone | A minute | Make | A wall, floor or locked door you touch becomes an open doorway for a scene. | It's loud as a gong. Backfire: the wall comes down on you (twice your Tier in damage). |
 | **Scrying** | Open + Sight | An hour | Sense | See and hear a place you've been, or a person whose true name you know, for a few minutes. | A night's sleep (a long rest tonight does nothing for you). Backfire: something looks back, and knows you and where you are. |
 | **Mend the Wound** | Shape + Flesh | An hour | Study | Clear one Wound now. A patient can be mended once an adventure. | Your blood: 1 damage per Tier. Backfire: the wound festers, and the patient starts the next fight Poisoned. |
-| **Glamour** | Shape + Mind | Ten minutes | Sway | An illusion that lasts a day: a disguise for up to five people, or a false room, sign or face. A touch or a clash of wills sees through it. | A lie spoken aloud that you must keep. Backfire: the illusion shows something true you wanted hidden. |
+| **Glamour** | Shape + Mind | Ten minutes | Sway | An illusion that lasts a day: a disguise for up to five people, or a false room, sign or face. A touch or a successful Sense roll sees through it. | A lie spoken aloud that you must keep. Backfire: the illusion shows something true you wanted hidden. |
 | **Ward of Folds** | Turn + Space | An hour | Make | Seal a building for a day: nothing teleports in or out, and scrying into it fails. | Chalk, salt and silver (Resources 1, or 1 Debt). Backfire: the ward shuts you in instead. |
 
 ### Second Circle

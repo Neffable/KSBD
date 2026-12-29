@@ -275,7 +275,7 @@ Will decides fights in KSBD. When you wager **all** your Flame on a Strike, it's
 
 ## Clash of wills
 
-When a Strike is aimed at you and you have Flame, you may spend your interrupt to **clash**. Both sides add **Flame wagered + Tier**; the clasher can wager any amount of Flame.
+When a Strike is aimed at you and you have Flame, you may spend your interrupt to **clash**. You wager any amount of Flame against the Flame behind the Strike, and **the higher wager wins**. Tier doesn't count. A few abilities add to your side, so the rules below talk about your *total*: your wager, plus anything they add.
 
 - You clash **before the attack roll**, once the attacker has named the target and its wager. A clash replaces the roll: nobody rolls to hit.
 - **If the attacker's total is higher**, they win: their Strike lands as normal, and the clasher's wager is spent for nothing.
