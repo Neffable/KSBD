@@ -17247,8 +17247,7 @@
     var t = tokRect(o.on), u = byId(o.on), v = mapView();
     if (!t || !u) return;
     fxLayer.querySelectorAll(".kp-fx-act").forEach(function (e) { if (e.dataset.on === String(o.on)) e.remove(); });
-    // a token still sliding is headed for where its slide ends
-    var tok = root.querySelector('.kp-board .kp-tok[data-unit="' + o.on + '"]'), m = new DOMMatrix(getComputedStyle(tok).transform);
+    var m = slideOf(o.on);
     var r = v ? mapFree() : { left: 0, top: 0, right: window.innerWidth }, ms = Math.round(2800 / clamp(UI.setup.speed, 0.5, 2));
     var el = document.createElement("div"), said = SPEECH && (o.say || o.shout);
     if (o.say && !said) return;
@@ -17261,6 +17260,8 @@
     seatName(el, t.x - m.e, t.y - m.f - t.h / 2, r);
     setTimeout(function () { el.remove(); }, ms);
   }
+  // a token still sliding is headed for where its slide ends
+  function slideOf(id) { var tok = root.querySelector('.kp-board .kp-tok[data-unit="' + id + '"]'); return new DOMMatrix(tok ? getComputedStyle(tok).transform : "none"); }
   // over the head at x, top: inside the map, and a bubble's tail still finds them
   function seatName(el, x, top, r) {
     var b = el.querySelector("ksbd-say"), edge = b ? 12 : 4, w = el.offsetWidth / 2 + edge, left = Math.max(0, r.left) + w, right = Math.min(window.innerWidth, r.right) - w;
@@ -17298,7 +17299,9 @@
       var l = fxLayer.querySelectorAll(".kp-fx-say"); if (!l.length) return;
       var v = mapView() && mapFree() || { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight };
       l.forEach(function (el) {
-        var t = UI.screen === "play" && tokRect(el.dataset.on), sees = t && t.x > v.left && t.x < v.right && t.y > v.top && t.y < v.bottom;
+        var t = UI.screen === "play" && tokRect(el.dataset.on), m = t && slideOf(el.dataset.on);
+        if (t) { t.x -= m.e; t.y -= m.f; }
+        var sees = t && t.x > v.left && t.x < v.right && t.y > v.top && t.y < v.bottom;
         el.style.visibility = sees ? "" : "hidden";
         if (sees) seatName(el, t.x, t.y - t.h / 2, v);
       });

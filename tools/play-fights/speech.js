@@ -21,32 +21,33 @@ const TEXT = 'Rain hammers the wards.\nThe guard: "Gate\'s shut. Come back when 
   const fight = (p, enc, speed = 1) => p.evaluate(([enc, speed]) => { KSBDPlay.setup({ party: { cutter: 'me', monk: 'me' }, enc, ask: false, speed }); }, [enc, speed]);
   const mine = p => p.waitForFunction(() => { const g = KSBDPlay.state(), w = g && g.waiting; if (w && w.kind === 'choose') w.resolve(w.ready.find(u => u.tpl === 'cutter') || w.ready[0]); return w && w.kind === 'act' && !g.busy; });
   // the bubble over a fighter: its words, and what's wrong with where it is
-  const look = (p, who) => p.evaluate(who => {
-    const u = KSBDPlay.state().units.find(x => x.name === who), el = document.querySelector('.kp-fx-say[data-on="' + u.id + '"]'); if (!el) return null;
-    const s = el.querySelector('ksbd-say'), r = s.getBoundingClientRect(), av = [...document.querySelectorAll('.kp-board .kp-tok[data-unit]')].map(t => ({ id: t.dataset.unit, r: t.querySelector(KSBDPlay.d3.now ? '.kp-tag3' : '.kp-av').getBoundingClientRect() })), own = av.find(a => a.id === u.id).r, bad = [];
+  const LOOK = who => {
+    const u = KSBDPlay.state() && KSBDPlay.state().units.find(x => x.name === who), el = u && document.querySelector('.kp-fx-say[data-on="' + u.id + '"]'); if (!el) return null;
+    const s = el.querySelector('ksbd-say'), r = s.getBoundingClientRect(), av = [...document.querySelectorAll('.kp-board .kp-tok[data-unit]')].map(t => ({ id: t.dataset.unit, r: t.querySelector(KSBDPlay.d3.now ? '.kp-tag3' : '.kp-av').getBoundingClientRect() })), own0 = av.find(a => a.id === u.id).r, m = new DOMMatrix(getComputedStyle(document.querySelector('.kp-board .kp-tok[data-unit="' + u.id + '"]')).transform), own = { left: own0.left - m.e, top: own0.top - m.f, width: own0.width }, bad = []; // where a slide ends
     if (r.left < 0 || r.right > innerWidth || r.top < 0) bad.push('off the screen');
     const tip = [r.left + s.tip[0], r.top + s.tip[1]]; if (Math.abs(tip[0] - (own.left + own.width / 2)) > 12) bad.push('the tail points elsewhere: ' + tip + ' for ' + own.left);
     if (r.bottom > own.top + 2 && r.top > 120) bad.push('over the speaker'); if (!s.querySelector('svg path')) bad.push('no outline');
     if (window.spills(s)) bad.push('words stick out');
     return { text: s.textContent, shout: s.hasAttribute('shout'), voice: s.getAttribute('voice'), font: getComputedStyle(s).fontFamily, bad };
-  }, who);
-  const seen = async (p, who) => { await p.waitForFunction(who => { const u = KSBDPlay.state().units.find(x => x.name === who); return u && document.querySelector('.kp-fx-say[data-on="' + u.id + '"]'); }, who); return look(p, who); };
+  }, look = (p, who) => p.evaluate(LOOK, who);
+  // read in the same moment it's found: on a busy machine it can be gone by the next look
+  const seen = async (p, who) => (await p.waitForFunction(LOOK, who)).jsonValue();
 
   const wide = { viewport: { width: 1440, height: 900 } }, phone = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
   const KING = 'King of the Broken Bridge';
   await Promise.all([
     ...[['computer', wide, 'off'], ['3d', wide, 'on'], ['phone', phone, 'off']].map(async ([n, o, map]) => {
       const p = await open(o, '/app/', map); await fight(p, 'bridge');
-      let s = await seen(p, KING); A.deepEqual([s.text, s.shout, s.voice, s.bad], ['My bridge. My toll.', false, 'plain', []], n); A.match(s.font, /^Shantell/); await shot(p, n + '-opens');
+      let s = await seen(p, KING); A.deepEqual([s.text, s.shout, s.voice, s.bad], ['My bridge. My toll.', false, 'plain', []], n + JSON.stringify(s)); A.match(s.font, /^Shantell/); await shot(p, n + '-opens');
       await mine(p); await p.waitForFunction(() => !document.querySelector('.kp-fx-say'));
       // hurt past half: once only
       const hurt = () => p.evaluate(k => { const g = KSBDPlay.state(), f = g.units.find(u => u.name === k); f.HP = f.maxHP; KSBDPlay._t.damage(f, Math.ceil(f.maxHP / 2) + (f.armor || 0), g.units[0], {}); return [f.HP, f.maxHP]; }, KING);
-      await hurt(); s = await seen(p, KING); A.deepEqual([s.text, s.bad], ['The toll just doubled!', []], n); await shot(p, n + '-bloodied');
+      await hurt(); s = await seen(p, KING); A.deepEqual([s.text, s.bad], ['The toll just doubled!', []], n + JSON.stringify(s)); await shot(p, n + '-bloodied');
       await p.waitForFunction(() => !document.querySelector('.kp-fx-say')); await hurt(); await p.waitForTimeout(400); A.equal(await look(p, KING), null, n + ': said twice');
       // your Signature, shouted; anything else has the plain tag
       await p.evaluate(k => { const g = KSBDPlay.state(), u = g.units.find(x => x.tpl === 'cutter'), f = g.units.find(x => x.name === k); f.HP = f.maxHP; f.guard = 0; u.pos = f.pos; u.halo = 6; u.F = 6; KSBDPlay._t.render(); }, KING); await p.waitForTimeout(600);
       p.evaluate(k => { const g = KSBDPlay.state(), T = KSBDPlay._t; T.exec('Signature', g.units.find(x => x.tpl === 'cutter'), g.units.find(x => x.name === k), { wager: 3 }); }, KING).catch(() => {});
-      s = await seen(p, 'Mathra'); A.deepEqual([s.text, s.shout, s.bad], ['Final Slash!', true, []], n); await shot(p, n + '-signature'); await p.context().close();
+      s = await seen(p, 'Mathra'); A.deepEqual([s.text, s.shout, s.bad], ['Final Slash!', true, []], n + JSON.stringify(s)); await shot(p, n + '-signature'); await p.context().close();
     }),
     (async () => { // no speed, no show: nothing is drawn, and the tutorial has its own coach
       const p = await open(wide); await fight(p, 'bridge', 0); await mine(p); await p.waitForTimeout(800); A.equal(await p.locator('.kp-fx-say').count(), 0); await p.context().close();
