@@ -1536,9 +1536,9 @@ A shard of the shattered Worldstone teaches your body to be as hard as it is. Bl
 
 - **The price.** While your skin is gem, your Strikes deal half damage (round up). Nothing in this tree takes the price away, whatever your Tier.
 - **Hard or free.** You choose at the start of your turn, before you attack, and you live with it until your next one. Let the skin go to Strike in full, and the foes find you soft.
-- **Throwing it.** Some abilities throw your hardness out past your own body, to an ally or into the path of a spell. It takes effort: they cost Flame, usually your interrupt, and you must be in Gem Skin.
+- **Throwing it.** Some abilities throw your hardness out past your own body: over an ally, into the path of a spell, or against a blow meant for you, which then meets it twice. It takes effort: they cost Flame, usually your interrupt, and you must be in Gem Skin.
 - **Sorcery** is anything made with the Art, black flame, or magical fire, light or cold, whether it's a Strike, a gambit or an Area. A blade, a fist or a bullet isn't, however strange its owner. If it isn't clear, the GM decides.
-- **Lending it.** A borrowed skin works like your own, price and all: +3 Armor, and Strikes that deal half damage. Whoever wears it can harden or let go for free, once on each of their turns, before they attack. It only takes on someone willing, so you can't lend it to a foe to weaken it. No one wears two.
+- **Lending it.** A borrowed skin works like your own, price and all: +3 Armor, and Strikes that deal half damage. Whoever wears it can harden or let go for free, once on each of their turns, before they attack. It only takes on someone willing, so you can't lend it to a foe to weaken it. No one wears two, unless you know *Two at Once*.
 
 ???+ info "Tree diagram"
 
@@ -1546,7 +1546,7 @@ A shard of the shattered Worldstone teaches your body to be as hard as it is. Bl
 
     Scroll sideways on a small screen, or [open it full size](tree-diagrams/diamond-soul.svg).
 
-**Branch: Worldstone Body** (hardening yourself). Keystone **Unbreakable** adds to the Form: +1 Armor out of the stance too.
+**Branch: Worldstone Body** (hardening yourself). Keystone **Unbreakable** adds to the Form: +1 Armor while you're in Gem Skin.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -1556,51 +1556,50 @@ A shard of the shattered Worldstone teaches your body to be as hard as it is. Bl
 | II | **Gem Weight** | Upgrade of *Gem Skin* | Facets or Clear Stone | +1 HP per Tier. |
 | II | **Stone Embrace** | Gambit (2 Flame) | Facets | In Gem Skin, wrap a foe at Close in your arms of stone: it's Immobile. |
 | II | **Clearer Stone** | Upgrade of *Clear Stone* | Clear Stone | You also can't be given Hatred while in Gem Skin. |
-| III | **Adamant** | Passive | Hardness | In Gem Skin, your Armor can't be ignored or lowered. |
+| III | **Adamant** | Passive | Hardness | In Gem Skin, you have +1 Armor, and your Armor can't be ignored or lowered. |
 | III | **Stone That Listens** | Passive | Hardness + Stone ([Words of the Art](art.md#stone)) | In Gem Skin, you can sink into a stone feature at your band: you're Concealed and can't be pushed until you move. |
 | III | **Ancient as Stone** | Passive | Hardness + Impervious ([Head of John](#head-of-john)) | If you end your turn in Gem Skin without having moved, gain vigor equal to half your Tier (rounded up). |
 | IV | **Unbreakable** | Interrupt | Adamant or Stone That Listens | Once a fight, take no damage from a hit. |
 | IV | **Stone All Through** | Upgrade of *Unbreakable* | Unbreakable | Whoever hits you when you use Unbreakable takes damage equal to your Tier. |
 
-**Branch: Thrown Hardness** (turning sorcery, guarding others). Keystone **Nothing Gets Past** adds to the Form: Turn the Word costs 1 less Flame.
+**Branch: Thrown Hardness** (stopping blows and sorcery, for you and others). Keystone **Nothing Gets Past** adds to the Form: Thrown Skin and Turn the Word cost 1 less Flame.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Thrown Skin** | Interrupt (2 Flame) | Form | In Gem Skin, when a Strike hits an ally at Close, they use your Armor against it instead of theirs. |
+| I | **Thrown Skin** | Interrupt (2 Flame) | Form | In Gem Skin, when a Strike hits an ally at Close, they use your Armor against it instead of theirs. When a Strike hits you, your Armor counts twice against it. |
 | I | **Turn the Word** | Interrupt (2 Flame) | Form | In Gem Skin, when sorcery would touch you or an ally at Close, it breaks on your hardness and does nothing to that person. It costs 1 more Flame for each Tier its maker is above you. |
-| II | **Glittering Guard** | Passive | Thrown Skin | Allies at Close get +1 Armor while you're in Gem Skin. |
+| II | **Glittering Guard** | Passive | Thrown Skin | You and allies at Close get +1 Armor while you're in Gem Skin. |
 | II | **Stone Doesn't Answer** | Passive | Turn the Word | In Gem Skin, sorcery aimed at you takes a curse. |
-| II | **Weight of the World** | Passive | Thrown Skin or Turn the Word | Your Strikes make spirits, ghosts and Concealed foes solid and visible until the end of their next turn. |
+| II | **Weight of the World** | Passive | Thrown Skin or Turn the Word | In Gem Skin, a foe at Close to you must pay 2 Flame to Withdraw. |
 | III | **Longer Throw** | Upgrade of *Thrown Skin* | Glittering Guard or Stone Doesn't Answer | Thrown Skin and Turn the Word reach allies within Short. |
-| III | **Wide Wall** | Upgrade of *Turn the Word* | Stone Doesn't Answer | When sorcery covers an area, one Turn the Word protects you and every ally in its reach. |
+| III | **Wide Wall** | Upgrade of *Turn the Word* | Stone Doesn't Answer | When sorcery covers an area, one Turn the Word protects you and every ally in its reach. Turn the Word costs no more against a maker above your Tier. |
 | III | **Shatter the Blade** | Upgrade of *Thrown Skin* | Glittering Guard | Once a fight, when you use Thrown Skin against a Strike made with a weapon, the weapon chips and the foe is Disarmed. |
-| III | **Rooted Together** | Passive | Glittering Guard + Hardness | Allies at Close to you can't be pushed while you're in Gem Skin. |
+| III | **Rooted Together** | Passive | Glittering Guard + Hardness | You and allies at Close can't be pushed or knocked Prone while you're in Gem Skin. |
 | IV | **Nothing Gets Past** | Active · Action (3 Flame) | Longer Throw or Wide Wall | In Gem Skin, once a fight: until the start of your next turn, sorcery does nothing to you or to allies within Short. |
 | IV | **Send It Back** | Upgrade of *Turn the Word* | Nothing Gets Past | Once a fight, sorcery you turn breaks back over its maker, who takes damage equal to your Tier x 2, ignoring Armor. |
 
-**Branch: The Vessel** (the shard's calm, and lending the skin). Keystone **One Stone** adds to the Form: Lend the Skin costs no Flame.
+**Branch: The Vessel** (the shard's calm, and lending the skin). Keystone **One Stone** adds to the Form: Lend the Skin costs 1 less Flame.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Facet of Calm** | Passive | Form | Once a fight, ignore a clash of wills you'd lose. |
-| I | **Patience of Stone** | Passive | Form | Each round you spend in Gem Skin without attacking gives you 1 Halo. |
-| II | **Thirty Thousand Years** | Passive | Facet of Calm | A clash of wills that would be a stand-off is a win for you. |
-| II | **Steady Hand** | Active · Action (1 Flame) | Facet of Calm or Patience of Stone | An ally at Close clears one status. |
+| I | **Patience of Stone** | Passive | Form | Once a fight, after a Strike hits you in Gem Skin, you get +1 boon on your next Strike. |
+| II | **Thirty Thousand Years** | Passive | Facet of Calm | A clash of wills that would be a stand-off is a win for you. If you win a clash of wills while in Gem Skin, your wager costs 2 less Flame. |
+| II | **Steady Hand** | Active · Free (1 Flame) | Facet of Calm or Patience of Stone | Once a turn, in Gem Skin, clear one status from yourself or from a willing ally at Close. If it was an ally's, you have it instead, unless you can't be given it. |
 | II | **Gaze of the Worldstone** | Active · Action | Facet of Calm or Patience of Stone | Once a fight, a foe within Short meets the stillness of the Worldstone: it's Pacified. |
 | II | **Commune** | Passive | Patience of Stone | Once a session, learn one true thing from the Worldstone (GM's answer). |
-| III | **Weight of Ages** | Upgrade of *Thirty Thousand Years* | Thirty Thousand Years | If you win a clash of wills while in Gem Skin, your wager costs 2 less Flame. |
 | III | **Stone's Warning** | Upgrade of *Commune* | Commune | Once a fight, Commune also tells you one foe's next action (the GM answers truly). |
-| III | **Lend the Skin** | Active · Free (1 Flame) | Steady Hand or Commune | Once a turn, in Gem Skin, give a willing ally at Close a gem skin of their own: +3 Armor, and their Strikes deal half damage. It lasts until the fight ends, you fall, or you lend it to someone else. |
+| III | **Lend the Skin** | Active · Free (2 Flame) | Steady Hand or Commune | Once a turn, in Gem Skin, give a willing ally at Close a gem skin of their own: +3 Armor, and their Strikes deal half damage. It lasts until the fight ends, you fall, or you lend it to someone else. Or grow a fresh layer on yourself. The first time each fight you do this for someone, you included, they gain vigor equal to half your Tier (rounded up). |
 | III | **Longer Vein** | Upgrade of *Lend the Skin* | Lend the Skin | Lend the Skin reaches allies within Short. |
-| III | **Cut From One Stone** | Upgrade of *Lend the Skin* | Lend the Skin | While hard, whoever wears your skin can't be Dazed, Pacified or pushed. |
-| IV | **One Stone** | Active · Action (3 Flame) | Longer Vein or Cut From One Stone | In Gem Skin, once a fight: every willing ally within Short wears your skin until the start of your next turn. |
-| IV | **Two at Once** | Upgrade of *Lend the Skin* | One Stone | Two allies can wear your skin at the same time. |
+| III | **Cut From One Stone** | Upgrade of *Lend the Skin* | Lend the Skin | While hard, you and whoever wears your skin can't be Dazed, Pacified, Weakened or pushed. |
+| IV | **One Stone** | Active · Action (3 Flame) | Longer Vein or Cut From One Stone | In Gem Skin, once a fight: every willing ally within Short wears your skin until the start of your next turn. Until then, whoever hits you or one of them with a Strike takes damage equal to your Tier. |
+| IV | **Two at Once** | Upgrade of *Lend the Skin* | One Stone | Two allies can wear your skin at the same time. While nobody else wears it, you wear a second one yourself: +1 Armor in Gem Skin. |
 
-**Capstone (Tier V, two keystones):** **The Worldstone Whole** · Action: once a story, you stop being the shard's student and become its vessel. For the rest of the fight, nothing below your Tier can hurt you or any ally within Short, and everything else deals half damage to you. Your Strikes deal no damage until the fight is over.
+**Capstone (Tier V, two keystones):** **The Worldstone Whole** · Action: once a story, you stop being the shard's student and become its vessel. For the rest of the fight, nothing below your Tier can hurt you or any ally within Short, and everything else deals half damage to you. Any foe whose Strike hits you takes damage equal to your Tier, ignoring Armor. Your Strikes deal no damage until the fight is over.
 
 ??? note "Design note"
 
-    The lore says that communing with the shard hardens body and mind, that the skin turns to gem, and that the user strikes feebly until they let it go. Throwing the hardness at sorcery, and lending it to others, are this game's own reading. The old tree stored up force and burst out of the skin, which let a fighter hit in full and still be hard on every foe's turn. That's gone, and so is its second stance, *Razor Facets*: both were ways around the price. What's left is a guardian who needs friends to do the killing (see the [mock fights](playtest.md#the-lent-skin)).
+    The lore says that communing with the shard hardens body and mind, that the skin turns to gem, and that the user strikes feebly until they let it go. Throwing the hardness at sorcery, and lending it to others, are this game's own reading. The old tree stored up force and burst out of the skin, which let a fighter hit in full and still be hard on every foe's turn. That's gone, and so is its second stance, *Razor Facets*: both were ways around the price. In December 2026 Ethan asked for the tree to help you as much as it helps your friends, because a third of it did nothing for someone fighting alone. Now almost every node that guards an ally guards you too, and the price is still the price: nothing here makes your Strikes hit harder while you're hard. *Longer Throw* and *Longer Vein* are for allies only, and you can reach every keystone without them (see the [mock fights](playtest.md#the-stone-on-your-own)).
 
 ## Pilgrim Fist
 
