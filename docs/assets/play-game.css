@@ -260,7 +260,7 @@ body.kpa-page input, body.kpa-page textarea { -webkit-user-select: text; user-se
 #ksbd-play.kg .kpa-log { background: rgba(14, 10, 11, 0.86); border-color: var(--kg-line); border-radius: 3px; }
 #ksbd-play.kg .kp-me b { font: 700 1.1rem/1.2 Cinzel, Georgia, serif; color: #f8e8c6; }
 .kg .kp-pop, body.kpa-page .kp-pop, body.kpa-page .kp-tip { background: linear-gradient(180deg, #271c1b, #141011); border: 1px solid #8a6530; border-radius: 4px; box-shadow: inset 0 0 0 2px #0f0b0c, 0 10px 30px rgba(0, 0, 0, 0.8); }
-body.kpa-page .kp-sc .kp-sch b, body.kpa-page .kp-tip .kp-tiph b { font-family: Cinzel, Georgia, serif; color: #f8e8c6; }
+body.kpa-page .kp-tip .kp-tiph b { font-family: Cinzel, Georgia, serif; color: #f8e8c6; }
 
 /* ---- the menu ---- */
 #ksbd-play .kg-menu { position: fixed; inset: 0; z-index: 12; display: grid; place-items: center; padding: 1rem; background: rgba(8, 5, 6, 0.78); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
