@@ -1151,26 +1151,36 @@ SAID = {
     "While you can see it, your free move toward it ignores difficult features and Withdraw, and you can't be pushed or made Immobile":
         [P("pursuit", n=1, of="quarry"), P("immune", st=["push", "Immobile"], **iff("hunt"))],
     "If it's Guilty, you also can't be Dazed, Stunned or knocked Prone": [P("immune", st=["Dazed", "Stunned", "Prone"], **iff("huntGuilty"))],
-    "While you can see your Quarry and it isn't at Close, Sprint is free once a turn": [P("freeSprint", n=1, **iff("huntFar"))],
+    "Your free move toward your Quarry can cross two bands": [P("freeMove", n=2, of="quarry")],
     "Out of combat, you can run any distance and never tire": NOTE,
     "You can follow however it goes: up, over water, through a door or by teleport": [tag("everyStep")],
-    "It takes a curse on its next attack": [irider("Run It Down", do=[dict(e="curseNext")])],
-    "Your Quarry is Immobile until the end of its next turn": [A(kind="gambit", st=["Immobile"], **iff("tQuarry"))],
-    "Your Quarry is also Pacified, and both last until it spends an action to break free": [rider("Close and Pin", st=["Pacified"], untilAct=1)],
+    # Run It Down has two moments: the Quarry moves away, or it attacks someone else
+    "When your Quarry moves away from you or attacks someone else, and it's within Medium, move to Close to it":
+        [dict(x="int", on="foeLeaves", who="self", prey=1, do=[dict(e="follow")], **iff("aWithin:2")),
+         dict(x="int", on="attacked", who="ally", r=9, prey=1, do=[dict(e="follow"), dict(e="curse")], **iff("aWithin:2"))],
+    "If it was attacking, that attack takes a curse": NOTE,
+    # a second answer beside Run It Down's own, so taking the blow stays a choice
+    "If it was attacking someone else, you can become the target instead":
+        [dict(x="int", on="attacked", who="ally", r=9, prey=1, do=[dict(e="follow"), dict(e="curse"), dict(e="redirect")], **iff("aWithin:2"))],
+    "Press your Quarry": [A(kind="press", **iff("tQuarry"))],
+    "It's also Immobile until the end of its next turn": [A(st=["Immobile"])],
+    "If your Quarry is bloodied, it's also Pacified, and both last until it spends an action to break free": [rider("Close and Pin", st=["Pacified"], untilAct=1, **iff("tBloodied"))],
     "A blow of yours that would drop your Quarry can leave it alive and helpless instead": NOTE,
     "Your Quarry must be at Close, with HP no higher than twice your Tier, or three times your Tier if it's Guilty":
         [A(kind="gambit", close=1, **iff("tQuarry", "takeable"))],
     "You take it alive: it's out of the fight, and counts as beaten": [A(take=1)],
-    "At the end of each of your turns, if you can see your Quarry, store 1 breath, or 2 if you didn't Strike": NOTE,
-    "You can hold up to your Tier + 1": NOTE,
+    "At the end of each of your turns, if you can see your Quarry, store 1 breath, or 2 if you moved closer to it this turn or it's Immobile": NOTE,
+    "You can hold up to your Tier": NOTE,
     "When your Strike hits your Quarry, you can let all of it go for +1 damage each": NOTE,
     "Once a round, when an attack damages you, store 1 breath": [trig("hurt", "store", 1, once="round")],
     "When you let your breath go, you can regain that much HP instead of dealing the damage": NOTE,
-    "Once a fight, a Strike at Close against your Quarry": [strike(close=1, halo6=1, fist=1, **iff("tQuarry"))],
-    "It can't be clashed, and breath you let go with it counts twice": [A(noClash=1)],
+    "Once a fight, run up to two bands toward your Quarry, then make a Strike against it at Close": [strike(close=1, halo6=1, fist=1, chargeIn=2, **iff("tQuarry"))],
+    "Each band you run stores 1 breath, even past your limit": NOTE,  # chargeIn() in play.js
+    "The Strike can't be clashed": [A(noClash=1)],
     "If your Quarry is Guilty, it also ignores Armor": NOTE,
     "only the oldest masters": NOTE,
     "Once a story, a Strike at Close against your Quarry that deals damage equal to your max HP": [strike(close=1, halo6=1, flat="full", **iff("tQuarry"))],
+    "On a hit the blast carries on: every other foe behind your Quarry, out to Medium, takes half as much": [A(blast=1)],
 
     # ---- Invincible Heavy Crashing Wave (the wave, Depth and Drink are written out in play.js)
     "Your Strikes reach Short, and the wave can start there": [P("reach", n=1, on="strike")],
