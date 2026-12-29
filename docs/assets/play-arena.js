@@ -8,10 +8,11 @@
  * Solomon David in the Ring of Power (FINAL), and one drop of his blood wins the run. They can fight on.
  *
  * Every battle but the boss has two gates, each with its foes and a prize: gates is
- * [{ foes, hard, prize }] and gate the one picked. The scene is always the picked gate's.
+ * [{ foes, hard, prize, relics }] and gate the one picked (relics: what it offers, if it leaves some). The scene is always the picked gate's.
  * With friends in the room everyone votes: votes is { player: gate }, and vote what came of
  * it, { c: [votes for each], coin: true if a tie was settled by one }. A boss, and some gates,
- * leave a trophy: the relics to pick one of. They and one-use items go in the hero's pack
+ * leave a trophy: as many relics as there are heroes, who each take a different one (a hero alone picks one of
+ * two). It lists what's left, and took the heroes who have theirs. Relics and one-use items go in the hero's pack
  * (play-items.js) and stay in the arena.
  *
  * A run is a campaign run (play-campaign.js) with one scene, the next battle, and
@@ -62,7 +63,7 @@ window.KSBDArena = function (api, camp) {
   // fourth battle is already a pair, so there it's half that, and in round 1 the pair is the harder gate
   var HARD = [1, 0.25], FINAL = 25, RINGFLOOR = 4;
   var PRIZES = {
-    xp1: "+1 XP each", xp3: "+3 XP each", rest: "Full HP for everyone, as far as Wounds allow", wound: "One Wound healed for each hero", relic: "A relic: pick one of three",
+    xp1: "+1 XP each", xp3: "+3 XP each", rest: "Full HP for everyone, as far as Wounds allow", wound: "One Wound healed for each hero", relic: "A relic for each hero",
     brew: "Herbal brew", poison: "Blade poison", dust: "Fire dust", smoke: "Smoke pellet",
     wraps: "Pilgrim's wraps", salts: "Devil-sneeze salts", liar: "Liar's knucklebone", hook: "Thief's skyhook", fort: "Pocket fortress", furnace: "Bottled furnace", net: "Heaven-fisher's net", egg: "Thunder egg",
     pearl: "Breath pearl", martyr: "Paper martyr"
@@ -128,19 +129,20 @@ window.KSBDArena = function (api, camp) {
   function keys() { var r = run(); return r ? Object.keys(r.arena.heroes) : []; }
   function wounds(k) { return (UI.setup.wounds || {})[k] || 0; }
   function standing() { return keys().filter(function (k) { return HEROES[k] && wounds(k) < 4; }); }
+  function relics(l) { return (Array.isArray(l) ? l : []).filter(function (n, i) { return typeof n === "string" && !!BAG.trophy(n) && l.indexOf(n) === i; }).slice(0, 4); }
   function clean(a) {
-    var o = { n: int(a.n, 0, 9999), wave: int(a.wave, -1, 9999), heroes: {}, used: (Array.isArray(a.used) ? a.used : []).filter(function (k) { return typeof k === "string" && k.length < 60; }).slice(-30), floor: int(a.floor, -1, 9), over: a.over === true, won: a.won === true, at: +a.at || 0, last: null, gates: [], gate: 0, votes: {}, vote: null, trophy: [] };
-    (Array.isArray(a.gates) ? a.gates : []).slice(0, 2).forEach(function (g) { var l = isObj(g) ? FIGHTS.clean({ foes: g.foes }).foes : []; if (l.length) o.gates.push({ foes: l, hard: g.hard === true, prize: Object.prototype.hasOwnProperty.call(PRIZES, g.prize) ? g.prize : "" }); });
+    var o = { n: int(a.n, 0, 9999), wave: int(a.wave, -1, 9999), heroes: {}, used: (Array.isArray(a.used) ? a.used : []).filter(function (k) { return typeof k === "string" && k.length < 60; }).slice(-30), floor: int(a.floor, -1, 9), over: a.over === true, won: a.won === true, at: +a.at || 0, last: null, gates: [], gate: 0, votes: {}, vote: null, trophy: relics(a.trophy), took: [] };
+    (Array.isArray(a.gates) ? a.gates : []).slice(0, 2).forEach(function (g) { var l = isObj(g) ? FIGHTS.clean({ foes: g.foes }).foes : []; if (l.length) o.gates.push({ foes: l, hard: g.hard === true, prize: Object.prototype.hasOwnProperty.call(PRIZES, g.prize) ? g.prize : "", relics: relics(g.relics) }); });
     o.gate = Math.min(int(a.gate, 0, 1), Math.max(0, o.gates.length - 1));
     if (isObj(a.votes)) Object.keys(a.votes).slice(0, 12).forEach(function (p) { if (p.length < 60 && p !== "__proto__") o.votes[p] = int(a.votes[p], 0, 1); });
     if (isObj(a.vote) && Array.isArray(a.vote.c)) o.vote = { c: [int(a.vote.c[0], 0, 99), int(a.vote.c[1], 0, 99)], coin: a.vote.coin === true };
-    o.trophy = (Array.isArray(a.trophy) ? a.trophy : []).filter(function (n) { return typeof n === "string" && !!BAG.trophy(n); }).slice(0, 3);
     if (isObj(a.heroes)) Object.keys(a.heroes).slice(0, 4).forEach(function (k) {
       var h = a.heroes[k]; if (!KEY.test(k) || !isObj(h) || !isObj(h.build) || !isObj(h.snap) || !h.snap.name) return;
       var l = isObj(h.left) ? h.left : {};
       o.heroes[k] = { build: h.build, snap: h.snap, earned: h.earned === undefined ? undefined : int(h.earned, 0, 99999), up: h.up === true, left: { abilities: int(l.abilities, 0, 9), mastery: int(l.mastery, 0, 1) } };
       if (typeof h.own === "string" && h.own) { o.heroes[k].own = h.own.slice(0, 200); o.heroes[k].base = int(h.base, 0, 99999); if (isObj(h.from)) o.heroes[k].from = h.from; if (h.xpOnly === true) o.heroes[k].xpOnly = true; }
     });
+    o.took = (Array.isArray(a.took) ? a.took : []).filter(function (k, i, l) { return typeof k === "string" && !!o.heroes[k] && l.indexOf(k) === i; });
     if (isObj(a.last)) o.last = { n: int(a.last.n, 0, 9999), xp: String(a.last.xp || "").slice(0, 200), boss: a.last.boss === true, climbed: int(a.last.climbed, 0, 5), all: a.last.all === true, got: String(a.last.got || "").slice(0, 200), ring: a.last.ring === true, prize: String(a.last.prize || "").slice(0, 10) };
     return o;
   }
@@ -193,17 +195,22 @@ window.KSBDArena = function (api, camp) {
   }
   // what's behind each gate: the usual battle with something small, or a harder one with something better
   function prize(a, hard) {
-    var ks = standing(), l = hard ? ["xp3"] : Math.random() < 0.2 ? ["xp1"] : ITEMS.concat(ITEMS.filter(function (x) { return RARE.indexOf(x) < 0; })); // the rare ones half as often
+    var ks = standing(), its = ITEMS.filter(function (x) { return x !== "brew" || !ks.some(BAG.fasts); }), l = hard ? ["xp3"] : Math.random() < 0.2 ? ["xp1"] : its.concat(its.filter(function (x) { return RARE.indexOf(x) < 0; })); // the rare ones half as often
     if (hard) {
       if (ks.some(function (k) { return (UI.setup.hp || {})[k]; })) l.push("rest");
       if (ks.some(wounds)) l.push("wound", "wound");
-      if (roundOf(a.n) > 1 && BAG.trophies(ks, 3).length > 2) l.push("relic");
+      if (roundOf(a.n) > 1 && BAG.offer(ks).length >= Math.max(2, ks.length)) l.push("relic");
     }
     // not the one they've just had, if there's another
     var was = a.last && a.last.prize, fresh = l.filter(function (x) { return x !== was; });
     return any(fresh.length ? fresh : l);
   }
+  // the gates, with the relics that wait behind a boss, Solomon David or a gate whose prize they are
   function gatesFor(a, p, last) {
+    var ring = ringNow(a), boss = step(a.n) === ROUND;
+    return foesFor(a, p, last).map(function (g) { g.relics = ring || boss || g.prize === "relic" ? BAG.offer(standing(), ring) : []; return g; });
+  }
+  function foesFor(a, p, last) {
     if (ringNow(a)) return [{ foes: [["ring-solomon-" + Math.max(2, Math.min(6, p.T + 1)), 1]], hard: false, prize: "" }];
     var pair = p.n === 1 && step(a.n) === ROUND - 1, first = pair && p.T === 1, more = first ? 0.001 : pair ? HARD[0] / 2 : HARD[0] + HARD[1] * (p.n - 1);
     var w = wave(a.n, a.used, p, last, first ? -1 : 0), one = { foes: w.foes, hard: false, prize: "" }, c = FIGHTS.total(w.foes, p), two = null;
@@ -334,6 +341,7 @@ window.KSBDArena = function (api, camp) {
     var r = run(), a = r && r.arena, k = String(m.key), h = a && Object.prototype.hasOwnProperty.call(a.heroes, k) ? a.heroes[k] : null;
     if (!a || a.over) return "The run is over.";
     if (m.op === "vote") { vote(from, +m.i); return ""; }
+    if (m.op === "trophy") return h && theirs(k) === from ? trophy(k, String(m.name)) ? "" : "Somebody has just taken that relic, or needs it. Pick another." : "That hero isn't yours to pick for.";
     if (m.op === "ready") { set(from, m.on ? "ready" : ""); return ""; }
     if (!h || theirs(k) !== from || wounds(k) >= 4) return "That hero isn't yours to spend for.";
     if (m.op === "get") {
@@ -371,6 +379,7 @@ window.KSBDArena = function (api, camp) {
     return h.out ? "" : btn("mine", h.pick.length ? "Spend " + esc(h.pick.join(", ")) : "Look over", "kp-sm" + (h.pick.length ? " kp-main" : ""), ' data-id="' + esc(k) + '"');
   }
   function guestReady(c) {
+    if (c.trophies && c.trophies.length) return '<div class="kpar-guest">' + relicsHtml(c.trophies, function (k) { return !!c.heroes[k] && c.heroes[k].by === NET.me; }, c.solo) + "</div>" + status();
     var d = c.friends[NET.me], g = c.gates.length ? '<div class="kpar-guest">' + gatesHtml(c.gates, c.gate, c.votes, c.vote, d === undefined || c.vote || !c.voting ? "" : "vote", NET.me, !!c.voting, { floor: c.floor, boss: c.boss }) + "</div>" : ""; if (d === undefined) return g + status();
     return g + status() + '<div class="kp-row">' + (d === "ready" ? '<span class="kpar-yes" role="status">You\'re ready.</span> ' + btn("unready", "Not yet", "kp-sm") : btn("ready", "I'm ready", "kp-main")) + "</div>";
   }
@@ -554,7 +563,7 @@ window.KSBDArena = function (api, camp) {
     if (ITEMS.indexOf(p) >= 0) { standing().forEach(function (k) { BAG.prize(k, PRIZES[p]); }); last.got = PRIZES[p] + (standing().length > 1 ? " for each hero" : "") + ", in the bag."; }
     else if (p === "rest") { UI.setup.hp = {}; last.got = "HP back in full."; }
     else if (p === "wound") { standing().forEach(function (k) { var w = UI.setup.wounds; if (w && w[k] > 1) w[k]--; else if (w) delete w[k]; }); last.got = "One Wound healed for each hero."; }
-    a.trophy = last.boss || p === "relic" ? BAG.trophies(standing(), 3, ring) : [];
+    a.took = []; a.trophy = last.boss || p === "relic" ? BAG.offer(standing(), ring, g && g.relics) : [];
     a.last = last;
     if (standing().length) ready(); else end();
   }
@@ -581,7 +590,7 @@ window.KSBDArena = function (api, camp) {
   function introHtml() {
     var no = lacking(), up = team().filter(function (k) { return HEROES[k].base && HEROES[k].T > 1; }), own = team().some(api.isCustom);
     return '<h3>2. The arena</h3><div class="kpc"><h2 class="kpc-title">The arena</h2><div class="kpc-prose"><p>Fight your way through five rounds to the Ring of Power, where Solomon David waits. Draw one drop of his blood and you win. Then stop there, or fight on until your whole party falls.</p></div>' +
-      "<ul class=\"kpar-rules\"><li><b>Choose your gate.</b> Each battle has two, with different foes and a prize. The harder one pays better.</li><li><b>Between battles:</b> a short rest, and XP you can spend at once. HP climbs to the next quarter, and Wounds stay.</li><li><b>Every fifth battle is a boss.</b> Then comes a long rest: full HP, and one Wound cleared. You also pick one of three relics to keep for the run.</li><li><b>Every battle pays XP</b> like a whole session: " + PAY + " each, and " + BOSSPAY + " for a boss. Heroes climb a Tier when they've earned enough.</li><li><b>Each round is harder</b> than the one before.</li></ul>" +
+      "<ul class=\"kpar-rules\"><li><b>Choose your gate.</b> Each battle has two, with different foes and a prize. The harder one pays better.</li><li><b>Between battles:</b> a short rest, and XP you can spend at once. HP climbs to the next quarter, and Wounds stay.</li><li><b>Every fifth battle is a boss.</b> Then comes a long rest: full HP, and one Wound cleared. Each hero also takes a relic to keep for the run, all of them different. A hero alone picks one of two.</li><li><b>Every battle pays XP</b> like a whole session: " + PAY + " each, and " + BOSSPAY + " for a boss. Heroes climb a Tier when they've earned enough.</li><li><b>Each round is harder</b> than the one before.</li></ul>" +
       '<p class="kp-hint">' + (own ? "<b>A copy of " + esc(team().filter(api.isCustom).map(function (k) { return HEROES[k].name; }).join(" and ")) + " goes in.</b> The original stays as it is. You can save what the copy gains to it later, during the run or when it ends." : "The arena uses copies. Your one-off fights and campaigns keep their own Wounds and XP.") + (up.length ? " Quick-start heroes all start at Tier I here." : "") + "</p>" +
       (no.length ? '<p class="kpf-warn">⚠ ' + esc(no.map(function (k) { return HEROES[k].name; }).join(", ")) + (no.length > 1 ? " were" : " was") + ' saved before the arena was built, so it can\'t level them yet. Open them once in the <a href="' + esc(api.creator) + '">character creator</a> and come back.</p>' : "") + status() + undoHtml() + bestHtml(5) + "</div>";
   }
@@ -629,14 +638,15 @@ window.KSBDArena = function (api, camp) {
         '<div class="kpar-stats">' + stat("Defense", "archery-target", h.Def) + stat("Guard", "shield", h.guard) + stat("Armor", "visored-helm", h.armor) + "</div>" +
         (out || !up ? "" : '<div class="kpar-xp"><i style="width:' + Math.max(0, Math.min(100, Math.round(100 * (got - from) / (up - from)))) + '%"></i></div><small class="kpar-next">Tier ' + ROMAN[h.T + 1] + " in " + Math.max(1, up - got) + " XP</small>") +
         (first && run().arena.heroes[k].own && BAG.left(k) > 0 ? "<small>The " + BAG.left(k) + " XP is unspent on the original's sheet.</small>" : "") +
-        (out ? "" : by ? "<small>" + esc(NET.name(by)) + " plays them" + (l.length ? ". " + esc(l.join(", ")) + " to spend" : "") + "</small>" : btn("spend", l.length ? "Spend " + esc(l.join(", ")) : "Look over", l.length ? "kp-main" : "", ' data-id="' + esc(k) + '" aria-label="' + esc(h.name) + ": " + (l.length ? "spend " + esc(l.join(", ")) : "look over") + '"')) + "</li>";
+        (out ? "" : by ? "<small>" + esc(NET.name(by)) + " plays them" + (l.length ? ". " + esc(l.join(", ")) + " to spend" : "") + "</small>" : btn("spend", l.length ? "Spend " + esc(l.join(", ")) : "Look over", l.length ? "kp-main" : "", ' data-id="' + esc(k) + '" aria-label="' + esc(h.name) + ": " + (l.length ? "spend " + esc(l.join(", ")) : "look over") + '"')) + (out ? "" : BAG.pill(k)) + "</li>";
     }).join("") + "</ul>";
   }
   function lastWords(l) {
     return (l.ring ? "One drop of blood." : l.boss ? "The boss is down." : "Battle won.") + " " + (l.xp ? "+" + l.xp + " XP each. " : "") + (l.boss ? "A long rest: full HP, and one Wound cleared from each hero." : "A short rest: HP climbs to the next quarter.") + (l.climbed ? (l.all ? " Everyone climbs to Tier " + ROMAN[l.climbed] : " Heroes with enough XP climb a Tier") + "." : "") + (l.got ? " Your prize: " + l.got : "");
   }
   function kindOf(e) { var f = FOES[e[0]]; return (e[1] > 1 ? e[1] + " × " : "") + f.name + (f.kind === "standard" ? "" : " (" + f.kind + ")"); }
-  function prizeText(p) { return ITEMS.indexOf(p) >= 0 ? PRIZES[p] + " (one use)" + (standing().length > 1 ? " for each hero" : "") : PRIZES[p] || ""; }
+  function prizeText(p) { return ITEMS.indexOf(p) >= 0 ? PRIZES[p] + " (one use)" + (standing().length > 1 ? " for each hero" : "") : p === "relic" ? relicText("relic") : PRIZES[p] || ""; }
+  function relicText(what) { return standing().length > 1 ? "A " + what + " for each hero, all different" : "A " + what + ": pick one of two"; }
   function sort(f, n) { var one = { mob: "mob", elite: "elite", Legend: "Legend" }[f.kind] || "foe"; return (n > 1 ? many(n, one) : (one === "elite" ? "An " : "A ") + one) + (one === "mob" && f.bodies ? " of " + f.bodies : ""); }
   function foeHtml(e) {
     var f = FOES[e[0]]; if (!f) return "";
@@ -654,19 +664,52 @@ window.KSBDArena = function (api, camp) {
       var sol = g.foes && /^ring-solomon/.test((g.foes[0] || [])[0]), cls = "kpar-gate" + (sel ? " kpar-on" : "") + (sel && o.up ? " kpar-up" : "") + (sol ? " kpar-ring" : "");
       var body = '<span class="kpar-bars" aria-hidden="true"></span>' + (g.foes ? '<span class="kpar-foes' + (g.foes.length > 3 ? " kpar-many" : "") + '">' + g.foes.map(foeHtml).join("") + "</span>" : '<span class="kpar-foes">' + esc(g.names) + "</span>") +
         '<span class="kpar-sill"><span class="kpar-name"><b>' + (two ? i ? "Right gate" : "Left gate" : sol ? "The Ring of Power" : o.boss ? "The boss" : "The gate") + "</b>" + (g.hard ? ' <span class="kpar-tag kpar-hard">Harder</span>' : "") + (two && sel ? ' <span class="kpar-tag kpar-chosen">' + (open ? "Your vote" : "Chosen") + "</span>" : "") + "</span>" +
-        (g.text || o.boss ? '<span class="kpar-prize">🏆 ' + esc(g.text || "A trophy: pick one of three relics") + "</span>" : "") + (by.length ? '<span class="kpar-votes">Votes: ' + esc(by.join(", ")) + "</span>" : "") + "</span>";
+        (g.text || o.boss ? '<span class="kpar-prize">🏆 ' + esc(g.text || "A trophy") + "</span>" + (g.says ? '<span class="kpar-says">' + esc(g.says) + ".</span>" : "") + (g.relics || []).map(function (t) { return '<span class="kpar-says"><b>' + esc(t.name) + ".</b> " + esc(t.says) + "</span>"; }).join("") : "") + (by.length ? '<span class="kpar-votes">Votes: ' + esc(by.join(", ")) + "</span>" : "") + "</span>";
       return two && how ? '<button type="button" class="' + cls + '" data-arena="' + how + '" data-id="' + i + '" aria-pressed="' + sel + '"' + (busy ? " disabled" : "") + ">" + body + "</button>" : '<div class="' + cls + '"' + (sol ? ' style="--floor:url(' + art("characters/solomon-david.jpg") + ')"' : "") + ">" + body + "</div>";
     }).join("") + "</div>";
   }
-  function gateList(a) { return a.gates.map(function (g) { return { foes: g.foes, names: g.foes.map(kindOf).join(", "), hard: g.hard, text: prizeText(g.prize) }; }); }
-  // one of three relics, for whoever can use it
+  // each gate as it's shown, here and to friends: its foes, its prize and what the prize does
+  function gateList(a) {
+    var ks = standing(), boss = step(a.n) === ROUND || ringNow(a);
+    return a.gates.map(function (g) {
+      return { foes: g.foes, names: g.foes.map(kindOf).join(", "), hard: g.hard, text: boss ? relicText("trophy") : prizeText(g.prize), says: ITEMS.indexOf(g.prize) >= 0 ? BAG.says(PRIZES[g.prize]) : "",
+        relics: g.relics.map(function (n) { var t = BAG.trophy(n, ks); return { name: n, says: t.wakes.map(function (w) { return w.name + ": " + w.text; }).join(" ") }; }).filter(function (t) { return t.says; }) };
+    });
+  }
+  // ---- the relics to take: a different one for each hero, or one of two for a hero alone
+  function choosers(a) { return standing().filter(function (k) { return a.took.indexOf(k) < 0; }); }
+  // who can take this one and still leave something for everyone else: { hero: true if it would leave somebody without }
+  function takers(a, n) {
+    var ks = choosers(a), all = standing().length, most = BAG.fits(ks, a.trophy, all), rest = a.trophy.filter(function (x) { return x !== n; }), out = {};
+    ks.forEach(function (k) {
+      if (!BAG.suits(k, n, all)) return;
+      out[k] = BAG.fits(ks.filter(function (x) { return x !== k; }), rest, all) < most - 1;
+    });
+    return out;
+  }
+  // the relics as they're shown, here and to friends. None are left that anybody could take: it's over
+  function trophyList(a) {
+    var ks = standing(), l = a.trophy.map(function (n) {
+      var t = BAG.trophy(n, ks), by = takers(a, n);
+      return { name: n, item: t.item, material: t.material, wakes: t.wakes.map(function (w) { return { name: w.name, text: w.text, who: w.who.map(function (k) { return HEROES[k].name; }).join(" and ") }; }), who: Object.keys(by).map(function (k) { return { k: k, name: HEROES[k].name, need: by[k] }; }) };
+    }).filter(function (t) { return t.wakes.length; });
+    if (!l.some(function (t) { return t.who.length; })) { a.trophy = []; a.took = []; return []; }
+    return l;
+  }
+  function without(l) { return l.length ? '<span class="kp-hint">Held back from ' + esc(l.join(" and ")) + ", so that nobody goes without.</span>" : ""; }
+  // may: whose buttons to show
+  function relicsHtml(l, may, solo) {
+    return '<div class="kpar-gatesh"><h4>' + (solo ? "Pick one of two trophies" : "A trophy for each hero") + '</h4><span class="kp-hint">' + (solo ? "It stays with you until the run ends." : "Everyone takes a different one, and keeps it until the run ends.") + ' You can awaken more of its powers with XP, in the bag.</span></div><div class="kpar-relics">' + l.map(function (t) {
+      return '<div class="kpar-relic">' + ic("laurel-crown") + "<b>" + esc(t.name) + '</b><span class="kp-hint">' + esc(t.item.charAt(0).toUpperCase() + t.item.slice(1)) + ". " + esc(t.material) + ".</span>" +
+        t.wakes.map(function (w) { return '<span class="kpar-prize">' + (t.wakes.length > 1 ? "For " + esc(w.who) + ", " : "") + esc(w.name) + ": " + esc(w.text) + "</span>"; }).join("") +
+        without(t.who.filter(function (x) { return may(x.k) && x.need; }).map(function (x) { return x.name; })) +
+        t.who.filter(function (x) { return may(x.k) && !x.need; }).map(function (x) { return btn("trophy", solo ? "Take it" : "For " + esc(x.name), "kp-sm kp-main", ' data-id="' + esc(x.k) + '" data-n="' + esc(t.name) + '" aria-label="' + esc(t.name + " for " + x.name) + '"'); }).join(" ") + "</div>";
+    }).join("") + "</div>";
+  }
   function trophyHtml(a) {
-    var ks = standing(); if (!a.trophy.length || NET.guest) return "";
-    return '<div class="kpar-gatesh"><h4>Pick one trophy</h4><span class="kp-hint">It stays with you until the run ends. You can awaken more of its powers with XP, in the bag.</span></div><div class="kpar-relics">' + a.trophy.map(function (n) {
-      var t = BAG.trophy(n), who = ks.filter(function (k) { return BAG.suits(k, n); });
-      return '<div class="kpar-relic">' + ic("laurel-crown") + "<b>" + esc(t.name) + '</b><span class="kp-hint">' + esc(t.item.charAt(0).toUpperCase() + t.item.slice(1)) + ". " + esc(t.material) + '.</span><span class="kpar-prize">' + esc(t.wakes) + ": " + esc(t.text) + "</span>" +
-        who.map(function (k) { return btn("trophy", ks.length > 1 ? "For " + esc(HEROES[k].name) : "Take it", "kp-sm kp-main", ' data-id="' + esc(k) + '" data-n="' + esc(n) + '" aria-label="' + esc(n + " for " + HEROES[k].name) + '"'); }).join(" ") + "</div>";
-    }).join("") + "</div><p>" + btn("notrophy", "Leave them all", "kp-sm") + "</p>";
+    if (!a.trophy.length || NET.guest) return "";
+    var l = trophyList(a); if (!l.length) return "";
+    return relicsHtml(l, function () { return true; }, standing().length === 1) + "<p>" + btn("notrophy", a.took.length ? "Leave the rest" : "Leave them all", "kp-sm") + "</p>";
   }
   var sure = false, took = "", lifted = false; // lifted: a gate has just been picked, so its bars go up
   function setupHtml() {
@@ -690,7 +733,7 @@ window.KSBDArena = function (api, camp) {
     if (gone) return "";
     if (a.over) return '<button type="button" class="kp-btn kp-main" data-campgo data-arena="new">New run</button>';
     if (mine()) return '<button type="button" class="kp-btn kp-main" data-campgo data-cmd="resume">Back to the battle</button>';
-    if (a.trophy.length || voting()) return '<button type="button" class="kp-btn kp-main" data-campgo data-arena="wait" disabled>' + (a.trophy.length ? "Pick a trophy first" : "Waiting for the votes") + "</button>";
+    if (a.trophy.length || voting()) return '<button type="button" class="kp-btn kp-main" data-campgo data-arena="wait" disabled>' + (a.trophy.length ? "Trophies first" : "Waiting for the votes") + "</button>";
     return '<button type="button" class="kp-btn kp-main" data-cmd="start"' + (busy || a.wave !== a.n || !standing().length ? " disabled" : "") + ">" + (ringNow(a) ? "Face Solomon David" : step(a.n) === ROUND ? "Face the boss" : "Open the gate") + (notReady().length ? " anyway" : "") + "</button>";
   }
   function overHtml(how, small) { return '<button type="button" class="kp-btn kp-main' + (small ? " kp-sm" : "") + '" data-cmd="setup">' + (how === "win" ? "Rest and go on" : "The run is over") + "</button>"; }
@@ -703,10 +746,10 @@ window.KSBDArena = function (api, camp) {
     }).join("") + "</div>";
   }
   function lobby() {
-    var r = run(), a = r.arena, hs = {}, fs = {};
-    if (!a.over) { keys().forEach(function (k) { hs[k] = { out: wounds(k) >= 4, pick: toPick(k) }; }); friends().forEach(function (p) { fs[p] = does(p); }); }
+    var r = run(), a = r.arena, hs = {}, fs = {}, ts = a.over || !a.trophy.length ? [] : trophyList(a);
+    if (!a.over) { keys().forEach(function (k) { hs[k] = { out: wounds(k) >= 4, pick: toPick(k), by: theirs(k) }; }); friends().forEach(function (p) { fs[p] = does(p); }); }
     var on = !a.over && a.wave === a.n && !climbing();
-    return { arena: { heroes: hs, friends: fs, music: tune(null), gates: on ? gateList(a) : [], gate: a.gate, floor: a.floor, boss: step(a.n) === ROUND && !ringNow(a), votes: a.votes, vote: a.vote, voting: on && voting() }, ways: [], check: null, map: null, room: "", said: "", bag: [], find: "", name: r.name, at: a.over ? "The run is over" : at(a), title: a.over ? a.won ? "You won the Ring of Power" : "The run is over" : at(a), text: a.over ? many(a.n, "battle") + " won." : a.last ? lastWords(a.last) + (a.trophy.length ? " The host is picking a trophy: " + a.trophy.join(", ") + "." : "") : "Fight your way to Solomon David.", fight: !a.over && a.wave === a.n, tier: false };
+    return { arena: { trophies: ts, solo: standing().length === 1, heroes: hs, friends: fs, music: tune(null), gates: on ? gateList(a) : [], gate: a.gate, floor: a.floor, boss: step(a.n) === ROUND && !ringNow(a), votes: a.votes, vote: a.vote, voting: on && voting() }, ways: [], check: null, map: null, room: "", said: "", bag: [], find: "", name: r.name, at: a.over ? "The run is over" : at(a), title: a.over ? a.won ? "You won the Ring of Power" : "The run is over" : at(a), text: a.over ? many(a.n, "battle") + " won." : a.last ? lastWords(a.last) + (a.trophy.length ? " Every hero takes a trophy." : "") : "Fight your way to Solomon David.", fight: !a.over && a.wave === a.n, tier: false };
   }
   // for the title screen: how the run stands, or the best there's been
   function note() {
@@ -714,11 +757,16 @@ window.KSBDArena = function (api, camp) {
     return r && r.arena && !r.arena.over ? at(r.arena) : l ? "Best: " + many(int(l.n, 0, 9999), "battle") + " won" + (l.won === true ? ", and Solomon\'s blood" : "") : "Five rounds, then Solomon David";
   }
 
+  // a hero takes one. Returns whether they did
   function trophy(k, n) {
-    var a = run().arena, how; if (a.trophy.indexOf(n) < 0 || standing().indexOf(k) < 0) return;
-    how = BAG.takeTrophy(k, n); if (!how) return;
-    a.trophy = []; took = HEROES[k].name + (how === "on" ? " takes " + n + " and attunes to it." : " takes " + n + ". It's in the bag: attuning to a second relic costs 1 starting Flame.");
-    api.saveSetup();
+    var a = run().arena, how, say; if (a.trophy.indexOf(n) < 0 || takers(a, n)[k] !== false) return false;
+    how = BAG.takeTrophy(k, n, standing().length); if (!how) return false;
+    say = HEROES[k].name + (how === "on" ? " takes " + n + " and attunes to it." : " takes " + n + ". It's in the bag: attuning to a second relic costs 1 starting Flame.");
+    took = a.took.length && took ? took + " " + say : say;
+    a.trophy = a.trophy.filter(function (x) { return x !== n; }); a.took.push(k);
+    if (standing().length === 1) a.trophy = [];
+    if (a.trophy.length) trophyList(a); else a.took = [];
+    api.saveSetup(); return true;
   }
 
   // ------------------------------------------------------------ what the buttons do
@@ -733,10 +781,11 @@ window.KSBDArena = function (api, camp) {
   function forget() { var old = gone; if (!old && mine()) api.dropFight(); camp.leave(); if (!old) api.dropCamp(ID); gone = false; regear(); }
   root.addEventListener("click", function (ev) {
     var b = ev.target.closest("[data-arena]"), what = b && b.dataset.arena, was = sure, drop = dropping, un = undoing; if (!b || b.disabled) { if (sure && !b) sure = false; return; }
-    sure = dropping = false; undoing = ""; if (what !== "gate") took = "";
+    sure = dropping = false; undoing = ""; if (what !== "gate" && what !== "trophy") took = "";
     if (what === "open") open();
     else if (busy) return;
     else if (what === "mine") NET.arena({ op: "get", key: b.dataset.id });
+    else if (what === "trophy" && NET.guest) NET.arena({ op: "trophy", key: b.dataset.id, name: b.dataset.n });
     else if (what === "vote" && NET.guest) NET.arena({ op: "vote", i: +b.dataset.id });
     else if (what === "ready" || what === "unready") NET.arena({ op: "ready", on: what === "ready" });
     else if (NET.guest) return;
@@ -745,7 +794,7 @@ window.KSBDArena = function (api, camp) {
     else if (what === "vote") { vote(NET.HOST, +b.dataset.id); api.render(); again("vote", b.dataset.id); }
     else if (what === "count") { count(); api.saveSetup(); api.render(); }
     else if (what === "trophy") { trophy(b.dataset.id, b.dataset.n); api.render(); }
-    else if (what === "notrophy") { run().arena.trophy = []; api.saveSetup(); api.render(); }
+    else if (what === "notrophy") { run().arena.trophy = []; run().arena.took = []; api.saveSetup(); api.render(); }
     else if (what === "finish") { end(); api.saveSetup(); api.render(); }
     else if (what === "cancel") { UI.arenaPick = false; api.render(); }
     else if (what === "spend") spend(b.dataset.id);
