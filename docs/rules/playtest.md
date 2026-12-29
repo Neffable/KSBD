@@ -3595,11 +3595,12 @@ The Long Draw alone, after the change, by when the archer lets go:
 
 | | I | II | III | IV | V |
 | --- | --- | --- | --- | --- | --- |
-| At once | 72% | 68% | 66% | 72% | 76% |
-| At Hold 3 | 76% | 72% | 63% | 61% | 65% |
+| At once | 76% | 72% | 63% | 61% | 65% |
+| At Hold 3, or the longest draw | 72% | 68% | 66% | 72% | 76% |
 
 - **Road Warden gains the most**, at every Tier and in both tests. It's the branch to take if you often fight alone.
-- **Waiting is right early on, and not later.** At Tiers I and II a lone archer does best by waiting for Hold 3. From Tier III on, letting go sooner wins more fights, because the foes are on you before the long draw is ready.
+- **Waiting now pays when you're alone from Tier III**, by 11 points at Tiers IV and V. At Tiers I and II letting go at once still wins about 4 more fights in 100. In a party the two plans come out within 3 points of each other.
+- **Meditate First is counted for one foe in four.** The test takes it that you rarely had a scene to meditate on the foe beforehand. If your archer always does, Right and Proper is stronger than it looks here.
 - **Quick Shot at Hold 3 was far too strong.** It added 23 points at Tier I in a party, so it counts as Hold 1, or 2 with *Thorned Arrow*.
 - **The keystone of *Breaking Day* is worth about 5 points alone** at Tiers IV and V. *Here It Comes* made no difference the test could measure.
 - **First things to change.** If Road Warden is too strong, let *Thorned Arrow* add 2 damage instead of a point of Hold. If the long draw is too weak at high Tiers, give *Peregrine's Eye* your whole Tier for the fourth Hold.
