@@ -469,7 +469,6 @@ SAID = {
 
     # ---- Ki Rata, Empty Palms
     "The first time each session anyone outside your party sees you use Ki Rata, the GM gains 1 Doom": [trig("fightStart", "doom")],
-    "Once a fight, learn a foe's Defense and Armor": [trig("fightStart", "points")],  # play mode reads the toughest foe
     "A Press against one foe at Close: ten thousand blows in a moment": [A(kind="press", close=1)],
     "Its Guard drops by your Tier instead of 1": [A(guardDrop="T")],
     "Foes you've Pacified can't use interrupts against you": [P("noInt", n=1, **iff("mySt:Pacified"))],

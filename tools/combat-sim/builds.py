@@ -317,8 +317,10 @@ BUILDS = {
     # (December 2026, "one of each style": Tier + 2 in Edge, Eight Points 8 damage, Breathing
     #  Method 2 Flame at the start and 2 on a Press that hits. Tier V also throws the Burst of
     #  Ten-Point Blow, once a fight.)
-    'Ki Rata': lambda T: dict(dmg_press=T + 2, pen=9, first_touch=1, eight=8 if T >= 3 else 0, drain=1, flame0=2 + int(T >= 5 and LESS_FLAME[0]), bloodied_flame=int(T >= 5 and not LESS_FLAME[0]), press_flame=2, ten=T >= 5, hp_t=int(T >= 5),
-                              safe=max(6, T + 2), selfhalf=T >= 5, channel=T >= 5, doom=1, focus=True),
+    # (29 December 2026, "Ki Rata, reworked": Count the Points gives a boon, Empty the Lungs takes 2 Flame. V: Ten-Point
+    #  Blow at one foe, 2 damage for each Flame past the limit, The Points Close and Doubling. ki_rata.py has every branch.)
+    'Ki Rata': lambda T: dict(dmg_press=T + 2, pen=9, count=1, eight=8 if T >= 3 else 0, drain=2 if T >= 2 else 0, flame0=2, press_flame=2,
+                              safe=max(6, T + 2), doom=1, focus=True, **(dict(over_dmg=2, ten1=3 * T, ten_n=1, heart=3 * T, dbl=.5, dbl_ng=1, dbl_n=9) if T >= 5 else {})),
     # III: Drinking Edge, Taste, Scent of Blood, Frenzy, Drink the Fire,
     #      Starve the Blade, Choke on It, Feed Now.
     # V adds Soul Draw, Never Sated (keystone), Long Draught, Loose the Leash,
@@ -3880,7 +3882,8 @@ PALMS = ['Empty Palms', 'Empty Palms, many palms only', 'Empty Palms, great palm
 PROUD = ['Leisure Kicks', 'Leisure Kicks, rich', 'Leisure Kicks, hands never out']
 BEGGARS = ['Invincible Heavy Crashing Wave', 'Crashing Wave, sober', 'Crashing Wave, a purse of 2', 'Crashing Wave, a purse of 4']
 # What those builds were before the pass, for `styles before`.
-OLD_KI = lambda T: dict(hp_t=0, dmg_press=T, eight=5 if T >= 3 else 0, flame0=1, press_flame=1)
+OLD_KI = lambda T: dict(hp_t=0, dmg_press=T, eight=5 if T >= 3 else 0, flame0=1, press_flame=1, count=0, drain=1, first_touch=1, ten=T >= 5, selfhalf=T >= 5,
+                        channel=T >= 5, bloodied_flame=0, over_dmg=0, ten1=0, heart=0, dbl=None)
 OLD_DEMON = lambda T: dict(  # going hungry: a Flame a round for 1 HP
     furnace=None, edge=2 + (T >= 5), blood_vig=1, hungry=1 if T < 5 else 'fed', burn=dict(scald=T >= 3, free=False),
     **(dict(dmg=1, bloodied_dmg=1, haze='first', belly=True) if T >= 3 else {}),

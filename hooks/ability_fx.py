@@ -184,6 +184,7 @@ def riders(s, kind="strike"):
     sub(r"(?:that |and |it )?(?:also )?(?:may )?push(?:es)? (?:the target|it|a foe|the foe) (?:up to )?" + N + r" bands?",
         lambda m: o.__setitem__("push", num(m.group(1))))
     sub(r"(?:that |and )?deals? double damage", lambda m: o.__setitem__("mult", 2))
+    sub(r"(?:at one foe )?that deals extra damage equal to three times your Tier", lambda m: o.__setitem__("dmg", "3T"))
     sub(r"with your wager counted one and a half times(?: \(round down\))?", lambda m: o.__setitem__("wagerMult", 1.5))
     sub(r"(?:that )?rolls twice and keeps the better", lambda m: o.__setitem__("adv", 1))
     sub(r"(?:that )?can't be clashed", lambda m: o.__setitem__("noClash", 1))
@@ -294,6 +295,7 @@ ATK_OK = {"weight", "fist", "flat", "halo6", "take", "kind", "tp", "n", "close",
           "chargeIn", "bleed",  # Bloody Charge
           "anyDir",  # Drive the Prey
           "follow",  # Collide
+          "heart",  # The Points Close
           "bonusOnly"}  # Wrecking Ball
 FOE_OK = {"x", "r", "st", "push", "pull", "hatred", "hateGuard", "dmg", "need", "hazDmg", "noInt", "at", "rng", "pierce", "curse", "hazx2", "opt",
           "turns", "drain", "if", "pre", "law", "learn", "contest", "brk", "term", "out", "sunder", "dust", "cow", "unbind",
@@ -1095,7 +1097,8 @@ LINKS = [
     # Ki Rata
     (r"your Unarmed Strikes deal extra damage equal to your Tier \+ 2 to a foe you've hit with a Press this turn",
      P("edge", n="T+2", on="strike", tag="Unarmed", **iff("tPressed", "focused"))),
-    (r"If you put more Flame into a Strike or a Ki Rata technique than your Tier \+ 2 \(or 6, if that's higher\), take 1 damage for each Flame over it, hit or miss, ignoring Armor",
+    (r"Your limit is Tier \+ 2 Flame \(or 6, if that's higher\)", NOTE),  # in the recoil below
+    (r"If you put more than your limit into a Strike or a Ki Rata technique, take 1 damage for each Flame past it, hit or miss, ignoring Armor",
      P("recoil", over=2, floor=6)),
     (r"If you're Dazed, Stunned, knocked Prone or lose a clash of wills in this Form, your focus breaks: "
      r"until the start of your next turn, you lose Single Point's extra damage and you're Exposed to the next Strike against you", tag("focus")),
@@ -1105,15 +1108,26 @@ LINKS = [
      dict(x="int", on="hit", k="strike", who="self", once="fight", cost=3, do=[dict(e="miss"), dict(e="move", n=1)], **{"with": "Coil Away", "if": ["focused"]})),
     (r"You can't do this while your focus is broken", NOTE),
     (r"While you're in this Form, passives and interrupts from your other styles don't work, and neither does a companion art", tag("alone")),
-    (r"Once a fight, Single Point's self-damage doesn't hurt you", prider("Single Point", on="recoil", set={"spare": 1})),
+    (r"Once a fight, Single Point's self-damage doesn't hurt you, but you gain no Flame at the start of your next turn", tag("channel", once="fight")),
+    # One Slow Breath is a button of its own in play.js
+    (r"You can put your other action into a Strike \(Strike \+ Action\)", tag("slowBreath")),
+    (r"However much Flame you use, none of it is past your limit, and the foe counts as Pressed", NOTE),
+    (r"If you made no Strike on your last turn, your limit is 2 Flame higher this turn", tag("heldBreath")),
+    (r"This counts on your first turn of a fight", NOTE),
+    (r"Once a fight, when the damage you do to yourself with Ki Rata would drop you, you're left at 1 HP instead, and Dazed until the end of your next turn", tag("nineStrikes", once="fight")),
+    (r"The first time you Press each foe in a fight, learn its Defense and Armor, and your next Strike against it gets \+1 boon",
+     [P("trig", on="pressHit", what="points"), P("boon", n=1, on="strike", spend="Count the Points", **iff("by:Count the Points"))]),
+    (r"Your Presses and your One-Point Blow reach Short", [P("reach", n=1, on="press"), rider("One-Point Blow", reach=1)]),
+    (r"When Ten-Point Blow hits, the target's heart stops for a beat at the end of its next turn: it takes damage equal to three times your Tier, ignoring Armor",
+     rider("Ten-Point Blow", heart="3T")),
+    (r"When your Strike drops its target, you can make the same blow again at another foe in reach, just as hard", tag("doubling")),
+    (r"It costs no Flame and ignores Guard, but you take damage equal to half your Tier \(rounded up\), ignoring Armor|Keep going while each blow drops its target", NOTE),
+    (r"When Breathing Method gives you 2 Flame, the target loses 2", P("trig", on="pressHit", what="drain", n=2, once="turn")),
+    (r"Your Strikes deal extra damage equal to half your Tier \(rounded up\) to a foe that hasn't acted yet this round", P("edge", n="hT", on="strike", **iff("notActed"))),
     (r"When you wager 8\+ Flame on a Strike at one foe, it deals 8 extra damage",
      P("dmg", n=8, on="strike", **iff("wager:8", "!area"))),
     (r"A One-Point Blow against a Weakened foe also leaves it Sealed" + UNTIL + r", once a fight for each foe", rider("One-Point Blow", stFirst=["Sealed"], **iff("tSt:Weakened"))),
-    (r"Ten-Point Blow can be used twice a fight, and each use costs you its self-damage", rider("Ten-Point Blow", set={"uses": 2})),
     (r"You can choose to leave any foe you drop alive and conscious, and they can't act until the end of the scene", NOTE),
-    (r"Each foe you leave alive this way gives you 2 Halo", P("trig", on="drop", what="halo", n=2)),
-    (r"Its target also gains no Flame from its next Press", rider("Slow, Frightening Form", pressDry=1)),
-    (r"Numbing Point lasts until the target spends an action to shake it off", rider("Numbing Point", untilAct=1)),
     (r"During the extra turn from Stop Time, a missed Strike costs you no Flame", tag("noMissLoss", **iff("extraTurn"))),
     (r"During the extra turn from Stop Time, a Strike that hits a mob, or a foe two or more Tiers below you, defeats it outright",
      [P("slay", n=1, on="strike", **iff("extraTurn", "mob")), P("slay", n=1, on="strike", **iff("extraTurn", "!mob", "below:2"))]),
@@ -1549,12 +1563,12 @@ def _trig_effects(rest, ev, c, once):
 # missed, defeat (a hit would drop the one it lands on), bloodied (a hit would
 # bloody you), area (an Area is about to be rolled), foeLeaves (a foe Withdraws or moves away from you), foeMove (a
 # foe moves), clash (your Strike is clashed), crewHit (a hit on your lackeys, its damage known).
-INT_ON = {"attacked", "hit", "missed", "defeat", "bloodied", "foeLeaves", "foeMove", "clash", "allyTurnEnd", "foeTurn", "pushed", "area", "signature", "crewHit"}
+INT_ON = {"attacked", "hit", "missed", "defeat", "bloodied", "foeLeaves", "foeMove", "clash", "allyTurnEnd", "foeTurn", "pushed", "area", "signature", "crewHit", "focus"}
 INT_DO = {"def", "curse", "worse", "miss", "cancel", "redirect", "half", "zero", "cut", "move", "conceal", "flame",
           "pushSrc", "stSrc", "noIntSrc", "drainSrc", "strike", "press", "follow", "reroll", "reflect", "stay1", "heal",
           "selfSt", "kettle", "moveTgt", "overbear", "after", "hurtSrc", "clashWin", "stop", "turn", "act", "takeHalf",
           "shadePress", "hammer", "boonVs", "hold", "curseNext", "healTgt", "startFlame", "disarm", "skin", "debt",
-          "vigor2", "hook", "lackey", "soldier", "clearSelf", "flameTgt", "haloWager", "vigor", "nextStrike", "noAtk", "reflectHalf", "clashFor", "absorb", "outMiss", "shout", "vertSrc", "vertHit", "mount", "speed", "seal", "drift", "brow"}
+          "vigor2", "hook", "lackey", "soldier", "clearSelf", "flameTgt", "haloWager", "vigor", "nextStrike", "noAtk", "reflectHalf", "clashFor", "absorb", "outMiss", "shout", "vertSrc", "vertHit", "mount", "speed", "seal", "drift", "focus", "brow"}
 INT_IF = {"sorcery", "cutSpell", "form", "lesson", "adrift", "aVert", "aClose", "aTierLE", "tLower", "aWithin", "aHatred", "aPet", "devil", "aBreached", "tDebt", "mounted", "seal", "focused", "seen"}
 
 # (pattern, what it says about the moment)
@@ -1601,6 +1615,7 @@ INT_TRIG = [
     (r"[Ww]hen a foe blocks or clashes your Strike", dict(on="clash")),
     (r"[Ww]hen a foe within Short starts an action", dict(on="foeTurn", **{"if": ["aWithin:1"]})),
     (r"[Aa]t the start of any foe's turn", dict(on="foeTurn")),
+    (r"[Ww]hen your focus breaks", dict(on="focus")),  # breakFocus() in play.js
 ]
 
 # (pattern, effects, what it says about the moment)
@@ -1672,6 +1687,7 @@ INT_FX = [
     (r"act out of turn order right after an ally", [dict(e="turn")], dict(on="allyTurnEnd")),
     (r"take one action at the start of any foe's turn", [dict(e="act")], dict(on="foeTurn")),
     (r"take one action", [dict(e="act")], None),
+    (r"you get it back at once", [dict(e="focus")], None),
     (r"you or an ally within Short takes one action first", [dict(e="act", who="any", r=1)], None),
 ]
 # what a sentence after the first adds: (pattern, where the effects go)
@@ -1686,6 +1702,7 @@ INT_MORE = [
     (r"Then the clash resolves", "skip"),
     (r"The foe takes your Tier in damage", "hurt"),
     (r"Only for yourself", "skip"),
+    (r"A foe you Pressed on your last turn still counts as Pressed", "skip"),  # Stolen Moment, in play.js
     (r"First time: (halve) it instead", "fresh"),
     (r"Against a Close attack, add your Will die to their Defense instead", "wall"),
 ]
