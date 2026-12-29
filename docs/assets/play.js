@@ -728,7 +728,7 @@
   var CLANS = ["Lizard", "Panther", "Bat", "Moth", "Spider", "Viper", "Toad", "Centipede", "Wolf", "Stone Beetle", "Scorpion", "Wasp", "Fox"];
   // characters and fights saved before a Signature was renamed
   function sigNamed(n) { return { "Bladeless Cut": "Final Slash", "The Empty One Watches": "Nowhere Left", "Heaven-Reaching Blow": "Paid in Blood" }[n] || n || ""; }
-  function abNamed(n) { return { Hamstring: "Bring It Down", "Deep Mark": "Pack Tactics", "Iron Hide": "Rolling Thunder", "Belligerent Oath": "Open Wound", "Oath of Service": "Sworn Ground", "Turf": "You'll Pay for That", "Protection Money": "Hands Off My Crew", "Perhaps You Were Worthy": "Not Worthy After All", "Flicker Again": "Flicker Kick", "Snow Veil": "Lost in the Snow", "Snow Underfoot": "Lost in the Snow", "Snow Leaves No Track": "Lost in the Snow", "Drift Away": "Drift Aside" }[n] || n; } // renamed in December 2026
+  function abNamed(n) { return { "Flesh Knits": "Nothing Holding It Back", Hamstring: "Bring It Down", "Deep Mark": "Pack Tactics", "Iron Hide": "Rolling Thunder", "Belligerent Oath": "Open Wound", "Oath of Service": "Sworn Ground", "Turf": "You'll Pay for That", "Protection Money": "Hands Off My Crew", "Perhaps You Were Worthy": "Not Worthy After All", "Flicker Again": "Flicker Kick", "Snow Veil": "Lost in the Snow", "Snow Underfoot": "Lost in the Snow", "Snow Leaves No Track": "Lost in the Snow", "Drift Away": "Drift Aside" }[n] || n; } // renamed in December 2026
   // Until December 2026 the damage bonus was a stat called Edge. A character saved before that has the old
   // words in its abilities' text, which has to match the rules for its talents to work (texts[n].indexOf in registerGen).
   function plainDamage(s) {
@@ -915,9 +915,18 @@
     "Feed the Blade": ["Feed it your own blood: lose HP equal to your Tier, gain Flame equal to your Tier, and Hunger falls by 1", "The weapon drinks from you now, and you gain that much Flame. It doesn't drink again this turn, and Hunger stays where it is"],
     "Drinking Edge": ["your Strikes get +1 damage for each point of it. At the end of your turn, Hunger rises by 1 if none of your Strikes drew blood this round", "your Strikes get +2 damage for each point of it. At the end of your turn, Hunger rises by 1 if you didn't drop a foe this turn, whether your Strikes hit or miss"],
     "Borrowed Blood": ["An ally the weapon drinks from gains 2 Flame", "An ally the weapon drinks from gets +1 boon on their next attack"],
-    "A Name to Answer To": ["the Hide also regains 2 HP, and that ally gains 1 Flame", "the Hide also regains 2 HP, and that ally gets +1 boon on their next attack"],
+    "A Name to Answer To": ["Once a round, when an ally gives you HP or vigor, the Hide also regains 2 HP, and that ally gains 1 Flame", "Once a round, when an ally gives you HP or vigor, the Hide also regains 2 HP, and that ally gets +1 boon on their next attack", "Once a round, when the Hide regains HP from anything, it regains 2 more. If an ally's healing did it, that ally gets +1 boon on their next attack"],
+    "Thick Pelt": ["The Hide has 2 more HP", "The Hide has 1 more HP per Tier, plus 1"],
+    "Eat Like a Beast": ["When you drop a foe, gain 2 Flame", "When you drop a foe, the Hide regains HP equal to twice your Tier, not your Tier"],
+    "Door and All": ["Foes Bigger Than the Door hits are also Prone", "Foes Bigger Than the Door hits are also thrown two bands away, through doors, railings and thin walls"],
+    "Come Back": ["the Hide regains HP equal to your Tier", "the Hide regains HP equal to twice your Tier"],
+    "Bad Blood": ["Once a round, a foe that Strikes you from Close takes 1 damage", "Once a round, a foe that Strikes you from Close takes 1 damage, or 2 from Tier IV"],
+    "The Look on Their Faces": ["When you change, every foe at Close loses 1 Flame", "When you change, you can make every foe at Close back away one band"],
+    "The Bite": ["the first time your Strike hits a foe, it loses 1 Flame, and it's Bitten until the end of the fight", "the first time your Strike hits a foe, it's Bitten until the end of the fight, and the Hide regains HP equal to your Tier"],
+    "Hackles Up": ["Foes The Howl reaches also lose 1 Flame", "Once a fight, when your Hide breaks, The Howl tears out of you by itself. It costs no action, and it works even if you've already used The Howl. Answering Howl adds nothing to it"],
+    "The Pack": ["it makes one Press at your band on each of your turns", "on each of your turns it moves toward a foe and claws one at Close to it, who takes damage equal to half your Tier, rounded up"],
     "Wake Up Swinging": ["Once a fight, when the Hide breaks, gain 2 Flame", "Once a fight, when the Hide breaks, your next Strike gets +2 damage"],
-    "Answering Howl": ["The Howl also gives one ally within Short 1 Flame", "The Howl also gives one ally within Short +1 boon on their next attack"],
+    "Answering Howl": ["The Howl also gives one ally within Short 1 Flame", "The Howl also gives one ally within Short +1 boon on their next attack", "The Howl also gives you or one ally within Short +1 boon on their next attack"],
     "Reload on the Beat": ["Once a round, when your Strike hits a foe at Close, gain 1 Flame", "Once a round, a Strike that hits a foe at Close costs you 1 less Flame"]
   };
   // The abilities, talents and masteries rewritten on 28 December 2026 so that every Discipline helps
@@ -5082,7 +5091,7 @@
       rx.after.forEach(function (f) { f(); });
       bloodSpent(a, w);
       await eyeMiss(a, o);
-      swung(a, t, false, o);
+      swung(a, t, false, o, true);
       return { hit: false };
     }
     if (rx.half) o.half = true;
@@ -5121,7 +5130,7 @@
       rx.after = rx.after.concat(hx.after);
     }
     stat(a, r.hit ? "hits" : "misses", 1);
-    swung(a, t, r.hit, o);
+    swung(a, t, r.hit, o, true);
     if (declared) convIf(a, "declared");
     if (r.hit) {
       noteHit(a, t);
@@ -7338,7 +7347,7 @@
   // What the path has cost them (styles.md, "What it costs"), from the creator
   function gaveUp(u, what) { var h = u && HEROES[u.key]; return !!h && (h.gave || []).indexOf(what) >= 0; }
   // HP or vigor from someone else: half of it reaches a hero who gave up comfort
-  function given(u, by, n) { if (u.beast && by && u !== by && n > 0) calledBack(u, by); return u !== by && n > 1 && gaveUp(u, "Comfort") ? Math.ceil(n / 2) : n; }
+  function given(u, by, n) { if (u.beast && n > 0) u.calledBy = by && u !== by ? by.id : null; return u !== by && n > 1 && gaveUp(u, "Comfort") ? Math.ceil(n / 2) : n; }
 
   // ---- Head of John, the head that won't die (Studded Skull)
   // Only the head is hard. A crit you can see coming lands on it and does
@@ -7837,13 +7846,14 @@
   // u.swings: attacks not yet settled (swung, claws); u.moon: "win" or "beast", the capstone's
   // choice. t.bitten: the hero whose Bite marked that foe.
   function hideFull(u) {
-    var n = (3 + (u.has["Bigger Than the Door"] ? 1 : 0)) * u.T + (gtag(u, "pelt") ? 2 : 0); // the Beast keystone: 1 more a Tier
-    return u.moon === "beast" ? 2 * n : n;
+    var n = 3 * u.T + (gtag(u, "pelt") ? u.T + 1 : 0);
+    return u.moon === "beast" ? Math.ceil(1.5 * n) : n;
   }
   function mendHide(u, n, why) {
     var m = Math.min(n, (u.hideMax || 0) - (u.hide || 0)), was = savage(u);
     if (!u.beast || m <= 0) return;
     u.hide += m; log("pc", nm(u) + "'s Hide regains " + m + why + ": " + u.hide + "/" + u.hideMax + "." + (was && !savage(u) ? " They know their friends again." : ""));
+    if (gtag(u, "trueName") && u.roundFlags && !u.roundFlags.named) calledBack(u);
   }
   // no Hide left: a miss finds a friend. Never if you won The Last Moon, always if the beast did
   function savage(u) { return !!u && !!u.beast && u.moon !== "win" && (u.moon === "beast" || u.hide <= 0); }
@@ -7854,36 +7864,52 @@
     if (u.beast && gtag(u, "hideFirst") && !bloodied(u)) { var h = Math.min(n, u.hideMax - u.hide); mendHide(u, h, " (Second Skin)"); n -= h; }
     var hp = Math.min(n, Math.max(0, u.maxHP - u.HP));
     u.HP += hp;
-    if (u.beast) mendHide(u, n - hp, "");
+    if (u.beast) { mendHide(u, n - hp, ""); u.calledBy = null; }
   }
   function beastVigor(u) {
     if (!u.beast || !alive(u)) return;
     var n = u.vig - u.vigOld;
     if (n > 0) { u.vig = u.vigOld; log("info", "The beast's body takes the vigor as healing: " + nm(u) + " is healed for " + n + "."); heal(u, n); }
   }
-  // A Name to Answer To: an ally's healing says their name
-  function calledBack(u, by) {
-    if (!gtag(u, "trueName") || u.roundFlags.named) return;
+  // A Name to Answer To: whatever mends the Hide, it mends 2 more. u.calledBy: the id of the ally healing them just now
+  function calledBack(u) {
     u.roundFlags.named = 1;
-    mendHide(u, 2, " (A Name to Answer To)"); luck(by, "A Name to Answer To");
+    mendHide(u, 2, " (A Name to Answer To)");
+    var by = u.calledBy && byId(u.calledBy); if (by) luck(by, "A Name to Answer To");
   }
   // every attack a beast makes. One attack on several foes is one swing, and misses only if it hits nobody
-  function swung(a, t, hit, o) {
+  function swung(a, t, hit, o, strike) {
     dueled(a, t);
     if (!a.beast) return;
     var l = a.swings = a.swings || [], x = l[l.length - 1];
-    if (!x || !(o && o.noPay && (o.area || o.second))) l.push(x = { hit: false, at: [], savage: savage(a) });
+    if (!x || !(o && o.noPay && (o.area || o.second))) l.push(x = { hit: false, at: [], savage: savage(a), strike: strike });
     x.at.push(t.id); if (hit) x.hit = true;
   }
-  // a savage beast that missed: its claws find someone at Close
+  // a savage beast that missed: its claws find someone at Close. With the Beast keystone, a Strike
+  // that hit finds another foe
   async function claws(u) {
     var l = u.swings || []; u.swings = null;
-    for (var i = 0; i < l.length; i++) if (l[i].savage && !l[i].hit && alive(u) && G && !G.over) await clawsFind(u, l[i].at);
+    for (var i = 0; i < l.length; i++) {
+      if (!l[i].savage || !alive(u) || !G || G.over) continue;
+      if (!l[i].hit) await clawsFind(u, l[i].at);
+      else if (l[i].strike && u.has["Bigger Than the Door"] && u.form === "Cursed Flesh") await clawsToo(u, l[i].at);
+    }
   }
+  async function clawsToo(u, at) {
+    var o = clawFoes(u, at), f = o[0], tok = G.token;
+    if (!f) return;
+    if (o.length > 1 && u.ctrl === "me" && asks()) f = await askModal(u, "Savage", nm(u) + "'s Strike hit, and the claws catch one more. Which foe?", o.map(function (x) { return { label: x.name, text: u.T + " damage", v: x }; })) || f;
+    if (G.token !== tok) return;
+    log("pc", nm(u) + " is <b>savage</b>: the claws catch " + nm(f) + " too (Bigger Than the Door).");
+    damage(f, u.T, u);
+    await settleScars();
+  }
+  // the foes at Close an attack wasn't aimed at, the one nearest to falling first
+  function clawFoes(u, at) { return foesAtClose(u).filter(function (f) { return alive(f) && at.indexOf(f.id) < 0; }).sort(function (a, b) { return (a.kind === "mob") - (b.kind === "mob") || gLeft(a) - gLeft(b); }); }
   async function clawsFind(u, at) {
     var tok = G.token, me = u.ctrl === "me" && asks(), who = null;
     if (u.has["It Knows My Name"] && u.moon !== "beast" && u.form === "Cursed Flesh")
-      who = foesAtClose(u).filter(function (f) { return at.indexOf(f.id) < 0; }).sort(function (a, b) { return (a.kind === "mob") - (b.kind === "mob") || gLeft(a) - gLeft(b); })[0];
+      who = clawFoes(u, at)[0];
     if (!who) {
       var near = allies(u).filter(function (a) { return alive(a) && !a.crew && !a.summon && !a.vanishTill && band(a, u) === 0; }).sort(function (a, b) { return gLeft(b) - gLeft(a); });
       var hold = gtag(u, "biteTongue") && u.F > 0, o = (near.length ? near : [u]).map(function (a) { return { label: a === u ? "Yourself" : a.name, text: u.T + " damage. " + a.HP + "/" + a.maxHP + " HP" + (a.vig ? " +" + a.vig + " vigor" : ""), v: a }; });
@@ -7919,19 +7945,33 @@
     fx("float", { on: u.id, text: "The beast!", cls: "crit" });
     log("pc", nm(u) + (again ? " changes again, on their own terms: a full <b>Hide of " + u.hide + "</b> (On My Terms)." : " changes: bones crack, and the beast stands up with a <b>Hide of " + u.hide + "</b>, spent before its own HP (Cursed Flesh)."));
     if (!again) moment(u.name + " turned into the beast.");
-    if (gtag(u, "theLook")) foesAtClose(u).forEach(function (f) { if (f.F > 0) { f.F -= 1; log("pc", nm(f) + " loses 1 Flame (The Look on Their Faces)."); } });
+    if (gtag(u, "theLook")) await theLook(u);
+  }
+  // The Look on Their Faces: the computer only clears a crowd
+  async function theLook(u) {
+    var l = foesAtClose(u).filter(function (f) { return alive(f) && !S(f, "Immobile"); }), tok = G.token;
+    if (!l.length) return;
+    var go = u.ctrl === "me" && asks() ? await askModal(u, "The Look on Their Faces", "Make every foe at Close back away one band? " + l.map(nm).join(", ") + ".", [{ label: "Back away", text: "They each move one band from you", v: 1 }, { label: "Let them stay", text: "They stay in reach of your claws", v: 0 }]) : l.length > 2;
+    if (G.token !== tok || !go) return;
+    log("pc", "They see what " + nm(u) + " is, and back away (The Look on Their Faces).");
+    l.forEach(function (f) { moveAway(f, u, 1, true); });
   }
   function hideBreaks(u) {
     var wild = savage(u);
     log("dmg", nm(u) + "'s Hide breaks." + (wild ? " They're <b>savage</b> until it mends: an attack that misses catches a friend." : ""));
     fx("float", { on: u.id, text: wild ? "Savage" : "Hide broken", cls: "status" });
+    if (gtag(u, "rehowl") && !u.gonce.rehowl) {
+      u.gonce.rehowl = 1;
+      log("pc", "The Howl tears out of " + nm(u) + " (Hackles Up).");
+      enemies(u).filter(function (f) { return alive(f) && band(f, u) <= 1; }).forEach(function (f) { f.nextCurse = (f.nextCurse || 0) + 1; log("pc", nm(f) + " takes a curse on its next attack."); });
+    }
     if (gtag(u, "wakeUp") && !u.gonce.wakeUp) { u.gonce.wakeUp = 1; u.nextEdge += 2; log("pc", nm(u) + "'s next Strike gets +2 damage (Wake Up Swinging)."); }
   }
   // the capstone: which of you won?
   async function lastMoon(u, me, tok) {
     var had = (UI.setup.moon || {})[u.key] || "win", o = [
-      { label: "You win", text: "No trigger, never savage, and the beast's Strikes deal 1 more damage", v: "win" },
-      { label: "The beast wins", text: "Start as the beast with twice the Hide, and always savage", v: "beast" }];
+      { label: "You win", text: "No trigger, never savage, and the beast's Strikes deal 2 more damage", v: "win" },
+      { label: "The beast wins", text: "Start as the beast with half again the Hide, and always savage", v: "beast" }];
     if (had === "beast") o.reverse();
     u.moon = me ? await askModal(u, "The Last Moon", "Which of them won, " + nm(u) + " or the beast?", o) : had;
     if (G.token !== tok) return;
@@ -7948,7 +7988,7 @@
       setCell(c, f.pos !== undefined ? f.pos : u.pos);
       G.units.push(c);
       u.summons = (u.summons || []).concat([c.id]);
-      log("pc", nm(f) + " gets up again, wrong, and on " + esc(u.name) + "'s side until the end of the fight (" + esc(name) + "): one hit drops it, and the Flame from its Presses goes to " + esc(u.name) + ".");
+      log("pc", nm(f) + " gets up again, wrong, and on " + esc(u.name) + "'s side until the end of the fight (" + esc(name) + "): one hit drops it.");
     });
   }
 
@@ -9258,7 +9298,8 @@
       case "emptyBelly": return u.has["Fire in the Belly"] ? T : 2;
       case "blade": return hungerDmg(u); // Murderous Blade's Hunger
       case "2blade": return 2 * (u.thirst || 0);
-      case "beastEdge": return u.moon === "win" ? 2 : 1; // Howl of the Cursed's extra damage
+      case "badBlood": return u.T >= 4 ? 2 : 1; // Howl of the Cursed
+      case "beastEdge": return u.moon === "win" ? 3 : 1; // Howl of the Cursed's extra damage
       case "speed": return riding(u) ? u.speed || 0 : 0;
     }
     var m = /^(2?)T([+|])(\d)$/.exec(v); // T+1, 2T+2, and T|3: your Tier, or 3 if that's more
@@ -9706,8 +9747,9 @@
         case "bite":
           if (!other) break;
           other.bitten = u.id;
+          mendHide(u, n, why);
           if (!alive(other)) break;
-          other.F = Math.max(0, other.F - n); log("pc", nm(other) + " is <b>Bitten</b> until the end of the fight, and loses " + n + " Flame" + why + ".");
+          log("pc", nm(other) + " is <b>Bitten</b> until the end of the fight" + why + ".");
           if (gtag(u, "fever")) setStatus(other, "Poisoned", 99, u);
           break;
         case "calm": if (G.turn && G.turn.u === u) G.turn.calm = true; break;
@@ -11598,7 +11640,8 @@
       var strikes = c.lordly && u.T >= guardOf(t, c) || c.summon === "paper" && gtag(u, "paperStrike") && u.F >= guardOf(t, c) + 2;
       if (band(c, t) === 0 && alive(c) && alive(t)) {
         if (strikes) { var sw = c.lordly ? u.T : Math.max(1, guardOf(t, c)); if (!c.lordly) { u.F -= sw; gainHalo(u); } await strike(c, t, sw, { noPay: true, label: c.summon === "shade" ? "Grave Strike" : "Paper Strike" }); }
-        else await press(c, t, { label: c.summon === "shade" ? "Grave Press" : c.summon === "beast" ? "Turned Press" : "Paper Press" });
+        else if (c.summon === "beast") { log("pc", nm(c) + " claws " + nm(t) + " (The Pack)."); damage(t, Math.ceil(u.T / 2), u); await settleScars(); }
+        else await press(c, t, { label: c.summon === "shade" ? "Grave Press" : "Paper Press" });
       }
       endTurn(c);
       G.turn = prev;
@@ -17502,7 +17545,7 @@
     state: function () { return G; }, d3: D3, resume: resumeFight, saved: savedFight, ui: UI, campaigns: CAMP, newGame: newGame, heroes: HEROES, foes: FOES, encounters: ENCOUNTERS, maps: MAPS, fights: FIGHTS, monsters: MONS, looks: LOOKS, tut: TUT, net: NET, bag: BAG, base: BASE,
     setup: function (o) { Object.assign(UI.setup, { wounds: {}, halo: {}, soul: {} }, o); UI.screen = "play"; if (G) G.token = {}; newGame(); },
     // for the movement tests
-    _t: {
+    _t: { summonTurns: summonTurns,
       pairAt: pairAt, climbAway: climbAway, // The Shadow Arts
       bonusNow: bonusNow, clubWith: clubWith, foeRushIn: foeRushIn, // Demon Flips the Cart
       gmatch: gmatch, shameOn: shameOn, foeMayClash: foeMayClash, abNamed: abNamed, bleedNow: bleedNow, clashForBid: clashForBid, secondOne: secondOne, useInt: useInt, seesNear: seesNear, duelDue: duelDue, duelStart: duelStart, challenged: challenged, render: render, gPush: gPush, gEstDmg: gEstDmg, clearStatus: clearStatus, canAnswer: canAnswer, wagerRange: wagerRange, setFire: setFire, fuelWhy: fuelWhy, clanTurn: clanTurn, headsAct: headsAct, headMove: headMove, seesComing: seesComing, rescueCost: rescueCost, justHead: justHead, gcond: gcond, airPalms: airPalms, wagerChoices: wagerChoices, gIntCost: gIntCost, judge: judge, drawBow: drawBow, holdOn: holdOn, syncHatred: syncHatred, gIntSpend: gIntSpend, gctx: gctx, aiForm: aiForm, aiArcher: aiArcher, restUp: restUp, wounds: function () { return UI.setup.wounds || {}; }, clarityOf: clarityOf, canMove: canMove, openEye: openEye, given: given, conviction: conviction, contemptOf: contemptOf, aiPride: aiPride, preySeen: preySeen, takeable: takeable, breathIn: breathIn, aiTake: aiTake, takeTurn: takeTurn, burnFuel: burnFuel, aiFurnace: aiFurnace, depthOf: depthOf, burdenOf: burdenOf, armWhy: armWhy, aimLost: aimLost, hitChance: hitChance, isSorcery: isSorcery, lendSkin: lendSkin, foeAreaHit: foeAreaHit, aiGem: aiGem, soulEnd: soulEnd, gpushImmune: gpushImmune, isStill: isStill, turnWith: turnWith, turnStake: turnStake, circleWaits: circleWaits, changeForm: changeForm, heroNow: heroNow, elementsOf: elementsOf, breakSeal: breakSeal, gunEmpty: gunEmpty, loadGun: loadGun, giveVertigo: giveVertigo, spinSettle: spinSettle, withdrawCost: withdrawCost, mountHurt: mountHurt, mountKind: mountKind, gflag: gflag, slowU: slowU, restUp: restUp, gmTool: gmTool, aiFlame: aiFlame, boons: boons, foePlan: foePlan, zoneRisk: zoneRisk, foeZones: foeZones, attackWorth: attackWorth, foeHit: foeHit, moveAway: moveAway, awayCell: awayCell, pushChoices: pushChoices, pushPick: pushPick, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, previewArea: previewArea, undo: undo, canUndo: canUndo, rng: RNG,

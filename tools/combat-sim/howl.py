@@ -1,6 +1,17 @@
-"""Howl of the Cursed, before and after the tidy-up of 29 December 2026.
+"""Howl of the Cursed, before and after the tidy-up of 29 December 2026 (playtest.md, "Howl of the Cursed, tidied up").
 
-Run: python3 howl.py [N] [tiers] [party|alone|both] [names,to,match]
+Each branch is played to its keystone, and at Tier V it adds a few nodes from the rest of the tree.
+In a party: one fighter with three of the other styles, as in `builds.py styles`. Alone: one fighter
+on the Lone Hero rules. Anyone can Declare, so don't compare with the older tables.
+
+Run: python3 howl.py [N] [tiers] [party|alone|both] [names] [branch]
+     names, split by "/": before, after, "after, miss costs nothing", "after, always savage",
+     "before, you win", "before, beast wins", "after, new win", "after, new beast" (the capstone), or one
+     changed number, such as "x raw3" (the list is below).
+     N = 5000 with nothing else takes about 5 minutes on 4 cores; N = 1500 with one Tier about 20 seconds.
+Not played: positions (a foe or a friend is at Close about as often as not), pushes and throws, Prone,
+Pounce, Shrug Off the Spears, Eat Like a Beast, Breathe First, Second Skin, Half-Changed, On My Terms,
+The Beast Learns, Fever and Turn on Them.
 """
 import random
 import statistics as st
