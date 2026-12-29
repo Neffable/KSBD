@@ -86,22 +86,33 @@ window.KSBDGame = (function () {
       link(root.dataset.creator + "#tutorial", "hero", "Make a character", "One choice at a time, with a coach") +
       item('data-coach="start"', "fight", "Fight a battle", "One hero, one foe, three rounds");
   }
-  // The first time the title shows, the Wheel tips over from its side (S.tipped: when), and the music is asked
-  // for. A browser that keeps a page silent until it's pressed plays it from the first press or key (play.js wakes the sound).
+  // The app opens on the Wheel seen from its side, with no menu and no message, until a click, tap or key tips
+  // it over and brings the menu (S.gate; S.tipped: when). That press is also what lets a browser play the music
+  // (play.js wakes the sound). It's skipped on the way back from the app's other pages, and once something's been pressed.
   function arrive() {
-    S.tipped = performance.now();
-    var ac = A.audio();
+    var ac = A.audio(), nav = (performance.getEntriesByType("navigation")[0] || {}).type, ua = navigator.userActivation;
     if (ac && ac.state !== "running") try { ac.resume().catch(function () { /* not yet */ }); } catch (e) { /* no audio */ }
+    S.gate = !(ua && ua.hasBeenActive || nav === "back_forward" || nav !== "reload" && document.referrer.indexOf(new URL(".", location.href).href) === 0);
+    if (!S.gate) return;
+    // our own tests that aren't about the opening run in a browser that allows sound, and go straight in
+    if (navigator.webdriver && ac) { if (ac.state === "running") { S.gate = false; return; } ac.addEventListener("statechange", function () { if (ac.state === "running") open(); }); }
+    window.addEventListener("keydown", function (ev) {
+      // these don't count as a key press to the browser
+      if (!S.gate || UI.screen !== "title" || /^(Escape|Shift|Control|Alt|AltGraph|Meta|CapsLock|Fn)$/.test(ev.key) || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      ev.preventDefault(); open();
+      var b = root.querySelector(".kg-items .kg-item"); if (b) b.focus();
+    });
   }
+  function open() { if (!S.gate) return; S.gate = false; S.tipped = performance.now(); if (UI.screen === "title") A.render(); }
   function title() {
-    if (S.tipped === undefined) arrive();
+    if (S.gate === undefined) arrive();
     UI.arenaPick = false; A.CAMP.leave(); // the title screen is where one-off fights start
     var sv = A.saved(), enc = null;
     try { enc = sv && (sv.built || A.encOf(sv.enc)); } catch (e) { /* a fight that no longer exists */ }
     var ios = /iPhone|iPad|iPod/.test(navigator.userAgent), first = !enc && !learned();
     S.menu = false;
     var back = root.querySelector(".kg-title");
-    root.innerHTML = '<div class="kp kpa kg-title' + (back ? "" : " kg-new") + '"><canvas class="kg-wheel" aria-hidden="true"></canvas><canvas class="kg-embers" aria-hidden="true"></canvas>' +
+    root.innerHTML = '<div class="kp kpa kg-title' + (back ? "" : " kg-new") + (S.gate ? " kg-gate" : "") + '"><canvas class="kg-wheel" aria-hidden="true"></canvas><canvas class="kg-embers" aria-hidden="true"></canvas>' +
       '<div class="kg-tbody"><h1><span>Kill</span> <span>Six Billion</span> <span>Demons</span></h1><p class="kg-sub">Fights for the fan-made tabletop game</p>' +
       '<nav class="kg-items" aria-label="' + (S.learn ? "Tutorials" : "Main menu") + '">' + (S.learn ? lessons() :
         (enc ? item('data-cmd="resume"', "resume", "Continue", A.esc(enc.name) + ", round " + sv.round, true) : "") +
@@ -119,8 +130,8 @@ window.KSBDGame = (function () {
         (CAN_FULL && !standalone() ? '<button type="button" class="kg-round" data-game="full" aria-label="Full screen" title="Full screen">' + ui("full") + "</button>" : "") +
         '<a class="kg-round" href="' + A.esc(A.APP_HOME) + '" aria-label="Rules and lore site" title="Rules and lore site">' + ui("site") + "</a>" + (S.music && A.musicRow() ? '<div class="kg-music">' + A.musicRow() + "</div>" : "") + "</div></nav>" +
       (ios && !standalone() ? '<p class="kg-tip">To play full screen: Share, then Add to Home Screen.</p>' : "") +
-      '<p class="kg-credit">Kill Six Billion Demons is by Abbadon. Icons: game-icons.net (Lorc, Delapouite and others), CC BY 3.0. Music: \'Sanctuary\', \'Juggernaut\', \'Goliath\' and \'Beyond These Walls\' by Scott Buckley, released under CC BY 4.0, www.scottbuckley.com.au (cut to loop).</p></div></div>';
-    if (window.KSBDWheel) KSBDWheel.start(root.querySelector(".kg-wheel"), { view: "face", tipped: S.tipped, still: A.reducedMotion() || document.documentElement.classList.contains("kp-plain") });
+      '<p class="kg-credit">Kill Six Billion Demons is by Abbadon. Icons: game-icons.net (Lorc, Delapouite and others), CC BY 3.0. Music: \'Sanctuary\', \'Juggernaut\', \'Goliath\' and \'Beyond These Walls\' by Scott Buckley, released under CC BY 4.0, www.scottbuckley.com.au (cut to loop).</p></div>' + (S.gate ? '<button type="button" class="kg-begin" data-game="begin" aria-label="Open the menu"></button>' : "") + "</div>";
+    if (window.KSBDWheel) KSBDWheel.start(root.querySelector(".kg-wheel"), { view: "face", side: S.gate, tipped: S.tipped, still: A.reducedMotion() || document.documentElement.classList.contains("kp-plain") });
     embers(root.querySelector(".kg-embers"));
   }
   // sparks rising behind the menu, for as long as its canvas is on the page
@@ -320,6 +331,7 @@ window.KSBDGame = (function () {
     ev.stopPropagation();
     var k = b.dataset.game;
     if (k === "learn") { S.learn = !S.learn; A.render(); root.querySelector(S.learn ? '.kg-items a' : '[data-game="learn"]').focus(); }
+    else if (k === "begin") open();
     else if (k === "new") { UI.screen = "setup"; S.tab = "party"; A.render(); }
     else if (k === "title") { UI.screen = "title"; A.render(); }
     else if (k === "camps") A.CAMP.open();
