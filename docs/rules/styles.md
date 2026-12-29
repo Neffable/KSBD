@@ -190,7 +190,7 @@ A sword is a tool for splitting men. No hesitation, no subtlety: the hand become
 
 **Armour:** Any. Many Belligerent Knights wear power armour.
 
-**Form (root):** **Law of Shape**: +2 damage (+3 from Tier III); +1 Defense; +1 HP per Tier. When your Strike hits, you may push the target one band. Hesitation is defeat: if you end your turn with a foe at Close and you neither made a Strike nor moved away, lose 1 Flame.
+**Form (root):** **Law of Shape**: +2 damage (+3 from Tier III); +1 Defense; +1 HP per Tier. When your Strike hits, you may push the target one band. Hesitation is defeat: if you end your turn with a foe at Close and you didn't make a Strike, lose 1 Flame.
 
 **The poison of the hilt.** Sword Law is strong from the first lesson and stays strong, and it never lets go of you. Once you own *The Hand Becomes the Sword*, whatever Form you're in:
 

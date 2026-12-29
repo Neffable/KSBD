@@ -5581,7 +5581,7 @@
         if (fooled) { onceUse(u, face); fooled.noAtkOn = { id: u.id, no: G.turnNo || 0 }; log("pc", nm(u) + " steps out wearing a face " + nm(fooled) + " trusts: its next attack must be on someone else (Borrowed Face)."); }
       }
       if (mine && !u.movedTurn) u.stillN = Math.min(9, (u.stillN || 0) + 1);
-      if (mine && gtag(u, "hesitation") && !G.turn.struck && !u.movedTurn && foesAtClose(u).length && u.F > 0) { u.F -= 1; log("pc", nm(u) + " hesitated with a foe at Close: loses 1 Flame (Law of Shape)."); }
+      if (mine && gtag(u, "hesitation") && !G.turn.struck && foesAtClose(u).length && u.F > 0) { u.F -= 1; log("pc", nm(u) + " hesitated with a foe at Close: loses 1 Flame (Law of Shape)."); }
       if (mine && u.loan) { if (!G.turn.struck) { u.F = Math.max(0, u.F - u.loan); log("pc", nm(u) + " spilled no blood on the first turn: loses " + u.loan + " Flame (Blood Before Breakfast)."); } u.loan = 0; }
     }
     if (G.turn && G.turn.u === u && !G.turn.bonus) closeOpenings(u, true);

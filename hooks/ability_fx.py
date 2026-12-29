@@ -1064,7 +1064,7 @@ LINKS = [
     (r"\+1 Defense; \+1 HP per Tier", P("def", n=1)),
     (r"\+2 damage \(\+3 from Tier III\); \+1 Defense; \+1 HP per Tier",
      [P("edge", n=2, on="strike"), P("edge", n=1, on="strike", **iff("tier:3")), P("def", n=1)]),
-    (r"Hesitation is defeat: if you end your turn with a foe at Close and you neither made a Strike nor moved away, lose 1 Flame", tag("hesitation")),
+    (r"Hesitation is defeat: if you end your turn with a foe at Close and you didn't make a Strike, lose 1 Flame", tag("hesitation")),
     (r"When a Strike pushes a foe, you may follow it one band for free", tag("follow")),
     (r"Splitting Blow counts your wager twice instead of one and a half times", rider("Splitting Blow", set={"wagerMult": 2})),
     (r"Wide Arc deals full damage to mobs", rider("Wide Arc", mobFull=1)),
