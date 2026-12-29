@@ -3060,6 +3060,36 @@ Compare each Tier with the last row, because some Tiers are easier for everyone.
 
 The rules before are `TUNE=crew_thr=least3,rally_cost=0,fist_dmg=half,fist_mastery=half,fist_burst=3,command=boon`.
 
+## Breath helps itself more than its allies
+
+All four Breath Disciplines did better in parties than alone, by 2 to 4 points. Taking the parts that help allies out one at a time showed where most of that came from: nearly every one was worth about a point in a party, and none of them did anything alone. So one such part in each Discipline is now a talent or gone, and each Discipline got a little damage of its own (December 2026).
+
+`level.py`, 10,240 fights for each number, give or take 0.8, no trees:
+
+| Discipline | Party | Tiers I to V | Alone | Tiers I to V |
+| --- | --- | --- | --- | --- |
+| Halo-Bearer, before | 79.6 | 81, 81, 80, 76, 81 | 76.3 | 70, 74, 76, 76, 86 |
+| **Halo-Bearer, now** | **78.1** | 79, 80, 79, 75, 78 | **77.8** | 72, 75, 77, 77, 87 |
+| Atru Mystic, before | 79.5 | 79, 80, 80, 79, 80 | 75.4 | 73, 75, 76, 69, 85 |
+| **Atru Mystic, now** | **78.6** | 78, 79, 79, 76, 80 | **77.5** | 75, 77, 78, 71, 87 |
+| Iron Monk, before | 78.1 | 79, 79, 80, 75, 77 | 75.4 | 72, 75, 76, 72, 82 |
+| **Iron Monk, now** | **77.3** | 79, 78, 79, 75, 75 | **77.0** | 73, 76, 78, 74, 84 |
+| The Master, before | 78.2 | 77, 78, 79, 77, 80 | 75.7 | 72, 76, 75, 73, 82 |
+| **The Master, now** | **77.7** | 76, 78, 80, 76, 79 | **76.5** | 72, 77, 76, 75, 82 |
+
+| Discipline | Less for allies | More for you |
+| --- | --- | --- |
+| Halo-Bearer | *Corona* gives no ally vigor, and *Vigor Wash* reaches allies only with Talent A | *Corona* adds 1 damage to your Strikes |
+| Atru Mystic | *Martyrdom* takes a hit for an ally only with Talent B, and *Blessing*'s Talent A shares the vigor but not the boon | *Blessing* adds 1 damage to your next Strike |
+| Iron Monk | *Anything Is a Weapon* cancels only Strikes against you | An attacker at Close takes your Tier in damage |
+| The Master | *Lesson by Pain*'s Talent A gave your student 1 Flame | It adds 2 damage to your next Strike this turn |
+
+- **Edge still leads on damage.** The four Breath Disciplines deal 6.7 to 9.6 damage a round alone, up by 0.1 to 0.2. The four Edge Disciplines deal 9.9 to 12.7. (1,280 fights each.)
+- **What still helps allies.** *Shelter in Light*, *Contradiction*, the Master's student and one talent on some abilities. The student's +1 to hit is worth less than half a point, so it stayed.
+- **Tried and dropped, all too strong alone:** 1 damage on every Strike *Paradox Prayer* blesses (80 alone), 1 damage on every Strike against a foe the Master has attacked (79), and twice the Monk's Tier from *Anything Is a Weapon* (79). A *Blessing* worth 2 damage won 79 both ways.
+
+The rules before are `TUNE=corona_ally=True,corona_dmg=0,wash_ally=base,martyr_ally=base,bless_dmg=0,bless_share=all,stool_ally=True,stool_dmg=0,lesson_a=student`.
+
 ## Still to test
 
 - Iron's Armor of 1 instead of 2: the win rates, and the gaps between Paths and between Iron's four Disciplines.
