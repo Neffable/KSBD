@@ -140,7 +140,7 @@ Canon fetched here confirms three schools:
 
 - **The Art of Cutting** (Meti ten Ryo → Maya): division, culminating in the bladeless Maybe Sword.
 - **Sword Law:** the creed of the Knights Belligerent, Jagganoth's worshippers. Strength is God.
-- **Ki Rata** (Solomon David): maximum force focused onto a single point. It includes breathing that halts aging and produces time-stop effects.
+- **Ki Rata** (Solomon David): maximum force focused onto a single point. It includes breathing that halts aging and produces time-stop effects. (Ethan, 2026-12-29: time doesn't really stop; it's power and speed that make it feel that way.)
 
 Patram Sword Hand, Demon Flips the Cart and the 80,000 blows could not be sourced in this pass.
 

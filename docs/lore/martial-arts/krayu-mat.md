@@ -37,6 +37,10 @@ The comic shows the art in White Chain's fight at the Ring of Power against a bl
   <figcaption>A wing stops the blow [B4]. Art by Abbadon (Tom Bloom), from <em>Kill Six Billion Demons</em>.</figcaption>
 </figure>
 
+## With Ki Rata
+
+In Book 6 the wings appear beside a human art: a fighter who fits White Chain in her new body joins them with Ki Rata, and can hold it for only a few seconds [B6]. See [Ki Rata and Krayu Mat together](ki-rata.md#ki-rata-and-krayu-mat-together).
+
 ## Aguray Mat, "the Holy Plum Blossom"
 
 Angels translate it as "the grieving soul", and few will talk about it. Those who do carry "a stiff sadness". It is exceptionally rare. It wraps an area the size of a God-Ship in a shield of holy fire shaped like a blossoming flower.
