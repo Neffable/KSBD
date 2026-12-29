@@ -1305,7 +1305,7 @@ html.kp-arlock, html.kp-arlock body { overflow: hidden; }
 
 /* ---- Low graphics (LOW in play.js): nothing glows, pulses or drifts by itself, and what
    those marks say is still there, standing still */
-html.kp-plain #ksbd-play :is(.kp-amb, .kp-ready, .kp-av, .kp-pp-ready, .kp-tut-hi, .kx-wheel-turn), html.kp-plain #ksbd-play .kp-dmap .kp-col::before, html.kp-plain #ksbd-play .kp-dmap .kp-col::after, html.kp-plain .kp-fx-aim { animation: none !important; }
+html.kp-plain #ksbd-play :is(.kp-amb, .kp-ready, .kp-av, .kp-pp-ready, .kp-tut-hi), html.kp-plain #ksbd-play .kp-dmap .kp-col::before, html.kp-plain #ksbd-play .kp-dmap .kp-col::after, html.kp-plain .kp-fx-aim { animation: none !important; }
 html.kp-plain #ksbd-play .kg-menu { -webkit-backdrop-filter: none; backdrop-filter: none; }
 
 /* the hero panel: a portrait ringed with health, Flame and Halo as gauges, then what's left of the turn */

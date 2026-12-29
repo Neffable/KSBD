@@ -104,7 +104,8 @@ window.KSBDGame = (function () {
       var b = root.querySelector(".kg-items .kg-item"); if (b) b.focus();
     });
   }
-  function open() { if (!S.gate) return; S.gate = ""; if (UI.screen === "title") A.render(); }
+  function open() { if (!S.gate) return; S.gate = ""; S.tipped = performance.now(); // the Wheel tips over from its side
+    if (UI.screen === "title") A.render(); }
   function title() {
     if (S.gate === undefined) arm();
     UI.arenaPick = false; A.CAMP.leave(); // the title screen is where one-off fights start
@@ -113,7 +114,7 @@ window.KSBDGame = (function () {
     var ios = /iPhone|iPad|iPod/.test(navigator.userAgent), first = !enc && !learned();
     S.menu = false;
     var back = root.querySelector(".kg-title");
-    root.innerHTML = '<div class="kp kpa kg-title' + (back ? "" : " kg-new") + (S.gate ? " kg-gate" : "") + '"><div class="kg-wheel"></div><canvas class="kg-embers" aria-hidden="true"></canvas>' +
+    root.innerHTML = '<div class="kp kpa kg-title' + (back ? "" : " kg-new") + (S.gate ? " kg-gate" : "") + '"><canvas class="kg-wheel" aria-hidden="true"></canvas><canvas class="kg-embers" aria-hidden="true"></canvas>' +
       '<div class="kg-tbody"><h1><span>Kill</span> <span>Six Billion</span> <span>Demons</span></h1><p class="kg-sub">Fights for the fan-made tabletop game</p>' +
       '<nav class="kg-items" aria-label="' + (S.learn ? "Tutorials" : "Main menu") + '">' + (S.learn ? lessons() :
         (enc ? item('data-cmd="resume"', "resume", "Continue", A.esc(enc.name) + ", round " + sv.round, true) : "") +
@@ -133,8 +134,7 @@ window.KSBDGame = (function () {
       (ios && !standalone() ? '<p class="kg-tip">To play full screen: Share, then Add to Home Screen.</p>' : "") +
       '<p class="kg-credit">Kill Six Billion Demons is by Abbadon. Icons: game-icons.net (Lorc, Delapouite and others), CC BY 3.0. Music: \'Sanctuary\', \'Juggernaut\', \'Goliath\' and \'Beyond These Walls\' by Scott Buckley, released under CC BY 4.0, www.scottbuckley.com.au (cut to loop).</p></div>' +
       (S.gate === "ask" ? '<button type="button" class="kg-begin" data-game="begin"><span>Press anywhere to begin</span></button>' : "") + "</div>";
-    var wheel = document.getElementById("kg-wheel");
-    if (wheel) root.querySelector(".kg-wheel").appendChild(wheel.content.cloneNode(true));
+    if (window.KSBDWheel) KSBDWheel.start(root.querySelector(".kg-wheel"), { view: "face", side: !!S.gate, tipped: S.tipped, still: A.reducedMotion() || document.documentElement.classList.contains("kp-plain") });
     embers(root.querySelector(".kg-embers"));
   }
   // sparks rising behind the menu, for as long as its canvas is on the page
