@@ -974,7 +974,6 @@ Twenty Five Purities Path was rebuilt in December 2026. At the start of each tur
 
 `python3 tools/combat-sim/builds.py eyes` prints the table.
 
-
 ## Pride
 
 In December 2026 [Leisure Kicks](styles.md#leisure-kicks) was rebuilt around contempt. It used to kick and then punch every turn. Now everything is a kick, and the hands come out only to finish somebody.
@@ -3354,6 +3353,41 @@ One Pankrash fighter with three fighters of other styles: how many more fights i
 - **Not played by the script:** the immunities, pushes, Prone, *Head First*, how far *Forehead Beam* reaches, *Brow Takes the Answer*, nodes shared with other trees and the capstone.
 
 `python3 tools/combat-sim/head_of_john.py` runs the first table, and `alone` after it runs the second. Anyone can Declare in it, so don't compare it with the older style tables.
+
+## Sword Souls, tidied up
+
+Ethan agreed one rule above all for [Sword Souls](styles.md#sword-souls): the weapons fight by themselves, and everything feeds their orbit damage. Eleven things changed. *Many Edges* no longer asks you to count weapons, the small gains of Flame are gone, three plain toughness nodes became one, and *Turn All Edges* costs 3 Flame.
+
+How many fights in 100 are won, before / after. Each row is a fighter who follows one branch to its keystone first. Differences of 1 or 2 are mostly luck.
+
+**In a party**, with three fighters of other styles (4,000 fights a cell, three kinds of fight averaged):
+
+| Tier | No style | Command | Edges Turn From Flesh | Blood Sated |
+| --- | --- | --- | --- | --- |
+| I | 51 | 56 / 58 | 53 / 54 | 58 / 57 |
+| II | 58 | 67 / 66 | 63 / 63 | 64 / 64 |
+| III | 52 | 64 / 68 | 63 / 66 | 64 / 64 |
+| IV | 52 | 68 / 77 | 80 / 76 | 71 / 73 |
+| V | 76 | 87 / 91 | 93 / 92 | 88 / 90 |
+
+**Alone**, against foes with half more HP than usual (2,500 fights a cell):
+
+| Tier | No style | Command | Edges Turn From Flesh | Blood Sated |
+| --- | --- | --- | --- | --- |
+| I | 47 | 72 / 70 | 68 / 68 | 72 / 69 |
+| II | 44 | 71 / 71 | 68 / 67 | 64 / 64 |
+| III | 32 | 61 / 63 | 72 / 72 | 64 / 63 |
+| IV | 28 | 69 / 76 | 92 / 86 | 66 / 67 |
+| V | 22 | 64 / 75 | 92 / 89 | 56 / 68 |
+
+- **The branches are closer together.** At Tier IV in a party they were 12 points apart, and now they're 4 apart.
+- **It's level with [Sword Law](#sword-law-reworked)** at Tiers IV and V, which wins 74 to 75 and 90 to 91 in the same test.
+- **Blood Sated is the crowd branch.** At Tier IV it adds 34 points against a crowd, and 13 against a Legend with two others.
+- **Turning a blow back for free was too much.** It was worth about 14 points at Tier IV, close to half of what its branch gave.
+- **Orbit damage of 3 at Tier IV was too much as well,** so *Thousand Edges* reaches one more foe instead.
+- **Not played by the script:** Immobile, Sealed, Disarmed, pushes, movement, hazards, reach, *Poem of Steel* and the capstone. It counts half the foes as at Close.
+
+`python3 tools/combat-sim/sword_souls.py` runs both tables. It lets anyone Declare, as the Sword Law test does.
 
 ## Still to test
 
