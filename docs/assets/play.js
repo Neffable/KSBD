@@ -1360,6 +1360,7 @@
   })();
   FOES.puppet = { name: "Puppeted body", T: 1, kind: "mob", role: "brute", Def: 7, guard: 2, hit: 1, edge: 1 + FOE_BONUS, armor: 0, thr: 3, bodies: 4, F: 0, mindless: true, moves: "", hidden: true };
   FOES.rog.swims = FOES.canallan.swims = true;
+  var RING = { per: { 2: 29, 3: 36, 4: 45, 5: 55, 6: 64 }, more: 0.9 }; // Solomon's HP in the arena: per hero, and as if there were `more` heroes
   // in a fight you build, these two lead whoever is there to be led
   FOES.king.leadAny = "mob"; FOES.vash.leadAny = "any";
   (function () {
@@ -1375,6 +1376,15 @@
       }
       f.key = hand || b.id; f.list = b.moves; f.hand = !!hand; f.at = b.at; f.where = b.where; f.kin = b.kin;
       f.pairOf = x.pair || (f.sisters ? ["Sweetie Pie", "Honey Bunch"] : null);
+    });
+    // Solomon David as he meets the winner of an arena run (play-arena.js): brought down to the scale, a Tier
+    // above them (the foe table in foes.md, as a Legend and a brute), and the bout is over once he's bloodied.
+    // key is the real one's, so the lists of foes leave these out.
+    var sol = FOES["solomon-david"];
+    if (sol) [2, 3, 4, 5, 6].forEach(function (T) {
+      var f = FOES["ring-solomon-" + T] = Object.assign({}, sol, { T: T, Def: 9, guard: 4 + T, hit: T, edge: 3 * T + 3, armor: 2, F: T + 1, HPper: RING.per[T], HPmore: RING.more, block: sol.name, firstBlood: true });
+      f.fx = Object.assign({}, sol.fx); delete f.fx.phase; delete f.phases;
+      f.list = [["", "One Drop of Blood", "the bout ends the moment he's bloodied.", "run", ""]].concat(sol.list.filter(function (m) { return !/^phase[23]$/.test(m[0]); }));
     });
   })();
 
@@ -1544,7 +1554,7 @@
       u.maxHP = u.HP = 1;
     } else if (f.kind === "Legend") {
       // a Legend's HP is per player character: three quarters of a standard foe's each, so +3.375 a Tier up
-      u.maxHP = u.HP = Math.round((f.HPper + 3.375 * d) * (pcs || n || 4));
+      u.maxHP = u.HP = Math.round((f.HPper + 3.375 * d) * ((pcs || n || 4) + (f.HPmore || 0)));
       u.phase = 1;
     } else {
       u.maxHP = u.HP = f.HP + Math.round(4.5 * d * (f.kind === "elite" ? 1.5 : 1));
@@ -2664,7 +2674,7 @@
     t.fx = { kind: "hit", at: Date.now() };
     fx("float", { on: t.id, text: "−" + n, cls: n >= 8 ? "big" : "dmg" });
     stat(src, "dealt", n); stat(t, "taken", n);
-    if (!G.firstBlood && src) { G.firstBlood = true; moment(src.name + " drew first blood on " + t.name + "."); }
+    if (!G.firstBlood && src) { G.firstBlood = true; if (!(t.def && t.def.firstBlood)) moment(src.name + " drew first blood on " + t.name + "."); }
     if (t.drawN) jolted(t, n);
     if (t.beast) beastVigor(t);
     var v = o.past ? 0 : Math.min(t.vig, n);
@@ -13323,6 +13333,7 @@
   }
   // a Legend changes when bloodied and again at a quarter HP: each phase clears its statuses
   function legendPhase(f) {
+    if (f.def.firstBlood && bloodied(f)) { firstBlood(f); return; }
     var next = f.HP <= Math.floor(f.maxHP / 4) ? 3 : bloodied(f) ? 2 : 1;
     while (f.phase < next && alive(f)) {
       f.phase += 1;
@@ -13345,6 +13356,12 @@
         fireWave(f, 2, Math.max(f.F, f.T), "breathes fire one last time", true);
       }
     }
+  }
+  // the last bout of an arena run is to first blood
+  function firstBlood(f) {
+    f.gone = true;
+    log("round", "<b>One drop of blood.</b> " + nm(f) + " looks at the red on his knuckles, and lowers his hands. The bout is over.");
+    moment("Somebody drew a drop of Solomon David's blood.");
   }
   // The moves written by hand for one foe each: whether it can use one now, and
   // the move itself. The computer and a player running the foes both go through these.
@@ -15591,7 +15608,7 @@
 
   function panelHtml() {
     if (G.over) {
-      return '<div class="kp-panel kp-end"><h3>' + (G.over === "win" ? "Victory" : "Defeat") + "</h3><p>" + (G.over === "win" ? "The field is yours after " + G.round + " round" + (G.round > 1 ? "s" : "") + "." : "Every hero is down.") +
+      return '<div class="kp-panel kp-end"><h3>' + (G.over === "win" ? "Victory" : "Defeat") + "</h3><p>" + (G.over === "win" ? (G.units.some(function (u) { return u.def && u.def.firstBlood; }) ? "One drop of Solomon David's blood" : "The field is yours") + " after " + G.round + " round" + (G.round > 1 ? "s" : "") + "." : "Every hero is down.") +
         "</p>" + summaryHtml() +
         (NET.guest ? '<p class="kp-hint">The host picks what happens next.</p></div>' :
         G.camp ? CAMP.overHtml(G.over) + "</div>" : '<button type="button" class="kp-btn kp-main" data-cmd="again">Fight again</button> <button type="button" class="kp-btn" data-cmd="setup">Change the party or the fight</button></div>');

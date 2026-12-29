@@ -1068,6 +1068,15 @@ html.kp-arlock, html.kp-arlock body { overflow: hidden; }
 #ksbd-play .kpar-track .kpar-boss { flex: 1.6; }
 #ksbd-play .kpar-track .kpar-won { color: var(--kp-text, inherit); background: rgba(111, 191, 106, 0.22); border-color: #6fbf6a; }
 #ksbd-play .kpar-track .kpar-now { color: inherit; border: 2px solid var(--kp-accent); }
+#ksbd-play .kpar-gates { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 0.5rem; margin: 0.4rem 0 0.6rem; }
+#ksbd-play .kpar-gate { display: flex; flex-direction: column; gap: 0.3rem; align-items: flex-start; margin: 0; padding: 0.7rem 0.8rem; text-align: left; font: inherit; line-height: 1.4; color: inherit; background: var(--kp-surface); border: 1px solid var(--kp-line-2); border-radius: var(--kp-radius); }
+#ksbd-play button.kpar-gate { cursor: pointer; }
+#ksbd-play button.kpar-gate:hover { border-color: var(--kp-gold); }
+#ksbd-play .kpar-gate.kpar-on { border-color: var(--kp-gold); box-shadow: inset 0 0 0 1px var(--kp-gold); }
+#ksbd-play .kpar-gate .kp-btn { margin-top: auto; }
+#ksbd-play .kpar-prize { color: var(--kp-gold); font-weight: 700; }
+#ksbd-play .kpar-hard { border-color: #c0563e; color: #e58a70; }
+#ksbd-play .kpar-wish { border-color: var(--kp-gold); }
 #ksbd-play .kpar-last { padding: 0.5rem 0.7rem; border-left: 3px solid var(--kp-gold); background: var(--kp-surface); }
 #ksbd-play .kpar-team { list-style: none; margin: 0.4rem 0; padding: 0; }
 #ksbd-play .kpar-team li { display: flex; align-items: center; justify-content: space-between; gap: 0.7rem; margin: 0 0 0.35rem; padding: 0.5rem 0.7rem; border: 1px solid var(--kp-line-2); border-radius: var(--kp-radius); background: var(--kp-surface); }

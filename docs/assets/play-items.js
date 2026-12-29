@@ -445,6 +445,39 @@ window.KSBDItems = function (api) {
     r.bag.splice(i, 1); both(function (P) { P(to).items.push(Object.assign({}, it)); });
     done(); return "";
   }
+  // ---- the arena's prizes (play-arena.js)
+  // relics a hero could take as a trophy: ones that do something in play mode, that they can use, and that don't fight them
+  function suits(k, r) {
+    var b = BASE[k], h = HEROES[k], g = r.gear || {}, own = handed(b), had = packOf(k).items;
+    if (b.relic === r.name || had.some(function (it) { return it.of === r.name; }) || resonance(b, r) === "no" || !gift1(r)) return false;
+    if (g.slot === "armour") return !tooHeavy(k, { k: "relic", of: r.name }) && armorAdd(g.weight) + 1 > armorAdd(own ? own.weight : "None") + (b.armRelic ? 1 : 0);
+    if (g.slot !== "weapon") return true;
+    // a weapon their own attacks still work with, no worse than the one in hand
+    if (!own || !!g.ranged !== own.ranged || !(g.kinds || []).some(function (x) { return (h.atags || []).indexOf(x) >= 0; })) return false;
+    var n = numbers(g), o = numbers(own);
+    return n.edge + 1 >= o.edge + (b.wpnRelic ? 1 : 0) && n.reach >= o.reach && n.Def >= o.Def;
+  }
+  // the Tier I power it wakes with: the first one that play mode runs
+  function gift1(r) { return r.powers.filter(function (p) { var x = afx(idOf(r, p.name)); return p.tier === 1 && !!x && /^(full|part)$/.test(x.s) && api.level(idOf(r, p.name)) !== "hand"; })[0] || null; }
+  // n different ones, each for somebody in ks; the ones that know them come up more often
+  function trophies(ks, n, great) {
+    return D.relics.filter(function (r) { return (!great || r.rating > 2) && ks.some(function (k) { return suits(k, r); }); })
+      .map(function (r) { return { r: r, w: Math.random() * (ks.some(function (k) { return suits(k, r) && resonance(BASE[k], r) === "yes"; }) ? 2 : 1) }; })
+      .sort(function (a, b) { return b.w - a.w; }).slice(0, n).map(function (x) { return x.r.name; });
+  }
+  function trophy(name) { var r = named(D.relics, name), g = r && gift1(r); return r && { name: r.name, item: r.item, material: r.material, gear: gearText(r.gear), wakes: g && g.name, text: g && g.text }; }
+  function takeTrophy(k, name) {
+    var r = named(D.relics, name), it = r && cleanItem({ k: "relic", of: name }), p = packOf(k), g, first; if (!it || !BASE[k] || !suits(k, r)) return "";
+    g = gift1(r); first = !BASE[k].relic && !p.on.some(function (id) { return byId(p, id).k === "relic"; });
+    both(function (P) {
+      var q = P(k), s = slotOf(it); q.items.push(Object.assign({}, it)); q.woke[it.id] = [g.name];
+      if (first) q.on = q.on.filter(function (x) { return s === "worn" || slotOf(byId(q, x)) !== s; }).concat(it.id);
+    });
+    done(); return first ? "on" : "bag";
+  }
+  function prize(k, of) { var it = make("use:" + of); if (!it || !BASE[k] || packOf(k).items.length >= MAXITEMS) return false; both(function (P) { P(k).items.push(Object.assign({}, it)); }); done(); return true; }
+  // XP that went into relics: it stays behind with them, so a copy's original gets it back
+  function sunk(k) { return -entries(k).reduce(function (n, e) { return n + (/^(Awakened|Put back to sleep: )/.test(e.w) ? e.n : 0); }, 0); }
   // the fight is over: what was used is gone
   function settle(units) {
     var P = packs();
@@ -702,6 +735,6 @@ window.KSBDItems = function (api) {
     Object.keys(far.xp).forEach(function (k) { if (k.indexOf(pre) === 0 && far.xp[k].length) credit(k.slice(pre.length), (BASE[k] || {}).name, far.xp[k]); });
   }
 
-  return { D: D, op: op, rested: rested, goldTurn: goldTurn, goldCount: goldCount, goldEnd: goldEnd, chips: chips, limit: limit, regear: regear, wore: wore, late: late, arm: arm, settle: settle, boom: boom, ai: ai, html: html, over: over, click: click, pill: pill, awardBtn: awardBtn, share: share, arrive: arrive, give: give, credit: credit, left: left, entries: entries, packOf: packOf, dress: dress, wearOf: wearOf,
+  return { D: D, op: op, rested: rested, goldTurn: goldTurn, goldCount: goldCount, goldEnd: goldEnd, chips: chips, limit: limit, regear: regear, wore: wore, late: late, arm: arm, settle: settle, boom: boom, ai: ai, html: html, over: over, click: click, pill: pill, awardBtn: awardBtn, share: share, arrive: arrive, give: give, trophies: trophies, trophy: trophy, takeTrophy: takeTrophy, suits: function (k, n) { var r = named(D.relics, n); return !!r && suits(k, r); }, prize: prize, sunk: sunk, credit: credit, left: left, entries: entries, packOf: packOf, dress: dress, wearOf: wearOf,
     cleanItem: cleanItem, cleanItems: cleanItems, make: make, nameOf: nameOf, fullName: fullName, itemMenu: itemMenu, spells: SPELLS, cleanPack: cleanPack, cleanEntries: cleanEntries };
 };

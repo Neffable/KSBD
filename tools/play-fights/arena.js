@@ -16,7 +16,10 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   const tap = (s, q) => q.locator(s).first().tap(), text = q => q.locator('#ksbd-play').innerText();
   const S = q => q.evaluate(() => { const s = KSBDPlay.ui.setup; return JSON.parse(JSON.stringify({ party: s.party, mode: s.mode, wounds: s.wounds || {}, hp: s.hp || {}, xp: s.xp || {}, halo: s.halo || {}, camp: s.camp || null })); });
   const arena = async q => (await S(q)).camp.arena, idle = q => q.waitForFunction(() => !KSBDPlay.campaigns.arena.busy(), null, { timeout: 40000 });
-  const fight = async q => { await tap('[data-cmd=start]', q); await q.waitForFunction(() => KSBDPlay.state() && !KSBDPlay.state().over && KSBDPlay.state().waiting); };
+  // no prize that would change the numbers below, and no trophy (gates.js has those)
+  const calm = q => q.evaluate(() => { const a = KSBDPlay.ui.setup.camp.arena; a.gates.forEach(g => { g.prize = 'smoke'; }); });
+  const plain = async q => { if (await q.locator('[data-arena=notrophy]').count()) await tap('[data-arena=notrophy]', q); if (await q.locator('[data-arena=count]').count()) await tap('[data-arena=count]', q); await calm(q); };
+  const fight = async q => { await plain(q); await tap('[data-cmd=start]', q); await q.waitForFunction(() => KSBDPlay.state() && !KSBDPlay.state().over && KSBDPlay.state().waiting); };
   // end the battle on screen: hp sets what the heroes have left of their bars, wounds what they took
   const end = (q, how, o = {}) => q.evaluate(({ how, o }) => {
     const g = KSBDPlay.state();
@@ -112,7 +115,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   });
   await q.reload(); await q.locator('.kpar-track').waitFor(); // this page opens where it was
   await q.locator('[data-arena=quit]').click(); await q.locator('[data-arena=quit]').click(); await q.locator('[data-arena=new]').click();
-  await q.evaluate(() => { KSBDPlay.ui.setup.party = {}; }); await q.locator('[data-party="c:zed"][data-v=me]').click(); await q.locator('[data-arena=start]').click(); await idle(q); await q.locator('.kpar-track').waitFor();
+  await q.evaluate(() => { KSBDPlay.ui.setup.party = {}; }); await q.locator('[data-party="c:zed"][data-v=me]').click(); await q.locator('[data-arena=start]').click(); await idle(q); await q.locator('.kpar-track').waitFor(); await calm(q);
   A.match(await text(q), /Zed "the" Own/); await q.locator('[data-cmd=start]').click(); await q.waitForFunction(() => KSBDPlay.state() && KSBDPlay.state().waiting); await shot('page-fight', q);
   await end(q, 'win'); await done(q); await q.locator('[data-cmd=setup]').first().click(); await idle(q); await q.locator('[data-arena=spend]').click(); await q.locator('iframe.kp-arshow').waitFor(); await shot('page-spend', q);
   await q.evaluate(() => window.KSBDArenaLink.close());
@@ -129,21 +132,21 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   const G = await c3.newPage(); await G.goto(url); await G.locator('.kp-netname').fill('Kay'); await tap('[data-net=join]', G); await G.waitForTimeout(800); await shot('guest', G);
   A.match(await text(G), /Round 1, battle 1/); A.equal(await G.locator('[data-net=sit][data-own], [data-arena]').count(), 0);
   const seat = await G.locator('[data-net=sit]').last().getAttribute('data-key'); await tap('[data-net=sit][data-key="' + seat + '"]', G); await H.waitForTimeout(400);
-  await tap('[data-game=tab][data-k=fight]', H); await tap('[data-cmd=start]', H); await G.waitForFunction(() => KSBDPlay.state() && KSBDPlay.state().units.some(u => /^c:ar-/.test(u.key))); await H.waitForFunction(() => KSBDPlay.state().waiting || KSBDPlay.state().round);
+  await tap('[data-game=tab][data-k=fight]', H); await plain(H); await tap('[data-cmd=start]', H); await G.waitForFunction(() => KSBDPlay.state() && KSBDPlay.state().units.some(u => /^c:ar-/.test(u.key))); await H.waitForFunction(() => KSBDPlay.state().waiting || KSBDPlay.state().round);
   const hums = q => q.evaluate(() => KSBDMusic.state().want); A.deepEqual([await hums(H), await hums(G)], ['juggernaut', 'juggernaut'], 'a friend hears the music in a battle'); await end(H, 'win'); await done(G); await next(H); await H.waitForTimeout(400); A.match(await text(G), /Round 1, battle 2/); A.equal(await hums(G), 'juggernaut', 'and between them'); await shot('guest-after', G);
   // the friend spends for the hero they play, and only that one; the host sees how they're getting on
   const K = seat, L = q => q.evaluate(k => KSBDPlay.bag.left(k), K), gframe = G.frameLocator('iframe.kp-arframe'), shown = q => q.locator('iframe.kp-arshow').waitFor(), gone = q => q.locator('iframe.kp-arshow').waitFor({ state: 'detached' });
   A.equal(await L(H), 3); A.equal(await G.locator('[data-arena=mine]').count(), 1); A.equal(await H.locator('[data-arena=spend][data-id="' + K + '"]').count(), 0);
-  A.match(await text(H), /Kay: not ready yet[\s\S]*Open the gate anyway/i); await shot('host-waiting', H);
+  A.match(await text(H), /Kay: not ready yet[\s\S]*Waiting for the votes/i); await plain(H); A.match(await text(H), /Open the gate anyway/i); await shot('host-waiting', H);
   await tap('[data-arena=mine]', G); await shown(G); await H.waitForTimeout(300); A.match(await text(H), /Kay: choosing upgrades/); await shot('guest-spend', G);
   await gframe.getByRole('button', { name: 'Spend it for me' }).tap(); await gframe.locator('.ka-top a').tap(); await gone(G); await H.waitForTimeout(500);
   A(await L(H) < 3, 'the host has what they bought'); A.equal(await L(G), await L(H)); const kept = await L(H);
   // the computer spends only for the host's own
   const other = Object.keys((await arena(H)).heroes).find(k => k !== K); await tap('[data-arena=auto]', H); await idle(H); A(await H.evaluate(k => KSBDPlay.bag.left(k), other) < 3); A.equal(await L(H), kept);
-  await tap('[data-arena=ready]', G); await H.waitForTimeout(400); A.match(await text(H), /Kay: ready/); A(!/anyway/i.test(await H.locator('[data-cmd=start]').first().innerText())); await shot('host-ready', H); await shot('guest-ready', G);
+  await plain(H); await tap('[data-arena=ready]', G); await H.waitForTimeout(400); A.match(await text(H), /Kay: ready/); A(!/anyway/i.test(await H.locator('[data-cmd=start]').first().innerText())); await shot('host-ready', H); await shot('guest-ready', G);
   await tap('[data-arena=unready]', G); await H.waitForTimeout(400); A.match(await text(H), /Kay: not ready yet/);
   // the gate opens while they're choosing: their builder closes, and the XP is still there. Ready doesn't carry over.
-  await tap('[data-arena=mine]', G); await shown(G); await tap('[data-cmd=start]', H); await gone(G); await G.waitForFunction(() => KSBDPlay.state() && !KSBDPlay.state().over);
+  await tap('[data-arena=mine]', G); await shown(G); await plain(H); await tap('[data-cmd=start]', H); await gone(G); await G.waitForFunction(() => KSBDPlay.state() && !KSBDPlay.state().over);
   await end(H, 'win'); await done(G); await next(H); await H.waitForTimeout(400); A.equal(await L(H), kept + 3); A.match(await text(G), /nothing was bought/); A.match(await text(H), /Kay: not ready yet/);
   // a hero that isn't theirs, or a made-up one, changes nothing
   const snap = JSON.stringify((await arena(H)).heroes); await G.evaluate(k => { KSBDPlay.net.arena({ op: 'put', key: k, n: 2, hero: { build: {}, snap: { tier: 5 } } }); KSBDPlay.net.arena({ op: 'get', key: k }); }, other);

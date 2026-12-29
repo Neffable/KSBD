@@ -2,7 +2,8 @@
 // usage: mkdocs build -d /tmp/site && node tools/play-fights/arena-runs.js /tmp/site <party size 1-4> [runs]
 //        size 1 is a solo run. MAXN=<battles> stops a run that goes on (default 40), JOBS=<n> runs at once
 //        (default 4), HERO=<key> fixes the solo hero, V=1 prints every battle.
-// XP is spent by "Spend it all for me" after every battle. Each run has its own browser storage.
+//        GATE=easy|hard|any picks the gates (default easy), STOP=1 ends a run once Solomon David has bled.
+// The first trophy offered is taken. XP is spent by "Spend it all for me" after every battle. Each run has its own browser storage.
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
 const root = process.argv[2], SIZE = +process.argv[3] || 4, RUNS = +process.argv[4] || 12, JOBS = +process.env.JOBS || 4, MAXN = +process.env.MAXN || 40;
 const PARTIES = [['cutter', 'monk', 'angel', 'white'], ['cutter', 'hunter', 'boss', 'angel'], ['monk', 'white', 'hunter', 'cutter'], ['boss', 'angel', 'white', 'hunter'], ['cutter', 'monk', 'boss', 'white']];
@@ -15,7 +16,7 @@ async function run(b, i) {
   await pg.route(u => !/localhost/.test(u.host), r => r.abort());
   await pg.goto('http://localhost:' + srv.address().port + '/app/');
   const heroes = SIZE === 1 ? [process.env.HERO || ONE[i % 6]] : PARTIES[i % 5].slice(0, SIZE);
-  const r = await pg.evaluate(async ({ heroes, MAXN, tune }) => {
+  const r = await pg.evaluate(async ({ heroes, MAXN, GATE, STOP }) => {
     const K = KSBDPlay, C = K.campaigns, A = C.arena, party = {}, log = [], nap = ms => new Promise(r => setTimeout(r, ms));
     heroes.forEach(k => { party[k] = 'ai'; });
     Object.assign(K.ui.setup, { party, mode: heroes.length === 1 ? 'solo' : 'party', ask: false, speed: 0, wounds: {}, halo: {} });
@@ -24,19 +25,23 @@ async function run(b, i) {
     while (A.run() && !A.run().arena.over && A.run().arena.n < MAXN) {
       const a = A.run().arena, s = C.scene();
       if (a.wave !== a.n || !s) return { log, err: 'no wave for battle ' + a.n };
-      const foes = K.fights.names(s.fb.foes), p = { n: A.standing().length, T: Math.max(...A.standing().map(k => K.heroes[k].T)) }, hp = A.standing().map(k => (K.ui.setup.hp || {})[k] || 4).join('');
-      const pts = K.fights.total(s.fb.foes, p), want = A.budget(a.n, p), n = a.n;
+      if (a.trophy.length) { const t = a.trophy[0]; A.trophy(A.standing().find(k => K.bag.suits(k, t)), t); }
+      if (a.gates.length > 1 && (GATE === 'hard' || GATE === 'any' && Math.random() < 0.5)) A.pick(1);
+      const ring = A.ringNow(a), s2 = C.scene();
+      const foes = K.fights.names(s2.fb.foes), p = { n: A.standing().length, T: Math.max(...A.standing().map(k => K.heroes[k].T)) }, hp = A.standing().map(k => (K.ui.setup.hp || {})[k] || 4).join('');
+      const pts = K.fights.total(s2.fb.foes, p), want = A.budget(a.n, p), n = a.n;
       C.begin(); K.ui.screen = 'play'; K.newGame();
       const t0 = Date.now(); let stuck = false;
       while (!K.state().over) { await nap(10); if (K.state().round > 40 || Date.now() - t0 > 60000) { stuck = true; break; } }
       const G = K.state();
-      log.push({ n, T: p.T, foes, pts, want: +want.toFixed(1), hp, up: p.n, over: G.over || 'STUCK', rounds: G.round, lost: G.units.reduce((s, u) => s + (u.newWounds || 0), 0) });
+      log.push({ n, ring, prize: a.gates[a.gate].prize, T: p.T, foes, pts, want: +want.toFixed(1), hp, up: p.n, over: G.over || 'STUCK', rounds: G.round, lost: G.units.reduce((s, u) => s + (u.newWounds || 0), 0) });
       if (stuck) return { log, err: 'stuck' };
       K.ui.screen = 'setup';
+      if (STOP && A.run().arena.won) break;
       if (!A.run().arena.over) { await A.climb(); await A.spendFor(A.standing()); }
     }
-    return { log, won: A.run().arena.n, T: Math.max(...Object.keys(A.run().arena.heroes).map(k => K.heroes[k].T)), left: Object.keys(A.run().arena.heroes).map(k => K.bag.left(k)) };
-  }, { heroes, MAXN }).catch(e => ({ log: [], err: e.message }));
+    return { log, blood: A.run().arena.won, won: A.run().arena.n, T: Math.max(...Object.keys(A.run().arena.heroes).map(k => K.heroes[k].T)), left: Object.keys(A.run().arena.heroes).map(k => K.bag.left(k)) };
+  }, { heroes, MAXN, GATE: process.env.GATE || 'easy', STOP: !!process.env.STOP }).catch(e => ({ log: [], err: e.message }));
   await c.close().catch(() => {});
   return Object.assign(r, { heroes: heroes.join(' '), errs });
 }
@@ -44,8 +49,8 @@ async function run(b, i) {
   const b = await chromium.launch(), out = []; let at = 0;
   await Promise.all(Array.from({ length: JOBS }, async () => { while (at < RUNS) { const r = await run(b, at++); out.push(r); if (process.env.V) { console.log('--', r.heroes, r.won, 'left', r.left); r.log.forEach(l => console.log('  ', JSON.stringify(l))); } if (r.err || r.errs.length) console.log('!!', r.heroes, r.err, r.errs.slice(0, 3), JSON.stringify(r.log.slice(-1))); } }));
   const won = out.map(r => r.won || 0).sort((x, y) => x - y), by = {};
-  out.forEach(r => r.log.forEach(l => { const k = l.n; by[k] = by[k] || [0, 0, 0]; by[k][0]++; if (l.over === 'win') by[k][1]++; by[k][2] += l.rounds; }));
+  out.forEach(r => r.log.filter(l => !l.ring).forEach(l => { const k = l.n; by[k] = by[k] || [0, 0, 0]; by[k][0]++; if (l.over === 'win') by[k][1]++; by[k][2] += l.rounds; }));
   console.log(Object.keys(by).map(k => 'R' + (Math.floor(k / 5) + 1) + '.' + (k % 5 + 1) + ' ' + by[k][1] + '/' + by[k][0] + ' r' + (by[k][2] / by[k][0]).toFixed(1)).join('  '));
-  console.log(JSON.stringify({ size: SIZE, runs: RUNS, median: won[won.length >> 1], won, firstBoss: Math.round(won.filter(x => x >= 5).length / RUNS * 100) + '%', secondBoss: Math.round(won.filter(x => x >= 10).length / RUNS * 100) + '%', thirdBoss: Math.round(won.filter(x => x >= 15).length / RUNS * 100) + '%' }));
+  console.log(JSON.stringify({ size: SIZE, runs: RUNS, median: won[won.length >> 1], won, firstBoss: Math.round(won.filter(x => x >= 5).length / RUNS * 100) + '%', ring: out.filter(r => r.blood).length + '/' + out.filter(r => r.log.some(l => l.ring)).length, secondBoss: Math.round(won.filter(x => x >= 10).length / RUNS * 100) + '%', thirdBoss: Math.round(won.filter(x => x >= 15).length / RUNS * 100) + '%' }));
   await b.close(); srv.close(); process.exit(0);
 })();

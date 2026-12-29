@@ -4,11 +4,19 @@
  * battles a round, the fifth against a boss: a short rest and XP after each battle, a
  * long rest after the boss, and a bigger foe budget every round. Heroes climb a Tier when
  * they've earned enough XP.
- * It ends when the whole party falls.
+ * It ends when the whole party falls, or when they take the win: after five rounds they meet
+ * Solomon David in the Ring of Power (FINAL), and one drop of his blood wins the run. They can fight on.
+ *
+ * Every battle but the boss has two gates, each with its foes and a prize: gates is
+ * [{ foes, hard, prize }] and gate the one picked. The scene is always the picked gate's.
+ * With friends in the room everyone votes: votes is { player: gate }, and vote what came of
+ * it, { c: [votes for each], coin: true if a tie was settled by one }. A boss, and some gates,
+ * leave a trophy: the relics to pick one of. They and one-use items go in the hero's pack
+ * (play-items.js) and stay in the arena.
  *
  * A run is a campaign run (play-campaign.js) with one scene, the next battle, and
  * `arena`: { n: battles won, wave: the battle the scene is for, heroes, used: foes met
- * lately, floor: this round's floor, last: what the last battle brought, over, at }. So the party,
+ * lately, floor: this round's floor, last: what the last battle brought, won: they drew Solomon's blood, over, at }. So the party,
  * Wounds, saving, resuming and friends in the room work as in a campaign. It's kept
  * with the campaigns' progress, under the id "k:arena".
  *
@@ -46,6 +54,13 @@ window.KSBDArena = function (api, camp) {
   // foe points for each battle past one a hero, for a party of four, and what each round adds
   // (STEP, and LATE more after round 7, as the heroes near their last climb in round 9)
   var ASK = [-1, -0.5, 0, 0.5, 1], STEP = 0.5, LATE = 1, LONE = [1, 1, 1, 2, 1];
+  // the harder gate: this many points more, for a party of one and for each hero past that. A lone hero's
+  // fourth battle is already a pair, so there it's half that, and in round 1 the pair is the harder gate
+  var HARD = [1, 0.25], FINAL = 25, RINGFLOOR = 4;
+  var PRIZES = {
+    xp1: "+1 XP each", xp3: "+3 XP each", rest: "Full HP for everyone, as far as Wounds allow", wound: "One Wound healed for each hero", relic: "A relic: pick one of three",
+    brew: "Herbal brew", poison: "Blade poison", dust: "Fire dust", smoke: "Smoke pellet"
+  }, ITEMS = ["brew", "poison", "dust", "smoke"];
   // the creator's quick-start templates in order, with the Conviction trigger nearest each hero's own
   var READY = { cutter: [0, "declared"], monk: [1, "avenge"], boss: [2, "fell"], angel: [3, "protect"], white: [4, "signature"], hunter: [5, "fell"] };
 
@@ -99,20 +114,28 @@ window.KSBDArena = function (api, camp) {
   function roundOf(n) { return Math.floor(n / ROUND) + 1; }
   function step(n) { return n % ROUND + 1; }
   // what plays (play-music.js): one track for the whole run, another while a boss is being fought
-  function tune(g) { var r = run(); return !r || r.arena.over ? null : g && !g.over && step(r.arena.n) === ROUND ? "goliath" : "juggernaut"; }
+  function tune(g) { var r = run(); return !r || r.arena.over ? null : g && !g.over && (step(r.arena.n) === ROUND || ringNow(r.arena)) ? "goliath" : "juggernaut"; }
+  // the next battle is the last one, against Solomon David
+  function ringNow(a) { return a.n === FINAL && !a.won; }
+  function at(a) { return ringNow(a) ? "The Ring of Power" : place(a.n); }
   function place(n) { return "Round " + roundOf(n) + ", " + (step(n) === ROUND ? "the boss" : "battle " + step(n) + " of " + ROUND); }
   function keys() { var r = run(); return r ? Object.keys(r.arena.heroes) : []; }
   function wounds(k) { return (UI.setup.wounds || {})[k] || 0; }
   function standing() { return keys().filter(function (k) { return HEROES[k] && wounds(k) < 4; }); }
   function clean(a) {
-    var o = { n: int(a.n, 0, 9999), wave: int(a.wave, -1, 9999), heroes: {}, used: (Array.isArray(a.used) ? a.used : []).filter(function (k) { return typeof k === "string" && k.length < 60; }).slice(-30), floor: int(a.floor, -1, 9), over: a.over === true, at: +a.at || 0, last: null };
+    var o = { n: int(a.n, 0, 9999), wave: int(a.wave, -1, 9999), heroes: {}, used: (Array.isArray(a.used) ? a.used : []).filter(function (k) { return typeof k === "string" && k.length < 60; }).slice(-30), floor: int(a.floor, -1, 9), over: a.over === true, won: a.won === true, at: +a.at || 0, last: null, gates: [], gate: 0, votes: {}, vote: null, trophy: [] };
+    (Array.isArray(a.gates) ? a.gates : []).slice(0, 2).forEach(function (g) { var l = isObj(g) ? FIGHTS.clean({ foes: g.foes }).foes : []; if (l.length) o.gates.push({ foes: l, hard: g.hard === true, prize: Object.prototype.hasOwnProperty.call(PRIZES, g.prize) ? g.prize : "" }); });
+    o.gate = Math.min(int(a.gate, 0, 1), Math.max(0, o.gates.length - 1));
+    if (isObj(a.votes)) Object.keys(a.votes).slice(0, 12).forEach(function (p) { if (p.length < 60 && p !== "__proto__") o.votes[p] = int(a.votes[p], 0, 1); });
+    if (isObj(a.vote) && Array.isArray(a.vote.c)) o.vote = { c: [int(a.vote.c[0], 0, 99), int(a.vote.c[1], 0, 99)], coin: a.vote.coin === true };
+    o.trophy = (Array.isArray(a.trophy) ? a.trophy : []).filter(function (n) { return typeof n === "string" && !!BAG.trophy(n); }).slice(0, 3);
     if (isObj(a.heroes)) Object.keys(a.heroes).slice(0, 4).forEach(function (k) {
       var h = a.heroes[k]; if (!KEY.test(k) || !isObj(h) || !isObj(h.build) || !isObj(h.snap) || !h.snap.name) return;
       var l = isObj(h.left) ? h.left : {};
       o.heroes[k] = { build: h.build, snap: h.snap, earned: h.earned === undefined ? undefined : int(h.earned, 0, 99999), up: h.up === true, left: { abilities: int(l.abilities, 0, 9), mastery: int(l.mastery, 0, 1) } };
       if (typeof h.own === "string" && h.own) { o.heroes[k].own = h.own.slice(0, 200); o.heroes[k].base = int(h.base, 0, 99999); if (isObj(h.from)) o.heroes[k].from = h.from; if (h.xpOnly === true) o.heroes[k].xpOnly = true; }
     });
-    if (isObj(a.last)) o.last = { n: int(a.last.n, 0, 9999), xp: String(a.last.xp || "").slice(0, 200), boss: a.last.boss === true, climbed: int(a.last.climbed, 0, 5), all: a.last.all === true };
+    if (isObj(a.last)) o.last = { n: int(a.last.n, 0, 9999), xp: String(a.last.xp || "").slice(0, 200), boss: a.last.boss === true, climbed: int(a.last.climbed, 0, 5), all: a.last.all === true, got: String(a.last.got || "").slice(0, 200), ring: a.last.ring === true, prize: String(a.last.prize || "").slice(0, 10) };
     return o;
   }
   // the run's heroes join the list play mode picks from, for as long as it's being played
@@ -152,29 +175,76 @@ window.KSBDArena = function (api, camp) {
     l = l.filter(function (k) { return FIGHTS.cost(k, p) === top; });
     return l.length ? any(l) : "king";
   }
-  function wave(n, used, p, last) {
-    var B = budget(n, p), end = step(n) === ROUND, b = end ? boss(B, p, used) : "", start = b ? [[b, 1]] : [], late = roundOf(n) > 2;
+  function wave(n, used, p, last, more) {
+    var hard = more > 0, B = budget(n, p) + (more || 0), end = step(n) === ROUND, b = end ? boss(B, p, used) : "", start = b ? [[b, 1]] : [], late = roundOf(n) > 2;
     // a roll can leave points over when nothing left is cheap enough: keep the fullest of a few
     var foes = null, most = -1;
     for (var i = 0; i < 8 && most < B - 0.5; i++) {
-      var l = FIGHTS.roll(late || end ? "deadly" : step(n) === 4 ? "hard" : "standard", { p: p, B: B, skip: used, start: start, mix: p.n < 3, last: last, cap: Math.max(2, p.n + (late ? 1 : 0) + (b ? 1 : 0)) }), c = FIGHTS.total(l, p);
+      var l = FIGHTS.roll(late || end ? "deadly" : hard || step(n) === 4 ? "hard" : "standard", { p: p, B: B, skip: used, start: start, mix: p.n < 3, last: last, cap: Math.max(2, p.n + (late ? 1 : 0) + (b || hard ? 1 : 0)) }), c = FIGHTS.total(l, p);
       if (c > most) { foes = l; most = c; }
     }
     return { foes: foes, boss: b };
+  }
+  // what's behind each gate: the usual battle with something small, or a harder one with something better
+  function prize(a, hard) {
+    var ks = standing(), l = hard ? ["xp3"] : ITEMS.concat("xp1");
+    if (hard) {
+      if (ks.some(function (k) { return (UI.setup.hp || {})[k]; })) l.push("rest");
+      if (ks.some(wounds)) l.push("wound", "wound");
+      if (roundOf(a.n) > 1 && BAG.trophies(ks, 3).length > 2) l.push("relic");
+    }
+    // not the one they've just had, if there's another
+    var was = a.last && a.last.prize, fresh = l.filter(function (x) { return x !== was; });
+    return any(fresh.length ? fresh : l);
+  }
+  function gatesFor(a, p, last) {
+    if (ringNow(a)) return [{ foes: [["ring-solomon-" + Math.max(2, Math.min(6, p.T + 1)), 1]], hard: false, prize: "" }];
+    var pair = p.n === 1 && step(a.n) === ROUND - 1, first = pair && p.T === 1, more = first ? 0.001 : pair ? HARD[0] / 2 : HARD[0] + HARD[1] * (p.n - 1);
+    var w = wave(a.n, a.used, p, last, first ? -1 : 0), one = { foes: w.foes, hard: false, prize: "" }, c = FIGHTS.total(w.foes, p), two = null;
+    if (w.boss) return [one];
+    var skip = a.used.concat(w.foes.map(function (e) { return e[0]; }));
+    for (var i = 0; i < 12 && !(two && FIGHTS.total(two, p) > c); i++) two = wave(a.n, skip, p, FIGHTS.lineup(w.foes), more).foes;
+    one.prize = prize(a, false);
+    if (FIGHTS.total(two, p) <= c) return [one];
+    return [one, { foes: two, hard: true, prize: prize(a, true) }];
   }
   // the battle the scene is for, made when it's needed: after the climb, so foes match the new Tier
   function ready() {
     var r = run(); if (!r || r.arena.over) return;
     var a = r.arena; if (a.wave === a.n || climbing()) return;
-    var p = party(), was = r.scenes[0], w = wave(a.n, a.used, p, was ? FIGHTS.lineup(was.fb.foes) : ""), f;
+    var p = party(), was = r.scenes[0];
+    a.gates = gatesFor(a, p, was ? FIGHTS.lineup(was.fb.foes) : "");
     // any floor but the one they've just left
-    if (step(a.n) === 1 || !FLOORS[a.floor]) a.floor = any(FLOORS.map(function (x, i) { return i; }).filter(function (i) { return i !== a.floor; }));
-    f = FLOORS[a.floor];
-    r.scenes = [{ id: "w" + a.n, t: "fight", title: place(a.n), text: "", gm: "", cards: [], to: "", lose: "", src: "own",
-      fb: FIGHTS.clean({ name: place(a.n), foes: w.foes, map: "arena", own: { name: f[0], map: floorMap(f) }, lvl: "standard" }) }];
+    if (ringNow(a)) a.floor = RINGFLOOR;
+    else if (step(a.n) === 1 || !FLOORS[a.floor]) a.floor = any(FLOORS.map(function (x, i) { return i; }).filter(function (i) { return i !== a.floor; }));
+    a.wave = a.n; a.votes = {}; a.vote = null;
+    setGate(0);
+  }
+  function setGate(i) {
+    var r = run(), a = r.arena, g = a.gates[i], f = FLOORS[a.floor]; if (!g) return;
+    a.gate = i;
+    r.scenes = [{ id: "w" + a.n + (ringNow(a) ? "r" : ""), t: "fight", title: at(a), text: "", gm: "", cards: [], to: "", lose: "", src: "own",
+      fb: FIGHTS.clean({ name: at(a), foes: g.foes, map: "arena", own: { name: f[0], map: floorMap(f) }, lvl: "standard" }) }];
     r.i = 0; r.trail = []; r.res = {}; delete r.snap;
-    a.wave = a.n; a.used = a.used.concat(w.foes.map(function (e) { return e[0]; })).slice(-10);
     camp.arrive();
+  }
+  function pick(i) { var a = run().arena; if (!a.over && !mine() && a.wave === a.n && a.gates[i] && !a.vote && !voters().length) { setGate(i); api.saveSetup(); } }
+
+  // ---- with friends, everyone votes on the gate: the host and each friend who plays a hero
+  function voters() { var l = friends(); return l.length ? [NET.HOST].concat(l) : []; }
+  function voting() { var a = run().arena; return !a.over && a.wave === a.n && a.gates.length > 1 && !a.vote && voters().length > 0; }
+  function vote(p, i) {
+    if (!voting() || mine() || voters().indexOf(p) < 0) return false;
+    var a = run().arena; a.votes[p] = i ? 1 : 0;
+    if (voters().every(function (q) { return a.votes[q] !== undefined; })) count();
+    api.saveSetup(); return true;
+  }
+  // the vote is over: the most votes, or a coin for a tie
+  function count() {
+    if (!voting()) return;
+    var a = run().arena, c = [0, 0]; voters().forEach(function (q) { if (a.votes[q] !== undefined) c[a.votes[q]]++; });
+    a.vote = { c: c, coin: c[0] === c[1] };
+    setGate(a.vote.coin ? Math.floor(Math.random() * 2) : c[1] > c[0] ? 1 : 0);
   }
 
   // ------------------------------------------------------------ the creator, in a frame
@@ -257,6 +327,7 @@ window.KSBDArena = function (api, camp) {
   function fromFriend(from, m, reply) {
     var r = run(), a = r && r.arena, k = String(m.key), h = a && Object.prototype.hasOwnProperty.call(a.heroes, k) ? a.heroes[k] : null;
     if (!a || a.over) return "The run is over.";
+    if (m.op === "vote") { vote(from, +m.i); return ""; }
     if (m.op === "ready") { set(from, m.on ? "ready" : ""); return ""; }
     if (!h || theirs(k) !== from || wounds(k) >= 4) return "That hero isn't yours to spend for.";
     if (m.op === "get") {
@@ -294,8 +365,8 @@ window.KSBDArena = function (api, camp) {
     return h.out ? "" : btn("mine", h.pick.length ? "Spend " + esc(h.pick.join(", ")) : "Look over", "kp-sm" + (h.pick.length ? " kp-main" : ""), ' data-id="' + esc(k) + '"');
   }
   function guestReady(c) {
-    var d = c.friends[NET.me]; if (d === undefined) return status();
-    return status() + '<div class="kp-row">' + (d === "ready" ? '<span class="kpar-yes" role="status">You\'re ready.</span> ' + btn("unready", "Not yet", "kp-sm") : btn("ready", "I'm ready", "kp-main")) + "</div>";
+    var d = c.friends[NET.me], g = c.gates.length ? gatesHtml(c.gates, c.gate, c.votes, c.vote, d === undefined || c.vote || !c.voting ? "" : "vote", NET.me, !!c.voting) : ""; if (d === undefined) return g + status();
+    return g + status() + '<div class="kp-row">' + (d === "ready" ? '<span class="kpar-yes" role="status">You\'re ready.</span> ' + btn("unready", "Not yet", "kp-sm") : btn("ready", "I'm ready", "kp-main")) + "</div>";
   }
 
   // ------------------------------------------------------------ starting one
@@ -320,7 +391,7 @@ window.KSBDArena = function (api, camp) {
       camp.leave();
       UI.setup.convOn = UI.setup.convOn || {}; Object.keys(on).forEach(function (id) { if (on[id]) UI.setup.convOn[id] = on[id]; else delete UI.setup.convOn[id]; });
       api.dropCamp(ID);
-      camp.seat({ id: ID, v: 1, at: Date.now(), name: "The arena", about: "", scenes: [], i: 0, xp: 0, res: {}, trail: [], arena: { n: 0, wave: -1, heroes: heroes, used: [], floor: -1, last: null, over: false, at: Date.now() } }, { party: seats, mode: mode, xp: xp });
+      camp.seat({ id: ID, v: 1, at: Date.now(), name: "The arena", about: "", scenes: [], i: 0, xp: 0, res: {}, trail: [], arena: { n: 0, wave: -1, heroes: heroes, used: [], floor: -1, last: null, over: false, won: false, gates: [], gate: 0, votes: {}, vote: null, trophy: [], at: Date.now() } }, { party: seats, mode: mode, xp: xp });
       regear(); ready(); UI.arenaPick = false; api.saveSetup();
       if (api.tab) api.tab("fight");
     });
@@ -359,7 +430,8 @@ window.KSBDArena = function (api, camp) {
     if (!b) return null;
     return { id: id, snap: c, build: b, base: h.own ? h.base : total(k) - won, xpOnly: !!h.xpOnly || !!b.override || !(h.own && h.from ? same(h.from, b) && xpSame(h, id, b) : (+c.saved || 0) < run().arena.at) };
   }
-  function total(k) { var b = run().arena.heroes[k].build, got = b.xpGot || []; return (+b.xpEarned || 0) + BAG.entries(k).reduce(function (n, e) { return n + (got.indexOf(e.a) >= 0 ? 0 : e.n); }, 0); }
+  // what went into relics counts as unspent: the relics stay in the arena
+  function total(k) { var b = run().arena.heroes[k].build, got = b.xpGot || []; return (+b.xpEarned || 0) + BAG.entries(k).reduce(function (n, e) { return n + (got.indexOf(e.a) >= 0 ? 0 : e.n); }, BAG.sunk(k)); }
   function fresh(now, was) { return (now || []).filter(function (x, i, l) { return (was || []).indexOf(x) < 0 && l.indexOf(x) === i; }); }
   function raised(now, was) { return Object.keys(now || {}).filter(function (n) { return +now[n] > (+(was || {})[n] || 0); }).map(function (n) { return n + " " + (+(was || {})[n] || 0) + " to " + now[n]; }); }
   // What saving would change, or null if there's nothing to save: { id, name, xp, xpOnly, why, lines }
@@ -372,7 +444,7 @@ window.KSBDArena = function (api, camp) {
       g.lines = ["+" + xp + " XP to spend in the character creator"]; return g;
     }
     if (s.tier > o.snap.tier) g.lines.push("Tier " + ROMAN[o.snap.tier] + " to Tier " + ROMAN[s.tier]);
-    if (xp) g.lines.push("+" + xp + " XP earned, with " + Math.max(0, BAG.left(k)) + " left to spend");
+    if (xp) g.lines.push("+" + xp + " XP earned, with " + Math.max(0, BAG.left(k) + BAG.sunk(k)) + " left to spend");
     [["New: ", fresh(s.abil, o.snap.abil).concat(fresh(b.words, was.words), fresh(b.workings, was.workings))], ["New talents: ", fresh(talents(b), talents(was))], ["Deepened: ", fresh(b.deep, was.deep)], ["Raised: ", raised(b.attributes, was.attributes).concat(raised(b.actions, was.actions), raised(b.merits, was.merits))], ["Mastery: ", fresh([b.mastery].concat(b.masteries || []), [was.mastery].concat(was.masteries || [])).filter(Boolean)]].forEach(function (x) { if (x[1].length) g.lines.push(x[0] + x[1].join(", ")); });
     if (["loadout", "form", "weapon", "armour", "armourTag", "consumables"].some(function (f) { return b[f] !== undefined && was[f] !== undefined && JSON.stringify(sorted(b[f])) !== JSON.stringify(sorted(was[f])); })) g.lines.push("The Form, loadout and gear they have in the run");
     return g.lines.length ? g : null;
@@ -396,11 +468,12 @@ window.KSBDArena = function (api, camp) {
           BAG.credit(o.id, g.name, [{ a: rec.a, n: g.xp, t: rec.at, w: "From the arena" }]);
           Object.assign(h, { own: o.id, base: t, xpOnly: true });
         } else {
-          var p = load(c, k), b = bare(Object.assign({}, o.build, p.build));
+          var p = load(c, k), sunk = BAG.sunk(k), b = bare(Object.assign({}, o.build, p.build));
+          if (sunk) { b.xpEarned = (+b.xpEarned || 0) + sunk; p.snap.xpLeft = (+p.snap.xpLeft || 0) + sunk; }
           KEEPS.forEach(function (f) { if (o.build[f] !== undefined) b[f] = copy(o.build[f]); });
           b = bare(b); rec.made = b; u[o.id] = rec; store(UNDO, u);
           write(o.id, Object.assign({}, p.snap, { id: o.id, name: o.snap.name, saved: Date.now(), build: b }));
-          Object.assign(h, { own: o.id, base: +p.build.xpEarned || 0, from: b });
+          Object.assign(h, { own: o.id, base: +b.xpEarned || 0, from: b });
         }
       } catch (e) { console.warn(e); full = true; if (last) u[o.id] = last; else delete u[o.id]; try { store(UNDO, u); } catch (x) { /* no room for that either */ } }
       look = ""; api.saveSetup();
@@ -457,27 +530,34 @@ window.KSBDArena = function (api, camp) {
   function over(how) {
     var r = run(), a = r.arena; if (a.over) return;
     if (how !== "win") { end(); return; }
-    var b = a.n % ROUND, last = { n: a.n, boss: b === ROUND - 1, climbed: 0, all: true }, n = b === ROUND - 1 ? BOSSPAY : PAY;
+    var b = a.n % ROUND, ring = ringNow(a), g = a.gates[a.gate], p = g ? g.prize : "";
+    var last = { n: a.n, boss: b === ROUND - 1 || ring, climbed: 0, all: true, ring: ring, got: "", prize: p }, n = last.boss ? BOSSPAY : p === "xp3" ? PAY + 3 : p === "xp1" ? PAY + 1 : PAY;
+    a.used = a.used.concat(FIGHTS.clean(run().scenes[0].fb).foes.map(function (e) { return e[0]; })).slice(-10);
     standing().forEach(function (k) {
       var h = a.heroes[k], T = HEROES[k].T || 1; h.earned = earned(k) + n;
       if (T < 5 && h.earned >= CLIMB[T]) { h.up = true; last.climbed = Math.max(last.climbed, T + 1); } else last.all = false;
     });
-    BAG.give(standing(), n, "The arena, " + place(a.n).toLowerCase());
+    BAG.give(standing(), n, "The arena, " + at(a).toLowerCase());
     last.xp = String(n);
-    a.n++;
+    if (ring) { a.won = true; a.wave = -1; } else a.n++;
     keys().forEach(function (k) { delete a.heroes[k].build.adv; }); // what was bought before this battle is locked now
     if (last.boss) {
       api.restUp(false); UI.setup.hp = {}; UI.setup.scars = {}; UI.setup.seen = {};
       Object.keys(UI.setup.packs || {}).forEach(function (k) { if (isObj(UI.setup.packs[k])) { UI.setup.packs[k].gone = []; UI.setup.packs[k].paled = false; } });
     } else shortRest();
+    if (ITEMS.indexOf(p) >= 0) { standing().forEach(function (k) { BAG.prize(k, PRIZES[p]); }); last.got = PRIZES[p] + (standing().length > 1 ? " for each hero" : "") + ", in the bag."; }
+    else if (p === "rest") { UI.setup.hp = {}; last.got = "HP back in full."; }
+    else if (p === "wound") { standing().forEach(function (k) { var w = UI.setup.wounds; if (w && w[k] > 1) w[k]--; else if (w) delete w[k]; }); last.got = "One Wound healed for each hero."; }
+    a.trophy = last.boss || p === "relic" ? BAG.trophies(standing(), 3, ring) : [];
     a.last = last;
     if (standing().length) ready(); else end();
   }
   function records() { var o; try { o = JSON.parse(localStorage.getItem(BEST) || "{}"); } catch (e) { o = null; } return isObj(o) ? Object.keys(o).map(function (k) { return o[k]; }).filter(function (x) { return isObj(x) && +x.n > 0; }).sort(function (x, y) { return y.n - x.n || x.at - y.at; }) : []; }
   function end() {
     var r = run(), a = r.arena, l; a.over = true; delete r.snap;
+    a.trophy = [];
     if (!a.n || NET.guest) return;
-    var rec = { id: "r" + (a.at || Date.now()).toString(36), n: a.n, T: keys().reduce(function (m, k) { return Math.max(m, (HEROES[k] || {}).T || 1); }, 1), name: keys().map(function (k) { return a.heroes[k].snap.name; }).join(", "), at: Date.now() };
+    var rec = { id: "r" + (a.at || Date.now()).toString(36), n: a.n, T: keys().reduce(function (m, k) { return Math.max(m, (HEROES[k] || {}).T || 1); }, 1), name: keys().map(function (k) { return a.heroes[k].snap.name; }).join(", "), won: a.won || undefined, at: Date.now() };
     l = records().filter(function (x) { return x.id !== rec.id; }).concat(rec).sort(function (x, y) { return y.n - x.n; }).slice(0, 10);
     var o = {}; l.forEach(function (x) { o[x.id] = x; });
     try { localStorage.setItem(BEST, JSON.stringify(o)); } catch (e) { /* no storage */ }
@@ -488,14 +568,14 @@ window.KSBDArena = function (api, camp) {
   function status() { return busy ? '<p class="kpar-busy" role="status"><i></i>' + esc(busy) + "</p>" : wrong ? '<p class="kpf-warn" role="alert">⚠ ' + esc(wrong) + "</p>" : ""; }
   function bestHtml(n) {
     var l = records().slice(0, n);
-    return l.length ? "<h4>Best runs</h4><ol class=\"kpar-best\">" + l.map(function (x) { return "<li><b>" + many(int(x.n, 0, 9999), "battle") + " won</b>, fell in round " + roundOf(int(x.n, 0, 9999)) + ' <span class="kp-hint">' + esc(String(x.name || "").slice(0, 200)) + ", Tier " + (ROMAN[int(x.T, 1, 5)]) + "</span></li>"; }).join("") + "</ol>" : "";
+    return l.length ? "<h4>Best runs</h4><ol class=\"kpar-best\">" + l.map(function (x) { return "<li><b>" + many(int(x.n, 0, 9999), "battle") + " won</b>, " + (x.won === true ? "drew Solomon David\'s blood" + (+x.n > FINAL ? ", fell in round " + roundOf(int(x.n, 0, 9999)) : "") : +x.n === FINAL ? "fell to Solomon David" : "fell in round " + roundOf(int(x.n, 0, 9999))) + ' <span class="kp-hint">' + esc(String(x.name || "").slice(0, 200)) + ", Tier " + (ROMAN[int(x.T, 1, 5)]) + "</span></li>"; }).join("") + "</ol>" : "";
   }
   function picking() { return !!UI.arenaPick && !run() && !NET.guest; }
   // before a run: the ordinary party screen, with this in place of the fight picker
   function introHtml() {
     var no = lacking(), up = team().filter(function (k) { return HEROES[k].base && HEROES[k].T > 1; }), own = team().some(api.isCustom);
-    return '<h3>2. The arena</h3><div class="kpc"><h2 class="kpc-title">The arena</h2><div class="kpc-prose"><p>Fight wave after wave until your whole party falls. The floor changes after each boss.</p></div>' +
-      "<ul class=\"kpar-rules\"><li><b>Between battles:</b> a short rest, and XP you can spend at once. HP climbs to the next quarter, and Wounds stay.</li><li><b>Every fifth battle is a boss.</b> Then comes a long rest: full HP, and one Wound cleared.</li><li><b>Every battle pays XP</b> like a whole session: " + PAY + " each, and " + BOSSPAY + " for a boss. Heroes climb a Tier when they've earned enough.</li><li><b>Each round is harder</b> than the one before.</li></ul>" +
+    return '<h3>2. The arena</h3><div class="kpc"><h2 class="kpc-title">The arena</h2><div class="kpc-prose"><p>Fight your way through five rounds to the Ring of Power, where Solomon David waits. Draw one drop of his blood and you win. Then stop there, or fight on until your whole party falls.</p></div>' +
+      "<ul class=\"kpar-rules\"><li><b>Choose your gate.</b> Each battle has two, with different foes and a prize. The harder one pays better.</li><li><b>Between battles:</b> a short rest, and XP you can spend at once. HP climbs to the next quarter, and Wounds stay.</li><li><b>Every fifth battle is a boss.</b> Then comes a long rest: full HP, and one Wound cleared. You also pick one of three relics to keep for the run.</li><li><b>Every battle pays XP</b> like a whole session: " + PAY + " each, and " + BOSSPAY + " for a boss. Heroes climb a Tier when they've earned enough.</li><li><b>Each round is harder</b> than the one before.</li></ul>" +
       '<p class="kp-hint">' + (own ? "<b>A copy of " + esc(team().filter(api.isCustom).map(function (k) { return HEROES[k].name; }).join(" and ")) + " goes in.</b> The original stays as it is. You can save what the copy gains to it later, during the run or when it ends." : "The arena uses copies. Your one-off fights and campaigns keep their own Wounds and XP.") + (up.length ? " Quick-start heroes all start at Tier I here." : "") + "</p>" +
       (no.length ? '<p class="kpf-warn">⚠ ' + esc(no.map(function (k) { return HEROES[k].name; }).join(", ")) + (no.length > 1 ? " were" : " was") + ' saved before the arena was built, so it can\'t level them yet. Open them once in the <a href="' + esc(api.creator) + '">character creator</a> and come back.</p>' : "") + status() + undoHtml() + bestHtml(5) + "</div>";
   }
@@ -521,17 +601,41 @@ window.KSBDArena = function (api, camp) {
     }).join("") + "</ul>" + (some.length ? "<p>" + btn("auto", "Spend it all for me", "kp-sm") + ' <span class="kp-hint">The computer buys more of what each hero already knows.</span></p>' : "");
   }
   function lastWords(l) {
-    return (l.boss ? "The boss is down." : "Battle won.") + " " + (l.xp ? "+" + l.xp + " XP each. " : "") + (l.boss ? "A long rest: full HP, and one Wound cleared from each hero." : "A short rest: HP climbs to the next quarter.") + (l.climbed ? (l.all ? " Everyone climbs to Tier " + ROMAN[l.climbed] : " Heroes with enough XP climb a Tier") + "." : "");
+    return (l.ring ? "One drop of blood." : l.boss ? "The boss is down." : "Battle won.") + " " + (l.xp ? "+" + l.xp + " XP each. " : "") + (l.boss ? "A long rest: full HP, and one Wound cleared from each hero." : "A short rest: HP climbs to the next quarter.") + (l.climbed ? (l.all ? " Everyone climbs to Tier " + ROMAN[l.climbed] : " Heroes with enough XP climb a Tier") + "." : "") + (l.got ? " Your prize: " + l.got : "");
   }
-  var sure = false;
+  function kindOf(e) { var f = FOES[e[0]]; return (e[1] > 1 ? e[1] + " × " : "") + f.name + (f.kind === "standard" ? "" : " (" + f.kind + ")"); }
+  function prizeText(p) { return ITEMS.indexOf(p) >= 0 ? PRIZES[p] + " (one use)" + (standing().length > 1 ? " for each hero" : "") : PRIZES[p] || ""; }
+  // the two gates. how: "gate" to pick one, "vote" to vote, "" to look; me: whose vote is whose; open: the vote isn't over
+  function gatesHtml(gs, on, votes, tally, how, me, open) {
+    var words = tally ? tally.coin ? "The vote is tied, " + tally.c.join(" to ") + ". A coin is flipped, and it picks the " + (on ? "right" : "left") + " gate." : "The vote is " + Math.max(tally.c[0], tally.c[1]) + " to " + Math.min(tally.c[0], tally.c[1]) + " for the " + (on ? "right" : "left") + " gate." : open ? "Everyone votes. A tie is settled by a coin." : "";
+    return "<h4>" + (gs.length > 1 ? open ? "Vote for a gate" : "Choose your gate" : "Next through the gate") + "</h4>" + (words ? '<p class="kp-hint" role="status">' + words + "</p>" : "") + '<div class="kpar-gates">' + gs.map(function (g, i) {
+      var by = Object.keys(votes || {}).filter(function (p) { return votes[p] === i; }).map(function (p) { return p === me ? "You" : NET.name(p); }), sel = open ? !!me && (votes || {})[me] === i : on === i;
+      var body = (gs.length > 1 ? "<b>" + (i ? "Right gate" : "Left gate") + "</b>" + (g.hard ? ' <span class="kp-pill kpar-hard">Harder</span>' : "") + (sel ? ' <span class="kp-pill kp-good">' + (open ? "Your vote" : "Chosen") + "</span>" : "") : "") +
+        '<span class="kpar-foes">' + esc(g.names) + "</span>" + (g.text ? '<span class="kpar-prize">🏆 ' + esc(g.text) + "</span>" : "") + (by.length ? '<span class="kp-hint">Votes: ' + esc(by.join(", ")) + "</span>" : "");
+      return gs.length > 1 && how ? '<button type="button" class="kpar-gate' + (sel ? " kpar-on" : "") + '" data-arena="' + how + '" data-id="' + i + '" aria-pressed="' + sel + '"' + (busy ? " disabled" : "") + ">" + body + "</button>" : '<div class="kpar-gate' + (gs.length > 1 && sel ? " kpar-on" : "") + '">' + body + "</div>";
+    }).join("") + "</div>";
+  }
+  function gateList(a) { return a.gates.map(function (g) { return { names: g.foes.map(kindOf).join(", "), hard: g.hard, text: prizeText(g.prize) }; }); }
+  // one of three relics, for whoever can use it
+  function trophyHtml(a) {
+    var ks = standing(); if (!a.trophy.length || NET.guest) return "";
+    return '<h4>Pick one trophy</h4><p class="kp-hint">It stays with you until the run ends. You can awaken more of its powers with XP, in the bag.</p><div class="kpar-gates">' + a.trophy.map(function (n) {
+      var t = BAG.trophy(n), who = ks.filter(function (k) { return BAG.suits(k, n); });
+      return '<div class="kpar-gate"><b>' + esc(t.name) + '</b><span class="kp-hint">' + esc(t.item.charAt(0).toUpperCase() + t.item.slice(1)) + ". " + esc(t.material) + '.</span><span class="kpar-prize">' + esc(t.wakes) + ": " + esc(t.text) + "</span>" +
+        who.map(function (k) { return btn("trophy", ks.length > 1 ? "For " + esc(HEROES[k].name) : "Take it", "kp-sm kp-main", ' data-id="' + esc(k) + '" data-n="' + esc(n) + '" aria-label="' + esc(n + " for " + HEROES[k].name) + '"'); }).join(" ") + "</div>";
+    }).join("") + "</div><p>" + btn("notrophy", "Leave them all", "kp-sm") + "</p>";
+  }
+  var sure = false, took = "";
   function setupHtml() {
     var r = run(), a = r.arena, s = camp.scene();
     if (gone) return '<h3>2. The arena</h3><div class="kpc kpar"><h2 class="kpc-title">This run has ended</h2><p>It was ended in another window, or a new one was started there. This window can\'t go on with it.</p><div class="kp-row kpc-nav">' + btn("leave", "Leave the arena") + "</div></div>";
-    if (a.over) return '<h3>2. The arena</h3><div class="kpc kpar"><h2 class="kpc-title">The run is over</h2><p>' + (a.n ? "The party won <b>" + many(a.n, "battle") + "</b> and fell in round " + roundOf(a.n) + "." : "The party fell in its first battle.") + "</p>" + status() + keepHtml() + undoHtml() + (dropping ? '<p class="kpf-warn" role="alert">⚠ What ' + esc(unsaved().map(nameOf).join(" and ")) + " gained isn't saved to the original. Press again to leave it behind.</p>" : "") + bestHtml(10) + '<div class="kp-row kpc-nav">' + btn("leave", "Leave the arena") + "</div></div>";
+    if (a.over) return '<h3>2. The arena</h3><div class="kpc kpar"><h2 class="kpc-title">' + (a.won ? "You won the Ring of Power" : "The run is over") + '</h2><p>' + (a.won ? "Somebody drew a drop of Solomon David\'s blood, and the wish is yours. <b>" + many(a.n, "battle") + "</b> won before and after it." : a.n === FINAL ? "The party won <b>" + many(a.n, "battle") + "</b> and fell to Solomon David in the Ring of Power." : a.n ? "The party won <b>" + many(a.n, "battle") + "</b> and fell in round " + roundOf(a.n) + "." : "The party fell in its first battle.") + "</p>" + status() + keepHtml() + undoHtml() + (dropping ? '<p class="kpf-warn" role="alert">⚠ What ' + esc(unsaved().map(nameOf).join(" and ")) + " gained isn't saved to the original. Press again to leave it behind.</p>" : "") + bestHtml(10) + '<div class="kp-row kpc-nav">' + btn("leave", "Leave the arena") + "</div></div>";
     var p = party(), fb = s && a.wave === a.n && s.fb;
-    return '<h3>2. The arena</h3><div class="kpc kpar"><h2 class="kpc-title">' + esc(place(a.n)) + "</h2>" + track(a) +
-      (a.last ? '<p class="kpar-last" role="status">' + esc(lastWords(a.last)) + "</p>" : "") + status() + heroesHtml() + keepHtml() + undoHtml() + friendsHtml() +
-      (fb ? "<h4>Next through the gate</h4><div class=\"kpc-fight\">" + MAPS.thumb(MAPS.clean(fb.own.map)) + "<div><b>" + esc(fb.own.name) + '</b><p class="kp-hint">' + esc(FIGHTS.names(fb.foes)) + "</p></div></div>" : busy ? "" : "<p>" + btn("retry", "Go on", "kp-main") + "</p>") +
+    return '<h3>2. The arena</h3><div class="kpc kpar"><h2 class="kpc-title">' + esc(at(a)) + "</h2>" + (ringNow(a) ? '<p>Solomon David steps down onto the sand. He holds back to a Tier above yours, as he does with every challenger. <b>Draw one drop of his blood and you win:</b> the bout ends the moment he\'s bloodied, at half his HP.</p>' : track(a)) +
+      (a.won && a.last && a.last.ring ? '<div class="kpc-fight kpar-wish"><div><b>You\'ve won.</b><p>You drew one drop of Solomon David\'s blood, and your heart\'s desire is yours. Stop here with the win, or fight on for as long as you last. The win counts either way.</p>' + btn("finish", "Stop here, victorious", "kp-main") + "</div></div>" : "") +
+      (a.last ? '<p class="kpar-last" role="status">' + esc(lastWords(a.last)) + "</p>" : "") + (took ? '<p class="kpar-last" role="status">' + esc(took) + "</p>" : "") + status() + trophyHtml(a) + heroesHtml() + keepHtml() + undoHtml() + friendsHtml() +
+      (fb ? '<div class="kpc-fight">' + MAPS.thumb(MAPS.clean(fb.own.map)) + "<div><b>" + esc(fb.own.name) + '</b><p class="kp-hint">' + (a.gates.length > 1 ? "Both gates open onto this floor." : "") + "</p></div></div>" +
+        gatesHtml(a.gates.length ? gateList(a) : [{ names: FIGHTS.names(fb.foes) }], a.gate, a.votes, a.vote, mine() || a.vote ? "" : voting() ? "vote" : "gate", NET.HOST, voting()) + (voting() ? "<p>" + btn("count", "Count the votes now", "kp-sm") + "</p>" : "") : busy ? "" : "<p>" + btn("retry", "Go on", "kp-main") + "</p>") +
       (p.n < keys().length ? '<p class="kp-hint">Fewer foes come for a smaller party' + (p.n === 1 ? ", and a hero alone fights as a Lone Hero" : "") + ".</p>" : "") +
       '<div class="kp-row kpc-nav">' + btn("leave", "Leave for now") + btn("quit", sure ? "End this run for good?" : "End the run", sure ? "kpf-sure" : "") + "</div></div>";
   }
@@ -541,7 +645,8 @@ window.KSBDArena = function (api, camp) {
     if (gone) return "";
     if (a.over) return '<button type="button" class="kp-btn kp-main" data-campgo data-arena="new">New run</button>';
     if (mine()) return '<button type="button" class="kp-btn kp-main" data-campgo data-cmd="resume">Back to the battle</button>';
-    return '<button type="button" class="kp-btn kp-main" data-cmd="start"' + (busy || a.wave !== a.n || !standing().length ? " disabled" : "") + ">" + (step(a.n) === ROUND ? "Face the boss" : "Open the gate") + (notReady().length ? " anyway" : "") + "</button>";
+    if (a.trophy.length || voting()) return '<button type="button" class="kp-btn kp-main" data-campgo data-arena="wait" disabled>' + (a.trophy.length ? "Pick a trophy first" : "Waiting for the votes") + "</button>";
+    return '<button type="button" class="kp-btn kp-main" data-cmd="start"' + (busy || a.wave !== a.n || !standing().length ? " disabled" : "") + ">" + (ringNow(a) ? "Face Solomon David" : step(a.n) === ROUND ? "Face the boss" : "Open the gate") + (notReady().length ? " anyway" : "") + "</button>";
   }
   function overHtml(how, small) { return '<button type="button" class="kp-btn kp-main' + (small ? " kp-sm" : "") + '" data-cmd="setup">' + (how === "win" ? "Rest and go on" : "The run is over") + "</button>"; }
   // the party step during a run: who plays them, and their bags
@@ -555,12 +660,20 @@ window.KSBDArena = function (api, camp) {
   function lobby() {
     var r = run(), a = r.arena, hs = {}, fs = {};
     if (!a.over) { keys().forEach(function (k) { hs[k] = { out: wounds(k) >= 4, pick: toPick(k) }; }); friends().forEach(function (p) { fs[p] = does(p); }); }
-    return { arena: { heroes: hs, friends: fs, music: tune(null) }, ways: [], check: null, map: null, room: "", said: "", bag: [], find: "", name: r.name, at: a.over ? "The run is over" : place(a.n), title: a.over ? "The run is over" : place(a.n), text: a.over ? many(a.n, "battle") + " won." : a.last ? lastWords(a.last) : "Fight until the whole party falls.", fight: !a.over && a.wave === a.n, tier: false };
+    var on = !a.over && a.wave === a.n && !climbing();
+    return { arena: { heroes: hs, friends: fs, music: tune(null), gates: on ? gateList(a) : [], gate: a.gate, votes: a.votes, vote: a.vote, voting: on && voting() }, ways: [], check: null, map: null, room: "", said: "", bag: [], find: "", name: r.name, at: a.over ? "The run is over" : at(a), title: a.over ? a.won ? "You won the Ring of Power" : "The run is over" : at(a), text: a.over ? many(a.n, "battle") + " won." : a.last ? lastWords(a.last) + (a.trophy.length ? " The host is picking a trophy: " + a.trophy.join(", ") + "." : "") : "Fight your way to Solomon David.", fight: !a.over && a.wave === a.n, tier: false };
   }
   // for the title screen: how the run stands, or the best there's been
   function note() {
     var r = camp.runOf(ID), l = records()[0];
-    return r && r.arena && !r.arena.over ? place(r.arena.n) : l ? "Best: " + many(int(l.n, 0, 9999), "battle") + " won" : "Waves of foes until you fall";
+    return r && r.arena && !r.arena.over ? at(r.arena) : l ? "Best: " + many(int(l.n, 0, 9999), "battle") + " won" + (l.won === true ? ", and Solomon\'s blood" : "") : "Five rounds, then Solomon David";
+  }
+
+  function trophy(k, n) {
+    var a = run().arena, how; if (a.trophy.indexOf(n) < 0 || standing().indexOf(k) < 0) return;
+    how = BAG.takeTrophy(k, n); if (!how) return;
+    a.trophy = []; took = HEROES[k].name + (how === "on" ? " takes " + n + " and attunes to it." : " takes " + n + ". It's in the bag: attuning to a second relic costs 1 starting Flame.");
+    api.saveSetup();
   }
 
   // ------------------------------------------------------------ what the buttons do
@@ -575,13 +688,20 @@ window.KSBDArena = function (api, camp) {
   function forget() { var old = gone; if (!old && mine()) api.dropFight(); camp.leave(); if (!old) api.dropCamp(ID); gone = false; regear(); }
   root.addEventListener("click", function (ev) {
     var b = ev.target.closest("[data-arena]"), what = b && b.dataset.arena, was = sure, drop = dropping, un = undoing; if (!b || b.disabled) { if (sure && !b) sure = false; return; }
-    sure = dropping = false; undoing = "";
+    sure = dropping = false; undoing = ""; if (what !== "gate") took = "";
     if (what === "open") open();
     else if (busy) return;
     else if (what === "mine") NET.arena({ op: "get", key: b.dataset.id });
+    else if (what === "vote" && NET.guest) NET.arena({ op: "vote", i: +b.dataset.id });
     else if (what === "ready" || what === "unready") NET.arena({ op: "ready", on: what === "ready" });
     else if (NET.guest) return;
     else if (what === "start") start();
+    else if (what === "gate") { pick(+b.dataset.id); api.render(); again("gate", b.dataset.id); }
+    else if (what === "vote") { vote(NET.HOST, +b.dataset.id); api.render(); again("vote", b.dataset.id); }
+    else if (what === "count") { count(); api.saveSetup(); api.render(); }
+    else if (what === "trophy") { trophy(b.dataset.id, b.dataset.n); api.render(); }
+    else if (what === "notrophy") { run().arena.trophy = []; api.saveSetup(); api.render(); }
+    else if (what === "finish") { end(); api.saveSetup(); api.render(); }
     else if (what === "cancel") { UI.arenaPick = false; api.render(); }
     else if (what === "spend") spend(b.dataset.id);
     else if (what === "auto") spendFor(yours());
@@ -602,6 +722,7 @@ window.KSBDArena = function (api, camp) {
 
   return { floor: function (i) { return floorMap(FLOORS[i]); }, run: run, tune: tune, clean: clean, register: register, over: over, climb: climb, picking: picking, introHtml: introHtml, introGo: introGo, setupHtml: setupHtml, goHtml: goHtml, overHtml: overHtml, partyHtml: partyHtml, lobby: lobby, note: note, open: open, start: start, stale: stale, gains: gains, saveBack: saveBack, putBack: putBack, spendFor: spendFor, standing: standing, wave: wave, budget: budget, busy: function () { return busy; },
     fromFriend: fromFriend, fromHost: fromHost, cut: cut, guestHero: guestHero, guestReady: guestReady,
+    pick: pick, trophy: trophy, vote: vote, count: count, voting: voting, ringNow: ringNow,
     // one of its heroes, as friends' browsers need it
     snapOf: function (k) { var r = run(); return r && r.arena.heroes[k] ? r.arena.heroes[k].snap : null; }, isKey: function (k) { return KEY.test(k); } };
 };
