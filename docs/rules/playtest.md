@@ -3146,6 +3146,30 @@ It still takes two turns a round, or one when the Boss fights alone.
 
 The rules before are `TUNE=lieut_hp=two,lieut_fee=0,lieut_left=99`.
 
+## The Boss defends the gang
+
+The Boss's abilities should strengthen the gang, spend it, or shield it with the Boss's own body (December 2026). Nothing did the last. So two abilities went, and two came in. `level.py`'s fights, no trees, 10,240 each, give or take 0.8:
+
+| The Boss | Party | Tiers I to V | Alone | Tiers I to V |
+| --- | --- | --- | --- | --- |
+| Before, without the Lieutenant | 77.2 | 82, 80, 79, 72, 74 | 78.6 | 77, 77, 78, 76, 85 |
+| **Now, without the Lieutenant** | **77.2** | 82, 80, 78, 73, 73 | **80.1** | 78, 79, 79, 78, 87 |
+| **Now, any build** | **79.1** | 83, 80, 79, 76, 78 | **80.1** | 78, 77, 77, 79, 89 |
+
+| Change | Before |
+| --- | --- |
+| ***Hands Off My Crew***: take a hit meant for the crew, at half damage, once you know what it deals | *Protection Money*, which is part of *The Crew* now |
+| ***You'll Pay for That***: Tier more damage on the next Strike against a foe that dropped a lackey | *Turf*: +1 boon on ground you claimed |
+
+- **Neither old ability was missed.** With both gone and nothing in their place, the Boss won 77.2 in a party and 78.8 alone.
+- **Half damage, not the Tier less.** With only the Tier off, a Boss who took *Hands Off My Crew* first won 75.8 to 76.3 in a party (2,560 to 5,120 fights): their own HP is worth more than the lackeys it saves.
+- **Each one taken first** (5,120 fights, party / alone): *Hands Off My Crew* 76.5 / 80.3, *You'll Pay for That* 76.8 / 81.0, with its mastery 77.1 / 81.3.
+- **At 1 Flame** instead of 2, *Hands Off My Crew* gives 77.3 / 80.8.
+- **How often.** *Hands Off My Crew* comes up about once every two fights, and *You'll Pay for That* about 0.7 times in a party's fight and 1.3 times alone. The simulated Boss only takes the hit when it saves two lackeys or the Lieutenant, and leaves the Boss a third of their HP.
+- **What's left.** Alone at Tier V the Boss is still high, at 87.
+
+The other cost is `TUNE=hands_cost=1`, and the Tier off is `hands_cut=tier`.
+
 ## Still to test
 
 - Iron's Armor of 1 instead of 2: the win rates, and the gaps between Paths and between Iron's four Disciplines.

@@ -124,7 +124,7 @@ A charger who rushes, collides and smashes foes into the scenery.
 
 A leader whose crew fights for them.
 
-- **Core trait, *The Crew***: You come with a **Lackeys** mob that acts on your turn and is yours alone. It has 4 + your Tier bodies: five lackeys at Tier I, nine at Tier V. Its threshold is 1 + your Tier. At every Tier it otherwise fights as a mob of Tier I *Guild thugs* ([Foes and encounters](foes.md#sample-foes)), but with no bonus to hit and Damage 1. Lost lackeys come back between fights.
+- **Core trait, *The Crew***: You come with a **Lackeys** mob that acts on your turn and is yours alone. It has 4 + your Tier bodies: five lackeys at Tier I, nine at Tier V. Its threshold is 1 + your Tier. At every Tier it otherwise fights as a mob of Tier I *Guild thugs* ([Foes and encounters](foes.md#sample-foes)), but with no bonus to hit and Damage 1. Lost lackeys come back between fights. Out of combat, once a session, the crew turns up money, a favour or a rumour.
 - **Halo active, *Loyalty***: Each lackey Press that hits gives you 1 Flame as well, except the Presses from *Get Him!*.
 - **Signature, *That's Our Boss!*** · Action: With at least one lackey standing, the whole crew piles on one foe. It's Immobile and Exposed, and every Press against it this round gives double Flame.
 
@@ -135,8 +135,8 @@ A leader whose crew fights for them.
 | **Get Him!** | Active · Press (1 Flame) | Make a Press. Every lackey that can reach the foe Presses it too. | The foe also loses 1 Flame | The foe also loses its interrupt this round | Then make a Strike against the foe as part of the same action |
 | **Lieutenant** | Passive | One lackey is a Lieutenant, an elite that can Strike, and you keep only two others. It has your Tier's stats − 1 with a third of the HP, no bonus to hit and Damage equal to your Tier. Each of its turns costs you 2 Flame; if you don't pay, it does nothing that turn. | It fights in a Form from a tree you know | It can use two of your abilities | You have two Lieutenants; the second takes only one turn a round |
 | **Rally** | Active · Free (3 Flame) | Once a fight, while a lackey stands, bring back two lost lackeys. | Bring back three lost lackeys | They come back at Close to you | Rally also heals your Lieutenant fully; without a Lieutenant, it brings back every lost lackey instead |
-| **Turf** | Passive | At the start of a fight, claim one zone: that zone and the ones touching it are your turf. While you're on your turf, +1 boon on your first attack each round. | You also get +1 Defense on your turf | Your lackeys get the boon too | The boon applies to every attack you make there |
-| **Protection Money** | Passive | Out of combat, once a session, your crew turns up money, a favour or a rumour. | The crew turns up two of these each session | They can also find you a hiding place | Once a story, a whole district owes you a large favour |
+| **Hands Off My Crew** | Interrupt (2 Flame) | Once you know the damage of a hit on your crew or Lieutenant at Close, take it yourself instead, at half damage. | Hands Off My Crew costs 1 Flame | It reaches Short | If the attacker is at Close to you, it takes your Tier in damage |
+| **You'll Pay for That** | Passive | When a foe drops one of your lackeys, your next Strike against it deals extra damage equal to your Tier. | That Strike gets +1 boon | That Strike ignores Armor | The extra damage is twice your Tier |
 | **Swarm** | Passive | Foes at Close to two or more lackeys take a curse on attacks. | Those foes also can't Withdraw | Those foes also have −1 Guard | They take two curses instead of one |
 
 ## Edge

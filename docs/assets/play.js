@@ -709,7 +709,7 @@
   var CLANS = ["Lizard", "Panther", "Bat", "Moth", "Spider", "Viper", "Toad", "Centipede", "Wolf", "Stone Beetle", "Scorpion", "Wasp", "Fox"];
   // characters and fights saved before a Signature was renamed
   function sigNamed(n) { return { "Bladeless Cut": "Final Slash", "The Empty One Watches": "Nowhere Left", "Heaven-Reaching Blow": "Paid in Blood" }[n] || n || ""; }
-  function abNamed(n) { return { Hamstring: "Bring It Down", "Deep Mark": "Pack Tactics", "Iron Hide": "Rolling Thunder", "Belligerent Oath": "Open Wound", "Oath of Service": "Sworn Ground" }[n] || n; } // renamed in December 2026
+  function abNamed(n) { return { Hamstring: "Bring It Down", "Deep Mark": "Pack Tactics", "Iron Hide": "Rolling Thunder", "Belligerent Oath": "Open Wound", "Oath of Service": "Sworn Ground", "Turf": "You'll Pay for That", "Protection Money": "Hands Off My Crew" }[n] || n; } // renamed in December 2026
   // Until December 2026 the damage bonus was a stat called Edge. A character saved before that has the old
   // words in its abilities' text, which has to match the rules for its talents to work (texts[n].indexOf in registerGen).
   function plainDamage(s) {
@@ -963,6 +963,9 @@
     // the Boss trimmed for solo play (29 December 2026)
     "Lieutenant": [[/^One lackey is a Lieutenant that can Strike: .*?Damage equal to your Tier\./, "One lackey is a Lieutenant, an elite that can Strike, and you keep only two others. It has your Tier's stats − 1 with a third of the HP, no bonus to hit and Damage equal to your Tier. Each of its turns costs you 2 Flame; if you don't pay, it does nothing that turn."]],
     "Make an Example": [["to gain 3 Flame, or", "to gain 2 Flame, or"], ["Spending a lackey gives 4 Flame instead of 3", "Spending a lackey gives 3 Flame instead of 2"]],
+    // these took the place of Protection Money (part of The Crew now) and Turf (29 December 2026): each talent becomes the one in its place
+    "Hands Off My Crew": [["Out of combat, once a session, your crew turns up money, a favour or a rumour", "Once you know the damage of a hit on your crew or Lieutenant at Close, take it yourself instead, at half damage"], ["The crew turns up two of these each session", "Hands Off My Crew costs 1 Flame"], ["They can also find you a hiding place", "It reaches Short"], ["Once a story, a whole district owes you a large favour", "If the attacker is at Close to you, it takes your Tier in damage"]],
+    "You'll Pay for That": [[/At the start of a fight, claim one zone: that zone and the ones touching it are your turf\. While you're on your turf, \+1 boon on your first attack each round/, "When a foe drops one of your lackeys, your next Strike against it deals extra damage equal to your Tier"], ["You also get +1 Defense on your turf", "That Strike gets +1 boon"], ["Your lackeys get the boon too", "That Strike ignores Armor"], ["The boon applies to every attack you make there", "The extra damage is twice your Tier"]],
     "Judgment": [["that deals +Tier damage", "that deals extra damage equal to half your Tier, rounded up"]],
     "Plant the Staff": [[/\. The foe takes (your Tier in damage|damage equal to half your Tier, rounded up)(?=\.|$)/, ""]],
     // three Disciplines evened out from Tier to Tier (29 December 2026)
@@ -978,10 +981,10 @@
     text = (SELFISH[n] || []).reduce(function (s, x) { return s.indexOf(x[1]) < 0 ? s.replace(x[0], x[1]) : s; }, text);
     return (LONEWALL[n] || JUGG[n] || []).concat(ONCE_EACH[n] || [], LEVELED[n] || []).reduce(function (s, x) { return s.replace(x[0], x[1]); }, text);
   }
-  // a saved plan's Juggernaut abilities, and Sworn Ground, by the names and words they have now
+  // a saved plan's Juggernaut abilities, and the ones that took another's place, by the names and words they have now
   function juggNow(o) {
     if (o && o.plan) Object.keys(o.plan).forEach(function (k) {
-      if (Array.isArray(o.plan[k])) o.plan[k] = o.plan[k].map(function (x) { var n = x && abNamed(x.name); return JUGG[n] || n === "Sworn Ground" ? Object.assign({}, x, { name: n, text: talentNow(n, x.text || "") }) : x; });
+      if (Array.isArray(o.plan[k])) o.plan[k] = o.plan[k].map(function (x) { var n = x && abNamed(x.name); return JUGG[n] || ["Sworn Ground", "Hands Off My Crew", "You'll Pay for That"].indexOf(n) >= 0 ? Object.assign({}, x, { name: n, text: talentNow(n, x.text || "") }) : x; });
     });
   }
   function registerOne(key, c) {
@@ -2353,7 +2356,7 @@
     if (a.def && a.def.shootHelp && kind === "strike" && t.kind !== "mob" && t.HP < t.maxHP) { b++; why.push("Shoot the Help"); }
     if (t.has && t.has["Shield of Meat"] && t.holding && t.holding !== a.id && a.side !== t.side) { c++; why.push("Shield of Meat"); }
     if (a.has && a.has["Law in the Bones"] && t.guilty && !t.once["law" + a.id]) { b++; why.push("Law in the Bones"); t.once["law" + a.id] = true; }
-    if (turfBoon(a)) { b++; why.push("Turf"); }
+    if (payOn(a, t) && gtag(a, "payBoon")) { b++; why.push("You'll Pay for That"); }
     if (inDebt(a)) { c++; why.push("too much Debt"); }
     if (kind === "strike" && G.turn && G.turn.u === a && G.turn.strikeBoon) { b++; why.push(G.turn.strikeBoon); if (!o.preview) G.turn.strikeBoon = ""; }
     if (kind === "strike" && a.strikeUp) { b++; why.push(a.strikeUp); if (!o.preview) a.strikeUp = ""; }
@@ -2414,11 +2417,28 @@
       return lackeysOf(b).filter(function (c) { return band(c, f) === 0; }).reduce(function (n, c) { return n + (c.kind === "mob" ? c.bodies : 1); }, 0) >= 2;
     });
   }
-  // Turf: the zone a Boss claimed as the fight began, and the ones touching it
-  function onTurf(u, boss) { return !!(boss.facts && boss.facts.turf) && dist(u.pos, boss.facts.turf - 1) <= 1; }
-  function turfZones(boss) { return ZS().filter(function (q) { return onTurf({ pos: q.i }, boss); }); }
-  // Turf's talent: the Boss's lackeys get the same boon on the same ground
-  function turfBoon(a) { var b = bossOf(a); return !!b && onTurf(a, b) && gtag(b, "turfCrew") && (gtag(b, "turfAll") || !(a.roundFlags && a.roundFlags.turf)); }
+  // You'll Pay for That: a foe that dropped one of a Boss's lackeys, until that Boss's next Strike against it, hit or miss
+  function crewDropped(t, src) {
+    var b = src && src.side !== t.side && bossOf(t);
+    if (b && gtag(b, "pay") && !(src.owed || {})[b.id]) { (src.owed = src.owed || {})[b.id] = 1; log("pc", nm(src) + " will pay for that: " + nm(b) + "'s next Strike against it deals +" + payOn(b, src) + " damage."); }
+  }
+  function payOn(a, t) { return t && t.owed && t.owed[a.id] && gtag(a, "pay") ? a.T * (gtag(a, "payTwice") ? 2 : 1) : 0; }
+  // Hands Off My Crew: the damage of a hit on the lackeys is known, and their Boss may take half of it in their place
+  async function crewSaved(a, t, dmg, area) {
+    var b = bossOf(t);
+    if (!b || a.side === t.side || dmg <= 0 || !b.gints) return null;
+    var c = b.gints.filter(function (x) { return x.on === "crewHit" && band(b, t) <= x.r && gIntUsable(b, x, a); })[0];
+    if (!c) return null;
+    var mine = Math.ceil(dmg / 2), mob = t.kind === "mob", lost = mob ? Math.min(t.bodies, Math.max(1, Math.floor(dmg / t.thr)) + (area ? 1 : 0)) : dmg >= gLeft(t) ? 9 : 0;
+    var go = b.ctrl === "me" && asks()
+      ? await askModal(b, c.src, nm(a) + " hits " + nm(t) + " for <b>" + dmg + "</b> damage" + (mob ? ": " + lost + (lost === 1 ? " lackey goes" : " lackeys go") + " down." : lost ? ", enough to drop them." : "."),
+        [{ label: "Take it yourself (" + gIntCost(b, c, a) + " Flame)", text: mine + " damage to you, and none to them", v: true }, { label: "Let it happen", v: null }])
+      : lost >= Math.min(2, mob ? t.bodies : 9) && gLeft(b) - mine >= b.maxHP * 0.35; // the computer: two lackeys or a Lieutenant, and never its last third
+    if (!go) return null;
+    gIntSpend(b, c, G.turn && G.turn.u.side !== b.side ? G.turn.u : null, a);
+    log("pc", nm(b) + " answers with <b>" + esc(c.src) + "</b> and takes the blow meant for " + nm(t) + ", at half.");
+    return { u: b, c: c, n: mine };
+  }
   // the lowest total that crits (20, unless an ability says so)
   function markAt(a, x, kind, t, ctx, n) { if (a.gp && a.gp.length) gmatch(a, x, kind, t, ctx).forEach(function (c) { n = Math.min(n, gv(c.n, a)); }); return n; }
   // Read the Line: boons() names it (and uses it up), and it adds to the roll, not a boon
@@ -2445,7 +2465,6 @@
       if (icv) onceUse(a, icv);
       if (o.ignCover || icv) def -= cov;
     }
-    if (a.roundFlags && bossOf(a)) a.roundFlags.turf = true;
     if (a.roundFlags) a.roundFlags["ro:" + t.id] = true; // it has attacked them this round
     if (nat <= 5 && a.gp && !o.palm) gtrig(a, "lowRoll", t);
     if (a.has && a.has["Dedicated to Foolishness"] && nat <= 5 && kind !== "clash" && !o.palm) { var laugh = nat === 1 && gtag(a, "holyFool") ? 3 : 1; addFlame(a, laugh); log("pc", nm(a) + " rolls a " + nat + " and laughs it off: +" + laugh + " Flame (" + (laugh > 1 ? "Holy Fool" : "Dedicated to Foolishness") + ")."); }
@@ -2525,6 +2544,7 @@
       if (!G.firstBlood && src) { G.firstBlood = true; moment(src.name + " drew first blood on " + t.name + "."); }
       t.bodies -= k;
       log("dmg", nm(t) + " loses " + k + " bod" + (k > 1 ? "ies" : "y") + " (" + t.bodies + " left)" + veil(t, "") + ".", o.math ? o.math.concat([n + " ÷ threshold " + t.thr + " = " + k + " bod" + (k > 1 ? "ies" : "y") + (o.area ? " (area +1)" : "")]) : null);
+      crewDropped(t, src);
       if (t.bodies <= 0) { defeat(t, src); return n; }
       routCheck(t);
       return n;
@@ -2719,6 +2739,7 @@
       }
     });
     if (t.lieut) {
+      crewDropped(t, src);
       t.down = true; t.HP = 0; t.vig = 0;
       log("dmg", nm(t) + " goes down." + (byId(t.owner) && inLoadout(byId(t.owner), "Rally") ? " Rally can bring them back." : ""));
       moment(t.name + " went down" + (src ? " to " + src.name : "") + ".");
@@ -3684,13 +3705,13 @@
     o = o || {};
     var n = o.blow ? o.blow.n : flameEst(blowFlame(w, o), how);
     n += a.edge + (o.edge || 0) + (o.dmg || 0) + (o.will || 0) + nextDmg(a);
-    n += lawDmg(a, t) + fedByWounds(a) + corona(a);
+    n += lawDmg(a, t) + fedByWounds(a) + payOn(a, t) + corona(a);
     if (a.gp) { var gx = gctx(a, t, "strike", Object.assign({}, o, { preview: true })); gx.preview = true; n += gsum(a, "edge", "strike", t, gx).n; }
     if (a.kind === "mob" && a.bodies >= 3) n += Math.floor(a.bodies / 3);
     if (r && r.crit) n += a.T;
     if (o.declared || (w > 0 && w >= a.F && !S(a, "Pacified"))) n += a.T;
     if (o.bonusOnly) n = a.edge + (o.mainDmg || 0);
-    n -= o.ignoreArmor || metalOn(a, t) ? 0 : Math.max(0, armorOf(t) - (o.pierce || 0) - (a.pierce || 0));
+    n -= o.ignoreArmor || metalOn(a, t) || payOn(a, t) && gtag(a, "payPierce") ? 0 : Math.max(0, armorOf(t) - (o.pierce || 0) - (a.pierce || 0));
     if (S(a, "Weakened")) n = Math.floor(n / 2);
     if (S(t, "Vulnerable")) n += 2;
     if (o.mult >= 2) n *= o.mult;
@@ -4723,7 +4744,7 @@
     var more = o && o.area; // an area is one attack, on several people: startTurn() or the next attack ends it
     if (!(more && o.noPay)) a.justGuilty = false;
     try { var r = await strikeAll(a, t, w, o); await duelDue(); return r; }
-    finally { nextDmgDone(a); if (!more) a.justGuilty = false; G.units.forEach(function (x) { if (x.feintHush === "struck") x.feintHush = null; }); }
+    finally { if (t.owed) delete t.owed[a.id]; nextDmgDone(a); if (!more) a.justGuilty = false; G.units.forEach(function (x) { if (x.feintHush === "struck") x.feintHush = null; }); }
   }
   async function strikeAll(a, t, w, o) {
     swoop(a, t, o);
@@ -5001,6 +5022,7 @@
     if (oneCut(a) || o.label === "Final Slash") { dmg += 1; notes.push("One Cut +1"); }
     if (finishing(a, t)) { dmg += 2; notes.push("Finishing Blow +2"); }
     if (fedByWounds(a)) { dmg += fedByWounds(a); notes.push("Fed by Wounds +" + fedByWounds(a)); }
+    if (payOn(a, t)) { dmg += payOn(a, t); notes.push("You'll Pay for That +" + payOn(a, t)); if (gtag(a, "payPierce")) ignore = true; }
     if (a.borrowed) { dmg += a.borrowed.n; notes.push((a.borrowed.why || "Borrowed Strength") + " +" + a.borrowed.n); a.borrowed = null; }
     if (a.def && a.def.kill) { dmg += 2; notes.push("Kill +2"); }
     if (o.bothDmg && o.both) { dmg += gv(o.bothDmg, a); notes.push("both rolls hit +" + gv(o.bothDmg, a)); }
@@ -5055,6 +5077,8 @@
     var dmath = ["Strike damage: " + a.name + " → " + t.name, "Wager " + w + (blow.w !== w ? ", counted as " + blow.w : "") + " Flame: " + blow.txt, bonusMath(a, o.edge)].concat(notes);
     if (arm === 0 && armorOf(t) > 0) dmath.push("Armor " + armorOf(t) + " pierced or ignored");
     dmath.push("= " + Math.max(0, dmg) + " damage" + (t.kind === "mob" ? " (a mob loses a body per " + t.thr + ")" : ""));
+    var saved = await crewSaved(a, t, dmg, !!o.area && o.noPay);
+    if (saved) { t = saved.u; dmg = saved.n; dmath.push(saved.c.src + ": " + t.name + " takes half, " + dmg); pathFlame(t, a, "hit"); }
     var wasB = bloodied(t);
     var past = gx && gmatch(a, "pastVig", "strike", t, gx).length > 0;
     var hpWas = t.HP;
@@ -5105,6 +5129,7 @@
     }
     if (t.gp && t.gp.length) { gtrig(t, "hit", a, {}); if (dealt > 0) gtrig(t, "hurt", a, {}); }
     toadStings(t, a);
+    if (saved) for (var si = 0; si < saved.c.do.length; si++) if (saved.c.do[si].e !== "takeHalf" && alive(a)) await gIntAlso(t, saved.c, saved.c.do[si], a, t, []);
     await settleScars();
     // Divide the Many: a second foe at Close to the target takes half
     if (a.has && a.has["Divide the Many"] && !o.area && dmg > 1) {
@@ -7466,8 +7491,8 @@
   function wagerChoices(u, t, min, max, o) {
     o = o || {};
     if (o.gen && o.gen.bleed && !o.bled) return asBled(u, o.gen, function () { return wagerChoices(u, t, min, max, Object.assign({}, o, { bled: 1 })); });
-    var dark = darkArm(t), arm = o.ignoreArmor || dark ? 0 : Math.max(0, armorOf(t) - (u.pierce || 0) - (u.form === "First Cut" ? 1 : 0)), out = [];
-    var base = u.edge + nextDmg(u) + corona(u) + (u.kind === "mob" && u.bodies >= 3 ? Math.floor(u.bodies / 3) : 0) + (oneCut(u) || o.slash ? 1 : 0) + (o.slash ? u.T : o.judge ? Math.ceil(u.T / 2) : 0) + (o.paid ? paidFor(u) : 0) + finishing(u, t) + fedByWounds(u) + lineOn(u, t) + (o.will || 0);
+    var dark = darkArm(t), arm = o.ignoreArmor || dark || payOn(u, t) && gtag(u, "payPierce") ? 0 : Math.max(0, armorOf(t) - (u.pierce || 0) - (u.form === "First Cut" ? 1 : 0)), out = [];
+    var base = u.edge + nextDmg(u) + corona(u) + (u.kind === "mob" && u.bodies >= 3 ? Math.floor(u.bodies / 3) : 0) + (oneCut(u) || o.slash ? 1 : 0) + (o.slash ? u.T : o.judge ? Math.ceil(u.T / 2) : 0) + (o.paid ? paidFor(u) : 0) + finishing(u, t) + fedByWounds(u) + payOn(u, t) + lineOn(u, t) + (o.will || 0);
     var ga = o.gen || {};
     if (ga.edge && ga.edge !== "W") base += gv(ga.edge, u);
     if (ga.edgeFrom) base += (ga.edgeFrom === "Guard" ? u.guard : u.halo || 0) - u.edge;
@@ -8620,7 +8645,6 @@
       case "clasher": return !!ctx.clasher;
       case "lost": return (ctx.lost || 0) >= +arg;
       case "noKit": return !!u.noKit;
-      case "onTurf": return onTurf(u, u);
       case "fact": return !!(u.facts && u.facts[arg]);
       case "usedNow": return !!(G.turn && G.turn.u === u && G.turn.used[arg]);
       case "used": return !!u.gonce["a:" + arg];
@@ -9906,9 +9930,8 @@
       if (!G.over) { a.down = true; a.HP = Math.min(0, hp); a.vig = 0; log("dmg", nm(a) + " falls."); }
     }
   }
-  // Before the first round, one question at a time: what only the player knows (is this your
-  // turf, does this fight decide your geas), and turns taken early
-  var ASKS = ["turf", "geas", "fed", "blades", "partner", "arrow", "loose", "owes", "terms", "mount", "trap", "post"];
+  // Before the first round, one question at a time: what only the player knows (does this fight decide your geas), and turns taken early
+  var ASKS = ["geas", "fed", "blades", "partner", "arrow", "loose", "owes", "terms", "mount", "trap", "post"];
   async function gAsk(u, k, src, me, tok) {
     var yn = { geas: "Does this fight stand between " + u.name + " and the task of their geas?" }[k];
     var ask = function (body, opts) { return askModal(u, src, body, opts, opts.length > 4 ? "kp-mgrid" : ""); };
@@ -9930,16 +9953,6 @@
       if (me && gz.length) gp = (await ask("Which hex does " + nm(u) + " swear to hold? While they're at Close to it, they can't be moved, and any foe that walks up to it is Guilty.", (gp === null ? [] : [gp]).concat(gz.filter(function (z) { return z !== gp; })).map(function (z) { return { label: ZS()[z].name, text: bandName(dist(u.pos, z)) + " from " + u.name, v: z + 1 }; }))) - 1;
       if (G.token !== tok || gp === null || !(gp >= 0)) return;
       swearGround(u, gp);
-      return;
-    }
-    if (k === "turf") {
-      // the computer claims the next zone toward the foes: the one it stands in touches it
-      var nf0 = nearestFoe(u), claim = nf0 && band(u, nf0) > 0 ? toward(u, nf0).to : u.pos;
-      if (claim === undefined) claim = u.pos;
-      if (me) claim = (await ask("Which zone does " + nm(u) + " claim? That zone and the ones touching it are their turf.", [ZS()[claim]].concat(ZS().filter(function (q) { return q.i !== claim; })).map(function (q) { return { label: q.name, text: bandName(dist(u.pos, q.i)) + " from " + u.name, v: q.i + 1 }; }))) - 1;
-      if (G.token !== tok) return;
-      u.facts.turf = claim + 1;
-      log("pc", nm(u) + " claims " + esc(ZS()[claim].name) + ": their turf is " + turfZones(u).map(function (q) { return esc(q.name); }).join(", ") + " (" + esc(src) + ").");
       return;
     }
     if (k === "owes" || k === "terms") {
@@ -13698,7 +13711,6 @@
         (pp ? '<span class="kp-aoetag">' + esc(pp.tag) + "</span>" : "") +
         '<div class="kp-colh"><span class="kp-zn">' + esc(z.name) + "</span>" + (lab ? '<span class="kp-zr">' + esc(lab) + "</span>" : "") + chips +
         traps.map(function (tr) { return '<span class="kp-feat kp-f-trap kp-fi" title="' + esc(byId(tr.by).name + "'s " + (tr.line ? "line" : "trap") + " (" + tr.name + ")" + (tr.line ? ": a foe that crosses or attacks across it is hurt and stopped" : (tr.own ? ", hidden from foes" : "") + ": springs on the first foe to " + (tr.leave ? "enter or leave" : "enter"))) + '">' + (tr.line ? "┅" : "⌖") + "</span>"; }).join("") + 
-        heroes().filter(function (b) { return alive(b) && b.has && b.has.Turf && onTurf({ pos: c }, b); }).map(function (b) { return '<span class="kp-feat kp-fi" title="' + esc(b.name + "'s turf (Turf)") + '">⚑</span>'; }).join("") +
         heroes().filter(function (b) { return alive(b) && b.post && b.post.z === c; }).map(function (b) { return '<span class="kp-feat kp-fi" title="' + esc(b.name + "'s sworn ground (Sworn Ground)") + '">⛨</span>'; }).join("") + "</div>" +
         (mi ? '<span class="kp-mv' + (mi.cost === "Move" ? " kp-mv-plain" : "") + '"><b>' + esc(mi.cost) + "</b>" + mi.notes.map(function (n) { return "<i>" + n + "</i>"; }).join("") + "</span>" : "") +
         '<div class="kp-dzt">' +

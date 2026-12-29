@@ -306,8 +306,9 @@ SAID = {
     "One lackey is a Lieutenant, an elite that can Strike, and you keep only two others": [tag("lieut")],
     "It has your Tier's stats - 1 with a third of the HP, no bonus to hit and Damage equal to your Tier": NOTE,  # in addLieuts, play.js
     "Each of its turns costs you 2 Flame; if you don't pay, it does nothing that turn": NOTE,  # lieutPaid
-    "At the start of a fight, claim one zone: that zone and the ones touching it are your turf": [trig("fightStart", "ask", ask="turf")],
-    "While you're on your turf, +1 boon on your first attack each round": [P("boon", n=1, on="attack", **iff("firstRound", "onTurf"))],
+    "Once you know the damage of a hit on your crew or Lieutenant at Close, take it yourself instead, at half damage":
+        [dict(x="int", on="crewHit", who="ally", r=0, do=[dict(e="takeHalf")])],  # crewSaved, play.js
+    "When a foe drops one of your lackeys, your next Strike against it deals extra damage equal to your Tier": [tag("pay")],  # payOn
     "+1 Defense against edged weapons": [P("def", n=1, **iff("aTag:Bladed"))],
     "Your crits happen on 19+ while you're Concealed": [P("critOn", n=19, on="strike", **iff("concealed"))],
     "Once a round, when a Strike of yours deals damage to a target, you can make it Poisoned":
@@ -1186,10 +1187,12 @@ TALENTS = {
         "It fights in a Form from a tree you know": [tag("lieutForm")],
         "It can use two of your abilities": [tag("lieutAbil")],
         "You have two Lieutenants; the second takes only one turn a round": [tag("lieut2")]},
-    "Turf": {
-        "You also get +1 Defense on your turf": [P("def", n=1, **iff("onTurf"))],
-        "The boon applies to every attack you make there": [prider("Turf", on="boon", swap={"firstRound": "always"}), tag("turfAll")],
-        "Your lackeys get the boon too": [tag("turfCrew")]},
+    "Hands Off My Crew": {
+        "If the attacker is at Close to you, it takes your Tier in damage": [irider("Hands Off My Crew", do=[dict(e="hurtSrc", n="T", close=1)])]},
+    "You'll Pay for That": {
+        "That Strike gets +1 boon": [tag("payBoon")],
+        "That Strike ignores Armor": [tag("payPierce")],
+        "The extra damage is twice your Tier": [tag("payTwice")]},
     "Swarm": {
         "Those foes also can't Withdraw": [tag("swarmHold")],
         "Those foes also have -1 Guard": [tag("swarmGuard")],

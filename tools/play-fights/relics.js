@@ -572,8 +572,6 @@ function tests({ X, mk, diff }) {
   T['Momentum: +3 at a low Tier'] = async () => { const c = mk({ T: 1, abil: ['Momentum'], tal: { Momentum: ['The bonus is +3 damage instead, or your Tier if that\'s higher'] } }); c.u.bandsTurn = 2; return sum(c.u, 'edge', 'strike', c.f) === 3; };
   // ---- Boss
   T['Meat Shield'] = async () => { const c = mk({ abil: ['Meat Shield'], turn: 'foe' }); return int(c, 'Meat Shield').do[0].e === 'lackey'; };
-  T['Turf'] = async () => { const c = mk({ abil: ['Turf'] }); const a = net(c.u, c.f, 'press'); c.u.facts = { turf: 1 }; const on = net(c.u, c.f, 'press') - a, near = c.Z[0].links[0]; c.X.setCell(c.u, near); c.X.setCell(c.f, near); const by = net(c.u, c.f, 'press') - a, far = c.Z.find(z => c.X.dist(0, z.i) === 2).i; c.X.setCell(c.u, far); c.X.setCell(c.f, far); return on === 1 && by === 1 && net(c.u, c.f, 'press') - a === 0 || [on, by]; };
-  T['Turf: the computer claims a zone'] = async () => { const c = mk({ abil: ['Turf'], at: 2 }); await c.X.gBefore(c.G.token); const z = c.u.facts.turf - 1; return c.X.dist(0, z) === 1 && c.X.dist(z, c.f.pos) === 1 && c.has('claims') || [c.u.facts, c.f.pos]; };
   // ---- Sword
   T['Through Many: a hit deals damage equal to your damage bonus to others in the band, whatever their Armor'] = async () => { const f = async (o, tal) => { const c = mk(Object.assign({ lo: ['Through Many'], two: 1, F: 8, tal: { 'Through Many': tal || [] } }, o)); c.g.armor = 1; if (o.def) c.g.Def = o.def; c[o.miss ? 'miss' : 'hit'](); const h = c.f.HP, g = c.g.HP, r = await c.run('Through Many', { wager: 6 }); return [r, h - c.f.HP, g - c.g.HP, c.u.edge]; }; const a = await f({}), b = await f({ miss: 1 }), d = await f({ at2: 1 }), m = await f({}, ['The other foes take the same damage as the first']), hi = await f({ def: 90 }), far = await f({ at: 2, at2: 2 }); return a[0] === '' && a[1] > a[3] && a[2] === a[3] && b[2] === 0 && hi[0] === '' && hi[1] === a[1] && hi[2] === 0 && d[2] === 0 && m[2] === m[1] && far[0] !== '' || JSON.stringify([a, b, d, m, hi, far]); };
   T['Through Many: a line within range, from you through the foe'] = async () => {
@@ -1074,7 +1072,50 @@ function tests({ X, mk, diff }) {
   T['Make an Example: free, once a turn'] = async () => { const c = mk({ disc: 'The Boss', ally: 1, lo: ['Make an Example'] }); const w = c.G.units.find(x => x.crew), acts = c.G.turn.acts, F = c.u.F; const r = await c.run('Make an Example'), again = c.X.action('Make an Example').avail(c.u, c.f); return r === '' && c.G.turn.acts === acts && w.bodies === 5 && c.u.F === F + 2 && again === 'already used this turn' || [r, c.G.turn.acts, w.bodies, c.u.F, again]; };
   T['Rally: free, once a fight, while a lackey stands'] = async () => { const c = mk({ disc: 'The Boss', ally: 1, lo: ['Rally'] }); const w = c.G.units.find(x => x.crew), av = () => c.X.action('Rally').avail(c.u, c.f), acts = c.G.turn.acts; w.bodies = 0; const none = av(); w.bodies = 2; c.u.F = 2; const poor = av(); c.u.F = 4; const r = await c.run('Rally'); return none === 'no lackeys left' && poor === 'needs 3 Flame' && c.u.F === 1 && r === '' && w.bodies === 4 && c.G.turn.acts === acts && av() === 'already used this fight' || [none, r, w.bodies, av()]; };
   T['Swarm: the Lieutenant counts'] = async () => { const c = boss({ abil: ['Swarm'] }); const at = n => { c.crew.bodies = n; return net(c.f, c.u, 'press'); }; const two = at(2), one = at(1); c.l.down = true; const alone = at(1); return two === one && alone - one === 1 || [two, one, alone]; };
-  T['Turf: your lackeys too'] = async () => { const f = tal => { const c = boss({ abil: ['Turf'], tal: { Turf: tal } }); const a = net(c.l, c.f, 'press'), b = net(c.crew, c.f, 'press'); c.u.facts = { turf: 1 }; return [net(c.l, c.f, 'press') - a, net(c.crew, c.f, 'press') - b].join(); }; return f([]) === '0,0' && f(['Your lackeys get the boon too']) === '1,1'; };
+  // Hands Off My Crew and You'll Pay for That. Threshold 2 at Tier I, 3 at Tier II
+  const HANDS = 'Hands Off My Crew', PAY = "You'll Pay for That", crewed = o => { const c = mk(Object.assign({ disc: 'The Boss', ally: 1, F: 5 }, o)); c.crew = c.G.units.find(x => x.crew); c.X.setCell(c.crew, 0); c.u.ctrl = 'ai'; c.u.intReady = true; c.u.halo = 0; return c; };
+  const foeHits = async (c, w, t) => { c.f.F = 9; c.hit(); const h = c.u.HP + c.u.vig, b = c.crew.bodies; await c.X.strike(c.f, t || c.crew, w, { noClash: true }); return [h - c.u.HP - c.u.vig, b - c.crew.bodies]; };
+  T['Hands Off My Crew: half the damage to the Boss, none to the crew, for 2 Flame and the interrupt'] = async () => {
+    const f = async (abil, set) => { const c = crewed({ abil }); c.u.path = 'none'; Object.assign(c.u, set || {}); const r = await foeHits(c, 6); return [r[0], r[1], c.u.F, c.u.intReady]; };
+    const no = await f([]), yes = await f([HANDS]), poor = await f([HANDS], { F: 1 }), used = await f([HANDS], { intReady: false }), low = await f([HANDS], { HP: 3, vig: 0 });
+    return no[0] === 0 && no[1] >= 2 && yes[0] > 0 && yes[1] === 0 && yes[2] === 3 && yes[3] === false && [poor, used, low].every(r => r[0] === 0 && r[1] > 0) || [no, yes, poor, used, low];
+  };
+  T['Hands Off My Crew: the player is asked once the damage is known'] = async () => {
+    const ui = window.KSBDPlay.ui, f = async pick => {
+      const c = crewed({ abil: [HANDS] }), b = c.crew.bodies, h = c.u.HP + c.u.vig; c.u.ctrl = 'me'; ui.setup.ask = true; c.f.F = 9; c.hit();
+      const p = c.X.strike(c.f, c.crew, 6, { noClash: true }); let n = 0;
+      for (let i = 0; i < 100 && !n; i++) { await new Promise(z => setTimeout(z, 3)); if (ui.modal) { n = +(/for <b>(\d+)<\/b> damage/.exec(ui.modal.body) || [])[1] || -1; ui.modal.resolve(ui.modal.opts[pick].v); } }
+      await p; ui.setup.ask = false; return [n > 0, h - c.u.HP - c.u.vig === (pick ? 0 : Math.ceil(n / 2)), c.crew.bodies === b].join('/');
+    };
+    const r = [await f(0), await f(1)]; return r.join() === 'true/true/true,true/true/false' || r;
+  };
+  T['Hands Off My Crew: 1 Flame with Talent A, Short with B, and the mastery hurts a foe at Close'] = async () => {
+    const f = async (tal, at, far) => { const c = crewed({ abil: [HANDS], tal: { [HANDS]: tal }, at }); if (far) c.X.setCell(c.crew, c.Z[0].links[0]); const h = c.f.HP; c.f.reach = 2; const r = await foeHits(c, 6); return [r[1] === 0, c.u.F, h - c.f.HP].join('/'); };
+    const M = 'If the attacker is at Close to you, it takes your Tier in damage';
+    const r = [await f([]), await f(['Hands Off My Crew costs 1 Flame']), await f([], 0, 1), await f(['It reaches Short'], 0, 1), await f([M]), await f([M], 1)];
+    // Heroics: the Strike hits the Boss, so 1 Flame comes back
+    return r.map(x => x.split('/')[0]).join() === 'true,true,false,true,true,true' && +r[1].split('/')[1] === +r[0].split('/')[1] + 1 && r[0].endsWith('/0') && r[4].endsWith('/2') && r[5].endsWith('/0') || r;
+  };
+  T['Hands Off My Crew: for the Lieutenant, when the hit would drop it'] = async () => { const c = boss({ abil: [HANDS], F: 5 }); c.u.ctrl = 'ai'; c.u.intReady = true; c.crew.bodies = 2; const h = c.l.HP; await foeHits(c, 8, c.l); return c.l.HP === h && !c.l.down && c.has(HANDS) || [h, c.l.HP]; };
+  T["You'll Pay for That: Tier more damage on the next Strike against a foe that drops a lackey, once"] = async () => {
+    const f = async (abil, tal, how) => {
+      const c = crewed({ abil, tal: { [PAY]: tal || [] }, fArm: 3 }); c.f.armor = 3;
+      if (how === 'press') { c.crew.pressBody = 0; await c.X.press(c.f, c.crew, {}); } else if (how !== 'none') await foeHits(c, 6);
+      const boon = net(c.u, c.f, 'strike'), out = []; for (let i = 0; i < 2; i++) { c.u.F = 9; c.f.F = 0; c.f.pressHits = 0; c.G.turn = c.X.newTurnCtx(c.u, 2); if (how === 'miss' && !i) { c.miss(); await c.X.strike(c.u, c.f, 6, {}); } c.hit(); out.push(await c.strike(6)); } return [out[0], out[1], boon];
+    };
+    const T2 = 2, no = await f([]), yes = await f([PAY]), calm = await f([PAY], [], 'none'), press = await f([PAY], [], 'press'), miss = await f([PAY], [], 'miss'), boon = await f([PAY], ['That Strike gets +1 boon']), arm = await f([PAY], ['That Strike ignores Armor']), twice = await f([PAY], ['The extra damage is twice your Tier']);
+    return no[0] === no[1] && yes[0] - yes[1] === T2 && yes[1] === no[1] && calm[0] === no[0] && press[0] - press[1] === T2 && miss[0] === no[0] && boon[2] - yes[2] === 1 && arm[0] - yes[0] === 3 && arm[1] === no[1] && twice[0] - twice[1] === 2 * T2 || [no, yes, calm, press, miss, boon, arm, twice];
+  };
+  T['A Boss saved with Turf and Protection Money'] = async () => {
+    const K = window.KSBDPlay, R = 'ksbd-play-roster-v1', was = localStorage[R];
+    localStorage[R] = JSON.stringify({ old: { name: 'Old', path: 'Iron', pathArmor: 1, disc: 'The Boss', tier: 3, Def: 8, HP: 30, armor: 1, guard: 3, edge: 3, form: '', abil: ['Turf', 'Protection Money'], loadout: [], sig: "That's Our Boss!", sigSlot: 'Action', sigText: '', halo3: '',
+      plan: { actions: [], watch: [], always: [{ name: 'Turf', text: "At the start of a fight, claim one zone: that zone and the ones touching it are your turf. While you're on your turf, +1 boon on your first attack each round. Talents: Your lackeys get the boon too. Mastery: The boon applies to every attack you make there." }, { name: 'Protection Money', text: 'Out of combat, once a session, your crew turns up money, a favour or a rumour. Talents: The crew turns up two of these each session.' }] } } });
+    try {
+      K.setup({ party: { 'c:old': 'ai' }, enc: 'bridge', ask: false, speed: 0, tier: 0 });
+      const u = K.state().units.find(x => x.key === 'c:old'), i = u.gints.find(x => x.src === HANDS), tags = u.gp.filter(x => x.x === 'tag').map(x => x.k).sort().join();
+      return !!u.has[HANDS] && !!u.has[PAY] && !u.has.Turf && !!i && i.cost === 1 && tags === 'pay,payPierce,payTwice' || [Object.keys(u.has), i, tags];
+    } finally { if (was === undefined) delete localStorage[R]; else localStorage[R] = was; }
+  };
   // ---- Debt and contracts
   T['Debt: the limit'] = async () => { const c = mk({}); const lim = c.X.debtLimit(c.u), a = net(c.u, c.f, 'press'); for (let i = 0; i < lim - 1; i++) c.X.takeDebt(c.u, 'test'); const b = net(c.u, c.f, 'press'); c.X.takeDebt(c.u, 'test'); return a === b && net(c.u, c.f, 'press') - a === -1 && c.X.inDebt(c.u); };
   T['Good Credit'] = async () => mk({ abil: ['Good Credit'] }).X.debtLimit(mk({ abil: ['Good Credit'] }).u) - mk({}).X.debtLimit(mk({}).u) === 2;

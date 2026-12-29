@@ -494,6 +494,7 @@
     if (S.discipline === "The Hunter") { renameAbility("Hamstring", "Bring It Down"); renameAbility("Deep Mark", "Pack Tactics"); }
     if (S.discipline === "Belligerent Knight") renameAbility("Belligerent Oath", "Open Wound"); // 28 December 2026
     if (S.discipline === "Wall of Throne") renameAbility("Oath of Service", "Sworn Ground"); // 29 December 2026
+    if (S.discipline === "The Boss") { renameAbility("Turf", "You'll Pay for That"); renameAbility("Protection Money", "Hands Off My Crew"); } // the same day
     Object.keys(S.abilities).forEach(function (a) {
       var ab = byName(d.abilities, a);
       if (!ab) { S.lost.push({ n: a, gift: !!S.abilities[a].gift }); delete S.abilities[a]; }
