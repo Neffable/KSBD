@@ -1896,12 +1896,38 @@ def on_the_road(t, d, src):
 
 def hide_max(a):
     h = a.m['howl']
-    return (h['hide'] * a.T + h.get('pelt', 0)) * (2 if h.get('double') else 1)
+    return int((h['hide'] * a.T + h.get('pelt', 0)) * (2 if h.get('double') is True or h.get('double') == 1 else h.get('double') or 1) + .5)
+
+
+def mend(a, n):
+    """The Hide regains HP. A Name to Answer To, tidied: once a round it regains more, whatever mended it."""
+    h, was = a.m['howl'], a.hide
+    a.hide = min(hide_max(a), a.hide + n)
+    if h.get('call_name') and n > 0 and getattr(a, 'named_r', 0) != ROUND[0]:
+        a.named_r = ROUND[0]
+        a.hide = min(hide_max(a), a.hide + h['call_name'])
+    STAT['mend'] += a.hide - was
+
+
+def is_savage(a):
+    h = a.m['howl']
+    return bool(a.beast and not h.get('tame') and (not a.hide or h.get('lost')))
+
+
+def door(a, foes, scale, h):
+    """Bigger Than the Door: once a fight, the Strike is a Sweep at full damage. Who else it can reach."""
+    if not h.get('door') or 'door' in a.used or ROUND[0] < HALO_ROUND or not a.beast:
+        return []
+    return at_close(foes)
 
 
 def hide_breaks(a):
     """Howl of the Cursed: the Hide is gone, and the beast is savage until some of it is back."""
     h = a.m['howl']
+    if h.get('rehowl') and 'rehowl' not in a.used:
+        a.used.add('rehowl')  # Hackles Up, tidied: The Howl tears out of you
+        for f in a.foes_now:
+            f.howled = True
     if h.get('named') and 'named' not in a.used:
         a.used.add('named')  # It Knows My Name: once a fight, the last of it holds
         a.hide = 1
@@ -1920,7 +1946,8 @@ def mended(a):
         a.vig = a.old_vig
         own = min(n, a.maxHP - a.HP)
         a.HP += own
-        a.hide = min(hide_max(a), a.hide + n - own)
+        if n > own:
+            mend(a, n - own)
 
 
 def lash(a, allies, foes, t):
@@ -1928,7 +1955,10 @@ def lash(a, allies, foes, t):
     h = a.m['howl']
     if not a.beast or a.hide and not h.get('lost') or h.get('tame'):
         return
+    STAT['lash'] += 1
     near = [e for e in foes if e.alive() and e is not t]
+    if h.get('free_miss'):
+        return
     if h.get('named') and near and random.random() < MATE_CLOSE[0]:
         take(near[0], a.T)
         return
@@ -1948,13 +1978,17 @@ def beast_turn(a, h, allies, foes):
     if not a.changed:
         a.beast = a.changed = True
         a.hide, a.old_vig = hide_max(a), getattr(a, 'vig', 0)
+        a.foes_now = foes
+        for f in at_close(foes) if h.get('look') else ():
+            f.F = max(0, f.F - 1)  # The Look on Their Faces
     else:
         mended(a)
         if a.hide:
-            a.hide = min(hide_max(a), a.hide + h.get('knit', 0))  # Flesh Knits
+            if h.get('knit'):
+                mend(a, h['knit'])  # Flesh Knits
         elif h.get('back') and 'back' not in a.used and ROUND[0] > 1:
             a.used.add('back')  # Come Back
-            a.hide = h['back'] * a.T
+            mend(a, h['back'] * a.T)
             return 1
     if a.beast and h.get('call') and 'howl' not in a.used and ROUND[0] > 1:
         answered = 0
@@ -1969,6 +2003,10 @@ def beast_turn(a, h, allies, foes):
                     p.lucky = 1
                 else:
                     p.F = min(10, p.F + 1)
+        if h.get('self_howl') == 'hide':
+            mend(a, a.T)
+        elif h.get('self_howl') and not (h['self_howl'] == 'one' and answered):
+            a.lucky = 1  # Answering Howl, tidied: 'one' of you, you or an ally
         return 1
     return 0
 
@@ -1976,7 +2014,7 @@ def beast_turn(a, h, allies, foes):
 def beast_edge(a, h):
     if not a.beast:
         return h.get('half', 0)  # Half-Changed
-    return h['edge'] + (h.get('cornered', 0) if 2 * a.hide <= hide_max(a) else 0)
+    return h['edge'] + (h.get('cornered', 0) if 2 * a.hide <= hide_max(a) else 0) + (h.get('raw', 0) if is_savage(a) else 0) + h.get('maul', 0)
 
 
 # what each stage of the true form is worth
@@ -2458,6 +2496,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
         scale -= 1
     if a.side == 'foe' and has(t, 'Prone'):
         scale += 1
+    if a.side == 'foe' and getattr(t, 'beast', False) and t.m['howl'].get('old_fear') and is_savage(t) and not shoots(a):
+        scale -= 1  # Old Fear
     if a.side == 'foe':
         scale -= spite
         if a.mob is not None and (t.m.get('hunger') or {}).get('whisper'):
@@ -2954,10 +2994,13 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 if hw:
                     d += beast_edge(a, hw)
                     if a.beast and getattr(t, 'bitten', None) is a:
-                        d += hw['bitten']  # Blood Calls to Blood
-                    if a.beast and hw.get('bitten') and getattr(t, 'bitten', None) is None:
+                        d += hw.get('bitten', 0)  # Blood Calls to Blood
+                    if a.beast and (hw.get('bitten') or hw.get('bite')) and getattr(t, 'bitten', None) is None:
                         t.bitten = a  # The Bite
-                        t.F = max(0, t.F - 1)
+                        if hw.get('bite_mend'):
+                            mend(a, max(1, int(hw['bite_mend'] * a.T + .5)))
+                        else:
+                            t.F = max(0, t.F - 1)
                 if m.get('hunger'):
                     d += a.hungry * m['hunger'].get('per', 1)
                     a.fed = True
@@ -3158,7 +3201,9 @@ def turn(a, allies, enemies, cfg, foes_acted):
                             e.press = 0
                 if a.side == 'foe' and getattr(t, 'beast', False) and tm['howl'].get('thorns') and getattr(t, 'bled', 0) != ROUND[0]:
                     t.bled = ROUND[0]
-                    take(a, 1)  # Bad Blood, once a round
+                    take(a, {'half': (t.T + 1) // 2, 'tier': t.T, 'late': 1 + (t.T >= 4)}.get(tm['howl']['thorns'], 1))  # Bad Blood, once a round
+                    if tm['howl'].get('thorn_bite') and getattr(a, 'bitten', None) is None:
+                        a.bitten = t
                 if m.get('through') and getattr(a, 'through_r', 0) != ROUND[0]:
                     near = [e for e in at_close([e for e in enemies if e.alive()]) if e is not t]
                     if near:
@@ -3211,7 +3256,19 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     a.used.add(('choke', id(t)))
                     t.st['Dazed'] = 1  # Choke on It
                 if hw and hw.get('feed') and a.beast and (was_bl or t.mob is not None):
-                    a.hide = min(hide_max(a), a.hide + a.T)  # Feed
+                    mend(a, a.T)  # Feed
+                if hw and hw.get('claw') and is_savage(a):  # the Beast keystone, tidied: savage claws catch another foe
+                    near = [e for e in at_close(enemies) if e is not t]
+                    if near:
+                        STAT['claw'] += 1
+                        take(near[0], a.T)
+                        a.drops += not near[0].alive()
+                for e in door(a, enemies, scale, hw) if hw else ():
+                    if e is not t and roll(scale) >= e.Def:
+                        take(e, max(1, gross - getattr(e, 'Armor', 0)))
+                        a.drops += not e.alive()
+                if hw and ROUND[0] >= HALO_ROUND:
+                    a.used.add('door')
                 if m.get('poison') and t.alive() and t.mob is None and lotus != 'spend':
                     t.st['Poisoned'] = m['poison']
                     t.st['purge'] = 2 if m.get('two_venoms') else 1
@@ -3241,12 +3298,13 @@ def turn(a, allies, enemies, cfg, foes_acted):
                             a.HP = a.maxHP
                         a.HP = min(a.maxHP, a.HP + m['kill_heal'])
                     if hw and a.beast and hw['edge']:
-                        a.hide = min(hide_max(a), a.hide + a.T)
+                        mend(a, a.T * hw.get('meal', 1))
+                        a.F_next += hw.get('meal_flame', 0)
                     biter = getattr(t, 'bitten', None)
                     if biter and biter.alive() and biter.m['howl'].get('pack'):
                         biter.pack = min(2, getattr(biter, 'pack', 0) + 1)  # The Pack, Litter
                         if biter.beast:
-                            biter.hide = min(hide_max(biter), biter.hide + biter.T)
+                            mend(biter, biter.T)
                     if m.get('hunger') and m['hunger'].get('meal'):
                         well_fed(a, m['hunger'])
                     elif m.get('hunger'):
@@ -3516,7 +3574,12 @@ def turn(a, allies, enemies, cfg, foes_acted):
     if m.get('soul') and a.alive():
         soul_end(a, allies, enemies, struck)
     for _ in range(getattr(a, 'pack', 0)):  # each beast the Pack raised makes a Press, and the Flame is yours
-        if tgts and t.alive() and (sim.AUTO or roll(0) >= t.Def):
+        if (a.m.get('howl') or {}).get('pack_dmg'):
+            near = [e for e in enemies if e.alive()]
+            if near:  # The Pack, tidied: it claws a foe
+                e = min(near, key=lambda q: q.HP)
+                take(e, max(1, a.T - getattr(e, 'Armor', 0)) if a.m['howl']['pack_dmg'] == 'armor' else int(a.T * a.m['howl']['pack_dmg'] + .5))
+        elif tgts and t.alive() and (sim.AUTO or roll(0) >= t.Def):
             a.F = min(10, a.F + 2)
     if rd and a.alive():
         up = [p for p in allies if p is not a and p.alive()]
