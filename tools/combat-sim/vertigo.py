@@ -6,7 +6,7 @@ spends anything elsewhere. Anyone can Declare, so don't compare with the older t
 `alone` plays the same fighters with nobody beside them, as head_of_john.py does.
 
 Run: python3 vertigo.py [N] [tiers] [alone] [only=name,name] [set=key:value,key:value]
-Not played: pushes, bands, cover, Shoot From the Fall, No Such Thing as a Fair Draw, It's Catching, The Argument,
+Not played: pushes, distances, cover, Round the Corner's curve, No Such Thing as a Fair Draw, It's Catching, The Argument,
 the capstone.
 """
 import random

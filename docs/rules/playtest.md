@@ -3567,6 +3567,39 @@ One Leisure Kicks fighter with three fighters of other styles: how many more fig
 
 `python3 tools/combat-sim/leisure.py` runs the table. It lets anyone Declare, so don't compare it with the older style tables. `builds.py proud`, further up this page, still plays the tree as it was before.
 
+## Vertigo Bullet, tidied
+
+[Vertigo Bullet](styles.md#vertigo-bullet) got one idea to follow: *a gun is a fist that arrives early*. Vertigo is the only thing to count, every branch builds it or spends it, and A Bullet with a Will stops being the long-range branch: its bullets curve and come back while you stay close. Twenty things changed. The Form, how Vertigo is counted, the three branches and the capstone didn't.
+
+One gunfighter with three fighters of other styles: how many fights in 100 the party wins. Before / after, 15,000 fights a cell, three kinds of fight averaged. Differences of 1 point are mostly luck.
+
+| Tier | No style | The Gun Is a Fist | Which Way Is Up | A Bullet with a Will | Sword Law | The Art of Cutting |
+| --- | --- | --- | --- | --- | --- | --- |
+| I | 51 | 55 / 55 | 52 / 56 | 54 / 53 | 65 | 57 |
+| II | 60 | 65 / 68 | 62 / 66 | 65 / 69 | 73 | 69 |
+| III | 55 | 60 / 64 | 58 / 62 | 65 / 68 | 72 | 76 |
+| IV | 56 | 66 / 70 | 61 / 75 | 69 / 72 | 71 | 78 |
+| V | 78 | 85 / 88 | 82 / 89 | 88 / 89 | 91 | 98 |
+
+The same fighter with no party, 20,000 fights a cell, four small fights averaged:
+
+| Tier | No style | The Gun Is a Fist | Which Way Is Up | A Bullet with a Will | Sword Law | The Art of Cutting |
+| --- | --- | --- | --- | --- | --- | --- |
+| I | 50 | 60 / 60 | 57 / 62 | 58 / 57 | 76 | 61 |
+| II | 49 | 66 / 68 | 60 / 75 | 60 / 73 | 74 | 66 |
+| III | 34 | 47 / 48 | 37 / 58 | 43 / 60 | 66 | 71 |
+| IV | 26 | 58 / 63 | 33 / 59 | 46 / 63 | 53 | 65 |
+| V | 16 | 46 / 56 | 34 / 57 | 45 / 52 | 62 | 94 |
+
+- **The fist never got the foe dizzy.** About 80% of its Strikes hit a foe with 1 Vertigo, where the Form gives nothing. With *Reload on the Beat* and *Elbow, Barrel, Knee* giving Vertigo, that's about 3% at Tier III.
+- ***Elbow, Barrel, Knee* keeps its curse.** Trading the curse for the Vertigo cost the fist about 6 points alone at Tier II.
+- ***Which Way Is Down* takes your Press.** In place of your Strike, as gambits usually are, it was slightly worse than never using it.
+- ***Bullet Meets Bullet* at any distance** is worth about 4 points at Tier III, and *Still in the Air* 1 at most.
+- **What to lower first.** *Shoot From the Fall*. It's worth up to 9 points at Tier III.
+- **Not played by the script:** pushes, bands, cover, the curve of *Round the Corner*, *No Such Thing as a Fair Draw*, *It's Catching*, *The Argument* and the capstone.
+
+`python3 tools/combat-sim/vertigo.py` runs the first table, and adding `alone` runs the second. `builds.py gunfighters`, further up this page, still plays the tree as it was before.
+
 ## Still to test
 
 - Iron's Armor of 1 instead of 2: the win rates, and the gaps between Paths and between Iron's four Disciplines.
