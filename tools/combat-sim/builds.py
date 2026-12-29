@@ -735,6 +735,7 @@ def pc(path, T, cfg, mods):
         c.Armor = min(sim.ARMOR_CAP, c.Armor + 3)
     c.cancels = m.get('cancel', 0)
     c.points = m.get('turn_point', 0)
+    c.shown_by = set()  # Pankrash: foes who have to show their wager first
     c.unders = set()  # Through the Guard: the foes you've used it on
     c.line = (None, 0)  # The Line (Clean Line): the foe and the stacks
     c.shielded = None                        # Krayu Mat: who holds the flower over you, and how well
@@ -796,6 +797,10 @@ def turned(a, t, m, foes=()):
     c = t.m.get('circle_turn') if t.side == 'pc' else None
     if not c:
         return 0, None
+    if c.get('bare'):  # Vagrant in a Barrel, as proposed: +1 Defense only while Still
+        still = getattr(t, 'moved_by', 0) != ROUND[0]
+        t.Def += still - getattr(t, 'bare_now', True)
+        t.bare_now = still
     if getattr(a, 'far', None) is None:
         a.far = random.random() < RANGED
     if a.far:
@@ -804,7 +809,13 @@ def turned(a, t, m, foes=()):
         return 0, None
     low = min(a.F, max(1, t.guard))
     w = random.randint(low, a.F) if random.random() < WARY else a.F
-    kept, top = a.F - w, min(t.F, c['cap'])
+    held = getattr(a, 'grip', None) is t
+    if getattr(a, 'baited', None) is t and a.bait_r >= ROUND[0] - 1:  # False Opening, as proposed: everything it has, and you know it
+        w, a.baited = a.F, None
+        t.shown_by.add(id(a))
+    if held and c.get('feel'):  # Nothing Is Too Big, as proposed: you feel the blow coming
+        t.shown_by.add(id(a))
+    kept, top = a.F - w, min(t.F, 10 if held and c.get('any') else c['cap'])
     hit = min(0.95, max(0.05, (21 - t.Def) / 20))
     best, stake = 0.0, 0
     for s in range(low, min(top, a.F) + 1):  # the foe's Flame is on the table; how much of it is in the blow isn't
@@ -815,23 +826,32 @@ def turned(a, t, m, foes=()):
         v = p * (hit * hurt + back - (s - mean) * STAKE) - (1 - p) * ((1 - hit) * (a.F + a.Edge - t.Armor) + s * STAKE)
         if v > best:
             best, stake = v, s
+    if id(a) in t.shown_by:  # it shows its wager first: match it, or don't try
+        stake = w if w <= top else 0
+        if stake:
+            t.shown_by.discard(id(a))
     if not stake:
         return kept, None
     t.intr_round = ROUND[0]
     TURNS[0] += 1
-    t.F -= stake if stake < w else stake - w  # what you stake over the wager is lost
+    t.F -= ((stake + 1) // 2 if c.get('half') else stake) if stake < w else stake - w  # what you stake over the wager is lost
     if stake < w:
+        if c.get('learn'):  # Dedicated to Foolishness, as proposed: next time that foe shows its wager
+            t.shown_by.add(id(a))
         if not c['root']:
             t.moved_by = ROUND[0]
         return kept, 'broken'
     TURNS[1] += 1
+    if held and c.get('free'):  # Nothing Is Too Big, as proposed: a held foe's blow doesn't use up your interrupt
+        t.intr_round = 0
     if c['again'] and getattr(t, 'again_round', 0) != ROUND[0]:
         t.again_round, t.intr_round = ROUND[0], 0
     if c['borrow']:
-        t.borrowed = t.T
+        t.borrowed = t.T if c['borrow'] is True else c['borrow']
     if c.get('well'):
         t.vig = min(t.maxHP // 4, getattr(t, 'vig', 0) + (t.T + 1) // 2)  # Deep Well
-    take(a, max(0, sim.flame(w) + a.Edge + c['dmg'] - a.Armor))
+    extra = (t.T if c.get('big') and w >= c['big'] else 0) + (t.T if held and c.get('throw') else 0)
+    take(a, max(0, sim.flame(w) + a.Edge + c['dmg'] + extra - (0 if c.get('exact') and stake == w else a.Armor)))
     near = [e for e in foes if e is not a and e.alive() and not getattr(e, 'far', None)]
     if c.get('next') and near:  # Into the Next One
         take(random.choice(near), t.T)
@@ -851,8 +871,10 @@ def a_hug(t, a):
     return max(0, t.T - a.Armor)
 
 
+HOLD_STAY = [0]  # how often a held foe fights on held, instead of spending an action to break free
 STAKE = 1.0      # what a point of Flame is worth to the fighter, in damage
 TURNS = [0, 0]   # tried, worked
+BAIT = [5]       # it only baits a foe who'll have at least this much Flame
 KEEP = [7]       # Flame it keeps for the foes' turns instead of Striking with it
 
 
@@ -1385,6 +1407,17 @@ def leftover(a, m, allies, enemies, acts):
             return 0
     if m.get('circle_turn'):
         c = m['circle_turn']
+        if c.get('bait'):
+            for e in sorted((e for e in enemies if e.alive() and e.mob is None and not getattr(e, 'far', None)), key=lambda e: -e.F):
+                f = e.F + 3  # about what it will have when it Strikes
+                if max(a.guard, BAIT[0]) <= f <= min(a.F - 1, c['cap']):
+                    a.F -= 1
+                    if roll(a.T - e.T) >= e.Def:
+                        e.hates = e.baited = a
+                        e.bait_r = ROUND[0]
+                    else:
+                        a.F = max(0, a.F - 1)
+                    return acts - 1
         a.F = min(10, a.F + c['idle'])  # Planted Feet
         if c.get('goad'):
             near = [e for e in enemies if e.alive() and e.mob is None and not getattr(e, 'far', None)]
@@ -1984,7 +2017,10 @@ def turn(a, allies, enemies, cfg, foes_acted):
         a.st.pop('Exposed', None)  # a split second: over by your next turn
     grip = getattr(a, 'grip', None)
     if grip is not None:
-        a.grip = None
+        if HOLD_STAY[0] and grip.alive() and random.random() < HOLD_STAY[0]:
+            a.st.pop('Dazed', None)  # it doesn't bother to break free
+        else:
+            a.grip = None
         if grip.alive() and grip.m['circle_turn'].get('hug'):
             take(a, a_hug(grip, a))  # Bear Hug
             if not a.alive():
@@ -2167,6 +2203,9 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 t = h
             elif h.alive() and t is not h:
                 spite = True
+        gr = getattr(a, 'grip', None)
+        if gr is not None and gr.alive() and gr.m['circle_turn'].get('only'):
+            t = gr  # a foe you hold can only attack you
         bow = next((e for e in tgts if e.m.get('judge') and e.hold >= 2 and e.judged is a), None)
         if bow is not None and random.random() < ARROW['lure']:
             t = bow  # it knows who the arrow is for
@@ -2794,6 +2833,10 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 elif f0 > m['safe']:
                     a.used.add('channel')  # Hidden Channel: once a fight, it doesn't hurt
         elif not pressed:
+            ct = m.get('circle_turn') or {}
+            if ct.get('lure') and t.mob is None and (ct['lure'] == 'always' or ('lure', id(t)) not in a.used):
+                a.used.add(('lure', id(t)))  # False Opening, as proposed: the Press looks like an opening
+                t.baited, t.bait_r = a, ROUND[0]
             # The Circle: a boon on your first attack each round (the Press) against a foe who attacked you.
             if m.get('two_press'):  # Two Kicks: the first of the pair (the second is the Press below)
                 light = m['two_press'] == 'light'  # one of the pair gives 1 Flame at most

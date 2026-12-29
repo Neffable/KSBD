@@ -286,14 +286,14 @@ The still centre. You stand where you are, let the foe swing with everything it 
 | I | **Planted Feet** | Passive | Form | If you end your turn Still and made no Strike or gambit in it, gain 1 Flame. |
 | I | **No Form at All** | Passive | Form | +1 Defense against foes of a higher Tier. There's nothing in your movements for them to read. |
 | II | **Heavier Than It Looks** | Upgrade of *The Circle* | Planted Feet | You can stake up to 2 more Flame on the Turn. |
-| II | **Vagrant in a Barrel** | Passive | Planted Feet or No Form at All | +1 Defense while you wear no armour. The sword masters' tradition began with a vagrant who lived in a barrel. |
-| II | **Dedicated to Foolishness** | Passive | No Form at All | When you roll a 1–5 on an attack, gain 1 Flame. |
+| II | **Vagrant in a Barrel** | Passive | Planted Feet or No Form at All | +1 Defense while you're Still and wear no armour. The sword masters' tradition began with a vagrant who lived in a barrel. |
+| II | **Dedicated to Foolishness** | Upgrade of *The Circle* | No Form at All | When a Turn fails, you've learned something. The next time you could turn that foe's Strike, it shows you its wager before you stake. |
 | II | **Lam Tavern Stance** | Stance | No Form at All | A second Form: the drunk sways, and the centre stays where it is. You have Stillness, the Turn and its upgrades, as in The Circle. Stepping away from a foe doesn't break your Stillness, but you can stake 2 less Flame on the Turn. |
 | III | **Take Root** | Upgrade of *The Circle* | Heavier Than It Looks | A Turn that fails doesn't break your Stillness, and the Strike deals your Tier less damage. |
 | III | **Deep Well** | Passive | Heavier Than It Looks or Vagrant in a Barrel | Each time you turn a blow, gain vigor equal to half your Tier (rounded up). |
 | III | **Behind the Stone** | Passive | Vagrant in a Barrel | While you're Still, allies at Close to you can't be pushed, pulled or knocked Prone. |
-| III | **Two Masters** | Passive | Vagrant in a Barrel + Clean Line ([The Art of Cutting](#the-art-of-cutting)) | Your Declared Strikes ignore 1 Armor. |
-| III | **Holy Fool** | Upgrade of *Dedicated to Foolishness* | Dedicated to Foolishness | On a natural 1, Dedicated to Foolishness gives 3 Flame instead of 1. |
+| III | **Two Masters** | Upgrade of *The Circle* | Vagrant in a Barrel + Clean Line ([The Art of Cutting](#the-art-of-cutting)) | When your stake matches the wager exactly, the blow you send back ignores Armor. |
+| III | **Holy Fool** | Upgrade of *The Circle* | Dedicated to Foolishness | A Turn that fails costs you only half of what you staked (rounded up). |
 | IV | **The Unmoved** | Passive | Take Root or Deep Well | While you're Still, you can't be Dazed, Stunned or made Immobile. |
 
 **Branch: The Orbit** (sending it back). Keystone **Everything Comes Round** adds to the Form: a blow you turn deals extra damage equal to half your Tier (rounded up).
@@ -304,8 +304,8 @@ The still centre. You stand where you are, let the foe swing with everything it 
 | I | **Come and Try** | Gambit (1 Flame) | Form | The target gains Hatred of you. |
 | II | **Into the Next One** | Upgrade of *The Circle* | Round and Back | When you turn a blow, a second foe at Close to you takes damage equal to your Tier. |
 | II | **Empty the Hand** | Upgrade of *The Circle* | Round and Back | Once a fight for each foe, when you turn a Strike made with a weapon, you keep the weapon: the foe is Disarmed. |
-| II | **False Opening** | Passive | Come and Try | When a foe's clash cancels your Strike (a stand-off or a loss), you get back half your wager (round up). A clasher who wins by only 1 gets no counter-Strike. |
-| III | **Borrowed Strength** | Passive | Round and Back or False Opening | After you turn a blow, your next Strike before the end of your next turn deals extra damage equal to your Tier. |
+| II | **False Opening** | Passive | Come and Try | The first time in a fight that you Press each foe while you're Still, you look wide open. If it Strikes you on its next turn, it wagers all its Flame. |
+| III | **Borrowed Strength** | Upgrade of *The Circle* | Round and Back or False Opening | When you turn a wager of 6 or more Flame, the blow deals extra damage equal to your Tier. |
 | III | **Arrows Too** | Upgrade of *The Circle* | Empty the Hand | Once a fight, you can turn a Strike from Short or further. It can only go back to whoever sent it. |
 | III | **Meant for Them** | Upgrade of *The Circle* | Into the Next One | You can turn a Strike at an ally at Close to you as if it were at you. If the Turn fails, it hits you instead. |
 | IV | **Everything Comes Round** | Passive | Borrowed Strength or Arrows Too | Once a round, when you turn a blow, you get your interrupt back. |
@@ -318,19 +318,21 @@ The still centre. You stand where you are, let the foe swing with everything it 
 | I | **Drag Them In** | Gambit (2 Flame) | Form | Pull a foe within Short to Close with you. |
 | II | **Bear Hug** | Upgrade of *Pankration Hold* | Pankration Hold | A foe you hold takes damage equal to your Tier at the start of each of its turns. |
 | II | **Bigger They Are** | Upgrade of *Pankration Hold* | Pankration Hold | Pankration Hold ignores Scale and size: a giant has a wrist like anyone else. |
-| II | **Ringside Crowd** | Passive | Pankration Hold | At the start of your turn, gain 1 Halo if two or more foes are at Close to you. Everyone wants to see how this ends. |
+| II | **Ringside Crowd** | Passive | Pankration Hold | At the start of your turn, gain 1 Halo if you're holding a foe. Everyone wants to see how this ends. |
 | III | **Over the Hip** | Upgrade of *The Circle* | Drag Them In | A foe at Close that's hit by a blow you turn is also knocked Prone. |
 | III | **Caught Mid-Swing** | Passive | Bear Hug or Bigger They Are | When you send a blow back at a foe at Close, you also hold it as if by Pankration Hold (no roll, no Flame), unless you're holding someone already. |
 | III | **Throw Out of the Ring** | Active · Action | Ringside Crowd or Bear Hug | Push a held foe two bands; into a hazard, double damage. |
 | III | **Shield of Meat** | Passive | Ringside Crowd | While you hold a foe, other foes take a curse on attacks against you. |
 | III | **Grip and Point** | Passive | Bear Hug + One-Point Blow ([Ki Rata](#ki-rata)) | Your One-Point Blow against a foe you hold gets +1 boon. |
-| IV | **Nothing Is Too Big** | Passive | Throw Out of the Ring or Caught Mid-Swing | Your Strikes against a foe you hold deal extra damage equal to your Tier. |
+| IV | **Nothing Is Too Big** | Passive | Throw Out of the Ring or Caught Mid-Swing | A foe you hold can only attack you, and there's no limit on what you can stake against its Strikes. |
 
 **Capstone (Tier V, two keystones):** **The Beetle and the Lion** · Interrupt: once a fight, when a foe at Close Strikes you while you're Still, turn the blow without staking anything, however big it is. It goes back to that foe carrying all the Flame the foe has, wagered or not ([rolled as damage](combat.md#damage-dice)), plus the foe's damage bonus and your Tier, and the total is doubled. It ignores Armor, and the foe is left with no Flame. An idiot's blow: nobody told the beetle it couldn't.
 
 ??? note "Design note"
 
     This tree is our own reading. The comic names the style, says Lord Intra mastered it and that a beetle who learned it could cut a lion in half, and never shows how it's fought. It used to be a tree of lucky, artless blows. The still centre comes from an idea in a fan story, and answers the beetle's riddle: it wins with the lion's strength. The price is that it needs a foe willing to hit it. Archers, patient foes and crowds are its bad days (see the [mock fights](playtest.md#the-still-centre)). *Lam Tavern Stance* stays from the old tree, because Intra was found very drunk at Lam.
+
+    In December 2026 the nodes that rewarded your own Strikes, lucky rolls or a crowd were changed, so that everything here comes from the foe's strength, from standing still or from reading them (see [the tests](playtest.md#pankrash-tidied-up)).
 
 ## Ki Rata
 
@@ -2228,7 +2230,7 @@ The angels' art of the long hunt. You choose one quarry, run it down wherever it
 
 **Capstone (Tier V, needs Evil-Quelling Fist):** **The Ten-Thousand-Year Evil-Quelling Fist** · Strike: only the oldest masters. Once a story, a Strike at Close against your Quarry that deals damage equal to your max HP. It can't be clashed.
 
-**An example.** Oru is a Tier III fighter in Pankrash's *Unbroken Circle*, and hunts a slaver who has just cut down a man on his knees. The slaver is Guilty, so no shove or stunning blow will stop Oru on the way. When it backs off across the yard, Oru follows it to Close with *Run It Down*. Two rounds of blows later Oru has stored 4 breath. The Strike hits, all 4 go into it, and the slaver is left with 7 HP. That's under three times Oru's Tier, so next turn 3 Flame and a gambit put it in chains instead of a grave.
+**An example.** Oru is a Tier III fighter in Pankrash's *The Circle*, and hunts a slaver who has just cut down a man on his knees. The slaver is Guilty, so no shove or stunning blow will stop Oru on the way. When it backs off across the yard, Oru follows it to Close with *Run It Down*. Two rounds of blows later Oru has stored 4 breath. The Strike hits, all 4 go into it, and the slaver is left with 7 HP. That's under three times Oru's Tier, so next turn 3 Flame and a gambit put it in chains instead of a grave.
 
 ??? note "Design note"
 
