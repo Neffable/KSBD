@@ -82,7 +82,7 @@ async function without(b) {
   p = await b.newPage(); p.on('pageerror', e => errs.push(e.stack)); await p.goto('http://localhost:' + srv.address().port + '/rules/play/'); await edit(p, 'alley'); A.equal(await p.locator('[data-do=look]').count(), 0); await p.close();
 }
 (async () => {
-  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   await desk(b); console.log('computer: passed'); await phone(b); console.log('phone: passed'); await without(b); console.log('without 3D: passed');
   A.deepEqual(errs, []); await b.close(); srv.close(); console.log('all map preview checks passed');
 })().catch(e => { console.error(e, errs); process.exit(1); });

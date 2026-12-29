@@ -6,7 +6,7 @@ const { chromium, devices } = require('playwright'), http = require('http'), fs 
 const R = process.argv[2], SHOTS = process.argv[3], TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.html': 'text/html' };
 const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponent(q.url.split('?')[0])); if (fs.existsSync(p) && fs.statSync(p).isDirectory()) p = path.join(p, 'index.html'); if (!fs.existsSync(p)) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': TYPES[path.extname(p)] || 'application/octet-stream' }); fs.createReadStream(p).pipe(s); }).listen(0);
 (async () => {
-  const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] }), errs = [], base = 'http://localhost:' + srv.address().port;
+  const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'] }), errs = [], base = 'http://localhost:' + srv.address().port;
   const open = async (dev, viewport, url) => {
     const o = { ...devices[dev], deviceScaleFactor: 1 }; delete o.defaultBrowserType; if (viewport) o.viewport = viewport;
     const p = await (await b.newContext(o)).newPage(); p.on('pageerror', e => errs.push(e.stack)); await p.addInitScript(() => { window.KSBD_RELAY = ''; }); await p.goto(base + url);

@@ -14,7 +14,7 @@ const srv = http.createServer((q, s) => {
 }).listen(0);
 
 (async () => {
-  const U = 'http://localhost:' + srv.address().port, b = await chromium.launch(), errs = [];
+  const U = 'http://localhost:' + srv.address().port, b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), errs = [];
   const open = async (tag, opts) => {
     const c = await b.newContext(opts), p = await c.newPage(); p.setDefaultTimeout(8000);
     p.on('pageerror', e => errs.push(tag + ': ' + e.stack));

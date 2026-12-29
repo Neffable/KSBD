@@ -6,6 +6,8 @@
 // The tracks are all by Scott Buckley, CC BY 4.0. The credit on the title screen must stay.
 window.KSBDMusic = (function () {
   "use strict";
+  // what the app's menus play, and its character builder (creator-music.js)
+  var MENU = "sanctuary", BUILDER = "sanctuary";
   // n pieces of len seconds. After the last comes "loop": the first with the ending still ringing over it
   // gain: how loud a track is beside the others. The menu's and the tutorial's are there to be read over
   var TRACKS = { juggernaut: { n: 14, len: 15.08793, gain: 1 }, goliath: { n: 25, len: 14.882, gain: 1 }, "beyond-these-walls": { n: 27, len: 15.07593, gain: 0.5 },
@@ -36,7 +38,8 @@ window.KSBDMusic = (function () {
         g.gain.setValueAtTime(v.i ? 0 : 1, at);
         if (v.i) { g.gain.setValueAtTime(0, at + JOIN); g.gain.linearRampToValueAtTime(1, at + 2 * JOIN); }
         g.gain.setValueAtTime(1, at + len + JOIN); g.gain.linearRampToValueAtTime(0, at + len + 2 * JOIN);
-        s.start(at); s.stop(at + len + 3 * JOIN);
+        var off = v.skip; v.skip = 0; at -= off; // off: how far in it starts, carrying on from another page
+        s.start(at + off, off); s.stop(at + len + 3 * JOIN);
         v.live.push(s); s.onended = function () { v.live.splice(v.live.indexOf(s), 1); g.disconnect(); feed(v); };
         v.next = at + len; v.i++; v.played++;
         feed(v);
@@ -44,11 +47,27 @@ window.KSBDMusic = (function () {
       .catch(function () { v.busy = false; if (v === now && ++v.tries < 6) v.timer = setTimeout(function () { feed(v); }, 2000 * v.tries); });
   }
   function loud(name) { return LEVELS[level] * TRACKS[name].gain; }
+  // the title screen and the character builder are two pages: a track both play goes on from where it was
+  var KEPT = "ksbd-play-music-at";
+  function carried(name) {
+    try {
+      var k = JSON.parse(sessionStorage.getItem(KEPT) || "null"); sessionStorage.removeItem(KEPT);
+      return k && k.name === name && k.page !== location.pathname && Date.now() - k.when < 15000 && k.at > 0 ? k.at : 0;
+    } catch (e) { return 0; }
+  }
+  window.addEventListener("pagehide", function () {
+    try {
+      if (!now || !now.played || ctx.state !== "running") { sessionStorage.removeItem(KEPT); return; }
+      var T = TRACKS[now.name], at = now.i * T.len - (now.next - ctx.currentTime);
+      sessionStorage.setItem(KEPT, JSON.stringify({ name: now.name, at: at < 0 ? 0 : at % (T.n * T.len), page: location.pathname, when: Date.now() }));
+    } catch (e) { /* no storage */ }
+  });
   function begin(name) {
     var out = ctx.createGain(), t = ctx.currentTime;
     out.gain.setValueAtTime(0.0001, t); out.gain.linearRampToValueAtTime(loud(name), t + 0.3);
     out.connect(ctx.destination);
-    now = { name: name, out: out, i: 0, next: t + 0.1, live: [], busy: false, tries: 0, played: 0 };
+    var was = carried(name), len = TRACKS[name].len;
+    now = { name: name, out: out, i: Math.floor(was / len), skip: was % len, next: t + 0.1, live: [], busy: false, tries: 0, played: 0 };
     feed(now);
   }
   function end(fade) {
@@ -86,5 +105,5 @@ window.KSBDMusic = (function () {
     feed(now);
   });
 
-  return { play: play, levels: Object.keys(LEVELS), tracks: TRACKS, url: url, state: function () { return { want: want, now: now && now.name, level: level, loud: now ? loud(now.name) : 0, i: now ? now.i : 0, played: now ? now.played : 0, ahead: now ? now.next - ctx.currentTime : 0 }; } };
+  return { menu: MENU, builder: BUILDER, play: play, levels: Object.keys(LEVELS), tracks: TRACKS, url: url, state: function () { return { want: want, now: now && now.name, level: level, loud: now ? loud(now.name) : 0, i: now ? now.i : 0, played: now ? now.played : 0, ahead: now ? now.next - ctx.currentTime : 0 }; } };
 })();

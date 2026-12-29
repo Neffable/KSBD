@@ -7,7 +7,7 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
 let bad = 0;
 const ok = (n, v, x) => { if (!v) bad++; console.log((v ? 'ok   ' : 'FAIL ') + n + (v ? '' : ' ' + JSON.stringify(x === undefined ? v : x))); };
 (async () => {
-  const b = await chromium.launch(), base = 'http://localhost:' + srv.address().port, errs = [];
+  const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), base = 'http://localhost:' + srv.address().port, errs = [];
   const pg = await b.newPage({ viewport: { width: 1400, height: 900 } });
   pg.on('pageerror', e => errs.push(e.message)); pg.on('console', m => { if (m.type() === 'error' && !/40[34]/.test(m.text())) errs.push(m.text()); });
   await pg.goto(base + '/rules/play/');

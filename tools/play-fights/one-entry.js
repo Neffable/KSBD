@@ -15,7 +15,7 @@ const srv = http.createServer((q, s) => {
 const R = 'ksbd-play-roster-v1', C = 'ksbd-creator-v1', FULL = 'A guy in a trench coat';
 
 (async () => {
-  const U = 'http://localhost:' + srv.address().port, b = await chromium.launch(), errs = [];
+  const U = 'http://localhost:' + srv.address().port, b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), errs = [];
   const open = async opts => { const p = await (await b.newContext(opts || {})).newPage(); p.on('pageerror', e => errs.push(e.stack)); await p.goto(U + '/app/creator/'); await p.waitForSelector('[data-k=name]'); return p; };
   const list = p => p.evaluate(R => JSON.parse(localStorage[R] || '{}'), R), names = async p => Object.values(await list(p)).map(c => c.name).sort();
   const act = (p, a, v) => p.locator('#ksbd-creator [data-act=' + a + ']' + (v ? '[data-v="' + v + '"]' : '')).first().click();

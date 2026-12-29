@@ -201,10 +201,11 @@ window.KSBDWheel = (function () {
       : { up: tall ? 40 : 30, x: 0.5, y: tall ? 0.42 : 0.6, size: tall ? Math.max(w * 0.98, h * 0.42) : Math.max(w * 0.4, h * 0.62) };
   }
   /* Draws the Wheel on `cv` for as long as it's on the page. o: view "tilt" or "face",
-   * still (one picture, no movement), side (hold edge-on until open() is called).
+   * still (one picture, no movement), side (hold edge-on until open() is called),
+   * tipped (when it started to tip over from edge-on, if a redraw has to carry that on).
    * open() tips it over from edge-on to its place. */
   function start(cv, o) {
-    var cx = cv.getContext("2d"), from = null, last = 0, sharp = 1, slow = 0, seen = 0, size = "";
+    var cx = cv.getContext("2d"), from = o.tipped && !o.still && performance.now() - o.tipped < OPEN ? o.tipped : null, last = 0, sharp = 1, slow = 0, seen = 0, size = "";
     if (!cx) return null;
     function frame(now) {
       var w = cv.clientWidth, h = cv.clientHeight, k = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(1.7e6 / Math.max(1, w * h))) * sharp, p, to, wide;
@@ -227,6 +228,7 @@ window.KSBDWheel = (function () {
       if (last && now - last < 1000) { slow += now - last; if (++seen === 30) { if (slow / seen > 62) { if (sharp > 0.5) sharp -= 0.25; else if (from === null && !o.side) o.still = true; } slow = seen = 0; } }
       last = now; frame(now);
     }
+    frame(performance.now()); // at once: the menu is redrawn whole at each press, and mustn't blink
     requestAnimationFrame(step);
     return { open: function () { if (!o.side) return; o.side = false; size = ""; if (!o.still) from = performance.now(); }, look: function (view) { o.view = view; size = ""; } };
   }
