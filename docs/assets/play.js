@@ -527,7 +527,7 @@
     "Command Matter": "Art Form. Once a turn, free: take away the cover a foe within Medium hides behind, or raise cover where you stand. (Play mode picks: a foe's cover first.)",
     "Judgment": "A Strike against a Guilty foe that deals extra damage equal to half your Tier, rounded up.",
     "Shield Wall": "Costs 2 Flame. Make a Press. The foe is Weakened.",
-    "Plant the Staff": "Interrupt, 2 Flame. Take a Strike meant for you at half damage. The foe takes damage equal to half your Tier, rounded up.",
+    "Plant the Staff": "Interrupt, 2 Flame. Take a Strike meant for you at half damage.",
     "Petal Shield": "You and allies at Close gain vigor equal to your Tier.",
     "Tenets": "A foe that attacks you or an ally at Close to you becomes Guilty for the rest of the fight. After that attack, Guilty foes deal less damage to you, equal to your Tier.",
     "Shield of the Law": "While your Halo is active: once a round, when a Guilty foe at Close attacks you and misses, you Press it for free.",
@@ -948,7 +948,7 @@
     "BURN": [["It adds your Will die to damage", "BURN costs 2 Flame"]],
     "Lovely Lie": [["When a foe attacks you or an ally within Short", "When a foe attacks you or an ally at Close to you"], ["It protects allies within Medium", "It protects allies within Short"], ["Once a fight, it costs no Flame and doesn't use your interrupt", "Once a fight, it doesn't use your interrupt"]],
     "Judgment": [["that deals +Tier damage", "that deals extra damage equal to half your Tier, rounded up"]],
-    "Plant the Staff": [["The foe takes your Tier in damage", "The foe takes damage equal to half your Tier, rounded up"]],
+    "Plant the Staff": [[/\. The foe takes (your Tier in damage|damage equal to half your Tier, rounded up)(?=\.|$)/, ""]],
     // three Disciplines evened out from Tier to Tier (29 December 2026)
     "Double": [["Summon two doubles", "A foe that attacks the double loses 2 Flame instead"]],
     "Dragon Swallows the Mountain": [["absorb it; gain Flame equal to its source's Tier", "absorb it: it does nothing to any of you"]]
@@ -3165,7 +3165,6 @@
         p.F -= 2; gainHalo(p);
         log("pc", nm(p) + " plants the staff and takes the blow at half damage.");
         out.half = true;
-        out.after.push(function () { if (alive(a)) { log("pc", nm(a) + " is hurt by the staff."); damage(a, Math.ceil(p.T / 2), p); } });
         if (p.creed === "Dead Man") addFlame(p, 1);
         break;
       case "foldaway":

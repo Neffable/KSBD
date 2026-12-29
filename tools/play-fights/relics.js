@@ -370,12 +370,12 @@ function tests({ X, mk, diff }) {
   T['Tenets: a Guilty foe deals your Tier less, to you alone, and the estimate knows'] = async () => { const f = async (disc, T, me, guilty) => { const c = mk({ disc, ally: 1, turn: 'foe', T, armor: 0 }); c.b.has = {}; c.b.disc = 'Test'; c.u.vig = c.b.vig = 0; c.f.guilty = guilty; const t = me ? c.u : c.b, h = t.HP, e = X.gEstDmg(c.f, t, 6, {}, null); c.hit(); await c.foeStrike(6, t); return [h - t.HP, e]; }; const r = []; for (const T of [1, 3, 4]) { const n = await f('Test', T, 1, true), g = await f('Wall of Throne', T, 1, true), al = await f('Wall of Throne', T, 0, true), al0 = await f('Test', T, 0, true); r.push(n[0] - g[0], n[1] - g[1], al0[0] - al[0]); } return '' + r === '1,1,0,3,3,0,4,4,0' || r; };
   T['Tenets: the attack that makes a foe Guilty lands in full, and the next deals less'] = async () => { const f = async (disc, press) => { const c = mk({ disc, turn: 'foe', T: 3, armor: 0 }), out = []; c.u.vig = 0; c.u.HP = c.u.maxHP = 200; if (press) { c.miss(); await foePress(c, c.u); } for (let i = 0; i < 2; i++) { c.hit(); const h = c.u.HP; await c.foeStrike(6); out.push(h - c.u.HP); } X.startTurn(c.u); X.startTurn(c.f); return [out, !!c.f.guilty]; }; const a = await f('Test'), b = await f('Wall of Throne'), p = await f('Wall of Throne', 1); return a[0][0] === b[0][0] && a[0][1] - b[0][1] === 3 && !a[1] && b[1] && p[0][0] === a[0][0] + 2 - 3 && p[0][1] === b[0][1] || [a, b, p] /* a Press made it Guilty: its Declared Strike (+2) already deals 3 less */; };
   T['Tenets: attacking the helpless out of reach is no crime'] = async () => { const c = mk({ disc: 'Wall of Throne', ally: 1, turn: 'foe' }); c.b.has = {}; c.b.disc = 'Test'; c.X.setCell(c.u, c.Z[0].links[0]); c.X.setStatus(c.b, 'Prone', 1, c.f); c.miss(); await foePress(c, c.b); return !c.f.guilty; };
-  T['Plant the Staff: half damage, and the foe takes half your Tier'] = async () => {
+  T['Plant the Staff: half damage, and the foe takes none'] = async () => {
     const f = async (abil, tal, me) => { const c = mk({ abil, ally: 1, turn: 'foe', T: 3, F: 5, armor: 0, tal: { 'Plant the Staff': tal } }); c.u.intReady = true; c.b.HP = 3; c.b.vig = 0; if (me) { c.hit(); const h = c.u.HP + c.u.vig, k = c.f.HP + (c.f.vig || 0); await c.foeStrike(8); return [h - c.u.HP - c.u.vig, k - c.f.HP - (c.f.vig || 0), c.u.F]; } const h = c.u.HP + c.u.vig, fh = c.f.HP + (c.f.vig || 0); c.hit(); await c.foeStrike(8, c.b); return [h - c.u.HP - c.u.vig, fh - c.f.HP - (c.f.vig || 0), c.b.HP]; };
     const full = (() => { const c = mk({ abil: [], turn: 'foe', T: 3, F: 5, armor: 0 }); c.hit(); return c.foeStrike(8); })(), n = await full;
     const r = [await f(['Plant the Staff'], []), await f(['Plant the Staff'], ['You can also take a Strike meant for an ally at Close to you']), await f(['Plant the Staff'], [], 1)];
     { const c = mk({ abil: ['Plant the Staff'], ally: 1, turn: 'foe', F: 5, tal: { 'Plant the Staff': ['The foe is also knocked Prone'] } }); c.u.intReady = true; c.b.HP = 3; c.hit(); await c.foeStrike(8); if (!c.S(c.f, 'Prone')) return 'not Prone'; }
-    return r.join(' ') === [[0, 0, 1], [Math.ceil(n / 2), 2, 3], [Math.ceil(n / 2), 2, 3]].join(' ') || [n, r];
+    return r.join(' ') === [[0, 0, 1], [Math.ceil(n / 2), 0, 3], [Math.ceil(n / 2), 0, 3]].join(' ') || [n, r];
   };
   T['A Wall saved before its abilities changed gets the new words'] = async () => {
     const K = window.KSBDPlay, R = 'ksbd-play-roster-v1', was = localStorage[R];
@@ -387,6 +387,16 @@ function tests({ X, mk, diff }) {
       K.setup({ party: { 'c:old': 'ai' }, enc: 'bridge', ask: false, speed: 0, tier: 0 });
       const got = K.heroes['c:old'].plan.watch.map(x => x.text);
       return JSON.stringify(got) === JSON.stringify([now, now + ' Talent: The foe also takes your Tier in damage.', now, gate, "At the start of a fight, name a hex you can see with no foes at Close to it. While you're at Close to that hex, you can't be pushed or pulled, and any foe that moves to Close to it becomes Guilty. Talent: Once a fight, on your turn, you can name a new hex the same way.", 'A Strike against a Guilty foe that ignores Armor and deals +Tier damage. Talent: The Strike gets +1 boon.', 'Once a fight, every foe within Short who hears you must choose: become Guilty or take a curse on its next attack.', 'Make a Press. You and allies at Close gain +2 Defense until your next turn. Talent: They also gain +1 Armor.', gate + " Talents: It also affects foes at Short; Foes can't move past you at Close without spending an action. Mastery: Foes can't move past you at Close at all."]) || got;
+    } finally { if (was === undefined) delete localStorage[R]; else localStorage[R] = was; }
+  };
+  T['Plant the Staff: every wording a Wall was saved with loses the damage and keeps its talents'] = async () => {
+    const K = window.KSBDPlay, R = 'ksbd-play-roster-v1', was = localStorage[R], now = 'Take a Strike meant for you at half damage.', more = ' Talents: You can also take a Strike meant for an ally at Close to you; Plant the Staff costs 1 Flame. Mastery: The foe is also knocked Prone.';
+    const olds = [now + ' The foe takes your Tier in damage.', now + ' The foe takes damage equal to half your Tier, rounded up.', now].map(x => x + more), r = {};
+    olds.forEach((text, i) => { r['old' + i] = { name: 'Old' + i, path: 'Iron', pathArmor: 1, disc: 'Wall of Throne', tier: 5, Def: 8, HP: 16, armor: 0, guard: 3, edge: 1, form: '', abil: ['Plant the Staff'], loadout: [], sig: 'Pillar of Basalt', sigSlot: 'Strike', sigText: '', halo3: '', plan: { actions: [], watch: [{ name: 'Plant the Staff', text }], always: [] } }; });
+    localStorage[R] = JSON.stringify(r);
+    try {
+      const got = olds.map((_, i) => { K.setup({ party: { ['c:old' + i]: 'ai' }, enc: 'bridge', ask: false, speed: 0, tier: 0 }); const u = K.state().units.find(x => x.key === 'c:old' + i), c = u.gints.find(x => x.src === 'Plant the Staff') || { do: [] }; return [c.do.map(d => d.e).sort().join('+'), c.who, X.gIntCost(u, c)].join(); }).join('|');
+      return got === Array(3).fill('half+redirect+stSrc,any,1').join('|') || got;
     } finally { if (was === undefined) delete localStorage[R]; else localStorage[R] = was; }
   };
   T['A Wall saved on 28 December 2026 keeps every talent and mastery'] = async () => {
