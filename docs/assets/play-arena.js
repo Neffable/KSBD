@@ -63,8 +63,10 @@ window.KSBDArena = function (api, camp) {
   var HARD = [1, 0.25], FINAL = 25, RINGFLOOR = 4;
   var PRIZES = {
     xp1: "+1 XP each", xp3: "+3 XP each", rest: "Full HP for everyone, as far as Wounds allow", wound: "One Wound healed for each hero", relic: "A relic: pick one of three",
-    brew: "Herbal brew", poison: "Blade poison", dust: "Fire dust", smoke: "Smoke pellet"
-  }, ITEMS = ["brew", "poison", "dust", "smoke"];
+    brew: "Herbal brew", poison: "Blade poison", dust: "Fire dust", smoke: "Smoke pellet",
+    wraps: "Pilgrim's wraps", salts: "Devil-sneeze salts", liar: "Liar's knucklebone", hook: "Thief's skyhook", fort: "Pocket fortress", furnace: "Bottled furnace", net: "Heaven-fisher's net", egg: "Thunder egg",
+    pearl: "Breath pearl", martyr: "Paper martyr"
+  }, RARE = ["pearl", "martyr"], ITEMS = ["brew", "poison", "dust", "smoke", "wraps", "salts", "liar", "hook", "fort", "furnace", "net", "egg"].concat(RARE);
   // the creator's quick-start templates in order, with the Conviction trigger nearest each hero's own
   var READY = { cutter: [0, "declared"], monk: [1, "avenge"], boss: [2, "fell"], angel: [3, "protect"], white: [4, "signature"], hunter: [5, "fell"] };
 
@@ -191,7 +193,7 @@ window.KSBDArena = function (api, camp) {
   }
   // what's behind each gate: the usual battle with something small, or a harder one with something better
   function prize(a, hard) {
-    var ks = standing(), l = hard ? ["xp3"] : ITEMS.concat("xp1");
+    var ks = standing(), l = hard ? ["xp3"] : Math.random() < 0.2 ? ["xp1"] : ITEMS.concat(ITEMS.filter(function (x) { return RARE.indexOf(x) < 0; })); // the rare ones half as often
     if (hard) {
       if (ks.some(function (k) { return (UI.setup.hp || {})[k]; })) l.push("rest");
       if (ks.some(wounds)) l.push("wound", "wound");
@@ -609,7 +611,7 @@ window.KSBDArena = function (api, camp) {
   // what they start the next battle with, as newGame() works it out: [HP, of]
   function hpOf(k) {
     var h = HEROES[k], q = (UI.setup.hp || {})[k], full = h.HP + (standing().length === 1 ? api.SOLO.hp : 0), most = full - wounds(k) * Math.floor(h.HP / 4);
-    return [q > 0 ? Math.min(most, Math.max(1, Math.floor(full / 4) * q)) : most, full];
+    return [q > 0 ? Math.min(most, Math.max(1, Math.floor(full / 4) * q) + BAG.mended(k)) : most, full];
   }
   function medal(k) {
     var h = HEROES[k], q = quarters(k), w = wounds(k), hp = hpOf(k), pic = api.look(h.name, h.base || k), c = "", out = w >= 4;

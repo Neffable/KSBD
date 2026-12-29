@@ -27,6 +27,8 @@ async function run(b, i) {
       if (a.wave !== a.n || !s) return { log, err: 'no wave for battle ' + a.n };
       if (a.trophy.length) { const t = a.trophy[0]; A.trophy(A.standing().find(k => K.bag.suits(k, t)), t); }
       if (a.gates.length > 1 && (GATE === 'hard' || GATE === 'any' && Math.random() < 0.5)) A.pick(1);
+      // pilgrim's wraps, for whoever is hurt
+      A.standing().forEach(k => { const w = K.bag.packOf(k).items.find(x => x.of === "Pilgrim's wraps"); if (w && (K.ui.setup.hp || {})[k]) K.bag.op({ op: 'take', k, id: w.id }); });
       const ring = A.ringNow(a), s2 = C.scene();
       const foes = K.fights.names(s2.fb.foes), p = { n: A.standing().length, T: Math.max(...A.standing().map(k => K.heroes[k].T)) }, hp = A.standing().map(k => (K.ui.setup.hp || {})[k] || 4).join('');
       const pts = K.fights.total(s2.fb.foes, p), want = A.budget(a.n, p), n = a.n;

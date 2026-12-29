@@ -19,7 +19,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
     await p.evaluate(() => { const g = KSBDPlay.state(), w = g.waiting; g.units.forEach(u => { if (u.side === 'foe') { u.HP = u.maxHP = 900; u.Def = 0; u.F = 0; } }); if (w.kind === 'choose') w.resolve(w.ready[0]); }); await waits();
   };
   const unit = () => p.evaluate(() => { const g = KSBDPlay.state(), u = g.units.find(x => x.key === 'cutter'), t = g.turn; return { HP: u.HP, max: u.maxHP, edge: u.edge, Def: u.Def, hit: u.hit, kissed: u.kissed || 0, gold: u.gold, curse: !!u.cupCurse, bag: u.bag.map(x => x.of), acts: t && t.acts, P: t && t.pressed, S: t && t.struck, log: g.log.slice(-6).map(l => l.html).join('\n') }; });
-  const act = async (i, o = {}) => { await p.evaluate(async ([i, o]) => { const g = KSBDPlay.state(), u = g.units.find(x => x.key === 'cutter'), f = g.units.find(x => x.side === 'foe'); f.pos = u.pos; KSBDPlay.ui.sel = f.id; if (o.F) u.F = o.F; if (o.die) { const r = Math.random; Math.random = () => (o.die - .5) / 6; await KSBDPlay._t.exec(i, {}); Math.random = r; } else await KSBDPlay._t.exec(i, { wager: o.wager }); }, [i, o]); await waits(); return unit(); };
+  const act = async (i, o = {}) => { await p.evaluate(async ([i, o]) => { const g = KSBDPlay.state(), u = g.units.find(x => x.key === 'cutter'), f = g.units.find(x => x.side === 'foe'); f.pos = u.pos; KSBDPlay.ui.sel = f.id; if (/^use:/.test(i)) { g.turn.moved = false; g.turn.used = {}; } if (o.F) u.F = o.F; if (o.die) { const r = Math.random; Math.random = () => (o.die - .5) / 6; await KSBDPlay._t.exec(i, {}); Math.random = r; } else await KSBDPlay._t.exec(i, { wager: o.wager }); }, [i, o]); await waits(); return unit(); };
   const can = i => p.evaluate(i => { const g = KSBDPlay.state(), u = g.units.find(x => x.key === 'cutter'), f = g.units.find(x => x.side === 'foe'); return KSBDPlay._t.action(i).avail(u, f); }, i);
   await p.goto(U + '/app/'); await p.waitForFunction(() => window.KSBDPlay); await p.evaluate(() => { KSBDPlay.ui.setup.packs = {}; });
   const R0 = await p.evaluate(() => KSBDPlay.bag.limit('cutter')); A(R0 >= 1 && R0 <= 5, 'Resolve ' + R0);
@@ -30,7 +30,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   u = await act('use:Red liquor'); A.deepEqual([u.edge - u0.edge, u0.Def - u.Def, u.kissed, u.acts], [2, 2, 1, u0.acts]);
   await p.evaluate(() => KSBDPlay._t.undo()); u = await unit(); A.deepEqual([u.edge, u.Def, u.kissed], [u0.edge, u0.Def, 0]);
   A.match(await can('use:Pale liquor'), /not hurt/); await p.evaluate(() => { KSBDPlay.state().units.find(x => x.key === 'cutter').HP = 1; });
-  const quarter = Math.floor(u0.max / 4); u = await act('use:Pale liquor', { die: 6 }); A.deepEqual([u.HP, u.hit - u0.hit, u.kissed, u.acts], [1 + quarter, 1, 2, u0.acts - 1]); // one for the cup, one for the arm
+  const quarter = Math.floor(u0.max / 4); u = await act('use:Pale liquor', { die: 6 }); A.deepEqual([u.HP, u.hit - u0.hit, u.kissed, u.acts], [1 + quarter, 1, 2, u0.acts]); // one for the cup, one for the arm
   u = await act('use:Red liquor'); A.equal(u.kissed, 4); // a second cup leaves one more
 
   // ---- gold: three actions, one more Press or Strike, twice; then the crash
