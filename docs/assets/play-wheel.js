@@ -110,7 +110,7 @@ window.KSBDWheel = (function () {
           }
           cx.beginPath(); on(0.1, 0); move(); side(1); bend(1.13, wide(1) * 0.9, end, sway); bend(1.13, -wide(1) * 0.9, 1.086, -wide(1)); side(-1); cx.closePath();
           on(0.1, 0); var x = ox, y = oy; on(end, 0); g = cx.createLinearGradient(x, y, ox, oy);
-          if (c[0]) [[0, "#e6fbff"], [0.1, "#a5dfe6"], [0.17, "#ef7a3a"], [0.66, "#dd4a20"], [0.84, "#d8321c"], [0.9, "#d98270"], [0.95, "#7fd8d0"], [1, "#c4fff4"]].forEach(function (q) { g.addColorStop(q[0], q[1]); });
+          if (c[0]) [[0, "#e6fbff"], [0.1, "#a5dfe6"], [0.17, "#ef7a3a"], [0.66, "#dd4a20"], [0.84, "#d8321c"], [0.92, "#ee7431"], [1, "#f9b777"]].forEach(function (q) { g.addColorStop(q[0], q[1]); });
           else [[0, "#fff"], [0.14, "#ffe9c4"], [0.3, "#f9b777"], [0.8, "#f08a48"], [0.93, "#f4603a"], [1, "#f6a08a"]].forEach(function (q) { g.addColorStop(q[0], q[1]); });
           cx.fillStyle = g; cx.fill(); if (c[0]) cx.stroke();
         });

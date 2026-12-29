@@ -57,9 +57,11 @@ window.KSBDWheelFire = (function () {
     // a warm smudge under everything, like rubbed pigment
     " float y = y0 + (texture2D(noi, vec2(u * .8 - t * .05, id * .173)).r - .5) * .075 * mid * smoothstep(.5, .36, abs(m) / s), d = r - .93, sm = max(exp(-abs(d) * 13.), exp(-abs(y) * 18.) * smoothstep(1.02, .9, u)); sm = max(sm, exp(-max(r - .12, 0.) * 12.));" +
     " o = vec4(vec3(.46, .125, .02) * sm * (.2 + 1.5 * big.g * big.g + .4 * big.b), sm * .8);" +
-    // thorns, one past the end of each spoke
-    " float th = clamp((u - .95) / .185, 0., 1.), tw = .03 * pow(1. - th, 1.5), ty = y0 - .012 * th * th * sin(id * 2.7); float tm = smoothstep(tw + .003, tw - .002, abs(ty)) * step(.95, u) * step(u, 1.135);" +
-    " float tn = texture2D(noi, vec2(u * 1.7, ty * 9. + id * .31)).b; lay(o, mix(mix(vec3(.2, .3, .25), vec3(.55, .74, .62), smoothstep(-.5, .5, ty / max(tw, .002) + tn - .5)), vec3(.86, .5, .16), smoothstep(.45, .75, tn) * .8 + .5 * (1. - th) * .6), tm);" +
+    // a spike of fire past the end of each spoke: hot where it leaves the rim, red and flickering at its tip
+    " if (u > .93 && u < 1.17) { float ln = .19 + .02 * sin(t * 1.7 + id * 2.4), th = clamp((u - .95) / ln, 0., 1.), tw = .036 * pow(1. - th, 1.15) * (1. + .25 * sin(th * 9. - t * 2.6 + id));" +
+    "  float ty = y0 - .03 * th * th * sin(id * 2.7 + t * .5) - .009 * th * sin(th * 8. - t * 2.2 + id * 1.9), y2 = ty / max(tw, .002), a2 = clamp(3. / (max(tw, .004) * R), .02, .4);" +
+    "  vec4 g3 = soft(vec2(u * 1.3 - t * .09 + id * .37, ty * 3. + id * .23)); float b3 = lock(y2 * 1.1 + (g3.r - .5) * 2.6, a2);" +
+    "  lay(o, paint(.84 - .5 * th + (b3 - .55) * .36 + (g3.g - .5) * .4 - .16 * y2 * y2), smoothstep(.0025, -.0025, abs(ty) - tw) * step(th, .999)); }" +
     // smoke-dark tongues behind the bright ones
     " { float in0 = d < 0. ? 1. : 0.; vec3 l = licks(f * 26. + t * .02 + .4, abs(d) - .042, 26., TAU * .93 / 26., mix(.19, .1, in0), 400. + in0 * 60.); lay(o, mix(vec3(.36, .1, .025), vec3(.12, .045, .03), l.y), l.x * .7); }" +
     // the spokes: broad and white-hot at the hub, thin and rusty at the rim
