@@ -858,7 +858,7 @@ You are a furnace. Weeks of herbs and pain have soaked your flesh in hot black A
 
 **Armour:** Any. With the fire lit, plate weighs nothing.
 
-**Form (root):** **Kindled Flesh**: you can light the fire in your flesh, and put it out (below). While it's lit, your Unarmed Strikes and thrown objects get +2 damage.
+**Form (root):** **Kindled Flesh**: you can light the fire in your flesh, and put it out (below). While it's lit, your Unarmed Strikes and thrown objects get +3 damage.
 
 **The furnace.** The strength is all there the moment you light it. So is the hunger.
 { #the-furnace }
@@ -866,7 +866,7 @@ You are a furnace. Weeks of herbs and pain have soaked your flesh in hot black A
 - **Light the fire** · Free: while you're in *Kindled Flesh*, once on each of your turns, before you attack, you can light the fire or put it out. You start every fight with it out. Until you light it you have no more strength than anyone else, and you burn no food.
 - **Your strength** comes all at once, and depends on your Tier (see the table). While the fire is lit, anything you can lift, you can throw.
 - **Fuel** is the food in your belly, from 0 to 6. While the fire is lit, it burns 1 at the end of each of your turns. If you have none, it eats you instead: you lose HP equal to twice your Tier. Armor, vigor and interrupts can't stop it. A fire that's lit while you have no Fuel is *burning empty*.
-- **It doesn't go out by itself.** If you change to another Form, you keep the +2 damage and the lifting, and the fire keeps burning your food, and then you. To put it out you have to come back to *Kindled Flesh*. The Form's upgrades and keystones stay behind, as [they always do](#always-on). [Ki Rata](#ki-rata)'s *Single Point* shuts out the strength but not the hunger. The fire goes out when you go down, and when the fight ends.
+- **It doesn't go out by itself.** If you change to another Form, you keep the +3 damage and the lifting, and the fire keeps burning your food, and then you. To put it out you have to come back to *Kindled Flesh*. The Form's upgrades and keystones stay behind, as [they always do](#always-on). [Ki Rata](#ki-rata)'s *Single Point* shuts out the strength but not the hunger. The fire goes out when you go down, and when the fight ends.
 - **Eat** · Action: once a turn, in any Form, get a whole meal down in the middle of the fight and gain 3 Fuel. You carry three meals into each fight. They don't count as items.
 - **Combustion.** If the fire takes your last HP, you go up in flames as you fall. Everyone at Close, friend or foe, takes damage equal to twice your Tier.
 - **What you ate today** decides how you start. If you ate three or four times what anyone else does, you have 4 Fuel and three meals on you. If you ate what everybody else eats, you have 1 Fuel and no meals. If you ate nothing, you have neither.
@@ -886,7 +886,7 @@ You are a furnace. Weeks of herbs and pain have soaked your flesh in hot black A
 
     Scroll sideways on a small screen, or [open it full size](tree-diagrams/demon-flips-the-cart.svg).
 
-**Branch: Lift the Cart** (throwing bigger and bigger things). Keystone **Throw the Ship** adds to the Form: +1 more damage while the fire is lit.
+**Branch: Lift the Cart** (throwing bigger and bigger things). Keystone **Throw the Ship** adds to the Form: while the fire is lit, any foe you throw, or hit with something you throw, is also Prone.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -895,45 +895,45 @@ You are a furnace. Weeks of herbs and pain have soaked your flesh in hot black A
 | II | **Hurl a Man** | Active · Strike | One Finger or By the Belt | A Strike that pushes the target three bands. |
 | II | **Pick Up the Wall** | Upgrade of *One Finger* | One Finger | Thrown objects reach Medium. |
 | II | **Lift From the Ring** | Passive | One Finger + Pankration Hold ([Pankrash Circle Fighting](#pankrash-circle-fighting)) | A Strike against a foe you're holding pushes it two bands when you let go. |
-| II | **Ox in the Arms** | Passive · Unarmed or Thrown | One Finger or By the Belt | Your Unarmed Strikes and thrown objects (Thrown) deal +1 damage, and Hook costs you 1 less Flame. |
+| II | **Ox in the Arms** | Passive · Unarmed | One Finger or By the Belt | While the fire is lit, when your Unarmed Strike hits a foe at Close, you swing it into another. One other foe at Close to you takes damage equal to your damage bonus, minus Armor. |
 | II | **Skull Like a Cartwheel** | Passive | One Finger + Headbutt ([Head of John](#head-of-john)) | When you throw a foe into another creature, both take your Tier in damage and the second is Dazed (once a fight for each foe). |
 | III | **House-Sized Boulder** | Upgrade of *Kindled Flesh* | Hurl a Man or Pick Up the Wall | While the fire is lit, whatever you throw at a foe beyond Close hits as a Burst. |
 | III | **Tear Down the House** | Upgrade of *Kindled Flesh* | Pick Up the Wall or Ox in the Arms | While the fire is lit, your Strikes ignore Scale and cover. |
-| III | **Man Into Men** | Upgrade of *Hurl a Man* | Hurl a Man | A foe hurled into another foe deals damage equal to your damage bonus to both. |
+| III | **Man Into Men** | Passive | Hurl a Man | When you throw a foe into another foe, both take damage equal to your damage bonus. |
 | IV | **Throw the Ship** | Active · Strike | House-Sized Boulder or Man Into Men or Tear Down the House | Once a fight, while the fire is lit, hurl something huge: Wave area, Strike damage to all in it. |
-| IV | **Landslide** | Upgrade of *Throw the Ship* | Throw the Ship | Foes Throw the Ship hits are also Prone. |
+| IV | **Landslide** | Upgrade of *Throw the Ship* | Throw the Ship | Foes Throw the Ship hits are buried: Immobile until they spend an action to dig themselves out. |
 
-**Branch: Hold the Bridge** (steaming, fed, and in the way). Keystone **Shoulder It** adds to the Form: +1 Armor while the fire is lit and you have Fuel.
+**Branch: Hold the Bridge** (steaming, fed, and in the way). Keystone **Shoulder It** adds to the Form: once a round, when a foe hurts you while the fire is lit, you can burn 1 Fuel to take less damage, equal to your Tier.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Steaming Body** | Passive | Form | The first time you're bloodied each fight, gain vigor equal to half your Tier (rounded up). |
-| I | **Load Bearer** | Passive | Form | You can't be pushed by a foe of your size or smaller. |
+| I | **Steaming Body** | Passive | Form | While the fire is lit, steam hides you: attacks against you from Short or further take a curse. |
+| I | **Load Bearer** | Passive | Form | While the fire is lit, nothing can push you or knock you Prone. |
 | I | **Eat Like Three** | Upgrade of *Kindled Flesh* | Form | A meal gives you 4 Fuel, not 3, and the first time you Eat each fight is Free. |
 | II | **Clog the Bridge** | Passive | Steaming Body or Load Bearer | Foes can't move past you at Close without your leave. |
-| II | **Hot to Touch** | Upgrade of *Steaming Body* | Steaming Body | A foe that Presses you from Close takes 1 damage. |
+| II | **Hot to Touch** | Upgrade of *Steaming Body* | Steaming Body | While the fire is lit, a foe that Presses you from Close takes damage equal to half your Tier (rounded up), minus Armor. |
 | II | **Heat Haze** | Upgrade of *Steaming Body* | Steaming Body | The first Strike against you each round from a foe at Close takes a curse. |
 | II | **Shut the Damper** | Upgrade of *Kindled Flesh* | Eat Like Three | Once a fight, when you put the fire out, gain vigor equal to the Fuel you have left. |
-| III | **Dead Men and Horses** | Passive | Clog the Bridge | When you drop a foe, you prop it in the way: +1 Defense until your next turn. |
-| III | **Immovable Bulk** | Upgrade of *Clog the Bridge* | Clog the Bridge | You can't be pushed while a foe is at Close to you. |
+| III | **Dead Men and Horses** | Passive | Clog the Bridge | When you drop a foe at Close, you prop it in the way until the end of your next turn: you have heavy cover, and other foes must spend an extra action to come to Close to you. |
+| III | **Immovable Bulk** | Passive | Clog the Bridge | While the fire is lit, a foe that Rushes you bounces off: its Press does nothing, and it falls Prone. |
 | III | **Burn the Miss** | Passive | Clog the Bridge or Hot to Touch | When a foe at Close misses you, it takes damage equal to half your Tier (rounded up). |
-| III | **Share the Table** | Upgrade of *Kindled Flesh* | Shut the Damper | When you Eat, an ally at Close eats too and regains HP equal to your Tier. Once a fight for each ally. |
+| III | **Share the Table** | Upgrade of *Kindled Flesh* | Shut the Damper | When you Eat, an ally at Close eats too, and you both regain HP equal to your Tier. Once a fight for each of you. |
 | IV | **Shoulder It** | Interrupt | Dead Men and Horses or Immovable Bulk or Share the Table | Once a round, take a hit meant for an ally at Close. |
 
-**Branch: Last Meal** (stop eating, and burn). Keystone **Last Meal** adds to the Form: +1 more damage while you're burning empty.
+**Branch: Last Meal** (stop eating, and burn). Keystone **Last Meal** adds to the Form: once a fight, if you'd go down while you're burning empty, you keep standing at 1 HP and nothing can hurt you until the end of your next turn. Then you go up in flames.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Burning Sweat** | Active · Action | Form | Foes at Close take damage equal to your Tier. |
-| I | **Burning Blood** | Passive | Form | While bloodied, you can't be Weakened. |
+| I | **Burning Blood** | Passive | Form | While the fire is lit, you can't be Weakened or Poisoned. |
 | II | **Empty Belly** | Upgrade of *Kindled Flesh* | Burning Sweat or Burning Blood | While you're burning empty, your Unarmed Strikes and thrown objects deal +2 damage, and the fire takes 2 HP less from you. |
 | II | **Let It Out** | Upgrade of *Kindled Flesh* | Burning Sweat or Burning Blood | When the fire eats you, every foe at Close takes damage equal to your Tier. |
-| II | **Red Flush** | Passive | Burning Sweat or Burning Blood | While bloodied, +1 damage. |
+| II | **Red Flush** | Passive | Burning Sweat or Burning Blood | While you're burning empty, +1 to hit. |
 | II | **Scalding Sweat** | Upgrade of *Burning Sweat* | Burning Sweat | Each foe Burning Sweat hurts also loses 1 Guard, as if you'd hit it with a Press. |
 | II | **Feast of Sweat** | Passive | Burning Sweat + Taste ([Murderous Blade](#murderous-blade)) | Each foe Burning Sweat hurts gives you 1 vigor. |
 | III | **Steam Cloud** | Gambit (2 Flame) | Red Flush or Let It Out | Everyone at Close is Blinded until your next turn (not you). |
-| III | **Fire in the Belly** | Upgrade of *Kindled Flesh* | Empty Belly | While you're burning empty, your Strikes deal +2 damage. |
-| III | **Crimson Flush** | Upgrade of *Red Flush* | Red Flush | Red Flush also gives +1 to hit. |
+| III | **Fire in the Belly** | Upgrade of *Empty Belly* | Empty Belly | Empty Belly's extra damage is your Tier, not 2. |
+| III | **Crimson Flush** | Upgrade of *Red Flush* | Red Flush | While you're burning empty, your Strikes can't be clashed. |
 | III | **Breath Like a Forge** | Upgrade of *Burning Sweat* | Scalding Sweat | Burning Sweat also hurts foes at Short. |
 | IV | **Last Meal** | Active · Action | Steam Cloud or Fire in the Belly or Crimson Flush | Once a story, while you're burning empty, burn up: everything at Short or closer takes your max HP in damage, and you die unless an ally Rescues you this round. |
 | IV | **Embers Remain** | Upgrade of *Last Meal* | Last Meal | If an ally Rescues you after Last Meal, you come back at half HP instead of a quarter. |
@@ -942,7 +942,7 @@ You are a furnace. Weeks of herbs and pain have soaked your flesh in hot black A
 
 ??? note "Design note"
 
-    The lore says masters eat three or four times as much as anyone else or burst into flames, and that the oldest stop eating so that their last battle burns up everyone in it. In the first version of this tree hunger was a small bonus you could switch on, and one node took its cost away. Now nothing does. For a short while the strength climbed round by round. Ethan pointed out that the lore says nothing of the kind: the training makes you strong, and that's that. So it's all there at once, and lighting the fire, or leaving it burning in another Form, is your choice. The numbers, eating in the middle of a fight and the rules for lighting the fire are this game's reading. [Pattram Sword Hand](#pattram-sword-hand) is deadly from the first round too, but it tires whatever you do. This style never tires while there's food. It's also a hard one for a beggar: the penniless [Mendicant Knights](#invincible-heavy-crashing-wave) are fond of it, and how they feed it is a story worth telling. The [mock fights](playtest.md#the-furnace) show what a full belly is worth.
+    The lore says masters eat three or four times as much as anyone else or burst into flames, and that the oldest stop eating so that their last battle burns up everyone in it. In the first version of this tree hunger was a small bonus you could switch on, and one node took its cost away. Now nothing does. For a short while the strength climbed round by round. Ethan pointed out that the lore says nothing of the kind: the training makes you strong, and that's that. So it's all there at once, and lighting the fire, or leaving it burning in another Form, is your choice. The numbers, eating in the middle of a fight and the rules for lighting the fire are this game's reading. [Pattram Sword Hand](#pattram-sword-hand) is deadly from the first round too, but it tires whatever you do. This style never tires while there's food. It's also a hard one for a beggar: the penniless [Mendicant Knights](#invincible-heavy-crashing-wave) are fond of it, and how they feed it is a story worth telling. The [mock fights](playtest.md#the-furnace) show what a full belly is worth. Later the tree was [tidied up](playtest.md#demon-flips-the-cart-tidied-up). Everything you can throw matters now, small bonuses made way for things you do, and the third keystone lets you win by burning up.
 
 ## Flying Snow
 
@@ -1385,47 +1385,45 @@ Your weapon leaves your hand, cuts, and comes back because you told it to. A beg
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Quick Whistle** | Passive | Form | Your first Press each fight against a foe at Short gives 1 more Flame. |
+| I | **Quick Whistle** | Passive | Form | The first time you deal orbit damage each fight, one foe takes extra damage equal to half your Tier (rounded up). |
 | I | **Blade Sense** | Passive | Form | You always know where every weapon within Medium is, held or hidden. Yours comes when you call: you can't be Disarmed. |
 | II | **A Lifted Hand** | Passive | Quick Whistle or Blade Sense | A gesture commands your weapons as well as a word: being Sealed stops them only while you're also Immobile. |
 | II | **Ride the Blade** | Stance | Quick Whistle or Blade Sense | A second Form: you stand on your weapon and fly. Your free move covers two bands and ignores Withdraw, and difficult features never slow you. While you're flying, +1 Defense. Your weapon is under your feet, so you fight with what's in your hands: no extra reach and no orbit damage. You command it the same way, so being Sealed grounds you. |
 | II | **Ten Thousand Clean Lines** | Passive | Quick Whistle + Clean Line ([The Art of Cutting](#the-art-of-cutting)) | Your orbit damage gets +1 against a foe you've hit with a Press this turn. |
 | III | **Will Alone** | Passive | A Lifted Hand | You need no word and no gesture: being Sealed never stops your weapons. In Answering Blade, your Strikes and Presses reach Medium. |
 | III | **Blades in Orbit** | Upgrade of *Answering Blade* | Will Alone | Many weapons circle you now, not one. Orbit damage hits every foe at Close, or one foe at Short if none is at Close. |
-| III | **Many Edges** | Passive · Bladed or Smashing | Will Alone | +1 damage per three weapons you keep in the air (max +1). |
+| III | **Many Edges** | Upgrade of *Answering Blade* | Will Alone | Your orbit damage is 2, not 1. |
 | III | **Drive Into the Sea** | Active · Strike | A Lifted Hand | A Strike that may push the target up to two bands; into a hazard it also takes damage equal to your damage bonus. |
 | III | **Look Down on Them** | Upgrade of *Ride the Blade* | Ride the Blade | In Ride the Blade, you always count as having high ground. |
 | IV | **Crushing Weight** | Active · Action (3 Flame) | Blades in Orbit or Drive Into the Sea | Your weapons bear down on a foe within Short: it's Immobile and Vulnerable. |
-| IV | **Thousand Edges** | Upgrade of *Many Edges* | Many Edges | Many Edges counts one per two weapons instead of three (max +2). |
+| IV | **Thousand Edges** | Upgrade of *Answering Blade* | Blades in Orbit | Orbit damage hits one foe at Short as well as every foe at Close. |
 | IV | **Blood Draining Sword Soul** | Upgrade of *Answering Blade* | Crushing Weight + Blades in Orbit | Jagganoth's own secret: it needs his oath or his blade. When your orbit damage hurts a bloodied foe, regain 1 vigor for each. |
 
-**Branch: Edges Turn From Flesh** (defence). Keystone **Turn All Edges** adds to the Form: +1 Armor.
+**Branch: Edges Turn From Flesh** (defence). Keystone **Turn All Edges** adds to the Form: a foe at Close whose Strike misses you takes your orbit damage.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Spinning Ward** | Interrupt (2 Flame) | Form | Once a round, halve a Strike's damage. |
 | I | **Blade at Your Shoulder** | Passive | Form | Your weapon hovers beside you and bats missiles out of the air: +1 Defense against attacks from Short or further. |
 | II | **Red God** | Passive | Spinning Ward | Bladed attacks can't crit against you. |
-| II | **Cage of Blades** | Gambit (3 Flame) | Spinning Ward | Your weapon circles the target faster than it can follow: it's Immobile and Sealed. |
+| II | **Cage of Blades** | Gambit (3 Flame) | Spinning Ward | Your weapon circles the target's head faster than it can speak: it's Sealed. |
 | II | **Ward of Knives** | Upgrade of *Spinning Ward* | Spinning Ward | When Spinning Ward halves a Strike from Close, the attacker takes damage equal to your Tier. |
 | II | **Go to Them** | Upgrade of *Spinning Ward* | Spinning Ward | Spinning Ward can protect an ally at Short or closer instead of you. |
 | II | **Turn Back the Parry** | Interrupt | Spinning Ward or Blade at Your Shoulder | When a foe blocks or clashes your Strike, it takes damage equal to your Tier anyway. |
-| III | **Woven Steel** | Passive | Red God or Ward of Knives | +2 Guard. |
-| III | **Red God's Mantle** | Upgrade of *Red God* | Red God | Bladed attacks also deal 1 less damage to you. |
-| III | **Shroud of Steel** | Upgrade of *Woven Steel* | Woven Steel | Woven Steel also gives +1 Armor against Areas. |
-| III | **Second Ward** | Passive | Turn Back the Parry | Once a fight, you can use two interrupts in one round. |
-| IV | **Turn All Edges** | Interrupt | Woven Steel or Red God's Mantle | Once a fight, an attack against you hits its own maker instead. |
+| III | **Woven Steel** | Passive | Red God or Ward of Knives | In Answering Blade, Strikes from foes at Close deal 2 less damage to you. |
+| III | **Second Ward** | Upgrade of *Spinning Ward* | Ward of Knives or Go to Them | Once a fight, you can use Spinning Ward a second time in the same round. |
+| IV | **Turn All Edges** | Interrupt (3 Flame) | Woven Steel or Second Ward | Once a fight, an attack against you hits its own maker instead. |
 | IV | **Iron Flower Opens** | Upgrade of *Turn All Edges* | Turn All Edges | The attacker is also Disarmed. |
 
-**Branch: Blood Sated** (devastation). Keystone **Cleave the Mountain** adds to the Form: Scatter the Field may push each foe it hits one band.
+**Branch: Blood Sated** (devastation). Keystone **Cleave the Mountain** adds to the Form: when you make an area Strike, your orbit damage that turn also hits every foe the Strike hit.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Death Poetry** | Passive | Form | When you drop a foe, gain 2 Flame and 1 Halo. |
+| I | **Death Poetry** | Passive | Form | Once a turn, when you drop a foe, your blade flies on: another foe at Short or closer takes damage equal to your Tier, minus Armor. |
 | I | **Hungry Steel** | Passive | Form | Your orbit damage gets +1 against a bloodied foe. |
 | II | **Scatter the Field** | Active · Strike | Death Poetry | A Strike in a Sweep area, each foe for half damage. |
 | II | **Blades Already Drawn** | Passive | Death Poetry or Hungry Steel | The first foe whose Strike hits you each fight takes damage equal to half your Tier (rounded up). Your blade was already moving. |
-| II | **Reaping Ring** | Passive | Death Poetry or Hungry Steel | +1 to hit against mobs. |
+| II | **Reaping Ring** | Passive | Death Poetry or Hungry Steel | When your orbit damage hurts a mob, it cuts down one more body. |
 | II | **Devil-King's Thirst** | Passive | Death Poetry + Taste ([Murderous Blade](#murderous-blade)) | When your orbit damage drops a foe, regain HP equal to your Tier. |
 | II | **Lesson of the Law** | Passive | Scatter the Field + Wide Arc ([Sword Law](#sword-law)) | Your area Strikes deal +1 damage to each foe. |
 | III | **Wreck the Ground** | Passive | Scatter the Field | Your Areas destroy features and leave hazards. |
