@@ -288,7 +288,7 @@ def reference():
 <p><b>Boons and curses</b> cancel out. Roll a d6 for each one left and use the highest: add it for boons, take it off for curses.</p>
 <p><b>Scale:</b> a boon for each Tier you are above your target, or a curse for each Tier below, up to three.</p></div>
 <div class="panel">{h("Clash", "your interrupt, when a Strike targets you")}
-<p>Before the roll, wager any Flame. Both sides add their wager + Tier.</p>{table([
+<p>Before the roll, wager any Flame against theirs. The higher wager wins.</p>{table([
         ("You're higher", "The Strike stops, and you hit back if it's in reach: dice for the difference + damage bonus − Armor"),
         ("Equal", "The Strike stops"), ("They're higher", "The Strike hits, with no roll")])}</div>
 <div class="panel">{h("At 0 HP")}

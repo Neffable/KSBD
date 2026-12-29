@@ -89,6 +89,7 @@ RULES = dict(
                             #   winning margin + Edge - Armor and only if the attacker is in the clasher's reach
                             #   (combat.md); 'old': clasher bids its whole pool, needs Flame >= Guard, counter =
                             #   all of it + Edge - Armor at any range
+    clash_tier=False,       # True: both sides of a clash also add their Tier (the rule until 29 December 2026)
     rush=True,              # Rush: +1 boon on the Press, then Overextended (-2 Defense until your next turn)
     basic=True,             # Guard Up, Gather, Ready and Aim (combat.md "Holding back")
     cover_foes=0,           # cover for ranged foes against attacks from Short or further: 0 none, 1 light, 2 heavy
@@ -2123,15 +2124,15 @@ class Fight(foe_moves.Moves):
         bonus_a = command_presence(a)
         if t.side == 'pc':
             self.metrics['interrupt_prompts'] += 1
-        att_total = wager + a.T + bonus_a
-        def_total = t.F + t.T + bonus_t
+        att_total = wager + self.ct(a) + bonus_a
+        def_total = t.F + self.ct(t) + bonus_t
         if def_total < att_total:
             return None
         # only worth it if the hit would hurt
         self.spend_interrupt(t)
         t.clash_round = self.round
         self.metrics['clashes'] += 1
-        self.L(f'    {t.name} clashes: {def_total} (Flame {t.F} + Tier {t.T}) against {att_total}. {t.name} wins.')
+        self.L(f'    {t.name} clashes: {def_total} with {t.F} Flame against {att_total}. {t.name} wins.')
         if t.side == 'pc':
             use(t, 'Clash of wills')
         self.gain_halo(t)
@@ -2142,11 +2143,15 @@ class Fight(foe_moves.Moves):
         self.damage(a, max(1, d), t)
         return 'def'
 
+    def ct(self, u):
+        """What Tier adds to a total in a clash of wills: nothing now."""
+        return u.T if self.R.get('clash_tier') else 0
+
     def clash_bid(self, a, t, wager):
         """The least Flame t must wager to block a's Strike (a tie cancels it, with no counter)."""
         bonus_t = command_presence(t)
         bonus_a = command_presence(a)
-        return max(1, wager + a.T + bonus_a - t.T - bonus_t)
+        return max(1, wager + self.ct(a) + bonus_a - self.ct(t) - bonus_t)
 
     def clash_margin(self, a, t, wager):
         """Clash as combat.md has it now: declared before the roll, the clasher wagers
@@ -2168,19 +2173,19 @@ class Fight(foe_moves.Moves):
         self.metrics['clashes'] += 1
         bonus_t = command_presence(t)
         bonus_a = command_presence(a)
-        margin = bid + t.T + bonus_t - (wager + a.T + bonus_a)
+        margin = bid + self.ct(t) + bonus_t - (wager + self.ct(a) + bonus_a)
         t.F -= bid
         if t.side == 'pc':
             use(t, 'Clash of wills')
         self.gain_halo(t)
         if margin == 0:
-            self.L(f'    {t.name} clashes with {bid} Flame: {bid + t.T + bonus_t} against {wager + a.T + bonus_a}. '
+            self.L(f'    {t.name} clashes with {bid} Flame: {bid + self.ct(t) + bonus_t} against {wager + self.ct(a) + bonus_a}. '
                    f'A tie: the Strike is cancelled, with no counter-Strike.')
             return 'def'
         self.metrics['clash_won_def'] += 1
         if t.has('Command Presence A') and TUNE['command'] == 'half':
             self.gain_halo(t)
-        self.L(f'    {t.name} clashes with {bid} Flame: {bid + t.T + bonus_t} against {wager + a.T + bonus_a}. {t.name} wins.')
+        self.L(f'    {t.name} clashes with {bid} Flame: {bid + self.ct(t) + bonus_t} against {wager + self.ct(a) + bonus_a}. {t.name} wins.')
         if band(t, a) <= t.reach:
             d = sim.flame(margin, self.rng) + t.Edge - max(0, a.armor())
             if d > 0:
@@ -5043,7 +5048,7 @@ class Fight(foe_moves.Moves):
             return False
         if self.R.get('clash_rule', 'margin') == 'margin':
             return t.F >= self.clash_bid(u, t, wager)
-        return t.F >= self.guard_vs(t, u) and t.F + t.T >= wager + u.T
+        return t.F >= self.guard_vs(t, u) and t.F + self.ct(t) >= wager + self.ct(u)
 
     def should_declare(self, u, t, boons=0, bonus=0):
         if t.mob or u.S('Pacified') or getattr(u, 'bare', False) or getattr(u, 'no_declare', False):
@@ -5963,7 +5968,7 @@ class Fight(foe_moves.Moves):
                 use(u, 'Pocket of Now')
                 self.L(f'    {u.name}: Pocket of Now. Time stops around {grp.name}.')
                 for e in hit:
-                    if e.F + e.T > u.will + u.T:
+                    if e.F + self.ct(e) > u.will + self.ct(u):
                         self.L(f'      {e.name} resists with a clash of wills.')
                         continue
                     self.status(e, 'Stunned')
@@ -6485,11 +6490,11 @@ class Fight(foe_moves.Moves):
         """Shout Down: a clash of wills cancels f's Signature; a stand-off cancels it too."""
         w = f.F
         ws = next((p for p in self.enemies(f) if TUNE['art_review'] and p.has('Shout Down') and self.interrupt_free(p)
-                   and p.F + p.T + (p.will or 0) >= w + f.T), None)
+                   and p.F + self.ct(p) + (p.will or 0) >= w + self.ct(f)), None)
         if ws is None:
             return False
         self.spend_interrupt(ws)
-        ws.F -= max(0, w + f.T - ws.T - (ws.will or 0))
+        ws.F -= max(0, w + self.ct(f) - self.ct(ws) - (ws.will or 0))
         self.gain_halo(ws)
         use(ws, 'Shout Down')
         self.L(f'    {ws.name} shouts it down: the Signature is cancelled.')
@@ -7095,6 +7100,7 @@ VARIANTS = {
     'GM focuses the most hurt': dict(gm='focus'),
     # December 2026 rules update (clash margin, Rush, basic actions, cover, Difficult, Halo cooling)
     'before the December update': dict(clash_rule='old', rush=False, basic=False, halo_carry=False, shaken=False, legend_window=False),
+    'old: clashes add Tier': dict(clash_tier=True),
     'old: clash bids the whole pool': dict(clash_rule='old'),
     'no Rush trade-off': dict(rush=False),
     'no Guard Up, Gather, Ready or Aim': dict(basic=False),

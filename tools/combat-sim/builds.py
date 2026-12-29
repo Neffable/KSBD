@@ -811,7 +811,7 @@ def clash(a, t, m):
     if t.mob is not None or a.mob is not None or m.get('imperceptible') or m.get('unseen') and (random.random() > PALM_NEAR if m['unseen'] == 'far' else not a.first_done) or clan_of(a).get('own') == 'Centipede' or clan_of(a).get('name') == 'Panther' and clan_of(a)['step'] >= 3 and a.sly or getattr(t, 'intr_round', 0) == ROUND[0]:
         return False
     minds = lambda u: u.look if u.side == 'pc' and (u.m.get('eye') or {}).get('clash') else 0  # Refuse, the keystone
-    bid = max(1, a.F + a.T - t.T + minds(a) - minds(t))
+    bid = max(1, a.F + minds(a) - minds(t))
     if t.F < bid:
         return False
     d = a.F + a.Edge - getattr(t, 'Armor', 0)  # what it looks like it will do
