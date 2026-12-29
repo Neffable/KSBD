@@ -37,27 +37,17 @@ def before(T, **k):
 
 
 def after(T, **k):
-    return dict(dict(near=True, hard=T >= 2, pin=True, harm='bloodied' if T >= 2 else None, chase=(True if T == 2 else 'take') if T >= 2 else None,
-                     take=T >= 3, mend=T >= 3, fist=T >= 4, run=2), **k)
+    return dict(dict(near=True, hard=T >= 2, pin='press', harm='bloodied' if T >= 2 else None, chase=(True if T == 2 else 'take') if T >= 2 else None,
+                     take=T >= 3, mend=T >= 3, fist=T >= 4, run=2, times=1, run_times=1, cap=0), **k)
 
 
 VARIANTS = {
-    'before': before, 'before, no pin': lambda T: before(T, pin=False),
-    'after': after, 'after, no pin': lambda T: after(T, pin=False), 'after, no chase': lambda T: after(T, chase=None),
-    'after, curse only': lambda T: after(T, chase=T >= 2), 'after, old store': lambda T: after(T, near=False),
-    'after, take 2': lambda T: after(T, limit=(2, 0)), 'after, no take': lambda T: after(T, take=False), 'after, no fist': lambda T: after(T, fist=False),
-    'after, no run': lambda T: after(T, run=0), 'after, blast': lambda T: after(T, blast=T >= 5),
-    'P1': lambda T: after(T, pin='press', pin_cost=1), 'P2': lambda T: after(T, pin='press', pin_cost=2),
-    'P1 blast': lambda T: after(T, pin='press', blast=T >= 5), 'P1 chase+breath': lambda T: after(T, pin=False, take=False),
-    'P1 arrest+breath': lambda T: after(T, pin='press', chase=None), 'P1 old fist': lambda T: after(T, pin='press', run=0),
-    'P3': lambda T: after(T, pin='press'), 'P4': lambda T: after(T, pin='press', wise=True), 'P4 curse': lambda T: after(T, pin='press', wise=True, chase=T >= 2), 'P4 nochase': lambda T: after(T, pin='press', wise=True, chase=None),
-    'T a': lambda T: after(T, pin='press', limit=(2, 0)), 'T b': lambda T: after(T, pin='press', times=1, run_times=1), 'T c': lambda T: after(T, pin='press', limit=(2, 0), times=1, run_times=1),
-    'T d': lambda T: after(T, pin='press', limit=(1, 1)), 'T e': lambda T: after(T, pin='press', limit=(1, 1), times=1, run_times=1), 'T f': lambda T: after(T, pin='press', limit=(1, 1), cap=0),
-    'B': lambda T: after(T, pin='press', times=1, run_times=1), 'C': lambda T: after(T, pin='press', times=1, run_times=1, cap=0),
-    'C chase road': lambda T: after(T, pin=False, take=False, times=1, run_times=1, cap=0), 'C arrest road': lambda T: after(T, pin='press', chase=None, times=1, run_times=1, cap=0), 'C blast': lambda T: after(T, pin='press', times=1, run_times=1, cap=0, blast=T >= 5),
-    'F1': lambda T: after(T, pin='press', pin_cost=2, times=1, run_times=1, run=3), 'F2': lambda T: after(T, pin='press', pin_cost=2, times=1, run_times=1, run=3, limit=(2, 0)),
-    'F3': lambda T: after(T, pin='press', pin_cost=2, limit=(2, 0)),
-    'chase + breath': lambda T: after(T, pin=False, take=False), 'arrest + breath': lambda T: after(T, chase=None),
+    # nobody wins more by spending the turn's Strike on the old pin, so 'before' leaves it out
+    'before': lambda T: before(T, pin=False), 'before, with the pin': before,
+    'after': after, 'after, with the blast': lambda T: after(T, blast=T >= 5),
+    'after, chase and breath': lambda T: after(T, pin=False, take=False), 'after, arrest and breath': lambda T: after(T, chase=None),
+    'after, no fist': lambda T: after(T, fist=False), 'after, no run': lambda T: after(T, run=0),
+    'after, breath up to Tier + 1': lambda T: after(T, cap=1), 'after, breath counts twice in the fist': lambda T: after(T, times=2, run_times=2),
 }
 SOLO = {'Hard': [[('std', 0)] * 2, [('mob', 0, '', 5), ('std', 0)], [('elite', 0)]],
         'Deadly': [[('std', 0)] * 3, [('elite', 0), ('std', 0)], [('mob', 0, '', 5), ('elite', 0)]]}
@@ -116,4 +106,4 @@ if __name__ == '__main__':
         print(f'== Tier {T}, {how}: ' + ', '.join(MAIN) + f" | mean | Ki Rata {rate(T, ('Ki Rata', None, 'main')):.0f}")
         for v, w in rows:
             r = [rate(T, (s, v, w)) for s in MAIN]
-            print(f"{v or 'main style only':22s}{w:5s}" + ''.join(f'{x:6.0f}' for x in r) + f'  |{st.mean(r[1:]):6.1f}')
+            print(f"{v or 'main style only':40s}{w:5s}" + ''.join(f'{x:6.0f}' for x in r) + f'  |{st.mean(r[1:]):6.1f}')
