@@ -5074,7 +5074,12 @@
   }
   function linesOn(t) { return G.units.filter(function (h) { return h.line && h.line.id === t.id && alive(h); }); }
   function lineSays(h) { return h.name + "'s next Bladed Strike against it deals +" + h.line.n + " damage. If " + h.name + " Presses someone else, it's lost"; }
-  function lineOn(a, t, o) { return a.line && t && a.line.id === t.id && tagsNow(a, t, gctx(a, t, "strike", o)).indexOf("Bladed") >= 0 ? a.line.n : 0; }
+  function lineOn(a, t, o) {
+    if (!a.line || !t || a.line.id !== t.id) return 0;
+    // a quick-start hero's weapon has no tags, only the words on their sheet: a jian is a blade until it is knocked away
+    var blade = !a.custom && !(a.atags || []).length ? !a.armLost : tagsNow(a, t, gctx(a, t, "strike", o)).indexOf("Bladed") >= 0;
+    return blade ? a.line.n : 0;
+  }
   function lineTake(a, t, o) { var l = lineOn(a, t, o) ? a.line : null; if (l) a.line = null; return l; }
 
   // wager checks happen in the caller
