@@ -8,7 +8,7 @@ A character has seven layers. Each is simple on its own, and the depth comes fro
 
 ## The seven layers
 
-1. **Origin** (by flame): Human, Devil, Angel or one of the Servant peoples. Each gives **two Advantages**, a **passive Halo effect**, a **Nature** (the flaw that can take you over) and its own rule for death. See [Origins](origins.md). Any Origin can swap its Nature for **the Fated**.
+1. **Origin** (by flame): Human, Devil, Angel or one of the Servant peoples. Each gives **two Advantages** (humans have one), a **passive Halo effect**, a **Nature** (the flaw that can take you over) and its own rule for death. See [Origins](origins.md). Any Origin can swap its Nature for **the Fated**.
 2. **Attributes**: six ratings in two groups that shape your out-of-combat rolls. Each gives a perk in a fight at 3 dots and another at 5, so two characters on the same Path and Discipline don't fight the same way. See [Attributes](#attributes) below.
 3. **Path**: your role in a fight. There are four:
 

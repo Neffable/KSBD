@@ -4,7 +4,7 @@ title: Origins
 
 # Origins
 
-Your Origin is what you were born as. Origins are sorted by the flame each people was made from (see [Peoples](../lore/peoples.md)). Every Origin gives **two Advantages**, a **passive Halo effect** (on from Halo 1), a **Nature** (the flaw that can take you over), and a rule for **what death means**. Every Origin also works as a **foe template**, so the GM can turn any stat block into a devil or an angel.
+Your Origin is what you were born as. Origins are sorted by the flame each people was made from (see [Peoples](../lore/peoples.md)). Every Origin gives **two Advantages** (humans have one), a **passive Halo effect** (on from Halo 1), a **Nature** (the flaw that can take you over), and a rule for **what death means**. Every Origin also works as a **foe template**, so the GM can turn any stat block into a devil or an angel.
 
 Any Origin can swap its Nature for [the Fated](disciplines.md#the-fated-a-nature-anyone-can-take).
 
@@ -16,10 +16,9 @@ A Nature is the worst side of your flame. It **takes over a scene** when you act
 
 Mortal, short-lived, fast-breeding and strong-willed. The people the gods made to perceive, and the ones devils most want to own.
 
-**Plays like:** An all-rounder with an iron will: the best Origin for the Art and for Keys, and hard to bend, but death is final.
+**Plays like:** An all-rounder with an iron will: the best Origin for the Art, and hard to bend, but death is final.
 
 - **Advantage, Strong Will**: +1 boon when you use the Art, and on any roll to resist mind control, fear or another's Art.
-- **Advantage, Keybearer's Mind**: a human holding a Key counts as one Tier higher for its Authority (see [Keys](keys.md)).
 - **Passive Halo, Defiance**: once per fight, when an effect would make you Exposed, ignore it.
 - **Nature, Hubris**. Trigger: being told you can't, or seeing someone stronger. You overreach: your next Strike must wager all your Flame, so it's Declared (see [Combat](combat.md#declare)), and you refuse to retreat. Ends when you win or are defeated.
 - **Death**: final. Humans don't reincarnate. A human can only cheat death through the Fated Nature, a pact, or mastery of Royalty at Tier V (refuse death once, as a Signature-level event).
@@ -49,6 +48,7 @@ Rigid, lawful, reincarnating. Each angel's name is a verse of the Old Law, and t
 - **Advantage, Cannot Lie**: you can't speak a falsehood. If you try, your shell **cracks**: take damage equal to your Tier and gain Vulnerable until the end of the scene. In return, anyone who knows what you are believes what you say.
 - **Advantage, Holy Fire**: angels can't use the Art (it's lying to the world), but you may buy one extra martial style root for free, and your Strikes can count as divine (they ignore Armor) once per fight.
 - **Passive Halo, Radiance**: foes at Close to you can't gain stealth or concealment.
+- **No Keys**: angels can't wield a [Key](keys.md).
 - **Order**: choose **Thorn** (purge: +1 damage against devils), **Root** (order: +1 Guard while defending an ally) or **Petal** (rogue: you may sell your services; once per session, ignore an angelic duty without cost).
 - **Nature, Law**. Trigger: seeing the Old Law broken, or being ordered by a superior. You enforce or obey, rigidly, even against your friends. Ends when the law is satisfied.
 - **Death**: you reincarnate. Your number goes up by 1, your memory of the last life goes hazy, and you lose one tree node of your choice. Low numbers carry status among angels.

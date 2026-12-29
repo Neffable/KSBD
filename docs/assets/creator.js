@@ -994,7 +994,9 @@
   function meritPoints() { return Object.keys(S.merits).reduce(function (n, k) { return n + (+S.merits[k] || 0); }, 0); }
   function takenAbilities() { return disc(S).abilities.filter(function (a) { return S.abilities[a.name]; }); }
   function freeAbilities() { return S.tier + 1; }
-  function keyRank() { return S.key.has ? Math.min(5, S.tier + (S.origin === "Human" ? 1 : 0)) : 0; }
+  // Angels can't wield a Key. One left on a character who became an angel is kept, but does nothing.
+  function keyBlock() { return S.origin === "Angel" ? "Angels can't wield a Key." : ""; }
+  function keyRank() { return S.key.has && !keyBlock() ? S.tier : 0; }
   function artColours() {
     var out = [];
     knownWords().forEach(function (w) { var sb = subject(w); if (sb && out.indexOf(sb.colour) < 0) out.push(sb.colour); });
@@ -2107,8 +2109,9 @@
     S.consumables.forEach(function (n) { var cx = byName(E.consumables, n); c += feat(n + (cx.slot ? " · " + cx.slot : ""), "", cx.text); });
     h += section("Consumables", counter(carried(), 3), c);
     var k = toggle(S.key.has, "key", null, "Holds a Key (a story event, at any Tier)");
-    if (S.key.has) {
-      k += '<p class="kc-hint">Key rank ' + ROMAN[keyRank()] + (S.origin === "Human" ? " (humans count one higher)" : "") + ": +2 HP per rank, and fights start at Halo " + stats().haloStart + ".</p>";
+    if (keyBlock()) k = '<p class="kc-warn">' + keyBlock() + (S.key.has ? " This one does nothing while the character is an angel." : "") + "</p>" + (S.key.has ? k : "");
+    else if (S.key.has) {
+      k += '<p class="kc-hint">Key rank ' + ROMAN[keyRank()] + ": +2 HP per rank, and fights start at Halo " + stats().haloStart + ".</p>";
       k += '<div class="kc-grid3"><label class="kc-field"><span>Key</span><input data-k="kname" value="' + esc(S.key.name) + '"></label><label class="kc-field"><span>Voices</span><input data-k="kvoices" value="' + esc(S.key.voices) + '"></label>' +
         '<label class="kc-field"><span>Domain</span><input data-k="kdomain" value="' + esc(S.key.domain) + '"></label></div>';
     }
@@ -2640,7 +2643,7 @@
     var spx = S.specialties.filter(function (q) { return q.t.trim(); });
     if (spx.length) h += '<p class="fill">' + esc(spx.map(function (q) { return q.a + ": " + q.t; }).join(" · ")) + "</p>"; else h += '<span class="wl"></span>';
     h += '<h4>Debt <span class="hint">limit ' + st.debt + "</span></h4><div class=\"lr\">" + boxes(st.debt) + '<span class="hint">owed to:</span></div><span class="wl"></span>';
-    h += '<h4>Key <span class="hint">rank = Tier (human +1)</span></h4><div class="row">' + F(3, S.key.has ? S.key.name + " (rank " + ROMAN[st.keyRank] + ")" : "", "Key") + F(1, S.key.has ? S.key.voices : "", "Voices") + F(3, S.key.has ? S.key.domain : "", "Domain") + "</div>";
+    h += '<h4>Key <span class="hint">rank = Tier</span></h4><div class="row">' + F(3, st.keyRank ? S.key.name + " (rank " + ROMAN[st.keyRank] + ")" : "", "Key") + F(1, st.keyRank ? S.key.voices : "", "Voices") + F(3, st.keyRank ? S.key.domain : "", "Domain") + "</div>";
     h += "</div></div></section>";
 
     // Page 4: what everything does
@@ -2924,7 +2927,7 @@
       case "cons": flip(S.consumables, v, S.override || forOutside(v) || carried() < 3 ? null : 0); break;
       case "armour": S.armour = v; if (v !== "Heavy") S.armourTag = ""; break;
       case "atag": S.armourTag = S.armourTag === v ? "" : v; break;
-      case "key": S.key.has = !S.key.has; break;
+      case "key": if (S.key.has || !keyBlock()) S.key.has = !S.key.has; break;
       case "form": if (formFits(v)) { S.form = v; S.formWant = ""; } break;
       case "artopen": if (S.artOpen) { if (lockedWhy("open")) { flash(el, lockedWhy("open")); return; } S.artOpen = false; S.words = []; S.deep = []; S.workings = []; } else if (!openGate()) S.artOpen = true; else { flash(el, openGate()); return; } break;
       case "spellnear": spellNear = !spellNear; break;

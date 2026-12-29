@@ -151,6 +151,19 @@ const srv = http.createServer((q, s) => {
     });
     A.deepEqual(got, ['Backstab', 'Fade,Whisper Network', 12, 'd:Backstab']); await c.close();
   }
+  // a Key's rank is the Tier for everyone but angels, who can't wield one; a Key they already had is kept but does nothing
+  {
+    const c = await b.newContext({ viewport: { width: 1440, height: 900 } }), p = await c.newPage();
+    p.on('pageerror', e => errs.push('key: ' + e.stack)); await p.goto(U + '/rules/creator/'); await p.waitForFunction(() => window.KSBDCreator);
+    const got = await p.evaluate(() => {
+      const K = KSBDCreator, el = () => document.querySelector('#ksbd-creator'), sw = () => el().querySelector('[data-act="key"]'), out = [];
+      const show = (origin, has) => { const B = Object.assign(K.blank(), { name: 'Bearer', tier: 3, origin }); B.key.has = has; K.use(B); K.normalize(); K.S.tab = 'gear'; K.render(); };
+      show('Human', true); out.push(/Key rank III:/.test(el().textContent)); show('Devil', true); out.push(/Key rank III:/.test(el().textContent));
+      show('Angel', true); out.push(/This one does nothing/.test(el().textContent), /Key rank III:/.test(el().textContent)); sw().click(); out.push(K.S.key.has, !!sw(), /Angels can't wield a Key/.test(el().textContent));
+      return out;
+    });
+    A.deepEqual(got, [true, true, true, false, false, false, true]); await c.close();
+  }
   // Open Wound took Belligerent Oath's place: a Knight from before has it instead, with the talents and mastery in the same places
   {
     const c = await b.newContext({ viewport: { width: 1440, height: 900 } }), p = await c.newPage();

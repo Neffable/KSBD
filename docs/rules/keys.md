@@ -10,6 +10,8 @@ title: Keys
 
 Keys change hands the ways the lore describes: **extraction from a dead holder's forehead, purchase, theft, surrender or gift**. A Key is worn by pressing it into the forehead; pulling one out by force kills the holder unless the GM rules a story exception. A Key is never bought with XP. It arrives through the story, and the GM should treat it as a campaign-changing event.
 
+**Anyone can wield a Key except an angel.** An angel who wears one gets nothing from it. For everyone else, Origin makes no difference to what a Key does.
+
 ## What every Key gives
 
 Any Key, at any rank, does three things as soon as it's worn:
@@ -20,7 +22,7 @@ Any Key, at any rank, does three things as soon as it's worn:
 
 ## Authority
 
-A held Key gives **Authority**: a set of powers unlocked by the holder's **Key rank**, which equals your Tier (humans count one higher; see [Origins](origins.md#human-warm-black-flame)).
+A held Key gives **Authority**: a set of powers unlocked by the holder's **Key rank**, which equals your Tier.
 
 | Key rank | What you can do |
 | --- | --- |
@@ -46,7 +48,7 @@ The lore names Key powers that go beyond Authority. Each is a **Key technique**,
 
 The Seven each hold 111,111 Keys and lend some to emissaries and servants. A **borrowed Key** is the most common way a low-Tier character holds one.
 
-- It works like any Key, with a Key rank equal to your Tier (humans still count one higher), but it gives **no Voices** and can't be fused.
+- It works like any Key, with a Key rank equal to your Tier, but it gives **no Voices** and can't be fused.
 - Its lender can see through it, call it back at will, and send orders; refusing them costs 1 Debt per refusal.
 - Servants of the Seven rarely work alone: a borrowed Key usually comes with a superior, a rival emissary, or both.
 
