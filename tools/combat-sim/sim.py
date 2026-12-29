@@ -73,8 +73,9 @@ def opening(t, side):
     for e in side if EDGE_MISS == 'any' else [t]:
         if e.alive(): path_flame(e, 'miss')
 def hurt_half(t): return t.mob is None and t.HP <= t.maxHP / 2
+DIE=[0]
 def roll(net):
-    r=random.randint(1,20)
+    r=random.randint(1,20); DIE[0]=r
     if net>0: r+=max(random.randint(1,6) for _ in range(net))
     if net<0: r-=max(random.randint(1,6) for _ in range(-net))
     return r

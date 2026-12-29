@@ -1002,7 +1002,6 @@ Twenty Five Purities Path was rebuilt in December 2026. At the start of each tur
 
 `python3 tools/combat-sim/builds.py eyes` prints the table.
 
-
 ## Pride
 
 In December 2026 [Leisure Kicks](styles.md#leisure-kicks) was rebuilt around contempt. It used to kick and then punch every turn. Now everything is a kick, and the hands come out only to finish somebody.
@@ -1057,7 +1056,39 @@ The script has no bands and no capstone, and leaves out *Pour Another*, *Sweep* 
 
 The script leaves out the capstone, bands, Rescue with no harm done, and everything that happens between fights. So a party with a healer gets more from this style than the table shows.
 
-`python3 tools/combat-sim/builds.py heads` prints the table.
+`python3 tools/combat-sim/builds.py heads` prints the table, with the tree as it is now. It was [tidied](#head-of-john-tidied) after these numbers were written down.
+
+## Head of John, tidied
+
+[Head of John](styles.md#head-of-john) got a theme of its own: *use your head*. Only the head is hard, you meet the blow with it, it's your weapon, and losing your body isn't the end. Nodes that any style could have had now do something with the head. *Head First* replaces *Thick Skull*, and *Iron in the Bone* and *Closed Meridians* are gone, with what they did folded into *Impervious* and *Meridian Block*. *Stone Brow*, *Crack Bone*, *Forehead Beam*, *Callused Scalp*, *Brow Takes the Answer*, *Twenty-Five Studs* and *Keep Talking* do something new, and *Take It on the Brow* starts at Tier I. A head whose owner came alone gets one bite to win the body back.
+
+**In a party.** One Head of John fighter with three fighters of other styles: how many more fights in 100 the party wins than with a fighter who has no style. Before / after, 2,500 fights a cell, three kinds of fight averaged. Differences of 1 or 2 points are mostly luck.
+
+| Tier | The Force | The Skin | The Life |
+| --- | --- | --- | --- |
+| I | 10 / 9 | 10 / 9 | 9 / 10 |
+| II | 8 / 9 | 9 / 9 | 9 / 8 |
+| III | 8 / 12 | 14 / 14 | 10 / 9 |
+| IV | 7 / 13 | 24 / 19 | 16 / 16 |
+| V | 8 / 11 | 14 / 15 | 11 / 13 |
+
+**Alone.** The same fighters with nobody beside them, against foes with 1.4 times the usual HP and their Tier to hit. Fights won in 100, before / after, 6,000 fights a cell. The last column is what the lone head's bite adds.
+
+| Tier | No style | The Force | The Skin | The Life | The bite |
+| --- | --- | --- | --- | --- | --- |
+| I | 50 | 72 / 78 | 72 / 82 | 72 / 77 | 4 to 5 |
+| II | 49 | 73 / 76 | 80 / 82 | 73 / 76 | 2 |
+| III | 34 | 64 / 71 | 78 / 79 | 71 / 73 | 2 to 3 |
+| IV | 26 | 61 / 75 | 88 / 85 | 70 / 75 | 3 to 8 |
+| V | 16 | 72 / 86 | 84 / 88 | 71 / 82 | 3 to 4 |
+
+- **The Force caught up.** It had fallen to the bottom from Tier III on, because a Daze and a hold don't do much for a style that hits things.
+- **The jump at Tier IV is smaller.** *No Blade Cuts It* took 1 Flame off every *Take It on the Brow*, which made a wall out of one keystone. Now the block leaves your interrupt free.
+- **The bite follows the usual rules for a reason.** One that ignored Guard and Armor added up to 15 points. Letting the last of a fallen party use it added 4 to 6 in parties, so it's only for someone who came alone.
+- ***Flat Against the Studs* stays at a total of 15.** Tying it to how far a Strike beats your Defense changed nothing, because a foe's bonus to hit grows with its Tier either way.
+- **Not played by the script:** the immunities, pushes, Prone, *Head First*, how far *Forehead Beam* reaches, *Brow Takes the Answer*, nodes shared with other trees and the capstone.
+
+`python3 tools/combat-sim/head_of_john.py` runs the first table, and `alone` after it runs the second. Anyone can Declare in it, so don't compare it with the older style tables.
 
 ## Many palms
 
@@ -2800,7 +2831,7 @@ Dazed takes away half a foe's turn, and Stunned all of it. Some abilities gave t
 | What changed | Which |
 | --- | --- |
 | Once a fight on each foe | The masteries of *Collide*, *Mark the Throat*, *Trap* and *Dazzle*, *Bottle to the Head*, *Kick the Head Off*, *Crack Bone*, *Skull Bell*, *Meridian Map*, *Skull Like a Cartwheel*, *Toad Glands*, *Choke on It*, and the Stun of *Paralysing Dose* (even for a Viper) and *Silent Voice* |
-| Costs Flame | *Cleave Bone* (2), *Crushing Weight* (3), *Burning Finger* (1), *Stone Brow* (1 for Immobile) and the Spider clan's Tier V (1 for Immobile) |
+| Costs Flame | *Cleave Bone* (2), *Crushing Weight* (3), *Burning Finger* (1), *Stone Brow* (1 for Immobile) and the Spider clan's Tier V (1 for Immobile). *Stone Brow* and *Crack Bone* have since been [changed](#head-of-john-tidied) and give no status |
 | Something else | *Make an Example*'s talent Dazes in place of the Flame. *Point of Pain* gives Dazed in place of Immobile, not both. *Mockery*'s mastery Dazes only the target. *Cripple the Leg* holds until the foe spends an action |
 
 What each style adds to a mixed party's chance to win, for one fighter of it with three of other styles, at Tiers III and V (4,000 fights a cell, give or take about 1):
