@@ -6544,7 +6544,7 @@
       if (!fs.length) return;
       pick = me ? await askModal(u, "Its Own Kind of Road", "Land on somebody? Once a fight, your free Sprint ends in a leap, and one foe at Close is Prone.", fs.map(function (f) { return { label: f.name, v: f }; }).concat([{ label: "Not now", v: null }])) : fs.filter(function (f) { return !S(f, "Prone"); })[0];
     } else if (me) pick = await askModal(u, "Its Own Kind of Road", k === "machine" ? "Open it up? Once a fight, your free Sprint covers two more bands." : "Fade away? Once a fight, you're Concealed when your free Sprint ends.", [{ label: k === "machine" ? "Two more bands" : "Become Concealed", v: 1 }, { label: "Not now", v: null }]);
-    else pick = k === "shade" && G.turn.struck; // an attack would end it
+    else pick = k === "shade" ? G.turn.struck : T().outBack; // an attack would end Concealed; the bands are for a run-up (rideAi)
     if (G.token !== tok || !pick || !alive(u)) return;
     onceUse(u, c);
     if (k === "beast") { setStatus(pick, "Prone", 1, u); log("pc", nm(u) + "'s mount lands on " + nm(pick) + (S(pick, "Prone") ? ", who is Prone" : "") + " (Its Own Kind of Road)."); }
@@ -6590,7 +6590,12 @@
     var home = u.pos, z = links(home).filter(function (q) { return !feat(q, 0, "hazard", u) && (!feat(q, 0, "difficult", u) || !slowU(u)) && !enemies(u).some(function (f) { return f.pos === q; }); })[0];
     if (z === undefined || slowU(u)) return;
     await freeMove(u, { to: z });
-    if (alive(u) && u.pos === z) await aiDo(u, "Sprint", t, { dir: { to: home } });
+    if (!alive(u) || u.pos !== z) return;
+    T().outBack = (u.speed || 0) + 1 < speedCap(u);
+    await aiDo(u, "Sprint", t, { dir: { to: home } });
+    T().outBack = false;
+    // Its Own Kind of Road: a machine goes out and back once more
+    if (alive(u) && u.pos === home && riding(u) && T().extraMove >= 2) { await freeMove(u, { to: z }); if (alive(u) && u.pos === z) await freeMove(u, { to: home }); }
   }
 
   // Pilgrim Fist (Road Stance). u.miles is how many Miles they hold, and
@@ -9951,7 +9956,7 @@
     if (at.declIf && o.t && at.declIf.every(function (k) { return gcond(k, u, o.t, {}); })) { x.declared = true; x.softMiss = name; }
     if (at.boonIf && o.t && at.boonIf.every(function (k) { return gcond(k, u, o.t, {}); })) x.boons = (x.boons || 0) + 1;
     if (at.choice || at.devilSt || at.disarm || at.curseNext || at.loseInt || at.fear || at.haloDrain || at.term || at.knot || at.hexIn || at.allyBoon || at.allyVig || at.drain || at.deep || at.sunderAll) x.gHit = Object.assign({ label: name }, at);
-    if (at.st || at.stFirst || at.stPay || at.push || at.hatred || at.critSt || at.dispel || at.unbind || at.breakFeat || at.untilAct || at.curseVs || at.pressDry || at.crash || at.heart) x.gHit = Object.assign({ label: name }, at);
+    if (at.st || at.stFirst || at.stPay || at.push || at.ram || at.hatred || at.critSt || at.dispel || at.unbind || at.breakFeat || at.untilAct || at.curseVs || at.pressDry || at.crash || at.heart) x.gHit = Object.assign({ label: name }, at);
     return x;
   }
   // statuses that work only once a fight on each foe: the ones u hasn't given t with `why` yet, now used up
