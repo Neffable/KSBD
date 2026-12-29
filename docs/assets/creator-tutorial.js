@@ -109,7 +109,7 @@
       }, pick: function () { var o = C.pick(D.origins.filter(originFits)); if (!o) return; C.S.origin = o.name; if (o.peoples) C.S.people = C.pick(o.peoples).name; if (o.orders) C.S.order = C.pick(o.orders).name; } },
 
     { tab: "discipline", show: ["Path"], name: "Path", nums: true, text: function () {
-        return "<b>How do they fight?</b> Iron holds the line, Edge kills fast, Breath helps friends, and Art casts spells. <b>Defense</b> is the total a foe has to reach to hit you, and <b>HP</b> is how much you can take. The Art has the most to read, so it's a harder first pick.";
+        return "<b>How do they fight?</b> Iron holds the line, Edge kills fast, Breath recovers and outlasts, and Art casts spells. <b>Defense</b> is the total a foe has to reach to hit you, and <b>HP</b> is how much you can take. The Art has the most to read, so it's a harder first pick.";
       }, pick: function () { setPath(C.pick(D.paths.filter(function (p) { return !C.pathBlock(p.name) && p.name !== "Art"; })).name); } },
 
     { tab: "discipline", show: ["Discipline"], name: "Discipline", text: function () {
@@ -242,6 +242,8 @@
     for (var k = 0; k < i; k++) if ((!STEPS[k].when || STEPS[k].when()) && STEPS[k].need && STEPS[k].need()) { i = k; break; }
     at = i; C.S.tab = step().tab;
     if (step().enter) step().enter();
+    // the app's list of lessons (play-intro.js) ticks this one off
+    if (step().end) try { localStorage.setItem("ksbd-creator-tutorial-v1", "1"); } catch (e) { /* no storage */ }
     C.render();
     window.scrollTo(0, 0);
   }

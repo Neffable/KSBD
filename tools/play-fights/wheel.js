@@ -19,7 +19,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
         const p = await open(strict, o); while (!await p.see("!!document.querySelector('.kg-begin')")) await new Promise(r => setTimeout(r, 30));
         A.equal(await p.see("document.querySelector('.kg-begin').textContent + getComputedStyle(document.querySelector('.kg-items')).visibility"), 'hidden', 'no menu and no message yet'); A.ok(await moves(p)); await p.waitForTimeout(3000); A.ok(await p.see("!!document.querySelector('.kg-gate')"), 'it goes on waiting'); await shot(p, n + '-side');
         await p.mouse.click(60, 400); await p.waitForSelector('.kg-title:not(.kg-gate)'); await p.waitForTimeout(900); await shot(p, n + '-tipping'); await p.waitForTimeout(2600); await shot(p, n + '-open'); A.ok(await moves(p));
-        await p.click('[data-game=learn]'); A.ok(await p.locator('[data-coach=start]').count()); A.equal(await p.locator('.kg-wheel').count(), 1);
+        await p.click('[data-game=learn]'); await p.click('[data-intro=skip]'); A.ok(await p.locator('[data-coach=start]').count()); A.equal(await p.locator('.kg-wheel').count(), 1);
       }
     })(),
     (async () => { const p = await open(free, W); await p.waitForTimeout(3300); A.ok(await moves(p), 'it turns'); })(),

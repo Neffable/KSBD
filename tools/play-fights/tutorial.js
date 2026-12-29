@@ -29,7 +29,7 @@ const ok = (c, what) => { if (!c) { bad++; console.log('FAIL', what); } };
     await pg.reload();
     const kept = () => pg.evaluate(() => localStorage.getItem('ksbd-play-fight-v3') + localStorage.getItem('ksbd-play-v1'));
     const before = await kept();
-    await snap(); if (run.where !== 'page') await tap(pg.locator('[data-game="learn"]')); // the app asks which tutorial
+    await snap(); if (run.where !== 'page') { await tap(pg.locator('[data-game="learn"]')); await tap(pg.locator('[data-intro="skip"]')); } // past the introduction, to the list of lessons
     await tap(pg.locator('[data-coach="start"]'));
     if (!shots || run !== runs[0]) await pg.evaluate(() => { KSBDPlay.ui.setup.speed = 5; });
     const coach = pg.locator('.kp-coach'), said = [];

@@ -77,12 +77,12 @@
 (function () {
   "use strict";
   var CREATOR = "ksbd-creator-v1", ROSTER = "ksbd-play-roster-v1", MAPS = "ksbd-play-maps-v1", FIGHTS = "ksbd-play-fights-v1", CAMPS = "ksbd-play-campaigns-v1", RUNS = "ksbd-play-runs-v1", MONSTERS = "ksbd-play-monsters-v1",
-    SETUP = "ksbd-play-v1", FIGHT = "ksbd-play-fight-v3", LESSON = "ksbd-play-tutorial-v1", NAME = "ksbd-play-name", XP = "ksbd-play-xp-v1", ARENA = "ksbd-play-arena-v1", LOOK = "ksbd-creator-look";
+    SETUP = "ksbd-play-v1", FIGHT = "ksbd-play-fight-v3", LESSON = "ksbd-play-tutorial-v1", INTRO = "ksbd-play-intro-v1", MADE = "ksbd-creator-tutorial-v1", NAME = "ksbd-play-name", XP = "ksbd-play-xp-v1", ARENA = "ksbd-play-arena-v1", LOOK = "ksbd-creator-look";
   // Every key the creator and play mode keep, except a shared room's, which is
   // only good for a day. A new saved key has to be added here.
   var LISTS = {}; // things by id, with the time each was saved
   LISTS[ROSTER] = "saved"; LISTS[MAPS] = "at"; LISTS[FIGHTS] = "at"; LISTS[CAMPS] = "at"; LISTS[RUNS] = "at"; LISTS[MONSTERS] = "at"; LISTS[XP] = "at"; LISTS[ARENA] = "at";
-  var ONES = [CREATOR, SETUP, FIGHT], TEXTS = [LESSON, NAME, LOOK];
+  var ONES = [CREATOR, SETUP, FIGHT], TEXTS = [LESSON, INTRO, MADE, NAME, LOOK];
   var KEYS = Object.keys(LISTS).concat(ONES, TEXTS);
   function $(id) { return document.getElementById(id); }
   function isObj(o) { return !!o && typeof o === "object" && !Array.isArray(o); }

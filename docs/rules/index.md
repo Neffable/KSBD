@@ -17,7 +17,7 @@ You don't need to have read the comic, or to have played a game like this before
 
 | If you want to… | Start with |
 | --- | --- |
-| **Learn by doing** | The [tutorial fight](../app/index.md#tutorial). It runs in your browser: one hero, one foe, and a coach who tells you what to tap. |
+| **Learn by doing** | The [tutorial fight](../app/index.md#tutorial). It runs in your browser: one hero, one foe, and a coach who tells you what to tap. For a two-minute introduction first, open the [app](../app/index.md) and pick **Tutorial**. |
 | **Learn by reading** | [Learn to play](learn.md). One page that takes you from nothing to your first session. |
 | **Make a character** | The [guided character lesson](../app/creator.md#tutorial). One choice at a time, and it can pick for you when you're stuck. |
 | **Run the game for friends** | [Learn to play](learn.md) first, then its section [for the game master](learn.md#for-the-game-master). |

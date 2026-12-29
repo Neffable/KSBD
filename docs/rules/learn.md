@@ -100,7 +100,7 @@ The first choice that changes how you play is your **Path**:
 | --- | --- | --- |
 | Stand in front and take the hits | **Iron** | The most HP, and Armor from the start. The most forgiving |
 | Kill things quickly | **Edge** | Hard to hit, but it doesn't take many hits to drop you |
-| Keep your friends going | **Breath** | You heal, shield and teach. Foes need 1 more Flame to Strike you. Good if you like helping |
+| Outlast whoever is in front of you | **Breath** | You keep getting your strength back. Foes need 1 more Flame to Strike you, and you gain Flame when they Press you |
 | Bend the world with sorcery | **Art** | The most to read. Better as a second character |
 
 You don't need to read every page about characters. After [Characters](characters.md), read only your own [Origin](origins.md), your own [Discipline](disciplines.md) and one [martial style](styles.md). There are 23 styles. Choose by the picture and the first line, because you can learn others later.

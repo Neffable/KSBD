@@ -35,8 +35,9 @@ const srv = http.createServer((q, s) => {
 
     await p.goto(U + '/app/'); await p.waitForTimeout(500);
     await p.locator('.kg-item', { hasText: 'Tutorial' }).click();
-    A.deepEqual(await p.locator('.kg-items .kg-item b').allInnerTexts(), ['Back', 'Make a character', 'Fight a battle']); await shot('choice');
-    await p.locator('.kg-item', { hasText: 'Back' }).click(); A(await p.locator('.kg-item', { hasText: 'Arena' }).count(), 'Back is the main menu');
+    await p.locator('[data-intro=skip]').click(); // past the introduction, to the list of lessons
+    A.deepEqual(await p.locator('.ki-card .kg-item b').allInnerTexts(), ['Introduction', 'Learn to fight', 'Make a character']); await shot('choice');
+    await p.locator('.ki-card [data-game=learn]').click(); A(await p.locator('.kg-item', { hasText: 'Arena' }).count(), 'Main menu goes back');
     await p.locator('.kg-item', { hasText: 'Tutorial' }).click();
     await p.locator('.kg-item', { hasText: 'Make a character' }).click(); await p.waitForURL(/creator\/#tutorial/);
 
@@ -86,7 +87,7 @@ const srv = http.createServer((q, s) => {
     A.equal(await p.evaluate(() => sessionStorage.length), 0);
     await p.reload(); A.equal(await p.locator('.kc-coach').count(), 0); A.equal(await p.locator('.kl-who small').first().innerText(), 'Ama Vantablack');
     // the other lesson is the battle, and the title screen is the main menu after it
-    await p.goto(U + '/app/'); await p.locator('.kg-item', { hasText: 'Tutorial' }).click(); await p.locator('.kg-item', { hasText: 'Fight a battle' }).click();
+    await p.goto(U + '/app/'); await p.locator('.kg-item', { hasText: 'Tutorial' }).click(); await p.locator('.kg-item', { hasText: 'Learn to fight' }).click();
     await p.locator('.kp-coach').waitFor(); A(await p.evaluate(() => KSBDPlay.tut.on));
     await p.context().close(); console.log(tag, names.length, 'steps');
   };
