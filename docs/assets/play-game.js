@@ -110,7 +110,7 @@ window.KSBDGame = (function () {
     var back = root.querySelector(".kg-title");
     root.innerHTML = '<div class="kp kpa kg-title' + (back ? "" : " kg-new") + (S.gate ? " kg-gate" : "") + '"><canvas class="kg-wheel" aria-hidden="true"></canvas><canvas class="kg-embers" aria-hidden="true"></canvas>' +
       (lesson ? '<div class="ki-wrap"><section class="ki-card" aria-label="Tutorials">' + INTRO.html() + "</section></div>" :
-      '<div class="kg-tbody"><h1><span>Kill</span> <span>Six Billion</span> <span>Demons</span></h1><p class="kg-sub">Fights for the fan-made tabletop game</p>' +
+      '<div class="kg-tbody"><h1 aria-label="Kill Six Billion Demons">' + (window.KSBDTitle || "Kill Six Billion Demons") + '</h1><p class="kg-sub">Fights for the fan-made tabletop game</p>' +
       '<nav class="kg-items" aria-label="Main menu">' +
         (enc ? item('data-cmd="resume"', "resume", "Continue", A.esc(enc.name) + ", round " + sv.round, true) : "") +
         item('data-game="learn"', "learn", "Tutorial", first ? fresh ? "The game in two minutes" : "Learn to fight, make a hero" : "", first) +

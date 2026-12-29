@@ -54,9 +54,9 @@ body.kpa-page input, body.kpa-page textarea { -webkit-user-select: text; user-se
 /* dark behind the words, clear at the sides, so the menu reads and the Wheel still burns */
 .kg-title::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, transparent calc(50% - 19rem), rgba(12, 9, 10, 0.55) calc(50% - 11rem), rgba(12, 9, 10, 0.55) calc(50% + 11rem), transparent calc(50% + 19rem)), linear-gradient(0deg, rgba(12, 9, 10, 0.7), transparent 30%); }
 .kg-tbody { position: relative; z-index: 1; width: min(100%, 27rem); max-height: 100%; overflow-y: auto; scrollbar-width: none; padding: 1.2rem 1.4rem calc(1rem + env(safe-area-inset-bottom)); box-sizing: border-box; text-align: center; }
-.kg-tbody h1 { margin: 0; font: 800 clamp(2.3rem, 12vw, 3.5rem)/0.98 Cinzel, Georgia, serif; text-transform: uppercase; letter-spacing: 0.01em; filter: drop-shadow(0 3px 0 #2a0d08) drop-shadow(0 0 26px rgba(224, 90, 40, 0.55)); }
-.kg-tbody h1 span { display: block; white-space: nowrap; background: linear-gradient(180deg, #fff2cf 10%, #e9b75c 52%, #a34a22 95%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.kg-tbody h1 span:first-child, .kg-tbody h1 span:last-child { font-size: 1.32em; }
+/* the lettering is drawn (play-title.js), on one line, or on two where the screen is narrow */
+.kg-tbody h1 { margin: 0 auto; font: 800 2rem/1 Cinzel, Georgia, serif; color: #f3dfb8; filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.75)); }
+.kg-logo { display: block; width: 100%; height: auto; } .kg-logo-one { display: none; }
 .kg-sub { margin: 0.9rem 0 1.5rem !important; font: 600 0.8rem/1.3 Cinzel, Georgia, serif; letter-spacing: 0.08em; color: #f3dfb8; text-shadow: 0 1px 3px #000, 0 0 8px #000, 0 0 14px #000; }
 .kg-items { display: grid; gap: 0.55rem; }
 .kg .kg-item { text-decoration: none; display: flex; align-items: center; gap: 0.9rem; width: 100%; min-height: 3.3rem; padding: 0.45rem 1.1rem; box-sizing: border-box; text-align: left; color: var(--kg-bone); border: 1px solid var(--kg-gold-2); border-radius: 3px;
@@ -86,8 +86,9 @@ body.kpa-page input, body.kpa-page textarea { -webkit-user-select: text; user-se
 /* the whole menu fits without scrolling: two columns, and everything (in --u) shrinks with a low window */
 @media (min-width: 40em) {
   .kg-title { --u: min(1.3rem, 2.3vh, 2.6vw); --u: min(1.3rem, 2.3dvh, 2.6vw); }
-  .kg-tbody { width: min(100%, calc(36.4 * var(--u))); padding-top: var(--u); padding-bottom: calc(0.8 * var(--u) + env(safe-area-inset-bottom)); }
-  .kg-tbody h1 { font-size: calc(3.4 * var(--u)); } .kg-tbody .kg-sub { margin: calc(0.8 * var(--u)) 0 calc(1.2 * var(--u)) !important; font-size: calc(0.8 * var(--u)); }
+  .kg-tbody { width: min(100%, calc(44 * var(--u))); padding-top: var(--u); padding-bottom: calc(0.8 * var(--u) + env(safe-area-inset-bottom)); }
+  .kg-logo-one { display: block; } .kg-logo-two { display: none; } .kg-tbody .kg-items, .kg-tbody .kg-credit { width: min(100%, calc(33.6 * var(--u))); margin-left: auto !important; margin-right: auto !important; }
+  .kg-tbody .kg-sub { margin: calc(0.8 * var(--u)) 0 calc(1.2 * var(--u)) !important; font-size: calc(0.8 * var(--u)); }
   .kg-tbody .kg-items { grid-template-columns: 1fr 1fr; gap: calc(0.55 * var(--u)); } .kg-tbody .kg-minor { grid-column: 1 / -1; margin-top: calc(0.5 * var(--u)); }
   .kg .kg-tbody .kg-item { min-height: calc(3.3 * var(--u)); padding: calc(0.4 * var(--u)) calc(0.9 * var(--u)); gap: calc(0.75 * var(--u)); }
   .kg .kg-tbody .kg-item > .kg-i { width: calc(1.7 * var(--u)); height: calc(1.7 * var(--u)); }
@@ -100,7 +101,7 @@ body.kpa-page input, body.kpa-page textarea { -webkit-user-select: text; user-se
 /* a phone held upright: two columns of names */
 @media (max-width: 39.99em) and (max-height: 60em) {
   .kg-tbody { padding: 0.6rem 0.9rem calc(0.4rem + env(safe-area-inset-bottom)); }
-  .kg-tbody h1 { font-size: min(12vw, 6.4vh, 3.5rem); font-size: min(12vw, 6.4dvh, 3.5rem); } .kg-tbody .kg-sub { margin: 0.6rem 0 0.9rem !important; font-size: 0.74rem; }
+  .kg-tbody h1 { width: min(100%, 46vh); width: min(100%, 46dvh); } .kg-tbody .kg-sub { margin: 0.6rem 0 0.9rem !important; font-size: 0.74rem; }
   .kg-tbody .kg-items { grid-template-columns: 1fr 1fr; gap: 0.5rem; } .kg-tbody .kg-minor { grid-column: 1 / -1; margin-top: 0.4rem; }
   .kg .kg-tbody .kg-item { min-height: min(3.4rem, 7.4vh); padding: 0.3rem 0.6rem; gap: 0.55rem; } .kg .kg-tbody .kg-item > .kg-i { width: 1.4rem; height: 1.4rem; flex: none; }
   .kg .kg-tbody .kg-item b { font-size: 0.86rem; line-height: 1.15; letter-spacing: 0.02em; } .kg-tbody .kg-item:not(:first-child:nth-last-child(even)) small { display: none; } .kg .kg-tbody .kg-item small { font-size: 0.68rem; line-height: 1.2; }
@@ -110,7 +111,8 @@ body.kpa-page input, body.kpa-page textarea { -webkit-user-select: text; user-se
 @media (max-height: 34rem) and (min-width: 40em) {
   .kg-title::after { background: rgba(12, 9, 10, 0.5); }
   .kg-title { --u: 0.86rem; } .kg-tbody { width: min(100%, 60rem); display: grid; grid-template-columns: 2fr 3fr; column-gap: 1.6rem; align-content: safe center; }
-  .kg-tbody h1 { align-self: end; font-size: 2.3rem; } .kg-tbody .kg-items { grid-column: 2; grid-row: 1 / 5; align-self: center; }
+  .kg-logo-one { display: none; } .kg-logo-two { display: block; } .kg-tbody h1 { align-self: end; width: min(100%, 20rem); } .kg-tbody .kg-items, .kg-tbody .kg-credit { width: 100%; }
+  .kg-tbody .kg-items { grid-column: 2; grid-row: 1 / 5; align-self: center; }
   .kg-tbody .kg-sub, .kg-tbody .kg-tip, .kg-tbody .kg-credit { grid-column: 1; margin-top: 0.6rem !important; margin-bottom: 0 !important; }
 }
 /* on its side: names only */
