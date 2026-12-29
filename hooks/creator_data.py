@@ -91,7 +91,7 @@ OWN_WORDS = {
     "Leisure Kicks": r"\bContempt\b|\bkilling blow\b",
     "Flying Snow": r"\blight\b|\bDrift\b|\bcrash\b",
     "Shivering Arrow": r"\b[Dd]raw\b|\b[Dd]rawn\b|\bHold \d|\bfoes? you(?:'ve)? judged?\b|\bjudged foes\b",
-    "Sword Souls": r"\borbit damage\b|\bcommands? your weapons\b|\bstops your weapons\b|\bin the air\b(?! before)",
+    "Sword Souls": r"\borbit damage\b|\bcommands? your weapons\b|\bstops your weapons\b",
     "Diamond Soul": r"\bGem Skin\b",
     "Pilgrim Fist": r"\bMiles?\b|\bLessons?\b|\bRoad Stance\b",
     "Murderous Blade": r"\bHunger\b|\bweapon would drink\b",
