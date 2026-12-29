@@ -12,7 +12,30 @@ By Musko Reeve's research it is **the oldest martial art in existence**. The ang
 
 - **Only angels.** Every angel learns it at some point over its reincarnations, but it is very rarely seen. It grew from the primal killing movements of angels in their ancient forms, when their foes were huge unbound devils, beings of myth and lesser gods.
 - **Too strong for mortals.** The Concordant Knights told Reeve, patiently and kindly, that a being with a weak soul flame could not practise it: it "would tear my flesh in ten thousand places and utterly annihilate my physical body".
-- **Twin Soul Form.** [White Chain](../characters/white-chain.md) improvised a version in which body and soul strike at once from different angles, against ALLICIO [B4] (KoS 9-112, 10-152).
+- **Twin Soul Form.** [White Chain](../characters/white-chain.md) improvised a version in which body and soul strike at once from different angles. It is named in the pages of her duel with [Solomon David](../characters/solomon-david.md) [B4] (KoS 10-152).
+
+## White Chain's Krayu Mat
+
+The comic shows the art in White Chain's fight at the Ring of Power against a blue, horned warrior with a third eye: ALLICIO, the fusion of [Allison](../characters/allison.md) and [Cio](../characters/cio.md) [B4] (KoS 9-112).
+
+<figure class="kx-plate kx-plate--wide" markdown>
+  ![White Chain punches with a stone fist while a burning second self above her punches too, and a storm of fiery fists streams out around them](../../assets/art/martial-arts/krayu-mat.jpg)
+  <figcaption>White Chain's body and soul attack together [B4]. Art by Abbadon (Tom Bloom), from <em>Kill Six Billion Demons</em>.</figcaption>
+</figure>
+
+- **The opening.** She drops into a very wide, low stance and claps her palms together: "You will not listen. You will not do the right thing. So I will make the decision for you." Light bursts from the ground under her, and blue fire full of red-rimmed eyes pours from her armor and stands up behind her in long spikes.
+- **The onlooker.** Someone in stone armor and a dark robe watches from a broken pillar and knows the style on sight: "Krayu Mat. It's been a while. Not since our old devil slaying days." The speaker isn't named there. The rust-red armor, dark robe and place at the fight all fit [10 Vigilant Gaze](../characters/others.md#10-vigilant-gaze-purges-the-horizon).
+- **The strain on the body.** The same onlooker warns her: "I hope you know what you're doing, White Chain. That poor body of yours isn't going to last long otherwise!"
+- **The second face.** The fire over her helm turns red, still full of eyes, and a second face forms in it, with white stars on its brow. It moves with her: when she grits her teeth, so does it.
+- **The wings.** Great feathered wings, blue at the root and red and gold at the tips, spread from her, with an eye set in the feathers. She folds one in front of her and it stops a punch dead.
+- **Wings as weapons.** In another moment she drives a wing into her opponent like a fist and hurls them across the arena: "Power is nothing without discipline!"
+- **The storm of fists.** Her stone body and the burning figure lunge together. Dozens of fiery fists stream out around them on long red trails.
+- **High, then low.** ALLICIO, two people in one body, reads the pattern: "A flurry of blows followed by a low strike under our guard. The same moves she just used on us." White Chain keeps her stone hands up while a wing sweeps in low along the ground, just as they expected: "There!"
+
+<figure class="kx-plate" markdown>
+  ![White Chain stands with fire full of eyes and a second face above her helm, one bright wing folded in front of her to stop a punch](../../assets/art/martial-arts/krayu-mat-wing.jpg)
+  <figcaption>A wing stops the blow [B4]. Art by Abbadon (Tom Bloom), from <em>Kill Six Billion Demons</em>.</figcaption>
+</figure>
 
 ## Aguray Mat, "the Holy Plum Blossom"
 
