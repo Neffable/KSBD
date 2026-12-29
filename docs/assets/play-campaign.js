@@ -59,7 +59,7 @@ window.KSBDCampaigns = function (api) {
   };
   var KINDS = { story: "Story", check: "Skill check", fight: "Fight", rest: "Rest", chapter: "Chapter", grow: "Level up", dungeon: "Dungeon" };
   var GW = 5, GH = 6, MAXROOMS = 24, MAXLOOT = 4;
-  var CARRIED = ["wounds", "halo", "scars", "seen", "debt", "packs", "oath", "mounts", "soul", "hp"], STATE = ["party", "mode", "lieut", "xp", "gave"].concat(CARRIED), FIELDS = STATE.concat(["enc", "lastEnc", "map", "tier", "fb"]);
+  var CARRIED = ["wounds", "halo", "scars", "scarred", "seen", "debt", "packs", "oath", "mounts", "soul", "hp"], STATE = ["party", "mode", "lieut", "xp", "gave"].concat(CARRIED), FIELDS = STATE.concat(["enc", "lastEnc", "map", "tier", "fb"]);
   var ED = null, del = null, said = "", note = "";
   UI.kept = UI.kept || {};
   var ARENA = window.KSBDArena(Object.assign({ dropCamp: function (id) { drop(RUNS, id); } }, api), { run: run, scene: scene, leave: leave, enter: enter, seat: seat, arrive: arrive, runOf: runOf });
@@ -374,6 +374,8 @@ window.KSBDCampaigns = function (api) {
     leave(); return null;
   }
   // a Debt paid off stays paid if the fight is played again
+  // a Scar that cleared stays clear if the last fight is played again
+  function healed(k, id) { var r = run(), l = r && r.snap && r.snap.scarred, o = l && Array.isArray(l[k]) ? l[k].filter(function (e) { return e.id !== id; }) : null; if (!o || o.length === l[k].length) return; if (o.length) l[k] = o; else delete l[k]; if (id === "debt") paid(k); }
   function paid(k) { var r = run(), d = r && r.snap && r.snap.debt; if (d && d[k]) d[k]--; }
   function over(how) {
     var r = run(), s = scene(), d = dun();
@@ -408,7 +410,9 @@ window.KSBDCampaigns = function (api) {
   }
   function team() { var p = UI.setup.party || {}; return Object.keys(p).filter(function (k) { return p[k] && p[k] !== "off" && HEROES[k]; }); }
   function climb() {
-    UI.setup.scars = {}; // Scars clear at story milestones
+    UI.setup.scars = {};
+    // one Scar clears at each Tier climb. Which is up to them, so with more than one it waits for the button by their name
+    team().forEach(function (k) { var l = api.scarsOf(k); if (l.length === 1) api.clearScar(k, l[0].id); });
     team().forEach(function (k) {
       var to = grown(k); if (!to) return;
       ["party", "lieut", "xp"].concat(CARRIED).forEach(function (f) { var o = UI.setup[f]; if (o && has(o, k)) { o[to] = o[k]; delete o[k]; } });
@@ -916,7 +920,7 @@ window.KSBDCampaigns = function (api) {
   root.addEventListener("toggle", function (ev) { if (ev.target.classList && ev.target.classList.contains("kpc-gm")) UI.gmOpen = ev.target.open; if (ev.target.classList && ev.target.classList.contains("kpc-bag")) UI.bagOpen = ev.target.open; if (ev.target.classList && ev.target.classList.contains("kpc-jump")) UI.jumpOpen = ev.target.open; if (ev.target.classList && ev.target.classList.contains("kpc-old")) UI.oldOpen = ev.target.open; }, true);
   root.addEventListener("input", typed); root.addEventListener("change", typed);
 
-  return { arena: ARENA, draw: draw, open: open, all: all, byId: byId, store: store, clean: clean, cleanRun: cleanRun, runOf: runOf, enter: enter, leave: leave, keep: keep, begin: begin, tag: tag, resume: resume, over: over, paid: paid, known: known,
+  return { arena: ARENA, draw: draw, open: open, all: all, byId: byId, store: store, clean: clean, cleanRun: cleanRun, runOf: runOf, enter: enter, leave: leave, keep: keep, begin: begin, tag: tag, resume: resume, over: over, paid: paid, healed: healed, known: known,
     run: run, scene: scene, label: label, own: function () { return take(FIELDS); }, setupHtml: setupHtml, goHtml: goHtml, overHtml: overHtml, lobby: lobby,
     notes: function () { var s = scene(), d = dun(); return d ? [s.gm, d.q.gm].concat(lairs(d).map(function (q) { return "Hidden near here: " + label(q) + "."; })).filter(Boolean).join("\n") : s ? s.gm : ""; }, mapHtml: mapHtml, bagHtml: bagHtml, cards: cards, cardsHtml: cardsHtml, handouts: handouts, handsHtml: handsHtml, hands: hands, handBox: handBox, callForm: callForm, callHtml: callHtml, callBox: callBox, callView: callView, callOp: callOp, show: show, fromFile: fromFile, notesHtml: notesHtml, diceHtml: diceHtml };
 };

@@ -396,8 +396,12 @@ window.KSBDItems = function (api) {
       kept("wounds", function (o) { if (o[k] > 1) o[k]--; else delete o[k]; }); r = d6(); n = r === 6 ? 2 : 1; say = nm + " drinks, and a Wound closes. " + GROWS[r];
     } else if (it.of === "Tiger and Wolf Killing Medicine") {
       var scar = (BASE[k].T || 1) < 3 || p.pilled;
-      kept("wounds", function (o) { delete o[k]; }); kept("halo", function (o) { delete o[k]; }); if (scar) kept("scars", function (o) { o[k] = "a heart that nearly burst"; });
-      say = nm + " screams all night, and wakes with no Wounds and five days fewer to live." + (scar ? " Their heart nearly burst: a Scar." : "");
+      kept("wounds", function (o) { delete o[k]; }); kept("halo", function (o) { delete o[k]; });
+      // the Scar: their nerve, or whatever else they can still lose
+      var can = scar ? api.scarsFor(k) : [], got = can.length ? api.newScar(k, (can.filter(function (s) { return s.id === "nerve"; })[0] || can.filter(function (s) { return s.id !== "debt"; })[0] || can[0]).id) : null, si = got && api.scarInfo(got.id);
+      if (scar) kept("scars", function (o) { o[k] = si ? si.name : "a Scar"; });
+      if (got) { kept("scarred", function (o) { o[k] = (Array.isArray(o[k]) ? o[k] : []).concat(got); }); if (got.id === "debt") kept("debt", function (o) { o[k] = (o[k] || 0) + 1; }); }
+      say = nm + " screams all night, and wakes with no Wounds and five days fewer to live." + (scar ? " Their heart nearly burst: a Scar" + (si ? ", " + si.name + ". " + si.cost(BASE[k].T || 1, got) : ".") : "");
     } else if (!/liquor$/.test(it.of)) say = nm + " uses it. " + entry(it).text + ".";
     else { n = /liquor$/.test(it.of) && it.of !== "Ebon liquor" ? 1 : 0; say = nm + " drinks it. " + entry(it).text + "."; }
     both(function (P) {
