@@ -817,6 +817,9 @@ def clash(a, t, m):
         t.F -= bid
         return False
     t.intr_round = ROUND[0]
+    for x, y in ((a, t), (t, a)):
+        if ((getattr(x, 'm', None) or {}).get('vert') or {}).get('argue'):
+            dizzy(x, y)  # The Argument
     if m.get('heavy') and random.random() > RANGED:
         take(t, max(0, a.T - getattr(t, 'Armor', 0)))  # Weight of the Blade: you can stop a sword, not its weight
     win = t.F > bid
@@ -2599,6 +2602,15 @@ def turn(a, allies, enemies, cfg, foes_acted):
             t = next((e for e in enemies if e.alive()), t)
     if a.side == 'foe' and getattr(a, 'vert', 0) >= 2 and (t.m.get('vert') or {}).get('sick'):
         scale -= 1  # Sick to the Stomach
+    if a.side == 'foe':
+        a.vprone = False  # its free move goes on standing up
+        if getattr(a, 'late', 0):
+            late, a.late = a.late, 0
+            take(a, late)  # Still in the Air
+            if not a.alive():
+                return
+        if getattr(a, 'robbed', False) and acts:
+            acts, a.robbed = acts - 1, False  # an action to get its weapon back
     vt = m.get('vert')
     if vt is not None and acts:
         circled(a, t, enemies)
@@ -2762,11 +2774,24 @@ def turn(a, allies, enemies, cfg, foes_acted):
             acts -= 1
             continue
         g = m.get('gambit')
-        if (vt and vt.get('down') and not struck and t.mob is None and getattr(t, 'vert', 0) >= 3 and a.F >= 3 and a.F < t.guard
+        if (vt and vt.get('down') == 'press' and not pressed and t.mob is None and ('down', id(t)) not in a.used and getattr(t, 'vert', 0) >= 3
+                and a.F - 3 >= t.guard and not has(t, 'Stunned')):
+            a.F -= 3  # Which Way Is Down, in place of a Press
+            if roll(scale + sim.attack_bonus(a)) + aim >= t.Def:
+                t.st['Stunned'] = 1
+                a.used.add(('down', id(t)))
+                t.vert, t.vprone = 0, True  # +1 boon on attacks against it
+            else:
+                a.F = max(0, a.F - 1)
+            pressed = True
+            acts -= 1
+            continue
+        if (vt and vt.get('down') not in (None, 0, 'press') and not struck and t.mob is None and (vt['down'] is True or t.turns > 1 and ('down', id(t)) not in a.used) and getattr(t, 'vert', 0) >= 3 and a.F >= 3 and a.F < t.guard
                 and not exposed and not has(t, 'Stunned')):
             a.F -= 3  # Which Way Is Down
             if roll(scale + sim.attack_bonus(a)) + aim + 1 >= t.Def:
                 t.st['Stunned'] = 1
+                a.used.add(('down', id(t)))
                 t.vert = 0
             else:
                 a.F = max(0, a.F - 1)
@@ -2835,6 +2860,10 @@ def turn(a, allies, enemies, cfg, foes_acted):
         if not struck and m.get('under') and id(t) not in a.unders and pressed and t.mob is None and t.guard - m['under'] <= a.F < t.guard and a.F >= 3:
             a.unders.add(id(t))  # Through the Guard, 2 below Guard or 3 with Guard Means Nothing
             feed = a.under_now = True
+        blind = False
+        if vt and vt.get('fire') and 'fire' not in a.used and not struck and pressed and t.mob is None and getattr(t, 'vert', 0) >= 3 and a.F >= 3 and not exposed and not feed and (a.F < t.guard or armor_t >= 3) and vt['fire'] != 'old':
+            a.used.add('fire')
+            feed = blind = True  # Fire Without Looking
         if m.get('pride') and not m['pride'].get('never') and a.contempt and not struck and t.mob is None and 1 <= a.F < t.guard and t.HP <= t.maxHP // 2 and (
                 t.HP + getattr(t, 'vig', 0) <= a.F + a.Edge - (0 if m['pride']['pen'] else armor_t) + (m['pride']['dmg'] + m['pride'].get('bet', 0)) * a.contempt):
             feed = True  # the killing blow ignores Guard
@@ -2920,13 +2949,26 @@ def turn(a, allies, enemies, cfg, foes_acted):
             if sn and (a.leapt or a.drift >= min(sn['at'], sn['cap'])):
                 a.falling = True
                 weigh(a, True)
+            burst, spun = 0, getattr(t, 'vert', 0)
+            STAT['v%d' % spun] += vt is not None and t.mob is None
+            STAT['vmob'] += vt is not None and t.mob is not None
+            if vt and vt.get('double') and getattr(a, 'barrels', 0) < vt['double'] and getattr(t, 'vert', 0) >= vt.get('double_at', 2) and t.mob is None and not blind and a.F >= vt.get('double_from', 4) and sim.flame(a.F) + a.Edge + a.T + m.get('dmg', 0) + 2 - max(0, armor_t - m.get('pen', 0)) < t.HP + getattr(t, 'vig', 0):
+                a.barrels = getattr(a, 'barrels', 0) + 1
+                burst, t.vert = sim.flame(a.F), 0  # Both Barrels: the wager counts twice
+            elif vt and vt.get('spend') and t.mob is None and getattr(t, 'vert', 0) >= 1 and not blind:
+                v = t.vert
+                have = sim.flame(a.F) + a.Edge + a.T + m.get('dmg', 0) + max(0, v - 1) - max(0, armor_t - m.get('pen', 0))
+                left = t.HP + getattr(t, 'vig', 0)
+                if v >= vt.get('spend_at', 3) or have < left <= have + vt['spend'] * v - max(0, v - 1):
+                    burst, t.vert = vt['spend'] * v, 0  # Point of Contact
             back, how = turned(a, t, m, allies) if a.side == 'foe' else (0, None)
             a.F -= back
-            clashed = how == 'turned' or not how and CLASH[0] and not hands and clash(a, t, m)
+            clashed = how == 'turned' or not how and CLASH[0] and not hands and not blind and not (vt and vt.get('nobody') and getattr(t, 'vert', 0) >= 3) and clash(a, t, m)
             sb = m.get('first_boon', 0) if not a.first_done else 0
             if m.get('count') and t.mob is None and id(t) not in a.unders:
                 a.unders.add(id(t))  # Count the Points: the first Strike at each foe you've Pressed
                 sb += m['count'] if press_hits else 0
+            sb += getattr(t, 'vprone', False) and a.side == 'pc' and (vt is not None or not shoots(a))
             sb += getattr(a, 'lucky', 0)  # a boon from an ally's upgrade
             if pr and pr.get('mockboon') and getattr(t, 'mocked', (None, 0))[0] is a and t.mocked[1] >= ROUND[0] - 1:
                 sb += 1  # Laugh at Them
@@ -2973,6 +3015,16 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     roll(scale + sim.attack_bonus(a)) + getattr(a, 'strike_hit', 0)
                 r = min(r, r2) if tm.get('paradox') else r2
             tdef = t.Def + (2 if tm.get('zero_def') and t.F == 0 else 0) + lesson_def(t, a) + ((tm.get('def_far', 0) if shoots(a) else tm.get('def_near', 0)) if 'def_far' in tm or 'def_near' in tm else 0)
+            if says and vt and vt.get('say') and getattr(t, 'vert', 0) >= vt['say']:
+                r += random.randint(1, 6)  # Say It and Fire
+            if vt and vt.get('back') and r < tdef and not clashed and getattr(t, 'vert', 0) >= vt['back']:
+                t.vert = 0  # Will in the Bullet: it comes back
+                r = roll(scale + sb + sim.attack_bonus(a)) + getattr(a, 'strike_hit', 0) + aim
+            if vt and r < tdef and not clashed:
+                if vt.get('past'):
+                    dizzy(a, t)  # Past Your Ear
+                if vt.get('still'):
+                    t.late = a.T  # Still in the Air
             if getattr(a, 'dying', False):
                 r = max(r, tdef)  # The Life Cut: it can't miss
             if r < tdef and (tm.get('lesson') or {}).get('miss') and a.side == 'foe' and id(a) not in t.lessons:
@@ -2999,8 +3051,18 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 if foil is None:
                     r = -1
                 cursed = (1 if hazy else 0) + (1 if has(a, 'Angry') else 0) + (1 if tm.get('too_angry') and getattr(a, 'mad', None) is t else 0) + (foil or 0) + (1 if has(a, 'Blinded') else 0)
+                tv = tm.get('vert') or {}
+                met = tv.get('meet') and getattr(t, 'intr_round', 0) != ROUND[0] and (tv['meet'] == 'any' or shoots(a)) and a.mob is None
+                if met:
+                    t.intr_round = ROUND[0]  # Bullet Meets Bullet
+                    cursed += 1
                 if cursed and r >= t.Def:
                     r -= max(random.randint(1, 6) for _ in range(cursed))
+                if met and r < t.Def:
+                    if tv['meet'] == 'any':
+                        dizzy(t, a)
+                    else:
+                        a.F = max(0, a.F - 1)
                 if tm.get('flicker') and r >= t.Def and t.F >= tm.get('flicker_cost', 0) and getattr(t, 'intr_round', 0) != ROUND[0]:
                     t.F -= tm.get('flicker_cost', 0)
                     t.intr_round = ROUND[0]  # Flicker Away: rolled twice, and the worse one counts
@@ -3076,6 +3138,9 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 if random.randint(1, 6) >= tm['stagger']:
                     r = -1
                     t.F = min(10, t.F + tm.get('stagger_flame', 0))
+            if r < tdef and (tm.get('vert') or {}).get('slide') and a.mob is None and getattr(t, 'intr_round', 0) != ROUND[0] and getattr(a, 'vert', 0) < 2:
+                t.intr_round = ROUND[0]
+                dizzy(t, a)  # Slide Under
             if r < tdef and (tm.get('vert') or {}).get('wrong') and getattr(a, 'vert', 0) >= 2 and getattr(t, 'intr_round', 0) != ROUND[0]:
                 t.intr_round = ROUND[0]  # Wrong One
                 near = [e for e in allies if e is not a and e.alive()]
@@ -3146,7 +3211,15 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     if so.get('burns') and t.mob is None and d - 2 < t.HP and (t.turns > 1 or d + BURN['tinder'][1](a.T) >= t.HP) and burn_soul(a, BURN['tinder'][0](a.T)):
                         d += BURN['tinder'][1](a.T)  # Soul for Tinder
                 if vt is not None:
-                    d += max(0, getattr(t, 'vert', 0) - 1)  # +1 damage at 2 Vertigo, +2 at 3
+                    d += max(0, getattr(t, 'vert', 0) - 1) + burst  # +1 damage at 2 Vertigo, +2 at 3
+                    if vt.get('fire') == 'old' and armor_t >= 2 and 'fire' not in a.used:
+                        a.used.add('fire')
+                        d += min(armor_t - m.get('pen', 0), armor_t)
+                    if vt.get('both') and getattr(a, 'barrels', 0) < vt['both'] and t.vert <= 1 and t.mob is None:
+                        a.barrels = getattr(a, 'barrels', 0) + 1
+                        dizzy(a, t, 2)  # Both Barrels
+                    if vt.get('reload'):
+                        dizzy(a, t)  # Reload on the Beat
                 d += worth if says else 0
                 d += min(a.T, len(at_close(enemies)) - (m['fearless'] != 'all')) if m.get('fearless') else 0  # Blade Without Fear
                 if m.get('circle_turn') and getattr(t, 'grip', None) is a:
@@ -3226,6 +3299,10 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     pen += sn['pen']
                 if m.get('whole_pen') and a.shown >= 3:
                     pen = 9  # Ten Thousand Places: the Whole Form is divine against everything
+                if vt and vt.get('ribs'):
+                    pen = max(pen, spun)  # Muzzle to the Ribs
+                if blind:
+                    pen, t.vert = 9, 0
                 if metal:
                     pen = 9  # Answer in Metal
                 if clan_of(a).get('name') == 'Panther' and clan_of(a)['step'] >= 3 and a.sly:
@@ -3337,6 +3414,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     if near:
                         a.through_r = ROUND[0]  # Through One, Into the Next
                         take(near[0], (a.T + 1) // 2)
+                        if vt and vt.get('bounce'):
+                            dizzy(a, near[0])
                 if vt and vt.get('catch') and not t.alive():
                     left = [e for e in enemies if e.alive()]
                     if left:  # It's Catching
@@ -3629,6 +3708,12 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     t.F = max(0, t.F - m['drain'])
                 if a.path == 'Edge' and r >= 15:
                     a.F += 1
+                if vt:
+                    if vt.get('foot') and t.mob is None and getattr(t, 'vert', 0) >= 2:
+                        t.vprone = True  # Lost Their Footing
+                    dizzy(a, t, vt.get('press', 0))
+                    if vt.get('elbow'):
+                        t.howled = True  # Elbow, Barrel, Knee
                 if t.mob is None:
                     t.press += (a.T if m.get('blows') else 1) + m.get('whip', 0)  # Ten Thousand Blows: your Tier
                 elif r >= 15 or sim.AUTO:
@@ -3747,15 +3832,25 @@ def turn(a, allies, enemies, cfg, foes_acted):
         change_form(a, after)
 
 
+def dizzy(a, t, n=1):
+    """Give a foe n Vertigo. Juggler's Hands: the first time it reaches 3, you have its weapon."""
+    if getattr(t, 'vert_r', 0) < ROUND[0] - 1:
+        t.vert = 0  # a whole round without a gunfighter on it
+    t.vert, t.vert_r = min(3, getattr(t, 'vert', 0) + n), ROUND[0]
+    if t.vert == 3 and a.m['vert'].get('steal') and t.mob is None and ('steal', id(t)) not in a.used:
+        a.used.add(('steal', id(t)))
+        t.robbed = random.random() < ARMED
+
+
+ARMED = 0.5  # how many foes fight with a weapon you could take (56 of the compendium's 113)
+
+
 def circled(a, t, enemies):
     """Vertigo Bullet: the free move goes on circling, so the turn's first attack gives 1 Vertigo."""
     v, first = a.m['vert'], id(t) not in getattr(a, 'spun', set())
     a.spun = getattr(a, 'spun', set()) | {id(t)}
     for e in [t] + ([e for e in at_close([e for e in enemies if e.alive()]) if e is not t] if v.get('room') else []):
-        if getattr(e, 'vert_r', 0) < ROUND[0] - 1:
-            e.vert = 0  # a whole round without a gunfighter on it
-        e.vert = min(3, getattr(e, 'vert', 0) + 1 + (1 if e is t and v.get('room') and first else 0))
-        e.vert_r = ROUND[0]
+        dizzy(a, e, 1 + (1 if e is t and v.get('room') and first else 0) + (v.get('fall', 0) if e is t else 0))
 
 
 def won_song(p):

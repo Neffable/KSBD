@@ -1880,8 +1880,9 @@ A gun is a fist that arrives early. Gun Witches step inside your guard, put the 
 { #vertigo }
 
 - **Counting it.** A foe can have 0 to 3 Vertigo and starts each fight at 0. It's one count, however many gunfighters are turning round it, and a mob counts as one foe. At the end of a round in which nobody using this style attacked it or gave it Vertigo, it falls to 0.
-- **Moving a band.** Your free move, a Sprint, a Rush, a Withdraw or a teleport on your own turn all count. Being pushed doesn't.
+- **Moving a band.** Your free move, a Sprint, a Rush, a Withdraw or a teleport on your own turn all count. Being pushed doesn't, and neither does going with a foe you push.
 - **Circling.** You can also spend your free move to circle a foe at Close. You stay in the same band, so you don't need to Withdraw, and it counts as moving one band for this style. You can't circle while something stops you moving.
+- **Spending it.** When a Strike of yours makes a foe's Vertigo fall to 0, it falls as you make the Strike, hit or miss, so the Form's extra damage doesn't count on that Strike.
 
 ???+ info "Tree diagram"
 
@@ -1889,19 +1890,19 @@ A gun is a fist that arrives early. Gun Witches step inside your guard, put the 
 
     Scroll sideways on a small screen, or [open it full size](tree-diagrams/vertigo-bullet.svg).
 
-**Branch: The Gun Is a Fist** (arm's reach). Keystone **Point of Contact** adds to the Form: +1 damage on gun Strikes at Close.
+**Branch: The Gun Is a Fist** (arm's reach). Keystone **Point of Contact** adds to the Form: before you Strike a foe at Close, you can spend all its Vertigo for +2 damage each.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Pistol-Whip** | Active · Press | Form | A Press at Close. On a hit, the target's Guard drops by 1 more. |
 | I | **Powder Burn** | Passive · Gun | Form | Your Strikes against foes at Close deal +1 damage. |
-| I | **Juggler's Hands** | Passive · Gun | Form | Your guns never need loading, and you can't be Disarmed. |
+| I | **Juggler's Hands** | Passive · Gun | Form | You can't be Disarmed. The first time each foe reaches 3 Vertigo in a fight, you have its weapon: it's Disarmed. |
 | II | **Muzzle to the Ribs** | Upgrade of *Powder Burn* | Powder Burn | Your Strikes against foes at Close also ignore 1 Armor. |
-| II | **Elbow, Barrel, Knee** | Upgrade of *Pistol-Whip* | Pistol-Whip | When Pistol-Whip hits, the target takes a curse on its next attack. |
+| II | **Elbow, Barrel, Knee** | Upgrade of *Pistol-Whip* | Pistol-Whip | When Pistol-Whip hits, the target gains 1 Vertigo and takes a curse on its next attack. |
 | II | **Faster Than the Fist** | Interrupt | Pistol-Whip or Juggler's Hands | When a foe at Close attacks you, Press it first. |
-| III | **Both Barrels** | Active · Strike | Muzzle to the Ribs or Elbow, Barrel, Knee | Once a fight, a Strike at Close that pushes the target one band and knocks it Prone. |
-| III | **Reload on the Beat** | Upgrade of *Juggler's Hands* | Juggler's Hands + Muzzle to the Ribs | Once a round, a Strike that hits a foe at Close costs you 1 less Flame. |
-| III | **No Such Thing as a Fair Draw** | Passive · Gun | Faster Than the Fist + Pankration Hold ([Pankrash Circle Fighting](#pankrash-circle-fighting)) | Prone foes take +2 damage from your Strikes. |
+| III | **Both Barrels** | Active · Strike | Muzzle to the Ribs or Elbow, Barrel, Knee | Once a fight, a Strike at Close against a foe with 2 or more Vertigo. Its Vertigo falls to 0, and the Flame you wager counts twice for damage. |
+| III | **Reload on the Beat** | Upgrade of *Barrel to the Chest* | Juggler's Hands + Muzzle to the Ribs | Once a turn, when your gun Strike hits a foe at Close, it gains 1 Vertigo. |
+| III | **No Such Thing as a Fair Draw** | Passive · Gun | Faster Than the Fist + Pankration Hold ([Pankrash Circle Fighting](#pankrash-circle-fighting)) | Once a turn, when you attack a Prone foe at Close, it gains 1 Vertigo. |
 | IV | **Point of Contact** | Passive · Gun | Both Barrels or Reload on the Beat or No Such Thing as a Fair Draw | Your Strikes at Close can't be answered by an interrupt. |
 | IV | **Second Barrel** | Upgrade of *Both Barrels* | Both Barrels | Both Barrels can be used twice a fight. |
 
@@ -1909,42 +1910,42 @@ A gun is a fist that arrives early. Gun Witches step inside your guard, put the 
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Spin Step** | Passive | Form | Once a turn, after a Press, move one band, ignoring Withdraw. |
-| I | **Turn Them Round** | Gambit (2 Flame) | Form | The target gains 1 Vertigo and is pushed one band. |
+| I | **Spin Step** | Passive | Form | Once a turn, after a Press, move one band, ignoring Withdraw, or circle. It counts as moving a band for this style. |
+| I | **Turn Them Round** | Active · Press | Form | A Press at Close that also gives the target 1 Vertigo. You can push it one band and go with it. |
 | I | **Off the Wall** | Passive | Form | On a turn you've moved a band, you get +1 Defense until your next turn. |
 | II | **Where Did She Go** | Passive | Spin Step or Off the Wall | Moving away from a foe with any Vertigo ignores Withdraw. |
 | II | **Slide Under** | Interrupt | Off the Wall | When an attack misses you, move one band away. The attacker gains 1 Vertigo. |
 | II | **Sick to the Stomach** | Upgrade of *Barrel to the Chest* | Turn Them Round or Spin Step | A foe with 2 or more Vertigo also takes a curse on attacks against you. |
 | II | **Lost Their Footing** | Upgrade of *Turn Them Round* | Turn Them Round | A foe that already has 2 or more Vertigo is also Prone. |
-| III | **Shoot From the Fall** | Passive · Gun | Where Did She Go + On One Leaf ([Flying Snow](#flying-snow)) | On a turn you've moved two or more bands, your Strikes get +1 damage. |
-| III | **Which Way Is Down** | Gambit (3 Flame) | Sick to the Stomach or Lost Their Footing | Against a foe with 3 Vertigo: it's Stunned, and its Vertigo falls to 0. |
+| III | **Shoot From the Fall** | Passive · Gun | Where Did She Go + On One Leaf ([Flying Snow](#flying-snow)) | On a turn you've moved two or more bands, the Vertigo your Form gives is 1 more. |
+| III | **Which Way Is Down** | Gambit (3 Flame) | Sick to the Stomach or Lost Their Footing | Against a foe with 3 Vertigo: it's Stunned, and its Vertigo falls to 0. It takes the place of your Press, not your Strike. Once a fight on each foe. |
 | III | **Wrong One** | Interrupt | Slide Under or Sick to the Stomach | When a foe with 2 or more Vertigo misses you, a foe at Close to it takes damage equal to your Tier. If there's nobody there, the attacker takes it. |
 | III | **It's Catching** | Upgrade of *Barrel to the Chest* | Sick to the Stomach | When you drop a foe, its Vertigo passes to another foe within Short of it. |
 | IV | **The Room Spins** | Upgrade of *Barrel to the Chest* | Which Way Is Down or Wrong One or It's Catching | When you give a foe Vertigo by moving and attacking, every other foe at Close to it gains 1 too. |
 | IV | **Nobody Left Standing** | Upgrade of *Barrel to the Chest* | The Room Spins | Foes with 3 Vertigo can't use interrupts against you. |
 
-**Branch: A Bullet with a Will** (will). Keystone **Will in the Bullet** adds to the Form: your Declared gun Strikes deal +1 damage.
+**Branch: A Bullet with a Will** (will). Keystone **Will in the Bullet** adds to the Form: once a turn, when your gun Strike misses a foe with 2 or more Vertigo, its Vertigo falls to 0 and you roll again.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Call the Shot** | Passive · Gun | Form | Your first Strike each fight gets +1 boon. |
-| I | **Long Barrel** | Passive · Gun | Form | Your Strikes reach Long. |
+| I | **Round the Corner** | Passive · Gun | Form | Your bullets curve. While a foe is at Close to you, your gun Strikes can hit any other foe within Short as if it were at Close, and they ignore cover. |
 | I | **Old Argument** | Passive | Form | +1 to clashes of wills against anyone with more Flame than you. |
-| II | **Round the Corner** | Passive · Gun | Long Barrel | Your Strikes ignore cover. |
-| II | **Say It and Fire** | Upgrade of *Call the Shot* | Call the Shot | You also get +1 damage on Declared Strikes. |
-| II | **Bullet Meets Bullet** | Interrupt | Long Barrel or Old Argument | When a foe at Short or further attacks you, it takes a curse on that attack. If the attack misses, the attacker loses 1 Flame. |
-| III | **Through One, Into the Next** | Upgrade of *Round the Corner* | Round the Corner | Once a round, when your Strike hits, another foe at Close to the target takes damage equal to half your Tier (rounded up). |
-| III | **Fire Without Looking** | Active · Strike | Round the Corner or Bullet Meets Bullet | Once a fight, a Strike that reaches Extreme, ignores cover and Armor, and can't be clashed. |
-| III | **The Argument** | Passive | Old Argument + Steel ([Words of the Art](art.md#steel)) | An Art user who tries to turn your bullet aside doesn't add their Will die. |
-| III | **One Draw, One Shot** | Passive · Gun | Say It and Fire + Round the Corner | After you Aim, your next Strike this turn deals +Tier damage. |
-| IV | **Will in the Bullet** | Passive | Through One, Into the Next or Fire Without Looking or The Argument or One Draw, One Shot | Art users can't turn your bullets aside: they carry your will, as a sword would. |
+| II | **Say It and Fire** | Upgrade of *Call the Shot* | Call the Shot | You also get +1 boon on Declared Strikes against a foe with any Vertigo. |
+| II | **Past Your Ear** | Passive · Gun | Round the Corner or Call the Shot | When your gun Strike misses a foe, it gains 1 Vertigo. |
+| II | **Bullet Meets Bullet** | Interrupt | Round the Corner or Old Argument | When a foe attacks you, from any distance, it takes a curse on that attack. If the attack misses, the attacker gains 1 Vertigo. |
+| III | **Through One, Into the Next** | Upgrade of *Round the Corner* | Round the Corner | Once a round, when your Strike hits, another foe at Close to the target takes damage equal to half your Tier (rounded up) and gains 1 Vertigo. |
+| III | **Fire Without Looking** | Active · Strike | Round the Corner or Past Your Ear or Bullet Meets Bullet | Once a fight, a Strike at Close against a foe with 3 Vertigo that ignores Guard and Armor and can't be clashed. Its Vertigo falls to 0. |
+| III | **The Argument** | Upgrade of *Old Argument* | Old Argument + Steel ([Words of the Art](art.md#steel)) | A foe that clashes with you gains 1 Vertigo, win or lose. |
+| III | **Still in the Air** | Passive · Gun | Say It and Fire + Round the Corner | When your gun Strike misses, the bullet finds its way back: the target takes damage equal to your Tier at the start of its next turn. |
+| IV | **Will in the Bullet** | Passive | Through One, Into the Next or Fire Without Looking or The Argument or Still in the Air | Art users can't turn your bullets aside: they carry your will, as a sword would. |
 | IV | **It Knows Your Name** | Upgrade of *Will in the Bullet* | Will in the Bullet | Once a fight, when a Strike of yours misses, keep all the Flame you wagered. |
 
 **Capstone (Tier V, two keystones):** **The World Turns Round the Gun** · Strike: once a fight, you stop turning and the world does it for you. Every foe within Medium has 3 Vertigo. Then make a Strike that counts as Declared, ignores Armor, and can't be answered by an interrupt.
 
 ??? note "Design note"
 
-    The lore gives Vertigo Bullet two lines: guns work in arm's reach as precise melee weapons, and a master never has to stop to reload. The Form is those two lines, written for these rules. The Gun Witches as its practitioners are this game's choice; the lore doesn't say who uses it. Vertigo comes from the style's name, and *Will in the Bullet* answers the old argument that a sword carries its wielder's will and a bullet doesn't. A gunfighter gives up nothing to load, so the free move that everyone else spends on reloading is the one a Vertigo Bullet fighter spends on circling. Guns and bows stay separate: [Shivering Arrow](#shivering-arrow) is for great bows only, and nothing in either tree works with, or needs a node from, the other.
+    The lore gives Vertigo Bullet two lines: guns work in arm's reach as precise melee weapons, and a master never has to stop to reload. The Form is those two lines, written for these rules. The Gun Witches as its practitioners are this game's choice; the lore doesn't say who uses it. Vertigo comes from the style's name, and it's the only thing to count: every branch gives it, uses it or spends it. The fist spends it on one heavy Strike, the spinner on their feet leaves foes unable to stand or answer, and a bullet with a will curves and comes back while you stay at arm's reach. *Will in the Bullet* answers the old argument that a sword carries its wielder's will and a bullet doesn't. A gunfighter gives up nothing to load, so the free move that everyone else spends on reloading is the one a Vertigo Bullet fighter spends on circling. Guns and bows stay separate: [Shivering Arrow](#shivering-arrow) is for great bows only, and nothing in either tree works with, or needs a node from, the other.
 
 ## Rider of the Endless Path
 
