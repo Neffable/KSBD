@@ -805,6 +805,8 @@ The script leaves out the capstone, foes who learn to wait, and how well a real 
 
 ## The true form
 
+*These numbers are from before 29 December 2026, when 18 of the tree's nodes changed. The newer ones are in [Krayu Mat, tidied up](#krayu-mat-tidied-up).*
+
 Krayu Mat and Aguray Mat were rebuilt in December 2026 around the angel's [true form](styles/krayu-mat-and-aguray-mat.md#the-true-form) coming out of the armour in stages. The goal was to lift the style from about fifteenth to the group just under Ki Rata, where the lore puts it, and to make the player pay for it.
 
 At first each turn showed one more stage for free, and the Burning Crown burned friends as well. Later the same month both changed: **a stage now costs an action**, as many times a turn as you have actions, and **the fire burns only enemies**. To pay for the action, the soul's own blow in the Whole Form went from Tier + 2 to Tier x 2, plus 2.
@@ -828,6 +830,29 @@ At first each turn showed one more stage for free, and the Burning Crown burned 
 - **First things to change.** If the style is too strong, lower the soul's blow to Tier + 2 again, which costs about 3 points. If it's too weak, raise the Burning Crown's fire from half your Tier to your whole Tier, which is worth about 5. If Aguray Mat never seems worth it, let a long rest bring back twice your Tier.
 
 `python3 tools/combat-sim/builds.py souls` prints the table.
+
+## Krayu Mat, tidied up
+
+[Krayu Mat and Aguray Mat](styles.md#krayu-mat-and-aguray-mat) kept the stages of the true form, burning your soul, the keystones and the capstone. It got rules of its own for the rest: you choose how much to show, it was made to fight gods, fire has a price, holy fire knows its enemies, you aren't human, and the Old Law binds you. Eighteen nodes changed. Several of the Wings nodes now grow with each stage you show, and Aguray Mat has more to do for a fighter on their own.
+
+One fighter of the style, played up one branch, in fights with bands, pushes and foes that use their moves: how many more fights in 100 are won than with a fighter who has no style. Before / after, 2,560 fights a cell. The foes a lone fighter meets have a quarter more HP. Differences of 2 points are mostly luck.
+
+| Tier | Party: Wings | Party: Twin Soul | Party: Aguray Mat | Alone: Wings | Alone: Twin Soul | Alone: Aguray Mat |
+| --- | --- | --- | --- | --- | --- | --- |
+| I | 9 / 10 | 6 / 6 | 0 / 3 | 15 / 18 | 13 / 13 | 3 / 5 |
+| II | 8 / 9 | 4 / 4 | 12 / 10 | 22 / 24 | 18 / 18 | 13 / 15 |
+| III | 9 / 9 | 9 / 9 | 15 / 15 | 24 / 26 | 28 / 28 | 20 / 28 |
+| IV | 8 / 10 | 8 / 8 | 16 / 16 | 25 / 27 | 32 / 32 | 26 / 33 |
+| V | 13 / 13 | 12 / 13 | 14 / 14 | 25 / 25 | 25 / 25 | 20 / 25 |
+
+- **In a party, little has moved.** That was the aim: the style was already where the lore puts it.
+- **Aguray Mat is better alone,** by 5 points on average. Most of its old nodes only worked when an ally was hurt.
+- **Twin Soul is the same,** because only *Holy Fire Hands* changed there.
+- ***Law in the Bones* is worth almost nothing in the numbers.** It's there for the Old Law, and for the nodes that need it.
+- **Staying close pays.** An angel who hung back at Short with *Long Feathers* won about 6 fewer fights in 100. The longer reach is for when you can't close in.
+- **Not played by the script:** height, hiding and ambushes, *Kick From Above*, *Carried Out of It*, *Pinned Blossom*, the old *Light Before the Dark*, and the capstone.
+
+`python3 tools/combat-sim/krayu.py 2560 old:wings new:wings` runs one branch (also `twin` and `aguray`; add `modes=party` or `modes=solo`). The older `builds.py souls` still plays the tree from before.
 
 ## At your lowest
 
