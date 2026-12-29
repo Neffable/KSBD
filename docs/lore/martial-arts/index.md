@@ -33,11 +33,11 @@ Across the Wheel, fighting is a spiritual discipline. Schools teach their studen
 | [Demon Flips the Cart](demon-flips-the-cart.md) | Internal / external | Ippo Kemon, KILL BOSS |
 | [Flying Snow](flying-snow.md) | Internal | An unnamed master |
 | [Shivering Arrow](shivering-arrow.md) | Archery | A Peregrine Knight |
-| [Twenty Five Purities Path](twenty-five-purities.md) | Internal | None found alive |
-| [The Shadow Arts](shadow-arts.md) | Assassin schools | Crimson Legs; the hunter clans |
+| [Twenty Five Purities Path](twenty-five-purities.md) | Perfecting the soul | None found alive |
+| [The Shadow Arts](shadow-arts.md) | Internal / external assassin schools | Crimson Legs; the hunter clans |
 | [Sword Souls](sword-souls.md) | Supreme Divine Arts | [Jagganoth](../characters/jagganoth.md) |
 | [Medicine Palm](medicine-palm.md) [BW] | Healing | Travelling doctors of the King's Road |
-| [Diamond Soul](diamond-soul.md) [BW] | Internal | Students of the Worldstone |
+| [Diamond Soul](diamond-soul.md) [BW] | Gem-like body | Students of the Worldstone |
 | [Pilgrim Fist](pilgrim-fist.md) | Wandering order | A Pilgrim Fist master who lost to Ki Rata |
 | [Murderous Blade](murderous-blade.md) [BW] | Forbidden | Unnamed |
 | [Howl of the Cursed](howl-of-the-cursed.md) [BW] | Curse | Unnamed |
