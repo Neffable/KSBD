@@ -296,7 +296,7 @@ TUNE = dict(
     paid_cap=3,                # Paid in Blood adds the HP lost, up to this many times their Tier
     paid_bleed=True,           # Paid in Blood leaves the foe Bleeding
     heaven='armor',            # Heaven-Reaching Blow ignores Armor only (before: 'both', Guard as well)
-    fed_armor='half',          # Fed by Wounds: Armor while bloodied as well: 'half' the Tier, rounded up (before: True, the Tier; before that: False)
+    fed_armor='foes',          # Fed by Wounds: Armor while bloodied as well: 1 for each of the 'foes' at Close, up to 4 (before: 'half', half the Tier, rounded up; before that: True, the Tier; before that: False)
     fed_dmg=2,                 # and how many times the Tier it adds to Strikes (before: 1)
     tenets_cut='tier',         # Tenets: how much less a Guilty foe deals to the Wall: the Wall's 'tier' (before: 'half' of it, rounded up)
     trance='bloodied',         # Battle Trance: the Knight counts as 'bloodied' while Halo is active, but only becomes bloodied (Shrug It Off) at half HP (before: 'damage', +2 on Strikes)
@@ -338,6 +338,8 @@ TUNE = dict(
     crew_rungs=False,          # no upgrades to the crew (before: True: four, then at rung 2 six with +1 Defense, and Loyalty's rung 3, -1 Guard)
     meat_cost=1,               # Flame Meat Shield costs (before: 0)
     get_him='press',           # Get Him!: for 1 Flame, your Press brings every lackey's, which hit like any Press (before: 'action', instead of yours, each with a roll)
+    example_flame=2,           # Flame Make an Example gives, 1 more with talent A (before: 3)
+    him_loyal=False,           # the lackeys' Presses from Get Him! give the Boss Loyalty's Flame (before: True)
     example='free',            # Make an Example: Free, once a turn (before: 'action')
     rally='free',              # Rally: Free, once a fight while a lackey stands (before: 'action', any turn)
     vigilance='main',          # Vigilance: one extra interrupt every round; mastery: allies at Close get one too (before: 'talent', talent A in the first round, the mastery in every round)
@@ -3194,7 +3196,7 @@ class Fight(foe_moves.Moves):
         if t.side == 'pc':
             tarm = min(sim.ARMOR_CAP, tarm + self.emblem_armor(t))
         if t.disc == 'Belligerent Knight' and TUNE['fed_armor'] and t.bloodied():
-            tarm += (t.T + 1) // 2 if TUNE['fed_armor'] == 'half' else t.T  # Fed by Wounds
+            tarm += min(4, sum(at_close(f, t) for f in self.enemies(t))) if TUNE['fed_armor'] == 'foes' else (t.T + 1) // 2 if TUNE['fed_armor'] == 'half' else t.T  # Fed by Wounds
         d = max(1, d - max(0, tarm - armor_ignore))
         if a.S('Weakened'):
             d //= 2  # after Armor, as in the app
@@ -5887,7 +5889,7 @@ class Fight(foe_moves.Moves):
         if band(c, t) > c.reach:
             c.pos = t.pos
         t.press += c.bodies
-        if u.halo >= 3:
+        if u.halo >= 3 and TUNE['him_loyal']:
             self.add_flame(u, c.bodies)  # Loyalty
         self.add_flame(c, 2)
         if u.has('Get Him! A') and t.F > 0:
@@ -6002,7 +6004,7 @@ class Fight(foe_moves.Moves):
             self.L(f'    {u.name} rallies the crew: {c.bodies} lackeys.')
         if TUNE['example'] == 'free' and 'Make an Example' in u.loadout and not struck and not t.mob and band(u, t) <= u.reach \
                 and u.once[('mae', self.turn_id)] == 0:
-            g, n = self.guard_vs(u, t), 4 if u.has('Make an Example A') else 3
+            g, n = self.guard_vs(u, t), int(TUNE['example_flame']) + u.has('Make an Example A')
             spared = u.has('Make an Example mastery') and not u.once['spared']
             if u.F < g <= u.F + n and (c.bodies >= 2 or spared):
                 u.once[('mae', self.turn_id)] = 1

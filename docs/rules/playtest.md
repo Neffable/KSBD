@@ -3090,6 +3090,33 @@ All four Breath Disciplines did better in parties than alone, by 2 to 4 points. 
 
 The rules before are `TUNE=corona_ally=True,corona_dmg=0,wash_ally=base,martyr_ally=base,bless_dmg=0,bless_share=all,stool_ally=True,stool_dmg=0,lesson_a=student`.
 
+## The Knight and the Boss brought to the middle
+
+After the Breath change two Disciplines were still 3 points from the 77% target: the Belligerent Knight in parties, too low, and the Boss alone, too high (December 2026). `level.py`, 10,240 fights for each number, give or take 0.8, no trees:
+
+| Discipline | Party | Tiers I to V | Alone | Tiers I to V |
+| --- | --- | --- | --- | --- |
+| Belligerent Knight, before | 74.1 | 76, 73, 74, 72, 75 | 79.6 | 76, 76, 80, 78, 88 |
+| **Belligerent Knight, now** | **75.7** | 82, 77, 75, 73, 73 | **78.8** | 76, 76, 79, 77, 86 |
+| The Boss, before | 77.2 | 81, 79, 79, 72, 74 | 80.1 | 78, 78, 79, 78, 87 |
+| **The Boss, now** | **77.2** | 82, 80, 79, 72, 74 | **78.6** | 77, 77, 78, 76, 85 |
+
+Best to worst, all sixteen are now 3.6 points apart in parties and 2.8 alone.
+
+| Discipline | Change | Why |
+| --- | --- | --- |
+| Belligerent Knight | *Fed by Wounds* gives 1 Armor for each foe at Close, up to 4, while bloodied. It was half the Tier, rounded up | It's worth most in a crowd, which is what a party's fight has and a lone hero's doesn't |
+| The Boss | *Make an Example* gives 2 Flame, or 3 with Talent A. It was 3, or 4 | Worth about 0.7 alone and nothing in a party |
+| The Boss | *Loyalty* gives no Flame for the Presses from *Get Him!* | The same, and there's no handful of Flame to add up |
+
+- **The Knight's role holds.** They still take the most damage a round standing of the four Iron, fall the most often, and deal the most to foes that aren't mobs (2,560 fights).
+- **What's left.** The Knight and the Boss are still 3 or 4 points behind the average in parties at Tiers IV and V.
+- **Tried for the Knight** (5,120 fights, party / alone, from 73.7 / 79.2): vigor equal to the Tier when they drop a foe while bloodied 74.8 / 81.2, or when any foe at Close drops 76.8 / 81.2; 2 more Armor with two foes at Close 76.9 / 80.1; Tier more damage with two foes at Close 74.2 / 79.8; the new Armor capped at 2 or 3 instead of 4 74.4 or 75.4 / 78.3.
+- **Tried for the Boss** (5,120 fights, from 77.1 / 80.0): *Rally* brings back one lackey 76.7 / 79.5; *Meat Shield* at 2 Flame 77.2 / 79.5; *Get Him!* at 2 Flame 76.9 / 79.6; the crew with no damage bonus 77.0 / 79.6; *Swarm* only with four lackeys 76.4 / 80.1.
+- **Not in these fights:** the Lieutenant, which the test doesn't play.
+
+The rules before are `TUNE=fed_armor=half,example_flame=3,him_loyal=True`.
+
 ## Still to test
 
 - Iron's Armor of 1 instead of 2: the win rates, and the gaps between Paths and between Iron's four Disciplines.

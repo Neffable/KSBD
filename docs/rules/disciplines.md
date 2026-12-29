@@ -67,7 +67,7 @@ Below those is a card for each ability you can choose (eight for most). The card
 
 A front-line brawler who grows stronger as they bleed.
 
-- **Core trait, *Fed by Wounds***: While you're bloodied, your Strikes deal extra damage equal to twice your Tier, and you have extra Armor equal to half your Tier, rounded up.
+- **Core trait, *Fed by Wounds***: While you're bloodied, your Strikes deal extra damage equal to twice your Tier, and you have 1 extra Armor for each foe at Close to you, up to 4. A mob counts as one foe.
 - **Halo active, *Battle Trance***: At Halo 4 or higher, you count as bloodied for your own abilities. Anything that happens when you become bloodied still waits until you drop to half HP.
 - **Signature, *Paid in Blood*** · Strike: Strike a foe at Close for extra damage equal to the HP you've lost, up to three times your Tier. If it hits, the foe is [Bleeding](combat.md#bleeding).
 
@@ -125,12 +125,12 @@ A charger who rushes, collides and smashes foes into the scenery.
 A leader whose crew fights for them.
 
 - **Core trait, *The Crew***: You come with a **Lackeys** mob that acts on your turn and is yours alone. It has 4 + your Tier bodies: five lackeys at Tier I, nine at Tier V. Its threshold is 1 + your Tier. At every Tier it otherwise fights as a mob of Tier I *Guild thugs* ([Foes and encounters](foes.md#sample-foes)), but with no bonus to hit and Damage 1. Lost lackeys come back between fights.
-- **Halo active, *Loyalty***: Each lackey Press that hits gives you 1 Flame as well.
+- **Halo active, *Loyalty***: Each lackey Press that hits gives you 1 Flame as well, except the Presses from *Get Him!*.
 - **Signature, *That's Our Boss!*** · Action: With at least one lackey standing, the whole crew piles on one foe. It's Immobile and Exposed, and every Press against it this round gives double Flame.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
-| **Make an Example** | Active · Free | Once a turn, spend a lackey (remove a member) to gain 3 Flame, or to make your next gambit hit automatically. | Spending a lackey gives 4 Flame instead of 3 | You can spend the lackey to Daze a foe at Close to you instead | Once a fight it costs no lackey |
+| **Make an Example** | Active · Free | Once a turn, spend a lackey (remove a member) to gain 2 Flame, or to make your next gambit hit automatically. | Spending a lackey gives 3 Flame instead of 2 | You can spend the lackey to Daze a foe at Close to you instead | Once a fight it costs no lackey |
 | **Meat Shield** | Interrupt (1 Flame) | A lackey takes a Strike meant for you. | A lackey can also take a Strike meant for an ally at Close to you | The lackey survives on a d6 roll of 4–6 | Once a round it doesn't use your interrupt |
 | **Get Him!** | Active · Press (1 Flame) | Make a Press. Every lackey that can reach the foe Presses it too. | The foe also loses 1 Flame | The foe also loses its interrupt this round | Then make a Strike against the foe as part of the same action |
 | **Lieutenant** | Passive | One lackey is a Lieutenant that can Strike: an elite with your Tier's stats − 1 and two thirds of its HP, but no bonus to hit and Damage equal to your Tier. | It fights in a Form from a tree you know | It can use two of your abilities | You have two Lieutenants; the second takes only one turn a round |

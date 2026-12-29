@@ -1165,7 +1165,7 @@ TALENTS = {
         "Choose one foe hit: it takes extra damage equal to your Tier": [rider("Wrecking Ball", mainDmg="T")],
         "The area becomes a Burst around any foe at Close": NOTE},  # everyone at Close is at Close to each other
     "Make an Example": {
-        "Spending a lackey gives 4 Flame instead of 3": [tag("example4")],
+        "Spending a lackey gives 3 Flame instead of 2": [tag("example3")],
         "You can spend the lackey to Daze a foe at Close to you instead": [tag("exampleDaze")],
         "Once a fight it costs no lackey": [tag("exampleFree")]},
     "Meat Shield": {
