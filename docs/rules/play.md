@@ -205,14 +205,14 @@ Your chance to hit shows as a range once its Defense is known from both sides (*
 
 ## Tier II and III heroes
 
-Pick a Tier above the quick-start heroes on the setup screen to play the same six at Tier II or III. Each was built in the creator with [Starting above Tier I](characters.md#starting-above-tier-i) (25 and 62 XP): the Tier's numbers, the Discipline rung for each Tier climbed, one Attribute dot a Tier and a few tree nodes. Their card on the setup screen lists what they gained. XP they would spend outside fights (actions, specialties, Merits) isn't shown. Only one version of a hero can be in the party at a time.
+Pick a Tier above the quick-start heroes on the setup screen to play the same six at Tier II or III. Each was built in the creator with [Starting above Tier I](characters.md#starting-above-tier-i) (25 and 62 XP): the Tier's numbers, the Discipline rung for each Tier climbed, one Attribute dot a Tier and a few tree nodes. Their card on the setup screen lists what they gained. XP they would spend outside fights (actions, specialties, Merits) isn't shown. Their [Attribute perks](characters.md#attributes) work in the fight, and are listed with their passives. Only one version of a hero can be in the party at a time.
 
 | Hero | Tier II | Tier III adds |
 | --- | --- | --- |
-| Mathra | Grace 4. *Still Mind*. Node *All or Nothing* | Resolve 4. *Read the Line*. Nodes *Two Steps*, *Divide the Many* |
+| Mathra | Grace 4. *Still Mind*. Node *All or Nothing* | Grace 5. *Read the Line*. Nodes *Two Steps*, *Divide the Many* |
 | Gub | Might 4. *Hundred Fists*. Node *Ringside Crowd* | Resolve 3. *Mockery*. Nodes *Bear Hug*, *Vagrant in a Barrel* |
-| Vorga | Might 4. *Swarm*. Node *Ringside Crowd* | Grace 2. *Rally*. Nodes *Dedicated to Foolishness*, *Bear Hug* |
-| Ithiel | Might 4. *Arrest*. Node *Second Petal* | Grace 2. *Sworn Ground*. Nodes *Falling Petals*, *Shell of Ages* |
+| Vorga | Might 4. *Swarm*. Node *Ringside Crowd* | Might 5. *Rally*. Nodes *Dedicated to Foolishness*, *Bear Hug* |
+| Ithiel | Might 4. *Arrest*. Node *Second Petal* | Might 5. *Sworn Ground*. Nodes *Falling Petals*, *Shell of Ages* |
 | Seo | Wits 4. *Slow Time* | Grace 3. *Space Cut* |
 | Nix | Grace 4. *Deadly Trap*. Node *Lizard Patience* | Resolve 3. *Snarl*, *Harry*. Nodes *Only Shadows*, *Antidote Habit* |
 

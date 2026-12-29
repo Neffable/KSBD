@@ -43,7 +43,7 @@ const ok = (c, what) => { if (!c) { bad++; console.log('FAIL', what); } };
       if (!s.modal && !s.waiting && !held) { await pg.waitForTimeout(40); continue; }
       if (held) s = await st(); // it may have only just stopped
       const t = await coach.first().locator('p').innerText();
-      if (/lost the lot/.test(t)) ok(s.foe.F === 0 && s.me.HP === 20, name + ' foe spent its Flame: ' + JSON.stringify(s));
+      if (/lost the lot/.test(t)) ok(s.foe.F === 0 && s.me.HP === 21, name + ' foe spent its Flame: ' + JSON.stringify(s));
       if (t && said[said.length - 1] !== t) { said.push(t); await pg.waitForTimeout(run.where === 'app' && shots ? 500 : 60); await snap(); }
       if (s.modal) {
         if (/^Reaction/.test(s.modal)) await tap(pg.locator('.kp-mopt').filter({ hasText: run.clash === 'no' ? 'Let it happen' : 'Clash' }).first());

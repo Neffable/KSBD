@@ -77,7 +77,7 @@ Debt is power borrowed against the future. Creditors include devils, the Bank, a
 
 - **Borrow** (any time, even mid-fight): take **1 Debt** to refill your Flame to 10, gain 3 Halo, or buy one tree node or Word of the Art now (even without the XP). Note who you owe.
 - **Collecting**: once a session, the GM can call in one Debt from a creditor. You pay with a service, a treasure, a Conviction betrayed, or a Scar. Paying clears it.
-- **Too much**: at Debt equal to 3 + your Tier + your Resolve shift, every roll takes a curse until you pay some off.
+- **Too much**: at Debt equal to 3 + your Tier, every roll takes a curse until you pay some off.
 - **The Devil's Kiss**: Debt owed for the Black Flame can't be paid with service. Each unpaid point at the end of a story becomes a growth, a part of your body turned devil: +1 damage, but you count as a devil for anything that hurts devils. Three growths and the devil owns you. [Devil liquor](equipment.md#marks-of-the-devils-kiss) can leave growths too, but those give no extra damage.
 - **Contracts as weapons**: if you know the terms of a foe's contract or binding, you can force a breach as a gambit (3 Flame): the foe is Exposed, and a bound devil is unbound.
 
@@ -86,7 +86,7 @@ Debt is power borrowed against the future. Creditors include devils, the Bank, a
 Merits are outside resources: **Allies, Backing, Artifact, Command, Contacts, Followers, Influence, Resources**, and **Devil Bound** (a devil serving you under contract). Each is rated 1–3.
 
 - **Using one**: add its rating as dice to an action roll it fits.
-- **At creation**: 3 points of Merits, plus your Presence shift (2 at Presence 1, 4 at Presence 3).
+- **At creation**: 3 points of Merits.
 - **Growing**: a Merit dot costs **3 XP**, up to 3 in any one Merit. You need a story reason the GM accepts: you can't buy Allies without someone to ally with, or Influence in a city you've never visited. The XP turns what you did in play into something you keep.
 - **Wealth has a weight**: for a student of [Invincible Heavy Crashing Wave](styles/invincible-heavy-crashing-wave.md#at-your-lowest), each dot of Resources or Artifact makes them weaker. Dots they give away for good stop counting. A student of [Leisure Kicks](styles/leisure-kicks.md#pride) is the other way round, and fights a little better in fine silk.
 - **Food has a price**: a student of [Demon Flips the Cart](styles/demon-flips-the-cart.md#the-furnace) eats for four. One dot of Resources covers it. Without one, feeding them each day takes a roll: hunting, begging, winning a bet, or robbing a kitchen.

@@ -62,7 +62,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   const q = await open(1440, 800, { cutter: 'me', monk: 'me' }); A.equal(await kind(q), 'choose'); await q.context().close();
   const o = await open(1440, 800, { white: 'me' }), at = () => o.evaluate(() => { const g = KSBDPlay.state(), u = g.units.find(x => x.key === 'white'); return [u.pos, g.turn.acts, g.turn.moved, document.querySelectorAll('[data-speed]').length]; });
   const was = await at(); A.ok(was[3] > 0, 'no Imperceptible Speed'); await o.click('[data-speed]'); await ready(o);
-  const now = await at(); A.notEqual(now[0], was[0]); A.deepEqual(now.slice(1), [2, false, 0]);
+  const now = await at(); A.notEqual(now[0], was[0]); A.deepEqual(now.slice(1), [3, false, 0]); // three actions: Quick Off the Mark
   await o.click('[data-cmd=undo]'); A.deepEqual(await at(), was); await o.context().close();
 
   // ---- a phone has no log on the screen; the menu opens all of it

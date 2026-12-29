@@ -85,7 +85,7 @@ def swap_discipline(body, donor):
         if v.disc == 'Iron Monk':
             u.Armor += 2
         if v.disc == 'Halo-Bearer' and T >= 5:
-            u.halo = 3
+            u.halo = 6 if 'Already Burning' in u.perks else 3
         u.disc = v.disc
         return u
     return mk

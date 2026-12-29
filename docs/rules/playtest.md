@@ -73,7 +73,9 @@ The first run, with Might at ±2 HP, suggested Grace was the weak pick. A second
 | 1, 2, 3 | 10% | 16% | 15% | 20% |
 | 1, 3, 2 | 10% | 18% | 15% | 25% |
 
-Deadly is a Legend + 1 standard. Old-rule cells are from 1,500 fights each, new-rule cells from 2,000. Under the old rule a whole party's spread moved Deadly odds from 10% to 25%; under the new one every spread lands within a few points of the baseline, which is about the noise in a run this size. Rerun it with `python3 tools/combat-sim/builds.py attributes`. Defense also stops gambits, which foes don't use in this engine, so if anything Grace is still a touch underrated here.
+These numbers are gone: since the end of December 2026 Attributes give [perks](#attribute-perks) instead.
+
+Deadly is a Legend + 1 standard. Old-rule cells are from 1,500 fights each, new-rule cells from 2,000. Under the old rule a whole party's spread moved Deadly odds from 10% to 25%; under the new one every spread lands within a few points of the baseline, which is about the noise in a run this size. Defense also stops gambits, which foes don't use in this engine, so if anything Grace is still a touch underrated here.
 
 ## Tree builds
 
@@ -3989,6 +3991,46 @@ How often the heroes won, before and after. The ordinary fights are `level.py`'s
 - **Not played by the script:** *Overbear*.
 
 `RULES=clash_tier=True python3 tools/combat-sim/level.py` plays the old rule.
+
+## Attribute perks
+
+*29 December 2026.* Attributes used to move small numbers: HP, Defense, starting Flame, gambit costs, Vigor. In test fights the third dot in most of them was worth less than one win in a hundred, and in Guile it was worth nothing. Each Attribute now gives a [perk](characters.md#attributes) at 3 dots and another at 5, and the numbers are gone.
+
+**The whole game.** All sixteen Disciplines without martial trees, 2,560 fights each, with everyone's own Attributes. The perks count a hero's best Attribute as 5 dots from Tier III.
+
+| | Old numbers | Perks |
+| --- | --- | --- |
+| Fights won in a party of four | 77% | 84% |
+| Fights won alone | 77% | 82% |
+| Best Discipline to worst, party | 4 points | 4 points |
+| Best Discipline to worst, alone | 5 points | 7 points |
+
+So heroes are a little stronger, and the Disciplines stay about as level as they were. Foes have not been raised to match. Alone, Edge gains the most (8 or 9 points) and the Word-Smith and Juggernaut the least (3).
+
+**Each perk.** One hero has only the perks in the row, and is compared with the same hero without any. 1,280 fights for each Discipline. The last digit is within the luck of the dice.
+
+| Attribute | Points won in a party, at 3 dots | Alone, at 3 dots | In a party, at 5 dots | Alone, at 5 dots |
+| --- | --- | --- | --- | --- |
+| Might | +1 | +2 | +1 | +4 |
+| Grace | +1 | +3 | +2 | +7 |
+| Wits | +1 | +1 | +1 | +2 |
+| Presence | +1 | +2 | +1 | +2 |
+| Guile | 0 | 0 | +1 | +2 |
+| Resolve | +1 | +1 | +3 | +3 |
+
+The columns for 5 dots count both perks, averaged over all five Tiers, though the second one works only from Tier III.
+
+- **Grace is the strongest alone**, because *Roll with the Blow* halves a hit nobody else is there to take. In a party Grace and Resolve lead together (2.4 and 2.6 points, too close to call).
+- **Guile at 3 dots can't be judged here.** The heroes in the test hardly ever use a gambit, so a sure one is worth nothing to them. A player who uses gambits will get more from it.
+- **Presence depends on the Discipline.** With it, the best and worst Disciplines alone are 14 points apart instead of 7, because some Halo actives do far more than others.
+- **A fault in the test turned up.** It never made gambits cheaper for a hero with high Guile, so older results undervalue the old Guile. The old numbers above have that fixed.
+
+To play the old numbers, use `perks=False`:
+
+```
+python3 tools/combat-sim/level.py try 'perks=False' 'perks=True' -- Cutter
+python3 tools/combat-sim/level.py try 'perks=none' 'perks=Heavy Hands' -- Cutter
+```
 
 ## Still to test
 

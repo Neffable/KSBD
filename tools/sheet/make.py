@@ -159,14 +159,25 @@ def page1():
 # ------------------------------------------------------------------ page 2
 
 SUMS = [
-    ("Defense", ["Path base", "Grace shift", "other"]),
+    ("Defense", ["Path base", "shield +1", "other"]),
     ("Guard", ["2 + Tier", "Breath +1", "other"]),
     ("Damage", ["Tier", "weapon", "Edge +Tier"]),
     ("Armor", ["Path", "armour", "other"]),
-    ("Max HP", ["Path base", "4 × Tier", "Might shift"]),
-    ("Vigor max", ["¼ max HP", "2 × Resolve", "other"]),
-    ("Start Flame", ["Tier − 1", "Wits shift", "other"]),
-    ("Debt limit", ["3 + Tier", "Resolve shift", "other"]),
+    ("Max HP", ["Path base", "4 × Tier", "other"]),
+    ("Vigor max", ["¼ max HP", "other"]),
+    ("Start Flame", ["Tier − 1", "other"]),
+    ("Debt limit", ["3 + Tier", "other"]),
+]
+
+
+# a short form of the table in characters.md
+PERKS = [
+    ("Might", "Damage dice: a 1 or 2 counts as 3.", "Each 6 adds a die."),
+    ("Grace", "Roll your first missed Strike again.", "The first Strike to hit you deals half."),
+    ("Wits", "An extra action on your first turn.", "And on your second."),
+    ("Presence", "Start at Halo 3.", "It never drops below 3 in a fight."),
+    ("Guile", "Your first gambit on each foe can’t miss.", "Nor your first Strike on each."),
+    ("Resolve", "The first status from a foe doesn’t take.", "Once a fight, stay up unhurt to the end of your next turn, then fall."),
 ]
 
 
@@ -223,8 +234,10 @@ def page2():
 <div class="three">
 <div class="panel">{h("Origin and Nature")}<div class="cv"><small>Advantage</small></div>{lines("adv1", 2)}<div class="cv"><small>Advantage</small></div>{lines("adv2", 2)}<div class="cv"><small>What sets off your Nature</small></div>{lines("nat", 2)}</div>
 <div class="panel">{h("Gear")}{field("Weapon · size · tags", "weapon")}{field("Armour", "armour")}{field("Relic", "relic")}<div class="cv"><small>Relic powers and bag</small></div>{lines("bag", 3)}</div>
-<div class="panel">{h("Your numbers", "shift = Attribute dots − 2")}<div class="sums">{sums()}</div><p class="foot">Guile shift: gambits cost that much less, to 1 at least. Presence shift: extra Merit points. Presence 3+: start at Halo 1.</p></div>
+<div class="panel">{h("Your numbers")}<div class="sums">{sums()}</div></div>
 </div>
+
+<div class="perks">{h("Attribute perks in a fight", "the first at 3 dots · the second at 5, from Tier III")}<div class="pk">{"".join(f'<p><b>{a}</b> {p3} <i>{p5}</i></p>' for a, p3, p5 in PERKS)}</div></div>
 
 <div>{h("Each Tier", "tick what you have · your GM says when you climb · Tiers II to V also give 1 action dot and 1 specialty")}
 <div class="ladder">{ladder}</div>
@@ -430,6 +443,7 @@ header{display:flex;gap:3mm;align-items:flex-end;border-bottom:.8mm solid var(--
 .actg div,.attrs div{display:flex;align-items:flex-end;gap:1mm}.actg b{width:14.5mm}.actg .line{min-height:4.4mm}
 .actg .dots,.attrs .dots{padding-bottom:.5mm}.attrs b{flex:1}.attrs div{padding-top:.45mm;height:3.65mm}.attrs h3{margin-bottom:.4mm}
 
+.pk{display:grid;grid-template-columns:repeat(3,1fr);gap:.4mm 3mm}.pk p{margin:0;font-size:6.6pt;line-height:1.25}.pk i{font-style:normal;color:var(--red)}
 .three{display:grid;grid-template-columns:1fr 1fr 1.12fr;gap:1.6mm}
 .sum{display:flex;align-items:flex-end;gap:.7mm;height:5.5mm}.sum>b{width:15.5mm;font-size:6.8pt;padding-bottom:1.7mm}
 .sum i{font-style:normal;padding-bottom:1.6mm;color:var(--mute)}.sum>span{flex:1;min-width:0}
@@ -465,8 +479,8 @@ header{display:flex;gap:3mm;align-items:flex-end;border-bottom:.8mm solid var(--
 """
 
 SAMPLE = {
-    "name": "Mathra", "path": "Edge", "disc": "Cutter", "tier": "II", "def": 11, "guard": 4, "edge": "+5", "armor": 0,
-    "hit": "+1", "hp": 17, "bloodied": 8, "vigor": 6, "flame0": 1, "halo0": 0,
+    "name": "Mathra", "path": "Edge", "disc": "Cutter", "tier": "II", "def": 10, "guard": 4, "edge": "+5", "armor": 0,
+    "hit": "+1", "hp": 18, "bloodied": 9, "vigor": 4, "flame0": 1, "halo0": 0,
     "conv1": "I will master the cut", "conv2": "Never strike a beggar", "conv3": "Maya was right",
     "lit1": "Defiance: once a fight, ignore an effect that would make me Exposed.",
     "lit3": "Hair-Fine Edge: my Strikes ignore 1 Armor.",

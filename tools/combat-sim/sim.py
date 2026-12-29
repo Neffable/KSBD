@@ -47,9 +47,16 @@ FOE_BONUS = 2
 # DAMAGE=dice, the default: a Strike rolls 1d6 for every 3 Flame wagered, and each Flame left over adds 1
 # (combat.md, December 2026). DAMAGE=flat goes back to 1 damage for each Flame, with no roll.
 DAMAGE = os.environ.get('DAMAGE', 'dice')
-def flame(n, rng=random):
-    """The damage n wagered Flame deals."""
+def flame(n, rng=random, perks=()):
+    """The damage n wagered Flame deals. perks: Heavy Hands counts a 1 or 2 as 3, Something Breaks adds a die for each 6."""
     if DAMAGE == 'flat' or n < 3: return n
+    if perks and ('Heavy Hands' in perks or 'Something Breaks' in perks):
+        d, left = n % 3, n // 3
+        while left:
+            r = rng.randint(1, 6)
+            left -= not (r == 6 and 'Something Breaks' in perks)
+            d += max(3, r) if 'Heavy Hands' in perks else r
+        return d
     return sum(rng.randint(1, 6) for _ in range(n // 3)) + n % 3
 NOW = [0]  # the round, for MOB_PRESS=2
 def bodies(t):

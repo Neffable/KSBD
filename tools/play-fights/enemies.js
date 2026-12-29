@@ -115,7 +115,7 @@ async function does(b) {
     const M = KSBDPlay.monsters, T = KSBDPlay._t; M.store(M.clean({ v: 5, id: 'mo_d', base: '', T: 2, kind: 'elite', HP: 60, F: 9, made: [].concat(made), ...more }));
     KSBDPlay.setup({ party: { cutter: 'me', monk: 'me' }, enc: 'fb', fb: { foes: [['mo_d', 1], ['thugs', 1]], map: 'bridge', lvl: 'standard' }, ask: false, speed: 0, hideFoes: false, gm: 'x' });
     while (!KSBDPlay.state().waiting) await new Promise(r => setTimeout(r, 5));
-    const g = KSBDPlay.state(), f = g.units.find(u => u.key === 'mo_d'), h = g.units.filter(u => u.side === 'pc'), t = h[0], mob = g.units.find(u => u.key === 'thugs'); g.units.forEach(u => { u.pos = f.pos; }); h.forEach(u => { u.HP = u.maxHP = 200; u.Def = 1; u.armor = 0; u.F = 6; u.intReady = false; }); f.F = 9;
+    const g = KSBDPlay.state(), f = g.units.find(u => u.key === 'mo_d'), h = g.units.filter(u => u.side === 'pc'), t = h[0], mob = g.units.find(u => u.key === 'thugs'); g.units.forEach(u => { u.pos = f.pos; }); h.forEach(u => { u.HP = u.maxHP = 200; u.Def = 1; u.armor = 0; u.F = 6; u.intReady = false; u.once.ironWill = true; }); f.F = 9;
     return new Function('f', 't', 'h', 'mob', 'T', 'g', 'return (async () => {' + run + '})()')(f, t, h, mob, T, g);
   }, [made, more || {}, run]);
   const hitTill = 'for (let i = 0; i < 12 && !(%); i++) { f.F = 9; f.once = {}; f.roundFlags = {}; await T.strike(f, t, 5, {}); }';

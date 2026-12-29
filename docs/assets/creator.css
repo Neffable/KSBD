@@ -307,10 +307,12 @@
 .kc-attr { display: flex; flex-direction: column; gap: 0.35rem; padding: 0.6rem 0.65rem; background: var(--kc-surface-2); border: 1px solid var(--kc-line); border-radius: var(--kc-radius); }
 .kc-attr-h { display: flex; justify-content: space-between; align-items: baseline; }
 .kc-attr-h b { font-size: 0.82rem; }
-.kc-shift { font-size: 0.72rem; font-weight: 700; color: var(--kc-muted); font-variant-numeric: tabular-nums; }
-.kc-shift.up { color: var(--kc-accent); }
-.kc-shift.down { color: var(--kc-red); }
-.kc-attr-e { font-size: 0.62rem; color: var(--kc-gold); line-height: 1.35; }
+.kc-attr-e { font-size: 0.66rem; color: var(--kc-muted); line-height: 1.4; }
+.kc-attr-e i { display: block; font-style: normal; font-size: 0.58rem; letter-spacing: 0.02em; }
+.kc-attr-e b { font-weight: 700; }
+.kc-attr-e.on { color: var(--kc-text); }
+.kc-attr-e.on b, .kc-attr-e.on i { color: var(--kc-gold); }
+.kc-respread p { margin: 0.25rem 0 0.5rem; }
 .kc-tiles-wide { grid-template-columns: repeat(4, 1fr); }
 .kc-spec { display: grid; grid-template-columns: 8rem 1fr; gap: 0.5rem; margin: 0 0 0.4rem; }
 .kc-spec.over { opacity: 0.55; }

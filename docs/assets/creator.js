@@ -28,7 +28,6 @@
   var ACTION_COST = 3, SPEC_COST = 2, MERIT_COST = 3, TALENT_COST = 2, MASTERY_COST = 6; // XP prices past the free dots, specialties and Merit points; talents are never free
   var ATTR_COST = 6, ATTR_GROUP_DOTS = 6;
   var ATTR_TOP = 5; // highest Attribute rating
-  var SHEET_EFFECT = { Might: "±1 HP", Grace: "±1 Defense", Wits: "±1 starting Flame", Presence: "±1 Merit · 3+: Halo 1", Guile: "∓1 gambit cost", Resolve: "±2 Vigor · ±1 Debt" };
   var MASKS = ["", "pale or white", "blue", "red", "high red or near-ebon", "Ebon"];
   var A = D.art, WORDS_TREE = "Words of the Art";
   // Builds saved while the Art had trees: each old colour tree becomes that colour's Words (see migrateArtTrees).
@@ -68,7 +67,8 @@
       clan: "", formGift: "", // their hidden clan, in the Shadow Arts, and a Form they keep for free (see fromSaved)
       artOpen: false, words: [], deep: [], workings: [], artNote: false,
       lineage: "", lineageNode: "",
-      attributes: attrs, specialties: [],
+      attributes: attrs, perks: 1, respread: false, // Attributes give perks, and whether their dots can still be moved for free (see fromSaved)
+      specialties: [],
       actions: acts, convictions: ["", "", ""], creed: "", merits: {}, meritNotes: "", meritStory: 0,
       weapon: { name: "", size: "Medium", ranged: false, tags: [], kinds: [], relic: false },
       armour: "None", armourTag: "", relicArmour: false, relicName: "", relicsOther: 0, consumables: [],
@@ -84,6 +84,13 @@
   function fromSaved(s) {
     var b = Object.assign(blank(), { attributes: {} }, s);
     if (!/^[a-z0-9-]{1,200}$/.test(b.pid)) b.pid = "";
+    // Until 29 December 2026 each Attribute dot moved a number. Now they give perks, so a character made before
+    // may move theirs once for free, and keeps the Merit points Presence gave them.
+    if (s.perks !== 1) {
+      b.perks = 1; b.respread = !!s.attributes;
+      var pres = Math.max(0, +((s.attributes || {}).Presence || 2) - 2), mer = Object.keys(b.merits || {}).reduce(function (n, k) { return n + (+b.merits[k] || 0); }, 0);
+      b.meritStory = (+b.meritStory || 0) + Math.max(0, Math.min(pres, mer - 3 - (+b.meritStory || 0)));
+    }
     // Until December 2026 a Hunter's Shadow School was their clan and came with the Shadow Arts' Form.
     // One who had it keeps it free, in the clan their sheet showed.
     if (s.formGift === undefined && s.discipline === "The Hunter" && s.nodes && (s.nodes["The Shadow Arts"] || []).indexOf("root") >= 0) {
@@ -177,6 +184,7 @@
       conv: S.convictions.filter(Boolean).join(" · "), saved: Date.now(),
       pathGuard: 1, // guard counts the Breath Path's +1 (see registerOne in play.js)
       leveled: 1, // Def counts Imperceptible Speed's +2 and HP Iron Body's (the same)
+      perks: 1, // none of these numbers count an Attribute (the same)
       silk: 1, // the damage bonus counts Platinum Silk's +2 (the same)
       pathArmor: 1, // armor counts the Iron Path's +1, not the +2 it used to be (the same)
       vesselArmor: 1, // armor leaves out Pure Vessel's, which play mode adds while they're unmarked (the same)
@@ -953,7 +961,13 @@
   function actionDots() { return D.actions.reduce(function (n, a) { return n + (+S.actions[a.name] || 0); }, 0); }
   function actionCap() { return { total: 6 + (S.tier - 1) }; }
   function attr(n) { return +(S.attributes[n] || 2); }
-  function shift(n) { return attr(n) - 2; }
+  // the perks an Attribute gives (characters.md#attributes): one at 3 dots, one at 5 from Tier III
+  function perkOn(p, a) { return attr(a.name) >= p.dots && S.tier >= p.tier; }
+  function perksOwned() {
+    var out = [];
+    D.attributes.forEach(function (a) { a.perks.forEach(function (p) { if (perkOn(p, a)) out.push({ name: p.name, text: p.text, attr: a.name, dots: p.dots }); }); });
+    return out;
+  }
   function attrMax() { return ATTR_TOP; }
   function groupDots(g) {
     return D.attributes.filter(function (a) { return a.group === g; }).reduce(function (n, a) { return n + attr(a.name); }, 0);
@@ -963,7 +977,7 @@
     // Dots above the 6 each group gets at creation are bought with XP.
     return attrGroups().reduce(function (n, g) { return n + Math.max(0, groupDots(g) - ATTR_GROUP_DOTS); }, 0);
   }
-  function meritMax() { return Math.max(0, MERIT_BASE + shift("Presence")); }
+  function meritMax() { return MERIT_BASE; }
   function specialtyMax() { return S.tier + 1; }
   function meritFree() { return meritMax() + S.meritStory; }
   function actionBought(acts) {
@@ -1074,8 +1088,8 @@
     return up && up.type === "Passive" && up.tag ? up.tag : null;
   }
   // Everyone knows Feint and Shove; the other shared gambits come from weapon tags.
-  function gearGambits(us) {
-    var g = [], c = function (n) { return Math.max(1, n - us); };
+  function gearGambits() {
+    var g = [], c = function (n) { return n; };
     if (hasTag("Hooked")) g.push("Disarm " + c(3) + " (lose the weapon)");
     if (hasTag("Hooked") || hasTag("Flexible")) g.push("Hook " + c(hasTag("Hooked") ? 2 : 3) + " (Immobile)");
     g.push("Shove " + c(hasTag("Smashing") ? 2 : 3) + " (push 1 band)");
@@ -1180,10 +1194,8 @@
     var p = path(S), sz = weaponSize(), aw = armourWeight(), kr = keyRank(), tb = techBonuses();
     var kind = S.origin === "Servant" && S.people === "Kind Person";
     var notes = {};
-    var gs = shift("Grace"), ms = shift("Might"), ws = shift("Wits"), rs = shift("Resolve"), us = shift("Guile");
-    function sg(n) { return (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n); }
-    var def = p.defense + (hasTag("Shield") ? 1 : 0) + gs;
-    notes.def = p.name + " " + p.defense + (hasTag("Shield") ? ", shield +1" : "") + (gs ? ", Grace " + sg(gs) : "");
+    var def = p.defense + (hasTag("Shield") ? 1 : 0);
+    notes.def = p.name + " " + p.defense + (hasTag("Shield") ? ", shield +1" : "");
     def += tb.tot.def;
     var armor = p.armor + aw.armor + (S.relicArmour ? 1 : 0) + (kind ? 1 : 0) + tb.tot.armor;
     notes.armor = [p.armor ? p.name + " " + p.armor : "", aw.armor ? aw.name.toLowerCase() + " armour " + aw.armor : "", S.relicArmour ? "relic 1" : "", kind ? "Kind Person +1" : ""].filter(Boolean).join(", ");
@@ -1194,8 +1206,8 @@
     var edge = tb.tot.edge + S.tier + pathEdge + sz.edge + (hasTag("Two-handed") ? 1 : 0) + (hasTag("Gun") ? 1 : 0) - (hasTag("Shield") ? 1 : 0) + (S.weapon.relic ? 1 : 0);
     notes.edge = "Tier " + S.tier + (pathEdge ? " + " + p.name + " " + pathEdge : "") + " + " + sz.name.toLowerCase() + " " + sz.edge +
       (hasTag("Two-handed") ? " + two-handed 1" : "") + (hasTag("Gun") ? " + gun 1" : "") + (hasTag("Shield") ? " − shield 1" : "") + (S.weapon.relic ? " + relic 1" : "");
-    var hp = p.hp + 4 * S.tier + (kind ? 2 * S.tier : 0) + 2 * kr + tb.tot.hpPerTier * S.tier + ms;
-    notes.hp = p.name + " " + p.hp + " + 4 × Tier" + (kind ? " + Kind Person 2 × Tier" : "") + (kr ? " + Key 2 × rank" : "") + (ms ? ", Might " + sg(ms) : "");
+    var hp = p.hp + 4 * S.tier + (kind ? 2 * S.tier : 0) + 2 * kr + tb.tot.hpPerTier * S.tier;
+    notes.hp = p.name + " " + p.hp + " + 4 × Tier" + (kind ? " + Kind Person 2 × Tier" : "") + (kr ? " + Key 2 × rank" : "");
     ["def", "armor", "guard", "edge"].forEach(function (k) { if (tb.src[k].length) notes[k] += (notes[k] ? ", " : "") + tb.src[k].join(", "); });
     if (tb.src.hpPerTier.length) notes.hp += ", " + tb.src.hpPerTier.map(function (x) { return x + " (per Tier)"; }).join(", ");
     if (has(PURITIES, "cap")) { hp = Math.max(1, hp - S.tier); notes.hp += ", a piece of your body −" + S.tier; }
@@ -1203,16 +1215,16 @@
     if (S.path === "Art") will = isVatra() ? "2 × d6" : "d6";
     else if (artOpen()) will = isVatra() ? "2 × d4" : "d4";
     var ro = Math.max(0, +S.relicsOther || 0); // attunement: each relic beyond the first costs 1 starting Flame
-    var flame = S.tier - 1 + ws - ro, vigor = Math.max(0, Math.floor(hp / 4) + 2 * rs);
-    notes.vigor = "¼ HP " + Math.floor(hp / 4) + (rs ? ", Resolve " + sg(2 * rs) : "");
-    notes.flame = "Tier " + S.tier + " − 1" + (ws ? ", Wits " + sg(ws) : "") + (ro ? ", " + ro + " more relic" + (ro > 1 ? "s" : "") + " attuned −" + ro : "") + (flame < 0 ? ": start at 0 and gain no Flame on your first turn" : "");
-    var halo = Math.max(kr >= 3 ? 3 : kr ? 1 : 0, attr("Presence") >= 3 ? 1 : 0);
+    var flame = S.tier - 1 - ro, vigor = Math.floor(hp / 4);
+    notes.vigor = "¼ HP " + Math.floor(hp / 4);
+    notes.flame = "Tier " + S.tier + " − 1" + (ro ? ", " + ro + " more relic" + (ro > 1 ? "s" : "") + " attuned −" + ro : "") + (flame < 0 ? ": start at 0 and gain no Flame on your first turn" : "");
+    var lit = attr("Presence") >= 3, halo = lit || kr >= 3 ? 3 : kr ? 1 : 0;
     return {
       def: def, armor: armor, guard: guard, edge: edge, hp: hp,
       bloodied: Math.floor(hp / 2), vigor: vigor, will: will,
       flameStart: Math.max(0, flame), flameSkip: flame < 0, flameTurn: S.tier >= 5 ? 3 : S.tier >= 3 ? 2 : 1,
-      haloStart: halo, haloFrom: halo && !(kr) ? "Presence" : "Key", keyRank: kr, hit: sz.hit, notes: notes, tech: tb,
-      debt: Math.max(1, 3 + S.tier + rs), feint: Math.max(1, 2 - us - (hasTag("Balanced") ? 1 : 0)), gambits: gearGambits(us)
+      haloStart: halo, haloFrom: lit ? "Presence" : "Key", keyRank: kr, hit: sz.hit, notes: notes, tech: tb,
+      debt: 3 + S.tier, feint: hasTag("Balanced") ? 1 : 2, gambits: gearGambits()
     };
   }
 
@@ -1385,11 +1397,11 @@
     { title: "Iron Monk brawler", pitch: "A drunken street fighter whose bottle, fists and furniture all hit like hammers.",
       origin: "Human", path: "Breath", discipline: "Iron Monk", abilities: ["Bottle to the Head", "Iron Body"],
       nodes: { "Pankrash Circle Fighting": ["root", "Planted Feet", "Round and Back", "Pankration Hold"] }, attributes: { Might: 3, Grace: 2, Wits: 1, Presence: 3, Guile: 1, Resolve: 2 }, specialties: [["Endure", "holding my drink"], ["Sway", "tavern talk"]], weapon: { name: "Fists and a wine jug", size: "Light", tags: [] }, armour: "None",
-      actions: { Force: 3, Endure: 2, Sway: 1 }, merits: { Allies: 2, Contacts: 2 }, creed: "Dead Man", convictions: ["The poor of my ward", "Wine before war", "Never strike first"] },
+      actions: { Force: 3, Endure: 2, Sway: 1 }, merits: { Allies: 2, Contacts: 1 }, creed: "Dead Man", convictions: ["The poor of my ward", "Wine before war", "Never strike first"] },
     { title: "Devil gang boss", pitch: "A masked devil with a crew of lackeys who pile onto whoever looks at the boss wrong.",
       origin: "Devil", path: "Iron", discipline: "The Boss", abilities: ["Get Him!", "Make an Example"],
       nodes: { "Pankrash Circle Fighting": ["root", "Pankration Hold", "Round and Back", "No Form at All"] }, attributes: { Might: 3, Grace: 1, Wits: 2, Presence: 3, Guile: 2, Resolve: 1 }, specialties: [["Command", "my crew"], ["Sway", "shaking people down"]], weapon: { name: "Cleaver", size: "Medium", tags: ["Smashing"] }, armour: "Light",
-      actions: { Command: 3, Sway: 2, Force: 1 }, merits: { Followers: 2, Resources: 2 }, creed: "Knight Belligerent", convictions: ["My crew eats first", "Respect is owed", "Never pay full price"] },
+      actions: { Command: 3, Sway: 2, Force: 1 }, merits: { Followers: 2, Resources: 1 }, creed: "Knight Belligerent", convictions: ["My crew eats first", "Respect is owed", "Never pay full price"] },
     { title: "Angel of the Thorn", pitch: "A holy wall of the Old Law who stands between the innocent and the devils.",
       origin: "Angel", order: "Thorn", path: "Iron", discipline: "Wall of Throne", abilities: ["Plant the Staff", "Judgment", "Shield Wall"],
       nodes: { "Krayu Mat and Aguray Mat": ["root", "Petal Shield", "Old Shell", "Law in the Bones"] }, attributes: { Might: 3, Grace: 1, Wits: 2, Presence: 2, Guile: 1, Resolve: 3 }, specialties: [["Study", "the Old Law"], ["Sense", "devils in disguise"]], weapon: { name: "Knight's spear", size: "Medium", tags: ["Reach", "Piercing"] }, armour: "Heavy",
@@ -1397,11 +1409,11 @@
     { title: "White Hand sorcerer", pitch: "A slippery mage of division who blinks across the field and steals moments.",
       origin: "Human", path: "Art", discipline: "White Hand", abilities: ["Blink Strike", "Fold Away", "Haste"],
       nodes: {}, words: ["Space", "Cut", "Bind", "Turn", "Self"], attributes: { Might: 1, Grace: 2, Wits: 3, Presence: 1, Guile: 3, Resolve: 2 }, specialties: [["Study", "forbidden texts"], ["Sneak", "slipping through crowds"]], weapon: { name: "Knife", size: "Light", tags: ["Concealable"] }, armour: "None",
-      actions: { Study: 3, Sense: 2, Sneak: 1 }, merits: { Contacts: 1, Resources: 1 }, creed: "Atru Mystic", convictions: ["Every secret has a price", "My master's library", "Time is mine"] },
+      actions: { Study: 3, Sense: 2, Sneak: 1 }, merits: { Contacts: 2, Resources: 1 }, creed: "Atru Mystic", convictions: ["Every secret has a price", "My master's library", "Time is mine"] },
     { title: "Goblin shadow hunter", pitch: "A goblin trapper who smells fear, and whose beast runs down what gets away.",
       origin: "Servant", people: "Goblin", path: "Edge", discipline: "The Hunter", abilities: ["Trap", "Bring It Down"],
       nodes: { "The Shadow Arts": ["root", "Panther Silence", "Lizard Skin", "Coated Edge"] }, clan: "Panther", attributes: { Might: 1, Grace: 3, Wits: 2, Presence: 1, Guile: 3, Resolve: 2 }, specialties: [["Sense", "smelling fear"], ["Sneak", "rooftops"]], weapon: { name: "Throwing knives", size: "Light", tags: ["Thrown", "Concealable"] }, armour: "Light",
-      actions: { Sneak: 3, Sense: 2, Sway: 1 }, merits: { Contacts: 2 }, creed: "Royalty", convictions: ["My guild", "The contract is sacred", "No witnesses"] }
+      actions: { Sneak: 3, Sense: 2, Sway: 1 }, merits: { Contacts: 2, Allies: 1 }, creed: "Royalty", convictions: ["My guild", "The contract is sacred", "No witnesses"] }
   ];
 
   function applyTemplate(t) {
@@ -1514,7 +1526,7 @@
     if (kind === "node") return (base.nodes[a] || []).indexOf(b) >= 0 ? msg : "";
     if (kind === "action") return base.actions && b < (base.actions[a] || 0) ? msg : "";
     if (kind === "merit") return base.merits && b < (base.merits[a] || 0) ? msg : "";
-    if (kind === "attr") return base.attributes && b < (base.attributes[a] || 0) ? msg : "";
+    if (kind === "attr") return !S.respread && base.attributes && b < (base.attributes[a] || 0) ? msg : "";
     if (kind === "word") return (base.words || []).indexOf(a) >= 0 ? msg : "";
     if (kind === "deep") return (base.deep || []).indexOf(a) >= 0 ? msg : "";
     if (kind === "working") return (base.workings || []).indexOf(a) >= 0 ? msg : "";
@@ -1612,7 +1624,7 @@
   var STEPS = [
     { id: "origin", label: "Origin", hint: "Who you are: Tier, people and Nature." },
     { id: "discipline", label: "Discipline", hint: "Your fighting role and its abilities." },
-    { id: "attributes", label: "Attributes", hint: "Body and Spirit, actions and specialties: who you are outside a fight." },
+    { id: "attributes", label: "Attributes", hint: "Body and Spirit, actions and specialties: who you are, with a perk or two for fights." },
     { id: "trees", label: "Trees", hint: "Martial styles, bought node by node with XP." },
     { id: "art", label: "Art", hint: "Words of the Art: verbs and subjects that combine into spells, and workings cast outside combat." },
     { id: "life", label: "Life", hint: "Convictions, Creed, Merits and lineage." },
@@ -1967,22 +1979,31 @@
     return xpBlock(ATTR_COST * extra, "Another Attribute dot");
   }
 
+  function dotSum(l) { return D.attributes.reduce(function (n, a) { return n + (+l[a.name] || 2); }, 0); }
   function panelAttributes() {
     var h = "", st = stats();
-    var intro = '<p class="kc-hint">Every Attribute starts at 1. Place 3 more dots in each group. A 2 is the baseline: each point above or below shifts the number shown. ' +
-      "Dots past the 3 a group gets cost " + ATTR_COST + " XP each, one per Tier. Nothing here adds a choice to your turn.</p>";
+    if (S.respread) {
+      var short0 = S.adv && S.adv.base.attributes ? dotSum(S.adv.base.attributes) - dotSum(S.attributes) : 0;
+      h += '<div class="kc-needs kc-respread"><b>Attributes have changed</b><p>They used to move small numbers. Now 3 dots in one give a perk in a fight, and 5 dots a second perk. You can move this character’s dots around once, for free.' +
+        (short0 > 0 ? " You still have " + short0 + " dot" + (short0 > 1 ? "s" : "") + " to place." : "") + "</p>" + chip(false, "respread", "", "Done: keep these dots", "", short0 > 0 ? "Place all your dots first." : "") + "</div>";
+    }
+    var intro = '<p class="kc-hint">Every Attribute starts at 1. Place 3 more dots in each group. Outside a fight you roll a die for each dot. In a fight, 3 dots give a perk and 5 dots a second one from Tier III. ' +
+      "Dots past the 3 a group gets cost " + ATTR_COST + " XP each, one per Tier. Perks work by themselves: there’s nothing to choose on your turn.</p>";
     attrGroups().forEach(function (g, gi) {
       var k = D.attributes.filter(function (a) { return a.group === g; }), placed = groupDots(g) - k.length;
       var body = (gi ? "" : intro) + '<div class="kc-attrs">';
       k.forEach(function (a) {
-        var v = attr(a.name), sh = v - 2;
-        body += '<div class="kc-attr"><div class="kc-attr-h"><b>' + esc(a.name) + '</b><span class="kc-shift' + (sh > 0 ? " up" : sh < 0 ? " down" : "") + '">' + (sh > 0 ? "+" : sh < 0 ? "−" : "±") + Math.abs(sh) + "</span></div>" +
+        var v = attr(a.name);
+        body += '<div class="kc-attr"><div class="kc-attr-h"><b>' + esc(a.name) + '</b></div>' +
           '<span class="kc-dots">';
         for (var i = 1; i <= ATTR_TOP; i++) {
           var why = i > v ? attrWhy(a.name, i) : lockedWhy("attr", a.name, Math.max(1, i === v ? v - 1 : i));
           body += '<button type="button" aria-label="' + esc(a.name) + " " + i + '" class="kc-dot' + (i <= v ? " on" : "") + dim(why, i <= v) + '"' + attrs("attr", i, ' data-a="' + esc(a.name) + '"') + blocked(why) + "></button>";
         }
-        body += '</span><span class="kc-dh">' + esc(a.text) + '</span><span class="kc-attr-e">' + esc(a.effect) + "</span></div>";
+        body += '</span><span class="kc-dh">' + esc(a.text) + '</span>' + a.perks.map(function (p) {
+          var on = perkOn(p, a);
+          return '<span class="kc-attr-e' + (on ? " on" : "") + '"><i>' + p.dots + " dots" + (p.tier > 1 ? " · Tier " + ROMAN[p.tier] : "") + "</i><b>" + esc(p.name) + "</b> " + esc(p.text) + "</span>";
+        }).join("") + "</div>";
       });
       body += "</div>";
       h += section(g, counter(Math.min(placed, ATTR_GROUP_DOTS - k.length), ATTR_GROUP_DOTS - k.length, "dots") + (placed > ATTR_GROUP_DOTS - k.length ? ' <span class="kc-pill">+' + (placed - ATTR_GROUP_DOTS + k.length) + " bought</span>" : ""), body);
@@ -1992,8 +2013,8 @@
       '<div class="kc-tile"><b>' + st.flameStart + (st.flameSkip ? "*" : "") + "</b><span>Flame at start</span></div>" + '<div class="kc-tile"><b>' + st.vigor + "</b><span>Vigor max</span></div>" +
       '<div class="kc-tile"><b>' + st.haloStart + "</b><span>Halo at start</span></div>" + '<div class="kc-tile"><b>' + meritMax() + "</b><span>Merit points</span></div>" +
       '<div class="kc-tile"><b>' + st.feint + "</b><span>Feint</span></div>" + '<div class="kc-tile"><b>' + st.debt + "</b><span>Debt limit</span></div></div>" +
-      (st.flameSkip ? '<p class="kc-hint">* Low Wits: you start at 0 Flame and gain none at the start of your first turn.</p>' : "");
-    h += section("What your Attributes set", "", res);
+      (st.flameSkip ? '<p class="kc-hint">* Too many relics: you start at 0 Flame and gain none at the start of your first turn.</p>' : "");
+    h += section("Your numbers", "", res);
     var cap = actionCap().total;
     var acts = '<p class="kc-hint">Your Abilities. Outside combat, roll a d6 per action dot plus a d6 per dot of the Attribute that fits (usual pairing shown). At creation: 1 dot from your people, 2 from your Path, 3 anywhere. Each Tier above I adds a dot free. Free dots fill an action up to 3; more dots, and the 4th and 5th, cost ' + ACTION_COST + ' XP each.</p><div class="kc-dotgrid">';
     D.actions.forEach(function (a) {
@@ -2028,7 +2049,7 @@
         '<span class="kc-card-b">' + esc(c.belief) + '</span><span class="kc-kv"><b>XP</b> ' + esc(c.xp) + '</span><span class="kc-kv"><b>Fight</b> ' + esc(c.fight) + "</span></button>";
     });
     h += section("Creed", S.creed ? esc(S.creed) : "choose one", cr + "</div>");
-    var m = '<p class="kc-hint">Creation gives ' + meritMax() + " Merit points (3 + Presence shift). More cost " + MERIT_COST + " XP a dot, with a story reason the GM accepts. Points the GM grants from the story are free: add them here.</p>" +
+    var m = '<p class="kc-hint">Creation gives ' + meritMax() + " Merit points. More cost " + MERIT_COST + " XP a dot, with a story reason the GM accepts. Points the GM grants from the story are free: add them here.</p>" +
       (ARENA ? "" : '<label class="kc-story"><span>Free points from the story</span><input type="number" min="0" max="30" data-k="meritStory" value="' + S.meritStory + '"></label>') +
       '<div class="kc-dotgrid kc-dotgrid3">';
     D.merits.forEach(function (x) {
@@ -2288,6 +2309,7 @@
     ownedRelicPowers().forEach(function (p) {
       if (p.type === "Passive" || p.type === "Interrupt") put(p.name, p.type + " · " + relicLabel(), relicText(p), p.type, slotOf(p));
     });
+    perksOwned().forEach(function (p) { put(p.name, "Attribute · " + p.attr + " " + p.dots, p.text, "Passive"); });
     put(d.core.name, "Core trait · " + S.discipline, d.core.text + (S.tier >= 2 && d.core.upgrade ? " " + d.core.upgrade : ""), "Passive", d.core.slot);
     takenAbilities().forEach(function (a) {
       if (a.type !== "Passive" && a.type !== "Interrupt") return;
@@ -2521,8 +2543,8 @@
     h += "<h3>Combat</h3>";
     h += '<div class="row">' + F(4, weaponTxt, "Weapon (size · tags)") + F(3, armourTxt, "Armour · relic") + "</div>";
     function stat(v, l, sub) { return '<div class="stat"><span class="val">' + esc(v) + '</span><span class="lbl">' + esc(l) + '</span><span class="sub">' + esc(sub) + "</span></div>"; }
-    h += '<div class="stats">' + stat(st.def, "Defense", (st.hit ? "+" + st.hit + " to hit · " : "") + "Path + Grace") + stat(st.guard, "Guard", "2 + Tier" + (S.path === "Breath" ? " + 1" : "")) + stat("+" + st.edge, "Damage", "Tier + weapon" + (S.path === "Edge" ? " + Tier" : "")) +
-      stat(st.armor, "Armor", "Path + armour + techniques") + stat(st.hp, "Max HP", "Path + 4 × Tier + Might") + stat(st.bloodied, "Bloodied", "half HP") + stat(st.vigor, "Vigor max", "¼ HP + 2 × Resolve") + stat(st.will, "Will die", S.path === "Art" ? "rises 1 a turn" : st.will === "—" ? "no Art" : "Art opened") + "</div>";
+    h += '<div class="stats">' + stat(st.def, "Defense", (st.hit ? "+" + st.hit + " to hit · " : "") + "Path" + (hasTag("Shield") ? " + shield" : "")) + stat(st.guard, "Guard", "2 + Tier" + (S.path === "Breath" ? " + 1" : "")) + stat("+" + st.edge, "Damage", "Tier + weapon" + (S.path === "Edge" ? " + Tier" : "")) +
+      stat(st.armor, "Armor", "Path + armour + techniques") + stat(st.hp, "Max HP", "Path + 4 × Tier") + stat(st.bloodied, "Bloodied", "half HP") + stat(st.vigor, "Vigor max", "¼ HP") + stat(st.will, "Will die", S.path === "Art" ? "rises 1 a turn" : st.will === "—" ? "no Art" : "Art opened") + "</div>";
     h += '<div class="two"><div class="panel"><h4>Health</h4><div class="row">' + F(1, st.hp, "Current HP") + F(1, "", "Vigor") + "</div>";
     h += '<div class="lr"><span class="k">Wounds</span>' + boxes(4) + '<span class="hint">each locks ¼ HP (' + Math.floor(st.hp / 4) + ") · 4 = out of the story</span></div>";
     h += '<div class="lr"><span class="k">Scar</span>' + boxes(1) + '<span class="hint">once a session: stay at 1 HP, take a lasting cost</span></div>';
@@ -2537,7 +2559,7 @@
       "<li>Wager <b>all</b> your Flame: Declared, hit +" + S.tier + " damage, miss lose all Flame. Act on a Conviction: +1 Flame (once a round).</li>" +
       "<li><b>Hold back</b> (Action): Guard Up +2 Defense · Ready · Gather +1 Flame · Hide (in concealment) · Aim (and your move) +1 boon at Short+.</li>" +
       "<li><b>Clash</b> (interrupt) a Strike at you: wager Flame against theirs, no roll. The higher wager wins. Tie: cancelled. Win: counter for margin (rolled as Flame) + damage bonus − Armor.</li></ul></div></div>";
-    h += '<h4>Flame <span class="hint">starts at ' + st.flameStart + (st.flameSkip ? " (low Wits: no Flame on your first turn)" : "") + " · cap 10 · lost after the fight</span></h4><div class=\"track\">";
+    h += '<h4>Flame <span class="hint">starts at ' + st.flameStart + (st.flameSkip ? " (too many relics: no Flame on your first turn)" : "") + " · cap 10 · lost after the fight</span></h4><div class=\"track\">";
     for (var i = 0; i <= 10; i++) h += '<div class="tc' + (i === st.flameStart ? " start" : "") + '"><span class="num">' + i + '</span><span class="box"></span></div>';
     h += '</div><h4>Halo <span class="hint">' + (st.haloStart ? "starts at " + st.haloStart + " (" + st.haloFrom + ") · " : "") + "3+: " + esc(d.halo.name) + " · 6+: capstone and Tier IV once-a-fight powers; " + esc(d.signature.name) + ", then drop to 0 (from 10: to 5)</span></h4><div class=\"track\">";
     var tl = { 0: "Unlit", 1: "Spark", 3: "Halo", 6: "Body-flame", 10: "Golden" };
@@ -2594,11 +2616,11 @@
     var shown = Object.keys(S.nodes).sort(function (a, b) { return isSide(a) - isSide(b) || S.nodes[b].length - S.nodes[a].length; }).slice(0, 2);
     if (S.form && shown.indexOf(formTree(S.form)) < 0 && shown.length) shown[shown.length - 1] = formTree(S.form);
     h += '<div class="two">' + sheetTree(shown[0], "Main tree (style)") + (artOpen() ? sheetArt() : sheetTree(shown[1], "Second tree")) + "</div>";
-    h += '<h3>Attributes <span class="hint">shift = rating − 2 · effects per point of shift</span></h3><div class="attrs">';
+    h += '<h3>Attributes <span class="hint">roll a die for each dot outside a fight · a perk at 3 dots, another at 5 from Tier III</span></h3><div class="attrs">';
     D.attributes.forEach(function (at) {
       h += '<div class="attr"><span class="an">' + esc(at.name) + "</span>";
       for (var j = 1; j <= ATTR_TOP; j++) h += '<span class="dot' + (j <= attr(at.name) ? " x" : "") + '"></span>';
-      h += '<span class="ae">' + esc(SHEET_EFFECT[at.name] || at.group) + "</span></div>";
+      h += '<span class="ae">' + at.perks.filter(function (p) { return perkOn(p, at); }).map(function (p) { return "<b>" + esc(p.name) + "</b>"; }).join(" · ") + "</span></div>";
     });
     h += "</div>";
     h += '<div class="two"><div class="panel"><h4>Actions <span class="hint">roll action + Attribute dice · 6 success · 5 with a cost · 1–4 it goes wrong</span></h4><div class="acts">';
@@ -2819,7 +2841,7 @@
       case "arenaspend": arenaSpend(); break;
       case "arenadone": ARENA.close(); return;
       case "advstart": S.xpEarned = xp().budget; S.adv = { base: snapshot(), log: [] }; S.tab = S.tab === "sheet" ? "trees" : S.tab; break;
-      case "advdone": S.adv = null; break;
+      case "advdone": S.adv = null; S.respread = false; break;
       case "advadd": {
         var amt = Math.max(0, Math.min(99, parseInt(root.querySelector("[data-k=advAmount]").value, 10) || 0));
         if (!amt) return;
@@ -2884,6 +2906,7 @@
         S.attributes[nm] = Math.max(1, cv === at ? at - 1 : at);
         break;
       }
+      case "respread": S.respread = false; if (S.adv && S.adv.base) S.adv.base.attributes = Object.assign({}, S.attributes); break;
       case "merit": {
         var mn = el.getAttribute("data-a"), mv = +v, mc = +(S.merits[mn] || 0);
         S.merits[mn] = mc === mv ? mv - 1 : mv;
@@ -3168,7 +3191,7 @@
     get S() { return S; },
     use: function (build) { S = build; gift = null; viewTree = selNode = null; },
     blank: function () { var b = blank(); b.born = Date.now(); return b; }, fromSaved: fromSaved,
-    render: render, normalize: normalize, exportBuild: exportBuild, checks: checks,
+    render: render, normalize: normalize, exportBuild: exportBuild, checks: checks, snapshot: playSnapshot, template: applyTemplate,
     view: function (t) { viewTree = t; },
     pick: pick, shuffle: shuffle, randomName: function () { return pick(NAME_A) + pick(NAME_B); }, convictions: CONVICTIONS,
     disc: function () { return disc(S); }, origin: function () { return origin(S); }, pathBlock: pathBlock, discsFor: discsFor,
