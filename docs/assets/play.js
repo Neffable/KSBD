@@ -14679,7 +14679,13 @@
   // the target's statuses under its name: on a crowded band the map has no room for them
   function targetStatus(t) { var h = statusChips(t); return h ? '<p class="kp-tgtst">' + h + "</p>" : ""; }
   function statusChips(u) {
-    var out = Object.keys(u.st).filter(function (s) { return s !== "Knotted"; }).map(function (s) { return stChip(u, s, STATUS[s] || s); });
+    return Object.keys(u.st).filter(function (s) { return s !== "Knotted"; }).map(function (s) { return stChip(u, s, STATUS[s] || s); }).concat(tallyChips(u)).join("");
+  }
+  // everything else that's going on with someone: what they've built up and what's waiting to
+  // happen. On a token (statusChips) and in the side panel (nowRow), so a new one shows in both.
+  // own: for their panel, which has rows of its own for Hold, the Hide and lowered Guard
+  function tallyChips(u, own) {
+    var out = [];
     if (gtag(u, "drinks") && u.thirst) out.push('<span class="kp-st kp-st-blood" title="Drinking Edge: +' + hungerDmg(u) + " damage" + (u.feast ? ". Until the fight ends the weapon drinks from a foe at Close at the end of each turn" : u.thirst >= 3 ? ". At the end of each turn the weapon drinks from its bearer or an ally at Close, until it drops a foe" : ". At 3 the weapon starts to drink") + '">Hunger ' + u.thirst + "</span>");
     out = out.concat(BAG.chips(u));
     if (u.vertigo) out.push('<span class="kp-st kp-st-spin" title="Vertigo: a Vertigo Bullet fighter\'s gun Strikes deal +1 damage to it at 2, and +2 at 3. It falls to 0 after a round without one of them on it">Vertigo ' + u.vertigo + "</span>");
@@ -14692,7 +14698,7 @@
     }
     if (gtag(u, "drift") || u.solid) out.push(u.solid ? '<span class="kp-st kp-st-snow" title="Solid after a crash, until the start of your next turn: no Defense from being light, −1 more, and no Drift">Solid</span>'
       : '<span class="kp-st kp-st-snow" title="Light: Strikes deal half damage unless you take your weight back. Then the Strike deals +2 for each Drift if you have 3 or more, and all of it is spent">Drift ' + (u.drift || 0) + "/" + driftCap(u) + "</span>");
-    if (bowForm(u)) {
+    if (bowForm(u) && !own) {
       out.push('<span class="kp-st kp-st-road" title="' + esc(HOLD_TEXT[u.drawN || 0]) + '">Hold ' + (u.drawN || 0) + "/" + holdMax(u) + "</span>");
     }
     if (u.side === "foe") { var jb = sideOf("pc").filter(function (p) { return bowForm(p) && isJudged(p, u); }); if (jb.length) out.push('<span class="kp-st kp-st-guilty" title="' + esc("Judged by " + jb.map(function (p) { return p.name; }).join(", ") + ": the arrow is meant for it") + '">Judged</span>'); }
@@ -14724,7 +14730,7 @@
     if (u.drunk) out.push('<span class="kp-st kp-st-road" title="Cups drunk this fight' + (aimLost(u) ? ": −" + aimLost(u) + " to all attack rolls" : "") + '">Cups ' + u.drunk + "</span>");
     if (u.ashes) out.push('<span class="kp-st kp-st-form" title="Maximum HP burned away with Aguray Mat. Each long rest brings back their Tier">Burned ' + u.ashes + "</span>");
     if (u.beast) {
-      out.push('<span class="kp-st kp-st-beast" title="The Hide takes damage before HP. Healing and vigor mend their HP first, then the Hide">Hide ' + u.hide + "/" + u.hideMax + "</span>");
+      if (!own) out.push('<span class="kp-st kp-st-beast" title="The Hide takes damage before HP. Healing and vigor mend their HP first, then the Hide">Hide ' + u.hide + "/" + u.hideMax + "</span>");
       if (savage(u)) out.push('<span class="kp-st kp-st-beast" title="An attack that misses catches an ally at Close, or themself, for ' + u.T + ' damage' + (u.moon === "beast" ? "" : ". Mend the Hide to stop it") + '">Savage</span>');
     }
     if (u.bitten) out.push('<span class="kp-st kp-st-beast" title="Bitten until the end of the fight (The Bite)">Bitten</span>');
@@ -14748,9 +14754,12 @@
     if (u.counterW) out.push('<span class="kp-st kp-st-road" title="Perfect Counter: until their next turn, every attack against them misses and is answered by a Strike with ' + u.counterW + ' Flame, ignoring Guard">Perfect Counter ' + u.counterW + "</span>");
     if (hid(u) && hurt(u)) out.push('<span class="kp-st kp-st-blood" title="At half its HP or less">Bloodied</span>');
     var lf = u.line && byId(u.line.id);
-    if (lf && alive(lf)) out.push('<span class="kp-st kp-st-road" title="The Line: your next Bladed Strike against ' + esc(lf.name) + ' deals +' + u.line.n + ' damage. Pressing someone else starts it over">The Line ' + u.line.n + "</span>");
-    if (u.pressHits) out.push('<span class="kp-st kp-st-press" title="Guard lowered by Presses">Guard −' + u.pressHits + "</span>");
-    return out.join("");
+    if (lf && alive(lf)) out.push('<span class="kp-st kp-st-road" title="The Line: your next Bladed Strike against ' + esc(lf.name) + ' deals +' + u.line.n + ' damage. Pressing someone else starts it over">The Line ' + u.line.n + (own ? "<i>: " + esc(lf.name) + "</i>" : "") + "</span>");
+    else if (own && u.has && u.has["Clean Line"]) out.push('<span class="kp-st kp-st-none" title="The Line: Press a foe to gain a stack against it. Your next Bladed Strike against that foe deals +1 damage for each">The Line 0</span>');
+    if (own && nextDmg(u)) out.push('<span class="kp-st kp-st-road" title="Your next Strike deals this much more damage, then it\'s gone">Next Strike +' + nextDmg(u) + " damage</span>");
+    if (own && u.nextBoon) out.push('<span class="kp-st kp-st-road" title="' + esc("Your next attack gets a boon (roll a d6 and add it to the d20)" + (u.nextBoonWhy ? ": " + u.nextBoonWhy : "")) + '">Next attack +' + u.nextBoon + " boon" + (u.nextBoon > 1 ? "s" : "") + "</span>");
+    if (u.pressHits && !own) out.push('<span class="kp-st kp-st-press" title="Guard lowered by Presses">Guard −' + u.pressHits + "</span>");
+    return out;
   }
   var STATUS = {
     Bleeding: "1 damage each time it spends an action or uses an interrupt, until it spends an action to end it; Armor doesn't help",
@@ -14823,6 +14832,47 @@
       return '<span class="kp-slot kp-bad kp-stt' + (l ? " kp-stl" : "") + '" tabindex="0" data-stof="' + u.id + '" data-st="' + esc(k) + '"' + (l ? ' data-from="' + u.id + '" data-link="' + l.u.id + '"' : "") + ">" +
         esc(k) + (l ? ": " + esc(l.how === "from" ? "from " : "") + esc(l.u.name) : "") + "</span>";
     }).join("") + "</div>";
+  }
+  // the same chips in the side panel, each with a note to point at or tap in place of its title
+  function nowRow(u) {
+    var on = tallyChips(u, true); if (!on.length) return "";
+    return '<div class="kp-r kp-r-now"><b>In play</b>' + on.map(function (c) { return c.replace(/^<span class="([^"]*)"/, '<span class="$1 kp-note" tabindex="0"').replace(/ title="([^"]*)"/, ' data-note="$1"'); }).join("") + "</div>";
+  }
+  // What a hero has that no button shows, for the panel: [heading, [{ name, text, off }]].
+  // Your own characters have it sorted in the plan the creator saved, a quick-start hero in the rules' types.
+  // (words for the few that TEXT leaves out: a name in there counts as written out by hand, see HAND)
+  var UNSAID = { "Snarl": "A foe your beast Presses takes a curse on its next attack.",
+    "Harry": "Interrupt, 1 Flame. When a foe at Close to your beast attacks you or an ally, your beast gets in the way and the attack takes a curse. Your next Strike against that foe gets +1 boon." };
+  function passivesOf(u) {
+    var h = u.side === "pc" && !u.crew && !u.lieut && HEROES[u.key] ? heroNow(u) : null, on = [], ints = [], seen = {};
+    if (!h) return [];
+    function put(to, name, text, off) { if (!seen[name] && name !== h.form) { seen[name] = 1; to.push({ name: name, text: text, off: off || "" }); } }
+    function shut(n) { return u.alone && u.alone.indexOf(n) >= 0 ? "Off: " + u.form + " shuts out other styles." : ""; }
+    [h.custom ? h : null, h.custom ? null : h.lootKit].forEach(function (k) {
+      var pl = k && k.plan; if (!pl) return;
+      ["always", "opening", "bloodied", "once", "watch"].forEach(function (g) {
+        (pl[g] || []).forEach(function (x) { if (!x.ref) put(g === "watch" ? ints : on, x.name, talentNow(x.name, x.text || ""), shut(x.name)); });
+      });
+    });
+    if (!h.custom) h.abil.forEach(function (n) {
+      var s = afx(n), text = TEXT[n] || UNSAID[n] || "";
+      if (s ? isActive(s) : actionById(n)) return;
+      put(s && s.t === "I" || /^(Interrupt|Spell \([^)]*\), interrupt)/.test(text) ? ints : on, n, text, "");
+    });
+    var m = /^([^:.]{2,40}): *([^]+)$/.exec(h.halo3 || ""), at = haloAt(h.halo3);
+    if (m) put(on, m[1], m[2].charAt(0).toUpperCase() + m[2].slice(1), u.halo < at ? "Off until Halo " + at + "." : "");
+    return [["Passives", on], ["Interrupts", ints]].filter(function (g) { return g[1].length; });
+  }
+  function passiveRow(u) {
+    var gs = passivesOf(u); if (!gs.length) return "";
+    var id = "pass-" + u.id;
+    return '<details class="kp-pass" data-keep="' + esc(id) + '"' + ((UI.kept || {})[id] ? " open" : "") + "><summary>" + gs.map(function (g) { return g[0] + " " + g[1].length; }).join(" · ") + "</summary>" +
+      gs.map(function (g) {
+        return '<div class="kp-r"><b>' + g[0] + "</b>" + g[1].map(function (x) { return '<span class="kp-slot kp-ok kp-note' + (x.off ? " kp-poff" : "") + '" tabindex="0" data-note="' + esc(x.text) + '"' + (x.off ? ' data-off="' + esc(x.off) + '"' : "") + ">" + esc(x.name) + "</span>"; }).join("") + "</div>";
+      }).join("") + "</details>";
+  }
+  function noteHtml(el) {
+    return '<div class="kp-tiph"><b>' + esc(el.textContent) + "</b></div><p>" + esc(el.dataset.note.replace(/([^.!?])$/, "$1.")) + "</p>" + (el.dataset.off ? '<p class="kp-stwhen">' + esc(el.dataset.off) + "</p>" : "");
   }
   function stTipHtml(u, s) {
     if (!u || !u.st[s]) return "";
@@ -15487,7 +15537,7 @@
         '<span class="kp-slot' + (tt.struck ? "" : " kp-ok") + '">Strike ' + (tt.struck ? "used" : "ready") + "</span>") +
         '<span class="kp-slot' + (u.intReady ? " kp-ok" : "") + '">Interrupt ' + (u.intReady ? "ready" : "used") + "</span></div>" +
       (once.length ? '<div class="kp-r"><b>Specials</b>' + once.map(function (o) { return '<span class="kp-slot' + (o[1] === "ready" ? " kp-ok" : "") + '">' + esc(o[0]) + ": " + o[1] + "</span>"; }).join("") + "</div>" : "") +
-      statusRow(u) +
+      statusRow(u) + nowRow(u) + passiveRow(u) +
       "</div>";
   }
 
@@ -15555,7 +15605,7 @@
         '<span class="kp-slot' + (tt.acts ? " kp-ok" : "") + '">' + pips(tt.acts, Math.max(2, tt.acts), "kp-pipa") + " actions</span>" +
         '<span class="kp-slot' + (tt.moved ? "" : " kp-ok") + '">' + (tt.moved ? "move used" : "free move") + "</span>" +
         '<span class="kp-slot' + (att ? "" : " kp-ok") + '">Attack ' + (att ? "used" : "ready") + "</span></div>" +
-      statusRow(u) +
+      statusRow(u) + nowRow(u) +
       "</div>";
   }
   // "Command crew": shown on the Boss's turn and the crew's own
@@ -17696,8 +17746,8 @@
     if (el && !(ev.relatedTarget && el.contains(ev.relatedTarget))) { clearTimeout(tipTimer); if (tipFor === el) hideTip(); }
   });
   // a status in your panel says what it does: mouse over it, tab to it or tap it
-  function stOf(ev) { var el = ev.target.closest && ev.target.closest(".kp-stt[data-st]"); return el && root.contains(el) ? el : null; }
-  function showSt(el) { var html = G && stTipHtml(byId(el.dataset.stof), el.dataset.st); if (html) putTip(el, html); }
+  function stOf(ev) { var el = ev.target.closest && ev.target.closest(".kp-stt[data-st], .kp-note"); return el && root.contains(el) ? el : null; }
+  function showSt(el) { var html = G && (el.dataset.note !== undefined ? noteHtml(el) : stTipHtml(byId(el.dataset.stof), el.dataset.st)); if (html) putTip(el, html); }
   root.addEventListener("pointerover", function (ev) { var el = stOf(ev); if (el && ev.pointerType === "mouse" && el !== tipFor) { hideTip(); showSt(el); } });
   root.addEventListener("pointerout", function (ev) { var el = stOf(ev); if (el && ev.pointerType === "mouse" && tipFor === el && !(ev.relatedTarget && el.contains(ev.relatedTarget))) hideTip(); });
   root.addEventListener("click", function (ev) { var el = stOf(ev); if (el && ev.pointerType !== "mouse") { if (tipFor === el) hideTip(); else showSt(el); } });
