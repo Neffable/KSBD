@@ -283,6 +283,7 @@ TUNE = dict(
     fed_dmg=2,                 # and how many times the Tier it adds to Strikes (before: 1)
     tenets_cut='tier',         # Tenets: how much less a Guilty foe deals to the Wall: the Wall's 'tier' (before: 'half' of it, rounded up)
     trance='bloodied',         # Battle Trance: the Knight counts as 'bloodied' while Halo is active, but only becomes bloodied (Shrug It Off) at half HP (before: 'damage', +2 on Strikes)
+    trance_halo=4,             # the Halo Battle Trance starts at (before: 3)
     trance_taken=0,            # damage Battle Trance adds to every hit you take (before: 1)
     wound_guard=1,             # Open Wound: Guard while Bleeding
     wound_guard_a=1,           # and this much more with talent A
@@ -544,7 +545,7 @@ class U:
     def bloodied(self):
         """At half HP, or a Belligerent Knight in a Battle Trance, who counts as bloodied for their own abilities.
         What foes have against a bloodied target asks half_hp()."""
-        return self.half_hp() or TUNE['trance'] == 'bloodied' and self.disc == 'Belligerent Knight' and self.halo >= 3
+        return self.half_hp() or TUNE['trance'] == 'bloodied' and self.disc == 'Belligerent Knight' and self.halo >= TUNE['trance_halo']
 
     def S(self, s):
         return self.st.get(s, 0) > 0
@@ -3151,7 +3152,7 @@ class Fight(foe_moves.Moves):
         d = max(1, d - max(0, tarm - armor_ignore))
         if a.S('Weakened'):
             d //= 2  # after Armor, as in the app
-        if t.side == 'pc' and t.halo >= 3 and t.disc == 'Belligerent Knight':
+        if t.side == 'pc' and t.halo >= TUNE['trance_halo'] and t.disc == 'Belligerent Knight':
             d += TUNE['trance_taken']
         if t.side == 'pc' and t.has('Grit Teeth') and self.interrupt_free(t) and d >= 4 and self.can_pay(t, 'Grit Teeth'):
             self.pay(t, 'Grit Teeth')
@@ -3329,7 +3330,7 @@ class Fight(foe_moves.Moves):
         # Knight
         if a.has('Part Flesh'):
             pen += 1
-        if a.disc == 'Belligerent Knight' and a.halo >= 3:
+        if a.disc == 'Belligerent Knight' and a.halo >= TUNE['trance_halo']:
             if TUNE['trance'] == 'damage':
                 d += 3 if a.T >= 3 and TUNE['knight'] == 'flame' else 2
             if TUNE['knight'] == 'flame' and TUNE['iron_review'] and a.T >= 3 and getattr(a, 'wounds', 0):

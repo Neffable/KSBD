@@ -82,23 +82,23 @@ function tests({ X, mk, diff }) {
     const K = 'Belligerent Knight', r = [await f(K, 5) - await f(K), await f(K, 5, 4) - await f(K, 0, 4), await f('Test', 5) - await f('Test'), await hurt(K) === await hurt('Test')];
     return '' + r === '4,8,0,true' || r;
   };
-  T['Fed by Wounds: half the Tier in Armor while bloodied; Battle Trance: counts as bloodied at Halo 3, whoever else does not'] = async () => {
+  T['Fed by Wounds: half the Tier in Armor while bloodied; Battle Trance: counts as bloodied at Halo 4, whoever else does not'] = async () => {
     const K = 'Belligerent Knight', arm = (disc, hp) => { const c = mk({ disc, T: 3 }), a = c.X.armorOf(c.u); c.u.HP = hp; return c.X.armorOf(c.u) - a; };
     const hit = async (disc, halo) => { const c = mk({ disc, F: 4 }), h = c.f.HP; c.u.halo = halo; c.hit(); const e = c.X.gEstDmg(c.u, c.f, 4, {}, null); await c.strike(4); return [h - c.f.HP, e]; };
-    const a = await hit(K, 2), b = await hit(K, 3), t = await hit('Test', 3), u = await hit('Test', 2), r = [arm(K, 5), arm('Test', 5), b[0] - a[0], b[1] - a[1], t[0] - u[0]];
+    const a = await hit(K, 3), b = await hit(K, 4), t = await hit('Test', 4), u = await hit('Test', 3), r = [arm(K, 5), arm('Test', 5), b[0] - a[0], b[1] - a[1], t[0] - u[0]];
     return '' + r === '2,0,4,4,0' || r; // Tier 2
   };
   T['Battle Trance: Fed by Wounds, Blood for Blood and Knight\'s Fury work, and Shrug It Off waits for half HP'] = async () => {
     const K = 'Belligerent Knight', out = [], up = "You can't be Prone while bloodied", M = "While you're bloodied, make three Presses instead";
     const a = mk({ disc: K, abil: ['Blood for Blood', 'Shrug It Off'], tal: { 'Blood for Blood': [up] }, F: 9 }), arm = X.armorOf(a.u), v = a.u.vig;
-    a.u.halo = 2; X.setStatus(a.u, 'Prone', 3, a.f); X.setStatus(a.u, 'Weakened', 3, a.f); X.addFlame(a.u, 3); // 2 past 10 Flame is 1 Halo
+    a.u.halo = 3; X.setStatus(a.u, 'Prone', 3, a.f); X.setStatus(a.u, 'Weakened', 3, a.f); X.addFlame(a.u, 3); // 2 past 10 Flame is 1 Halo
     out.push(a.u.halo, X.armorOf(a.u) - arm, !!a.S(a.u, 'Prone'), !!a.S(a.u, 'Weakened'), a.u.vig - v); // up, but nothing shrugged off
     X.setStatus(a.u, 'Prone', 3, a.f); out.push(!!a.S(a.u, 'Prone'));
     X.damage(a.u, a.u.vig + a.u.HP - Math.floor(a.u.maxHP / 2), a.f, {}); out.push(!!a.S(a.u, 'Weakened'), a.u.vig); // now it goes off
     a.u.HP = a.u.maxHP; a.u.halo = 0; out.push(X.armorOf(a.u) - arm); // the trance ends with the Halo
     const f = async halo => { const c = mk({ disc: K, lo: ["Knight's Fury"], tal: { "Knight's Fury": [M] }, F: 5 }); c.u.halo = halo; await c.run("Knight's Fury"); return c.u.F; };
-    out.push(await f(3) > await f(0));
-    return '' + out === '3,1,false,true,0,false,false,2,0,true' || out;
+    out.push(await f(4) > await f(3));
+    return '' + out === '4,1,false,true,0,false,false,2,0,true' || out;
   };
   T['Battle Trance: for your own abilities, martial trees too, but nobody else\'s'] = async () => {
     const K = 'Belligerent Knight', out = [], at = (halo, hp) => { const c = mk({ disc: K, abil: ['Exhausted Killer'] }); c.u.halo = halo; if (hp) c.u.HP = hp; return c; };
@@ -106,9 +106,9 @@ function tests({ X, mk, diff }) {
     // the foe has Excise the Weakness, then a bonus against bloodied targets
     const foe = (c, how) => { const n = net(c.f, c.u, 'strike'); how(c.f); return net(c.f, c.u, 'strike') - n; };
     const excise = f => { f.def.excise = true; }, vs = f => { f.def.fx = { vs: [{ if: 'bloodied', boon: 1 }] }; };
-    for (const [halo, hp] of [[0], [3], [0, 5]]) out.push([dmg(at(halo, hp)) - base, foe(at(halo, hp), excise), foe(at(halo, hp), vs)].join('/'));
+    for (const [halo, hp] of [[3], [4], [0, 5]]) out.push([dmg(at(halo, hp)) - base, foe(at(halo, hp), excise), foe(at(halo, hp), vs)].join('/'));
     // Scent of Blood, against someone in the trance
-    const c = mk({ abil: ['Scent of Blood'], ally: 1 }); c.b.disc = K; const hit = () => sum(c.u, 'hit', 'strike', c.b), h = hit(); c.b.halo = 3; out.push(hit() - h); c.b.HP = 5; out.push(hit() - h);
+    const c = mk({ abil: ['Scent of Blood'], ally: 1 }); c.b.disc = K; const hit = () => sum(c.u, 'hit', 'strike', c.b), h = hit(); c.b.halo = 4; out.push(hit() - h); c.b.HP = 5; out.push(hit() - h);
     return '' + out === '0/0/0,2/0/0,2/1/1,0,1' || out;
   };
   // ---- the Breath core traits and Halo actives. The bench gives the ally the same Discipline, so theirs is taken away
@@ -207,8 +207,8 @@ function tests({ X, mk, diff }) {
     } finally { if (was === undefined) delete localStorage[R]; else localStorage[R] = was; }
   };
   T['Battle Trance: every older wording a Knight was saved with gets the new one'] = async () => {
-    const K = window.KSBDPlay, R = 'ksbd-play-roster-v1', was = localStorage[R], rest = ' Anything that happens when you become bloodied still waits until you drop to half HP.', now = 'You count as bloodied for your own abilities.' + rest;
-    const old = ['+2 damage on your Strikes, but you take +1 damage from every hit.', '+2 damage on your Strikes.', 'You count as bloodied.' + rest, now], r = {};
+    const K = window.KSBDPlay, R = 'ksbd-play-roster-v1', was = localStorage[R], rest = ' Anything that happens when you become bloodied still waits until you drop to half HP.', now = 'At Halo 4 or higher, you count as bloodied for your own abilities.' + rest;
+    const old = ['+2 damage on your Strikes, but you take +1 damage from every hit.', '+2 damage on your Strikes.', 'You count as bloodied.' + rest, 'You count as bloodied for your own abilities.' + rest, now], r = {};
     old.forEach((halo3, i) => { r['old' + i] = { name: 'Old' + i, path: 'Iron', pathArmor: 1, disc: 'Belligerent Knight', tier: 2, Def: 8, HP: 16, armor: 0, guard: 3, edge: 1, form: '', abil: [], loadout: [], sig: 'Paid in Blood', sigSlot: 'Strike', sigText: '', halo3, plan: { actions: [] } }; });
     localStorage[R] = JSON.stringify(r);
     try {
