@@ -12,7 +12,7 @@ The hand and foot arts of assassins, guarded by "the extreme measures to which t
 - **The Centipede school** was found under the Red City's Ghost Market about 60 YT ago and raided by a huge force of Root Knights. It was not destroyed, and has dug itself a new lair somewhere else in the city.
 - **Clan law.** Students are usually would-be avengers, assassins or bounty hunters. Once initiated, they belong to the school's clan and are bound by clan law on pain of execution, usually by flaying or burial alive.
 - **What they learn.** To move unseen, disguise, and use tools, poisons and explosives.
-- **Totems.** Each school takes an animal as its totem and specializes in one technique to the point of obsession.
+- **Totems.** Each school takes an animal as its totem and specializes in one technique to the point of obsession. The styles are a mix of internal and external techniques.
 
 ## Known schools
 
