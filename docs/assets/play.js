@@ -438,7 +438,7 @@
     "First Cut": "Your Strikes ignore 1 Armor. You can't make more than one Strike a turn.",
     "Bottle to the Head": "Press and break an improvised weapon. The first time you do this to each foe in a fight, it's Dazed.",
     "Pankration Hold": "Gambit. The target is Immobile and you're at Close with it until one of you spends an action to break free.",
-    "Anything Is a Weapon": "Once a fight, break an improvised weapon to cancel a Strike against you or an ally at Close to you.",
+    "Anything Is a Weapon": "Once a fight, break an improvised weapon to cancel a Strike against you. If the attacker is at Close to you, it takes your Tier in damage.",
     "The Circle": "While you're Still, you can't be pushed, pulled or knocked Prone, and you can use your interrupt to turn a Strike from Close: stake Flame before the foe shows its wager, up to your Tier + 3. Match the wager or beat it and the blow goes back.",
     "Lam Tavern Stance": "Stillness and the Turn, as in The Circle. Stepping away from a foe doesn't break your Stillness, but you can stake 2 less Flame.",
     "Planted Feet": "End your turn Still, with no Strike or gambit made in it: gain 1 Flame.",
@@ -811,6 +811,9 @@
       .replace("After that attack, Guilty foes deal less damage to you, equal to half your Tier, rounded up.", "After that attack, Guilty foes deal less damage to you, equal to your Tier.")
       .replace("when your Strike hits a foe or you push one, every other foe", "when you push a foe, every other foe")
       .replace(/(when you push a foe, every other foe at Close to it takes half your Tier in damage, rounded up\.)(?! If there are none)/, "$1 If there are none, the pushed foe takes it instead.") // Earthshaker
+      // the Breath Disciplines help allies less and themselves more (29 December 2026; the abilities are in LEVELED, below)
+      .replace("gives vigor equal to your full Tier, and one ally within Short gains half as much, rounded up.", "gives vigor equal to your full Tier, and your Strikes deal +1 damage.")
+      .replace("to cancel a Strike against you or an ally at Close to you.", "to cancel a Strike against you. If the attacker is at Close to you, it takes your Tier in damage.")
       .replace(/\+2 damage on your Strikes, but you take \+1 damage from every hit\.( \+3 damage instead\.)?|^\+2 damage on your Strikes\.$|You count as bloodied(?: for your own abilities)?\. Anything that happens when you become bloodied still waits until you drop to half HP\./, "At Halo 4 or higher, you count as bloodied for your own abilities. Anything that happens when you become bloodied still waits until you drop to half HP.") // Battle Trance
       .replace(" The hit still counts for Fed by Wounds, even if you reduce it to nothing.", "")
       .replace(/Strike any foe in sight, ignoring (Guard and )?Armor\.( If it defeats them, every foe of a lower Tier is Dazed\.)?/, "Strike a foe at Close for extra damage equal to the HP you've lost, up to three times your Tier. If it hits, the foe is Bleeding.") // Heaven-Reaching Blow, now Paid in Blood
@@ -950,6 +953,11 @@
     "Quicksand": [["Foes you beat are also Immobile", "The first time you beat each foe in a fight, it's also Immobile"]],
     "BURN": [["It adds your Will die to damage", "BURN costs 2 Flame"]],
     "Lovely Lie": [["When a foe attacks you or an ally within Short", "When a foe attacks you or an ally at Close to you"], ["It protects allies within Medium", "It protects allies within Short"], ["Once a fight, it costs no Flame and doesn't use your interrupt", "Once a fight, it doesn't use your interrupt"]],
+    // the Breath Disciplines help allies less and themselves more (29 December 2026)
+    "Vigor Wash": [["you gain vigor equal to twice your Tier, and allies within Short gain half your Tier, rounded up", "you gain vigor equal to twice your Tier"], ["It reaches allies within Medium", "Allies within Short gain half your Tier, rounded up"]],
+    "Blessing": [[/you gain vigor equal to your Tier and a boon(?!,)/, "you gain vigor equal to your Tier and a boon, and your next Strike deals +1 damage"], [/An ally within Short gains the same(?! vigor)/, "An ally within Short gains the same vigor"]],
+    "Martyrdom": [["When a hit lands on you or an ally within Short, take it yourself at half damage", "When a hit lands on you, take it at half damage"], ["It reaches allies within Medium", "You can also take a hit meant for an ally within Short"]],
+    "Lesson by Pain": [["Your student gains 1 Flame too", "Your next Strike this turn deals +2 damage"]],
     "Judgment": [["that deals +Tier damage", "that deals extra damage equal to half your Tier, rounded up"]],
     "Plant the Staff": [[/\. The foe takes (your Tier in damage|damage equal to half your Tier, rounded up)(?=\.|$)/, ""]],
     // three Disciplines evened out from Tier to Tier (29 December 2026)
@@ -1531,7 +1539,6 @@
       if (!gtag(u, "studentAll")) list = list.slice(0, 1 + (gtag(u, "student2") ? 1 : 0) + (gtag(u, "student3") ? 1 : 0));
       if (!list.length) return;
       u.students = list.map(function (x) { return x.id; });
-      if (list.length === 1) u.student = list[0].id;
       log("pc", nm(u) + " teaches " + list.map(nm).join(" and ") + ": +1 to hit with Strikes against any foe " + nm(u) + " has attacked since the start of their last turn (Student).");
     });
     G.units.forEach(function (u) { if (u.side === "pc" && hunterOf(u)) u.pet = { c: u.pos }; });
@@ -2059,14 +2066,17 @@
   }
   // heroes build Halo; so do elites and Legends (foes.md), but not standard foes, mobs or lackeys
   function buildsHalo(u) { return u.side === "pc" ? !u.crew : u.kind === "elite" || u.kind === "Legend"; }
-  // Inner Sun, the Halo-Bearer's: vigor each time they spend Flame. With Corona it's more, and one ally within Short gets half as much
+  // Inner Sun, the Halo-Bearer's: vigor each time they spend Flame. With Corona it's more, and corona() adds damage to their Strikes
   function innerSun(u) {
     var lit = haloLit(u, 3), n = (lit ? u.T : Math.ceil(u.T / 2)) * (gtag(u, "sunTwice") ? 2 : 1), had = u.vig;
     u.vig = Math.max(u.vig, Math.min(u.vigmax || n, u.vig + n));
     if (u.vig > had) log("pc", nm(u) + " gains " + (u.vig - had) + " vigor (" + (lit ? "Corona" : "Inner Sun") + ").");
-    var a = lit && allies(u).filter(function (x) { return !x.crew && band(x, u) <= 1 && x.vig < x.vigmax; }).sort(function (x, y) { return (x.HP + x.vig) / x.maxHP - (y.HP + y.vig) / y.maxHP; })[0];
-    if (a) { a.vig = Math.min(a.vigmax, a.vig + given(a, u, Math.ceil(n / 2))); log("pc", nm(a) + " gains vigor from " + nm(u) + "'s Flame (Corona)."); }
   }
+  function corona(u) { return u.has && u.has["Inner Sun"] && haloLit(u, 3) ? 1 : 0; }
+  // damage waiting for their next Strike: from a trigger, from Blessing (once, however often they bless themselves) and from Lesson by Pain, which lasts for this turn only
+  function lessonDmg(u) { return G && G.turn && G.turn.u === u && G.turn.lessonDmg || 0; }
+  function nextDmgDone(u) { u.blessDmg = 0; if (lessonDmg(u)) G.turn.lessonDmg = 0; } // hit or miss
+  function nextDmg(u) { return (u.nextEdge || 0) + (u.blessDmg || 0) + lessonDmg(u); }
   // called each time Flame is spent
   function gainHalo(u) {
     if (u.has && u.has["Inner Sun"] && alive(u)) innerSun(u);
@@ -2830,7 +2840,7 @@
           out.push({ id: "likewater", who: p, label: "Like Water (Will " + p.will + ")", text: TEXT["Like Water"] });
       });
       pcs.forEach(function (p) {
-        if (p.has["Anything Is a Weapon"] && alive(p) && kind === "strike" && (p.once.anything || 0) < anyUses(p) && (p === t || band(p, t) === 0))
+        if (p.has["Anything Is a Weapon"] && alive(p) && kind === "strike" && (p.once.anything || 0) < anyUses(p) && p === t)
           out.push({ id: "anything", who: p, label: "Anything Is a Weapon (" + p.name + ", " + (anyUses(p) - (p.once.anything || 0)) + " left this fight)", text: TEXT["Anything Is a Weapon"], noInt: true });
       });
     }
@@ -3191,8 +3201,9 @@
         break;
       case "anything":
         p.once.anything = (p.once.anything || 0) + 1;
-        log("pc", nm(p) + " smashes the jug across the blow" + (p === t ? "" : " meant for " + nm(t)) + " (Anything Is a Weapon): the Strike is cancelled.");
+        log("pc", nm(p) + " smashes the jug across the blow (Anything Is a Weapon): the Strike is cancelled.");
         out.cancel = true;
+        if (alive(a) && band(a, p) === 0) { log("pc", nm(a) + " gets the pieces in the face."); damage(a, Math.max(1, p.T - armorOf(a)), p); }
         break;
     }
     return out;
@@ -3654,8 +3665,8 @@
   function gEstDmg(a, t, w, o, r, how) {
     o = o || {};
     var n = o.blow ? o.blow.n : flameEst(blowFlame(w, o), how);
-    n += a.edge + (o.edge || 0) + (o.dmg || 0) + (o.will || 0) + (a.nextEdge || 0);
-    n += lawDmg(a, t) + fedByWounds(a);
+    n += a.edge + (o.edge || 0) + (o.dmg || 0) + (o.will || 0) + nextDmg(a);
+    n += lawDmg(a, t) + fedByWounds(a) + corona(a);
     if (a.gp) { var gx = gctx(a, t, "strike", Object.assign({}, o, { preview: true })); gx.preview = true; n += gsum(a, "edge", "strike", t, gx).n; }
     if (a.kind === "mob" && a.bodies >= 3) n += Math.floor(a.bodies / 3);
     if (r && r.crit) n += a.T;
@@ -4694,7 +4705,7 @@
     var more = o && o.area; // an area is one attack, on several people: startTurn() or the next attack ends it
     if (!(more && o.noPay)) a.justGuilty = false;
     try { var r = await strikeAll(a, t, w, o); await duelDue(); return r; }
-    finally { if (!more) a.justGuilty = false; G.units.forEach(function (x) { if (x.feintHush === "struck") x.feintHush = null; }); }
+    finally { nextDmgDone(a); if (!more) a.justGuilty = false; G.units.forEach(function (x) { if (x.feintHush === "struck") x.feintHush = null; }); }
   }
   async function strikeAll(a, t, w, o) {
     swoop(a, t, o);
@@ -4962,7 +4973,8 @@
     if (o.split) { dmg = Math.floor(dmg / o.split); notes.push("split between " + o.split); }
     if (o.mainDmg) { dmg += o.mainDmg; notes.push(o.label + " +" + o.mainDmg); }
     if (a.kind === "mob" && a.bodies >= 3) { dmg += Math.floor(a.bodies / 3); notes.push("bodies +" + Math.floor(a.bodies / 3)); }
-    if (a.nextEdge) { dmg += a.nextEdge; notes.push("next Strike +" + a.nextEdge); a.nextEdge = 0; }
+    if (nextDmg(a)) { dmg += nextDmg(a); notes.push("next Strike +" + nextDmg(a)); a.nextEdge = 0; nextDmgDone(a); }
+    if (corona(a)) { dmg += corona(a); notes.push("Corona +" + corona(a)); }
     var noCrit = r.crit && t.gp && gmatch(t, "nocrit", null, a, {}).sort(function (x, y) { return (x.once ? 1 : 0) - (y.once ? 1 : 0); })[0];
     if (noCrit) { onceUse(t, noCrit); notes.push(noCrit.src + ": the crit lands as a normal hit"); }
     else if (r.crit) { dmg += a.T; notes.push("crit +" + a.T); }
@@ -7431,7 +7443,7 @@
     o = o || {};
     if (o.gen && o.gen.bleed && !o.bled) return asBled(u, o.gen, function () { return wagerChoices(u, t, min, max, Object.assign({}, o, { bled: 1 })); });
     var dark = darkArm(t), arm = o.ignoreArmor || dark ? 0 : Math.max(0, armorOf(t) - (u.pierce || 0) - (u.form === "First Cut" ? 1 : 0)), out = [];
-    var base = u.edge + (u.nextEdge || 0) + (u.kind === "mob" && u.bodies >= 3 ? Math.floor(u.bodies / 3) : 0) + (oneCut(u) || o.slash ? 1 : 0) + (o.slash ? u.T : o.judge ? Math.ceil(u.T / 2) : 0) + (o.paid ? paidFor(u) : 0) + finishing(u, t) + fedByWounds(u) + lineOn(u, t) + (o.will || 0);
+    var base = u.edge + nextDmg(u) + corona(u) + (u.kind === "mob" && u.bodies >= 3 ? Math.floor(u.bodies / 3) : 0) + (oneCut(u) || o.slash ? 1 : 0) + (o.slash ? u.T : o.judge ? Math.ceil(u.T / 2) : 0) + (o.paid ? paidFor(u) : 0) + finishing(u, t) + fedByWounds(u) + lineOn(u, t) + (o.will || 0);
     var ga = o.gen || {};
     if (ga.edge && ga.edge !== "W") base += gv(ga.edge, u);
     if (ga.edgeFrom) base += (ga.edgeFrom === "Guard" ? u.guard : u.halo || 0) - u.edge;
@@ -9439,7 +9451,7 @@
         if (r.hit) { T().pressHits++; landed.push(pt); }
       }
       if (at.hitMove && landed.length && alive(u)) { T().halfStep = 1; log("pc", nm(u) + " can move one band, ignoring Withdraw (" + esc(name) + ")."); }
-      if (at.student) await gStudent(u, at, landed.length > 0, name);
+      if (at.turnDmg && G.turn && G.turn.u === u) { T().lessonDmg = at.turnDmg; log("pc", nm(u) + "'s next Strike this turn deals +" + at.turnDmg + " damage (" + esc(name) + ")."); }
       if (at.then && alive(u)) await gThen(u, landed.filter(alive)[0] || t, at.then, name);
       if (landed.length >= 2 && landed.every(function (f) { return f === t; }) && alive(t)) {
         if (at.bothDrain && t.F > 0) { t.F -= 1; log("pc", "Both kicks at once: " + nm(t) + " loses 1 Flame."); }
@@ -9656,14 +9668,6 @@
     if (!w) return;
     T().struck = true;
     await strike(u, t, w, { label: name, edge: th.edge || 0 });
-  }
-  // the Master's student: gains Flame from the lesson
-  async function gStudent(u, at, hit, name) {
-    var st = byId(u.student);
-    if (!st || !alive(st)) { st = await pickAlly(u, name, 9, "Who is your student?"); if (st) u.student = st.id; }
-    if (!st) return;
-    if (hit) { addFlame(st, at.student); log("pc", nm(st) + " watches and learns: +" + at.student + " Flame (" + esc(name) + ")."); }
-    if (at.studentAct && !G.over && !givenDepth) { log("pc", nm(st) + " tries it right away."); await giveTurn(st, 1); }
   }
   // Haste: one more action this turn, which can be a second Press or Strike
   function haste(u, name) { moreActs(); T().again = 1; log("pc", nm(u) + " has an extra action this turn, and it can be a second Press or Strike (" + esc(name) + ")."); }
@@ -10190,6 +10194,7 @@
         else if (x.what === "contempt") gainContempt(u, n2, name);
         else if (x.what === "bloom") { u.bloomOn = true; log("pc", "Until " + nm(u) + "'s next turn, no foe can move into the flower (" + esc(name) + ")."); }
         else if (x.what === "extraTurn") { G.extraTurn = u.id; u.extraBy = name; log("pc", nm(u) + " will take a full extra turn after this one (" + esc(name) + ")."); }
+        else if (x.what === "nextDmg") { u.blessDmg = n2; log("pc", nm(u) + "'s next Strike deals +" + n2 + " damage (" + esc(name) + ")."); }
         else if (x.what === "nextHit") { T().nextHit = 1; log("pc", nm(u) + "'s next Strike this turn deals +" + gv(x.n, u) + " damage (" + esc(name) + ")."); }
         else if (x.what === "act") haste(u, name);
         else if (x.what === "gate") { u.gateOn = { curse: x.curse || 0 }; log("pc", nm(u) + " holds the gate: until their next turn, a foe that comes to Close with them stops there" + (x.curse ? " and takes a curse on its next attack" : "") + " (" + esc(name) + ")."); }

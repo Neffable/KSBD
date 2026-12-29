@@ -118,6 +118,18 @@ FIELD = (-1, 4)  # with foe_range: the bands there are, the party starting at 0 
 
 # Experiments for the second Discipline pass (disciplines.py); TUNE_ENV lets a run set them.
 TUNE = dict(
+    # the Breath Disciplines help allies less and themselves more (29 December 2026)
+    corona_ally=False,         # Corona also gives an ally within Short half as much vigor (before: True)
+    corona_dmg=1,              # Corona: damage it adds to the Halo-Bearer's Strikes ('half': half their Tier, rounded up, was tried; before: 0)
+    wash_ally='A',             # Vigor Wash gives allies within Short vigor only with talent 'A' (before: 'base', always, and to Medium with A)
+    martyr_ally='B',           # Martyrdom works for an ally within Short only with talent 'B' (before: 'base', always, and to Medium with B)
+    prayer_dmg=0,              # tried: damage Paradox Prayer adds to the Strikes it blesses
+    bless_dmg=1,               # Blessing: damage it adds to the Mystic's next Strike ('half': half their Tier, rounded up, was tried; before: 0)
+    bless_share='vigor',       # what Blessing's talent A gives the ally: the 'vigor' alone (before: 'all', the boon as well)
+    stool_ally=False,          # Anything Is a Weapon also cancels a Strike against an ally at Close (before: True)
+    stool_dmg=1,               # and how many times the Monk's Tier an attacker at Close takes (before: 0)
+    lesson_a=2,                # Lesson by Pain's talent A: the damage it adds to the Master's next Strike this turn (before: 'student', 1 Flame for the student)
+    master_dmg=0,              # tried: damage the Master's Strikes add against a foe they've attacked
     # smoothing the Boss, the Red Hand and the Word-Smith from Tier to Tier (29 December 2026)
     rally_cost=3,              # Flame Rally costs (before: 0)
     fist_dmg=2,                # damage Stone Fist adds (before: 'half' the Tier, rounded up)
@@ -522,6 +534,8 @@ class U:
         self.holy = None        # Sanctuary: (the band, the last round it lasts)
         self.taught = set()     # foes the Master has attacked since the start of their last turn (Student)
         self.lesson = set()     # and those attacked since the start of this one
+        self.dmg_next = 0       # damage on the next Strike (Blessing)
+        self.dmg_turn = (0, 0)  # and on the next one this turn: (turn, damage) (Lesson by Pain)
         self.boon_next = 0      # boons and curses on the next roll (Paradox Prayer, Instruct, Iron Fetters)
         self.curse_next = 0
         self.owner = None       # a minion (the Boss's crew, paper soldiers): the character it fights for
@@ -1664,7 +1678,7 @@ class Fight(foe_moves.Moves):
                 u.vig = min(u.vigmax, u.vig + v)
                 use(u, 'Inner Sun')
             near = [p for p in self.pcs if p is not u and p.alive() and band(p, u) <= 1 and p.vig < p.vigmax]
-            if near and u.halo >= 3:
+            if near and u.halo >= 3 and TUNE['corona_ally']:
                 p = min(near, key=lambda p: (p.HP + p.vig) / p.maxHP)
                 p.vig = min(p.vigmax, p.vig + (v + 1) // 2)
         elif u.disc == 'Halo-Bearer' and TUNE['shared_flame'] == 'spend' and n == 1 and u.side == 'pc' and u.alive():
@@ -2159,7 +2173,7 @@ class Fight(foe_moves.Moves):
                 if w is t or not w.alive():
                     continue
                 # Iron Monk's Anything Is a Weapon also covers an ally at Close
-                if w.has('Anything Is a Weapon') and at_close(w, t) and w.once['aiw'] < (2 if w.T >= 2 and TUNE['breath_rungs'] else 1) \
+                if w.has('Anything Is a Weapon') and TUNE['stool_ally'] and at_close(w, t) and w.once['aiw'] < (2 if w.T >= 2 and TUNE['breath_rungs'] else 1) \
                         and self.interrupt_free(w) and t.HP < t.maxHP * 0.6:
                     w.once['aiw'] += 1
                     self.spend_interrupt(w)
@@ -2194,7 +2208,7 @@ class Fight(foe_moves.Moves):
                         self.defeat(c, a)
                     return 0, True, None
             for w in sorted(self.pcs, key=lambda w: w is not t) if TUNE['atru'] == 'self' else []:
-                if (w.alive() and w.has('Martyrdom') and band(w, t) <= (2 if w.has('Martyrdom B') else 1) and self.interrupt_free(w) and w.F >= TUNE['martyr_cost']
+                if (w.alive() and w.has('Martyrdom') and (w is t or (TUNE['martyr_ally'] == 'base' or w.has('Martyrdom B')) and band(w, t) <= (2 if w.has('Martyrdom B') and TUNE['martyr_ally'] == 'base' else 1)) and self.interrupt_free(w) and w.F >= TUNE['martyr_cost']
                         and (w is t or t.HP < t.maxHP * 0.5 and w.HP > w.maxHP * 0.5)):
                     self.spend_interrupt(w)
                     use(w, 'Martyrdom')
@@ -2301,6 +2315,8 @@ class Fight(foe_moves.Moves):
             self.spend_interrupt(t)
             use(t, 'Anything Is a Weapon')
             self.L(f'    {t.name} breaks a stool across the blow: the Strike is cancelled.')
+            if TUNE['stool_dmg'] and at_close(a, t):
+                self.damage(a, max(1, TUNE['stool_dmg'] * t.T - a.armor()), t)
             return 0, True, None
         if t.has('Bad Time to Swing') and self.interrupt_free(t) and t.once['btts_r'] != self.round:
             t.once['btts_r'] = self.round
@@ -2683,8 +2699,10 @@ class Fight(foe_moves.Moves):
                     t.press += 1
             if label == 'Lesson by Pain' and TUNE['master'] == 'self':
                 self.add_flame(a, TUNE['lesson_self'])
-                for s_ in [x for x in getattr(a, 'students', []) if x.alive()][:1] if a.has('Lesson by Pain A') else []:
+                for s_ in [x for x in getattr(a, 'students', []) if x.alive()][:1] if a.has('Lesson by Pain A') and TUNE['lesson_a'] == 'student' else []:
                     self.add_flame(s_, 1)
+                if a.has('Lesson by Pain A') and TUNE['lesson_a'] != 'student':
+                    a.dmg_turn = (self.turn_id, int(TUNE['lesson_a']))
             elif label == 'Lesson by Pain':
                 for s_ in getattr(a, 'students', []):
                     if s_.alive():
@@ -2870,6 +2888,16 @@ class Fight(foe_moves.Moves):
         elif a.has('Second Student') and TUNE['master'] == 'self' and t in a.taught:
             edge += 2 if a.has('Second Student mastery') else 1
             use(a, 'Second Student')
+        if a.disc == 'The Master' and t in a.taught:
+            edge += TUNE['master_dmg']
+        if a.disc == 'Halo-Bearer' and a.halo >= 3:
+            edge += (a.T + 1) // 2 if TUNE['corona_dmg'] == 'half' else TUNE['corona_dmg']
+        if a.disc == 'Atru Mystic' and a.once[('prayer', self.round, 1)] < (2 if a.halo >= 3 else 1):
+            edge += TUNE['prayer_dmg']
+        if a.dmg_next:
+            edge, a.dmg_next = edge + a.dmg_next, 0
+        if a.dmg_turn[1]:
+            edge, a.dmg_turn = edge + a.dmg_turn[1] * (a.dmg_turn[0] == self.turn_id), (0, 0)
         ex = exposed or t.S('Exposed') or (t.exposed_to is a)
         if self.humble(a, t):
             ex = True
@@ -5880,7 +5908,8 @@ class Fight(foe_moves.Moves):
             near = [p for p in self.pcs if p is not u and p.alive() and band(p, u) <= 1]
             for p in [u] + ([min(near, key=lambda p: (p.HP + p.vig) / p.maxHP)] if near and u.has('Blessing A') else []):
                 p.vig = min(p.vigmax, p.vig + u.T * (2 if u.has('Blessing B') and p is u else 1))
-                p.boon_next += TUNE['bless_boon']
+                p.boon_next += TUNE['bless_boon'] and (p is u or TUNE['bless_share'] == 'all')
+            u.dmg_next = (u.T + 1) // 2 if TUNE['bless_dmg'] == 'half' else TUNE['bless_dmg']
             for k in [k for k in BAD if u.S(k)] if u.has('Blessing mastery') else []:
                 u.st.pop(k)
             use(u, 'Blessing')
@@ -5905,7 +5934,7 @@ class Fight(foe_moves.Moves):
             u.once[('wash', self.turn_id)] = 1
             u.F -= TUNE['wash_cost']
             for p in self.pcs:
-                if p.alive() and band(p, u) <= (2 if u.has('Vigor Wash A') else 1):
+                if p.alive() and (p is u or (TUNE['wash_ally'] == 'base' or u.has('Vigor Wash A')) and band(p, u) <= (2 if u.has('Vigor Wash A') and TUNE['wash_ally'] == 'base' else 1)):
                     p.vig = min(p.vigmax, p.vig + (u.T * (TUNE['wash_self'] + u.has('Vigor Wash mastery')) if p is u else (u.T + 1) // 2))
             self.gain_halo(u)
             k = next((k for k in BAD if u.S(k)), None) if u.has('Vigor Wash B') else None

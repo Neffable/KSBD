@@ -290,6 +290,8 @@ SAID = {
     "You gain 1 more Flame from it": [A(hitFlame=1)],
     "You get +1 Defense until your next turn": [give("def", 1, "self", 0)],
     "you gain vigor equal to your Tier and a boon": [me("vig", "T"), give("nextBoon", 1, "self", 0)],
+    "you gain vigor equal to your Tier and a boon, and your next Strike deals +1 damage": [me("vig", "T"), give("nextBoon", 1, "self", 0), me("nextDmg", 1)],
+    "you gain vigor equal to twice your Tier": [me("vig", "2T")],
     "you gain vigor equal to twice your Tier, and allies within Short gain half your Tier, rounded up": [me("vig", "2T"), give("vig", "hT", "allies", 1)],
     "take one extra action this turn": [me("act")],
     "It can be a second Press or Strike": NOTE,
@@ -1315,6 +1317,7 @@ TALENTS = {
         "It's also Exposed": [rider("Bring It Down", st=["Exposed"])],
         "It's also Immobile until the end of its next turn": [rider("Bring It Down", st=["Immobile"])]},
     "Vigor Wash": {
+        "Allies within Short gain half your Tier, rounded up": [frider("Vigor Wash", add=[give("vig", "hT", "allies", 1)])],
         "You also clear one status": [frider("Vigor Wash", add=[me("clear")])],
         "You gain three times your Tier instead": [frider("Vigor Wash", on="self:vig", set={"n": "3T"})]},
     "Burn Bright": {
@@ -1337,7 +1340,7 @@ TALENTS = {
         "It affects foes within Short": [rider("Dazzle", areaR=1, reach=1)],
         "The first time you Dazzle each foe in a fight, it's also Dazed": [rider("Dazzle", stFirst=["Dazed"])]},
     "Blessing": {
-        "An ally within Short gains the same": [frider("Blessing", add=[give("vig", "T", "ally", 1, pick=1, also="nextBoon")])],
+        "An ally within Short gains the same vigor": [frider("Blessing", add=[give("vig", "T", "ally", 1, pick=1)])],
         "You gain twice your Tier instead": [frider("Blessing", on="self:vig", set={"n": "2T"})],
         "It also clears every status on you": [frider("Blessing", on="give:nextBoon", also="clearAll")]},
     "Curse": {
@@ -1359,6 +1362,7 @@ TALENTS = {
         "The band also counts as cover for allies": [frider("Sanctuary", on="ward", set={"cover": 1})],
         "Bless every band you choose within Short": [frider("Sanctuary", on="ward", set={"wide": 1})]},
     "Martyrdom": {
+        "You can also take a hit meant for an ally within Short": [irider("Martyrdom", set={"who": "any", "r": 1})],
         "Your next Strike gets +1 boon": [irider("Martyrdom", do=[dict(e="nextStrike")])],
         "Once a fight, you take no damage at all": [irider("Martyrdom", set={"zeroOnce": 1})]},
     "Mockery": {
@@ -1393,7 +1397,7 @@ TALENTS = {
         "It works on foes of any Tier": [irider("Swat Flies", set={"if": []})],
         "Use it once a round instead of once a fight": [irider("Swat Flies", set={"once": "round"})]},
     "Lesson by Pain": {
-        "Your student gains 1 Flame too": [rider("Lesson by Pain", set={"student": 1})],
+        "Your next Strike this turn deals +2 damage": [rider("Lesson by Pain", turnDmg=2)],
         "It also lowers the foe's Guard by 2": [rider("Lesson by Pain", guardDrop=2)],
         "Then make a Strike as part of the same action": [rider("Lesson by Pain", then={})]},
     "Deep Root": {
