@@ -39,6 +39,9 @@ const ok = (n, v, x) => { if (!v) bad++; console.log((v ? 'ok   ' : 'FAIL ') + n
     await t.action('Ready').run(c, f, {}); G.turn = t.newTurnCtx(f, 2); await t.press(f, c); o.ready = [f.alt || 0, G.log.some(l => /was ready for/.test(l.html))]; G.turn = t.newTurnCtx(c, 2);
     // hazards don't touch someone in the air
     turn(a); const hz = G.enc.Z.find(z => z.feats.some(q => q.type === 'hazard')); if (hz) { a.pos = hz.i; a.alt = 1; t.endTurn(a); o.haz = a.maxHP - a.HP; }
+    // a foe that flies and shoots stays down, whoever runs it; one that was up in an old save comes down
+    const reach = f.reach; f.alt = 0; f.reach = 2; G.turn = t.newTurnCtx(f, 2); o.shootUp = [t.liftInfo(f, 1).why, t.gmChoices(f, G.turn, null, () => false).opts.filter(x => x.id === 'Fly up').every(x => x.off)];
+    await t.aiLevel(f, a); o.shootUp.push(f.alt || 0); f.alt = 1; G.turn = t.newTurnCtx(f, 2); await t.aiLevel(f, a); o.shootUp.push(f.alt || 0); f.reach = reach;
     // GM-run foe choices
     G.turn = t.newTurnCtx(f, 2); f.alt = 1; a.pos = safe[0]; a.alt = 0; f.st = {}; o.gm = t.gmChoices(f, G.turn, null, () => false).opts.filter(x => /Fly/.test(x.id)).map(x => [x.id, x.off]);
     // newer pieces: a trap on the ground, a savage miss, a step out of nowhere, a head's bite
@@ -67,6 +70,7 @@ const ok = (n, v, x) => { if (!v) bad++; console.log((v ? 'ok   ' : 'FAIL ') + n
   ok('a sword can\'t reach up', r.reachUp === 'out of reach', r.reachUp);
   ok('a swoop meets a readied Press', '' + r.ready === '0,true', r.ready);
   ok('hazards don\'t reach the air', !r.haz, r.haz); ok('a foe you run can go up and down', r.gm.length === 2, r.gm);
+  ok('a foe that shoots stays on the ground', /shoot/.test(r.shootUp[0]) && r.shootUp[1] && r.shootUp[2] === 0 && r.shootUp[3] === 0, r.shootUp);
   ok('a trap on the ground: not for someone overhead', '' + r.trapAir === 'false,1' && '' + r.trapGround === 'true,0', [r.trapAir, r.trapGround]);
   ok('a savage miss can\'t catch a friend overhead', '' + r.clawUp === 'false,true' && '' + r.clawDown === 'true,false', [r.clawUp, r.clawDown]);
   ok('The Thirteenth School beside a flyer, then the drop', '' + r.school === 'true,2,0' && '' + r.schoolFell === '0,true', [r.school, r.schoolFell]);

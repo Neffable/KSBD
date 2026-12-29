@@ -93,7 +93,7 @@ Well-built parties win about 99% of the [sample](compendium/encounters.md) Stand
 
 **Attacks.** Say what the foe fights with and give it the [attack tags](equipment.md#attack-tags) that fit: Bladed, Unarmed, Bow, Thrown, Smashing or Gun. Abilities that care how you're attacked read this line: Bladed attacks deal 1 less damage to someone with *Skin Turns Blades*, whether they come from a sword or a claw.
 
-**Flying.** If the foe has wings or hovers, say "it flies" in one of its abilities, and it can use [height](combat.md#height). Remember that a party with nothing that reaches it can't touch it until it swoops, so give a flyer that shoots a reason to come down.
+**Flying.** If the foe has wings or hovers, say "it flies" in one of its abilities, and it can use [height](combat.md#height). A foe that flies and also shoots stays on the ground for now: a bow, a gun, a thrown weapon or attacks that reach Medium or further. In the air it would never have to come down, and a party without a bow couldn't touch it.
 
 - The numbers in the block already include the weapon, so a foe's weapon adds no damage, Defense or gambits of its own.
 - Fire, spells, whips and staves have **no tag**. A move that isn't made with the weapon (*Black Flame*, an explosion) has none either.
