@@ -88,6 +88,7 @@ window.KSBDIcons = {
   "map": "treasure-map",
   "log": "scroll-unfurled",
   "gm": "scroll-quill",
+  "notes": "scroll-quill",
   "full": "expand",
   "leave": "exit-door",
   "party": "three-friends",
