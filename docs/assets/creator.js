@@ -177,6 +177,7 @@
       leveled: 1, // Def counts Imperceptible Speed's +2 and HP Iron Body's (the same)
       silk: 1, // the damage bonus counts Platinum Silk's +2 (the same)
       pathArmor: 1, // armor counts the Iron Path's +1, not the +2 it used to be (the same)
+      vesselArmor: 1, // armor leaves out Pure Vessel's, which play mode adds while they're unmarked (the same)
       pathEdge: 1, // the damage bonus counts the Edge Path's +Tier, not the +1 it used to be (the same)
       acts: Object.assign({}, S.actions), attrs: Object.assign({}, S.attributes), specs: S.specialties.filter(function (q) { return q.t.trim(); }).map(function (q) { return q.a + ": " + q.t.trim(); })
     };

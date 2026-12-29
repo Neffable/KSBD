@@ -117,8 +117,8 @@ def starving(T):
 
 
 # Twenty Five Purities, by Flesh and Sight: see clarity() and gaze() for the keys.
-EYE = lambda T: dict(dmg=2, floor=int(T >= 5), numb=(T + 1) // 2 if T >= 2 else 0, unmarked=True,
-                     crit=T >= 3, clean=T >= 3, pen=T >= 5, perfect=T >= 5, loathe=T >= 5)
+EYE = lambda T: dict(dmg=2, floor=int(T >= 5), nomark=(T + 1) // 2 if T >= 2 else 0, unmarked='clear',
+                     crit=T >= 3, clean=T >= 3, pen=T >= 5, perfect=T >= 5, loathe=2 * (T >= 5), shield=2 * (T >= 5))
 
 
 LESS_FLAME = [True]  # upgrades give other bonuses, not Flame (December 2026); False: before
@@ -461,20 +461,21 @@ BUILDS = {
     'Shivering Arrow, hasty': lambda T: judging(T, wait=1),
     'Shivering Arrow, patient': lambda T: judging(T, wait=9),
     # Rebuilt in December 2026, "the eye that can't close": Clarity, 0 to 3, chosen every turn. See
-    # clarity() and gaze(). The old tree is in BEFORE.
+    # clarity() and gaze(). The old tree is in BEFORE. Tidied up on 29 December 2026: purities.py has every
+    # branch, before and after.
     # III: Skin Turns Blades, Nothing Got In, See the Flaw, Look Harder (left out), Skin Turns Fists,
     #      Blood Stays In, Kettle Body, Every Weakness, Not a Mark on You.
     # V adds Unclouded, Through the Typhoon, Self-Loathing Clarity, Starve Untroubled, Pure Vessel (keystone,
-    #      +1 Armor), Twenty Five Cuts (keystone, its Form bonus), The Perfect Cut.
+    #      +2 Armor while unmarked), Twenty Five Cuts (keystone, its Form bonus), The Perfect Cut.
     'Twenty Five Purities': lambda T: dict(
-        eye=EYE(T), armor=1 + (T >= 5), skin=0.9 if T >= 2 else 0.5, skin_off=1 + (T >= 2), skin_guard=1, first_boon=1,
-        **(dict(kettle='one') if T >= 3 else {}), **(dict(cancel=1) if T >= 5 else {})),
-    # The one who quiets it, by Mind and Water. III: Still Water, Look Away, See the Flaw, Unclouded, Three
-    #      Nights of Typhoon, Deeper Water, Silent Rebuke, I Already Knew, Unmoved Monk.
+        eye=EYE(T), armor=1, skin=0.9 if T >= 2 else 0.5, skin_off=1 + (T >= 2), skin_guard=1, first_boon=1,
+        **(dict(kettle='one') if T >= 3 else {}), **(dict(cancel=1, cancel_cost=3) if T >= 5 else {})),
+    # The one who lives with it, by Water. III: Still Water, Look Away, See the Flaw, Three
+    #      Nights of Typhoon, Deeper Water, I Already Knew, Unmoved Monk.
     # V adds Skin Turns Blades, Breath Between Purities, Refuse (keystone), The Font Within (keystone), Ovis's Clear Spring.
     'Twenty Five Purities, calm': lambda T: dict(
-        eye=dict(dmg=2, floor=0, away=True, flame=T >= 3, less=int(T >= 5), font=T >= 5), armor=1, first_boon=1, still_water=2,
-        **(dict(nights=1) if T >= 2 else {}), **(dict(font=1, regen=1, skin=0.5, skin_off=1, skin_guard=1) if T >= 5 else {})),
+        eye=dict(dmg=2, floor=0, away=True, later=T >= 3, clash=T >= 5, font=T >= 5, spring=T >= 5, shield=int(T >= 2)), armor=1, first_boon=1, still_water='clear',
+        **(dict(font=1, regen=1, skin=0.5, skin_off=1, skin_guard=1) if T >= 5 else {})),
     # Harden your own body, throw that hardness at sorcery and at blows, and lend it. Half of it is for
     # you (reworked 29 December 2026). See thrown() below for the keys of `gem`. diamond_soul.py has every branch, before and after.
     # The Thrown Hardness branch. III: Thrown Skin, Glittering Guard, Turn the Word, Gem Weight, Hardness, Facets.
@@ -1197,10 +1198,12 @@ def wards(t, d, src):
 
 
 # Twenty Five Purities Path: the eye that can't close (styles.md). `eye` holds: floor (the lowest
-# Clarity you can choose), numb (the most HP a wound can take without stirring
-# the eye), less (Refuse), loathe (Self-Loathing Clarity), away (Look Away), flame (I Already Knew),
+# Clarity you can choose), nomark (the most HP a wound can take without marking you), loathe
+# (Self-Loathing Clarity, times what it hurt), away (Look Away), later (I Already Knew), shared and both
+# (They See It Too, Broken Mirror), clash (Refuse), shield (Armor while unmarked), spring (Ovis's Clear
+# Spring), seek and need (which gambit, and the Clarity it needs), and from before the tidy-up numb, less and flame,
 # clean (Not a Mark on You), dmg (what a point adds to a Strike), crit (Every Weakness), pen (the Twenty
-# Five Cuts keystone), perfect (The Perfect Cut), font (The Font Within's Form bonus), unmarked (Nothing Got In).
+# Five Cuts keystone), perfect (The Perfect Cut), font (The Font Within's Form bonus), unmarked (Nothing Got In: 'clear' is a clear moment).
 EYEKN = dict(gap=1)
 LOOK = [None]  # always this Clarity, or None to choose each turn
 
@@ -4569,7 +4572,7 @@ BEFORE = {
     'Demon Flips the Cart': lambda T: dict(OLD_DEMON(T), burn=dict(scald=T >= 3, free=T >= 5), **(dict(dmg=2, bloodied_dmg=2, haze=True) if T >= 3 else {})),
     'Demon Flips the Cart, starving': lambda T: OLD_DEMON(T),
     # the tree with no eye: flat immunities, a crit range and a still body
-    'Twenty Five Purities': lambda T: dict(eye=None, **(dict(kettle=True, crit=18, nights=2, still_water=2) if T >= 3 else {}),
+    'Twenty Five Purities': lambda T: dict(eye=None, cancel_cost=0, armor=1 + (T >= 5), **(dict(kettle=True, crit=18, nights=2, still_water=2) if T >= 3 else {}),
                                            **(dict(font=2, regen=1) if T >= 5 else {})),
     # one general-purpose assassin, and one with the Centipede's and Wolf's nodes
     'Shadow Arts': lambda T: dict(clan=None, armor=0, ambush=True, ambush_pen=9, poison=T if T >= 5 else 1, two_venoms=True,

@@ -1,7 +1,7 @@
 """Twenty Five Purities Path, before and after the tidy-up (branch by branch).
 
-How many more fights in 100 are won than by a fighter with no style in the same seat, each branch played to
-its keystone before it spends anything elsewhere. `party` has three fighters of other styles; `alone` is Lone
+Fights won in 100, with a fighter of no style in the same seat to compare. Each branch is played to
+its keystone before it spends anything elsewhere. The results are in playtest.md, "Twenty Five Purities, tidied up". `party` has three fighters of other styles; `alone` is Lone
 Hero, both as in diamond_soul.py. Anyone can Declare, so don't compare with the older tables.
 
 Run: python3 purities.py [N] [tiers] [party,alone] ['name;name']   a name is old|new:branch, then &settings

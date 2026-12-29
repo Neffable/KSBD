@@ -24,7 +24,7 @@ const srv = http.createServer((q, s) => {
     // a master of the path, saved before two old nodes became one
     await p.evaluate(TREE => {
       const D = JSON.parse(document.getElementById('ksbd-creator-data').textContent), s = JSON.parse(localStorage['ksbd-creator-v1']);
-      s.name = 'Ama Vantablack'; s.tier = 5; s.nodes = { [TREE]: ['root'].concat(D.trees.find(t => t.name === TREE).nodes.map(n => n.name), 'Bare Feet on Stone', 'Cold Breath') };
+      s.name = 'Ama Vantablack'; s.tier = 5; s.nodes = { [TREE]: ['root'].concat(D.trees.find(t => t.name === TREE).nodes.map(n => n.name), 'Bare Feet on Stone', 'Cold Breath', 'Unbent', 'No Illusion', 'Perfect Will', 'Guardian of the Font', 'Water Finds the Flaw') };
       s.form = TREE; s.loadout = []; s.weapon.kinds = ['Unarmed']; s.weapon.name = 'Bare hands'; s.tab = 'trees'; s.override = true; delete s.gave;
       window.addEventListener('beforeunload', () => { localStorage['ksbd-creator-v1'] = JSON.stringify(s); }, { once: true });
     }, TREE);
@@ -33,6 +33,8 @@ const srv = http.createServer((q, s) => {
     const hero = () => p.evaluate(() => Object.values(JSON.parse(localStorage['ksbd-play-roster-v1'])).find(x => x.name === 'Ama Vantablack'));
     await p.locator('#ksbd-creator [data-act=tab]', { hasText: /Trees/ }).first().click();
     const own = (await saved()).nodes[TREE]; A.equal(new Set(own).size, own.length, 'nobody owns a node twice');
+    A(!own.some(n => /^(Unbent|No Illusion|Perfect Will|Guardian of the Font|Water Finds the Flaw)$/.test(n)), 'nodes that are gone became others');
+    A.equal((await hero()).vesselArmor, 1); A.equal((await hero()).armor, 1, 'the Form gives 1 Armor, and Pure Vessel\'s comes in the fight');
     const pick = id => p.locator('.kc-gave select[data-i="' + id + '"]');
     A.equal(await p.locator('.kc-gave select').count(), 4, 'one choice for each keystone');
     A.deepEqual((await hero()).gave, []);
@@ -58,7 +60,7 @@ const srv = http.createServer((q, s) => {
     await p.goto(U + '/rules/play/');
     await p.evaluate(id => { window.K = KSBDPlay; const key = 'c:' + id; K.setup({ party: { [key]: 'me' }, enc: 'bridge', ask: true, speed: 0, wounds: { [key]: 2 }, tier: 0 }); const G = K.state(); G.round = 1; window.Q = G.units.find(u => u.key === key); K._t.takeTurn(Q); }, h.id);
     const box = p.locator('.kp-modal'); await box.waitFor();
-    A.match(await box.innerText(), /how clearly/i); A.match(await box.innerText(), /Clarity 3[\s\S]*\+6 damage[\s\S]*17\+[\s\S]*2 HP[\s\S]*Clarity 0/); await shot('eye');
+    A.match(await box.innerText(), /how clearly/i); A.match(await box.innerText(), /Clarity 3[\s\S]*\+6 damage[\s\S]*17\+[\s\S]*3 HP[\s\S]*Clarity 0/); await shot('eye');
     await box.locator('button', { hasText: 'Clarity 2' }).click();
     A.equal(await p.evaluate(() => K._t.clarityOf(Q)), 2);
     A.match(await p.locator('.kp-stance').first().innerText(), /First Purity: Clarity 2[\s\S]*\+4 damage/); await shot('turn');
