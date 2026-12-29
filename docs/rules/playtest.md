@@ -306,9 +306,47 @@ Four doctors together:
 - **Four healers were close to unbeatable at Tier V.** Each brought their own *Last Press*, and they won 99% of fights. Now only one *Last Press* works in a fight, however many doctors are in it.
 - **Long Ache holds the sworn doctor up.** Without it, statuses run out before the third arrives and four of them win under one fight in ten at Tier V.
 - **A real party hardly moves.** In the full table, with Ama as a doctor who keeps the oath, the custom party wins 88% of Hard and Deadly fights when she heals first and 89% when she works to put foes to sleep. It was 87% with the old tree.
-- **What to lower first.** If healing is too much at your table, take *Last Press* back to 1 HP and nothing more. *Point of Pain* used to give both Immobile and Dazed, and is now a choice between them (see [Statuses that came too easily](#statuses-that-came-too-easily)).
+- **A choice of points.** *Point of Pain* used to give both Immobile and Dazed, and is now a choice between them (see [Statuses that came too easily](#statuses-that-came-too-easily)).
 
-`python3 tools/combat-sim/builds.py doctors` prints the tables.
+`python3 tools/combat-sim/builds.py doctors` prints the tables, with the tree as it was then.
+
+## Medicine Palm, tidied up
+
+In December 2026 the tree was measured again, in a party and alone, and then changed. The oath stayed as it was. The party is one doctor and three fighters of other styles. *No style* is the same character with no tree at all. Each number is the share of fights won: 3,000 of each of three fights in a party, and 5,000 of each of four alone. The noise is about 1 point.
+
+| In a party | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| No style | 51% | 60% | 56% | 56% | 78% |
+| Healer, before | 43% | 53% | 59% | 77% | 92% |
+| Healer, now | 54% | 64% | 68% | 79% | 93% |
+| Sworn doctor, before | 43% | 57% | 59% | 64% | 91% |
+| Sworn doctor, now | 56% | 68% | 66% | 70% | 91% |
+| Fallen doctor, before | 46% | 58% | 58% | 61% | 81% |
+| Fallen doctor, now | 54% | 65% | 68% | 70% | 88% |
+| Sword Law | 65% | 72% | 71% | 71% | 91% |
+| Diamond Soul | 61% | 76% | 71% | 75% | 90% |
+| Head of John | 61% | 69% | 73% | 74% | 91% |
+
+| Alone | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| No style | 50% | 49% | 34% | 26% | 16% |
+| Healer, before | 46% | 44% | 32% | 21% | 50% |
+| Healer, now | 57% | 58% | 47% | 57% | 61% |
+| Sworn doctor, before | 46% | 83% | 83% | 90% | 86% |
+| Sworn doctor, now | 57% | 78% | 78% | 84% | 92% |
+| Fallen doctor, before | 47% | 48% | 35% | 40% | 29% |
+| Fallen doctor, now | 54% | 65% | 51% | 62% | 60% |
+| Sword Law | 76% | 74% | 66% | 53% | 62% |
+| Diamond Soul | 72% | 69% | 62% | 55% | 70% |
+| Head of John | 79% | 81% | 82% | 83% | 86% |
+
+- **Healing cost too much.** *Healing Press* took the turn's Press and gave no Flame, so at Tiers I and II a doctor did worse than someone with no style. Paying the usual 2 Flame is worth 11 to 13 points there.
+- **You can treat yourself.** You get a little less than an ally would, and that keeps the healer in a lone fight.
+- **Last Press costs 3 Flame.** For free it was worth about 8 points at Tier IV.
+- **Blood Runs Backward is a Press.** As a gambit it was rarely worth giving up the Strike for. As a Press it adds 3 to 8 points.
+- **Sleep is still the strong way to fight alone.** Putting one foe at a time out of the fight counts for more when it's the only foe. In a party it's in line with the other styles.
+
+The test leaves out distance, statuses on heroes and clearing them, the nodes shared with other trees, *Know Where It Hurts*, *Douse the Fire* and the capstone. `python3 tools/combat-sim/medicine_palm.py` prints the tables; add `alone` for the second.
 
 ## Miles and Lessons
 
@@ -350,7 +388,7 @@ Four of the build together:
 
 ## The beast's Hide
 
-[Howl of the Cursed](styles.md#howl-of-the-cursed) gives you a second health bar, the Hide, for as long as you're the beast, and makes you dangerous to your friends when it's gone. It was rebuilt in December 2026: Wildness, being beaten back and turning human in a fight all went. The script plays three characters: the *beast* who feeds and heals, the *leash* who keeps a hold on it, and the *curse* who spreads it. All of them change on their first turn. The script has no bands, so half the time a savage miss finds an ally at Close, and otherwise it hurts the beast. 3,000 fights a cell.
+[Howl of the Cursed](styles.md#howl-of-the-cursed) gives you a second health bar, the Hide, for as long as you're the beast, and makes you dangerous to your friends when it's gone. It was rebuilt in December 2026: Wildness, being beaten back and turning human in a fight all went. The tree has been [tidied up](#howl-of-the-cursed-tidied-up) since, and the script here still plays the older nodes. The script plays three characters: the *beast* who feeds and heals, the *leash* who keeps a hold on it, and the *curse* who spreads it. All of them change on their first turn. The script has no bands, so half the time a savage miss finds an ally at Close, and otherwise it hurts the beast. 3,000 fights a cell.
 
 One of the build in a bare party, which is closer to a real one:
 
@@ -492,6 +530,8 @@ Four of the build together:
 
 ## A companion beside every style
 
+These numbers are from before the tree was tidied up on 29 December 2026: see [Five Elements, tidied up](#five-elements-tidied-up).
+
 [Five Elements Internal Technique](styles.md#five-elements-internal-technique) is the first [companion art](styles.md#companion-arts): twelve abilities that work beside any Form. That makes it a danger to every other style at once, so it was run beside the strongest ones. Each cell shows the build without it, then with it. The script gives it the practice and two answers at Tier I, everything but the capstone at Tier III, and all of it at Tier V. 2,000 fights a cell.
 
 One of the build in a bare party, which is closer to a real one:
@@ -543,7 +583,7 @@ Four of the build together, every one of them with the companion:
 
 ### The hunt beside every style
 
-[Fierce Horse Soul](styles.md#fierce-horse-soul) used to be a full style, and came last of the 24 in [One of each style](#one-of-each-style). As the second companion art it went through the same fights. Several styles have been rebuilt since the tables above, so these were run again for everyone. Each cell shows the build alone, then with Five Elements, then with Fierce Horse Soul. 2,000 fights a cell.
+[Fierce Horse Soul](styles.md#fierce-horse-soul) used to be a full style, and came last of the 24 in [One of each style](#one-of-each-style). As the second companion art it went through the same fights. (It has been [tidied](#fierce-horse-soul-tidied) since, so these are the older numbers.) Several styles have been rebuilt since the tables above, so these were run again for everyone. Each cell shows the build alone, then with Five Elements, then with Fierce Horse Soul. 2,000 fights a cell.
 
 One of the build in a bare party:
 
@@ -769,6 +809,8 @@ The script leaves out the capstone, foes who learn to wait, and how well a real 
 
 ## The true form
 
+*These numbers are from before 29 December 2026, when 18 of the tree's nodes changed. The newer ones are in [Krayu Mat, tidied up](#krayu-mat-tidied-up).*
+
 Krayu Mat and Aguray Mat were rebuilt in December 2026 around the angel's [true form](styles/krayu-mat-and-aguray-mat.md#the-true-form) coming out of the armour in stages. The goal was to lift the style from about fifteenth to the group just under Ki Rata, where the lore puts it, and to make the player pay for it.
 
 At first each turn showed one more stage for free, and the Burning Crown burned friends as well. Later the same month both changed: **a stage now costs an action**, as many times a turn as you have actions, and **the fire burns only enemies**. To pay for the action, the soul's own blow in the Whole Form went from Tier + 2 to Tier x 2, plus 2.
@@ -793,9 +835,32 @@ At first each turn showed one more stage for free, and the Burning Crown burned 
 
 `python3 tools/combat-sim/builds.py souls` prints the table.
 
+## Krayu Mat, tidied up
+
+[Krayu Mat and Aguray Mat](styles.md#krayu-mat-and-aguray-mat) kept the stages of the true form, burning your soul, the keystones and the capstone. It got rules of its own for the rest: you choose how much to show, it was made to fight gods, fire has a price, holy fire knows its enemies, you aren't human, and the Old Law binds you. Eighteen nodes changed. Several of the Wings nodes now grow with each stage you show, and Aguray Mat has more to do for a fighter on their own.
+
+One fighter of the style, played up one branch, in fights with bands, pushes and foes that use their moves: how many more fights in 100 are won than with a fighter who has no style. Before / after, 2,560 fights a cell. The foes a lone fighter meets have a quarter more HP. Differences of 2 points are mostly luck.
+
+| Tier | Party: Wings | Party: Twin Soul | Party: Aguray Mat | Alone: Wings | Alone: Twin Soul | Alone: Aguray Mat |
+| --- | --- | --- | --- | --- | --- | --- |
+| I | 9 / 10 | 6 / 6 | 0 / 3 | 15 / 18 | 13 / 13 | 3 / 5 |
+| II | 8 / 9 | 4 / 4 | 12 / 10 | 22 / 24 | 18 / 18 | 13 / 15 |
+| III | 9 / 9 | 9 / 9 | 15 / 15 | 24 / 26 | 28 / 28 | 20 / 28 |
+| IV | 8 / 10 | 8 / 8 | 16 / 16 | 25 / 27 | 32 / 32 | 26 / 33 |
+| V | 13 / 13 | 12 / 13 | 14 / 14 | 25 / 25 | 25 / 25 | 20 / 25 |
+
+- **In a party, little has moved.** That was the aim: the style was already where the lore puts it.
+- **Aguray Mat is better alone,** by 5 points on average. Most of its old nodes only worked when an ally was hurt.
+- **Twin Soul is the same,** because only *Holy Fire Hands* changed there.
+- ***Law in the Bones* is worth almost nothing in the numbers.** It's there for the Old Law, and for the nodes that need it.
+- **Staying close pays.** An angel who hung back at Short with *Long Feathers* won about 6 fewer fights in 100. The longer reach is for when you can't close in.
+- **Not played by the script:** height, hiding and ambushes, *Kick From Above*, *Carried Out of It*, *Pinned Blossom*, the old *Light Before the Dark*, and the capstone.
+
+`python3 tools/combat-sim/krayu.py 2560 old:wings new:wings` runs one branch (also `twin` and `aguray`; add `modes=party` or `modes=solo`). The older `builds.py souls` still plays the tree from before.
+
 ## At your lowest
 
-In December 2026 [Invincible Heavy Crashing Wave](styles.md#invincible-heavy-crashing-wave) was rebuilt around humility. The lower a fighter has sunk, the more bodies their wave catches. It used to be an area Strike that was as good for a rich student as for a beggar.
+In December 2026 [Invincible Heavy Crashing Wave](styles.md#invincible-heavy-crashing-wave) was rebuilt around humility. The lower a fighter has sunk, the more bodies their wave catches. It used to be an area Strike that was as good for a rich student as for a beggar. This is the test of that first version. The tree has since been [tidied up](#crashing-wave-tidied-up), and the script still plays the older nodes.
 
 **How the script plays it.** One fighter of the style joins three others, as in [One of each style](#one-of-each-style), 2,500 fights for each number, so chance moves one by about 1 point. The fighter drinks a cup a turn while there's a crowd, and stops while their aim is still good against one or two foes. The wave goes through the mobs first and saves the toughest foe for last, when it's at its biggest. Two more fights were added: *Lone*, one Legend a Tier above the party, and *Horde*, three mobs of 8 and two standard foes.
 
@@ -977,7 +1042,7 @@ In December 2026 [Shivering Arrow](styles/shivering-arrow.md#judgment-and-the-dr
 - **The first version was far too weak**, worse than having no style at all. An archer who only draws makes no Flame and has nothing to put behind the arrow. That's why a Draw takes the place of your Press and gives 2 Flame.
 - **First things to change.** If it's too strong, make Hold 3 worth +6 damage and Hold 4 worth +10. If it's too weak, let only a hit of three times your Tier cost Hold, for everyone.
 
-The script leaves out bands, the capstone and *Road Warden*. Shooting from far away is worth more at a real table than it looks here, and so is *Pin*. It also lets every archer judge rightly.
+Some nodes have changed since, and [Shivering Arrow, tidied up](#shivering-arrow-tidied-up) has the newer numbers. The script leaves out bands, the capstone and *Road Warden*. Shooting from far away is worth more at a real table than it looks here, and so is *Pin*. It also lets every archer judge rightly.
 
 `python3 tools/combat-sim/builds.py archers` prints the first table. The second comes from changing `lure` in `ARROW`.
 
@@ -1612,7 +1677,6 @@ The fights also play the whole list now. They used to skip *Recite the Law*, *Vi
 
 That is all eight abilities, and the Wall is near the top of the target.
 
-
 ### The Juggernaut's rework
 
 The Juggernaut won 87%, and one combination did most of it. *Wrecking Ball* Strikes every foe at Close, and each hit set off *Earthshaker* on all the others, so a crowd took damage many times over. *Wrecking Ball* was worth 20 points, *Earthshaker* 12, and the other abilities 1 or nothing.
@@ -1631,7 +1695,6 @@ The Juggernaut won 87%, and one combination did most of it. *Wrecking Ball* Stri
 
 *Collide* and *Grab and Throw* still add no wins that the test can measure. They depend on what stands behind the foe.
 
-
 ### The Boss's rework
 
 The Boss won 80%, and the crew did nearly all of it. With no abilities at all the Boss won 76%. *Get Him!* and *Rally* each took an action that was better spent on a Strike, so they hardly came up.
@@ -1648,7 +1711,6 @@ The Boss won 80%, and the crew did nearly all of it. With no abilities at all th
 - ***Meat Shield*** costs 1 Flame.
 
 The abilities still add little each. The crew is often scattered by one good hit, and four of the five need lackeys. The size of the crew sets the Boss's strength: four lackeys win 73.5%.
-
 
 ### The Belligerent Knight, tougher
 
@@ -1690,7 +1752,6 @@ The Knight won 65%. Iron is the Path that takes the hits, so the strength it nee
 | Belligerent Knight | 74.8% | 80% | 66% | 80 / 73 / 68 / 72 / 80 | 70–81% |
 
 All four are on target, 1.8 points apart. They were 21.5 points apart before.
-
 
 ### Breath's rework
 
@@ -3569,6 +3630,73 @@ One Leisure Kicks fighter with three fighters of other styles: how many more fig
 
 `python3 tools/combat-sim/leisure.py` runs the table. It lets anyone Declare, so don't compare it with the older style tables. `builds.py proud`, further up this page, still plays the tree as it was before.
 
+## Fierce Horse Soul, tidied
+
+[Fierce Horse Soul](styles.md#fierce-horse-soul) kept its shape and got one idea to follow: *you chose one person, and you won't stop until they answer for it*. Nine of its twelve nodes changed. *Hardship*, *Breath Mends Body* and *Taken Alive* didn't.
+
+The main style is the average of seven: Sword Law, Pattram, Pankrash, Krayu Mat, Murderous Blade, Head of John and the Rider. *Free on top* adds the whole companion art to it. *Same XP* pays for the art by leaving out the main style's newest nodes. Fights won in 100, before / after. Differences of 1 point are mostly luck.
+
+One hunter with three fighters of other styles:
+
+| Tier | Main style only | Free on top | Same XP |
+| --- | --- | --- | --- |
+| I | 61 | 63 / 62 | the same |
+| II | 70 | 70 / 70 | 70 / 68 |
+| III | 69 | 70 / 68 | 64 / 64 |
+| IV | 73 | 74 / 74 | 69 / 68 |
+| V | 89 | 90 / 90 | 86 / 86 |
+
+One hunter alone, against ordinary groups:
+
+| Tier | Main style only | Free on top | Same XP |
+| --- | --- | --- | --- |
+| I | 74 | 77 / 76 | the same |
+| II | 74 | 77 / 76 | 75 / 73 |
+| III | 70 | 74 / 73 | 66 / 66 |
+| IV | 67 | 72 / 71 | 67 / 65 |
+| V | 69 | 74 / 73 | 66 / 66 |
+
+One hunter alone, against a single Legend. It's a Tier lower than the hunter, except at Tier I:
+
+| Tier | Main style only | Free on top | Same XP |
+| --- | --- | --- | --- |
+| I | 13 | 19 / 16 | the same |
+| II | 67 | 76 / 72 | 72 / 69 |
+| III | 81 | 87 / 87 | 80 / 80 |
+| IV | 59 | 75 / 72 | 65 / 62 |
+| V | 74 | 82 / 81 | 75 / 74 |
+
+- **It's still a side dish.** For the same XP it's level with the main style or a little behind. The one place it's ahead is alone against one strong foe, which is what it's for.
+- **The old pin wasn't worth using.** *Close and Pin* was a gambit, so it cost the turn's Strike and lowered the win rate. As a Press for 1 Flame it's safe to use. *Before* leaves the old pin out.
+- **Breath is stored by closing in, not by holding back a Strike.** It's capped at your Tier now. At Tier + 1, the art was 6 points better than the same XP at Tier II against a Legend.
+- **The fist runs instead of doubling.** A run-up of two bands and breath that counts twice were too strong together.
+- **The capstone isn't in the tables,** because it works once a story. In the one fight it's used, it takes a lone hunter from 81 to 88 against a Legend at Tier V.
+- **Not played by the script:** distance. It guesses how often a foe walks away or stands in the blast. It also leaves out the hunter's safety from pushes, Dazed, Stunned and Prone.
+
+`python3 tools/combat-sim/fierce_horse.py 1500 12345 party` runs the first table. Use `alone` or `legend` in place of `party` for the others.
+
+## Crashing Wave, tidied up
+
+[Invincible Heavy Crashing Wave](styles.md#invincible-heavy-crashing-wave) kept its Depth, its Burden, its cups and its wave, and got rules of its own for the rest: weakness is power, owning things holds you back, throw people into people, everything is a weapon, one lone foe is your bad day, and it's funny before it's frightening. Small gains of Flame and favours from friends made way for things that use your Depth or throw somebody. *Roll Them Back* and *Breakers* are gone.
+
+One fighter who owns nothing, played up one branch, in fights with bands, pushes and foes that use their moves: how many more fights in 100 are won than with a fighter who has no style. Before / after, 1,920 fights a cell. Differences of 2 points are mostly luck.
+
+| Tier | Party: The Wave | Party: Nothing to Cling To | Party: Off the Mountain | Alone: The Wave | Alone: Nothing to Cling To | Alone: Off the Mountain |
+| --- | --- | --- | --- | --- | --- | --- |
+| I | 5 / 6 | 6 / 8 | 5 / 5 | 1 / 2 | 2 / 3 | 0 / 0 |
+| II | 6 / 7 | 8 / 11 | 5 / 7 | 2 / 3 | 6 / 10 | 0 / 2 |
+| III | 5 / 6 | 8 / 10 | 3 / 6 | 4 / 6 | 9 / 13 | 2 / 7 |
+| IV | 8 / 10 | 8 / 10 | 9 / 15 | 7 / 14 | 12 / 14 | 5 / 16 |
+| V | 11 / 12 | 11 / 13 | 9 / 13 | 8 / 10 | 11 / 13 | 7 / 13 |
+
+- ***Off the Mountain* gained the most.** Being thrown into walls and other foes is worth about 4 points. The script puts a wall in one band out of four, so an open field makes the branch weaker and a crowded street makes it stronger.
+- **It jumps at Tier IV,** when *Kin Kiran's Fall* and *Crushing Return* add up against a wall. If that's too strong at your table, let *Crushing Return* count only against other foes. That takes about 2 points off in a party at Tiers IV and V.
+- **Alone, the style is still weak at Tiers I and II,** apart from *Nothing to Cling To*. There's nobody to throw anyone into.
+- ***Mendicant's Vow* is worth about 1 point** in a party, and so is *Ripples Spread*. *Swinging Wide* comes up once in ten fights, and it's there because it's funny.
+- **Not played by the script:** *Whatever's to Hand*, *Feet Like Roots*, *Unstoppable Push*, *Tide Pulls In*, the nodes that need another style, size and the capstone.
+
+`python3 tools/combat-sim/crashing_wave.py 1920 old:wave new:wave` runs one branch (also `low` and `off`; add `modes=party` or `modes=solo`, and `scene=0` after a build's name with an `&` for a field with no walls or drops).
+
 ## Flying Snow, tidied up
 
 [Flying Snow](styles.md#flying-snow) got one idea to follow: *you can't hit snow, until it all comes down at once*. Thirteen things changed. The Form, Drift, being solid, the crash and the capstone didn't.
@@ -3601,6 +3729,141 @@ The same fighter alone, 10,000 fights a cell, against foes with 1.4 times the us
 - **Not played by the script:** pushes, hiding, areas, real height, *Leap the Field*, *Lead Them a Dance*, *Laughing All the Way* and the capstone.
 
 `python3 tools/combat-sim/flying_snow.py` explains how to run it. It lets anyone Declare, so don't compare it with the older style tables.
+
+## Shivering Arrow, tidied up
+
+In December 2026 fifteen nodes of [Shivering Arrow](styles/shivering-arrow.md) changed. Judging, drawing, the Hold and the capstone stayed as [the held arrow](#the-held-arrow) describes. The old tree had three problems: waiting for a long draw barely beat shooting every turn, one ordinary Draw beat *Quick Shot*, and several nodes were quiet passives that would fit any archer.
+
+**Method.** One archer of each branch, in two tests. In the party test they fight beside three fighters of other styles, 6,000 fights for each number. In the other they fight alone, 8,000 fights for each number. Chance moves a number by about 1 point. Each number is the better of two plans: letting go at once, or waiting for Hold 3. Fights won, before / after:
+
+| In a party | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| The Long Draw | 58 / 59% | 68 / 69% | 65 / 66% | 72 / 73% | 88 / 90% |
+| Right and Proper | 59 / 58% | 71 / 69% | 67 / 66% | 74 / 75% | 89 / 89% |
+| Road Warden | 53 / 56% | 69 / 73% | 67 / 70% | 69 / 72% | 92 / 93% |
+| *No style* | 51% | 61% | 56% | 56% | 78% |
+| *Sword Law* | 65% | 72% | 71% | 71% | 91% |
+| *The Art of Cutting* | 57% | 68% | 77% | 78% | 98% |
+
+| Alone | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| The Long Draw | 76 / 76% | 72 / 72% | 64 / 66% | 61 / 72% | 59 / 76% |
+| Right and Proper | 75 / 80% | 79 / 79% | 69 / 70% | 63 / 65% | 64 / 66% |
+| Road Warden | 64 / 73% | 72 / 78% | 57 / 65% | 54 / 60% | 64 / 76% |
+| *No style* | 54% | 53% | 43% | 41% | 36% |
+| *Sword Law* | 80% | 77% | 73% | 67% | 80% |
+| *The Art of Cutting* | 64% | 70% | 78% | 75% | 97% |
+
+The Long Draw alone, after the change, by when the archer lets go:
+
+| | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| At once | 76% | 72% | 63% | 61% | 65% |
+| At Hold 3, or the longest draw | 72% | 68% | 66% | 72% | 76% |
+
+- **Road Warden gains at every Tier in both tests**: 1 to 4 points in a party, and 6 to 12 alone.
+- **Waiting now pays when you're alone from Tier III**, by 11 points at Tiers IV and V. At Tiers I and II letting go at once still wins about 4 more fights in 100. In a party the two plans come out within 3 points of each other.
+- **Meditate First is counted for one foe in four.** The test takes it that you rarely had a scene to meditate on the foe beforehand. If your archer always does, Right and Proper is stronger than it looks here.
+- **Quick Shot at Hold 3 was far too strong.** It added 23 points at Tier I in a party, so it counts as Hold 1, or 2 with *Thorned Arrow*.
+- **The keystone of *Breaking Day* is worth about 5 points alone** at Tiers IV and V. *Here It Comes* made no difference the test could measure.
+- **First things to change.** If Road Warden is too strong, let *Thorned Arrow* add 2 damage instead of a point of Hold. If the long draw is too weak at high Tiers, give *Peregrine's Eye* your whole Tier for the fourth Hold.
+
+`python3 tools/combat-sim/arrow.py 1000 'draw:new&go=3;road:new' party` plays two of the builds, and the top of the script lists what it leaves out. The tables in [One of each style](#one-of-each-style) still use the old tree.
+
+## Five Elements, tidied up
+
+[Five Elements Internal Technique](styles.md#five-elements-internal-technique) got one idea to follow: *the first blow of each kind breaks on you, and then you give it back*. Four abilities changed and one is new, *One Feeds the Other*, so the order of the cycle matters from Tier II. The seals, the cycle and the capstone didn't change.
+
+It's a side dish, so it should never beat putting the same XP into your main style. This test plays it beside eight of them: Sword Law, Pankrash, Pattram Sword Hand, Head of John, Murderous Blade, Krayu Mat, Empty Palms and the Endless Path rider. Tier I uses only the four whose Form can be played without its Tier I abilities: Sword Law, Pankrash, Pattram and Murderous Blade. Each number is how many more fights in 100 are won than by the same fighter with that XP unspent. Differences of 1 or 2 points are mostly luck.
+
+| | Tier I | Tier II | Tier III | Tier IV | Tier V |
+| --- | --- | --- | --- | --- | --- |
+| **One in a mixed party**: Five Elements before | 2 | 3 | 2 | 3 | 2 |
+| Five Elements after | 2 | 3 | 4 | 4 | 3 |
+| The same XP in the main style | 3 | 2 | 6 | 7 | 4 |
+| **Alone**: Five Elements before | 3 | 3 | 5 | 4 | 4 |
+| Five Elements after | 3 | 5 | 7 | 8 | 9 |
+| The same XP in the main style | 4 | 2 | 7 | 8 | 6 |
+| **All four in the party**: Five Elements before | 11 | 10 | 11 | 10 | 11 |
+| Five Elements after | 11 | 11 | 16 | 14 | 14 |
+| The same XP in the main style | 7 | 8 | 24 | 18 | 20 |
+
+- **From Tier III, a party does better with the main style.** At Tier II the companion is ahead by a little, as it was before. The script has no distances, and many Tier II abilities are about movement.
+- **Alone at Tier V it's ahead by 2 points.** That comes from Pattram, whose late abilities make it do worse alone in this script.
+- **It wants your interrupt.** With half of the rounds' interrupts spent on something else, the lone fighter gains only 3 to 4 points from Tier II up.
+- **Watch Pankrash alone at Tier V.** The companion gives it 15 points, against 5 for its own abilities.
+- **A seal still takes off 1.** At 2 damage from Tier V, a lone fighter gained about 11 points there, against 7 for the main style.
+- **Making the cycle cost your interrupt was worse.** Breaking the fed seal yourself then lost a lone fighter more than it gave at Tiers III and IV, and the capstone hardly ever came up.
+- **What to change first.** If it's still too good alone, take the extra vigor out of *Shelter of the Branches*.
+- **Not played by the script:** Earth's push, Water's step and the status it ends. *The Mountain Leans* is counted as a lost turn for the foe half the time in a party, and 8 times in 10 alone. That's a guess.
+
+`python3 tools/combat-sim/five_elements.py` explains how to run it. It lets anyone Declare, so don't compare it with the older style tables.
+
+## Vertigo Bullet, tidied
+
+[Vertigo Bullet](styles.md#vertigo-bullet) got one idea to follow: *a gun is a fist that arrives early*. Vertigo is the only thing to count, every branch builds it or spends it, and A Bullet with a Will stops being the long-range branch: its bullets curve and come back while you stay close. Twenty things changed. The Form, how Vertigo is counted, the three branches and the capstone didn't.
+
+One gunfighter with three fighters of other styles: how many fights in 100 the party wins. Before / after, 15,000 fights a cell, three kinds of fight averaged. Differences of 1 point are mostly luck.
+
+| Tier | No style | The Gun Is a Fist | Which Way Is Up | A Bullet with a Will | Sword Law | The Art of Cutting |
+| --- | --- | --- | --- | --- | --- | --- |
+| I | 51 | 55 / 55 | 52 / 56 | 54 / 53 | 65 | 57 |
+| II | 60 | 65 / 68 | 62 / 66 | 65 / 69 | 73 | 69 |
+| III | 55 | 60 / 64 | 58 / 62 | 65 / 68 | 72 | 76 |
+| IV | 56 | 66 / 70 | 61 / 75 | 69 / 72 | 71 | 78 |
+| V | 78 | 85 / 88 | 82 / 89 | 88 / 89 | 91 | 98 |
+
+The same fighter with no party, 20,000 fights a cell, four small fights averaged:
+
+| Tier | No style | The Gun Is a Fist | Which Way Is Up | A Bullet with a Will | Sword Law | The Art of Cutting |
+| --- | --- | --- | --- | --- | --- | --- |
+| I | 50 | 60 / 60 | 57 / 62 | 58 / 57 | 76 | 61 |
+| II | 49 | 66 / 68 | 60 / 75 | 60 / 73 | 74 | 66 |
+| III | 34 | 47 / 48 | 37 / 58 | 43 / 60 | 66 | 71 |
+| IV | 26 | 58 / 63 | 33 / 59 | 46 / 63 | 53 | 65 |
+| V | 16 | 46 / 56 | 34 / 57 | 45 / 52 | 62 | 94 |
+
+- **The fist never got the foe dizzy.** About 80% of its Strikes hit a foe with 1 Vertigo, where the Form gives nothing. With *Reload on the Beat* and *Elbow, Barrel, Knee* giving Vertigo, that's about 3% at Tier III.
+- ***Elbow, Barrel, Knee* keeps its curse.** Trading the curse for the Vertigo cost the fist about 6 points alone at Tier II.
+- ***Which Way Is Down* takes your Press.** In place of your Strike, as gambits usually are, it was slightly worse than never using it.
+- ***Bullet Meets Bullet* at any distance** is worth about 4 points at Tier III, and *Still in the Air* 1 at most.
+- **What to lower first.** *Shoot From the Fall*. It's worth up to 9 points at Tier III.
+- **Not played by the script:** pushes, bands, cover, the curve of *Round the Corner*, *No Such Thing as a Fair Draw*, *It's Catching*, *The Argument* and the capstone.
+
+`python3 tools/combat-sim/vertigo.py` runs the first table, and adding `alone` runs the second. `builds.py gunfighters`, further up this page, still plays the tree as it was before.
+
+## Howl of the Cursed, tidied up
+
+[Howl of the Cursed](styles.md#howl-of-the-cursed) got one idea to follow: *the beast is stronger than you, and it doesn't care who your friends are*. The Hide, being savage and the craving didn't change. Being savage used to be only bad, so The Beast now makes it worth the risk. No node hands out or takes small amounts of Flame any more.
+
+One cursed fighter with three fighters of other styles: how many fights in 100 the party wins, before / after. 15,000 fights a cell over a Hard fight, a Deadly fight and a crowd. A gap of 2 or less can be chance.
+
+| Tier | No style | The Beast | The Leash | The Curse |
+| --- | --- | --- | --- | --- |
+| I | 51 | 61 / 60 | 58 / 58 | 63 / 62 |
+| II | 60 | 71 / 72 | 69 / 72 | 76 / 77 |
+| III | 55 | 72 / 75 | 68 / 70 | 74 / 74 |
+| IV | 56 | 79 / 80 | 71 / 73 | 80 / 82 |
+| V | 78 | 90 / 92 | 88 / 89 | 91 / 94 |
+
+The same fighter alone, on the Lone Hero rules, against an elite, two standard foes, or a standard foe and a mob:
+
+| Tier | No style | The Beast | The Leash | The Curse |
+| --- | --- | --- | --- | --- |
+| I | 78 | 89 / 90 | 87 / 89 | 92 / 92 |
+| II | 77 | 89 / 90 | 86 / 90 | 91 / 94 |
+| III | 69 | 90 / 93 | 83 / 87 | 86 / 90 |
+| IV | 64 | 91 / 92 | 87 / 90 | 87 / 94 |
+| V | 57 | 91 / 94 | 86 / 92 | 86 / 95 |
+
+- **A savage miss alone isn't too heavy.** It costs a lone beast 1 to 3 wins in 100. It comes up less than once a fight, because a Press can't miss.
+- **Letting the Hide break is a fair bet.** A Tier III beast that is savage all fight, whatever its Hide has left, wins 75 in 100 in a party, the same as one that isn't. Before, it won 71 against 72.
+- **The capstone's two ways are level.** Savage claws made *the beast wins* 1 to 3 points better, so its Hide is half again as big, not twice. *You win* gives up the claws and gets +2 damage, not +1. At Tier V they win 90 to 94 in a party either way.
+- **The Pack had to be small.** A beast that deals your full Tier every turn was worth about 5 points in a party at Tier IV. Half of it is worth about 2.
+- **What to lower first.** *Bad Blood*. Two damage at Tier III took a lone Curse from 90 to 93.
+- **What the script leaves out.** Where people stand, pushes and throws, *Pounce*, *Shrug Off the Spears*, *Eat Like a Beast*, *Breathe First*, *Second Skin*, *Half-Changed*, *On My Terms*, *The Beast Learns*, *Fever* and *Turn on Them*.
+
+`python3 tools/combat-sim/howl.py` explains how to run it. It lets anyone Declare, so don't compare it with the older style tables.
 
 ## Pilgrim Fist, tidied up
 

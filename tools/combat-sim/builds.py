@@ -457,6 +457,7 @@ BUILDS = {
     # V adds Breath Held Long, Fifteen Miles (keystone: Hold 1 from the start), Over the Horizon, It Can
     #      Hear the String, Tyrant's Bane, Seeking Flight (keystone: +2 damage), Wild with Joy.
     'Shivering Arrow': lambda T: judging(T),
+    # This is still the tree from before its tidy-up in December 2026; arrow.py plays the new one.
     # The same nodes, let go as soon as there's Flame for it, and never before the last stage.
     'Shivering Arrow, hasty': lambda T: judging(T, wait=1),
     'Shivering Arrow, patient': lambda T: judging(T, wait=9),
@@ -817,6 +818,9 @@ def clash(a, t, m):
         t.F -= bid
         return False
     t.intr_round = ROUND[0]
+    for x, y in ((a, t), (t, a)):
+        if ((getattr(x, 'm', None) or {}).get('vert') or {}).get('argue'):
+            dizzy(x, y)  # The Argument
     if m.get('heavy') and random.random() > RANGED:
         take(t, max(0, a.T - getattr(t, 'Armor', 0)))  # Weight of the Blade: you can stop a sword, not its weight
     win = t.F > bid
@@ -1747,9 +1751,10 @@ def take(t, d, src=None):
             d //= 2
         elif not any('last' in q.used for q in getattr(t, 'team', ())):  # Last Press: one a fight, whoever has it
             for q in getattr(t, 'team', ()):
-                if q is not t and q.alive() and q.m.get('last_press'):
+                if q is not t and q.alive() and q.m.get('last_press') and q.F >= q.m.get('last_cost', 0):
                     q.used.add('last')
-                    d = t.HP + v - 1 - q.T
+                    q.F -= q.m.get('last_cost', 0)
+                    d = t.HP + v - 1 - (0 if q.m.get('last_bare') else q.T)
                     break
     if v:
         soak = min(v, d); t.vig = v - soak; d -= soak
@@ -1792,11 +1797,14 @@ def take(t, d, src=None):
 
 
 # Five Elements Internal Technique, a companion art (styles.md#companion-arts):
-# seals=dict(answers=..., ups=..., cycle=..., cap=...). A foe's element is drawn
+# seals=dict(answers=..., ups=..., pair=..., cycle=..., cap=...), and since the tidy-up of 29 December 2026
+# free (a fed seal costs and gives no Flame), fire (its damage), own (more vigor with no ally at Close) and
+# hold (how often The Mountain Leans costs the foe a turn). five_elements.py plays it. A foe's element is drawn
 # to match the compendium's Attacks lines: about half blades and guns, four in
 # ten bodies, and the rest split between the other three.
 CYCLE = ('wood', 'fire', 'earth', 'metal', 'water')
 ELEMENTS = ('metal',) * 10 + ('wood',) * 8 + ('fire', 'earth', 'water')
+BESIDE = 0.6  # how often an ally is at Close to you
 SOFTEN = [1]   # what a seal takes off a hit
 BUSY = [0.0]   # how often your interrupt is already spent on something else
 
@@ -1805,16 +1813,29 @@ def after(el):
     return CYCLE[(CYCLE.index(el) + 1) % 5]
 
 
+def feeds(c):
+    """The seal the last one fed, if it still holds. One Feeds the Other needs both answers."""
+    s = c.m['seals']
+    if c.last is None or not (s.get('cycle') or s.get('pair')):
+        return None
+    nxt = after(c.last)
+    if nxt in c.broken or not s.get('cycle') and not {c.last, nxt} <= set(s['answers']):
+        return None
+    return nxt
+
+
 def break_seal(c, el, self_made=False):
     s = c.m['seals']
     fed = c.last is not None and el == after(c.last)
+    STAT['seal'] += 1
     c.run = c.run + 1 if fed else 1
     c.broken.add(el)
     c.held = c.last = el
-    if fed and s.get('cycle'):  # Each Feeds the Next
+    if fed and s.get('cycle') and not s.get('free'):  # Each Feeds the Next, before 29 December 2026
         c.F = min(10, c.F + FEED[self_made])
-    if s.get('cap') and c.run == 5:  # Five Breaths, One Body
+    if s.get('cap') and c.run == 5 and (s['cap'] != 'halo' or ROUND[0] >= HALO_ROUND):  # Five Breaths, One Body
         c.whole, c.run, c.broken = True, 0, set()
+        STAT['whole'] += 1
 
 
 def soften(t, d, src):
@@ -1828,13 +1849,13 @@ def soften(t, d, src):
     if not hasattr(src, 'element'):
         src.element = random.choice(ELEMENTS)
     can = [src.element] if src.element not in t.broken else []
-    if s.get('cycle') and t.last and after(t.last) not in t.broken:
-        can = [after(t.last)]  # fed: any hit will do
+    if feeds(t):
+        can = [feeds(t)]  # fed: any hit will do
     if not can:
         return d
     t.intr_round = ROUND[0]
     break_seal(t, can[0])
-    return max(0, d - SOFTEN[0])
+    return max(0, d - s.get('soft', SOFTEN[0]))
 
 
 def answer(a, t, enemies):
@@ -1844,17 +1865,32 @@ def answer(a, t, enemies):
     if not s or not a.held:
         return False
     known = [e for e in (CYCLE if a.whole else (a.held,)) if e in s['answers']]
+    ups = s.get('ups') or ()
+    ups = CYCLE if ups is True else ups
+    STAT['answers'] += len(known)
     first = a.held if a.held in s['answers'] else None
     a.held, a.whole = None, False
     if 'wood' in known:
-        a.vig = min(a.maxHP // 4, getattr(a, 'vig', 0) + a.T)
+        near = [p for p in getattr(a, 'team', ()) if p is not a and p.alive()] if 'wood' in ups else []
+        if near and random.random() < BESIDE:  # Shelter of the Branches
+            q = min(near, key=lambda p: p.HP + getattr(p, 'vig', 0))
+            q.vig = max(getattr(q, 'vig', 0), min(q.maxHP // 4, getattr(q, 'vig', 0) + a.T))
+        plus = s.get('own', 0) if 'wood' in ups else 0
+        a.vig = max(getattr(a, 'vig', 0), min(a.maxHP // 4, getattr(a, 'vig', 0) + a.T + plus))
     if 'fire' in known:
-        for e in [t] + ([e for e in at_close(enemies) if e is not t] if s.get('ups') else []):
+        for e in [t] + ([e for e in at_close(enemies) if e is not t] if 'fire' in ups else []):
             if e.alive():
-                take(e, FIRE[0])
-    if 'metal' in known and s.get('ups') and t.mob is None:
+                take(e, s.get('fire', FIRE[0]))
+    if 'earth' in known and 'earth' in ups and t.alive():
+        if s.get('hold') and t.mob is None and random.random() < s['hold']:
+            t.held_down = True  # The Mountain Leans
+    if 'metal' in known and 'metal' in ups and t.mob is None:
         t.press += 1
-    if s.get('cycle') and first and a.breathed != ROUND[0] and after(a.last) not in a.broken and a.F + FEED[1] >= 0:
+    if s.get('free'):
+        if first and a.breathed != ROUND[0] and feeds(a) and s.get('cycle'):
+            a.breathed = ROUND[0]
+            break_seal(a, feeds(a), True)
+    elif s.get('cycle') and first and a.breathed != ROUND[0] and after(a.last) not in a.broken and a.F + FEED[1] >= 0:
         a.breathed = ROUND[0]
         break_seal(a, after(a.last), True)
     return 'metal' in known
@@ -1867,22 +1903,34 @@ HUNT = dict(cap=1, take=2, guilty=1)  # breath held above your Tier; HP taken al
 
 
 def breathe(a, n):
-    a.breath = min(a.T + HUNT['cap'], a.breath + n)
+    a.breath = min(a.T + a.m['hunt'].get('cap', HUNT['cap']), a.breath + n)
 
 
 def let_go(a, t):
     """A Strike hits the Quarry: the breath goes into the blow, or mends you if you need it more."""
     h = a.m['hunt']
+    if h.get('keep') and t.mob is None and 'fist' not in a.used and h.get('fist') and ROUND[0] < HALO_ROUND:
+        return 0  # it's saving the breath for the Fist
     k, a.breath = a.breath, 0
-    if h.get('fist') and 'fist' not in a.used and ROUND[0] >= HALO_ROUND and k >= 4:
+    if h.get('fist') and 'fist' not in a.used and ROUND[0] >= HALO_ROUND and k >= h.get('from', 4):
         a.used.add('fist')  # Evil-Quelling Fist
-        return 2 * k + (getattr(t, 'Armor', 0) if getattr(t, 'guilty', False) else 0)
+        STAT['fist'] += 1
+        run = h.get('run', 0) * (random.random() < .5)  # the run-up, when there's room for one
+        if h.get('blast') and 'blast' not in a.used:
+            a.used.add('blast')
+            a.blast = a.maxHP
+            return a.maxHP
+        return h.get('times', 2) * k + run * h.get('run_times', 2) + (getattr(t, 'Armor', 0) if getattr(t, 'guilty', False) else 0)
     if h.get('mend') and a.HP <= a.maxHP // 2:
         a.HP = min(a.maxHP, a.HP + k)  # Breath Mends Body
         return 0
     return k
 
 
+BLAST = [0.6]  # how many of the other foes stand behind the Quarry when the blast goes off
+CHASE = [0.8]  # how often a hunter is near enough to follow a Quarry that goes for somebody else
+BREAK_FREE = [0.6]  # how often a foe held and Pacified spends an action on it, instead of taking the curse
+DRIFTS = [0.25]  # how often the Quarry has got away since your last turn, so that you close in again
 FIRE = [2]    # damage from Answer in Fire, ignoring Armor
 FEED = [1, -1]  # Flame for the next seal in the cycle: broken by a hit, and by yourself
 
@@ -1926,12 +1974,38 @@ def on_the_road(t, d, src):
 
 def hide_max(a):
     h = a.m['howl']
-    return (h['hide'] * a.T + h.get('pelt', 0)) * (2 if h.get('double') else 1)
+    return int((h['hide'] * a.T + h.get('pelt', 0)) * (2 if h.get('double') is True or h.get('double') == 1 else h.get('double') or 1) + .5)
+
+
+def mend(a, n):
+    """The Hide regains HP. A Name to Answer To, tidied: once a round it regains more, whatever mended it."""
+    h, was = a.m['howl'], a.hide
+    a.hide = min(hide_max(a), a.hide + n)
+    if h.get('call_name') and n > 0 and getattr(a, 'named_r', 0) != ROUND[0]:
+        a.named_r = ROUND[0]
+        a.hide = min(hide_max(a), a.hide + h['call_name'])
+    STAT['mend'] += a.hide - was
+
+
+def is_savage(a):
+    h = a.m['howl']
+    return bool(a.beast and not h.get('tame') and (not a.hide or h.get('lost')))
+
+
+def door(a, foes, scale, h):
+    """Bigger Than the Door: once a fight, the Strike is a Sweep at full damage. Who else it can reach."""
+    if not h.get('door') or 'door' in a.used or ROUND[0] < HALO_ROUND or not a.beast:
+        return []
+    return at_close(foes)
 
 
 def hide_breaks(a):
     """Howl of the Cursed: the Hide is gone, and the beast is savage until some of it is back."""
     h = a.m['howl']
+    if h.get('rehowl') and 'rehowl' not in a.used:
+        a.used.add('rehowl')  # Hackles Up, tidied: The Howl tears out of you
+        for f in a.foes_now:
+            f.howled = True
     if h.get('named') and 'named' not in a.used:
         a.used.add('named')  # It Knows My Name: once a fight, the last of it holds
         a.hide = 1
@@ -1950,7 +2024,8 @@ def mended(a):
         a.vig = a.old_vig
         own = min(n, a.maxHP - a.HP)
         a.HP += own
-        a.hide = min(hide_max(a), a.hide + n - own)
+        if n > own:
+            mend(a, n - own)
 
 
 def lash(a, allies, foes, t):
@@ -1958,7 +2033,10 @@ def lash(a, allies, foes, t):
     h = a.m['howl']
     if not a.beast or a.hide and not h.get('lost') or h.get('tame'):
         return
+    STAT['lash'] += 1
     near = [e for e in foes if e.alive() and e is not t]
+    if h.get('free_miss'):
+        return
     if h.get('named') and near and random.random() < MATE_CLOSE[0]:
         take(near[0], a.T)
         return
@@ -1978,13 +2056,17 @@ def beast_turn(a, h, allies, foes):
     if not a.changed:
         a.beast = a.changed = True
         a.hide, a.old_vig = hide_max(a), getattr(a, 'vig', 0)
+        a.foes_now = foes
+        for f in at_close(foes) if h.get('look') else ():
+            f.F = max(0, f.F - 1)  # The Look on Their Faces
     else:
         mended(a)
         if a.hide:
-            a.hide = min(hide_max(a), a.hide + h.get('knit', 0))  # Flesh Knits
+            if h.get('knit'):
+                mend(a, h['knit'])  # Flesh Knits
         elif h.get('back') and 'back' not in a.used and ROUND[0] > 1:
             a.used.add('back')  # Come Back
-            a.hide = h['back'] * a.T
+            mend(a, h['back'] * a.T)
             return 1
     if a.beast and h.get('call') and 'howl' not in a.used and ROUND[0] > 1:
         answered = 0
@@ -1999,6 +2081,10 @@ def beast_turn(a, h, allies, foes):
                     p.lucky = 1
                 else:
                     p.F = min(10, p.F + 1)
+        if h.get('self_howl') == 'hide':
+            mend(a, a.T)
+        elif h.get('self_howl') and not (h['self_howl'] == 'one' and answered):
+            a.lucky = 1  # Answering Howl, tidied: 'one' of you, you or an ally
         return 1
     return 0
 
@@ -2006,7 +2092,7 @@ def beast_turn(a, h, allies, foes):
 def beast_edge(a, h):
     if not a.beast:
         return h.get('half', 0)  # Half-Changed
-    return h['edge'] + (h.get('cornered', 0) if 2 * a.hide <= hide_max(a) else 0)
+    return h['edge'] + (h.get('cornered', 0) if 2 * a.hide <= hide_max(a) else 0) + (h.get('raw', 0) if is_savage(a) else 0) + h.get('maul', 0)
 
 
 # what each stage of the true form is worth
@@ -2487,10 +2573,21 @@ def turn(a, allies, enemies, cfg, foes_acted):
         bow = next((e for e in tgts if e.m.get('judge') and e.hold >= 2 and e.judged is a), None)
         if bow is not None and random.random() < ARROW['lure']:
             t = bow  # it knows who the arrow is for
+    chased = 0
+    if a.side == 'foe' and a.mob is None and acts:
+        for q in tgts:  # Run It Down: your Quarry goes for somebody else
+            if q is not t and q.prey is a and (q.m.get('hunt') or {}).get('chase') and getattr(q, 'intr_round', 0) != ROUND[0] and random.random() < CHASE[0]:
+                q.intr_round = ROUND[0]
+                STAT['chase'] += 1
+                if q.m['hunt']['chase'] == 'take' and q.HP * t.maxHP > t.HP * q.maxHP:
+                    t = q  # Every Step Followed: it has to deal with you
+                else:
+                    chased = 1
+                break
     prey = None
     if m.get('hunt') and a.side == 'pc' and t.mob is None:
         if a.prey is None or not a.prey.alive():
-            a.prey, a.breath = t, 0
+            a.prey, a.breath, a.closed = t, 0, True
         prey = t = a.prey
     scale = max(-3, min(3, a.T - t.T))
     if m.get('noscale') and scale < 0:
@@ -2507,8 +2604,18 @@ def turn(a, allies, enemies, cfg, foes_acted):
         scale -= 1
     if a.side == 'foe' and has(t, 'Prone'):
         scale += 1
+    if a.side == 'foe' and getattr(t, 'beast', False) and t.m['howl'].get('old_fear') and is_savage(t) and not shoots(a):
+        scale -= 1  # Old Fear
     if a.side == 'foe':
-        scale -= spite
+        scale -= spite + chased
+        if getattr(a, 'pinned', None):
+            if a.pinned == 'peace' and random.random() < BREAK_FREE[0]:
+                acts -= 1  # Without Harm: an action to break free
+            elif a.pinned == 'peace':
+                scale -= 1  # or fight on Pacified
+            elif len(tgts) > 1 and random.random() < CLAN['wire']:
+                acts -= 1  # Close and Pin: Immobile, and the foe it wants is somewhere else
+            a.pinned = None
         if a.mob is not None and (t.m.get('hunger') or {}).get('whisper'):
             scale -= 1  # Name Spoken in Whispers
         if bow is not None and t is not bow:
@@ -2524,6 +2631,15 @@ def turn(a, allies, enemies, cfg, foes_acted):
             t = next((e for e in enemies if e.alive()), t)
     if a.side == 'foe' and getattr(a, 'vert', 0) >= 2 and (t.m.get('vert') or {}).get('sick'):
         scale -= 1  # Sick to the Stomach
+    if a.side == 'foe':
+        a.vprone = False  # its free move goes on standing up
+        if getattr(a, 'late', 0):
+            late, a.late = a.late, 0
+            take(a, late)  # Still in the Air
+            if not a.alive():
+                return
+        if getattr(a, 'robbed', False) and acts:
+            acts, a.robbed = acts - 1, False  # an action to get its weapon back
     vt = m.get('vert')
     if vt is not None and acts:
         circled(a, t, enemies)
@@ -2615,6 +2731,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
     if getattr(a, 'wired', False) and random.random() < CLAN['wire']:
         acts -= 1  # Immobile, and the foe it wants is somewhere else
     a.wired = False
+    if getattr(a, 'held_down', False):  # The Mountain Leans: pushed away and Immobile, for a turn
+        a.held_down, acts = False, 0
     if pressed:
         acts -= 1
     struck = dazed  # a gambit takes the Strike's place
@@ -2637,7 +2755,22 @@ def turn(a, allies, enemies, cfg, foes_acted):
             a.again -= 1
             struck = False
         exposed = has(t, 'Exposed') or (m.get('ambush') and not a.first_done)
-        if prey is t and not struck and a.F >= 3 and m['hunt'].get('take') and (a.F < t.guard or a.F + a.Edge - armor_t < t.HP) and t.HP + getattr(t, 'vig', 0) <= a.T * (HUNT['take'] + (HUNT['guilty'] if getattr(t, 'guilty', False) else 0)):
+        if (prey is t and not struck and m['hunt'].get('pin') is True and not getattr(t, 'pinned', None) and a.F >= 2 and a.F < t.guard and not exposed
+                and (pressed or press_hits or acts == 1) and t.HP + getattr(t, 'vig', 0) > a.F + a.Edge - armor_t):
+            a.F -= 2  # Close and Pin, on a turn with too little Flame to Strike
+            STAT['pin'] += 1
+            if roll(scale + sim.attack_bonus(a)) + aim >= t.Def:
+                harm = m['hunt'].get('harm')
+                t.pinned = 'peace' if harm == 'old' or harm and t.HP <= t.maxHP // 2 else 'held'
+                a.held_it = True
+            else:
+                a.F = max(0, a.F - 1)
+            struck = True
+            acts -= 1
+            continue
+        tk = m['hunt'].get('limit', (HUNT['take'], HUNT['guilty'])) if prey is t else None
+        if prey is t and not struck and a.F >= 3 and m['hunt'].get('take') and (a.F < t.guard or a.F + a.Edge - armor_t < t.HP) and t.HP + getattr(t, 'vig', 0) <= a.T * (tk[0] + (tk[1] if getattr(t, 'guilty', False) else 0)):
+            STAT['taken'] += 1
             a.F -= 3  # Taken Alive
             if roll(scale + sim.attack_bonus(a)) + aim >= t.Def:
                 t.HP = 0
@@ -2672,11 +2805,24 @@ def turn(a, allies, enemies, cfg, foes_acted):
             acts -= 1
             continue
         g = m.get('gambit')
-        if (vt and vt.get('down') and not struck and t.mob is None and getattr(t, 'vert', 0) >= 3 and a.F >= 3 and a.F < t.guard
+        if (vt and vt.get('down') == 'press' and not pressed and t.mob is None and ('down', id(t)) not in a.used and getattr(t, 'vert', 0) >= 3
+                and a.F - 3 >= t.guard and not has(t, 'Stunned')):
+            a.F -= 3  # Which Way Is Down, in place of a Press
+            if roll(scale + sim.attack_bonus(a)) + aim >= t.Def:
+                t.st['Stunned'] = 1
+                a.used.add(('down', id(t)))
+                t.vert, t.vprone = 0, True  # +1 boon on attacks against it
+            else:
+                a.F = max(0, a.F - 1)
+            pressed = True
+            acts -= 1
+            continue
+        if (vt and vt.get('down') not in (None, 0, 'press') and not struck and t.mob is None and (vt['down'] is True or t.turns > 1 and ('down', id(t)) not in a.used) and getattr(t, 'vert', 0) >= 3 and a.F >= 3 and a.F < t.guard
                 and not exposed and not has(t, 'Stunned')):
             a.F -= 3  # Which Way Is Down
             if roll(scale + sim.attack_bonus(a)) + aim + 1 >= t.Def:
                 t.st['Stunned'] = 1
+                a.used.add(('down', id(t)))
                 t.vert = 0
             else:
                 a.F = max(0, a.F - 1)
@@ -2745,6 +2891,10 @@ def turn(a, allies, enemies, cfg, foes_acted):
         if not struck and m.get('under') and id(t) not in a.unders and pressed and t.mob is None and t.guard - m['under'] <= a.F < t.guard and a.F >= 3:
             a.unders.add(id(t))  # Through the Guard, 2 below Guard or 3 with Guard Means Nothing
             feed = a.under_now = True
+        blind = False
+        if vt and vt.get('fire') and 'fire' not in a.used and not struck and pressed and t.mob is None and getattr(t, 'vert', 0) >= 3 and a.F >= 3 and not exposed and not feed and (a.F < t.guard or armor_t >= 3) and vt['fire'] != 'old':
+            a.used.add('fire')
+            feed = blind = True  # Fire Without Looking
         if m.get('pride') and not m['pride'].get('never') and a.contempt and not struck and t.mob is None and 1 <= a.F < t.guard and t.HP <= t.maxHP // 2 and (
                 t.HP + getattr(t, 'vig', 0) <= a.F + a.Edge - (0 if m['pride']['pen'] else armor_t) + (m['pride']['dmg'] + m['pride'].get('bet', 0)) * a.contempt):
             feed = True  # the killing blow ignores Guard
@@ -2830,13 +2980,26 @@ def turn(a, allies, enemies, cfg, foes_acted):
             if sn and (a.leapt or a.drift >= min(sn['at'], sn['cap'])):
                 a.falling = True
                 weigh(a, True)
+            burst, spun = 0, getattr(t, 'vert', 0)
+            STAT['v%d' % spun] += vt is not None and t.mob is None
+            STAT['vmob'] += vt is not None and t.mob is not None
+            if vt and vt.get('double') and getattr(a, 'barrels', 0) < vt['double'] and getattr(t, 'vert', 0) >= vt.get('double_at', 2) and t.mob is None and not blind and a.F >= vt.get('double_from', 4) and sim.flame(a.F) + a.Edge + a.T + m.get('dmg', 0) + 2 - max(0, armor_t - m.get('pen', 0)) < t.HP + getattr(t, 'vig', 0):
+                a.barrels = getattr(a, 'barrels', 0) + 1
+                burst, t.vert = sim.flame(a.F), 0  # Both Barrels: the wager counts twice
+            elif vt and vt.get('spend') and t.mob is None and getattr(t, 'vert', 0) >= 1 and not blind:
+                v = t.vert
+                have = sim.flame(a.F) + a.Edge + a.T + m.get('dmg', 0) + max(0, v - 1) - max(0, armor_t - m.get('pen', 0))
+                left = t.HP + getattr(t, 'vig', 0)
+                if v >= vt.get('spend_at', 3) or have < left <= have + vt['spend'] * v - max(0, v - 1):
+                    burst, t.vert = vt['spend'] * v, 0  # Point of Contact
             back, how = turned(a, t, m, allies) if a.side == 'foe' else (0, None)
             a.F -= back
-            clashed = how == 'turned' or not how and CLASH[0] and not hands and clash(a, t, m)
+            clashed = how == 'turned' or not how and CLASH[0] and not hands and not blind and not (vt and vt.get('nobody') and getattr(t, 'vert', 0) >= 3) and clash(a, t, m)
             sb = m.get('first_boon', 0) if not a.first_done else 0
             if m.get('count') and t.mob is None and id(t) not in a.unders:
                 a.unders.add(id(t))  # Count the Points: the first Strike at each foe you've Pressed
                 sb += m['count'] if press_hits else 0
+            sb += getattr(t, 'vprone', False) and a.side == 'pc' and (vt is not None or not shoots(a))
             sb += getattr(a, 'lucky', 0)  # a boon from an ally's upgrade
             if pr and pr.get('mockboon') and getattr(t, 'mocked', (None, 0))[0] is a and t.mocked[1] >= ROUND[0] - 1:
                 sb += 1  # Laugh at Them
@@ -2883,6 +3046,16 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     roll(scale + sim.attack_bonus(a)) + getattr(a, 'strike_hit', 0)
                 r = min(r, r2) if tm.get('paradox') else r2
             tdef = t.Def + (2 if tm.get('zero_def') and t.F == 0 else 0) + lesson_def(t, a) + ((tm.get('def_far', 0) if shoots(a) else tm.get('def_near', 0)) if 'def_far' in tm or 'def_near' in tm else 0)
+            if says and vt and vt.get('say') and getattr(t, 'vert', 0) >= vt['say']:
+                r += random.randint(1, 6)  # Say It and Fire
+            if vt and vt.get('back') and r < tdef and not clashed and getattr(t, 'vert', 0) >= vt['back']:
+                t.vert = 0  # Will in the Bullet: it comes back
+                r = roll(scale + sb + sim.attack_bonus(a)) + getattr(a, 'strike_hit', 0) + aim
+            if vt and r < tdef and not clashed:
+                if vt.get('past'):
+                    dizzy(a, t)  # Past Your Ear
+                if vt.get('still'):
+                    t.late = a.T  # Still in the Air
             if getattr(a, 'dying', False):
                 r = max(r, tdef)  # The Life Cut: it can't miss
             if r < tdef and (tm.get('lesson') or {}).get('miss') and a.side == 'foe' and id(a) not in t.lessons:
@@ -2909,8 +3082,18 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 if foil is None:
                     r = -1
                 cursed = (1 if hazy else 0) + (1 if has(a, 'Angry') else 0) + (1 if tm.get('too_angry') and getattr(a, 'mad', None) is t else 0) + (foil or 0) + (1 if has(a, 'Blinded') else 0)
+                tv = tm.get('vert') or {}
+                met = tv.get('meet') and getattr(t, 'intr_round', 0) != ROUND[0] and (tv['meet'] == 'any' or shoots(a)) and a.mob is None
+                if met:
+                    t.intr_round = ROUND[0]  # Bullet Meets Bullet
+                    cursed += 1
                 if cursed and r >= t.Def:
                     r -= max(random.randint(1, 6) for _ in range(cursed))
+                if met and r < t.Def:
+                    if tv['meet'] == 'any':
+                        dizzy(t, a)
+                    else:
+                        a.F = max(0, a.F - 1)
                 if tm.get('flicker') and r >= t.Def and t.F >= tm.get('flicker_cost', 0) and getattr(t, 'intr_round', 0) != ROUND[0]:
                     t.F -= tm.get('flicker_cost', 0)
                     t.intr_round = ROUND[0]  # Flicker Away: rolled twice, and the worse one counts
@@ -2986,6 +3169,9 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 if random.randint(1, 6) >= tm['stagger']:
                     r = -1
                     t.F = min(10, t.F + tm.get('stagger_flame', 0))
+            if r < tdef and (tm.get('vert') or {}).get('slide') and a.mob is None and getattr(t, 'intr_round', 0) != ROUND[0] and getattr(a, 'vert', 0) < 2:
+                t.intr_round = ROUND[0]
+                dizzy(t, a)  # Slide Under
             if r < tdef and (tm.get('vert') or {}).get('wrong') and getattr(a, 'vert', 0) >= 2 and getattr(t, 'intr_round', 0) != ROUND[0]:
                 t.intr_round = ROUND[0]  # Wrong One
                 near = [e for e in allies if e is not a and e.alive()]
@@ -3007,6 +3193,11 @@ def turn(a, allies, enemies, cfg, foes_acted):
                         d += ((a.T + 1) // 2 if m['stone'].get('half') else a.T) + a.stored  # Shatter Out, Stored Force
                     if prey is t and a.breath:
                         d += let_go(a, t)
+                        if getattr(a, 'blast', 0):  # Great Chariot Cannon: the blast carries on past the Quarry
+                            for e in enemies:
+                                if e is not t and e.alive() and random.random() < BLAST[0]:
+                                    take(e, max(1, a.blast // 2 - getattr(e, 'Armor', 0)))
+                            a.blast = 0
                 if eye:
                     d += a.look * eye['dmg'] * (2 if a.clean else 1) + a.sore
                     a.sore, a.clean = 0, False
@@ -3026,10 +3217,13 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 if hw:
                     d += beast_edge(a, hw)
                     if a.beast and getattr(t, 'bitten', None) is a:
-                        d += hw['bitten']  # Blood Calls to Blood
-                    if a.beast and hw.get('bitten') and getattr(t, 'bitten', None) is None:
+                        d += hw.get('bitten', 0)  # Blood Calls to Blood
+                    if a.beast and (hw.get('bitten') or hw.get('bite')) and getattr(t, 'bitten', None) is None:
                         t.bitten = a  # The Bite
-                        t.F = max(0, t.F - 1)
+                        if hw.get('bite_mend'):
+                            mend(a, max(1, int(hw['bite_mend'] * a.T + .5)))
+                        else:
+                            t.F = max(0, t.F - 1)
                 if m.get('hunger'):
                     d += a.hungry * m['hunger'].get('per', 1)
                     a.fed = True
@@ -3048,7 +3242,15 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     if so.get('burns') and t.mob is None and d - 2 < t.HP and (t.turns > 1 or d + BURN['tinder'][1](a.T) >= t.HP) and burn_soul(a, BURN['tinder'][0](a.T)):
                         d += BURN['tinder'][1](a.T)  # Soul for Tinder
                 if vt is not None:
-                    d += max(0, getattr(t, 'vert', 0) - 1)  # +1 damage at 2 Vertigo, +2 at 3
+                    d += max(0, getattr(t, 'vert', 0) - 1) + burst  # +1 damage at 2 Vertigo, +2 at 3
+                    if vt.get('fire') == 'old' and armor_t >= 2 and 'fire' not in a.used:
+                        a.used.add('fire')
+                        d += min(armor_t - m.get('pen', 0), armor_t)
+                    if vt.get('both') and getattr(a, 'barrels', 0) < vt['both'] and t.vert <= 1 and t.mob is None:
+                        a.barrels = getattr(a, 'barrels', 0) + 1
+                        dizzy(a, t, 2)  # Both Barrels
+                    if vt.get('reload'):
+                        dizzy(a, t)  # Reload on the Beat
                 d += worth if says else 0
                 d += min(a.T, len(at_close(enemies)) - (m['fearless'] != 'all')) if m.get('fearless') else 0  # Blade Without Fear
                 if m.get('circle_turn') and getattr(t, 'grip', None) is a:
@@ -3131,6 +3333,10 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     pen += sn['pen']
                 if m.get('whole_pen') and a.shown >= 3:
                     pen = 9  # Ten Thousand Places: the Whole Form is divine against everything
+                if vt and vt.get('ribs'):
+                    pen = max(pen, spun)  # Muzzle to the Ribs
+                if blind:
+                    pen, t.vert = 9, 0
                 if metal:
                     pen = 9  # Answer in Metal
                 if clan_of(a).get('name') == 'Panther' and clan_of(a)['step'] >= 3 and a.sly:
@@ -3234,12 +3440,16 @@ def turn(a, allies, enemies, cfg, foes_acted):
                             e.press = 0
                 if a.side == 'foe' and getattr(t, 'beast', False) and tm['howl'].get('thorns') and getattr(t, 'bled', 0) != ROUND[0]:
                     t.bled = ROUND[0]
-                    take(a, 1)  # Bad Blood, once a round
+                    take(a, {'half': (t.T + 1) // 2, 'tier': t.T, 'late': 1 + (t.T >= 4)}.get(tm['howl']['thorns'], 1))  # Bad Blood, once a round
+                    if tm['howl'].get('thorn_bite') and getattr(a, 'bitten', None) is None:
+                        a.bitten = t
                 if m.get('through') and getattr(a, 'through_r', 0) != ROUND[0]:
                     near = [e for e in at_close([e for e in enemies if e.alive()]) if e is not t]
                     if near:
                         a.through_r = ROUND[0]  # Through One, Into the Next
                         take(near[0], (a.T + 1) // 2)
+                        if vt and vt.get('bounce'):
+                            dizzy(a, near[0])
                 if vt and vt.get('catch') and not t.alive():
                     left = [e for e in enemies if e.alive()]
                     if left:  # It's Catching
@@ -3287,7 +3497,19 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     a.used.add(('choke', id(t)))
                     t.st['Dazed'] = 1  # Choke on It
                 if hw and hw.get('feed') and a.beast and (was_bl or t.mob is not None):
-                    a.hide = min(hide_max(a), a.hide + a.T)  # Feed
+                    mend(a, a.T)  # Feed
+                if hw and hw.get('claw') and is_savage(a):  # the Beast keystone, tidied: savage claws catch another foe
+                    near = [e for e in at_close(enemies) if e is not t]
+                    if near:
+                        STAT['claw'] += 1
+                        take(near[0], a.T)
+                        a.drops += not near[0].alive()
+                for e in door(a, enemies, scale, hw) if hw else ():
+                    if e is not t and roll(scale) >= e.Def:
+                        take(e, max(1, gross - getattr(e, 'Armor', 0)))
+                        a.drops += not e.alive()
+                if hw and ROUND[0] >= HALO_ROUND:
+                    a.used.add('door')
                 if m.get('poison') and t.alive() and t.mob is None and lotus != 'spend':
                     t.st['Poisoned'] = m['poison']
                     t.st['purge'] = 2 if m.get('two_venoms') else 1
@@ -3321,12 +3543,13 @@ def turn(a, allies, enemies, cfg, foes_acted):
                             a.HP = a.maxHP
                         a.HP = min(a.maxHP, a.HP + m['kill_heal'])
                     if hw and a.beast and hw['edge']:
-                        a.hide = min(hide_max(a), a.hide + a.T)
+                        mend(a, a.T * hw.get('meal', 1))
+                        a.F_next += hw.get('meal_flame', 0)
                     biter = getattr(t, 'bitten', None)
                     if biter and biter.alive() and biter.m['howl'].get('pack'):
                         biter.pack = min(2, getattr(biter, 'pack', 0) + 1)  # The Pack, Litter
                         if biter.beast:
-                            biter.hide = min(hide_max(biter), biter.hide + biter.T)
+                            mend(biter, biter.T)
                     if m.get('hunger') and m['hunger'].get('meal'):
                         well_fed(a, m['hunger'])
                     elif m.get('hunger'):
@@ -3497,6 +3720,12 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 if getattr(a, 'deathly', -9) < ROUND[0] - 1 or a.side == 'pc':  # Fill Him with Death: no Flame from Presses
                     a.F += (sim.pressed_for(net, a.path == 'Edge', sim.hurt_half(t), scale) if sim.AUTO else 2) + m.get('press_flame', 0)
                 press_hits += 1
+                if prey is t and m['hunt'].get('pin') == 'press' and not getattr(t, 'pinned', None):
+                    cost, harm = m['hunt'].get('pin_cost', 1), m['hunt'].get('harm')
+                    if a.F >= cost and (a.F - cost >= t.guard or a.F < t.guard and m['hunt'].get('eager')) and not (m['hunt'].get('wise') and t.HP > t.maxHP // 2) and (harm and t.HP <= t.maxHP // 2 or len([p for p in allies if p.alive()]) > 1):
+                        a.F -= cost  # Close and Pin on a Press
+                        t.pinned, a.held_it = 'peace' if harm == 'old' or harm and t.HP <= t.maxHP // 2 else 'held', True
+                        STAT['pin'] += 1
                 if m.get('line'):  # The Line: a stack for each Press on one foe
                     a.line = (t, (a.line[1] if a.line[0] is t else 0) + (m['line'] if a.F > t.F else 1))
                 if sn and sn.get('mockp') and t.mob is None:
@@ -3517,6 +3746,12 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     t.F = max(0, t.F - m['drain'])
                 if a.path == 'Edge' and r >= 15:
                     a.F += 1
+                if vt:
+                    if vt.get('foot') and t.mob is None and getattr(t, 'vert', 0) >= 2:
+                        t.vprone = True  # Lost Their Footing
+                    dizzy(a, t, vt.get('press', 0))
+                    if vt.get('elbow'):
+                        t.howled = True  # Elbow, Barrel, Knee
                 if t.mob is None:
                     t.press += (a.T if m.get('blows') else 1) + m.get('whip', 0)  # Ten Thousand Blows: your Tier
                 elif r >= 15 or sim.AUTO:
@@ -3577,7 +3812,11 @@ def turn(a, allies, enemies, cfg, foes_acted):
             a.nights += 1  # Three Nights of Typhoon
             a.Armor = min(sim.ARMOR_CAP, a.Armor + 1)
         if m.get('hunt') and prey is not None and prey.alive():
-            breathe(a, 1 if struck else 2)  # Store the Breath
+            if m['hunt'].get('near'):  # 2 on a turn you closed in or held it
+                breathe(a, 2 if getattr(a, 'closed', False) or getattr(a, 'held_it', False) or random.random() < DRIFTS[0] else 1)
+            else:
+                breathe(a, 1 if struck else 2)  # Store the Breath
+        a.closed = a.held_it = False
         if m.get('stone'):
             if a.stone:
                 a.stored = min((a.T + 1) // 2 if m['stone']['stored'] == 'half' else a.T, a.stored + 1) if m['stone']['stored'] else 0
@@ -3603,7 +3842,12 @@ def turn(a, allies, enemies, cfg, foes_acted):
     if m.get('soul') and a.alive():
         soul_end(a, allies, enemies, struck)
     for _ in range(getattr(a, 'pack', 0)):  # each beast the Pack raised makes a Press, and the Flame is yours
-        if tgts and t.alive() and (sim.AUTO or roll(0) >= t.Def):
+        if (a.m.get('howl') or {}).get('pack_dmg'):
+            near = [e for e in enemies if e.alive()]
+            if near:  # The Pack, tidied: it claws a foe
+                e = min(near, key=lambda q: q.HP)
+                take(e, max(1, a.T - getattr(e, 'Armor', 0)) if a.m['howl']['pack_dmg'] == 'armor' else int(a.T * a.m['howl']['pack_dmg'] + .5))
+        elif tgts and t.alive() and (sim.AUTO or roll(0) >= t.Def):
             a.F = min(10, a.F + 2)
     if rd and a.alive():
         up = [p for p in allies if p is not a and p.alive()]
@@ -3629,15 +3873,25 @@ def turn(a, allies, enemies, cfg, foes_acted):
         change_form(a, after)
 
 
+def dizzy(a, t, n=1):
+    """Give a foe n Vertigo. Juggler's Hands: the first time it reaches 3, you have its weapon."""
+    if getattr(t, 'vert_r', 0) < ROUND[0] - 1:
+        t.vert = 0  # a whole round without a gunfighter on it
+    t.vert, t.vert_r = min(3, getattr(t, 'vert', 0) + n), ROUND[0]
+    if t.vert == 3 and a.m['vert'].get('steal') and t.mob is None and ('steal', id(t)) not in a.used:
+        a.used.add(('steal', id(t)))
+        t.robbed = random.random() < ARMED
+
+
+ARMED = 0.5  # how many foes fight with a weapon you could take (56 of the compendium's 113)
+
+
 def circled(a, t, enemies):
     """Vertigo Bullet: the free move goes on circling, so the turn's first attack gives 1 Vertigo."""
     v, first = a.m['vert'], id(t) not in getattr(a, 'spun', set())
     a.spun = getattr(a, 'spun', set()) | {id(t)}
     for e in [t] + ([e for e in at_close([e for e in enemies if e.alive()]) if e is not t] if v.get('room') else []):
-        if getattr(e, 'vert_r', 0) < ROUND[0] - 1:
-            e.vert = 0  # a whole round without a gunfighter on it
-        e.vert = min(3, getattr(e, 'vert', 0) + 1 + (1 if e is t and v.get('room') and first else 0))
-        e.vert_r = ROUND[0]
+        dizzy(a, e, 1 + (1 if e is t and v.get('room') and first else 0) + (v.get('fall', 0) if e is t else 0))
 
 
 def won_song(p):
@@ -4346,7 +4600,8 @@ def riders(N=2000):
 # What Five Elements holds at each Tier: two answers from the start, all five
 # with their upgrades and the cycle at Tier III, everything at Tier V.
 def seals(T):
-    return dict(answers=CYCLE if T >= 3 else ('metal', 'wood'), ups=T >= 3, cycle=T >= 3, cap=T >= 5)
+    return dict(answers=CYCLE if T >= 3 else ('metal', 'wood'), ups=T >= 3, pair=T >= 3, cycle=T >= 3, cap='halo' if T >= 5 else False,
+                free=True, fire=2 + (T >= 4), hold=0.5)
 
 
 # And Fierce Horse Soul: the practice and Store the Breath from the start, everything

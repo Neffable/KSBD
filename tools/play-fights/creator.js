@@ -66,16 +66,16 @@ const srv = http.createServer((q, s) => {
   // characters saved while Fierce Horse Soul was a full style (it's a companion art now): they keep
   // what still exists, get the XP of the rest back, and need another style's Form
   const FHS = 'Fierce Horse Soul', FIVE = 'Five Elements Internal Technique';
-  const oldSave = async (nodes, form, loadout) => {
+  const oldSave = async (nodes, form, loadout, more) => {
     const c = await b.newContext({ viewport: { width: 1440, height: 900 } }), p = await c.newPage();
     p.on('pageerror', e => errs.push('old save: ' + e.stack));
     await p.goto(U + '/rules/creator/'); await p.locator('#ksbd-creator [data-act=template]').first().click();
-    const key = await p.evaluate(([nodes, form, loadout]) => {
+    const key = await p.evaluate(([nodes, form, loadout, more]) => {
       const key = Object.keys(localStorage).find(k => { try { return JSON.parse(localStorage[k]).nodes; } catch (e) { return 0; } }), s = JSON.parse(localStorage[key]);
-      Object.assign(s, { name: 'Old Hand', tier: 5, nodes, form, loadout: loadout || [] });
+      Object.assign(s, { name: 'Old Hand', tier: 5, nodes, form, loadout: loadout || [] }, more);
       window.addEventListener('beforeunload', () => localStorage.setItem(key, JSON.stringify(s)));
       return key;
-    }, [nodes, form, loadout]);
+    }, [nodes, form, loadout, more]);
     await p.reload(); await p.waitForTimeout(300);
     await p.locator('#ksbd-creator .kc-step').nth(1).click(); // any press saves the build as the page now reads it
     const out = await p.evaluate(key => { const s = JSON.parse(localStorage[key]), h = Object.values(JSON.parse(localStorage['ksbd-play-roster-v1'] || '{}')).find(x => x.name === 'Old Hand'); return { nodes: s.nodes, form: s.form, loadout: s.loadout, play: h && { form: h.form, abil: h.abil, actions: h.plan.actions.map(x => x.name) } }; }, key);
@@ -90,6 +90,10 @@ const srv = http.createServer((q, s) => {
   A.deepEqual(old.nodes, { [FHS]: kept }); A.equal(old.form, '');
   old = await oldSave({ [FIVE]: ['root', 'Answer in Wood'], [FHS]: full, 'Sword Law': ['root'] }, 'Sword Law'); // one companion art each
   A.deepEqual(old.nodes, { [FIVE]: ['root', 'Answer in Wood'], 'Sword Law': ['root'] });
+  // Krayu Mat tidied up (29 December 2026): Doom Is Near is part of Law in the Bones, Blinding Bloom has a new name, and what Doom Is Near opened stays open
+  const KM = 'Krayu Mat and Aguray Mat';
+  old = await oldSave({ [KM]: ['root', 'Law in the Bones', 'Doom Is Near', 'Carried Out of It', 'Soul for Tinder'] }, KM, [], { origin: 'Angel' });
+  A.deepEqual(old.nodes[KM], ['root', 'Law in the Bones', 'Carried Out of It', 'Soul for Tinder']);
   // Leisure Kicks tidied up (29 December 2026): two nodes have new names, two gambits became passives, and Sweep needs a kicking node now
   const LK = 'Leisure Kicks';
   old = await oldSave({ [LK]: ['root', 'Flicker Kick', 'Flicker Again', 'Is That All?', 'Hands in Sleeves', 'They All Saw That', 'Perhaps You Were Worthy', 'Sweep', 'Mock the Fallen', 'Laugh at Them', 'Shame'] }, LK, ['t:' + LK + ':Is That All?', 't:' + LK + ':Shame', 't:' + LK + ':Sweep']);
@@ -99,8 +103,19 @@ const srv = http.createServer((q, s) => {
   const FS = 'Flying Snow';
   old = await oldSave({ [FS]: ['root', 'On One Leaf', 'Snow Underfoot', 'Snow Veil', 'Drift Aside', 'Drift Away', 'Mock and Bound', 'Descend'] }, FS, ['t:' + FS + ':Mock and Bound', 't:' + FS + ':Descend']);
   A.deepEqual(old.nodes[FS], ['root', 'On One Leaf', 'Lost in the Snow', 'Drift Aside', 'Mock and Bound', 'Descend']); A.deepEqual(old.loadout, ['t:' + FS + ':Mock and Bound', 't:' + FS + ':Descend']);
+  // and Howl of the Cursed the same day: Flesh Knits became Nothing Holding It Back, and Know the Signs went into Breathe First
+  const HC = 'Howl of the Cursed';
+  old = await oldSave({ [HC]: ['root', 'Know the Signs', 'Claws Come Out', 'Feed', 'Flesh Knits'] }, HC);
+  A.deepEqual(old.nodes[HC], ['root', 'Claws Come Out', 'Feed', 'Nothing Holding It Back']);
   old = await oldSave({ [LK]: ['root', 'Hands in Sleeves', 'Sweep'] }, LK);
   A.deepEqual(old.nodes[LK], ['root', 'Hands in Sleeves']); // its XP comes back
+  // Vertigo Bullet tidied up (29 December 2026): Long Barrel and One Draw, One Shot have new names, and nobody loses a node they had
+  const VBT = 'Vertigo Bullet';
+  old = await oldSave({ [VBT]: ['root', 'Long Barrel', 'Call the Shot', 'Say It and Fire', 'Round the Corner', 'Through One, Into the Next', 'Fire Without Looking', 'One Draw, One Shot', 'Turn Them Round'] }, VBT, ['t:' + VBT + ':Turn Them Round', 't:' + VBT + ':Fire Without Looking']);
+  A.deepEqual(old.nodes[VBT], ['root', 'Round the Corner', 'Call the Shot', 'Say It and Fire', 'Through One, Into the Next', 'Fire Without Looking', 'Still in the Air', 'Turn Them Round']); // one copy of Round the Corner: the other's XP comes back
+  A.deepEqual(old.loadout, ['t:' + VBT + ':Turn Them Round', 't:' + VBT + ':Fire Without Looking']);
+  old = await oldSave({ [VBT]: ['root', 'Long Barrel', 'Bullet Meets Bullet'] }, VBT);
+  A.deepEqual(old.nodes[VBT], ['root', 'Round the Corner', 'Bullet Meets Bullet']);
   // Pilgrim Fist tidied up (29 December 2026): two nodes are part of Useful News, one is gone, and two need something else now
   const PF = 'Pilgrim Fist';
   old = await oldSave({ [PF]: ['root', 'Marching Song', 'Steady Beat', 'Off the Beat', 'Chorus', 'Wrong Note', 'Friend in Every Inn', 'Dance at the Crossroads', 'Shared Wager', 'Seen That Before', 'Know the Style', 'Useful News'] }, PF, ['t:' + PF + ':Marching Song', 't:' + PF + ':Chorus']);
