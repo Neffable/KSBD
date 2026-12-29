@@ -341,6 +341,7 @@ TUNE = dict(
     lieut_turns=2,             # turns a round the Boss's Lieutenant takes, 1 when the Boss fights alone (a setting to measure it with: Ethan keeps it at 2)
     hands_cost=2,              # Flame Hands Off My Crew costs, 1 less with Talent A (tried: 1)
     hands_cut='half',          # the Boss takes 'half' the damage (tried: 'tier', their Tier less)
+    lieut_acts=0, lieut_flame='own', lieut_pick='mix', lieut_dmg=0, lieut_press=9, lieut_m='two',  # scratch
     lieut_hp='third',          # its HP: a 'third' of an elite's, less 1 (before: 'two', two thirds)
     lieut_fee=2,               # Flame each of its turns costs the Boss; unpaid, it does nothing (before: 0)
     lieut_left=2,              # the other lackeys a Boss keeps beside it (before: 99, all but the bodies the Lieutenants replace)
@@ -1181,7 +1182,7 @@ def make_minion(owner, kind, bodies, Def, T, guard, edge, thr):
 def make_lieutenant(owner, no, alone):
     """The Boss's Lieutenant (disciplines.md; play.md): an elite of the Boss's Tier, every number 1 lower and a third of the HP."""
     T = owner.T
-    u = U(f"{owner.name}'s Lieutenant{no or ''}", 'pc', T, 7, ((6, 8, 11, 13, 15) if TUNE['lieut_hp'] == 'third' else (13, 17, 22, 26, 31))[T - 1], 0, T + 2, T, T - 1, kind='elite', reach=owner.reach)
+    u = U(f"{owner.name}'s Lieutenant{no or ''}", 'pc', T, 7, ((6, 8, 11, 13, 15) if TUNE['lieut_hp'] == 'third' else (13, 17, 22, 26, 31) if TUNE['lieut_hp'] == 'two' else (4, 6, 8, 10, 11) if TUNE['lieut_hp'] == 'quarter' else (9, 12, 16, 19, 23))[T - 1] * (2 if TUNE['lieut_m'] == 'hp' and owner.has('Lieutenant mastery') else 1), 0, T + 2, T + int(TUNE['lieut_dmg']), T - 1, kind='elite', reach=owner.reach)
     u.vigmax = 0
     u.owner, u.kind_minion = owner, 'lieut'
     u.bare = True
@@ -1193,7 +1194,7 @@ def make_lieutenant(owner, no, alone):
     u.pressed_twice = False
     u.struck_this_turn = lambda: False
     u.role = ''
-    u.turns = 1 if alone or no else int(TUNE['lieut_turns'])  # the mastery's second one takes one turn
+    u.turns = 1 if alone or no or TUNE['lieut_acts'] else int(TUNE['lieut_turns'])  # the mastery's second one takes one turn
     u.turned = 0  # the last round it acted beside the Boss
     return u
 
@@ -1462,8 +1463,9 @@ class Fight(foe_moves.Moves):
                 self.minions.append(make_minion(p, "crew", crew_size(p.T), Def=7 + (1 if p.T >= 2 and TUNE['crew_rungs'] else 0),
                                                 T=1, guard=2, edge=1, thr=crew_threshold(p.T)))
                 if p.has('Lieutenant'):  # each takes the place of a lackey
-                    c, n = self.minions[-1], 2 if p.has('Lieutenant mastery') else 1
-                    c.bodies = c.start_bodies = min(c.bodies - n, TUNE['lieut_left'])
+                    c, n = self.minions[-1], 2 if p.has('Lieutenant mastery') and TUNE['lieut_m'].startswith('two') else 1
+                    c.bodies = c.start_bodies = min(c.bodies - n, 0 if n == 2 and TUNE['lieut_m'] == 'twoonly' else TUNE['lieut_left'])
+                    c.down = c.bodies <= 0
                     self.minions += [make_lieutenant(p, k, len(pcs) == 1) for k in range(n)]
 
     # --- helpers
@@ -4102,6 +4104,43 @@ class Fight(foe_moves.Moves):
             use(u, 'Unstoppable')
             self.push(u, t, n, label='Unstoppable')
 
+    def lieut_act(self, m, u, t, left):
+        """SCRATCH: one (or two) actions, with no Flame of its own."""
+        while left > 0 and band(m, t) > m.reach and m.alive():
+            self.move_toward(m, t)
+            left -= 1
+        two, done = left > 1, set()
+        while left > 0 and m.alive():
+            left -= 1
+            if not t.alive():
+                if not self.enemies(m):
+                    break
+                t = self.pick_target(m)
+            if band(m, t) > m.reach:
+                break
+            g, mode, pick = max(1, self.guard_vs(m, t)), TUNE['lieut_flame'], TUNE['lieut_pick']
+            can = 'strike' not in done and (mode == 'none' or u.F >= g and u.alive())
+            want = can and (pick == 'strike' or pick == 'mix' and (u.F >= (7 if mode == 'none' else g + 2) or not u.alive()) or two and 'press' in done)
+            if want:
+                done.add('strike')
+                w = 0 if mode == 'none' else (u.F if pick == 'all' else g)
+                m.F, u.F = w, u.F - w
+                if w:
+                    self.gain_halo(u)
+                use(u, 'Lieutenant Strike')
+                self.strike(m, t, wager=w, label='Strike', declare=False, ignore_guard=mode == 'none')
+            elif 'press' not in done:
+                done.add('press')
+                m.F = 0
+                use(u, 'Lieutenant Press')
+                self.press(m, t)
+                m.F = min(m.F, TUNE['lieut_press'])
+            else:
+                break
+            if u.alive():
+                self.add_flame(u, m.F)
+            m.F = 0
+
     def lieut_turn(self, m, u):
         """A Lieutenant's turn, with an elite's two actions: get there, Press, Strike."""
         self.turn_id += 1
@@ -4121,6 +4160,10 @@ class Fight(foe_moves.Moves):
             t = self.pile[0] if self.pile and self.pile[0].alive() and self.pile[1] == self.round else self.pick_target(m)
             if band(m, t) > m.reach:
                 self.move_toward(m, t)
+            if TUNE['lieut_acts']:
+                left = min(left, int(TUNE['lieut_acts']) + (TUNE['lieut_m'] == 'acts' and u.has('Lieutenant mastery')))
+                self.lieut_act(m, u, t, left)
+                left = 0
             while left > 0 and band(m, t) > m.reach and m.alive():
                 self.move_toward(m, t)
                 left -= 1
