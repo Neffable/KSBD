@@ -2063,6 +2063,7 @@
   function shapeMap(t, free) {
     var tall = mapTall(t), L = tall ? t.tall : t.layout, sel = selNode.id;
     function own(k) { return has(t.name, k); }
+    function inside(k) { return (L.inside || []).indexOf(k) >= 0; }
     var svg = '<svg class="kc-medges" width="' + L.w + '" height="' + L.h + '" viewBox="0 0 ' + L.w + " " + L.h + '" aria-hidden="true">' + L.art;
     L.edges.map(function (e) {
       var lit = own(e[0]) && own(e[1]), near = e[0] === sel || e[1] === sel;
@@ -2088,14 +2089,14 @@
         return;
       }
       var label = k === "root" ? (isSide(t.name) ? "Practice" : "Form") : k === "cap" ? "Capstone" : n.keystone ? "Keystone" : n.ring ? n.clan : n.free ? "Free" : "";
-      h += '<button type="button" class="kc-mnode ' + q.state + (k === "root" ? " root" : k === "cap" ? " cap" : n.keystone ? " key" : "") + (sel === k ? " sel" : "") + '"' + spot(L.boxes[k]) +
+      h += '<button type="button" class="kc-mnode ' + q.state + (k === "root" ? " root" : k === "cap" ? " cap" : n.keystone ? " key" : "") + (inside(k) ? " in" : "") + (sel === k ? " sel" : "") + '"' + spot(L.boxes[k]) +
         attrs("sel", k, ' data-t="' + esc(t.name) + '"') + ' title="' + esc(n.name + ": " + n.text) + '">' +
         (L.names ? (label ? '<span class="k">' + label + "</span>" : "") + "<b>" + esc(n.name) + (cross ? '<span class="x">\u00a0★</span>' : "") + "</b>" + (L.disc ? "" : needBox(n))
           : '<b class="t" aria-hidden="true">' + (q.own ? "" : k === "root" ? "Form" : ROMAN[k === "cap" ? 5 : n.tier]) + '</b><span class="kc-mname">' + esc(n.name) + "</span>") + "</button>";
     });
     Object.keys(L.chips).forEach(function (k) {
       var q = nodeState(t, k, free);
-      h += '<button type="button" class="kc-mchip ' + q.state + (sel === k ? " sel" : "") + '"' + spot(L.chips[k]) +
+      h += '<button type="button" class="kc-mchip ' + q.state + (inside(L.chips[k][4]) ? " in" : "") + (has(t.name, L.chips[k][4]) ? " lit" : "") + (sel === k ? " sel" : "") + '"' + spot(L.chips[k]) +
         attrs("sel", k, ' data-t="' + esc(t.name) + '"') + ' title="' + esc(q.n.name + ": " + q.n.text) + '">+ ' + esc(q.n.name) + "\u00a0·\u00a0" + ROMAN[q.n.tier] + "</button>";
     });
     return '<div class="kc-map shape ' + L.shape + (tall ? " tall" : "") + (L.disc ? " disc" : "") + (L.names ? " named" : "") + (L.wedges ? " wedges" : "") + '" style="' + L.look + '" data-t="' + esc(t.name) + '" data-w="' + L.w + '" data-h="' + L.h +
