@@ -917,6 +917,9 @@
     "Every Palm Lands": ["When every palm of a flurry hits, gain 1 Flame", "When every palm of a flurry hits, the last one deals 1 more damage", "When every palm of a flurry hits, throw one more"],
     "Laugh at Them": ["You gain the Flame the foe loses", "Once a round, that foe also takes a curse on its next attack", "Your Strikes against a foe you've mocked also get +1 boon"],
     "Fire in the Belly": ["If you're burning empty at the start of your turn, gain 1 Flame", "While you're burning empty, your Strikes deal +2 damage", "Empty Belly's extra damage is your Tier, not 2"],
+    "Through the Guard": ["Once against each foe, Strike at its Guard − 2 with +2 damage", "Strike one foe. For this Strike, treat its Guard as 2 lower and deal +2 damage. You can use this once per fight on each foe"],
+    "Guard Means Nothing": ["Through the Guard is made at the target's Guard − 3 instead of − 2", "Through the Guard treats the target's Guard as 3 lower instead of 2"],
+    "Imperceptible": ["No interrupts can be used against you during your turn", "No interrupts can be used against you during your turn, except for a clash of wills"],
     "Hailstone": ["Descend also lowers the target's Guard by 1 more", "Descend is made at the target's Guard − 2"],
     "Above the Fight": ["The first attack each round of each ally at Close to you also counts as made from high ground", "When you crash on a foe who is really below you, because you're in the air or on high ground, the crash deals extra damage equal to half your Tier (rounded up)"],
     "Wild with Joy": ["when a foe you've judged falls to your arrow, you and every ally gain 2 Flame", "when a foe you've judged falls to your arrow, you and every ally get +1 boon on your next attack"],
@@ -3298,7 +3301,7 @@
     o = o || {};
     var out = [];
     if (t.side === "pc") {
-      var pcs = sideOf("pc");
+      var pcs = onlyClash(a) ? [] : sideOf("pc");
       // Clash
       if (kind === "strike" && t.intReady && !S(t, "Sealed") && !t.crew && G.clashRound !== G.round + ":" + t.id) {
         var need = guardOf(a, t);
@@ -3412,6 +3415,8 @@
   }
   // Hidden Reserve, Talent A: a hidden wager nobody clashes with hits harder
   function unanswered(a, o) { o.unanswered = 1; log("pc", "No one answers " + nm(a) + "'s hidden wager: +1 damage if it hits (Hidden Reserve)."); }
+  // Imperceptible: on your own turn, nothing but a clash of wills can answer you
+  function onlyClash(a) { return !!(a.gp && G.turn && G.turn.u === a && gflag(a, "noIntVs")); }
   function foeMayClash(a, t, kind, o) {
     return kind === "strike" && t.intReady && !hushed(t) && !mocked(a, t) && !tooQuick(a) && !S(t, "Sealed") && !o.noClash && !o.noReact && t.kind !== "mob" && G.clashRound !== G.round + ":" + t.id && !(a.gp && t.T < a.T && gflag(a, "noClashLower"));
   }
@@ -3428,7 +3433,7 @@
       var opts = [], add = function (f, id, label, text) { opts.push({ label: label + " (" + f.name + ")", text: text, who: f.id, v: { id: id, f: f } }); };
       if (a.side === "pc" && !called) {
         foeShields(a, t, kind, o).forEach(function (p) { var half = ffx(p).shield.half; add(p, "shield", half ? "Share the blow" : "Step in front", half ? "Takes half of the damage meant for " + t.name + "." : "Takes the Strike instead of " + t.name + ". " + Math.max(0, p.HP) + "/" + p.maxHP + " HP."); });
-        if (kind !== "press") foeSeers(t).forEach(function (p) { add(p, "foresee", "Call the blow", "+" + ffx(p).foresee + " Defense for " + t.name + " against this attack."); });
+        if (kind !== "press") foeSeers(a, t).forEach(function (p) { add(p, "foresee", "Call the blow", "+" + ffx(p).foresee + " Defense for " + t.name + " against this attack."); });
       }
       if (foeMayClash(a, t, kind, o) && t.F >= 1 && (hid || t.F + adds >= theirs)) add(t, "clash", "Clash of wills", "Wager Flame against theirs. Match their total and the Strike is cancelled; beat it and " + t.name + " counters.");
       if (!opts.length) break;
@@ -3595,7 +3600,6 @@
     if (t.readyOn === a.id && !(o && o.label === "Ready")) await fireReady(a);
     a.aimed = t.id; // whom it meant, whoever ends up taking it (Hold the Gate)
     var out = { t: t, defBonus: 0, after: [], onMiss: [] };
-    if (a.gp && G.turn && G.turn.u === a && gflag(a, "noIntVs")) return out;
     if (a.side === "foe" && !(o && o.area) && band(a, t) > 0 && skinHid(t)) { out.cancel = true; log("pc", nm(a) + " can't find " + nm(t) + " (Lizard clan)."); return out; }
     if (t.side === "pc") {
       // Wall of the Throne: attacks on your allies at Close must target you
@@ -4164,9 +4168,10 @@
     o = o || {};
     var out = [];
     if (o.noReact || !a || !t) return out;
-    if (a.gp && G.turn && G.turn.u === a && gflag(a, "noIntVs")) return out;
+    var quiet = onlyClash(a);
     sideOf(t.side).forEach(function (p) {
       (p.gints || []).forEach(function (c) {
+        if (quiet && !gIntHas(c, "clashFor")) return;
         if (c.fresh) { c.stale = c.stale || c.do; c.do = fresh(p, c.src) ? c.fresh : c.stale; } // Beetle's Back
         if (on === "attacked" && kind === "press" && !gIntStops(c, a, t)) return;
         if (c.on !== on || !gIntUsable(p, c, a) || !gIntWho(p, c, t) || !gIntFits(p, c, a, t, kind, o) || !gIntCan(p, c, a, t, o)) return;
@@ -14126,20 +14131,20 @@
       damage(a, n, t);
       await settleScars();
     }
-    if (y.counter && canAnswer(t) && alive(a) && band(a, t) <= t.reach && !coverStops(t, a) && await gmMay(t, "Answer the miss", nm(a) + " missed " + nm(t) + ".", "Press " + a.name + " back", "Uses its interrupt.")) { t.intReady = false; bleedInt(t); used(t, "counter"); log("foe", nm(t) + " answers the miss."); await press(t, a); }
+    if (y.counter && canAnswer(t) && !onlyClash(a) && alive(a) && band(a, t) <= t.reach && !coverStops(t, a) && await gmMay(t, "Answer the miss", nm(a) + " missed " + nm(t) + ".", "Press " + a.name + " back", "Uses its interrupt.")) { t.intReady = false; bleedInt(t); used(t, "counter"); log("foe", nm(t) + " answers the miss."); await press(t, a); }
   }
   // a foe who steps in front of a Strike meant for its friend
   function foeShields(a, t, kind, o) {
-    return kind !== "strike" || o.area || o.noReact ? [] : allies(t).filter(function (p) { var s = ffx(p).shield; return s && canAnswer(p) && band(p, t) <= (s.r || 0); });
+    return kind !== "strike" || o.area || o.noReact || onlyClash(a) ? [] : allies(t).filter(function (p) { var s = ffx(p).shield; return s && canAnswer(p) && band(p, t) <= (s.r || 0); });
   }
-  function foeSeers(t) { return allies(t).filter(function (p) { return ffx(p).foresee && canAnswer(p) && band(p, t) <= 1; }); }
+  function foeSeers(a, t) { return onlyClash(a) ? [] : allies(t).filter(function (p) { return ffx(p).foresee && canAnswer(p) && band(p, t) <= 1; }); }
   function foeShield(a, t, kind, o) {
     var g = foeShields(a, t, kind, o).filter(function (p) { return p.HP > p.maxHP * 0.3; })[0];
     if (!g || t.kind !== "mob" && t.HP / t.maxHP > g.HP / g.maxHP || rnd() > 0.75) return null;
     g.intReady = false; bleedInt(g);
     return g;
   }
-  function foeForesee(a, t) { var g = foeSeers(t)[0]; return g ? foeCalls(g, t) : 0; }
+  function foeForesee(a, t) { var g = foeSeers(a, t)[0]; return g ? foeCalls(g, t) : 0; }
   function foeCalls(g, t) {
     g.intReady = false; bleedInt(g); used(g, "foresee");
     log("foe", nm(g) + " calls the blow before it comes: +" + ffx(g).foresee + " Defense for " + nm(t) + ".");
@@ -14295,7 +14300,7 @@
     for (var i = 0; i < fs.length && alive(u); i++) {
       var f = fs[i], x = ffx(f), was = dist(from.c, f.pos), now = dist(u.pos, f.pos);
       if (x.ward && now === 0 && was > 0) { used(f, "ward"); log("foe", nm(u) + " walks into the blades around " + nm(f) + "."); damage(u, x.ward, f); }
-      if (alive(u) && canAnswer(f) && (x.post === "to" && now === 0 && was > 0 || x.post === "away" && was === 0 && now > 0) && !coverStops(f, u) && await gmMay(f, "Don't let that pass", nm(u) + (now ? " walks away from " : " walks up to ") + nm(f) + ".", "Press " + u.name, x.post === "away" ? "Uses its interrupt. On a hit, they stop where they stand." : "Uses its interrupt.") && alive(u)) {
+      if (alive(u) && canAnswer(f) && !onlyClash(u) && (x.post === "to" && now === 0 && was > 0 || x.post === "away" && was === 0 && now > 0) && !coverStops(f, u) && await gmMay(f, "Don't let that pass", nm(u) + (now ? " walks away from " : " walks up to ") + nm(f) + ".", "Press " + u.name, x.post === "away" ? "Uses its interrupt. On a hit, they stop where they stand." : "Uses its interrupt.") && alive(u)) {
         f.intReady = false; bleedInt(f); used(f, "post");
         log("foe", nm(f) + " doesn't let that pass.");
         var r = await press(f, u);
@@ -19018,7 +19023,7 @@
       PERKS: PERKS, perksOf: perksOf, rollFlame: rollFlame, flameEst: flameEst, dropHalo: dropHalo, hurtBy: hurtBy, // Attribute perks
       pairAt: pairAt, climbAway: climbAway, // The Shadow Arts
       bonusNow: bonusNow, clubWith: clubWith, foeRushIn: foeRushIn, // Demon Flips the Cart
-      gmatch: gmatch, shameOn: shameOn, clashAdd: clashAdd, foeMayClash: foeMayClash, abNamed: abNamed, bleedNow: bleedNow, clashForBid: clashForBid, secondOne: secondOne, useInt: useInt, seesNear: seesNear, askModal: askModal, duelDue: duelDue, duelStart: duelStart, challenged: challenged, render: render, gPush: gPush, gEstDmg: gEstDmg, clearStatus: clearStatus, canAnswer: canAnswer, wagerRange: wagerRange, setFire: setFire, fuelWhy: fuelWhy, clanTurn: clanTurn, headsAct: headsAct, headMove: headMove, seesComing: seesComing, rescueCost: rescueCost, justHead: justHead, gcond: gcond, airPalms: airPalms, wagerChoices: wagerChoices, gIntCost: gIntCost, judge: judge, drawBow: drawBow, holdOn: holdOn, syncHatred: syncHatred, gIntSpend: gIntSpend, gctx: gctx, aiForm: aiForm, aiArcher: aiArcher, restUp: restUp, wounds: function () { return UI.setup.wounds || {}; }, clarityOf: clarityOf, canMove: canMove, openEye: openEye, given: given, conviction: conviction, contemptOf: contemptOf, aiPride: aiPride, preySeen: preySeen, takeable: takeable, breathIn: breathIn, aiTake: aiTake, takeTurn: takeTurn, burnFuel: burnFuel, aiFurnace: aiFurnace, depthOf: depthOf, burdenOf: burdenOf, armWhy: armWhy, aimLost: aimLost, hitChance: hitChance, isSorcery: isSorcery, lendSkin: lendSkin, foeAreaHit: foeAreaHit, aiGem: aiGem, soulEnd: soulEnd, gpushImmune: gpushImmune, isStill: isStill, turnWith: turnWith, turnStake: turnStake, circleWaits: circleWaits, changeForm: changeForm, heroNow: heroNow, elementsOf: elementsOf, breakSeal: breakSeal, gunEmpty: gunEmpty, loadGun: loadGun, giveVertigo: giveVertigo, spinSettle: spinSettle, withdrawCost: withdrawCost, mountHurt: mountHurt, mountKind: mountKind, gflag: gflag, slowU: slowU, restUp: restUp, gmTool: gmTool, aiFlame: aiFlame, boons: boons, foePlan: foePlan, zoneRisk: zoneRisk, foeZones: foeZones, attackWorth: attackWorth, foeHit: foeHit, moveAway: moveAway, awayCell: awayCell, pushChoices: pushChoices, pushPick: pushPick, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, previewArea: previewArea, undo: undo, canUndo: canUndo, rng: RNG,
+      gmatch: gmatch, shameOn: shameOn, clashAdd: clashAdd, foeMayClash: foeMayClash, reactions: reactions, abNamed: abNamed, bleedNow: bleedNow, clashForBid: clashForBid, secondOne: secondOne, useInt: useInt, seesNear: seesNear, askModal: askModal, duelDue: duelDue, duelStart: duelStart, challenged: challenged, render: render, gPush: gPush, gEstDmg: gEstDmg, clearStatus: clearStatus, canAnswer: canAnswer, wagerRange: wagerRange, setFire: setFire, fuelWhy: fuelWhy, clanTurn: clanTurn, headsAct: headsAct, headMove: headMove, seesComing: seesComing, rescueCost: rescueCost, justHead: justHead, gcond: gcond, airPalms: airPalms, wagerChoices: wagerChoices, gIntCost: gIntCost, judge: judge, drawBow: drawBow, holdOn: holdOn, syncHatred: syncHatred, gIntSpend: gIntSpend, gctx: gctx, aiForm: aiForm, aiArcher: aiArcher, restUp: restUp, wounds: function () { return UI.setup.wounds || {}; }, clarityOf: clarityOf, canMove: canMove, openEye: openEye, given: given, conviction: conviction, contemptOf: contemptOf, aiPride: aiPride, preySeen: preySeen, takeable: takeable, breathIn: breathIn, aiTake: aiTake, takeTurn: takeTurn, burnFuel: burnFuel, aiFurnace: aiFurnace, depthOf: depthOf, burdenOf: burdenOf, armWhy: armWhy, aimLost: aimLost, hitChance: hitChance, isSorcery: isSorcery, lendSkin: lendSkin, foeAreaHit: foeAreaHit, aiGem: aiGem, soulEnd: soulEnd, gpushImmune: gpushImmune, isStill: isStill, turnWith: turnWith, turnStake: turnStake, circleWaits: circleWaits, changeForm: changeForm, heroNow: heroNow, elementsOf: elementsOf, breakSeal: breakSeal, gunEmpty: gunEmpty, loadGun: loadGun, giveVertigo: giveVertigo, spinSettle: spinSettle, withdrawCost: withdrawCost, mountHurt: mountHurt, mountKind: mountKind, gflag: gflag, slowU: slowU, restUp: restUp, gmTool: gmTool, aiFlame: aiFlame, boons: boons, foePlan: foePlan, zoneRisk: zoneRisk, foeZones: foeZones, attackWorth: attackWorth, foeHit: foeHit, moveAway: moveAway, awayCell: awayCell, pushChoices: pushChoices, pushPick: pushPick, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, previewArea: previewArea, undo: undo, canUndo: canUndo, rng: RNG,
       talentNow: talentNow, rulesNow: rulesNow, breathOf: breathOf, aiFree: aiFree, dist: dist, bandName: bandName, farAim: farAim, alt: alt, flies: flies, liftInfo: liftInfo, lift: lift, fall: fall, fallCheck: fallCheck, aiLevel: aiLevel, toward: toward, hazHurt: hazHurt, blackFlame: blackFlame, goesFirst: goesFirst, takeTurn: takeTurn, gBefore: gBefore, askModal: askModal, checkOver: checkOver, gRun: gRun, gtrig: gtrig, action: actionById, defense: defense, armorOf: armorOf, gimmune: gimmune, press: press, strike: strike, foeSignature: foeSignature, runGame: runGame, gfx: gfx, gatk: gatk, gsum: gsum, gtag: gtag, gambit: gambit, restUp: restUp, freeMove: freeMove, stepUnit: stepUnit, gmChoices: gmChoices, nextFoe: nextFoe, startTurn: startTurn, endTurn: endTurn, bladeThirst: bladeThirst, beastChange: beastChange, savage: savage, claws: claws, given: given, swung: swung, heal: heal, beastVigor: beastVigor, formsOf: formsOf, lastMoon: lastMoon, aiHeroTurn: aiHeroTurn, newTurnCtx: newTurnCtx, setStatus: setStatus, defeat: defeat, reachOf: reachOf, feat: feat, guardOf: guardOf, foeTurn: foeTurn, addFlame: addFlame, gIntPre: gIntPre, foeAttacks: foeAttacks, gAsk: gAsk, cutFirst: cutFirst, hazHurt: hazHurt, gambit0: gambitCost, minWager: minWager, gIntOpts: gIntOpts, zoneEnter: zoneEnter, gShielded: gShielded, gainHalo: gainHalo, payer: payer, purse: purse, lieutCan: lieutCan, answer: answer, lieutSetup: lieutSetup, inDebt: inDebt, debtLimit: debtLimit, takeDebt: takeDebt, setup: UI.setup, exec: exec, gmTool: gmTool, saveSetup: saveSetup }
   };
 

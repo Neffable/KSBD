@@ -2752,6 +2752,10 @@ Ethan changed the sword arts in several places:
 
 *The Life Cut* makes the difference at Tier V. Without its new text the style stood at +26 there.
 
+### Imperceptible can be clashed
+
+*Imperceptible* used to stop every interrupt on your turn. Since 30 December 2026 a foe can still answer with a clash of wills, at Ethan's request. With every cut played at Tier V, in a party with one of each style, the Art of Cutting gives +20.2 points instead of +20.7 (8,000 fights a cell). The clash is the only interrupt the test's foes use, so what's left of the passive isn't measured: foes that step in front of a friend, call the blow, or Press you when you miss or walk past.
+
 **The Cutter got weaker.** The four Edge Disciplines took turns in the same seat of both parties, in every Hard and Deadly encounter, 300 fights each. The numbers are the chance to win.
 
 | Edge Discipline | Before | Now |

@@ -947,7 +947,7 @@ PASSIVES = [
     (r"(?:Kick Them While Down: )?\+(\d) to hit Prone foes", lambda m: P("hit", n=int(m.group(1)), on="attack", **{"if": ["tSt:Prone"]})),
     (r"Your free move covers two bands", lambda m: P("freeMove", n=2)),
     (r"Sprint is free once per turn", lambda m: P("freeSprint", n=1)),
-    (r"No interrupts can be used against you during your turn", lambda m: P("noIntVs", n=1)),
+    (r"No interrupts can be used against you during your turn, except for a clash of wills", lambda m: P("noIntVs", n=1)),
     (r"Foes of a lower Tier can't clash your Strikes", lambda m: P("noClashLower", n=1)),
     (r"Your first attack each round counts as made from high ground, wherever you stand", lambda m: P("high", n=1, **iff("firstRound"))),
     (r"(?:Foes at Close|Foes at Close to you) take a curse on (?:Strikes|attacks) against you", lambda m: P("curseIn", n=1, **{"if": ["aClose"]})),

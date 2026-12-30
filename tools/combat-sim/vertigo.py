@@ -27,19 +27,19 @@ def before(T, way):
         v.update(elbow=T >= 2)
         if T >= 2: m.update(pen=1)
         if T >= 3: m.update(hit_flame=1)
-        if T >= 4: m.update(edge=1, imperceptible=True)
+        if T >= 4: m.update(edge=1)
         if T >= 5: m.update(declared=1, through=1)
     elif way == 'vertigo':  # Off the Wall, Spin Step; Sick, Slide Under; Which Way Is Down, Wrong One; The Room Spins, Nobody; then Point of Contact
         m = {'def': 1}
         v.update(sick=T >= 2, slide=T >= 2, down=T >= 3, wrong=T >= 3, room=T >= 4, nobody=T >= 4)
-        if T >= 5: m.update(dmg=1, pen=1, edge=1, imperceptible=True)
+        if T >= 5: m.update(dmg=1, pen=1, edge=1)
     else:  # Call the Shot, Long Barrel; Say It, Round the Corner; Through One, Fire Without Looking; Will, It Knows; then Point of Contact
         m = dict(first_boon=1)
         v.update(fire='old' if T >= 3 else None)
         if T >= 2: m.update(declared=1 + (T >= 4))
         if T >= 3: m.update(through=1)
         if T >= 4: m.update(keep=1)
-        if T >= 5: m.update(dmg=1, pen=1, edge=1, imperceptible=True)
+        if T >= 5: m.update(dmg=1, pen=1, edge=1)
     return dict(m, vert=v)
 
 
@@ -49,18 +49,18 @@ def after(T, way):
         m = dict(dmg=1, whip=1)
         v.update(elbow=T >= 2, press=int(T >= 2), steal=T >= 2, double=(T >= 3) + (T >= 4), reload=T >= 3, bounce=T >= 5, past=T >= 5)
         if T >= 2: m.update(pen=1)
-        if T >= 4: m.update(imperceptible=True); v.update(spend=2)
+        if T >= 4: v.update(spend=2)
         if T >= 5: m.update(through=1); v.update(back=2)
     elif way == 'vertigo':  # Turn Them Round, Off the Wall; Sick, Lost Their Footing; Which Way Is Down, Wrong One; The Room Spins, Nobody; then Point of Contact
         m = {'def': 1}
         v.update(press=1, sick=T >= 2, foot=T >= 2, down=T >= 3 and 'press', wrong=T >= 3, room=T >= 4, nobody=T >= 4)
-        if T >= 5: m.update(dmg=1, pen=1, imperceptible=True); v.update(spend=2, double=1)
+        if T >= 5: m.update(dmg=1, pen=1); v.update(spend=2, double=1)
     else:  # Call the Shot, Round the Corner; Say It, Past Your Ear; Through One, Fire Without Looking; Will, It Knows; then Point of Contact
         m = dict(first_boon=1)
         v.update(say=int(T >= 2), past=T >= 2, bounce=T >= 3, fire=T >= 3)
         if T >= 3: m.update(through=1)
         if T >= 4: m.update(keep=1); v.update(back=2)
-        if T >= 5: m.update(dmg=1, pen=1, imperceptible=True); v.update(spend=2, double=1)
+        if T >= 5: m.update(dmg=1, pen=1); v.update(spend=2, double=1)
     return dict(m, vert=v)
 
 
