@@ -300,10 +300,6 @@
 .kc-node-n::before { content: "Needs "; font-weight: 700; text-transform: uppercase; font-size: 0.5rem; letter-spacing: 0.05em; }
 .kc-node-n .kc-x { color: var(--kc-gold); font-style: normal; }
 .kc-upgrade { color: #8fb3d9; }
-.kc-bonus { font-size: 0.62rem; padding: 0.35rem 0.5rem; border: 1px dashed var(--kc-line-2); border-radius: 4px; color: var(--kc-muted); line-height: 1.35; }
-.kc-bonus span { display: block; font-size: 0.52rem; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; }
-.kc-bonus.on { border-style: solid; border-color: var(--kc-accent); color: var(--kc-text); }
-.kc-bonus.on span { color: var(--kc-accent); }
 
 /* Dots */
 .kc-attrs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
@@ -611,7 +607,6 @@
 .kc-msel-f { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
 .kc-msel.own .kc-node-f::before { content: "✓ "; }
 .kc-msel.locked .kc-node-f { color: var(--kc-muted); font-weight: 400; }
-.kc-mkeys { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.4rem; margin-top: 0.6rem; }
 @media screen and (max-width: 44.9375em) {
   .kc-msel { position: sticky; bottom: 0.5rem; z-index: 5; box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.35); }
 }
