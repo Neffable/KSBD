@@ -898,9 +898,12 @@ def build(docs):
     words = {v["name"] for v in art["verbs"]} | {s["name"] for s in art["subjects"]}
     link_trees(styles, lambda t: "styles.md", words)
     _need(len(styles) >= 20, "styles.md", "the martial style trees")
-    layout = _tree_layout()
+    shapes = _tree_shapes()
     for t in styles:
-        t["layout"] = _compact_layout(layout.layout(t))
+        wide, tall = shapes.layouts(t)
+        t["layout"] = _compact_layout(wide, shapes)
+        if tall:
+            t["tall"] = _compact_layout(tall, shapes)
     return {
         "paths": paths,
         "origins": parse_origins(docs),
@@ -920,27 +923,31 @@ def build(docs):
     }
 
 
-def _compact_layout(L):
+def _compact_layout(L, shapes):
     """Only what the creator draws: box and chip rectangles, lines, Tier rows and
     branch names (the text comes from the node data)."""
     r = lambda v: int(round(v))
-    return {
+    out = {
         "w": L["w"], "h": L["h"],
         "boxes": {k: [r(b["x"]), r(b["y"]), r(b["w"]), r(b["h"])] for k, b in L["boxes"].items()},
         "chips": {k: [r(c["x"]), r(c["y"]), r(c["w"]), r(c["h"]), c["host"]] for k, c in L["chips"].items()},
         "edges": [[e["from"], e["to"], 1 if e["dotted"] else 0, 1 if e["gold"] else 0,
-                   __import__("re").sub(r"(\d+)\.\d", lambda m: m.group(1), e["d"])] for e in L["edges"]],
+                   shapes.compact(e["d"])] for e in L["edges"]],
         "rows": [[x["tier"], r(x["y"]), r(x["h"])] for x in L["rows"]],
         "heads": [[h["name"], r(h["x"]), r(h["y"])] for h in L["heads"]],
     }
+    if L.get("shape"):  # a tree with a picture of its own
+        out.update(shape=L["shape"], look=shapes.css_vars(L["look"]), disc=L["disc"], names=L["names"], min=L["min"],
+                   art=L["art"], over=L["over"], marks=[[k, r(x), r(y)] for k, x, y in L["marks"]])
+    return out
 
 
-def _tree_layout():
-    """hooks/tree_layout.py (shared with tools/tree-diagrams/make.py)."""
+def _tree_shapes():
+    """hooks/tree_shapes.py (shared with tools/tree-diagrams/make.py)."""
     import importlib.util
 
-    path = posixpath.join(posixpath.dirname(posixpath.abspath(__file__)), "tree_layout.py")
-    spec = importlib.util.spec_from_file_location("tree_layout", path)
+    path = posixpath.join(posixpath.dirname(posixpath.abspath(__file__)), "tree_shapes.py")
+    spec = importlib.util.spec_from_file_location("tree_shapes", path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod

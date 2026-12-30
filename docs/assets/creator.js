@@ -1826,10 +1826,10 @@
     if (t.rules && t.rules.gmApproval) v += '<p class="kc-warn"><b>GM approval required.</b> Ask your GM before you learn ' + esc(t.name) + ".</p>";
     v += '<div class="kc-vtoggle">' + [["map", "Tree"], ["list", "List"]].map(function (o) {
       return '<button type="button" class="kc-chip' + ((S.treeView || "map") === o[0] ? " on" : "") + '"' + attrs("treeview", o[0]) + ">" + o[1] + "</button>";
-    }).join("") + (S.treeView !== "list" ? '<button type="button" class="kc-chip' + (S.mapFit ? " on" : "") + '"' + attrs("mapfit", "") + ">Fit to screen</button>" : "") + "</div>";
+    }).join("") + (S.treeView !== "list" && !t.tall ? '<button type="button" class="kc-chip' + (S.mapFit ? " on" : "") + '"' + attrs("mapfit", "") + ">Fit to screen</button>" : "") + "</div>";
     if (S.treeView !== "list") {
       v += treeMap(t, free) + "</div>";
-      return help.replace("Tap a node to learn it, tap again to forget it.", "Tap a node to read it, then learn or forget it in the card beside the tree. The small \"+\" boxes inside a node are its upgrades, each with its own Tier after its name: tap one to read and learn it the same way. Drag an empty part of the tree to move around it.") + '<div class="kc-trees side">' + list + '<div class="kc-tmain">' + mobile + v + "</div>" + '<aside class="kc-mside">' + mapCard + "</aside></div>";
+      return help.replace("Tap a node to learn it, tap again to forget it.", "Tap a node to read it, then learn or forget it in the card beside the tree. The small \"+\" boxes inside a node are its upgrades, each with its own Tier after its name: tap one to read and learn it the same way. " + (t.tall ? "A star marks a node that also needs one from another tree." : "Drag an empty part of the tree to move around it.")) + '<div class="kc-trees side">' + list + '<div class="kc-tmain">' + mobile + v + "</div>" + '<aside class="kc-mside">' + mapCard + "</aside></div>";
     }
     v += '<div class="kc-diagram">' + nodeBtn(t, "root", free, "kc-span");
     // a companion art's shared part hangs under all its columns
@@ -1856,9 +1856,42 @@
   // select it; the card under the map reads it out and learns or forgets it.
   var mapCard = "";
   var selNode = null;
-  function treeMap(t, free) {
+  // A tree with a picture of its own (hooks/tree_shapes.py) has two layouts: a wide
+  // one, and a tall one for phones and narrow windows. fitMaps() picks between them.
+  var mapRoom = 0;
+  function mapTall(t) { return !!t.tall && mapRoom < t.layout.w * t.layout.min; }
+  function shapeMap(t, free) {
+    var tall = mapTall(t), L = tall ? t.tall : t.layout, sel = selNode.id;
+    function own(k) { return has(t.name, k); }
+    var svg = '<svg class="kc-medges" width="' + L.w + '" height="' + L.h + '" viewBox="0 0 ' + L.w + " " + L.h + '" aria-hidden="true">' + L.art;
+    L.edges.map(function (e) {
+      var lit = own(e[0]) && own(e[1]), near = e[0] === sel || e[1] === sel;
+      return [lit ? 2 : near ? 1 : 0, '<path class="ln' + (e[3] ? " gold" : "") + (e[2] ? " dash" : "") + (lit ? " lit" : near ? " near" : "") + '" d="' + e[4] + '"/>'];
+    }).sort(function (a, b) { return a[0] - b[0]; }).forEach(function (e) { svg += e[1]; });  // learned lines on top
+    L.marks.forEach(function (m) {
+      svg += (own(m[0]) ? '<circle class="glow" cx="' + m[1] + '" cy="' + m[2] + '" r="' + (tall ? 11 : 18) + '"/>' : "") +
+        '<circle class="mark' + (own(m[0]) ? " own" : "") + '" cx="' + m[1] + '" cy="' + m[2] + '" r="' + (tall ? 4.5 : 8) + '"/>';
+    });
+    var h = svg + L.over + "</svg>";
+    function spot(b) { return ' style="left:' + b[0] + "px;top:" + b[1] + "px;width:" + b[2] + "px;height:" + b[3] + 'px"'; }
+    Object.keys(L.boxes).forEach(function (k) {
+      var q = nodeState(t, k, free), n = q.n, cross = (n.needs || []).some(function (g) { return g.some(function (a) { return a.t; }); });
+      var label = k === "root" ? "Form" : k === "cap" ? "Capstone" : n.keystone ? "Keystone" : "";
+      h += '<button type="button" class="kc-mnode ' + q.state + (k === "root" ? " root" : k === "cap" ? " cap" : n.keystone ? " key" : "") + (sel === k ? " sel" : "") + '"' + spot(L.boxes[k]) +
+        attrs("sel", k, ' data-t="' + esc(t.name) + '"') + ' title="' + esc(n.name + ": " + n.text) + '">' +
+        (L.names ? (label ? '<span class="k">' + label + "</span>" : "") + "<b>" + esc(n.name) + (cross ? '<span class="x">\u00a0★</span>' : "") + "</b>" + (L.disc ? "" : needBox(n))
+          : '<b class="t" aria-hidden="true">' + (q.own ? "" : k === "root" ? "Form" : ROMAN[k === "cap" ? 5 : n.tier]) + '</b><span class="kc-mname">' + esc(n.name) + "</span>") + "</button>";
+    });
+    Object.keys(L.chips).forEach(function (k) {
+      var q = nodeState(t, k, free);
+      h += '<button type="button" class="kc-mchip ' + q.state + (sel === k ? " sel" : "") + '"' + spot(L.chips[k]) +
+        attrs("sel", k, ' data-t="' + esc(t.name) + '"') + ' title="' + esc(q.n.name + ": " + q.n.text) + '">+ ' + esc(q.n.name) + "\u00a0·\u00a0" + ROMAN[q.n.tier] + "</button>";
+    });
+    return '<div class="kc-map shape ' + L.shape + (tall ? " tall" : "") + (L.disc ? " disc" : "") + '" style="' + L.look + '" data-t="' + esc(t.name) + '" data-w="' + L.w + '" data-h="' + L.h +
+      '"><div class="kc-mapin" style="width:' + L.w + "px;height:" + L.h + 'px">' + h + "</div></div>";
+  }
+  function plainMap(t, free) {
     var L = t.layout, h = "";
-    if (!selNode || selNode.t !== t.name) selNode = { t: t.name, id: "root" };
     var svg = '<svg class="kc-medges" width="' + L.w + '" height="' + L.h + '" viewBox="0 0 ' + L.w + " " + L.h + '" aria-hidden="true">';
     L.rows.forEach(function (r, i) {
       if (i % 2 === 0) svg += '<rect class="band" x="2" y="' + (r[1] - 12) + '" width="' + (L.w - 4) + '" height="' + (r[2] + 24) + '" rx="6"/>';
@@ -1872,7 +1905,7 @@
       svg += '<path class="' + (e[3] ? "gold" : "") + (e[2] || e[3] ? " dash" : "") + (lit ? " lit" : "") + '" d="' + e[4] + '"/>';
     });
     svg += "</svg>";
-    h += '<div class="kc-mwrap"><div class="kc-map' + (S.mapFit ? " fit" : "") + '" data-t="' + esc(t.name) + '" data-w="' + L.w + '" data-h="' + L.h + '"><div class="kc-mapin" style="width:' + L.w + "px;height:" + L.h + 'px">' + svg;
+    h += '<div class="kc-map' + (S.mapFit ? " fit" : "") + '" data-t="' + esc(t.name) + '" data-w="' + L.w + '" data-h="' + L.h + '"><div class="kc-mapin" style="width:' + L.w + "px;height:" + L.h + 'px">' + svg;
     L.heads.forEach(function (hd, bi) {
       h += '<div class="kc-mhead' + (keystoneOwned(t.name, bi) ? " done" : "") + '" style="left:' + hd[1] + "px;top:" + hd[2] + 'px">' + esc(hd[0]) + "</div>";
     });
@@ -1892,7 +1925,11 @@
       h += '<button type="button" class="kc-mchip ' + q.state + (selNode.id === k ? " sel" : "") + '" style="left:' + c[0] + "px;top:" + c[1] + "px;width:" + c[2] + "px;height:" + c[3] + 'px"' +
         attrs("sel", k, ' data-t="' + esc(t.name) + '"') + ' title="' + esc(n.name + ": " + n.text) + '">+ ' + esc(n.name) + "\u00a0·\u00a0" + ROMAN[n.tier] + "</button>";
     });
-    h += "</div></div>";
+    return h + "</div></div>";
+  }
+  function treeMap(t, free) {
+    if (!selNode || selNode.t !== t.name) selNode = { t: t.name, id: "root" };
+    var h = '<div class="kc-mwrap">' + (t.tall ? shapeMap(t, free) : plainMap(t, free));
     // the selected node, read out in full
     var id = selNode.id, sq = nodeState(t, id, free), sn = sq.n;
     var btn = sq.own ? '<button type="button" class="kc-btn"' + attrs("node", id, ' data-t="' + esc(t.name) + '"') + blocked(sq.lock) + ">" + lockMark(sq.lock) + "Forget it</button>"
@@ -1906,6 +1943,17 @@
   // kept: where the same tree was scrolled to before the page was drawn again
   function fitMaps(kept) {
     Array.prototype.forEach.call(root.querySelectorAll(".kc-map"), function (m) {
+      var shaped = m.classList.contains("shape") && tree(m.getAttribute("data-t"));
+      if (shaped) {  // always the whole picture: the wide one if it can be read, else the tall one
+        document.documentElement.style.setProperty("--kc-mapw", shaped.layout.w + "px");
+        mapRoom = m.clientWidth;
+        if (mapTall(shaped) !== m.classList.contains("tall")) { m.outerHTML = shapeMap(shaped, xp().free); m = root.querySelector(".kc-map"); }
+        var pic = m.firstChild, z = Math.min(mapTall(shaped) ? 1.3 : 1, mapRoom / +m.getAttribute("data-w"));
+        pic.style.transform = z === 1 ? "" : "scale(" + z + ")";
+        pic.style.marginLeft = Math.max(0, (mapRoom - m.getAttribute("data-w") * z) / 2) + "px";
+        m.style.height = Math.ceil(m.getAttribute("data-h") * z) + 2 + "px";
+        return;
+      }
       var inner = m.firstChild, w = +m.getAttribute("data-w"), hh = +m.getAttribute("data-h");
       // the page and the tree panel grow only as wide as this tree needs (creator.css)
       document.documentElement.style.setProperty("--kc-mapw", w + "px");
