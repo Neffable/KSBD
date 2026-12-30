@@ -11,7 +11,7 @@ window.KSBDIntro = function (H) {
   "use strict";
   var root = H.root, icon = H.icon, LIST = 5;
   // "1" once a lesson is done. The introduction keeps "0" if it was skipped.
-  var KEYS = { intro: "ksbd-play-intro-v1", fight: "ksbd-play-tutorial-v1", hero: "ksbd-creator-tutorial-v1" };
+  var KEYS = { intro: "ksbd-play-intro-v1", fight: "ksbd-play-tutorial-v1", smart: "ksbd-play-smarter-v1", hero: "ksbd-creator-tutorial-v1" };
   var at = 0, way = null, dice = null, fight = 0;
   function saved(k) { try { return localStorage.getItem(KEYS[k]); } catch (e) { return null; } }
   function keep(v) { if (saved("intro") !== "1") try { localStorage.setItem(KEYS.intro, v); } catch (e) { /* no storage */ } }
@@ -78,7 +78,7 @@ window.KSBDIntro = function (H) {
         "<p>You start at the first of five <b>Tiers</b>. By the fifth, you fight demigods.</p>" + foot("Choose a lesson");
     },
     function () {
-      var next = !done("fight") ? "fight" : H.creator && !done("hero") ? "hero" : !done("intro") ? "intro" : "", some = done("fight") || done("hero");
+      var next = !done("fight") ? "fight" : !done("smart") ? "smart" : H.creator && !done("hero") ? "hero" : !done("intro") ? "intro" : "", some = done("fight") || done("hero");
       function lesson(k, tag, end, ic, name, note) {
         return "<" + tag + ' class="kg-item' + (k === next ? " kg-main" : "") + '">' + row(ic, name, note, done(k) ? '<em class="ki-done"><svg viewBox="0 0 512 512" aria-hidden="true"><path d="M190 420 50 280l50-50 90 90L412 98l50 50z"/></svg>Done</em>' : "") + "</" + end + ">";
       }
@@ -86,6 +86,7 @@ window.KSBDIntro = function (H) {
         done("intro") ? "That's the heart of it. Learn to fight next" + (H.creator ? ", or start with your own hero." : ".") : "New here? Start with a fight" + (H.creator ? ", or make your own hero." : ".")) + '</p><div class="ki-list">' +
         lesson("intro", 'button type="button" data-intro="start"', "button", H.icons.learn, "Introduction", "What the game is, in two minutes") +
         lesson("fight", 'button type="button" data-coach="start"', "button", H.icons.play, "Learn to fight", "One hero, one foe, about three rounds") +
+        lesson("smart", 'button type="button" data-coach="start" data-lesson="smart"', "button", H.icons.foe, "Fight smarter", "Two foes: range, cover, gambits and Halo") +
         (H.creator ? lesson("hero", 'a href="' + H.creator + '#tutorial"', "a", H.icons.hero, "Make a character", "One choice at a time, with a coach") : "") +
         '</div><div class="ki-foot"><button type="button" class="kp-btn" data-game="learn">Main menu</button></div>';
     }
@@ -94,9 +95,11 @@ window.KSBDIntro = function (H) {
   function draw(q) {
     var c = root.querySelector(".ki-card");
     if (!c) return;
-    c.innerHTML = SCREENS[at]();
+    c.innerHTML = SCREENS[at](); words();
     if (q) { var e = c.querySelector(q); if (e) e.focus(); } else focus();
   }
+  // the notes over its rules words (keywords.js)
+  function words() { if (window.KSBDWords) root.querySelectorAll(".ki-card p").forEach(window.KSBDWords.mark); }
   // a new screen is read from its heading
   function focus() {
     var h = root.querySelector(".ki-card h1");
@@ -119,5 +122,5 @@ window.KSBDIntro = function (H) {
     else if (a === "press") { fight = 1; draw('[data-intro="strike"]'); }
     else if (a === "strike") { fight = 2; draw('[data-intro="next"]'); }
   });
-  return { fresh: fresh, learned: function () { return done("fight") || done("hero"); }, focus: focus, open: function () { at = fresh() ? 0 : LIST; }, html: function () { return SCREENS[at](); } };
+  return { fresh: fresh, words: words, learned: function () { return done("fight") || done("hero"); }, focus: focus, open: function () { at = fresh() ? 0 : LIST; }, html: function () { return SCREENS[at](); } };
 };

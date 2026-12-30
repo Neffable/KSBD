@@ -40,7 +40,7 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 
 ## How to read a tree
 
-**Reading a tree.** The Form is the root and is learned first. Each branch has a theme and its own list of nodes. A node's Tier is the lowest Tier that can buy it, and **Needs** says which nodes you must own first: "A or B" means either, "A + B" means both, and "Node (Tree)" is a node from another tree. In The Shadow Arts, "Moth clan" means you belong to it. A node costs its Tier + 2 XP: 3 at Tier I up to 7 at Tier V, and a keystone 2 more (see [Experience and trees](trees.md#experience-growing-between-tiers)). *Active* nodes take a loadout slot and name the [turn slot](combat.md#turn-slots) they spend (*Active · Strike*), *passive* nodes are [always on](#always-on), whichever Form you're in, *gambits* are new gambits only this style can use (cost in brackets), *interrupts* use your one interrupt a round and, like passives, are always ready without a loadout slot, *upgrades* add to the technique they name and never take a slot, and a *stance* is a second Form for its tree (see below). Each branch ends in a Tier IV **keystone**, the branch's biggest technique, and the capstone needs two keystones (three in Twenty Five Purities, one in Pilgrim Fist and Crashing Wave, and one with the tricks of six clans in The Shadow Arts). [Pankrash Circle Fighting](#pankrash-circle-fighting) has rings instead of branches: any two abilities on a ring open the next ring in, and all three keystones are on the innermost one. [Invincible Heavy Crashing Wave](#invincible-heavy-crashing-wave) has currents, and one of its four has no keystone. Statuses are defined in [Combat](combat.md#statuses). Each tree has a **Tree diagram** box above its branches: open it to see the whole tree, with lines for what each node needs. **Big powers need Halo**: a capstone, and any Tier IV active that works once a fight or once a story, can only be used at Halo 6 or more (see [Combat](combat.md#halo)). Using one doesn't lower your Halo.
+**Reading a tree.** The Form is the root and is learned first. Each branch has a theme and its own list of nodes. A node's Tier is the lowest Tier that can buy it, and **Needs** says which nodes you must own first: "A or B" means either, "A + B" means both, and "Node (Tree)" is a node from another tree. In The Shadow Arts, "Moth clan" means you belong to it. A node costs its Tier + 2 XP: 3 at Tier I up to 7 at Tier V, and a keystone 2 more (see [Experience and trees](trees.md#experience-growing-between-tiers)). *Active* nodes take a loadout slot and name the [turn slot](combat.md#turn-slots) they spend (*Active · Strike*), *passive* nodes are [always on](#always-on), whichever Form you're in, *gambits* are new gambits only this style can use (cost in brackets), *interrupts* use your one interrupt a round and, like passives, are always ready without a loadout slot, *upgrades* add to the technique they name and never take a slot, and a *stance* is a second Form for its tree (see below). Each branch ends in a Tier IV **keystone**, the branch's biggest technique, and the capstone needs two keystones (three in Twenty Five Purities, one in Pilgrim Fist, Crashing Wave and Ki Rata, one with the tricks of six clans in The Shadow Arts, and any five wings in Krayu Mat). [Pankrash Circle Fighting](#pankrash-circle-fighting) has rings instead of branches: any two abilities on a ring open the next ring in, and all three keystones are on the innermost one. [Invincible Heavy Crashing Wave](#invincible-heavy-crashing-wave) has currents, and one of its four has no keystone. Statuses are defined in [Combat](combat.md#statuses). Each tree has a **Tree diagram** box above its branches: open it to see the whole tree, with lines for what each node needs. **Big powers need Halo**: a capstone, and any Tier IV active that works once a fight or once a story, can only be used at Halo 6 or more (see [Combat](combat.md#halo)). Using one doesn't lower your Halo.
 
 **What you own is always on.** Every passive and interrupt you own, from every style, works in every Form and stance. So do their upgrades. Only what belongs to a Form itself changes with it: the Form's effect, and the nodes that say *Upgrade of* that Form or stance. You never check a list when you change.
 { #always-on }
@@ -106,7 +106,7 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 
     Attack tags let styles combo where the fiction says they should. The "best one" rule keeps a combo about breadth (new riders) rather than piling the same number twice, so the strongest single-style builds stay the ceiling.
 
-**Trees with a shape of their own.** Twenty Five Purities has a fourth branch, and its capstone asks for three keystones, each of which takes something from you for good. Pilgrim Fist is six roads that never meet again. Crashing Wave is currents that meet and split on their way down, and each level works only once you've sunk that far. The Shadow Arts is [a web](styles/the-shadow-arts.md#the-web): thirteen clans in a ring, and you start in yours. Five Elements Internal Technique is [a circle](styles/five-elements-internal-technique.md#the-circle): start at any element, and each one opens the next.
+**Trees with a shape of their own.** Twenty Five Purities has a fourth branch, and its capstone asks for three keystones, each of which takes something from you for good. Pilgrim Fist is six roads that never meet again. Flying Snow is [a snowflake](styles/flying-snow.md#the-snowflake): start in the middle and grow outward along six matching arms. Crashing Wave is currents that meet and split on their way down, and each level works only once you've sunk that far. Krayu Mat is [an angel coming out of its armour](styles/krayu-mat-and-aguray-mat.md#the-way-out): you climb the middle, each stage opens two wings, and Aguray Mat goes down the other way. The Shadow Arts is [a web](styles/the-shadow-arts.md#the-web): thirteen clans in a ring, and you start in yours. Five Elements Internal Technique is [a circle](styles/five-elements-internal-technique.md#the-circle): start at any element, and each one opens the next.
 
 ??? note "Design note"
 
@@ -530,66 +530,61 @@ The oldest martial art in existence. An angel is a flame wearing a suit of armou
 
     The lore says angels moved this way when they fought lesser gods, and that Aguray Mat is a shield of holy fire shaped like a blossoming flower. The stages of the true form, the price in maximum HP, and the Holy Plum Blossom as the height of Aguray Mat are this game's own reading.
 
+**The way out.** The tree is an angel coming out of its armour. Climb the middle, one stage at a time, and each stage opens the two wings beside it.
+{ #the-way-out }
+
+- **In the shell.** *Primal Movement* and *Law in the Bones* need only the Form. An angel still in the stone can know them.
+- **Wings.** *First Feather* is the first step up. Beside it are the falling wing (*Descend Like Judgment*, then *One Down, Next*) and the striking wing (*Long Feathers*, then *Wind Off the Wings*).
+- **Burning Crown.** *Twin Soul Form* is the second. Beside it are the folded wing (*The Wing Closes*, then *Nothing to Hold*) and the watching wing (*Eyes in the Wings*, then *Holy Fire Burns Deep*).
+- **Whole Form.** *Burst the Seams* is the third. Beside it are the great wing (*Six Wings*) and the thousand fists (*Ten Thousand Places*).
+- **Aguray Mat goes the other way.** From the Form you can also turn inward and burn your own soul. It's a plum blossom of five petals, which you can learn in any order your Tier allows. Any three open *The Holy Plum Blossom*.
+- **The top.** A wing is open once you have its first ability, and *The Holy Plum Blossom* counts as a wing too. *The Ancient Form* needs *Burst the Seams* and any five of the seven. Nothing ever closes, so you can come back for a wing at any time.
+
+You don't need any of this to show your true form in a fight. Every angel who knows the Form can show all three stages.
+
 ???+ info "Tree diagram"
 
     ![Krayu Mat and Aguray Mat tree diagram](tree-diagrams/krayu-mat-and-aguray-mat.svg){ loading=lazy .ktree }
 
     [Open it full size](tree-diagrams/krayu-mat-and-aguray-mat.svg).
 
-**Branch: Wings** (speed and flight). Keystone **Six Wings**.
+**Path: Out of the shell** (what you know in the stone, then the three stages).
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **First Feather** | Upgrade of *Resplendent Soul* | Form | Once a fight, you can show your Wings without spending an action, and move one band for free as you do, ignoring Withdraw. |
-| I | **Descend Like Judgment** | Passive | Form | While your Wings show, your first Strike each turn after you move a band gets +1 to hit and +1 damage for each stage showing. |
-| I | **Eyes in the Wings** | Passive | Form | While your Wings show, your attacks ignore cover. Once your Burning Crown shows, foes can't be Concealed from you. |
+| I | **Primal Movement** | Passive | Form | +1 damage against foes bigger than you or of a higher Tier. From Tier II, this counts against every Legend too. |
 | I | **Law in the Bones** | Passive | Form | You know when someone in sight breaks a vow, and you can't be ambushed. At the start of each fight, name one foe as an oathbreaker: your first Strike against it each turn gets +1 boon. |
-| II | **Long Feathers** | Upgrade of *Resplendent Soul* | First Feather | While your Wings show, your Presses reach Short too. In your Whole Form, your Presses and Strikes reach Medium. |
-| II | **One Down, Next** | Passive | Descend Like Judgment | Once a turn, when you drop a foe, Rush another foe for free. |
-| II | **Kick From Above** | Passive | First Feather + Light Toes ([Leisure Kicks](#leisure-kicks)) | While your Wings show, your first Press each turn against a foe below you takes 1 more Guard. |
-| III | **Wind Off the Wings** | Active · Action | Long Feathers | Push every foe at Close one band for each stage showing. |
-| III | **Nothing to Hold** | Passive | Long Feathers or One Down, Next | While your Wings show, you can't be made Immobile. Once your Burning Crown shows, you can't be knocked Prone either. |
-| III | **Carried Out of It** | Active · Action | One Down, Next or Eyes in the Wings or Law in the Bones | Fly up to one band for each stage showing and clear one status from yourself. You can bring an ally at Close, who clears one too. |
-| IV | **Six Wings** | Active · Strike | Wind Off the Wings or Nothing to Hold | Once a fight, a Strike in a Wave out to Medium that deals full damage to every foe in it. |
-| IV | **Nowhere Is Far** | Upgrade of *Six Wings* | Six Wings | Six Wings also pushes every foe it hits one band for each stage showing. |
-
-**Branch: Twin Soul** (killing what's bigger than you). Keystone **Ten Thousand Places**.
-
-| Tier | Node | Type | Needs | Effect |
-| --- | --- | --- | --- | --- |
-| I | **Primal Movement** | Passive | Form | +1 damage against foes bigger than you or of a higher Tier. |
-| I | **Holy Fire Hands** | Upgrade of *Resplendent Soul* | Form | Resplendent Soul also counts against the dead and anything raised or bound by the Art, and against anything bigger than you or of a higher Tier. |
-| I | **Old Shell** | Passive | Form | Start each fight with vigor equal to half your Tier (rounded up). |
-| II | **Twin Soul Form** | Active · Strike | Primal Movement | Body and soul strike at once: a Strike that rolls twice and keeps the better. |
-| II | **Older Than Gods** | Upgrade of *Primal Movement* | Primal Movement | Primal Movement's bonus also counts against every Legend, whatever its size or Tier. |
-| II | **Shell of Ages** | Upgrade of *Old Shell* | Old Shell | +1 Armor against Areas. |
-| II | **Fold Back In** | Upgrade of *Resplendent Soul* | Old Shell | Once a fight, when you fold away two or more stages at once, gain vigor equal to your Tier x 2. |
+| I | **First Feather** | Upgrade of *Resplendent Soul* | Form | Once a fight, you can show your Wings without spending an action, and move one band for free as you do, ignoring Withdraw. |
+| II | **Twin Soul Form** | Active · Strike | First Feather | Body and soul strike at once: a Strike that rolls twice and keeps the better. From Tier III, if both rolls would hit, add your Tier to the damage. |
 | III | **Burst the Seams** | Upgrade of *Resplendent Soul* | Twin Soul Form | Each action you spend can show two stages of your true form instead of one. |
-| III | **Soul Leads** | Upgrade of *Twin Soul Form* | Twin Soul Form | If both rolls of Twin Soul Form would hit, add your Tier to the damage. |
-| III | **Made Against Giants** | Passive | Twin Soul Form or Older Than Gods | Your Strikes ignore Scale. |
-| III | **Holy Fire Burns Deep** | Upgrade of *Resplendent Soul* | Holy Fire Hands + Twin Soul Form | Strikes that Resplendent Soul makes divine also deal +Tier damage. |
-| III | **From Both Sides** | Upgrade of *Resplendent Soul* | Twin Soul Form | When your soul strikes a foe from your Whole Form, that foe also loses 1 Guard, as if you'd hit it with a Press. |
-| IV | **Ten Thousand Places** | Active · Strike | Burst the Seams or Made Against Giants | Once a fight, a Strike that deals your full damage to the target and half to every foe at Close to it. |
 
-**Branch: Aguray Mat** (holy fire). Keystone **The Holy Plum Blossom**.
+**Path: The six wings** (two beside each stage). Keystones at Tier IV.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Petal Shield** | Active · Action | Form | You and allies at Close gain vigor equal to your Tier. |
-| I | **Soul for Tinder** | Active · Free | Form | Once a turn, when your Strike hits, you can burn your soul for your Tier + 1 to deal +3 damage per Tier. |
-| I | **Falling Petals** | Passive | Form | Once a round, when a foe within Short damages you or an ally at Close, it takes holy fire equal to half your Tier (round up), ignoring Armor. |
-| II | **Second Petal** | Upgrade of *Petal Shield* | Petal Shield | Petal Shield reaches allies at Short, and gives half your Tier more vigor (round up). |
-| II | **Pyre** | Active · Action | Soul for Tinder | Burn your soul for your Tier + 3: every foe within Short takes damage equal to your Tier x 2, ignoring Armor. |
-| II | **Stiff Sadness** | Passive | Petal Shield or Falling Petals | Once a fight, when an ally at Close is defeated or you're first bloodied, the next time you burn your soul costs nothing. |
-| II | **Light Before the Dark** | Interrupt | Petal Shield or Falling Petals | Once a round, when a foe hits you or an ally at Close, burn your soul for your Tier to halve the damage. |
-| III | **Burn Brighter** | Upgrade of *Pyre* | Pyre | Pyre reaches foes at Medium. |
-| III | **What's Left Burns Hotter** | Passive | Pyre | While a quarter or more of your maximum HP is burned away, your Strikes get +2 damage. |
-| III | **Grief Becomes Fire** | Passive | Stiff Sadness + Primal Movement | After Stiff Sadness triggers, your next Strike this fight counts as Declared, and a miss loses only 1 Flame. |
-| III | **Pinned Blossom** | Passive | Petal Shield + Pankration Hold ([Pankrash Circle Fighting](#pankrash-circle-fighting)) | Foes you've made Immobile take a curse on attacks against you and your allies. |
-| IV | **The Holy Plum Blossom** | Active · Action | Burn Brighter or What's Left Burns Hotter or Grief Becomes Fire | Once a fight, burn your soul for three times your Tier: a great wall of holy fire opens like a flower around everyone at Short or closer. Every foe inside takes damage equal to your Tier x 2, ignoring Armor. Until the start of your next turn, you and your allies in it take no damage, and foes can't move into it. |
-| IV | **The Flower Closes** | Upgrade of *The Holy Plum Blossom* | The Holy Plum Blossom | When the flower closes at the start of your next turn, every foe within Short burns again for your Tier, ignoring Armor. |
+| I | **Descend Like Judgment** | Passive | First Feather | While your Wings show, your first Strike each turn after you move a band gets +1 to hit and +1 damage for each stage showing. |
+| II | **One Down, Next** | Passive | Descend Like Judgment | Once a turn, when you drop a foe, Rush another foe for free. |
+| II | **Long Feathers** | Upgrade of *Resplendent Soul* | First Feather | While your Wings show, your Presses reach Short too. In your Whole Form, your Presses and Strikes reach Medium. |
+| III | **Wind Off the Wings** | Active · Action | Long Feathers | Push every foe at Close one band for each stage showing. |
+| II | **The Wing Closes** | Interrupt | Twin Soul Form | Once a round, while your Wings show, when a foe at Short or closer hits you, fold a wing in front of you. Take less damage, equal to your Tier plus the number of stages showing. |
+| III | **Nothing to Hold** | Passive | The Wing Closes | While your Wings show, you can't be made Immobile. Once your Burning Crown shows, you can't be knocked Prone either. |
+| II | **Eyes in the Wings** | Passive | Twin Soul Form | While your Wings show, your attacks ignore cover. Once your Burning Crown shows, foes can't be Concealed from you. When your soul strikes a foe from your Whole Form, that foe also loses 1 Guard, as if you'd hit it with a Press. |
+| III | **Holy Fire Burns Deep** | Upgrade of *Resplendent Soul* | Eyes in the Wings | Your Strikes also count as divine against the dead, anything raised or bound by the Art, and anything bigger than you or of a higher Tier. Divine Strikes deal +Tier damage and ignore Scale. |
+| IV | **Six Wings** | Active · Strike | Burst the Seams | Once a fight, a Strike in a Wave out to Medium that deals full damage to every foe in it, and pushes each foe it hits one band for each stage showing. |
+| IV | **Ten Thousand Places** | Active · Strike | Burst the Seams | Once a fight, a Strike that deals your full damage to the target and half to every foe at Close to it. |
 
-**Capstone (Tier V, two keystones):** **The Ancient Form** · Free: for a moment you are what angels were when they fought lesser gods. Once a fight, on your turn, show your Whole Form at once. Until the end of your next turn it costs you no Defense, your soul strikes every foe within Short instead of one, and your Strikes deal double damage to devils, Legends and anything bigger than you or of a higher Tier. You take a Law Nature scene afterwards: you must enforce the Old Law on the nearest offender.
+**Path: Aguray Mat** (burning your own soul: the five petals, and the flower). Keystone **The Holy Plum Blossom**.
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Soul for Tinder** | Active · Free | Form | Once a turn, when your Strike hits, you can burn your soul for your Tier + 1 to deal +3 damage per Tier. From Tier III, your Strikes also get +2 damage while a quarter or more of your maximum HP is burned away. |
+| I | **Petal Shield** | Active · Action | Form | You and allies at Close gain vigor equal to your Tier. From Tier II, it reaches allies at Short and gives half your Tier more (round up). |
+| II | **Pyre** | Active · Action | Form | Burn your soul for your Tier + 3: every foe within Short takes damage equal to your Tier x 2, ignoring Armor. From Tier III, it reaches Medium. |
+| II | **Light Before the Dark** | Interrupt | Form | Once a round, when a foe hits you or an ally at Close, burn your soul for your Tier to halve the damage. If that foe is within Short, it takes holy fire equal to half your Tier (round up), ignoring Armor. |
+| III | **Stiff Sadness** | Passive | Form | Once a fight, when an ally at Close is defeated or you're first bloodied, the next time you burn your soul costs nothing. Your next Strike this fight also counts as Declared, and a miss loses only 1 Flame. |
+| IV | **The Holy Plum Blossom** | Active · Action | Any three petals | Once a fight, burn your soul for three times your Tier: a great wall of holy fire opens like a flower around everyone at Short or closer. Every foe inside takes damage equal to your Tier x 2, ignoring Armor. Until the start of your next turn, you and your allies in it take no damage, and foes can't move into it. When the flower closes at the start of your next turn, every foe within Short burns again for your Tier, ignoring Armor. |
+
+**Capstone (Tier V, needs Burst the Seams and any five wings):** **The Ancient Form** · Free: for a moment you are what angels were when they fought lesser gods. Once a fight, on your turn, show your Whole Form at once. Until the end of your next turn it costs you no Defense, your soul strikes every foe within Short instead of one, and your Strikes deal double damage to devils, Legends and anything bigger than you or of a higher Tier. You take a Law Nature scene afterwards: you must enforce the Old Law on the nearest offender.
 
 ## Pattram Sword Hand
 
@@ -957,57 +952,72 @@ You can't hit snow. The wind of the blow carries it away. Drift until they're ti
 - **Solid.** After a crash you're solid until the start of your next turn: you lose the Form's Defense, take −1 Defense on top, and can't gain Drift. If you're also Overextended, only the bigger penalty counts.
 - **Nowhere to go.** A miss gives you nothing while you're Prone, Immobile or held, or in a tight space such as a stairwell or a packed crowd.
 
+**A snowflake, not branches.** Start in the middle and grow outward: each ability opens the ones it's joined to.
+{ #the-snowflake }
+
+- **Six arms.** Each has four abilities, one for each Tier from I to IV, and a keystone at its tip. You can grow several at once.
+- **The ring.** The six arms are joined at Tier II. An ability there also opens from the Tier II ability on either side of it, so you can cross to the next arm in either direction.
+- **Nothing ever closes,** and any two of the six keystones open the capstone.
+
 ???+ info "Tree diagram"
 
     ![Flying Snow tree diagram](tree-diagrams/flying-snow.svg){ loading=lazy .ktree }
 
     [Open it full size](tree-diagrams/flying-snow.svg).
 
-**Branch: Leaf** (how you make them miss). Keystone **You Can't Hit Snow**.
+**Arm: Up** (going anywhere). Keystone **Flight**.
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Fingertip Push** | Passive | Form | Your free move covers two bands. On your first turn each fight it covers three, and can give you 3 Drift. From Tier II, it ignores Withdraw. |
+| II | **High Ground Always** | Passive | Fingertip Push or Drift Aside or Weightless Blade | Your first attack each round counts as made from high ground, wherever you stand. From Tier III, when you crash on a foe who is really below you, because you're in the air or on high ground, the crash deals extra damage equal to half your Tier (rounded up). |
+| III | **Leap the Field** | Active · Action | High Ground Always | Move to any band you can see, ignoring Withdraw. Once a fight, it costs no action. |
+| IV | **Flight** | Passive | Leap the Field | You fly freely. |
+
+**Arm: Upper right** (staying light and full of Drift). Keystone **Light Again**.
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Highest Branch** | Passive | Form | You start each fight with 1 Drift, and on high ground if there is any in the scene. |
+| II | **Weightless Blade** | Passive | Highest Branch or High Ground Always or Wind's Ear | When a Strike you make while light hits, gain 1 Drift. |
+| III | **Snow Settles** | Passive | Weightless Blade | If your crash misses, keep half your Drift, rounded down. |
+| IV | **Light Again** | Passive | Snow Settles | When your crash hits, you're light again at once. |
+
+**Arm: Lower right** (being nowhere they strike). Keystone **Storm Rider**.
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Lost in the Snow** | Active · Free | Form | You leave no tracks. Once a fight, vanish into a flurry of snow: you're Concealed, even with foes at Close, and gain 1 Drift. |
+| II | **Wind's Ear** | Passive | Lost in the Snow or Weightless Blade or Fall on Them | You hear anything that moves within Long, so Concealed foes there get no boon against you. |
+| III | **Nothing to Strike** | Passive | Wind's Ear | Areas can't target you unless you're at their centre. |
+| IV | **Storm Rider** | Passive | Nothing to Strike | Your free move covers three bands. Every attack that misses you can carry you, not only the first each round. |
+
+**Arm: Down** (coming down hard). Keystone **Avalanche**.
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Descend** | Active · Strike | Form | Once a fight, leap at a foe within Short, ignoring Withdraw, gain 2 Drift, then crash on it from high ground. From Tier II, it's made at the target's Guard − 2. |
+| II | **Fall on Them** | Passive | Descend or Wind's Ear or The Harder They Swing | Your crash ignores 2 Armor. |
+| III | **Into the Ground** | Passive | Fall on Them | When a crash that spends 3 or more Drift hits, it also pushes the target one band. |
+| IV | **Avalanche** | Active · Strike | Into the Ground | Once a fight, crash with at least 3 Drift: the Strike also deals half damage to every foe at Close to the target. At Tier V, the main target is also Stunned. |
+
+**Arm: Lower left** (making them furious). Keystone **Laughing All the Way**.
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Mock and Bound** | Active · Press | Form | A Press that also gives the target Hatred of you. Then you can move one band, ignoring Withdraw. |
+| II | **The Harder They Swing** | Upgrade of *Light Body* | Mock and Bound or Fall on Them or Drift Aside | A Strike with 5 or more Flame behind it gives you 2 Drift when it misses you, not 1. |
+| III | **Lead Them a Dance** | Passive | The Harder They Swing | When a foe at Close misses you and the blow carries you, it can stumble after you into the band you land in. If there's a hazard there, the foe is hurt as if you'd pushed it in. |
+| IV | **Laughing All the Way** | Active · Free | Lead Them a Dance | Once a fight, on your turn while you're light, laugh at them all: every foe within Short gains Hatred of you, and you have full Drift. |
+
+**Arm: Upper left** (not being hit). Keystone **You Can't Hit Snow**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **On One Leaf** | Passive | Form | If you moved on your turn, +1 Defense while you're light, until the start of your next turn. |
-| I | **Lost in the Snow** | Active · Free | Form | You leave no tracks. Once a fight, vanish into a flurry of snow: you're Concealed, even with foes at Close, and gain 1 Drift. |
-| I | **Mock and Bound** | Active · Press | Form | A Press that also gives the target Hatred of you. Then you can move one band, ignoring Withdraw. |
-| II | **Drift Aside** | Interrupt (2 Flame) | On One Leaf or Lost in the Snow | Once a round, after a hit while you're light, move one band away, halve the damage and gain 1 Drift. |
-| II | **The Harder They Swing** | Upgrade of *Light Body* | On One Leaf or Mock and Bound | A Strike with 5 or more Flame behind it gives you 2 Drift when it misses you, not 1. |
-| III | **Nothing to Strike** | Passive | Drift Aside or The Harder They Swing | Areas can't target you unless you're at their centre. |
-| III | **Lead Them a Dance** | Passive | Mock and Bound | When a foe at Close misses you and the blow carries you, it can stumble after you into the band you land in. If there's a hazard there, the foe is hurt as if you'd pushed it in. |
-| III | **Tired of Chasing** | Passive | The Harder They Swing or Mock and Bound | Your crash gets +1 boon against a foe that has missed you since your last turn. |
-| III | **Laughing All the Way** | Passive | Mock and Bound + Is That All? ([Leisure Kicks](#leisure-kicks)) | Once a round, when a foe with Hatred of you misses you, gain 1 more Drift. |
-| IV | **You Can't Hit Snow** | Active · Free | Nothing to Strike or Lead Them a Dance or Tired of Chasing | Once a round while you're light, when an attack hits you, you can spend 2 Drift to make it miss. That miss gives you no Drift. |
-
-**Branch: Wind** (where you can go). Keystone **Flight**.
-
-| Tier | Node | Type | Needs | Effect |
-| --- | --- | --- | --- | --- |
-| I | **Fingertip Push** | Passive | Form | Your free move covers two bands. On your first turn each fight it covers three, and can give you 3 Drift. |
-| I | **Wind's Ear** | Passive | Form | You hear anything that moves within Medium, so Concealed foes there get no boon against you. |
-| II | **High Ground Always** | Passive | Fingertip Push or Wind's Ear | Your first attack each round counts as made from high ground, wherever you stand. |
-| II | **Ride the Gust** | Upgrade of *Fingertip Push* | Fingertip Push | Your free move ignores Withdraw. |
-| III | **Leap the Field** | Active · Action | High Ground Always or Ride the Gust | Move to any band you can see, ignoring Withdraw. |
-| III | **Fold the Wind** | Passive | High Ground Always + Self ([Words of the Art](art.md#self)) | A move of two or more bands counts as a teleport for your abilities, and your teleports give Drift as moving does. |
-| III | **Above the Fight** | Upgrade of *High Ground Always* | High Ground Always | When you crash on a foe who is really below you, because you're in the air or on high ground, the crash deals extra damage equal to half your Tier (rounded up). |
-| III | **Take Flight** | Upgrade of *Leap the Field* | Leap the Field | Once a fight, Leap the Field costs no action. |
-| IV | **Flight** | Passive | Leap the Field or Fold the Wind | You fly freely. |
-| IV | **Storm Rider** | Upgrade of *Flight* | Flight | Your free move covers three bands, and tight spaces no longer keep blows from carrying you. |
-
-**Branch: Avalanche** (how you come down). Keystone **Avalanche**.
-
-| Tier | Node | Type | Needs | Effect |
-| --- | --- | --- | --- | --- |
-| I | **Descend** | Active · Strike | Form | Once a fight, leap at a foe within Short, ignoring Withdraw, gain 2 Drift, then crash on it from high ground. |
-| I | **Highest Branch** | Passive | Form | You start each fight with 1 Drift, and on high ground if there is any in the scene. |
-| II | **Hailstone** | Upgrade of *Descend* | Descend | Descend is made at the target's Guard − 2. |
-| II | **Fall on Them** | Passive | Descend or Highest Branch | Your crash ignores 2 Armor. |
-| II | **Weightless Blade** | Passive | Highest Branch | When a Strike you make while light hits, gain 1 Drift. |
-| III | **Wind-Blown Blade** | Passive | Weightless Blade + Fingertip Push | If you've moved two or more bands this turn, your crash gets +1 to hit. |
-| III | **Into the Ground** | Passive | Hailstone or Fall on Them | When a crash that spends 3 or more Drift hits, it also pushes the target one band. |
-| III | **Snow Settles** | Passive | Fall on Them | If your crash misses, keep half your Drift, rounded down. |
-| III | **Light Again** | Passive | Fall on Them or Weightless Blade | Once a fight, when your crash hits, you're light again at once. |
-| IV | **Avalanche** | Active · Strike | Into the Ground or Snow Settles or Light Again | Once a fight, crash with at least 3 Drift: the Strike also deals half damage to every foe at Close to the target. |
-| IV | **Buried** | Upgrade of *Avalanche* | Avalanche | The main target of Avalanche is also Stunned. |
+| II | **Drift Aside** | Interrupt (2 Flame) | On One Leaf or The Harder They Swing or High Ground Always | Once a round, after a hit while you're light, move one band away, halve the damage and gain 1 Drift. |
+| III | **Tired of Chasing** | Passive | Drift Aside | Your crash gets +1 boon against a foe that has missed you since your last turn. |
+| IV | **You Can't Hit Snow** | Active · Free | Tired of Chasing | Once a round while you're light, when an attack hits you, you can spend 2 Drift to make it miss. That miss gives you no Drift. |
 
 **Capstone (Tier V, two keystones):** **Bamboo Grove** · Free: you can't be pinned, grabbed, made Immobile or Prone. Once a fight, on your turn, mock your foes and bound away as the master did in the grove: move to any band and become light again, and until the start of your next turn every attack against you misses.
 
@@ -1015,7 +1025,7 @@ You can't hit snow. The wind of the blow carries it away. Drift until they're ti
 
     The lore has a master nobody could touch, and never shows one killing with this art. The old tree was a third heavy attacks, which is the opposite of weightless, and nothing tied them to the rest. Drift does. Taking your weight back at full speed is Ethan's idea and this game's own reading, not something the lore says. Drift adds nothing below 3 so that floating and then crashing beats crashing every turn.
 
-    The nodes were tidied up around one idea: *you can't hit snow, until it all comes down at once*. Each branch has its own quick way to the first crash, because reaching it a turn sooner matters most at low Tiers. *You Can't Hit Snow* spends the Drift you'd crash with, so you choose between safety and a bigger blow. Small rooms, crowds and being held are still this style's bad days. The [tests](playtest.md#flying-snow-tidied-up) compare the old tree with this one.
+    The tree is one crystal around one idea: *you can't hit snow, until it all comes down at once*. Every arm is the same length and costs the same, so the choice is which tips to go for, and whether to finish an arm or cross the ring. The keystones stand apart, and only their own arm leads to them. *You Can't Hit Snow* spends the Drift you'd crash with, so you choose between safety and a bigger blow. Small rooms, crowds and being held are still this style's bad days. The [tests](playtest.md#flying-snow-as-a-snowflake) compare the snowflake with the branches it had before.
 
 ## Shivering Arrow
 
@@ -1780,7 +1790,7 @@ Nobody teaches this. Something bit you, or someone cursed you, and now moonlight
 
 - **What's yours.** Choose a *trigger* (moonlight, a certain liquid, an herb), a *beast* to turn into, and a *craving*: something vile that you have to eat (rot, raw flesh, blood, filth).
 - **Changing.** Your trigger has to touch you, so carry some with you. If it touches you when you don't want it to, you change anyway, and heavy armour bursts and needs mending. The beast can use any weapon you can.
-- **The beast's tree.** Everything else in this tree works only while you're the beast, unless it says *in either shape*.
+- **The beast's tree.** Everything else in this tree works only while you're the beast.
 - **The Hide.** Damage comes off your vigor first, then the Hide, then your own HP. Damage that breaks the Hide carries on into your HP. The Hide starts full each time you change.
 - **Mending the Hide.** Healing mends your own HP first and then the Hide, and vigor you gain as the beast counts as healing too. What this tree gives the Hide goes straight to the Hide.
 - **Savage.** When the Hide is at 0 you're still the beast, but you're *savage*. When an attack of yours misses, your claws catch an ally at Close to you, who takes damage equal to your Tier. You choose which, and crew and summoned helpers don't count. If no ally is at Close, you take it yourself.
@@ -1788,9 +1798,18 @@ Nobody teaches this. Something bit you, or someone cursed you, and now moonlight
 - **No way back in a fight.** You stay the beast until you've eaten what you crave, even if you're dropped and get up again. The beast can't [change Form](#change-form).
 - **The craving.** After a fight, nothing gives you back HP, a long rest included, until you eat what you crave. Then you turn human and recover as normal.
 
+**The moon.** The tree is one moon, and it fills from left to right.
+{ #the-moon }
+
+- **Start anywhere in the crescent.** It holds the five Tier I abilities. The moon is half full at Tier II, nearly full at Tier III and full at Tier IV.
+- **Each ability opens the ones it's joined to.** Where two lines meet, either one is enough. Nothing ever closes.
+- **Any two of the three keystones open the capstone.**
+
+High on the moon is how strong the beast is, the middle is how much of you is left, and low is what the curse does to everyone else. *Hackles Up* and *Old Fear* each lead to two different ends, so you can change your mind late.
+
 ??? note "Design note"
 
-    The lore gives the trigger, the pain, the monstrous shape, the vile meal and a curse that can turn on you when you falter. The Hide, being savage and the three branches are this game's own. The first version counted Wildness from 0 to 3 and turned you human, Dazed, when the Hide broke. Ethan didn't want a second thing to keep track of, or to lose the beast in the middle of a fight, so now the Hide is all there is to watch: the danger comes from being hurt, and a healer is what makes you safe to stand beside. Vigor counts as healing because most healing in a fight is vigor, and because two spare health bars at once is one too many. In December 2026 the tree was tidied up: being savage used to be only bad, so The Beast now makes it worth the risk, and no node hands out or takes small amounts of Flame.
+    The lore gives the trigger, the pain, the monstrous shape, the vile meal and a curse that can turn on you when you falter. The Hide, being savage and the three branches are this game's own. The first version counted Wildness from 0 to 3 and turned you human, Dazed, when the Hide broke. Ethan didn't want a second thing to keep track of, or to lose the beast in the middle of a fight, so now the Hide is all there is to watch: the danger comes from being hurt, and a healer is what makes you safe to stand beside. Vigor counts as healing because most healing in a fight is vigor, and because two spare health bars at once is one too many. In December 2026 the tree was tidied up: being savage used to be only bad, so The Beast now makes it worth the risk, and no node hands out or takes small amounts of Flame. On 31 December 2026 the branches became [a moon that fills](playtest.md#howl-of-the-cursed-as-a-moon), 34 abilities became 19, and the strongest of them stand under the full moon.
 
 ???+ info "Tree diagram"
 
@@ -1798,54 +1817,39 @@ Nobody teaches this. Something bit you, or someone cursed you, and now moonlight
 
     [Open it full size](tree-diagrams/howl-of-the-cursed.svg).
 
-**Branch: The Beast** (raw power). Keystone **Bigger Than the Door**.
+**Branch: The Beast** (high on the moon: raw power). Keystone **Bigger Than the Door**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Claws Come Out** | Passive | Form | Your bare hands are claws: they count as a medium weapon, and they're Bladed as well as Unarmed. |
 | I | **Thick Pelt** | Upgrade of *Cursed Flesh* | Form | The Hide has 1 more HP per Tier, plus 1. |
 | II | **Feed** | Upgrade of *Cursed Flesh* | Claws Come Out | Once a round, when your Strike hits a bloodied foe, the Hide regains HP equal to your Tier. |
-| II | **Pounce** | Passive | Claws Come Out or Thick Pelt | Your Rushes don't leave you Overextended. |
-| II | **Shrug Off the Spears** | Passive | Thick Pelt | You can't be pushed or made Immobile. |
-| II | **Eat Like a Beast** | Upgrade of *Cursed Flesh* | Claws Come Out + Eat Like Three ([Demon Flips the Cart](#demon-flips-the-cart)) | When you drop a foe, the Hide regains HP equal to twice your Tier, not your Tier. |
+| II | **Pounce** | Passive | Claws Come Out or Thick Pelt | Your Rushes don't leave you Overextended. You can't be pushed or made Immobile. |
 | III | **Maul** | Active · Strike | Feed or Pounce | A Strike with +2 damage that knocks the target Prone. |
-| III | **Nothing Holding It Back** | Upgrade of *Cursed Flesh* | Feed or Shrug Off the Spears | While you're savage, your Strikes get +2 damage. |
-| III | **Cornered** | Passive | Pounce or Shrug Off the Spears | While the Hide is at half its HP or less, your Strikes get +1 damage. |
-| IV | **Bigger Than the Door** | Active · Strike | Maul or Nothing Holding It Back or Cornered | Once a fight, a Strike that hits every foe at Close to you (Sweep) at full damage. |
-| IV | **Door and All** | Upgrade of *Bigger Than the Door* | Bigger Than the Door | Foes Bigger Than the Door hits are also thrown two bands away, through doors, railings and thin walls. |
+| III | **Nothing Holding It Back** | Upgrade of *Cursed Flesh* | Pounce | While you're savage, your Strikes get +2 damage. While the Hide is at half its HP or less, your Strikes get +1 damage. The two add up. |
+| IV | **Bigger Than the Door** | Active · Strike | Maul or Nothing Holding It Back | Once a fight, a Strike that hits every foe at Close to you (Sweep) at full damage. Foes it hits are also thrown two bands away, through doors, railings and thin walls. |
 
-**Branch: The Leash** (control). Keystone **It Knows My Name**.
+**Branch: The Leash** (the middle: control). Keystone **It Knows My Name**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Bite Your Tongue** | Upgrade of *Cursed Flesh* | Form | When a savage attack misses, you can spend 1 Flame so that your claws catch nobody. |
-| I | **A Name to Answer To** | Upgrade of *Cursed Flesh* | Form | Once a round, when the Hide regains HP from anything, it regains 2 more. If an ally's healing did it, that ally gets +1 boon on their next attack. |
-| II | **Come Back** | Active · Action | Bite Your Tongue or A Name to Answer To | Once a fight, hold still until you know yourself again: the Hide regains HP equal to twice your Tier. |
-| II | **Eyes Stay Yours** | Passive | A Name to Answer To | While the Hide has any HP left, you get +1 to hit. |
-| II | **Breathe First** | Passive | Bite Your Tongue | As the beast, you can't be Dazed or Pacified. In either shape, you can smell your trigger before it reaches you, and once a session you can hold off a change you don't want until the scene ends. |
-| III | **Wake Up Swinging** | Upgrade of *Cursed Flesh* | Come Back or Eyes Stay Yours | Once a fight, when the Hide breaks, your next Strike gets +2 damage. |
-| III | **Second Skin** | Upgrade of *Cursed Flesh* | Come Back | Healing can mend the Hide before your own HP, if you like. |
-| III | **Half-Changed** | Upgrade of *Cursed Flesh* | Come Back + Claws Come Out | In either shape, you keep your claws, and your Strikes in your own shape get +1 damage. |
-| IV | **It Knows My Name** | Passive | Wake Up Swinging or Second Skin or Half-Changed | Once a fight, when a hit would break the Hide, the Hide keeps 1 HP. The rest of that hit still carries on into your own HP. |
-| IV | **On My Terms** | Upgrade of *Cursed Flesh* | It Knows My Name | Once a session, as the beast, you can spend your free move to change again: the Hide is full. |
-| IV | **The Beast Learns** | Upgrade of *Cursed Flesh* | Wake Up Swinging or Second Skin or Half-Changed | Once a fight, the beast can [change Form](#change-form), into any Form you know but Ki Rata's. You're still the beast, with what's left of your Hide, and you can still be savage. |
+| II | **Come Back** | Active · Action | Thick Pelt or Bite Your Tongue | Once a fight, hold still until you know yourself again: the Hide regains HP equal to your Tier. Healing can always mend the Hide before your own HP, if you like. |
+| II | **Eyes Stay Yours** | Passive | Bite Your Tongue or The Howl | While the Hide has any HP left, you get +1 to hit. As the beast, you can't be Dazed or Pacified. |
+| III | **Hackles Up** | Passive | Come Back or Eyes Stay Yours | Once a fight, when the Hide breaks, your next Strike gets +2 damage. If you know The Howl, it also tears out of you by itself. It costs no action, it works even if you've already used The Howl, and it gives nobody a boon. |
+| IV | **It Knows My Name** | Passive | Hackles Up | Once a fight, when a hit would break the Hide, the Hide keeps 1 HP. The rest of that hit still carries on into your own HP. |
+| IV | **The Beast Learns** | Upgrade of *Cursed Flesh* | Hackles Up or Old Fear | Once a fight, the beast can [change Form](#change-form), into any Form you know but Ki Rata's. You're still the beast, with what's left of your Hide, and you can still be savage. |
 
-**Branch: The Curse** (spread it, and make them afraid of it). Keystone **The Pack**.
+**Branch: The Curse** (low on the moon: spread it, and make them afraid of it). Keystone **The Pack**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **The Howl** | Active · Action | Form | Once a fight, every foe at Short or closer takes a curse on its next attack. |
+| I | **The Howl** | Active · Action | Form | Once a fight, every foe at Short or closer takes a curse on its next attack. From Tier II, The Howl also gives you or one ally within Short +1 boon on their next attack. |
 | I | **Bad Blood** | Passive | Form | Once a round, a foe that Strikes you from Close takes 1 damage, or 2 from Tier IV. |
-| I | **The Look on Their Faces** | Upgrade of *Cursed Flesh* | Form | When you change, you can make every foe at Close back away one band. |
-| II | **The Bite** | Passive | The Howl or Bad Blood | Your teeth leave the curse behind: the first time your Strike hits a foe, it's Bitten until the end of the fight, and the Hide regains HP equal to your Tier. |
-| II | **Answering Howl** | Upgrade of *The Howl* | The Howl | The Howl also gives you or one ally within Short +1 boon on their next attack. |
-| II | **Hackles Up** | Upgrade of *The Howl* | The Howl or The Look on Their Faces | Once a fight, when your Hide breaks, The Howl tears out of you by itself. It costs no action, and it works even if you've already used The Howl. Answering Howl adds nothing to it. |
-| III | **Fever** | Upgrade of *The Bite* | The Bite + Coated Edge ([The Shadow Arts](#the-shadow-arts)) | A foe you Bite is also Poisoned. |
-| III | **Blood Calls to Blood** | Passive | The Bite | Your Strikes against a foe you've Bitten deal +2 damage. |
+| II | **The Bite** | Passive | The Howl or Bad Blood | Your teeth leave the curse behind: the first time your Strike hits a foe, it's Bitten until the end of the fight, and the Hide regains HP equal to your Tier. From Tier III, your Strikes against a foe you've Bitten deal +2 damage. |
+| III | **Old Fear** | Passive | Eyes Stay Yours or The Bite | While you're savage, foes at Close take a curse on attacks against you. When you change, you can make every foe at Close back away one band. |
 | III | **Turn on Them** | Active · Action (3 Flame) | The Bite | Once a fight against each foe: a foe you've Bitten within Short forgets its friends and attacks the nearest of them at once. |
-| III | **Old Fear** | Passive | Answering Howl or Hackles Up | While you're savage, foes at Close take a curse on attacks against you. |
-| IV | **The Pack** | Active · Action | Blood Calls to Blood or Turn on Them or Old Fear | Once a fight, a foe you've Bitten that has dropped gets up as a beast on your side. Until the end of the fight on each of your turns it moves toward a foe and claws one at Close to it, who takes damage equal to half your Tier, rounded up. |
-| IV | **Litter** | Upgrade of *The Pack* | The Pack | The Pack brings back two beasts, if two foes you've Bitten have dropped. |
+| IV | **The Pack** | Active · Action | Old Fear or Turn on Them | Once a fight, a foe you've Bitten that has dropped gets up as a beast on your side. Until the end of the fight on each of your turns it moves toward a foe and claws one at Close to it, who takes damage equal to half your Tier, rounded up. From Tier V, The Pack brings back two beasts, if two foes you've Bitten have dropped. |
 
 **Capstone (Tier V, two keystones):** **The Last Moon**: when you learn this, choose for good which of you wins. *You win*: you don't need your trigger any more, you're never savage, the beast's Strikes get +2 more damage, and you turn human after a fight without eating. *The beast wins*: you start every fight as the beast with half again as much HP in your Hide (round up), but you're always savage, whatever the Hide has left, and It Knows My Name does nothing.
 

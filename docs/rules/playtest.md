@@ -839,6 +839,8 @@ At first each turn showed one more stage for free, and the Burning Crown burned 
 
 ## Krayu Mat, tidied up
 
+*These numbers are from before 31 December 2026, when the tree changed shape. The newer ones are in [Krayu Mat as a way out](#krayu-mat-as-a-way-out).*
+
 [Krayu Mat and Aguray Mat](styles.md#krayu-mat-and-aguray-mat) kept the stages of the true form, burning your soul, the keystones and the capstone. It got rules of its own for the rest: you choose how much to show, it was made to fight gods, fire has a price, holy fire knows its enemies, you aren't human, and the Old Law binds you. Eighteen nodes changed. Several of the Wings nodes now grow with each stage you show, and Aguray Mat has more to do for a fighter on their own.
 
 One fighter of the style, played up one branch, in fights with bands, pushes and foes that use their moves: how many more fights in 100 are won than with a fighter who has no style. Before / after, 2,560 fights a cell. The foes a lone fighter meets have a quarter more HP. Differences of 2 points are mostly luck.
@@ -2038,7 +2040,16 @@ What the parts are worth in a party without trees, tried one at a time against t
 | In a party | 82.5% | 82.1% | 82.3% | 81.3% | 81.6% |
 | Alone | 84.0% | 81.4% | 82.8% | 83.0% | 83.6% |
 
-Nothing was added to make up for it. If the Duellist needs it back alone, +2 damage from *Challenge* in place of +1 gives 82.8% in a party and 83.3% alone. `TUNE=riposte=always` goes back.
+`TUNE=riposte=always` goes back.
+
+**Challenge gives +2 damage** (31 December 2026), up from +1, to make up for it. The same test again:
+
+| | Duellist before | Duellist now | Cutter | The Hunter | Shadeside Knife |
+| --- | --- | --- | --- | --- | --- |
+| In a party | 82.1% | 82.9% | 82.6% | 81.4% | 81.8% |
+| Alone | 81.4% | 83.3% | 82.8% | 83.0% | 83.6% |
+
+`TUNE=challenge_dmg=1` goes back.
 
 ### A Juggernaut that holds up alone
 
@@ -4145,6 +4156,93 @@ Wins in 100, in the same fights. Each fighter fought 800 times in each kind of f
 - **Not played by the script:** *Pin-Prick*, *Two-Point Blow*'s reach, *Conservation of Life*, *Wings on the Breath*, *Monk's Silence* giving your focus back, and being hunted.
 
 `python3 tools/combat-sim/ki_rata_point.py 800` runs the table for both trees. `ki_rata.py` still plays the branches one by one.
+
+## Krayu Mat as a way out
+
+On 31 December 2026 [Krayu Mat and Aguray Mat](styles.md#krayu-mat-and-aguray-mat) became an angel coming out of its armour. Three stages go up the middle, each stage opens the two wings beside it, and Aguray Mat goes down from the Form as a flower of five petals. It has 22 abilities instead of 39, one of them new. Twelve old ones went into others and six are gone. That gives more for the same XP, so the test compares angels with the same XP: 9, 17, 34, 52 and 72 at Tiers I to V, with the Form.
+
+Wins in 100, in the same fights. One angel takes each of the eight Iron and Breath Disciplines in turn, beside three others in a party and then alone, for 2,560 fights in each cell. That's good to about 1 point. The first row has no style at all. Foes have a quarter more HP when the angel is alone, or it would win nearly every fight.
+
+| Angel | Party I | II | III | IV | V | Alone I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| No style | 83 | 79 | 85 | 82 | 82 | 70 | 67 | 69 | 64 | 72 |
+| The falling wing first, now | 91 | 88 | 94 | 92 | 93 | 85 | 91 | 99 | 98 | 97 |
+| Wings branch, before | 91 | 87 | 91 | 90 | 92 | 85 | 87 | 91 | 95 | 94 |
+| Big foes first, now | 90 | 85 | 94 | 91 | 92 | 82 | 88 | 98 | 98 | 96 |
+| Twin Soul branch, before | 86 | 82 | 93 | 90 | 94 | 81 | 84 | 96 | 96 | 97 |
+| Aguray Mat first, now | 83 | 86 | 94 | 94 | 92 | 73 | 88 | 95 | 95 | 95 |
+| Aguray Mat branch, before | 86 | 87 | 93 | 90 | 90 | 76 | 88 | 91 | 89 | 92 |
+
+- **In a party it's level or up to 4 better.** Alone it's up to 8 better at Tier III and up to 6 at Tier IV.
+- **Aguray Mat first is 3 lower at Tier I.** It has only two petals then, and *Falling Petals* went into *Light Before the Dark* at Tier II. It catches up at Tier II.
+- **If it's too strong,** make *Twin Soul Form* add your Tier from Tier IV instead of Tier III. That's where the lone angel's lead comes from.
+- ***The Wing Closes*** is the new ability, and it made no difference that this test can see.
+- **The quickest way to the capstone is 45 XP** with the Form (50 before).
+- **Not played by the script:** the capstone, height, hiding and ambushes.
+
+`python3 tools/combat-sim/krayu_wings.py 2560` runs the table for both trees, with keystones that add nothing to their Form. `krayu.py` still plays the old branches one by one.
+
+## Howl of the Cursed as a moon
+
+On 31 December 2026 [Howl of the Cursed](styles.md#howl-of-the-cursed) became one moon that fills from left to right. Of its 34 abilities 19 are left: ten went into others and five are gone. That gives more for the same XP, so the test compares fighters with the same XP: 12, 20, 37, 55 and 76 at Tiers I to V, with the Form.
+
+Wins in 100, in the same fights. Each fighter fought 1,500 times in each kind of fight, which is good to about 2 points.
+
+| Fighter | Party I | II | III | IV | V | Alone I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| High on the moon, now | 61 | 72 | 73 | 79 | 92 | 79 | 82 | 83 | 90 | 98 |
+| The Beast branch, before | 61 | 71 | 73 | 82 | 90 | 80 | 82 | 85 | 92 | 95 |
+| Across the middle, now | 61 | 72 | 76 | 84 | 93 | 80 | 79 | 88 | 94 | 98 |
+| The Leash branch, before | 58 | 71 | 73 | 79 | 92 | 79 | 81 | 86 | 92 | 96 |
+| Low on the moon, now | 62 | 75 | 79 | 87 | 94 | 81 | 82 | 90 | 96 | 98 |
+| The Curse branch, before | 61 | 75 | 76 | 85 | 94 | 81 | 83 | 85 | 94 | 98 |
+| Sword Law | 65 | 72 | 71 | 71 | 85 | 87 | 83 | 84 | 82 | 89 |
+
+- **It's as strong as it was.** Nearly every number is within the test's error of the branch it came from.
+- **The low road leads by 3 to 5 at Tier III.** *The Bite* gives +2 damage from there. If that's too much at the table, make it +1.
+- **The high road is 3 lower at Tier IV** in a party, but the script can't play *Pounce*, throws or being Prone, and that's where the high road has the most of them.
+- ***Come Back* mends your Tier now,** not twice your Tier. At twice it put the middle 5 ahead at Tier III.
+- **The quickest way to the capstone is 43 XP** with the Form (50 before).
+- **Not played by the script:** *Claws Come Out*, *Turn on Them*, *The Beast Learns*, choosing to mend the Hide first, and where people stand.
+
+`python3 tools/combat-sim/howl_moon.py 1500` runs the table for both trees. `howl.py` still plays the branches one by one.
+
+## Flying Snow as a snowflake
+
+On 31 December 2026 the three branches of [Flying Snow](styles.md#flying-snow) became [a snowflake](styles/flying-snow.md#the-snowflake): six arms of four abilities round the Form, joined by a ring at Tier II. Of its 31 abilities 24 are left. Five went into others and two are gone. Three got stronger to become keystones: *Light Again*, *Storm Rider* and *Laughing All the Way*.
+
+Eight ways of buying through the snowflake were played against four through the old branches, with the same XP: 12, 20, 37, 55 and 76 at Tiers I to V, with the Form. Wins in 100, from the weakest to the strongest, in the same fights. Each fought 450 fights of each kind at each Tier. Differences of 2 points are mostly luck.
+
+| Tier | Party, snowflake | Party, branches | Party, no style | Alone, snowflake | Alone, branches | Alone, no style |
+| --- | --- | --- | --- | --- | --- | --- |
+| I | 53–65 | 55–66 | 50 | 68–84 | 69–81 | 64 |
+| II | 64–72 | 64–73 | 60 | 67–88 | 67–86 | 62 |
+| III | 66–71 | 65–71 | 55 | 79–93 | 75–89 | 58 |
+| IV | 71–77 | 68–76 | 57 | 74–91 | 79–91 | 56 |
+| V | 82–87 | 82–88 | 71 | 77–93 | 80–93 | 52 |
+
+How much each keystone's fighter gains over one with no style, over all Tiers:
+
+| Goes for first | Party | Alone |
+| --- | --- | --- |
+| *Flight* | 12 | 29 |
+| *Light Again* | 12 | 26 |
+| *Storm Rider* | 10 | 23 |
+| *Avalanche* | 13 | 26 |
+| *Laughing All the Way* | 14 | 20 |
+| *You Can't Hit Snow* | 11 | 25 |
+| A mix of everything | 15 | 29 |
+| The best mix of the old branches | 16 | 29 |
+
+- **The strongest fighter is no stronger than before,** in a party or alone.
+- **You Can't Hit Snow holds up alone now.** It wins 93 and 91 fights in 100 at Tiers III and IV. The old Leaf branch won 78 and 79. The way to it goes through *Tired of Chasing*, and *High Ground Always* is next door on the ring.
+- **Laughing All the Way is weakest alone,** at 74 to 79 from Tier III. In a party it's one of the best, because the others can hit whoever is chasing you.
+- **Light Again every time changes little.** You still have to gather the Drift again before the next big crash.
+- **More Drift for a miss is worth nothing,** because you can only hold 3. That's why *Laughing All the Way* fills you up at once instead.
+- **The quickest way to the capstone is 50 XP** with the Form: one arm, then across the ring and out to the next tip.
+- **Not played by the script:** pushes, hiding, areas, real height, *Wind's Ear*, *Leap the Field*, *Lead Them a Dance*, *Flight*, what *Storm Rider* itself adds, *Avalanche*'s stun and the capstone.
+
+`python3 tools/combat-sim/flying_snowflake.py 450` runs the table for both trees. `flying_snow.py` still plays the branches.
 
 ## Clashes without Tier
 

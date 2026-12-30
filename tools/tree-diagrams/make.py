@@ -152,6 +152,8 @@ def draw_shape(t, L):
         else:
             o.append(f'<rect x="{b["x"]:.1f}" y="{b["y"]:.1f}" width="{b["w"]}" height="{b["h"]:.1f}" rx="5" fill="{C["pb"]}" stroke="{stroke}" stroke-width="{sw}"/>')
             y = b["y"] + (5 if small else 6) + (10 if b["label"] else 0) - 2
+            if L["shape"] == "flake":  # its boxes are all as tall as each other, so the words go in the middle
+                y = b["y"] + (b["h"] - (12.5 if small else 14) * len(b["lines"]) - (2 * len(b["lines"]) if big else 0)) / 2 + (5 if b["label"] else 0) - 2
         if b["label"]:
             o.append(f'<text x="{mid:.1f}" y="{y:.1f}" text-anchor="middle" font-size="{7.5 if small else 8}" font-weight="700" letter-spacing="0.6" fill="{GOLD}">{b["label"].upper()}</text>')
         for ln in b["lines"]:
