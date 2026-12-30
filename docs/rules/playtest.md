@@ -839,6 +839,8 @@ At first each turn showed one more stage for free, and the Burning Crown burned 
 
 ## Krayu Mat, tidied up
 
+*These numbers are from before 31 December 2026, when the tree changed shape. The newer ones are in [Krayu Mat as a way out](#krayu-mat-as-a-way-out).*
+
 [Krayu Mat and Aguray Mat](styles.md#krayu-mat-and-aguray-mat) kept the stages of the true form, burning your soul, the keystones and the capstone. It got rules of its own for the rest: you choose how much to show, it was made to fight gods, fire has a price, holy fire knows its enemies, you aren't human, and the Old Law binds you. Eighteen nodes changed. Several of the Wings nodes now grow with each stage you show, and Aguray Mat has more to do for a fighter on their own.
 
 One fighter of the style, played up one branch, in fights with bands, pushes and foes that use their moves: how many more fights in 100 are won than with a fighter who has no style. Before / after, 2,560 fights a cell. The foes a lone fighter meets have a quarter more HP. Differences of 2 points are mostly luck.
@@ -4154,6 +4156,31 @@ Wins in 100, in the same fights. Each fighter fought 800 times in each kind of f
 - **Not played by the script:** *Pin-Prick*, *Two-Point Blow*'s reach, *Conservation of Life*, *Wings on the Breath*, *Monk's Silence* giving your focus back, and being hunted.
 
 `python3 tools/combat-sim/ki_rata_point.py 800` runs the table for both trees. `ki_rata.py` still plays the branches one by one.
+
+## Krayu Mat as a way out
+
+On 31 December 2026 [Krayu Mat and Aguray Mat](styles.md#krayu-mat-and-aguray-mat) became an angel coming out of its armour. Three stages go up the middle, each stage opens the two wings beside it, and Aguray Mat goes down from the Form as a flower of five petals. It has 22 abilities instead of 39, one of them new. Twelve old ones went into others and six are gone. That gives more for the same XP, so the test compares angels with the same XP: 9, 17, 34, 52 and 72 at Tiers I to V, with the Form.
+
+Wins in 100, in the same fights. One angel takes each of the eight Iron and Breath Disciplines in turn, beside three others in a party and then alone, for 2,560 fights in each cell. That's good to about 1 point. The first row has no style at all. Foes have a quarter more HP when the angel is alone, or it would win nearly every fight.
+
+| Angel | Party I | II | III | IV | V | Alone I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| No style | 83 | 79 | 85 | 82 | 82 | 70 | 67 | 69 | 64 | 72 |
+| The falling wing first, now | 91 | 88 | 94 | 92 | 93 | 85 | 91 | 99 | 98 | 97 |
+| Wings branch, before | 91 | 87 | 91 | 90 | 92 | 85 | 87 | 91 | 95 | 94 |
+| Big foes first, now | 90 | 85 | 94 | 91 | 92 | 82 | 88 | 98 | 98 | 96 |
+| Twin Soul branch, before | 86 | 82 | 93 | 90 | 94 | 81 | 84 | 96 | 96 | 97 |
+| Aguray Mat first, now | 83 | 86 | 94 | 94 | 92 | 73 | 88 | 95 | 95 | 95 |
+| Aguray Mat branch, before | 86 | 87 | 93 | 90 | 90 | 76 | 88 | 91 | 89 | 92 |
+
+- **In a party it's level or up to 4 better.** Alone it's up to 8 better at Tier III and up to 6 at Tier IV.
+- **Aguray Mat first is 3 lower at Tier I.** It has only two petals then, and *Falling Petals* went into *Light Before the Dark* at Tier II. It catches up at Tier II.
+- **If it's too strong,** make *Twin Soul Form* add your Tier from Tier IV instead of Tier III. That's where the lone angel's lead comes from.
+- ***The Wing Closes*** is the new ability, and it made no difference that this test can see.
+- **The quickest way to the capstone is 45 XP** with the Form (50 before).
+- **Not played by the script:** the capstone, height, hiding and ambushes.
+
+`python3 tools/combat-sim/krayu_wings.py 2560` runs the table for both trees, with keystones that add nothing to their Form. `krayu.py` still plays the old branches one by one.
 
 ## Howl of the Cursed as a moon
 
