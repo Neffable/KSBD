@@ -10517,6 +10517,9 @@
     if (at.farBoon && t && band(u, t) >= 1) at.boons = (at.boons || 0) + at.farBoon; // Lunge, from Short or further
     if (s && at.kind && u.disc === "Word-Smith" && haloLit(u, 3) && (s.word || s.verb)) at.push = (at.push || 0) + 1; // Thunderous
     at.gname = name;
+    // an area of "every foe at Close to you" is aimed at one of them, however far your attacks reach
+    // (Ethan, 30 December 2026). One that reaches further is aimed no further than it reaches
+    if (s && s.atk && (s.atk.area === "sweep" || s.atk.area === "close")) { if (at.areaR) at.within = at.areaR; else at.close = 1; }
     if (name === "Twenty Five Cuts" && seenOf(u) >= 3 && gtagRec(u, "eyePerfect")) { at.auto = 1; delete at.if; }
     if ((at.kind === "gambit" || at.kind === "press") && s.palm !== undefined) palmAtk(u, t, at, s.palm);
     return at;
@@ -10576,6 +10579,7 @@
     if (at.reach !== undefined) r = Math.max(r, at.reach);
     if ((afx(at.gname) || {}).word) r = Math.max(r, wordReach(u));
     if (at.close) r = 0;
+    if (at.within) r = Math.min(r, at.within);
     if (at.leapIn) r = Math.max(r, 1);
     if (at.sprintIn) r += 1; // the Sprint comes first
     if (at.chargeIn) r += at.chargeIn; // and so does the charge
@@ -11119,7 +11123,7 @@
     if (allDecl) x.declared = true; // Shape of Ryam
     for (var j = 0; j < others.length; j++) {
       if (!alive(others[j]) || !alive(u)) continue;
-      var fullO = fullA && !(at.areaR && band(others[j], u) > 0) || (at.mobFull && others[j].kind === "mob") || at.devilFull && gcond("devil", u, others[j], {});
+      var fullO = fullA && !(at.areaR && !at.full && band(others[j], u) > 0) || (at.mobFull && others[j].kind === "mob") || at.devilFull && gcond("devil", u, others[j], {});
       var r3 = await strike(u, others[j], w, Object.assign({}, x, { half: !fullO, area: true, noPay: true }));
       if (r3 && r3.hit) hits.push(others[j]);
     }
@@ -12494,7 +12498,7 @@
     var reach = at.close && at.kind === "strike" && bends(u, t) ? 1 : gReach(u, at);
     var slot = at.kind === "press" || at.pressSlot ? pressSlot() : strikeSlot();
     if (at.lit && !u.lit) return "the fire isn't lit";
-    var why = first(foeTarget(t), slot, at.anyDir && t && S(t, "Immobile") ? "it's Immobile, and can't be pushed" : "", t && band(u, t) > reach && !(at.kind === "strike" && !at.close && farCost(u, t)) ? "out of reach" : "", at.kind === "press" && at.tp === undefined && !at.sprintIn && !at.leapIn && !at.chargeIn ? coverWhy(u, t, { ignCover: at.ignCover, gname: name }) : "", gNeedWhy(u, t, at), at.tp !== undefined ? canMove(u, true) : "", at.sprintIn ? lungeWhy(u, t) : "", at.leapIn ? leapWhy(u, t) : "", at.chargeIn ? chargeWhy(u, t, at) : "");
+    var why = first(foeTarget(t), slot, at.anyDir && t && S(t, "Immobile") ? "it's Immobile, and can't be pushed" : "", t && band(u, t) > reach && !(at.kind === "strike" && !at.close && !at.within && farCost(u, t)) ? "out of reach" : "", at.kind === "press" && at.tp === undefined && !at.sprintIn && !at.leapIn && !at.chargeIn ? coverWhy(u, t, { ignCover: at.ignCover, gname: name }) : "", gNeedWhy(u, t, at), at.tp !== undefined ? canMove(u, true) : "", at.sprintIn ? lungeWhy(u, t) : "", at.leapIn ? leapWhy(u, t) : "", at.chargeIn ? chargeWhy(u, t, at) : "");
     if (why) return why;
     if (at.kind === "strike" && gunEmpty(u, t)) return EMPTY;
     if (at.breaths && breathOf(u) < at.breaths) return "needs " + at.breaths + " breaths, and you have " + (breathOf(u) || "none");
