@@ -6,8 +6,8 @@ const R = process.argv[2], SHOTS = process.argv[3];
 const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponent(q.url.split('?')[0])); if (fs.existsSync(p) && fs.statSync(p).isDirectory()) p = path.join(p, 'index.html'); if (!fs.existsSync(p)) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': TYPES[path.extname(p)] || 'text/html' }); s.end(fs.readFileSync(p)); });
 const WANT = [
-  [{ type: 'cover', grade: 'light', name: 'Crates' }, 'kg-low-wall', '+1', 'Light cover: Crates | +1 Defense against attacks from Short or further'],
-  [{ type: 'cover', grade: 'heavy', name: 'Broken pillar' }, 'stone-wall', '+2', 'Heavy cover: Broken pillar | +2 Defense against attacks from Short or further'],
+  [{ type: 'cover', grade: 'light', name: 'Crates' }, 'kg-low-wall', '+1', 'Light cover: Crates | +1 Defense against attacks from Short or further | No Press from Short or further'],
+  [{ type: 'cover', grade: 'heavy', name: 'Broken pillar' }, 'stone-wall', '+2', 'Heavy cover: Broken pillar | +2 Defense against attacks from Short or further | No Press from Short or further'],
   [{ type: 'cover', grade: 'full', name: 'Gatehouse' }, 'defensive-wall', 'Full', 'Full cover: Gatehouse | Safe from attacks from Short or further'],
   [{ type: 'high', name: 'Ledge' }, 'mountaintop', '', 'High ground: Ledge | +1 boon on attacks against anyone not on high ground'],
   [{ type: 'difficult', name: 'Rubble' }, 'swamp', '', 'Difficult: Rubble | [Move] Step in: your move | [Move + Sprint] Step out: your move and your Sprint'],

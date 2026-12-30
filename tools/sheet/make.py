@@ -337,7 +337,7 @@ def reference():
 <div class="panel">{h("Range and cover")}{table([
         ("Close", "Arm's reach: swords and fists"), ("Short", "A few steps: reach, thrown, most spells"),
         ("Medium", "Shouting distance: bows, guns, some thrown weapons"), ("Long", "In sight: bows and guns"),
-        ("Cover", "From Short or further: light +1 Defense, heavy +2, full can't be attacked"),
+        ("Cover", "From Short or further: light +1 Defense, heavy +2, and no Presses. Full can't be attacked"),
         ("High ground", "+1 boon against foes below you")])}</div>
 <div class="panel">{h("Halo", "+1 for each action you spend Flame on")}{table([
         ("1 to 2", "A spark: nothing yet"), ("3 to 5", "Your Discipline's Halo effect, or later if it says"),

@@ -1648,8 +1648,8 @@ INT_FX = [
     (r"your head gets there first: take no damage from it", [dict(e="zero")], None),
     (r"add your Will die to their Defense, or twice your Will die against a bullet, bolt or arrow",
      [dict(e="def", n="W", far="2W")], None),
-    (r"stone rises in the way: they have heavy cover against it", [dict(e="def", n=2)], None),
-    (r"the target counts as in Cover against it", [dict(e="def", n=1)], None),
+    (r"stone rises in the way: they have heavy cover against it", [dict(e="def", n=2, cov=1)], None),
+    (r"the target counts as in Cover against it", [dict(e="def", n=1, cov=1)], None),
     (r"if it misses, (?:the attacker loses (\d) Flame)", lambda m: [dict(e="_miss", what=[dict(e="drainSrc", n=int(m.group(1)))])], None),
     (r"take half damage and gain (\d) Flame", lambda m: [dict(e="half"), dict(e="flame", n=int(m.group(1)))], None),
     (r"(?:take half its damage instead|it deals half)", [dict(e="half")], None),
@@ -1813,7 +1813,7 @@ def read_interrupt(text):
                     ok = True
                 elif where == "wall":
                     # Rising Wall: heavy cover from range, the Will die at Close
-                    rec["do"] = [dict(e="def", n="W", far=2)]
+                    rec["do"] = [dict(e="def", n="W", far=2, cov=1)]
                     ok = True
                 elif where == "boonVs":
                     rec["do"].append(dict(e="boonVs", kind="strike"))
