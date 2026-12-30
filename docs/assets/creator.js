@@ -68,6 +68,7 @@
       clan: "", formGift: "", // their hidden clan, in the Shadow Arts, and a Form they keep for free (see fromSaved)
       artOpen: false, words: [], deep: [], workings: [], artNote: false,
       lineage: "", lineageNode: "",
+      web: 1, newWeb: false, // the Shadow Arts as a web, and whether to say so (see newWeb)
       roads: 1, newRoads: false, // Pilgrim Fist as roads that split, and whether to say so (see newRoads)
       attributes: attrs, perks: 1, respread: false, // Attributes give perks, and whether their dots can still be moved for free (see fromSaved)
       specialties: [],
@@ -93,6 +94,7 @@
       var pres = Math.max(0, +((s.attributes || {}).Presence || 2) - 2), mer = Object.keys(b.merits || {}).reduce(function (n, k) { return n + (+b.merits[k] || 0); }, 0);
       b.meritStory = (+b.meritStory || 0) + Math.max(0, Math.min(pres, mer - 3 - (+b.meritStory || 0)));
     }
+    if (s.web !== 1) b.web = 0; // the same for the Shadow Arts, a little later that day (see newWeb)
     if (s.roads !== 1) b.roads = 0; // saved before 30 December 2026: normalize() lets a pilgrim choose their road again
     // (people is a Servant's species, by its old name: "" or a species that's gone gets the first, OWN is their own)
     // Until December 2026 a Hunter's Shadow School was their clan and came with the Shadow Arts' Form.
@@ -104,7 +106,7 @@
     return b;
   }
 
-  var WEIGHTS = ["None", "Light", "Heavy"], PILGRIM = "Pilgrim Fist"; // up here because the first normalize() needs them
+  var WEIGHTS = ["None", "Light", "Heavy"], PILGRIM = "Pilgrim Fist", SHADOW = "The Shadow Arts"; // up here because the first normalize() needs them
   var S;
   try { S = ARENA ? null : JSON.parse(localStorage.getItem(STORE)); } catch (e) { S = null; }
   S = S && S.v === 1 ? fromSaved(S) : blank();
@@ -279,7 +281,6 @@
 
   // ------------------------------------------------------------ the Shadow Arts' clans
   // One clan for life; its obsession comes with the Form and grows with the Tier.
-  var SHADOW = "The Shadow Arts";
   function clanChoices() { var t = tree(SHADOW); return t && t.clans || []; }
   // the clan they have, once they know the Form (or the first on the list until they pick)
   function clanNow() {
@@ -287,13 +288,38 @@
     var list = clanChoices();
     return list.filter(function (c) { return c.name === S.clan; })[0] || list[0] || null;
   }
+  // the trick that came with the Form, or ""
+  function clanTrick() {
+    var c = clanNow(), n = c && tree(SHADOW).nodes.filter(function (x) { return x.ring && x.clan === c.name; })[0];
+    return n ? n.name : "";
+  }
+  // The clans stand in a ring. What they know of it, counted from their own clan: a trick whose
+  // neighbours they've forgotten isn't within reach any more.
+  function clanReach() {
+    var got = {}, todo = [clanTrick()];
+    while (todo.length) {
+      var n = nodeOf(SHADOW, todo.pop());
+      if (!n || got[n.name]) continue;
+      got[n.name] = true;
+      n.needs[0].forEach(function (a) { if (!a.clan && has(SHADOW, a.n)) todo.push(a.n); });
+    }
+    return got;
+  }
+  function clansRobbed() { return Object.keys(clanReach()).length; }
+  function joinClan(name) {
+    var old = clanTrick(), mine = S.nodes[SHADOW] || [];
+    S.clan = name;
+    if (mine.indexOf(old) >= 0) mine.splice(mine.indexOf(old), 1);
+    prune();
+  }
+  function clanFixed() { return !S.newWeb && lockedWhy("node", SHADOW, "root"); }
   function clanSteps(c) { return c.steps.filter(function (x, i) { return S.tier >= [1, 3, 5][i]; }); }
   function clanPanel(t) {
     var c = clanNow();
     if (!c) return "";
-    return '<div class="kc-needs kc-clan"><label class="kc-field"><span>Your clan</span><select data-k="clan">' + clanChoices().map(function (q) { return opt(q.name, q.name + ": " + q.title.toLowerCase(), q === c); }).join("") + "</select></label>" +
+    return '<div class="kc-needs kc-clan"><label class="kc-field"><span>Your clan</span><select data-k="clan"' + (clanFixed() ? ' disabled title="' + esc(clanFixed()) + '"' : "") + ">" + clanChoices().map(function (q) { return opt(q.name, q.name + ": " + q.title.toLowerCase(), q === c); }).join("") + "</select></label>" +
       "<ul>" + c.steps.map(function (x, i) { var on = S.tier >= [1, 3, 5][i]; return "<li" + (on ? "" : ' class="lock"') + "><b>" + ["Tier I", "Tier III", "Tier V"][i] + ".</b> " + esc(x) + "</li>"; }).join("") + "</ul>" +
-      '<p class="kc-hint">Your own tricks, always fresh in this Form: ' + (t.nodes.filter(function (n) { return n.clan === c.name; }).map(function (n) { return esc(n.name) + (has(SHADOW, n.name) ? " (known)" : ""); }).join(", ") || "none in this tree") + ".</p></div>";
+      '<p class="kc-hint">' + esc(clanTrick()) + " came with your clan, and it's always fresh in this Form. You know the tricks of " + clansRobbed() + " clan" + (clansRobbed() > 1 ? "s" : "") + "; the centre of the web needs six.</p></div>";
   }
 
   // ------------------------------------------------------------ tree rules
@@ -301,14 +327,15 @@
   function has(t, id) { return (S.nodes[t] || []).indexOf(id) >= 0; }
   function nodeOf(t, id) { var tr = tree(t); return tr ? tr.nodes.filter(function (n) { return n.name === id; })[0] : null; }
   // A branch's keystone is its Tier IV node; a capstone asks for two or three.
-  function keystoneOwned(t, b) { return has(t, tree(t).branches[b].keystone); }
+  // (In the Shadow Arts' web every Tier IV ability is a keystone, and no branch has one of its own.)
+  function keystoneOwned(t, b) { return !!tree(t).branches[b].keystone && has(t, tree(t).branches[b].keystone); }
   // A companion art (styles.md#companion-arts) is a small tree with a practice in
   // place of a Form: it works beside any Form, and you can learn only one.
   function isSide(t) { var tr = tree(t); return !!tr && tr.kind === "companion"; }
   function sideArt() { return Object.keys(S.nodes).filter(function (t) { return isSide(t) && has(t, "root"); })[0] || ""; }
   // ...unless your Form stands alone (Ki Rata)
   function standsAlone() { var tr = S.form && tree(formTree(S.form)); return !!tr && !!(tr.rules || {}).alone; }
-  function keystones(t) { return tree(t).branches.filter(function (br, b) { return keystoneOwned(t, b); }).length; }
+  function keystones(t) { return tree(t).nodes.filter(function (n) { return n.keystone && has(t, n.name); }).length; }
   // A Form choice is a tree name, or "Tree::Stance" for a Stance node (a second Form of that tree).
   function formTree(f) { return (f || "").split("::")[0]; }
   function formStance(f) { return (f || "").split("::")[1] || ""; }
@@ -318,8 +345,9 @@
     var tr = tree(formTree(f)), st = formStance(f), n = st && nodeOf(tr.name, st);
     return n ? { name: n.name, text: n.text, bonus: n.bonus } : { name: tr.form.name, text: tr.form.text, bonus: tr.form.bonus };
   }
-  function needOk(t, a) { return a.t === WORDS_TREE ? knows(a.n) : has(a.t || t, a.n); }
+  function needOk(t, a) { return a.clan ? !!clanNow() && clanNow().name === a.clan : a.t === WORDS_TREE ? knows(a.n) : has(a.t || t, a.n); }
   function needLabel(a) {
+    if (a.clan) return "the " + a.n;
     if (a.t === WORDS_TREE) return a.n + " (Words of the Art)";
     if (a.n === "root") return a.t ? tree(a.t).form.name + " (" + a.t + ")" : "the Form";
     return a.n + (a.t ? " (" + a.t + ")" : "");
@@ -352,12 +380,18 @@
     if (id === "cap") {
       if (S.tier < 5) return "The capstone needs Tier V.";
       if (tr.capstone.needs) return missing(tr.capstone.needs);
-      var need = tr.capstone.keys || 2;
+      var need = tr.capstone.keys || 2, robbed = tr.capstone.clans ? clansRobbed() : 0;
+      if (tr.capstone.clans && robbed < tr.capstone.clans) return "Needs the tricks of six clans, and you know " + robbed + ".";
+      if (tr.capstone.clans && !keystones(t)) return "Needs your clan's secret or a treasure.";
       return keystones(t) < need ? "Needs " + ["", "one", "two", "three", "four"][need] + " keystone" + (need > 1 ? "s." : ".") : "";
     }
     var n = nodeOf(t, id);
     if (!n) return "This node isn't in the tree any more.";
     if (n.tier > S.tier) return "Needs Tier " + ROMAN[n.tier] + ".";
+    if (n.ring) {  // the clans on either side, and only what's joined up with their own
+      var reach = clanReach();
+      return n.needs[0].some(function (a) { return a.clan ? needOk(t, a) : reach[a.n]; }) ? "" : "Needs " + n.needs[0].filter(function (a) { return !a.clan; }).map(needLabel).join(" or ") + ".";
+    }
     return missing(n.needs);
   }
 
@@ -386,13 +420,15 @@
     }
     // A node costs its Tier + 2 XP (3 at Tier I ... 7 at Tier V); keystones cost 2 more.
     var n = id === "cap" ? { tier: 5 } : nodeOf(t, id) || { tier: 1 };
+    if (n.ring && id === clanTrick()) return 0; // it comes with the Form
     return n.tier + 2 + (n.keystone ? 2 : 0) + ((r.nodeExtraFor && r.nodeExtraFor[S.origin]) || 0);
   }
 
   function prune() {
     // Drop nodes whose prerequisites are gone, repeating until stable. Some
     // nodes need a node from another tree, so every tree is checked each pass.
-    var changed = true;
+    var changed = true, mine = clanTrick();
+    if (mine && !has(SHADOW, mine)) owned(SHADOW).push(mine); // your clan's trick comes with the Form
     while (changed) {
       changed = false;
       Object.keys(S.nodes).forEach(function (t) {
@@ -429,6 +465,20 @@
     [S.nodes, S.adv && S.adv.base && S.adv.base.nodes].forEach(function (ns) {
       if (ns && ns[PILGRIM]) ns[PILGRIM] = ns[PILGRIM].filter(function (id) { return keep.indexOf(id) >= 0; });
     });
+  }
+
+  // Until 30 December 2026 the Shadow Arts had four branches. Whoever knew any of it keeps the Form, gets the
+  // XP for the rest back and may choose their clan again. One who needs Coated Edge for another style starts as a Viper.
+  function newWeb() {
+    if (S.web === 1) return;
+    S.web = 1;
+    S.newWeb = (S.nodes[SHADOW] || []).indexOf("root") >= 0;
+    if (!S.newWeb || !tree(SHADOW)) return;
+    var poison = Object.keys(S.nodes).some(function (t) {
+      return t !== SHADOW && tree(t) && S.nodes[t].some(function (n) { return ((nodeOf(t, n) || {}).needs || []).some(function (g) { return g.some(function (a) { return a.t === SHADOW; }); }); });
+    });
+    if (poison) S.clan = "Viper";
+    [S.nodes, S.adv && S.adv.base && S.adv.base.nodes].forEach(function (ns) { if (ns && ns[SHADOW]) ns[SHADOW] = ns[SHADOW].filter(function (id) { return id === "root"; }); });
   }
 
   // Until December 2026 an ability came with one talent and the other cost 3 XP: { talent, both }.
@@ -544,6 +594,7 @@
     migrateNodes(S.nodes);
     if (S.adv && S.adv.base) migrateNodes(S.adv.base.nodes);
     newRoads();
+    newWeb();
     // the stance you fight in, renamed since
     var oldStance = ((D.legacyNodes || {})[formTree(S.form)] || {})[formStance(S.form)];
     if (oldStance) S.form = formTree(S.form) + "::" + oldStance;
@@ -1443,7 +1494,7 @@
       actions: { Study: 3, Sense: 2, Sneak: 1 }, merits: { Contacts: 2, Resources: 1 }, creed: "Atru Mystic", convictions: ["Every secret has a price", "My master's library", "Time is mine"] },
     { title: "Goblin shadow hunter", pitch: "A goblin trapper who smells fear, and whose beast runs down what gets away.",
       origin: "Servant", people: "Goblin", path: "Edge", discipline: "The Hunter", abilities: ["Trap", "Bring It Down"],
-      nodes: { "The Shadow Arts": ["root", "Panther Silence", "Lizard Skin", "Coated Edge"] }, clan: "Panther", attributes: { Might: 1, Grace: 3, Wits: 2, Presence: 1, Guile: 3, Resolve: 2 }, specialties: [["Sense", "smelling fear"], ["Sneak", "rooftops"]], weapon: { name: "Throwing knives", size: "Light", tags: ["Thrown", "Concealable"] }, armour: "Light",
+      nodes: { "The Shadow Arts": ["root", "Panther Silence", "Wasp's Brand", "Toad Glands", "Coated Edge"] }, clan: "Panther", attributes: { Might: 1, Grace: 3, Wits: 2, Presence: 1, Guile: 3, Resolve: 2 }, specialties: [["Sense", "smelling fear"], ["Sneak", "rooftops"]], weapon: { name: "Throwing knives", size: "Light", tags: ["Thrown", "Concealable"] }, armour: "Light",
       actions: { Sneak: 3, Sense: 2, Sway: 1 }, merits: { Contacts: 2, Allies: 1 }, creed: "Royalty", convictions: ["My guild", "The contract is sacred", "No witnesses"] }
   ];
 
@@ -1548,12 +1599,13 @@
       relic: ownedRelicPowers().map(function (p) { return p.name; }) };
   }
   function lockedWhy(kind, a, b) {
-    if (!S.adv) return "";
+    if (!S.adv) return kind === "node" && a === SHADOW && b === clanTrick() ? "It came with your clan." : "";
     var base = S.adv.base, msg = ARENA ? "Bought before the last battle, so it stays." : "Bought before this level-up, so it stays. Turn on GM override to change it.";
     if (S.override) return "";
     if (kind === "ability") return base.abilities[a] ? msg : "";
     if (kind === "talent") return base.abilities[a] && base.abilities[a].talents.indexOf(b) >= 0 ? msg : "";
     if (kind === "mastery") return (base.masteries || []).indexOf(a) >= 0 ? msg : "";
+    if (kind === "node" && a === SHADOW && b === clanTrick()) return "It came with your clan.";
     if (kind === "node") return (base.nodes[a] || []).indexOf(b) >= 0 ? msg : "";
     if (kind === "action") return base.actions && b < (base.actions[a] || 0) ? msg : "";
     if (kind === "merit") return base.merits && b < (base.merits[a] || 0) ? msg : "";
@@ -1828,7 +1880,7 @@
     D.trees.forEach(function (t) { mobile += opt(t.name, t.name + ((S.nodes[t.name] || []).length ? " (" + S.nodes[t.name].length + ")" : ""), t.name === viewTree); });
     mobile += "</select></label>";
 
-    var help = '<p class="kc-hint">Tap a node to learn it, tap again to forget it. A node costs its Tier + 2 XP (3 at Tier I, 7 at Tier V), and a keystone 2 more. It needs its Tier and the nodes under "Needs" ("or" means either one; some are in another tree). Upgrades add to a technique you own and never take a loadout slot. Each branch ends in a keystone, and the capstone needs Tier V and two keystones (three in Twenty Five Purities, and one in Pilgrim Fist). A Stance node is a second Form for its tree: pick the one you start in on the Stances and loadout step. It never takes a loadout slot. A companion art is a small tree without keystones that works in any Form except Ki Rata\'s; you can learn one.' +
+    var help = '<p class="kc-hint">Tap a node to learn it, tap again to forget it. A node costs its Tier + 2 XP (3 at Tier I, 7 at Tier V), and a keystone 2 more. It needs its Tier and the nodes under "Needs" ("or" means either one; some are in another tree). Upgrades add to a technique you own and never take a loadout slot. Each branch ends in a keystone, and the capstone needs Tier V and two keystones (three in Twenty Five Purities, one in Pilgrim Fist, and one with the tricks of six clans in the Shadow Arts). A Stance node is a second Form for its tree: pick the one you start in on the Stances and loadout step. It never takes a loadout slot. A companion art is a small tree without keystones that works in any Form except Ki Rata\'s; you can learn one.' +
       (x.lines.length ? " Spent so far: " + esc(x.lines.join(" · ")) + "." : "") + "</p>";
     var t = tree(viewTree), block = treeBlock(t);
     var v = '<div class="kc-tview"' + kwin(t.name) + '><header class="kc-thead"><div><h3>' + esc(t.name) + '</h3><p class="kc-card-s">' + esc(t.tagline) + "</p></div>" +
@@ -1840,6 +1892,7 @@
     if (/^Pride/.test((t.oath || {}).name || "")) v += '<p class="kc-hint"><b>Silk and wine:</b> ' + (+(S.merits.Resources || 0) >= 2 ? "your Resources start every fight with 1 Contempt." : "with 2 dots of Resources, you'd start every fight with 1 Contempt.") + "</p>";
     [t.oath, t.price].forEach(function (b) { if (b) v += '<details class="kc-needs kc-oath"><summary><b>' + esc(b.name) + "</b></summary><p>" + esc(b.text) + "</p><ul><li>" + b.rules.map(esc).join("</li><li>") + "</li></ul></details>"; });
     if (t.name === PILGRIM && S.newRoads) v += '<div class="kc-needs kc-respread"><b>Pilgrim Fist has new roads</b><p>Its roads split now and never join up again, so this character can choose their way again. They keep Road Stance, and the XP they spent on the rest is back.</p>' + chip(false, "newroads", "", "Got it") + "</div>";
+    if (t.name === SHADOW && S.newWeb) v += '<div class="kc-needs kc-respread"><b>The Shadow Arts is a web now</b><p>You start in your own clan and steal from the clans next door. This character keeps Clan Initiate, and the XP they spent on the rest is back. They can choose their clan again below, until you tap the button.</p>' + chip(false, "newweb", "", "Got it") + "</div>";
     if (t.name === PURITIES) v += lossPanel();
     if (t.name === SHADOW) v += clanPanel(t);
     if (block) v += '<p class="kc-warn">' + esc(block) + "</p>";
@@ -1902,7 +1955,7 @@
     function spot(b) { return ' style="left:' + b[0] + "px;top:" + b[1] + "px;width:" + b[2] + "px;height:" + b[3] + 'px"'; }
     Object.keys(L.boxes).forEach(function (k) {
       var q = nodeState(t, k, free), n = q.n, cross = (n.needs || []).some(function (g) { return g.some(function (a) { return a.t; }); });
-      var label = k === "root" ? "Form" : k === "cap" ? "Capstone" : n.keystone ? "Keystone" : "";
+      var label = k === "root" ? "Form" : k === "cap" ? "Capstone" : n.keystone ? "Keystone" : n.ring ? n.clan : "";
       h += '<button type="button" class="kc-mnode ' + q.state + (k === "root" ? " root" : k === "cap" ? " cap" : n.keystone ? " key" : "") + (sel === k ? " sel" : "") + '"' + spot(L.boxes[k]) +
         attrs("sel", k, ' data-t="' + esc(t.name) + '"') + ' title="' + esc(n.name + ": " + n.text) + '">' +
         (L.names ? (label ? '<span class="k">' + label + "</span>" : "") + "<b>" + esc(n.name) + (cross ? '<span class="x">\u00a0★</span>' : "") + "</b>" + (L.disc ? "" : needBox(n))
@@ -2032,7 +2085,7 @@
       }).join(" + ") + "</span>";
     }
     var state = own ? "own" + (lock ? " fixed" : "") : gate ? "locked" : "open";
-    var foot = own ? (lock ? "Learned earlier" : S.adv ? "Learned now" : "Learned") : gate ? (/XP and you have/.test(gate) ? "Not enough XP (" + cost + ")" : /^Needs (?!Tier|two|three)/.test(gate) && needs ? "Missing a prerequisite" : gate) : cost === 0 ? (free[t.name] || "Free") : "+" + cost + " XP";
+    var foot = own ? (lock ? id === clanTrick() && t.name === SHADOW ? "Your clan's own" : "Learned earlier" : S.adv ? "Learned now" : "Learned") : gate ? (/XP and you have/.test(gate) ? "Not enough XP (" + cost + ")" : /^Needs (?!Tier|two|three)/.test(gate) && needs ? "Missing a prerequisite" : gate) : cost === 0 ? (free[t.name] || "Free") : "+" + cost + " XP";
     return { n: n, own: own, gate: gate, lock: lock, cost: cost, kind: kind, needs: needs, state: state, foot: foot };
   }
   function nodeBtn(t, id, free, cls) {
@@ -2943,6 +2996,7 @@
       case "advstart": S.xpEarned = xp().budget; S.adv = { base: snapshot(), log: [] }; S.tab = S.tab === "sheet" ? "trees" : S.tab; break;
       case "advdone": S.adv = null; S.respread = false; break;
       case "newroads": S.newRoads = false; break;
+      case "newweb": S.newWeb = false; break;
       case "advadd": {
         var amt = Math.max(0, Math.min(99, parseInt(root.querySelector("[data-k=advAmount]").value, 10) || 0));
         if (!amt) return;
@@ -3099,7 +3153,7 @@
     else if (k === "rc-name") return; // saved on input; redrawing here would steal focus from the next field
     else if (k === "rc-tier" || k === "rc-type") { var rci = S.relic.custom[+el.getAttribute("data-i")]; if (rci) { if (k === "rc-tier") rci.tier = +el.value; else rci.type = el.value; } }
     else if (k === "heirloom") S.heirloom = el.value;
-    else if (k === "clan") S.clan = el.value;
+    else if (k === "clan") joinClan(el.value);
     else if (k === "mpick") { if (S.abilities[el.getAttribute("data-i")]) S.abilities[el.getAttribute("data-i")].pick = el.value; }
     else if (k === "gave") S.gave[el.getAttribute("data-i")] = el.value;
     else if (k === "spec-a") { specAt(+el.getAttribute("data-i")).a = el.value; soft(); return; }

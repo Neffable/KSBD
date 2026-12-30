@@ -1,5 +1,5 @@
-"""Trees drawn in a shape that fits their art: a sword, rings, a road, and the
-twenty-two in hooks/tree_figures.py.
+"""Trees drawn in a shape that fits their art: a sword, rings, a road, a web, and the
+twenty-one in hooks/tree_figures.py.
 
 Not a MkDocs hook: hooks/creator_data.py, hooks/style_pages.py and
 tools/tree-diagrams/make.py load it, so the character builder and the rules
@@ -18,8 +18,8 @@ tree_layout's (w, h, boxes, chips, edges; rows and heads are empty), and
     "marks": [[node, x, y]], lights that are lit when the node is learned
     "min":   the smallest scale at which the wide layout can still be read
 
-The sword, the rings and the road have their places written out by hand here. A new
-or renamed node in one of those three needs a place in that tree's table below. In
+The sword, the rings, the road and the web have their places written out by hand here. A new
+or renamed node in one of those four needs a place in that tree's table below. In
 the others, places come from hooks/tree_places.json, which
 tools/tree-diagrams/make.py brings up to date by itself. Either way, a tree with a
 node that has no place gets a warning (which stops the strict build) and falls back
@@ -151,7 +151,7 @@ def _boxes(t, at, size, host):
     nodes, boxes, chips = _nodes(t), {}, {}
     for key, (x, y) in at.items():
         n = nodes[key]
-        label = {"root": "Form", "cap": "Capstone"}.get(key) or ("Keystone" if n.get("keystone") else "")
+        label = {"root": "Form", "cap": "Capstone"}.get(key) or ("Keystone" if n.get("keystone") else n["clan"] if n.get("ring") else "")
         cross = any(a["t"] for g in n["needs"] for a in g)
         lines = _wrap(n["name"] + ("\u00a0★" if cross else ""), size["font"] + (1.5 if key in ("root", "cap") else 0), size["w"] - 9)
         mine = [(c, _wrap("+ %s\u00a0·\u00a0%s" % (c, ROMAN[nodes[c]["tier"]]), size["cfont"], size["w"] - 13)) for c in host if host[c] == key]
@@ -537,6 +537,61 @@ def _join(a, b):
     return a
 
 
+# ------------------------------------------------------------ The Shadow Arts: a web, thirteen clans in a ring
+
+# Each clan's trick stands in the ring with its secret in the same box, a treasure and
+# the step before it hang outside, and the capstone is the middle.
+_RING = ["Moth Step", "Bat Glide", "Wasp's Brand", "Panther Silence", "Toad Glands", "Coated Edge", "Scorpion Wire", "Wolf's Partner", "Fox Whisper",
+         "Centipede Grip", "Lizard Skin", "Beetle's Back", "Spider Climb"]
+WEB_WIDE = {n: (560 + 356 * math.sin(i * math.tau / 13), 452 - 356 * math.cos(i * math.tau / 13)) for i, n in enumerate(_RING)}
+WEB_WIDE.update({"Flicker Away": (104, 196), "Stone Beetle Skin": (104, 84), "Silver Blades of Ovis": (1016, 196), "Wasp's Eye": (1016, 84),
+                 "Borrowed Face": (104, 752), "Fox Voice": (104, 864), "Paralysing Dose": (1016, 752), "Black Lotus": (1016, 864)})
+WEB_TALL = {"Moth Step": (183, 62), "Bat Glide": (229, 168), "Wasp's Brand": (319, 262), "Panther Silence": (319, 366), "Toad Glands": (319, 470), "Coated Edge": (319, 574),
+            "Scorpion Wire": (229, 672), "Wolf's Partner": (137, 672), "Fox Whisper": (47, 574), "Centipede Grip": (47, 470), "Lizard Skin": (47, 366), "Beetle's Back": (47, 262),
+            "Spider Climb": (137, 168), "Flicker Away": (47, 148), "Stone Beetle Skin": (47, 58), "Silver Blades of Ovis": (319, 148), "Wasp's Eye": (319, 58),
+            "Borrowed Face": (47, 690), "Fox Voice": (47, 784), "Paralysing Dose": (319, 690), "Black Lotus": (319, 784)}
+WEB_COLOURS = {"Moth": "#d9d3f2", "Bat": "#7f9be8", "Wasp": "#f0d24f", "Panther": "#a99cf0", "Toad": "#b9c95a", "Viper": "#7ad67a", "Scorpion": "#e2ad55", "Wolf": "#a9bccb",
+               "Fox": "#ee8a4c", "Centipede": "#e8906a", "Lizard": "#8fd18a", "Stone Beetle": "#5fc4c0", "Spider": "#c58ae0"}
+
+
+def web_host(t):
+    """A clan's secret rides in the box of its trick."""
+    trick = {n["clan"]: n["name"] for n in t["nodes"] if n.get("ring")}
+    return {n["name"]: trick[a["clan"]] for n in t["nodes"] if not n.get("ring") for g in n["needs"] for a in g if a.get("clan")}
+
+
+def _web(t, tall, host):
+    w, h = (366, 850) if tall else (1120, 960)
+    size = dict(TALL, w=86, font=9.4, name=11.5, cfont=8.4, chip=10.5) if tall else WIDE
+    at = dict(WEB_TALL if tall else WEB_WIDE)
+    at.update(root=(183, 800), cap=(183, 418)) if tall else at.update(root=(560, 906), cap=(560, 452))
+    boxes, chips = _boxes(t, at, size, host)
+    cx, cy = at["cap"]
+    k = "wbt" if tall else "wbw"
+    art = (f'<defs><radialGradient id="{k}" gradientUnits="userSpaceOnUse" cx="{cx}" cy="{cy}" r="{520 if tall else 640}"><stop offset="0" stop-color="#4b3f70"/>'
+           '<stop offset=".6" stop-color="#211b33"/><stop offset="1" stop-color="#0b0912"/></radialGradient></defs>') + _rect(0, 0, w, h, f"url(#{k})")
+    ring = [at[n] for n in _RING]
+    for x, y in ring:  # the threads to the middle
+        art += _path(f"M{_d(cx, cy)} L{_d(x, y)}", "#cfc6ea", 1 if tall else 1.6, more=' opacity=".4"')
+    for q in (.3, .45, .6, .74, .87):  # and the ones that sag between them
+        p = [(cx + (x - cx) * q, cy + (y - cy) * q) for x, y in ring]
+        art += _path(" ".join(f"M{_d(*a)} Q{_d(cx + ((a[0] + b[0]) / 2 - cx) * .9, cy + ((a[1] + b[1]) / 2 - cy) * .9)} {_d(*b)}" for a, b in zip(p, p[1:] + p[:1])),
+                     "#cfc6ea", .8 if tall else 1.3, more=' opacity=".28"')
+    for n in t["nodes"]:  # each clan in its own colour
+        if n.get("ring"):
+            b, e = boxes[n["name"]], 2.5 if tall else 4
+            art += _rect(b["x"] - e, b["y"] - e, b["w"] + 2 * e, b["h"] + 2 * e, WEB_COLOURS[n["clan"]], f' rx="{7 if tall else 9}" opacity=".9"')
+    pairs = {(a["n"], n["name"]) for n in t["nodes"] if n["name"] not in host for g in n["needs"] for a in g if not a.get("clan")}
+    links = sorted({p for p in pairs if (p[1], p[0]) not in pairs or p < (p[1], p[0])})
+    edges = [{"from": a, "to": b, "dotted": False, "gold": b not in _RING, "d": _Line(*at[a]).to(*at[b]).d} for a, b in links]
+    art += _path(" ".join(e["d"] for e in edges), INK, 5 if tall else 9, more=' opacity=".55"')
+    over = _text(cx, cy + boxes["cap"]["h"] / 2 + (16 if tall else 24), "The tricks of six clans, and", 9.6 if tall else 14, "#f0d9a8")
+    over += _text(cx, cy + boxes["cap"]["h"] / 2 + (29 if tall else 42), "your secret or a treasure", 9.6 if tall else 14, "#f0d9a8")
+    over += _text(at["root"][0], at["root"][1] + boxes["root"]["h"] / 2 + (13 if tall else 20), "It comes with your own clan's trick", 8.8 if tall else 13, "#f0d9a8")
+    look = dict(ac="#d58cff", ob="#4d2a78", ot="#ffffff", pb="#120e1d", pl="#72658f", ft="#f3eeff", ln="#efeaff", **({"fs": "9.4px"} if tall else {}))
+    return _result("figure", w, h, boxes, chips, edges, art, over, look)
+
+
 # ------------------------------------------------------------ the shapes in hooks/tree_figures.py
 
 NARROW = dict(TALL, w=84, font=9.4, name=12.5)  # four columns on a phone
@@ -604,13 +659,14 @@ def _figure(t, tall, plain):
 SHAPES = {
     "The Art of Cutting": (_sword, (SWORD_WIDE, SWORD_TALL), True),
     "Pankrash Circle Fighting": (_rings, (RINGS,), False),  # its upgrades have places of their own on the rings
-    "Pilgrim Fist": (_road, (ROAD_WIDE, ROAD_TALL), False)  # each stop has a place of its own,
+    "Pilgrim Fist": (_road, (ROAD_WIDE, ROAD_TALL), False),  # each stop has a place of its own
+    "The Shadow Arts": (_web, (WEB_WIDE, WEB_TALL), True),
 }
 
 
 def layouts(t):
     """(wide, tall) for a tree with a shape, (the ordinary layout, None) for the rest."""
-    plain = _plain.layout(t)
+    plain = None if t.get("clans") else _plain.layout(t)  # a ring has no rows to lay out
     if t["name"] in figures.FIGURES:
         wide, tall = _figure(t, False, plain), _figure(t, True, plain)
         if wide and tall:
@@ -621,13 +677,15 @@ def layouts(t):
     if t["name"] not in SHAPES:
         return plain, None
     draw, tables, chips = SHAPES[t["name"]]
-    host = _host(plain) if chips else {}
+    host = web_host(t) if t.get("clans") else _host(plain) if chips else {}
     names = {n["name"] for n in t["nodes"]} - set(host)
     for table in tables:
         if names != set(table):
             logging.getLogger("mkdocs.hooks.tree_shapes").warning(
                 "%s: its picture has no place for %s, so the tree is drawn the ordinary way. Give each node a place in hooks/tree_shapes.py.",
                 t["name"], ", ".join(sorted(names ^ set(table))))
+            if not plain:
+                raise ValueError("%s has no ordinary layout to fall back on" % t["name"])
             return plain, None
     return draw(t, False, host), draw(t, True, host)
 
