@@ -60,7 +60,7 @@ const srv = http.createServer((q, s) => {
     await p.goto(U + '/rules/play/');
     await p.evaluate(id => { window.K = KSBDPlay; const key = 'c:' + id; K.setup({ party: { [key]: 'me' }, enc: 'bridge', ask: true, speed: 0, wounds: { [key]: 2 }, tier: 0 }); const G = K.state(); G.round = 1; window.Q = G.units.find(u => u.key === key); K._t.takeTurn(Q); }, h.id);
     const box = p.locator('.kp-modal'); await box.waitFor();
-    A.match(await box.innerText(), /how clearly/i); A.match(await box.innerText(), /Clarity 3[\s\S]*\+6 damage[\s\S]*17\+[\s\S]*3 HP[\s\S]*Clarity 0/); await shot('eye');
+    A.match(await box.innerText(), /how clearly/i); A.match(await box.innerText(), /Clarity 3[\s\S]*\+6 damage[\s\S]*17\+[\s\S]*3 HP[\s\S]*Clarity 1/); A.doesNotMatch(await box.innerText(), /Clarity 0/, "no keystone lowers the eye any further"); await shot('eye');
     await box.locator('button', { hasText: 'Clarity 2' }).click();
     A.equal(await p.evaluate(() => K._t.clarityOf(Q)), 2);
     A.match(await p.locator('.kp-stance').first().innerText(), /First Purity: Clarity 2[\s\S]*\+4 damage/); await shot('turn');
