@@ -38,8 +38,8 @@ ART = "assets/art/styles/"
 DEFAULT_BAND = "#5c1a12"
 FORM = re.compile(r"^\*\*(?:Form|Practice) \(root\):\*\*", re.M)
 PRACTICE = re.compile(r"^\*\*Practice \(root\):\*\*", re.M)
-# a companion art's branches have no keystone, and its last one is "Shared:"
-BRANCH = re.compile(r"^\*\*(?:Branch|Shared): (.+?)\*\*(?: \((.+?)\))?\.(?:\s*Keystone \*\*(.+?)\*\*\.| (Keystones at Tier IV)\.| Both come free\.)?$", re.M)
+# a companion art's branches have no keystone, and its last one is "Shared:". Pankrash has rings, and one side trip
+BRANCH = re.compile(r"^\*\*(?:Branch|Shared|Ring|Side trip): (.+?)\*\*(?: \((.+?)\))?\.(?:\s*Keystone \*\*(.+?)\*\*\.| (Keystones at Tier IV|Every ability on this ring is a keystone)\.| Both come free\.)?$", re.M)
 NODE_HEAD = "| Tier | Node | Type | Needs | Effect |"
 STYLE_HEAD = "| Style | Kind | Needs | [Armour](#armour-in-a-form) |"
 TABLE = re.compile(r"^\|.*(?:\n\|.*)*", re.M)
@@ -197,7 +197,7 @@ def _page(style):
     cap = re.search(r"^\*\*Capstone \(", body, re.M)
     _need(heads and cap, name, "the branches and the capstone")
     side = bool(PRACTICE.search(body))
-    web = any(h.group(4) for h in heads)  # The Shadow Arts: every Tier IV ability in a branch that says so is a keystone
+    web = any(h.group(4) for h in heads)  # The Shadow Arts: and Pankrash's rings: every Tier IV ability in a branch that says so is a keystone
     _need(all(bool(h.group(3)) != side for h in heads) or web, name, "a keystone in every branch (or in none, for a companion art)")
     _need(not body[diagram.end():heads[0].start()].strip(), name, "text between the diagram and the first branch")
     out = ["## The practice" if side else "## The Form", body[: diagram.start()].strip(), "## The tree", diagram.group(0).strip()]
@@ -208,7 +208,7 @@ def _page(style):
         _need(text.count(NODE_HEAD) == 1, name, f"the node table of branch {branch}")
         text = TABLE.sub(lambda m: _cards(m.group(0), "IV" if fours else keystone, name) if m.group(0).startswith(NODE_HEAD) else m.group(0), text)
         lead = f"*{theme[0].upper()}{theme[1:]}.* " if theme else ""
-        out += [f"## {branch}", f"{lead}Keystone **{keystone}**." if keystone else lead + "Both come free." if head.group(0).endswith("Both come free.") else lead.strip(), text]
+        out += [f"## {branch}", f"{lead}Keystone **{keystone}**." if keystone else (lead + (f"{fours}." if fours and "ring" in fours else "Both come free." if head.group(0).endswith("Both come free.") else "")).strip(), text]
     out += ["## Capstone", body[cap.start():].strip()]
     text = "\n\n".join(out)
     # ids the diagram's Form and capstone boxes open

@@ -191,7 +191,7 @@ def layout(t):
                 dotted = len(g) > 1
                 edge_set[k] = edge_set.get(k, True) and dotted
     edges = [{"from": s, "to": d, "dotted": dot, "gold": False} for (s, d), dot in edge_set.items()]
-    for last in [a["n"] for g in t["capstone"]["needs"] for a in g] if side else [br["keystone"] for br in branches]:
+    for last in [a["n"] for g in t["capstone"]["needs"] for a in g] if side else [n["name"] for n in nodes if n.get("keystone")]:
         edges.append({"from": find_host(last), "to": "cap", "dotted": False, "gold": True})
 
     # --- items per row, with a pass-through point for long lines --------------

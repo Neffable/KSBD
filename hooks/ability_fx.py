@@ -179,7 +179,7 @@ def riders(s, kind="strike"):
         lambda m: add("edge", "pressHits" if "per Press" in m.group(0) else "W" if m.group(1) == "Will die" else val(m.group(1))))
     sub(r"(?:gets? |with )?\+(\d+|a) boons?", lambda m: add("boons", num(m.group(1))))
     sub(r"(?:gets? |with )?\+(\d+) to hit", lambda m: add("hit", int(m.group(1))))
-    sub(r"in a Sweep that reaches " + BANDS, lambda m: (o.__setitem__("area", "sweep"), o.__setitem__("reach", BAND[m.group(1)])))
+    sub(r"in a Sweep that reaches " + BANDS, lambda m: (o.__setitem__("area", "sweep"), o.__setitem__("reach", BAND[m.group(1)]), o.__setitem__("areaR", BAND[m.group(1)])))
     sub(r"(?:that |and |it )?(?:reach(?:es|ing)?) " + BANDS, lambda m: o.__setitem__("reach", BAND[m.group(1)]))
     sub(r"(?:that |and |it )?(?:also )?(?:may )?push(?:es)? (?:the target|it|a foe|the foe) (?:up to )?" + N + r" bands?",
         lambda m: o.__setitem__("push", num(m.group(1))))
@@ -280,7 +280,7 @@ ATK_OK = {"weight", "leapIn", "fist", "blast", "flat", "halo6", "take", "kind", 
           "after", "area", "half", "mainFull", "sunder", "hatred", "drain", "gain", "noInt", "move", "slay",
           "critSt", "uses", "guardMinus", "to", "x", "once", "noFlame", "guiltySt", "unconceal", "banish", "hatredAny", "hazx2",
           "strip", "full", "noLeave", "dmgFoes", "breakFeat", "dispel", "unbind",
-          "set", "brk", "mobFull", "selfDmg", "bothDmg", "bothPush", "bothSt", "plus", "guard2", "pressDry", "curseVs", "untilAct", "stTurns", "crash", "crashFoe", "nearSt",
+          "set", "brk", "mobMore", "selfDmg", "bothDmg", "bothPush", "bothSt", "plus", "guard2", "pressDry", "curseVs", "untilAct", "stTurns", "crash", "crashFoe", "nearSt",
           "mainSt", "chain", "landPress", "noReturn", "areaR", "dry", "knee", "cripple",  # Medicine Palm's Presses, Cripple the Arm
          
           # rush: move, Press and perhaps a Strike in one action
@@ -290,7 +290,7 @@ ATK_OK = {"weight", "leapIn", "fist", "blast", "flat", "halo6", "take", "kind", 
           "loseInt", "fear", "haloDrain", "term", "knot", "spread", "hexIn", "hexTill", "mainDmg", "alsoMax", "alsoFull", "alsoPlus", "stay", "stayDrop", "also",
           "hitFlame", "dry2", "openMine", "disarm", "allyVig", "dmgWill", "goBack", "sunderAll",
           # styles
-          "asTier1", "asDrawn", "hitMove", "proneDmg", "knives", "crashHaz", "unleash", "like", "drink", "sip", "deep", "lit", "pullIn",
+          "asTier1", "asDrawn", "hitMove", "proneDmg", "knives", "crashHaz", "unleash", "like", "drink", "sip", "deep", "lit", "pullIn", "heldThrow",
           "sleep", "eachFoe", "stopHeart", "noHeal", "vert", "vertClear", "turnRound", "pressSlot", "ram", "ramTwo",
           "sprintIn", "farBoon",  # Lunge
           "chargeIn", "bleed",  # Bloody Charge
@@ -870,7 +870,6 @@ ACTIONS = [
     (r"[Ss]ummon an illusory double you can swap places with", lambda m: dict(x="summon", what="double", n=1)),
     (r"A foe that attacks the double loses 1 Flame", lambda m: dict(x="self", what="noop", n=0)),
     # holds
-    (r"Push a held foe two bands; into a hazard, double damage", lambda m: dict(x="foe", r=0, push=2, need=["held"], hazx2=1)),
     # a sheathed blade
     (r"[Mm]ake an extra free move just before you Strike", lambda m: dict(x="self", what="stepCut", n=1)),
     (r"[Ss]heathe your blade mid-fight", lambda m: dict(x="self", what="sheathe", n=1)),
@@ -1089,7 +1088,7 @@ LINKS = [
     (r"If you end your turn with a foe at Close and you didn't make a Strike, lose 1 Flame", tag("hesitation")),
     (r"When a Strike pushes a foe, you may follow it one band for free", tag("follow")),
     (r"Splitting Blow counts your wager twice instead of one and a half times", rider("Splitting Blow", set={"wagerMult": 2})),
-    (r"Wide Arc deals full damage to mobs", rider("Wide Arc", mobFull=1)),
+    (r"Wide Arc removes one more body from each mob it hits", rider("Wide Arc", mobMore=1)),
     (r"If it drops a foe, you may move one band for free, ignoring Withdraw", rider("Wide Arc", dropStep=1)),
     (r"After you drop a foe, your first Strike on your next turn ignores Guard too", P("ignGuard", n=1, on="strike", **iff("dropLast", "firstTurn"))),
     (r"You can't be pushed, and foes gain 1 less Flame from Presses that hit you",
@@ -1102,7 +1101,6 @@ LINKS = [
     (r"You can't be knocked Prone while you hold a sword", P("immune", st=["Prone"], tag="Bladed")),
     (r"\+1 to clashes of wills? against devils and anything of black flame", P("clash", n=1, **iff("devil"))),
     # Pankrash Circle Fighting (the Turn and Stillness are written out in play.js)
-    (r"Your One-Point Blow against a foe you hold gets \+1 boon", rider("One-Point Blow", boons=1, **iff("tHeld"))),
     # Ki Rata
     (r"your Unarmed Strikes deal extra damage equal to your Tier \+ 2 to a foe you've hit with a Press this turn",
      P("edge", n="T+2", on="strike", tag="Unarmed", **iff("tPressed", "focused"))),
@@ -1300,14 +1298,14 @@ CODED = {
     "Clean Line",
     "No Form at All",
     "Two Steps", "Shell of Ages", "Divide the Many",
-    "Dedicated to Foolishness", "All or Nothing", "Bear Hug", "Ringside Crowd", "Still Mind",
-    "Deep Well", "Read the Line", "Swarm", "Resplendent Soul", "The Circle", "First Cut", "Pankration Hold", "Lizard Skin", "Borrowed Face",
+    "Dedicated to Foolishness", "All or Nothing", "Still Mind",
+    "Read the Line", "Swarm", "Resplendent Soul", "The Circle", "First Cut", "Pankration Hold", "Lizard Skin", "Borrowed Face",
     "Carried Off", "What Hatches", "Nobody Hears It Fall", "Second Heart", "The Other Throat",
     "Make an Example", "Get Him!", "Rally", "Draw and Cut",
     # Pankrash Circle Fighting
-    "Lam Tavern Stance", "Planted Feet", "Round and Back", "Heavier Than It Looks", "Take Root", "Behind the Stone", "The Unmoved", "Into the Next One",
-    "Empty the Hand", "Borrowed Strength", "Arrows Too", "Meant for Them", "Everything Comes Round", "Bigger They Are", "Over the Hip", "Caught Mid-Swing",
-    "Shield of Meat", "Nothing Is Too Big", "Vagrant in a Barrel", "Holy Fool", "Two Masters", "False Opening", "The Beetle and the Lion",
+    "Lam Tavern Stance", "Planted Feet", "Round and Back", "Heavier Than It Looks", "Take Root", "The Unmoved", "Into the Next One",
+    "Empty the Hand", "Borrowed Strength", "Arrows Too", "Meant for Them", "Everything Comes Round", "Caught Mid-Swing",
+    "Nothing Is Too Big", "False Opening", "The Beetle and the Lion",
     # Diamond Soul
     "The Worldstone Whole",
     # Head of John

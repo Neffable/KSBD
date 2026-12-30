@@ -71,6 +71,7 @@
       circle: 1, newCircle: false, // Five Elements as a circle, and whether to say so (see newCircle)
       web: 1, newWeb: false, // the Shadow Arts as a web, and whether to say so (see newWeb)
       roads: 1, newRoads: false, // Pilgrim Fist as roads that split, and whether to say so (see newRoads)
+      rings: 1, newRings: false, // Pankrash as rings, and whether to say so (see newRings)
       attributes: attrs, perks: 1, respread: false, // Attributes give perks, and whether their dots can still be moved for free (see fromSaved)
       specialties: [],
       actions: acts, convictions: ["", "", ""], creed: "", merits: {}, meritNotes: "", meritStory: 0,
@@ -98,6 +99,7 @@
     if (s.circle !== 1) b.circle = 0; // the same for Five Elements (see newCircle)
     if (s.web !== 1) b.web = 0; // the same for the Shadow Arts, a little later that day (see newWeb)
     if (s.roads !== 1) b.roads = 0; // saved before 30 December 2026: normalize() lets a pilgrim choose their road again
+    if (s.rings !== 1) b.rings = 0; // and a Pankrash fighter theirs (newRings)
     // (people is a Servant's species, by its old name: "" or a species that's gone gets the first, OWN is their own)
     // Until December 2026 a Hunter's Shadow School was their clan and came with the Shadow Arts' Form.
     // One who had it keeps it free, in the clan their sheet showed.
@@ -108,7 +110,7 @@
     return b;
   }
 
-  var WEIGHTS = ["None", "Light", "Heavy"], PILGRIM = "Pilgrim Fist", SHADOW = "The Shadow Arts", FIVE = "Five Elements Internal Technique"; // up here because the first normalize() needs them
+  var WEIGHTS = ["None", "Light", "Heavy"], PILGRIM = "Pilgrim Fist", PANKRASH = "Pankrash Circle Fighting", SHADOW = "The Shadow Arts", FIVE = "Five Elements Internal Technique"; // up here because the first normalize() needs them
   var S;
   try { S = ARENA ? null : JSON.parse(localStorage.getItem(STORE)); } catch (e) { S = null; }
   S = S && S.v === 1 ? fromSaved(S) : blank();
@@ -330,7 +332,7 @@
   function nodeOf(t, id) { var tr = tree(t); return tr ? tr.nodes.filter(function (n) { return n.name === id; })[0] : null; }
   // A branch's keystone is its Tier IV node; a capstone asks for two or three.
   // (In the Shadow Arts' web every Tier IV ability is a keystone, and no branch has one of its own.)
-  function keystoneOwned(t, b) { return !!tree(t).branches[b].keystone && has(t, tree(t).branches[b].keystone); }
+  function keystoneOwned(t, b) { return tree(t).rings ? ringOwned(t, b) > 1 : !!tree(t).branches[b].keystone && has(t, tree(t).branches[b].keystone); }
   // A companion art (styles.md#companion-arts) is a small tree with a practice in
   // place of a Form: it works beside any Form, and you can learn only one.
   function isSide(t) { var tr = tree(t); return !!tr && tr.kind === "companion"; }
@@ -338,6 +340,9 @@
   // ...unless your Form stands alone (Ki Rata)
   function standsAlone() { var tr = S.form && tree(formTree(S.form)); return !!tr && !!(tr.rules || {}).alone; }
   function keystones(t) { return tree(t).nodes.filter(function (n) { return n.keystone && has(t, n.name); }).length; }
+  // Pankrash has rings in place of branches: any two nodes of a ring open the next one in (hooks/creator_data.py)
+  function ringOwned(t, b) { return tree(t).nodes.filter(function (n) { return n.branch === b && has(t, n.name); }).length; }
+  function anyLabel(t, n) { return "any " + ["", "one", "two", "three"][n.any.n] + " of " + tree(t).branches[n.any.b].name; }
   // A Form choice is a tree name, or "Tree::Stance" for a Stance node (a second Form of that tree).
   function formTree(f) { return (f || "").split("::")[0]; }
   function formStance(f) { return (f || "").split("::")[1] || ""; }
@@ -410,6 +415,7 @@
     var n = nodeOf(t, id);
     if (!n) return "This node isn't in the tree any more.";
     if (n.tier > S.tier) return "Needs Tier " + ROMAN[n.tier] + ".";
+    if (n.any && ringOwned(t, n.any.b) < n.any.n) return "Needs " + anyLabel(t, n) + ".";
     if (n.ring) {  // the clans on either side, and only what's joined up with their own
       var reach = clanReach();
       return n.needs[0].some(function (a) { return a.clan ? needOk(t, a) : reach[a.n]; }) ? "" : "Needs " + n.needs[0].filter(function (a) { return !a.clan; }).map(needLabel).join(" or ") + ".";
@@ -498,6 +504,30 @@
     [S.nodes, S.adv && S.adv.base && S.adv.base.nodes].forEach(function (ns) {
       if (ns && ns[PILGRIM]) ns[PILGRIM] = ns[PILGRIM].filter(function (id) { return keep.indexOf(id) >= 0; });
     });
+  }
+
+  // The same day Pankrash's branches became rings. A fighter from before keeps the Form and what another tree needs,
+  // and has everything else back as XP. Two nodes elsewhere needed Ringside Crowd and need Come and Try now.
+  function newRings() {
+    if (S.rings === 1) return;
+    S.rings = 1;
+    function kept(ns) {
+      var wants = function (id) {
+        return Object.keys(ns).some(function (t) {
+          return t !== PANKRASH && tree(t) && ns[t].some(function (n) { return ((nodeOf(t, n) || {}).needs || []).some(function (g) { return g.some(function (a) { return a.t === PANKRASH && a.n === id; }); }); });
+        });
+      };
+      return ["root"].concat(["Pankration Hold", "Come and Try"].filter(wants));
+    }
+    var had = S.nodes[PANKRASH] || [];
+    [S.nodes, S.adv && S.adv.base && S.adv.base.nodes].forEach(function (ns) {
+      if (!ns || !ns[PANKRASH]) return;
+      var old = ns[PANKRASH];
+      ns[PANKRASH] = kept(ns).filter(function (id) { return old.indexOf(id) >= 0 || id === "Come and Try" && old.indexOf("Ringside Crowd") >= 0; });
+    });
+    S.newRings = had.some(function (id) { return (S.nodes[PANKRASH] || []).indexOf(id) < 0; });
+    // the drunk's stance has to be learned again, so they stand in The Circle till then
+    if (S.form === PANKRASH + "::Lam Tavern Stance") S.form = PANKRASH;
   }
 
   // Until 30 December 2026 the Shadow Arts had four branches. Whoever knew any of it keeps the Form, gets the
@@ -636,6 +666,7 @@
     migrateNodes(S.nodes);
     if (S.adv && S.adv.base) migrateNodes(S.adv.base.nodes);
     newRoads();
+    newRings();
     newWeb();
     newCircle();
     // the stance you fight in, renamed since
@@ -1924,7 +1955,7 @@
     D.trees.forEach(function (t) { mobile += opt(t.name, t.name + ((S.nodes[t.name] || []).length ? " (" + S.nodes[t.name].length + ")" : ""), t.name === viewTree); });
     mobile += "</select></label>";
 
-    var help = '<p class="kc-hint">Tap a node to learn it, tap again to forget it. A node costs its Tier + 2 XP (3 at Tier I, 7 at Tier V), and a keystone 2 more. It needs its Tier and the nodes under "Needs" ("or" means either one; some are in another tree). Upgrades add to a technique you own and never take a loadout slot. Each branch ends in a keystone, and the capstone needs Tier V and two keystones (three in Twenty Five Purities, one in Pilgrim Fist, and one with the tricks of six clans in the Shadow Arts). A Stance node is a second Form for its tree: pick the one you start in on the Stances and loadout step. It never takes a loadout slot. A companion art is a small tree without keystones that works in any Form except Ki Rata\'s; you can learn one. In Five Elements you start at any element, and each one opens the next.' +
+    var help = '<p class="kc-hint">Tap a node to learn it, tap again to forget it. A node costs its Tier + 2 XP (3 at Tier I, 7 at Tier V), and a keystone 2 more. It needs its Tier and the nodes under "Needs" ("or" means either one; some are in another tree). Upgrades add to a technique you own and never take a loadout slot. Each branch ends in a keystone, and the capstone needs Tier V and two keystones (three in Twenty Five Purities, one in Pilgrim Fist, and one with the tricks of six clans in the Shadow Arts). Pankrash has rings in place of branches: any two nodes on a ring open the next one in. A Stance node is a second Form for its tree: pick the one you start in on the Stances and loadout step. It never takes a loadout slot. A companion art is a small tree without keystones that works in any Form except Ki Rata\'s; you can learn one. In Five Elements you start at any element, and each one opens the next.' +
       (x.lines.length ? " Spent so far: " + esc(x.lines.join(" · ")) + "." : "") + "</p>";
     var t = tree(viewTree), block = treeBlock(t);
     var v = '<div class="kc-tview"' + kwin(t.name) + '><header class="kc-thead"><div><h3>' + esc(t.name) + '</h3><p class="kc-card-s">' + esc(t.tagline) + "</p></div>" +
@@ -1936,6 +1967,7 @@
     if (/^Pride/.test((t.oath || {}).name || "")) v += '<p class="kc-hint"><b>Silk and wine:</b> ' + (+(S.merits.Resources || 0) >= 2 ? "your Resources start every fight with 1 Contempt." : "with 2 dots of Resources, you'd start every fight with 1 Contempt.") + "</p>";
     [t.oath, t.price].forEach(function (b) { if (b) v += '<details class="kc-needs kc-oath"><summary><b>' + esc(b.name) + "</b></summary><p>" + esc(b.text) + "</p><ul><li>" + b.rules.map(esc).join("</li><li>") + "</li></ul></details>"; });
     if (t.name === PILGRIM && S.newRoads) v += '<div class="kc-needs kc-respread"><b>Pilgrim Fist has new roads</b><p>Its roads split now and never join up again, so this character can choose their way again. They keep Road Stance, and the XP they spent on the rest is back.</p>' + chip(false, "newroads", "", "Got it") + "</div>";
+    if (t.name === PANKRASH && S.newRings) v += '<div class="kc-needs kc-respread"><b>Pankrash is rings now</b><p>Learn any two abilities on a ring, and the next ring in opens. This character can choose their way in again: they keep The Circle, and the XP they spent on the rest is back.</p>' + chip(false, "newrings", "", "Got it") + "</div>";
     if (t.name === SHADOW && S.newWeb) v += '<div class="kc-needs kc-respread"><b>The Shadow Arts is a web now</b><p>You start in your own clan and steal from the clans next door. This character keeps Clan Initiate, and the XP they spent on the rest is back. They can choose their clan again below, until you tap the button.</p>' + chip(false, "newweb", "", "Got it") + "</div>";
     if (t.name === FIVE && S.newCircle) v += '<div class="kc-needs kc-respread"><b>Five Elements is a circle now</b><p>Start at any element, and each one opens the next. This character keeps Morning Calisthenics, and the XP they spent on the rest is back.</p>' + chip(false, "newcircle", "", "Got it") + "</div>";
     if (t.name === PURITIES) v += lossPanel();
@@ -1959,6 +1991,12 @@
       return '<div class="kc-cell">' + t.nodes.filter(function (n) { return n.branch === b && n.tier === i; })
         .map(function (n) { return nodeBtn(t, n.name, free, n.keystone ? "kc-key" : ""); }).join("") + "</div>";
     }
+    if (t.rings) {  // each ring on its own, from the outside in
+      v += t.branches.map(function (b, bi) {
+        return head(b, bi) + '<div class="kc-ring">' + t.nodes.filter(function (n) { return n.branch === bi; }).map(function (n) { return nodeBtn(t, n.name, free, n.keystone ? "kc-key" : ""); }).join("") + "</div>";
+      }).join("");
+      cols = [];
+    }
     // Pilgrim Fist's six roads go in two rows of three
     var wide = cols.length > 5 ? 3 : cols.length;
     for (var from = 0; from < cols.length; from += wide) {
@@ -1971,7 +2009,7 @@
       }
       v += "</div>";
     }
-    v += t.nodes.filter(function (n) { return n.branch >= cols.length; }).map(function (n) { return nodeBtn(t, n.name, free, "kc-span"); }).join("") + nodeBtn(t, "cap", free, "kc-span") + "</div></div>";
+    v += t.nodes.filter(function (n) { return !t.rings && n.branch >= cols.length; }).map(function (n) { return nodeBtn(t, n.name, free, "kc-span"); }).join("") + nodeBtn(t, "cap", free, "kc-span") + "</div></div>";
     return help + '<div class="kc-trees">' + list + '<div class="kc-tmain">' + mobile + v + "</div></div>";
   }
 
@@ -1996,10 +2034,21 @@
       svg += (own(m[0]) ? '<circle class="glow" cx="' + m[1] + '" cy="' + m[2] + '" r="' + (tall ? 11 : 18) + '"/>' : "") +
         '<circle class="mark' + (own(m[0]) ? " own" : "") + '" cx="' + m[1] + '" cy="' + m[2] + '" r="' + (tall ? 4.5 : 8) + '"/>';
     });
+    // nodes that are pieces of the picture: tap anywhere on one
+    Object.keys(L.wedges || {}).forEach(function (k) {
+      var q = L.wedges[k], n = nodeState(t, k, free);
+      svg += '<path class="wg ' + n.state + (sel === k ? " sel" : "") + (k === "cap" || n.n.keystone ? " key" : "") + '"' + attrs("sel", k, ' data-t="' + esc(t.name) + '"') + ' style="--wf:' + q[3] + '" d="' + q[0] + '"/>';
+    });
+    if (L.wedges && L.wedges[sel]) svg += '<path class="wgsel" d="' + L.wedges[sel][0] + '"/>';
     var h = svg + L.over + "</svg>";
     function spot(b) { return ' style="left:' + b[0] + "px;top:" + b[1] + "px;width:" + b[2] + "px;height:" + b[3] + 'px"'; }
     Object.keys(L.boxes).forEach(function (k) {
       var q = nodeState(t, k, free), n = q.n, cross = (n.needs || []).some(function (g) { return g.some(function (a) { return a.t; }); });
+      if (L.wedges) {
+        h += '<button type="button" class="kc-mnode ' + q.state + (sel === k ? " sel" : "") + '"' + spot(L.boxes[k]) + attrs("sel", k, ' data-t="' + esc(t.name) + '"') + ' title="' + esc(n.name + ": " + n.text) +
+          '" aria-label="' + esc(n.name) + '"><b style="font-size:' + L.wedges[k][1] + 'px">' + L.wedges[k][2].map(esc).join("<br>") + "</b></button>";
+        return;
+      }
       var label = k === "root" ? (isSide(t.name) ? "Practice" : "Form") : k === "cap" ? "Capstone" : n.keystone ? "Keystone" : n.ring ? n.clan : n.free ? "Free" : "";
       h += '<button type="button" class="kc-mnode ' + q.state + (k === "root" ? " root" : k === "cap" ? " cap" : n.keystone ? " key" : "") + (sel === k ? " sel" : "") + '"' + spot(L.boxes[k]) +
         attrs("sel", k, ' data-t="' + esc(t.name) + '"') + ' title="' + esc(n.name + ": " + n.text) + '">' +
@@ -2011,7 +2060,7 @@
       h += '<button type="button" class="kc-mchip ' + q.state + (sel === k ? " sel" : "") + '"' + spot(L.chips[k]) +
         attrs("sel", k, ' data-t="' + esc(t.name) + '"') + ' title="' + esc(q.n.name + ": " + q.n.text) + '">+ ' + esc(q.n.name) + "\u00a0·\u00a0" + ROMAN[q.n.tier] + "</button>";
     });
-    return '<div class="kc-map shape ' + L.shape + (tall ? " tall" : "") + (L.disc ? " disc" : "") + (L.names ? " named" : "") + '" style="' + L.look + '" data-t="' + esc(t.name) + '" data-w="' + L.w + '" data-h="' + L.h +
+    return '<div class="kc-map shape ' + L.shape + (tall ? " tall" : "") + (L.disc ? " disc" : "") + (L.names ? " named" : "") + (L.wedges ? " wedges" : "") + '" style="' + L.look + '" data-t="' + esc(t.name) + '" data-w="' + L.w + '" data-h="' + L.h +
       '"><div class="kc-mapin" style="width:' + L.w + "px;height:" + L.h + 'px">' + h + "</div></div>";
   }
   function plainMap(t, free) {
@@ -2129,6 +2178,7 @@
         return g.map(function (a) { var l = esc(needLabel(a)); return (a.t ? '<i class="kc-x">' + l + "</i>" : l); }).join(" or ");
       }).join(" + ") + "</span>";
     }
+    if (n.any) needs = '<span class="kc-node-n">' + esc(anyLabel(t.name, n)) + "</span>";
     var state = own ? "own" + (lock ? " fixed" : "") : gate ? "locked" : "open";
     var foot = own ? (lock ? n.free ? "Came with the circle" : id === clanTrick() && t.name === SHADOW ? "Your clan's own" : "Learned earlier" : S.adv ? "Learned now" : "Learned") : gate ? (/XP and you have/.test(gate) ? "Not enough XP (" + cost + ")" : /^Needs (?!Tier|two|three)/.test(gate) && needs ? "Missing a prerequisite" : gate) : cost === 0 ? (free[t.name] || "Free") : "+" + cost + " XP";
     return { n: n, own: own, gate: gate, lock: lock, cost: cost, kind: kind, needs: needs, state: state, foot: foot };
@@ -3021,7 +3071,7 @@
   }
 
   root.addEventListener("click", function (e) {
-    var el = e.target.closest("button[data-act]");
+    var el = e.target.closest("button[data-act], path[data-act]");
     if (!el || el.disabled) return;
     if (el.getAttribute("aria-disabled") === "true") { flash(el, el.getAttribute("data-why") || el.getAttribute("title") || "Not available."); return; }
     var a = el.getAttribute("data-act"), v = el.getAttribute("data-v");
@@ -3042,6 +3092,7 @@
       case "advdone": S.adv = null; S.respread = false; break;
       case "newcircle": S.newCircle = false; break;
       case "newroads": S.newRoads = false; break;
+      case "newrings": S.newRings = false; break;
       case "newweb": S.newWeb = false; break;
       case "advadd": {
         var amt = Math.max(0, Math.min(99, parseInt(root.querySelector("[data-k=advAmount]").value, 10) || 0));

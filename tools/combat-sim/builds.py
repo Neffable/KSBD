@@ -932,6 +932,10 @@ def turned(a, t, m, foes=()):
         still = getattr(t, 'moved_by', 0) != ROUND[0]
         t.Def += still - getattr(t, 'bare_now', True)
         t.bare_now = still
+    if c.get('meat'):
+        on = getattr(a, 'grip', None) is not t and any(getattr(e, 'grip', None) is t and e.alive() for e in foes)
+        t.Def += 3 * (on - getattr(t, 'meat_now', False))
+        t.meat_now = on
     if getattr(a, 'far', None) is None:
         a.far = random.random() < RANGED
     if a.far:
@@ -1679,6 +1683,21 @@ def leftover(a, m, allies, enemies, acts):
             return 0
     if m.get('circle_turn'):
         c = m['circle_turn']
+        if c.get('drag') and a.F >= 4:
+            e = next((e for e in enemies if e.alive() and e.mob is None and getattr(e, 'far', None)), None)
+            if e is not None:
+                a.F -= 2
+                if roll(a.T - e.T) >= e.Def:
+                    e.far = False
+                return acts - 1
+        if c.get('grab') and a.F >= c['grab'] and not any(e.alive() and getattr(e, 'grip', None) is a for e in enemies):
+            near = [e for e in enemies if e.alive() and e.mob is None and not getattr(e, 'far', None)]
+            if near:
+                e = max(near, key=lambda e: (e.turns, e.HP))
+                a.F -= 3
+                if roll(a.T - e.T) >= e.Def:
+                    e.st['Dazed'], e.grip = 2, a
+                return acts - 1
         if c.get('bait'):
             for e in sorted((e for e in enemies if e.alive() and e.mob is None and not getattr(e, 'far', None)), key=lambda e: -e.F):
                 f = e.F + 3  # about what it will have when it Strikes
@@ -4519,6 +4538,20 @@ def orbit(a, enemies):
     poem(a, enemies)
 
 
+# 'full': an area Strike deals full damage to a mob (30 December 2026). 'half': as to anyone else, as before.
+MOBS = os.environ.get('MOBS', 'full')
+
+
+def whole_on(m, e):
+    """Does this fighter's repeatable area Strike deal its full damage to e? Grass Before the Scythe used to do that for mobs."""
+    return m.get('arc') == 'full' or e.mob is not None and (MOBS == 'full' or bool(m.get('grass')))
+
+
+def mown(m):
+    """The bodies Grass Before the Scythe takes on top."""
+    return int(m.get('grass', 0)) if MOBS == 'full' else 0
+
+
 def area_strike(a, enemies, scale):
     """Cleave the Mountain or Ten-Point Blow (once a fight, full damage) or Scatter the Field (half)
     in place of a Strike at one foe, when enough foes are in reach. None if not."""
@@ -4533,12 +4566,10 @@ def area_strike(a, enemies, scale):
         if m.get('ten'):
             a.HP -= a.T  # Ten-Point Blow hurts whoever throws it
     else:
-        arc = m.get('arc')
-        if arc:  # Wide Arc, when it adds up to more than a Strike at one foe
-            whole = sum(1 if arc == 'full' or arc == 'mobs' and e.mob is not None else 0.5 for e in near if e.mob is not None or a.F >= e.guard)
-            if whole < 1.5:
-                return None
-        elif not m.get('scatter') or len(near) < 3:
+        if not m.get('arc') and not m.get('scatter'):
+            return None
+        # Wide Arc, Scatter the Field: when it adds up to more than a Strike at one foe. A mob also loses an extra body
+        if sum((1 if whole_on(m, e) else 0.5) + (0.5 + mown(m) / 2 if e.mob is not None else 0) for e in near if e.mob is not None or a.F >= e.guard) < 1.5:
             return None
     w, any_hit = a.F, False
     blow = sim.flame(w)  # an area rolls its damage once
@@ -4552,7 +4583,9 @@ def area_strike(a, enemies, scale):
         if m.get('orbit'):
             a.swept = getattr(a, 'swept', []) + [e]
         d = max(1, blow + a.Edge + (m.get('dmg', 0) if ship else 0) + (a.T if r >= 20 else 0) - getattr(e, 'Armor', 0))
-        take(e, d if full or m.get('arc') == 'full' or m.get('arc') == 'mobs' and e.mob is not None else (d + 1) // 2)
+        take(e, d if full or whole_on(m, e) else (d + 1) // 2)
+        if e.mob is not None:
+            e.mob = max(0, e.mob - 1 - mown(m))  # an area takes an extra body
         e.press = 0
         if not e.alive():
             a.drops += 1

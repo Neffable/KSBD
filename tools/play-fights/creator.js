@@ -103,7 +103,7 @@ const srv = http.createServer((q, s) => {
     }, [nodes, form, loadout, more]);
     await p.reload(); await p.waitForTimeout(300);
     await p.locator('#ksbd-creator .kc-step').nth(1).click(); // any press saves the build as the page now reads it
-    const out = await p.evaluate(key => { const s = JSON.parse(localStorage[key]), h = Object.values(JSON.parse(localStorage['ksbd-play-roster-v1'] || '{}')).find(x => x.name === 'Old Hand'); return { nodes: s.nodes, form: s.form, loadout: s.loadout, newRoads: s.newRoads, newWeb: s.newWeb, play: h && { form: h.form, clan: h.clan, abil: h.abil, actions: h.plan.actions.map(x => x.name) } }; }, key);
+    const out = await p.evaluate(key => { const s = JSON.parse(localStorage[key]), h = Object.values(JSON.parse(localStorage['ksbd-play-roster-v1'] || '{}')).find(x => x.name === 'Old Hand'); return { nodes: s.nodes, form: s.form, loadout: s.loadout, newRoads: s.newRoads, newWeb: s.newWeb, newRings: s.newRings, play: h && { form: h.form, clan: h.clan, abil: h.abil, actions: h.plan.actions.map(x => x.name) } }; }, key);
     await c.close(); return out;
   };
   const full = ['root', 'Chariot Sprint', 'Never Tires', 'Run It Down', 'Herd Sense', 'Close and Pin', 'Without Harm', 'Quelling Finger', 'Quarry Taken', 'Constitution', 'Hardship', 'Store the Breath', 'Evil-Quelling Fist', 'cap'];
@@ -159,6 +159,16 @@ const srv = http.createServer((q, s) => {
   old = await oldSave({ [PF]: ['root', 'Marching Song', 'Road Songs', 'Steady Beat', 'Song of Winning', 'Chorus', 'cap'] }, PF, KEPT); // one keystone opens the capstone
   A.equal(old.nodes[PF].length, 7); A.deepEqual(old.loadout, KEPT); A.equal(old.newRoads, false);
   A.deepEqual((await oldSave({ [PF]: ['root', 'Seen That Before', 'Chorus'] }, PF)).nodes[PF], ['root']); // no road leads there
+  // Pankrash's rings (the same day): an old fighter keeps the Form and what another tree needs, and the rest comes back as XP, once
+  const PC = 'Pankrash Circle Fighting';
+  old = await oldSave({ [PC]: ['root', 'Pankration Hold', 'Ringside Crowd', 'Throw Out of the Ring', 'Planted Feet', 'Lam Tavern Stance'] }, PC + '::Lam Tavern Stance', ['t:' + PC + ':Pankration Hold', 't:' + PC + ':Throw Out of the Ring'], { rings: undefined });
+  A.deepEqual(old.nodes[PC], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newRings, true); A.equal(old.play.form, 'The Circle');
+  old = await oldSave({ [PF]: ['root', 'Thank You for the Lesson', 'Studied Many Masters', 'Ringside Lessons'], [PC]: ['root', 'Pankration Hold', 'Ringside Crowd'] }, PC, [], { rings: undefined });
+  A.deepEqual(old.nodes, { [PF]: ['root', 'Thank You for the Lesson', 'Studied Many Masters', 'Ringside Lessons'], [PC]: ['root', 'Come and Try'] });
+  old = await oldSave({ [PC]: ['root'] }, PC, [], { rings: undefined }); A.equal(old.newRings, false);
+  const RINGED = ['root', 'Planted Feet', 'Come and Try', 'Heavier Than It Looks', 'Empty the Hand', 'Take Root', 'Meant for Them', 'The Unmoved', 'Everything Comes Round', 'cap'];
+  A.deepEqual((await oldSave({ [PC]: RINGED }, PC)).nodes[PC], RINGED); // two on each ring, all the way in
+  A.deepEqual((await oldSave({ [PC]: ['root', 'Planted Feet', 'Heavier Than It Looks', 'Take Root'] }, PC)).nodes[PC], ['root', 'Planted Feet']); // one isn't enough
   // The Shadow Arts as a web (the same day): an old thief keeps the Form, gets the rest back once and picks a clan again
   const SH = 'The Shadow Arts', WEB = { web: 1 };
   old = await oldSave({ [SH]: ['root', 'Coated Edge', 'Two Venoms', 'Moth Step', 'Four Knives'] }, SH, ['t:' + SH + ':Four Knives'], { web: undefined, clan: 'Moth' });

@@ -467,7 +467,8 @@ SAID = {
     "Your area Strikes ignore 1 Armor and can be Declared": [P("pierce", n=1, on="strike", **iff("area")), tag("areaDecl")],
 
     # ---- Pankrash Circle Fighting (its Form, stance and most of its nodes are written out in play.js)
-    "Pull a foe within Short to Close with you": [A(kind="gambit", reach=1, pullIn=1)],
+    "Pull a foe within Short to Close with you": [A(kind="gambit", reach=1, pullIn=1, heldThrow=3)],
+    "From Tier III, used on a foe you hold, it throws that foe two bands instead; into a hazard, double damage": NOTE,  # heldThrow
 
     # ---- Ki Rata, Empty Palms
     "The first time each session anyone outside your party sees you use Ki Rata, the GM gains 1 Doom": [trig("fightStart", "doom")],
@@ -1003,8 +1004,6 @@ SAID = {
     "When your Strike misses, you keep your Speed": [tag("noBrakes")],
     "Your ranged attacks get +1 to hit on a turn you've ridden two or more bands": [P("hit", n=1, on="attack", **iff("far", "rode2"))],
     "Strike in a Sweep": [A(kind="strike", area="sweep")],
-    # Wide Arc: aimed only at a foe at Close, however far your Strikes reach (Ethan, 30 December 2026)
-    "A Strike that hits every foe at Close to you (Sweep), each for half damage": [A(kind="strike", area="sweep", half=1, close=1)],
     "Each foe you hit takes half damage and is Prone": [A(st=["Prone"])],
     "After your Strike, you can ride one band, ignoring Withdraw": [tag("wheel")],
     "It gives you 1 Speed": NOTE,

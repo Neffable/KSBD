@@ -4076,6 +4076,29 @@ Two strong things on one fighter, at Tier V:
 
 `python3 tools/combat-sim/pilgrim_roads.py` prints the tables. `pilgrim.py` still plays the tree from before.
 
+## Pankrash as rings
+
+On 30 December 2026 [Pankrash Circle Fighting](styles.md#pankrash-circle-fighting) lost its three branches. Its abilities stand on rings round the capstone now, and any two on a ring open the next one in. Of its 34 abilities 22 are left: eight went into others and four are gone. That gives more for the same XP, so the test compares fighters with the same XP: 9, 17, 34, 52 and 72 at Tiers I to V.
+
+Seven ways of buying through the rings were played against four through the old branches. Wins in 100, from the weakest way to the strongest, over the same fights as [the uneven roads](#pilgrim-fists-uneven-roads). Each way fought 2,100 times a cell, which is good to about 2 points.
+
+| Tier | Party, rings | Party, branches | Alone, rings | Alone, branches |
+| --- | --- | --- | --- | --- |
+| I | 58–64 | 59–63 | 94–95 | 94–95 |
+| II | 70–76 | 68–75 | 92–94 | 93–94 |
+| III | 66–74 | 66–71 | 91–94 | 92–93 |
+| IV | 72–78 | 66–79 | 78–81 | 76–79 |
+| V | 80–84 | 77–85 | 67–69 | 65–71 |
+
+- **It's as strong as it was,** with a third fewer abilities to read.
+- **The worst case is a fighter who buys mostly what the script can't play:** goading, dragging, taking weapons, guarding friends. With a party they win 64 in 100 at Tier III, 65 at Tier IV and 78 at Tier V, and a fighter with no style wins 54, 55 and 72.
+- **Archers are still its bad day.** Against nothing but archers it adds 5 points at most.
+- **Holding someone doesn't pay for itself in Flame early.** A fighter who grabs with 6 Flame has none left for the Turn and loses 6 to 9 points. Waiting for 9 costs nothing.
+- **The quickest way to the capstone is 50 XP** with the Form (46 before). The whole tree is 101.
+- **Not played by the script:** throws and hazards, being Prone, Hatred, Disarmed, allies' Strikes turned, *Arrows Too* and the capstone.
+
+`python3 tools/combat-sim/pankrash_rings.py` runs the table for both trees. `pankrash.py` still plays the branches one by one.
+
 ## Clashes without Tier
 
 Both sides of a [clash of wills](combat.md#clash-of-wills) used to add their Tier to the Flame they wagered. Since 29 December 2026 the higher wager wins. Between fighters of the same Tier nothing changes, because both added the same number.
@@ -4240,7 +4263,7 @@ python3 tools/combat-sim/builds.py keystones
 
 ## Five Elements as a circle
 
-[Five Elements Internal Technique](styles.md#five-elements-internal-technique) is climbed as [a circle](styles.md#the-circle) now. You start at any element, each one opens the next, and the two cycle abilities come free: *One Feeds the Other* with your second element, *Each Feeds the Next* when you know all five. None of the abilities changed. The whole tree costs 45 XP (it was 54), and the quickest way to the capstone 25 (it was 34).
+[Five Elements Internal Technique](styles.md#five-elements-internal-technique) is climbed as [a circle](styles/five-elements-internal-technique.md#the-circle) now. You start at any element, each one opens the next, and the two cycle abilities come free: *One Feeds the Other* with your second element, *Each Feeds the Next* when you know all five. None of the abilities changed. The whole tree costs 45 XP (it was 54), and the quickest way to the capstone 25 (it was 34).
 
 The same test as [the tidy-up](#five-elements-tidied-up): how many more fights in 100 are won than by the same fighter with that XP unspent. The circle starts at a different element each fight. 200 to 400 fights a cell, so differences of 2 points are mostly luck, and 4 in the rows for a whole party.
 
@@ -4266,6 +4289,28 @@ The same test as [the tidy-up](#five-elements-tidied-up): how many more fights i
 
 ```
 python3 tools/combat-sim/five_elements.py 400 45 alone
+```
+
+## Areas against mobs
+
+Until 30 December 2026 an area Strike dealt half damage to a mob, like to anyone else, and took one extra body. A strong Strike at one foe then killed more of a mob than a Wide Arc did. Now a hero's area Strikes deal full damage to mobs, and *Grass Before the Scythe*, which used to do that for Wide Arc, takes one more body from each mob instead.
+
+How often the party wins, before and after, with one fighter of the style (2,500 fights a cell, error about 1). *Crowd* is five standard foes and two mobs, *Horde* is three mobs and two standard foes.
+
+| Fighter | Fight | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- | --- |
+| Sword Law, Shape | Crowd | 70, 70 | 75, 75 | 70, 70 | 79, 79 | 95, 95 |
+| Sword Law, Shape | Horde | 95, 98 | 98, 99 | 99, 100 | 100, 100 | 100, 100 |
+| Sword Souls, Blood Sated | Crowd | 65, 65 | 74, 74 | 78, 82 | 89, 91 | 97, 98 |
+| Sword Souls, Blood Sated | Horde | 90, 90 | 99, 100 | 100, 100 | 100, 100 | 100, 100 |
+
+- **The fights barely change**, because a fighter only swings an area when enough foes are close. Fights without mobs don't change at all.
+- **The Red Hand's** *Stone Fist* mastery is the only Discipline ability it touches in the tests: 81.5% to 81.7% won in a party, 78.6% to 78.5% alone.
+- **Not measured:** the areas other styles have, and a fight against a mob alone.
+
+```
+MOBS=half python3 tools/combat-sim/sword_law.py 1500 12345 horde
+python3 tools/combat-sim/level.py try 'area_mobs=half' 'area_mobs=full' 'Red Hand' --fights 5120
 ```
 
 ## Still to test
