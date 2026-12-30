@@ -321,3 +321,15 @@
 .md-typeset .kx-node > .kx-node__need { float: right; margin: 0 0 0.2rem 0.5rem; line-height: 1; }
 .kx-node--need .headerlink { visibility: hidden; } /* the box has its corner; the node's link is in the diagram */
 .md-typeset #capstone-text > .kx-need { float: right; margin: 0.1rem 0 0.2rem 0.6rem; }
+
+/* Game words that say what they do when pointed at (keywords.js) */
+.kw { text-decoration: underline dotted; text-decoration-color: color-mix(in srgb, currentColor 60%, transparent); text-underline-offset: 0.2em; cursor: help; }
+.kw:hover, .kw.on { text-decoration-color: currentColor; text-decoration-style: solid; }
+.kw:focus-visible { outline: 2px solid var(--md-accent-fg-color); outline-offset: 2px; border-radius: 2px; }
+button .kw { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.kw-tip { position: fixed; z-index: 60; width: max-content; max-width: min(17rem, calc(100vw - 16px)); box-sizing: border-box; padding: 0.5rem 0.7rem; border: 1px solid #8a6a35; border-radius: 6px; background: #1c1917; color: #e8dfd0; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6); font-size: 0.74rem; line-height: 1.45; pointer-events: none; }
+.kw-tip[hidden] { display: none; }
+.kw-tip p { margin: 0; }
+.kw-tip .kw-tip-n { margin-bottom: 0.2rem; color: #f0cf7a; font-weight: 700; }
+.kw-tip .kw-tip-l { margin-top: 0.3rem; color: #a99f90; font-size: 0.68rem; }
+@media print { .kw { text-decoration: none; } .kw-tip { display: none; } }
