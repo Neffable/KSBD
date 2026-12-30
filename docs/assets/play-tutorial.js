@@ -51,7 +51,7 @@
   // its Next button comes once the fight has stopped there (TUT.beat), and `early`
   // ones say their piece before that. A step with none of those has a Next button.
   var STEPS = [
-    { text: function () { return "You play <b>Mathra</b>, a duelist. A guild bravo wants her purse. The coach lights up what to tap. For two rounds the dice are set, so you see each rule work."; }, next: "Start" },
+    { text: function () { return "You play <b>Mathra</b>, a duellist. A guild bravo wants her purse. The coach lights up what to tap. For two rounds the dice are set, so you see each rule work."; }, next: "Start" },
 
     { text: function () { return "<b>Read your screen.</b> The green " + (A.app && document.querySelector(".kpa-bar") ? "bar" : "ring") + " is your <b>HP</b>: at 0 you're down. The flame is your <b>Flame</b>, " + me().F + " now. It rises as you fight, and it's what you spend to hurt people."; },
       hi: [".kpa-bar .kpa-hp, .kpa-bar .kpa-res", ".kp-res .kp-r-hp, .kp-res .kp-r-flame"] },
