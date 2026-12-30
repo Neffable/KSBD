@@ -203,7 +203,7 @@ A sword is a tool for splitting men. No hesitation, no subtlety: the hand become
 
     ![Sword Law tree diagram](tree-diagrams/sword-law.svg){ loading=lazy .ktree }
 
-    Scroll sideways on a small screen, or [open it full size](tree-diagrams/sword-law.svg).
+    [Open it full size](tree-diagrams/sword-law.svg).
 
 **Branch: Weight** (raw damage). Keystone **The Hand Becomes the Sword**.
 
@@ -364,7 +364,7 @@ Force focused on a point smaller than a pin-prick. The most dangerous fist art o
 
     ![Ki Rata tree diagram](tree-diagrams/ki-rata.svg){ loading=lazy .ktree }
 
-    Scroll sideways on a small screen, or [open it full size](tree-diagrams/ki-rata.svg).
+    [Open it full size](tree-diagrams/ki-rata.svg).
 
 **Branch: Points** (damage). Keystone **Ten-Point Blow**.
 
@@ -440,7 +440,7 @@ An open hand, moving gently, thirty paces from you. Then a palm of air that nobo
 
     ![Empty Palms tree diagram](tree-diagrams/empty-palms.svg){ loading=lazy .ktree }
 
-    Scroll sideways on a small screen, or [open it full size](tree-diagrams/empty-palms.svg).
+    [Open it full size](tree-diagrams/empty-palms.svg).
 
 **Branch: Many Palms** (the flurry). Keystone **Empty Palm Vanquishes the Wicked**.
 
@@ -539,7 +539,7 @@ The oldest martial art in existence. An angel is a flame wearing a suit of armou
 
     ![Krayu Mat and Aguray Mat tree diagram](tree-diagrams/krayu-mat-and-aguray-mat.svg){ loading=lazy .ktree }
 
-    Scroll sideways on a small screen, or [open it full size](tree-diagrams/krayu-mat-and-aguray-mat.svg).
+    [Open it full size](tree-diagrams/krayu-mat-and-aguray-mat.svg).
 
 **Branch: Wings** (speed and flight). Keystone **Six Wings**.
 
@@ -619,7 +619,7 @@ The edge of the hand made a blade. A killing school: devastating early, exhausti
 
     ![Pattram Sword Hand tree diagram](tree-diagrams/pattram-sword-hand.svg){ loading=lazy .ktree }
 
-    Scroll sideways on a small screen, or [open it full size](tree-diagrams/pattram-sword-hand.svg).
+    [Open it full size](tree-diagrams/pattram-sword-hand.svg).
 
 **Branch: Edge of the Hand** (cutting). Keystone **Sever Rock**.
 
@@ -699,7 +699,7 @@ Pride with legs. You fight with your hands in your sleeves, because nobody here 
 
     ![Leisure Kicks tree diagram](tree-diagrams/leisure-kicks.svg){ loading=lazy .ktree }
 
-    Scroll sideways on a small screen, or [open it full size](tree-diagrams/leisure-kicks.svg).
+    [Open it full size](tree-diagrams/leisure-kicks.svg).
 
 **Branch: Faster Than the Eye** (flurries of kicks). Keystone **Rain of Heels**.
 
@@ -792,7 +792,7 @@ Three metal studs, driven through your own skull. After that nothing can cut you
 
     ![Head of John tree diagram](tree-diagrams/head-of-john.svg){ loading=lazy .ktree }
 
-    Scroll sideways on a small screen, or [open it full size](tree-diagrams/head-of-john.svg).
+    [Open it full size](tree-diagrams/head-of-john.svg).
 
 **Branch: First Stud: The Force** (hitting things with it). Keystone **Forehead Beam**.
 
@@ -881,7 +881,7 @@ You are a furnace. Weeks of herbs and pain have soaked your flesh in hot black A
 
     ![Demon Flips the Cart tree diagram](tree-diagrams/demon-flips-the-cart.svg){ loading=lazy .ktree }
 
-    Scroll sideways on a small screen, or [open it full size](tree-diagrams/demon-flips-the-cart.svg).
+    [Open it full size](tree-diagrams/demon-flips-the-cart.svg).
 
 **Branch: Lift the Cart** (throwing bigger and bigger things). Keystone **Throw the Ship**.
 
@@ -966,7 +966,7 @@ You can't hit snow. The wind of the blow carries it away. Drift until they're ti
 
     ![Flying Snow tree diagram](tree-diagrams/flying-snow.svg){ loading=lazy .ktree }
 
-    Scroll sideways on a small screen, or [open it full size](tree-diagrams/flying-snow.svg).
+    [Open it full size](tree-diagrams/flying-snow.svg).
 
 **Branch: Leaf** (how you make them miss). Keystone **You Can't Hit Snow**.
 
@@ -1052,7 +1052,7 @@ You decide that someone has to die, and you say so. Then you draw, and hold, and
 
     ![Shivering Arrow tree diagram](tree-diagrams/shivering-arrow.svg){ loading=lazy .ktree }
 
-    Scroll sideways on a small screen, or [open it full size](tree-diagrams/shivering-arrow.svg).
+    [Open it full size](tree-diagrams/shivering-arrow.svg).
 
 **Branch: The Long Draw** (holding on, and what the held arrow does). Keystone **Fifteen Miles**.
 
@@ -1152,7 +1152,7 @@ Twenty-five ways to hone the soul, written down by a madman. Your skin turns bla
 
     ![Twenty Five Purities Path tree diagram](tree-diagrams/twenty-five-purities-path.svg){ loading=lazy .ktree }
 
-    Scroll sideways on a small screen, or [open it full size](tree-diagrams/twenty-five-purities-path.svg).
+    [Open it full size](tree-diagrams/twenty-five-purities-path.svg).
 
 **Branch: Purity of Flesh** (what can't hurt you). Keystone **Pure Vessel**.
 
@@ -1267,7 +1267,7 @@ Thirteen hidden clans, and each does one thing better than anyone alive. You bel
 
     ![The Shadow Arts tree diagram](tree-diagrams/the-shadow-arts.svg){ loading=lazy .ktree }
 
-    Scroll sideways on a small screen, or [open it full size](tree-diagrams/the-shadow-arts.svg).
+    [Open it full size](tree-diagrams/the-shadow-arts.svg).
 
 **Branch: The Unseen (Lizard, Panther, Bat, Moth, Spider)** (not being there). Keystone **Nobody Saw**.
 
@@ -1375,7 +1375,7 @@ Your weapon leaves your hand, cuts, and comes back because you told it to. A beg
 
     ![Sword Souls tree diagram](tree-diagrams/sword-souls.svg){ loading=lazy .ktree }
 
-    Scroll sideways on a small screen, or [open it full size](tree-diagrams/sword-souls.svg).
+    [Open it full size](tree-diagrams/sword-souls.svg).
 
 **Branch: Command** (one weapon, then many). Keystone **Crushing Weight**.
 
@@ -1454,7 +1454,7 @@ An art of healing and medicine first. Its doctors re-align the Atum with precise
 
     ![Medicine Palm tree diagram](tree-diagrams/medicine-palm.svg){ loading=lazy .ktree }
 
-    Scroll sideways on a small screen, or [open it full size](tree-diagrams/medicine-palm.svg).
+    [Open it full size](tree-diagrams/medicine-palm.svg).
 
 **Branch: Blood Flower Manual** (the healer). Keystone **Last Press**.
 
@@ -1537,7 +1537,7 @@ A shard of the shattered Worldstone teaches your body to be as hard as it is. Bl
 
     ![Diamond Soul tree diagram](tree-diagrams/diamond-soul.svg){ loading=lazy .ktree }
 
-    Scroll sideways on a small screen, or [open it full size](tree-diagrams/diamond-soul.svg).
+    [Open it full size](tree-diagrams/diamond-soul.svg).
 
 **Branch: Worldstone Body** (hardening yourself). Keystone **Unbreakable**.
 
@@ -1705,7 +1705,7 @@ Blood tastes of iron. Wake the iron in your weapon and it drinks from everyone i
 
     ![Murderous Blade tree diagram](tree-diagrams/murderous-blade.svg){ loading=lazy .ktree }
 
-    Scroll sideways on a small screen, or [open it full size](tree-diagrams/murderous-blade.svg).
+    [Open it full size](tree-diagrams/murderous-blade.svg).
 
 **Branch: Drain** (take their fire and their life). Keystone **Fading Flame**.
 
@@ -1791,7 +1791,7 @@ Nobody teaches this. Something bit you, or someone cursed you, and now moonlight
 
     ![Howl of the Cursed tree diagram](tree-diagrams/howl-of-the-cursed.svg){ loading=lazy .ktree }
 
-    Scroll sideways on a small screen, or [open it full size](tree-diagrams/howl-of-the-cursed.svg).
+    [Open it full size](tree-diagrams/howl-of-the-cursed.svg).
 
 **Branch: The Beast** (raw power). Keystone **Bigger Than the Door**.
 
@@ -1868,7 +1868,7 @@ A gun is a fist that arrives early. Gun Witches step inside your guard, put the 
 
     ![Vertigo Bullet tree diagram](tree-diagrams/vertigo-bullet.svg){ loading=lazy .ktree }
 
-    Scroll sideways on a small screen, or [open it full size](tree-diagrams/vertigo-bullet.svg).
+    [Open it full size](tree-diagrams/vertigo-bullet.svg).
 
 **Branch: The Gun Is a Fist** (arm's reach). Keystone **Point of Contact**.
 
@@ -1952,7 +1952,7 @@ You and your mount are one fighter with two bodies. The further you ride before 
 
     ![Rider of the Endless Path tree diagram](tree-diagrams/rider-of-the-endless-path.svg){ loading=lazy .ktree }
 
-    Scroll sideways on a small screen, or [open it full size](tree-diagrams/rider-of-the-endless-path.svg).
+    [Open it full size](tree-diagrams/rider-of-the-endless-path.svg).
 
 **Branch: The Charge** (ramming and running down). Keystone **Run Them Down**.
 
@@ -2038,7 +2038,7 @@ Power from humility. You throw the first foe into the second and those two into 
 
     ![Invincible Heavy Crashing Wave tree diagram](tree-diagrams/invincible-heavy-crashing-wave.svg){ loading=lazy .ktree }
 
-    Scroll sideways on a small screen, or [open it full size](tree-diagrams/invincible-heavy-crashing-wave.svg).
+    [Open it full size](tree-diagrams/invincible-heavy-crashing-wave.svg).
 
 **Branch: The Wave** (rolling through crowds). Keystone **Tsunami**.
 
@@ -2120,7 +2120,7 @@ Slow exercises, done every day, that set a seal in the body for each element. Th
 
     ![Five Elements Internal Technique tree diagram](tree-diagrams/five-elements-internal-technique.svg){ loading=lazy .ktree }
 
-    Scroll sideways on a small screen, or [open it full size](tree-diagrams/five-elements-internal-technique.svg).
+    [Open it full size](tree-diagrams/five-elements-internal-technique.svg).
 
 **Branch: Wood** (it grows back).
 
@@ -2194,7 +2194,7 @@ The angels' art of the long hunt. You choose one quarry, run it down wherever it
 
     ![Fierce Horse Soul tree diagram](tree-diagrams/fierce-horse-soul.svg){ loading=lazy .ktree }
 
-    Scroll sideways on a small screen, or [open it full size](tree-diagrams/fierce-horse-soul.svg).
+    [Open it full size](tree-diagrams/fierce-horse-soul.svg).
 
 **Branch: The Chase** (nowhere to run).
 

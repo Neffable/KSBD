@@ -1,4 +1,5 @@
-"""Trees drawn in a shape that fits their art: a sword, rings, a road.
+"""Trees drawn in a shape that fits their art: a sword, rings, a road, and the
+twenty-two in hooks/tree_figures.py.
 
 Not a MkDocs hook: hooks/creator_data.py, hooks/style_pages.py and
 tools/tree-diagrams/make.py load it, so the character builder and the rules
@@ -17,19 +18,22 @@ tree_layout's (w, h, boxes, chips, edges; rows and heads are empty), and
     "marks": [[node, x, y]], the road's lanterns, lit when the node is learned
     "min":   the smallest scale at which the wide layout can still be read
 
-To give a new node of a shaped tree a place, add it to that tree's table below.
-A node without one gets a warning (which stops the strict build) and the tree
-falls back to the ordinary layout. To give another tree a shape, write a
-function like the three here and list it in SHAPES.
+The sword, the rings and the road have their places written out by hand here. A new
+or renamed node in one of those three needs a place in that tree's table below. In
+the others, places come from hooks/tree_places.json, which
+tools/tree-diagrams/make.py brings up to date by itself. Either way, a tree with a
+node that has no place gets a warning (which stops the strict build) and falls back
+to the ordinary layout.
 """
+import functools
+import hashlib
 import importlib.util
+import json
 import logging
 import math
 import os
 import re
 import textwrap
-
-ROMAN = ["", "I", "II", "III", "IV", "V"]
 
 # ac: what's learned. ob, ot: a learned box and its text. pb, pl, ft: any other
 # box, its border and its text. ln: lines.
@@ -38,7 +42,6 @@ LOOKS = {
     "rings": {"ac": "#f0a83a", "ob": "#7d4a12", "ot": "#fff7e6", "pb": "#241b14", "pl": "#8a7350", "ft": "#f3e6cf", "ln": "#b99a66"},
     "road": {"ac": "#ffcf73", "ob": "#5a4014", "ot": "#fff3d6", "pb": "#171b18", "pl": "#6f8073", "ft": "#f0e8d8", "ln": "#c9c4a4"},
 }
-GOLD, INK = "#e6bb58", "#0f1311"
 
 # A box's width, the size of its name and chips, and their line heights (as in creator.css)
 WIDE = {"w": 126, "font": 12, "name": 14, "label": 11, "cfont": 9.4, "chip": 12, "pad": 6}
@@ -48,45 +51,26 @@ _WIDTHS = {c: w for w, cs in {
     .24: " \u00a0", .28: "ijlI", .34: "',·’", .37: "t", .4: "fr", .44: "1", .46: "-", .56: "sL", .58: "ackxzFJ7", .6: "evyE", .62: "hnou25",
     .64: "bdgpqP369", .66: "BRSTZ8", .68: "04+", .72: "DK", .74: "ACHUVXY", .76: "GN", .78: "OQ★", .86: "w", .92: "m", .94: "M", 1.04: "W"}.items() for c in cs}
 
-_spec = importlib.util.spec_from_file_location("tree_layout", os.path.join(os.path.dirname(os.path.abspath(__file__)), "tree_layout.py"))
-_plain = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(_plain)
 
 
-# ------------------------------------------------------------ small drawing helpers
-
-def _n(v):
-    return ("%.1f" % v).rstrip("0").rstrip(".") if isinstance(v, float) else str(v)
-
-
-def _d(*a):
-    return " ".join(_n(float(v)) if not isinstance(v, str) else v for v in a)
+def _sibling(name):
+    spec = importlib.util.spec_from_file_location(name, os.path.join(os.path.dirname(os.path.abspath(__file__)), name + ".py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
 
 
-def _text(x, y, s, size, fill="#f4e4c0", anchor="middle", serif=True, halo=INK, weight=700, extra=""):
-    font = "Cinzel, Georgia, serif" if serif else "Inter, system-ui, sans-serif"
-    out = f' paint-order="stroke" stroke="{halo}" stroke-width="4" stroke-linejoin="round"' if halo else ""
-    return (f'<text x="{_n(float(x))}" y="{_n(float(y))}" text-anchor="{anchor}" fill="{fill}"{out} '
-            f'style="font:{weight} {size}px {font}"{extra}>{s}</text>')
-
-
-def _rect(x, y, w, h, fill, more=""):
-    return f'<rect x="{_n(float(x))}" y="{_n(float(y))}" width="{_n(float(w))}" height="{_n(float(h))}" fill="{fill}"{more}/>'
-
-
-def _circle(x, y, r, fill="none", more=""):
-    return f'<circle cx="{_n(float(x))}" cy="{_n(float(y))}" r="{_n(float(r))}" fill="{fill}"{more}/>'
-
-
-def _path(d, stroke="none", width=1, fill="none", more=""):
-    return f'<path d="{d}" fill="{fill}" stroke="{stroke}" stroke-width="{width}"{more}/>'
+_plain, _ink, figures = _sibling("tree_layout"), _sibling("tree_ink"), _sibling("tree_figures")
+PLACES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tree_places.json")
+ROMAN, GOLD, INK = _ink.ROMAN, _ink.GOLD, _ink.INK
+_n, _d, _text, _rect, _circle, _path = _ink.n, _ink.d, _ink.text, _ink.rect, _ink.circle, _ink.path
 
 
 def _wrap(s, size, room):
     """Break s into lines no wider than room."""
     out = []
-    for word in s.split(" "):
-        line = out[-1] + " " + word if out else word
+    for word in re.findall(r" ?[^ -]+-?| ?-", s):  # a browser may also break after a hyphen
+        line, word = out[-1] + word if out else word, word.strip(" ")
         if out and sum(_WIDTHS.get(c, .9) for c in line) * size <= room:
             out[-1] = line
         else:
@@ -184,9 +168,9 @@ def _boxes(t, at, size, host):
     return boxes, chips
 
 
-def _result(name, w, h, boxes, chips, edges, art, over="", **more):
+def _result(name, w, h, boxes, chips, edges, art, over="", look=None, **more):
     return dict({"w": w, "h": h, "boxes": boxes, "chips": chips, "edges": edges, "rows": [], "heads": [], "shape": name,
-                 "look": LOOKS[name], "disc": False, "names": True, "marks": [], "min": 0.7, "art": art, "over": over}, **more)
+                 "look": look or LOOKS[name], "disc": False, "names": True, "marks": [], "min": 0.7, "art": art, "over": over}, **more)
 
 
 def _edges(links, line):
@@ -519,6 +503,70 @@ def _road(t, tall, host):
     return _result("road", w, h, boxes, chips, _edges(_links(t, host), line), art, over, marks=[[k, x, y] for k, (x, y) in stop.items()])
 
 
+# ------------------------------------------------------------ the shapes in hooks/tree_figures.py
+
+NARROW = dict(TALL, w=84, font=9.4, name=12.5)  # four columns on a phone
+
+
+def _host(plain):
+    return {c: v["host"] for c, v in plain["chips"].items()}
+
+
+@functools.lru_cache(maxsize=None)
+def places():
+    if not os.path.exists(PLACES):
+        return {}
+    with open(PLACES, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def figure_job(t, tall, plain=None):
+    """What tools/tree-diagrams/place.py needs to know to place a tree's nodes, and a
+    signature that changes when any of it does."""
+    plain = plain or _plain.layout(t)
+    host = _host(plain)
+    size = (NARROW if "fs" in figures.FIGURES[t["name"]][1] else TALL) if tall else WIDE
+    branch = {b["name"]: i for i, b in enumerate(t["branches"])}
+    zones = {}
+    for n in t["nodes"]:
+        if n["name"] not in host:
+            b = n["branch"]
+            zones.setdefault((b if isinstance(b, int) else branch[b], n["tier"]), []).append(n["name"])
+    boxes, chips = _boxes(t, {k: (0, 0) for k in ["root", "cap"] + [n for z in zones.values() for n in z]}, size, host)
+    G = figures.FIGURES[t["name"]][0](tall, dict({k: [boxes[n]["h"] for n in z] for k, z in zones.items()}, root=boxes["root"]["h"], cap=boxes["cap"]["h"]))
+    sizes = {k: (b["w"], b["h"]) for k, b in boxes.items()}
+    pairs = [(e["from"], e["to"]) for e in plain["edges"]]
+    if not tall:
+        G["labels"] = [[x, y, [" ".join(ls)], b] for x, y, ls, b in G["labels"]]
+    parts = [G[k] for k in ("w", "h", "root", "cap", "flow", "labels", "tiers")] + [sorted((str(k), z) for k, z in G["zones"].items()),
+             sorted((str(k), z) for k, z in zones.items()), sorted(sizes.items()), pairs]
+    sig = hashlib.md5(json.dumps(parts, default=str).encode()).hexdigest()[:12]
+    return {"G": G, "zones": zones, "size": sizes, "pairs": pairs, "sig": sig, "host": host, "box": size}
+
+
+def _figure(t, tall, plain):
+    job = figure_job(t, tall, plain)
+    got = places().get(t["name"], {}).get("tall" if tall else "wide", {})
+    if got.get("sig") != job["sig"]:
+        return None
+    G = job["G"]
+    boxes, chips = _boxes(t, {k: tuple(p) for k, p in got["at"].items()}, job["box"], job["host"])
+    over = ""
+    for x, y, T in G["tiers"]:
+        over += _text(x, y, ROMAN[T], 11 if tall else 17, "#f0d9a8")
+    for x, y, lines, b in G["labels"]:
+        for i, ln in enumerate(lines):
+            over += _text(x, y + 13 * i if tall else y + 22 * i, ln, 11 if tall and len(lines) + len(G["labels"]) < 6 else 10 if tall else 20)
+        if not tall and t["branches"][b].get("theme"):
+            for i, ln in enumerate(textwrap.wrap(t["branches"][b]["theme"], 47 if len(t["branches"][b]["theme"]) < 48 else 34)):
+                over += _text(x, y + 17 + 13 * i, ln, 10.5, "#e4dac6", serif=False, weight=500)
+    edges = [{"from": e["from"], "to": e["to"], "dotted": e["dotted"], "gold": e["gold"], "d": got["d"][e["from"] + ">" + e["to"]]} for e in plain["edges"]]
+    look = dict(figures.FIGURES[t["name"]][1])
+    # an edge round every line, to see it on light and dark alike
+    casing = _path(" ".join(e["d"] for e in edges), look.pop("halo", INK), 3.4 if tall else 5, more=' opacity=".5"')
+    return _result("figure", G["w"], G["h"], boxes, chips, edges, G["art"] + casing, over, look)
+
+
 SHAPES = {
     "The Art of Cutting": (_sword, (SWORD_WIDE, SWORD_TALL), True),
     "Pankrash Circle Fighting": (_rings, (RINGS,), False),  # its upgrades have places of their own on the rings
@@ -529,10 +577,17 @@ SHAPES = {
 def layouts(t):
     """(wide, tall) for a tree with a shape, (the ordinary layout, None) for the rest."""
     plain = _plain.layout(t)
+    if t["name"] in figures.FIGURES:
+        wide, tall = _figure(t, False, plain), _figure(t, True, plain)
+        if wide and tall:
+            return wide, tall
+        logging.getLogger("mkdocs.hooks.tree_shapes").warning(
+            "%s has changed since its picture was laid out, so the tree is drawn the ordinary way. Run: python3 tools/tree-diagrams/make.py", t["name"])
+        return plain, None
     if t["name"] not in SHAPES:
         return plain, None
     draw, tables, chips = SHAPES[t["name"]]
-    host = {c: v["host"] for c, v in plain["chips"].items()} if chips else {}
+    host = _host(plain) if chips else {}
     names = {n["name"] for n in t["nodes"]} - set(host)
     for table in tables:
         if names != set(table):

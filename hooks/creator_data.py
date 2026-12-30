@@ -9,6 +9,7 @@ If a rules page changes shape so that something can no longer be read, the
 build fails with a message naming the page, instead of shipping a creator with
 missing options.
 """
+import hashlib
 import json
 import os
 import posixpath
@@ -901,9 +902,9 @@ def build(docs):
     shapes = _tree_shapes()
     for t in styles:
         wide, tall = shapes.layouts(t)
-        t["layout"] = _compact_layout(wide, shapes)
+        t["layout"] = _compact_layout(wide, shapes, t["name"])
         if tall:
-            t["tall"] = _compact_layout(tall, shapes)
+            t["tall"] = _compact_layout(tall, shapes, t["name"] + " tall")
     return {
         "paths": paths,
         "origins": parse_origins(docs),
@@ -923,7 +924,10 @@ def build(docs):
     }
 
 
-def _compact_layout(L, shapes):
+_tree_art = {}  # the big pictures behind the trees, {path in the site: svg}
+
+
+def _compact_layout(L, shapes, name=""):
     """Only what the creator draws: box and chip rectangles, lines, Tier rows and
     branch names (the text comes from the node data)."""
     r = lambda v: int(round(v))
@@ -938,8 +942,17 @@ def _compact_layout(L, shapes):
     }
     if L.get("shape"):  # a tree with a picture of its own
         out.update(shape=L["shape"], look=shapes.css_vars(L["look"]), disc=L["disc"], names=L["names"], min=L["min"],
-                   art=L["art"], over=L["over"], marks=[[k, r(x), r(y)] for k, x, y in L["marks"]])
+                   art=_art_link(L, name) if L["shape"] == "figure" else L["art"], over=L["over"], marks=[[k, r(x), r(y)] for k, x, y in L["marks"]])
     return out
+
+
+def _art_link(L, name):
+    """The picture behind a tree, as a file of its own: together they'd double the size of the
+    builder's page. on_post_build writes them."""
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {L["w"]} {L["h"]}" width="{L["w"]}" height="{L["h"]}">{L["art"]}</svg>')
+    path = "assets/tree-art/" + re.sub(r"[^a-z0-9]+", "-", name.lower()) + ".svg"
+    _tree_art[path] = svg
+    return f'<image href="../../{path}?v={hashlib.md5(svg.encode()).hexdigest()[:8]}" width="{L["w"]}" height="{L["h"]}" decoding="sync"/>'
 
 
 def _tree_shapes():
@@ -1097,6 +1110,14 @@ def on_post_page(output, page, config, **kwargs):
         link += f'<link rel="ksbd-dice" id="ksbd-dice" href="../../assets/play-dice.js?v={_versions["assets/play-dice.js"]}">'
         output = output.replace("</head>", link + "</head>", 1)
     return output
+
+
+def on_post_build(config, **kwargs):
+    for rel, svg in _tree_art.items():
+        path = os.path.join(config["site_dir"], *rel.split("/"))
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(svg)
 
 
 def on_page_content(html, page, **kwargs):
