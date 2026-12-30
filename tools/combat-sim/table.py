@@ -2189,7 +2189,7 @@ class Fight(foe_moves.Moves):
         """Clash of wills: t answers a's Strike. Returns 'att', 'def' or None."""
         if not self.R['clash'] or t.mob or a.mob:
             return None
-        if a.has('Imperceptible') or getattr(a, 'no_int_vs', False):
+        if getattr(a, 'no_int_vs', False):  # Imperceptible stops every interrupt but this one
             return None
         if t.clash_round == self.round or not self.interrupt_free(t):
             return None
@@ -5157,7 +5157,7 @@ class Fight(foe_moves.Moves):
 
     def clash_risk(self, u, t, wager, check_only=False):
         """Would the target win a clash against this Strike?"""
-        if not self.R['clash'] or t.mob or u.has('Imperceptible') or not self.interrupt_free(t) or t.clash_round == self.round:
+        if not self.R['clash'] or t.mob or not self.interrupt_free(t) or t.clash_round == self.round:
             return False
         if self.R.get('clash_rule', 'margin') == 'margin':
             return t.F >= self.clash_bid(u, t, wager)
