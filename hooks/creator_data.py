@@ -425,6 +425,12 @@ PRACTICE = re.compile(r"^\*\*Practice \(root\):\*\*\s+\*\*(.+?)\*\*(?: · ([A-Za
 SIDE_BRANCH = re.compile(r"^\*\*(Branch|Shared): (.+?)\*\*(?: \((.+?)\))?\.$", re.M)
 
 
+# Pankrash Circle Fighting has rings in place of branches: any two nodes of a ring open the
+# next one in, and the innermost ring is all keystones. A side trip hangs off the Form.
+RING = re.compile(r"^\*\*(Ring|Side trip): (.+?)\*\*(?: \((.+?)\))?\.( Every ability on this ring is a keystone\.)?$", re.M)
+ANY_OF = re.compile(r"^Any (two|three) of (.+)$")
+
+
 def _needs(cell):
     """'A or B + C (Other tree)' -> [[{"t": None, "n": "A"}, {"t": None, "n": "B"}], [{"t": "Other tree", "n": "C"}]].
     Groups joined by + are all required; names joined by 'or' are alternatives."""
@@ -484,7 +490,10 @@ def parse_trees(docs, fname, kind):
         else:
             t["form"] = {"name": plain(fm.group(1)), "text": plain(fm.group(2))}
             heads = list((WEB_BRANCH if web else BRANCH).finditer(body))
-            _need(3 <= len(heads) <= 6, where, "three to six 'Branch:' lines")
+            if not heads:
+                heads = list(RING.finditer(body))
+                t["rings"] = True
+            _need(3 <= len(heads) <= 6, where, "three to six 'Branch:' lines, or 'Ring:' lines")
         t["form"]["bonus"] = stat_bonus(t["form"]["text"])
         branches, nodes = [], []
         for bi, bm in enumerate(heads):
@@ -495,6 +504,10 @@ def parse_trees(docs, fname, kind):
                 br = {"name": plain(bm.group(2)), "theme": plain(bm.group(3) or ""), "keystone": None}
                 if bm.group(1) == "Shared":
                     br["shared"] = True
+            elif t.get("rings"):
+                br = {"name": plain(bm.group(2)), "theme": plain(bm.group(3) or ""), "keystone": None}
+                if bm.group(4):
+                    br["allKeys"] = True
             elif web:
                 br = {"name": plain(bm.group(1)), "theme": plain(bm.group(2) or ""), "keystone": None}
             else:
@@ -510,6 +523,11 @@ def parse_trees(docs, fname, kind):
                      "needs": _needs(needs), "text": plain(eff)}
                 if tc[4]:
                     n["tag"] = tc[4]
+                anyof = ANY_OF.match(plain(needs))
+                if anyof:  # so many nodes of one ring, whichever they are
+                    ring = next((i for i, b in enumerate(branches) if b["name"] == anyof.group(2)), None)
+                    _need(t.get("rings") and ring is not None, where, f"the ring that {n['name']} needs, further up")
+                    n["any"], n["needs"] = {"n": COUNTS[anyof.group(1)], "b": ring}, _needs("Form")
                 _need(n["type"] != "Upgrade" or n["upgrades"], where, f"the target of upgrade {n['name']}")
                 if n["type"] in ("Passive", "Interrupt", "Upgrade") and not side and own_form(head, t["form"]["name"], n):
                     n["own"] = True
@@ -535,7 +553,8 @@ def parse_trees(docs, fname, kind):
             box = weapon_box(n, nodes)
             if box:
                 n["weapon"] = box
-        _need(t["capstone"]["keys"] <= len(branches), where, "no more capstone keystones than branches")
+        _need(t["capstone"]["keys"] <= (sum(1 for n in nodes if branches[n["branch"]].get("allKeys")) if t.get("rings") else len(branches)), where,
+              "no more capstone keystones than the tree has")
         # A vow the style asks for, or a pool it keeps, with a bullet for each rule about it
         om = re.search(r"^\*\*(The oath: .+?|Miles and Lessons\.|Drift and weight\.|The curse\.|Vertigo\.|The mount\.|The five seals\.|The Quarry\.|Judgment and the held draw\.|The still centre\.|The true form\.|At your lowest\.|The furnace\.|The head that won't die\.|The eye that can't close\.|Pride\.|Many palms\.|Clans, tricks and obsession\.)\*\*\s*(.+)\n(?:\{.*\}\n)?\n((?:- .+\n)+)", body, flags=re.M)
         if om:
@@ -730,6 +749,14 @@ def link_trees(trees, fname_of, words=()):
             _need(all(not a["t"] and a["n"] in names for a in g), where, "the nodes the capstone needs")
         for bi, br in enumerate(t["branches"]):
             if t["kind"] == "companion" or t.get("clans"):
+                continue
+            if t.get("rings"):
+                for n in t["nodes"]:
+                    if n["branch"] == bi and br.get("allKeys"):
+                        _need(n["tier"] == 4, where, f"Tier IV for the keystone {n['name']}")
+                        n["keystone"] = True
+                    if n["branch"] == bi and n.get("any"):
+                        _need(sum(x["branch"] == n["any"]["b"] and x["tier"] <= n["tier"] for x in t["nodes"]) >= n["any"]["n"], where, f"enough nodes on the ring before {n['name']}")
                 continue
             k = next((x for x in t["nodes"] if x["name"] == br["keystone"]), None)
             _need(k and k["branch"] == bi and k["tier"] == 4, where, f"the keystone of branch {br['name']}")
@@ -963,7 +990,7 @@ def _compact_layout(L, shapes, name=""):
     }
     if L.get("shape"):  # a tree with a picture of its own
         out.update(shape=L["shape"], look=shapes.css_vars(L["look"]), disc=L["disc"], names=L["names"], min=L["min"],
-                   art=_art_link(L, name) if L["shape"] == "figure" else L["art"], over=L["over"], marks=[[k, r(x), r(y)] for k, x, y in L["marks"]])
+                   wedges=L.get("wedges"), art=_art_link(L, name) if L["shape"] == "figure" else L["art"], over=L["over"], marks=[[k, r(x), r(y)] for k, x, y in L["marks"]])
     return out
 
 

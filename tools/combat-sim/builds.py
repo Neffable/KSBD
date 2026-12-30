@@ -932,6 +932,10 @@ def turned(a, t, m, foes=()):
         still = getattr(t, 'moved_by', 0) != ROUND[0]
         t.Def += still - getattr(t, 'bare_now', True)
         t.bare_now = still
+    if c.get('meat'):
+        on = getattr(a, 'grip', None) is not t and any(getattr(e, 'grip', None) is t and e.alive() for e in foes)
+        t.Def += 3 * (on - getattr(t, 'meat_now', False))
+        t.meat_now = on
     if getattr(a, 'far', None) is None:
         a.far = random.random() < RANGED
     if a.far:
@@ -1679,6 +1683,21 @@ def leftover(a, m, allies, enemies, acts):
             return 0
     if m.get('circle_turn'):
         c = m['circle_turn']
+        if c.get('drag') and a.F >= 4:
+            e = next((e for e in enemies if e.alive() and e.mob is None and getattr(e, 'far', None)), None)
+            if e is not None:
+                a.F -= 2
+                if roll(a.T - e.T) >= e.Def:
+                    e.far = False
+                return acts - 1
+        if c.get('grab') and a.F >= c['grab'] and not any(e.alive() and getattr(e, 'grip', None) is a for e in enemies):
+            near = [e for e in enemies if e.alive() and e.mob is None and not getattr(e, 'far', None)]
+            if near:
+                e = max(near, key=lambda e: (e.turns, e.HP))
+                a.F -= 3
+                if roll(a.T - e.T) >= e.Def:
+                    e.st['Dazed'], e.grip = 2, a
+                return acts - 1
         if c.get('bait'):
             for e in sorted((e for e in enemies if e.alive() and e.mob is None and not getattr(e, 'far', None)), key=lambda e: -e.F):
                 f = e.F + 3  # about what it will have when it Strikes

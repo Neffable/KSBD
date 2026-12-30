@@ -127,6 +127,16 @@ def draw_shape(t, L):
     for _, x, y in L["marks"]:
         o.append(f'<circle cx="{x:.0f}" cy="{y:.0f}" r="{4.5 if small else 8}" fill="#2b2318" stroke="#0f1311" stroke-width="2"/>')
     o.append(L["over"])
+    for key, (d, fs, lines, fill) in (L.get("wedges") or {}).items():
+        b = L["boxes"][key]
+        o.append(f'<path d="{d}" fill="{fill}" stroke="{GOLD if b["label"] else C["pl"]}" stroke-width="{(1.2 if small else 2) * (1.4 if b["label"] else 1)}"/>')
+        for i, ln in enumerate(lines):
+            o.append(f'<text x="{b["x"] + b["w"] / 2:.1f}" y="{b["y"] + 1 + fs * (1.16 * i + .93):.1f}" text-anchor="middle" font-size="{fs}" font-weight="700" fill="{"#fff" if key == "cap" else C["ft"]}">{escape(ln)}</text>')
+    if L.get("wedges"):  # the Tiers and the labels go over the pieces
+        o.append(L["over"])
+        return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" '
+                f'font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" role="img">'
+                f'<title>{escape(t["name"])} tree</title>{"".join(o)}</svg>\n')
     size = float(C.get("fs", "10.4px")[:-2]) if small else 12
     for key, b in L["boxes"].items():
         big = key in ("root", "cap")

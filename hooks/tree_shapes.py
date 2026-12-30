@@ -16,6 +16,8 @@ tree_layout's (w, h, boxes, chips, edges; rows and heads are empty), and
              small to hold a name, and show their Tier instead
     "art":   SVG drawn under the lines, "over": SVG drawn over them
     "marks": [[node, x, y]], lights that are lit when the node is learned
+    "wedges": {node: [SVG path, size of its name, its lines, colour]} when the nodes are pieces of
+             the picture and not boxes; its boxes then only say where the words go
     "min":   the smallest scale at which the wide layout can still be read
 
 The sword, the rings, the road and the web have their places written out by hand here. A new
@@ -308,75 +310,86 @@ def _sword(t, tall, host):
 
 # ------------------------------------------------------------ Pankrash: rings around a still centre
 
-# The Tier's ring, and the angle on it (0 is right, 90 is down)
-RINGS = {
-    "Planted Feet": 165, "No Form at All": 214, "Round and Back": 68, "Come and Try": 112, "Pankration Hold": -34, "Drag Them In": 16,
-    "Lam Tavern Stance": 232, "Dedicated to Foolishness": 205, "Vagrant in a Barrel": 178, "Heavier Than It Looks": 151, "False Opening": 117,
-    "Into the Next One": 90, "Empty the Hand": 63, "Ringside Crowd": -7, "Bear Hug": -36, "Bigger They Are": -64,
-    "Holy Fool": 242, "Behind the Stone": 213.5, "Two Masters": 185.5, "Deep Well": 158, "Take Root": 130, "Borrowed Strength": 102.5,
-    "Meant for Them": 75, "Arrows Too": 47.5, "Over the Hip": 20, "Shield of Meat": -8, "Throw Out of the Ring": -35.5, "Grip and Point": -63,
-    "Caught Mid-Swing": -90.5, "The Unmoved": 165, "Everything Comes Round": 75, "Nothing Is Too Big": -45}
+# Every ring's nodes, clockwise from the angle its first one is centred on (0 is right, 90 is
+# down), and how each name is broken. There are no lines: any two nodes of a ring open the next.
+RINGS = [
+    (-90, {"Planted Feet": "Planted|Feet", "Round and Back": "Round|and Back", "Drag Them In": "Drag|Them In", "Pankration Hold": "Pankration|Hold",
+           "Come and Try": "Come|and Try", "No Form at All": "No Form|at All"}),
+    (-90, {"Dedicated to Foolishness": "Dedicated to|Foolishness", "Into the Next One": "Into the|Next One", "Empty the Hand": "Empty|the Hand",
+           "False Opening": "False|Opening", "Heavier Than It Looks": "Heavier|Than|It Looks"}),
+    (-45, {"Borrowed Strength": "Borrowed|Strength", "Caught Mid-Swing": "Caught|Mid-Swing", "Meant for Them": "Meant|for Them", "Take Root": "Take|Root"}),
+    (-90, {"The Unmoved": "The|Unmoved", "Everything Comes Round": "Everything|Comes|Round", "Nothing Is Too Big": "Nothing Is|Too Big"})]
+OUTSIDE = ("Lam Tavern Stance", "Arrows Too")
+RING_NODES = [k for _, ns in RINGS for k in ns] + list(OUTSIDE)
+
+
+def _roomiest(lines, size, r1, r0, m, step):
+    """The spot in a wedge (radius, angle), near its middle, where the name keeps furthest from the edges."""
+    best = None
+    for i in range(-12, 13):
+        for j in range(-4, 5):
+            a, r = m + step * i / 40, (r1 + r0) / 2 + (r1 - r0) * j / 24
+            x, y, room = r * math.cos(math.radians(a)), r * math.sin(math.radians(a)), 99
+            for k, ln in enumerate(lines):
+                half, mid = sum(_WIDTHS.get(c, .9) for c in ln) * size / 2, y + (k - (len(lines) - 1) / 2) * size * 1.16
+                for px in (x - half, x, x + half):
+                    for py in (mid - size * .4, mid + size * .4):
+                        d = math.hypot(px, py)
+                        side = abs((math.degrees(math.atan2(py, px)) - m + 180) % 360 - 180)
+                        room = min(room, r1 - d, d - r0, d * math.radians(step / 2 - side))
+            score = min(room, size * .45) - abs(i) * size * .004 - abs(j) * size * .004
+            if best is None or score > best[0]:
+                best = (score, r, a, room)
+    return best[1], best[2]
 
 
 def _rings(t, tall, host):
-    w, h, cx, cy = (366, 404, 183, 210) if tall else (1050, 1090, 525, 530)
-    r = (0, 150, 115, 78, 41, 0) if tall else (0, 442, 334, 221, 112, 0)
-    rim = r[1] + (26 if tall else 62)
-    nodes = _nodes(t)
-    angle = dict(RINGS, root=-90, cap=0)
-    ring = {k: r[1] if k == "root" else r[n["tier"]] for k, n in nodes.items()}
+    w, h, cx, cy = (366, 520, 183, 236) if tall else (860, 1016, 430, 480)
+    # each ring's outer and inner edge, the size of its names and its colour
+    bands = ([(178, 137, 9.6), (134.5, 97.5, 8.2), (95, 61.5, 8), (59, 26.5, 6.5)] if tall else
+             [(400, 305, 19.5), (299, 217, 16), (211, 138, 15), (132, 57, 12.2)])
+    fills, core, gap = ("#2f2419", "#3b2c1b", "#49361e", "#5d4420"), (24, 6) if tall else (52, 12.6), 1.2 if tall else 3
+    nodes, boxes, wedges, over = _nodes(t), {}, {}, ""
 
-    def polar(radius, a):
-        return cx + radius * math.cos(math.radians(a)), cy + radius * math.sin(math.radians(a))
+    def polar(r, a):
+        return cx + r * math.cos(math.radians(a)), cy + r * math.sin(math.radians(a))
 
-    boxes = {}
-    for k in angle:
-        n = nodes[k]
-        x, y = polar(ring[k], angle[k])
-        big = k in ("root", "cap") or n.get("keystone")
-        size = (40 if k == "cap" else 38 if big else 33) if tall else (108 if k == "cap" else 98 if big else 90)
-        cross = any(a["t"] for g in n["needs"] for a in g)
-        boxes[k] = {"name": n["name"], "label": {"root": "Form", "cap": "Capstone"}.get(k) or ("Keystone" if n.get("keystone") else ""),
-                    "lines": textwrap.wrap(n["name"] + ("\u00a0★" if cross else ""), 14), "tier": n["tier"], "need": " or ".join(n.get("weapon") or []),
-                    "x": x - size / 2, "y": y - size / 2, "w": size, "h": size, "chips": []}
+    def put(key, x, y, lines, size, d, fill, label=""):
+        n = nodes[key]
+        bw, bh = max(sum(_WIDTHS.get(c, .9) for c in ln) for ln in lines) * size + 4, size * 1.16 * len(lines) + 2
+        boxes[key] = {"name": n["name"], "label": label, "lines": lines, "tier": n["tier"], "need": "", "x": x - bw / 2, "y": y - bh / 2, "w": bw, "h": bh, "chips": []}
+        wedges[key] = [d, size, lines, fill]
 
-    u = "rgt" if tall else "rgw"
-    art = (f'<defs><radialGradient id="{u}a"><stop offset="0" stop-color="#4a3a22"/><stop offset=".55" stop-color="#33281a"/><stop offset="1" stop-color="#1a1410"/></radialGradient>'
-           f'<radialGradient id="{u}b" cx=".38" cy=".3"><stop offset="0" stop-color="#8d8a82"/><stop offset="1" stop-color="#2c2a28"/></radialGradient></defs>')
-    art += _rect(0, 0, w, h, "#120e0c") + _circle(cx, cy, rim, f"url(#{u}a)", f' stroke="#8a6a38" stroke-width="{2 if tall else 4}"')
-    grooves = "".join(_circle(cx, cy, i) for i in range(22 if tall else 62, rim - 4, 4 if tall else 7))  # raked sand
-    art += f'<g stroke="#d9b676" opacity="{.1 if tall else .13}">{grooves}</g>'
-    art += f'<g stroke="#e2bd79" stroke-width="{1.4 if tall else 2.5}" opacity=".42">' + "".join(_circle(cx, cy, q) for q in r[1:5]) + "</g>"
-    for a in (141, 33, -104):  # where one branch ends and the next begins
-        art += _path(f"M{_d(*polar(r[4] + (16 if tall else 44), a))} L{_d(*polar(rim - 2, a))}", "#0d0906", 2 if tall else 5, more=' opacity=".55"')
-    art += _circle(cx, cy, 22 if tall else 62, f"url(#{u}b)")
-    if tall:
-        art += _text(4, 16, "The Axis", 11, anchor="start") + _text(362, 16, "The Hold", 11, anchor="end") + _text(362, 396, "The Orbit", 11, anchor="end")
-    else:
-        for i, (name, a0, a1, out) in enumerate((("The Axis", 150, 250, 70), ("The Orbit", 132, 42, 82), ("The Hold", -80, 20, 70))):
-            q = r[1] + out
-            art += _path(f"M{_d(*polar(q, a0))} A{_d(q, q)} 0 0 {int(a1 > a0)} {_d(*polar(q, a1))}", more=f' id="{u}p{i}"')
-            art += (f'<text fill="#f4e4c0" style="font:700 20px Cinzel, Georgia, serif"><textPath href="#{u}p{i}" startOffset="50%" '
-                    f'text-anchor="middle">{name}</textPath></text>')
-    over = ""
-    if not tall:
-        for q, a, roman in ((r[1], -104, "I"), (r[2], -104, "II"), (180, -106, "III"), (r[4], -104, "IV")):
-            x, y = polar(q, a)
-            over += _circle(x, y, 15, "#1a1410", ' stroke="#e2bd79" stroke-width="1.5"') + _text(x, y + 6, roman, 16, "#f0d9a8", halo="")
+    def pill(x, y, pw, ph):
+        r = ph / 2
+        return (f"M{x - pw / 2 + r:.1f} {y - r:.1f}H{x + pw / 2 - r:.1f}A{r:.1f} {r:.1f} 0 0 1 {x + pw / 2 - r:.1f} {y + r:.1f}H{x - pw / 2 + r:.1f}"
+                f"A{r:.1f} {r:.1f} 0 0 1 {x - pw / 2 + r:.1f} {y - r:.1f}Z")
 
-    def line(a, b):
-        ln = _Line(*polar(ring[a], angle[a]))
-        if b == "cap":
-            return ln.to(cx, cy)
-        turn = (angle[b] - angle[a] + 540) % 360 - 180  # the short way round
-        for i in range(1, 25):
-            f = i / 24
-            # the Form is the outer ring itself; every other line spirals inward
-            q = ring[a] if a == "root" else ring[a] + (ring[b] - ring[a]) * f * f * (3 - 2 * f)
-            ln.to(*polar(q, angle[a] + turn * f))
-        return ln
+    big, small = (12, 8.5) if tall else (19, 13)
+    fy = 24 if tall else 36
+    put("root", cx, fy, [nodes["root"]["name"]], big, pill(cx, fy, 118 if tall else 210, 26 if tall else 42), "#2f2419", "Form")
+    for (first, names), (r1, r0, size), fill, roman in zip(RINGS, bands, fills, ROMAN[1:]):
+        step = 360 / len(names)
+        for i, (key, broken) in enumerate(names.items()):
+            m = first + i * step
+            g1, g0 = math.degrees(gap / r1), math.degrees(gap / r0)
+            pts = [polar(r1, m - step / 2 + g1), polar(r1, m + step / 2 - g1), polar(r0, m + step / 2 - g0), polar(r0, m - step / 2 + g0)]
+            d = "M%.1f %.1fA%g %g 0 0 1 %.1f %.1fL%.1f %.1fA%g %g 0 0 0 %.1f %.1fZ" % (*pts[0], r1, r1, *pts[1], *pts[2], r0, r0, *pts[3])
+            put(key, *polar(*_roomiest(broken.split("|"), size, r1, r0, m, step)), broken.split("|"), size, d, fill, "Keystone" if nodes[key].get("keystone") else "")
+        x, y = polar((r1 + r0) / 2, 180 if len(names) == 4 else first - step / 2)  # the Tier, on a seam up on the left
+        over += _circle(x, y, 7.5 if tall else 14, "#0f0b08", f' stroke="#e9bd5c" stroke-width="{1 if tall else 1.8}"') + _text(x, y + (2.8 if tall else 5), roman, 7.5 if tall else 14, "#f0d9a8", halo="")
+    q = core[0]
+    put("cap", cx, cy, ["The Beetle", "and the", "Lion"] if tall else ["The Beetle", "and the Lion"], core[1],
+        f"M{cx - q} {cy}A{q} {q} 0 1 1 {cx + q} {cy}A{q} {q} 0 1 1 {cx - q} {cy}Z", "#6d675c", "Capstone")
+    oy, ox, pw, ph = (482, 91, 158, 34) if tall else (960, 215, 290, 58)
+    for key, x in zip(OUTSIDE, (ox, w - ox)):
+        put(key, x, oy + (5 if tall else 8), [key], 11 if tall else 17, pill(x, oy, pw, ph), "#14262d")
+        over += _text(x, oy - (5 if tall else 9), "SECOND FORM · TIER II" if key == OUTSIDE[0] else "ONCE A FIGHT · TIER III", 7 if tall else 10.5, "#7fc4dd", halo="")
+    over += _text(cx, oy - ph / 2 - (8 if tall else 14), "Outside the ring", 11.5 if tall else 17, "#7fc4dd", halo="")
 
-    return _result("rings", w, h, boxes, {}, _edges(_links(t, {}), line), art, over, disc=True, names=not tall)
+    art = _rect(0, 0, w, h, "#120e0c") + _circle(cx, cy, bands[0][0] + (3 if tall else 7), "#0c0907", f' stroke="#8a6a38" stroke-width="{1.5 if tall else 3}"')
+    art += _path(f"M{ox + pw / 2} {oy}H{w - ox - pw / 2}", "#7fb4c9", 2 if tall else 3.5)
+    return _result("rings", w, h, boxes, {}, [], art, over, wedges=wedges, min=0.62)
 
 
 # ------------------------------------------------------------ Pilgrim Fist: many roads, one destination
@@ -658,7 +671,7 @@ def _figure(t, tall, plain):
 
 SHAPES = {
     "The Art of Cutting": (_sword, (SWORD_WIDE, SWORD_TALL), True),
-    "Pankrash Circle Fighting": (_rings, (RINGS,), False),  # its upgrades have places of their own on the rings
+    "Pankrash Circle Fighting": (_rings, (RING_NODES,), False),  # its upgrades have places of their own on the rings
     "Pilgrim Fist": (_road, (ROAD_WIDE, ROAD_TALL), False),  # each stop has a place of its own
     "The Shadow Arts": (_web, (WEB_WIDE, WEB_TALL), True),
 }
