@@ -15283,7 +15283,7 @@
     Dazed: "Only one action on its turn", Exposed: "The next Strike against it needs no Guard and ignores Scale", Overextended: "Charged in with a Rush: −2 Defense until its next turn", Guarded: "Guard Up: +2 Defense until its next turn", Ready: "Readied a Press: fires when its target comes within reach or attacks it",
     Hatred: "A curse on attacks that don't target the one it hates", Immobile: "Can't change band", Pacified: "A curse on Strikes and gambits",
     Poisoned: "1 damage at the start of each turn until it spends an action", Prone: "Attacks from Close get +1 boon; standing up uses the free move",
-    Sealed: "No interrupts and no Art", Stunned: "No actions next turn; attacks against it get +1 boon", Vulnerable: "Takes +2 damage from every hit",
+    Sealed: "Can't use interrupts, the Art or spells", Stunned: "No actions next turn; attacks against it get +1 boon", Vulnerable: "Takes +2 damage from every hit",
     Disarmed: "No weapon until it spends an action to get it back: −2 damage, it only reaches Close, and it can't use attacks that need the weapon",
     Weakened: "Its Strikes deal half damage", Quarry: "Someone's marked prey. They chase it down and store breath for it (Fierce Horse Soul)",
     Challenged: "A Duellist has Challenged it: they get +1 Defense and +1 damage against it, and from Halo 3 they Riposte once a round when it Strikes them",
@@ -15895,9 +15895,15 @@
     if (a.id !== "Signature") return TEXT[a.textId || a.id] ? "<p>" + esc(TEXT[a.textId || a.id]) + "</p>" : "";
     return (SIGTEXT[u.sig] ? "<p>" + esc(SIGTEXT[u.sig]) + "</p>" : "") + "<p>Needs Halo 6. Using it drops Halo to " + (u.halo >= 10 ? 5 : 0) + ".</p>";
   }
+  // the statuses an ability's words name, and what each does
+  function wordsHtml(a, u) {
+    var said = a.id === "Signature" ? SIGTEXT[u.sig] || "" : TEXT[a.textId || a.id] || "";
+    return Object.keys(STATUS).filter(function (s) { return bad(s) || s === "Concealed" || s === "Overextended"; }).filter(function (s) { return new RegExp("\\b" + s + "\\b").test(said); })
+      .map(function (s) { return '<p class="kp-word"><b>' + s + "</b>: " + esc(STATUS[s].charAt(0).toLowerCase() + STATUS[s].slice(1)) + ".</p>"; }).join("");
+  }
   function readCard(id, u) {
     var a = actionById(id), k = kindOf(a), sig = id === "Signature";
-    return '<div class="kp-pending kp-pk-' + k + '"><h4><span class="kp-lg kp-k-' + k + '">' + KINDS[k].label + "</span> " + esc(sig ? u.sig : a.label || id) + needBox(id) + '</h4><p class="kp-cost">' + esc(costText(a, u)) + "</p>" + aboutHtml(a, u) +
+    return '<div class="kp-pending kp-pk-' + k + '"><h4><span class="kp-lg kp-k-' + k + '">' + KINDS[k].label + "</span> " + esc(sig ? u.sig : a.label || id) + needBox(id) + '</h4><p class="kp-cost">' + esc(costText(a, u)) + "</p>" + aboutHtml(a, u) + wordsHtml(a, u) +
       '<div class="kp-row"><button type="button" class="kp-btn" data-read="">Back</button></div></div>';
   }
   function readNow(u) { return UI.read && UI.read.u === u.id && actionById(UI.read.id) ? UI.read.id : null; }
@@ -15912,7 +15918,7 @@
     try { why = a.avail(u, t); } catch (e) { why = "pick a foe"; }
     if (READ) { why = READ.live ? "" : lasting(why); t = null; }
     var out = '<div class="kp-tiph kp-k-' + k + '"><span class="kp-ti">' + iconOf(a) + '</span><b>' + esc(a.id === "Signature" ? u.sig : a.label || a.id) + '</b><span class="kp-lg kp-k-' + k + '">' + KINDS[k].label + "</span>" + needBox(id) + "</div>" +
-      '<p class="kp-cost">' + esc(costText(a, u)) + "</p>" + aboutHtml(a, u);
+      '<p class="kp-cost">' + esc(costText(a, u)) + "</p>" + aboutHtml(a, u) + wordsHtml(a, u);
     if (!why && t && t.side === "foe" && (k === "attack" || k === "gambit") && a.id !== "Make an Example") {
       var pr = isPressTile(a.id), pc = pr ? "" : oddsSeen(hid(t), u, t, k === "gambit" ? "gambit" : "strike", a.id === "Killing blow" || a.id === "The Head Leaves the Body" ? { hands: true } : null);
       if (pr || pc) out += '<p class="kp-odds">vs ' + esc(t.name) + ": <b>" + (pr ? pressSays(u, t, a.id === "Rush" ? { plus: 1 } : null) + "</b>" : pc + "</b> to hit") + "</p>";

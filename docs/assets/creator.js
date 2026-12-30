@@ -1743,7 +1743,7 @@
     var mine = S.abilities[a.name], h = "";
     a.talents.forEach(function (t, i) {
       var on = mine && mine.talents.indexOf(i) >= 0, tw = mine ? talentWhy(a.name, i) : "", free = mine && mine.gift && !mine.talents.length;
-      h += '<button type="button" class="kc-talent' + (on ? " on" : "") + dim(tw, on) + '"' + attrs("talent", i, ' data-a="' + esc(a.name) + '"') + (mine ? ' aria-pressed="' + on + '"' + blocked(tw) : " disabled") + '><span class="kc-tl">' + (i ? "B" : "A") + "</span><span>" + (on ? lockMark(tw) : "") + esc(t) + "</span>" +
+      h += '<button type="button" class="kc-talent' + (on ? " on" : "") + dim(tw, on) + '"' + attrs("talent", i, ' data-a="' + esc(a.name) + '"') + (mine ? ' aria-pressed="' + on + '"' + blocked(tw) : blocked("Learn " + a.name + " first.")) + '><span class="kc-tl">' + (i ? "B" : "A") + "</span><span>" + (on ? lockMark(tw) : "") + esc(t) + "</span>" +
         (on ? "" : '<span class="kc-cost">' + (free ? "free" : TALENT_COST + " XP") + "</span>") + "</button>";
     });
     if (mine && S.tier >= 4) {

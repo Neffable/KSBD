@@ -664,6 +664,7 @@
 .kp-tip .kp-tiph b { flex: 1; font-size: 0.85rem; }
 .kp-tip .kp-lg { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.05em; padding: 0.05rem 0.4rem; border-radius: 1em; border: 1px solid var(--kp-kc); color: var(--kp-kc); }
 .kp-tip .kp-cost { color: #ffb347; font-size: 0.7rem; }
+.kp-tip .kp-word, #ksbd-play .kp-pending .kp-word { padding-left: 0.5rem; border-left: 2px solid #6a5a3c; color: #b9ae9c; font-size: 0.68rem; } .kp-word b { color: #f0cf7a; }
 .kp-tip .kp-odds b { color: #8fe0b0; }
 .kp-tip .kp-bad { color: #f08a72; }
 

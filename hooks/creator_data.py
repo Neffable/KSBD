@@ -985,6 +985,8 @@ _blocks_blob = ""
 _items_blob = ""
 _clans_blob = ""
 _notes_blob = ""
+_words_blob = "[]"
+_word_pages_skipped = set()
 
 
 def _fx_script():
@@ -996,7 +998,7 @@ def _fx_script():
 
 
 def on_config(config, **kwargs):
-    global _data, _fx_blob, _foes_blob, _blocks_blob, _items_blob, _clans_blob, _notes_blob
+    global _data, _fx_blob, _foes_blob, _blocks_blob, _items_blob, _clans_blob, _notes_blob, _words_blob, _word_pages_skipped
     _data = build(config["docs_dir"])
     # the drawn icon of each Discipline ability, for the app's builder (creator-look.js)
     with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ability_icons.json"), encoding="utf-8") as fh:
@@ -1018,9 +1020,13 @@ def on_config(config, **kwargs):
     # the app's patch notes, from patch-notes/ beside docs/
     notes = _sibling("patch_notes").load(os.path.join(os.path.dirname(config["config_file_path"]), "patch-notes"))
     _notes_blob = json.dumps(notes, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    # what Sealed, Burst and the like mean, for the notes over them
+    words = _sibling("keywords")
+    _words_blob = json.dumps(words.load(config["docs_dir"]), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    _word_pages_skipped = words.SKIP_PAGES
     # the one-use items, weapons and relics a game master can hand out
     _items_blob = json.dumps(_sibling("play_items").build(_data), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    for rel in ("assets/extra.css", "assets/look.css", "assets/site-nav.js", "assets/creator.css", "assets/creator.js", "assets/creator-look.css", "assets/creator-look.js", "assets/creator-tutorial.css", "assets/creator-tutorial.js", "assets/play.css", "assets/play-maps.js", "assets/play-moves.js", "assets/play-monsters.js", "assets/play-fights.js", "assets/play-items.js", "assets/play-arena.js", "assets/play-campaign.js", "assets/play-together.js", "assets/play.js", "assets/play-app.css",
+    for rel in ("assets/extra.css", "assets/look.css", "assets/site-nav.js", "assets/keywords.js", "assets/creator.css", "assets/creator.js", "assets/creator-look.css", "assets/creator-look.js", "assets/creator-tutorial.css", "assets/creator-tutorial.js", "assets/play.css", "assets/play-maps.js", "assets/play-moves.js", "assets/play-monsters.js", "assets/play-fights.js", "assets/play-items.js", "assets/play-arena.js", "assets/play-campaign.js", "assets/play-together.js", "assets/play.js", "assets/play-app.css",
                 "assets/play-tutorial.css", "assets/play-tutorial.js", "assets/play-scene.css", "assets/play-scene.js", "assets/play-sound.js", "assets/play-music.js", "assets/play-game.css", "assets/play-speech.css", "assets/play-speech.js", "assets/play-intro.css", "assets/play-intro.js", "assets/play-notes.css", "assets/play-notes.js", "assets/play-feedback.css", "assets/play-feedback.js", "assets/play-icons.js", "assets/play-wheel-fire.js", "assets/play-wheel.js", "assets/play-title.js", "assets/play-game.js", "assets/play-dice.js", "assets/play-map3d.js"):
         _versions[rel] = _hash(config["docs_dir"], rel)
     _check_diagrams(config)
@@ -1062,6 +1068,10 @@ def on_post_page(output, page, config, **kwargs):
     an older copy (GitHub Pages sends max-age=600) fetch the new one."""
     for rel in ("assets/extra.css", "assets/look.css", "assets/site-nav.js"):
         output = output.replace(rel + '"', rel + "?v=" + _versions[rel] + '"')
+    src = page.file.src_uri
+    if src == CREATOR_APP_PAGE or src.startswith("rules/") and src not in _word_pages_skipped:
+        rel = "assets/keywords.js"
+        output = output.replace("</body>", f'<script type="application/json" id="ksbd-keywords">{_words_blob}</script><script src="{"../" * page.url.count("/")}{rel}?v={_versions[rel]}"></script></body>', 1)
     if page.file.src_uri in CREATOR_PAGES:
         sheets = ("assets/creator.css", "assets/creator-look.css", "assets/creator-tutorial.css") if page.file.src_uri == CREATOR_APP_PAGE else ("assets/creator.css",)
         link = "".join(f'<link rel="stylesheet" href="../../{rel}?v={_versions[rel]}">' for rel in sheets)

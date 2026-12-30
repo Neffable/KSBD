@@ -199,7 +199,7 @@ One list of conditions serves every gambit, technique and tree node. A status la
 | **Pacified** | A curse on Strikes and gambits, and your Strikes can't be Declared |
 | **Poisoned** | Take 1 damage at the start of each of your turns until you spend an action to purge it |
 | **Prone** | Attacks against you from Close get +1 boon; standing up takes your free move (a *Move*) |
-| **Sealed** | No interrupts and no Art (spells need a voice) |
+| **Sealed** | Can't use interrupts, and can't use the Art or cast spells (they need a voice) |
 | **Stunned** | No actions on your next turn, only the free move; attacks against you get +1 boon |
 | **Vulnerable** | Take +2 damage from every hit |
 | **Weakened** | Your Strikes deal half damage |
