@@ -35,6 +35,12 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
         document.querySelectorAll('#ksbd-creator .kw').forEach(e => { n++; if (e.closest('b, h3, h4, .kc-sheet') || e.querySelector('.kw')) out.push(s + ': ' + e.parentElement.textContent); });
         document.querySelectorAll('#ksbd-creator p').forEach(q => { const l = [...q.querySelectorAll('.kw')].map(e => e.dataset.kw); if (new Set(l).size !== l.length) out.push(s + ' twice: ' + q.textContent); }); }
         return { out, n }; })(); });
+    // a marked word looks like the sentence it's in, in every tree's boxes too
+    const odd = await p.evaluate(() => { const K = KSBDCreator, out = new Set(), look = () => document.querySelectorAll('#ksbd-creator .kw').forEach(e => { const a = getComputedStyle(e), q = e.parentElement, b = getComputedStyle(q);
+      if (a.display !== 'inline' || a.opacity !== '1' || ['fontSize', 'fontWeight', 'textTransform', 'letterSpacing', 'color'].some(k => a[k] !== b[k]) || /flex|grid/.test(b.display) && q.childNodes.length > 1) out.add(q.className + ': ' + q.textContent); });
+      return (async () => { for (const s of [...document.querySelectorAll('.kc-step')].map(x => x.dataset.v)) { K.S.tab = s; K.render(); await 0; look(); }
+        K.S.tab = 'trees'; K.render(); for (let i = 0, n = document.querySelectorAll('.kc-titem').length; i < n; i++) { document.querySelectorAll('.kc-titem')[i].click(); await 0; look(); } return [...out]; })(); });
+    A.deepEqual(odd, [], 'a word is styled apart from its sentence');
     A.deepEqual(bad.out, []); A.ok(bad.n > 20, 'only ' + bad.n + ' words');
     console.log('ok: ' + url + ' says what Sealed does, by mouse and by keyboard');
   }
