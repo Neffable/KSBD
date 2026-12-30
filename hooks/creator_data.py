@@ -1086,8 +1086,10 @@ _words_blob = "[]"
 _word_pages_skipped = set()
 
 
-def _fx_script():
-    return (f'<script type="application/json" id="ksbd-play-fx">{_fx_blob}</script>'
+def _fx_script(up):
+    rel = "assets/keywords.js"  # the notes over the tutorials' rules words
+    return (f'<script type="application/json" id="ksbd-keywords">{_words_blob}</script><script src="{up}{rel}?v={_versions[rel]}"></script>'
+            f'<script type="application/json" id="ksbd-play-fx">{_fx_blob}</script>'
             f'<script type="application/json" id="ksbd-play-foes">{_foes_blob}</script>'
             f'<script type="application/json" id="ksbd-play-blocks">{_blocks_blob}</script>'
             f'<script type="application/json" id="ksbd-play-items">{_items_blob}</script>'
@@ -1180,7 +1182,7 @@ def on_post_page(output, page, config, **kwargs):
         j = output.rfind("<script", 0, i)
         if i < 0 or j < 0:
             raise RulesFormatError(f"creator_data: {APP_PAGE} lost its play.js script tag")
-        output = output[:j] + _fx_script() + output[j:]
+        output = output[:j] + _fx_script("../") + output[j:]
         output = output.replace('<div id="ksbd-play" ', f'<div id="ksbd-play" data-version="{_build_version(config)}" ', 1)
         # before the scripts: play-notes.js reads it as the app starts
         output = output.replace("<noscript>", f'<script type="application/json" id="ksbd-play-notes">{_notes_blob}</script><noscript>', 1)
@@ -1203,7 +1205,7 @@ def on_page_content(html, page, **kwargs):
     if page.file.src_uri == PLAY_PAGE:
         if PLAY_PLACEHOLDER not in html:
             raise RulesFormatError(f"creator_data: {PLAY_PAGE} lost its script placeholder")
-        return html.replace(PLAY_PLACEHOLDER, _fx_script() + "".join(
+        return html.replace(PLAY_PLACEHOLDER, _fx_script("../../") + "".join(
             f'<script src="../../{rel}?v={_versions[rel]}"></script>' for rel in ("assets/play-scene.js", "assets/play-sound.js", "assets/play-music.js", "assets/play-maps.js", "assets/play-moves.js", "assets/play-monsters.js", "assets/play-fights.js", "assets/play-items.js", "assets/play-arena.js", "assets/play-campaign.js", "assets/play-together.js", "assets/play.js", "assets/play-tutorial.js")))
     if page.file.src_uri not in CREATOR_PAGES:
         return html

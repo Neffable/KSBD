@@ -14898,7 +14898,7 @@
     if (sham && G.turn.acts > 1) { G.turn.acts--; G.wards = G.wards.filter(function (w) { return w !== sham; }); log("foe", nm(f) + " spends an action seeing through " + esc(sham.name) + "."); }
     await pause(turnGap(f));
     toSee = false;
-    if (TUT.on) await TUT.beat();
+    if (TUT.on) await TUT.beat(true);
     var only = null;
     var grip = f.heldBy && byId(f.heldBy); // Nothing Is Too Big: it can only attack whoever holds it
     if (grip && alive(grip) && grip.has && grip.has["Nothing Is Too Big"]) only = grip;
