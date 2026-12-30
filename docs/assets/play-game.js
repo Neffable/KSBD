@@ -134,6 +134,7 @@ window.KSBDGame = (function () {
       '<p class="kg-credit">Kill Six Billion Demons is by Abbadon. Icons: game-icons.net (Lorc, Delapouite and others), CC BY 3.0. Music: \'Sanctuary\', \'Juggernaut\', \'Goliath\' and \'Beyond These Walls\' by Scott Buckley, released under CC BY 4.0, www.scottbuckley.com.au (cut to loop).</p></div>') + (S.gate ? '<button type="button" class="kg-begin" data-game="begin" aria-label="Open the menu"></button>' : "") + "</div>";
     if (window.KSBDWheel) KSBDWheel.start(root.querySelector(".kg-wheel"), { view: "face", side: S.gate, tipped: S.tipped, still: A.reducedMotion() || document.documentElement.classList.contains("kp-plain") });
     embers(root.querySelector(".kg-embers"));
+    if (lesson) INTRO.words();
   }
   // sparks rising behind the menu, for as long as its canvas is on the page
   function embers(cv) {

@@ -117,7 +117,7 @@ window.KSBDSpeech = (function () {
     "Jagganoth": ["All things *end.* I am how.", "*More!*"],
     "Gog-Agog": ["It's your *pal!*", "Ooh! Got any more like *that?*"],
     "Thorn Knight captain": ["Lay down your arms. I'll wait.", "So be it."],
-    "Guild bravo": ["You picked the wrong *street.*", "Lucky shot!"]
+    "Guild thug": ["You picked the wrong *street.*", "Lucky shot!"]
   };
   function taunt(name, n) { var t = TAUNTS.hasOwnProperty(name) && TAUNTS[name]; return t ? t[n] : ""; }
   // the lettering is small: have it here before the first bubble needs it
