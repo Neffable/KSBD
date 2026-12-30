@@ -2040,7 +2040,16 @@ What the parts are worth in a party without trees, tried one at a time against t
 | In a party | 82.5% | 82.1% | 82.3% | 81.3% | 81.6% |
 | Alone | 84.0% | 81.4% | 82.8% | 83.0% | 83.6% |
 
-Nothing was added to make up for it. If the Duellist needs it back alone, +2 damage from *Challenge* in place of +1 gives 82.8% in a party and 83.3% alone. `TUNE=riposte=always` goes back.
+`TUNE=riposte=always` goes back.
+
+**Challenge gives +2 damage** (31 December 2026), up from +1, to make up for it. The same test again:
+
+| | Duellist before | Duellist now | Cutter | The Hunter | Shadeside Knife |
+| --- | --- | --- | --- | --- | --- |
+| In a party | 82.1% | 82.9% | 82.6% | 81.4% | 81.8% |
+| Alone | 81.4% | 83.3% | 82.8% | 83.0% | 83.6% |
+
+`TUNE=challenge_dmg=1` goes back.
 
 ### A Juggernaut that holds up alone
 
