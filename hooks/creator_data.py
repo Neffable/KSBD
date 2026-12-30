@@ -103,7 +103,7 @@ OWN_WORDS = {
     "Twenty Five Purities Path": r"\bClarity\b|\bthe eye\b|\bclear moment\b|\bStill Water\b",
 }
 # ...and these, which name such a thing but do something without it too
-OWN_NOT = {"Kettle Body", "Fold the Wind", "Fingertip Push", "Nowhere to Hide"}
+OWN_NOT = {"Kettle Body", "Fold the Wind", "Fingertip Push", "Nowhere to Hide", "Spin Step", "Past Your Ear", "Will in the Bullet"}
 
 
 def own_form(tree, form, node):

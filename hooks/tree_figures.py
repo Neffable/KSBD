@@ -686,60 +686,6 @@ def murderous_blade(tall, H):
     return G
 
 
-# ------------------------------------------------------------ Vertigo Bullet: one bullet, round and round
-
-def vertigo_bullet(tall, H):
-    k = "vbt" if tall else "vbw"
-    names = [["The Gun Is", "a Fist"], ["Which Way", "Is Up"], ["A Bullet", "with a Will"]]
-    if tall:
-        G = _columns(H, names, across=lambda y: 4 * sin(y / 45))
-        w, h = S, G["h"]
-        c = (w / 2, h * .5)
-        line = _wave(lambda t: (w / 2 + w * .47 * sin(t * 2 * pi * 5.5), 40 + (h - 80) * t), 0, 1, 220)
-        wide = 15
-    else:
-        c = (570, 540)
-        w, h = W, 1080
-
-        def arm(b):  # each branch is one shot, turning as it leaves the gun
-            return lambda t: [c[0] + (150 + 372 * t) * cos(math.radians(-168 + 120 * b + 212 * t)), c[1] + (104 + 356 * t) * sin(math.radians(-168 + 120 * b + 212 * t))]
-        z, lines = {}, []
-        for b in range(3):
-            fine = _wave(arm(b), 0, 1, 400)
-            lines.append(fine[::4])
-            run = [0]
-            for p, q in zip(fine, fine[1:]):  # evenly along the line: boxes need more room side by side
-                run.append(run[-1] + abs(q[0] - p[0]) * .5 + abs(q[1] - p[1]))
-            spot = lambda f: fine[min(range(401), key=lambda i: abs(run[i] - f * run[-1]))]
-            n, i = sum(len(H.get((b, T), [])) for T in range(1, 5)), 0
-            for T in range(1, 5):
-                m = len(H.get((b, T), []))
-                if m:
-                    z[b, T] = [spot((i + j + .3) / (n - .4)) for j in range(m)]
-                    i += m
-        G = _wide(h, list(c), [170, 86], z, "p", center=list(c))
-        G["labels"] = [[1030, 950, names[0], 0], [140, 900, names[1], 1], [900, 84, names[2], 2]]
-        line, wide = None, 40
-    art = gradient(k + "A", [(0, "#8a3a7c"), (1, "#1b0a19")], True) + rect(0, 0, w, h, f"url(#{k}A)")
-    for i in range(18):  # the room spins
-        a = i * pi / 9
-        q = max(w, h)
-        art += path(f"M{d(*c)} Q{d(c[0] + q * .5 * cos(a + .1), c[1] + q * .5 * sin(a + .1), c[0] + q * cos(a + .7), c[1] + q * sin(a + .7))} L{d(c[0] + q * cos(a + .87), c[1] + q * sin(a + .87))} Q{d(c[0] + q * .5 * cos(a + .27), c[1] + q * .5 * sin(a + .27), *c)} Z", fill="#c65fb0", more=' opacity=".16"')
-    ends = ' stroke-linecap="round" stroke-linejoin="round"'
-    for L in [line] if tall else lines:
-        art += polygon(L, INK, wide, more=ends, close=False) + polygon(L, "#f3c04a", wide * .72, more=ends, close=False) + polygon(L, "#fff3c4", wide * .16, more=ends, close=False)
-    if not tall:
-        for L in lines:
-            (x, y), (u, v) = L[-3], L[-1]
-            art += moved(path("M-26 -24 H14 Q44 -20 54 0 Q44 20 14 24 H-26 Z", INK, 4, "#fff0c0") + path("M-12 -24 V24", INK, 3), u, v, math.degrees(math.atan2(v - y, u - x)))
-        gun = path("M-20 -34 H188 V34 H92 L82 58 H40 L30 34 L2 130 H-62 L-34 30 Z", INK, 5, "#4b4350") + rect(60, -46, 128, 14, "#2c2631") + path("M40 40 Q62 64 84 40", INK, 5) + rect(168, -26, 24, 52, "#8a8292", f' stroke="{INK}" stroke-width="4"')
-        art += moved(gun, 494, 530, -10, 1.05)
-    else:
-        art += "".join(moved(path("M-14 -5 H4 Q14 -5 18 0 Q14 5 4 5 H-14 Z", INK, 1.5, "#f0d488"), x, y, t, 1.3) for x, y, t in ((26, h * .2, 90), (340, h * .43, 90), (26, h * .66, 90), (340, h * .86, 90)))
-    G["art"] = art
-    return G
-
-
 # ------------------------------------------------------------ Rider of the Endless Path: a horseshoe, ridden from heel to heel
 
 def rider(tall, H):
@@ -840,7 +786,6 @@ FIGURES = {
     "Medicine Palm": (medicine_palm, look("#ff6b7a", "#7a1a2a", "#0d1f20", "#6fa59c", "#e2f7ee")),
     "Diamond Soul": (diamond_soul, look("#ffffff", "#2f6fb0", "#0c1828", "#7ba6cf", "#0a1a30", halo="#dff1ff")),
     "Murderous Blade": (murderous_blade, look("#ff4a3a", "#7d100c", "#170b0a", "#94544c", "#f5c3b9")),
-    "Vertigo Bullet": (vertigo_bullet, look("#ffd04a", "#7c2a6c", "#1d0c1b", "#a5668f", "#ffd9f4")),
     "Rider of the Endless Path": (rider, look("#ff9d5c", "#4c469a", "#12112a", "#8582b8", "#f0ecff")),
     "Fierce Horse Soul": (fierce_horse, look("#ffd77a", "#2c6a4c", "#0d1c15", "#7fae95", "#e4f7ec")),
 }
