@@ -26,11 +26,11 @@ window.KSBDIntro = function (H) {
     { name: "Slip over the wall", by: "Sneak and Grace", dice: 3, ic: "cloak-dagger",
       out: ["You drop down on the far side. Nobody turns a head.", "You're over, but your bag is still on the wrong side.", "A tile slides, and every lantern swings your way."] },
     { name: "Push the gate open", by: "Force and Might", dice: 5, ic: "mailed-fist",
-      out: ["The bar snaps and the gate swings wide.", "The gate opens. The whole street heard it.", "The gate holds. The guard draws her sword."] }
+      out: ["The bar snaps and the gate swings wide.", "The gate opens. The whole street heard it.", "The gate holds. The gatekeeper draws her sword."] }
   ];
   var PATHS = [["Iron", "#91c8f8", "shield", "Stands in front and takes the hits."], ["Edge", "#f0447c", "crescent-blade", "Kills quickly, and is hard to hit."],
     ["Breath", "#b4e46a", "lotus-flower", "Recovers, endures and outlasts."], ["Art", "#ad86fa", "third-eye", "Bends the world with sorcery."]];
-  // you and the guard before the Press, after it, and after the Strike (Combat: a Press gives 2 Flame and takes 1 Guard)
+  // you and the gatekeeper before the Press, after it, and after the Strike (Combat: a Press gives 2 Flame and takes 1 Guard)
   var FLAME = [1, 3, 0], GUARD = [3, 2, 3];
 
   function row(ic, name, note, cls) { return icon(ic) + "<span><b>" + name + "</b><small>" + note + "</small></span>" + (cls || ""); }
@@ -51,7 +51,7 @@ window.KSBDIntro = function (H) {
     },
     function () {
       return "<h1>You say what you do</h1><p>One player is the <b>game master</b>, who describes the world and plays everyone in it. The rest play one hero each. Most of the game is talk, like this:</p>" +
-        '<p>A guard bars the gate you need to get through.</p>' + (window.KSBDSpeech ? window.KSBDSpeech.line('The guard: "Gate\'s shut. Come back when it\'s *somebody else\'s* shift."') : "") + '<p><b>What do you do?</b></p><div class="ki-list">' + WAYS.map(function (w, i) {
+        '<p>A gatekeeper bars the gate you need to get through.</p>' + (window.KSBDSpeech ? window.KSBDSpeech.line('The gatekeeper: "Gate\'s shut. Come back when it\'s *somebody else\'s* shift."') : "") + '<p><b>What do you do?</b></p><div class="ki-list">' + WAYS.map(function (w, i) {
           return '<button type="button" class="kg-item" data-intro="way" data-k="' + i + '">' + row(w.ic, w.name, w.by + ": roll " + w.dice + " dice") + "</button>";
         }).join("") + "</div>" + foot("");
     },
@@ -64,10 +64,10 @@ window.KSBDIntro = function (H) {
     },
     function () {
       return "<h1>In a fight, you burn</h1><p>" + [
-        "A fight runs on <b>Flame</b>, your momentum. To hurt the guard you must spend at least as much Flame as her <b>Guard</b>. You don't have enough yet, so <b>Press</b> her.",
+        "A fight runs on <b>Flame</b>, your momentum. To hurt the gatekeeper, you must spend at least as much Flame as her <b>Guard</b>. You don't have enough yet, so <b>Press</b> her.",
         "A <b>Press</b> always works. It hurts nobody, but you gained 2 Flame and her Guard fell by 1. Now you can <b>Strike</b>.",
         "A <b>Strike</b> spends Flame to do damage, if your roll hits. This one did. So each turn asks: <b>strike now, or build for something bigger?</b>"][fight] + "</p>" +
-        '<div class="ki-two ki-duel"><div><strong>You</strong><small>Flame ' + FLAME[fight] + "</small>" + pips("flame", FLAME[fight]) + "</div><div><strong>The guard</strong><small>" + (fight === 2 ? "Hit! Guard 3 again" : "Guard " + GUARD[fight]) + "</small>" + pips("shield", GUARD[fight]) + "</div></div>" +
+        '<div class="ki-two ki-duel"><div><strong>You</strong><small>Flame ' + FLAME[fight] + "</small>" + pips("flame", FLAME[fight]) + "</div><div><strong>The gatekeeper</strong><small>" + (fight === 2 ? "Hit! Guard 3 again" : "Guard " + GUARD[fight]) + "</small>" + pips("shield", GUARD[fight]) + "</div></div>" +
         '<div class="ki-two">' + [["press", "fist", "Press"], ["strike", "crossed-swords", "Strike"]].map(function (b, i) {
           return '<button type="button" class="kp-btn' + (fight === i ? " kp-main" : "") + '" data-intro="' + b[0] + '"' + (fight === i ? "" : " disabled") + ">" + icon(b[1]) + " " + b[2] + "</button>";
         }).join("") + "</div>" + foot(fight === 2 ? "Next" : "");
