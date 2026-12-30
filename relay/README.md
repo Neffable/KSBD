@@ -27,6 +27,8 @@ To set it up, in Cloudflare's dashboard:
 3. **Workers & Pages**, **ksbd-relay**, **Settings**, **Variables and Secrets**, **Add**: type **Secret**, name `FEEDBACK_TO`, value the same address, then **Deploy**. It has to be a Secret: a plain variable is wiped by the next deploy.
 4. Open `https://ksbd-relay.neffable.au/feedback`. It should say "Feedback is ready."
 
+"Not found" there means Cloudflare is still running an older version of the Worker. In **Workers & Pages**, **ksbd-relay**, **Settings**, **Builds**, check that this repository is connected, with root directory `relay`, branch `main` and deploy command `npx wrangler deploy`. A new connection only builds at the next push to `main`. If a build failed, its log is under **Deployments**, **View build history**, and **Retry build** runs it again.
+
 Against spam, it only answers pages in `ORIGINS`, and takes 10 reports a day from one network and 100 a day in all (`DAY_EACH` and `DAY_ALL` in `worker.js`). A report that can't be sent isn't kept: the player is told, and can copy it.
 
 ## Who can use it
