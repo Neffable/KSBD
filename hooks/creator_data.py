@@ -103,7 +103,7 @@ OWN_WORDS = {
     "Twenty Five Purities Path": r"\bClarity\b|\bthe eye\b|\bclear moment\b|\bStill Water\b",
 }
 # ...and these, which name such a thing but do something without it too
-OWN_NOT = {"Kettle Body", "Fold the Wind", "Fingertip Push", "Nowhere to Hide"}
+OWN_NOT = {"Kettle Body", "High Ground Always", "Fingertip Push", "Nowhere to Hide"}
 
 
 def own_form(tree, form, node):
@@ -412,7 +412,7 @@ def parse_disciplines(docs):
 
 TYPES = ("Passive", "Active", "Interrupt", "Gambit", "Upgrade", "Stance")
 COUNTS = {"one": 1, "two": 2, "three": 3, "four": 4}
-BRANCH = re.compile(r"^\*\*Branch: (.+?)\*\*(?: \((.+?)\))?\. Keystone \*\*(.+?)\*\*\.$", re.M)
+BRANCH = re.compile(r"^\*\*(?:Branch|Arm): (.+?)\*\*(?: \((.+?)\))?\. Keystone \*\*(.+?)\*\*\.$", re.M)
 # The Shadow Arts is a web (styles.md#the-web): a ring of tricks with no keystone, then
 # parts where every Tier IV ability is one. "Moth clan" in a Needs cell is the clan you're in.
 WEB_BRANCH = re.compile(r"^\*\*Branch: (.+?)\*\*(?: \((.+?)\))?\.( Keystones at Tier IV\.)?$", re.M)
@@ -494,6 +494,8 @@ def parse_trees(docs, fname, kind):
         else:
             t["form"] = {"name": plain(fm.group(1)), "text": plain(fm.group(2))}
             heads = list((WEB_BRANCH if web else BRANCH).finditer(body))
+            if "\n**Arm: " in body:
+                t["flake"] = True  # Flying Snow's snowflake (styles.md#the-snowflake): a ring joins its arms, so its needs go round
             if not heads and CURRENT.search(body):
                 heads = list(CURRENT.finditer(body))
                 t["currents"] = True
@@ -1021,7 +1023,7 @@ def _compact_layout(L, shapes, name=""):
     }
     if L.get("shape"):  # a tree with a picture of its own
         out.update(shape=L["shape"], look=shapes.css_vars(L["look"]), disc=L["disc"], names=L["names"], min=L["min"],
-                   wedges=L.get("wedges"), art=_art_link(L, name) if L["shape"] == "figure" else L["art"], over=L["over"], marks=[[k, r(x), r(y)] for k, x, y in L["marks"]])
+                   wedges=L.get("wedges"), art=_art_link(L, name) if L["shape"] in ("figure", "flake", "slash") else L["art"], over=L["over"], marks=[[k, r(x), r(y)] for k, x, y in L["marks"]])
         if L.get("inside"):
             out["inside"] = L["inside"]
     return out

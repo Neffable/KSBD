@@ -74,6 +74,7 @@
       sea: 1, newSea: false, // Crashing Wave as currents, and whether to say so (see newSea)
       point: 1, newPoint: false, // Ki Rata as a point, and whether to say so (see newPoint)
       moon: 1, newMoon: false, // Howl of the Cursed as a moon, and whether to say so (see newMoon)
+      flake: 1, newFlake: false, // Flying Snow as a snowflake, and whether to say so (see newFlake)
       rings: 1, newRings: false, // Pankrash as rings, and whether to say so (see newRings)
       attributes: attrs, perks: 1, respread: false, // Attributes give perks, and whether their dots can still be moved for free (see fromSaved)
       specialties: [],
@@ -105,6 +106,7 @@
     if (s.sea !== 1) b.sea = 0; // and a beggar of the Crashing Wave theirs (newSea)
     if (s.point !== 1) b.point = 0; // and a Ki Rata fighter theirs (newPoint)
     if (s.moon !== 1) b.moon = 0; // and a beast theirs (newMoon)
+    if (s.flake !== 1) b.flake = 0; // and a dancer of Flying Snow theirs (newFlake)
     if (s.rings !== 1) b.rings = 0; // and a Pankrash fighter theirs (newRings)
     // (people is a Servant's species, by its old name: "" or a species that's gone gets the first, OWN is their own)
     // Until December 2026 a Hunter's Shadow School was their clan and came with the Shadow Arts' Form.
@@ -116,7 +118,7 @@
     return b;
   }
 
-  var WEIGHTS = ["None", "Light", "Heavy"], PILGRIM = "Pilgrim Fist", PANKRASH = "Pankrash Circle Fighting", SHADOW = "The Shadow Arts", FIVE = "Five Elements Internal Technique", KIRATA = "Ki Rata", HOWL = "Howl of the Cursed", CRASHING = "Invincible Heavy Crashing Wave"; // up here because the first normalize() needs them
+  var WEIGHTS = ["None", "Light", "Heavy"], PILGRIM = "Pilgrim Fist", PANKRASH = "Pankrash Circle Fighting", SHADOW = "The Shadow Arts", FIVE = "Five Elements Internal Technique", KIRATA = "Ki Rata", HOWL = "Howl of the Cursed", CRASHING = "Invincible Heavy Crashing Wave", SNOW = "Flying Snow"; // up here because the first normalize() needs them
   var S;
   try { S = ARENA ? null : JSON.parse(localStorage.getItem(STORE)); } catch (e) { S = null; }
   S = S && S.v === 1 ? fromSaved(S) : blank();
@@ -358,6 +360,19 @@
     var tr = tree(formTree(f)), st = formStance(f), n = st && nodeOf(tr.name, st);
     return n ? { name: n.name, text: n.text, bonus: n.bonus } : { name: tr.form.name, text: tr.form.text, bonus: tr.form.bonus };
   }
+  // Flying Snow is a snowflake (styles.md#the-snowflake), and a ring joins its arms both ways. So two abilities on the
+  // ring open each other, and only what's joined up with the Form counts: what they'd still know without `but`.
+  function snowReach(t, but) {
+    var got = { root: true }, more = true;
+    while (more) {
+      more = false;
+      owned(t).forEach(function (id) {
+        var n = nodeOf(t, id);
+        if (n && !got[id] && id !== but && n.needs.every(function (g) { return g.some(function (a) { return a.t ? needOk(t, a) : got[a.n]; }); })) got[id] = more = true;
+      });
+    }
+    return got;
+  }
   // Five Elements is a circle (styles.md#the-circle): start at any element, and each one opens the next.
   // What they know of it, in order from where they started. An element that isn't joined to the rest
   // any more (they forgot the one before it) isn't counted.
@@ -429,6 +444,11 @@
     if (n.circle) {
       var round = elementsKnown(), prev = elementBefore(n);
       return !round.length || round.indexOf(id) >= 0 || round.indexOf(prev) >= 0 ? "" : "Needs " + prev + ".";
+    }
+    if (tr.flake) {
+      var joined = snowReach(t, id);
+      if (!n.needs.every(function (g) { return g.some(function (a) { return a.t ? needOk(t, a) : joined[a.n]; }); })) return "Needs " + n.needs.map(function (g) { return g.map(needLabel).join(" or "); }).join(" and ") + ".";
+      return "";
     }
     return missing(n.needs);
   }
@@ -560,6 +580,23 @@
     S.moon = 1;
     S.newMoon = (S.nodes[HOWL] || []).some(function (id) { return id !== "root"; });
     [S.nodes, S.adv && S.adv.base && S.adv.base.nodes].forEach(function (ns) { if (ns && ns[HOWL]) ns[HOWL] = ns[HOWL].filter(function (id) { return id === "root"; }); });
+  }
+
+  // The same day Flying Snow's branches became a snowflake. A fighter from before keeps the Form and what another tree
+  // needs (Fingertip Push or On One Leaf), and has everything else back as XP.
+  function newFlake() {
+    if (S.flake === 1) return;
+    S.flake = 1;
+    var had = S.nodes[SNOW] || [];
+    [S.nodes, S.adv && S.adv.base && S.adv.base.nodes].forEach(function (ns) {
+      if (!ns || !ns[SNOW]) return;
+      ns[SNOW] = ns[SNOW].filter(function (id) {
+        return id === "root" || Object.keys(ns).some(function (t) {
+          return t !== SNOW && tree(t) && ns[t].some(function (n) { return ((nodeOf(t, n) || {}).needs || []).some(function (g) { return g.some(function (a) { return a.t === SNOW && a.n === id; }); }); });
+        });
+      });
+    });
+    S.newFlake = had.some(function (id) { return S.nodes[SNOW].indexOf(id) < 0; });
   }
 
   // Until 30 December 2026 the Shadow Arts had four branches. Whoever knew any of it keeps the Form, gets the
@@ -704,6 +741,7 @@
     newSea();
     newPoint();
     newMoon();
+    newFlake();
     // the stance you fight in, renamed since
     var oldStance = ((D.legacyNodes || {})[formTree(S.form)] || {})[formStance(S.form)];
     if (oldStance) S.form = formTree(S.form) + "::" + oldStance;
@@ -2006,6 +2044,7 @@
     if (t.name === CRASHING && S.newSea) v += '<div class="kc-needs kc-respread"><b>Crashing Wave has currents now</b><p>Each ability opens the ones it flows into, and in a fight it works once your Depth is as low as its Tier. This character can choose their way down again: they keep Rising Tide, and the XP they spent on the rest is back.</p>' + chip(false, "newsea", "", "Got it") + "</div>";
     if (t.name === KIRATA && S.newPoint) v += '<div class="kc-needs kc-respread"><b>Ki Rata narrows to a point now</b><p>Start anywhere on the top row, and any two abilities side by side open the one between them. This character can choose their way down again: they keep Single Point, and the XP they spent on the rest is back.</p>' + chip(false, "newpoint", "", "Got it") + "</div>";
     if (t.name === HOWL && S.newMoon) v += '<div class="kc-needs kc-respread"><b>Howl of the Cursed is a moon now</b><p>Start anywhere in the crescent, and each ability opens the ones it\'s joined to. This character can choose their way across again: they keep Cursed Flesh, and the XP they spent on the rest is back.</p>' + chip(false, "newmoon", "", "Got it") + "</div>";
+    if (t.name === SNOW && S.newFlake) v += '<div class="kc-needs kc-respread"><b>Flying Snow is a snowflake now</b><p>Start in the middle and grow outward: each ability opens the ones it\u2019s joined to. This character can choose their arms again: they keep Light Body, and the XP they spent on the rest is back.</p>' + chip(false, "newflake", "", "Got it") + "</div>";
     if (t.name === SHADOW && S.newWeb) v += '<div class="kc-needs kc-respread"><b>The Shadow Arts is a web now</b><p>You start in your own clan and steal from the clans next door. This character keeps Clan Initiate, and the XP they spent on the rest is back. They can choose their clan again below, until you tap the button.</p>' + chip(false, "newweb", "", "Got it") + "</div>";
     if (t.name === FIVE && S.newCircle) v += '<div class="kc-needs kc-respread"><b>Five Elements is a circle now</b><p>Start at any element, and each one opens the next. This character keeps Morning Calisthenics, and the XP they spent on the rest is back.</p>' + chip(false, "newcircle", "", "Got it") + "</div>";
     if (t.name === PURITIES) v += lossPanel();
@@ -2088,7 +2127,7 @@
           '" aria-label="' + esc(n.name) + '"><b style="font-size:' + L.wedges[k][1] + 'px">' + L.wedges[k][2].map(esc).join("<br>") + "</b></button>";
         return;
       }
-      var label = k === "root" ? (isSide(t.name) ? "Practice" : "Form") : k === "cap" ? "Capstone" : n.keystone ? "Keystone" : n.ring ? n.clan : n.free ? "Free" : "";
+      var label = k === "root" ? (isSide(t.name) ? "Practice" : L.shape === "flake" ? "Start here" : "Form") : k === "cap" ? "Capstone" : n.keystone ? "Keystone" : n.ring ? n.clan : n.free ? "Free" : "";
       h += '<button type="button" class="kc-mnode ' + q.state + (k === "root" ? " root" : k === "cap" ? " cap" : n.keystone ? " key" : "") + (inside(k) ? " in" : "") + (sel === k ? " sel" : "") + '"' + spot(L.boxes[k]) +
         attrs("sel", k, ' data-t="' + esc(t.name) + '"') + ' title="' + esc(n.name + ": " + n.text) + '">' +
         (L.names ? (label ? '<span class="k">' + label + "</span>" : "") + "<b>" + esc(n.name) + (cross ? '<span class="x">\u00a0★</span>' : "") + "</b>" + (L.disc ? "" : needBox(n))
@@ -3135,6 +3174,7 @@
       case "newsea": S.newSea = false; break;
       case "newpoint": S.newPoint = false; break;
       case "newmoon": S.newMoon = false; break;
+      case "newflake": S.newFlake = false; break;
       case "newweb": S.newWeb = false; break;
       case "advadd": {
         var amt = Math.max(0, Math.min(99, parseInt(root.querySelector("[data-k=advAmount]").value, 10) || 0));
