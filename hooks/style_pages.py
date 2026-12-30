@@ -38,8 +38,9 @@ ART = "assets/art/styles/"
 DEFAULT_BAND = "#5c1a12"
 FORM = re.compile(r"^\*\*(?:Form|Practice) \(root\):\*\*", re.M)
 PRACTICE = re.compile(r"^\*\*Practice \(root\):\*\*", re.M)
-# a companion art's branches have no keystone, and its last one is "Shared:". Pankrash has rings, and one side trip
-BRANCH = re.compile(r"^\*\*(?:Branch|Shared|Ring|Side trip): (.+?)\*\*(?: \((.+?)\))?\.(?:\s*Keystone \*\*(.+?)\*\*\.| (Keystones at Tier IV|Every ability on this ring is a keystone)\.| Both come free\.)?$", re.M)
+# a companion art's branches have no keystone, and its last one is "Shared:". Pankrash has rings, and one side trip.
+# Crashing Wave has currents, and one of them has no keystone
+BRANCH = re.compile(r"^\*\*(?:Branch|Shared|Ring|Side trip|Current): (.+?)\*\*(?: \((.+?)\))?\.(?:\s*Keystone \*\*(.+?)\*\*\.| (Keystones at Tier IV|Every ability on this ring is a keystone)\.| Both come free\.)?$", re.M)
 NODE_HEAD = "| Tier | Node | Type | Needs | Effect |"
 STYLE_HEAD = "| Style | Kind | Needs | [Armour](#armour-in-a-form) |"
 TABLE = re.compile(r"^\|.*(?:\n\|.*)*", re.M)
@@ -198,7 +199,8 @@ def _page(style):
     _need(heads and cap, name, "the branches and the capstone")
     side = bool(PRACTICE.search(body))
     web = any(h.group(4) for h in heads)  # The Shadow Arts: and Pankrash's rings: every Tier IV ability in a branch that says so is a keystone
-    _need(all(bool(h.group(3)) != side for h in heads) or web, name, "a keystone in every branch (or in none, for a companion art)")
+    currents = "\n**Current: " in body
+    _need(all(bool(h.group(3)) != side for h in heads) or web or currents, name, "a keystone in every branch (or in none, for a companion art)")
     _need(not body[diagram.end():heads[0].start()].strip(), name, "text between the diagram and the first branch")
     out = ["## The practice" if side else "## The Form", body[: diagram.start()].strip(), "## The tree", diagram.group(0).strip()]
     for i, head in enumerate(heads):

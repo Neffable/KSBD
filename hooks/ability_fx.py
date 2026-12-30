@@ -310,7 +310,6 @@ COND_OK = {"declared", "tMocked", "tMissedMe", "overhead", "bloodied", "tBloodie
            "aExposedByMe", "tExposedByMe", "aClose", "allyBloodied", "crowd", "noStrike", "form", "angel", "living", "near", "noStrikeNow",
            "swung", "forbade", "openTurn", "dropLast", "noRetreat",  # Sword Law
            "noLoan",  # Diamond Soul
-           "poor",  # Crashing Wave
            "noAttackNow", "art", "tAlone", "tMarked", "tFresh", "tHeld", "drawn",
            "tNew", "firstTurn", "tRound", "tPressed", "crit", "wager", "by", "extraTurn", "headMove", "tUnbutted", "below", "bigger", "legend", "tHolds", "movedLast",
            "sorcery", "bands", "dropped", "aTag", "pressedNow", "onFeature", "usedInt", "fallen", "tier", "lesson", "own", "did",
@@ -970,8 +969,6 @@ PASSIVES = [
     (r"Being winded doesn't curse your attacks", lambda m: P("tag", k="calm")),
     (r"While bloodied, your Strikes deal \+(\d) damage",
      lambda m: P("dmg", n=int(m.group(1)), on="strike", **{"if": ["bloodied"]})),
-    (r"While your Depth is (\d) or more, \+1 Defense for each foe at Close beyond the first \(max \+(\d)\)",
-     lambda m: P("def", n="crowd", max=int(m.group(2)), **iff("depth:" + m.group(1)))),
     (r"The first time a foe misses you each fight, gain 2 Halo", lambda m: P("trig", on="missed", what="halo", n=2, once="fight")),
     (r"\+1 Defense for each foe at Close(?: to you)? beyond the first(?: \(max \+(\d)\))?",
      lambda m: P("def", n="crowd", max=int(m.group(1)) if m.lastindex and m.group(1) else 9)),
@@ -1319,9 +1316,9 @@ CODED = {
     "Beneath My Feet", "Fine Silk", "The Sleeve Falls Back", "They All Saw That", "Wipe Your Hands", "Not Worthy After All", "Both Hands",
     "Out of Nowhere", "Nobody Gets Up",
     # Invincible Heavy Crashing Wave
-    "Rising Tide", "High Tide", "Undertow", "Breaking Wave", "Heavy Crash", "One Hundred Thirty", "Riptide", "Second Wave", "Ripples Spread", "Shout That Moves the Sea",
-    "Old Friend, the Jug", "Crowd at the Gate", "Nothing to Cling To", "Swinging Wide", "Pass the Jug", "Nowhere Left to Fall", "The First Step to Royalty",
-    "Driving Force", "By the Ankle", "Wave Off the Mountain",
+    "Rising Tide", "High Tide", "Undertow", "Breaking Wave", "Heavy Crash", "One Hundred Thirty", "Second Wave",
+    "Old Friend, the Jug", "Nothing to Cling To", "Nowhere Left to Fall", "The First Step to Royalty",
+    "Driving Force", "By the Ankle",
     # Flying Snow
     "You Can't Hit Snow",
     # Pattram Sword Hand

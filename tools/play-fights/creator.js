@@ -103,7 +103,7 @@ const srv = http.createServer((q, s) => {
     }, [nodes, form, loadout, more]);
     await p.reload(); await p.waitForTimeout(300);
     await p.locator('#ksbd-creator .kc-step').nth(1).click(); // any press saves the build as the page now reads it
-    const out = await p.evaluate(key => { const s = JSON.parse(localStorage[key]), h = Object.values(JSON.parse(localStorage['ksbd-play-roster-v1'] || '{}')).find(x => x.name === 'Old Hand'); return { nodes: s.nodes, form: s.form, loadout: s.loadout, newRoads: s.newRoads, newWeb: s.newWeb, newRings: s.newRings, play: h && { form: h.form, clan: h.clan, abil: h.abil, actions: h.plan.actions.map(x => x.name) } }; }, key);
+    const out = await p.evaluate(key => { const s = JSON.parse(localStorage[key]), h = Object.values(JSON.parse(localStorage['ksbd-play-roster-v1'] || '{}')).find(x => x.name === 'Old Hand'); return { nodes: s.nodes, form: s.form, loadout: s.loadout, newRoads: s.newRoads, newWeb: s.newWeb, newRings: s.newRings, newSea: s.newSea, play: h && { form: h.form, clan: h.clan, abil: h.abil, actions: h.plan.actions.map(x => x.name) } }; }, key);
     await c.close(); return out;
   };
   const full = ['root', 'Chariot Sprint', 'Never Tires', 'Run It Down', 'Herd Sense', 'Close and Pin', 'Without Harm', 'Quelling Finger', 'Quarry Taken', 'Constitution', 'Hardship', 'Store the Breath', 'Evil-Quelling Fist', 'cap'];
@@ -169,6 +169,13 @@ const srv = http.createServer((q, s) => {
   const RINGED = ['root', 'Planted Feet', 'Come and Try', 'Heavier Than It Looks', 'Empty the Hand', 'Take Root', 'Meant for Them', 'The Unmoved', 'Everything Comes Round', 'cap'];
   A.deepEqual((await oldSave({ [PC]: RINGED }, PC)).nodes[PC], RINGED); // two on each ring, all the way in
   A.deepEqual((await oldSave({ [PC]: ['root', 'Planted Feet', 'Heavier Than It Looks', 'Take Root'] }, PC)).nodes[PC], ['root', 'Planted Feet']); // one isn't enough
+  // Crashing Wave's currents (31 December 2026): an old beggar keeps the Form, and the rest comes back as XP, once
+  const CW = 'Invincible Heavy Crashing Wave', FLOW = ['root', 'Whatever\'s to Hand', 'Old Friend, the Jug', 'One Hundred Thirty', 'Wave Off the Mountain', 'cap'];
+  old = await oldSave({ [CW]: ['root', 'High Tide', 'Undertow', 'Riptide', 'Kin Kiran\'s Fall', 'Begging Bowl'] }, CW, ['t:' + CW + ':Begging Bowl'], { sea: undefined });
+  A.deepEqual(old.nodes[CW], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newSea, true); A.equal(old.play.form, 'Rising Tide');
+  old = await oldSave({ [CW]: ['root'] }, CW, [], { sea: undefined }); A.equal(old.newSea, false);
+  old = await oldSave({ [CW]: FLOW }, CW); A.deepEqual(old.nodes[CW], FLOW); A.equal(old.newSea, false); // one current all the way down, and one keystone opens the capstone
+  A.deepEqual((await oldSave({ [CW]: ['root', 'Undertow', 'Cliff Edge', 'Many Against One', 'Heavy Crash'] }, CW)).nodes[CW], ['root', 'Undertow', 'Cliff Edge', 'Heavy Crash']); // nothing flows into Many Against One here
   // The Shadow Arts as a web (the same day): an old thief keeps the Form, gets the rest back once and picks a clan again
   const SH = 'The Shadow Arts', WEB = { web: 1 };
   old = await oldSave({ [SH]: ['root', 'Coated Edge', 'Two Venoms', 'Moth Step', 'Four Knives'] }, SH, ['t:' + SH + ':Four Knives'], { web: undefined, clan: 'Moth' });

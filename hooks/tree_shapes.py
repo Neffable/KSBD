@@ -1,5 +1,5 @@
-"""Trees drawn in a shape that fits their art: a sword, rings, a road, a web, a circle, and the
-twenty in hooks/tree_figures.py.
+"""Trees drawn in a shape that fits their art: a sword, rings, a road, a web, a circle, currents, and the
+nineteen in hooks/tree_figures.py.
 
 Not a MkDocs hook: hooks/creator_data.py, hooks/style_pages.py and
 tools/tree-diagrams/make.py load it, so the character builder and the rules
@@ -20,8 +20,8 @@ tree_layout's (w, h, boxes, chips, edges; rows and heads are empty), and
              the picture and not boxes; its boxes then only say where the words go
     "min":   the smallest scale at which the wide layout can still be read
 
-The sword, the rings, the road, the web and the circle have their places written out by hand here. A new
-or renamed node in one of those five needs a place in that tree's table below. In
+The sword, the rings, the road, the web, the circle and the currents have their places written out by hand here. A new
+or renamed node in one of those six needs a place in that tree's table below. In
 the others, places come from hooks/tree_places.json, which
 tools/tree-diagrams/make.py brings up to date by itself. Either way, a tree with a
 node that has no place gets a warning (which stops the strict build) and falls back
@@ -145,7 +145,7 @@ def _links(t, host):
                     k = (src, n["name"])
                     seen[k] = seen.get(k, True) and len(group) > 1
     out = [(a, b, dot, False) for (a, b), dot in seen.items()]
-    return out + [(host.get(b["keystone"], b["keystone"]), "cap", False, True) for b in t["branches"]]
+    return out + [(host.get(b["keystone"], b["keystone"]), "cap", False, True) for b in t["branches"] if b["keystone"]]
 
 
 def _boxes(t, at, size, host):
@@ -665,6 +665,80 @@ def _elements(t, tall, host):
     return _result("figure", w, h, boxes, {}, edges, art, over, look, disc=True)
 
 
+# ------------------------------------------------------------ Crashing Wave: currents that meet and split on the way down
+
+# One row of six, six, five and three to a depth, every other one a little lower
+SEA_WIDE = {
+    "High Tide": (150, 296), "Undertow": (314, 330), "Driving Force": (478, 296), "Whatever's to Hand": (642, 330), "Mendicant's Vow": (806, 296), "Mendicant's Body": (970, 330),
+    "Breaking Wave": (150, 502), "Cliff Edge": (314, 536), "By the Ankle": (478, 502), "Old Friend, the Jug": (642, 536), "Nothing to Cling To": (806, 502), "Many Against One": (970, 536),
+    "Second Wave": (170, 708), "Heavy Crash": (375, 742), "One Hundred Thirty": (580, 708), "Begging Bowl": (785, 742), "Nowhere Left to Fall": (980, 708),
+    "Tsunami": (250, 916), "Wave Off the Mountain": (515, 940), "The First Step to Royalty": (780, 916)}
+SEA_TALL = {
+    "High Tide": (68, 148), "Undertow": (119, 214), "Driving Force": (170, 148), "Whatever's to Hand": (221, 214), "Mendicant's Vow": (272, 148), "Mendicant's Body": (323, 214),
+    "Breaking Wave": (68, 330), "Cliff Edge": (119, 396), "By the Ankle": (170, 330), "Old Friend, the Jug": (221, 396), "Nothing to Cling To": (272, 330), "Many Against One": (323, 396),
+    "Second Wave": (68, 512), "Heavy Crash": (128, 578), "One Hundred Thirty": (188, 512), "Begging Bowl": (254, 578), "Nowhere Left to Fall": (322, 512),
+    "Tsunami": (86, 700), "Wave Off the Mountain": (194, 700), "The First Step to Royalty": (302, 700)}
+SEA_COLOURS = {"The Flood": "#7fe3f2", "The Rip": "#8be08f", "The Jug": "#ffc35c", "Blood": "#ff8f86"}
+SEA_NAMES = [("The Flood", (232, 238), (94, 98)), ("The Rip", (478, 238), (170, 98)), ("The Jug", (642, 238), (221, 98)), ("Blood", (888, 238), (300, 98))]
+
+
+def _sea(t, tall, host):
+    w, h = (366, 890) if tall else (1120, 1190)
+    size = dict(TALL, w=78, font=9.2, name=11.5) if tall else dict(WIDE, w=136)
+    at = dict(SEA_TALL if tall else SEA_WIDE)
+    at.update(root=(183, 44), cap=(194, 828)) if tall else at.update(root=(560, 112), cap=(515, 1106))
+    boxes, chips = _boxes(t, at, size, host)
+    colour = {n["name"]: SEA_COLOURS[t["branches"][n["branch"]]["name"]] for n in t["nodes"]}
+    colour.update(root="#f0e6cf", cap="#f0e6cf")
+    level = {k: b["tier"] for k, b in boxes.items()}
+    top = {T: min(b["y"] for k, b in boxes.items() if level[k] == T) for T in range(1, 6)}
+    foot = {T: max(b["y"] + b["h"] for k, b in boxes.items() if level[k] == T) for T in range(0, 6)}
+    k = "sat" if tall else "saw"
+
+    def swell(y):  # the top of a level
+        a, n = (3, 5) if tall else (7, 6)
+        return f"M0 {_n(y)}" + "".join(f" q{_n(w / n / 4)} {-a} {_n(w / n / 2)} 0 t{_n(w / n / 2)} 0" for _ in range(n))
+
+    art, over = _rect(0, 0, w, h, "#17110d"), ""
+    gap = 8 if tall else 14  # a level's water starts just under the boxes above it
+    for T, c in zip(range(1, 6), ("#23737c", "#1a5a69", "#124356", "#0b2d41", "#061a2b")):
+        y = foot[T - 1] + gap
+        art += _path(swell(y) + f" V{h} H0 Z", "none", 0, c) + _path(swell(y), "#bfeef0", 2 if tall else 4, more=f' opacity="{.75 if T == 1 else .22}"')
+        x, y = (14, (top[T] + foot[T]) / 2 + 7) if tall else (44, (top[T] + foot[T]) / 2 + 8)
+        over += _text(x, y, str(T), 20 if tall else 40, "#ffd98a", halo="") + _text(x, y + (10 if tall else 18), "DEPTH", 6.6 if tall else 11, "#d9c6a0", halo="", serif=False)
+    links = _links(t, host)
+    defs = wide = heads = ""
+    edges = []
+    for i, (a, b, _, gold) in enumerate(links):
+        (x, y), (u, v) = at[a], at[b]
+        y, v = y + boxes[a]["h"] / 2, v - boxes[b]["h"] / 2
+        # leave together straight down, cross between the levels, and arrive together
+        s, e = foot[level[a]] + (2 if tall else 6), top[level[b]] - (6 if tall else 16)
+        ln = _Line(x, y).to(x, s).curve(x, (s + e) / 2 + 4, u, (s + e) / 2 - 4, u, e).to(u, v)
+        # lines have one colour, so "dotted" (either is enough) would only be noise: here either always is
+        edges.append({"from": a, "to": b, "dotted": False, "gold": gold, "d": ln.d})
+        defs += (f'<linearGradient id="{k}{i}" gradientUnits="userSpaceOnUse" x1="0" y1="{_n(s)}" x2="0" y2="{_n(e)}"><stop stop-color="{colour[a]}"/>'
+                 f'<stop offset="1" stop-color="{colour[b]}"/></linearGradient>')
+        wide += _path(ln.d, f"url(#{k}{i})", 9 if tall else 24, more=' opacity=".38"')
+        q = 3.4 if tall else 8
+        heads += _path(f"M{_d(u - q, v - q * 1.7)} L{_d(u, v - 1)} L{_d(u + q, v - q * 1.7)}", colour[b], 2 if tall else 4)
+    art += f"<defs>{defs}</defs>{wide}{heads}"
+    for n, b in boxes.items():  # each ability in the colour of its current
+        e = 1.6 if tall else 3
+        art += _rect(b["x"] - e, b["y"] - e, b["w"] + 2 * e, b["h"] + 2 * e, colour[n], f' rx="{7 if tall else 9}"')
+    for name, a, b in SEA_NAMES:
+        x, y = b if tall else a
+        over += _text(x, y, name, 10.5 if tall else 21, SEA_COLOURS[name])
+    x = at["root"][0]
+    says = ["Follow the currents: each ability opens where it flows.", "In a fight, a level works once your Depth is that low."]
+    if tall:
+        over += _text(x, 15, "Each ability opens where it flows", 10.5, "#f3dcae")
+    else:
+        over += "".join(_text(x, 40 + 24 * i, s, 17, "#f3dcae") for i, s in enumerate(says))
+    look = dict(ac="#ffe2a0", ob="#8a5210", ot="#ffffff", pb="#0b1a22", pl="#0b1a22", ft="#f2fbfd", ln="#d9f3f5", **({"fs": "9.2px"} if tall else {}))
+    return _result("figure", w, h, boxes, chips, edges, art, over, look)
+
+
 # ------------------------------------------------------------ the shapes in hooks/tree_figures.py
 
 NARROW = dict(TALL, w=84, font=9.4, name=12.5)  # four columns on a phone
@@ -735,6 +809,7 @@ SHAPES = {
     "Pilgrim Fist": (_road, (ROAD_WIDE, ROAD_TALL), False),  # each stop has a place of its own
     "The Shadow Arts": (_web, (WEB_WIDE, WEB_TALL), True),
     "Five Elements Internal Technique": (_elements, (CIRCLE_NODES,), False),
+    "Invincible Heavy Crashing Wave": (_sea, (SEA_WIDE, SEA_TALL), False),
 }
 
 

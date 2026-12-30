@@ -140,8 +140,6 @@ function tests({ K, X, mk, diff, HIT }) {
   // ---- Murderous Blade
   T['Drinking Edge, Soul Hoard'] = async () => { const c = mk({ abil: ['Drinking Edge', 'Soul Hoard'], F: 6, gear: 'Sword (Medium)', atags: ['Bladed'] }); c.u.HP = 39; c.u.vig = 0; c.u.thirst = 2; c.X.defeat(c.f, c.u); return c.u.HP === 40 && c.u.vig === 1 && c.u.thirst === 0; };
   T['Bloodhound'] = async () => { const c = mk({ abil: ['Bloodhound'], two: 1, at2: 1 }); c.g.HP = 50; await c.X.freeMove(c.u, { to: c.g.pos }); return c.u.pos === c.g.pos && c.G.turn.acts === 2; };
-  // ---- Heavy Crashing Wave
-  T['Crushing Return'] = async () => { const c = mk({ abil: ['Cliff Edge', 'Crushing Return'], two: 1, at2: 1 }); await c.X.moveAway(c.f, c.u, 1, true, true, { c: c.g.pos, r: 0 }); return c.g.HP === 195 && c.f.HP === 195 || [c.f.HP, c.g.HP]; };
   T['Undo keeps the new state'] = async () => { const c = mk({ abil: ['See the Flaw', "Meti's Infinite Edge"] }); return JSON.stringify(c.u).length > 100; };
   // ---- what foes attack with, from their stat blocks
   T['Every foe has its Attacks line'] = async () => { const none = Object.keys(K.foes).filter(k => !X.foeAttacks(k).text); return none.length ? none.join() : true; };
