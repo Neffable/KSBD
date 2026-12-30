@@ -2847,7 +2847,7 @@
       "<li><b>Strike</b> (1 action): wager Flame ≥ Guard. Hit: 1d6 per 3 Flame, +1 per Flame left over, + damage bonus (" + st.edge + ") − Armor. Crit 20+: +" + S.tier + ". Miss: −1 Flame.</li>" +
       "<li>Spend Flame on anything: <b>+1 Halo</b>. Flame over 10: 2 = 1 Halo.</li>" +
       "<li>Wager <b>all</b> your Flame: Declared, hit +" + S.tier + " damage, miss lose all Flame. Act on a Conviction: +1 Flame (once a round).</li>" +
-      "<li><b>Hold back</b> (Action): Guard Up +2 Defense · Ready · Gather +1 Flame · Hide (in concealment) · Aim (and your move) +1 boon at Short+.</li>" +
+      "<li><b>Hold back</b> (Action): Guard Up +2 Defense · Ready · Gather +1 Flame · Hide (in concealment) · Aim (and your move) +1 boon on a ranged Strike at Short+.</li>" +
       "<li><b>Clash</b> (interrupt) a Strike at you: wager Flame against theirs, no roll. The higher wager wins. Tie: cancelled. Win: counter for margin (rolled as Flame) + damage bonus − Armor.</li></ul></div></div>";
     h += '<h4>Flame <span class="hint">starts at ' + st.flameStart + (st.flameSkip ? " (too many relics: no Flame on your first turn)" : "") + " · cap 10 · lost after the fight</span></h4><div class=\"track\">";
     for (var i = 0; i <= 10; i++) h += '<div class="tc' + (i === st.flameStart ? " start" : "") + '"><span class="num">' + i + '</span><span class="box"></span></div>';

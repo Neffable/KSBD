@@ -303,14 +303,26 @@
   // styles and Disciplines whose attacks are made with the body, a mount or the Art, whatever they carry
   var NOT_ARMS = ["Ki Rata", "Empty Palms", "Krayu Mat and Aguray Mat", "Pankrash Circle Fighting", "Leisure Kicks", "Head of John", "Demon Flips the Cart", "Medicine Palm", "Howl of the Cursed",
     "Rider of the Endless Path", "Invincible Heavy Crashing Wave", "Fierce Horse Soul", "Iron Monk", "Juggernaut", "White Hand", "Red Hand", "Word-Smith", "The Refined"];
+  // the tags of a bow, a gun or anything else made to be shot or thrown ("; Gun, Chopping"), or null
+  function rangedGear(u) {
+    if (u.armLost || u.crew || u.summon) return null;
+    var m = /\((?:Light|Medium|Heavy), ranged([^)]*)\)/.exec((HEROES[u.lieut ? (byId(u.owner) || {}).key : u.key] || {}).gear || "");
+    return m && m[1];
+  }
+  function castStrike(n) { var s = afx(n); return !!s && (!!s.word || /^Art\b/.test(s.src || "") || ["White Hand", "Red Hand", "Word-Smith", "The Refined"].indexOf(s.src) >= 0) && !!s.atk && s.atk.kind === "strike"; }
+  // Aim is for ranged Strikes: shot, thrown or cast, never a spear's (combat.md). With no o: could they make one at all?
+  function rangedStrike(u, t, o) {
+    if (rangedGear(u) !== null || (u.atags || []).some(function (k) { return k === "Bow" || k === "Gun" || k === "Thrown"; }) || airForm(u) || u.form === "Answering Blade") return true;
+    return o ? castStrike(o.gname || o.label) || shoots(u, o, t) : (u.loadout || []).some(castStrike);
+  }
   // is what they hold only good from Short or further?
   function shotOnly(u) {
     if (u.armLost || u.crew || u.summon) return false;
     if (u.side === "foe") { var g = u.atags || []; return g.length > 0 && !ffx(u).closeGun && g.every(function (k) { return k === "Bow" || k === "Gun"; }); }
     // the beast has claws, the true form its Wings, and the Refined their silk
     if (u.beast || formUp(u) || u.disc === "The Refined" || gtag(u, "vertigo") && usesGun(u)) return false;
-    var m = /\((?:Light|Medium|Heavy), ranged([^)]*)\)/.exec((HEROES[u.lieut ? (byId(u.owner) || {}).key : u.key] || {}).gear || "");
-    return !!m && !/\b(Point-Blank|Flame|Scattershot)\b/.test(m[1]);
+    var g2 = rangedGear(u);
+    return g2 !== null && !/\b(Point-Blank|Flame|Scattershot)\b/.test(g2);
   }
   // an ability that doesn't use what they hold
   function offHand(u, name) {
@@ -477,7 +489,7 @@
     "Ready": "The first time before your next turn that the target ends a move within your reach, or attacks you from within your reach, you Press it at once.",
     "Gather": "Gain 1 Flame.",
     "Hide": "Only in a zone with Concealment, or on a shade mount. You become Concealed: attacks against you from Short or further take a curse, until you attack. It lasts even if you leave the zone.",
-    "Aim": "You give up your free move this turn: your next Strike this turn against a foe at Short or further gets +1 boon.",
+    "Aim": "You give up your free move this turn: your next ranged Strike this turn (shot, thrown or cast) against a foe at Short or further gets +1 boon.",
     "Load": "Your gun is empty. Loading it costs your free move, or an action if you've used that.",
     "Circle": "Spend your free move turning round a foe at Close, or the band Spin Step gives you after a Press. You stay where you are, and it counts as moving a band for Vertigo Bullet.",
     "Rescue": "An ally at Close who is down comes back at a quarter HP.",
@@ -2625,7 +2637,7 @@
     var bow = blindAim(a);
     if (S(t, "Prone") && band(a, t) === 0) { b++; why.push("Prone"); }
     if (S(t, "Stunned")) { b++; why.push("Stunned"); }
-    if (a.roundFlags && a.roundFlags.aim && kind === "strike" && band(a, t) >= 1) { b++; why.push("Aimed"); delete a.roundFlags.aim; }
+    if (a.roundFlags && a.roundFlags.aim && kind === "strike" && band(a, t) >= 1 && rangedStrike(a, t, o || {})) { b++; why.push("Aimed"); delete a.roundFlags.aim; }
     var nose = a.def && a.def.smells;
     var sees = nose || bow || seesNear(a, t) || gtag(a, "readAir") || o.seeHidden || (a.gp && (gtag(a, "seeHidden") || gtag(a, "wordSees") && (afx(o.gname || o.label) || {}).word)); // No Illusion: concealment hides nothing
     if (S(a, "Blinded") && !nose && !bow) { c++; why.push("Blinded"); }
@@ -9624,9 +9636,9 @@
       run: async function (u) { T().used["Guard Up"] = true; T().acts--; delete u.st.Overextended; u.st.Guarded = { left: 99 }; log("info", nm(u) + " guards up: +2 Defense until their next turn."); } },
     { id: "Ready", group: "other", avail: function (u, t) { return first(foeTarget(t), needAct(), pressSlot(), usedName("Ready")); },
       run: async function (u, t) { T().used.Ready = true; T().pressed = true; T().acts--; u.readyOn = t.id; u.st.Ready = { left: 99 }; log("info", nm(u) + " readies a Press against " + nm(t) + "."); } },
-    { id: "Aim", group: "other", show: function (u) { return reachOf(u) >= 1; },
+    { id: "Aim", group: "other", show: function (u) { return reachOf(u) >= 1 && rangedStrike(u); },
       avail: function (u) { return first(needAct(), usedName("Aim"), moveGone() ? "you've already used your free move" : "", enemies(u).some(function (f) { return alive(f) && band(u, f) >= 1 && band(u, f) <= reachOf(u); }) ? "" : "no foe at Short or further in your reach"); },
-      run: async function (u) { T().used.Aim = true; T().acts--; T().moved = true; u.roundFlags.aim = true; log("info", nm(u) + " stands still and takes aim: +1 boon on the next Strike at range this turn."); } },
+      run: async function (u) { T().used.Aim = true; T().acts--; T().moved = true; u.roundFlags.aim = true; log("info", nm(u) + " stands still and takes aim: +1 boon on the next ranged Strike this turn."); } },
     { id: "Load", group: "other", show: function (u) { return gunEmpty(u); },
       avail: function (u) { return T().moved ? needAct() : S(u, "Prone") ? "stand up first: that's your free move" : ""; },
       run: async function (u) { loadGun(u); } },
