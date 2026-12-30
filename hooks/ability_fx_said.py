@@ -558,7 +558,7 @@ SAID = {
     "A Strike with your head that reaches Long": [A(kind="strike", reach=3)],
     "It doesn't ignore Armor": NOTE,
     "Strikes with your head ignore cover and destroy one feature at Close: a door, a pillar, a temple wall":
-        [P("ignCover", **iff("headMove")), P("breakFeat", on="strike", types=["cover"], need="cover", **iff("headMove", "close"))],
+        [P("ignCover", on="strike", **iff("headMove")), P("breakFeat", on="strike", types=["cover"], need="cover", **iff("headMove", "close"))],
     "The skin of your head and neck can't be cut, burned or choked, and blades slide off your open eyes: you can't be Blinded or Dazed": [P("immune", st=["Blinded", "Dazed"])],
     "When your head stops all or part of a Strike from Close, the attacker takes half your Tier in damage (round up)": [tag("scalp")],
     "Your studs are cut gems": NOTE,
@@ -596,7 +596,7 @@ SAID = {
     "While the fire is lit, you can't be Weakened or Poisoned": [P("immune", st=["Weakened", "Poisoned"], **iff("lit"))],
     "While the fire is lit, steam hides you: attacks against you from Short or further take a curse": [P("curseIn", n=1, **iff("lit", "!aClose"))],
     "While the fire is lit, whatever you throw at a foe beyond Close hits as a Burst": [tag("boulder", **iff("lit"))],
-    "While the fire is lit, your Strikes ignore Scale and cover": [P("ignScale", on="strike", **iff("lit")), P("ignCover", **iff("lit"))],
+    "While the fire is lit, your Strikes ignore Scale and cover": [P("ignScale", on="strike", **iff("lit")), P("ignCover", on="strike", **iff("lit"))],
     "When you drop a foe at Close, you prop it in the way until the end of your next turn: you have heavy cover, and other foes must spend an extra action to come to Close to you":
         [trig("drop", "heap", 1, **iff("close"))],
     "While the fire is lit, nothing can push you or knock you Prone": [P("immune", st=["push", "Prone"], **iff("lit"))],

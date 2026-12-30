@@ -38,7 +38,7 @@ A weapon has up to **two** tags. A relic can have three. Pick the ones that desc
 | **Concealable** | Can be hidden on the body; searches miss it unless they're thorough |
 | **Defensive** | Guard Up gives you +3 Defense instead of +2 |
 | **Flame** | Ranged, but reaches only Short. +1 damage at Close, and it sets anything that can burn alight (the GM can make it a hazard) |
-| **Flexible** | Your attacks ignore the Defense bonus from light and heavy cover (full cover still blocks them), and you can use the Hook gambit |
+| **Flexible** | Your attacks ignore light and heavy cover, so you can Press past it too (full cover still blocks them), and you can use the Hook gambit |
 | **Gun** | Ranged. +1 damage, but an Art user who sees the shot can turn the bullet aside with an interrupt and a clash of wills, adding their Will die (a sword carries its wielder's will; a bullet doesn't). It has to be [loaded](#loading) again after each Strike |
 | **Hooked** | You can use the Disarm and Hook gambits (see [Combat](combat.md#gambits)), and Hook costs you 1 less Flame |
 | **Paired** | Once a fight, a Press gives you 2 more Flame |

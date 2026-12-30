@@ -29,7 +29,7 @@ Flame is your momentum in this fight. It starts at **Tier − 1**, rises at the 
 - You gain **2 Flame**.
 - The target's Guard drops by 1 until a Strike lands on them. This is what lets a party gang up on a big foe.
 
-Boons, curses and bonuses to hit are only for attacks that roll: Strikes, gambits and spells. A Press doesn't use up a bonus or a curse on your "first" or "next" attack, and Defense and light or heavy cover don't stop it. Full cover does, because you can't attack through it. An ability that triggers when a Press hits always triggers. If an ability turns a Press aside (makes it miss, cancels it or takes its target out of reach), you gain 1 Flame and nothing else happens. Only then does a Press count as a miss.
+Boons, curses and bonuses to hit are only for attacks that roll: Strikes, gambits and spells. A Press doesn't use up a bonus or a curse on your "first" or "next" attack, and Defense doesn't stop it. [Cover](#range-bands) does: you can't Press someone in cover from Short or further. An ability that triggers when a Press hits always triggers. If an ability turns a Press aside (makes it miss, cancels it or takes its target out of reach), you gain 1 Flame and nothing else happens. Only then does a Press count as a miss.
 
 ??? note "Design note"
 
@@ -126,13 +126,13 @@ The GM names a few features at the start of a fight and says which band they're 
 
 | Feature | Effect |
 | --- | --- |
-| **Cover** | Against attacks from Short or further: **light** cover +1 Defense, **heavy** cover +2, **full** cover can't be attacked from Short or further at all |
+| **Cover** | Against attacks from Short or further: **light** cover +1 Defense, **heavy** cover +2, and no one can Press you from there. **Full** cover can't be attacked from Short or further at all |
 | **High ground** | +1 boon on attacks against foes below you |
 | **Difficult** | Stepping into it is a normal move; moving out of it takes your Sprint as well as your move |
 | **Hazard** | Deals damage when you're pushed into it. A Lingering one also hurts you when you end your turn in it (see below) |
 | **Concealment** | You can [Hide](#holding-back) here. Just standing in it does nothing |
 
-**Cover.** Light cover hides a good part of you (a crate, a market stall, a railing). Heavy cover hides all but a head and an arm (a toll booth, a pillar, an arrow slit). Full cover hides you completely (inside a building, behind a high wall). It only counts against attacks from Short or further: at Close, cover gets in both fighters' way alike, so it does nothing. Full cover blocks attacks from Short or further, but it blocks yours too: if you attack out of it at Short or further, you lose it until your next turn. Cover only protects against attacks from the side it faces; the GM says so when a foe gets behind it. When a rule or ability grants "cover" without saying which, it's light cover.
+**Cover.** Light cover hides a good part of you (a crate, a market stall, a railing). Heavy cover hides all but a head and an arm (a toll booth, a pillar, an arrow slit). Full cover hides you completely (inside a building, behind a high wall). It only counts against attacks from Short or further: at Close, cover gets in both fighters' way alike, so it does nothing. **No one can Press you in cover from Short or further**, foe or hero. They can still Strike you or use a gambit, against your higher Defense, or come to Close and Press you there. An attack that ignores cover gets past this too, but something that only lets your Strikes ignore cover doesn't help a Press. If an interrupt puts you in cover against a Press from range, the Press is turned aside. Full cover blocks attacks from Short or further, but it blocks yours too: if you attack out of it at Short or further, you lose it until your next turn. Cover only protects against attacks from the side it faces; the GM says so when a foe gets behind it. When a rule or ability grants "cover" without saying which, it's light cover.
 
 ### Hazards
 
