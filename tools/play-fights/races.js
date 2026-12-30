@@ -19,7 +19,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   const card = (act, v) => c.locator('[data-act="' + act + '"][data-v="' + v + '"]');
   const snap = () => c.evaluate(() => { const s = KSBDCreator.snapshot(); return { race: s.race, species: s.species, title: s.title, races: s.races, HP: s.HP, armor: s.armor }; });
   await c.evaluate(() => { const K = KSBDCreator; K.template(K.templates[0]); K.S.name = 'T'; K.S.tab = 'origin'; K.render(); });
-  const plain = await snap(); A.deepEqual(plain.race, ['Try Again', 'Own Mind']); A.equal(plain.species, '');
+  const plain = await snap(); A.deepEqual(plain.race, ['Try Again']); A.equal(plain.species, '');
   await card('origin', 'Servant').click(); A.equal(await c.locator('[data-act="people"]').count(), 8);
   for (const s of sv.species) { await card('people', s.name).click(); const n = await snap(); A.deepEqual(n, { race: [s.body, s.sense], species: s.name, title: s.name, races: 1, HP: plain.HP, armor: plain.armor }, s.name); }
   await card('people', 'Xixo Vong').scrollIntoViewIfNeeded(); await shot(c, 'species');
@@ -48,7 +48,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   // one hero at Tier III with only the benefit being tried, foes at Close with 500 HP
   const fight = (race, f, arg) => Promise.race([new Promise((_, no) => setTimeout(() => no(new Error('stuck: ' + race + ' ' + f)), 15000).unref()), p.evaluate(async ([race, src, arg]) => {
     const T = KSBDPlay._t, key = Object.keys(KSBDPlay.heroes).filter(k => KSBDPlay.heroes[k].base === 'cutter' && KSBDPlay.heroes[k].T === 3)[0], h = KSBDPlay.heroes[key];
-    h.attrs = { Might: 2, Grace: 2, Wits: 2, Presence: 2, Guile: 2, Resolve: 2 }; h.halo = 0; h.race = race ? [race] : ['Own Mind'];
+    h.attrs = { Might: 2, Grace: 2, Wits: 2, Presence: 2, Guile: 2, Resolve: 2 }; h.halo = 0; h.race = race ? [race] : ['Cannot Lie'];
     KSBDPlay.setup({ party: { [key]: 'me' }, enc: 'bridge', ask: false, speed: 0, seen: {}, scars: {} });
     for (;;) { const g = KSBDPlay.state(), w = g && g.waiting; if (w && w.kind === 'choose') w.resolve(w.ready[0]); if (w && w.kind === 'act' && !g.busy) break; await new Promise(r => setTimeout(r, 20)); }
     const g = KSBDPlay.state(), u = g.turn.u, foes = g.units.filter(x => x.side === 'foe'); g.fast = true;

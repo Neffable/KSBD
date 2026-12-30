@@ -1477,11 +1477,10 @@
     Guile: [["The Setup", "Your first gambit against each foe can't miss."], ["Right Where You Want Them", "Your first Strike against each foe can't miss. It can still be clashed."]],
     Resolve: [["Iron Will", "The first status a foe puts on you in a fight doesn't take hold."], ["Not Yet", "Once a fight, when a hit would defeat you, you stay up and can't be hurt until the end of your next turn. Then you fall, unless the fight is over."]]
   };
-  // What a hero's Origin or Servant species gives (origins.md): one benefit in fights, one outside them, always on.
+  // What a hero's Origin or Servant species gives (origins.md): a benefit in fights and, for all but humans, one outside them, always on.
   // The words here match the rules; tools/play-fights/races.js checks they do
   var RACES = {
     "Try Again": "When your Strike misses, you keep all the Flame you wagered, even if you Declared it.",
-    "Own Mind": "Nobody can control your mind or make you afraid. (Statuses in a fight, such as Hatred, still land on you.)",
     "Black Flame": "When a foe at Close hits you with a Strike, it takes damage equal to half your Tier (rounded up). Armor doesn't help.",
     "Nothing Under the Mask": "You have no flesh, only the mask. You can't be Poisoned, Blinded or Bleeding, in a fight or out of one.",
     "Cracked Shell": "Each time you become bloodied, your fire bursts out. Everyone else at Close, friend or foe, takes damage equal to twice your Tier. Armor doesn't help.",
@@ -1501,7 +1500,7 @@
     "Clutch-Sense": "You can speak with your clutch-sisters at any distance.",
     "Gate Keeper": "Touch a door and you know where it leads and who last went through it."
   };
-  var RACE_OF = { Human: ["Try Again", "Own Mind"], Devil: ["Black Flame", "Nothing Under the Mask"], Angel: ["Cracked Shell", "Cannot Lie"],
+  var RACE_OF = { Human: ["Try Again"], Devil: ["Black Flame", "Nothing Under the Mask"], Angel: ["Cracked Shell", "Cannot Lie"],
     // the Servant peoples there were before December 2026's seven species, for a character saved then
     Goblin: ["Blood in the Air", "Scent of Feeling"], "Kind Person": ["Too Big to Break", "Porter's Back"], Rootless: ["Long Limbs", "Splinter-Sense"] };
   // the part of a benefit that the clauses of any other passive can say (genSetup); the rest asks race(u, name) where it matters

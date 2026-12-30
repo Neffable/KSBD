@@ -1252,8 +1252,8 @@
   // A Servant's species: one of the ready-made ones, or their own (S.species), with a Body and a Sense from the same lists
   function speciesNow() { return S.people === OWN ? S.species : byName(origin(S).species, S.people); }
   function speciesName() { return S.people === OWN ? S.species.name.trim() || "Own species" : S.people; }
-  // both of the character's always-on benefits, by name (RACES in play.js runs the ones that matter in a fight)
-  function raceOf() { var f = originFeatures(); return [f.fight.name, f.outside.name]; }
+  // the character's always-on benefits, by name; a human has none outside fights (RACES in play.js runs the ones that matter in a fight)
+  function raceOf() { var f = originFeatures(); return [f.fight, f.outside].filter(Boolean).map(function (b) { return b.name; }); }
 
   // ------------------------------------------------------------ owned techniques
   function nodeInfo(t, id) {
@@ -1705,7 +1705,7 @@
     var det = '<div class="kc-detail">' + (o.plays ? '<p class="kc-lore">' + esc(o.blurb) + "</p>" : "");
     if (o.species) det += speciesPanel(o);
     if (o.orders) det += '<div class="kc-row"><span class="kc-row-k">Order</span>' + seg(o.orders.map(function (p) { return { v: p.name, label: esc(p.name) }; }), S.order, "order") + '</div><p class="kc-hint">' + esc(byName(o.orders, S.order).text) + "</p>";
-    det += feat("In fights", f.fight.name, f.fight.text) + feat("Outside fights", f.outside.name, f.outside.text);
+    det += feat("In fights", f.fight.name, f.fight.text) + (f.outside ? feat("Outside fights", f.outside.name, f.outside.text) : "");
     if (!S.fated) det += feat("Nature", o.nature.name, o.nature.text);
     if (o.death) det += feat("Death", "", o.death);
     o.extras.filter(function (e) { return !/foe template/i.test(e.name); }).forEach(function (e) { det += feat(e.name, "", e.text); });
@@ -2629,7 +2629,7 @@
     h += '<section class="page"><header class="sheet-head small"><div class="title">Build</div><div class="subtitle">' + esc(S.name || "Origin · Discipline · Trees") + "</div></header>";
     h += '<div class="two"><div class="panel"><h4>Origin</h4>';
     if (o.species && S.people === OWN && S.species.job.trim()) h += F(6, S.species.job, "What Koss made them for");
-    h += F(6, of.fight.name, "In fights") + F(6, of.outside.name, "Outside fights") + "<h4>Nature</h4>" + '<p class="fill">' + esc(nat.name + (S.fated && S.destiny ? ": my destiny is to " + S.destiny : "")) + "</p></div>";
+    h += F(6, of.fight.name, "In fights") + (of.outside ? F(6, of.outside.name, "Outside fights") : "") + "<h4>Nature</h4>" + '<p class="fill">' + esc(nat.name + (S.fated && S.destiny ? ": my destiny is to " + S.destiny : "")) + "</p></div>";
     h += '<div class="panel"><h4>Discipline ladder</h4><div class="ladder">';
     var rungs = [["I", "Core trait", d.core.name], ["II", d.core.upgrade ? "Trait upgrade" : "Ability", d.core.upgrade ? d.core.name + "+" : ""], ["III", d.halo.upgrade ? "Halo upgrade" : "Ability", d.halo.upgrade ? d.halo.name + "+" : ""], ["IV", "Mastery", S.mastery], ["V", "Ability", ""]];
     rungs.forEach(function (r, i) {
@@ -2685,7 +2685,7 @@
     h += '<div class="cols">';
     function card(title, sub, text, slot, weapon) { return '<div class="rc"><b>' + esc(title) + "</b>" + (slot ? ' <span class="sl">' + esc(slot) + "</span>" : "") + (weapon ? ' <span class="sl">' + esc(weapon.join(" or ")) + "</span>" : "") + (sub ? ' <span class="rs">' + esc(sub) + "</span>" : "") + " " + esc(text) + "</div>"; }
     h += "<h4>Origin: " + esc(originLbl) + "</h4>";
-    h += card(of.fight.name, "In fights", of.fight.text) + card(of.outside.name, "Outside fights", of.outside.text);
+    h += card(of.fight.name, "In fights", of.fight.text) + (of.outside ? card(of.outside.name, "Outside fights", of.outside.text) : "");
     if (o.orders) h += card(S.order, "Order", byName(o.orders, S.order).text);
     if (S.fated) D.fated.forEach(function (f) { h += card(f.name, "The Fated", f.text); });
     else h += card(nat.name, "Nature", nat.text);
