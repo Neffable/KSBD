@@ -867,50 +867,6 @@ def rider(tall, H):
     return G
 
 
-# ------------------------------------------------------------ Invincible Heavy Crashing Wave: down through the wave
-
-def crashing_wave(tall, H):
-    k = "cwt" if tall else "cww"
-    names = [["The Wave"], ["Nothing to", "Cling To"], ["Off the", "Mountain"]]
-    if tall:
-        G = _columns(H, names, across=lambda y: 4 * sin(y / 50))
-        w, h = S, G["h"]
-    else:
-        dip = lambda x: 44 * sin((x - 60) / 150)
-        rows = {1: 300, 2: 416, 3: 606, 4: 782}
-        cols = {0: (100, 252), 1: (412, 570, 728), 2: (888, 1040)}
-        z = {}
-        for (b, T), hs in ((k, v) for k, v in H.items() if not isinstance(k, str)):
-            n, xs = len(hs), cols[b]
-            use = [xs[len(xs) // 2]] if n == 1 else (xs[0], xs[-1]) if n == 2 else xs
-            row = [[x, rows[T] + dip(x)] for x in use]
-            z[b, T] = row if n <= len(use) else row + [[x, rows[T] + dip(x) + 66] for x in reversed(use)][:n - len(use)]
-        G = _wide(1010, [570, 116], [570, 920], z)
-        w, h = W, 1010
-        G["labels"] = [[190, 300, ["The Wave"], 0], [570, 236, ["Nothing to Cling To"], 1], [964, 190, ["Off the Mountain"], 2]]
-        G["tiers"] = [[24, 300, 1], [24, 440, 2], [24, 620, 3], [24, 770, 4]]
-    art = gradient(k + "A", [(0, "#f0d9a8"), (.22, "#a9c4bd"), (.4, "#1c4a5e"), (1, "#050f18")]) + rect(0, 0, w, h, f"url(#{k}A)")
-    s = .42 if tall else 1
-    # the crest, curling over with its fingers of foam
-    if not tall:
-        art += path("M1144 60 C900 -30 560 -40 330 60 C150 140 40 260 -6 420 V1016 H1144 Z", INK, 5, "#2f7389")
-        art += path("M-6 420 C60 220 220 90 420 44 C330 110 300 160 316 214 C240 200 180 250 176 312 C110 310 60 360 -6 480 Z", INK, 4, "#f3f7f2")
-    r = rolls(13)
-    n = 9 if tall else 7
-    for i in range(n):  # one wave after another, darker as it goes down
-        y = h * (.2 + i * .8 / n)
-        amp, lon = (9, 21) if tall else (44, 150)
-        f = lambda x: y + amp * sin((x - 60) / lon + (i * 1.3 if tall else 0))
-        pts = [(x * w / 48, f(x * w / 48)) for x in range(-1, 50)]
-        c = ("#2f7389", "#28667c", "#215a70", "#1a4d63", "#144056", "#0f3448", "#0b293b", "#081f2f", "#061826")[i + (0 if tall else 1)]
-        art += polygon([(-9, h + 9)] + pts + [(w + 9, h + 9)], INK, 3, c)
-        for x in range(0, w + 1, 26 if tall else 40):  # foam
-            art += circle(x + next(r) * 14, f(x) + 3 * s, (5 + 9 * next(r)) * s, "#f3f7f2", f' opacity="{max(.12, .9 - i * .12):.2f}"')
-        art += polygon([(x, q + 34 * s) for x, q in pts], "#bfe3ea", 3 * s, more=f' opacity="{max(.1, .5 - i * .06):.2f}"', close=False)
-    G["art"] = art + _spray(4, 24 if tall else 60, w, h * .3, lambda x, y, q: circle(x, y, (2 + 6 * q) * s, "#f3f7f2"))
-    return G
-
-
 # ------------------------------------------------------------ Fierce Horse Soul: a chain that never lets go
 
 def fierce_horse(tall, H):
@@ -977,6 +933,5 @@ FIGURES = {
     "Howl of the Cursed": (howl, look("#ffd23f", "#6b2348", "#150e20", "#8a72ae", "#eadcff")),
     "Vertigo Bullet": (vertigo_bullet, look("#ffd04a", "#7c2a6c", "#1d0c1b", "#a5668f", "#ffd9f4")),
     "Rider of the Endless Path": (rider, look("#ff9d5c", "#4c469a", "#12112a", "#8582b8", "#f0ecff")),
-    "Invincible Heavy Crashing Wave": (crashing_wave, look("#7fe3f2", "#17607a", "#081a24", "#6fa0b0", "#eafaff")),
     "Fierce Horse Soul": (fierce_horse, look("#ffd77a", "#2c6a4c", "#0d1c15", "#7fae95", "#e4f7ec")),
 }

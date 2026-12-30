@@ -4099,6 +4099,28 @@ Seven ways of buying through the rings were played against four through the old 
 
 `python3 tools/combat-sim/pankrash_rings.py` runs the table for both trees. `pankrash.py` still plays the branches one by one.
 
+## Crashing Wave as currents
+
+On 31 December 2026 [Invincible Heavy Crashing Wave](styles.md#invincible-heavy-crashing-wave) lost its three branches. Its abilities lie on four currents that meet and split on the way down, and in a fight each one works only while your Depth is at least its Tier. Of its 34 abilities 20 are left: six went into others and eight are gone. That gives more for the same XP, so the test compares fighters with the same XP: 9, 17, 32, 49 and 66 at Tiers I to V, on top of the Form.
+
+A beggar for each current was played against one for each old branch. Wins in 100, from the weakest to the strongest, in the same fights. Each fought 960 times a cell, which is good to about 3 points.
+
+| Tier | Party, currents | Party, branches | Party, no style | Alone, currents | Alone, branches | Alone, no style |
+| --- | --- | --- | --- | --- | --- | --- |
+| I | 87–89 | 87–89 | 83 | 78–83 | 78–83 | 79 |
+| II | 84–89 | 83–88 | 77 | 81–90 | 80–90 | 79 |
+| III | 91–93 | 88–92 | 84 | 92–95 | 87–94 | 82 |
+| IV | 90–93 | 90–91 | 81 | 91–92 | 89–92 | 83 |
+| V | 91–93 | 91–92 | 80 | 97–98 | 96–97 | 91 |
+
+- **The best way through is as strong as it was,** and the others have caught up with it. Over all Tiers a current adds 9 to 10 points with a party and 5 to 8 alone. The old branches added 7 to 9 and 4 to 8.
+- **The Rip is weakest alone at Tiers I and II,** where there's often nobody to throw anyone into.
+- **Sinking is quick enough.** With a crowd at Close you start at Depth 2, and one cup a turn makes it 3 on the second turn. Someone with a purse of 2 gets little out of the style, as before.
+- **The quickest way to the capstone is 30 XP** with the Form, straight down one current. The whole tree is 101.
+- **Not played by the script:** *Whatever's to Hand*, the capstone, and choosing where to leave people. It pushes only when that would hurt.
+
+`python3 tools/combat-sim/crashing_currents.py 960 sea:flood sea:rip sea:jug sea:blood now:wave now:low now:off` runs the table. `crashing_wave.py` still plays the branches one by one.
+
 ## Clashes without Tier
 
 Both sides of a [clash of wills](combat.md#clash-of-wills) used to add their Tier to the Flame they wagered. Since 29 December 2026 the higher wager wins. Between fighters of the same Tier nothing changes, because both added the same number.

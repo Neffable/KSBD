@@ -1248,21 +1248,19 @@ SAID = {
     "On a hit the blast carries on: every other foe behind your Quarry, out to Medium, takes half as much": [A(blast=1)],
 
     # ---- Invincible Heavy Crashing Wave (the wave, Depth and Drink are written out in play.js)
-    "Your Strikes reach Short, and the wave can start there": [P("reach", n=1, on="strike")],
-    "Once a fight, a Strike whose wave doesn't stop at your Depth: it catches every foe within Medium of you, and every body of every mob there": [strike()],
-    "Once a fight, hold out your bowl and take whatever they give you": [me("beg")],
+    "Once a fight, a Strike whose wave doesn't stop at your Depth: it catches every foe within Medium of you, and every body of every mob there": [strike(halo6=1)],
+    "At Depth 5 or more, it reaches Long": NOTE,
+    "Once a fight, hold out your bowl": [me("beg")],
     "Until the start of your next turn, each foe's Strike that hits you adds 1 to your Depth, past its limit": NOTE,
     "It lasts until the end of that turn": NOTE,
-    "While you have no Burden, add half your Depth to your Guard": [P("guard", n="hD", **iff("poor"))],
+    "Add half your Depth to your Guard": [P("guard", n="hD")],
     "Improvised weapons are Medium in your hands, with no curse: a bench, a door, a cartwheel, somebody's uncle": NOTE,
-    "Foes pushed off Extreme or into a drop are out of the fight": [tag("cliff")],
+    "After the wave, you can push the last foe it caught one band": NOTE,
+    "A foe you push into a drop or off Extreme is out of the fight (not Elites or Legends)": [tag("cliff")],
     "A foe you push into a wall or another foe stops there and takes damage equal to half your Tier (rounded up), and so does whoever it hits": [P("pushCrash", n="hT", stop=1)],
-    "Foes thrown by the same wave don't hit each other": NOTE,
-    "When you push a foe into a wall or another foe, add your damage bonus to the damage": [P("pushCrash", n="E", stop=1)],
-    "Your pushes move foes of any size": [tag("pushScale")],
-    "When you Strike a foe bigger than a person, every body its wave catches takes 1 more damage": [tag("bigWave")],
-    "Lash out with whatever's there: a wet coat, a rope, a tablecloth, somebody's belt": NOTE,
-    "It grabs a foe at Short: pull it to Close and it's Immobile": [A(kind="gambit", reach=1, pullIn=1, st=["Immobile"])],
+    "After the wave, you can push the foe you Struck and every foe it caught as many bands as half your Depth (Driving Force adds one, and it's never more than 3)": NOTE,
+    "A drop takes Elites out of the fight too": [tag("cliff")],
+    "A foe pushed into a wall or another foe takes half your Tier (rounded up) plus your damage bonus, and so does whoever it hits": [P("pushCrash", n="hTE", stop=1)],
 }
 
 # ------------------------------------------------------------ talents and masteries

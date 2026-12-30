@@ -99,11 +99,11 @@ OWN_WORDS = {
     "Murderous Blade": r"\bHunger\b|\bweapon would drink\b",
     "Vertigo Bullet": r"\bVertigo\b",
     "Rider of the Endless Path": r"\bSpeed\b",
-    "Invincible Heavy Crashing Wave": r"\bDepth\b|\bthe wave\b|\byour wave\b|\bcups\b|\byou Drink\b",
+    "Invincible Heavy Crashing Wave": r"",  # the whole tree works only in Rising Tide
     "Twenty Five Purities Path": r"\bClarity\b|\bthe eye\b|\bclear moment\b|\bStill Water\b",
 }
 # ...and these, which name such a thing but do something without it too
-OWN_NOT = {"Kettle Body", "Fold the Wind", "Fingertip Push", "Two Palms, One Wave", "Nowhere to Hide"}
+OWN_NOT = {"Kettle Body", "Fold the Wind", "Fingertip Push", "Nowhere to Hide"}
 
 
 def own_form(tree, form, node):
@@ -430,6 +430,8 @@ FIRST_ELEMENT, ELEMENTS = "Your first element", {"Any two elements": 2, "All fiv
 # Pankrash Circle Fighting has rings in place of branches: any two nodes of a ring open the
 # next one in, and the innermost ring is all keystones. A side trip hangs off the Form.
 RING = re.compile(r"^\*\*(Ring|Side trip): (.+?)\*\*(?: \((.+?)\))?\.( Every ability on this ring is a keystone\.)?$", re.M)
+# Crashing Wave has currents (styles.md#the-currents): they meet and split, and one of the four has no keystone.
+CURRENT = re.compile(r"^\*\*Current: (.+?)\*\*(?: \((.+?)\))?\.(?: Keystone \*\*(.+?)\*\*\.)?$", re.M)
 ANY_OF = re.compile(r"^Any (two|three) of (.+)$")
 
 
@@ -492,6 +494,9 @@ def parse_trees(docs, fname, kind):
         else:
             t["form"] = {"name": plain(fm.group(1)), "text": plain(fm.group(2))}
             heads = list((WEB_BRANCH if web else BRANCH).finditer(body))
+            if not heads and CURRENT.search(body):
+                heads = list(CURRENT.finditer(body))
+                t["currents"] = True
             if not heads:
                 heads = list(RING.finditer(body))
                 t["rings"] = True
@@ -513,7 +518,7 @@ def parse_trees(docs, fname, kind):
             elif web:
                 br = {"name": plain(bm.group(1)), "theme": plain(bm.group(2) or ""), "keystone": None}
             else:
-                br = {"name": plain(bm.group(1)), "theme": plain(bm.group(2) or ""), "keystone": plain(bm.group(3))}
+                br = {"name": plain(bm.group(1)), "theme": plain(bm.group(2) or ""), "keystone": plain(bm.group(3)) if bm.group(3) else None}
             for tier, name, typ, needs, eff in rows[1:]:
                 tc = type_cell(typ)
                 _need(tc and tc[0] in TYPES, where, f"the type of node {plain(name)}")
@@ -774,6 +779,8 @@ def link_trees(trees, fname_of, words=()):
                         n["keystone"] = True
                     if n["branch"] == bi and n.get("any"):
                         _need(sum(x["branch"] == n["any"]["b"] and x["tier"] <= n["tier"] for x in t["nodes"]) >= n["any"]["n"], where, f"enough nodes on the ring before {n['name']}")
+                continue
+            if t.get("currents") and not br["keystone"]:
                 continue
             k = next((x for x in t["nodes"] if x["name"] == br["keystone"]), None)
             _need(k and k["branch"] == bi and k["tier"] == 4, where, f"the keystone of branch {br['name']}")
