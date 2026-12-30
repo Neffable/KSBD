@@ -103,7 +103,7 @@ const srv = http.createServer((q, s) => {
     }, [nodes, form, loadout, more]);
     await p.reload(); await p.waitForTimeout(300);
     await p.locator('#ksbd-creator .kc-step').nth(1).click(); // any press saves the build as the page now reads it
-    const out = await p.evaluate(key => { const s = JSON.parse(localStorage[key]), h = Object.values(JSON.parse(localStorage['ksbd-play-roster-v1'] || '{}')).find(x => x.name === 'Old Hand'); return { nodes: s.nodes, form: s.form, loadout: s.loadout, newRoads: s.newRoads, newWeb: s.newWeb, newRings: s.newRings, newSea: s.newSea, newPoint: s.newPoint, newFlake: s.newFlake, play: h && { form: h.form, clan: h.clan, abil: h.abil, actions: h.plan.actions.map(x => x.name) } }; }, key);
+    const out = await p.evaluate(key => { const s = JSON.parse(localStorage[key]), h = Object.values(JSON.parse(localStorage['ksbd-play-roster-v1'] || '{}')).find(x => x.name === 'Old Hand'); return { nodes: s.nodes, form: s.form, loadout: s.loadout, newRoads: s.newRoads, newWeb: s.newWeb, newRings: s.newRings, newSea: s.newSea, newPoint: s.newPoint, newMoon: s.newMoon, newFlake: s.newFlake, play: h && { form: h.form, clan: h.clan, abil: h.abil, actions: h.plan.actions.map(x => x.name) } }; }, key);
     await c.close(); return out;
   };
   const full = ['root', 'Chariot Sprint', 'Never Tires', 'Run It Down', 'Herd Sense', 'Close and Pin', 'Without Harm', 'Quelling Finger', 'Quarry Taken', 'Constitution', 'Hardship', 'Store the Breath', 'Evil-Quelling Fist', 'cap'];
@@ -128,10 +128,7 @@ const srv = http.createServer((q, s) => {
   old = await oldSave({ [LK]: ['root', 'Flicker Kick', 'Flicker Again', 'Is That All?', 'Hands in Sleeves', 'They All Saw That', 'Perhaps You Were Worthy', 'Sweep', 'Mock the Fallen', 'Laugh at Them', 'Shame'] }, LK, ['t:' + LK + ':Is That All?', 't:' + LK + ':Shame', 't:' + LK + ':Sweep']);
   A.deepEqual(old.nodes[LK], ['root', 'Flicker Kick', 'Is That All?', 'Hands in Sleeves', 'They All Saw That', 'Not Worthy After All', 'Sweep', 'Mock the Fallen', 'Laugh at Them', 'Shame']); A.deepEqual(old.loadout, ['t:' + LK + ':Sweep']);
   ['Shame', 'Is That All?', 'Not Worthy After All'].forEach(n => A(old.play.abil.includes(n), n + ' reaches play mode'));
-  // and Howl of the Cursed the same day: Flesh Knits became Nothing Holding It Back, and Know the Signs went into Breathe First
   const HC = 'Howl of the Cursed';
-  old = await oldSave({ [HC]: ['root', 'Know the Signs', 'Claws Come Out', 'Feed', 'Flesh Knits'] }, HC);
-  A.deepEqual(old.nodes[HC], ['root', 'Claws Come Out', 'Feed', 'Nothing Holding It Back']);
   old = await oldSave({ [LK]: ['root', 'Hands in Sleeves', 'Sweep'] }, LK);
   A.deepEqual(old.nodes[LK], ['root', 'Hands in Sleeves']); // its XP comes back
   // Rider of the Endless Path tidied up the same day: two nodes became others, and one is part of No Fare, No Toll now
@@ -179,6 +176,13 @@ const srv = http.createServer((q, s) => {
   old = await oldSave({ [KI]: ['root'] }, KI, [], { point: undefined }); A.equal(old.newPoint, false);
   old = await oldSave({ [KI]: DOWN }, KI); A.deepEqual(old.nodes[KI], DOWN); A.equal(old.newPoint, false); // four, three, two and one, and one keystone opens the capstone
   A.deepEqual((await oldSave({ [KI]: ['root', 'Count the Points', 'Breathing Method', 'Pin-Prick', 'Two-Point Blow'] }, KI)).nodes[KI], ['root', 'Count the Points', 'Breathing Method']); // not side by side
+  // Howl of the Cursed as a moon (31 December 2026): the same, and each ability opens the ones it's joined to
+  const ACROSS = ['root', 'Bad Blood', 'The Howl', 'The Bite', 'Eyes Stay Yours', 'Old Fear', 'Hackles Up', 'The Pack', 'It Knows My Name', 'cap'];
+  old = await oldSave({ [HC]: ['root', 'Claws Come Out', 'Feed', 'Maul', 'Bigger Than the Door', 'Half-Changed'] }, HC, ['t:' + HC + ':Maul'], { moon: undefined });
+  A.deepEqual(old.nodes[HC], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newMoon, true); A.equal(old.play.form, 'Cursed Flesh');
+  old = await oldSave({ [HC]: ['root'] }, HC, [], { moon: undefined }); A.equal(old.newMoon, false);
+  old = await oldSave({ [HC]: ACROSS }, HC); A.deepEqual(old.nodes[HC], ACROSS); A.equal(old.newMoon, false); // two keystones open the capstone
+  A.deepEqual((await oldSave({ [HC]: ['root', 'Bad Blood', 'Pounce', 'Maul'] }, HC)).nodes[HC], ['root', 'Bad Blood']); // not joined
   // Flying Snow's snowflake (the same day): the Form stays, and so does what another tree needs
   const FS = 'Flying Snow', ARMS = ['root', 'Fingertip Push', 'High Ground Always', 'Leap the Field', 'Flight', 'Weightless Blade', 'Snow Settles', 'Light Again', 'cap'];
   old = await oldSave({ [FS]: ['root', 'On One Leaf', 'Snow Veil', 'Drift Aside', 'Hailstone', 'Descend'] }, FS, ['t:' + FS + ':Descend'], { flake: undefined });

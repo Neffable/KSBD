@@ -1,5 +1,5 @@
-"""Trees drawn in a shape that fits their art: a sword, rings, a road, a web, a circle, currents, a point, a snowflake, and the
-seventeen in hooks/tree_figures.py.
+"""Trees drawn in a shape that fits their art: a sword, rings, a road, a web, a circle, currents, a point, a moon, a snowflake, and the
+sixteen in hooks/tree_figures.py.
 
 Not a MkDocs hook: hooks/creator_data.py, hooks/style_pages.py and
 tools/tree-diagrams/make.py load it, so the character builder and the rules
@@ -20,8 +20,8 @@ tree_layout's (w, h, boxes, chips, edges; rows and heads are empty), and
              the picture and not boxes; its boxes then only say where the words go
     "min":   the smallest scale at which the wide layout can still be read
 
-The sword, the rings, the road, the web, the circle, the currents, the point and the snowflake have their places written out by hand here. A new
-or renamed node in one of those eight needs a place in that tree's table below. In
+The sword, the rings, the road, the web, the circle, the currents, the point, the moon and the snowflake have their places written out by hand here. A new
+or renamed node in one of those nine needs a place in that tree's table below. In
 the others, places come from hooks/tree_places.json, which
 tools/tree-diagrams/make.py brings up to date by itself. Either way, a tree with a
 node that has no place gets a warning (which stops the strict build) and falls back
@@ -848,6 +848,110 @@ def _point(t, tall, host):
     return _result("point", w, h, boxes, {}, edges, art, over, look, wedges=wedges, min=0.8)
 
 
+# ------------------------------------------------------------ Howl of the Cursed: one moon that fills
+
+# Four slivers, one for each Tier. [the ability, how far below the middle of a moon 440 across to its edge, its name in lines]
+MOON = [{"Claws Come Out": (-262, "Claws|Come Out"), "Thick Pelt": (-132, "Thick|Pelt"), "Bite Your Tongue": (0, "Bite Your|Tongue"), "The Howl": (132, "The|Howl"), "Bad Blood": (262, "Bad|Blood")},
+        {"Feed": (-296, "Feed"), "Pounce": (-150, "Pounce"), "Come Back": (0, "Come|Back"), "Eyes Stay Yours": (150, "Eyes Stay|Yours"), "The Bite": (296, "The Bite")},
+        {"Maul": (-296, "Maul"), "Nothing Holding It Back": (-150, "Nothing|Holding|It Back"), "Hackles Up": (0, "Hackles|Up"), "Old Fear": (150, "Old Fear"), "Turn on Them": (296, "Turn on|Them")},
+        {"Bigger Than the Door": (-216, "Bigger|Than the|Door"), "It Knows My Name": (-52, "It Knows|My Name"), "The Beast Learns": (84, "The Beast|Learns"), "The Pack": (224, "The|Pack")}]
+MOON_NODES = dict.fromkeys(n for sliver in MOON for n in sliver)
+WOLF = ("M178 8L150 22C140 26 132 32 126 40L110 30L114 54C98 72 88 92 78 118C58 146 42 180 42 212C41 228 46 240 52 246C30 250 14 240 4 218C-2 246 22 266 54 264L118 264C120 255 112 251 102 251"
+        "C110 238 116 226 122 212L128 264L154 264C154 256 148 251 142 250C147 220 147 190 142 164C151 140 151 116 146 92C150 78 156 66 163 56L178 40L156 45L187 19Z")
+
+
+def _moon(t, tall, host):
+    if tall:
+        w, h, cy, r, bw, bh, size, form, cap, big = 366, 588, 272, 178, (60, 61, 61, 62), (24, 32, 42), 9.6, (183, 538, 236, 40), (183, 34, 236, 40), (14, 14.5)
+    else:
+        w, h, cy, r, bw, bh, size, form, cap, big = 1040, 1426, 720, 480, (148, 156, 156, 152), (62, 78, 98), 21, (520, 1346, 600, 92), (520, 86, 560, 92), (30, 31)
+    cx, k, u = w / 2, r / 440, "mot" if tall else "mow"
+    nodes, boxes, wedges, at, over = _nodes(t), {}, {}, {}, ""
+
+    def edge(a, y):  # a: -1 the left rim, 1 the right one; y from the middle
+        return cx + a * math.sqrt(max(0, r * r - y * y))
+
+    def put(key, x, y, bx, by, lines, size, fill, label="", rad=12):
+        n, lw = nodes[key], max(sum(_WIDTHS.get(c, .9) for c in ln) for ln in lines)
+        size = round(min(size, (bx - (6 if tall else 14)) / lw), 1)
+        a, b, q = x - bx / 2, y - by / 2, rad * (.45 if tall else 1)
+        boxes[key] = {"name": n["name"], "label": label, "lines": lines, "tier": n["tier"], "need": "", "x": x - lw * size / 2 - 2, "y": y - size * .58 * len(lines) - 1, "w": lw * size + 4, "h": size * 1.16 * len(lines) + 2, "chips": []}
+        wedges[key] = [f"M{_d(a + q, b)}H{_n(a + bx - q)}Q{_d(a + bx, b, a + bx, b + q)}V{_n(b + by - q)}Q{_d(a + bx, b + by, a + bx - q, b + by)}H{_n(a + q)}Q{_d(a, b + by, a, b + by - q)}V{_n(b + q)}Q{_d(a, b, a + q, b)}Z", size, lines, fill]
+        at[key] = (x, y)
+
+    put("root", *form, ["Cursed Flesh"], big[0], "#27567a", "Form", 20)
+    for c, sliver in enumerate(MOON):
+        for key, (y, broken) in sliver.items():
+            lines, y = broken.split("|"), y * k
+            x = (edge(-1 + c / 2, y) + edge(-.5 + c / 2, y)) / 2
+            put(key, x, cy + y, bw[c], bh[len(lines) - 1], lines, size, ("#16203c", "#26345f", "#54291a", "#7a1616")[c if key != "The Beast Learns" else 2], "Keystone" if nodes[key].get("keystone") else "")
+    put("cap", *cap, ["The Last Moon"], big[1], "#5a0d0d", "Capstone", 30)
+
+    # the sky, and the moon in it: a sliver brighter for every Tier
+    roll = _ink.rolls(29)
+    art = (f'<defs><linearGradient id="{u}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#070b18"/><stop offset=".6" stop-color="#131a33"/><stop offset="1" stop-color="#0a0a12"/></linearGradient>'
+           f'<radialGradient id="{u}g" gradientUnits="userSpaceOnUse" cx="{_n(cx)}" cy="{cy}" r="{_n(r * 1.4)}"><stop offset=".66" stop-color="#ffe7b0" stop-opacity=".42"/><stop offset="1" stop-color="#ffe7b0" stop-opacity="0"/></radialGradient></defs>')
+    art += _rect(0, 0, w, h, f"url(#{u})")
+    for _ in range(50 if tall else 90):
+        art += _circle(next(roll) * w, next(roll) * h * .85, (.5 + next(roll)) * (.8 if tall else 1.8), "#ffffff", f' opacity="{.2 + .4 * next(roll):.2f}"')
+    art += _circle(cx, cy, r * 1.4, f"url(#{u}g)") + _circle(cx, cy, r, "#ffe9a8")
+
+    def terminator(a, more=""):  # from the top of the moon to its foot, a of the way across
+        return f"M{_d(cx, cy - r)}A{_n(max(.1, abs(a) * r))} {_n(r)} 0 0 {1 if a > 0 else 0} {_d(cx, cy + r)}" + more
+    for a, colour in ((.5, "#d3c9a8"), (0, "#8f98ae"), (-.5, "#59668a")):
+        art += _path(terminator(a, f"A{_n(r)} {_n(r)} 0 0 1 {_d(cx, cy - r)}Z"), "#ffffff", 1.2 if tall else 3, colour, ' stroke-opacity=".55"')
+    for _ in range(22):
+        a, q = next(roll) * math.tau, (r * .9) * math.sqrt(next(roll))
+        size_ = r * (.03 + .07 * next(roll))
+        art += _circle(cx + q * math.cos(a), cy + q * math.sin(a), size_, "#000000", ' opacity=".07"')
+    art += _circle(cx, cy, r, "none", f' stroke="#fff6d8" stroke-width="{2 if tall else 5}"')
+    # the hill, and the beast on it: its howl runs up the rim
+    top, foot = form[1] - form[3] / 2, r * .8
+    mouth = (edge(-1, foot), cy + foot)
+    s = (top - mouth[1]) / 252
+    art += _path(f"M0 {_n(top + 16 * s)}Q{_d(w * .25, top - 24 * s, w * .5, top - 10 * s)}Q{_d(w * .8, top + 4 * s, w, top - 40 * s)}V{h}H0Z", "none", 0, "#05060b")
+    art += f'<path transform="translate({_n(mouth[0] - 180 * s)} {_n(top - 264 * s)}) scale({s:.3f})" d="{WOLF}" fill="#05060b" stroke="#ffe7b0" stroke-width="3" stroke-linejoin="round"/>'
+
+    def rim(side, y0, y1, ln):  # along the rim, in short steps
+        n = 26
+        for i in range(1, n + 1):
+            y = y0 + (y1 - y0) * (1 - math.cos(math.pi * i / n)) / 2
+            ln.to(edge(side, y), cy + y)
+        return ln
+    edges = []
+    for key in MOON[0]:
+        x, y = at[key]
+        edges.append(("root", key, False, rim(-1, foot, y - cy, _Line(*mouth)).to(x - bw[0] / 2, y)))
+    for c, sliver in enumerate(MOON[1:], 1):
+        for key in sliver:
+            if len(nodes[key]["needs"]) != 1 or any(a["n"] not in MOON[c - 1] for a in nodes[key]["needs"][0]):
+                raise ValueError(f"Howl of the Cursed: {key} must need one of the abilities a sliver to its left in MOON (hooks/tree_shapes.py)")
+            for a in nodes[key]["needs"][0]:
+                (x, y), (x1, y1) = at[a["n"]], at[key]
+                edges.append((a["n"], key, False, _Line(x + bw[c - 1] / 2, y).to(x1 - bw[c] / 2, y1)))
+    for key in (b["keystone"] for b in t["branches"]):
+        x, y = at[key]
+        edges.append((key, "cap", True, rim(1, y - cy, -r, _Line(x + bw[3] / 2, y).to(edge(1, y - cy), y)).to(cx, cap[1] + cap[3] / 2)))
+    for colour, some, wide in (("#0a0f20", [e for e in edges if e[0] != "root" and not e[2]], 4.6 if tall else 12), ("#5f9fca", [e for e in edges if e[0] != "root" and not e[2]], 2.4 if tall else 6), ("#2f7fb0", [e for e in edges if e[0] == "root"], 5 if tall else 13), ("#a8700f", [e for e in edges if e[2]], 5 if tall else 13)):
+        art += _path(" ".join(e[3].d for e in some), colour, wide, more=' stroke-linecap="round" stroke-linejoin="round"')
+    edges = [{"from": a, "to": b, "dotted": False, "gold": gold, "d": ln.d} for a, b, gold, ln in edges]
+
+    def say(x, y, lines, size, fill="#f0e6d2"):
+        return "".join(_text(x, y + i * size * 1.35, ln, size, fill, serif=False, halo="", weight=600) for i, ln in enumerate(lines))
+    q, y = (8, 73) if tall else (20, 184)
+    for x, a, tier, name in zip((44, 122, 236, 314) if tall else (130, 330, 690, 890), (-.5, 0, .5, 1), ROMAN[1:], ("Crescent", "Half", "Nearly full", "Full")):
+        mx = x - (24 if tall else 58)
+        over += _circle(mx, y, q, "#232c4a", f' stroke="#fff6d8" stroke-width="{1 if tall else 2.4}"')
+        over += _path(f"M{_d(mx, y - q)}A{q} {q} 0 0 0 {_d(mx, y + q)}A{_n(max(.1, abs(a) * q))} {q} 0 0 {0 if a > 0 else 1} {_d(mx, y - q)}Z", "none", 0, "#ffefc0")
+        over += say(x + (6 if tall else 14), y - (2 if tall else 4), ["Tier " + tier], 9.4 if tall else 19, "#fff6e2") + say(x + (6 if tall else 14), y + (8 if tall else 16), [name], 8.4 if tall else 16, "#c9d8ff")
+    x, y = (222, 472) if tall else (cx + 90, cy + r + 32)
+    over += say(x, y, ["High: how strong the beast is.", "Middle: how much of you is left.", "Low: what the curse does to the rest."], 9.4 if tall else 18.5)
+    over += say(cx, form[1] + form[3] / 2 + (14 if tall else 28), ["Start anywhere in the crescent. Nothing ever closes."], 10 if tall else 18, "#ffd98a")
+    over += say(cx, cap[1] - cap[3] / 2 - (4 if tall else 12), ["Any two of the three gold ones open it."], 9.4 if tall else 18, "#ffd98a")
+    look = dict(ac="#ffe2a0", ob="#ffc94d", ot="#241400", pb="#16203c", pl="#a9c3ff", ft="#ffffff", ln="#8fdcff")
+    return _result("moon", w, h, boxes, {}, edges, art, over, look, wedges=wedges, min=0.7)
+
+
 # ------------------------------------------------------------ Flying Snow: a snowflake
 
 # Six arms, Tiers I to IV from the centre out: how far right (or left) of it, and how far up (or down).
@@ -995,6 +1099,7 @@ SHAPES = {
     "The Shadow Arts": (_web, (WEB_WIDE, WEB_TALL), True),
     "Five Elements Internal Technique": (_elements, (CIRCLE_NODES,), False),
     "Ki Rata": (_point, (POINT_NODES,), False),
+    "Howl of the Cursed": (_moon, (MOON_NODES,), False),
     "Invincible Heavy Crashing Wave": (_sea, (SEA_WIDE, SEA_TALL), False),
     "Flying Snow": (_flake, (FLAKE_NODES,), False),
 }

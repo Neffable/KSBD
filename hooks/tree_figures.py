@@ -646,60 +646,6 @@ def murderous_blade(tall, H):
     return G
 
 
-# ------------------------------------------------------------ Howl of the Cursed: three claw marks up to the moon
-
-def _slash(L, half):
-    left, right = [], []
-    for i, (x, y) in enumerate(L):
-        x2, y2 = L[min(i + 1, len(L) - 1)]
-        x1, y1 = L[max(i - 1, 0)]
-        m = math.hypot(x2 - x1, y2 - y1) or 1
-        q = half * sin(pi * i / (len(L) - 1)) ** .7 + (i % 3 - 1) * (half / 60)
-        left.append((x - (y2 - y1) / m * q, y + (x2 - x1) / m * q))
-        right.append((x + (y2 - y1) / m * q, y - (x2 - x1) / m * q))
-    return left + right[::-1]
-
-
-def howl(tall, H):
-    k = "hct" if tall else "hcw"
-    names = [["The Beast"], ["The Leash"], ["The Curse"]]
-    if tall:
-        G = _columns(H, names, up=True)
-        w, h = S, G["h"]
-        marks = [_wave(lambda t: (x + 10 * sin(t * 3), h * (.99 - .9 * t)), 0, 1) for x in (62, 183, 304)]
-        half, moon = 62, 74
-    else:
-        z = {}
-        cx = lambda b, y: 176 + b * 330 + (880 - y) * .25 + 50 * sin((880 - y) / 330)
-        for T, y in ((1, 812), (2, 670), (3, 500), (4, 322)):
-            for b in range(3):
-                n = len(H.get((b, T), []))
-                if n:
-                    yy = y - b * 22
-                    x = cx(b, yy)
-                    z[b, T] = [[x, yy]] if n == 1 else [[x - 68, yy + 12], [x + 72, yy - 12]] if n == 2 else [[x - 68, yy + 40], [x + 60, yy + 16], [x + 82, yy - 52], [x - 50, yy - 30]][:n]
-        G = _wide(1010, [420, 930], [900, 120], z)
-        w, h = W, 1010
-        G["labels"] = [[262, 190, names[0], 0], [600, 130, names[1], 1], [1010, 930, names[2], 2]]
-        G["tiers"] = [[36, 830, 1], [84, 690, 2], [150, 480, 3], [230, 330, 4]]
-        marks = [_wave(lambda t, b=b: (cx(b, 960 - 800 * t) + 20, 960 - b * 20 - 800 * t), 0, 1) for b in range(3)]
-        half, moon = 156, 210
-    art = gradient(k + "A", [(0, "#4b3573"), (1, "#0d0914")]) + rect(0, 0, w, h, f"url(#{k}A)")
-    mx, my = G["cap"]
-    art += "".join(circle(mx, my, moon * q, "#e9defb", f' opacity="{o}"') for q, o in ((1.9, .08), (1.5, .1), (1.2, .14))) + circle(mx, my, moon, "#f1e6c8", f' stroke="{INK}" stroke-width="4"')
-    art += "".join(circle(mx + moon * a, my + moon * b, moon * q, "#cbbd98", ' opacity=".7"') for a, b, q in ((-.45, -.4, .2), (.5, .45, .24), (.1, -.68, .11), (-.55, .4, .13), (.6, -.3, .1)))
-    # fur, torn open
-    r = rolls(8)
-    art += "".join(path(f"M{d(x, y)} q{d(4, 20 * s, -6 + 12 * q, 42 * s)}", "#7a63a8", 1.6, more=' opacity=".35"') for _ in range(160 if tall else 420) for x, y, q in [(next(r) * w, h * (.2 + .8 * next(r)), next(r))] for s in [.6 if tall else 1])
-    for L in marks:
-        art += polygon(_slash(L, half + (6 if tall else 12)), INK, 3, "#1a0f1c", ' stroke-linejoin="round"') + polygon(_slash(L, half), "#d8334a", 2, "#5e1226", ' stroke-linejoin="round"')
-    if not tall:  # and what made them
-        art += path("M170 1016 L262 930 L236 806 L334 872 L420 852 L506 872 L604 806 L578 930 L670 1016 Z", INK, 4, "#1d1530")
-        art += path("M288 912 l56 18 -50 12 Z M552 912 l-56 18 50 12 Z", fill="#ffd23f")
-    G["art"] = art
-    return G
-
-
 # ------------------------------------------------------------ Vertigo Bullet: one bullet, round and round
 
 def vertigo_bullet(tall, H):
@@ -853,7 +799,6 @@ FIGURES = {
     "Medicine Palm": (medicine_palm, look("#ff6b7a", "#7a1a2a", "#0d1f20", "#6fa59c", "#e2f7ee")),
     "Diamond Soul": (diamond_soul, look("#ffffff", "#2f6fb0", "#0c1828", "#7ba6cf", "#0a1a30", halo="#dff1ff")),
     "Murderous Blade": (murderous_blade, look("#ff4a3a", "#7d100c", "#170b0a", "#94544c", "#f5c3b9")),
-    "Howl of the Cursed": (howl, look("#ffd23f", "#6b2348", "#150e20", "#8a72ae", "#eadcff")),
     "Vertigo Bullet": (vertigo_bullet, look("#ffd04a", "#7c2a6c", "#1d0c1b", "#a5668f", "#ffd9f4")),
     "Rider of the Endless Path": (rider, look("#ff9d5c", "#4c469a", "#12112a", "#8582b8", "#f0ecff")),
     "Fierce Horse Soul": (fierce_horse, look("#ffd77a", "#2c6a4c", "#0d1c15", "#7fae95", "#e4f7ec")),
