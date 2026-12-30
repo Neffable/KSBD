@@ -128,7 +128,6 @@ const srv = http.createServer((q, s) => {
     const box = await tile.boundingBox(), par = await tile.evaluate(e => e.parentNode.clientWidth); A(box.width > par * (await tile.evaluate(e => !!e.closest('.kpa-picks')) ? 0.38 : 0.85), 'wide: ' + box.width + ' of ' + par); // on phones the target is beside it
     await p.mouse.move(5, 5); await shot('turn'); await tile.click(); await shot('pick');
     A.deepEqual(await p.locator('.kp-stbox [data-form]').evaluateAll(l => l.map(e => e.dataset.form)), ['Studded Skull', 'Gem Skin']);
-    A(/keystone/.test(await p.locator('.kp-stbox [data-form="Studded Skull"]').innerText()), 'the keystones it adds');
     await p.locator('[data-stance=close]').click(); A.equal((await me()).acts, 2, 'looking is free'); await p.keyboard.press('s');
     await p.locator('.kp-stbox [data-form="Studded Skull"]').click(); // off the map: resting on a hero opens their card
     await p.mouse.move(5, 5); await p.waitForTimeout(400);

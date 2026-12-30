@@ -4137,6 +4137,36 @@ To try one, use `race=`:
 python3 tools/combat-sim/level.py try 'race=' 'race=Shed Mass' -- Cutter
 ```
 
+## Keystones without bonuses
+
+Until 30 December 2026 each keystone also added something to its Form, such as more damage or a higher limit. All 71 of those bonuses are gone, and the keystones themselves stay. This compares a Tier V fighter with the old bonuses and without them, in a mixed party with three other styles, over 2,000 of each kind of fight. Differences under about 2 can be luck. "Over no style" is how much more often the party wins than with a fighter who has no style.
+
+| Build | Wins with | Wins without | Change | Over no style |
+| --- | --- | --- | --- | --- |
+| Shivering Arrow | 82.1 | 75.6 | -6.5 | +8.6 |
+| Sword Law, splitting | 87.3 | 82.5 | -4.9 | +15.5 |
+| Sword Law | 85.4 | 81.5 | -3.9 | +14.5 |
+| Diamond Soul | 86.8 | 83.7 | -3.0 | +16.7 |
+| Invincible Heavy Crashing Wave | 85.4 | 82.5 | -2.9 | +15.5 |
+| Empty Palms | 89.1 | 86.4 | -2.6 | +19.4 |
+| Flying Snow | 80.0 | 77.3 | -2.6 | +10.3 |
+| Twenty Five Purities, calm | 83.6 | 81.0 | -2.6 | +14.0 |
+| Krayu Mat, twin soul | 87.5 | 85.1 | -2.4 | +18.1 |
+| Howl of the Cursed, beast | 81.4 | 79.2 | -2.2 | +12.1 |
+| Sword Souls | 86.1 | 84.0 | -2.2 | +16.9 |
+| Shadow Arts, many blades | 90.6 | 88.5 | -2.1 | +21.5 |
+| Vertigo Bullet, vertigo | 74.1 | 72.6 | -1.5 | +5.6 |
+| Pilgrim Fist, pilgrim | 74.4 | 73.3 | -1.1 | +6.3 |
+
+- **Shivering Arrow loses the most**, then Sword Law. Every other build loses 3 or less.
+- **Every style still beats having none.** The closest is an Art of Cutting build that plays only part of the tree, at +2.2 (a full one is at +28.6). After it, Vertigo Bullet, Pilgrim Fist and the Rider were already the lowest and still are.
+- **Shivering Arrow here is the tree from before its tidy-up**, so its number is a rough guide.
+- **Not played:** the bonuses of Demon Flips the Cart, Sever Fate and Howl's curse, and anything about pushes, distance or cover.
+
+```
+python3 tools/combat-sim/builds.py keystones
+```
+
 ## Still to test
 
 - Iron's Armor of 1 instead of 2: the win rates, and the gaps between Paths and between Iron's four Disciplines.

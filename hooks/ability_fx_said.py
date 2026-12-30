@@ -548,9 +548,9 @@ SAID = {
 
     # ---- Head of John
     # A crit on the head, what meeting a blow with it does, and the head's one act a round once its
-    # body falls are in play.js: browStops, rang, headsAct. "skull" is 2, or 3 with the keystone.
+    # body falls are in play.js: browStops, rang, headsAct. Its extra damage is 2.
     "a crit from a Strike you can see coming lands on your brow and deals no damage, and Strikes with your head get +2 damage":
-        [tag("headCrit"), P("edge", n="skull", on="strike", **iff("headMove"))],
+        [tag("headCrit"), P("edge", n=2, on="strike", **iff("headMove"))],
     "When your body falls, your head doesn't (below)": NOTE,
     "A Strike at Close with your head": [A(kind="strike", close=1)],
     "You arrive skull first": NOTE,
@@ -588,8 +588,7 @@ SAID = {
 
     # ---- Demon Flips the Cart
     # The furnace: "fireEdge" is the fire's damage. Lighting it, Fuel, meals, what the fire takes, the strength it
-    # carries into other Forms and what the three keystones add to the Form are in play.js: setFire, burnFuel,
-    # carriedFire, flung (Throw the Ship), shoulder (Shoulder It), lastStand (Last Meal).
+    # carries into other Forms are in play.js: setFire, burnFuel, carriedFire.
     "you can light the fire in your flesh, and put it out (below)": [tag("furnace"), trig("fightStart", "ask", ask="fed")],
     "While it's lit, your Unarmed Strikes and thrown objects get +3 damage": [P("edge", n="fireEdge", on="strike", tag=["Unarmed", "Thrown"], **iff("lit"))],
     "While you're burning empty, your Unarmed Strikes and thrown objects deal +2 damage, and the fire takes 2 HP less from you":
@@ -829,7 +828,7 @@ SAID = {
         [frider("Re-align", on="give:hp", also="clear"), frider("Knit", on="give:hp", also="clear")],
     "Your gambits cost 1 less against a foe you hit with a Press this turn": [cost("gambits", less=1, min=1, **iff("tPressed"))],
     "You and allies recover one Wound each week of travel, and allies you treat between fights regain 2 extra HP each": STORY,
-    # Healing Press, the oath, Mercy and the keystones are play.js's own ("palm" there)
+    # Healing Press, the oath and Mercy are play.js's own ("palm" there)
     "You can press your own points instead, and regain vigor equal to your Tier": NOTE,
     "Like any Press, it gives you 2 Flame": NOTE,
     "Set the Bone and Re-align can treat you too": [frider("Set the Bone", on="give:clear", set={"me": 1}), frider("Re-align", on="give:hp", set={"me": 1})],
@@ -848,7 +847,7 @@ SAID = {
     "Statuses you give with this style last at least until the end of your next turn": [tag("longAche")],
     "A foe with three different statuses you gave it with this style falls asleep: it's out of the fight, unhurt": [tag("threePoints")],
     "A Legend, or a foe of a higher Tier than you, is Stunned instead, once a fight": NOTE,
-    "Mobs don't fall asleep until you know Still the Heart": NOTE,
+    "Mobs don't fall asleep": NOTE,
     "Poisoned counts for Three Points if the poison is yours": [tag("draught")],
     "When you put a foe to sleep, you or an ally at Close regains vigor equal to your Tier": [tag("catchFalling")],
     "A bloodied foe of your Tier or lower drops into a deathlike sleep: it's out of the fight, and wakes unharmed":
@@ -933,8 +932,7 @@ SAID = {
     "Get Back Up leaves you with HP equal to twice your Tier": [tag("getUpMore")],
     "Spend 1 Mile: allies within Short can each move one band, ignoring Withdraw, and get +2 Defense until your next turn":
         [give("step", 1, "allies", 1), give("def", 2, "allies", 1, till="next")],
-    # "loud": what it is for the singer with Chorus, who hears their own songs in full
-    "You hear it too, for +1 Defense": [give("def", 1, "self", 0, till="next", loud=2)],
+    "You hear it too, for +1 Defense": [give("def", 1, "self", 0, till="next")],
     "The next hit on each ally who heard Marching Song deals less damage: half your Tier (rounded up) + 1":
         [frider("Marching Song", add=[give("hymn", "hT", "allies", "same", plus=1)])],
     "For you, it's half your Tier (rounded up)": [frider("Marching Song", add=[give("hymn", "hT", "self", 0)])],
@@ -1064,7 +1062,7 @@ SAID = {
         [A(kind="strike", deep="T+1")],
     "Healing from this tree above your max HP becomes vigor": [tag("hoard")],
     "Soul Draw is no longer once a fight: it works every time a foe's death feeds you while you're bloodied": [tag("soulAny")],
-    "Fading Flame's keystone reaches foes your allies drop within Short, not only at Close": [tag("embers")],
+    "When an ally drops a foe within Short, Drinking Edge works as if you'd dropped it": [tag("embers")],
     "Your Strikes get +3 damage for each point of Hunger, not +2": [tag("frenzy")],
     "The Strike that first leaves a foe bloodied also leaves it Bleeding": [trig("strikeBloodied", "stSrc", ["Bleeding"], foeOnce=1)],
     "On a turn when you leave a foe bloodied, Hunger doesn't rise and the weapon doesn't drink from you or an ally": [trig("foeBloodied", "calm")],
@@ -1127,7 +1125,7 @@ SAID = {
 
     # ---- Vertigo Bullet ("vert:2": the target has 2 or more Vertigo, "spun": you've moved or circled
     # two bands this turn). Giving Vertigo and the empty gun are in play.js: gunSpin, shotFired.
-    # So are the keystones' additions to the Form (spinSpend, bulletBack), what a miss does (bulletMissed) and curving Strikes (bends).
+    # So are spending it (spinSpend), what a miss does (bulletMissed) and curving Strikes (bends).
     "your guns work at Close as precise melee weapons, and they never need loading":
         [tag("noLoad")],
     "Once a turn, when you attack a foe at Close after moving a band this turn, it gains 1 Vertigo, and your gun Strikes deal +1 damage to a foe with 2 Vertigo, or +2 to a foe with 3":

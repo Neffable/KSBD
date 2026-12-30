@@ -192,19 +192,18 @@
       silk: 1, // the damage bonus counts Platinum Silk's +2 (the same)
       pathArmor: 1, // armor counts the Iron Path's +1, not the +2 it used to be (the same)
       vesselArmor: 1, // armor leaves out Pure Vessel's, which play mode adds while they're unmarked (the same)
+      keyless: 1, // none of these numbers count a keystone: until 30 December 2026 three of them added to a Form (the same)
       pathEdge: 1, // the damage bonus counts the Edge Path's +Tier, not the +1 it used to be (the same)
       acts: Object.assign({}, S.actions), attrs: Object.assign({}, S.attributes), specs: S.specialties.filter(function (q) { return q.t.trim(); }).map(function (q) { return q.a + ": " + q.t.trim(); })
     };
   }
-  // what this character's own upgrades and keystones add to a Form they stand in
+  // what this character's own upgrades add to a Form they stand in
   function formMore(f) {
     var ft = formTree(f), tr = tree(ft), st = formStance(f), out = [];
     if (!tr || artForm(f)) return out;
     owned(ft).forEach(function (u) { var x = nodeOf(ft, u); if (x && x.upgrades === (st || "root")) out.push([x.name, x.text]); });
     // the Shadow Arts: the clan's obsession is part of the Form
     if (tr.clans && clanNow()) out.unshift([clanNow().name + " clan, " + clanNow().title.toLowerCase(), clanSteps(clanNow()).join(" ")]);
-    // a stance sets the keystones aside: they add to the root Form
-    if (!st) tr.branches.forEach(function (br, bi) { if (keystoneOwned(ft, bi)) out.push([br.name + " keystone", br.bonus]); });
     return out;
   }
   // Every Form this character can stand in, with the numbers and the always-on
@@ -299,7 +298,7 @@
   function owned(t) { return S.nodes[t] || (S.nodes[t] = []); }
   function has(t, id) { return (S.nodes[t] || []).indexOf(id) >= 0; }
   function nodeOf(t, id) { var tr = tree(t); return tr ? tr.nodes.filter(function (n) { return n.name === id; })[0] : null; }
-  // A branch's keystone (its Tier IV node) adds the branch bonus to the Form.
+  // A branch's keystone is its Tier IV node; a capstone asks for two or three.
   function keystoneOwned(t, b) { return has(t, tree(t).branches[b].keystone); }
   // A companion art (styles.md#companion-arts) is a small tree with a practice in
   // place of a Form: it works beside any Form, and you can learn only one.
@@ -1134,8 +1133,8 @@
 
   // Flat bonuses from techniques (parsed from the rules text by the build hook).
   // Discipline passives always count, and so do the passives of every tree you own
-  // (tagged ones if your weapon's attacks carry the tag). A Form, the upgrades of a
-  // Form and the keystone bonuses count only while you stand in it. Damage ("edge" here and in saved characters) from two styles doesn't add up: only
+  // (tagged ones if your weapon's attacks carry the tag). A Form and the upgrades of a
+  // Form count only while you stand in it. Damage ("edge" here and in saved characters) from two styles doesn't add up: only
   // the biggest style total counts (styles.md#same-bonus-best-one).
   function techBonuses() {
     var tot = { def: 0, armor: 0, guard: 0, edge: 0, hpPerTier: 0 }, src = { def: [], armor: [], guard: [], edge: [], hpPerTier: [] };
@@ -1178,8 +1177,7 @@
     ownedRelicPowers().forEach(function (p) { if (p.type === "Passive") add(p.bonus, p.name); });
     var ft = S.form && tree(formTree(S.form)) ? formTree(S.form) : "";
     if (ft) {
-      // A stance swaps out the root Form, the upgrades of the root and the
-      // keystone bonuses (which add to the root) for its own effect and upgrades.
+      // A stance swaps out the root Form and the upgrades of the root for its own effect and upgrades.
       var t = tree(ft), st = formStance(S.form), fi = formInfo(S.form);
       add(fi.bonus, fi.name, ft);
       t.nodes.forEach(function (n) {
@@ -1188,7 +1186,6 @@
         if (!tagOk({ tag: nodeTag(ft, n) })) return;
         add(n.bonus, n.name, ft);
       });
-      if (!st) t.branches.forEach(function (br, bi) { if (keystoneOwned(ft, bi)) add(br.statBonus, br.name + " keystone", ft); });
     } else if (artForm(S.form)) {
       add(artForm(S.form).bonus, artForm(S.form).name);
     }
@@ -1850,8 +1847,6 @@
       v += '<div class="kc-rt' + (i > S.tier ? " lock" : "") + '"><span>' + ROMAN[i] + "</span></div>";
       for (var b = 0; b < cols.length; b++) v += cell(b, i);
     }
-    if (!isSide(t.name)) v += '<div class="kc-rt"><span>+</span></div>';
-    if (!isSide(t.name)) t.branches.forEach(function (br, bi) { v += '<div class="kc-bonus' + (keystoneOwned(t.name, bi) ? " on" : "") + '"><span>Keystone bonus (' + esc(br.keystone) + ")</span>" + esc(br.bonus) + "</div>"; });
     v += "</div>" + t.nodes.filter(function (n) { return n.branch >= cols.length; }).map(function (n) { return nodeBtn(t, n.name, free, "kc-span"); }).join("") + nodeBtn(t, "cap", free, "kc-span") + "</div></div>";
     return help + '<div class="kc-trees">' + list + '<div class="kc-tmain">' + mobile + v + "</div></div>";
   }
@@ -1906,9 +1901,7 @@
       "<b>" + esc(sn.name) + "</b>" + (sn.upgradesName ? '<span class="kc-node-u">of ' + esc(sn.upgradesName) + "</span>" : "") + sq.needs +
       '<p class="kc-node-t">' + esc(sn.text) + "</p>" + '<div class="kc-msel-f"><span class="kc-node-f">' + esc(sq.foot) + "</span>" + btn + "</div></div>";
     mapCard = card;  // also shown in the page's right column on wide screens
-    h += card + "</div>";
-    var keys = isSide(t.name) ? "" : t.branches.map(function (br, bi) { return '<div class="kc-bonus' + (keystoneOwned(t.name, bi) ? " on" : "") + '"><span>' + esc(br.name) + " keystone (" + esc(br.keystone) + ")</span>" + esc(br.bonus) + "</div>"; }).join("");
-    return h + '<div class="kc-mkeys">' + keys + "</div>";
+    return h + card + "</div>";
   }
   // kept: where the same tree was scrolled to before the page was drawn again
   function fitMaps(kept) {
@@ -2299,7 +2292,7 @@
       }
     });
     var others = formsWorn().filter(function (f) { return f !== S.form; });
-    if (S.form && others.length) put("Change Form", "Everyone", "Switch to " + others.map(function (f) { return formInfo(f).name; }).join(" or ") + ". Its effect, upgrades and keystones take over from this Form's.", "Active", "Action");
+    if (S.form && others.length) put("Change Form", "Everyone", "Switch to " + others.map(function (f) { return formInfo(f).name; }).join(" or ") + ". Its effect and upgrades take over from this Form's.", "Active", "Action");
     if (S.form && tree(formTree(S.form))) {
       var ft = formTree(S.form), tr = tree(ft), st = formStance(S.form), fi = formInfo(S.form);
       var formText = fi.text + formMore(S.form).map(function (m) { return " + " + m[0] + ": " + m[1]; }).join("");
@@ -2711,7 +2704,6 @@
         var n = nodeInfo(t, id);
         h += card(n.name, n.type + (n.upgradesName ? " of " + n.upgradesName : "") + (n.cost ? ", " + n.cost + " Flame" : "") + (n.branch ? " · " + n.branch : ""), n.text, slotOf(n), n.weapon);
       });
-      tr.branches.forEach(function (b, bi) { if (keystoneOwned(t, bi)) h += card(b.name + " keystone", "Form bonus", b.bonus); });
     });
     if (clanNow()) h += "<h4>" + esc(clanNow().name) + " clan</h4>" + card(clanNow().title, "Obsession, in Clan Initiate", clanSteps(clanNow()).join(" "));
     var lost = gaveList();
