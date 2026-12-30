@@ -1119,43 +1119,40 @@ SAID = {
     "Your bare hands are claws: they count as a medium weapon, and they're Bladed as well as Unarmed":
         [P("edge", n=1, on="strike", **iff("claws", "light")), P("hit", n=-1, on="attack", **iff("claws", "light"))],
     "The Hide has 1 more HP per Tier, plus 1": [tag("pelt")],
-    "When you drop a foe, the Hide regains HP equal to twice your Tier, not your Tier": [trig("drop", "hide", "T", **iff("beast"))],  # with the Form's own
     "Once a round, when your Strike hits a bloodied foe, the Hide regains HP equal to your Tier":
         [trig("strikeHit", "hide", "T", once="round", **iff("beast", "hitBlood"))],
     "Your Rushes don't leave you Overextended": [tag("pounce")],
     "While you're savage, your Strikes get +2 damage": [P("edge", n=2, on="strike", **iff("savage"))],
     "While the Hide is at half its HP or less, your Strikes get +1 damage": [P("edge", n=1, on="strike", **iff("hideLow"))],
-    "Foes Bigger Than the Door hits are also thrown two bands away, through doors, railings and thin walls": [rider("Bigger Than the Door", push=2)],
+    "The two add up": NOTE,
+    "Foes it hits are also thrown two bands away, through doors, railings and thin walls": [rider("Bigger Than the Door", push=2)],
     "When a savage attack misses, you can spend 1 Flame so that your claws catch nobody": [tag("biteTongue")],
-    "Once a round, when the Hide regains HP from anything, it regains 2 more": [tag("trueName")],
-    "If an ally's healing did it, that ally gets +1 boon on their next attack": NOTE,
     "As the beast, you can't be Dazed or Pacified": [P("immune", st=["Dazed", "Pacified"], **iff("beast"))],
-    "Once a fight, hold still until you know yourself again: the Hide regains HP equal to twice your Tier": [me("hide", "2T")],
+    "Once a fight, hold still until you know yourself again: the Hide regains HP equal to your Tier": [me("hide", "T")],
     "While the Hide has any HP left, you get +1 to hit": [P("hit", n=1, on="attack", **iff("hideUp"))],
     "Once a fight, when the Hide breaks, your next Strike gets +2 damage": [tag("wakeUp")],
-    "Healing can mend the Hide before your own HP, if you like": [tag("hideFirst")],
-    "In either shape, you keep your claws, and your Strikes in your own shape get +1 damage": [P("edge", n=1, on="strike", **iff("!beast"))],
+    "Healing can always mend the Hide before your own HP, if you like": [tag("hideFirst")],
     "Once a fight, when a hit would break the Hide, the Hide keeps 1 HP": [tag("holdHide")],
     "The rest of that hit still carries on into your own HP": NOTE,
-    "Once a session, as the beast, you can spend your free move to change again: the Hide is full": [tag("myTerms")],
     "Once a fight, the beast can change Form, into any Form you know but Ki Rata's": [tag("beastLearns")],
     "You're still the beast, with what's left of your Hide, and you can still be savage": NOTE,
     "When you change, you can make every foe at Close back away one band": [tag("theLook")],
     "Your teeth leave the curse behind: the first time your Strike hits a foe, it's Bitten until the end of the fight, and the Hide regains HP equal to your Tier":
         [trig("strikeHit", "bite", "T", **iff("!tBitten"))],
-    "A foe you Bite is also Poisoned": [tag("fever")],
-    "The Howl also gives you or one ally within Short +1 boon on their next attack": [frider("The Howl", add=[give("nextBoon", 1, "ally", 1, me=1)])],
-    "Once a fight, when your Hide breaks, The Howl tears out of you by itself": [tag("rehowl")],
-    "It costs no action, and it works even if you've already used The Howl": NOTE,
-    "Answering Howl adds nothing to it": NOTE,
+    # what an upgrade of these once did is part of them now. play.js keeps what a technique in
+    # your loadout gives all the time (lasts() there)
+    "From Tier II, The Howl also gives you or one ally within Short +1 boon on their next attack":
+        [frider("The Howl", add=[give("nextBoon", 1, "ally", 1, me=1)], **iff("tier:2"))],
+    "If you know The Howl, it also tears out of you by itself": [tag("rehowl")],
+    "It costs no action, it works even if you've already used The Howl, and it gives nobody a boon": NOTE,
     "Once a round, a foe that Strikes you from Close takes 1 damage, or 2 from Tier IV": [P("trig", on="hit", what="hurtSrc", n="badBlood", once="round", **{"if": ["close"]})],
-    "Your Strikes against a foe you've Bitten deal +2 damage": [P("dmg", n=2, on="strike", **iff("tBitten"))],
+    "From Tier III, your Strikes against a foe you've Bitten deal +2 damage": [P("dmg", n=2, on="strike", **iff("tBitten", "tier:3"))],
     "Once a fight against each foe: a foe you've Bitten within Short forgets its friends and attacks the nearest of them at once":
         [P("foe", r=1, turncoat=1, perFoe=1, **iff("tBitten"))],
     "While you're savage, foes at Close take a curse on attacks against you": [P("curseIn", n=1, **iff("savage", "aClose"))],
     "Once a fight, a foe you've Bitten that has dropped gets up as a beast on your side": [P("summon", what="beast", n=1)],
     "Until the end of the fight on each of your turns it moves toward a foe and claws one at Close to it, who takes damage equal to half your Tier, rounded up": NOTE,
-    "The Pack brings back two beasts, if two foes you've Bitten have dropped": [frider("The Pack", on="summon", set={"n": 2})],
+    "From Tier V, The Pack brings back two beasts, if two foes you've Bitten have dropped": [frider("The Pack", on="summon", set={"n": 2}, **iff("tier:5"))],
 
     # ---- Vertigo Bullet ("vert:2": the target has 2 or more Vertigo, "spun": you've moved or circled
     # two bands this turn). Giving Vertigo and the empty gun are in play.js: gunSpin, shotFired.

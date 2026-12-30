@@ -110,8 +110,8 @@ def own_form(tree, form, node):
     """Does this passive or interrupt (or its upgrade) need its own Form to do anything?"""
     if node["name"] in OWN_NOT:
         return False
-    if tree == "Howl of the Cursed":  # the beast's, but for what works in either shape
-        return "either shape" not in node["text"] and node["name"] != "Claws Come Out"
+    if tree == "Howl of the Cursed":  # the beast's, all of it
+        return node["name"] != "Claws Come Out"
     return node["text"].startswith("In " + form + ", ") or bool(re.search(OWN_WORDS.get(tree, r"(?!)"), node["text"]))
 
 

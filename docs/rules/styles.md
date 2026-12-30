@@ -1775,7 +1775,7 @@ Nobody teaches this. Something bit you, or someone cursed you, and now moonlight
 
 - **What's yours.** Choose a *trigger* (moonlight, a certain liquid, an herb), a *beast* to turn into, and a *craving*: something vile that you have to eat (rot, raw flesh, blood, filth).
 - **Changing.** Your trigger has to touch you, so carry some with you. If it touches you when you don't want it to, you change anyway, and heavy armour bursts and needs mending. The beast can use any weapon you can.
-- **The beast's tree.** Everything else in this tree works only while you're the beast, unless it says *in either shape*.
+- **The beast's tree.** Everything else in this tree works only while you're the beast.
 - **The Hide.** Damage comes off your vigor first, then the Hide, then your own HP. Damage that breaks the Hide carries on into your HP. The Hide starts full each time you change.
 - **Mending the Hide.** Healing mends your own HP first and then the Hide, and vigor you gain as the beast counts as healing too. What this tree gives the Hide goes straight to the Hide.
 - **Savage.** When the Hide is at 0 you're still the beast, but you're *savage*. When an attack of yours misses, your claws catch an ally at Close to you, who takes damage equal to your Tier. You choose which, and crew and summoned helpers don't count. If no ally is at Close, you take it yourself.
@@ -1783,9 +1783,18 @@ Nobody teaches this. Something bit you, or someone cursed you, and now moonlight
 - **No way back in a fight.** You stay the beast until you've eaten what you crave, even if you're dropped and get up again. The beast can't [change Form](#change-form).
 - **The craving.** After a fight, nothing gives you back HP, a long rest included, until you eat what you crave. Then you turn human and recover as normal.
 
+**The moon.** The tree is one moon, and it fills from left to right.
+{ #the-moon }
+
+- **Start anywhere in the crescent.** It holds the five Tier I abilities. The moon is half full at Tier II, nearly full at Tier III and full at Tier IV.
+- **Each ability opens the ones it's joined to.** Where two lines meet, either one is enough. Nothing ever closes.
+- **Any two of the three keystones open the capstone.**
+
+High on the moon is how strong the beast is, the middle is how much of you is left, and low is what the curse does to everyone else. *Hackles Up* and *Old Fear* each lead to two different ends, so you can change your mind late.
+
 ??? note "Design note"
 
-    The lore gives the trigger, the pain, the monstrous shape, the vile meal and a curse that can turn on you when you falter. The Hide, being savage and the three branches are this game's own. The first version counted Wildness from 0 to 3 and turned you human, Dazed, when the Hide broke. Ethan didn't want a second thing to keep track of, or to lose the beast in the middle of a fight, so now the Hide is all there is to watch: the danger comes from being hurt, and a healer is what makes you safe to stand beside. Vigor counts as healing because most healing in a fight is vigor, and because two spare health bars at once is one too many. In December 2026 the tree was tidied up: being savage used to be only bad, so The Beast now makes it worth the risk, and no node hands out or takes small amounts of Flame.
+    The lore gives the trigger, the pain, the monstrous shape, the vile meal and a curse that can turn on you when you falter. The Hide, being savage and the three branches are this game's own. The first version counted Wildness from 0 to 3 and turned you human, Dazed, when the Hide broke. Ethan didn't want a second thing to keep track of, or to lose the beast in the middle of a fight, so now the Hide is all there is to watch: the danger comes from being hurt, and a healer is what makes you safe to stand beside. Vigor counts as healing because most healing in a fight is vigor, and because two spare health bars at once is one too many. In December 2026 the tree was tidied up: being savage used to be only bad, so The Beast now makes it worth the risk, and no node hands out or takes small amounts of Flame. On 31 December 2026 the branches became [a moon that fills](playtest.md#howl-of-the-cursed-as-a-moon), 34 abilities became 19, and the strongest of them stand under the full moon.
 
 ???+ info "Tree diagram"
 
@@ -1793,54 +1802,39 @@ Nobody teaches this. Something bit you, or someone cursed you, and now moonlight
 
     [Open it full size](tree-diagrams/howl-of-the-cursed.svg).
 
-**Branch: The Beast** (raw power). Keystone **Bigger Than the Door**.
+**Branch: The Beast** (high on the moon: raw power). Keystone **Bigger Than the Door**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Claws Come Out** | Passive | Form | Your bare hands are claws: they count as a medium weapon, and they're Bladed as well as Unarmed. |
 | I | **Thick Pelt** | Upgrade of *Cursed Flesh* | Form | The Hide has 1 more HP per Tier, plus 1. |
 | II | **Feed** | Upgrade of *Cursed Flesh* | Claws Come Out | Once a round, when your Strike hits a bloodied foe, the Hide regains HP equal to your Tier. |
-| II | **Pounce** | Passive | Claws Come Out or Thick Pelt | Your Rushes don't leave you Overextended. |
-| II | **Shrug Off the Spears** | Passive | Thick Pelt | You can't be pushed or made Immobile. |
-| II | **Eat Like a Beast** | Upgrade of *Cursed Flesh* | Claws Come Out + Eat Like Three ([Demon Flips the Cart](#demon-flips-the-cart)) | When you drop a foe, the Hide regains HP equal to twice your Tier, not your Tier. |
+| II | **Pounce** | Passive | Claws Come Out or Thick Pelt | Your Rushes don't leave you Overextended. You can't be pushed or made Immobile. |
 | III | **Maul** | Active · Strike | Feed or Pounce | A Strike with +2 damage that knocks the target Prone. |
-| III | **Nothing Holding It Back** | Upgrade of *Cursed Flesh* | Feed or Shrug Off the Spears | While you're savage, your Strikes get +2 damage. |
-| III | **Cornered** | Passive | Pounce or Shrug Off the Spears | While the Hide is at half its HP or less, your Strikes get +1 damage. |
-| IV | **Bigger Than the Door** | Active · Strike | Maul or Nothing Holding It Back or Cornered | Once a fight, a Strike that hits every foe at Close to you (Sweep) at full damage. |
-| IV | **Door and All** | Upgrade of *Bigger Than the Door* | Bigger Than the Door | Foes Bigger Than the Door hits are also thrown two bands away, through doors, railings and thin walls. |
+| III | **Nothing Holding It Back** | Upgrade of *Cursed Flesh* | Pounce | While you're savage, your Strikes get +2 damage. While the Hide is at half its HP or less, your Strikes get +1 damage. The two add up. |
+| IV | **Bigger Than the Door** | Active · Strike | Maul or Nothing Holding It Back | Once a fight, a Strike that hits every foe at Close to you (Sweep) at full damage. Foes it hits are also thrown two bands away, through doors, railings and thin walls. |
 
-**Branch: The Leash** (control). Keystone **It Knows My Name**.
+**Branch: The Leash** (the middle: control). Keystone **It Knows My Name**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Bite Your Tongue** | Upgrade of *Cursed Flesh* | Form | When a savage attack misses, you can spend 1 Flame so that your claws catch nobody. |
-| I | **A Name to Answer To** | Upgrade of *Cursed Flesh* | Form | Once a round, when the Hide regains HP from anything, it regains 2 more. If an ally's healing did it, that ally gets +1 boon on their next attack. |
-| II | **Come Back** | Active · Action | Bite Your Tongue or A Name to Answer To | Once a fight, hold still until you know yourself again: the Hide regains HP equal to twice your Tier. |
-| II | **Eyes Stay Yours** | Passive | A Name to Answer To | While the Hide has any HP left, you get +1 to hit. |
-| II | **Breathe First** | Passive | Bite Your Tongue | As the beast, you can't be Dazed or Pacified. In either shape, you can smell your trigger before it reaches you, and once a session you can hold off a change you don't want until the scene ends. |
-| III | **Wake Up Swinging** | Upgrade of *Cursed Flesh* | Come Back or Eyes Stay Yours | Once a fight, when the Hide breaks, your next Strike gets +2 damage. |
-| III | **Second Skin** | Upgrade of *Cursed Flesh* | Come Back | Healing can mend the Hide before your own HP, if you like. |
-| III | **Half-Changed** | Upgrade of *Cursed Flesh* | Come Back + Claws Come Out | In either shape, you keep your claws, and your Strikes in your own shape get +1 damage. |
-| IV | **It Knows My Name** | Passive | Wake Up Swinging or Second Skin or Half-Changed | Once a fight, when a hit would break the Hide, the Hide keeps 1 HP. The rest of that hit still carries on into your own HP. |
-| IV | **On My Terms** | Upgrade of *Cursed Flesh* | It Knows My Name | Once a session, as the beast, you can spend your free move to change again: the Hide is full. |
-| IV | **The Beast Learns** | Upgrade of *Cursed Flesh* | Wake Up Swinging or Second Skin or Half-Changed | Once a fight, the beast can [change Form](#change-form), into any Form you know but Ki Rata's. You're still the beast, with what's left of your Hide, and you can still be savage. |
+| II | **Come Back** | Active · Action | Thick Pelt or Bite Your Tongue | Once a fight, hold still until you know yourself again: the Hide regains HP equal to your Tier. Healing can always mend the Hide before your own HP, if you like. |
+| II | **Eyes Stay Yours** | Passive | Bite Your Tongue or The Howl | While the Hide has any HP left, you get +1 to hit. As the beast, you can't be Dazed or Pacified. |
+| III | **Hackles Up** | Passive | Come Back or Eyes Stay Yours | Once a fight, when the Hide breaks, your next Strike gets +2 damage. If you know The Howl, it also tears out of you by itself. It costs no action, it works even if you've already used The Howl, and it gives nobody a boon. |
+| IV | **It Knows My Name** | Passive | Hackles Up | Once a fight, when a hit would break the Hide, the Hide keeps 1 HP. The rest of that hit still carries on into your own HP. |
+| IV | **The Beast Learns** | Upgrade of *Cursed Flesh* | Hackles Up or Old Fear | Once a fight, the beast can [change Form](#change-form), into any Form you know but Ki Rata's. You're still the beast, with what's left of your Hide, and you can still be savage. |
 
-**Branch: The Curse** (spread it, and make them afraid of it). Keystone **The Pack**.
+**Branch: The Curse** (low on the moon: spread it, and make them afraid of it). Keystone **The Pack**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **The Howl** | Active · Action | Form | Once a fight, every foe at Short or closer takes a curse on its next attack. |
+| I | **The Howl** | Active · Action | Form | Once a fight, every foe at Short or closer takes a curse on its next attack. From Tier II, The Howl also gives you or one ally within Short +1 boon on their next attack. |
 | I | **Bad Blood** | Passive | Form | Once a round, a foe that Strikes you from Close takes 1 damage, or 2 from Tier IV. |
-| I | **The Look on Their Faces** | Upgrade of *Cursed Flesh* | Form | When you change, you can make every foe at Close back away one band. |
-| II | **The Bite** | Passive | The Howl or Bad Blood | Your teeth leave the curse behind: the first time your Strike hits a foe, it's Bitten until the end of the fight, and the Hide regains HP equal to your Tier. |
-| II | **Answering Howl** | Upgrade of *The Howl* | The Howl | The Howl also gives you or one ally within Short +1 boon on their next attack. |
-| II | **Hackles Up** | Upgrade of *The Howl* | The Howl or The Look on Their Faces | Once a fight, when your Hide breaks, The Howl tears out of you by itself. It costs no action, and it works even if you've already used The Howl. Answering Howl adds nothing to it. |
-| III | **Fever** | Upgrade of *The Bite* | The Bite + Coated Edge ([The Shadow Arts](#the-shadow-arts)) | A foe you Bite is also Poisoned. |
-| III | **Blood Calls to Blood** | Passive | The Bite | Your Strikes against a foe you've Bitten deal +2 damage. |
+| II | **The Bite** | Passive | The Howl or Bad Blood | Your teeth leave the curse behind: the first time your Strike hits a foe, it's Bitten until the end of the fight, and the Hide regains HP equal to your Tier. From Tier III, your Strikes against a foe you've Bitten deal +2 damage. |
+| III | **Old Fear** | Passive | Eyes Stay Yours or The Bite | While you're savage, foes at Close take a curse on attacks against you. When you change, you can make every foe at Close back away one band. |
 | III | **Turn on Them** | Active · Action (3 Flame) | The Bite | Once a fight against each foe: a foe you've Bitten within Short forgets its friends and attacks the nearest of them at once. |
-| III | **Old Fear** | Passive | Answering Howl or Hackles Up | While you're savage, foes at Close take a curse on attacks against you. |
-| IV | **The Pack** | Active · Action | Blood Calls to Blood or Turn on Them or Old Fear | Once a fight, a foe you've Bitten that has dropped gets up as a beast on your side. Until the end of the fight on each of your turns it moves toward a foe and claws one at Close to it, who takes damage equal to half your Tier, rounded up. |
-| IV | **Litter** | Upgrade of *The Pack* | The Pack | The Pack brings back two beasts, if two foes you've Bitten have dropped. |
+| IV | **The Pack** | Active · Action | Old Fear or Turn on Them | Once a fight, a foe you've Bitten that has dropped gets up as a beast on your side. Until the end of the fight on each of your turns it moves toward a foe and claws one at Close to it, who takes damage equal to half your Tier, rounded up. From Tier V, The Pack brings back two beasts, if two foes you've Bitten have dropped. |
 
 **Capstone (Tier V, two keystones):** **The Last Moon**: when you learn this, choose for good which of you wins. *You win*: you don't need your trigger any more, you're never savage, the beast's Strikes get +2 more damage, and you turn human after a fight without eating. *The beast wins*: you start every fight as the beast with half again as much HP in your Hide (round up), but you're always savage, whatever the Hide has left, and It Knows My Name does nothing.
 

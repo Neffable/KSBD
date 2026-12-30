@@ -563,7 +563,6 @@
     "Law in the Bones": "You know when someone in sight breaks a vow, and you can't be ambushed. At the start of each fight, name one foe as an oathbreaker: your first Strike against it each turn gets +1 boon. Play mode names the strongest foe, and you can name another on your first turn.",
     "Name an oathbreaker": "Free, on your first turn (Law in the Bones). The foe you're aiming at is the oathbreaker instead: your first Strike against it each turn gets +1 boon.",
     "Soul for Tinder": "Free, once a turn, when your Strike hits. Burn your soul for your Tier + 1 to deal +3 damage per Tier. Play mode asks you when a Strike hits. From Tier III, your Strikes also get +2 damage while a quarter or more of your maximum HP is burned away.",
-    "First Feather": "Once a fight, you can show your Wings without spending an action, and move one band for free as you do, ignoring Withdraw.",
     "Resplendent Soul": "Your Strikes ignore Armor against devils. For an action, as often as you like, show one more stage of your true form: Wings, Burning Crown, Whole Form. Folding it away is free.",
     "Show form": "An action, and you can do it more than once a turn. One more stage of what's inside the armour. Wings: you fly, leaving Close is free, and your Strikes reach Short. Burning Crown: +2 damage against devils, Legends and anything of a higher Tier, and every foe at Close burns at the end of your turn, but −1 Defense. Whole Form: once a turn your soul strikes too, and nothing can push you, but −2 Defense in all, and if you fall your shell bursts.",
     "Fold form": "Free. Take back as many stages as you like.",
@@ -950,18 +949,12 @@
     "Feed the Blade": ["Feed it your own blood: lose HP equal to your Tier, gain Flame equal to your Tier, and Hunger falls by 1", "The weapon drinks from you now, and you gain that much Flame. It doesn't drink again this turn, and Hunger stays where it is"],
     "Drinking Edge": ["your Strikes get +1 damage for each point of it. At the end of your turn, Hunger rises by 1 if none of your Strikes drew blood this round", "your Strikes get +2 damage for each point of it. At the end of your turn, Hunger rises by 1 if you didn't drop a foe this turn, whether your Strikes hit or miss"],
     "Borrowed Blood": ["An ally the weapon drinks from gains 2 Flame", "An ally the weapon drinks from gets +1 boon on their next attack"],
-    "A Name to Answer To": ["Once a round, when an ally gives you HP or vigor, the Hide also regains 2 HP, and that ally gains 1 Flame", "Once a round, when an ally gives you HP or vigor, the Hide also regains 2 HP, and that ally gets +1 boon on their next attack", "Once a round, when the Hide regains HP from anything, it regains 2 more. If an ally's healing did it, that ally gets +1 boon on their next attack"],
     "Thick Pelt": ["The Hide has 2 more HP", "The Hide has 1 more HP per Tier, plus 1"],
-    "Eat Like a Beast": ["When you drop a foe, gain 2 Flame", "When you drop a foe, the Hide regains HP equal to twice your Tier, not your Tier"],
-    "Door and All": ["Foes Bigger Than the Door hits are also Prone", "Foes Bigger Than the Door hits are also thrown two bands away, through doors, railings and thin walls"],
-    "Come Back": ["the Hide regains HP equal to your Tier", "the Hide regains HP equal to twice your Tier"],
+    "Come Back": ["the Hide regains HP equal to your Tier", "the Hide regains HP equal to twice your Tier", "the Hide regains HP equal to your Tier. Healing can always mend the Hide before your own HP, if you like"],
     "Bad Blood": ["Once a round, a foe that Strikes you from Close takes 1 damage", "Once a round, a foe that Strikes you from Close takes 1 damage, or 2 from Tier IV"],
-    "The Look on Their Faces": ["When you change, every foe at Close loses 1 Flame", "When you change, you can make every foe at Close back away one band"],
     "The Bite": ["the first time your Strike hits a foe, it loses 1 Flame, and it's Bitten until the end of the fight", "the first time your Strike hits a foe, it's Bitten until the end of the fight, and the Hide regains HP equal to your Tier"],
-    "Hackles Up": ["Foes The Howl reaches also lose 1 Flame", "Once a fight, when your Hide breaks, The Howl tears out of you by itself. It costs no action, and it works even if you've already used The Howl. Answering Howl adds nothing to it"],
+    "Hackles Up": ["Foes The Howl reaches also lose 1 Flame", "Once a fight, when your Hide breaks, The Howl tears out of you by itself. It costs no action, and it works even if you've already used The Howl. Answering Howl adds nothing to it", "Once a fight, when the Hide breaks, your next Strike gets +2 damage. If you know The Howl, it also tears out of you by itself. It costs no action, it works even if you've already used The Howl, and it gives nobody a boon"],
     "The Pack": ["it makes one Press at your band on each of your turns", "on each of your turns it moves toward a foe and claws one at Close to it, who takes damage equal to half your Tier, rounded up"],
-    "Wake Up Swinging": ["Once a fight, when the Hide breaks, gain 2 Flame", "Once a fight, when the Hide breaks, your next Strike gets +2 damage"],
-    "Answering Howl": ["The Howl also gives one ally within Short 1 Flame", "The Howl also gives one ally within Short +1 boon on their next attack", "The Howl also gives you or one ally within Short +1 boon on their next attack"],
     "Reload on the Beat": ["Once a round, when your Strike hits a foe at Close, gain 1 Flame", "Once a round, a Strike that hits a foe at Close costs you 1 less Flame"]
   };
   // The abilities, talents and masteries rewritten on 28 December 2026 so that every Discipline helps
@@ -8007,7 +8000,7 @@
   // What the path has cost them (styles.md, "What it costs"), from the creator
   function gaveUp(u, what) { var h = u && HEROES[u.key]; return !!h && (h.gave || []).indexOf(what) >= 0; }
   // HP or vigor from someone else: half of it reaches a hero who gave up comfort
-  function given(u, by, n) { if (u.beast && n > 0) u.calledBy = by && u !== by ? by.id : null; return u !== by && n > 1 && gaveUp(u, "Comfort") ? Math.ceil(n / 2) : n; }
+  function given(u, by, n) { return u !== by && n > 1 && gaveUp(u, "Comfort") ? Math.ceil(n / 2) : n; }
 
   // ---- Head of John, the head that won't die (Studded Skull)
   // Only the head is hard. A crit you can see coming lands on it and does
@@ -8523,29 +8516,22 @@
     var m = Math.min(n, (u.hideMax || 0) - (u.hide || 0)), was = savage(u);
     if (!u.beast || m <= 0) return;
     u.hide += m; log("pc", nm(u) + "'s Hide regains " + m + why + ": " + u.hide + "/" + u.hideMax + "." + (was && !savage(u) ? " They know their friends again." : ""));
-    if (gtag(u, "trueName") && u.roundFlags && !u.roundFlags.named) calledBack(u);
   }
   // no Hide left: a miss finds a friend. Never if you won The Last Moon, always if the beast did
   function savage(u) { return !!u && !!u.beast && u.moon !== "win" && (u.moon === "beast" || u.hide <= 0); }
   // what would heal someone, and healing them: a beast's own HP first, then the Hide.
-  // Second Skin turns that round, and play mode does so while they aren't bloodied.
+  // Come Back turns that round, and play mode does so while they aren't bloodied.
   function healRoom(u) { return Math.max(0, u.maxHP - u.HP) + (u.beast ? u.hideMax - u.hide : 0); }
   function heal(u, n) {
-    if (u.beast && gtag(u, "hideFirst") && !bloodied(u)) { var h = Math.min(n, u.hideMax - u.hide); mendHide(u, h, " (Second Skin)"); n -= h; }
+    if (u.beast && gtag(u, "hideFirst") && !bloodied(u)) { var h = Math.min(n, u.hideMax - u.hide); mendHide(u, h, " (Come Back)"); n -= h; }
     var hp = Math.min(n, Math.max(0, u.maxHP - u.HP));
     u.HP += hp;
-    if (u.beast) { mendHide(u, n - hp, ""); u.calledBy = null; }
+    if (u.beast) mendHide(u, n - hp, "");
   }
   function beastVigor(u) {
     if (!u.beast || !alive(u)) return;
     var n = u.vig - u.vigOld;
     if (n > 0) { u.vig = u.vigOld; log("info", "The beast's body takes the vigor as healing: " + nm(u) + " is healed for " + n + "."); heal(u, n); }
-  }
-  // A Name to Answer To: whatever mends the Hide, it mends 2 more. u.calledBy: the id of the ally healing them just now
-  function calledBack(u) {
-    u.roundFlags.named = 1;
-    mendHide(u, 2, " (A Name to Answer To)");
-    var by = u.calledBy && byId(u.calledBy); if (by) luck(by, "A Name to Answer To");
   }
   // every attack a beast makes. One attack on several foes is one swing, and misses only if it hits nobody
   function swung(a, t, hit, o, strike) {
@@ -8576,7 +8562,7 @@
     damage(who, u.T, null);
     await settleScars();
   }
-  function clawed(u) { return (u.beast || !!u.has["Half-Changed"]) && !!u.has["Claws Come Out"] && u.unarmed; }
+  function clawed(u) { return u.beast && !!u.has["Claws Come Out"] && u.unarmed; }
   function clawTag(u) { // claws are Bladed as well as Unarmed
     var i = u.atags.indexOf("Bladed"), on = clawed(u);
     if (on && i < 0) { u.atags.push("Bladed"); u.clawBlade = true; }
@@ -8584,41 +8570,37 @@
   }
   // why this character can't change now, or ""
   function changeWhy(u) {
-    if (!u.changes) return "";
-    if (!u.beast || !gtag(u, "myTerms")) return "once a fight";
-    return (UI.setup.seen || {})["terms:" + u.key] ? "once a session" : u.hide >= u.hideMax ? "the Hide is full" : "";
+    return u.changes ? "once a fight" : "";
   }
   async function beastChange(u) {
-    var again = u.beast;
-    if (again) { (UI.setup.seen = UI.setup.seen || {})["terms:" + u.key] = 1; saveSetup(); }
     u.changes = (u.changes || 0) + 1; u.beast = true;
-    if (!again) u.vigOld = u.vig;
+    u.vigOld = u.vig;
     u.hide = u.hideMax = hideFull(u);
     clawTag(u);
     fx("float", { on: u.id, text: "The beast!", cls: "crit" });
-    log("pc", nm(u) + (again ? " changes again, on their own terms: a full <b>Hide of " + u.hide + "</b> (On My Terms)." : " changes: bones crack, and the beast stands up with a <b>Hide of " + u.hide + "</b>, spent before its own HP (Cursed Flesh)."));
-    if (!again) moment(u.name + " turned into the beast.");
+    log("pc", nm(u) + " changes: bones crack, and the beast stands up with a <b>Hide of " + u.hide + "</b>, spent before its own HP (Cursed Flesh).");
+    moment(u.name + " turned into the beast.");
     if (gtag(u, "theLook")) await theLook(u);
   }
-  // The Look on Their Faces: the computer only clears a crowd
+  // Old Fear, on the change: the computer only clears a crowd
   async function theLook(u) {
     var l = foesAtClose(u).filter(function (f) { return alive(f) && !S(f, "Immobile"); }), tok = G.token;
     if (!l.length) return;
-    var go = u.ctrl === "me" && asks() ? await askModal(u, "The Look on Their Faces", "Make every foe at Close back away one band? " + l.map(nm).join(", ") + ".", [{ label: "Back away", text: "They each move one band from you", v: 1 }, { label: "Let them stay", text: "They stay in reach of your claws", v: 0 }]) : l.length > 2;
+    var go = u.ctrl === "me" && asks() ? await askModal(u, "Old Fear", "Make every foe at Close back away one band? " + l.map(nm).join(", ") + ".", [{ label: "Back away", text: "They each move one band from you", v: 1 }, { label: "Let them stay", text: "They stay in reach of your claws", v: 0 }]) : l.length > 2;
     if (G.token !== tok || !go) return;
-    log("pc", "They see what " + nm(u) + " is, and back away (The Look on Their Faces).");
+    log("pc", "They see what " + nm(u) + " is, and back away (Old Fear).");
     l.forEach(function (f) { moveAway(f, u, 1, true); });
   }
   function hideBreaks(u) {
     var wild = savage(u);
     log("dmg", nm(u) + "'s Hide breaks." + (wild ? " They're <b>savage</b> until it mends: an attack that misses catches a friend." : ""));
     fx("float", { on: u.id, text: wild ? "Savage" : "Hide broken", cls: "status" });
-    if (gtag(u, "rehowl") && !u.gonce.rehowl) {
+    if (gtag(u, "rehowl") && !u.gonce.rehowl && (u.has["The Howl"] || inLoadout(u, "The Howl"))) {
       u.gonce.rehowl = 1;
       log("pc", "The Howl tears out of " + nm(u) + " (Hackles Up).");
       enemies(u).filter(function (f) { return alive(f) && band(f, u) <= 1; }).forEach(function (f) { f.nextCurse = (f.nextCurse || 0) + 1; log("pc", nm(f) + " takes a curse on its next attack."); });
     }
-    if (gtag(u, "wakeUp") && !u.gonce.wakeUp) { u.gonce.wakeUp = 1; u.nextEdge += 2; log("pc", nm(u) + "'s next Strike gets +2 damage (Wake Up Swinging)."); }
+    if (gtag(u, "wakeUp") && !u.gonce.wakeUp) { u.gonce.wakeUp = 1; u.nextEdge += 2; log("pc", nm(u) + "'s next Strike gets +2 damage (Hackles Up)."); }
   }
   // the capstone: which of you won?
   async function lastMoon(u, me, tok) {
@@ -9353,7 +9335,7 @@
         T().used.Drink = true; u.jug = (u.jug || 0) + 1; sip(u);
       } },
     // ---- Howl of the Cursed: the change
-    { id: "Change shape", group: "free", label: "Become the beast", show: function (u) { return gtag(u, "cursed") && (!u.beast || gtag(u, "myTerms")); },
+    { id: "Change shape", group: "free", label: "Become the beast", show: function (u) { return gtag(u, "cursed") && !u.beast; },
       avail: function (u) { return first(changeWhy(u), moveGone() ? "it takes your free move, already spent" : ""); },
       run: async function (u) { T().moved = true; await beastChange(u); } },
     // ---- Change Form: another style's, or a second stance of this one
@@ -9635,8 +9617,8 @@
   // written out by hand, but only for a quick-start hero: your own characters run them from the rules, where play mode can read them
   var HAND_ONLY_QUICK = { "One Slow Breath": 1, "Wings on the Breath": 1, "Sworn Ground": 1, "Arrest": 1 };
   function isActive(s) { return s && (s.t === "A" || s.t === "G" || s.t === "L"); }
-  // what an active technique in your loadout gives all the time, for the trees that lost their upgrades (Ki Rata, Krayu Mat)
-  function lasts(s, x) { return s.src === WALL && (x.x === "rider" || x.x === "frider" || x.x === "tag" || x.x === "edge") || s.src === "Ki Rata" && (x.x === "rider" || x.x === "tag" || x.x === "slay" || x.x === "noInt"); }
+  // what an active technique in your loadout gives all the time, for the trees that lost their upgrades (Ki Rata, Howl of the Cursed, Krayu Mat)
+  function lasts(s, x) { return s.src === WALL && (x.x === "rider" || x.x === "frider" || x.x === "tag" || x.x === "edge") || (s.src === "Ki Rata" || s.src === "Howl of the Cursed") && (x.x === "rider" || x.x === "frider" || x.x === "tag" || x.x === "slay" || x.x === "noInt"); }
   function genUsable(s) {
     if (!isActive(s) || s.s === "none" || s.s === "story") return false;
     return !!(s.atk || (s.fx && s.fx.some(function (x) { return x.x === "give" || x.x === "self" || x.x === "foe" || x.x === "foes" || x.x === "trap" || x.x === "terrain" || x.x === "summon" || x.x === "buff" || x.x === "hex" || x.x === "ward" || x.x === "scatter" || x.x === "lend" || x.x === "swapTwo"; })));
@@ -9732,6 +9714,7 @@
       if (st && !(x.if || []).some(function (k) { return k.indexOf("form:") === 0; })) x.if = (x.if || []).concat(["form:" + st]);
       if (x.if) { x.if = x.if.filter(function (k) { return k !== "resonant" && k !== "!resonant"; }); if (!x.if.length) delete x.if; }
       if (s.src === RIDER && !FOOTED[n] && !(x.x === "trig" && x.what === "ask")) x.if = (x.if || []).concat(["mounted"]);
+      if (x.x === "frider" && (x.if || []).some(function (k) { return k.indexOf("tier:") === 0 && u.T < +k.slice(5); })) return; // comes with a later Tier (The Howl)
       if (x.x === "rider") { (u.riders[x.to] = u.riders[x.to] || []).push(x); return; }
       if (x.x === "frider") { (u.friders[x.to] = u.friders[x.to] || []).push(Object.assign({ src: n }, x)); return; }
       if (x.x === "irider" || x.x === "prider") { changes.push(x); return; }
@@ -9750,7 +9733,7 @@
         s.fx.forEach(function (x) { keep(n, s, x); });
       });
     });
-    // what a Ki Rata or Krayu Mat technique gives all the time, beside what it does when used
+    // what a Ki Rata, Howl of the Cursed or Krayu Mat technique gives all the time, beside what it does when used
     h.loadout.forEach(function (n) {
       var s = afx(n); if (isActive(s)) (s.fx || []).forEach(function (x) { if (lasts(s, x)) keep(n, Object.assign({}, s, { tag: undefined }), x); }); // Blunt is only the blow's own
     });
@@ -10441,7 +10424,6 @@
           mendHide(u, n, why);
           if (!alive(other)) break;
           log("pc", nm(other) + " is <b>Bitten</b> until the end of the fight" + why + ".");
-          if (gtag(u, "fever")) setStatus(other, "Poisoned", 99, u);
           break;
         case "calm": if (G.turn && G.turn.u === u) G.turn.calm = true; break;
         case "bargain": u.thirst = 3; u.sober = true; log("pc", nm(u) + "'s blood wakes the weapon: Hunger rises to 3, and it lets the next drink go" + why + "."); break;
@@ -15224,7 +15206,10 @@
   // What a hero has that no button shows, for the panel: [heading, [{ name, text, off }]].
   // Your own characters have it sorted in the plan the creator saved, a quick-start hero in the rules' types.
   // (words for the few that TEXT leaves out: a name in there counts as written out by hand, see HAND)
-  var UNSAID = { "Snarl": "A foe your beast Presses takes a curse on its next attack.",
+  var UNSAID = {
+    "First Feather": "Once a fight, you can show your Wings without spending an action, and move one band for free as you do, ignoring Withdraw.",
+    "Light Before the Dark": "Once a round, when a foe hits you or an ally at Close, burn your soul for your Tier to halve the damage. If that foe is within Short, it takes holy fire equal to half your Tier (round up), ignoring Armor.",
+ "Snarl": "A foe your beast Presses takes a curse on its next attack.",
     "Centipede Grip": "Centipede trick. +1 damage with a light weapon. First time: nobody saw that knife, so your Strike can't be clashed. From Tier II: you can't be Disarmed.",
     "Beetle's Back": "Interrupt, 1 Flame. Stone Beetle trick. When a Strike hits you, reduce the damage by your Tier. First time: halve it instead.",
     "Spider Climb": "Spider trick. Walls and ceilings count as high ground and never slow you. First time: a Strike from a wall or ceiling deals +Tier damage.",
@@ -16379,12 +16364,12 @@
     var burned = camp ? [] : Object.keys(s.soul || {}).filter(function (k) { return HEROES[k] && s.soul[k] > 0; });
     var anyHalo = Object.keys(HEROES).some(function (k) { return haloCarried(k) > HEROES[k].halo; });
     var anyScar = Object.keys(HEROES).some(scarOf);
-    var anySeen = !camp && Object.keys(HEROES).some(kiSeen), anyTwice = !camp && Object.keys(HEROES).some(function (k) { return kiSeen("terms:" + k); }), anyFall = !camp && Object.keys(HEROES).some(function (k) { return kiSeen("fall:" + k); });
+    var anySeen = !camp && Object.keys(HEROES).some(kiSeen), anyFall = !camp && Object.keys(HEROES).some(function (k) { return kiSeen("fall:" + k); });
     var oaths = Object.keys(s.oath || {}).filter(function (k) { return HEROES[k] && OATHS[s.oath[k]] && (!camp || s.oath[k] === "out"); });
     if (camp) anyWounds = anyHalo = anyScar = false; // rests and new sessions come in the story
     if (camp && !(sv && sv.camp && sv.camp.id === camp.id)) svEnc = null;
     var arena = CAMP.arena.picking(), inArena = !!CAMP.arena.run();
-    if (arena) { svEnc = null; anyWounds = anyHalo = anyScar = anySeen = anyTwice = anyFall = false; burned = oaths = []; }
+    if (arena) { svEnc = null; anyWounds = anyHalo = anyScar = anySeen = anyFall = false; burned = oaths = []; }
     var foesBy = (NET.foesHtml && !arena && (!camp || CAMP.tag() && !(inArena && camp.arena.over)) ? '<div class="kp-row kp-mode kp-foesby"><span>Who runs the foes</span>' + NET.foesHtml() + "</div>" + (s.gm ? '<p class="kp-hint">' + (s.gm === NET.HOST ? "You move the foes, pick their attacks" : esc(NET.name(s.gm)) + " moves the foes, picks their attacks") + ", and " + (s.gm === NET.HOST ? "are" : "is") + " asked before a foe interrupts. The computer can finish any foe's turn.</p>" : "") : ""); // in the arena it's with the options
     return '<div class="kp-setup">' +
       (GAME.title || camp ? "" : '<p><button type="button" class="kp-btn kp-sm" data-camp="list">Campaigns</button> ' + (arena ? '<button type="button" class="kp-btn kp-sm" data-arena="cancel">Back to single fights</button>' : '<button type="button" class="kp-btn kp-sm" data-arena="open">Arena</button>') + ' <span class="kp-hint">Play a story in scenes, or build one. Or fight waves of foes until you fall.</span></p>') +
@@ -16399,8 +16384,8 @@
         (!anyWounds && !anyHalo && oaths.some(function (k) { return s.oath[k] === "broken"; }) ? ' <button type="button" class="kp-btn kp-sm" data-cmd="rest">Long rest</button>' : "") : "") +
       (burned.length ? " " + burned.map(function (k) { return esc(HEROES[k].name) + " has burned away " + s.soul[k] + " max HP, and a long rest brings back " + (HEROES[k].T || 1) + "."; }).join(" ") + (anyWounds || anyHalo ? "" : ' <button type="button" class="kp-btn kp-sm" data-cmd="rest">Long rest</button>') + (anyWounds ? "" : ' <button type="button" class="kp-btn kp-sm" data-cmd="downtime">Downtime</button> brings back all of it.') : "") +
       (anySeen ? " Ki Rata has been seen this session, so it won't give the GM Doom again until the next one." : "") +
-      (anyTwice ? " On My Terms has been used this session." : "") + (anyFall ? " Nowhere Left to Fall has been used this session." : "") +
-      (anyScar || anySeen || anyTwice || anyFall ? (anyScar ? " A hero who took a Scar can't take another this session." : "") + ' <button type="button" class="kp-btn kp-sm" data-cmd="newsession">New session</button>' : "") + "</p>" +
+      (anyFall ? " Nowhere Left to Fall has been used this session." : "") +
+      (anyScar || anySeen || anyFall ? (anyScar ? " A hero who took a Scar can't take another this session." : "") + ' <button type="button" class="kp-btn kp-sm" data-cmd="newsession">New session</button>' : "") + "</p>" +
       (n && !arena ? '<p class="kp-row">' + BAG.awardBtn() + ' <span class="kp-hint">For the game master. What a hero carries is in their bag.</span></p>' : "") +
       '<h4>Your characters</h4>' + (mine.length ? '<p class="kp-hint">Builds from the <a href="' + esc(creatorHref) + '">character creator</a> on this device, at their own Tier. Their numbers, Form, Discipline abilities and loadout come across; abilities play mode doesn\'t know yet are marked on their stat card, and a Strike Signature plays as a Signature Strike.</p>' + tidyHtml() + '<div class="kp-heroes">' + mine.map(heroRow).join("") + "</div>"
         : '<p class="kp-hint">None yet. Name a character in the <a href="' + esc(creatorHref) + '">character creator</a> and it shows up here, at its own Tier, ready to fight.</p>') +
