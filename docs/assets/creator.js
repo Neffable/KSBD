@@ -106,7 +106,7 @@
     return b;
   }
 
-  var WEIGHTS = ["None", "Light", "Heavy"], PILGRIM = "Pilgrim Fist"; // up here because the first normalize() needs them
+  var WEIGHTS = ["None", "Light", "Heavy"], PILGRIM = "Pilgrim Fist", SHADOW = "The Shadow Arts"; // up here because the first normalize() needs them
   var S;
   try { S = ARENA ? null : JSON.parse(localStorage.getItem(STORE)); } catch (e) { S = null; }
   S = S && S.v === 1 ? fromSaved(S) : blank();
@@ -281,7 +281,6 @@
 
   // ------------------------------------------------------------ the Shadow Arts' clans
   // One clan for life; its obsession comes with the Form and grows with the Tier.
-  var SHADOW = "The Shadow Arts";
   function clanChoices() { var t = tree(SHADOW); return t && t.clans || []; }
   // the clan they have, once they know the Form (or the first on the list until they pick)
   function clanNow() {

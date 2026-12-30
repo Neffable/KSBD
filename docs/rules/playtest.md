@@ -4005,6 +4005,40 @@ Alone (5,000 fights a cell):
 
 `python3 tools/combat-sim/pilgrim.py` prints the tables. The older `builds.py pilgrims`, and the tables in [Miles and Lessons](#miles-and-lessons), still play the tree from before.
 
+## The Shadow Arts as a web
+
+On 30 December 2026 the [Shadow Arts](styles.md#the-shadow-arts) stopped being four branches with 48 abilities. It's a ring of thirteen clans with 35: you start in your own clan and rob your neighbours. Eleven old abilities became part of the trick they improved, and sixteen are gone.
+
+One fighter of each clan, with a build it can buy: its own trick, then the nearest tricks this script can see, its secret at Tier IV and the centre at Tier V. Wins in 100, in a party / alone, against the same foes as [the tidy-up](#the-shadow-arts-tidied-up).
+
+| Clan | Tier I | Tier II | Tier III | Tier IV | Tier V |
+| --- | --- | --- | --- | --- | --- |
+| Moth | 55 / 73 | 76 / 92 | 77 / 93 | 82 / 96 | 91 / 99 |
+| Bat | 53 / 72 | 67 / 80 | 72 / 84 | 78 / 94 | 90 / 99 |
+| Wasp | 55 / 83 | 70 / 86 | 75 / 94 | 83 / 95 | 94 / 100 |
+| Panther | 53 / 72 | 66 / 78 | 75 / 90 | 80 / 91 | 91 / 98 |
+| Toad | 58 / 78 | 66 / 79 | 75 / 91 | 85 / 96 | 95 / 100 |
+| Viper | 58 / 78 | 68 / 84 | 74 / 91 | 81 / 93 | 91 / 97 |
+| Scorpion | 56 / 77 | 66 / 77 | 75 / 93 | 86 / 96 | 94 / 99 |
+| Wolf | 62 / 90 | 71 / 92 | 72 / 91 | 79 / 97 | 92 / 99 |
+| Fox | 55 / 77 | 72 / 92 | 76 / 94 | 85 / 98 | 94 / 99 |
+| Centipede | 55 / 79 | 68 / 81 | 72 / 90 | 83 / 92 | 95 / 99 |
+| Lizard | 59 / 79 | 69 / 80 | 77 / 89 | 82 / 95 | 93 / 100 |
+| Stone Beetle | 64 / 87 | 72 / 88 | 71 / 89 | 79 / 94 | 93 / 100 |
+| Spider | 60 / 82 | 71 / 84 | 74 / 90 | 80 / 93 | 91 / 98 |
+| **Average, now** | 57 / 79 | 69 / 84 | 74 / 91 | 82 / 95 | 92 / 99 |
+| Average, the four branches | 59 / 80 | 72 / 86 | 71 / 84 | 78 / 94 | 91 / 97 |
+| Best clan less the worst, now | 11 / 18 | 10 / 15 | 6 / 10 | 7 / 7 | 5 / 3 |
+
+- **The web is about as strong as the branches were.** It's a point or two weaker up to Tier II, and 3 or 4 points stronger at Tiers III and IV, where the secrets arrive and there are more tricks to steal.
+- **Wolf and Fox needed help.** With obsessions like everyone else's, the Wolf won 68 and 74 in a party at Tiers III and IV, and the Fox 70 and 79. From Tier III their obsession now adds the whole Tier, not half.
+- **Clans are closest late.** At Tier I alone there are 18 points between a Wolf, who always has prey, and a Bat. By Tier V alone there are 3.
+- **No limit on stealing.** A limit of six clans made everybody 3 or 4 points weaker from Tier III and widened the gaps between clans, so there isn't one. XP is the limit.
+- **First things to change.** If a secret is the only reason to choose a clan, the clan's Tier III step needs work. If Wolves lead at your table, give them half the Tier again and a boon.
+- **Not played by the script:** the map and moving, stolen traps and voices, *Wasp's Eye*, *Fox Voice*, *Borrowed Face*, *Stone Beetle Skin* and the capstone. The secrets are a rough reading of their words.
+
+`python3 tools/combat-sim/shadow_web.py 1500` prints the table in about two minutes, and `plain` adds each clan without its secret. `shadow_arts.py` still plays the four branches.
+
 ## Pilgrim Fist's uneven roads
 
 On 30 December 2026 [Pilgrim Fist](styles.md#pilgrim-fist) became six roads that split and never rejoin, with one destination. They aren't level on purpose: a longer walk ends in a stronger ability. One fighter of the style walks one road, with nothing from the others. Wins in 100, in a party / alone, over the same fights as [the tidy-up](#pilgrim-fist-tidied-up) (6,000 fights a cell, 3,600 at Tier III). XP is what the whole road costs, with the Form and the capstone.
