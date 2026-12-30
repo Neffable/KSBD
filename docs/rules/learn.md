@@ -60,7 +60,7 @@ Then the next hero acts, and the round goes on. The bruiser's Guard is 3 again, 
 
 !!! tip "Two things to remember about Strikes"
 
-    - **If you miss** you lose only 1 Flame. But if you put in *everything* and miss, you lose it all. Going all in is called a **Declared** Strike.
+    - **If you miss** you lose only 1 Flame. But if you put in *everything* and miss, you lose it all. Going all in is called a **Declared** Strike. (Humans are the exception: they keep their Flame on any miss.)
     - **Leftover Flame counts as 1 damage each.** So 3 Flame is 1d6, 4 is 1d6 + 1, 5 is 1d6 + 2, and 6 is 2d6.
 
 ## When you aren't fighting

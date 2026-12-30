@@ -60,7 +60,7 @@ One person is the **game master** (GM). They describe the world and play everyon
 | Page | What's in it |
 | --- | --- |
 | [Characters](characters.md) | The seven layers of a character, how to make one step by step, and Attributes |
-| [Origins](origins.md) | Human, Devil, Angel and the Servant peoples |
+| [Origins](origins.md) | Human, Devil, Angel and the seven Servant species, or your own |
 | [Disciplines](disciplines.md) | The sixteen Disciplines, four for each Path, and their abilities |
 | [Experience and trees](trees.md) | Earning and spending XP, climbing a Tier, and how the trees work |
 | [Martial style trees](styles.md) | All 23 martial arts as ability trees, and two companion arts |

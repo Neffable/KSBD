@@ -8,7 +8,7 @@ A character has seven layers. Each is simple on its own, and the depth comes fro
 
 ## The seven layers
 
-1. **Origin** (by flame): Human, Devil, Angel or one of the Servant peoples. Each gives **two Advantages**, a **passive Halo effect**, a **Nature** (the flaw that can take you over) and its own rule for death. See [Origins](origins.md). Any Origin can swap its Nature for **the Fated**.
+1. **Origin** (by flame): Human, Devil, Angel or a Servant, who picks one of seven species or makes up their own. Each gives **one benefit in fights and one outside them**, both always on, a **Nature** (the flaw that can take you over) and its own rule for death. See [Origins](origins.md). Any Origin can swap its Nature for **the Fated**.
 2. **Attributes**: six ratings in two groups that shape your out-of-combat rolls. Each gives a perk in a fight at 3 dots and another at 5, so two characters on the same Path and Discipline don't fight the same way. See [Attributes](#attributes) below.
 3. **Path**: your role in a fight. There are four:
 
@@ -21,7 +21,7 @@ A character has seven layers. Each is simple on its own, and the depth comes fro
 
 4. **Discipline**: your job within that role. There are four per Path, each with traits, a Halo active effect, a Signature and an ability list with talents and masteries. It climbs a five-rung ladder as you gain Tiers. See [Disciplines](disciplines.md).
 5. **Trees**: each martial art style is its own ability tree, open to any Path. The Art isn't a tree: sorcerers learn [Words of the Art](art.md) that combine into spells. See [Experience and trees](trees.md).
-6. **Modes**: every technique has a short Origin mode. A Devil using a dodge leaves a burst of black flame; an Angel using it reflects light that dazzles.
+6. **Modes**: every technique looks different on each Origin, though the rules are the same. A Devil using a dodge leaves a burst of black flame; an Angel using it reflects light that dazzles.
 7. **Loadout**: you know many techniques but bring **six active abilities and your Signature** into a fight, chosen between fights. Nothing else takes a slot: you bring every Form and stance you know and stand in one at a time ([changing](styles.md#change-form) takes an action), style passives are [always on](styles.md#always-on), and interrupts are an action type everyone has. This is the main guard against slow turns: build deep, play from a short list.
 
 ??? note "Design note"
@@ -34,7 +34,7 @@ Outside combat, every character also has ten **actions** (with specialties), thr
 
 The [character creator](creator.md) walks through these steps, checks the numbers and prints a filled sheet.
 
-1. Pick an **Origin** and, if you like, swap its Nature for the Fated.
+1. Pick an **Origin** (and a species, for a Servant) and, if you like, swap its Nature for the Fated.
 2. Pick a **Path** and a **Discipline**: take its Tier I rung (core trait and 2 abilities).
 3. Rate your **Attributes**: 3 dots in Body and 3 in Spirit, on top of 1 in each.
 4. Rate your **actions** (6 dots) and pick **2 specialties**.

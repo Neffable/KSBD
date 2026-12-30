@@ -122,7 +122,7 @@ def page1():
 <div class="tr-head"><h3>Halo</h3><small>+1 for each action you spend Flame on · after a fight −2, to 5 at most</small><span class="start">Start at <span class="line">{v("halo0")}</span></span></div>
 {track("halo", {1: "Spark", 3: "Halo", 6: "Body-flame", 10: "Golden"})}
 <div class="lit-row">
-<div class="glow a"><b>From 1 · Origin</b>{lines("lit1", 3)}</div>
+<div class="glow a"><b>Always on · Origin</b>{lines("lit1", 3)}</div>
 <div class="glow b"><b>From 3 · Discipline</b>{lines("lit3", 3)}</div>
 <div class="glow c"><b>From 6 · Signature</b><small class="r">then Halo drops to 0 (from 10: to 5)</small>{lines("lit6", 3)}</div>
 </div></div>
@@ -232,7 +232,7 @@ def page2():
 <header><div class="ptitle">Build</div>{field("Origin", "origin", 1)}{field("Nature", "nature", 1)}{field("Creed", "creed", 1)}{field("Lineage (X ten Y)", "lineage", 1.3)}</header>
 
 <div class="three">
-<div class="panel">{h("Origin and Nature")}<div class="cv"><small>Advantage</small></div>{lines("adv1", 2)}<div class="cv"><small>Advantage</small></div>{lines("adv2", 2)}<div class="cv"><small>What sets off your Nature</small></div>{lines("nat", 2)}</div>
+<div class="panel">{h("Origin and Nature")}<div class="cv"><small>In fights</small></div>{lines("adv1", 2)}<div class="cv"><small>Outside fights</small></div>{lines("adv2", 2)}<div class="cv"><small>What sets off your Nature</small></div>{lines("nat", 2)}</div>
 <div class="panel">{h("Gear")}{field("Weapon · size · tags", "weapon")}{field("Armour", "armour")}{field("Relic", "relic")}<div class="cv"><small>Relic powers and bag</small></div>{lines("bag", 3)}</div>
 <div class="panel">{h("Your numbers")}<div class="sums">{sums()}</div></div>
 </div>
@@ -340,7 +340,7 @@ def reference():
         ("Cover", "From Short or further: light +1 Defense, heavy +2, full can't be attacked"),
         ("High ground", "+1 boon against foes below you")])}</div>
 <div class="panel">{h("Halo", "+1 for each action you spend Flame on")}{table([
-        ("1 to 2", "Your Origin's Halo effect"), ("3 to 5", "Your Discipline's too, or later if it says"),
+        ("1 to 2", "A spark: nothing yet"), ("3 to 5", "Your Discipline's Halo effect, or later if it says"),
         ("6 to 9", "Your Signature (Halo then drops to 0), capstones and Tier IV once-a-fight powers. The first attack each lower-Tier foe makes on you each round takes a curse. No stealth"),
         ("10", "A Signature drops you to 5, not 0")])}</div>
 </div></div>
@@ -482,7 +482,7 @@ SAMPLE = {
     "name": "Mathra", "path": "Edge", "disc": "Cutter", "tier": "II", "def": 10, "guard": 4, "edge": "+5", "armor": 0,
     "hit": "+1", "hp": 18, "bloodied": 9, "vigor": 4, "flame0": 1, "halo0": 0,
     "conv1": "I will master the cut", "conv2": "Never strike a beggar", "conv3": "Maya was right",
-    "lit1": "Defiance: once a fight, ignore an effect that would make me Exposed.",
+    "lit1": "Try Again: when my Strike misses, I keep all the Flame I wagered.",
     "lit3": "Hair-Fine Edge: my Strikes ignore 1 Armor.",
     "lit6": "Final Slash (Strike): can't be clashed, always gets One Cut's bonus. If it hits, it's a crit.",
     "core": "One Cut: my first Strike each round gets +1 damage.",

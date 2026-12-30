@@ -48,7 +48,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   const dealt = await p.evaluate(async () => { const g = KSBDPlay.state(), T = KSBDPlay._t, u = g.turn.u, f = g.units.filter(x => x.side === 'foe')[1], n = g.log.length; f.bodies = f.startBodies = 40; f.Def = -20; u.F = 9; await T.strike(u, f, 4, {}); T.render(); return g.log.slice(n).map(e => e.html).join(' | '); });
   A.match(dealt, /The Line \+1/);
   A.deepEqual(await line(), {}); A.ok((await now(p)).includes('The Line 0'));
-  A.deepEqual(await pass(p), ['One Cut', 'Clean Line', 'Edge of Intent', 'Half-Step', 'Steady Hand', 'Iron Will', 'Hair-Fine Edge', 'Parting Cut']);
+  A.deepEqual(await pass(p), ['One Cut', 'Clean Line', 'Edge of Intent', 'Half-Step', 'Try Again', 'Own Mind', 'Steady Hand', 'Iron Will', 'Hair-Fine Edge', 'Parting Cut']);
   await note(p, 'Half-Step').hover(); A.match((await tip(p)).text, /After a Press, move one band for free/);
   await note(p, 'Hair-Fine Edge').hover(); A.match((await tip(p)).text, /ignore 1 Armor\. Off until Halo 3\./);
   await p.evaluate(() => { KSBDPlay.state().turn.u.halo = 3; KSBDPlay._t.render(); }); await p.mouse.move(700, 300); await note(p, 'Hair-Fine Edge').hover(); A.ok(!/Off until/.test((await tip(p)).text));

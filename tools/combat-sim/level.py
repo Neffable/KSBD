@@ -85,6 +85,13 @@ def member(disc, T, rng, name):
     """A character of the Discipline: one of the table's two bodies for its Path, and any of its builds."""
     u = W.hero(rng.choice(W.bodies(W.PATH_OF[disc])), disc, T, rng.choice(W.builds(disc)))
     u.name = name
+    if name == 'Hero' and table.TUNE['race']:
+        u.race = tuple(table.TUNE['race'].split('+'))
+        bad = [r for r in u.race if r not in table.RACES]
+        if bad:
+            raise SystemExit(f'Not a benefit in a fight: {", ".join(bad)}')
+        if 'Long Limbs' in u.race:
+            u.reach = max(u.reach, 1)
     only = table.TUNE['perks']
     if name == 'Hero' and isinstance(only, str):  # measuring a perk: the Hero has these (the 5-dot ones from Tier III) and no others
         u.halo -= 1 * ('Already Burning' in u.perks)

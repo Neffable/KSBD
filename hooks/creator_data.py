@@ -279,7 +279,7 @@ def parse_origins(docs):
         if not m:
             continue
         name, flame = m.group(1), m.group(2)
-        o = {"name": name.replace(" peoples", ""), "flame": flame, "advantages": [], "extras": []}
+        o = {"name": name.replace(" peoples", ""), "flame": flame, "extras": []}
         pm = re.search(r"^\*\*Plays like:\*\*\s*(.*)$", body, flags=re.M)
         o["plays"] = plain(pm.group(1)) if pm else ""
         intro = body.strip().split("\n\n")[0]
@@ -289,10 +289,11 @@ def parse_origins(docs):
             if not lab:
                 continue
             label, nm, tx = lab
-            if label == "Advantage":
-                o["advantages"].append({"name": nm, "text": tx})
-            elif label == "Passive Halo":
-                o["halo"] = {"name": nm, "text": tx}
+            tx = tx[:1].upper() + tx[1:]
+            if label == "In fights":
+                o["fight"] = {"name": nm, "text": tx}
+            elif label == "Outside fights":
+                o["outside"] = {"name": nm, "text": tx}
             elif label == "Nature":
                 o["nature"] = {"name": nm, "text": tx}
             elif label == "Death":
@@ -303,19 +304,19 @@ def parse_origins(docs):
                 o["orders"] = [{"name": a, "text": plain(t)} for a, t in orders]
             else:
                 o["extras"].append({"name": label, "text": tx})
-        rows = table(body)
-        if rows and rows[0][0] == "People":
-            o["peoples"] = []
-            for people, adv, halo in rows[1:]:
-                am = re.match(r"\*(.+?)\*:\s*(.*)", adv)
-                hm = re.match(r"\*(.+?)\*:\s*(.*)", halo)
-                o["peoples"].append({
-                    "name": plain(people),
-                    "advantage": {"name": plain(am.group(1)), "text": plain(am.group(2))},
-                    "halo": {"name": plain(hm.group(1)), "text": plain(hm.group(2))},
-                })
+        # Servants: the species, and the lists of Bodies and Senses they and home-made ones pick from
+        tables = {rows[0][0]: rows[1:] for _, part in sections(body, 3) if (rows := table(part))}
+        if tables:
+            for key, col in (("bodies", "Body"), ("senses", "Sense")):
+                _need(tables.get(col), "origins.md", f"the table of {key}")
+                o[key] = [{"name": plain(n), "text": plain(t)} for n, t in tables[col]]
+            _need(tables.get("Species"), "origins.md", "the table of species")
+            o["species"] = [dict(zip(("name", "text", "body", "sense"), map(plain, row))) for row in tables["Species"]]
+            for sp in o["species"]:
+                for key, col in (("bodies", "body"), ("senses", "sense")):
+                    _need(sp[col] in [x["name"] for x in o[key]], "origins.md", f"the {col} of {sp['name']}")
         _need(o.get("nature"), "origins.md", f"the Nature of {name}")
-        _need(o.get("halo") or o.get("peoples"), "origins.md", f"the passive Halo of {name}")
+        _need(o.get("species") or o.get("fight") and o.get("outside"), "origins.md", f"the two benefits of {name}")
         origins.append(o)
     _need(len(origins) >= 4, "origins.md", "the four Origins")
     return origins

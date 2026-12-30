@@ -104,9 +104,9 @@
       } },
 
     { tab: "origin", show: ["Origin"], name: "Origin", text: function () {
-        var o = C.origin(), more = o.peoples ? " Servants also pick a <b>people</b>." : o.orders ? " Angels also pick an <b>order</b>." : "";
-        return "<b>What are they?</b> Tap a card, then read what's under it: the Advantages are what they're good at, and their <b>Nature</b> is the flaw that gets them into trouble." + more;
-      }, pick: function () { var o = C.pick(D.origins.filter(originFits)); if (!o) return; C.S.origin = o.name; if (o.peoples) C.S.people = C.pick(o.peoples).name; if (o.orders) C.S.order = C.pick(o.orders).name; } },
+        var o = C.origin(), more = o.species ? " Servants also pick a <b>species</b>, or make their own." : o.orders ? " Angels also pick an <b>order</b>." : "";
+        return "<b>What are they?</b> Tap a card, then read what's under it: they have one gift <b>in fights</b> and one <b>outside them</b>, both always on, and their <b>Nature</b> is the flaw that gets them into trouble." + more;
+      }, pick: function () { var o = C.pick(D.origins.filter(originFits)); if (!o) return; C.S.origin = o.name; if (o.species) C.S.people = C.pick(o.species).name; if (o.orders) C.S.order = C.pick(o.orders).name; } },
 
     { tab: "discipline", show: ["Path"], name: "Path", nums: true, text: function () {
         return "<b>How do they fight?</b> Iron holds the line, Edge kills fast, Breath recovers and outlasts, and Art casts spells. <b>Defense</b> is the total a foe has to reach to hit you, and <b>HP</b> is how much you can take. The Art has the most to read, so it's a harder first pick.";
@@ -217,7 +217,7 @@
 
     { tab: "sheet", show: [], name: "Done", nums: true, text: function () {
         var S = C.S, left = C.checks().filter(function (w) { return w[0] === "todo"; }).map(function (w) { return w[1].replace(/\.$/, ""); });
-        return "<b>Meet " + esc(S.name) + "</b>, " + (/^[AEIOU]/.test(S.origin) ? "an " : "a ") + esc(S.origin === "Servant" ? S.people : S.origin) + " " + esc(S.discipline.replace(/^The /, "")) + ". Their sheet is below." +
+        return "<b>Meet " + esc(S.name) + "</b>, " + (/^[AEIOU]/i.test(S.origin === "Servant" ? C.speciesName() : S.origin) ? "an " : "a ") + esc(S.origin === "Servant" ? C.speciesName() : S.origin) + " " + esc(S.discipline.replace(/^The /, "")) + ". Their sheet is below." +
           (left.length ? " Still open, for whenever you like: " + esc(left.join("; ").replace(/^./, function (c) { return c.toLowerCase(); })) + "." : "") +
           (mine && mine.name ? " The builder holds one character at a time, so keeping " + esc(S.name) + " takes " + esc(mine.name) + " off it. " + esc(mine.name) + " can still fight, but download them first if you want to change them later." : "");
       }, end: true }

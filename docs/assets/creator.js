@@ -50,6 +50,7 @@
   function discsFor(p) { return D.disciplines.filter(function (d) { return d.path === p; }); }
 
   // ------------------------------------------------------------ state
+  var OWN = "own"; // S.people for a home-made species (S.species)
   function blank() {
     var acts = {}, attrs = {};
     D.actions.forEach(function (a) { acts[a.name] = 0; });
@@ -60,7 +61,7 @@
       pid: "", // which entry in play mode's list is theirs (see playId)
       name: "", player: "", tier: 1, xpEarned: null,
       xpGot: [], born: 0, // XP from play mode already added, and when this character was started (see takeXp)
-      origin: D.origins[0].name, people: "", order: "", fated: false, destiny: "", heirloom: "",
+      origin: D.origins[0].name, people: "", species: { name: "", job: "", body: "", sense: "" }, order: "", fated: false, destiny: "", heirloom: "",
       path: D.paths[0].name, discipline: first.name,
       abilities: {}, lost: [], mastery: "", masteries: [], // the free one from rung 4, and the ones bought at Tier V
       nodes: {}, form: "", gave: {}, gaveNote: {}, // what Twenty Five Purities has cost, by the keystone that took it
@@ -91,6 +92,7 @@
       var pres = Math.max(0, +((s.attributes || {}).Presence || 2) - 2), mer = Object.keys(b.merits || {}).reduce(function (n, k) { return n + (+b.merits[k] || 0); }, 0);
       b.meritStory = (+b.meritStory || 0) + Math.max(0, Math.min(pres, mer - 3 - (+b.meritStory || 0)));
     }
+    // (people is a Servant's species, by its old name: "" or a species that's gone gets the first, OWN is their own)
     // Until December 2026 a Hunter's Shadow School was their clan and came with the Shadow Arts' Form.
     // One who had it keeps it free, in the clan their sheet showed.
     if (s.formGift === undefined && s.discipline === "The Hunter" && s.nodes && (s.nodes["The Shadow Arts"] || []).indexOf("root") >= 0) {
@@ -166,7 +168,8 @@
     return {
       id: playId(),
       name: S.name, tier: S.tier, path: S.path, disc: S.discipline, origin: S.origin, creed: S.creed || "",
-      title: S.origin || S.discipline,
+      race: raceOf(), species: origin(S).species ? speciesName() : "", // their always-on benefits by name, and a Servant's species
+      title: (origin(S).species ? speciesName() : S.origin) || S.discipline,
       Def: st.def, HP: st.hp, armor: st.armor, guard: st.guard, edge: st.edge, hit: st.hit || 0, F: st.flameStart, halo: st.haloStart,
       vigmax: st.vigor, reach: reach, ranged: ranged, will: st.will !== "—", feintCost: st.feint,
       smashing: hasTag("Smashing"), pierce: hasTag("Piercing") ? 1 : 0, atags: attackTags(),
@@ -184,6 +187,7 @@
       conv: S.convictions.filter(Boolean).join(" · "), saved: Date.now(),
       pathGuard: 1, // guard counts the Breath Path's +1 (see registerOne in play.js)
       leveled: 1, // Def counts Imperceptible Speed's +2 and HP Iron Body's (the same)
+      races: 1, // HP and Armor leave out the Kind Person's old +2 per Tier and +1 (the same)
       perks: 2, // none of these numbers count an Attribute, and Already Burning starts at Halo 1 (the same)
       silk: 1, // the damage bonus counts Platinum Silk's +2 (the same)
       pathArmor: 1, // armor counts the Iron Path's +1, not the +2 it used to be (the same)
@@ -357,7 +361,7 @@
   }
 
   function freeRootTree() {
-    // Trees whose root costs nothing: the angel's free style root (Holy Fire)
+    // Trees whose root costs nothing: the angel's free style root
     // and the Fated heirloom.
     var free = {};
     if (S.formGift) free[S.formGift] = "free: your old Shadow School";
@@ -366,7 +370,7 @@
       var styles = Object.keys(S.nodes).filter(function (n) {
         var t = tree(n); return t && t.kind === "style" && has(n, "root") && !free[n];
       });
-      if (styles.length) free[styles[0]] = "free: Holy Fire";
+      if (styles.length) free[styles[0]] = "free: Angel";
     }
     return free;
   }
@@ -376,7 +380,7 @@
     if (id === "root") {
       if (free[t]) return 0;
       // the angel's free style root, before they've picked which style it is
-      if (S.origin === "Angel" && tr.kind === "style" && !has(t, "root") && !Object.keys(free).some(function (n) { return /Holy Fire/.test(free[n]); })) return 0;
+      if (S.origin === "Angel" && tr.kind === "style" && !has(t, "root") && !Object.keys(free).some(function (n) { return /^free: Angel/.test(free[n]); })) return 0;
       return r.rootCost || (r.rootTier || 1) + 2;
     }
     // A node costs its Tier + 2 XP (3 at Tier I ... 7 at Tier V); keystones cost 2 more.
@@ -494,7 +498,14 @@
     if (!disc(S) || disc(S).path !== S.path) { S.discipline = discsFor(S.path)[0].name; S.abilities = {}; S.lost = []; }
     if (!origin(S)) S.origin = D.origins[0].name;
     var o = origin(S);
-    if (o.peoples && !byName(o.peoples, S.people)) S.people = o.peoples[0].name;
+    var sp0 = isObj(S.species) ? S.species : {};
+    S.species = {};
+    ["name", "job", "body", "sense"].forEach(function (k) { S.species[k] = typeof sp0[k] === "string" ? sp0[k] : ""; });
+    if (o.species) {
+      if (S.people !== OWN && !byName(o.species, S.people)) S.people = o.species[0].name;
+      if (!byName(o.bodies, S.species.body)) S.species.body = o.bodies[0].name;
+      if (!byName(o.senses, S.species.sense)) S.species.sense = o.senses[0].name;
+    }
     if (o.orders && !byName(o.orders, S.order)) S.order = o.orders[0].name;
     S.tier = Math.min(5, Math.max(1, +S.tier || 1));
     migrateTalents(S.abilities);
@@ -994,7 +1005,9 @@
   function meritPoints() { return Object.keys(S.merits).reduce(function (n, k) { return n + (+S.merits[k] || 0); }, 0); }
   function takenAbilities() { return disc(S).abilities.filter(function (a) { return S.abilities[a.name]; }); }
   function freeAbilities() { return S.tier + 1; }
-  function keyRank() { return S.key.has ? Math.min(5, S.tier + (S.origin === "Human" ? 1 : 0)) : 0; }
+  // Angels can't wield a Key. One left on a character who became an angel is kept, but does nothing.
+  function keyBlock() { return S.origin === "Angel" ? "Angels can't wield a Key." : ""; }
+  function keyRank() { return S.key.has && !keyBlock() ? S.tier : 0; }
   function artColours() {
     var out = [];
     knownWords().forEach(function (w) { var sb = subject(w); if (sb && out.indexOf(sb.colour) < 0) out.push(sb.colour); });
@@ -1192,13 +1205,12 @@
 
   function stats() {
     var p = path(S), sz = weaponSize(), aw = armourWeight(), kr = keyRank(), tb = techBonuses();
-    var kind = S.origin === "Servant" && S.people === "Kind Person";
     var notes = {};
     var def = p.defense + (hasTag("Shield") ? 1 : 0);
     notes.def = p.name + " " + p.defense + (hasTag("Shield") ? ", shield +1" : "");
     def += tb.tot.def;
-    var armor = p.armor + aw.armor + (S.relicArmour ? 1 : 0) + (kind ? 1 : 0) + tb.tot.armor;
-    notes.armor = [p.armor ? p.name + " " + p.armor : "", aw.armor ? aw.name.toLowerCase() + " armour " + aw.armor : "", S.relicArmour ? "relic 1" : "", kind ? "Kind Person +1" : ""].filter(Boolean).join(", ");
+    var armor = p.armor + aw.armor + (S.relicArmour ? 1 : 0) + tb.tot.armor;
+    notes.armor = [p.armor ? p.name + " " + p.armor : "", aw.armor ? aw.name.toLowerCase() + " armour " + aw.armor : "", S.relicArmour ? "relic 1" : ""].filter(Boolean).join(", ");
     var guard = 2 + S.tier + (p.guard || 0) + (kr >= 3 ? 1 : 0);
     notes.guard = "2 + Tier " + S.tier + (p.guard ? " + " + p.name + " " + p.guard : "") + (kr >= 3 ? " + Key 1" : "");
     guard += tb.tot.guard;
@@ -1206,8 +1218,8 @@
     var edge = tb.tot.edge + S.tier + pathEdge + sz.edge + (hasTag("Two-handed") ? 1 : 0) + (hasTag("Gun") ? 1 : 0) - (hasTag("Shield") ? 1 : 0) + (S.weapon.relic ? 1 : 0);
     notes.edge = "Tier " + S.tier + (pathEdge ? " + " + p.name + " " + pathEdge : "") + " + " + sz.name.toLowerCase() + " " + sz.edge +
       (hasTag("Two-handed") ? " + two-handed 1" : "") + (hasTag("Gun") ? " + gun 1" : "") + (hasTag("Shield") ? " − shield 1" : "") + (S.weapon.relic ? " + relic 1" : "");
-    var hp = p.hp + 4 * S.tier + (kind ? 2 * S.tier : 0) + 2 * kr + tb.tot.hpPerTier * S.tier;
-    notes.hp = p.name + " " + p.hp + " + 4 × Tier" + (kind ? " + Kind Person 2 × Tier" : "") + (kr ? " + Key 2 × rank" : "");
+    var hp = p.hp + 4 * S.tier + 2 * kr + tb.tot.hpPerTier * S.tier;
+    notes.hp = p.name + " " + p.hp + " + 4 × Tier" + (kr ? " + Key 2 × rank" : "");
     ["def", "armor", "guard", "edge"].forEach(function (k) { if (tb.src[k].length) notes[k] += (notes[k] ? ", " : "") + tb.src[k].join(", "); });
     if (tb.src.hpPerTier.length) notes.hp += ", " + tb.src.hpPerTier.map(function (x) { return x + " (per Tier)"; }).join(", ");
     if (has(PURITIES, "cap")) { hp = Math.max(1, hp - S.tier); notes.hp += ", a piece of your body −" + S.tier; }
@@ -1234,14 +1246,14 @@
   }
 
   function originFeatures() {
-    var o = origin(S), adv = o.advantages.slice(), halo = o.halo;
-    if (o.peoples) {
-      var pp = byName(o.peoples, S.people);
-      adv = [pp.advantage].concat(adv);
-      halo = pp.halo;
-    }
-    return { adv: adv, halo: halo };
+    var o = origin(S), sp = o.species && speciesNow();
+    return sp ? { fight: byName(o.bodies, sp.body), outside: byName(o.senses, sp.sense) } : { fight: o.fight, outside: o.outside };
   }
+  // A Servant's species: one of the ready-made ones, or their own (S.species), with a Body and a Sense from the same lists
+  function speciesNow() { return S.people === OWN ? S.species : byName(origin(S).species, S.people); }
+  function speciesName() { return S.people === OWN ? S.species.name.trim() || "Own species" : S.people; }
+  // both of the character's always-on benefits, by name (RACES in play.js runs the ones that matter in a fight)
+  function raceOf() { var f = originFeatures(); return [f.fight.name, f.outside.name]; }
 
   // ------------------------------------------------------------ owned techniques
   function nodeInfo(t, id) {
@@ -1320,6 +1332,7 @@
     var mp = meritPoints();
     var mx = meritMax();
     if (mp < meritFree()) w.push(["todo", "Spend " + (meritFree() - mp) + " more Merit point" + (meritFree() - mp > 1 ? "s" : "") + "."]);
+    if (origin(S).species && S.people === OWN && !S.species.name.trim()) w.push(["todo", "Name your species."]);
     if (!S.creed) w.push(["todo", "Pick a Creed."]);
     if (!S.convictions[0]) w.push(["todo", "Write a Major Conviction."]);
     if (S.artNote) w.push(["warn", "Your old Art tree is now Words of the Art: check your Words on the Art step."]);
@@ -1455,7 +1468,7 @@
     S = Object.assign(blank(), { tier: tier, player: player, tab: "origin", born: Date.now() });
     var o = pick(D.origins);
     S.origin = o.name;
-    if (o.peoples) S.people = pick(o.peoples).name;
+    if (o.species) S.people = pick(o.species).name;
     if (o.orders) S.order = pick(o.orders).name;
     S.path = pick(D.paths.filter(function (p) { return !pathBlock(p.name); })).name;
     S.discipline = pick(discsFor(S.path)).name;
@@ -1651,6 +1664,19 @@
   function stepIndex() { for (var i = 0; i < STEPS.length; i++) if (STEPS[i].id === S.tab) return i; return 0; }
 
   // ------------------------------------------------------------ panels
+  function speciesPanel(o) {
+    var lw = lockedWhy("core");
+    function card(act, v, title, sub, text, on) { return '<button type="button" class="kc-card' + (on ? " on" : lw ? " no" : "") + '" aria-pressed="' + on + '"' + attrs(act, v) + blocked(on ? "" : lw) + '><span class="kc-card-t">' + esc(title) + "</span>" + (sub ? '<span class="kc-card-s">' + esc(sub) + "</span>" : "") + '<span class="kc-card-b">' + esc(text) + "</span></button>"; }
+    var h = '<h4 class="kc-sub">Species</h4><div class="kc-cards kc-cards4 kc-species">' + o.species.map(function (p) { return card("people", p.name, p.name, p.body + " · " + p.sense, p.text, S.people === p.name); }).join("") +
+      card("people", OWN, "Make your own", "any Body · any Sense", "Koss made more servants than anyone has counted. Name one, and pick what it was made with.", S.people === OWN) + "</div>";
+    if (S.people !== OWN) return h;
+    h += '<div class="kc-grid2"><label class="kc-field"><span>What your species is called</span><input data-k="sp-name" maxlength="40" value="' + esc(S.species.name) + '" placeholder="Lamplighter"></label>' +
+      '<label class="kc-field"><span>The job Koss made it for</span><input data-k="sp-job" maxlength="120" value="' + esc(S.species.job) + '" placeholder="Keeping the lamps of the lower city"></label></div>';
+    [["Body", "in fights", o.bodies, "body"], ["Sense", "outside fights", o.senses, "sense"]].forEach(function (q) {
+      h += '<h4 class="kc-sub">' + q[0] + " <small>" + q[1] + '</small></h4><div class="kc-cards kc-cards4 kc-species">' + q[2].map(function (b) { return card("sp-" + q[3], b.name, b.name, "", b.text, S.species[q[3]] === b.name); }).join("") + "</div>";
+    });
+    return h;
+  }
   function panelOrigin() {
     var o = origin(S), f = originFeatures();
     var h = "";
@@ -1677,10 +1703,9 @@
     });
     cards += "</div>";
     var det = '<div class="kc-detail">' + (o.plays ? '<p class="kc-lore">' + esc(o.blurb) + "</p>" : "");
-    if (o.peoples) det += '<div class="kc-row"><span class="kc-row-k">People</span>' + seg(o.peoples.map(function (p) { return { v: p.name, label: esc(p.name) }; }), S.people, "people") + "</div>";
+    if (o.species) det += speciesPanel(o);
     if (o.orders) det += '<div class="kc-row"><span class="kc-row-k">Order</span>' + seg(o.orders.map(function (p) { return { v: p.name, label: esc(p.name) }; }), S.order, "order") + '</div><p class="kc-hint">' + esc(byName(o.orders, S.order).text) + "</p>";
-    f.adv.forEach(function (a) { det += feat("Advantage", a.name, a.text); });
-    det += feat("Passive Halo", f.halo.name, f.halo.text);
+    det += feat("In fights", f.fight.name, f.fight.text) + feat("Outside fights", f.outside.name, f.outside.text);
     if (!S.fated) det += feat("Nature", o.nature.name, o.nature.text);
     if (o.death) det += feat("Death", "", o.death);
     o.extras.filter(function (e) { return !/foe template/i.test(e.name); }).forEach(function (e) { det += feat(e.name, "", e.text); });
@@ -2107,8 +2132,9 @@
     S.consumables.forEach(function (n) { var cx = byName(E.consumables, n); c += feat(n + (cx.slot ? " · " + cx.slot : ""), "", cx.text); });
     h += section("Consumables", counter(carried(), 3), c);
     var k = toggle(S.key.has, "key", null, "Holds a Key (a story event, at any Tier)");
-    if (S.key.has) {
-      k += '<p class="kc-hint">Key rank ' + ROMAN[keyRank()] + (S.origin === "Human" ? " (humans count one higher)" : "") + ": +2 HP per rank, and fights start at Halo " + stats().haloStart + ".</p>";
+    if (keyBlock()) k = '<p class="kc-warn">' + keyBlock() + (S.key.has ? " This one does nothing while the character is an angel." : "") + "</p>" + (S.key.has ? k : "");
+    else if (S.key.has) {
+      k += '<p class="kc-hint">Key rank ' + ROMAN[keyRank()] + ": +2 HP per rank, and fights start at Halo " + stats().haloStart + ".</p>";
       k += '<div class="kc-grid3"><label class="kc-field"><span>Key</span><input data-k="kname" value="' + esc(S.key.name) + '"></label><label class="kc-field"><span>Voices</span><input data-k="kvoices" value="' + esc(S.key.voices) + '"></label>' +
         '<label class="kc-field"><span>Domain</span><input data-k="kdomain" value="' + esc(S.key.domain) + '"></label></div>';
     }
@@ -2538,7 +2564,7 @@
 
   function sheetHTML() {
     var st = stats(), o = origin(S), p = path(S), d = disc(S), x = xp(), nat = nature(), of = originFeatures();
-    var originLbl = S.origin + (S.people && o.peoples ? " (" + S.people + ")" : "") + (S.order && o.orders ? " (" + S.order + ")" : "");
+    var originLbl = S.origin + (o.species ? " (" + speciesName() + ")" : "") + (S.order && o.orders ? " (" + S.order + ")" : "");
     var creed = byName(D.creeds, S.creed);
     var w = S.weapon, weaponTxt = (w.name || w.size + " weapon") + " · " + w.size + (w.ranged ? " ranged" : "") + (w.tags.length ? " · " + w.tags.join(", ") : "") + (w.kinds && w.kinds.length ? " · " + w.kinds.join(", ") : "") + (w.relic ? " · relic" : "");
     var armourTxt = S.armour + " armour" + (S.armourTag ? " · " + S.armourTag : "") + (S.relicArmour ? " (relic)" : "") + (S.relicName ? " · " + S.relicName : "");
@@ -2602,8 +2628,8 @@
     // Page 3: build
     h += '<section class="page"><header class="sheet-head small"><div class="title">Build</div><div class="subtitle">' + esc(S.name || "Origin · Discipline · Trees") + "</div></header>";
     h += '<div class="two"><div class="panel"><h4>Origin</h4>';
-    of.adv.forEach(function (a) { h += F(6, a.name, "Advantage"); });
-    h += F(6, of.halo.name, "Passive Halo effect") + "<h4>Nature</h4>" + '<p class="fill">' + esc(nat.name + (S.fated && S.destiny ? ": my destiny is to " + S.destiny : "")) + "</p></div>";
+    if (o.species && S.people === OWN && S.species.job.trim()) h += F(6, S.species.job, "What Koss made them for");
+    h += F(6, of.fight.name, "In fights") + F(6, of.outside.name, "Outside fights") + "<h4>Nature</h4>" + '<p class="fill">' + esc(nat.name + (S.fated && S.destiny ? ": my destiny is to " + S.destiny : "")) + "</p></div>";
     h += '<div class="panel"><h4>Discipline ladder</h4><div class="ladder">';
     var rungs = [["I", "Core trait", d.core.name], ["II", d.core.upgrade ? "Trait upgrade" : "Ability", d.core.upgrade ? d.core.name + "+" : ""], ["III", d.halo.upgrade ? "Halo upgrade" : "Ability", d.halo.upgrade ? d.halo.name + "+" : ""], ["IV", "Mastery", S.mastery], ["V", "Ability", ""]];
     rungs.forEach(function (r, i) {
@@ -2647,7 +2673,7 @@
     var spx = S.specialties.filter(function (q) { return q.t.trim(); });
     if (spx.length) h += '<p class="fill">' + esc(spx.map(function (q) { return q.a + ": " + q.t; }).join(" · ")) + "</p>"; else h += '<span class="wl"></span>';
     h += '<h4>Debt <span class="hint">limit ' + st.debt + "</span></h4><div class=\"lr\">" + boxes(st.debt) + '<span class="hint">owed to:</span></div><span class="wl"></span>';
-    h += '<h4>Key <span class="hint">rank = Tier (human +1)</span></h4><div class="row">' + F(3, S.key.has ? S.key.name + " (rank " + ROMAN[st.keyRank] + ")" : "", "Key") + F(1, S.key.has ? S.key.voices : "", "Voices") + F(3, S.key.has ? S.key.domain : "", "Domain") + "</div>";
+    h += '<h4>Key <span class="hint">rank = Tier</span></h4><div class="row">' + F(3, st.keyRank ? S.key.name + " (rank " + ROMAN[st.keyRank] + ")" : "", "Key") + F(1, st.keyRank ? S.key.voices : "", "Voices") + F(3, st.keyRank ? S.key.domain : "", "Domain") + "</div>";
     h += "</div></div></section>";
 
     // Page 4: what everything does
@@ -2659,8 +2685,7 @@
     h += '<div class="cols">';
     function card(title, sub, text, slot, weapon) { return '<div class="rc"><b>' + esc(title) + "</b>" + (slot ? ' <span class="sl">' + esc(slot) + "</span>" : "") + (weapon ? ' <span class="sl">' + esc(weapon.join(" or ")) + "</span>" : "") + (sub ? ' <span class="rs">' + esc(sub) + "</span>" : "") + " " + esc(text) + "</div>"; }
     h += "<h4>Origin: " + esc(originLbl) + "</h4>";
-    of.adv.forEach(function (a) { h += card(a.name, "Advantage", a.text); });
-    h += card(of.halo.name, "Passive Halo", of.halo.text);
+    h += card(of.fight.name, "In fights", of.fight.text) + card(of.outside.name, "Outside fights", of.outside.text);
     if (o.orders) h += card(S.order, "Order", byName(o.orders, S.order).text);
     if (S.fated) D.fated.forEach(function (f) { h += card(f.name, "The Fated", f.text); });
     else h += card(nat.name, "Nature", nat.text);
@@ -2773,7 +2798,7 @@
     var pct = x.budget ? Math.min(100, Math.round(100 * x.spent / x.budget)) : 0;
     function tile(v, l, n) { return '<div class="kc-tile" title="' + esc(n || "") + '"><b>' + esc(v) + "</b><span>" + esc(l) + "</span></div>"; }
     var h = '<div class="kc-id"><div class="kc-tierbadge"><b>' + ROMAN[S.tier] + "</b><span>" + TIER_NAMES[S.tier] + '</span></div><div><div class="kc-cname">' + esc(S.name || "Unnamed") + '</div><div class="kc-card-s">' +
-      esc(S.origin + (S.people && origin(S).peoples ? " · " + S.people : "")) + " · " + esc(S.path) + " · " + esc(d.name) + "</div></div></div>";
+      esc(S.origin + (origin(S).species ? " · " + speciesName() : "")) + " · " + esc(S.path) + " · " + esc(d.name) + "</div></div></div>";
     h += '<div class="kc-tiles">' + tile(st.hp, "HP", st.notes.hp) + tile(st.def, "Defense", st.notes.def) + tile(st.guard, "Guard", st.notes.guard) + tile("+" + st.edge, "Damage", st.notes.edge) +
       tile(st.armor, "Armor", st.notes.armor) + tile(st.vigor, "Vigor", st.notes.vigor) + tile(st.flameStart, "Flame at start", st.notes.flame) + tile(st.will, "Will die") + "</div>";
     h += '<div class="kc-xpbox"><div class="kc-xprow"><span>XP spent</span><b class="' + (x.spent > x.budget ? "kc-over" : "") + '">' + x.spent + " / " + x.budget + "</b></div>" +
@@ -2873,6 +2898,8 @@
       case "inkeep": incoming = null; history.replaceState(null, "", location.pathname + location.search); break;
       case "origin": S.origin = v; break;
       case "people": S.people = v; break;
+      case "sp-body": S.species.body = v; break;
+      case "sp-sense": S.species.sense = v; break;
       case "order": S.order = v; break;
       case "fated": S.fated = !S.fated; break;
       case "override": S.override = !S.override; break;
@@ -2931,7 +2958,7 @@
       case "cons": flip(S.consumables, v, S.override || forOutside(v) || carried() < 3 ? null : 0); break;
       case "armour": S.armour = v; if (v !== "Heavy") S.armourTag = ""; break;
       case "atag": S.armourTag = S.armourTag === v ? "" : v; break;
-      case "key": S.key.has = !S.key.has; break;
+      case "key": if (S.key.has || !keyBlock()) S.key.has = !S.key.has; break;
       case "form": if (formFits(v)) { S.form = v; S.formWant = ""; } break;
       case "artopen": if (S.artOpen) { if (lockedWhy("open")) { flash(el, lockedWhy("open")); return; } S.artOpen = false; S.words = []; S.deep = []; S.workings = []; } else if (!openGate()) S.artOpen = true; else { flash(el, openGate()); return; } break;
       case "spellnear": spellNear = !spellNear; break;
@@ -3028,6 +3055,7 @@
     else if (k === "conv") S.convictions[+el.getAttribute("data-i")] = el.value;
     else if (k === "spec-t") specAt(+el.getAttribute("data-i")).t = el.value;
     else if (k === "gave-note") S.gaveNote[el.getAttribute("data-i")] = el.value;
+    else if (k === "sp-name" || k === "sp-job") S.species[k.slice(3)] = el.value;
     else if (k === "wname") S.weapon.name = el.value;
     else if (k === "kname") S.key.name = el.value;
     else if (k === "rc-name" || k === "rc-text") {
@@ -3201,7 +3229,7 @@
     render: render, normalize: normalize, exportBuild: exportBuild, checks: checks, snapshot: playSnapshot, template: applyTemplate,
     view: function (t) { viewTree = t; },
     pick: pick, shuffle: shuffle, randomName: function () { return pick(NAME_A) + pick(NAME_B); }, convictions: CONVICTIONS,
-    disc: function () { return disc(S); }, origin: function () { return origin(S); }, pathBlock: pathBlock, discsFor: discsFor,
+    disc: function () { return disc(S); }, origin: function () { return origin(S); }, speciesName: speciesName, pathBlock: pathBlock, discsFor: discsFor,
     abilities: takenAbilities, freeAbilities: freeAbilities, abilityBlock: abilityBlock, newAbility: newAbility, talentCost: TALENT_COST,
     groupDots: groupDots, groupMax: ATTR_GROUP_DOTS, actionsUsed: actionFreeUsed, actionsFree: function () { return actionCap().total; }, actionTop: ACTION_FREE_TOP,
     specCount: specCount, specMax: specialtyMax, meritPoints: meritPoints, meritFree: meritFree,

@@ -78,7 +78,7 @@
       hi: [".kpa-tgt", ".kp-tg.kp-on"] },
 
     { act: "Strike", text: function () {
-        return pend("Strike") ? "<b>Pick a wager, then tap the bravo.</b> A bigger one hits harder. All in is a <b>Declared</b> Strike: extra damage, but a miss would lose all your Flame. A smaller one risks only 1."
+        return pend("Strike") ? "<b>Pick a wager, then tap the bravo.</b> A bigger one hits harder. All in is a <b>Declared</b> Strike: extra damage. A Declared miss costs most heroes all their Flame, but Mathra is human, and humans keep it (Try Again)."
           : "<b>Strike.</b> Now you have the Flame to get past that Guard. This is what does damage.";
       }, hi: [AIM + ", .kp-wset", TILE("Strike")], enter: function () { mem.hp = foe().HP; mem.f0 = me().F; },
       done: function () { return G().turn && G().turn.struck && myTurn(); } },

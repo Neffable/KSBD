@@ -401,7 +401,7 @@
       Def: 6, HP: 20, armor: 3, guard: 3, edge: 2, hit: 1, F: 0, halo: 0, vigmax: 5, reach: 1,
       attrs: { Might: 3, Grace: 1, Wits: 2, Presence: 2, Guile: 1, Resolve: 3 },
       gear: "Knight's spear (Medium; Reach, Piercing), heavy armour.", pierce: 1,
-      form: "Resplendent Soul", abil: ["Judgment", "Shield Wall", "Plant the Staff", "Petal Shield", "Tenets", "Law in the Bones", "Holy Fire"],
+      form: "Resplendent Soul", abil: ["Judgment", "Shield Wall", "Plant the Staff", "Petal Shield", "Tenets", "Law in the Bones"],
       loadout: ["Judgment", "Shield Wall", "Petal Shield"],
       halo3: "Shield of the Law: Once a round, when a Guilty foe at Close attacks you and misses, you Press it for free.",
       sig: "Pillar of Basalt", conv: "Protect the innocent", convWhen: "she shields or rescues an ally (Shield Wall, Petal Shield, Rescue)", convOn: "protect"
@@ -417,7 +417,7 @@
       sig: "Cut the Moment", conv: "Time is mine", convWhen: "he bends time (Haste, Imperceptible Speed, Cut the Moment)", convOn: "time"
     },
     hunter: {
-      name: "Nix", title: "Goblin shadow hunter", path: "Edge", disc: "The Hunter", origin: "Servant", creed: "Royalty",
+      name: "Nix", title: "Goblin shadow hunter", path: "Edge", disc: "The Hunter", origin: "Servant", species: "Goblin", creed: "Royalty",
       Def: 10, HP: 14, armor: 1, guard: 3, edge: 3, hit: 2, F: 0, halo: 0, vigmax: 3, reach: 2,
       attrs: { Might: 1, Grace: 3, Wits: 2, Presence: 1, Guile: 3, Resolve: 2 },
       gear: "Throwing knives (Light; Thrown), light armour. Centipede Grip: +1 damage.",
@@ -569,7 +569,6 @@
     "Falling Petals": "Once a round, when a foe within Short damages you or an ally at Close, it takes holy fire equal to half your Tier (round up), ignoring Armor.",
     "Soul for Tinder": "Free, once a turn, when your Strike hits. Burn your soul for your Tier + 1 to deal +3 damage per Tier. Play mode asks you when a Strike hits.",
     "Carried Out of It": "Action, while your Wings show. Fly up to one band for each stage showing and clear one status from yourself. You can bring an ally at Close, who clears one too.",
-    "Holy Fire": "Once a fight, a Strike counts as divine: it ignores Armor.",
     "Resplendent Soul": "Your Strikes ignore Armor against devils. For an action, as often as you like, show one more stage of your true form: Wings, Burning Crown, Whole Form. Folding it away is free.",
     "Show form": "An action, and you can do it more than once a turn. One more stage of what's inside the armour. Wings: you fly, leaving Close is free, and your Strikes reach Short. Burning Crown: +2 damage against devils, Legends and anything of a higher Tier, and every foe at Close burns at the end of your turn, but −1 Defense. Whole Form: once a turn your soul strikes too, and nothing can push you, but −2 Defense in all, and if you fall your shell bursts.",
     "Fold form": "Free. Take back as many stages as you like.",
@@ -1102,6 +1101,15 @@
       if (a && at) { if (a.Def != null) a.Def -= off("Grace"); if (a.HP != null) { var hp = a.HP - off("Might"); if (a.vigmax != null) a.vigmax = Math.max(0, a.vigmax - 2 * off("Resolve") - Math.floor(a.HP / 4) + Math.floor(hp / 4)); a.HP = hp; } }
       return a;
     };
+    // saved when a Kind Person had +2 HP a Tier and +1 Armor (until 30 December 2026)
+    if (!c.races && c.origin === "Servant" && c.build && c.build.people === "Kind Person") {
+      var slim = function (a) {
+        a = Object.assign({}, a); if (a.armor) a.armor -= 1;
+        if (a.HP != null) { var hp = a.HP - 2 * T0; if (a.vigmax != null) a.vigmax = Math.max(0, a.vigmax - Math.floor(a.HP / 4) + Math.floor(hp / 4)); a.HP = hp; }
+        return a;
+      };
+      c = slim(c); if (Array.isArray(c.alts)) c.alts = c.alts.map(slim); if (c.none) c.none = slim(c.none);
+    }
     if (at) {
       if (Array.isArray(c.alts)) c.alts = c.alts.map(function (a) { return Object.assign({}, a); });
       if (c.none) c.none = Object.assign({}, c.none);
@@ -1115,7 +1123,7 @@
     var generic = !OWNSIG[sigNamed(c.sig)]; // SIGTEXT won't do: registering a hero twice finds its own entry there
     var net = HEROES[key] && HEROES[key].net;
     BASE[key] = HEROES[key] = {
-      name: c.name, title: c.title || c.disc, path: c.path, disc: c.disc, origin: c.origin, creed: c.creed, T: clamp(+c.tier || 1, 1, 5),
+      name: c.name, title: c.title || c.disc, path: c.path, disc: c.disc, origin: c.origin, race: Array.isArray(c.race) ? names(c.race, 4) : null, species: c.species ? String(c.species) : c.build && c.origin === "Servant" ? c.build.people || "" : "", creed: c.creed, T: clamp(+c.tier || 1, 1, 5),
       Def: c.Def + quick, HP: c.HP + tough, armor: Math.max(0, (c.armor || 0) - thick), guard: c.guard + late, edge: c.edge + sharp, hit: c.hit || 0, F: c.F || 0, halo: c.halo || 0,
       vigmax: c.vigmax || 0, reach: c.reach || 0, will: !!c.will, feintCost: c.feintCost || 2, pierce: c.pierce || 0, smashing: !!c.smashing,
       gear: c.gear || "", form: c.form || "", clan: CLANS.indexOf(c.clan) >= 0 ? c.clan : "", formText: talentNow(c.form, c.formText || ""), formMore: moreOf(c), abil: (c.abil || []).map(abNamed), loadout: (c.loadout || []).map(abNamed),
@@ -1469,6 +1477,61 @@
     Guile: [["The Setup", "Your first gambit against each foe can't miss."], ["Right Where You Want Them", "Your first Strike against each foe can't miss. It can still be clashed."]],
     Resolve: [["Iron Will", "The first status a foe puts on you in a fight doesn't take hold."], ["Not Yet", "Once a fight, when a hit would defeat you, you stay up and can't be hurt until the end of your next turn. Then you fall, unless the fight is over."]]
   };
+  // What a hero's Origin or Servant species gives (origins.md): one benefit in fights, one outside them, always on.
+  // The words here match the rules; tools/play-fights/races.js checks they do
+  var RACES = {
+    "Try Again": "When your Strike misses, you keep all the Flame you wagered, even if you Declared it.",
+    "Own Mind": "Nobody can control your mind or make you afraid. (Statuses in a fight, such as Hatred, still land on you.)",
+    "Black Flame": "When a foe at Close hits you with a Strike, it takes damage equal to half your Tier (rounded up). Armor doesn't help.",
+    "Nothing Under the Mask": "You have no flesh, only the mask. You can't be Poisoned, Blinded or Bleeding, in a fight or out of one.",
+    "Cracked Shell": "Each time you become bloodied, your fire bursts out. Everyone else at Close, friend or foe, takes damage equal to twice your Tier. Armor doesn't help.",
+    "Cannot Lie": "You can't speak a falsehood. If you try, your shell cracks where everyone can see it. In return, anyone who knows what you are believes what you say.",
+    "Blood in the Air": "You get +1 boon on Strikes and gambits against anyone who has lost HP.",
+    "Too Big to Break": "No single hit can take more than half your full HP (rounded up), and you can't be pushed or pulled.",
+    "Long Limbs": "Your melee attacks reach Short.",
+    "Shed Mass": "While you're bloodied, you get +2 Defense.",
+    "Crystal Heart": "A foe's crit deals no extra damage to you, and you can't be Poisoned, Blinded or Bleeding.",
+    "Many in One": "You can use two interrupts a round, and you can't be Dazed or Stunned.",
+    "Pounce": "On a turn when you've moved, you get +1 boon on Strikes and gambits.",
+    "Scent of Feeling": "You smell what people feel: fear, love, a lie that worries the liar.",
+    "Porter's Back": "You can carry almost anything, all day, without tiring.",
+    "Splinter-Sense": "You always know where other Rootless are, and anyone you've ever held on to.",
+    "Shifting Face": "You can rearrange the plates of your face to pass for someone else.",
+    "Borrowed Stone": "You can move to a new body if someone makes you one, and you don't eat, breathe or sleep.",
+    "Clutch-Sense": "You can speak with your clutch-sisters at any distance.",
+    "Gate Keeper": "Touch a door and you know where it leads and who last went through it."
+  };
+  var RACE_OF = { Human: ["Try Again", "Own Mind"], Devil: ["Black Flame", "Nothing Under the Mask"], Angel: ["Cracked Shell", "Cannot Lie"],
+    // the Servant peoples there were before December 2026's seven species, for a character saved then
+    Goblin: ["Blood in the Air", "Scent of Feeling"], "Kind Person": ["Too Big to Break", "Porter's Back"], Rootless: ["Long Limbs", "Splinter-Sense"] };
+  // the part of a benefit that the clauses of any other passive can say (genSetup); the rest asks race(u, name) where it matters
+  var NO_FLESH = { x: "immune", st: ["Poisoned", "Blinded", "Bleeding"] };
+  var RACE_FX = {
+    "Nothing Under the Mask": [NO_FLESH],
+    "Blood in the Air": [{ x: "boon", n: 1, on: "strike", if: ["tCut"] }, { x: "boon", n: 1, on: "gambit", if: ["tCut"] }],
+    "Too Big to Break": [{ x: "immune", st: ["push"] }],
+    "Long Limbs": [{ x: "reach", n: 1 }],
+    "Shed Mass": [{ x: "def", n: 2, if: ["bloodied"] }],
+    "Crystal Heart": [NO_FLESH, { x: "nocrit" }],
+    "Many in One": [{ x: "immune", st: ["Dazed", "Stunned"] }],
+    "Pounce": [{ x: "boon", n: 1, on: "strike", if: ["pounced"] }, { x: "boon", n: 1, on: "gambit", if: ["pounced"] }]
+  };
+  function raceOf(h) { return (h && (h.race || RACE_OF[h.species] || RACE_OF[h.origin]) || []).filter(function (n) { return RACES[n]; }); }
+  function race(u, n) { return !!(u && u.race && u.race.indexOf(n) >= 0); }
+  // Cracked Shell: whoever is at Close when an angel becomes bloodied, on either side
+  function shellBursts(t) {
+    if (!race(t, "Cracked Shell") || !alive(t)) return;
+    var by = G.units.filter(function (x) { return x !== t && alive(x) && !x.vanishTill && band(x, t) === 0; });
+    if (!by.length) return;
+    fx("act", { on: t.id, text: "Cracked Shell", snd: "buff" });
+    log("pc", nm(t) + "'s shell cracks, and the fire inside bursts out (Cracked Shell): " + 2 * t.T + " damage to " + by.map(nm).join(", ") + ".");
+    by.forEach(function (x) { if (alive(x)) damage(x, 2 * t.T, t, { area: true }); });
+  }
+  // an interrupt is spent; Many in One has a second one each round
+  function spendInt(p) {
+    if (race(p, "Many in One") && p.roundFlags && !p.roundFlags.many) { p.roundFlags.many = 1; log("pc", nm(p) + " has another interrupt this round (Many in One)."); return; }
+    p.intReady = false;
+  }
   // the perks a hero has: [{ name, text, attr, dots }]
   function perksOf(h) {
     var out = [], at = h && h.attrs || {};
@@ -1591,6 +1654,7 @@
     u.hit = (u.hit || 0) - scarAim(u);
     heroHas(u, h);
     u.perks = perksOf(h).map(function (p) { return p.name; });
+    u.race = raceOf(h);
     if (h.will) u.will = 1;
     u.wounds = woundsOf(key);
     if (scarOf(key)) u.once.scar = true;
@@ -2251,7 +2315,8 @@
     if (u.disc === "The Refined") r = Math.max(r, 1); // Platinum Silk is a weapon that reaches Short
     if (airForm(u) && u.atags.indexOf("Unarmed") >= 0) r = Math.max(r, airReach(u, kind || "strike")); // palms of air
     if ((u.drawN || quickN(u)) && (kind || "strike") === "strike") r = 4; // the string sings
-    if (S(u, "Blinded") && !blindAim(u) || u.armLost) r = 0;
+    if (u.armLost) r = race(u, "Long Limbs") ? Math.min(r, 1) : 0;
+    if (S(u, "Blinded") && !blindAim(u)) r = 0;
     return r;
   }
   // No Wall Between Us: an archer who doesn't need to see
@@ -2303,9 +2368,6 @@
     if (s === "Prone" && centred(t) || shrugsOff(t, s)) { log("pc", nm(t) + " is Still, and can't be " + (s === "Prone" ? "knocked Prone" : s) + "."); return; }
     if (s === "Immobile" && t.heldBy && t.swallow) return;
     if (t.def && t.def.noStick && !t.once.noStick && (s === "Immobile" || s === "Sealed")) { t.once.noStick = true; log("foe", nm(t) + " isn't " + s + ": someone has been bribed (Charges Never Stick)."); return; }
-    if (t.origin === "Devil" && t.side === "pc" && (s === "Poisoned" || s === "Blinded") && !t.once.masked) {
-      t.once.masked = true; log("pc", nm(t) + " has no true body to hurt (Masked): " + s + " is ignored."); return;
-    }
     if (!asked && ironWill(t, s, src, left)) return;
     if (t.has && t.has["Still Mind"] && mindLeft(t) && (MIND.indexOf(s) >= 0 || s === "Stunned" && gtag(t, "mindStun"))) {
       if (left === undefined) left = 1;
@@ -2594,7 +2656,6 @@
     var taunt = G.units.filter(function (x) { return x.taunt && alive(x) && x.side !== a.side && x !== t && band(a, x) === 0; })[0];
     if (taunt) { c++; why.push(taunt.taunt); }
     if (o.art && a.gp && t.T > a.T && gflag(a, "artResist")) { c += t.T - a.T; why.push("resists the Art (Voice of Command)"); }
-    if (o.art && a.origin === "Human") { b++; why.push("Strong Will"); }
     if (kind === "strike" && hunterOf(t) && petAt(t, a) && haloLit(t, 3)) { c++; why.push("Who Hunts Who?"); }
     if (kind === "strike" && a.headOn === t.id) { b++; why.push("Headlong"); if (!o.preview) a.headOn = null; }
     if (kind === "strike" && a.has && a.has["Read the Line"] && a.readOn && a.readOn[t.id]) { why.push(RTL); if (!o.preview) delete a.readOn[t.id]; }
@@ -2777,6 +2838,9 @@
     if (n > 0 && tenetsCut(t, src)) { var spared = Math.min(n, tenetsCut(t, src)); n -= spared; log("pc", nm(src) + " is Guilty: " + spared + " less damage to " + nm(t) + " (Tenets)."); }
     if (n > 0 && t.hymn && src && src.side !== t.side) n = hymnTakes(t, n);
     if (n > 0 && t.miles && src && src.side !== t.side) n = roadSoften(t, n, o);
+    if (race(t, "Too Big to Break") && src && src !== t && n > Math.ceil(t.maxHP / 2)) {
+      log("pc", nm(t) + " is too big to break: the hit stops at " + Math.ceil(t.maxHP / 2) + " (Too Big to Break)."); n = Math.ceil(t.maxHP / 2);
+    }
     if (n > 0) since(t, "hurt", src, n); else if (src) since(t, "none", src);
     if (n <= 0) { log("info", nm(t) + " takes no damage.", o.math); fx("float", { on: t.id, text: "0", cls: "zero" }); return 0; }
     // hitting someone who can't be defeated brings the end of the fight no closer
@@ -2999,6 +3063,7 @@
     t.bloodDue = false;
     if (scarOn(t, "nerve") && !t.once.nerve) { t.once.nerve = true; t.nerveDue = true; log("pc", nm(t) + " remembers the last time (a shaken nerve): no actions on their next turn."); }
     stiffen(t);
+    shellBursts(t);
     if (!t.gp) return;
     var first = !t.gBlood; t.gBlood = true;
     gtrig(t, "bloodied", src, first ? {} : { again: true });
@@ -3348,7 +3413,7 @@
         (kind !== "strike" ? "." : hid ? ", and hides the wager." : ", wagering <b>" + w + "</b> Flame (" + gEstSays(a, t, w, o) + " damage if it hits)."), opts.concat([{ label: "Let it happen", v: null }]));
       if (!got) break;
       if (got.id === "shield") {
-        got.f.intReady = false; bleedInt(got.f);
+        spendInt(got.f); bleedInt(got.f);
         used(got.f, "shield");
         log("foe", nm(got.f) + (ffx(got.f).shield.half ? " takes half of the blow meant for " : " steps in front of ") + nm(t) + ".");
         if (ffx(got.f).shield.half) { out.half = true; o.share = got.f.id; } else out.t = got.f;
@@ -3920,7 +3985,7 @@
       if (once && (p.roundFlags.xint || 0) >= x - gv(once.n, p)) { onceUse(p, once); from = once; }
       p.roundFlags.xint = (p.roundFlags.xint || 0) + 1; log("pc", nm(p) + " has another interrupt this round (" + esc(from.src) + ")."); return;
     }
-    p.intReady = false;
+    spendInt(p);
   }
   // Cut Between Moments: any interrupt also takes 1 Flame from a foe at Close, the one with the most
   function cutMoment(p) {
@@ -4186,7 +4251,7 @@
     n += lawDmg(a, t) + fedByWounds(a) + payOn(a, t) + corona(a);
     if (a.gp) { var gx = gctx(a, t, "strike", Object.assign({}, o, { preview: true })); gx.preview = true; n += gsum(a, "edge", "strike", t, gx).n; }
     if (a.kind === "mob" && a.bodies >= 3) n += Math.floor(a.bodies / 3);
-    if (r && r.crit) n += a.T;
+    if (r && r.crit && !race(t, "Crystal Heart")) n += a.T;
     if (o.declared || (w > 0 && w >= a.F && !S(a, "Pacified"))) n += a.T;
     if (o.bonusOnly) n = a.edge + (o.mainDmg || 0);
     n -= o.ignoreArmor || metalOn(a, t) || payOn(a, t) && gtag(a, "payPierce") ? 0 : Math.max(0, armorOf(t) - (o.pierce || 0) - (a.pierce || 0));
@@ -5042,7 +5107,7 @@
     if (dt > at && t.gp) gtrig(t, "clashWin", a, { wager: cw });
     if (dt >= at && !spell && canOverbear(a) && a.F - w >= dt - at + 1 && await gmMay(a, "Overbear", nm(t) + " " + (dt > at ? "is winning" : "has tied") + " the clash, " + dt + " to " + at + ".", "Overbear: " + (dt - at + 1) + " more Flame", a.name + " wins the clash and the Strike lands.")) {
       var more = dt - at + 1;
-      if (gtag(a, "overbearFree") && a.roundFlags && !a.roundFlags.overbear) a.roundFlags.overbear = true; else a.intReady = false;
+      if (gtag(a, "overbearFree") && a.roundFlags && !a.roundFlags.overbear) a.roundFlags.overbear = true; else spendInt(a);
       bleedInt(a);
       w += more; at += more;
       log("roll", nm(a) + " <b>Overbears</b>: +" + more + " Flame to the clash.");
@@ -5413,8 +5478,9 @@
     noteAttack(a, t, "strike");
     a.keepHid = false;
     if (rx.cancel || rx.miss) {
-      if (!rx.lostWager) log("info", nm(a) + "'s Strike comes to nothing. They keep their Flame but lose 1.");
-      if (!o.noPay && !rx.lostWager) a.F = Math.max(0, a.F - 1);
+      var again = race(a, "Try Again");
+      if (!rx.lostWager) log("info", nm(a) + "'s Strike comes to nothing. " + (again ? "They keep all their Flame (Try Again)." : "They keep their Flame but lose 1."));
+      if (!o.noPay && !rx.lostWager && !again) a.F = Math.max(0, a.F - 1);
       if (rx.miss) { bulletMissed(a, t); prideMiss(t, a); opening(a, t); }
       rx.after.forEach(function (f) { f(); });
       bloodSpent(a, w);
@@ -5473,6 +5539,10 @@
       if (onBrow) scalped(onBrow, a);
       if (kicks(a) && !o.hands && a.side !== t.side) gainContempt(a, 1, "a kick lands");
       if (t.HP < hp1 && a.side !== t.side) tearSilk(t);
+      if (race(t, "Black Flame") && a.side !== t.side && alive(a) && band(a, t) === 0) {
+        var bf = Math.ceil(t.T / 2);
+        log("pc", nm(a) + " is burned by the black flame it cut into: " + bf + " damage (Black Flame)."); damage(a, bf, t);
+      }
       if (letGo) await sealAnswer(a, t, letGo);
       if (t.thanks) { t.thanks = false; if (a.side !== t.side) gtrig(t, "taught", a, {}); } // the first time, once the damage is done
       if (t.hold1) t.hold1 = null;
@@ -5483,6 +5553,7 @@
       if (lowForm(a) && a.has["Swinging Wide"] && a.drunk >= 2 && !o.area && band(a, t) === 0) o.wide = true;
       gAllyTrig(a, "allyMiss");
       if (o.noPay) { /* a second target of an area: the wager was paid once */ }
+      else if (race(a, "Try Again")) log("pc", nm(a) + " keeps all their Flame on the " + (declared ? "Declared " : "") + "miss (Try Again).");
       else if (gtagRec(a, "noMissLoss")) { var nml = gtagRec(a, "noMissLoss"); onceUse(a, nml); log("pc", nm(a) + " loses no Flame on the miss (" + esc(nml.src) + ")."); }
       else if (declared && !o.softMiss) { log("info", nm(a) + " loses all their Flame on the Declared miss."); stat(a, "wager", a.F); lostF = a.F; a.F = 0; }
       else { lostF = Math.min(1, a.F); a.F = Math.max(0, a.F - 1); }
@@ -5570,7 +5641,7 @@
       var tn = G.turn, was = tn && tn.u === u ? (tn.pHit = tn.pHit || {})[f.id] : 0;
       if (pressed) tn.pHit[f.id] = 1;
       var more = { label: "Doubling", noPay: true, ignoreGuard: true, declared: declared, softMiss: "Doubling", slow: slow };
-      ["dmg", "edge", "ignoreArmor", "pierce", "ignCover", "ignoreScale", "wagerMult", "mult", "gname", "gen", "gHit", "boons", "hit", "will", "holy"].forEach(function (k) { if (o[k] !== undefined) more[k] = o[k]; });
+      ["dmg", "edge", "ignoreArmor", "pierce", "ignCover", "ignoreScale", "wagerMult", "mult", "gname", "gen", "gHit", "boons", "hit", "will"].forEach(function (k) { if (o[k] !== undefined) more[k] = o[k]; });
       await strike(u, f, w, more);
       if (pressed && !was) delete tn.pHit[f.id];
       t = f;
@@ -6225,7 +6296,7 @@
           if (c.ctrl === "me" && asks()) go = await askModal(c, "Reaction", nm(u) + " Withdraws from " + nm(c) + ".", [{ label: "Parting Cut: Strike it (wager " + maxw + ")", text: TEXT["Parting Cut"], v: true }, { label: "Let it go", v: null }]);
           else go = true;
           if (go) {
-            c.intReady = false; bleedInt(c);
+            spendInt(c); bleedInt(c);
             var back = { c: u.pos, r: rowOf(u) }; setCell(u, c.pos, rowOf(c));
             log("pc", nm(c) + " cuts as " + nm(u) + " leaves (Parting Cut).");
             await strike(c, u, maxw, { label: "Parting Cut", noClash: false });
@@ -8922,7 +8993,7 @@
       });
       var ov = overFlame(u, x);
       out.push({ dmg: dms[1], lo: dms[0], hi: dms[2], label: "Wager " + x + (gdec && all ? " (Declared: " + u.gdecl.why + ")" : all ? " (all in: Declared)" : ""), v: x,
-        text: (cnt > 2 && dms[0] < dms[2] ? "Rolls " + flameTxt(cnt) + ": " : "") + span2(dms[0], dms[2]) + flameMore(cnt, u) + " damage on a hit" + (dark && !o.ignoreArmor ? ", less its Armor" : "") + (palms && !great ? ", then " + palms + " more palm" + (palms > 1 ? "s" : "") + " for " + AIR_DMG + (palms > 1 ? " each" : "") : "") + (gdec ? "; a miss loses only 1 Flame" : all ? "; a miss loses all your Flame" : "") + (ov ? ov.spare ? "; Hidden Channel spares you" : "; costs you " + ov.n + " HP" : "") });
+        text: (cnt > 2 && dms[0] < dms[2] ? "Rolls " + flameTxt(cnt) + ": " : "") + span2(dms[0], dms[2]) + flameMore(cnt, u) + " damage on a hit" + (dark && !o.ignoreArmor ? ", less its Armor" : "") + (palms && !great ? ", then " + palms + " more palm" + (palms > 1 ? "s" : "") + " for " + AIR_DMG + (palms > 1 ? " each" : "") : "") + (race(u, "Try Again") ? "; a miss costs you no Flame" : gdec ? "; a miss loses only 1 Flame" : all ? "; a miss loses all your Flame" : "") + (ov ? ov.spare ? "; Hidden Channel spares you" : "; costs you " + ov.n + " HP" : "") });
     }
     if (ga.asDrawn) u.asHold = 0;
     return out;
@@ -9656,6 +9727,7 @@
     h = forgets(h, u.forgot); // a Scar: a forgotten technique
     u.stanceArmor = 0;
     u.gp = []; u.gacts = []; u.riders = {}; u.gonce = {}; u.gints = []; u.reso = !!h.resonant; u.noKit = !!h.noKit; u.resoOf = h.resoOf || null;
+    raceOf(h).forEach(function (n) { (RACE_FX[n] || []).forEach(function (x) { u.gp.push(Object.assign({ src: n, tr: "Origin", g: "o" }, x)); }); });
     u.clan = clanFor(h); u.known = again && u.known || {};
     u.lightArm = /\(Light/.test(h.gear || ""); u.pairedArm = /[;,] ?Paired/.test(h.gear || "");
     if (!h.custom) {
@@ -10134,6 +10206,8 @@
       case "round": return G.round === +arg;
       case "always": return true;
       case "stepped": return !!u.stepped; // moved since their last Strike this turn (Footwork)
+      case "pounced": return !!u.movedTurn && !!G.turn && G.turn.u === u;
+      case "tCut": return !!t && (t.kind === "mob" ? t.bodies < t.startBodies : t.HP < t.maxHP);
       case "movedNow": return (u.bandsTurn || 0) > 0;
       case "bleeding": return S(u, "Bleeding");
       case "did": return !!(G.turn && G.turn.u === u && G.turn.did && G.turn.did[arg]);
@@ -11599,7 +11673,7 @@
         z2 = (await ask("Loose an arrow high over which band? It comes down on the first foe to walk in there, and it takes your interrupt.", zs.map(function (q) { return { label: q.name, text: bandName(dist(u.pos, q.i)) + " from " + u.name, v: q.i + 1 }; }).concat([{ label: "Hold the arrow", v: 0 }]))) - 1;
         if (G.token !== tok || z2 < 0) return;
       }
-      u.intReady = false; bleedInt(u);
+      spendInt(u); bleedInt(u);
       G.traps.push({ by: u.id, z: z2, name: src, arrow: true, st: [], dmg: 0 });
       log("pc", nm(u) + " looses an arrow high over " + esc(ZS()[z2].name) + " (" + esc(src) + ").");
     }
@@ -12740,7 +12814,6 @@
   async function doHeroStrike(u, t, w, o) {
     o = o || {};
     if (o.spendWill && !o.will && !o.gen && u.will && artist(u)) o.will = spendWill(u);
-    if (u.tpl === "angel" && o.holy) { u.once.holy = true; o.ignoreArmor = true; log("pc", nm(u) + "'s Strike burns with holy fire: it ignores Armor."); }
     if (o.ignoreGuard) { o.ignoreScale = true; if (u.clanFirst && S(u, "Concealed")) u.clanFirst = false; }
     // House-Sized Boulder: what you throw catches everyone around the target
     var near = [];
@@ -13293,7 +13366,7 @@
       if (!T().struck && !waits && u.F >= 3 && u.F < g && !TEST.turtle && minWager(u, t) === 1 && await aiDo(u, "Strike", t, { wager: u.F })) continue;
       if (!T().struck && !waits && u.F >= Math.max(1, g) && !TEST.turtle) {
         var x = strikeExtras(u, t);
-        if (await aiDo(u, "Strike", t, { wager: u.F, spendWill: u.will >= 3, holy: u.tpl === "angel" && !u.once.holy && t.armor > 0 })) continue;
+        if (await aiDo(u, "Strike", t, { wager: u.F, spendWill: u.will >= 3 })) continue;
         if (x.ignoreGuard && await aiDo(u, "Strike", t, { wager: Math.max(1, u.F) })) continue;
       }
       // drive a foe into a trap or a hazard when the Flame won't make a Strike
@@ -15249,6 +15322,7 @@
       if (s ? isActive(s) : actionById(n)) return;
       put(s && s.t === "I" || /^(Interrupt|Spell \([^)]*\), interrupt)/.test(text) ? ints : on, n, text, shut(n));
     });
+    raceOf(h).forEach(function (n) { on = on.filter(function (x) { return x.name !== n; }); seen[n] = 0; put(on, n, RACES[n], ""); });
     perksOf(h).forEach(function (p) {
       var used = u.perks && perkUsed(u, p.name);
       on = on.filter(function (x) { return x.name !== p.name; }); seen[p.name] = 0;
@@ -15950,7 +16024,6 @@
   function resHtml(u, tt, sub, recap) {
     function pips(n, of, cls) { var o = ""; for (var i = 0; i < of; i++) o += '<i class="' + (i < n ? cls : "kp-pip0") + '"></i>'; return o; }
     var once = [], sig = u.sig ? !sigRuns(u) ? "not in play mode yet" : u.sigDrop ? "in use" : u.halo >= 6 ? "ready" : "at 6 Halo" : "";
-    if (u.tpl === "angel") once.push(["Holy Fire", u.once.holy ? "used" : "ready"]);
     if (u.has && u.has["Anything Is a Weapon"]) once.push(["Anything Is a Weapon", (u.once.anything || 0) >= anyUses(u) ? "used" : anyUses(u) > 1 ? (anyUses(u) - (u.once.anything || 0)) + " left" : "ready"]);
     if (u.creed === "Atru Mystic") once.push(["Atru reroll", u.once.atru ? "used" : "ready"]);
     var hurtChip = countsBloodied(u) ? '<span class="kp-slot kp-bad"' + (bloodied(u) ? "" : ' title="Battle Trance: you count as bloodied while your Halo is active"') + ">Bloodied</span>" : "";
@@ -15960,7 +16033,7 @@
         note: [u.halo >= haloOn(u) ? "Halo active" : "", sig && '<span class="' + (sig === "ready" ? "kp-sigon" : "") + '">' + esc(u.sig) + " " + sig + "</span>"].filter(Boolean).join(" · ") }) +
       toughRow(u) + (recap ? '<p class="kp-recap">' + recap + "</p>" : "") +
       (READ && !READ.live ? '<div class="kp-r kp-r-turn1"><b>Until your turn</b><span class="kp-slot' + (u.intReady ? " kp-ok" : "") + '">Interrupt ' + (u.intReady ? "ready" : "used") + "</span></div>" :
-        turnTokens(tt, [[tt.moved && tt.halfStep ? "Half-Step" : tt.moved && tt.extraMove ? "Will rider" : "Move", "footsteps", !tt.moved || !!(tt.halfStep || tt.extraMove)], ["Press", "fist", !tt.pressed], ["Strike", "crossed-swords", !tt.struck], ["Interrupt", "lightning-trio", !!u.intReady]],
+        turnTokens(tt, [[tt.moved && tt.halfStep ? "Half-Step" : tt.moved && tt.extraMove ? "Will rider" : "Move", "footsteps", !tt.moved || !!(tt.halfStep || tt.extraMove)], ["Press", "fist", !tt.pressed], ["Strike", "crossed-swords", !tt.struck], ["Interrupt" + (u.intReady && race(u, "Many in One") && !u.roundFlags.many ? " ×2" : ""), "lightning-trio", !!u.intReady]],
           "This turn: two actions, a free move, one Press and one Strike (or gambit). The interrupt is for other people's turns.")) +
       clanRow(u) +
       (bowForm(u) ? '<div class="kp-r" title="' + esc(HOLD_TEXT[u.drawN || 0]) + '"><b>Hold</b>' + pips(u.drawN || 0, holdMax(u), "kp-pipa") + " " + (u.drawN || 0) + (theJudged(u).length ? " · for " + theJudged(u).map(function (f) { return esc(f.name); }).join(" and ") : " · no one judged") + "</div>" : "") +
@@ -16232,10 +16305,9 @@
       var wr = wagerRange(u, a, t), min = wr.min, max = wr.max, hands = wr.hands, gat = wr.gat;
       p.wager = clamp(p.wager, min, max);
       if (willOn(u, a)) out += '<label class="kp-chk"><input type="checkbox" data-opt="spendWill" ' + (p.spendWill ? "checked" : "") + "> Spend Will die (" + (a.wtext || "+" + u.will + " damage") + ")</label>";
-      if (u.tpl === "angel" && !u.once.holy && (p.id === "Strike" || p.id === "Judgment")) out += '<label class="kp-chk"><input type="checkbox" data-opt="holy" ' + (p.holy ? "checked" : "") + "> Holy Fire (once a fight: ignore Armor)</label>";
       // the amount is set here, and a tap on a lit foe attacks with it
       var capText = [a.cap && a.cap(u) < u.F ? "cap " + a.cap(u) : "", wr.far ? "and " + wr.far + " more for the distance" : "", wr.cost ? "and " + wr.cost + " more for " + esc(a.label) : ""].filter(Boolean).join(", ");
-      var rows = wagerChoices(u, t, min, max, { label: a.gname || "", far: wr.far + wr.cost, hands: hands, will: willOn(u, a) && p.spendWill && !a.wtext ? u.will : 0, slash: p.id === "Signature" && u.sig === "Final Slash", paid: p.id === "Signature" && u.sig === "Paid in Blood", judge: p.id === "Judgment", ignoreArmor: (p.holy && u.tpl === "angel") || !!(gat && gat.pierce === "all"), gen: gat });
+      var rows = wagerChoices(u, t, min, max, { label: a.gname || "", far: wr.far + wr.cost, hands: hands, will: willOn(u, a) && p.spendWill && !a.wtext ? u.will : 0, slash: p.id === "Signature" && u.sig === "Final Slash", paid: p.id === "Signature" && u.sig === "Paid in Blood", judge: p.id === "Judgment", ignoreArmor: !!(gat && gat.pierce === "all"), gen: gat });
       var now = rows.filter(function (c) { return c.v === p.wager; })[0] || rows[0];
       out += '<div class="kp-wcard"><p>' + wagerIntro(u, t, min, max, capText, "", true) + '</p><div class="kp-wset" role="group" aria-label="Flame to wager">' + rows.map(function (c) {
         return '<button type="button" class="kp-btn' + (c === now ? " kp-on" : "") + '" data-wset="' + c.v + '" aria-pressed="' + (c === now) + '" aria-label="' + esc(c.label) + '"><b>' + c.v + "</b><small>" + (c.v === u.F && c.v > 0 ? "all in" : c.lo === c.hi ? c.hi : c.lo + "–" + c.hi) + "</small></button>";
@@ -16244,7 +16316,6 @@
       return out;
     }
     if (willOn(u, a)) out += '<label class="kp-chk"><input type="checkbox" data-opt="spendWill" ' + (p.spendWill ? "checked" : "") + "> Spend Will die (" + (a.wtext || "+" + u.will + " damage") + ")</label>";
-    if (u.tpl === "angel" && !u.once.holy && (p.id === "Strike" || p.id === "Judgment")) out += '<label class="kp-chk"><input type="checkbox" data-opt="holy" ' + (p.holy ? "checked" : "") + "> Holy Fire (once a fight: ignore Armor)</label>";
     if (a.picker === "ally" || a.picker === "downed" || a.picker === "gally") {
       var list = alliesFor(a, u);
       if (!p.ally || !list.some(function (x) { return x.id === p.ally; })) p.ally = list[0] ? list[0].id : null;
@@ -18183,6 +18254,7 @@
     if (h) out += kitHtml(u, h);
     if (h && UI.card && UI.card.hover) return out + (myWait() && myWait().kind === "choose" && myWait().ready.indexOf(u) >= 0 || UI.pending ? "" : '<p class="kp-hint kp-khow">Click for the full text</p>') + "</div>"; // a click there means something else
     if (h) out += '<details class="kp-kmore"' + (UI.card && UI.card.full ? " open" : "") + "><summary>Full text</summary>";
+    if (h && raceOf(h).length) out += '<div class="kp-scab"><p><b>' + esc(h.species || h.origin) + ":</b> " + raceOf(h).map(function (n) { return '<span title="' + esc(RACES[n]) + '">' + esc(n) + "</span>"; }).join(", ") + "</p></div>";
     if (h && perksOf(h).length) out += '<div class="kp-scab"><p><b>Attributes:</b> ' + perksOf(h).map(function (p) { return '<span title="' + esc(p.text) + '">' + esc(p.name) + "</span> <small>(" + p.attr + " " + p.dots + ")</small>"; }).join(", ") + "</p></div>";
     if (h && h.custom) {
       var inPlay = function (n) { var l = playLevel(n); return l === "hand" || l === "full" ? 1 : l === "part" ? 2 : 0; };
@@ -18764,6 +18836,7 @@
     setup: function (o) { Object.keys(UI.setup.scarred || {}).forEach(clearScars); Object.assign(UI.setup, { wounds: {}, halo: {}, soul: {} }, o); UI.screen = "play"; if (G) G.token = {}; newGame(); },
     // for the movement tests
     _t: { rollAttack: rollAttack, summonTurns: summonTurns,
+      RACES: RACES, raceOf: raceOf, race: race, spendInt: spendInt, pullToward: pullToward, // Origins
       SCARS: SCARS, carriedScars: carriedScars, scarsFor: scarsFor, newScar: newScar, keepScar: keepScar, clearScar: clearScar, scarSync: scarSync, takeScar: takeScar, mkHero: mkHero, boonsOn: boons, undoNow: undo, tallyChips: tallyChips, passivesOf: passivesOf,
       PERKS: PERKS, perksOf: perksOf, rollFlame: rollFlame, flameEst: flameEst, dropHalo: dropHalo, hurtBy: hurtBy, // Attribute perks
       pairAt: pairAt, climbAway: climbAway, // The Shadow Arts
