@@ -130,7 +130,7 @@ Each Discipline ability has two talents, and you buy each one separately for 2 X
 - **Bridges.** Each tree has at least one node that needs nodes from two of its branches, and two to four nodes that need a node from another tree (every tree connects to at least three others): a sister style, a rival school, or a Word of the Art.
 - **Keystones.** Each branch ends in one Tier IV **keystone**. Owning it adds the branch's bonus to the Form itself: a master's stance is visibly stronger than a student's.
 - **Capstone.** One per style, Tier V, and you need two keystones (three in Twenty Five Purities). These are the setting-defining feats: cutting without a blade, a punch that breaks a Key's authority, and so on. A capstone you use (rather than one that's always on), and a Tier IV active that works once a fight or once a story, needs Halo 6 or more, so the biggest moves come out once the fight has heated up.
-- **Origin modes** apply to every node, so a Devil and an Angel climbing the same tree still fight differently.
+- **Origin benefits** work with every node, so a Devil and an Angel climbing the same tree still fight differently.
 
 **Companion arts**
 

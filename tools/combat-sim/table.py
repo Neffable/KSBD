@@ -117,8 +117,13 @@ for _kv in os.environ.get('RULES', '').split(','):  # RULES=foe_range=True pytho
         RULES[_k] = {'True': True, 'False': False}.get(_v, _v)
 FIELD = (-1, 4)  # with foe_range: the bands there are, the party starting at 0 and foes at 2 or 3
 
+RACES = ['Try Again', 'Black Flame', 'Cracked Shell', 'Blood in the Air', 'Too Big to Break', 'Long Limbs', 'Shed Mass', 'Crystal Heart', 'Many in One', 'Pounce']
+
 # Experiments for the second Discipline pass (disciplines.py); TUNE_ENV lets a run set them.
 TUNE = dict(
+    # An Origin's benefit in fights (origins.md), on level.py's Hero only: 'Try Again', or names joined by '+' (see RACES). '' = nobody has
+    # one, so the Disciplines are compared on their own.
+    race='',
     # Attribute perks (29 December 2026). True: a perk at 3 dots and another at 5 from Tier III, and a hero's best Attribute is
     # at 5 dots by Tier III. False: the old numbers (a dot above 2 moved HP, Defense, starting Flame, Halo, gambits or Vigor).
     # 'none', or names joined by '+' ('Heavy Hands+Iron Will'): level.py's Hero has exactly those perks, everyone else their own.
@@ -564,6 +569,7 @@ class U:
         self.go = {}            # how a foe reaches and moves (RULES['foe_range'])
         self.fleeing = 0        # bands it's about to get away (Red Smoke)
         self.kind_minion = None
+        self.race = ()
         self.no_tree = False    # winrates.py --no-trees: no martial tree or spells, so plain weapon Strikes
 
     def has(self, f):
@@ -617,6 +623,8 @@ class U:
             d += 2 if self.has('Blood for Blood mastery') else 1
         if self.quickened:
             d += 1
+        if self.race and self.half_hp():
+            d += 2 * ('Shed Mass' in self.race)
         if self.prepared and sim.NOW[0] <= 1:
             d += 1
         if att is not None and getattr(self, 'challenged', None) is att:
@@ -753,7 +761,7 @@ def wall(T):
     u = base_pc('Ithiel', 'Iron', T, (3, 1, 2, 2, 1, 3), 'medium', 'heavy', 'Angel')
     u.disc = 'Wall of Throne'
     give(u, 'Resplendent Soul', 'Petal Shield', 'Old Shell', 'Plant the Staff', 'Judgment', 'Shield Wall',
-         'Tenets', 'Holy Fire', 'Thorn', 'Piercing')
+         'Tenets', 'Piercing')
     u.loadout = ['Judgment', 'Shield Wall', 'Petal Shield']
     if T >= 3:
         give(u, 'Second Petal', 'Stiff Sadness', 'Blossoming Fire', 'Primal Movement', 'Arrest', 'Sworn Ground')
@@ -964,8 +972,7 @@ def hunter(T):
     """Goblin shadow hunter (template): The Shadow Arts."""
     u = base_pc('Nim', 'Edge', T, (1, 3, 2, 1, 3, 2), 'light', 'light', 'Goblin')
     u.disc = 'The Hunter'
-    give(u, 'Clan Initiate', 'Lizard Skin', 'Coated Edge', 'Centipede Grip', 'Unseen Blade', 'Bring It Down', 'Quarry',
-         'Guild Blood')
+    give(u, 'Clan Initiate', 'Lizard Skin', 'Coated Edge', 'Centipede Grip', 'Unseen Blade', 'Bring It Down', 'Quarry')
     u.Edge += 1
     u.reach = 2  # throwing knives
     u.loadout = ['Bring It Down']
@@ -1661,7 +1668,7 @@ class Fight(foe_moves.Moves):
 
     def push(self, a, t, n=1, label='push'):
         """Push t up to n bands away from a. Returns True if it hit a creature or a hazard."""
-        if not t.alive() or t.has('Deep Root') or (t.disc == 'The Master' and t.halo >= 3):
+        if not t.alive() or t.has('Deep Root') or 'Too Big to Break' in t.race or (t.disc == 'The Master' and t.halo >= 3):
             return False
         d = 1 if t.pos >= a.pos else -1
         hit = False
@@ -1810,6 +1817,10 @@ class Fight(foe_moves.Moves):
             use(t, 'Iron Will')
             self.L(f'      {t.name}: Iron Will. {s} doesn\'t take hold.')
             return
+        if t.race and (s in ('Poisoned', 'Bleeding', 'Blinded') and ('Black Flame' in t.race or 'Crystal Heart' in t.race)
+                       or s in ('Dazed', 'Stunned') and 'Many in One' in t.race):
+            use(t, 'race: status')
+            return
         if t.has('Still Mind'):
             if TUNE['still_mind'] == 'old':
                 if s == 'Dazed':
@@ -1930,6 +1941,9 @@ class Fight(foe_moves.Moves):
             if t.fx.get('last') and not t.once['last'] and d >= t.HP:
                 t.once['last'] = 1
                 d = t.HP - 1
+        if 'Too Big to Break' in t.race and src is not None and src.side == 'foe' and d > (t.maxHP + 1) // 2:
+            d = (t.maxHP + 1) // 2
+            use(t, 'race: bulk')
         if t.vig and not pierce_vigor:
             s = min(t.vig, d)
             t.vig -= s
@@ -1957,6 +1971,11 @@ class Fight(foe_moves.Moves):
                     use(w, 'Rekindle')
                     self.L(f'      {w.name} rekindles: {t.name} stays at 1 HP.')
                     break
+        if 'Cracked Shell' in t.race and not was_half and t.HP > 0 and t.half_hp():
+            for e in self.foes + [p for p in self.pcs if p is not t]:
+                if e.alive() and at_close(e, t):
+                    use(t, 'race: shell')
+                    self.damage(e, 2 * t.T, t, area=True)
         if t.HP <= 0:
             if 'Not Yet' in t.perks and not t.once['not yet'] and src is not None and src.side == 'foe':
                 t.once['not yet'], t.not_yet, t.HP = 1, 2 if t.on_turn else 1, 1
@@ -2143,6 +2162,8 @@ class Fight(foe_moves.Moves):
 
     def vigilant(self, u):
         """Vigilance: one extra interrupt every round, and for allies at Close with the mastery."""
+        if 'Many in One' in u.race and u.once[('vig', self.round)] < 1:
+            return True
         if TUNE['wall'] == 'self' and TUNE['wall_kit']:
             return u.has('Vigilance') and u.once[('vig', self.round)] < (2 if u.has('Vigilance mastery') else 1)
         if not TUNE['wall_kit'] or u.once['vig_r'] == self.round:
@@ -2690,8 +2711,9 @@ class Fight(foe_moves.Moves):
                 net += 1
         if a.mob and a.side == 'pc':
             pass
-        if art and a.origin == 'Human':
-            net += 1  # Strong Will
+        if a.race and ('Blood in the Air' in a.race and (t.bodies < t.start_bodies if t.mob else t.HP < t.maxHP) or 'Pounce' in a.race and a.on_turn and a.moved_n >= 1):
+            net += 1
+            use(a, 'race: boon')
         if (self.R.get('shaken') and t.halo >= 6 and a.T < t.T and a.side != t.side
                 and a.once[('shaken', id(t))] != self.round):
             a.once[('shaken', id(t))] = self.round  # body-flame shakes lower-Tier enemies: first attack each round
@@ -3269,6 +3291,10 @@ class Fight(foe_moves.Moves):
                 a.F += wager + (1 if a.has('Second Intention A') else 0)
                 use(a, 'Second Intention')
                 self.L(f'    {a.name} {verb(label)} {t.name} (wager {wager}): {r} vs {defend}, miss. Second Intention: Flame kept ({a.F}).')
+            elif 'Try Again' in a.race and single:
+                a.F += wager
+                use(a, 'race: miss')
+                self.L(f'    {a.name} misses {t.name} and keeps the Flame.')
             elif declare:
                 lost = a.F
                 a.F = 0
@@ -3328,7 +3354,7 @@ class Fight(foe_moves.Moves):
         d = self.blow(a, wager + again, label, single) + a.Edge + edge + a.next_edge
         a.next_edge = 0
         notes = []
-        if crit:
+        if crit and 'Crystal Heart' not in t.race:
             d += a.T
             notes.append('crit')
         if declare:
@@ -3435,6 +3461,9 @@ class Fight(foe_moves.Moves):
             d = (d + 1) // 2
         self.L(f'    {a.name} {verb(label)} {t.name} (wager {wager}{", " + ", ".join(notes) if notes else ""}): {r} vs {defend}, hit for {d}.')
         dealt = self.damage(t, d, a, area=area)
+        if 'Black Flame' in t.race and a.side == 'foe' and a.alive() and at_close(a, t):
+            use(t, 'race: burn')
+            self.damage(a, (t.T + 1) // 2, t)
         if a.side == 'pc':
             STATS[a.name]['damage: ' + label] += d
         if not t.mob:
@@ -3533,8 +3562,6 @@ class Fight(foe_moves.Moves):
             notes.append('divine')
             if a.has('Holy Fire Burns Deep'):
                 d += a.T
-            if a.has('Thorn'):
-                d += 1
         if a.has('Primal Movement') and (t.T > a.T or (a.has('Older Than Gods') and t.kind == 'Legend')):
             d += 1
         if both and a.has('Soul Leads'):
@@ -5139,6 +5166,8 @@ class Fight(foe_moves.Moves):
     def should_declare(self, u, t, boons=0, bonus=0):
         if t.mob or u.S('Pacified') or getattr(u, 'bare', False) or getattr(u, 'no_declare', False):
             return False
+        if 'Try Again' in u.race:
+            return True
         need = t.defense(u) - u.hit - bonus - (u.will if (u.will and u.has('Voice of Command')) else 0)
         p = max(0, min(1, (21 - need) / 20)) + 0.08 * (self.scale(u, t) + boons)
         return p >= 0.7
@@ -7000,8 +7029,6 @@ class Fight(foe_moves.Moves):
                 use(p, 'One More Cup')
             if p.has('Clan Initiate'):
                 p.st['Concealed'] = 99
-            if p.has('Guild Blood'):
-                p.guild_blood = True
             self.fight_start(p)
         for f in self.foes:
             f.first_curse = False
