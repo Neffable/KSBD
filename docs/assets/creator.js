@@ -171,7 +171,7 @@
   function playSnapshot() {
     var d = disc(S); if (!d || !S.name) return null;
     var st = stats(), sz = weaponSize(), aw = armourWeight(), plan = turnPlan(), cands = loadoutCandidates();
-    var ranged = !!S.weapon.ranged, reach = ranged ? (sz.name === "Light" ? 2 : 3) : hasTag("Reach") ? 1 : 0;
+    var ranged = !!S.weapon.ranged, reach = ranged ? (hasTag("Flame") || hasTag("Scattershot") ? 1 : sz.name === "Light" ? 2 : 3) : hasTag("Reach") ? 1 : 0;
     var names = takenAbilities().map(function (a) { return a.name; });
     Object.keys(S.nodes).forEach(function (t) { if (tree(t)) S.nodes[t].forEach(function (id) { if (id !== "root" || isSide(t)) { var n = nodeInfo(t, id); if (n && n.name) names.push(n.name); } }); });
     ownedRelicPowers().forEach(function (p) { names.push(p.name); });
@@ -651,6 +651,8 @@
   function isObj(x) { return !!x && typeof x === "object" && !Array.isArray(x); }
 
   function normalize() {
+    // the blunderbuss from before it had Scattershot (30 December 2026)
+    if (isObj(S.weapon) && S.weapon.name === "Blunderbuss" && S.weapon.ranged && Array.isArray(S.weapon.tags)) S.weapon.tags = S.weapon.tags.map(function (t) { return t === "Point-Blank" ? "Scattershot" : t; });
     if (!Array.isArray(S.words)) S.words = [];
     if (!Array.isArray(S.deep)) S.deep = [];
     if (!Array.isArray(S.workings)) S.workings = [];
@@ -1678,7 +1680,7 @@
     S.creed = pick(D.creeds).name;
     S.convictions = shuffle(CONVICTIONS).slice(0, 3);
     var size = pick(D.equipment.sizes);
-    S.weapon = { name: "", size: size.name, ranged: false, tags: shuffle(D.equipment.tags.map(function (x) { return x.name; }).filter(function (n) { return n !== "Gun" && n !== "Point-Blank" && n !== "Flame"; })).slice(0, Math.random() < 0.5 ? 1 : 2), kinds: [pick(["Bladed", "Bladed", "Unarmed"])], relic: false };
+    S.weapon = { name: "", size: size.name, ranged: false, tags: shuffle(D.equipment.tags.map(function (x) { return x.name; }).filter(function (n) { return n !== "Gun" && n !== "Point-Blank" && n !== "Scattershot" && n !== "Flame"; })).slice(0, Math.random() < 0.5 ? 1 : 2), kinds: [pick(["Bladed", "Bladed", "Unarmed"])], relic: false };
     S.armour = pick(D.equipment.armour.filter(function (x) { return !formOptions().length || formOptions().some(function (f) { return formFits(f, x.name); }); })).name;
     S.name = pick(NAME_A) + pick(NAME_B);
     normalize();
