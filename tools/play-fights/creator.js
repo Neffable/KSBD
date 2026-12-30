@@ -103,7 +103,7 @@ const srv = http.createServer((q, s) => {
     }, [nodes, form, loadout, more]);
     await p.reload(); await p.waitForTimeout(300);
     await p.locator('#ksbd-creator .kc-step').nth(1).click(); // any press saves the build as the page now reads it
-    const out = await p.evaluate(key => { const s = JSON.parse(localStorage[key]), h = Object.values(JSON.parse(localStorage['ksbd-play-roster-v1'] || '{}')).find(x => x.name === 'Old Hand'); return { nodes: s.nodes, form: s.form, loadout: s.loadout, newRoads: s.newRoads, newWeb: s.newWeb, newRings: s.newRings, newSea: s.newSea, newPoint: s.newPoint, play: h && { form: h.form, clan: h.clan, abil: h.abil, actions: h.plan.actions.map(x => x.name) } }; }, key);
+    const out = await p.evaluate(key => { const s = JSON.parse(localStorage[key]), h = Object.values(JSON.parse(localStorage['ksbd-play-roster-v1'] || '{}')).find(x => x.name === 'Old Hand'); return { nodes: s.nodes, form: s.form, loadout: s.loadout, newRoads: s.newRoads, newWeb: s.newWeb, newRings: s.newRings, newSea: s.newSea, newPoint: s.newPoint, newMoon: s.newMoon, play: h && { form: h.form, clan: h.clan, abil: h.abil, actions: h.plan.actions.map(x => x.name) } }; }, key);
     await c.close(); return out;
   };
   const full = ['root', 'Chariot Sprint', 'Never Tires', 'Run It Down', 'Herd Sense', 'Close and Pin', 'Without Harm', 'Quelling Finger', 'Quarry Taken', 'Constitution', 'Hardship', 'Store the Breath', 'Evil-Quelling Fist', 'cap'];
@@ -132,10 +132,7 @@ const srv = http.createServer((q, s) => {
   const FS = 'Flying Snow';
   old = await oldSave({ [FS]: ['root', 'On One Leaf', 'Snow Underfoot', 'Snow Veil', 'Drift Aside', 'Drift Away', 'Mock and Bound', 'Descend'] }, FS, ['t:' + FS + ':Mock and Bound', 't:' + FS + ':Descend']);
   A.deepEqual(old.nodes[FS], ['root', 'On One Leaf', 'Lost in the Snow', 'Drift Aside', 'Mock and Bound', 'Descend']); A.deepEqual(old.loadout, ['t:' + FS + ':Mock and Bound', 't:' + FS + ':Descend']);
-  // and Howl of the Cursed the same day: Flesh Knits became Nothing Holding It Back, and Know the Signs went into Breathe First
   const HC = 'Howl of the Cursed';
-  old = await oldSave({ [HC]: ['root', 'Know the Signs', 'Claws Come Out', 'Feed', 'Flesh Knits'] }, HC);
-  A.deepEqual(old.nodes[HC], ['root', 'Claws Come Out', 'Feed', 'Nothing Holding It Back']);
   old = await oldSave({ [LK]: ['root', 'Hands in Sleeves', 'Sweep'] }, LK);
   A.deepEqual(old.nodes[LK], ['root', 'Hands in Sleeves']); // its XP comes back
   // Rider of the Endless Path tidied up the same day: two nodes became others, and one is part of No Fare, No Toll now
@@ -183,6 +180,13 @@ const srv = http.createServer((q, s) => {
   old = await oldSave({ [KI]: ['root'] }, KI, [], { point: undefined }); A.equal(old.newPoint, false);
   old = await oldSave({ [KI]: DOWN }, KI); A.deepEqual(old.nodes[KI], DOWN); A.equal(old.newPoint, false); // four, three, two and one, and one keystone opens the capstone
   A.deepEqual((await oldSave({ [KI]: ['root', 'Count the Points', 'Breathing Method', 'Pin-Prick', 'Two-Point Blow'] }, KI)).nodes[KI], ['root', 'Count the Points', 'Breathing Method']); // not side by side
+  // Howl of the Cursed as a moon (31 December 2026): the same, and each ability opens the ones it's joined to
+  const ACROSS = ['root', 'Bad Blood', 'The Howl', 'The Bite', 'Eyes Stay Yours', 'Old Fear', 'Hackles Up', 'The Pack', 'It Knows My Name', 'cap'];
+  old = await oldSave({ [HC]: ['root', 'Claws Come Out', 'Feed', 'Maul', 'Bigger Than the Door', 'Half-Changed'] }, HC, ['t:' + HC + ':Maul'], { moon: undefined });
+  A.deepEqual(old.nodes[HC], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newMoon, true); A.equal(old.play.form, 'Cursed Flesh');
+  old = await oldSave({ [HC]: ['root'] }, HC, [], { moon: undefined }); A.equal(old.newMoon, false);
+  old = await oldSave({ [HC]: ACROSS }, HC); A.deepEqual(old.nodes[HC], ACROSS); A.equal(old.newMoon, false); // two keystones open the capstone
+  A.deepEqual((await oldSave({ [HC]: ['root', 'Bad Blood', 'Pounce', 'Maul'] }, HC)).nodes[HC], ['root', 'Bad Blood']); // not joined
   // The Shadow Arts as a web (the same day): an old thief keeps the Form, gets the rest back once and picks a clan again
   const SH = 'The Shadow Arts', WEB = { web: 1 };
   old = await oldSave({ [SH]: ['root', 'Coated Edge', 'Two Venoms', 'Moth Step', 'Four Knives'] }, SH, ['t:' + SH + ':Four Knives'], { web: undefined, clan: 'Moth' });

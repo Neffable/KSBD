@@ -1977,7 +1977,7 @@ def compile_all(data):
                 spec["arm"] = limit
             if t["kind"] == "companion":
                 spec["side"] = 1  # never takes a loadout slot
-            if t["name"] == "Howl of the Cursed" and up != t["form"]["name"] and "either shape" not in n["text"] and n["name"] != "Claws Come Out":
+            if t["name"] == "Howl of the Cursed" and up != t["form"]["name"] and n["name"] != "Claws Come Out":
                 spec["beast"] = 1  # works only while you're the beast
                 if n["name"] == "Turn on Them":
                     spec.pop("once", None)  # once against each foe, not once

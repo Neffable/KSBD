@@ -80,7 +80,7 @@ On climbing you get, for free: the Tier's numbers (+1 Guard, +1 damage, +4 HP, +
 
 | Layer | Structure | Size | Gate | How it's paid for |
 | --- | --- | --- | --- | --- |
-| **Martial style** | Full tree | 31–50 nodes: Form + 3 branches (4 in two styles) of 9–13 nodes + capstone. Pankrash has 22, in rings, Crashing Wave 20 and a capstone, in currents, and Ki Rata 19 and a capstone, in rows that narrow to a point | Tier per node | XP |
+| **Martial style** | Full tree | 31–50 nodes: Form + 3 branches (4 in two styles) of 9–13 nodes + capstone. Pankrash has 22, in rings, Crashing Wave 20 and a capstone, in currents, Ki Rata 19 and a capstone, in rows that narrow to a point, and Howl of the Cursed 19 and a capstone, on a moon that fills | Tier per node | XP |
 | **Companion art** | Small tree, one per character, beside any Form but Ki Rata's | 12 or 13 nodes: a practice, short branches, one node that joins them and a capstone | Tier per node | XP |
 | **Words of the Art** (sorcery) | Not a tree: 6 verbs and 12 subjects that combine into spells, plus deepenings and workings | 51 purchases | Tier per Word, colour per subject | XP |
 | **Discipline** | Short ladder, one rung per Tier | 5 rungs, plus an ability list | Tier, automatic | Free on reaching the Tier; extra abilities with XP |
@@ -163,7 +163,9 @@ All 23 styles, and the two companion arts, are written out on [Martial style tre
 
     Invincible Heavy Crashing Wave is a way down. Its nodes lie on four **currents** that meet and split: each ability opens the ones it flows into, and where two currents meet, either is enough. The levels are also depths. In a fight, an ability works only once you've sunk to its Tier, so you go down the tree again every time you fight. It has 20 abilities and a capstone.
 
-    Ki Rata is a **funnel** (see [the tests](playtest.md#ki-rata-as-a-point)). Its rows are six, five, four and three wide, and two abilities side by side open the one between them, so there's less to choose from as you go down and every way in ends at one point. The left hits hardest, the middle is fastest and the right is gentle. It's the smallest style, with 19 abilities and a capstone.
+    Ki Rata is a **funnel** (see [the tests](playtest.md#ki-rata-as-a-point)). Its rows are six, five, four and three wide, and two abilities side by side open the one between them, so there's less to choose from as you go down and every way in ends at one point. The left hits hardest, the middle is fastest and the right is gentle. It has 19 abilities and a capstone.
+
+    Howl of the Cursed is a **moon** (see [the tests](playtest.md#howl-of-the-cursed-as-a-moon)). It fills from left to right: a crescent at Tier I, half at Tier II, nearly full at Tier III and full at Tier IV. Each ability opens the ones it's joined to, and either parent is enough. High on it is how strong the beast is, the middle is how much of you is left, and low is what the curse does to everyone else. It ties with Ki Rata as the smallest style, with 19 abilities and a capstone.
 
 ## The Art is not a tree
 
