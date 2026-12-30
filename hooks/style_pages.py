@@ -39,7 +39,7 @@ DEFAULT_BAND = "#5c1a12"
 FORM = re.compile(r"^\*\*(?:Form|Practice) \(root\):\*\*", re.M)
 PRACTICE = re.compile(r"^\*\*Practice \(root\):\*\*", re.M)
 # a companion art's branches have no keystone, and its last one is "Shared:"
-BRANCH = re.compile(r"^\*\*(?:Branch|Shared): (.+?)\*\*(?: \((.+?)\))?\.(?:\s*Keystone \*\*(.+?)\*\*\.)?$", re.M)
+BRANCH = re.compile(r"^\*\*(?:Branch|Shared): (.+?)\*\*(?: \((.+?)\))?\.(?:\s*Keystone \*\*(.+?)\*\*\.| (Keystones at Tier IV)\.)?$", re.M)
 NODE_HEAD = "| Tier | Node | Type | Needs | Effect |"
 STYLE_HEAD = "| Style | Kind | Needs | [Armour](#armour-in-a-form) |"
 TABLE = re.compile(r"^\|.*(?:\n\|.*)*", re.M)
@@ -176,7 +176,7 @@ def _box(style, node):
 def _cards(table, keystone, style):
     out = ['<div class="kx-nodes" markdown>']
     for tier, name, kind, needs, effect in _rows(table):
-        key = _plain(name) == keystone
+        key = _plain(name) == keystone or keystone == "IV" and tier == "IV"
         box = _box(style, _plain(name))
         kind = re.sub(r" · (?:Bladed|Unarmed|Bow|Thrown|Smashing|Gun|Blunt)\b(?: (?:or|\+) \w+)*", "", kind)  # it's in the box
         out.append(f'<div class="kx-node{" kx-node--key" if key else ""}{" kx-node--need" if box else ""}" markdown>\n\n'
@@ -197,15 +197,16 @@ def _page(style):
     cap = re.search(r"^\*\*Capstone \(", body, re.M)
     _need(heads and cap, name, "the branches and the capstone")
     side = bool(PRACTICE.search(body))
-    _need(all(bool(h.group(3)) != side for h in heads), name, "a keystone in every branch (or in none, for a companion art)")
+    web = any(h.group(4) for h in heads)  # The Shadow Arts: every Tier IV ability in a branch that says so is a keystone
+    _need(all(bool(h.group(3)) != side for h in heads) or web, name, "a keystone in every branch (or in none, for a companion art)")
     _need(not body[diagram.end():heads[0].start()].strip(), name, "text between the diagram and the first branch")
     out = ["## The practice" if side else "## The Form", body[: diagram.start()].strip(), "## The tree", diagram.group(0).strip()]
     for i, head in enumerate(heads):
         stop = heads[i + 1].start() if i + 1 < len(heads) else cap.start()
-        branch, theme, keystone = head.groups()
+        branch, theme, keystone, fours = head.groups()
         text = body[head.end():stop].strip()
         _need(text.count(NODE_HEAD) == 1, name, f"the node table of branch {branch}")
-        text = TABLE.sub(lambda m: _cards(m.group(0), keystone, name) if m.group(0).startswith(NODE_HEAD) else m.group(0), text)
+        text = TABLE.sub(lambda m: _cards(m.group(0), "IV" if fours else keystone, name) if m.group(0).startswith(NODE_HEAD) else m.group(0), text)
         lead = f"*{theme[0].upper()}{theme[1:]}.* " if theme else ""
         out += [f"## {branch}", f"{lead}Keystone **{keystone}**." if keystone else lead.strip(), text]
     out += ["## Capstone", body[cap.start():].strip()]
