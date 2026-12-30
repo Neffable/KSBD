@@ -1086,7 +1086,7 @@ LINKS = [
     (r"A foe your Strike hits gains Hatred of you" + r" until the end of its next turn", P("onhit", on="strike", st=["Hatred"])),
     (r"The first time your Strike hits each foe in a fight, it's Dazed and gains no Flame from Presses until the end of its next turn",
      P("onhit", on="strike", st=["Dazed"], foeOnce=1, dry=1)),
-    (r"Hesitation is defeat: if you end your turn with a foe at Close and you didn't make a Strike, lose 1 Flame", tag("hesitation")),
+    (r"If you end your turn with a foe at Close and you didn't make a Strike, lose 1 Flame", tag("hesitation")),
     (r"When a Strike pushes a foe, you may follow it one band for free", tag("follow")),
     (r"Splitting Blow counts your wager twice instead of one and a half times", rider("Splitting Blow", set={"wagerMult": 2})),
     (r"Wide Arc deals full damage to mobs", rider("Wide Arc", mobFull=1)),
@@ -1116,7 +1116,7 @@ LINKS = [
     (r"(?:Once a fight, )?[Ww]hen you use Coil Away, you can spend 3 Flame to be gone before the blow lands: the Strike misses instead, and you may move one band",
      dict(x="int", on="hit", k="strike", who="self", once="fight", cost=3, do=[dict(e="miss"), dict(e="move", n=1)], **{"with": "Coil Away", "if": ["focused"]})),
     (r"You can't do this while your focus is broken", NOTE),
-    (r"While you're in this Form, passives and interrupts from your other styles don't work, and neither does a companion art", tag("alone")),
+    (r"In this Form, passives and interrupts from your other styles don't work, and neither does a companion art", tag("alone")),
     (r"Once a fight, Single Point's self-damage doesn't hurt you, but you gain no Flame at the start of your next turn", tag("channel", once="fight")),
     # Wings on the Breath: a button of its own in play.js (u.airWings: turns left)
     (r"Once a fight, on your turn, you can show your Krayu Mat Wings in Single Point without spending an action", tag("breathWings", once="fight")),
@@ -1169,7 +1169,7 @@ LINKS = [
     (r"After Stiff Sadness triggers, your next Strike this fight counts as Declared, and a miss loses only 1 Flame", tag("griefFire")),
     # Twenty Five Purities / Pattram and others
     # what a breath is, and what "winded" means: play.js, breathe() and winded()
-    (r"your Unarmed attacks, with the edge of a hand, foot or finger, are also Bladed, unless they're Blunt", [tag("alsoBladed"), tag("wind")]),
+    (r"your Unarmed attacks are also Bladed, unless they're Blunt", [tag("alsoBladed"), tag("wind")]),
     (r"Each Strike you make in this Form that's both Unarmed and Bladed costs one breath, hit or miss, and deals \+4 damage \(\+6 from Tier III\)",
      [P("edge", n=4, on="strike", tag="Unarmed + Bladed", **iff("breath")), P("edge", n=2, on="strike", tag="Unarmed + Bladed", **iff("breath", "tier:3"))]),
     (r"With no breath left you're winded(?: \(below\))?", NOTE),
@@ -1285,7 +1285,7 @@ LINKS = [
     # Diamond Soul
     (r"\+3 Armor while active, but your Strikes deal half damage", [P("armor", n=3, **iff("form:Gem Skin")), P("halfOut", n=1, on="strike", **iff("form:Gem Skin"))]),
     (r"Turning the skin off, or back on, is free, once on each of your turns, before you attack", tag("gemToggle")),
-    (r"That isn't a change of Form: changing to Gem Skin from another Form, or away from it, still costs an action", "note"),
+    (r"Changing to Gem Skin from another Form, or away from it, still costs an action", "note"),
     (r"You can't be Dazed or Pacified while in Gem Skin", P("immune", st=["Dazed", "Pacified"], **iff("form:Gem Skin"))),
     (r"You also can't be given Hatred while in Gem Skin", P("immune", st=["Hatred"], **iff("form:Gem Skin"))),
     (r"You can't be pushed while in Gem Skin", P("immune", st=["push"], **iff("form:Gem Skin"))),

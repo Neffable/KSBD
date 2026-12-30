@@ -618,7 +618,7 @@ SAID = {
     # more Drift). Earning it, drifting off a miss and the crash itself are in play.js: addDrift, driftMiss, driftFall.
     "you weigh almost nothing": NOTE,
     "You have +1 Defense, but your Strikes deal half damage": [P("def", n=1, **iff("adrift")), P("halfOut", n=1, on="strike", **iff("adrift", "!crash"))],
-    "You gather Drift when you move and when attacks miss you, and you can take your weight back to put all of it into one Strike":
+    "You gather Drift when you move and when attacks miss you, and spend it all on one heavy Strike (below)":
         [tag("drift"), P("dmg", n="drift", on="strike", **iff("crash"))],
     "If you moved on your turn, +1 Defense while you're light, until the start of your next turn": [P("def", n=1, **iff("adrift", "movedNow"))],
     "Once a round, after a hit while you're light, move one band away, halve the damage and gain 1 Drift":
@@ -787,7 +787,7 @@ SAID = {
     # ---- Sword Souls ("voice": your weapons still hear you, play.js gcond)
     "your Strikes and Presses reach Short, because your weapon flies out, cuts and returns to your hand":
         [P("reach", n=1, on="strike", **iff("voice")), P("reach", n=1, on="press", **iff("voice"))],
-    "At the end of your turn it swings round once more: one foe at Short or closer takes 1 orbit damage":
+    "At the end of your turn, one foe at Short or closer takes 1 orbit damage":
         [trig("turnEnd", "orbit", 1, **iff("voice"))],
     "You command it out loud, with a word or a whistle, so this Form does nothing while you're Sealed": NOTE,
     "The first time you deal orbit damage each fight, one foe takes extra damage equal to half your Tier (rounded up)": [tag("orbitFirst", once="fight")],
@@ -1033,7 +1033,7 @@ SAID = {
     # ---- Murderous Blade ("iron": the weapon can drink, "blade:2": Hunger 2 or more; play.js gcond)
     "your weapon has a Hunger from 0 to 3, starting each fight at 0, and your Strikes get +2 damage for each point of it":
         [tag("drinks", **iff("iron")), P("edge", n="blade", on="strike", **iff("iron"))],
-    "At the end of your turn, Hunger rises by 1 if you didn't drop a foe this turn, whether your Strikes hit or miss": NOTE,
+    "At the end of your turn, Hunger rises by 1 if you didn't drop a foe this turn": NOTE,
     "Then, if Hunger is 3, the weapon takes a drink from you or from an ally at Close (you choose which)": NOTE,
     "When you drop a foe, Hunger falls to 0 and you regain HP equal to your Tier":
         [trig("drop", "sate", **iff("iron")), trig("drop", "hp", "T", **iff("iron"))],

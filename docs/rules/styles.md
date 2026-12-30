@@ -122,7 +122,7 @@ One act, perfected: cutting down your opponent. The tree rewards single, decisiv
 
 **Armour:** Light. Plate slows the one cut that matters.
 
-**Form (root):** **First Cut**: your Strikes ignore 1 Armor. While in this Form you can't make more than one Strike a turn, even with abilities that grant extra attacks, except the extra Strikes this tree gives (Meti's Infinite Edge, Unbroken Stream).
+**Form (root):** **First Cut**: your Strikes ignore 1 Armor. In this Form you can't make more than one Strike a turn, whatever grants it, except the extra Strikes this tree gives (Meti's Infinite Edge, Unbroken Stream).
 
 ???+ info "Tree diagram"
 
@@ -192,12 +192,12 @@ A sword is a tool for splitting men. No hesitation, no subtlety: the hand become
 
 **Armour:** Any. Many Belligerent Knights wear power armour.
 
-**Form (root):** **Law of Shape**: +2 damage (+3 from Tier III); +1 HP per Tier. If you made a Strike on your last turn, your Strikes get +1 to hit. When your Strike hits, you may push the target one band. Hesitation is defeat: if you end your turn with a foe at Close and you didn't make a Strike, lose 1 Flame.
+**Form (root):** **Law of Shape**: +2 damage (+3 from Tier III); +1 HP per Tier. If you made a Strike on your last turn, your Strikes get +1 to hit. When your Strike hits, you may push the target one band. If you end your turn with a foe at Close and you didn't make a Strike, lose 1 Flame.
 
-**The poison of the hilt.** Sword Law is strong from the first lesson and stays strong, and it never lets go of you. Once you own *The Hand Becomes the Sword*, whatever Form you're in:
+**The poison of the hilt.** Once you own *The Hand Becomes the Sword*, whatever Form you're in:
 
-- **You can't hold back.** Any living foe you drop dies. You can't choose to spare it, and an ability that would knock it out kills it instead.
-- **Your hand is a sword.** Outside a fight, rolls that need a gentle hand take a curse: tending a wound, picking a lock, calming an animal, holding a child.
+- **You can't hold back.** Any living foe you drop dies, even if you or an ability would spare it.
+- **Your hand is a sword.** Outside a fight, rolls that need a gentle hand take a curse, such as tending a wound or picking a lock.
 
 ???+ info "Tree diagram"
 
@@ -269,11 +269,11 @@ The still centre. You stand where you are, let the foe swing with everything it 
 **The still centre.** A blow that reaches you becomes part of your circle.
 { #the-still-centre }
 
-- **Stillness.** You're Still for as long as you're on your own feet. While you're Still, you can't be pushed, pulled or knocked Prone. Two things break it until the end of your next turn: stepping away from a foe at Close by your own choice, and a Turn that fails.
-- **The Turn** · Interrupt. When a foe at Close Strikes you while you're Still, you can stake Flame before it says its wager: up to your Tier + 3. The GM settles the wager in secret first, then you both show. You can always ask how much Flame the foe has, and it has to wager at least your Guard, unless you're Exposed.
-- **If your stake matches the wager or beats it,** the blow goes round your circle, with no roll. The foe's wager is spent, and the blow lands on that foe or on another foe at Close to you, your choice. It deals the foe's wager, [rolled as damage](combat.md#damage-dice), + the foe's own damage bonus, minus Armor. You lose only the Flame you staked above the wager, so a perfect guess is free.
-- **If your stake is too low,** you lose all of it, your Stillness breaks, and the Strike hits you with no roll.
-- **What you can't turn.** Presses, gambits, Areas, and anything from Short or further. A Strike you tried to turn can't be clashed as well.
+- **Stillness.** You're Still while you're on your own feet: you can't be pushed, pulled or knocked Prone. Choosing to step away from a foe at Close, or failing a Turn, breaks it until the end of your next turn.
+- **The Turn** · Interrupt. When a foe at Close Strikes you while you're Still, you can stake up to your Tier + 3 Flame before it says its wager. The GM settles the wager in secret first, then you both show. It has to be at least your Guard, unless you're Exposed, and you can always ask how much Flame the foe has.
+- **If your stake matches the wager or beats it,** the blow lands on that foe or another foe at Close to you, with no roll. It deals the wager, [rolled as damage](combat.md#damage-dice), + the foe's own damage bonus, minus Armor. The foe's wager is spent, and you lose only what you staked above it.
+- **If your stake is too low,** you lose all of it, your Stillness breaks, and the Strike hits with no roll.
+- **What you can't turn.** Presses, gambits, Areas, and anything from Short or further. You can't also clash a Strike you tried to turn.
 
 ???+ info "Tree diagram"
 
@@ -350,17 +350,15 @@ Force focused on a point smaller than a pin-prick. The most dangerous fist art o
 
     Ki Rata is the most dangerous fist art on the Wheel, and it's meant to be the strongest style in these rules. It's also a death sentence to learn without leave. Talk to your GM and get their approval before you spend XP on any Ki Rata node.
 
-**Form (root):** **Single Point**: your Unarmed Strikes deal extra damage equal to your Tier + 2 to a foe you've hit with a Press this turn. Your limit is Tier + 2 Flame (or 6, if that's higher). If you put more than your limit into a Strike or a Ki Rata technique, take 1 damage for each Flame past it, hit or miss, ignoring Armor. If you're Dazed, Stunned, knocked Prone or lose a clash of wills in this Form, your focus breaks: until the start of your next turn, you lose Single Point's extra damage and you're Exposed to the next Strike against you. While you're in this Form, passives and interrupts from your other styles don't work, and neither does a companion art. The first time each session anyone outside your party sees you use Ki Rata, the GM gains 1 Doom.
+**Form (root):** **Single Point**: your Unarmed Strikes deal extra damage equal to your Tier + 2 to a foe you've hit with a Press this turn. Your limit is Tier + 2 Flame (or 6, if that's higher). If you put more than your limit into a Strike or a Ki Rata technique, take 1 damage for each Flame past it, hit or miss, ignoring Armor. If you're Dazed, Stunned, knocked Prone or lose a clash of wills in this Form, your focus breaks: until the start of your next turn, you lose Single Point's extra damage and you're Exposed to the next Strike against you. In this Form, passives and interrupts from your other styles don't work, and neither does a companion art. The first time each session anyone outside your party sees you use Ki Rata, the GM gains 1 Doom.
 
 **The price.** Ki Rata hits harder than any other style, and it costs more than XP:
 
-- **It tears you apart.** The Flame that makes a blow deadly is the Flame that hurts you, and you choose how far to go. Up to 6 Flame is safe at Tiers I to IV, and 7 at Tier V. At Tier III a Strike with 8 Flame costs you 2 HP, and one with 10 costs you 4. Practice widens the channels, but it never comes free: *One Slow Breath* and *Held Breath* cost you time, and *Hidden Channel* costs you a turn's Flame.
-- **It takes total concentration.** One break, and you're open for a split second. The next Strike against you needs no Guard and ignores Scale, so a foe that Dazes you or beats you in a clash sets up its friends. Pain alone doesn't break your focus: only being Dazed, Stunned, knocked Prone or beaten in a clash does. Focus that's already broken can't break again until it comes back. *Monk's Silence* holds it once a fight, *Breathe Again* gets it back for 2 Flame, and while it's broken you can't use *Outside the Moment* to slip away.
-- **Time doesn't really stop.** The Time Stop branch is sheer power and speed. To you the world seems to stand still, and to everyone else you've already moved.
-- **Stop Time doesn't hurt, but losing hold of it does.** Held to the end, the extra turn costs your body nothing. It's the hardest thing in the style to hold, though, and from the moment you use it until your next turn starts, broken focus tears you apart for three times your Tier. That's true in any Form: being Dazed, Stunned, knocked Prone, beaten in a clash of wills or missing a Strike in the extra turn all count. *Monk's Silence* can hold it for you, and *Nine Strikes* can keep you alive. *Breathe Again* mends your focus, but the harm is already done.
-- **An angel can join it with Krayu Mat, for a moment.** *Wings on the Breath* is the one way to have your Wings out in this Form. Only the Wings come: none of Krayu Mat's passives do. It works like *Stop Time*: free if you hold it, dangerous if you don't. If you're holding both when your focus breaks, you take only the bigger damage. If you're in the air when your focus breaks, you [fall](combat.md#height).
-- **It stands alone.** The breathing method fills the whole body and leaves no room for another school, not even a [companion art](#companion-arts). Every node in the tables below is Ki Rata, even one that needs a node from another style (*Meridian Map*, *Point Through the Palm*). Active techniques and gambits from other styles still work, because they take a loadout slot: you can Weaken a foe with *Wrong Meridian* to set up *Meridian Map*.
-- **It gets you hunted.** The Monks of the Silent Voice used their power for one thing only: to kill anyone who learned a technique without their training. The order is all but gone. Solomon David, their own student, is said to have killed them once he had mastered the art, and one Old Monk is known to survive, in Throne. The rule didn't die with them. Your GM decides who keeps it now: the Old Monk, someone Solomon trained, or a stranger who learned the way you did. The GM can spend the [Doom](foes.md#doom) as usual, or keep the point for the hunter's arrival.
+- **It tears you apart.** Up to 6 Flame is safe at Tiers I to IV, and 7 at Tier V. At Tier III, a Strike with 8 Flame costs you 2 HP.
+- **It takes total concentration.** Pain alone doesn't break your focus. Focus that's already broken can't break again until it comes back.
+- **Some techniques must be held.** If your focus breaks after *Stop Time*, you take its damage whatever Form you're in, and *Breathe Again* can't undo it. If *Wings on the Breath* is out too, you take only the bigger damage. If you're in the air when your focus breaks, you [fall](combat.md#height).
+- **It stands alone.** Every node in the tables below is Ki Rata, even one that needs a node from another style. Active techniques and gambits from other styles still work.
+- **It gets you hunted.** The Monks of the Silent Voice killed anyone who learned a technique without their training. Your GM decides who does it now, and can spend the [Doom](foes.md#doom) as usual or keep it for the hunter's arrival.
 
 ???+ info "Tree diagram"
 
@@ -430,13 +428,13 @@ An open hand, moving gently, thirty paces from you. Then a palm of air that nobo
 
 **Form (root):** **Aligned Meridians**: your Unarmed attacks throw invisible palms of air, and every Strike is a flurry of them (below). A palm of air is Blunt.
 
-**Many palms.** Throw everything, then throw it again. These four rules are the whole style.
+**Many palms.** Throw everything, then throw it again.
 { #many-palms }
 
-- **Palms of air.** Your Unarmed Presses and Strikes reach Short at Tier I, Medium from Tier II and Long from Tier IV. Nobody can see a palm of air. They see dust jump, and then the wall behind them breaks.
-- **The flurry.** Once on each of your turns, when you Strike one foe, you throw 2 palms, or 3 from Tier IV. The first is your Strike, as usual. Roll a d20 for each of the others too, against the same foe or any other in reach, even if the first one missed.
-- **Every palm counts.** Each of the others that hits deals 2 damage. Armor doesn't lessen it and nothing adds to it. These palms need no Flame and no Guard, and only the first palm can be clashed or interrupted. However many hit a mob, they remove one body between them.
-- **Anger spoils it.** While you have Hatred, you throw only one palm. This is why the mantra comes first.
+- **Palms of air.** Your Unarmed Presses and Strikes reach Short, Medium from Tier II and Long from Tier IV. Nobody can see a palm of air.
+- **The flurry.** Once on each of your turns, when you Strike one foe, you throw 2 palms, or 3 from Tier IV. The first is your Strike. Roll a d20 for each of the others, against any foe in reach, even if the first one missed.
+- **Every palm counts.** Each of the others that hits deals 2 damage, which nothing adds to and Armor doesn't lessen. They need no Flame or Guard, and can't be clashed or interrupted. However many hit a mob, they remove one body.
+- **Anger spoils it.** While you have Hatred, you throw only one palm.
 
 ???+ info "Tree diagram"
 
@@ -516,23 +514,22 @@ The oldest martial art in existence. An angel is a flame wearing a suit of armou
 
 **Form (root):** **Resplendent Soul**: on your turn, you can spend an action to show one more stage of your true form, and you can do it more than once in the same turn. Folding away as many stages as you like is free. Your Strikes also count as divine (ignore Armor) against devils and anything of black flame.
 
-**The true form.** It comes out in three stages, in order. Each one costs an action and adds to the ones before it. This is an exception to the rule that you can't repeat an ability in the same turn: with both actions, you can go from the shell to your Burning Crown.
+**The true form.** It comes out in three stages, in order. Each one adds to the ones before it.
 { #the-true-form }
 
-- **In the shell.** You start every fight with nothing showing.
-- **1. Wings.** You can [fly](combat.md#height), up and down as well as across: you cross gaps, water and Difficult ground freely, and leaving Close doesn't count as a Withdraw. Your Strikes reach Short.
-- **2. Burning Crown.** Your Strikes get +2 damage against devils, Legends and anything bigger than you or of a higher Tier. At the end of each of your turns, every foe at Close takes fire damage equal to half your Tier (round up), and Armor counts against it. You have −1 Defense, because the shell is emptying.
-- **3. Whole Form.** You're enormous, and you can't be pushed. Once on each of your turns, when you Strike, hit or miss, your soul strikes too, from another side: one foe within Short takes damage equal to your Tier x 2, plus 2, and Armor counts against it. Your penalty is −2 Defense in all.
-- **The shell bursts.** If you're defeated in your Whole Form, everyone at Close, friend or foe, takes damage equal to your Tier x 2, and Armor counts against it.
-- **Folding away.** If you change to another Form, or the fight ends, all of it goes back into the shell.
+- **In the shell.** You start every fight with nothing showing. If you change to another Form, or the fight ends, every stage folds away.
+- **1. Wings.** You can [fly](combat.md#height), cross gaps, water and Difficult ground freely, and leave Close without a Withdraw. Your Strikes reach Short.
+- **2. Burning Crown.** Your Strikes get +2 damage against devils, Legends and anything bigger than you or of a higher Tier. At the end of each of your turns, every foe at Close takes fire damage equal to half your Tier (round up), minus Armor. You have −1 Defense.
+- **3. Whole Form.** You're enormous, and you can't be pushed. Once on each of your turns, when you Strike, hit or miss, your soul strikes one foe within Short for your Tier x 2, plus 2, minus Armor. Your penalty is −2 Defense in all.
+- **The shell bursts.** If you're defeated in your Whole Form, everyone at Close, friend or foe, takes damage equal to your Tier x 2, minus Armor.
 
 **Burning your soul.** Some Aguray Mat techniques cost a piece of you.
 { #burning-your-soul }
 
-- **What you pay.** Lower your maximum HP by the amount the technique says. If you have more HP than your new maximum, you lose the extra. It isn't damage, so nothing can reduce it.
-- **The limit.** You can't burn your maximum HP below half of what it would normally be, and a Wound counts toward that half. If you can't pay the whole cost, you can't use the technique.
-- **Growing back.** Healing never brings it back. Each long rest returns an amount equal to your Tier, and downtime returns all of it.
-- **Whose fire it is.** It's holy fire, so it burns only your enemies, and so does the fire of the Burning Crown. A shell that bursts is different: nobody is left to hold that fire back.
+- **What you pay.** Lower your maximum HP by the amount the technique says, and lose any HP above it. It isn't damage, so nothing can reduce it.
+- **The limit.** You can't burn your maximum HP below half of normal, and a Wound counts toward that half. If you can't pay it all, you can't use the technique.
+- **Growing back.** Healing never brings it back. A long rest returns your Tier, and downtime returns all of it.
+- **Whose fire it is.** Holy fire burns only your enemies, and so does the Burning Crown's.
 
 ??? note "Design note"
 
@@ -609,15 +606,14 @@ The edge of the hand made a blade. A killing school: devastating early, exhausti
 
 **Armour:** Light. It wears you out fast enough without plate.
 
-**Form (root):** **Sword Hand**: your Unarmed attacks, with the edge of a hand, foot or finger, are also Bladed, unless they're Blunt. You have breaths equal to your Might. Each Strike you make in this Form that's both Unarmed and Bladed costs one breath, hit or miss, and deals +4 damage (+6 from Tier III). With no breath left you're winded (below).
+**Form (root):** **Sword Hand**: your Unarmed attacks are also Bladed, unless they're Blunt. You have breaths equal to your Might. Each Strike you make in this Form that's both Unarmed and Bladed costs one breath, hit or miss, and deals +4 damage (+6 from Tier III). With no breath left you're winded (below).
 
 **Kill them before you run out of breath.** The school teaches nothing about what to do if the fight goes on.
 { #breath }
 
-- **Breaths.** You start each fight with breaths equal to your Might. The Strike that spends your last one still counts as made with breath. Presses and gambits cost none, and neither does a [Blunt](equipment.md#attack-tags) blow, which has no edge and gets no extra damage either.
-- **Winded.** With no breath left your Strikes lose the extra damage and all your attacks take a curse. From your next turn on, you have only one action a turn.
-- **A kill gets you a breath.** If you have no breath left when you drop a foe, you get one back. If you still have some, you don't. A mob counts only when its last body falls.
-- **It follows you.** Changing your Form, or dropping it, doesn't rest you. You stay winded in any Form, or in none, until you drop a foe.
+- **Breaths.** You start each fight with as many as your Might. The Strike that spends your last one still counts as made with breath. Presses, gambits and [Blunt](equipment.md#attack-tags) blows cost none.
+- **Winded.** With no breath left, your Strikes lose the extra damage, all your attacks take a curse, and from your next turn on you have only one action a turn. It lasts in any Form, or in none, until you drop a foe.
+- **A kill gets you a breath.** If you have no breath left when you drop a foe, you get one back. A mob counts only when its last body falls.
 
 ???+ info "Tree diagram"
 
@@ -690,13 +686,13 @@ Pride with legs. You fight with your hands in your sleeves, because nobody here 
 
 **Form (root):** **Beneath My Feet**: you Press and Strike with kicks, and you have *Contempt* and *the killing blow* (below).
 
-**Pride.** The founder swore that no fighter alive was worthy of her fists. You're strongest while nobody has laid a hand on you.
+**Pride.** No fighter alive is worthy of your fists.
 { #pride }
 
 - **Contempt** starts at 0. Gain 1 each time one of your kicks hits a foe, and each time a foe's attack misses you. You can hold up to half your Tier (rounded up) + 2. Each point gives you +1 to hit with kicks and +1 Defense.
-- **Torn silk.** When a foe's Strike makes you lose HP, you lose 2 Contempt. Pride is brittle.
-- **The killing blow.** When you Strike a bloodied foe at Close and have any Contempt, you can take your hands out of your sleeves. The blow comes faster than the eye can see: it needs no Guard, nobody can clash with it, and it deals 2 extra damage for each Contempt. It isn't a kick, so Contempt doesn't help it hit. A mob is never worth it.
-- **Worthy after all.** If the killing blow drops the foe, your hands go back in your sleeves and you keep your Contempt. If the foe is still standing, whether you hit or missed, you lose all of it.
+- **Torn silk.** When a foe's Strike makes you lose HP, you lose 2 Contempt.
+- **The killing blow.** When you Strike a bloodied foe at Close and have any Contempt, you can use your hands. The blow needs no Guard, can't be clashed, and deals 2 extra damage for each Contempt. It isn't a kick, so Contempt doesn't help it hit. You can't use it on a mob.
+- **Worthy after all.** If the killing blow doesn't drop the foe, hit or miss, you lose all your Contempt.
 - **Silk and wine.** With 2 or more dots of Resources (see [Merits](beyond-combat.md#merits)), you start each fight with 1 Contempt.
 
 ???+ info "Tree diagram"
@@ -778,19 +774,19 @@ Three metal studs, driven through your own skull. After that nothing can cut you
 
 **Form (root):** **Studded Skull**: a crit from a Strike you can see coming lands on your brow and deals no damage, and Strikes with your head get +2 damage. When your body falls, your head doesn't (below).
 
-**The head that won't die.** Only your head is hard. Everything in this tree comes from that.
+**The head that won't die.** Only your head is hard.
 { #the-head-that-wont-die }
 
-- **Seeing it coming.** A perfect blow goes for the head, which is why a crit does nothing to you. But you have to meet it. A Strike from a Concealed foe, or any Strike while you're Blinded or Stunned, finds the rest of you. So do Areas, poison, hazards and gambits.
+- **Seeing it coming.** You can't see a Strike coming from a Concealed foe, or any Strike while you're Blinded or Stunned. Your head doesn't stop Areas, poison, hazards or gambits either.
 - **With your head.** Any Unarmed Strike at Close can be made with your head, whatever style it comes from. *Headbutt* and *Forehead Beam* always are. A blow with your head is [Blunt](equipment.md#attack-tags).
-- **When your body falls.** At 0 HP you're defeated and take a Wound, like anyone. You're also *just a head*, lying where you fell. This works whichever Form you're in: the studs don't come out.
-- **Just a head.** Nothing can hurt you. You gain Flame each round as usual, and at the end of the round you do one thing: Press a foe at Close with your teeth, or Gather. You can't move, Strike, clash or use interrupts. A fight with nobody left standing is lost, however many heads are still shouting, unless you came alone (next).
-- **Alone.** Once a fight, if your body falls and you came to the fight with no other heroes beside you, it isn't over yet. At the end of the round your head makes one Strike with its teeth at a foe at Close or Short, and rolls for it. The usual rules apply: you need enough Flame for the foe's Guard, and its Armor counts. If you deal damage equal to 3 × your Tier or more, or drop the foe, your body is back under you as if you'd been Rescued. If not, the fight is lost.
-- **Put back together.** If an ally Rescues you before the fight ends, your head goes back on and no harm's done: you lose the Wound from that fall too. After the fight the body has gone cold, and the Wound stays until you rest.
-- **When your body dies.** Your fourth Wound kills your body, and so can the story: the headsman, the fire, the long drop. It doesn't kill you. Your head can live for three days on its own. It talks, it complains, and somebody has to carry it.
-- **Your own body back.** Any ally who can heal, or any doctor, can mend your body over a long rest and put you back on it. The Wound that killed it is gone, and no harm's done. They need a body to mend, and whoever a [Murderous Blade](#murderous-blade) has drunk can't be mended.
-- **A new body.** Failing that, you can be sewn onto someone else's in a long rest. A **living** body takes to you at once, and you wake with one Wound, at the neck. Its own head has to come off first, so somebody dies for it, and the GM names one person who'll come looking for them. A **dead** body will do if it died in the last three days. It comes back to life with your head on it, and you wake with two Wounds.
-- **What you keep.** You're still you: your Origin, your Attributes, your HP and everything you've learned. The height, the hands and the tattoos are somebody else's. You can only take a new body when your own is dead.
+- **When your body falls.** At 0 HP you're defeated and take a Wound, like anyone. In any Form, you're also *just a head*.
+- **Just a head.** Nothing can hurt you. You gain Flame each round as usual, and at the end of the round you can Press a foe at Close with your teeth, or Gather. You can't move, Strike, clash or use interrupts. If nobody on your side is left standing, the fight is lost.
+- **Alone.** Once a fight, if your body falls and you came with no other heroes, your head Strikes once with its teeth at the end of the round, at a foe at Close or Short. Flame, Guard and Armor count as usual. If it deals 3 × your Tier or more, or drops the foe, you're back on your body as if you'd been Rescued. If not, the fight is lost.
+- **Put back together.** If an ally Rescues you before the fight ends, you also lose the Wound from that fall. After the fight, the Wound stays until you rest.
+- **When your body dies.** Your fourth Wound, or the story, kills your body but not you. Your head can live for three days on its own.
+- **Your own body back.** An ally who can heal, or any doctor, can put you back on your mended body over a long rest. The Wound that killed it is gone. A body that a [Murderous Blade](#murderous-blade) has drunk can't be mended.
+- **A new body.** If your own is dead, you can be sewn onto someone else's in a long rest. A **living** body costs its owner their life: you wake with one Wound, and the GM names one person who'll come looking for them. A body **dead** for three days or less comes back to life, and you wake with two Wounds.
+- **What you keep.** Your Origin, your Attributes, your HP and everything you've learned.
 
 ???+ info "Tree diagram"
 
@@ -872,22 +868,14 @@ You are a furnace. Weeks of herbs and pain have soaked your flesh in hot black A
 **The furnace.** The strength is all there the moment you light it. So is the hunger.
 { #the-furnace }
 
-- **Light the fire** · Free: while you're in *Kindled Flesh*, once on each of your turns, before you attack, you can light the fire or put it out. You start every fight with it out. Until you light it you have no more strength than anyone else, and you burn no food.
-- **Your strength** comes all at once, and depends on your Tier (see the table). While the fire is lit, anything you can lift, you can throw.
-- **Fuel** is the food in your belly, from 0 to 6. While the fire is lit, it burns 1 at the end of each of your turns. If you have none, it eats you instead: you lose HP equal to twice your Tier. Armor, vigor and interrupts can't stop it. A fire that's lit while you have no Fuel is *burning empty*.
-- **It doesn't go out by itself.** If you change to another Form, you keep the +3 damage and the lifting, and the fire keeps burning your food, and then you. To put it out you have to come back to *Kindled Flesh*. The Form's upgrades and keystones stay behind, as [they always do](#always-on). [Ki Rata](#ki-rata)'s *Single Point* shuts out the strength but not the hunger. The fire goes out when you go down, and when the fight ends.
-- **Eat** · Action: once a turn, in any Form, get a whole meal down in the middle of the fight and gain 3 Fuel. You carry three meals into each fight. They don't count as items.
-- **Combustion.** If the fire takes your last HP, you go up in flames as you fall. Everyone at Close, friend or foe, takes damage equal to twice your Tier.
-- **What you ate today** decides how you start. If you ate three or four times what anyone else does, you have 4 Fuel and three meals on you. If you ate what everybody else eats, you have 1 Fuel and no meals. If you ate nothing, you have neither.
-- **Who pays for it.** With at least 1 dot of Resources (see [Merits](beyond-combat.md#merits)), or somebody rich or kind enough to feed you, you eat your fill. Without, someone has to win, hunt, beg or steal the food each day, and that takes a [roll](beyond-combat.md#the-action-roll). If it fails, you eat what everybody else eats.
-
-| Tier | With the fire lit, you can lift | HP it takes with no Fuel |
-| --- | --- | --- |
-| I | A man in armour | 2 |
-| II | An ox cart, and the ox | 4 |
-| III | A boulder the size of a house | 6 |
-| IV | A ship | 8 |
-| V | A ship | 10 |
+- **Light the fire** · Free: while you're in *Kindled Flesh*, once on each of your turns, before you attack, you can light the fire or put it out. You start every fight with it out.
+- **Your strength.** While the fire is lit, you can lift a man in armour at Tier I, an ox cart and its ox at Tier II, a boulder the size of a house at Tier III and a ship from Tier IV. Anything you can lift, you can throw.
+- **Fuel** is the food in your belly, from 0 to 6. While the fire is lit, it burns 1 at the end of each of your turns. If you have none, you're *burning empty*, and you lose HP equal to twice your Tier instead. Armor, vigor and interrupts can't stop it.
+- **It doesn't go out by itself.** In another Form, it keeps burning and you keep the +3 damage and the lifting, but only *Kindled Flesh* can put it out. [Ki Rata](#ki-rata)'s *Single Point* shuts out the strength but not the hunger. The fire goes out when you go down, and when the fight ends.
+- **Eat** · Action: once a turn, in any Form, eat a meal and gain 3 Fuel. You can carry up to three meals into a fight, and they don't count as items.
+- **Combustion.** If the fire takes your last HP, everyone at Close, friend or foe, takes damage equal to twice your Tier.
+- **What you ate today.** If you ate your fill, three or four times what anyone else does, you start with 4 Fuel and three meals. If you ate as much as everybody else, you have 1 Fuel and no meals. If you ate nothing, you have neither.
+- **Who pays for it.** Eating your fill takes at least 1 dot of Resources (see [Merits](beyond-combat.md#merits)), somebody to feed you, or a [roll](beyond-combat.md#the-action-roll) each day to find the food. If it fails, you eat as much as everybody else.
 
 ???+ info "Tree diagram"
 
@@ -963,16 +951,16 @@ You can't hit snow. The wind of the blow carries it away. Drift until they're ti
 
 **Armour:** None. You weigh almost nothing, so you can't carry any weight.
 
-**Form (root):** **Light Body**: you weigh almost nothing. Difficult features never slow you, and you can stand on water, branches, banners or falling debris. You have +1 Defense, but your Strikes deal half damage. You gather Drift when you move and when attacks miss you, and you can take your weight back to put all of it into one Strike.
+**Form (root):** **Light Body**: you weigh almost nothing. Difficult features never slow you, and you can stand on water, branches, banners or falling debris. You have +1 Defense, but your Strikes deal half damage. You gather Drift when you move and when attacks miss you, and spend it all on one heavy Strike (below).
 
 **Drift and weight.** You're light until you choose to be heavy, and heavy only for a moment.
 { #drift }
 
-- **Drift.** Each band you move on your own turn gives you 1 Drift, up to 2 a turn, and out and back counts. Teleporting doesn't, and neither does being pushed, pulled or carried. You can hold up to 3. You start each fight with none and lose what's left when it ends.
-- **Blows carry you.** When an attack misses you, you gain 1 Drift. Once a round, it can also carry you one band away for free, ignoring Withdraw.
-- **The crash.** When you make a Strike, you can take your weight back before you roll. The Strike deals full damage, and if you have at least 3 Drift, it deals 2 more for each. With less than 3 it's only an ordinary blow. Hit or miss, all your Drift is spent.
-- **Solid.** After a crash you're solid until the start of your next turn. You lose the Form's Defense and take −1 Defense on top, and you can't gain Drift. If you're also Overextended, only the bigger penalty counts.
-- **Nowhere to go.** An attack that misses you gives you nothing while you're Prone, Immobile or held, or in a tight space such as a stairwell, a cellar or a packed crowd.
+- **Drift.** You gain 1 for each band you move on your own turn, up to 2 a turn. Out and back counts, but teleporting or being moved doesn't. You can hold up to 3. You start each fight with none and lose what's left when it ends.
+- **Blows carry you.** When an attack misses you, you gain 1 Drift. Once a round, you can also move one band for free when it does, ignoring Withdraw.
+- **The crash.** When you make a Strike, you can take your weight back before you roll. It deals full damage, plus 2 for each Drift if you have at least 3. Hit or miss, all your Drift is spent.
+- **Solid.** After a crash you're solid until the start of your next turn: you lose the Form's Defense, take −1 Defense on top, and can't gain Drift. If you're also Overextended, only the bigger penalty counts.
+- **Nowhere to go.** A miss gives you nothing while you're Prone, Immobile or held, or in a tight space such as a stairwell or a packed crowd.
 
 ???+ info "Tree diagram"
 
@@ -1049,16 +1037,16 @@ You decide that someone has to die, and you say so. Then you draw, and hold, and
 **Judgment and the held draw.** One foe, one arrow, and as long as you can bear it.
 { #judgment-and-the-draw }
 
-- **Judge** · Free: once on your turn, name a foe you can see, and say what it has done. Everyone in the fight feels it. You have one judged foe at a time, until it falls or you judge another. If you change your mind while you hold a draw, your Hold drops to 1.
-- **Draw** · Press: once a turn, instead of a Press, draw the string a little further. You gain 2 Flame and 1 *Hold*. Hold can't go above your Tier + 1, or above 4, but you can Draw to keep it there.
+- **Judge** · Free: once on your turn, name a foe you can see, and say what it has done. It's your one judged foe until it falls or you judge another. Judging another while you hold a draw drops your Hold to 1.
+- **Draw** · Press: once a turn, instead of a Press, gain 2 Flame and 1 *Hold*. Hold can't go above your Tier + 1, or above 4, but you can Draw to keep it there.
 - **Hold 1, the string sings.** Your next Strike with the bow reaches Extreme and gets +2 damage.
-- **Hold 2, your foe knows.** It gets +4 damage instead. While you hold, the foe you judged has Hatred of you: it will do anything to stop that arrow.
-- **Hold 3, the air shivers.** It gets +8 damage instead, and ignores cover. While you hold, arrows, bullets and anything else shot or thrown at you or an ally at Close to you take a curse.
+- **Hold 2, your foe knows.** It gets +4 damage instead. While you hold, the foe you judged has Hatred of you.
+- **Hold 3, the air shivers.** It gets +8 damage instead, and ignores cover. While you hold, anything shot or thrown at you or an ally at Close to you takes a curse.
 - **Hold 4, stone stops mattering.** It gets +12 damage instead, and ignores Armor. There's no roll and no clash: it hits, and it's a crit.
-- **Letting go.** Your next Strike spends all your Hold, hit or miss. The arrow is meant for one person, so against anyone but the foe you judged it counts as Hold 1. Any other attack you make lets it go for nothing.
-- **The strain.** Draw on each of your turns, or your arm gives out and your Hold is gone at the end of the turn. While you hold you can't Sprint, Rush or Withdraw. A hit that deals damage of twice your Tier or more costs you 1 Hold. If you're Stunned or knocked Prone, you lose all of it. Your friends have to keep them off you.
-- **Guilty.** A Guilty foe always deserves it. The mark is the one a Wall of Throne's [*Tenets*](disciplines.md) give. A foe you've judged also becomes Guilty when you see it attack someone who is bloodied, Prone, Stunned, Immobile or not fighting at all.
-- **The wrong judgment.** You can judge anyone, but you'd better be right. If you shoot a judged foe who did nothing to deserve death, or who had already given up, your arrows lose their power: you can't Judge, and your Hold can't go above 1, until you've made amends to whoever you wronged. The GM should warn you before you let go.
+- **Letting go.** Your next Strike spends all your Hold, hit or miss. Against anyone but the foe you judged it counts as Hold 1. Any other attack you make wastes your Hold.
+- **The strain.** If you don't Draw on your turn, your Hold is gone when it ends. While you hold you can't Sprint, Rush or Withdraw. A hit for twice your Tier or more costs you 1 Hold. Being Stunned or knocked Prone costs you all of it.
+- **Guilty.** A Guilty foe always deserves it. A Wall of Throne's [*Tenets*](disciplines.md) give this mark. A foe you've judged also becomes Guilty when you see it attack someone who is bloodied, Prone, Stunned, Immobile or not fighting at all.
+- **The wrong judgment.** If you shoot a judged foe who did nothing to deserve death, or who had already given up, you can't Judge, and your Hold can't go above 1, until you've made amends to whoever you wronged. The GM should warn you before you let go.
 
 ???+ info "Tree diagram"
 
@@ -1143,22 +1131,22 @@ Twenty-five ways to hone the soul, written down by a madman. Your skin turns bla
 { #the-eye }
 
 - **Clarity.** At the start of each of your turns, choose how clearly to look, from 0 to 3. That's your Clarity until your next turn. In another Form it's 0.
-- **What you see in them.** Your Strikes deal 2 extra damage for each point of Clarity. Anyone else who has read the manual has no flaw for you to find.
+- **What you see in them.** Your Strikes deal 2 extra damage for each point of Clarity, except against anyone else who has read the manual.
 - **What you see in yourself.** Each time you miss an attack, and the first time each round a foe's attack takes HP from you, you lose HP equal to your Clarity. Nothing reduces it, and it can defeat you. An attack on several foes misses only if it misses the first of them.
-- **A clear moment.** Some nodes give you one. Your next Strike counts your Clarity as 1 higher, and that uses it up whether you hit or miss. You can only hold one, and it does nothing in another Form. The eye still hurts you by the Clarity you chose.
+- **A clear moment.** Some nodes give you one. Your next Strike counts your Clarity as 1 higher and uses it up, hit or miss. You can only hold one, and it does nothing in another Form. The eye still hurts you by the Clarity you chose.
 - **Unmarked.** You're unmarked until a foe's attack takes HP from you. Then you're marked until the end of your next turn.
 - **It stops closing.** Once you own two of this style's keystones, the lowest Clarity you can choose is 1.
 
-**What it costs.** Every great purity takes something human from you. When you learn one of this style's keystones, choose something from this list that you haven't given up yet. No rest, medicine or sorcery ever brings it back.
+**What it costs.** When you learn one of this style's keystones, give up something from this list that you haven't yet. Nothing ever brings it back.
 { #what-it-costs }
 
-- **Food.** You never eat or drink again. Nothing you'd have to swallow does anything for you: not medicine, not wine, not devil liquor.
-- **Sleep.** You never sleep again. A long rest doesn't clear a Wound for you. Downtime still does.
-- **Comfort.** Nobody's kindness quite reaches you. When someone else gives you HP or vigor, you get half (round up).
-- **Fear.** Nothing tells you to stop any more. You can't Guard Up, and you can't Withdraw.
-- **Joy.** Doing what you believe in feels like nothing. Acting on a Conviction gives you no Flame.
+- **Food.** You never eat or drink again, and nothing you swallow does anything for you, even medicine or devil liquor.
+- **Sleep.** You never sleep again, and a long rest doesn't clear a Wound for you. Downtime still does.
+- **Comfort.** When someone else gives you HP or vigor, you get half (round up).
+- **Fear.** You can't Guard Up, and you can't Withdraw.
+- **Joy.** Acting on a Conviction gives you no Flame.
 - **Something else.** You and the GM can agree on another loss, as long as you'd miss it in a fight or at a rest.
-- **A piece of your body.** Only the capstone asks for this. Choose an eye, a hand, a foot or your voice. It's gone, and nobody has to describe how. Your maximum HP is lower by your Tier for good, and you and the GM agree on one thing you can't do any more.
+- **A piece of your body.** Only the capstone asks for this. Choose an eye, a hand, a foot or your voice. Your maximum HP is lower by your Tier for good, and you and the GM agree on one thing you can't do any more.
 
 ???+ info "Tree diagram"
 
@@ -1251,30 +1239,29 @@ Thirteen hidden clans, and each does one thing better than anyone alive. You bel
 **Clans, tricks and obsession.** One thing you do better than anyone, and a bag of surprises.
 { #clans-and-tricks }
 
-- **Your clan.** When you learn this Form you're initiated into one clan. You have only one, for life.
-- **Your obsession.** It's the line for your clan in the table below. You have it while you're in this Form, it costs no XP, and it grows with your Tier. You keep the earlier steps when you reach a new one.
-- **Tricks.** A node that names a clan (*Viper trick*) is a trick. It does what it says every time. What comes after *First time* happens only while the trick is fresh.
-- **Fresh or known.** Every trick is fresh when a fight starts. Once you've had the good of its *First time*, everyone there has seen how it's done, and it's known for the rest of the fight. Tick it off.
-- **Your own clan's tricks are always fresh** while you're in this Form. Some also have a line that starts with your clan's name (*Viper:*), and only that clan gets it, in this Form. In any other Form they're used up like the rest.
-- **You fade.** A long fight uses up your surprises, and then you have your obsession and little else. Finish it, or be somewhere else.
-- **Clan law.** Your clan's secrets are its life. Teach them, sell them or explain them to an outsider, and your clan will flay you or bury you alive. If somebody asks how you got into a room, you can't say.
-- **Stealing.** You learn another clan's tricks from a traitor, a stolen scroll or a corpse. The first time each session you use one in a fight and someone who saw it gets away, the GM gains 1 Doom, and that clan starts looking for you.
+- **Your clan.** When you learn this Form you're initiated into one clan, for life.
+- **Your obsession.** It's your clan's line in the table below. You have it while you're in this Form, it costs no XP, and each step adds to the ones before.
+- **Tricks.** A node that names a clan (*Viper trick*) is a trick. What comes after *First time* happens only while the trick is fresh. The rest works every time.
+- **Fresh or known.** Every trick is fresh when a fight starts. Once you've had the good of its *First time*, it's known until the fight ends.
+- **Your own clan's tricks are always fresh** while you're in this Form. A line that starts with a clan's name (*Viper:*) works only for that clan, in this Form.
+- **Clan law.** Teach, sell or explain your clan's secrets to an outsider, and your clan will kill you for it.
+- **Stealing.** You learn another clan's tricks from a traitor, a stolen scroll or a corpse. The first time each session someone sees you use one in a fight and gets away, the GM gains 1 Doom, and that clan starts looking for you.
 
 | Clan | Obsession | From Tier III | At Tier V |
 | --- | --- | --- | --- |
-| **Lizard** | *The skin.* Your Strikes from concealment deal extra damage equal to half your Tier (round up). | While you're Concealed, every attack against you takes a curse, even from Close. | While you're Concealed, foes further than Close can't attack you at all. |
-| **Panther** | *Silence.* If no foe is at Close at the end of your turn, you become Concealed. Your Strikes from concealment deal extra damage equal to half your Tier (round up). | Your first attack from concealment each round gets +1 boon. | Your Strikes from concealment ignore Armor and can't be clashed or answered by an interrupt. |
-| **Bat** | *The dark.* You see in total darkness. Once a turn, for free, glide: leave the ground and come down where you are or one band away, ignoring Withdraw. Your next Strike this turn deals extra damage equal to half your Tier (round up). | Gliding also leaves you Concealed. | Once a fight, for free, put out every light: every foe is Blinded until the end of its next turn. |
-| **Moth** | *Weight.* Your free move can cover two bands, difficult features never slow you, and no fall hurts you. On a turn you've moved, your Strikes deal extra damage equal to half your Tier (round up). | You ignore Withdraw, and you can stand on anything: water, a wire, the tip of a spear. | What you touch weighs nothing either: a foe your Strike hits can be pushed up to two bands. |
-| **Spider** | *The climb.* There's always something to climb: you count as on high ground wherever you are. Your Strikes at Close deal extra damage equal to half your Tier (round up). | The first attack against you from Close each round takes a curse. | When your Strike hits a foe at Close, you can spend 1 Flame to haul it up and hang it there: Immobile until the end of its next turn. |
-| **Viper** | *Poison.* Your Strikes deal extra damage equal to half your Tier (round up) and leave the foe Poisoned. Your poison deals that much too, not 1. | Purging your poison takes two actions. | Nobody can purge your poison. |
-| **Toad** | *Flesh.* Your body grows its own weapons: you can't be Disarmed, your Unarmed attacks can be Bladed, and your Strikes deal extra damage equal to half your Tier (round up). | Your own blood does it: the first foe to hit you from Close each round is Poisoned. | You grow back: while you're bloodied, regain HP equal to half your Tier (round up) at the start of each of your turns. |
-| **Centipede** | *One blade more.* After your first Strike each turn, hit or miss, another blade finds a foe at Close: half your Tier in damage (round up), less its Armor. It needs no roll. | It finds two foes at Close. | It deals your whole Tier. |
-| **Wolf** | *The pair.* At the start of a fight, name an ally as your partner. Against a foe you're both at Close to, your Strikes and theirs deal extra damage equal to half your Tier (round up). If you have nobody to name, or your partner is down, name a foe as your prey, and another when it falls: against your prey you count as a pair. | Once a round, the first Strike against that foe, yours or theirs, gets +1 boon. | Once a round, when your partner's Strike hits a foe at Close to you, you're already there: it also takes damage equal to your damage bonus, less its Armor. Against your prey, your own hit does this. |
+| **Lizard** | *The skin.* Your Strikes from concealment deal half your Tier (round up) more damage. | While you're Concealed, attacks against you take a curse, even from Close. | While you're Concealed, foes further than Close can't attack you. |
+| **Panther** | *Silence.* If no foe is at Close at the end of your turn, you become Concealed. Your Strikes from concealment deal half your Tier (round up) more damage. | Your first attack from concealment each round gets +1 boon. | Your Strikes from concealment ignore Armor and can't be clashed or answered by an interrupt. |
+| **Bat** | *The dark.* You see in total darkness. Once a turn, for free, glide: move up to one band, ignoring Withdraw, and your next Strike this turn deals half your Tier (round up) more damage. | Gliding also leaves you Concealed. | Once a fight, for free, put out every light: every foe is Blinded until the end of its next turn. |
+| **Moth** | *Weight.* Your free move can cover two bands, difficult features never slow you, and no fall hurts you. On a turn you've moved, your Strikes deal half your Tier (round up) more damage. | You ignore Withdraw, and you can stand on anything: water, a wire, the tip of a spear. | A foe your Strike hits can be pushed up to two bands. |
+| **Spider** | *The climb.* You count as on high ground wherever you are. Your Strikes at Close deal half your Tier (round up) more damage. | The first attack against you from Close each round takes a curse. | When your Strike hits a foe at Close, you can spend 1 Flame to leave it Immobile until the end of its next turn. |
+| **Viper** | *Poison.* Your Strikes deal half your Tier (round up) more damage and leave the foe Poisoned. Your poison deals that much too, not 1. | Purging your poison takes two actions. | Nobody can purge your poison. |
+| **Toad** | *Flesh.* You can't be Disarmed, your Unarmed attacks can be Bladed, and your Strikes deal half your Tier (round up) more damage. | The first foe to hit you from Close each round is Poisoned. | While you're bloodied, regain HP equal to half your Tier (round up) at the start of each of your turns. |
+| **Centipede** | *One blade more.* After your first Strike each turn, hit or miss, a foe at Close takes half your Tier in damage (round up), minus Armor, with no roll. | It hits two foes at Close. | It deals your whole Tier. |
+| **Wolf** | *The pair.* At the start of a fight, name an ally as your partner. Against a foe you're both at Close to, your Strikes and theirs deal half your Tier (round up) more damage. If you have no partner, or they're down, name a foe as your prey, and another when it falls: against your prey you count as a pair. | Once a round, the first Strike against that foe, yours or theirs, gets +1 boon. | Once a round, when your partner's Strike hits a foe at Close to you, it also takes damage equal to your damage bonus, minus Armor. Against your prey, your own hit does this. |
 | **Stone Beetle** | *The shell.* +1 Armor. The first shot, bullet or thrown thing that hits you each round deals half damage. | The first of those each round misses you instead. | All of them miss you, and the first melee Strike that hits you each round deals half damage. |
-| **Scorpion** | *The trap.* Before the first round, set a trap at any band out to Medium: the first foe to enter is Immobile until it spends an action, and takes half your Tier in damage (round up). Your Strikes against Immobile foes deal extra damage equal to half your Tier (round up). | Once a turn, for free, set another within Short. You can have two at a time. | Once a round, when a foe changes bands, say that the trap was there all along. It works where it's standing. |
-| **Wasp** | *The brand.* At the start of a fight, one foe is Marked, and another when it falls. You get +1 Defense against it, and your Strikes against it deal extra damage equal to half your Tier (round up). | You see through its eyes: its first attack against you each round takes a curse. | Its body isn't its own: at the start of each of your turns it loses 2 Flame, and you can move it one band. |
-| **Fox** | *The voice.* Once a turn, for free, a foe within Medium hears someone it trusts: it takes a curse on its next attack, and your next Strike against it this turn deals extra damage equal to half your Tier (round up). | Two foes hear it. | Once a fight, for free, every foe hears its dead call it by name, and is Dazed until the end of its next turn. |
+| **Scorpion** | *The trap.* Before the first round, set a trap at any band out to Medium: the first foe to enter is Immobile until it spends an action, and takes half your Tier in damage (round up). Your Strikes against Immobile foes deal half your Tier (round up) more damage. | Once a turn, for free, set another within Short. You can have two at a time. | Once a round, when a foe changes bands, a trap springs where it's standing. |
+| **Wasp** | *The brand.* At the start of a fight, one foe is Marked, and another when it falls. You get +1 Defense against it, and your Strikes against it deal half your Tier (round up) more damage. | Its first attack against you each round takes a curse. | At the start of each of your turns it loses 2 Flame, and you can move it one band. |
+| **Fox** | *The voice.* Once a turn, for free, a foe within Medium hears someone it trusts: it takes a curse on its next attack, and your next Strike against it this turn deals half your Tier (round up) more damage. | Two foes hear it. | Once a fight, for free, every foe hears its dead call it by name, and is Dazed until the end of its next turn. |
 
 ???+ info "Tree diagram"
 
@@ -1376,7 +1363,7 @@ Your weapon leaves your hand, cuts, and comes back because you told it to. A beg
 | IV | A storm that crushes a foe, turns blows back or splits the field | Will alone |
 | V | *Blood Sated Sword Soul*, which cleaves mountains | Will alone, once a story |
 
-**Form (root):** **Answering Blade**: your Strikes and Presses reach Short, because your weapon flies out, cuts and returns to your hand. At the end of your turn it swings round once more: one foe at Short or closer takes 1 *orbit damage*. You command it out loud, with a word or a whistle, so this Form does nothing while you're Sealed.
+**Form (root):** **Answering Blade**: your Strikes and Presses reach Short, because your weapon flies out, cuts and returns to your hand. At the end of your turn, one foe at Short or closer takes 1 *orbit damage*. You command it out loud, with a word or a whistle, so this Form does nothing while you're Sealed.
 
 **Orbit damage** is what your weapons do by themselves at the end of your turn. It needs no roll and can't be clashed, but Armor lowers it.
 
@@ -1453,15 +1440,15 @@ An art of healing and medicine first. Its doctors re-align the Atum with precise
 
 **Armour:** Light. Doctors dress for the road and keep their fingers free.
 
-**Form (root):** **Healing Press**: once a turn, an ally at Close you Press (no roll) regains vigor equal to your Tier + 1. You can press your own points instead, and regain vigor equal to your Tier. Like any Press, it gives you 2 Flame. It works on every race with an Atum: humans, servants, devils and angels alike.
+**Form (root):** **Healing Press**: once a turn, an ally at Close you Press (no roll) regains vigor equal to your Tier + 1. You can press your own points instead, and regain vigor equal to your Tier. Like any Press, it gives you 2 Flame.
 
 **The oath: do no harm.** Everyone who learns this style swears it.
 { #the-doctors-oath }
 
 - **While you keep it**, any foe you drop in this Form is knocked out, not killed. Each foe you drop or put to sleep gives you **Mercy**: the next time you heal with this style, you or one ally regains your Tier more. You hold one Mercy at a time, and it's gone when the fight ends.
-- **Using a Forbidden Point breaks it**, whether it hits or misses. That means any gambit or active in the Forbidden Points branch. Knowing its passives doesn't. You lose Mercy, and Healing Press and the whole Blood Flower Manual branch stop working until the end of your next long rest. Then the oath is whole again.
-- **Killing with one** also turns the order against you. Until you make amends, no doctor shelters or teaches you: *Walk On* finds you no shelter and no news, and you can't learn new nodes in the first two branches.
-- **Renouncing it** is for good, and you can do it whenever you like. The order never takes you back, and you never gain Mercy again. Your healing works at half strength (round down, at least 1), and Forbidden Points no longer cost you anything but Flame. That's the fallen doctor.
+- **Using a Forbidden Point breaks it**, hit or miss. That means any gambit or active in the Forbidden Points branch. You lose Mercy, and Healing Press and the whole Blood Flower Manual branch stop working until the end of your next long rest.
+- **Killing with one** also turns the order against you. Until you make amends, *Walk On* finds you no shelter and no news, and you can't learn new nodes in the first two branches.
+- **Renouncing it** is for good, whenever you like. You never gain Mercy again and your healing works at half strength (round down, at least 1), but Forbidden Points cost you nothing but Flame. That's the fallen doctor.
 
 ???+ info "Tree diagram"
 
@@ -1537,16 +1524,14 @@ A shard of the shattered Worldstone teaches your body to be as hard as it is. Bl
 
 **Armour:** None. Your own skin is the armour.
 
-**Form (root):** **Gem Skin** (stance): +3 Armor while active, but your Strikes deal half damage. You start a fight with it on. Turning the skin off, or back on, is free, once on each of your turns, before you attack. That isn't a change of Form: [changing](#change-form) to Gem Skin from another Form, or away from it, still costs an action.
+**Form (root):** **Gem Skin** (stance): +3 Armor while active, but your Strikes deal half damage. You start a fight with it on. Turning the skin off, or back on, is free, once on each of your turns, before you attack. [Changing](#change-form) to Gem Skin from another Form, or away from it, still costs an action.
 
 **The gem skin.** Everything in this tree comes from being hard, and being hard has one price.
 { #the-gem-skin }
 
-- **The price.** While your skin is gem, your Strikes deal half damage (round up). Nothing in this tree takes the price away, whatever your Tier.
-- **Hard or free.** You choose at the start of your turn, before you attack, and you live with it until your next one. Let the skin go to Strike in full, and the foes find you soft.
-- **Throwing it.** Some abilities throw your hardness out past your own body: over an ally, into the path of a spell, or against a blow meant for you, which then meets it twice. It takes effort: they cost Flame, usually your interrupt, and you must be in Gem Skin.
-- **Sorcery** is anything made with the Art, black flame, or magical fire, light or cold, whether it's a Strike, a gambit or an Area. A blade, a fist or a bullet isn't, however strange its owner. If it isn't clear, the GM decides.
-- **Lending it.** A borrowed skin works like your own, price and all: +3 Armor, and Strikes that deal half damage. Whoever wears it can harden or let go for free, once on each of their turns, before they attack. It only takes on someone willing, so you can't lend it to a foe to weaken it. No one wears two, unless you know *Two at Once*.
+- **The price.** Half damage rounds up. Nothing in this tree takes the price away.
+- **Sorcery** is anything made with the Art, black flame, or magical fire, light or cold, whether it's a Strike, a gambit or an Area. A blade, a fist or a bullet isn't. If it isn't clear, the GM decides.
+- **Lending it.** A borrowed skin works like your own: +3 Armor, Strikes that deal half damage, and the wearer can turn it off or on once on each of their turns, before they attack. You can only lend it to someone willing. No one wears two, unless you know *Two at Once*.
 
 ???+ info "Tree diagram"
 
@@ -1624,8 +1609,8 @@ The road never ends, so neither do you. Pilgrims hit lightly, lose often and get
 **Miles and Lessons.** You earn Miles on the road and Lessons the hard way.
 { #miles-and-lessons }
 
-- **Miles.** Your free move, a Withdraw and a Rush all count, but you earn only 1 Mile a turn, or 2 if you spend an action to Sprint. Going back over a band you've already crossed this turn earns nothing. Neither does teleporting, being pushed, pulled or carried, or moving on someone else's turn. You start each fight with none and lose what's left when it ends. If you earn one you have no room for, it still counts as earned.
-- **Lessons.** You learn one for each foe, and a mob counts as one foe. Lessons fade when the fight ends, except for a foe that defeated you: you still know its Lesson the next time you meet.
+- **Miles.** You earn only 1 a turn, or 2 if you spend an action to Sprint. Your free move, a Withdraw and a Rush count. Going back over a band you've crossed this turn, teleporting, being moved and moving on someone else's turn don't. You start each fight with none and lose what's left when it ends. One you have no room for still counts as earned.
+- **Lessons.** You learn one for each foe, and a mob counts as one foe. They fade when the fight ends, except for a foe that defeated you.
 - **Songs.** An ally can gain from each song once a round, however many troubadours are singing.
 
 ???+ info "Tree diagram"
@@ -1708,14 +1693,7 @@ Blood tastes of iron. Wake the iron in your weapon and it drinks from everyone i
 - **Feeding it at rest.** At every long rest the weapon must have one drink of fresh blood. Anyone's will do, yours included: whoever gives it starts the next day down that much HP. If nobody feeds it, it feeds on you, and you lose a Wound's worth of HP instead.
 - **Forbidden.** Whoever you kill with it is drunk to the last flame of their soul. They can't be raised, called back as a shade or laid to rest. Once priests and healers know what you carry, they turn you away.
 
-**Form (root):** **Drinking Edge**: your weapon has a Hunger from 0 to 3, starting each fight at 0, and your Strikes get +2 damage for each point of it. At the end of your turn, Hunger rises by 1 if you didn't drop a foe this turn, whether your Strikes hit or miss. Then, if Hunger is 3, the weapon takes a drink from you or from an ally at Close (you choose which). When you drop a foe, Hunger falls to 0 and you regain HP equal to your Tier.
-
-| Hunger | What it gives you | What it costs you |
-| --- | --- | --- |
-| 0 | Nothing: it's fed | Nothing |
-| 1 | +2 damage | Nothing yet |
-| 2 | +4 damage | One more turn without a kill and it drinks |
-| 3 | +6 damage | A drink from you or an ally at Close at the end of every turn, until you drop a foe |
+**Form (root):** **Drinking Edge**: your weapon has a Hunger from 0 to 3, starting each fight at 0, and your Strikes get +2 damage for each point of it. At the end of your turn, Hunger rises by 1 if you didn't drop a foe this turn. Then, if Hunger is 3, the weapon takes a drink from you or from an ally at Close (you choose which). When you drop a foe, Hunger falls to 0 and you regain HP equal to your Tier.
 
 ??? note "Design note"
 
@@ -1796,12 +1774,12 @@ Nobody teaches this. Something bit you, or someone cursed you, and now moonlight
 { #the-curse }
 
 - **What's yours.** Choose a *trigger* (moonlight, a certain liquid, an herb), a *beast* to turn into, and a *craving*: something vile that you have to eat (rot, raw flesh, blood, filth).
-- **Changing.** Your trigger has to touch you, so carry some with you. If it touches you when you don't want it to, you change anyway. If you're in heavy armour when that happens, it bursts off you, and it's no use until somebody mends it. The beast can use any weapon you can.
+- **Changing.** Your trigger has to touch you, so carry some with you. If it touches you when you don't want it to, you change anyway, and heavy armour bursts and needs mending. The beast can use any weapon you can.
 - **The beast's tree.** Everything else in this tree works only while you're the beast, unless it says *in either shape*.
 - **The Hide.** Damage comes off your vigor first, then the Hide, then your own HP. Damage that breaks the Hide carries on into your HP. The Hide starts full each time you change.
-- **Mending the Hide.** Anything that heals you mends your own HP first and then the Hide. While you're the beast, vigor you gain counts as healing too. What this tree gives the Hide goes straight to the Hide.
-- **Savage.** When the Hide is at 0 you're still the beast, but you're *savage*. When an attack of yours misses, your claws catch an ally at Close to you instead, who takes damage equal to your Tier. You choose which ally, and crew and summoned helpers don't count. If no ally is at Close, you take the damage yourself. You stop being savage as soon as the Hide has any HP again.
-- **What counts as a miss.** Every Press, Strike and gambit is one attack, however many foes it's aimed at, and so is a spell that rolls against its targets. It misses only if it hits none of them. Losing a clash isn't a miss.
+- **Mending the Hide.** Healing mends your own HP first and then the Hide, and vigor you gain as the beast counts as healing too. What this tree gives the Hide goes straight to the Hide.
+- **Savage.** When the Hide is at 0 you're still the beast, but you're *savage*. When an attack of yours misses, your claws catch an ally at Close to you, who takes damage equal to your Tier. You choose which, and crew and summoned helpers don't count. If no ally is at Close, you take it yourself.
+- **What counts as a miss.** A Press, Strike, gambit or spell with a roll misses only if it hits none of its targets. Losing a clash isn't a miss.
 - **No way back in a fight.** You stay the beast until you've eaten what you crave, even if you're dropped and get up again. The beast can't [change Form](#change-form).
 - **The craving.** After a fight, nothing gives you back HP, a long rest included, until you eat what you crave. Then you turn human and recover as normal.
 
@@ -1881,10 +1859,10 @@ A gun is a fist that arrives early. Gun Witches step inside your guard, put the 
 **Vertigo.** You move, and the world moves with you.
 { #vertigo }
 
-- **Counting it.** A foe can have 0 to 3 Vertigo and starts each fight at 0. It's one count, however many gunfighters are turning round it, and a mob counts as one foe. At the end of a round in which nobody using this style attacked it or gave it Vertigo, it falls to 0.
-- **Moving a band.** Your free move, a Sprint, a Rush, a Withdraw or a teleport on your own turn all count. Being pushed doesn't, and neither does going with a foe you push.
-- **Circling.** You can also spend your free move to circle a foe at Close. You stay in the same band, so you don't need to Withdraw, and it counts as moving one band for this style. You can't circle while something stops you moving.
-- **Spending it.** When a Strike of yours makes a foe's Vertigo fall to 0, it falls as you make the Strike, hit or miss, so the Form's extra damage doesn't count on that Strike.
+- **Counting it.** A foe can have 0 to 3 Vertigo and starts each fight at 0. Every gunfighter adds to the same count, and a mob is one foe. It falls to 0 at the end of a round in which nobody using this style attacked the foe or gave it Vertigo.
+- **Moving a band.** Your free move, a Sprint, a Rush, a Withdraw or a teleport on your own turn all count. Being pushed, or going with a foe you push, doesn't.
+- **Circling.** You can also spend your free move to circle a foe at Close. It counts as moving one band for this style, but you stay in the band and don't need to Withdraw. You can't circle while something stops you moving.
+- **Spending it.** A Strike of yours that makes a foe's Vertigo fall to 0, hit or miss, doesn't get the Form's extra damage.
 
 ???+ info "Tree diagram"
 
@@ -1961,13 +1939,13 @@ You and your mount are one fighter with two bodies. The further you ride before 
 
 **Form (root):** **Two Bodies, One Road**: each band you ride on your own turn after the first gives you 1 Speed, and you can hold up to 3. Your Strikes deal +1 damage for each Speed. After you Strike, hit or miss, your Speed drops to 0.
 
-**The mount.** The basic rules for riding are under [Mounts](combat.md#mounts). A bonded mount adds these.
+**The mount.** A bonded mount adds these to the basic rules for [Mounts](combat.md#mounts).
 { #the-mount }
 
-- **The bond.** You have one bonded mount at a time. Bonding a new one takes a long rest. It has HP equal to 4 + your Tier × 2, as any mount does.
-- **Its nature.** Choose one when you bond. A **machine** has +1 Armor and extra HP equal to your Tier. A **beast** fights by itself: if you made a Strike or gambit this turn and it missed, at the end of the turn the beast deals 1 damage (2 from Tier IV) to a foe at Close, less Armor. A **shade** rides through walls and ignores Difficult ground, and you can [Hide](combat.md#holding-back) anywhere while you ride it.
-- **Speed.** Riding out and back counts. Teleporting, being pushed and moving on someone else's turn don't. Your Speed drops to 0 when a turn ends in which you didn't ride, and when you're no longer mounted.
-- **Wrecked.** At 0 HP a bonded mount is wrecked, not dead. It's out of action until you take a long rest.
+- **The bond.** You have one bonded mount at a time, and bonding a new one takes a long rest. It has HP equal to 4 + your Tier × 2.
+- **Its nature.** Choose one when you bond. A **machine** has +1 Armor and extra HP equal to your Tier. A **beast** fights by itself: if your Strike or gambit missed this turn, at the end of the turn it deals 1 damage (2 from Tier IV) to a foe at Close, minus Armor. A **shade** rides through walls and ignores Difficult ground, and you can [Hide](combat.md#holding-back) anywhere while you ride it.
+- **Speed.** Riding out and back counts. Teleporting, being pushed and moving on someone else's turn don't. Your Speed drops to 0 if you don't ride on your turn, or you're no longer mounted.
+- **Wrecked.** At 0 HP a bonded mount is wrecked, not dead: it's out of action until you take a long rest.
 - **On foot.** Nothing in this tree works unless you're mounted, except nodes that say **Works on foot**.
 
 ???+ info "Tree diagram"
@@ -2051,10 +2029,10 @@ Power from humility. You throw the first foe into the second and those two into 
 **At your lowest.** The less you have to hold on to, the harder you are to stop.
 { #at-your-lowest }
 
-- **Depth** is how low you've sunk. Start at 1 and take away your Burden. Then add 1 for each cup you've drunk this fight, 1 while you're bloodied, and 1 while two or more foes, or a mob, are at Close to you. Depth is never below 0, and never above half your Tier (rounded up) + 2. Where a node says *half your Depth*, round it up. It's never more than 3.
-- **Burden** is what you own: 1 for each dot of Resources or Artifact you have (see [Merits](beyond-combat.md#merits)). Anything made to drink from is free, even a relic. Asking a friend to hold your purse changes nothing, because it's still yours. Give it away for good and its Burden goes with it.
-- **Drink** · Free: once a turn, have a cup from your own jug, up to three in a fight. The first only warms you up. Each one after it takes 1 off all your attack rolls until the fight ends. Wine of Lam and [devil liquor](equipment.md#devil-liquor) count as a cup too, on top of what they do.
-- **The wave.** Once a turn, when your Strike hits a foe at Close, you throw it into another foe at Close to it, then both of them into the next. The wave catches as many more bodies as your Depth, and there's no roll. The first takes 2 damage, the next 3, the next 4 and so on, minus Armor (at least 1). It catches each foe once. A mob is as many bodies as it has left: it loses one each time the wave catches it.
+- **Depth** is how low you've sunk. Start at 1 and take away your Burden. Then add 1 for each cup you've drunk this fight, 1 while you're bloodied, and 1 while two or more foes, or a mob, are at Close to you. It's never below 0, or above half your Tier (rounded up) + 2. Half your Depth rounds up.
+- **Burden** is what you own: 1 for each dot of Resources or Artifact you have (see [Merits](beyond-combat.md#merits)). Anything made to drink from is free, even a relic. Only giving something away for good lowers it.
+- **Drink** · Free: once a turn, have a cup from your own jug, up to three in a fight. Each one after the first takes 1 off all your attack rolls until the fight ends. Wine of Lam and [devil liquor](equipment.md#devil-liquor) count as cups too, on top of what they do.
+- **The wave.** Once a turn, when your Strike hits a foe at Close, you throw it into another foe at Close to it, then both of them into the next. The wave catches as many more bodies as your Depth, with no roll. The first takes 2 damage, the next 3, the next 4 and so on, minus Armor (at least 1). It catches each foe once, but a mob is as many bodies as it has left, and loses one each time.
 
 ???+ info "Tree diagram"
 
@@ -2127,7 +2105,7 @@ Slow exercises, done every day, that set a seal in the body for each element. Th
 
 **Practice (root):** **Morning Calisthenics** · Interrupt: when a hit damages you, break your seal of its element. You take 1 less damage and **hold** that element. Your next attack that hits, Press or Strike, lets it go, and lands that element's answer if you know it.
 
-**The five seals.** You have one seal for each element from the day you learn the practice, and each one breaks once a fight.
+**The five seals.** You have one seal for each element, and each one breaks once a fight.
 
 - **Wood** breaks on living bodies (fists, feet, teeth, claws), staves, arrows and poison.
 - **Fire** breaks on flame, heat, lightning and light.
@@ -2135,8 +2113,8 @@ Slow exercises, done every day, that set a seal in the body for each element. Th
 - **Metal** breaks on blades, spears, chains and guns.
 - **Water** breaks on water, cold, blood, the Void, the Art, and anything with no element of its own.
 - **When a hit could be two of them** (a burning sword, a stone fist), you choose.
-- **You hold one element at a time.** It stays until an attack of yours hits, or the fight ends. If you break another seal first, the new element takes its place.
-- **Mending.** All five seals mend after a fight, once you've had a quiet quarter of an hour for the exercises. No time, no mending: if the next fight starts at once, or you're chained to a wall, broken seals stay broken.
+- **You hold one element at a time.** It stays until an attack of yours hits, or the fight ends. Breaking another seal replaces it.
+- **Mending.** All five seals mend after a fight, once you've had a quiet quarter of an hour for the exercises.
 
 ???+ info "Tree diagram"
 
@@ -2208,10 +2186,9 @@ The angels' art of the long hunt. You choose one quarry, run it down wherever it
 
 **The Quarry.** Everything in this art is about one foe at a time.
 
-- **Anyone can be your Quarry.** The art only holds you up better when it hunts the guilty.
-- **Guilty** is the same mark that a Wall of Throne's [*Tenets*](disciplines.md) give. Your Quarry becomes Guilty when you see it attack someone who is bloodied, Prone, Stunned, Immobile or not fighting at all, or when the GM agrees it has blood on its hands. If a Wall in your party has made it Guilty, it's Guilty for you too.
+- **Guilty** is the same mark that a Wall of Throne's [*Tenets*](disciplines.md) give. Your Quarry becomes Guilty when you see it attack someone who is bloodied, Prone, Stunned, Immobile or not fighting at all, or when the GM agrees it has blood on its hands.
 - **Changing your mind** costs an action while your Quarry still stands. When it falls, or is taken, you name another on your turn for free. Either way you lose any breath you've stored.
-- **Out of sight.** You can't see a Quarry that's Concealed, and you can't see at all while you're Blinded. The practice stops until you can, but the foe is still your Quarry.
+- **Out of sight.** You can't see a Quarry that's Concealed, or anything while you're Blinded. The practice stops until you can, but the foe is still your Quarry.
 
 ???+ info "Tree diagram"
 
