@@ -1,0 +1,28 @@
+/* KSBD play app: the Feedback screen (play-feedback.js), a dialog over whatever's on the screen */
+.kf { --kg-gold: #d9a94e; --kg-gold-2: #8a6530; --kg-bone: #eadfca; box-sizing: border-box; width: min(calc(100% - 1.6rem), 32rem); max-height: calc(100% - 1.6rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)); margin: auto; overflow-y: auto; overscroll-behavior: contain; padding: 1.1rem 1.3rem 1.2rem; font: 1rem/1.45 Inter, system-ui, sans-serif; color: var(--kg-bone); color-scheme: dark; border: 1px solid var(--kg-gold-2); border-radius: 6px;
+  background: linear-gradient(180deg, #2b1d1b, #120d0e); box-shadow: inset 0 0 0 3px #0f0b0c, inset 0 0 0 4px rgba(217, 169, 78, 0.22), 0 10px 40px #000; }
+.kf::backdrop { background: rgba(8, 5, 6, 0.78); }
+.kf [hidden] { display: none; }
+.kf-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 0.5rem; }
+.kf-head h1 { margin: 0; font: 700 clamp(1.45rem, 5.4vw, 1.9rem)/1.1 Cinzel, Georgia, serif; color: #f6dfa9; }
+.kf .kg-round { cursor: pointer; }
+.kf-kinds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin: 0 0 0.8rem; padding: 0; border: 0; }
+.kf-kinds legend, .kf-label { display: block; padding: 0; margin: 0 0 0.3rem; font-weight: 600; font-size: 0.92rem; }
+.kf-label small { font-weight: 400; color: #c9bba3; }
+.kf-kinds label { position: relative; cursor: pointer; }
+.kf-kinds input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.kf-kinds span { display: grid; place-items: center; min-height: 2.75rem; border: 1px solid rgba(234, 223, 202, 0.25); border-radius: 4px; background: rgba(234, 223, 202, 0.05); }
+.kf-kinds input:checked + span { border-color: var(--kg-gold); background: rgba(217, 169, 78, 0.25); color: #fff3dc; font-weight: 700; }
+/* 16px or more: an iPhone zooms in on anything smaller */
+.kf textarea, .kf input[type="text"] { display: block; box-sizing: border-box; width: 100%; margin: 0 0 0.8rem; padding: 0.6rem 0.7rem; font: inherit; font-size: max(16px, 1rem); color: #fff6e6; background: #0d0909; border: 1px solid rgba(234, 223, 202, 0.3); border-radius: 4px; }
+.kf textarea { resize: vertical; } .kf ::placeholder { color: #a99c88; opacity: 1; }
+.kf .kf-all { font: 0.8rem/1.4 ui-monospace, Menlo, Consolas, monospace; margin: 0.4rem 0 0; }
+.kf details { margin: 0 0 0.6rem; } .kf summary { padding: 0.4rem 0; font-size: 0.92rem; color: #d8c8ac; cursor: pointer; }
+.kf-say { margin: 0; min-height: 1.45em; font-size: 0.92rem; color: #b7e38a; } .kf-bad { color: #ffab8a; }
+.kf-foot { display: flex; gap: 0.6rem; margin-top: 0.4rem; }
+.kf-btn { flex: 1; min-height: 2.75rem; padding: 0 1rem; font: 700 1rem/1.2 Cinzel, Georgia, serif; color: var(--kg-bone); border: 1px solid rgba(234, 223, 202, 0.3); border-radius: 4px; background: linear-gradient(180deg, rgba(234, 223, 202, 0.1), rgba(234, 223, 202, 0.02)); cursor: pointer; }
+.kf-main { color: #fff0da; border-color: #d9834e; background: linear-gradient(180deg, #a83a24, #6d1d12); }
+.kf-btn:disabled { opacity: 0.55; cursor: default; }
+.kf-done p { margin: 0.4rem 0 1rem; font-size: 1.1rem; } .kf-done .kf-btn { width: 100%; }
+.kf :is(button, textarea, input, summary):focus-visible, .kf-kinds input:focus-visible + span { outline: 2px solid #f0cf7a; outline-offset: 2px; }
+@media (hover: hover) { .kf-btn:not(:disabled):hover, .kf-kinds label:hover span { filter: brightness(1.22); } }

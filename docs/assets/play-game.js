@@ -75,6 +75,8 @@ window.KSBDGame = (function () {
   var INTRO = null;
   // the patch notes, behind their own button (play-notes.js)
   var NOTES = null;
+  // the Feedback screen, from here and from a fight's menu (play-feedback.js)
+  var FEEDBACK = null;
   var CAN_FULL = !!(document.documentElement.requestFullscreen && document.fullscreenEnabled);
   function standalone() { return !!(navigator.standalone || window.matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches); }
   function item(attrs, ic, label, note, main) {
@@ -124,7 +126,7 @@ window.KSBDGame = (function () {
         item('data-mapset="build"', "map", "Map builder") +
         item('data-mon="open"', "foe", "Enemy builder") +
         (root.dataset.backup ? link(root.dataset.backup, "save", "Back up", "Save or load everything") : "") +
-        '<div class="kg-minor">' + (NOTES.any ? '<button type="button" class="kg-notes" data-game="notes">' + ui("notes") + "<span>Patch notes</span>" + (NOTES.isNew(fresh) ? '<i class="kn-dot" role="img" aria-label="New"></i>' : "") + "</button>" : "") + '<button type="button" class="kg-round" data-game="sound" aria-label="Sound ' + (A.soundOn() ? "on" : "off") + '" title="Sound">' + icon(A.soundOn() ? "speaker" : "speaker-off") + "</button>" +
+        '<div class="kg-minor">' + (NOTES.any ? '<button type="button" class="kg-notes" data-game="notes" title="Patch notes">' + ui("notes") + "<span>Patch notes</span>" + (NOTES.isNew(fresh) ? '<i class="kn-dot" role="img" aria-label="New"></i>' : "") + "</button>" : "") + '<button type="button" class="kg-notes kg-feedback" data-game="feedback" aria-label="Feedback" title="Feedback">' + ui("feedback") + "<span>Feedback</span></button>" + '<button type="button" class="kg-round" data-game="sound" aria-label="Sound ' + (A.soundOn() ? "on" : "off") + '" title="Sound">' + icon(A.soundOn() ? "speaker" : "speaker-off") + "</button>" +
         (A.musicRow() ? '<button type="button" class="kg-round" data-game="music" aria-label="Music" title="Music" aria-expanded="' + !!S.music + '">' + ui("music") + "</button>" : "") +
         (CAN_FULL && !standalone() ? '<button type="button" class="kg-round" data-game="full" aria-label="Full screen" title="Full screen">' + ui("full") + "</button>" : "") +
         '<a class="kg-round" href="' + A.esc(A.APP_HOME) + '" aria-label="Rules and lore site" title="Rules and lore site">' + ui("site") + "</a>" + (S.music && A.musicRow() ? '<div class="kg-music">' + A.musicRow() + "</div>" : "") + "</div></nav>" +
@@ -245,6 +247,7 @@ window.KSBDGame = (function () {
         ((G.camp || guest) && A.CAMP.hands().length ? item('data-camp="hands"', "log", "Handouts", "What the game master has shown") : "") +
         A.soundRow() + A.musicRow() + (guest ? "" : A.speedRow()) + A.diceRow() + A.lowRow() +
         (CAN_FULL && !standalone() ? item('data-game="full"', "full", document.fullscreenElement ? "Leave full screen" : "Full screen") : "") +
+        item('data-game="feedback"', "feedback", "Feedback", "Report a bug, or say what you think") +
         item('data-cmd="setup"', "leave", guest ? "Leave the shared fight" : A.TUT.on ? "Leave the tutorial" : "Leave the fight", guest || A.TUT.on || G.over || !A.saved() ? "" : "Continue it from the title screen") + "</div>";
       el.appendChild(m);
     }
@@ -331,6 +334,7 @@ window.KSBDGame = (function () {
     var k = b.dataset.game;
     if (k === "learn") { S.learn = !S.learn; if (S.learn) INTRO.open(); A.render(); if (S.learn) INTRO.focus(); else root.querySelector('[data-game="learn"]').focus(); }
     else if (k === "notes") { S.notes = !S.notes; if (S.notes) NOTES.open(); A.render(); root.querySelector(S.notes ? ".kn-head h1" : ".kg-notes").focus(); }
+    else if (k === "feedback") { if (S.menu) { S.menu = false; A.render(); } FEEDBACK.open(); }
     else if (k === "begin") open();
     else if (k === "new") { UI.screen = "setup"; S.tab = "party"; A.render(); }
     else if (k === "title") { UI.screen = "title"; A.render(); }
@@ -354,11 +358,13 @@ window.KSBDGame = (function () {
     A = api; root = A.root; UI = A.UI;
     INTRO = window.KSBDIntro({ root: root, icon: icon, icons: IC.ui, creator: root.dataset.creator });
     NOTES = window.KSBDNotes({ icon: icon, icons: IC.ui });
+    FEEDBACK = window.KSBDFeedback(A, { icon: icon, icons: IC.ui });
     root.classList.add("kg");
     root.addEventListener("click", click, true);
     document.addEventListener("fullscreenchange", function () { if (S.menu || UI.screen === "title") A.render(); });
     // Escape opens the menu when there's nothing else for it to close
     window.addEventListener("keydown", function (ev) {
+      if (FEEDBACK.isOpen()) return;
       if (ev.key === "Escape" && UI.screen === "title" && S.notes) { root.querySelector('[data-game="notes"]').click(); return; }
       if (ev.key !== "Escape" || UI.screen !== "play" || !A.state()) return;
       if (S.menu) { S.menu = false; ev.stopPropagation(); A.render(); }

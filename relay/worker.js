@@ -16,6 +16,10 @@
  *                   {k:"yours"} or {k:"no"} in answer to "!host"
  *
  * docs/assets/play-together.js is the other end.
+ *
+ * It also takes the app's feedback (POST /feedback, from docs/assets/play-feedback.js)
+ * and emails it to FEEDBACK_TO. That address is a secret in the Worker's settings and
+ * must never be in this repository, in a reply or in a log. See README.md.
  */
 import { DurableObject } from "cloudflare:workers";
 
@@ -29,15 +33,59 @@ const KEEP_MS = 24 * 3600 * 1000;
 // close codes the page acts on
 const NO_ROOM = 4404, NOT_HOST = 4403, REPLACED = 4409, CLOSED = 4410, FULL = 4429, TOO_FAST = 4408, TOO_BIG = 4413;
 
+// feedback: how long each part can be, and how many reports are taken in a day (UTC)
+const KINDS = ["Bug", "Balance", "Idea"], MAX_TEXT = 2000, MAX_CONTACT = 100, MAX_DETAILS = 8000, MAX_BODY = 40000;
+const DAY_EACH = 10, DAY_ALL = 100;
+
 async function hash(s) {
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
   return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+// one line, with nothing in it that could start another email header
+const line = (s, n) => s.replace(/[\p{Cc}\p{Zl}\p{Zp}\s]+/gu, " ").trim().slice(0, n);
+
+async function feedback(req, env) {
+  const ready = !!(env.EMAIL && env.FEEDBACK_TO && env.FEEDBACK_FROM);
+  // open it in a browser to see whether it's set up
+  if (req.method === "GET") return new Response(ready ? "Feedback is ready.\n" : "Feedback isn't set up yet: see relay/README.md.\n");
+  const origin = req.headers.get("Origin");
+  if (!env.ORIGINS.split(" ").includes(origin)) return new Response("Not from here\n", { status: 403 });
+  const headers = { "Access-Control-Allow-Origin": origin, Vary: "Origin" };
+  const say = (status, k) => Response.json({ k }, { status, headers });
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: { ...headers, "Access-Control-Allow-Methods": "POST", "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Max-Age": "86400" } });
+  if (req.method !== "POST") return say(405, "method");
+  if (!ready) return say(503, "off");
+  if (!(+req.headers.get("Content-Length") <= MAX_BODY)) return say(413, "big");
+
+  let f;
+  try { f = JSON.parse(await req.text()); } catch (e) { return say(400, "bad"); }
+  const str = (v, n) => (typeof v === "string" && v.length <= n ? v.trim() : null);
+  const text = str(f && f.text, MAX_TEXT), contact = str(f && f.contact, MAX_CONTACT), details = str(f && f.details, MAX_DETAILS);
+  if (!text || contact === null || details === null || !KINDS.includes(f.kind)) return say(400, "bad");
+
+  // one network counts as one sender: an IPv4 address, or the first half of an IPv6 one
+  const ip = req.headers.get("CF-Connecting-IP") || "", from = ip.includes(":") ? ip.split(":").slice(0, 4).join(":") : ip;
+  if (!await env.ROOMS.get(env.ROOMS.idFromName("feedback")).mayReport(from)) return say(429, "many");
+
+  const mail = {
+    to: env.FEEDBACK_TO, from: { email: env.FEEDBACK_FROM, name: "KSBD feedback" },
+    subject: "KSBD " + f.kind.toLowerCase() + ": " + line(text, 70),
+    text: text + (contact ? "\n\nAnswer to: " + line(contact, MAX_CONTACT) : "") + "\n\n" + details + "\n",
+  };
+  if (/^[\w.+-]+@[\w-]+(\.[\w-]+)+$/.test(contact)) mail.replyTo = contact;
+  try { await env.EMAIL.send(mail); } catch (e) {
+    console.error("feedback not sent: " + ((e && e.code) || "no code")); // the message could hold the address
+    return say(502, "unsent");
+  }
+  return say(200, "sent");
 }
 
 export default {
   async fetch(req, env) {
     const url = new URL(req.url), m = /^\/room\/([A-Z0-9]{5,8})$/.exec(url.pathname);
     if (url.pathname === "/") return new Response("The KSBD relay is running.\n");
+    if (url.pathname === "/feedback") return feedback(req, env);
     if (!m) return new Response("Not found\n", { status: 404 });
     if ((req.headers.get("Upgrade") || "").toLowerCase() !== "websocket") return new Response("WebSocket only\n", { status: 426 });
     if (!env.ORIGINS.split(" ").includes(req.headers.get("Origin"))) return new Response("Not from here\n", { status: 403 });
@@ -51,6 +99,20 @@ export class Room extends DurableObject {
     super(ctx, env);
     this.sent = new Map(); // socket -> [window start, messages], forgotten when the room sleeps
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
+  }
+
+  // The room named "feedback" (no players' room can be: their codes are capitals) counts the day's
+  // reports. It isn't a class of its own because that takes a migration, which can't be rolled back.
+  async mayReport(from) {
+    const day = new Date().toISOString().slice(0, 10);
+    let d = await this.ctx.storage.get("reports");
+    // the senders are kept as hashes, with a salt that's thrown away with them the next day
+    if (!d || d.day !== day) d = { day, salt: crypto.randomUUID(), all: 0, each: {} };
+    const who = (await hash(d.salt + from)).slice(0, 16);
+    if (d.all >= DAY_ALL || (d.each[who] || 0) >= DAY_EACH) return false;
+    d.all++; d.each[who] = (d.each[who] || 0) + 1;
+    await this.ctx.storage.put("reports", d);
+    return true;
   }
 
   // everyone connected, leaving out sockets that are on their way out
