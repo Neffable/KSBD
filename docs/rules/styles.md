@@ -40,7 +40,7 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 
 ## How to read a tree
 
-**Reading a tree.** The Form is the root and is learned first. Each branch has a theme and its own list of nodes. A node's Tier is the lowest Tier that can buy it, and **Needs** says which nodes you must own first: "A or B" means either, "A + B" means both, and "Node (Tree)" is a node from another tree. A node costs its Tier + 2 XP: 3 at Tier I up to 7 at Tier V, and a keystone 2 more (see [Experience and trees](trees.md#experience-growing-between-tiers)). *Active* nodes take a loadout slot and name the [turn slot](combat.md#turn-slots) they spend (*Active · Strike*), *passive* nodes are [always on](#always-on), whichever Form you're in, *gambits* are new gambits only this style can use (cost in brackets), *interrupts* use your one interrupt a round and, like passives, are always ready without a loadout slot, *upgrades* add to the technique they name and never take a slot, and a *stance* is a second Form for its tree (see below). Each branch ends in a Tier IV **keystone**, the branch's biggest technique, and the capstone needs two keystones (three in Twenty Five Purities, one in Pilgrim Fist). Statuses are defined in [Combat](combat.md#statuses). Each tree has a **Tree diagram** box above its branches: open it to see the whole tree, with lines for what each node needs. **Big powers need Halo**: a capstone, and any Tier IV active that works once a fight or once a story, can only be used at Halo 6 or more (see [Combat](combat.md#halo)). Using one doesn't lower your Halo.
+**Reading a tree.** The Form is the root and is learned first. Each branch has a theme and its own list of nodes. A node's Tier is the lowest Tier that can buy it, and **Needs** says which nodes you must own first: "A or B" means either, "A + B" means both, and "Node (Tree)" is a node from another tree. A node costs its Tier + 2 XP: 3 at Tier I up to 7 at Tier V, and a keystone 2 more (see [Experience and trees](trees.md#experience-growing-between-tiers)). *Active* nodes take a loadout slot and name the [turn slot](combat.md#turn-slots) they spend (*Active · Strike*), *passive* nodes are [always on](#always-on), whichever Form you're in, *gambits* are new gambits only this style can use (cost in brackets), *interrupts* use your one interrupt a round and, like passives, are always ready without a loadout slot, *upgrades* add to the technique they name and never take a slot, and a *stance* is a second Form for its tree (see below). Each branch ends in a Tier IV **keystone**, the branch's biggest technique, and the capstone needs two keystones (three in Twenty Five Purities, one in Pilgrim Fist). [Pankrash Circle Fighting](#pankrash-circle-fighting) has rings instead of branches: any two abilities on a ring open the next ring in, and all three keystones are on the innermost one. Statuses are defined in [Combat](combat.md#statuses). Each tree has a **Tree diagram** box above its branches: open it to see the whole tree, with lines for what each node needs. **Big powers need Halo**: a capstone, and any Tier IV active that works once a fight or once a story, can only be used at Halo 6 or more (see [Combat](combat.md#halo)). Using one doesn't lower your Halo.
 
 **What you own is always on.** Every passive and interrupt you own, from every style, works in every Form and stance. So do their upgrades. Only what belongs to a Form itself changes with it: the Form's effect, and the nodes that say *Upgrade of* that Form or stance. You never check a list when you change.
 { #always-on }
@@ -275,58 +275,58 @@ The still centre. You stand where you are, let the foe swing with everything it 
 - **If your stake is too low,** you lose all of it, your Stillness breaks, and the Strike hits with no roll.
 - **What you can't turn.** Presses, gambits, Areas, and anything from Short or further. You can't also clash a Strike you tried to turn.
 
+**Rings, not branches.** Everything on the outer ring is open once you know the Form. Learn any two abilities on a ring, and the next ring in opens. Nothing closes: you can go back to an outer ring whenever you like.
+
 ???+ info "Tree diagram"
 
     ![Pankrash Circle Fighting tree diagram](tree-diagrams/pankrash-circle-fighting.svg){ loading=lazy .ktree }
 
     [Open it full size](tree-diagrams/pankrash-circle-fighting.svg).
 
-**Branch: The Axis** (staying unmoved). Keystone **The Unmoved**.
+**Ring: The Outer Ring** (where everyone starts).
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Planted Feet** | Passive | Form | If you end your turn Still and made no Strike or gambit in it, gain 1 Flame. |
-| I | **No Form at All** | Passive | Form | +1 Defense against foes of a higher Tier. There's nothing in your movements for them to read. |
-| II | **Heavier Than It Looks** | Upgrade of *The Circle* | Planted Feet | You can stake up to 2 more Flame on the Turn. |
-| II | **Vagrant in a Barrel** | Passive | Planted Feet or No Form at All | +1 Defense while you're Still and wear no armour. The sword masters' tradition began with a vagrant who lived in a barrel. |
-| II | **Dedicated to Foolishness** | Upgrade of *The Circle* | No Form at All | When a Turn fails, you've learned something. The next time you could turn that foe's Strike, it shows you its wager before you stake. |
-| II | **Lam Tavern Stance** | Stance | No Form at All | A second Form: the drunk sways, and the centre stays where it is. You have Stillness, the Turn and its upgrades, as in The Circle. Stepping away from a foe doesn't break your Stillness, but you can stake 2 less Flame on the Turn. |
-| III | **Take Root** | Upgrade of *The Circle* | Heavier Than It Looks | A Turn that fails doesn't break your Stillness, and the Strike deals your Tier less damage. |
-| III | **Deep Well** | Passive | Heavier Than It Looks or Vagrant in a Barrel | Each time you turn a blow, gain vigor equal to half your Tier (rounded up). |
-| III | **Behind the Stone** | Passive | Vagrant in a Barrel | While you're Still, allies at Close to you can't be pushed, pulled or knocked Prone. |
-| III | **Two Masters** | Upgrade of *The Circle* | Vagrant in a Barrel + Clean Line ([The Art of Cutting](#the-art-of-cutting)) | When your stake matches the wager exactly, the blow you send back ignores Armor. |
-| III | **Holy Fool** | Upgrade of *The Circle* | Dedicated to Foolishness | A Turn that fails costs you only half of what you staked (rounded up). |
-| IV | **The Unmoved** | Passive | Take Root or Deep Well | While you're Still, you can't be Dazed, Stunned or made Immobile. |
-
-**Branch: The Orbit** (sending it back). Keystone **Everything Comes Round**.
-
-| Tier | Node | Type | Needs | Effect |
-| --- | --- | --- | --- | --- |
 | I | **Round and Back** | Upgrade of *The Circle* | Form | A blow you turn deals extra damage equal to half your Tier (rounded up). |
+| I | **Drag Them In** | Gambit (2 Flame) | Form | Pull a foe within Short to Close with you. From Tier III, used on a foe you hold, it throws that foe two bands instead; into a hazard, double damage. |
+| I | **Pankration Hold** | Gambit · Blunt (3 Flame) | Form | The target is Immobile and you're at Close with it until one of you spends an action to break free. From Tier II, a foe you hold this way or any other takes damage equal to your Tier at the start of each of its turns, and the gambit ignores Scale and size: a giant has a wrist like anyone else. |
 | I | **Come and Try** | Gambit (1 Flame) | Form | The target gains Hatred of you. |
-| II | **Into the Next One** | Upgrade of *The Circle* | Round and Back | When you turn a blow, a second foe at Close to you takes damage equal to your Tier. |
-| II | **Empty the Hand** | Upgrade of *The Circle* | Round and Back | Once a fight for each foe, when you turn a Strike made with a weapon, you keep the weapon: the foe is Disarmed. |
-| II | **False Opening** | Passive | Come and Try | The first time in a fight that you Press each foe while you're Still, you look wide open. If it Strikes you on its next turn, it wagers all its Flame. |
-| III | **Borrowed Strength** | Upgrade of *The Circle* | Round and Back or False Opening | When you turn a wager of 6 or more Flame, the blow deals extra damage equal to your Tier. |
-| III | **Arrows Too** | Upgrade of *The Circle* | Empty the Hand | Once a fight, you can turn a Strike from Short or further. It can only go back to whoever sent it. |
-| III | **Meant for Them** | Upgrade of *The Circle* | Into the Next One | You can turn a Strike at an ally at Close to you as if it were at you. If the Turn fails, it hits you instead. |
-| IV | **Everything Comes Round** | Passive | Borrowed Strength or Arrows Too | Once a round, when you turn a blow, you get your interrupt back. |
+| I | **No Form at All** | Passive | Form | +1 Defense against foes of a higher Tier: there's nothing in your movements for them to read. From Tier II, you also have +1 Defense while you're Still and wear no armour. |
 
-**Branch: The Hold** (dragging, gripping, throwing). Keystone **Nothing Is Too Big**.
+**Ring: The Second Ring** (reading them, and sending it back).
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Pankration Hold** | Gambit · Blunt (3 Flame) | Form | The target is Immobile and you're at Close with it until one of you spends an action to break free. The fighters of the Ring of Power still learn this much. |
-| I | **Drag Them In** | Gambit (2 Flame) | Form | Pull a foe within Short to Close with you. |
-| II | **Bear Hug** | Upgrade of *Pankration Hold* | Pankration Hold | A foe you hold takes damage equal to your Tier at the start of each of its turns. |
-| II | **Bigger They Are** | Upgrade of *Pankration Hold* | Pankration Hold | Pankration Hold ignores Scale and size: a giant has a wrist like anyone else. |
-| II | **Ringside Crowd** | Passive | Pankration Hold | At the start of your turn, gain 1 Halo if you're holding a foe. Everyone wants to see how this ends. |
-| III | **Over the Hip** | Upgrade of *The Circle* | Drag Them In | A foe at Close that's hit by a blow you turn is also knocked Prone. |
-| III | **Caught Mid-Swing** | Passive | Bear Hug or Bigger They Are | When you send a blow back at a foe at Close, you also hold it as if by Pankration Hold (no roll, no Flame), unless you're holding someone already. |
-| III | **Throw Out of the Ring** | Active · Action | Ringside Crowd or Bear Hug | Push a held foe two bands; into a hazard, double damage. |
-| III | **Shield of Meat** | Passive | Ringside Crowd | While you hold a foe, other foes take a curse on attacks against you. |
-| III | **Grip and Point** | Passive | Bear Hug + One-Point Blow ([Ki Rata](#ki-rata)) | Your One-Point Blow against a foe you hold gets +1 boon. |
-| IV | **Nothing Is Too Big** | Passive | Throw Out of the Ring or Caught Mid-Swing | A foe you hold can only attack you, and there's no limit on what you can stake against its Strikes. |
+| II | **Heavier Than It Looks** | Upgrade of *The Circle* | Any two of The Outer Ring | You can stake up to 2 more Flame on the Turn. |
+| II | **Into the Next One** | Upgrade of *The Circle* | Any two of The Outer Ring | When you turn a blow, a second foe at Close to you takes damage equal to your Tier. |
+| II | **Empty the Hand** | Upgrade of *The Circle* | Any two of The Outer Ring | Once a fight for each foe, when you turn a Strike made with a weapon, you keep the weapon: the foe is Disarmed. |
+| II | **False Opening** | Passive | Any two of The Outer Ring | The first time in a fight that you Press each foe while you're Still, you look wide open. If it Strikes you on its next turn, it wagers all its Flame. |
+| II | **Dedicated to Foolishness** | Upgrade of *The Circle* | Any two of The Outer Ring | When a Turn fails, you've learned something. The next time you could turn that foe's Strike, it shows you its wager before you stake. From Tier III, a Turn that fails also costs you only half of what you staked (rounded up). |
+
+**Ring: The Third Ring** (no way to knock you off it).
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| III | **Borrowed Strength** | Upgrade of *The Circle* | Any two of The Second Ring | When you turn a wager of 6 or more Flame, the blow deals extra damage equal to your Tier. |
+| III | **Caught Mid-Swing** | Passive | Any two of The Second Ring | When you send a blow back at a foe at Close, you also hold it as if by Pankration Hold (no roll, no Flame). If you're holding someone already, it's knocked Prone instead. |
+| III | **Meant for Them** | Upgrade of *The Circle* | Any two of The Second Ring | You can turn a Strike at an ally at Close to you as if it were at you. If the Turn fails, it hits you instead. |
+| III | **Take Root** | Upgrade of *The Circle* | Any two of The Second Ring | A Turn that fails doesn't break your Stillness, and the Strike deals your Tier less damage. |
+
+**Ring: Around the Centre** (as close as most people get). Every ability on this ring is a keystone.
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| IV | **The Unmoved** | Passive | Any two of The Third Ring | While you're Still, you can't be Dazed, Stunned or made Immobile. Each time you turn a blow, gain vigor equal to half your Tier (rounded up). |
+| IV | **Everything Comes Round** | Passive | Any two of The Third Ring | Once a round, when you turn a blow, you get your interrupt back. |
+| IV | **Nothing Is Too Big** | Passive | Any two of The Third Ring | A foe you hold can only attack you, there's no limit on what you can stake against its Strikes, and other foes take a curse on attacks against you. You need a way to hold someone: *Pankration Hold* or *Caught Mid-Swing*. |
+
+**Side trip: Outside the Ring** (it opens nothing, and breaks the circle's own rules).
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| II | **Lam Tavern Stance** | Stance | Form | A second Form: the drunk sways, and the centre stays where it is. You have Stillness, the Turn and its upgrades, as in The Circle. Stepping away from a foe doesn't break your Stillness, but you can stake 2 less Flame on the Turn. |
+| III | **Arrows Too** | Upgrade of *The Circle* | Lam Tavern Stance | Once a fight, you can turn a Strike from Short or further. It can only go back to whoever sent it. |
 
 **Capstone (Tier V, two keystones):** **The Beetle and the Lion** · Interrupt: once a fight, when a foe at Close Strikes you while you're Still, turn the blow without staking anything, however big it is. It goes back to that foe carrying all the Flame the foe has, wagered or not ([rolled as damage](combat.md#damage-dice)), plus the foe's damage bonus and your Tier, and the total is doubled. It ignores Armor, and the foe is left with no Flame. An idiot's blow: nobody told the beetle it couldn't.
 
@@ -334,7 +334,7 @@ The still centre. You stand where you are, let the foe swing with everything it 
 
     This tree is our own reading. The comic names the style, says Lord Intra mastered it and that a beetle who learned it could cut a lion in half, and never shows how it's fought. It used to be a tree of lucky, artless blows. The still centre comes from an idea in a fan story, and answers the beetle's riddle: it wins with the lion's strength. The price is that it needs a foe willing to hit it. Archers, patient foes and crowds are its bad days (see the [mock fights](playtest.md#the-still-centre)). *Lam Tavern Stance* stays from the old tree, because Intra was found very drunk at Lam.
 
-    In December 2026 the nodes that rewarded your own Strikes, lucky rolls or a crowd were changed, so that everything here comes from the foe's strength, from standing still or from reading them (see [the tests](playtest.md#pankrash-tidied-up)).
+    In December 2026 the nodes that rewarded your own Strikes, lucky rolls or a crowd were changed, so that everything here comes from the foe's strength, from standing still or from reading them (see [the tests](playtest.md#pankrash-tidied-up)). At the end of the month its three branches became rings around the centre, with 22 abilities instead of 34: eight went into others, and four that helped other people, played to a crowd or crossed into another style are gone (see [the tests](playtest.md#pankrash-as-rings)).
 
 ## Ki Rata
 
@@ -1627,7 +1627,7 @@ The road never ends, so neither do you. Pilgrims hit lightly, lose often and get
 | --- | --- | --- | --- | --- |
 | I | **Thank You for the Lesson** | Passive | Form | The first time each foe's Strike hits you in a fight, gain 2 Miles once the damage is done. |
 | II | **Studied Many Masters** | Upgrade of *Road Stance* | Thank You for the Lesson | A Lesson covers every foe of the same kind. |
-| III | **Ringside Lessons** | Passive | Studied Many Masters + Ringside Crowd ([Pankrash Circle Fighting](#pankrash-circle-fighting)) | When a foe's Strike hits an ally at Close to you, you learn its Lesson too. |
+| III | **Ringside Lessons** | Passive | Studied Many Masters + Come and Try ([Pankrash Circle Fighting](#pankrash-circle-fighting)) | When a foe's Strike hits an ally at Close to you, you learn its Lesson too. |
 | III | **Lesson of the Silent Monk** | Upgrade of *Road Stance* | Studied Many Masters | When you Strike a foe whose Lesson you know, you can spend 3 Miles to ignore its Armor. |
 | IV | **The Master Who Lost** | Passive | Lesson of the Silent Monk | Your attacks ignore Scale against a foe whose Lesson you know. |
 
@@ -2085,7 +2085,7 @@ Power from humility. You throw the first foe into the second and those two into 
 | II | **Old Friend, the Jug** | Upgrade of *Rising Tide* | Mendicant's Vow or Mendicant's Body | Your second cup doesn't spoil your aim either. |
 | II | **Nothing to Cling To** | Passive | Mendicant's Vow | Greater still is the power drawn from ultimate weakness: while you have no Burden, your Strikes deal extra damage equal to half your Depth. |
 | II | **Many Against One** | Passive | Mendicant's Body | While your Depth is 2 or more, +1 Defense for each foe at Close beyond the first (max +2). |
-| II | **Crowd at the Gate** | Passive | Mendicant's Body + Ringside Crowd ([Pankrash Circle Fighting](#pankrash-circle-fighting)) | While two or more foes, or a mob, are at Close to you, your Depth is 1 higher, and so is its limit. |
+| II | **Crowd at the Gate** | Passive | Mendicant's Body + Come and Try ([Pankrash Circle Fighting](#pankrash-circle-fighting)) | While two or more foes, or a mob, are at Close to you, your Depth is 1 higher, and so is its limit. |
 | II | **Swinging Wide** | Passive | Mendicant's Vow or Mendicant's Body | With two or more cups in you, a Strike that misses a foe at Close stumbles into somebody else. The wave starts anyway, with another foe at Close to the one you missed. Nobody saw that coming, least of all you. |
 | II | **Pass the Jug** | Upgrade of *Rising Tide* | Mendicant's Vow + Marching Song ([Pilgrim Fist](#pilgrim-fist)) | When you Drink, you can share it with a foe at Close, right in the face: it takes a curse on its next attack. |
 | III | **Begging Bowl** | Active · Free | Nothing to Cling To | Once a fight, hold out your bowl and take whatever they give you. Until the start of your next turn, each foe's Strike that hits you adds 1 to your Depth, past its limit. It lasts until the end of that turn. |

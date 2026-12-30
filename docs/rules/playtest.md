@@ -4042,6 +4042,29 @@ Two strong things on one fighter, at Tier V:
 
 `python3 tools/combat-sim/pilgrim_roads.py` prints the tables. `pilgrim.py` still plays the tree from before.
 
+## Pankrash as rings
+
+On 30 December 2026 [Pankrash Circle Fighting](styles.md#pankrash-circle-fighting) lost its three branches. Its abilities stand on rings round the capstone now, and any two on a ring open the next one in. Of its 34 abilities 22 are left: eight went into others and four are gone. That gives more for the same XP, so the test compares fighters with the same XP: 9, 17, 34, 52 and 72 at Tiers I to V.
+
+Seven ways of buying through the rings were played against four through the old branches. Wins in 100, from the weakest way to the strongest, over the same fights as [the uneven roads](#pilgrim-fists-uneven-roads). Each way fought 2,100 times a cell, which is good to about 2 points.
+
+| Tier | Party, rings | Party, branches | Alone, rings | Alone, branches |
+| --- | --- | --- | --- | --- |
+| I | 58–64 | 59–63 | 94–95 | 94–95 |
+| II | 70–76 | 68–75 | 92–94 | 93–94 |
+| III | 66–74 | 66–71 | 91–94 | 92–93 |
+| IV | 72–78 | 66–79 | 78–81 | 76–79 |
+| V | 80–84 | 77–85 | 67–69 | 65–71 |
+
+- **It's as strong as it was,** with a third fewer abilities to read.
+- **The worst case is a fighter who buys mostly what the script can't play:** goading, dragging, taking weapons, guarding friends. With a party they win 64 in 100 at Tier III, 65 at Tier IV and 78 at Tier V, and a fighter with no style wins 54, 55 and 72.
+- **Archers are still its bad day.** Against nothing but archers it adds 5 points at most.
+- **Holding someone doesn't pay for itself in Flame early.** A fighter who grabs with 6 Flame has none left for the Turn and loses 6 to 9 points. Waiting for 9 costs nothing.
+- **The quickest way to the capstone is 50 XP** with the Form (46 before). The whole tree is 101.
+- **Not played by the script:** throws and hazards, being Prone, Hatred, Disarmed, allies' Strikes turned, *Arrows Too* and the capstone.
+
+`python3 tools/combat-sim/pankrash_rings.py` runs the table for both trees. `pankrash.py` still plays the branches one by one.
+
 ## Clashes without Tier
 
 Both sides of a [clash of wills](combat.md#clash-of-wills) used to add their Tier to the Flame they wagered. Since 29 December 2026 the higher wager wins. Between fighters of the same Tier nothing changes, because both added the same number.

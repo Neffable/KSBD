@@ -13,10 +13,10 @@ const srv = http.createServer((q, s) => {
   if (!fs.existsSync(p)) { s.writeHead(404); return s.end(); }
   s.writeHead(200, { 'content-type': TYPES[path.extname(p)] || 'text/html' }); fs.createReadStream(p).pipe(s);
 }).listen(0);
-const TREES = { 'The Art of Cutting': ['Clean Line', 'Half-Step', 'Afterimage', 'Two Steps'], 'Pankrash Circle Fighting': ['Planted Feet', 'Heavier Than It Looks', 'Take Root'], 'Pilgrim Fist': ['Walking Staff', 'Heal on the Road', 'Pilgrim\'s Feet'] };
+const TREES = { 'The Art of Cutting': ['Clean Line', 'Half-Step', 'Afterimage', 'Two Steps'], 'Pankrash Circle Fighting': ['Planted Feet', 'Round and Back', 'Heavier Than It Looks'], 'Pilgrim Fist': ['Walking Staff', 'Heal on the Road', 'Pilgrim\'s Feet'] };
 // Three trees are learned by tapping; the rest are only looked at.
 // which picture each window gets, for those three and then the rest: w wide, t tall
-const SIZES = [['wide', 2560, 1222, 'wwww'], ['laptop', 1440, 860, 'twww'], ['tablet', 768, 1024, 'tttt'], ['phone', 390, 844, 'tttt'], ['small phone', 360, 700, 'tttt']];
+const SIZES = [['wide', 2560, 1222, 'wwww'], ['laptop', 1440, 860, 'twww'], ['tablet', 768, 1024, 'twtt'], ['phone', 390, 844, 'tttt'], ['small phone', 360, 700, 'tttt']];
 
 (async () => {
   const U = 'http://localhost:' + srv.address().port, b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), errs = [];
@@ -37,12 +37,13 @@ const SIZES = [['wide', 2560, 1222, 'wwww'], ['laptop', 1440, 860, 'twww'], ['ta
       // learn a line of nodes by tapping them, as a player would
       for (const k of TREES[t] || []) {
         await p.evaluate(k => document.querySelector('.kc-map [data-v="' + k + '"]').scrollIntoView({ block: 'center' }), k);
-        await p.locator('.kc-map [data-v="' + k + '"]').click(t.startsWith('Pankrash') ? {} : { position: { x: 9, y: 9 } });  // not on an upgrade inside it
-        A.equal(await p.locator('.kc-map .sel').getAttribute('data-v'), k, where);
+        await p.locator('.kc-map button[data-v="' + k + '"]').click(t.startsWith('Pankrash') ? {} : { position: { x: 9, y: 9 } });  // not on an upgrade inside it
+        A.equal(await p.locator('.kc-map button.sel').getAttribute('data-v'), k, where);
         await p.locator('.kc-msel:visible .kc-btn.primary').click().catch(async e => { throw Error(where + ', ' + k + ': ' + e.message +  + await p.locator('.kc-msel').allInnerTexts()); });
       }
       if (TREES[t]) A.deepEqual(await p.evaluate(t => KSBDCreator.S.nodes[t], t), ['root', ...TREES[t]], where);
-      if (TREES[t]) A(await p.locator('.kc-medges path.lit').count() >= TREES[t].length - 1, where + ': the learned path isn\'t lit');
+      if (t.startsWith('Pankrash')) A.equal(await p.locator('.kc-map .wg.own:not([data-v=root])').count(), TREES[t].length, where + ': the learned wedges aren\'t lit');
+      else if (TREES[t]) A(await p.locator('.kc-medges path.lit').count() >= TREES[t].length - 1, where + ': the learned path isn\'t lit');
       const bad = await p.evaluate(t => {
         const out = [], m = document.querySelector('.kc-map'), M = m.getBoundingClientRect(), T = KSBDCreator.D.trees.find(x => x.name === t), disc = m.classList.contains('disc');
         const all = [...m.querySelectorAll('.kc-mnode, .kc-mchip')], want = T.nodes.map(n => n.name).concat('root', 'cap');

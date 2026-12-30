@@ -80,7 +80,7 @@ On climbing you get, for free: the Tier's numbers (+1 Guard, +1 damage, +4 HP, +
 
 | Layer | Structure | Size | Gate | How it's paid for |
 | --- | --- | --- | --- | --- |
-| **Martial style** | Full tree | 31–50 nodes: Form + 3 branches (4 in two styles) of 9–13 nodes + capstone | Tier per node | XP |
+| **Martial style** | Full tree | 31–50 nodes: Form + 3 branches (4 in two styles) of 9–13 nodes + capstone. Pankrash has 22, in rings | Tier per node | XP |
 | **Companion art** | Small tree, one per character, beside any Form but Ki Rata's | 12 or 13 nodes: a practice, short branches, one node that joins them and a capstone | Tier per node | XP |
 | **Words of the Art** (sorcery) | Not a tree: 6 verbs and 12 subjects that combine into spells, plus deepenings and workings | 51 purchases | Tier per Word, colour per subject | XP |
 | **Discipline** | Short ladder, one rung per Tier | 5 rungs, plus an ability list | Tier, automatic | Free on reaching the Tier; extra abilities with XP |
@@ -125,7 +125,7 @@ Each Discipline ability has two talents, and you buy each one separately for 2 X
 ```
 
 - **Root: the Form.** Learning a style gives its **Form**, a stance. You can fight in the style from day one, and if you know two Forms you can spend an action to [change between them](styles.md#change-form) in a fight.
-- **Three branches** (four in The Shadow Arts and Twenty Five Purities, and six roads in [Pilgrim Fist](styles.md#pilgrim-fist)), each with a theme (attack, defence, movement, control; each style picks its own) and 9 to 13 nodes. A branch has at least two entry points at Tier I (so a new character has real choices), splits into lanes, and rejoins where a node accepts either lane ("A or B") or needs both ("A + B").
+- **Three branches** (four in The Shadow Arts and Twenty Five Purities, six roads in [Pilgrim Fist](styles.md#pilgrim-fist), and rings instead of branches in [Pankrash](styles.md#pankrash-circle-fighting)), each with a theme (attack, defence, movement, control; each style picks its own) and 9 to 13 nodes. A branch has at least two entry points at Tier I (so a new character has real choices), splits into lanes, and rejoins where a node accepts either lane ("A or B") or needs both ("A + B").
 - **Node types.** *Active* nodes and *gambits* take a loadout slot, and each active names the [turn slot](combat.md#turn-slots) it spends. *Interrupts* don't: the interrupt is an action type everyone has (one a round, see [Combat](combat.md)), so a tree's interrupts are always ready, like its passives. *Passive* nodes are [always on](styles.md#always-on), whichever Form you're in; a passive with an [attack tag](equipment.md#attack-tags) such as Bladed works only for attacks with that tag, and a tagged gambit, active or interrupt needs a weapon that has it. When two styles give one attack the same kind of bonus only the biggest counts (see [Martial style trees](styles.md#same-bonus-best-one)). *Upgrades* add to a technique you own and never take a slot. A *stance* is a second Form for its tree: choose it instead of the root between fights, or switch to it in one with [*Change Form*](styles.md#change-form); while in it, the root's effect and its upgrades are set aside. About a third of every tree is upgrades, and most nodes added in the redesign are upgrades or passives, so the six-slot loadout stays as tight as before: a bigger tree means more choices at creation, not more choices per turn.
 - **Bridges.** Each tree has at least one node that needs nodes from two of its branches, and two to four nodes that need a node from another tree (every tree connects to at least three others): a sister style, a rival school, or a Word of the Art.
 - **Keystones.** Each branch ends in one Tier IV **keystone**. It's the branch's biggest technique, and it's what opens the way to the capstone.
@@ -156,6 +156,8 @@ All 23 styles, and the two companion arts, are written out on [Martial style tre
     A single skeleton for every tree made them read alike, so a few signature styles now break it. The Shadow Arts and Twenty Five Purities have a **fourth branch** (the hunter clans' arts of the mark, the trap and the voice; the purity of water kept at the Font of Ovis), and Twenty Five Purities' capstone needs three keystones instead of two, each of which [costs something human](styles/twenty-five-purities-path.md#what-it-costs). Pankrash Circle Fighting and Sword Souls each have a **stance** node, a second Form for the same tree. A stance is picked between fights like any Form, or switched to in one with [*Change Form*](styles.md#change-form).
 
     Pilgrim Fist goes further. Its branches are **roads**: each stop needs the one before it, they split and never rejoin, and they're four to seven stops long. One keystone is enough for the capstone, because each road is a whole journey. The strongest abilities stand at the ends of different roads, so having two of them costs a second walk.
+
+    Pankrash Circle Fighting has no branches at all. Its nodes stand on four **rings** round the capstone, and any two on a ring open the next one in, so there's one rule to learn and no lines to follow. The three keystones make up the innermost ring, and what breaks the circle's own rules stands outside it as a dead end. It's also the smallest style, with 22 nodes.
 
 ## The Art is not a tree
 

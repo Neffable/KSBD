@@ -290,7 +290,7 @@ ATK_OK = {"weight", "leapIn", "fist", "blast", "flat", "halo6", "take", "kind", 
           "loseInt", "fear", "haloDrain", "term", "knot", "spread", "hexIn", "hexTill", "mainDmg", "alsoMax", "alsoFull", "alsoPlus", "stay", "stayDrop", "also",
           "hitFlame", "dry2", "openMine", "disarm", "allyVig", "dmgWill", "goBack", "sunderAll",
           # styles
-          "asTier1", "asDrawn", "hitMove", "proneDmg", "knives", "crashHaz", "unleash", "like", "drink", "sip", "deep", "lit", "pullIn",
+          "asTier1", "asDrawn", "hitMove", "proneDmg", "knives", "crashHaz", "unleash", "like", "drink", "sip", "deep", "lit", "pullIn", "heldThrow",
           "sleep", "eachFoe", "stopHeart", "noHeal", "vert", "vertClear", "turnRound", "pressSlot", "ram", "ramTwo",
           "sprintIn", "farBoon",  # Lunge
           "chargeIn", "bleed",  # Bloody Charge
@@ -870,7 +870,6 @@ ACTIONS = [
     (r"[Ss]ummon an illusory double you can swap places with", lambda m: dict(x="summon", what="double", n=1)),
     (r"A foe that attacks the double loses 1 Flame", lambda m: dict(x="self", what="noop", n=0)),
     # holds
-    (r"Push a held foe two bands; into a hazard, double damage", lambda m: dict(x="foe", r=0, push=2, need=["held"], hazx2=1)),
     # a sheathed blade
     (r"[Mm]ake an extra free move just before you Strike", lambda m: dict(x="self", what="stepCut", n=1)),
     (r"[Ss]heathe your blade mid-fight", lambda m: dict(x="self", what="sheathe", n=1)),
@@ -1102,7 +1101,6 @@ LINKS = [
     (r"You can't be knocked Prone while you hold a sword", P("immune", st=["Prone"], tag="Bladed")),
     (r"\+1 to clashes of wills? against devils and anything of black flame", P("clash", n=1, **iff("devil"))),
     # Pankrash Circle Fighting (the Turn and Stillness are written out in play.js)
-    (r"Your One-Point Blow against a foe you hold gets \+1 boon", rider("One-Point Blow", boons=1, **iff("tHeld"))),
     # Ki Rata
     (r"your Unarmed Strikes deal extra damage equal to your Tier \+ 2 to a foe you've hit with a Press this turn",
      P("edge", n="T+2", on="strike", tag="Unarmed", **iff("tPressed", "focused"))),
@@ -1310,13 +1308,13 @@ CODED = {
     "Clean Line",
     "No Form at All",
     "Two Steps", "Shell of Ages", "Divide the Many",
-    "Dedicated to Foolishness", "All or Nothing", "Bear Hug", "Ringside Crowd", "Still Mind", "Antidote Habit",
-    "Deep Well", "Read the Line", "Swarm", "Resplendent Soul", "The Circle", "First Cut", "Pankration Hold", "Lizard Skin", "Only Shadows", "Borrowed Face",
+    "Dedicated to Foolishness", "All or Nothing", "Still Mind", "Antidote Habit",
+    "Read the Line", "Swarm", "Resplendent Soul", "The Circle", "First Cut", "Pankration Hold", "Lizard Skin", "Only Shadows", "Borrowed Face",
     "Make an Example", "Get Him!", "Rally", "Draw and Cut",
     # Pankrash Circle Fighting
-    "Lam Tavern Stance", "Planted Feet", "Round and Back", "Heavier Than It Looks", "Take Root", "Behind the Stone", "The Unmoved", "Into the Next One",
-    "Empty the Hand", "Borrowed Strength", "Arrows Too", "Meant for Them", "Everything Comes Round", "Bigger They Are", "Over the Hip", "Caught Mid-Swing",
-    "Shield of Meat", "Nothing Is Too Big", "Vagrant in a Barrel", "Holy Fool", "Two Masters", "False Opening", "The Beetle and the Lion",
+    "Lam Tavern Stance", "Planted Feet", "Round and Back", "Heavier Than It Looks", "Take Root", "The Unmoved", "Into the Next One",
+    "Empty the Hand", "Borrowed Strength", "Arrows Too", "Meant for Them", "Everything Comes Round", "Caught Mid-Swing",
+    "Nothing Is Too Big", "False Opening", "The Beetle and the Lion",
     # Diamond Soul
     "The Worldstone Whole",
     # Head of John

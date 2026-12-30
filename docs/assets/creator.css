@@ -643,6 +643,24 @@
 #ksbd-creator .shape.disc.tall .kc-mnode b { font: 700 11px/1 Cinzel, Georgia, serif; }
 #ksbd-creator .shape.disc.tall .kc-mnode.root b { font-size: 9.5px; }
 #ksbd-creator .shape.disc.tall .kc-mnode.own::after { left: 0; top: 0; width: 100%; height: 100%; background: none; color: var(--s-ot); font-size: 14px; line-height: 1; display: grid; place-items: center; }
+/* nodes that are pieces of the picture (Pankrash's rings): the buttons are only their words */
+.kc-map.wedges .wg { fill: var(--wf); stroke: #a07c48; stroke-width: 2; cursor: pointer; }
+.kc-map.wedges .wg.key { stroke: #e6bb58; stroke-width: 2.8; }
+.kc-map.wedges .wg.open { fill: color-mix(in srgb, var(--wf) 82%, #e6bb58); }
+.kc-map.wedges .wg.own { fill: #b26f12; stroke: #ffd98a; stroke-width: 3; }
+.kc-map.wedges .wg:hover { stroke: #fff3cf; }
+.kc-map.wedges .wgsel { fill: none; stroke: #ff5a45; stroke-width: 4; pointer-events: none; }
+.kc-map.wedges.tall .wg { stroke-width: 1.1; }
+.kc-map.wedges.tall .wg.key, .kc-map.wedges.tall .wg.own { stroke-width: 1.6; }
+.kc-map.wedges.tall .wgsel { stroke-width: 2.4; }
+.kc-map.wedges .kc-medges text, .kc-map.wedges .kc-medges circle { pointer-events: none; }
+#ksbd-creator .shape.wedges .kc-mnode, #ksbd-creator .shape.wedges .kc-mnode.sel { padding: 0; justify-content: center; border: 0; background: none; box-shadow: none; outline: none; color: var(--s-ft); }
+#ksbd-creator .shape.wedges .kc-mnode.own { color: #fff; }
+#ksbd-creator .shape.wedges .kc-mnode.locked { color: color-mix(in srgb, var(--s-ft) 66%, #2f2419); }
+#ksbd-creator .shape.wedges .kc-mnode.own::after { content: none; }
+#ksbd-creator .shape.wedges .kc-mnode:focus-visible { outline: 2px solid #fff3cf; outline-offset: 1px; }
+#ksbd-creator .shape.wedges .kc-mnode b { line-height: 1.16; white-space: nowrap; }
+.kc-ring { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); gap: 0.5rem; }
 /* circles too small for a name show it when they're picked */
 #ksbd-creator .shape .kc-mname { position: absolute; left: 50%; top: calc(100% + 4px); transform: translateX(-50%); display: none; padding: 3px 7px; border: 1px solid #ff5a45; border-radius: 4px; background: #120e0c; color: #fff; font: 700 11px/1.2 var(--md-text-font-family, sans-serif); white-space: nowrap; }
 #ksbd-creator .shape .kc-mnode.sel .kc-mname { display: block; }
