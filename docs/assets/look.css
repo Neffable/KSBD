@@ -265,6 +265,7 @@
   /* What other pages pin to the bottom of the screen sits above the bar */
   .kc-msel { bottom: calc(var(--kx-bar-h) + 0.5rem) !important; }
   #ksbd-play:not([data-app]) .kp-pushbar { bottom: calc(var(--kx-bar-h) + 1rem); }
+  #ksbd-play:not([data-app]) .kp-asking:not(.kp-askput) .kp-mbox.kp-askbox.kp-askbox { bottom: calc(var(--kx-bar-h) + 0.6rem); }
 }
 @media screen and (min-width: 37.5em) and (max-width: 76.2344em) {
   .kx-sheet__cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }

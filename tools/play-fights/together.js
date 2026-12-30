@@ -133,6 +133,17 @@ const tap = seed => {
   ok('only the pusher aims a push', a.can.push > 1 && h.can.push === 0);
   const to = await A.locator('[data-pushto]').last().getAttribute('data-pushto'); await A.locator('[data-pushto]').last().click(); await settle();
   ok('and it goes where they said', await H.evaluate(() => window.__p) === +to);
+  // a question the guest answers by tapping a hex, and one by tapping a foe
+  await H.evaluate(() => { const g = KSBDPlay.state(), m = g.units.find(u => u.key === 'monk'), z = g.enc.Z[m.pos].links[0]; window.__w2 = g.waiting; g.waiting = null; window.__q = undefined; KSBDPlay._t.askModal(m, 'Where to?', '', [{ label: g.enc.Z[z].name, v: z + 1, z }, { label: 'Stay here', v: 0 }]).then(v => { window.__q = v; }); });
+  await settle();
+  const lit = (p, s) => p.locator('.kp-board ' + s).count();
+  ok('a hex to pick is lit for the one asked only', await lit(A, '.kp-zpick') === 1 && await lit(H, '.kp-zpick') === 0);
+  const hex = await A.evaluate(() => { const e = document.querySelector('.kp-board .kp-zpick'); e.querySelector('.kp-hexp').dispatchEvent(new MouseEvent('click', { bubbles: true })); return +e.dataset.col; }); await settle();
+  ok('and a tap on it answers', await H.evaluate(() => window.__q) === hex + 1);
+  await H.evaluate(() => { const g = KSBDPlay.state(), m = g.units.find(u => u.key === 'monk'); window.__q = undefined; KSBDPlay._t.askModal(m, 'Who?', '', g.units.filter(u => u.side === 'foe').map(f => ({ label: f.name, v: f })).concat([{ label: 'Nobody', v: null }])).then(v => { window.__q = v && v.id; }); });
+  await settle(); const who = await A.evaluate(() => { const e = document.querySelector('.kp-board .kp-tok.kp-tgtable'); if (e) e.click(); return e && e.dataset.unit; }); await settle();
+  ok('and so does a tap on a foe', who && await H.evaluate(() => window.__q) === who);
+  await H.evaluate(() => { KSBDPlay.state().waiting = window.__w2; });
   // the guest's tab goes, mid-question, and comes back
   await H.evaluate(() => { const g = KSBDPlay.state(); g.waiting = window.__w; KSBDPlay._t.render(); });
   const heroOf = () => H.evaluate(() => KSBDPlay.state().units.find(u => u.key === 'monk').pid);

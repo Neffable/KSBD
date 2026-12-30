@@ -3364,13 +3364,28 @@
   // `who` is the hero the question is for, or null when the options belong to
   // different heroes (each option then names its own in `who`). It only
   // matters in a shared fight, where it decides whose screen the question is on.
+  // An option can also be picked on the map: `z` is the hex it stands for, and an option whose
+  // value is a fighter (or a fighter's id) stands for them. markAsk() writes that down in `on`.
+  function markAsk(opts) {
+    var n = {}, lit = false;
+    opts.forEach(function (o) {
+      var u = o.v && (typeof o.v === "string" ? byId(o.v) : G && G.units.indexOf(o.v) >= 0 ? o.v : null);
+      if (u) { o.on = u.id; n[u.id] = (n[u.id] || 0) + 1; }
+    });
+    // two answers about the same fighter: a tap on them wouldn't say which
+    opts.forEach(function (o) { if (o.on && n[o.on] > 1) delete o.on; if (o.on || o.z !== undefined) lit = true; });
+    return lit;
+  }
   function askModal(who, title, body, opts, cls) {
     if (typeof who === "string") { cls = opts; opts = body; body = title; title = who; who = G.turn && G.turn.u; }
     return new Promise(function (resolve) {
       var ids = who ? [who.id] : opts.map(function (o) { return o.who; }).filter(function (id, i, all) { return id && all.indexOf(id) === i; });
-      UI.modal = { title: title, body: body, opts: opts, cls: cls || "", who: ids, passed: {}, resolve: function (v) { UI.modal = null; render(); resolve(v); } };
+      UI.modal = { title: title, body: body, opts: opts, cls: cls || "", pick: markAsk(opts), who: ids, passed: {}, resolve: function (v) { UI.modal = null; render(); resolve(v); } };
       if (NET.host) NET.asked(UI.modal);
       render();
+      // on the rules page, bring what can be picked into view if it's scrolled away
+      var lit = !APP && askWho() && root.querySelector(".kp-board .kp-tgtable, .kp-board .kp-zpick"), lr = lit && lit.getBoundingClientRect();
+      if (lr && (lr.bottom < 60 || lr.top > window.innerHeight * 0.55)) lit.scrollIntoView({ block: "center", behavior: "smooth" });
     });
   }
   // Option i, picked by whoever answers. When several players are asked at
@@ -3764,7 +3779,7 @@
     log("pc", nm(t) + " drifts to " + esc(ZS()[to].name) + " (Moth Step)."); zoneEnter(t, from, to);
   }
   function hopOpts(u, zs, stay) {
-    return zs.map(function (z) { var hz = feat(z, 0, "hazard", u); return { label: ZS()[z].name, text: hz ? "Into the " + hz.name.toLowerCase() : enemies(u).some(function (f) { return f.pos === z; }) ? "A foe is there" : "Nobody there", v: z + 1 }; }).concat([{ label: stay, v: 0 }]);
+    return zs.map(function (z) { var hz = feat(z, 0, "hazard", u); return { label: ZS()[z].name, text: hz ? "Into the " + hz.name.toLowerCase() : enemies(u).some(function (f) { return f.pos === z; }) ? "A foe is there" : "Nobody there", v: z + 1, z: z }; }).concat([{ label: stay, v: 0 }]);
   }
   // the computer: the next zone with the fewest foes in it, if that's fewer than here
   function quietest(u, zs) {
@@ -3909,7 +3924,7 @@
     if (gpushImmune(m)) return;
     var zs = links(m.pos), z = zs.filter(function (q) { return feat(q, 0, "hazard", m); })[0];
     if (z === undefined && band(u, m) > reachOf(u)) z = toward(m, u).to;
-    if (u.ctrl === "me" && asks()) z = (await askModal(u, "Wasp clan", "Where does " + nm(m) + "'s body go?", zs.map(function (q) { var hz = feat(q, 0, "hazard", m); return { label: ZS()[q].name, text: hz ? "Into the " + hz.name.toLowerCase() : bandName(dist(q, u.pos)) + " from you", v: q + 1 }; }).concat([{ label: "Leave it there", v: 0 }]), "kp-mgrid")) - 1;
+    if (u.ctrl === "me" && asks()) z = (await askModal(u, "Wasp clan", "Where does " + nm(m) + "'s body go?", zs.map(function (q) { var hz = feat(q, 0, "hazard", m); return { label: ZS()[q].name, text: hz ? "Into the " + hz.name.toLowerCase() : bandName(dist(q, u.pos)) + " from you", v: q + 1, z: q }; }).concat([{ label: "Leave it there", v: 0 }]), "kp-mgrid")) - 1;
     if (z === undefined || z < 0) return;
     log("pc", nm(m) + " walks to " + esc(ZS()[z].name) + ", and doesn't know why."); moveAway(m, u, 1, true, true, { c: z, r: 0 });
     await settleScars();
@@ -6990,7 +7005,7 @@
     if (!who) who = me ? await askModal(u, "Snatch Them Up", "Who comes along?", mates.concat(foes).map(function (x) { return { label: x.name, text: x.side === u.side ? "Clears one status" : "Roll to hit", v: x }; }).concat([{ label: "Nobody", v: null }]), "kp-mgrid") : mates.filter(needsLift)[0];
     if (G.token !== tok) return;
     var zs = links(u.pos), z = o.dest !== undefined && zs.indexOf(o.dest) >= 0 ? o.dest : undefined;
-    if (z === undefined && me) z = await askModal(u, "Snatch Them Up", "Ride where?", zs.map(function (q) { return { label: ZS()[q].name, text: feat(q, 0, "hazard", u) ? "Hazard" : "", v: q }; }), "kp-mgrid");
+    if (z === undefined && me) z = await askModal(u, "Snatch Them Up", "Ride where?", zs.map(function (q) { return { label: ZS()[q].name, text: feat(q, 0, "hazard", u) ? "Hazard" : "", v: q, z: q }; }), "kp-mgrid");
     if (z === undefined) z = zs.filter(function (q) { return !feat(q, 0, "hazard", u) && !enemies(u).some(function (f) { return f.pos === q; }); })[0];
     if (G.token !== tok || z === undefined || z === null) return;
     var foe = who && who.side !== u.side ? who : null, got = !!who;
@@ -7108,7 +7123,7 @@
       render();
       to = await askModal(a, why, nm(a) + " can move one band" + (slip ? ", ignoring Withdraw" : "") + ". It doesn't use their free move.", links(a.pos).map(function (z) {
         var hz = feat(z, 0, "hazard", a);
-        return { label: ZS()[z].name, text: (f ? bandName(dist(z, f.pos)) + " from " + f.name : "") + (hz ? ", " + hz.name.toLowerCase() + " (hazard)" : "") + (feat(z, 0, "high") ? ", high ground" : "") + (feat(z, 0, "cover") ? ", cover" : ""), v: z + 1 };
+        return { label: ZS()[z].name, text: (f ? bandName(dist(z, f.pos)) + " from " + f.name : "") + (hz ? ", " + hz.name.toLowerCase() + " (hazard)" : "") + (feat(z, 0, "high") ? ", high ground" : "") + (feat(z, 0, "cover") ? ", cover" : ""), v: z + 1, z: z };
       }).concat([{ label: "Stay here", v: 0 }]), "kp-mgrid");
       to = to ? to - 1 : null;
     } else if (f && !goneQuiet()) { // the computer closes in when nobody is in reach, and shooters step back
@@ -7275,7 +7290,7 @@
     if (t.ctrl === "me" && asks()) {
       to = await askModal(t, "Light Body", nm(a) + " misses " + nm(t) + ", and the wind of it can carry them.", zs.map(function (z) {
         var hz = feat(z.i, 0, "hazard", t);
-        return { label: z.name, text: bandName(dist(z.i, a.pos)) + " from " + a.name + (hz ? ", " + hz.name.toLowerCase() : "") + (feat(z.i, 0, "high") ? ", high ground" : "") + (feat(z.i, 0, "cover") ? ", cover" : ""), v: z.i + 1 };
+        return { label: z.name, text: bandName(dist(z.i, a.pos)) + " from " + a.name + (hz ? ", " + hz.name.toLowerCase() : "") + (feat(z.i, 0, "high") ? ", high ground" : "") + (feat(z.i, 0, "cover") ? ", cover" : ""), v: z.i + 1, z: z.i };
       }).concat([{ label: "Stay here", v: 0 }])) || null;
       if (to) to -= 1;
     } else if (close) {
@@ -7294,7 +7309,7 @@
     log("pc", nm(t) + " drifts to " + esc(ZS()[to].name) + " on the wind of it (Light Body).");
     zoneEnter(t, from, to);
     if (!dance || !alive(t)) return;
-    var hz2 = feat(to, 0, "hazard", a), go = t.ctrl === "me" && asks() ? await askModal(t, "Lead Them a Dance", "Does " + nm(a) + " stumble after " + nm(t) + " to " + esc(ZS()[to].name) + (hz2 ? " and into the " + esc(hz2.name.toLowerCase()) : "") + "?", [{ label: "Lead it on", v: true }, { label: "Leave it behind", v: null }]) : !!hz2;
+    var hz2 = feat(to, 0, "hazard", a), go = t.ctrl === "me" && asks() ? await askModal(t, "Lead Them a Dance", "Does " + nm(a) + " stumble after " + nm(t) + " to " + esc(ZS()[to].name) + (hz2 ? " and into the " + esc(hz2.name.toLowerCase()) : "") + "?", [{ label: "Lead it on", v: true, z: to }, { label: "Leave it behind", v: null }]) : !!hz2;
     if (go) { log("pc", nm(a) + " stumbles after " + nm(t) + " (Lead Them a Dance)."); moveAway(a, t, 1, true, true, { c: to, r: 0 }); }
   }
   // You Can't Hit Snow: once a round, 2 Drift turn a hit into a miss. The computer spends it on a Strike worth stopping
@@ -9238,7 +9253,7 @@
       run: async function (u, t, o) {
         T().used.Glide = true; T().glide = 1;
         var z = o && o.dest !== undefined ? o.dest : u.pos;
-        if (u.ctrl === "me" && asks() && !(o && o.dest !== undefined)) z = (await askModal(u, "Glide", "Where do you come down?", (glideBands(u) > 1 ? zonesIn(u, 2) : [u.pos].concat(links(u.pos))).map(function (q) { return { label: ZS()[q].name, text: q === u.pos ? "Straight up, and down again" : dist(u.pos, q) > 1 ? "Two bands away" : "One band away", v: q + 1 }; }), "kp-mgrid")) - 1;
+        if (u.ctrl === "me" && asks() && !(o && o.dest !== undefined)) z = (await askModal(u, "Glide", "Where do you come down?", (glideBands(u) > 1 ? zonesIn(u, 2) : [u.pos].concat(links(u.pos))).map(function (q) { return { label: ZS()[q].name, text: q === u.pos ? "Straight up, and down again" : dist(u.pos, q) > 1 ? "Two bands away" : "One band away", v: q + 1, z: q }; }), "kp-mgrid")) - 1;
         log("pc", nm(u) + (z === u.pos ? " leaves the ground, and comes down again." : " glides to " + esc(ZS()[z].name) + "."));
         if (z !== u.pos) await stepUnit(u, { to: z }, "slip", true);
         if (alive(u) && u.T >= 3 && !S(u, "Concealed")) { u.st.Concealed = { left: 99 }; log("pc", nm(u) + " is Concealed."); }
@@ -9264,7 +9279,7 @@
       run: async function (u, t) {
         T().used["Clan Trap"] = true;
         var zs = ZS().filter(function (q) { return dist(u.pos, q.i) <= 1; }), z = trapZone(u, { r: 1 });
-        if (u.ctrl === "me" && asks()) z = (await askModal(u, "Clan Trap", "Where?", zs.map(function (q) { return { label: q.name, text: bandName(dist(u.pos, q.i)) + " from you", v: q.i + 1 }; }))) - 1;
+        if (u.ctrl === "me" && asks()) z = (await askModal(u, "Clan Trap", "Where?", zs.map(function (q) { return { label: q.name, text: bandName(dist(u.pos, q.i)) + " from you", v: q.i + 1, z: q.i }; }))) - 1;
         setTrap(u, { r: 1 }, clanTrap(u), "Clan Trap", { dest: z });
       } },
     { id: "Move the Beast", group: "free", picker: "gzone", gzone: { x: "pet" }, show: function (u) { return !!petOf(u); },
@@ -11248,7 +11263,7 @@
       bl.forEach(function (f) { damage(f, bn, u); });
       if (bl.length) await settleScars();
     }
-    if (at.goBack && o.from0 !== undefined && o.from0 !== u.pos && alive(u) && (u.ctrl === "me" && asks() ? await askModal(u, name, nm(u) + " can teleport back to " + esc(ZS()[o.from0].name) + ".", [{ label: "Go back", v: true }, { label: "Stay here", v: null }]) : bloodied(u))) { setCell(u, o.from0); log("pc", nm(u) + " blinks back to " + esc(ZS()[o.from0].name) + "."); }
+    if (at.goBack && o.from0 !== undefined && o.from0 !== u.pos && alive(u) && (u.ctrl === "me" && asks() ? await askModal(u, name, nm(u) + " can teleport back to " + esc(ZS()[o.from0].name) + ".", [{ label: "Go back", v: true, z: o.from0 }, { label: "Stay here", v: null }]) : bloodied(u))) { setCell(u, o.from0); log("pc", nm(u) + " blinks back to " + esc(ZS()[o.from0].name) + "."); }
     if (at.selfDmg && alive(u)) { log("pc", nm(u) + " pays for " + esc(name) + " in flesh."); await selfHurt(u, gv(at.selfDmg, u)); }
     if (at.chain) await gChain(u, t, at, name, x, w);
     if (at.after === "move" && alive(u)) T().halfStep = 1;
@@ -11589,7 +11604,7 @@
   async function gReturn(u) {
     u.vanishTill = false;
     var zs = zonesIn(u, 3).filter(function (z) { return !feat(z, 0, "hazard", u); }), t = enemies(u).sort(function (a, b) { return a.HP - b.HP; })[0], z = t && !bloodied(u) ? jumpToward(u, t, 3) : u.pos;
-    if (u.ctrl === "me" && asks()) z = (await askModal(u, "Where does " + u.name + " appear?", "Any band within Long.", zs.map(function (q) { return { label: ZS()[q].name, text: bandName(dist(u.pos, q)) + " from where they vanished", v: q + 1 }; }), "kp-mgrid")) - 1;
+    if (u.ctrl === "me" && asks()) z = (await askModal(u, "Where does " + u.name + " appear?", "Any band within Long.", zs.map(function (q) { return { label: ZS()[q].name, text: bandName(dist(u.pos, q)) + " from where they vanished", v: q + 1, z: q }; }), "kp-mgrid")) - 1;
     setCell(u, z);
     u.gdecl = { why: "No One There" };
     log("pc", nm(u) + " appears at " + esc(ZS()[z].name) + ". Their next Strike counts as Declared.");
@@ -11627,7 +11642,7 @@
     }
     if (k === "post") {
       var gz = groundZones(u), gp = groundFor(u);
-      if (me && gz.length) gp = (await ask("Which hex does " + nm(u) + " swear to hold? While they're at Close to it, they can't be moved, and any foe that walks up to it is Guilty.", (gp === null ? [] : [gp]).concat(gz.filter(function (z) { return z !== gp; })).map(function (z) { return { label: ZS()[z].name, text: bandName(dist(u.pos, z)) + " from " + u.name, v: z + 1 }; }))) - 1;
+      if (me && gz.length) gp = (await ask("Which hex does " + nm(u) + " swear to hold? While they're at Close to it, they can't be moved, and any foe that walks up to it is Guilty.", (gp === null ? [] : [gp]).concat(gz.filter(function (z) { return z !== gp; })).map(function (z) { return { label: ZS()[z].name, text: bandName(dist(u.pos, z)) + " from " + u.name, v: z + 1, z: z }; }))) - 1;
       if (G.token !== tok || gp === null || !(gp >= 0)) return;
       swearGround(u, gp);
       return;
@@ -11660,7 +11675,7 @@
     }
     if (k === "trap") { // the Scorpion's, before anyone has moved
       var tz = ZS().filter(function (q) { return dist(u.pos, q.i) <= 2; }), tf = nearestFoe(u), at = tf ? trapZone(u, { r: 2 }) : u.pos;
-      if (me) at = (await ask("Where is " + nm(u) + "'s trap? The first foe to enter is Immobile until it spends an action, and takes " + (clanTrap(u).dmgFirst ? u.T : clanHalf(u)) + " damage.", tz.map(function (q) { return { label: q.name, text: bandName(dist(u.pos, q.i)) + " from " + u.name, v: q.i + 1 }; }))) - 1;
+      if (me) at = (await ask("Where is " + nm(u) + "'s trap? The first foe to enter is Immobile until it spends an action, and takes " + (clanTrap(u).dmgFirst ? u.T : clanHalf(u)) + " damage.", tz.map(function (q) { return { label: q.name, text: bandName(dist(u.pos, q.i)) + " from " + u.name, v: q.i + 1, z: q.i }; }))) - 1;
       if (G.token !== tok) return;
       setTrap(u, { r: 2 }, clanTrap(u), "Clan Trap", { dest: at });
       return;
@@ -11688,7 +11703,7 @@
       if (!zs.length || !nf) return;
       var step = toward(nf, u).to, z2 = zs.some(function (q) { return q.i === step; }) ? step : zs.slice().sort(function (a, b) { return dist(a.i, nf.pos) - dist(b.i, nf.pos); })[0].i;
       if (me) {
-        z2 = (await ask("Loose an arrow high over which band? It comes down on the first foe to walk in there, and it takes your interrupt.", zs.map(function (q) { return { label: q.name, text: bandName(dist(u.pos, q.i)) + " from " + u.name, v: q.i + 1 }; }).concat([{ label: "Hold the arrow", v: 0 }]))) - 1;
+        z2 = (await ask("Loose an arrow high over which band? It comes down on the first foe to walk in there, and it takes your interrupt.", zs.map(function (q) { return { label: q.name, text: bandName(dist(u.pos, q.i)) + " from " + u.name, v: q.i + 1, z: q.i }; }).concat([{ label: "Hold the arrow", v: 0 }]))) - 1;
         if (G.token !== tok || z2 < 0) return;
       }
       spendInt(u); bleedInt(u);
@@ -11955,7 +11970,7 @@
         if (x.puppet) {
           var pl = links(t.pos), pz3 = pl.filter(function (z) { return feat(z, 0, "hazard", t); })[0];
           if (pz3 === undefined) pz3 = pl.slice().sort(function (a, b) { return dist(a, u.pos) - dist(b, u.pos); })[0];
-          if (me) pz3 = (await askModal(u, name, "Where does " + nm(t) + "'s body go?", pl.map(function (z) { var hzp = feat(z, 0, "hazard", t); return { label: ZS()[z].name, text: hzp ? "Into the " + hzp.name.toLowerCase() : bandName(dist(z, u.pos)) + " from you", v: z + 1 }; }), "kp-mgrid")) - 1;
+          if (me) pz3 = (await askModal(u, name, "Where does " + nm(t) + "'s body go?", pl.map(function (z) { var hzp = feat(z, 0, "hazard", t); return { label: ZS()[z].name, text: hzp ? "Into the " + hzp.name.toLowerCase() : bandName(dist(z, u.pos)) + " from you", v: z + 1, z: z }; }), "kp-mgrid")) - 1;
           log("pc", nm(u) + " sees through " + nm(t) + "'s eyes and moves its body (" + esc(name) + ").");
           moveAway(t, u, 1, true, true, { c: pz3, r: 0 });
           if (x.noHit) { t.cantHit = u.id; log("pc", nm(t) + "'s attacks can't hit " + nm(u) + " until " + nm(u) + "'s next turn."); }
@@ -12080,7 +12095,7 @@
         moved = enemies(u).filter(function (f) { return band(f, u) <= x.r; });
         for (var mi = 0; mi < moved.length; mi++) {
           var mf = moved[mi], far = ZS().slice().sort(function (a, b) { return dist(b.i, u.pos) - dist(a.i, u.pos); })[0].i, mz = far;
-          if (me) mz = (await askModal(u, name + ": " + mf.name, "Fold it to which band?", ZS().map(function (z) { return { label: z.name, text: bandName(dist(z.i, u.pos)), v: z.i + 1 }; }), "kp-mgrid")) - 1;
+          if (me) mz = (await askModal(u, name + ": " + mf.name, "Fold it to which band?", ZS().map(function (z) { return { label: z.name, text: bandName(dist(z.i, u.pos)), v: z.i + 1, z: z.i }; }), "kp-mgrid")) - 1;
           if (mf.heldBy) releaseHold(mf);
           setCell(mf, mz); log("pc", nm(mf) + " is folded to " + esc(ZS()[mz].name) + " (" + esc(name) + ").");
         }
@@ -12215,7 +12230,7 @@
   function askTrap(u, r, title, body) {
     var zs = trapFree(u, r);
     if (!zs.length) return Promise.resolve(null);
-    return askModal(u, title, body, zs.map(function (z) { return { label: ZS()[z].name, text: bandName(dist(u.pos, z)) + " from " + u.name, v: z + 1 }; }).concat([{ label: "No trap", v: 0 }])).then(function (v) { return v ? v - 1 : null; });
+    return askModal(u, title, body, zs.map(function (z) { return { label: ZS()[z].name, text: bandName(dist(u.pos, z)) + " from " + u.name, v: z + 1, z: z }; }).concat([{ label: "No trap", v: 0 }])).then(function (v) { return v ? v - 1 : null; });
   }
   // where the computer lays one: in the next step of whichever foe is nearest,
   // toward whoever it's closest to; failing that, beside it
@@ -12377,7 +12392,7 @@
   async function pickFeature(u, x, fx2, name, t, n) {
     var plans = groundPlans(u, x, fx2, t), zs = plans.map(function (p) { return p.z; }).filter(function (z, i, all) { return all.indexOf(z) === i; });
     if (!plans.length) return null;
-    var z = await askModal(u, name, "Change feature " + n + " of " + x.count + ": at which band?", zs.map(function (q) { return { label: ZS()[q].name, text: bandName(dist(q, u.pos)), v: q + 1 }; }).concat([{ label: "No more", v: null }]), "kp-mgrid");
+    var z = await askModal(u, name, "Change feature " + n + " of " + x.count + ": at which band?", zs.map(function (q) { return { label: ZS()[q].name, text: bandName(dist(q, u.pos)), v: q + 1, z: q }; }).concat([{ label: "No more", v: null }]), "kp-mgrid");
     if (!z) return null;
     var here = plans.filter(function (p) { return p.z === z - 1; });
     return { dest: z - 1, mode: (await askModal(u, name, ZS()[z - 1].name, here.map(function (p, i) { return { label: p.label, v: i + 1 }; }))) - 1 };
@@ -12945,7 +12960,7 @@
     if (z === u.pos) return;
     if (u.ctrl === "me" && asks()) {
       render();
-      go = await askModal(u, "Next Challenger", "Move one band toward " + nm(f) + ", to " + esc(ZS()[z].name) + (hz ? ", which is a hazard (" + esc(hz.name) + ")" : "") + "?", [{ label: "Move", text: "This doesn't use your free move, and it isn't a Withdraw.", v: true }, { label: "Stay here", v: false }]);
+      go = await askModal(u, "Next Challenger", "Move one band toward " + nm(f) + ", to " + esc(ZS()[z].name) + (hz ? ", which is a hazard (" + esc(hz.name) + ")" : "") + "?", [{ label: "Move", text: "This doesn't use your free move, and it isn't a Withdraw.", v: true, z: z }, { label: "Stay here", v: false }]);
     }
     if (go && alive(u)) await stepUnit(u, dir, "slip", true);
   }
@@ -12960,7 +12975,7 @@
         render();
         to = await askModal(u, "Footwork", nm(f) + " moves, and " + nm(u) + " can move one band too. This is once a round, and it isn't a Withdraw.", links(u.pos).map(function (z) {
           var hz = feat(z, 0, "hazard", u);
-          return { label: ZS()[z].name, text: bandName(dist(z, f.pos)) + " from " + f.name + (hz ? ", " + hz.name.toLowerCase() + " (hazard)" : "") + (feat(z, 0, "high") ? ", high ground" : "") + (feat(z, 0, "cover") ? ", cover" : ""), v: z + 1 };
+          return { label: ZS()[z].name, text: bandName(dist(z, f.pos)) + " from " + f.name + (hz ? ", " + hz.name.toLowerCase() + " (hazard)" : "") + (feat(z, 0, "high") ? ", high ground" : "") + (feat(z, 0, "cover") ? ", cover" : ""), v: z + 1, z: z };
         }).concat([{ label: "Stay here", v: 0 }]), "kp-mgrid");
         to = to ? to - 1 : null;
       } else if (!bloodied(u) && band(u, f) > reachOf(u)) { // the computer keeps its foe in reach
@@ -15419,7 +15434,7 @@
     if (me && u === me && !G.busy && (!UI.pending || (UI.pending.id === "Sprint" || UI.pending.id === "Rush"))) cls += " kp-drag";
     var gw = gmWait();
     if (gw && gw.ts.indexOf(u.id) >= 0 && band(gw.u, u) <= gw.u.reach) cls += " kp-inreach";
-    if (gw && gmSame(gw, u.id)) cls += " kp-tgtable";
+    if (gw && gmSame(gw, u.id) || askFor("on", u.id) >= 0) cls += " kp-tgtable";
     var pa = me && UI.pending && !G.busy ? actionById(UI.pending.id) : null;
     if (pa && targets(pa, me) && u.side === "foe" && alive(u)) cls += pa.avail(me, u) ? " kp-tgtno" : " kp-tgtable";
     if (pa && pa.picker && u.side === "pc" && !G.busy && alliesFor(pa, me).indexOf(u) >= 0 && !aimWhy(pa, me, byId(UI.sel))) cls += " kp-tgtable";
@@ -15629,13 +15644,13 @@
     // topped, or flat-topped when the map is on its side) is the tap target
     var hexIn = pt ? "0,50 25,0 75,0 100,50 75,100 25,100" : "50,0 100,25 100,75 50,100 0,75 0,25";
     var hi = [], boxes = [];
-    var zpick = zonePick(me);
+    var zpick = zonePick(me), asking = !!(askedMe() || {}).pick;
     Z.forEach(function (z) {
       var c = z.i, r = z.r;
       var us = G.units.filter(function (u) { return u.pos === c && !u.gone; });
       var lab = ref ? bandName(Math.max(dist(c, ref.pos), alt(ref))) : ""; // the ground there, from where they are
       var fs = featsAt(c);
-      var mi = zpick ? null : moveInfo(c, 0), reach = mi ? myStepTo(c, 0) : "";
+      var mi = zpick || asking ? null : moveInfo(c, 0), reach = mi ? myStepTo(c, 0) : "";
       var inr = me && reachOf(me) >= 1 && Math.max(dist(c, me.pos), alt(me)) <= reachOf(me);
       var here = ref && c === ref.pos;
       var cls = (here ? " kp-zs-here" : "") + (reach ? " kp-zs-reach" : "") + (inr && !reach ? " kp-zs-zreach" : "") + (mi && /⚠/.test(reach) ? " kp-zs-danger" : "") + (UI.card && UI.card.type === "zone" && UI.card.col === c ? " kp-zs-card" : "");
@@ -15649,6 +15664,7 @@
       var pp = myPush() && UI.pushPick.opts.indexOf(c) >= 0 ? pushHz(c) : null;
       if (pp) evs += " kp-pushopt kp-aoe kp-aoe-" + (pp.hz ? "danger" : "push");
       else if (zpick && zpick.indexOf(c) >= 0) evs += " kp-zpick" + (UI.pending.dest === c ? " kp-zpick-on" : "");
+      else if (askFor("z", c) >= 0) evs += " kp-zpick";
       var traps = (G.traps || []).filter(function (tr) { return tr.z === c && alive(byId(tr.by)); });
       boxes.push('<div class="kp-col kp-dz' + (reach ? " kp-reach" : "") + evs + (cls && D3.now ? '" data-zs="' + cls : "") + '" data-col="' + c + '" data-row="0" style="left:' + (bx[0] / W * 100).toFixed(3) + "%;top:" + (bx[1] / H * 100).toFixed(3) + "%;width:" + (bx[2] / W * 100).toFixed(3) + "%;height:" + (bx[3] / H * 100).toFixed(3) + "%;padding:" + pad.map(function (v) { return (v / W * 100).toFixed(2) + "%"; }).join(" ") + '">' +
         '<svg class="kp-hexo" viewBox="0 0 100 100" preserveAspectRatio="none"><polygon class="kp-hexp" points="' + hexIn + '">' + (reach ? "<title>" + esc(reach) + "</title>" : "") + "</polygon></svg>" +
@@ -16534,14 +16550,93 @@
     var t = byId(UI.pushPick.t), hz = t && feat(c, 0, "hazard", t);
     return { hz: hz, tag: hz ? (UI.pushPick.go ? "go" : "push") + " here ⚠ " + Math.max(2, hz.dmg || 2) + " dmg" : UI.pushPick.go ? "go here" : "push here" };
   }
-  // picking where a push sends its target: the map stays live, so this is
-  // a bar rather than a dialog; tap a gold hex or a button
+  // ---- questions in a fight
+  // The box a question comes in. The map stays live behind it: it can be moved about, zoomed and read, and
+  // when the answer is a fighter or a hex (`pick`) that's lit there too, and a tap on it answers. The box can
+  // be dragged by its heading and folded down to it. Where you leave it is where the next ones open.
+  var ASK_KEY = "ksbd-play-ask", askAt = null;
+  try { askAt = JSON.parse(localStorage.getItem(ASK_KEY) || "null"); } catch (e) { /* no storage */ }
+  if (!askAt || !(askAt.x >= 0 && askAt.x <= 1 && askAt.y >= 0 && askAt.y <= 1)) askAt = null;
+  function saveAsk() { try { if (askAt) localStorage.setItem(ASK_KEY, JSON.stringify(askAt)); else localStorage.removeItem(ASK_KEY); } catch (e) { /* no storage */ } }
+  function askBox(o) {
+    var fold = UI.askFold === o.of;
+    return '<div class="kp-modal kp-asking' + (o.pick ? " kp-askpick" : "") + (fold ? " kp-askfold" : "") + '" role="dialog" aria-label="' + esc(o.title) + '"><div class="kp-mbox kp-askbox ' + (o.cls || "") + '">' +
+      '<div class="kp-askh" data-askgrip="1" title="Drag to move. Double-click to put it back"><i class="kp-askdots" aria-hidden="true"></i><h3>' + esc(o.title) + "</h3>" +
+      '<button type="button" class="kp-askx" data-askfold="1" aria-expanded="' + !fold + '" aria-label="' + (fold ? "Show the choices" : "Fold this away") + '" title="' + (fold ? "Show the choices" : "Fold this away") + '"></button></div>' +
+      (o.pick ? '<p class="kp-askhow">' + tapWord() + " " + o.pick + ".</p>" : "") +
+      '<div class="kp-askb">' + (o.body ? "<p>" + o.body + "</p>" : "") + (o.more || "") + '<div class="kp-mopts">' + o.opts + "</div></div></div></div>";
+  }
+  // which option a fighter ("on") or a hex ("z") on the map stands for, or -1
+  function askFor(k, id) {
+    var m = askedMe();
+    if (!m || !m.pick) return -1;
+    for (var i = 0; i < m.opts.length; i++) if (m.opts[i][k] === id && !m.opts[i].off && optMine(m.opts[i])) return i;
+    return -1;
+  }
+  function askWho() { var m = askedMe(); return m && m.pick && byId(m.who[0]) || null; }
+  function askKey() { var m = askedMe(); return m && m.pick ? m.title + "|" + m.opts.map(function (o) { return o.on || o.z; }).join() : ""; }
+  // the option under a tap on the map
+  function askHit(el) {
+    var tk = el.closest(".kp-board .kp-tok"), i = tk ? askFor("on", tk.dataset.unit) : -1, c = el.closest(".kp-board .kp-col");
+    if (i >= 0 || !c) return i;
+    if ((i = askFor("z", +c.dataset.col)) >= 0) return i;
+    // the ground under a lit fighter is the fighter, if they're the only one lit there
+    var on = tk ? [] : c.querySelectorAll(".kp-tok.kp-tgtable");
+    return on.length === 1 ? askFor("on", on[0].dataset.unit) : -1;
+  }
+  // pointing at a choice shows it on the map, and the other way round
+  function askHot(i) {
+    if (UI.askHot === i) return;
+    UI.askHot = i;
+    root.querySelectorAll(".kp-askhot").forEach(function (e) { e.classList.remove("kp-askhot", "kp-zpick-on"); });
+    var m = askedMe(), p = !m && myPush(), o = i === null ? null : m ? m.opts[i] : p ? { z: +i } : null;
+    if (o) {
+      var b = root.querySelector(m ? '.kp-askbox [data-mopt="' + i + '"]' : '.kp-askbox [data-pushto="' + i + '"]'), t = o.on ? root.querySelector('.kp-board .kp-tok[data-unit="' + o.on + '"]') : null, z = o.z !== undefined ? root.querySelector('.kp-board .kp-col[data-col="' + o.z + '"]') : null;
+      if (b) b.classList.add("kp-askhot"); if (t) t.classList.add("kp-askhot"); if (z) z.classList.add("kp-askhot", "kp-zpick-on");
+    }
+    if (D3.now) D3.relight();
+  }
+  // where the box can go: the part of the map the panels leave clear, or a small screen's whole window
+  function askRoom() { var f = mapFills() && mapFree(), h = window.innerHeight; return f ? { left: f.left, top: f.top, right: f.right, bottom: Math.min(f.bottom, h) } : { left: 0, top: 0, right: window.innerWidth, bottom: h }; }
+  // Put the box where it was left, or where it hides the least of what can be picked and of who is fighting.
+  // A small screen has it along the bottom until it's moved.
+  function placeAsk() {
+    var w = root.querySelector(".kp-asking"), b = w && w.firstChild, of = UI.modal || UI.pushPick;
+    UI.askHot = null;
+    if (!b) { UI.askSpot = null; return; }
+    var low = !askAt && !mapFills(); w.classList.toggle("kp-asklow", low); w.classList.toggle("kp-askput", !low); // before it's measured: it's narrower when it floats
+    if (low) return;
+    var f = askRoom(), g = 10;
+    var room = { x: Math.max(0, f.right - f.left - b.offsetWidth - 2 * g), y: Math.max(0, f.bottom - f.top - b.offsetHeight - 2 * g) };
+    function put(x, y) { b.style.left = Math.round(f.left + g + clamp(x, 0, 1) * room.x) + "px"; b.style.top = Math.round(f.top + g + clamp(y, 0, 1) * room.y) + "px"; }
+    if (askAt) { put(askAt.x, askAt.y); return; }
+    var s = UI.askSpot;
+    if (!s || s.of !== of) {
+      var over = [];
+      root.querySelectorAll(".kp-board .kp-tok, .kp-board .kp-dz.kp-zpick, .kp-board .kp-dz.kp-pushopt").forEach(function (e) { over.push([e.getBoundingClientRect(), e.matches(".kp-dz, .kp-tgtable") ? 4 : 1]); });
+      root.querySelectorAll(".kpa-log, [data-d3], [data-zoomfit]").forEach(function (e) { over.push([e.getBoundingClientRect(), 1]); });
+      s = [[0.5, 0], [0.5, 1], [1, 0], [1, 1], [0, 0], [1, 0.5], [0, 0.5], [0, 1]].map(function (q) {
+        var l = f.left + g + q[0] * room.x, t = f.top + g + q[1] * room.y, r = l + b.offsetWidth, m = t + b.offsetHeight, n = 0;
+        over.forEach(function (o) { var k = o[0], a = Math.min(r, k.right) - Math.max(l, k.left), h = Math.min(m, k.bottom) - Math.max(t, k.top); if (a > 0 && h > 0) n += o[1] * a * h / Math.max(1, k.width * k.height); });
+        return { of: of, x: q[0], y: q[1], n: n };
+      }).reduce(function (a, c) { return c.n < a.n - 0.05 ? c : a; });
+      UI.askSpot = s;
+    }
+    put(s.x, s.y);
+  }
+  // picking where a push sends its target: tap a gold hex or a name
   function pushBarHtml() {
     var p = myPush(); if (!p) return NET.on ? NET.waitHtml() : "";
     var t = byId(p.t);
-    return '<div class="kp-pushbar" role="group" aria-label="' + esc(p.title) + '"><b>' + esc(p.title) + "</b><span>Tap a gold hex or a name:</span>" +
-      p.opts.map(function (c) { var h = pushHz(c); return '<button type="button" class="kp-btn kp-sm' + (h.hz ? " kp-pushhz" : "") + '" data-pushto="' + c + '">' + esc(ZS()[c].name) + (h.hz ? " ⚠ " + Math.max(2, h.hz.dmg || 2) + " dmg" : "") + "</button>"; }).join("") +
-      (p.optional ? '<button type="button" class="kp-btn kp-sm" data-pushto="none">' + (p.go ? "Let it go" : "Leave " + esc(t ? t.name : "it") + " where it is") + "</button>" : "") + "</div>";
+    return askBox({ of: UI.pushPick, title: p.title, cls: "kp-mgrid", pick: "a lit tile, or pick below",
+      opts: p.opts.map(function (c) { var h = pushHz(c); return '<button type="button" class="kp-btn kp-mopt kp-askz' + (h.hz ? " kp-pushhz" : "") + '" data-pushto="' + c + '"><span>' + esc(ZS()[c].name) + "</span>" + (h.hz ? "<small>⚠ " + esc(h.hz.name) + ", " + Math.max(2, h.hz.dmg || 2) + " dmg</small>" : "") + "</button>"; }).join("") +
+        (p.optional ? '<button type="button" class="kp-btn kp-mopt kp-askno" data-pushto="none"><span>' + (p.go ? "Let it go" : "Leave " + esc(t ? t.name : "it") + " where it is") + "</span></button>" : "") });
+  }
+  function askOpt(o, i) {
+    if (!optMine(o)) return "";
+    var u = o.on && byId(o.on), no = o.v === null || o.v === 0 || o.dim;
+    return '<button type="button" class="kp-btn kp-mopt' + (no ? " kp-askno" : " kp-main") + (o.dim ? " kp-mlose" : "") + (u ? " kp-asku kp-asku-" + u.side : o.z !== undefined ? " kp-askz" : "") + '"' + (o.off ? " disabled" : "") + ' data-mopt="' + i + '">' +
+      (u ? '<i class="kp-askf" aria-hidden="true">' + face(u, initials(u.name)) + "</i>" : "") + "<span>" + esc(o.label) + "</span>" + (o.text ? "<small>" + esc(o.text) + "</small>" : "") + "</button>";
   }
   function modalHtml() {
     var m = askedMe();
@@ -16549,8 +16644,9 @@
     if (!m && UI.hand) { var hb = CAMP.handBox(); if (hb) return hb; }
     if (!m && UI.stances && !(UI.pushPick && reader())) { var sb = stanceBox(); if (sb) return sb; }
     if (!m) return UI.pushPick ? pushBarHtml() : BAG.html() || toolsHtml() || pushBarHtml();
-    return '<div class="kp-modal" role="dialog" aria-modal="true"><div class="kp-mbox ' + (m.cls || "") + '"><h3>' + esc(m.title) + "</h3>" + (m.body ? "<p>" + m.body + "</p>" : "") + (NET.on ? NET.limitHtml(m) : "") + '<div class="kp-mopts">' +
-      m.opts.map(function (o, i) { return !optMine(o) ? "" : '<button type="button" class="kp-btn kp-mopt' + (o.v === null || o.v === 0 || o.dim ? "" : " kp-main") + (o.dim ? " kp-mlose" : "") + '"' + (o.off ? " disabled" : "") + ' data-mopt="' + i + '"><span>' + esc(o.label) + "</span>" + (o.text ? "<small>" + esc(o.text) + "</small>" : "") + "</button>"; }).join("") + "</div></div></div>";
+    var on = m.opts.some(function (o) { return o.on; }), z = m.opts.some(function (o) { return o.z !== undefined; });
+    return askBox({ of: m, title: m.title, body: m.body, cls: m.cls, more: NET.on ? NET.limitHtml(m) : "", opts: m.opts.map(askOpt).join(""),
+      pick: m.pick ? (on && z ? "someone or somewhere lit on the map" : z ? "a lit tile" : "someone lit on the map") + ", or pick below" : "" });
   }
 
   var zoom = { k: 1, base: 1 }, pinch = null, pan = null, MOUSE = window.matchMedia("(hover: hover) and (pointer: fine)");
@@ -16749,6 +16845,7 @@
         if (UI.look) lookAt(UI.look);
       }
     }
+    placeAsk();
     UI.look = null; zoom.look = false;
     if (fxQueue.length) flushFx(); // once the map has stopped moving, so they land on the right heads
     hear();
@@ -16997,7 +17094,7 @@
       var dr = dressOf(u) || { m: "", z: 1 }, as = u.kind === "mob" ? "crowd of foes" : u.side === "pc" ? "hero" : "foe";
       return { id: u.id, zone: u.pos, side: u.side, up: alt(u), color: c, size: dr.z * (u.kind === "Legend" ? 1.45 : u.kind === "elite" || lent(u) === "jagganoth" ? 1.2 : u.crew ? 0.85 : 1), bodies: u.kind === "mob" ? Math.max(1, u.bodies) : 0, down: !!u.down,
         looks: dr.m === "plain" ? [as] : [dr.m, lent(u) || twin(u) || first(u), u.tpl || u.key || u.def && u.def.key || "", LOOKS.SAME[u.tpl || u.key] || "", as],
-        ring: has("kp-tgtable") ? u.side === "pc" ? "#58e0cc" : "#ff6a48" : has("kp-act") ? "#ffd77e" : has("kp-sel") ? "#e0523c" : has("kp-ready") ? "#58e0cc" : "" };
+        ring: has("kp-askhot") ? "#fff0b0" : has("kp-tgtable") ? u.side === "pc" ? "#58e0cc" : "#ff6a48" : has("kp-act") ? "#ffd77e" : has("kp-sel") ? "#e0523c" : has("kp-ready") ? "#58e0cc" : "" };
     }
     function pet3(u) { return { id: petId(u), zone: u.pet.c, side: "pc", up: 0, color: DICE.color(u), size: 1, bodies: 0, down: false, looks: ["hound"], ring: "", pet: true }; }
     // and a pair with one stat block, told apart by name. Nameless Pursuers take turns: the ring dancer, the archer, the frog
@@ -17015,6 +17112,8 @@
     function first(u) { return String(u.name).toLowerCase().split(/[\s\d]/)[0]; }
     // the lit hexes, from the same classes that light them on the flat map
     var AOE = { danger: "#ff4d3a", hit: "#e0644a", maybe: "#e0a04a", ally: "#5aa0e6", land: "#b07ae0", push: "#d8b24a" };
+    // the same fighters and hexes, lit another way
+    self.relight = function () { if (self.now) { view.setUnits(G.units.filter(function (u) { return !u.gone; }).map(unit3).concat(pets().map(pet3)), ms(420)); self.marks(); } };
     self.marks = function () {
       if (!self.now || !Object.keys(zs).every(function (i) { return zs[i].isConnected; })) return; // halfway through a redraw: attach() does it
       view.setMarks(Object.keys(zs).map(function (i) {
@@ -17122,11 +17221,11 @@
     self.whole = function () { hands = true; view.look(open(true), ms(400)); buttons(); };
     // follow the fight, as followFight() does on the flat map: as little as it takes to show whoever acts, then whoever they aim at, then the rest
     function follow() {
-      var act = G.turn && G.turn.u || null, sel = byId(UI.sel), k = [act && act.id, act && act.pos, UI.pending && UI.pending.id, UI.sel, sel && sel.pos, UI.logOpen].join();
+      var act = G.turn && G.turn.u || null, sel = byId(UI.sel), k = [act && act.id, act && act.pos, UI.pending && UI.pending.id, UI.sel, sel && sel.pos, UI.logOpen, askKey()].join();
       if (zoom.look) { hands = false; if (!start3()) { key = k; return; } key = null; }
       if (held && held.on || touch || k === key && !UI.look) return;
       key = k;
-      var me = byId(UI.look) || act || zoom.look && sideOf("pc")[0]; if (!me) return;
+      var me = byId(UI.look) || askWho() || act || zoom.look && sideOf("pc")[0]; if (!me) return;
       var from = view.goal(), best = null;
       view.rest(function () {
         function box(id) { var a = view.unit(id, true), w = a && Math.max(30, (a.feet.y + 8 - a.head.y) * 0.31 + 4); return a && { l: Math.min(a.feet.x, a.head.x) - w, r: Math.max(a.feet.x, a.head.x) + w, t: a.head.y - Math.max(44, toks.reduce(function (n, k) { return k.id === id ? k.badge : n; }, 0)), b: a.feet.y + 10 }; }
@@ -17407,13 +17506,13 @@
   // zones they're picking from, everyone else, then the steps they can take, nearest first. It stays where you put it until one of those changes.
   function followFight() {
     var v = mapView(), act = G.turn && G.turn.u || zoom.look && sideOf("pc")[0] || null, sel = byId(UI.sel);
-    var key = [act && act.id, act && act.pos, UI.pending && UI.pending.id, UI.sel, sel && sel.pos, UI.logOpen].join();
+    var key = [act && act.id, act && act.pos, UI.pending && UI.pending.id, UI.sel, sel && sel.pos, UI.logOpen, askKey()].join();
     if (pinch || pan && pan.on || key === UI.followed && !UI.look && !zoom.look) return null;
     UI.followed = key;
-    if (!act && !UI.look) return null;
+    if (!act && !UI.look && !askWho()) return null;
     function tok(id) { return id && v.querySelector('.kp-tok[data-unit="' + id + '"]'); }
     function all(q) { return Array.prototype.slice.call(v.querySelectorAll(q)); }
-    var me = tok(UI.look) || tok(act && act.id); if (!me) return null;
+    var me = tok(UI.look) || tok((askWho() || act || {}).id); if (!me) return null;
     var o = me.getBoundingClientRect(), far = function (e) { var r = e.getBoundingClientRect(); return Math.hypot(r.left - o.left, r.top - o.top); };
     var near = function (a, b) { return far(a) - far(b); };
     var list = [me, tok(act && act.id), tok(UI.sel)].concat(all(".kp-tok.kp-tgtable").sort(near), all(".kp-dz.kp-zpick, .kp-dz.kp-pushopt").sort(near), all(".kp-tok").sort(near), all(".kp-dz.kp-reach").sort(near));
@@ -17430,7 +17529,7 @@
   // drawn small enough to show you and your target, or everyone if they'd still be a
   // comfortable size, and moved to show them.
   function handRoom(v) {
-    var r = v.getBoundingClientRect(), low = root.querySelector(".kpa-pend, .kpa-told"), b = low && low.offsetHeight ? Math.min(r.bottom, low.getBoundingClientRect().top) : r.bottom;
+    var r = v.getBoundingClientRect(), low = root.querySelector(".kp-asklow") || root.querySelector(".kpa-pend, .kpa-told"), b = low && low.offsetHeight ? Math.min(r.bottom, low.getBoundingClientRect().top) : r.bottom;
     return { left: r.left, right: r.right, top: r.top, bottom: Math.max(b, r.top + 60) };
   }
   // call it with the board at its normal size
@@ -17460,15 +17559,15 @@
   function zoomLow() { return zoom.turn && !mapFills() ? Math.min(1, zoom.turn.k) : 1; }
   // whoever acts and whoever they aim at stay in sight; it stays where you put it until that changes
   function followHand() {
-    var v = mapView(), act = G.turn && G.turn.u || zoom.look && sideOf("pc")[0] || null, w = myWait(), mine = w && w.kind === "act" ? w.u : null;
+    var v = mapView(), act = G.turn && G.turn.u || askWho() || zoom.look && sideOf("pc")[0] || null, w = myWait(), mine = w && w.kind === "act" ? w.u : null;
     if (!v || pinch || pan && pan.on || !act) return;
     var aim = UI.aimAt && UI.aimAt.by === act.id && UI.aimAt.no === G.turnNo ? byId(UI.aimAt.to) : null, t = mine ? byId(UI.sel) : aim, turn = act.id + ":" + G.turnNo + !!mine;
-    var key = [turn, act.pos, t && t.id, t && t.pos, UI.pending && UI.pending.id].join(), was = UI.followed, drawn = zoom.auto ? zoom.k : zoom.drawn;
+    var key = [turn, act.pos, t && t.id, t && t.pos, UI.pending && UI.pending.id, askKey()].join(), was = UI.followed, drawn = zoom.auto ? zoom.k : zoom.drawn;
     if (key === was && drawn === zoom.drawn && !zoom.look && !UI.look) return;
     UI.followed = key; zoom.drawn = drawn;
     function all(q) { return Array.prototype.slice.call(v.querySelectorAll(q)); }
     function tok(u) { return u && v.querySelector('.kp-tok[data-unit="' + u.id + '"]'); }
-    var me = tok(byId(UI.look)) || tok(act); if (!me) return;
+    var me = tok(byId(UI.look)) || tok(askWho()) || tok(act); if (!me) return;
     var o = me.getBoundingClientRect(), far = function (e) { var r = e.getBoundingClientRect(); return Math.hypot(r.left - o.left, r.top - o.top); }, near = function (a, b) { return far(a) - far(b); };
     var list = [me, tok(act), tok(t)].concat(all(".kp-tok.kp-tgtable").sort(near), all(".kp-dz.kp-zpick, .kp-dz.kp-pushopt").sort(near), mine ? all(".kp-tok.kp-foe").sort(near).concat(all(".kp-tok").sort(near), all(".kp-dz.kp-reach").sort(near)) : []);
     frame(list.filter(function (e, i, l) { return e && l.indexOf(e) === i; }), !!mine && String(was).indexOf(turn) !== 0, handRoom(v));
@@ -18383,6 +18482,31 @@
   ["pointerup", "pointercancel", "pointermove"].forEach(function (n) {
     root.addEventListener(n, function (ev) { if (n === "pointermove" && ev.pointerType === "mouse") return; if (n !== "pointermove" || (Math.abs(ev.movementX) + Math.abs(ev.movementY) > 6)) clearTimeout(pressTimer); });
   });
+  // drag a question by its heading
+  var grip = null;
+  root.addEventListener("pointerdown", function (ev) {
+    var h = ev.target.closest("[data-askgrip]");
+    if (!h || ev.target.closest("button") || ev.pointerType === "mouse" && ev.button !== 0) return;
+    var r = h.parentNode.getBoundingClientRect();
+    grip = { pid: ev.pointerId, dx: ev.clientX - r.left, dy: ev.clientY - r.top, x: ev.clientX, y: ev.clientY, on: false };
+  });
+  document.addEventListener("pointermove", function (ev) {
+    if (!grip || ev.pointerId !== grip.pid) return;
+    if (!grip.on && Math.abs(ev.clientX - grip.x) + Math.abs(ev.clientY - grip.y) < 5) return;
+    var b = root.querySelector(".kp-askbox"); if (!b) { grip = null; return; }
+    var f = askRoom(), g = 10;
+    grip.on = true; ev.preventDefault();
+    askAt = { x: clamp((ev.clientX - grip.dx - f.left - g) / Math.max(1, f.right - f.left - b.offsetWidth - 2 * g), 0, 1), y: clamp((ev.clientY - grip.dy - f.top - g) / Math.max(1, f.bottom - f.top - b.offsetHeight - 2 * g), 0, 1) };
+    placeAsk();
+  });
+  ["pointerup", "pointercancel"].forEach(function (n) { document.addEventListener(n, function (ev) { if (grip && ev.pointerId === grip.pid) { if (grip.on) saveAsk(); grip = null; } }); });
+  root.addEventListener("dblclick", function (ev) { if (ev.target.closest("[data-askgrip]") && !ev.target.closest("button")) { askAt = UI.askSpot = null; saveAsk(); render(); } });
+  // pointing at a choice lights it on the map, and pointing at the map lights the choice
+  root.addEventListener("pointerover", function (ev) {
+    if (ev.pointerType !== "mouse" || !root.querySelector(".kp-askpick")) return;
+    var b = ev.target.closest(".kp-askbox [data-mopt], .kp-askbox [data-pushto]"), c = ev.target.closest(".kp-board .kp-col.kp-pushopt"), i = b ? b.dataset.mopt || b.dataset.pushto : askedMe() ? askHit(ev.target) : c ? c.dataset.col : -1;
+    askHot(i === "none" || +i < 0 ? null : +i);
+  });
   // drag your own token onto a lit zone to move there (mouse or touch)
   var drag = null;
   root.addEventListener("pointerdown", function (ev) {
@@ -18676,6 +18800,10 @@
     if (suppressClick) { suppressClick = false; ev.held = true; ev.preventDefault(); return; }
     if (ev.target.closest("[data-zoomfit]")) { zoomBtn(); return; }
     var d3 = ev.target.closest("[data-d3]"); if (d3) { D3.click(d3.dataset.d3); return; }
+    if (ev.target.closest("[data-askfold]")) { UI.askFold = UI.askFold ? null : UI.modal || UI.pushPick; UI.askSpot = null; render(); return; }
+    // a question about a fighter or a hex: a tap on it is the answer
+    var ah = G && UI.screen === "play" && askedMe() && askedMe().pick && root.contains(ev.target) ? askHit(ev.target) : -1;
+    if (ah >= 0) { answer(ah); return; }
     // picking where a push goes: a tap anywhere in a lit hex picks it
     var pz = myPush() && !askedMe() && ev.target.closest(".kp-board .kp-col.kp-pushopt");
     if (pz && root.contains(pz)) { sendPush(+pz.dataset.col); return; }
@@ -18884,7 +19012,7 @@
       PERKS: PERKS, perksOf: perksOf, rollFlame: rollFlame, flameEst: flameEst, dropHalo: dropHalo, hurtBy: hurtBy, // Attribute perks
       pairAt: pairAt, climbAway: climbAway, // The Shadow Arts
       bonusNow: bonusNow, clubWith: clubWith, foeRushIn: foeRushIn, // Demon Flips the Cart
-      gmatch: gmatch, shameOn: shameOn, clashAdd: clashAdd, foeMayClash: foeMayClash, abNamed: abNamed, bleedNow: bleedNow, clashForBid: clashForBid, secondOne: secondOne, useInt: useInt, seesNear: seesNear, duelDue: duelDue, duelStart: duelStart, challenged: challenged, render: render, gPush: gPush, gEstDmg: gEstDmg, clearStatus: clearStatus, canAnswer: canAnswer, wagerRange: wagerRange, setFire: setFire, fuelWhy: fuelWhy, clanTurn: clanTurn, headsAct: headsAct, headMove: headMove, seesComing: seesComing, rescueCost: rescueCost, justHead: justHead, gcond: gcond, airPalms: airPalms, wagerChoices: wagerChoices, gIntCost: gIntCost, judge: judge, drawBow: drawBow, holdOn: holdOn, syncHatred: syncHatred, gIntSpend: gIntSpend, gctx: gctx, aiForm: aiForm, aiArcher: aiArcher, restUp: restUp, wounds: function () { return UI.setup.wounds || {}; }, clarityOf: clarityOf, canMove: canMove, openEye: openEye, given: given, conviction: conviction, contemptOf: contemptOf, aiPride: aiPride, preySeen: preySeen, takeable: takeable, breathIn: breathIn, aiTake: aiTake, takeTurn: takeTurn, burnFuel: burnFuel, aiFurnace: aiFurnace, depthOf: depthOf, burdenOf: burdenOf, armWhy: armWhy, aimLost: aimLost, hitChance: hitChance, isSorcery: isSorcery, lendSkin: lendSkin, foeAreaHit: foeAreaHit, aiGem: aiGem, soulEnd: soulEnd, gpushImmune: gpushImmune, isStill: isStill, turnWith: turnWith, turnStake: turnStake, circleWaits: circleWaits, changeForm: changeForm, heroNow: heroNow, elementsOf: elementsOf, breakSeal: breakSeal, gunEmpty: gunEmpty, loadGun: loadGun, giveVertigo: giveVertigo, spinSettle: spinSettle, withdrawCost: withdrawCost, mountHurt: mountHurt, mountKind: mountKind, gflag: gflag, slowU: slowU, restUp: restUp, gmTool: gmTool, aiFlame: aiFlame, boons: boons, foePlan: foePlan, zoneRisk: zoneRisk, foeZones: foeZones, attackWorth: attackWorth, foeHit: foeHit, moveAway: moveAway, awayCell: awayCell, pushChoices: pushChoices, pushPick: pushPick, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, previewArea: previewArea, undo: undo, canUndo: canUndo, rng: RNG,
+      gmatch: gmatch, shameOn: shameOn, clashAdd: clashAdd, foeMayClash: foeMayClash, abNamed: abNamed, bleedNow: bleedNow, clashForBid: clashForBid, secondOne: secondOne, useInt: useInt, seesNear: seesNear, askModal: askModal, duelDue: duelDue, duelStart: duelStart, challenged: challenged, render: render, gPush: gPush, gEstDmg: gEstDmg, clearStatus: clearStatus, canAnswer: canAnswer, wagerRange: wagerRange, setFire: setFire, fuelWhy: fuelWhy, clanTurn: clanTurn, headsAct: headsAct, headMove: headMove, seesComing: seesComing, rescueCost: rescueCost, justHead: justHead, gcond: gcond, airPalms: airPalms, wagerChoices: wagerChoices, gIntCost: gIntCost, judge: judge, drawBow: drawBow, holdOn: holdOn, syncHatred: syncHatred, gIntSpend: gIntSpend, gctx: gctx, aiForm: aiForm, aiArcher: aiArcher, restUp: restUp, wounds: function () { return UI.setup.wounds || {}; }, clarityOf: clarityOf, canMove: canMove, openEye: openEye, given: given, conviction: conviction, contemptOf: contemptOf, aiPride: aiPride, preySeen: preySeen, takeable: takeable, breathIn: breathIn, aiTake: aiTake, takeTurn: takeTurn, burnFuel: burnFuel, aiFurnace: aiFurnace, depthOf: depthOf, burdenOf: burdenOf, armWhy: armWhy, aimLost: aimLost, hitChance: hitChance, isSorcery: isSorcery, lendSkin: lendSkin, foeAreaHit: foeAreaHit, aiGem: aiGem, soulEnd: soulEnd, gpushImmune: gpushImmune, isStill: isStill, turnWith: turnWith, turnStake: turnStake, circleWaits: circleWaits, changeForm: changeForm, heroNow: heroNow, elementsOf: elementsOf, breakSeal: breakSeal, gunEmpty: gunEmpty, loadGun: loadGun, giveVertigo: giveVertigo, spinSettle: spinSettle, withdrawCost: withdrawCost, mountHurt: mountHurt, mountKind: mountKind, gflag: gflag, slowU: slowU, restUp: restUp, gmTool: gmTool, aiFlame: aiFlame, boons: boons, foePlan: foePlan, zoneRisk: zoneRisk, foeZones: foeZones, attackWorth: attackWorth, foeHit: foeHit, moveAway: moveAway, awayCell: awayCell, pushChoices: pushChoices, pushPick: pushPick, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, previewArea: previewArea, undo: undo, canUndo: canUndo, rng: RNG,
       talentNow: talentNow, rulesNow: rulesNow, breathOf: breathOf, aiFree: aiFree, dist: dist, bandName: bandName, farAim: farAim, alt: alt, flies: flies, liftInfo: liftInfo, lift: lift, fall: fall, fallCheck: fallCheck, aiLevel: aiLevel, toward: toward, hazHurt: hazHurt, blackFlame: blackFlame, goesFirst: goesFirst, takeTurn: takeTurn, gBefore: gBefore, askModal: askModal, checkOver: checkOver, gRun: gRun, gtrig: gtrig, action: actionById, defense: defense, armorOf: armorOf, gimmune: gimmune, press: press, strike: strike, foeSignature: foeSignature, runGame: runGame, gfx: gfx, gatk: gatk, gsum: gsum, gtag: gtag, gambit: gambit, restUp: restUp, freeMove: freeMove, stepUnit: stepUnit, gmChoices: gmChoices, nextFoe: nextFoe, startTurn: startTurn, endTurn: endTurn, bladeThirst: bladeThirst, beastChange: beastChange, savage: savage, claws: claws, given: given, swung: swung, heal: heal, beastVigor: beastVigor, formsOf: formsOf, lastMoon: lastMoon, aiHeroTurn: aiHeroTurn, newTurnCtx: newTurnCtx, setStatus: setStatus, defeat: defeat, reachOf: reachOf, feat: feat, guardOf: guardOf, foeTurn: foeTurn, addFlame: addFlame, gIntPre: gIntPre, foeAttacks: foeAttacks, gAsk: gAsk, cutFirst: cutFirst, hazHurt: hazHurt, gambit0: gambitCost, minWager: minWager, gIntOpts: gIntOpts, zoneEnter: zoneEnter, gShielded: gShielded, gainHalo: gainHalo, payer: payer, purse: purse, lieutCan: lieutCan, answer: answer, lieutSetup: lieutSetup, inDebt: inDebt, debtLimit: debtLimit, takeDebt: takeDebt, setup: UI.setup, exec: exec, gmTool: gmTool, saveSetup: saveSetup }
   };
 
