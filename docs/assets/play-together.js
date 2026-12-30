@@ -410,8 +410,8 @@ window.KSBDTogether = function (NET, A) {
       units: g.units.map(function (u) { return [JSON.parse(pack(u, units, u)), u.def ? u.key : null]; }),
       rest: JSON.parse(pack(rest, units, null)),
       waiting: w ? { kind: w.kind, foe: w.foe, ts: w.ts, opts: w.opts, u: w.u && w.u.id, ready: w.ready && w.ready.map(function (u) { return u.id; }) } : null,
-      modal: m ? { title: m.title, body: m.body, cls: m.cls, who: m.who, passed: m.passed, n: m.n, limit: m.limit,
-        opts: m.opts.map(function (o) { return { label: o.label, text: o.text, dim: o.dim, off: o.off, who: o.who, none: o.v === null || o.v === 0 }; }) } : null,
+      modal: m ? { title: m.title, body: m.body, cls: m.cls, pick: m.pick, who: m.who, passed: m.passed, n: m.n, limit: m.limit,
+        opts: m.opts.map(function (o) { return { label: o.label, text: o.text, dim: o.dim, off: o.off, who: o.who, on: o.on, z: o.z, none: o.v === null || o.v === 0 }; }) } : null,
       push: p ? { t: p.t, from: p.from, opts: p.opts, title: p.title, optional: p.optional, go: p.go, who: p.who } : null,
       undoL: A.inTurnUndo() ? A.undoLabel() : null
     };
