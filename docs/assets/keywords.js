@@ -41,7 +41,8 @@
         if (seen[k.n] || named(k, s.slice(0, from), s.slice(to))) continue;
         seen[k.n] = 1; frag = frag || document.createDocumentFragment();
         frag.appendChild(document.createTextNode(s.slice(at, from)));
-        var e = document.createElement("span"); e.className = "kw"; e.textContent = w; e.setAttribute("data-kw", w);
+        var e = document.createElement("key-word"); e.className = "kw"; // not a span: styles for the spans around it would catch it
+        e.textContent = w; e.setAttribute("data-kw", w);
         if (CREATOR && !t.parentNode.closest("button, label")) e.tabIndex = 0;
         frag.appendChild(e); at = to;
       }
