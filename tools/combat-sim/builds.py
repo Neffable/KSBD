@@ -326,7 +326,7 @@ BUILDS = {
     'Cutting, every cut': lambda T: dict(
         pen=1 + (T >= 4), line=2 if T >= 3 else 1, draw_cut=True, declared=(T + 1) // 2 + (T >= 5) if T >= 2 else 0,
         under=(T >= 2) * 2 + (T >= 5), **(dict(splash=dict(n=1, plus=0)) if T >= 3 else {}),
-        **(dict(stream=True, life_cut=True, imperceptible=True, **{'def': 2}) if T >= 5 else {})),
+        **(dict(stream=True, life_cut=True, **{'def': 2}) if T >= 5 else {})),
     # Sword Law since the rework of 29 December 2026 (sword_law.py plays it by branch, against the old tree).
     # III: Law of Shape, Naked Instrument, Iron Wrist, Weight of the Blade, Blade Without Fear, Never Step Back.
     # V adds The Hand Becomes the Sword (keystone: +1 damage, +1 Armor, 1 HP per Tier) and Thought Is Slower.
@@ -810,7 +810,7 @@ def clash(a, t, m):
     rd = a.m.get('ride') if a.side == 'pc' and riding(a) else None
     if rd and (rd.get('edge') or rd.get('hooves') and rd['nature'] == 'shade' and a.speed >= 2):
         return False  # Off the Edge of the Map; Hooves, Wheels and Smoke
-    if t.mob is not None or a.mob is not None or m.get('imperceptible') or m.get('unseen') and (random.random() > PALM_NEAR if m['unseen'] == 'far' else not a.first_done) or clan_of(a).get('own') == 'Centipede' or clan_of(a).get('name') == 'Panther' and clan_of(a)['step'] >= 3 and a.sly or getattr(t, 'intr_round', 0) == ROUND[0]:
+    if t.mob is not None or a.mob is not None or m.get('unseen') and (random.random() > PALM_NEAR if m['unseen'] == 'far' else not a.first_done) or clan_of(a).get('own') == 'Centipede' or clan_of(a).get('name') == 'Panther' and clan_of(a)['step'] >= 3 and a.sly or getattr(t, 'intr_round', 0) == ROUND[0]:
         return False
     minds = lambda u: u.look if u.side == 'pc' and (u.m.get('eye') or {}).get('clash') else 0  # Refuse, the keystone
     bid = max(1, a.F + minds(a) - minds(t))

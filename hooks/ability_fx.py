@@ -947,7 +947,7 @@ PASSIVES = [
     (r"(?:Kick Them While Down: )?\+(\d) to hit Prone foes", lambda m: P("hit", n=int(m.group(1)), on="attack", **{"if": ["tSt:Prone"]})),
     (r"Your free move covers two bands", lambda m: P("freeMove", n=2)),
     (r"Sprint is free once per turn", lambda m: P("freeSprint", n=1)),
-    (r"No interrupts can be used against you during your turn", lambda m: P("noIntVs", n=1)),
+    (r"No interrupts can be used against you during your turn, except for a clash of wills", lambda m: P("noIntVs", n=1)),
     (r"Foes of a lower Tier can't clash your Strikes", lambda m: P("noClashLower", n=1)),
     (r"Your first attack each round counts as made from high ground, wherever you stand", lambda m: P("high", n=1, **iff("firstRound"))),
     (r"(?:Foes at Close|Foes at Close to you) take a curse on (?:Strikes|attacks) against you", lambda m: P("curseIn", n=1, **{"if": ["aClose"]})),
@@ -965,7 +965,7 @@ PASSIVES = [
     (r"You ignore hazards and push effects", lambda m: [P("immune", st=["push"]), P("nohaz", n=1)]),
     (r"(?:Your free move ignores Withdraw|Withdraw never costs you an action|Free move doesn't trigger Withdraw)", lambda m: P("freeWithdraw", n=1)),
     (r"\+(\d) HP per Tier|\+(\d) Guard|\+(\d) Armor", lambda m: P("stat", n=0)),  # in the creator's numbers already
-    (r"(?:[Dd]ifficult features(?: and hazards of the ground)? never slow you|in combat, you can't be slowed|Your free move ignores difficult features|Every move you make ignores difficult features: .+)",
+    (r"(?:[Dd]ifficult features(?: and hazards of the ground)? never slow you|in combat, you can't be slowed|Your free move ignores difficult features)",
      lambda m: P("nodiff", n=1)),
     (r"While bloodied, \+(\d) damage", lambda m: P("edge", n=int(m.group(1)), on="strike", **{"if": ["bloodied"]})),
     (r"Being winded doesn't curse your attacks", lambda m: P("tag", k="calm")),
