@@ -2031,6 +2031,15 @@ What the parts are worth in a party without trees, tried one at a time against t
 
 `TUNE=challenge_dmg=0,counter_guard=False,riposte=free` goes back.
 
+**Riposte answers only Strikes** (30 December 2026). A Press or a gambit from the challenged foe no longer sets it off. An area that deals damage and a Strike that's clashed still do. All four Edge Disciplines on the test of [all sixteen](#all-sixteen-level-without-trees), 10,240 fights each, give or take 0.7:
+
+| | Duellist before | Duellist now | Cutter | The Hunter | Shadeside Knife |
+| --- | --- | --- | --- | --- | --- |
+| In a party | 82.5% | 82.1% | 82.3% | 81.3% | 81.6% |
+| Alone | 84.0% | 81.4% | 82.8% | 83.0% | 83.6% |
+
+Nothing was added to make up for it. If the Duellist needs it back alone, +2 damage from *Challenge* in place of +1 gives 82.8% in a party and 83.3% alone. `TUNE=riposte=always` goes back.
+
 ### A Juggernaut that holds up alone
 
 With foes that use their moves and smaller fights, the Juggernaut was level with the other Iron Disciplines in a party. Alone it was the weakest by 5 to 6 points. *Earthshaker*, *Collide* and *Grab and Throw* need foes near each other, and a lone hero meets only two or three. Two things changed (December 2026):

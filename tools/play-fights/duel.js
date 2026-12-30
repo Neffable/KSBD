@@ -30,14 +30,21 @@ function tests({ K, X, mk }) {
     const f = async (o, fn) => { const c = duel(Object.assign({ F: 9 }, o)); await start(c); if (fn) fn(c); return await missed(c) > 0; };
     return eq([await f({}), await f({ halo: 2 }), await f({}, c => { c.u.duel = []; }), await f({ F: 0 }), await f({ at: 1 }, c => { c.f.reach = 1; })], [true, false, false, true, false]);
   };
-  T['Riposte: a Press, a gambit and an area, hit or miss'] = async () => {
-    const f = async (d, fn) => { const c = duel({ F: 9 }); await start(c); c.f.F = 6; const h = c.f.HP; await foeTurn(c, c.f, async () => { c.q(d, ...Array(30).fill(0.72)); await fn(c); }); return h - c.f.HP - bonus(c); };
+  T['Riposte: an area that deals damage, but no Press, gambit or shout'] = async () => {
+    const f = async (d, fn) => { const c = duel({ F: 9 }); await start(c); c.f.F = 6; const h = c.f.HP; await foeTurn(c, c.f, async () => { c.q(d, ...Array(30).fill(0.72)); await fn(c); }); return [h - c.f.HP, bonus(c)]; };
     const press = c => X.press(c.f, c.u), gam = c => X.gambit(c.f, c.u, 1, 'Shove', async () => {}, {}), area = c => X.foeAreaHit(c.f, [c.u], 3, { dmg: 1 }, 'The burst').then(() => X.duelDue()), daze = c => X.foeAreaHit(c.f, [c.u], 3, { st: ['Dazed'] }, 'The shout').then(() => X.duelDue());
-    return eq([await f(0.72, press), await f(0, gam), await f(0.72, gam), await f(0, area), await f(0.72, area), await f(0.72, daze)], [0, 0, 0, 0, 0, 0]);
+    const none = []; for (const [d, fn] of [[0.72, press], [0, gam], [0.72, gam], [0, daze], [0.72, daze]]) none.push((await f(d, fn))[0]);
+    const hits = [await f(0, area), await f(0.72, area)];
+    return eq([none, hits.map(x => x[0] - x[1])], [[0, 0, 0, 0, 0], [0, 0]]);
   };
   T['Riposte: after a clash that cancels the Strike'] = async () => { const c = duel({ F: 9 }); await start(c); const h = c.f.HP; await foeTurn(c, c.f, async () => { c.f.F = 6; c.u.intReady = true; const a = answers(c, ['Clash', 'Wager 3']); c.hit(); await X.strike(c.f, c.u, 3, {}); a.stop(); }); return c.has('Clash of wills') && c.has('Ripostes') && h > c.f.HP || c.G.log.map(l => l.html); };
   T['Riposte: a Duellist the hit puts down gives none'] = async () => { const c = duel({ F: 1 }); await start(c); c.u.HP = 1; c.u.vig = 0; c.u.once.scar = true; return eq([await struck(c, 0.72), c.has('Ripostes')], [0, false]); };
-  T['Riposte: a saved character shows the new wording'] = async () => { const c = duel({}), key = 'ksbd-play-roster-v1', all = JSON.parse(localStorage.getItem(key)); all.a.halo3 = 'Riposte: Once a round, when your challenged foe misses you, Strike it (no interrupt used).'; localStorage.setItem(key, JSON.stringify(all)); K.newGame(); c.G.token = {}; const h = K.heroes['c:a']; return h && /hit or miss/.test(h.halo3) || h; };
+  T['Riposte: a Press before the Strike does not use it up'] = async () => { const c = duel({ F: 9 }); await start(c); const h = c.f.HP; await foeTurn(c, c.f, () => X.press(c.f, c.u)); const p = h - c.f.HP; return eq([p, await missed(c) - bonus(c)], [0, 0]); };
+  T['Riposte: a saved character shows the new wording'] = async () => {
+    const f = old => { const c = duel({}), key = 'ksbd-play-roster-v1', all = JSON.parse(localStorage.getItem(key)); all.a.halo3 = 'Riposte: ' + old; localStorage.setItem(key, JSON.stringify(all)); K.newGame(); c.G.token = {}; return K.heroes['c:a'].halo3; };
+    const now = 'Riposte: Once a round, when your challenged foe Strikes you from within your reach, hit or miss, it takes damage equal to your damage bonus, minus its Armor (at least 1). You don\'t roll, and it costs no Flame and no interrupt.';
+    return eq([f('Once a round, when your challenged foe misses you, Strike it (no interrupt used).'), f('Once a round, when your challenged foe attacks you from within your reach, hit or miss, it takes damage equal to your damage bonus, minus its Armor (at least 1). You don\'t roll, and it costs no Flame and no interrupt.'), f(now.slice(9))], [now, now, now]);
+  };
   T['No Next Challenger: the Challenge ends with the foe'] = async () => { const c = duel({ two: 1 }); await start(c); X.defeat(X.challenged(c.u, c.f) ? c.f : c.g, c.u); await X.duelDue(); return eq(c.u.duel, []); };
   T['Next Challenger: another at once, whoever dropped the first'] = async () => { const c = duel({ nc: '', two: 1 }); await start(c); const a = X.challenged(c.u, c.f) ? c.f : c.g, b = a === c.f ? c.g : c.f; X.defeat(a, null); await X.duelDue(); return eq(c.u.duel, [b.id]); };
   T['Next Challenger: inside the blow that drops it'] = async () => { const c = duel({ nc: '', two: 1, F: 9 }); await start(c); const a = X.challenged(c.u, c.f) ? c.f : c.g, b = a === c.f ? c.g : c.f; a.HP = 1; c.hit(); await X.strike(c.u, a, 5, {}); return eq(c.u.duel, [b.id]); };

@@ -1070,9 +1070,9 @@
     "Double": [["Summon two doubles", "A foe that attacks the double loses 2 Flame instead"]],
     "Dragon Swallows the Mountain": [["absorb it; gain Flame equal to its source's Tier", "absorb it: it does nothing to any of you"]]
   };
-  // Riposte as a Duellist's saved character has it, and as it is now (28 December 2026)
-  var OLD_RIPOSTE = "Once a round, when your challenged foe misses you, Strike it (no interrupt used)",
-    RIPOSTE = "Once a round, when your challenged foe attacks you from within your reach, hit or miss, it takes damage equal to your damage bonus, minus its Armor (at least 1). You don't roll, and it costs no Flame and no interrupt";
+  // Riposte as a Duellist's saved character has it (before 28 and 30 December 2026), and as it is now
+  var OLD_RIPOSTE = /Once a round, when your challenged foe (misses you, Strike it \(no interrupt used\)|attacks you from within your reach, hit or miss, it takes damage equal to your damage bonus, minus its Armor \(at least 1\)\. You don't roll, and it costs no Flame and no interrupt)/,
+    RIPOSTE = "Once a round, when your challenged foe Strikes you from within your reach, hit or miss, it takes damage equal to your damage bonus, minus its Armor (at least 1). You don't roll, and it costs no Flame and no interrupt";
   function talentNow(n, text) {
     var o = OLD_TALENTS[n], now = o && o[o.length - 1];
     if (o && text.indexOf(now) < 0) text = o.slice(0, -1).reduce(function (s, old) { return s.replace(old, now); }, text);
@@ -3287,7 +3287,6 @@
   // a's attack has missed somebody: every Edge hero who can see a gains from it. Blinded, you see no further than Close
   // t is who it missed
   function opening(a, t) {
-    if (t) dueled(a, t);
     // Shield of the Law: lawBash() Presses it once the attack is over
     if (t && a.side === "foe" && a.guilty && !a.justGuilty && t.has && t.has.Tenets) (G.bashes = G.bashes || []).push({ by: t.id, id: a.id });
     G.units.forEach(function (p) { if (!p.down && !p.vanishTill && (!S(p, "Blinded") || band(p, a) === 0)) pathFlame(p, a, "miss"); });
@@ -5954,7 +5953,7 @@
     if (a.drawN) dropDraw(a, "lets the arrow go for " + esc(label));
     a.F = Math.max(0, a.F - cost);
     if (cost > 0) gainHalo(a);
-    if (rootedMountain(t) && a.side !== t.side) { noteAttack(a, t, "gambit"); dueled(a, t); log("pc", nm(t) + " doesn't so much as sway: " + esc(label) + " fails (Rooted Mountain)."); return { hit: false }; }
+    if (rootedMountain(t) && a.side !== t.side) { noteAttack(a, t, "gambit"); log("pc", nm(t) + " doesn't so much as sway: " + esc(label) + " fails (Rooted Mountain)."); return { hit: false }; }
     if (G.turn && G.turn.u === a && G.turn.bloodF) { if (gtag(a, "bloodAny")) bloodSpent(a, cost); else G.turn.bloodF = 0; }
     if (a.autoGambit) {
       a.autoGambit = false;
@@ -6996,7 +6995,7 @@
     var foe = who && who.side !== u.side ? who : null, got = !!who;
     if (foe) {
       var r = rollAttack(u, foe, "gambit", { label: "Snatch Them Up" });
-      noteAttack(u, foe, "gambit"); dueled(u, foe);
+      noteAttack(u, foe, "gambit");
       log("roll", nm(u) + " grabs at " + nm(foe) + ": " + r.txt + " — " + (r.hit ? "<b>hit</b>" : "miss") + ".");
       got = r.hit;
       if (got) { noteHit(u, foe); damage(foe, Math.max(0, u.T - armorOf(foe)), u); got = alive(foe) && !S(foe, "Immobile") && !gpushImmune(foe, u) && !centred(foe) && !ffx(foe).steady && !ffx(foe).rooted; }
@@ -8613,7 +8612,7 @@
   }
   // every attack a beast makes. One attack on several foes is one swing, and misses only if it hits nobody
   function swung(a, t, hit, o, strike) {
-    dueled(a, t);
+    if (strike) dueled(a, t);
     if (!a.beast) return;
     var l = a.swings = a.swings || [], x = l[l.length - 1];
     if (!x || !(o && o.noPay && (o.area || o.second))) l.push(x = { hit: false, at: [], savage: savage(a), strike: strike });
@@ -11554,7 +11553,7 @@
     list = gSpared(list).filter(function (x) { return !(warded(x) && isSorcery(f, "strike", { move: what })); });
     var ups = list.filter(function (x) { return countering(x, f); });
     list = list.filter(function (x) { return ups.indexOf(x) < 0; });
-    for (var i = 0; i < ups.length; i++) { await perfectCounter(ups[i], f); opening(f, ups[i]); }
+    for (var i = 0; i < ups.length; i++) { await perfectCounter(ups[i], f); if (w) dueled(f, ups[i]); opening(f, ups[i]); }
     if (!list.length) return list;
     var ch = await gIntChoose(swallowOpts(f, list), "Reaction", nm(f) + "'s Area is about to catch " + list.map(nm).join(", ") + ".", function (q) { return swallowWorth(q, f, list, w); });
     if (ch) return swallowed(ch, f, list, w);
@@ -12891,7 +12890,7 @@
     var n = gtag(u, "duelTwo") ? 2 : 1;
     u.duel = [];
     for (var i = 0; i < n; i++) {
-      var f = await duelPick(u, "Challenge", "Who does " + nm(u) + " Challenge" + (i ? " as well" : "") + "? You get +1 Defense and +1 damage against that foe, and from Halo 3 you Riposte when it attacks you.");
+      var f = await duelPick(u, "Challenge", "Who does " + nm(u) + " Challenge" + (i ? " as well" : "") + "? You get +1 Defense and +1 damage against that foe, and from Halo 3 you Riposte when it Strikes you.");
       if (G.token !== tok || !f) return;
       nameDuel(u, f, i ? "Next Challenger" : "Challenge");
     }
@@ -12918,8 +12917,9 @@
       }
     }
   }
-  // Riposte: once a round, from Halo 3, a challenged foe that attacks them, hit or miss, takes their damage bonus.
-  // dueled() notes the attack and duelDue() pays it out once the attack is over. It's no Strike, so nothing is asked
+  // Riposte: once a round, from Halo 3, a challenged foe that Strikes them, hit or miss, takes their damage bonus. A Press,
+  // a gambit and an area that deals no damage aren't Strikes; a clashed Strike and an area's damage are.
+  // dueled() notes the Strike and duelDue() pays it out once it's over. The Riposte is no Strike itself, so nothing is asked
   function dueled(a, t) {
     if (challenged(t, a)) (G.rips = G.rips || []).push({ by: t.id, id: a.id });
   }
@@ -12934,7 +12934,7 @@
     if (!counterReach(u, f)) { log("info", nm(f) + " is out of reach of " + nm(u) + "'s Riposte."); return; }
     var arm = armorOf(f), n = Math.max(1, u.edge - arm);
     u.roundFlags.riposte = 1;
-    log("pc", nm(u) + " Ripostes: " + nm(f) + " pays for that attack.");
+    log("pc", nm(u) + " Ripostes: " + nm(f) + " pays for that Strike.");
     damage(f, n, u, { math: [bonusMath(u), arm && !secret(f) ? "Armor −" + arm : "", "= " + n + " damage"].filter(Boolean) });
   }
   function duelStuck(u) { return !!canMove(u, false, true) || S(u, "Prone") || S(u, "Stunned"); }
@@ -14043,7 +14043,7 @@
       if (!alive(x) || !alive(f)) return;
       var r = rollAttack(f, x, sp.dmg ? "strike" : "gambit", { move: label });
       log("roll", esc(label) + " on " + nm(x) + ": " + r.txt + " — " + (r.hit ? "hit" : "miss") + ".");
-      dueled(f, x);
+      if (sp.dmg) dueled(f, x);
       if (!r.hit) { opening(f, x); return; }
       hits++;
       if (sp.slayBelow && x.T < sp.slayBelow && x.side !== f.side) { log("foe", "The word is too big for " + nm(x) + "."); damage(x, x.kind === "mob" ? x.thr * x.bodies : x.HP + (x.vig || 0), f, { area: true }); }
@@ -15271,7 +15271,7 @@
     Sealed: "No interrupts and no Art", Stunned: "No actions next turn; attacks against it get +1 boon", Vulnerable: "Takes +2 damage from every hit",
     Disarmed: "No weapon until it spends an action to get it back: −2 damage, it only reaches Close, and it can't use attacks that need the weapon",
     Weakened: "Its Strikes deal half damage", Quarry: "Someone's marked prey. They chase it down and store breath for it (Fierce Horse Soul)",
-    Challenged: "A Duellist has Challenged it: they get +1 Defense and +1 damage against it, and from Halo 3 they Riposte once a round when it attacks them",
+    Challenged: "A Duellist has Challenged it: they get +1 Defense and +1 damage against it, and from Halo 3 they Riposte once a round when it Strikes them",
     "Read the Line": "Pressed by someone who reads the line: their next Strike against it gets +2 to hit",
     "Nowhere Left": "Cornered by the one who hunts it: it can't use interrupts",
     Marked: "Named as Marked: the marker's abilities against it apply"

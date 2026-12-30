@@ -261,7 +261,7 @@ TUNE = dict(
     counter_pull='',           # Perfect Counter doesn't draw anyone (before: 'must', the challenged foe has to attack the Duellist; 'avoid': every foe goes for someone else if it can)
     challenge_dmg=1,           # Challenge: damage the Duellist's Strikes add against the challenged foe (before: 0)
     counter_guard=True,        # Perfect Counter's answers ignore Guard (before: False)
-    riposte='always',          # Riposte: once a round, when the challenged foe attacks, hit or miss, it takes the Duellist's damage bonus, less its Armor and at least 1 (before: 'free', a Strike they pay for, only when it misses; 'old', an interrupt, any foe from Tier III; 'challenged': an interrupt, only the challenged foe)
+    riposte='strike',          # Riposte: once a round, when the challenged foe Strikes, hit or miss, it takes the Duellist's damage bonus, less its Armor and at least 1 (before: 'always', a Press or a gambit too; 'free', a Strike they pay for, only when it misses; 'old', an interrupt, any foe from Tier III; 'challenged': an interrupt, only the challenged foe)
     through_many_max=1,        # Through Many: how many other foes the cut goes on into (before, and with Talent A now: 2)
     through_many_dmg='bonus',  # and what each of them takes (tried: 'tier', 'half' the damage bonus, 'armor': the damage bonus less their Armor)
     through_many_cost=1,       # and the Flame it costs on top of the wager (before: 0)
@@ -2887,7 +2887,7 @@ class Fight(foe_moves.Moves):
             self.L(f'    {a.name} {verb(label, "Presses")} {t.name}: {r} vs {defend}, hit. Flame {a.F}' + (f'; Guard now {self.guard_vs(a, t)}' if not t.mob else '') + '.')
             if a.side == 'foe' and t.side == 'pc':
                 self.on_foe_hit(a, t)
-                self.riposte(t, a)
+                self.riposte(t, a, kind='press')
         else:
             self.add_flame(a, 1)
             self.L(f'    {a.name} {verb(label, "Presses")} {t.name}: {r} vs {defend}, miss. Flame {a.F}.')
@@ -2981,11 +2981,11 @@ class Fight(foe_moves.Moves):
         if TUNE['law_shield'] not in ('bash', 'bashmiss'):
             t.F = min(t.F, had + int(TUNE['law_shield'][4:]))
 
-    def riposte(self, t, a, missed=False):
-        """Riposte, once a round: the challenged foe has attacked the Duellist, hit or miss, and is cut for it."""
+    def riposte(self, t, a, missed=False, kind='strike'):
+        """Riposte, once a round: the challenged foe has Struck at the Duellist, hit or miss, and is cut for it."""
         if missed or TUNE['law_shield'] != 'bashmiss':
             self.law_bash(t, a)
-        if TUNE['riposte'] != 'always' or t.disc != 'Duellist' or t.halo < 3 or a is not getattr(t, 'challenged', None) \
+        if TUNE['riposte'] not in ('strike', 'always') or TUNE['riposte'] == 'strike' and kind != 'strike' or t.disc != 'Duellist' or t.halo < 3 or a is not getattr(t, 'challenged', None) \
                 or not a.alive() or not t.alive() or band(t, a) > t.reach or t.once['riposte_r'] == self.round:
             return
         t.once['riposte_r'] = self.round
@@ -2997,8 +2997,8 @@ class Fight(foe_moves.Moves):
         self.opening(t, a, kind)
         parried = TUNE['edge_review'] and TUNE['duel'] in ('old', 'intent') and getattr(t, 'parrying', False)  # Parry and Riposte were one interrupt
         t.parrying = False
-        self.riposte(t, a, missed=True)
-        if TUNE['riposte'] != 'always' and t.disc == 'Duellist' and t.halo >= 3 and (a is getattr(t, 'challenged', None) or TUNE['riposte'] == 'old' and t.T >= 3) \
+        self.riposte(t, a, missed=True, kind=kind)
+        if TUNE['riposte'] not in ('strike', 'always') and t.disc == 'Duellist' and t.halo >= 3 and (a is getattr(t, 'challenged', None) or TUNE['riposte'] == 'old' and t.T >= 3) \
                 and (parried or TUNE['riposte'] == 'free' or self.interrupt_free(t)) and t.once['riposte_r'] != self.round and a.alive() and band(t, a) <= t.reach \
                 and (t.F >= self.guard_vs(t, a) or a.mob) and t.F >= 1:
             t.once['riposte_r'] = self.round  # Riposte
