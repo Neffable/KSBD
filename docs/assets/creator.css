@@ -600,7 +600,7 @@
 #ksbd-creator .kc-mchip.own { border-style: solid; border-color: var(--kc-accent); color: var(--kc-accent); font-weight: 700; }
 #ksbd-creator .kc-mchip.locked { opacity: 0.6; }
 #ksbd-creator .kc-mchip.sel { outline: 2px solid var(--kc-red); outline-offset: 1px; z-index: 5; }
-/* a tree with a picture of its own (hooks/tree_shapes.py): a sword, rings, a road. Always
+/* a tree with a picture of its own (hooks/tree_shapes.py): a sword, rings, an eye. Always
    shown whole. Its colours are in the layout, the same on a light page */
 #ksbd-creator .kc-map.shape { max-height: none; overflow: hidden; border-color: var(--s-pl); background: #100d0d; }
 .kc-map.shape .kc-medges path.ln { fill: none; stroke: var(--s-ln); stroke-width: 1.8; opacity: 0.5; }
@@ -632,10 +632,10 @@
 #ksbd-creator .shape .kc-mchip:hover, #ksbd-creator .shape .kc-mchip:focus-visible { background: color-mix(in srgb, var(--s-ac) 25%, transparent); color: var(--s-ft); }
 #ksbd-creator .shape .kc-mchip.own { color: var(--s-ac); }
 #ksbd-creator .shape.tall .kc-mnode { padding-top: 3.5px; }
-#ksbd-creator .shape.tall .kc-mnode b { font-size: 10.4px; line-height: 12.5px; }
+#ksbd-creator .shape.tall .kc-mnode b { font-size: var(--s-fs, 10.4px); line-height: 12.5px; }
 #ksbd-creator .shape.tall .kc-mnode .k { font-size: 7.5px; line-height: 10px; }
 #ksbd-creator .shape.tall .kc-mnode.root, #ksbd-creator .shape.tall .kc-mnode.cap, #ksbd-creator .shape.tall .kc-mnode.key { padding-top: 2.5px; }
-#ksbd-creator .shape.tall .kc-mnode.root b, #ksbd-creator .shape.tall .kc-mnode.cap b { font-size: 12px; line-height: 14.5px; }
+#ksbd-creator .shape.tall .kc-mnode.root b, #ksbd-creator .shape.tall .kc-mnode.cap b { font-size: calc(var(--s-fs, 10.4px) + 1.5px); line-height: 14.5px; }
 #ksbd-creator .shape.tall .kc-mchip { font-size: 8.6px; line-height: 11px; }
 #ksbd-creator .shape.disc .kc-mnode { justify-content: center; padding: 3px; border-radius: 50%; }
 #ksbd-creator .shape.disc .kc-mnode b { font-size: 11.4px; line-height: 13px; }

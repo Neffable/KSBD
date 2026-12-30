@@ -1,5 +1,5 @@
 """Draw one SVG diagram per tree (docs/rules/tree-diagrams/<slug>.svg), and a tall one
-for phones (<slug>-tall.svg) for a tree with a shape of its own (hooks/tree_shapes.py).
+for phones (<slug>-tall.svg), in the shape hooks/tree_shapes.py gives it.
 
 Reads the trees the same way the character creator does (hooks/creator_data.py),
 so a diagram always matches its rules page. Run from the repo root after
@@ -127,7 +127,7 @@ def draw_shape(t, L):
     for _, x, y in L["marks"]:
         o.append(f'<circle cx="{x:.0f}" cy="{y:.0f}" r="{4.5 if small else 8}" fill="#2b2318" stroke="#0f1311" stroke-width="2"/>')
     o.append(L["over"])
-    size = 10.4 if small else 12
+    size = float(C.get("fs", "10.4px")[:-2]) if small else 12
     for key, b in L["boxes"].items():
         big = key in ("root", "cap")
         stroke, sw = (GOLD, 2.5) if b["label"] in ("Keystone", "Capstone") else (C["ac"], 2.5) if key == "root" else (C["pl"], 1.5)
@@ -164,6 +164,13 @@ def draw_shape(t, L):
             f'<title>{escape(t["name"])} tree</title>{"".join(o)}</svg>\n')
 
 
+def place(docs):
+    """Find places for the nodes of any tree that has changed (place.py)."""
+    sys.path.insert(0, HERE)
+    import place as placing
+    return placing.refresh(creator_data.build(docs)["trees"], tree_shapes)
+
+
 def render(docs):
     """{relative path under docs: svg text} for every tree."""
     out = {}
@@ -179,6 +186,8 @@ def render(docs):
 if __name__ == "__main__":
     docs = os.path.join(ROOT, "docs")
     os.makedirs(os.path.join(docs, OUT), exist_ok=True)
+    for name in place(docs):
+        print("placed the nodes of", name)
     for rel, svg in render(docs).items():
         with open(os.path.join(docs, rel), "w", encoding="utf-8") as f:
             f.write(svg)

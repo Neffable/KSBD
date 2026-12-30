@@ -1,5 +1,5 @@
-// The trees drawn in a shape of their own (hooks/tree_shapes.py): the sword, the rings and
-// the road. Every node is there, can be picked and learned, no words are cut, no two nodes
+// The trees are each drawn in a shape of their own (hooks/tree_shapes.py): a sword, rings, a
+// road, an eye... Every node is there, can be picked and learned, no words are cut, no two nodes
 // overlap and the picture fits the page, on a wide screen, a laptop, a tablet and phones.
 // Then the same pictures on the rules pages.
 // usage: mkdocs build -d /tmp/site && node tools/play-fights/tree-shapes.js /tmp/site [screenshot folder]
@@ -14,33 +14,35 @@ const srv = http.createServer((q, s) => {
   s.writeHead(200, { 'content-type': TYPES[path.extname(p)] || 'text/html' }); fs.createReadStream(p).pipe(s);
 }).listen(0);
 const TREES = { 'The Art of Cutting': ['Clean Line', 'Half-Step', 'Afterimage', 'Two Steps'], 'Pankrash Circle Fighting': ['Planted Feet', 'Heavier Than It Looks', 'Take Root'], 'Pilgrim Fist': ['Never Stay Long', 'Second Wind', 'Walk It Off'] };
-// which picture each window gets: w wide, t tall
-const SIZES = [['wide', 2560, 1222, 'www'], ['laptop', 1440, 860, 'tww'], ['tablet', 768, 1024, 'ttt'], ['phone', 390, 844, 'ttt'], ['small phone', 360, 700, 'ttt']];
+// Three trees are learned by tapping; the rest are only looked at.
+// which picture each window gets, for those three and then the rest: w wide, t tall
+const SIZES = [['wide', 2560, 1222, 'wwww'], ['laptop', 1440, 860, 'twww'], ['tablet', 768, 1024, 'tttt'], ['phone', 390, 844, 'tttt'], ['small phone', 360, 700, 'tttt']];
 
 (async () => {
   const U = 'http://localhost:' + srv.address().port, b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), errs = [];
   let n = 0; const faults = [];
   await Promise.all(SIZES.map(async ([tag, width, height, kinds]) => {
     const p = await b.newPage({ viewport: { width, height }, deviceScaleFactor: shots ? 2 : 1 }); p.setDefaultTimeout(8000);
-    p.on('pageerror', e => errs.push(tag + ': ' + e.stack));
+    p.on('pageerror', e => errs.push(tag + ': ' + e.stack)); p.on('response', r => { if (r.status() >= 400 && /tree/.test(r.url())) errs.push(tag + ': no ' + r.url()); });
     await p.goto(U + '/app/creator/'); await p.locator('.kc-step[data-v=trees]').click(); await p.evaluate(() => document.fonts.ready);
-    const names = Object.keys(TREES);
+    const names = Object.keys(TREES).concat(await p.evaluate(() => KSBDCreator.D.trees.map(t => t.name)).then(a => a.filter(t => !TREES[t])));
     for (const t of names) {
       const where = tag + ', ' + t;
       await p.evaluate(t => {
         const K = KSBDCreator; K.S.tier = 3; K.S.xpEarned = 90; K.S.armour = 'None'; K.S.nodes = {}; K.S.nodes[t] = ['root']; K.render();
         const s = document.querySelector('#ksbd-creator select[data-act=view-select]'); s.value = t; s.dispatchEvent(new Event('change', { bubbles: true }));
       }, t);
-      A.equal(await p.locator('.kc-map.shape.tall').count(), kinds[names.indexOf(t)] === 't' ? 1 : 0, where + ': the other picture');
+      A.equal(await p.locator('.kc-map.shape').count(), 1, where + ': no picture');
+      if (t !== 'Five Elements Internal Technique') A.equal(await p.locator('.kc-map.shape.tall').count(), kinds[Math.min(names.indexOf(t), 3)] === 't' ? 1 : 0, where + ': the other picture');
       // learn a line of nodes by tapping them, as a player would
-      for (const k of TREES[t]) {
+      for (const k of TREES[t] || []) {
         await p.evaluate(k => document.querySelector('.kc-map [data-v="' + k + '"]').scrollIntoView({ block: 'center' }), k);
         await p.locator('.kc-map [data-v="' + k + '"]').click(t.startsWith('Pankrash') ? {} : { position: { x: 9, y: 9 } });  // not on an upgrade inside it
         A.equal(await p.locator('.kc-map .sel').getAttribute('data-v'), k, where);
         await p.locator('.kc-msel:visible .kc-btn.primary').click().catch(async e => { throw Error(where + ', ' + k + ': ' + e.message +  + await p.locator('.kc-msel').allInnerTexts()); });
       }
-      A.deepEqual(await p.evaluate(t => KSBDCreator.S.nodes[t], t), ['root', ...TREES[t]], where);
-      A(await p.locator('.kc-medges path.lit').count() >= TREES[t].length - 1, where + ': the learned path isn\'t lit');
+      if (TREES[t]) A.deepEqual(await p.evaluate(t => KSBDCreator.S.nodes[t], t), ['root', ...TREES[t]], where);
+      if (TREES[t]) A(await p.locator('.kc-medges path.lit').count() >= TREES[t].length - 1, where + ': the learned path isn\'t lit');
       const bad = await p.evaluate(t => {
         const out = [], m = document.querySelector('.kc-map'), M = m.getBoundingClientRect(), T = KSBDCreator.D.trees.find(x => x.name === t), disc = m.classList.contains('disc');
         const all = [...m.querySelectorAll('.kc-mnode, .kc-mchip')], want = T.nodes.map(n => n.name).concat('root', 'cap');
@@ -67,20 +69,16 @@ const SIZES = [['wide', 2560, 1222, 'www'], ['laptop', 1440, 860, 'tww'], ['tabl
         return out;
       }, t);
       bad.forEach(x => faults.push(where + ': ' + x)); n++;
-      if (shots) { const css = await p.addStyleTag({ content: '.ka-top, .kc-mwrap .kc-msel { visibility: hidden }' }); await p.locator('.kc-map').screenshot({ path: path.join(shots, tag.replace(' ', '-') + '-' + t.split(' ').pop() + '.png') }); await css.evaluate(e => e.remove()); }
+      if (shots) { const css = await p.addStyleTag({ content: '.ka-top, .kc-mwrap .kc-msel { visibility: hidden }' }); await p.locator('.kc-map').screenshot({ path: path.join(shots, (tag + '-' + t).toLowerCase().replace(/[^a-z]+/g, '-') + '.png') }); await css.evaluate(e => e.remove()); }
     }
     // the picture changes when the window does
     if (tag === 'wide') { await p.setViewportSize({ width: 390, height: 844 }); await p.locator('.kc-map.shape.tall').waitFor(); await p.setViewportSize({ width, height }); await p.locator('.kc-map.shape:not(.tall)').waitFor(); }
-    // and an ordinary tree still looks the way it did
-    await p.evaluate(() => { const s = document.querySelector('#ksbd-creator select[data-act=view-select]'); s.value = 'Sword Law'; s.dispatchEvent(new Event('change', { bubbles: true })); });
-    A.equal(await p.locator('.kc-map.shape').count(), 0); A(await p.locator('[data-act=mapfit]').count());
-
     // the rules page: one picture showing, it fits, and tapping a node reads it out
     await p.goto(U + '/rules/styles/the-art-of-cutting/'); const map = p.locator('.ktree-map:visible'); A.equal(await map.count(), 1);
     await map.scrollIntoViewIfNeeded(); A(await map.evaluate(e => e.scrollWidth <= e.parentElement.clientWidth + 1 && e.querySelector('img').complete), tag);
     await map.locator('[href="#node-afterimage"]').click({ position: { x: 5, y: 5 } }); A.match(await p.locator('.ktree-pop').innerText(), /leave a shade/); await p.keyboard.press('Escape');
-    if (shots) for (const s of ['the-art-of-cutting', 'pankrash-circle-fighting', 'pilgrim-fist']) { await p.goto(U + '/rules/styles/' + s + '/'); const m = p.locator('.ktree-map:visible'); await m.scrollIntoViewIfNeeded(); await p.waitForTimeout(200); await m.screenshot({ path: path.join(shots, 'rules-' + tag.replace(' ', '-') + '-' + s.split('-').pop() + '.png') }); }
+    if (shots) for (const s of ['the-art-of-cutting', 'pankrash-circle-fighting', 'pilgrim-fist', 'empty-palms']) { await p.goto(U + '/rules/styles/' + s + '/'); const m = p.locator('.ktree-map:visible'); await m.scrollIntoViewIfNeeded(); await p.waitForTimeout(200); await m.screenshot({ path: path.join(shots, 'rules-' + tag.replace(' ', '-') + '-' + s.split('-').pop() + '.png') }); }
     await p.close();
   }));
-  A.equal(faults.join('\n'), ''); A.deepEqual(errs, []); console.log('ok: ' + n + ' pictures'); process.exit();
+  if (faults.length) console.error(faults.join('\n')); A.equal(faults.length, 0, faults.length + ' faults'); A.deepEqual(errs, []); console.log('ok: ' + n + ' pictures'); process.exit();
 })().catch(e => { console.error(e); process.exit(1); });
