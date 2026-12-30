@@ -116,4 +116,4 @@ Koss made more servants than anyone has counted. To make your own:
 3. **Say what they look like on you.** Shed Mass could be bark, wax or armour plates. If your Sense names a people (such as Splinter-Sense or Clutch-Sense), it means yours.
 
 ??? note "Design note"
-    The ready-made species use the same two lists as home-made ones, so none of them is a better deal. Each Body was measured with all sixteen Disciplines at every Tier ([results](playtest.md#origins)). Only one Body each, because two together were worth about three times as much as one.
+    The ready-made species use the same two lists as home-made ones, so none of them is a better deal. Each Body was measured with all sixteen Disciplines at every Tier ([results](playtest.md#origins)). Only one Body each, because two together were worth two or three times as much as one.
