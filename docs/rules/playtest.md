@@ -4121,6 +4121,31 @@ A beggar for each current was played against one for each old branch. Wins in 10
 
 `python3 tools/combat-sim/crashing_currents.py 960 sea:flood sea:rip sea:jug sea:blood now:wave now:low now:off` runs the table. `crashing_wave.py` still plays the branches one by one.
 
+## Ki Rata as a point
+
+On 31 December 2026 [Ki Rata](styles.md#ki-rata) became a funnel. Its rows are six, five, four and three wide, two abilities side by side open the one between them, and any one keystone opens the capstone. Of its 33 abilities 19 are left: eleven went into others and three are gone. That gives more for the same XP, so the test compares fighters with the same XP: 12, 20, 37, 55 and 76 at Tiers I to V, with the Form.
+
+Wins in 100, in the same fights. Each fighter fought 800 times in each kind of fight, which is good to about 2 points.
+
+| Fighter | Party I | II | III | IV | V | Alone I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Left side, now | 71 | 87 | 82 | 89 | 90 | 98 | 99 | 98 | 99 | 98 |
+| Points branch, before | 67 | 80 | 86 | 95 | 92 | 87 | 89 | 99 | 100 | 96 |
+| Middle, now | 73 | 87 | 79 | 88 | 91 | 98 | 99 | 96 | 97 | 98 |
+| Time Stop branch, before | 72 | 83 | 82 | 86 | 91 | 97 | 98 | 96 | 98 | 96 |
+| Right side, now | 74 | 85 | 80 | 85 | 88 | 98 | 99 | 98 | 99 | 90 |
+| Gentle Forms branch, before | 65 | 81 | 77 | 86 | 92 | 87 | 96 | 96 | 99 | 99 |
+| Sword Law | 65 | 73 | 72 | 71 | 86 | 85 | 82 | 85 | 81 | 89 |
+
+- **It's still the strongest style** at Tiers I to IV, and better than it was at Tiers I and II. At Tier V the Art of Cutting wins more often in a party (97), as before.
+- **The left side is about 6 lower at Tier IV.** Any Strike that dropped its target used to repeat. Now only *Ten-Point Blow* does, once a fight. If that's too low at the table, let *Eight Points* deal more.
+- **The right side is 4 lower at Tier V** in a party and 9 lower alone, but the script can't play *Silent Voice* or *The 46th Strike*.
+- **Where you start matters early.** Those three all begin with *Breathing Method* and *Coil Away*. *Count the Points* and *One-Point Blow* first wins 61 at Tier I, and *Slow, Frightening Form* and *Monk's Silence* first wins 55. Both catch up by Tier III.
+- **The quickest way to the capstone is 55 XP** with the Form (53 before). The whole tree is 100.
+- **Not played by the script:** *Pin-Prick*, *Two-Point Blow*'s reach, *Conservation of Life*, *Wings on the Breath*, *Monk's Silence* giving your focus back, and being hunted.
+
+`python3 tools/combat-sim/ki_rata_point.py 800` runs the table for both trees. `ki_rata.py` still plays the branches one by one.
+
 ## Clashes without Tier
 
 Both sides of a [clash of wills](combat.md#clash-of-wills) used to add their Tier to the Flame they wagered. Since 29 December 2026 the higher wager wins. Between fighters of the same Tier nothing changes, because both added the same number.

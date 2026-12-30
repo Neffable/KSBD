@@ -474,7 +474,24 @@ SAID = {
     "The first time each session anyone outside your party sees you use Ki Rata, the GM gains 1 Doom": [trig("fightStart", "doom")],
     "A Press against one foe at Close: ten thousand blows in a moment": [A(kind="press", close=1)],
     "Its Guard drops by your Tier instead of 1": [A(guardDrop="T")],
-    "Foes you've Pacified can't use interrupts against you": [P("noInt", n=1, **iff("mySt:Pacified"))],
+    # what an upgrade of these once did is part of them now, some of it from a later Tier. play.js keeps
+    # what a technique in your loadout gives all the time (lasts() there)
+    "From Tier II, the foe you Pressed also loses 2": [P("trig", on="pressHit", what="drain", n=2, once="turn", **iff("tier:2"))],
+    "From Tier II, when your focus breaks after that, you can spend 2 Flame and your interrupt to get it back at once":
+        [{"x": "int", "on": "focus", "who": "self", "do": [{"e": "focus"}], "cost": 2, "from": 2}],
+    "From Tier III, foes you've Pacified can't use interrupts against you": [P("noInt", n=1, **iff("mySt:Pacified", "tier:3"))],
+    "From Tier III, it reaches Medium and ignores cover": [rider("Two-Point Blow", reach=2, ignCover=1, **iff("tier:3"))],
+    "Your Unarmed Strikes deal extra damage equal to half your Tier (rounded up) to a foe that hasn't acted yet this round":
+        [P("edge", n="hT", on="strike", tag="Unarmed", **iff("notActed"))],
+    "From Tier III, if you made no Strike on your last turn, your limit is 2 Flame higher this turn": [tag("heldBreath", **iff("tier:3"))],
+    "From Tier III, your own life counts too: once a fight, when the damage you do to yourself with Ki Rata would drop you, you're left at 1 HP instead, and Dazed until the end of your next turn":
+        [tag("nineStrikes", once="fight", **iff("tier:3"))],
+    "If it hits and the target lives, its heart stops for a beat at the end of its next turn: it takes damage equal to three times your Tier, ignoring Armor":
+        [rider("Ten-Point Blow", heart="3T")],
+    "If it drops the target, you can make the same blow again at another foe in reach, just as hard, and keep going while each blow drops its target": [tag("doubling")],
+    "Each extra blow costs no Flame and ignores Guard, but you take damage equal to half your Tier (rounded up), ignoring Armor": NOTE,
+    "During it, a missed Strike costs you no Flame, and a Strike that hits a mob, or a foe two or more Tiers below you, defeats it outright: Total Life Obliteration":
+        [tag("noMissLoss", **iff("extraTurn")), P("slay", n=1, on="strike", **iff("extraTurn", "mob")), P("slay", n=1, on="strike", **iff("extraTurn", "!mob", "below:2"))],
     "Light and heavy cover don't help against your attacks, and neither does being Concealed": [P("ignCover", n=1), tag("readAir")],
     "When a fight starts, the GM tells you which foe is weakest": [trig("fightStart", "wise")],
     "Your first Strike on it gets +1 boon": [P("boon", n=1, on="strike", **iff("tWise", "tNew"))],
