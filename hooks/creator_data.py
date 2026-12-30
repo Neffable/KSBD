@@ -1021,7 +1021,7 @@ def on_config(config, **kwargs):
     # the one-use items, weapons and relics a game master can hand out
     _items_blob = json.dumps(_sibling("play_items").build(_data), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     for rel in ("assets/extra.css", "assets/look.css", "assets/site-nav.js", "assets/creator.css", "assets/creator.js", "assets/creator-look.css", "assets/creator-look.js", "assets/creator-tutorial.css", "assets/creator-tutorial.js", "assets/play.css", "assets/play-maps.js", "assets/play-moves.js", "assets/play-monsters.js", "assets/play-fights.js", "assets/play-items.js", "assets/play-arena.js", "assets/play-campaign.js", "assets/play-together.js", "assets/play.js", "assets/play-app.css",
-                "assets/play-tutorial.css", "assets/play-tutorial.js", "assets/play-scene.css", "assets/play-scene.js", "assets/play-sound.js", "assets/play-music.js", "assets/play-game.css", "assets/play-speech.css", "assets/play-speech.js", "assets/play-intro.css", "assets/play-intro.js", "assets/play-notes.css", "assets/play-notes.js", "assets/play-icons.js", "assets/play-wheel-fire.js", "assets/play-wheel.js", "assets/play-title.js", "assets/play-game.js", "assets/play-dice.js", "assets/play-map3d.js"):
+                "assets/play-tutorial.css", "assets/play-tutorial.js", "assets/play-scene.css", "assets/play-scene.js", "assets/play-sound.js", "assets/play-music.js", "assets/play-game.css", "assets/play-speech.css", "assets/play-speech.js", "assets/play-intro.css", "assets/play-intro.js", "assets/play-notes.css", "assets/play-notes.js", "assets/play-feedback.css", "assets/play-feedback.js", "assets/play-icons.js", "assets/play-wheel-fire.js", "assets/play-wheel.js", "assets/play-title.js", "assets/play-game.js", "assets/play-dice.js", "assets/play-map3d.js"):
         _versions[rel] = _hash(config["docs_dir"], rel)
     _check_diagrams(config)
 
@@ -1046,7 +1046,18 @@ def _check_diagrams(config):
             "Tree diagrams out of date (%s): run python3 tools/tree-diagrams/make.py", ", ".join(stale))
 
 
-def on_post_page(output, page, **kwargs):
+def _build_version(config):
+    """The day and commit the site is built from, for feedback from the app."""
+    import subprocess
+
+    try:
+        out = subprocess.run(["git", "log", "-1", "--format=%cs %h"], cwd=os.path.dirname(config["config_file_path"]), capture_output=True, text=True, timeout=10)
+        return out.stdout.strip() if out.returncode == 0 else ""
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
+def on_post_page(output, page, config, **kwargs):
     """Add a content hash to our own CSS and JS links, so browsers that cached
     an older copy (GitHub Pages sends max-age=600) fetch the new one."""
     for rel in ("assets/extra.css", "assets/look.css", "assets/site-nav.js"):
@@ -1056,13 +1067,14 @@ def on_post_page(output, page, **kwargs):
         link = "".join(f'<link rel="stylesheet" href="../../{rel}?v={_versions[rel]}">' for rel in sheets)
         output = output.replace("</head>", link + "</head>", 1)
     if page.file.src_uri == APP_PAGE:
-        for rel in ("assets/play.css", "assets/play-app.css", "assets/play-tutorial.css", "assets/play-scene.css", "assets/play-game.css", "assets/play-speech.css", "assets/play-speech.js", "assets/play-intro.css", "assets/play-intro.js", "assets/play-notes.css", "assets/play-notes.js", "assets/play-icons.js", "assets/play-wheel-fire.js", "assets/play-wheel.js", "assets/play-title.js", "assets/play-game.js", "assets/play-scene.js", "assets/play-sound.js", "assets/play-music.js", "assets/play-maps.js", "assets/play-moves.js", "assets/play-monsters.js", "assets/play-fights.js", "assets/play-items.js", "assets/play-arena.js", "assets/play-campaign.js", "assets/play-together.js", "assets/play.js", "assets/play-tutorial.js", "assets/play-dice.js", "assets/play-map3d.js"):
+        for rel in ("assets/play.css", "assets/play-app.css", "assets/play-tutorial.css", "assets/play-scene.css", "assets/play-game.css", "assets/play-speech.css", "assets/play-speech.js", "assets/play-intro.css", "assets/play-intro.js", "assets/play-notes.css", "assets/play-notes.js", "assets/play-feedback.css", "assets/play-feedback.js", "assets/play-icons.js", "assets/play-wheel-fire.js", "assets/play-wheel.js", "assets/play-title.js", "assets/play-game.js", "assets/play-scene.js", "assets/play-sound.js", "assets/play-music.js", "assets/play-maps.js", "assets/play-moves.js", "assets/play-monsters.js", "assets/play-fights.js", "assets/play-items.js", "assets/play-arena.js", "assets/play-campaign.js", "assets/play-together.js", "assets/play.js", "assets/play-tutorial.js", "assets/play-dice.js", "assets/play-map3d.js"):
             output = output.replace(rel + '"', rel + "?v=" + _versions[rel] + '"')
         i = output.find('assets/play.js?v=')
         j = output.rfind("<script", 0, i)
         if i < 0 or j < 0:
             raise RulesFormatError(f"creator_data: {APP_PAGE} lost its play.js script tag")
         output = output[:j] + _fx_script() + output[j:]
+        output = output.replace('<div id="ksbd-play" ', f'<div id="ksbd-play" data-version="{_build_version(config)}" ', 1)
         # before the scripts: play-notes.js reads it as the app starts
         output = output.replace("<noscript>", f'<script type="application/json" id="ksbd-play-notes">{_notes_blob}</script><noscript>', 1)
     if page.file.src_uri == PLAY_PAGE:

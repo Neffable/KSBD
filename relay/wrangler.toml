@@ -6,6 +6,12 @@ workers_dev = true
 [vars]
 # the pages allowed to connect, separated by spaces
 ORIGINS = "https://ksbd.neffable.au https://neffable.github.io"
+# who the app's feedback comes from. Where it goes is the secret FEEDBACK_TO, set in
+# Cloudflare's dashboard: never write that address here, this file is public
+FEEDBACK_FROM = "ksbd-app@neffable.au"
+
+[[send_email]]
+name = "EMAIL"
 
 [[durable_objects.bindings]]
 name = "ROOMS"

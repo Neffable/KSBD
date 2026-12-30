@@ -18846,7 +18846,8 @@
   };
 
   if (GAME.init) GAME.init({ esc: esc, toolsFor: toolsFor, UI: UI, root: root, APP_HOME: APP_HOME, HEROES: HEROES, FOES: FOES, ENCOUNTERS: ENCOUNTERS, MAPS: MAPS, CAMP: CAMP, NET: NET, TUT: TUT,
-    state: function () { return G; }, render: render, wide: wideApp, portrait: portrait, saved: savedFight, encOf: findEnc, soundOn: soundOn, sfx: sfx, speedRow: speedRow, diceRow: diceRow, lowRow: LOW.row, soundRow: soundRow, musicRow: musicRow, audio: function () { return MUS.play && SND.context && soundOn() && musicLevel() !== "off" ? SND.context() : null; }, saveSetup: saveSetup, reducedMotion: reducedMotion, mapFree: mapFree, clamp: clamp });
+    state: function () { return G; }, render: render, wide: wideApp, portrait: portrait, saved: savedFight, encOf: findEnc, soundOn: soundOn, sfx: sfx, speedRow: speedRow, diceRow: diceRow, lowRow: LOW.row, soundRow: soundRow, musicRow: musicRow, audio: function () { return MUS.play && SND.context && soundOn() && musicLevel() !== "off" ? SND.context() : null; }, saveSetup: saveSetup, reducedMotion: reducedMotion, mapFree: mapFree, clamp: clamp,
+    logLines: function (n) { return G.log.slice(-n).map(logText); } }); // as the players see them
   if (NET.guest) CAMP.leave();
   CAMP.arena.register(); // the rules page can reload in the middle of a run
   BAG.regear();

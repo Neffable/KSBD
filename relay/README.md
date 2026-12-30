@@ -16,6 +16,19 @@ This is done: the relay runs at `ksbd-relay.neffable.au`, a custom domain added 
 
 Setting `RELAY` to `""` goes back to sharing a fight only between tabs of one browser.
 
+## Feedback
+
+The app's Feedback screen (`docs/assets/play-feedback.js`) posts to `/feedback` here, and the Worker emails it on. The address it goes to is only in the Worker's settings. **Never write it in this repository**, which is public.
+
+To set it up, in Cloudflare's dashboard:
+
+1. **Compute**, **Email Service**, **Email Sending**, **Onboard Domain**: choose `neffable.au`, then **Done**. This is the domain of `FEEDBACK_FROM` in `wrangler.toml`.
+2. **Compute**, **Email Service**, **Email Routing**, **Destination Addresses**: add the address feedback should go to, then open the email Cloudflare sends there and confirm it. It has to be one that already receives mail. On the free plan a Worker can only email confirmed addresses.
+3. **Workers & Pages**, **ksbd-relay**, **Settings**, **Variables and Secrets**, **Add**: type **Secret**, name `FEEDBACK_TO`, value the same address, then **Deploy**. It has to be a Secret: a plain variable is wiped by the next deploy.
+4. Open `https://ksbd-relay.neffable.au/feedback`. It should say "Feedback is ready."
+
+Against spam, it only answers pages in `ORIGINS`, and takes 10 reports a day from one network and 100 a day in all (`DAY_EACH` and `DAY_ALL` in `worker.js`). A report that can't be sent isn't kept: the player is told, and can copy it.
+
 ## Who can use it
 
 Only pages listed in `ORIGINS` in `wrangler.toml`. Anyone with a room's link can join it, up to eight guests. The host's place in a room is tied to a secret key in their browser, and so is each guest's.
@@ -26,4 +39,5 @@ Only pages listed in `ORIGINS` in `wrangler.toml`. Anyone with a room's link can
 cd relay && npm install
 npx wrangler dev --port 8799 --var ORIGINS:http://localhost:8123
 RELAY=ws://localhost:8799 node ../tools/play-fights/together.js <built site>
+node ../tools/play-fights/feedback.js <built site> # runs the Worker itself; its emails are only written to files
 ```
