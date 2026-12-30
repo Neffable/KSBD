@@ -413,6 +413,9 @@ def parse_disciplines(docs):
 TYPES = ("Passive", "Active", "Interrupt", "Gambit", "Upgrade", "Stance")
 COUNTS = {"one": 1, "two": 2, "three": 3, "four": 4}
 BRANCH = re.compile(r"^\*\*Branch: (.+?)\*\*(?: \((.+?)\))?\. Keystone \*\*(.+?)\*\*\.$", re.M)
+# The Shadow Arts is a web (styles.md#the-web): a ring of tricks with no keystone, then
+# parts where every Tier IV ability is one. "Moth clan" in a Needs cell is the clan you're in.
+WEB_BRANCH = re.compile(r"^\*\*Branch: (.+?)\*\*(?: \((.+?)\))?\.( Keystones at Tier IV\.)?$", re.M)
 
 
 # A companion art (styles.md#companion-arts): a small tree with a practice in
@@ -467,6 +470,9 @@ def parse_trees(docs, fname, kind):
             continue
         where = f"{fname} ({head})"
         t = {"name": head, "kind": "companion" if side else kind}
+        web = "| Clan | Obsession |" in body
+        if web:
+            t["clans"] = clans(body, where)
         first = body.strip().split("\n\n")[0]
         t["tagline"] = plain(first.split(" Lore:")[0])
         nm = re.search(r"^\*\*Needs:\*\*\s*(.*)$", body, flags=re.M)
@@ -483,7 +489,7 @@ def parse_trees(docs, fname, kind):
                   "its 'Branch:' lines, then one 'Shared:' line")
         else:
             t["form"] = {"name": plain(fm.group(1)), "text": plain(fm.group(2))}
-            heads = list(BRANCH.finditer(body))
+            heads = list((WEB_BRANCH if web else BRANCH).finditer(body))
             if not heads:
                 heads = list(RING.finditer(body))
                 t["rings"] = True
@@ -502,6 +508,8 @@ def parse_trees(docs, fname, kind):
                 br = {"name": plain(bm.group(2)), "theme": plain(bm.group(3) or ""), "keystone": None}
                 if bm.group(4):
                     br["allKeys"] = True
+            elif web:
+                br = {"name": plain(bm.group(1)), "theme": plain(bm.group(2) or ""), "keystone": None}
             else:
                 br = {"name": plain(bm.group(1)), "theme": plain(bm.group(2) or ""), "keystone": plain(bm.group(3))}
             for tier, name, typ, needs, eff in rows[1:]:
@@ -523,6 +531,8 @@ def parse_trees(docs, fname, kind):
                 _need(n["type"] != "Upgrade" or n["upgrades"], where, f"the target of upgrade {n['name']}")
                 if n["type"] in ("Passive", "Interrupt", "Upgrade") and not side and own_form(head, t["form"]["name"], n):
                     n["own"] = True
+                if web and bm.group(3) and n["tier"] == 4:
+                    n["keystone"] = True
                 nodes.append(n)
             branches.append(br)
         kinds = {n["name"]: n["type"] for n in nodes}
@@ -530,11 +540,13 @@ def parse_trees(docs, fname, kind):
             if n["type"] == "Upgrade" and kinds.get(n["upgrades"]) not in (None, "Passive", "Interrupt", "Upgrade"):
                 n.pop("own", None)
         t["branches"], t["nodes"] = branches, nodes
-        wants = r"needs ([^)]+)" if side else r"(\w+) keystones?"
+        wants = r"needs ([^)]+)" if side else r"(\w+) keystones?(?: and the tricks of (?:six) clans)?"
         cm = re.search(r"^\*\*Capstone \(Tier V, " + wants + r"\):\*\*\s+\*\*(.+?)\*\*(?: · ([A-Za-z +]+))?:\s*(.*)$", body, flags=re.M)
         _need(cm and (side or cm.group(1) in COUNTS), where, "the capstone")
         _need(cm.group(3) is None or slot_ok(cm.group(3)), where, "the capstone's turn slot")
         t["capstone"] = {"name": plain(cm.group(2)), "text": plain(cm.group(4)), "keys": 0 if side else COUNTS[cm.group(1)], "slot": cm.group(3)}
+        if web:
+            t["capstone"]["clans"] = 6
         if side:
             t["capstone"]["needs"] = _needs(cm.group(1))
         for n in nodes + [t["capstone"]]:
@@ -552,8 +564,7 @@ def parse_trees(docs, fname, kind):
         if bm:
             t["price"] = {"name": plain(bm.group(1)), "text": plain(bm.group(2)), "rules": [plain(x[2:]) for x in bm.group(3).strip().split("\n")]}
         # The hidden clans: what each one does by Tier I, III and V, and whose trick a node is
-        if "| Clan | Obsession |" in body:
-            t["clans"] = clans(body, where)
+        if web:
             for n in nodes:
                 cl = re.match(r"([A-Z][\w ]*?) trick\. ", n["text"])
                 if cl:
@@ -702,6 +713,12 @@ def link_trees(trees, fname_of, words=()):
             ids = set()
             for grp in n["needs"]:
                 for a in grp:
+                    if t.get("clans") and a["n"].endswith(" clan") and not a["t"]:
+                        a["clan"] = a["n"][:-5]
+                        _need(a["clan"] in [c["name"] for c in t["clans"]], where, f"the clan that {n['name']} needs")
+                        if n.get("clan") == a["clan"] and n["tier"] == 1:
+                            n["ring"] = True  # that clan's place in the web
+                        continue
                     if a["t"] == WORDS_TREE:
                         _need(a["n"] in words, where, f"the Word '{a['n']}' that {n['name']} needs")
                         continue
@@ -731,7 +748,7 @@ def link_trees(trees, fname_of, words=()):
         for g in t["capstone"].get("needs", []):
             _need(all(not a["t"] and a["n"] in names for a in g), where, "the nodes the capstone needs")
         for bi, br in enumerate(t["branches"]):
-            if t["kind"] == "companion":
+            if t["kind"] == "companion" or t.get("clans"):
                 continue
             if t.get("rings"):
                 for n in t["nodes"]:
@@ -749,9 +766,13 @@ def link_trees(trees, fname_of, words=()):
         while changed:
             changed = False
             for n in t["nodes"]:
-                if n["name"] not in got and all(any(a["t"] or a["n"] in got for a in g) for g in n["needs"]):
+                if n["name"] not in got and all(any(a["t"] or a.get("clan") or a["n"] in got for a in g) for g in n["needs"]):
                     got.add(n["name"]); changed = True
         _need(len(got) == len(names) + 1, where, "a way to reach every node")
+        if t.get("clans"):  # the web: a trick for each clan, and two neighbours that agree about it
+            ring = {n["name"]: {a["n"] for a in n["needs"][0] if not a.get("clan")} for n in t["nodes"] if n.get("ring")}
+            _need(len(ring) == len(t["clans"]), where, "one trick in the ring for each clan")
+            _need(all(len(v) == 2 and all(k in ring[x] for x in v) for k, v in ring.items()), where, "two neighbours for every clan in the ring")
 
 
 # ---------------------------------------------------------------- Relics

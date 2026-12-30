@@ -727,25 +727,21 @@ SAID = {
     # a button (Bat Glide, Fox Whisper, Scorpion Wire) change what the clan does for free, in play.js
     "Spider: after you Strike, you can climb one band away, ignoring Withdraw": [tag("climbOff", **iff("clan:Spider"))],
     "Moth: once a round, when an attack misses you, you can drift one band, ignoring Withdraw": [tag("mothDrift", **iff("clan:Moth"))],
-    "Bat: your free glide covers two bands, and the Strike after it deals your whole Tier in extra damage, not half": NOTE,
-    "Viper: the first Strike each round by a foe you've Poisoned takes a curse": [tag("secondVenom", **iff("clan:Viper"))],
-    "Toad: the first foe to hit you from Close each round takes damage equal to your Tier, less its Armor": [tag("spines", **iff("clan:Toad"))],
+    "Move one band through darkness, or two from Tier II, and become Concealed": [me("move", "leap"), me("conceal")],
+    "Bat: your free glide covers as far, and the Strike after it deals your whole Tier in extra damage, not half": NOTE,
+    "From Tier II, Viper: the first Strike each round by a foe you've Poisoned takes a curse": [tag("secondVenom", **iff("clan:Viper", "tier:2"))],
+    # (and what a trick with a button gives all the time, from Tier II, is in clanSetup() there too)
+    "From Tier II, Toad: the first foe to hit you from Close each round takes damage equal to your Tier, less its Armor": NOTE,
     "Fox: your free voice does this too, so it costs no action": NOTE,
-    "Scorpion: the upgrades of this node work on all your clan's traps, and the first time those catch each foe, they deal your whole Tier, not half": NOTE,
-    "Once a round, when an attack misses you, you become Concealed": [trig("missed", "conceal", once="round", **iff("!concealed"))],
+    "From Tier II: the first time each foe hears it in a fight, you can also move it one band towards the voice": NOTE,
+    "Scorpion: the first time your clan's traps catch each foe, they deal your whole Tier, not half": NOTE,
+    "From Tier II: once a round, when an attack misses you, you become Concealed": [trig("missed", "conceal", once="round", **iff("!concealed", "tier:2"))],
     "First time: your next Strike this turn deals +Tier damage": [P("first", add=[me("nextHit", "T")])],
-    "The first trick you'd use up each fight stays fresh": [tag("oneMore")],
-    "When you drop a foe with a Strike from concealment, one trick that's known is fresh again": [tag("nobodySaw")],
     "Once a fight, mimic a voice: a foe within Medium who hears it acts against its own ally (clash of wills to resist)": [P("foe", r=2, contest=1, turncoat=1)],
     "First time: it also loses 2 Flame": [trig("strikeHit", "drain", 2, **iff("tFlame", "fresh:Coated Edge"))],
-    "A foe you've Poisoned also loses 1 Flame at the start of each of its turns": [tag("venomDrain")],
     "Spit venom at a foe within Short: it's Poisoned": [P("foe", r=1, st=["Poisoned"])],
     "First time: it's also Blinded, but never the same foe twice in a fight": [P("first", on="foe", stFirst=["Blinded"])],
-    "You can't be Disarmed, and your Unarmed attacks can be Bladed": [P("immune", st=["Disarmed"]), tag("alsoBladed")],
-    "First time: a Strike at Close ignores Guard, as something comes out of your arm, but never on the same foe twice in a fight":
-        [P("ignGuard", n=1, on="strike", **iff("close", "fresh:Knives of Bone", "foeNew:Knives of Bone"))],
-    "A thrown charge: the target and every foe at Close to it take damage equal to your Tier, and you're Concealed in the smoke":
-        [P("atk", atk={"kind": "gambit", "area": "around", "dmg": "T", "hide": 1})],
+    "From Tier II: you can't be Poisoned or Disarmed, and your Unarmed attacks can be Bladed": NOTE,
     "A Strike against a Poisoned foe that deals double damage and uses up the poison":
         [P("atk", atk={"kind": "strike", "if": ["tSt:Poisoned"], "mult": 2, "useUp": "Poisoned"})],
     "That Strike doesn't poison the foe again": NOTE,
@@ -756,33 +752,48 @@ SAID = {
     "At the start of a fight, name an ally": [trig("fightStart", "ask", ask="partner")],
     "While you're both at Close to the same foe, you each get +1 Defense": [P("def", n=1, **iff("mateClose"))],
     "If you're alone, name a foe as your prey instead, and get this against it": [tag("prey")],
-    "+1 boon on attacks against foes at Close to an ally, or against your prey": [P("boon", n=1, on="attack", **iff("packOn"))],
+    "From Tier II: +1 boon on attacks against foes at Close to an ally, or against your prey": [P("boon", n=1, on="attack", **iff("packOn", "tier:2"))],
     "Once a round, when a Strike against you is over, hit or miss, move one band, ignoring Withdraw":
         [dict(x="int", on="attacked", who="self", k="strike", once="round", do=[dict(e="after", what="move")])],
     "First time: your attack on that foe gets +1 boon": [P("boon", n=1, on="attack", **iff("mateAt", "fresh:Wolf's Partner"))],
-    "A Strike that splits its wager between two foes at Close (each part must beat that foe's Guard)": [strike(close=1, knives=2)],
-    "First time: between up to four foes": [P("first", atk={"knives": 4})],
-    "Four Knives used from concealment doesn't end it": [rider("Four Knives", stay=1)],
-    "Four Knives can split among foes at Short, not just at Close": [rider("Four Knives", set={"close": 0, "reach": 1})],
     "You make no sound, and foes don't notice you until you attack": [trig("fightStart", "conceal")],
     "First time: your Press from concealment doesn't end it": [P("stay", n=1, on="press", **iff("concealed", "fresh:Panther Silence"))],
     "You walk on water, take no damage from falls, and difficult features never slow you": [P("nodiff", n=1), tag("noFall")],
     "First time: a Strike on a turn you've moved gets +1 boon": [P("boon", n=1, on="strike", **iff("movedNow", "fresh:Moth Step"))],
-    "Your Presses from concealment can't be answered by an interrupt, and lower Guard by 1 more":
-        [P("noInt", n=1, on="press", **iff("concealed")), tag("kickDark")],
     "First time: your attack against it gets +1 boon": [P("boon", n=1, on="attack", **iff("tMarked", "fresh:Wasp's Brand"))],
     "A foe within Medium hears a voice it knows: it takes a curse on its next attack": [P("foe", r=2, curse=1)],
     "First time: it also looks round, and is Exposed, but never the same foe twice in a fight": [P("first", on="foe", stFirst=["Exposed"])],
     "First time: it also takes damage equal to your damage bonus": [P("first", on="trapFx", set={"dmg": "E"})],
-    "Your heartbeat follows your Marked foe's: you sense it at any distance and it can't become Concealed from you": [tag("syncHeart")],
-    "Once a fight on each foe, descending onto it from high ground or a wall makes your Strike ignore Guard":
-        [P("ignGuard", n=1, on="strike", **iff("fromHigh", "foeNew:Weightless Drop"))],
+    "From Tier II: once a fight on each foe, descending onto it from high ground or a wall makes your Strike ignore Guard":
+        [P("ignGuard", n=1, on="strike", **iff("fromHigh", "foeNew:Moth Step", "tier:2"))],
     "Once a fight, see through your Marked foe's eyes until your next turn and move its body one band (clash of wills to resist)":
         [P("foe", r=4, contest=1, puppet=1, noHit=1, need=["Marked"])],
     "Until then its attacks can't hit you either": NOTE,  # noHit
-    "You can have two foes Marked at once": [tag("twoMarks")],
-    "When one drops, Mark another at once": [trig("drop", "markFoe", **iff("tMarked"))],
-    "You can keep one more trap set": [P("traps", n=1)],
+    "From Tier II: you can have two foes Marked at once, and when one drops, Mark another":
+        [tag("twoMarks", **iff("tier:2")), trig("drop", "markFoe", **iff("tMarked", "tier:2"))],
+    "From Tier II: you can keep one more trap set": NOTE,
+    "From Tier II: you can't be Disarmed, and drawing or throwing a blade costs no action": [P("immune", st=["Disarmed"], **iff("tier:2"))],
+    "From Tier II: purging your poison takes two actions": NOTE,
+    # the clans' secrets (the rest are written out in play.js: ability_fx.py, CODED)
+    "Once a fight, a foe within Short weighs nothing until the end of its next turn: its Strikes deal half damage and it can't use its free move":
+        [hexed("foe", 1, "next", P("halfOut", n=1, on="strike"), tag("noFree"))],
+    "Once a fight, name a foe within Medium": [P("foe", r=2, dmg="2T", st=["Poisoned"])],
+    "You poisoned it hours ago: it takes damage equal to your Tier x 2 and is Poisoned": NOTE,
+    "Once a fight, choose a band within Medium": NOTE,
+    "It was trapped all along: each foe there takes damage equal to your Tier x 2 and is Immobile until it spends an action":
+        [P("foes", at="t", rng=2, r=0, dmg="2T", st=["Immobile"], hold=1)],
+    "Once a fight, when a foe within Medium Strikes, shout stop in its master's voice": NOTE,
+    "The Strike is lost, whoever it was aimed at":
+        [dict(x="int", on="attacked", who="any", r=9, k="strike", once="fight", do=[dict(e="cancel", lose=1)], **iff("aWithin:2"))],
+    "Once a fight, one Strike at every foe at Close": [strike(area="close", close=1, full=1)],
+    "The whole wager counts against each of them": NOTE,
+    "Once a fight, when a Strike hits you, it has hit an empty skin": NOTE,
+    "You take no damage, move one band and are Concealed":
+        [dict(x="int", on="hit", who="self", k="strike", once="fight", do=[dict(e="zero"), dict(e="move", n=1), dict(e="conceal")])],
+    "Once a fight, when a melee Strike hits you, it does no damage, and the attacker is Disarmed":
+        [dict(x="int", on="hit", who="self", k="strike", tag="melee", once="fight", do=[dict(e="zero"), dict(e="disarm")])],
+    "Once a fight, when a foe comes to Close, you were on the ceiling all along: Strike it at once, as if from concealment":
+        [dict(x="int", on="foeMove", who="self", tag="toward", once="fight", hid=1, do=[dict(e="strike")], **iff("aWithin:0"))],
 
     # ---- Sword Souls ("voice": your weapons still hear you, play.js gcond)
     "your Strikes and Presses reach Short, because your weapon flies out, cuts and returns to your hand":
@@ -993,8 +1004,6 @@ SAID = {
     "When your Strike misses, you keep your Speed": [tag("noBrakes")],
     "Your ranged attacks get +1 to hit on a turn you've ridden two or more bands": [P("hit", n=1, on="attack", **iff("far", "rode2"))],
     "Strike in a Sweep": [A(kind="strike", area="sweep")],
-    # Wide Arc: aimed only at a foe at Close, however far your Strikes reach (Ethan, 30 December 2026)
-    "A Strike that hits every foe at Close to you (Sweep), each for half damage": [A(kind="strike", area="sweep", half=1, close=1)],
     "Each foe you hit takes half damage and is Prone": [A(st=["Prone"])],
     "After your Strike, you can ride one band, ignoring Withdraw": [tag("wheel")],
     "It gives you 1 Speed": NOTE,

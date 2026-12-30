@@ -546,42 +546,6 @@ def purities(tall, H):
     return G
 
 
-# ------------------------------------------------------------ The Shadow Arts: a web, thirteen threads
-
-def shadow_arts(tall, H):
-    k = "sht" if tall else "shw"
-    names = [["The Unseen"], ["Venom and Flesh"], ["The Many Blades"], ["The Hunt"]]
-    if tall:
-        G = _columns(H, [["The", "Unseen"], ["Venom,", "Flesh"], ["Many", "Blades"], ["The", "Hunt"]], gap=13)
-        w, h = S, G["h"]
-        cx, cy, squash, R = w / 2, G["root"][1], 1, h * 1.02
-    else:
-        cx, cy, squash, R = 570, 520, .92, 660
-        sect = {0: (-188, -102), 1: (-78, 8), 2: (100, 172), 3: (8, 80)}
-        rad = {1: (222, 132), 2: (350, 246), 3: (470, 356), 4: (490, 446)}
-        z = {(b, T): _arc(cx, cy, *rad[T], *sect[b]) for b in range(4) for T in (1, 2, 3) if (b, T) in H}
-        z.update({(0, 4): [[250, 92]], (1, 4): [[890, 92]], (2, 4): [[250, 960]], (3, 4): [[830, 940], [980, 890]]})
-        G = _wide(1060, [cx, cy], [570, 1000], z, "p", center=[cx, cy])
-        w, h = W, 1060
-        G["labels"] = [[130, 150, names[0], 0], [1000, 150, names[1], 1], [150, 890, ["The Many Blades"], 2], [1010, 990, names[3], 3]]
-        G["tiers"] = [[570, 364, 1], [570, 252, 2], [570, 138, 3], [390, 92, 4]]
-    art = gradient(k + "A", [(0, "#4b3f70"), (.6, "#211b33"), (1, "#0b0912")], True, f'gradientUnits="userSpaceOnUse" cx="{n0(cx)}" cy="{n0(cy)}" r="{n0(R)}"') + rect(0, 0, w, h, f"url(#{k}A)")
-    spokes = [i * 2 * pi / 13 + (pi / 2 if tall else -pi / 2) for i in range(13)] if not tall else [pi / 2 + (i - 6) * .19 for i in range(13)]
-    P = lambda q, a: (cx + q * cos(a), cy + q * sin(a) * squash)
-    art += "".join(path(f"M{d(cx, cy)} L{d(*P(R * 1.3, a))}", "#cfc6ea", 1 if tall else 2, more=' opacity=".45"') for a in spokes)
-    pairs = list(zip(spokes, spokes[1:] + spokes[:1])) if not tall else list(zip(spokes, spokes[1:]))
-    q = R * .07
-    while q < R * 1.1:  # threads that sag between the spokes
-        art += path(" ".join(f"M{d(*P(q, a))} Q{d(*P(q * (.9 if tall else .86), a + (((b - a) + pi) % (2 * pi) - pi) / 2))} {d(*P(q, b))}" for a, b in pairs), "#cfc6ea", 1 if tall else 1.6, more=' opacity=".34"')
-        q *= 1.13 if tall else 1.17
-    if not tall:  # who lives in it
-        legs = "".join(path(f"M{12 * s} {y} q{40 * s} {-46 + 22 * i} {70 * s} {-10 + 30 * i} l{16 * s} {30 + 8 * i}", INK, 7) for s in (-1, 1) for i, y in enumerate((-10, -2, 6, 14)))
-        art += moved(legs + '<ellipse cx="0" cy="26" rx="27" ry="34" fill="#0c0914"/>' + circle(0, -12, 17, "#0c0914") + path("M-8 22 L8 22 L-7 40 H7 Z", fill="#c23a5c"), 1040, 640, 24, 1.25)
-        art += path("M1040 640 L1076 -10", "#cfc6ea", 1.5, more=' opacity=".6"')
-    G["art"] = art
-    return G
-
-
 # ------------------------------------------------------------ Sword Souls: a storm of blades that fly by themselves
 
 def _blade(long, wide, steel="#aeb9c0", grip="#7c2318"):
@@ -1049,7 +1013,6 @@ FIGURES = {
     "Flying Snow": (flying_snow, look("#f4fffb", "#1f6e69", "#0f2426", "#7fb0aa", "#eafffb")),
     "Shivering Arrow": (shivering_arrow, look("#ffcf5e", "#2f5c7c", "#101c26", "#6f94ab", "#e3f1fa")),
     "Twenty Five Purities Path": (purities, look("#ffe07a", "#4a3f9c", "#12142c", "#7f86c4", "#fff0b8", fs="9.4px")),
-    "The Shadow Arts": (shadow_arts, look("#d58cff", "#4d2a78", "#120e1d", "#72658f", "#d9cdf5", fs="9.4px")),
     "Sword Souls": (sword_souls, look("#ffb347", "#8a2412", "#1d0f0c", "#a0695a", "#ffd9bd")),
     "Medicine Palm": (medicine_palm, look("#ff6b7a", "#7a1a2a", "#0d1f20", "#6fa59c", "#e2f7ee")),
     "Diamond Soul": (diamond_soul, look("#ffffff", "#2f6fb0", "#0c1828", "#7ba6cf", "#0a1a30", halo="#dff1ff")),

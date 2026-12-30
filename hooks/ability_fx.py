@@ -179,7 +179,7 @@ def riders(s, kind="strike"):
         lambda m: add("edge", "pressHits" if "per Press" in m.group(0) else "W" if m.group(1) == "Will die" else val(m.group(1))))
     sub(r"(?:gets? |with )?\+(\d+|a) boons?", lambda m: add("boons", num(m.group(1))))
     sub(r"(?:gets? |with )?\+(\d+) to hit", lambda m: add("hit", int(m.group(1))))
-    sub(r"in a Sweep that reaches " + BANDS, lambda m: (o.__setitem__("area", "sweep"), o.__setitem__("reach", BAND[m.group(1)])))
+    sub(r"in a Sweep that reaches " + BANDS, lambda m: (o.__setitem__("area", "sweep"), o.__setitem__("reach", BAND[m.group(1)]), o.__setitem__("areaR", BAND[m.group(1)])))
     sub(r"(?:that |and |it )?(?:reach(?:es|ing)?) " + BANDS, lambda m: o.__setitem__("reach", BAND[m.group(1)]))
     sub(r"(?:that |and |it )?(?:also )?(?:may )?push(?:es)? (?:the target|it|a foe|the foe) (?:up to )?" + N + r" bands?",
         lambda m: o.__setitem__("push", num(m.group(1))))
@@ -298,12 +298,12 @@ ATK_OK = {"weight", "leapIn", "fist", "blast", "flat", "halo6", "take", "kind", 
           "follow",  # Collide
           "heart",  # The Points Close
           "bonusOnly",  # Wrecking Ball
-          "hide", "useUp",  # Black Powder, Black Lotus
+          "hide", "useUp",  # Black Lotus
           "breaths", "breathBack", "same",  # Sever Rock, Thirty Places, Terrible Sight
           "seen"}  # Seen That Before
 FOE_OK = {"x", "r", "st", "push", "pull", "hatred", "hateGuard", "dmg", "need", "hazDmg", "noInt", "at", "rng", "pierce", "curse", "hazx2", "opt",
           "turns", "drain", "if", "pre", "law", "learn", "contest", "brk", "term", "out", "sunder", "dust", "cow", "unbind",
-          "unhide", "turncoat", "puppet", "noHit", "clearDebt", "path", "perFoe"}
+          "unhide", "turncoat", "puppet", "noHit", "clearDebt", "path", "perFoe", "hold"}
 COND_OK = {"declared", "tMocked", "tMissedMe", "overhead", "bloodied", "tBloodied", "higher", "lower", "mob", "noArmor", "still", "moved2", "concealed",
            "unarmoured", "allyClose", "close", "far", "farDef", "pressHit", "lowFlame", "notActed", "tAllyClose", "tGuilty",
            "tSt", "first", "firstRound", "devil", "tHatesMe", "light", "round<=3", "tag", "area", "aHatred", "aPet",
@@ -1256,18 +1256,8 @@ LINKS = [
     (r"A push still ends its Armor until your next turn", NOTE),
     (r"Once The Font Within has healed you, you can choose a Clarity of 4 for the rest of the fight", tag("eyeFour")),
     # The Shadow Arts and poison
-    (r"Your first Strike from concealment each fight also ignores Armor", P("pierce", n="all", on="strike", once="fight", **iff("concealed"))),
     (r"You have your clan's obsession, and its tricks are always fresh(?: \(below\))?", NOTE),  # play.js: clanFx, fresh
-    (r"Purging your poison takes two actions|Poisoned foes can't regain HP or vigor|The target also can't regain HP or vigor while Sealed", NOTE),
-    (r"When a Poisoned foe is defeated, one foe at Close to it becomes Poisoned", tag("rot")),
-    (r"Paralysing Dose also deals damage equal to your Tier x 2", rider("Paralysing Dose", dmg="2T")),
-    (r"Black Lotus against a Stunned foe ignores Guard", rider("Black Lotus", ignGuard=1, **iff("tSt:Stunned"))),
-    (r"You can't be Disarmed, and drawing or throwing a blade costs no action", P("immune", st=["Disarmed"])),
-    (r"Stone Beetle Skin also turns away a melee Strike, once a fight",
-     dict(x="int", on="attacked", who="self", k="strike", tag="melee", once="fight", do=[dict(e="miss")])),
-    (r"Scorpion Wire also makes the foe Poisoned", frider("Scorpion Wire", on="trapFx", st=["Poisoned"])),
-    (r"Against a Marked foe that hasn't acted yet this fight, or that can't see you because you're Concealed, Silver Blades of Ovis adds twice your Tier instead",
-     [P("dmg", n="T", on="strike", **iff("tMarked", "tFresh")), P("dmg", n="2T", on="strike", **iff("tMarked", "!tFresh", "concealed"))]),
+    (r"The target also can't regain HP or vigor while Sealed", NOTE),
     # Sword Souls
     (r"Spinning Ward can protect an ally at Short or closer instead of you", irider("Spinning Ward", set={"who": "any", "r": 1})),
     (r"When Spinning Ward halves a Strike from Close, the attacker takes damage equal to your Tier",
@@ -1308,8 +1298,9 @@ CODED = {
     "Clean Line",
     "No Form at All",
     "Two Steps", "Shell of Ages", "Divide the Many",
-    "Dedicated to Foolishness", "All or Nothing", "Still Mind", "Antidote Habit",
-    "Read the Line", "Swarm", "Resplendent Soul", "The Circle", "First Cut", "Pankration Hold", "Lizard Skin", "Only Shadows", "Borrowed Face",
+    "Dedicated to Foolishness", "All or Nothing", "Still Mind",
+    "Read the Line", "Swarm", "Resplendent Soul", "The Circle", "First Cut", "Pankration Hold", "Lizard Skin", "Borrowed Face",
+    "Carried Off", "What Hatches", "Nobody Hears It Fall", "Second Heart", "The Other Throat",
     "Make an Example", "Get Him!", "Rally", "Draw and Cut",
     # Pankrash Circle Fighting
     "Lam Tavern Stance", "Planted Feet", "Round and Back", "Heavier Than It Looks", "Take Root", "The Unmoved", "Into the Next One",

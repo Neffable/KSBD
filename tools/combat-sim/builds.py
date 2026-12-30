@@ -235,7 +235,7 @@ def clan_edge(a, t):
     """The damage an obsession, and a trick, adds to a Strike that hits."""
     d, w = 0, paired(a)
     if w and (len(w.team) < 2 or random.random() < CLAN['near']):
-        d += clan_of(w)['half']
+        d += clan_of(w)['half'] + (w.T - clan_of(w)['half']) * (bool(clan_of(w).get('jaws')) and clan_of(w)['step'] >= 2)
     c = clan_of(a)
     if not c:
         return d
@@ -244,7 +244,7 @@ def clan_edge(a, t):
           'Spider': random.random() < CLAN['spider'], 'Wasp': marked(a, t),
           'Scorpion': getattr(t, 'wired', False)}.get(n, False)
     if on:
-        d += a.T if n == 'Bat' and c.get('glide') else c['half']
+        d += a.T if n == 'Bat' and c.get('glide') or n == 'Fox' and c.get('loud') and c['step'] >= 2 else c['half']
     if c.get('bone'):  # Knives of Bone and Spider Climb: each once, or every turn in its own clan
         for trick in ('Toad', 'Spider'):
             if trick == 'Toad' and c.get('era') == 'new':
@@ -3213,6 +3213,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 a.used.add('brand')
                 sb += m['clan']['name'] == 'Panther' and m['clan']['step'] >= 2 and a.sly
                 sb += m['clan']['own'] == 'Moth' and a.T >= 2
+                sb += m['clan'].get('pack', 0) if m['clan'].get('pack') and random.random() < (CLAN['near'] if len([q for q in a.team if q.alive()]) > 1 else 1) else 0
             wolf = paired(a) if a.side == 'pc' else None
             if wolf and clan_of(wolf)['step'] >= 2 and getattr(wolf, 'paired_r', 0) != ROUND[0] and random.random() < CLAN['near']:
                 wolf.paired_r = ROUND[0]

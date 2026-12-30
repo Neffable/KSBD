@@ -78,7 +78,7 @@ const srv = http.createServer((q, s) => {
     }, [nodes, form, loadout, more]);
     await p.reload(); await p.waitForTimeout(300);
     await p.locator('#ksbd-creator .kc-step').nth(1).click(); // any press saves the build as the page now reads it
-    const out = await p.evaluate(key => { const s = JSON.parse(localStorage[key]), h = Object.values(JSON.parse(localStorage['ksbd-play-roster-v1'] || '{}')).find(x => x.name === 'Old Hand'); return { nodes: s.nodes, form: s.form, loadout: s.loadout, newRoads: s.newRoads, newRings: s.newRings, play: h && { form: h.form, abil: h.abil, actions: h.plan.actions.map(x => x.name) } }; }, key);
+    const out = await p.evaluate(key => { const s = JSON.parse(localStorage[key]), h = Object.values(JSON.parse(localStorage['ksbd-play-roster-v1'] || '{}')).find(x => x.name === 'Old Hand'); return { nodes: s.nodes, form: s.form, loadout: s.loadout, newRoads: s.newRoads, newWeb: s.newWeb, newRings: s.newRings, play: h && { form: h.form, clan: h.clan, abil: h.abil, actions: h.plan.actions.map(x => x.name) } }; }, key);
     await c.close(); return out;
   };
   const full = ['root', 'Chariot Sprint', 'Never Tires', 'Run It Down', 'Herd Sense', 'Close and Pin', 'Without Harm', 'Quelling Finger', 'Quarry Taken', 'Constitution', 'Hardship', 'Store the Breath', 'Evil-Quelling Fist', 'cap'];
@@ -140,6 +140,14 @@ const srv = http.createServer((q, s) => {
   const RINGED = ['root', 'Planted Feet', 'Come and Try', 'Heavier Than It Looks', 'Empty the Hand', 'Take Root', 'Meant for Them', 'The Unmoved', 'Everything Comes Round', 'cap'];
   A.deepEqual((await oldSave({ [PC]: RINGED }, PC)).nodes[PC], RINGED); // two on each ring, all the way in
   A.deepEqual((await oldSave({ [PC]: ['root', 'Planted Feet', 'Heavier Than It Looks', 'Take Root'] }, PC)).nodes[PC], ['root', 'Planted Feet']); // one isn't enough
+  // The Shadow Arts as a web (the same day): an old thief keeps the Form, gets the rest back once and picks a clan again
+  const SH = 'The Shadow Arts', WEB = { web: 1 };
+  old = await oldSave({ [SH]: ['root', 'Coated Edge', 'Two Venoms', 'Moth Step', 'Four Knives'] }, SH, ['t:' + SH + ':Four Knives'], { web: undefined, clan: 'Moth' });
+  A.deepEqual(old.nodes[SH], ['root', 'Moth Step']); A.deepEqual(old.loadout, []); A.equal(old.newWeb, true); A.equal(old.play.form, 'Clan Initiate'); A.equal(old.play.clan, 'Moth');
+  old = await oldSave({ [SH]: ['root', 'Bat Glide', 'Moth Step', 'Stone Beetle Skin'] }, SH, [], Object.assign({ clan: 'Moth' }, WEB)); // a web saved since is left alone, and is still there after a reload
+  A.deepEqual(old.nodes[SH].sort(), ['Bat Glide', 'Moth Step', 'root']); A.equal(old.newWeb, false);
+  old = await oldSave({ [SH]: ['root', 'Bat Glide', 'Moth Step', 'Scorpion Wire'] }, SH, [], Object.assign({ clan: 'Moth' }, WEB)); // Scorpion isn't next door
+  A.deepEqual(old.nodes[SH].sort(), ['Bat Glide', 'Moth Step', 'root']);
   // abilities the rules have dropped: another takes each one's place at no cost, with the free talent it had
   {
     const c = await b.newContext({ viewport: { width: 1440, height: 900 } }), p = await c.newPage();

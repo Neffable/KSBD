@@ -23,8 +23,8 @@ const srv = http.createServer((q, s) => {
     await p.locator('#ksbd-creator [data-act=template]').first().click();
     const names = await p.evaluate(TREE => {
       const D = JSON.parse(document.getElementById('ksbd-creator-data').textContent), s = JSON.parse(localStorage['ksbd-creator-v1']);
-      s.name = 'Ansa'; s.tier = 3; s.nodes = { [TREE]: ['root', 'Coated Edge', 'Two Venoms', 'Paralysing Dose', 'Fox Whisper', "Wasp's Brand", 'Lizard Skin', 'Panther Silence'] };
-      s.form = TREE; s.loadout = []; s.weapon.kinds = ['Bladed']; s.tab = 'trees'; s.override = true; delete s.clan;
+      s.name = 'Ansa'; s.tier = 3; s.nodes = { [TREE]: ['root', 'Toad Glands', 'Coated Edge', 'Paralysing Dose', 'Scorpion Wire', "Wolf's Partner", 'Fox Whisper', 'Centipede Grip', 'Lizard Skin'] };
+      s.form = TREE; s.loadout = []; s.weapon.kinds = ['Bladed']; s.tab = 'trees'; s.override = true; s.web = 1; s.clan = 'Toad';
       window.addEventListener('beforeunload', () => { localStorage['ksbd-creator-v1'] = JSON.stringify(s); }, { once: true });
       return D.trees.find(t => t.name === TREE).clans.map(c => c.name);
     }, TREE);
