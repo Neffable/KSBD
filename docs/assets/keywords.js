@@ -1,6 +1,8 @@
 // Says what a game word does when it's pointed at: Sealed, Burst, Vigor, "at Short"...
 // Used by the rules pages and both copies of the character creator. The meanings come from
-// the rules' own tables (hooks/keywords.py). A mouse opens a note by pointing, a keyboard by
+// the rules themselves (hooks/keywords.py). A martial style's own word, such as Drift, is
+// looked for only where that style is on show: the pages say so with data-kwin, or with their
+// title. Flame, Press and the like are underlined once a page. A mouse opens a note by pointing, a keyboard by
 // tabbing to the word (in the creator), a finger by tapping it. A word on a button is opened
 // by holding a finger on it, because a tap presses the button.
 // Test: tools/play-fights/keywords.js
@@ -8,45 +10,67 @@
   "use strict";
   var src = document.getElementById("ksbd-keywords"); if (!src) return;
   var LIST = JSON.parse(src.textContent), BY = {}, all = [], near = [];
-  LIST.forEach(function (k) { k.w.forEach(function (w) { BY[w] = k; (k.k === "distance" ? near : all).push(w); }); });
+  LIST.forEach(function (k, i) {
+    k.i = i;
+    k.w.forEach(function (w) { if (!BY[w]) { BY[w] = []; (k.k === "distance" ? near : all).push(w); } BY[w].push(k); });
+  });
   function longest(a, b) { return b.length - a.length; }
   // Close, Short and the rest are everyday words, so they count only after "at", "within"...
   var FIND = new RegExp("(^|[^\\w-])(?:((?:at|to|from|beyond|past|within|reach|reaches|reached|or) )(" + near.sort(longest).join("|") + ")|(" + all.sort(longest).join("|") + "))(?![\\w-])", "g");
   // "Glittering Guard", "Scatter the Field" and "Guard Up" are names, not the words in them. A status is always itself.
   var OPENS = /(?:^|[^\w'’-])([A-Z][\w'’-]*) (?:the )?$/, PLAIN = /^(?:Its|Your|A|An|Each|Every|No|While|At|In|As|If|When|Max)$/;
-  function named(k, before, after) {
+  function known(w) { return BY[w] && !BY[w][0].in && BY[w][0].k !== "distance"; } // "Unarmed Strikes" are two words, not a name
+  function named(k, w, before, after) {
     if (k.k === "distance") return /^ (?!Strikes?\b|Press)[A-Z]/.test(after);
     if (k.k === "status" || k.n === "Declared") return false;
-    var m = OPENS.exec(before);
-    return !!(m && !PLAIN.test(m[1])) || /^ [A-Z][a-z]/.test(after);
+    if (/^[a-z]/.test(w)) return false;
+    var m = OPENS.exec(before), n = /^ ([A-Z][a-z][\w-]*)/.exec(after);
+    return !!(m && !PLAIN.test(m[1]) && !known(m[1])) || !!(n && !known(n[1]));
   }
+  // which meaning a word has here: on a badge what the badge says, then the style's own, then everyone's
+  function meaning(w, badge, scope) {
+    var l = BY[w], i;
+    if (badge) for (i = 0; i < l.length; i++) if (l[i].c === badge) return l[i];
+    for (i = 0; i < l.length; i++) if (l[i].in && l[i].in === scope) return l[i];
+    for (i = 0; i < l.length; i++) if (!l[i].in && !l[i].c) return l[i];
+    return null;
+  }
+  function visible(el) { return el.getClientRects().length > 0; }
 
-  var LEAVE = "a, b, strong, em, i, h1, h2, h3, h4, h5, h6, th, code, pre, svg, script, style, textarea, select, summary, .kw, .kc-sheet, .kc-type, .kx-need, .kc-mapin, .kc-steps, .headerlink, .admonition-title";
-  var BLOCK = "p, li, td, dd, button, div", CREATOR = document.getElementById("ksbd-creator");
+  var LEAVE = "a, b, strong, em, i, h1, h2, h3, h4, h5, h6, th, code, pre, svg, script, style, textarea, select, summary, .kw, .kc-sheet, .kc-mapin, .kc-steps, .kc-btn, .kc-switch, .kc-node-n, .kc-node-u, .headerlink, .admonition-title";
+  var BLOCK = "p, ul, ol, td, dd, button, div", CREATOR = document.getElementById("ksbd-creator");
 
-  // underline each word once in every paragraph, table cell or button under `el`
+  // underline each word once in every paragraph, list, table cell or button under `el`
   function mark(el) {
     if (!el.isConnected || el.closest(LEAVE)) return;
+    var title = document.querySelector("h1"), page = !CREATOR && title ? title.textContent.trim() : "", once = {}; // a style's own page is headed with its name
     var walk = document.createTreeWalker(el, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, { acceptNode: function (n) {
       return n.nodeType === 3 ? NodeFilter.FILTER_ACCEPT : n.matches(LEAVE) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP;
     } });
     var texts = [], n; while ((n = walk.nextNode())) texts.push(n);
     var block = null, seen = {};
     texts.forEach(function (t) {
-      var s = t.data, at = 0, m, frag = null, b = t.parentNode.closest(BLOCK);
+      var s = t.data, at = 0, m, frag = null, q = t.parentNode, b = q.closest(BLOCK), home = CREATOR && q.closest("[data-kwin]"), where = home ? home.getAttribute("data-kwin") : page;
+      var badge = q.closest(".kc-type, .kc-keytag") ? "type" : q.closest(".kc-slotb") ? "slot" : q.closest(".kx-need") ? "need" : "";
       if (b !== block) { block = b; seen = {}; }
       FIND.lastIndex = 0;
       while ((m = FIND.exec(s))) {
-        var w = m[3] || m[4], k = BY[w], from = m.index + m[0].length - w.length, to = from + w.length;
-        if (seen[k.n] || named(k, s.slice(0, from), s.slice(to))) continue;
-        seen[k.n] = 1; frag = frag || document.createDocumentFragment();
-        frag.appendChild(document.createTextNode(s.slice(at, from)));
+        var w = m[3] || m[4], k = meaning(w, badge, where), from = m.index + m[0].length - w.length, to = from + w.length;
+        if (!k || seen[k.i] || !badge && named(k, w, s.slice(0, from), s.slice(to))) continue;
+        if (k.one) {
+          if (once[k.i] || !visible(q)) continue;
+          var there = document.querySelectorAll('.kw[data-ki="' + k.i + '"]'), j = 0;
+          while (j < there.length && !visible(there[j])) j++;
+          once[k.i] = 1; if (j < there.length) continue;
+        }
+        seen[k.i] = 1; frag = frag || document.createDocumentFragment();
+        if (from > at) frag.appendChild(document.createTextNode(s.slice(at, from)));
         var e = document.createElement("key-word"); e.className = "kw"; // not a span: styles for the spans around it would catch it
-        e.textContent = w; e.setAttribute("data-kw", w);
+        e.textContent = w; e.setAttribute("data-kw", w); e.setAttribute("data-ki", k.i);
         if (CREATOR && !t.parentNode.closest("button, label")) e.tabIndex = 0;
         frag.appendChild(e); at = to;
       }
-      if (frag) { frag.appendChild(document.createTextNode(s.slice(at))); t.parentNode.replaceChild(frag, t); }
+      if (frag) { if (at < s.length) frag.appendChild(document.createTextNode(s.slice(at))); t.parentNode.replaceChild(frag, t); }
     });
   }
 
@@ -58,7 +82,7 @@
   function show(el) {
     if (on === el) return;
     hide();
-    var k = BY[el.getAttribute("data-kw")]; on = el;
+    var k = LIST[+el.getAttribute("data-ki")]; on = el;
     tip.textContent = ""; line("kw-tip-n", k.n); line("", k.t); if (k.l) line("kw-tip-l", k.l);
     el.setAttribute("aria-describedby", "kw-tip"); el.classList.add("on");
     // the browser's own note for the button it's on would cover this one
