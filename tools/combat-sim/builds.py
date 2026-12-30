@@ -90,6 +90,7 @@ SNOW = lambda T: dict(
     **(dict(snowfall=6) if T >= 5 else {}))
 
 
+COMES = [None]  # arrow.py: what happens when a foe goes for its target, with no shots at Close
 ARROW = dict(edge=(0, 2, 4, 8, 12), flame=2, lure=0.35)  # Shivering Arrow: Edge at each stage of Hold, Flame for drawing, and how often a judged foe comes for the archer
 
 
@@ -2726,6 +2727,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
         bow = next((e for e in tgts if e.m.get('judge') and e.hold >= 2 and e.judged is a), None)
         if bow is not None and random.random() < ARROW['lure']:
             t = bow  # it knows who the arrow is for
+        if COMES[0]:
+            t, acts = COMES[0](a, t, acts)  # arrow.py: getting to Close with an archer
     chased = 0
     if a.side == 'foe' and a.mob is None and acts:
         for q in tgts:  # Run It Down: your Quarry goes for somebody else
@@ -3402,7 +3405,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
                         d += a.T  # Soul Leads
                     if m.get('stone'):
                         d += ((a.T + 1) // 2 if m['stone'].get('half') else a.T) + a.stored  # Shatter Out, Stored Force
-                    if prey is t and a.breath:
+                    if prey is t and (a.breath or m['hunt'].get('near') == 'never'):
                         d += let_go(a, t)
                         if getattr(a, 'blast', 0):  # Great Chariot Cannon: the blast carries on past the Quarry
                             for e in enemies:
@@ -4037,7 +4040,9 @@ def turn(a, allies, enemies, cfg, foes_acted):
             a.nights += 1  # Three Nights of Typhoon
             a.Armor = min(sim.ARMOR_CAP, a.Armor + 1)
         if m.get('hunt') and prey is not None and prey.alive():
-            if m['hunt'].get('near'):  # 2 on a turn you closed in or held it
+            if m['hunt'].get('near') == 'never':  # no Store the Breath (chains.py)
+                pass
+            elif m['hunt'].get('near'):  # 2 on a turn you closed in or held it
                 breathe(a, 2 if getattr(a, 'closed', False) or getattr(a, 'held_it', False) or random.random() < DRIFTS[0] else 1)
             else:
                 breathe(a, 1 if struck else 2)  # Store the Breath
