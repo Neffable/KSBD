@@ -4538,6 +4538,20 @@ def orbit(a, enemies):
     poem(a, enemies)
 
 
+# 'full': an area Strike deals full damage to a mob (30 December 2026). 'half': as to anyone else, as before.
+MOBS = os.environ.get('MOBS', 'full')
+
+
+def whole_on(m, e):
+    """Does this fighter's repeatable area Strike deal its full damage to e? Grass Before the Scythe used to do that for mobs."""
+    return m.get('arc') == 'full' or e.mob is not None and (MOBS == 'full' or bool(m.get('grass')))
+
+
+def mown(m):
+    """The bodies Grass Before the Scythe takes on top."""
+    return int(m.get('grass', 0)) if MOBS == 'full' else 0
+
+
 def area_strike(a, enemies, scale):
     """Cleave the Mountain or Ten-Point Blow (once a fight, full damage) or Scatter the Field (half)
     in place of a Strike at one foe, when enough foes are in reach. None if not."""
@@ -4552,12 +4566,10 @@ def area_strike(a, enemies, scale):
         if m.get('ten'):
             a.HP -= a.T  # Ten-Point Blow hurts whoever throws it
     else:
-        arc = m.get('arc')
-        if arc:  # Wide Arc, when it adds up to more than a Strike at one foe
-            whole = sum(1 if arc == 'full' or arc == 'mobs' and e.mob is not None else 0.5 for e in near if e.mob is not None or a.F >= e.guard)
-            if whole < 1.5:
-                return None
-        elif not m.get('scatter') or len(near) < 3:
+        if not m.get('arc') and not m.get('scatter'):
+            return None
+        # Wide Arc, Scatter the Field: when it adds up to more than a Strike at one foe. A mob also loses an extra body
+        if sum((1 if whole_on(m, e) else 0.5) + (0.5 + mown(m) / 2 if e.mob is not None else 0) for e in near if e.mob is not None or a.F >= e.guard) < 1.5:
             return None
     w, any_hit = a.F, False
     blow = sim.flame(w)  # an area rolls its damage once
@@ -4571,7 +4583,9 @@ def area_strike(a, enemies, scale):
         if m.get('orbit'):
             a.swept = getattr(a, 'swept', []) + [e]
         d = max(1, blow + a.Edge + (m.get('dmg', 0) if ship else 0) + (a.T if r >= 20 else 0) - getattr(e, 'Armor', 0))
-        take(e, d if full or m.get('arc') == 'full' or m.get('arc') == 'mobs' and e.mob is not None else (d + 1) // 2)
+        take(e, d if full or whole_on(m, e) else (d + 1) // 2)
+        if e.mob is not None:
+            e.mob = max(0, e.mob - 1 - mown(m))  # an area takes an extra body
         e.press = 0
         if not e.alive():
             a.drops += 1

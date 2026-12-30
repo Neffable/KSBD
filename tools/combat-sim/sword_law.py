@@ -33,7 +33,7 @@ def weight(T, new):
 
 
 def shape(T, new):
-    return tree(T, (1, dict(arc='half', edge=1)), (2, dict(pen=1)), (3, dict(arc='mobs', fearless='all' if new else True)), (4, {'arc': 'full', 'def': 1}),
+    return tree(T, (1, dict(arc='half', edge=1)), (2, dict(pen=1)), (3, dict(grass=1, fearless='all' if new else True)), (4, {'arc': 'full', 'def': 1}),
                 (5, KEYSTONE), (5, dict(split=2)), (1, dict(momentum=1) if new else {'def': 1}))
 
 
@@ -57,6 +57,7 @@ def cell(job):
 
 
 if __name__ == '__main__':
+    b.MIXED.update({'Horde': b.ODDS['Horde']} if 'horde' in sys.argv else {})
     N = int(sys.argv[1]) if len(sys.argv) > 1 else 4000
     tiers = [int(t) for t in (sys.argv[2] if len(sys.argv) > 2 else '12345')]
     jobs = [(T, e, n, N, False) for T in tiers for n in ['Bare engine'] + NAMES for e in b.MIXED]

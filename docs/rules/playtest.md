@@ -4261,6 +4261,28 @@ Until 30 December 2026 each keystone also added something to its Form, such as m
 python3 tools/combat-sim/builds.py keystones
 ```
 
+## Areas against mobs
+
+Until 30 December 2026 an area Strike dealt half damage to a mob, like to anyone else, and took one extra body. A strong Strike at one foe then killed more of a mob than a Wide Arc did. Now a hero's area Strikes deal full damage to mobs, and *Grass Before the Scythe*, which used to do that for Wide Arc, takes one more body from each mob instead.
+
+How often the party wins, before and after, with one fighter of the style (2,500 fights a cell, error about 1). *Crowd* is five standard foes and two mobs, *Horde* is three mobs and two standard foes.
+
+| Fighter | Fight | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- | --- |
+| Sword Law, Shape | Crowd | 70, 70 | 75, 75 | 70, 70 | 79, 79 | 95, 95 |
+| Sword Law, Shape | Horde | 95, 98 | 98, 99 | 99, 100 | 100, 100 | 100, 100 |
+| Sword Souls, Blood Sated | Crowd | 65, 65 | 74, 74 | 78, 82 | 89, 91 | 97, 98 |
+| Sword Souls, Blood Sated | Horde | 90, 90 | 99, 100 | 100, 100 | 100, 100 | 100, 100 |
+
+- **The fights barely change**, because a fighter only swings an area when enough foes are close. Fights without mobs don't change at all.
+- **The Red Hand's** *Stone Fist* mastery is the only Discipline ability it touches in the tests: 81.5% to 81.7% won in a party, 78.6% to 78.5% alone.
+- **Not measured:** the areas other styles have, and a fight against a mob alone.
+
+```
+MOBS=half python3 tools/combat-sim/sword_law.py 1500 12345 horde
+python3 tools/combat-sim/level.py try 'area_mobs=half' 'area_mobs=full' 'Red Hand' --fights 5120
+```
+
 ## Still to test
 
 - Iron's Armor of 1 instead of 2: the win rates, and the gaps between Paths and between Iron's four Disciplines.
