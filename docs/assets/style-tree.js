@@ -4,7 +4,8 @@
    popover API the links simply jump there. */
 (function () {
   "use strict";
-  var map = document.querySelector(".ktree-map");
+  // a tree with a shape of its own has two pictures, one of them hidden
+  var maps = document.querySelectorAll(".ktree-map"), map = maps[0];
   if (!map || !HTMLElement.prototype.showPopover) return;
 
   var pop = document.createElement("div");
@@ -84,11 +85,13 @@
       current = null;
     }
   });
-  map.addEventListener("pointerdown", function (e) {
-    var link = e.target.closest(".ktree-node");
-    pressed = link && link === current ? link : null;
-  }, true);
-  map.querySelectorAll(".ktree-node").forEach(function (link) {
+  maps.forEach(function (m) {
+    m.addEventListener("pointerdown", function (e) {
+      var link = e.target.closest(".ktree-node");
+      pressed = link && link === current ? link : null;
+    }, true);
+  });
+  document.querySelectorAll(".ktree-map .ktree-node").forEach(function (link) {
     link.setAttribute("role", "button");
     link.setAttribute("aria-haspopup", "dialog");
     link.addEventListener("keydown", function (e) {
@@ -104,6 +107,7 @@
       if (current) current.removeAttribute("aria-expanded");
       if (!fill(link)) { location.hash = link.hash; return; }
       current = link;
+      map = link.closest(".ktree-map");
       link.setAttribute("aria-expanded", "true");
       pop.showPopover();
       place(link);

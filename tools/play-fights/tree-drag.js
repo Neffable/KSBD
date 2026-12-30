@@ -20,6 +20,8 @@ const srv = http.createServer((q, s) => {
   await p.goto('http://localhost:' + srv.address().port + '/app/creator/');
   await p.locator('#ksbd-creator [data-act=template]').first().click();
   await p.locator('#ksbd-creator [data-act=tab]', { hasText: /Trees/ }).first().click();
+  // a tree bigger than its box: one with a picture of its own is always shown whole (tree-shapes.js)
+  await p.evaluate(() => { const s = document.querySelector('#ksbd-creator select[data-act=view-select]'); s.value = 'Sword Law'; s.dispatchEvent(new Event('change', { bubbles: true })); });
   const at = () => p.evaluate(() => { const m = document.querySelector('.kc-map'); return [m.scrollLeft, m.scrollTop]; });
   const set = (x, y) => p.evaluate(([x, y]) => { const m = document.querySelector('.kc-map'); m.scrollLeft = x; m.scrollTop = y; }, [x, y]);
   // a point in view that is (or isn't) on a node

@@ -1,4 +1,5 @@
-"""Draw one SVG diagram per tree (docs/rules/tree-diagrams/<slug>.svg).
+"""Draw one SVG diagram per tree (docs/rules/tree-diagrams/<slug>.svg), and a tall one
+for phones (<slug>-tall.svg) for a tree with a shape of its own (hooks/tree_shapes.py).
 
 Reads the trees the same way the character creator does (hooks/creator_data.py),
 so a diagram always matches its rules page. Run from the repo root after
@@ -29,9 +30,9 @@ NEED = "#b82f7c"  # only for what an ability needs: --ksbd-need in docs/assets/e
 
 import importlib.util  # noqa: E402
 
-_spec = importlib.util.spec_from_file_location("tree_layout", os.path.join(ROOT, "hooks", "tree_layout.py"))
-tree_layout = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(tree_layout)
+_spec = importlib.util.spec_from_file_location("tree_shapes", os.path.join(ROOT, "hooks", "tree_shapes.py"))
+tree_shapes = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(tree_shapes)
 
 
 def slug(name):
@@ -49,9 +50,8 @@ def fit_kind(kind, n=24):
     return kind
 
 
-def draw(t):
+def draw(t, L):
     """The tree as a top-down skill tree (see hooks/tree_layout.py)."""
-    L = tree_layout.layout(t)
     W, H = L["w"], L["h"]
     o = []
     # Tier bands
@@ -115,10 +115,65 @@ def draw(t):
             f'<title>{escape(t["name"])} tree</title><rect width="100%" height="100%" rx="8" fill="{BG}"/>{defs}{"".join(o)}{legend}</svg>\n')
 
 
+def draw_shape(t, L):
+    """A tree with a picture of its own (see hooks/tree_shapes.py), with nothing learned."""
+    W, H, C = L["w"], L["h"], L["look"]
+    small = W < 500
+    o = [L["art"]]
+    for e in L["edges"]:
+        col = GOLD if e["gold"] else C["ln"]
+        dash = ' stroke-dasharray="5 4"' if e["dotted"] else ""
+        o.append(f'<path d="{tree_shapes.compact(e["d"])}" fill="none" stroke="{col}" stroke-width="{1.3 if small else 1.8}" stroke-opacity="{0.75 if e["gold"] else 0.55}"{dash}/>')
+    for _, x, y in L["marks"]:
+        o.append(f'<circle cx="{x:.0f}" cy="{y:.0f}" r="{4.5 if small else 8}" fill="#2b2318" stroke="#0f1311" stroke-width="2"/>')
+    o.append(L["over"])
+    size = 10.4 if small else 12
+    for key, b in L["boxes"].items():
+        big = key in ("root", "cap")
+        stroke, sw = (GOLD, 2.5) if b["label"] in ("Keystone", "Capstone") else (C["ac"], 2.5) if key == "root" else (C["pl"], 1.5)
+        mid = b["x"] + b["w"] / 2
+        if L["disc"]:
+            r = b["w"] / 2
+            o.append(f'<circle cx="{mid:.1f}" cy="{b["y"] + r:.1f}" r="{r - 1}" fill="{C["pb"]}" stroke="{stroke}" stroke-width="{sw if L["names"] else 1.5}"/>')
+            if not L["names"]:  # too small for a name: its Tier, and the name when it's tapped
+                o.append(f'<text x="{mid:.1f}" y="{b["y"] + r + 4:.1f}" text-anchor="middle" font-size="{9.5 if key == "root" else 11}" font-weight="700" fill="{C["ft"]}">{ROMAN[b["tier"]] or "Form"}</text>')
+                continue
+            y = b["y"] + r - 6.5 * len(b["lines"]) + (5 if b["label"] else 0) - 2
+        else:
+            o.append(f'<rect x="{b["x"]:.1f}" y="{b["y"]:.1f}" width="{b["w"]}" height="{b["h"]:.1f}" rx="5" fill="{C["pb"]}" stroke="{stroke}" stroke-width="{sw}"/>')
+            y = b["y"] + (5 if small else 6) + (10 if b["label"] else 0) - 2
+        if b["label"]:
+            o.append(f'<text x="{mid:.1f}" y="{y:.1f}" text-anchor="middle" font-size="{7.5 if small else 8}" font-weight="700" letter-spacing="0.6" fill="{GOLD}">{b["label"].upper()}</text>')
+        for ln in b["lines"]:
+            y += (12.5 if small else 13 if L["disc"] else 14) + (2 if big and not L["disc"] else 0)
+            words = escape(ln).replace("★", f'<tspan fill="{GOLD}">★</tspan>')
+            o.append(f'<text x="{mid:.1f}" y="{y:.1f}" text-anchor="middle" font-size="{11.4 if L["disc"] else size + (1.5 if big else 0)}" font-weight="700" fill="{C["ft"]}">{words}</text>')
+        if b["need"] and not L["disc"]:  # the attack tag it needs, on the box's top right corner
+            tw = 5 * len(b["need"]) + 9
+            nx, ny = b["x"] + b["w"] - tw - 4, b["y"] - 7
+            o.append(f'<rect x="{nx:.1f}" y="{ny:.1f}" width="{tw:.1f}" height="12" rx="3" fill="{NEED}"/>'
+                     f'<text x="{nx + tw / 2:.1f}" y="{ny + 8.8:.1f}" text-anchor="middle" font-size="7.2" font-weight="700" letter-spacing="0.3" fill="#fff">{escape(b["need"].upper())}</text>')
+    for c in L["chips"].values():
+        o.append(f'<path d="M{c["x"]:.0f} {c["y"] - 1:.1f} h{c["w"]:.0f}" stroke="{C["ft"]}" stroke-opacity="0.3" stroke-dasharray="3 2"/>')
+        yy = c["y"] - 1.5
+        for ln in c["lines"]:
+            yy += 11 if small else 12
+            o.append(f'<text x="{c["x"] + c["w"] / 2:.1f}" y="{yy:.1f}" text-anchor="middle" font-size="{8.6 if small else 9.4}" fill="{C["ft"]}" fill-opacity="0.85">{escape(ln)}</text>')
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" '
+            f'font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" role="img">'
+            f'<title>{escape(t["name"])} tree</title>{"".join(o)}</svg>\n')
+
+
 def render(docs):
     """{relative path under docs: svg text} for every tree."""
-    data = creator_data.build(docs)
-    return {os.path.join(OUT, slug(t["name"]) + ".svg"): draw(t) for t in data["trees"]}
+    out = {}
+    for t in creator_data.build(docs)["trees"]:
+        wide, tall = tree_shapes.layouts(t)
+        name = os.path.join(OUT, slug(t["name"]))
+        out[name + ".svg"] = draw_shape(t, wide) if tall else draw(t, wide)
+        if tall:
+            out[name + "-tall.svg"] = draw_shape(t, tall)
+    return out
 
 
 if __name__ == "__main__":

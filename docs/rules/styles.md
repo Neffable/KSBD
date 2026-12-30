@@ -128,7 +128,7 @@ One act, perfected: cutting down your opponent. The tree rewards single, decisiv
 
     ![The Art of Cutting tree diagram](tree-diagrams/the-art-of-cutting.svg){ loading=lazy .ktree }
 
-    Scroll sideways on a small screen, or [open it full size](tree-diagrams/the-art-of-cutting.svg).
+    [Open it full size](tree-diagrams/the-art-of-cutting.svg).
 
 **Branch: Division** (damage). Keystone **Meti's Infinite Edge**.
 
@@ -279,7 +279,7 @@ The still centre. You stand where you are, let the foe swing with everything it 
 
     ![Pankrash Circle Fighting tree diagram](tree-diagrams/pankrash-circle-fighting.svg){ loading=lazy .ktree }
 
-    Scroll sideways on a small screen, or [open it full size](tree-diagrams/pankrash-circle-fighting.svg).
+    [Open it full size](tree-diagrams/pankrash-circle-fighting.svg).
 
 **Branch: The Axis** (staying unmoved). Keystone **The Unmoved**.
 
@@ -1617,7 +1617,7 @@ The road never ends, so neither do you. Pilgrims hit lightly, lose often and get
 
     ![Pilgrim Fist tree diagram](tree-diagrams/pilgrim-fist.svg){ loading=lazy .ktree }
 
-    Scroll sideways on a small screen, or [open it full size](tree-diagrams/pilgrim-fist.svg).
+    [Open it full size](tree-diagrams/pilgrim-fist.svg).
 
 **Branch: The Long Road** (the pilgrim). Keystone **Get Back Up**.
 

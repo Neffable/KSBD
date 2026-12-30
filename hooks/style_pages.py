@@ -104,19 +104,22 @@ def _load_layouts(docs_dir):
     """Where every box sits in each diagram, from the layout that draws it."""
     _layouts.clear()
     _weapons.clear()
-    layout = _sibling("tree_layout").layout
+    layouts = _sibling("tree_shapes").layouts
     for tree in _sibling("creator_data").build(docs_dir)["trees"]:
         for n in tree["nodes"] + [tree["capstone"]]:
             if n.get("weapon"):
                 _weapons[tree["name"], n["name"]] = " or ".join(n["weapon"])
-        lay = layout(tree)
-        spots = []
-        for key, b in lay["boxes"].items():
-            target = {"root": "form-text", "cap": "capstone-text"}.get(key) or _node_id(key)
-            spots.append((target, b["name"], b["x"], b["y"], b["w"], b["h"]))
-        # upgrades are chips inside their technique's box, so they go on top
-        spots += [(_node_id(name), name, c["x"], c["y"], c["w"], c["h"]) for name, c in lay["chips"].items()]
-        _layouts[tree["name"]] = {"w": lay["w"], "h": lay["h"], "spots": spots}
+        _layouts[tree["name"]] = [_spots(lay) for lay in layouts(tree) if lay]
+
+
+def _spots(lay):
+    spots = []
+    for key, b in lay["boxes"].items():
+        target = {"root": "form-text", "cap": "capstone-text"}.get(key) or _node_id(key)
+        spots.append((target, b["name"], b["x"], b["y"], b["w"], b["h"]))
+    # upgrades are chips inside their technique's box, so they go on top
+    spots += [(_node_id(name), name, c["x"], c["y"], c["w"], c["h"]) for name, c in lay["chips"].items()]
+    return {"w": lay["w"], "h": lay["h"], "min": lay.get("min"), "spots": spots}
 
 
 def _node_id(name):
@@ -265,12 +268,27 @@ def on_page_markdown(markdown, page, config, files, **kwargs):
 def on_page_content(content, page, **kwargs):
     if not page.file.src_uri.startswith(FOLDER):
         return content
-    lay = _layouts[page.title]
+    lays = _layouts[page.title]
+    content, n = TREE_IMG.subn(lambda m: _tree_map(m.group(0), lays), content)
+    _need(n == 1, page.title, "the diagram's picture on the built page")
+    return content
+
+
+def _tree_map(img, lays):
+    """The diagram with a link over every node. A tree with a shape has a wide and a
+    tall picture: look.css shows the wide one where there's room to read it."""
+    if len(lays) == 1:
+        return _one_map(img, lays[0])
+    wide, tall = lays
+    fits = "ktree-map--from%d" % (800 if wide["w"] * wide["min"] <= 800 else 1165)
+    return ('<span class="ktree-fit">' + _one_map(img, wide, f" ktree-map--wide {fits}")
+            + _one_map(img.replace(".svg", "-tall.svg"), tall, f" ktree-map--tall {fits}") + "</span>")
+
+
+def _one_map(img, lay, cls=""):
     w, h = lay["w"], lay["h"]
     links = "".join(
         f'<a class="ktree-node" href="#{target}" aria-label="{html.escape(label, quote=True)}" '
         f'style="left:{x / w:.3%};top:{y / h:.3%};width:{bw / w:.3%};height:{bh / h:.3%}"></a>'
         for target, label, x, y, bw, bh in lay["spots"])
-    content, n = TREE_IMG.subn(lambda m: f'<span class="ktree-map" style="--w:{w}px">{m.group(0)}{links}</span>', content)
-    _need(n == 1, page.title, "the diagram's picture on the built page")
-    return content
+    return f'<span class="ktree-map{cls}" style="--w:{w}px">{img}{links}</span>'
