@@ -4030,7 +4030,7 @@ One fighter of each clan, with a build it can buy: its own trick, then the neare
 | Average, the four branches | 59 / 80 | 72 / 86 | 71 / 84 | 78 / 94 | 91 / 97 |
 | Best clan less the worst, now | 11 / 18 | 10 / 15 | 6 / 10 | 7 / 7 | 5 / 3 |
 
-- **The web is about as strong as the branches were.** It's a point or two weaker up to Tier II, and 3 or 4 points stronger at Tiers III and IV, where the secrets arrive and there are more tricks to steal.
+- **The web is about as strong as the branches were.** It's a point or two weaker up to Tier II, and 3 or 4 points stronger at Tiers III and IV, once there are more tricks to steal and then the secrets.
 - **Wolf and Fox needed help.** With obsessions like everyone else's, the Wolf won 68 and 74 in a party at Tiers III and IV, and the Fox 70 and 79. From Tier III their obsession now adds the whole Tier, not half.
 - **Clans are closest late.** At Tier I alone there are 18 points between a Wolf, who always has prey, and a Bat. By Tier V alone there are 3.
 - **No limit on stealing.** A limit of six clans made everybody 3 or 4 points weaker from Tier III and widened the gaps between clans, so there isn't one. XP is the limit.
