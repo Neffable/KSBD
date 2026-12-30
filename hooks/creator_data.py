@@ -411,7 +411,7 @@ def parse_disciplines(docs):
 
 TYPES = ("Passive", "Active", "Interrupt", "Gambit", "Upgrade", "Stance")
 COUNTS = {"two": 2, "three": 3, "four": 4}
-BRANCH = re.compile(r"^\*\*Branch: (.+?)\*\*(?: \((.+?)\))?\. Keystone \*\*(.+?)\*\* adds to the Form: (.+?)\.?$", re.M)
+BRANCH = re.compile(r"^\*\*Branch: (.+?)\*\*(?: \((.+?)\))?\. Keystone \*\*(.+?)\*\*\.$", re.M)
 
 
 # A companion art (styles.md#companion-arts): a small tree with a practice in
@@ -485,13 +485,11 @@ def parse_trees(docs, fname, kind):
             rows = table(body[bm.end():stop])
             _need(rows and rows[0] == ["Tier", "Node", "Type", "Needs", "Effect"], where, f"the node table of {plain(bm.group(0))}")
             if side:
-                br = {"name": plain(bm.group(2)), "theme": plain(bm.group(3) or ""), "keystone": None, "bonus": ""}
+                br = {"name": plain(bm.group(2)), "theme": plain(bm.group(3) or ""), "keystone": None}
                 if bm.group(1) == "Shared":
                     br["shared"] = True
             else:
-                br = {"name": plain(bm.group(1)), "theme": plain(bm.group(2) or ""), "keystone": plain(bm.group(3)),
-                      "bonus": plain(bm.group(4)) + "."}
-            br["statBonus"] = stat_bonus(br["bonus"])
+                br = {"name": plain(bm.group(1)), "theme": plain(bm.group(2) or ""), "keystone": plain(bm.group(3))}
             for tier, name, typ, needs, eff in rows[1:]:
                 tc = type_cell(typ)
                 _need(tc and tc[0] in TYPES, where, f"the type of node {plain(name)}")

@@ -668,6 +668,70 @@ BUILDS['Ki Rata, dodging'] = lambda T: dict(BUILDS['Ki Rata'](T), doom=0, outsid
 BUILDS['Ki Rata, later fights'] = lambda T: dict(BUILDS['Ki Rata'](T), doom=0)
 
 
+# Until 30 December 2026 a keystone also added something to its Form. The numbers above still hold those
+# bonuses at Tier IV and V, and this takes them out again. KEYS=old leaves them in.
+KEYS_OLD = os.environ.get('KEYS') == 'old'
+NO_KEYS = {  # build: Tier -> what changes (a dict inside changes only the keys it names)
+    'Cutting': lambda T: {'pen': 1, 'def': 0},
+    'Cutting, every cut': lambda T: {'pen': 1, 'def': 0},
+    'Sword Law': lambda T: dict(edge=3 + (T >= 3), hp_t=1, armor=0),  # The Hand Becomes the Sword
+    'Pattram Sword Hand': lambda T: dict(breath=dict(low=0, pierce=False)),  # Terrible Sight, Sever Rock
+    'Ki Rata': lambda T: dict(over_dmg=0),  # Ten-Point Blow
+    'Ki Rata, dodging': lambda T: {'def': 0},  # Stop Time
+    'Murderous Blade': lambda T: dict(hunger=dict(floor=0)),
+    'Krayu Mat, wings': lambda T: dict(soul=dict(cheap=0), whole_pen=0),  # Six Wings, Ten Thousand Places
+    'Krayu Mat, twin soul': lambda T: dict(soul=dict(cheap=0), whole_pen=0),
+    'Aguray Mat': lambda T: dict(soul=dict(half=False), whole_pen=0),
+    'Head of John': lambda T: dict(edge=2, head=dict(free_int=False)),
+    'Head of John, talking head': lambda T: dict(edge=2),
+    **dict.fromkeys(('Empty Palms', 'Empty Palms, many palms only', 'Empty Palms, great palm only'), lambda T: dict(
+        palm=dict(n=PALM['n'][T - 1]), parry_cost=1)),  # Empty Palm Vanquishes the Wicked, Turn the Point
+    'Empty Palms, one palm': lambda T: dict(parry_cost=1),
+    **dict.fromkeys(('Leisure Kicks', 'Leisure Kicks, rich', 'Leisure Kicks, hands never out'), lambda T: dict(pride=dict(miss=1, kick=False, pen=False))),
+    'Flying Snow': lambda T: dict(snow=dict(cap=3)),
+    **dict.fromkeys(('Shivering Arrow', 'Shivering Arrow, hasty', 'Shivering Arrow, patient'), lambda T: dict(judge=dict(start=0, seek=0))),
+    'Twenty Five Purities': lambda T: dict(eye=dict(pen=False, shield=0)),
+    'Twenty Five Purities, calm': lambda T: dict(eye=dict(clash=False, font=False, floor=int(T >= 5))),
+    'Diamond Soul': lambda T: dict(gem=dict(throw=2, turn=2, more=int(T >= 2))),
+    'Diamond Soul, vessel': lambda T: dict(gem=dict(lend=2 if T >= 3 else None)),
+    **dict.fromkeys(('Invincible Heavy Crashing Wave', 'Crashing Wave, sober', 'Crashing Wave, a purse of 2', 'Crashing Wave, a purse of 4'),
+                    lambda T: dict(low=dict(start=1, dmg=1))),
+    'Pankrash': lambda T: dict(circle_turn=dict(dmg=(T + 1) // 2), armor=0),
+    'Pankrash, wrestler': lambda T: dict(circle_turn=dict(dmg=(T + 1) // 2 * (T >= 5))),
+    'Medicine Palm, healer': lambda T: dict(keep_flame=False),
+    'Medicine Palm, sworn doctor': lambda T: dict(keep_flame=False),
+    'Pilgrim Fist, pilgrim': lambda T: dict(road=dict(cap=5), lesson=dict(miss=False)),
+    'Pilgrim Fist, troubadour': lambda T: dict(road=dict(cap=5), song=dict(own=0)),
+    'Pilgrim Fist, merchant': lambda T: dict(road=dict(cap=5), lesson=dict(miss=False)),
+    'Howl of the Cursed, beast': lambda T: dict(howl=dict(hide=3)),
+    'Howl of the Cursed, leash': lambda T: dict(howl=dict(foe_first=False)),  # It Knows My Name's claws
+    'Rider, lancer': lambda T: dict(ride=dict(cap=3)),
+    'Rider, keeper': lambda T: dict(ride=dict(armor=0)),
+    'Rider, courier': lambda T: dict(ride=dict(start=0)),
+    'Shadow Arts': lambda T: dict(poison=(T + 1) // 2, ambush_pen=0),  # Black Lotus, Wasp's Eye
+    'Shadow Arts, many blades': lambda T: dict(poison=1, ambush_pen=0),
+    'Sword Souls': lambda T: dict(orbit=dict(pierce=0, swept=False)),
+    'Vertigo Bullet, fist': lambda T: dict(edge=0),  # Point of Contact
+    'Vertigo Bullet, vertigo': lambda T: dict(edge=0, vert=dict(first=False)),  # and The Room Spins
+    'Vertigo Bullet, will': lambda T: dict(edge=0),
+}
+
+
+def no_keys(build, less):
+    def made(T):
+        m = dict(build(T))
+        for k, v in less(T).items() if T >= 4 else ():
+            m[k] = {**m.get(k, {}), **v} if isinstance(v, dict) else v
+        return m
+    return made
+
+
+KEYED = {b: BUILDS[b] for b in NO_KEYS}  # with the bonuses still in
+if not KEYS_OLD:
+    for _b, _less in NO_KEYS.items():
+        BUILDS[_b] = no_keys(BUILDS[_b], _less)
+
+
 # Cross-style combos (styles.md#attack-tags): a Form's build plus tagged
 # passives from a second style, which work in any Form. Each entry: the base
 # build and the dip's numbers. "Same bonus, best one" (styles.md#same-bonus-
@@ -2080,7 +2144,7 @@ def lash(a, allies, foes, t):
     near = [e for e in foes if e.alive() and e is not t]
     if h.get('free_miss'):
         return
-    if h.get('named') and near and random.random() < MATE_CLOSE[0]:
+    if h.get('named') and h.get('foe_first', True) and near and random.random() < MATE_CLOSE[0]:
         take(near[0], a.T)
         return
     if h.get('hold') and a.F >= h['hold']:
@@ -4026,7 +4090,7 @@ def circled(a, t, enemies):
     v, first = a.m['vert'], id(t) not in getattr(a, 'spun', set())
     a.spun = getattr(a, 'spun', set()) | {id(t)}
     for e in [t] + ([e for e in at_close([e for e in enemies if e.alive()]) if e is not t] if v.get('room') else []):
-        dizzy(a, e, 1 + (1 if e is t and v.get('room') and first else 0) + (v.get('fall', 0) if e is t else 0))
+        dizzy(a, e, 1 + (1 if e is t and v.get('room') and v.get('first', True) and first else 0) + (v.get('fall', 0) if e is t else 0))
 
 
 def won_song(p):
@@ -5321,6 +5385,33 @@ def styles(N=4000, tiers=(3, 5), only=None, bare=False):
     return gain
 
 
+def key_cell(job):
+    """mixed_cell, for one fighter who still has their keystones' old bonuses, or doesn't; nobody else has them."""
+    keyed, cell = job
+    style = next(s for s, ways in STYLES.items() if cell[2] in ways)
+    now = {b: BUILDS[b] for b in STYLES[style] if b in KEYED}
+    if keyed:
+        BUILDS.update({b: KEYED[b] for b in now})
+    try:
+        return mixed_cell(cell)
+    finally:
+        BUILDS.update(now)
+
+
+def keystones(N=2000, tiers=(4, 5)):
+    """What each style lost on 30 December 2026, when keystones stopped adding to the Form: one fighter in a
+    mixed party, with the old bonuses and without."""
+    names = [b for ways in STYLES.values() for b in ways]
+    jobs = [(keyed, (T, e, b, N, False)) for T in tiers for b in names for e in MIXED for keyed in (True, False)]
+    with Pool() as pool:
+        won = dict(zip(jobs, pool.map(key_cell, jobs, 1)))
+    bare = {T: st.mean(mixed_cell((T, e, 'Bare engine', N, False)) for e in MIXED) for T in tiers}
+    mean = lambda keyed, T, b: st.mean(won[keyed, (T, e, b, N, False)] for e in MIXED)
+    print(f"{'party wins, with one of the build':40s} | " + ' | '.join(f'T{T}: with, without, change; over no style' for T in tiers))
+    for b in sorted(names, key=lambda b: mean(False, tiers[-1], b) - mean(True, tiers[-1], b)):
+        print(f'{b:40s} | ' + ' | '.join(f'{100 * mean(True, T, b):5.1f} {100 * mean(False, T, b):5.1f} {100 * (mean(False, T, b) - mean(True, T, b)):+5.1f}  {100 * (mean(False, T, b) - bare[T]):+5.1f}' for T in tiers))
+
+
 def eye_cell(job):
     LOOK[0], FELL[0] = job[0], 0
     return mixed_cell(job[1:]), FELL[0] / job[4]
@@ -5382,6 +5473,9 @@ if __name__ == '__main__':
         sys.argv.remove('oldflame')
     if sys.argv[1:] == ['crowds']:
         crowds()
+        sys.exit()
+    if sys.argv[1:] == ['keystones']:
+        keystones()
         sys.exit()
     if sys.argv[1:2] == ['styles']:
         if 'before' in sys.argv:

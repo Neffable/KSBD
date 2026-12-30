@@ -83,7 +83,7 @@ Roll a d6 for each dot in the action and each dot in the Attribute that fits, an
 | **Guard** | The least Flame a Strike against you needs. It's 2 + your Tier, and 1 more on the Breath Path |
 | **Halo** | How brightly your power is showing, from 0 to 10. It unlocks your bigger moves ([Halo](combat.md#halo)) |
 | **Interrupt** | Something you do when it isn't your turn, once a round |
-| **Keystone** | The big technique at the end of one branch of a martial style. It makes the Form stronger |
+| **Keystone** | The big technique at the end of one branch of a martial style. The capstone needs two of them |
 | **Loadout** | The six active abilities you bring into a fight, plus your Signature. You choose them between fights |
 | **Mob, elite, Legend** | A crowd that fights as one, a foe that acts twice a round, and a boss that acts once for each hero ([Foe types](foes.md#foe-types)) |
 | **Nature** | The flaw that comes with your Origin and can take you over ([Origins](origins.md#how-a-nature-works)) |

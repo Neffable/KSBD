@@ -1241,7 +1241,7 @@ LINKS = [
     # halfAll: once a fight, but the others still take half
     (r"(?:Once a fight, )?crash with at least 3 Drift: the Strike also deals half damage to every foe at Close to the target",
      dict(x="atk", atk={"kind": "strike", "area": "burst", "mainFull": 1, "halfAll": 1, "weight": 1, "if": ["drift:3"]})),
-    (r"If you spent 5 Drift, the main target of Avalanche is also Stunned", rider("Avalanche", mainSt=["Stunned"], **iff("drift:5"))),
+    (r"The main target of Avalanche is also Stunned", rider("Avalanche", mainSt=["Stunned"])),
     # bows
     (r"Your Bow Strikes deal \+1 damage, or \+Tier if you drew before the shot",
      [P("dmg", n=1, on="strike", tag="Bow", **iff("!drawn")), P("dmg", n="T", on="strike", tag="Bow", **iff("drawn"))]),

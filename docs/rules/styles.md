@@ -40,9 +40,9 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 
 ## How to read a tree
 
-**Reading a tree.** The Form is the root and is learned first. Each branch has a theme and its own list of nodes. A node's Tier is the lowest Tier that can buy it, and **Needs** says which nodes you must own first: "A or B" means either, "A + B" means both, and "Node (Tree)" is a node from another tree. A node costs its Tier + 2 XP: 3 at Tier I up to 7 at Tier V, and a keystone 2 more (see [Experience and trees](trees.md#experience-growing-between-tiers)). *Active* nodes take a loadout slot and name the [turn slot](combat.md#turn-slots) they spend (*Active · Strike*), *passive* nodes are [always on](#always-on), whichever Form you're in, *gambits* are new gambits only this style can use (cost in brackets), *interrupts* use your one interrupt a round and, like passives, are always ready without a loadout slot, *upgrades* add to the technique they name and never take a slot, and a *stance* is a second Form for its tree (see below). Each branch ends in a Tier IV **keystone**: owning it adds the branch's bonus to the Form, and the capstone needs two keystones. Statuses are defined in [Combat](combat.md#statuses). Each tree has a **Tree diagram** box above its branches: open it to see the whole tree, with lines for what each node needs. **Big powers need Halo**: a capstone, and any Tier IV active that works once a fight or once a story, can only be used at Halo 6 or more (see [Combat](combat.md#halo)). Using one doesn't lower your Halo.
+**Reading a tree.** The Form is the root and is learned first. Each branch has a theme and its own list of nodes. A node's Tier is the lowest Tier that can buy it, and **Needs** says which nodes you must own first: "A or B" means either, "A + B" means both, and "Node (Tree)" is a node from another tree. A node costs its Tier + 2 XP: 3 at Tier I up to 7 at Tier V, and a keystone 2 more (see [Experience and trees](trees.md#experience-growing-between-tiers)). *Active* nodes take a loadout slot and name the [turn slot](combat.md#turn-slots) they spend (*Active · Strike*), *passive* nodes are [always on](#always-on), whichever Form you're in, *gambits* are new gambits only this style can use (cost in brackets), *interrupts* use your one interrupt a round and, like passives, are always ready without a loadout slot, *upgrades* add to the technique they name and never take a slot, and a *stance* is a second Form for its tree (see below). Each branch ends in a Tier IV **keystone**, the branch's biggest technique, and the capstone needs two keystones. Statuses are defined in [Combat](combat.md#statuses). Each tree has a **Tree diagram** box above its branches: open it to see the whole tree, with lines for what each node needs. **Big powers need Halo**: a capstone, and any Tier IV active that works once a fight or once a story, can only be used at Halo 6 or more (see [Combat](combat.md#halo)). Using one doesn't lower your Halo.
 
-**What you own is always on.** Every passive and interrupt you own, from every style, works in every Form and stance. So do their upgrades. Only what belongs to a Form itself changes with it: the Form's effect, the nodes that say *Upgrade of* that Form or stance, and its branches' keystone bonuses. You never check a list when you change.
+**What you own is always on.** Every passive and interrupt you own, from every style, works in every Form and stance. So do their upgrades. Only what belongs to a Form itself changes with it: the Form's effect, and the nodes that say *Upgrade of* that Form or stance. You never check a list when you change.
 { #always-on }
 
 - **Some passives need something only their own Form has.** They speak of Drift, Miles, Hunger, Depth, Contempt, a lit fire, a drawn bow, the gem skin or the beast. Without it they have nothing to work on. If a passive or interrupt names its Form ("In *Single Point*"), it works only there.
@@ -52,14 +52,14 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 
     Most passives used to switch off when you left their Form. Ethan found that too much to keep track of, and was happy for fighters to branch out for a buff. So passives stay on, and the ones that gave the same thing as another style's were changed until each does something of its own. Buying a passive from a second style now gets you something new instead of more of the same number. In the [mock fights](playtest.md#always-on), someone who learns seven other schools just for their buffs does come out a little ahead of someone who puts the same XP into one style, though never ahead of Ki Rata. Seven Forms also take seven teachers, and the capstones and techniques of a deep style do much that the mock fights can't measure.
 
-**Stances.** Pankrash Circle Fighting and Sword Souls each have a *stance* node: a second Form for the same tree. When you pick your Form between fights, you can pick the stance instead of the root. In a fight, you switch to it and back with *Change Form*, below. While you stand in a stance, the root Form's effect, the upgrades of the root and the keystone bonuses (which add to the root) are set aside; the tree's other passives, and the upgrades of the stance, still work. No Form and no stance takes a loadout slot: you bring every one you know.
+**Stances.** Pankrash Circle Fighting and Sword Souls each have a *stance* node: a second Form for the same tree. When you pick your Form between fights, you can pick the stance instead of the root. In a fight, you switch to it and back with *Change Form*, below. While you stand in a stance, the root Form's effect and the upgrades of the root are set aside; the tree's other passives, and the upgrades of the stance, still work. No Form and no stance takes a loadout slot: you bring every one you know.
 
 **Change Form** · Action: in a fight, switch to another Form you know. It can be another style's Form, a stance or a [Form of the Art](art.md#how-the-art-works). You can do it as often as you like, but only once a turn, like any other ability.
 { #change-form }
 
-- **What changes.** The Form's effect, its upgrades and its keystones: the new ones work at once, and the old ones stop. Everything else you own [stays on](#always-on). Your loadout stays as you packed it, and its techniques work in any Form.
+- **What changes.** The Form's effect and its upgrades: the new ones work at once, and the old ones stop. Everything else you own [stays on](#always-on). Your loadout stays as you packed it, and its techniques work in any Form.
 - **Your armour has to allow it.** Each style says how heavy that can be (see [Armour in a Form](#armour-in-a-form)).
-- **Nothing starts over.** Whatever you've used up this fight, round or turn stays used up, even if you come back to a Form. Anything a Form, its upgrades or its keystones give you at the start of a fight comes only from the Form you started in. Start-of-fight gifts from passives always come.
+- **Nothing starts over.** Whatever you've used up this fight, round or turn stays used up, even if you come back to a Form. Anything a Form or its upgrades give you at the start of a fight comes only from the Form you started in. Start-of-fight gifts from passives always come.
 - **What a Form has stored waits in it.** Miles, Hunger, a drawn bow and the like stay as you left them, and do nothing until you're back in that Form. The one exception is the fire of [Demon Flips the Cart](styles/demon-flips-the-cart.md#the-furnace), which keeps burning whatever Form you're in.
 - **Your HP.** If the new Form has a higher max HP, you don't regain any HP. If it has a lower one, you lose only what's over it.
 - **You don't get your breath back.** If you're winded when you leave [Sword Hand](#pattram-sword-hand), you stay winded, with the curse and the one action a turn, until you drop a foe.
@@ -69,7 +69,7 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 **Drop your Form** · Free: once on each of your turns, before you attack, let your Form go and stand in none.
 { #drop-form }
 
-- **What you lose.** The Form's effect, its upgrades and its keystones. Everything else you own [stays on](#always-on), and your techniques still work. With no Form you have no colour of the Art either, so your Turn spells aren't ready.
+- **What you lose.** The Form's effect and its upgrades. Everything else you own [stays on](#always-on), and your techniques still work. With no Form you have no colour of the Art either, so your Turn spells aren't ready.
 - **Taking one up again** is a *Change Form*, for an action, even if it's the Form you just dropped. What it had stored is still waiting in it.
 - **The rest works like changing Form.** Nothing starts over, your HP follows the same rule, you stay winded if you were, and leaving Ki Rata breaks your focus.
 - **Gem Skin keeps its own rule.** You can let it go and take it back for free, once a turn. If you've dropped a different Form, going into Gem Skin takes the action.
@@ -130,7 +130,7 @@ One act, perfected: cutting down your opponent. The tree rewards single, decisiv
 
     Scroll sideways on a small screen, or [open it full size](tree-diagrams/the-art-of-cutting.svg).
 
-**Branch: Division** (damage). Keystone **Meti's Infinite Edge** adds to the Form: ignore 2 Armor instead of 1.
+**Branch: Division** (damage). Keystone **Meti's Infinite Edge**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -149,7 +149,7 @@ One act, perfected: cutting down your opponent. The tree rewards single, decisiv
 | IV | **Meti's Infinite Edge** | Passive | Divide the Many or Guard Means Nothing | On a crit, make a second Strike against another foe at no Flame cost, wagering what you just spent. |
 | IV | **Unbroken Stream** | Upgrade of *Meti's Infinite Edge* | Meti's Infinite Edge | Meti's Infinite Edge also triggers on any Declared Strike that hits. |
 
-**Branch: Imperceptible Step** (movement). Keystone **Imperceptible** adds to the Form: +2 Defense.
+**Branch: Imperceptible Step** (movement). Keystone **Imperceptible**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -164,7 +164,7 @@ One act, perfected: cutting down your opponent. The tree rewards single, decisiv
 | III | **The Life Cut** | Passive | Afterimage | Once a fight, when a hit would defeat you, stay up at 1 HP until the end of your next turn. At the start of that turn you gain 4 Flame, and your Strikes that turn can't miss. |
 | IV | **Imperceptible** | Passive | Between Moments or The Shade Cuts | No interrupts can be used against you during your turn. |
 
-**Branch: Severance** (control). Keystone **Sever Fate** adds to the Form: your gambits cost 1 less, and once a fight, when a Declared Strike of yours hits, it also lands a gambit you know from this branch, with no roll and no cost.
+**Branch: Severance** (control). Keystone **Sever Fate**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -205,7 +205,7 @@ A sword is a tool for splitting men. No hesitation, no subtlety: the hand become
 
     Scroll sideways on a small screen, or [open it full size](tree-diagrams/sword-law.svg).
 
-**Branch: Weight** (raw damage). Keystone **The Hand Becomes the Sword** adds to the Form: +1 damage more; +1 Armor; +1 HP per Tier; and you can't spare anyone (see *The poison of the hilt*).
+**Branch: Weight** (raw damage). Keystone **The Hand Becomes the Sword**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -221,7 +221,7 @@ A sword is a tool for splitting men. No hesitation, no subtlety: the hand become
 | IV | **The Hand Becomes the Sword** | Passive · Unarmed | Splitting Blow or Blade Without Fear | Your Unarmed attacks are also Bladed and count as your sword, and you can't be Disarmed. |
 | IV | **Split the Mountain** | Upgrade of *Splitting Blow* | Splitting Blow | Splitting Blow counts your wager twice instead of one and a half times. |
 
-**Branch: Shape** (areas). Keystone **God of Shapes** adds to the Form: your pushes can also move a second foe at Close to the target.
+**Branch: Shape** (areas). Keystone **God of Shapes**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -236,7 +236,7 @@ A sword is a tool for splitting men. No hesitation, no subtlety: the hand become
 | III | **Grass Before the Scythe** | Upgrade of *Wide Arc* | Wheel of Steel | Wide Arc deals full damage to mobs. If it drops a foe, you may move one band for free, ignoring Withdraw. |
 | IV | **God of Shapes** | Passive | Cleaving Line or Shape and Weight | Your area Strikes deal full damage instead of half. |
 
-**Branch: Command** (will). Keystone **Fill Him with Death** adds to the Form: foes at Close can't Withdraw from you without spending 2 actions.
+**Branch: Command** (will). Keystone **Fill Him with Death**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -281,7 +281,7 @@ The still centre. You stand where you are, let the foe swing with everything it 
 
     Scroll sideways on a small screen, or [open it full size](tree-diagrams/pankrash-circle-fighting.svg).
 
-**Branch: The Axis** (staying unmoved). Keystone **The Unmoved** adds to the Form: +1 Armor while you're Still.
+**Branch: The Axis** (staying unmoved). Keystone **The Unmoved**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -298,7 +298,7 @@ The still centre. You stand where you are, let the foe swing with everything it 
 | III | **Holy Fool** | Upgrade of *The Circle* | Dedicated to Foolishness | A Turn that fails costs you only half of what you staked (rounded up). |
 | IV | **The Unmoved** | Passive | Take Root or Deep Well | While you're Still, you can't be Dazed, Stunned or made Immobile. |
 
-**Branch: The Orbit** (sending it back). Keystone **Everything Comes Round** adds to the Form: a blow you turn deals extra damage equal to half your Tier (rounded up).
+**Branch: The Orbit** (sending it back). Keystone **Everything Comes Round**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -312,7 +312,7 @@ The still centre. You stand where you are, let the foe swing with everything it 
 | III | **Meant for Them** | Upgrade of *The Circle* | Into the Next One | You can turn a Strike at an ally at Close to you as if it were at you. If the Turn fails, it hits you instead. |
 | IV | **Everything Comes Round** | Passive | Borrowed Strength or Arrows Too | Once a round, when you turn a blow, you get your interrupt back. |
 
-**Branch: The Hold** (dragging, gripping, throwing). Keystone **Nothing Is Too Big** adds to the Form: Pankration Hold costs 1 less Flame.
+**Branch: The Hold** (dragging, gripping, throwing). Keystone **Nothing Is Too Big**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -368,7 +368,7 @@ Force focused on a point smaller than a pin-prick. The most dangerous fist art o
 
     Scroll sideways on a small screen, or [open it full size](tree-diagrams/ki-rata.svg).
 
-**Branch: Points** (damage). Keystone **Ten-Point Blow** adds to the Form: each Flame you put into a Strike past your limit also deals 2 extra damage.
+**Branch: Points** (damage). Keystone **Ten-Point Blow**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -384,7 +384,7 @@ Force focused on a point smaller than a pin-prick. The most dangerous fist art o
 | IV | **The Points Close** | Upgrade of *Ten-Point Blow* | Ten-Point Blow | When Ten-Point Blow hits, the target's heart stops for a beat at the end of its next turn: it takes damage equal to three times your Tier, ignoring Armor. |
 | IV | **Doubling** | Upgrade of *Single Point* | Ten-Point Blow | When your Strike drops its target, you can make the same blow again at another foe in reach, just as hard. It costs no Flame and ignores Guard, but you take damage equal to half your Tier (rounded up), ignoring Armor. Keep going while each blow drops its target. Reeve calls this a rumour; it isn't. |
 
-**Branch: Gentle Forms** (holding your focus, and holding yourself together). Keystone **Silent Voice** adds to the Form: the self-damage from putting in too much Flame is halved (rounded up).
+**Branch: Gentle Forms** (holding your focus, and holding yourself together). Keystone **Silent Voice**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -399,7 +399,7 @@ Force focused on a point smaller than a pin-prick. The most dangerous fist art o
 | III | **Nine Strikes** | Upgrade of *Single Point* | Hidden Channel or Breathe Again | Once a fight, when the damage you do to yourself with Ki Rata would drop you, you're left at 1 HP instead, and Dazed until the end of your next turn. |
 | IV | **Silent Voice** | Gambit (4 Flame) | The 46th Strike or Held Breath | The target is Sealed. The first time you use it on each foe in a fight, it's also Stunned. |
 
-**Branch: Time Stop** (speed and evasion). Keystone **Stop Time** adds to the Form: +2 Defense and +1 interrupt.
+**Branch: Time Stop** (speed and evasion). Keystone **Stop Time**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -444,7 +444,7 @@ An open hand, moving gently, thirty paces from you. Then a palm of air that nobo
 
     Scroll sideways on a small screen, or [open it full size](tree-diagrams/empty-palms.svg).
 
-**Branch: Many Palms** (the flurry). Keystone **Empty Palm Vanquishes the Wicked** adds to the Form: you throw one more palm.
+**Branch: Many Palms** (the flurry). Keystone **Empty Palm Vanquishes the Wicked**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -460,7 +460,7 @@ An open hand, moving gently, thirty paces from you. Then a palm of air that nobo
 | III | **Too Many to Count** | Upgrade of *Aligned Meridians* | A Palm for Everyone or Every Palm Lands | A foe hit by two or more palms of one flurry takes a curse on its next attack. |
 | IV | **Empty Palm Vanquishes the Wicked** | Active · Free | Burning Finger or Too Many to Count | Once a fight, right after a flurry in which three or more palms hit, finish it with a thrust that cracks the air. The foe you Struck and every foe at Close to it take damage equal to your Tier and are Dazed. |
 
-**Branch: The Great Palm** (reach and force, for things too big to fight). Keystone **YISUN's Open Palm** adds to the Form: your palms reach one band further.
+**Branch: The Great Palm** (reach and force, for things too big to fight). Keystone **YISUN's Open Palm**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -478,7 +478,7 @@ An open hand, moving gently, thirty paces from you. Then a palm of air that nobo
 | III | **Palm on the Wind** | Upgrade of *Ovis' Palm* | Ovis' Palm + Fingertip Push ([Flying Snow](#flying-snow)) | After Ovis' Palm, you can move one band any way you like, for free, ignoring Withdraw. |
 | IV | **YISUN's Open Palm** | Active · Strike · Blunt | Handprint in the Street or Ox-Cart Force or Cart Over the Cliff | Once a fight, a Strike that can't be clashed, can't miss (treat any roll as a hit) and ignores Guard. |
 
-**Branch: Trigram Mantra** (calm). Keystone **Turn the Point** adds to the Form: Little-Finger Parry costs no Flame.
+**Branch: Trigram Mantra** (calm). Keystone **Turn the Point**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -544,7 +544,7 @@ The oldest martial art in existence. An angel is a flame wearing a suit of armou
 
     Scroll sideways on a small screen, or [open it full size](tree-diagrams/krayu-mat-and-aguray-mat.svg).
 
-**Branch: Wings** (speed and flight). Keystone **Six Wings** adds to the Form: your true form costs you 1 less Defense at every stage.
+**Branch: Wings** (speed and flight). Keystone **Six Wings**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -561,7 +561,7 @@ The oldest martial art in existence. An angel is a flame wearing a suit of armou
 | IV | **Six Wings** | Active · Strike | Wind Off the Wings or Nothing to Hold | Once a fight, a Strike in a Wave out to Medium that deals full damage to every foe in it. |
 | IV | **Nowhere Is Far** | Upgrade of *Six Wings* | Six Wings | Six Wings also pushes every foe it hits one band for each stage showing. |
 
-**Branch: Twin Soul** (killing what's bigger than you). Keystone **Ten Thousand Places** adds to the Form: while your Whole Form shows, your Strikes are divine against everything.
+**Branch: Twin Soul** (killing what's bigger than you). Keystone **Ten Thousand Places**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -579,7 +579,7 @@ The oldest martial art in existence. An angel is a flame wearing a suit of armou
 | III | **From Both Sides** | Upgrade of *Resplendent Soul* | Twin Soul Form | When your soul strikes a foe from your Whole Form, that foe also loses 1 Guard, as if you'd hit it with a Press. |
 | IV | **Ten Thousand Places** | Active · Strike | Burst the Seams or Made Against Giants | Once a fight, a Strike that deals your full damage to the target and half to every foe at Close to it. |
 
-**Branch: Aguray Mat** (holy fire). Keystone **The Holy Plum Blossom** adds to the Form: the first time you burn your soul each fight, it costs half (round up).
+**Branch: Aguray Mat** (holy fire). Keystone **The Holy Plum Blossom**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -625,7 +625,7 @@ The edge of the hand made a blade. A killing school: devastating early, exhausti
 
     Scroll sideways on a small screen, or [open it full size](tree-diagrams/pattram-sword-hand.svg).
 
-**Branch: Edge of the Hand** (cutting). Keystone **Sever Rock** adds to the Form: while you have breath, your Strikes ignore all Armor.
+**Branch: Edge of the Hand** (cutting). Keystone **Sever Rock**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -642,7 +642,7 @@ The edge of the hand made a blade. A killing school: devastating early, exhausti
 | IV | **Sever Rock** | Active · Strike | Cleave Bone or Strip to the Bone | A Strike that costs 2 breaths, and you need both. It deals extra damage equal to your Tier, and if it hits, the target has no Armor for the rest of the fight. |
 | IV | **Thirty Places** | Upgrade of *Sever Rock* | Sever Rock | A foe Sever Rock drops is scattered to thirty places: it can't be Rescued, and a devil or angel can't return. You get a breath back for it even if you have some left. |
 
-**Branch: Killing School** (speed). Keystone **Terrible Sight** adds to the Form: while you have breath, you can Strike with 2 less Flame than the target's Guard asks for.
+**Branch: Killing School** (speed). Keystone **Terrible Sight**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -658,7 +658,7 @@ The edge of the hand made a blade. A killing school: devastating early, exhausti
 | IV | **Terrible Sight** | Active · Strike | Kill to Rest or Serious Blow | Once a fight, Strike, and if it drops the target, Strike another foe in reach, wagering the same Flame again at no cost. Each Strike costs its breath as usual. |
 | IV | **No One Left Standing** | Upgrade of *Terrible Sight* | Terrible Sight | Each foe Terrible Sight drops gives another Strike at a new foe in reach, up to your Tier Strikes in all. |
 
-**Branch: Low Oak Training** (endurance). Keystone **Three Monks** adds to the Form: +1 damage for each Debt you owe your school, up to +3, winded or not.
+**Branch: Low Oak Training** (endurance). Keystone **Three Monks**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -705,7 +705,7 @@ Pride with legs. You fight with your hands in your sleeves, because nobody here 
 
     Scroll sideways on a small screen, or [open it full size](tree-diagrams/leisure-kicks.svg).
 
-**Branch: Faster Than the Eye** (flurries of kicks). Keystone **Rain of Heels** adds to the Form: when you Strike with a kick, it deals 1 extra damage for every 2 Contempt.
+**Branch: Faster Than the Eye** (flurries of kicks). Keystone **Rain of Heels**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -726,7 +726,7 @@ Pride with legs. You fight with your hands in your sleeves, because nobody here 
 | IV | **Rain of Heels** | Active · Press | Kick the Head Off or Both Feet | Make a Press against every foe at Close, then move one band. |
 | IV | **Land Kicking** | Upgrade of *Rain of Heels* | Rain of Heels | After Rain of Heels moves you, make one Press against a foe at Close to where you land. |
 
-**Branch: Den of Sin** (taunts, silk and good wine). Keystone **Shame** adds to the Form: an attack that misses you is worth 2 Contempt instead of 1.
+**Branch: Den of Sin** (taunts, silk and good wine). Keystone **Shame**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -744,7 +744,7 @@ Pride with legs. You fight with your hands in your sleeves, because nobody here 
 | III | **Don't Touch the Silk** | Interrupt | Fine Silk | When hit by a foe at Close, push it one band and move one band away. |
 | IV | **Shame** | Passive | Den of Sin or Laugh at Them | The first time each foe misses you in a fight, it can't attack anyone but you until the end of its next turn. |
 
-**Branch: Unworthy of My Fists** (the killing blow, and everyone who saw it). Keystone **Both Hands** adds to the Form: the killing blow ignores Armor.
+**Branch: Unworthy of My Fists** (the killing blow, and everyone who saw it). Keystone **Both Hands**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -798,7 +798,7 @@ Three metal studs, driven through your own skull. After that nothing can cut you
 
     Scroll sideways on a small screen, or [open it full size](tree-diagrams/head-of-john.svg).
 
-**Branch: First Stud: The Force** (hitting things with it). Keystone **Forehead Beam** adds to the Form: Strikes with your head get +1 more damage.
+**Branch: First Stud: The Force** (hitting things with it). Keystone **Forehead Beam**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -814,7 +814,7 @@ Three metal studs, driven through your own skull. After that nothing can cut you
 | IV | **Forehead Beam** | Active · Strike · Blunt | Crack Bone or Skull Bell or Through the Shield Line | A Strike with your head that reaches Long. It doesn't ignore Armor. |
 | IV | **The Skull Rings Out** | Upgrade of *Forehead Beam* | Forehead Beam | Forehead Beam hits as a Burst. |
 
-**Branch: Second Stud: The Skin** (meeting the blow). Keystone **No Blade Cuts It** adds to the Form: Take It on the Brow doesn't use your interrupt. It's still once a round.
+**Branch: Second Stud: The Skin** (meeting the blow). Keystone **No Blade Cuts It**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -830,7 +830,7 @@ Three metal studs, driven through your own skull. After that nothing can cut you
 | III | **Twenty-Five Studs** | Passive | Take It on the Brow + Skin Turns Blades ([Twenty Five Purities Path](#twenty-five-purities-path)) | When you Take It on the Brow against a Bladed Strike, the blade sticks between your studs: the attacker is Disarmed. |
 | IV | **No Blade Cuts It** | Interrupt | Flat Against the Studs or Broken on the Brow or Brow Like a Wall | Once a fight, when a Strike you can see coming would defeat you, your head gets there first: take no damage from it. |
 
-**Branch: Third Stud: The Life** (reading hearts, and living on). Keystone **Four Weeks** adds to the Form: when you're Rescued, you come back at half HP instead of a quarter.
+**Branch: Third Stud: The Life** (reading hearts, and living on). Keystone **Four Weeks**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -875,7 +875,7 @@ You are a furnace. Weeks of herbs and pain have soaked your flesh in hot black A
 - **Light the fire** · Free: while you're in *Kindled Flesh*, once on each of your turns, before you attack, you can light the fire or put it out. You start every fight with it out. Until you light it you have no more strength than anyone else, and you burn no food.
 - **Your strength** comes all at once, and depends on your Tier (see the table). While the fire is lit, anything you can lift, you can throw.
 - **Fuel** is the food in your belly, from 0 to 6. While the fire is lit, it burns 1 at the end of each of your turns. If you have none, it eats you instead: you lose HP equal to twice your Tier. Armor, vigor and interrupts can't stop it. A fire that's lit while you have no Fuel is *burning empty*.
-- **It doesn't go out by itself.** If you change to another Form, you keep the +3 damage and the lifting, and the fire keeps burning your food, and then you. To put it out you have to come back to *Kindled Flesh*. The Form's upgrades and keystones stay behind, as [they always do](#always-on). [Ki Rata](#ki-rata)'s *Single Point* shuts out the strength but not the hunger. The fire goes out when you go down, and when the fight ends.
+- **It doesn't go out by itself.** If you change to another Form, you keep the +3 damage and the lifting, and the fire keeps burning your food, and then you. To put it out you have to come back to *Kindled Flesh*. The Form's upgrades stay behind, as [they always do](#always-on). [Ki Rata](#ki-rata)'s *Single Point* shuts out the strength but not the hunger. The fire goes out when you go down, and when the fight ends.
 - **Eat** · Action: once a turn, in any Form, get a whole meal down in the middle of the fight and gain 3 Fuel. You carry three meals into each fight. They don't count as items.
 - **Combustion.** If the fire takes your last HP, you go up in flames as you fall. Everyone at Close, friend or foe, takes damage equal to twice your Tier.
 - **What you ate today** decides how you start. If you ate three or four times what anyone else does, you have 4 Fuel and three meals on you. If you ate what everybody else eats, you have 1 Fuel and no meals. If you ate nothing, you have neither.
@@ -895,7 +895,7 @@ You are a furnace. Weeks of herbs and pain have soaked your flesh in hot black A
 
     Scroll sideways on a small screen, or [open it full size](tree-diagrams/demon-flips-the-cart.svg).
 
-**Branch: Lift the Cart** (throwing bigger and bigger things). Keystone **Throw the Ship** adds to the Form: while the fire is lit, any foe you throw, or hit with something you throw, is also Prone.
+**Branch: Lift the Cart** (throwing bigger and bigger things). Keystone **Throw the Ship**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -912,7 +912,7 @@ You are a furnace. Weeks of herbs and pain have soaked your flesh in hot black A
 | IV | **Throw the Ship** | Active · Strike | House-Sized Boulder or Man Into Men or Tear Down the House | Once a fight, while the fire is lit, hurl something huge: Wave area, Strike damage to all in it. |
 | IV | **Landslide** | Upgrade of *Throw the Ship* | Throw the Ship | Foes Throw the Ship hits are buried: Immobile until they spend an action to dig themselves out. |
 
-**Branch: Hold the Bridge** (steaming, fed, and in the way). Keystone **Shoulder It** adds to the Form: once a round, when a foe hurts you while the fire is lit, you can burn 1 Fuel to take less damage, equal to your Tier.
+**Branch: Hold the Bridge** (steaming, fed, and in the way). Keystone **Shoulder It**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -929,7 +929,7 @@ You are a furnace. Weeks of herbs and pain have soaked your flesh in hot black A
 | III | **Share the Table** | Upgrade of *Kindled Flesh* | Shut the Damper | When you Eat, an ally at Close eats too, and you both regain HP equal to your Tier. Once a fight for each of you. |
 | IV | **Shoulder It** | Interrupt | Dead Men and Horses or Immovable Bulk or Share the Table | Once a round, take a hit meant for an ally at Close. |
 
-**Branch: Last Meal** (stop eating, and burn). Keystone **Last Meal** adds to the Form: once a fight, if you'd go down while you're burning empty, you keep standing at 1 HP and nothing can hurt you until the end of your next turn. Then you go up in flames.
+**Branch: Last Meal** (stop eating, and burn). Keystone **Last Meal**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -980,7 +980,7 @@ You can't hit snow. The wind of the blow carries it away. Drift until they're ti
 
     Scroll sideways on a small screen, or [open it full size](tree-diagrams/flying-snow.svg).
 
-**Branch: Leaf** (how you make them miss). Keystone **You Can't Hit Snow** adds to the Form: a blow that carries you can carry you two bands.
+**Branch: Leaf** (how you make them miss). Keystone **You Can't Hit Snow**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -995,7 +995,7 @@ You can't hit snow. The wind of the blow carries it away. Drift until they're ti
 | III | **Laughing All the Way** | Passive | Mock and Bound + Is That All? ([Leisure Kicks](#leisure-kicks)) | Once a round, when a foe with Hatred of you misses you, gain 1 more Drift. |
 | IV | **You Can't Hit Snow** | Active · Free | Nothing to Strike or Lead Them a Dance or Tired of Chasing | Once a round while you're light, when an attack hits you, you can spend 2 Drift to make it miss. That miss gives you no Drift. |
 
-**Branch: Wind** (where you can go). Keystone **Flight** adds to the Form: your Rush can cross any number of bands through the air, and Difficult ground doesn't stop it.
+**Branch: Wind** (where you can go). Keystone **Flight**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -1010,7 +1010,7 @@ You can't hit snow. The wind of the blow carries it away. Drift until they're ti
 | IV | **Flight** | Passive | Leap the Field or Fold the Wind | You fly freely. |
 | IV | **Storm Rider** | Upgrade of *Flight* | Flight | Your free move covers three bands, and tight spaces no longer keep blows from carrying you. |
 
-**Branch: Avalanche** (how you come down). Keystone **Avalanche** adds to the Form: you can hold up to 5 Drift.
+**Branch: Avalanche** (how you come down). Keystone **Avalanche**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -1024,7 +1024,7 @@ You can't hit snow. The wind of the blow carries it away. Drift until they're ti
 | III | **Snow Settles** | Passive | Fall on Them | If your crash misses, keep half your Drift, rounded down. |
 | III | **Light Again** | Passive | Fall on Them or Weightless Blade | Once a fight, when your crash hits, you're light again at once. |
 | IV | **Avalanche** | Active · Strike | Into the Ground or Snow Settles or Light Again | Once a fight, crash with at least 3 Drift: the Strike also deals half damage to every foe at Close to the target. |
-| IV | **Buried** | Upgrade of *Avalanche* | Avalanche | If you spent 5 Drift, the main target of Avalanche is also Stunned. |
+| IV | **Buried** | Upgrade of *Avalanche* | Avalanche | The main target of Avalanche is also Stunned. |
 
 **Capstone (Tier V, two keystones):** **Bamboo Grove** · Free: you can't be pinned, grabbed, made Immobile or Prone. Once a fight, on your turn, mock your foes and bound away as the master did in the grove: move to any band and become light again, and until the start of your next turn every attack against you misses.
 
@@ -1066,7 +1066,7 @@ You decide that someone has to die, and you say so. Then you draw, and hold, and
 
     Scroll sideways on a small screen, or [open it full size](tree-diagrams/shivering-arrow.svg).
 
-**Branch: The Long Draw** (holding on, and what the held arrow does). Keystone **Fifteen Miles** adds to the Form: you start each fight with Hold 1, the arrow already on the string.
+**Branch: The Long Draw** (holding on, and what the held arrow does). Keystone **Fifteen Miles**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -1083,7 +1083,7 @@ You decide that someone has to die, and you say so. Then you draw, and hold, and
 | IV | **Fifteen Miles** | Passive | Whiskers Blown Off or Blown Aside or Through the Mountain | Drawn Strikes reach any distance in the scene and beyond, if you know where the target is. Bands past Extreme don't make them harder to hit with. |
 | IV | **Over the Horizon** | Upgrade of *Fifteen Miles* | Fifteen Miles | Once a fight, when an arrow you let go at Hold 4 drops its target, the next is already on the string: you're at Hold 2. |
 
-**Branch: Right and Proper** (judgment, naming, seeking). Keystone **Seeking Flight** adds to the Form: your Strikes against the foe you've judged deal +2 damage.
+**Branch: Right and Proper** (judgment, naming, seeking). Keystone **Seeking Flight**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -1101,7 +1101,7 @@ You decide that someone has to die, and you say so. Then you draw, and hold, and
 | IV | **Seeking Flight** | Passive | Tyrant's Bane or Name Carved Deep or It Can Hear the String | Your arrows bend around cover, even full cover. |
 | IV | **Wild with Joy** | Upgrade of *Seeking Flight* | Seeking Flight | Once a fight, when a foe you've judged falls to your arrow, you and every ally get +1 boon on your next attack. |
 
-**Branch: Road Warden** (quick shots, for when travellers can't wait). Keystone **Breaking Day** adds to the Form: on a turn you use *Quick Shot*, your Bow Strikes can't be clashed.
+**Branch: Road Warden** (quick shots, for when travellers can't wait). Keystone **Breaking Day**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -1166,7 +1166,7 @@ Twenty-five ways to hone the soul, written down by a madman. Your skin turns bla
 
     Scroll sideways on a small screen, or [open it full size](tree-diagrams/twenty-five-purities-path.svg).
 
-**Branch: Purity of Flesh** (what can't hurt you). Keystone **Pure Vessel** adds to the Form: +2 Armor while you're unmarked.
+**Branch: Purity of Flesh** (what can't hurt you). Keystone **Pure Vessel**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -1182,7 +1182,7 @@ Twenty-five ways to hone the soul, written down by a madman. Your skin turns bla
 | IV | **Pure Vessel** | Interrupt (3 Flame) | Not a Mark on You or Starve Untroubled or Purity of Blood | Once a fight, cancel all damage from one hit. |
 | IV | **Vessel Without Crack** | Upgrade of *Pure Vessel* | Pure Vessel | Once you've used Pure Vessel, once a round when you're hit, double your Armor against that hit. |
 
-**Branch: Purity of Sight** (what you see in them). Keystone **Twenty Five Cuts** adds to the Form: your Strikes also ignore as much Armor as your Clarity.
+**Branch: Purity of Sight** (what you see in them). Keystone **Twenty Five Cuts**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -1197,7 +1197,7 @@ Twenty-five ways to hone the soul, written down by a madman. Your skin turns bla
 | IV | **Twenty Five Cuts** | Active · Strike | Every Weakness or Flaws in Everything or Self-Loathing Clarity | A Strike that ignores Armor and Guard against an Exposed foe and leaves it Vulnerable. |
 | IV | **The Perfect Cut** | Upgrade of *Twenty Five Cuts* | Twenty Five Cuts | Once a fight, while your Clarity is 3 or more, Twenty Five Cuts can't miss, and it needs no Exposed foe. |
 
-**Branch: Purity of Mind** (what can't bend you). Keystone **Refuse** adds to the Form: add your Clarity to your total in clashes of will.
+**Branch: Purity of Mind** (what can't bend you). Keystone **Refuse**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -1213,7 +1213,7 @@ Twenty-five ways to hone the soul, written down by a madman. Your skin turns bla
 | IV | **Refuse** | Interrupt | Make Them Look or Broken Mirror or Clear as Stone | Once a fight, ignore the effect of the Art on you. |
 | IV | **Bent to My Shape** | Passive | Refuse | A power that would change your body or mind for good (a curse, a transformation, a rewritten memory) only makes a small change that fits who you are. You and the GM choose it. It can't touch what you gave up yourself. Places, hazards and auras can't warp or taint you or what you carry (a broken world's rot, a hell's pull on the mind). |
 
-**Branch: Purity of Water** (how you live with the eye). Keystone **The Font Within** adds to the Form: you can always choose Clarity 0, and when you do, regain vigor equal to half your Tier (rounded up).
+**Branch: Purity of Water** (how you live with the eye). Keystone **The Font Within**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -1282,7 +1282,7 @@ Thirteen hidden clans, and each does one thing better than anyone alive. You bel
 
     Scroll sideways on a small screen, or [open it full size](tree-diagrams/the-shadow-arts.svg).
 
-**Branch: The Unseen (Lizard, Panther, Bat, Moth, Spider)** (not being there). Keystone **Nobody Saw** adds to the Form: concealment also gives +1 Defense.
+**Branch: The Unseen (Lizard, Panther, Bat, Moth, Spider)** (not being there). Keystone **Nobody Saw**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -1300,7 +1300,7 @@ Thirteen hidden clans, and each does one thing better than anyone alive. You bel
 | III | **One More Trick** | Passive | Spider Climb or Only Shadows | The first trick you'd use up each fight stays fresh. |
 | IV | **Nobody Saw** | Passive | Bat Glide or Shadow Walk or One More Trick | When you drop a foe with a Strike from concealment, one trick that's known is fresh again. |
 
-**Branch: Venom and Flesh (Viper, Toad)** (poison, and what grows in you). Keystone **Black Lotus** adds to the Form: your poison deals your Tier in damage, not 1.
+**Branch: Venom and Flesh (Viper, Toad)** (poison, and what grows in you). Keystone **Black Lotus**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -1318,7 +1318,7 @@ Thirteen hidden clans, and each does one thing better than anyone alive. You bel
 | IV | **Black Lotus** | Active · Strike | Paralysing Dose or Rot Spreads or Knives of Bone | A Strike against a Poisoned foe that deals double damage and uses up the poison. That Strike doesn't poison the foe again. |
 | IV | **The Last Sleep** | Upgrade of *Black Lotus* | Black Lotus | Black Lotus against a Stunned foe ignores Guard. |
 
-**Branch: The Many Blades (Centipede, Wolf, Stone Beetle)** (fighting). Keystone **Stone Beetle Skin** adds to the Form: Four Knives splits without the Guard check for Exposed foes and while you're Concealed.
+**Branch: The Many Blades (Centipede, Wolf, Stone Beetle)** (fighting). Keystone **Stone Beetle Skin**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -1334,7 +1334,7 @@ Thirteen hidden clans, and each does one thing better than anyone alive. You bel
 | IV | **Stone Beetle Skin** | Interrupt | Wolf Pair or Knives From Nowhere or Thrown Knives or Flicker Away | Stone Beetle trick. Once a round, turn a missile or bullet away (it misses). First time: it goes back to whoever sent it, for damage equal to your damage bonus, less its Armor. |
 | IV | **Body of Shadow** | Upgrade of *Stone Beetle Skin* | Stone Beetle Skin | Stone Beetle Skin also turns away a melee Strike, once a fight. |
 
-**Branch: The Hunt (Scorpion, Predator Wasp, Fox)** (the mark, the trap and the voice). Keystone **Wasp's Eye** adds to the Form: your Strikes from concealment ignore Armor against a Marked foe.
+**Branch: The Hunt (Scorpion, Predator Wasp, Fox)** (the mark, the trap and the voice). Keystone **Wasp's Eye**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -1390,7 +1390,7 @@ Your weapon leaves your hand, cuts, and comes back because you told it to. A beg
 
     Scroll sideways on a small screen, or [open it full size](tree-diagrams/sword-souls.svg).
 
-**Branch: Command** (one weapon, then many). Keystone **Crushing Weight** adds to the Form: orbit damage ignores 1 Armor.
+**Branch: Command** (one weapon, then many). Keystone **Crushing Weight**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -1408,7 +1408,7 @@ Your weapon leaves your hand, cuts, and comes back because you told it to. A beg
 | IV | **Thousand Edges** | Upgrade of *Answering Blade* | Blades in Orbit | Orbit damage hits one foe at Short as well as every foe at Close. |
 | IV | **Blood Draining Sword Soul** | Upgrade of *Answering Blade* | Crushing Weight + Blades in Orbit | Jagganoth's own secret: it needs his oath or his blade. When your orbit damage hurts a bloodied foe, regain 1 vigor for each. |
 
-**Branch: Edges Turn From Flesh** (defence). Keystone **Turn All Edges** adds to the Form: a foe at Close whose Strike misses you takes your orbit damage.
+**Branch: Edges Turn From Flesh** (defence). Keystone **Turn All Edges**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -1424,7 +1424,7 @@ Your weapon leaves your hand, cuts, and comes back because you told it to. A beg
 | IV | **Turn All Edges** | Interrupt (3 Flame) | Woven Steel or Second Ward | Once a fight, an attack against you hits its own maker instead. |
 | IV | **Iron Flower Opens** | Upgrade of *Turn All Edges* | Turn All Edges | The attacker is also Disarmed. |
 
-**Branch: Blood Sated** (devastation). Keystone **Cleave the Mountain** adds to the Form: when you make an area Strike, your orbit damage that turn also hits every foe the Strike hit.
+**Branch: Blood Sated** (devastation). Keystone **Cleave the Mountain**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -1469,7 +1469,7 @@ An art of healing and medicine first. Its doctors re-align the Atum with precise
 
     Scroll sideways on a small screen, or [open it full size](tree-diagrams/medicine-palm.svg).
 
-**Branch: Blood Flower Manual** (the healer). Keystone **Last Press** adds to the Form: Healing Press also clears one status.
+**Branch: Blood Flower Manual** (the healer). Keystone **Last Press**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -1485,7 +1485,7 @@ An art of healing and medicine first. Its doctors re-align the Atum with precise
 | III | **Triage** | Active · Action | Doctor's Eye or Walk On | You and every ally within Short regain vigor equal to your Tier. |
 | IV | **Last Press** | Interrupt (3 Flame) | Re-align or Knit the Meridians or Triage | Once a fight, when an ally at Close would be defeated, they stay at 1 HP. The ally also regains HP equal to your Tier. Only one Last Press works in a fight, however many doctors are in it. |
 
-**Branch: Quiet Hands** (the sworn doctor). Keystone **Still the Heart** adds to the Form: mobs can fall asleep too, and once a turn, when you Press a mob, extra bodies equal to half your Tier (round up) go to sleep.
+**Branch: Quiet Hands** (the sworn doctor). Keystone **Still the Heart**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -1494,7 +1494,7 @@ An art of healing and medicine first. Its doctors re-align the Atum with precise
 | II | **Close the Channel** | Gambit · Blunt (3 Flame) | Wrong Meridian or Lock the Knee | A closed throat: the target is Sealed. |
 | II | **Long Ache** | Passive | Wrong Meridian or Lock the Knee | Statuses you give with this style last at least until the end of your next turn. |
 | II | **Point of Pain** | Upgrade of *Lock the Knee* | Lock the Knee | The first time you use Lock the Knee on each foe, you can leave it Dazed instead of Immobile. |
-| II | **Three Points** | Passive | Wrong Meridian + Lock the Knee | A foe with three different statuses you gave it with this style falls asleep: it's out of the fight, unhurt. A Legend, or a foe of a higher Tier than you, is Stunned instead, once a fight. Mobs don't fall asleep until you know *Still the Heart*. |
+| II | **Three Points** | Passive | Wrong Meridian + Lock the Knee | A foe with three different statuses you gave it with this style falls asleep: it's out of the fight, unhurt. A Legend, or a foe of a higher Tier than you, is Stunned instead, once a fight. Mobs don't fall asleep. |
 | III | **Sleeping Draught** | Upgrade of *Three Points* | Three Points + Coated Edge ([The Shadow Arts](#the-shadow-arts)) | Poisoned counts for Three Points if the poison is yours. |
 | III | **Catch Them Falling** | Upgrade of *Three Points* | Three Points | When you put a foe to sleep, you or an ally at Close regains vigor equal to your Tier. |
 | III | **Unclench the Fist** | Gambit · Blunt (2 Flame) | Close the Channel | The fight goes out of its hands: the target is Pacified. |
@@ -1502,7 +1502,7 @@ An art of healing and medicine first. Its doctors re-align the Atum with precise
 | III | **Diagnosis** | Passive | Close the Channel + Doctor's Eye | Your gambits cost 1 less against a foe you hit with a Press this turn. |
 | IV | **Still the Heart** | Gambit · Blunt (4 Flame) | Unclench the Fist or Diagnosis or Catch Them Falling | A bloodied foe of your Tier or lower drops into a deathlike sleep: it's out of the fight, and wakes unharmed. A bloodied Legend, or a bloodied foe of a higher Tier, is Stunned instead, once a fight. |
 
-**Branch: Forbidden Points** (the oathbreaker). Keystone **Stop the Heart** adds to the Form: each Forbidden Point you hit with adds 1 damage to your Strikes and Forbidden Points until the fight ends, up to your Tier.
+**Branch: Forbidden Points** (the oathbreaker). Keystone **Stop the Heart**.
 
 Every gambit and active here breaks [the oath](#the-doctors-oath).
 
@@ -1554,7 +1554,7 @@ A shard of the shattered Worldstone teaches your body to be as hard as it is. Bl
 
     Scroll sideways on a small screen, or [open it full size](tree-diagrams/diamond-soul.svg).
 
-**Branch: Worldstone Body** (hardening yourself). Keystone **Unbreakable** adds to the Form: +1 Armor while you're in Gem Skin.
+**Branch: Worldstone Body** (hardening yourself). Keystone **Unbreakable**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -1570,7 +1570,7 @@ A shard of the shattered Worldstone teaches your body to be as hard as it is. Bl
 | IV | **Unbreakable** | Interrupt | Adamant or Stone That Listens | Once a fight, take no damage from a hit. |
 | IV | **Stone All Through** | Upgrade of *Unbreakable* | Unbreakable | Whoever hits you when you use Unbreakable takes damage equal to your Tier. |
 
-**Branch: Thrown Hardness** (stopping blows and sorcery, for you and others). Keystone **Nothing Gets Past** adds to the Form: Thrown Skin and Turn the Word cost 1 less Flame.
+**Branch: Thrown Hardness** (stopping blows and sorcery, for you and others). Keystone **Nothing Gets Past**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -1586,7 +1586,7 @@ A shard of the shattered Worldstone teaches your body to be as hard as it is. Bl
 | IV | **Nothing Gets Past** | Active · Action (3 Flame) | Longer Throw or Wide Wall | In Gem Skin, once a fight: until the start of your next turn, sorcery does nothing to you or to allies within Short. |
 | IV | **Send It Back** | Upgrade of *Turn the Word* | Nothing Gets Past | Once a fight, sorcery you turn breaks back over its maker, who takes damage equal to your Tier x 2, ignoring Armor. |
 
-**Branch: The Vessel** (the shard's calm, and lending the skin). Keystone **One Stone** adds to the Form: Lend the Skin costs 1 less Flame.
+**Branch: The Vessel** (the shard's calm, and lending the skin). Keystone **One Stone**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -1634,7 +1634,7 @@ The road never ends, so neither do you. Pilgrims hit lightly, lose often and get
 
     Scroll sideways on a small screen, or [open it full size](tree-diagrams/pilgrim-fist.svg).
 
-**Branch: The Long Road** (the pilgrim). Keystone **Get Back Up** adds to the Form: you can hold up to 7 Miles.
+**Branch: The Long Road** (the pilgrim). Keystone **Get Back Up**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -1652,7 +1652,7 @@ The road never ends, so neither do you. Pilgrims hit lightly, lose often and get
 | IV | **Get Back Up** | Passive | Walk It Off or Road Doctor or Bread and Salt | If a hit would defeat you and you hold at least 4 Miles, you lose them all and stay up with HP equal to your Tier, Prone. |
 | IV | **Last One Standing** | Upgrade of *Get Back Up* | Get Back Up | Get Back Up leaves you with HP equal to twice your Tier. |
 
-**Branch: Troubadour's Rhythm** (the troubadour). Keystone **Chorus** adds to the Form: you hear your own songs in full, as your allies do.
+**Branch: Troubadour's Rhythm** (the troubadour). Keystone **Chorus**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -1670,7 +1670,7 @@ The road never ends, so neither do you. Pilgrims hit lightly, lose often and get
 | III | **Song for the Fallen** | Active · Action | Hymn for the Road | Once a fight for the whole party, spend 5 Miles: a defeated ally within Short gets up as if Rescued, at no Flame cost. |
 | IV | **Chorus** | Active · Action | Off the Beat or Drum in the Chest or Song for the Fallen | Spend 2 Miles: an ally within Short takes an extra action now. |
 
-**Branch: Merchant's Network** (the merchant). Keystone **The Master Who Lost** adds to the Form: a foe's Strike that misses you teaches you its Lesson too.
+**Branch: Merchant's Network** (the merchant). Keystone **The Master Who Lost**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -1729,7 +1729,7 @@ Blood tastes of iron. Wake the iron in your weapon and it drinks from everyone i
 
     Scroll sideways on a small screen, or [open it full size](tree-diagrams/murderous-blade.svg).
 
-**Branch: Drain** (take their fire and their life). Keystone **Fading Flame** adds to the Form: Drinking Edge also works when an ally drops a foe at Close to you.
+**Branch: Drain** (take their fire and their life). Keystone **Fading Flame**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -1743,9 +1743,9 @@ Blood tastes of iron. Wake the iron in your weapon and it drinks from everyone i
 | III | **Deep Cut** | Active · Strike (2 Flame) | Soul Draw | A Strike that also takes a drink from the target: on a hit it loses that much HP, whatever its Armor or vigor, and you regain it. |
 | III | **Soul Hoard** | Upgrade of *Drinking Edge* | Soul Draw | Healing from this tree above your max HP becomes vigor. |
 | IV | **Fading Flame** | Passive | Deep Cut or Soul Hoard | Soul Draw is no longer once a fight: it works every time a foe's death feeds you while you're bloodied. |
-| IV | **Embers in the Steel** | Upgrade of *Fading Flame* | Fading Flame | Fading Flame's keystone reaches foes your allies drop within Short, not only at Close. |
+| IV | **Embers in the Steel** | Upgrade of *Drinking Edge* | Fading Flame | When an ally drops a foe within Short, *Drinking Edge* works as if you'd dropped it. |
 
-**Branch: Hunger** (starve it, then let it loose). Keystone **Never Sated** adds to the Form: when you drop a foe, Hunger falls to 1 instead of 0.
+**Branch: Hunger** (starve it, then let it loose). Keystone **Never Sated**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -1763,7 +1763,7 @@ Blood tastes of iron. Wake the iron in your weapon and it drinks from everyone i
 | IV | **Never Sated** | Passive | Feed Now or Loose the Leash or Poisoned Thirst or Red Haze | Once a turn, when your Strike drops a foe, Strike another foe in reach at once. This second Strike ignores Guard, costs no Flame, and wagers half of what the first one did, rounded up. |
 | IV | **Always Hungrier** | Upgrade of *Never Sated* | Never Sated | The second Strike from Never Sated wagers all of it, not half. |
 
-**Branch: The Bargain** (your own blood for power). Keystone **Thirsting Steel** adds to the Form: when the weapon drinks from you or an ally, your next Strike gets +2 damage.
+**Branch: The Bargain** (your own blood for power). Keystone **Thirsting Steel**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -1815,7 +1815,7 @@ Nobody teaches this. Something bit you, or someone cursed you, and now moonlight
 
     Scroll sideways on a small screen, or [open it full size](tree-diagrams/howl-of-the-cursed.svg).
 
-**Branch: The Beast** (raw power). Keystone **Bigger Than the Door** adds to the Form: when you're savage and your Strike hits, your claws also catch another foe at Close to you, if there is one, who takes damage equal to your Tier.
+**Branch: The Beast** (raw power). Keystone **Bigger Than the Door**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -1831,7 +1831,7 @@ Nobody teaches this. Something bit you, or someone cursed you, and now moonlight
 | IV | **Bigger Than the Door** | Active · Strike | Maul or Nothing Holding It Back or Cornered | Once a fight, a Strike that hits every foe at Close to you (Sweep) at full damage. |
 | IV | **Door and All** | Upgrade of *Bigger Than the Door* | Bigger Than the Door | Foes Bigger Than the Door hits are also thrown two bands away, through doors, railings and thin walls. |
 
-**Branch: The Leash** (control). Keystone **It Knows My Name** adds to the Form: when a savage attack misses, your claws catch another foe at Close to you, if there is one, before any ally.
+**Branch: The Leash** (control). Keystone **It Knows My Name**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -1847,7 +1847,7 @@ Nobody teaches this. Something bit you, or someone cursed you, and now moonlight
 | IV | **On My Terms** | Upgrade of *Cursed Flesh* | It Knows My Name | Once a session, as the beast, you can spend your free move to change again: the Hide is full. |
 | IV | **The Beast Learns** | Upgrade of *Cursed Flesh* | Wake Up Swinging or Second Skin or Half-Changed | Once a fight, the beast can [change Form](#change-form), into any Form you know but Ki Rata's. You're still the beast, with what's left of your Hide, and you can still be savage. |
 
-**Branch: The Curse** (spread it, and make them afraid of it). Keystone **The Pack** adds to the Form: when a foe you've Bitten drops, whoever drops it, the Hide regains HP equal to your Tier.
+**Branch: The Curse** (spread it, and make them afraid of it). Keystone **The Pack**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -1892,7 +1892,7 @@ A gun is a fist that arrives early. Gun Witches step inside your guard, put the 
 
     Scroll sideways on a small screen, or [open it full size](tree-diagrams/vertigo-bullet.svg).
 
-**Branch: The Gun Is a Fist** (arm's reach). Keystone **Point of Contact** adds to the Form: before you Strike a foe at Close, you can spend all its Vertigo for +2 damage each.
+**Branch: The Gun Is a Fist** (arm's reach). Keystone **Point of Contact**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -1908,7 +1908,7 @@ A gun is a fist that arrives early. Gun Witches step inside your guard, put the 
 | IV | **Point of Contact** | Passive · Gun | Both Barrels or Reload on the Beat or No Such Thing as a Fair Draw | Your Strikes at Close can't be answered by an interrupt. |
 | IV | **Second Barrel** | Upgrade of *Both Barrels* | Both Barrels | Both Barrels can be used twice a fight. |
 
-**Branch: Which Way Is Up** (vertigo). Keystone **The Room Spins** adds to the Form: the first time you give a foe Vertigo in a fight, it gains 2.
+**Branch: Which Way Is Up** (vertigo). Keystone **The Room Spins**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -1926,7 +1926,7 @@ A gun is a fist that arrives early. Gun Witches step inside your guard, put the 
 | IV | **The Room Spins** | Upgrade of *Barrel to the Chest* | Which Way Is Down or Wrong One or It's Catching | When you give a foe Vertigo by moving and attacking, every other foe at Close to it gains 1 too. |
 | IV | **Nobody Left Standing** | Upgrade of *Barrel to the Chest* | The Room Spins | Foes with 3 Vertigo can't use interrupts against you. |
 
-**Branch: A Bullet with a Will** (will). Keystone **Will in the Bullet** adds to the Form: once a turn, when your gun Strike misses a foe with 2 or more Vertigo, its Vertigo falls to 0 and you roll again.
+**Branch: A Bullet with a Will** (will). Keystone **Will in the Bullet**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -1947,7 +1947,7 @@ A gun is a fist that arrives early. Gun Witches step inside your guard, put the 
 
 ??? note "Design note"
 
-    The lore gives Vertigo Bullet two lines: guns work in arm's reach as precise melee weapons, and a master never has to stop to reload. The Form is those two lines, written for these rules. The Gun Witches as its practitioners are this game's choice; the lore doesn't say who uses it. Vertigo comes from the style's name, and it's the only thing to count: every branch gives it, uses it or spends it. The fist spends it on one heavy Strike, the spinner on their feet leaves foes unable to stand or answer, and a bullet with a will curves and comes back while you stay at arm's reach. *Will in the Bullet* answers the old argument that a sword carries its wielder's will and a bullet doesn't. A gunfighter gives up nothing to load, so the free move that everyone else spends on reloading is the one a Vertigo Bullet fighter spends on circling. Guns and bows stay separate: [Shivering Arrow](#shivering-arrow) is for great bows only, and nothing in either tree works with, or needs a node from, the other.
+    The lore gives Vertigo Bullet two lines: guns work in arm's reach as precise melee weapons, and a master never has to stop to reload. The Form is those two lines, written for these rules. The Gun Witches as its practitioners are this game's choice; the lore doesn't say who uses it. Vertigo comes from the style's name, and it's the only thing to count: every branch gives it, uses it or spends it. The fist spends it on one heavy Strike, the spinner on their feet leaves foes unable to stand or answer, and a bullet with a will curves while you stay at arm's reach. *Will in the Bullet* answers the old argument that a sword carries its wielder's will and a bullet doesn't. A gunfighter gives up nothing to load, so the free move that everyone else spends on reloading is the one a Vertigo Bullet fighter spends on circling. Guns and bows stay separate: [Shivering Arrow](#shivering-arrow) is for great bows only, and nothing in either tree works with, or needs a node from, the other.
 
 ## Rider of the Endless Path
 
@@ -1976,7 +1976,7 @@ You and your mount are one fighter with two bodies. The further you ride before 
 
     Scroll sideways on a small screen, or [open it full size](tree-diagrams/rider-of-the-endless-path.svg).
 
-**Branch: The Charge** (ramming and running down). Keystone **Run Them Down** adds to the Form: you can hold up to 5 Speed.
+**Branch: The Charge** (ramming and running down). Keystone **Run Them Down**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -1995,7 +1995,7 @@ You and your mount are one fighter with two bodies. The further you ride before 
 | IV | **Run Them Down** | Active · Strike | Ride Them Under or Wheel Around or Lance Through Plate | Once a fight, a Strike in a Wave out to Medium. |
 | IV | **Nothing Left Standing** | Upgrade of *Run Them Down* | Run Them Down | Run Them Down also pushes each foe it hits one band. |
 
-**Branch: The Bond** (a mount that won't leave you). Keystone **Nothing Kills It** adds to the Form: your mount has +1 Armor.
+**Branch: The Bond** (a mount that won't leave you). Keystone **Nothing Kills It**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -2012,7 +2012,7 @@ You and your mount are one fighter with two bodies. The further you ride before 
 | IV | **Nothing Kills It** | Passive | Cover Them Too or Not Without a Fight or It Has a Temper | Once a fight, when a hit would defeat you and your mount has more than half its HP, you can spend all your Flame, at least 3. Your mount is wrecked instead and you're Prone at 1 HP. |
 | IV | **Carry Me Home** | Upgrade of *Nothing Kills It* | Nothing Kills It | When you use Nothing Kills It, you aren't Prone and you land up to two bands away. |
 
-**Branch: The Endless Road** (allies, walls and worlds). Keystone **Off the Edge of the Map** adds to the Form: you start each fight with 3 Speed.
+**Branch: The Endless Road** (allies, walls and worlds). Keystone **Off the Edge of the Map**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -2062,7 +2062,7 @@ Power from humility. You throw the first foe into the second and those two into 
 
     Scroll sideways on a small screen, or [open it full size](tree-diagrams/invincible-heavy-crashing-wave.svg).
 
-**Branch: The Wave** (rolling through crowds). Keystone **Tsunami** adds to the Form: the wave rolls back and forth. It can catch each foe twice and the foe you Struck once, but never the same foe twice in a row.
+**Branch: The Wave** (rolling through crowds). Keystone **Tsunami**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -2078,7 +2078,7 @@ Power from humility. You throw the first foe into the second and those two into 
 | IV | **Tsunami** | Active · Strike | Heavy Crash or One Hundred Thirty or Riptide | Once a fight, a Strike whose wave doesn't stop at your Depth: it catches every foe within Medium of you, and every body of every mob there. |
 | IV | **Shout That Moves the Sea** | Upgrade of *Tsunami* | Tsunami | Tsunami's wave catches every foe within Long of you. |
 
-**Branch: Nothing to Cling To** (poverty, drink, wounds and long odds). Keystone **The First Step to Royalty** adds to the Form: once a round, when a Strike from a foe at Close hits you, you fall into it. The wave starts with that foe, and can't push or pull anyone.
+**Branch: Nothing to Cling To** (poverty, drink, wounds and long odds). Keystone **The First Step to Royalty**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -2095,7 +2095,7 @@ Power from humility. You throw the first foe into the second and those two into 
 | III | **Nowhere Left to Fall** | Passive | Nothing to Cling To or Many Against One | Once a session, while you have no Burden, a hit that would defeat you leaves you at 1 HP instead. |
 | IV | **The First Step to Royalty** | Passive | Begging Bowl or Nowhere Left to Fall | While you have no Burden and you're bloodied, your Strikes ignore Scale and your cups don't spoil your aim. |
 
-**Branch: Off the Mountain** (throwing people off things). Keystone **Crushing Return** adds to the Form: your pushes move one extra band.
+**Branch: Off the Mountain** (throwing people off things). Keystone **Crushing Return**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
