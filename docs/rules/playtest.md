@@ -4171,6 +4171,43 @@ Wins in 100, in the same fights. Each fighter fought 1,500 times in each kind of
 
 `python3 tools/combat-sim/howl_moon.py 1500` runs the table for both trees. `howl.py` still plays the branches one by one.
 
+## Flying Snow as a snowflake
+
+On 31 December 2026 the three branches of [Flying Snow](styles.md#flying-snow) became [a snowflake](styles/flying-snow.md#the-snowflake): six arms of four abilities round the Form, joined by a ring at Tier II. Of its 31 abilities 24 are left. Five went into others and two are gone. Three got stronger to become keystones: *Light Again*, *Storm Rider* and *Laughing All the Way*.
+
+Eight ways of buying through the snowflake were played against four through the old branches, with the same XP: 12, 20, 37, 55 and 76 at Tiers I to V, with the Form. Wins in 100, from the weakest to the strongest, in the same fights. Each fought 450 fights of each kind at each Tier. Differences of 2 points are mostly luck.
+
+| Tier | Party, snowflake | Party, branches | Party, no style | Alone, snowflake | Alone, branches | Alone, no style |
+| --- | --- | --- | --- | --- | --- | --- |
+| I | 53–65 | 55–66 | 50 | 68–84 | 69–81 | 64 |
+| II | 64–72 | 64–73 | 60 | 67–88 | 67–86 | 62 |
+| III | 66–71 | 65–71 | 55 | 79–93 | 75–89 | 58 |
+| IV | 71–77 | 68–76 | 57 | 74–91 | 79–91 | 56 |
+| V | 82–87 | 82–88 | 71 | 77–93 | 80–93 | 52 |
+
+How much each keystone's fighter gains over one with no style, over all Tiers:
+
+| Goes for first | Party | Alone |
+| --- | --- | --- |
+| *Flight* | 12 | 29 |
+| *Light Again* | 12 | 26 |
+| *Storm Rider* | 10 | 23 |
+| *Avalanche* | 13 | 26 |
+| *Laughing All the Way* | 14 | 20 |
+| *You Can't Hit Snow* | 11 | 25 |
+| A mix of everything | 15 | 29 |
+| The best mix of the old branches | 16 | 29 |
+
+- **The strongest fighter is no stronger than before,** in a party or alone.
+- **You Can't Hit Snow holds up alone now.** It wins 93 and 91 fights in 100 at Tiers III and IV. The old Leaf branch won 78 and 79. The way to it goes through *Tired of Chasing*, and *High Ground Always* is next door on the ring.
+- **Laughing All the Way is weakest alone,** at 74 to 79 from Tier III. In a party it's one of the best, because the others can hit whoever is chasing you.
+- **Light Again every time changes little.** You still have to gather the Drift again before the next big crash.
+- **More Drift for a miss is worth nothing,** because you can only hold 3. That's why *Laughing All the Way* fills you up at once instead.
+- **The quickest way to the capstone is 50 XP** with the Form: one arm, then across the ring and out to the next tip.
+- **Not played by the script:** pushes, hiding, areas, real height, *Wind's Ear*, *Leap the Field*, *Lead Them a Dance*, *Flight*, what *Storm Rider* itself adds, *Avalanche*'s stun and the capstone.
+
+`python3 tools/combat-sim/flying_snowflake.py 450` runs the table for both trees. `flying_snow.py` still plays the branches.
+
 ## Clashes without Tier
 
 Both sides of a [clash of wills](combat.md#clash-of-wills) used to add their Tier to the Flame they wagered. Since 29 December 2026 the higher wager wins. Between fighters of the same Tier nothing changes, because both added the same number.

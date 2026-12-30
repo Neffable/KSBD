@@ -1,5 +1,5 @@
-"""Trees drawn in a shape that fits their art: a sword, rings, a road, a web, a circle, currents, a point, and the
-eighteen in hooks/tree_figures.py.
+"""Trees drawn in a shape that fits their art: a sword, rings, a road, a web, a circle, currents, a point, a moon, a snowflake, and the
+sixteen in hooks/tree_figures.py.
 
 Not a MkDocs hook: hooks/creator_data.py, hooks/style_pages.py and
 tools/tree-diagrams/make.py load it, so the character builder and the rules
@@ -20,8 +20,8 @@ tree_layout's (w, h, boxes, chips, edges; rows and heads are empty), and
              the picture and not boxes; its boxes then only say where the words go
     "min":   the smallest scale at which the wide layout can still be read
 
-The sword, the rings, the road, the web, the circle, the currents and the point have their places written out by hand here. A new
-or renamed node in one of those seven needs a place in that tree's table below. In
+The sword, the rings, the road, the web, the circle, the currents, the point, the moon and the snowflake have their places written out by hand here. A new
+or renamed node in one of those nine needs a place in that tree's table below. In
 the others, places come from hooks/tree_places.json, which
 tools/tree-diagrams/make.py brings up to date by itself. Either way, a tree with a
 node that has no place gets a warning (which stops the strict build) and falls back
@@ -952,6 +952,82 @@ def _moon(t, tall, host):
     return _result("moon", w, h, boxes, {}, edges, art, over, look, wedges=wedges, min=0.7)
 
 
+# ------------------------------------------------------------ Flying Snow: a snowflake
+
+# Six arms, Tiers I to IV from the centre out: how far right (or left) of it, and how far up (or down).
+# Straight arms first, then slanted ones.
+FLAKE_WIDE = ([(0, 134), (0, 236), (0, 338), (0, 446)], [(146, 84), (248, 146), (350, 208), (450, 274)])
+FLAKE_TALL = ([(0, 80), (0, 146), (0, 212), (0, 284)], [(79, 96), (122, 156), (144, 216), (134, 286)])
+FLAKE_ARMS = {  # right 1, left -1; up -1, down 1
+    ("Fingertip Push", "High Ground Always", "Leap the Field", "Flight"): (0, -1),
+    ("Highest Branch", "Weightless Blade", "Snow Settles", "Light Again"): (1, -1),
+    ("Lost in the Snow", "Wind's Ear", "Nothing to Strike", "Storm Rider"): (1, 1),
+    ("Descend", "Fall on Them", "Into the Ground", "Avalanche"): (0, 1),
+    ("Mock and Bound", "The Harder They Swing", "Lead Them a Dance", "Laughing All the Way"): (-1, 1),
+    ("On One Leaf", "Drift Aside", "Tired of Chasing", "You Can't Hit Snow"): (-1, -1)}
+FLAKE_NODES = [n for arm in FLAKE_ARMS for n in arm]
+
+
+def _flake(t, tall, host):
+    w, h, cx, cy = (366, 768, 183, 364) if tall else (1120, 1220, 560, 560)
+    size = dict(TALL, w=74, font=9.2, name=11.5) if tall else dict(WIDE, w=150)
+    at = {"root": (cx, cy), "cap": (cx, h - (32 if tall else 60))}
+    for arm, (dx, dy) in FLAKE_ARMS.items():
+        for n, (x, y) in zip(arm, (FLAKE_TALL if tall else FLAKE_WIDE)[1 if dx else 0]):
+            at[n] = (cx + dx * x, cy + dy * y)
+    boxes, chips = _boxes(t, at, size, host)
+    boxes["root"]["label"] = "Start here"
+    for T in range(1, 5):  # every arm the same, however long its names are
+        row = [b for b in boxes.values() if b["tier"] == T]
+        for b in row:
+            b["y"], b["h"] = b["y"] + b["h"] / 2, max(q["h"] for q in row)
+            b["y"] -= b["h"] / 2
+    u, s = ("flt", .42) if tall else ("flw", 1)
+    art = (f'<defs><radialGradient id="{u}" gradientUnits="userSpaceOnUse" cx="{cx}" cy="{cy}" r="{_n(h * .56)}"><stop offset="0" stop-color="#3b6d96"/>'
+           '<stop offset=".5" stop-color="#1b3a58"/><stop offset="1" stop-color="#0a1624"/></radialGradient></defs>') + _rect(0, 0, w, h, f"url(#{u})")
+    rnd = _ink.rolls(11)
+    for _ in range(14 if tall else 26):  # snow, the same in all four corners
+        x, y, r, o = next(rnd) * w * .48, next(rnd) * cy * .97, (1 + 2 * next(rnd)) * (.6 if tall else 1), .12 + .24 * next(rnd)
+        art += "".join(_circle(cx + p * x, cy + q * y, r, "#ffffff", f' opacity="{o:.2f}"') for p in (1, -1) for q in (1, -1))
+    # the crystal: its arms, the spurs at the tips, and a fern of ice in each open side
+    ice = "".join("M" + " L".join(_d(*at[n]) for n in ("root",) + arm) for arm in FLAKE_ARMS)
+    spurs = ""
+
+    def spur(x, y, angle, n):
+        nonlocal spurs
+        for q in (55, -55):
+            a = math.radians(angle + q)
+            spurs += f"M{_d(x, y)} L{_d(x + n * math.cos(a), y + n * math.sin(a))}"
+    for arm, (dx, dy) in FLAKE_ARMS.items():
+        (x0, y0), (x1, y1) = at[arm[2]], at[arm[3]]
+        out = math.degrees(math.atan2(y1 - y0, x1 - x0)) if not (tall and dx) else dy * 90
+        spur((x0 + x1) / 2, (y0 + y1) / 2, out, 46 if tall and not dx else 34 if tall else 118)
+    for d in (1, -1):
+        x0, reach, gaps = (cx + d * 50, 104, ((34, 26), (62, 22), (86, 14))) if tall else (cx + d * 90, 400, ((150, 62), (230, 74), (310, 52)))
+        spurs += f"M{_d(x0, cy)} H{_n(x0 + d * reach)}"
+        for g, n in gaps:
+            spurs += "".join(f"M{_d(x0 + d * g, cy)} l{_d(d * n * .5, q * n * .87)}" for q in (1, -1))
+    def stroke(p, colour, wide, o): return _path(p, colour, wide, more=f' opacity="{o}" stroke-linecap="round" stroke-linejoin="round"')
+    art += stroke(spurs, "#d6ecff", 10 * s, .45) + stroke(ice, "#d6ecff", 30 * s, .28)
+    art += stroke("M" + " L".join(_d(*at[arm[1]]) for arm in FLAKE_ARMS) + " Z", "#ffd98a", 13 * s, .3)
+    art += _path(" ".join(f"{'L' if i else 'M'}{_d(cx + e * math.cos(math.radians(60 * i + 30)), cy + e * math.sin(math.radians(60 * i + 30)))}" for e in [52 if tall else 104] for i in range(6)) + " Z",
+                 "#ffd98a", 7 * s, "#dcefff")
+    gold = {arm[3] for arm in FLAKE_ARMS} | {"cap", "root"}
+    for n, b in boxes.items():
+        e = 1.8 if tall else 3.5
+        art += _rect(b["x"] - e, b["y"] - e, b["w"] + 2 * e, b["h"] + 2 * e, "#ffd98a" if n in gold else "#8cc8f5", f' rx="{7 if tall else 9}"')
+    # the ring is dotted: it's another way in. The six tips don't each get a line to the capstone, which says so in words
+    ring = {arm[1] for arm in FLAKE_ARMS}
+    edges = [{"from": a, "to": b, "dotted": a in ring and b in ring, "gold": a in ring and b in ring, "d": _Line(*at[a]).to(*at[b]).d} for a, b, _, _ in _links(t, host) if b != "cap"]
+    over = ""
+    says = ["Start in the middle and grow outward.", "Each ability opens the ones it\u2019s joined to."]
+    for i, ln in enumerate(says):
+        over += _text(cx, 17 + 14 * i if tall else 36 + 25 * i, ln, 10.5 if tall else 18, "#eaf5ff")
+    over += _text(cx, boxes["cap"]["y"] - (9 if tall else 18), "Any two of the six gold tips open the last one", 10.5 if tall else 18, "#ffe2a8")
+    look = dict(ac="#ffe2a0", ob="#a8620f", ot="#ffffff", pb="#0f2740", pl="#0f2740", ft="#f3f9ff", ln="#e6f4ff", **({"fs": "9.2px"} if tall else {}))
+    return _result("flake", w, h, boxes, chips, edges, art, over, look)
+
+
 # ------------------------------------------------------------ the shapes in hooks/tree_figures.py
 
 NARROW = dict(TALL, w=84, font=9.4, name=12.5)  # four columns on a phone
@@ -1025,12 +1101,13 @@ SHAPES = {
     "Ki Rata": (_point, (POINT_NODES,), False),
     "Howl of the Cursed": (_moon, (MOON_NODES,), False),
     "Invincible Heavy Crashing Wave": (_sea, (SEA_WIDE, SEA_TALL), False),
+    "Flying Snow": (_flake, (FLAKE_NODES,), False),
 }
 
 
 def layouts(t):
     """(wide, tall) for a tree with a shape, (the ordinary layout, None) for the rest."""
-    plain = None if t.get("clans") or t.get("circle") else _plain.layout(t)  # a ring has no rows to lay out
+    plain = None if t.get("clans") or t.get("circle") or t.get("flake") else _plain.layout(t)  # a ring has no rows to lay out
     if t["name"] in figures.FIGURES:
         wide, tall = _figure(t, False, plain), _figure(t, True, plain)
         if wide and tall:
