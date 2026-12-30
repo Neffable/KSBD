@@ -64,7 +64,7 @@ The theme gaps found in the first draft are now part of the rules:
 | Will and self-overcoming should drive Flame | Convictions give Flame; Declare; Clash of wills | [Combat](combat.md#declare), [Beyond combat](beyond-combat.md#convictions) |
 | Philosophies should shape advancement | Creeds, each with its own way to earn XP and a fight edge; demiurge patron pacts | [Beyond combat](beyond-combat.md#creeds) |
 | Debt and karma need rules | Debt, collection, the Devil's Kiss, contracts as weapons; death by Origin | [Beyond combat](beyond-combat.md#debt-and-contracts), [Origins](origins.md) |
-| Origins need real rules | Each Origin has one benefit in fights and one outside them, always on, with Natures, death rules and foe templates; Servants pick a species or build one from two lists; devil mask colour = Tier | [Origins](origins.md) |
+| Origins need real rules | Each Origin has a benefit in fights and, for all but humans, one outside them, always on, with Natures, death rules and foe templates; Servants pick a species or build one from two lists; devil mask colour = Tier | [Origins](origins.md) |
 | Keys should mean claiming a universe | Authority by rank, Voices, Overload, Domains, the star on the brow | [Keys](keys.md) |
 
 **Tone** stays an open tuning target: KSBD fights are short, brutal and decided by will. The mock fights will test whether HP should drop and whether Declare and Exposed end fights quickly enough.

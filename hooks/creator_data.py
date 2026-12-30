@@ -316,7 +316,7 @@ def parse_origins(docs):
                 for key, col in (("bodies", "body"), ("senses", "sense")):
                     _need(sp[col] in [x["name"] for x in o[key]], "origins.md", f"the {col} of {sp['name']}")
         _need(o.get("nature"), "origins.md", f"the Nature of {name}")
-        _need(o.get("species") or o.get("fight") and o.get("outside"), "origins.md", f"the two benefits of {name}")
+        _need(o.get("species") or o.get("fight"), "origins.md", f"the benefit in fights of {name}")
         origins.append(o)
     _need(len(origins) >= 4, "origins.md", "the four Origins")
     return origins
