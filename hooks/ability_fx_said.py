@@ -627,23 +627,25 @@ SAID = {
     "When a foe at Close misses you and the blow carries you, it can stumble after you into the band you land in": [tag("dance")],
     "If there's a hazard there, the foe is hurt as if you'd pushed it in": NOTE,
     "Your crash gets +1 boon against a foe that has missed you since your last turn": [P("boon", n=1, on="strike", **iff("crash", "tMissedMe"))],
-    "Once a round, when a foe with Hatred of you misses you, gain 1 more Drift": [tag("laughing")],
-    "Your free move covers three bands, and tight spaces no longer keep blows from carrying you": [P("freeMove", n=3)],
+    "Once a fight, on your turn while you're light, laugh at them all: every foe within Short gains Hatred of you, and you have full Drift": [P("foes", r=1, hatred=1), me("drift", 3)],
+    "Your free move covers three bands": [P("freeMove", n=3)],
+    "Every attack that misses you can carry you, not only the first each round": [tag("stormRider")],
     "You start each fight with 1 Drift, and on high ground if there is any in the scene": [trig("fightStart", "perch"), trig("fightStart", "drift")],
     "Your crash ignores 2 Armor": [P("pierce", n=2, on="strike", **iff("crash"))],
     "When a Strike you make while light hits, gain 1 Drift": [tag("lightHit")],
-    "If you've moved two or more bands this turn, your crash gets +1 to hit": [P("hit", n=1, on="strike", **iff("crash", "moved2"))],
     "When a crash that spends 3 or more Drift hits, it also pushes the target one band": [tag("intoGround")],
     "If your crash misses, keep half your Drift, rounded down": [tag("settle")],
-    "Once a fight, when your crash hits, you're light again at once": [tag("lightAgain", once="fight")],
-    "You hear anything that moves within Medium, so Concealed foes there get no boon against you": [tag("windEar")],
-    "A move of two or more bands counts as a teleport for your abilities, and your teleports give Drift as moving does": [tag("foldWind")],
+    "When your crash hits, you're light again at once": [tag("lightAgain")],
+    "You hear anything that moves within Long, so Concealed foes there get no boon against you": [tag("windEar")],
     "On your first turn each fight it covers three, and can give you 3 Drift": [P("freeMove", n=3, **iff("openTurn")), tag("farStart")],
-    "When you crash on a foe who is really below you, because you're in the air or on high ground, the crash deals extra damage equal to half your Tier (rounded up)":
-        [P("dmg", n="hT", on="strike", **iff("crash", "overhead"))],
+    "From Tier II, it ignores Withdraw": [P("freeWithdraw", n=1, **iff("tier:2"))],  # Fingertip Push
+    "Once a fight, it costs no action": [frider("Leap the Field", freeOnce=1)],
+    "From Tier II, it's made at the target's Guard - 2": [rider("Descend", guardMinus=2, **iff("tier:2"))],
+    "At Tier V, the main target is also Stunned": [rider("Avalanche", mainSt=["Stunned"], **iff("tier:5"))],
+    "From Tier III, when you crash on a foe who is really below you, because you're in the air or on high ground, the crash deals extra damage equal to half your Tier (rounded up)":
+        [P("dmg", n="hT", on="strike", **iff("crash", "overhead", "tier:3"))],
     "Once a fight, leap at a foe within Short, ignoring Withdraw, gain 2 Drift, then crash on it from high ground":
         [dict(x="atk", atk={"kind": "strike", "weight": 1, "leapIn": 1, "if": ["adrift"]})],
-    "Descend is made at the target's Guard − 2": [rider("Descend", guardMinus=2)],
 
     # ---- Shivering Arrow (Judge, Draw and each stage of Hold are in play.js, HOLD_EDGE)
     "your Bow Strikes reach Long, and you have Judge, Draw and Hold (below)": [P("reach", n=3, on="strike", tag="Bow")],

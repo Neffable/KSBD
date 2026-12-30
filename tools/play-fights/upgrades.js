@@ -115,7 +115,7 @@ function tests({ K, X, mk, diff, HIT }) {
   T['Spiked skin'] = async () => { const c = mk({ abil: ['Fever'], turn: 'foe' }); return true; };
   // ---- Flying Snow
   T['Fingertip Push'] = async () => { const c = mk({ abil: ['Fingertip Push'], at: 3 }); c.u.opened = true; const l = c.Z[0].links[0]; await c.X.freeMove(c.u, { to: l }); const l2 = c.Z[l].links.find(z => z !== 0); await c.X.freeMove(c.u, { to: l2 }); const p = c.u.pos; await c.X.freeMove(c.u, { to: c.Z[l2].links[0] }); return p === l2 && c.u.pos === l2 && c.G.turn.acts === 2; };
-  T['Take Flight'] = async () => { const c = mk({ lo: ['Leap the Field'], abil: ['Take Flight'], at: 2 }); await c.run('Leap the Field', { dest: c.f.pos }); const a = c.G.turn.acts; await c.run('Leap the Field', { dest: 0 }); return a === 2 && c.G.turn.acts === 1; };
+  T['Leap the Field: free once a fight'] = async () => { const c = mk({ lo: ['Leap the Field'], at: 2 }); await c.run('Leap the Field', { dest: c.f.pos }); const a = c.G.turn.acts; await c.run('Leap the Field', { dest: 0 }); return a === 2 && c.G.turn.acts === 1; };
   // ---- Purities
   T['Vessel Without Crack'] = async () => { const c = mk({ abil: ['Pure Vessel', 'Vessel Without Crack'], armor: 2, turn: 'foe' }); c.u.intReady = false; c.hit(); const a = await c.foeStrike(3); c.u.gonce['i:Pure Vessel'] = true; c.hit(); const b = await c.foeStrike(3); c.hit(); const d = await c.foeStrike(3); return a - b === 2 && d === a; };
   T['Mind Like a Closed Gate'] = async () => { const c = mk({ abil: ['Mind Like a Closed Gate'], at: 2, reach: 2 }); c.f.st.Concealed = { left: 99 }; return c.X.boons(c.u, c.f, 'strike', { preview: true }).net === 0; };

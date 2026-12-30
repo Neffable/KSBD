@@ -2618,6 +2618,12 @@ def turn(a, allies, enemies, cfg, foes_acted):
         weigh(a, False)  # your weight goes at the start of your turn
         if not has(a, 'Immobile'):
             drifted(a, sn['per'])
+            if sn.get('mirth') and 'mirth' not in a.used and a.drift < 3 and ROUND[0] >= HALO_ROUND:
+                a.used.add('mirth')  # Laughing All the Way
+                a.drift = sn['cap']
+                for e in enemies:
+                    if e.alive() and e.mob is None:
+                        e.hates = a
         a.falling = a.leapt = False
         a.moved = not has(a, 'Immobile')
     if m.get('road'):
@@ -3842,8 +3848,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 a.falling = a.leapt = False
                 if not hit and sn.get('weightless'):
                     pass
-                if hit and sn['again'] and 'again' not in a.used:
-                    a.used.add('again')  # Light Again
+                if hit and sn['again'] and getattr(a, 'lit', 0) < sn['again']:  # Light Again: so many times a fight
+                    a.lit = getattr(a, 'lit', 0) + 1
                     weigh(a, False)
             a.F = min(10, a.F + back)
             if m.get('palm') and m['palm']['n'] and not great:
