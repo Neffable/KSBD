@@ -162,7 +162,7 @@ def hero(body, disc, T, build):
     if has('Deep Root'):
         u.Armor -= 2
     if has('Burn Bright mastery'):
-        u.halo = 3 if 'Already Burning' in u.perks else 1 if u.attrs[3] >= 3 and not u.perks else 0
+        u.halo = 1 if u.attrs[3] >= 3 else 0
     if has('Stone Fist'):
         u.reach = 1
     names = set(LISTED[disc]) | {'Parting Cut', 'Iron Hide', 'Belligerent Oath', 'Oath of Service'}

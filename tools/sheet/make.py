@@ -175,7 +175,7 @@ PERKS = [
     ("Might", "Damage dice: a 1 or 2 counts as 3.", "Each 6 adds a die."),
     ("Grace", "Roll your first missed Strike again.", "The first Strike to hit you deals half."),
     ("Wits", "An extra action on your first turn.", "And on your second."),
-    ("Presence", "Start at Halo 3.", "It never drops below 3 in a fight."),
+    ("Presence", "Start at Halo 1.", "Once it reaches 3, it can’t drop below 3 that fight."),
     ("Guile", "Your first gambit on each foe can’t miss.", "Nor your first Strike on each."),
     ("Resolve", "The first status from a foe doesn’t take.", "Once a fight, stay up unhurt to the end of your next turn, then fall."),
 ]

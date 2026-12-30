@@ -40,7 +40,7 @@ The [character creator](creator.md) walks through these steps, checks the number
 4. Rate your **actions** (6 dots) and pick **2 specialties**.
 5. Spend **12 XP** on tree nodes, Discipline abilities and their talents, an Attribute dot, action dots, specialties, Merit dots or [relic powers](relics.md) (see [Experience](trees.md#experience-growing-between-tiers)).
 6. Write **Convictions** (one Major, two Minor), pick a **Creed**, and take **Merits** (3 points; more cost XP).
-7. Choose [equipment](equipment.md), then work out your numbers: Defense (Path base, and a shield if you carry one), Guard (2 + Tier, +1 on the Breath Path), Armor (Path + worn armour), damage bonus (Tier + weapon, and your Tier again on the Edge Path), your weapon's bonus to hit, HP (Path base + 4 per Tier), Vigor max (a quarter of HP), Flame at start (Tier − 1), and Halo at start (0, or 3 with Presence 3).
+7. Choose [equipment](equipment.md), then work out your numbers: Defense (Path base, and a shield if you carry one), Guard (2 + Tier, +1 on the Breath Path), Armor (Path + worn armour), damage bonus (Tier + weapon, and your Tier again on the Edge Path), your weapon's bonus to hit, HP (Path base + 4 per Tier), Vigor max (a quarter of HP), Flame at start (Tier − 1), and Halo at start (0, or 1 with Presence 3).
 8. Choose your **loadout**: six active abilities and your Signature. Then pick the **Form** you start fights in. Forms, stances and interrupts don't need a slot.
 
 ### Starting above Tier I
@@ -65,7 +65,7 @@ Every character rates **six Attributes** from 1 to 5. An Attribute does two jobs
 | **Might** | Body | Strength, toughness, raw physical power | **Heavy Hands.** When you roll damage dice, a 1 or a 2 counts as a 3. | **Something Breaks.** Each damage die that rolls a 6 adds another die, and that one can do it too. |
 | **Grace** | Body | Speed, balance, reflexes, a steady hand | **Steady Hand.** The first time your Strike misses in a fight, roll it again. | **Roll with the Blow.** The first Strike that hits you in a fight deals half damage. |
 | **Wits** | Body | Awareness, reaction, thinking on your feet | **Quick Off the Mark.** You have an extra action on your first turn of a fight. | **Two Moves Ahead.** You have an extra action on your second turn too. |
-| **Presence** | Spirit | Bearing, charm, menace, being noticed | **Already Burning.** You start each fight at Halo 3, so your Discipline's Halo active is on from the start (unless it needs a higher Halo). | **Never Goes Out.** Your Halo can't drop below 3 during a fight, even after your Signature. |
+| **Presence** | Spirit | Bearing, charm, menace, being noticed | **Already Burning.** You start each fight at Halo 1, so your Discipline's Halo active comes on sooner. | **Never Goes Out.** Once your Halo reaches 3 in a fight, it can't drop below 3 again, even after your Signature. |
 | **Guile** | Spirit | Cunning, deceit, reading people and plans | **The Setup.** Your first gambit against each foe can't miss. | **Right Where You Want Them.** Your first Strike against each foe can't miss. It can still be clashed. |
 | **Resolve** | Spirit | Willpower, focus, faith, enduring pain | **Iron Will.** The first status a foe puts on you in a fight doesn't take hold. | **Not Yet.** Once a fight, when a hit would defeat you, you stay up and can't be hurt until the end of your next turn. Then you fall, unless the fight is over. |
 
