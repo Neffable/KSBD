@@ -50,7 +50,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
       ['Howl', 'Passive', /^Passive .*always on/, '.kc-type'], ['Pankrash', 'Strike', /^Turn slot: Strike /, '.kc-slotb'], ['Art of Cutting', 'Bladed', /^Bladed An edge.*attack tag/, '.kx-need']]) {
       await own(tree, word, re, where); }
     await p.evaluate(() => { KSBDCreator.S.treeView = 'map'; KSBDCreator.render(); });
-    if (url === '/app/creator/') { await own('Flying Snow', 'Drift', /^Drift Each band/); await shot(p, 'drift'); }
+    if (url === '/app/creator/') { await own('Flying Snow', 'Drift', /^Drift You gain 1 for each band/); await shot(p, 'drift'); }
     // every word players asked about has a note
     const list = 'Drift,Depth,Miles,Contempt,Fuel,Burden,The Line,breaths,winded,Bladed,Unarmed,Blunt,Reach,Pulling,Point-Blank,Withdraw,Sprint,Rush,Ready,Guard Up,gambit,Form,capstone,mastery,Signature,loadout,rung,cover,high ground,Difficult ground,hazard,Concealment,Press,Strike,Flame,Tier'.split(',');
     A.deepEqual(await p.evaluate(l => { const all = JSON.parse(document.getElementById('ksbd-keywords').textContent).flatMap(k => k.w); return l.filter(w => !all.includes(w)); }, list), []);
@@ -76,7 +76,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
     A.equal(await p.locator('.md-content :is(a, h1, h2, h3, strong, em) .kw').count(), 0);
   }
   // a style's own page knows whose words they are, and a page underlines a basic once
-  for (const [url, word, re] of [['/rules/styles/flying-snow/', 'Drift', /^Drift Each band/], ['/rules/styles/demon-flips-the-cart/', 'Fuel', /^Fuel .*belly/], ['/rules/combat/', 'Withdraw', /^Withdraw If a foe/]]) {
+  for (const [url, word, re] of [['/rules/styles/flying-snow/', 'Drift', /^Drift You gain 1 for each band/], ['/rules/styles/demon-flips-the-cart/', 'Fuel', /^Fuel .*belly/], ['/rules/combat/', 'Withdraw', /^Withdraw If a foe/]]) {
     p = await open(wide, url); await point(p, p.locator('.md-content .kw[data-kw="' + word + '"]:visible').first()); A.match((await tip(p)).text, re, url); await shot(p, 'page' + url.replace(/\//g, '-'));
     const n = await p.evaluate(() => { const L = JSON.parse(document.getElementById('ksbd-keywords').textContent), o = {}; document.querySelectorAll('.kw').forEach(e => { const k = L[+e.dataset.ki]; if (k.one) o[k.n] = (o[k.n] || 0) + 1; }); return o; });
     A.ok(n.Strike === 1 && Object.values(n).every(x => x === 1), url + ' underlines a basic more than once: ' + JSON.stringify(n));
