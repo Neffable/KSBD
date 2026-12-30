@@ -78,7 +78,7 @@ const srv = http.createServer((q, s) => {
     }, [nodes, form, loadout, more]);
     await p.reload(); await p.waitForTimeout(300);
     await p.locator('#ksbd-creator .kc-step').nth(1).click(); // any press saves the build as the page now reads it
-    const out = await p.evaluate(key => { const s = JSON.parse(localStorage[key]), h = Object.values(JSON.parse(localStorage['ksbd-play-roster-v1'] || '{}')).find(x => x.name === 'Old Hand'); return { nodes: s.nodes, form: s.form, loadout: s.loadout, play: h && { form: h.form, abil: h.abil, actions: h.plan.actions.map(x => x.name) } }; }, key);
+    const out = await p.evaluate(key => { const s = JSON.parse(localStorage[key]), h = Object.values(JSON.parse(localStorage['ksbd-play-roster-v1'] || '{}')).find(x => x.name === 'Old Hand'); return { nodes: s.nodes, form: s.form, loadout: s.loadout, newRoads: s.newRoads, play: h && { form: h.form, abil: h.abil, actions: h.plan.actions.map(x => x.name) } }; }, key);
     await c.close(); return out;
   };
   const full = ['root', 'Chariot Sprint', 'Never Tires', 'Run It Down', 'Herd Sense', 'Close and Pin', 'Without Harm', 'Quelling Finger', 'Quarry Taken', 'Constitution', 'Hardship', 'Store the Breath', 'Evil-Quelling Fist', 'cap'];
@@ -120,12 +120,16 @@ const srv = http.createServer((q, s) => {
   A.deepEqual(old.loadout, ['t:' + VBT + ':Turn Them Round', 't:' + VBT + ':Fire Without Looking']);
   old = await oldSave({ [VBT]: ['root', 'Long Barrel', 'Bullet Meets Bullet'] }, VBT);
   A.deepEqual(old.nodes[VBT], ['root', 'Round the Corner', 'Bullet Meets Bullet']);
-  // Pilgrim Fist tidied up (29 December 2026): two nodes are part of Useful News, one is gone, and two need something else now
-  const PF = 'Pilgrim Fist';
-  old = await oldSave({ [PF]: ['root', 'Marching Song', 'Steady Beat', 'Off the Beat', 'Chorus', 'Wrong Note', 'Friend in Every Inn', 'Dance at the Crossroads', 'Shared Wager', 'Seen That Before', 'Know the Style', 'Useful News'] }, PF, ['t:' + PF + ':Marching Song', 't:' + PF + ':Chorus']);
-  A.deepEqual(old.nodes[PF], ['root', 'Marching Song', 'Steady Beat', 'Off the Beat', 'Chorus', 'Useful News', 'Dance at the Crossroads', 'Shared Wager', 'Seen That Before', 'Know the Style']); A.deepEqual(old.loadout, ['t:' + PF + ':Marching Song', 't:' + PF + ':Chorus']);
-  old = await oldSave({ [PF]: ['root', 'Friend in Every Inn', 'Favours Owed', 'Dance at the Crossroads'] }, PF);
-  A.deepEqual(old.nodes[PF], ['root', 'Useful News']); // the Dance needs a song now, so its XP comes back
+  // Pilgrim Fist's roads (30 December 2026): an old pilgrim keeps the Form and what another tree needs, and picks their road again, once
+  const PF = 'Pilgrim Fist', KEPT = ['t:' + PF + ':Marching Song', 't:' + PF + ':Chorus'], SA = 'Shivering Arrow';
+  old = await oldSave({ [PF]: ['root', 'Marching Song', 'Steady Beat', 'Off the Beat', 'Chorus', 'Friend in Every Inn', 'Seen That Before', 'Get Back Up', 'Last One Standing'] }, PF, KEPT, { roads: undefined });
+  A.deepEqual(old.nodes[PF], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newRoads, true); A.equal(old.play.form, 'Road Stance');
+  old = await oldSave({ [PF]: ['root', 'Favours Owed', 'Know the Style'], [SA]: ['root', 'Meditate First', 'Warden of the King\'s Road'] }, PF, [], { roads: undefined });
+  A.deepEqual(old.nodes, { [PF]: ['root', 'Useful News'], [SA]: ['root', 'Meditate First', 'Warden of the King\'s Road'] });
+  old = await oldSave({ [PF]: ['root'] }, PF, [], { roads: undefined }); A.equal(old.newRoads, false); // nothing to say
+  old = await oldSave({ [PF]: ['root', 'Marching Song', 'Road Songs', 'Steady Beat', 'Song of Winning', 'Chorus', 'cap'] }, PF, KEPT); // one keystone opens the capstone
+  A.equal(old.nodes[PF].length, 7); A.deepEqual(old.loadout, KEPT); A.equal(old.newRoads, false);
+  A.deepEqual((await oldSave({ [PF]: ['root', 'Seen That Before', 'Chorus'] }, PF)).nodes[PF], ['root']); // no road leads there
   // abilities the rules have dropped: another takes each one's place at no cost, with the free talent it had
   {
     const c = await b.newContext({ viewport: { width: 1440, height: 900 } }), p = await c.newPage();

@@ -411,7 +411,7 @@ def parse_disciplines(docs):
 # ---------------------------------------------------------------- Trees
 
 TYPES = ("Passive", "Active", "Interrupt", "Gambit", "Upgrade", "Stance")
-COUNTS = {"two": 2, "three": 3, "four": 4}
+COUNTS = {"one": 1, "two": 2, "three": 3, "four": 4}
 BRANCH = re.compile(r"^\*\*Branch: (.+?)\*\*(?: \((.+?)\))?\. Keystone \*\*(.+?)\*\*\.$", re.M)
 
 
@@ -448,7 +448,7 @@ def clans(body, where):
 
 
 def parse_trees(docs, fname, kind):
-    """A tree: a Form (root), three or four branches of nodes each listed in a table
+    """A tree: a Form (root), three or more branches of nodes each listed in a table
     (Tier | Node | Type | Needs | Effect) under a 'Branch:' line naming its
     keystone, and a Tier V capstone. Node names are the ids. A companion art
     has a practice and no keystones (see PRACTICE), and gets the kind "companion"."""
@@ -478,7 +478,7 @@ def parse_trees(docs, fname, kind):
         else:
             t["form"] = {"name": plain(fm.group(1)), "text": plain(fm.group(2))}
             heads = list(BRANCH.finditer(body))
-            _need(len(heads) in (3, 4), where, "three or four 'Branch:' lines")
+            _need(3 <= len(heads) <= 6, where, "three to six 'Branch:' lines")
         t["form"]["bonus"] = stat_bonus(t["form"]["text"])
         branches, nodes = [], []
         for bi, bm in enumerate(heads):
@@ -512,7 +512,7 @@ def parse_trees(docs, fname, kind):
             if n["type"] == "Upgrade" and kinds.get(n["upgrades"]) not in (None, "Passive", "Interrupt", "Upgrade"):
                 n.pop("own", None)
         t["branches"], t["nodes"] = branches, nodes
-        wants = r"needs ([^)]+)" if side else r"(\w+) keystones"
+        wants = r"needs ([^)]+)" if side else r"(\w+) keystones?"
         cm = re.search(r"^\*\*Capstone \(Tier V, " + wants + r"\):\*\*\s+\*\*(.+?)\*\*(?: · ([A-Za-z +]+))?:\s*(.*)$", body, flags=re.M)
         _need(cm and (side or cm.group(1) in COUNTS), where, "the capstone")
         _need(cm.group(3) is None or slot_ok(cm.group(3)), where, "the capstone's turn slot")

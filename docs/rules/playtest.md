@@ -4005,6 +4005,43 @@ Alone (5,000 fights a cell):
 
 `python3 tools/combat-sim/pilgrim.py` prints the tables. The older `builds.py pilgrims`, and the tables in [Miles and Lessons](#miles-and-lessons), still play the tree from before.
 
+## Pilgrim Fist's uneven roads
+
+On 30 December 2026 [Pilgrim Fist](styles.md#pilgrim-fist) became six roads that split and never rejoin, with one destination. They aren't level on purpose: a longer walk ends in a stronger ability. One fighter of the style walks one road, with nothing from the others. Wins in 100, in a party / alone, over the same fights as [the tidy-up](#pilgrim-fist-tidied-up) (6,000 fights a cell, 3,600 at Tier III). XP is what the whole road costs, with the Form and the capstone.
+
+| Road | XP | Tier III | Tier IV | Tier V |
+| --- | --- | --- | --- | --- |
+| No style | | 55 / 59 | 55 / 55 | 73 / 54 |
+| Road Stance only | 3 | 56 / 65 | 58 / 64 | 75 / 59 |
+| The Steep Path | 30 | 61 / 69 | 61 / 66 | 76 / 62 |
+| The Festival Road | 33 | 64 / 69 | 65 / 67 | 79 / 62 |
+| The Funeral Road | 37 | 67 / 70 | 70 / 66 | 82 / 65 |
+| The Back Road | 37 | 57 / 65 | 59 / 72 | 75 / 67 |
+| The Lonely Road | 37 | 58 / 66 | 59 / 74 | 76 / 76 |
+| The Long Way Round | 41 | 61 / 72 | 63 / 80 | 76 / 75 |
+| The staff trail, a dead end | 19 | 59 / 66 | 63 / 71 | 77 / 71 |
+| Sword Law | | 72 / 84 | 71 / 82 | 84 / 88 |
+
+Two strong things on one fighter, at Tier V:
+
+| Together | Party | Alone |
+| --- | --- | --- |
+| The Long Way Round, and the staff trail | 77 | 76 |
+| The Lonely Road, and the staff trail | 78 | 82 |
+| The Lonely Road, and the Back Road | 76 | 79 |
+| The Steep Path, and the staff trail | 81 | 79 |
+| The Long Way Round, and the Lonely Road | 79 | 85 |
+
+- **The strong abilities don't pile up.** *Every Mile Behind It*, *Gone by Morning* and *Get Back Up* all spend the same Miles, so the staff trail adds about a point to the Long Way Round. The best pair is *Get Back Up* with *Seen That Before*. That's two whole roads, 68 XP with the capstone, and it still loses to Sword Law.
+- **No road is worse than Road Stance alone,** though the Back Road is only level with it in a party. The songs help a party most, as they should.
+- ***Gone by Morning* costs 3 Miles for a reason.** At 2 Miles it wins 82 in 100 alone, the best single road by far.
+- ***Every Mile Behind It* is +3 a Mile.** At +2 it adds about 4 points less alone.
+- ***Walking Staff* lost its damage penalty.** With it, the staff was worse than nothing at Tier I.
+- **First things to change.** If the Back Road feels weak in a party, let *Gone by Morning* work before you know the foe's Lesson. If the staff trail is too good for its 16 XP, make it +2 a Mile.
+- **Not played by the script:** distances and moving, being Prone, *Off the Beat*, *Shared Wager*, healing between fights, the Halo 6 that *Song for the Fallen* needs (so the Funeral Road looks a little better here than it is) and the capstone.
+
+`python3 tools/combat-sim/pilgrim_roads.py` prints the tables. `pilgrim.py` still plays the tree from before.
+
 ## Clashes without Tier
 
 Both sides of a [clash of wills](combat.md#clash-of-wills) used to add their Tier to the Flame they wagered. Since 29 December 2026 the higher wager wins. Between fighters of the same Tier nothing changes, because both added the same number.

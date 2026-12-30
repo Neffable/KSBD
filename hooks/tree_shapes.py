@@ -15,7 +15,7 @@ tree_layout's (w, h, boxes, chips, edges; rows and heads are empty), and
     "disc":  True when the nodes are circles; "names" is False if they're too
              small to hold a name, and show their Tier instead
     "art":   SVG drawn under the lines, "over": SVG drawn over them
-    "marks": [[node, x, y]], the road's lanterns, lit when the node is learned
+    "marks": [[node, x, y]], lights that are lit when the node is learned
     "min":   the smallest scale at which the wide layout can still be read
 
 The sword, the rings and the road have their places written out by hand here. A new
@@ -379,28 +379,39 @@ def _rings(t, tall, host):
     return _result("rings", w, h, boxes, {}, _edges(_links(t, {}), line), art, over, disc=True, names=not tall)
 
 
-# ------------------------------------------------------------ Pilgrim Fist: one long road
+# ------------------------------------------------------------ Pilgrim Fist: many roads, one destination
 
-# [stretch of the road, place along it], one or more stretches to a Tier
+# Where each stop stands. "root" is at the bottom and "cap" on the mountain. The first of the two maps
+# is for a wide space, the other for a phone.
 ROAD_WIDE = {
-    "Never Stay Long": (0, 0), "Heal on the Road": (0, 1), "Walking Staff": (0, 2), "Marching Song": (0, 3), "Road Songs": (0, 4), "Useful News": (0, 5.5), "Thank You for the Lesson": (0, 6.75),
-    "Pilgrim's Feet": (1, 0), "Second Wind": (1, 1), "Steady Beat": (1, 3), "Shared Wager": (1, 4), "Know the Style": (1, 5.5), "Studied Many Masters": (1, 6.75),
-    "Staff Sweep": (2, 1), "Bad Roads Make Hard Feet": (2, 2), "Warden's Song": (2, 3), "Dance at the Crossroads": (2, 4),
-    "Road Doctor": (3, 0), "Walk It Off": (3, 1.5), "Off the Beat": (3, 3), "Song of Winning": (3, 4), "Caravan Guard": (3, 5.4), "Seen That Before": (3, 6.6),
-    "Song for the Fallen": (4, 3.2), "Ringside Lessons": (4, 4.6), "Lesson of the Silent Monk": (4, 5.7), "Walk in Their Rhythm": (4, 6.75),
-    "Get Back Up": (5, 1), "Chorus": (5, 3.4), "The Master Who Lost": (5, 6)}
+    "Thank You for the Lesson": (524, 920), "Studied Many Masters": (448, 783), "Ringside Lessons": (598, 716), "Lesson of the Silent Monk": (532, 623), "The Master Who Lost": (464, 478),
+    "Walking Staff": (322, 976), "Heal on the Road": (132, 990), "Pilgrim's Feet": (190, 740), "Second Wind": (91, 602), "Bad Roads Make Hard Feet": (137, 438), "Walk It Off": (220, 262), "Get Back Up": (395, 104),
+    "Bread and Salt": (78, 1092), "Road Doctor": (252, 1092), "Road Behind the Blow": (304, 836), "Staff Sweep": (330, 696), "Every Mile Behind It": (300, 542),
+    "Marching Song": (686, 968), "Road Songs": (822, 880), "Steady Beat": (720, 762), "Song of Winning": (672, 612), "Chorus": (668, 470),
+    "Verse and Refrain": (842, 982), "Warden's Song": (642, 870), "Drum in the Chest": (590, 816), "Shared Wager": (862, 786),
+    "Hymn for the Road": (820, 648), "Caravan Guard": (816, 502), "Song for the Fallen": (812, 336),
+    "Useful News": (668, 1088), "Never Stay Long": (874, 1094), "Know the Style": (1046, 980), "Dance at the Crossroads": (1010, 792), "Walk in Their Rhythm": (1072, 590), "Seen That Before": (988, 104),
+    "Off the Beat": (942, 614), "Gone by Morning": (942, 410)}
 ROAD_TALL = {
-    "Never Stay Long": (0, 0), "Marching Song": (0, 1), "Useful News": (0, 2), "Heal on the Road": (1, 0), "Road Songs": (1, 1), "Thank You for the Lesson": (1, 2), "Walking Staff": (2, 0),
-    "Pilgrim's Feet": (3, 0), "Steady Beat": (3, 1), "Know the Style": (3, 2), "Second Wind": (4, 0), "Shared Wager": (4, 1), "Studied Many Masters": (4, 2),
-    "Bad Roads Make Hard Feet": (5, 0), "Dance at the Crossroads": (5, 1), "Staff Sweep": (6, 0), "Warden's Song": (6, 1),
-    "Road Doctor": (7, 0), "Off the Beat": (7, 1), "Caravan Guard": (7, 2), "Walk It Off": (8, 0), "Song of Winning": (8, 1), "Seen That Before": (8, 2),
-    "Song for the Fallen": (9, 1), "Lesson of the Silent Monk": (9, 2), "Ringside Lessons": (10, 1), "Walk in Their Rhythm": (10, 2),
-    "Get Back Up": (11, 0), "Chorus": (11, 1), "The Master Who Lost": (11, 2)}
+    "Thank You for the Lesson": (74, 1496), "Studied Many Masters": (183, 1496), "Ringside Lessons": (292, 1496), "Lesson of the Silent Monk": (183, 1420), "The Master Who Lost": (292, 1420),
+    "Warden's Song": (74, 1308), "Drum in the Chest": (183, 1308), "Shared Wager": (292, 1308), "Marching Song": (74, 1232), "Road Songs": (183, 1232), "Steady Beat": (292, 1232),
+    "Verse and Refrain": (74, 1156), "Hymn for the Road": (183, 1156), "Song of Winning": (292, 1156), "Caravan Guard": (183, 1080), "Chorus": (292, 1080), "Song for the Fallen": (183, 1004),
+    "Useful News": (74, 902), "Never Stay Long": (183, 902), "Know the Style": (292, 902), "Dance at the Crossroads": (183, 826), "Walk in Their Rhythm": (292, 826),
+    "Off the Beat": (183, 750), "Seen That Before": (292, 750), "Gone by Morning": (183, 674),
+    "Every Mile Behind It": (292, 572), "Walking Staff": (74, 496), "Road Behind the Blow": (183, 496), "Staff Sweep": (292, 496), "Heal on the Road": (74, 420), "Bread and Salt": (183, 420), "Road Doctor": (183, 344),
+    "Pilgrim's Feet": (74, 344), "Second Wind": (74, 254), "Bad Roads Make Hard Feet": (183, 254), "Walk It Off": (292, 254), "Get Back Up": (292, 172)}
+# Bends in the road between two stops (wide), and the roads up the two sides of the phone's map
+ROAD_BENDS = {("Heal on the Road", "Pilgrim's Feet"): [(70, 858)], ("Get Back Up", "cap"): [(540, 158)], ("Seen That Before", "cap"): [(760, 152)],
+              ("Gone by Morning", "cap"): [(930, 256), (740, 232)], ("Walk in Their Rhythm", "Seen That Before"): [(1092, 370)]}
+ROAD_SIGNS = (  # each road's name: its two places
+    ("The Steep Path", (390, 638), (74, 1420)), ("The Festival Road", (706, 684), (124, 1354)), ("The Funeral Road", (838, 566), (74, 1042)),
+    ("The Lonely Road", (1040, 890), (124, 948)), ("The Back Road", (942, 462), (74, 716)), ("The Long Way Round", (108, 524), (124, 542)))
+STOP = dict(TALL, w=100, name=12)  # three columns on a phone, with a road up either side
 
 
 def _pine(x, y, s):
     return _path(f"M{_d(x, y - 26 * s)} l{_d(9 * s, 14 * s)} h{_n(-4. * s)} l{_d(8 * s, 12 * s)} h{_n(-10. * s)} v{_n(6. * s)} h{_n(-6. * s)} v{_n(-6. * s)} "
-                 f"h{_n(-10. * s)} l{_d(8 * s, -12 * s)} h{_n(-4. * s)} Z", "#3d5a48", 1, "#14231d")
+                 f"h{_n(-10. * s)} l{_d(8 * s, -12 * s)} h{_n(-4. * s)} Z", "#446a53", 1, "#16281f")
 
 
 def _inn(x, y, s):
@@ -408,99 +419,122 @@ def _inn(x, y, s):
             + _rect(-16, -14, 32, 18, "#3b2a1c", ' stroke="#120d0b" stroke-width="1.5"') + _rect(-10, -9, 7, 8, "#ffcf73") + _rect(3, -9, 7, 13, "#ffcf73") + "</g>")
 
 
-def _tent(x, y, s):
-    return (f'<g transform="translate({_d(x, y)}) scale({s})">' + _path("M-18 4 L-14 -12 H14 L18 4 Z", "#10100e", 1.5, "#2c5a63")
-            + _path("M-14 -12 l7 7 7 -7 7 7 7 -7 L0 -24 Z", "#10100e", 1.5, "#cfa94e") + "</g>")
+def _peak(x, y, s):
+    return (_path(f"M{_d(x - 95 * s, y)} L{_d(x - 25 * s, y - 120 * s, x, y - 150 * s, x + 30 * s, y - 105 * s, x + 100 * s, y)} Z", "#121815", 2, "#33403c")
+            + _path(f"M{_d(x - 25 * s, y - 120 * s)} L{_d(x, y - 150 * s, x + 30 * s, y - 105 * s, x + 8 * s, y - 112 * s, x - 6 * s, y - 96 * s)} Z", "none", 0, "#a9b3aa"))
+
+
+def _bend(pts, out=None):
+    """A smooth road through every point of pts, as one _Line for each stretch between them."""
+    p, out = [pts[0]] + pts + [pts[-1]], []
+    for a, b, c, d in zip(p, p[1:], p[2:], p[3:]):
+        out.append(_Line(*b).curve(b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6, c[0] - (d[0] - b[0]) / 6, c[1] - (d[1] - b[1]) / 6, *c))
+    return out
 
 
 def _road(t, tall, host):
-    spots = ROAD_TALL if tall else ROAD_WIDE
-    rows = 12 if tall else 6
-    x0, sx, y0, sy, hang = (63, 120, 176, 88, 31) if tall else (104, 138, 226, 150, 38)
-    w = 366 if tall else 1140
-    h = y0 + (rows - 1) * sy + (210 if tall else 250)
+    w, h = (366, 1650) if tall else (1140, 1166)
+    at = dict(ROAD_TALL if tall else ROAD_WIDE, root=(183, 1592) if tall else (494, 1068), cap=(183, 52) if tall else (578, 326))
+    boxes, chips = _boxes(t, at, STOP if tall else WIDE, host)
+    keys = {b["keystone"] for b in t["branches"]}
+    links = [lk[:2] for lk in _links(t, host)]
+    side = {"Ringside Lessons", "Verse and Refrain", "Warden's Song", "Drum in the Chest", "Shared Wager", "Bread and Salt", "Road Doctor", "Road Behind the Blow", "Staff Sweep", "Every Mile Behind It"}
+    lines = {}
+    if tall:  # up the left side to where each road starts, and up the right side to the inn
+        for a, b in links:
+            (x, y), (x2, y2) = at[a], at[b]
+            ln = _Line(x, y)
+            if a == "root":
+                ln.to(26, y).curve(14, y, 12, y, 12, y - 14).to(12, y2 + 14).curve(12, y2, 14, y2, 26, y2).to(x2, y2)
+            elif b == "cap":
+                ln.to(340, y).curve(352, y, 354, y, 354, y - 14).to(354, y2 + 14).curve(354, y2, 352, y2, 340, y2).to(x2, y2)
+            elif x == x2 or y == y2:
+                ln.to(x2, y2)
+            elif a == "Heal on the Road":  # between the two trails and the road beside them
+                ln.to(x + 54, y - 38).to(x2, y2)
+            else:
+                ln.to(x2, y2)
+            lines[a, b] = ln
+    else:  # each road drawn in one go, so it bends the same way through every stop
+        after = {}
+        for a, b in links:
+            after.setdefault(a, []).append(b)
 
-    def road_y(x, i):
-        return y0 + i * sy + (5 if tall else 11) * math.sin(x / (40 if tall else 95) + i * 1.7)
+        def walk(a, b):
+            stops, pts, prev = [a], [at[a]], a
+            while b:
+                pts += ROAD_BENDS.get((prev, b), []) + [at[b]]
+                stops.append(b)
+                on = [c for c in after.get(b, []) if (c in side) == (b in side)]
+                prev, b = b, (on[0] if on else None)  # a second road from here is drawn by itself
+            legs, i = _bend(pts), 0
+            for p, q in zip(stops, stops[1:]):
+                n = 1 + len(ROAD_BENDS.get((p, q), []))
+                lines[p, q] = functools.reduce(_join, legs[i:i + n])
+                i += n
+        for a, b in links:
+            if (a, b) not in lines and (a == "root" or a in after and (b in side) != (a in side) or b != after[a][0]):
+                walk(a, b)
+        for a, b in links:
+            if (a, b) not in lines:
+                walk(a, b)
 
-    stop = {k: (x0 + c * sx, road_y(x0 + c * sx, i)) for k, (i, c) in spots.items()}
-    at = {k: (x, y + hang) for k, (x, y) in stop.items()}
-    at.update(root=(183, 50) if tall else (330, 62), cap=(w / 2, h - (44 if tall else 52)))
-    boxes, chips = _boxes(t, at, TALL if tall else WIDE, host)
-
-    # back and forth, with a stretch for every row of stops
-    left, turn = (10, 14) if tall else (40, 30)
-    right = w - left
-    d = "M" + (_d(120, 62) if tall else _d(260, 72)) + " C" + (_d(20, 84, left - 6, y0 - 50) if tall else _d(60, 100, left - 30, y0 - 60)) + " " + _d(left + turn, road_y(left, 0))
-    for i in range(rows):
-        a, b = (left + turn, right - turn) if i % 2 == 0 else (right - turn, left + turn)
-        d += "".join(" L" + _d(a + (b - a) * j / 24, road_y(a + (b - a) * j / 24, i)) for j in range(1, 25))
-        if i < rows - 1:
-            o = b + (1 if i % 2 == 0 else -1) * (24 if tall else 58)
-            d += " C" + _d(o, road_y(b, i) + sy * .08, o, road_y(b, i + 1) - sy * .08, b, road_y(b, i + 1))
-        else:
-            d += " C" + _d(b - (26 if tall else 60), road_y(b, i) + (40 if tall else 70), w / 2 - (120 if tall else 330), h - (70 if tall else 92), w / 2, h - (88 if tall else 112))
-
+    main, trail = " ".join(ln.d for (a, b), ln in lines.items() if b not in side), " ".join(ln.d for (a, b), ln in lines.items() if b in side)
     u = "rdt" if tall else "rdw"
-    art = (f'<defs><linearGradient id="{u}a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2a2b"/><stop offset="1" stop-color="#1c2420"/></linearGradient>'
-           f'<radialGradient id="{u}b"><stop offset="0" stop-color="#ffd98a" stop-opacity=".75"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient></defs>')
-    art += _rect(0, 0, w, h, f"url(#{u}a)")
-    for i in range(rows):  # hills
-        ridge = "".join(" L" + _d(x, y0 + i * sy - sy * .38 + math.sin(x / (47 if tall else 130) + i * 2.1) * sy * .12 + math.sin(x / (19 if tall else 51) + i) * sy * .05)
-                        for x in range(0, w + 24, 24))
-        foot = h if i == rows - 1 else y0 + (i + 1) * sy
-        art += _path(f"M0 {y0 + i * sy + 40}{ridge} L{w} {foot} L0 {foot} Z", INK, 2, "#26352c" if i % 2 else "#20302b", ' opacity=".8"')
-    wide = (17, 13, 1.4, "4 7") if tall else (34, 27, 2, "9 13")
-    ends = ' stroke-linejoin="round" stroke-linecap="round"'
-    art += _path(d, INK, wide[0], more=ends) + _path(d, "#a88a5a", wide[1], more=ends) + _path(d, "#6d5735", wide[2], more=f' stroke-dasharray="{wide[3]}"')
-    # pines by the pilgrims' stops, inns by the troubadours', tents by the merchants': always in
-    # the same places, wherever there's room
-    seed, taken, scale = 7, list(at.values()), .55 if tall else 1
+    art = (f'<defs><radialGradient id="{u}b"><stop offset="0" stop-color="#ffd98a" stop-opacity=".75"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient></defs>'
+           + _rect(0, 0, w, h, "#22302a"))
+    for i, y in enumerate((h * .38, h * .68)):  # hills
+        ridge = "".join(" L" + _d(x, y + math.sin(x / (47 if tall else 150) + i * 2.1) * (12 if tall else 34) + math.sin(x / (19 if tall else 61) + i) * (4 if tall else 10)) for x in range(0, w + 24, 24))
+        art += f'<path d="M0 {_n(y)}{ridge} L{w} {h} L0 {h} Z" fill="{("#253529", "#283a2f")[i]}"/>'
+    clear = [p for ln in lines.values() for p in ln.pts]
+    signs = [(name, *(b if tall else a)) for name, a, b in ROAD_SIGNS]
+    taken = [(b["x"] + b["w"] / 2, b["y"] + b["h"] / 2, b["w"] / 2, b["h"] / 2) for b in boxes.values()] + [(x, y, 70, 16) for _, x, y in signs]
+    if not tall:
+        for x, y, s in ((470, 330, .75), (706, 330, .8), (588, 318, 1.05), (440, 435, .62), (588, 450, .75), (560, 580, .5)):
+            art += _peak(x, y, s)
+        art += "".join(_path(d, "#2f5a66", 18, more=' opacity=".8"') for d in ("M-20 285 C90 315 175 255 182 422 S205 559 46 544 S-30 695 -20 710", "M1160 748 C1086 726 1125 817 1079 825 S1079 954 1160 954"))
+    seed = 7
 
     def roll():
         nonlocal seed
         seed = seed * 16807 % 2147483647
         return seed / 2147483647
 
-    for i in range(90 if tall else 260):
-        x, row, up = 14 + roll() * (w - 28), int(roll() * rows), roll()
-        y = y0 + row * sy - sy * (.26 + .2 * up)
-        if any(abs(p - x) <= (62 if tall else 80) and abs(q - y) <= (28 if tall else 44) for p, q in taken):
+    scale, gap = (.5, 15) if tall else (.85, 34)
+    for _ in range(700 if tall else 900):
+        x, y, up = 14 + roll() * (w - 28), 24 + roll() * (h - 40), roll()
+        if any(abs(x - a) < c + gap * .6 and abs(y - 8 * scale - b) < d + gap * .7 for a, b, c, d in taken) or any(math.dist((x, y - 8 * scale), p) < gap for p in clear[::2]):
             continue
-        taken += [(x + 36, y), (x - 36, y)]
-        part = 0 if x < w * (.33 if tall else .4) else 1 if x < w * (.66 if tall else .68) else 2
-        art += (_pine if part == 0 or part == 1 and not i % 2 else _inn if part == 1 or not i % 3 else _tent)(x, y + 8, scale)
-    gx, gy = at["root"]  # the gate at the start, the inn at the end
-    gw = 70 if tall else 96
-    art += _path(f"M{gx - gw} {gy + 34} V{gy - 30} M{gx + gw} {gy + 34} V{gy - 30}", "#8e3a2b", 6 if tall else 9)
-    art += _path(f"M{gx - gw - 14} {gy - 34} Q{gx} {gy - 24} {gx + gw + 14} {gy - 34} l4 -8 Q{gx} {gy - 34} {gx - gw - 18} {gy - 42} Z", INK, 2, "#b24a35")
+        if not tall and 380 < x < 790 and 170 < y < 610:  # the mountains
+            continue
+        taken.append((x, y, gap * .3, gap * .3))
+        art += (_inn if (.35 if tall else .55) * w < x < (.9 if tall else .8) * w and up < .3 else _pine)(x, y, scale * (.85 + .4 * up))
+    ends = ' stroke-linejoin="round" stroke-linecap="round"'
+    a, b, c = (10, 7, 5) if tall else (19, 14, 8)
+    art += _path(trail, INK, c + 3, more=ends) + _path(trail, "#81724f", c, more=f' stroke-dasharray="{"5 4" if tall else "8 7"}"')
+    art += _path(main, INK, a, more=ends) + _path(main, "#a88a5a", b, more=ends)
     ex, ey = at["cap"]
-    art += _circle(ex, ey, 90 if tall else 190, f"url(#{u}b)") + "".join(_inn(ex + o * (92 if tall else 170), ey + 6, 1 if tall else 1.7) for o in (-1, 1))
+    art += _circle(ex, ey, 90 if tall else 150, f"url(#{u}b)") + _inn(ex - (84 if tall else 96), ey + 8, .9 if tall else 1.4)
 
     over = ""
-    for i, tier in ((0, 1), (3, 2), (7, 3), (11, 4)) if tall else ((0, 1), (1, 2), (3, 3), (5, 4)):  # a milestone where each Tier starts
-        s = 10 if tall else 19
-        x = (12 if tall else 28) if i % 2 == 0 else w - (12 if tall else 28)
-        y = y0 + i * sy - (16 if tall else 30)
-        over += _path(f"M{_d(x - s, y + s * .9)} V{_n(y - s * .6)} Q{_d(x, y - s * 2.1, x + s, y - s * .6)} V{_n(y + s * .9)} Z", INK, 2, "#8b8d86")
-        over += _text(x, y + s * .35, ROMAN[tier], 9 if tall else 15, "#17150f", halo="", weight=800)
-    signs = ((63, 104, ("The Long", "Road")), (183, 104, ("Troubadour’s", "Rhythm")), (303, 104, ("Merchant’s", "Network"))) if tall else (
-        (242, 200, ("The Long Road",)), (587, 270, ("Troubadour’s Rhythm",)), (950, 260, ("Merchant’s Network",)))
-    for x, sw, lines in signs:
-        over += _rect(x - sw / 2, 102 if tall else 136, sw, 33 if tall else 32, "#4a3420", f' rx="4" stroke="{INK}" stroke-width="2"')
-        over += "".join(_text(x, (116 + 13 * i) if tall else 159, ln, 11 if tall else 20, halo="") for i, ln in enumerate(lines))
+    for k, b in boxes.items():  # a milestone on every stop, with its Tier
+        if k not in ("root", "cap"):
+            tier = ROMAN[b["tier"]]
+            x, y, mw = b["x"] + 6, b["y"], (13 if tall else 16) + 3 * len(tier)
+            mh = 9 if tall else 12
+            over += _path(f"M{_d(x, y)} v{_n(-mh + 3.)} q0 -3 3 -3 h{_n(mw - 6.)} q3 0 3 3 v{_n(mh - 3.)} Z", INK, 1, "#8b8d86" if k not in keys else "#d8a94e")
+            over += _text(x + mw / 2, y - (1.6 if tall else 2), tier, 7.6 if tall else 10, "#17150f", halo="", weight=800)
+    for name, x, y in signs:
+        sw, fs = (len(name) * 6.7 + 12, 10.4) if tall else (len(name) * 9.5 + 18, 15)
+        over += _rect(x - sw / 2, y - fs, sw, fs * 1.75, "#5a3b20", f' rx="4" stroke="{INK}" stroke-width="2"') + _text(x, y + fs * .22, name, fs, "#f8e6bd", halo="")
 
-    def line(a, b):
-        (x, y), (x2, y2) = at[a], at[b]
-        if b in stop and abs(y - y2) < 30:  # two stops on one stretch: loop under the road
-            s = math.copysign(30, x2 - x)
-            return _Line(x, y).curve(x + s, y + 46, x2 - s, y2 + 46, x2, y2)
-        sx2, sy2 = stop.get(b, (x2, y2))
-        m = (y + sy2) / 2
-        ways = [_Line(x, y).curve(x, m + 10, sx2, m - 10, sx2, sy2).to(x2, y2)]
-        return _clearest(ways + _down(at, boxes, a, b, w, 112 if tall else 126, 3.5 if tall else 7, 10 if tall else 18, 10 if tall else 14), a, b, boxes)
+    return _result("road", w, h, boxes, chips, _edges(_links(t, host), lambda a, b: lines[a, b]), art, over)
 
-    return _result("road", w, h, boxes, chips, _edges(_links(t, host), line), art, over, marks=[[k, x, y] for k, (x, y) in stop.items()])
+
+def _join(a, b):
+    a.pts += b.pts[1:]
+    a.d += " C" + b.d.split(" C", 1)[1]
+    return a
 
 
 # ------------------------------------------------------------ the shapes in hooks/tree_figures.py
@@ -570,7 +604,7 @@ def _figure(t, tall, plain):
 SHAPES = {
     "The Art of Cutting": (_sword, (SWORD_WIDE, SWORD_TALL), True),
     "Pankrash Circle Fighting": (_rings, (RINGS,), False),  # its upgrades have places of their own on the rings
-    "Pilgrim Fist": (_road, (ROAD_WIDE, ROAD_TALL), True),
+    "Pilgrim Fist": (_road, (ROAD_WIDE, ROAD_TALL), False)  # each stop has a place of its own,
 }
 
 

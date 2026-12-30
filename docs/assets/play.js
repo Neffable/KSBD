@@ -943,7 +943,7 @@
     "Unmoved Monk": ["The Armor stays until you're pushed, not until you move", "Three Nights of Typhoon works even if you moved. A push still ends its Armor until your next turn"],
     "Ovis's Clear Spring": ["The Font Within also restores your Flame to its starting amount", "Once The Font Within has healed you, you can choose a Clarity of 4 for the rest of the fight"],
     "Set It Right": ["Set the Bone also gives the ally 1 Flame", "Set the Bone also gives the ally vigor equal to your Tier"],
-    "Last One Standing": ["Get Back Up also gives you 3 Flame", "Get Back Up leaves you with HP equal to twice your Tier"],
+    "Get Back Up": ["stay up with HP equal to your Tier, Prone", "stay up with HP equal to twice your Tier, Prone"],
     // Murderous Blade: the whole tree, 29 December 2026
     "Embers in the Steel": ["Fading Flame also gives you 2 Flame", "Fading Flame gives you 1 more Halo", "Fading Flame's keystone reaches foes your allies drop within Short, not only at Close", "When an ally drops a foe within Short, Drinking Edge works as if you'd dropped it"],
     "Buried": ["If you spent 5 Drift, the main target of Avalanche is also Stunned", "The main target of Avalanche is also Stunned"],
@@ -2897,7 +2897,7 @@
     var lc = t.HP <= 0 && src && !t.hold1 && gtagRec(t, "lifeCut");
     if (lc) { onceUse(t, lc); t.HP = 1; t.lifeCut = { on: false }; log("pc", nm(t) + " should be dead and isn't (The Life Cut): 1 HP, and nothing drops them until the end of their next turn."); }
     var gotUp = t.HP <= 0 && t.miles >= GETUP && src && src.side !== t.side && gtag(t, "getUp");
-    if (gotUp) t.HP = t.T * (gtag(t, "getUpMore") ? 2 : 1);
+    if (gotUp) t.HP = t.T * 2;
     var saved = t.HP <= 0 && src && src.side !== t.side && !t.undying ? rideSaves(t) : null;
     if (saved) t.HP = 1;
     var pearl = t.HP <= 0 && !t.undying && !t.hold1 && t.pearl;
@@ -5730,7 +5730,7 @@
     if (a.has && a.has["All or Nothing"] && o.declared) put(Math.ceil(a.T / 2), "All or Nothing", CUTTING);
     if (o.line && o.line.id === t.id) put(o.line.n, "The Line", CUTTING);
     if (o.hands) { dmg += handsDmg(a, o); notes.push("the killing blow +" + handsDmg(a, o)); }
-    if (o.road) { dmg += o.road; notes.push("Road Behind the Blow +" + o.road); }
+    if (o.road) { dmg += o.road; notes.push((gtag(a, "roadAll") ? "Every Mile Behind It +" : "Road Behind the Blow +") + o.road); }
     if (o.seenDmg) { dmg += o.seenDmg; notes.push("Seen That Before +" + o.seenDmg); }
     if (o.pierce) pen += o.pierce;
     if (metalOn(a, t)) { ignore = true; notes.push("Answer in Metal: ignores Armor"); }
@@ -7140,7 +7140,7 @@
   }
   function roadGetUp(t) {
     t.miles = 0;
-    log("pc", nm(t) + " goes down, and gets back up with " + t.HP + " HP (" + (gtag(t, "getUpMore") ? "Last One Standing" : "Get Back Up") + ").");
+    log("pc", nm(t) + " goes down, and gets back up with " + t.HP + " HP (" + "Get Back Up" + ").");
     moment(t.name + " got back up.");
     setStatus(t, "Prone", 1, null);
   }
@@ -7153,12 +7153,12 @@
       if (go) { spendMiles(a, 3); o.ignoreArmor = true; log("pc", nm(a) + " finds the gap: 3 Miles spent, Armor ignored (Lesson of the Silent Monk)."); }
     }
     if (a.miles && gtag(a, "roadBlow")) {
-      var top = Math.min(2, a.miles), k = Math.max(0, Math.min(top, a.miles - keep));
+      var all = gtag(a, "roadAll"), each = all ? 3 : 1, top = all ? a.miles : Math.min(2, a.miles), k = Math.max(0, Math.min(top, a.miles - keep)); // Every Mile Behind It
       if (me) {
-        var opts = []; for (var i = top; i >= 0; i--) opts.push({ label: i ? "Spend " + i + ": +" + i + " damage" : "Keep them", v: i });
-        k = await askModal(a, "Road Behind the Blow", nm(a) + "'s Strike hits. Put some of your <b>" + a.miles + "</b> Miles behind it?", opts) || 0;
+        var opts = []; for (var i = top; i >= 0; i--) opts.push({ label: i ? "Spend " + i + ": +" + i * each + " damage" : "Keep them", v: i });
+        k = await askModal(a, all ? "Every Mile Behind It" : "Road Behind the Blow", nm(a) + "'s Strike hits. Put some of your <b>" + a.miles + "</b> Miles behind it?", opts) || 0;
       }
-      if (k) { spendMiles(a, k); o.road = k; }
+      if (k) { spendMiles(a, k); o.road = k * each; }
     }
   }
   // Seen That Before: the foe's own move, for more damage or for the status it gave them
@@ -12400,7 +12400,7 @@
   function gAvail(u, t, name) {
     var s = afx(name), at = gatk(u, name, t), cost = gCost(u, name, t);
     var hush = (at.art || s.verb || s.word) && S(u, "Sealed") && !gtag(u, "castSealed");
-    var base = first(gOnceWhy(u, name), gFreeAct(u, name) ? "" : s.slot === "Move" ? moveGone() ? "uses your free move, already spent" : "" : needAct(), cost && u.F < cost ? "needs " + cost + " Flame" : "", s.miles && (u.miles || 0) < s.miles ? "needs " + s.miles + " Mile" + (s.miles > 1 ? "s" : "") : "", name === "Song for the Fallen" && G.fallenSong ? "once a fight for the whole party" : "", hush ? "Sealed" : "");
+    var base = first(gOnceWhy(u, name), gFreeAct(u, name) ? "" : s.slot === "Move" ? moveGone() ? "uses your free move, already spent" : "" : needAct(), cost && u.F < cost ? "needs " + cost + " Flame" : "", s.miles && (u.miles || 0) < s.miles ? "needs " + s.miles + " Mile" + (s.miles > 1 ? "s" : "") : "", name === "Song for the Fallen" ? G.fallenSong ? "once a fight for the whole party" : haloLit(u, 6) ? "" : "needs Halo 6" : "", hush ? "Sealed" : "");
     if (base) return base;
     if (name === "Wind Off the Wings" && !formUp(u)) return "show your Wings first";
     if (armGone(u, name)) return "needs the weapon you've lost";
