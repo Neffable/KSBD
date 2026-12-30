@@ -240,9 +240,34 @@ Each step is one attack roll at most, a die or two of damage, and some addition.
 ## Defeat and injury
 
 - At 0 HP you are **defeated** and take a **Wound**, which locks off a quarter of your full HP (rounded down) until it clears. A long rest clears one Wound, and downtime clears them all (see [Recovery](beyond-combat.md#recovery)). Four Wounds and the character is out of the story.
-- Once per session, instead of being defeated, you may take a **Scar**: drop to 1 HP and mark a lasting narrative cost (a broken weapon, a lost name, a hurt ally, a debt to a devil). Scars clear at story milestones.
+- Once per session, instead of being defeated, you may take a **[Scar](#scars)**: drop to 1 HP, and choose a lasting cost that you feel in every fight until it clears.
 - **Rescue** · Action (3 Flame): an ally at Close brings you back at a quarter HP.
 - One style lives on after this. Anyone who has [Head of John](styles/head-of-john.md#the-head-that-wont-die)'s three studs is *just a head* while they're down, and their fourth Wound kills only the body. If they came to the fight alone, the head gets one bite to win the body back.
+
+### Scars
+
+Choose one from the table. Its cost starts with your **next** fight, and lasts until it clears.
+
+| Scar | What it costs you | How it clears |
+| --- | --- | --- |
+| **A broken weapon** | Your weapon breaks, or the hand or voice you fight with. Every Strike you make deals less damage, whatever you use, spells too: 1 less at Tiers I and II, 2 at III and IV, 3 at V. | Have it remade by someone worth the trip. |
+| **A lost name** | When you attack, you count as one Tier lower for Scale. | Win the name back, or earn a new one. |
+| **A debt to a devil** | Take 1 [Debt](beyond-combat.md#debt-and-contracts), and start each fight down HP equal to your Tier + 1. | Pay off that Debt. |
+| **A maimed leg** | −3 Defense. | A new leg, or a healer who can regrow it. |
+| **A maimed eye** | −2 to hit. | A new eye, or a healer who can regrow it. |
+| **A forgotten technique** | Roll for one of your Discipline's abilities, passives and interrupts included: you can't use it. From Tier IV, roll for two. | Find a teacher, or relearn it in downtime. |
+| **A broken vow** | Your Convictions give you no Flame, and you have −1 to hit. | Make peace with the vow, or swear a new one. |
+| **A shaken nerve** | The first time you're bloodied in each fight, you lose the actions on your next turn. You keep your free move. | Face whatever nearly killed you. |
+| **A known weakness** | The first Strike against you in each fight can't miss. | Silence whoever is spreading it. |
+
+- You can't take a Scar you already have, or the broken vow if your Convictions already give you no Flame.
+- Nothing cancels a Scar's cost: a shaken nerve isn't a status, and *Iron Will* doesn't stop it.
+- A Scar clears when the story does what the table says. You also clear one, of your choice, each time you climb a Tier.
+- If something else gives you a Scar, choose it from the table too.
+
+??? note "Design note"
+
+    Each of these costs a party between 1 and 3 wins in every 100 fights, and someone fighting alone about 5, so the choice is about your story ([the test](playtest.md#scars)). A Wound costs about twice as much.
 
 ## Halo
 

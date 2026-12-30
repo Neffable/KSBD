@@ -2362,12 +2362,14 @@
   var STATUSES = ["Bleeding", "Dazed", "Weakened", "Vulnerable", "Sealed", "Stunned", "Blind", "Immobile", "Prone", "Pacified", "Hatred", "Exposed", "Slashed", "Poisoned", "Concealed"];
   function playState() {
     var st = stats();
-    if (!S.play) S.play = { hp: st.hp, vigor: 0, flame: st.flameStart, halo: st.haloStart, will: 1, wounds: 0, scar: false, round: 0, intr: false, statuses: [], once: {}, scarsCarried: 0 };
+    if (!S.play) S.play = { hp: st.hp, vigor: 0, flame: st.flameStart, halo: st.haloStart, will: 1, wounds: 0, scar: false, round: 0, intr: false, statuses: [], once: {} };
     var P = S.play;
     P.wounds = Math.max(0, Math.min(4, P.wounds | 0));
     P.hp = Math.max(0, Math.min(maxHpNow(), P.hp | 0));
     return P;
   }
+  // the Scars this character carries, by name (combat.md, Scars)
+  function scarsCarried() { var l = S.play && S.play.scars; return Array.isArray(l) ? l.filter(function (x) { return D.scars.some(function (s) { return s.name === x; }); }) : []; }
   function maxHpNow() { var st = stats(), w = S.play ? S.play.wounds : 0, b = S.play && S.play.soul || 0; return Math.max(0, st.hp - b - w * Math.floor(st.hp / 4)); }
   function burnsSoul() { return Object.keys(S.nodes).some(function (t) { return tree(t) && tree(t).price && !/^What it costs/.test(tree(t).price.name) && has(t, "root"); }); }
   function addFlame(n) {
@@ -2454,7 +2456,9 @@
       case "once": var k = parts.slice(1).join(":"); P.once[k] = !P.once[k]; break;
       case "wound": P.wounds = Math.min(4, P.wounds + 1); P.hp = maxHpNow(); P.flame = 0; P.halo = 0; P.statuses = []; break;
       case "unwound": P.wounds = Math.max(0, P.wounds - 1); break;
-      case "scar": P.scar = true; P.hp = 1; P.scarsCarried = (P.scarsCarried || 0) + 1; break;
+      case "scar": P.picking = !P.picking; break;
+      case "scarpick": P.scar = true; P.picking = false; P.hp = 1; P.scars = scarsCarried().concat(D.scars[n].name); break;
+      case "scarclear": P.scars = scarsCarried().filter(function (x) { return x !== D.scars[n].name; }); break;
       case "catchbreath": var q = Math.floor(st.hp / 4), marks = [q, Math.floor(st.hp / 2), Math.floor(st.hp * 3 / 4), st.hp]; // HP climbs a quarter (rules: Recovery)
         P.hp = Math.min(maxHpNow(), P.hp <= q ? marks[1] : marks.filter(function (m) { return m > P.hp; })[0] || st.hp); P.vigor = 0; break;
       case "newsession": P.scar = false; break;
@@ -2501,7 +2505,8 @@
       '<label class="kc-pdmg"><input type="number" inputmode="numeric" min="0" max="99" data-k="playDmg" placeholder="0" aria-label="Amount"></label>' + pb("hit", "Hit", "warn", "Vigor soaks it first") + pb("heal", "Heal") + "</div>" +
       '<div class="kc-prow"><span class="kc-plbl">Vigor ' + P.vigor + " / " + st.vigor + "</span>" + pb("vigor:-1", "−1", "sm") + pb("vigor:1", "+1", "sm") + '<span class="kc-plbl">Bloodied at ' + st.bloodied + "</span></div>";
     if (down) h += '<div class="kc-pdown"><b>Defeated.</b> Take a Wound, or (once a session) a Scar to stay up at 1 HP. An ally at Close can rescue you for 1 action and 3 Flame.<div class="kc-prow">' +
-      pb("wound", "Take a Wound", "warn") + (P.scar ? "" : pb("scar", "Take a Scar (1 HP)")) + "</div></div>";
+      pb("wound", "Take a Wound", "warn") + (P.scar ? "" : pb("scar", P.picking ? "Go back" : "Take a Scar (1 HP)")) + "</div>" + (P.picking && !P.scar ? '<p>Its cost starts with your next fight, and lasts until it clears.</p><div class="kc-pscars">' + D.scars.map(function (s, i) { return scarsCarried().indexOf(s.name) >= 0 || s.name === "A broken vow" && gaveUp("Joy") ? "" : pb("scarpick:" + i, "<b>" + esc(s.name) + "</b><small>" + esc(s.cost) + "</small>"); }).join("") + "</div>" : "") + "</div>";
+    if (scarsCarried().length) h += '<ul class="kc-pscarred">' + D.scars.map(function (s, i) { return scarsCarried().indexOf(s.name) < 0 ? "" : "<li><span><b>Scar: " + esc(s.name) + ".</b> " + esc(s.cost) + " <i>" + esc(s.clear) + "</i></span>" + pb("scarclear:" + i, "Clear", "sm", "When the story clears it, or as the one you clear at a Tier climb") + "</li>"; }).join("") + "</ul>";
     h += '<div class="kc-prow"><span class="kc-plbl">Wounds</span>';
     for (var w = 1; w <= 4; w++) h += '<span class="kc-pbox' + (w <= P.wounds ? " on" : "") + '"></span>';
     h += (P.wounds ? pb("unwound", "Heal a Wound", "sm") : "") + pb("catchbreath", "Heal after a fight", "sm", "HP climbs to the next quarter, or to half if you're at a quarter or lower; Wounds stay") + pb("longrest", "Long rest", "sm", "Full HP, clears one Wound, and Halo goes out") + pb("downtime", "Downtime", "sm", "Between adventures: full HP, clears every Wound, and Halo goes out") + (P.scar ? pb("newsession", "New session", "sm", "Your Scar is ready again") : "") + "</div>" +
@@ -2575,7 +2580,7 @@
       stat(st.armor, "Armor", "Path + armour + techniques") + stat(st.hp, "Max HP", "Path + 4 × Tier") + stat(st.bloodied, "Bloodied", "half HP") + stat(st.vigor, "Vigor max", "¼ HP") + stat(st.will, "Will die", S.path === "Art" ? "rises 1 a turn" : st.will === "—" ? "no Art" : "Art opened") + "</div>";
     h += '<div class="two"><div class="panel"><h4>Health</h4><div class="row">' + F(1, st.hp, "Current HP") + F(1, "", "Vigor") + "</div>";
     h += '<div class="lr"><span class="k">Wounds</span>' + boxes(4) + '<span class="hint">each locks ¼ HP (' + Math.floor(st.hp / 4) + ") · 4 = out of the story</span></div>";
-    h += '<div class="lr"><span class="k">Scar</span>' + boxes(1) + '<span class="hint">once a session: stay at 1 HP, take a lasting cost</span></div>';
+    h += '<div class="lr"><span class="k">Scar</span>' + boxes(1) + '<span class="hint">once a session: stay at 1 HP, and choose a cost that lasts until it clears</span></div>';
     h += '<div class="lr"><span class="k">Interrupt</span>' + boxes(1) + '<span class="hint">one a round, back at the start of your turn</span></div>';
     h += '<h4>Scars carried</h4><span class="wl"></span><span class="wl"></span></div>';
     h += '<div class="panel"><h4>Statuses</h4><div class="chips">';

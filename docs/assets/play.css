@@ -849,6 +849,9 @@
 #ksbd-play .kp-mopt.kp-mlose span { color: var(--kp-muted); }
 #ksbd-play .kp-hint a { color: var(--kp-accent, #3fb8a8); }
 #ksbd-play .kp-scar { border-color: #8a6bb8; color: #b9a0e0; }
+#ksbd-play .kp-scars { list-style: none; margin: 0.35rem 0; padding: 0; }
+#ksbd-play .kp-scars li { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin: 0 0 0.3rem; padding: 0.3rem 0.5rem; border-left: 3px solid #8a6bb8; font-size: 0.72rem; line-height: 1.4; }
+#ksbd-play .kp-scars .kp-btn { flex: none; }
 #ksbd-play .kp-conv select { font: inherit; max-width: 100%; margin-left: 0.2rem; padding: 0.05rem 0.2rem; background: transparent; color: inherit; border: 1px solid currentColor; border-radius: 4px; }
 #ksbd-play .kp-conv select option { color: #111; }
 
