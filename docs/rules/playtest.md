@@ -3835,7 +3835,7 @@ It's a side dish, so it should never beat putting the same XP into your main sty
 - **What to change first.** If it's still too good alone, take the extra vigor out of *Shelter of the Branches*.
 - **Not played by the script:** Earth's push, Water's step and the status it ends. *The Mountain Leans* is counted as a lost turn for the foe half the time in a party, and 8 times in 10 alone. That's a guess.
 
-`python3 tools/combat-sim/five_elements.py` explains how to run it. It lets anyone Declare, so don't compare it with the older style tables.
+`python3 tools/combat-sim/five_elements.py` explains how to run it. It lets anyone Declare, so don't compare it with the older style tables. It's climbed [as a circle](#five-elements-as-a-circle) since.
 
 ## Vertigo Bullet, tidied
 
@@ -4236,6 +4236,36 @@ Until 30 December 2026 each keystone also added something to its Form, such as m
 
 ```
 python3 tools/combat-sim/builds.py keystones
+```
+
+## Five Elements as a circle
+
+[Five Elements Internal Technique](styles.md#five-elements-internal-technique) is climbed as [a circle](styles.md#the-circle) now. You start at any element, each one opens the next, and the two cycle abilities come free: *One Feeds the Other* with your second element, *Each Feeds the Next* when you know all five. None of the abilities changed. The whole tree costs 45 XP (it was 54), and the quickest way to the capstone 25 (it was 34).
+
+The same test as [the tidy-up](#five-elements-tidied-up): how many more fights in 100 are won than by the same fighter with that XP unspent. The circle starts at a different element each fight. 200 to 400 fights a cell, so differences of 2 points are mostly luck, and 4 in the rows for a whole party.
+
+| | Tier I | Tier II | Tier III | Tier IV | Tier V |
+| --- | --- | --- | --- | --- | --- |
+| **One in a mixed party**: the tree before | 5 | 3 | 6 | 5 | 4 |
+| The circle | 3 | 2 | 4 | 5 | 3 |
+| The same XP in the main style | 4 | 2 | 6 | 4 | 3 |
+| **Alone**: the tree before | 3 | 4 | 7 | 7 | 9 |
+| The circle | 3 | 3 | 8 | 7 | 9 |
+| The same XP in the main style | 4 | 2 | 7 | 5 | 5 |
+| **All four in the party**: the tree before | 10 | 13 | 17 | 14 | 15 |
+| The circle | 10 | 7 | 16 | 13 | 15 |
+| The same XP in the main style | 6 | 8 | 21 | 14 | 17 |
+
+- **It's about as strong as before, for less XP.** From Tier III the circle is within 2 points of the old tree everywhere, and at Tier V it does that with 9 XP less.
+- **A whole party of four does worse with it at Tier II.** The old fighter could pick Wood and Fire, the two best answers in this script. The circle gives you whichever two are next to each other.
+- **Wood is the best place to start early.** At Tiers I and II a fighter who starts there wins 1 to 2 more fights in 100 than the average start. From Tier III the starts are level.
+- **Alone from Tier IV it beats the main style**, as the old tree did.
+- **Tried and left out:** letting the seal of your first element break against any hit at the start of a fight. It made the start matter for good, but beginning at Wood or Fire then beat the main style by 3 to 6 points at Tiers I and II.
+- **What to change first.** If it's too good for its price, charge the usual 5 XP for *Each Feeds the Next*.
+- **Not played**, as before: Earth's push, Water's step and the status it ends.
+
+```
+python3 tools/combat-sim/five_elements.py 400 45 alone
 ```
 
 ## Still to test

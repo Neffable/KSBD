@@ -138,16 +138,16 @@ def draw_shape(t, L):
             if not L["names"]:  # too small for a name: its Tier, and the name when it's tapped
                 o.append(f'<text x="{mid:.1f}" y="{b["y"] + r + 4:.1f}" text-anchor="middle" font-size="{9.5 if key == "root" else 11}" font-weight="700" fill="{C["ft"]}">{ROMAN[b["tier"]] or "Form"}</text>')
                 continue
-            y = b["y"] + r - 6.5 * len(b["lines"]) + (5 if b["label"] else 0) - 2
+            y = b["y"] + r - (5.25 if small else 6.5) * len(b["lines"]) + (5 if b["label"] else 0) - 2
         else:
             o.append(f'<rect x="{b["x"]:.1f}" y="{b["y"]:.1f}" width="{b["w"]}" height="{b["h"]:.1f}" rx="5" fill="{C["pb"]}" stroke="{stroke}" stroke-width="{sw}"/>')
             y = b["y"] + (5 if small else 6) + (10 if b["label"] else 0) - 2
         if b["label"]:
             o.append(f'<text x="{mid:.1f}" y="{y:.1f}" text-anchor="middle" font-size="{7.5 if small else 8}" font-weight="700" letter-spacing="0.6" fill="{GOLD}">{b["label"].upper()}</text>')
         for ln in b["lines"]:
-            y += (12.5 if small else 13 if L["disc"] else 14) + (2 if big and not L["disc"] else 0)
+            y += (10.5 if small and L["disc"] else 12.5 if small else 13 if L["disc"] else 14) + (2 if big and not L["disc"] else 0)
             words = escape(ln).replace("★", f'<tspan fill="{GOLD}">★</tspan>')
-            o.append(f'<text x="{mid:.1f}" y="{y:.1f}" text-anchor="middle" font-size="{11.4 if L["disc"] else size + (1.5 if big else 0)}" font-weight="700" fill="{C["ft"]}">{words}</text>')
+            o.append(f'<text x="{mid:.1f}" y="{y:.1f}" text-anchor="middle" font-size="{(size if small else 11.4) if L["disc"] else size + (1.5 if big else 0)}" font-weight="700" fill="{C["ft"]}">{words}</text>')
         if b["need"] and not L["disc"]:  # the attack tag it needs, on the box's top right corner
             tw = 5 * len(b["need"]) + 9
             nx, ny = b["x"] + b["w"] - tw - 4, b["y"] - 7

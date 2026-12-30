@@ -1,5 +1,5 @@
-"""Trees drawn in a shape that fits their art: a sword, rings, a road, a web, and the
-twenty-one in hooks/tree_figures.py.
+"""Trees drawn in a shape that fits their art: a sword, rings, a road, a web, a circle, and the
+twenty in hooks/tree_figures.py.
 
 Not a MkDocs hook: hooks/creator_data.py, hooks/style_pages.py and
 tools/tree-diagrams/make.py load it, so the character builder and the rules
@@ -18,8 +18,8 @@ tree_layout's (w, h, boxes, chips, edges; rows and heads are empty), and
     "marks": [[node, x, y]], lights that are lit when the node is learned
     "min":   the smallest scale at which the wide layout can still be read
 
-The sword, the rings, the road and the web have their places written out by hand here. A new
-or renamed node in one of those four needs a place in that tree's table below. In
+The sword, the rings, the road, the web and the circle have their places written out by hand here. A new
+or renamed node in one of those five needs a place in that tree's table below. In
 the others, places come from hooks/tree_places.json, which
 tools/tree-diagrams/make.py brings up to date by itself. Either way, a tree with a
 node that has no place gets a warning (which stops the strict build) and falls back
@@ -592,6 +592,66 @@ def _web(t, tall, host):
     return _result("figure", w, h, boxes, chips, edges, art, over, look)
 
 
+# ------------------------------------------------------------ Five Elements: a circle, and one step outside it for each
+
+# Each element: its place on the circle in degrees (-90 is the top), its step outside, its colour
+ELEMENTS = {"Answer in Wood": (-90, "Shelter of the Branches", "#5f9f4c"), "Answer in Fire": (-18, "Fire Finds Fuel", "#e0592a"), "Answer in Earth": (54, "The Mountain Leans", "#c99a3e"),
+            "Answer in Metal": (126, "Filed to an Edge", "#b9c4cc"), "Answer in Water": (198, "Water Takes Any Shape", "#3a8fd0")}
+CIRCLE_NODES = dict.fromkeys([n for k, v in ELEMENTS.items() for n in (k, v[1])] + ["One Feeds the Other", "Each Feeds the Next"])
+
+
+def _elements(t, tall, host):
+    if tall:
+        w, h, cx, cy, R = 366, 548, 183, 260, 131
+        size = {"in": 80, "out": 70, "free": 60, "cap": 70, "root": 84}
+        out = [(0, -84), (12, -89), (56, 70), (-56, 70), (-12, -89)]
+    else:
+        w, h, cx, cy, R = 1000, 950, 500, 474, 262
+        size = {"in": 122, "out": 108, "free": 94, "cap": 116, "root": 118}
+        out = [(142 * math.cos(math.radians(a)), 142 * math.sin(math.radians(a))) for a, _, _ in ELEMENTS.values()]
+    at, big = {"cap": (cx, cy), "root": (cx, h - (60 if tall else 88))}, {"cap": size["cap"], "root": size["root"]}
+    for (name, (a, up, _)), (dx, dy) in zip(ELEMENTS.items(), out):
+        x, y = cx + R * math.cos(math.radians(a)), cy + R * math.sin(math.radians(a))
+        at[name], big[name], at[up], big[up] = (x, y), size["in"], (x + dx, y + dy), size["out"]
+    gap = (size["cap"] + size["free"]) / 2 + (2 if tall else 5)
+    if tall:  # beside the centre, where there's room on a phone
+        at["One Feeds the Other"], at["Each Feeds the Next"] = (cx - gap, cy + 14), (cx + gap, cy + 14)
+    else:
+        at["One Feeds the Other"], at["Each Feeds the Next"] = (cx, cy - gap), (cx, cy + gap)
+    big.update({"One Feeds the Other": size["free"], "Each Feeds the Next": size["free"]})
+    nodes, boxes = _nodes(t), {}
+    for k, (x, y) in at.items():
+        n, s = nodes[k], big[k]
+        boxes[k] = {"name": n["name"], "label": "Practice" if k == "root" else "Capstone" if k == "cap" else "Free" if n.get("free") else "", "lines": _wrap(n["name"], 9.4 if tall else 11.4, s - (12 if tall else 22)),
+                    "tier": n["tier"], "need": "", "x": x - s / 2, "y": y - s / 2, "w": s, "h": s, "chips": []}
+    u = "fet" if tall else "few"
+    art = (f'<defs><radialGradient id="{u}" gradientUnits="userSpaceOnUse" cx="{cx}" cy="{cy}" r="{360 if tall else 620}"><stop offset="0" stop-color="#4b6238"/>'
+           '<stop offset=".6" stop-color="#202b17"/><stop offset="1" stop-color="#0c1009"/></radialGradient></defs>') + _rect(0, 0, w, h, f"url(#{u})")
+    art += _circle(cx, cy, R, more=f' stroke="{INK}" stroke-width="{16 if tall else 30}" opacity=".5"')
+    names, edges = list(ELEMENTS), []
+    for i, name in enumerate(names):
+        a, up, colour = ELEMENTS[name]
+        off = math.degrees(2 * math.asin(size["in"] / 4 / R))
+        def spot(d): return cx + R * math.cos(math.radians(d)), cy + R * math.sin(math.radians(d))
+        p, q, tip = spot(a + off), spot(a + 72 - off - (7 if tall else 6)), spot(a + 72 - off - 1)
+        art += _path(f"M{_d(*p)} A{R} {R} 0 0 1 {_d(*q)}", colour, 7 if tall else 15)
+        turn, s = math.radians(a + 72 - off - 4 + 90), 9 if tall else 19
+        art += _path(f"M{_d(*tip)} L" + " L".join(_d(q[0] + s * math.cos(turn + e), q[1] + s * math.sin(turn + e)) for e in (math.pi / 2, -math.pi / 2)) + " Z", INK, 1, "#fff3d6")
+        art += _path(f"M{_d(*at[name])} L{_d(*at[up])}", colour, 4 if tall else 7)
+        art += _circle(*at[name], size["in"] / 2 + (4 if tall else 7), colour) + _circle(*at[up], size["out"] / 2 + (2 if tall else 3), colour)
+        edges.append({"from": name, "to": names[(i + 1) % 5], "dotted": False, "gold": False, "d": f"M{_d(*spot(a))} A{R} {R} 0 0 1 {_d(*spot(a + 72))}"})
+        edges.append({"from": name, "to": up, "dotted": False, "gold": False, "d": _Line(*at[name]).to(*at[up]).d})
+    x, y = at["root"]
+    fs, side = (9.6, 118) if tall else (15, 200)
+    y += 20 if tall else 36
+    over = ""
+    for sx, lines in ((x - side, ("Start at any", "element. Each", "opens the next.")), (x + side, ("Close the circle", "to open", "the centre."))):
+        for i, ln in enumerate(lines):
+            over += _text(sx, y + (i - .6) * fs * 1.35, ln, fs, "#f0e6bd")
+    look = dict(ac="#ffe08a", ob="#4f6b2c", ot="#ffffff", pb="#12180d", pl="#8ba06f", ft="#f2f6dc", ln="#fff3d6", **({"fs": "9.4px"} if tall else {}))
+    return _result("figure", w, h, boxes, {}, edges, art, over, look, disc=True)
+
+
 # ------------------------------------------------------------ the shapes in hooks/tree_figures.py
 
 NARROW = dict(TALL, w=84, font=9.4, name=12.5)  # four columns on a phone
@@ -661,12 +721,13 @@ SHAPES = {
     "Pankrash Circle Fighting": (_rings, (RINGS,), False),  # its upgrades have places of their own on the rings
     "Pilgrim Fist": (_road, (ROAD_WIDE, ROAD_TALL), False),  # each stop has a place of its own
     "The Shadow Arts": (_web, (WEB_WIDE, WEB_TALL), True),
+    "Five Elements Internal Technique": (_elements, (CIRCLE_NODES,), False),
 }
 
 
 def layouts(t):
     """(wide, tall) for a tree with a shape, (the ordinary layout, None) for the rest."""
-    plain = None if t.get("clans") else _plain.layout(t)  # a ring has no rows to lay out
+    plain = None if t.get("clans") or t.get("circle") else _plain.layout(t)  # a ring has no rows to lay out
     if t["name"] in figures.FIGURES:
         wide, tall = _figure(t, False, plain), _figure(t, True, plain)
         if wide and tall:

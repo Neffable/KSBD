@@ -644,6 +644,11 @@
 #ksbd-creator .shape.disc.tall .kc-mnode.root b { font-size: 9.5px; }
 #ksbd-creator .shape.disc.tall .kc-mnode.own::after { left: 0; top: 0; width: 100%; height: 100%; background: none; color: var(--s-ot); font-size: 14px; line-height: 1; display: grid; place-items: center; }
 /* circles too small for a name show it when they're picked */
+/* small circles that still have room for a name (Five Elements) */
+#ksbd-creator .shape.disc.tall.named .kc-mnode { padding: 1px; }
+#ksbd-creator .shape.disc.tall.named .kc-mnode b, #ksbd-creator .shape.disc.tall.named .kc-mnode.root b { font: 700 9.4px/10.5px var(--md-text-font-family, sans-serif); }
+#ksbd-creator .shape.disc.tall.named .kc-mnode .k { font-size: 6.5px; line-height: 8px; }
+#ksbd-creator .shape.disc.tall.named .kc-mnode.own::after { left: 2px; top: -1px; width: 14px; height: 14px; background: var(--s-ac); color: #14100e; font-size: 10px; line-height: 14px; display: block; text-align: center; }
 #ksbd-creator .shape .kc-mname { position: absolute; left: 50%; top: calc(100% + 4px); transform: translateX(-50%); display: none; padding: 3px 7px; border: 1px solid #ff5a45; border-radius: 4px; background: #120e0c; color: #fff; font: 700 11px/1.2 var(--md-text-font-family, sans-serif); white-space: nowrap; }
 #ksbd-creator .shape .kc-mnode.sel .kc-mname { display: block; }
 #ksbd-creator .shape.tall .kx-need { font-size: 7px; }

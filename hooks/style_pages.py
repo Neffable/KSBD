@@ -39,7 +39,7 @@ DEFAULT_BAND = "#5c1a12"
 FORM = re.compile(r"^\*\*(?:Form|Practice) \(root\):\*\*", re.M)
 PRACTICE = re.compile(r"^\*\*Practice \(root\):\*\*", re.M)
 # a companion art's branches have no keystone, and its last one is "Shared:"
-BRANCH = re.compile(r"^\*\*(?:Branch|Shared): (.+?)\*\*(?: \((.+?)\))?\.(?:\s*Keystone \*\*(.+?)\*\*\.| (Keystones at Tier IV)\.)?$", re.M)
+BRANCH = re.compile(r"^\*\*(?:Branch|Shared): (.+?)\*\*(?: \((.+?)\))?\.(?:\s*Keystone \*\*(.+?)\*\*\.| (Keystones at Tier IV)\.| Both come free\.)?$", re.M)
 NODE_HEAD = "| Tier | Node | Type | Needs | Effect |"
 STYLE_HEAD = "| Style | Kind | Needs | [Armour](#armour-in-a-form) |"
 TABLE = re.compile(r"^\|.*(?:\n\|.*)*", re.M)
@@ -208,7 +208,7 @@ def _page(style):
         _need(text.count(NODE_HEAD) == 1, name, f"the node table of branch {branch}")
         text = TABLE.sub(lambda m: _cards(m.group(0), "IV" if fours else keystone, name) if m.group(0).startswith(NODE_HEAD) else m.group(0), text)
         lead = f"*{theme[0].upper()}{theme[1:]}.* " if theme else ""
-        out += [f"## {branch}", f"{lead}Keystone **{keystone}**." if keystone else lead.strip(), text]
+        out += [f"## {branch}", f"{lead}Keystone **{keystone}**." if keystone else lead + "Both come free." if head.group(0).endswith("Both come free.") else lead.strip(), text]
     out += ["## Capstone", body[cap.start():].strip()]
     text = "\n\n".join(out)
     # ids the diagram's Form and capstone boxes open

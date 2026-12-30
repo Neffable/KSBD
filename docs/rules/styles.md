@@ -106,7 +106,7 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 
     Attack tags let styles combo where the fiction says they should. The "best one" rule keeps a combo about breadth (new riders) rather than piling the same number twice, so the strongest single-style builds stay the ceiling.
 
-**Trees with a shape of their own.** Twenty Five Purities has a fourth branch, and its capstone asks for three keystones, each of which takes something from you for good. Pilgrim Fist is six roads that never meet again. The Shadow Arts is [a web](#the-web): thirteen clans in a ring, and you start in yours.
+**Trees with a shape of their own.** Twenty Five Purities has a fourth branch, and its capstone asks for three keystones, each of which takes something from you for good. Pilgrim Fist is six roads that never meet again. The Shadow Arts is [a web](#the-web): thirteen clans in a ring, and you start in yours. Five Elements Internal Technique is [a circle](#the-circle): start at any element, and each one opens the next.
 
 ??? note "Design note"
 
@@ -2126,6 +2126,14 @@ Slow exercises, done every day, that set a seal in the body for each element. Th
 - **You hold one element at a time.** It stays until an attack of yours hits, or the fight ends. Breaking another seal replaces it.
 - **Mending.** All five seals mend after a fight, once you've had a quiet quarter of an hour for the exercises.
 
+**The circle.** The five elements stand in a circle, and each one opens the next: Wood, Fire, Earth, Metal, Water, then Wood again.
+{ #the-circle }
+
+- **Start anywhere.** Your first *Answer* can be any element. After that, each new one is the next round the circle from one you know.
+- **Outer steps.** Each element has one step outside the circle that makes it stronger. It needs only its own element, and it can wait.
+- **Your second element** brings *One Feeds the Other* with it, free.
+- **Closing the circle.** When you know all five, *Each Feeds the Next* is yours for free from Tier III, and at Tier V the centre opens.
+
 ???+ info "Tree diagram"
 
     ![Five Elements Internal Technique tree diagram](tree-diagrams/five-elements-internal-technique.svg){ loading=lazy .ktree }
@@ -2136,51 +2144,53 @@ Slow exercises, done every day, that set a seal in the body for each element. Th
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Answer in Wood** | Passive | Practice | When you let Wood go, gain vigor equal to your Tier. |
+| I | **Answer in Wood** | Passive | your first element or Answer in Water | When you let Wood go, gain vigor equal to your Tier. |
 | II | **Shelter of the Branches** | Upgrade of *Answer in Wood* | Answer in Wood | One ally at Close to you gains the same vigor. If no ally is at Close, you gain extra vigor instead, equal to half your Tier (rounded down). |
 
 **Branch: Fire** (it spreads).
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Answer in Fire** | Passive | Practice | When you let Fire go, the target takes 2 damage, or 3 from Tier IV, ignoring Armor. |
+| I | **Answer in Fire** | Passive | your first element or Answer in Wood | When you let Fire go, the target takes 2 damage, or 3 from Tier IV, ignoring Armor. |
 | II | **Fire Finds Fuel** | Upgrade of *Answer in Fire* | Answer in Fire | Every other foe at Close to the target takes the same damage. |
 
 **Branch: Earth** (it moves you).
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Answer in Earth** | Passive | Practice | When you let Earth go, you may push the target one band. |
+| I | **Answer in Earth** | Passive | your first element or Answer in Fire | When you let Earth go, you may push the target one band. |
 | II | **The Mountain Leans** | Upgrade of *Answer in Earth* | Answer in Earth | The target is also Immobile until the end of its next turn. |
 
 **Branch: Metal** (it cuts through).
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Answer in Metal** | Passive | Practice | When you let Metal go, your attacks against the target ignore its Armor for the rest of the turn, starting with this one. |
+| I | **Answer in Metal** | Passive | your first element or Answer in Earth | When you let Metal go, your attacks against the target ignore its Armor for the rest of the turn, starting with this one. |
 | II | **Filed to an Edge** | Upgrade of *Answer in Metal* | Answer in Metal | The target's Guard also drops by 1, as if you'd hit it with one more Press. |
 
 **Branch: Water** (it finds a way).
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Answer in Water** | Passive | Practice | When you let Water go, you may move one band, ignoring Withdraw. |
+| I | **Answer in Water** | Passive | your first element or Answer in Metal | When you let Water go, you may move one band, ignoring Withdraw. |
 | II | **Water Takes Any Shape** | Upgrade of *Answer in Water* | Answer in Water | Also end one status on yourself. |
 
-**Shared: The Cycle** (Wood feeds Fire, Fire feeds Earth, Earth feeds Metal, Metal feeds Water, Water feeds Wood).
+**Shared: The Cycle** (Wood feeds Fire, Fire feeds Earth, Earth feeds Metal, Metal feeds Water, Water feeds Wood). Both come free.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| II | **One Feeds the Other** | Passive | Answer in Wood or Answer in Fire or Answer in Earth or Answer in Metal or Answer in Water | After you break a seal, the next one in the cycle is *fed*, as long as you know both of their answers. You can break a fed seal against any hit that damages you, whatever its element. |
-| III | **Each Feeds the Next** | Passive | One Feeds the Other + Answer in Wood + Answer in Fire + Answer in Earth + Answer in Metal + Answer in Water | Once a round, when an answer lands, you may break the fed seal yourself for free, without being hit, and hold its element. |
+| I | **One Feeds the Other** | Passive | any two elements | After you break a seal, the next one in the cycle is *fed*, as long as you know both of their answers. You can break a fed seal against any hit that damages you, whatever its element. |
+| III | **Each Feeds the Next** | Passive | all five elements | Once a round, when an answer lands, you may break the fed seal yourself for free, without being hit, and hold its element. |
 
-**Capstone (Tier V, needs Each Feeds the Next):** **Five Breaths, One Body**: when you've broken five seals in a row in the order of the cycle, starting anywhere, your next attack that hits lands all five answers at once, and all five seals mend.
+**Capstone (Tier V, needs all five elements):** **Five Breaths, One Body**: when you've broken five seals in a row in the order of the cycle, starting anywhere, your next attack that hits lands all five answers at once, and all five seals mend.
 
 **An example.** Vess fights in Sword Law and knows the whole cycle. A devil's claws hit for 6: Vess breaks Wood, takes 5 and holds it. On Vess's turn the Press hits, so Wood goes and Vess gains vigor. Fire is fed now, and Vess breaks it at once, for free. The Strike that follows hits, and the devil takes 2 more damage, straight through its Armor. Earth is fed next, and the hammer that comes back at Vess, or any other hit, will break it.
 
 ??? note "Design note"
 
-    The lore gives this style one short entry, which is about not being hurt the first time. That's too thin for a full tree and too good to be a single node, so it became the first companion art: about 54 XP for all of it, a third of a full style. The exercises, the five elements and "only the first time" come from the lore. The answers and the cycle are this game's own. See [Playtest results](playtest.md#five-elements-tidied-up) for how it was measured.
+    The lore gives this style one short entry, which is about not being hurt the first time. That's too thin for a full tree and too good to be a single node, so it became the first companion art: 45 XP for all of it, about a quarter of a full style. The exercises, the five elements and "only the first time" come from the lore. The answers and the cycle are this game's own. See Playtest results for [how it was measured](playtest.md#five-elements-tidied-up) and [what the circle changed](playtest.md#five-elements-as-a-circle).
+
+    The circle is the climb: you learn the elements in the order that they feed each other, so any two you know in a row already work together. That's why the two cycle abilities are given and not sold.
 
     In the tests, a seal that took off 2 damage at Tier V made a lone fighter stronger than the same XP in their main style. So a seal always takes off 1, and it's the answers that grow.
 

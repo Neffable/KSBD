@@ -68,6 +68,7 @@
       clan: "", formGift: "", // their hidden clan, in the Shadow Arts, and a Form they keep for free (see fromSaved)
       artOpen: false, words: [], deep: [], workings: [], artNote: false,
       lineage: "", lineageNode: "",
+      circle: 1, newCircle: false, // Five Elements as a circle, and whether to say so (see newCircle)
       web: 1, newWeb: false, // the Shadow Arts as a web, and whether to say so (see newWeb)
       roads: 1, newRoads: false, // Pilgrim Fist as roads that split, and whether to say so (see newRoads)
       attributes: attrs, perks: 1, respread: false, // Attributes give perks, and whether their dots can still be moved for free (see fromSaved)
@@ -94,6 +95,7 @@
       var pres = Math.max(0, +((s.attributes || {}).Presence || 2) - 2), mer = Object.keys(b.merits || {}).reduce(function (n, k) { return n + (+b.merits[k] || 0); }, 0);
       b.meritStory = (+b.meritStory || 0) + Math.max(0, Math.min(pres, mer - 3 - (+b.meritStory || 0)));
     }
+    if (s.circle !== 1) b.circle = 0; // the same for Five Elements (see newCircle)
     if (s.web !== 1) b.web = 0; // the same for the Shadow Arts, a little later that day (see newWeb)
     if (s.roads !== 1) b.roads = 0; // saved before 30 December 2026: normalize() lets a pilgrim choose their road again
     // (people is a Servant's species, by its old name: "" or a species that's gone gets the first, OWN is their own)
@@ -106,7 +108,7 @@
     return b;
   }
 
-  var WEIGHTS = ["None", "Light", "Heavy"], PILGRIM = "Pilgrim Fist", SHADOW = "The Shadow Arts"; // up here because the first normalize() needs them
+  var WEIGHTS = ["None", "Light", "Heavy"], PILGRIM = "Pilgrim Fist", SHADOW = "The Shadow Arts", FIVE = "Five Elements Internal Technique"; // up here because the first normalize() needs them
   var S;
   try { S = ARENA ? null : JSON.parse(localStorage.getItem(STORE)); } catch (e) { S = null; }
   S = S && S.v === 1 ? fromSaved(S) : blank();
@@ -345,9 +347,29 @@
     var tr = tree(formTree(f)), st = formStance(f), n = st && nodeOf(tr.name, st);
     return n ? { name: n.name, text: n.text, bonus: n.bonus } : { name: tr.form.name, text: tr.form.text, bonus: tr.form.bonus };
   }
-  function needOk(t, a) { return a.clan ? !!clanNow() && clanNow().name === a.clan : a.t === WORDS_TREE ? knows(a.n) : has(a.t || t, a.n); }
+  // Five Elements is a circle (styles.md#the-circle): start at any element, and each one opens the next.
+  // What they know of it, in order from where they started. An element that isn't joined to the rest
+  // any more (they forgot the one before it) isn't counted.
+  function elementBefore(n) { return n.needs[0].filter(function (a) { return !a.first; })[0].n; }
+  function elementsKnown() {
+    var t = tree(FIVE), all = t ? t.nodes.filter(function (n) { return n.circle; }) : [], got = [];
+    var mine = (S.nodes[FIVE] || []).map(function (id) { return nodeOf(FIVE, id); }).filter(function (n) { return n && n.circle; });
+    if (!mine.length) return got;
+    var at = mine[0], i; // the first one they learned, or further back if what's before it is known too
+    for (i = 1; i < all.length && has(FIVE, elementBefore(at)); i++) at = nodeOf(FIVE, elementBefore(at));
+    while (at && has(FIVE, at.name) && got.indexOf(at.name) < 0) {
+      got.push(at.name);
+      at = all.filter(function (n) { return elementBefore(n) === at.name; })[0];
+    }
+    return got;
+  }
+  // abilities that come free as soon as their needs are met (One Feeds the Other, Each Feeds the Next)
+  function isFree(t, id) { return !!(nodeOf(t, id) || {}).free; }
+
+  function needOk(t, a) { return a.elements ? elementsKnown().length >= a.elements : a.clan ? !!clanNow() && clanNow().name === a.clan : a.t === WORDS_TREE ? knows(a.n) : has(a.t || t, a.n); }
   function needLabel(a) {
     if (a.clan) return "the " + a.n;
+    if (a.first || a.elements) return a.n.charAt(0).toLowerCase() + a.n.slice(1);
     if (a.t === WORDS_TREE) return a.n + " (Words of the Art)";
     if (a.n === "root") return a.t ? tree(a.t).form.name + " (" + a.t + ")" : "the Form";
     return a.n + (a.t ? " (" + a.t + ")" : "");
@@ -392,6 +414,10 @@
       var reach = clanReach();
       return n.needs[0].some(function (a) { return a.clan ? needOk(t, a) : reach[a.n]; }) ? "" : "Needs " + n.needs[0].filter(function (a) { return !a.clan; }).map(needLabel).join(" or ") + ".";
     }
+    if (n.circle) {
+      var round = elementsKnown(), prev = elementBefore(n);
+      return !round.length || round.indexOf(id) >= 0 || round.indexOf(prev) >= 0 ? "" : "Needs " + prev + ".";
+    }
     return missing(n.needs);
   }
 
@@ -420,7 +446,7 @@
     }
     // A node costs its Tier + 2 XP (3 at Tier I ... 7 at Tier V); keystones cost 2 more.
     var n = id === "cap" ? { tier: 5 } : nodeOf(t, id) || { tier: 1 };
-    if (n.ring && id === clanTrick()) return 0; // it comes with the Form
+    if (n.free || n.ring && id === clanTrick()) return 0; // it comes with the circle, or with the Form
     return n.tier + 2 + (n.keystone ? 2 : 0) + ((r.nodeExtraFor && r.nodeExtraFor[S.origin]) || 0);
   }
 
@@ -439,6 +465,13 @@
         if (!S.nodes[t].length) delete S.nodes[t];
       });
     }
+    giveFree();
+  }
+
+  function giveFree() {
+    Object.keys(S.nodes).forEach(function (t) {
+      tree(t).nodes.forEach(function (n) { if (n.free && !has(t, n.name) && !nodeGate(t, n.name)) owned(t).push(n.name); });
+    });
   }
 
   function migrateNodes(nodes) {
@@ -479,6 +512,15 @@
     });
     if (poison) S.clan = "Viper";
     [S.nodes, S.adv && S.adv.base && S.adv.base.nodes].forEach(function (ns) { if (ns && ns[SHADOW]) ns[SHADOW] = ns[SHADOW].filter(function (id) { return id === "root"; }); });
+  }
+
+  // Until 30 December 2026 the elements could be learned in any order, and the two cycle abilities were bought.
+  // Whoever knew any of it keeps the practice and gets the XP for the rest back.
+  function newCircle() {
+    if (S.circle === 1) return;
+    S.circle = 1;
+    S.newCircle = (S.nodes[FIVE] || []).some(function (id) { return id !== "root"; });
+    [S.nodes, S.adv && S.adv.base && S.adv.base.nodes].forEach(function (ns) { if (ns && ns[FIVE]) ns[FIVE] = ns[FIVE].filter(function (id) { return id === "root"; }); });
   }
 
   // Until December 2026 an ability came with one talent and the other cost 3 XP: { talent, both }.
@@ -595,6 +637,7 @@
     if (S.adv && S.adv.base) migrateNodes(S.adv.base.nodes);
     newRoads();
     newWeb();
+    newCircle();
     // the stance you fight in, renamed since
     var oldStance = ((D.legacyNodes || {})[formTree(S.form)] || {})[formStance(S.form)];
     if (oldStance) S.form = formTree(S.form) + "::" + oldStance;
@@ -1599,6 +1642,7 @@
       relic: ownedRelicPowers().map(function (p) { return p.name; }) };
   }
   function lockedWhy(kind, a, b) {
+    if (kind === "node" && isFree(a, b)) return "It came with the circle.";
     if (!S.adv) return kind === "node" && a === SHADOW && b === clanTrick() ? "It came with your clan." : "";
     var base = S.adv.base, msg = ARENA ? "Bought before the last battle, so it stays." : "Bought before this level-up, so it stays. Turn on GM override to change it.";
     if (S.override) return "";
@@ -1880,7 +1924,7 @@
     D.trees.forEach(function (t) { mobile += opt(t.name, t.name + ((S.nodes[t.name] || []).length ? " (" + S.nodes[t.name].length + ")" : ""), t.name === viewTree); });
     mobile += "</select></label>";
 
-    var help = '<p class="kc-hint">Tap a node to learn it, tap again to forget it. A node costs its Tier + 2 XP (3 at Tier I, 7 at Tier V), and a keystone 2 more. It needs its Tier and the nodes under "Needs" ("or" means either one; some are in another tree). Upgrades add to a technique you own and never take a loadout slot. Each branch ends in a keystone, and the capstone needs Tier V and two keystones (three in Twenty Five Purities, one in Pilgrim Fist, and one with the tricks of six clans in the Shadow Arts). A Stance node is a second Form for its tree: pick the one you start in on the Stances and loadout step. It never takes a loadout slot. A companion art is a small tree without keystones that works in any Form except Ki Rata\'s; you can learn one.' +
+    var help = '<p class="kc-hint">Tap a node to learn it, tap again to forget it. A node costs its Tier + 2 XP (3 at Tier I, 7 at Tier V), and a keystone 2 more. It needs its Tier and the nodes under "Needs" ("or" means either one; some are in another tree). Upgrades add to a technique you own and never take a loadout slot. Each branch ends in a keystone, and the capstone needs Tier V and two keystones (three in Twenty Five Purities, one in Pilgrim Fist, and one with the tricks of six clans in the Shadow Arts). A Stance node is a second Form for its tree: pick the one you start in on the Stances and loadout step. It never takes a loadout slot. A companion art is a small tree without keystones that works in any Form except Ki Rata\'s; you can learn one. In Five Elements you start at any element, and each one opens the next.' +
       (x.lines.length ? " Spent so far: " + esc(x.lines.join(" · ")) + "." : "") + "</p>";
     var t = tree(viewTree), block = treeBlock(t);
     var v = '<div class="kc-tview"' + kwin(t.name) + '><header class="kc-thead"><div><h3>' + esc(t.name) + '</h3><p class="kc-card-s">' + esc(t.tagline) + "</p></div>" +
@@ -1893,6 +1937,7 @@
     [t.oath, t.price].forEach(function (b) { if (b) v += '<details class="kc-needs kc-oath"><summary><b>' + esc(b.name) + "</b></summary><p>" + esc(b.text) + "</p><ul><li>" + b.rules.map(esc).join("</li><li>") + "</li></ul></details>"; });
     if (t.name === PILGRIM && S.newRoads) v += '<div class="kc-needs kc-respread"><b>Pilgrim Fist has new roads</b><p>Its roads split now and never join up again, so this character can choose their way again. They keep Road Stance, and the XP they spent on the rest is back.</p>' + chip(false, "newroads", "", "Got it") + "</div>";
     if (t.name === SHADOW && S.newWeb) v += '<div class="kc-needs kc-respread"><b>The Shadow Arts is a web now</b><p>You start in your own clan and steal from the clans next door. This character keeps Clan Initiate, and the XP they spent on the rest is back. They can choose their clan again below, until you tap the button.</p>' + chip(false, "newweb", "", "Got it") + "</div>";
+    if (t.name === FIVE && S.newCircle) v += '<div class="kc-needs kc-respread"><b>Five Elements is a circle now</b><p>Start at any element, and each one opens the next. This character keeps Morning Calisthenics, and the XP they spent on the rest is back.</p>' + chip(false, "newcircle", "", "Got it") + "</div>";
     if (t.name === PURITIES) v += lossPanel();
     if (t.name === SHADOW) v += clanPanel(t);
     if (block) v += '<p class="kc-warn">' + esc(block) + "</p>";
@@ -1955,7 +2000,7 @@
     function spot(b) { return ' style="left:' + b[0] + "px;top:" + b[1] + "px;width:" + b[2] + "px;height:" + b[3] + 'px"'; }
     Object.keys(L.boxes).forEach(function (k) {
       var q = nodeState(t, k, free), n = q.n, cross = (n.needs || []).some(function (g) { return g.some(function (a) { return a.t; }); });
-      var label = k === "root" ? "Form" : k === "cap" ? "Capstone" : n.keystone ? "Keystone" : n.ring ? n.clan : "";
+      var label = k === "root" ? (isSide(t.name) ? "Practice" : "Form") : k === "cap" ? "Capstone" : n.keystone ? "Keystone" : n.ring ? n.clan : n.free ? "Free" : "";
       h += '<button type="button" class="kc-mnode ' + q.state + (k === "root" ? " root" : k === "cap" ? " cap" : n.keystone ? " key" : "") + (sel === k ? " sel" : "") + '"' + spot(L.boxes[k]) +
         attrs("sel", k, ' data-t="' + esc(t.name) + '"') + ' title="' + esc(n.name + ": " + n.text) + '">' +
         (L.names ? (label ? '<span class="k">' + label + "</span>" : "") + "<b>" + esc(n.name) + (cross ? '<span class="x">\u00a0★</span>' : "") + "</b>" + (L.disc ? "" : needBox(n))
@@ -1966,7 +2011,7 @@
       h += '<button type="button" class="kc-mchip ' + q.state + (sel === k ? " sel" : "") + '"' + spot(L.chips[k]) +
         attrs("sel", k, ' data-t="' + esc(t.name) + '"') + ' title="' + esc(q.n.name + ": " + q.n.text) + '">+ ' + esc(q.n.name) + "\u00a0·\u00a0" + ROMAN[q.n.tier] + "</button>";
     });
-    return '<div class="kc-map shape ' + L.shape + (tall ? " tall" : "") + (L.disc ? " disc" : "") + '" style="' + L.look + '" data-t="' + esc(t.name) + '" data-w="' + L.w + '" data-h="' + L.h +
+    return '<div class="kc-map shape ' + L.shape + (tall ? " tall" : "") + (L.disc ? " disc" : "") + (L.names ? " named" : "") + '" style="' + L.look + '" data-t="' + esc(t.name) + '" data-w="' + L.w + '" data-h="' + L.h +
       '"><div class="kc-mapin" style="width:' + L.w + "px;height:" + L.h + 'px">' + h + "</div></div>";
   }
   function plainMap(t, free) {
@@ -2085,7 +2130,7 @@
       }).join(" + ") + "</span>";
     }
     var state = own ? "own" + (lock ? " fixed" : "") : gate ? "locked" : "open";
-    var foot = own ? (lock ? id === clanTrick() && t.name === SHADOW ? "Your clan's own" : "Learned earlier" : S.adv ? "Learned now" : "Learned") : gate ? (/XP and you have/.test(gate) ? "Not enough XP (" + cost + ")" : /^Needs (?!Tier|two|three)/.test(gate) && needs ? "Missing a prerequisite" : gate) : cost === 0 ? (free[t.name] || "Free") : "+" + cost + " XP";
+    var foot = own ? (lock ? n.free ? "Came with the circle" : id === clanTrick() && t.name === SHADOW ? "Your clan's own" : "Learned earlier" : S.adv ? "Learned now" : "Learned") : gate ? (/XP and you have/.test(gate) ? "Not enough XP (" + cost + ")" : /^Needs (?!Tier|two|three)/.test(gate) && needs ? "Missing a prerequisite" : gate) : cost === 0 ? (free[t.name] || "Free") : "+" + cost + " XP";
     return { n: n, own: own, gate: gate, lock: lock, cost: cost, kind: kind, needs: needs, state: state, foot: foot };
   }
   function nodeBtn(t, id, free, cls) {
@@ -2995,6 +3040,7 @@
       case "arenadone": ARENA.close(); return;
       case "advstart": S.xpEarned = xp().budget; S.adv = { base: snapshot(), log: [] }; S.tab = S.tab === "sheet" ? "trees" : S.tab; break;
       case "advdone": S.adv = null; S.respread = false; break;
+      case "newcircle": S.newCircle = false; break;
       case "newroads": S.newRoads = false; break;
       case "newweb": S.newWeb = false; break;
       case "advadd": {
