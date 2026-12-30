@@ -4027,6 +4027,8 @@ How often the heroes won, before and after. The ordinary fights are `level.py`'s
 | Best Discipline to worst, party | 4 points | 4 points |
 | Best Discipline to worst, alone | 5 points | 7 points |
 
+These were played before *Already Burning* was cut (below). With the cut, a shorter run of 1,280 fights each gave 82% in a party and 81% alone.
+
 So heroes are a little stronger, and the Disciplines stay about as level as they were. Foes have not been raised to match. Alone, Edge gains the most (8 or 9 points) and the Word-Smith and Juggernaut the least (3).
 
 **Each perk.** One hero has only the perks in the row, and is compared with the same hero without any. 1,280 fights for each Discipline. The last digit is within the luck of the dice.
@@ -4036,7 +4038,7 @@ So heroes are a little stronger, and the Disciplines stay about as level as they
 | Might | +1 | +2 | +1 | +4 |
 | Grace | +1 | +3 | +2 | +7 |
 | Wits | +1 | +1 | +1 | +2 |
-| Presence | +1 | +2 | +1 | +2 |
+| Presence | 0 | +1 | 0 | +1 |
 | Guile | 0 | 0 | +1 | +2 |
 | Resolve | +1 | +1 | +3 | +3 |
 
@@ -4044,7 +4046,16 @@ The columns for 5 dots count both perks, averaged over all five Tiers, though th
 
 - **Grace is the strongest alone**, because *Roll with the Blow* halves a hit nobody else is there to take. In a party Grace and Resolve lead together (2.4 and 2.6 points, too close to call).
 - **Guile at 3 dots can't be judged here.** The heroes in the test hardly ever use a gambit, so a sure one is worth nothing to them. A player who uses gambits will get more from it.
-- **Presence depends on the Discipline.** With it, the best and worst Disciplines alone are 14 points apart instead of 7, because some Halo actives do far more than others.
+- **Presence was cut on 30 December 2026.** *Already Burning* used to start you at Halo 3, with your Halo active on from the first turn. That was worth 9 points alone to the Duellist and 7 to the Belligerent Knight, but 3 or less to most others. Now it starts you at Halo 1, and *Never Goes Out* works once you've reached Halo 3. Halo 2 was tried as well. 5,120 fights for each Discipline:
+
+| Points won alone | From Halo 3 | From Halo 2 | From Halo 1 |
+| --- | --- | --- | --- |
+| Average | +2.0 | +1.4 | +0.6 |
+| Duellist | +9.4 | +7.0 | +2.9 |
+| Belligerent Knight | +6.9 | +4.1 | +1.8 |
+| Halo-Bearer | +4.7 | +2.5 | +1.0 |
+| Best Discipline to worst (6 without the perk) | 14 | 9 | 7 |
+
 - **A fault in the test turned up.** It never made gambits cheaper for a hero with high Guile, so older results undervalue the old Guile. The old numbers above have that fixed.
 
 To play the old numbers, use `perks=False`:

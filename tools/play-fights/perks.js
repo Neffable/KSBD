@@ -48,7 +48,7 @@ const ATTRS = ['Might', 'Grace', 'Wits', 'Presence', 'Guile', 'Resolve'];
   const run = (perks, f, more, arg) => p.evaluate(async ([attrs, src, more, arg]) => {
     const T = KSBDPlay._t;
     const key = Object.keys(KSBDPlay.heroes).filter(k => KSBDPlay.heroes[k].base === 'cutter' && KSBDPlay.heroes[k].T === 3)[0], h = KSBDPlay.heroes[key];
-    h.attrs = Object.assign({ Might: 2, Grace: 2, Wits: 2, Presence: 2, Guile: 2, Resolve: 2 }, attrs); h.halo = h.attrs.Presence >= 3 ? 3 : 0;
+    h.attrs = Object.assign({ Might: 2, Grace: 2, Wits: 2, Presence: 2, Guile: 2, Resolve: 2 }, attrs); h.halo = h.attrs.Presence >= 3 ? 1 : 0;
     KSBDPlay.setup({ party: { [key]: 'me' }, enc: 'bridge', ask: false, speed: 0, seen: {}, scars: {}, ...more });
     for (;;) { const g = KSBDPlay.state(), w = g && g.waiting; if (w && w.kind === 'choose') w.resolve(w.ready[0]); if (w && w.kind === 'act' && !g.busy) break; await new Promise(r => setTimeout(r, 20)); }
     const g = KSBDPlay.state(), u = g.turn.u, foes = g.units.filter(x => x.side === 'foe'); g.fast = true; foes.forEach(x => { x.pos = u.pos; x.maxHP = x.HP = 500; if (x.kind === 'mob') x.bodies = x.startBodies = 90; x.def = Object.assign({}, x.def, { immune: [], fx: null }); });
@@ -71,7 +71,7 @@ const ATTRS = ['Might', 'Grace', 'Wits', 'Presence', 'Guile', 'Resolve'];
   A.deepEqual(await acts({ Wits: 2 }), [2, 2, 2]); A.deepEqual(await acts({ Wits: 4 }), [3, 2, 2]); A.deepEqual(await acts({ Wits: 5 }), [3, 3, 2]);
 
   const halo = at => fight(at, ({ u, T }) => { const h = u.halo; u.halo = 7; u.sigDrop = { to: 0 }; T.dropHalo(u); return [h, u.halo]; });
-  A.deepEqual(await halo({}), [0, 0]); A.deepEqual(await halo({ Presence: 3 }), [3, 0]); A.deepEqual(await halo({ Presence: 5 }), [3, 3]);
+  A.deepEqual(await halo({}), [0, 0]); A.deepEqual(await halo({ Presence: 3 }), [1, 0]); A.deepEqual(await halo({ Presence: 5 }), [1, 3]);
 
   const guile = await fight({ Guile: 5 }, async ({ u, f, T }) => {
     f.Def = 90; const r = [], g = async () => { u.F = 9; return (await T.gambit(u, f, 2, 'Feint', () => {}, { label: 'Feint', noReact: true })).hit; }, s = async () => { u.F = 9; return (await T.strike(u, f, 3, { noReact: true, noClash: true })).hit; };
@@ -97,12 +97,12 @@ const ATTRS = ['Might', 'Grace', 'Wits', 'Presence', 'Guile', 'Resolve'];
   // ---- characters saved before: the numbers come out, however often they're read
   const saved = await p.evaluate(() => {
     const mk = o => Object.assign({ name: 'Old', tier: 1, path: 'Iron', disc: 'Wall of Throne', Def: 7, HP: 21, armor: 3, guard: 3, edge: 2, hit: 1, F: 0, halo: 1, vigmax: 3, feintCost: 1, debtMax: 3, abil: [], loadout: [], gear: 'Spear (Medium)', pathArmor: 1, leveled: 1, attrs: { Might: 3, Grace: 3, Wits: 1, Presence: 3, Guile: 3, Resolve: 1 }, alts: [{ form: 'X', Def: 9, HP: 21, armor: 3, guard: 3, edge: 2, vigmax: 3 }] }, o);
-    localStorage.setItem('ksbd-play-roster-v1', JSON.stringify({ a: mk({ id: 'a' }), b: mk({ id: 'b', perks: 1 }) })); return 1;
+    localStorage.setItem('ksbd-play-roster-v1', JSON.stringify({ a: mk({ id: 'a' }), b: mk({ id: 'b', perks: 1 }), c: mk({ id: 'c', perks: 1, halo: 3 }), d: mk({ id: 'd', perks: 1, halo: 3, guard: 4 }), e: mk({ id: 'e', perks: 2, halo: 3 }) })); return 1;
   });
   await p.reload(); await p.waitForFunction(() => window.KSBDPlay);
   const read = () => p.evaluate(() => { const o = {}; Object.keys(KSBDPlay.heroes).filter(k => KSBDPlay.heroes[k].custom).forEach(k => { const h = KSBDPlay.heroes[k]; o[k.slice(-1)] = [h.Def, h.HP, h.F, h.halo, h.vigmax, h.feintCost, h.alts[0].Def, h.alts[0].HP]; }); return o; });
-  A.equal(saved, 1); A.deepEqual(await read(), { a: [6, 20, 0, 3, 5, 2, 8, 20], b: [7, 21, 0, 1, 3, 1, 9, 21] });
-  await p.evaluate(() => { KSBDPlay.ui.screen = 'setup'; KSBDPlay._t.render(); KSBDPlay._t.render(); }); A.deepEqual((await read()).a, [6, 20, 0, 3, 5, 2, 8, 20]);
+  A.equal(saved, 1); A.deepEqual(await read(), Object.assign({ a: [6, 20, 0, 1, 5, 2, 8, 20], b: [7, 21, 0, 1, 3, 1, 9, 21] }, Object.fromEntries([['c', 1], ['d', 3], ['e', 3]].map(([k, halo]) => [k, [7, 21, 0, halo, 3, 1, 9, 21]]))));
+  await p.evaluate(() => { KSBDPlay.ui.screen = 'setup'; KSBDPlay._t.render(); KSBDPlay._t.render(); }); A.deepEqual((await read()).a, [6, 20, 0, 1, 5, 2, 8, 20]);
   console.log('ok: characters saved before lose the old numbers and keep their dots');
   A.deepEqual(errs, []); await b.close(); srv.close();
 })().catch(e => { console.error(e); process.exit(1); });

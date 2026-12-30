@@ -87,7 +87,7 @@ def member(disc, T, rng, name):
     u.name = name
     only = table.TUNE['perks']
     if name == 'Hero' and isinstance(only, str):  # measuring a perk: the Hero has these (the 5-dot ones from Tier III) and no others
-        u.halo -= 3 * ('Already Burning' in u.perks)
+        u.halo -= 1 * ('Already Burning' in u.perks)
         late = [five for _, five in table.PERKS]
         table.set_perks(u, [p for p in only.split('+') if p != 'none' and (T >= 3 or p not in late)])
     return u
