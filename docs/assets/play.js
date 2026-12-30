@@ -8789,6 +8789,7 @@
   function petHtml(u) {
     var name = esc(u.name.split(" ")[0]) + "'s beast", open = '<span class="kp-pet" data-pet="' + petId(u) + '" style="--kp-pet:' + DICE.color(u) + '" title="' + esc(u.name + "'s beast: it has no HP and nothing can hurt it, but a foe can Press it for Flame.") + '">';
     if (D3.now) return open + '<span class="kp-tag3"><span class="kp-tn">' + name + '</span></span><span class="kp-body3"></span></span>'; // its model stands there
+    if (FIG.on) return open + '<span class="kp-av" style="--row:' + (2 + Math.round(G.enc.Z[u.pet.c].cy / 10)) + '"><span class="kp-cb"></span><span class="kp-cs">' + FIG.img("hound", "--k:0.8") + "</span></span></span>";
     return open + '<span class="kp-av">' + LOOKS.pic({ m: "hound" }, "kp-petpic") + '</span><span class="kp-tn">' + name + "</span></span>";
   }
   // who a blow is seen to come from: the beast, when it's the one that Strikes or Presses
@@ -15361,6 +15362,10 @@
     if (D3.now) return open + '<span class="kp-tag3"><span class="kp-tn">' + name3(u.name + downWord(u), (mob ? '<span class="kp-bd" title="Bodies left">×' + u.bodies + "</span>" : "") + guard) + '</span><span class="kp-hp3"><i style="width:' + Math.round(frac * 100) + "%;background:" + col + '"></i></span>' +
       '<span class="kp-num3">' + esc(nums) + '<span class="kp-f3">' + u.F + "</span>" + (buildsHalo(u) && u.halo && !dark ? '<span class="kp-h3">' + u.halo + "</span>" : "") + (u.will && !dark ? '<span class="kp-wi">◆' + u.will + "</span>" : "") + "</span>" +
       '<span class="kp-sts">' + statusChips(u).replace(/ title="[^"]*"/g, "") + "</span>" + wingBadge(u) + '</span><span class="kp-body3"></span></button>';
+    if (FIG.on) return open + '<span class="kp-av" style="--row:' + (2 + Math.round(G.enc.Z[u.pos].cy / 10)) + '">' + FIG.html(u) + '<span class="kp-cn">' +
+      (mob ? '<span class="kp-cnr"><span class="kp-cbd" title="Bodies left">×' + u.bodies + "</span></span>" : '<span class="kp-chp"><i style="width:' + Math.round(frac * 100) + "%;background:" + col + '"></i></span>' + (vfrac ? '<span class="kp-chp kp-cvig"><i style="width:' + Math.round(vfrac * 100) + '%;background:var(--kp-blue)"></i></span>' : "")) +
+      '<span class="kp-cnr">' + guard + (buildsHalo(u) && u.halo && !dark ? '<span class="kp-ha">' + u.halo + "</span>" : "") + '<span class="kp-fl">' + u.F + "</span>" + (u.will && !dark ? '<span class="kp-cbd">◆' + u.will + "</span>" : "") + "</span>" +
+      '<span class="kp-sts">' + statusChips(u).replace(/ title="[^"]*"/g, "") + "</span></span>" + wingBadge(u) + "</span></button>";
     return open +
       '<span class="kp-av" style="background:' + ring + '">' + (vfrac ? '<span class="kp-vring" style="background:conic-gradient(var(--kp-blue) ' + Math.round(vfrac * 360) + 'deg, transparent 0)"></span>' : "") +
       '<span class="kp-avi">' + face(u, mob ? u.bodies : initials(u.name)) + "</span>" +
@@ -15553,7 +15558,7 @@
     // each zone's box is its hex's bounding box; the hex inside it (pointy-
     // topped, or flat-topped when the map is on its side) is the tap target
     var hexIn = pt ? "0,50 25,0 75,0 100,50 75,100 25,100" : "50,0 100,25 100,75 50,100 0,75 0,25";
-    var hi = [], boxes = [];
+    var hi = [], boxes = [], flat = FIG.on && !D3.now, going = flat && UI.pending && (UI.pending.id === "Sprint" || UI.pending.id === "Rush"); // the cut-outs, and whether a move is being aimed
     var zpick = zonePick(me), asking = !!(askedMe() || {}).pick;
     Z.forEach(function (z) {
       var c = z.i, r = z.r;
@@ -15576,10 +15581,10 @@
       else if (zpick && zpick.indexOf(c) >= 0) evs += " kp-zpick" + (UI.pending.dest === c ? " kp-zpick-on" : "");
       else if (askFor("z", c) >= 0) evs += " kp-zpick";
       var traps = (G.traps || []).filter(function (tr) { return tr.z === c && alive(byId(tr.by)); });
-      boxes.push('<div class="kp-col kp-dz' + (reach ? " kp-reach" : "") + evs + (cls && D3.now ? '" data-zs="' + cls : "") + '" data-col="' + c + '" data-row="0" style="left:' + (bx[0] / W * 100).toFixed(3) + "%;top:" + (bx[1] / H * 100).toFixed(3) + "%;width:" + (bx[2] / W * 100).toFixed(3) + "%;height:" + (bx[3] / H * 100).toFixed(3) + "%;padding:" + pad.map(function (v) { return (v / W * 100).toFixed(2) + "%"; }).join(" ") + '">' +
+      boxes.push('<div class="kp-col kp-dz' + (reach ? " kp-reach" : "") + (flat && / kp-zs-card/.test(cls) ? " kp-carded" : "") + evs + (cls && D3.now ? '" data-zs="' + cls : "") + '" data-col="' + c + '" data-row="0" style="left:' + (bx[0] / W * 100).toFixed(3) + "%;top:" + (bx[1] / H * 100).toFixed(3) + "%;width:" + (bx[2] / W * 100).toFixed(3) + "%;height:" + (bx[3] / H * 100).toFixed(3) + "%;padding:" + pad.map(function (v) { return (v / W * 100).toFixed(2) + "%"; }).join(" ") + '">' +
         '<svg class="kp-hexo" viewBox="0 0 100 100" preserveAspectRatio="none"><polygon class="kp-hexp" points="' + hexIn + '">' + (reach ? "<title>" + esc(reach) + "</title>" : "") + "</polygon></svg>" +
         (pp ? '<span class="kp-aoetag">' + esc(pp.tag) + "</span>" : "") +
-        '<div class="kp-colh"><span class="kp-zn">' + esc(z.name) + "</span>" + (lab ? '<span class="kp-zr">' + esc(lab) + "</span>" : "") + chips +
+        '<div class="kp-colh">' + (flat ? '<span class="kp-cl">' : "") + '<span class="kp-zn">' + esc(z.name) + "</span>" + (lab ? '<span class="kp-zr">' + esc(lab) + "</span>" : "") + (flat ? "</span>" : "") + chips +
         traps.map(function (tr) { return '<span class="kp-feat kp-f-trap kp-fi" title="' + esc(byId(tr.by).name + "'s " + (tr.line ? "line" : "trap") + " (" + tr.name + ")" + (tr.line ? ": a foe that crosses or attacks across it is hurt and stopped" : (tr.own ? ", hidden from foes" : "") + ": springs on the first foe to " + (tr.leave ? "enter or leave" : "enter"))) + '">' + (tr.line ? "┅" : "⌖") + "</span>"; }).join("") + 
         heroes().filter(function (b) { return alive(b) && b.post && b.post.z === c; }).map(function (b) { return '<span class="kp-feat kp-fi" title="' + esc(b.name + "'s sworn ground (Sworn Ground)") + '">⛨</span>'; }).join("") + "</div>" +
         (mi ? '<span class="kp-mv' + (mi.cost === "Move" ? " kp-mv-plain" : "") + '"><b>' + esc(mi.cost) + "</b>" + mi.notes.map(function (n) { return "<i>" + n + "</i>"; }).join("") + "</span>" : "") +
@@ -15588,7 +15593,7 @@
         us.filter(function (u) { return u.side === "pc"; }).map(token).join("") +
         us.filter(function (u) { return u.side === "foe"; }).map(token).join("") + "</div></div>");
     });
-    return '<div class="kp-mapwrap"><div class="kp-mapz"><div class="kp-board kp-dmap' + (pt ? " kp-port" : "") + (SCENE.can(e) || D3.now ? " kp-painted" : "") + (D3.now ? " kp-3d" : "") + '" style="--kp-ar:' + W + " / " + H + '">' + (D3.now ? "" : '<svg class="kp-msvg" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" aria-hidden="true"><g' + (pt ? ' transform="matrix(0 1 1 0 0 0)"' : "") + ">" + mapBase(e) + (mapFills() && !SCENE.can(e) ? mapPast(e) : "") + hi.join("") + "</g></svg>" + '<div class="kp-amb kp-amb-' + esc(e.map.bg || "none") + '" aria-hidden="true"></div>') + boxes.join("") + "</div></div></div>" + (APP ? "" : sceneHtml());
+    return '<div class="kp-mapwrap"><div class="kp-mapz"><div class="kp-board kp-dmap' + (pt ? " kp-port" : "") + (SCENE.can(e) || D3.now ? " kp-painted" : "") + (D3.now ? " kp-3d" : "") + (flat ? " kp-cut" : "") + (going ? " kp-naming" : "") + '" style="--kp-ar:' + W + " / " + H + '">' + (D3.now ? "" : '<svg class="kp-msvg" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" aria-hidden="true"><g' + (pt ? ' transform="matrix(0 1 1 0 0 0)"' : "") + ">" + mapBase(e) + (mapFills() && !SCENE.can(e) ? mapPast(e) : "") + hi.join("") + "</g></svg>" + '<div class="kp-amb kp-amb-' + esc(e.map.bg || "none") + '" aria-hidden="true"></div>') + boxes.join("") + "</div></div></div>" + (APP ? "" : sceneHtml());
   }
   // What stepping into zone (c, r) would do for the hero whose turn it is.
   // Mirrors freeMove() and the Sprint action. Returns null if the step isn't possible.
@@ -16456,7 +16461,7 @@
       '' + (NET.setupHtml ? NET.setupHtml() : "") + '<h3>3. Options</h3>' + (inArena ? foesBy : "") + '<label class="kp-chk"><input type="checkbox" data-ask ' + (s.ask ? "checked" : "") + "> Ask me before my heroes react (clash, Plant the Staff, Fold Away…)</label>" +
       '<label class="kp-chk"><input type="checkbox" data-confirm ' + (s.confirm !== false ? "checked" : "") + "> Show what an action does before using it (untick and one that needs no target starts on the first tap)</label>" +
       '<label class="kp-chk"><input type="checkbox" data-hidefoes ' + (hidesFoes() ? "checked" : "") + "> Hide the foes' stats: players see only Flame, Guard and whether a foe is bloodied. Its moves show once it has used them, and your attacks narrow down its Defense and Armor" + (NET.on ? ". Whoever runs the foes still sees everything" : "") + "</label>" +
-      speedRow() + diceRow() + LOW.row() +
+      speedRow() + diceRow() + LOW.row() + FIG.row() +
       '<div class="kp-row">' + (camp ? CAMP.goHtml() : arena ? CAMP.arena.introGo() : '<button type="button" class="kp-btn kp-main" data-cmd="start"' + (n && (!built || FIGHTS.ready()) ? "" : " disabled") + ">Start the fight</button>") + "</div>" +
       '<p class="kp-hint">Your characters, maps, fights and campaigns are saved only in this browser. <a href="' + (APP ? "backup/" : "../../app/backup/") + '">Back them up or load a backup</a>.</p></div>';
   }
@@ -16717,7 +16722,7 @@
     var spots = APP && keepPanes(), spot = viewSpot(), shift = null, fresh = true;
     if (APP) {
       lastWide = wideApp(); var page = appHtml(); // after a lesson's or the last drawing, or for another map or another way to show it, all of it is new
-      fresh = PATCH.draw(page, TUT.on || G.over ? NaN : [G.enc.id, D3.now, lastWide, onSide(), LOW.on, window.innerWidth, window.innerHeight].join());
+      fresh = PATCH.draw(page, TUT.on || G.over ? NaN : [G.enc.id, D3.now, lastWide, onSide(), LOW.on, FIG.on, window.innerWidth, window.innerHeight].join());
     }
     else root.innerHTML = '<div class="kp">' +
       '<div class="kp-top"><b>' + esc(G.enc.name) + '</b><span class="kp-pill">Round ' + G.round + "</span>" +
@@ -16839,7 +16844,8 @@
       });
       return got;
     }
-    var head = dz.querySelector(".kp-colh"), under = best(head.offsetTop + head.offsetHeight), over = under.d >= Math.min(30, most) ? under : best(0), got = over.d > under.d ? over : under;
+    if (FIG.on) most = Math.min(most, W * 0.36); // they stand taller than their place, over whoever is behind
+    var head = FIG.on ? { offsetTop: H * 0.24, offsetHeight: 0 } : dz.querySelector(".kp-colh"), under = best(head.offsetTop + head.offsetHeight), over = under.d >= Math.min(30, most) ? under : best(0), got = over.d > under.d ? over : under;
     if (!got.d) return false;
     dz.classList.add("kp-pack"); dz.dataset.packed = "1"; if (got === over && over !== under) dz.classList.add("kp-nohead");
     box.style.setProperty("--d", got.d + "px");
@@ -16873,7 +16879,7 @@
       o = clean(o) || { m: "", z: 1 };
       function b(k, v, on, text, cls) { return '<button type="button" class="' + cls + (on ? " kp-on" : "") + '" aria-pressed="' + on + '" ' + attrs + ' data-look-' + k + '="' + v + '"' + (off || "") + ">" + text + "</button>"; }
       return '<div class="kp-looks" role="group" aria-label="Model">' + ALL.map(function (a) { return b("m", a[0], a[0] === o.m, (a[0] ? '<img src="' + esc(src(a[0])) + '" alt="" loading="lazy" draggable="false">' : '<i aria-hidden="true">?</i>') + "<span>" + esc(a[1]) + "</span>", "kp-look"); }).join("") + "</div>" +
-        '<div class="kp-row kp-looksize" role="group" aria-label="Size">' + SIZES.map(function (s) { return b("z", s[0], s[0] === o.z, s[1], "kp-btn kp-sm"); }).join("") + '</div><p class="kp-hint">Models stand on the 3D map, on computers. On the flat map its picture is on the token.</p>';
+        '<div class="kp-row kp-looksize" role="group" aria-label="Size">' + SIZES.map(function (s) { return b("z", s[0], s[0] === o.z, s[1], "kp-btn kp-sm"); }).join("") + '</div><p class="kp-hint">Models stand on the 3D map, on computers. On the flat map it is a paper cut-out, or a picture in a round icon.</p>';
     }
     // foes who can share another's model: Layla Brimstone is a Gun Witch, a knight's master is a knight, and a satrap dresses in gold like a warlord
     var SAME = { "layla-brimstone": "gun-witch", "imperial-satrap": "golden-army-warlord", "belligerent-knight-master": "belligerent-knight", warband: "wardevil", "void-drift-devils": "unbound-devil", "thorn-knight-captain": "6-juggernaut-star", "thorn-outrider": "6-juggernaut-star", "thorn-lance": "6-juggernaut-star" };
@@ -16921,6 +16927,10 @@
     };
     return self;
   })();
+  // standing figures on the flat map (play-figures.js), in the app only
+  var FIG = APP && window.KSBDFigures ? window.KSBDFigures({ esc: esc, base: LOOKS.base, dress: dressOf, wears: function (u) { return D3.wears(u); },
+    known: function (k) { return LOOKS.ALL.some(function (a) { return a[0] === k; }); }, crest: function (u) { return GAME.icon ? GAME.icon(GAME.crest(u)) : esc(initials(u.name)); },
+    changed: function () { zoom.enc = null; UI.followed = null; } }) : { on: false, row: function () { return ""; } };
   var D3 = (function () {
     var self = { now: false }, lib = "", lost = 0, view = null, src = "", painted = {}, floorOf = null, zs = {}, toks = [], held = null, touch = null, hands = false, key = null, peek = null;
     var mouse = window.matchMedia("(hover: hover) and (pointer: fine)");
@@ -17005,11 +17015,13 @@
       view.setPlace(place3(e, id)); view.setLive(live3(e, feats)); under3(e);
       if (floorOf !== id) { floorOf = id; [50, portrait() ? 130 : 170].forEach(function (ppu) { SCENE.floor(e, 0.35, ppu, function (cv) { if (view && floorOf === id) view.setFloor(cv); }); }); } // a rough one at once, then a sharp one
     }
+    // the models someone could be in, best first
+    self.wears = function (u) { var m = (dressOf(u) || { m: "" }).m; return m === "plain" ? [m] : [m, lent(u) || twin(u) || first(u), u.tpl || u.key || u.def && u.def.key || "", LOOKS.SAME[u.tpl || u.key] || ""]; };
     function unit3(u) {
       var c = u.side === "pc" ? DICE.color(u) : "#7d3226", tok = root.querySelector('.kp-board .kp-tok[data-unit="' + u.id + '"]'), has = function (n) { return tok && tok.classList.contains(n); };
       var dr = dressOf(u) || { m: "", z: 1 }, as = u.kind === "mob" ? "crowd of foes" : u.side === "pc" ? "hero" : "foe";
       return { id: u.id, zone: u.pos, side: u.side, up: alt(u), color: c, size: dr.z * (u.kind === "Legend" ? 1.45 : u.kind === "elite" || lent(u) === "jagganoth" ? 1.2 : u.crew ? 0.85 : 1), bodies: u.kind === "mob" ? Math.max(1, u.bodies) : 0, down: !!u.down,
-        looks: dr.m === "plain" ? [as] : [dr.m, lent(u) || twin(u) || first(u), u.tpl || u.key || u.def && u.def.key || "", LOOKS.SAME[u.tpl || u.key] || "", as],
+        looks: dr.m === "plain" ? [as] : self.wears(u).concat(as),
         ring: has("kp-askhot") ? "#fff0b0" : has("kp-tgtable") ? u.side === "pc" ? "#58e0cc" : "#ff6a48" : has("kp-act") ? "#ffd77e" : has("kp-sel") ? "#e0523c" : has("kp-ready") ? "#58e0cc" : "" };
     }
     function pet3(u) { return { id: petId(u), zone: u.pet.c, side: "pc", up: 0, color: DICE.color(u), size: 1, bodies: 0, down: false, looks: ["hound"], ring: "", pet: true }; }
@@ -17330,7 +17342,7 @@
     window.addEventListener("resize", function () { if (peek) setTimeout(peekShow, 90); });
     self.view = function () { return view; };
     // most hexes don't show their names here, so tapping one opens its card, unless a tap there does something: its name, or null
-    self.named = function (el) { return self.now && !myPush() && el.matches(".kp-hexp") && !el.closest(".kp-reach, .kp-zpick") ? el.closest(".kp-col").querySelector(".kp-colh") : null; };
+    self.named = function (el) { return (self.now || FIG.on) && !myPush() && el.matches(".kp-hexp") && !el.closest(".kp-reach, .kp-zpick") ? el.closest(".kp-col").querySelector(".kp-colh") : null; };
     window.addEventListener("resize", function () { if (self.now && G && UI.screen === "play") setTimeout(function () { if (self.now && UI.screen === "play") { UI.still = true; self.attach(); if (!hands) { key = null; start3(); follow(); } } }, 90); });
     return self;
   })();
@@ -17391,10 +17403,20 @@
   }
   // Move the map as little as it takes to show the first of these boxes and as many
   // of the rest as fit with it, clear of the panels. Returns how far it went.
+  // where a standing figure is on the screen from head to foot: it's taller than its place on the ground
+  function headToFoot(e) {
+    var q = e.getBoundingClientRect(), tall = e.querySelector(".kp-cs").getBoundingClientRect().height;
+    return { left: q.left, right: q.right, top: q.top - tall, bottom: q.bottom + tall * 0.5 };
+  }
   function frame(els, mid, room) {
     var v = mapView(), f = room || mapFree(), log = root.querySelector(".kpa-log"), c = log && log.getBoundingClientRect(), best = null;
     var x0 = v.scrollLeft, y0 = v.scrollTop, g = 8, rs = els.map(function (e) { return e.getBoundingClientRect(); });
     if (!rs.length) return null;
+    // everyone's place on the map first, then their heads, then the steps
+    if (FIG.on && !D3.now) {
+      var up = els.filter(function (e) { return e.querySelector(".kp-cs") && e.classList.contains("kp-tok"); }), last = els.lastIndexOf(up[up.length - 1]) + 1;
+      rs.splice.apply(rs, [last, 0].concat(up.map(headToFoot))); els = els.slice(0, last).concat(up.map(function () { return null; }), els.slice(last));
+    }
     // the log takes the bottom left corner: stay above it or to the right of it
     (c ? [{ l: f.left, r: f.right, b: c.top }, { l: c.right, r: f.right, b: f.bottom }] : [{ l: f.left, r: f.right, b: f.bottom }]).forEach(function (a) {
       var l = a.l + g, r = a.r - g, t = f.top + g, b = a.b - g, u = null;
@@ -17408,7 +17430,7 @@
       var n = 0, seen = 0; // anyone on the map counts for more than all the hexes they could go to
       rs.forEach(function (q, i) {
         var L = q.left - x + x0, R = q.right - x + x0, T = q.top - y + y0, B = q.bottom - y + y0;
-        if (L >= f.left - 2 && R <= f.right + 2 && T >= f.top - 2 && B <= f.bottom + 2 && !(c && L < c.right && B > c.top)) { seen++; n += !i ? 100000 : els[i].classList.contains("kp-tok") ? 200 : 1; }
+        if (L >= f.left - 2 && R <= f.right + 2 && T >= f.top - 2 && B <= f.bottom + 2 && !(c && L < c.right && B > c.top)) { seen++; n += !i ? 100000 : !els[i] ? 2 : els[i].classList.contains("kp-tok") ? 200 : 1; }
       });
       var far = Math.abs(x - x0) + Math.abs(y - y0);
       if (!best || n > best.n || n === best.n && far < best.far) best = { n: n, all: seen === rs.length, far: far, x: x, y: y };
@@ -18342,6 +18364,7 @@
   function unitCard(u) { return statCard(u); }
   function placePop() {
     clearLinks();
+    if (FIG.on) root.querySelectorAll(".kp-cut .kp-dz").forEach(function (z) { z.classList.toggle("kp-carded", !!UI.card && UI.card.type === "zone" && +z.dataset.col === UI.card.col); }); // it says its name on the map
     if (!UI.card || !G || UI.screen === "setup") { pop.hidden = true; return; }
     var html, anchor;
     if (UI.card.type === "zone") { html = zoneCard(UI.card.col, UI.card.row); anchor = root.querySelector('.kp-col[data-col="' + UI.card.col + '"][data-row="' + UI.card.row + '"] ' + (UI.card.hover ? ".kp-hexp" : ".kp-colh")); }
@@ -18784,6 +18807,7 @@
     if (ds.confirm !== undefined && el.tagName === "INPUT") { UI.setup.confirm = el.checked; saveSetup(); return; }
     if (ds.musicset) { setMusic(ds.musicset); return; }
     if (ds.soundset) { setVolume(ds.soundset); return; }
+    if (ds.figset) { FIG.set(ds.figset === "on"); render(); return; }
     if (ds.lowset) { LOW.set(ds.lowset === "on"); render(); return; }
     if (ds.diceset) { try { localStorage.setItem(diceKey(), ds.diceset); } catch (e) { /* no storage */ } render(); return; }
     if (ds.speedset !== undefined) { UI.setup.speed = +ds.speedset; saveSetup(); render(); return; }
@@ -18919,7 +18943,7 @@
 
   // test hook: lets an automated check read the state and run fights
   window.KSBDPlay = {
-    state: function () { return G; }, d3: D3, resume: resumeFight, saved: savedFight, ui: UI, campaigns: CAMP, newGame: newGame, heroes: HEROES, foes: FOES, encounters: ENCOUNTERS, maps: MAPS, fights: FIGHTS, monsters: MONS, looks: LOOKS, tut: TUT, net: NET, bag: BAG, base: BASE,
+    state: function () { return G; }, d3: D3, resume: resumeFight, saved: savedFight, ui: UI, campaigns: CAMP, newGame: newGame, heroes: HEROES, foes: FOES, encounters: ENCOUNTERS, maps: MAPS, fights: FIGHTS, monsters: MONS, looks: LOOKS, figures: FIG, tut: TUT, net: NET, bag: BAG, base: BASE,
     setup: function (o) { Object.keys(UI.setup.scarred || {}).forEach(clearScars); Object.assign(UI.setup, { wounds: {}, halo: {}, soul: {} }, o); UI.screen = "play"; if (G) G.token = {}; newGame(); },
     // for the movement tests
     _t: { coverStops: coverStops, fireReady: fireReady, rollAttack: rollAttack, summonTurns: summonTurns,
@@ -18933,7 +18957,7 @@
   };
 
   if (GAME.init) GAME.init({ esc: esc, toolsFor: toolsFor, UI: UI, root: root, APP_HOME: APP_HOME, HEROES: HEROES, FOES: FOES, ENCOUNTERS: ENCOUNTERS, MAPS: MAPS, CAMP: CAMP, NET: NET, TUT: TUT,
-    state: function () { return G; }, render: render, wide: wideApp, portrait: portrait, saved: savedFight, encOf: findEnc, soundOn: soundOn, sfx: sfx, speedRow: speedRow, diceRow: diceRow, lowRow: LOW.row, soundRow: soundRow, musicRow: musicRow, audio: function () { return MUS.play && SND.context && soundOn() && musicLevel() !== "off" ? SND.context() : null; }, saveSetup: saveSetup, reducedMotion: reducedMotion, mapFree: mapFree, clamp: clamp,
+    state: function () { return G; }, render: render, wide: wideApp, portrait: portrait, saved: savedFight, encOf: findEnc, soundOn: soundOn, sfx: sfx, speedRow: speedRow, diceRow: diceRow, lowRow: LOW.row, figRow: FIG.row, soundRow: soundRow, musicRow: musicRow, audio: function () { return MUS.play && SND.context && soundOn() && musicLevel() !== "off" ? SND.context() : null; }, saveSetup: saveSetup, reducedMotion: reducedMotion, mapFree: mapFree, clamp: clamp,
     logLines: function (n) { return G.log.slice(-n).map(logText); } }); // as the players see them
   if (NET.guest) CAMP.leave();
   CAMP.arena.register(); // the rules page can reload in the middle of a run
