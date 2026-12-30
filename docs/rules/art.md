@@ -298,7 +298,6 @@ A few martial style nodes need a Word instead of a tree node (written "Word (Wor
 | Node | Style | Needs the Word |
 | --- | --- | --- |
 | *Sever the Distance* | [The Art of Cutting](styles.md#the-art-of-cutting) | Space |
-| *Fold the Wind* | [Flying Snow](styles.md#flying-snow) | Self |
 | *Arrow Through the Fold* | [Shivering Arrow](styles.md#shivering-arrow) | Space |
 | *Knit the Meridians* | [Medicine Palm](styles.md#medicine-palm) | Flesh |
 | *Stone That Listens* | [Diamond Soul](styles.md#diamond-soul) | Stone |

@@ -109,7 +109,7 @@ Roll a d6 for each dot in the action and each dot in the Attribute that fits, an
 | **Tier** | How powerful you are, from I to V ([Power scale](power-scale.md)) |
 | **Upgrade** | Makes an ability you already have better. It never takes a place in your loadout |
 | **Vigor** | A shield that takes damage before your HP does |
-| **Wager** | The Flame you put behind a Strike or a clash |
+| **Wager** | The Flame you put behind a Strike or a clash. A Strike that hits spends all of it. One that misses costs 1, or everything if it was Declared |
 | **Will die** | A sorcerer's die. It grows every turn and is spent to make spells and Strikes stronger ([The Art](disciplines.md#art)) |
 | **Wound** | What you get when you're defeated. It locks away a quarter of your HP until you've rested ([Recovery](beyond-combat.md#recovery)) |
 | **XP** | What you earn by playing and spend on new techniques ([Experience](trees.md#experience-growing-between-tiers)) |

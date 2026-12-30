@@ -187,7 +187,7 @@ A stealth killer.
 
 A counter-fighter.
 
-- **Core trait, *Challenge***: Target one foe at the start of a fight. You get +1 Defense against it, and your Strikes against it deal +1 damage.
+- **Core trait, *Challenge***: Target one foe at the start of a fight. You get +1 Defense against it, and your Strikes against it deal +2 damage.
 - **Halo active, *Riposte***: Once a round, when your challenged foe Strikes you from within your reach, hit or miss, it takes damage equal to your damage bonus, minus its Armor (at least 1). You don't roll, and it costs no Flame and no interrupt.
 - **Signature, *Perfect Counter*** · Action: Spend Flame as one wager. Until your next turn, every attack against you misses and is answered by a Strike with that whole wager. These Strikes ignore Guard.
 

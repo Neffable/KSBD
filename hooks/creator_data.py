@@ -103,7 +103,7 @@ OWN_WORDS = {
     "Twenty Five Purities Path": r"\bClarity\b|\bthe eye\b|\bclear moment\b|\bStill Water\b",
 }
 # ...and these, which name such a thing but do something without it too
-OWN_NOT = {"Kettle Body", "Fold the Wind", "Fingertip Push", "Nowhere to Hide"}
+OWN_NOT = {"Kettle Body", "High Ground Always", "Fingertip Push", "Nowhere to Hide"}
 
 
 def own_form(tree, form, node):
@@ -412,7 +412,7 @@ def parse_disciplines(docs):
 
 TYPES = ("Passive", "Active", "Interrupt", "Gambit", "Upgrade", "Stance")
 COUNTS = {"one": 1, "two": 2, "three": 3, "four": 4}
-BRANCH = re.compile(r"^\*\*Branch: (.+?)\*\*(?: \((.+?)\))?\. Keystone \*\*(.+?)\*\*\.$", re.M)
+BRANCH = re.compile(r"^\*\*(?:Branch|Arm): (.+?)\*\*(?: \((.+?)\))?\. Keystone \*\*(.+?)\*\*\.$", re.M)
 # The Shadow Arts is a web (styles.md#the-web): a ring of tricks with no keystone, then
 # parts where every Tier IV ability is one. "Moth clan" in a Needs cell is the clan you're in.
 WEB_BRANCH = re.compile(r"^\*\*Branch: (.+?)\*\*(?: \((.+?)\))?\.( Keystones at Tier IV\.)?$", re.M)
@@ -432,6 +432,10 @@ FIRST_ELEMENT, ELEMENTS = "Your first element", {"Any two elements": 2, "All fiv
 RING = re.compile(r"^\*\*(Ring|Side trip): (.+?)\*\*(?: \((.+?)\))?\.( Every ability on this ring is a keystone\.)?$", re.M)
 # Crashing Wave has currents (styles.md#the-currents): they meet and split, and one of the four has no keystone.
 CURRENT = re.compile(r"^\*\*Current: (.+?)\*\*(?: \((.+?)\))?\.(?: Keystone \*\*(.+?)\*\*\.)?$", re.M)
+# Krayu Mat is a way out (styles.md#the-way-out): three stages one above the other, two wings beside each, and
+# Aguray Mat, whose last node needs any three of the others. The first node of a wing opens it, and so does the flower.
+PATH = re.compile(r"^\*\*Path: (.+?)\*\*(?: \((.+?)\))?\.(?: Keystone \*\*(.+?)\*\*\.|( Keystones at Tier IV\.))?$", re.M)
+STAGES, WINGS, PETALS = 0, 1, 2
 ANY_OF = re.compile(r"^Any (two|three) of (.+)$")
 
 
@@ -494,9 +498,15 @@ def parse_trees(docs, fname, kind):
         else:
             t["form"] = {"name": plain(fm.group(1)), "text": plain(fm.group(2))}
             heads = list((WEB_BRANCH if web else BRANCH).finditer(body))
+            if "\n**Arm: " in body:
+                t["flake"] = True  # Flying Snow's snowflake (styles.md#the-snowflake): a ring joins its arms, so its needs go round
             if not heads and CURRENT.search(body):
                 heads = list(CURRENT.finditer(body))
                 t["currents"] = True
+            if not heads and PATH.search(body):
+                heads = list(PATH.finditer(body))
+                t["wings"] = True
+                _need(len(heads) == 3, where, "its three 'Path:' lines: the stages, the wings and the petals")
             if not heads:
                 heads = list(RING.finditer(body))
                 t["rings"] = True
@@ -535,10 +545,12 @@ def parse_trees(docs, fname, kind):
                     ring = next((i for i, b in enumerate(branches) if b["name"] == anyof.group(2)), None)
                     _need(t.get("rings") and ring is not None, where, f"the ring that {n['name']} needs, further up")
                     n["any"], n["needs"] = {"n": COUNTS[anyof.group(1)], "b": ring}, _needs("Form")
+                if t.get("wings") and plain(needs) == "Any three petals":
+                    n["any"], n["needs"] = {"n": 3, "b": bi, "what": "petals"}, _needs("Form")
                 _need(n["type"] != "Upgrade" or n["upgrades"], where, f"the target of upgrade {n['name']}")
                 if n["type"] in ("Passive", "Interrupt", "Upgrade") and not side and own_form(head, t["form"]["name"], n):
                     n["own"] = True
-                if web and bm.group(3) and n["tier"] == 4:
+                if (web and bm.group(3) or t.get("wings") and bm.group(4)) and n["tier"] == 4:
                     n["keystone"] = True
                 if side and bm.group(4):
                     n["free"] = True  # given, not bought, once its needs are met
@@ -549,15 +561,24 @@ def parse_trees(docs, fname, kind):
             if n["type"] == "Upgrade" and kinds.get(n["upgrades"]) not in (None, "Passive", "Interrupt", "Upgrade"):
                 n.pop("own", None)
         t["branches"], t["nodes"] = branches, nodes
-        wants = r"needs ([^)]+)" if side else r"(\w+) keystones?(?: and the tricks of (?:six) clans)?"
+        wants = r"needs ([^)]+)" if side or t.get("wings") else r"(\w+) keystones?(?: and the tricks of (?:six) clans)?"
         cm = re.search(r"^\*\*Capstone \(Tier V, " + wants + r"\):\*\*\s+\*\*(.+?)\*\*(?: · ([A-Za-z +]+))?:\s*(.*)$", body, flags=re.M)
-        _need(cm and (side or cm.group(1) in COUNTS), where, "the capstone")
+        _need(cm and (side or t.get("wings") or cm.group(1) in COUNTS), where, "the capstone")
         _need(cm.group(3) is None or slot_ok(cm.group(3)), where, "the capstone's turn slot")
-        t["capstone"] = {"name": plain(cm.group(2)), "text": plain(cm.group(4)), "keys": 0 if side else COUNTS[cm.group(1)], "slot": cm.group(3)}
+        t["capstone"] = {"name": plain(cm.group(2)), "text": plain(cm.group(4)), "keys": 0 if side or t.get("wings") else COUNTS[cm.group(1)], "slot": cm.group(3)}
         if web:
             t["capstone"]["clans"] = 6
         if side:
             t["capstone"]["needs"] = _needs(cm.group(1))
+        if t.get("wings"):
+            last = re.match(r"(.+) and any five wings$", cm.group(1))
+            _need(last, where, "'needs <the last stage> and any five wings' on the capstone")
+            t["capstone"]["needs"], t["capstone"]["wings"] = _needs(last.group(1)), 5
+            stages = [n["name"] for n in nodes if n["branch"] == STAGES]
+            for n in nodes:
+                if n["branch"] == WINGS and n["needs"][0][0]["n"] in stages or n["name"] == branches[PETALS]["keystone"]:
+                    n["wing"] = True
+            _need(sum(1 for n in nodes if n.get("wing")) == 7, where, "six wings and the flower")
         for n in nodes + [t["capstone"]]:
             box = weapon_box(n, nodes)
             if box:
@@ -780,11 +801,13 @@ def link_trees(trees, fname_of, words=()):
                     if n["branch"] == bi and n.get("any"):
                         _need(sum(x["branch"] == n["any"]["b"] and x["tier"] <= n["tier"] for x in t["nodes"]) >= n["any"]["n"], where, f"enough nodes on the ring before {n['name']}")
                 continue
-            if t.get("currents") and not br["keystone"]:
+            if (t.get("currents") or t.get("wings")) and not br["keystone"]:
                 continue
             k = next((x for x in t["nodes"] if x["name"] == br["keystone"]), None)
             _need(k and k["branch"] == bi and k["tier"] == 4, where, f"the keystone of branch {br['name']}")
             k["keystone"] = True
+            if k.get("any"):
+                _need(sum(x["branch"] == bi and x is not k for x in t["nodes"]) >= k["any"]["n"], where, f"enough petals before {k['name']}")
         # Reachable: repeat until every node has some way in.
         got, changed = {"root"}, True
         while changed:
@@ -1021,7 +1044,7 @@ def _compact_layout(L, shapes, name=""):
     }
     if L.get("shape"):  # a tree with a picture of its own
         out.update(shape=L["shape"], look=shapes.css_vars(L["look"]), disc=L["disc"], names=L["names"], min=L["min"],
-                   wedges=L.get("wedges"), art=_art_link(L, name) if L["shape"] == "figure" else L["art"], over=L["over"], marks=[[k, r(x), r(y)] for k, x, y in L["marks"]])
+                   wedges=L.get("wedges"), art=_art_link(L, name) if L["shape"] in ("figure", "flake") else L["art"], over=L["over"], marks=[[k, r(x), r(y)] for k, x, y in L["marks"]])
     return out
 
 
@@ -1086,8 +1109,10 @@ _words_blob = "[]"
 _word_pages_skipped = set()
 
 
-def _fx_script():
-    return (f'<script type="application/json" id="ksbd-play-fx">{_fx_blob}</script>'
+def _fx_script(up):
+    rel = "assets/keywords.js"  # the notes over the tutorials' rules words
+    return (f'<script type="application/json" id="ksbd-keywords">{_words_blob}</script><script src="{up}{rel}?v={_versions[rel]}"></script>'
+            f'<script type="application/json" id="ksbd-play-fx">{_fx_blob}</script>'
             f'<script type="application/json" id="ksbd-play-foes">{_foes_blob}</script>'
             f'<script type="application/json" id="ksbd-play-blocks">{_blocks_blob}</script>'
             f'<script type="application/json" id="ksbd-play-items">{_items_blob}</script>'
@@ -1180,7 +1205,7 @@ def on_post_page(output, page, config, **kwargs):
         j = output.rfind("<script", 0, i)
         if i < 0 or j < 0:
             raise RulesFormatError(f"creator_data: {APP_PAGE} lost its play.js script tag")
-        output = output[:j] + _fx_script() + output[j:]
+        output = output[:j] + _fx_script("../") + output[j:]
         output = output.replace('<div id="ksbd-play" ', f'<div id="ksbd-play" data-version="{_build_version(config)}" ', 1)
         # before the scripts: play-notes.js reads it as the app starts
         output = output.replace("<noscript>", f'<script type="application/json" id="ksbd-play-notes">{_notes_blob}</script><noscript>', 1)
@@ -1203,7 +1228,7 @@ def on_page_content(html, page, **kwargs):
     if page.file.src_uri == PLAY_PAGE:
         if PLAY_PLACEHOLDER not in html:
             raise RulesFormatError(f"creator_data: {PLAY_PAGE} lost its script placeholder")
-        return html.replace(PLAY_PLACEHOLDER, _fx_script() + "".join(
+        return html.replace(PLAY_PLACEHOLDER, _fx_script("../../") + "".join(
             f'<script src="../../{rel}?v={_versions[rel]}"></script>' for rel in ("assets/play-scene.js", "assets/play-sound.js", "assets/play-music.js", "assets/play-maps.js", "assets/play-moves.js", "assets/play-monsters.js", "assets/play-fights.js", "assets/play-items.js", "assets/play-arena.js", "assets/play-campaign.js", "assets/play-together.js", "assets/play.js", "assets/play-tutorial.js")))
     if page.file.src_uri not in CREATOR_PAGES:
         return html

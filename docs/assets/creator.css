@@ -615,6 +615,7 @@
 .kc-medges .mark.own { fill: #ffd98a; }
 .kc-medges .glow { fill: #ffc861; opacity: 0.45; }
 #ksbd-creator .shape .kc-mnode { align-items: center; justify-content: flex-start; gap: 0; padding: 4.5px 3px; overflow: visible; text-align: center; background: var(--s-pb); border: 1.5px solid var(--s-pl); border-radius: 5px; color: var(--s-ft); box-sizing: border-box; }
+#ksbd-creator .shape.flake .kc-mnode { justify-content: center; }
 #ksbd-creator .shape .kc-mnode b { font-size: 12px; line-height: 14px; }
 #ksbd-creator .shape .kc-mnode .k { font-size: 8px; line-height: 11px; font-weight: 700; letter-spacing: 0.08em; color: #e6bb58; }
 #ksbd-creator .shape .kc-mnode .x { font-size: inherit; color: #ffd35c; }
@@ -648,8 +649,8 @@
 .kc-map.wedges .wg.key { stroke: #e6bb58; stroke-width: 2.8; }
 .kc-map.wedges .wg.open { fill: color-mix(in srgb, var(--wf) 82%, #e6bb58); }
 .kc-map.wedges .wg.own { fill: #b26f12; stroke: #ffd98a; stroke-width: 3; }
-.kc-map.wedges.point .wg.own, .kc-map.wedges.moon .wg.own { fill: var(--s-ob); }
-#ksbd-creator .kc-map.wedges.point .kc-mnode.own, #ksbd-creator .kc-map.wedges.moon .kc-mnode.own { color: var(--s-ot); }
+.kc-map.wedges:is(.point, .angel, .moon) .wg.own { fill: var(--s-ob); }
+#ksbd-creator .kc-map.wedges:is(.point, .angel, .moon) .kc-mnode.own { color: var(--s-ot); }
 .kc-map.wedges .wg:hover { stroke: #fff3cf; }
 .kc-map.wedges .wgsel { fill: none; stroke: #ff5a45; stroke-width: 4; pointer-events: none; }
 .kc-map.wedges.tall .wg { stroke-width: 1.1; }

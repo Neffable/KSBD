@@ -179,46 +179,6 @@ def empty_palms(tall, H):
     return G
 
 
-# ------------------------------------------------------------ Krayu Mat: an angel out of its armour, six wings open
-
-def _feather(x, y, turn, long, half, fill, edge=INK):
-    return moved(path(f"M0 {-half * .5} C{long * .4} {-half} {long * .85} {-half * .9} {long} 0 C{long * .8} {half} {long * .35} {half * .9} 0 {half * .5} Z", edge, 2.5, fill)
-                 + path(f"M8 0 H{long * .9}", edge, 1.2, more=' opacity=".5"'), x, y, turn)
-
-
-def krayu_mat(tall, H):
-    names = [["Wings"], ["Twin Soul"], ["Aguray", "Mat"]]
-    k = "kmt" if tall else "kmw"
-    if tall:
-        G = _columns(H, names)
-        w, h, s = S, G["h"], .62
-    else:
-        z = {(0, 1): [[440, 150], [360, 232], [410, 310]], (0, 2): [[270, 130], [226, 210], [206, 300]], (0, 3): [[92, 262], [96, 380], [204, 420]], (0, 4): [[190, 560]],
-             (1, 1): [[500, 420], [640, 420]], (1, 2): [[500, 530], [640, 530]], (1, 3): [[430, 640], [570, 612], [710, 640], [570, 690]], (1, 4): [[570, 780]],
-             (2, 1): [[700, 150], [780, 232], [730, 310]], (2, 2): [[870, 130], [914, 210], [934, 300]], (2, 3): [[1048, 262], [1044, 380], [936, 420]], (2, 4): [[950, 560]]}
-        G = _wide(960, [570, 262], [570, 892], z)
-        w, h, s = W, 960, 1.75
-        G["labels"] = [[150, 60, names[0], 0], [570, 352, names[1], 1], [990, 60, ["Aguray Mat"], 2]]
-        G["tiers"] = [[408, 92, 1], [296, 74, 2], [54, 196, 3], [100, 520, 4]]
-    art = gradient(k + "A", [(0, "#6d4aa0"), (.5, "#2d1d49"), (1, "#120c1f")], True, 'cx=".5" cy=".3" r=".8"') + rect(0, 0, w, h, f"url(#{k}A)")
-    art += gradient(k + "B", [(0, "#fff6cf"), (.35, "#ffb54a"), (1, "#a83b1c")]) + gradient(k + "C", [(0, "#cdbcf0"), (1, "#5d4491")], False, 'x1="0" y1="0" x2="1" y2="0"')
-    cx = w / 2
-    tiers = ((h * .2, (-58, -44, -30, -18)), (h * .42, (-12, 0, 12, 24)), (h * .62, (28, 40, 52, 63))) if tall else ((230, (-38, -27, -16, -6)), (330, (2, 12, 22, 32)), (430, (36, 46, 56, 66)))
-    for side in (-1, 1):  # three wings a side: feathers, and flame on the right
-        out = ""
-        for y, turns in tiers:
-            for i, a in enumerate(turns):
-                out += _feather(18, 0, a, (260 if tall else 600) - i * 22, 20 if tall else 40, f"url(#{k}C)" if side < 0 else f"url(#{k}B)") .replace("translate(18 0)", f"translate(18 {n0(y)})")
-        art += f'<g transform="translate({n0(cx)} 0) scale({side} 1)" opacity="{.62 if tall else .6}">{out}</g>'
-    y0 = h * .14 if tall else 170
-    art += path(f"M{cx} {y0 - 40 * s} C{cx + 34 * s} {y0} {cx + 74 * s} {y0 + 60 * s} {cx + 62 * s} {y0 + 150 * s} C{cx + 100 * s} {y0 + 190 * s} {cx + 60 * s} {h * .82} {cx} {h * .99} "
-                f"C{cx - 60 * s} {h * .82} {cx - 100 * s} {y0 + 190 * s} {cx - 62 * s} {y0 + 150 * s} C{cx - 74 * s} {y0 + 60 * s} {cx - 34 * s} {y0} {cx} {y0 - 40 * s} Z", INK, 3, f"url(#{k}B)", ' opacity=".85"')
-    art += path(f"M{cx - 88 * s} {y0 + 24 * s} L{cx - 40 * s} {y0} L{cx - 22 * s} {y0 + 40 * s} L{cx - 60 * s} {y0 + 110 * s} Z M{cx + 88 * s} {y0 + 24 * s} L{cx + 40 * s} {y0} L{cx + 22 * s} {y0 + 40 * s} L{cx + 60 * s} {y0 + 110 * s} Z", INK, 3, "#8f86a8")
-    art += "".join(f'<ellipse cx="{n0(cx)}" cy="{n0(30 if tall else 96)}" rx="{n0(r * s)}" ry="{n0(r * s * .42)}" fill="none" stroke="#ffe7a0" stroke-width="{3 if r > 40 else 2}" opacity=".85"/>' for r in (48, 34))
-    G["art"] = art
-    return G
-
-
 def n0(v):
     return str(round(v, 1))
 
@@ -388,46 +348,6 @@ def demon_flips(tall, H):
             art += path(f"M{d(p[0], p[2])} L{d(p[1], p[3])}", INK, 30 * b) + path(f"M{d(p[0], p[2])} L{d(p[1], p[3])}", "#5a371f", 22 * b)
         art += circle(cx, cy, 104 * b, "#6b4124", f' stroke="{INK}" stroke-width="{5 * b}"') + circle(cx, cy, 82 * b, "#3a1f10", f' stroke="#a9a29a" stroke-width="{5 * b}"')
     G["art"] = art + _spray(9, 30 if tall else 60, w, h, lambda x, y, q: circle(x, y, 1 + 2.5 * q, "#ffc861", ' opacity=".7"'))
-    return G
-
-
-# ------------------------------------------------------------ Flying Snow: adrift on the wind, down a mountain
-
-def flying_snow(tall, H):
-    k = "fst" if tall else "fsw"
-    names = [["Leaf"], ["Wind"], ["Avalanche"]]
-    if tall:
-        G = _columns(H, names, across=lambda y: 4 * sin(y / 60))
-        w, h = S, G["h"]
-    else:
-        z = {}
-        for T, y in ((1, 216), (2, 372), (3, 540), (4, 720)):
-            for b in range(3):
-                if (b, T) in H:
-                    n = len(H[b, T])
-                    x = 170 + b * 372 + 46 * sin(T * 1.9 + b) + T * 8
-                    half = 92 if n > 1 else 0
-                    y0 = y + (b - 1) * 34
-                    z[b, T] = [[x - half, y0 - 46], [x + half, y0 - 4], [x - half + 26, y0 + 36], [x + half, y0 + 84]] if n > 3 else [[x - half, y0 - 34], [x + half, y0 + 30], [x - half + 10, y0 + 56]][:max(1, n)] if n > 1 else [[x, y0]]
-        G = _wide(960, [330, 74], [700, 884], z)
-        w, h = W, 960
-        G["labels"] = [[92, 100, names[0], 0], [640, 110, names[1], 1], [1010, 130, names[2], 2]]
-        G["tiers"] = [[36, 196, 1], [36, 340, 2], [36, 510, 3], [36, 690, 4]]
-    art = gradient(k + "A", [(0, "#16393c"), (.6, "#4d8c88"), (1, "#a9cfc9")]) + rect(0, 0, w, h, f"url(#{k}A)")
-    for i, (a, b, c) in enumerate(((.30, .52, "#3d7673"), (.46, .72, "#6ea6a0"), (.63, .93, "#cfe6e1"))):  # the slopes
-        pts = [(x * w / 20, h * (a + (b - a) * x / 20) + h * .022 * sin(x * 1.7 + i * 2) + h * .014 * sin(x * 3.9 + i)) for x in range(21)]
-        art += polygon([(0, h)] + [(-4, pts[0][1])] + pts + [(w + 4, pts[-1][1]), (w, h)], INK, 3, c)
-    s = .42 if tall else 1
-    for i in range(7):  # the wind
-        y = h * (.1 + i * .125)
-        art += path("M" + " L".join(d(x * w / 40, y + h * .05 * sin(x / 5.5 + i * 1.3) + x * h * .003) for x in range(41)), "#f2fffc", (9 if i % 2 else 3) * s, more=f' stroke-linecap="round" opacity="{.16 if i % 2 else .5}"')
-        x = w * (.18 + .13 * i) % (w * .9)
-        art += moved(path("M0 0 C60 -40 120 -10 96 24 C80 46 48 34 56 14", "#f2fffc", 4), x, y, 8, s)
-    for i in range(9):  # the bamboo grove at the bottom
-        x = w * (.5 + i * .06)
-        art += path(f"M{d(x, h)} q{d(8 * s, -90 * s, 2 * s, -190 * s)}", INK, 13 * s) + path(f"M{d(x, h)} q{d(8 * s, -90 * s, 2 * s, -190 * s)}", "#3f7a4c", 9 * s)
-        art += "".join(moved(path("M0 0 q26 -14 54 0 q-28 10 -54 0 Z", INK, 1, "#58a062"), x, h - q * s, 200 if q % 2 else -20, s) for q in (100, 130, 159, 190))
-    G["art"] = art + _spray(21, 90 if tall else 230, w, h, lambda x, y, q: circle(x, y, (1 + 4 * q) * (.6 if tall else 1), "#ffffff", ' opacity=".85"'))
     return G
 
 
@@ -828,12 +748,10 @@ def fierce_horse(tall, H):
 FIGURES = {
     "Sword Law": (sword_law, look("#ff6a3d", "#7a1d10", "#1b1412", "#8a7468", "#d9c6b4")),
     "Empty Palms": (empty_palms, look("#8fe6ff", "#14506b", "#0d1e29", "#6fa8bd", "#cdeefa")),
-    "Krayu Mat and Aguray Mat": (krayu_mat, look("#ffd45e", "#6b3a9a", "#1a1228", "#8f7ab5", "#f2e4ff")),
     "Pattram Sword Hand": (pattram, look("#ff7a4a", "#7c2a14", "#1c1512", "#96765c", "#ecd2b4")),
     "Leisure Kicks": (leisure_kicks, look("#ffc94d", "#7a1f4b", "#210d18", "#b0708d", "#ffdbe8")),
     "Head of John": (head_of_john, look("#ffc861", "#6b4417", "#1b130d", "#94765a", "#fbe6cb")),
     "Demon Flips the Cart": (demon_flips, look("#ffb52e", "#8a3310", "#1c100b", "#a5714c", "#ffdcb0")),
-    "Flying Snow": (flying_snow, look("#f4fffb", "#1f6e69", "#0f2426", "#7fb0aa", "#eafffb")),
     "Shivering Arrow": (shivering_arrow, look("#ffcf5e", "#2f5c7c", "#101c26", "#6f94ab", "#e3f1fa")),
     "Twenty Five Purities Path": (purities, look("#ffe07a", "#4a3f9c", "#12142c", "#7f86c4", "#fff0b8", fs="9.4px")),
     "Sword Souls": (sword_souls, look("#ffb347", "#8a2412", "#1d0f0c", "#a0695a", "#ffd9bd")),
