@@ -1,9 +1,10 @@
 """Five Elements Internal Technique, before and after the tidy-up of 29 December 2026 (playtest.md, "Five
-Elements, tidied up").
+Elements, tidied up"), and as a circle since the day after ("Five Elements as a circle").
 
 It's a companion art, so it's played beside eight main styles, against the same XP in the main style. At each
 Tier the fighter has a shallow main style (DEPTH) and then either leaves the rest of the XP unspent, spends it
-on more of the main style, or on the companion as it was (`old`) or is now (`new`).
+on more of the main style, or on the companion as it was (`old`) or became (`new`),
+or as the circle it is now (`circle`, starting from any element).
 
   party  one of them in a mixed party of four
   alone  nobody else, with the Lone Hero rule, against a pair, an elite, or a foe with a mob
@@ -30,7 +31,7 @@ FORM = {  # and at Tier I it's a bare Form, for the styles whose Tier I nodes ca
     'Pattram Sword Hand': dict(breath=dict(n=3, dmg=4, kill='last', aim=0), flame0=0),
     'Murderous Blade': dict(frenzy=0, frenzy_max=0, bloodied_hit=0, drop_flame=0),
 }
-WAYS = {'': 'XP unspent', 'own': 'the main style', 'old': 'Five Elements, before', 'new': 'Five Elements, after'}
+WAYS = {'': 'XP unspent', 'own': 'the main style', 'old': 'Five Elements, before', 'new': 'Five Elements, after', 'circle': 'Five Elements, the circle'}
 SOLO = {'Pair': [('std', 0)] * 2, 'Elite': [('elite', 0)], 'Mixed': [('std', 0), ('mob', 0, '', 4)]}
 EASE = {1: 1.4, 2: 1.35, 3: 1.2, 4: 1.15, 5: 1.05}  # as in diamond_soul.py
 
@@ -48,7 +49,12 @@ def deep(n):
 
 
 def art(T, way, alone):
-    """9, about 13, 31, 43 or 47, and 50 or 54 XP."""
+    """9, about 13, 31, 43 or 47, and 50 or 54 XP. The circle: 9, 13, 30, 38 and 45."""
+    if way == 'circle':  # in the order of the cycle from anywhere; the first elements learned are made stronger first
+        i = random.randrange(5)
+        known = (b.CYCLE[i:] + b.CYCLE[:i])[:2 if T < 3 else 5]
+        return dict(answers=known, ups=known[:{1: 0, 2: 1, 3: 3}.get(T, 5)], pair=True, cycle=T >= 3, cap='halo' if T >= 5 else False,
+                    free=True, fire=2 + (T >= 4), own=T // 2 if alone else 0, hold=0.8 if alone else 0.5)
     if way == 'old':
         return dict(answers={1: ('wood', 'metal'), 2: ('wood', 'fire', 'metal')}.get(T, b.CYCLE), ups={1: (), 2: ('metal',), 3: ('fire', 'metal')}.get(T, b.CYCLE),
                     cycle=T >= 3, cap='halo' if T >= 5 else False)

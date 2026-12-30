@@ -422,7 +422,9 @@ WEB_BRANCH = re.compile(r"^\*\*Branch: (.+?)\*\*(?: \((.+?)\))?\.( Keystones at 
 # place of a Form, branches without keystones, one "Shared" part that hangs
 # under all of them, and a capstone that names what it needs.
 PRACTICE = re.compile(r"^\*\*Practice \(root\):\*\*\s+\*\*(.+?)\*\*(?: · ([A-Za-z +]+))?:\s*(.*)$", re.M)
-SIDE_BRANCH = re.compile(r"^\*\*(Branch|Shared): (.+?)\*\*(?: \((.+?)\))?\.$", re.M)
+SIDE_BRANCH = re.compile(r"^\*\*(Branch|Shared): (.+?)\*\*(?: \((.+?)\))?\.( Both come free\.)?$", re.M)
+# Five Elements is a circle (styles.md#the-circle). Two kinds of need that aren't a node:
+FIRST_ELEMENT, ELEMENTS = "Your first element", {"Any two elements": 2, "All five elements": 5}
 
 
 # Pankrash Circle Fighting has rings in place of branches: any two nodes of a ring open the
@@ -533,6 +535,8 @@ def parse_trees(docs, fname, kind):
                     n["own"] = True
                 if web and bm.group(3) and n["tier"] == 4:
                     n["keystone"] = True
+                if side and bm.group(4):
+                    n["free"] = True  # given, not bought, once its needs are met
                 nodes.append(n)
             branches.append(br)
         kinds = {n["name"]: n["type"] for n in nodes}
@@ -560,7 +564,7 @@ def parse_trees(docs, fname, kind):
         if om:
             t["oath"] = {"name": plain(om.group(1)), "text": plain(om.group(2)), "rules": [plain(x[2:]) for x in om.group(3).strip().split("\n")]}
         # and what a second block costs (Aguray Mat)
-        bm = re.search(r"^\*\*(Burning your soul\.|What it costs\.)\*\*\s*(.+)\n(?:\{.*\}\n)?\n((?:- .+\n)+)", body, flags=re.M)
+        bm = re.search(r"^\*\*(Burning your soul\.|What it costs\.|The circle\.)\*\*\s*(.+)\n(?:\{.*\}\n)?\n((?:- .+\n)+)", body, flags=re.M)
         if bm:
             t["price"] = {"name": plain(bm.group(1)), "text": plain(bm.group(2)), "rules": [plain(x[2:]) for x in bm.group(3).strip().split("\n")]}
         # The hidden clans: what each one does by Tier I, III and V, and whose trick a node is
@@ -697,6 +701,15 @@ def _ancestors(t, n):
     return seen
 
 
+def _circle_need(a):
+    """Marks a need of Five Elements that isn't a node: the first element, or how many you know."""
+    n = a["n"][:1].upper() + a["n"][1:]
+    if a["t"] or n != FIRST_ELEMENT and n not in ELEMENTS:
+        return False
+    a.update({"first": True} if n == FIRST_ELEMENT else {"elements": ELEMENTS[n]})
+    return True
+
+
 def link_trees(trees, fname_of, words=()):
     """Resolve every prerequisite to ids ("root" for a Form) and check the
     trees make sense: names unique, prerequisites exist and come no later
@@ -713,6 +726,10 @@ def link_trees(trees, fname_of, words=()):
             ids = set()
             for grp in n["needs"]:
                 for a in grp:
+                    if t["kind"] == "companion" and _circle_need(a):
+                        if a.get("first"):
+                            n["circle"] = t["circle"] = True
+                        continue
                     if t.get("clans") and a["n"].endswith(" clan") and not a["t"]:
                         a["clan"] = a["n"][:-5]
                         _need(a["clan"] in [c["name"] for c in t["clans"]], where, f"the clan that {n['name']} needs")
@@ -746,7 +763,7 @@ def link_trees(trees, fname_of, words=()):
             else:
                 n["bonus"] = stat_bonus(n["text"]) if n["type"] in ("Passive", "Stance") else None
         for g in t["capstone"].get("needs", []):
-            _need(all(not a["t"] and a["n"] in names for a in g), where, "the nodes the capstone needs")
+            _need(all(_circle_need(a) or not a["t"] and a["n"] in names for a in g), where, "the nodes the capstone needs")
         for bi, br in enumerate(t["branches"]):
             if t["kind"] == "companion" or t.get("clans"):
                 continue
@@ -766,9 +783,16 @@ def link_trees(trees, fname_of, words=()):
         while changed:
             changed = False
             for n in t["nodes"]:
-                if n["name"] not in got and all(any(a["t"] or a.get("clan") or a["n"] in got for a in g) for g in n["needs"]):
+                if n["name"] not in got and all(any(a["t"] or a.get("clan") or a.get("first") or a.get("elements") or a["n"] in got for a in g) for g in n["needs"]):
                     got.add(n["name"]); changed = True
         _need(len(got) == len(names) + 1, where, "a way to reach every node")
+        if t.get("circle"):  # each element opens one other, and they go all the way round
+            opens = {a["n"]: n["name"] for n in t["nodes"] if n.get("circle") for a in n["needs"][0] if not a.get("first")}
+            at, seen = next(iter(opens)), []
+            while at in opens and at not in seen:
+                seen.append(at)
+                at = opens[at]
+            _need(len(seen) == 5 and at == seen[0], where, "five elements in a circle")
         if t.get("clans"):  # the web: a trick for each clan, and two neighbours that agree about it
             ring = {n["name"]: {a["n"] for a in n["needs"][0] if not a.get("clan")} for n in t["nodes"] if n.get("ring")}
             _need(len(ring) == len(t["clans"]), where, "one trick in the ring for each clan")

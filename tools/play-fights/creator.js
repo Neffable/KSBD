@@ -66,6 +66,31 @@ const srv = http.createServer((q, s) => {
   // characters saved while Fierce Horse Soul was a full style (it's a companion art now): they keep
   // what still exists, get the XP of the rest back, and need another style's Form
   const FHS = 'Fierce Horse Soul', FIVE = 'Five Elements Internal Technique';
+  // Five Elements, the circle: what a new character can learn, in which order, and what comes free
+  const circle = async () => {
+    const c = await b.newContext({ viewport: { width: 1440, height: 900 } }), p = await c.newPage();
+    p.on('pageerror', e => errs.push('circle: ' + e.stack));
+    await p.goto(U + '/rules/creator/');
+    const out = await p.evaluate(() => {
+      const K = KSBDCreator, F = 'Five Elements Internal Technique', E = ['Wood', 'Fire', 'Earth', 'Metal', 'Water'], own = () => K.S.nodes[F].slice();
+      const fresh = (T, nodes, more) => { K.use(K.fromSaved(Object.assign(K.blank(), { tier: T, xpEarned: 200, nodes: { [F]: nodes } }, more))); K.render(); };
+      const press = id => { K.view(F); K.S.tab = 'trees'; K.S.treeView = 'list'; K.render(); document.querySelector('#ksbd-creator .kc-node[data-v="' + id + '"]').click(); };
+      const open = () => E.filter(e => !K.has(F, 'Answer in ' + e) && !K.nodeGate(F, 'Answer in ' + e)), o = {};
+      const old = K.blank(); delete old.circle; old.nodes = { [F]: ['root', 'Answer in Wood', 'Answer in Metal'] }; K.use(K.fromSaved(old)); K.view(F); K.S.tab = 'trees'; K.render();
+      o.told = K.S.newCircle && /circle now/.test(document.querySelector('.kc-respread').textContent); o.kept = own();
+      fresh(5, ['root']); const start = K.xpLeft() + 3; o.starts = open().length;
+      press('Answer in Wood'); o.second = open(); const before = K.xpLeft();
+      press('Answer in Fire'); o.pair = K.has(F, 'One Feeds the Other'); o.free = before - K.xpLeft() - 3;
+      K.owned(F).splice(K.owned(F).indexOf('Answer in Fire'), 1); K.render(); o.notYet = K.nodeGate(F, 'Answer in Earth'); press('Answer in Fire');
+      ['Earth', 'Metal', 'Water'].forEach(e => press('Answer in ' + e)); o.closed = K.has(F, 'Each Feeds the Next'); o.cap = K.nodeGate(F, 'cap'); press('cap'); o.xp = start - K.xpLeft();
+      ['Shelter of the Branches', 'Fire Finds Fuel', 'The Mountain Leans', 'Filed to an Edge', 'Water Takes Any Shape'].forEach(press); const whole = start - K.xpLeft();
+      fresh(5, ['root', 'Answer in Wood', 'Answer in Fire', 'Answer in Earth', 'cap']); press('Answer in Fire'); o.forgot = own();
+      fresh(2, ['root'].concat(E.map(e => 'Answer in ' + e))); o.wait = K.has(F, 'Each Feeds the Next'); K.S.tier = 3; K.render(); o.later = K.has(F, 'Each Feeds the Next'); o.whole = whole;
+      fresh(1, ['root'].concat(E.map(e => 'Answer in ' + e))); press('Answer in Wood'); press('One Feeds the Other'); o.stays = own();
+      return o;
+    });
+    await c.close(); return out;
+  };
   const oldSave = async (nodes, form, loadout, more) => {
     const c = await b.newContext({ viewport: { width: 1440, height: 900 } }), p = await c.newPage();
     p.on('pageerror', e => errs.push('old save: ' + e.stack));
@@ -88,8 +113,12 @@ const srv = http.createServer((q, s) => {
   A.equal(old.play.form, 'Law of Shape'); ['Close and Pin', 'Evil-Quelling Fist', 'The Ten-Thousand-Year Evil-Quelling Fist'].forEach(n => A(old.play.actions.includes(n), n + ' is ready without a loadout slot'));
   old = await oldSave({ [FHS]: full }, FHS); // the only style they had
   A.deepEqual(old.nodes, { [FHS]: kept }); A.equal(old.form, '');
-  old = await oldSave({ [FIVE]: ['root', 'Answer in Wood'], [FHS]: full, 'Sword Law': ['root'] }, 'Sword Law'); // one companion art each
-  A.deepEqual(old.nodes, { [FIVE]: ['root', 'Answer in Wood'], 'Sword Law': ['root'] });
+  old = await oldSave({ [FIVE]: ['root', 'Answer in Wood'], [FHS]: full, 'Sword Law': ['root'] }, 'Sword Law', [], { circle: 0 }); // one companion art each
+  A.deepEqual(old.nodes, { [FIVE]: ['root'], 'Sword Law': ['root'] });
+  // Five Elements became a circle (30 December 2026): the practice stays, the rest comes back as XP, and it's said once
+  const cp = await circle();
+  A.deepEqual(cp, { told: true, kept: ['root'], starts: 5, second: ['Fire'], pair: true, free: 0, notYet: 'Needs Answer in Fire.', closed: true, cap: '', xp: 25, forgot: ['root', 'Answer in Wood'],
+    wait: false, later: true, whole: 45, stays: ['root', 'Answer in Fire', 'Answer in Earth', 'Answer in Metal', 'Answer in Water', 'One Feeds the Other'] }, JSON.stringify(cp));
   // Krayu Mat tidied up (29 December 2026): Doom Is Near is part of Law in the Bones, Blinding Bloom has a new name, and what Doom Is Near opened stays open
   const KM = 'Krayu Mat and Aguray Mat';
   old = await oldSave({ [KM]: ['root', 'Law in the Bones', 'Doom Is Near', 'Carried Out of It', 'Soul for Tinder'] }, KM, [], { origin: 'Angel' });

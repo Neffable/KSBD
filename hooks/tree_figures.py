@@ -911,49 +911,6 @@ def crashing_wave(tall, H):
     return G
 
 
-# ------------------------------------------------------------ Five Elements: the cycle
-
-def five_elements(tall, H):
-    k = "fet" if tall else "few"
-    names = ["Wood", "Fire", "Earth", "Metal", "Water"]
-    cols = ["#5f9a4a", "#e0592a", "#c99a3e", "#c3ccd3", "#3a86c4"]
-    if tall:
-        w, h, c = S, 640, (183, 330)
-        at = [(183, 142), (304, 262), (262, 440), (104, 440), (62, 262)]
-        z = {(b, 1): [list(at[b])] for b in range(5)}
-        z.update({(5, 2): [[183, 262]], (5, 3): [[183, 346]]})
-        G = {"w": w, "h": h, "root": [183, 40], "cap": [183, 578], "zones": z, "flow": "s", "tiers": [], "center": list(c)}
-        G["labels"] = [[x, y - 40, [names[i]], i] for i, (x, y) in enumerate(at)]
-        G["labels"][0][0] = 262
-        G["labels"][0][1] = 140
-        R, sz = 118, 50
-    else:
-        w, h, c = 900, 830, (450, 420)
-        R, sz = 270, 104
-        at = [(c[0] + R * 1.12 * sin(i * 2 * pi / 5), c[1] - R * cos(i * 2 * pi / 5)) for i in range(5)]
-        z = {(b, 1): [list(at[b])] for b in range(5)}
-        z.update({(5, 2): [[450, 330]], (5, 3): [[450, 450]]})
-        G = {"w": w, "h": h, "root": [130, 70], "cap": [450, 742], "zones": z, "flow": "s", "tiers": [], "center": list(c)}
-        G["labels"] = [[600, 110, ["Wood"], 0], [806, 200, ["Fire"], 1], [at[2][0], 778, ["Earth"], 2], [at[3][0], 778, ["Metal"], 3], [92, 200, ["Water"], 4]]
-    art = gradient(k + "A", [(0, "#4b6238"), (1, "#12180d")], True) + rect(0, 0, w, h, f"url(#{k}A)")
-    for i in range(5):  # each feeds the next
-        (x, y), (u, v) = at[i], at[(i + 1) % 5]
-        m = ((x + u) / 2 + ((x + u) / 2 - c[0]) * .42, (y + v) / 2 + ((y + v) / 2 - c[1]) * .42)
-        art += path(f"M{d(x, y)} Q{d(*m, u, v)}", INK, 14 if tall else 34) + path(f"M{d(x, y)} Q{d(*m, u, v)}", cols[i], 9 if tall else 24)
-        a = math.degrees(math.atan2(v - y, u - x))
-        art += moved(path("M-12 -15 L16 0 L-12 15 Z", INK, 2, "#fff3d6"), (x + 2 * m[0] + u) / 4, (y + 2 * m[1] + v) / 4, a, .5 if tall else 1.1)
-    s = sz / 100
-    signs = [path("M0 72 V-20 M0 30 C-40 20 -60 -20 -50 -60 C-10 -60 4 -20 0 20 M0 10 C40 0 60 -40 48 -76 C10 -70 -4 -36 0 0", "#d7f0b8", 7, "#7dba5c"),
-             path("M0 74 C-60 60 -66 0 -26 -40 C-26 -10 -6 -10 0 -84 C40 -50 74 10 0 74 Z", "#ffd98a", 6, "#ff8a3c"),
-             path("M-76 56 L-30 -40 L0 6 L26 -62 L78 56 Z", "#f6dfa4", 6, "#8a6426"),
-             path("M0 -84 L18 -20 L80 0 L18 20 L0 84 L-18 20 L-80 0 L-18 -20 Z", "#ffffff", 6, "#8b98a3"),
-             path("M0 -84 C50 -20 62 10 50 40 C36 78 -36 78 -50 40 C-62 10 -50 -20 0 -84 Z", "#d5edff", 6, "#2f74b0")]
-    for i, (x, y) in enumerate(at):
-        art += circle(x, y, sz, INK) + circle(x, y, sz * .95, cols[i]) + circle(x, y, sz * .84, "#1a2014") + moved(signs[i], x, y, 0, s * .86)
-    G["art"] = art
-    return G
-
-
 # ------------------------------------------------------------ Fierce Horse Soul: a chain that never lets go
 
 def fierce_horse(tall, H):
@@ -1021,6 +978,5 @@ FIGURES = {
     "Vertigo Bullet": (vertigo_bullet, look("#ffd04a", "#7c2a6c", "#1d0c1b", "#a5668f", "#ffd9f4")),
     "Rider of the Endless Path": (rider, look("#ff9d5c", "#4c469a", "#12112a", "#8582b8", "#f0ecff")),
     "Invincible Heavy Crashing Wave": (crashing_wave, look("#7fe3f2", "#17607a", "#081a24", "#6fa0b0", "#eafaff")),
-    "Five Elements Internal Technique": (five_elements, look("#ffe08a", "#4f6b2c", "#12180d", "#8ba06f", "#f2f6dc")),
     "Fierce Horse Soul": (fierce_horse, look("#ffd77a", "#2c6a4c", "#0d1c15", "#7fae95", "#e4f7ec")),
 }
