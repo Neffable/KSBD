@@ -965,7 +965,7 @@ PASSIVES = [
     (r"You ignore hazards and push effects", lambda m: [P("immune", st=["push"]), P("nohaz", n=1)]),
     (r"(?:Your free move ignores Withdraw|Withdraw never costs you an action|Free move doesn't trigger Withdraw)", lambda m: P("freeWithdraw", n=1)),
     (r"\+(\d) HP per Tier|\+(\d) Guard|\+(\d) Armor", lambda m: P("stat", n=0)),  # in the creator's numbers already
-    (r"(?:[Dd]ifficult features(?: and hazards of the ground)? never slow you|in combat, you can't be slowed|Your free move ignores difficult features|Every move you make ignores difficult features: .+)",
+    (r"(?:[Dd]ifficult features(?: and hazards of the ground)? never slow you|in combat, you can't be slowed|Your free move ignores difficult features)",
      lambda m: P("nodiff", n=1)),
     (r"While bloodied, \+(\d) damage", lambda m: P("edge", n=int(m.group(1)), on="strike", **{"if": ["bloodied"]})),
     (r"Being winded doesn't curse your attacks", lambda m: P("tag", k="calm")),

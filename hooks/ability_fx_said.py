@@ -117,6 +117,7 @@ SAID = {
         [buff("team", 9, "fight", P("ignScale", n=1, **iff("higher")))],
     # The Wall's tower shield
     "While you aren't Overextended, you can't be pushed or knocked Prone": [P("immune", st=["push", "Prone"], **iff("!overext"))],
+    "Once a fight, ignore difficult features on all your moves for one turn": [buff("self", 0, "turn", P("nodiff", n=1))],  # Unhurried Feet
     "Once a fight, until your next turn, a foe that moves to Close with you or an ally at Close to you stops there and takes a curse on its next attack":
         [me("gate", curse=1)],
     "You take half damage (round down) from a Strike you take with Take the Blow": [irider("Take the Blow", do=[dict(e="half")])],

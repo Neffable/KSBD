@@ -154,7 +154,7 @@ One act, perfected: cutting down your opponent. The tree rewards single, decisiv
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Half-Step** | Passive | Form | After a Press, move one band for free. The move ignores Withdraw, and no interrupt can answer it. |
-| I | **Unhurried Feet** | Passive | Form | Every move you make ignores difficult features: your free move, a Sprint, a Rush, *Half-Step* and *Afterimage* alike. |
+| I | **Unhurried Feet** | Active · Free | Form | Once a fight, ignore difficult features on all your moves for one turn. |
 | II | **Afterimage** | Interrupt | Half-Step or Unhurried Feet | When an attack misses you, leave a shade behind and move one band away. |
 | II | **Two Steps** | Upgrade of *Half-Step* | Half-Step | Half-Step also works after a Strike, hit or miss. |
 | II | **Sever the Distance** | Passive · Bladed | Half-Step + Space ([Words of the Art](art.md#space)) | After you teleport, your next Strike this turn deals +Tier damage. |

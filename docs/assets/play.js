@@ -919,6 +919,7 @@
     "Fire in the Belly": ["If you're burning empty at the start of your turn, gain 1 Flame", "While you're burning empty, your Strikes deal +2 damage", "Empty Belly's extra damage is your Tier, not 2"],
     "Through the Guard": ["Once against each foe, Strike at its Guard − 2 with +2 damage", "Strike one foe. For this Strike, treat its Guard as 2 lower and deal +2 damage. You can use this once per fight on each foe"],
     "Guard Means Nothing": ["Through the Guard is made at the target's Guard − 3 instead of − 2", "Through the Guard treats the target's Guard as 3 lower instead of 2"],
+    "Unhurried Feet": ["Every move you make ignores difficult features: your free move, a Sprint, a Rush, Half-Step and Afterimage alike", "Every move you make ignores difficult features: your free move, a Sprint, a Rush, *Half-Step* and *Afterimage* alike", "Once a fight, ignore difficult features on all your moves for one turn"],
     "Imperceptible": ["No interrupts can be used against you during your turn", "No interrupts can be used against you during your turn, except for a clash of wills"],
     "Hailstone": ["Descend also lowers the target's Guard by 1 more", "Descend is made at the target's Guard − 2"],
     "Above the Fight": ["The first attack each round of each ally at Close to you also counts as made from high ground", "When you crash on a foe who is really below you, because you're in the air or on high ground, the crash deals extra damage equal to half your Tier (rounded up)"],
@@ -6496,7 +6497,7 @@
       gmatch(p, "endHurt", null, u, {}).forEach(function (c) { if (alive(u)) { log("pc", nm(u) + " burns in the light around " + nm(p) + " (" + esc(c.src) + ")."); damage(u, gv(c.n, p), p); } });
     });
     if (!(G.turn && G.turn.bonus)) {
-      gExpire(u, "endnext"); u.fear = null;
+      gExpire(u, "endnext"); gExpire(u, "turn"); u.fear = null;
       if (u.term && u.term.till === "turn" && !(u.term.turns > 1 && u.term.turns--)) u.term = null;
       if (u.noAtkOn && (u.noAtkOn.no || 0) < (G.turn ? G.turn.no : 0)) u.noAtkOn = null;
       if (u.onlyAt && !--u.onlyAt.left) u.onlyAt = null;
@@ -11439,7 +11440,7 @@
 
   // ------------------------------------------------------------ boons and curses that last
   // "buff" and "hex" records put more records on a character (u.gp) for a
-  // while. till: "next" (the start of the caster's next turn), "endnext" (its
+  // while. till: "turn" (the end of this turn), "next" (the start of the caster's next turn), "endnext" (its
   // end), "round", "round2" (the end of the next round), "fight" or "planted".
   function gHold(by, t, fx, till, name) {
     t.gp = t.gp || []; t.gonce = t.gonce || {};
@@ -11457,7 +11458,7 @@
   function gHexPut(u, t, x, name) { gHold(u, t, x.fx, x.till, name); }
   function gDrop(f) { G.units.forEach(function (x) { if (x.gp && x.gp.some(f)) x.gp = x.gp.filter(function (c) { return !f(c); }); }); }
   function gExpire(u, when) {
-    gDrop(function (c) { return c.till === when && c.tby === u.id && (when === "next" || c.at !== (G.turn ? G.turn.no : 0)); });
+    gDrop(function (c) { return c.till === when && c.tby === u.id && (when !== "endnext" || c.at !== (G.turn ? G.turn.no : 0)); });
     if (when === "next") {
       G.wards = (G.wards || []).filter(function (w) { return !(w.by === u.id && w.till === "next"); });
       G.units.forEach(function (x) { if (x.term && x.term.by === u.id && x.term.till === "next") x.term = null; });
@@ -12151,7 +12152,7 @@
       return "";
     }).filter(Boolean).join(", ");
   }
-  function tillSays(till, u) { return { next: " until " + esc(u.name) + "'s next turn", endnext: " until the end of " + esc(u.name) + "'s next turn", round: " this round", round2: " until the end of the next round", fight: " for the rest of the fight" }[till] || ""; }
+  function tillSays(till, u) { return { turn: " this turn", next: " until " + esc(u.name) + "'s next turn", endnext: " until the end of " + esc(u.name) + "'s next turn", round: " this round", round2: " until the end of the next round", fight: " for the rest of the fight" }[till] || ""; }
   function learnToughness(t) { learn(t, "d", t.Def, t.Def); learn(t, "a", t.armor, t.armor); }
   function toughSays(t) { return "Defense " + t.Def + ", Armor " + armorOf(t); }
   // Learning about a foe: what's on its stat card, said out loud
@@ -12741,6 +12742,7 @@
           if (x.unhide) { need = need || enemies(u).some(function (f) { return band(f, u) <= x.r && (S(f, "Concealed") || f.def && f.def.invisible && !(f.lit >= G.round)); }); return; }
           if (name === "Wind Off the Wings") { need = bloodied(u) && foesAtClose(u).length > 0; return; } // the true form wants them close
           if ((x.x === "foe" || x.x === "foes" || x.x === "hex") && t) need = true;
+          if (x.x === "buff" && x.till === "turn") return; // aiFeet() picks the moment
           if (x.x === "buff") need = need || foesAtClose(u).length > 0 || x.till === "fight" && x.r > 0;
           if (x.x === "ward") need = need || (x.r ? enemies(u).some(function (f) { return band(f, u) <= x.r; }) : foesAtClose(u).length > 0);
           if (x.x === "lend") need = true;
@@ -12836,6 +12838,10 @@
     if (st && await aiDo(u, ownId(n), t, {})) await freeMove(u, st);
   }
 
+  // Unhurried Feet: when Difficult ground stands between them and the foe
+  async function aiFeet(u, t, r) {
+    if (u.has["Unhurried Feet"] && inLoadout(u, "Unhurried Feet") && slowU(u) && band(u, t) > r && !T().moved) await aiDo(u, ownId("Unhurried Feet"), t);
+  }
   // Half-Step: after your own Press, and after your Strike with Two Steps
   function halfStep(u, kind) { if (u.has && u.has["Half-Step"] && (kind === "press" || kind === "strike" && u.has["Two Steps"]) && alive(u) && G.turn && G.turn.u === u) T().halfStep = 1; }
 
@@ -13323,6 +13329,7 @@
       if (bare) t = bare; else if (reachOf(u) === 1) r = 0;
     }
     if (dist(u.pos, t.pos) <= r) await aiLevel(u, t);
+    await aiFeet(u, t, r);
     // charge a foe one zone away when healthy and it's worth the risk
     if (band(u, t) >= 1 && reachOf(u) === 0 && !bloodied(u) && !t0.moved && !T().pressed) await aiGeneric(u, t, "rush");
     if (!alive(u) || G.over) return;
