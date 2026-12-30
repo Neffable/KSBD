@@ -9809,7 +9809,7 @@
     // the status Still Mind's mastery was chosen for: the creator writes it after the mastery's text
     u.mind = gtag(u, "mindPick") ? (/this mastery \((\w+)\)/.exec(texts["Still Mind"]) || [0, "Dazed"])[1] : "";
     if (h.custom) clanSetup(u);
-    if (duels(h)) u.gp.push({ x: "def", n: 1, if: ["tDuel"], src: "Challenge", tr: "Challenge", g: "d" }, { x: "dmg", n: 1, on: "strike", if: ["tDuel"], src: "Challenge", tr: "Challenge", g: "d" });
+    if (duels(h)) u.gp.push({ x: "def", n: 1, if: ["tDuel"], src: "Challenge", tr: "Challenge", g: "d" }, { x: "dmg", n: 2, on: "strike", if: ["tDuel"], src: "Challenge", tr: "Challenge", g: "d" });
     // "works twice a fight", on an interrupt
     u.gints.forEach(function (c) { (u.riders[c.src] || []).forEach(function (r) { if (r.uses) c.times = r.uses; }); });
     if (gtag(u, "alsoBladed") && u.atags.indexOf("Unarmed") >= 0 && u.atags.indexOf("Bladed") < 0) u.atags.push("Bladed"); // Sword Hand
@@ -12775,7 +12775,7 @@
 
   // ------------------------------------------------------------ the Duellist's Challenge
   // u.duel: the ids of the foes they have Challenged, one or (Next Challenger, mastered) two. The +1 Defense
-  // and +1 damage are passives like any other, put in by genSetup() with the condition "tDuel"
+  // and +2 damage are passives like any other, put in by genSetup() with the condition "tDuel"
   function duels(h) { return !!h.custom && h.disc === "Duellist"; }
   function challenged(u, t) { return !!t && (u.duel || []).indexOf(t.id) >= 0; }
   function duelBy(f) { return f.side === "foe" ? G.units.filter(function (u) { return alive(u) && challenged(u, f); })[0] : null; }
@@ -12787,12 +12787,12 @@
     render();
     return askModal(u, title, body, foes.map(function (f) { return { label: f.name, text: bandName(span(u, f)) + " from " + u.name + ", Guard " + guardOf(f, u) + (f.kind === "mob" ? ", " + f.bodies + " bodies" : ""), v: f }; }), foes.length > 4 ? "kp-mgrid" : "");
   }
-  function nameDuel(u, f, why) { (u.duel = u.duel || []).push(f.id); log("pc", nm(u) + " Challenges " + nm(f) + ": +1 Defense and +1 damage against it (" + why + ")."); }
+  function nameDuel(u, f, why) { (u.duel = u.duel || []).push(f.id); log("pc", nm(u) + " Challenges " + nm(f) + ": +1 Defense and +2 damage against it (" + why + ")."); }
   async function duelStart(u, me, tok) {
     var n = gtag(u, "duelTwo") ? 2 : 1;
     u.duel = [];
     for (var i = 0; i < n; i++) {
-      var f = await duelPick(u, "Challenge", "Who does " + nm(u) + " Challenge" + (i ? " as well" : "") + "? You get +1 Defense and +1 damage against that foe, and from Halo 3 you Riposte when it Strikes you.");
+      var f = await duelPick(u, "Challenge", "Who does " + nm(u) + " Challenge" + (i ? " as well" : "") + "? You get +1 Defense and +2 damage against that foe, and from Halo 3 you Riposte when it Strikes you.");
       if (G.token !== tok || !f) return;
       nameDuel(u, f, i ? "Next Challenger" : "Challenge");
     }
@@ -15175,7 +15175,7 @@
     Sealed: "Can't use interrupts, the Art or spells", Stunned: "No actions next turn; attacks against it get +1 boon", Vulnerable: "Takes +2 damage from every hit",
     Disarmed: "No weapon until it spends an action to get it back: −2 damage, it only reaches Close, and it can't use attacks that need the weapon",
     Weakened: "Its Strikes deal half damage", Quarry: "Someone's marked prey. They chase it down and store breath for it (Fierce Horse Soul)",
-    Challenged: "A Duellist has Challenged it: they get +1 Defense and +1 damage against it, and from Halo 3 they Riposte once a round when it Strikes them",
+    Challenged: "A Duellist has Challenged it: they get +1 Defense and +2 damage against it, and from Halo 3 they Riposte once a round when it Strikes them",
     "Read the Line": "Pressed by someone who reads the line: their next Strike against it gets +2 to hit",
     "Nowhere Left": "Cornered by the one who hunts it: it can't use interrupts",
     Marked: "Named as Marked: the marker's abilities against it apply"
