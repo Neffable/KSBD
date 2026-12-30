@@ -296,7 +296,7 @@ ATK_OK = {"weight", "leapIn", "fist", "blast", "flat", "halo6", "take", "kind", 
           "chargeIn", "bleed",  # Bloody Charge
           "anyDir",  # Drive the Prey
           "follow",  # Collide
-          "heart",  # The Points Close
+          "heart",  # Ten-Point Blow
           "bonusOnly",  # Wrecking Ball
           "hide", "useUp",  # Black Lotus
           "breaths", "breathBack", "same",  # Sever Rock, Thirty Places, Terrible Sight
@@ -1113,7 +1113,6 @@ LINKS = [
      dict(x="int", on="hit", k="strike", who="self", once="fight", cost=3, do=[dict(e="miss"), dict(e="move", n=1)], **{"with": "Coil Away", "if": ["focused"]})),
     (r"You can't do this while your focus is broken", NOTE),
     (r"In this Form, passives and interrupts from your other styles don't work, and neither does a companion art", tag("alone")),
-    (r"Once a fight, Single Point's self-damage doesn't hurt you, but you gain no Flame at the start of your next turn", tag("channel", once="fight")),
     # Wings on the Breath: a button of its own in play.js (u.airWings: turns left)
     (r"Once a fight, on your turn, you can show your Krayu Mat Wings in Single Point without spending an action", tag("breathWings", once="fight")),
     (r"They stay out through this turn and your next one, then fold safely", NOTE),
@@ -1124,25 +1123,12 @@ LINKS = [
     # One Slow Breath is a button of its own in play.js
     (r"You can put your other action into a Strike \(Strike \+ Action\)", tag("slowBreath")),
     (r"However much Flame you use, none of it is past your limit, and the foe counts as Pressed", NOTE),
-    (r"If you made no Strike on your last turn, your limit is 2 Flame higher this turn", tag("heldBreath")),
     (r"This counts on your first turn of a fight", NOTE),
-    (r"Once a fight, when the damage you do to yourself with Ki Rata would drop you, you're left at 1 HP instead, and Dazed until the end of your next turn", tag("nineStrikes", once="fight")),
     (r"The first time you Press each foe in a fight, learn its Defense and Armor, and your next Strike against it gets \+1 boon",
      [P("trig", on="pressHit", what="points"), P("boon", n=1, on="strike", spend="Count the Points", **iff("by:Count the Points"))]),
-    (r"Your Presses and your One-Point Blow reach Short", [P("reach", n=1, on="press"), rider("One-Point Blow", reach=1)]),
-    (r"When Ten-Point Blow hits, the target's heart stops for a beat at the end of its next turn: it takes damage equal to three times your Tier, ignoring Armor",
-     rider("Ten-Point Blow", heart="3T")),
-    (r"When your Strike drops its target, you can make the same blow again at another foe in reach, just as hard", tag("doubling")),
-    (r"It costs no Flame and ignores Guard, but you take damage equal to half your Tier \(rounded up\), ignoring Armor|Keep going while each blow drops its target", NOTE),
-    (r"When Breathing Method gives you 2 Flame, the target loses 2", P("trig", on="pressHit", what="drain", n=2, once="turn")),
-    (r"Your Strikes deal extra damage equal to half your Tier \(rounded up\) to a foe that hasn't acted yet this round", P("edge", n="hT", on="strike", **iff("notActed"))),
     (r"When you wager 8\+ Flame on a Strike at one foe, it deals 8 extra damage",
      P("dmg", n=8, on="strike", **iff("wager:8", "!area"))),
-    (r"A One-Point Blow against a Weakened foe also leaves it Sealed" + UNTIL + r", once a fight for each foe", rider("One-Point Blow", stFirst=["Sealed"], **iff("tSt:Weakened"))),
     (r"You can choose to leave any foe you drop alive and conscious, and they can't act until the end of the scene", NOTE),
-    (r"During the extra turn from Stop Time, a missed Strike costs you no Flame", tag("noMissLoss", **iff("extraTurn"))),
-    (r"During the extra turn from Stop Time, a Strike that hits a mob, or a foe two or more Tiers below you, defeats it outright",
-     [P("slay", n=1, on="strike", **iff("extraTurn", "mob")), P("slay", n=1, on="strike", **iff("extraTurn", "!mob", "below:2"))]),
     # Empty Palms
     (r"Your Strikes deal \+2 damage to anything bigger than you: devils unbound, monsters, Legends and foes of a higher Tier",
      P("dmg", n=2, on="strike", **iff("bigger", "form:Aligned Meridians"))),

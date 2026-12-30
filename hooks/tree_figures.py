@@ -138,41 +138,6 @@ def _throne(x, y, s):
                          INK, 3, "#1c1615") + polygon([(-50, 60), (-50, -70), (50, -70), (50, 60)], INK, 2, "#701910"), x, y, 0, s)
 
 
-# ------------------------------------------------------------ Ki Rata: everything narrows to one point
-
-def ki_rata(tall, H):
-    if tall:
-        G = _columns(H, [["Points"], ["Gentle", "Forms"], ["Time Stop"]])
-        w, h = S, G["h"]
-        tip = G["cap"]
-        art = gradient("krtA", [(0, "#2a0c17"), (.8, "#14070d"), (1, "#2b0a18")]) + rect(0, 0, w, h, "url(#krtA)")
-        art += "".join(path(f"M{x} -10 Q{x} {h * .62} {d(*tip)}", c, wd, more=f' opacity="{o}"') for x, c, wd, o in
-                       [(x, "#ff5f8d", 6 if i % 2 else 11, .16) for i, x in enumerate(range(-240, 640, 40))])
-    else:
-        xs, spread = {1: 262, 2: 430, 3: 622, 4: 806}, {1: 640, 2: 660, 3: 560, 4: 330}
-        zones = {}
-        n = {T: [len(H.get((b, T), [])) for b in range(3)] for T in xs}
-        for T, x in xs.items():
-            k, tot = 0, sum(n[T])
-            for b in range(3):
-                pts = [[x + (18 if (k + i) % 2 else -18) * (T in (2, 3)), 400 + spread[T] * ((k + i + .5) / tot - .5)] for i in range(n[T][b])]
-                zones[b, T] = pts
-                k += n[T][b]
-        G = _wide(800, [92, 400], [1000, 400], zones, "h")
-        G["labels"] = [[840, 84, ["Points"], 0], [104, 500, ["Gentle Forms"], 1], [840, 716, ["Time Stop"], 2]]
-        G["tiers"] = [[262, 60, 1], [430, 50, 2], [622, 100, 3], [806, 200, 4]]
-        tip = (1128, 400)
-        art = gradient("krwA", [(0, "#2c0c18"), (1, "#0f0609")], False, 'x1="0" y1="0" x2="1" y2="0"') + rect(0, 0, W, 800, "url(#krwA)")
-        rays = [(y, "#ff5f8d", 12 if i % 2 else 26, .15) for i, y in enumerate(range(-700, 1501, 75))]
-        art += "".join(path(f"M-10 {y} Q620 {y} {d(*tip)}", c, wd, more=f' opacity="{o}"') for y, c, wd, o in rays)
-    k = "krt" if tall else "krw"
-    art += gradient(k + "B", [(0, "#fff"), (.12, "#ffc2d4", .9), (1, "#ff2f6b", 0)], True)
-    r = 120 if tall else 260
-    G["art"] = art + circle(*tip, r, f"url(#{k}B)") + "".join(
-        path(f"M{d(*tip)} L{d(tip[0] + r * 1.1 * cos(a), tip[1] + r * 1.1 * sin(a))}", "#fff", 1, more=' opacity=".5"') for a in [i * pi / 8 for i in range(16)])
-    return G
-
-
 # ------------------------------------------------------------ Empty Palms: an open hand
 
 def _finger(x, y0, y1, half, lean=0):
@@ -876,7 +841,6 @@ def fierce_horse(tall, H):
 
 FIGURES = {
     "Sword Law": (sword_law, look("#ff6a3d", "#7a1d10", "#1b1412", "#8a7468", "#d9c6b4")),
-    "Ki Rata": (ki_rata, look("#ff5f8d", "#6d1433", "#1c0b13", "#9a5670", "#e7b3c5")),
     "Empty Palms": (empty_palms, look("#8fe6ff", "#14506b", "#0d1e29", "#6fa8bd", "#cdeefa")),
     "Krayu Mat and Aguray Mat": (krayu_mat, look("#ffd45e", "#6b3a9a", "#1a1228", "#8f7ab5", "#f2e4ff")),
     "Pattram Sword Hand": (pattram, look("#ff7a4a", "#7c2a14", "#1c1512", "#96765c", "#ecd2b4")),

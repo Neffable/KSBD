@@ -2464,7 +2464,7 @@
       setStatus(u, "Exposed", 99);
       if (S(u, "Exposed")) u.st.Exposed.focus = true;
     }
-    // Breathe Again: the computer pays at once, and settleScars() asks a player once the blow is done
+    // Monk's Silence, from Tier II: the computer pays at once, and settleScars() asks a player once the blow is done
     if (!breathInt(u)) return;
     if (u.ctrl === "me" && asks()) u.breathAsk = true; else breatheAgain(u);
   }
@@ -2473,7 +2473,7 @@
   function breatheAgain(u) {
     var c = breathInt(u); if (!c) return;
     gIntSpend(u, c, u); focusBack(u);
-    log("pc", nm(u) + " breathes, and their focus is whole again (Breathe Again).");
+    log("pc", nm(u) + " breathes, and their focus is whole again (Monk's Silence).");
   }
   function clearStatus(t, s) { delete t.st[s]; if (s === "Disarmed") armsSync(t); if (s === "Immobile" && t.heldBy) releaseHold(t); }
   function releaseHold(t) {
@@ -3098,7 +3098,7 @@
     }
     for (var ki = 0, kl = G.units.filter(function (u) { return u.breathAsk; }); ki < kl.length; ki++) {
       kl[ki].breathAsk = false;
-      if (breathInt(kl[ki]) && await askModal(kl[ki], "Breathe Again", nm(kl[ki]) + "'s focus is broken. Spend 2 Flame and your interrupt to get it back at once?", [{ label: "Breathe", text: "You have " + kl[ki].F + " Flame", v: true }, { label: "Let it go", text: "Exposed to the next Strike, and no extra damage from Single Point, until your next turn", v: false }])) breatheAgain(kl[ki]);
+      if (breathInt(kl[ki]) && await askModal(kl[ki], "Monk's Silence", nm(kl[ki]) + "'s focus is broken. Spend 2 Flame and your interrupt to get it back at once?", [{ label: "Breathe", text: "You have " + kl[ki].F + " Flame", v: true }, { label: "Let it go", text: "Exposed to the next Strike, and no extra damage from Single Point, until your next turn", v: false }])) breatheAgain(kl[ki]);
     }
     for (var si = 0, sl = G.units.filter(function (u) { return u.slipAsk; }); si < sl.length; si++) { sl[si].slipAsk = false; if (canAnswer(sl[si])) await gmSlip(sl[si]); }
     var hs = G.units.filter(function (u) { return u.scarAsk && !u.down && !u.gone; });
@@ -5656,8 +5656,7 @@
     if (a.gp && a.gp.length && alive(a) && !o.noPay) {
       var rc = overFlame(a, w), slow = slowBlow(a);
       if (slow) G.turn.slow = false; // One Slow Breath is for one Strike
-      if (rc && await throughChannel(a, rc)) log("pc", nm(a) + " lets the force out through a hidden channel: no self-damage this time, and no Flame at the start of the next turn (Hidden Channel).");
-      else if (rc) { log("pc", nm(a) + "'s own body pays for it: " + rc.n + " damage (" + rc.why + ")."); await selfHurt(a, rc.n); }
+      if (rc) { log("pc", nm(a) + "'s own body pays for it: " + rc.n + " damage (" + rc.why + ")."); await selfHurt(a, rc.n); }
       if (r.hit && !G.over && alive(a)) await doubling(a, r.on || t, w, declared, o, slow);
       if (r.hit && !G.over) await gAgain(a, t, w, r, declared, o);
     }
@@ -5669,34 +5668,25 @@
   function overFlame(u, w) {
     var c = u.gp && u.gp.length ? gmatch(u, "recoil", null, null, {})[0] : null, safe = c ? Math.max(c.floor, u.T + c.over) + (!u.swung && G.turn && G.turn.u === u && gtag(u, "heldBreath") ? 2 : 0) : 0;
     if (!c || w <= safe || slowBlow(u)) return null;
-    return { by: c, safe: safe, over: w - safe, spare: !!gtagRec(u, "channel"), n: w - safe, why: esc(c.src) + ": " + w + " Flame, and " + safe + " is safe" };
+    return { by: c, safe: safe, over: w - safe, n: w - safe, why: esc(c.src) + ": " + w + " Flame, and " + safe + " is safe" };
   }
   // One Slow Breath: an action already breathed into this turn's Strike
   function slowBlow(u) { return !!(G.turn && G.turn.u === u && G.turn.slow); }
-  // Hidden Channel: once a fight, and it costs the next turn's Flame, so a player is asked
-  async function throughChannel(u, rc) {
-    var c = gtagRec(u, "channel"); if (!c) return false;
-    if (u.ctrl === "me" && asks()) {
-      if (!await askModal(u, "Hidden Channel", "That Strike costs " + nm(u) + " " + rc.n + " HP. Once a fight, you can let the force out through a hidden channel instead.", [{ label: "Use it", text: "No self-damage, and no Flame at the start of your next turn", v: true }, { label: "Take the damage", text: rc.n + " damage. You have " + u.HP + " HP", v: false }])) return false;
-    } else if (rc.n < 2 && rc.n < u.HP) return false;
-    onceUse(u, c); u.noFirstFlame = true;
-    return true;
-  }
-  // damage Ki Rata does to its own user. Nine Strikes: once a fight, it can't drop you
+  // damage Ki Rata does to its own user. Conservation of Life: once a fight, it can't drop you
   async function selfHurt(u, n) {
     var c = n >= u.HP + (u.vig || 0) ? gtagRec(u, "nineStrikes") : null;
     if (c) {
       onceUse(u, c); u.vig = 0; u.HP = 1;
-      log("pc", nm(u) + " should be dead from that, and isn't: 1 HP left (Nine Strikes).");
+      log("pc", nm(u) + " should be dead from that, and isn't: 1 HP left (Conservation of Life).");
       setStatus(u, "Dazed", 1);
     } else damage(u, n, null);
     await settleScars();
   }
-  // Doubling: a Strike that drops its target is made again at another foe in reach, as hard as the first, for half your Tier in HP
+  // Doubling: a Ten-Point Blow that drops its target is made again at another foe in reach, as hard as the first, for half your Tier in HP
   async function doubling(u, t, w, declared, o, slow) {
     var cost = Math.ceil(u.T / 2), at = o.gname ? gatk(u, o.gname, t) : null, far = function (f) { return band(u, f) <= (at ? gReach(u, at) : o.reach === undefined ? reachOf(u, "strike") : Math.max(o.reach, reachOf(u, "strike"))); };
     var pressed = slow || !!(G.turn && G.turn.u === u && (G.turn.pHit || {})[t.id]);
-    if (o.area || !gtag(u, "doubling")) return;
+    if ((o.gen || o.gname) !== "Ten-Point Blow" || !gtag(u, "doubling")) return;
     while (!alive(t) && alive(u) && !G.over) {
       var near = enemies(u).filter(far).sort(function (a, b) { return (a.kind === "mob" ? 1 : 0) - (b.kind === "mob" ? 1 : 0) || a.HP - b.HP; }), f = near[0];
       if (!f) return;
@@ -5718,7 +5708,7 @@
   // how much Flame the computer puts into a Strike like that: not enough to
   // fall over, and past 8 only when the damage is worth the blood
   function aiFlame(u, t, w) {
-    var c = overFlame(u, w); if (!c || c.spare) return w;
+    var c = overFlame(u, w); if (!c) return w;
     if (w > 8 && u.has["Eight Points"]) { w = 8; c = overFlame(u, w); }
     return c && c.n >= u.HP + (u.vig || 0) ? Math.min(w, Math.max(c.safe, t ? minWager(u, t) : 0)) : w;
   }
@@ -6504,7 +6494,7 @@
     if (G.turn && G.turn.u === u && !G.turn.bonus) u.dryTurn = null;
     if (u.heart && alive(u) && G.turn && G.turn.u === u && !G.turn.bonus) {
       if (u.heart.now) u.heart.now = false; // hit as this turn was starting: its next one is still to come
-      else { var ht = u.heart; u.heart = null; log("pc", nm(u) + "'s heart stops for a beat (The Points Close)."); damage(u, ht.n, byId(ht.by)); }
+      else { var ht = u.heart; u.heart = null; log("pc", nm(u) + "'s heart stops for a beat (Ten-Point Blow)."); damage(u, ht.n, byId(ht.by)); }
     }
     u.struckLast = !!(G.turn && G.turn.u === u && G.turn.struck); u.fromHid = false;
     if (G.turn && G.turn.u === u && !G.turn.bonus) eyeTurnEnd(u);
@@ -9671,8 +9661,9 @@
   function ownId(n) { return OWN[n] ? "own:" + n : n; }
   Object.keys(OWN).forEach(function (n) { var a = actionById(n), sh = a.show; a.show = function (u) { return !u.custom && sh(u); }; });
   // written out by hand, but only for a quick-start hero: your own characters run them from the rules, where play mode can read them
-  var HAND_ONLY_QUICK = { "Wings on the Breath": 1, "Sworn Ground": 1, "Arrest": 1 };
+  var HAND_ONLY_QUICK = { "One Slow Breath": 1, "Wings on the Breath": 1, "Sworn Ground": 1, "Arrest": 1 };
   function isActive(s) { return s && (s.t === "A" || s.t === "G" || s.t === "L"); }
+  function lasts(s, x) { return s.src === "Ki Rata" && (x.x === "rider" || x.x === "tag" || x.x === "slay" || x.x === "noInt"); }
   function genUsable(s) {
     if (!isActive(s) || s.s === "none" || s.s === "story") return false;
     return !!(s.atk || (s.fx && s.fx.some(function (x) { return x.x === "give" || x.x === "self" || x.x === "foe" || x.x === "foes" || x.x === "trap" || x.x === "terrain" || x.x === "summon" || x.x === "buff" || x.x === "hex" || x.x === "ward" || x.x === "scatter" || x.x === "lend" || x.x === "swapTwo"; })));
@@ -9771,6 +9762,7 @@
       if (x.x === "rider") { (u.riders[x.to] = u.riders[x.to] || []).push(x); return; }
       if (x.x === "frider") { (u.friders[x.to] = u.friders[x.to] || []).push(Object.assign({ src: n }, x)); return; }
       if (x.x === "irider" || x.x === "prider") { changes.push(x); return; }
+      if (x.x === "int" && x.from > u.T) return; // comes with a later Tier (Monk's Silence)
       if (x.x === "int") { u.gints.push(Object.assign({ src: n, once: s.once, cost: s.c || 0, text: texts[n] || "", rest: s.rest || "" }, x)); return; }
       if (x.x === "stat") return;
       var c = Object.assign({ src: n, tr: s.src || n, g: s.g || "s" }, x);
@@ -9786,6 +9778,10 @@
         if ((HAND[n] && !HAND_ONLY_QUICK[n] && s.t !== "I") || isActive(s) || !s.fx) return;
         s.fx.forEach(function (x) { keep(n, s, x); });
       });
+    });
+    // what a Ki Rata technique gives all the time, beside what it does when used
+    h.loadout.forEach(function (n) {
+      var s = afx(n); if (isActive(s)) (s.fx || []).forEach(function (x) { if (lasts(s, x)) keep(n, Object.assign({}, s, { tag: undefined }), x); }); // Blunt is only the blow's own
     });
     // Open Wound: an active whose bonuses last while they're Bleeding. And Blood Price, a button of its own ("Pay in blood")
     h.loadout.forEach(function (n) {
@@ -10513,7 +10509,7 @@
     if (s && s.clan && fresh(u, name)) firstOf(s).forEach(function (r) { Object.assign(at, r.atk || {}); });
     ((u.riders && u.riders[name]) || []).forEach(function (r) {
       // some only work on the right target ("against a Weakened foe")
-      if (r.if && !(t && r.if.every(function (k) { return gcond(k, u, t, gctx(u, t, at.kind, { preview: true })); }))) return;
+      if (r.if && !r.if.every(function (k) { return k.indexOf("tier:") === 0 ? u.T >= +k.slice(5) : t && gcond(k, u, t, gctx(u, t, at.kind, { preview: true })); })) return;
       Object.assign(at, r.set || {});
       Object.keys(r).forEach(function (k) {
         if (k === "x" || k === "to" || k === "if" || k === "set") return;
@@ -10535,7 +10531,7 @@
   }
   // what an action does (its fx records), with what its upgrades change or add
   function gfx(u, name) {
-    var s = afx(name), base = ((s && s.fx) || []).filter(function (x) { return x.x !== "first" && resFits(u, x, name); }), fr = u.friders && u.friders[name];
+    var s = afx(name), base = ((s && s.fx) || []).filter(function (x) { return x.x !== "first" && !lasts(s, x) && resFits(u, x, name); }), fr = u.friders && u.friders[name];
     if (s && s.clan && fresh(u, name)) fr = firstOf(s).filter(function (x) { return !x.atk; }).concat(fr || []);
     if (!fr) return base;
     var out = base.map(function (x) { return Object.assign({}, x); });
@@ -10792,7 +10788,7 @@
       else { setStatus(t, "Exposed", 1, u); log("pc", nm(t) + " drops its guard rather than take that again: Exposed."); }
       if (!alive(t)) return;
     }
-    if (at.heart) { t.heart = { by: u.id, n: gv(at.heart, u), now: !!(G.turn && G.turn.u === u && G.turn.stolen === t.id) }; log("pc", nm(t) + "'s heart will stop for a beat at the end of its next turn (The Points Close)."); }
+    if (at.heart) { t.heart = { by: u.id, n: gv(at.heart, u), now: !!(G.turn && G.turn.u === u && G.turn.stolen === t.id) }; log("pc", nm(t) + "'s heart will stop for a beat at the end of its next turn (Ten-Point Blow)."); }
     if (at.pressDry) { t.pressDry = at.label || "shaken"; log("pc", nm(t) + " will gain no Flame from its next Press."); }
     if (at.curseVs) { t.curseVs = { id: u.id, why: at.label || "shaken" }; log("pc", nm(t) + "'s next attack against " + nm(u) + " takes a curse."); }
     if (at.noLeave) { t.leash = u.id; log("pc", nm(t) + " can't move away from " + nm(u) + "."); }
@@ -13156,8 +13152,8 @@
     if (gtagRec(u, "breathWings") && !u.unfocused && t.kind !== "mob" && u.HP > 5 * u.T && u.F >= Math.max(1, guardOf(t, u))) await aiDo(u, "Wings on the Breath", t);
     // a slow breath in place of a Press, when a big blow would cost a lot of blood
     if (gtag(u, "slowBreath") && !T().pressed && !T().slow && T().acts === 2 && t.kind !== "mob" && u.F >= Math.max(1, guardOf(t, u))) {
-      var tear = overFlame(u, Math.min(10, u.F + (gtagRec(u, "channel") ? 0 : 4)));
-      if (tear && !tear.spare && (tear.n >= 3 && u.F >= 8 || tear.n >= u.HP - 2)) await aiDo(u, "One Slow Breath", t);
+      var tear = overFlame(u, Math.min(10, u.F + 4));
+      if (tear && (tear.n >= 3 && u.F >= 8 || tear.n >= u.HP - 2)) await aiDo(u, "One Slow Breath", t);
     }
     // blood only for a Strike that's a little short, from someone who can spare it
     var miss = Math.max(1, guardOf(t, u)) - u.F;

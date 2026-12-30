@@ -3508,9 +3508,11 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     d += m['eight']
                 if m.get('over_dmg'):
                     d += m['over_dmg'] * (max(0, a.F - safe_now(a, m)) if not a.slowing or m.get('slow_over') else 0)
+                a.tenned = False
                 if m.get('ten1') and t.mob is None and getattr(a, 'tens', 0) < m.get('ten_n', 1) and ROUND[0] >= HALO_ROUND and a.HP > a.T + 4 and (t.HP + getattr(t, 'vig', 0) > d):
                     a.tens = getattr(a, 'tens', 0) + 1  # Ten-Point Blow, at one foe
                     d += m['ten1']
+                    a.tenned = True
                     a.HP -= a.T
                     if m.get('heart'):
                         t.heart = m['heart']
@@ -3592,7 +3594,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     t.st[m['strike_st']] = 1
                     if m.get('deathly'):
                         t.deathly = ROUND[0]  # Fill Him with Death
-                if m.get('dbl') is not None and not getattr(a, 'slowing', False):  # Doubling: the same blow again, at another foe
+                if m.get('dbl') is not None and not getattr(a, 'slowing', False) and (a.tenned or not m.get('dbl_ten')):  # Doubling: the same blow again, at another foe (dbl_ten: only a Ten-Point Blow)
                     cost, last, n = -int(-m['dbl'] * a.T // 1), t, 0
                     while n < m.get('dbl_n', 1) and (not last.alive() or m.get('dbl_any')) and a.HP > cost + m.get('dbl_keep', 0.15) * a.maxHP + self_cost(a, m, f0):
                         near = [e for e in at_close(enemies) if e is not last and e.alive() and (e.mob is not None or f0 >= e.guard or m.get('dbl_ng'))]
