@@ -63,11 +63,13 @@ Roll a d6 for each dot in the action and each dot in the Attribute that fits, an
 | **Area** | An attack that hits more than one foe: a Burst, Sweep, Wave or Field ([Range bands](combat.md#range-bands)) |
 | **Armor** | Taken off the damage of every hit on you |
 | **Attribute** | One of six ratings for what you're like: Might, Grace, Wits, Presence, Guile, Resolve. Each gives a perk in a fight at 3 dots and another at 5 ([Attributes](characters.md#attributes)) |
+| **Band** | How distance is counted: Close, Short, Medium, Long, Extreme. Moving one band is one step nearer or further ([Range bands](combat.md#range-bands)) |
 | **Bloodied** | At half HP or less |
 | **Boon, curse** | A d6 added to your attack roll, or taken off it. They cancel out. If more than one is left, only the highest die counts ([The two attacks](combat.md#the-two-attacks)) |
 | **Capstone** | The last and greatest technique of a martial style |
 | **Clash** | Bidding Flame against a Strike to turn it aside ([Clash of wills](combat.md#clash-of-wills)) |
 | **Conviction** | Something your character believes in. Acting on it gives Flame and XP ([Convictions](beyond-combat.md#convictions)) |
+| **Core trait** | What every member of a Discipline has from the start, at no cost |
 | **Creed** | The philosophy your character lives by ([Creeds](beyond-combat.md#creeds)) |
 | **Crit** | An attack total of 20 or more. It adds your Tier to the damage |
 | **Debt** | Power borrowed now and paid for later ([Debt and contracts](beyond-combat.md#debt-and-contracts)) |
@@ -85,18 +87,27 @@ Roll a d6 for each dot in the action and each dot in the Attribute that fits, an
 | **Interrupt** | Something you do when it isn't your turn, once a round |
 | **Keystone** | The big technique at the end of one branch of a martial style. The capstone needs two of them |
 | **Loadout** | The six active abilities you bring into a fight, plus your Signature. You choose them between fights |
+| **Long rest** | A night somewhere safe. It gives back all your HP, clears one Wound and puts out your Halo ([Recovery](beyond-combat.md#recovery)) |
+| **Mastery** | The strongest upgrade of a Discipline ability. One is free at Tier IV, and you can buy more at Tier V ([How a Discipline works](disciplines.md#how-a-discipline-works)) |
 | **Mob, elite, Legend** | A crowd that fights as one, a foe that acts twice a round, and a boss that acts once for each hero ([Foe types](foes.md#foe-types)) |
 | **Nature** | The flaw that comes with your Origin and can take you over ([Origins](origins.md#how-a-nature-works)) |
 | **Node** | One technique in a martial style's tree, bought with XP |
 | **Origin** | What you were born as: human, devil, angel or Servant ([Origins](origins.md)) |
 | **Passive** | An ability that's always on |
 | **Path** | Your role in a fight: Iron, Edge, Breath or Art ([Characters](characters.md#the-seven-layers)) |
+| **Push, pull** | Moves someone one band: a push away from you, a pull toward you. Pushing someone into a hazard hurts them ([Range bands](combat.md#range-bands)) |
 | **Relic** | A weapon or object with powers of its own that grow with you ([Relics](relics.md)) |
+| **Resonant** | A relic made for someone like you. You get the extra written after "Resonant:" in its powers ([Resonance](relics.md#resonance)) |
+| **Rung** | A step of your Discipline. Your rung is the same as your Tier ([How a Discipline works](disciplines.md#how-a-discipline-works)) |
 | **Scale** | The boon you get for each Tier you are above your target, or the curse for each Tier below, up to three ([Power scale](power-scale.md#how-tiers-interact-in-a-fight)) |
 | **Scar** | A lasting cost you can take, once a session, so you aren't defeated. It weighs on every fight until it clears ([Scars](combat.md#scars)) |
 | **Signature** | Your Discipline's greatest move. It needs Halo 6 |
+| **Stance** | A second Form that a few martial styles teach. You're in it instead of the style's first one ([Martial style trees](styles.md#how-to-read-a-tree)) |
 | **Status** | A condition such as Prone or Dazed ([Statuses](combat.md#statuses)) |
+| **Talent** | A small upgrade of a Discipline ability. Each ability has two, and you buy them one at a time for 2 XP |
+| **Threshold** | A mob's version of HP. Every full threshold of damage in one hit takes out one of its bodies ([Foe types](foes.md#foe-types)) |
 | **Tier** | How powerful you are, from I to V ([Power scale](power-scale.md)) |
+| **Upgrade** | Makes an ability you already have better. It never takes a place in your loadout |
 | **Vigor** | A shield that takes damage before your HP does |
 | **Wager** | The Flame you put behind a Strike or a clash |
 | **Will die** | A sorcerer's die. It grows every turn and is spent to make spells and Strikes stronger ([The Art](disciplines.md#art)) |

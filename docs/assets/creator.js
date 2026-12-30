@@ -1359,8 +1359,10 @@
   }
   function opt(value, label, sel) { return '<option value="' + esc(value) + '"' + (sel ? " selected" : "") + ">" + esc(label) + "</option>"; }
   function attrs(act, v, extra) { return ' data-act="' + act + '"' + (v != null ? ' data-v="' + esc(v) + '"' : "") + (extra || ""); }
-  function feat(label, name, text, up) {
-    return '<div class="kc-feat"><div class="kc-feat-k">' + esc(label) + "</div><div><b>" + esc(name || "") + "</b>" + (name ? " " : "") + esc(text) +
+  // whose words these are, for the notes over them (keywords.js): "breath" is one thing in one style and another in the next
+  function kwin(style) { return style ? ' data-kwin="' + esc(style) + '"' : ""; }
+  function feat(label, name, text, up, style) {
+    return '<div class="kc-feat"' + kwin(style) + '><div class="kc-feat-k">' + esc(label) + "</div><div><b>" + esc(name || "") + "</b>" + (name ? " " : "") + esc(text) +
       (up ? '<div class="kc-up">' + esc(up) + "</div>" : "") + "</div></div>";
   }
   function toggle(on, act, v, label, extra) {
@@ -1810,7 +1812,7 @@
     var help = '<p class="kc-hint">Tap a node to learn it, tap again to forget it. A node costs its Tier + 2 XP (3 at Tier I, 7 at Tier V), and a keystone 2 more. It needs its Tier and the nodes under "Needs" ("or" means either one; some are in another tree). Upgrades add to a technique you own and never take a loadout slot. Each branch ends in a keystone, and the capstone needs Tier V and two keystones (a few trees have a fourth branch and ask for three). A Stance node is a second Form for its tree: pick the one you start in on the Stances and loadout step. It never takes a loadout slot. A companion art is a small tree without keystones that works in any Form except Ki Rata\'s; you can learn one.' +
       (x.lines.length ? " Spent so far: " + esc(x.lines.join(" · ")) + "." : "") + "</p>";
     var t = tree(viewTree), block = treeBlock(t);
-    var v = '<div class="kc-tview"><header class="kc-thead"><div><h3>' + esc(t.name) + '</h3><p class="kc-card-s">' + esc(t.tagline) + "</p></div>" +
+    var v = '<div class="kc-tview"' + kwin(t.name) + '><header class="kc-thead"><div><h3>' + esc(t.name) + '</h3><p class="kc-card-s">' + esc(t.tagline) + "</p></div>" +
       '<span class="kc-pill">' + (S.nodes[t.name] || []).length + " / " + (t.nodes.length + 2) + " nodes</span></header>";
     if (t.needs) v += '<p class="kc-needs"><b>Needs</b> ' + esc(t.needs) + "</p>";
     if (t.armour) v += '<p class="kc-needs"><b>Armour</b> ' + esc(limitText(t.armour).replace(/^./, function (c) { return c.toUpperCase(); }) + " in its Form. " + t.armourWhy) + (formFits(t.name) ? "" : ' <span class="kc-warn">You wear ' + esc(S.armour.toLowerCase()) + " armour.</span>") + "</p>";
@@ -1895,7 +1897,7 @@
     var id = selNode.id, sq = nodeState(t, id, free), sn = sq.n;
     var btn = sq.own ? '<button type="button" class="kc-btn"' + attrs("node", id, ' data-t="' + esc(t.name) + '"') + blocked(sq.lock) + ">" + lockMark(sq.lock) + "Forget it</button>"
       : '<button type="button" class="kc-btn primary"' + attrs("node", id, ' data-t="' + esc(t.name) + '"') + blocked(sq.gate) + ">Learn it" + (sq.cost ? " (" + sq.cost + " XP)" : "") + "</button>";
-    var card = '<div class="kc-msel ' + sq.state + '"><div class="kc-node-k">' + typeBadge(sq.kind) + slotBadge(sn) + (sn.keystone ? '<span class="kc-keytag">Keystone</span>' : "") + (sn.cost ? '<span class="kc-flame">' + sn.cost + " Flame</span>" : "") + needBox(sn) + "</div>" +
+    var card = '<div class="kc-msel ' + sq.state + '"' + kwin(t.name) + '><div class="kc-node-k">' + typeBadge(sq.kind) + slotBadge(sn) + (sn.keystone ? '<span class="kc-keytag">Keystone</span>' : "") + (sn.cost ? '<span class="kc-flame">' + sn.cost + " Flame</span>" : "") + needBox(sn) + "</div>" +
       "<b>" + esc(sn.name) + "</b>" + (sn.upgradesName ? '<span class="kc-node-u">of ' + esc(sn.upgradesName) + "</span>" : "") + sq.needs +
       '<p class="kc-node-t">' + esc(sn.text) + "</p>" + '<div class="kc-msel-f"><span class="kc-node-f">' + esc(sq.foot) + "</span>" + btn + "</div></div>";
     mapCard = card;  // also shown in the page's right column on wide screens
@@ -2198,7 +2200,7 @@
     var c = loadoutCandidates(), forms = formOptions(), d = disc(S), h = "";
     if (!forms.length) h += section("Stances", "", '<p class="kc-warn">No Form yet. Learn a martial style on the Trees step, or a subject on the Art step.</p>');
     else h += section("Stances", "no loadout slot", (forms.length > 1 ? '<p class="kc-hint">You bring every stance you know into a fight. Pick the one you start in; changing takes an action, and dropping it to stand in none is free.</p>' : "") + seg(forms.map(function (f) { return { v: f, label: "<b>" + esc(formInfo(f).name) + "</b><span>" + esc(formLabel(f)) + (formStance(f) ? " · stance" : "") + (formFits(f) ? "" : " · " + limitText(armourLimit(f))) + "</span>", title: formFits(f) ? "" : "Your armour is too heavy for it" }; }), S.form, "form") +
-      (S.form ? feat(formStance(S.form) ? "Stance" : "Form", formInfo(S.form).name, formInfo(S.form).text) : ""));
+      (S.form ? feat(formStance(S.form) ? "Stance" : "Form", formInfo(S.form).name, formInfo(S.form).text, "", formTree(S.form)) : ""));
     var slots = '<div class="kc-slots">';
     for (var i = 0; i < Math.max(LOADOUT_MAX, S.loadout.length); i++) {
       var id = S.loadout[i], x = id && c.filter(function (q) { return q.id === id; })[0];
@@ -2222,7 +2224,7 @@
     function grp(title, hint, list, full) {
       if (!list.length) return "";
       return '<div class="kc-turn-g"><h4>' + esc(title) + (hint ? " <span>" + esc(hint) + "</span>" : "") + "</h4><ul>" + list.map(function (it) {
-        return "<li><b>" + esc(it.name) + "</b>" + slotBadge(it) + needBox(it) + (full && it.text ? " " + esc(short(it.text, coreItem(it) ? 400 : 110)) : "") + "</li>";
+        return "<li" + kwin(it.sub && it.sub.split(" · ").pop()) + "><b>" + esc(it.name) + "</b>" + slotBadge(it) + needBox(it) + (full && it.text ? " " + esc(short(it.text, coreItem(it) ? 400 : 110)) : "") + "</li>";
       }).join("") + "</ul></div>";
     }
     h += grp("At the start of a fight", "", tp.opening, true);
@@ -2531,7 +2533,7 @@
     function item(it, tick) {
       var key = it.name, done = !!P.once[key];
       return '<details class="kc-pitem' + (done ? " done" : "") + '"><summary>' + (tick ? '<span class="kc-ptick">' + pb("once:" + key, done ? "✓" : "", done ? "on" : "", "Tick when used") + "</span>" : "") + "<b>" + esc(it.name) + "</b>" + slotBadge(it) + needBox(it) +
-        (it.sub ? '<span class="kc-card-s">' + esc(it.sub) + "</span>" : "") + "</summary>" + (it.text ? "<p>" + esc(it.text) + "</p>" : "") + "</details>";
+        (it.sub ? '<span class="kc-card-s">' + esc(it.sub) + "</span>" : "") + "</summary>" + (it.text ? "<p" + kwin(it.sub && it.sub.split(" · ").pop()) + ">" + esc(it.text) + "</p>" : "") + "</details>";
     }
     function grp(title, hint, list) {
       if (!list.length) return "";
