@@ -1,144 +1,248 @@
-/* KSBD play mode: the tutorial fight.
+/* KSBD play mode: the tutorial fights.
  *
- * One hero (Mathra), one foe, about three rounds. A coach card says what to
- * tap and why; the first two rounds go step by step with set dice, and the
- * rest is a normal fight. It runs on play.js through the hooks in its TUT
- * object, uses its own copy of the setup, and saves nothing but "done", so
- * your party, Wounds and any fight in progress are left alone.
+ * Two lessons, each with one hero (Mathra). "Learn to fight" has one foe;
+ * "Fight smarter" adds a second, with range, cover, a status, gambits and Halo.
+ * A coach card says what to tap and why; the first turns go step by step with
+ * set dice, and the rest is a normal fight. It runs on play.js through the hooks
+ * in its TUT object, uses its own copy of the setup, and saves nothing but
+ * "done", so your party, Wounds and any fight in progress are left alone.
+ * The coach's rules words open notes (keywords.js).
  *
  * Check it with: node tools/play-fights/tutorial.js <built site>
+ *           and: node tools/play-fights/smarter.js <built site>
  */
 (function () {
   "use strict";
   var TUT = window.KSBDPlay && window.KSBDPlay.tut;
   if (!TUT || !TUT.api) return;
   var A = TUT.api, UI = A.ui, root = A.root;
-  var DONE_KEY = "ksbd-play-tutorial-v1";
-  function done() { try { return !!localStorage.getItem(DONE_KEY); } catch (e) { return false; } }
 
-  // ------------------------------------------------------------ the fight
-  // A plain foe with no moves of its own, so nothing happens that the coach
-  // hasn't covered. It swings what the guild thugs do.
-  A.foes.bravo = { name: "Guild bravo", block: "Guild thugs", T: 1, kind: "standard", role: "brute", Def: 7, guard: 3, hit: 1, edge: 3, armor: 0, HP: 24, F: 0,
+  // ------------------------------------------------------------ the fights
+  // Plain foes with no moves of their own, so nothing happens that the coach
+  // hasn't covered.
+  var THUG = { name: "Guild thug", block: "Guild thugs", T: 1, kind: "standard", role: "brute", Def: 7, guard: 3, hit: 1, edge: 3, armor: 0, HP: 24, F: 0,
     moves: "No special moves: it Presses, and Strikes when it has the Flame." };
-  TUT.enc = { id: "tutorial", name: "Tutorial: a purse in an alley", level: "Tutorial", text: "A Butchers' Guild bravo steps out of a doorway in Throne and asks for your purse.",
-    foes: [["bravo", 1]], field: [],
-    map: { bg: "roof", grid: [3, 2], zones: [
-      { id: "stair", name: "Doorstep", t: "cobble", h: [0, 0], prop: "stair" },
-      { id: "alley", name: "Alley", t: "cobble", h: [1, 0] },
-      { id: "door", name: "Doorway", t: "stone", h: [2, 0], prop: "door" },
-      { id: "back", name: "Back of the alley", t: "cobble", h: [0, 1], prop: "rubbish" },
-      { id: "mouth", name: "Alley mouth", t: "cobble", h: [1, 1], prop: "lamp" }],
-      pcs: ["stair"], foes: ["alley"] } };
-  A.buildMap(TUT.enc);
+  A.foes.tutthug = THUG;
+  // the second lesson's: a leather coat, so there's Armor to cut through at Halo 3
+  A.foes.tutcoat = Object.assign({}, THUG, { armor: 1, HP: 18 });
+  A.foes.tutbow = { name: "Guild crossbowman", T: 1, kind: "standard", role: "artillery", Def: 7, guard: 3, hit: 1, edge: 1, armor: 0, HP: 8, F: 0, reach: 2, fx: { rooted: true }, atk: { text: "A crossbow (Bow), out to Medium", tags: ["Bow"] },
+    moves: "No special moves: it holds its spot, and Presses and Strikes from a distance." };
 
-  // ------------------------------------------------------------ the lesson
+  // ------------------------------------------------------------ what the steps read
+  var L = null, STEPS = [], FREE = 0; // the lesson that's on, its steps, and the last of them
   var game = null, at = 0, mem = {}, real = null, hold = null, speed = null;
   function G() { return A.state(); }
   function me() { return G().units.filter(function (u) { return u.side === "pc"; })[0]; }
-  function foe() { return G().units.filter(function (u) { return u.side === "foe"; })[0]; }
+  // the first foe, or one of a kind; still there once it's down
+  function foe(k) { return G().units.filter(function (u) { return u.side === "foe" && (!k || u.key === k); })[0]; }
+  function up(u) { return !!u && u.HP > 0 && !u.gone; }
   function myTurn(round) { var g = G(), w = g.waiting; return !!(w && w.kind === "act" && !g.busy && (!round || g.round === round)); }
   // the lowest number on the die that hits, once the to-hit bonus is added
   function needs(a, t) { return Math.max(1, A.defense(t, a) - (a.hit || 0)); }
   function flame(n) { return "<b>" + n + " Flame</b>"; }
   function pend(id) { return UI.pending && UI.pending.id === id; }
-  var AIM = ".kp-board .kp-tok.kp-tgtable"; // the bravo, once an action is picked
+  function pressed(r) { return G().turn && G().turn.pressed && myTurn(r); }
+  function struck(r) { return G().turn && G().turn.struck && myTurn(r); }
+  var AIM = ".kp-board .kp-tok.kp-tgtable"; // who can be picked, once an action is
   var TILE = function (id) { return '.kp-tile[data-act="' + id + '"]'; };
+  var END = ['[data-cmd="end"]'];
+  // while a Strike is on its way at you: what a clash is, then how it went
+  function clashSays(before) {
+    if (UI.modal && /^Clash/.test(UI.modal.title)) return "Pick your wager. Match its total and the Strike is cancelled. Beat it and you <b>hit back</b>. Flame you wager in a clash is spent either way.";
+    if (UI.modal) return before + "You can answer with a <b>Clash of wills</b>: you wager Flame against the Flame behind the Strike, and the higher wager wins.";
+    return "";
+  }
 
-  // Each step: text() is what the coach says; `act`, `move` or `end` is the one
-  // thing it lets you do; `hi` lists what to light up (the first that's on
-  // screen); done() moves on by itself. A `beat` step belongs to the bravo's turn:
-  // its Next button comes once the fight has stopped there (TUT.beat), and `early`
-  // ones say their piece before that. A step with none of those has a Next button.
-  var STEPS = [
-    { text: function () { return "You play <b>Mathra</b>, a duellist. A guild bravo wants her purse. The coach lights up what to tap. For two rounds the dice are set, so you see each rule work."; }, next: "Start" },
+  // Each step: text() is what the coach says; `act`, `tries`, `move` or `end` is the
+  // one thing it lets you do (`tries`: an ability you can't use yet, so the coach can
+  // say why; `move`: the hex, or true for the foe's); `hi` lists what to light up (the
+  // first that's on screen); done() moves on by itself. A `beat` step belongs to the
+  // foes' turns: its Next button comes once the fight has stopped there (TUT.beat), and
+  // `early` ones say their piece before that. The fight stops after each thing a foe
+  // does; `skip` lets that many go by first, and `when` lets them all go by until it's
+  // true. A step with none of those has a Next button.
+  var LESSONS = {
+    fight: {
+      key: "ksbd-play-tutorial-v1", hash: "#tutorial", solo: { hp: 7, flame: 0 }, shows: ["Press", "Strike"],
+      enc: { id: "tutorial", name: "Tutorial: a purse in an alley", level: "Tutorial", text: "A Butchers' Guild thug steps out of a doorway in Throne and asks for your purse.",
+        foes: [["tutthug", 1]], field: [],
+        map: { bg: "roof", grid: [3, 2], zones: [
+          { id: "stair", name: "Doorstep", t: "cobble", h: [0, 0], prop: "stair" },
+          { id: "alley", name: "Alley", t: "cobble", h: [1, 0] },
+          { id: "door", name: "Doorway", t: "stone", h: [2, 0], prop: "door" },
+          { id: "back", name: "Back of the alley", t: "cobble", h: [0, 1], prop: "rubbish" },
+          { id: "mouth", name: "Alley mouth", t: "cobble", h: [1, 1], prop: "lamp" }],
+          pcs: ["stair"], foes: ["alley"] } },
+      // each Strike lands just past (or short of) what it needs
+      nat: function (a) { return { "pc 1": 5, "foe 1": -3 }[a.side + " " + G().round]; },
+      reacts: function () { return G().round > 1; },
+      won: "<b>The purse is yours.</b> Press to build Flame and wear down Guard, Strike to spend it, and keep some back to clash. That's most of every fight.",
+      next: "smart",
+      steps: [
+        { text: function () { return "You play <b>Mathra</b>, a duellist, and a guild thug wants her purse. The coach lights up what to tap. For two rounds the dice are set, so you see each rule work." + (window.KSBDWords ? " Words with a <b>dotted line</b> under them say what they mean: tap one, or point at it." : ""); }, next: "Start" },
 
-    { text: function () { return "<b>Read your screen.</b> The green " + (A.app && document.querySelector(".kpa-bar") ? "bar" : "ring") + " is your <b>HP</b>: at 0 you're down. The flame is your <b>Flame</b>, " + me().F + " now. It rises as you fight, and it's what you spend to hurt people."; },
-      hi: [".kpa-bar .kpa-hp, .kpa-bar .kpa-res", ".kp-res .kp-r-hp, .kp-res .kp-r-flame"] },
+        { text: function () { return "<b>Read your screen.</b> The green " + (A.app && document.querySelector(".kpa-bar") ? "bar" : "ring") + " is your <b>HP</b>: at 0 you're down. The flame is your <b>Flame</b>, " + me().F + " now. It rises as you fight, and you spend it to hurt people. The two gold diamonds are your <b>actions</b> this turn."; },
+          hi: [".kpa-bar .kpa-hp, .kpa-bar .kpa-res, .kpa-bar .kpa-pips", ".kp-res .kp-r-hp, .kp-res .kp-r-flame, .kp-res .kp-r-turn"] },
 
-    { text: function () { return "The two gold diamonds are your <b>actions</b>. The " + (A.app ? "sun" : "star") + " is <b>Halo</b>: it goes up by 1 when you spend Flame on an attack. At 3 and 6 it turns on stronger powers."; },
-      hi: [".kpa-bar .kpa-pips, .kpa-bar .kpa-res", ".kp-res .kp-r-turn, .kp-res .kp-r-halo"] },
+        { move: true, text: function () { return "<b>Move.</b> Your sword only reaches <b>Close</b>: the same hex. You get one free move a turn. Tap the thug's hex."; },
+          done: function () { return A.band(me(), foe()) === 0 && myTurn(); } },
 
-    { move: true, text: function () { return "<b>Move.</b> Your sword only reaches <b>Close</b>: the same hex. You get one free move a turn. Tap the bravo's hex."; },
-      done: function () { return A.band(me(), foe()) === 0 && myTurn(); } },
+        { tries: "Strike", text: function () { return "A <b>Strike</b> is what does damage. Go on, try one: tap <b>Strike</b>."; }, hi: [TILE("Strike")] },
 
-    { act: "Press", text: function () {
-        return pend("Press") ? "The card shows what it gives you. There's no roll: a Press always hits. Tap the bravo to use it."
-          : "<b>Flame and Guard.</b> A Strike costs Flame: at least the target's <b>Guard</b>. The bravo has Guard " + A.guardOf(foe(), me()) + " and you have " + flame(me().F) + ". So <b>Press</b> first.";
-      }, hi: [AIM, TILE("Press")], enter: function () { mem.f0 = me().F; mem.g0 = A.guardOf(foe(), me()); },
-      done: function () { return G().turn && G().turn.pressed && myTurn(); } },
+        { act: "Press", text: function () {
+            return pend("Press") ? "The card shows what it gives you. There's no roll: a Press always hits. Tap the thug to use it."
+              : "<b>Not yet.</b> A Strike needs at least as much Flame as the target's <b>Guard</b>. The thug has Guard " + A.guardOf(foe(), me()) + " and you have " + flame(me().F) + ". So <b>Press</b> first, to build Flame.";
+          }, hi: [AIM, TILE("Press")], enter: function () { mem.f0 = me().F; mem.g0 = A.guardOf(foe(), me()); },
+          done: function () { return pressed(); } },
 
-    { text: function () { return "<b>It always hits.</b> A Press does no damage. It builds you up and wears them down: you went from " + mem.f0 + " to " + flame(me().F) + ", and the bravo's Guard fell from " + mem.g0 + " to <b>" + A.guardOf(foe(), me()) + "</b>."; } },
+        { text: function () { return "A Press does no damage. It builds you up and wears them down: you went from " + mem.f0 + " to " + flame(me().F) + ", and the thug's Guard fell from " + mem.g0 + " to <b>" + A.guardOf(foe(), me()) + "</b>. Now you can Strike."; } },
 
-    { text: function () {
-        var u = me(), f = foe(), b = f.hit || 0;
-        return "<b>Defense</b> is the total a Strike has to reach. You roll a 20-sided die" + (u.hit ? " and add " + u.hit + " for your sword" : "") + ". The bravo's Defense is " + A.defense(f, u) + ", so a roll of <b>" + needs(u, f) + " or more</b> hits: that's " + A.hitChance(u, f, "strike").p + "% of the time. " +
-          (b ? "The bravo adds " + b + " too" : "The bravo adds nothing") + ", so to reach your Defense of " + A.defense(u, f) + " it has to roll " + needs(f, u) + " or more.";
-      },
-      hi: [".kpa-tgt", ".kp-tg.kp-on"] },
+        { text: function () {
+            var u = me(), f = foe(), b = f.hit || 0;
+            return "A Strike has to roll. <b>Defense</b> is the total it has to reach. You roll a 20-sided die" + (u.hit ? " and add " + u.hit + " for your sword" : "") + ". The thug's Defense is " + A.defense(f, u) + ", so a roll of <b>" + needs(u, f) + " or more</b> hits: that's " + A.hitChance(u, f, "strike").p + "% of the time. " +
+              (b ? "The thug adds " + b + " too" : "The thug adds nothing") + ", so to reach your Defense of " + A.defense(u, f) + " it has to roll " + needs(f, u) + " or more.";
+          },
+          hi: [".kpa-tgt", ".kp-tg.kp-on"] },
 
-    { act: "Strike", text: function () {
-        return pend("Strike") ? "<b>Pick a wager, then tap the bravo.</b> A bigger one hits harder. All in is a <b>Declared</b> Strike: extra damage. A Declared miss costs most heroes all their Flame, but Mathra is human, and humans keep it (Try Again)."
-          : "<b>Strike.</b> Now you have the Flame to get past that Guard. This is what does damage.";
-      }, hi: [AIM + ", .kp-wset", TILE("Strike")], enter: function () { mem.hp = foe().HP; mem.f0 = me().F; },
-      done: function () { return G().turn && G().turn.struck && myTurn(); } },
+        { act: "Strike", text: function () {
+            return pend("Strike") ? "<b>Pick a wager, then tap the thug.</b> A bigger one hits harder. All your Flame makes it a <b>Declared</b> Strike: extra damage if it hits. For most heroes a Declared miss loses the lot, but Mathra is human, and humans keep it."
+              : "Your <b>wager</b> is the Flame you put behind a Strike: at least their Guard, up to all you have. If it hits, you spend it all and it becomes damage. If it misses, you lose just 1. Tap <b>Strike</b>.";
+          }, hi: [AIM + ", .kp-wset", TILE("Strike")], enter: function () { mem.hp = foe().HP; mem.f0 = me().F; },
+          done: function () { return struck(); } },
 
-    { text: function () { return "<b>" + (mem.hp - foe().HP) + " damage</b>. Every 3 Flame you wager rolls a <b>six-sided die</b>, and any left over adds 1 each. Then comes your <b>damage bonus</b> of " + me().edge + ", which you add to every Strike that lands, and Mathra's own tricks. The bravo has " + foe().HP + " of its " + foe().maxHP + " HP left. You're both <b>Tier " + me().T + "</b>: Tier is how powerful someone is, from 1 to 5, and it raises HP, Guard and damage."; } },
+        { text: function () { return "<b>" + (mem.hp - foe().HP) + " damage</b>, and the thug has " + foe().HP + " of its " + foe().maxHP + " HP left. Every 3 Flame you wager rolls a <b>six-sided die</b>, and any left over adds 1 each. Then you add your <b>damage bonus</b> of " + me().edge + ", and Mathra's own tricks. Now the thug's Guard goes back to " + A.guardOf(foe(), me()) + "."; } },
 
-    { text: function () { return "Flame you wager is spent" + (me().F >= mem.f0 ? ", but her Creed and Conviction pay some back for going all in: you have " + flame(me().F) + "." : ", so you have " + flame(me().F) + " left.") + " Spending it raised your Halo to " + me().halo + ". A Strike that lands also puts the bravo's Guard back to " + A.guardOf(foe(), me()) + "."; } },
+        // who she is pays her back: 2 for the Creed, 1 for the Conviction, only for going all in
+        { text: function () {
+            var back = me().F >= mem.f0;
+            return (back ? "You wagered it all, yet you have " + flame(me().F) + ". That's who Mathra is:" : "Your wager is spent, so you have " + flame(me().F) + " left. All in would have paid some back, because of who Mathra is:") +
+              " her <b>Creed</b>, the philosophy she lives by, gives 2 Flame when a Declared Strike hits. Her <b>Conviction</b>, a belief she fights for, is “I will master the cut”, and acting on it gives 1, once a round. Your hero will have their own.";
+          } },
 
-    { end: true, text: function () { return "<b>Two actions a turn</b>, with one Press and one Strike at most. You've used both, so end your turn."; }, hi: ['[data-cmd="end"]'], enter: function () { mem.f1 = me().F; },
-      done: function () { return !G().waiting; } },
+        { end: true, text: function () { return "<b>Two actions a turn</b>, with one Press and one Strike at most. You've used both, so end your turn. Then the thug acts, by the same rules as you."; }, hi: END, enter: function () { mem.f1 = me().F; mem.mg = A.guardOf(me(), foe()); },
+          done: function () { return !G().waiting; } },
 
-    // the bravo's turns: it stops after each thing it does until you tap Next
-    { beat: true, early: true, text: function () { return "<b>The bravo's turn.</b> Sides take turns, one character at a time. It plays by the same rules as you: Press, then Strike."; }, enter: function () { mem.mg = A.guardOf(me(), foe()); } },
+        // the thug's turns: it stops after what it does until you tap Next
+        { beat: true, text: function () { return "<b>It Presses.</b> Now it has " + flame(foe().F) + ", and <b>your</b> Guard fell from " + mem.mg + " to " + A.guardOf(me(), foe()) + ". That's enough for it to Strike."; } },
 
-    { beat: true, text: function () { return "<b>It Presses.</b> Now it has " + flame(foe().F) + ", and <b>your</b> Guard fell from " + mem.mg + " to " + A.guardOf(me(), foe()) + ". That's enough for it to Strike."; } },
+        { beat: true, text: function () { return "<b>It Strikes, and misses.</b> It wagered all its Flame, so the miss lost the lot. That's the risk of going all in." + (me().F > mem.f1 ? " Mathra gains " + flame(me().F - mem.f1) + " when a foe's attack misses her." : ""); } },
 
-    { beat: true, text: function () { return "<b>It Strikes, and misses.</b> It wagered all its Flame, so the miss lost the lot. That's the risk of going all in." + (me().F > mem.f1 ? " Mathra gains " + flame(me().F - mem.f1) + " when a foe's attack misses her." : ""); } },
+        { act: "Press", text: function () { return pend("Press") ? "Same again: tap the thug." : "<b>Round 2.</b> A new round starts once everyone has acted. You gain 1 Flame at the start of each turn, so you have " + flame(me().F) + ". Press again."; },
+          hi: [AIM, TILE("Press")], done: function () { return pressed(2); } },
 
-    { act: "Press", text: function () { return pend("Press") ? "Same again: tap the bravo." : "<b>Round 2.</b> A new round starts once everyone has acted. You gain 1 Flame at the start of each turn, so you have " + flame(me().F) + ". Press again."; },
-      hi: [AIM, TILE("Press")], done: function () { return G().turn && G().turn.pressed && myTurn(2); } },
+        { act: "Guard Up", text: function () {
+            return pend("Guard Up") ? "It lasts until your next turn starts." : "You could Strike with " + flame(me().F) + ", but it wouldn't finish the thug. This time keep it: Flame defends you too. Use your second action to <b>Guard Up</b>, for +2 Defense.";
+          }, hi: ["[data-go]", TILE("Guard Up")], done: function () { return G().turn && G().turn.used["Guard Up"] && myTurn(2); } },
 
-    { act: "Guard Up", text: function () {
-        return pend("Guard Up") ? "It lasts until your next turn starts." : "You could Strike with " + flame(me().F) + ", but it wouldn't finish the bravo. This time keep it: Flame defends you too. Use your second action to <b>Guard Up</b>, for +2 Defense.";
-      }, hi: ["[data-go]", TILE("Guard Up")], done: function () { return G().turn && G().turn.used["Guard Up"] && myTurn(2); } },
+        { end: true, text: function () { return "Your Defense is " + A.defense(me(), foe()) + " for now, and you have " + flame(me().F) + " in hand. End your turn and let it come."; }, hi: END,
+          enter: function () { mem.mhp = me().HP; mem.hp = foe().HP; }, done: function () { return !G().waiting; } },
 
-    { end: true, text: function () { return "Harder to hit, and " + flame(me().F) + " in hand. End your turn and let it come."; }, hi: ['[data-cmd="end"]'],
-      enter: function () { mem.mhp = me().HP; mem.hp = foe().HP; }, done: function () { return !G().waiting; } },
+        { beat: true, early: true, skip: 1, text: function () {
+            if (UI.modal) return clashSays("It Pressed, and now it Strikes. ");
+            if (!hold) return "The thug's turn. It Presses first: Guard Up doesn't stop that, because a Press never rolls.";
+            var hurt = mem.mhp - me().HP, back = mem.hp - foe().HP;
+            var what = G().clashRound === "2:" + me().id
+              ? (back > 0 ? "You won the clash and hit back for <b>" + back + " damage</b>." : hurt > 0 ? "It won the clash and hit you for " + hurt + "." : "You stopped its Strike cold.")
+              : hurt > 0 ? "You let it come and took " + hurt + " damage." : "You let it come and it missed.";
+            return what + " You can clash once a round, so it pays to keep some Flame back.";
+          } },
 
-    { beat: true, early: true, text: function () { return "<b>The bravo's turn.</b> Guard Up makes your Defense " + A.defense(me(), foe()) + " for now, so a Strike needs a better roll to hit you."; } },
+        { free: true, text: function () {
+            var u = me(), f = foe(), g = A.guardOf(f, u), t = G().turn;
+            if (UI.modal) return "";
+            if (!myTurn()) return "The thug's turn. If it Strikes, you can clash.";
+            if (G().round === 3 && !t.pressed && !t.struck) return "<b>Now finish it.</b> The dice are real from here, and all of Mathra's actions are open. <b>Draw and Cut</b> is a Press and a Strike in one action, once, until you spend an action to sheathe the blade.";
+            if (!t.acts) return "Both actions used. End your turn.";
+            if (t.struck) return "You've used your Strike. <b>Guard Up</b> or <b>Gather</b> is a good use of what's left, then end your turn.";
+            if (A.band(u, f) > 0) return "It's out of reach. Move into its hex.";
+            if (u.F < g) return t.pressed ? "Guard " + g + ", and you have " + flame(u.F) + ": not enough to Strike yet. <b>Gather</b> gives 1 more." : "Guard " + g + ", and you have " + flame(u.F) + ". Press to close the gap.";
+            return "Its Guard is " + g + " and you have " + flame(u.F) + ". You can Strike.";
+          } }
+      ]
+    },
 
-    { beat: true, text: function () { return "<b>It Presses.</b> Guard Up doesn't stop that, because a Press never rolls. It has " + flame(foe().F) + " and your Guard is down to " + A.guardOf(me(), foe()) + ", so it can Strike."; } },
+    // Halo starts at 2, still warm from the first lesson's fight, so a Feint lights it
+    smart: {
+      key: "ksbd-play-smarter-v1", hash: "#tutorial-2", solo: { hp: 7, flame: 4 }, halo: 2, shows: ["Press", "Strike", "Guard Up"],
+      enc: { id: "tutorial-2", name: "Tutorial: the thug's friend", level: "Tutorial", text: "The guild wants its purse back, and this time it brought a crossbow.",
+        foes: [["tutcoat", 1], ["tutbow", 1]], field: [],
+        map: { bg: "roof", grid: [4, 2], zones: [
+          { id: "gate", name: "Gate", t: "cobble", h: [0, 0], prop: "door" },
+          { id: "stall", name: "Market stall", t: "cobble", h: [1, 0], prop: "stall", feats: [{ type: "cover", grade: "light", name: "stall" }] },
+          { id: "row", name: "Market row", t: "cobble", h: [2, 0] },
+          { id: "steps", name: "Temple steps", t: "stone", h: [3, 0], prop: "stair" },
+          { id: "lane", name: "Side lane", t: "cobble", h: [0, 1], prop: "rubbish" },
+          { id: "cellar", name: "Open cellar", t: "stone", h: [1, 1], prop: "stair", feats: [{ type: "hazard", name: "drop", dmg: 2, tags: ["falling"] }] },
+          { id: "lamp", name: "Lamp post", t: "cobble", h: [2, 1], prop: "lamp" }],
+          pcs: ["gate"], foes: ["stall", "steps"] } },
+      nat: function (a) { return { "pc 1": 4, "foe 1": -3, "pc 2": 4 }[a.side + " " + G().round]; },
+      reacts: function () { return false; },
+      won: "<b>Two against one, and you're still standing.</b> Use the ground, open them up with a gambit, and let your Halo build. Next, take a hero of your own into a real fight.",
+      steps: [
+        { text: function () { return "Mathra again, and her <b>Halo</b> is still warm from the last fight. This time there are two of them. Going one at a time still works, but where you stand and what you do before you Strike now matter."; }, next: "Start" },
 
-    { beat: true, early: true, text: function () {
-        if (UI.modal && /^Clash/.test(UI.modal.title)) return "Match its total and the Strike is cancelled. Beat it and you <b>hit back</b>. Flame you wager is spent either way.";
-        if (UI.modal) return "Now it Strikes, and you can answer with a <b>Clash of wills</b>. You bid Flame against the Flame behind the Strike, and the higher wager wins.";
-        if (!hold) return "The Strike comes in.";
-        var hurt = mem.mhp - me().HP, back = mem.hp - foe().HP;
-        var what = G().clashRound === "2:" + me().id
-          ? (back > 0 ? "You won the clash and hit back for <b>" + back + " damage</b>." : hurt > 0 ? "It won the clash and hit you for " + hurt + "." : "You stopped its Strike cold.")
-          : hurt > 0 ? "You let it come and took " + hurt + " damage." : "You let it come and it missed.";
-        return what + " You can clash once a round, so it pays to keep some Flame back.";
-      } },
+        { text: function () { return "<b>Range.</b> Each hex away is one step: <b>Close</b> is the same hex, <b>Short</b> the next one, <b>Medium</b> the one after. The thug is at Short. Your sword only reaches Close. The crossbow reaches out to Medium, so at Long you're just out of its range."; },
+          hi: [".kp-board .kp-tok.kp-foe"] },
 
-    { free: true, text: function () {
-        var u = me(), f = foe(), g = A.guardOf(f, u), t = G().turn;
-        if (UI.modal) return "";
-        if (!myTurn()) return "The bravo's turn. If it Strikes, you can clash.";
-        if (G().round === 3 && !t.pressed && !t.struck) return "<b>Now finish it.</b> The dice are real from here, and all of Mathra's actions are open. <b>Draw and Cut</b> is a Press and a Strike in one action, once, until you spend an action to sheathe the blade.";
-        if (!t.acts) return "Both actions used. End your turn.";
-        if (t.struck) return "You've used your Strike. <b>Guard Up</b> or <b>Gather</b> is a good use of what's left, then end your turn.";
-        if (A.band(u, f) > 0) return "It's out of reach. Move into its hex.";
-        if (u.F < g) return t.pressed ? "Guard " + g + ", and you have " + flame(u.F) + ": not enough to Strike yet. <b>Gather</b> gives 1 more." : "Guard " + g + ", and you have " + flame(u.F) + ". Press to close the gap.";
-        return "Its Guard is " + g + " and you have " + flame(u.F) + ". You can Strike.";
-      } }
-  ];
-  var FREE = STEPS.length - 1;
+        { move: "stall", text: function () { return "<b>Cover.</b> The stall is light cover. From Short or further you're harder to hit there, and nobody can Press you at all. The thug is standing in it, so you can fight it there and be safe from the crossbow. Tap the stall."; },
+          done: function () { return me().pos === L.enc.zid.stall && myTurn(); } },
+
+        { act: "Feint", text: function () {
+            return pend("Feint") ? "It has to roll to hit, unlike a Press. Tap the thug."
+              : "<b>Gambits</b> are attacks that do something other than damage. Try a <b>Feint</b>. It takes the place of your Press and costs Flame: 2 for most heroes, 1 for Mathra.";
+          }, hi: [AIM, TILE("Feint")], done: function () { return pressed(1); } },
+
+        { text: function () { return "The thug is <b>Exposed</b>. That's a <b>status</b>: a condition that lasts a while. For one Strike its Guard doesn't count, so any wager will do."; } },
+
+        { text: function () { return "Spending Flame on an attack also raises your <b>Halo</b> by 1, and it's now " + me().halo + ". At <b>3</b>, a power from your Discipline switches on. Mathra's is Hair-Fine Edge: her Strikes ignore 1 more Armor, and this thug's leather coat gives it " + thug().armor + "."; },
+          hi: [".kpa-bar .kpa-res", ".kp-res .kp-r-halo"] },
+
+        { act: "Strike", text: function () { return pend("Strike") ? "Pick a wager, then tap the thug." : "It's open, so <b>Strike</b> before it recovers."; },
+          hi: [AIM + ", .kp-wset", TILE("Strike")], enter: function () { mem.hp = thug().HP; }, done: function () { return struck(1); } },
+
+        { end: true, text: function () { return "<b>" + (mem.hp - thug().HP) + " damage.</b> The Strike used up the opening, so the thug isn't Exposed any more. That's both your actions: end your turn, and watch what the crossbowman does."; }, hi: END,
+          done: function () { return !G().waiting; } },
+
+        { beat: true, early: true, when: function () { var t = G().turn; return !!t && t.u === bow(); }, text: function () {
+            return hold ? "<b>No shot.</b> The crossbowman needs Flame to Strike, and can't Press you while you're in cover, so it's stuck building Flame slowly. The thug beside you could Press, because cover does nothing at Close."
+              : "Their turns. The thug goes first, then the crossbowman.";
+          } },
+
+        { act: "Press", text: function () { return pend("Press") ? "Tap the thug." : "<b>Round 2.</b> There's an open cellar next to you. You'll need 3 Flame to push the thug in, and you have " + flame(me().F) + ". <b>Press</b> the thug first."; },
+          hi: [AIM, TILE("Press")], enter: function () { UI.sel = thug().id; }, done: function () { return pressed(2); } },
+
+        { act: "Shove", push: "cellar", text: function () {
+            return UI.pushPick ? "It hit. Now pick where it goes: tap the <b>open cellar</b>."
+              : pend("Shove") ? "Tap the thug." : "<b>Shove</b> is the other gambit everyone has. It costs 3 Flame, takes the place of your Strike, and pushes someone one hex. Into a <b>hazard</b>, it hurts.";
+          }, hi: [AIM, TILE("Shove")], enter: function () { mem.hp = thug().HP; }, done: function () { return struck(2); } },
+
+        { end: true, text: function () { return "Down it goes: <b>" + (mem.hp - thug().HP) + " damage</b>, whatever its Armor, and it lands <b>Prone</b>. Standing up takes its move. Your Halo is " + me().halo + ", and at <b>6</b> you can use your <b>Signature</b>, the biggest thing you can do. End your turn. The dice are real from here."; }, hi: END,
+          done: function () { return !G().waiting; } },
+
+        { free: true, text: function () {
+            var u = me(), t = G().turn, near = G().units.filter(function (f) { return f.side === "foe" && up(f) && A.band(u, f) === 0; })[0];
+            if (UI.modal) return clashSays("A Strike is coming. ");
+            if (!myTurn()) return "Their turns. If one of them Strikes, you can clash.";
+            if (!t.acts) return "Both actions used. End your turn.";
+            if (u.halo >= 6 && !t.struck) return "<b>Halo 6: your Signature is ready.</b> " + u.sig + " is a Strike that can't be clashed, and if it hits it's a crit. Using it puts your Halo out. You still need the Flame to get past their Guard.";
+            if (t.struck) return "You've used your Strike. <b>Guard Up</b>, <b>Gather</b> or getting back behind the stall is a good end to a turn.";
+            if (!near) return up(bow()) && !up(thug()) ? "Only the crossbowman is left. Get to its hex: your free move goes one hex, and <b>Sprint</b> takes an action to go one more." : "Nobody's in reach. Move next to one of them, or wait behind the stall and let them come: <b>Ready</b> Presses the first one who does.";
+            var g = A.guardOf(near, u);
+            if (u.halo === 5) return "Halo 5: one more attack that spends Flame and your Signature is ready. " + (u.F < g ? "Build Flame first." : "You can Strike now.");
+            return u.F < g ? "Guard " + g + ", and you have " + flame(u.F) + ". Press, or Feint and Strike with whatever's left." : "Guard " + g + ", and you have " + flame(u.F) + ". You can Strike.";
+          } }
+      ]
+    }
+  };
+  Object.keys(LESSONS).forEach(function (k) { A.buildMap(LESSONS[k].enc); });
+  function thug() { return foe("tutcoat"); }
+  function bow() { return foe("tutbow"); }
+  function done(k) { try { return !!localStorage.getItem(LESSONS[k].key); } catch (e) { return false; } }
   function step() { return STEPS[at]; }
   function guided() { return at < FREE; }
+  function goal() { return step().move === true ? foe().pos : L.enc.zid[step().move]; }
   function go(n) {
-    at = n;
+    at = n; mem.gone = 0;
     if (step().enter) step().enter();
     // Undo can't reach back into the lesson
     if (at === FREE) { G().hist = []; G().undo = null; }
@@ -148,25 +252,27 @@
   // the lesson's dice: each lands just past (or short of) what it needs
   TUT.nat = function (a, t, kind) {
     if (!guided()) return 0;
-    var by = { "pc strike 1": 5, "foe strike 1": -3 }[a.side + " " + kind + " " + G().round];
+    var by = kind === "press" ? undefined : L.nat(a);
     return by === undefined ? 0 : Math.max(1, Math.min(19, A.defense(t, a) + by - (a.hit || 0)));
   };
   // and so do its damage dice, so the lesson's numbers always work out
   TUT.die = function () { return guided() ? 3 : 0; };
-  // the fight stops here until Next: returns what it should wait for, if anything
-  TUT.beat = function () {
-    if (!guided()) return null;
+  // the fight stops here until Next: returns what it should wait for, if anything.
+  // `start`: a foe is only starting its turn, and nothing has happened yet
+  TUT.beat = function (start) {
+    var s = step();
+    if (!guided() || start || !s.beat || s.when && !s.when() || mem.gone++ < (s.skip || 0)) return null;
     var p = new Promise(function (r) { hold = r; });
     A.render();
     return p;
   };
   function letGo() { var r = hold; hold = null; if (r) r(); }
-  TUT.reacts = function () { return !guided() || G().round > 1; };
-  TUT.moves = function (c) { return !guided() || !!step().move && c === foe().pos; };
+  TUT.reacts = function () { return !guided() || L.reacts(); };
+  TUT.moves = function (c) { return !guided() || !!step().move && c === goal(); };
   TUT.shows = function (id) {
     if (!guided()) return true;
     var last = STEPS.slice(0, at + 1).map(function (s) { return s.act; });
-    return id === "Press" || last.indexOf(id) >= 0;
+    return L.shows.indexOf(id) >= 0 || last.indexOf(id) >= 0;
   };
   TUT.before = function () {
     if (!TUT.on) return;
@@ -191,28 +297,32 @@
       var box = root.querySelector(".kp-mbox"), main = root.querySelector(".kpa-main") || root.querySelector(".kp-mapwrap");
       if (box) box.insertBefore(c, box.firstChild); else if (main) main.parentNode.insertBefore(c, main);
       say(c.querySelector("p").textContent);
+      if (window.KSBDWords) window.KSBDWords.mark(c.querySelector("p"));
     }
     light();
   };
 
   function card() {
     // while an action plays out, the line that asked for it stays put
-    var s = step(), wait = s.act || s.move || s.end || s.free || s.beat && !hold;
-    var t = mem.line = (s.act && !myTurn() || s.beat && !hold && !s.early) && mem.line || s.text();
+    var s = step(), wait = s.act || s.tries || s.move || s.end || s.free || s.beat && !hold;
+    var t = mem.line = (s.act && !myTurn() && !UI.pushPick || s.beat && !hold && !s.early) && mem.line || s.text();
     if (!t) return "";
     return "<p>" + t + "</p>" + (s.free ? "" : '<div class="kp-coachb">' + (wait ? "" : '<button type="button" class="kp-btn kp-main kp-sm" data-coach="next">' + (s.next || "Next") + "</button>") +
       "<small>" + (at + 1) + " of " + FREE + '</small><span class="kp-sp"></span>' + (UI.modal || !myTurn() && !hold ? "" : '<button type="button" class="kp-coachx" data-coach="skip">Skip the lesson</button>') + "</div>");
   }
   function endCard() {
     var win = game.over === "win";
-    return "<p>" + (win ? "<b>The purse is yours.</b> Press to build Flame and break Guard, Strike to spend it, and keep some back to clash. That's most of every fight." : "<b>Mathra is down.</b> The dice were real at the end, and that happens. Nothing from this fight is kept: no Wound, no Scar.") + "</p>" +
-      '<div class="kp-coachb"><button type="button" class="kp-btn kp-sm' + (win ? " kp-main" : "") + '" data-cmd="setup">Pick a real fight</button><button type="button" class="kp-btn kp-sm' + (win ? "" : " kp-main") + '" data-cmd="again">Play it again</button></div>';
+    return "<p>" + (win ? L.won : "<b>Mathra is down.</b> The dice were real at the end, and that happens. Nothing from this fight is kept: no Wound, no Scar.") + "</p>" +
+      '<div class="kp-coachb">' + (L.next && win ? '<button type="button" class="kp-btn kp-sm kp-main" data-coach="start" data-lesson="' + L.next + '">Next: Fight smarter</button>' : "") +
+      '<button type="button" class="kp-btn kp-sm' + (win && !L.next ? " kp-main" : "") + '" data-cmd="setup">Pick a real fight</button><button type="button" class="kp-btn kp-sm' + (win ? "" : " kp-main") + '" data-cmd="again">Play it again</button></div>';
   }
   function light() {
     if (game.over || !guided()) return;
     var s = step(), els = [];
     if (UI.modal) return;
-    if (s.move && myTurn()) els = [root.querySelector('.kp-col[data-col="' + foe().pos + '"]')];
+    function hex(c) { return root.querySelector('.kp-col[data-col="' + c + '"]'); }
+    if (UI.pushPick) { if (s.push) els = Array.prototype.slice.call(root.querySelectorAll('[data-col="' + L.enc.zid[s.push] + '"], [data-pushto="' + L.enc.zid[s.push] + '"]')); }
+    else if (s.move && myTurn()) els = [hex(goal())];
     else if (myTurn()) (s.hi || []).some(function (q) { els = Array.prototype.filter.call(root.querySelectorAll(q), function (e) { return e.offsetParent; }); return els.length; });
     els.forEach(function (e) { if (e) e.classList.add("kp-tut-hi"); });
     // it can be below the fold on the rules page, or at the edge of the phone's map or action card
@@ -226,12 +336,13 @@
   function say(t) { if (t !== said) { said = t; live.textContent = t; } }
 
   // ------------------------------------------------------------ starting and leaving
-  function start() {
+  function start(k) {
     var s = UI.setup;
+    L = LESSONS[k] || LESSONS.fight; STEPS = L.steps; FREE = STEPS.length - 1; TUT.enc = L.enc;
     if (!TUT.on) real = s;
     TUT.on = true;
-    UI.setup = Object.assign({}, s, { party: { cutter: "me" }, mode: "solo", tier: 0, wounds: {}, halo: {}, soul: {}, scars: {}, scarred: {}, seen: {}, ask: true, confirm: true,
-      speed: s.speed && s.speed < 1 ? s.speed : 1, soloTune: { hp: 7, flame: 0 } });
+    UI.setup = Object.assign({}, s, { party: { cutter: "me" }, mode: "solo", tier: 0, wounds: {}, halo: L.halo ? { cutter: L.halo } : {}, soul: {}, scars: {}, scarred: {}, seen: {}, ask: true, confirm: true,
+      speed: s.speed && s.speed < 1 ? s.speed : 1, soloTune: L.solo });
     UI.screen = "play"; UI.modal = null;
     A.newGame();
     // newGame's solo note is about picking a lone hero for a real fight
@@ -245,15 +356,16 @@
     // a speed picked in the lesson's menu is meant for every fight
     if (speed !== null) { UI.setup.speed = speed; speed = null; A.saveSetup(); }
   }
-  function finish() { try { localStorage.setItem(DONE_KEY, "1"); } catch (e) { /* no storage */ } }
+  function finish() { try { localStorage.setItem(L.key, "1"); } catch (e) { /* no storage */ } }
   // the way in, at the top of the setup screen
   function invite() {
     var box = root.querySelector(".kp-setup");
     if (!box) return;
-    var c = document.createElement("div"), old = done();
-    c.className = "kp-resume kp-invite" + (old ? " kp-invite-old" : "");
-    c.innerHTML = (old ? "<span>Need a refresher?</span>" : "<span><b>New here?</b> Learn Press, Strike, Flame and Guard in one short fight: one hero, one foe, about three rounds.</span>") +
-      ' <button type="button" class="kp-btn kp-sm' + (old ? "" : " kp-main") + '" data-coach="start">' + (old ? "Replay the tutorial" : "Play the tutorial") + "</button>";
+    var c = document.createElement("div"), old = done("fight"), two = old && !done("smart");
+    c.className = "kp-resume kp-invite" + (old && !two ? " kp-invite-old" : "");
+    c.innerHTML = (two ? "<span><b>Ready for more?</b> Fight smarter: two foes, with range, cover, gambits and Halo.</span>" : old ? "<span>Need a refresher?</span>" : "<span><b>New here?</b> Learn Press, Strike, Flame and Guard in one short fight: one hero, one foe, about three rounds.</span>") +
+      ' <button type="button" class="kp-btn kp-sm' + (old && !two ? "" : " kp-main") + '" data-coach="start" data-lesson="' + (two ? "smart" : "fight") + '">' + (two ? "Play the second tutorial" : old ? "Replay the tutorial" : "Play the tutorial") + "</button>" +
+      (old ? ' <button type="button" class="kp-btn kp-sm" data-coach="start" data-lesson="' + (two ? "fight" : "smart") + '">' + (two ? "Replay the first" : "Replay the second") + "</button>" : "");
     var res = box.querySelector(".kp-resume");
     box.insertBefore(c, res ? res.nextSibling : box.firstChild);
   }
@@ -269,20 +381,27 @@
     if (sp) speed = +sp.dataset.speedset;
     if (b) {
       ev.stopPropagation();
-      if (b.dataset.coach === "start") start();
+      if (b.dataset.coach === "start") start(b.dataset.lesson);
       else if (TUT.on && (myTurn() || hold)) { UI.pending = null; go(b.dataset.coach === "skip" ? FREE : at + 1); letGo(); A.render(); }
       return;
     }
     if (!TUT.on || !guided() || UI.modal) return;
     var s = step(), col = ev.target.closest(".kp-board .kp-col");
     // anywhere in the lit hex is a move: its name and the foe's token too
-    if (s.move && myTurn() && col && +col.dataset.col === foe().pos) {
+    var to = UI.pushPick && s.push && ev.target.closest("[data-col], [data-pushto]"); // a hex, or its button under the map
+    if (to) {
+      if (+(to.dataset.pushto || to.dataset.col) !== L.enc.zid[s.push]) { ev.stopPropagation(); ev.preventDefault(); nudge(); }
+      return;
+    }
+    if (s.move && myTurn() && col && +col.dataset.col === goal()) {
       if (ev.target !== col && ev.target.closest(".kp-colh, .kp-tok")) { ev.stopPropagation(); col.click(); }
       return;
     }
     var el = ev.target.closest("button");
     if (!el) return;
-    var d = el.dataset, no = d.act ? d.act !== s.act : d.cmd === "end" ? !s.end : d.cmd === "undo";
+    var d = el.dataset;
+    if (s.tries && d.act === s.tries && myTurn()) { ev.stopPropagation(); go(at + 1); A.render(); return; }
+    var no = d.act ? d.act !== s.act : d.cmd === "end" ? !s.end : d.cmd === "undo";
     if (no) { ev.stopPropagation(); ev.preventDefault(); nudge(); }
   }, true);
   window.addEventListener("keydown", function (ev) {
@@ -291,5 +410,6 @@
     if (k === "e" && !step().end || k === "u" || k === "z" && (ev.ctrlKey || ev.metaKey)) { ev.stopImmediatePropagation(); ev.preventDefault(); nudge(); }
   }, true);
 
-  if (location.hash === "#tutorial") start(); else A.render();
+  var asked = Object.keys(LESSONS).filter(function (k) { return location.hash === LESSONS[k].hash; })[0];
+  if (asked) start(asked); else A.render();
 })();
