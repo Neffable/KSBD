@@ -73,8 +73,10 @@
       roads: 1, newRoads: false, // Pilgrim Fist as roads that split, and whether to say so (see newRoads)
       sea: 1, newSea: false, // Crashing Wave as currents, and whether to say so (see newSea)
       point: 1, newPoint: false, // Ki Rata as a point, and whether to say so (see newPoint)
+      wings: 1, newWings: false, // Krayu Mat as a way out, and whether to say so (see newWings)
       moon: 1, newMoon: false, // Howl of the Cursed as a moon, and whether to say so (see newMoon)
       spiral: 1, newSpiral: false, // Vertigo Bullet as a spiral, and whether to say so (see newSpiral)
+      flake: 1, newFlake: false, // Flying Snow as a snowflake, and whether to say so (see newFlake)
       rings: 1, newRings: false, // Pankrash as rings, and whether to say so (see newRings)
       attributes: attrs, perks: 1, respread: false, // Attributes give perks, and whether their dots can still be moved for free (see fromSaved)
       specialties: [],
@@ -105,8 +107,10 @@
     if (s.roads !== 1) b.roads = 0; // saved before 30 December 2026: normalize() lets a pilgrim choose their road again
     if (s.sea !== 1) b.sea = 0; // and a beggar of the Crashing Wave theirs (newSea)
     if (s.point !== 1) b.point = 0; // and a Ki Rata fighter theirs (newPoint)
+    if (s.wings !== 1) b.wings = 0; // and an angel of Krayu Mat theirs (newWings)
     if (s.moon !== 1) b.moon = 0; // and a beast theirs (newMoon)
     if (s.spiral !== 1) b.spiral = 0; // and a gunfighter theirs (newSpiral)
+    if (s.flake !== 1) b.flake = 0; // and a dancer of Flying Snow theirs (newFlake)
     if (s.rings !== 1) b.rings = 0; // and a Pankrash fighter theirs (newRings)
     // (people is a Servant's species, by its old name: "" or a species that's gone gets the first, OWN is their own)
     // Until December 2026 a Hunter's Shadow School was their clan and came with the Shadow Arts' Form.
@@ -118,7 +122,7 @@
     return b;
   }
 
-  var WEIGHTS = ["None", "Light", "Heavy"], PILGRIM = "Pilgrim Fist", PANKRASH = "Pankrash Circle Fighting", SHADOW = "The Shadow Arts", FIVE = "Five Elements Internal Technique", KIRATA = "Ki Rata", HOWL = "Howl of the Cursed", VERTIGO = "Vertigo Bullet", CRASHING = "Invincible Heavy Crashing Wave"; // up here because the first normalize() needs them
+  var WEIGHTS = ["None", "Light", "Heavy"], PILGRIM = "Pilgrim Fist", PANKRASH = "Pankrash Circle Fighting", SHADOW = "The Shadow Arts", FIVE = "Five Elements Internal Technique", KIRATA = "Ki Rata", HOWL = "Howl of the Cursed", KRAYU = "Krayu Mat and Aguray Mat", VERTIGO = "Vertigo Bullet", CRASHING = "Invincible Heavy Crashing Wave", SNOW = "Flying Snow"; // up here because the first normalize() needs them
   var S;
   try { S = ARENA ? null : JSON.parse(localStorage.getItem(STORE)); } catch (e) { S = null; }
   S = S && S.v === 1 ? fromSaved(S) : blank();
@@ -350,7 +354,10 @@
   function keystones(t) { return tree(t).nodes.filter(function (n) { return n.keystone && has(t, n.name); }).length; }
   // Pankrash has rings in place of branches: any two nodes of a ring open the next one in (hooks/creator_data.py)
   function ringOwned(t, b) { return tree(t).nodes.filter(function (n) { return n.branch === b && has(t, n.name); }).length; }
-  function anyLabel(t, n) { return "any " + ["", "one", "two", "three"][n.any.n] + " of " + tree(t).branches[n.any.b].name; }
+  // Krayu Mat has wings, and the capstone asks how many are open: a wing is open once you know its first ability
+  function wingsOpen(t) { return tree(t).nodes.filter(function (n) { return n.wing && has(t, n.name); }).length; }
+  function petalsOwned(t, n) { return ringOwned(t, n.any.b) - (n.branch === n.any.b && has(t, n.name) ? 1 : 0); } // the flower isn't one of its own petals
+  function anyLabel(t, n) { return n.any.what ? "any three " + n.any.what + " (" + Math.min(3, petalsOwned(t, n)) + " of 3)" : "any " + ["", "one", "two", "three"][n.any.n] + " of " + tree(t).branches[n.any.b].name; }
   // A Form choice is a tree name, or "Tree::Stance" for a Stance node (a second Form of that tree).
   function formTree(f) { return (f || "").split("::")[0]; }
   function formStance(f) { return (f || "").split("::")[1] || ""; }
@@ -359,6 +366,19 @@
     if (af) return { name: af.name, text: af.text, bonus: af.bonus, colour: af.colour };
     var tr = tree(formTree(f)), st = formStance(f), n = st && nodeOf(tr.name, st);
     return n ? { name: n.name, text: n.text, bonus: n.bonus } : { name: tr.form.name, text: tr.form.text, bonus: tr.form.bonus };
+  }
+  // Flying Snow is a snowflake (styles.md#the-snowflake), and a ring joins its arms both ways. So two abilities on the
+  // ring open each other, and only what's joined up with the Form counts: what they'd still know without `but`.
+  function snowReach(t, but) {
+    var got = { root: true }, more = true;
+    while (more) {
+      more = false;
+      owned(t).forEach(function (id) {
+        var n = nodeOf(t, id);
+        if (n && !got[id] && id !== but && n.needs.every(function (g) { return g.some(function (a) { return a.t ? needOk(t, a) : got[a.n]; }); })) got[id] = more = true;
+      });
+    }
+    return got;
   }
   // Five Elements is a circle (styles.md#the-circle): start at any element, and each one opens the next.
   // What they know of it, in order from where they started. An element that isn't joined to the rest
@@ -414,7 +434,7 @@
     }
     if (id === "cap") {
       if (S.tier < 5) return "The capstone needs Tier V.";
-      if (tr.capstone.needs) return missing(tr.capstone.needs);
+      if (tr.capstone.needs) return missing(tr.capstone.needs) || (wingsOpen(t) < (tr.capstone.wings || 0) ? "Needs any five wings open, and " + (wingsOpen(t) || "none") + (wingsOpen(t) === 1 ? " is." : " are.") : "");
       var need = tr.capstone.keys || 2, robbed = tr.capstone.clans ? clansRobbed() : 0;
       if (tr.capstone.clans && robbed < tr.capstone.clans) return "Needs the tricks of six clans, and you know " + robbed + ".";
       if (tr.capstone.clans && !keystones(t)) return "Needs your clan's secret or a treasure.";
@@ -423,7 +443,7 @@
     var n = nodeOf(t, id);
     if (!n) return "This node isn't in the tree any more.";
     if (n.tier > S.tier) return "Needs Tier " + ROMAN[n.tier] + ".";
-    if (n.any && ringOwned(t, n.any.b) < n.any.n) return "Needs " + anyLabel(t, n) + ".";
+    if (n.any && petalsOwned(t, n) < n.any.n) return "Needs " + anyLabel(t, n) + ".";
     if (n.ring) {  // the clans on either side, and only what's joined up with their own
       var reach = clanReach();
       return n.needs[0].some(function (a) { return a.clan ? needOk(t, a) : reach[a.n]; }) ? "" : "Needs " + n.needs[0].filter(function (a) { return !a.clan; }).map(needLabel).join(" or ") + ".";
@@ -431,6 +451,11 @@
     if (n.circle) {
       var round = elementsKnown(), prev = elementBefore(n);
       return !round.length || round.indexOf(id) >= 0 || round.indexOf(prev) >= 0 ? "" : "Needs " + prev + ".";
+    }
+    if (tr.flake) {
+      var joined = snowReach(t, id);
+      if (!n.needs.every(function (g) { return g.some(function (a) { return a.t ? needOk(t, a) : joined[a.n]; }); })) return "Needs " + n.needs.map(function (g) { return g.map(needLabel).join(" or "); }).join(" and ") + ".";
+      return "";
     }
     return missing(n.needs);
   }
@@ -556,6 +581,23 @@
     [S.nodes, S.adv && S.adv.base && S.adv.base.nodes].forEach(function (ns) { if (ns && ns[KIRATA]) ns[KIRATA] = ns[KIRATA].filter(function (id) { return id === "root"; }); });
   }
 
+  // The same day Krayu Mat became an angel coming out of its armour. An angel from before keeps the Form and what
+  // another tree needs, and has everything else back as XP.
+  function newWings() {
+    if (S.wings === 1) return;
+    S.wings = 1;
+    var had = (S.nodes[KRAYU] || []).length;
+    [S.nodes, S.adv && S.adv.base && S.adv.base.nodes].forEach(function (ns) {
+      if (!ns || !ns[KRAYU]) return;
+      ns[KRAYU] = ns[KRAYU].filter(function (id) {
+        return id === "root" || Object.keys(ns).some(function (t) {
+          return t !== KRAYU && tree(t) && ns[t].some(function (n) { return ((nodeOf(t, n) || {}).needs || []).some(function (g) { return g.some(function (a) { return a.t === KRAYU && a.n === id; }); }); });
+        });
+      });
+    });
+    S.newWings = (S.nodes[KRAYU] || []).length < had;
+  }
+
   // And Howl of the Cursed's branches became one moon that fills. The same again.
   function newMoon() {
     if (S.moon === 1) return;
@@ -570,6 +612,23 @@
     S.spiral = 1;
     S.newSpiral = (S.nodes[VERTIGO] || []).some(function (id) { return id !== "root"; });
     [S.nodes, S.adv && S.adv.base && S.adv.base.nodes].forEach(function (ns) { if (ns && ns[VERTIGO]) ns[VERTIGO] = ns[VERTIGO].filter(function (id) { return id === "root"; }); });
+  }
+
+  // The same day Flying Snow's branches became a snowflake. A fighter from before keeps the Form and what another tree
+  // needs (Fingertip Push or On One Leaf), and has everything else back as XP.
+  function newFlake() {
+    if (S.flake === 1) return;
+    S.flake = 1;
+    var had = S.nodes[SNOW] || [];
+    [S.nodes, S.adv && S.adv.base && S.adv.base.nodes].forEach(function (ns) {
+      if (!ns || !ns[SNOW]) return;
+      ns[SNOW] = ns[SNOW].filter(function (id) {
+        return id === "root" || Object.keys(ns).some(function (t) {
+          return t !== SNOW && tree(t) && ns[t].some(function (n) { return ((nodeOf(t, n) || {}).needs || []).some(function (g) { return g.some(function (a) { return a.t === SNOW && a.n === id; }); }); });
+        });
+      });
+    });
+    S.newFlake = had.some(function (id) { return S.nodes[SNOW].indexOf(id) < 0; });
   }
 
   // Until 30 December 2026 the Shadow Arts had four branches. Whoever knew any of it keeps the Form, gets the
@@ -713,8 +772,10 @@
     newCircle();
     newSea();
     newPoint();
+    newWings();
     newMoon();
     newSpiral();
+    newFlake();
     // the stance you fight in, renamed since
     var oldStance = ((D.legacyNodes || {})[formTree(S.form)] || {})[formStance(S.form)];
     if (oldStance) S.form = formTree(S.form) + "::" + oldStance;
@@ -1606,7 +1667,7 @@
       actions: { Command: 3, Sway: 2, Force: 1 }, merits: { Followers: 2, Resources: 1 }, creed: "Knight Belligerent", convictions: ["My crew eats first", "Respect is owed", "Never pay full price"] },
     { title: "Angel of the Thorn", pitch: "A holy wall of the Old Law who stands between the innocent and the devils.",
       origin: "Angel", order: "Thorn", path: "Iron", discipline: "Wall of Throne", abilities: ["Plant the Staff", "Judgment", "Shield Wall"],
-      nodes: { "Krayu Mat and Aguray Mat": ["root", "Petal Shield", "Old Shell", "Law in the Bones"] }, attributes: { Might: 3, Grace: 1, Wits: 2, Presence: 2, Guile: 1, Resolve: 3 }, specialties: [["Study", "the Old Law"], ["Sense", "devils in disguise"]], weapon: { name: "Knight's spear", size: "Medium", tags: ["Reach", "Piercing"] }, armour: "Heavy",
+      nodes: { "Krayu Mat and Aguray Mat": ["root", "Petal Shield", "First Feather", "Law in the Bones"] }, attributes: { Might: 3, Grace: 1, Wits: 2, Presence: 2, Guile: 1, Resolve: 3 }, specialties: [["Study", "the Old Law"], ["Sense", "devils in disguise"]], weapon: { name: "Knight's spear", size: "Medium", tags: ["Reach", "Piercing"] }, armour: "Heavy",
       actions: { Force: 2, Endure: 2, Study: 2 }, merits: { Backing: 2, Influence: 1 }, creed: "Concordant", convictions: ["The Old Law", "Protect the innocent", "Devils lie"] },
     { title: "White Hand sorcerer", pitch: "A slippery mage of division who blinks across the field and steals moments.",
       origin: "Human", path: "Art", discipline: "White Hand", abilities: ["Blink Strike", "Fold Away", "Haste"],
@@ -2001,7 +2062,7 @@
     D.trees.forEach(function (t) { mobile += opt(t.name, t.name + ((S.nodes[t.name] || []).length ? " (" + S.nodes[t.name].length + ")" : ""), t.name === viewTree); });
     mobile += "</select></label>";
 
-    var help = '<p class="kc-hint">Tap a node to learn it, tap again to forget it. A node costs its Tier + 2 XP (3 at Tier I, 7 at Tier V), and a keystone 2 more. It needs its Tier and the nodes under "Needs" ("or" means either one; some are in another tree). Upgrades add to a technique you own and never take a loadout slot. Each branch ends in a keystone, and the capstone needs Tier V and two keystones (three in Twenty Five Purities, one in Pilgrim Fist, Crashing Wave, Ki Rata and Vertigo Bullet, and one with the tricks of six clans in the Shadow Arts). Pankrash has rings in place of branches: any two nodes on a ring open the next one in. Crashing Wave has currents: each node opens the ones it flows into. Ki Rata narrows to a point: any two nodes side by side open the one between them. Howl of the Cursed is a moon that fills: start anywhere in the crescent, and each node opens the ones joined to it. Vertigo Bullet is three grooves that spiral out from the gun: each node opens the next, and a white arrow is a shortcut to another groove. A Stance node is a second Form for its tree: pick the one you start in on the Stances and loadout step. It never takes a loadout slot. A companion art is a small tree without keystones that works in any Form except Ki Rata\'s; you can learn one. In Five Elements you start at any element, and each one opens the next.' +
+    var help = '<p class="kc-hint">Tap a node to learn it, tap again to forget it. A node costs its Tier + 2 XP (3 at Tier I, 7 at Tier V), and a keystone 2 more. It needs its Tier and the nodes under "Needs" ("or" means either one; some are in another tree). Upgrades add to a technique you own and never take a loadout slot. Each branch ends in a keystone, and the capstone needs Tier V and two keystones (three in Twenty Five Purities, one in Pilgrim Fist, Crashing Wave, Ki Rata and Vertigo Bullet, one with the tricks of six clans in the Shadow Arts, and any five wings in Krayu Mat). Pankrash has rings in place of branches: any two nodes on a ring open the next one in. Crashing Wave has currents: each node opens the ones it flows into. Ki Rata narrows to a point: any two nodes side by side open the one between them. Howl of the Cursed is a moon that fills: start anywhere in the crescent, and each node opens the ones joined to it. Krayu Mat has one way up: each stage opens the wings beside it, and any three petals of Aguray Mat open the flower. Vertigo Bullet is three grooves that spiral out from the gun: each node opens the next, and a white arrow is a shortcut to another groove. A Stance node is a second Form for its tree: pick the one you start in on the Stances and loadout step. It never takes a loadout slot. A companion art is a small tree without keystones that works in any Form except Ki Rata\'s; you can learn one. In Five Elements you start at any element, and each one opens the next.' +
       (x.lines.length ? " Spent so far: " + esc(x.lines.join(" · ")) + "." : "") + "</p>";
     var t = tree(viewTree), block = treeBlock(t);
     var v = '<div class="kc-tview"' + kwin(t.name) + '><header class="kc-thead"><div><h3>' + esc(t.name) + '</h3><p class="kc-card-s">' + esc(t.tagline) + "</p></div>" +
@@ -2016,8 +2077,10 @@
     if (t.name === PANKRASH && S.newRings) v += '<div class="kc-needs kc-respread"><b>Pankrash is rings now</b><p>Learn any two abilities on a ring, and the next ring in opens. This character can choose their way in again: they keep The Circle, and the XP they spent on the rest is back.</p>' + chip(false, "newrings", "", "Got it") + "</div>";
     if (t.name === CRASHING && S.newSea) v += '<div class="kc-needs kc-respread"><b>Crashing Wave has currents now</b><p>Each ability opens the ones it flows into, and in a fight it works once your Depth is as low as its Tier. This character can choose their way down again: they keep Rising Tide, and the XP they spent on the rest is back.</p>' + chip(false, "newsea", "", "Got it") + "</div>";
     if (t.name === KIRATA && S.newPoint) v += '<div class="kc-needs kc-respread"><b>Ki Rata narrows to a point now</b><p>Start anywhere on the top row, and any two abilities side by side open the one between them. This character can choose their way down again: they keep Single Point, and the XP they spent on the rest is back.</p>' + chip(false, "newpoint", "", "Got it") + "</div>";
+    if (t.name === KRAYU && S.newWings) v += '<div class="kc-needs kc-respread"><b>Krayu Mat is a way out of the armour now</b><p>Climb the middle, one stage at a time, and each stage opens the two wings beside it. Aguray Mat goes the other way, down into your own soul. This angel can choose their way again: they keep Resplendent Soul and anything another style needs, and the XP they spent on the rest is back.</p>' + chip(false, "newwings", "", "Got it") + "</div>";
     if (t.name === HOWL && S.newMoon) v += '<div class="kc-needs kc-respread"><b>Howl of the Cursed is a moon now</b><p>Start anywhere in the crescent, and each ability opens the ones it\'s joined to. This character can choose their way across again: they keep Cursed Flesh, and the XP they spent on the rest is back.</p>' + chip(false, "newmoon", "", "Got it") + "</div>";
     if (t.name === VERTIGO && S.newSpiral) v += '<div class="kc-needs kc-respread"><b>Vertigo Bullet is a spiral now</b><p>Start at the gun and follow a groove outward. Each ability opens the next, and a white arrow is a shortcut to another groove. This character can choose their way out again: they keep Barrel to the Chest, and the XP they spent on the rest is back.</p>' + chip(false, "newspiral", "", "Got it") + "</div>";
+    if (t.name === SNOW && S.newFlake) v += '<div class="kc-needs kc-respread"><b>Flying Snow is a snowflake now</b><p>Start in the middle and grow outward: each ability opens the ones it\u2019s joined to. This character can choose their arms again: they keep Light Body, and the XP they spent on the rest is back.</p>' + chip(false, "newflake", "", "Got it") + "</div>";
     if (t.name === SHADOW && S.newWeb) v += '<div class="kc-needs kc-respread"><b>The Shadow Arts is a web now</b><p>You start in your own clan and steal from the clans next door. This character keeps Clan Initiate, and the XP they spent on the rest is back. They can choose their clan again below, until you tap the button.</p>' + chip(false, "newweb", "", "Got it") + "</div>";
     if (t.name === FIVE && S.newCircle) v += '<div class="kc-needs kc-respread"><b>Five Elements is a circle now</b><p>Start at any element, and each one opens the next. This character keeps Morning Calisthenics, and the XP they spent on the rest is back.</p>' + chip(false, "newcircle", "", "Got it") + "</div>";
     if (t.name === PURITIES) v += lossPanel();
@@ -2100,7 +2163,7 @@
           '" aria-label="' + esc(n.name) + '"><b style="font-size:' + L.wedges[k][1] + 'px">' + L.wedges[k][2].map(esc).join("<br>") + "</b></button>";
         return;
       }
-      var label = k === "root" ? (isSide(t.name) ? "Practice" : "Form") : k === "cap" ? "Capstone" : n.keystone ? "Keystone" : n.ring ? n.clan : n.free ? "Free" : "";
+      var label = k === "root" ? (isSide(t.name) ? "Practice" : L.shape === "flake" ? "Start here" : "Form") : k === "cap" ? "Capstone" : n.keystone ? "Keystone" : n.ring ? n.clan : n.free ? "Free" : "";
       h += '<button type="button" class="kc-mnode ' + q.state + (k === "root" ? " root" : k === "cap" ? " cap" : n.keystone ? " key" : "") + (sel === k ? " sel" : "") + '"' + spot(L.boxes[k]) +
         attrs("sel", k, ' data-t="' + esc(t.name) + '"') + ' title="' + esc(n.name + ": " + n.text) + '">' +
         (L.names ? (label ? '<span class="k">' + label + "</span>" : "") + "<b>" + esc(n.name) + (cross ? '<span class="x">\u00a0★</span>' : "") + "</b>" + (L.disc ? "" : needBox(n))
@@ -3146,8 +3209,10 @@
       case "newrings": S.newRings = false; break;
       case "newsea": S.newSea = false; break;
       case "newpoint": S.newPoint = false; break;
+      case "newwings": S.newWings = false; break;
       case "newmoon": S.newMoon = false; break;
       case "newspiral": S.newSpiral = false; break;
+      case "newflake": S.newFlake = false; break;
       case "newweb": S.newWeb = false; break;
       case "advadd": {
         var amt = Math.max(0, Math.min(99, parseInt(root.querySelector("[data-k=advAmount]").value, 10) || 0));

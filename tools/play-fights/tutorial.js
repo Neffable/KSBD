@@ -30,10 +30,10 @@ const ok = (c, what) => { if (!c) { bad++; console.log('FAIL', what); } };
     const kept = () => pg.evaluate(() => localStorage.getItem('ksbd-play-fight-v3') + localStorage.getItem('ksbd-play-v1'));
     const before = await kept();
     await snap(); if (run.where !== 'page') { await tap(pg.locator('[data-game="learn"]')); await tap(pg.locator('[data-intro="skip"]')); } // past the introduction, to the list of lessons
-    await tap(pg.locator('[data-coach="start"]'));
+    await tap(pg.locator('[data-coach="start"]').first());
     if (!shots || run !== runs[0]) await pg.evaluate(() => { KSBDPlay.ui.setup.speed = 5; });
     const coach = pg.locator('.kp-coach'), said = [];
-    let refused = 0, holds = 0;
+    let tried = 0, refused = 0, holds = 0;
     for (const t0 = Date.now(); Date.now() - t0 < 45000;) {
       await coach.waitFor().catch(() => {});
       let s = await st();
@@ -53,8 +53,8 @@ const ok = (c, what) => { if (!c) { bad++; console.log('FAIL', what); } };
       }
       const hi = pg.locator('.kp-tut-hi');
       if (held) {
-        // the bravo waits for the tap: nothing in the fight changes until then
-        const s1 = JSON.stringify(await st()); await pg.waitForTimeout(150); ok(JSON.stringify(await st()) === s1, name + ' the bravo went on without a tap'); holds++;
+        // the thug waits for the tap: nothing in the fight changes until then
+        const s1 = JSON.stringify(await st()); await pg.waitForTimeout(150); ok(JSON.stringify(await st()) === s1, name + ' the thug went on without a tap'); holds++;
         await tap(next); continue;
       }
       if (await next.count()) {
@@ -65,9 +65,11 @@ const ok = (c, what) => { if (!c) { bad++; console.log('FAIL', what); } };
       }
       if (await hi.count()) {
         await pg.waitForTimeout(20);
-        // set the wager first, then tap the bravo with it
+        // set the wager first, then tap the thug with it
         if (await pg.locator('.kp-tut-hi.kp-wset').count()) await tap(pg.locator('.kp-wset [data-wset]')[run.wager]());
         const target = hi.first();
+        // the Strike it has you try before you can: the tile is greyed out, and the coach says why
+        if (/^A Strike is what/.test(t)) { await target.dispatchEvent('click'); tried++; continue; }
         await tap(target).catch(async e => { if ((await st()).waiting) throw e; }); continue;
       }
       if (/dice are real/.test(t)) { ok(await pg.locator('.kp-tile').count() > 6, name + ' tiles open up'); break; }
@@ -76,17 +78,19 @@ const ok = (c, what) => { if (!c) { bad++; console.log('FAIL', what); } };
     if (run.where === 'desk') ok(await pg.evaluate(() => KSBDPlay.d3.now), name + ' is in 3D');
     const s = await st();
     ok(s.round === 3 && !s.over, name + ' reaches round 3: ' + JSON.stringify(s));
+    ok(tried === 1, name + ' tries a Strike too soon: ' + tried);
+    ok(await pg.evaluate(() => !document.querySelector('.kp-coach button .kw')), name + ' notes stay off the buttons');
     ok(refused > 3, name + ' tried to break out');
-    ok(holds === 6, name + ' stops six times on the bravo\'s turns: ' + holds);
+    ok(holds === 3, name + ' stops three times on the thug\'s turns: ' + holds);
     const all = said.join('\n');
-    for (const w of ['HP', 'Halo', 'Defense', 'damage bonus', 'Tier', 'actions']) ok(all.includes(w), name + ' explains ' + w);
-    ok(/from 1 to 3 Flame/.test(all) && /from 3 to 2/.test(all), name + ' Press numbers');
+    for (const w of ['HP', 'Defense', 'damage bonus', 'actions', 'wager', 'Creed', 'Conviction', 'Declared']) ok(all.includes(w), name + ' explains ' + w);
+    ok(/has Guard 3 and you have 1 Flame/.test(all) && /from 1 to 3 Flame/.test(all) && /from 3 to 2/.test(all), name + ' Press numbers');
     // the hit chance: the roll it names, the bonus and the percentage have to agree
-    const odds = /add (\d+) for your sword\. The bravo's Defense is (\d+), so a roll of (\d+) or more hits: that's (\d+)%.*The bravo adds (\d+) too, so to reach your Defense of (\d+) it has to roll (\d+) or more/.exec(all);
+    const odds = /add (\d+) for your sword\. The thug's Defense is (\d+), so a roll of (\d+) or more hits: that's (\d+)%.*The thug adds (\d+) too, so to reach your Defense of (\d+) it has to roll (\d+) or more/.exec(all);
     ok(odds, name + ' says how a Strike hits');
     if (odds) { const [add, def, roll, pc, fadd, mydef, froll] = odds.slice(1).map(Number); ok(roll + add === def && pc === (21 - roll) * 5 && froll + fadd === mydef, name + ' hit chance sums: ' + odds[0]); }
     // and the Flame has to add up from the Strike to the start of round 2
-    ok(run.wager === 'last' ? /so you have 1 Flame left/.test(all) : /pay some back for going all in: you have 3 Flame/.test(all), name + ' Flame after the Strike');
+    ok(run.wager === 'last' ? /so you have 1 Flame left/.test(all) : /You wagered it all, yet you have 3 Flame/.test(all), name + ' Flame after the Strike');
     ok(/Mathra gains 1 Flame when a foe's attack misses/.test(all) && all.includes('so you have ' + (run.wager === 'last' ? 3 : 5) + ' Flame. Press again'), name + ' Flame into round 2');
     ok(/wagered all its Flame, so the miss lost the lot/.test(all), name + ' round 1');
     const want = { win: /hit back for \d+ damage/, tie: /stopped its Strike cold/, lose: /It won the clash and hit you/, no: /You let it come/ }[run.clash];
@@ -110,8 +114,8 @@ const ok = (c, what) => { if (!c) { bad++; console.log('FAIL', what); } };
     ok(await kept() === before, name + ' left the setup and the saved fight alone');
     await tap(pg.locator('.kp-coach [data-cmd="setup"]'));
     // the app offers it on its title screen, the rules page at the top of the setup
-    if (run.where !== 'page') { await tap(pg.locator('[data-game="title"]')); await tap(pg.locator('[data-game="learn"]')); ok(await pg.locator('.kg-title [data-coach="start"]').count() === 1, name + ' offers a replay'); }
-    else ok(await pg.locator('.kp-invite-old').count() === 1, name + ' offers a replay');
+    if (run.where !== 'page') { await tap(pg.locator('[data-game="title"]')); await tap(pg.locator('[data-game="learn"]')); ok(await pg.locator('.kg-title [data-coach="start"]').count() === 2, name + ' offers a replay'); }
+    else ok(await pg.locator('.kp-invite [data-coach="start"]').count() === 2, name + ' offers a replay');
     ok(await pg.evaluate(() => KSBDPlay.ui.setup.enc === 'praman' && KSBDPlay.ui.setup.party.monk === 'me' && !KSBDPlay.tut.on), name + ' setup is back');
     ok(await kept() === before, name + ' setup after leaving'); await snap();
     console.log(name, run.end);

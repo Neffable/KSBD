@@ -1,5 +1,5 @@
 // Says what a game word does when it's pointed at: Sealed, Burst, Vigor, "at Short"...
-// Used by the rules pages and both copies of the character creator. The meanings come from
+// Used by the rules pages, both copies of the character creator, and the tutorials in play mode. The meanings come from
 // the rules themselves (hooks/keywords.py). A martial style's own word, such as Drift, is
 // looked for only where that style is on show: the pages say so with data-kwin, or with their
 // title. Flame, Press and the like are underlined once a page. A mouse opens a note by pointing, a keyboard by
@@ -37,7 +37,8 @@
   }
   function visible(el) { return el.getClientRects().length > 0; }
 
-  var LEAVE = "a, b, strong, em, i, h1, h2, h3, h4, h5, h6, th, code, pre, svg, script, style, textarea, select, summary, .kw, .kc-sheet, .kc-mapin, .kc-steps, .kc-btn, .kc-switch, .kc-node-n, .kc-node-u, .headerlink, .admonition-title";
+  // a coach puts the word it is teaching in bold, so there it counts
+  var LEAVE = "a, b:not(.kc-coach b, .kp-coach b, .ki-card b), strong, em, i, h1, h2, h3, h4, h5, h6, th, code, pre, svg, script, style, textarea, select, summary, .kw, .kc-sheet, .kc-mapin, .kc-steps, .kc-btn, .kc-switch, .kc-node-n, .kc-node-u, .headerlink, .admonition-title";
   var BLOCK = "p, ul, ol, td, dd, button, div", CREATOR = document.getElementById("ksbd-creator");
 
   // underline each word once in every paragraph, list, table cell or button under `el`
@@ -121,6 +122,8 @@
   window.addEventListener("resize", hide);
 
   // ------------------------------------------------------------ where the words are
+  // play mode asks for its notes itself, card by card
+  if (document.getElementById("ksbd-play")) { window.KSBDWords = { mark: function (el) { if (on && !on.isConnected) hide(); mark(el); } }; return; }
   if (!CREATOR) { var page = document.querySelector(".md-content"); if (page) mark(page); return; }
   mark(CREATOR);
   // the creator draws its panels again after every choice
