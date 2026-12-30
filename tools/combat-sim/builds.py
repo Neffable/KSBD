@@ -2047,6 +2047,10 @@ def on_the_road(t, d, src):
     m, ls = t.m['road'], t.m.get('lesson')
     left = t.HP + getattr(t, 'vig', 0)
     cost = m.get('up') or 0
+    if m.get('gone') and t.miles >= m['gone'] and ls is not None and knows(t, src) and getattr(t, 'intr_round', 0) != ROUND[0] and (d >= left or d >= 5):
+        t.intr_round = ROUND[0]  # Gone by Morning: it hits the place you just left
+        t.miles -= m['gone']
+        return 0
     if ls is not None:
         if ls.get('seen') and id(src) in t.lessons and getattr(t, 'intr_round', 0) != ROUND[0] and t.miles >= 2 and d >= 6:
             t.intr_round = ROUND[0]  # Seen That Before
@@ -3457,7 +3461,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 if m.get('road', {}).get('blow') and a.miles > (m['road'].get('up') or 0):
                     k = min(m['road']['blow'], a.miles)  # Road Behind the Blow
                     a.miles -= k
-                    d += k
+                    d += k * m['road'].get('per_mile', 1)  # Every Mile Behind It
                 if a.side == 'pc':
                     d += clan_edge(a, t)
                 d += wind_dmg

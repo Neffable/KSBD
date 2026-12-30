@@ -13,7 +13,7 @@ const srv = http.createServer((q, s) => {
   if (!fs.existsSync(p)) { s.writeHead(404); return s.end(); }
   s.writeHead(200, { 'content-type': TYPES[path.extname(p)] || 'text/html' }); fs.createReadStream(p).pipe(s);
 }).listen(0);
-const TREES = { 'The Art of Cutting': ['Clean Line', 'Half-Step', 'Afterimage', 'Two Steps'], 'Pankrash Circle Fighting': ['Planted Feet', 'Heavier Than It Looks', 'Take Root'], 'Pilgrim Fist': ['Never Stay Long', 'Second Wind', 'Walk It Off'] };
+const TREES = { 'The Art of Cutting': ['Clean Line', 'Half-Step', 'Afterimage', 'Two Steps'], 'Pankrash Circle Fighting': ['Planted Feet', 'Heavier Than It Looks', 'Take Root'], 'Pilgrim Fist': ['Walking Staff', 'Heal on the Road', 'Pilgrim\'s Feet'] };
 // Three trees are learned by tapping; the rest are only looked at.
 // which picture each window gets, for those three and then the rest: w wide, t tall
 const SIZES = [['wide', 2560, 1222, 'wwww'], ['laptop', 1440, 860, 'twww'], ['tablet', 768, 1024, 'tttt'], ['phone', 390, 844, 'tttt'], ['small phone', 360, 700, 'tttt']];

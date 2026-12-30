@@ -68,6 +68,7 @@
       clan: "", formGift: "", // their hidden clan, in the Shadow Arts, and a Form they keep for free (see fromSaved)
       artOpen: false, words: [], deep: [], workings: [], artNote: false,
       lineage: "", lineageNode: "",
+      roads: 1, newRoads: false, // Pilgrim Fist as roads that split, and whether to say so (see newRoads)
       attributes: attrs, perks: 1, respread: false, // Attributes give perks, and whether their dots can still be moved for free (see fromSaved)
       specialties: [],
       actions: acts, convictions: ["", "", ""], creed: "", merits: {}, meritNotes: "", meritStory: 0,
@@ -92,6 +93,7 @@
       var pres = Math.max(0, +((s.attributes || {}).Presence || 2) - 2), mer = Object.keys(b.merits || {}).reduce(function (n, k) { return n + (+b.merits[k] || 0); }, 0);
       b.meritStory = (+b.meritStory || 0) + Math.max(0, Math.min(pres, mer - 3 - (+b.meritStory || 0)));
     }
+    if (s.roads !== 1) b.roads = 0; // saved before 30 December 2026: normalize() lets a pilgrim choose their road again
     // (people is a Servant's species, by its old name: "" or a species that's gone gets the first, OWN is their own)
     // Until December 2026 a Hunter's Shadow School was their clan and came with the Shadow Arts' Form.
     // One who had it keeps it free, in the clan their sheet showed.
@@ -102,7 +104,7 @@
     return b;
   }
 
-  var WEIGHTS = ["None", "Light", "Heavy"]; // up here because the first normalize() needs it
+  var WEIGHTS = ["None", "Light", "Heavy"], PILGRIM = "Pilgrim Fist"; // up here because the first normalize() needs them
   var S;
   try { S = ARENA ? null : JSON.parse(localStorage.getItem(STORE)); } catch (e) { S = null; }
   S = S && S.v === 1 ? fromSaved(S) : blank();
@@ -351,7 +353,7 @@
       if (S.tier < 5) return "The capstone needs Tier V.";
       if (tr.capstone.needs) return missing(tr.capstone.needs);
       var need = tr.capstone.keys || 2;
-      return keystones(t) < need ? "Needs " + ["", "one", "two", "three", "four"][need] + " keystones." : "";
+      return keystones(t) < need ? "Needs " + ["", "one", "two", "three", "four"][need] + " keystone" + (need > 1 ? "s." : ".") : "";
     }
     var n = nodeOf(t, id);
     if (!n) return "This node isn't in the tree any more.";
@@ -410,6 +412,22 @@
       var map = (D.legacyNodes || {})[t] || {};
       nodes[t] = nodes[t].map(function (id) { return Object.prototype.hasOwnProperty.call(map, id) ? map[id] : id; })
         .filter(function (id, i, all) { return all.indexOf(id) === i; }); // two old nodes can be one now
+    });
+  }
+
+  // Until 30 December 2026 Pilgrim Fist's nodes needed other ones. A pilgrim from before keeps the Form and picks
+  // their road again: everything else comes back as XP, but for a Tier I node that something in another tree needs.
+  function newRoads() {
+    if (S.roads === 1) return;
+    S.roads = 1;
+    var keep = ["root"].concat(["Useful News", "Marching Song"].filter(function (id) {
+      return Object.keys(S.nodes).some(function (t) {
+        return t !== PILGRIM && tree(t) && S.nodes[t].some(function (n) { return ((nodeOf(t, n) || {}).needs || []).some(function (g) { return g.some(function (a) { return a.t === PILGRIM && a.n === id; }); }); });
+      });
+    }));
+    S.newRoads = (S.nodes[PILGRIM] || []).some(function (id) { return keep.indexOf(id) < 0; });
+    [S.nodes, S.adv && S.adv.base && S.adv.base.nodes].forEach(function (ns) {
+      if (ns && ns[PILGRIM]) ns[PILGRIM] = ns[PILGRIM].filter(function (id) { return keep.indexOf(id) >= 0; });
     });
   }
 
@@ -525,6 +543,7 @@
     S.masteries = (Array.isArray(S.masteries) ? S.masteries : []).filter(function (a, i, l) { return l.indexOf(a) === i && a !== S.mastery && !masteryNeeds(a); });
     migrateNodes(S.nodes);
     if (S.adv && S.adv.base) migrateNodes(S.adv.base.nodes);
+    newRoads();
     // the stance you fight in, renamed since
     var oldStance = ((D.legacyNodes || {})[formTree(S.form)] || {})[formStance(S.form)];
     if (oldStance) S.form = formTree(S.form) + "::" + oldStance;
@@ -1809,7 +1828,7 @@
     D.trees.forEach(function (t) { mobile += opt(t.name, t.name + ((S.nodes[t.name] || []).length ? " (" + S.nodes[t.name].length + ")" : ""), t.name === viewTree); });
     mobile += "</select></label>";
 
-    var help = '<p class="kc-hint">Tap a node to learn it, tap again to forget it. A node costs its Tier + 2 XP (3 at Tier I, 7 at Tier V), and a keystone 2 more. It needs its Tier and the nodes under "Needs" ("or" means either one; some are in another tree). Upgrades add to a technique you own and never take a loadout slot. Each branch ends in a keystone, and the capstone needs Tier V and two keystones (a few trees have a fourth branch and ask for three). A Stance node is a second Form for its tree: pick the one you start in on the Stances and loadout step. It never takes a loadout slot. A companion art is a small tree without keystones that works in any Form except Ki Rata\'s; you can learn one.' +
+    var help = '<p class="kc-hint">Tap a node to learn it, tap again to forget it. A node costs its Tier + 2 XP (3 at Tier I, 7 at Tier V), and a keystone 2 more. It needs its Tier and the nodes under "Needs" ("or" means either one; some are in another tree). Upgrades add to a technique you own and never take a loadout slot. Each branch ends in a keystone, and the capstone needs Tier V and two keystones (three in Twenty Five Purities, and one in Pilgrim Fist). A Stance node is a second Form for its tree: pick the one you start in on the Stances and loadout step. It never takes a loadout slot. A companion art is a small tree without keystones that works in any Form except Ki Rata\'s; you can learn one.' +
       (x.lines.length ? " Spent so far: " + esc(x.lines.join(" · ")) + "." : "") + "</p>";
     var t = tree(viewTree), block = treeBlock(t);
     var v = '<div class="kc-tview"' + kwin(t.name) + '><header class="kc-thead"><div><h3>' + esc(t.name) + '</h3><p class="kc-card-s">' + esc(t.tagline) + "</p></div>" +
@@ -1820,6 +1839,7 @@
     if (/^The furnace/.test((t.oath || {}).name || "")) v += '<p class="kc-hint"><b>Who feeds you?</b> ' + (+(S.merits.Resources || 0) ? "You have Resources, so you eat your fill and start each fight with 4 Fuel and three meals." : "You have no dots of Resources. Unless someone else pays, each day's food takes a roll.") + "</p>";
     if (/^Pride/.test((t.oath || {}).name || "")) v += '<p class="kc-hint"><b>Silk and wine:</b> ' + (+(S.merits.Resources || 0) >= 2 ? "your Resources start every fight with 1 Contempt." : "with 2 dots of Resources, you'd start every fight with 1 Contempt.") + "</p>";
     [t.oath, t.price].forEach(function (b) { if (b) v += '<details class="kc-needs kc-oath"><summary><b>' + esc(b.name) + "</b></summary><p>" + esc(b.text) + "</p><ul><li>" + b.rules.map(esc).join("</li><li>") + "</li></ul></details>"; });
+    if (t.name === PILGRIM && S.newRoads) v += '<div class="kc-needs kc-respread"><b>Pilgrim Fist has new roads</b><p>Its roads split now and never join up again, so this character can choose their way again. They keep Road Stance, and the XP they spent on the rest is back.</p>' + chip(false, "newroads", "", "Got it") + "</div>";
     if (t.name === PURITIES) v += lossPanel();
     if (t.name === SHADOW) v += clanPanel(t);
     if (block) v += '<p class="kc-warn">' + esc(block) + "</p>";
@@ -1834,20 +1854,26 @@
     v += '<div class="kc-diagram">' + nodeBtn(t, "root", free, "kc-span");
     // a companion art's shared part hangs under all its columns
     var cols = t.branches.filter(function (b) { return !b.shared; });
-    v += '<div class="kc-tgrid b' + cols.length + '"><div></div>';
-    cols.forEach(function (b, bi) {
-      v += '<div class="kc-bh' + (keystoneOwned(t.name, bi) ? " done" : "") + '"><b>' + esc(b.name) + "</b>" + (b.theme ? "<span>" + esc(b.theme) + "</span>" : "") + "</div>";
-    });
+    function head(b, bi) {
+      return '<div class="kc-bh' + (keystoneOwned(t.name, bi) ? " done" : "") + '"><b>' + esc(b.name) + "</b>" + (b.theme ? "<span>" + esc(b.theme) + "</span>" : "") + "</div>";
+    }
     function cell(b, i) {
       return '<div class="kc-cell">' + t.nodes.filter(function (n) { return n.branch === b && n.tier === i; })
         .map(function (n) { return nodeBtn(t, n.name, free, n.keystone ? "kc-key" : ""); }).join("") + "</div>";
     }
-    for (var i = 1; i <= 4; i++) {
-      if (isSide(t.name) && !t.nodes.some(function (n) { return n.tier === i && n.branch < cols.length; })) continue;
-      v += '<div class="kc-rt' + (i > S.tier ? " lock" : "") + '"><span>' + ROMAN[i] + "</span></div>";
-      for (var b = 0; b < cols.length; b++) v += cell(b, i);
+    // Pilgrim Fist's six roads go in two rows of three
+    var wide = cols.length > 5 ? 3 : cols.length;
+    for (var from = 0; from < cols.length; from += wide) {
+      var to = Math.min(cols.length, from + wide);
+      v += '<div class="kc-tgrid b' + wide + '"><div></div>' + cols.slice(from, to).map(function (b, k) { return head(b, from + k); }).join("");
+      for (var i = 1; i <= 4; i++) {
+        if (!t.nodes.some(function (n) { return n.tier === i && n.branch >= from && n.branch < to; })) continue;
+        v += '<div class="kc-rt' + (i > S.tier ? " lock" : "") + '"><span>' + ROMAN[i] + "</span></div>";
+        for (var b = from; b < to; b++) v += cell(b, i);
+      }
+      v += "</div>";
     }
-    v += "</div>" + t.nodes.filter(function (n) { return n.branch >= cols.length; }).map(function (n) { return nodeBtn(t, n.name, free, "kc-span"); }).join("") + nodeBtn(t, "cap", free, "kc-span") + "</div></div>";
+    v += t.nodes.filter(function (n) { return n.branch >= cols.length; }).map(function (n) { return nodeBtn(t, n.name, free, "kc-span"); }).join("") + nodeBtn(t, "cap", free, "kc-span") + "</div></div>";
     return help + '<div class="kc-trees">' + list + '<div class="kc-tmain">' + mobile + v + "</div></div>";
   }
 
@@ -2916,6 +2942,7 @@
       case "arenadone": ARENA.close(); return;
       case "advstart": S.xpEarned = xp().budget; S.adv = { base: snapshot(), log: [] }; S.tab = S.tab === "sheet" ? "trees" : S.tab; break;
       case "advdone": S.adv = null; S.respread = false; break;
+      case "newroads": S.newRoads = false; break;
       case "advadd": {
         var amt = Math.max(0, Math.min(99, parseInt(root.querySelector("[data-k=advAmount]").value, 10) || 0));
         if (!amt) return;

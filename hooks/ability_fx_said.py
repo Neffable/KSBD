@@ -904,9 +904,9 @@ SAID = {
     "While nobody else wears it, you wear a second one yourself: +1 Armor in Gem Skin": [P("armor", n=1, **iff("form:Gem Skin", "noLoan"))],
 
     # ---- Pilgrim Fist
-    # Shield: +1 Defense, -1 damage; a medium weapon: +1 damage, without a light one's +1 to hit
-    "Your staff or bare hands count as a medium weapon with the Shield tag while you're in Road Stance":
-        [P("def", n=1, **iff("form:Road Stance", "staff")), P("edge", n=-1, on="strike", **iff("form:Road Stance", "staff", "!light")),
+    # Shield: +1 Defense, here without its -1 damage; a medium weapon: +1 damage, without a light one's +1 to hit
+    "Your staff or bare hands count as a medium weapon with the Shield tag while you're in Road Stance, without the tag's -1 damage":
+        [P("def", n=1, **iff("form:Road Stance", "staff")), P("edge", n=1, on="strike", **iff("form:Road Stance", "staff", "light")),
          P("hit", n=-1, on="attack", **iff("form:Road Stance", "staff", "light"))],
     "Travel never tires you": STORY,
     "Heal on the Road also heals each ally who fought beside you, for half as much": STORY,
@@ -928,8 +928,8 @@ SAID = {
     "When your Strike hits, you can spend up to 2 Miles to deal +1 damage for each": [tag("roadBlow")],
     "Spend 2 Miles: regain vigor equal to your Tier x 2": [me("vig", "2T")],
     "At the start of your turn, you can spend 1 Mile to clear one status": [trig("turn", "clear", miles=1)],
-    "If a hit would defeat you and you hold at least 4 Miles, you lose them all and stay up with HP equal to your Tier, Prone": [tag("getUp")],
-    "Get Back Up leaves you with HP equal to twice your Tier": [tag("getUpMore")],
+    "You can put as many Miles as you like behind a blow, and each one deals +3 damage instead of +1": [tag("roadAll")],
+    "If a hit would defeat you and you hold at least 4 Miles, you lose them all and stay up with HP equal to twice your Tier, Prone": [tag("getUp")],
     "Spend 1 Mile: allies within Short can each move one band, ignoring Withdraw, and get +2 Defense until your next turn":
         [give("step", 1, "allies", 1), give("def", 2, "allies", 1, till="next")],
     "You hear it too, for +1 Defense": [give("def", 1, "self", 0, till="next")],
@@ -950,6 +950,8 @@ SAID = {
     "A Lesson covers every foe of the same kind": [tag("lessonKind")],
     "When a foe whose Lesson you know moves away from you, move one band with it":
         [dict(x="int", on="foeLeaves", who="self", do=[dict(e="with")], **iff("lesson"))],
+    "When a foe whose Lesson you know would hit you with a Strike, spend 3 Miles: it misses, and you move one band, ignoring Withdraw":
+        [dict(x="int", on="hit", who="self", k="strike", miles=3, do=[dict(e="miss"), dict(e="move", n=1)], **iff("lesson"))],
     "When you Strike a foe whose Lesson you know, you can spend 3 Miles to ignore its Armor": [tag("silentMonk")],
     "Once a fight against each foe that has hit you with a Strike, use its own move on it": [A(kind="strike", eachFoe=1, seen=1)],
     "If you hit, choose one: deal extra damage equal to your Tier x 2, or give it the status its last hit gave you": NOTE,  # roadSeen

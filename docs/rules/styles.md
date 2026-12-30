@@ -6,7 +6,7 @@ title: Martial style trees
 
 # Martial style trees
 
-Every martial art style in the lore is its own ability tree, built to the shape in [Experience and trees](trees.md#martial-styles-as-trees): a Form, three branches (four in two styles) of nine to thirteen nodes that split and rejoin, and a Tier V capstone. Every branch has at least two Tier I entry points. Each tree also has several nodes that need a node from another style or a Word of the Art, and every tree connects to at least three others. Two entries are smaller on purpose: Five Elements Internal Technique and Fierce Horse Soul are [companion arts](#companion-arts), side trees of about a dozen abilities that you practise beside your main style. Pick a style to see its whole tree.
+Every martial art style in the lore is its own ability tree, built to the shape in [Experience and trees](trees.md#martial-styles-as-trees): a Form, three branches (four in two styles) of nine to thirteen nodes that split and rejoin, and a Tier V capstone. Every branch has at least two Tier I entry points. [Pilgrim Fist](#pilgrim-fist) is the exception: it has six roads that split and never meet again. Each tree also has several nodes that need a node from another style or a Word of the Art, and every tree connects to at least three others. Two entries are smaller on purpose: Five Elements Internal Technique and Fierce Horse Soul are [companion arts](#companion-arts), side trees of about a dozen abilities that you practise beside your main style. Pick a style to see its whole tree.
 
 | Style | Kind | Needs | [Armour](#armour-in-a-form) |
 | --- | --- | --- | --- |
@@ -40,7 +40,7 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 
 ## How to read a tree
 
-**Reading a tree.** The Form is the root and is learned first. Each branch has a theme and its own list of nodes. A node's Tier is the lowest Tier that can buy it, and **Needs** says which nodes you must own first: "A or B" means either, "A + B" means both, and "Node (Tree)" is a node from another tree. A node costs its Tier + 2 XP: 3 at Tier I up to 7 at Tier V, and a keystone 2 more (see [Experience and trees](trees.md#experience-growing-between-tiers)). *Active* nodes take a loadout slot and name the [turn slot](combat.md#turn-slots) they spend (*Active · Strike*), *passive* nodes are [always on](#always-on), whichever Form you're in, *gambits* are new gambits only this style can use (cost in brackets), *interrupts* use your one interrupt a round and, like passives, are always ready without a loadout slot, *upgrades* add to the technique they name and never take a slot, and a *stance* is a second Form for its tree (see below). Each branch ends in a Tier IV **keystone**, the branch's biggest technique, and the capstone needs two keystones. Statuses are defined in [Combat](combat.md#statuses). Each tree has a **Tree diagram** box above its branches: open it to see the whole tree, with lines for what each node needs. **Big powers need Halo**: a capstone, and any Tier IV active that works once a fight or once a story, can only be used at Halo 6 or more (see [Combat](combat.md#halo)). Using one doesn't lower your Halo.
+**Reading a tree.** The Form is the root and is learned first. Each branch has a theme and its own list of nodes. A node's Tier is the lowest Tier that can buy it, and **Needs** says which nodes you must own first: "A or B" means either, "A + B" means both, and "Node (Tree)" is a node from another tree. A node costs its Tier + 2 XP: 3 at Tier I up to 7 at Tier V, and a keystone 2 more (see [Experience and trees](trees.md#experience-growing-between-tiers)). *Active* nodes take a loadout slot and name the [turn slot](combat.md#turn-slots) they spend (*Active · Strike*), *passive* nodes are [always on](#always-on), whichever Form you're in, *gambits* are new gambits only this style can use (cost in brackets), *interrupts* use your one interrupt a round and, like passives, are always ready without a loadout slot, *upgrades* add to the technique they name and never take a slot, and a *stance* is a second Form for its tree (see below). Each branch ends in a Tier IV **keystone**, the branch's biggest technique, and the capstone needs two keystones (three in Twenty Five Purities, one in Pilgrim Fist). Statuses are defined in [Combat](combat.md#statuses). Each tree has a **Tree diagram** box above its branches: open it to see the whole tree, with lines for what each node needs. **Big powers need Halo**: a capstone, and any Tier IV active that works once a fight or once a story, can only be used at Halo 6 or more (see [Combat](combat.md#halo)). Using one doesn't lower your Halo.
 
 **What you own is always on.** Every passive and interrupt you own, from every style, works in every Form and stance. So do their upgrades. Only what belongs to a Form itself changes with it: the Form's effect, and the nodes that say *Upgrade of* that Form or stance. You never check a list when you change.
 { #always-on }
@@ -1613,70 +1613,90 @@ The road never ends, so neither do you. Pilgrims hit lightly, lose often and get
 - **Lessons.** You learn one for each foe, and a mob counts as one foe. They fade when the fight ends, except for a foe that defeated you.
 - **Songs.** An ally can gain from each song once a round, however many troubadours are singing.
 
+**Many roads, one destination.** Most trees split and join up again. This one doesn't, because no two pilgrims walk the same way. Six roads lead to *The Long Pilgrimage*, and any one keystone opens it. They aren't the same length: the Steep Path is the shortest, and the Long Way Round is the longest. Two roads leave another one partway along. Once roads part they never meet, but nothing closes either, so you can walk back and take a second one. The short trails beside a road end where they end, and the staff trail has the best thing on it.
+
 ???+ info "Tree diagram"
 
     ![Pilgrim Fist tree diagram](tree-diagrams/pilgrim-fist.svg){ loading=lazy .ktree }
 
     [Open it full size](tree-diagrams/pilgrim-fist.svg).
 
-**Branch: The Long Road** (the pilgrim). Keystone **Get Back Up**.
+**Branch: The Steep Path** (the student; the shortest road, and every step on it hurts). Keystone **The Master Who Lost**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Never Stay Long** | Passive | Form | Your free move ignores Withdraw. |
-| I | **Heal on the Road** | Passive | Form | Regain HP equal to your Tier at the end of each fight. |
-| I | **Walking Staff** | Passive | Form | Your staff or bare hands count as a medium weapon with the Shield tag while you're in Road Stance. |
-| I | **Road Behind the Blow** | Upgrade of *Road Stance* | Form | When your Strike hits, you can spend up to 2 Miles to deal +1 damage for each. |
-| II | **Pilgrim's Feet** | Passive | Never Stay Long or Heal on the Road | Travel never tires you. Your free move ignores difficult features. |
-| II | **Second Wind** | Active · Action | Never Stay Long or Heal on the Road | Spend 2 Miles: regain vigor equal to your Tier × 2. |
-| II | **Bad Roads Make Hard Feet** | Passive | Heal on the Road or Walking Staff | +1 Armor while bloodied. |
-| II | **Staff Sweep** | Gambit (2 Flame) | Walking Staff | Your walking staff takes the target's legs: it's Prone. |
-| III | **Walk It Off** | Upgrade of *Road Stance* | Second Wind or Bad Roads Make Hard Feet | At the start of your turn, you can spend 1 Mile to clear one status. At a long rest, you clear one more Wound. |
-| III | **Road Doctor** | Passive | Pilgrim's Feet + Walk On ([Medicine Palm](#medicine-palm)) | Heal on the Road also heals each ally who fought beside you, for half as much. |
-| III | **Bread and Salt** | Upgrade of *Heal on the Road* | Heal on the Road | Heal on the Road heals your Tier × 2. |
-| IV | **Get Back Up** | Passive | Walk It Off or Road Doctor or Bread and Salt | If a hit would defeat you and you hold at least 4 Miles, you lose them all and stay up with HP equal to your Tier, Prone. |
-| IV | **Last One Standing** | Upgrade of *Get Back Up* | Get Back Up | Get Back Up leaves you with HP equal to twice your Tier. |
+| I | **Thank You for the Lesson** | Passive | Form | The first time each foe's Strike hits you in a fight, gain 2 Miles once the damage is done. |
+| II | **Studied Many Masters** | Upgrade of *Road Stance* | Thank You for the Lesson | A Lesson covers every foe of the same kind. |
+| III | **Ringside Lessons** | Passive | Studied Many Masters + Ringside Crowd ([Pankrash Circle Fighting](#pankrash-circle-fighting)) | When a foe's Strike hits an ally at Close to you, you learn its Lesson too. |
+| III | **Lesson of the Silent Monk** | Upgrade of *Road Stance* | Studied Many Masters | When you Strike a foe whose Lesson you know, you can spend 3 Miles to ignore its Armor. |
+| IV | **The Master Who Lost** | Passive | Lesson of the Silent Monk | Your attacks ignore Scale against a foe whose Lesson you know. |
 
-**Branch: Troubadour's Rhythm** (the troubadour). Keystone **Chorus**.
+**Branch: The Festival Road** (the troubadour; you keep the others moving). Keystone **Chorus**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Marching Song** | Active · Action | Form | Spend 1 Mile: allies within Short can each move one band, ignoring Withdraw, and get +2 Defense until your next turn. You hear it too, for +1 Defense. |
-| I | **Road Songs** | Passive | Form | You start each fight with 2 Miles. |
-| II | **Steady Beat** | Passive | Marching Song | On a turn when you earn a Mile, you keep the beat: allies at Close get +1 to hit until your next turn, and you get +1 to hit with your Press this turn. |
+| I | **Road Songs** | Passive | Marching Song | You start each fight with 2 Miles. |
 | II | **Verse and Refrain** | Upgrade of *Marching Song* | Marching Song | Marching Song reaches allies within Medium. |
-| II | **Hymn for the Road** | Upgrade of *Marching Song* | Marching Song | The next hit on each ally who heard Marching Song deals less damage: half your Tier (rounded up) + 1. For you, it's half your Tier (rounded up). Lasts until your next turn. |
-| II | **Shared Wager** | Active · Free | Marching Song or Road Songs | Once a round, when an ally at Close clashes or is clashed, add up to your Tier in Flame from your own pool to their total. It doesn't use your interrupt. |
-| II | **Dance at the Crossroads** | Passive | Marching Song or Road Songs | At the start of a fight, you and each ally at Close can move one band. |
 | II | **Warden's Song** | Passive | Marching Song + Quick Shot ([Shivering Arrow](#shivering-arrow)) | Allies who hear Marching Song get +1 to hit with ranged attacks until your next turn. |
-| III | **Off the Beat** | Gambit (1 Flame) | Steady Beat or Verse and Refrain | The target loses its interrupt this round. |
+| II | **Steady Beat** | Passive | Road Songs | On a turn when you earn a Mile, you keep the beat: allies at Close get +1 to hit until your next turn, and you get +1 to hit with your Press this turn. |
+| II | **Shared Wager** | Active · Free | Steady Beat | Once a round, when an ally at Close clashes or is clashed, add up to your Tier in Flame from your own pool to their total. It doesn't use your interrupt. |
 | III | **Drum in the Chest** | Upgrade of *Steady Beat* | Steady Beat | While you keep the beat and hold 2 or more Miles, you and allies at Close get +1 Defense. |
 | III | **Song of Winning** | Passive | Steady Beat | Once a round, when you or an ally at Close drops a foe, you gain 1 Mile and whoever dropped it can move one band. |
-| III | **Song for the Fallen** | Active · Action | Hymn for the Road | Once a fight for the whole party, spend 5 Miles: a defeated ally within Short gets up as if Rescued, at no Flame cost. |
-| IV | **Chorus** | Active · Action | Off the Beat or Drum in the Chest or Song for the Fallen | Spend 2 Miles: an ally within Short takes an extra action now. |
+| IV | **Chorus** | Active · Action | Song of Winning | Spend 2 Miles: an ally within Short takes an extra action now. |
 
-**Branch: Merchant's Network** (the merchant). Keystone **The Master Who Lost**.
+**Branch: The Funeral Road** (it leaves the Festival Road at *Steady Beat*; you walk with the hurt and the dead). Keystone **Song for the Fallen**.
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| II | **Hymn for the Road** | Upgrade of *Marching Song* | Steady Beat | The next hit on each ally who heard Marching Song deals less damage: half your Tier (rounded up) + 1. For you, it's half your Tier (rounded up). Lasts until your next turn. |
+| III | **Caravan Guard** | Passive | Hymn for the Road | Allies at Close to you also get the Defense your Lessons give you. |
+| IV | **Song for the Fallen** | Active · Action | Caravan Guard | Once a fight for the whole party, spend 5 Miles: a defeated ally within Short gets up as if Rescued, at no Flame cost. |
+
+**Branch: The Lonely Road** (the stranger; you know everyone and stay with no one). Keystone **Seen That Before**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Useful News** | Passive | Form | In any town, a friend of the order gives you a bed and a meal. Once a session, one gives you a rumour about a place or foe you'll face. Once a story, one lends you a weapon, a guide or a hiding place. |
-| I | **Thank You for the Lesson** | Passive | Form | The first time each foe's Strike hits you in a fight, gain 2 Miles once the damage is done. |
-| II | **Know the Style** | Passive | Useful News | At the start of a fight, name one foe: you already know its Lesson. |
-| II | **Studied Many Masters** | Upgrade of *Road Stance* | Useful News or Thank You for the Lesson | A Lesson covers every foe of the same kind. |
-| III | **Walk in Their Rhythm** | Interrupt | Studied Many Masters | When a foe whose Lesson you know moves away from you, move one band with it. |
-| III | **Lesson of the Silent Monk** | Upgrade of *Road Stance* | Studied Many Masters | When you Strike a foe whose Lesson you know, you can spend 3 Miles to ignore its Armor. |
-| III | **Seen That Before** | Active · Strike | Know the Style or Studied Many Masters | Once a fight against each foe that has hit you with a Strike, use its own move on it. If you hit, choose one: deal extra damage equal to your Tier × 2, or give it the status its last hit gave you. |
-| III | **Ringside Lessons** | Passive | Studied Many Masters + Ringside Crowd ([Pankrash Circle Fighting](#pankrash-circle-fighting)) | When a foe's Strike hits an ally at Close to you, you learn its Lesson too. |
-| III | **Caravan Guard** | Passive | Know the Style + Steady Beat | Allies at Close to you also get the Defense your Lessons give you. |
-| IV | **The Master Who Lost** | Passive | Lesson of the Silent Monk or Seen That Before or Caravan Guard or Walk in Their Rhythm | Your attacks ignore Scale against a foe whose Lesson you know. |
+| I | **Never Stay Long** | Passive | Useful News | Your free move ignores Withdraw. |
+| II | **Know the Style** | Passive | Never Stay Long | At the start of a fight, name one foe: you already know its Lesson. |
+| II | **Dance at the Crossroads** | Passive | Know the Style | At the start of a fight, you and each ally at Close can move one band. |
+| III | **Walk in Their Rhythm** | Interrupt | Dance at the Crossroads | When a foe whose Lesson you know moves away from you, move one band with it. |
+| IV | **Seen That Before** | Active · Strike | Walk in Their Rhythm | Once a fight against each foe that has hit you with a Strike, use its own move on it. If you hit, choose one: deal extra damage equal to your Tier × 2, or give it the status its last hit gave you. |
 
-**Capstone (Tier V, two keystones):** **The Long Pilgrimage** · Action: once a story, call in the order: allies of the road arrive at the start of the next round (GM sets them at your Tier − 1).
+**Branch: The Back Road** (it leaves the Lonely Road at *Dance at the Crossroads*; you were never here). Keystone **Gone by Morning**.
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| III | **Off the Beat** | Gambit (1 Flame) | Dance at the Crossroads | The target loses its interrupt this round. |
+| IV | **Gone by Morning** | Interrupt | Off the Beat | When a foe whose Lesson you know would hit you with a Strike, spend 3 Miles: it misses, and you move one band, ignoring Withdraw. |
+
+**Branch: The Long Way Round** (the pilgrim; the slowest road, with a side trail for the staff). Keystone **Get Back Up**.
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Walking Staff** | Passive | Form | Your staff or bare hands count as a medium weapon with the Shield tag while you're in Road Stance, without the tag's −1 damage. |
+| I | **Heal on the Road** | Passive | Walking Staff | Regain HP equal to your Tier at the end of each fight. |
+| I | **Road Behind the Blow** | Upgrade of *Road Stance* | Walking Staff | When your Strike hits, you can spend up to 2 Miles to deal +1 damage for each. |
+| II | **Pilgrim's Feet** | Passive | Heal on the Road | Travel never tires you. Your free move ignores difficult features. |
+| II | **Second Wind** | Active · Action | Pilgrim's Feet | Spend 2 Miles: regain vigor equal to your Tier × 2. |
+| II | **Bad Roads Make Hard Feet** | Passive | Second Wind | +1 Armor while bloodied. |
+| II | **Staff Sweep** | Gambit (2 Flame) | Road Behind the Blow | Your walking staff takes the target's legs: it's Prone. |
+| III | **Walk It Off** | Upgrade of *Road Stance* | Bad Roads Make Hard Feet | At the start of your turn, you can spend 1 Mile to clear one status. At a long rest, you clear one more Wound. |
+| III | **Road Doctor** | Passive | Heal on the Road + Walk On ([Medicine Palm](#medicine-palm)) | Heal on the Road also heals each ally who fought beside you, for half as much. |
+| III | **Bread and Salt** | Upgrade of *Heal on the Road* | Heal on the Road | Heal on the Road heals your Tier × 2. |
+| IV | **Get Back Up** | Passive | Walk It Off | If a hit would defeat you and you hold at least 4 Miles, you lose them all and stay up with HP equal to twice your Tier, Prone. |
+| IV | **Every Mile Behind It** | Upgrade of *Road Behind the Blow* | Staff Sweep | You can put as many Miles as you like behind a blow, and each one deals +3 damage instead of +1. |
+
+**Capstone (Tier V, one keystone):** **The Long Pilgrimage** · Action: once a story, call in the order: allies of the road arrive at the start of the next round (GM sets them at your Tier − 1).
 
 ??? note "Design note"
 
     The lore gives this style one famous defeat and a road, so those are its two rules. The old Form gave +1 Defense and +1 Armor for moving one band, and nothing else in the tree cared about the road. *Lesson of the Silent Monk* no longer needs a node from Ki Rata, which [stands alone](#always-on) and wouldn't teach it.
 
     In December 2026 we tidied the tree up around one idea: you lose, you learn, and you get up again. Songs now give movement, Miles or Defense, never Flame, and the singer hears them too, so a troubadour alone on the road still has a use for them. *Seen That Before* used to soften a blow, which Miles already do, and now it gives the blow back. The ways to spend Miles are upgrades of *Road Stance*, because you choose when to use them. *Friend in Every Inn* and *Favours Owed* are part of *Useful News*, and *Wrong Note* went because *Off the Beat* does the same job. The [playtest page](playtest.md#pilgrim-fist-tidied-up) has the numbers.
+
+    Later that month Ethan asked for paths that split and never rejoin, with many routes to one destination, and with the strongest abilities kept apart. So *Seen That Before*, *Get Back Up* and *Song for the Fallen* each stand alone at the end of their own road, and the first and last of those became Tier IV keystones. *Gone by Morning* and *Every Mile Behind It* are new. Both spend the same Miles as *Get Back Up*, so holding two of them is worth little more than holding one. *Last One Standing* is part of *Get Back Up*, and *Walking Staff* no longer costs damage, which used to make it a bad buy at Tier I. The [playtest page](playtest.md#pilgrim-fists-uneven-roads) has the numbers.
 
 ## Murderous Blade
 
