@@ -72,6 +72,7 @@
       web: 1, newWeb: false, // the Shadow Arts as a web, and whether to say so (see newWeb)
       roads: 1, newRoads: false, // Pilgrim Fist as roads that split, and whether to say so (see newRoads)
       sea: 1, newSea: false, // Crashing Wave as currents, and whether to say so (see newSea)
+      point: 1, newPoint: false, // Ki Rata as a point, and whether to say so (see newPoint)
       rings: 1, newRings: false, // Pankrash as rings, and whether to say so (see newRings)
       attributes: attrs, perks: 1, respread: false, // Attributes give perks, and whether their dots can still be moved for free (see fromSaved)
       specialties: [],
@@ -101,6 +102,7 @@
     if (s.web !== 1) b.web = 0; // the same for the Shadow Arts, a little later that day (see newWeb)
     if (s.roads !== 1) b.roads = 0; // saved before 30 December 2026: normalize() lets a pilgrim choose their road again
     if (s.sea !== 1) b.sea = 0; // and a beggar of the Crashing Wave theirs (newSea)
+    if (s.point !== 1) b.point = 0; // and a Ki Rata fighter theirs (newPoint)
     if (s.rings !== 1) b.rings = 0; // and a Pankrash fighter theirs (newRings)
     // (people is a Servant's species, by its old name: "" or a species that's gone gets the first, OWN is their own)
     // Until December 2026 a Hunter's Shadow School was their clan and came with the Shadow Arts' Form.
@@ -112,7 +114,7 @@
     return b;
   }
 
-  var WEIGHTS = ["None", "Light", "Heavy"], PILGRIM = "Pilgrim Fist", PANKRASH = "Pankrash Circle Fighting", SHADOW = "The Shadow Arts", FIVE = "Five Elements Internal Technique", CRASHING = "Invincible Heavy Crashing Wave"; // up here because the first normalize() needs them
+  var WEIGHTS = ["None", "Light", "Heavy"], PILGRIM = "Pilgrim Fist", PANKRASH = "Pankrash Circle Fighting", SHADOW = "The Shadow Arts", FIVE = "Five Elements Internal Technique", KIRATA = "Ki Rata", CRASHING = "Invincible Heavy Crashing Wave"; // up here because the first normalize() needs them
   var S;
   try { S = ARENA ? null : JSON.parse(localStorage.getItem(STORE)); } catch (e) { S = null; }
   S = S && S.v === 1 ? fromSaved(S) : blank();
@@ -541,6 +543,15 @@
     [S.nodes, S.adv && S.adv.base && S.adv.base.nodes].forEach(function (ns) { if (ns && ns[CRASHING]) ns[CRASHING] = ns[CRASHING].filter(function (id) { return id === "root"; }); });
   }
 
+  // The same day Ki Rata's branches became a funnel that narrows to a point. The same again, and no other tree needs
+  // anything from it either.
+  function newPoint() {
+    if (S.point === 1) return;
+    S.point = 1;
+    S.newPoint = (S.nodes[KIRATA] || []).some(function (id) { return id !== "root"; });
+    [S.nodes, S.adv && S.adv.base && S.adv.base.nodes].forEach(function (ns) { if (ns && ns[KIRATA]) ns[KIRATA] = ns[KIRATA].filter(function (id) { return id === "root"; }); });
+  }
+
   // Until 30 December 2026 the Shadow Arts had four branches. Whoever knew any of it keeps the Form, gets the
   // XP for the rest back and may choose their clan again. One who needs Coated Edge for another style starts as a Viper.
   function newWeb() {
@@ -681,6 +692,7 @@
     newWeb();
     newCircle();
     newSea();
+    newPoint();
     // the stance you fight in, renamed since
     var oldStance = ((D.legacyNodes || {})[formTree(S.form)] || {})[formStance(S.form)];
     if (oldStance) S.form = formTree(S.form) + "::" + oldStance;
@@ -1967,7 +1979,7 @@
     D.trees.forEach(function (t) { mobile += opt(t.name, t.name + ((S.nodes[t.name] || []).length ? " (" + S.nodes[t.name].length + ")" : ""), t.name === viewTree); });
     mobile += "</select></label>";
 
-    var help = '<p class="kc-hint">Tap a node to learn it, tap again to forget it. A node costs its Tier + 2 XP (3 at Tier I, 7 at Tier V), and a keystone 2 more. It needs its Tier and the nodes under "Needs" ("or" means either one; some are in another tree). Upgrades add to a technique you own and never take a loadout slot. Each branch ends in a keystone, and the capstone needs Tier V and two keystones (three in Twenty Five Purities, one in Pilgrim Fist and Crashing Wave, and one with the tricks of six clans in the Shadow Arts). Pankrash has rings in place of branches: any two nodes on a ring open the next one in. Crashing Wave has currents: each node opens the ones it flows into. A Stance node is a second Form for its tree: pick the one you start in on the Stances and loadout step. It never takes a loadout slot. A companion art is a small tree without keystones that works in any Form except Ki Rata\'s; you can learn one. In Five Elements you start at any element, and each one opens the next.' +
+    var help = '<p class="kc-hint">Tap a node to learn it, tap again to forget it. A node costs its Tier + 2 XP (3 at Tier I, 7 at Tier V), and a keystone 2 more. It needs its Tier and the nodes under "Needs" ("or" means either one; some are in another tree). Upgrades add to a technique you own and never take a loadout slot. Each branch ends in a keystone, and the capstone needs Tier V and two keystones (three in Twenty Five Purities, one in Pilgrim Fist, Crashing Wave and Ki Rata, and one with the tricks of six clans in the Shadow Arts). Pankrash has rings in place of branches: any two nodes on a ring open the next one in. Crashing Wave has currents: each node opens the ones it flows into. Ki Rata narrows to a point: any two nodes side by side open the one between them. A Stance node is a second Form for its tree: pick the one you start in on the Stances and loadout step. It never takes a loadout slot. A companion art is a small tree without keystones that works in any Form except Ki Rata\'s; you can learn one. In Five Elements you start at any element, and each one opens the next.' +
       (x.lines.length ? " Spent so far: " + esc(x.lines.join(" · ")) + "." : "") + "</p>";
     var t = tree(viewTree), block = treeBlock(t);
     var v = '<div class="kc-tview"' + kwin(t.name) + '><header class="kc-thead"><div><h3>' + esc(t.name) + '</h3><p class="kc-card-s">' + esc(t.tagline) + "</p></div>" +
@@ -1981,6 +1993,7 @@
     if (t.name === PILGRIM && S.newRoads) v += '<div class="kc-needs kc-respread"><b>Pilgrim Fist has new roads</b><p>Its roads split now and never join up again, so this character can choose their way again. They keep Road Stance, and the XP they spent on the rest is back.</p>' + chip(false, "newroads", "", "Got it") + "</div>";
     if (t.name === PANKRASH && S.newRings) v += '<div class="kc-needs kc-respread"><b>Pankrash is rings now</b><p>Learn any two abilities on a ring, and the next ring in opens. This character can choose their way in again: they keep The Circle, and the XP they spent on the rest is back.</p>' + chip(false, "newrings", "", "Got it") + "</div>";
     if (t.name === CRASHING && S.newSea) v += '<div class="kc-needs kc-respread"><b>Crashing Wave has currents now</b><p>Each ability opens the ones it flows into, and in a fight it works once your Depth is as low as its Tier. This character can choose their way down again: they keep Rising Tide, and the XP they spent on the rest is back.</p>' + chip(false, "newsea", "", "Got it") + "</div>";
+    if (t.name === KIRATA && S.newPoint) v += '<div class="kc-needs kc-respread"><b>Ki Rata narrows to a point now</b><p>Start anywhere on the top row, and any two abilities side by side open the one between them. This character can choose their way down again: they keep Single Point, and the XP they spent on the rest is back.</p>' + chip(false, "newpoint", "", "Got it") + "</div>";
     if (t.name === SHADOW && S.newWeb) v += '<div class="kc-needs kc-respread"><b>The Shadow Arts is a web now</b><p>You start in your own clan and steal from the clans next door. This character keeps Clan Initiate, and the XP they spent on the rest is back. They can choose their clan again below, until you tap the button.</p>' + chip(false, "newweb", "", "Got it") + "</div>";
     if (t.name === FIVE && S.newCircle) v += '<div class="kc-needs kc-respread"><b>Five Elements is a circle now</b><p>Start at any element, and each one opens the next. This character keeps Morning Calisthenics, and the XP they spent on the rest is back.</p>' + chip(false, "newcircle", "", "Got it") + "</div>";
     if (t.name === PURITIES) v += lossPanel();
@@ -3107,6 +3120,7 @@
       case "newroads": S.newRoads = false; break;
       case "newrings": S.newRings = false; break;
       case "newsea": S.newSea = false; break;
+      case "newpoint": S.newPoint = false; break;
       case "newweb": S.newWeb = false; break;
       case "advadd": {
         var amt = Math.max(0, Math.min(99, parseInt(root.querySelector("[data-k=advAmount]").value, 10) || 0));

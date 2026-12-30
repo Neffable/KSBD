@@ -1,5 +1,5 @@
-"""Trees drawn in a shape that fits their art: a sword, rings, a road, a web, a circle, currents, and the
-nineteen in hooks/tree_figures.py.
+"""Trees drawn in a shape that fits their art: a sword, rings, a road, a web, a circle, currents, a point, and the
+eighteen in hooks/tree_figures.py.
 
 Not a MkDocs hook: hooks/creator_data.py, hooks/style_pages.py and
 tools/tree-diagrams/make.py load it, so the character builder and the rules
@@ -20,8 +20,8 @@ tree_layout's (w, h, boxes, chips, edges; rows and heads are empty), and
              the picture and not boxes; its boxes then only say where the words go
     "min":   the smallest scale at which the wide layout can still be read
 
-The sword, the rings, the road, the web, the circle and the currents have their places written out by hand here. A new
-or renamed node in one of those six needs a place in that tree's table below. In
+The sword, the rings, the road, the web, the circle, the currents and the point have their places written out by hand here. A new
+or renamed node in one of those seven needs a place in that tree's table below. In
 the others, places come from hooks/tree_places.json, which
 tools/tree-diagrams/make.py brings up to date by itself. Either way, a tree with a
 node that has no place gets a warning (which stops the strict build) and falls back
@@ -739,6 +739,115 @@ def _sea(t, tall, host):
     return _result("figure", w, h, boxes, chips, edges, art, over, look)
 
 
+# ------------------------------------------------------------ Ki Rata: a funnel that narrows to a point
+
+# Each row, left to right, with its names broken into lines. An ability stands under the two that open it
+POINT = [{"Count the Points": "Count|the Points", "One-Point Blow": "One-Point|Blow", "Breathing Method": "Breathing|Method", "Coil Away": "Coil|Away",
+          "Monk's Silence": "Monk's|Silence", "Slow, Frightening Form": "Slow,|Frightening|Form"},
+         {"Pin-Prick": "Pin-Prick", "Two-Point Blow": "Two-Point|Blow", "Stolen Moment": "Stolen|Moment", "One Slow Breath": "One Slow|Breath", "Conservation of Life": "Conservation|of Life"},
+         {"Eight Points": "Eight|Points", "Ten Thousand Blows": "Ten|Thousand|Blows", "Outside the Moment": "Outside|the|Moment", "The 46th Strike": "The 46th|Strike"},
+         {"Ten-Point Blow": "Ten-Point|Blow", "Stop Time": "Stop|Time", "Silent Voice": "Silent|Voice"}]
+POINT_NODES = dict.fromkeys([n for row in POINT for n in row] + ["Wings on the Breath"])
+
+
+def _point(t, tall, host):
+    if tall:
+        w, h, pitch, bw, bh, tip, top, rows, sizes, ty = 366, 566, 60.4, 57, 46, 9, 58, (128, 208, 288, 368), (9, 9.4, 9.8, 10.4), 442
+        wing, wide, cap, big = (43, 372), 78, (183, 494, 214, 42), (13, 14.5)
+    else:
+        w, h, pitch, bw, bh, tip, top, rows, sizes, ty = 1000, 946, 156, 146, 84, 18, 116, (234, 368, 502, 636), (16, 17, 18, 19), 756
+        wing, wide, cap, big = (136, 650), 190, (500, 838, 430, 70), (22, 27)
+    cx, fills, u = w / 2, ("#26384d", "#4a3627", "#74400f", "#7a5206"), "ptt" if tall else "ptw"
+    nodes, boxes, wedges, over, at = _nodes(t), {}, {}, "", {}
+
+    def put(key, x, y, lines, size, d, fill, label="", dy=0):
+        n = nodes[key]
+        lw, lh = max(sum(_WIDTHS.get(c, .9) for c in ln) for ln in lines) * size + 4, size * 1.16 * len(lines) + 2
+        boxes[key] = {"name": n["name"], "label": label, "lines": lines, "tier": n["tier"], "need": "", "x": x - lw / 2, "y": y - dy - lh / 2, "w": lw, "h": lh, "chips": []}
+        wedges[key] = [d, size, lines, fill]
+
+    def plate(x, y, pw, ph, r):
+        a, b = x - pw / 2, y - ph / 2
+        return f"M{_d(a + r, b)}H{_n(a + pw - r)}Q{_d(a + pw, b, a + pw, b + r)}V{_n(b + ph - r)}Q{_d(a + pw, b + ph, a + pw - r, b + ph)}H{_n(a + r)}Q{_d(a, b + ph, a, b + ph - r)}V{_n(b + r)}Q{_d(a, b, a + r, b)}Z"
+
+    put("root", cx, top, [nodes["root"]["name"]], big[0], plate(cx, top, 132 if tall else 250, 28 if tall else 48, 8 if tall else 14), "#2d4a66", "Form")
+    r = 5 if tall else 10
+    for row, y, size, fill, roman in zip(POINT, rows, sizes, fills, ROMAN[1:]):
+        for i, (key, broken) in enumerate(row.items()):
+            x = cx + (i - (len(row) - 1) / 2) * pitch
+            a, b, c, e = x - bw / 2, x + bw / 2, y - bh / 2, y + bh / 2
+            lines = broken.split("|")
+            fit = min(size, (bw - 7) / max(sum(_WIDTHS.get(q, .9) for q in ln) for ln in lines))
+            put(key, x, y, lines, round(fit, 1), f"M{_d(a + r, c)}H{_n(b - r)}Q{_d(b, c, b, c + r)}V{_n(e - tip / 2)}L{_d(x, e + tip / 2)}L{_d(a, e - tip / 2)}V{_n(c + r)}Q{_d(a, c, a + r, c)}Z",
+                fill, "Keystone" if nodes[key].get("keystone") else "", 1 if tall else 2)
+            at[key] = (x, y)
+        x, y = cx - (len(row) - 1) / 2 * pitch - bw / 2 + (5 if tall else 6), y - bh / 2 - (1 if tall else 2)
+        over += _circle(x, y, 7 if tall else 14, "#0f0b08", f' stroke="#e9bd5c" stroke-width="{1 if tall else 1.8}"') + _text(x, y + (2.6 if tall else 5), roman, 7.4 if tall else 14, "#f0d9a8", halo="")
+    (x, y), hh = wing, 34 if tall else 64
+    put("Wings on the Breath", x, y, ["Wings on", "the Breath\u00a0★"], 9.8 if tall else 18, plate(x, y, wide, hh, 9 if tall else 18), "#2a2660")
+    put("cap", cap[0], cap[1], ["Slayer of Immortals"], big[1], plate(*cap, 11 if tall else 22), "#8a5a08", "Capstone")
+
+    # every line in the picture runs to the point, and the ground breaks under it
+    roll = _ink.rolls(46)
+    art = (f'<defs><linearGradient id="{u}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#0c131c"/><stop offset=".45" stop-color="#17120f"/><stop offset=".72" stop-color="#2a1708"/>'
+           f'<stop offset="1" stop-color="#0d0a08"/></linearGradient><radialGradient id="{u}g"><stop stop-color="#fff"/><stop offset=".08" stop-color="#ffe9b0" stop-opacity=".95"/>'
+           f'<stop offset=".35" stop-color="#ff9a2e" stop-opacity=".35"/><stop offset="1" stop-color="#ff7a00" stop-opacity="0"/></radialGradient></defs>') + _rect(0, 0, w, h, f"url(#{u})")
+    k = .4 if tall else 1
+    for i in range(34):
+        x = w * (i - .5) / 32
+        art += _path(f"M{_d(x, rows[0] - bh * (.2 + next(roll)))} L{_d(cx, ty)}", "#ffc27a", 1 if tall else 1.6, more=f' opacity="{.06 + .14 * next(roll):.2f}"')
+    for i in range(22):
+        a, q = math.pi * (i + .6 * next(roll) - .3) / 21, 0
+        d = f"M{_d(cx, ty)}"
+        while q < (190 + 120 * next(roll)) * k:
+            q += (45 + 40 * next(roll)) * k
+            v = a + .18 * next(roll) - .09
+            d += f" L{_d(cx + q * math.cos(v), ty + q * math.sin(v) * .8)}"
+        art += _path(d, "#ff9a3c", round((2 + 2 * next(roll)) * (.5 if tall else 1), 1), more=' opacity=".36"')
+    for q in (120, 215, 330):
+        art += f'<ellipse cx="{_n(cx)}" cy="{ty}" rx="{_n(q * k)}" ry="{_n(q * k * .17)}" fill="none" stroke="#ffcf70" stroke-width="{1.6 if tall else 4}" opacity=".5"/>'
+    for i in range(6):  # feathers behind the wings
+        s, v = (1 if i < 3 else -1), 14 + 24 * (i % 3)
+        m = .42 if tall else 1
+        art += _path(f"M{_d(wing[0] + s * 24 * m, wing[1])} Q{_d(wing[0] + s * (v + 40) * m, wing[1] - 60 * m, wing[0] + s * (v + 22) * m, wing[1] - (118 - 14 * (i % 3)) * m)} Q{_d(wing[0] + s * v * m, wing[1] - 50 * m, wing[0] + s * 4 * m, wing[1])} Z", "none", 0,
+                     "#6f7dff" if i % 2 else "#9a6bff", ' opacity=".5"')
+    art += _circle(cx, ty, 120 * (.5 if tall else 1), f"url(#{u}g)")
+
+    # two side by side run into the one between them, and every keystone into the point
+    edges, off = [], bw * .2
+    for i, key in enumerate(POINT[0]):
+        x, y = at[key]
+        edges.append(("root", key, False, False, _Line(cx + (i - 2.5) * (18 if tall else 34), top + 12).to(x, y - bh / 2)))
+    for up, row in zip(POINT, POINT[1:]):
+        for i, key in enumerate(row):
+            for j, a in enumerate(list(up)[i:i + 2]):
+                edges.append((a, key, False, False, _Line(at[a][0], at[a][1] + bh / 2).to(at[key][0] + (off if j else -off), at[key][1] - bh / 2)))
+    # any Tier III ability will do for the wings: the nearest shows the way
+    edges.append(("Eight Points", "Wings on the Breath", True, False, _Line(at["Eight Points"][0] - bw * .3, rows[2] + bh * .3).to(wing[0] + wide * .2, wing[1] - hh / 2)))
+    for key in POINT[3]:
+        edges.append((key, "cap", False, True, _Line(at[key][0], rows[3] + bh / 2).to(cx, ty).to(cx, cap[1] - cap[3] / 2)))
+    # the picture is its own list of needs, so it must say what the rules say
+    drawn = {}
+    for a, b, *_ in edges:
+        drawn.setdefault(b, set()).add(a)
+    for row in POINT:
+        for key in row:
+            if {g[0]["n"] for g in nodes[key]["needs"]} != drawn[key] or any(len(g) > 1 for g in nodes[key]["needs"]):
+                raise ValueError(f"Ki Rata: {key} must need the two abilities above it in POINT (hooks/tree_shapes.py)")
+    art += _path(" ".join(e[4].d for e in edges if not e[2]), "#ffb35c", 4 if tall else 8, more=' opacity=".3" stroke-linecap="round"')
+    edges = [{"from": a, "to": b, "dotted": dot, "gold": gold, "d": ln.d} for a, b, dot, gold, ln in edges]
+
+    def say(x, y, lines, size, fill="#f0e2cb", serif=False):
+        return "".join(_text(x, y + i * size * 1.3, ln, size, fill, serif=serif, halo="", weight=600) for i, ln in enumerate(lines))
+    over += say(cx, 17 if tall else 38, ["Start anywhere on the top row. Two side by side", "open the one between them."] if tall else ["Start anywhere on the top row.", "Two side by side open the one between them."], 11 if tall else 20)
+    over += say(wing[0], wing[1] + (28 if tall else 54), ["Any Tier III, and", "Krayu Mat's", "First Feather"] if tall else ["Any Tier III ability here, and", "First Feather from Krayu Mat"], 8.6 if tall else 14, "#cdd3ff")
+    over += say(323 if tall else 862, rows[3] - (12 if tall else 20), ["Fewer choices", "as you go", "down, and each", "hits harder."], 8.8 if tall else 16, "#ffe3bd")
+    over += say(cx, cap[1] + (35 if tall else 58), ["Any one keystone opens it."], 10 if tall else 16, "#ffe3bd")
+    over += say(cx, h - 12 if tall else h - 18, ["Left hits hardest. The middle is fastest. Right is gentle."], 10 if tall else 17)
+    look = dict(ac="#ffe2a0", ob="#ffc94d", ot="#241400", pb="#26384d", pl="#c99a5a", ft="#ffffff", ln="#ffe0ae")
+    return _result("point", w, h, boxes, {}, edges, art, over, look, wedges=wedges, min=0.8)
+
+
 # ------------------------------------------------------------ the shapes in hooks/tree_figures.py
 
 NARROW = dict(TALL, w=84, font=9.4, name=12.5)  # four columns on a phone
@@ -809,6 +918,7 @@ SHAPES = {
     "Pilgrim Fist": (_road, (ROAD_WIDE, ROAD_TALL), False),  # each stop has a place of its own
     "The Shadow Arts": (_web, (WEB_WIDE, WEB_TALL), True),
     "Five Elements Internal Technique": (_elements, (CIRCLE_NODES,), False),
+    "Ki Rata": (_point, (POINT_NODES,), False),
     "Invincible Heavy Crashing Wave": (_sea, (SEA_WIDE, SEA_TALL), False),
 }
 

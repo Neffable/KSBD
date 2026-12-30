@@ -103,7 +103,7 @@ const srv = http.createServer((q, s) => {
     }, [nodes, form, loadout, more]);
     await p.reload(); await p.waitForTimeout(300);
     await p.locator('#ksbd-creator .kc-step').nth(1).click(); // any press saves the build as the page now reads it
-    const out = await p.evaluate(key => { const s = JSON.parse(localStorage[key]), h = Object.values(JSON.parse(localStorage['ksbd-play-roster-v1'] || '{}')).find(x => x.name === 'Old Hand'); return { nodes: s.nodes, form: s.form, loadout: s.loadout, newRoads: s.newRoads, newWeb: s.newWeb, newRings: s.newRings, newSea: s.newSea, play: h && { form: h.form, clan: h.clan, abil: h.abil, actions: h.plan.actions.map(x => x.name) } }; }, key);
+    const out = await p.evaluate(key => { const s = JSON.parse(localStorage[key]), h = Object.values(JSON.parse(localStorage['ksbd-play-roster-v1'] || '{}')).find(x => x.name === 'Old Hand'); return { nodes: s.nodes, form: s.form, loadout: s.loadout, newRoads: s.newRoads, newWeb: s.newWeb, newRings: s.newRings, newSea: s.newSea, newPoint: s.newPoint, play: h && { form: h.form, clan: h.clan, abil: h.abil, actions: h.plan.actions.map(x => x.name) } }; }, key);
     await c.close(); return out;
   };
   const full = ['root', 'Chariot Sprint', 'Never Tires', 'Run It Down', 'Herd Sense', 'Close and Pin', 'Without Harm', 'Quelling Finger', 'Quarry Taken', 'Constitution', 'Hardship', 'Store the Breath', 'Evil-Quelling Fist', 'cap'];
@@ -176,6 +176,13 @@ const srv = http.createServer((q, s) => {
   old = await oldSave({ [CW]: ['root'] }, CW, [], { sea: undefined }); A.equal(old.newSea, false);
   old = await oldSave({ [CW]: FLOW }, CW); A.deepEqual(old.nodes[CW], FLOW); A.equal(old.newSea, false); // one current all the way down, and one keystone opens the capstone
   A.deepEqual((await oldSave({ [CW]: ['root', 'Undertow', 'Cliff Edge', 'Many Against One', 'Heavy Crash'] }, CW)).nodes[CW], ['root', 'Undertow', 'Cliff Edge', 'Heavy Crash']); // nothing flows into Many Against One here
+  // Ki Rata's point (31 December 2026): the same, and two side by side open the one between them
+  const KI = 'Ki Rata', DOWN = ['root', 'Count the Points', 'One-Point Blow', 'Breathing Method', 'Coil Away', 'Pin-Prick', 'Two-Point Blow', 'Stolen Moment', 'Eight Points', 'Ten Thousand Blows', 'Ten-Point Blow', 'cap'];
+  old = await oldSave({ [KI]: ['root', 'One-Point Blow', 'Two-Point Blow', 'Four Points', 'Ten-Point Blow', 'Doubling'] }, KI, ['t:' + KI + ':Ten-Point Blow'], { point: undefined });
+  A.deepEqual(old.nodes[KI], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newPoint, true); A.equal(old.play.form, 'Single Point');
+  old = await oldSave({ [KI]: ['root'] }, KI, [], { point: undefined }); A.equal(old.newPoint, false);
+  old = await oldSave({ [KI]: DOWN }, KI); A.deepEqual(old.nodes[KI], DOWN); A.equal(old.newPoint, false); // four, three, two and one, and one keystone opens the capstone
+  A.deepEqual((await oldSave({ [KI]: ['root', 'Count the Points', 'Breathing Method', 'Pin-Prick', 'Two-Point Blow'] }, KI)).nodes[KI], ['root', 'Count the Points', 'Breathing Method']); // not side by side
   // The Shadow Arts as a web (the same day): an old thief keeps the Form, gets the rest back once and picks a clan again
   const SH = 'The Shadow Arts', WEB = { web: 1 };
   old = await oldSave({ [SH]: ['root', 'Coated Edge', 'Two Venoms', 'Moth Step', 'Four Knives'] }, SH, ['t:' + SH + ':Four Knives'], { web: undefined, clan: 'Moth' });
