@@ -5824,7 +5824,7 @@
     var dmath = ["Strike damage: " + a.name + " → " + t.name, "Wager " + w + (blow.w !== w ? ", counted as " + blow.w : "") + " Flame: " + blow.txt, bonusMath(a, o.edge)].concat(notes);
     if (arm === 0 && armorOf(t) > 0) dmath.push("Armor " + armorOf(t) + " pierced or ignored");
     dmath.push("= " + Math.max(0, dmg) + " damage" + (t.kind === "mob" ? " (a mob loses a body per " + t.thr + ")" : ""));
-    var saved = await crewSaved(a, t, dmg, !!o.area && o.noPay);
+    var saved = await crewSaved(a, t, dmg, !!o.area);
     if (!saved && dmg > 0 && !t.lastStand && canShoulder(t, a)) {
       var burnt = t.ctrl === "me" && asks() ? await askModal(t, "Shoulder It", nm(a) + " hits " + nm(t) + " for <b>" + dmg + "</b> damage. Burn 1 Fuel to take " + Math.min(dmg, t.T) + " less? You have " + t.fuel + ".", [{ label: "Burn 1 Fuel", text: Math.max(0, dmg - t.T) + " damage", v: true }, { label: "Keep it", v: null }]) : wantsShoulder(t, a, dmg);
       if (burnt) { dmg = shoulder(t, dmg); dmath.push("Shoulder It: 1 Fuel burned, " + dmg); }
@@ -5836,7 +5836,7 @@
     if (eyeForm(a) && G.turn && G.turn.u === a) G.turn.eyeSpent = 1;
     if (a.eyeDue) a.eyeDue.half = true;
     a.sore = 0;
-    var dealt = damage(t, Math.max(0, dmg), a, { math: dmath, area: !!o.area && o.noPay, past: past, noReturn: o.noReturn, asked: true });
+    var dealt = damage(t, Math.max(0, dmg), a, { math: dmath, area: !!o.area, past: past, noReturn: o.noReturn, asked: true });
     if (beat && alive(t) && onceTurn(a, "beat")) giveVertigo(a, t, 1, "Reload on the Beat");
     if (a.side !== t.side && alive(t) && t.HP >= hpWas && t.roundFlags && !t.roundFlags.gotIn && gtag(t, "gotIn")) { t.roundFlags.gotIn = 1; clearMoment(t, "Nothing Got In"); }
     if (dealt > 0 && t.drinkBy === a.id && a.vig < a.vigmax) { var dv = Math.min(a.vigmax - a.vig, dealt); a.vig += dv; log("pc", nm(a) + " drinks from the wound: +" + dv + " vigor (Taste the Wound)."); }
@@ -12583,7 +12583,7 @@
     var reach = at.close && at.kind === "strike" && bends(u, t) ? 1 : gReach(u, at);
     var slot = at.kind === "press" || at.pressSlot ? pressSlot() : strikeSlot();
     if (at.lit && !u.lit) return "the fire isn't lit";
-    var why = first(foeTarget(t), slot, at.anyDir && t && S(t, "Immobile") ? "it's Immobile, and can't be pushed" : "", t && band(u, t) > reach && !(at.kind === "strike" && farCost(u, t)) ? "out of reach" : "", gNeedWhy(u, t, at), at.tp !== undefined ? canMove(u, true) : "", at.sprintIn ? lungeWhy(u, t) : "", at.leapIn ? leapWhy(u, t) : "", at.chargeIn ? chargeWhy(u, t, at) : "");
+    var why = first(foeTarget(t), slot, at.anyDir && t && S(t, "Immobile") ? "it's Immobile, and can't be pushed" : "", t && band(u, t) > reach && !(at.kind === "strike" && !at.close && farCost(u, t)) ? "out of reach" : "", gNeedWhy(u, t, at), at.tp !== undefined ? canMove(u, true) : "", at.sprintIn ? lungeWhy(u, t) : "", at.leapIn ? leapWhy(u, t) : "", at.chargeIn ? chargeWhy(u, t, at) : "");
     if (why) return why;
     if (at.kind === "strike" && gunEmpty(u, t)) return EMPTY;
     if (at.breaths && breathOf(u) < at.breaths) return "needs " + at.breaths + " breaths, and you have " + (breathOf(u) || "none");
@@ -15903,6 +15903,11 @@
     if (gat && gat.alsoMax) {
       var on = cutOn(u, t, gat, []), sure = on.length <= gat.alsoMax && on.every(function (f) { return cutOn(u, t, gat, [f]).length === on.length - 1; });
       on.forEach(function (f) { if (f.pos !== t.pos) zone(f.pos, "maybe", ""); unit(f, sure ? "cut too" : "can be cut"); });
+    }
+    // everyone else an area Strike, Press or gambit will hit, wherever they stand
+    if (gat && gat.area) {
+      var wg = UI.pending && UI.pending.id === id && typeof UI.pending.wager === "number" ? UI.pending.wager : u.F;
+      gArea(u, t, gat).filter(function (f) { return alive(f) && (!gat.eachGuard || gat.ignGuard || bared(f, u) || guardOf(f, u) <= wg); }).slice(0, gat.max ? gat.max - 1 : undefined).forEach(function (f) { zone(f.pos, "hit", ""); unit(f, "caught"); });
     }
     // you move there first
     if (id === "Blink Strike" || id === "Blade of the Self") zone(t.pos, "land", "you land here");

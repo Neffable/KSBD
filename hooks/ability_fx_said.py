@@ -990,6 +990,8 @@ SAID = {
     "When your Strike misses, you keep your Speed": [tag("noBrakes")],
     "Your ranged attacks get +1 to hit on a turn you've ridden two or more bands": [P("hit", n=1, on="attack", **iff("far", "rode2"))],
     "Strike in a Sweep": [A(kind="strike", area="sweep")],
+    # Wide Arc: aimed only at a foe at Close, however far your Strikes reach (Ethan, 30 December 2026)
+    "A Strike that hits every foe at Close to you (Sweep), each for half damage": [A(kind="strike", area="sweep", half=1, close=1)],
     "Each foe you hit takes half damage and is Prone": [A(st=["Prone"])],
     "After your Strike, you can ride one band, ignoring Withdraw": [tag("wheel")],
     "It gives you 1 Speed": NOTE,
