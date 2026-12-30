@@ -24,10 +24,10 @@ To set it up, in Cloudflare's dashboard:
 
 1. **Compute**, **Email Service**, **Email Sending**, **Onboard Domain**: choose `neffable.au`, then **Done**. This is the domain of `FEEDBACK_FROM` in `wrangler.toml`.
 2. **Compute**, **Email Service**, **Email Routing**, **Destination Addresses**: add the address feedback should go to, then open the email Cloudflare sends there and confirm it. It has to be one that already receives mail. On the free plan a Worker can only email confirmed addresses.
-3. **Workers & Pages**, **ksbd-relay**, **Settings**, **Variables and Secrets**, **Add**: type **Secret**, name `FEEDBACK_TO`, value the same address, then **Deploy**. It has to be a Secret: a plain variable is wiped by the next deploy.
+3. **Workers & Pages**, **ksbd-relay**, **Settings**, **Variables and Secrets**, **Add**: type **Secret**, name `FEEDBACK_TO`, value the same address, then **Deploy**. It has to be a Secret: a plain variable is wiped by the next deploy. Use the Worker's own **Variables and Secrets**, not the box of the same name further down under **Builds**: that one is only there while building, and the Worker never sees it.
 4. Open `https://ksbd-relay.neffable.au/feedback`. It should say "Feedback is ready."
 
-"Not found" there means Cloudflare is still running an older version of the Worker. In **Workers & Pages**, **ksbd-relay**, **Settings**, **Builds**, check that this repository is connected, with root directory `relay`, branch `main` and deploy command `npx wrangler deploy`. A new connection only builds at the next push to `main`. If a build failed, its log is under **Deployments**, **View build history**, and **Retry build** runs it again.
+"Not found" there means Cloudflare is still running an older version of the Worker. In **Workers & Pages**, **ksbd-relay**, **Settings**, **Builds**, check that this repository is connected, with root directory `relay`, branch `main` and deploy command `npx wrangler deploy`. If it says "This project is disconnected from your Git account", the repository's name is still shown but nothing is built: press **Disconnect**, then connect it again. A new connection only builds at the next push to `main`. If a build failed, its log is under **Deployments**, **View build history**, and **Retry build** runs it again.
 
 Against spam, it only answers pages in `ORIGINS`, and takes 10 reports a day from one network and 100 a day in all (`DAY_EACH` and `DAY_ALL` in `worker.js`). A report that can't be sent isn't kept: the player is told, and can copy it.
 
