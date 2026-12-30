@@ -585,7 +585,8 @@ class Reader:
                     self.once = once or self.once
                 else:
                     self.add(x)
-            if once and self.typ in ("Active", "Gambit", "Legend") and (s in SAID or self.typ == "Active"):
+            # "Once a fight, it costs no action" is about the action, not how often it works
+            if once and not any(x.get("freeOnce") for x in recs) and self.typ in ("Active", "Gambit", "Legend") and (s in SAID or self.typ == "Active"):
                 self.once = once
             if kind == STORY_LINE:
                 self.story += 1
@@ -1210,12 +1211,10 @@ LINKS = [
     (r"You can have three traps set at once, counting both kinds|A fourth replaces the oldest", NOTE),  # setTrap in play.js
     (r"Moving doesn't end your concealment, even across open ground", NOTE),
     (r"Your free move covers two bands", P("freeMove", n=2)),
-    (r"Leap the Field costs no action", frider("Leap the Field", freeOnce=1)),
     (r"You fly freely", P("flies", n=1)),
     # halfAll: once a fight, but the others still take half
     (r"(?:Once a fight, )?crash with at least 3 Drift: the Strike also deals half damage to every foe at Close to the target",
      dict(x="atk", atk={"kind": "strike", "area": "burst", "mainFull": 1, "halfAll": 1, "weight": 1, "if": ["drift:3"]})),
-    (r"The main target of Avalanche is also Stunned", rider("Avalanche", mainSt=["Stunned"])),
     # bows
     (r"Your Bow Strikes deal \+1 damage, or \+Tier if you drew before the shot",
      [P("dmg", n=1, on="strike", tag="Bow", **iff("!drawn")), P("dmg", n="T", on="strike", tag="Bow", **iff("drawn"))]),

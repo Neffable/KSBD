@@ -235,12 +235,17 @@
   "2-3": "Avalanche",
   "Snowfall": "You Can't Hit Snow",
   "Leaf in the Wind": "The Harder They Swing",
-  "Wind Between Blows": "Ride the Gust",
+  "Wind Between Blows": "Fingertip Push",
   "Blade Like Snow": "Snow Settles",
   "Snow Veil": "Lost in the Snow",
   "Snow Underfoot": "Lost in the Snow",
   "Snow Leaves No Track": "Lost in the Snow",
-  "Drift Away": "Drift Aside"
+  "Drift Away": "Drift Aside",
+  "Ride the Gust": "Fingertip Push",
+  "Hailstone": "Descend",
+  "Above the Fight": "High Ground Always",
+  "Take Flight": "Leap the Field",
+  "Buried": "Avalanche"
  },
  "Shivering Arrow": {
   "0-0": "Hold the Draw",

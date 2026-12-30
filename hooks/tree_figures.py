@@ -351,46 +351,6 @@ def demon_flips(tall, H):
     return G
 
 
-# ------------------------------------------------------------ Flying Snow: adrift on the wind, down a mountain
-
-def flying_snow(tall, H):
-    k = "fst" if tall else "fsw"
-    names = [["Leaf"], ["Wind"], ["Avalanche"]]
-    if tall:
-        G = _columns(H, names, across=lambda y: 4 * sin(y / 60))
-        w, h = S, G["h"]
-    else:
-        z = {}
-        for T, y in ((1, 216), (2, 372), (3, 540), (4, 720)):
-            for b in range(3):
-                if (b, T) in H:
-                    n = len(H[b, T])
-                    x = 170 + b * 372 + 46 * sin(T * 1.9 + b) + T * 8
-                    half = 92 if n > 1 else 0
-                    y0 = y + (b - 1) * 34
-                    z[b, T] = [[x - half, y0 - 46], [x + half, y0 - 4], [x - half + 26, y0 + 36], [x + half, y0 + 84]] if n > 3 else [[x - half, y0 - 34], [x + half, y0 + 30], [x - half + 10, y0 + 56]][:max(1, n)] if n > 1 else [[x, y0]]
-        G = _wide(960, [330, 74], [700, 884], z)
-        w, h = W, 960
-        G["labels"] = [[92, 100, names[0], 0], [640, 110, names[1], 1], [1010, 130, names[2], 2]]
-        G["tiers"] = [[36, 196, 1], [36, 340, 2], [36, 510, 3], [36, 690, 4]]
-    art = gradient(k + "A", [(0, "#16393c"), (.6, "#4d8c88"), (1, "#a9cfc9")]) + rect(0, 0, w, h, f"url(#{k}A)")
-    for i, (a, b, c) in enumerate(((.30, .52, "#3d7673"), (.46, .72, "#6ea6a0"), (.63, .93, "#cfe6e1"))):  # the slopes
-        pts = [(x * w / 20, h * (a + (b - a) * x / 20) + h * .022 * sin(x * 1.7 + i * 2) + h * .014 * sin(x * 3.9 + i)) for x in range(21)]
-        art += polygon([(0, h)] + [(-4, pts[0][1])] + pts + [(w + 4, pts[-1][1]), (w, h)], INK, 3, c)
-    s = .42 if tall else 1
-    for i in range(7):  # the wind
-        y = h * (.1 + i * .125)
-        art += path("M" + " L".join(d(x * w / 40, y + h * .05 * sin(x / 5.5 + i * 1.3) + x * h * .003) for x in range(41)), "#f2fffc", (9 if i % 2 else 3) * s, more=f' stroke-linecap="round" opacity="{.16 if i % 2 else .5}"')
-        x = w * (.18 + .13 * i) % (w * .9)
-        art += moved(path("M0 0 C60 -40 120 -10 96 24 C80 46 48 34 56 14", "#f2fffc", 4), x, y, 8, s)
-    for i in range(9):  # the bamboo grove at the bottom
-        x = w * (.5 + i * .06)
-        art += path(f"M{d(x, h)} q{d(8 * s, -90 * s, 2 * s, -190 * s)}", INK, 13 * s) + path(f"M{d(x, h)} q{d(8 * s, -90 * s, 2 * s, -190 * s)}", "#3f7a4c", 9 * s)
-        art += "".join(moved(path("M0 0 q26 -14 54 0 q-28 10 -54 0 Z", INK, 1, "#58a062"), x, h - q * s, 200 if q % 2 else -20, s) for q in (100, 130, 159, 190))
-    G["art"] = art + _spray(21, 90 if tall else 230, w, h, lambda x, y, q: circle(x, y, (1 + 4 * q) * (.6 if tall else 1), "#ffffff", ' opacity=".85"'))
-    return G
-
-
 # ------------------------------------------------------------ Shivering Arrow: a great bow, drawn
 
 def shivering_arrow(tall, H):
@@ -792,7 +752,6 @@ FIGURES = {
     "Leisure Kicks": (leisure_kicks, look("#ffc94d", "#7a1f4b", "#210d18", "#b0708d", "#ffdbe8")),
     "Head of John": (head_of_john, look("#ffc861", "#6b4417", "#1b130d", "#94765a", "#fbe6cb")),
     "Demon Flips the Cart": (demon_flips, look("#ffb52e", "#8a3310", "#1c100b", "#a5714c", "#ffdcb0")),
-    "Flying Snow": (flying_snow, look("#f4fffb", "#1f6e69", "#0f2426", "#7fb0aa", "#eafffb")),
     "Shivering Arrow": (shivering_arrow, look("#ffcf5e", "#2f5c7c", "#101c26", "#6f94ab", "#e3f1fa")),
     "Twenty Five Purities Path": (purities, look("#ffe07a", "#4a3f9c", "#12142c", "#7f86c4", "#fff0b8", fs="9.4px")),
     "Sword Souls": (sword_souls, look("#ffb347", "#8a2412", "#1d0f0c", "#a0695a", "#ffd9bd")),

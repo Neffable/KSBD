@@ -39,8 +39,9 @@ DEFAULT_BAND = "#5c1a12"
 FORM = re.compile(r"^\*\*(?:Form|Practice) \(root\):\*\*", re.M)
 PRACTICE = re.compile(r"^\*\*Practice \(root\):\*\*", re.M)
 # a companion art's branches have no keystone, and its last one is "Shared:". Pankrash has rings, and one side trip.
-# Crashing Wave has currents, and one of them has no keystone. Krayu Mat has paths: up, out and down
-BRANCH = re.compile(r"^\*\*(?:Branch|Shared|Ring|Side trip|Current|Path): (.+?)\*\*(?: \((.+?)\))?\.(?:\s*Keystone \*\*(.+?)\*\*\.| (Keystones at Tier IV|Every ability on this ring is a keystone)\.| Both come free\.)?$", re.M)
+# Crashing Wave has currents, and one of them has no keystone. Krayu Mat has paths: up, out and down.
+# Flying Snow has the arms of a snowflake
+BRANCH = re.compile(r"^\*\*(?:Branch|Shared|Ring|Side trip|Current|Path|Arm): (.+?)\*\*(?: \((.+?)\))?\.(?:\s*Keystone \*\*(.+?)\*\*\.| (Keystones at Tier IV|Every ability on this ring is a keystone)\.| Both come free\.)?$", re.M)
 NODE_HEAD = "| Tier | Node | Type | Needs | Effect |"
 STYLE_HEAD = "| Style | Kind | Needs | [Armour](#armour-in-a-form) |"
 TABLE = re.compile(r"^\|.*(?:\n\|.*)*", re.M)
