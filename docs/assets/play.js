@@ -557,14 +557,13 @@
     "Judgment": "A Strike against a Guilty foe that deals extra damage equal to half your Tier, rounded up.",
     "Shield Wall": "Costs 2 Flame. Make a Press. The foe is Weakened.",
     "Plant the Staff": "Interrupt, 2 Flame. Take a Strike meant for you at half damage.",
-    "Petal Shield": "You and allies at Close gain vigor equal to your Tier.",
+    "Petal Shield": "You and allies at Close gain vigor equal to your Tier. From Tier II, it reaches allies at Short and gives half your Tier more (round up).",
     "Tenets": "A foe that attacks you or an ally at Close to you becomes Guilty for the rest of the fight. After that attack, Guilty foes deal less damage to you, equal to your Tier.",
     "Shield of the Law": "While your Halo is active: once a round, when a Guilty foe at Close attacks you and misses, you Press it for free.",
     "Law in the Bones": "You know when someone in sight breaks a vow, and you can't be ambushed. At the start of each fight, name one foe as an oathbreaker: your first Strike against it each turn gets +1 boon. Play mode names the strongest foe, and you can name another on your first turn.",
     "Name an oathbreaker": "Free, on your first turn (Law in the Bones). The foe you're aiming at is the oathbreaker instead: your first Strike against it each turn gets +1 boon.",
-    "Falling Petals": "Once a round, when a foe within Short damages you or an ally at Close, it takes holy fire equal to half your Tier (round up), ignoring Armor.",
-    "Soul for Tinder": "Free, once a turn, when your Strike hits. Burn your soul for your Tier + 1 to deal +3 damage per Tier. Play mode asks you when a Strike hits.",
-    "Carried Out of It": "Action, while your Wings show. Fly up to one band for each stage showing and clear one status from yourself. You can bring an ally at Close, who clears one too.",
+    "Soul for Tinder": "Free, once a turn, when your Strike hits. Burn your soul for your Tier + 1 to deal +3 damage per Tier. Play mode asks you when a Strike hits. From Tier III, your Strikes also get +2 damage while a quarter or more of your maximum HP is burned away.",
+    "First Feather": "Once a fight, you can show your Wings without spending an action, and move one band for free as you do, ignoring Withdraw.",
     "Resplendent Soul": "Your Strikes ignore Armor against devils. For an action, as often as you like, show one more stage of your true form: Wings, Burning Crown, Whole Form. Folding it away is free.",
     "Show form": "An action, and you can do it more than once a turn. One more stage of what's inside the armour. Wings: you fly, leaving Close is free, and your Strikes reach Short. Burning Crown: +2 damage against devils, Legends and anything of a higher Tier, and every foe at Close burns at the end of your turn, but −1 Defense. Whole Form: once a turn your soul strikes too, and nothing can push you, but −2 Defense in all, and if you fall your shell bursts.",
     "Fold form": "Free. Take back as many stages as you like.",
@@ -656,8 +655,8 @@
       { d: { HP: 8, guard: 2, edge: 2, F: 2, vigmax: 2 }, at: { Might: 5 }, abil: ["Swarm", "Into the Next One", "Rally", "Dedicated to Foolishness", "Heavier Than It Looks"], load: ["Rally"], buys: "Might 5. Rung 3: Rally. Nodes: Into the Next One, Dedicated to Foolishness, Heavier Than It Looks." }
     ],
     angel: [
-      { d: { HP: 4, guard: 1, edge: 1, F: 1, vigmax: 1 }, at: { Might: 4 }, abil: ["Arrest", "Second Petal"], buys: "Might 4. Rung 2: Arrest. Node: Second Petal." },
-      { d: { HP: 8, guard: 2, edge: 2, F: 2, vigmax: 2 }, at: { Might: 5 }, abil: ["Arrest", "Second Petal", "Sworn Ground", "Falling Petals", "Shell of Ages"], buys: "Might 5. Rung 3: Sworn Ground. Nodes: Second Petal, Falling Petals, Shell of Ages." }
+      { d: { HP: 4, guard: 1, edge: 1, F: 1, vigmax: 1 }, at: { Might: 4 }, abil: ["Arrest", "First Feather"], buys: "Might 4. Rung 2: Arrest. Node: First Feather." },
+      { d: { HP: 8, guard: 2, edge: 2, F: 2, vigmax: 2 }, at: { Might: 5 }, abil: ["Arrest", "First Feather", "Sworn Ground", "Twin Soul Form", "Light Before the Dark"], load: ["Twin Soul Form"], buys: "Might 5. Rung 3: Sworn Ground. Nodes: First Feather, Twin Soul Form, Light Before the Dark." }
     ],
     white: [
       { d: { HP: 4, guard: 1, edge: 1, F: 1, vigmax: 1 }, at: { Wits: 4 }, abil: ["Slow Time"], load: ["Slow Time"], buys: "Wits 4. Rung 2: Slow Time." },
@@ -691,11 +690,9 @@
     "Rally": "Free (3 Flame). While a lackey stands, bring back two lost lackeys.",
     "Dedicated to Foolishness": "When a Turn fails, you've learned something. The next time you could turn that foe's Strike, it shows you its wager before you stake. From Tier III, a Turn that fails costs you only half of what you staked (rounded up).",
     "Arrest": "When your Strike hits a Guilty foe, you can spend 1 Flame to make it Immobile.",
-    "Second Petal": "Petal Shield reaches allies at Short, and gives half your Tier more vigor (round up).",
     "Sworn Ground": "At the start of a fight, name a hex you can see with no foes at Close to it. While you're at Close to that hex, you can't be pushed or pulled, and any foe that moves to Close to it becomes Guilty.",
     "New ground": "Free, once a fight. Name a new hex for Sworn Ground, one with no foes at Close to it.",
-    "Stiff Sadness": "Once a fight, when an ally at Close is defeated or you're first bloodied, the next time you burn your soul costs nothing.",
-    "Shell of Ages": "+1 Armor against Areas.",
+    "Stiff Sadness": "Once a fight, when an ally at Close is defeated or you're first bloodied, the next time you burn your soul costs nothing. Your next Strike this fight also counts as Declared, and a miss loses only 1 Flame.",
     "Slow Time": "Press (3 Flame). Make a Press. The target can't use interrupts, and it acts last next round. The first time you do this to each foe in a fight, it's also Dazed.",
     "Space Cut": "A Strike that divides space: it ignores Armor and cover, reaching Medium. It deals half your Tier more damage, rounded up. You can spend your Will die to add it to the damage."
   });
@@ -743,7 +740,7 @@
   var CLANS = ["Lizard", "Panther", "Bat", "Moth", "Spider", "Viper", "Toad", "Centipede", "Wolf", "Stone Beetle", "Scorpion", "Wasp", "Fox"];
   // characters and fights saved before a Signature was renamed
   function sigNamed(n) { return { "Bladeless Cut": "Final Slash", "The Empty One Watches": "Nowhere Left", "Heaven-Reaching Blow": "Paid in Blood" }[n] || n || ""; }
-  function abNamed(n) { return { "Flesh Knits": "Nothing Holding It Back", Hamstring: "Bring It Down", "Deep Mark": "Pack Tactics", "Iron Hide": "Rolling Thunder", "Belligerent Oath": "Open Wound", "Oath of Service": "Sworn Ground", "Turf": "You'll Pay for That", "Protection Money": "Hands Off My Crew", "Perhaps You Were Worthy": "Not Worthy After All", "Flicker Again": "Flicker Kick", "Snow Veil": "Lost in the Snow", "Snow Underfoot": "Lost in the Snow", "Snow Leaves No Track": "Lost in the Snow", "Drift Away": "Drift Aside", "Doom Is Near": "Law in the Bones", "Blinding Bloom": "The Flower Closes", "Long Barrel": "Round the Corner", "One Draw, One Shot": "Still in the Air", "Off Their Feet": "Into Each Other", "Get Up, Old Friend": "Not Without a Fight", "Stubborn Thing": "It Has a Temper", "Every Gate Is Open": "No Fare, No Toll" }[n] || n; } // renamed in December 2026
+  function abNamed(n) { return { "Flesh Knits": "Nothing Holding It Back", Hamstring: "Bring It Down", "Deep Mark": "Pack Tactics", "Iron Hide": "Rolling Thunder", "Belligerent Oath": "Open Wound", "Oath of Service": "Sworn Ground", "Turf": "You'll Pay for That", "Protection Money": "Hands Off My Crew", "Perhaps You Were Worthy": "Not Worthy After All", "Flicker Again": "Flicker Kick", "Snow Veil": "Lost in the Snow", "Snow Underfoot": "Lost in the Snow", "Snow Leaves No Track": "Lost in the Snow", "Drift Away": "Drift Aside", "Doom Is Near": "Law in the Bones", "Blinding Bloom": "The Holy Plum Blossom", "Long Barrel": "Round the Corner", "One Draw, One Shot": "Still in the Air", "Off Their Feet": "Into Each Other", "Get Up, Old Friend": "Not Without a Fight", "Stubborn Thing": "It Has a Temper", "Every Gate Is Open": "No Fare, No Toll" }[n] || n; } // renamed in December 2026
   // Until December 2026 the damage bonus was a stat called Edge. A character saved before that has the old
   // words in its abilities' text, which has to match the rules for its talents to work (texts[n].indexOf in registerGen).
   function plainDamage(s) {
@@ -2269,8 +2266,8 @@
   function wallsOf() { return G.units.filter(function (w) { return w.side === "pc" && alive(w) && w.has && w.has.Tenets; }); }
   // Tenets: how much less damage a Guilty foe deals to a Wall, except with the attack that made it Guilty (justGuilty)
   function tenetsCut(t, a) { return a && a.side === "foe" && a.guilty && !a.justGuilty && t.side === "pc" && t.has && t.has.Tenets ? t.T : 0; }
-  // an area's damage after Armor (Shell of Ages adds 1 Armor against Areas)
-  function areaArmor(t) { return armorOf(t) + (t.has && t.has["Shell of Ages"] ? 1 : 0) + (t.gp && t.gp.length ? gsum(t, "areaArmor", null, null, { preview: true }).n : 0); }
+  // an area's damage after Armor, with what counts only against Areas
+  function areaArmor(t) { return armorOf(t) + (t.gp && t.gp.length ? gsum(t, "areaArmor", null, null, { preview: true }).n : 0); }
   // hazard damage, after armor that counts against hazards
   function falls(hz) { return !!hz && (hz.tags || []).indexOf("falling") >= 0; }
   function hazHurt(t, n, hz) {
@@ -2666,10 +2663,6 @@
     if (o.boons) { b += o.boons; why.push(o.gen ? o.gen : "charge"); }
     if (o.curseX) { c += o.curseX; why.push(o.curseWhy || "interrupt"); }
     if (kind === "strike" && a.holdBack && !o.palm && bloodied(t) && gtag(a, "mercy")) { b++; why.push("Teacher's Bruise"); }
-    if (a.side === "foe" && S(a, "Immobile")) {
-      var pin = sideOf("pc").filter(function (p) { return (a.heldBy === p.id || a.st.Immobile.src === p.id) && gtag(p, "pinned"); })[0];
-      if (pin && t.side === "pc") { c++; why.push("Pinned Blossom"); }
-    }
     if (b < c && a.bowlOn) { if (!o.preview) a.bowlOn = false; c--; why.push("one curse poured out (Empty Bowl)"); }
     return { net: b - c, why: why };
   }
@@ -2814,11 +2807,6 @@
 
   // ------------------------------------------------------------ damage
   function damage(t, n, src, o) {
-    var got = damageNow(t, n, src, o);
-    if (got > 0 && src) petalsFall(t, src);
-    return got;
-  }
-  function damageNow(t, n, src, o) {
     o = o || {};
     if (!alive(t)) return 0;
     if (n > 0 && t.notYet) { log("pc", nm(t) + " can't be hurt (Not Yet)."); n = 0; }
@@ -4089,6 +4077,7 @@
         case "aTierLE": return a.T <= p.T;
         case "tLower": return !!t && t.T < p.T;
         case "aWithin": return band(a, p) <= +arg;
+        case "shown": return formUp(p) >= (+arg || 1);
         case "aHatred": return a.hated === p.id && S(a, "Hatred");
         case "aPet": return petAt(p, a);
         case "devil": return a.origin === "Devil" || !!(a.def && a.def.devil);
@@ -4176,7 +4165,7 @@
         case "selfSt": return "you're " + x.st.join(" and ") + " until the end of your next turn";
         case "kettle": return "half damage if it hits";
         case "after": return x.what === "moveTgt" ? "then " + (t ? t.name : "they") + " moves one band away" : x.what === "move" ? "then move one band away" : "then push the attacker one band";
-        case "hurtSrc": return "it takes " + gv(x.n, p) + " damage" + (x.close ? " if it's at Close" : "");
+        case "hurtSrc": return "it takes " + gv(x.n, p) + " damage" + (x.close ? " if it's at Close" : x.r !== undefined ? " if it's within Short" : "");
         case "shadePress": return "your shade Presses it";
         case "vertSrc": return "it gains " + x.n + " Vertigo";
         case "vertHit": return "a foe next to it takes " + gv(x.n, p) + " damage, or it does";
@@ -4349,7 +4338,7 @@
   function gIntWorth(p, c, v, est, t, a) {
     if (c.cost) v -= gIntCost(p, c, a) * 0.7;
     // burned soul doesn't come back in a fight: only for a blow worth more than it costs, or one that would drop them
-    if (c.burn) { var soul = burnCost(p, gv(c.burn, p)); if (est < gLeft(t) && v <= soul) return 0; v -= soul * 0.5; }
+    if (c.burn) { var soul = burnCost(p, gv(c.burn, p)); if (est < gLeft(t) && Math.floor(est / 2) <= soul) return 0; v -= soul * 0.5; }
     if ((c.once === "fight" || c.uses) && est < gLeft(t) * 0.4) v *= 0.4;
     return v;
   }
@@ -4375,7 +4364,7 @@
         case "after": if (e.what === "move") v += band(p, a) === 0 && bloodied(p) ? 1.5 : 0.3; break;
         case "move": case "moveTgt": v += band(p, a) === 0 && bloodied(p) ? 1 : 0.3; break;
         case "curseNext": case "disarm": v += 1; break;
-        case "hurtSrc": v += e.close && band(p, a) > 0 ? 0 : gv(e.n, p); break;
+        case "hurtSrc": v += e.close && band(p, a) > 0 || band(p, a) > e.r ? 0 : gv(e.n, p); break;
         case "half": v += est * ph / 2; break;
         case "cut": v += Math.min(est, gv(e.n, p)) * ph; break;
         case "lackey": v += est * ph - 1; break;
@@ -4418,7 +4407,7 @@
         case "strike": v += 4; break;
         case "selfSt": v -= 1; break;
         case "curseNext": case "disarm": v += 1; break;
-        case "hurtSrc": v += e.close && band(p, a) > 0 ? 0 : gv(e.n, p); break;
+        case "hurtSrc": v += e.close && band(p, a) > 0 || band(p, a) > e.r ? 0 : gv(e.n, p); break;
         case "healTgt": v += gv(e.n, p); break;
         case "startFlame": v += Math.max(0, (p.F0 || 0) - p.F) * 0.5; break;
       }
@@ -4656,7 +4645,7 @@
       case "hurtSrc":
         // late: once the attack is over, so the blow still lands if this drops the foe
         if (x.late && after) { after.push(function () { gIntAlso(p, c, x, a, t); }); break; }
-        if (alive(a) && !(x.close && band(p, a) > 0)) { log("pc", nm(a) + " is hurt by " + esc(c.src) + "."); damage(a, Math.max(0, gv(x.n, p) - (x.armor ? armorOf(a) : 0)), p); } break;
+        if (alive(a) && !(x.close && band(p, a) > 0) && !(band(p, a) > x.r)) { log("pc", nm(a) + " is hurt by " + esc(c.src) + "."); damage(a, Math.max(0, gv(x.n, p) - (x.armor ? armorOf(a) : 0)), p); } break;
       case "vertSrc": giveVertigo(p, a, x.n, c.src); break;
       case "drift": addDrift(p, x.n, c.src); break;
       case "vertHit":
@@ -6369,7 +6358,7 @@
     u.movedTurn = u.stepped = u.retreated = u.shoved = false; u.bandsTurn = 0; u.circled = 0;
     if (u.bloomOn && gtag(u, "bloomShuts")) {
       var shut = enemies(u).filter(function (f) { return band(f, u) <= 1; });
-      if (shut.length) { log("pc", "The flower closes on " + shut.map(nm).join(", ") + " (The Flower Closes)."); shut.forEach(function (f) { damage(f, u.T, u); }); }
+      if (shut.length) { log("pc", "The flower closes on " + shut.map(nm).join(", ") + " (The Holy Plum Blossom)."); shut.forEach(function (f) { damage(f, u.T, u); }); }
     }
     u.bloomOn = false;
     u.defBonus = 0; u.armorBonus = 0; u.tempDef = 0; u.fallOn = false; u.slip = false;
@@ -7571,8 +7560,6 @@
     if (u.shown === 3 && was < 3) moment(u.name + " showed their Whole Form.");
     var feather = !was && u.shown && G.turn && G.turn.u === u && gtagRec(u, "featherStep");
     if (feather) { onceUse(u, feather); T().extraMove = (T().extraMove || 0) + 1; log("pc", nm(u) + " can move one band now, ignoring Withdraw (First Feather)."); }
-    var fold = was - u.shown >= 2 && gtagRec(u, "foldBack");
-    if (fold) { onceUse(u, fold); var v = 2 * u.T; u.vig = Math.max(u.vig, Math.min(Math.max(u.vigmax || 0, v), u.vig + v)); log("pc", nm(u) + " pulls it all back in: +" + v + " vigor (Fold Back In)."); }
   }
   // the Whole Form's own blow: once on each of your turns, when you Strike, hit or miss
   async function soulBlow(u, t) {
@@ -7586,7 +7573,7 @@
       if (!alive(x)) return;
       log("pc", nm(u) + "'s soul strikes " + nm(x) + " from another side (Whole Form).");
       damage(x, Math.max(0, 2 * u.T + 2 - armorOf(x)), u);
-      if (alive(x) && gtag(u, "bothSides")) { x.pressHits += 1; log("pc", nm(x) + " loses 1 Guard (From Both Sides)."); }
+      if (alive(x) && gtag(u, "bothSides")) { x.pressHits += 1; log("pc", nm(x) + " loses 1 Guard (Eyes in the Wings)."); }
     });
     await settleScars();
   }
@@ -7620,33 +7607,17 @@
     log("pc", nm(u) + " burns their own soul: maximum HP falls by <b>" + n + "</b>, to " + u.maxHP + " (" + esc(why) + ").");
     return true;
   }
-  // Stiff Sadness, once a fight: the next burn is free
+  // Stiff Sadness, once a fight: the next burn is free, and the next Strike is Declared
   function stiffen(u) {
     if (!u.has || !u.has["Stiff Sadness"] || u.once.stiff || !alive(u)) return;
     u.once.stiff = true; u.freeBurn = true;
     log("pc", nm(u) + " goes still. The next time they burn their soul costs nothing (Stiff Sadness).");
-    if (gtag(u, "griefFire")) { u.gdecl = { why: "Grief Becomes Fire" }; log("pc", nm(u) + "'s next Strike counts as Declared (Grief Becomes Fire)."); }
-  }
-  // Falling Petals: a foe within Short that hurts you or an ally at Close is burned for it, once a round
-  function petalsFall(t, src) {
-    if (t.side !== "pc" || src.side !== "foe") return;
-    sideOf("pc").forEach(function (p) {
-      if (!p.has || !p.has["Falling Petals"] || !p.roundFlags || p.roundFlags.petals || !alive(p) || !alive(src) || p !== t && band(p, t) > 0 || band(p, src) > 1) return;
-      p.roundFlags.petals = 1;
-      log("pc", "Holy fire falls on " + nm(src) + " like petals (Falling Petals).");
-      damage(src, Math.ceil(p.T / 2), p);
-    });
+    u.gdecl = { why: "Stiff Sadness" }; log("pc", nm(u) + "'s next Strike counts as Declared (Stiff Sadness).");
   }
   // Law in the Bones: the foe they've named an oathbreaker
   function nameBreaker(u, f) {
     if (!f || !u.has || !u.has["Law in the Bones"]) return;
     u.breaker = f.id; log("pc", nm(u) + " names " + nm(f) + " an oathbreaker (Law in the Bones).");
-  }
-  // Carried Out of It: up to a band a stage, and an ally at Close can come along
-  async function carryOut(u, dest, pal) {
-    for (var i = formUp(u); i > 0 && alive(u) && u.pos !== dest; i--) { var p0 = u.pos; if (!await stepUnit(u, toward(u, { pos: dest, row: 0, alt: alt(u) }), "slip", true) || u.pos === p0) break; }
-    if (pal && alive(u) && pal.pos !== u.pos) { if (pal.heldBy) releaseHold(pal); setCell(pal, u.pos); }
-    [u].concat(pal || []).forEach(function (x) { var s = shrugs(x); if (s) { clearStatus(x, s); log("pc", nm(x) + " shakes off " + s + " (Carried Out of It)."); } });
   }
   function tinderOn(u) { return knowsActive(u, "Soul for Tinder"); }
   // Soul for Tinder, as a Strike lands
@@ -7661,7 +7632,7 @@
   function burnOf(u, name) { var b = gfx(u, name).filter(function (x) { return x.x === "self" && x.what === "burn"; })[0]; return b ? gv(b.n, u) : 0; }
   // the computer burns it on a crowd or something big, not when a Strike would do
   function aiBurns(u, t, name) {
-    var near = enemies(u).filter(function (f) { return band(f, u) <= 1; });
+    var far = (gfx(u, name).filter(function (x) { return x.x === "foes"; })[0] || { r: 1 }).r, near = enemies(u).filter(function (f) { return band(f, u) <= far; });
     if (name === "The Holy Plum Blossom") return G.round >= 2 && near.length > 0 && (near.length > 1 || sideOf(u.side).some(function (a) { return !a.crew && band(a, u) <= 1 && bloodied(a); }));
     return near.length > 1 && (T().struck || u.F < Math.max(1, guardOf(t, u)));
   }
@@ -7672,7 +7643,6 @@
   async function aiForm(u, t, spare) {
     if (u.form !== "Resplendent Soul") return false;
     var n = formUp(u), low = 3 * u.HP <= u.maxHP;
-    if (low && n >= 2 && gtagRec(u, "foldBack")) { await aiDo(u, "Fold form", t); return false; }
     if (low && (!n || spare)) return false;
     if (freeWings(u)) await aiDo(u, "Show form", t);
     if (!spare && (T().acts < 2 || tinderOn(u) && !burnWhy(u, u.T + 1))) return false;
@@ -9474,21 +9444,12 @@
     { id: "Name an oathbreaker", group: "free", show: function (u) { return !!u.has["Law in the Bones"] && !u.turnsDone && !u.breakSet; },
       avail: function (u, t) { return first(foeTarget(t, true), t && t.id === u.breaker ? "already named" : ""); },
       run: async function (u, t) { u.breakSet = true; nameBreaker(u, t); } },
-    { id: "Carried Out of It", group: "abil", picker: "gzone", gzone: { x: "wings" }, show: function (u) { return inLoadout(u, "Carried Out of It"); },
-      avail: function (u) { return first(needAct(), usedName("Carried Out of It"), formUp(u) ? "" : "show your Wings first"); },
-      run: async function (u, t, o) {
-        T().used["Carried Out of It"] = true; T().acts--;
-        var near = pressAllies(u), pal = o && o.ally !== undefined ? byId(o.ally) : null;
-        if (near.length && u.ctrl === "me" && asks()) pal = await askModal(u, "Carried Out of It", "Take an ally at Close with you? They shake off a status too.", near.map(function (a) { return { label: a.name, v: a }; }).concat([{ label: "Go alone", v: null }]));
-        var dest = o && o.dest !== undefined && dist(u.pos, o.dest) <= formUp(u) && !canMove(u, false, true) ? o.dest : u.pos;
-        await carryOut(u, dest, pal);
-      } },
     { id: "Petal Shield", group: "abil", show: function (u) { return inLoadout(u, "Petal Shield"); },
       avail: function (u) { return first(needAct(), usedName("Petal Shield")); },
       run: async function (u) {
         T().used["Petal Shield"] = true; T().acts--;
-        var who = sideOf("pc").filter(function (x) { return band(x, u) <= (u.has["Second Petal"] ? 1 : 0) && !x.crew; });
-        var pv = u.T + (u.has["Second Petal"] ? Math.ceil(u.T / 2) : 0);
+        var who = sideOf("pc").filter(function (x) { return band(x, u) <= (u.T >= 2 ? 1 : 0) && !x.crew; });
+        var pv = u.T + (u.T >= 2 ? Math.ceil(u.T / 2) : 0);
         who.forEach(function (x) { x.vig = Math.max(x.vig, Math.min(x.vigmax, x.vig + given(x, u, pv))); });
         log("pc", nm(u) + " opens the petal shield: +" + pv + " vigor for " + who.map(nm).join(", ") + ".");
       } },
@@ -9674,7 +9635,8 @@
   // written out by hand, but only for a quick-start hero: your own characters run them from the rules, where play mode can read them
   var HAND_ONLY_QUICK = { "One Slow Breath": 1, "Wings on the Breath": 1, "Sworn Ground": 1, "Arrest": 1 };
   function isActive(s) { return s && (s.t === "A" || s.t === "G" || s.t === "L"); }
-  function lasts(s, x) { return s.src === "Ki Rata" && (x.x === "rider" || x.x === "tag" || x.x === "slay" || x.x === "noInt"); }
+  // what an active technique in your loadout gives all the time, for the trees that lost their upgrades (Ki Rata, Krayu Mat)
+  function lasts(s, x) { return s.src === WALL && (x.x === "rider" || x.x === "frider" || x.x === "tag" || x.x === "edge") || s.src === "Ki Rata" && (x.x === "rider" || x.x === "tag" || x.x === "slay" || x.x === "noInt"); }
   function genUsable(s) {
     if (!isActive(s) || s.s === "none" || s.s === "story") return false;
     return !!(s.atk || (s.fx && s.fx.some(function (x) { return x.x === "give" || x.x === "self" || x.x === "foe" || x.x === "foes" || x.x === "trap" || x.x === "terrain" || x.x === "summon" || x.x === "buff" || x.x === "hex" || x.x === "ward" || x.x === "scatter" || x.x === "lend" || x.x === "swapTwo"; })));
@@ -9788,7 +9750,7 @@
         s.fx.forEach(function (x) { keep(n, s, x); });
       });
     });
-    // what a Ki Rata technique gives all the time, beside what it does when used
+    // what a Ki Rata or Krayu Mat technique gives all the time, beside what it does when used
     h.loadout.forEach(function (n) {
       var s = afx(n); if (isActive(s)) (s.fx || []).forEach(function (x) { if (lasts(s, x)) keep(n, Object.assign({}, s, { tag: undefined }), x); }); // Blunt is only the blow's own
     });
@@ -9989,6 +9951,7 @@
       case "hT": return Math.ceil(T / 2);
       case "hD": return halfDepth(u);
       case "E": return u.edge;
+      case "T+shown": return T + formUp(u); // The Wing Closes
       case "shown": return formUp(u); // stages of the true form
       case "H": return u.halo || 0;
       case "W": return u.will || 0;
@@ -10131,7 +10094,6 @@
       case "stoodLast": return !u.shoved && (!!u.stillN || gtag(u, "stillKeeps"));
       case "unmarked": return !u.eyeHit;
       case "shown": return formUp(u) >= (+arg || 1); // Krayu Mat: stages of the true form
-      case "tUnder": return !!t && (alt(t) < alt(u) || u.diving === t.id); // lower than you are, or were before you swooped
       case "burnt": return 4 * (u.ashes || 0) >= soulWhole(u); // Aguray Mat
       case "aTag": return !!t && arg.split("|").some(function (g) { return (t.atags || []).indexOf(g) >= 0 && (g !== "Thrown" || band(u, t) >= 1); }); // Thrown only counts when it's thrown
       case "pressedNow": return !!(G.turn && G.turn.u === u && G.turn.pressed);
@@ -10545,7 +10507,7 @@
     if (!fr) return base;
     var out = base.map(function (x) { return Object.assign({}, x); });
     fr.forEach(function (r) {
-      if (r.on) out.forEach(function (x) {
+      if (r.on && !(r.if || []).some(function (k) { return k.indexOf("tier:") === 0 && u.T < +k.slice(5); })) out.forEach(function (x) {
         var on = r.on.split(":");
         if (x.x !== on[0] || on[1] && x.what !== on[1]) return;
         Object.assign(x, r.set || {});
@@ -10737,7 +10699,7 @@
     if (at.boonIf && o.t && at.boonIf.every(function (k) { return gcond(k, u, o.t, {}); })) x.boons = (x.boons || 0) + 1;
     if (at.choice || at.devilSt || at.disarm || at.curseNext || at.loseInt || at.fear || at.haloDrain || at.term || at.knot || at.hexIn || at.allyBoon || at.allyVig || at.drain || at.deep || at.sunderAll) x.gHit = Object.assign({ label: name }, at);
     if (at.st || at.stFirst || at.stPay || at.push || at.ram || at.hatred || at.critSt || at.dispel || at.unbind || at.breakFeat || at.untilAct || at.curseVs || at.pressDry || at.crash || at.heart) x.gHit = Object.assign({ label: name }, at);
-    if (x.gHit && x.gHit.push === "shown") x.gHit.push = formUp(u); // Nowhere Is Far
+    if (x.gHit && x.gHit.push === "shown") x.gHit.push = formUp(u); // Six Wings
     return x;
   }
   // statuses that work only once a fight on each foe: the ones u hasn't given t with `why` yet, now used up
@@ -13336,7 +13298,6 @@
       if (t && !alive(t)) t = nearestFoe(u);
       if (await aiDo(u, "Bind wound", t)) continue; // nothing better to do
       if (u.lit && u.meals && u.fuel <= 3 && await aiDo(u, "Eat", t)) continue;
-      if (inLoadout(u, "Carried Out of It")) { var pal = pressAllies(u).filter(shrugs)[0]; if ((pal || shrugs(u)) && await aiDo(u, "Carried Out of It", t, { dest: u.pos, ally: pal && pal.id })) continue; }
       if (await aiGeneric(u, t, "support")) continue;
       if (await aiForm(u, t, true)) continue;
       if (u.beast && t && u.gacts && u.gacts.indexOf("Turn on Them") >= 0 && await aiDo(u, ownId("Turn on Them"), t)) continue;
@@ -13684,7 +13645,7 @@
     return path.length > 0;
   }
   // Fire on everyone at one band from f (a Wave), friend or foe: each takes a
-  // Strike roll, and a hit deals w + damage bonus less Armor (Shell of Ages counts)
+  // Strike roll, and a hit deals w + damage bonus less Armor
   function fireWave(f, maxBand, w, label, now) {
     var best = 0, bestN = -1;
     for (var b = 0; b <= maxBand; b++) {
@@ -15538,7 +15499,6 @@
     var gx = a.gzone;
     if (gx.x === "pet") return petZones(u);
     if (gx.x === "post") return newGround(u);
-    if (gx.x === "wings") return canMove(u, false, true) ? [u.pos] : zonesIn(u, formUp(u)); // staying put is one of them
     if (gx.x === "self") return zonesIn(u, gx.wn && p && p.spendWill ? gx.wn : gx.n).filter(function (z) { return z !== u.pos && !(gx.dark && !darkAt(u, z)); }); // a teleport
     if (gx.x !== "terrain") return zonesIn(u, gx.r);
     return groundPlans(u, gx, null, t).map(function (q) { return q.z; }).filter(function (z, i, all) { return all.indexOf(z) === i; });
@@ -15734,7 +15694,7 @@
   var ICONS = {
     Press: "✊", Strike: "⚔️", Feint: "🎭", "Draw and Cut": "🗡️", Sheathe: "🗡️", "Bottle to the Head": "🍾", "Pankration Hold": "🤼",
     "Get Him!": "📣", "Make an Example": "💀", Shove: "✋", "Smashing Sweep": "🌀", Judgment: "⚖️", "Shield Wall": "🛡️",
-    "Petal Shield": "🌸", "Carried Out of It": "🪽", "Name an oathbreaker": "📜", "Blink Strike": "⚡", Haste: "💨", "Distance Cut": "🌙", "Blade of the Self": "🔪", "Shared Stillness": "🧘",
+    "Petal Shield": "🌸", "Name an oathbreaker": "📜", "Blink Strike": "⚡", Haste: "💨", "Distance Cut": "🌙", "Blade of the Self": "🔪", "Shared Stillness": "🧘",
     "Knot of Distance": "➰", "Bring It Down": "🐺", Hide: "🌫️", "Mark Quarry": "🎯", "Divided Self": "👥",
     "Crew Press": "✊", "Crew Strike": "⚔️", "Lieutenant Strike": "⚔️", Sprint: "🏃", Rush: "⏩", "Guard Up": "🔰", Ready: "⏳", Gather: "🕯️", Hide: "🌫️", Aim: "🏹", Load: "🔄", Circle: "🌀", Rescue: "🤝", Purge: "💧", "Bind wound": "🩹", "Break free": "⛓️", Signature: "🌟",
     Disarm: "🔓", Hook: "🪝", Pull: "🧲", "Recover weapon": "🗡", "Command Matter": "🪨", Draw: "🏹", Judge: "⚖️", "Ease the string": "🕊️", "Swap with double": "🪞", "Mending Press": "🤲", "Gem form": "💎", "Lent skin": "💎", "The Worldstone Whole": "💠",
@@ -16307,7 +16267,7 @@
     }
     if (a.picker === "gzone") {
       var gx = a.gzone, zl = gzones(u, a, t, p);
-      if (p.dest === undefined || zl.indexOf(p.dest) < 0) p.dest = gx.x === "pet" ? (t && petBest(u, t) !== null ? petBest(u, t) : zl[0]) : gx.x === "post" || gx.x === "wings" ? (zl.indexOf(u.pos) >= 0 ? u.pos : zl[0]) : gx.x === "self" ? (t && zl.indexOf(t.pos) >= 0 ? t.pos : zl[0]) : gx.x === "ward" ? (t && zl.indexOf(t.pos) >= 0 ? t.pos : u.pos) : gx.x === "terrain" ? zl[0] : trapZone(u, gx, null);
+      if (p.dest === undefined || zl.indexOf(p.dest) < 0) p.dest = gx.x === "pet" ? (t && petBest(u, t) !== null ? petBest(u, t) : zl[0]) : gx.x === "post" ? (zl.indexOf(u.pos) >= 0 ? u.pos : zl[0]) : gx.x === "self" ? (t && zl.indexOf(t.pos) >= 0 ? t.pos : zl[0]) : gx.x === "ward" ? (t && zl.indexOf(t.pos) >= 0 ? t.pos : u.pos) : gx.x === "terrain" ? zl[0] : trapZone(u, gx, null);
       out += '<div class="kp-row">' +
         zl.map(function (z) { return '<button type="button" class="kp-btn kp-sm' + (p.dest === z ? " kp-on" : "") + '" data-dest="' + z + '">' + esc(ZS()[z].name) + "</button>"; }).join("") + "</div>";
       if (gx.x === "terrain") {

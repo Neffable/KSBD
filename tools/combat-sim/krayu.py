@@ -30,7 +30,7 @@ ORDER = {
              'Ten Thousand Places', 'Holy Fire Burns Deep', 'From Both Sides', 'First Feather', 'Descend Like Judgment', 'Fold Back In', 'Long Feathers'],
     'aguray': ['Soul for Tinder', 'Petal Shield', 'Falling Petals', 'Pyre', 'Stiff Sadness', "What's Left Burns Hotter", 'Light Before the Dark', 'Burn Brighter',
                'The Holy Plum Blossom', 'Blinding Bloom', 'Second Petal', 'Primal Movement', 'Grief Becomes Fire', 'Twin Soul Form', 'Soul Leads']}
-K = dict(primal=1, near=1, cap=3, rush=1, hop=0, spare=0, dive='grow', law=1, halve=1, petal=1, second=1, hands='big', wind='grow', fire=0, blow=2, defn=1)
+K = dict(primal=1, near=1, cap=3, rush=1, hop=0, spare=0, dive='grow', law=1, halve=1, petal=1, second=1, hands='big', wind='grow', fire=0, blow=2, defn=1, keys=1)  # keys=0: a keystone gives its Form nothing, as since 30 December 2026
 TOUGH = {'party': 1, 'solo': 1.25}  # foes' HP, so that the angel doesn't win nearly every fight alone
 BOUND = re.compile(r'undead|corpse|skeleton|risen|ghost|golem|construct|summon|bound by', re.I)
 HUGE = re.compile(r'\b(giant|huge|enormous|towering|colossal|house-sized|immense|gigantic)\b', re.I)
@@ -73,7 +73,7 @@ class Fight(table.Fight):
     def show(self, u, n):
         u.Def += u.cost
         u.shown = n
-        u.cost = max(0, (n - 1 - self.n('Six Wings')) * u.k['defn'])
+        u.cost = max(0, (n - 1 - (self.n('Six Wings') and u.k['keys'])) * u.k['defn'])
         u.Def -= u.cost
         self.set_reach(u)
 
@@ -147,7 +147,7 @@ class Fight(table.Fight):
     # burning
     def can_burn(self, n):
         u = self.me
-        if self.n('The Holy Plum Blossom') and not u.once['half']:
+        if self.n('The Holy Plum Blossom') and u.k['keys'] and not u.once['half']:
             n = (n + 1) // 2
         return u.free_burn or (u.whole - u.ashes - n) * 2 >= u.whole and u.HP > 0
 
@@ -158,7 +158,7 @@ class Fight(table.Fight):
         if u.free_burn:
             u.free_burn = False
             return True
-        if self.n('The Holy Plum Blossom') and not u.once['half']:
+        if self.n('The Holy Plum Blossom') and u.k['keys'] and not u.once['half']:
             u.once['half'] = 1
             n = (n + 1) // 2
         u.ashes += n
@@ -288,7 +288,7 @@ class Fight(table.Fight):
             return d, pen, notes
         g = self.giant(t)
         divine = t.ftags.get('devil') or self.n('Holy Fire Hands') and (getattr(t, 'bound', False) or self.new() and a.k['hands'] == 'big' and g)
-        divine = divine or self.n('Ten Thousand Places') and a.shown == 3
+        divine = divine or self.n('Ten Thousand Places') and a.k['keys'] and a.shown == 3
         if divine:
             pen = 9
             d += a.T * self.n('Holy Fire Burns Deep')
@@ -344,6 +344,11 @@ class Fight(table.Fight):
             self.spend_interrupt(me)
             self.burn(me.T)
             d = (d + 1) // 2
+            if self.n('Petals on Halve') and src.alive() and band(src, me) <= 1:  # the tree from krayu_wings.py
+                super().damage(src, (me.T + 1) // 2, me)
+        if ours and t is me and me.shown and self.n('The Wing Closes') and band(src, me) <= 1 and d >= 3 and self.interrupt_free(me):
+            self.spend_interrupt(me)
+            d = max(0, d - me.T - me.shown)
         was = me.bloodied()
         out = super().damage(t, d, src, **kw)
         if ours and me.k['petal'] and self.n('Falling Petals') and out and src.alive() and me.once['petals'] != self.round and band(src, me) <= 1:
@@ -428,8 +433,8 @@ def job(a):
     return [play(mode, DISCS[i % 8], T, L.LEVELS[i // 8 % 2], i // 16, name, db, halo, big) for i in range(start, start + n)]
 
 
-if __name__ == '__main__':
-    N, args = int(sys.argv[1]), sys.argv[2:]
+def main(argv):
+    N, args = int(argv[0]), argv[1:]
     modes = next((a[6:] for a in args if a.startswith('modes=')), 'party,solo').split(',')
     tiers = [int(x) for x in next((a[2:] for a in args if a.startswith('t=')), '12345')]
     names, big = [a for a in args if ':' in a], 'big' in args
@@ -446,3 +451,7 @@ if __name__ == '__main__':
             print(f'  {x or "no style":44s}' + ''.join(f'{win(m, T, x):5.0f}' + (f' ({win(m, T, x) - win(m, T, ""):+5.1f})' if x else ' ' * 8) for T in tiers)
                   + (f'  mean {st.mean(win(m, T, x) - win(m, T, "") for T in tiers):+5.1f}' if x else '')
                   + f'  rounds {st.mean(r[2] for r in al):.1f} up {100 * st.mean(r[1] for r in al):.0f}% shown {st.mean(r[3] for r in al):.1f} ash {st.mean(r[4] for r in al):.2f} giant {st.mean(r[5] for r in al):.2f}', flush=True)
+
+
+if __name__ == '__main__':
+    main(sys.argv[1:])

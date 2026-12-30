@@ -317,7 +317,7 @@ COND_OK = {"declared", "tMocked", "tMissedMe", "overhead", "bloodied", "tBloodie
            "word", "stepped", "armored", "tQuarry", "tPet", "petStrike", "tOwes", "@me", "atPost", "tTaught", "round", "always", "movedNow", "tStruck<2", "bleeding",
            "mySt", "tWise", "tRead", "aFirst", "tAtkUs", "tJudged", "voice", "walls", "fromHigh", "noAtkLast", "hurt", "knows", "mateClose", "staff", "iron", "blade", "vert", "spun", "speed", "rode2", "ride", "slip", "mounted", "beat", "beatNow",
            "hunt", "huntGuilty", "takeable", "adrift", "crash", "drift", "beast", "claws", "winded", "hitBlood", "hideLow", "hideUp", "tBitten", "savage", "focused", "winged", "breath", "tSundered",
-           "shown", "tUnder", "burnt", "isPress", "moreFlame", "depth", "lit", "fuel", "noFuel", "threw", "clarity", "eye", "stoodLast", "unmarked",
+           "shown", "burnt", "isPress", "moreFlame", "depth", "lit", "fuel", "noFuel", "threw", "clarity", "eye", "stoodLast", "unmarked",
            "fresh", "mateAt", "tFlame", "clan", "foeNew", "packOn"}  # The Shadow Arts: a trick nobody here has seen, a foe your partner is on too
 
 
@@ -1140,14 +1140,7 @@ LINKS = [
     (r"The foe Knees and Jabs pushes also takes 2 damage", P("trig", on="missed", what="hurtSrc", n=2, **iff("close"))),
     (r"Made for Monsters adds your Tier in damage instead of 2", P("dmg", n="T-2", on="strike", **iff("bigger", "form:Aligned Meridians"))),
     # Krayu Mat and Aguray Mat
-    (r"Resplendent Soul also counts against the dead and anything raised or bound by the Art, and against anything bigger than you or of a higher Tier", tag("divineDead")),
-    (r"Strikes that Resplendent Soul makes divine also deal \+Tier damage", tag("divineDeep")),
-    (r"Primal Movement's bonus also counts against every Legend, whatever its size or Tier", P("edge", n=1, on="strike", **iff("legend", "!higher"))),
-    (r"If both rolls of Twin Soul Form would hit, add your Tier to the damage", rider("Twin Soul Form", bothDmg="T")),
     (r"When the flower closes at the start of your next turn, every foe within Short burns again for your Tier, ignoring Armor", tag("bloomShuts")),
-    (r"Six Wings also pushes every foe it hits one band for each stage showing", rider("Six Wings", push="shown")),
-    (r"Pyre reaches foes at Medium", frider("Pyre", on="foes", set={"r": 2})),
-    (r"After Stiff Sadness triggers, your next Strike this fight counts as Declared, and a miss loses only 1 Flame", tag("griefFire")),
     # Twenty Five Purities / Pattram and others
     # what a breath is, and what "winded" means: play.js, breathe() and winded()
     (r"your Unarmed attacks are also Bladed, unless they're Blunt", [tag("alsoBladed"), tag("wind")]),
@@ -1280,7 +1273,7 @@ LINKS = [
 CODED = {
     "Clean Line",
     "No Form at All",
-    "Two Steps", "Shell of Ages", "Divide the Many",
+    "Two Steps", "Divide the Many",
     "Dedicated to Foolishness", "All or Nothing", "Still Mind",
     "Read the Line", "Swarm", "Resplendent Soul", "The Circle", "First Cut", "Pankration Hold", "Lizard Skin", "Borrowed Face",
     "Carried Off", "What Hatches", "Nobody Hears It Fall", "Second Heart", "The Other Throat",
@@ -1552,7 +1545,7 @@ INT_DO = {"def", "curse", "worse", "miss", "cancel", "redirect", "half", "zero",
           "selfSt", "eyeClear", "kettle", "moveTgt", "overbear", "after", "hurtSrc", "clashWin", "stop", "halt", "turn", "act", "takeHalf",
           "shadePress", "hammer", "boonVs", "hold", "curseNext", "healTgt", "startFlame", "disarm", "skin", "debt",
           "vigor2", "hook", "lackey", "soldier", "clearSelf", "flameTgt", "haloWager", "vigor", "nextStrike", "noAtk", "reflectHalf", "clashFor", "absorb", "outMiss", "shout", "vertSrc", "vertHit", "mount", "speed", "seal", "drift", "focus", "brow", "with"}
-INT_IF = {"sorcery", "cutSpell", "form", "lesson", "adrift", "aVert", "aClose", "aTierLE", "tLower", "aWithin", "aHatred", "aPet", "devil", "aBreached", "tDebt", "mounted", "seal", "focused", "seen", "tJudged"}
+INT_IF = {"sorcery", "cutSpell", "form", "lesson", "adrift", "aVert", "aClose", "aTierLE", "tLower", "aWithin", "aHatred", "aPet", "devil", "aBreached", "tDebt", "mounted", "seal", "focused", "seen", "tJudged", "shown"}
 
 # (pattern, what it says about the moment)
 INT_TRIG = [

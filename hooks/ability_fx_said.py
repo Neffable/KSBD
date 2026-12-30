@@ -506,19 +506,29 @@ SAID = {
 
     # ---- Krayu Mat and Aguray Mat
     "Once a turn, when you drop a foe, Rush another foe for free": [trig("drop", "freeRush", once="turn")],
-    # Falling Petals, Law in the Bones, Second Petal, Stiff Sadness and Carried Out of It are in play.js
-    # (petalsFall, nameBreaker, stiffen and an action of its own), by the name of the node
-    "Once a round, when a foe within Short damages you or an ally at Close, it takes holy fire equal to half your Tier (round up), ignoring Armor": [tag("petals")],
-    "Petal Shield reaches allies at Short, and gives half your Tier more vigor (round up)": [tag("petal2")],
+    # Law in the Bones, Petal Shield and Stiff Sadness are in play.js (nameBreaker, stiffen and an action of
+    # its own), by the name of the node. What an upgrade once did is part of its technique now, some of it from
+    # a later Tier. play.js keeps what a technique in your loadout gives all the time (lasts() there)
+    "From Tier II, this counts against every Legend too": [P("edge", n=1, on="strike", **iff("legend", "!higher", "tier:2"))],
+    "From Tier III, if both rolls would hit, add your Tier to the damage": [rider("Twin Soul Form", bothDmg="T", **iff("tier:3"))],
+    "Your Strikes also count as divine against the dead, anything raised or bound by the Art, and anything bigger than you or of a higher Tier": [tag("divineDead")],
+    "Divine Strikes deal +Tier damage and ignore Scale": [tag("divineDeep"), P("ignScale", n=1, on="strike", **iff("higher"))],
+    "Once a round, while your Wings show, when a foe at Short or closer hits you, fold a wing in front of you":
+        [dict(x="int", on="hit", who="self", k="strike", once="round", do=[dict(e="cut", n="T+shown")], **{"if": ["shown:1", "aWithin:1"]})],
+    "Take less damage, equal to your Tier plus the number of stages showing": NOTE,
+    "From Tier II, it reaches allies at Short and gives half your Tier more (round up)": [tag("petal2")],
+    "From Tier III, it reaches Medium": [frider("Pyre", on="foes", set={"r": 2}, **iff("tier:3"))],
+    "From Tier III, your Strikes also get +2 damage while a quarter or more of your maximum HP is burned away": [P("edge", n=2, on="strike", **iff("burnt", "tier:3"))],
+    "Your next Strike this fight also counts as Declared, and a miss loses only 1 Flame": [tag("griefFire")],
     "Once a fight, when an ally at Close is defeated or you're first bloodied, the next time you burn your soul costs nothing": [tag("stiff")],
     "Once a round, when a foe hits you or an ally at Close, burn your soul for your Tier to halve the damage":
-        [dict(x="int", on="hit", who="any", r=0, k="strike", once="round", burn="T", do=[dict(e="half")])],
-    "Foes you've made Immobile take a curse on attacks against you and your allies": [tag("pinned")],
+        [dict(x="int", on="hit", who="any", r=0, k="strike", once="round", burn="T", do=[dict(e="half"), dict(e="hurtSrc", n="hT", r=1, late=1)])],
+    "If that foe is within Short, it takes holy fire equal to half your Tier (round up), ignoring Armor": NOTE,
+    "Once a fight, a Strike in a Wave out to Medium that deals full damage to every foe in it, and pushes each foe it hits one band for each stage showing":
+        [P("atk", atk={"kind": "strike", "area": "wave", "reach": 2, "full": 1, "push": "shown"})],
     "You know when someone in sight breaks a vow, and you can't be ambushed": NOTE,
     "At the start of each fight, name one foe as an oathbreaker: your first Strike against it each turn gets +1 boon": [tag("breaker")],
     "Push every foe at Close one band for each stage showing": [P("foes", r=0, push="shown")],
-    "Fly up to one band for each stage showing and clear one status from yourself": [me("move", "shown"), me("clear")],
-    "You can bring an ally at Close, who clears one too": NOTE,
     "Halve one hit's damage from a hazard or the Art": [tag("hazHalf")],
 
     # the true form and the burned soul themselves are in play.js (showForm, burnSoul)
@@ -529,18 +539,13 @@ SAID = {
     "In your Whole Form, your Presses and Strikes reach Medium": [P("reach", n=2, on="press", **iff("shown:3")), P("reach", n=2, on="strike", **iff("shown:3"))],
     "While your Wings show, your attacks ignore cover": [P("ignCover", n=1, on="attack", **iff("shown:1"))],
     "While your Wings show, your Presses reach Short too": [P("reach", n=1, on="press", **iff("shown:1"))],
-    "While your Wings show, your first Press each turn against a foe below you takes 1 more Guard": [trig("pressHit", "guardSrc", 1, once="turn", **iff("shown:1", "tUnder"))],
     "While your Wings show, you can't be made Immobile": [P("immune", st=["Immobile"], **iff("shown:1"))],
     "Once your Burning Crown shows, you can't be knocked Prone either": [P("immune", st=["Prone"], **iff("shown:2"))],
-    "Once a fight, a Strike in a Wave out to Medium that deals full damage to every foe in it":
-        [P("atk", atk={"kind": "strike", "area": "wave", "reach": 2, "full": 1})],
-    "Once a fight, when you fold away two or more stages at once, gain vigor equal to your Tier x 2": [tag("foldBack", once="fight")],
     "Each action you spend can show two stages of your true form instead of one": [tag("burstSeams")],
     "When your soul strikes a foe from your Whole Form, that foe also loses 1 Guard, as if you'd hit it with a Press": [tag("bothSides")],
     "Once a turn, when your Strike hits, you can burn your soul for your Tier + 1 to deal +3 damage per Tier": [tag("tinder")],
     "Burn your soul for your Tier + 3: every foe within Short takes damage equal to your Tier x 2, ignoring Armor":
         [me("burn", "T+3"), P("foes", r=1, dmg="2T", pierce=1)],
-    "While a quarter or more of your maximum HP is burned away, your Strikes get +2 damage": [P("edge", n=2, on="strike", **iff("burnt"))],
     "Once a fight, burn your soul for three times your Tier: a great wall of holy fire opens like a flower around everyone at Short or closer":
         [me("burn", "3T")],
     "Every foe inside takes damage equal to your Tier x 2, ignoring Armor": [P("foes", r=1, dmg="2T", pierce=1)],

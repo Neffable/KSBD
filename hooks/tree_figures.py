@@ -179,46 +179,6 @@ def empty_palms(tall, H):
     return G
 
 
-# ------------------------------------------------------------ Krayu Mat: an angel out of its armour, six wings open
-
-def _feather(x, y, turn, long, half, fill, edge=INK):
-    return moved(path(f"M0 {-half * .5} C{long * .4} {-half} {long * .85} {-half * .9} {long} 0 C{long * .8} {half} {long * .35} {half * .9} 0 {half * .5} Z", edge, 2.5, fill)
-                 + path(f"M8 0 H{long * .9}", edge, 1.2, more=' opacity=".5"'), x, y, turn)
-
-
-def krayu_mat(tall, H):
-    names = [["Wings"], ["Twin Soul"], ["Aguray", "Mat"]]
-    k = "kmt" if tall else "kmw"
-    if tall:
-        G = _columns(H, names)
-        w, h, s = S, G["h"], .62
-    else:
-        z = {(0, 1): [[440, 150], [360, 232], [410, 310]], (0, 2): [[270, 130], [226, 210], [206, 300]], (0, 3): [[92, 262], [96, 380], [204, 420]], (0, 4): [[190, 560]],
-             (1, 1): [[500, 420], [640, 420]], (1, 2): [[500, 530], [640, 530]], (1, 3): [[430, 640], [570, 612], [710, 640], [570, 690]], (1, 4): [[570, 780]],
-             (2, 1): [[700, 150], [780, 232], [730, 310]], (2, 2): [[870, 130], [914, 210], [934, 300]], (2, 3): [[1048, 262], [1044, 380], [936, 420]], (2, 4): [[950, 560]]}
-        G = _wide(960, [570, 262], [570, 892], z)
-        w, h, s = W, 960, 1.75
-        G["labels"] = [[150, 60, names[0], 0], [570, 352, names[1], 1], [990, 60, ["Aguray Mat"], 2]]
-        G["tiers"] = [[408, 92, 1], [296, 74, 2], [54, 196, 3], [100, 520, 4]]
-    art = gradient(k + "A", [(0, "#6d4aa0"), (.5, "#2d1d49"), (1, "#120c1f")], True, 'cx=".5" cy=".3" r=".8"') + rect(0, 0, w, h, f"url(#{k}A)")
-    art += gradient(k + "B", [(0, "#fff6cf"), (.35, "#ffb54a"), (1, "#a83b1c")]) + gradient(k + "C", [(0, "#cdbcf0"), (1, "#5d4491")], False, 'x1="0" y1="0" x2="1" y2="0"')
-    cx = w / 2
-    tiers = ((h * .2, (-58, -44, -30, -18)), (h * .42, (-12, 0, 12, 24)), (h * .62, (28, 40, 52, 63))) if tall else ((230, (-38, -27, -16, -6)), (330, (2, 12, 22, 32)), (430, (36, 46, 56, 66)))
-    for side in (-1, 1):  # three wings a side: feathers, and flame on the right
-        out = ""
-        for y, turns in tiers:
-            for i, a in enumerate(turns):
-                out += _feather(18, 0, a, (260 if tall else 600) - i * 22, 20 if tall else 40, f"url(#{k}C)" if side < 0 else f"url(#{k}B)") .replace("translate(18 0)", f"translate(18 {n0(y)})")
-        art += f'<g transform="translate({n0(cx)} 0) scale({side} 1)" opacity="{.62 if tall else .6}">{out}</g>'
-    y0 = h * .14 if tall else 170
-    art += path(f"M{cx} {y0 - 40 * s} C{cx + 34 * s} {y0} {cx + 74 * s} {y0 + 60 * s} {cx + 62 * s} {y0 + 150 * s} C{cx + 100 * s} {y0 + 190 * s} {cx + 60 * s} {h * .82} {cx} {h * .99} "
-                f"C{cx - 60 * s} {h * .82} {cx - 100 * s} {y0 + 190 * s} {cx - 62 * s} {y0 + 150 * s} C{cx - 74 * s} {y0 + 60 * s} {cx - 34 * s} {y0} {cx} {y0 - 40 * s} Z", INK, 3, f"url(#{k}B)", ' opacity=".85"')
-    art += path(f"M{cx - 88 * s} {y0 + 24 * s} L{cx - 40 * s} {y0} L{cx - 22 * s} {y0 + 40 * s} L{cx - 60 * s} {y0 + 110 * s} Z M{cx + 88 * s} {y0 + 24 * s} L{cx + 40 * s} {y0} L{cx + 22 * s} {y0 + 40 * s} L{cx + 60 * s} {y0 + 110 * s} Z", INK, 3, "#8f86a8")
-    art += "".join(f'<ellipse cx="{n0(cx)}" cy="{n0(30 if tall else 96)}" rx="{n0(r * s)}" ry="{n0(r * s * .42)}" fill="none" stroke="#ffe7a0" stroke-width="{3 if r > 40 else 2}" opacity=".85"/>' for r in (48, 34))
-    G["art"] = art
-    return G
-
-
 def n0(v):
     return str(round(v, 1))
 
@@ -882,7 +842,6 @@ def fierce_horse(tall, H):
 FIGURES = {
     "Sword Law": (sword_law, look("#ff6a3d", "#7a1d10", "#1b1412", "#8a7468", "#d9c6b4")),
     "Empty Palms": (empty_palms, look("#8fe6ff", "#14506b", "#0d1e29", "#6fa8bd", "#cdeefa")),
-    "Krayu Mat and Aguray Mat": (krayu_mat, look("#ffd45e", "#6b3a9a", "#1a1228", "#8f7ab5", "#f2e4ff")),
     "Pattram Sword Hand": (pattram, look("#ff7a4a", "#7c2a14", "#1c1512", "#96765c", "#ecd2b4")),
     "Leisure Kicks": (leisure_kicks, look("#ffc94d", "#7a1f4b", "#210d18", "#b0708d", "#ffdbe8")),
     "Head of John": (head_of_john, look("#ffc861", "#6b4417", "#1b130d", "#94765a", "#fbe6cb")),

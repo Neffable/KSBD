@@ -40,7 +40,7 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 
 ## How to read a tree
 
-**Reading a tree.** The Form is the root and is learned first. Each branch has a theme and its own list of nodes. A node's Tier is the lowest Tier that can buy it, and **Needs** says which nodes you must own first: "A or B" means either, "A + B" means both, and "Node (Tree)" is a node from another tree. In The Shadow Arts, "Moth clan" means you belong to it. A node costs its Tier + 2 XP: 3 at Tier I up to 7 at Tier V, and a keystone 2 more (see [Experience and trees](trees.md#experience-growing-between-tiers)). *Active* nodes take a loadout slot and name the [turn slot](combat.md#turn-slots) they spend (*Active · Strike*), *passive* nodes are [always on](#always-on), whichever Form you're in, *gambits* are new gambits only this style can use (cost in brackets), *interrupts* use your one interrupt a round and, like passives, are always ready without a loadout slot, *upgrades* add to the technique they name and never take a slot, and a *stance* is a second Form for its tree (see below). Each branch ends in a Tier IV **keystone**, the branch's biggest technique, and the capstone needs two keystones (three in Twenty Five Purities, one in Pilgrim Fist and Crashing Wave, and one with the tricks of six clans in The Shadow Arts). [Pankrash Circle Fighting](#pankrash-circle-fighting) has rings instead of branches: any two abilities on a ring open the next ring in, and all three keystones are on the innermost one. [Invincible Heavy Crashing Wave](#invincible-heavy-crashing-wave) has currents, and one of its four has no keystone. Statuses are defined in [Combat](combat.md#statuses). Each tree has a **Tree diagram** box above its branches: open it to see the whole tree, with lines for what each node needs. **Big powers need Halo**: a capstone, and any Tier IV active that works once a fight or once a story, can only be used at Halo 6 or more (see [Combat](combat.md#halo)). Using one doesn't lower your Halo.
+**Reading a tree.** The Form is the root and is learned first. Each branch has a theme and its own list of nodes. A node's Tier is the lowest Tier that can buy it, and **Needs** says which nodes you must own first: "A or B" means either, "A + B" means both, and "Node (Tree)" is a node from another tree. In The Shadow Arts, "Moth clan" means you belong to it. A node costs its Tier + 2 XP: 3 at Tier I up to 7 at Tier V, and a keystone 2 more (see [Experience and trees](trees.md#experience-growing-between-tiers)). *Active* nodes take a loadout slot and name the [turn slot](combat.md#turn-slots) they spend (*Active · Strike*), *passive* nodes are [always on](#always-on), whichever Form you're in, *gambits* are new gambits only this style can use (cost in brackets), *interrupts* use your one interrupt a round and, like passives, are always ready without a loadout slot, *upgrades* add to the technique they name and never take a slot, and a *stance* is a second Form for its tree (see below). Each branch ends in a Tier IV **keystone**, the branch's biggest technique, and the capstone needs two keystones (three in Twenty Five Purities, one in Pilgrim Fist, Crashing Wave and Ki Rata, one with the tricks of six clans in The Shadow Arts, and any five wings in Krayu Mat). [Pankrash Circle Fighting](#pankrash-circle-fighting) has rings instead of branches: any two abilities on a ring open the next ring in, and all three keystones are on the innermost one. [Invincible Heavy Crashing Wave](#invincible-heavy-crashing-wave) has currents, and one of its four has no keystone. Statuses are defined in [Combat](combat.md#statuses). Each tree has a **Tree diagram** box above its branches: open it to see the whole tree, with lines for what each node needs. **Big powers need Halo**: a capstone, and any Tier IV active that works once a fight or once a story, can only be used at Halo 6 or more (see [Combat](combat.md#halo)). Using one doesn't lower your Halo.
 
 **What you own is always on.** Every passive and interrupt you own, from every style, works in every Form and stance. So do their upgrades. Only what belongs to a Form itself changes with it: the Form's effect, and the nodes that say *Upgrade of* that Form or stance. You never check a list when you change.
 { #always-on }
@@ -106,7 +106,7 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 
     Attack tags let styles combo where the fiction says they should. The "best one" rule keeps a combo about breadth (new riders) rather than piling the same number twice, so the strongest single-style builds stay the ceiling.
 
-**Trees with a shape of their own.** Twenty Five Purities has a fourth branch, and its capstone asks for three keystones, each of which takes something from you for good. Pilgrim Fist is six roads that never meet again. Crashing Wave is currents that meet and split on their way down, and each level works only once you've sunk that far. The Shadow Arts is [a web](styles/the-shadow-arts.md#the-web): thirteen clans in a ring, and you start in yours. Five Elements Internal Technique is [a circle](styles/five-elements-internal-technique.md#the-circle): start at any element, and each one opens the next.
+**Trees with a shape of their own.** Twenty Five Purities has a fourth branch, and its capstone asks for three keystones, each of which takes something from you for good. Pilgrim Fist is six roads that never meet again. Crashing Wave is currents that meet and split on their way down, and each level works only once you've sunk that far. Krayu Mat is [an angel coming out of its armour](styles/krayu-mat-and-aguray-mat.md#the-way-out): you climb the middle, each stage opens two wings, and Aguray Mat goes down the other way. The Shadow Arts is [a web](styles/the-shadow-arts.md#the-web): thirteen clans in a ring, and you start in yours. Five Elements Internal Technique is [a circle](styles/five-elements-internal-technique.md#the-circle): start at any element, and each one opens the next.
 
 ??? note "Design note"
 
@@ -530,66 +530,61 @@ The oldest martial art in existence. An angel is a flame wearing a suit of armou
 
     The lore says angels moved this way when they fought lesser gods, and that Aguray Mat is a shield of holy fire shaped like a blossoming flower. The stages of the true form, the price in maximum HP, and the Holy Plum Blossom as the height of Aguray Mat are this game's own reading.
 
+**The way out.** The tree is an angel coming out of its armour. Climb the middle, one stage at a time, and each stage opens the two wings beside it.
+{ #the-way-out }
+
+- **In the shell.** *Primal Movement* and *Law in the Bones* need only the Form. An angel still in the stone can know them.
+- **Wings.** *First Feather* is the first step up. Beside it are the falling wing (*Descend Like Judgment*, then *One Down, Next*) and the striking wing (*Long Feathers*, then *Wind Off the Wings*).
+- **Burning Crown.** *Twin Soul Form* is the second. Beside it are the folded wing (*The Wing Closes*, then *Nothing to Hold*) and the watching wing (*Eyes in the Wings*, then *Holy Fire Burns Deep*).
+- **Whole Form.** *Burst the Seams* is the third. Beside it are the great wing (*Six Wings*) and the thousand fists (*Ten Thousand Places*).
+- **Aguray Mat goes the other way.** From the Form you can also turn inward and burn your own soul. It's a plum blossom of five petals, which you can learn in any order your Tier allows. Any three open *The Holy Plum Blossom*.
+- **The top.** A wing is open once you have its first ability, and *The Holy Plum Blossom* counts as a wing too. *The Ancient Form* needs *Burst the Seams* and any five of the seven. Nothing ever closes, so you can come back for a wing at any time.
+
+You don't need any of this to show your true form in a fight. Every angel who knows the Form can show all three stages.
+
 ???+ info "Tree diagram"
 
     ![Krayu Mat and Aguray Mat tree diagram](tree-diagrams/krayu-mat-and-aguray-mat.svg){ loading=lazy .ktree }
 
     [Open it full size](tree-diagrams/krayu-mat-and-aguray-mat.svg).
 
-**Branch: Wings** (speed and flight). Keystone **Six Wings**.
+**Path: Out of the shell** (what you know in the stone, then the three stages).
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **First Feather** | Upgrade of *Resplendent Soul* | Form | Once a fight, you can show your Wings without spending an action, and move one band for free as you do, ignoring Withdraw. |
-| I | **Descend Like Judgment** | Passive | Form | While your Wings show, your first Strike each turn after you move a band gets +1 to hit and +1 damage for each stage showing. |
-| I | **Eyes in the Wings** | Passive | Form | While your Wings show, your attacks ignore cover. Once your Burning Crown shows, foes can't be Concealed from you. |
+| I | **Primal Movement** | Passive | Form | +1 damage against foes bigger than you or of a higher Tier. From Tier II, this counts against every Legend too. |
 | I | **Law in the Bones** | Passive | Form | You know when someone in sight breaks a vow, and you can't be ambushed. At the start of each fight, name one foe as an oathbreaker: your first Strike against it each turn gets +1 boon. |
-| II | **Long Feathers** | Upgrade of *Resplendent Soul* | First Feather | While your Wings show, your Presses reach Short too. In your Whole Form, your Presses and Strikes reach Medium. |
-| II | **One Down, Next** | Passive | Descend Like Judgment | Once a turn, when you drop a foe, Rush another foe for free. |
-| II | **Kick From Above** | Passive | First Feather + Light Toes ([Leisure Kicks](#leisure-kicks)) | While your Wings show, your first Press each turn against a foe below you takes 1 more Guard. |
-| III | **Wind Off the Wings** | Active · Action | Long Feathers | Push every foe at Close one band for each stage showing. |
-| III | **Nothing to Hold** | Passive | Long Feathers or One Down, Next | While your Wings show, you can't be made Immobile. Once your Burning Crown shows, you can't be knocked Prone either. |
-| III | **Carried Out of It** | Active · Action | One Down, Next or Eyes in the Wings or Law in the Bones | Fly up to one band for each stage showing and clear one status from yourself. You can bring an ally at Close, who clears one too. |
-| IV | **Six Wings** | Active · Strike | Wind Off the Wings or Nothing to Hold | Once a fight, a Strike in a Wave out to Medium that deals full damage to every foe in it. |
-| IV | **Nowhere Is Far** | Upgrade of *Six Wings* | Six Wings | Six Wings also pushes every foe it hits one band for each stage showing. |
-
-**Branch: Twin Soul** (killing what's bigger than you). Keystone **Ten Thousand Places**.
-
-| Tier | Node | Type | Needs | Effect |
-| --- | --- | --- | --- | --- |
-| I | **Primal Movement** | Passive | Form | +1 damage against foes bigger than you or of a higher Tier. |
-| I | **Holy Fire Hands** | Upgrade of *Resplendent Soul* | Form | Resplendent Soul also counts against the dead and anything raised or bound by the Art, and against anything bigger than you or of a higher Tier. |
-| I | **Old Shell** | Passive | Form | Start each fight with vigor equal to half your Tier (rounded up). |
-| II | **Twin Soul Form** | Active · Strike | Primal Movement | Body and soul strike at once: a Strike that rolls twice and keeps the better. |
-| II | **Older Than Gods** | Upgrade of *Primal Movement* | Primal Movement | Primal Movement's bonus also counts against every Legend, whatever its size or Tier. |
-| II | **Shell of Ages** | Upgrade of *Old Shell* | Old Shell | +1 Armor against Areas. |
-| II | **Fold Back In** | Upgrade of *Resplendent Soul* | Old Shell | Once a fight, when you fold away two or more stages at once, gain vigor equal to your Tier x 2. |
+| I | **First Feather** | Upgrade of *Resplendent Soul* | Form | Once a fight, you can show your Wings without spending an action, and move one band for free as you do, ignoring Withdraw. |
+| II | **Twin Soul Form** | Active · Strike | First Feather | Body and soul strike at once: a Strike that rolls twice and keeps the better. From Tier III, if both rolls would hit, add your Tier to the damage. |
 | III | **Burst the Seams** | Upgrade of *Resplendent Soul* | Twin Soul Form | Each action you spend can show two stages of your true form instead of one. |
-| III | **Soul Leads** | Upgrade of *Twin Soul Form* | Twin Soul Form | If both rolls of Twin Soul Form would hit, add your Tier to the damage. |
-| III | **Made Against Giants** | Passive | Twin Soul Form or Older Than Gods | Your Strikes ignore Scale. |
-| III | **Holy Fire Burns Deep** | Upgrade of *Resplendent Soul* | Holy Fire Hands + Twin Soul Form | Strikes that Resplendent Soul makes divine also deal +Tier damage. |
-| III | **From Both Sides** | Upgrade of *Resplendent Soul* | Twin Soul Form | When your soul strikes a foe from your Whole Form, that foe also loses 1 Guard, as if you'd hit it with a Press. |
-| IV | **Ten Thousand Places** | Active · Strike | Burst the Seams or Made Against Giants | Once a fight, a Strike that deals your full damage to the target and half to every foe at Close to it. |
 
-**Branch: Aguray Mat** (holy fire). Keystone **The Holy Plum Blossom**.
+**Path: The six wings** (two beside each stage). Keystones at Tier IV.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Petal Shield** | Active · Action | Form | You and allies at Close gain vigor equal to your Tier. |
-| I | **Soul for Tinder** | Active · Free | Form | Once a turn, when your Strike hits, you can burn your soul for your Tier + 1 to deal +3 damage per Tier. |
-| I | **Falling Petals** | Passive | Form | Once a round, when a foe within Short damages you or an ally at Close, it takes holy fire equal to half your Tier (round up), ignoring Armor. |
-| II | **Second Petal** | Upgrade of *Petal Shield* | Petal Shield | Petal Shield reaches allies at Short, and gives half your Tier more vigor (round up). |
-| II | **Pyre** | Active · Action | Soul for Tinder | Burn your soul for your Tier + 3: every foe within Short takes damage equal to your Tier x 2, ignoring Armor. |
-| II | **Stiff Sadness** | Passive | Petal Shield or Falling Petals | Once a fight, when an ally at Close is defeated or you're first bloodied, the next time you burn your soul costs nothing. |
-| II | **Light Before the Dark** | Interrupt | Petal Shield or Falling Petals | Once a round, when a foe hits you or an ally at Close, burn your soul for your Tier to halve the damage. |
-| III | **Burn Brighter** | Upgrade of *Pyre* | Pyre | Pyre reaches foes at Medium. |
-| III | **What's Left Burns Hotter** | Passive | Pyre | While a quarter or more of your maximum HP is burned away, your Strikes get +2 damage. |
-| III | **Grief Becomes Fire** | Passive | Stiff Sadness + Primal Movement | After Stiff Sadness triggers, your next Strike this fight counts as Declared, and a miss loses only 1 Flame. |
-| III | **Pinned Blossom** | Passive | Petal Shield + Pankration Hold ([Pankrash Circle Fighting](#pankrash-circle-fighting)) | Foes you've made Immobile take a curse on attacks against you and your allies. |
-| IV | **The Holy Plum Blossom** | Active · Action | Burn Brighter or What's Left Burns Hotter or Grief Becomes Fire | Once a fight, burn your soul for three times your Tier: a great wall of holy fire opens like a flower around everyone at Short or closer. Every foe inside takes damage equal to your Tier x 2, ignoring Armor. Until the start of your next turn, you and your allies in it take no damage, and foes can't move into it. |
-| IV | **The Flower Closes** | Upgrade of *The Holy Plum Blossom* | The Holy Plum Blossom | When the flower closes at the start of your next turn, every foe within Short burns again for your Tier, ignoring Armor. |
+| I | **Descend Like Judgment** | Passive | First Feather | While your Wings show, your first Strike each turn after you move a band gets +1 to hit and +1 damage for each stage showing. |
+| II | **One Down, Next** | Passive | Descend Like Judgment | Once a turn, when you drop a foe, Rush another foe for free. |
+| II | **Long Feathers** | Upgrade of *Resplendent Soul* | First Feather | While your Wings show, your Presses reach Short too. In your Whole Form, your Presses and Strikes reach Medium. |
+| III | **Wind Off the Wings** | Active · Action | Long Feathers | Push every foe at Close one band for each stage showing. |
+| II | **The Wing Closes** | Interrupt | Twin Soul Form | Once a round, while your Wings show, when a foe at Short or closer hits you, fold a wing in front of you. Take less damage, equal to your Tier plus the number of stages showing. |
+| III | **Nothing to Hold** | Passive | The Wing Closes | While your Wings show, you can't be made Immobile. Once your Burning Crown shows, you can't be knocked Prone either. |
+| II | **Eyes in the Wings** | Passive | Twin Soul Form | While your Wings show, your attacks ignore cover. Once your Burning Crown shows, foes can't be Concealed from you. When your soul strikes a foe from your Whole Form, that foe also loses 1 Guard, as if you'd hit it with a Press. |
+| III | **Holy Fire Burns Deep** | Upgrade of *Resplendent Soul* | Eyes in the Wings | Your Strikes also count as divine against the dead, anything raised or bound by the Art, and anything bigger than you or of a higher Tier. Divine Strikes deal +Tier damage and ignore Scale. |
+| IV | **Six Wings** | Active · Strike | Burst the Seams | Once a fight, a Strike in a Wave out to Medium that deals full damage to every foe in it, and pushes each foe it hits one band for each stage showing. |
+| IV | **Ten Thousand Places** | Active · Strike | Burst the Seams | Once a fight, a Strike that deals your full damage to the target and half to every foe at Close to it. |
 
-**Capstone (Tier V, two keystones):** **The Ancient Form** · Free: for a moment you are what angels were when they fought lesser gods. Once a fight, on your turn, show your Whole Form at once. Until the end of your next turn it costs you no Defense, your soul strikes every foe within Short instead of one, and your Strikes deal double damage to devils, Legends and anything bigger than you or of a higher Tier. You take a Law Nature scene afterwards: you must enforce the Old Law on the nearest offender.
+**Path: Aguray Mat** (burning your own soul: the five petals, and the flower). Keystone **The Holy Plum Blossom**.
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Soul for Tinder** | Active · Free | Form | Once a turn, when your Strike hits, you can burn your soul for your Tier + 1 to deal +3 damage per Tier. From Tier III, your Strikes also get +2 damage while a quarter or more of your maximum HP is burned away. |
+| I | **Petal Shield** | Active · Action | Form | You and allies at Close gain vigor equal to your Tier. From Tier II, it reaches allies at Short and gives half your Tier more (round up). |
+| II | **Pyre** | Active · Action | Form | Burn your soul for your Tier + 3: every foe within Short takes damage equal to your Tier x 2, ignoring Armor. From Tier III, it reaches Medium. |
+| II | **Light Before the Dark** | Interrupt | Form | Once a round, when a foe hits you or an ally at Close, burn your soul for your Tier to halve the damage. If that foe is within Short, it takes holy fire equal to half your Tier (round up), ignoring Armor. |
+| III | **Stiff Sadness** | Passive | Form | Once a fight, when an ally at Close is defeated or you're first bloodied, the next time you burn your soul costs nothing. Your next Strike this fight also counts as Declared, and a miss loses only 1 Flame. |
+| IV | **The Holy Plum Blossom** | Active · Action | Any three petals | Once a fight, burn your soul for three times your Tier: a great wall of holy fire opens like a flower around everyone at Short or closer. Every foe inside takes damage equal to your Tier x 2, ignoring Armor. Until the start of your next turn, you and your allies in it take no damage, and foes can't move into it. When the flower closes at the start of your next turn, every foe within Short burns again for your Tier, ignoring Armor. |
+
+**Capstone (Tier V, needs Burst the Seams and any five wings):** **The Ancient Form** · Free: for a moment you are what angels were when they fought lesser gods. Once a fight, on your turn, show your Whole Form at once. Until the end of your next turn it costs you no Defense, your soul strikes every foe within Short instead of one, and your Strikes deal double damage to devils, Legends and anything bigger than you or of a higher Tier. You take a Law Nature scene afterwards: you must enforce the Old Law on the nearest offender.
 
 ## Pattram Sword Hand
 

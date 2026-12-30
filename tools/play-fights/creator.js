@@ -103,7 +103,7 @@ const srv = http.createServer((q, s) => {
     }, [nodes, form, loadout, more]);
     await p.reload(); await p.waitForTimeout(300);
     await p.locator('#ksbd-creator .kc-step').nth(1).click(); // any press saves the build as the page now reads it
-    const out = await p.evaluate(key => { const s = JSON.parse(localStorage[key]), h = Object.values(JSON.parse(localStorage['ksbd-play-roster-v1'] || '{}')).find(x => x.name === 'Old Hand'); return { nodes: s.nodes, form: s.form, loadout: s.loadout, newRoads: s.newRoads, newWeb: s.newWeb, newRings: s.newRings, newSea: s.newSea, newPoint: s.newPoint, play: h && { form: h.form, clan: h.clan, abil: h.abil, actions: h.plan.actions.map(x => x.name) } }; }, key);
+    const out = await p.evaluate(key => { const s = JSON.parse(localStorage[key]), h = Object.values(JSON.parse(localStorage['ksbd-play-roster-v1'] || '{}')).find(x => x.name === 'Old Hand'); return { nodes: s.nodes, form: s.form, loadout: s.loadout, newRoads: s.newRoads, newWeb: s.newWeb, newRings: s.newRings, newSea: s.newSea, newPoint: s.newPoint, newWings: s.newWings, play: h && { form: h.form, clan: h.clan, abil: h.abil, actions: h.plan.actions.map(x => x.name) } }; }, key);
     await c.close(); return out;
   };
   const full = ['root', 'Chariot Sprint', 'Never Tires', 'Run It Down', 'Herd Sense', 'Close and Pin', 'Without Harm', 'Quelling Finger', 'Quarry Taken', 'Constitution', 'Hardship', 'Store the Breath', 'Evil-Quelling Fist', 'cap'];
@@ -119,10 +119,15 @@ const srv = http.createServer((q, s) => {
   const cp = await circle();
   A.deepEqual(cp, { told: true, kept: ['root'], starts: 5, second: ['Fire'], pair: true, free: 0, notYet: 'Needs Answer in Fire.', closed: true, cap: '', xp: 25, forgot: ['root', 'Answer in Wood'],
     wait: false, later: true, whole: 45, stays: ['root', 'Answer in Fire', 'Answer in Earth', 'Answer in Metal', 'Answer in Water', 'One Feeds the Other'] }, JSON.stringify(cp));
-  // Krayu Mat tidied up (29 December 2026): Doom Is Near is part of Law in the Bones, Blinding Bloom has a new name, and what Doom Is Near opened stays open
-  const KM = 'Krayu Mat and Aguray Mat';
-  old = await oldSave({ [KM]: ['root', 'Law in the Bones', 'Doom Is Near', 'Carried Out of It', 'Soul for Tinder'] }, KM, [], { origin: 'Angel' });
-  A.deepEqual(old.nodes[KM], ['root', 'Law in the Bones', 'Carried Out of It', 'Soul for Tinder']);
+  // Krayu Mat became a way out of the armour (31 December 2026): the Form and what another tree needs stay, the rest comes back as XP, once
+  const KM = 'Krayu Mat and Aguray Mat', ANGEL = { origin: 'Angel' };
+  old = await oldSave({ [KM]: ['root', 'Law in the Bones', 'Doom Is Near', 'Carried Out of It', 'Soul for Tinder', 'First Feather'], 'Ki Rata': ['root'] }, KM, ['t:' + KM + ':Soul for Tinder'], { origin: 'Angel', wings: undefined });
+  A.deepEqual(old.nodes[KM], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newWings, true); A.equal(old.play.form, 'Resplendent Soul');
+  old = await oldSave({ [KM]: ['root'] }, KM, [], { origin: 'Angel', wings: undefined }); A.equal(old.newWings, false);
+  const FLY = ['root', 'First Feather', 'Twin Soul Form', 'Burst the Seams', 'Descend Like Judgment', 'Long Feathers', 'The Wing Closes', 'Eyes in the Wings', 'Soul for Tinder', 'Petal Shield', 'Pyre', 'The Holy Plum Blossom', 'cap'];
+  old = await oldSave({ [KM]: FLY }, KM, [], ANGEL); A.deepEqual(old.nodes[KM], FLY); A.equal(old.newWings, false); // four wings and the flower open the capstone
+  old = await oldSave({ [KM]: FLY.filter(n => n !== 'Pyre') }, KM, [], ANGEL); A(!old.nodes[KM].includes('The Holy Plum Blossom') && !old.nodes[KM].includes('cap'), 'two petals open no flower, and four wings no capstone: ' + old.nodes[KM]);
+  old = await oldSave({ [KM]: ['root', 'Descend Like Judgment', 'Burst the Seams', 'Six Wings'] }, KM, [], ANGEL); A.deepEqual(old.nodes[KM], ['root']); // no stage can be skipped
   // Leisure Kicks tidied up (29 December 2026): two nodes have new names, two gambits became passives, and Sweep needs a kicking node now
   const LK = 'Leisure Kicks';
   old = await oldSave({ [LK]: ['root', 'Flicker Kick', 'Flicker Again', 'Is That All?', 'Hands in Sleeves', 'They All Saw That', 'Perhaps You Were Worthy', 'Sweep', 'Mock the Fallen', 'Laugh at Them', 'Shame'] }, LK, ['t:' + LK + ':Is That All?', 't:' + LK + ':Shame', 't:' + LK + ':Sweep']);

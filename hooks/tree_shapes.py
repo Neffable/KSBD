@@ -1,5 +1,5 @@
-"""Trees drawn in a shape that fits their art: a sword, rings, a road, a web, a circle, currents, a point, and the
-eighteen in hooks/tree_figures.py.
+"""Trees drawn in a shape that fits their art: a sword, rings, a road, a web, a circle, currents, a point, an
+angel, and the rest in hooks/tree_figures.py.
 
 Not a MkDocs hook: hooks/creator_data.py, hooks/style_pages.py and
 tools/tree-diagrams/make.py load it, so the character builder and the rules
@@ -20,8 +20,8 @@ tree_layout's (w, h, boxes, chips, edges; rows and heads are empty), and
              the picture and not boxes; its boxes then only say where the words go
     "min":   the smallest scale at which the wide layout can still be read
 
-The sword, the rings, the road, the web, the circle, the currents and the point have their places written out by hand here. A new
-or renamed node in one of those seven needs a place in that tree's table below. In
+The sword, the rings, the road, the web, the circle, the currents, the point and the angel have their places written out by hand here.
+A new or renamed node in one of those eight needs a place in that tree's table below. In
 the others, places come from hooks/tree_places.json, which
 tools/tree-diagrams/make.py brings up to date by itself. Either way, a tree with a
 node that has no place gets a warning (which stops the strict build) and falls back
@@ -848,6 +848,178 @@ def _point(t, tall, host):
     return _result("point", w, h, boxes, {}, edges, art, over, look, wedges=wedges, min=0.8)
 
 
+# ------------------------------------------------------------ Krayu Mat: an angel coming out of its armour
+
+# The way up, and the wings beside each stage: [name of the wing, its abilities from the first one up]. Names are broken into lines
+CLIMB = [("First Feather", "Wings", ["The falling wing", "Descend Like|Judgment", "One Down,|Next"], ["The striking wing", "Long|Feathers", "Wind Off|the Wings"]),
+         ("Twin Soul Form", "Burning Crown", ["The folded wing", "The Wing|Closes", "Nothing|to Hold"], ["The watching wing", "Eyes in|the Wings", "Holy Fire|Burns Deep"]),
+         ("Burst the Seams", "Whole Form", ["The great wing", "Six|Wings"], ["The thousand fists", "Ten Thousand|Places"])]
+SHELL = ("Primal|Movement", "Law in|the Bones")
+PETAL_AT = {"Soul for|Tinder": -126, "Petal|Shield": -54, "Light Before|the Dark": 18, "Stiff|Sadness": 90, "Pyre": 162}  # and which way each petal points
+FLOWER = "The Holy|Plum|Blossom"
+_name = lambda s: s.replace("|", " ")
+ANGEL_NODES = dict.fromkeys([c[0] for c in CLIMB] + [_name(n) for c in CLIMB for side in c[2:] for n in side[1:]] + [_name(n) for n in (*SHELL, *PETAL_AT, FLOWER)])
+
+
+def _angel(t, tall, host):
+    # drawn on a sheet 1200 wide and 2450 high, then fitted: kx across, ky down, k for what mustn't be stretched
+    if tall:
+        w, h, kx, ky, k, top, bw, bh, up, mid, big = 366, 968, .305, .405, .42, -32, 113, 34, 41, 112, 46
+        fs, small, tier, form, cap = 10.6, 8.6, 8.4, (138, 42), (212, 58)
+    else:
+        w, h, kx, ky, k, top, bw, bh, up, mid, big = 1000, 1980, .8333, .8333, .8333, -50, 280, 58, 80, 256, 90
+        fs, small, tier, form, cap = 21, 17, 18, (320, 92), (450, 118)
+    u, cx = "agt" if tall else "agw", w / 2
+    X, Y = (lambda x: x * kx), (lambda y: y * ky + top)
+    nodes, boxes, wedges, over, edges = _nodes(t), {}, {}, "", []
+    STEM, WING, GREAT, STONE, PETAL = "#8a5a08", "#7a2a12", "#1d3f8f", "#565c67", "#8f1f60"
+
+    def plate(x, y, pw, ph, r):
+        a, b = x - pw / 2, y - ph / 2
+        return f"M{_d(a + r, b)}H{_n(a + pw - r)}Q{_d(a + pw, b, a + pw, b + r)}V{_n(b + ph - r)}Q{_d(a + pw, b + ph, a + pw - r, b + ph)}H{_n(a + r)}Q{_d(a, b + ph, a, b + ph - r)}V{_n(b + r)}Q{_d(a, b, a + r, b)}Z"
+
+    def put(key, x, y, lines, size, d, fill, label="", room=None):
+        size = round(min(size, (room or 999) / max(sum(_WIDTHS.get(c, .9) for c in ln) for ln in lines)), 1)
+        lw, lh = max(sum(_WIDTHS.get(c, .9) for c in ln) for ln in lines) * size + 4, size * 1.16 * len(lines) + 2
+        boxes[key] = {"name": nodes[key]["name"], "label": label, "lines": lines, "tier": nodes[key]["tier"], "need": "", "x": x - lw / 2, "y": y - lh / 2, "w": lw, "h": lh, "chips": []}
+        wedges[key] = [d, size, lines, fill]
+
+    def say(x, y, lines, size, fill="#e8e4f5", anchor="middle", serif=False, weight=600, halo=INK):  # dark round the edge: what's learned turns gold under it
+        return "".join(_text(x, y + i * size * 1.3, ln, size, fill, anchor=anchor, serif=serif, halo=halo, weight=weight) for i, ln in enumerate(lines))
+
+    def bar(name, x, y, pw, ph, fill, head=""):
+        """A box with its Tier on the left, and over its name what stage or wing it is."""
+        nonlocal over
+        key, lines = _name(name), name.split("|") if tall else [_name(name)]
+        ti = 17 if tall else 46
+        ny = y + (5.5 if tall and len(lines) == 1 else 6 if tall else 15) * bool(head)
+        put(key, x + ti / 2 - 1, ny, lines, fs, plate(x, y, pw, ph, 6 if tall else 13), fill, "Keystone" if nodes[key].get("keystone") else "", pw - ti - (6 if tall else 14))
+        over += say(x - pw / 2 + (10 if tall else 26), ny + tier * .36, [ROMAN[nodes[key]["tier"]]], tier, "#ffe9b0", weight=800)
+        if head:
+            over += say(x, y - ph / 2 + (12 if tall else 31), [head], small, "#ffe9b0", serif=True, weight=700)
+
+    # ---- what stands where
+    fy = Y(1600)
+    put("root", cx, fy + (6 if tall else 13), [nodes["root"]["name"]], 14 if tall else 27, plate(cx, fy, *form, 7 if tall else 14), "#0d0a16", "Form")
+    over += say(cx, fy - (7 if tall else 16), ["START HERE: THE FORM"], 8.2 if tall else 16, "#8fe3ff", weight=800)
+    sw = 100 if tall else 250
+    for side, name in zip((-1, 1), SHELL):
+        x = cx + side * (cx - sw / 2 - (4 if tall else 16))
+        bar(name, x, fy, sw, bh, STONE)
+        edges.append(("root", _name(name), False, False, _Line(cx + side * form[0] / 2, fy).to(x - side * sw / 2, fy)))
+    below = "root"
+    for (stage, says, *sides), y in zip(CLIMB, (Y(1290), Y(990), Y(690))):
+        bar(stage, cx, y, mid, big, STEM, says)
+        edges.append((below, stage, False, False, _Line(cx, fy - form[1] / 2 if below == "root" else last - big / 2).to(cx, y + big / 2)))
+        below, last = stage, y
+        for side, (title, *names) in zip((-1, 1), sides):
+            x = cx + side * (cx - bw / 2 - (4 if tall else 16))
+            if len(names) == 1:
+                bar(names[0], x, y, bw, big, GREAT, title)
+                edges.append((stage, _name(names[0]), False, False, _Line(cx + side * mid / 2, y).to(x - side * bw / 2, y)))
+                continue
+            for i, name in enumerate(names):
+                bar(name, x, y - i * up, bw, bh, WING)
+            edges.append((stage, _name(names[0]), False, False, _Line(cx + side * mid / 2, y).to(x - side * bw / 2, y)))
+            edges.append((_name(names[0]), _name(names[1]), False, False, _Line(x, y - bh / 2).to(x, y - up + bh / 2)))
+            ty = y - up - bh / 2 - (9 if tall else 20)
+            over += _rect(x - (54 if tall else 122), ty - (8 if tall else 17), 108 if tall else 244, 15 if tall else 34, "#0d0a16", f' rx="{7.5 if tall else 17}" opacity=".88"') + say(x, ty + small * .34, [title], small, "#fff0cf", serif=True, weight=700)
+    y = Y(517)
+    put("cap", cx, y - (6 if tall else 14), [nodes["cap"]["name"]], 17 if tall else 34, plate(cx, y, *cap, 10 if tall else 20), "#9a5f0a", "Capstone")
+    over += say(cx, y + (11 if tall else 20), ["Whole Form, and any five wings"], 9.4 if tall else 19, "#fff3cf") + say(cx, y + (23 if tall else 44), ["TIER V"], 7.6 if tall else 15, "#ffe08a", weight=800)
+    edges.append((below, "cap", False, True, _Line(cx, last - big / 2).to(cx, y + cap[1] / 2)))
+    # the flower: petals that need only the Form, round the one that needs any three of them
+    gx, gy = cx, Y(2040) + (14 if tall else 0)
+    for name, a in PETAL_AT.items():
+        r = math.radians(a + 90)
+        P = lambda px, py: (gx + k * (px * math.cos(r) - py * math.sin(r)), gy + k * (px * math.sin(r) + py * math.cos(r)))
+        q = lambda *p: " ".join(_d(*P(*xy)) for xy in p)
+        d = f"M{q((0, -100))}C{q((-150, -140), (-150, -300), (-46, -322))}Q{q((-14, -326), (0, -300))}Q{q((14, -326), (46, -322))}C{q((150, -300), (150, -140), (0, -100))}Z"
+        px, py = P(0, -222)
+        put(_name(name), px, py + (5 if tall else 12), name.split("|"), 10.4 if tall else 21, d, PETAL, "", (82 if tall else 168))
+        over += say(px, py - (4 if tall else 12) - (6 if tall else 12) * (name.count("|")), [ROMAN[nodes[_name(name)]["tier"]]], tier, "#ffd6ea", weight=800)
+    R = 98 * k
+    put(_name(FLOWER), gx, gy - (3 if tall else 8), FLOWER.split("|"), 10.4 if tall else 20, f"M{_d(gx - R, gy)}A{_n(R)} {_n(R)} 0 1 1 {_d(gx + R, gy)}A{_n(R)} {_n(R)} 0 1 1 {_d(gx - R, gy)}Z", "#b8327c", "Keystone")
+    over += say(gx, gy + R * .78, ["IV"], tier, "#ffe9b0", weight=800)
+
+    # the picture is its own list of needs, so it must say what the rules say
+    for a, b, *_ in edges:
+        if b != "cap" and nodes[b]["needs"] != [[{"t": None, "n": a}]]:
+            raise ValueError(f"Krayu Mat: {b} must need {a} and nothing else, as it's drawn (hooks/tree_shapes.py)")
+    for name in PETAL_AT:
+        if nodes[_name(name)]["needs"] != [[{"t": None, "n": "root"}]]:
+            raise ValueError(f"Krayu Mat: the petal {_name(name)} must need only the Form (hooks/tree_shapes.py)")
+
+    # ---- the picture behind
+    roll = _ink.rolls(5)
+
+    def eye(x, y, r, a=0):
+        return _ink.moved(_path(f"M{-r} 0Q0 {_n(-r * .95)} {r} 0Q0 {_n(r * .95)} {-r} 0Z", INK, 2.5, "#fff4dc") + _circle(0, 0, r * .42, "#c3202a") + _circle(0, 0, r * .17, INK), x, y, a)
+
+    def wing(side, y, a0, a1, long, n):
+        out = eyes = ""
+        for i in range(n):
+            f = i / (n - 1)
+            a, ln, wd = math.radians(a0 + (a1 - a0) * f), long * (1 - .28 * f ** 1.5), 38
+            ca, sa = math.cos(a), math.sin(a)
+            P = lambda v, s: (600 + side * 40 + side * (ln * v * ca - s * sa), y + ln * v * sa + s * ca)
+            q = lambda v, s: _d(*P(v, s))
+            out += _path(f"M{q(0, -10)}C{q(.4, -wd)} {q(.9, -wd)} {q(1, 0)}C{q(.9, wd)} {q(.4, wd)} {q(0, 10)}Z", INK, 3, f"url(#{u}F)") + _path(f"M{q(.1, 0)}L{q(.93, 0)}", INK, 1.5, more=' opacity=".5"')
+            if i % 2 == 0:
+                eyes += eye(*P(.9, 0), 17, math.degrees(math.atan2(sa, side * ca)))
+        return out + eyes
+
+    def flame(y1, half, n, fill):
+        left, right = [], []
+        for i in range(n):
+            f = i / (n - 1)
+            yy, ww, j = 1560 + (y1 - 1560) * f - 40 * (i % 2), half * (1 - .45 * f), 34 * (i % 2) * (1 - .3 * f)
+            left.append((600 - ww - j, yy))
+            right.append((600 + ww + j, yy))
+        return _ink.polygon(left + right[::-1], INK, 4, fill)
+
+    def grad(key, stops, more):
+        return f'<{more.split()[0]}Gradient id="{u}{key}" {more.split(" ", 1)[1]}>' + "".join(f'<stop offset="{o}" stop-color="{c}"/>' for o, c in stops) + f"</{more.split()[0]}Gradient>"
+
+    down = 'linear x1="0" y1="1" x2="0" y2="0"'
+    art = "<defs>" + grad("F", [(0, "#4aa8e0"), (.38, "#2f4fa8"), (.62, "#b52a2a"), (.85, "#ee7a26"), (1, "#ffc64a")], 'radial gradientUnits="userSpaceOnUse" cx="600" cy="900" r="640"')
+    art += grad("S", [(0, "#1f6fc4"), (.55, "#5a3aa8"), (1, "#c2263a")], down) + grad("T", [(0, "#c9f4ff"), (.5, "#5fb4f0"), (1, "#e2495a")], down)
+    art += grad("H", [(0, "#ff8a7a"), (.6, "#d1303f"), (1, "#7a1838")], "radial ") + grad("R", [(0, "#8b909b"), (1, "#3d414b")], 'linear x1="0" y1="0" x2="0" y2="1"')
+    art += grad("G", [(0, "#3b2a86"), (.6, "#2a1550"), (1, "#0d0a16")], "radial ") + grad("P", [(0, "#6b1846"), (1, "#0d0a16")], "radial ") + "</defs>"
+    art += _rect(0, 0, w, h, "#0d0a16") + f'<ellipse cx="{_n(cx)}" cy="{_n(Y(780))}" rx="{_n(X(560))}" ry="{_n(740 * ky)}" fill="url(#{u}G)"/>'
+    body = "".join(wing(side, *q) for q in ((1330, 14, -26, 600, 7), (1030, 2, -38, 610, 7), (740, -14, -62, 620, 7)) for side in (-1, 1))
+    body += flame(430, 190, 15, f"url(#{u}S)") + flame(520, 120, 13, f"url(#{u}T)")
+    art += f'<g opacity=".88"><g transform="translate(0 {top}) scale({kx} {ky})">{body}</g>'
+    # the second face, over the crown
+    head = _path("M600 150C566 200 520 180 500 235C470 215 450 250 462 300C440 320 446 390 480 430C500 500 555 540 600 545C645 540 700 500 720 430C754 390 760 320 738 300C750 250 730 215 700 235C680 180 634 200 600 150Z", INK, 5, f"url(#{u}H)")
+    head += "".join(eye(*q) for q in ((520, 262, 14), (680, 262, 14), (480, 290, 11), (720, 290, 11), (560, 205, 11), (640, 205, 11)))
+    head += _path("M512 338Q552 318 584 350Q548 366 512 338ZM688 338Q648 318 616 350Q652 366 688 338Z", INK, 4, "#fff") + _path("M508 312L586 334M692 312L614 334M596 352L588 396L608 400M556 424Q600 412 644 424", INK, 6, more=' stroke-linecap="round"')
+    for x, y1, r in ((600, 232, 30), (556, 252, 17), (644, 252, 17)):
+        s = r * .22
+        head += _path(f"M{x} {y1 - r}L{_d(x + s, y1 - s)}L{x + r} {y1}L{_d(x + s, y1 + s)}L{x} {y1 + r}L{_d(x - s, y1 + s)}L{x - r} {y1}L{_d(x - s, y1 - s)}Z", fill="#fff")
+    f = .4 if tall else k
+    art += f'<g transform="translate({_n(cx - 600 * f)} {_n(Y(517) - cap[1] / 2 - 436 * f)}) scale({f})">{head}</g></g>'
+    # the stone it was, split open round the Form
+    stone = _path("M150 1500L380 1470L470 1440L560 1500L590 1465L612 1520L650 1450L740 1440L830 1470L1050 1500L1120 1580L1090 1690L820 1720L640 1690L610 1740L585 1690L380 1720L110 1690L80 1580Z", INK, 6, f"url(#{u}R)", ' stroke-linejoin="round"')
+    art += f'<g transform="translate(0 {top}) scale({kx} {ky})">{stone}</g>'
+    art += f'<ellipse cx="{_n(gx)}" cy="{_n(gy)}" rx="{_n(430 * k)}" ry="{_n(350 * k)}" fill="url(#{u}P)"/>'
+    # the ways, dark round the edge so that they show on feathers
+    art += _path(" ".join(e[4].d for e in edges), INK, 8 if tall else 17) + _path(" ".join(e[4].d for e in edges[2:]), "#8a5a08", 3.4 if tall else 8)
+    way = f"M{_d(cx, fy + form[1] / 2)}L{_d(gx, gy - R)}"
+    art += _path(way, INK, 8 if tall else 17) + _path(way, "#ff9ccc", 4 if tall else 9)
+    edges = [{"from": a, "to": b, "dotted": dot, "gold": gold, "d": ln.d} for a, b, dot, gold, ln in edges]
+    edges += [{"from": "root", "to": _name(n), "dotted": False, "gold": False, "d": way} for n in list(PETAL_AT)[:1]]
+
+    # ---- how to read it
+    side = 8 if tall else 30
+    over += say(cx, 17 if tall else 40, ["Climb the middle. Each stage opens", "the two wings beside it."] if tall else ["Climb the middle. Each stage opens the two wings beside it."], 11 if tall else 21)
+    ty = fy + (52 if tall else 160)
+    over += say(side, ty, ["Aguray Mat"], 13.5 if tall else 32, "#ffb9da", "start", True, 700) + say(side, ty + (13 if tall else 34), ["Turn inward,", "and burn your", "own soul"] if tall else ["Turn inward, and", "burn your own soul"], 9 if tall else 20, "#ffe3f0", "start")
+    over += say(w - side, ty + (0 if tall else 4), ["Any three", "petals open", "the flower. It", "counts as", "a wing."] if tall else ["Any three petals", "open the flower.", "It counts as a wing."], 9 if tall else 20, "#ffe3f0", "end")
+    look = dict(ac="#ffe08a", ob="#ffd362", ot="#2a1604", pb="#1a1228", pl="#e9c6a0", ft="#ffffff", ln="#ffe9b0")
+    return _result("angel", w, h, boxes, {}, edges, art, over, look, wedges=wedges, min=0.75)
+
+
 # ------------------------------------------------------------ the shapes in hooks/tree_figures.py
 
 NARROW = dict(TALL, w=84, font=9.4, name=12.5)  # four columns on a phone
@@ -919,6 +1091,7 @@ SHAPES = {
     "The Shadow Arts": (_web, (WEB_WIDE, WEB_TALL), True),
     "Five Elements Internal Technique": (_elements, (CIRCLE_NODES,), False),
     "Ki Rata": (_point, (POINT_NODES,), False),
+    "Krayu Mat and Aguray Mat": (_angel, (ANGEL_NODES,), False),
     "Invincible Heavy Crashing Wave": (_sea, (SEA_WIDE, SEA_TALL), False),
 }
 
