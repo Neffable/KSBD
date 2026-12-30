@@ -55,6 +55,14 @@ async function run(b, [name, opt, d3, url]) {
   await press(p.locator('.kp-wset [data-wset="4"]')); s = await st(); ok(!s.struck && s.wager === 4, 'an amount only sets it', s);
   await tok(s.foes[1]); s = await st(); ok(s.struck && !s.pend && s.sel === s.foes[1] && /wager(ing|s)? 4|4 Flame/i.test(s.log), 'the Strike', s);
 
+  // ---- Wide Arc marks everyone at Close, and no one a band off
+  const sweeper = on => p.evaluate(on => { const h = KSBDPlay.heroes.cutter; h.custom = on; if (on) h.loadout.push('Wide Arc'); else h.loadout.pop(); }, on);
+  await p.evaluate(() => KSBDPlay.setup({ party: { cutter: 'me', monk: 'me' }, enc: 'bridge' })); await sweeper(true);
+  await start('cutter', 7, [0, 0, 1]); await sweeper(false); await p.evaluate(() => { KSBDPlay.state().waiting.u.reach = 1; KSBDPlay._t.render(); });
+  await press(tile('Wide Arc')); await p.waitForTimeout(200); await shot('sweep');
+  const marks = await p.evaluate(() => F.slice(0, 3).map(f => ((document.querySelector('.kp-board .kp-tok[data-unit="' + f.id + '"] .kp-utag') || {}).textContent || '')));
+  ok(/%|target/.test(marks[0]) && marks[1] === 'caught' && !marks[2], 'who a sweep will hit', marks); await press(p.locator('.kp-pending [data-cancel], .kp-pending [data-act-cancel], .kp-pending button').last());
+
   // ---- a plain action too, and the targeted foe being out of reach doesn't grey it out
   await start('cutter', 2, [2, 0]); ok(!await tile('Press').getAttribute('aria-disabled'), 'Press is open'); await press(tile('Press')); s = await st(); ok(s.pend === 'Press' && !s.pressed && s.sel === s.foes[1], 'it aims', s);
   await tok(s.foes[0]); s = await st(); ok(!s.pressed && s.pend === 'Press', 'not on one out of reach', s);
