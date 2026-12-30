@@ -2030,6 +2030,8 @@ You and your mount are one fighter with two bodies. The further you ride before 
 
 Power from humility. You throw the first foe into the second and those two into the third, and the wave runs further the lower you've sunk: penniless, drunk, bleeding and outnumbered.
 
+**The name is a joke.** What everyone else sees is drunken brawling, so the masters of this style find it very funny to call it something this grand. The people they beat keep using the name anyway. It saves face: nobody wants to say they lost to a drunk with a bench.
+
 **Needs:** Any weapon or none; most of its knights use whatever is nearest. Taught by Mendicant Knights, who will teach anyone but want to see your purse first.
 
 **Armour:** None. Armour is one more thing to cling to.
@@ -2103,7 +2105,7 @@ Power from humility. You throw the first foe into the second and those two into 
 
 ??? note "Design note"
 
-    The comic gives this style one line, the day Weishu Haoyang threw Kin Kiran and all 130 of her students off a mountain. Everything else here is our own reading, built on what the lore says about its owners: the Mendicant Knights are penniless, drunk and the strongest of the four orders, and one of them taught that the power drawn from ultimate weakness is greater still. Ethan's idea was that owning wealth should weaken the style. Burden counts dots the sheet already has, so nobody has to keep a purse, and it means a master of this style gives up relics. Later the tree was [tidied up](playtest.md#crashing-wave-tidied-up): small gains of Flame and favours from friends made way for things that depend on how low you've sunk. Against one lone foe there's nobody to throw it into, and that's its other price (see the [mock fights](playtest.md#at-your-lowest)). The drunk in [Pankrash](#pankrash-circle-fighting)'s *Lam Tavern Stance* sways and stays put; this one falls into people.
+    The comic gives this style one line, the day Weishu Haoyang threw Kin Kiran and all 130 of her students off a mountain. Everything else here is our own reading, built on what the lore says about its owners: the Mendicant Knights are penniless, drunk and the strongest of the four orders, and one of them taught that the power drawn from ultimate weakness is greater still. Ethan's idea was that owning wealth should weaken the style. The joke in its name is his too. Burden counts dots the sheet already has, so nobody has to keep a purse, and it means a master of this style gives up relics. Later the tree was [tidied up](playtest.md#crashing-wave-tidied-up): small gains of Flame and favours from friends made way for things that depend on how low you've sunk. Against one lone foe there's nobody to throw it into, and that's its other price (see the [mock fights](playtest.md#at-your-lowest)). The drunk in [Pankrash](#pankrash-circle-fighting)'s *Lam Tavern Stance* sways and stays put; this one falls into people.
 
 ## Five Elements Internal Technique
 
