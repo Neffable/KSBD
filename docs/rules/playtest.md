@@ -4146,6 +4146,31 @@ Wins in 100, in the same fights. Each fighter fought 800 times in each kind of f
 
 `python3 tools/combat-sim/ki_rata_point.py 800` runs the table for both trees. `ki_rata.py` still plays the branches one by one.
 
+## Howl of the Cursed as a moon
+
+On 31 December 2026 [Howl of the Cursed](styles.md#howl-of-the-cursed) became one moon that fills from left to right. Of its 34 abilities 19 are left: ten went into others and five are gone. That gives more for the same XP, so the test compares fighters with the same XP: 12, 20, 37, 55 and 76 at Tiers I to V, with the Form.
+
+Wins in 100, in the same fights. Each fighter fought 1,500 times in each kind of fight, which is good to about 2 points.
+
+| Fighter | Party I | II | III | IV | V | Alone I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| High on the moon, now | 61 | 72 | 73 | 79 | 92 | 79 | 82 | 83 | 90 | 98 |
+| The Beast branch, before | 61 | 71 | 73 | 82 | 90 | 80 | 82 | 85 | 92 | 95 |
+| Across the middle, now | 61 | 72 | 76 | 84 | 93 | 80 | 79 | 88 | 94 | 98 |
+| The Leash branch, before | 58 | 71 | 73 | 79 | 92 | 79 | 81 | 86 | 92 | 96 |
+| Low on the moon, now | 62 | 75 | 79 | 87 | 94 | 81 | 82 | 90 | 96 | 98 |
+| The Curse branch, before | 61 | 75 | 76 | 85 | 94 | 81 | 83 | 85 | 94 | 98 |
+| Sword Law | 65 | 72 | 71 | 71 | 85 | 87 | 83 | 84 | 82 | 89 |
+
+- **It's as strong as it was.** Nearly every number is within the test's error of the branch it came from.
+- **The low road leads by 3 to 5 at Tier III.** *The Bite* gives +2 damage from there. If that's too much at the table, make it +1.
+- **The high road is 3 lower at Tier IV** in a party, but the script can't play *Pounce*, throws or being Prone, and that's where the high road has the most of them.
+- ***Come Back* mends your Tier now,** not twice your Tier. At twice it put the middle 5 ahead at Tier III.
+- **The quickest way to the capstone is 43 XP** with the Form (50 before).
+- **Not played by the script:** *Claws Come Out*, *Turn on Them*, *The Beast Learns*, choosing to mend the Hide first, and where people stand.
+
+`python3 tools/combat-sim/howl_moon.py 1500` runs the table for both trees. `howl.py` still plays the branches one by one.
+
 ## Clashes without Tier
 
 Both sides of a [clash of wills](combat.md#clash-of-wills) used to add their Tier to the Flame they wagered. Since 29 December 2026 the higher wager wins. Between fighters of the same Tier nothing changes, because both added the same number.
