@@ -233,7 +233,7 @@ A sword is a tool for splitting men. No hesitation, no subtlety: the hand become
 | II | **Crowd Is a Wall** | Passive | Wide Arc or Wide Stance | While two or more foes are at Close to you, attacks against you from Short or further take a curse. They have to shoot past their friends. |
 | III | **Cleaving Line** | Active · Strike | Break the Ground or Wheel of Steel | A Strike against every foe at one band from you, up to Short (Wave), each for half damage. |
 | III | **Shape and Weight** | Upgrade of *Break the Ground* | Break the Ground + Hungry for Blood | Features you remove with Break the Ground become hazards. |
-| III | **Grass Before the Scythe** | Upgrade of *Wide Arc* | Wheel of Steel | Wide Arc deals full damage to mobs. If it drops a foe, you may move one band for free, ignoring Withdraw. |
+| III | **Grass Before the Scythe** | Upgrade of *Wide Arc* | Wheel of Steel | Wide Arc removes one more body from each mob it hits. If it drops a foe, you may move one band for free, ignoring Withdraw. |
 | IV | **God of Shapes** | Passive | Cleaving Line or Shape and Weight | Your area Strikes deal full damage instead of half. |
 
 **Branch: Command** (will). Keystone **Fill Him with Death**.

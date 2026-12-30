@@ -19,7 +19,7 @@ Foes use the same engine as player characters: Press and Strike, Flame, Guard, d
 
 - A mob has a **threshold** instead of HP: Tier + 2. A Strike that hits removes one body for every full threshold of damage it deals (at least one). The first Press on it each round also removes one body.
 - The mob makes one attack a turn: a Press, a Strike or a gambit. While it has six or more bodies it gets **+1 boon**, and its Strikes deal **+1 damage** for every three bodies left.
-- Areas (Burst, Sweep, Wave, Field) remove an extra body from a mob they hit. Their damage works as it does against anyone: an [area Strike](combat.md#range-bands) deals half, unless the ability says otherwise or works only once a fight.
+- A hero's [area Strikes](combat.md#range-bands) (Burst, Sweep, Wave, Field) deal full damage to a mob, even when the ability says half. Any area that hits a mob also removes an extra body.
 - When a mob first drops to half its bodies, it **routs** (flees or surrenders) unless it has a leader in the scene or is mindless.
 - A mob is never Exposed by a Feint, but it can be made Immobile, Prone or Dazed as a whole.
 

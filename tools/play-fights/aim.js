@@ -61,6 +61,9 @@ async function run(b, [name, opt, d3, url]) {
   await start('cutter', 7, [0, 0, 1]); await sweeper(false); await p.evaluate(() => { KSBDPlay.state().waiting.u.reach = 1; KSBDPlay._t.render(); });
   await press(tile('Wide Arc')); await p.waitForTimeout(200); await shot('sweep');
   const marks = await p.evaluate(() => F.slice(0, 3).map(f => ((document.querySelector('.kp-board .kp-tok[data-unit="' + f.id + '"] .kp-utag') || {}).textContent || '')));
+  // the card counts the half: a mob takes twice what the elite does
+  const says = async i => { await p.evaluate(i => { KSBDPlay.ui.sel = F[i].id; KSBDPlay._t.render(); }, i); return +(await p.locator('.kp-wset [data-wset="6"] small').first().evaluate(e => e.textContent)).replace(/^.*–|[^\d]+$/g, '').trim(); };
+  const one = await says(0), mob = await says(1); ok(one === Math.ceil(mob / 2) || mob - one > 4, 'half to one foe, full to a mob', [one, mob]); await says(0);
   ok(/%|target/.test(marks[0]) && marks[1] === 'caught' && !marks[2], 'who a sweep will hit', marks); await press(p.locator('.kp-pending [data-cancel], .kp-pending [data-act-cancel], .kp-pending button').last());
 
   // ---- a plain action too, and the targeted foe being out of reach doesn't grey it out

@@ -2844,7 +2844,7 @@
     // hitting someone who can't be defeated brings the end of the fight no closer
     if (!(t.undying && t.HP <= 0)) G.lastHurt = G.round;
     if (t.kind === "mob") {
-      var k = Math.max(1, Math.floor(n / t.thr)) + (o.area ? 1 : 0);
+      var k = Math.max(1, Math.floor(n / t.thr)) + (o.area ? 1 + (o.more || 0) : 0);
       if (o.oneBody) k = 1;
       var due = Math.min(k, t.bodies);
       k = foeBodies(t, due, o);
@@ -2855,7 +2855,7 @@
       t.bodies -= k;
       // the total first, as for a single foe, then how it becomes bodies. The threshold is veiled with the rest of a hidden foe's numbers
       var how = o.oneBody ? "" : n < t.thr ? " Short of its threshold of " + t.thr + ", but a hit always takes one." : " One for every " + t.thr + " damage.";
-      log("dmg", nm(t) + (o.oneBody ? "" : " takes <b>" + n + "</b> damage and") + " loses " + k + " bod" + (k > 1 ? "ies" : "y") + " (" + t.bodies + " left)." + veil(t, how) + (o.area && !o.oneBody ? " An area takes one more." : "") + (k < due ? " Its own ability saves " + (due - k) + "." : ""), o.math ? o.math.concat([n + " ÷ threshold " + t.thr + " = " + k + " bod" + (k > 1 ? "ies" : "y") + (o.area ? " (area +1)" : "")]) : null);
+      log("dmg", nm(t) + (o.oneBody ? "" : " takes <b>" + n + "</b> damage and") + " loses " + k + " bod" + (k > 1 ? "ies" : "y") + " (" + t.bodies + " left)." + veil(t, how) + (o.area && !o.oneBody ? " An area takes " + (o.more ? "two" : "one") + " more." : "") + (k < due ? " Its own ability saves " + (due - k) + "." : ""), o.math ? o.math.concat([n + " ÷ threshold " + t.thr + " = " + k + " bod" + (k > 1 ? "ies" : "y") + (o.area ? " (area +" + (1 + (o.more || 0)) + ")" : "")]) : null);
       crewDropped(t, src);
       if (t.bodies <= 0) { defeat(t, src); return n; }
       routCheck(t);
@@ -5889,7 +5889,7 @@
     if (eyeForm(a) && G.turn && G.turn.u === a) G.turn.eyeSpent = 1;
     if (a.eyeDue) a.eyeDue.half = true;
     a.sore = 0;
-    var dealt = damage(t, Math.max(0, dmg), a, { math: dmath, area: !!o.area, past: past, noReturn: o.noReturn, });
+    var dealt = damage(t, Math.max(0, dmg), a, { math: dmath, area: !!o.area, more: o.mobMore, past: past, noReturn: o.noReturn, });
     if (beat && alive(t) && onceTurn(a, "beat")) giveVertigo(a, t, 1, "Reload on the Beat");
     if (a.side !== t.side && alive(t) && t.HP >= hpWas && t.roundFlags && !t.roundFlags.gotIn && gtag(t, "gotIn")) { t.roundFlags.gotIn = 1; clearMoment(t, "Nothing Got In"); }
     if (dealt > 0 && t.drinkBy === a.id && a.vig < a.vigmax) { var dv = Math.min(a.vigmax - a.vig, dealt); a.vig += dv; log("pc", nm(a) + " drinks from the wound: +" + dv + " vigor (Taste the Wound)."); }
@@ -8944,7 +8944,7 @@
         if (ga.mult) dm *= ga.mult;
         if (ga.flat) dm = gv(ga.flat, u);
         if (ga.bonusOnly) dm = Math.max(0, u.edge + (ga.mainDmg ? gv(ga.mainDmg, u) : 0) - arm);
-        if (skinHard(u) || gx && gmatch(u, "halfOut", "strike", t, gx).length) dm = Math.ceil(dm / 2);
+        if (areaHalves(u, t, ga) || skinHard(u) || gx && gmatch(u, "halfOut", "strike", t, gx).length) dm = Math.ceil(dm / 2);
         if (great) dm += greatDmg(u, t, palms);
         return u.whole ? 0 : dm;
       });
@@ -10988,6 +10988,10 @@
   // a one-band push the pusher aims, like Shove; longer pushes go straight back
   async function gPush(t, u, n) { if (n === 1) await pushAway(t, u); else moveAway(t, u, n, true, true); }
   function gpushImmune(t, by) { return centred(t) || rootedMountain(t) || formUp(t) >= 3 || !!t.noPush || !!t.sunk || gimmune(t, "push", by); }
+  // an area deals half damage, unless it's once a fight (or says full damage)
+  function areaFull(u, at) { var s = afx(at.gname) || {}; return !at.halfAll && (!!at.full || s.once === "fight" || s.once === "story" || gflag(u, "fullArea") || at.split !== undefined); }
+  // does the one it's aimed at take half? A mob always takes full damage (foes.md)
+  function areaHalves(u, t, at) { return !!at.area && !at.mainFull && !areaFull(u, at) && t.kind !== "mob" && !(at.devilFull && gcond("devil", u, t, {})); }
   // everyone an area attack hits besides its target
   function gArea(u, t, at) {
     var foes = enemies(u);
@@ -11105,12 +11109,9 @@
     if (at.max) others = others.slice(0, at.max - 1);
     if (at.split > 0 && others.length) x.split = others.length + 1;
     if (at.split !== undefined && others.length) x.nat = d(20);
-    // an area deals half damage, unless it's once a fight (or says full damage)
-    var fullA = !!at.full || s.once === "fight" || s.once === "story" || gflag(u, "fullArea") || at.split !== undefined;
-    if (at.halfAll) fullA = false;
-    var halfMain = at.area && !at.mainFull && !fullA;
-    if (at.mobFull && t.kind === "mob" || at.devilFull && gcond("devil", u, t, {})) halfMain = false;
+    var fullA = areaFull(u, at), halfMain = areaHalves(u, t, at);
     var hits = [], main = Object.assign({}, x, { half: halfMain, area: !!at.area });
+    if (at.mobMore) x.mobMore = main.mobMore = at.mobMore; // Grass Before the Scythe
     if (x.nat) { main.lead = true; u.newNat = 0; } // a reroll of the shared roll counts for everyone in the area
     if (at.mainDmg) main.mainDmg = gv(at.mainDmg, u);
     if (at.mainSt) main.gHit = Object.assign({ label: name }, x.gHit || {}, { st: ((x.gHit && x.gHit.st) || []).concat(at.mainSt) });
@@ -11123,7 +11124,7 @@
     if (allDecl) x.declared = true; // Shape of Ryam
     for (var j = 0; j < others.length; j++) {
       if (!alive(others[j]) || !alive(u)) continue;
-      var fullO = fullA && !(at.areaR && !at.full && band(others[j], u) > 0) || (at.mobFull && others[j].kind === "mob") || at.devilFull && gcond("devil", u, others[j], {});
+      var fullO = fullA && !(at.areaR && !at.full && band(others[j], u) > 0) || others[j].kind === "mob" || at.devilFull && gcond("devil", u, others[j], {});
       var r3 = await strike(u, others[j], w, Object.assign({}, x, { half: !fullO, area: true, noPay: true }));
       if (r3 && r3.hit) hits.push(others[j]);
     }
@@ -12739,12 +12740,12 @@
     var near = [];
     if (!o.area && !o.gen && band(u, t) >= 1 && ((u.atags || []).indexOf("Thrown") >= 0 || u.has["One Finger"]) && gtag(u, "boulder")) {
       near = enemies(u).filter(function (f) { return f !== t && band(f, t) === 0; });
-      if (near.length && !(u.ctrl === "me" && asks() ? await askModal(u, "House-Sized Boulder", "Throw it to burst over " + [t].concat(near).map(nm).join(", ") + ", for half damage each?", [{ label: "Burst", v: true }, { label: "Only " + t.name, v: null }]) : near.length >= 2 || t.kind === "mob")) near = [];
-      if (near.length) { o.area = true; o.half = true; log("pc", "It lands like a house."); }
+      if (near.length && !(u.ctrl === "me" && asks() ? await askModal(u, "House-Sized Boulder", "Throw it to burst over " + [t].concat(near).map(nm).join(", ") + ", for half damage each" + ([t].concat(near).some(function (f) { return f.kind === "mob"; }) ? " (full to a mob)" : "") + "?", [{ label: "Burst", v: true }, { label: "Only " + t.name, v: null }]) : near.length >= 2 || t.kind === "mob")) near = [];
+      if (near.length) { o.area = true; o.half = t.kind !== "mob"; log("pc", "It lands like a house."); }
     }
     var allDecl = near.length && gtag(u, "areaDecl") && w === u.F;
     var r0 = await strike(u, t, w, o), hits = r0 && r0.hit ? 1 : 0;
-    for (var i = 0; i < near.length; i++) if (alive(near[i]) && alive(u)) { var r1 = await strike(u, near[i], w, { label: o.label, area: true, half: true, noPay: true, unpaid: true, declared: allDecl }); if (r1 && r1.hit) hits++; }
+    for (var i = 0; i < near.length; i++) if (alive(near[i]) && alive(u)) { var r1 = await strike(u, near[i], w, { label: o.label, area: true, half: near[i].kind !== "mob", noPay: true, unpaid: true, declared: allDecl }); if (r1 && r1.hit) hits++; }
     if (near.length && hits >= 2 && gtag(u, "bladesDrink")) drinkBlades(u, hits);
   }
 

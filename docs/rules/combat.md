@@ -118,7 +118,7 @@ Distance is always between two characters (or a character and a feature). Past E
 
 **In a line** means a straight line from you through your target, as far as the attack reaches. If your target is at Close, you choose the direction.
 
-A Strike that hits an area deals **half damage** (round up) to each foe unless the ability says otherwise. Powers usable only once a fight deal full damage.
+A Strike that hits an area deals **half damage** (round up) to each foe unless the ability says otherwise. Powers usable only once a fight deal full damage, and so does any area Strike a hero lands on a [mob](foes.md#building-a-foe).
 
 **Features of the scene**
 

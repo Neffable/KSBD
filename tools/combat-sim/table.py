@@ -143,6 +143,7 @@ TUNE = dict(
     # smoothing the Boss, the Red Hand and the Word-Smith from Tier to Tier (29 December 2026)
     rally_cost=3,              # Flame Rally costs (before: 0)
     fist_dmg=2,                # damage Stone Fist adds (before: 'half' the Tier, rounded up)
+    area_mobs='full',          # an area Strike deals full damage to a mob, even one that says half (before: 'half', as to anyone else). Here only Stone Fist's mastery
     fist_mastery='main',       # Stone Fist's mastery: the target takes full damage and the others in the Burst half (before: 'half', all of them)
     command='half',            # Command Presence adds half the Word-Smith's Tier, rounded up, to clashes of wills (before: 'boon', which the fights play as 2), and talent A gives 1 Halo for winning one
     # evening out three Disciplines from Tier to Tier (29 December 2026)
@@ -5547,7 +5548,7 @@ class Fight(foe_moves.Moves):
                 for o in self.burst(u, t):
                     if w >= self.guard_vs(u, o) or o.mob:
                         self.strike(u, o, wager=w, label='Stone Fist', art=True, single=False, area=True,
-                                    split=1 if o is t and TUNE['fist_mastery'] == 'main' else 2)
+                                    split=1 if o is t and TUNE['fist_mastery'] == 'main' or o.mob and TUNE['area_mobs'] == 'full' else 2)
                 u.F -= w
                 u.will = 1
                 return

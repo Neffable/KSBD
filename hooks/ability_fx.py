@@ -280,7 +280,7 @@ ATK_OK = {"weight", "leapIn", "fist", "blast", "flat", "halo6", "take", "kind", 
           "after", "area", "half", "mainFull", "sunder", "hatred", "drain", "gain", "noInt", "move", "slay",
           "critSt", "uses", "guardMinus", "to", "x", "once", "noFlame", "guiltySt", "unconceal", "banish", "hatredAny", "hazx2",
           "strip", "full", "noLeave", "dmgFoes", "breakFeat", "dispel", "unbind",
-          "set", "brk", "mobFull", "selfDmg", "bothDmg", "bothPush", "bothSt", "plus", "guard2", "pressDry", "curseVs", "untilAct", "stTurns", "crash", "crashFoe", "nearSt",
+          "set", "brk", "mobMore", "selfDmg", "bothDmg", "bothPush", "bothSt", "plus", "guard2", "pressDry", "curseVs", "untilAct", "stTurns", "crash", "crashFoe", "nearSt",
           "mainSt", "chain", "landPress", "noReturn", "areaR", "dry", "knee", "cripple",  # Medicine Palm's Presses, Cripple the Arm
          
           # rush: move, Press and perhaps a Strike in one action
@@ -1089,7 +1089,7 @@ LINKS = [
     (r"If you end your turn with a foe at Close and you didn't make a Strike, lose 1 Flame", tag("hesitation")),
     (r"When a Strike pushes a foe, you may follow it one band for free", tag("follow")),
     (r"Splitting Blow counts your wager twice instead of one and a half times", rider("Splitting Blow", set={"wagerMult": 2})),
-    (r"Wide Arc deals full damage to mobs", rider("Wide Arc", mobFull=1)),
+    (r"Wide Arc removes one more body from each mob it hits", rider("Wide Arc", mobMore=1)),
     (r"If it drops a foe, you may move one band for free, ignoring Withdraw", rider("Wide Arc", dropStep=1)),
     (r"After you drop a foe, your first Strike on your next turn ignores Guard too", P("ignGuard", n=1, on="strike", **iff("dropLast", "firstTurn"))),
     (r"You can't be pushed, and foes gain 1 less Flame from Presses that hit you",
