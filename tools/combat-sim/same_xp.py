@@ -1,5 +1,5 @@
 """Shared by the trees that were given a new shape: buys two trees' abilities in order, for the same XP, and fights them in
-table.py's fights. pattram_oak.py, leisure_stairs.py and empty_palms_hands.py use it.
+table.py's fights. pattram_oak.py, leisure_stairs.py, empty_palms_hands.py and empty_palms_fingers.py use it.
 
 need: 'A|B+C' (A, or both B and C), or a function of what's owned. Arguments: N fights a cell, t=135 for some Tiers, @word for
 some builds, plans to print what each one buys."""

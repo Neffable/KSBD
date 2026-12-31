@@ -40,8 +40,8 @@ FORM = re.compile(r"^\*\*(?:Form|Practice):\*\*", re.M)
 PRACTICE = re.compile(r"^\*\*Practice:\*\*", re.M)
 # a companion art's branches have no keystone, and its last one is "Shared:". Pankrash has rings, and one side trip. Twenty Five Purities has eyes.
 # Crashing Wave has currents, and one of them has no keystone. Krayu Mat has paths: up, out and down.
-# Flying Snow has the arms of a snowflake, Shivering Arrow the two hands of an archer, Diamond Soul the faces of a shard, and Pattram Sword Hand the limbs of an oak, three of them without a keystone
-BRANCH = re.compile(r"^\*\*(?:Branch|Shared|Ring|Side trip|Current|Path|Arm|Hand|Limb|Face|Eye): (.+?)\*\*(?: \((.+?)\))?\.(?:\s*Keystone \*\*(.+?)\*\*\.| (Keystones at Tier IV|Every ability on this ring is a keystone|Every ability in this eye is a keystone)\.| Both come free\.)?$", re.M)
+# Flying Snow has the arms of a snowflake, Shivering Arrow the two hands of an archer, Diamond Soul the faces of a shard, and Pattram Sword Hand the limbs of an oak, three of them without a keystone. Empty Palms has the bones of a hand, half of its parts without one
+BRANCH = re.compile(r"^\*\*(?:Branch|Shared|Ring|Side trip|Current|Path|Arm|Hand|Limb|Bones|Face|Eye): (.+?)\*\*(?: \((.+?)\))?\.(?:\s*Keystone \*\*(.+?)\*\*\.| (Keystones at Tier IV|Every ability on this ring is a keystone|Every ability in this eye is a keystone)\.| Both come free\.)?$", re.M)
 NODE_HEAD = "| Tier | Node | Type | Needs | Effect |"
 STYLE_HEAD = "| Style | Kind | Needs | [Armour](#armour-in-a-form) |"
 TABLE = re.compile(r"^\|.*(?:\n\|.*)*", re.M)
@@ -237,7 +237,7 @@ def _page(style):
     _need(heads and cap, name, "the branches and the capstone")
     side = bool(PRACTICE.search(body))
     web = any(h.group(4) for h in heads)  # The Shadow Arts: and Pankrash's rings: every Tier IV ability in a branch that says so is a keystone
-    currents = "\n**Current: " in body or "\n**Limb: " in body
+    currents = "\n**Current: " in body or "\n**Limb: " in body or "\n**Bones: " in body
     _need(all(bool(h.group(3)) != side for h in heads) or web or currents or name in SIDE_BY_SIDE, name, "a keystone in every branch (or in none, for a companion art)")
     _need(not body[diagram.end():heads[0].start()].strip(), name, "text between the diagram and the first branch")
     if name in SIDE_BY_SIDE:

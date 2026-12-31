@@ -4768,6 +4768,8 @@ Wins in 100 for a party of four with one Leisure Kicks fighter. Each fighter fou
 
 ## Empty Palms, one and many
 
+The tree has changed shape since (see [Empty Palms, an open hand](#empty-palms-an-open-hand)).
+
 On 31 December 2026 [Empty Palms](styles.md#empty-palms) took the shape of open hands: one palm that becomes many on the left, many that become one on the right, and a calm middle. Of its 37 abilities 20 are left: 15 went into others and two are gone. The test compares fighters with the same XP: 12, 20, 37, 55 and 76 at Tiers I to V, with the Form.
 
 Wins in 100 for a party of four with one Empty Palms fighter. Each fighter fought 900 times in each kind of fight, which is good to about 2 points.
@@ -5032,6 +5034,46 @@ The same day the rule reached the other martial trees: nothing in a tree gets be
 
 - **Checked in the app's fights:** each new ability does what its text says, and does nothing until it's bought.
 - **Not measured yet:** win rates. When Pankrash lost its free improvements, most fighters lost 1 to 5 points at Tiers III to V.
+
+## Empty Palms, an open hand
+
+Later on 31 December 2026 [Empty Palms](styles.md#empty-palms) became one open hand, with an ability for each of its 27 bones and three keystones above the fingertips. That's 30, and there were 20. Ten of them are things that used to come free: a longer reach, a third palm, a surer parry, what *Ovis' Palm* does to a foe it throws into something, and so on. Now each is learned.
+
+Wins in 100 for a party of four with one Empty Palms fighter, for the same XP: 12, 20, 37, 55 and 76 at Tiers I to V, with the Form. Each fighter fought 900 times in each kind of fight, which is good to about 2 points.
+
+| Fighter | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| Thumb, then little finger | 57 | 71 | 72 | 73 | 88 |
+| Thumb and index finger | 56 | 71 | 70 | 73 | 86 |
+| Index finger, then ring | 60 | 70 | 71 | 77 | 89 |
+| Middle finger, then little | 61 | 74 | 73 | 75 | 88 |
+| Ring finger, then middle | 60 | 72 | 79 | 84 | 91 |
+| Little finger, then ring | 58 | 71 | 69 | 82 | 91 |
+| A bit of everything | 61 | 73 | 73 | 81 | 91 |
+| Before: many palms | 63 | 75 | 75 | 80 | 93 |
+| Before: the great palm | 56 | 65 | 77 | 82 | 91 |
+| Before: calm | 61 | 72 | 74 | 82 | 91 |
+| Sword Law | 66 | 70 | 72 | 71 | 86 |
+
+Alone, the same fighters:
+
+| Fighter | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| Thumb, then little finger | 74 | 78 | 73 | 75 | 84 |
+| Thumb and index finger | 75 | 77 | 69 | 76 | 84 |
+| Index finger, then ring | 82 | 82 | 84 | 92 | 94 |
+| Middle finger, then little | 82 | 88 | 86 | 89 | 93 |
+| Ring finger, then middle | 82 | 87 | 95 | 95 | 97 |
+| Little finger, then ring | 81 | 82 | 84 | 92 | 95 |
+| A bit of everything | 81 | 86 | 88 | 95 | 95 |
+| Sword Law | 87 | 84 | 83 | 82 | 89 |
+
+- **Most of the hand is about level with the tree it replaces**, though it buys more abilities for the same strength.
+- **The thumb is the weakest finger,** by up to 11 in a party at Tiers III and IV, and more alone. It's for one enormous foe, and the test has few of them. If it's too weak at the table, let *Handprint in the Street* do more first.
+- **The capstone is further away.** The quickest way there is 63 XP with the Form, before you pay for the capstone, and it was 38.
+- **Not played by the script:** reach, pushes, movement, cover, flyers, being Prone and the capstone. The index finger is mostly these.
+
+`python3 tools/combat-sim/empty_palms_fingers.py 450` runs both tables in under a minute.
 
 ## Still to test
 
