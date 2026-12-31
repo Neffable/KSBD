@@ -1080,7 +1080,8 @@
     var maxTags = S.weapon.relic && artifactRating() >= 2 ? 3 : 2;
     if (!S.override) S.weapon.tags = S.weapon.tags.slice(0, maxTags);
     if (!Array.isArray(S.weapon.kinds)) S.weapon.kinds = guessKinds(S.weapon);
-    S.weapon.kinds = S.weapon.kinds.filter(function (k) { return KINDS.indexOf(k) >= 0; });
+    S.weapon.kinds = oneKind(S.weapon);
+    S.hand.kinds = oneKind(S.hand);
     if (artifactRating() < 2) { S.weapon.relic = false; S.relicArmour = false; }
     if (!S.override) { var room = 3; S.consumables = S.consumables.filter(function (n) { return forOutside(n) || room-- > 0; }); }
     // Actions: 0 to 5. Dots past the free ones, and every dot above 3, are bought with XP (see xp()).
@@ -1855,11 +1856,17 @@
     // Builds saved before attack tags: read the kind off the weapon's name.
     var n = (w.name || "").toLowerCase(), s = byName(D.equipment.samples, w.name || "");
     if (s) return s.kinds.slice();
-    var k = [];
-    if (/sword|blade|knife|knives|dagger|axe|spear|jian|claw|cleaver|halberd|sabre|saber|katana|glaive|needle|scythe|edge/.test(n)) k.push("Bladed");
-    if (/fist|hand|unarmed|bare|knuckle|feet|kick|claw/.test(n)) k.push("Unarmed");
-    if (/bow/.test(n)) k.push("Bow");
-    return k;
+    if (/sword|blade|knife|knives|dagger|axe|spear|jian|cleaver|halberd|sabre|saber|katana|glaive|needle|scythe|edge/.test(n)) return ["Bladed"];
+    if (/fist|hand|unarmed|bare|knuckle|feet|kick|claw/.test(n)) return ["Unarmed"];
+    return /bow/.test(n) ? ["Bow"] : [];
+  }
+  // A weapon has one kind at most. Until 1 January 2027 it could have several: keep the one
+  // its name says, then the one their Form asks for, then the first.
+  function oneKind(w) {
+    var k = KINDS.filter(function (x) { return w.kinds.indexOf(x) >= 0; });
+    if (k.length < 2) return k;
+    var t = tree(formTree(S.form)), said = guessKinds(w)[0];
+    return [k.indexOf(said) >= 0 ? said : t && /^Unarmed/.test(t.needs || "") && k.indexOf("Unarmed") >= 0 ? "Unarmed" : k[0]];
   }
   // A style passive or Form that makes your Unarmed attacks Bladed too.
   function unarmedIsBladed() {
@@ -3083,7 +3090,7 @@
     KINDS.forEach(function (k) { var at = byName(E.attackTags, k); kindChips += chip(S.weapon.kinds.indexOf(k) >= 0, "wkind", k, esc(k), at ? at.text : ""); });
     var at = attackTags();
     w += '<div class="kc-row kc-row-top"><span class="kc-row-k">Kind</span><div class="kc-chips">' + kindChips + "</div></div>" +
-      '<p class="kc-hint">Attack tags are free. Your attacks with it are ' + (at.length ? at.join(", ") : "untagged") + ": style abilities with that word in a <span class='kx-need'>box</span> work with them.</p>";
+      '<p class="kc-hint">Pick one kind at most. It\'s free. Your attacks with it are ' + (at.length ? at.join(", ") : "untagged") + ": style abilities with that word in a <span class='kx-need'>box</span> work with them.</p>";
     h += section("Weapon", "", w);
     h += section("Your other hand", "", handPanel());
     var aw = armourWeight();
@@ -3957,14 +3964,14 @@
       case "creed": S.creed = S.creed === v ? "" : v; break;
       case "hand": S.hand.k = v; break;
       case "htag": flip(S.hand.tags, v, S.override ? null : 2); break;
-      case "hkind": flip(S.hand.kinds, v, null); break;
+      case "hkind": S.hand.kinds = S.hand.kinds[0] === v ? [] : [v]; break;
       case "rheld": S.relic.held = !S.relic.held; if (S.relic.held && S.hand.k === "empty") S.hand.k = "relic"; break;
       case "size": S.weapon.size = v; break;
       case "ranged": S.weapon.ranged = !S.weapon.ranged; break;
       case "wrelic": S.weapon.relic = !S.weapon.relic; break;
       case "arelic": S.relicArmour = !S.relicArmour; break;
       case "tag": flip(S.weapon.tags, v, S.override ? null : S.weapon.relic ? 3 : 2); break;
-      case "wkind": flip(S.weapon.kinds, v, null); break;
+      case "wkind": S.weapon.kinds = S.weapon.kinds[0] === v ? [] : [v]; break;
       case "cons": flip(S.consumables, v, S.override || forOutside(v) || carried() < 3 ? null : 0); break;
       case "armour": S.armour = v; if (v !== "Heavy") S.armourTag = ""; break;
       case "atag": S.armourTag = S.armourTag === v ? "" : v; break;
