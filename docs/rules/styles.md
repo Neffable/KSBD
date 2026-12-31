@@ -6,7 +6,7 @@ title: Martial style trees
 
 # Martial style trees
 
-Every martial art style in the lore is its own ability tree, built to the shape in [Experience and trees](trees.md#martial-styles-as-trees): a Form, three branches (four in two styles) of nine to thirteen nodes that split and rejoin, and a Tier V capstone. Every branch has at least two Tier I entry points. [Pilgrim Fist](#pilgrim-fist) is the exception: it has six roads that split and never meet again. Each tree also has several nodes that need a node from another style or a Word of the Art, and every tree connects to at least three others. Two entries are smaller on purpose: Five Elements Internal Technique and Fierce Horse Soul are [companion arts](#companion-arts), side trees of about a dozen abilities that you practise beside your main style. Pick a style to see its whole tree.
+Every martial art style in the lore is its own ability tree, built to the shape in [Experience and trees](trees.md#martial-styles-as-trees): a Form, three branches (four in two styles) of nine to thirteen nodes that split and rejoin, and a Tier V capstone. Every branch has at least two Tier I entry points. [Pilgrim Fist](#pilgrim-fist) is the exception: it has six roads that split and never meet again. Abilities that need two styles at once are on [Where Styles Meet](where-styles-meet.md). Two entries are smaller on purpose: Five Elements Internal Technique and Fierce Horse Soul are [companion arts](#companion-arts), side trees of about a dozen abilities that you practise beside your main style. Pick a style to see its whole tree.
 
 | Style | Kind | Needs | [Armour](#armour-in-a-form) |
 | --- | --- | --- | --- |
@@ -52,7 +52,7 @@ A Form you get for free, such as an heirloom style, has no extra cost.
 
 ## How to read a tree
 
-**Reading a tree.** The Form is learned first. Each branch has a theme and its own list of nodes. A node's Tier is the lowest Tier that can buy it, and **Needs** says which nodes you must own first: "A or B" means either, "A + B" means both, and "Node (Tree)" is a node from another tree. In The Shadow Arts, "Moth clan" means you belong to it. A node costs its Tier + 2 XP: 3 at Tier I up to 7 at Tier V, and a keystone 2 more (see [Experience and trees](trees.md#experience-growing-between-tiers)). *Active* nodes take a loadout slot and name the [turn slot](combat.md#turn-slots) they spend (*Active · Strike*), *passive* nodes are [always on](#always-on), whichever Form you're in, *gambits* are new gambits only this style can use (cost in brackets), *interrupts* use your one interrupt a round and, like passives, are always ready without a loadout slot, *upgrades* add to the technique they name and never take a slot, and a *stance* is a second Form for its tree (see below). Each branch ends in a Tier IV **keystone**, the branch's biggest technique, and the capstone needs two keystones (three in Twenty Five Purities, one in Pilgrim Fist, Crashing Wave, Ki Rata and Vertigo Bullet, one with the tricks of six clans in The Shadow Arts, any five wings in Krayu Mat, and *Shame* or *Both Hands* in Leisure Kicks). [Pankrash Circle Fighting](#pankrash-circle-fighting) has rings instead of branches: you can learn an ability once you know one that touches it, and all three keystones are on the innermost ring. [Invincible Heavy Crashing Wave](#invincible-heavy-crashing-wave) has currents, and one of its four has no keystone. [Pattram Sword Hand](#pattram-sword-hand) has six limbs, and three of them have no keystone. [Leisure Kicks](#leisure-kicks) is one staircase, and its branches are the colours of the steps. Statuses are defined in [Combat](combat.md#statuses). Each tree has a **Tree diagram** box above its branches: open it to see the whole tree, with lines for what each node needs. **Big powers need Halo**: a capstone, and any Tier IV active that works once a fight or once a story, can only be used at Halo 6 or more (see [Combat](combat.md#halo)). Using one doesn't lower your Halo.
+**Reading a tree.** The Form is learned first. Each branch has a theme and its own list of nodes. A node's Tier is the lowest Tier that can buy it, and **Needs** says which nodes you must own first: "A or B" means either, and "A + B" means both. In The Shadow Arts, "Moth clan" means you belong to it. A node costs its Tier + 2 XP: 3 at Tier I up to 7 at Tier V, and a keystone 2 more (see [Experience and trees](trees.md#experience-growing-between-tiers)). *Active* nodes take a loadout slot and name the [turn slot](combat.md#turn-slots) they spend (*Active · Strike*), *passive* nodes are [always on](#always-on), whichever Form you're in, *gambits* are new gambits only this style can use (cost in brackets), *interrupts* use your one interrupt a round and, like passives, are always ready without a loadout slot, *upgrades* add to the technique they name and never take a slot, and a *stance* is a second Form for its tree (see below). Each branch ends in a Tier IV **keystone**, the branch's biggest technique, and the capstone needs two keystones (three in Twenty Five Purities, one in Pilgrim Fist, Crashing Wave, Ki Rata and Vertigo Bullet, one with the tricks of six clans in The Shadow Arts, any five wings in Krayu Mat, and *Shame* or *Both Hands* in Leisure Kicks). [Pankrash Circle Fighting](#pankrash-circle-fighting) has rings instead of branches: you can learn an ability once you know one that touches it, and all three keystones are on the innermost ring. [Invincible Heavy Crashing Wave](#invincible-heavy-crashing-wave) has currents, and one of its four has no keystone. [Pattram Sword Hand](#pattram-sword-hand) has six limbs, and three of them have no keystone. [Leisure Kicks](#leisure-kicks) is one staircase, and its branches are the colours of the steps. Statuses are defined in [Combat](combat.md#statuses). Each tree has a **Tree diagram** box above its branches: open it to see the whole tree, with lines for what each node needs. **Big powers need Halo**: a capstone, and any Tier IV active that works once a fight or once a story, can only be used at Halo 6 or more (see [Combat](combat.md#halo)). Using one doesn't lower your Halo.
 
 **What you own is always on.** Every passive and interrupt you own, from every style, works in every Form and stance. So do their upgrades. Only what belongs to a Form itself changes with it: the Form's effect, and the nodes that say *Upgrade of* that Form or stance. You never check a list when you change.
 { #always-on }
@@ -108,7 +108,7 @@ A Form you get for free, such as an heirloom style, has no extra cost.
 **Attack tags: how styles combo.** Some abilities carry an [attack tag](equipment.md#attack-tags): Bladed, Unarmed, Bow, Gun and so on. It stands in a <span class="kx-need">Bladed</span> box in the corner of the ability. A tagged passive works only for attacks that carry its tag, whichever Form you're in. That's how styles combo: a Sword Law fighter who learned *All or Nothing* uses it with any blade, and a Pattram fighter, whose fists are Bladed, can use Sword Law's *Naked Instrument*. A tagged gambit, active or interrupt (*Cut the Tendon*, say) can only be used while you're armed for it: a Bladed one needs a Bladed weapon in your hand, or fists that count as Bladed. An upgrade of a tagged ability goes with it. A tag written *Unarmed or Thrown* means either, and *Unarmed + Bladed* means the attack must carry both. The Blunt box is different: it doesn't ask for anything, it says what the blow is. *Ovis' Palm* is an Unarmed blow with no edge, whatever is in your other hand, so no blade passive helps it. A few abilities have the box because their own text names the attack, as *Clean Line* does with "your next Bladed Strike": only the part the text names needs it.
 { #attack-tags }
 
-**Companion arts.** A companion art is a small tree that has a **practice** where other styles have a Form. The practice isn't a Form, so you never stand in it: you choose your Form from another style as usual, and everything you own in the companion art works beside it, without a loadout slot, its gambits and Strikes too. There are two of them, [Five Elements Internal Technique](#five-elements-internal-technique) and [Fierce Horse Soul](#fierce-horse-soul). Three limits keep a companion art a side dish. You can learn only **one companion art**. It still has to share your one interrupt a round with everything else you know. And Ki Rata shuts it out: while you're in *Single Point*, none of it works. No node in another tree needs one from a companion art, because you might have chosen the other. Nodes cost what they always do, and the capstone needs Halo 6 like any other.
+**Companion arts.** A companion art is a small tree that has a **practice** where other styles have a Form. The practice isn't a Form, so you never stand in it: you choose your Form from another style as usual, and everything you own in the companion art works beside it, without a loadout slot, its gambits and Strikes too. There are two of them, [Five Elements Internal Technique](#five-elements-internal-technique) and [Fierce Horse Soul](#fierce-horse-soul). Three limits keep a companion art a side dish. You can learn only **one companion art**. It still has to share your one interrupt a round with everything else you know. And Ki Rata shuts it out: while you're in *Single Point*, none of it works. Nothing on [Where Styles Meet](where-styles-meet.md) needs an ability from a companion art, because you might have chosen the other. Nodes cost what they always do, and the capstone needs Halo 6 like any other.
 { #companion-arts }
 
 **Bonuses add up.** Bonuses from different styles add up, on attacks as everywhere else: damage, to hit, boons, Armor ignored, Defense, HP, Guard, Armor and vigor. In Pattram's *Sword Hand* (+4 damage) with Sword Law's *Naked Instrument* (+1 damage), a Bladed fist gets +5 damage. Each bonus still needs what its own text asks for: the right [attack tag](#attack-tags), a Declared Strike, a bloodied foe and so on. A Form's bonus, and its upgrades', count only while you stand in that Form, and Ki Rata's *Single Point* still shuts out other styles' passives.
@@ -352,12 +352,12 @@ Force focused on a point smaller than a pin-prick. The most dangerous fist art o
 
 **Armour:** None. Nothing may weigh on the breath.
 
-**Form:** **Single Point**: your Unarmed Strikes deal extra damage equal to your Tier + 2 to a foe you've hit with a Press this turn.
+**Form:** **Single Point**: your Unarmed Strikes deal extra damage equal to your Tier + 2 to a foe you've Pressed this turn.
 
-- **Your limit** is Tier + 2 Flame (or 6, if that's higher). If you put more than your limit into a Strike or a Ki Rata technique, take 1 damage for each Flame past it, hit or miss, ignoring Armor.
-- **Focus.** If you're Dazed, Stunned, knocked Prone or lose a clash of wills in this Form, your focus breaks: until the start of your next turn, you lose Single Point's extra damage and you're Exposed to the next Strike against you.
-- **It stands alone.** In this Form, passives and interrupts from your other styles don't work, and neither does a companion art.
-- **It gets you hunted.** The first time each session anyone outside your party sees you use Ki Rata, the GM gains 1 Doom.
+- **Limit.** Tier + 2 Flame, or 6 if that's higher. For each Flame past it in a Strike or a Ki Rata technique, take 1 damage, hit or miss, ignoring Armor.
+- **Focus.** It breaks if you're Dazed, Stunned, knocked Prone or lose a clash of wills. Until the start of your next turn, you lose the extra damage and you're Exposed.
+- **Alone.** Passives and interrupts from your other styles don't work, and neither does a companion art.
+- **Hunted.** The first time each session anyone outside your party sees you use Ki Rata, the GM gains 1 Doom.
 
 **The point.** Start with any of the six Tier I abilities in the top row. Two side by side open the one between them, and any one keystone opens the capstone.
 { #the-point }
@@ -387,7 +387,6 @@ Force focused on a point smaller than a pin-prick. The most dangerous fist art o
 | II | **Stolen Moment** | Interrupt | Breathing Method + Coil Away | Once a fight, take one action at the start of any foe's turn. A foe you Pressed on your last turn still counts as Pressed. Your Unarmed Strikes deal extra damage equal to half your Tier (rounded up) to a foe that hasn't acted yet this round. |
 | III | **Ten Thousand Blows** | Active · Press | Two-Point Blow + Stolen Moment | A Press against one foe at Close: ten thousand blows in a moment. Its Guard drops by your Tier instead of 1. |
 | III | **Outside the Moment** | Upgrade of *Coil Away* | Stolen Moment + One Slow Breath | Once a fight, when you use Coil Away, you can spend 3 Flame to be gone before the blow lands: the Strike misses instead, and you may move one band. You can't do this while your focus is broken. |
-| III | **Wings on the Breath** | Upgrade of *Single Point* | Eight Points or Ten Thousand Blows or Outside the Moment or The 46th Strike + First Feather ([Krayu Mat and Aguray Mat](#krayu-mat-and-aguray-mat)) | Once a fight, on your turn, you can show your Krayu Mat Wings in Single Point without spending an action. They stay out through this turn and your next one, then fold safely. While these Wings are out, you can fly, your Strikes reach Short, and once a turn a Strike that hits deals extra damage equal to three times your Tier. A Strike that misses while they're out breaks your focus. If your focus breaks while they're out, they fold and you take damage equal to twice your Tier, ignoring Armor. |
 | IV | **Stop Time** | Active · Action | Ten Thousand Blows + Outside the Moment | Once a fight, take a full extra turn. Foes can't use interrupts during it. You can't use this while your focus is broken. If your focus breaks before the start of your next turn after it, take damage equal to three times your Tier, ignoring Armor. A Strike that misses during the extra turn breaks your focus. During it, a missed Strike costs you no Flame, and a Strike that hits a mob, or a foe two or more Tiers below you, defeats it outright: Total Life Obliteration. |
 
 **Branch: Gentle Forms** (the right side: holding your focus, and ending fights without blood). Keystone **Silent Voice**.
@@ -408,7 +407,7 @@ Force focused on a point smaller than a pin-prick. The most dangerous fist art o
 
     - **Who teaches it.** The last of the Monks of the Silent Voice, or their heirs. They killed anyone who learned a technique without their training. Your GM decides who does it now, and can spend the [Doom](foes.md#doom) as usual or keep it for the hunter's arrival.
     - **Focus that's already broken** can't break again until it comes back. If you're in the air when it breaks, you [fall](combat.md#height).
-    - **Techniques you have to hold.** If your focus breaks after *Stop Time*, you take its damage whatever Form you're in, and getting your focus back doesn't undo it. If *Wings on the Breath* is out too, you take only the bigger damage.
+    - **Techniques you have to hold.** If your focus breaks after *Stop Time*, you take its damage whatever Form you're in, and getting your focus back doesn't undo it. If *[Wings on the Breath](where-styles-meet.md#node-wings-on-the-breath)* is out too, you take only the bigger damage.
     - **What counts as Ki Rata.** Every node in the tables above, even one that needs a node from another style. Active techniques and gambits from other styles still work in this Form.
 
 
@@ -600,7 +599,10 @@ The edge of the hand made a blade. A killing school: devastating early, exhausti
 
 **Armour:** Light. It wears you out fast enough without plate.
 
-**Form:** **Sword Hand**: your Unarmed attacks are also Bladed, unless they're Blunt. You have breaths equal to your Might. Each Strike you make in this Form that's both Unarmed and Bladed costs one breath, hit or miss, and deals +4 damage. With no breath left you're winded (below).
+**Form:** **Sword Hand**: your Unarmed attacks are also Bladed, unless they're Blunt.
+
+- **Breaths.** You have breaths equal to your Might. Each Strike you make in this Form that's both Unarmed and Bladed costs one breath, hit or miss, and deals +4 damage.
+- **Winded.** With no breath left you're winded (below).
 
 **Out of breath.** Kill them before it happens.
 { #breath }
@@ -928,7 +930,10 @@ You can't hit snow. The wind of the blow carries it away. Drift until they're ti
 
 **Armour:** None. You can't carry any weight.
 
-**Form:** **Light Body**: you weigh almost nothing. Difficult features never slow you, and you can stand on water, branches, banners or falling debris. You have +1 Defense, but your Strikes deal half damage. You gather Drift when you move and when attacks miss you, and spend it all on one heavy Strike (below).
+**Form:** **Light Body**: you weigh almost nothing. Difficult features never slow you, and you can stand on water, branches, banners or falling debris.
+
+- **Light.** You have +1 Defense, but your Strikes deal half damage.
+- **Drift.** You gather Drift when you move and when attacks miss you, and spend it all on one heavy Strike (below).
 
 **Drift and weight.** You're light until you choose to be heavy, and heavy only for a moment.
 { #drift }
@@ -1330,7 +1335,10 @@ Your weapon leaves your hand, cuts, and comes back because you told it to. A beg
 | IV | A storm that crushes a foe, turns blows back or splits the field | Will alone |
 | V | *Blood Sated Sword Soul*, which cleaves mountains | Will alone, once a story |
 
-**Form:** **Answering Blade**: your Strikes and Presses reach Short, because your weapon flies out, cuts and returns to your hand. At the end of your turn, one foe at Short or closer takes 1 *orbit damage*. You command it out loud, with a word or a whistle, so this Form does nothing while you're Sealed.
+**Form:** **Answering Blade**: your Strikes and Presses reach Short, because your weapon flies out, cuts and returns to your hand.
+
+- **Orbit.** At the end of your turn, one foe at Short or closer takes 1 *orbit damage*.
+- **Voice.** You command it out loud, with a word or a whistle, so this Form does nothing while you're Sealed.
 
 **Orbit damage** is what your weapons do by themselves at the end of your turn. It needs no roll and can't be clashed, but Armor lowers it.
 
@@ -1479,7 +1487,10 @@ A shard of the shattered Worldstone teaches your body to be as hard as it is. Bl
 
 **Armour:** None. Your own skin is the armour.
 
-**Form:** **Gem Skin** (stance): +3 Armor while active, but your Strikes deal half damage. You start a fight with it on. Turning the skin off, or back on, is free, once on each of your turns, before you attack. [Changing](#change-form) to Gem Skin from another Form, or away from it, still costs an action.
+**Form:** **Gem Skin** (stance): +3 Armor while active, but your Strikes deal half damage.
+
+- **On and off.** You start a fight with it on. Turning the skin off, or back on, is free, once on each of your turns, before you attack.
+- **Other Forms.** [Changing](#change-form) to Gem Skin from another Form, or away from it, still costs an action.
 
 **The gem skin.** Being hard has one price, and nothing in this tree takes it away.
 { #the-gem-skin }
@@ -1552,7 +1563,10 @@ The road never ends, so neither do you. Pilgrims hit lightly, lose often and get
 
 **Armour:** Light. You wear what you can walk in all day.
 
-**Form:** **Road Stance**: moving a band on your own turn earns you a Mile, and you can hold up to 5. When a hit damages you, you can spend Miles to take 1 less damage for each. When a foe's Strike hits you, you learn its Lesson: you get +1 Defense against that foe.
+**Form:** **Road Stance**: moving a band on your own turn earns you a Mile, and you can hold up to 5.
+
+- **Miles.** When a hit damages you, you can spend Miles to take 1 less damage for each.
+- **Lessons.** When a foe's Strike hits you, you learn its Lesson: you get +1 Defense against that foe.
 
 **Miles and Lessons.** Both are gone when the fight ends, except the Lesson of a foe that defeated you.
 { #miles-and-lessons }
@@ -1573,7 +1587,6 @@ The road never ends, so neither do you. Pilgrims hit lightly, lose often and get
 | --- | --- | --- | --- | --- |
 | I | **Thank You for the Lesson** | Passive | Form | The first time each foe's Strike hits you in a fight, gain 2 Miles once the damage is done. |
 | II | **Studied Many Masters** | Upgrade of *Road Stance* | Thank You for the Lesson | A Lesson covers every foe of the same kind. |
-| III | **Ringside Lessons** | Passive | Studied Many Masters + Come and Try ([Pankrash Circle Fighting](#pankrash-circle-fighting)) | When a foe's Strike hits an ally at Close to you, you learn its Lesson too. |
 | III | **Lesson of the Silent Monk** | Upgrade of *Road Stance* | Studied Many Masters | When you Strike a foe whose Lesson you know, you can spend 3 Miles to ignore its Armor. |
 | IV | **The Master Who Lost** | Passive | Lesson of the Silent Monk | Your attacks ignore Scale against a foe whose Lesson you know. |
 
@@ -1584,7 +1597,6 @@ The road never ends, so neither do you. Pilgrims hit lightly, lose often and get
 | I | **Marching Song** | Active · Action | Form | Spend 1 Mile: allies within Short can each move one band, ignoring Withdraw, and get +2 Defense until your next turn. You hear it too, for +1 Defense. |
 | I | **Road Songs** | Passive | Marching Song | You start each fight with 2 Miles. |
 | II | **Verse and Refrain** | Upgrade of *Marching Song* | Marching Song | Marching Song reaches allies within Medium. |
-| II | **Warden's Song** | Passive | Marching Song + Quick Shot ([Shivering Arrow](#shivering-arrow)) | Allies who hear Marching Song get +1 to hit with ranged attacks until your next turn. |
 | II | **Steady Beat** | Passive | Road Songs | On a turn when you earn a Mile, you keep the beat: allies at Close get +1 to hit until your next turn, and you get +1 to hit with your Press this turn. |
 | II | **Shared Wager** | Active · Free | Steady Beat | Once a round, when an ally at Close clashes or is clashed, add up to your Tier in Flame from your own pool to their total. It doesn't use your interrupt. |
 | III | **Drum in the Chest** | Upgrade of *Steady Beat* | Steady Beat | While you keep the beat and hold 2 or more Miles, you and allies at Close get +1 Defense. |
@@ -1629,7 +1641,6 @@ The road never ends, so neither do you. Pilgrims hit lightly, lose often and get
 | II | **Bad Roads Make Hard Feet** | Passive | Second Wind | +1 Armor while bloodied. |
 | II | **Staff Sweep** | Gambit (2 Flame) | Road Behind the Blow | Your walking staff takes the target's legs: it's Prone. |
 | III | **Walk It Off** | Upgrade of *Road Stance* | Bad Roads Make Hard Feet | At the start of your turn, you can spend 1 Mile to clear one status. At a long rest, you clear one more Wound. |
-| III | **Road Doctor** | Passive | Heal on the Road + Walk On ([Medicine Palm](#medicine-palm)) | Heal on the Road also heals each ally who fought beside you, for half as much. |
 | III | **Bread and Salt** | Upgrade of *Heal on the Road* | Heal on the Road | Heal on the Road heals your Tier × 2. |
 | IV | **Get Back Up** | Passive | Walk It Off | If a hit would defeat you and you hold at least 4 Miles, you lose them all and stay up with HP equal to twice your Tier, Prone. |
 | IV | **Every Mile Behind It** | Upgrade of *Road Behind the Blow* | Staff Sweep | You can put as many Miles as you like behind a blow, and each one deals +3 damage instead of +1. |
@@ -1657,7 +1668,10 @@ Blood tastes of iron. Wake the iron in your weapon and it drinks from everyone i
 
 **Needs:** One weapon of iron or steel that you swing or throw, bonded to you with your own blood. Without it in hand, this Form does nothing.
 
-**Form:** **Drinking Edge**: your weapon has a Hunger from 0 to 3, starting each fight at 0, and your Strikes get +2 damage for each point of it. At the end of your turn, Hunger rises by 1 if you didn't drop a foe this turn. Then, if Hunger is 3, the weapon takes a drink from you or from an ally at Close (you choose which). When you drop a foe, Hunger falls to 0 and you regain HP equal to your Tier.
+**Form:** **Drinking Edge**: your weapon has a Hunger from 0 to 3, starting each fight at 0, and your Strikes get +2 damage for each point of it.
+
+- **Each turn.** At the end of your turn, Hunger rises by 1 if you didn't drop a foe this turn. Then, if Hunger is 3, the weapon takes a drink from you or from an ally at Close (you choose which).
+- **After a kill.** When you drop a foe, Hunger falls to 0 and you regain HP equal to your Tier.
 
 **The weapon.** It's awake, and it has to eat.
 
@@ -1732,7 +1746,10 @@ Nobody teaches this. Something bit you, or someone cursed you, and now moonlight
 
 **Armour:** Light. Leather stretches over a beast, and plate doesn't.
 
-**Form:** **Cursed Flesh**: once a fight, you can spend your free move to change into your beast. The beast has a Hide with 3 HP per Tier, which takes damage before your own HP does, and its Strikes get +1 damage. When you drop a foe as the beast, the Hide regains HP equal to your Tier.
+**Form:** **Cursed Flesh**: once a fight, you can spend your free move to change into your beast.
+
+- **The Hide.** The beast has a Hide with 3 HP per Tier, which takes damage before your own HP does, and its Strikes get +1 damage.
+- **After a kill.** When you drop a foe as the beast, the Hide regains HP equal to your Tier.
 
 **The curse.** The rest of this tree works only while you're the beast.
 { #the-curse }
@@ -2135,7 +2152,12 @@ The angels' art of standing between people and harm. You go after whoever is hur
 
 **Needs:** An angelic order to teach you. It's a [companion art](#companion-arts): it works beside any Form except Ki Rata's *Single Point*, and you can learn only one.
 
-**Practice:** **Relentless Pursuit** · Free: at the start of a fight, name one foe you can see as your **Quarry**. While you can see it, your free move toward it ignores difficult features and Withdraw, and you can't be pushed or made Immobile. If it's **Guilty**, you also can't be Dazed, Stunned or knocked Prone. A blow of yours that would drop your Quarry can leave it alive and helpless instead. Once a round, when another foe damages an ally you can see, you can make it your Quarry at once, for free, and keep your breath.
+**Practice:** **Relentless Pursuit** · Free: at the start of a fight, name one foe you can see as your **Quarry**.
+
+- **The chase.** While you can see it, your free move toward it ignores difficult features and Withdraw, and you can't be pushed or made Immobile.
+- **Guilty.** If it's **Guilty**, you also can't be Dazed, Stunned or knocked Prone.
+- **Alive.** A blow of yours that would drop your Quarry can leave it alive and helpless instead.
+- **New Quarry.** Once a round, when another foe damages an ally you can see, you can make it your Quarry at once, for free, and keep your breath.
 
 **The Quarry.** Everything in this art is about one foe at a time.
 

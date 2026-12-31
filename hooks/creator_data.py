@@ -512,10 +512,12 @@ def parse_trees(docs, fname, kind):
     trees = []
     for head, body in sections(text, 2):
         fm = re.search(r"^\*\*Form:\*\*\s+\*\*(.+?)\*\*(?: \(stance\))?:\s*(.*)$", body, flags=re.M)
-        # a Form with more than one rule may give each a bullet of its own, straight under it (Ki Rata)
-        more = re.match(r"\n\n((?:- .+\n)+)", body[fm.end():]) if fm else None
-        more = " ".join(re.sub(r"^\*\*[^*]+\.\*\* ", "", x[2:]) for x in more.group(1).strip().split("\n")) if more else ""
+        # a Form with more than one rule may give each a labelled bullet of its own, straight under it (Ki Rata)
         side = PRACTICE.search(body)
+        more = re.match(r"\n\n((?:- .+\n)+)", body[(fm or side).end():]) if fm or side else None
+        # "Label: the rule", on a line of its own; the cards show the lines (ruleLines in creator.js and play.js)
+        more = "".join("\n" + re.sub(r"^\*\*([^*]+)\.\*\* ", r"\1: ", x[2:]) for x in more.group(1).strip().split("\n")) if more else ""
+        form_text = lambda first: "\n".join(plain(x) for x in (first + more).split("\n"))
         if not fm and not side:
             continue
         where = f"{fname} ({head})"
@@ -533,12 +535,12 @@ def parse_trees(docs, fname, kind):
             t["armour"], t["armourWhy"] = (am.group(1), plain(am.group(2))) if am else ("Any", "")  # no line, no limit
         if side:
             _need(slot_ok(side.group(2)), where, "the practice's turn slot (Interrupt, say)")
-            t["form"] = {"name": plain(side.group(1)), "text": plain(side.group(3)), "slot": side.group(2)}
+            t["form"] = {"name": plain(side.group(1)), "text": form_text(side.group(3)), "slot": side.group(2)}
             heads = list(SIDE_BRANCH.finditer(body))
             _need(len(heads) >= 3 and [h.group(1) for h in heads].index("Shared") == len(heads) - 1, where,
                   "its 'Branch:' lines, then one 'Shared:' line")
         else:
-            t["form"] = {"name": plain(fm.group(1)), "text": plain(" ".join(x for x in (fm.group(2), more) if x))}
+            t["form"] = {"name": plain(fm.group(1)), "text": form_text(fm.group(2))}
             heads = list((WEB_BRANCH if web else BRANCH).finditer(body))
             if "\n**Arm: " in body or "\n**Face: " in body:
                 # Flying Snow's snowflake (styles.md#the-snowflake), where a ring joins the arms, and Diamond Soul's shard
@@ -674,7 +676,7 @@ def parse_trees(docs, fname, kind):
             rules["origins"] = ["Human", "Devil"]
         if re.search(r"GM approval required", needs):
             rules["gmApproval"] = True
-        if "passives and interrupts from your other styles don't work" in t["form"]["text"]:
+        if "Passives and interrupts from your other styles don't work" in t["form"]["text"]:
             rules["alone"] = True  # Ki Rata: nothing from other trees works in this Form
         m = re.search(r"Form costs (\d+) XP", needs)
         if m:
@@ -1128,6 +1130,58 @@ def parse_xp(docs):
     return {"creation": int(c.group(1)), "thresholds": [0] + [int(x) for x in m.groups()]}
 
 
+MEET_PAGE = "where-styles-meet.md"
+MEET = "Where Styles Meet"
+ANY_TRICK = "any Tier I trick"  # of the Shadow Arts: whichever one they know
+
+
+def parse_meet(docs, trees):
+    """Where Styles Meet: abilities that need one named ability from each of two styles and
+    belong to neither. Shaped like a tree with no Form, no capstone and no picture, and kept
+    out of "trees"; the creator saves what is known under the page's name."""
+    by, nodes = {t["name"]: t for t in trees}, []
+    taken = {n["name"] for t in trees for n in t["nodes"]}
+    for bi, (head, body) in enumerate(x for x in sections(read(docs, MEET_PAGE), 2) if x[0].startswith("Tier ")):
+        rows = table(body)
+        _need(rows and rows[0] == ["Tier", "Ability", "Type", "Needs", "Effect"], MEET_PAGE, f"the table of {head}")
+        for tier, name, typ, needs, eff in rows[1:]:
+            name, tc, groups = plain(name), type_cell(typ), _needs(needs)
+            _need("Tier " + tier.strip() == head, MEET_PAGE, f"{name} under its own Tier")
+            _need(tc and tc[0] in TYPES and name not in taken, MEET_PAGE, f"the type and a name of its own for {name}")
+            _need(len(groups) == 2, MEET_PAGE, f"one ability from each of two styles for {name}")
+            n = {"name": name, "tier": roman(tier.strip()), "branch": bi, "type": tc[0], "slot": tc[1], "cost": tc[2], "upgrades": tc[3], "text": plain(eff)}
+            styles = []
+            for g in groups:  # "A or B (Style)": the style of the last one is every one's
+                t = by.get(g[-1]["t"])
+                _need(t and t["kind"] == "style" and t["name"] not in styles, MEET_PAGE, f"two different styles for {name}")
+                styles.append(t["name"])
+                for a in g:
+                    a["t"] = t["name"]
+                    if a["n"] == ANY_TRICK and t.get("clans"):
+                        a["trick"] = 1
+                        continue
+                    k = next((x for x in t["nodes"] if x["name"] == a["n"]), None)
+                    _need(k and k["tier"] <= n["tier"], MEET_PAGE, f"'{a['n']}' in {t['name']}, no later than {name}")
+            n["needs"], n["styles"] = groups, styles
+            # the style whose Form it works in, if only one: the one it upgrades, or whose Drift, Lessons or beast it speaks of
+            for t in styles:
+                f = by[t]["form"]["name"]
+                if n["upgrades"] == f or n["type"] != "Upgrade" and own_form(t, f, n):
+                    n["form"] = t
+            _need(n["type"] != "Upgrade" or n.get("form"), MEET_PAGE, f"the Form that {name} upgrades")
+            if tc[4]:
+                n["tag"] = tc[4]
+            box = weapon_box(n, [])
+            if not box and n["type"] == "Upgrade" and by[n["form"]]["needs"].startswith("Unarmed") and " gun " not in n["text"]:
+                box = ["Blunt" if " is Blunt" in by[n["form"]]["form"]["text"] else "Unarmed"]  # as in that style's own tree
+            if box:
+                n["weapon"] = box
+            nodes.append(n)
+    _need(nodes, MEET_PAGE, "the abilities")
+    return {"name": MEET, "kind": "meet", "tagline": "Abilities that need one from each of two styles.", "needs": "",
+            "branches": [{"name": "Tier " + r, "theme": "", "keystone": None} for r in ("II", "III")], "nodes": nodes}
+
+
 def build(docs):
     discs, fated, plays = parse_disciplines(docs)
     paths = parse_paths(docs)
@@ -1152,6 +1206,7 @@ def build(docs):
         "disciplines": discs,
         "fated": fated,
         "trees": styles,
+        "meet": parse_meet(docs, styles),
         "art": art,
         "equipment": parse_equipment(docs),
         "relics": parse_relics(docs),

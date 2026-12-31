@@ -21,7 +21,7 @@ const srv = http.createServer((q, s) => {
     const r = await p.evaluate(() => {
       const K = KSBDCreator, R = document.querySelector('#ksbd-creator'), out = { bad: [], long: [] };
       K.S.tab = 'trees'; K.S.tier = 5; K.render();
-      const names = [...document.querySelectorAll('.kc-titem')].map(x => x.querySelector('span').textContent);
+      const names = [...document.querySelectorAll('.kc-titem')].map(x => x.querySelector('span').textContent).filter(n => n !== K.D.meet.name); // Where Styles Meet isn't a tree
       out.trees = names.length;
       const seen = new Set();
       for (const view of ['map', 'list']) for (const t of names) {
