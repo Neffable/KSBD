@@ -78,6 +78,7 @@
       moon: 1, newMoon: false, // Howl of the Cursed as a moon, and whether to say so (see newMoon)
       spiral: 1, newSpiral: false, // Vertigo Bullet as a spiral, and whether to say so (see newSpiral)
       flake: 1, newFlake: false, // Flying Snow as a snowflake, and whether to say so (see newFlake)
+      stairs: 1, newStairs: false, // Leisure Kicks as a staircase, and whether to say so (see newStairs)
       oak: 1, newOak: false, // Pattram Sword Hand as an oak, and whether to say so (see newOak)
       rings: 1, newRings: false, // Pankrash as rings, and whether to say so (see newRings)
       attributes: attrs, perks: 1, respread: false, // Attributes give perks, and whether their dots can still be moved for free (see fromSaved)
@@ -114,6 +115,7 @@
     if (s.moon !== 1) b.moon = 0; // and a beast theirs (newMoon)
     if (s.spiral !== 1) b.spiral = 0; // and a gunfighter theirs (newSpiral)
     if (s.flake !== 1) b.flake = 0; // and a dancer of Flying Snow theirs (newFlake)
+    if (s.stairs !== 1) b.stairs = 0; // and a Leisure Kicks fighter theirs (newStairs)
     if (s.oak !== 1) b.oak = 0; // and a Pattram killer theirs (newOak)
     if (s.rings !== 1) b.rings = 0; // and a Pankrash fighter theirs (newRings)
     // (people is a Servant's species, by its old name: "" or a species that's gone gets the first, OWN is their own)
@@ -126,7 +128,7 @@
     return b;
   }
 
-  var WEIGHTS = ["None", "Light", "Heavy"], PILGRIM = "Pilgrim Fist", PANKRASH = "Pankrash Circle Fighting", SHADOW = "The Shadow Arts", FIVE = "Five Elements Internal Technique", KIRATA = "Ki Rata", HOWL = "Howl of the Cursed", BLADE = "Murderous Blade", KRAYU = "Krayu Mat and Aguray Mat", VERTIGO = "Vertigo Bullet", CRASHING = "Invincible Heavy Crashing Wave", SNOW = "Flying Snow", PATTRAM = "Pattram Sword Hand"; // up here because the first normalize() needs them
+  var WEIGHTS = ["None", "Light", "Heavy"], PILGRIM = "Pilgrim Fist", PANKRASH = "Pankrash Circle Fighting", SHADOW = "The Shadow Arts", FIVE = "Five Elements Internal Technique", KIRATA = "Ki Rata", HOWL = "Howl of the Cursed", BLADE = "Murderous Blade", KRAYU = "Krayu Mat and Aguray Mat", VERTIGO = "Vertigo Bullet", CRASHING = "Invincible Heavy Crashing Wave", SNOW = "Flying Snow", PATTRAM = "Pattram Sword Hand", KICKS = "Leisure Kicks"; // up here because the first normalize() needs them
   var S;
   try { S = ARENA ? null : JSON.parse(localStorage.getItem(STORE)); } catch (e) { S = null; }
   S = S && S.v === 1 ? fromSaved(S) : blank();
@@ -639,6 +641,13 @@
     S.newOak = onlyNeeded(PATTRAM);
   }
 
+  // And Leisure Kicks became a staircase
+  function newStairs() {
+    if (S.stairs === 1) return;
+    S.stairs = 1;
+    S.newStairs = onlyNeeded(KICKS);
+  }
+
   // Take back everything somebody knows of one tree but its Form and what they need for another tree. The XP comes
   // back by itself, because it's counted from what they know. Says whether anything went.
   function onlyNeeded(name) {
@@ -803,6 +812,7 @@
     newSpiral();
     newFlake();
     newOak();
+    newStairs();
     // the stance you fight in, renamed since
     var oldStance = ((D.legacyNodes || {})[formTree(S.form)] || {})[formStance(S.form)];
     if (oldStance) S.form = formTree(S.form) + "::" + oldStance;
@@ -2089,7 +2099,7 @@
     D.trees.forEach(function (t) { mobile += opt(t.name, t.name + ((S.nodes[t.name] || []).length ? " (" + S.nodes[t.name].length + ")" : ""), t.name === viewTree); });
     mobile += "</select></label>";
 
-    var help = '<p class="kc-hint">Tap a node to learn it, tap again to forget it. A node costs its Tier + 2 XP (3 at Tier I, 7 at Tier V), and a keystone 2 more. It needs its Tier and the nodes under "Needs" ("or" means either one; some are in another tree). Upgrades add to a technique you own and never take a loadout slot. Each branch ends in a keystone, and the capstone needs Tier V and two keystones (three in Twenty Five Purities, one in Pilgrim Fist, Crashing Wave, Ki Rata and Vertigo Bullet, one with the tricks of six clans in the Shadow Arts, and any five wings in Krayu Mat). Pankrash has rings in place of branches: any two nodes on a ring open the next one in. Crashing Wave has currents: each node opens the ones it flows into. Ki Rata narrows to a point: any two nodes side by side open the one between them. Howl of the Cursed is a moon that fills: start anywhere in the crescent, and each node opens the ones joined to it. Pattram Sword Hand is an oak with six limbs: each node opens the next one out. Krayu Mat has one way up: each stage opens the wings beside it, and any three petals of Aguray Mat open the flower. Murderous Blade is a heart with the weapon through it: each node opens the ones its veins reach on the other side of the blade. Vertigo Bullet is three grooves that spiral out from the gun: each node opens the next, and a white arrow is a shortcut to another groove. A Stance node is a second Form for its tree: pick the one you start in on the Stances and loadout step. It never takes a loadout slot. A companion art is a small tree without keystones that works in any Form except Ki Rata\'s; you can learn one. In Five Elements you start at any element, and each one opens the next.' +
+    var help = '<p class="kc-hint">Tap a node to learn it, tap again to forget it. A node costs its Tier + 2 XP (3 at Tier I, 7 at Tier V), and a keystone 2 more. It needs its Tier and the nodes under "Needs" ("or" means either one; some are in another tree). Upgrades add to a technique you own and never take a loadout slot. Each branch ends in a keystone, and the capstone needs Tier V and two keystones (three in Twenty Five Purities, one in Pilgrim Fist, Crashing Wave, Ki Rata and Vertigo Bullet, one with the tricks of six clans in the Shadow Arts, any five wings in Krayu Mat, and Shame or Both Hands in Leisure Kicks). Pankrash has rings in place of branches: any two nodes on a ring open the next one in. Crashing Wave has currents: each node opens the ones it flows into. Ki Rata narrows to a point: any two nodes side by side open the one between them. Howl of the Cursed is a moon that fills: start anywhere in the crescent, and each node opens the ones joined to it. Pattram Sword Hand is an oak with six limbs: each node opens the next one out. Krayu Mat has one way up: each stage opens the wings beside it, and any three petals of Aguray Mat open the flower. Murderous Blade is a heart with the weapon through it: each node opens the ones its veins reach on the other side of the blade. Vertigo Bullet is three grooves that spiral out from the gun: each node opens the next, and a white arrow is a shortcut to another groove. A Stance node is a second Form for its tree: pick the one you start in on the Stances and loadout step. It never takes a loadout slot. A companion art is a small tree without keystones that works in any Form except Ki Rata\'s; you can learn one. In Five Elements you start at any element, and each one opens the next.' +
       (x.lines.length ? " Spent so far: " + esc(x.lines.join(" · ")) + "." : "") + "</p>";
     var t = tree(viewTree), block = treeBlock(t);
     var v = '<div class="kc-tview"' + kwin(t.name) + '><header class="kc-thead"><div><h3>' + esc(t.name) + '</h3><p class="kc-card-s">' + esc(t.tagline) + "</p></div>" +
@@ -2110,6 +2120,7 @@
     if (t.name === VERTIGO && S.newSpiral) v += '<div class="kc-needs kc-respread"><b>Vertigo Bullet is a spiral now</b><p>Start at the gun and follow a groove outward. Each ability opens the next, and a white arrow is a shortcut to another groove. This character can choose their way out again: they keep Barrel to the Chest, and the XP they spent on the rest is back.</p>' + chip(false, "newspiral", "", "Got it") + "</div>";
     if (t.name === SNOW && S.newFlake) v += '<div class="kc-needs kc-respread"><b>Flying Snow is a snowflake now</b><p>Start in the middle and grow outward: each ability opens the ones it\u2019s joined to. This character can choose their arms again: they keep Light Body, and the XP they spent on the rest is back.</p>' + chip(false, "newflake", "", "Got it") + "</div>";
     if (t.name === PATTRAM && S.newOak) v += '<div class="kc-needs kc-respread"><b>Pattram Sword Hand is an oak now</b><p>Start on any of its six limbs and go out along it. Low limbs help you early in a fight, and high ones once you\'re out of breath. This character can choose their way up again: they keep Sword Hand and anything another style needs, and the XP they spent on the rest is back.</p>' + chip(false, "newoak", "", "Got it") + "</div>";
+    if (t.name === KICKS && S.newStairs) v += '<div class="kc-needs kc-respread"><b>Leisure Kicks is a staircase now</b><p>Start on either of the first two steps. Every step opens the next two, so you can always skip one. This character can choose their way up again: they keep Beneath My Feet and anything another style needs, and the XP they spent on the rest is back.</p>' + chip(false, "newstairs", "", "Got it") + "</div>";
     if (t.name === SHADOW && S.newWeb) v += '<div class="kc-needs kc-respread"><b>The Shadow Arts is a web now</b><p>You start in your own clan and steal from the clans next door. This character keeps Clan Initiate, and the XP they spent on the rest is back. They can choose their clan again below, until you tap the button.</p>' + chip(false, "newweb", "", "Got it") + "</div>";
     if (t.name === FIVE && S.newCircle) v += '<div class="kc-needs kc-respread"><b>Five Elements is a circle now</b><p>Start at any element, and each one opens the next. This character keeps Morning Calisthenics, and the XP they spent on the rest is back.</p>' + chip(false, "newcircle", "", "Got it") + "</div>";
     if (t.name === PURITIES) v += lossPanel();
@@ -3244,6 +3255,7 @@
       case "newmoon": S.newMoon = false; break;
       case "newspiral": S.newSpiral = false; break;
       case "newflake": S.newFlake = false; break;
+      case "newstairs": S.newStairs = false; break;
       case "newoak": S.newOak = false; break;
       case "newweb": S.newWeb = false; break;
       case "advadd": {

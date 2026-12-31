@@ -40,7 +40,7 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 
 ## How to read a tree
 
-**Reading a tree.** The Form is the root and is learned first. Each branch has a theme and its own list of nodes. A node's Tier is the lowest Tier that can buy it, and **Needs** says which nodes you must own first: "A or B" means either, "A + B" means both, and "Node (Tree)" is a node from another tree. In The Shadow Arts, "Moth clan" means you belong to it. A node costs its Tier + 2 XP: 3 at Tier I up to 7 at Tier V, and a keystone 2 more (see [Experience and trees](trees.md#experience-growing-between-tiers)). *Active* nodes take a loadout slot and name the [turn slot](combat.md#turn-slots) they spend (*Active · Strike*), *passive* nodes are [always on](#always-on), whichever Form you're in, *gambits* are new gambits only this style can use (cost in brackets), *interrupts* use your one interrupt a round and, like passives, are always ready without a loadout slot, *upgrades* add to the technique they name and never take a slot, and a *stance* is a second Form for its tree (see below). Each branch ends in a Tier IV **keystone**, the branch's biggest technique, and the capstone needs two keystones (three in Twenty Five Purities, one in Pilgrim Fist, Crashing Wave, Ki Rata and Vertigo Bullet, one with the tricks of six clans in The Shadow Arts, and any five wings in Krayu Mat). [Pankrash Circle Fighting](#pankrash-circle-fighting) has rings instead of branches: any two abilities on a ring open the next ring in, and all three keystones are on the innermost one. [Invincible Heavy Crashing Wave](#invincible-heavy-crashing-wave) has currents, and one of its four has no keystone. [Pattram Sword Hand](#pattram-sword-hand) has six limbs, and three of them have no keystone. Statuses are defined in [Combat](combat.md#statuses). Each tree has a **Tree diagram** box above its branches: open it to see the whole tree, with lines for what each node needs. **Big powers need Halo**: a capstone, and any Tier IV active that works once a fight or once a story, can only be used at Halo 6 or more (see [Combat](combat.md#halo)). Using one doesn't lower your Halo.
+**Reading a tree.** The Form is the root and is learned first. Each branch has a theme and its own list of nodes. A node's Tier is the lowest Tier that can buy it, and **Needs** says which nodes you must own first: "A or B" means either, "A + B" means both, and "Node (Tree)" is a node from another tree. In The Shadow Arts, "Moth clan" means you belong to it. A node costs its Tier + 2 XP: 3 at Tier I up to 7 at Tier V, and a keystone 2 more (see [Experience and trees](trees.md#experience-growing-between-tiers)). *Active* nodes take a loadout slot and name the [turn slot](combat.md#turn-slots) they spend (*Active · Strike*), *passive* nodes are [always on](#always-on), whichever Form you're in, *gambits* are new gambits only this style can use (cost in brackets), *interrupts* use your one interrupt a round and, like passives, are always ready without a loadout slot, *upgrades* add to the technique they name and never take a slot, and a *stance* is a second Form for its tree (see below). Each branch ends in a Tier IV **keystone**, the branch's biggest technique, and the capstone needs two keystones (three in Twenty Five Purities, one in Pilgrim Fist, Crashing Wave, Ki Rata and Vertigo Bullet, one with the tricks of six clans in The Shadow Arts, any five wings in Krayu Mat, and *Shame* or *Both Hands* in Leisure Kicks). [Pankrash Circle Fighting](#pankrash-circle-fighting) has rings instead of branches: any two abilities on a ring open the next ring in, and all three keystones are on the innermost one. [Invincible Heavy Crashing Wave](#invincible-heavy-crashing-wave) has currents, and one of its four has no keystone. [Pattram Sword Hand](#pattram-sword-hand) has six limbs, and three of them have no keystone. [Leisure Kicks](#leisure-kicks) is one staircase, and its branches are the colours of the steps. Statuses are defined in [Combat](combat.md#statuses). Each tree has a **Tree diagram** box above its branches: open it to see the whole tree, with lines for what each node needs. **Big powers need Halo**: a capstone, and any Tier IV active that works once a fight or once a story, can only be used at Halo 6 or more (see [Combat](combat.md#halo)). Using one doesn't lower your Halo.
 
 **What you own is always on.** Every passive and interrupt you own, from every style, works in every Form and stance. So do their upgrades. Only what belongs to a Form itself changes with it: the Form's effect, and the nodes that say *Upgrade of* that Form or stance. You never check a list when you change.
 { #always-on }
@@ -106,7 +106,7 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 
     Attack tags let styles combo where the fiction says they should. The "best one" rule keeps a combo about breadth (new riders) rather than piling the same number twice, so the strongest single-style builds stay the ceiling.
 
-**Trees with a shape of their own.** Twenty Five Purities has a fourth branch, and its capstone asks for three keystones, each of which takes something from you for good. Pilgrim Fist is six roads that never meet again. Flying Snow is [a snowflake](styles/flying-snow.md#the-snowflake): start in the middle and grow outward along six matching arms. Crashing Wave is currents that meet and split on their way down, and each level works only once you've sunk that far. Vertigo Bullet is [three grooves](styles/vertigo-bullet.md#the-grooves) that spiral out from the gun, with shortcuts between them. Krayu Mat is [an angel coming out of its armour](styles/krayu-mat-and-aguray-mat.md#the-way-out): you climb the middle, each stage opens two wings, and Aguray Mat goes down the other way. Pattram Sword Hand is [a low oak](styles/pattram-sword-hand.md#the-oak): the lower the limb, the earlier in a fight it helps you. The Shadow Arts is [a web](styles/the-shadow-arts.md#the-web): thirteen clans in a ring, and you start in yours. Five Elements Internal Technique is [a circle](styles/five-elements-internal-technique.md#the-circle): start at any element, and each one opens the next.
+**Trees with a shape of their own.** Twenty Five Purities has a fourth branch, and its capstone asks for three keystones, each of which takes something from you for good. Pilgrim Fist is six roads that never meet again. Flying Snow is [a snowflake](styles/flying-snow.md#the-snowflake): start in the middle and grow outward along six matching arms. Crashing Wave is currents that meet and split on their way down, and each level works only once you've sunk that far. Vertigo Bullet is [three grooves](styles/vertigo-bullet.md#the-grooves) that spiral out from the gun, with shortcuts between them. Krayu Mat is [an angel coming out of its armour](styles/krayu-mat-and-aguray-mat.md#the-way-out): you climb the middle, each stage opens two wings, and Aguray Mat goes down the other way. Pattram Sword Hand is [a low oak](styles/pattram-sword-hand.md#the-oak): the lower the limb, the earlier in a fight it helps you. Leisure Kicks is [a staircase](styles/leisure-kicks.md#the-staircase): every step opens the next two, so you can always skip one. The Shadow Arts is [a web](styles/the-shadow-arts.md#the-web): thirteen clans in a ring, and you start in yours. Five Elements Internal Technique is [a circle](styles/five-elements-internal-technique.md#the-circle): start at any element, and each one opens the next.
 
 ??? note "Design note"
 
@@ -691,72 +691,55 @@ Pride with legs. You fight with your hands in your sleeves, because nobody here 
 - **Worthy after all.** If the killing blow doesn't drop the foe, hit or miss, you lose all your Contempt.
 - **Silk and wine.** With 2 or more dots of Resources (see [Merits](beyond-combat.md#merits)), you start each fight with 1 Contempt.
 
+**The staircase.** The tree is one long stair of 18 steps up to the abbess's house, and the capstone is the door at the top. Start on either of the first two steps. Every step opens the next two, so you can climb them one at a time or stride over one, but never over two in a row. The colours are placed so you can climb on any two and skip the third all the way up. Skipped steps never close: go back down for one whenever you like.
+{ #the-staircase }
+
 ???+ info "Tree diagram"
 
     ![Leisure Kicks tree diagram](tree-diagrams/leisure-kicks.svg){ loading=lazy .ktree }
 
     [Open it full size](tree-diagrams/leisure-kicks.svg).
 
-**Branch: Faster Than the Eye** (flurries of kicks). Keystone **Rain of Heels**.
+**Branch: Faster Than the Eye** (the red steps: how you kick). Keystone **Rain of Heels**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Flicker Kick** | Passive · Unarmed | Form | None of your Presses can be answered by an interrupt. |
-| I | **Light Toes** | Passive · Unarmed | Form | Your first Press each fight gives 1 more Contempt. |
-| I | **Long Legs** | Passive · Unarmed | Form | Your Presses reach Short. |
-| II | **Two Kicks** | Active · Press | Flicker Kick | Make two Presses. The second gives no Flame. |
-| II | **Sweep** | Active · Press | Flicker Kick or Light Toes | A Press that also knocks the target Prone on a hit. |
-| II | **Kick Them While Down** | Passive · Unarmed | Flicker Kick or Light Toes | +2 to hit Prone foes. |
-| II | **Longer Legs** | Upgrade of *Long Legs* | Long Legs | After a Press hit this turn, your kicks also reach Short when you Strike. |
-| II | **Hook the Ankle** | Upgrade of *Long Legs* | Long Legs | A Press that hits from Short also pulls the target to Close. |
-| II | **Wolf Kicks** | Passive · Unarmed | Long Legs + Wolf's Partner ([The Shadow Arts](#the-shadow-arts)) | Once a round, while an ally is at Close to your target, your Press from Short gives 1 more Contempt. |
-| III | **Kick the Head Off** | Passive · Unarmed | Two Kicks | If both kicks of Two Kicks are at the same foe, it's also Dazed, once a fight for each foe. |
-| III | **Both Feet** | Upgrade of *Two Kicks* | Two Kicks | If both kicks of Two Kicks are at the same foe, you may also push it one band. |
-| III | **Spinning Sweep** | Upgrade of *Sweep* | Sweep | Sweep also knocks Prone a second foe at Close to the target. |
-| III | **Kick Out of the Ring** | Passive | Sweep + Pankration Hold ([Pankrash Circle Fighting](#pankrash-circle-fighting)) | A Sweep against a foe you're holding also pushes it one band when you let go. |
-| III | **Kicked Off the Leaf** | Passive | Two Kicks + Fingertip Push ([Flying Snow](#flying-snow)) | After your second Press hit in a turn, move one band for free, ignoring Withdraw. |
-| IV | **Rain of Heels** | Active · Press | Kick the Head Off or Both Feet | Make a Press against every foe at Close, then move one band. |
-| IV | **Land Kicking** | Upgrade of *Rain of Heels* | Rain of Heels | After Rain of Heels moves you, make one Press against a foe at Close to where you land. |
+| I | **Flicker Kick** | Passive · Unarmed | Form | None of your Presses can be answered by an interrupt. Your first Press each fight gives 1 more Contempt. |
+| I | **Long Legs** | Passive · Unarmed | Flicker Kick or Is That All? | Your Presses reach Short. From Tier II, after a Press hit this turn your kicks also reach Short when you Strike, and a Press that hits from Short pulls the target to Close. |
+| II | **Two Kicks** | Active · Press | Fine Silk or The Sleeve Falls Back | Make two Presses. The second gives no Flame. |
+| II | **Sweep** | Active · Press | Two Kicks or Mock the Fallen | A Press that also knocks the target Prone on a hit. You can't be knocked Prone yourself, and difficult features never slow you. From Tier III, Sweep also knocks Prone a second foe at Close to the target. |
+| III | **Kick the Head Off** | Passive · Unarmed | Pour Another or They All Saw That | When your kicks hit the same foe twice in a turn, you may push it one band. Once a fight for each foe, it's also Dazed. |
+| III | **Heel on the Neck** | Passive | Kick the Head Off or Den of Sin | A foe you've knocked Prone needs an action, not its free move, to stand. You get +2 to hit Prone foes. |
+| IV | **Rain of Heels** | Active · Press | Don't Touch the Silk or Nobody Gets Up | Make a Press against every foe at Close, then move one band. From Tier V, after it moves you, make one more Press against a foe at Close to where you land. |
 
-**Branch: Den of Sin** (taunts, silk and good wine). Keystone **Shame**.
+**Branch: Den of Sin** (the violet steps: how you taunt). Keystone **Shame**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Is That All?** | Passive | Form | A foe whose attack misses you gains Hatred of you until the end of its next turn. |
-| I | **Fine Silk** | Passive | Form | The first time each fight that a Strike would cost you Contempt, it doesn't. You had the good robe on. |
-| I | **Stand on One Foot** | Passive | Form | You can't be knocked Prone, and difficult features never slow you. |
-| II | **Mock the Fallen** | Passive | Is That All? | When a foe misses you, it can't clash with you or use an interrupt against you until the end of your next turn. |
-| II | **Not Even Looking** | Upgrade of *Is That All?* | Is That All? | A foe you Press gains the same Hatred. |
-| II | **Too Angry to Aim** | Passive | Is That All? | Foes with Hatred of you take a curse on Strikes against you. |
-| II | **Pour Another** | Active · Action | Is That All? or Fine Silk | Once a fight, stop for a drink: gain 2 Contempt. Every foe within Short gains Hatred of you. |
-| II | **Bribes and Favours** | Passive | Fine Silk | Once an adventure, buy a favour from somebody in office with no roll: a gate opens, or a magistrate looks the other way. They'll want one back. |
-| III | **Den of Sin** | Passive | Mock the Fallen or Pour Another | At the start of your turn, gain 1 Contempt if two or more foes are at Close. |
-| III | **Laugh at Them** | Upgrade of *Mock the Fallen* | Mock the Fallen | Your Strikes against a foe you've mocked also get +1 boon. |
-| III | **Deeper Into Trouble** | Passive · Unarmed | Mock the Fallen | Your Strikes deal +2 damage to foes with Hatred of you. |
-| III | **Don't Touch the Silk** | Interrupt | Fine Silk | When hit by a foe at Close, push it one band and move one band away. |
-| IV | **Shame** | Passive | Den of Sin or Laugh at Them | The first time each foe misses you in a fight, it can't attack anyone but you until the end of its next turn. |
+| I | **Is That All?** | Passive | Form | A foe whose attack misses you gains Hatred of you until the end of its next turn. From Tier II, so does a foe you Press, and foes with Hatred of you take a curse on Strikes against you. |
+| I | **Fine Silk** | Passive | Is That All? or Long Legs | The first time each fight that a Strike would cost you Contempt, it doesn't. You had the good robe on. From Tier II, once an adventure, buy a favour from somebody in office with no roll: a gate opens, or a magistrate looks the other way. They'll want one back. |
+| II | **Mock the Fallen** | Passive | The Sleeve Falls Back or Two Kicks | When a foe misses you, it can't clash with you or use an interrupt against you until the end of your next turn. From Tier III, your Strikes against it also get +1 boon. |
+| II | **Pour Another** | Active · Action | Mock the Fallen or Sweep | Once a fight, stop for a drink: gain 2 Contempt. Every foe within Short gains Hatred of you. |
+| III | **Den of Sin** | Passive | They All Saw That or Kick the Head Off | At the start of your turn, gain 1 Contempt if two or more foes are at Close. Your Strikes deal +2 damage to foes with Hatred of you. |
+| III | **Don't Touch the Silk** | Interrupt | Den of Sin or Heel on the Neck | When hit by a foe at Close, push it one band and move one band away. |
+| IV | **Shame** | Passive | Nobody Gets Up or Rain of Heels | The first time each foe misses you in a fight, it can't attack anyone but you until the end of its next turn. |
 
-**Branch: Unworthy of My Fists** (the killing blow, and everyone who saw it). Keystone **Both Hands**.
+**Branch: Unworthy of My Fists** (the gold steps: the killing blow, and everyone who saw it). Keystone **Both Hands**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Hands in Sleeves** | Passive | Form | The first time a foe misses you each fight, gain 2 Halo. You never took your hands out of your sleeves. |
-| I | **The Sleeve Falls Back** | Upgrade of *Beneath My Feet* | Form | Your killing blow gets +1 boon. |
-| II | **Out of Nowhere** | Upgrade of *Beneath My Feet* | Hands in Sleeves or The Sleeve Falls Back | Before a killing blow, you may move one band toward the target for free, ignoring Withdraw. |
-| II | **They All Saw That** | Passive | Hands in Sleeves or The Sleeve Falls Back | When your killing blow drops a foe, every other foe within Short of you loses 1 Guard, as if a Press had hit it. |
-| III | **Wipe Your Hands** | Passive | They All Saw That | When your killing blow drops a foe, gain Flame equal to half your Contempt (rounded up). |
-| III | **Not Worthy After All** | Passive | They All Saw That | When your killing blow drops a foe, gain 1 Halo for each Contempt you hold. |
-| III | **Nobody Gets Up** | Upgrade of *Beneath My Feet* | Out of Nowhere or They All Saw That | Before you roll a killing blow, you can bet more. It deals 4 extra damage for each Contempt instead of 2. If the foe is still standing, you're also Exposed. |
-| III | **Heel on the Neck** | Passive | Sweep + Mock the Fallen | A foe you've knocked Prone needs an action, not its free move, to stand. |
-| IV | **Both Hands** | Passive | Wipe Your Hands or Not Worthy After All or Nobody Gets Up | Once a turn, when your killing blow drops a foe, your other hand can hit another bloodied foe at Close for half that damage, with no roll. If that one is still standing, you lose all your Contempt. |
+| I | **The Sleeve Falls Back** | Upgrade of *Beneath My Feet* | Long Legs or Fine Silk | Your killing blow gets +1 boon. The first time a foe misses you each fight, gain 2 Halo. From Tier II, before a killing blow, you may move one band toward the target for free, ignoring Withdraw. |
+| II | **They All Saw That** | Passive | Sweep or Pour Another | When your killing blow drops a foe, every other foe within Short of you loses 1 Guard, as if a Press had hit it. From Tier III, you also gain 1 Halo for each Contempt you hold. |
+| III | **Nobody Gets Up** | Upgrade of *Beneath My Feet* | Heel on the Neck or Don't Touch the Silk | Before you roll a killing blow, you can bet more. It deals 4 extra damage for each Contempt instead of 2. If the foe is still standing, you're also Exposed. When a killing blow drops a foe, gain Flame equal to half your Contempt (rounded up). |
+| IV | **Both Hands** | Passive | Rain of Heels or Shame | Once a turn, when your killing blow drops a foe, your other hand can hit another bloodied foe at Close for half that damage, with no roll. If that one is still standing, you lose all your Contempt. |
 
-**Capstone (Tier V, two keystones):** **The Head Leaves the Body** · Strike: once a fight, while you hold as much Contempt as you can, a killing blow against any foe at Close, bloodied or not. If it leaves the target bloodied, the target is defeated.
+**Capstone (Tier V, needs Shame or Both Hands):** **The Head Leaves the Body** · Strike: once a fight, while you hold as much Contempt as you can, a killing blow against any foe at Close, bloodied or not. If it leaves the target bloodied, the target is defeated.
 
 ??? note "Design note"
 
     This style used to follow every kick with a punch, every turn, and the lore says the opposite. The hands are for killing blows only. So now they're the rarest thing in the style, and using them on someone who survives costs you everything. The oath and the wine are Kin Kiran's own, from the lore. Contempt, the torn silk and what they do in a fight are our reading. It's a mirror of [Invincible Heavy Crashing Wave](#invincible-heavy-crashing-wave), the style that threw her off her mountain: that one is strongest at its lowest and is weakened by wealth, while this one is strongest untouched and likes a little luxury (see the [mock fights](playtest.md#pride)).
 
-    The nodes were tidied up around one idea: *nobody here deserves my hands*. The first branch is how you kick, so the sweeps are there. The second is how you get under their skin: a miss is what sets it off, so none of it costs you your Strike. The third is the finish, and both new nodes there are about the killing blow. The [tests](playtest.md#leisure-kicks-reworked) compare the old tree with this one.
+    One idea runs up all three colours: *nobody here deserves my hands*. The red steps are how you kick. The violet ones are how you get under their skin: a miss is what sets them off, so none of them costs you your Strike. The gold ones are the finish. A staircase suits someone who decides, all day long, what's beneath them: what you choose here is which steps to skip. The [tests](playtest.md#leisure-kicks-as-a-staircase) compare it with the branches it had before.
 
 ## Head of John
 

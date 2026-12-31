@@ -572,9 +572,8 @@ SAID = {
     "While you're winded, your Strikes that are both Unarmed and Bladed deal +2 damage": [P("edge", n=2, on="strike", tag="Unarmed + Bladed", **iff("winded"))],
     "The second gives no Flame": [A(dry2=1)],
     "Once a fight, stop for a drink: gain 2 Contempt": [me("contempt", 2)],
-    "Once an adventure, buy a favour from somebody in office with no roll: a gate opens, or a magistrate looks the other way": STORY,
+    "From Tier II, once an adventure, buy a favour from somebody in office with no roll: a gate opens, or a magistrate looks the other way": STORY,
     "They'll want one back": STORY,
-    "After your second Press hit in a turn, move one band for free, ignoring Withdraw": [trig("pressHit", "move", 1, once="turn", **iff("pressHit"))],
     "A foe you've knocked Prone needs an action, not its free move, to stand": [tag("heel")],
 
     # ---- Head of John

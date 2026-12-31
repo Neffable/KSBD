@@ -4515,6 +4515,32 @@ Wins in 100. Each fighter fought 900 times in each kind of fight, which is good 
 
 `python3 tools/combat-sim/pattram_oak.py 900` runs the table for both trees. `pattram.py` still plays the old branches one by one.
 
+## Leisure Kicks as a staircase
+
+On 31 December 2026 [Leisure Kicks](styles.md#leisure-kicks) became one staircase of 18 steps, where every step opens the next two. It had 38 abilities before: 17 went into others and three are gone. The test compares fighters with the same XP: 12, 20, 37, 55 and 76 at Tiers I to V, with the Form.
+
+Wins in 100 for a party of four with one Leisure Kicks fighter. Each fighter fought 900 times in each kind of fight, which is good to about 2 points.
+
+| Fighter | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| Red and gold steps | 57 | 68 | 68 | 77 | 88 |
+| Violet and gold steps | 57 | 71 | 74 | 77 | 89 |
+| Red and violet steps | 56 | 69 | 72 | 79 | 89 |
+| A mix of all three | 58 | 70 | 73 | 78 | 91 |
+| Faster Than the Eye branch, before | 55 | 67 | 68 | 75 | 86 |
+| Den of Sin branch, before | 57 | 70 | 71 | 73 | 87 |
+| Unworthy of My Fists branch, before | 56 | 64 | 67 | 73 | 85 |
+| Sword Law | 68 | 73 | 71 | 72 | 85 |
+
+- **Any two colours work.** The routes are within 6 of each other at every Tier. Red and gold is the lowest at Tier III.
+- **It's level with the old tree up to Tier III**, and about 2 to 4 better at Tiers IV and V.
+- **Alone,** the new routes win 88 to 95 at Tier IV and 92 to 96 at Tier V. The old branches won 87 to 92 and 89 to 92.
+- **If it's too strong at the table,** the first thing to trim is *Is That All?*, which holds three old abilities.
+- **The quickest way to the capstone is 50 XP** with the Form, as before. The whole tree is 94.
+- **Not played by the script:** where people stand, being Prone, Halo and the capstone.
+
+`python3 tools/combat-sim/leisure_stairs.py 900` runs the table for both trees.
+
 ## Areas against mobs
 
 Until 30 December 2026 an area Strike dealt half damage to a mob, like to anyone else, and took one extra body. A strong Strike at one foe then killed more of a mob than a Wide Arc did. Now a hero's area Strikes deal full damage to mobs, and *Grass Before the Scythe*, which used to do that for Wide Arc, takes one more body from each mob instead.
