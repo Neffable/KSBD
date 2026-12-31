@@ -50,7 +50,7 @@ HERE = re.compile(r"\]\(((?:\.\./|[\w-]+/)*)styles\.md#([\w-]+)\)")
 
 TREE_IMG = re.compile(r'<img alt="[^"]*" class="ktree"[^>]*>')
 # Pages that keep the tree beside the text (docs/assets/style-tree.js), and what they call its rows
-SIDE_BY_SIDE = {"Sword Law"}
+LONG = 0.3  # width by height: under this a tree is too long to read when all of it fits the window
 SWING_NAMES = ("First", "Second", "Third", "Fourth", "Fifth", "Last")
 _needed = {}  # style name -> {target id: [the ids of what it needs]}
 _layouts = {}  # style name -> {w, h, hotspots: [(target id, label, x, y, w, h)]}
@@ -202,7 +202,8 @@ def _box(style, node):
 def _needs_links(needs, names):
     """What an ability needs, each name a link to its card."""
     link = lambda name: f'<a class="kx-node__to" href="#{"form-text" if name == "Form" else _node_id(name)}">{name}</a>'
-    return "".join(link(n) if n == "Form" or n in names else n for n in re.split(r"((?<!\bAll) or | \+ )", _plain(needs)))
+    own = lambda text: "".join(link(n) if n == "Form" or n in names else n for n in re.split(r"((?<!\bAll) or | \+ )", text))
+    return "".join(part if i % 2 else own(part.replace("*", "")) for i, part in enumerate(re.split(r"(\(\[[^\]]*\]\([^)]*\)\))", needs)))  # a link to another style stays
 
 
 def _cards(table, keystone, style, columns=None, names=()):
@@ -238,20 +239,30 @@ def _page(style):
     side = bool(PRACTICE.search(body))
     web = any(h.group(4) for h in heads)  # The Shadow Arts: and Pankrash's rings: every Tier IV ability in a branch that says so is a keystone
     currents = "\n**Current: " in body or "\n**Limb: " in body or "\n**Bones: " in body
-    _need(all(bool(h.group(3)) != side for h in heads) or web or currents or name in SIDE_BY_SIDE, name, "a keystone in every branch (or in none, for a companion art)")
+    _need(all(bool(h.group(3)) != side for h in heads) or web or currents or name == "Sword Law", name, "a keystone in every branch (or in none, for a companion art)")
     _need(not body[diagram.end():heads[0].start()].strip(), name, "text between the diagram and the first branch")
-    if name in SIDE_BY_SIDE:
-        return _finish(style, _side_by_side(style, body, diagram, heads, cap), short=True)
-    out = ['<div class="kx-hop"></div>', "## The practice" if side else "## The Form", body[: diagram.start()].strip(), "## The tree", diagram.group(0).strip()]
-    for i, head in enumerate(heads):
-        stop = heads[i + 1].start() if i + 1 < len(heads) else cap.start()
-        branch, theme, keystone, fours = head.groups()
-        text = body[head.end():stop].strip()
-        _need(text.count(NODE_HEAD) == 1, name, f"the node table of branch {branch}")
-        text = TABLE.sub(lambda m: _cards(m.group(0), "IV" if fours else keystone, name) if m.group(0).startswith(NODE_HEAD) else m.group(0), text)
-        lead = f"*{theme[0].upper()}{theme[1:]}.* " if theme else ""
-        out += [f"## {branch}", f"{lead}Keystone **{keystone}**." if keystone else (lead + (f"{fours}." if fours and "ring" in fours else "Both come free." if head.group(0).endswith("Both come free.") else "")).strip(), text]
-    out += ["## Capstone", body[cap.start():].strip()]
+    picture = re.fullmatch(r'\?\?\?\+ info "Tree diagram"\s+(!\[.*\]\(.*\)\{.*\})\s*', diagram.group(0))
+    _need(picture, name, "a tree diagram box that holds only the picture")
+    tall = _layouts[name][-1]
+    ratio = tall["w"] / tall["h"]
+    # the tree stays in view beside the text, whole. The longest ones couldn't be read that small: they slide along with the text
+    out = [f'<div class="ktree-side{" ktree-side--long" if ratio < LONG else ""}" style="--ratio:{ratio:.4f}" markdown>', '<div class="kx-hop"></div>',
+           '<div class="ktree-side__form" markdown>', "## The practice" if side else "## The Form", body[: diagram.start()].strip(), "</div>",
+           '<div class="ktree-side__map" markdown>', "## The tree { .ktree-side__title }", picture.group(1), 'Pick an ability to read it.\n{ .ktree-side__hint }', "</div>",
+           '<div class="ktree-side__text" markdown>']
+    if name == "Sword Law":
+        out += _swings(name, body, heads, cap)
+    else:
+        names = {_plain(row[1]) for table in TABLE.findall(body[heads[0].start():cap.start()]) if table.startswith(NODE_HEAD) for row in _rows(table)}
+        for i, head in enumerate(heads):
+            stop = heads[i + 1].start() if i + 1 < len(heads) else cap.start()
+            branch, theme, keystone, fours = head.groups()
+            text = body[head.end():stop].strip()
+            _need(text.count(NODE_HEAD) == 1, name, f"the node table of branch {branch}")
+            text = TABLE.sub(lambda m: _cards(m.group(0), "IV" if fours else keystone, name, names=names) if m.group(0).startswith(NODE_HEAD) else m.group(0), text)
+            lead = f"*{theme[0].upper()}{theme[1:]}.* " if theme else ""
+            out += [f"## {branch}", f"{lead}Keystone **{keystone}**." if keystone else (lead + (f"{fours}." if fours and "ring" in fours else "Both come free." if head.group(0).endswith("Both come free.") else "")).strip(), text]
+    out += ["## Capstone", body[cap.start():].strip(), "</div>", "</div>"]
     return _finish(style, "\n\n".join(out))
 
 
@@ -262,34 +273,29 @@ def _hop(name):
     title = lambda slug: html.escape(_styles[slug]["name"])
     step = lambda slug, word, d: f'<a class="kx-hop__step" href="../{slug}/" title="{word}: {title(slug)}" aria-label="{word} style: {title(slug)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{d}"/></svg></a>'
     every = "".join(f'<a href="../{slug}/"{" aria-current=" + chr(34) + "page" + chr(34) if slug == slugs[i] else ""}>{title(slug)}</a>' for slug in slugs)
-    menu = '<button type="button" class="kx-hop__menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>' if name in SIDE_BY_SIDE else ""
+    menu = '<button type="button" class="kx-hop__menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>'
     return ('<div class="kx-hop" data-search-exclude>' + menu  # or a search for one style would find every style's page
             + step(slugs[i - 1], "Previous", "M15 5l-7 7 7 7")
             + f'<details class="kx-hop__all"><summary><span class="kx-sr">Change style: </span>{title(slugs[i])}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><nav aria-label="All martial styles">{every}</nav></details>'
             + step(slugs[(i + 1) % len(slugs)], "Next", "M9 5l7 7-7 7") + "</div>")
 
 
-def _side_by_side(style, body, diagram, heads, cap):
-    """The tree stays in view beside the text, and the cards come in the order you climb it: swing by swing."""
-    shapes, rows, name = _sibling("tree_shapes"), {}, style["name"]
+def _swings(name, body, heads, cap):
+    """Sword Law's cards come in the order you climb the tree: swing by swing."""
+    shapes, rows, out = _sibling("tree_shapes"), {}, []
     for table in TABLE.findall(body[heads[0].start():cap.start()]):
         rows.update({_plain(row[1]): row for row in _rows(table)})
     tones = dict(zip(shapes.SWING_COLOURS, zip((w.capitalize() for w in shapes.SWING_PATHS), shapes.SWING_COLOURS.values())))
     tones["gold"] = ("The Form", shapes.SWING_FORM)
     _need(set(rows) == set(shapes.SWING_NODES), name, "the same abilities as in SWINGS (hooks/tree_shapes.py)")
-    picture = re.search(r"!\[.*\]\(.*\)\{.*\}", diagram.group(0)).group(0)
-    tall = _layouts[name][-1]
-    out = [f'<div class="ktree-side" style="--ratio:{tall["w"] / tall["h"]:.4f}" markdown>', '<div class="kx-hop"></div>', '<div class="ktree-side__form" markdown>', "## The Form", body[: diagram.start()].strip(), "</div>",
-           '<div class="ktree-side__map" markdown>', "## The tree { .ktree-side__title }", picture, 'Pick an ability to read it.\n{ .ktree-side__hint }', "</div>",
-           '<div class="ktree-side__text" markdown>']
     for i, swing in enumerate(shapes.SWINGS):
         way = "Start with any of these." if not i else "Both of these open the capstone." if i == 5 else "The swing goes " + ("right." if shapes.SWING_FLOW[i] > 0 else "left.")
         out += [f"## {SWING_NAMES[i]} swing", f"Tier {shapes.ROMAN[shapes.SWING_TIER[i]]}. {way}",
                 _cards([rows[key] for key, *_ in swing], "IV", name, {key: [tones[c] for c in tone.split()] for key, _, tone in swing}, set(rows))]
-    return "\n\n".join(out + ["## Capstone", body[cap.start():].strip(), "</div>", "</div>"])
+    return out
 
 
-def _finish(style, text, short=False):
+def _finish(style, text):
     name, body = style["name"], style["body"]
     # ids the diagram's Form and capstone boxes open
     text = re.sub(r"^(\*\*(?:Form|Practice):\*\*.*)$", r"\1\n{ #form-text }", text, count=1, flags=re.M)
@@ -301,7 +307,6 @@ def _finish(style, text, short=False):
             "style": {k: style[k] for k in ("kind", "lead", "band", "picture")}}
     lore = re.sub(r"\.md$", "/", style["lore"].replace("../", "", 1))
     meta["style"]["lore"] = lore
-    meta["style"]["short"] = short
     # JSON is valid YAML, so quotes and colons in the text need no care here
     front = "\n".join(f"{k}: {json.dumps(v, ensure_ascii=False)}" for k, v in meta.items())
     return f"---\n{front}\n---\n\n" + _relink(text, body) + "\n"
@@ -363,7 +368,7 @@ def _tree_map(img, lays, needed):
     fits = "ktree-map--from%d" % (800 if wide["w"] * wide["min"] <= 800 else 1165)
     expand = '<button type="button" class="ktree-expand" title="Open the tree full screen" aria-label="Open the tree full screen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg></button>'
     return ('<span class="ktree-fit">' + expand + _one_map(img, wide, f" ktree-map--wide {fits}", needed)
-            + _one_map(img.replace(".svg", "-tall.svg"), tall, f" ktree-map--tall {fits}") + "</span>")
+            + _one_map(img.replace(".svg", "-tall.svg"), tall, f" ktree-map--tall {fits}", needed) + "</span>")
 
 
 def _one_map(img, lay, cls="", needed=None):

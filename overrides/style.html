@@ -7,7 +7,7 @@
 {% block tabs %}
 {{ super() }}
 {% set s = page.meta.style %}
-<section class="kx-stylehero{% if s.short %} kx-stylehero--short{% endif %}" style="--band:{{ s.band }}">
+<section class="kx-stylehero" style="--band:{{ s.band }}">
   <div class="kx-wrap">
     {% if s.picture %}<img src="{{ s.picture | url }}" alt="" width="400" height="300">{% endif %}
     <div>
