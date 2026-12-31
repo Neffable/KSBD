@@ -155,7 +155,7 @@ Everyone has five basic actions for a turn when attacking isn't worth it: you're
 - **Ready** · Press: name a foe. The first time before your next turn that it ends a move within your reach, or attacks you from within your reach, you Press it at once. This doesn't use your interrupt.
 - **Gather** · Action: gain 1 Flame.
 - **Hide** · Action: you become [Concealed](#statuses). You can only Hide in a band (a hex, on a map) that has the Concealment feature. You stay Concealed if you leave it, until you attack.
-- **Aim** · Action + Move (you give up your free move this turn): your next Strike this turn against a foe at Short or further gets **+1 boon**. Take it before you move; if you've already used your free move, you can't Aim.
+- **Aim** · Action + Move (you give up your free move this turn): your next ranged Strike this turn against a foe at Short or further gets **+1 boon**. Ranged means shot, thrown or cast with the Art, so a spear or a whip that reaches Short can't Aim, unless you throw it. Take it before you move; if you've already used your free move, you can't Aim.
 
 ??? note "Design note"
 

@@ -177,7 +177,7 @@
   function playSnapshot() {
     var d = disc(S); if (!d || !S.name) return null;
     var st = stats(), sz = weaponSize(), aw = armourWeight(), plan = turnPlan(), cands = loadoutCandidates();
-    var ranged = !!S.weapon.ranged, reach = ranged ? (sz.name === "Light" ? 2 : 3) : hasTag("Reach") ? 1 : 0;
+    var ranged = !!S.weapon.ranged, reach = ranged ? (hasTag("Flame") || hasTag("Scattershot") ? 1 : sz.name === "Light" ? 2 : 3) : hasTag("Reach") ? 1 : 0;
     var names = takenAbilities().map(function (a) { return a.name; });
     Object.keys(S.nodes).forEach(function (t) { if (tree(t)) S.nodes[t].forEach(function (id) { if (id !== "root" || isSide(t)) { var n = nodeInfo(t, id); if (n && n.name) names.push(n.name); } }); });
     ownedRelicPowers().forEach(function (p) { names.push(p.name); });
@@ -720,6 +720,8 @@
   function isObj(x) { return !!x && typeof x === "object" && !Array.isArray(x); }
 
   function normalize() {
+    // the blunderbuss from before it had Scattershot (30 December 2026)
+    if (isObj(S.weapon) && S.weapon.name === "Blunderbuss" && S.weapon.ranged && Array.isArray(S.weapon.tags)) S.weapon.tags = S.weapon.tags.map(function (t) { return t === "Point-Blank" ? "Scattershot" : t; });
     if (!Array.isArray(S.words)) S.words = [];
     if (!Array.isArray(S.deep)) S.deep = [];
     if (!Array.isArray(S.workings)) S.workings = [];
@@ -1750,7 +1752,7 @@
     S.creed = pick(D.creeds).name;
     S.convictions = shuffle(CONVICTIONS).slice(0, 3);
     var size = pick(D.equipment.sizes);
-    S.weapon = { name: "", size: size.name, ranged: false, tags: shuffle(D.equipment.tags.map(function (x) { return x.name; }).filter(function (n) { return n !== "Gun" && n !== "Point-Blank" && n !== "Flame"; })).slice(0, Math.random() < 0.5 ? 1 : 2), kinds: [pick(["Bladed", "Bladed", "Unarmed"])], relic: false };
+    S.weapon = { name: "", size: size.name, ranged: false, tags: shuffle(D.equipment.tags.map(function (x) { return x.name; }).filter(function (n) { return n !== "Gun" && n !== "Point-Blank" && n !== "Scattershot" && n !== "Flame"; })).slice(0, Math.random() < 0.5 ? 1 : 2), kinds: [pick(["Bladed", "Bladed", "Unarmed"])], relic: false };
     S.armour = pick(D.equipment.armour.filter(function (x) { return !formOptions().length || formOptions().some(function (f) { return formFits(f, x.name); }); })).name;
     S.name = pick(NAME_A) + pick(NAME_B);
     normalize();
@@ -2126,6 +2128,7 @@
   function shapeMap(t, free) {
     var tall = mapTall(t), L = tall ? t.tall : t.layout, sel = selNode.id;
     function own(k) { return has(t.name, k); }
+    function inside(k) { return (L.inside || []).indexOf(k) >= 0; }
     var svg = '<svg class="kc-medges" width="' + L.w + '" height="' + L.h + '" viewBox="0 0 ' + L.w + " " + L.h + '" aria-hidden="true">' + L.art;
     L.edges.map(function (e) {
       var lit = own(e[0]) && own(e[1]), near = e[0] === sel || e[1] === sel;
@@ -2151,14 +2154,14 @@
         return;
       }
       var label = k === "root" ? (isSide(t.name) ? "Practice" : L.shape === "flake" ? "Start here" : "Form") : k === "cap" ? "Capstone" : n.keystone ? "Keystone" : n.ring ? n.clan : n.free ? "Free" : "";
-      h += '<button type="button" class="kc-mnode ' + q.state + (k === "root" ? " root" : k === "cap" ? " cap" : n.keystone ? " key" : "") + (sel === k ? " sel" : "") + '"' + spot(L.boxes[k]) +
+      h += '<button type="button" class="kc-mnode ' + q.state + (k === "root" ? " root" : k === "cap" ? " cap" : n.keystone ? " key" : "") + (inside(k) ? " in" : "") + (sel === k ? " sel" : "") + '"' + spot(L.boxes[k]) +
         attrs("sel", k, ' data-t="' + esc(t.name) + '"') + ' title="' + esc(n.name + ": " + n.text) + '">' +
         (L.names ? (label ? '<span class="k">' + label + "</span>" : "") + "<b>" + esc(n.name) + (cross ? '<span class="x">\u00a0★</span>' : "") + "</b>" + (L.disc ? "" : needBox(n))
           : '<b class="t" aria-hidden="true">' + (q.own ? "" : k === "root" ? "Form" : ROMAN[k === "cap" ? 5 : n.tier]) + '</b><span class="kc-mname">' + esc(n.name) + "</span>") + "</button>";
     });
     Object.keys(L.chips).forEach(function (k) {
       var q = nodeState(t, k, free);
-      h += '<button type="button" class="kc-mchip ' + q.state + (sel === k ? " sel" : "") + '"' + spot(L.chips[k]) +
+      h += '<button type="button" class="kc-mchip ' + q.state + (inside(L.chips[k][4]) ? " in" : "") + (has(t.name, L.chips[k][4]) ? " lit" : "") + (sel === k ? " sel" : "") + '"' + spot(L.chips[k]) +
         attrs("sel", k, ' data-t="' + esc(t.name) + '"') + ' title="' + esc(q.n.name + ": " + q.n.text) + '">+ ' + esc(q.n.name) + "\u00a0·\u00a0" + ROMAN[q.n.tier] + "</button>";
     });
     return '<div class="kc-map shape ' + L.shape + (tall ? " tall" : "") + (L.disc ? " disc" : "") + (L.names ? " named" : "") + (L.wedges ? " wedges" : "") + '" style="' + L.look + '" data-t="' + esc(t.name) + '" data-w="' + L.w + '" data-h="' + L.h +
@@ -2908,7 +2911,7 @@
       "<li><b>Strike</b> (1 action): wager Flame ≥ Guard. Hit: 1d6 per 3 Flame, +1 per Flame left over, + damage bonus (" + st.edge + ") − Armor. Crit 20+: +" + S.tier + ". Miss: −1 Flame.</li>" +
       "<li>Spend Flame on anything: <b>+1 Halo</b>. Flame over 10: 2 = 1 Halo.</li>" +
       "<li>Wager <b>all</b> your Flame: Declared, hit +" + S.tier + " damage, miss lose all Flame. Act on a Conviction: +1 Flame (once a round).</li>" +
-      "<li><b>Hold back</b> (Action): Guard Up +2 Defense · Ready · Gather +1 Flame · Hide (in concealment) · Aim (and your move) +1 boon at Short+.</li>" +
+      "<li><b>Hold back</b> (Action): Guard Up +2 Defense · Ready · Gather +1 Flame · Hide (in concealment) · Aim (and your move) +1 boon on a ranged Strike at Short+.</li>" +
       "<li><b>Clash</b> (interrupt) a Strike at you: wager Flame against theirs, no roll. The higher wager wins. Tie: cancelled. Win: counter for margin (rolled as Flame) + damage bonus − Armor.</li></ul></div></div>";
     h += '<h4>Flame <span class="hint">starts at ' + st.flameStart + (st.flameSkip ? " (too many relics: no Flame on your first turn)" : "") + " · cap 10 · lost after the fight</span></h4><div class=\"track\">";
     for (var i = 0; i <= 10; i++) h += '<div class="tc' + (i === st.flameStart ? " start" : "") + '"><span class="num">' + i + '</span><span class="box"></span></div>';

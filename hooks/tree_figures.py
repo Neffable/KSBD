@@ -1,4 +1,4 @@
-"""The other shapes trees are drawn in (hooks/tree_shapes.py has the sword, the rings and the road).
+"""The other shapes trees are drawn in (hooks/tree_shapes.py has the cut page, the rings and the road).
 
 Not a MkDocs hook. Each function here is one tree's picture: figure(tall, H), where H gives the
 heights of the boxes in each part, {(branch, Tier): [height, ...], "root": the Form's, "cap": the capstone's}. It returns
