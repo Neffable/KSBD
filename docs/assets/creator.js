@@ -460,7 +460,7 @@
     if (id === "root") {
       var rt = (tr.rules && tr.rules.rootTier) || 1, side = sideArt();
       if (isSide(t) && side && side !== t) return "One companion art per character, and you know " + side + ".";
-      return S.tier < rt ? "The root needs Tier " + ROMAN[rt] + "." : "";
+      return S.tier < rt ? "The Form needs Tier " + ROMAN[rt] + "." : "";
     }
     if (!has(t, "root")) return isSide(t) ? "Learn the practice first." : "Learn the Form first.";
     function missing(needs) {

@@ -122,7 +122,7 @@ def _rows(docs, page, heading):
 
 def _rule(text, label, n, where, skip=0):
     """The sentences up to the nth of the rule that starts with this bold label: "- **Drift.** Each band..."."""
-    m = re.search(r"^(?:- )?(?:\*\*(?:Form|Practice) \(root\):\*\* )?\*\*" + re.escape(label) + r"\.?\*\*(.*)$", text, re.M)
+    m = re.search(r"^(?:- )?(?:\*\*(?:Form|Practice):\*\* )?\*\*" + re.escape(label) + r"\.?\*\*(.*)$", text, re.M)
     if not m:
         raise ValueError(f"keywords: {where} has no rule that starts with **{label}**")
     body = _plain(re.sub(r"^ (?:\([a-z]+\))?(?:· [A-Z][A-Za-z +]*)?[.:]? ?|^[:.] ", "", m.group(1)))
