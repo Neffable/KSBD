@@ -1633,7 +1633,7 @@ TALENTS = {
         "Raise two walls": [frider("Wall", on="terrain", set={"count": 2})]},
     "Shape Weapon": {
         "+2 damage instead": [prider("Shape Weapon", set={"n": 0})],  # the creator's damage bonus already has the +2
-        "It ignores 1 Armor, and returns to you when thrown": [P("pierce", n=1, on="strike")],
+        "It ignores 1 Armor, and returns to you when thrown": [P("pierce", n=1, on="strike"), tag("comesBack")],
         "Arm two allies at once": [P("aura", what="edge", n=1, r=1, on="strike")]},
     "Turn to Salt": {
         "The target is also Stunned, once a fight for each foe": [rider("Turn to Salt", stFirst=["Stunned"])]},

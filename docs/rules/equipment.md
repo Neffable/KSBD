@@ -68,11 +68,24 @@ A weapon has up to **two** tags. A relic can have three. Pick the ones that desc
 | **Pulling** | You can use the Pull gambit (drag the target one band toward you). A melee Pulling weapon also reaches Short |
 | **Scattershot** | Ranged, but reaches only Short. It works at Close too, with +1 damage there |
 | **Smashing** | You can use the Sweep gambit (see [Combat](combat.md#gambits)), Shove costs you 2 Flame instead of 3, and a Strike that crits can also knock the target back one band (**knockback**, free) |
-| **Thrown** | Melee that can also be thrown to Medium (it's gone until you pick it up, unless you carry several) |
+| **Thrown** | Melee that can also be [thrown](#throwing-a-weapon) to Short. It's gone until you pick it up |
 | **Two-handed** | +1 damage. It fills [both hands](#what-you-hold) |
 | **Worn** | Strapped on or part of your body: it can't be dropped or stolen, switching to it is free, and Disarm against you costs 1 more Flame. Natural weapons (claws, horns, a devil's teeth) can't be Disarmed at all |
 
 Gambit discounts from tags and from techniques stack, but no gambit can cost less than 1 Flame.
+
+## Throwing a weapon
+
+A Thrown weapon is a melee weapon you can let go of. In your hand it works like any other.
+
+- **What you can throw it with:** a Press, or a Strike at one foe, including abilities that are one of those. Gambits and Areas need it in your hand.
+- **Then it's gone,** hit or miss. It lies where your target stood, and you fight with your other weapon or your bare hands.
+- **Picking it up is free,** once you're at Close to it on your turn.
+- **Foes** don't keep track of this. They never run out of things to throw.
+
+??? note "Design note"
+
+    Thrown used to reach Medium, as far as a light bow, and you kept the weapon if you "carried several", which had no rule. Ethan brought it down to Short. A throw costs no damage, because losing the weapon is price enough: you throw it once, then go after it.
 
 ## Loading
 
@@ -129,7 +142,7 @@ If you'd rather not build a weapon from scratch, pick one of these and rename it
 | Iron-shod gauntlets | Light | Worn, Smashing | Unarmed | Plates over the knuckles for an Iron Monk who wants more than skin |
 | Devil claws | Light | Worn, Piercing | Bladed, Unarmed | Hooked blades on the fingers, or a devil's own talons |
 | Knife | Light | Thrown, Concealable | Bladed | The most common weapon in Throne |
-| Throwing knives | Light | Thrown, Concealable | Bladed | A bandolier of them, so throwing one doesn't leave you empty-handed |
+| Throwing knives | Light | Thrown, Concealable | Bladed | Slim, flat and balanced for the throw |
 | Short sword | Light | Balanced, Piercing | Bladed | A sidearm for a knight or a guild enforcer |
 | Hook sword | Light | Hooked, Balanced | Bladed | A hooked blade that catches and pulls. Often carried in pairs |
 | Wind-and-fire wheel | Light | Hooked, Thrown | Bladed | A bladed ring for slashing and disarming. Often carried in pairs |
