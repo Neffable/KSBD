@@ -33,8 +33,8 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 | [Vertigo Bullet](#vertigo-bullet) | External, the Gun Witches' gun art | One or more guns, and a Gun Witch to teach you | Light |
 | [Rider of the Endless Path](#rider-of-the-endless-path) | External mounted art | A bonded mount: a beast, a machine or a bound shade. Any weapon | Any |
 | [Invincible Heavy Crashing Wave](#invincible-heavy-crashing-wave) | Internal and external, the Mendicant Knights' art, for crowds | Taught by Mendicant Knights. Strongest if you own nothing | None |
-| [Five Elements Internal Technique](#five-elements-internal-technique) | Companion art; internal | A teacher of the exercises, and time to do them. Works beside any Form except Ki Rata's | — |
-| [Fierce Horse Soul](#fierce-horse-soul) | Companion art; internal, defensive | An angelic order to teach you. Any Origin, though most who practise it are angels. Works beside any Form except Ki Rata's | — |
+| [Five Elements Internal Technique](#five-elements-internal-technique) | Companion art; internal | A teacher of the exercises, and time to do them. Works beside any Form | — |
+| [Fierce Horse Soul](#fierce-horse-soul) | Companion art; internal, defensive | An angelic order to teach you. Any Origin, though most who practise it are angels. Works beside any Form | — |
 
 **Internal and external.** An internal style works through the soul and the Atum. An external style is trained into the body by practice and hard knocks. Some styles are both. These words only describe a style: no rule uses them. The lore gives the label for Ki Rata, Empty Palms, Pattram Sword Hand, Leisure Kicks, Head of John, Demon Flips the Cart, Flying Snow, the Shadow Arts, Five Elements and Fierce Horse Soul. For every other style, the label is this game's own reading.
 
@@ -58,7 +58,6 @@ A Form you get for free, such as an heirloom style, has no extra cost.
 { #always-on }
 
 - **Some passives need something only their own Form has.** They speak of Drift, Miles, Hunger, Depth, Contempt, a lit fire, a drawn bow, the gem skin or the beast. Without it they have nothing to work on. All of Crashing Wave is like this: it works only in *Rising Tide*. If a passive or interrupt names its Form ("In *Single Point*"), it works only there.
-- **One Form refuses all of this.** While you're in [Ki Rata](#ki-rata)'s *Single Point*, passives and interrupts from other styles don't work.
 
 ??? note "Design note"
 
@@ -75,7 +74,7 @@ A Form you get for free, such as an heirloom style, has no extra cost.
 - **What a Form has stored waits in it.** Miles, Hunger, a drawn bow and the like stay as you left them, and do nothing until you're back in that Form. The one exception is the fire of [Demon Flips the Cart](styles/demon-flips-the-cart.md#the-furnace), which keeps burning whatever Form you're in.
 - **Your HP.** If the new Form has a higher max HP, you don't regain any HP. If it has a lower one, you lose only what's over it.
 - **You don't get your breath back.** If you're winded when you leave [Sword Hand](#pattram-sword-hand), you stay winded, with the curse and the one action a turn, until you drop a foe.
-- **Leaving Ki Rata breaks your focus.** Until the start of your next turn you're Exposed to the next Strike against you.
+- **Leaving Ki Rata breaks Total Concentration.** Until the start of your next turn you're Exposed to the next Strike against you.
 - **A beast can't change Form**, unless it knows *The Beast Learns*, and then once a fight (see [Howl of the Cursed](#howl-of-the-cursed)). It takes its Hide along, but leaves the rest of what *Cursed Flesh* gives, as with any other Form.
 
 **Drop your Form** · Free: once on each of your turns, before you attack, let your Form go and stand in none.
@@ -83,7 +82,7 @@ A Form you get for free, such as an heirloom style, has no extra cost.
 
 - **What you lose.** The Form's effect and its upgrades. Everything else you own [stays on](#always-on), and your techniques still work. With no Form you have no colour of the Art either, so your Turn spells aren't ready.
 - **Taking one up again** is a *Change Form*, for an action, even if it's the Form you just dropped. What it had stored is still waiting in it.
-- **The rest works like changing Form.** Nothing starts over, your HP follows the same rule, you stay winded if you were, and leaving Ki Rata breaks your focus.
+- **The rest works like changing Form.** Nothing starts over, your HP follows the same rule, you stay winded if you were, and leaving Ki Rata breaks Total Concentration.
 - **Gem Skin keeps its own rule.** You can let it go and take it back for free, once a turn. If you've dropped a different Form, going into Gem Skin takes the action.
 - **A beast can't drop its Form**, even if it knows *The Beast Learns*.
 
@@ -108,10 +107,10 @@ A Form you get for free, such as an heirloom style, has no extra cost.
 **Attack tags: how styles combo.** Some abilities carry an [attack tag](equipment.md#attack-tags): Bladed, Unarmed, Bow, Gun and so on. It stands in a <span class="kx-need">Bladed</span> box in the corner of the ability. A tagged passive works only for attacks that carry its tag, whichever Form you're in. That's how styles combo: a Sword Law fighter who learned *All or Nothing* uses it with any blade, and a Pattram fighter, whose fists are Bladed, can use Sword Law's *Naked Instrument*. A tagged gambit, active or interrupt (*Cut the Tendon*, say) can only be used while you're armed for it: a Bladed one needs a Bladed weapon in your hand, or fists that count as Bladed. An upgrade of a tagged ability goes with it. A tag written *Unarmed or Thrown* means either, and *Unarmed + Bladed* means the attack must carry both. The Blunt box is different: it doesn't ask for anything, it says what the blow is. *Ovis' Palm* is an Unarmed blow with no edge, whatever is in your other hand, so no blade passive helps it. A few abilities have the box because their own text names the attack, as *Clean Line* does with "your next Bladed Strike": only the part the text names needs it.
 { #attack-tags }
 
-**Companion arts.** A companion art is a small tree that has a **practice** where other styles have a Form. The practice isn't a Form, so you never stand in it: you choose your Form from another style as usual, and everything you own in the companion art works beside it, without a loadout slot, its gambits and Strikes too. There are two of them, [Five Elements Internal Technique](#five-elements-internal-technique) and [Fierce Horse Soul](#fierce-horse-soul). Three limits keep a companion art a side dish. You can learn only **one companion art**. It still has to share your one interrupt a round with everything else you know. And Ki Rata shuts it out: while you're in *Single Point*, none of it works. No node in another tree needs one from a companion art, because you might have chosen the other. Nodes cost what they always do, and the capstone needs Halo 6 like any other.
+**Companion arts.** A companion art is a small tree that has a **practice** where other styles have a Form. The practice isn't a Form, so you never stand in it: you choose your Form from another style as usual, and everything you own in the companion art works beside it, without a loadout slot, its gambits and Strikes too. There are two of them, [Five Elements Internal Technique](#five-elements-internal-technique) and [Fierce Horse Soul](#fierce-horse-soul). Two limits keep a companion art a side dish. You can learn only **one companion art**. And it still has to share your one interrupt a round with everything else you know. No node in another tree needs one from a companion art, because you might have chosen the other. Nodes cost what they always do, and the capstone needs Halo 6 like any other.
 { #companion-arts }
 
-**Bonuses add up.** Bonuses from different styles add up, on attacks as everywhere else: damage, to hit, boons, Armor ignored, Defense, HP, Guard, Armor and vigor. In Pattram's *Sword Hand* (+4 damage) with Sword Law's *Naked Instrument* (+1 damage), a Bladed fist gets +5 damage. Each bonus still needs what its own text asks for: the right [attack tag](#attack-tags), a Declared Strike, a bloodied foe and so on. A Form's bonus, and its upgrades', count only while you stand in that Form, and Ki Rata's *Single Point* still shuts out other styles' passives.
+**Bonuses add up.** Bonuses from different styles add up, on attacks as everywhere else: damage, to hit, boons, Armor ignored, Defense, HP, Guard, Armor and vigor. In Pattram's *Sword Hand* (+4 damage) with Sword Law's *Naked Instrument* (+1 damage), a Bladed fist gets +5 damage. Each bonus still needs what its own text asks for: the right [attack tag](#attack-tags), a Declared Strike, a bloodied foe and so on. A Form's bonus, and its upgrades', count only while you stand in that Form.
 { #bonuses-add-up }
 
 ??? note "Design note"
@@ -352,11 +351,10 @@ Force focused on a point smaller than a pin-prick. The most dangerous fist art o
 
 **Armour:** None. Nothing may weigh on the breath.
 
-**Form:** **Single Point**: your Unarmed Strikes deal extra damage equal to your Tier + 2 to a foe you've Pressed this turn.
+**Form:** **Single Point**: while you have **Total Concentration**, you have an extra action each turn.
 
-- **Limit.** Tier + 2 Flame, or 6 if that's higher. For each Flame past it in a Strike or a Ki Rata technique, take 1 damage, hit or miss, ignoring Armor.
-- **Focus.** It breaks if you're Dazed, Stunned, knocked Prone or lose a clash of wills. Until the start of your next turn, you lose the extra damage and you're Exposed.
-- **Alone.** Passives and interrupts from your other styles don't work, and neither does a companion art.
+- **Total Concentration.** This [status](combat.md#statuses) breaks if you're Dazed, Stunned or lose a clash of wills. Until the start of your next turn, you're Exposed and your Ki Rata abilities don't work.
+- **Limit.** 3 + your Resolve in Flame. For each Flame you spend past it on a Strike or Ki Rata technique, take 1 damage. Armor doesn't help.
 - **Hunted.** The first time each session anyone outside your party sees you use Ki Rata, the GM gains 1 Doom.
 
 **The point.** Start with any of the seven Tier I abilities in the top row. Two side by side open the one between them. An upgrade on a small label needs only the ability it hangs from. Any one keystone opens the capstone.
@@ -370,12 +368,11 @@ Force focused on a point smaller than a pin-prick. The most dangerous fist art o
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Count the Points** | Passive | Form | The first time you Press each foe in a fight, learn its Defense and Armor, and your next Strike against it gets +1 boon. |
+| I | **Count the Points** | Passive | Form | The first time you Press each foe in a fight, your next Strike against it gets +1 boon. |
 | I | **One-Point Blow** | Active · Strike · Blunt | Form | A Strike that ignores Armor. |
 | II | **Pin-Prick** | Upgrade of *One-Point Blow* | Count the Points + One-Point Blow | A One-Point Blow that crits leaves the target Vulnerable. |
 | II | **Two-Point Blow** | Active · Strike · Blunt | One-Point Blow + Breathing Method | A Strike that reaches Short (air pressure from a flicked finger). |
 | III | **Eight Points** | Upgrade of *Single Point* | Pin-Prick + Two-Point Blow | When you wager 8+ Flame on a Strike at one foe, it deals 8 extra damage. |
-| III | **Across a Crowded Room** | Upgrade of *Two-Point Blow* | Two-Point Blow | Two-Point Blow reaches Medium and ignores cover. |
 | IV | **Ten-Point Blow** | Active · Strike · Blunt | Eight Points + Ten Thousand Blows | Once a fight, a Strike at one foe that deals extra damage equal to three times your Tier. You take damage equal to your Tier, on top of Single Point's. |
 | IV | **The Points Close** | Upgrade of *Ten-Point Blow* | Ten-Point Blow | If Ten-Point Blow hits and the target lives, its heart stops at the end of its next turn: it takes damage equal to three times your Tier, ignoring Armor. |
 | IV | **Doubling** | Upgrade of *Ten-Point Blow* | Ten-Point Blow | When Ten-Point Blow drops its target, make the same blow again at another foe in reach, and keep going while each one drops. Extra blows cost no Flame and ignore Guard, but each deals you half your Tier in damage (rounded up), ignoring Armor. |
@@ -384,42 +381,44 @@ Force focused on a point smaller than a pin-prick. The most dangerous fist art o
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Breathing Method** | Upgrade of *Single Point* | Form | Start each fight with +2 Flame. Once a turn, when your Press hits, gain 2 Flame. |
-| I | **Coil Away** | Interrupt | Form | In Single Point, once a round, after a Strike hits you, halve its damage. |
-| II | **Stolen Moment** | Interrupt | Breathing Method + Coil Away | Once a fight, take one action at the start of any foe's turn. A foe you Pressed on your last turn still counts as Pressed. |
+| I | **Breathing Method** | Upgrade of *Single Point* | Form | When you Gather, gain 1 more Flame. |
+| I | **Coil Away** | Interrupt (2+ Flame) | Form | In Single Point, once a round, after an attack against you is rolled, add the Flame you spend to your Defense against it. |
+| II | **Stolen Moment** | Interrupt | Breathing Method + Coil Away | Once a fight, take one action at the start of any foe's turn. |
 | II | **First Touch** | Passive · Unarmed | Stolen Moment | Your Strikes deal extra damage equal to half your Tier (rounded up) to a foe that hasn't acted yet this round. |
 | III | **Ten Thousand Blows** | Active · Press | Two-Point Blow + Stolen Moment | A Press against one foe at Close: ten thousand blows in a moment. Its Guard drops by your Tier instead of 1. |
 | III | **Bones of Both Arms** | Upgrade of *Ten Thousand Blows* | Ten Thousand Blows | The first time you use Ten Thousand Blows on each foe in a fight, it's also Weakened. |
-| III | **Outside the Moment** | Upgrade of *Coil Away* | Stolen Moment + One Slow Breath | Once a fight, when you use Coil Away, you can spend 3 Flame to be gone before the blow lands: the Strike misses instead, and you may move one band. You can't do this while your focus is broken. |
-| III | **Wings on the Breath** | Upgrade of *Single Point* | Eight Points or Ten Thousand Blows or Outside the Moment or Nine Strikes or The 46th Strike + First Feather ([Krayu Mat and Aguray Mat](#krayu-mat-and-aguray-mat)) | Once a fight, on your turn, you can show your Krayu Mat Wings in Single Point without spending an action. They stay out through this turn and your next one, then fold safely. While these Wings are out, you can fly, your Strikes reach Short, and once a turn a Strike that hits deals extra damage equal to three times your Tier. A Strike that misses while they're out breaks your focus. If your focus breaks while they're out, they fold and you take damage equal to twice your Tier, ignoring Armor. |
-| IV | **Stop Time** | Active · Action | Ten Thousand Blows + Outside the Moment | Once a fight, while your focus is whole, take a full extra turn that foes can't interrupt. A Strike that misses in it breaks your focus. If your focus breaks before your next turn, take damage equal to three times your Tier, ignoring Armor. |
-| IV | **The Clock Forgets** | Upgrade of *Stop Time* | Stop Time | The first Strike that misses in Stop Time's extra turn costs no Flame and doesn't break your focus. |
+| III | **Outside the Moment** | Upgrade of *Coil Away* | Stolen Moment + One Slow Breath | Once a fight, you can spend 3 Flame on Coil Away to be gone before the blow lands: the Strike misses however high it rolled, and you may move one band. |
+| III | **Wings on the Breath** | Upgrade of *Single Point* | Eight Points or Ten Thousand Blows or Outside the Moment or Nine Strikes or The 46th Strike + First Feather ([Krayu Mat and Aguray Mat](#krayu-mat-and-aguray-mat)) | Once a fight, on your turn, you can show your Krayu Mat Wings in Single Point without spending an action. They stay out through this turn and your next one, then fold safely. While these Wings are out, you can fly, your Strikes reach Short, and once a turn a Strike that hits deals extra damage equal to three times your Tier. A Strike that misses while they're out breaks Total Concentration. If it breaks while they're out, they fold and you take damage equal to twice your Tier, ignoring Armor. |
+| IV | **Stop Time** | Active · Action | Ten Thousand Blows + Outside the Moment | In Single Point, once a fight, take a full extra turn that foes can't interrupt. A Strike that misses in it breaks Total Concentration. If it breaks before your next turn, take damage equal to three times your Tier, ignoring Armor. |
+| IV | **The Clock Forgets** | Upgrade of *Stop Time* | Stop Time | The first Strike that misses in Stop Time's extra turn costs no Flame and doesn't break Total Concentration. |
 | IV | **Total Life Obliteration** | Active · Strike · Unarmed | Outside the Moment + Nine Strikes | Once a fight, Strike every foe within Short, each for half damage. Any mob it hits, and any foe two or more Tiers below you, is defeated outright. |
 
-**Branch: Gentle Forms** (the right side: holding your focus, and ending fights without blood). Keystone **Silent Voice**.
+**Branch: Gentle Forms** (the right side: holding your concentration, and ending fights without blood). Keystone **Silent Voice**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Total Concentration** | Upgrade of *Single Point* | Form | Once a fight, when your focus would break, it holds. |
-| I | **Monk's Silence** | Passive | Form | +1 to clashes of will, and losing one doesn't break your focus. |
+| I | **Breathe Again** | Interrupt (2 Flame) | Form | When Total Concentration breaks, you get it back at once. |
+| I | **Monk's Silence** | Passive | Form | +1 to clashes of will. |
 | I | **Slow, Frightening Form** | Gambit (2 Flame) | Form | The target is Pacified. |
 | II | **Three Steps Back** | Upgrade of *Slow, Frightening Form* | Slow, Frightening Form | The target also backs away one band. |
-| II | **One Slow Breath** | Upgrade of *Single Point* | Coil Away + Total Concentration | You can put your other action into a Strike (*Strike + Action*). However much Flame you use, none of it is past your limit, and the foe counts as Pressed. |
-| II | **Breathe Again** | Interrupt (2 Flame) | Total Concentration + Monk's Silence | When your focus breaks, you get it back at once. |
+| II | **One Slow Breath** | Upgrade of *Single Point* | Coil Away + Breathe Again | You can put another action into a Strike (*Strike + Action*). However much Flame you use, none of it is past your limit. |
+| II | **Hold the Thought** | Upgrade of *Single Point* | Breathe Again + Monk's Silence | Once a fight, when Total Concentration would break, it holds. |
 | II | **Conservation of Life** | Passive | Monk's Silence + Slow, Frightening Form | You can choose to leave any foe you drop alive and conscious, and they can't act until the end of the scene. |
-| III | **Nine Strikes** | Upgrade of *Single Point* | One Slow Breath + Breathe Again | You take half the damage Ki Rata does to you (rounded up). Slayer of Immortals still costs you in full. |
-| III | **The 46th Strike** | Gambit · Blunt (3 Flame) | Breathe Again + Conservation of Life | Against a foe at least two Tiers below you, defeat it outright. |
+| III | **Nine Strikes** | Upgrade of *Single Point* | One Slow Breath + Hold the Thought | You take half the damage Ki Rata does to you (rounded up). Slayer of Immortals still costs you in full. |
+| III | **The 46th Strike** | Gambit · Blunt (1 Flame) | Hold the Thought + Conservation of Life | Against a foe at least two Tiers below you, defeat it outright. |
 | III | **Your Own Life Too** | Upgrade of *Conservation of Life* | Conservation of Life | Once a fight, when the damage you do to yourself with Ki Rata would drop you, you're left at 1 HP instead, and Dazed until the end of your next turn. |
-| IV | **Silent Voice** | Gambit (4 Flame) | Nine Strikes + The 46th Strike | The target is Sealed. The first time you use it on each foe in a fight, it's also Stunned. |
+| IV | **Silent Voice** | Interrupt · Unarmed | Nine Strikes + The 46th Strike | Once a fight, when a foe at Close attacks you, Strike it first. If you hit, its attack never happens. |
 
 **Capstone (Tier V, one keystone):** **Forbidden Temple Art: Slayer of Immortals** · Free: once a fight, open every channel. For the rest of the round your Strikes deal double damage and ignore Guard. At the end of the round, take damage equal to half your max HP and gain a Scar. When the round ends, you may first release what's left as the **Palm of the Almighty, Five Finger Seventy-Seven Point Strike**: every foe within Short takes damage equal to your Flame + Halo, and you drop to 1 HP.
 
 ??? note "Fine print"
 
     - **Who teaches it.** The last of the Monks of the Silent Voice, or their heirs. They killed anyone who learned a technique without their training. Your GM decides who does it now, and can spend the [Doom](foes.md#doom) as usual or keep it for the hunter's arrival.
-    - **Focus that's already broken** can't break again until it comes back. If you're in the air when it breaks, you [fall](combat.md#height).
-    - **Techniques you have to hold.** If your focus breaks after *Stop Time*, you take its damage whatever Form you're in, and getting your focus back doesn't undo it. If *Wings on the Breath* is out too, you take only the bigger damage.
-    - **What counts as Ki Rata.** Every node in the tables above, even one that needs a node from another style. Active techniques and gambits from other styles still work in this Form.
+    - **The extra action** comes at the start of your turn, and follows the usual limits: still one Press and one Strike or gambit a turn. You don't get it on a turn when you're Dazed or Stunned, or if you change into this Form partway through.
+    - **Abilities that don't work while it's broken** include passives and upgrades. Plain Strikes and Presses still work, and so do *Hold the Thought* and *Breathe Again*, which answer the break itself. Damage you take because it broke comes at the moment it breaks, so *Nine Strikes* and *Your Own Life Too* still help.
+    - **Once it's broken,** Total Concentration can't break again until it comes back. If you're in the air on your Wings when it breaks, you [fall](combat.md#height).
+    - **Techniques you have to hold.** If Total Concentration breaks after *Stop Time*, you take its damage whatever Form you're in, and getting it back doesn't undo that. If *Wings on the Breath* is out too, you take only the bigger damage.
+    - **What counts as Ki Rata.** Every node in the tables above, even one that needs a node from another style.
 
 
 ## Empty Palms
@@ -925,7 +924,7 @@ You are a furnace. Weeks of herbs and pain have soaked your flesh in hot black A
     - **Who pays for it.** Eating your fill takes at least 1 dot of Resources (see [Merits](beyond-combat.md#merits)), somebody to feed you, or a [roll](beyond-combat.md#the-action-roll) each day to find the food. If it fails, you eat as much as everybody else.
     - **Meals** don't count as items, and you can eat in any Form.
     - **Burning empty.** Armor, vigor and interrupts can't stop the HP you lose. Combustion hurts friends as well as foes.
-    - **In another Form,** the fire keeps burning and you keep the +3 damage and the lifting, but only *Kindled Flesh* can light it or put it out. [Ki Rata](#ki-rata)'s *Single Point* shuts out the strength but not the hunger. The fire goes out when you go down, and when the fight ends.
+    - **In another Form,** the fire keeps burning and you keep the +3 damage and the lifting, but only *Kindled Flesh* can light it or put it out. The fire goes out when you go down, and when the fight ends.
 
 ??? note "Design note"
 
@@ -1668,7 +1667,7 @@ The road never ends, so neither do you. Pilgrims hit lightly, lose often and get
 
 ??? note "Design note"
 
-    The lore gives this style one famous defeat and a road, so those are its two rules. The old Form gave +1 Defense and +1 Armor for moving one band, and nothing else in the tree cared about the road. *Lesson of the Silent Monk* no longer needs a node from Ki Rata, which [stands alone](#always-on) and wouldn't teach it.
+    The lore gives this style one famous defeat and a road, so those are its two rules. The old Form gave +1 Defense and +1 Armor for moving one band, and nothing else in the tree cared about the road. *Lesson of the Silent Monk* no longer needs a node from Ki Rata, whose masters wouldn't teach it.
 
     In December 2026 we tidied the tree up around one idea: you lose, you learn, and you get up again. Songs now give movement, Miles or Defense, never Flame, and the singer hears them too, so a troubadour alone on the road still has a use for them. *Seen That Before* used to soften a blow, which Miles already do, and now it gives the blow back. The ways to spend Miles are upgrades of *Road Stance*, because you choose when to use them. *Friend in Every Inn* and *Favours Owed* are part of *Useful News*, and *Wrong Note* went because *Off the Beat* does the same job. The [playtest page](playtest.md#pilgrim-fist-tidied-up) has the numbers.
 
@@ -2075,7 +2074,7 @@ Power from humility. You throw the first foe into the second and those two into 
 
 Slow exercises, done every day, that set a seal in the body for each element. The first blow of fire, earth, water, wood or metal breaks on its seal, and a master gives it back.
 
-**Needs:** A teacher of the exercises. It's a [companion art](#companion-arts): it works beside any Form except Ki Rata's *Single Point*, and you can learn only one.
+**Needs:** A teacher of the exercises. It's a [companion art](#companion-arts): it works beside any Form, and you can learn only one.
 
 **Practice:** **Morning Calisthenics** · Interrupt: when a hit damages you, break your seal of its element. You take 1 less damage and **hold** that element. Your next attack that hits, Press or Strike, lets it go, and lands that element's answer if you know it.
 
@@ -2164,7 +2163,7 @@ Slow exercises, done every day, that set a seal in the body for each element. Th
 
 The angels' art of standing between people and harm. You go after whoever is hurting them, take the blows meant for others, and bring the attacker down unharmed if you can. Nearly all of it is defence, except the breath its masters save up and let go in a single blow.
 
-**Needs:** An angelic order to teach you. It's a [companion art](#companion-arts): it works beside any Form except Ki Rata's *Single Point*, and you can learn only one.
+**Needs:** An angelic order to teach you. It's a [companion art](#companion-arts): it works beside any Form, and you can learn only one.
 
 **Practice:** **Relentless Pursuit** · Free: at the start of a fight, name one foe you can see as your **Quarry**.
 

@@ -766,13 +766,13 @@ def _sea(t, tall, host):
 # Each row, left to right, with its names broken into lines. An ability stands under the two that open it. On a phone the
 # point lies on its side: the rows are columns, and it narrows to the right
 POINT = [{"Count the Points": "Count|the Points", "One-Point Blow": "One-Point|Blow", "Breathing Method": "Breathing|Method", "Coil Away": "Coil|Away",
-          "Total Concentration": "Total|Concentration", "Monk's Silence": "Monk's|Silence", "Slow, Frightening Form": "Slow,|Frightening|Form"},
-         {"Pin-Prick": "Pin-Prick", "Two-Point Blow": "Two-Point|Blow", "Stolen Moment": "Stolen|Moment", "One Slow Breath": "One Slow|Breath", "Breathe Again": "Breathe|Again", "Conservation of Life": "Conservation|of Life"},
+          "Breathe Again": "Breathe|Again", "Monk's Silence": "Monk's|Silence", "Slow, Frightening Form": "Slow,|Frightening|Form"},
+         {"Pin-Prick": "Pin-Prick", "Two-Point Blow": "Two-Point|Blow", "Stolen Moment": "Stolen|Moment", "One Slow Breath": "One Slow|Breath", "Hold the Thought": "Hold the|Thought", "Conservation of Life": "Conservation|of Life"},
          {"Eight Points": "Eight|Points", "Ten Thousand Blows": "Ten|Thousand|Blows", "Outside the Moment": "Outside|the|Moment", "Nine Strikes": "Nine|Strikes", "The 46th Strike": "The 46th|Strike"},
          {"Ten-Point Blow": "Ten-Point|Blow", "Stop Time": "Stop|Time", "Total Life Obliteration": "Total Life|Obliteration", "Silent Voice": "Silent|Voice"}]
 # the small labels, and what each hangs from: that is all it needs
 POINT_TAGS = {"Three Steps Back": ("Slow, Frightening Form", "Three Steps|Back"), "First Touch": ("Stolen Moment", "First Touch"),
-              "Across a Crowded Room": ("Two-Point Blow", "Across a|Crowded Room"), "Your Own Life Too": ("Conservation of Life", "Your Own|Life Too"),
+              "Your Own Life Too": ("Conservation of Life", "Your Own|Life Too"),
               "Bones of Both Arms": ("Ten Thousand Blows", "Bones of|Both Arms"), "The Points Close": ("Ten-Point Blow", "The Points|Close"),
               "Doubling": ("Ten-Point Blow", "Doubling"), "The Clock Forgets": ("Stop Time", "The Clock|Forgets")}
 POINT_NODES = dict.fromkeys([n for row in POINT for n in row] + list(POINT_TAGS) + ["Wings on the Breath"])
@@ -780,13 +780,13 @@ POINT_NODES = dict.fromkeys([n for row in POINT for n in row] + list(POINT_TAGS)
 
 def _point(t, tall, host):
     if tall:
-        w, h, bw, bh, step, gap, top = 366, 716, 61, 42, 86, 75, (76, 27)
+        w, h, bw, bh, step, gap, top = 366, 682, 61, 42, 86, 75, (76, 27)
         sizes, tag, wing, wide, cap, big, point = (9, 9, 9.4, 9.8), 8, (300, 622), 78, (337, 366, 52, 104), (13, 11), (337, 366)
         spot = lambda r, i: (45 + r * gap, 92 + (i + r / 2) * step)
     else:
-        w, h, bw, bh, step, gap, top = 1000, 1060, 130, 74, 139, 150, (500, 116)
-        sizes, tag, wing, wide, cap, big, point = (16, 16, 17, 18), 12, (122, 800), 180, (500, 950, 430, 70), (22, 27), (500, 868)
-        spot = lambda r, i: (500 + (i - 3 + r / 2) * step, 230 + r * gap)
+        w, h, bw, bh, step, gap, top = 1000, 966, 130, 74, 139, 150, (500, 58)
+        sizes, tag, wing, wide, cap, big, point = (16, 16, 17, 18), 12, (122, 742), 180, (500, 892, 430, 70), (22, 27), (500, 810)
+        spot = lambda r, i: (500 + (i - 3 + r / 2) * step, 172 + r * gap)
     (cx, ty), fills, u = point, ("#6b2f1c", "#23435f", "#2f5038"), "ptt" if tall else "ptw"
     nodes, boxes, wedges, chips, over, at = _nodes(t), {}, {}, {}, "", {}
     wide_of = lambda lines: max(sum(_WIDTHS.get(c, .9) for c in ln) for ln in lines)
@@ -879,18 +879,6 @@ def _point(t, tall, host):
                 raise ValueError(f"Ki Rata: {key} must need the two abilities beside each other before it in POINT (hooks/tree_shapes.py)")
     edges = [{"from": a, "to": b, "dotted": dot, "gold": gold, "d": ln.d} for a, b, dot, gold, ln in edges]
 
-    def say(x, y, lines, size, fill="#f0e2cb"):
-        return "".join(_text(x, y + i * size * 1.3, ln, size, fill, serif=False, halo="", weight=600) for i, ln in enumerate(lines))
-    if tall:
-        over += say(255, 20, ["Start anywhere in the first column.", "Two side by side open the one", "between them."], 10.5)
-        over += say(wing[0], wing[1] + 28, ["Any Tier III, and", "Krayu Mat's First Feather"], 8.6, "#cdd3ff")
-        over += say(cx - 14, cap[1] + 68, ["Any one", "keystone", "opens it."], 9, "#ffe3bd")
-        over += say(w / 2, h - 12, ["A small label needs only the ability it hangs from."], 10)
-    else:
-        over += say(cx, 38, ["Start anywhere on the top row.", "Two side by side open the one between them."], 20)
-        over += say(wing[0], wing[1] + 50, ["Any Tier III ability here, and", "First Feather from Krayu Mat"], 13, "#cdd3ff")
-        over += say(cx, cap[1] + 58, ["Any one keystone opens it."], 16, "#ffe3bd")
-        over += say(cx, h - 18, ["A small label is an upgrade: it needs only the ability it hangs from."], 17)
     look = dict(ac="#ffe2a0", ob="#ffc94d", ot="#241400", pb="#26384d", pl="#c99a5a", ft="#ffffff", ln="#ffe0ae")
     return _result("point", w, h, boxes, chips, edges, art, over, look, wedges=wedges, min=0.8)
 

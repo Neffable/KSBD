@@ -4185,7 +4185,7 @@ Wins in 100. Each fighter fought 1,600 times in each kind of fight, which is goo
 | Sword Law | 66 | 72 | 71 | 71 | 85 | 84 | 82 | 89 | 81 | 82 | 90 |
 
 - **It's as strong as before.** Every side is within 3 of the old tree in a party.
-- **The biggest gain is *Total Life Obliteration*:** 6 more wins in 100 at Tier IV and 4 at Tier V, in a party. In the fight with two mobs and five foes it does the most. Watch it at the table. If it's too much, let it reach only Close.
+- **The biggest gain is *Total Life Obliteration*:** 6 more wins in 100 at Tier IV and 4 at Tier V, in a party. Watch it at the table. If it's too much, let it reach only Close.
 - ***Bones of Both Arms* and *The Clock Forgets* add up to 2,** and *Nine Strikes* about as much at Tier IV.
 - ***Breathe Again*, *Three Steps Back*, *Monk's Silence* and *Total Concentration* made no difference this test can see.** Your focus comes back by itself at the start of your turn, so on a foe's turn the interrupt is better kept for *Coil Away*. Spending it on *Breathe Again* every time cost 3 wins in 100. It's for your own turn, and for keeping *Outside the Moment* ready.
 - **The quickest way to the capstone is still 55 XP** with the Form. The whole tree is 156.

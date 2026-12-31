@@ -400,8 +400,6 @@
   // place of a Form: it works beside any Form, and you can learn only one.
   function isSide(t) { var tr = tree(t); return !!tr && tr.kind === "companion"; }
   function sideArt() { return Object.keys(S.nodes).filter(function (t) { return isSide(t) && has(t, "root"); })[0] || ""; }
-  // ...unless your Form stands alone (Ki Rata)
-  function standsAlone() { var tr = S.form && tree(formTree(S.form)); return !!tr && !!(tr.rules || {}).alone; }
   function keystones(t) { return tree(t).nodes.filter(function (n) { return n.keystone && has(t, n.name); }).length; }
   // Pankrash has rings in place of branches, and Twenty Five Purities eyes (hooks/creator_data.py)
   function ringOwned(t, b) { return tree(t).nodes.filter(function (n) { return n.branch === b && has(t, n.name); }).length; }
@@ -1885,7 +1883,6 @@
   // Form you aren't in and what speaks of something only its own Form has ("own": Drift, Miles).
   function travelling() {
     var ft = S.form && tree(formTree(S.form)) ? formTree(S.form) : "", out = [];
-    if (ft && (tree(ft).rules || {}).alone) return out; // Ki Rata stands alone
     Object.keys(S.nodes).forEach(function (t) {
       if (t === ft || !tree(t) || tree(t).kind !== "style") return;
       (S.nodes[t] || []).forEach(function (id) {
@@ -2101,7 +2098,6 @@
     if (!formOptions().length) w.push(["todo", "Learn at least one Form (a martial style, or a subject of the Art)."]);
     var heavy = formOptions().filter(function (f) { return !formFits(f); });
     if (heavy.length) w.push([S.form ? "warn" : "todo", armourWeight().name + " armour is too heavy for " + heavy.map(function (f) { return formInfo(f).name + " (" + limitText(armourLimit(f)) + ")"; }).join(", ") + (S.form ? "." : ". You have no stance to fight in: change your armour on the Gear step, or learn another Form.")]);
-    if (sideArt() && standsAlone()) w.push(["warn", formInfo(S.form).name + " stands alone: " + sideArt() + " doesn't work while you're in it."]);
     if (isVatra()) w.push(["warn", "Subjects of two colours make you a vatra: a second Will, and a Taboo."]);
     if (artOpen() && !S.implement && !keyRank()) w.push(["todo", "Pick your implement on the Art step."]);
     artColours().forEach(function (c) { if (needsRoad(c) && !roadOf(c)) w.push(["todo", "Say where your " + c + " Art came from, on the Art step."]); });
@@ -2615,7 +2611,7 @@
         "It needs its Tier and the nodes under \"Needs\". \"Or\" means either one, and some are in another tree." + (asList ? "" : " A star marks those."),
         "An upgrade improves an ability you own and never takes a loadout slot." + (asList ? "" : " It's the small box in or beside that ability."),
         "A Stance node is a second Form for its tree. It never takes a loadout slot, and you pick the one you start in on the Stances & loadout step.",
-        "A companion art is a small tree that works in any Form except Ki Rata's. You can learn one."
+        "A companion art is a small tree that works in any Form. You can learn one."
       ].concat(x.lines.length ? ["Spent so far: " + x.lines.join(" · ") + "."] : []).map(function (l) { return "<li>" + esc(l) + "</li>"; }).join("") + "</ul></details>";
     var t = tree(viewTree), block = treeBlock(t);
     var v = '<div class="kc-tview"' + kwin(t.name) + '><header class="kc-thead"><div><h3>' + esc(t.name) + '</h3><p class="kc-card-s">' + esc(t.tagline) + "</p></div>" +
@@ -2774,7 +2770,7 @@
       var cross = (n.needs || []).some(function (g) { return g.some(function (a) { return a.t; }); });
       h += '<button type="button" class="kc-mnode ' + q.state + cls + sel + '" style="left:' + b[0] + "px;top:" + b[1] + "px;width:" + b[2] + "px;height:" + b[3] + 'px"' +
         attrs("sel", k, ' data-t="' + esc(t.name) + '"') + ' title="' + esc(n.name + ": " + n.text) + '">' +
-        '<span class="k">' + esc(k === "root" ? q.kind + (n.slot ? " · " + n.slot : "") : k === "cap" ? "Capstone" : (n.keystone ? "Keystone · " : "") + n.type) + (n.type === "Active" || k === "cap" && n.slot ? " · " + slotOf(n) : "") + (n.cost ? " · " + n.cost + " Flame" : "") + "</span>" +
+        '<span class="k">' + esc(k === "root" ? q.kind + (n.slot ? " · " + n.slot : "") : k === "cap" ? "Capstone" : (n.keystone ? "Keystone · " : "") + n.type) + (n.type === "Active" || k === "cap" && n.slot ? " · " + slotOf(n) : "") + (n.cost ? " · " + n.cost + (n.costPlus ? "+" : "") + " Flame" : "") + "</span>" +
         "<b>" + esc(n.name) + "</b>" + needBox(n) + (cross ? '<span class="x">+ another tree</span>' : "") + "</button>";
     });
     Object.keys(L.chips).forEach(function (k) {
@@ -2791,7 +2787,7 @@
     var id = selNode.id, sq = nodeState(t, id, free), sn = sq.n;
     var btn = sq.own ? '<button type="button" class="kc-btn"' + attrs("node", id, ' data-t="' + esc(t.name) + '"') + blocked(sq.lock) + ">" + lockMark(sq.lock) + "Forget it</button>"
       : '<button type="button" class="kc-btn primary"' + attrs("node", id, ' data-t="' + esc(t.name) + '"') + blocked(sq.gate) + ">Learn it" + (sq.cost ? " (" + sq.cost + " XP)" : "") + "</button>";
-    var card = '<div class="kc-msel ' + sq.state + '"' + kwin(t.name) + '><div class="kc-node-k">' + typeBadge(sq.kind) + slotBadge(sn) + (sn.keystone ? '<span class="kc-keytag">Keystone</span>' : "") + (sn.cost ? '<span class="kc-flame">' + sn.cost + " Flame</span>" : "") + needBox(sn) + "</div>" +
+    var card = '<div class="kc-msel ' + sq.state + '"' + kwin(t.name) + '><div class="kc-node-k">' + typeBadge(sq.kind) + slotBadge(sn) + (sn.keystone ? '<span class="kc-keytag">Keystone</span>' : "") + (sn.cost ? '<span class="kc-flame">' + sn.cost + (sn.costPlus ? "+" : "") + " Flame</span>" : "") + needBox(sn) + "</div>" +
       "<b>" + esc(sn.name) + "</b>" + (sn.upgradesName ? '<span class="kc-node-u">of ' + esc(sn.upgradesName) + "</span>" : "") + sq.needs +
       '<p class="kc-node-t">' + ruleLines(sn.text) + "</p>" + '<div class="kc-msel-f"><span class="kc-node-f">' + esc(sq.foot) + "</span>" + btn + "</div></div>";
     mapCard = card;  // also shown in the page's right column on wide screens
@@ -2881,7 +2877,7 @@
   function nodeBtn(t, id, free, cls) {
     var q = nodeState(t, id, free), n = q.n, own = q.own, gate = q.gate, lock = q.lock, kind = q.kind, needs = q.needs, state = q.state, foot = q.foot;
     return '<button type="button" class="kc-node ' + state + " " + cls + '"' + attrs("node", id, ' data-t="' + esc(t.name) + '"') + ' aria-pressed="' + own + '"' + blocked(gate || lock) +
-      '><span class="kc-node-k">' + typeBadge(kind) + slotBadge(n) + (n.keystone ? '<span class="kc-keytag">Keystone</span>' : "") + (n.cost ? '<span class="kc-flame">' + n.cost + " Flame</span>" : "") + needBox(n) + "</span><b>" + esc(n.name) + "</b>" +
+      '><span class="kc-node-k">' + typeBadge(kind) + slotBadge(n) + (n.keystone ? '<span class="kc-keytag">Keystone</span>' : "") + (n.cost ? '<span class="kc-flame">' + n.cost + (n.costPlus ? "+" : "") + " Flame</span>" : "") + needBox(n) + "</span><b>" + esc(n.name) + "</b>" +
       (n.upgradesName ? '<span class="kc-node-u">of ' + esc(n.upgradesName) + "</span>" : "") + needs + '<span class="kc-node-t">' + ruleLines(n.text) +
       '</span><span class="kc-node-f">' + esc(foot) + "</span></button>";
   }
@@ -3238,7 +3234,7 @@
         put(ax.name, ax.type + (ax.cost ? " · " + ax.cost + " Flame" : "") + " · " + artSub(ax), artText(ax), ax.type, slotOf(ax));
       } else {
         var m2 = /^t:(.+):([^:]+)$/.exec(id), t = m2[1], n = nodeInfo(t, m2[2]);
-        put(n.name, n.type + (n.cost ? " · " + n.cost + " Flame" : "") + " · " + t, withUps(n.text, upsOf(t, m2[2])), n.type, slotOf(n), n.weapon);
+        put(n.name, n.type + (n.cost ? " · " + n.cost + (n.costPlus ? "+" : "") + " Flame" : "") + " · " + t, withUps(n.text, upsOf(t, m2[2])), n.type, slotOf(n), n.weapon);
       }
     });
     var others = formsWorn().filter(function (f) { return f !== S.form; });
@@ -3258,13 +3254,13 @@
       if (x.node.type === "Upgrade") return;
       put(x.node.name, x.node.type + " · " + x.tree, withUps(x.node.text, upsOf(x.tree, x.node.name)), x.node.type, slotOf(x.node), x.node.weapon);
     });
-    // A companion art works in any Form but one that stands alone (styles.md#companion-arts).
+    // A companion art works in any Form (styles.md#companion-arts).
     var side = sideArt();
-    if (side && !standsAlone()) S.nodes[side].forEach(function (id) {
+    if (side) S.nodes[side].forEach(function (id) {
       var n = nodeInfo(side, id);
       if (id === "root") put(n.name, "Practice · " + side, withUps(n.text, upsOf(side, "root")), n.slot, n.slot);
       else if (id === "cap") put(n.name, "Capstone · " + side, n.text, n.slot ? "Active" : "Passive", n.slot);
-      else if (n.type !== "Upgrade") put(n.name, n.type + (n.cost ? " · " + n.cost + " Flame" : "") + " · " + side, withUps(n.text, upsOf(side, id)), n.type, slotOf(n));
+      else if (n.type !== "Upgrade") put(n.name, n.type + (n.cost ? " · " + n.cost + (n.costPlus ? "+" : "") + " Flame" : "") + " · " + side, withUps(n.text, upsOf(side, id)), n.type, slotOf(n));
     });
     var af = artForm(S.form);
     if (af) {
@@ -3478,7 +3474,7 @@
     }
     // Interrupt and statuses
     h += '<section class="kc-pcard"><header><h3>This turn</h3></header><div class="kc-prow">' + pb("intr", P.intr ? "Interrupt used ✓" : "Interrupt ready", P.intr ? "used" : "ready") + "</div>" +
-      '<h4 class="kc-ph4">Statuses on you</h4><div class="kc-pchips">' + (hilted() ? '<span class="kc-pb on" title="' + esc(HILT_SAYS) + '">Poison of the Hilt</span>' : "") + STATUSES.map(function (x) { return pb("status:" + x, esc(x), P.statuses.indexOf(x) >= 0 ? "on" : ""); }).join("") + "</div></section>";
+      '<h4 class="kc-ph4">Statuses on you</h4><div class="kc-pchips">' + (hilted() ? '<span class="kc-pb on" title="' + esc(HILT_SAYS) + '">Poison of the Hilt</span>' : "") + (formTree(S.form) === KIRATA ? '<span class="kc-pb on" title="It breaks if you\'re Dazed, Stunned or lose a clash of wills. Until the start of your next turn, you lose Single Point\'s extra action and you\'re Exposed.">Total Concentration</span>' : "") + STATUSES.map(function (x) { return pb("status:" + x, esc(x), P.statuses.indexOf(x) >= 0 ? "on" : ""); }).join("") + "</div></section>";
     // Techniques, in the order you need them
     function item(it, tick) {
       var key = it.name, done = !!P.once[key];
@@ -3653,7 +3649,7 @@
       h += "<h4>" + esc(t) + (formTree(S.form) === t ? " (current Form" + (formStance(S.form) ? ": " + formStance(S.form) : "") + ")" : "") + "</h4>";
       S.nodes[t].slice().sort(nodeOrder(t)).forEach(function (id) {
         var n = nodeInfo(t, id);
-        h += card(n.name, n.type + (n.upgradesName ? " of " + n.upgradesName : "") + (n.cost ? ", " + n.cost + " Flame" : "") + (n.branch ? " · " + n.branch : ""), n.text, slotOf(n), n.weapon);
+        h += card(n.name, n.type + (n.upgradesName ? " of " + n.upgradesName : "") + (n.cost ? ", " + n.cost + (n.costPlus ? "+" : "") + " Flame" : "") + (n.branch ? " · " + n.branch : ""), n.text, slotOf(n), n.weapon);
       });
     });
     if (clanNow()) h += "<h4>" + esc(clanNow().name) + " clan</h4>" + card(clanNow().title, "Obsession, in Clan Initiate", clanSteps(clanNow()).join(" "));
@@ -4144,7 +4140,7 @@
     var out = [], left = xpLeft(), free = freeRootTree(), full = loadoutCandidates().length >= LOADOUT_MAX;
     function offer(cost, tier, slot, buy) { if (cost <= left) out.push({ rank: tier * 2 + (slot && full ? -6 : 0) + Math.random() * 4, buy: buy }); }
     Object.keys(S.nodes).forEach(function (t) {
-      var tr = tree(t); if (!tr || !has(t, "root") || t === PURITIES || (tr.rules || {}).alone) return;
+      var tr = tree(t); if (!tr || !has(t, "root") || t === PURITIES || (tr.rules || {}).gmApproval) return;
       tr.nodes.map(function (n) { return n.name; }).concat(tr.capstone ? "cap" : []).forEach(function (id) {
         if (has(t, id) || nodeGate(t, id)) return;
         var n = id === "cap" ? { tier: 5 } : nodeOf(t, id);

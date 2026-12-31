@@ -71,7 +71,7 @@ SENTENCES = ("text", "mechanicText", "upgrade", "talents", "mastery", "steps", "
 
 # Turn slots (combat.md#turn-slots): the part of a turn an ability spends.
 SLOTS = ("Strike", "Press", "Action", "Move", "Interrupt", "Free")
-TYPE_CELL = re.compile(r"^(\w+)(?: · ([A-Za-z +·]+?))?(?: \((\d+) Flame\))?(?: of (.+))?$")
+TYPE_CELL = re.compile(r"^(\w+)(?: · ([A-Za-z +·]+?))?(?: \((\d+)\+? Flame\))?(?: of (.+))?$")
 
 
 # Attack tags (equipment.md#attack-tags): a style passive tagged with one
@@ -590,7 +590,7 @@ def parse_trees(docs, fname, kind):
                 _need(tc[0] == "Active" or tc[1] == {"Gambit": "Strike", "Interrupt": "Interrupt"}.get(tc[0]), where,
                       f"the attack tag of node {plain(name)} (Passive · Bladed, say)")
                 n = {"name": plain(name), "tier": roman(tier.strip()), "branch": bi, "type": tc[0], "slot": tc[1],
-                     "cost": tc[2], "upgrades": tc[3],
+                     "cost": tc[2], **({"costPlus": 1} if "+ Flame)" in typ else {}), "upgrades": tc[3],
                      "needs": _needs(needs), "text": plain(eff)}
                 if tc[4]:
                     n["tag"] = tc[4]
@@ -678,8 +678,6 @@ def parse_trees(docs, fname, kind):
             rules["origins"] = ["Human", "Devil"]
         if re.search(r"GM approval required", needs):
             rules["gmApproval"] = True
-        if "Passives and interrupts from your other styles don't work" in t["form"]["text"]:
-            rules["alone"] = True  # Ki Rata: nothing from other trees works in this Form
         m = re.search(r"Form costs (\d+) XP", needs)
         if m:
             rules["rootCost"] = int(m.group(1))
@@ -1019,7 +1017,7 @@ def parse_relics(docs):
             _need(tc and tc[0] in RELIC_TYPES, where, f"the type of power {plain(name)}")
             _need(tc[0] not in ("Active", "Legend") or slot_ok(tc[1]), where, f"the turn slot of power {plain(name)}")
             n = {"name": plain(name), "tier": roman(tier.strip()), "type": tc[0], "slot": tc[1],
-                 "cost": tc[2], "upgrades": tc[3],
+                 "cost": tc[2], **({"costPlus": 1} if "+ Flame)" in typ else {}), "upgrades": tc[3],
                  "needs": [] if plain(needs) in ("—", "-", "") else _needs(needs), "text": plain(eff)}
             if n["type"] == "Passive":
                 n["bonus"] = stat_bonus(n["text"])

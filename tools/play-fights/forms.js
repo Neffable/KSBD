@@ -70,7 +70,7 @@ const srv = http.createServer((q, s) => {
   }, who.id);
   A.deepEqual([...new Set(bad)], []);
   // Demon Flips the Cart's fire stays lit in every other Form: its strength (3 damage with the fists, on top of whatever
-  // that Form gives), and its hunger. Ki Rata shuts out the strength.
+  // that Form gives), and its hunger. 
 
   const fire = await p.evaluate(async id => {
     const K = KSBDPlay, X = K._t, key = 'c:' + id, h = K.heroes[key], out = [];
@@ -80,7 +80,7 @@ const srv = http.createServer((q, s) => {
     for (const f of h.alts.map(a => a.form).filter(f => f !== 'Kindled Flesh')) {
       await X.changeForm(u, 'Kindled Flesh'); X.setFire(u, true); u.fuel = 3; await X.changeForm(u, f); u.atags = ['Unarmed'];
       const on = edge(); await X.burnFuel(u); const fuel = u.fuel; u.lit = false; const off = edge();
-      if (fuel !== 2 || (f === 'Single Point' ? on !== off : on !== off + 3)) out.push([f, off, on, fuel].join(' '));
+      if (fuel !== 2 || on !== off + 3) out.push([f, off, on, fuel].join(' '));
     }
     return out;
   }, who.id);
@@ -132,8 +132,8 @@ const srv = http.createServer((q, s) => {
     await p.locator('.kp-stbox [data-form="Studded Skull"]').click(); // off the map: resting on a hero opens their card
     await p.mouse.move(5, 5); await p.waitForTimeout(400);
     const n = await me(); A.equal(n.form, 'Studded Skull'); A.deepEqual([n.hurt, n.prone], [0, false], 'changing Form is not a fall'); A(n.armor === a.armor && n.acts === 1, JSON.stringify([a, n]));
-    // they know all of Ki Rata, so Total Concentration holds the focus that leaving would break
-    A(await p.evaluate(() => KSBDPlay.state().log.some(l => /changing Form, but keeps their focus/.test(l.html)))); await shot('changed');
+    // they know all of Ki Rata, so Hold the Thought keeps what leaving would break
+    A(await p.evaluate(() => KSBDPlay.state().log.some(l => /changing Form, but keeps their Total Concentration/.test(l.html)))); await shot('changed');
     A(/Studded Skull/.test(await says()));
     // once a turn: the list still opens, to read, but nothing on it can be picked
     await tile.click(); A.equal(await p.locator('.kp-stbox [data-form]:not([disabled])').count(), 0); A(/already changed/.test(await p.locator('.kp-stbox').innerText())); await p.keyboard.press('Escape'); A.equal(await p.locator('.kp-stbox').count(), 0);

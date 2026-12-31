@@ -202,6 +202,7 @@ One list of conditions serves every gambit, technique and tree node. A status la
 | **Prone** | Attacks against you from Close get +1 boon; standing up takes your free move (a *Move*) |
 | **Sealed** | Can't use interrupts, and can't use the Art or cast spells (they need a voice) |
 | **Stunned** | No actions on your next turn, only the free move; attacks against you get +1 boon |
+| **Total Concentration** | A status that helps you, from Ki Rata's *Single Point*. It breaks if you're Dazed, Stunned or lose a clash of wills, and comes back at the start of your next turn (see [Ki Rata](styles/ki-rata.md)) |
 | **Vulnerable** | Take +2 damage from every hit |
 | **Weakened** | Your Strikes deal half damage |
 

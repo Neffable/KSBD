@@ -492,7 +492,7 @@ SAID = {
         [rider("Ten-Point Blow", heart="3T")],
     "When Ten-Point Blow drops its target, make the same blow again at another foe in reach, and keep going while each one drops": [tag("doubling")],
     "Extra blows cost no Flame and ignore Guard, but each deals you half your Tier in damage (rounded up), ignoring Armor": NOTE,
-    "The first Strike that misses in Stop Time's extra turn costs no Flame and doesn't break your focus": [tag("clock", once="fight", **iff("extraTurn"))],
+    "The first Strike that misses in Stop Time's extra turn costs no Flame and doesn't break Total Concentration": [tag("clock", once="fight", **iff("extraTurn"))],
     "Once a fight, Strike every foe within Short, each for half damage": [A(kind="strike", area="sweep", reach=1, areaR=1, halfAll=1)],
     "Any mob it hits, and any foe two or more Tiers below you, is defeated outright":
         [P("slay", n=1, on="strike", **iff("act:Total Life Obliteration", "mob")), P("slay", n=1, on="strike", **iff("act:Total Life Obliteration", "!mob", "below:2"))],

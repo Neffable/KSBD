@@ -48,7 +48,7 @@ VAL = (r"(\d+|twice your Tier plus your Will|your Tier plus your Will|your Will 
 RULE_WORDS = re.compile(
     r"\b(Strike|Press|Flame|Defense|Armor|Guard|damage|boon|curse|band|Close|Short|Medium|Long|HP|vigor|Halo|Tier|"
     r"interrupt|action|move|foe|ally|allies|attack|hit|miss|push|round|turn|Withdraw|Rush|clash|gambit|status|"
-    + "|".join(STATUS) + r"|Hatred|Guilty|focus would)", re.I)
+    + "|".join(STATUS) + r"|Hatred|Guilty|Total Concentration would)", re.I)
 STORY = re.compile(
     r"\b(out of combat|out of a fight|once a session|once a scene|once a story|between fights|in a rest|at rest|after a scene|"
     r"the GM|ask the GM|GM's call|for the story|in the story|downtime|a day spent|long rest)\b", re.I)
@@ -780,11 +780,11 @@ ACTIONS = [
      lambda m: dict(x="foe", r=BAND[m.group(1)] if m.group(1) else 0, st=stlist(m.group(2)))),
     (r"spit it at a foe within (Short|Medium): it's " + STLIST, lambda m: dict(x="foe", r=BAND[m.group(1)], st=stlist(m.group(2)))),
     (r"You start Bleeding", lambda m: dict(x="self", what="wound", n=1)),
-    (r"(?:while your focus is whole, )?take a full extra turn(?:\. Foes can't use interrupts during it| that foes can't interrupt)?", lambda m: dict(x="self", what="extraTurn", n=1)),
+    (r"(?:while you have Total Concentration, )?take a full extra turn(?:\. Foes can't use interrupts during it| that foes can't interrupt)?", lambda m: dict(x="self", what="extraTurn", n=1)),
     (r"Foes can't use interrupts during it", lambda m: dict(x="self", what="noop", n=0)),
     # Stop Time: play.js holds the rest (u.holdT, breakFocus and settleScars)
-    (r"If your focus breaks before your next turn, take damage equal to three times your Tier, ignoring Armor", lambda m: dict(x="self", what="noop", n=0)),
-    (r"A Strike that misses in it breaks your focus", lambda m: dict(x="self", what="noop", n=0)),
+    (r"If it breaks before your next turn, take damage equal to three times your Tier, ignoring Armor", lambda m: dict(x="self", what="noop", n=0)),
+    (r"A Strike that misses in it breaks Total Concentration", lambda m: dict(x="self", what="noop", n=0)),
     (r"An ally within Short takes (?:one|an extra) action now", lambda m: dict(x="give", what="act", n=1, who="ally", r=1)),
     (r"(?:clear|Clear) one status from yourself or an ally at Close, who also regains HP equal to your Tier",
      lambda m: [dict(x="give", what="clear", n=1, who="ally", r=0, me=1), dict(x="give", what="hp", n="T", who="ally", r=0, me=1)]),
@@ -1081,37 +1081,33 @@ LINKS = [
     (r"Your Strikes deal \+2 damage to a foe that's Bleeding or bloodied", P("dmg", n=2, on="strike", **iff("tBled"))),
     (r"When your Strike drops a foe, you may move one band for free, ignoring Withdraw", tag("skull")),
     (r"Then, once a turn, Strike another foe in reach for half that wager \(rounded up\), ignoring Guard and at no Flame cost", tag("skullOn")),
+    (r"When you Gather, gain 1 more Flame", P("gather", n=1)),
     (r"Your area Strikes also push each foe they hit one band", tag("throwBack")),
     (r"Your area Strikes deal \+2 damage to each foe they hit", tag("scythe")),
     (r"Your Strikes destroy all cover and high ground at the target's band", P("breakFeat", on="strike", types=["cover", "high"], all=1)),
     # Pankrash Circle Fighting (the Turn and Stillness are written out in play.js)
     # Ki Rata
-    (r"your Unarmed Strikes deal extra damage equal to your Tier \+ 2 to a foe you've Pressed this turn",
-     P("edge", n="T+2", on="strike", tag="Unarmed", **iff("tPressed", "focused"))),
-    (r"Tier \+ 2 Flame, or 6 if that's higher", NOTE),  # in the recoil below
-    (r"For each Flame past it in a Strike or a Ki Rata technique, take 1 damage, hit or miss, ignoring Armor",
-     P("recoil", over=2, floor=6)),
-    (r"It breaks if you're Dazed, Stunned, knocked Prone or lose a clash of wills", tag("focus")),
-    (r"Until the start of your next turn, you lose the extra damage and you're Exposed", NOTE),  # breakFocus() in play.js
-    (r"Once a fight, when your focus would break, it holds", tag("holdFocus", once="fight")),
-    (r"\+1 to clashes of will, and losing one doesn't break your focus", [P("clash", n=1), tag("calm")]),
+    (r"while you have Total Concentration, you have an extra action each turn", tag("concAct")),  # beginTurn() in play.js
+    (r"For each Flame you spend past it on a Strike or Ki Rata technique, take 1 damage", P("recoil", over=3)),
+    (r"Armor doesn't help", NOTE),
+    (r"This status breaks if you're Dazed, Stunned or lose a clash of wills", tag("focus")),  # breakFocus() in play.js
+    (r"Until the start of your next turn, you're Exposed and your Ki Rata abilities don't work\. 3 \+ your Resolve in Flame", NOTE),  # kiOff() in play.js. split() keeps "3 + ..." with the line before; it's in the recoil above
+    (r"Once a fight, when Total Concentration would break, it holds", tag("holdFocus", once="fight")),
     # a second way to spend a use of Coil Away ("with")
-    (r"(?:Once a fight, )?[Ww]hen you use Coil Away, you can spend 3 Flame to be gone before the blow lands: the Strike misses instead, and you may move one band",
+    (r"(?:Once a fight, )?[Yy]ou can spend 3 Flame on Coil Away to be gone before the blow lands: the Strike misses however high it rolled, and you may move one band",
      dict(x="int", on="hit", k="strike", who="self", once="fight", cost=3, do=[dict(e="miss"), dict(e="move", n=1)], **{"with": "Coil Away", "if": ["focused"]})),
-    (r"You can't do this while your focus is broken", NOTE),
-    (r"Passives and interrupts from your other styles don't work, and neither does a companion art", tag("alone")),
     # Wings on the Breath: a button of its own in play.js (u.airWings: turns left)
     (r"Once a fight, on your turn, you can show your Krayu Mat Wings in Single Point without spending an action", tag("breathWings", once="fight")),
     (r"They stay out through this turn and your next one, then fold safely", NOTE),
     (r"While these Wings are out, you can fly, your Strikes reach Short, and once a turn a Strike that hits deals extra damage equal to three times your Tier",
      [P("flies", n=1, **iff("winged")), P("reach", n=1, on="strike", **iff("winged")), P("dmg", n="3T", on="strike", once="turn", **iff("winged"))]),
-    (r"A Strike that misses while they're out breaks your focus", NOTE),
-    (r"If your focus breaks while they're out, they fold and you take damage equal to twice your Tier, ignoring Armor", NOTE),
+    (r"A Strike that misses while they're out breaks Total Concentration", NOTE),
+    (r"If it breaks while they're out, they fold and you take damage equal to twice your Tier, ignoring Armor", NOTE),
     # One Slow Breath is a button of its own in play.js
-    (r"You can put your other action into a Strike \(Strike \+ Action\)", tag("slowBreath")),
-    (r"However much Flame you use, none of it is past your limit, and the foe counts as Pressed", NOTE),
+    (r"You can put another action into a Strike \(Strike \+ Action\)", tag("slowBreath")),
+    (r"However much Flame you use, none of it is past your limit", NOTE),
     (r"This counts on your first turn of a fight", NOTE),
-    (r"The first time you Press each foe in a fight, learn its Defense and Armor, and your next Strike against it gets \+1 boon",
+    (r"The first time you Press each foe in a fight, your next Strike against it gets \+1 boon",
      [P("trig", on="pressHit", what="points"), P("boon", n=1, on="strike", spend="Count the Points", **iff("by:Count the Points"))]),
     (r"When you wager 8\+ Flame on a Strike at one foe, it deals 8 extra damage",
      P("dmg", n=8, on="strike", **iff("wager:8", "!area"))),
@@ -1545,7 +1541,7 @@ INT_TRIG = [
     (r"[Ww]hen your Strike is clashed and the clasher's total matches or beats yours", dict(on="clash")),
     (r"[Ww]hen a foe within Short starts an action", dict(on="foeTurn", **{"if": ["aWithin:1"]})),
     (r"[Aa]t the start of any foe's turn", dict(on="foeTurn")),
-    (r"[Ww]hen your focus breaks", dict(on="focus")),  # breakFocus() in play.js
+    (r"[Ww]hen Total Concentration breaks", dict(on="focus")),  # breakFocus() in play.js
 ]
 
 # (pattern, effects, what it says about the moment)
@@ -1579,6 +1575,7 @@ INT_FX = [
     (r"reduce the damage by your (Tier|Will)", lambda m: [dict(e="cut", n="T" if m.group(1) == "Tier" else "W")], None),
     (r"take your Tier less", [dict(e="cut", n="T")], None),
     # after the roll: it's only offered when the extra Defense turns the hit into a miss
+    (r"[Aa]fter an attack against you is rolled, add the Flame you spend to your Defense against it", [dict(e="def", n="F")], dict(on="hit", least=1)),  # least: the cost is a minimum, needN in play.js
     (r"[Aa]fter an attack against you is rolled, add \+(\d) to your Defense against it", lambda m: [dict(e="def", n=int(m.group(1)))], dict(on="hit")),
     (r"add your Will to (?:your|their) Defense", [dict(e="def", n="W")], None),
     (r"subtract your Will from its roll", [dict(e="def", n="W")], None),
@@ -1591,6 +1588,7 @@ INT_FX = [
     (r"once the attack is done, teleport them one band", [dict(e="after", what="moveTgt")], None),
     (r"once the attack is done, push the attacker one band", [dict(e="after", what="pushSrc")], None),
     (r"push it one band", [dict(e="pushSrc", n=1)], None),
+    (r"Strike it first", [dict(e="strike", first=1)], None),
     (r"Strike it|make a Strike first", [dict(e="strike")], None),
     (r"Press it(?: first| at once)?", [dict(e="press")], None),
     (r"follow it to Close", [dict(e="follow")], None),
@@ -1622,6 +1620,7 @@ INT_FX = [
 ]
 # what a sentence after the first adds: (pattern, where the effects go)
 INT_MORE = [
+    (r"If you hit, its attack never happens", "skip"),
     (r"If it misses, its effects hit the attacker instead, at half damage", "reflect"),
     (r"On a hit, the move is cancelled", "skip"),
     (r"If it misses, (.+)", "miss"),
@@ -1632,7 +1631,6 @@ INT_MORE = [
     (r"Then the clash resolves", "skip"),
     (r"The foe takes your Tier in damage", "hurt"),
     (r"Only for yourself", "skip"),
-    (r"A foe you Pressed on your last turn still counts as Pressed", "skip"),  # Stolen Moment, in play.js
     (r"First time: (halve) it instead", "fresh"),
     (r"First time: it goes back to whoever sent it, for damage equal to your damage bonus, less its Armor", "back"),
     (r"Against a Close attack, add your Will to their Defense instead", "wall"),
@@ -1894,7 +1892,7 @@ def compile_all(data):
 
     def put(name, typ, slot, cost, text, group, upgrades=None, tree=None, bonus=None, verb=None, tag=None, own=None, box=None):
         if own:  # "In Single Point, once a round, ...": play mode drops it in any other Form
-            text = re.sub(r"^In [^,]+, (o(?=nce a round)|t(?=urn a hit))", lambda m: m.group(1).upper(), text)
+            text = re.sub(r"^In [^,]+, (o(?=nce a (?:round|fight))|t(?=urn a hit))", lambda m: m.group(1).upper(), text)
         spec, r = read_ability(name, typ, slot, cost, text, upgrades, tree, verb)
         spec["g"] = {"spell": "m"}.get(group, group[0])
         if name in CODED and group in ("style", "discipline", "spell"):
