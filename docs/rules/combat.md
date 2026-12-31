@@ -85,7 +85,7 @@ There's no grid. Distance is counted in **range bands**, so a fight needs no map
 | --- | --- | --- |
 | **Close** | Within arm's reach | Melee weapons and unarmed attacks |
 | **Short** | A few quick steps away | Pulling weapons, thrown weapons, most Words and spells |
-| **Medium** | Shouting distance | Thrown weapons at most; bows, guns, spells |
+| **Medium** | Shouting distance | Bows, guns, spells |
 | **Long** | Within sight | Bows, guns and long-range spells only |
 | **Extreme** | Too far to touch without magic | Key powers and a few capstones |
 | **Extreme +1**, **+2**… | One more for each band past Extreme | Whatever reaches Extreme, at −1 to hit for each |
@@ -202,6 +202,7 @@ One list of conditions serves every gambit, technique and tree node. A status la
 | **Prone** | Attacks against you from Close get +1 boon; standing up takes your free move (a *Move*) |
 | **Sealed** | Can't use interrupts, and can't use the Art or cast spells (they need a voice) |
 | **Stunned** | No actions on your next turn, only the free move; attacks against you get +1 boon |
+| **Total Concentration** | A status that helps you, from Ki Rata's *Single Point*. It breaks if you're Dazed, Stunned or lose a clash of wills, and comes back at the start of your next turn (see [Ki Rata](styles/ki-rata.md)) |
 | **Vulnerable** | Take +2 damage from every hit |
 | **Weakened** | Your Strikes deal half damage |
 
