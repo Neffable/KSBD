@@ -2536,7 +2536,7 @@
         return g.map(function (a) { var l = esc(needLabel(a)); return (a.t ? '<i class="kc-x">' + l + "</i>" : l); }).join(" or ");
       }).join(" + ") + "</span>";
     }
-    if (n.any) needs = '<span class="kc-node-n">' + esc(anyLabel(t.name, n)) + "</span>";
+    if (n.any) needs = '<span class="kc-node-n">' + esc(anyLabel(t.name, n)) + "</span>" + (needs && " + " + needs); // an upgrade needs what it improves too
     // in some trees you can reach an upgrade before what it improves
     var base = t.name === DIAMOND ? { "Shatter the Blade": ["Thrown Skin"], "Longer Throw": ["Thrown Skin", "Turn the Word"] }[id] : t.name === DOCTOR ? { "Bare the Nerve": ["Blood Runs Backward"] }[id] : null;
     if (base && !base.some(function (b) { return has(t.name, b); })) needs += '<span class="kc-node-u">Does nothing until you know ' + base.map(esc).join(" or ") + ".</span>";

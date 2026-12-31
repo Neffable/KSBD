@@ -501,7 +501,7 @@
     "Half-Step": "After a Press, move one band for free. The move ignores Withdraw, and no interrupt can answer it.",
     "First Cut": "Your Strikes ignore 2 Armor. You can't make more than one Strike a turn.",
     "Bottle to the Head": "Press and break an improvised weapon. The first time you do this to each foe in a fight, it's Dazed.",
-    "Pankration Hold": "Gambit. The target is Immobile and you're at Close with it until one of you spends an action to break free. From Tier II, a foe you hold takes your Tier in damage at the start of each of its turns, and Scale and size don't matter.",
+    "Pankration Hold": "Gambit. The target is Immobile and you're at Close with it until one of you spends an action to break free.",
     "Anything Is a Weapon": "Once a fight, break an improvised weapon to cancel a Strike against you. If the attacker is at Close to you, it takes your Tier in damage.",
     "The Circle": "While you're Still, you can use your interrupt to turn a Strike from Close: stake Flame before the foe shows its wager, up to your Tier + 3. Match the wager or beat it and the blow goes back.",
     "Lam Tavern Stance": "Stillness and the Turn, as in The Circle. Stepping away from a foe doesn't break your Stillness, but you can stake 2 less Flame.",
@@ -521,6 +521,7 @@
     "Arrows Too": "Once a fight, you can turn a Strike from Short or further. It can only go back to whoever sent it.",
     "Meant for Them": "You can turn a Strike at an ally at Close to you as if it were at you. If the Turn fails, it hits you instead.",
     "Everything Comes Round": "Once a round, when you turn a blow, you get your interrupt back.",
+    "Throw Out of the Ring": "Used on a foe you hold, Drag Them In throws it two bands instead; into a hazard, double damage.",
     "Bigger They Are": "Pankration Hold ignores Scale and size.",
     "Over the Hip": "A foe at Close that's hit by a blow you turn is also knocked Prone.",
     "Caught Mid-Swing": "When you send a blow back at a foe at Close, you also hold it. If you're holding someone already, it's knocked Prone instead.",
@@ -571,7 +572,7 @@
     "Peregrine's Eye": "For each Hold after the first, your drawn Strike deals extra damage equal to half your Tier, rounded up. From Tier II, it also gets +1 to hit for each (max +2).",
     "Get Him!": "Costs 1 Flame. Make a Press. Every lackey that can reach the foe Presses it too.",
     "Make an Example": "Free, once a turn. Spend a lackey to gain 2 Flame, or to make your next gambit hit automatically.",
-    "No Form at All": "+1 Defense against foes of a higher Tier. From Tier II, also +1 Defense while you're Still and wear no armour.",
+    "No Form at All": "+1 Defense against foes of a higher Tier.",
     "Fly up": "Go up one band. It costs movement like any other band: your free move, or a Sprint. Your height counts as range: one band up is Short from the ground, two is Medium. In the air you're clear of hazards and Difficult ground, you get no cover, and you have high ground on anyone lower. Hitting someone lower by hand brings you down to them, and you can't go up once you've attacked. Prone or Stunned, you fall: 2 damage for each band.",
     "Fly down": "Come down one band. It costs movement like any other band: your free move, or a Sprint.",
     "Shove": "Gambit (2 Flame with a Smashing weapon). Push the target one band; into a hazard it takes 2 damage.",
@@ -713,11 +714,11 @@
     "Hundred Fists": "Make three Presses against foes at Close, no more than two of them against the same foe.",
     "Ringside Crowd": "At the start of your turn, gain 1 Halo if you're holding a foe.",
     "Mockery": "Gambit (2 Flame). The target is Dazed and gains Hatred of you.",
-    "Bear Hug": "A foe you hold takes damage equal to your Tier at the start of each of its turns.",
+    "Bear Hug": "A foe you hold takes damage equal to your Tier at the start of each of its turns. Pankration Hold ignores Scale and size.",
     "Vagrant in a Barrel": "+1 Defense while you're Still and wear no armour.",
     "Swarm": "Foes at Close to two or more lackeys take a curse on attacks.",
     "Rally": "Free (3 Flame). While a lackey stands, bring back two lost lackeys.",
-    "Dedicated to Foolishness": "When a Turn fails, you've learned something. The next time you could turn that foe's Strike, it shows you its wager before you stake. From Tier III, a Turn that fails costs you only half of what you staked (rounded up).",
+    "Dedicated to Foolishness": "When a Turn fails, you've learned something. The next time you could turn that foe's Strike, it shows you its wager before you stake.",
     "Arrest": "When your Strike hits a Guilty foe, you can spend 1 Flame to make it Immobile.",
     "Sworn Ground": "At the start of a fight, name a hex you can see with no foes at Close to it. While you're at Close to that hex, you can't be pushed or pulled, and any foe that moves to Close to it becomes Guilty.",
     "New ground": "Free, once a fight. Name a new hex for Sworn Ground, one with no foes at Close to it.",
@@ -2272,7 +2273,7 @@
     if (scarOn(t, "leg")) out.push("−3 a maimed leg");
     if (t.defBonus) out.push((t.defBonus > 0 ? "+" : "") + t.defBonus + " gear/abilities");
     if (t.has && t.has["No Form at All"] && a && a.T > t.T) out.push("+1 No Form at All");
-    if (barrel(t)) out.push(t.has["Vagrant in a Barrel"] ? "+1 Vagrant in a Barrel" : "+1 Still, in no armour");
+    if (barrel(t)) out.push("+1 Vagrant in a Barrel");
     if (t.tempDef) out.push("+" + t.tempDef + " this round");
     if (t.holding && ffx(t).bloat) out.push("−" + ffx(t).bloat + " Bloated");
     if (contemptOf(t)) out.push("+" + contemptOf(t) + " Contempt");
@@ -3468,9 +3469,9 @@
   // ---- Pankrash, the still centre (styles.md#the-still-centre)
   var CIRCLES = ["The Circle", "Lam Tavern Stance"];
   // The rings (30 December 2026) folded eight abilities into others and dropped four. Characters sent here
-  // before then still carry the old names (Bear Hug, Holy Fool, Behind the Stone...), so those keep working.
+  // before then still carry the old names (Deep Well, Shield of Meat, Behind the Stone...), so those keep working.
   function ringHas(u, now, T, old) { return !!u.has && (!!u.has[now] && u.T >= T || !!u.has[old]); }
-  function halfLost(u) { return ringHas(u, "Dedicated to Foolishness", 3, "Holy Fool"); }
+  function halfLost(u) { return !!u.has && !!u.has["Holy Fool"]; }
   function circleForm(u) { return !!u.has && u.side === "pc" && CIRCLES.indexOf(u.form) >= 0; }
   // on your own feet, with nothing having broken it: u.unstill counts the ends of your turns until it's back
   function isStill(u) { return circleForm(u) && alive(u) && !u.unstill && !riding(u) && !S(u, "Prone"); }
@@ -3478,7 +3479,7 @@
   function centred(u) { return u.side === "pc" && (!!u.has && !!u.has["Not One Step"] && isStill(u) || allies(u).some(function (p) { return p.has && p.has["Behind the Stone"] && isStill(p) && band(p, u) === 0; })); }
   function shrugsOff(u, s) { return !!u.has && !!u.has["The Unmoved"] && (s === "Dazed" || s === "Stunned" || s === "Immobile") && isStill(u); }
   function bare(u) { return !/\b(light|heavy) armour/i.test((HEROES[u.key] || {}).gear || ""); }
-  function barrel(u) { return ringHas(u, "No Form at All", 2, "Vagrant in a Barrel") && isStill(u) && bare(u); }
+  function barrel(u) { return !!u.has && !!u.has["Vagrant in a Barrel"] && isStill(u) && bare(u); }
   // False Opening: this foe will put everything it has into its Strike at u
   function lured(f, u) { return !!f.lure && f.lure.by === u.id; }
   function lure(u, f) {
@@ -6497,13 +6498,13 @@
     if (u.pillar) u.pillar = false;
     if (u.lateShot) { var late = u.lateShot; u.lateShot = null; late.forEach(function (b) { var by = byId(b.by); if (!alive(u)) return; log("pc", (by ? nm(by) + "'s" : "The") + " bullet was still in the air, and finds " + nm(u) + " (Past Your Ear)."); damage(u, b.n, by); }); }
     if (S(u, "Poisoned") && alive(u)) { log("dmg", nm(u) + " suffers the poison."); var ven = byId(u.st.Poisoned.src); damage(u, ven && gtag(ven, "venomPlus") ? 1 + ven.T : ven && gtag(ven, "venomHalf") ? clanHalf(ven) : 1, null); }
-    // Pankration Hold from Tier II (once Bear Hug): a held foe is crushed at the start of its turns
+    // Bear Hug: a held foe is crushed at the start of its turns
     var hug = u.heldBy && byId(u.heldBy), hd = hug && hug.gp && alive(u) ? gmatch(hug, "holdDmg", null, u, {})[0] : null;
     if (hd) { log("pc", nm(hug) + " crushes " + nm(u) + " (" + esc(hd.src) + ")."); damage(u, gv(hd.n, hug), hug); }
     if (u.gp && u.gp.length && alive(u)) gtrig(u, "turn", null, {});
     if (u.has && u.has["Ringside Crowd"] && alive(u) && u.holding && alive(byId(u.holding))) { addHalo(u, 1); log("pc", nm(u) + " has somebody by the neck, and a crowd: +1 Halo (Ringside Crowd)."); }
     var hugger = u.heldBy && byId(u.heldBy);
-    if (hugger && alive(hugger) && ringHas(hugger, "Pankration Hold", 2, "Bear Hug") && alive(u)) { log("pc", nm(hugger) + " squeezes " + nm(u) + "."); damage(u, hugger.T, hugger); }
+    if (hugger && alive(hugger) && hugger.has && hugger.has["Bear Hug"] && alive(u)) { log("pc", nm(hugger) + " squeezes " + nm(u) + " (Bear Hug)."); damage(u, hugger.T, hugger); }
     if (u.kind === "Legend" && !u.roundFlags.cleared) {
       // once a round, a Legend clears one status that has had at least one of its turns
       var old = Object.keys(u.st).filter(function (s0) { return bad(s0) && u.st[s0].seen; })[0];
@@ -9094,7 +9095,7 @@
       run: async function (u, t) { T().used["Bottle to the Head"] = true; T().pressed = true; T().acts--; var r = await press(u, t, { label: "Bottle to the Head", onHit: function (x) { if (!firstSt(u, x, "Bottle to the Head", ["Dazed"]).length) return; setStatus(x, "Dazed", 1, u); log("pc", nm(x) + " is <b>Dazed</b> by the bottle."); } }); if (r.hit) T().pressHits++; } },
     { id: "Pankration Hold", group: "abil", cost: HOLD_COST, show: function (u) { return inLoadout(u, "Pankration Hold"); },
       avail: function (u, t) { return first(foeTarget(t), needAct(), strikeSlot(), band(u, t) === 0 ? "" : "needs Close", u.F >= HOLD_COST ? "" : "needs " + HOLD_COST + " Flame", t && t.heldBy ? "already held" : ""); },
-      run: async function (u, t) { T().struck = true; T().acts--; await gambit(u, t, HOLD_COST, "Pankration Hold", function (x) { holdFoe(u, x); log("pc", nm(x) + " is held: Immobile until someone breaks free."); }, { label: "Pankration Hold", ignoreScale: ringHas(u, "Pankration Hold", 2, "Bigger They Are") }); } },
+      run: async function (u, t) { T().struck = true; T().acts--; await gambit(u, t, HOLD_COST, "Pankration Hold", function (x) { holdFoe(u, x); log("pc", nm(x) + " is held: Immobile until someone breaks free."); }, { label: "Pankration Hold", ignoreScale: ringHas(u, "Bear Hug", 1, "Bigger They Are") }); } },
     { id: "Hundred Fists", group: "abil", show: function (u) { return inLoadout(u, "Hundred Fists"); },
       avail: function (u, t) { return first(needAct(), usedName("Hundred Fists"), pressSlot(), foesAtClose(u).length ? "" : "no foe at Close"); },
       run: async function (u, t) {
@@ -10817,8 +10818,8 @@
   async function gApply(u, t, at, crit) {
     if (!alive(t)) return;
     if (at.knee) at = Object.assign({}, at, { st: [await palmKnee(u, t)] });
-    // Drag Them In from Tier III, on someone you hold: out of the ring instead
-    if (at.heldThrow && u.T >= at.heldThrow && t.heldBy === u.id) { releaseHold(t); at = Object.assign({}, at, { pullIn: 0, push: 2, hazx2: 1 }); }
+    // Throw Out of the Ring: Drag Them In, on someone you hold: out of the ring instead
+    if (at.pullIn && at.label === "Drag Them In" && u.has && u.has["Throw Out of the Ring"] && t.heldBy === u.id) { releaseHold(t); at = Object.assign({}, at, { pullIn: 0, push: 2, hazx2: 1 }); }
     if (at.pullIn && band(u, t) > 0 && !gpushImmune(t, u)) { var pi = t.pos; setCell(t, u.pos); log("pc", nm(t) + " is dragged to Close."); zoneEnter(t, pi, u.pos); if (!alive(t)) return; }
     if (at.label) (t.by = t.by || {})[u.id + "|" + at.label] = 1; // for abilities that build on this one
     var sts = at.st || [];

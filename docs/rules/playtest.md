@@ -5000,6 +5000,24 @@ The harder fights of [Sword Law's test](#sword-law-as-six-swings):
 
 `python3 tools/combat-sim/cutting_cuts.py 1200` runs it. Add `hard` for the second table and `form=1` for *First Cut* at 1 Armor.
 
+## Pankrash without improvements that come free
+
+On 31 December 2026 four Pankrash abilities stopped improving at a later Tier. What they gained is bought instead: *Bear Hug* and *Vagrant in a Barrel* at Tier II, *Holy Fool* and *Throw Out of the Ring* at Tier III. Wins in 100 for the same XP, 400 fights for each kind of fight, before and after:
+
+| Fighter | Party II | III | IV | V | Alone II | III | IV | V |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Patient, before | 70 | 71 | 79 | 84 | 94 | 93 | 80 | 67 |
+| Patient, after | 70 | 70 | 79 | 84 | 94 | 92 | 79 | 67 |
+| Sends blows back, before | 74 | 72 | 79 | 84 | 94 | 94 | 81 | 68 |
+| Sends blows back, after | 74 | 70 | 76 | 82 | 94 | 92 | 76 | 64 |
+| Wrestler, before | 72 | 68 | 74 | 81 | 94 | 93 | 80 | 69 |
+| Wrestler, after | 69 | 68 | 70 | 79 | 95 | 92 | 74 | 66 |
+
+- **Most fighters lose 1 to 5 points at Tiers III to V,** and 6 at most (a lone wrestler at Tier IV). Tier I doesn't change.
+- *Throw Out of the Ring* isn't played in this test.
+
+`python3 tools/combat-sim/pankrash_rings.py 400` runs it.
+
 ## Still to test
 
 - Iron's Armor of 1 instead of 2: the win rates, and the gaps between Paths and between Iron's four Disciplines.
