@@ -1276,9 +1276,10 @@ def _swings(t, tall, host):
     # the steps forward
     for i, ahead in enumerate(SWING_AHEAD):
         for c, to in ahead:
-            lean = 1 if at(i + 1, ang(to + .5, i + 1), 0)[0] > at(i, ang(c + .5, i), 0)[0] else -1
-            near = 34 if to != c else -16  # a step to the next column leans further than one straight ahead
-            p, q = at(i, ang(c + .5, i) + lean * near / R, -9), at(i + 1, ang(to + .5, i + 1) - lean * (near + 41 if near > 0 else 25) / R, deep[i + 1] + 9)
+            two = sum(b == to for _, b in ahead) > 1 and i < 4
+            off = (c - to or (1 if to else -1)) * 24 / R if two else 0  # two on one ability land either side of its middle
+            p, q = at(i, ang(c + .5, i), -9), at(i + 1, ang(to + .5, i + 1) + off, deep[i + 1] + 7)  # from the middle of one to the middle of the other
+            art += _circle(*p, 8 if tall else 5, gold if i == 4 else bone)
             art += arrow(p, q, gold if i == 4 else bone)
             way(main[i][c][0], main[i + 1][to // 3 if i == 4 else to][0], p, q, i == 4)
     for (key, *_), (c0, c1) in zip(SWINGS[5], SWING_SPAN[5]):  # both of the last swing open the capstone
