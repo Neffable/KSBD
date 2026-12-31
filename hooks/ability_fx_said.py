@@ -1453,7 +1453,7 @@ TALENTS = {
         "Gain immunity to one of these, chosen when you take this mastery": [tag("mindPick")]},
     "Cut the Arrow": {
         "It works on a roll of 3-6": [irider("Cut the Arrow", set={"chance": 3})],
-        "It also works against Words of power and other Art attacks": NOTE,
+        "It also works against Words of power and other Art attacks": [irider("Cut the Arrow", set={"sorc": 1})],  # onSorcery in play.js
         "Once a round it works without a roll": [irider("Cut the Arrow", set={"chance": 0})]},
     "Through Many": {
         "Hit one more foe": [rider("Through Many", alsoMax=1)],

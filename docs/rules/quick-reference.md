@@ -26,7 +26,7 @@ For the table, once you've read [Learn to play](learn.md). Each entry links to t
 | **Aim** | +1 boon on your next ranged Strike this turn at Short or further | Action + Move |
 | **Rescue** | Spend 3 Flame. A fallen ally at Close is back at a quarter HP | Action |
 
-**Once a round**, on anyone's turn: one **interrupt**. That's one from your sheet, or a [clash](combat.md#clash-of-wills) if you're the target of a Strike and have Flame.
+**Once a round**, on anyone's turn: one **interrupt**. That's one from your sheet, or a [clash](combat.md#clash-of-wills) if you're the target of a Strike and have Flame. You can't clash or parry [sorcery](combat.md#you-cant-parry-a-lie) unless you're a sorcerer or an ability says so.
 
 ## A Strike, step by step
 
@@ -102,6 +102,7 @@ Roll a d6 for each dot in the action and each dot in the Attribute that fits, an
 | **Scale** | The boon you get for each Tier you are above your target, or the curse for each Tier below, up to three ([Power scale](power-scale.md#how-tiers-interact-in-a-fight)) |
 | **Scar** | A lasting cost you can take, once a session, so you aren't defeated. It weighs on every fight until it clears ([Scars](combat.md#scars)) |
 | **Signature** | Your Discipline's greatest move. It needs Halo 6 |
+| **Sorcery** | Anything made with the Art, black flame, or magical fire, light or cold. Only sorcerers can clash it, and an ability can't make it miss, cancel it or send it back unless it says so ([You can't parry a lie](combat.md#you-cant-parry-a-lie)) |
 | **Stance** | A second Form that a few martial styles teach. You're in it instead of the style's first one ([Martial style trees](styles.md#how-to-read-a-tree)) |
 | **Status** | A condition such as Prone or Dazed ([Statuses](combat.md#statuses)) |
 | **Talent** | A small upgrade of a Discipline ability. Each ability has two, and you buy them one at a time for 2 XP |

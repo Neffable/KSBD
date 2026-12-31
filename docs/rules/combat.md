@@ -312,6 +312,27 @@ When a Strike is aimed at you and you have Flame, you may spend your interrupt t
 - **Range.** Anyone can clash a Strike aimed at them, from any range, but the counter-Strike is your own attack, so it only lands if the attacker is within your reach. Clash an archer at Long with a sword and you turn the arrow aside; that's all.
 - One clash per round, and a clash can't itself be clashed. The one exception is *Overbear* (a [Duellist](disciplines.md#duellist) ability, and a few foes): the attacker spends their interrupt to add Flame to their total once, after the clasher bids, when the clasher has matched or beaten them. Check the attacker's sheet before you bid. A few other abilities bend the clash without breaking this rule: *Hidden Reserve* (Duellist) keeps the attacker's wager secret until the clasher bids, *Shared Wager* ([Pilgrim Fist](styles.md#pilgrim-fist)) lets an ally at Close add Flame to either side's total, *False Opening* ([Pankrash](styles.md#pankrash-circle-fighting)) refunds half the wager of an attacker whose Strike is cancelled, and *Stone Brow* ([Head of John](styles.md#head-of-john)) takes the damage out of a counter-Strike. Contesting a Key's Authority uses the same rule (see [Keys](keys.md)).
 - [Pankrash Circle Fighting](styles.md#pankrash-circle-fighting) has an answer of its own, *the Turn*. It comes earlier, before the attacker says its wager, and a Strike someone tried to turn can't be clashed as well.
+- **Sorcery can't be clashed**, except by another sorcerer.
+
+### You can't parry a lie
+
+A sword stops a sword. It doesn't stop a spell.
+
+- **Sorcery** is anything made with the Art, black flame, or magical fire, light or cold, whether it's a Strike, a gambit or an Area. That covers every spell and every attack an [Art Discipline](disciplines.md#art) gives. A blade, a fist or a bullet isn't sorcery, even when a sorcerer adds their Will to it. If it isn't clear, the GM decides.
+- **It can't be clashed.** No ability can make it miss, cancel it or send it back, and no interrupt can curse it or add to your Defense against it, unless that ability is the Art itself or says it works on sorcery, spells or the Art.
+- **You can still take it.** Your Defense, Armor and passive bonuses count as usual. So do interrupts that take damage off a hit, move you out of the way, or put somebody else in front of it.
+- **Will against will.** Characters on the Art Path, and foes that fight with sorcery, can clash a sorcery Strike as usual.
+- **It works both ways.** Enemy fighters can't clash or parry your spells either.
+
+| What answers sorcery | Where it comes from |
+| --- | --- |
+| *Cut the Spell* | [Art of Cutting](styles.md#the-art-of-cutting) |
+| *Turn the Word*, *Stone Doesn't Answer*, *Nothing Gets Past* | [Diamond Soul](styles.md#diamond-soul) |
+| *Refuse* | [Twenty Five Purities Path](styles.md#twenty-five-purities-path) |
+| *Cut the Arrow*, with Talent B | [Cutter](disciplines.md#cutter) |
+| Turn spells, *Fold Away*, *Lovely Lie*, *Shout Down* | [The Art](art.md) and its Disciplines |
+| *Turn It Back*, *Silence of Thorns* | [Relics](relic-catalogue.md) |
+| Sealing or gagging the sorcerer, or taking their implement | Anyone who can do it |
 
 ## Turn slots
 
