@@ -81,8 +81,7 @@ SAID = [
     ("Lackeys", ["lackey", "lackeys", "Lackeys"], "", "The mob that comes with a Boss and acts on their turn. It has 4 + the Boss's Tier bodies."),
     ("Student", ["your student"], "", "The ally a Master has chosen to teach. They get +1 to hit with Strikes against foes the Master has just attacked."),
     ("The Line", ["The Line", "the Line"], "The Art of Cutting", "Stacks against one foe, gained by Pressing it (Clean Line, Ahead of the Blade). You lose them if you Press a different one. Your next Bladed Strike against that foe deals 1 more damage for each stack, then you lose them all, hit or miss."),
-    ("Focus", ["focus"], "Ki Rata", "Being Dazed, Stunned, knocked Prone or losing a clash of wills breaks it. Until the start of your next turn, you lose Single Point's extra damage and you're Exposed to the next Strike against you."),
-    ("Limit", ["limit"], "Ki Rata", "The most Flame you can safely put into a Strike or a Ki Rata technique: your Tier + 2, or 6 if that's higher. You take 1 damage for each Flame past it, hit or miss, whatever your Armor."),
+    ("Limit", ["limit"], "Ki Rata", "The most Flame you can safely put into a Strike or a Ki Rata technique: 3 + your Resolve. You take 1 damage for each Flame past it, hit or miss, whatever your Armor."),
     ("Burning empty", ["burning empty"], "Demon Flips the Cart", "Your fire is lit and you have no Fuel. It eats you instead: at the end of each of your turns you lose HP equal to twice your Tier, and nothing can stop it."),
     ("Flurry", ["flurry"], "Empty Palms", "Once on each of your turns, when you Strike one foe, you throw 2 palms (Flurry of Palms). The first is your Strike. The other rolls its own d20 against any foe in reach, and deals 2 damage if it hits."),
     ("The oath", ["oath"], "Medicine Palm", "Any foe you drop in this Form is knocked out, not killed. Using a gambit or an active from the Forbidden Points branch breaks it until the end of your next long rest."),
@@ -93,7 +92,7 @@ SAID = [
     ("Seal", ["seal", "seals"], "Five Elements Internal Technique", "You have one for each element. When a hit damages you, you can break the seal of its element to take 1 less damage. Each breaks once a fight, and they mend after it."),
 ]
 # their row already says when they end
-OWN_END = ("Bleeding", "Concealed", "Disarmed", "Exposed", "Overextended", "Poison of the Hilt", "Poisoned")
+OWN_END = ("Bleeding", "Concealed", "Disarmed", "Exposed", "Overextended", "Poison of the Hilt", "Poisoned", "Total Concentration")
 LASTS = "Lasts until the end of the target's next turn, unless the ability says otherwise."
 
 

@@ -1,0 +1,13 @@
+## Martial arts
+- **Ki Rata** is rebuilt, with 28 abilities instead of 20. It's the same point, one step wider: start anywhere on the top row, and two side by side open the one between them. Any one of four keystones opens the capstone.
+- *Single Point* now gives you an extra action each turn while you have **Total Concentration**. It no longer adds damage to your Strikes.
+- **Total Concentration** is a status. Being Dazed, Stunned or losing a clash of wills breaks it until your next turn. No Ki Rata ability works without it, and only *Single Point* gives it.
+- The limit is 1 + your Resolve in Flame. Your other styles' passives and interrupts, and companion arts, now work beside *Single Point*.
+- *One-Point Blow* adds your Tier + 1 to the damage of Unarmed Strikes. With *Pin-Prick*, a crit leaves the target Vulnerable.
+- *Two-Point Blow* is a Strike at Close. If it hits, you can spend another action to hit the same foe again for half as much damage.
+- *Coil Away* adds the Flame you spend to your Defense after the attack is rolled. *Breathing Method* makes Gather give 1 more Flame.
+- *Total Life Obliteration* is a keystone: once a fight, run to every foe within Short and Strike each one for half damage. Mobs, and foes two or more Tiers below you, are defeated outright.
+- *Silent Voice*: once a fight, when a foe at Close attacks you, Strike it first. If you hit, its attack never happens.
+- *Monk's Silence* is +1 to clashes of will. *Hold the Thought* is a new ability that keeps your concentration once a fight. *The 46th Strike* costs 1 Flame.
+- New: *Breathe Again*, *Nine Strikes*, *Bones of Both Arms* and *Three Steps Back*. *First Touch*, *The Points Close*, *Doubling* and *The Clock Forgets* are bought by themselves. *Conservation of Life* and *Across a Crowded Room* are gone.
+- If you already know Ki Rata, you keep Single Point and get back the XP you spent on the rest, so you can choose again.

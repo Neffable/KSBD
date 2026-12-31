@@ -13,7 +13,7 @@ function tests({ K, X, mk }) {
     const by = { 'Two Mouths': 'Cursed Flesh', 'A Cart Full of People': 'Rising Tide', 'Dark Cloud': 'Rising Tide', 'Hands and Feet': 'Aligned Meridians', 'No Space That Is Not a Sword': 'Answering Blade', 'Cease to Be a Hand': 'Sword Hand', 'Nobody Looks Up': 'Light Body', 'Not Worth a Fist': 'Beneath My Feet' };
     const r = Object.keys(by).map(n => [on(n, by[n]), on(n, 'Law of Shape')].join(''));
     const any = ['The Line Goes On', 'Pale Bolt', 'Flawless', 'Drive-By', 'Ringside Lessons'].map(n => [on(n, 'Law of Shape', { atags: ['Bladed', 'Gun'] }), on(n, 'Single Point', { atags: ['Unarmed', 'Bladed', 'Gun'] })].join(''));
-    return r.every(x => x === '10') && any.slice(0, 4).every(x => x === '10') || [r, any];
+    return r.every(x => x === '10') && any.slice(0, 4).every(x => x === '11') || [r, any];
   };
   // ---- The Line
   T['The Line Goes On: a foe drops, and its stacks go to another at Close'] = async () => {

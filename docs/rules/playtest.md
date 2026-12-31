@@ -4167,6 +4167,36 @@ Wins in 100, in the same fights. Each fighter fought 800 times in each kind of f
 
 `python3 tools/combat-sim/ki_rata_point.py 800` runs the table for both trees. `ki_rata.py` still plays the branches one by one.
 
+## Ki Rata with 28 abilities
+
+On 1 January 2027 [Ki Rata](styles.md#ki-rata) grew from 20 abilities to 28, and most of the old ones changed. *Single Point* gives an extra action instead of damage, the limit is 1 + your Resolve instead of your Tier + 2 (or 6 if that was higher), and every ability needs Total Concentration. The test compares fighters with the same XP, 12, 20, 37, 55 and 76 at Tiers I to V with the Form, and a Resolve of 3 unless the row says otherwise.
+
+Wins in 100. Each fighter fought 1,200 times in each kind of fight, which is good to about 3 points.
+
+| Fighter | Party I | II | III | IV | V | Alone I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Sword Law | 67 | 73 | 73 | 73 | 86 | 87 | 83 | 81 | 81 | 89 |
+| Left side, before | 72 | 86 | 85 | 89 | 93 | 97 | 98 | 97 | 99 | 98 |
+| Left side, now | 57 | 73 | 83 | 86 | 88 | 83 | 91 | 97 | 98 | 96 |
+| Middle, before | 75 | 86 | 78 | 90 | 92 | 98 | 99 | 96 | 96 | 98 |
+| Middle, now | 57 | 70 | 81 | 87 | 92 | 84 | 89 | 96 | 95 | 96 |
+| Right side, before | 71 | 85 | 83 | 87 | 87 | 97 | 99 | 98 | 99 | 90 |
+| Right side, now | 61 | 71 | 65 | 69 | 81 | 84 | 90 | 80 | 76 | 69 |
+| Left side, *Two-Point Blow* never hits twice | 57 | 73 | 69 | 74 | 81 | 83 | 91 | 80 | 84 | 76 |
+| Middle, *Two-Point Blow* never hits twice | 57 | 70 | 66 | 75 | 84 | 84 | 89 | 75 | 68 | 80 |
+| Left side, Resolve 1 | 52 | 66 | 80 | 74 | 82 | 77 | 80 | 97 | 94 | 92 |
+| Left side, Resolve 5 | 57 | 71 | 87 | 88 | 91 | 86 | 83 | 98 | 98 | 97 |
+
+- **It starts weaker.** At Tiers I and II Ki Rata wins 10 to 18 fewer fights in 100 than it did in a party. It's now behind Sword Law at Tier I and about level with it at Tier II.
+- **From Tier III, *Two-Point Blow* decides it.** The left side and the middle have it, and win about as often as the old tree did: 8 to 14 ahead of Sword Law in a party at Tiers III and IV. The second hit alone is worth 12 to 15 there. Without it they'd be level with Sword Law or a little behind.
+- **The size of the second hit hardly matters.** A quarter of the damage, or your Tier + 1, is still worth about 10. It's the extra action every turn having a sure hit to go into.
+- **The right side is the weak one,** 4 to 9 behind Sword Law from Tier III, because it doesn't pass through *Two-Point Blow*.
+- **Resolve matters now.** For the left side, going from 1 to 3 is worth 3 to 12 at every Tier in a party. Going from 3 to 5 is worth less.
+- **Total Concentration comes back at the start of your turn,** so losing it on a foe's turn never costs you the extra action. It does cost you *Coil Away* and the other interrupts until then, and leaves you Exposed.
+- **Not played by the script:** *Pin-Prick*, *The 46th Strike*, *Silent Voice*, *Monk's Silence*, *Your Own Life Too* and being hunted. So the right side is a little better than it looks here.
+
+`python3 tools/combat-sim/ki_rata_thirty.py 400` runs the table. `resolve=1` changes the Resolve, and `keep=tp` turns off the second hit.
+
 ## Krayu Mat as a way out
 
 On 31 December 2026 [Krayu Mat and Aguray Mat](styles.md#krayu-mat-and-aguray-mat) became an angel coming out of its armour. Three stages go up the middle, each stage opens the two wings beside it, and Aguray Mat goes down from the Form as a flower of five petals. It has 22 abilities instead of 39, one of them new. Twelve old ones went into others and six are gone. That gives more for the same XP, so the test compares angels with the same XP: 9, 17, 34, 52 and 72 at Tiers I to V, with the Form.
@@ -5185,6 +5215,53 @@ On 31 December 2026 the other three White subjects got [arts of their own](art.m
 - ***Tomorrow's Strength* is a gamble alone.** It won about 6 fights in 100 fewer there, because the turn you borrowed has to be paid back while everybody is looking at you.
 - **What this can't show:** the computer never got anything out of *The One Who Stayed*, *A Better Lie* and *Keep It for Later* in these fights, and rarely used *Leave It Behind* and *The Blind Room*. They need a person who plans a turn ahead. A fixed test checks that each one works.
 
+## The arts of Stone, Steel, Paper and Air
+
+On 31 December 2026 the four Red subjects got [arts of their own](art.md#a-subjects-own-art), tested the way the White ones were: 100 fights each, give or take about 6, with the computer playing everybody. The sorcerer is a Red Hand here. In a party the fights are Deadly. Alone they're Hard at Tier III and Deadly at Tier V. At Tier V everybody starts with 5 Halo.
+
+| Wins in 100 | Tier III party | Tier III alone | Tier V party | Tier V alone |
+| --- | --- | --- | --- | --- |
+| **Stone**: none of it | 80 | 69 | 89 | 61 |
+| The same XP elsewhere | 81 | 67 | 90 | 57 |
+| The upgrades | 81 | 83 | 90 | 66 |
+| *It Stays Standing* | 79 | 81 | 93 | 63 |
+| *A House with No Doors* | 80 | 83 | 87 | 63 |
+| With *The Field Obeys* | | | 88 | 55 |
+| With *Down Is Where I Say* as well | | | 90 | 55 |
+| **Steel**: none of it | 76 | 80 | 87 | 63 |
+| The same XP elsewhere | 76 | 77 | 87 | 62 |
+| The upgrades | 74 | 80 | 88 | 59 |
+| *Drop Them* | 77 | 80 | 90 | 58 |
+| With *The Armour Stands Up* | | | 90 | 56 |
+| With *Every Blade Is Water* as well | | | 90 | 56 |
+| **Paper**: none of it | 83 | 96 | 93 | 85 |
+| The same XP elsewhere | 82 | 97 | 93 | 85 |
+| The upgrades | 83 | 97 | 92 | 92 |
+| *Struck Through* | 81 | 97 | 92 | 98 |
+| With *The Library at War* | | | 91 | 96 |
+| With *Write One True Thing* as well | | | 91 | 96 |
+| **Air**: none of it | 81 | 74 | 87 | 63 |
+| The same XP elsewhere | 82 | 74 | 87 | 61 |
+| The upgrades | 83 | 72 | 87 | 61 |
+| *Updraft* | 81 | 72 | 89 | 67 |
+| With *Weather* | | | 89 | 62 |
+| With *No Sound at All* as well | | | 89 | 63 |
+
+| Wins in 100 | Tier III party | Tier III alone | Tier V party | Tier V alone |
+| --- | --- | --- | --- | --- |
+| *Siege Works* | 81 | 69 | 90 | 56 |
+| Its two subjects without it | 81 | 69 | 90 | 56 |
+| *Burning Letter* | 82 | 97 | 92 | 84 |
+| Its two subjects without it | 81 | 97 | 93 | 85 |
+
+- **In a party every version is level.** Each one is within the test's error of spending the XP elsewhere, *Down Is Where I Say* and *Burning Letter* too.
+- ***It's Still Burning* is a choice now.** It used to leave the band burning after every cast, and its own side burned with it: 11 fewer wins in 100 in a Tier III party, and 24 fewer alone at Tier V. Now the caster decides, and the computer only lets it burn where none of its friends stand.
+- ***It Stays Standing* leaves one spike at a time.** At first every cast left another one. It's still the best buy alone at Tier III, about 12 more wins in 100, because you fight from behind your own cover. In a party, and at Tier V, it adds next to nothing.
+- ***Struck Through* is good alone** at Tier V, about 6 more wins in 100 than the upgrades by themselves. It takes away one big move from a foe who has only one.
+- **A wall or an engine can hurt you alone.** *Rampart* and *Siege Works* cost a lone sorcerer 8 or 9 fights in 100 when the computer used them every time, because hiding gives nobody else a chance to act. The computer now keeps them for when they help. The table shows it that way.
+- ***The Field Obeys* costs a lone sorcerer 11 fights in 100** at Tier V: an action and 4 Flame early on is a lot when nobody covers for you. In a party it breaks even. *The Armour Stands Up* now has your damage bonus, since at first it hit too softly to be worth its price.
+- **What this can't show:** the computer never uses *Ride the Ground* or *Chained Together*, and seldom casts the spells that *Up to the Knees*, *Come Here*, *Written Orders* and *In Your Own Voice* improve. It rarely finds a good moment for *Down Is Where I Say*, *Every Blade Is Water* and *No Sound at All*. Those need a person. A fixed test checks that each one works.
+
 ## Where Styles Meet
 
 On 1 January 2027 the abilities that need two styles got [a page of their own](where-styles-meet.md), with twelve new ones. Each was tested on a fighter who knows both halves: once with the ability, once with the same 4 or 5 XP spent elsewhere (which can go deeper into either style), and once with that XP kept. The foes and dice were the same each time, and the computer played everybody. The fights are Deadly, 150 for each number, give or take about 5.
@@ -5217,6 +5294,7 @@ Wins in 100, with it / XP elsewhere / XP kept:
 
 - The art of Space with people playing it: *Here and There* and *The Long Hall* above all.
 - The arts of Self, Sight and Time with people playing them: *The Blind Room*, *Leave It Behind* and *The River's Bed* above all.
+- The arts of Stone, Steel, Paper and Air with people playing them: *Down Is Where I Say*, *Chained Together*, *Drop Them* and *Write One True Thing* above all.
 - The abilities on [Where Styles Meet](where-styles-meet.md) with people playing them: *Nobody Looks Up* above all.
 - Iron's Armor of 1 instead of 2: the win rates, and the gaps between Paths and between Iron's four Disciplines.
 - Done: a simulation round with real parties, their abilities, Declare, Halo, Signatures, clashes, interrupts and foe moves. See [Simulated playtest](simulated-playtest.md), with battle logs and a count of choices per turn.

@@ -13,9 +13,9 @@ Sorcery comes in two speeds:
 
 ??? note "Design note"
 
-    Ethan felt that sorcery shouldn't be a tree, so the Art trees were replaced by Words of the Art. There are 18 Words, 14 deepenings and 15 workings to choose from when you build a sorcerer, but a turn stays fast.
+    Ethan felt that sorcery shouldn't be a tree, so the Art trees were replaced by Words of the Art. There are 18 Words, 10 deepenings and 15 workings to choose from when you build a sorcerer, but a turn stays fast.
 
-    Ethan then asked for spells as deep to explore as the martial arts, so each subject is becoming [a small art of its own](#a-subjects-own-art). The four White subjects have theirs. The Red and Red-White ones still have their single *Deepened* line.
+    Ethan then asked for spells as deep to explore as the martial arts, so each subject is becoming [a small art of its own](#a-subjects-own-art). The White and the Red subjects have theirs. The Red-White ones still have their single *Deepened* line.
 
 ## How the Art works
 
@@ -115,10 +115,10 @@ Knowing any subject of a colour gives you that colour's Form, which you choose b
 | **Space** | White | I | You feel folds, doors and teleports within Long, and know where they lead. | See [the art of Space](#the-art-of-space). |
 | **Sight** | White | II | You see invisible and spirit creatures and the Art's folds, and illusions fail when you look closely. | See [the art of Sight](#the-art-of-sight). |
 | **Time** | White | III | You can't be surprised, and you always know the hour. | See [the art of Time](#the-art-of-time). |
-| **Stone** | Red | I | You know what anything within Short is made of and where it's weakest. | Features your Stone spells make are also hazards that deal your Tier in damage. |
-| **Steel** | Red | I | You can tell what metal someone carries at Short, and a lock opens for you with a minute's work. | A foe you've hit with a Steel spell this fight takes a curse on Strikes against you. |
-| **Paper** | Red | I | You can fold a paper messenger that flies a short message to anyone you know in the same city. | Your paper soldiers take two hits each. |
-| **Air** | Red | II | Sound doesn't carry from your band unless you let it, and you can light or snuff any fire you see. | A foe you've Sealed takes your Tier in damage at the start of each of its turns. |
+| **Stone** | Red | I | You know what anything within Short is made of and where it's weakest. | See [the art of Stone](#the-art-of-stone). |
+| **Steel** | Red | I | You can tell what metal someone carries at Short, and a lock opens for you with a minute's work. | See [the art of Steel](#the-art-of-steel). |
+| **Paper** | Red | I | You can fold a paper messenger that flies a short message to anyone you know in the same city. | See [the art of Paper](#the-art-of-paper). |
+| **Air** | Red | II | Sound doesn't carry from your band unless you let it, and you can light or snuff any fire you see. | See [the art of Air](#the-art-of-air). |
 | **Flesh** | Red-White | I | After a fight, an ally you tend heals one more quarter of their HP. | Your Flesh spells add your Tier to the damage they deal and the HP they heal. |
 | **Mind** | Red-White | I | You can wear any face and voice for a scene. | +1 to your total in clashes of wills. |
 | **Heart** | Red-White | II | You can tell what a creature you've spoken with wants most, and what it fears. | Hatred and Pacified from your spells last one round longer. |
@@ -286,7 +286,7 @@ Each subject's table gives the spell for every verb. A spell's Tier is the highe
 
 ## A subject's own art
 
-Some subjects go deeper than their six spells: **Space**, **Self**, **Sight** and **Time** so far. Each has a small art of its own, with four upgrades, two spells of its own, a keystone and a last secret, and each is split into two halves.
+Some subjects go deeper than their six spells: the White ones, **Space**, **Self**, **Sight** and **Time**, and the Red ones, **Stone**, **Steel**, **Paper** and **Air**. Each has a small art of its own, with four upgrades, two spells of its own, a keystone and a last secret, and each is split into two halves.
 
 - You need the subject, and the spell an ability upgrades. Upgrades never take a loadout slot. The rest are prepared like spells and follow the same rules: they reach what they say, need a voice, and can't be clashed or parried by fighters.
 - Each ability costs its Tier + 2 XP, like a tree node, and a keystone costs 2 more. The keystone needs one upgrade from each half, whichever you like.
@@ -384,6 +384,94 @@ Self only ever works on you. **Shade** is what you leave behind when you move, a
 - **Slow clocks** (*The River's Bed*). Clocks near you run slow, and you always look a little tired.
 - **The answer first** (*Between Two Seconds*). You sometimes answer a question before it's asked. The first answer you give in any negotiation is a true one.
 
+## The art of Stone
+
+*The ground has been listening to you all along.*
+
+**Ground** is what gives way underfoot, and **Mountain** is what stands up. What you make stays there, for them as well as for you.
+
+| Tier | Ability | Half | Type | Needs | Effect |
+| --- | --- | --- | --- | --- | --- |
+| II | **Up to the Knees** | Ground | Upgrade of *Stone Grip* | — | The stone doesn't let go by itself. The target stays Immobile until it, or somebody at Close to it, spends an action to break it out. |
+| II | **It Stays Standing** | Mountain | Upgrade of *Rising Spike* | — | Hit or miss, the spike stays until the fight ends. The target's band has cover or high ground, whichever you pick. One spike can stand at a time. |
+| III | **Bottomless** | Ground | Upgrade of *Ground Opens* | — | The ground becomes a pit until the fight ends. Whoever falls in, now or later, is Prone and takes your Tier in damage. The pit is Difficult to climb out of, and attacks across its edge take a curse, both ways. People who fly don't fall. You can have one pit at a time. |
+| III | **Rampart** | Mountain | Upgrade of *Rising Wall* | — | If you like, the wall stays between the defender's band and the attacker's until the fight ends. Nobody can walk, see or attack through it. Anybody next to it can break it down with an action. You can have one at a time, and it can't rise between two people at Close. |
+| III | **Ride the Ground** | Ground | Active · Action (2 Flame) | Up to the Knees or Bottomless | The ground you're standing on slides up to two bands. Everything your Stone spells have made there goes with it, and so does every ally at Close. Roll once against the foes at Close: those you beat are carried along, and the rest get off. |
+| III | **A House with No Doors** | Mountain | Active · Action (3 Flame) | It Stays Standing or Rampart | Once a fight, stone closes over a band within Medium, with whoever is in it. Nobody can walk or attack in or out until two actions have been spent breaking it, from either side. Teleports ignore it. |
+| IV | **The Field Obeys** | Keystone | Active · Action (4 Flame) | Up to the Knees or Bottomless + It Stays Standing or Rampart | Once a fight, until it ends, you say who the ground is for. Every feature in the fight, whoever made it, hinders only your foes and helps only your side: hazards, difficult ground, cover, high ground and smoke. A foe of a higher Tier isn't bothered by this, and uses the ground as usual. It ends if you're defeated. |
+| V | **Down Is Where I Say** | Last secret | Active · Action | The Field Obeys | Once a fight, the whole field turns on its edge. Choose a direction. Everybody who isn't flying or Immobile falls that way until something stops them: a wall, or the end of the field. Whoever falls is Prone, and whoever falls two bands or more also takes three times your Tier in damage, ignoring Armor. Until the start of your next turn, nobody can walk back up. You and your friends fall too. |
+
+**What it does to you**
+
+- **Footprints in stone** (*The Field Obeys*). Your footprints stay in stone, and anybody can follow them.
+- **Heavier than you should be** (*Down Is Where I Say*). Boats sit low, chairs complain, and horses refuse you.
+
+## The art of Steel
+
+*Every sword has already picked a side.*
+
+**Theirs** turns the metal on your foes, and **Yours** keeps a weapon nobody can take from you. Steel does nothing to a bare hand, a wooden staff or a beast's teeth.
+
+| Tier | Ability | Half | Type | Needs | Effect |
+| --- | --- | --- | --- | --- | --- |
+| II | **Come Here** | Theirs | Upgrade of *Iron Fetters* | — | If the target carries metal, it's dragged to Close to you first. |
+| II | **On a Leash** | Yours | Upgrade of *Animate Blade* | — | Hit or miss, the blade hangs beside the target until the start of your next turn. The first time the target moves to another band or attacks one of your allies, it takes your Tier in damage. |
+| III | **The Sword Has Other Ideas** | Theirs | Upgrade of *Bend Away* | — | If the attack misses, the weapon keeps going. Compare the same roll with the Defense of another foe you choose, at Close to whoever was attacked or to the attacker. If it hits, that foe takes the attack's damage. |
+| III | **It Remembers Your Hand** | Yours | Upgrade of *Arm the Hand* | — | The weapon you shape can't be Disarmed or broken. At the start of each of its owner's turns they choose its shape: **long** (it reaches Short), **thin** (it ignores 1 Armor) or **heavy** (+1 damage). |
+| III | **Drop Them** | Theirs | Active · Action (3 Flame) | Come Here or The Sword Has Other Ideas | Once a fight, roll once against every foe at a band within Medium that holds a metal weapon. Those you beat are Disarmed, and their weapons land at your feet, where anybody can pick them up, so they have to come to you. |
+| III | **Chained Together** | Yours | Active · Action (2 Flame) | On a Leash or It Remembers Your Hand | Roll against a foe within Short. If you beat it, a chain joins you until the fight ends. Neither of you can go more than one band from the other, and what pushes, pulls or teleports one of you further drags the other along. Either of you can break it with an action and a clash of wills. You can have one chain at a time. |
+| IV | **The Armour Stands Up** | Keystone | Active · Action (4 Flame) | Come Here or The Sword Has Other Ideas + On a Leash or It Remembers Your Hand | Once a fight, the metal lying about stands up at Close to you and fights for you. The iron champion has HP equal to five times your Tier, your Defense and Armor 2. On each of your turns it moves one band and makes one Strike, and you wager your own Flame for it. It has your damage bonus. It fights until it's destroyed, you're defeated or the fight ends. |
+| V | **Every Blade Is Water** | Last secret | Active · Action | The Armour Stands Up | Once a fight, until the start of your next turn, all the metal in the fight runs like water. Metal weapons do nothing, and metal armour gives no Armor. That goes for your friends too. Fists, wood, claws and the Art still work. |
+
+**What it does to you**
+
+- **A taste of iron** (*The Armour Stands Up*). Metal is always warm when you touch it, and everything you eat tastes of iron.
+- **Like needles to the north** (*Every Blade Is Water*). Loose blades turn to point at you.
+
+## The art of Paper
+
+*It's only paper until you mean it.*
+
+**Fold** makes things that march and fly, and **Write** makes words that have to be obeyed. Paper is weak: every piece of it is easy to destroy, so it wins by being cheap and everywhere.
+
+| Tier | Ability | Half | Type | Needs | Effect |
+| --- | --- | --- | --- | --- | --- |
+| II | **Sharp Corners** | Fold | Upgrade of *Fold Soldiers* | — | Whoever destroys one of your soldiers takes your Tier in damage from the pieces. |
+| II | **Written Orders** | Write | Upgrade of *Paper Shackles* | — | You write one short order on the paper as well: *drop it* (Disarmed), *sit* (Prone) or *be quiet* (Sealed for that turn). At the start of its next turn the target obeys, or spends an action tearing the paper off. |
+| III | **Room for Everybody** | Fold | Upgrade of *Paper Bird* | — | The bird carries you and every willing ally at Close. It then stays with you until the fight ends, so your free move can fly. The first hit you take tears it up. |
+| III | **Carbon Copy** | Write | Upgrade of *Paper Screen* | — | Once a fight, the paper keeps the print of the Strike it stopped. Before the end of your next turn you can make that Strike yourself, with its reach and its damage bonus, and with your own Flame and roll. |
+| III | **The Paper House** | Fold | Active · Action (2 Flame) | Sharp Corners or Room for Everybody | Fold a house round a band within Medium until the fight ends. Everybody inside has cover, and is Concealed from everybody outside. The first fire that touches it burns it down, and everybody inside takes twice your Tier in damage. You can have one at a time. |
+| III | **Struck Through** | Write | Active · Action (3 Flame) | Written Orders or Carbon Copy | Once a fight, write down one ability you've seen a foe within Medium use in this fight, and cross it out. Roll against that foe. If you beat it, it can't use the ability until the end of its next turn. |
+| IV | **The Library at War** | Keystone | Active · Action (4 Flame) | Sharp Corners or Room for Everybody + Written Orders or Carbon Copy | Once a fight, until it ends, your books never run out. At the start of each of your turns, fold soldiers until you have four. However many you have, they still make one Press between them. They can also carry things, open doors and stand in the way. |
+| V | **Write One True Thing** | Last secret | Active · Action | The Library at War | Once a fight, write one sentence about the place you're in, and it's true until the start of your next turn. "The way is shut." "The bridge is out." "It's dark in there." "There was a second door." It can't name a creature, or hurt or help one directly, and it has to be something that could have been true. |
+
+**What it does to you**
+
+- **Ink under the nails** (*The Library at War*). It never washes out.
+- **You bleed ink** (*Write One True Thing*). Healers find it upsetting.
+
+## The art of Air
+
+*Whoever owns the breath owns the word.*
+
+**Breath** takes sound away and moves people about, and **Fire** burns whoever stands in it. Neither knows your friends from your foes.
+
+| Tier | Ability | Half | Type | Needs | Effect |
+| --- | --- | --- | --- | --- | --- |
+| II | **In Your Own Voice** | Breath | Upgrade of *Hush* | — | While it's Sealed, you have its voice. When you hit, shout one order in it: another foe that can hear and isn't of a higher Tier moves one band, to where you say. |
+| II | **It Takes You Too** | Breath | Upgrade of *Gust* | — | The wind also takes whoever you protected one band, in any direction you like. |
+| III | **It's Still Burning** | Fire | Upgrade of *Ignite the Air* | — | Hit or miss, the band stays on fire until the fight ends, if you want it to. Anybody who ends their turn there takes your Tier in damage, your friends too. You can have one band burning at a time. |
+| III | **Coal Dust** | Fire | Upgrade of *Smoke and Dust* | — | The smoke can catch. The first time any fire touches it, it goes up: everybody in it takes twice your Tier in damage, and the smoke is gone. |
+| III | **Updraft** | Breath | Active · Action (2 Flame) | In Your Own Voice or It Takes You Too | A pillar of wind stands at a band within Medium until the fight ends. Anybody who starts their turn there, foes too, can fly with that turn's free move. Arrows, bullets and thrown weapons can't get in, out or across. You can have one at a time. |
+| III | **Swallow the Fire** | Fire | Active · Action | It's Still Burning or Coal Dust | Put out every fire within Medium, on the ground and on people. If there was at least one, the next Air spell you hit with in this fight deals twice your Tier more damage. |
+| IV | **Weather** | Keystone | Active · Action (4 Flame) | In Your Own Voice or It Takes You Too + It's Still Burning or Coal Dust | Once a fight, until it ends, the sky is yours. Choose the weather now, and again at the start of each of your turns for free. It's the same for everybody. **Gale**: arrows, bullets and thrown weapons take a curse. **Fog**: everybody is Concealed from anybody at Short or further. **Drought**: the fires your Air spells light deal double damage. **Calm**: nothing. It ends if you're defeated. |
+| V | **No Sound at All** | Last secret | Active · Action | Weather | Once a fight, until the start of your next turn, there is no sound. Everybody in the fight is Sealed, you and your friends too: no interrupts, no Art, no orders. Nothing that would let somebody cast without a voice helps. |
+
+**What it does to you**
+
+- **A moment behind** (*Weather*). Your voice arrives a moment after your lips move.
+- **The room breathes** (*No Sound at All*). Candles lean toward you, and no room you're in is ever quite silent. People hear breathing.
+
 ## Crossings
 
 A **crossing** is a longer sentence: one verb and two subjects. You need all three Words, and then you buy it for its Tier + 2 XP. You prepare it like a spell. A crossing between two colours is **forbidden**: using it always counts as using both colours, and it leaves its own mark.
@@ -391,8 +479,11 @@ A **crossing** is a longer sentence: one verb and two subjects. You need all thr
 | Tier | Crossing | Words | Type | Effect | Mark |
 | --- | --- | --- | --- | --- | --- |
 | II | **The Long Look** | Open + Space + Sight | Active · Action | Pick a creature you can see. Until you pick another, you always know where it is, even in another world. It can't hide from you, and your Space spells reach it at any distance. It feels you looking, and it knows where you are too. Outside a fight, this counts as the token that *Door Between Worlds* needs. | — |
+| II | **Siege Works** | Shape + Stone + Steel | Active · Action (2 Flame) | Build an engine at a band within Short until the fight ends. Once a round, anybody standing there can fire it as their Strike: they wager their own Flame, it reaches Long, and on a hit it pushes the target one band. Foes can use it too. You can have one at a time. | — |
+| II | **Burning Letter** | Open + Paper + Air | Active · Action (2 Flame) | Set your paper soldiers, your paper bird or your paper house alight, and send the fire to any band within Long. Roll once against the foes there: each one you beat takes twice your Tier in damage. Your friends there take it with no roll. The paper is gone. | — |
 | III | **Heart in Hand** | Cut + Space + Flesh | Active · Strike | A Strike at any foe you can see within Long, ignoring Armor and cover. On a hit, your hand is round its heart until the start of your next turn. The first time it attacks, you can spend your Will to squeeze once the attack is done: it takes that much plus your Tier in damage, ignoring Armor. | A thin white seam runs round your wrist and never closes. It shows that you're a vatra, even if you learned your second colour the hard way. |
 | III | **Yesterday's Sword** | Cut + Self + Time | Active · Strike | One wager, two blows at two different foes: one from where you stand, and one from where you stood at the start of your last turn. You roll for each. | — |
+| IV | **Ten Thousand Years** | Unmake + Time + Stone | Active · Action (4 Flame) | Once a fight, everything made that stands within Medium gets old at once. Walls, cover, traps, engines and summoned things there are dust, and everybody there has Armor 0 until the start of your next turn. Your side's things too. It needs Halo 6 and doesn't lower it. | Things you own wear out in half the time. |
 
 ## Workings
 

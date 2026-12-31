@@ -55,7 +55,7 @@ KICK_DAZE = os.environ.get('KICK_DAZE', STATUS if sim.AUTO else '')  # with PRES
 #   (what `skin` takes off a hit, and the Guard its attacker loses)
 #   pen (ignore Armor), dmg (flat Strike damage), line (stacks of The Line a
 #   Press gives while you have more Flame than the foe, 1 otherwise), dmg_press (per Press hit
-#   this turn), allin (damage when the Strike spends all Flame), first (damage
+#   this turn; on every Strike with always), allin (damage when the Strike spends all Flame), first (damage
 #   on the first Strike of the fight), bloodied_dmg, both_hit (damage when the
 #   Press and the Strike hit the same foe this turn), drop_flame (Flame on a
 #   drop), press_flame (Flame on a Press hit), drain (target loses Flame on a
@@ -912,7 +912,7 @@ def clash(a, t, m):
         take(a, 2 * t.look)  # Broken Mirror
     if win:
         if a.side == 'pc':
-            break_focus(a)
+            break_focus(a, True)
         hd = (getattr(t, 'm', None) or {}).get('head') or {}
         back = 1 + t.Edge - getattr(a, 'Armor', 0)
         if hd.get('stone') and random.random() > RANGED:
@@ -1661,6 +1661,15 @@ def flurry(a, t, enemies, hit):
 
 def leftover(a, m, allies, enemies, acts):
     """No Strike this turn: what the spare action goes on. Returns the actions left."""
+    if m.get('third'):  # Single Point's extra action, with nothing better to do: Guard Up if hurt or it's full of Flame, or Gather
+        hurt = a.F >= 8 or a.HP <= a.maxHP // 2
+        for way in (('guard', 'gather') if m['third'] == 'guard' or m['third'] is True and hurt else ('gather', 'guard'))[:acts]:
+            if way == 'gather' and not a.gathered:
+                a.F, a.gathered = min(10, a.F + 1 + m.get('gather', 0)), True
+            elif way == 'guard' and not getattr(a, 'up', False):
+                a.up = True
+                a.Def += 2
+        return 0
     if (m.get('snow') or {}).get('idle') == 'gather':
         a.F = min(10, a.F + 1)
         return acts - 1
@@ -2412,6 +2421,7 @@ def safe_now(a, m):
     return m['safe'] + (m.get('held', 0) if not getattr(a, 'swung', False) else 0)
 
 
+COIL_MIN = int(os.environ.get('COIL_MIN', 0))  # Coil Away: how much more than the Flame a blow has to threaten
 PUSH = [float(os.environ.get("PUSH", 1))]
 
 
@@ -2423,7 +2433,7 @@ def push(a, t, m, low, chance, armor, presses):
         if cost >= a.HP:
             continue
         over = 0 if getattr(a, 'slowing', False) and not m.get('slow_over') else max(0, w - safe_now(a, m))
-        d = w * 7 / 6 + a.Edge + m.get('dmg_press', 0) * presses + (m.get('eight', 0) if w >= 8 else 0) + m.get('over_dmg', 0) * over + (a.T if w == a.F else 0)
+        d = w * 7 / 6 + a.Edge + m.get('dmg_press', 0) * (1 if m.get('always') else presses) + (m.get('eight', 0) if w >= 8 else 0) + m.get('over_dmg', 0) * over + (a.T if w == a.F else 0)
         d = d * (2 if getattr(a, 'open', False) else 1) - max(0, armor - m.get('pen', 0))
         worth = chance * (min(d, foe_hp) + 0.6 * (a.F - w)) - (1 - chance) * (0.6 * a.F if w == a.F else 0.6) - cost * PUSH[0] * (1.5 if a.HP <= a.maxHP // 2 else 1)
         if best[0] is None or worth > best[0]:
@@ -2448,7 +2458,7 @@ def stolen(a, foes):
     t = min(up, key=lambda e: (e.mob is None, e.HP))
     w = max(1 if t.mob is not None else t.guard, min(a.F, safe_now(a, m)))
     if roll(max(-3, min(3, a.T - t.T)) + sim.attack_bonus(a)) >= t.Def:
-        take(t, max(1, sim.flame(w) + a.Edge + (m.get('dmg_press', 0) if m['stolen'] == 'set' and t.mob is None and t.press else 0) - max(0, getattr(t, 'Armor', 0) - m.get('pen', 0))))
+        take(t, max(1, sim.flame(w) + a.Edge + (m.get('dmg_press', 0) if m.get('always') or m['stolen'] == 'set' and t.mob is None and t.press else 0) - max(0, getattr(t, 'Armor', 0) - m.get('pen', 0))))
         t.press = 0
         a.F -= w
     else:
@@ -2478,18 +2488,22 @@ def tick(c):
 BREAKERS = [None]
 
 
-def break_focus(t):
+def break_focus(t, mine=False):
     """Ki Rata's total concentration: Dazed, so Exposed to the next Strike until its next turn."""
     if not t.m.get('focus') or getattr(t, 'unfocused', False):
         return
     if t.m.get('hold_focus') and 'focus' not in t.used:
-        t.used.add('focus')  # Monk's Silence: once a fight, it holds
+        t.used.add('focus')  # Total Concentration: once a fight, it holds
         return
     t.unfocused = True
     t.st['Exposed'] = 1
     cost = max(t.m['hold'] if getattr(t, 'holding', False) else 0, t.m['wings']['price'] if getattr(t, 'winged', 0) else 0)
     t.holding, t.winged = False, 0  # lost hold of Stop Time, or of the wings: the worse of the two
-    t.HP -= cost * t.T
+    t.HP -= (cost * t.T + 1) // 2 if t.m.get('halftear') else cost * t.T
+    if t.m.get('breathe') and t.F >= t.m.get('breathe_f', 2) and getattr(t, 'intr_round', 0) != ROUND[0] and (mine or not (t.m.get('outside') or t.m.get('coil')) or t.m['breathe'] != 'wise'):
+        t.F, t.unfocused = t.F - t.m.get('breathe_f', 2), False  # Breathe Again ('wise': keep your interrupt for Coil Away on a foe's turn, 'loose': it takes no interrupt)
+        t.intr_round = getattr(t, 'intr_round', 0) if t.m['breathe'] == 'loose' else ROUND[0]
+        t.st.pop('Exposed', None)
 
 
 def daze(a, enemies):
@@ -2628,6 +2642,9 @@ def turn(a, allies, enemies, cfg, foes_acted):
         acts = 0
     elif has(a, 'Dazed'):
         acts = min(acts, 1)
+    third = bool(m.get('third')) and acts > 0 and not has(a, 'Dazed')  # Single Point's extra action
+    acts += third
+    a.gathered, a.twin, a.ten_now = False, None, False
     if getattr(a, 'bleeding', False) and acts > 0:
         if a.turns > 1 or a.HP <= 2:
             acts -= 1  # binds the wound
@@ -3066,6 +3083,17 @@ def turn(a, allies, enemies, cfg, foes_acted):
             acts -= 1
             continue
         g = m.get('gambit')
+        if m.get('slow_form') and not struck and t.mob is None and not exposed and 2 <= a.F < t.guard and not has(t, 'Pacified') and (pressed or acts == 1):
+            a.F -= 2  # Slow, Frightening Form, on a turn without the Flame for a Strike
+            if roll(scale + sim.attack_bonus(a)) + aim >= t.Def:
+                t.st['Pacified'] = 1
+                if m['slow_form'] == 'back' and random.random() > RANGED:
+                    t.pressed_ally = random.random() < .5  # Three Steps Back: coming back costs an action, half the time
+            else:
+                a.F = max(0, a.F - 1)
+            struck = True
+            acts -= 1
+            continue
         if eye and eye.get('seek') and not struck and t.mob is None and not exposed and a.look >= eye.get('need', 0) and 2 <= a.F < t.guard - EYEKN['gap'] and (pressed or acts == 1):
             a.F -= 2  # Strike the Imperfection, or Silent Rebuke with Make Them Look
             if roll(scale + sim.attack_bonus(a)) + aim >= t.Def:
@@ -3155,11 +3183,13 @@ def turn(a, allies, enemies, cfg, foes_acted):
         if (getattr(a, 'opened', 0) == ROUND[0] or getattr(a, 'open', False)) and a.F >= 1:
             feed = True
         a.slowing = False
-        if not struck and m.get('slow') and acts == 2 and not pressed and t.mob is None and a.F >= t.guard:
-            f1 = min(10, a.F + 2 + m.get('press_flame', 0))
+        if third and pressed and not struck and acts == 2 and t.mob is None and t.guard - 1 - m.get('gather', 0) <= a.F < t.guard and not has(t, 'Exposed'):
+            a.F, a.gathered, acts = a.F + 1 + m.get('gather', 0), True, 1  # a little short: Gather, then Strike
+        if not struck and m.get('slow') and acts == 2 and (not pressed or third) and t.mob is None and a.F >= t.guard:
+            f1 = a.F if pressed else min(10, a.F + 2 + m.get('press_flame', 0))
             hurt = self_cost(a, m, f1)
             if hurt >= m['slow'] and a.F >= 8 or hurt >= a.HP - 2:
-                a.slowing, press_hits = True, 1  # One Slow Breath: Strike + Action, counts as if you'd Pressed
+                a.slowing, press_hits = True, press_hits if third else 0 if m.get('always') else 1  # One Slow Breath: Strike + Action, counts as if you'd Pressed
         a.under_now = False
         quick = not struck and m.get('no_guard') and t.mob is None and a.F >= 3 and (
             ROUND[0] == 1 or getattr(a, 'dropped_last', False) and m['no_guard'] == 'drops')
@@ -3202,7 +3232,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
         waiting = m.get('circle_turn') and waits(a, t, exposed, armor_t)
         if waiting and pressed:
             break  # it waits for the foe to hit it: the action goes on leftover()
-        if DECLARE[0] and m.get('safe') and not struck and not pressed and not a.slowing and acts > 1 and t.mob is None and a.F + a.Edge < t.HP + getattr(t, 'vig', 0):
+        if DECLARE[0] and m.get('safe') and not m.get('always') and not struck and not pressed and not a.slowing and acts > 1 and t.mob is None and a.F + a.Edge < t.HP + getattr(t, 'vig', 0):
             waiting = True  # Single Point wants a Press first
         if not struck and not waiting and not floating and (a.F >= t.guard or ((exposed or feed) and a.F >= 1)) and (getattr(a, 'splitting', False) or getattr(a, 'slowing', False) or second or second_plan or pressed or exposed or a.F >= t.guard + cfg['press_first_margin'] and not (m.get('pride') or {}).get('patient') or t.mob is not None):
             if exposed:
@@ -3421,6 +3451,19 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     t.F -= tm.get('parry_cost', 0)
                     if random.randint(1, 6) >= tm['parry']:
                         r = -1
+                if r >= t.Def and tm.get('coil') and not getattr(t, 'unfocused', False) and getattr(t, 'intr_round', 0) != ROUND[0]:  # the new Coil Away: Tier to Defense after the roll
+                    pay = max(2, r - t.Def + 1) if tm['coil'] == 'flame' else 0
+                    stepped = pay > min(t.F, safe_now(t, tm) + 1) if pay else r >= t.Def + tm['coil']
+                    if not stepped and (not pay or a.F * 1.17 + a.Edge - t.Armor >= min(pay + COIL_MIN, t.HP)) or stepped and tm.get('step') and 'step' not in t.used and t.F >= 3 and not getattr(t, 'unfocused', False) and (a.F * 1.17 + a.Edge - t.Armor >= 6 or a.F * 1.17 + a.Edge - t.Armor >= t.HP):
+                        if stepped:
+                            t.used.add('step')  # Outside the Moment
+                            t.F -= 3
+                        else:
+                            t.F -= pay
+                            t.HP -= max(0, pay - safe_now(t, tm)) if pay else 0
+                        t.intr_round = ROUND[0]
+                        STAT['coil'] = STAT.get('coil', 0) + 1
+                        r = -1
                 ns = (tm.get('snow') or {}).get('nosell')
                 if r >= t.Def and ns and not t.solid and t.drift >= ns and getattr(t, 'intr_round', 0) != ROUND[0] and getattr(t, 'snow_r', 0) != ROUND[0]:
                     hurt = a.F * 1.17 + a.Edge - t.Armor
@@ -3522,7 +3565,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 if getattr(a, 'winged', 0) and not a.wing_hit:
                     d += m['wings']['dmg'] * a.T
                     a.wing_hit = True
-                d += m.get('dmg', 0) + m.get('dmg_press', 0) * press_hits + line + m.get('allin', 0)
+                d += m.get('dmg', 0) + m.get('dmg_press', 0) * (1 if m.get('always') else press_hits) + line + m.get('allin', 0)
                 if m.get('frenzy'):  # +1 per foe dropped (and, from December 2026, per foe left bloodied)
                     d += min(m.get('frenzy_max', a.T), a.drops + len(getattr(a, 'blooded', ())))
                 if hw:
@@ -3610,7 +3653,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 if m.get('ten1') and t.mob is None and getattr(a, 'tens', 0) < m.get('ten_n', 1) and ROUND[0] >= HALO_ROUND and a.HP > a.T + 4 and (t.HP + getattr(t, 'vig', 0) > d):
                     a.tens = getattr(a, 'tens', 0) + 1  # Ten-Point Blow, at one foe
                     d += m['ten1']
-                    a.tenned = True
+                    a.tenned = a.ten_now = True
                     a.HP -= a.T
                     if m.get('heart'):
                         t.heart = m['heart']
@@ -3687,6 +3730,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 was_bl = t.mob is None and t.HP <= t.maxHP // 2
                 a.total = r
                 a.die = sim.DIE[0]
+                a.twin = (t, d)
                 take(t, d, a if a.side == 'foe' else None)
                 if m.get('hate') and t.mob is None:
                     t.hates = a  # Kill Your Master
@@ -3923,8 +3967,11 @@ def turn(a, allies, enemies, cfg, foes_acted):
             else:
                 if eye:
                     gaze(a, t if eye.get('both') else None)
-                if getattr(a, 'stopped', False) and m.get('hold') or getattr(a, 'winged', 0):
-                    break_focus(a)  # Stop Time, Wings on the Breath: a miss breaks your focus
+                clock = m.get('clock') and getattr(a, 'stopped', False) and 'clock' not in a.used
+                if clock:
+                    a.used.add('clock')  # The Clock Forgets
+                elif getattr(a, 'stopped', False) and m.get('hold') or getattr(a, 'winged', 0):
+                    break_focus(a, True)  # Stop Time, Wings on the Breath: a miss breaks your focus
                 if m.get('miss_dmg') and not clashed and t.alive():
                     wrist = a.Edge + sim.dmg_bonus(a) if m['miss_dmg'] == 'bonus' else (a.T + 1) // 2 if m['miss_dmg'] == 'half' else a.T
                     take(t, max(0, wrist - max(0, armor_t - m.get('pen', 0))))  # Loose Wrists
@@ -3932,6 +3979,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     take(t, max(0, a.Edge + sim.dmg_bonus(a) - max(0, armor_t - m.get('pen', 0))))  # Split the Mountain
                 if clashed:
                     a.F = 0
+                elif clock:
+                    pass
                 elif says and m.get('keep') and 'name' not in a.used:
                     a.used.add('name')  # It Knows Your Name: once a fight, a miss costs no Flame
                 elif says and m.get('steady') == 'half':
@@ -4085,6 +4134,9 @@ def turn(a, allies, enemies, cfg, foes_acted):
                         t.howled = True  # Elbow, Barrel, Knee
                 if t.mob is None:
                     t.press += (a.T if m.get('blows') else 1) + m.get('whip', 0)  # Ten Thousand Blows: your Tier
+                    if m.get('bones') and ('bones', id(t)) not in a.used:
+                        a.used.add(('bones', id(t)))
+                        t.st['Weakened'] = 1  # Bones of Both Arms: once a fight for each foe
                 elif r >= 15 or sim.AUTO:
                     t.mob -= sim.bodies(t) if sim.AUTO else 1
                 sim.path_flame(t, 'press')
@@ -4133,7 +4185,10 @@ def turn(a, allies, enemies, cfg, foes_acted):
         if fu and acts > 0 and not struck and a.meals and a.fuel <= 3:
             eat(a, fu)
             acts -= 1
-        if acts > 0 and not struck:
+        if m.get('twin') and acts > 0 and struck and a.twin and a.twin[0].alive() and not a.ten_now:
+            take(a.twin[0], (a.twin[1] + 1) // 2)  # Two-Point Blow: another action, and half of it again
+            acts -= 1
+        if acts > 0 and (not struck or third):
             acts = leftover(a, m, allies, enemies, acts)
         if m.get('calm') and not struck:
             a.F = min(10, a.F + m['calm'])  # Restraint
@@ -4678,6 +4733,27 @@ def area_strike(a, enemies, scale):
     in place of a Strike at one foe, when enough foes are in reach. None if not."""
     m = getattr(a, 'm', {})
     ship = (m.get('furnace') or {}).get('ship')  # Throw the Ship
+    if m.get('tlo') and 'tlo' not in a.used and not getattr(a, 'slowing', False):  # Total Life Obliteration, for a crowd or two it ends outright
+        near, low = [e for e in enemies if e.alive()], lambda e: e.mob is not None or e.T <= a.T - 2
+        if len(near) >= 3 or sum(map(low, near)) >= 2:
+            a.used.add('tlo')
+            blow, hit = sim.flame(a.F), False
+            a.HP -= self_cost(a, m, a.F)
+            for e in near:
+                if e.mob is None and a.F < e.guard:
+                    continue
+                r = roll(scale + sim.attack_bonus(a))
+                if r < e.Def:
+                    continue
+                hit = True
+                take(e, max(1, blow + a.Edge + sim.dmg_bonus(a) + (m.get('dmg_press', 0) if m.get('always') or e.press else 0) + (a.T if r >= 20 else 0) - getattr(e, 'Armor', 0) + 1) // 2)
+                if low(e):
+                    e.mob, e.HP = (0 if e.mob is not None else None), 0
+                e.press = 0
+                a.drops += not e.alive()
+            if not hit and getattr(a, 'stopped', False) and m.get('hold'):
+                break_focus(a)
+            return hit
     if not m.get('cleave') and not m.get('scatter') and not m.get('ten') and not ship and not m.get('arc'):
         return None
     near = [e for e in enemies if e.alive()] if m.get('scatter') == 'short' else at_close(enemies)  # Field of Red

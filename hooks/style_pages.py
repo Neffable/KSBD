@@ -44,7 +44,7 @@ PRACTICE = re.compile(r"^\*\*Practice:\*\*", re.M)
 # a companion art's branches have no keystone, and its last one is "Shared:". Pankrash has rings, and one side trip. Twenty Five Purities has eyes.
 # Crashing Wave has currents, and one of them has no keystone. Krayu Mat has paths: up, out and down.
 # Flying Snow has the arms of a snowflake, Shivering Arrow the two hands of an archer, Diamond Soul the faces of a shard, and Pattram Sword Hand the limbs of an oak, three of them without a keystone. Empty Palms has the bones of a hand, half of its parts without one
-BRANCH = re.compile(r"^\*\*(?:Branch|Shared|Ring|Side trip|Current|Path|Arm|Hand|Limb|Bones|Face|Eye): (.+?)\*\*(?: \((.+?)\))?\.(?:\s*Keystone \*\*(.+?)\*\*\.| (Keystones at Tier IV|Every ability on this ring is a keystone|Every ability in this eye is a keystone)\.| Both come free\.)?$", re.M)
+BRANCH = re.compile(r"^\*\*(?:Branch|Shared|Ring|Side trip|Current|Path|Arm|Hand|Limb|Bones|Face|Eye): (.+?)\*\*(?: \((.+?)\))?\.(?:\s*Keystones? \*\*(.+?)\*\*\.| (Keystones at Tier IV|Every ability on this ring is a keystone|Every ability in this eye is a keystone)\.| Both come free\.)?$", re.M)
 NODE_HEAD = "| Tier | Node | Type | Needs | Effect |"
 MEET_HEAD = "| Tier | Ability | Type | Needs | Effect |"
 STYLE_HEAD = "| Style | Kind | Needs | [Armour](#armour-in-a-form) |"
@@ -221,7 +221,7 @@ def _cards(table, keystone, style, columns=None, names=()):
     names: the abilities to link to where a card says what it needs"""
     out = ['<div class="kx-nodes" markdown>']
     for tier, name, kind, needs, effect in _rows(table) if isinstance(table, str) else table:
-        key = _plain(name) == keystone or keystone == "IV" and tier == "IV"
+        key = f"**{_plain(name)}**" in f"**{keystone}**" or keystone == "IV" and tier == "IV"
         box = _box(style, _plain(name))
         kind = re.sub(r" · (?:Bladed|Unarmed|Bow|Thrown|Smashing|Gun|Blunt)\b(?: (?:or|\+) \w+)*", "", kind)  # it's in the box
         cols = (columns or {}).get(_plain(name), [])
@@ -271,7 +271,7 @@ def _page(style):
             _need(text.count(NODE_HEAD) == 1, name, f"the node table of branch {branch}")
             text = TABLE.sub(lambda m: _cards(m.group(0), "IV" if fours else keystone, name, names=names) if m.group(0).startswith(NODE_HEAD) else m.group(0), text)
             lead = f"*{theme[0].upper()}{theme[1:]}.* " if theme else ""
-            out += [f"## {branch}", f"{lead}Keystone **{keystone}**." if keystone else (lead + (f"{fours}." if fours and "ring" in fours else "Both come free." if head.group(0).endswith("Both come free.") else "")).strip(), text]
+            out += [f"## {branch}", f"{lead}Keystone{'s' if '** and **' in keystone else ''} **{keystone}**." if keystone else (lead + (f"{fours}." if fours and "ring" in fours else "Both come free." if head.group(0).endswith("Both come free.") else "")).strip(), text]
     out += ["## Capstone", body[cap.start():].strip()] + _crossings(name) + ["</div>", "</div>"]
     return _finish(style, "\n\n".join(out))
 
