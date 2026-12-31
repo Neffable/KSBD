@@ -14,11 +14,11 @@ Equipment is kept light on purpose: a weapon is a **size** plus up to **two tags
 
 Your **damage bonus** is your Tier plus your weapon's bonus, and the Edge Path adds your Tier again (see [Combat](combat.md#guard-damage-bonus-armor-defense)).
 
-| Size | Examples | To hit | Damage | Also |
-| --- | --- | --- | --- | --- |
-| **Light** | Knife, short sword, chain, bare hands | +2 | +0 | Your first Press each fight gives 1 more Flame |
-| **Medium** | Sword, spear, axe, staff | +1 | +1 | — |
-| **Heavy** | Greatsword, maul, halberd | +0 | +2 | — |
+| Size | Examples | To hit | Damage |
+| --- | --- | --- | --- |
+| **Light** | Knife, short sword, chain, bare hands | +2 | +0 |
+| **Medium** | Sword, spear, axe, staff | +1 | +1 |
+| **Heavy** | Greatsword, maul, halberd | +0 | +2 |
 
 **To hit** is added to every attack that rolls, so to Strikes and gambits. A Press doesn't roll, and neither does a clash.
 
@@ -29,7 +29,7 @@ Your **damage bonus** is your Tier plus your weapon's bonus, and the Edge Path a
 
 ## Weapon tags
 
-A weapon has up to **two** tags. A relic can have three. Pick the ones that describe how the weapon is used, not everything it could do: a spear is a Reach weapon even though you could throw it in a pinch.
+A weapon has up to **two** tags. A relic can have three. Pick the ones that describe how the weapon is used, not everything it could do: a spear isn't a Thrown weapon just because you could throw it in a pinch.
 
 | Tag | Effect |
 | --- | --- |
@@ -45,7 +45,6 @@ A weapon has up to **two** tags. A relic can have three. Pick the ones that desc
 | **Piercing** | Your Strikes ignore 1 Armor |
 | **Point-Blank** | A ranged weapon that can also attack at Close |
 | **Pulling** | You can use the Pull gambit (drag the target one band toward you). A melee Pulling weapon also reaches Short |
-| **Reach** | Melee that also reaches Short |
 | **Scattershot** | Ranged, but reaches only Short. It works at Close too, with +1 damage there |
 | **Shield** | +1 Defense, −1 damage |
 | **Smashing** | You can use the Sweep gambit (see [Combat](combat.md#gambits)), Shove costs you 2 Flame instead of 3, and a Strike that crits can also knock the target back one band (**knockback**, free) |
@@ -115,24 +114,24 @@ If you'd rather not build a weapon from scratch, pick one of these and rename it
 | Pair of hook swords | Light | Paired, Hooked | Bladed | Hooked blades used together to catch and pull |
 | Wind-and-fire wheels | Light | Paired, Hooked | Bladed | Bladed rings for slashing and disarming |
 | Cudgel | Light | Smashing, Concealable | — | A short club, a sap, a wine jug with intent |
-| Tower shield and short spear | Light | Shield, Reach | Bladed | A wall to hide behind and a jab around its edge |
+| Tower shield and short spear | Light | Shield, Defensive | Bladed | A wall to hide behind and a jab around its edge |
 | Whip | Light | Pulling, Flexible | — | Leather or chain that curls round cover and drags you in |
 | Poison needle | Light | Concealable, Piercing | Bladed | Liminal Blossom's kind of weapon. Coat it with blade poison |
 | Throne-steel jian | Medium | Balanced, Piercing | Bladed | A straight double-edged sword, the classic duellist's blade |
 | Broadsword | Medium | Balanced, Chopping | Bladed | A heavier blade for cutting through a crowd |
 | Hatchet | Medium | Chopping, Thrown | Bladed | A one-handed axe for wood or people |
 | Mace | Medium | Smashing, Piercing | — | A flanged head made to crack armour and shells |
-| Knight's spear | Medium | Reach, Piercing | Bladed | The spear of the Throne knights |
-| Spear and shield | Medium | Reach, Shield | Bladed | A soldier's pair: one hand to hold the line, one to reach past it |
+| Knight's spear | Medium | Piercing, Defensive | Bladed | The spear of the Throne knights |
+| Spear and shield | Medium | Shield, Piercing | Bladed | A soldier's pair: one hand to hold the line, one to break the other side's |
 | Fighting chain | Medium | Pulling, Flexible | — | A weighted chain for tangling and dragging |
 | Seven-section staff | Medium | Flexible, Defensive | — | A jointed staff that fights as a staff and a flail |
 | Fighting staff | Medium | Two-handed, Defensive | — | A length of hardwood, a monk's or a watchman's weapon |
 | War fan and buckler | Medium | Shield, Defensive | Bladed | A fan of steel ribs and a small round shield, all defence |
-| Count-priest's chain-blade spear | Heavy | Reach, Chopping | Bladed | A spear tipped with a roaring chainsaw, the Priests of the Count's favourite |
+| Count-priest's chain-blade spear | Heavy | Chopping, Piercing | Bladed | A spear tipped with a roaring chainsaw, the Priests of the Count's favourite |
 | Greatsword | Heavy | Two-handed, Balanced | Bladed | Enough length and weight to cut a person in half |
 | Belligerent Knight's maul | Heavy | Two-handed, Smashing | — | A hammer the size of a person |
 | Cleaver-axe | Heavy | Two-handed, Chopping | Bladed | A forward-heavy blade for hacking through soldiers |
-| Halberd | Heavy | Reach, Hooked | Bladed | An axe on a pole with a hook for dragging riders and shields down |
+| Halberd | Heavy | Hooked, Chopping | Bladed | An axe on a pole with a hook for dragging riders and shields down |
 | Sling | Light (ranged) | Concealable | — | A strip of leather and a pocket of stones |
 | Throwing rings | Light (ranged) | Paired, Concealable | Bladed | Bladed discs thrown two at a time |
 | Bolas | Light (ranged) | Pulling | — | Weighted cords that tangle legs and drag a target in |
@@ -283,18 +282,20 @@ The weapon sizes and armour weights were run through the [mock fight simulator](
 | New weapon numbers: light +2 to hit, medium +1, and heavy without its −2 Defense (December 2026) | Characters hit more often, so fights got shorter and Deadly ones too easy: 96% won in the full-rules fights, up from 83% | Foes have half more HP instead of a quarter more (now [printed in their stat blocks](foes.md#building-a-foe)). Light keeps its extra Flame: without it, a light party wins 67% of Tier II fights against two elites, with it 83% (medium 85%) |
 | Worn armour adds to Armor instead of Guard: light +1, heavy +2 (December 2026) | In the full-rules fights it evens the choice out: Deadly fights won 84% with nobody armoured, 87% all in light and 90% all in heavy, against 84, 92 and 94% as Guard | The limit of 3 on Armor is gone. The Iron Path started with 2 then (1 now), so with the limit its heavy armour gave no more than light |
 
+Ethan then took the extra Flame off light weapons (31 December 2026), since it was one more thing to remember. Light weapons fall about 6 points behind medium ones at Tier I and stay level with them after that.
+
 With today's numbers, Hard fights won:
 
 | Choice | Tier I | Tier III | Tier V |
 | --- | --- | --- | --- |
-| Light weapon | 83–93% | 76–92% | 73–97% |
-| Medium weapon | 88–95% | 75–93% | 70–96% |
-| Heavy weapon | 93–96% | 69–92% | 63–94% |
-| No armour | 71–78% | 62–84% | 60–93% |
-| Light armour | 91–95% | 78–93% | 73–97% |
-| Heavy armour | 98–100% | 91–97% | 81–99% |
+| Light weapon | 78–82% | 77–93% | 68–97% |
+| Medium weapon | 85–88% | 77–94% | 66–97% |
+| Heavy weapon | 88–91% | 75–94% | 62–95% |
+| No armour | 69–77% | 65–91% | 59–94% |
+| Light armour | 87–90% | 78–96% | 69–96% |
+| Heavy armour | 97% | 89–98% | 77–98% |
 
-Each range runs from the two-elites fight to the lone-Legend fight. Heavy weapons are a little stronger at Tier I and light weapons at Tier V, because a flat damage bonus matters less once Strikes carry more Flame. That gives both a reason to exist.
+Each range runs from the two-elites fight to the lone-Legend fight. Heavy weapons are stronger at Tier I and light weapons are a little ahead at Tier V, because a flat damage bonus matters less once Strikes carry more Flame. That gives both a reason to exist.
 
 Armour looks much stronger here than it is at the table. This script's foes hit for little, so taking 2 off every hit goes a long way. The foes in the [stat blocks](foes.md#building-a-foe) hit much harder, and against them the three choices land within 6 points of each other (see the table above). Neither script models heavy armour's real costs: no Sprint, and curses on stealth and movement.
 

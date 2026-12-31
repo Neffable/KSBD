@@ -332,9 +332,10 @@
     return !(o && (o.art || o.move || offHand(a, o.gname || o.gen || o.label) || ["Teeth", "Headlong", "The First Palm", "Two Hands", "The killing blow"].indexOf(o.label) >= 0));
   }
   var SCATTER = 1; // what a scattergun's Strike adds at Close
-  // reach on a sheet saved before those tags were held to Short, and the blunderbuss from before it had Scattershot (30 December 2026)
-  function gearNow(gear) { return String(gear || "").replace(/^(Blunderbuss \(Medium, ranged; (?:[^)]*, )?)Point-Blank\b/, "$1Scattershot"); }
-  function reachNow(gear, reach) { return /\(\w+, ranged; [^)]*\b(Flame|Scattershot)\b/.test(gear) ? Math.min(reach, 1) : reach; }
+  // reach on a sheet saved before those tags were held to Short, the blunderbuss from before it had Scattershot
+  // (30 December 2026), and weapons from when Reach was a tag (31 December 2026)
+  function gearNow(gear) { return String(gear || "").replace(/^(Blunderbuss \(Medium, ranged; (?:[^)]*, )?)Point-Blank\b/, "$1Scattershot").replace(/^([^(]*\([^)]*?)([;,]) Reach\b(,)?/, function (m, a, sep, more) { return a + (more ? sep : ""); }); }
+  function reachNow(gear, reach) { return /\(\w+, ranged; [^)]*\b(Flame|Scattershot)\b/.test(gearNow(gear)) ? Math.min(reach, 1) : /\bReach\b/.test(String(gear || "").split(")")[0]) ? 0 : reach; }
   var NEAR = "too close for your weapon: step back, or use your bare hands";
   // What stops a Press: a bow or gun at Close, and cover from Short or further, unless the attack ignores cover (combat.md)
   function coverStops(a, t, o) {
@@ -439,9 +440,9 @@
     },
     angel: {
       name: "Ithiel", title: "Angel of the Thorn", path: "Iron", disc: "Wall of Throne", origin: "Angel", creed: "Concordant",
-      Def: 6, HP: 20, armor: 3, guard: 3, edge: 2, hit: 1, F: 0, halo: 0, vigmax: 5, reach: 1,
+      Def: 6, HP: 20, armor: 3, guard: 3, edge: 2, hit: 1, F: 0, halo: 0, vigmax: 5, reach: 0,
       attrs: { Might: 3, Grace: 1, Wits: 2, Presence: 2, Guile: 1, Resolve: 3 },
-      gear: "Knight's spear (Medium; Reach, Piercing), heavy armour.", pierce: 1,
+      gear: "Knight's spear (Medium; Piercing, Defensive), heavy armour.", pierce: 1,
       form: "Resplendent Soul", abil: ["Judgment", "Shield Wall", "Plant the Staff", "Petal Shield", "Tenets", "Law in the Bones"],
       loadout: ["Judgment", "Shield Wall", "Petal Shield"],
       halo3: "Shield of the Law: Once a round, when a Guilty foe at Close attacks you and misses, you Press it for free.",
@@ -1143,7 +1144,7 @@
     BASE[key] = HEROES[key] = {
       name: c.name, title: c.title || c.disc, path: c.path, disc: c.disc, origin: c.origin, race: Array.isArray(c.race) ? names(c.race, 4) : null, species: c.species ? String(c.species) : c.build && c.origin === "Servant" ? c.build.people || "" : "", creed: c.creed, T: clamp(+c.tier || 1, 1, 5),
       Def: c.Def + quick, HP: c.HP + tough, armor: Math.max(0, (c.armor || 0) - thick), guard: c.guard + late, edge: c.edge + sharp, hit: c.hit || 0, F: c.F || 0, halo: c.halo || 0,
-      vigmax: c.vigmax || 0, reach: reachNow(gearNow(c.gear), c.reach || 0), will: !!c.will, implement: String(c.implement || ""), keyed: !!c.keyed, feintCost: c.feintCost || 2, pierce: c.pierce || 0, smashing: !!c.smashing,
+      vigmax: c.vigmax || 0, reach: reachNow(c.gear, c.reach || 0), will: !!c.will, implement: String(c.implement || ""), keyed: !!c.keyed, feintCost: c.feintCost || 2, pierce: c.pierce || 0, smashing: !!c.smashing,
       gear: gearNow(c.gear), form: c.form || "", clan: CLANS.indexOf(c.clan) >= 0 ? c.clan : "", formText: talentNow(c.form, c.formText || ""), formMore: moreOf(c), abil: (c.abil || []).map(abNamed), loadout: (c.loadout || []).map(abNamed),
       halo3: (c.halo3 || "").replace(OLD_RIPOSTE, RIPOSTE), sig: sigNamed(c.sig), sigText: c.sigText || "", atags: (c.atags || []).slice(), sigGeneric: generic && c.sigSlot === "Strike",
       alts: altForms(c).map(fix), none: fix(noneOf(c)), forms: (c.forms || []).slice(), words: names(c.words, 40), debtMax: c.debtMax || 0, conv: majorConv(c), convText: c.conv || "", plan: c.plan || null, custom: true, saved: c.saved,
@@ -5357,7 +5358,6 @@
   function pressPlus(a, t, o) {
     var n = o.plus || 0, why = n ? [o.gen || o.label || "charge"] : [], once = a.gonce || (a.gonce = {}), use = !o.preview;
     function add(k, w) { n += k; why.push(w); }
-    if (a.lightArm && !once.lightPress) { if (use) once.lightPress = 1; add(1, "light weapon"); }
     if (a.pairedArm && (once.pairPress || 0) < (gtag(a, "pairTwice") ? 2 : 1)) { if (use) once.pairPress = (once.pairPress || 0) + 1; add(2, "Paired"); }
     if (ffx(a).pressGain && !(a.pressedWho || {})[t.id]) { if (use) used(a, "pressGain"); add(ffx(a).pressGain, "Test the Blade"); }
     if (a.gp && a.gp.length) { var g = gsum(a, "pressFlame", "press", t, gctx(a, t, "press", o)); if (g.n) add(g.n, g.why.join(", ")); }
@@ -6205,7 +6205,7 @@
       }
       u.edge -= lost.edge; u.hit = (u.hit || 0) - lost.hit; u.Def -= lost.def; u.feintCost += lost.feint;
       var none = { reach: 0, atags: ["Unarmed"] };
-      if (h) Object.assign(none, { pierce: 0, smashing: false, hooked: false, flexible: false, pulling: false, pairedArm: false, lightArm: true, light: true, iron: false, unarmed: true });
+      if (h) Object.assign(none, { pierce: 0, smashing: false, hooked: false, flexible: false, pulling: false, pairedArm: false, light: true, iron: false, unarmed: true });
       Object.keys(none).forEach(function (k) { was[k] = u[k] === undefined ? null : u[k]; u[k] = none[k]; });
       if (u.drawN) dropDraw(u, u.barehand ? "puts the bow away" : "is Disarmed");
     }
@@ -6998,7 +6998,7 @@
     m.kind = kind; m.max = 4 + 2 * u.T + (kind === "machine" ? u.T : 0) + (u.has["Patch It Up"] ? u.T : 0);
     if (full) m.HP = m.max;
   }
-  // +1 Defense from the saddle: foes on foot at Close without Reach, or everyone (Too Fast to Hit)
+  // +1 Defense from the saddle: foes on foot at Close whose attacks don't reach Short, or everyone (Too Fast to Hit)
   function saddle(t, a) { return riding(t) && a && (gtag(t, "tooFast") || band(a, t) === 0 && !(a.reach > 0)) ? 1 : 0; }
   // a band ridden on your own turn: after the first, each is 1 Speed. Teleports don't count
   function rideBand(u, tc, from, to, teleport) {
@@ -9646,7 +9646,7 @@
       run: async function (u) { T().used["Guard Up"] = true; T().acts--; delete u.st.Overextended; u.st.Guarded = { left: 99 }; log("info", nm(u) + " guards up: +2 Defense until their next turn."); } },
     { id: "Ready", group: "other", avail: function (u, t) { return first(foeTarget(t), needAct(), pressSlot(), usedName("Ready")); },
       run: async function (u, t) { T().used.Ready = true; T().pressed = true; T().acts--; u.readyOn = t.id; u.st.Ready = { left: 99 }; log("info", nm(u) + " readies a Press against " + nm(t) + "."); } },
-    { id: "Aim", group: "other", show: function (u) { return reachOf(u) >= 1 && rangedStrike(u); },
+    { id: "Aim", group: "other", show: function (u) { return (reachOf(u) >= 1 || (u.loadout || []).some(castStrike)) && rangedStrike(u); },
       avail: function (u) { return first(needAct(), usedName("Aim"), moveGone() ? "you've already used your free move" : "", enemies(u).some(function (f) { return alive(f) && band(u, f) >= 1 && band(u, f) <= reachOf(u); }) ? "" : "no foe at Short or further in your reach"); },
       run: async function (u) { T().used.Aim = true; T().acts--; T().moved = true; u.roundFlags.aim = true; log("info", nm(u) + " stands still and takes aim: +1 boon on the next ranged Strike this turn."); } },
     { id: "Load", group: "other", show: function (u) { return gunEmpty(u); },
@@ -9754,7 +9754,7 @@
     u.clan = clanFor(h); u.known = again && u.known || {};
     // weapon tags that hit harder at Close (equipment.md)
     [["Flame", 1], ["Scattershot", SCATTER]].forEach(function (g) { if (new RegExp("ranged; [^)]*\\b" + g[0] + "\\b").test(h.gear || "")) u.gp.push({ x: "dmg", n: g[1], on: "strike", if: ["armed", "close"], src: g[0], tr: "Weapon", g: "w" }); });
-    u.lightArm = /\(Light/.test(h.gear || ""); u.pairedArm = /[;,] ?Paired/.test(h.gear || "");
+    u.pairedArm = /[;,] ?Paired/.test(h.gear || "");
     if (!h.custom) {
       // a quick-start hero's stolen tricks go stale too, so those passives come from the rules
       h.abil.forEach(function (n) { var q = afx(n); if (q && q.clan && q.t === "P") (q.fx || []).forEach(function (x) { u.gp.push(Object.assign({ src: n, tr: q.src, g: "s" }, x)); }); });

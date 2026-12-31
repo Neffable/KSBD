@@ -44,7 +44,7 @@ For the table, once you've read [Learn to play](learn.md). Each entry links to t
 | Band | Means | Reaches with |
 | --- | --- | --- |
 | **Close** | Arm's reach | Swords and fists |
-| **Short** | A few quick steps | Reach and thrown weapons, most spells |
+| **Short** | A few quick steps | Pulling and thrown weapons, most spells |
 | **Medium** | Shouting distance | Thrown weapons at most; bows, guns, spells |
 | **Long** | Within sight | Bows, guns and long-range spells |
 | **Extreme** | Too far without magic | A few great powers |
