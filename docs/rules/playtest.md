@@ -4296,6 +4296,33 @@ Wins in 100, in the same fights. Each fighter fought 1,500 times in each kind of
 
 `python3 tools/combat-sim/john_wall.py 1500` runs the table for both trees. `head_of_john.py` still plays the branches one by one.
 
+## Sword Souls as a rain of swords
+
+On 31 December 2026 [Sword Souls](styles.md#sword-souls) became [one sword that comes down as thousands](styles/sword-souls.md#the-rain): four swords at Tier I, five at Tier II, six at Tier III and three great ones at Tier IV, each opened by a sword just above it. Of its 36 abilities 18 are left: eleven went into others and seven are gone. That gives more for the same XP, so the test compares fighters with the same XP: 12, 20, 37, 55 and 76 at Tiers I to V, with the Form.
+
+Wins in 100, in the same fights. Each fighter fought 1,300 times in each kind of fight, which is good to about 2 points.
+
+| Fighter | Party I | II | III | IV | V | Alone I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Red first, now | 57 | 67 | 68 | 74 | 89 | 80 | 75 | 74 | 81 | 93 |
+| Blood Sated branch, before | 58 | 68 | 71 | 72 | 84 | 80 | 77 | 81 | 83 | 86 |
+| Gold first, now | 59 | 67 | 68 | 76 | 91 | 82 | 75 | 84 | 87 | 94 |
+| Command branch, before | 59 | 68 | 69 | 74 | 83 | 81 | 78 | 84 | 87 | 86 |
+| Blue first, now | 56 | 66 | 70 | 80 | 92 | 79 | 79 | 91 | 95 | 97 |
+| Edges Turn From Flesh branch, before | 55 | 64 | 71 | 77 | 89 | 78 | 76 | 86 | 93 | 96 |
+| Blue, then gold, now | 58 | 65 | 75 | 85 | 91 | 79 | 78 | 91 | 96 | 97 |
+| The best mix of branches, before | 58 | 67 | 69 | 82 | 90 | 83 | 81 | 88 | 95 | 96 |
+| Sword Law | 66 | 74 | 71 | 70 | 85 | 87 | 83 | 83 | 82 | 89 |
+| Art of Cutting | 57 | 69 | 76 | 78 | 97 | 74 | 77 | 86 | 85 | 98 |
+
+- **The best way down is about as strong as the best mix was.** In a party it's level at Tiers I, II and V, and 3 to 6 ahead at Tiers III and IV.
+- **Blue, then gold, is the strongest at Tier IV.** It joins *Turn All Edges* to the full storm. If that's too much at your table, let *Blades in Orbit* wait until Tier V to reach a foe at Short. That took about 3 off.
+- **Red first is the weakest at Tier III,** 3 behind in a party and 7 behind alone. It leans on *Wreck the Ground*, which the script can't play.
+- **The quickest way to the capstone is 43 XP** with the Form (50 before).
+- **Not played by the script:** *Drive Into the Sea*, *Crushing Weight*, flying, pushes, hazards, extra reach, being Sealed or Disarmed, and the capstone's Strike.
+
+`python3 tools/combat-sim/sword_rain.py 1300` runs the table for both trees. `sword_souls.py` still plays the branches one by one.
+
 ## Clashes without Tier
 
 Both sides of a [clash of wills](combat.md#clash-of-wills) used to add their Tier to the Flame they wagered. Since 29 December 2026 the higher wager wins. Between fighters of the same Tier nothing changes, because both added the same number.
