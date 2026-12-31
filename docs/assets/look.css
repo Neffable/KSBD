@@ -773,7 +773,7 @@
 @media screen and (min-width: 60em) { .ktree-map { max-width: 100%; } }
 /* a tree with a shape of its own (hooks/tree_shapes.py): the wide picture where there's
    room to read it, the tall one in a narrower column */
-.ktree-fit { display: block; container-type: inline-size; }
+.ktree-fit { display: block; position: relative; container-type: inline-size; }
 .ktree-fit .ktree-map { max-width: 100%; margin-inline: auto; }
 .ktree-fit .ktree-map img { border-radius: 8px; }
 .ktree-map--tall { width: calc(var(--w) * 1.3); }
@@ -802,9 +802,43 @@
 .ktree-pop .kx-node { border: 0; padding-bottom: 0.2rem; }
 .ktree-pop .kx-node--plain { padding-left: 0.8rem; }
 .md-typeset.ktree-pop .kx-node p:not(.kx-node__kind) { font-size: 0.78rem; }
-.md-typeset.ktree-pop .ktree-pop__foot { display: flex; justify-content: space-between; align-items: center; margin: 0.4rem 0.8rem 0.5rem; font-size: 0.7rem; }
+.md-typeset:is(.ktree-pop, .ktree-full) .ktree-pop__foot { display: flex; justify-content: space-between; align-items: center; margin: 0.4rem 0.8rem 0.5rem; font-size: 0.7rem; }
 .ktree-pop__foot button { padding: 0.35rem 0.7rem; border: 1px solid var(--kx-line); border-radius: 999px; color: inherit; font-size: 0.7rem; cursor: pointer; }
 .ktree-pop__foot button:hover { border-color: var(--ksbd-link); }
+/* the button on a tree, and the tree full screen */
+.ktree-expand { position: absolute; z-index: 2; top: 0.35rem; right: 0.35rem; display: inline-flex; align-items: center; justify-content: center; width: 1.9rem; height: 1.9rem; border: 1px solid #ffffff40; border-radius: var(--kx-r); background: #120d0fd9; color: #f1e9d8; cursor: pointer; }
+.ktree-expand[hidden] { display: none; }
+details .ktree-fit:has(> .ktree-expand:not([hidden])) { padding-top: 2.3rem; }  /* over these pictures, not on them: some have words in the corner */
+details .ktree-expand { top: 0; right: 0; }
+.ktree-expand:hover { border-color: var(--ksbd-link-dark); color: #fff; }
+.ktree-expand svg, .ktree-full__bar svg { width: 1.05rem; height: 1.05rem; fill: none; stroke: currentcolor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+html.ktree-open { overflow: hidden; }
+.md-typeset.ktree-full { width: 100vw; max-width: none; height: 100vh; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: var(--md-default-bg-color); color: var(--md-typeset-color); }
+.ktree-full[open] { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 21rem; }
+.ktree-full__bar { grid-column: 1 / -1; display: flex; align-items: center; gap: 0.4rem; padding: 0.4rem 0.6rem; border-bottom: 1px solid var(--kx-line); font-size: 0.75rem; }
+.ktree-full__bar b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.85rem; }
+.ktree-full__bar button { display: inline-flex; align-items: center; justify-content: center; min-width: 2rem; height: 2rem; padding: 0 0.45rem; border: 1px solid var(--kx-line); border-radius: var(--kx-r); background: var(--kx-card); color: inherit; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.ktree-full__bar button:hover { border-color: var(--ksbd-link); }
+.ktree-full__stage { overflow: auto; overscroll-behavior: contain; touch-action: pan-x pan-y; cursor: grab; background: #0b0809; }
+.ktree-full.is-dragged, .ktree-full.is-dragged * { cursor: grabbing !important; user-select: none; }
+.ktree-full__pad { display: flex; width: max-content; min-width: 100%; min-height: 100%; padding: 12px; box-sizing: border-box; }
+.ktree-full .ktree-map { flex: none; max-width: none; margin: auto; }
+.ktree-full .ktree-map img { border-radius: 8px; }
+.ktree-full .ktree-glow { display: block; }
+.ktree-full .ktree-node { -webkit-tap-highlight-color: transparent; }
+.ktree-full .ktree-node.is-open { box-shadow: 0 0 0 2px #f0dfb4b0; }
+.ktree-full .ktree-node.is-need { box-shadow: 0 0 0 3px #e9b949; }
+.ktree-full .ktree-node.is-near { box-shadow: 0 0 0 3px #fff; background: #ffffff1c; }
+.ktree-full .ktree-map:has(.ktree-glow) .ktree-node:not(:focus-visible) { box-shadow: none; background: none; }
+.ktree-full__card { overflow: auto; border-left: 1px solid var(--kx-line); background: var(--kx-card); }
+.ktree-full__card .kx-node { border: 0; }
+.ktree-full__card .kx-node--plain { padding-left: 0.8rem; }
+.md-typeset .ktree-full__hint { margin: 1rem; color: var(--kx-mute); }
+@media screen and (max-width: 59.99em) {
+  .ktree-full[open] { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
+  .ktree-full__card { max-height: 45vh; border: 0; border-top: 1px solid var(--ksbd-link); }
+  .ktree-full:not(.has-card) .ktree-full__card { display: none; }
+}
 /* the tree beside the text: it stays in view, whole, while the cards scroll past it */
 .ktree-side__title { margin-top: 1.6em; }
 .md-typeset .ktree-side__hint { margin: 0.4rem 0 0; font-size: 0.7rem; color: var(--kx-mute); text-align: center; }
@@ -837,8 +871,7 @@
   /* the tree is as tall as the window leaves room for, so it never needs scrolling */
   .ktree-side { --map: clamp(9rem, calc((100vh - 5.8rem) * var(--ratio)), 45vw); display: grid; grid-template-columns: var(--map) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 1.4rem; }
   .ktree-side__map { grid-area: 1 / 1 / span 2 / 2; position: sticky; top: 3.2rem; align-self: start; }
-  .ktree-side__how { display: none; }
-  .md-typeset .ktree-side__hint { white-space: nowrap; overflow: hidden; }
+  .md-typeset .ktree-side__hint { display: none; }
   .ktree-side__form { grid-area: 1 / 2; padding-top: 3.4rem; }
   /* the menu is folded away here, so the tree and the text get its space (.kx-hop__menu) */
   html:not(.kx-menu) body:has(.ktree-side) .md-sidebar--primary { display: none; }
@@ -850,7 +883,7 @@
   .ktree-side .kx-hop__all nav { left: auto; right: 0; }
   .kx-hop ~ :is(h2, #form-text, #capstone-text), .kx-hop ~ .kx-nodes h3, .ktree-side :is(h2, h3, #form-text, #capstone-text) { scroll-margin-top: 6rem; }
   .ktree-side .ktree-node:not(:focus-visible) { box-shadow: none; background: none; }
-  .ktree-glow { display: block; }
+  .ktree-map--tall .ktree-glow { display: block; }
   body:has(.ktree-side) .md-main__inner { margin-top: 0; }
   .ktree-side__text { grid-area: 2 / 2; }
   .md-typeset .ktree-side__title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

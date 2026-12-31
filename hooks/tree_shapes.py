@@ -1132,41 +1132,41 @@ def _moon(t, tall, host):
 
 # ------------------------------------------------------------ Sword Law: six swings of one sword, each further forward
 
-# The abilities on each swing, left to right: [the ability, its name in lines, what it does in lines, its colour]. The Form
+# The abilities on each swing, left to right: [the ability, its name in lines, its colour]. The Form
 # opens the whole first swing. After that a step forward carries on the way the swing was going and opens the ability one column over
 # (SWING_AHEAD: [its place on its own swing, the place on the next]; the end of a row goes straight ahead), and each opens the next one along its swing, the way SWING_FLOW points: 1 is to the right, -1 to the left
 # The four swings in the middle have a sixth ability where the cut ends, in gold. It makes the Form itself stronger and leads nowhere else
-SWINGS = [[("Thought Is Slower", "Thought|Is Slower", "no Guard on|your first Strike", "blue"),
-           ("Never Step Back", "Never|Step Back", "tougher, and|can’t be moved", "purple"),
-           ("Naked Instrument", "Naked|Instrument", "+1 damage", "red"),
-           ("Cut Through", "Cut|Through", "a Rush cuts|everyone there", "orange"),
-           ("Wide Arc", "Wide|Arc", "hit everyone|at Close", "green")],
-          [("The Hand Kills", "The Hand|Kills", "+1 damage", "gold"),
-           ("Kill Your Master", "Kill Your|Master", "a hit makes|them hate you", "blue"),
-           ("Weight of the Blade", "Weight of|the Blade", "clashing you|hurts them", "purple"),
-           ("Let Us Cut God", "Let Us|Cut God", "your first hit|makes them bleed", "red"),
-           ("Crowd Is a Wall", "Crowd|Is a Wall", "more foes,|harder to hit", "orange"),
-           ("Break the Ground", "Break the|Ground", "smash cover|flat", "green")],
-          [("Hatred Is a Leash", "Hatred|Is a Leash", "who hates you|can’t leave", "blue"),
-           ("The Law Does Not Move", "The Law Does|Not Move", "+1 Armor", "purple"),
-           ("Hungry for Blood", "Hungry|for Blood", "hit the bleeding|harder", "red"),
-           ("They Shoot Their Friends", "They Shoot|Their Friends", "a crowd stops|arrows", "orange"),
-           ("Wheel of Steel", "Wheel|of Steel", "areas throw|them back", "green"),
-           ("Strength Is My God", "Strength|Is My God", "+1 damage", "gold")],
-          [("Man and Sword", "Man and|Sword", "+1 damage", "gold"),
-           ("No Hesitation", "No|Hesitation", "swing twice|in one turn", "blue"),
-           ("Soaked with Death", "Soaked|with Death", "hit harder|when hurt", "purple"),
-           ("Splitting Blow", "Splitting|Blow", "one heavy|swing", "red"),
-           ("Blade Without Fear", "Blade|Without Fear", "more foes,|more damage", "orange"),
-           ("Cleaving Line", "Cleaving|Line", "a swing that|reaches Short", "green")],
-          [("Half a Breath", "Half|a Breath", "a miss costs|half your Flame", "blue"),
-           ("Break the Answer", "Break the|Answer", "clash them,|take their weapon", "purple"),
-           ("Split the Mountain", "Split the|Mountain", "a clash can’t|stop it all", "red"),
-           ("Take Its Skull", "Take|Its Skull", "a kill buys|another swing", "orange"),
-           ("Grass Before the Scythe", "Grass Before|the Scythe", "areas deal|+2 damage", "green"),
-           ("I Will Kill Him Too", "I Will Kill|Him Too", "+1 damage", "gold")],
-          [("It Does What It Was Made For", "It Does What|It Was Made For", "even a miss|does damage", "blue purple red"),
-           ("God of Shapes", "God of|Shapes", "areas deal|full damage", "orange green")]]
+SWINGS = [[("Thought Is Slower", "Thought|Is Slower", "blue"),
+           ("Never Step Back", "Never|Step Back", "purple"),
+           ("Naked Instrument", "Naked|Instrument", "red"),
+           ("Cut Through", "Cut|Through", "orange"),
+           ("Wide Arc", "Wide|Arc", "green")],
+          [("The Hand Kills", "The Hand|Kills", "gold"),
+           ("Kill Your Master", "Kill Your|Master", "blue"),
+           ("Weight of the Blade", "Weight of|the Blade", "purple"),
+           ("Let Us Cut God", "Let Us|Cut God", "red"),
+           ("Crowd Is a Wall", "Crowd|Is a Wall", "orange"),
+           ("Break the Ground", "Break the|Ground", "green")],
+          [("Hatred Is a Leash", "Hatred|Is a Leash", "blue"),
+           ("The Law Does Not Move", "The Law Does|Not Move", "purple"),
+           ("Hungry for Blood", "Hungry|for Blood", "red"),
+           ("They Shoot Their Friends", "They Shoot|Their Friends", "orange"),
+           ("Wheel of Steel", "Wheel|of Steel", "green"),
+           ("Strength Is My God", "Strength|Is My God", "gold")],
+          [("Man and Sword", "Man and|Sword", "gold"),
+           ("No Hesitation", "No|Hesitation", "blue"),
+           ("Soaked with Death", "Soaked|with Death", "purple"),
+           ("Splitting Blow", "Splitting|Blow", "red"),
+           ("Blade Without Fear", "Blade|Without Fear", "orange"),
+           ("Cleaving Line", "Cleaving|Line", "green")],
+          [("Half a Breath", "Half|a Breath", "blue"),
+           ("Break the Answer", "Break the|Answer", "purple"),
+           ("Split the Mountain", "Split the|Mountain", "red"),
+           ("Take Its Skull", "Take|Its Skull", "orange"),
+           ("Grass Before the Scythe", "Grass Before|the Scythe", "green"),
+           ("I Will Kill Him Too", "I Will Kill|Him Too", "gold")],
+          [("It Does What It Was Made For", "It Does What|It Was Made For", "blue purple red"),
+           ("God of Shapes", "God of|Shapes", "orange green")]]
 SWING_NODES = dict.fromkeys(s[0] for row in SWINGS for s in row)
 SWING_FLOW = (0, -1, 1, -1, 1, -1)
 SWING_TIER = (1, 2, 2, 3, 3, 4)  # Tiers II and III are a cut and the cut back
@@ -1187,7 +1187,7 @@ def _swings(t, tall, host):
     nodes, boxes, wedges, edges, needs = _nodes(t), {}, {}, [], {}
     R, tops, deep, form, cap = 1380, (1826, 1534, 1242, 950, 658, 312), (176, 176, 176, 176, 176, 214), 2054, (W / 2 - 410, 56, 820, 176)
     A = math.asin((W / 2 - 22) / R)
-    main = [[s for s in row if s[3] != "gold"] for row in SWINGS]  # the five columns
+    main = [[s for s in row if s[2] != "gold"] for row in SWINGS]  # the five columns
     ang = lambda c, i: -A + (c + SWING_LEAN[i]) * 2 * A / SWING_WIDE
     at = lambda i, a, d: (W / 2 + (R - d) * math.sin(a), tops[i] + R - (R - d) * math.cos(a))  # d: how far in from the cutting edge
     line = lambda pts: "M" + "L".join(_d(*p) for p in pts)
@@ -1273,25 +1273,21 @@ def _swings(t, tall, host):
     over = f'<g transform="scale({k})" pointer-events="none"><defs>' + "".join(f'<radialGradient id="{u}m{i}" gradientUnits="userSpaceOnUse" cx="{_n(W / 2)}" cy="{tops[i] + R}" r="{R}"><stop offset="{1 - deep[i] / R:.4f}" stop-color="#05070a" stop-opacity=".42"/><stop offset="{1 - 60 / R:.4f}" stop-color="#05070a" stop-opacity=".06"/><stop offset="{1 - 16 / R:.4f}" stop-color="#dfe7ef" stop-opacity=".1"/><stop offset="{1 - 5 / R:.4f}" stop-color="#dfe7ef" stop-opacity=".3"/><stop offset="{1 - 4 / R:.4f}" stop-color="#f2f6fa" stop-opacity=".85"/><stop offset="1" stop-color="#f2f6fa" stop-opacity=".85"/></radialGradient>' for i in range(6)) + "</defs>"
     for i, row in enumerate(SWINGS):
         h, last, f = deep[i], i == 5, SWING_FLOW[i]
-        for (key, name, does, colour), (c0, c1) in zip(row, SWING_SPAN[i]):
-            mid, lines, notes = (ang(c0, i) + ang(c1, i)) / 2, name.split("|"), [] if tall else does.split("|")
+        for (key, name, colour), (c0, c1) in zip(row, SWING_SPAN[i]):
+            mid, lines = (ang(c0, i) + ang(c1, i)) / 2, name.split("|")
             wide = lambda ls: max(sum(_WIDTHS.get(c, .9) for c in s) for s in ls)
             words = name.replace("|", " ").split()
             if tall and not last and wide(lines) > (3 if colour == "gold" else 5.6) and len(words) > 2:  # a phone has room for a third line, and long names need it
                 lines = min(([" ".join(words[:a]), " ".join(words[a:b]), " ".join(words[b:])] for a in range(1, len(words) - 1) for b in range(a + 1, len(words))), key=wide)
             room = (c1 - c0) * 980 / SWING_WIDE - 18 - (12 if last else 0) - (12 if tall and colour == "gold" else 0)
-            size = min((46 if c1 - c0 > 1 else 38) if tall and last else 38 if last else 27 if tall and colour == "gold" else 32 if tall else 28, room / wide(lines) / (1.03 if tall else 1.08))
-            note = min(23 if c1 - c0 > 1 else 19.5, room / wide(notes) / 1.02) if notes else 0
-            high = len(lines) * size * 1.16 + len(notes) * note * 1.1
+            size = min((46 if c1 - c0 > 1 else 38) if tall and last else 38 if last else 27 if tall and colour == "gold" else 32 if tall else 31, room / wide(lines) / (1.03 if tall else 1.08))
+            high = len(lines) * size * 1.16
             tones = [SWING_COLOURS.get(c, SWING_FORM) for c in colour.split()]
             top, turn, lean = (h - 24 - high) / 2 + 2, math.degrees(mid), mid + f * .0085
             pic = f'<path d="{piece(i, c0, c1, 0, h)}" fill="url(#{u}m{i})"/>' + "".join(f'<path d="{piece(i, c0 + (c1 - c0) * j / len(tones), c0 + (c1 - c0) * (j + 1) / len(tones), h - (11 if tall else 7), h - 2)}" fill="{tone}"/>' for j, tone in enumerate(tones))
-            if notes:
-                x, y = at(i, lean, 0)
-                if not last:
-                    bx, by = at(i, mid + f * 6 / R, h - 13)
-                    pic += f'<g transform="translate({_d(bx, by)}) rotate({turn:.1f})">' + say(0, 0, "THE FORM" if colour == "gold" else SWING_PATHS[c0], 12, tones[0], 700, 'letter-spacing="1.3" ') + "</g>"
-                pic += f'<g transform="translate({_d(x, y)}) rotate({turn:.1f})">' + "".join(say(0, top + len(lines) * size * 1.16 + note * (1.1 * j + .9), s, note, "#b9bdc4", 500) for j, s in enumerate(notes)) + "</g>"
+            if not tall and not last:
+                x, y = at(i, mid + f * 6 / R, h - 13)
+                pic += f'<g transform="translate({_d(x, y)}) rotate({turn:.1f})">' + say(0, 0, "THE FORM" if colour == "gold" else SWING_PATHS[c0], 12, tones[0], 700, 'letter-spacing="1.3" ') + "</g>"
             put(key, *at(i, lean, top + len(lines) * size * .58), turn, lines, size, piece(i, c0, c1, 0, h, k), "#3a2f1b" if last else "#2b3038", "Keystone" if last else "", pic)
         for j in range(len(row) - 1) if f else ():
             a, (one, two) = ang(SWING_SPAN[i][j][1], i), (row[j][0], row[j + 1][0])[::f]
@@ -1322,16 +1318,16 @@ def _swings(t, tall, host):
 
 # ------------------------------------------------------------ Sword Souls: one sword that comes down as thousands
 
-# The swords in each row, left to right: [the ability, its name in lines, what it does in lines, its side]. Each one opens the
+# The swords in each row, left to right: [the ability, its name in lines, its side]. Each one opens the
 # two just below it, so its place says what it needs. In the last row each opens under two of the six above
-RAIN = [[("Death Poetry", "Death|Poetry", "a kill cuts|one more foe", "red"), ("Hungry Steel", "Hungry|Steel", "cuts wounded|foes deeper", "red"),
-         ("Quick Whistle", "Quick|Whistle", "first cut|bites deep", "gold"), ("Spinning Ward", "Spinning|Ward", "halve a hit,|cut them back", "blue")],
-        [("Scatter the Field", "Scatter|the Field", "one swing,|many foes", "red"), ("Reaping Ring", "Reaping|Ring", "mow down|mobs", "red"),
-         ("Drive Into the Sea", "Drive Into|the Sea", "knock them|flying", "gold"), ("Ride the Blade", "Ride the|Blade", "stand on it|and fly", "blue"), ("Red God", "Red|God", "arrows miss,|blades glance", "blue")],
-        [("Wreck the Ground", "Wreck the|Ground", "ruin where|they stand", "red"), ("Devil-King's Thirst", "Devil-King's|Thirst", "kills|heal you", "red"),
-         ("Blades in Orbit", "Blades|in Orbit", "cut everyone|around you", "gold"), ("Many Edges", "Many|Edges", "every cut|hits harder", "gold"),
-         ("Will Alone", "Will|Alone", "silent, and|longer reach", "blue"), ("Woven Steel", "Woven|Steel", "close blows|hurt less", "blue")],
-        [("Cleave the Mountain", "Cleave the|Mountain", "one swing to|the horizon", "red"), ("Crushing Weight", "Crushing|Weight", "pin a foe under|your blades", "gold"), ("Turn All Edges", "Turn All|Edges", "their blow|hits them", "blue")]]
+RAIN = [[("Death Poetry", "Death|Poetry", "red"), ("Hungry Steel", "Hungry|Steel", "red"),
+         ("Quick Whistle", "Quick|Whistle", "gold"), ("Spinning Ward", "Spinning|Ward", "blue")],
+        [("Scatter the Field", "Scatter|the Field", "red"), ("Reaping Ring", "Reaping|Ring", "red"),
+         ("Drive Into the Sea", "Drive Into|the Sea", "gold"), ("Ride the Blade", "Ride the|Blade", "blue"), ("Red God", "Red|God", "blue")],
+        [("Wreck the Ground", "Wreck the|Ground", "red"), ("Devil-King's Thirst", "Devil-King's|Thirst", "red"),
+         ("Blades in Orbit", "Blades|in Orbit", "gold"), ("Many Edges", "Many|Edges", "gold"),
+         ("Will Alone", "Will|Alone", "blue"), ("Woven Steel", "Woven|Steel", "blue")],
+        [("Cleave the Mountain", "Cleave the|Mountain", "red"), ("Crushing Weight", "Crushing|Weight", "gold"), ("Turn All Edges", "Turn All|Edges", "blue")]]
 RAIN_NODES = dict.fromkeys(s[0] for row in RAIN for s in row)
 RAIN_SIDES = {"red": ("#ff6a4d", "#8e2113"), "gold": ("#ffc24a", "#7d4e08"), "blue": ("#6cb8ff", "#164a80")}
 
@@ -1437,11 +1433,11 @@ def _rain(t, tall, host):
     # the swords, and what's written on them
     made = {}
 
-    def sword(key, x, y, w, long, grip, side, top, tier, tier_size, lines, size, does, does_size, label="", big=False):
+    def sword(key, x, y, w, long, grip, side, top, tier, tier_size, lines, size, label="", big=False):
         made.setdefault((side, big, w), _rain_sword(u, w, long, grip, side, big))
         size = min(size, (156 if tall else 150) * w / 84 / max(sum(_WIDTHS.get(c, .9) for c in ln) for ln in lines))
-        tier_size, does = tier_size * (1.12 if tall else 1), [] if tall else does
-        rows = [(tier, tier_size, RAIN_SIDES[side][0], 800)] + [(ln, size, None, 0) for ln in lines] + [(ln, does_size, "#ffe9c9", 700) for ln in does]
+        tier_size *= 1.12 if tall else 1
+        rows = [(tier, tier_size, RAIN_SIDES[side][0], 800)] + [(ln, size, None, 0) for ln in lines]
         wide, high = max(sum(_WIDTHS.get(c, .9) for c in s) * z for s, z, *_ in rows), sum(z * 1.12 for _, z, *_ in rows)
         if tall:
             top = max(top, long * .42 - high / 2)
@@ -1455,14 +1451,14 @@ def _rain(t, tall, host):
             now += z * (1.12 if fill else 1.16)
         put(key, x, name, lines, size, _rain_blade(x, y, w, long, k)[0], "none", label, [f'<g transform="scale({k})">{pic}</g>', f'<g transform="scale({k})">{over}</g>'])
 
-    sword("root", *first[:2], *first[2:], "blue", 34, "START HERE", 20, ["Answering", "Blade"], 32, ["the Form: one sword"], 20, "Form")
+    sword("root", *first[:2], *first[2:], "blue", 34, "START HERE", 20, ["Answering", "Blade"], 32, "Form")
     for i, row in enumerate(RAIN):
-        for key, name, does, side in row:
+        for key, name, side in row:
             big = i == 3
-            sword(key, *at[key], *(great if big else blade), side, 46 if big else 24, ROMAN[i + 1], 21 if big else 18, name.split("|"), 36 if big else 26, does.split("|"), 23 if big else 19.5, "Keystone" if big else "", big)
+            sword(key, *at[key], *(great if big else blade), side, 66 if big else 40, ROMAN[i + 1], 21 if big else 18, name.split("|"), 36 if big else 26, "Keystone" if big else "", big)
     a, b, w, h, q = 90, ground + 12, 820, 150, 16
     P = lambda *z: _d(*(v * k for v in z))
-    put("cap", 500, b + (28 if tall else 14), ["Blood Sated Sword Soul"], 42, f"M{P(a + q, b)}L{P(a + w - q, b)}Q{P(a + w, b)} {P(a + w, b + q)}L{P(a + w, b + h - q)}Q{P(a + w, b + h)} {P(a + w - q, b + h)}L{P(a + q, b + h)}Q{P(a, b + h)} {P(a, b + h - q)}L{P(a, b + q)}Q{P(a, b)} {P(a + q, b)}Z", "#7d150c", "Capstone")
+    put("cap", 500, b + 28, ["Blood Sated Sword Soul"], 42, f"M{P(a + q, b)}L{P(a + w - q, b)}Q{P(a + w, b)} {P(a + w, b + q)}L{P(a + w, b + h - q)}Q{P(a + w, b + h)} {P(a + w - q, b + h)}L{P(a + q, b + h)}Q{P(a, b + h)} {P(a, b + h - q)}L{P(a, b + q)}Q{P(a, b)} {P(a + q, b)}Z", "#7d150c", "Capstone")
 
     def say(x, y, s, size, fill, weight=600, anchor="middle"):
         return _text(x, y, s, size, fill, anchor, serif=False, halo="", weight=weight)
@@ -1476,7 +1472,7 @@ def _rain(t, tall, host):
         over += say(500, b + 112, "Tier V. Any two of the three great swords open it.", 28, "#ffd24a", 700)
     else:
         over += say(500, 58, "You throw one sword, and it comes down as thousands.", 28, "#f3e2d2") + say(500, 96, "Each sword opens the two just below it.", 28, "#f3e2d2")
-        over += say(500, b + 88, "every foe at once, with no space that isn't a sword", 25, "#ffe3c4") + say(500, b + 125, "Tier V. Any two of the three great swords open it.", 23, "#ffd24a", 700)
+        over += say(500, b + 112, "Tier V. Any two of the three great swords open it.", 23, "#ffd24a", 700)
     for x, side, s in zip((185, 500, 815), RAIN_SIDES, ("Red destroys", "Gold commands", "Blue protects")):
         over += say(x, H - 12, s, 30 if tall else 26, RAIN_SIDES[side][0], 800)
     look = dict(ac="#fff3cf", ob="#b26f12", ot="#ffffff", pb="#1d0a0c", pl="#c9973f", ft="#ffffff", ln="#fff3cf")
@@ -1488,21 +1484,21 @@ def _rain(t, tall, host):
 # The six stops on a groove, from the muzzle outward: how far from the middle, and how far round (of a picture 1000
 # across). The other two grooves are the same, a third of a turn on. Every stop is a cartridge, spinning its own way.
 SPIRAL_STOPS = [(196.7, 0), (249.5, .772), (295.9, 1.396), (334.5, 1.94), (366.5, 2.44), (400.1, 2.899)]
-# each groove, and the ability at each stop: [the way its cartridge points, its name in lines, what it does]. The first two on
+# each groove, and the ability at each stop: [the way its cartridge points, its name in lines]. The first two on
 # a groove ricochet to the fourth and fifth on the one before it here
 SPIRAL = [
     ("fist", "#e9a63a", {
-        "Pistol-Whip": (0, "Pistol-|Whip", "bash and|dizzy them"), "Powder Burn": (300, "Powder|Burn", "hit harder|up close"),
-        "Faster Than the Fist": (150, "Faster Than|the Fist", "you hit first"), "Juggler's Hands": (240, "Juggler's|Hands", "each hit spins,|then disarms"),
-        "Both Barrels": (290, "Both|Barrels", "double your|wager"), "Point of Contact": (50, "Point of|Contact", "nobody can|answer it")}),
+        "Pistol-Whip": (0, "Pistol-|Whip"), "Powder Burn": (300, "Powder|Burn"),
+        "Faster Than the Fist": (150, "Faster Than|the Fist"), "Juggler's Hands": (240, "Juggler's|Hands"),
+        "Both Barrels": (290, "Both|Barrels"), "Point of Contact": (50, "Point of|Contact")}),
     ("will", "#ff6d5a", {
-        "Round the Corner": (80, "Round the|Corner", "bullets curve"), "Call the Shot": (250, "Call the|Shot", "a sure|first Strike"),
-        "Bullet Meets Bullet": (330, "Bullet Meets|Bullet", "spoil any|attack"), "Past Your Ear": (10, "Past|Your Ear", "a miss still|spins them"),
-        "Fire Without Looking": (280, "Fire Without|Looking", "ignores Guard|and Armor"), "Will in the Bullet": (320, "Will in|the Bullet", "one shot,|two foes")}),
+        "Round the Corner": (80, "Round the|Corner"), "Call the Shot": (250, "Call the|Shot"),
+        "Bullet Meets Bullet": (330, "Bullet Meets|Bullet"), "Past Your Ear": (10, "Past|Your Ear"),
+        "Fire Without Looking": (280, "Fire Without|Looking"), "Will in the Bullet": (320, "Will in|the Bullet")}),
     ("spin", "#3fc7bd", {
-        "Turn Them Round": (230, "Turn Them|Round", "a Press that|spins them"), "Spin Step": (190, "Spin|Step", "an extra step,|hard to hit"),
-        "Slide Under": (40, "Slide|Under", "their miss|costs them"), "Sick to the Stomach": (140, "Sick to the|Stomach", "dizzy foes|miss you"),
-        "Which Way Is Down": (60, "Which Way|Is Down", "stun a|dizzy foe"), "The Room Spins": (260, "The Room|Spins", "everyone near|gets dizzy")}),
+        "Turn Them Round": (230, "Turn Them|Round"), "Spin Step": (190, "Spin|Step"),
+        "Slide Under": (40, "Slide|Under"), "Sick to the Stomach": (140, "Sick to the|Stomach"),
+        "Which Way Is Down": (60, "Which Way|Is Down"), "The Room Spins": (260, "The Room|Spins")}),
 ]
 SPIRAL_NODES = dict.fromkeys(k for *_, stops in SPIRAL for k in stops)
 METALS = {"brass": "#4a2f0a #a87420 #ffe9a0 #d9a441 #8a5a14 #5a390c #a5772c", "copper": "#4a1e0c #a5532a #ffcfa6 #cf7a48 #8a4320 #54260f #9a5530",
@@ -1577,16 +1573,16 @@ def _spiral(t, tall, host):
     art += _circle(cx, cy, 150 * k, f"url(#{u}f)", ' opacity=".5"')
 
     # the cartridges
-    at, pics, made, sizes = {}, {}, {}, {"tier": 7 if tall else 15, "does": 17}
+    at, pics, made, sizes = {}, {}, {}, {"tier": 7 if tall else 15}
     for j, (tip, colour, stop) in enumerate(SPIRAL):
-        for i, (key, (way, name, does)) in enumerate(stop.items()):
+        for i, (key, (way, name)) in enumerate(stop.items()):
             last, a = i == 5, math.radians(way)
             x, y = at[key] = pol(SPIRAL_STOPS[i][0] * k, SPIRAL_STOPS[i][1] + start(j))
             z, case, side = k * (1.08 if last else 1), "nickel" if last else "brass", "A" if .85 * math.cos(a) - .5 * math.sin(a) > 0 else "B"
             made.setdefault((tip, case, side), _cartridge(u, tip, colour, case, side))
-            lines, does = name.split("|"), [] if tall else does.split("|")
+            lines = name.split("|")
             size = round(min(small * (1.13 if last and not tall else 1), (66 if tall else 140) / max(sum(_WIDTHS.get(c, .9) for c in ln) for ln in lines)), 1)
-            tot = sizes["tier"] * 1.1 + size * 1.16 * len(lines) + sizes["does"] * 1.08 * len(does)
+            tot = sizes["tier"] * 1.1 + size * 1.16 * len(lines)
             top = y - tot / 2
             move = f'transform="translate({_d(x, y)}) rotate({way}) scale({round(z, 3)})"'
             pic = f'<path d="M-88 -36H30C52 -32 74 -20 88 0C74 20 52 32 30 36H-88Z" transform="translate({_d(x + 5 * k, y + 9 * k)}) rotate({way}) scale({round(z * 1.05, 3)})" fill="#000" opacity=".45"/>'
@@ -1594,13 +1590,10 @@ def _spiral(t, tall, host):
             wide = max(sum(_WIDTHS.get(c, .9) for c in ln) for ln in lines) * size
             tx = x + {"Round the Corner": -4, "Juggler's Hands": 4}.get(key, 0) * tall  # two names side by side step apart on a phone
             pic += f'<ellipse cx="{_n(tx)}" cy="{_n(y)}" rx="{_n(wide * .72)}" ry="{_n(tot * .66)}" fill="url(#{u}s)"/>'
-            does_it = outlined(tx, top + sizes["tier"] * .88, ROMAN[nodes[key]["tier"]], sizes["tier"], "#ffd98a", 800)
-            low = top + sizes["tier"] * 1.1 + size * 1.16 * len(lines)
-            for q, ln in enumerate(does):
-                does_it += outlined(tx, low + sizes["does"] * (.9 + 1.08 * q), ln, sizes["does"], "#ffe9bf")
+            its_tier = outlined(tx, top + sizes["tier"] * .88, ROMAN[nodes[key]["tier"]], sizes["tier"], "#ffd98a", 800)
             turned = lambda p, q: _d(x + z * (p * math.cos(a) - q * math.sin(a)), y + z * (p * math.sin(a) + q * math.cos(a)))
             put(key, tx, top + sizes["tier"] * 1.1, lines, size, "M" + "L".join(turned(*q) for q in ((-90, -38), (30, -37), (54, -32), (76, -20), (90, 0), (76, 20), (54, 32), (30, 37), (-90, 38))) + "Z",
-                "none", "Keystone" if last else "", [pic, does_it])
+                "none", "Keystone" if last else "", [pic, its_tier])
             words.append((tx - wide / 2, tx + wide / 2, top, top + tot))
     art = art.replace("@", "".join(made.values()))
 
@@ -1751,14 +1744,14 @@ def _flake(t, tall, host):
 
 # ------------------------------------------------------------ Demon Flips the Cart: a fire that climbs to the cart it throws
 
-# [across and down on a picture 900 wide and 2010 high, its name in lines, what it is in a few words]
-FIRE = {"One Finger": (98, 1520, "One|Finger", "lift anything"), "By the Belt": (274, 1572, "By the|Belt", "hit, then throw"), "Eat Like Three": (450, 1596, "Eat Like|Three", "more from food"),
-        "Steaming Body": (626, 1572, "Steaming|Body", "hard to hit"), "Burning Sweat": (802, 1520, "Burning|Sweat", "scald them all"),
-        "Hurl a Man": (120, 1210, "Hurl|a Man", "throw him far"), "Ox in the Arms": (304, 1262, "Ox in|the Arms", "swing him"), "Clog the Bridge": (484, 1276, "Clog the|Bridge", "nobody passes"),
-        "Hot to Touch": (648, 1232, "Hot to|Touch", "burned on you"), "Empty Belly": (808, 1165, "Empty|Belly", "starve, hit hard"),
-        "House-Sized Boulder": (96, 890, "House-Sized|Boulder", "hit a crowd"), "Man Into Men": (276, 950, "Man Into|Men", "both get hurt"), "Dead Men and Horses": (458, 966, "Dead Men|and Horses", "a wall of them"),
-        "Steam Cloud": (632, 926, "Steam|Cloud", "blind them"), "Fire in the Belly": (806, 846, "Fire in|the Belly", "the fire spreads"),
-        "Throw the Ship": (188, 622, "Throw|the Ship", "bury a crowd"), "Shoulder It": (516, 640, "Shoulder|It", "take their hit"), "Last Meal": (792, 520, "Last|Meal", "burn it all down")}
+# [across and down on a picture 900 wide and 2010 high, its name in lines]
+FIRE = {"One Finger": (98, 1520, "One|Finger"), "By the Belt": (274, 1572, "By the|Belt"), "Eat Like Three": (450, 1596, "Eat Like|Three"),
+        "Steaming Body": (626, 1572, "Steaming|Body"), "Burning Sweat": (802, 1520, "Burning|Sweat"),
+        "Hurl a Man": (120, 1210, "Hurl|a Man"), "Ox in the Arms": (304, 1262, "Ox in|the Arms"), "Clog the Bridge": (484, 1276, "Clog the|Bridge"),
+        "Hot to Touch": (648, 1232, "Hot to|Touch"), "Empty Belly": (808, 1165, "Empty|Belly"),
+        "House-Sized Boulder": (96, 890, "House-Sized|Boulder"), "Man Into Men": (276, 950, "Man Into|Men"), "Dead Men and Horses": (458, 966, "Dead Men|and Horses"),
+        "Steam Cloud": (632, 926, "Steam|Cloud"), "Fire in the Belly": (806, 846, "Fire in|the Belly"),
+        "Throw the Ship": (188, 622, "Throw|the Ship"), "Shoulder It": (516, 640, "Shoulder|It"), "Last Meal": (792, 520, "Last|Meal")}
 FIRE_CART = {"Throw the Ship": (235, 372), "Shoulder It": (470, 360), "Last Meal": (736, 346)}  # where each keystone catches the cart
 
 
@@ -1848,16 +1841,14 @@ def _fire(t, tall, host):
     # ---- the flames
     size = 9.7 if tall else 22
     for name in burning:
-        (x, y), T, gold, (broken, says) = at[name], nodes[name]["tier"], nodes[name].get("keystone"), FIRE[name][2:]
+        (x, y), T, gold, broken = at[name], nodes[name]["tier"], nodes[name].get("keystone"), FIRE[name][2]
         lines = broken.split("|")
-        put(name, x, y + (4 if tall else 0), lines, size, burning[name], body[T], "Keystone" if gold else "", 2 * A - (7 if tall else 20))
+        put(name, x, y + (4 if tall else 9), lines, size, burning[name], body[T], "Keystone" if gold else "", 2 * A - (7 if tall else 20))
         over += say(x, y - (12.5 if tall else 36), ROMAN[T], 7 if tall else 15, "#5c1503", 800, halo="")
-        if not tall:
-            over += say(x, y + 44, says, min(16, 136 / (len(says) * .5)), "#4a1505", 650, halo="")
     d = "M" + "L".join(_d(*tilt(*p)) for p in ((108, 208), (792, 208), (764, 344), (136, 344))) + "Z"
     y = 268 * ky if not tall else 118
-    put("cap", cx, y, [nodes["cap"]["name"]], 16.5 if tall else 37, d, "#dda257", "Capstone")
-    over += say(cx, y + (17.5 if tall else 43), "strike with every action, throw them out", 8.8 if tall else 21, "#3d1a05", 700, halo="") + say(cx, y + (29 if tall else 71), "Tier V: any two of the three keystones", 8.8 if tall else 18, "#6b2204", 800, halo="")
+    put("cap", cx, y + (4 if tall else 10), [nodes["cap"]["name"]], 16.5 if tall else 37, d, "#dda257", "Capstone")
+    over += say(cx, y + (24 if tall else 60), "Tier V: any two of the three keystones", 8.8 if tall else 18, "#6b2204", 800, halo="")
 
     # ---- the bed of coals, and the Form in it
     for _ in range(40 if tall else 64):
@@ -1865,10 +1856,9 @@ def _fire(t, tall, host):
         art += '<polygon points="' + " ".join(f"{_n(x + r * (.75 + .35 * next(roll)) * math.cos(a * math.pi / 3))},{_n(y + r * .8 * (.75 + .35 * next(roll)) * math.sin(a * math.pi / 3))}" for a in range(6)) + f'" fill="{("#2a0f08", "#5c1a08", "#a8330b", "#e8661a", "#ffb340")[int(next(roll) * 5) % 5]}"/>'
     fw, fh, y, r = (270, 46, 826, 9) if tall else (640, 122, 1861, 24)
     a, b = cx - fw / 2, y - fh / 2
-    put("root", cx, y + (7 if tall else 6), [nodes["root"]["name"]], 16 if tall else 32, f"M{_d(a + r, b)}H{_n(a + fw - r)}Q{_d(a + fw, b, a + fw, b + r)}V{_n(b + fh - r)}Q{_d(a + fw, b + fh, a + fw - r, b + fh)}H{_n(a + r)}Q{_d(a, b + fh, a, b + fh - r)}V{_n(b + r)}Q{_d(a, b, a + r, b)}Z", "#ffe7a8", "Form")
+    put("root", cx, y + (7 if tall else 14), [nodes["root"]["name"]], 16 if tall else 32, f"M{_d(a + r, b)}H{_n(a + fw - r)}Q{_d(a + fw, b, a + fw, b + r)}V{_n(b + fh - r)}Q{_d(a + fw, b + fh, a + fw - r, b + fh)}H{_n(a + r)}Q{_d(a, b + fh, a, b + fh - r)}V{_n(b + r)}Q{_d(a, b, a + r, b)}Z", "#ffe7a8", "Form")
     over += say(cx, y - (9.5 if tall else 28), "START HERE: THE FORM", 8.2 if tall else 18, "#9a3005", 800, halo="")
     if not tall:
-        over += say(cx, y + 43, "light the fire inside you", 19, "#5a2a05", 650, halo="")
         over += say(cx, 1966, "Left: what you throw. Middle: why nobody gets past. Right: how you burn.", 21)
     else:
         over += say(cx, 868, "Left: what you throw. Middle: why nobody", 10.4) + say(cx, 882, "gets past. Right: how you burn.", 10.4)
@@ -1880,14 +1870,14 @@ def _fire(t, tall, host):
 
 # ------------------------------------------------------------ Head of John: a temple wall, cracking from one hard head
 
-# [across and down on a wall 900 wide and 2080 high, how far down on a phone, its name in lines, what it is in a few words]
-WALL = {"Headbutt": (96, 1412, 640, "Headbutt", "through armour"), "Take It on the Brow": (278, 1330, 590, "Take It on|the Brow", "block with it"), "Impervious": (462, 1392, 636, "Impervious", "eyes like steel"),
-        "Read the Heart": (632, 1322, 588, "Read the|Heart", "read their wants"), "Keep Talking": (806, 1400, 638, "Keep|Talking", "shout as a head"),
-        "Skull Charge": (84, 1096, 508, "Skull|Charge", "knock them flat"), "Stone Brow": (232, 1016, 458, "Stone|Brow", "win clashes"), "Callused Scalp": (388, 1092, 506, "Callused|Scalp", "hitting you hurts"),
-        "Meridian Block": (534, 1004, 454, "Meridian|Block", "never stunned"), "Ring the Skull": (680, 1096, 508, "Ring the|Skull", "shake them all"), "Bite Down": (822, 1010, 456, "Bite|Down", "teeth that hold"),
-        "Crack Bone": (120, 756, 326, "Crack|Bone", "first hit hurts"), "Flat Against the Studs": (306, 806, 374, "Flat Against|the Studs", "big blows fail"), "Brow Like a Wall": (482, 722, 322, "Brow Like|a Wall", "cover a friend"),
-        "Good Thread": (646, 800, 372, "Good|Thread", "sewn on fast"), "Throw Me!": (810, 724, 324, "Throw|Me!", "bite from the air"),
-        "Forehead Beam": (150, 492, 216, "Forehead|Beam", "headbutt from afar"), "No Blade Cuts It": (440, 520, 236, "No Blade|Cuts It", "survive the last blow"), "Four Weeks": (746, 488, 216, "Four|Weeks", "fight as a head")}
+# [across and down on a wall 900 wide and 2080 high, how far down on a phone, its name in lines]
+WALL = {"Headbutt": (96, 1412, 640, "Headbutt"), "Take It on the Brow": (278, 1330, 590, "Take It on|the Brow"), "Impervious": (462, 1392, 636, "Impervious"),
+        "Read the Heart": (632, 1322, 588, "Read the|Heart"), "Keep Talking": (806, 1400, 638, "Keep|Talking"),
+        "Skull Charge": (84, 1096, 508, "Skull|Charge"), "Stone Brow": (232, 1016, 458, "Stone|Brow"), "Callused Scalp": (388, 1092, 506, "Callused|Scalp"),
+        "Meridian Block": (534, 1004, 454, "Meridian|Block"), "Ring the Skull": (680, 1096, 508, "Ring the|Skull"), "Bite Down": (822, 1010, 456, "Bite|Down"),
+        "Crack Bone": (120, 756, 326, "Crack|Bone"), "Flat Against the Studs": (306, 806, 374, "Flat Against|the Studs"), "Brow Like a Wall": (482, 722, 322, "Brow Like|a Wall"),
+        "Good Thread": (646, 800, 372, "Good|Thread"), "Throw Me!": (810, 724, 324, "Throw|Me!"),
+        "Forehead Beam": (150, 492, 216, "Forehead|Beam"), "No Blade Cuts It": (440, 520, 236, "No Blade|Cuts It"), "Four Weeks": (746, 488, 216, "Four|Weeks")}
 STUDS = {"Headbutt": 0, "Take It on the Brow": 1, "Impervious": 1, "Read the Heart": 2, "Keep Talking": 2}  # which stud each crack starts at
 
 
@@ -1984,23 +1974,21 @@ def _wall(t, tall, host):
 
     # ---- the stones
     roll = _ink.rolls(77)
-    for name, (_, _, _, broken, says) in WALL.items():
+    for name, (_, _, _, broken) in WALL.items():
         (x, y), T, gold = at[name], nodes[name]["tier"], nodes[name].get("keystone")
         sw, sh = sizes[T]
         d, lines = slab(x, y, sw, sh, roll), broken.split("|")
         art += f'<path d="{d}" transform="translate({_d(5 * k, 8 * k)})" fill="{dark}" opacity=".7"/>'
-        put(name, x, y + (3.6 if tall else -2 if len(lines) == 2 else 0), lines, size + (.6 if tall and gold else 2 if gold else 0), d, "#ffd878" if gold else ("", "#f1e6d0", "#d3c2a6", "#c79a72")[T], "Keystone" if gold else "", sw - (7 if tall else 22))
+        put(name, x, y + (3.6 if tall else 8), lines, size + (.6 if tall and gold else 2 if gold else 0), d, "#ffd878" if gold else ("", "#f1e6d0", "#d3c2a6", "#c79a72")[T], "Keystone" if gold else "", sw - (7 if tall else 22))
         top = y - sh / 2
         over += say(x, top + (8.6 if tall else 19), ROMAN[T], 6.8 if tall else 14, "#5b3208", 800, halo="")
-        if not tall:
-            over += say(x, y + sh / 2 - 18, says, min(15.5, (sw - 34) / (len(says) * .5)), "#3f2c1a", 650, halo="")
     # the hole at the top: somebody's body
     x, y, cw, ch = cap
     d = "M" + "L".join(_d(x + (cw / 2 - (10 + 30 * next(roll)) * k) * math.cos(a / 15 * math.pi), y + (ch / 2 + (6 - 16 * next(roll)) * k) * math.sin(a / 15 * math.pi)) for a in range(30)) + "Z"
-    put("cap", x, y - (10 if tall else 27), [nodes["cap"]["name"]], 18 if tall else 40, d, "#ffe08a", "Capstone")
+    put("cap", x, y - (6 if tall else 15), [nodes["cap"]["name"]], 18 if tall else 40, d, "#ffe08a", "Capstone")
     boxes["cap"]["y"] -= 3 * k  # a little air: big letters stand taller than their line
     boxes["cap"]["h"] += 6 * k
-    over += say(x, y + (11 if tall else 14), "your head takes the nearest dead body", 9.6 if tall else 22, "#4a2706", 700, halo="") + say(x, y + (24 if tall else 47), "Tier V: any two of the gold three", 9.4 if tall else 19, "#7a3f04", 800, halo="")
+    over += say(x, y + (17 if tall else 32), "Tier V: any two of the gold three", 9.4 if tall else 19, "#7a3f04", 800, halo="")
 
     # ---- the head that did it
     bald = f' transform="translate({_n(cx - 450 * .36)} {_n(722 - 1634 * .36)}) scale(.36)"' if tall else ""
@@ -2013,10 +2001,8 @@ def _wall(t, tall, host):
         over += _circle(x, y, 7.4 if tall else 19, "#c9ced8", f' stroke="{dark}" stroke-width="{2.4 if tall else 6}"') + _circle(x - 5 * k, y - 6 * k, 6 * k, "#ffffff")
     x, y, fw, fh = form
     r, a, b = 9 if tall else 22, x - fw / 2, y - fh / 2
-    put("root", x, y + (6 if tall else 5), [nodes["root"]["name"]], 16 if tall else 31, f"M{_d(a + r, b)}H{_n(a + fw - r)}Q{_d(a + fw, b, a + fw, b + r)}V{_n(b + fh - r)}Q{_d(a + fw, b + fh, a + fw - r, b + fh)}H{_n(a + r)}Q{_d(a, b + fh, a, b + fh - r)}V{_n(b + r)}Q{_d(a, b, a + r, b)}Z", "#fff8e4", "Form")
+    put("root", x, y + (6 if tall else 12), [nodes["root"]["name"]], 16 if tall else 31, f"M{_d(a + r, b)}H{_n(a + fw - r)}Q{_d(a + fw, b, a + fw, b + r)}V{_n(b + fh - r)}Q{_d(a + fw, b + fh, a + fw - r, b + fh)}H{_n(a + r)}Q{_d(a, b + fh, a, b + fh - r)}V{_n(b + r)}Q{_d(a, b, a + r, b)}Z", "#fff8e4", "Form")
     over += say(x, y - (10 if tall else 24), "START HERE: THE FORM", 8.2 if tall else 17, "#8a3407", 800, halo="")
-    if not tall:
-        over += say(x, y + 39, "your head is the one hard part of you", 18, "#3f2c1a", 650, halo="")
     z = 9.6 if tall else 21
     for x, y, anchor, lines in ((8, 762, "start", ["Left stud: hit", "them with it"]), (8, 800, "start", ["Middle stud: stop", "them with it"]), (358, 762, "end", ["Right stud: live", "on as just a head"])) if tall else (
             (24, 1770, "start", ["Left stud:", "hit them with it"]), (24, 1850, "start", ["Middle stud:", "stop them with it"]), (876, 1770, "end", ["Right stud:", "live on", "as just a head"])):
@@ -2029,15 +2015,15 @@ def _wall(t, tall, host):
 
 # ------------------------------------------------------------ Murderous Blade: a heart with the weapon driven through it
 
-# [side, how far down a heart 900 across and 2060 high, its name in lines, what it is in a few words]. Left of the blade
+# [side, how far down a heart 900 across and 2060 high, its name in lines]. Left of the blade
 # you feed it or starve it, right of it it feeds you
-HEART = {"Blood Price": ("L", 478, "Blood Price", "pay for power in blood"), "Starve the Blade": ("L", 592, "Starve|the Blade", "start the fight hungry"),
-         "Taste": ("R", 586, "Taste", "the first cut heals"), "Red Mouth": ("R", 692, "Red Mouth", "every cut protects you"), "Scent of Blood": ("R", 798, "Scent|of Blood", "hunt the wounded"),
-         "Bargain in Red": ("L", 796, "Bargain|in Red", "get hurt, and it wakes"), "Frenzy": ("L", 902, "Frenzy", "hungrier hits harder"), "Wicked Reputation": ("L", 1008, "Wicked|Reputation", "they fear your name"),
-         "Sip the Flame": ("R", 1006, "Sip|the Flame", "drink their Flame"), "Soul Draw": ("R", 1120, "Soul Draw", "a death fills you"),
-         "Feed the Blade": ("L", 1214, "Feed|the Blade", "your blood for Flame"), "Loose the Leash": ("L", 1328, "Loose|the Leash", "all its hunger at once"),
-         "Deep Cut": ("R", 1322, "Deep Cut", "drink with the Strike"), "Feed Now": ("R", 1428, "Feed Now", "through a wounded Guard"), "Hundred Hells": ("R", 1534, "Hundred|Hells", "they shake and bleed"),
-         "Thirsting Steel": ("L", 1546, "Thirsting|Steel", "it drinks them instead"), "Never Sated": ("L", 1668, "Never Sated", "kill, and strike again"), "Fading Flame": ("R", 1734, "Fading|Flame", "every death fills you")}
+HEART = {"Blood Price": ("L", 478, "Blood Price"), "Starve the Blade": ("L", 592, "Starve|the Blade"),
+         "Taste": ("R", 586, "Taste"), "Red Mouth": ("R", 692, "Red Mouth"), "Scent of Blood": ("R", 798, "Scent|of Blood"),
+         "Bargain in Red": ("L", 796, "Bargain|in Red"), "Frenzy": ("L", 902, "Frenzy"), "Wicked Reputation": ("L", 1008, "Wicked|Reputation"),
+         "Sip the Flame": ("R", 1006, "Sip|the Flame"), "Soul Draw": ("R", 1120, "Soul Draw"),
+         "Feed the Blade": ("L", 1214, "Feed|the Blade"), "Loose the Leash": ("L", 1328, "Loose|the Leash"),
+         "Deep Cut": ("R", 1322, "Deep Cut"), "Feed Now": ("R", 1428, "Feed Now"), "Hundred Hells": ("R", 1534, "Hundred|Hells"),
+         "Thirsting Steel": ("L", 1546, "Thirsting|Steel"), "Never Sated": ("L", 1668, "Never Sated"), "Fading Flame": ("R", 1734, "Fading|Flame")}
 HEART_SHAPE = ("M450 470C420 372 300 318 176 338C40 360 -14 500 6 690C30 960 96 1180 196 1420C280 1620 380 1790 450 1880C520 1790 620 1620 704 1420C804 1180 870 960 894 690"
                "C914 500 860 360 724 338C600 318 480 372 450 470Z")
 
@@ -2069,26 +2055,18 @@ def _heart(t, tall, host):
 
     # ---- the hilt is the Form, the pool under the point is the capstone
     fw, fh, fy = (250, 44, 74) if tall else (600, 116, 264)
-    put("root", cx, fy + (5 if tall else 9), [nodes["root"]["name"]], 16 if tall else 32, f"M{_d(cx - fw / 2 + fh / 4, fy - fh / 2)}H{_n(cx + fw / 2 - fh / 4)}Q{_d(cx + fw / 2, fy - fh / 2, cx + fw / 2, fy - fh / 4)}V{_n(fy + fh / 4)}Q{_d(cx + fw / 2, fy + fh / 2, cx + fw / 2 - fh / 4, fy + fh / 2)}H{_n(cx - fw / 2 + fh / 4)}Q{_d(cx - fw / 2, fy + fh / 2, cx - fw / 2, fy + fh / 4)}V{_n(fy - fh / 4)}Q{_d(cx - fw / 2, fy - fh / 2, cx - fw / 2 + fh / 4, fy - fh / 2)}Z", "#5a2a1c", "Form")
+    put("root", cx, fy + (5 if tall else 16), [nodes["root"]["name"]], 16 if tall else 32, f"M{_d(cx - fw / 2 + fh / 4, fy - fh / 2)}H{_n(cx + fw / 2 - fh / 4)}Q{_d(cx + fw / 2, fy - fh / 2, cx + fw / 2, fy - fh / 4)}V{_n(fy + fh / 4)}Q{_d(cx + fw / 2, fy + fh / 2, cx + fw / 2 - fh / 4, fy + fh / 2)}H{_n(cx - fw / 2 + fh / 4)}Q{_d(cx - fw / 2, fy + fh / 2, cx - fw / 2, fy + fh / 4)}V{_n(fy - fh / 4)}Q{_d(cx - fw / 2, fy - fh / 2, cx - fw / 2 + fh / 4, fy - fh / 2)}Z", "#5a2a1c", "Form")
     over += say(cx, fy - (9 if tall else 28), "START HERE: THE FORM", 8.4 if tall else 18, "#ffd98a", 800)
-    if not tall:
-        over += say(cx, fy + 44, "the longer it goes unfed, the harder it hits", 18, "#ffe3c8")
     pw, ph, py = (330, 62, h - 46) if tall else (790, 156, 1946)
     a, b = pw / 2, ph / 2
-    put("cap", cx, py - (8 if tall else 22), [nodes["cap"]["name"]], 18 if tall else 39,
+    put("cap", cx, py - (5 if tall else 14), [nodes["cap"]["name"]], 18 if tall else 39,
         f"M{_d(cx - a, py)}C{_d(cx - a, py - b * .95, cx - a * .64, py - b, cx, py - b)}C{_d(cx + a * .64, py - b, cx + a, py - b * .95, cx + a, py)}C{_d(cx + a, py + b * .85, cx + a * .64, py + b, cx, py + b)}C{_d(cx - a * .64, py + b, cx - a, py + b * .85, cx - a, py)}Z", "#6b0a12", "Capstone")
-    if tall:
-        over += say(cx, py + 11, "it stays starving, and drinks from your foes", 9.4, "#ffe3c8") + say(cx, py + 23, "Tier V: any two of the gold three", 9.4, "#ffd98a", 700)
-    else:
-        over += say(cx, py + 17, "it stays starving, and drinks from your foes", 21, "#ffe3c8") + say(cx, py + 48, "Tier V: any two of the gold three", 19, "#ffd98a", 700)
-    for key, (side, _, name, says) in HEART.items():
+    over += say(cx, py + (18 if tall else 36), "Tier V: any two of the gold three", 9.4 if tall else 19, "#ffd98a", 700)
+    for key, (side, _, name) in HEART.items():
         x, y, tw = mid[key], top[key], wide[key]
         lines, ti = name.split("|") if tall else [key], 9 if tall else 13
-        put(key, x + ti, y - (0 if tall else 13), lines, size, pill(x, y, tw, bh), "#2b1d52" if side == "L" else "#8a1119", "Keystone" if key in gold else "", tw - ti * 2 - (18 if tall else 64))
-        light = "#d8ccff" if side == "L" else "#ffd0c8"
-        over += say(x - tw / 2 + (15 if tall else 34), y + (3.4 if tall else -5), ROMAN[nodes[key]["tier"]], 10 if tall else 20, "#ffd98a", 800)
-        if not tall:
-            over += say(x, y + 24, says, 17.5, light)
+        put(key, x + ti, y, lines, size, pill(x, y, tw, bh), "#2b1d52" if side == "L" else "#8a1119", "Keystone" if key in gold else "", tw - ti * 2 - (18 if tall else 64))
+        over += say(x - tw / 2 + (15 if tall else 34), y + (3.4 if tall else 7), ROMAN[nodes[key]["tier"]], 10 if tall else 20, "#ffd98a", 800)
 
     # ---- the heart, the two bloods in it, and the weapon
     roll, dy = _ink.rolls(3), 66 - 300 * ky if tall else 0
@@ -2189,11 +2167,11 @@ def _line(a, b, ln, gold=False):
     return {"from": a, "to": b, "dotted": False, "gold": gold, "d": ln.d}
 
 
-# ---- three chains on one quarry: which chain, which link, the name in lines, and a few words about it
-CHAIN_NODES = {"Unlimited Chariot": (0, 0, "Unlimited|Chariot", "run them down"), "Run It Down": (0, 1, "Run It|Down", "move when they do"), "Every Step Followed": (0, 2, "Every Step|Followed", "they can’t get away"),
-               "Close and Pin": (1, 0, "Close|and Pin", "hold them there"), "Without Harm": (1, 1, "Without|Harm", "they stop fighting"), "Taken Alive": (1, 2, "Taken|Alive", "the fight’s over"),
-               "Store the Breath": (2, 0, "Store|the Breath", "hit harder later"), "Hardship": (2, 1, "Hardship", "pain fills you up"), "Breath Mends Body": (2, 2, "Breath|Mends Body", "or let it heal you"),
-               "Evil-Quelling Fist": (1, 3, "Evil-Quelling Fist", "run in, and hit once")}
+# ---- three chains on one quarry: which chain, which link, and the name in lines
+CHAIN_NODES = {"Unlimited Chariot": (0, 0, "Unlimited|Chariot"), "Run It Down": (0, 1, "Run It|Down"), "Every Step Followed": (0, 2, "Every Step|Followed"),
+               "Close and Pin": (1, 0, "Close|and Pin"), "Without Harm": (1, 1, "Without|Harm"), "Taken Alive": (1, 2, "Taken|Alive"),
+               "Store the Breath": (2, 0, "Store|the Breath"), "Hardship": (2, 1, "Hardship"), "Breath Mends Body": (2, 2, "Breath|Mends Body"),
+               "Evil-Quelling Fist": (1, 3, "Evil-Quelling Fist")}
 CHAINS = (("#7fc4f5", "#123a5c", "The Chase", "how you reach them", (158, 188, 222)), ("#f0c14d", "#5a3d08", "The Arrest", "how you stop them", (500, 500, 500)),
           ("#ff8f7a", "#6b1d18", "The Long Breath", "what you’ve saved up", (842, 812, 778)))
 
@@ -2244,21 +2222,19 @@ def _chains(t, tall, host):
     art = f'<g transform="scale({k})">{art}</g>' if tall else art
 
     # the links, and what opens what: up each chain, and any whole chain to the shackle
-    put("root", 500, 1435, 640, 122, ["Relentless Pursuit"], 13.5 if tall else 34, "#7a4a08", "Practice", 28, 0 if tall else 4)
-    for key, (c, j, broken, words) in CHAIN_NODES.items():
+    put("root", 500, 1435, 640, 122, ["Relentless Pursuit"], 13.5 if tall else 34, "#7a4a08", "Practice", 28, 0 if tall else -10)
+    for key, (c, j, broken) in CHAIN_NODES.items():
         lines = broken.split("|")
         if j == 3:
             put(key, 500, 480, 402, 130, lines, 12.4 if tall else 32, "#4a0f12", "Keystone", 65, 0 if tall else 2)
-            over += say(500, 452, "TIER IV", 18, 8, "#ffe2a0", 800) + ("" if tall else say(500, 512, words, 19, 0, "#ffe3c8")) + say(500, 535 if not tall else 520, "any whole chain opens it", 17, 8.4, "#ffd98a", 700)
+            over += say(500, 452, "TIER IV", 18, 8, "#ffe2a0", 800) + say(500, 522 if not tall else 520, "any whole chain opens it", 17, 8.4, "#ffd98a", 700)
             continue
         colour, fill, _, _, xs = CHAINS[c]
         x, y = xs[j], rows[j]
-        put(key, x, y, 222, 110, lines, 9.8 if tall else 26, fill, "", 50, 0 if tall else 11)
-        if not tall:
-            over += _say(x, y + 9 + 14.5 * len(lines) + 4, words, 17.5, "#fff0dc")
+        put(key, x, y, 222, 110, lines, 9.8 if tall else 26, fill, "", 50)
         over += _circle((x - 112) * k, (y - 58) * k, 7.4 if tall else 21, dark, f' stroke="{colour}" stroke-width="{1.2 if tall else 3}"') + _say((x - 112) * k, (y - 58) * k + (2.8 if tall else 7), ROMAN[j + 1], 8 if tall else 20, "#fff", 800)
     put("cap", 500, 152, 800, 138, ["The Ten-Thousand-Year", "Evil-Quelling Fist"], 12.6 if tall else 32, "#4a0f12", "Capstone", 30, 0 if tall else 12)
-    names = {(c, j): key for key, (c, j, _, _) in CHAIN_NODES.items()}
+    names = {(c, j): key for key, (c, j, _) in CHAIN_NODES.items()}
     fist = names[1, 3]
     for c, (_, _, _, _, xs) in enumerate(CHAINS):
         pts = [(500 + (xs[0] - 500) * .34, 1380)] + [(x, y) for x, y in zip(xs, rows)] + [((350, 500, 650)[c], 545)]
@@ -2268,26 +2244,26 @@ def _chains(t, tall, host):
     edges.append(_line(fist, "cap", _Line(384 * k, 352 * k).curve(414 * k, 340 * k, 424 * k, 324 * k, 424 * k, 300 * k).curve(424 * k, 262 * k, 438 * k, 232 * k, 460 * k, 221 * k), True))
     _as_needed(t, nodes, CHAIN_NODES, edges, "_chains")
 
-    over += say(500, 1400 if tall else 1398, "START HERE", 18, 8, "#ffe2a0", 800) + ("" if tall else say(500, 1472, "choose your quarry, and hunt it down", 20, 0, "#ffe9c2"))
+    over += say(500, 1400 if tall else 1398, "START HERE", 18, 8, "#ffe2a0", 800)
     for i, (colour, _, name, words, _) in enumerate(CHAINS):
         x, y = (142, 500, 858)[i], 1292 if i == 1 else 1322
         if i == 1:
             over += _rect(x * k - (45 if tall else 112), (y - 28) * k - (2 if tall else 0), 90 if tall else 224, 27 if tall else 64, dark, f' rx="{6 if tall else 18}" stroke="{colour}" stroke-width="{1.2 if tall else 3}"')
         over += _text(x * k, y * k, name, 9.4 if tall else 25, colour, halo="", weight=800) + _say(x * k, y * k + (11 if tall else 27), words, 8.6 if tall else 19, "#fff0dc")
-    over += "" if tall else say(500, 204, "Tier V · once a story, everything you ever saved", 20, 8.6, "#ffd98a", 700)
+    over += "" if tall else say(500, 204, "Tier V", 20, 8.6, "#ffd98a", 700)
     for i, words in enumerate(("Pick a chain and climb it: each link opens the next.", "Finish one chain and the shackle closes: that’s the Fist.")):
         over += say(500, (34 if tall else 32) + (30 if not tall else 34) * i, words, 23, 10.4)
     look = dict(ac="#ffe2a0", ob="#b26f12", ot="#fff", pb="#1b1220", pl="#a9afbb", ft="#ffffff", ln="#fff0dc")
     return _result("chains", w, h, boxes, {}, edges, art, over, look, wedges=wedges, min=.76)
 
 
-# ---- a bow drawn back string by string: which string, which place on it (left to right), the name in lines, a few words
-BOW_NODES = {"Hold the Draw": (0, 0, "Hold|the Draw", "steady when hit"), "Quick Shot": (0, 1, "Quick|Shot", "no time to wait"), "Peregrine's Eye": (0, 2, "Peregrine's|Eye", "longer hits harder"), "Meditate First": (0, 3, "Meditate|First", "do they deserve it?"),
-             "Pin": (1, 0, "Pin", "they stay put"), "Guard the Pilgrim": (1, 1, "Guard the|Pilgrim", "answer an attack"), "Here It Comes": (1, 2, "Here It|Comes", "shoot who runs"),
-             "Say It Aloud": (1, 3, "Say It|Aloud", "tell two of them"), "Through Stone": (1, 4, "Through|Stone", "no wall, no Armor"), "Named Arrow": (1, 5, "Named|Arrow", "it can’t miss"),
-             "Walk the Road": (2, 0, "Walk|the Road", "shoot and go"), "Nowhere to Hide": (2, 1, "Nowhere|to Hide", "an arrow in wait"), "Blown Aside": (2, 2, "Blown|Aside", "keeps them away"),
-             "Whiskers Blown Off": (2, 3, "Whiskers|Blown Off", "the wind of it"), "Tyrant's Bane": (2, 4, "Tyrant's|Bane", "the guilty fall"), "Past the Eyes": (2, 5, "Past|the Eyes", "blind them"),
-             "Breaking Day": (3, 0, "Breaking|Day", "full draw at once"), "Over the Horizon": (3, 1, "Over the|Horizon", "always one ready"), "Fifteen Miles": (3, 2, "Fifteen|Miles", "no one can answer"), "Seeking Flight": (3, 3, "Seeking|Flight", "it turns in the air")}
+# ---- a bow drawn back string by string: which string, which place on it (left to right), the name in lines
+BOW_NODES = {"Hold the Draw": (0, 0, "Hold|the Draw"), "Quick Shot": (0, 1, "Quick|Shot"), "Peregrine's Eye": (0, 2, "Peregrine's|Eye"), "Meditate First": (0, 3, "Meditate|First"),
+             "Pin": (1, 0, "Pin"), "Guard the Pilgrim": (1, 1, "Guard the|Pilgrim"), "Here It Comes": (1, 2, "Here It|Comes"),
+             "Say It Aloud": (1, 3, "Say It|Aloud"), "Through Stone": (1, 4, "Through|Stone"), "Named Arrow": (1, 5, "Named|Arrow"),
+             "Walk the Road": (2, 0, "Walk|the Road"), "Nowhere to Hide": (2, 1, "Nowhere|to Hide"), "Blown Aside": (2, 2, "Blown|Aside"),
+             "Whiskers Blown Off": (2, 3, "Whiskers|Blown Off"), "Tyrant's Bane": (2, 4, "Tyrant's|Bane"), "Past the Eyes": (2, 5, "Past|the Eyes"),
+             "Breaking Day": (3, 0, "Breaking|Day"), "Over the Horizon": (3, 1, "Over the|Horizon"), "Fifteen Miles": (3, 2, "Fifteen|Miles"), "Seeking Flight": (3, 3, "Seeking|Flight")}
 # each string: how far in and down its ends are, where it's pulled to, how the limb bends to it, its colour and its stage of Hold
 BOW_STRINGS = ((52, 634, 736, (330, 385, 130, 400), "#cfe3ee", "the string sings"), (40, 838, 956, (320, 370, 50, 400), "#8fd3f5", "your foe knows"),
                (40, 1040, 1176, (300, 350, -10, 430), "#b9a2ff", "the air shivers"), (46, 1266, 1424, (280, 330, -62, 450), "#ffd25c", "stone stops mattering"))
@@ -2338,7 +2314,7 @@ def _bow(t, tall, host):
             art += "".join(chevron(top + (nock[i] - 6 - top) * (q + .5) / 4, colour, .42) for q in range(4))
             words = f"TIER {ROMAN[i + 1]} · {stage}"
             over += _rect(cx - 88, marks[i] - 9, 176, 22, dark, f' rx="8" stroke="{colour}" stroke-width="1.4"') + _say(cx, marks[i] + 5.6, words, 9.8, "#fff", 700)
-        for key, (i, j, broken, _) in BOW_NODES.items():
+        for key, (i, j, broken) in BOW_NODES.items():
             x, yy = foot[key]
             _card(nodes, boxes, wedges, key, x, yy, 148, 30, [broken.replace("|", " ")], 11, "#0f4a56" if x < cx else "#7a2434", "Keystone" if i == 3 else "", 7)
         _card(nodes, boxes, wedges, "root", cx, root_y, 172, 40, ["Drawn Breath"], 13.5, "#7a4a08", "Form", 10, -4)
@@ -2373,7 +2349,7 @@ def _bow(t, tall, host):
             art += "".join(chevron(top + (ny - 22 - top) * (q + .5) / n, colour) for q in range(n))
             wide = max(150, 34 + len(stage) * 11.2)
             over += (_rect(cx - wide / 2, ny + 28, wide, 58, dark, f' rx="16" stroke="{colour}" stroke-width="4"') + _say(cx, ny + 52, "TIER " + ROMAN[i + 1], 19, colour, 800) + _say(cx, ny + 75, stage, 18.5, "#fff"))
-        for key, (i, j, broken, words) in BOW_NODES.items():
+        for key, (i, j, broken) in BOW_NODES.items():
             n, lines = len(strings[i]) // 2, broken.split("|")
             left = [210, 384] if n == 2 else [112, 257, 402]
             x = (left + [w - q for q in left[::-1]])[j]
@@ -2381,11 +2357,10 @@ def _bow(t, tall, host):
             yy = at(i, x) - bh / 2 - 2  # it stands on the string
             foot[key] = (x, at(i, x))
             up[key] = i
-            _card(nodes, boxes, wedges, key, x, yy, bw, bh, lines, 25 if n == 2 else 23, "#0f4a56" if x < cx else "#7a2434", "Keystone" if i == 3 else "", 14, 11)
-            over += _say(x, yy + 14.5 * len(lines) + 12, words, round(min(17, (bw - 14) / (len(words) * .53)), 1), "#d5f3f7" if x < cx else "#ffdcd6")
-        _card(nodes, boxes, wedges, "root", cx, 442, 400, 112, ["Drawn Breath"], 34, "#7a4a08", "Form", 24)
+            _card(nodes, boxes, wedges, key, x, yy, bw, bh, lines, 25 if n == 2 else 23, "#0f4a56" if x < cx else "#7a2434", "Keystone" if i == 3 else "", 14)
+        _card(nodes, boxes, wedges, "root", cx, 442, 400, 112, ["Drawn Breath"], 34, "#7a4a08", "Form", 24, -12)
         _card(nodes, boxes, wedges, "cap", cx, 164, 660, 124, ["The Valley Rejoices"], 40, "#3a0f1c", "Capstone", 30, 14)
-        over += _say(cx, 412, "START HERE", 19, "#ffe2a0", 800) + _say(cx, 482, "the Form: judge, draw, hold", 20, "#ffe9c2") + _say(cx, 206, "Tier V · draw the last string, then let go", 21, "#ffd98a", 700)
+        over += _say(cx, 412, "START HERE", 19, "#ffe2a0", 800) + _say(cx, 206, "Tier V · draw the last string, then let go", 21, "#ffd98a", 700)
         for x, name, words, colour in ((262, "Left hand: the bow", "how you stand and hold", "#8fe3ee"), (738, "Right hand: the string", "what the arrow does", "#ffb3a8")):
             over += _say(x, 528, name, 22, colour, 800) + _say(x, 552, words, 18, "#fff3e2")
         over += _say(cx, 38, "Start at the bow and pull the string down, one Tier at a time.", 23, "#2a1016", 700) + _say(cx, 70, "To pull it further, learn one ability with each hand.", 23, "#fff3e2", 700)
@@ -2412,15 +2387,15 @@ def _bow(t, tall, host):
 
 
 # ---- a road like an 8: the loop (-1 the rider's, above; 1 the mount's, below), the way round (-1 left, 1 right), how far
-# from the crossing, the lane (0: only one, -1 the left, 1 the right), the name in lines, a few words
-EIGHT_NODES = {"Couched Blow": (-1, -1, 0, 0, "Couched|Blow", "speed helps you hit"), "Full Tilt": (-1, -1, 1, -1, "Full|Tilt", "sprint for more"), "No Brakes": (-1, -1, 1, 1, "No|Brakes", "keep your Speed"),
-               "Hooves, Wheels and Smoke": (-1, -1, 2, -1, "Hooves,|Wheels|and Smoke", "it hits too"), "Lance Through Plate": (-1, -1, 2, 1, "Lance|Through|Plate", "Speed cuts Armor"), "Run Them Down": (-1, 0, 3, -1, "Run Them|Down", "one long charge"),
-               "Ride Through": (-1, 1, 0, 0, "Ride|Through", "never boxed in"), "Slipstream": (-1, 1, 1, -1, "Slipstream", "harder to hit"), "Snatch Them Up": (-1, 1, 1, 1, "Snatch|Them Up", "carry them off"),
-               "Wheel Around": (-1, 1, 2, -1, "Wheel|Around", "strike and ride on"), "Too Fast to Hit": (-1, 1, 2, 1, "Too Fast|to Hit", "archers miss too"), "Off the Edge of the Map": (-1, 0, 3, 1, "Off the Edge|of the Map", "nobody can react"),
-               "Between You and the Blade": (1, -1, 0, 0, "Between You|and the Blade", "it takes the blow"), "Patch It Up": (1, -1, 1, -1, "Patch|It Up", "heal your mount"), "Roll with the Wreck": (1, -1, 1, 1, "Roll with|the Wreck", "land on your feet"),
-               "It Has a Temper": (1, -1, 2, -1, "It Has|a Temper", "it answers back"), "Not Without a Fight": (1, -1, 2, 1, "Not Without|a Fight", "wreck it and pay"), "Nothing Kills It": (1, 0, 3, -1, "Nothing|Kills It", "it dies, you live"),
-               "Any Road Will Do": (1, 1, 0, 0, "Any Road|Will Do", "water, ice, rubble"), "Up the Wall": (1, 1, 1, -1, "Up|the Wall", "ride the ceiling"), "Ram": (1, 1, 1, 1, "Ram", "knock them flying"),
-               "Ride Them Under": (1, 1, 2, -1, "Ride Them|Under", "trample a crowd"), "Its Own Kind of Road": (1, 1, 2, 1, "Its Own Kind|of Road", "each mount’s trick"), "No Horizon": (1, 0, 3, 1, "No|Horizon", "twice as fast")}
+# from the crossing, the lane (0: only one, -1 the left, 1 the right), the name in lines
+EIGHT_NODES = {"Couched Blow": (-1, -1, 0, 0, "Couched|Blow"), "Full Tilt": (-1, -1, 1, -1, "Full|Tilt"), "No Brakes": (-1, -1, 1, 1, "No|Brakes"),
+               "Hooves, Wheels and Smoke": (-1, -1, 2, -1, "Hooves,|Wheels|and Smoke"), "Lance Through Plate": (-1, -1, 2, 1, "Lance|Through|Plate"), "Run Them Down": (-1, 0, 3, -1, "Run Them|Down"),
+               "Ride Through": (-1, 1, 0, 0, "Ride|Through"), "Slipstream": (-1, 1, 1, -1, "Slipstream"), "Snatch Them Up": (-1, 1, 1, 1, "Snatch|Them Up"),
+               "Wheel Around": (-1, 1, 2, -1, "Wheel|Around"), "Too Fast to Hit": (-1, 1, 2, 1, "Too Fast|to Hit"), "Off the Edge of the Map": (-1, 0, 3, 1, "Off the Edge|of the Map"),
+               "Between You and the Blade": (1, -1, 0, 0, "Between You|and the Blade"), "Patch It Up": (1, -1, 1, -1, "Patch|It Up"), "Roll with the Wreck": (1, -1, 1, 1, "Roll with|the Wreck"),
+               "It Has a Temper": (1, -1, 2, -1, "It Has|a Temper"), "Not Without a Fight": (1, -1, 2, 1, "Not Without|a Fight"), "Nothing Kills It": (1, 0, 3, -1, "Nothing|Kills It"),
+               "Any Road Will Do": (1, 1, 0, 0, "Any Road|Will Do"), "Up the Wall": (1, 1, 1, -1, "Up|the Wall"), "Ram": (1, 1, 1, 1, "Ram"),
+               "Ride Them Under": (1, 1, 2, -1, "Ride Them|Under"), "Its Own Kind of Road": (1, 1, 2, 1, "Its Own Kind|of Road"), "No Horizon": (1, 0, 3, 1, "No|Horizon")}
 
 
 def _eight(t, tall, host):
@@ -2432,7 +2407,7 @@ def _eight(t, tall, host):
         w, h, cx, cy, rows, lane, half, near = 1044, 1510, 522, 835, (140, 268, 398, 522), 320, 76, 268
         sizes, sx, sy, s, gx = ((186, 100), (144, 100), (144, 104), (168, 100)), 1, 1, 1, 88
     nodes, boxes, wedges, over, edges, place, roll, u = _nodes(t), {}, {}, "", [], {}, _ink.rolls(8), "eit" if tall else "eiw"
-    for key, (loop, side, far, ln, _, _) in EIGHT_NODES.items():
+    for key, (loop, side, far, ln, _) in EIGHT_NODES.items():
         place[key] = (cx + (near * side if far == 0 else gx * ln if far == 3 else lane * side + half * ln), cy + loop * rows[far])
     art = (f'<defs><radialGradient id="{u}" cx=".5" cy=".55" r=".75"><stop stop-color="#4b2a63"/><stop offset=".45" stop-color="#241743"/><stop offset="1" stop-color="#0a0818"/></radialGradient></defs>' + _rect(0, 0, w, h, f"url(#{u})"))
     for _ in range(90 if tall else 230):
@@ -2476,16 +2451,14 @@ def _eight(t, tall, host):
 
     # the stops
     cap_y, cap_h = (cy - 298, 42) if tall else (cy - 668, 124)
-    _card(nodes, boxes, wedges, "root", cx, cy, 200 if tall else 360, 42 if tall else 108, ["Two Bodies, One Road"], 13 if tall else 28, "#7a4a08", "Form", 10 if tall else 26, -4 if tall else 0)
+    _card(nodes, boxes, wedges, "root", cx, cy, 200 if tall else 360, 42 if tall else 108, ["Two Bodies, One Road"], 13 if tall else 28, "#7a4a08", "Form", 10 if tall else 26, -4 if tall else -12)
     _card(nodes, boxes, wedges, "cap", cx, cap_y, 220 if tall else 640, cap_h, ["Into the Void"], 15 if tall else 41, "#15102e", "Capstone", 11 if tall else 30, 4 if tall else 14)
-    over += _say(cx, cy - 8 if tall else cy - 29, "START HERE", 8 if tall else 18, "#ffe2a0", 800) + ("" if tall else _say(cx, cy + 38, "the Form: ride far, hit hard", 19, "#ffe9c2"))
+    over += _say(cx, cy - 8 if tall else cy - 29, "START HERE", 8 if tall else 18, "#ffe2a0", 800)
     over += _say(cx, cap_y + (15 if tall else 42), "one gold from each loop" if tall else "Tier V · one gold from the rider, one from the mount", 8.8 if tall else 21, "#ffd98a", 700)
-    for key, (loop, side, far, ln, broken, words) in EIGHT_NODES.items():
+    for key, (loop, side, far, ln, broken) in EIGHT_NODES.items():
         (x, y), (bw, bh), lines = place[key], sizes[far], broken.split("|")
         fs = (10.4 if len(lines) < 3 else 9.8) if tall else (24 if len(lines) < 3 else 22)
-        _card(nodes, boxes, wedges, key, x, y, bw, bh, lines, fs, fills[loop], "Keystone" if far == 3 else "", 6 if tall else 15, 0 if tall else 10)
-        if not tall:
-            over += _say(x, y + fs * .58 * len(lines) + 8, words, round(min(17, (bw - 12) / (len(words) * .53)), 1), "#ffe0d2" if loop < 0 else "#d3fbf6")
+        _card(nodes, boxes, wedges, key, x, y, bw, bh, lines, fs, fills[loop], "Keystone" if far == 3 else "", 6 if tall else 15)
 
     # what opens what: each stop to both lanes, straight on or across, and along a rail to the gold from either side
     by = {(v[0], v[1], v[2], v[3]): k for k, v in EIGHT_NODES.items()}
@@ -2524,11 +2497,11 @@ def _eight(t, tall, host):
 
 # ------------------------------------------------------------ Diamond Soul: one shard of the Worldstone
 
-# Rows from the base up. [the facet, its name in lines, what it does in a few words, its face]
-SHARD = [[("Facets", "Facets", "no crits", 0), ("Clear Stone", "Clear|Stone", "clear mind", 0), ("Patience of Stone", "Patience|of Stone", "hit back truer", 1), ("Thrown Skin", "Thrown|Skin", "stop a blow", 2), ("Turn the Word", "Turn the|Word", "break sorcery", 2)],
-         [("Hardness", "Hardness", "can’t be|moved", 0), ("Thirty Thousand Years", "Thirty|Thousand|Years", "outlast any will", 0), ("Steady Hand", "Steady|Hand", "take away|a status", 1), ("Weight of the World", "Weight|of the|World", "they can’t|leave", 2), ("Glittering Guard", "Glittering|Guard", "all harder", 2), ("Stone Doesn't Answer", "Stone|Doesn’t|Answer", "sorcery|slips", 2)],
-         [("Adamant", "Adamant", "harder still", 0), ("Cut From One Stone", "Cut From|One Stone", "nothing|sticks", 1), ("Lend the Skin", "Lend|the Skin", "share it", 1), ("Shatter the Blade", "Shatter|the Blade", "break a|weapon", 2), ("Longer Throw", "Longer|Throw", "reach|further", 2)],
-         [("Unbreakable", "Unbreakable", "no damage, once", 0), ("One Stone", "One|Stone", "everyone is hard", 1), ("Nothing Gets Past", "Nothing|Gets Past", "no sorcery at all", 2)]]
+# Rows from the base up. [the facet, its name in lines, its face]
+SHARD = [[("Facets", "Facets", 0), ("Clear Stone", "Clear|Stone", 0), ("Patience of Stone", "Patience|of Stone", 1), ("Thrown Skin", "Thrown|Skin", 2), ("Turn the Word", "Turn the|Word", 2)],
+         [("Hardness", "Hardness", 0), ("Thirty Thousand Years", "Thirty|Thousand|Years", 0), ("Steady Hand", "Steady|Hand", 1), ("Weight of the World", "Weight|of the|World", 2), ("Glittering Guard", "Glittering|Guard", 2), ("Stone Doesn't Answer", "Stone|Doesn’t|Answer", 2)],
+         [("Adamant", "Adamant", 0), ("Cut From One Stone", "Cut From|One Stone", 1), ("Lend the Skin", "Lend|the Skin", 1), ("Shatter the Blade", "Shatter|the Blade", 2), ("Longer Throw", "Longer|Throw", 2)],
+         [("Unbreakable", "Unbreakable", 0), ("One Stone", "One|Stone", 1), ("Nothing Gets Past", "Nothing|Gets Past", 2)]]
 SHARD_NODES = [f[0] for row in SHARD for f in row]
 # The seams between rows, from the base up: y, left, right, where the row below is cut, where the row above is. A facet
 # touches those it shares a stretch of seam with, so these cuts are the tree's rule: they have to match its needs.
@@ -2605,22 +2578,20 @@ def _shard(t, tall, host):
     hues = ((22, 74, 132), (92, 44, 126), (10, 98, 98))
     for i in (0, 1, 2, 3):
         low, high = [0, *SEAMS[i][4], 1], [0, *SEAMS[i + 1][3], 1]
-        for j, (key, broken, does, face) in enumerate(SHARD[i]):
+        for j, (key, broken, face) in enumerate(SHARD[i]):
             under = [p for f, p in lines[i].items() if low[j] <= f <= low[j + 1]]
             above = [p for f, p in lines[i + 1].items() if high[j] <= f <= high[j + 1]]
             p = under + above[::-1]
             x, y = centre(p)
             x = (x + (sum(a for a, _ in under) / len(under) + sum(a for a, _ in above) / len(above)) / 2) / 2 + (4 * k if key == "Hardness" else 0)
             room = ((under[-1][0] - under[0][0]) + (above[-1][0] - above[0][0])) / 2 - (9 if tall else 24)
-            names, small = broken.split("|"), [] if tall else does.split("|")
+            names = broken.split("|")
             size = min(9.8 if tall else 23, room / max(sum(_WIDTHS.get(c, .9) for c in ln) for ln in names))
-            tier, line, note = (8.6, 1.16 * size, 0) if tall else (17, 1.16 * size, 16.5)
-            y0 = y - (tier * 1.25 + line * len(names) + note * 1.08 * len(small)) / 2
+            tier, line = 8.6 if tall else 17, 1.16 * size
+            y0 = y - (tier * 1.25 + line * len(names)) / 2
             shade = 1 + .09 * ((i * 2 + j * 3) % 5 - 2)
             put(key, p, x, y0 + tier * 1.25, names, size, "#" + "".join(f"{min(255, round(c * shade)):02x}" for c in hues[face]), "Keystone" if i == 3 else "")
             over += say(x, y0 + tier * .9, ROMAN[i + 1], tier, "#ffd98a", weight=800)
-            for n, ln in enumerate(small):
-                over += say(x, y0 + tier * 1.25 + line * len(names) + note * (1 + 1.08 * n), ln, min(note, room / (max(map(len, small)) * .52)), "#eaf4ff")
     cap = list(lines[4].values()) + [pt(*c) for c in ((660, 400), (505, 158), (420, 146), (258, 372))]
     form = list(lines[0].values()) + [pt(*c) for c in ((742, 1786), (470, 1812), (160, 1776))]
     big = 15 if tall else 34
@@ -2628,11 +2599,9 @@ def _shard(t, tall, host):
     put("cap", cap, x, y, ["The", "Worldstone", "Whole"], big, "#41618a", "Capstone")
     over += say(x, y + big * 3.48 + (13 if tall else 28), "Tier V", 9.6 if tall else 19, "#ffe9b0", weight=800)
     over += say(x, y + big * 3.48 + (24 if tall else 52), "any two gold facets", 9.2 if tall else 19, "#ffe9b0", weight=700)
-    x, y = pt(450, 1676)
+    x, y = pt(450, 1676 if tall else 1688)
     put("root", form, x, y, ["Gem Skin"], big * 1.1, "#2a6a9c", "Form")
     over += say(x, y - (4 if tall else 8), "START HERE", 9 if tall else 18, "#ffe9b0", weight=800)
-    if not tall:
-        over += say(x, y + big * 1.28 + 22, "the Form: hard to hurt, slow to hurt anyone", 18.5, "#eaf4ff")
 
     # the dark it hangs in, splinters of the same stone, and its light
     u = "sht" if tall else "shw"
@@ -2663,15 +2632,15 @@ def _shard(t, tall, host):
 
 # ------------------------------------------------------------ Medicine Palm: one plant, flowers above and roots below
 
-# Each ability: where it is in a picture 900 across, its name in lines, and what it does in a few words
-PLANT = {"Walk On": (100, 1000, "Walk On", "the road heals"), "Set the Bone": (276, 1052, "Set the|Bone", "clear a status"), "Doctor's Eye": (440, 968, "Doctor’s|Eye", "read a body"),
-         "Wrong Meridian": (630, 1052, "Wrong|Meridian", "numb an arm"), "Lock the Knee": (782, 1000, "Lock the|Knee", "stop them"),
-         "Triage": (180, 838, "Triage", "shield all"), "Close the Channel": (533, 815, "Close the|Channel", "seal powers"), "Three Points": (736, 838, "Three|Points", "put to sleep"),
-         "Re-align": (104, 672, "Re-align", "a big heal"), "Two Hands": (322, 668, "Two Hands", "heal and Press"), "Diagnosis": (556, 650, "Diagnosis", "cheaper points"), "Unclench the Fist": (772, 672, "Unclench|the Fist", "end their fury"),
-         "Last Press": (195, 480, "Last|Press", "no one dies here"), "Still the Heart": (700, 480, "Still the|Heart", "sleep like death"),
-         "Blood Runs Backward": (230, 1405, "Blood Runs|Backward", "burst them inside"), "Cripple the Arm": (670, 1405, "Cripple|the Arm", "no more weapon"),
-         "Seal the Spring": (150, 1562, "Seal the|Spring", "they can’t heal"), "No Going Back": (520, 1562, "No Going|Back", "you hit harder"),
-         "Bare the Nerve": (250, 1718, "Bare the|Nerve", "make them soft"), "Doctor's Knowledge": (700, 1718, "Doctor’s|Knowledge", "past armour"), "Stop the Heart": (475, 1862, "Stop the|Heart", "the forbidden point")}
+# Each ability: where it is in a picture 900 across, and its name in lines
+PLANT = {"Walk On": (100, 1000, "Walk On"), "Set the Bone": (276, 1052, "Set the|Bone"), "Doctor's Eye": (440, 968, "Doctor’s|Eye"),
+         "Wrong Meridian": (630, 1052, "Wrong|Meridian"), "Lock the Knee": (782, 1000, "Lock the|Knee"),
+         "Triage": (180, 838, "Triage"), "Close the Channel": (533, 815, "Close the|Channel"), "Three Points": (736, 838, "Three|Points"),
+         "Re-align": (104, 672, "Re-align"), "Two Hands": (322, 668, "Two Hands"), "Diagnosis": (556, 650, "Diagnosis"), "Unclench the Fist": (772, 672, "Unclench|the Fist"),
+         "Last Press": (195, 480, "Last|Press"), "Still the Heart": (700, 480, "Still the|Heart"),
+         "Blood Runs Backward": (230, 1405, "Blood Runs|Backward"), "Cripple the Arm": (670, 1405, "Cripple|the Arm"),
+         "Seal the Spring": (150, 1562, "Seal the|Spring"), "No Going Back": (520, 1562, "No Going|Back"),
+         "Bare the Nerve": (250, 1718, "Bare the|Nerve"), "Doctor's Knowledge": (700, 1718, "Doctor’s|Knowledge"), "Stop the Heart": (475, 1862, "Stop the|Heart")}
 # the stems from the ground, and the gold ones to the great flower
 PLANT_STEMS = {"Walk On": (330, 1190, 240, 1160, 105, 1165, 100, 1040), "Set the Bone": (370, 1175, 370, 1140, 280, 1150, 276, 1090), "Doctor's Eye": (450, 1165, 450, 1100, 442, 1080, 440, 1010),
                "Wrong Meridian": (530, 1175, 530, 1140, 626, 1150, 630, 1090), "Lock the Knee": (570, 1190, 660, 1160, 778, 1165, 782, 1040),
@@ -2726,12 +2695,12 @@ def _plant(t, tall, host):
         wedges[key] = [d, round(size, 1), lines, fill]
 
     order = {n["name"]: n["branch"] for n in t["nodes"]}
-    for key, (x, y, broken, does) in PLANT.items():
+    for key, (x, y, broken) in PLANT.items():
         lines, side, key_, flip = broken.split("|"), order[key], bool(nodes[key].get("keystone")), -1 if x > 460 and order[key] < 2 else 1
         room = (142 if key_ else 146 if side == 2 else 134) * k
         size = min(10 if tall else 23, room / max(sum(_WIDTHS.get(c, .9) for c in ln) for ln in lines))
-        tier, note = (7.6, 0) if tall else (18, 16)
-        y0 = y - (tier * 1.2 / k + size * 1.16 / k * len(lines) + note * 1.1) / 2
+        tier = 7.6 if tall else 18
+        y0 = y - (tier * 1.2 / k + size * 1.16 / k * len(lines)) / 2
         if key == "Stop the Heart":
             d, fill = "M0 -98C-60 -86 -150 -66 -150 4C-150 70 -60 74 0 96C60 74 150 70 150 4C150 -66 60 -86 0 -98Z", "#5c1030"
         elif key_:
@@ -2742,8 +2711,6 @@ def _plant(t, tall, host):
         put(key, x, y0 + tier * 1.2 / k, path(d, x, y, flip), lines, size, fill, "Keystone" if key_ else "")
         a, b = pt(x, y0)
         over += say(a, b + tier * .92, ROMAN[nodes[key]["tier"]], tier, "#ffd98a", weight=800)
-        if note:
-            over += say(a, b + tier * 1.2 + size * 1.16 * len(lines) + note, does, min(note, 146 / (len(does) * .52)), ("#e0f3cf", "#d6f3ea", "#e7d4ff")[side])
         if side < 2 and not key_:  # its veins
             v = f"M{-80} 8C-30 12 30 12 {94} -25" + "".join(f"M{a} {b}C{a + c * .3} {b - 16} {a + c} {b - 26} {a + c + 18} {b - 34}M{a} {b}C{a + c * .5} {b + 10} {a + c + 10} {b + 18} {a + c + 26} {b + 24}" for a, b, c in ((-60, 10, 12), (-22, 12, 12), (16, 9, 12)))
             over = _path(path(v, x, y, flip), PLANT_EDGE[side], _n(2.5 * k), more=' opacity=".22"') + over
@@ -2752,10 +2719,10 @@ def _plant(t, tall, host):
     a, b = pt(450, 330)
     over += say(a, b, "Tier V", 8.6 if tall else 18, "#ffe3c8", weight=700) + say(a, b + (9 if tall else 21), "any two gold keystones", 7.6 if tall else 17, "#ffd98a", weight=700)
     d = "M239 1163L661 1163C674 1163 685 1174 685 1187L685 1253C685 1266 674 1277 661 1277L239 1277C226 1277 215 1266 215 1253L215 1187C215 1174 226 1163 239 1163Z"
-    put("root", 450, 1194, path(d), ["Healing Press"], 14.6 if tall else 35, "#1e4a6e", "Form")
+    put("root", 450, 1206, path(d), ["Healing Press"], 14.6 if tall else 35, "#1e4a6e", "Form")
     under += _path(path(d), ink, _n(12 * k))
-    a, b = pt(450, 1188)
-    over += say(a, b, "START HERE", 7.8 if tall else 18, "#ffe9b0", weight=800) + say(a, b + (31 if tall else 72), "the Form: your touch heals", 8 if tall else 18.5, "#e8f3ff")
+    a, b = pt(450, 1196)
+    over += say(a, b, "START HERE", 7.8 if tall else 18, "#ffe9b0", weight=800)
 
     # old paper above, and the soil below
     art = (f'<defs><linearGradient id="{u}a" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f3e3bd"/><stop offset="1" stop-color="#e3c98f"/></linearGradient><linearGradient id="{u}s" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#3a2214"/><stop offset=".45" stop-color="#1d1218"/><stop offset="1" stop-color="#0e0a14"/></linearGradient>'
@@ -2819,15 +2786,15 @@ def _plant(t, tall, host):
 
 # ------------------------------------------------------------ Twenty Five Purities: an eye, with another in its pupil
 
-# Each eye's purities, clockwise from the angle it starts at (0 is the top): which purity it is, its name in lines, what it does
-EYES = [(0, [("Skin Turns Blades", "F", "Skin Turns|Blades", "cut you less"), ("Nothing Got In", "F", "Nothing|Got In", "see clearer"), ("See the Flaw", "S", "See the|Flaw", "know a foe"),
-             ("Look Harder", "S", "Look|Harder", "miss, look more"), ("They See It Too", "M", "They See|It Too", "share the pain"), ("Unclouded", "M", "Unclouded", "never dazed"),
-             ("Look Away", "W", "Look|Away", "shut it once"), ("Still Water", "W", "Still|Water", "wait, see clear")]),
-        (0, [("Kettle Body", "F", "Kettle|Body", "halve a blow"), ("Through the Typhoon", "F", "Through the|Typhoon", "nothing slows you"), ("Strike the Imperfection", "S", "Strike the|Imperfection", "open them up"),
-             ("Mind Like a Closed Gate", "M", "Mind Like a|Closed Gate", "no illusions"), ("Silent Rebuke", "M", "Silent|Rebuke", "shame them"), ("Three Nights of Typhoon", "W", "Three Nights|of Typhoon", "unmarked armour")]),
-        (-36, [("Purity of Blood", "F", "Purity|of Blood", "never weak or blind"), ("Not a Mark on You", "F", "Not a Mark|on You", "unhurt, see twice"), ("Every Weakness", "S", "Every|Weakness", "crit more"),
-               ("Self-Loathing Clarity", "M", "Self-Loathing|Clarity", "pain into blows"), ("I Already Knew", "W", "I Already|Knew", "put off the pain")]),
-        (0, [("Pure Vessel", "F", "Pure|Vessel", "cancel a hit"), ("Twenty Five Cuts", "S", "Twenty|Five Cuts", "past all armour"), ("Refuse", "M", "Refuse", "ignore the Art"), ("The Font Within", "W", "The Font|Within", "heal, not bleed")])]
+# Each eye's purities, clockwise from the angle it starts at (0 is the top): which purity it is, its name in lines
+EYES = [(0, [("Skin Turns Blades", "F", "Skin Turns|Blades"), ("Nothing Got In", "F", "Nothing|Got In"), ("See the Flaw", "S", "See the|Flaw"),
+             ("Look Harder", "S", "Look|Harder"), ("They See It Too", "M", "They See|It Too"), ("Unclouded", "M", "Unclouded"),
+             ("Look Away", "W", "Look|Away"), ("Still Water", "W", "Still|Water")]),
+        (0, [("Kettle Body", "F", "Kettle|Body"), ("Through the Typhoon", "F", "Through the|Typhoon"), ("Strike the Imperfection", "S", "Strike the|Imperfection"),
+             ("Mind Like a Closed Gate", "M", "Mind Like a|Closed Gate"), ("Silent Rebuke", "M", "Silent|Rebuke"), ("Three Nights of Typhoon", "W", "Three Nights|of Typhoon")]),
+        (-36, [("Purity of Blood", "F", "Purity|of Blood"), ("Not a Mark on You", "F", "Not a Mark|on You"), ("Every Weakness", "S", "Every|Weakness"),
+               ("Self-Loathing Clarity", "M", "Self-Loathing|Clarity"), ("I Already Knew", "W", "I Already|Knew")]),
+        (0, [("Pure Vessel", "F", "Pure|Vessel"), ("Twenty Five Cuts", "S", "Twenty|Five Cuts"), ("Refuse", "M", "Refuse"), ("The Font Within", "W", "The Font|Within")])]
 EYE_NODES = [n[0] for _, ns in EYES for n in ns]
 EYE_FILL = {"F": "#8e2f27", "S": "#8a5a08", "M": "#54318c", "W": "#14607e"}
 # each eye's middle, its iris, its pupil and half its width
@@ -2877,7 +2844,7 @@ def _eyes(t, tall, host):
                 art += _path(f"M{_n(c + side * hw)} {_n(y)}" + "".join(f"L{_n(c + side * (hw - n * j / 5))} {_n(y + slope * n * j / 5 + (next(roll) - .5) * 12 * k)}" for j in range(1, 6)), "#c0282a", _n(2 * k), more=' opacity=".4"')
         art += _circle(c, y, r + 7 * k, dark)
         step = 360 / len(ns)
-        for j, (key, purity, broken, does) in enumerate(ns):
+        for j, (key, purity, broken) in enumerate(ns):
             m, r0, g1, g0 = first + (j + .5) * step, p + 8 * k, math.degrees(2.5 * k / r), math.degrees(2.5 * k / (p + 8 * k))
             pts = [pt(y, r, m - step / 2 + g1), pt(y, r, m + step / 2 - g1), pt(y, r0, m + step / 2 - g0), pt(y, r0, m - step / 2 + g0)]
             d = "M%.1f %.1fA%g %g 0 0 1 %.1f %.1fL%.1f %.1fA%g %g 0 0 0 %.1f %.1fZ" % (*pts[0], r, r, *pts[1], *pts[2], r0, r0, *pts[3])
@@ -2887,12 +2854,9 @@ def _eyes(t, tall, host):
             lines, level = broken.split("|"), abs(math.sin(math.radians(m)))
             room = (r - p) * (.6 + .32 * level) if len(ns) > 4 and level > .1 else (r - p) * .84
             size = min(12 if tall else 23, room / max(sum(_WIDTHS.get(ch, .9) for ch in ln) for ln in lines))
-            note = 0 if tall else min(15.5, room * 1.08 / (len(does) * .52))
             x, b = pt(y, (p + r) / 2 + (13 if len(ns) == 8 else 9) * (k if tall else 1), m)
-            b -= (size * 1.16 * len(lines) + note * 1.2) / 2
+            b -= size * 1.16 * len(lines) / 2
             put(key, x, b, d, lines, size, EYE_FILL[purity], "Keystone" if i == 3 else "")
-            if note:
-                over += say(x, b + size * 1.16 * len(lines) + note, does, round(note, 1), "#fff1da")
         if i < 3:
             deep = places[i + 1][0] - places[i + 1][1] - 10 * k
             over += way(f"M{c} {y + p}V{_n(deep)}") + way(f"M{_n(c - 20 * k)} {_n(deep - 16 * k)}L{c} {_n(deep + 6 * k)}L{_n(c + 20 * k)} {_n(deep - 16 * k)}")
@@ -2913,9 +2877,9 @@ def _eyes(t, tall, host):
     over += pills
     rad = 10 if tall else 24
     d = f"M{c - half + rad} {top}H{c + half - rad}Q{c + half} {top} {c + half} {top + rad}V{foot - rad}Q{c + half} {foot} {c + half - rad} {foot}H{c - half + rad}Q{c - half} {foot} {c - half} {foot - rad}V{top + rad}Q{c - half} {top} {c - half + rad} {top}Z"
-    big = (9.5, 14, 8.6) if tall else (18, 32, 18.5)
-    put("root", c, top + (13.5 if tall else 33), d, ["First Purity"], big[1], "#1e4a6e", "Form")
-    over += say(c, top + (10.5 if tall else 26), "START HERE", big[0], "#ffe9b0", 800) + say(c, foot - (6 if tall else 15), "the Form: the eye that can’t close", big[2], "#e8f3ff")
+    big = (9.5, 14) if tall else (18, 32)
+    put("root", c, top + (18 if tall else 44), d, ["First Purity"], big[1], "#1e4a6e", "Form")
+    over += say(c, top + (13 if tall else 34), "START HERE", big[0], "#ffe9b0", 800)
     over += say(c, 17 if tall else 42, "Look into the eye. Inside it is another eye.", 12.5 if tall else 27, "#fff6e2", 700)
     key = (("F", "Flesh: can’t hurt you"), ("S", "Sight: what you see"), ("M", "Mind: can’t bend you"), ("W", "Water: living with it"))
     for i, (q, words) in enumerate(key):
