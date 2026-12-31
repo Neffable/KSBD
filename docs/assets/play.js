@@ -10274,10 +10274,16 @@
       return onceFree(u, c);
     });
   }
+  // extra damage on the card that only a Bladed attack gets (Law of Shape), while this attack isn't one: they're Disarmed, or it's a blow with the head
+  function wrongEdge(u, kind, t, ctx) {
+    var h = HEROES[u.key], card = h && h.atags || [], now = tagsNow(u, t, ctx);
+    return (u.gp || []).reduce(function (n, c) { return c.x === "edge" && c.inNumbers && c.tag && !(c.on && kind && c.on !== kind) && tagFits(card, c.tag) && !tagFits(now, c.tag) && (!c.if || c.if.every(function (k) { return gcond(k, u, t, ctx || {}); })) ? n + gv(c.n, u) : n; }, 0);
+  }
   function gsum(u, x, kind, t, ctx) {
     var cs = gmatch(u, x, kind, t, ctx || {});
     x = clauseKind(x);
-    if (!cs.length) return { n: 0, why: [] };
+    var off = x === "edge" ? wrongEdge(u, kind, t, ctx) : 0;
+    if (!cs.length) return { n: -off, why: [] };
     var by = {}, why = [], inNumbers = 0; // what the always-on style bonuses already gave the damage bonus on the card
     cs.forEach(function (c) {
       var n = gv(c.n, u);
@@ -10295,7 +10301,7 @@
     });
     if (style) { total += style.n; why = why.concat(style.names); style.cs.forEach(function (c) { if (ctx && !ctx.preview) onceUse(u, c, t); }); }
     if (inNumbers) { total -= inNumbers; if (style.had < inNumbers) why.push("in place of the +" + (inNumbers - style.had) + " from another style"); }
-    return { n: total, why: why.filter(function (n, i, all) { return all.indexOf(n) === i; }) };
+    return { n: total - off, why: why.filter(function (n, i, all) { return all.indexOf(n) === i; }) };
   }
   function gflag(u, x, t, ctx) { return x === "freeWithdraw" && flies(u) || gmatch(u, x, null, t, ctx || {}).length > 0; }
   // a switch an ability turns on, looked up by name (hooks/ability_fx.py, "tag")

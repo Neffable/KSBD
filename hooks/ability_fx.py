@@ -1066,8 +1066,7 @@ LINKS = [
     # both are in the creator's numbers (inStats), so play mode only adds them for the rest
     (r"\+2 damage \(\+3 from Tier III\)", [P("edge", n=2, on="strike"), P("edge", n=1, on="strike", **iff("tier:3"))]),
     (r"\+1 Defense; \+1 HP per Tier", P("def", n=1)),
-    (r"\+2 damage \(\+3 from Tier III\); \+1 HP per Tier",
-     [P("edge", n=2, on="strike"), P("edge", n=1, on="strike", **iff("tier:3"))]),
+    (r"your Bladed attacks deal \+3 damage", P("edge", n=3, on="strike", tag="Bladed")),
     (r"If you made a Strike on your last turn, your Strikes get \+1 to hit", P("hit", n=1, on="strike", **iff("swung"))),
     (r"You can stop a sword, but not its weight: a foe at Close that clashes your Strike takes damage equal to your Tier, minus Armor, whoever wins", tag("weight")),
     (r"Your Strikes take no curse for a foe's higher Tier", P("ignScale", n=1, on="strike", **iff("higher"))),
@@ -1891,7 +1890,8 @@ def compile_all(data):
             if once:
                 spec["once"] = once
         if bonus:
-            spec["inStats"] = 1  # a flat bonus the creator already counts
+            if set(bonus) != {"hpPerTier"}:  # its other bonuses may have a condition, which play mode must still run (Never Step Back)
+                spec["inStats"] = 1  # a flat bonus the creator already counts
             if spec["s"] in ("none",):
                 spec["s"] = "full"
                 spec.pop("text", None)

@@ -940,6 +940,7 @@ SAID = {
         [P("armor", n=1, **iff("form:Gem Skin")), tag("adamant", **iff("form:Gem Skin"))],
     "While in Gem Skin, you can't be Dazed or Pacified": [P("immune", st=["Dazed", "Pacified"], **iff("form:Gem Skin"))],
     "From Tier II, you can't be given Hatred either": [P("immune", st=["Hatred"], **iff("form:Gem Skin", "tier:2"))],
+    "You also get +1 HP per Tier": NOTE,  # the same
     "You have +1 HP per Tier": NOTE,  # in the creator's numbers
     "From Tier III, if you know Stone (Words of the Art), you can sink into a stone feature at your band while in Gem Skin: you're Concealed until you move":
         [tag("sinks", **iff("tier:3", "artWord:Stone"))],

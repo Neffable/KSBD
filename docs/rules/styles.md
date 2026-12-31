@@ -192,7 +192,7 @@ A sword is a tool for splitting men. No hesitation, no subtlety: the hand become
 
 **Armour:** Any. Many Belligerent Knights wear power armour.
 
-**Form (root):** **Law of Shape**: +2 damage (+3 from Tier III); +1 HP per Tier. If you made a Strike on your last turn, your Strikes get +1 to hit. When your Strike hits, you may push the target one band. If you end your turn with a foe at Close and you didn't make a Strike, lose 1 Flame.
+**Form (root):** **Law of Shape**: your Bladed attacks deal +3 damage. If you end your turn with a foe at Close and you didn't make a Strike, lose 1 Flame.
 
 **The poison of the hilt.** Once you own *The Hand Becomes the Sword*, whatever Form you're in:
 
@@ -218,9 +218,9 @@ A sword is a tool for splitting men. No hesitation, no subtlety: the hand become
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Thought Is Slower** | Passive | Form | On your first turn of a fight, your first Strike ignores Guard and gets +1 boon. From Tier II, after you drop a foe, your first Strike on your next turn ignores Guard too. |
-| I | **Never Step Back** | Passive | Form | +1 Defense against foes at Close while you haven't moved away from a foe this turn. A move that brings you closer to any foe doesn't count. You can't be knocked Prone while you hold a sword. From Tier II, you can't be pushed, and foes gain 1 less Flame from Presses that hit you. |
+| I | **Never Step Back** | Passive | Form | +1 Defense against foes at Close while you haven't moved away from a foe this turn. A move that brings you closer to any foe doesn't count. You also get +1 HP per Tier. You can't be knocked Prone while you hold a sword. From Tier II, you can't be pushed, and foes gain 1 less Flame from Presses that hit you. |
 | II | **Kill Your Master** | Passive | Thought Is Slower or Weight of the Blade | A foe your Strike hits gains Hatred of you until the end of its next turn. From Tier III, a foe with Hatred of you can't Withdraw from you. |
-| III | **No Hesitation** | Passive | Kill Your Master | When a Declared Strike misses, you keep half your Flame. |
+| III | **No Hesitation** | Passive | Kill Your Master | If you made a Strike on your last turn, your Strikes get +1 to hit. When a Declared Strike misses, you keep half your Flame. |
 | III | **Soaked with Death** | Passive | Weight of the Blade or No Hesitation | Death is already in your body: you can't be Pacified, and while you're bloodied your Declared Strikes deal +2 damage. |
 | IV | **Fill Him with Death** | Passive | No Hesitation or Soaked with Death or The Hand Becomes the Sword | The first time your Strike hits each foe in a fight, it's Dazed and gains no Flame from Presses until the end of its next turn. Your next Strike against that foe ignores Armor. |
 
@@ -229,7 +229,7 @@ A sword is a tool for splitting men. No hesitation, no subtlety: the hand become
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Naked Instrument** | Passive · Bladed | Form | +1 damage. |
-| I | **Step Through** | Passive · Bladed | Form | When a Strike pushes a foe, you may follow it one band for free. From Tier II, a Strike that pushes a foe into a hazard deals +Tier damage. |
+| I | **Step Through** | Passive · Bladed | Form | When your Strike hits, you may push the target one band. When a Strike pushes a foe, you may follow it one band for free. From Tier II, a Strike that pushes a foe into a hazard deals +Tier damage. |
 | II | **Weight of the Blade** | Passive · Bladed | Never Step Back or Let Us Cut God | You can stop a sword, but not its weight: a foe at Close that clashes your Strike takes damage equal to your Tier, minus Armor, whoever wins. From Tier III, once a round, when a foe at Close Strikes you, you may clash it as an interrupt. If you win, it's also Disarmed. |
 | II | **Let Us Cut God** | Passive · Bladed | Naked Instrument or Crowd Is a Wall | Your Strikes take no curse for a foe's higher Tier. Let us see if he bleeds. They also ignore 1 Armor. |
 | III | **Splitting Blow** | Active · Strike + Action | Let Us Cut God or Soaked with Death | A Strike with your wager counted one and a half times (round down). From Tier IV, it counts twice. |
@@ -241,7 +241,7 @@ A sword is a tool for splitting men. No hesitation, no subtlety: the hand become
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Wide Arc** | Active · Strike | Form | A Strike that hits every foe at Close to you (Sweep), each for half damage. From Tier II, it also pushes each foe it hits one band. From Tier III, it removes one more body from each mob it hits, and if it drops a foe you may move one band for free, ignoring Withdraw. |
-| II | **Crowd Is a Wall** | Passive | Step Through or Break the Ground | While two or more foes are at Close to you, attacks against you from Short or further take a curse. They have to shoot past their friends. |
+| II | **Crowd Is a Wall** | Passive | Step Through or Break the Ground | +1 HP per Tier. While two or more foes are at Close to you, attacks against you from Short or further take a curse. They have to shoot past their friends. |
 | II | **Break the Ground** | Passive · Bladed | Wide Arc | Your Strikes remove one feature (cover, high ground) at the target's band. From Tier III, features you remove become hazards. |
 | III | **Cleaving Line** | Active · Strike | Break the Ground or Blade Without Fear | A Strike against every foe at one band from you, up to Short (Wave), each for half damage. |
 | IV | **God of Shapes** | Passive | Cleaving Line | Your area Strikes deal full damage instead of half. |

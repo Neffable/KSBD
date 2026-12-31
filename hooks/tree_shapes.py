@@ -1147,7 +1147,7 @@ def _moon(t, tall, host):
 # The abilities on each swing, left to right: [the ability, its name in lines, what it does in lines, its colour]. The Form
 # opens the whole first swing. After that an ability opens the one straight ahead (SWING_AHEAD: [its place on its own swing,
 # the place on the next]) and the next one along its swing, the way SWING_FLOW points: 1 is to the right, -1 to the left
-SWINGS = [[("Thought Is Slower", "Thought|Is Slower", "first Strike|ignores Guard", "blue"), ("Never Step Back", "Never|Step Back", "stand firm,|harder to hit", "blue"),
+SWINGS = [[("Thought Is Slower", "Thought|Is Slower", "first Strike|ignores Guard", "blue"), ("Never Step Back", "Never|Step Back", "tougher, and|harder to hit", "blue"),
            ("Naked Instrument", "Naked|Instrument", "+1 damage", "red"), ("Step Through", "Step|Through", "push them,|then follow", "red"), ("Wide Arc", "Wide|Arc", "hit everyone|at Close", "green")],
           [("Kill Your Master", "Kill Your|Master", "a hit makes|them hate you", "blue"), ("Weight of the Blade", "Weight of|the Blade", "clashing you|hurts them", "red"),
            ("Let Us Cut God", "Let Us|Cut God", "cut armour|and betters", "red"), ("Crowd Is a Wall", "Crowd|Is a Wall", "they block|the archers", "green"), ("Break the Ground", "Break the|Ground", "smash cover|flat", "green")],
@@ -1280,7 +1280,7 @@ def _swings(t, tall, host):
         over += say(500, 40, "Go straight ahead, or follow", 33, "#f3e2d2") + say(500, 80, "the swing the way it points.", 33, "#f3e2d2") + say(500, b + 118, "Tier V: any two from the last swing", 32, "#ffd24a", 700)
     else:
         over += say(500, 42, "Four swings, each a step further forward.", 27, "#f3e2d2") + say(500, 77, "Go straight ahead, or follow the swing the way it points.", 27, "#f3e2d2")
-        over += say(500, form + 248, "the Form: hit hard, push, walk forward", 22.5, "#ffe9c9") + say(500, b + 92, "one Strike, made only for killing", 25, "#ffe3c4") + say(500, b + 128, "Tier V. Any two from the last swing open it.", 23, "#ffd24a", 700)
+        over += say(500, form + 248, "the Form: hit harder, never hesitate", 22.5, "#ffe9c9") + say(500, b + 92, "one Strike, made only for killing", 25, "#ffe3c4") + say(500, b + 128, "Tier V. Any two from the last swing open it.", 23, "#ffd24a", 700)
     for j, (colour, s) in enumerate(zip(SWING_COLOURS, ("Blue: why they can\u2019t leave", "Red: how hard", "Green: how many"))):
         x, y, z = 24, H - 84 + j * 33 - (18 if tall else 0) + (6 * j if tall else 0), 29 if tall else 23
         over += _circle(x + 9, y, 9, SWING_COLOURS[colour][0]) + say(x + 28, y + 8, s, z, SWING_COLOURS[colour][0], 800).replace('text-anchor="middle"', 'text-anchor="start"')
