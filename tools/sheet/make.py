@@ -290,7 +290,7 @@ def reference():
         ("Ready", "Uses your Press. Press the foe you name when it comes into your reach, or attacks you from there"),
         ("Gather", "+1 Flame"),
         ("Hide", "In Concealment only. You become Concealed"),
-        ("Aim", "Action + Move. +1 boon on your next Strike this turn at Short or further"),
+        ("Aim", "Action + Move. +1 boon on your next ranged Strike this turn at Short or further"),
         ("Rescue", "3 Flame. An ally at Close is back at ¼ HP")])}</div>
 <div class="panel">{h("Strike")}
 <ol><li><b>Wager</b> Flame, at least the foe's Guard. Wagering all of it is <b>Declared</b>.</li>

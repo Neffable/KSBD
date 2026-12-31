@@ -23,7 +23,7 @@ Your **damage bonus** is your Tier plus your weapon's bonus, and the Edge Path a
 **To hit** is added to every attack that rolls, so to Strikes and gambits. A Press doesn't roll, and neither does a clash.
 
 - **Unarmed** counts as a light weapon. Unarmed martial styles add their own bonuses on top.
-- **Ranged weapons** (bows, crossbows, guns) use the same sizes. A ranged weapon reaches **Medium** (light) or **Long** (medium and heavy), but it can't Press or Strike a foe at Close, unless it has the Point-Blank tag.
+- **Ranged weapons** (bows, crossbows, guns) use the same sizes. A ranged weapon reaches **Medium** (light) or **Long** (medium and heavy), but it can't Press or Strike a foe at Close, unless its tags say so (Point-Blank, Flame and Scattershot). When someone gets that near, step back, Shove them, or put it away and fight with your bare hands. Foes follow the same rule.
 - **Improvised** weapons count as light and take a curse on attacks, unless you're an Iron Monk or a style says otherwise.
 - **Changing weapons** costs your free move.
 
@@ -37,7 +37,7 @@ A weapon has up to **two** tags. A relic can have three. Pick the ones that desc
 | **Chopping** | When you Strike, you can put your whole weight behind it: +1 damage on that Strike, and you're Overextended. On a bow or gun this is called **Powerful** |
 | **Concealable** | Can be hidden on the body; searches miss it unless they're thorough |
 | **Defensive** | Guard Up gives you +3 Defense instead of +2 |
-| **Flame** | Ranged, but reaches only Short. +1 damage at Close, and it sets anything that can burn alight (the GM can make it a hazard) |
+| **Flame** | Ranged, but reaches only Short. It works at Close too, with +1 damage there, and it sets anything that can burn alight (the GM can make it a hazard) |
 | **Flexible** | Your attacks ignore light and heavy cover, so you can Press past it too (full cover still blocks them), and you can use the Hook gambit |
 | **Gun** | Ranged. +1 damage, but an Art user who sees the shot can turn the bullet aside with an interrupt and a clash of wills, adding their Will die (a sword carries its wielder's will; a bullet doesn't). It has to be [loaded](#loading) again after each Strike |
 | **Hooked** | You can use the Disarm and Hook gambits (see [Combat](combat.md#gambits)), and Hook costs you 1 less Flame |
@@ -46,6 +46,7 @@ A weapon has up to **two** tags. A relic can have three. Pick the ones that desc
 | **Point-Blank** | A ranged weapon that can also attack at Close |
 | **Pulling** | You can use the Pull gambit (drag the target one band toward you). A melee Pulling weapon also reaches Short |
 | **Reach** | Melee that also reaches Short |
+| **Scattershot** | Ranged, but reaches only Short. It works at Close too, with +1 damage there |
 | **Shield** | +1 Defense, −1 damage |
 | **Smashing** | You can use the Sweep gambit (see [Combat](combat.md#gambits)), Shove costs you 2 Flame instead of 3, and a Strike that crits can also knock the target back one band (**knockback**, free) |
 | **Thrown** | Melee that can also be thrown to Medium (it's gone until you pick it up, unless you carry several) |
@@ -139,7 +140,7 @@ If you'd rather not build a weapon from scratch, pick one of these and rename it
 | Gun Witch's pistols | Light (ranged) | Gun, Point-Blank | — | For gunfighting in arm's reach, the gun as a melee weapon. The witches' own style is [Vertigo Bullet](styles.md#vertigo-bullet) |
 | Crossbow | Medium (ranged) | Balanced | Bow | Easy to aim, slow to load |
 | Rifle | Medium (ranged) | Gun, Chopping | — | A long gun, braced for a heavy shot (Chopping on a gun is called Powerful) |
-| Blunderbuss | Medium (ranged) | Gun, Point-Blank | — | A wide-mouthed scattergun for close quarters |
+| Blunderbuss | Medium (ranged) | Gun, Scattershot | — | A wide-mouthed scattergun for close quarters |
 | Fire-lance | Medium (ranged) | Flame, Two-handed | — | A tube of fire dust that throws a sheet of flame |
 | Silverwood greatbow | Heavy (ranged) | Two-handed | Bow | A bow taller than its archer |
 | Hand cannon | Heavy (ranged) | Gun, Chopping | — | A cannon carried by someone strong or foolish enough |
