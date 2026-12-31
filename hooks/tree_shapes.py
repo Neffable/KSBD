@@ -1186,7 +1186,7 @@ SWINGS = [[("Thought Is Slower", "Thought|Is Slower", "blue"),
 SWING_NODES = dict.fromkeys(s[0] for row in SWINGS for s in row)
 SWING_FLOW = (0, -1, 1, -1, 1, -1)
 SWING_TIER = (1, 2, 2, 3, 3, 4)  # Tiers II and III are a cut and the cut back
-SWING_PATHS = ("BE FIRST", "STAND FIRM", "HIT HARD", "WADE IN", "HIT EVERYONE")  # what each column makes you better at
+SWING_PATHS = ("Be first", "Stand firm", "Hit hard", "Wade in", "Hit everyone")  # what each column makes you better at: on the cards, never in the picture (Ethan)
 SWING_AHEAD = [[(i, min(max(i + way, 0), 4)) for i in range(5)] for way in (1, -1, 1, -1, 0)]  # a step carries on the way its swing was going, one column over. The last goes straight on
 SWING_SPAN = [[(i, i + 1) for i in range(5)] for _ in range(5)] + [[(0, 3), (3, 5)]]  # how much of its swing each takes, in columns
 for _i in (1, 3):
@@ -1299,11 +1299,8 @@ def _swings(t, tall, host):
             size = min((46 if c1 - c0 > 1 else 38) if tall and last else 38 if last else 27 if tall and colour == "gold" else 32 if tall else 31, room / wide(lines) / (1.03 if tall else 1.08))
             high = len(lines) * size * 1.16
             tones = [SWING_COLOURS.get(c, SWING_FORM) for c in colour.split()]
-            top, turn, lean = (h - 24 - high) / 2 + 2, math.degrees(mid), mid + f * .0085
+            top, turn, lean = (h - (24 if tall or last else 12) - high) / 2 + 2, math.degrees(mid), mid + f * .0085
             pic = f'<path d="{piece(i, c0, c1, 0, h)}" fill="url(#{u}m{i})"/>' + "".join(f'<path d="{piece(i, c0 + (c1 - c0) * j / len(tones), c0 + (c1 - c0) * (j + 1) / len(tones), h - (11 if tall else 7), h - 2)}" fill="{tone}"/>' for j, tone in enumerate(tones))
-            if not tall and not last:
-                x, y = at(i, mid + f * 6 / R, h - 13)
-                pic += f'<g transform="translate({_d(x, y)}) rotate({turn:.1f})">' + say(0, 0, "THE FORM" if colour == "gold" else SWING_PATHS[c0], 12, tones[0], 700, 'letter-spacing="1.3" ') + "</g>"
             put(key, *at(i, lean, top + len(lines) * size * .58), turn, lines, size, piece(i, c0, c1, 0, h, k), "#3a2f1b" if last else "#2b3038", "Keystone" if last else "", pic)
         for j in range(len(row) - 1) if f else ():
             a, (one, two) = ang(SWING_SPAN[i][j][1], i), (row[j][0], row[j + 1][0])[::f]

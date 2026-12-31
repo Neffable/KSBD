@@ -56,7 +56,7 @@ async function run(b, [name, opt, d3, url]) {
   await tok(s.foes[1]); s = await st(); ok(s.struck && !s.pend && s.sel === s.foes[1] && /wager(ing|s)? 4|4 Flame/i.test(s.log), 'the Strike', s);
 
   // ---- Wide Arc marks everyone at Close, and no one a band off
-  const sweeper = on => p.evaluate(on => { const h = KSBDPlay.heroes.cutter; h.custom = on; if (on) h.loadout.push('Wide Arc'); else h.loadout.pop(); }, on);
+  const sweeper = on => p.evaluate(on => { const h = KSBDPlay.heroes.cutter; h.custom = on; if (on) { h.loadout.push('Wide Arc'); h.atags = ['Bladed']; } else { h.loadout.pop(); delete h.atags; } }, on); // Wide Arc needs a blade
   await p.evaluate(() => KSBDPlay.setup({ party: { cutter: 'me', monk: 'me' }, enc: 'bridge' })); await sweeper(true);
   await start('cutter', 7, [0, 0, 1]); await sweeper(false); await p.evaluate(() => { KSBDPlay.state().waiting.u.reach = 1; KSBDPlay._t.render(); });
   await press(tile('Wide Arc')); await p.waitForTimeout(200); await shot('sweep');
