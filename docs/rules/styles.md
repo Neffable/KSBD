@@ -122,7 +122,7 @@ One act, perfected: cutting down your opponent. The tree rewards single, decisiv
 
 **Armour:** Light. Plate slows the one cut that matters.
 
-**Form:** **First Cut**: your Strikes ignore 1 Armor. In this Form you can't make more than one Strike a turn, whatever grants it, except the extra Strikes this tree gives (Meti's Infinite Edge, Unbroken Stream).
+**Form:** **First Cut**: your Strikes ignore 1 Armor. In this Form you can't make more than one Strike a turn, whatever grants it.
 
 ???+ info "Tree diagram"
 
@@ -146,7 +146,7 @@ One act, perfected: cutting down your opponent. The tree rewards single, decisiv
 | III | **Ahead of the Blade** | Upgrade of *Clean Line* | Clean Line + Through the Guard | If you have more Flame than a foe once you've Pressed it, that Press gives two stacks of The Line. |
 | III | **Cut Before the Bow** | Passive | Blade at Rest | When a fight starts, move up to two bands and make a Strike before the first round. That Strike ignores Guard. Your first turn then has one action instead of two. |
 | III | **Never Fully Drawn** | Upgrade of *Return to the Scabbard* | Return to the Scabbard | Return to the Scabbard can be used twice a fight. |
-| IV | **Meti's Infinite Edge** | Passive | Divide the Many or Guard Means Nothing or Cut Before the Bow | On a crit, make a second Strike against another foe at no Flame cost, wagering what you just spent. |
+| IV | **Meti's Infinite Edge** | Passive | Divide the Many or Guard Means Nothing or Cut Before the Bow | When your Strike crits, it deals its damage twice. |
 | IV | **Unbroken Stream** | Upgrade of *Meti's Infinite Edge* | Meti's Infinite Edge | Meti's Infinite Edge also triggers on any Declared Strike that hits. |
 
 **Branch: Imperceptible Step** (movement). Keystone **Imperceptible**.
@@ -204,7 +204,7 @@ A sword is a tool for splitting men. No hesitation, no subtlety: the hand become
 
     [Open it full size](tree-diagrams/sword-law.svg).
 
-**Branch: Command** (be first and stand firm: why they can't leave). Keystone **Fill Him with Death**.
+**Branch: Command** (be first and stand firm: why they can't leave).
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -220,13 +220,12 @@ A sword is a tool for splitting men. No hesitation, no subtlety: the hand become
 | III | **Soaked with Death** | Passive | Hatred Is a Leash or Splitting Blow | While you're bloodied, your Strikes deal +2 damage. Gives Poison of the Hilt. |
 | III | **Half a Breath** | Passive | No Hesitation or Soaked with Death | When a Declared Strike misses, you keep half your Flame. Gives Poison of the Hilt. |
 | III | **Break the Answer** | Interrupt | Splitting Blow or Half a Breath | Once a round, when a foe at Close Strikes you, clash it. If you win, it's also Disarmed. Gives Poison of the Hilt. |
-| IV | **Fill Him with Death** | Passive | Half a Breath or It Does What It Was Made For | The first time your Strike hits each foe in a fight, it's Dazed until the end of its next turn. |
 
 **Branch: Weight** (hit hard and wade in: how hard). Keystone **It Does What It Was Made For**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Naked Instrument** | Passive · Bladed | Form | +2 damage. |
+| I | **Naked Instrument** | Passive · Bladed | Form | +1 damage. |
 | I | **Cut Through** | Passive · Bladed | Form | When you Rush, each foe at Close to you where you end takes damage equal to your Tier + 1, minus Armor. |
 | II | **Let Us Cut God** | Passive · Bladed | Never Step Back or Crowd Is a Wall | The first time your Strike hits each foe in a fight, it's Bleeding. Let us see if he bleeds. |
 | II | **Crowd Is a Wall** | Passive | Naked Instrument or Break the Ground | +1 Defense for each foe at Close to you past the first, up to +2. They get in each other's way. |
@@ -236,7 +235,7 @@ A sword is a tool for splitting men. No hesitation, no subtlety: the hand become
 | III | **Blade Without Fear** | Passive · Bladed | Hungry for Blood or Cleaving Line | +1 damage for each foe at Close to you (max Tier). Gives Poison of the Hilt. |
 | III | **Split the Mountain** | Passive · Bladed | Blade Without Fear or Break the Answer | When a foe's clash stops your Strike, the Strike still deals damage equal to your damage bonus, minus the target's Armor. Gives Poison of the Hilt. |
 | III | **Take Its Skull** | Passive · Bladed | Cleaving Line or Split the Mountain | When your Strike drops a foe, you may move one band for free, ignoring Withdraw. Then, once a turn, Strike another foe in reach for half that wager (rounded up), ignoring Guard and at no Flame cost. Gives Poison of the Hilt. |
-| IV | **It Does What It Was Made For** | Passive · Bladed | Break the Answer or Split the Mountain or God of Shapes | When your Strike misses, it still deals damage equal to your damage bonus, minus the target's Armor. An area Strike deals half of that. |
+| IV | **It Does What It Was Made For** | Passive · Bladed | Half a Breath or Break the Answer or Split the Mountain or God of Shapes | When your Strike misses, it still deals damage equal to your damage bonus, minus the target's Armor. An area Strike deals half of that. |
 
 **Branch: Shape** (hit everyone: how many). Keystone **God of Shapes**.
 
@@ -251,7 +250,7 @@ A sword is a tool for splitting men. No hesitation, no subtlety: the hand become
 | III | **I Will Kill Him Too** | Upgrade of *Law of Shape* | Grass Before the Scythe | Your Bladed attacks deal +1 more damage. Gives Poison of the Hilt. |
 | IV | **God of Shapes** | Passive | Take Its Skull or Grass Before the Scythe | Your area Strikes deal full damage instead of half. |
 
-**Capstone (Tier V, two keystones):** **The Nameless Technique** · Strike: once a fight, a Strike made only for killing. It ignores Guard and cover, a foe that stops it with a clash still takes half its damage, and a foe of your Tier or lower that it drops is slain outright (or cannot return, for devils and angels).
+**Capstone (Tier V, two keystones):** **The Nameless Technique** · Strike: once a fight, a Strike made only for killing. It ignores Guard and cover, a foe that stops it with a clash still takes half its damage, and a foe of your Tier or lower that it drops is slain outright.
 
 ## Pankrash Circle Fighting
 

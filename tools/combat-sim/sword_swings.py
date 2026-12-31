@@ -1,6 +1,6 @@
 """Sword Law as six swings of small abilities (rows of 5, 5, 5, 5, 5, then three keystones) against the branches it had until 31 December 2026, for the same XP, in table.py's fights.
 
-python3 tools/combat-sim/sword_swings.py N [t=12345] [plans] [routes] [only=a,b]   levers: two=0 (No Hesitation gives +2 to hit, not a second Strike; two=1: it needs Guard), tk=0 (Take Its Skull is only a step; tk=1: its Strike needs Guard), twice=N (damage left past Armor for a second Strike instead of a Press), six=0 (four swings, one idea in each ability), six=0 small=0 (the four swings as they were for a day; then also was, form, hp, split2, drops, grass, side4, made, pen), ni, ns, nh, sd, hb, gr, mv (what Naked Instrument, Never Step Back, No Hesitation, Soaked with Death, Hungry for Blood, Grass Before the Scythe and The Law Does Not Move give), sb=1.5 (Splitting Blow), sm=0 (without Split the Mountain), zig=0 (each step straight ahead, as it was for a few hours), weave=0 (without the four weaves), ends=0 (the Form gives +3 damage, not +1, and the four abilities that add to it aren't there)
+python3 tools/combat-sim/sword_swings.py N [t=12345] [hard] [plans] [routes] [only=a,b]   levers: fd=1 (Fill Him with Death is still a keystone), ni=2 (Naked Instrument at +2), two=0 (No Hesitation gives +2 to hit, not a second Strike; two=1: it needs Guard), tk=0 (Take Its Skull is only a step; tk=1: its Strike needs Guard), twice=N (damage left past Armor for a second Strike instead of a Press), six=0 (four swings, one idea in each ability), six=0 small=0 (the four swings as they were for a day; then also was, form, hp, split2, drops, grass, side4, made, pen), ni, ns, nh, sd, hb, gr, mv (what Naked Instrument, Never Step Back, No Hesitation, Soaked with Death, Hungry for Blood, Grass Before the Scythe and The Law Does Not Move give), sb=1.5 (Splitting Blow), sm=0 (without Split the Mountain), zig=0 (each step straight ahead, as it was for a few hours), weave=0 (without the four weaves), ends=0 (the Form gives +3 damage, not +1, and the four abilities that add to it aren't there)
 
 Not played: pushes, movement, cover, Prone, the leash, the archers' curse, Break the Answer's Disarm, Cleaving Line's reach, the capstone.
 """
@@ -13,14 +13,17 @@ L = lambda n, d: int(OPT.get(n, d))
 R = [['TS','NS','NI','ST','WA'], ['KM','WB','CG','CW','BG'], ['NH','SD','SB','BF','CL'], ['FD','HS','GS']]
 if L('six', 1):  # six swings: Tiers II and III are a cut and the cut back
     R = [R[0], R[1], ['LS','MV','HB','SF','WH'], R[2], ['BR','BA','SM','TK','GR'], R[3]]
+if not L('fd', 0): R[-1] = ['HS', 'GS']  # the last swing has had two keystones since Fill Him with Death went
 ROW = [1, 2, 2, 3, 3, 4] if L('six', 1) else [1, 2, 3, 4]
-KEY = set(R[-1]); NT = {n: ROW[i] for i, r in enumerate(R) for n in r} | {'CAP': 5}; NEED = {n: set() for n in NT}
+KEY = {'FD', 'HS', 'GS'}; NT = {n: ROW[i] for i, r in enumerate(R) for n in r} | {'CAP': 5}; NEED = {n: set() for n in NT}
 for i in range(len(R) - 2):
     for j, a in enumerate(R[i]): NEED[R[i+1][min(max(j + (-1 if i % 2 else 1), 0), 4) if L('zig', 1) else j]].add(a)
 for i in range(1, len(R) - 1):  # right to left, then left to right, and so on
     for a, c in zip(R[i][1:], R[i]) if i % 2 else zip(R[i], R[i][1:]): NEED[c].add(a)
-for a, c in zip(R[-2], ('FD', 'HS', 'HS', 'GS', 'GS') if L('zig', 1) else ('FD', 'FD', 'HS', 'HS', 'GS')): NEED[c].add(a)
-if L('side4', 1): NEED['HS'].add('GS'); NEED['FD'].add('HS')
+for a, c in zip(R[-2], ('HS', 'HS', 'HS', 'GS', 'GS') if not L('fd', 0) else ('FD', 'HS', 'HS', 'GS', 'GS') if L('zig', 1) else ('FD', 'FD', 'HS', 'HS', 'GS')): NEED[c].add(a)
+if L('side4', 1):
+    NEED['HS'].add('GS')
+    if L('fd', 0): NEED['FD'].add('HS')
 OT = dict(NI=(1,''), ST=(1,''), HB=(2,'NI'), IW=(2,'NI'), WB=(2,'NI'), CG=(2,'NI'), SB=(3,'HB IW'), BF=(3,'IW'), BA=(3,'IW'), HS=(4,'SB BF'), SM=(4,'SB'),
   WA=(1,''), WS=(1,''), BG=(2,'WA'), WH=(2,'WA'), CW=(2,'WA WS'), CL=(3,'BG WH'), SW=(3,'BG+HB'), GR=(3,'WH'), GS=(4,'CL SW'),
   TS=(1,''), NS=(1,''), KM=(2,'TS'), FT=(2,'TS'), LM=(2,'NS'), NH=(3,'KM FT'), HL=(3,'KM'), SD=(3,'NS NH'), FD=(4,'NH HL'), DA=(4,'FD'), CAP=(5,''))
@@ -43,7 +46,7 @@ def buy(order, new):
 def small(got, T):
     """One idea in each ability, and nothing that comes with a later Tier."""
     h = lambda n: n in got
-    m = dict(edge=L('form', 1 if L('ends', 1) else 3) + L('ni', 2) * h('NI') + sum(map(h, ('HK', 'SG', 'SU', 'KH'))), hp_t=L('ns', 2) * h('NS'), hesitate=True, pen=0)
+    m = dict(edge=L('form', 1 if L('ends', 1) else 3) + L('ni', 1) * h('NI') + sum(map(h, ('HK', 'SG', 'SU', 'KH'))), hp_t=L('ns', 2) * h('NS'), hesitate=True, pen=0)
     if h('TS'): m['no_guard'] = 'drops' if L('drop1', 1) else True
     if h('KM'): m['hate'] = True
     if h('NH') and L('two', 2): m['twice'] = 'free' if L('two', 2) == 2 else True
@@ -110,6 +113,7 @@ if L('weave', 1): NEW |= {
 if L('six', 1) and L('ends', 1) and L('take', 1):  # each fighter takes what makes the Form stronger as soon as it opens
     NEW = {n: o.replace('KM', 'KM HK').replace('WH', 'WH SG').replace('NH', 'NH SU').replace('GR', 'GR KH') for n, o in NEW.items()}
     NEW |= {'weave mix, left ends': 'NI NS CG WB KM HK MV HB SB SD NH SU BR FD HS CAP SF WH SG', 'weave 4+5, one more': 'WA NI BG CW SF WH SG CL HB NS BF TK GR KH GS HS CAP SM CG SB'}
+if not L('fd', 0): NEW = {n: o.replace(' FD', ' HS' if ' HS' not in o else '') .replace(' CAP', ' TK GR GS CAP') if ' GS' not in o else o.replace(' FD', '') for n, o in NEW.items()}
 PL = {n: (buy(o.split(), True), True) for n, o in NEW.items()} | {n: (buy(o.split(), False), False) for n, o in OLD.items()}
 for n, (pl, new) in PL.items():
     b.BUILDS[n] = lambda T, pl=pl, new=new: make(set(pl[T][0]), T, new); b.HOME[n] = 'Sword Law'
@@ -138,6 +142,9 @@ if __name__ == '__main__':
     names = ['Bare engine', 'Cutting, before', 'Cutting, every cut', *PL]
     if 'only' in OPT: names = [n for n in names if any(w in n for w in OPT['only'].split(','))]
     F = dict(party=b.MIXED, alone=ds.SOLO)
+    if 'hard' in sys.argv:  # fights nobody wins every time, to tell the styles apart at Tiers IV and V
+        b.MIXED = F['party'] = {'Four elites': [('elite', 0)] * 4 + [('std', 0)] * 3, 'A Legend and two elites': [('legend', 0), ('elite', 0), ('elite', 0), ('std', 0)]}
+        ds.SOLO = F['alone'] = {'Elite and one more': [('elite', 0), ('std', 0)], 'Two elites': [('elite', 0)] * 2}
     jobs = [(m, T, e, n, N) for m in F for T in tiers for n in names for e in F[m]]
     with Pool() as pool: won = dict(zip(jobs, pool.map(p.cell, jobs, 2)))
     print(f'{"wins in 100":24s}' + ''.join(f'{m[:5] + str(T):>8s}' for m in F for T in tiers))

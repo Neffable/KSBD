@@ -323,12 +323,12 @@ BUILDS = {
     #      Imperceptible (keystone), Guard Means Nothing, Ryam's Lesson.
     'Cutting': lambda T: dict(pen=1 + (T >= 4), line=2 if T >= 3 else 1, **({'def': 2} if T >= 5 else {})),
     # The same, with the cuts the line above leaves out: Blade at Rest, All or Nothing, Through
-    # the Guard, Divide the Many (+4 to hit after a Press); V adds Ryam's Lesson, Unbroken Stream and The Life Cut.
+    # the Guard, Divide the Many (+4 to hit after a Press); IV adds Meti's Infinite Edge and Unbroken Stream (the cut deals its damage twice), V Ryam's Lesson and The Life Cut.
     'Cutting, every cut': lambda T: dict(
         pen=1 + (T >= 4), line=2 if T >= 3 else 1, draw_cut=True, declared=(T + 1) // 2 + (T >= 5) if T >= 2 else 0,
         under=(T >= 2) * 2 + (T >= 5), press_aim=4 * (T >= 3),
-        **(dict(stream=True, life_cut=True, **{'def': 2}) if T >= 5 else {})),
-    'Cutting, before': lambda T: dict(BUILDS['Cutting, every cut'](T), press_aim=0, **(dict(splash=dict(n=1, plus=0)) if T >= 3 else {})),
+        **(dict(cut_twice=True) if T >= 4 else {}), **(dict(life_cut=True, **{'def': 2}) if T >= 5 else {})),
+    'Cutting, before': lambda T: dict(BUILDS['Cutting, every cut'](T), cut_twice=False, stream=T >= 4),
     # Sword Law since the rework of 29 December 2026 (sword_law.py plays it by branch, against the old tree).
     # III: Law of Shape, Naked Instrument, Iron Wrist, Weight of the Blade, Blade Without Fear, Never Step Back.
     # V adds The Hand Becomes the Sword (keystone: +1 damage, +1 Armor, 1 HP per Tier) and Thought Is Slower.
@@ -3675,7 +3675,9 @@ def turn(a, allies, enemies, cfg, foes_acted):
                             take(e, max(1, part - (getattr(e, 'Armor', 0) if sp.get('tier') else 0)))
                             if not e.alive():
                                 a.drops += 1
-                if m.get('stream') and (crit or says and not (m['stream'] == 'once' and 'stream' in a.used)):  # Meti's Infinite Edge, Unbroken Stream
+                if m.get('cut_twice') and (crit or says) and t.alive():
+                    take(t, d)  # Meti's Infinite Edge: the damage twice
+                if m.get('stream') and (crit or says and not (m['stream'] == 'once' and 'stream' in a.used)):  # Meti's Infinite Edge as it was: a second Strike, at another foe
                     if not crit:
                         a.used.add('stream')
                     near = [e for e in enemies if e is not t and e.alive() and (e.mob is not None or f0 >= e.guard)]

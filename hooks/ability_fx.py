@@ -1058,7 +1058,7 @@ UNTIL = r"(?: until the end of its next turn)?"
 LINKS = [
     # The Art of Cutting
     (r"If you have more Flame than a foe once you've Pressed it, that Press gives two stacks of The Line", tag("cleanLine2")),
-    (r"On a crit, make a second Strike against another foe at no Flame cost, wagering what you just spent", P("again", n=1, **iff("crit"))),
+    (r"When your Strike crits, it deals its damage twice", P("again", n=1, **iff("crit"))),
     (r"Meti's Infinite Edge also triggers on any Declared Strike that hits", P("again", n=1, **iff("declared"))),
     (r"The shade Afterimage leaves behind makes a Press against the attacker with your bonus, which gives you no Flame but lowers its Guard by 2",
      irider("Afterimage", do=[dict(e="shadePress")])),
@@ -1076,8 +1076,6 @@ LINKS = [
     (r"\+1 Defense for each foe at Close to you past the first, up to \+2", P("def", n="crowd", max=2)),
     (r"A foe your Strike hits gains Hatred of you" + r" until the end of its next turn", P("onhit", on="strike", st=["Hatred"], **iff("hating"))),
     (r"You can turn this off or on for free on your turn", tag("hateSwitch")),
-    (r"The first time your Strike hits each foe in a fight, it's Dazed until the end of its next turn",
-     P("onhit", on="strike", st=["Dazed"], foeOnce=1)),
     (r"The first time your Strike hits each foe in a fight, it's Bleeding", P("onhit", on="strike", st=["Bleeding"], foeOnce=1)),
     (r"If you end your turn with a foe at Close and you didn't make a Strike, lose 1 Flame", tag("hesitation")),
     (r"When you Rush, each foe at Close to you where you end takes damage equal to your Tier \+ 1, minus Armor", tag("cutThrough")),  # rushEnds() in play.js

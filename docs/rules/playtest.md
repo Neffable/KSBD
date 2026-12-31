@@ -4378,23 +4378,34 @@ Wins in 100, in the same fights. Each fighter fought 1,300 times in each kind of
 
 On 31 December 2026 the three branches of [Sword Law](styles.md#sword-law) became swings of one sword, each a step further forward. There were four at first, with 18 abilities. The same day they became [six swings](styles/sword-law.md) with 28 abilities that each do one thing, because the 18 each did too much. Nothing gets better by itself at a later Tier any more. A step forward went straight up a column for a few hours. Now it lands one column over, the way the swing was going, and the next step brings you back. So the quickest routes weave between two columns. The test compares fighters with the same XP: 12, 20, 37, 55 and 76 at Tiers I to V, with the Form.
 
-Wins in 100. Each fighter fought 1,500 times in each kind of fight, which is good to about 2 points.
+Wins in 100. Each fighter fought at least 700 times in each kind of fight, which is good to about 3 points.
 
 | Fighter | Party I | II | III | IV | V | Alone I | II | III | IV | V |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Be first and stand firm | 61 | 72 | 70 | 79 | 89 | 80 | 82 | 83 | 93 | 96 |
-| Stand firm and hit hard | 65 | 77 | 72 | 78 | 90 | 83 | 89 | 86 | 94 | 97 |
-| Hit hard and wade in | 64 | 72 | 75 | 82 | 90 | 83 | 85 | 83 | 95 | 97 |
-| Wade in and hit everyone | 60 | 67 | 68 | 76 | 93 | 80 | 74 | 76 | 83 | 95 |
-| A mix | 65 | 76 | 71 | 76 | 88 | 83 | 88 | 85 | 92 | 89 |
+| Be first and stand firm | 58 | 69 | 66 | 78 | 87 | 77 | 78 | 81 | 91 | 93 |
+| Stand firm and hit hard | 60 | 73 | 70 | 80 | 92 | 81 | 87 | 84 | 96 | 99 |
+| Hit hard and wade in | 62 | 70 | 73 | 80 | 91 | 81 | 82 | 83 | 95 | 97 |
+| Wade in and hit everyone | 57 | 66 | 66 | 74 | 93 | 76 | 70 | 76 | 80 | 94 |
+| A mix | 62 | 73 | 69 | 77 | 91 | 80 | 86 | 85 | 91 | 97 |
 | The best mix of the old branches | 67 | 75 | 76 | 77 | 87 | 87 | 86 | 92 | 94 | 96 |
-| Art of Cutting | 58 | 69 | 73 | 73 | 95 | 75 | 75 | 83 | 83 | 98 |
+| Art of Cutting | 58 | 69 | 73 | 83 | 95 | 72 | 77 | 84 | 98 | 99 |
+
+Harder fights tell the two styles apart at Tiers IV and V, where both win most of the ones above. The party meets four elites and three others, or a Legend with two elites and one more. Alone, it's an elite and one more, or two elites.
+
+| Fighter | Party IV | V | Alone IV | V |
+| --- | --- | --- | --- | --- |
+| The four Sword Law routes | 5 to 7 | 18 to 26 | 26 to 56 | 49 to 70 |
+| Art of Cutting, before | 10 | 33 | 52 | 76 |
+| Art of Cutting, now | 14 | 38 | 90 | 96 |
 
 - **Two sword styles, two themes.** Sword Law is high damage, many attacks, short reach and middling accuracy. The Art of Cutting is high damage, one target, high accuracy and reach. So *No Hesitation* now gives a second Strike at −2 to hit where it gave +2 to hit, *Take Its Skull* adds a Strike at half the wager after a kill, and the Art of Cutting's *Divide the Many* gives +4 to hit a foe you Pressed where it cut a second foe. The table has all three.
-- **What that changed.** Sword Law stays level, except that *Take Its Skull* adds about 4 points in a party at Tier IV for a fighter who hits everyone. The Art of Cutting loses about 3 to 5 points in a party at Tiers III and IV, because it no longer cuts two people in a crowd, and 1 to 3 alone. At +2 to hit it would have lost 6 to 8. The Art of Cutting in older tables on this page still cuts two.
+- **The Art of Cutting is the better style from Tier IV,** which is the aim: Sword Law is a plainer style of small damage bonuses. *Meti's Infinite Edge* used to give a second Strike at another foe. Now the cut deals its damage twice, on a crit or, with *Unbroken Stream*, on any Declared Strike that hits. That's worth most alone against one strong foe. Earlier versions of this table understated the Art of Cutting at Tier IV, because that fighter hadn't bought its keystone.
+- **Sword Law has two keystones.** *Fill Him with Death* is gone, and the capstone needs both of the others. That moved nothing by more than the test can tell.
+- ***Naked Instrument* is +1 damage now,** down from +2. That took about 1 to 5 points off in a party. The other notes here were measured at +2.
+- **What the two themes changed.** Sword Law stays level, except that *Take Its Skull* adds about 4 points in a party at Tier IV for a fighter who hits everyone. The Art of Cutting lost about 3 to 5 points in a party at Tiers III and IV, because it no longer cuts two people in a crowd, and 1 to 3 alone. At +2 to hit it would have lost 6 to 8. The Art of Cutting in older tables on this page still cuts two.
 - **The extra Strikes ignore Guard.** Two Strikes that both had to beat Guard would cost more Flame than anyone has at Tier III.
 - **Any weave works.** With the Form at +3, all four stayed within 5 points of the old best mix in a party. At +1 they win 2 to 6 points less at Tiers I to III and up to 3 less at IV and V. When steps went straight, the five columns won 65 to 76 at Tier III and 76 to 80 at Tier IV.
-- **Hitting everyone is the weakest,** 68 in a party at Tier III. It leans on pushes, broken cover and *Cleaving Line*'s reach, which the script doesn't play.
+- **Hitting everyone is the weakest,** 66 in a party at Tier III. It leans on pushes, broken cover and *Cleaving Line*'s reach, which the script doesn't play.
 - **A clash doesn't stop the damage.** Clashing is every fighter's basic defense, so nothing in this tree takes it away. *Split the Mountain* deals your damage bonus through a clash instead. That's worth about 2 points at Tier IV.
 - **The Form's four abilities are a choice, not a must.** Taking the ones on your way is worth about a point at Tiers IV and V. Going out of your way for one costs about as much as it gives, because your other abilities come later.
 - **The Form only gives damage.** *Law of Shape* is +1 damage with Bladed attacks and the lost Flame. It was +3 for its first day. *The Hand Kills*, *Strength Is My God*, *Man and Sword* and *I Will Kill Him Too* add 1 each, for a fighter who goes to the far end of a swing. Everything else is in the tree, and nothing in it ignores Armor, which belongs to the Art of Cutting.
@@ -4402,7 +4413,7 @@ Wins in 100. Each fighter fought 1,500 times in each kind of fight, which is goo
 - **The quickest way to the capstone is 47 XP** with the Form (50 with the old branches, 38 with four swings). It still waits for Tier V.
 - **Not played by the script:** pushes, movement, *Cut Through*, cover, being knocked Prone, *Hatred Is a Leash*, *They Shoot Their Friends*, the Disarm in *Break the Answer* and the capstone.
 
-`python3 tools/combat-sim/sword_swings.py 1500` runs the table for both trees, `ends=0` puts the Form back at +3, and `two=0 tk=0` takes the extra Strikes out. `sword_law.py` still plays the old branches one by one.
+`python3 tools/combat-sim/sword_swings.py 1500` runs the table for both trees, `hard` plays the harder fights, `fd=1` brings *Fill Him with Death* back, `ni=2` puts *Naked Instrument* back at +2, `ends=0` puts the Form back at +3, and `two=0 tk=0` takes the extra Strikes out. `sword_law.py` still plays the old branches one by one.
 
 ## Clashes without Tier
 

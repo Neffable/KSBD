@@ -746,8 +746,8 @@
   // the old way keeps it for as long as they know the one that opened it (in nodeGate).
   function heldSwing(t, id) {
     if (S.oldSwings !== true || t !== LAW || !has(t, id)) return false;
-    var straight = [["Thought Is Slower", "Kill Your Master", "Hatred Is a Leash", "No Hesitation", "Half a Breath", "Fill Him with Death"],
-      ["Never Step Back", "Weight of the Blade", "The Law Does Not Move", "Soaked with Death", "Break the Answer", "Fill Him with Death"],
+    var straight = [["Thought Is Slower", "Kill Your Master", "Hatred Is a Leash", "No Hesitation", "Half a Breath", "It Does What It Was Made For"],
+      ["Never Step Back", "Weight of the Blade", "The Law Does Not Move", "Soaked with Death", "Break the Answer", "It Does What It Was Made For"],
       ["Naked Instrument", "Let Us Cut God", "Hungry for Blood", "Splitting Blow", "Split the Mountain", "It Does What It Was Made For"],
       ["Cut Through", "Crowd Is a Wall", "They Shoot Their Friends", "Blade Without Fear", "Take Its Skull", "It Does What It Was Made For"],
       ["Wide Arc", "Break the Ground", "Wheel of Steel", "Cleaving Line", "Grass Before the Scythe", "God of Shapes"]];
