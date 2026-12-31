@@ -5834,7 +5834,7 @@
     var breath = letGo(a, t, o); if (breath) { dmg += breath; notes.push("stored breath +" + breath); }
     if (o.tinder) { dmg += o.tinder; notes.push("Soul for Tinder +" + o.tinder); }
     var divine = a.has && a.has["Resplendent Soul"] && (t.devil || t.def && t.def.devil || gtag(a, "divineDead") && (t.def && (t.def.undead || t.def.mindless) || gcond("bigger", a, t, gx || {})));
-    // extra damage from styles that isn't written as clauses: "same bonus, best one" weighs it with the rest
+    // extra damage from styles that isn't written as clauses: gsum adds it to the rest
     var also = plainStyleDmg(a), put = function (n, src, tr) { if (n) also.push(styleDmg(n, src, tr)); };
     if (formUp(a) >= 2 && gcond("bigger", a, t, gx || {})) put(2, "Burning Crown", WALL);
     if (divine && gtag(a, "divineDeep")) put(a.T, "Holy Fire Burns Deep", WALL);
@@ -9808,7 +9808,7 @@
       // a flat bonus is in the creator's numbers already; a stance's has to come and go
       if (s.inStats && !h.flat && (x.x === "armor" || x.x === "def" || x.x === "edge" || x.x === "hit" && !x.if)) {
         if (!st) {
-          // a style's always-on damage is in the numbers too, but another style's may be bigger (gsum)
+          // kept, so that it comes off again for an attack without its tag (wrongEdge)
           if (x.x === "edge" && s.g === "s") u.gp.push(Object.assign({ src: n, tr: s.src || n, g: "s", inNumbers: 1 }, x, s.tag ? { tag: s.tag } : {}));
           return;
         }
@@ -10314,11 +10314,8 @@
     else if (c.once === "round") u.roundFlags["g:" + onceKey(c)] = (+u.roundFlags["g:" + onceKey(c)] || 0) + 1;
     else if (G.turn && G.turn.u === u) G.turn.used["g:" + onceKey(c)] = true;
   }
-  // The clauses of one kind that apply right now. Bonuses from one style add
-  // up; between styles only the biggest counts for an attack (styles.md, same
-  // bonus, best one); Discipline, Art and relic bonuses add to it. What protects
-  // you from different styles adds up.
-  var BEST_ONE = { edge: 1, hit: 1, boon: 1, pierce: 1 };
+  // The clauses of one kind that apply right now. They all add up, whichever
+  // styles they come from (styles.md#bonuses-add-up).
   // Extra damage used to be two kinds of bonus, Edge and damage. Since December 2026 it's one: a clause may
   // still be written "dmg", and counts as "edge", the key the damage bonus is saved under.
   function clauseKind(x) { return x === "dmg" ? "edge" : x; }
@@ -10388,23 +10385,14 @@
     x = clauseKind(x);
     var off = x === "edge" ? wrongEdge(u, kind, t, ctx) : 0;
     if (!cs.length) return { n: -off, why: [] };
-    var by = {}, why = [], inNumbers = 0; // what the always-on style bonuses already gave the damage bonus on the card
+    var total = 0, why = [];
     cs.forEach(function (c) {
       var n = gv(c.n, u);
       if (c.max !== undefined) n = Math.min(n, gv(c.max, u));
-      if (!n) return;
-      var k = (c.g === "s" && n > 0 && BEST_ONE[x] ? "s:" : "o:") + c.tr; // a cost counts whichever style is best
-      by[k] = by[k] || { n: 0, names: [], cs: [], had: 0 };
-      by[k].n += n; by[k].cs.push(c);
-      if (c.inNumbers) { by[k].had += n; inNumbers += n; } else by[k].names.push(c.src);
+      if (!n || c.inNumbers) return; // an always-on bonus is in the damage bonus on the card already
+      total += n; why.push(c.src);
+      if (ctx && !ctx.preview) onceUse(u, c, t);
     });
-    var style = null, total = 0;
-    Object.keys(by).forEach(function (k) {
-      if (k.indexOf("s:") === 0) { if (!style || by[k].n > style.n) style = by[k]; }
-      else { total += by[k].n; why = why.concat(by[k].names); by[k].cs.forEach(function (c) { if (ctx && !ctx.preview) onceUse(u, c, t); }); }
-    });
-    if (style) { total += style.n; why = why.concat(style.names); style.cs.forEach(function (c) { if (ctx && !ctx.preview) onceUse(u, c, t); }); }
-    if (inNumbers) { total -= inNumbers; if (style.had < inNumbers) why.push("in place of the +" + (inNumbers - style.had) + " from another style"); }
     return { n: total - off, why: why.filter(function (n, i, all) { return all.indexOf(n) === i; }) };
   }
   function gflag(u, x, t, ctx) { return x === "freeWithdraw" && flies(u) || gmatch(u, x, null, t, ctx || {}).length > 0; }

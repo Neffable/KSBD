@@ -18,15 +18,20 @@ function tests({ K, X, mk, diff }) {
   const clash = (c, a, d, w, cw, o) => { c.G.clashRound = ''; return X.clash(a, d, w, cw, o || {}); };
 
   // ---- extra damage is one kind of bonus (December 2026; it used to be Edge and damage)
-  T['Two styles\' extra damage: only the bigger counts, always-on or not'] = async () => {
+  T['Two styles\' extra damage adds up, always-on or not'] = async () => {
     const f = async (abil, form) => { const c = mk({ form, abil, atags: ['Bladed', 'Unarmed'], T: 2, F: 9 }); c.f.kind = 'standard'; if (abil.includes('Clean Line')) c.u.line = { id: c.f.id, n: 1 }; c.hit(); return c.strike(3); };
     const none = await f([], ''), line = await f(['Clean Line'], ''), hand = await f(['Sword Hand'], 'Sword Hand'), both = await f(['Sword Hand', 'Clean Line'], 'Sword Hand');
-    return line - none === 1 && hand - none === 4 && both === hand || [none, line, hand, both];
+    return line - none === 1 && hand - none === 4 && both - none === 5 || [none, line, hand, both];
   };
-  T['Two styles\' extra damage: a bonus already in the numbers gives way to a bigger one'] = async () => {
+  T['Two styles\' extra damage: a bonus already in the numbers stays, and isn\'t counted twice'] = async () => {
     const f = abil => { const c = mk({ form: 'Sword Hand', abil: ['Sword Hand'].concat(abil), atags: ['Bladed', 'Unarmed'], T: 2 }); return sum(c.u, 'edge', 'strike', c.f); };
     const law = mk({ abil: ['Naked Instrument'], atags: ['Bladed'] });
-    return f([]) === 4 && f(['Naked Instrument']) === 3 && sum(law.u, 'edge', 'strike', law.f) === 0 || [f([]), f(['Naked Instrument']), sum(law.u, 'edge', 'strike', law.f)];
+    return f([]) === 4 && f(['Naked Instrument']) === 4 && sum(law.u, 'edge', 'strike', law.f) === 0 || [f([]), f(['Naked Instrument']), sum(law.u, 'edge', 'strike', law.f)];
+  };
+  T['Two styles\' boons, to hit and ignored Armor add up'] = async () => {
+    const f = (abil, what) => { const c = mk({ form: 'Sword Hand', abil: ['Sword Hand'].concat(abil), atags: ['Bladed', 'Unarmed'], T: 3 }); c.f.HP = 90; st(c, c.f, 'Prone', c.u); c.u.gp.forEach(x => { if (what !== 'hit') delete x.if; }); return sum(c.u, what, 'strike', c.f, { kind: 'strike' }); };
+    const r = [f(['Scent of Blood'], 'hit'), f(['Heel on the Neck'], 'hit'), f(['Scent of Blood', 'Heel on the Neck'], 'hit'), f(['Blade at Rest', 'Wisdom'], 'boon'), f(['Part Flesh', "Doctor's Knowledge"], 'pierce')];
+    return r[2] === r[0] + r[1] && r[0] === 1 && r[1] === 2 && r[3] === 2 && r[4] === 3 || r;
   };
   T['A character saved with the old word Edge keeps its talents'] = async () => {
     const c = mk({ abil: ['Momentum'], T: 1, tal: { Momentum: ['The bonus is +3 Edge instead, or your Tier if that\'s higher'] } }); c.u.bandsTurn = 2;
@@ -420,7 +425,7 @@ function tests({ K, X, mk, diff }) {
   T['Kindled Flesh: a computer\'s turn lights it and burns a Fuel'] = async () => { const c = furnace(false, 4); c.f.HP = 200; await X.takeTurn(c.u); return c.u.lit === true && c.u.fuel === 3 || [c.u.lit, c.u.fuel]; };
   T['The fire goes with you into another Form'] = async () => { const c = furnace(true, 1); c.u.form = 'Law of Shape'; const e = sum(c.u, 'edge', 'strike'); await X.burnFuel(c.u); const h = c.u.HP; await X.burnFuel(c.u); return e === 3 && c.u.fuel === 0 && h - c.u.HP === 8 && X.action('Eat').show(c.u) || [e, c.u.fuel, h - c.u.HP]; };
   T['The fire goes with you: Change Form for real'] = async () => { const c = furnace(true, 4); c.u.stances = ['Law of Shape']; const r = await c.run('Change Form', { form: 'Law of Shape' }); const e = sum(c.u, 'edge', 'strike'); c.u.stances = ['Kindled Flesh']; next(c); const b = await c.run('Change Form', { form: 'Kindled Flesh' }), out = await c.run('Put the fire out'); return r === '' && c.G.turn.acts === 1 && e === 3 && b === '' && out === '' && !c.u.lit || [r, e, b, out, c.u.lit]; };
-  T['The fire in another Form: same bonus, best one'] = async () => { const c = furnace(true, 4); c.u.form = 'Law of Shape'; c.u.gp.push({ x: 'edge', n: 4, on: 'strike', src: 'x', tr: 'Another Style', g: 's' }); const a = sum(c.u, 'edge', 'strike'); c.u.atags = ['Bladed']; return a === 4 && sum(c.u, 'edge', 'strike') === 4; };
+  T['The fire in another Form adds to another style\'s damage'] = async () => { const c = furnace(true, 4); c.u.form = 'Law of Shape'; c.u.gp.push({ x: 'edge', n: 4, on: 'strike', src: 'x', tr: 'Another Style', g: 's' }); const a = sum(c.u, 'edge', 'strike'); c.u.atags = ['Bladed']; return a === 7 && sum(c.u, 'edge', 'strike') === 4; };
   T['The fire in another Form: keystones and upgrades stay behind'] = async () => { const c = furnace(true, 0); c.u.form = 'Law of Shape'; ['Throw the Ship', 'Eat Like Three', 'Fire in the Belly'].forEach(n => { c.u.has[n] = 1; }); const e = sum(c.u, 'edge', 'strike'); await c.run('Eat'); const fu = c.u.fuel, ac = c.G.turn.acts; c.u.fuel = 0; const h = c.f.HP; await X.burnFuel(c.u); return e === 3 && fu === 3 && ac === 1 && c.f.HP === h || [e, fu, ac, h - c.f.HP]; };
   T['Ki Rata shuts out the strength, not the hunger'] = async () => { const c = furnace(true, 4); c.u.form = 'Single Point'; c.u.gp.push({ x: 'tag', k: 'focus' }); const e = sum(c.u, 'edge', 'strike'); await X.burnFuel(c.u); return e === 0 && c.u.fuel === 3 || [e, c.u.fuel]; };
   T['The fire goes out when you go down'] = async () => { const c = furnace(true, 4); X.defeat(c.u, c.f); return c.u.lit === false; };
