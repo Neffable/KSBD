@@ -15,7 +15,8 @@ PATHS={'Iron':(6,16,1),'Edge':(10,10,0,'T'),'Breath':(8,12,0,0,1),'Art':(7,12,0)
 # EDGE_PRESS=missed, the default: once a round, Iron gains 1 Flame when a Strike hits it, Edge when a foe misses anyone and
 # Breath when it's Pressed (path_flame). EDGE_PRESS=bloodied goes back to the Edge Path's 1 more Flame from Pressing
 # a bloodied foe, and nothing for the others. RUSH=flame: a Rush is
-# worth 1 more Flame (table.py). LIGHT_FIRST: the extra Flame from a light weapon's first Press each fight.
+# worth 1 more Flame (table.py). LIGHT_FIRST: extra Flame from a light weapon's first
+# Press each fight, a rule until 31 December 2026 (LIGHT_FIRST=1 brings it back).
 # WEAPON_HIT: to-hit for light, medium and heavy weapons. HEAVY_DEF: Defense while wielding a heavy one.
 # ARMOUR_TO: what worn armour adds to, 'armor' or (as it was) 'guard'. ARMOR_CAP: the most Armor a character can have (it was 3). FOE_HP and PC_HP multiply HP, and FOE_GUARD and
 # PC_GUARD add to Guard. FOE_HP=1.2 on top of table.py's quarter more is the half more that the stat blocks in foes.md print.
@@ -24,7 +25,7 @@ AUTO = PRESS != 'roll'
 MOB_PRESS = int(os.environ.get('MOB_PRESS', 2 if AUTO else 0))
 EDGE_PRESS = os.environ.get('EDGE_PRESS', 'missed' if AUTO else '')
 RUSH = os.environ.get('RUSH', 'flame' if AUTO else 'boon')
-LIGHT_FIRST = int(os.environ.get('LIGHT_FIRST', int(AUTO)))
+LIGHT_FIRST = int(os.environ.get('LIGHT_FIRST', 0))
 WEAPON_HIT = [int(x) for x in os.environ.get('WEAPON_HIT', '2,1,0' if AUTO else '1,0,0').split(',')]
 ARMOUR_TO = os.environ.get('ARMOUR_TO', 'armor' if AUTO else 'guard')
 ARMOR_CAP = int(os.environ.get('ARMOR_CAP', 99 if AUTO else 3))
