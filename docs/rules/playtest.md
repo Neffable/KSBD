@@ -4516,6 +4516,32 @@ Wins in 100 for a party of four with one Leisure Kicks fighter. Each fighter fou
 
 `python3 tools/combat-sim/leisure_stairs.py 900` runs the table for both trees.
 
+## Empty Palms, one and many
+
+On 31 December 2026 [Empty Palms](styles.md#empty-palms) took the shape of open hands: one palm that becomes many on the left, many that become one on the right, and a calm middle. Of its 37 abilities 20 are left: 15 went into others and two are gone. The test compares fighters with the same XP: 12, 20, 37, 55 and 76 at Tiers I to V, with the Form.
+
+Wins in 100 for a party of four with one Empty Palms fighter. Each fighter fought 900 times in each kind of fight, which is good to about 2 points.
+
+| Fighter | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| Left: many palms | 63 | 76 | 74 | 79 | 92 |
+| Many Palms branch, before | 61 | 71 | 73 | 78 | 89 |
+| Right: the great palm | 58 | 67 | 76 | 81 | 90 |
+| The Great Palm branch, before | 60 | 69 | 69 | 72 | 87 |
+| Middle: calm | 64 | 72 | 72 | 83 | 91 |
+| Trigram Mantra branch, before | 60 | 68 | 72 | 77 | 88 |
+| Calm, then the great palm | 61 | 69 | 75 | 80 | 91 |
+| Sword Law | 68 | 73 | 71 | 72 | 85 |
+
+- **The left and the middle are up to 6 better than before**, and the great palm up to 9 better from Tier III, where it was weakest.
+- **Alone, the great palm gains most.** From Tier III to V it wins 88 to 93, and it won 70 to 80 before. The left and the middle are within 6 of the old branches.
+- **The weakest route skips the parry.** Both sides and nothing from the middle wins only 62 at Tier III and 67 at Tier IV in a party.
+- **If it's too strong at the table,** the first thing to trim is *Emptiness* opening *YISUN's Open Palm*.
+- **The quickest way to the capstone is 38 XP** with the Form (47 before), through *Emptiness*. The whole tree is 101. Humans and devils pay 1 XP more an ability.
+- **Not played by the script:** pushes, movement, cover, flyers, being Prone and the capstone.
+
+`python3 tools/combat-sim/empty_palms_hands.py 900` runs the table for both trees.
+
 ## Areas against mobs
 
 Until 30 December 2026 an area Strike dealt half damage to a mob, like to anyone else, and took one extra body. A strong Strike at one foe then killed more of a mob than a Wide Arc did. Now a hero's area Strikes deal full damage to mobs, and *Grass Before the Scythe*, which used to do that for Wide Arc, takes one more body from each mob instead.
