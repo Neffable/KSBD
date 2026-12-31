@@ -5098,7 +5098,7 @@
     after.forEach(function (fn) { fn(); });
     return true;
   }
-  // a clash: Break the Answer (Disarms an attacker at Close when you win it)
+  // a clash: Weight of the Blade, from Tier III (Disarms an attacker at Close when you win it)
   function gIntClashWon(t, a) {
     (t.gints || []).forEach(function (c) {
       if (!gIntHas(c, "clashWin") || !onceFree(t, c) || !gIntFits(t, c, a, t, "strike", {})) return;
@@ -5893,7 +5893,7 @@
         if (c.pay) return; // asked below
         var cst = c.foeOnce ? alive(t) ? firstSt(a, t, c.src, c.st) : [] : c.st;
         if (!cst.length) return;
-        if (c.dry) { // Fill Him with Death; the mark is for Death Has No Armour
+        if (c.dry) { // Fill Him with Death; the mark is for the next Strike, which ignores Armor
           (t.by = t.by || {})[a.id + "|" + c.src] = 1;
           t.dryTurn = c.src;
         }
@@ -6239,7 +6239,7 @@
     });
     return ps.length ? { diff: ps.some(function (p) { return p.of !== "bloodied"; }), prey: ps.some(function (p) { return p.of === "quarry"; }) } : null;
   }
-  // a foe that can't walk away from a hero: Killer's Stare, Hatred Is a Leash
+  // a foe that can't walk away from a hero: Killer's Stare, Kill Your Master from Tier III
   function leashedBy(u, c, up) {
     return sideOf("pc").filter(function (p) {
       if (band(u, p) !== 0 && !(u.leash === p.id) || dist(c, p.pos) <= dist(u.pos, p.pos) && !(up > 0)) return false;
@@ -11098,18 +11098,16 @@
     if (at.split !== undefined && others.length) x.nat = d(20);
     var fullA = areaFull(u, at), halfMain = areaHalves(u, t, at);
     var hits = [], main = Object.assign({}, x, { half: halfMain, area: !!at.area });
-    if (at.mobMore) x.mobMore = main.mobMore = at.mobMore; // Grass Before the Scythe
+    if (at.mobMore) x.mobMore = main.mobMore = at.mobMore; // Wide Arc, from Tier III
     if (x.nat) { main.lead = true; u.newNat = 0; } // a reroll of the shared roll counts for everyone in the area
     if (at.mainDmg) main.mainDmg = gv(at.mainDmg, u);
     if (at.mainSt) main.gHit = Object.assign({ label: name }, x.gHit || {}, { st: ((x.gHit && x.gHit.st) || []).concat(at.mainSt) });
-    var allDecl = at.area && gtag(u, "areaDecl") && (w === u.F && w > 0 || !!x.declared || !!u.gdecl);
     var r1 = await strike(u, t, w, main);
     if (at.fist && !u.has["Store the Breath"]) { u.store = 0; u.relOn = false; } // only what the run gave, and only for this blow
     if (at.unleash && u.thirst && !u.feast) { u.thirst = 0; log("pc", nm(u) + "'s weapon has had its fill: Hunger falls to 0 (" + esc(name) + ")."); }
     if (r1 && r1.hit) hits.push(t);
     if (at.useUp && r1 && r1.hit && t.st[at.useUp]) { delete t.st[at.useUp]; if (alive(t)) log("info", nm(t) + " is no longer " + at.useUp + ": " + esc(name) + " used it up."); }
     if (x.nat && u.newNat) { x.nat = u.newNat; u.newNat = 0; }
-    if (allDecl) x.declared = true; // Shape of Ryam
     for (var j = 0; j < others.length; j++) {
       if (!alive(others[j]) || !alive(u)) continue;
       var fullO = fullA && !(at.areaR && !at.full && band(others[j], u) > 0) || others[j].kind === "mob" || at.devilFull && gcond("devil", u, others[j], {});
@@ -11118,7 +11116,7 @@
     }
     if (at.area && [t].concat(others).some(function (f) { return !alive(f); })) await secondHelping(u, t, w);
     if (at.area && hits.length >= 2 && alive(u) && gtag(u, "bladesDrink")) drinkBlades(u, hits.length);
-    if (at.dropStep && alive(u) && hits.some(function (f) { return !alive(f); })) { T().halfStep = 1; log("pc", nm(u) + " may move one band for free, ignoring Withdraw (Grass Before the Scythe)."); }
+    if (at.dropStep && alive(u) && hits.some(function (f) { return !alive(f); })) { T().halfStep = 1; log("pc", nm(u) + " may move one band for free, ignoring Withdraw (" + esc(name) + ")."); }
     // Through Many: the cut goes on into others in the same band or in the line, if it landed
     if (at.alsoMax && r1 && r1.hit) {
       var cut = [], al = null;
@@ -12735,9 +12733,8 @@
       if (near.length && !(u.ctrl === "me" && asks() ? await askModal(u, "House-Sized Boulder", "Throw it to burst over " + [t].concat(near).map(nm).join(", ") + ", for half damage each" + ([t].concat(near).some(function (f) { return f.kind === "mob"; }) ? " (full to a mob)" : "") + "?", [{ label: "Burst", v: true }, { label: "Only " + t.name, v: null }]) : near.length >= 2 || t.kind === "mob")) near = [];
       if (near.length) { o.area = true; o.half = t.kind !== "mob"; log("pc", "It lands like a house."); }
     }
-    var allDecl = near.length && gtag(u, "areaDecl") && w === u.F;
     var r0 = await strike(u, t, w, o), hits = r0 && r0.hit ? 1 : 0;
-    for (var i = 0; i < near.length; i++) if (alive(near[i]) && alive(u)) { var r1 = await strike(u, near[i], w, { label: o.label, area: true, half: near[i].kind !== "mob", noPay: true, unpaid: true, declared: allDecl }); if (r1 && r1.hit) hits++; }
+    for (var i = 0; i < near.length; i++) if (alive(near[i]) && alive(u)) { var r1 = await strike(u, near[i], w, { label: o.label, area: true, half: near[i].kind !== "mob", noPay: true, unpaid: true }); if (r1 && r1.hit) hits++; }
     if (near.length && hits >= 2 && gtag(u, "bladesDrink")) drinkBlades(u, hits);
   }
 

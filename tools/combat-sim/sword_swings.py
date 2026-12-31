@@ -1,0 +1,93 @@
+"""Sword Law as four swings (rows of 5, 5, 5, then three keystones) against the branches it had until 31 December 2026, for the same XP, in table.py's fights.
+
+python3 tools/combat-sim/sword_swings.py N [t=12345] [plans] [routes] [only=a,b]   levers: split2=4, drops=2, grass=3 (the Tier each folded part comes with), side4=1 (keystones open each other)
+
+Not played: pushes, movement, hazards, cover, Prone, Weight of the Blade's interrupt, Cleaving Line's reach, Let Us Cut God against higher Tiers, The Hand Becomes the Sword, ignoring Armor after Fill Him with Death, the capstone.
+"""
+import statistics as st, sys
+from multiprocessing import Pool
+import builds as b, pilgrim as p, diamond_soul as ds
+XP = {1: 12, 2: 20, 3: 37, 4: 55, 5: 76}
+OPT = dict(a.split('=') for a in sys.argv[1:] if '=' in a and a[:2] != 't=')
+L = lambda n, d: int(OPT.get(n, d))
+R = [['TS','NS','NI','ST','WA'], ['KM','WB','CG','CW','BG'], ['NH','SD','SB','BF','CL'], ['FD','HS','GS']]
+KEY = set(R[3]); NT = {n: i + 1 for i, r in enumerate(R) for n in r} | {'CAP': 5}; NEED = {n: set() for n in NT}
+for i in (0, 1):
+    for a, c in zip(R[i], R[i+1]): NEED[c].add(a)
+for a, c in zip(R[1][1:], R[1]): NEED[c].add(a)   # second swing: right to left
+for a, c in zip(R[2], R[2][1:]): NEED[c].add(a)   # third: left to right
+for a, c in (('NH','FD'),('SD','FD'),('SB','HS'),('BF','HS'),('CL','GS')): NEED[c].add(a)
+if L('side4', 1): NEED['HS'].add('GS'); NEED['FD'].add('HS')
+OT = dict(NI=(1,''), ST=(1,''), HB=(2,'NI'), IW=(2,'NI'), WB=(2,'NI'), CG=(2,'NI'), SB=(3,'HB IW'), BF=(3,'IW'), BA=(3,'IW'), HS=(4,'SB BF'), SM=(4,'SB'),
+  WA=(1,''), WS=(1,''), BG=(2,'WA'), WH=(2,'WA'), CW=(2,'WA WS'), CL=(3,'BG WH'), SW=(3,'BG+HB'), GR=(3,'WH'), GS=(4,'CL SW'),
+  TS=(1,''), NS=(1,''), KM=(2,'TS'), FT=(2,'TS'), LM=(2,'NS'), NH=(3,'KM FT'), HL=(3,'KM'), SD=(3,'NS NH'), FD=(4,'NH HL'), DA=(4,'FD'), CAP=(5,''))
+def ok(n, got): return len(got & KEY) >= 2 if n == 'CAP' else not NEED[n] or bool(NEED[n] & got)
+def ook(n, got):
+    if n == 'CAP': return len(got & KEY) >= 2
+    q = OT[n][1]; return not q or (set(q.split('+')) <= got if '+' in q else bool(set(q.split()) & got))
+def buy(order, new):
+    tier = NT.get if new else lambda n: OT[n][0]; o = ok if new else ook
+    cost = lambda n: tier(n) + 2 + 2 * (n in KEY); got, spent, out = [], 6, {}
+    for T in XP:
+        while True:
+            n = next((n for n in order if n not in got and tier(n) <= T and o(n, set(got))), None)
+            if n is None or spent + cost(n) > XP[T]: break
+            got.append(n); spent += cost(n)
+        out[T] = (list(got), XP[T] - spent)
+    return out
+def make(got, T, new):
+    h = lambda n: n in got; f = lambda new_n, t, old_n: (h(new_n) and T >= t) if new else h(old_n)
+    m = dict(edge=2 + (T >= 3) + h('NI'), hp_t=1, momentum=1, hesitate=True, pen=int(h('CG') if new else h('IW')))
+    if h('NS'): m['def'] = 1
+    if h('WB'): m['heavy'] = True
+    if h('BF'): m['fearless'] = 'all'
+    if h('SB'): m['split'] = 2 if f('SB', L('split2', 4), 'SM') else 1.5
+    if h('WA'): m['arc'] = 'full' if h('GS') else 'half'
+    if h('WA') and f('WA', L('grass', 3), 'GR'): m['grass'] = 1
+    if h('TS'): m['first_boon'] = 1; m['no_guard'] = 'drops' if f('TS', L('drops', 2), 'FT') else True
+    if h('KM'): m['hate'] = True
+    if h('NH'): m['steady'] = 'half'
+    if h('SD'): m['soaked'] = 2
+    if h('FD'): m.update(strike_st='Dazed', st_first=True, st_cost=0, deathly=True)
+    return m
+NEW = {'left: they can’t leave': 'TS NS KM WB NH SD FD NI CG SB HS CAP BF WA',
+ 'middle: how hard': 'NI TS CG WB SB BF HS NS KM NH FD CAP SD WA',
+ 'right: how many': 'WA NI BG CW CL CG SB GS HS CAP BF NS WB',
+ 'straight, then wide': 'NI NS CG SB HS FD CAP BF WB KM TS NH SD',
+ 'the whole path': 'WA NI BG CW CG WB KM NH SD SB BF CL GS HS FD CAP',
+ 'mix': 'NI TS CG KM SB NH BF FD HS CAP NS WB SD WA CW'}
+OLD = {'now, Weight': 'NI NS IW WB SB BF SM HS TS KM NH FD CAP FT',
+ 'now, Shape': 'WA NI WH IW GR CL BF GS SB SM HS CAP NS',
+ 'now, Command': 'TS NS KM FT NH SD FD NI IW BF SB HS CAP SM',
+ 'now, best mix': 'NI TS IW KM BF NH SB FD SM HS CAP FT NS SD WB'}
+PL = {n: (buy(o.split(), True), True) for n, o in NEW.items()} | {n: (buy(o.split(), False), False) for n, o in OLD.items()}
+for n, (pl, new) in PL.items():
+    b.BUILDS[n] = lambda T, pl=pl, new=new: make(set(pl[T][0]), T, new); b.HOME[n] = 'Sword Law'
+def quickest(new):
+    """Cheapest XP to the capstone, Form counted, and how many different cheapest ways."""
+    import heapq
+    ns = [n for n in (NT if new else OT) if n != 'CAP']; o = ok if new else ook; t = NT.get if new else lambda n: OT[n][0]
+    q = [(3, ())]; seen = set(); best = None; ways = 0
+    while q:
+        c, g = heapq.heappop(q)
+        if best and c > best: break
+        if g in seen: continue
+        seen.add(g); s = set(g)
+        if len(s & KEY) >= 2: best = c; ways += 1; continue
+        for n in ns:
+            if n not in s and o(n, s): heapq.heappush(q, (c + t(n) + 2 + 2 * (n in KEY), tuple(sorted(s | {n}))))
+    return best + 7, ways
+if __name__ == '__main__':
+    N = next((int(a) for a in sys.argv[1:] if a.isdigit()), 1000); tiers = [int(x) for x in next((a[2:] for a in sys.argv if a.startswith('t=')), '12345')]
+    if 'routes' in sys.argv: print('quickest now', quickest(False), 'new', quickest(True)); sys.exit()
+    if 'plans' in sys.argv:
+        for n, (pl, _) in PL.items():
+            for T in XP: print(f'{n:22s}', T, 'left', pl[T][1], *pl[T][0])
+        sys.exit()
+    names = ['Bare engine', 'Cutting, every cut', *PL]
+    if 'only' in OPT: names = [n for n in names if any(w in n for w in OPT['only'].split(','))]
+    F = dict(party=b.MIXED, alone=ds.SOLO)
+    jobs = [(m, T, e, n, N) for m in F for T in tiers for n in names for e in F[m]]
+    with Pool() as pool: won = dict(zip(jobs, pool.map(p.cell, jobs, 2)))
+    print(f'{"wins in 100":24s}' + ''.join(f'{m[:5] + str(T):>8s}' for m in F for T in tiers))
+    for n in names: print(f'{n[:23]:24s}' + ''.join(f'{100 * st.mean(won[m, T, e, n, N] for e in F[m]):8.1f}' for m in F for T in tiers), flush=True)

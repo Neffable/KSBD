@@ -103,7 +103,7 @@ const srv = http.createServer((q, s) => {
     }, [nodes, form, loadout, more]);
     await p.reload(); await p.waitForTimeout(300);
     await p.locator('#ksbd-creator .kc-step').nth(1).click(); // any press saves the build as the page now reads it
-    const out = await p.evaluate(key => { const s = JSON.parse(localStorage[key]), h = Object.values(JSON.parse(localStorage['ksbd-play-roster-v1'] || '{}')).find(x => x.name === 'Old Hand'); return { nodes: s.nodes, form: s.form, loadout: s.loadout, newRoads: s.newRoads, newWeb: s.newWeb, newRings: s.newRings, newSea: s.newSea, newPoint: s.newPoint, newWings: s.newWings, newMoon: s.newMoon, newFire: s.newFire, newFlake: s.newFlake, newOak: s.newOak, newSpiral: s.newSpiral, newBow: s.newBow, newEight: s.newEight, oldFist: s.oldFist, newRain: s.newRain, newStairs: s.newStairs, newPalms: s.newPalms, newShard: s.newShard, newPlant: s.newPlant, play: h && { form: h.form, clan: h.clan, abil: h.abil, actions: h.plan.actions.map(x => x.name) } }; }, key);
+    const out = await p.evaluate(key => { const s = JSON.parse(localStorage[key]), h = Object.values(JSON.parse(localStorage['ksbd-play-roster-v1'] || '{}')).find(x => x.name === 'Old Hand'); return { nodes: s.nodes, form: s.form, loadout: s.loadout, newRoads: s.newRoads, newWeb: s.newWeb, newRings: s.newRings, newSea: s.newSea, newPoint: s.newPoint, newWings: s.newWings, newMoon: s.newMoon, newFire: s.newFire, newFlake: s.newFlake, newOak: s.newOak, newSpiral: s.newSpiral, newBow: s.newBow, newEight: s.newEight, oldFist: s.oldFist, newRain: s.newRain, newStairs: s.newStairs, newPalms: s.newPalms, newShard: s.newShard, newPlant: s.newPlant, newSwings: s.newSwings, play: h && { form: h.form, clan: h.clan, abil: h.abil, actions: h.plan.actions.map(x => x.name) } }; }, key);
     await c.close(); return out;
   };
   const full = ['root', 'Chariot Sprint', 'Never Tires', 'Run It Down', 'Herd Sense', 'Close and Pin', 'Without Harm', 'Quelling Finger', 'Quarry Taken', 'Constitution', 'Hardship', 'Store the Breath', 'Evil-Quelling Fist', 'cap'];
@@ -264,6 +264,15 @@ const srv = http.createServer((q, s) => {
   old = await oldSave({ [MP]: ['root'] }, MP, [], { plant: undefined }); A.equal(old.newPlant, false);
   old = await oldSave({ [MP]: STEMS }, MP); A.deepEqual(old.nodes[MP], STEMS); A.equal(old.newPlant, false); // one leaf opens both flowers, and two flowers the great one
   A.deepEqual((await oldSave({ [MP]: ['root', 'Cripple the Arm', 'No Going Back', 'Bare the Nerve', 'Unclench the Fist'] }, MP)).nodes[MP], ['root', 'Cripple the Arm', 'No Going Back', 'Bare the Nerve']); // the roots never reach the leaves
+  // Sword Law as four swings (31 December 2026): the same, and what another tree needs is Naked Instrument
+  const SL = 'Sword Law', AHEAD = ['root', 'Wide Arc', 'Break the Ground', 'Cleaving Line', 'God of Shapes', 'The Hand Becomes the Sword', 'cap'];
+  old = await oldSave({ [SL]: ['root', 'Naked Instrument', 'Iron Wrist', 'Splitting Blow', 'Split the Mountain'] }, SL, ['t:' + SL + ':Splitting Blow'], { swings: undefined });
+  A.deepEqual(old.nodes[SL], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newSwings, true); A.equal(old.play.form, 'Law of Shape');
+  old = await oldSave({ [SL]: ['root', 'Naked Instrument', 'Wide Arc'], 'The Art of Cutting': ['root', 'Clean Line', "Ryam's Lesson"] }, SL, [], { swings: undefined });
+  A.deepEqual(old.nodes[SL], ['root', 'Naked Instrument']); A(old.nodes['The Art of Cutting'].includes("Ryam's Lesson"), "Ryam's lesson stays"); A.equal(old.newSwings, true);
+  old = await oldSave({ [SL]: ['root'] }, SL, [], { swings: undefined }); A.equal(old.newSwings, false);
+  old = await oldSave({ [SL]: AHEAD }, SL); A.deepEqual(old.nodes[SL], AHEAD); A.equal(old.newSwings, false); // straight ahead, then along the last swing to a second keystone
+  A.deepEqual((await oldSave({ [SL]: ['root', 'Thought Is Slower', 'Kill Your Master', 'Weight of the Blade'] }, SL)).nodes[SL], ['root', 'Thought Is Slower', 'Kill Your Master']); // never back along a swing
   // the Words of the Art a character knows reach play mode with them (Hardness, Re-align)
   { const c = await b.newContext(), p = await c.newPage(); await p.goto(U + '/rules/creator/'); await p.locator('#ksbd-creator [data-act=template]').first().click();
     await p.evaluate(() => { KSBDCreator.S.name = 'Word Knower'; }); await p.locator('#ksbd-creator .kc-step').nth(1).click();

@@ -87,61 +87,6 @@ def _spray(seed, count, w, h, draw):
     return "".join(draw(next(r) * w, next(r) * h, next(r)) for _ in range(count))
 
 
-# ------------------------------------------------------------ Sword Law: great steps up to a throne. Never step back
-
-def sword_law(tall, H):
-    names = [["Weight"], ["Shape"], ["Command"]]
-    if tall:
-        G = _columns(H, names, up=True)
-        w, h = G["w"], G["h"]
-        art = gradient("sltA", [(0, "#6b1a12"), (1, "#160c0b")]) + rect(0, 0, w, h, "url(#sltA)")
-        n = 9
-        for i in range(n):  # each step a little further off
-            y = h - (i + .3) * h * .94 / n
-            m = i * 9
-            art += polygon([(m, y), (w - m, y), (w - m + 5, y + 16), (m - 5, y + 16)], INK, 2, "#6d625b")
-            art += polygon([(m - 5, y + 16), (w - m + 5, y + 16), (w - m, h), (m, h)], INK, 2, "#2f2826" if i % 2 else "#352d2a")
-        art += polygon([(150, h), (216, h), (196, 66), (170, 66)], fill="#8e1d14", more=' opacity=".75"')
-        G["art"] = art + _throne(w / 2, 64, .62)
-        return G
-    rise = 132
-    xs = {1: [262], 2: [412, 548], 3: [702, 838], 4: [1010]}
-    zones = {}
-    for T, cols in xs.items():
-        top = 556 - rise * (T - 1)
-        for b in range(3):
-            n = len(H.get((b, T), []))
-            y = 262 + b * 186 if T == 4 else top + 34 + b * 118 + (30 if T == 1 else 0)
-            zones[b, T] = [[cols[0], y], [cols[0], y + 62]] if len(cols) == 1 else [[cols[0], y], [cols[1], y], [cols[1], y + 58], [cols[0], y + 58]][:max(2, n)]
-    G = _wide(940, [92, 800], [1010, 104], zones, "h")
-    art = gradient("slwA", [(0, "#7a1d13"), (.6, "#2a100d"), (1, "#120b0a")]) + rect(0, 0, W, 940, "url(#slwA)")
-    art += circle(1010, 90, 250, "#c4381f", ' opacity=".28"') + circle(1010, 90, 170, "#e8642f", ' opacity=".25"')
-    edges = [(0, 172, 688), (172, 338, 556), (338, 626, 424), (626, 912, 292), (912, W + 6, 160)]
-    for i, (a, b, y) in enumerate(edges):
-        art += polygon([(a, y), (b, y), (b, 946), (a, 946)], INK, 3, ["#211b1a", "#28211f", "#2f2725", "#372d2a", "#40332f"][i])
-        art += polygon([(a, y), (b, y), (b, y + 13), (a, y + 13)], INK, 2, "#83766d")
-        for k in range(1, 7):  # courses of stone
-            yy = y + 13 + k * 118
-            if yy < 940:
-                art += path(f"M{a} {yy} H{b}", "#0c0908", 2, more=' opacity=".6"')
-    # what's been cut down on the way up
-    art += "".join(path(f"M{x} {y} q{10 + 12 * k} 40 {4 * k} {70 + 26 * k} q-16 -30 -26 -50 q4 40 -10 80 q-14 -60 -8 -120 Z", fill="#a01c13", more=' opacity=".7"')
-                   for x, y, k in ((300, 556, 1), (590, 424, 3), (690, 292, 1.5), (880, 292, 2.6), (950, 160, 2.2), (1110, 160, 3.4)))
-    G["art"] = art + _throne(1010, 112, .78)
-    G["tiers"] = [[190, 588, 1], [356, 456, 2], [644, 324, 3], [930, 192, 4]]
-    G["labels"] = [[1010, 262 + b * 186 + 62, names[b], b] for b in range(3)]
-    return G
-
-
-def _throne(x, y, s):
-    return moved(polygon([(-92, 60), (-92, -34), (-74, -52), (-60, -34), (-60, -84), (-40, -116), (-20, -88), (0, -132), (20, -88), (40, -116), (60, -84), (60, -34), (74, -52), (92, -34), (92, 60)],
-                         INK, 3, "#1c1615") + polygon([(-50, 60), (-50, -70), (50, -70), (50, 60)], INK, 2, "#701910"), x, y, 0, s)
-
-
-def n0(v):
-    return str(round(v, 1))
-
-
 # ------------------------------------------------------------ Head of John: a head with three studs, and no body
 
 def head_of_john(tall, H):
@@ -219,6 +164,10 @@ def purities(tall, H):
     return G
 
 
+def n0(v):
+    return str(round(v, 1))
+
+
 # ------------------------------------------------------------ Murderous Blade: blood running off the edge
 
 def murderous_blade(tall, H):
@@ -264,7 +213,6 @@ def murderous_blade(tall, H):
 
 
 FIGURES = {
-    "Sword Law": (sword_law, look("#ff6a3d", "#7a1d10", "#1b1412", "#8a7468", "#d9c6b4")),
     "Head of John": (head_of_john, look("#ffc861", "#6b4417", "#1b130d", "#94765a", "#fbe6cb")),
     "Twenty Five Purities Path": (purities, look("#ffe07a", "#4a3f9c", "#12142c", "#7f86c4", "#fff0b8", fs="9.4px")),
     "Murderous Blade": (murderous_blade, look("#ff4a3a", "#7d100c", "#170b0a", "#94544c", "#f5c3b9")),
