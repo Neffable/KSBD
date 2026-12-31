@@ -83,7 +83,7 @@
       spiral: 1, newSpiral: false, // Vertigo Bullet as a spiral, and whether to say so (see newSpiral)
       flake: 1, newFlake: false, // Flying Snow as a snowflake, and whether to say so (see newFlake)
       eyes: 1, newEyes: false, // Twenty Five Purities as eyes within eyes, and whether to say so (see newEyes)
-      cuts: 1, newCuts: false, // the Art of Cutting as crossing cuts, and whether to say so (see newCuts)
+      cuts: 2, newCuts: false, // the Art of Cutting as crossing cuts, and whether to say so (see newCuts)
       swings: 3, newSwings: false, oldSwings: false, // Sword Law as six swings (1 was four), whether to say so, and whether they learned it when steps went straight ahead (see newSwings)
       plant: 1, newPlant: false, // Medicine Palm as one plant, and whether to say so (see newPlant)
       bow: 1, newBow: false, // Shivering Arrow as a bow, and whether to say so (see newBow)
@@ -133,7 +133,7 @@
     if (s.spiral !== 1) b.spiral = 0; // and a gunfighter theirs (newSpiral)
     if (s.flake !== 1) b.flake = 0; // and a dancer of Flying Snow theirs (newFlake)
     if (s.eyes !== 1) b.eyes = 0; // and a reader of the Purities theirs (newEyes)
-    if (s.cuts !== 1) b.cuts = 0; // and a student of Cutting theirs (newCuts)
+    if (s.cuts !== 2) b.cuts = 0; // and a student of Cutting theirs (newCuts)
     if (!s.swings) b.swings = 0; // and a Sword Law fighter theirs (newSwings)
     if (s.plant !== 1) b.plant = 0; // and a doctor theirs (newPlant)
     if (s.bow !== 1) b.bow = 0; // and an archer theirs (newBow)
@@ -770,10 +770,10 @@
     return straight.some(function (col) { var i = col.indexOf(id); return i > 0 && has(t, col[i - 1]); });
   }
 
-  // And the Art of Cutting became crossing cuts, with seven abilities fewer. The same again.
+  // And the Art of Cutting became crossing cuts. The same again.
   function newCuts() {
-    if (S.cuts === 1) return;
-    S.cuts = 1;
+    if (S.cuts === 2) return;
+    S.cuts = 2; // 1: the same cuts, for a few hours, with six abilities joined to others
     S.newCuts = onlyNeeded(CUTTING);
   }
 

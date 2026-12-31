@@ -675,7 +675,7 @@
   var GROWN = {
     cutter: [
       { d: { HP: 4, guard: 1, edge: 2, F: 1, vigmax: 1 }, at: { Grace: 4 }, abil: ["Still Mind", "All or Nothing"], buys: "Grace 4. Rung 2: Still Mind. Node: All or Nothing." },
-      { d: { HP: 8, guard: 2, edge: 4, F: 2, vigmax: 2 }, at: { Grace: 5 }, abil: ["Still Mind", "All or Nothing", "Read the Line", "Through the Guard", "Steady Grip"], load: ["Through the Guard"], gen: { "Through the Guard": "Strike one foe. For this Strike, treat its Guard as 3 lower and deal +2 damage. You can use this once per fight on each foe." }, buys: "Grace 5. Rung 3: Read the Line. Nodes: All or Nothing, Through the Guard, Steady Grip." }
+      { d: { HP: 8, guard: 2, edge: 4, F: 2, vigmax: 2 }, at: { Grace: 5 }, abil: ["Still Mind", "All or Nothing", "Read the Line", "Through the Guard", "Guard Means Nothing"], load: ["Through the Guard"], gen: { "Through the Guard": "Strike one foe. For this Strike, treat its Guard as 2 lower and deal +2 damage. You can use this once per fight on each foe.", "Guard Means Nothing": "Through the Guard treats the target's Guard as 3 lower instead of 2." }, buys: "Grace 5. Rung 3: Read the Line. Nodes: All or Nothing, Through the Guard, Guard Means Nothing." }
     ],
     monk: [
       { d: { HP: 5, guard: 1, edge: 1, F: 1, vigmax: 1 }, at: { Might: 4 }, abil: ["Hundred Fists", "Into the Next One"], load: ["Hundred Fists"], buys: "Might 4. Rung 2: Hundred Fists. Node: Into the Next One." },
@@ -708,7 +708,7 @@
   });
   Object.assign(TEXT, {
     "Still Mind": "Once a round, when you would be Dazed, Pacified or given Hatred, you can ignore that one effect.",
-    "All or Nothing": "Your Declared Strikes deal extra damage equal to half your Tier (rounded up), plus 1.",
+    "All or Nothing": "Your Declared Strikes deal extra damage equal to half your Tier (rounded up).",
     "Read the Line": "After you Press a foe, your next Strike against it this turn gets +2 to hit.",
     "Steady Grip": "Your Strikes get +4 to hit against a foe you Pressed this turn.",
     "Hundred Fists": "Make three Presses against foes at Close, no more than two of them against the same foe.",
@@ -930,15 +930,14 @@
     "Already Gone": ["Afterimage becomes a passive. It works once a round and no longer uses your interrupt. It still counts as an interrupt for Cut Between Moments", "Afterimage becomes a passive. It works once a round and no longer uses your interrupt. It still counts as an interrupt for *Cut Between Moments*", "Once a round, when an attack misses you, move one band away. This doesn't use your interrupt"],
     "Two Steps": ["Half-Step also works after a Strike, hit or miss", "After a Strike, hit or miss, move one band for free. The move ignores Withdraw, and no interrupt can answer it"],
     "Ahead of the Blade": ["If you have more Flame than a foe once you've Pressed it, that Press gives two stacks of The Line", "If you have more Flame than a foe once you've Pressed it, gain a stack of The Line against it. This is on top of the one from Clean Line, and works without it"],
-    "Meti's Infinite Edge": ["When your Strike crits, it deals its damage twice", "When your Strike crits, or a Declared Strike hits, it deals its damage twice"],
+    // for a few hours on 31 December 2026 these four had their upgrades built in
+    "Meti's Infinite Edge": ["When your Strike crits, or a Declared Strike hits, it deals its damage twice", "When your Strike crits, it deals its damage twice"],
+    "All or Nothing": ["Your Declared Strikes deal extra damage equal to half your Tier (rounded up), plus 1.", "Your Declared Strikes deal extra damage equal to half your Tier (rounded up)."],
+    "Return to the Scabbard": ["Twice a fight, sheathe your blade mid-fight", "Once a fight, sheathe your blade mid-fight"],
     "Second Breath": ["+1 HP per Tier. Also gain 1 Flame the first time you're bloodied each fight", "+1 HP per Tier. Start each fight with +1 Flame"],
     "Every Palm Lands": ["When every palm of a flurry hits, gain 1 Flame", "When every palm of a flurry hits, the last one deals 1 more damage", "When every palm of a flurry hits, throw one more"],
     "Fire in the Belly": ["If you're burning empty at the start of your turn, gain 1 Flame", "While you're burning empty, your Strikes deal +2 damage", "Empty Belly's extra damage is your Tier, not 2"],
-    "Through the Guard": ["Once against each foe, Strike at its Guard − 2 with +2 damage", "Strike one foe. For this Strike, treat its Guard as 2 lower and deal +2 damage. You can use this once per fight on each foe", "Strike one foe. For this Strike, treat its Guard as 3 lower and deal +2 damage. You can use this once per fight on each foe"],
-    "All or Nothing": ["Your Declared Strikes deal extra damage equal to half your Tier (rounded up).", "Your Declared Strikes deal extra damage equal to half your Tier (rounded up), plus 1."],
-    "Return to the Scabbard": ["Once a fight, sheathe your blade mid-fight", "Twice a fight, sheathe your blade mid-fight"],
-    "Cut the Thread": ["The target loses 2 Flame.", "The target loses 2 Flame. From Tier II, it loses 4 instead. The cut also ends one ongoing Art effect on it."],
-    "Between Moments": ["Once a round, act out of turn order right after an ally.", "Once a round, act out of turn order right after an ally. Also, once a round, when you use any interrupt, a foe at Close loses 1 Flame."],
+    "Through the Guard": ["Once against each foe, Strike at its Guard − 2 with +2 damage", "Strike one foe. For this Strike, treat its Guard as 3 lower and deal +2 damage. You can use this once per fight on each foe", "Strike one foe. For this Strike, treat its Guard as 2 lower and deal +2 damage. You can use this once per fight on each foe"],
     "Unhurried Feet": ["Every move you make ignores difficult features: your free move, a Sprint, a Rush, Half-Step and Afterimage alike", "Every move you make ignores difficult features: your free move, a Sprint, a Rush, *Half-Step* and *Afterimage* alike", "Once a fight, ignore difficult features on all your moves for one turn"],
     "Imperceptible": ["No interrupts can be used against you during your turn", "No interrupts can be used against you during your turn, except for a clash of wills"],
     "I Already Knew": ["Once a fight, when the eye would hurt you, gain that much Flame instead", "Once a fight, when the eye would hurt you, it doesn't", "Once a round, when the eye would hurt you, put the pain off until the end of your next turn. If you hit with a Strike before then, you lose only half as much (rounded down). You can't put off another pain while one is waiting"],
@@ -5844,7 +5843,7 @@
     var also = plainStyleDmg(a), put = function (n, src, tr) { if (n) also.push(styleDmg(n, src, tr)); };
     if (formUp(a) >= 2 && gcond("bigger", a, t, gx || {})) put(2, "Burning Crown", WALL);
     if (divine && gtag(a, "divineDeep")) put(a.T, "Holy Fire Burns Deep", WALL);
-    if (a.has && a.has["All or Nothing"] && o.declared) put(Math.ceil(a.T / 2) + 1, "All or Nothing", CUTTING);
+    if (a.has && a.has["All or Nothing"] && o.declared) put(Math.ceil(a.T / 2), "All or Nothing", CUTTING);
     if (o.line && o.line.id === t.id) put(o.line.n, "The Line", CUTTING);
     if (o.hands) { dmg += handsDmg(a, o); notes.push("the killing blow +" + handsDmg(a, o)); }
     if (o.road) { dmg += o.road; notes.push((gtag(a, "roadAll") ? "Every Mile Behind It +" : "Road Behind the Blow +") + o.road); }
@@ -9758,7 +9757,9 @@
         if (h.abil.indexOf(n) >= 0) afx(n).fx.forEach(function (x) { u.gp.push(Object.assign({ src: n, tr: "Wall of Throne", g: "d" }, x)); });
       });
       h.abil.forEach(function (n) { var q = afx(n); if (q && q.clan && q.t === "I" || n === "Flicker Away") (q.fx || []).forEach(function (x) { u.gints.push(Object.assign({ src: n, once: q.once, cost: q.c || 0, text: TEXT[n] || q.text || "", rest: "" }, x)); }); });
-      u.gacts = Object.keys(h.gen || {});
+      u.gacts = Object.keys(h.gen || {}).filter(function (n) { return h.loadout.indexOf(n) >= 0; });
+      // an upgrade of one of those goes with it
+      if (h.gen) h.abil.forEach(function (n) { var q = afx(n); if (q && h.gen[q.up]) (q.fx || []).forEach(function (x) { if (x.x === "rider") (u.riders[x.to] = u.riders[x.to] || []).push(x); }); });
       clanSetup(u); if (!h.lootKit) return;
       h = h.lootKit;
     } // a quick-start hero runs on the hand-written code, and only a relic they've found from the rules
@@ -12604,6 +12605,7 @@
     Object.keys(HEROES).forEach(function (k) {
       var h = HEROES[k];
       if (!h.custom && !h.lootKit && !h.gen) return;
+      Object.keys(h.gen || {}).forEach(function (n) { if (!TEXT[n] && h.loadout.indexOf(n) < 0) TEXT[n] = h.gen[n]; }); // a passive or an upgrade: only its words
       if (h.gen && !h.lootKit) h = { gen: h.gen, loadout: Object.keys(h.gen), abil: [] }; else if (!h.custom) h = h.lootKit; else nameSpells(h);
       var texts = Object.assign({}, h.gen);
       ((h.plan && h.plan.actions) || []).forEach(function (x) { texts[x.name] = x.text; });

@@ -4961,26 +4961,19 @@ The second is the heroes' side: all twelve other Disciplines with no martial tre
 
 ## The Art of Cutting as crossing cuts
 
-Since 31 December 2026 the tree is straight cuts that cross, with 28 abilities where it had 35. *Sever the Distance* is gone and *Divide the Many* is called *Steady Grip*. Six others became part of an ability that stayed:
+Since 31 December 2026 the tree is straight cuts that cross, with 34 abilities where it had 35. *Sever the Distance* is gone and *Divide the Many* is called *Steady Grip*. Four upgrades became abilities of their own, because you can now reach them without what they used to improve: *Two Steps*, *Already Gone*, *The Shade Cuts* and *Ahead of the Blade*. *First Cut* ignores 2 Armor, up from 1.
 
-- *Ryam's Lesson* in *All or Nothing*: half your Tier in damage, and 1 more.
-- *Guard Means Nothing* in *Through the Guard*: Guard − 3.
-- *Never Fully Drawn* in *Return to the Scabbard*: twice a fight.
-- *Unravel* in *Cut the Thread*, from Tier II: 4 Flame, and it ends an Art effect.
-- *Cut Between Moments* in *Between Moments*.
-- *Unbroken Stream* in *Meti's Infinite Edge*.
-
-Four upgrades became abilities of their own, because you can now reach them without what they used to improve: *Two Steps*, *Already Gone*, *The Shade Cuts* and *Ahead of the Blade*. *First Cut* ignores 2 Armor, up from 1.
+For a few hours that day the tree had 28 abilities, with *Ryam's Lesson*, *Guard Means Nothing*, *Never Fully Drawn*, *Unravel*, *Cut Between Moments* and *Unbroken Stream* built into others. Ethan asked for them as abilities of their own again.
 
 Each fighter spends the same XP on one way down the tree. Wins out of 100, 1,200 fights for each foe group:
 
 | Way down | Party I | II | III | IV | V | Alone I | II | III | IV | V |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | The three branches, before | 58 | 70 | 72 | 82 | 95 | 75 | 75 | 84 | 99 | 99 |
-| Down the left edge (damage) | 54 | 71 | 74 | 92 | 95 | 71 | 79 | 87 | 100 | 99 |
-| Left of the middle | 56 | 71 | 74 | 83 | 94 | 68 | 77 | 86 | 98 | 99 |
-| Down the middle (movement) | 53 | 61 | 57 | 63 | 84 | 64 | 67 | 60 | 68 | 88 |
-| Down the right edge (control) | 52 | 64 | 63 | 63 | 78 | 64 | 68 | 68 | 68 | 71 |
+| Down the left edge (damage) | 54 | 66 | 70 | 90 | 95 | 71 | 71 | 78 | 99 | 99 |
+| Left of the middle | 56 | 65 | 67 | 72 | 95 | 70 | 71 | 75 | 80 | 99 |
+| Down the middle (movement) | 55 | 61 | 57 | 61 | 77 | 70 | 67 | 63 | 66 | 70 |
+| Down the right edge (control) | 52 | 64 | 56 | 59 | 75 | 64 | 68 | 60 | 64 | 65 |
 | Sword Law, four ways | 58 to 61 | 66 to 73 | 67 to 74 | 75 to 81 | 88 to 93 | 76 to 81 | 70 to 87 | 75 to 84 | 81 to 96 | 94 to 99 |
 
 The harder fights of [Sword Law's test](#sword-law-as-six-swings):
@@ -4988,14 +4981,14 @@ The harder fights of [Sword Law's test](#sword-law-as-six-swings):
 | Way down | Party IV | V | Alone IV | V |
 | --- | --- | --- | --- | --- |
 | The three branches, before | 16 | 39 | 91 | 96 |
-| Down the left edge (damage) | 29 | 41 | 98 | 97 |
-| Left of the middle | 17 | 39 | 92 | 97 |
+| Down the left edge (damage) | 28 | 41 | 95 | 97 |
+| Left of the middle | 7 | 40 | 36 | 97 |
 | Sword Law, four ways | 6 to 8 | 19 to 26 | 29 to 55 | 46 to 67 |
 
 - **Level with Sword Law up to Tier III, ahead from Tier IV,** for a fighter who goes down the left side. That's the aim for these two styles.
 - **The left edge is much stronger at Tier IV than before,** because *The Life Cut* and *Meti's Infinite Edge* now stand on the same cut.
 - **The second point of Armor hardly shows.** With *First Cut* at 1 Armor every number is within 2 points of these. Few foes in these fights wear enough for it to matter.
-- **Folding the first five back in changes little:** 4 points at most. The two that show are the extra damage and the lower Guard.
+- **Splitting the six out again costs up to 9 points at Tiers II and III on the left edge,** because each is paid for on its own. It costs left of the middle more at Tier IV, because that way reaches its keystone a Tier later.
 - **The middle and the right look weak here, but most of what they do isn't played:** movement, reach, taking Flame, the gambits and the interrupts. Before, those branches weren't measured at all.
 
 `python3 tools/combat-sim/cutting_cuts.py 1200` runs it. Add `hard` for the second table and `form=1` for *First Cut* at 1 Armor.
