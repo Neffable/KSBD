@@ -842,10 +842,13 @@
   .ktree-side__form { grid-area: 1 / 2; padding-top: 3.4rem; }
   /* the menu is folded away here, so the tree and the text get its space (.kx-hop__menu) */
   html:not(.kx-menu) body:has(.ktree-side) .md-sidebar--primary { display: none; }
-  .kx-hop { grid-area: 1 / 2 / span 2 / 3; align-self: start; position: sticky; top: 2.4rem; z-index: 2; margin: 0; padding: 0.4rem 0; background: var(--md-default-bg-color); }
+  .ktree-side .kx-hop { grid-area: 1 / 2 / span 2 / 3; align-self: start; }
+  .kx-hop { position: sticky; top: 2.4rem; z-index: 2; margin: 0; padding: 0.4rem 0; background: var(--md-default-bg-color); }
   .kx-hop .kx-hop__menu { display: inline-flex; }
-  .kx-hop__all nav { left: auto; right: 0; }
-  .ktree-side :is(h2, h3, #form-text, #capstone-text) { scroll-margin-top: 6rem; }
+  .md-content__inner > .kx-hop { box-shadow: 2rem 0 0 var(--md-default-bg-color); }  /* it stops short of the edit button beside it, and the cards mustn't show there */
+  .md-content__inner:has(> .kx-hop) > .md-content__button { position: relative; z-index: 3; }
+  .ktree-side .kx-hop__all nav { left: auto; right: 0; }
+  .kx-hop ~ :is(h2, #form-text, #capstone-text), .kx-hop ~ .kx-nodes h3, .ktree-side :is(h2, h3, #form-text, #capstone-text) { scroll-margin-top: 6rem; }
   .ktree-side .ktree-node:not(:focus-visible) { box-shadow: none; background: none; }
   .ktree-glow { display: block; }
   body:has(.ktree-side) .md-main__inner { margin-top: 0; }
@@ -856,7 +859,7 @@
   .ktree-side__form > h2:first-child { margin-top: 0; }
   .ktree-side .kx-nodes { grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); }
 }
-.md-typeset .kx-node h3, .md-typeset #form-text, .md-typeset #capstone-text { scroll-margin-top: 4rem; }
+.kx-node h3, #form-text, #capstone-text { scroll-margin-top: 4rem; }
 
 /* Paths and Disciplines (hooks/discipline_page.py): number tiles, the Path
    mechanic in a box, and a row for each part of a Discipline */

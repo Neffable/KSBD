@@ -160,7 +160,7 @@
   // The bar over the text: the site's menu, and the list of styles
   function hop() {
     var menu = document.querySelector(".kx-hop__menu"), all = document.querySelector(".kx-hop__all");
-    menu.addEventListener("click", function () {
+    if (menu) menu.addEventListener("click", function () {
       var open = document.documentElement.classList.toggle("kx-menu");
       menu.setAttribute("aria-expanded", String(open));
       window.dispatchEvent(new Event("resize")); // the theme measures the menu's height
@@ -196,8 +196,8 @@
       });
     });
     follow();
-    hop();
   }
+  hop();
   links.forEach(function (link) {
     link.addEventListener("keydown", function (e) {
       if (e.key === " ") { e.preventDefault(); link.click(); }
