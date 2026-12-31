@@ -235,6 +235,7 @@ def empty(s):
 # ---------------------------------------------------------------- sentences
 
 def split(text):
+    text = re.sub(r"\n[A-Z][^:.\n]*: ", " ", text)  # a Form's labelled lines ("Focus: It breaks if ...")
     text = text.replace("−", "-").replace("–", "-").replace("×", "x").replace("’", "'")
     text = re.sub(r"\s+", " ", text.strip())
     parts = re.split(r"(?<=[.!?])\s+(?=[A-Z\"(])", text)
@@ -1085,20 +1086,20 @@ LINKS = [
     (r"Your Strikes destroy all cover and high ground at the target's band", P("breakFeat", on="strike", types=["cover", "high"], all=1)),
     # Pankrash Circle Fighting (the Turn and Stillness are written out in play.js)
     # Ki Rata
-    (r"your Unarmed Strikes deal extra damage equal to your Tier \+ 2 to a foe you've hit with a Press this turn",
+    (r"your Unarmed Strikes deal extra damage equal to your Tier \+ 2 to a foe you've Pressed this turn",
      P("edge", n="T+2", on="strike", tag="Unarmed", **iff("tPressed", "focused"))),
-    (r"Your limit is Tier \+ 2 Flame \(or 6, if that's higher\)", NOTE),  # in the recoil below
-    (r"If you put more than your limit into a Strike or a Ki Rata technique, take 1 damage for each Flame past it, hit or miss, ignoring Armor",
+    (r"Tier \+ 2 Flame, or 6 if that's higher", NOTE),  # in the recoil below
+    (r"For each Flame past it in a Strike or a Ki Rata technique, take 1 damage, hit or miss, ignoring Armor",
      P("recoil", over=2, floor=6)),
-    (r"If you're Dazed, Stunned, knocked Prone or lose a clash of wills in this Form, your focus breaks: "
-     r"until the start of your next turn, you lose Single Point's extra damage and you're Exposed to the next Strike against you", tag("focus")),
+    (r"It breaks if you're Dazed, Stunned, knocked Prone or lose a clash of wills", tag("focus")),
+    (r"Until the start of your next turn, you lose the extra damage and you're Exposed", NOTE),  # breakFocus() in play.js
     (r"Once a fight, when your focus would break, it holds", tag("holdFocus", once="fight")),
     (r"\+1 to clashes of will, and losing one doesn't break your focus", [P("clash", n=1), tag("calm")]),
     # a second way to spend a use of Coil Away ("with")
     (r"(?:Once a fight, )?[Ww]hen you use Coil Away, you can spend 3 Flame to be gone before the blow lands: the Strike misses instead, and you may move one band",
      dict(x="int", on="hit", k="strike", who="self", once="fight", cost=3, do=[dict(e="miss"), dict(e="move", n=1)], **{"with": "Coil Away", "if": ["focused"]})),
     (r"You can't do this while your focus is broken", NOTE),
-    (r"In this Form, passives and interrupts from your other styles don't work, and neither does a companion art", tag("alone")),
+    (r"Passives and interrupts from your other styles don't work, and neither does a companion art", tag("alone")),
     # Wings on the Breath: a button of its own in play.js (u.airWings: turns left)
     (r"Once a fight, on your turn, you can show your Krayu Mat Wings in Single Point without spending an action", tag("breathWings", once="fight")),
     (r"They stay out through this turn and your next one, then fold safely", NOTE),

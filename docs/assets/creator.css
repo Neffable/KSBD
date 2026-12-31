@@ -281,6 +281,8 @@
 .kc-node-k { display: flex; justify-content: space-between; align-items: center; gap: 0.3rem; }
 .kc-flame { font-size: 0.56rem; color: var(--kc-gold); font-weight: 700; }
 .kc-node-t { color: var(--kc-text); opacity: 0.85; }
+.kc-line { display: block; margin-top: 0.4em; padding-left: 0.6em; border-left: 2px solid var(--kc-line, currentColor); }
+#ksbd-creator .kc-line b { display: inline; margin-right: 0.25em; font-size: 1em; }
 .kc-node-f { margin-top: auto; padding-top: 0.15rem; font-size: 0.6rem; font-weight: 700; color: var(--kc-accent); }
 .kc-node.open { border-color: var(--kc-line-2); }
 .kc-node.open:hover { border-color: var(--kc-accent); background: var(--kc-accent-bg); }

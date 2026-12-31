@@ -184,9 +184,11 @@ def load(docs):
         m = re.search(r"^## " + re.escape(style) + r"\n(.*?)(?=^## |\Z)", styles, re.M | re.S)
         if not m:
             raise ValueError(f"keywords: rules/styles.md has no style called {style!r}")
+        # a Form's labelled lines, back in one piece
+        said = re.sub(r"^(\*\*(?:Form|Practice):\*\* .+)\n\n((?:- .+\n)+)", lambda f: " ".join([f.group(1)] + [re.sub(r"^- (?:\*\*[^*]+\.\*\* )?", "", x) for x in f.group(2).strip().split("\n")]) + "\n", m.group(1), flags=re.M)
         for name, spellings, label, n in rules:
             parts = label if isinstance(label, list) else [(label, n, 0)]
-            add(name, "own", " ".join(_rule(m.group(1), a, n, style, skip) for a, n, skip in parts), spellings, **{"in": style})
+            add(name, "own", " ".join(_rule(said, a, n, style, skip) for a, n, skip in parts), spellings, **{"in": style})
     for name, spellings, where, text in SAID:
         add(name, "own" if where else "word", text, spellings, **{"in": where})
     return out

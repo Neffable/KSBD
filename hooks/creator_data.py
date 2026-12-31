@@ -512,10 +512,12 @@ def parse_trees(docs, fname, kind):
     trees = []
     for head, body in sections(text, 2):
         fm = re.search(r"^\*\*Form:\*\*\s+\*\*(.+?)\*\*(?: \(stance\))?:\s*(.*)$", body, flags=re.M)
-        # a Form with more than one rule may give each a bullet of its own, straight under it (Ki Rata)
-        more = re.match(r"\n\n((?:- .+\n)+)", body[fm.end():]) if fm else None
-        more = " ".join(re.sub(r"^\*\*[^*]+\.\*\* ", "", x[2:]) for x in more.group(1).strip().split("\n")) if more else ""
+        # a Form with more than one rule may give each a labelled bullet of its own, straight under it (Ki Rata)
         side = PRACTICE.search(body)
+        more = re.match(r"\n\n((?:- .+\n)+)", body[(fm or side).end():]) if fm or side else None
+        # "Label: the rule", on a line of its own; the cards show the lines (ruleLines in creator.js and play.js)
+        more = "".join("\n" + re.sub(r"^\*\*([^*]+)\.\*\* ", r"\1: ", x[2:]) for x in more.group(1).strip().split("\n")) if more else ""
+        form_text = lambda first: "\n".join(plain(x) for x in (first + more).split("\n"))
         if not fm and not side:
             continue
         where = f"{fname} ({head})"
@@ -533,12 +535,12 @@ def parse_trees(docs, fname, kind):
             t["armour"], t["armourWhy"] = (am.group(1), plain(am.group(2))) if am else ("Any", "")  # no line, no limit
         if side:
             _need(slot_ok(side.group(2)), where, "the practice's turn slot (Interrupt, say)")
-            t["form"] = {"name": plain(side.group(1)), "text": plain(side.group(3)), "slot": side.group(2)}
+            t["form"] = {"name": plain(side.group(1)), "text": form_text(side.group(3)), "slot": side.group(2)}
             heads = list(SIDE_BRANCH.finditer(body))
             _need(len(heads) >= 3 and [h.group(1) for h in heads].index("Shared") == len(heads) - 1, where,
                   "its 'Branch:' lines, then one 'Shared:' line")
         else:
-            t["form"] = {"name": plain(fm.group(1)), "text": plain(" ".join(x for x in (fm.group(2), more) if x))}
+            t["form"] = {"name": plain(fm.group(1)), "text": form_text(fm.group(2))}
             heads = list((WEB_BRANCH if web else BRANCH).finditer(body))
             if "\n**Arm: " in body or "\n**Face: " in body:
                 # Flying Snow's snowflake (styles.md#the-snowflake), where a ring joins the arms, and Diamond Soul's shard
@@ -676,7 +678,7 @@ def parse_trees(docs, fname, kind):
             rules["origins"] = ["Human", "Devil"]
         if re.search(r"GM approval required", needs):
             rules["gmApproval"] = True
-        if "passives and interrupts from your other styles don't work" in t["form"]["text"]:
+        if "Passives and interrupts from your other styles don't work" in t["form"]["text"]:
             rules["alone"] = True  # Ki Rata: nothing from other trees works in this Form
         m = re.search(r"Form costs (\d+) XP", needs)
         if m:
