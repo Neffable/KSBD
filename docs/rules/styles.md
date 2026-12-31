@@ -12,7 +12,7 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 | --- | --- | --- | --- |
 | [The Art of Cutting](#the-art-of-cutting) | Internal and external sword art; White-touched | A Bladed weapon | Light |
 | [Sword Law](#sword-law) | External sword creed | A medium or heavy Bladed weapon: a sword or heavier | Any |
-| [Pankrash Circle Fighting](#pankrash-circle-fighting) | External fist art, armed or not; defensive | Any weapon or none | Light |
+| [Pankrash Circle Fighting](#pankrash-circle-fighting) | External fist art; defensive | Unarmed | Light |
 | [Ki Rata](#ki-rata) | Internal and external fist art | Unarmed | None |
 | [Empty Palms](#empty-palms) | Internal, cold Atum; many palms, thrown far | Unarmed | None |
 | [Krayu Mat and Aguray Mat](#krayu-mat-and-aguray-mat) | Internal, angelic arts | Angels only | Any |
@@ -40,7 +40,7 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 
 ## How to read a tree
 
-**Reading a tree.** The Form is learned first. Each branch has a theme and its own list of nodes. A node's Tier is the lowest Tier that can buy it, and **Needs** says which nodes you must own first: "A or B" means either, "A + B" means both, and "Node (Tree)" is a node from another tree. In The Shadow Arts, "Moth clan" means you belong to it. A node costs its Tier + 2 XP: 3 at Tier I up to 7 at Tier V, and a keystone 2 more (see [Experience and trees](trees.md#experience-growing-between-tiers)). *Active* nodes take a loadout slot and name the [turn slot](combat.md#turn-slots) they spend (*Active · Strike*), *passive* nodes are [always on](#always-on), whichever Form you're in, *gambits* are new gambits only this style can use (cost in brackets), *interrupts* use your one interrupt a round and, like passives, are always ready without a loadout slot, *upgrades* add to the technique they name and never take a slot, and a *stance* is a second Form for its tree (see below). Each branch ends in a Tier IV **keystone**, the branch's biggest technique, and the capstone needs two keystones (three in Twenty Five Purities, one in Pilgrim Fist, Crashing Wave, Ki Rata and Vertigo Bullet, one with the tricks of six clans in The Shadow Arts, any five wings in Krayu Mat, and *Shame* or *Both Hands* in Leisure Kicks). [Pankrash Circle Fighting](#pankrash-circle-fighting) has rings instead of branches: any two abilities on a ring open the next ring in, and all three keystones are on the innermost one. [Invincible Heavy Crashing Wave](#invincible-heavy-crashing-wave) has currents, and one of its four has no keystone. [Pattram Sword Hand](#pattram-sword-hand) has six limbs, and three of them have no keystone. [Leisure Kicks](#leisure-kicks) is one staircase, and its branches are the colours of the steps. Statuses are defined in [Combat](combat.md#statuses). Each tree has a **Tree diagram** box above its branches: open it to see the whole tree, with lines for what each node needs. **Big powers need Halo**: a capstone, and any Tier IV active that works once a fight or once a story, can only be used at Halo 6 or more (see [Combat](combat.md#halo)). Using one doesn't lower your Halo.
+**Reading a tree.** The Form is learned first. Each branch has a theme and its own list of nodes. A node's Tier is the lowest Tier that can buy it, and **Needs** says which nodes you must own first: "A or B" means either, "A + B" means both, and "Node (Tree)" is a node from another tree. In The Shadow Arts, "Moth clan" means you belong to it. A node costs its Tier + 2 XP: 3 at Tier I up to 7 at Tier V, and a keystone 2 more (see [Experience and trees](trees.md#experience-growing-between-tiers)). *Active* nodes take a loadout slot and name the [turn slot](combat.md#turn-slots) they spend (*Active · Strike*), *passive* nodes are [always on](#always-on), whichever Form you're in, *gambits* are new gambits only this style can use (cost in brackets), *interrupts* use your one interrupt a round and, like passives, are always ready without a loadout slot, *upgrades* add to the technique they name and never take a slot, and a *stance* is a second Form for its tree (see below). Each branch ends in a Tier IV **keystone**, the branch's biggest technique, and the capstone needs two keystones (three in Twenty Five Purities, one in Pilgrim Fist, Crashing Wave, Ki Rata and Vertigo Bullet, one with the tricks of six clans in The Shadow Arts, any five wings in Krayu Mat, and *Shame* or *Both Hands* in Leisure Kicks). [Pankrash Circle Fighting](#pankrash-circle-fighting) has rings instead of branches: you can learn an ability once you know one that touches it, and all three keystones are on the innermost ring. [Invincible Heavy Crashing Wave](#invincible-heavy-crashing-wave) has currents, and one of its four has no keystone. [Pattram Sword Hand](#pattram-sword-hand) has six limbs, and three of them have no keystone. [Leisure Kicks](#leisure-kicks) is one staircase, and its branches are the colours of the steps. Statuses are defined in [Combat](combat.md#statuses). Each tree has a **Tree diagram** box above its branches: open it to see the whole tree, with lines for what each node needs. **Big powers need Halo**: a capstone, and any Tier IV active that works once a fight or once a story, can only be used at Halo 6 or more (see [Combat](combat.md#halo)). Using one doesn't lower your Halo.
 
 **What you own is always on.** Every passive and interrupt you own, from every style, works in every Form and stance. So do their upgrades. Only what belongs to a Form itself changes with it: the Form's effect, and the nodes that say *Upgrade of* that Form or stance. You never check a list when you change.
 { #always-on }
@@ -128,8 +128,6 @@ One act, perfected: cutting down your opponent. The tree rewards single, decisiv
 
     ![The Art of Cutting tree diagram](tree-diagrams/the-art-of-cutting.svg){ loading=lazy .ktree }
 
-    [Open it full size](tree-diagrams/the-art-of-cutting.svg).
-
 **Branch: Division** (damage). Keystone **Meti's Infinite Edge**.
 
 | Tier | Node | Type | Needs | Effect |
@@ -148,7 +146,6 @@ One act, perfected: cutting down your opponent. The tree rewards single, decisiv
 | III | **Ahead of the Blade** | Passive | Steady Grip or Cut Before the Bow | If you have more Flame than a foe once you've Pressed it, gain a stack of *The Line* against it. This is on top of the one from *Clean Line*, and works without it. |
 | III | **The Life Cut** | Passive | Ahead of the Blade | Once a fight, when a hit would defeat you, stay up at 1 HP until the end of your next turn. At the start of that turn you gain 4 Flame, and your Strikes that turn can't miss. |
 | IV | **Meti's Infinite Edge** | Passive | The Life Cut or Between Moments | When your Strike crits, it deals its damage twice. |
-| IV | **Unbroken Stream** | Upgrade of *Meti's Infinite Edge* | Meti's Infinite Edge | Meti's Infinite Edge also triggers on any Declared Strike that hits. |
 
 **Branch: Imperceptible Step** (movement). Keystone **Imperceptible**.
 
@@ -201,8 +198,6 @@ A sword is a tool for splitting men. No hesitation, no subtlety: the hand become
 
     ![Sword Law tree diagram](tree-diagrams/sword-law.svg){ loading=lazy .ktree }
 
-    [Open it full size](tree-diagrams/sword-law.svg).
-
 **Branch: Command** (be first and stand firm: why they can't leave).
 
 | Tier | Node | Type | Needs | Effect |
@@ -224,7 +219,7 @@ A sword is a tool for splitting men. No hesitation, no subtlety: the hand become
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Naked Instrument** | Passive · Bladed | Form | +1 damage. |
+| I | **Naked Instrument** | Passive · Bladed | Form | Your Bladed attacks deal +1 damage. |
 | I | **Cut Through** | Passive · Bladed | Form | When you Rush, each foe at Close to you where you end takes damage equal to your Tier + 1, minus Armor. |
 | II | **Let Us Cut God** | Passive · Bladed | Never Step Back or Crowd Is a Wall | The first time your Strike hits each foe in a fight, it's Bleeding. Let us see if he bleeds. |
 | II | **Crowd Is a Wall** | Passive | Naked Instrument or Break the Ground | +1 Defense for each foe at Close to you past the first, up to +2. They get in each other's way. |
@@ -253,11 +248,11 @@ A sword is a tool for splitting men. No hesitation, no subtlety: the hand become
 
 ## Pankrash Circle Fighting
 
-*External fist art, armed or not; defensive; a road to Royalty.* Lore: [Pankrash Circle Fighting](../lore/martial-arts/pankrash.md).
+*External fist art; defensive; a road to Royalty.* Lore: [Pankrash Circle Fighting](../lore/martial-arts/pankrash.md).
 
 The still centre. You stand where you are, let the foe swing with everything it has, and send its own strength back at it. The beetle doesn't need to be stronger than the lion. It's taught in the Ring of Power, or by anyone of Lord Intra's line.
 
-**Needs:** Any weapon or none.
+**Needs:** Unarmed.
 
 **Armour:** Light. A circle has to be able to turn.
 
@@ -266,18 +261,16 @@ The still centre. You stand where you are, let the foe swing with everything it 
 **The still centre.** Stand still, and send their strength back.
 { #the-still-centre }
 
-- **Stillness.** You're Still while you're on your own feet. Stepping away from a foe at Close, or failing a Turn, breaks it until the end of your next turn.
+- **Stillness.** You're Still while you're on your own feet, with no weapon in your hands. Stepping away from a foe at Close, or failing a Turn, breaks it until the end of your next turn.
 - **The Turn** · Interrupt. When a foe at Close Strikes you (not with an Area) while you're Still, stake up to your Tier + 3 Flame before it says its wager.
 - **Enough.** Match or beat the wager, and the Strike hits that foe or another foe at Close to you, with no roll. You lose only what you staked above the wager.
 - **Too little.** You lose your whole stake, and the Strike hits you with no roll.
 
-**The rings.** *The Circle* is the outermost ring, so learn it first. It opens every ability on the first ring inside it. Any two on a ring open the next ring in, and any two keystones open the capstone.
+**The rings.** *The Circle* is the outermost ring, so learn it first. It opens every ability on the first ring inside it. After that, you can only learn an ability that touches one you know: they share a side, on the same ring or on the next one in or out. Corners don't count. Any two keystones open the capstone.
 
 ???+ info "Tree diagram"
 
     ![Pankrash Circle Fighting tree diagram](tree-diagrams/pankrash-circle-fighting.svg){ loading=lazy .ktree }
-
-    [Open it full size](tree-diagrams/pankrash-circle-fighting.svg).
 
 **Ring: The First Ring** (where everyone starts, once they have the Form).
 
@@ -285,7 +278,7 @@ The still centre. You stand where you are, let the foe swing with everything it 
 | --- | --- | --- | --- | --- |
 | I | **Planted Feet** | Passive | Form | If you end your turn Still and made no Strike or gambit in it, gain 1 Flame. |
 | I | **Round and Back** | Upgrade of *The Circle* | Form | A blow you turn deals extra damage equal to half your Tier (rounded up). |
-| I | **Drag Them In** | Gambit (2 Flame) | Form | Pull a foe within Short to Close with you. |
+| I | **Drag Them In** | Gambit · Blunt (2 Flame) | Form | Pull a foe within Short to Close with you. |
 | I | **Pankration Hold** | Gambit · Blunt (3 Flame) | Form | The target is Immobile and you're at Close with it until one of you spends an action to break free. |
 | I | **Come and Try** | Gambit (1 Flame) | Form | The target gains Hatred of you. |
 | I | **Not One Step** | Passive | Form | While you're Still, you can't be pushed, pulled or knocked Prone. |
@@ -295,32 +288,32 @@ The still centre. You stand where you are, let the foe swing with everything it 
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| II | **Heavier Than It Looks** | Upgrade of *The Circle* | Any two of The First Ring | You can stake up to 2 more Flame on the Turn. |
-| II | **Into the Next One** | Upgrade of *The Circle* | Any two of The First Ring | When you turn a blow, a second foe at Close to you takes damage equal to your Tier. |
-| II | **Empty the Hand** | Upgrade of *The Circle* | Any two of The First Ring | Once a fight for each foe, when you turn a Strike made with a weapon, you keep the weapon: the foe is Disarmed. |
-| II | **False Opening** | Passive | Any two of The First Ring | The first time in a fight that you Press each foe while you're Still, you look wide open. If it Strikes you on its next turn, it wagers all its Flame. |
-| II | **Dedicated to Foolishness** | Upgrade of *The Circle* | Any two of The First Ring | When a Turn fails, you've learned something. The next time you could turn that foe's Strike, it shows you its wager before you stake. |
-| II | **Bear Hug** | Upgrade of *Pankration Hold* | Any two of The First Ring + Pankration Hold | A foe you hold, this way or any other, takes damage equal to your Tier at the start of each of its turns. Pankration Hold ignores Scale and size: a giant has a wrist like anyone else. |
-| II | **Vagrant in a Barrel** | Passive | Any two of The First Ring | +1 Defense while you're Still and wear no armour. |
+| II | **Heavier Than It Looks** | Upgrade of *The Circle* | A touching ability | You can stake up to 2 more Flame on the Turn. |
+| II | **Into the Next One** | Upgrade of *The Circle* | A touching ability | When you turn a blow, a second foe at Close to you takes damage equal to your Tier. |
+| II | **Empty the Hand** | Upgrade of *The Circle* | A touching ability | Once a fight for each foe, when you turn a Strike made with a weapon, you also pull the weapon out of its hands: the foe is Disarmed. |
+| II | **False Opening** | Passive | A touching ability | The first time in a fight that you Press each foe while you're Still, you look wide open. If it Strikes you on its next turn, it wagers all its Flame. |
+| II | **Dedicated to Foolishness** | Upgrade of *The Circle* | A touching ability | When a Turn fails, you've learned something. The next time you could turn that foe's Strike, it shows you its wager before you stake. |
+| II | **Bear Hug** | Upgrade of *Pankration Hold* | A touching ability + Pankration Hold | A foe you hold, this way or any other, takes damage equal to your Tier at the start of each of its turns. Pankration Hold ignores Scale and size: a giant has a wrist like anyone else. |
+| II | **Vagrant in a Barrel** | Passive | A touching ability | +1 Defense while you're Still and wear no armour. |
 
 **Ring: The Third Ring** (no way to knock you off it).
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| III | **Borrowed Strength** | Upgrade of *The Circle* | Any two of The Second Ring | When you turn a wager of 6 or more Flame, the blow deals extra damage equal to your Tier. |
-| III | **Caught Mid-Swing** | Passive | Any two of The Second Ring | When you send a blow back at a foe at Close, you also hold it as if by Pankration Hold (no roll, no Flame). If you're holding someone already, it's knocked Prone instead. |
-| III | **Meant for Them** | Upgrade of *The Circle* | Any two of The Second Ring | You can turn a Strike at an ally at Close to you as if it were at you. If the Turn fails, it hits you instead. |
-| III | **Take Root** | Upgrade of *The Circle* | Any two of The Second Ring | A Turn that fails doesn't break your Stillness, and the Strike deals your Tier less damage. |
-| III | **Holy Fool** | Upgrade of *The Circle* | Any two of The Second Ring | A Turn that fails costs you only half of what you staked (rounded up). |
-| III | **Throw Out of the Ring** | Upgrade of *Drag Them In* | Any two of The Second Ring + Drag Them In | Used on a foe you hold, Drag Them In throws that foe two bands instead; into a hazard, double damage. |
+| III | **Borrowed Strength** | Upgrade of *The Circle* | A touching ability | When you turn a wager of 6 or more Flame, the blow deals extra damage equal to your Tier. |
+| III | **Caught Mid-Swing** | Passive · Blunt | A touching ability | When you send a blow back at a foe at Close, you also hold it as if by Pankration Hold (no roll, no Flame). If you're holding someone already, it's knocked Prone instead. |
+| III | **Meant for Them** | Upgrade of *The Circle* | A touching ability | You can turn a Strike at an ally at Close to you as if it were at you. If the Turn fails, it hits you instead. |
+| III | **Take Root** | Upgrade of *The Circle* | A touching ability | A Turn that fails doesn't break your Stillness, and the Strike deals your Tier less damage. |
+| III | **Holy Fool** | Upgrade of *The Circle* | A touching ability | A Turn that fails costs you only half of what you staked (rounded up). |
+| III | **Throw Out of the Ring** | Upgrade of *Drag Them In* | A touching ability + Drag Them In | Used on a foe you hold, Drag Them In throws that foe two bands instead; into a hazard, double damage. |
 
 **Ring: Around the Centre** (as close as most people get). Every ability on this ring is a keystone.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| IV | **The Unmoved** | Passive | Any two of The Third Ring | While you're Still, you can't be Dazed, Stunned or made Immobile. Each time you turn a blow, gain vigor equal to half your Tier (rounded up). |
-| IV | **Everything Comes Round** | Passive | Any two of The Third Ring | Once a round, when you turn a blow, you get your interrupt back. |
-| IV | **Nothing Is Too Big** | Passive | Any two of The Third Ring | A foe you hold can only attack you, there's no limit on what you can stake against its Strikes, and other foes take a curse on attacks against you. You need a way to hold someone: *Pankration Hold* or *Caught Mid-Swing*. |
+| IV | **The Unmoved** | Passive | A touching ability | While you're Still, you can't be Dazed, Stunned or made Immobile. Each time you turn a blow, gain vigor equal to half your Tier (rounded up). |
+| IV | **Everything Comes Round** | Passive | A touching ability | Once a round, when you turn a blow, you get your interrupt back. |
+| IV | **Nothing Is Too Big** | Passive · Blunt | A touching ability | A foe you hold can only attack you, there's no limit on what you can stake against its Strikes, and other foes take a curse on attacks against you. You need a way to hold someone: *Pankration Hold* or *Caught Mid-Swing*. |
 
 **Side trip: Outside the Ring** (it opens nothing, and breaks the circle's own rules).
 
@@ -360,8 +353,6 @@ Force focused on a point smaller than a pin-prick. The most dangerous fist art o
 ???+ info "Tree diagram"
 
     ![Ki Rata tree diagram](tree-diagrams/ki-rata.svg){ loading=lazy .ktree }
-
-    [Open it full size](tree-diagrams/ki-rata.svg).
 
 **Branch: Points** (the left side: damage). Keystone **Ten-Point Blow**.
 
@@ -432,8 +423,6 @@ An open hand, moving gently, thirty paces from you. Then a palm of air that nobo
 ???+ info "Tree diagram"
 
     ![Empty Palms tree diagram](tree-diagrams/empty-palms.svg){ loading=lazy .ktree }
-
-    [Open it full size](tree-diagrams/empty-palms.svg).
 
 **Branch: Many Palms** (the left side: one palm becomes many). Keystone **Empty Palm Vanquishes the Wicked**.
 
@@ -517,8 +506,6 @@ The oldest martial art in existence. An angel is a flame wearing a suit of armou
 
     ![Krayu Mat and Aguray Mat tree diagram](tree-diagrams/krayu-mat-and-aguray-mat.svg){ loading=lazy .ktree }
 
-    [Open it full size](tree-diagrams/krayu-mat-and-aguray-mat.svg).
-
 **Path: Out of the shell** (what you know in the stone, then the three stages).
 
 | Tier | Node | Type | Needs | Effect |
@@ -592,8 +579,6 @@ The edge of the hand made a blade. A killing school: devastating early, exhausti
 
     ![Pattram Sword Hand tree diagram](tree-diagrams/pattram-sword-hand.svg){ loading=lazy .ktree }
 
-    [Open it full size](tree-diagrams/pattram-sword-hand.svg).
-
 **Limb: First breath, left** (kill them fast). Keystone **Terrible Sight**.
 
 | Tier | Node | Type | Needs | Effect |
@@ -625,7 +610,7 @@ The edge of the hand made a blade. A killing school: devastating early, exhausti
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Practice on Trees** | Passive · Unarmed + Bladed | Form | Your Strikes ignore the Armor of objects and features. When your Strike hits a foe, it also destroys one feature next to it. |
-| II | **Disarming Chop** | Gambit (2 Flame) | Practice on Trees | A chop to the wrist: the target is Disarmed. |
+| II | **Disarming Chop** | Gambit · Unarmed (2 Flame) | Practice on Trees | A chop to the wrist: the target is Disarmed. |
 | III | **Bare-Skin Killer** | Passive · Unarmed + Bladed | Disarming Chop or Sunder Armour | Your Strikes deal +2 damage to a foe whose Armor you've lowered this fight, or that has none. |
 
 **Limb: Last breath, left** (hit hard when you're winded).
@@ -681,8 +666,6 @@ Pride with legs. You fight with your hands in your sleeves, because nobody here 
 ???+ info "Tree diagram"
 
     ![Leisure Kicks tree diagram](tree-diagrams/leisure-kicks.svg){ loading=lazy .ktree }
-
-    [Open it full size](tree-diagrams/leisure-kicks.svg).
 
 **Branch: Faster Than the Eye** (the red steps: how you kick). Keystone **Rain of Heels**.
 
@@ -758,8 +741,6 @@ Three metal studs, driven through your own skull. After that nothing can cut you
 ???+ info "Tree diagram"
 
     ![Head of John tree diagram](tree-diagrams/head-of-john.svg){ loading=lazy .ktree }
-
-    [Open it full size](tree-diagrams/head-of-john.svg).
 
 **Branch: First Stud: The Force** (hitting things with it). Keystone **Forehead Beam**.
 
@@ -845,8 +826,6 @@ You are a furnace. Weeks of herbs and pain have soaked your flesh in hot black A
 
     ![Demon Flips the Cart tree diagram](tree-diagrams/demon-flips-the-cart.svg){ loading=lazy .ktree }
 
-    [Open it full size](tree-diagrams/demon-flips-the-cart.svg).
-
 **Branch: Lift the Cart** (throwing bigger and bigger things). Keystone **Throw the Ship**.
 
 | Tier | Node | Type | Needs | Effect |
@@ -920,8 +899,6 @@ You can't hit snow. The wind of the blow carries it away. Drift until they're ti
 ???+ info "Tree diagram"
 
     ![Flying Snow tree diagram](tree-diagrams/flying-snow.svg){ loading=lazy .ktree }
-
-    [Open it full size](tree-diagrams/flying-snow.svg).
 
 **Arm: Up** (going anywhere). Keystone **Flight**.
 
@@ -1021,8 +998,6 @@ You decide that someone has to die, and you say so. Then you draw, and hold, and
 
     ![Shivering Arrow tree diagram](tree-diagrams/shivering-arrow.svg){ loading=lazy .ktree }
 
-    [Open it full size](tree-diagrams/shivering-arrow.svg).
-
 **Hand: The Left Hand** (the hand on the bow: how you stand and hold). Keystones at Tier IV.
 
 | Tier | Node | Type | Needs | Effect |
@@ -1117,8 +1092,6 @@ Twenty-five ways to hone the soul, written down by a madman. Your skin turns bla
 ???+ info "Tree diagram"
 
     ![Twenty Five Purities Path tree diagram](tree-diagrams/twenty-five-purities-path.svg){ loading=lazy .ktree }
-
-    [Open it full size](tree-diagrams/twenty-five-purities-path.svg).
 
 **Eye: The First Eye** (Tier I, and it costs nothing).
 
@@ -1218,8 +1191,6 @@ Thirteen hidden clans, and each does one thing better than anyone alive. You bel
 ???+ info "Tree diagram"
 
     ![The Shadow Arts tree diagram](tree-diagrams/the-shadow-arts.svg){ loading=lazy .ktree }
-
-    [Open it full size](tree-diagrams/the-shadow-arts.svg).
 
 **Branch: The ring** (one trick for each clan).
 
@@ -1323,8 +1294,6 @@ Your weapon leaves your hand, cuts, and comes back because you told it to. A beg
 
     ![Sword Souls tree diagram](tree-diagrams/sword-souls.svg){ loading=lazy .ktree }
 
-    [Open it full size](tree-diagrams/sword-souls.svg).
-
 **Branch: Blood Sated** (red: devastation). Keystone **Cleave the Mountain**.
 
 | Tier | Node | Type | Needs | Effect |
@@ -1385,8 +1354,6 @@ An art of healing and medicine first. Its doctors re-align the Atum with precise
 ???+ info "Tree diagram"
 
     ![Medicine Palm tree diagram](tree-diagrams/medicine-palm.svg){ loading=lazy .ktree }
-
-    [Open it full size](tree-diagrams/medicine-palm.svg).
 
 **Branch: Blood Flower Manual** (the healer). Keystone **Last Press**.
 
@@ -1468,8 +1435,6 @@ A shard of the shattered Worldstone teaches your body to be as hard as it is. Bl
 
     ![Diamond Soul tree diagram](tree-diagrams/diamond-soul.svg){ loading=lazy .ktree }
 
-    [Open it full size](tree-diagrams/diamond-soul.svg).
-
 **Face: Left** (how hard you are). Keystone **Unbreakable**.
 
 | Tier | Node | Type | Needs | Effect |
@@ -1540,8 +1505,6 @@ The road never ends, so neither do you. Pilgrims hit lightly, lose often and get
 ???+ info "Tree diagram"
 
     ![Pilgrim Fist tree diagram](tree-diagrams/pilgrim-fist.svg){ loading=lazy .ktree }
-
-    [Open it full size](tree-diagrams/pilgrim-fist.svg).
 
 **Branch: The Steep Path** (the student; the shortest road, and every step on it hurts). Keystone **The Master Who Lost**.
 
@@ -1653,8 +1616,6 @@ Blood tastes of iron. Wake the iron in your weapon and it drinks from everyone i
 
     ![Murderous Blade tree diagram](tree-diagrams/murderous-blade.svg){ loading=lazy .ktree }
 
-    [Open it full size](tree-diagrams/murderous-blade.svg).
-
 **Branch: Feed It** (left of the blade: your own blood for power). Keystone **Thirsting Steel**.
 
 | Tier | Node | Type | Needs | Effect |
@@ -1728,8 +1689,6 @@ Nobody teaches this. Something bit you, or someone cursed you, and now moonlight
 
     ![Howl of the Cursed tree diagram](tree-diagrams/howl-of-the-cursed.svg){ loading=lazy .ktree }
 
-    [Open it full size](tree-diagrams/howl-of-the-cursed.svg).
-
 **Branch: The Beast** (high on the moon: raw power). Keystone **Bigger Than the Door**.
 
 | Tier | Node | Type | Needs | Effect |
@@ -1802,8 +1761,6 @@ A gun is a fist that arrives early. Gun Witches step inside your guard, put the 
 
     ![Vertigo Bullet tree diagram](tree-diagrams/vertigo-bullet.svg){ loading=lazy .ktree }
 
-    [Open it full size](tree-diagrams/vertigo-bullet.svg).
-
 **Branch: The Gun Is a Fist** (gold: arm's reach). Keystone **Point of Contact**.
 
 | Tier | Node | Type | Needs | Effect |
@@ -1873,8 +1830,6 @@ You and your mount are one fighter with two bodies. The further you ride before 
 ???+ info "Tree diagram"
 
     ![Rider of the Endless Path tree diagram](tree-diagrams/rider-of-the-endless-path.svg){ loading=lazy .ktree }
-
-    [Open it full size](tree-diagrams/rider-of-the-endless-path.svg).
 
 **Branch: The Lance** (the rider's loop, left side: hit harder). Keystone **Run Them Down**.
 
@@ -1963,8 +1918,6 @@ Power from humility. You throw the first foe into the second and those two into 
 
     ![Invincible Heavy Crashing Wave tree diagram](tree-diagrams/invincible-heavy-crashing-wave.svg){ loading=lazy .ktree }
 
-    [Open it full size](tree-diagrams/invincible-heavy-crashing-wave.svg).
-
 **Current: The Flood** (rolling through crowds). Keystone **Tsunami**.
 
 | Tier | Node | Type | Needs | Effect |
@@ -2045,8 +1998,6 @@ Slow exercises, done every day, that set a seal in the body for each element. Th
 ???+ info "Tree diagram"
 
     ![Five Elements Internal Technique tree diagram](tree-diagrams/five-elements-internal-technique.svg){ loading=lazy .ktree }
-
-    [Open it full size](tree-diagrams/five-elements-internal-technique.svg).
 
 **Branch: Wood** (it grows back).
 
@@ -2129,8 +2080,6 @@ The angels' art of the long hunt. You choose one quarry, run it down wherever it
 ???+ info "Tree diagram"
 
     ![Fierce Horse Soul tree diagram](tree-diagrams/fierce-horse-soul.svg){ loading=lazy .ktree }
-
-    [Open it full size](tree-diagrams/fierce-horse-soul.svg).
 
 **Branch: The Chase** (nowhere to run).
 

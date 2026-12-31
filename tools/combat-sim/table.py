@@ -882,7 +882,7 @@ def cutter(T):
         give(u, 'Return to the Scabbard')
         u.loadout += ['Return to the Scabbard']
     if T >= 5:
-        give(u, 'Cut Before the Bow', 'Never Fully Drawn', 'Guard Means Nothing', 'Unbroken Stream')
+        give(u, 'Cut Before the Bow', 'Never Fully Drawn', 'Guard Means Nothing')
         give(u, "Meti's Infinite Edge", 'Between Moments', 'Imperceptible', 'Still Mind', 'Edge Sense',
              'Draw and Cut mastery')
     return edge_ladder(u, T)

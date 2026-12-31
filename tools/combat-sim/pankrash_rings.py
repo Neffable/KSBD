@@ -1,18 +1,28 @@
 """Pankrash Circle Fighting as rings against the tree it had until 30 December 2026, for the same XP.
 python3 tools/combat-sim/pankrash_rings.py [fights] [t=12345] [plans]   (RANGED=1 in front: nothing but archers)"""
-import os, statistics as st, sys
+import importlib.util, os, statistics as st, sys
 from multiprocessing import Pool
 import builds as b, pilgrim as p, diamond_soul as ds
 XP = {1: 9, 2: 17, 3: 34, 4: 52, 5: 72}
 half = lambda T: (T + 1) // 2
 RING = {1: ['Planted', 'NoForm', 'Round', 'Come', 'Hold', 'Drag'], 2: ['Heavier', 'Foolish', 'Next', 'Empty', 'False', 'Barrel', 'Hug'], 3: ['Root', 'Borrowed', 'Mid', 'Meant', 'Fool3', 'Throw'], 4: ['Unmoved', 'Everything', 'Nothing']}
 RT = {n: t for t, r in RING.items() for n in r} | {'Beetle': 5, 'Lam': 2, 'Arrows': 3}
+# What touches what is in the picture (hooks/tree_shapes.py): a node opens once you know one that shares a side with it
+SHORT = dict(zip(RT, ['Planted Feet', 'No Form at All', 'Round and Back', 'Come and Try', 'Pankration Hold', 'Drag Them In', 'Heavier Than It Looks', 'Dedicated to Foolishness', 'Into the Next One',
+     'Empty the Hand', 'False Opening', 'Vagrant in a Barrel', 'Bear Hug', 'Take Root', 'Borrowed Strength', 'Caught Mid-Swing', 'Meant for Them', 'Holy Fool', 'Throw Out of the Ring',
+     'The Unmoved', 'Everything Comes Round', 'Nothing Is Too Big']))
+spec = importlib.util.spec_from_file_location('tree_shapes', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'hooks', 'tree_shapes.py'))
+shapes = importlib.util.module_from_spec(spec); spec.loader.exec_module(shapes)
+back = {v: k for k, v in SHORT.items()}
+TOUCH = {back[n]: {back[x] for x in ns if x in back} for n, ns in shapes.ring_touch().items() if n in back}  # Not One Step isn't played
+BASE = {'Hug': 'Hold', 'Throw': 'Drag'}  # an upgrade also needs what it improves
 def rcost(n): return 8 if RT[n] == 4 else RT[n] + 2
 def rok(n, got):
     t = RT[n]
     if n == 'Lam': return True
     if n == 'Arrows': return 'Lam' in got
-    return t == 1 or sum(x in got for x in RING[t - 1]) >= 2
+    if t == 5: return sum(x in got for x in RING[4]) >= 2
+    return t == 1 or bool(TOUCH[n] & got) and BASE.get(n, n) in got | {n}
 O = {'Planted': (1, ''), 'NoForm': (1, ''), 'Heavier': (2, 'Planted'), 'Barrel': (2, 'Planted|NoForm'), 'Foolish': (2, 'NoForm'), 'Root': (3, 'Heavier'), 'Well': (3, 'Heavier|Barrel'), 'Fool3': (3, 'Foolish'), 'Unmoved': (4, 'Root|Well'),
      'Round': (1, ''), 'Come': (1, ''), 'Next': (2, 'Round'), 'Empty': (2, 'Round'), 'False': (2, 'Come'), 'Borrowed': (3, 'Round|False'), 'Meant': (3, 'Next'), 'Arrows': (3, 'Empty'), 'Everything': (4, 'Borrowed|Arrows'),
      'Hold': (1, ''), 'Drag': (1, ''), 'Hug': (2, 'Hold'), 'Mid': (3, 'Hug'), 'Meat': (3, 'Crowd'), 'Crowd': (2, 'Hold'), 'Nothing': (4, 'Mid'), 'Beetle': (5, '')}
@@ -51,10 +61,10 @@ NEW = {'patient': 'Planted NoForm Heavier Barrel Root Borrowed Unmoved Everythin
  'send back': 'Planted Round Heavier Next Borrowed Root Everything Unmoved Beetle NoForm False Foolish Hold Meant',
  'baiter': 'Round Come False Next Borrowed Meant Everything Unmoved Beetle Planted NoForm Heavier Root',
  'wrestler': 'Hold Drag Hug Heavier Mid Root Nothing Unmoved Beetle NoForm Planted Foolish Borrowed',
- 'grab and send': 'Hold Round Heavier Next Mid Borrowed Nothing Everything Beetle Planted NoForm Root Foolish',
+ 'grab and send': 'Hold Drag Hug Next Round Mid Nothing Everything Beetle Meant Borrowed Heavier Planted Root',
  'worst rim': 'Come Drag Empty False Meant Root Nothing Unmoved Beetle Planted NoForm Heavier',
- 'tavern': 'Planted NoForm Lam Heavier Foolish Arrows Root Borrowed Unmoved Everything Beetle Round Next Hold',
- 'fastest centre': 'Planted Round Heavier Next Root Borrowed Everything Unmoved Beetle'}
+ 'tavern': 'Planted NoForm Lam Barrel Arrows Root Fool3 Unmoved Everything Beetle Borrowed Heavier Foolish Round Next',
+ 'fastest centre': 'Come Heavier Root Unmoved Everything Beetle Borrowed Planted Round Next False Foolish'}
 OLD = {'before, Axis': 'Planted NoForm Heavier Barrel Foolish Root Well Fool3 Unmoved Round Borrowed Everything Beetle Next',
  'before, Orbit': 'Round Come Next False Borrowed Meant Everything Planted Heavier Root Unmoved Beetle NoForm Barrel',
  'before, Hold': 'Hold Drag Hug Crowd Mid Meat Nothing Planted Heavier Root Unmoved Beetle NoForm',

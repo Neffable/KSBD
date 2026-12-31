@@ -13,14 +13,13 @@ import sword_swings as s, pilgrim as p, diamond_soul as ds
 b.TWICE[0]=10
 ROWS=[['CL','HS','FS'],['EI','BR','UF','CT'],['AN','RY','TS','SR','UN'],['TG','RS','AI','DL'],['GM','ND','CM'],['SG','CB','AG','TE'],['AB','SH','OS'],['LC','BM','CW','SP'],['ME','IM','SF']]
 T=[1,1,2,2,3,3,3,3,4]; KEY={'ME','IM','SF'}
-TI={n:T[i] for i,r in enumerate(ROWS) for n in r}; TI['CAP']=5; TI['US']=4
+TI={n:T[i] for i,r in enumerate(ROWS) for n in r}; TI['CAP']=5
 NEED={n:set() for n in TI}
 for a,c in zip(ROWS,ROWS[1:]):
     for k,n in enumerate(a):
         for w in (-1,1):
             q=k+(w+len(c)-len(a))//2
             if 0<=q<len(c) and n+c[q] not in ('RSGM','AIND'): NEED[c[q]].add(n)
-NEED['US']={'ME'}
 ok=lambda n,g: len(KEY&g)>=2 if n=='CAP' else not NEED[n] or bool(NEED[n]&g)
 def buy(order):
     got,sp,out=[],6,{}
@@ -33,9 +32,9 @@ def buy(order):
             got.append(n); sp+=c
         out[t]=list(got)
     return out
-PL={'left edge':'CL EI AN TG GM SG AB LC ME US CB RY BR BM IM CAP',
- 'left middle':'CL EI RY TG GM SG CB AB BM ME US LC BR AN IM CAP',
- 'steps':'HS CL EI UF TS AI RY CM AG SH AN BM IM ME CAP TG GM US',
+PL={'left edge':'CL EI AN TG GM SG AB LC ME CB RY BR BM IM CAP',
+ 'left middle':'CL EI RY TG GM SG CB AB BM ME LC BR AN IM CAP',
+ 'steps':'HS CL EI UF TS AI RY CM AG SH AN BM IM ME CAP TG GM',
  'right':'FS CT CL EI UN DL SR CM TE OS AN SP SF CW IM CAP TG GM'}
 def mod(g,t,**o):
     h=lambda n:n in g
@@ -45,7 +44,7 @@ def mod(g,t,**o):
     if h('AN') or h('RY'): m['declared']=(t+1)//2*h('AN')+h('RY')
     if h('TG'): m['under']=2+h('GM')
     if h('SG'): m['press_aim']=4
-    if h('ME') : m['cut_twice']=True if h('US') else 'crit'
+    if h('ME') : m['cut_twice']='crit'
     if h('LC'): m['life_cut']=True
     return m
 V=[]

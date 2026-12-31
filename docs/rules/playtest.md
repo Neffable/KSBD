@@ -4961,17 +4961,17 @@ The second is the heroes' side: all twelve other Disciplines with no martial tre
 
 ## The Art of Cutting as crossing cuts
 
-Since 31 December 2026 the tree is straight cuts that cross, with 34 abilities where it had 35. *Sever the Distance* is gone and *Divide the Many* is called *Steady Grip*. Four upgrades became abilities of their own, because you can now reach them without what they used to improve: *Two Steps*, *Already Gone*, *The Shade Cuts* and *Ahead of the Blade*. *First Cut* ignores 2 Armor, up from 1.
+Since 31 December 2026 the tree is straight cuts that cross, with 33 abilities where it had 35. *Sever the Distance* and *Unbroken Stream* are gone and *Divide the Many* is called *Steady Grip*. Four upgrades became abilities of their own, because you can now reach them without what they used to improve: *Two Steps*, *Already Gone*, *The Shade Cuts* and *Ahead of the Blade*. *First Cut* ignores 2 Armor, up from 1.
 
-For a few hours that day the tree had 28 abilities, with *Ryam's Lesson*, *Guard Means Nothing*, *Never Fully Drawn*, *Unravel*, *Cut Between Moments* and *Unbroken Stream* built into others. Ethan asked for them as abilities of their own again.
+For a few hours that day the tree had 28 abilities, with *Ryam's Lesson*, *Guard Means Nothing*, *Never Fully Drawn*, *Unravel*, *Cut Between Moments* and *Unbroken Stream* built into others. Ethan asked for them as abilities of their own again, and then took *Unbroken Stream* out. *Meti's Infinite Edge* now deals its damage twice only on a crit.
 
 Each fighter spends the same XP on one way down the tree. Wins out of 100, 1,200 fights for each foe group:
 
 | Way down | Party I | II | III | IV | V | Alone I | II | III | IV | V |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | The three branches, before | 58 | 70 | 72 | 82 | 95 | 75 | 75 | 84 | 99 | 99 |
-| Down the left edge (damage) | 54 | 66 | 70 | 90 | 95 | 71 | 71 | 78 | 99 | 99 |
-| Left of the middle | 56 | 65 | 67 | 72 | 95 | 70 | 71 | 75 | 80 | 99 |
+| Down the left edge (damage) | 54 | 66 | 70 | 83 | 92 | 71 | 71 | 78 | 92 | 97 |
+| Left of the middle | 56 | 65 | 67 | 72 | 93 | 70 | 71 | 75 | 80 | 96 |
 | Down the middle (movement) | 55 | 61 | 57 | 61 | 77 | 70 | 67 | 63 | 66 | 70 |
 | Down the right edge (control) | 52 | 64 | 56 | 59 | 75 | 64 | 68 | 60 | 64 | 65 |
 | Sword Law, four ways | 58 to 61 | 66 to 73 | 67 to 74 | 75 to 81 | 88 to 93 | 76 to 81 | 70 to 87 | 75 to 84 | 81 to 96 | 94 to 99 |
@@ -4981,14 +4981,13 @@ The harder fights of [Sword Law's test](#sword-law-as-six-swings):
 | Way down | Party IV | V | Alone IV | V |
 | --- | --- | --- | --- | --- |
 | The three branches, before | 16 | 39 | 91 | 96 |
-| Down the left edge (damage) | 28 | 41 | 95 | 97 |
-| Left of the middle | 7 | 40 | 36 | 97 |
+| Down the left edge (damage) | 17 | 28 | 66 | 73 |
+| Left of the middle | 7 | 27 | 36 | 70 |
 | Sword Law, four ways | 6 to 8 | 19 to 26 | 29 to 55 | 46 to 67 |
 
-- **Level with Sword Law up to Tier III, ahead from Tier IV,** for a fighter who goes down the left side. That's the aim for these two styles.
-- **The left edge is much stronger at Tier IV than before,** because *The Life Cut* and *Meti's Infinite Edge* now stand on the same cut.
+- **Level with Sword Law up to Tier III, and a little ahead from Tier IV,** for a fighter who goes down the left edge. The lead shows in the harder fights. In ordinary ones the two are level at Tier V.
+- **Taking *Unbroken Stream* out costs the left edge 7 points at Tier IV and 3 at Tier V.** With it, the left edge won 90 and 95 in a party, and 28 and 41 in the harder fights.
 - **The second point of Armor hardly shows.** With *First Cut* at 1 Armor every number is within 2 points of these. Few foes in these fights wear enough for it to matter.
-- **Splitting the six out again costs up to 9 points at Tiers II and III on the left edge,** because each is paid for on its own. It costs left of the middle more at Tier IV, because that way reaches its keystone a Tier later.
 - **The middle and the right look weak here, but most of what they do isn't played:** movement, reach, taking Flame, the gambits and the interrupts. Before, those branches weren't measured at all.
 
 `python3 tools/combat-sim/cutting_cuts.py 1200` runs it. Add `hard` for the second table and `form=1` for *First Cut* at 1 Armor.
@@ -5010,6 +5009,22 @@ On 31 December 2026 four Pankrash abilities stopped improving at a later Tier. W
 - *Throw Out of the Ring* isn't played in this test.
 
 `python3 tools/combat-sim/pankrash_rings.py 400` runs it.
+
+## Pankrash by touching
+
+The same day Pankrash's rings changed again: a node opens once you know one that touches it, in place of any two on the ring outside it. Eight ways of buying were played 300 times in each kind of fight. Wins in 100, from the weakest way to the strongest:
+
+| Tier | Party, any two | Party, touching | Alone, any two | Alone, touching |
+| --- | --- | --- | --- | --- |
+| II | 67–74 | 66–74 | 93–95 | 93–95 |
+| III | 62–70 | 64–72 | 91–92 | 90–92 |
+| IV | 66–79 | 67–77 | 74–79 | 73–79 |
+| V | 76–84 | 78–84 | 64–67 | 64–70 |
+
+- **It's about as strong as before.** You reach the keystones with fewer abilities, but you can't pick the best of each ring.
+- **The quickest way to the capstone is 38 XP** with the Form (50 before).
+
+`python3 tools/combat-sim/pankrash_rings.py 300` runs it.
 
 ## Still to test
 

@@ -185,6 +185,11 @@ const srv = http.createServer((q, s) => {
   const RINGED = ['root', 'Planted Feet', 'Come and Try', 'Heavier Than It Looks', 'Empty the Hand', 'Take Root', 'Meant for Them', 'The Unmoved', 'Everything Comes Round', 'cap'];
   A.deepEqual((await oldSave({ [PC]: RINGED }, PC)).nodes[PC], RINGED); // two on each ring, all the way in
   A.deepEqual((await oldSave({ [PC]: ['root', 'Planted Feet', 'Heavier Than It Looks', 'Take Root'] }, PC)).nodes[PC], ['root', 'Planted Feet']); // one isn't enough
+  // since 31 December 2026 a node has to touch one you know: an island far from the rest goes, and what's joined up stays
+  old = await oldSave({ [PC]: ['root', 'Drag Them In', 'Pankration Hold', 'Bear Hug', 'Heavier Than It Looks', 'Take Root', 'The Unmoved'] }, PC, [], { touch: undefined });
+  A.deepEqual(old.nodes[PC], ['root', 'Drag Them In', 'Pankration Hold', 'Bear Hug']); A.equal(old.newRings, true);
+  old = await oldSave({ [PC]: ['root', 'Drag Them In', 'Empty the Hand', 'Caught Mid-Swing', 'Nothing Is Too Big'] }, PC, [], { touch: undefined });
+  A.equal(old.nodes[PC].length, 5); A.equal(old.newRings, false);
   // Crashing Wave's currents (31 December 2026): an old beggar keeps the Form, and the rest comes back as XP, once
   const CW = 'Invincible Heavy Crashing Wave', FLOW = ['root', 'Whatever\'s to Hand', 'Old Friend, the Jug', 'One Hundred Thirty', 'Wave Off the Mountain', 'cap'];
   old = await oldSave({ [CW]: ['root', 'High Tide', 'Undertow', 'Riptide', 'Kin Kiran\'s Fall', 'Begging Bowl'] }, CW, ['t:' + CW + ':Begging Bowl'], { sea: undefined });
@@ -293,12 +298,13 @@ const srv = http.createServer((q, s) => {
   old = await oldSave({ [SL]: ['root', 'Naked Instrument', 'Iron Wrist', 'Splitting Blow', 'Split the Mountain'] }, SL, ['t:' + SL + ':Splitting Blow'], { swings: undefined });
   A.deepEqual(old.nodes[SL], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newSwings, true); A.equal(old.play.form, 'Law of Shape');
   // The Art of Cutting as crossing cuts (31 December 2026): the same, and nobody else needs any of it. Divide the Many is Steady Grip now
-  const AC = 'The Art of Cutting', CUTS = ['root', 'Clean Line', 'Edge of Intent', 'All or Nothing', 'Through the Guard', 'Guard Means Nothing', 'Steady Grip', 'Ahead of the Blade', 'The Life Cut', "Meti's Infinite Edge", 'Unbroken Stream'];
+  const AC = 'The Art of Cutting', CUTS = ['root', 'Clean Line', 'Edge of Intent', 'All or Nothing', 'Through the Guard', 'Guard Means Nothing', 'Steady Grip', 'Ahead of the Blade', 'The Life Cut', "Meti's Infinite Edge"];
   old = await oldSave({ [AC]: ['root', 'Clean Line', 'Through the Guard', 'Divide the Many', "Ryam's Lesson"], [SL]: ['root', 'Naked Instrument'] }, AC, ['t:' + AC + ':Through the Guard'], { cuts: undefined });
   A.deepEqual(old.nodes[AC], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newCuts, true); A.equal(old.play.form, 'First Cut'); A.deepEqual(old.nodes[SL], ['root', 'Naked Instrument']);
   old = await oldSave({ [AC]: ['root'] }, AC, [], { cuts: undefined }); A.equal(old.newCuts, false);
   old = await oldSave({ [AC]: ['root', 'Clean Line', 'Half-Step'] }, AC, [], { cuts: 1 }); A.deepEqual(old.nodes[AC], ['root']); A.equal(old.newCuts, true); // from the few hours with six abilities joined
   A.deepEqual((await oldSave({ [AC]: ['root', 'Clean Line', 'Half-Step', 'Blade at Rest', "Ryam's Lesson", 'Return to the Scabbard', 'Guard Means Nothing'] }, AC)).nodes[AC].includes('Guard Means Nothing'), false); // an upgrade needs what it improves
+  A.deepEqual((await oldSave({ [AC]: CUTS.concat('Unbroken Stream') }, AC)).nodes[AC], CUTS); // removed later that day
   old = await oldSave({ [AC]: CUTS }, AC); A.deepEqual(old.nodes[AC], CUTS); A.equal(old.newCuts, false);
   A.deepEqual((await oldSave({ [AC]: ['root', 'Clean Line', 'Edge of Intent', 'Afterimage'] }, AC)).nodes[AC], ['root', 'Clean Line', 'Edge of Intent']); // a cut only goes down to the row below
   old = await oldSave({ [SL]: ['root', 'Naked Instrument', 'Let Us Cut God', 'Splitting Blow'] }, SL, [], { swings: 1 }); A.deepEqual(old.nodes[SL], ['root']); A.equal(old.newSwings, true); // from the four swings
