@@ -85,7 +85,7 @@ There's no grid. Distance is counted in **range bands**, so a fight needs no map
 | --- | --- | --- |
 | **Close** | Within arm's reach | Melee weapons and unarmed attacks |
 | **Short** | A few quick steps away | Pulling weapons, thrown weapons, most Words and spells |
-| **Medium** | Shouting distance | Thrown weapons at most; bows, guns, spells |
+| **Medium** | Shouting distance | Bows, guns, spells |
 | **Long** | Within sight | Bows, guns and long-range spells only |
 | **Extreme** | Too far to touch without magic | Key powers and a few capstones |
 | **Extreme +1**, **+2**… | One more for each band past Extreme | Whatever reaches Extreme, at −1 to hit for each |
