@@ -316,7 +316,7 @@ COND_OK = {"declared", "tMocked", "tMissedMe", "overhead", "bloodied", "tBloodie
            "resonant", "has", "hasBad", "overext", "clasher", "lost", "noKit", "fact", "used", "usedNow", "isStrike", "notAttacked", "gnext", "hitMe",
            "word", "stepped", "armored", "tQuarry", "tPet", "petStrike", "tOwes", "@me", "atPost", "tTaught", "round", "always", "movedNow", "tStruck<2", "bleeding",
            "mySt", "tWise", "tRead", "aFirst", "tAtkUs", "tJudged", "voice", "walls", "fromHigh", "noAtkLast", "hurt", "knows", "mateClose", "staff", "iron", "blade", "vert", "spun", "speed", "rode2", "ride", "slip", "mounted", "beat", "beatNow",
-           "hunt", "huntGuilty", "takeable", "adrift", "crash", "drift", "beast", "claws", "winded", "hitBlood", "hideLow", "hideUp", "tBitten", "savage", "focused", "winged", "breath", "tSundered",
+           "hunt", "huntGuilty", "takeable", "adrift", "crash", "drift", "beast", "claws", "winded", "hitBlood", "hideLow", "hideUp", "tBitten", "savage", "focused", "winged", "breath", "tBare",
            "shown", "burnt", "isPress", "moreFlame", "depth", "lit", "fuel", "noFuel", "threw", "clarity", "eye", "stoodLast", "unmarked",
            "fresh", "mateAt", "tFlame", "clan", "foeNew", "packOn"}  # The Shadow Arts: a trick nobody here has seen, a foe your partner is on too
 
@@ -1148,17 +1148,7 @@ LINKS = [
      [P("edge", n=4, on="strike", tag="Unarmed + Bladed", **iff("breath")), P("edge", n=2, on="strike", tag="Unarmed + Bladed", **iff("breath", "tier:3"))]),
     (r"With no breath left you're winded(?: \(below\))?", NOTE),
     (r"While you have breath, your Strikes get \+1 to hit", P("hit", n=1, on="strike", tag="Unarmed + Bladed", **iff("breath"))),
-    (r"Your Strikes deal their damage straight past vigor", P("pastVig", n=1, on="strike")),
     (r"Drawn Strikes also deal their damage straight past vigor", P("pastVig", n=1, on="strike", **iff("drawn"))),
-    (r"Sunder Armour lowers the target's Armor by 2 instead of 1", prider("Sunder Armour", set={"n": 2})),
-    (r"A foe Sever Rock drops is scattered to thirty places: it can't be Rescued, and a devil or angel can't return", rider("Sever Rock", noReturn=1, breathBack=1)),
-    (r"First Blood gives \+2 starting Flame instead of \+1", P("startF", n=1)),
-    (r"A Few Serious Blows also applies to your first Strike against each new foe", prider("A Few Serious Blows", swap={"first": "tNew"})),
-    (r"If your Press and Strike both hit the same foe in one turn, the Strike deals \+1 damage", P("dmg", n=1, on="strike", **iff("tPressed"))),
-    (r"Two Blows, One Breath adds \+2 damage instead of \+1", P("dmg", n=1, on="strike", **iff("tPressed"))),
-    (r"Each foe Terrible Sight drops gives another Strike at a new foe in reach, up to your Tier Strikes in all", rider("Terrible Sight", set={"chain": "T"})),
-    (r"A foe that hits you with an Unarmed attack takes 1 damage",
-     [P("trig", on="hit", what="hurtSrc", n=1, **iff("aTag:Unarmed")), P("trig", on="pressed", what="hurtSrc", n=1, **iff("aTag:Unarmed"))]),
     (r"Strike, and if it drops the target, Strike another foe in reach, wagering the same Flame again at no cost", dict(x="atk", atk={"kind": "strike", "chain": 2, "same": 1})),
     (r"Each Strike costs its breath as usual", NOTE),
     (r"It gets Sword Hand's extra damage and costs no breath, even if you're winded", NOTE),  # play.js, strikeNow (o.last)
@@ -1292,7 +1282,7 @@ CODED = {
     # Flying Snow
     "You Can't Hit Snow",
     # Pattram Sword Hand
-    "Train Until You Vomit", "Vomit Again", "Three Monks",
+    "Train Until You Vomit", "Three Monks",
     # Empty Palms
     "Aligned Meridians", "No Wasted Palm", "A Palm for Everyone", "Every Palm Lands", "Too Many to Count", "Empty Palm Vanquishes the Wicked",
     "It Looked Like Nothing", "No Sky for the Wicked", "Restraint", "The Great Palm", "Handprint in the Street", "The First Palm",

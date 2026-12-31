@@ -635,7 +635,7 @@
     "Release breath": "Store the Breath. Your next Strike lets out all the Flame you've stored, as extra damage.",
     "Pay in blood": "Blood Price, once a round. Turn HP into Flame for this turn's Strike: 2 HP for each. What you don't use is gone.",
     "Ten Thousand Fed": "Free, once a fight. Hunger rises to 3 and stays there until the fight ends, even when you drop a foe. At the end of each of your turns the weapon drinks from a foe at Close, and you regain that much HP. It drinks from you or an ally only if no foe is at Close.",
-    "Train Until You Vomit": "Free, once a turn, when you have no breath left. Lose HP equal to twice your Tier (your Tier with Vomit Again) to get one breath back.",
+    "Train Until You Vomit": "Free, once a turn, when you have no breath left. Lose HP equal to twice your Tier to get one breath back. From Tier II, it costs your Tier.",
     "Three Monks": "Free, once a turn, when you have no breath left. Take 1 Debt to your school to get one breath back.",
     "Divided Self": "Once a turn, spend your Will die to teleport one band per point shown (Medium at most), ignoring Withdraw.",
     "Imperceptible Speed": "You have +2 Defense. Once a round, after anyone else acts, you can move one band, ignoring Withdraw.",
@@ -5752,7 +5752,7 @@
     await strike(a, f2, w2, { label: "Never Sated", noPay: true, unpaid: true, ignoreGuard: true });
   }
 
-  // Bare-Skin Killer: whose Armor you've lowered (it has to have some to lose)
+  // Bare-Skin Killer: whose Armor you've lowered (it has to have some to lose; one with none counts anyway)
   function sunderMark(a, t) { if (t.armor + t.armorBonus - (t.sunder || 0) > 0) (t.sunBy = t.sunBy || {})[a.id] = 1; }
 
   // Poisoned Knife: once a round, and only used up if the poison takes
@@ -6168,7 +6168,7 @@
     if (a.brStrike && a.breath === 0 && alive(a) && !G.over) log("pc", nm(a) + " is winded: a curse on attacks, no extra damage from Sword Hand, and one action a turn from now on. Dropping a foe gives a breath back.");
     a.brStrike = 0; a.brBack = false;
   }
-  // a kill gives one back to someone who has none left (or to Sever Rock, with Thirty Places)
+  // a kill gives one back to someone who has none left (or to Sever Rock, from Tier V)
   function breathKill(a, t) {
     if (a.breath === undefined || !alive(a) || a.breath > 0 && !a.brBack) return;
     a.breath += 1; a.brBack = false;
@@ -6182,7 +6182,7 @@
     log("pc", nm(u) + " forces another breath (" + esc(why) + ").");
   }
   function breathWhy(u, id) { return first(breathOf(u) > 0 ? "only with no breath left" : "", T().used[id] ? "once a turn" : ""); }
-  function trainCost(u) { return u.T * (u.has["Vomit Again"] ? 1 : 2); }
+  function trainCost(u) { return u.T * (u.T >= 2 ? 1 : 2); }
   // an ability that needs the weapon they've lost: one of a relic weapon's powers, or one tagged for its kind of attack
   function armGone(u, name) {
     if (!u.armLost) return false;
@@ -10103,7 +10103,7 @@
       case "dropped": return !!u.dropN;
       case "winded": return winded(u);
       case "breath": return hasBreath(u);
-      case "tSundered": return !!t && !!(t.sunBy && t.sunBy[u.id]);
+      case "tBare": return !!t && (!!(t.sunBy && t.sunBy[u.id]) || t.armor + t.armorBonus - (t.sunder || 0) <= 0); // Bare-Skin Killer
       case "clarity": return clarityOf(u) >= +arg;
       case "eye": return seenOf(u) > 0 && !readManual(t);
       case "stoodLast": return !u.shoved && (!!u.stillN || gtag(u, "stillKeeps"));
