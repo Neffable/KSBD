@@ -90,7 +90,7 @@
       eight: 1, newEight: false, // Rider of the Endless Path as a road like an 8, and whether to say so (see newEight)
       chains: 1, oldFist: false, // Fierce Horse Soul as three chains, and whether they opened the Fist the old way (see newChains)
       shard: 1, newShard: false, // Diamond Soul as a shard, and whether to say so (see newShard)
-      palms: 1, newPalms: false, // Empty Palms as hands, and whether to say so (see newPalms)
+      palms: 2, newPalms: false, // Empty Palms as an open hand, and whether to say so (see newPalms)
       stairs: 1, newStairs: false, // Leisure Kicks as a staircase, and whether to say so (see newStairs)
       oak: 1, newOak: false, // Pattram Sword Hand as an oak, and whether to say so (see newOak)
       rings: 1, newRings: false, // Pankrash as rings, and whether to say so (see newRings)
@@ -140,7 +140,7 @@
     if (s.eight !== 1) b.eight = 0; // and a rider theirs (newEight)
     if (s.chains !== 1) b.chains = 0; // a hunter keeps everything (newChains)
     if (s.shard !== 1) b.shard = 0; // and a Diamond Soul theirs (newShard)
-    if (s.palms !== 1) b.palms = 0; // and an Empty Palms student theirs (newPalms)
+    if (s.palms !== 2) b.palms = 0; // and an Empty Palms student theirs (newPalms)
     if (s.stairs !== 1) b.stairs = 0; // and a Leisure Kicks fighter theirs (newStairs)
     if (s.oak !== 1) b.oak = 0; // and a Pattram killer theirs (newOak)
     if (s.rings !== 1) b.rings = 0; // and a Pankrash fighter theirs (newRings)
@@ -722,10 +722,10 @@
     S.newStairs = onlyNeeded(KICKS);
   }
 
-  // And Empty Palms became open hands. (Twenty Five Purities needed Wisdom until it changed too.)
+  // And Empty Palms became an open hand. (Twenty Five Purities needed Wisdom until it changed too.)
   function newPalms() {
-    if (S.palms === 1) return;
-    S.palms = 1;
+    if (S.palms === 2) return;
+    S.palms = 2; // 1: one palm and many, for a day
     S.newPalms = onlyNeeded(EMPTY);
   }
 
@@ -2323,7 +2323,7 @@
     if (t.name === DOCTOR && S.newPlant) v += '<div class="kc-needs kc-respread"><b>Medicine Palm is one plant now</b><p>Start at the ground. Grow up to heal and to stop a fight quietly, or dig down to the Forbidden Points. This doctor can choose their way again: they keep Healing Press and anything another style needs, and the XP they spent on the rest is back.</p>' + chip(false, "newplant", "", "Got it") + "</div>";
     if (t.name === PATTRAM && S.newOak) v += '<div class="kc-needs kc-respread"><b>Pattram Sword Hand is an oak now</b><p>Start on any of its six limbs and go out along it. Low limbs help you early in a fight, and high ones once you\'re out of breath. This character can choose their way up again: they keep Sword Hand and anything another style needs, and the XP they spent on the rest is back.</p>' + chip(false, "newoak", "", "Got it") + "</div>";
     if (t.name === KICKS && S.newStairs) v += '<div class="kc-needs kc-respread"><b>Leisure Kicks is a staircase now</b><p>Start on either of the first two steps. Every step opens the next two, so you can always skip one. This character can choose their way up again: they keep Beneath My Feet and anything another style needs, and the XP they spent on the rest is back.</p>' + chip(false, "newstairs", "", "Got it") + "</div>";
-    if (t.name === EMPTY && S.newPalms) v += '<div class="kc-needs kc-respread"><b>Empty Palms is one palm and many now</b><p>On the left any line opens the next palm, and on the right you need both palms beneath. The calm middle opens all three keystones. This character can choose their way up again: they keep Aligned Meridians and anything another style needs, and the XP they spent on the rest is back.</p>' + chip(false, "newpalms", "", "Got it") + "</div>";
+    if (t.name === EMPTY && S.newPalms) v += '<div class="kc-needs kc-respread"><b>Empty Palms is an open hand now</b><p>Each ability is a bone. Start at the wrist, then climb any finger, bone by bone, to the keystones above. This character can choose their way up again: they keep Aligned Meridians and anything another style needs, and the XP they spent on the rest is back.</p>' + chip(false, "newpalms", "", "Got it") + "</div>";
     if (t.name === SHADOW && S.newWeb) v += '<div class="kc-needs kc-respread"><b>The Shadow Arts is a web now</b><p>You start in your own clan and steal from the clans next door. This character keeps Clan Initiate, and the XP they spent on the rest is back. They can choose their clan again below, until you tap the button.</p>' + chip(false, "newweb", "", "Got it") + "</div>";
     if (t.name === FIVE && S.newCircle) v += '<div class="kc-needs kc-respread"><b>Five Elements is a circle now</b><p>Start at any element, and each one opens the next. This character keeps Morning Calisthenics, and the XP they spent on the rest is back.</p>' + chip(false, "newcircle", "", "Got it") + "</div>";
     if (t.name === PURITIES) v += lossPanel();

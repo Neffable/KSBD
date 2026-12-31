@@ -439,7 +439,8 @@ FIRST_ELEMENT, ELEMENTS = "Your first element", {"Any two elements": 2, "All fiv
 RING = re.compile(r"^\*\*(Ring|Side trip|Eye): (.+?)\*\*(?: \((.+?)\))?\.( Every ability (?:on this ring|in this eye) is a keystone\.)?$", re.M)
 # Crashing Wave has currents (styles.md#the-currents): they meet and split, and one of the four has no keystone.
 # Pattram Sword Hand has the limbs of an oak (styles.md#the-oak), and three of its six have none.
-CURRENT = re.compile(r"^\*\*(?:Current|Limb): (.+?)\*\*(?: \((.+?)\))?\.(?: Keystone \*\*(.+?)\*\*\.)?$", re.M)
+# Empty Palms has the bones of a hand (styles.md#the-hand): a wrist, whose bones open each other, and five fingers, two of them without a keystone.
+CURRENT = re.compile(r"^\*\*(?:Current|Limb|Bones): (.+?)\*\*(?: \((.+?)\))?\.(?: Keystone \*\*(.+?)\*\*\.)?$", re.M)
 # Krayu Mat is a way out (styles.md#the-way-out): three stages one above the other, two wings beside each, and
 # Aguray Mat, whose last node needs any three of the others. The first node of a wing opens it, and so does the flower.
 PATH = re.compile(r"^\*\*Path: (.+?)\*\*(?: \((.+?)\))?\.(?: Keystone \*\*(.+?)\*\*\.|( Keystones at Tier IV\.))?$", re.M)
@@ -519,6 +520,8 @@ def parse_trees(docs, fname, kind):
             if not heads and CURRENT.search(body):
                 heads = list(CURRENT.finditer(body))
                 t["currents"] = True
+                if "\n**Bones: " in body:
+                    t["flake"] = True  # the wrist goes round
             if not heads and PATH.search(body):
                 heads = list(PATH.finditer(body))
                 t["wings"] = True
