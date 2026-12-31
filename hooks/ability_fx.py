@@ -1221,6 +1221,11 @@ CODED = {
     # the art of Space and the crossings
     "Open Cut", "Tied Together", "Wrong Door", "The Door Stays Open", "The Room Between", "The Long Hall", "Here and There", "There Is No Distance",
     "The Long Look", "Heart in Hand",
+    # the arts of Self, Sight and Time, and their crossing
+    "The One Who Stayed", "Walk Back Through Yourself", "Water Has No Edges", "Perfect Alignment", "The Old Argument", "Leave It Behind", "Ten Thousand Selves", "A Greater Form Still",
+    "Look Where I'm Looking", "Read Ahead", "Borrowed Eyes", "A Better Lie", "The Eye Left Open", "The Blind Room", "Eyes on Every Wall", "Eyes Down",
+    "It Hasn't Landed Yet", "All at Once", "Keep It for Later", "Too Late", "The Same Wound", "Tomorrow's Strength", "The River's Bed", "Between Two Seconds",
+    "Yesterday's Sword",
     "Clean Line",
     "No Form at All",
     "Two Steps", "Steady Grip", "No Hesitation",
@@ -1858,7 +1863,7 @@ def out_of_fight(s):
     return bool(STORY.search(s)) and not re.search(r"\b(once a fight|Strike|Press)\b", s)
 
 
-# what play mode does for the actives of the art of Space and the crossings, by name
+# what play mode does for the actives of the subjects' own arts and the crossings, by name (play.js, "space" records)
 ART_OWN = {
     "The Room Between": {"once": "fight", "fx": [{"x": "space", "k": "room"}]},
     "The Long Hall": {"fx": [{"x": "space", "k": "hall", "r": 2}]},
@@ -1866,6 +1871,19 @@ ART_OWN = {
     "There Is No Distance": {"once": "fight", "fx": [{"x": "space", "k": "none"}]},
     "The Long Look": {"fx": [{"x": "space", "k": "look"}]},
     "Heart in Hand": {"atk": {"kind": "strike", "art": 1, "reach": 3, "ignCover": 1, "pierce": "all"}},
+    "The Old Argument": {"atk": {"kind": "strike", "art": 1, "again": 1}},
+    "Leave It Behind": {"once": "fight", "fx": [{"x": "space", "k": "leave"}]},
+    "Ten Thousand Selves": {"once": "fight", "fx": [{"x": "space", "k": "selves"}]},
+    "A Greater Form Still": {"once": "fight", "fx": [{"x": "space", "k": "greater"}]},
+    "The Eye Left Open": {"fx": [{"x": "space", "k": "eye", "r": 3}]},
+    "The Blind Room": {"fx": [{"x": "space", "k": "blind", "r": 2}]},
+    "Eyes on Every Wall": {"once": "fight", "fx": [{"x": "space", "k": "walls"}]},
+    "Eyes Down": {"once": "fight", "fx": [{"x": "space", "k": "down"}]},
+    "The Same Wound": {"fx": [{"x": "space", "k": "wound"}]},
+    "Tomorrow's Strength": {"once": "fight", "fx": [{"x": "space", "k": "borrow"}]},
+    "The River's Bed": {"once": "fight", "fx": [{"x": "space", "k": "river"}]},
+    "Between Two Seconds": {"once": "fight", "fx": [{"x": "space", "k": "still"}]},
+    "Yesterday's Sword": {"atk": {"kind": "strike", "art": 1, "yest": 1}},
 }
 
 
@@ -1964,7 +1982,7 @@ def compile_all(data):
         spec = put(sp["name"], verb["type"], verb.get("slot"), verb.get("cost"), sp["text"], "spell", tree="Art:" + key, verb=verb["name"])
         spec["verb"] = verb["name"]
         spec["col"] = colours[key.split("|")[1]]
-    # the art of Space and the crossings run from play.js (Space's art, "space" records)
+    # the subjects' own arts and the crossings run from play.js ("space" records)
     for sub, nodes in art["arts"].items():
         for n in nodes:
             spec = put(n["name"], n["type"], n["slot"], n["cost"], n["text"], "spell", n["of"], "Art:" + sub)

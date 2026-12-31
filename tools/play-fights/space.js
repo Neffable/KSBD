@@ -1,5 +1,5 @@
 // The art of Space and its two crossings (art.md#the-art-of-space): the app's fights with fixed dice.
-// The character builder's side is in space-builder.js.
+// The character builder's side is in art-builder.js.
 // usage: mkdocs build -d /tmp/site && node tools/play-fights/space.js /tmp/site [part of a check's name]
 require('./bench.js')(function (L) {
   const { mk, K, X } = L, T = {};

@@ -821,7 +821,7 @@ def art_nodes(top, art):
 
 def art_crossings(top, art, words):
     """Crossings: one verb and two subjects, bought. Forbidden when the subjects' colours differ."""
-    body = next((dict(sections(top[k], 3)).get("Crossings") for k in top if "\n### Crossings\n" in top[k]), None)
+    body = top.get("Crossings")
     _need(body, ART_PAGE, "the crossings")
     rows = table(body)
     _need(rows and rows[0] == ["Tier", "Crossing", "Words", "Type", "Effect", "Mark"], ART_PAGE, "the crossings")

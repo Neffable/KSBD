@@ -1144,7 +1144,7 @@
   }
   function artUps(spell) { return S.arts.map(artNode).filter(function (x) { return x && x.of === spell; }); }
   function artActives() { return S.arts.map(artNode).filter(function (x) { return x && x.type !== "Upgrade"; }); }
-  function artText(x) { return x.text + (x.tier >= 4 && !x.crossing ? " Needs Halo 6." : ""); }
+  function artText(x) { return x.text + (x.tier >= 4 && !x.crossing && !x.of ? " Needs Halo 6." : ""); }
   function artSub(x) { return x.crossing ? "Crossing · " + x.words.join(" + ") : "The art of " + x.subject; }
   function deepTier(w) { return Math.min(5, wordInfo(w).tier + A.deepTiers); }
   function homeColour() {
@@ -1239,21 +1239,22 @@
   }
   // do they know what a working asks for: its Words, any subject of a colour, deepened if it says so
   function workingMet(wk) {
-    var ok = wk.deep ? isDeep : knows;
+    // a subject with an art of its own counts as deepened from the first of its abilities
+    var ok = !wk.deep ? knows : function (w) { return knows(w) && (isDeep(w) || artNodes(w).some(function (x) { return hasArt(x.name); })); };
     return wk.words.every(ok) && wk.anyOf.every(function (c) { return A.subjects.some(function (x) { return x.colour === c && wk.words.indexOf(x.name) < 0 && ok(x.name); }); });
   }
   function pruneArt() {
     if (!artOpen()) { S.artOpen = false; S.words = []; S.deep = []; S.workings = []; S.arts = []; return; }
     var fw = freeWordsFor();
     S.words = S.words.filter(function (w, i) { var info = wordInfo(w); return info && fw.indexOf(w) < 0 && S.words.indexOf(w) === i && (S.override || info.tier <= S.tier); });
-    // Space was deepened with one 3 XP purchase until 31 December 2026. It has an art of its own now, and the XP comes back
-    [S.deep, S.adv && S.adv.base && S.adv.base.deep || []].forEach(function (l) { for (var i = l.length - 1; i >= 0; i--) if ((subject(l[i]) || {}).art) { l.splice(i, 1); S.artRefund = true; } });
+    // A subject with an art of its own (Space, Self, Sight, Time since 31 December 2026) was deepened with one 3 XP purchase before. The XP comes back
+    [S.deep, S.adv && S.adv.base && S.adv.base.deep || []].forEach(function (l) { for (var i = l.length - 1; i >= 0; i--) if ((subject(l[i]) || {}).art) { if (S.artRefund === true || !S.artRefund) S.artRefund = []; if (S.artRefund.indexOf(l[i]) < 0) S.artRefund.push(l[i]); l.splice(i, 1); } });
     S.deep = S.deep.filter(function (w, i) { return knows(w) && S.deep.indexOf(w) === i && (S.override || deepTier(w) <= S.tier); });
+    pruneArts();
     S.workings = S.workings.filter(function (n, i) {
       var wk = working(n);
       return wk && S.workings.indexOf(n) === i && (S.override || wk.tier <= S.tier) && workingMet(wk);
     });
-    pruneArts();
   }
   function spellObj(v, sb) {
     var key = v.name + "|" + sb.name, sp = A.spells[key];
@@ -1378,7 +1379,9 @@
     tall: { w: 360, h: 770, bw: 104, bh: 56, at: { Space: [180, 54], "Fold Aside": [62, 136], "Distance Cut": [298, 150], Fold: [180, 143], "Wrong Door": [62, 216], "Open Cut": [298, 230], Doorway: [62, 316], "Knot of Distance": [298, 330], Annihilation: [180, 323],
       "The Door Stays Open": [62, 396], "Tied Together": [298, 410], "Here and There": [180, 500], "There Is No Distance": [180, 590], "The Room Between": [62, 590], "The Long Hall": [298, 590], "The Long Look": [62, 694], "Heart in Hand": [298, 694] } }
   };
-  var artSel = "";
+  var artSel = "", artTab = "";
+  // the art on show: the one they picked, else the first of their own subjects that has one
+  function artShown() { var all = A.subjects.filter(function (x) { return x.art; }).map(function (x) { return x.name; }); return artTab || all.filter(knows)[0] || all[0]; }
   function spaceBack(tall) {
     var L = SPACE_AT[tall ? "tall" : "wide"], P = L.at, W = L.w, H = L.h, c = W / 2, id = tall ? "kcst" : "kcsw", B = "#0c0c0e", Wh = "#fbfbf9", G = "#8a8a90", w = L.bw / 2;
     var cy = tall ? 300 : 372, r = tall ? 168 : 330, sl = tall ? 14 : 34, cu = function (y) { return c + (tall ? 10 : 34) * (1 - 2 * y / H); };
@@ -1403,9 +1406,66 @@
     return o + tx(tall ? 12 : 30, tall ? 32 : 52, "Here", B, 0, tall ? 20 : 30) + tx(W - (tall ? 12 : 30), tall ? 32 : 52, "There", Wh, 1, tall ? 20 : 30) +
       tx(x("The Long Look") + 8, H - 12, "to Sight", B, 0, tall ? 13 : 16) + tx(x("Heart in Hand") - 10, H - 12, "to Flesh", "#ff8b92", 1, tall ? 13 : 16) + "</svg>";
   }
+  // ---- the other arts: one layout, drawn over each art's own picture. Its half on the left (h[0]) and its half on the right (h[1]) are each an idea of it.
+  // m draws the picture on a 200 x 200 square: a is the paler tone, b the darker, c the strongest
+  var ART_LOOK = {
+    Space: { h: ["Here", "There"], say: "It cuts both ways: a gap you close is closed for them too. Half of it moves you, and half changes how far away everyone else is." },
+    Self: { h: ["Shade", "Stillness"], say: "It only ever works on you. Shade is what you leave behind when you move, and Stillness is what's left when there's nothing to hit.",
+      m: function (a, b) { return [0, 1, 2, 3].map(function (i) { return '<g transform="translate(' + (i * 30 - 45) + " " + i * 4 + ')" fill="' + (i % 2 ? b : a) + '"><circle cx="100" cy="42" r="20"/><path d="M58 190Q58 70 100 70T142 190Z"/></g>'; }).join(""); } },
+    Sight: { h: ["Watch", "Veil"], say: "Watch is what you see, and Veil is what they see. The strongest abilities open your eyes and leave you with nowhere to hide.",
+      m: function (a, b, c) { return '<path d="M0 100Q100 0 200 100Q100 200 0 100Z" fill="' + a + '"/><circle cx="100" cy="100" r="44" fill="' + b + '"/><circle cx="100" cy="100" r="19" fill="' + c + '"/>'; } },
+    Time: { h: ["Before", "After"], say: "Before changes what's already been done, and After changes when the rest arrives. Every moment you take comes out of another one.",
+      m: function (a, b) { return '<path d="M30 8H170L104 100L170 192H30L96 100Z" fill="' + a + '"/><path d="M62 52H138L103 98H97ZM42 180L100 128L158 180ZM98 96H102V140H98Z" fill="' + b + '"/>'; } }
+  };
+  var ART_TONE = { White: { l: "#e9e9e5", r: "#0c0c0e", a: ["#fbfbf9", "#d2d2cc", "#0c0c0e"], b: ["#34343a", "#1f1f24", "#fbfbf9"] } };
+  function artSpell(sub, v) { var o = A.spells[v + "|" + sub]; return o && o.name; }
+  function artCross(sub) { return A.crossings.filter(function (x) { return x.words[1] === sub; }); }
+  // where everything stands: a spell with its upgrade under it, two to a half, then each half's own spell, and the crossings at the foot
+  function artAt(sub, tall) {
+    if (sub === "Space") return SPACE_AT[tall ? "tall" : "wide"];
+    var h = ART_LOOK[sub].h, c = tall ? 180 : 500, at = {}, slot = {}, N = artNodes(sub), cross = artCross(sub), foot = tall ? 672 : 700;
+    function put(k, n, x, y) { slot[k] = n; at[n] = [x, y]; }
+    put("r", sub, c, tall ? 54 : 62);
+    h.forEach(function (half, i) {
+      N.filter(function (x) { return x.half === half && x.of; }).forEach(function (x, j) {
+        var X = tall ? (i ? 298 : 62) : [[106, 298], [702, 894]][i][j], y = tall ? [140, 306][j] : 206;
+        put("st"[i] + j, x.of, X, y); put("uv"[i] + j, x.name, X, y + (tall ? 73 : 120));
+      });
+      N.filter(function (x) { return x.half === half && !x.of; }).forEach(function (x) { put("o" + i, x.name, tall ? (i ? 298 : 62) : (i ? 798 : 202), tall ? 580 : 590); });
+    });
+    Object.keys(A.spells).filter(function (k) { return k.split("|")[1] === sub && !at[A.spells[k].name]; }).forEach(function (k, j) { put("k" + j, A.spells[k].name, c, tall ? [176, 342][j] : [206, 326][j]); });
+    put("key", N.filter(function (x) { return x.half === "Keystone"; })[0].name, c, tall ? 480 : 474);
+    put("last", N.filter(function (x) { return x.half === "Last secret"; })[0].name, c, tall ? 580 : 620);
+    cross.forEach(function (x, j) { at[x.name] = [tall ? (j ? 298 : 62) : (j ? 798 : 202), foot]; });
+    return { w: tall ? 360 : 1000, h: (tall ? 640 : 670) + (cross.length ? tall ? 106 : 120 : 0), bw: tall ? 104 : 172, bh: tall ? 63 : 66, at: at, slot: slot };
+  }
+  function artBack(sub, tall, L) {
+    var K = ART_LOOK[sub], t = ART_TONE[subject(sub).colour], W = L.w, H = L.h, c = W / 2, w = L.bw / 2, id = "kca" + sub + (tall ? 1 : 0), B = "#0c0c0e", Wh = "#fbfbf9", G = "#8a8a90", q = tall ? 1.65 : 2.8;
+    var mot = function (k) { return '<g transform="translate(' + (c - 100 * q) + " " + (tall ? 140 : 55) + ") scale(" + q + ')">' + K.m.apply(null, k) + "</g>"; };
+    var o = '<svg viewBox="0 0 ' + W + " " + H + '" aria-hidden="true"><clipPath id="' + id + 'l"><rect width="' + c + '" height="' + H + '"/></clipPath><clipPath id="' + id + 'r"><rect x="' + c + '" width="' + c + '" height="' + H + '"/></clipPath>' +
+      '<g clip-path="url(#' + id + 'l)"><rect width="' + W + '" height="' + H + '" fill="' + t.l + '"/>' + mot(t.a) + '</g><g clip-path="url(#' + id + 'r)"><rect width="' + W + '" height="' + H + '" fill="' + t.r + '"/>' + mot(t.b) + "</g>";
+    function ln(d, k, more) { o += '<path d="' + d + '" fill="none" stroke="' + k + '" stroke-width="' + (tall ? 2 : 3) + '"' + (more || "") + "/>"; }
+    function x(k) { return L.at[L.slot[k]][0]; } function y(k) { return L.at[L.slot[k]][1]; }
+    var ky = y("key");
+    if (tall) {
+      ln("M" + c + " 54H121V" + y("s1") + "H62M121 " + y("s0") + "H62M121 " + y("k0") + "H" + c, B); ln("M" + c + " 54H239V" + y("t1") + "H298M239 " + y("t0") + "H298M239 " + y("k1") + "H" + c, Wh);
+      ln("M62 " + y("s0") + "V" + y("u0") + "M62 " + y("s1") + "V" + y("o0") + "M" + (62 - w) + " " + y("u0") + "H4V" + ky + "H" + c, B); ln("M298 " + y("t0") + "V" + y("v0") + "M298 " + y("t1") + "V" + y("o1") + "M" + (298 + w) + " " + y("v0") + "H356V" + ky + "H" + c, Wh);
+    } else {
+      ln("M" + c + " 130H" + x("s0") + "V" + ky + "H" + c + "M" + x("s1") + " 130V" + ky + "M" + x("o0") + " " + ky + "V" + y("o0") + "M402 130V" + y("k1") + "H" + c, B); ln("M" + c + " 130H" + x("t1") + "V" + ky + "H" + c + "M" + x("t0") + " 130V" + ky + "M" + x("o1") + " " + ky + "V" + y("o1"), Wh);
+      ln("M" + c + " 62V" + y("k0"), G);
+    }
+    ln("M" + c + " " + ky + "V" + y("last"), G);
+    function tx(px, py, words, k, end, f) { o += '<text x="' + px + '" y="' + py + '"' + (end ? ' text-anchor="end"' : "") + ' font-family="Cinzel,serif" font-weight="700" font-size="' + f + '" fill="' + k + '">' + words + "</text>"; }
+    artCross(sub).forEach(function (z) {
+      var p = L.at[z.name], R = p[0] > c, k = z.forbidden ? (R ? "#ff8b92" : "#b3202a") : R ? Wh : B;
+      ln("M" + p[0] + " " + p[1] + "V" + H, k, z.forbidden ? ' stroke-dasharray="7 5"' : ""); tx(p[0] + 8, H - 10, "to " + z.words[2], k, 0, tall ? 13 : 16);
+    });
+    tx(tall ? 12 : 30, tall ? 32 : 50, K.h[0], B, 0, tall ? 20 : 30); tx(W - (tall ? 12 : 30), tall ? 32 : 50, K.h[1], Wh, 1, tall ? 20 : 30);
+    return o + "</svg>";
+  }
   function artMap(sub, tall) {
-    var L = SPACE_AT[tall ? "tall" : "wide"], c = L.w / 2;
-    var out = '<div class="kc-art ' + (tall ? "tall" : "wide") + '" style="aspect-ratio:' + L.w + "/" + L.h + '">' + spaceBack(tall);
+    var L = artAt(sub, tall), c = L.w / 2;
+    var out = '<div class="kc-art ' + (tall ? "tall" : "wide") + '" style="aspect-ratio:' + L.w + "/" + L.h + '">' + (sub === "Space" ? spaceBack(tall) : artBack(sub, tall, L));
     Object.keys(L.at).forEach(function (n) {
       var q = L.at[n], x = artNode(n), sp = null, mine, why, tier, name = n;
       Object.keys(A.spells).forEach(function (k) { if (A.spells[k].name === n && k.split("|")[1] === sub) sp = k.split("|")[0]; });
@@ -1413,28 +1473,30 @@
       else if (sp) { mine = knows(sub) && knows(sp); why = mine ? "" : "x"; tier = Math.max(verb(sp).tier, subject(sub).tier); }
       else if (x) { mine = hasArt(n); why = mine ? "" : artGate(n); tier = x.tier; if (x.crossing && !crossingShown(x)) name = "?"; }
       else return;
-      var big = n === sub || x && x.tier >= 4 && !x.crossing;
+      var big = n === sub || x && x.tier >= 4 && !x.crossing && !x.of;
       out += '<button type="button" class="kc-an' + (mine ? " on" : why ? " no" : " can") + (big ? " big" : "") + (q[0] > c ? " there" : q[0] < c ? " here" : "") + (x && x.forbidden ? " red" : "") + (artSel === n ? " sel" : "") + '" style="left:' + ((q[0] - L.bw / 2) / L.w * 100).toFixed(2) + "%;top:" + ((q[1] - L.bh / 2) / L.h * 100).toFixed(2) + "%;width:" + (L.bw / L.w * 100).toFixed(2) + "%;height:" + (L.bh / L.h * 100).toFixed(2) + '%"' +
         attrs("artsel", n) + ' aria-pressed="' + (artSel === n) + '"><b>' + esc(name) + "</b><span>" + (mine ? "✓ " : "") + "Tier " + ROMAN[tier] + "</span></button>";
     });
     return out + "</div>";
   }
   function artDetail(sub) {
-    var n = artSel, x = artNode(n), key = Object.keys(A.spells).filter(function (k) { return A.spells[k].name === n && k.split("|")[1] === sub; })[0];
+    var n = artSel, x = artNode(n); if (x && (x.crossing ? x.words[1] : x.subject) !== sub) x = null;
+    var key = Object.keys(A.spells).filter(function (k) { return A.spells[k].name === n && k.split("|")[1] === sub; })[0];
     function box(title, meta, text, btn) { return '<div class="kc-artd"><h4>' + esc(title) + '</h4><p class="kc-hint">' + esc(meta) + "</p>" + text.map(function (q) { return "<p>" + esc(q) + "</p>"; }).join("") + (btn || "") + "</div>"; }
     if (key) {
       var v = verb(key.split("|")[0]), o = spellObj(v, subject(sub)), miss = [sub, v.name].filter(function (w) { return !knows(w); });
       return box(n, v.name + " + " + sub + " · " + o.type + (o.cost ? " " + o.cost + " Flame" : "") + " · Tier " + ROMAN[Math.max(v.tier, subject(sub).tier)], [spellText(o), miss.length ? "Comes with " + miss.join(" and ") + ", from the Words above." : "You know this one: it came with its Words."]);
     }
-    if (!x) return box("The art of " + sub, "Tap an ability to read it", ["It cuts both ways: a gap you close is closed for them too. Half of it moves you, and half changes how far away everyone else is. The keystone opens with one upgrade from each side.", "The six spells come with your Words. Everything else costs its Tier + 2 XP, and the keystone 2 more. Upgrades never take a loadout slot."]);
+    if (!x) return box("The art of " + sub, "Tap an ability to read it", [ART_LOOK[sub].say + " The keystone opens with one upgrade from each side.", "The six spells come with your Words. Everything else costs its Tier + 2 XP, and the keystone 2 more. Upgrades never take a loadout slot."]);
     if (x.crossing && !crossingShown(x)) return box("A crossing", "Two subjects in one spell", ["It starts from " + x.words[1] + " and " + x.words[2] + ". Learn both and you'll see what it is." + (x.forbidden ? " They're two colours, so it's forbidden." : "")]);
     var mine = hasArt(n), why = mine ? lockedWhy("art", n) : artGate(n);
     return box(n, (x.crossing ? x.words.join(" + ") + (x.forbidden ? " · forbidden" : "") : x.half) + " · " + (x.of ? "Upgrade of " + x.of : x.type + " · " + slotOf(x)) + (x.cost ? " · " + x.cost + " Flame" : "") + " · Tier " + ROMAN[x.tier], [artText(x)].concat(x.mark ? ["The mark: " + x.mark] : []),
       '<div class="kc-abil-x">' + chip(mine, "artbuy", n, mine ? "Learned" : "Learn · " + x.xp + " XP", "", why) + "</div>" + (why && !mine ? '<p class="kc-hint">' + esc(why) + "</p>" : ""));
   }
   function artSection(sub) {
-    var all = artNodes(sub).concat(A.crossings.filter(function (x) { return x.words[1] === sub; })), n = all.filter(function (x) { return hasArt(x.name); }).length;
-    return section("The art of " + sub, '<span class="kc-pill">' + n + " / " + all.length + "</span>", '<div class="kc-artwrap">' + artMap(sub, false) + artMap(sub, true) + "</div>" + artDetail(sub));
+    var all = artNodes(sub).concat(artCross(sub)), n = all.filter(function (x) { return hasArt(x.name); }).length;
+    var tabs = '<div class="kc-chips kc-arttabs">' + A.subjects.filter(function (x) { return x.art; }).map(function (x) { return chip(x.name === sub, "arttab", x.name, x.name + (knows(x.name) ? "" : " · not learned")); }).join("") + "</div>";
+    return section("The art of " + sub, '<span class="kc-pill">' + n + " / " + all.length + "</span>", tabs + '<div class="kc-artwrap">' + artMap(sub, false) + artMap(sub, true) + "</div>" + artDetail(sub));
   }
 
   function panelArt() {
@@ -1488,7 +1550,7 @@
       subs += '<div class="kc-abils">' + A.subjects.filter(function (x) { return x.colour === c; }).map(function (x) { return card(x, false); }).join("") + "</div>";
     });
     h += section("Subjects", '<span class="kc-pill">' + ns + " known</span>" + (isVatra() ? ' <span class="kc-pill over">vatra</span>' : ""), subs);
-    A.subjects.forEach(function (x) { if (x.art) h += artSection(x.name); });
+    h += artSection(artShown());
     var sp = spells();
     var grid = "";
     if (sp.length) {
@@ -2033,7 +2095,7 @@
     if (origin(S).species && S.people === OWN && !S.species.name.trim()) w.push(["todo", "Name your species."]);
     if (!S.creed) w.push(["todo", "Pick a Creed."]);
     if (!S.convictions[0]) w.push(["todo", "Write a Major Conviction."]);
-    if (S.artRefund) w.push(["warn", "Space has an art of its own now: the 3 XP you spent on deepening it is back to spend on the Art step."]);
+    if (S.artRefund) { var ra = Array.isArray(S.artRefund) ? S.artRefund : ["Space"], many = ra.length > 1; w.push(["warn", (many ? ra.slice(0, -1).join(", ") + " and " + ra[ra.length - 1] + " have arts" : ra[0] + " has an art") + " of " + (many ? "their" : "its") + " own now: the 3 XP you spent on deepening " + (many ? "each of them" : "it") + " is back to spend on the Art step."]); }
     if (S.artNote) w.push(["warn", "Your old Art tree is now Words of the Art: check your Words on the Art step."]);
     if (S.path === "Art" && !artColours().length) w.push(["todo", "Learn your free subject on the Art step."]);
     if (!formOptions().length) w.push(["todo", "Learn at least one Form (a martial style, or a subject of the Art)."]);
@@ -3886,7 +3948,8 @@
       }
       case "word": if (freeWordsFor().indexOf(v) >= 0) { flash(el, "Free with " + S.discipline + "."); return; } if (S.words.indexOf(v) >= 0) { if (lockedWhy("word", v)) { flash(el, lockedWhy("word", v)); return; } S.words.splice(S.words.indexOf(v), 1); } else if (!wordGate(v)) S.words.push(v); else { flash(el, wordGate(v)); return; } break;
       case "deep": if (isDeep(v)) { if (lockedWhy("deep", v)) { flash(el, lockedWhy("deep", v)); return; } S.deep.splice(S.deep.indexOf(v), 1); } else if (!deepGate(v)) S.deep.push(v); else { flash(el, deepGate(v)); return; } break;
-      case "artsel": artSel = v; break;
+      case "artsel": artSel = v; artTab = artShown(); break;
+      case "arttab": artTab = v; artSel = ""; break;
       case "artbuy": if (hasArt(v)) { if (lockedWhy("art", v)) { flash(el, lockedWhy("art", v)); return; } S.arts.splice(S.arts.indexOf(v), 1); } else if (!artGate(v)) S.arts.push(v); else { flash(el, artGate(v)); return; } break;
       case "working": if (S.workings.indexOf(v) >= 0) { if (lockedWhy("working", v)) { flash(el, lockedWhy("working", v)); return; } S.workings.splice(S.workings.indexOf(v), 1); } else if (!workingGate(v)) S.workings.push(v); else { flash(el, workingGate(v)); return; } break;
       case "slot": flip(S.loadout, v, S.override ? null : LOADOUT_MAX); break;
