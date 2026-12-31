@@ -3495,7 +3495,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 if a.side == 'pc':
                     d += clan_edge(a, t)
                 d += wind_dmg
-                if br and br.get('bare') and getattr(t, 'stripped', False):
+                if br and br.get('bare') and (getattr(t, 'stripped', False) or br.get('bare_any') and getattr(t, 'Armor', 0) <= 0):
                     d += br['bare']
                 if br and br.get('each') and id(t) not in a.used and not (a.first_done and br['each'] == 'one'):
                     a.used.add(id(t))
