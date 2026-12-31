@@ -3169,8 +3169,8 @@ WRIST = {"Push of|Air": (220, 1398, GREAT, ["Bell Across the Yard"]), "Flurry|of
 FINGERS = [(GREAT, 124, 760, "Made for Monsters", ["The Great|Palm", "Ox-Cart|Force", "Handprint in|the Street"]),
            (GREAT, 312, 610, "Bell Across the Yard", ["Thirty|Paces", "Ovis'|Palm", "Cart Over|the Cliff", "Forty|Paces"]),
            (MANY, 500, 565, "No Wasted Palm", ["Every Palm|Lands", "No Sky for|the Wicked", "A Palm for|Everyone", "Too Many|to Count"]),
-           (CALM, 688, 600, "Wisdom", ["Restraint", "A Short|Lecture", "Emptiness", "A Third|Palm"]),
-           (CALM, 876, 670, "Little-Finger Parry", ["Knees and|Jabs", "Two|Fingers", "Answering|Knee", "Burning|Finger"])]
+           (CALM, 688, 600, "Wisdom", ["Restraint", "Nothing in|the Hand", "Emptiness", "A Third|Palm"]),
+           (CALM, 876, 670, "Little-Finger Parry", ["Dismissing|Flick", "Two|Fingers", "Repel the|Unclean", "Burning|Finger"])]
 # The keystones above the fingertips, and the tips that open each
 TIPS = {"YISUN's|Open Palm": (218, GREAT, ["Handprint in the Street", "Forty Paces"]), "Empty Palm|Vanquishes|the Wicked": (500, MANY, ["Too Many to Count"]), "Turn|the Point": (782, CALM, ["A Third Palm", "Burning Finger"])}
 PALMS = dict.fromkeys(n.replace("|", " ") for n in [*WRIST, *(n for f in FINGERS for n in f[4]), *TIPS])
@@ -3210,8 +3210,7 @@ def _palms(t, tall, host):
             art += _path(f"M{x - 90} {knuckle + 40}V{top + 24}C{x - 90} {top - 96} {x + 90} {top - 96} {x + 90} {top + 24}V{knuckle + 40}Z", line, wide, skin)
         art += _path(palm, line, wide, skin)
 
-    put("Aligned Meridians", 500, 1531, 330, 92, "#0f1224", "Form", "root", 11.4 if tall else 30, 14)
-    over += _text(500 * k, 1518 * k, "START HERE", 7.4 if tall else 17, "#ffd98a", serif=False, halo="", weight=700)
+    put("Aligned Meridians", 500, 1531, 330, 92, "#0f1224", "Form", "root", 11.4 if tall else 30)
     for broken, (x, y, fill, _) in WRIST.items():
         put(broken, x, y, 164, 84, fill)
     for fill, x, top, _, names in FINGERS:

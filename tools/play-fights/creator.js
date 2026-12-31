@@ -148,7 +148,7 @@ const srv = http.createServer((q, s) => {
   A.deepEqual((await oldSave({ [LK]: ['root', 'Flicker Kick', 'Is That All?', 'The Sleeve Falls Back', 'Two Kicks'] }, LK)).nodes[LK], ['root', 'Flicker Kick', 'Is That All?']); // never over two
   const HC = 'Howl of the Cursed';
   // Empty Palms as one open hand (31 December 2026): the Form stays
-  const EP = 'Empty Palms', GATHER = ['root', 'Flurry of Palms', 'Wisdom', 'No Wasted Palm', 'Restraint', 'A Short Lecture', 'Emptiness', 'A Third Palm', 'Turn the Point', 'Every Palm Lands', 'No Sky for the Wicked', 'A Palm for Everyone', 'Too Many to Count', 'Empty Palm Vanquishes the Wicked', 'cap'];
+  const EP = 'Empty Palms', GATHER = ['root', 'Flurry of Palms', 'Wisdom', 'No Wasted Palm', 'Restraint', 'Nothing in the Hand', 'Emptiness', 'A Third Palm', 'Turn the Point', 'Every Palm Lands', 'No Sky for the Wicked', 'A Palm for Everyone', 'Too Many to Count', 'Empty Palm Vanquishes the Wicked', 'cap'];
   old = await oldSave({ [EP]: ['root', 'Wisdom', 'Two Fingers', 'The Great Palm', "Ovis' Palm"] }, EP, ['t:' + EP + ":Ovis' Palm"], { palms: undefined });
   A.deepEqual(old.nodes[EP], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newPalms, true); A.equal(old.play.form, 'Aligned Meridians');
   old = await oldSave({ [EP]: ['root', 'Wisdom', 'Restraint'], 'Twenty Five Purities Path': ['root', 'Still Water'] }, EP, [], { palms: undefined }); A.deepEqual(old.nodes[EP], ['root']);
@@ -157,6 +157,8 @@ const srv = http.createServer((q, s) => {
   A.deepEqual((await oldSave({ [EP]: ['root', 'Flurry of Palms', 'Bell Across the Yard', 'No Wasted Palm', 'Every Palm Lands', 'The Great Palm'] }, EP)).nodes[EP], ['root', 'Flurry of Palms', 'Bell Across the Yard', 'No Wasted Palm', 'Every Palm Lands']); // the thumb grows from Made for Monsters
   A.deepEqual((await oldSave({ [EP]: ['root', 'Bell Across the Yard', 'No Wasted Palm', 'Wisdom'] }, EP)).nodes[EP], ['root']); // the wrist goes round, but only from the Form
   old = await oldSave({ [EP]: ['root', 'Push of Air', 'Bell Across the Yard', 'Thirty Paces'] }, EP, [], { palms: 2 }); A.deepEqual(old.nodes[EP], ['root', 'Flurry of Palms', 'Bell Across the Yard', 'Thirty Paces']); // the flurry came with the Form for an evening
+  old = await oldSave({ [EP]: ['root', 'Flurry of Palms', 'Wisdom', 'Little-Finger Parry', 'Knees and Jabs', 'Two Fingers', 'Answering Knee', 'Restraint', 'A Short Lecture'] }, EP);
+  A.deepEqual(old.nodes[EP], ['root', 'Flurry of Palms', 'Wisdom', 'Little-Finger Parry', 'Dismissing Flick', 'Two Fingers', 'Repel the Unclean', 'Restraint', 'Nothing in the Hand']); // two new names, and one that gave its place away
   // Rider of the Endless Path as a road like an 8, and Shivering Arrow as a bow (31 December 2026): an old rider or archer keeps the Form
   // and what another tree needs, and gets the rest back, once
   const RI = 'Rider of the Endless Path', SA = 'Shivering Arrow';

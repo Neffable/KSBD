@@ -644,6 +644,8 @@ def parse_trees(docs, fname, kind):
             if not box and t["needs"].startswith("Unarmed") and (
                     n.get("own") or n is t["capstone"] or n["type"] == "Stance" or n.get("upgrades") in of_form or n["slot"] in ("Strike", "Press") and n["type"] == "Active"):
                 box = ["Unarmed"]  # an unarmed style's own attacks, and what works only in its Form
+                if " is Blunt" in t["form"]["text"] and (n is t["capstone"] or n.get("upgrades") in of_form):
+                    box = ["Blunt"]  # a palm of air, and whatever improves one
             if box:
                 n["weapon"] = box
         _need(t["capstone"]["keys"] <= (sum(1 for n in nodes if branches[n["branch"]].get("allKeys")) if t.get("rings") else len(branches)), where,

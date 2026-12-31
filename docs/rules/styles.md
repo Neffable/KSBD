@@ -436,22 +436,22 @@ An open hand, moving gently, thirty paces from you. Then a palm of air that nobo
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Flurry of Palms** | Upgrade of *Aligned Meridians* | Form | Once on each of your turns, when you Strike one foe, you throw 2 palms. The first is your Strike. Roll a d20 for the other, against any foe in reach, even if the first one missed. If it hits, it deals 2 damage, whatever the foe's Armor. |
-| I | **Bell Across the Yard** | Passive · Unarmed | Flurry of Palms or No Wasted Palm | Your Presses reach Medium. In Aligned Meridians, they reach one band further than your Strikes. |
+| I | **Bell Across the Yard** | Upgrade of *Aligned Meridians* | Flurry of Palms or No Wasted Palm | Your Presses reach one band further than your Strikes. |
 | I | **Wisdom** | Passive | Flurry of Palms or No Wasted Palm | When a fight starts, the GM tells you which foe is weakest. Your first Strike on it gets +1 boon. |
-| I | **Push of Air** | Passive | Bell Across the Yard | You can push, ring, flip or knock over anything a strong shove would move, as far away as your attacks reach: a bell, a lever, a door, a lamp. Light and heavy cover don't help against your attacks, and neither does being Concealed. |
+| I | **Push of Air** | Passive | Bell Across the Yard | You can shove objects from as far away as your attacks reach. Your attacks ignore cover and Concealed. |
 | I | **Made for Monsters** | Upgrade of *Aligned Meridians* | Bell Across the Yard | Your Strikes deal +2 damage to anything bigger than you: devils unbound, monsters, Legends and foes of a higher Tier. |
 | I | **No Wasted Palm** | Upgrade of *Aligned Meridians* | Bell Across the Yard or Wisdom | Once a turn, when one of the palms after your first misses, roll it again. |
-| I | **Little-Finger Parry** | Interrupt (1 Flame) | Wisdom | In Aligned Meridians, once a round, turn a hit from a weapon into a miss on a d6 roll of 4–6. |
-| I | **Prayer of Forgiveness** | Active · Action | Wisdom | Once a fight, ask forgiveness for the violence you're about to inflict: gain 2 Flame and let go of any Hatred. While you have 2 Flame or less, you get +1 Defense. |
+| I | **Little-Finger Parry** | Interrupt (1 Flame) | Wisdom | In Aligned Meridians, turn a hit from a weapon into a miss on a d6 roll of 5–6. |
+| I | **Prayer of Forgiveness** | Active · Free | Wisdom | Once a fight, ask forgiveness for the violence you're about to inflict: gain 2 Flame and remove Hatred from yourself. |
 
 **Bones: Thumb** (three bones: how big you can fight). Keystone **YISUN's Open Palm**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| II | **The Great Palm** | Upgrade of *Aligned Meridians* | Made for Monsters | Instead of a flurry, you can throw all your palms as one: an invisible palm the size of a house. It's one roll, at one foe. It ignores Scale, and gets +1 boon against anything bigger than you. If it hits, all your other palms land with it, and against anything bigger than you each of them deals 2 more damage. If it misses, they all miss. |
+| II | **The Great Palm** | Upgrade of *Aligned Meridians* | Made for Monsters | Instead of a flurry, you can throw all your palms at one foe with a single roll that ignores Scale. They all hit or all miss. Against anything bigger than you, the roll gets +1 boon and each palm after the first deals +2 damage. |
 | III | **Ox-Cart Force** | Upgrade of *Made for Monsters* | The Great Palm | Made for Monsters adds your Tier in damage instead of 2. |
 | III | **Handprint in the Street** | Upgrade of *The Great Palm* | Ox-Cart Force | When the great palm hits, it also knocks the target Prone, and every other foe at Close to it takes damage equal to your Tier. Armor doesn't lessen it. |
-| IV | **YISUN's Open Palm** | Active · Strike · Blunt | Handprint in the Street or Forty Paces | Once a fight, a Strike that can't be clashed, can't miss (treat any roll as a hit) and ignores Guard. |
+| IV | **YISUN's Open Palm** | Passive · Blunt | Handprint in the Street or Forty Paces | Once a fight, when a foe clashes your Blunt Strike, you win the clash, and the Flame it bid is added to your damage. |
 
 **Bones: Index finger** (four bones: how far you reach).
 
@@ -466,29 +466,29 @@ An open hand, moving gently, thirty paces from you. Then a palm of air that nobo
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| II | **Every Palm Lands** | Upgrade of *Aligned Meridians* | No Wasted Palm | When every palm of a flurry hits, throw one more. |
+| II | **Every Palm Lands** | Upgrade of *Aligned Meridians* | No Wasted Palm | Once a turn, when every palm of a flurry hits, throw one extra palm. |
 | II | **No Sky for the Wicked** | Upgrade of *Aligned Meridians* | Every Palm Lands | When your Strike hits a flying or climbing foe, it [falls](combat.md#height): 2 damage for each band, and it's Prone. |
 | III | **A Palm for Everyone** | Upgrade of *Aligned Meridians* | No Sky for the Wicked | Every palm that hits a mob removes a body, instead of one body between them. |
 | III | **Too Many to Count** | Upgrade of *Aligned Meridians* | A Palm for Everyone | A foe hit by two or more palms of one flurry takes a curse on its next attack. |
-| IV | **Empty Palm Vanquishes the Wicked** | Active · Free · Unarmed | Too Many to Count | Once a fight, right after a flurry in which three or more palms hit, finish it with a thrust that cracks the air. The foe you Struck and every foe at Close to it take damage equal to your Tier and are Dazed. |
+| IV | **Empty Palm Vanquishes the Wicked** | Active · Free · Blunt | Too Many to Count | Once a fight, right after a flurry in which three or more palms hit, finish it with a thrust that cracks the air. The foe you Struck and every foe at Close to it take damage equal to your Tier and are Dazed. |
 
 **Bones: Ring finger** (four bones: how you keep your head).
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| II | **Restraint** | Upgrade of *Aligned Meridians* | Wisdom | On a turn when you don't use your Press, your Strike throws one more palm. Once it has, your Press is spent for the turn. Your Strikes can also leave a foe alive and beaten instead of dead, and one you make this way at a bloodied foe gets +1 boon. |
-| II | **A Short Lecture** | Upgrade of *Wisdom* | Restraint | Your first Strike against the foe Wisdom named deals extra damage equal to your Tier. When it drops, the GM names the next weakest. |
-| III | **Emptiness** | Passive | A Short Lecture | You can't be Dazed, Pacified or given Hatred. |
+| II | **Restraint** | Upgrade of *Aligned Meridians* | Wisdom | Give up your Press this turn, and your Strike throws one more palm. Your Strikes can spare a foe's life, with +1 boon if it's bloodied. |
+| II | **Nothing in the Hand** | Passive | Restraint | While you have 2 Flame or less, you get +1 Defense. |
+| III | **Emptiness** | Passive | Nothing in the Hand | You can't be Dazed, Pacified or given Hatred. |
 | III | **A Third Palm** | Upgrade of *Aligned Meridians* | Emptiness | You throw 3 palms instead of 2. |
 
 **Bones: Little finger** (four bones: why they can't touch you). Keystone **Turn the Point**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| II | **Knees and Jabs** | Passive | Little-Finger Parry | When a foe at Close misses you, push it one band away. |
-| II | **Two Fingers** | Upgrade of *Little-Finger Parry* | Knees and Jabs | Little-Finger Parry works on a roll of 3–6. |
-| III | **Answering Knee** | Upgrade of *Knees and Jabs* | Two Fingers | The foe Knees and Jabs pushes also takes 2 damage, and your free move ignores Withdraw. |
-| III | **Burning Finger** | Active · Strike · Blunt | Answering Knee | A Strike that ignores Armor; the target is Vulnerable until the end of its next turn. |
+| II | **Dismissing Flick** | Passive | Little-Finger Parry | When a foe at Close misses you, push it one band away. |
+| II | **Two Fingers** | Upgrade of *Little-Finger Parry* | Dismissing Flick | Little-Finger Parry works on a roll of 4–6. |
+| III | **Repel the Unclean** | Upgrade of *Dismissing Flick* | Two Fingers | The foe Dismissing Flick pushes also takes 2 damage, and your free move ignores Withdraw. |
+| III | **Burning Finger** | Active · Strike · Blunt | Repel the Unclean | A Strike that ignores Armor. If it hits, the target is then Vulnerable until the end of its next turn. |
 | IV | **Turn the Point** | Interrupt (3 Flame) | Burning Finger or A Third Palm | Once a fight, cancel a Strike entirely and the attacker loses its wagered Flame. |
 
 **Capstone (Tier V, two keystones):** **The First Palm** · Strike: the style the god Ovis taught the angels. Once a fight, one palm for every foe there is: you Strike every foe you can see at full damage. Every palm is Blunt.
@@ -497,7 +497,7 @@ An open hand, moving gently, thirty paces from you. Then a palm of air that nobo
 
 ??? note "Fine print"
 
-    - **The other palms.** Nothing adds to their damage. They need no Flame or Guard, and can't be clashed or interrupted. However many hit a mob, they remove one body.
+    - **The other palms.** Only a [Vulnerable](combat.md#statuses) foe takes more damage from them. They need no Flame or Guard, and can't be clashed or interrupted. However many hit a mob, they remove one body.
     - **Anger spoils it.** While you have Hatred, you throw only one palm.
     - **Further away.** With *Thirty Paces*, *Bell Across the Yard* takes your Presses to Long, and with *Forty Paces* to Extreme.
     - **More palms.** *Restraint*, *Every Palm Lands* and *A Third Palm* add up. The great palm gathers all of them but the one from *Every Palm Lands*.

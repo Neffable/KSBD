@@ -492,21 +492,20 @@ SAID = {
     "Each extra blow costs no Flame and ignores Guard, but you take damage equal to half your Tier (rounded up), ignoring Armor": NOTE,
     "During it, a missed Strike costs you no Flame, and a Strike that hits a mob, or a foe two or more Tiers below you, defeats it outright: Total Life Obliteration":
         [tag("noMissLoss", **iff("extraTurn")), P("slay", n=1, on="strike", **iff("extraTurn", "mob")), P("slay", n=1, on="strike", **iff("extraTurn", "!mob", "below:2"))],
-    "You can push, ring, flip or knock over anything a strong shove would move, as far away as your attacks reach: a bell, a lever, a door, a lamp": STORY,
-    "Light and heavy cover don't help against your attacks, and neither does being Concealed": [P("ignCover", n=1), tag("readAir")],
+    "You can shove objects from as far away as your attacks reach": STORY,
+    "Your attacks ignore cover and Concealed": [P("ignCover", n=1), tag("readAir")],
     "When a fight starts, the GM tells you which foe is weakest": [trig("fightStart", "wise")],
     "Your first Strike on it gets +1 boon": [P("boon", n=1, on="strike", **iff("tWise", "tNew"))],
     "Your first Strike against the foe Wisdom named deals extra damage equal to your Tier": [P("dmg", n="T", on="strike", **iff("tWise", "tNew"))],
     "When it drops, the GM names the next weakest": [tag("wiseNext")],
-    "Once a fight, ask forgiveness for the violence you're about to inflict: gain 2 Flame and let go of any Hatred":
+    "Once a fight, ask forgiveness for the violence you're about to inflict: gain 2 Flame and remove Hatred from yourself":
         [dict(x="self", what="flame", n=2), dict(x="self", what="calm")],
     "While you have 2 Flame or less, you get +1 Defense": [P("def", n=1, **iff("lowFlame:2"))],  # lasts() in play.js
     "Gives Poison of the Hilt": NOTE,  # hilted() in play.js, whichever Form they're in and whatever is in the loadout
     "Let us see if he bleeds": NOTE,
     "They get in each other's way": NOTE,
-    "On a turn when you don't use your Press, your Strike throws one more palm": NOTE,  # restrained() in play.js
-    "Once it has, your Press is spent for the turn": NOTE,
-    "Your Strikes can also leave a foe alive and beaten instead of dead, and one you make this way at a bloodied foe gets +1 boon": [tag("mercy")],  # boons() gives the boon
+    "Give up your Press this turn, and your Strike throws one more palm": NOTE,  # restrained() in play.js
+    "Your Strikes can spare a foe's life, with +1 boon if it's bloodied": [tag("mercy")],  # boons() gives the boon
     "You can't be Dazed, Pacified or given Hatred": [P("immune", st=["Dazed", "Pacified", "Hatred"])],
 
     # ---- Krayu Mat and Aguray Mat
@@ -888,6 +887,8 @@ SAID = {
     "While you're in Gem Skin, you and allies at Close can't be pushed or knocked Prone":
         [P("immune", st=["push", "Prone"], **iff("form:Gem Skin")), P("immune", st=["push", "Prone"], aura=0, **iff("form:Gem Skin"))],
     "Once a fight, ignore a clash of wills you'd lose": [tag("facet", once="fight")],
+    "Once a fight, when a foe clashes your Blunt Strike, you win the clash, and the Flame it bid is added to your damage": [tag("openPalm", once="fight")],  # clashOut() in play.js
+    "If it hits, the target is then Vulnerable until the end of its next turn": [A(st=["Vulnerable"])],
     "Once a fight, after a Strike hits you in Gem Skin, you get +1 boon on your next Strike": [trig("hit", "strikeUp", once="fight", **iff("form:Gem Skin"))],
     "In Gem Skin, a foe at Close to you must pay 2 Flame to Withdraw": [tag("toll", **iff("form:Gem Skin"))],
     "You and allies at Close get +1 Armor while you're in Gem Skin": [P("armor", n=1, **iff("form:Gem Skin")), P("aura", what="armor", n=1, r=0, **iff("form:Gem Skin"))],

@@ -890,6 +890,11 @@ def clash(a, t, m):
             return False  # not worth your Flame
     elif d < 5 or random.random() > 0.85:
         return False
+    if a.side == 'pc' and m.get('open_palm') and 'open' not in a.used:
+        a.used.add('open')  # YISUN's Open Palm: it loses, and its Flame goes into the Strike
+        t.intr_round, a.their_bid = ROUND[0], bid
+        t.F -= bid
+        return False
     if a.side == 'pc' and (m.get('gem') or {}).get('calm') and 'calm' not in a.used:
         a.used.add('calm')  # Facet of Calm: it spends the Flame for nothing
         t.intr_round = ROUND[0]
@@ -2580,6 +2585,9 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 a.F = min(10, a.F + 1)
             else:
                 swell(a, 1)
+        if m.get('free_prayer') and 'prayer' not in a.used:
+            a.used.add('prayer')  # Prayer of Forgiveness, free
+            a.F = min(10, a.F + m['free_prayer'])
         for p in allies:
             if p.shielded is not None and p.shielded[0] is a:
                 p.shielded = None  # the flower lasts until your next turn
@@ -3357,6 +3365,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 r = -1  # Nothing to Cling To: +2 Defense at 0 Flame
             if clashed:
                 r = -1
+            if getattr(a, 'their_bid', 0):
+                r = max(r, tdef)  # a clash you win replaces the roll
             perfect = eye and eye.get('perfect') and a.look == 3 and 'perfect' not in a.used and ROUND[0] >= HALO_ROUND and t.mob is None and a.F >= 5
             if perfect:  # The Perfect Cut: at Clarity 3 it can't miss, once a fight
                 a.used.add('perfect')
@@ -3373,6 +3383,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 hazy = tm.get('haze') and (tm['haze'] != 'first' or getattr(t, 'hazed', 0) != ROUND[0])
                 if hazy:
                     t.hazed = ROUND[0]
+                if tm.get('calm_def') and t.F <= 2:
+                    r -= 1  # Nothing in the Hand: +1 Defense
                 foil = clan_foil(t, a)
                 if foil is None:
                     r = -1
@@ -3668,6 +3680,9 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 if named:
                     a.taught.add(id(t))
                     d += a.T  # A Short Lecture: the first Strike on the foe Wisdom named
+                if getattr(a, 'their_bid', 0):
+                    d += a.their_bid  # YISUN's Open Palm
+                    a.their_bid = 0
                 before = t.alive()
                 was_bl = t.mob is None and t.HP <= t.maxHP // 2
                 a.total = r
