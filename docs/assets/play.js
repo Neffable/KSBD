@@ -17058,6 +17058,13 @@
       esc(no ? "Can't: " + no + "." : u.lit ? "Free. You lose the strength, and stop burning food." : "Free. +" + gv("fireEdge", u) + " damage with your fists and what you throw, for 1 Fuel a turn.") + "</small></span></button>";
   }
   function stanceWhy(u) { var why = actionById("Change Form").avail(u); return /^already|used/i.test(why) ? "you've already changed this turn" : why; }
+  // A Form's text is one opening line, then "Label: the rule" on lines of its own (creator_data.py)
+  function ruleLines(s) {
+    return String(s).split("\n").map(function (x, i) {
+      var m = i && /^([A-Z][^:.]{1,24}): (.+)$/.exec(x);
+      return i ? '<span class="kp-line">' + (m ? "<b>" + esc(m[1]) + "</b> " + esc(m[2]) : esc(x)) + "</span>" : esc(x);
+    }).join("");
+  }
   // the list it opens
   function stanceBox() {
     var w = myWait(), rd = READ ? null : reader();
@@ -17065,7 +17072,7 @@
     var u = READ ? READ.u : w && w.kind === "act" ? w.u : null;
     if (!UI.stances || !u || UI.stances !== u.id || !stanceShown(u)) { UI.stances = null; return ""; }
     var now = u.form || u.formOff || NOFORM, l = formsOf(u), heavy = knownForms(u).filter(function (n) { return l.indexOf(n) < 0; }), why = READ ? "it isn't your turn" : l.length ? stanceWhy(u) : "", k = 0;
-    var says = function (n) { var s = formSays(u, n); return "<small>" + esc(s.text) + s.more.map(function (m) { return "<br><b>" + esc(m[0]) + ":</b> " + esc(m[1]); }).join("") + "</small>"; };
+    var says = function (n) { var s = formSays(u, n); return "<small>" + ruleLines(s.text) + s.more.map(function (m) { return "<br><b>" + esc(m[0]) + ":</b> " + esc(m[1]); }).join("") + "</small>"; };
     var name = function (n) { var s = formSays(u, n).src; return "<span>" + esc(n) + (s && s !== n ? " <em>" + esc(s) + "</em>" : "") + "</span>"; };
     var gem = actionById("Gem form"), gemNo = READ ? why : gem.show(u) ? gem.avail(u) : "", drop = actionById("Drop Form"), dropNo = READ ? why : drop.show(u) ? drop.avail(u) : "";
     return '<div class="kp-modal" role="dialog" aria-modal="true" aria-label="Stances"><div class="kp-mbox kp-stbox"><h3>' + (l.length ? "Change stance" : "Stance") + "</h3>" +
@@ -19264,7 +19271,7 @@
       var inPlay = function (n) { var l = playLevel(n); return l === "hand" || l === "full" ? 1 : l === "part" ? 2 : 0; };
       var mark = function (n) { var l = inPlay(n); return l === 1 ? " ✓" : l === 2 ? ' <small class="kp-why">(partly: ' + esc((afx(n) || {}).rest || "") + ")</small>" : (afx(n) || {}).s === "story" ? ' <small class="kp-why">(outside fights)</small>' : ' <small class="kp-why">(not in play mode)</small>'; };
       var pl = h.plan || {}, list = function (arr) { return (arr || []).filter(function (x) { return !perksOf(h).some(function (p) { return p.name === x.name; }); }).map(function (x) { return '<span title="' + esc(x.text || "") + '">' + esc(x.name) + "</span>" + needBox(x.name) + mark(x.name); }).join(", "); };
-      out += '<div class="kp-scab"><p><b>Form:</b> ' + esc(h.form || "none") + (h.formText ? ": " + esc(h.formText) : "") + (h.formMore || []).map(function (m) { return " <b>" + esc(m[0]) + ":</b> " + esc(m[1]); }).join("") + "</p><p><b>Gear:</b> " + esc(BAG.gearSays(BAG.ready(h))) + "</p>" +
+      out += '<div class="kp-scab"><p><b>Form:</b> ' + esc(h.form || "none") + (h.formText ? ": " + ruleLines(h.formText) : "") + (h.formMore || []).map(function (m) { return " <b>" + esc(m[0]) + ":</b> " + esc(m[1]); }).join("") + "</p><p><b>Gear:</b> " + esc(BAG.gearSays(BAG.ready(h))) + "</p>" +
         (h.loadout.length ? "<p><b>Loadout:</b> " + h.loadout.map(function (n) { return esc(n) + needBox(n) + mark(n); }).join(", ") + "</p>" : "") +
         ((pl.watch || []).length ? "<p><b>Interrupts:</b> " + list(pl.watch) + "</p>" : "") +
         (list((pl.always || []).concat(pl.opening || [], pl.once || [], pl.bloodied || [])) ? "<p><b>Always on:</b> " + list((pl.always || []).concat(pl.opening || [], pl.once || [], pl.bloodied || [])) + "</p>" : "") +

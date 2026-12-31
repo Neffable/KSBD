@@ -34,6 +34,8 @@
     var box = document.createElement("div");
     box.className = "kx-node kx-node--plain";
     box.appendChild(copy(target));
+    var lines = id === "form-text" && target.nextElementSibling; // a Form's labelled lines
+    if (lines && lines.tagName === "UL") box.appendChild(copy(lines));
     return box;
   }
 
