@@ -1318,15 +1318,12 @@ def _swings(t, tall, host):
     a, b, w, h = 270, form + 128, 460, 88
     put("root", 500, b + h / 2, 0, ["Law of Shape"], 50 if tall else 44, plate(a, b, w, h), "#120a0a", "Form")
     a, b, w, h = cap
-    put("cap", 500, b + (54 if tall else 46), 0, ["The Nameless Technique"], 50 if tall else 45, plate(a, b, w, h), "#120a0a", "Capstone")
+    put("cap", 500, b + 56, 0, ["The Nameless Technique"], 50 if tall else 45, plate(a, b, w, h), "#120a0a", "Capstone")
     if tall:
         over += say(500, 40, "Step forward, or follow", 33, "#c9bca8", 500) + say(500, 80, "the swing the way it points.", 33, "#c9bca8", 500) + say(500, b + 118, "Tier V: any two from the last swing", 32, gold, 600)
     else:
         over += say(500, 42, "Six swings, back and forth, each a step further.", 27, "#c9bca8", 500) + say(500, 77, "Step forward, or follow the swing the way it points.", 27, "#c9bca8", 500)
-        over += say(500, b + 92, "one Strike, made only for killing", 25, "#c9bca8", 500) + say(500, b + 128, "Tier V. Any two from the last swing open it.", 23, gold, 600)
-    for j, (tone, s) in enumerate(zip(SWING_COLOURS.values(), SWING_PATHS)):
-        x, y, z = 26, H - (212 if tall else 158) + j * (42 if tall else 30), 30 if tall else 19
-        over += _rect(x, y - 2, 26, 5 if tall else 4, tone) + say(x + 38, y + z * .36, s.capitalize(), z, "#c9bca8", 500).replace('text-anchor="middle"', 'text-anchor="start"')
+        over += say(500, b + 118, "Tier V. Any two from the last swing open it.", 23, gold, 600)
     look = dict(ac=gold, ob="#d3d9e0", ot=dark, pb="#2b3038", pl=dark, ft="#ece6da", ln="#f0dfb4")
     return _result("swings", W * k if k == 1 else round(W * k), round(H * k), boxes, {}, edges, art, over + "</g>", look, wedges=wedges, min=0.72)
 
