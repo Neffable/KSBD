@@ -106,7 +106,7 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 
     Attack tags let styles combo where the fiction says they should. The "best one" rule keeps a combo about breadth (new riders) rather than piling the same number twice, so the strongest single-style builds stay the ceiling.
 
-**Trees with a shape of their own.** Twenty Five Purities is [an eye inside an eye](styles/twenty-five-purities-path.md#eyes-within-eyes), four deep: any two abilities in one open the next, and each time you look deeper you give up something for good. Pilgrim Fist is six roads that never meet again. Flying Snow is [a snowflake](styles/flying-snow.md#the-snowflake): start in the middle and grow outward along six matching arms. Crashing Wave is currents that meet and split on their way down, and each level works only once you've sunk that far. Shivering Arrow is [a bow](styles/shivering-arrow.md#the-drawn-bow): you pull the string down one Tier at a time, and it takes one ability with each hand. Rider of the Endless Path is [a road like an 8](styles/rider-of-the-endless-path.md#the-figure-of-eight): start where it crosses and ride round the rider's loop, the mount's, or both. Vertigo Bullet is [three grooves](styles/vertigo-bullet.md#the-grooves) that spiral out from the gun, with shortcuts between them. Sword Souls is [a rain of swords](styles/sword-souls.md#the-rain): one at the top, and each opens the two below it. Krayu Mat is [an angel coming out of its armour](styles/krayu-mat-and-aguray-mat.md#the-way-out): you climb the middle, each stage opens two wings, and Aguray Mat goes down the other way. Pattram Sword Hand is [a low oak](styles/pattram-sword-hand.md#the-oak): the lower the limb, the earlier in a fight it helps you. Leisure Kicks is [a staircase](styles/leisure-kicks.md#the-staircase): every step opens the next two, so you can always skip one. Empty Palms is [open hands](styles/empty-palms.md#one-and-many): on the left one palm splits into many, on the right many gather into one, and a calm middle joins them. The Shadow Arts is [a web](styles/the-shadow-arts.md#the-web): thirteen clans in a ring, and you start in yours. Diamond Soul is [a shard](styles/diamond-soul.md#the-shard) cut into facets, and each one opens every facet it touches. Medicine Palm is [one plant](styles/medicine-palm.md#the-plant): grow up from the ground to heal, or dig down to harm. Five Elements Internal Technique is [a circle](styles/five-elements-internal-technique.md#the-circle): start at any element, and each one opens the next. Fierce Horse Soul is three chains: climb any of them, and a whole one opens the Fist.
+**Trees with a shape of their own.** Twenty Five Purities is [an eye inside an eye](styles/twenty-five-purities-path.md#eyes-within-eyes), four deep: any two abilities in one open the next, and each time you look deeper you give up something for good. Pilgrim Fist is six roads that never meet again. Flying Snow is [a snowflake](styles/flying-snow.md#the-snowflake): start in the middle and grow outward along six matching arms. Crashing Wave is currents that meet and split on their way down, and each level works only once you've sunk that far. Shivering Arrow is [a bow](styles/shivering-arrow.md#the-drawn-bow): you pull the string down one Tier at a time, and it takes one ability with each hand. Rider of the Endless Path is [a road like an 8](styles/rider-of-the-endless-path.md#the-figure-of-eight): start where it crosses and ride round the rider's loop, the mount's, or both. Vertigo Bullet is [three grooves](styles/vertigo-bullet.md#the-grooves) that spiral out from the gun, with shortcuts between them. Sword Law is [four swings of one sword](styles/sword-law.md#the-swings), each further forward: go straight ahead, or follow the swing the way it's going. Sword Souls is [a rain of swords](styles/sword-souls.md#the-rain): one at the top, and each opens the two below it. Krayu Mat is [an angel coming out of its armour](styles/krayu-mat-and-aguray-mat.md#the-way-out): you climb the middle, each stage opens two wings, and Aguray Mat goes down the other way. Pattram Sword Hand is [a low oak](styles/pattram-sword-hand.md#the-oak): the lower the limb, the earlier in a fight it helps you. Leisure Kicks is [a staircase](styles/leisure-kicks.md#the-staircase): every step opens the next two, so you can always skip one. Empty Palms is [open hands](styles/empty-palms.md#one-and-many): on the left one palm splits into many, on the right many gather into one, and a calm middle joins them. The Shadow Arts is [a web](styles/the-shadow-arts.md#the-web): thirteen clans in a ring, and you start in yours. Diamond Soul is [a shard](styles/diamond-soul.md#the-shard) cut into facets, and each one opens every facet it touches. Medicine Palm is [one plant](styles/medicine-palm.md#the-plant): grow up from the ground to heal, or dig down to harm. Five Elements Internal Technique is [a circle](styles/five-elements-internal-technique.md#the-circle): start at any element, and each one opens the next. Fierce Horse Soul is three chains: climb any of them, and a whole one opens the Fist.
 
 ??? note "Design note"
 
@@ -199,58 +199,52 @@ A sword is a tool for splitting men. No hesitation, no subtlety: the hand become
 - **You can't hold back.** Any living foe you drop dies, even if you or an ability would spare it.
 - **Your hand is a sword.** Outside a fight, rolls that need a gentle hand take a curse, such as tending a wound or picking a lock.
 
+**The swings.** The tree is four swings of one heavy sword, each a step further forward than the last. Tier I is the first swing and Tier IV, with the keystones, is the last.
+{ #the-swings }
+
+- **The first swing can start anywhere.** The Form opens all five of its abilities. From left to right they are *Thought Is Slower*, *Never Step Back*, *Naked Instrument*, *Step Through* and *Wide Arc*.
+- **After that, each ability opens two:** the one straight ahead, and the next one along its own swing.
+- **The swings alternate.** Tier II goes from right to left, Tier III from left to right, and Tier IV from right to left. You can't go back along a swing.
+- **Nothing ever closes.** Going straight ahead gets you to a keystone soonest. Following a swing carries you into another colour.
+
 ???+ info "Tree diagram"
 
     ![Sword Law tree diagram](tree-diagrams/sword-law.svg){ loading=lazy .ktree }
 
     [Open it full size](tree-diagrams/sword-law.svg).
 
-**Branch: Weight** (raw damage). Keystone **The Hand Becomes the Sword**.
+**Branch: Command** (blue: why they can't leave). Keystone **Fill Him with Death**.
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Thought Is Slower** | Passive | Form | On your first turn of a fight, your first Strike ignores Guard and gets +1 boon. From Tier II, after you drop a foe, your first Strike on your next turn ignores Guard too. |
+| I | **Never Step Back** | Passive | Form | +1 Defense against foes at Close while you haven't moved away from a foe this turn. A move that brings you closer to any foe doesn't count. You can't be knocked Prone while you hold a sword. From Tier II, you can't be pushed, and foes gain 1 less Flame from Presses that hit you. |
+| II | **Kill Your Master** | Passive | Thought Is Slower or Weight of the Blade | A foe your Strike hits gains Hatred of you until the end of its next turn. From Tier III, a foe with Hatred of you can't Withdraw from you. |
+| III | **No Hesitation** | Passive | Kill Your Master | When a Declared Strike misses, you keep half your Flame. |
+| III | **Soaked with Death** | Passive | Weight of the Blade or No Hesitation | Death is already in your body: you can't be Pacified, and while you're bloodied your Declared Strikes deal +2 damage. |
+| IV | **Fill Him with Death** | Passive | No Hesitation or Soaked with Death or The Hand Becomes the Sword | The first time your Strike hits each foe in a fight, it's Dazed and gains no Flame from Presses until the end of its next turn. Your next Strike against that foe ignores Armor. |
+
+**Branch: Weight** (red: how hard). Keystone **The Hand Becomes the Sword**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Naked Instrument** | Passive · Bladed | Form | +1 damage. |
-| I | **Step Through** | Upgrade of *Law of Shape* | Form | When a Strike pushes a foe, you may follow it one band for free. |
-| II | **Hungry for Blood** | Passive · Bladed | Naked Instrument | A Strike that pushes a foe into a hazard deals +Tier damage. |
-| II | **Iron Wrist** | Upgrade of *Naked Instrument* | Naked Instrument | Your Strikes also ignore 1 Armor. |
-| II | **Weight of the Blade** | Passive · Bladed | Naked Instrument | You can stop a sword, but not its weight: a foe at Close that clashes your Strike takes damage equal to your Tier, minus Armor, whoever wins. |
-| II | **Let Us Cut God** | Passive · Bladed | Naked Instrument | Your Strikes take no curse for a foe's higher Tier. Let us see if he bleeds. |
-| III | **Splitting Blow** | Active · Strike + Action | Hungry for Blood or Iron Wrist | A Strike with your wager counted one and a half times (round down). |
-| III | **Blade Without Fear** | Passive · Bladed | Iron Wrist | +1 damage for each foe at Close to you (max Tier). |
-| III | **Break the Answer** | Interrupt | Iron Wrist | Once a round, when a foe at Close Strikes you, clash it. If you win, it's also Disarmed. |
-| IV | **The Hand Becomes the Sword** | Passive · Unarmed | Splitting Blow or Blade Without Fear | Your Unarmed attacks are also Bladed and count as your sword, and you can't be Disarmed. |
-| IV | **Split the Mountain** | Upgrade of *Splitting Blow* | Splitting Blow | Splitting Blow counts your wager twice instead of one and a half times. |
+| I | **Step Through** | Passive · Bladed | Form | When a Strike pushes a foe, you may follow it one band for free. From Tier II, a Strike that pushes a foe into a hazard deals +Tier damage. |
+| II | **Weight of the Blade** | Passive · Bladed | Never Step Back or Let Us Cut God | You can stop a sword, but not its weight: a foe at Close that clashes your Strike takes damage equal to your Tier, minus Armor, whoever wins. From Tier III, once a round, when a foe at Close Strikes you, you may clash it as an interrupt. If you win, it's also Disarmed. |
+| II | **Let Us Cut God** | Passive · Bladed | Naked Instrument or Crowd Is a Wall | Your Strikes take no curse for a foe's higher Tier. Let us see if he bleeds. They also ignore 1 Armor. |
+| III | **Splitting Blow** | Active · Strike + Action | Let Us Cut God or Soaked with Death | A Strike with your wager counted one and a half times (round down). From Tier IV, it counts twice. |
+| III | **Blade Without Fear** | Passive · Bladed | Crowd Is a Wall or Splitting Blow | +1 damage for each foe at Close to you (max Tier). |
+| IV | **The Hand Becomes the Sword** | Passive · Unarmed | Splitting Blow or Blade Without Fear or God of Shapes | Your Unarmed attacks are also Bladed and count as your sword, and you can't be Disarmed. |
 
-**Branch: Shape** (areas). Keystone **God of Shapes**.
+**Branch: Shape** (green: how many). Keystone **God of Shapes**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Wide Arc** | Active · Strike | Form | A Strike that hits every foe at Close to you (Sweep), each for half damage. |
-| I | **Wide Stance** | Passive | Form | You can't be knocked Prone while you hold a sword. |
-| II | **Break the Ground** | Passive · Bladed | Wide Arc | Your Strikes remove one feature (cover, high ground) at the target's band. |
-| II | **Wheel of Steel** | Upgrade of *Wide Arc* | Wide Arc | Wide Arc also pushes each foe it hits one band. |
-| II | **Shape of Ryam** | Passive · Bladed | Wide Arc + Clean Line ([The Art of Cutting](#the-art-of-cutting)) | Your area Strikes ignore 1 Armor and can be Declared. |
-| II | **Crowd Is a Wall** | Passive | Wide Arc or Wide Stance | While two or more foes are at Close to you, attacks against you from Short or further take a curse. They have to shoot past their friends. |
-| III | **Cleaving Line** | Active · Strike | Break the Ground or Wheel of Steel | A Strike against every foe at one band from you, up to Short (Wave), each for half damage. |
-| III | **Shape and Weight** | Upgrade of *Break the Ground* | Break the Ground + Hungry for Blood | Features you remove with Break the Ground become hazards. |
-| III | **Grass Before the Scythe** | Upgrade of *Wide Arc* | Wheel of Steel | Wide Arc removes one more body from each mob it hits. If it drops a foe, you may move one band for free, ignoring Withdraw. |
-| IV | **God of Shapes** | Passive | Cleaving Line or Shape and Weight | Your area Strikes deal full damage instead of half. |
-
-**Branch: Command** (will). Keystone **Fill Him with Death**.
-
-| Tier | Node | Type | Needs | Effect |
-| --- | --- | --- | --- | --- |
-| I | **Thought Is Slower** | Passive | Form | On your first turn of a fight, your first Strike ignores Guard and gets +1 boon. |
-| I | **Never Step Back** | Passive | Form | +1 Defense against foes at Close while you haven't moved away from a foe this turn. A move that brings you closer to any foe doesn't count. |
-| II | **Kill Your Master** | Passive | Thought Is Slower | A foe your Strike hits gains Hatred of you until the end of its next turn. |
-| II | **Faster Than Thought** | Upgrade of *Thought Is Slower* | Thought Is Slower | After you drop a foe, your first Strike on your next turn ignores Guard too. |
-| II | **The Law Does Not Move** | Passive | Never Step Back | You can't be pushed, and foes gain 1 less Flame from Presses that hit you. |
-| II | **Law of the Old Law** | Passive | Thought Is Slower + Law in the Bones ([Krayu Mat and Aguray Mat](#krayu-mat-and-aguray-mat)) | +1 to clashes of wills against devils and anything of black flame. |
-| III | **No Hesitation** | Passive | Kill Your Master or Faster Than Thought | When a Declared Strike misses, you keep half your Flame. |
-| III | **Hatred Is a Leash** | Upgrade of *Kill Your Master* | Kill Your Master | A foe with Hatred of you also can't Withdraw from you. |
-| III | **Soaked with Death** | Passive | Never Step Back or No Hesitation | Death is already in your body: you can't be Pacified, and while you're bloodied your Declared Strikes deal +2 damage. |
-| IV | **Fill Him with Death** | Passive | No Hesitation or Hatred Is a Leash | The first time your Strike hits each foe in a fight, it's Dazed and gains no Flame from Presses until the end of its next turn. |
-| IV | **Death Has No Armour** | Upgrade of *Fill Him with Death* | Fill Him with Death | Your next Strike against a foe you filled with death ignores Armor. |
+| I | **Wide Arc** | Active · Strike | Form | A Strike that hits every foe at Close to you (Sweep), each for half damage. From Tier II, it also pushes each foe it hits one band. From Tier III, it removes one more body from each mob it hits, and if it drops a foe you may move one band for free, ignoring Withdraw. |
+| II | **Crowd Is a Wall** | Passive | Step Through or Break the Ground | While two or more foes are at Close to you, attacks against you from Short or further take a curse. They have to shoot past their friends. |
+| II | **Break the Ground** | Passive · Bladed | Wide Arc | Your Strikes remove one feature (cover, high ground) at the target's band. From Tier III, features you remove become hazards. |
+| III | **Cleaving Line** | Active · Strike | Break the Ground or Blade Without Fear | A Strike against every foe at one band from you, up to Short (Wave), each for half damage. |
+| IV | **God of Shapes** | Passive | Cleaving Line | Your area Strikes deal full damage instead of half. |
 
 **Capstone (Tier V, two keystones):** **The Nameless Technique** · Strike: once a fight, a Strike made only for killing. It can't be clashed, it ignores Guard, Armor and cover, and a foe of your Tier or lower that it drops is slain outright (or cannot return, for devils and angels).
 
