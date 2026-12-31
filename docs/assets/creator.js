@@ -372,6 +372,9 @@
 
   // ------------------------------------------------------------ tree rules
   function owned(t) { return S.nodes[t] || (S.nodes[t] = []); }
+  // Poison of the Hilt (styles.md): on for good while they know an ability that says it gives it
+  var HILT_SAYS = "You can't hold back. Any living foe you drop dies, even if you or an ability would spare it.";
+  function hilted() { return Object.keys(S.nodes).some(function (t) { return tree(t) && owned(t).some(function (id) { var n = nodeOf(t, id); return n && /gives you Poison of the Hilt/.test(n.text); }); }); }
   function has(t, id) { return (S.nodes[t] || []).indexOf(id) >= 0; }
   function nodeOf(t, id) { var tr = tree(t); return tr ? tr.nodes.filter(function (n) { return n.name === id; })[0] : null; }
   // A branch's keystone is its Tier IV node; a capstone asks for two or three.
@@ -3041,7 +3044,7 @@
     }
     // Interrupt and statuses
     h += '<section class="kc-pcard"><header><h3>This turn</h3></header><div class="kc-prow">' + pb("intr", P.intr ? "Interrupt used ✓" : "Interrupt ready", P.intr ? "used" : "ready") + "</div>" +
-      '<h4 class="kc-ph4">Statuses on you</h4><div class="kc-pchips">' + STATUSES.map(function (x) { return pb("status:" + x, esc(x), P.statuses.indexOf(x) >= 0 ? "on" : ""); }).join("") + "</div></section>";
+      '<h4 class="kc-ph4">Statuses on you</h4><div class="kc-pchips">' + (hilted() ? '<span class="kc-pb on" title="' + esc(HILT_SAYS) + '">Poison of the Hilt</span>' : "") + STATUSES.map(function (x) { return pb("status:" + x, esc(x), P.statuses.indexOf(x) >= 0 ? "on" : ""); }).join("") + "</div></section>";
     // Techniques, in the order you need them
     function item(it, tick) {
       var key = it.name, done = !!P.once[key];
@@ -3093,6 +3096,7 @@
     h += '<h4>Scars carried</h4><span class="wl"></span><span class="wl"></span></div>';
     h += '<div class="panel"><h4>Statuses</h4><div class="chips">';
     ["Bleeding", "Blinded", "Concealed", "Dazed", "Disarmed", "Exposed", "Hatred of", "Immobile", "Overextended", "Pacified", "Poisoned", "Prone", "Sealed", "Stunned", "Vulnerable", "Weakened"].forEach(function (c) { h += '<span class="chip"><span class="box"></span>' + c + "</span>"; });
+    if (hilted()) h += '<span class="chip">Poison of the Hilt (always)</span>';
     h += '</div><h4>Turn</h4><ul class="ref"><li>Start: <b>+' + st.flameTurn + " Flame</b>. Then 1 move + 2 actions.</li>" +
       "<li><b>Press</b> (1 action), no roll: +2 Flame, foe's Guard −1.</li>" +
       "<li><b>Strike</b> (1 action): wager Flame ≥ Guard. Hit: 1d6 per 3 Flame, +1 per Flame left over, + damage bonus (" + st.edge + ") − Armor. Crit 20+: +" + S.tier + ". Miss: −1 Flame.</li>" +

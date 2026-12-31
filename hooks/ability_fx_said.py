@@ -516,6 +516,7 @@ SAID = {
     "Once a fight, ask forgiveness for the violence you're about to inflict: gain 2 Flame and let go of any Hatred":
         [dict(x="self", what="flame", n=2), dict(x="self", what="calm")],
     "While you have 2 Flame or less, you get +1 Defense": [P("def", n=1, **iff("lowFlame:2"))],  # lasts() in play.js
+    "Knowing this gives you Poison of the Hilt": NOTE,  # hilted() in play.js, whichever Form they're in and whatever is in the loadout
     "On a turn when you don't use your Press, your Strike throws one more palm": NOTE,  # restrained() in play.js
     "Once it has, your Press is spent for the turn": NOTE,
     "From Tier V, you can use it twice a fight":  # said by both

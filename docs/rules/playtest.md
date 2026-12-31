@@ -4376,7 +4376,7 @@ Wins in 100, in the same fights. Each fighter fought 1,300 times in each kind of
 
 ## Sword Law as four swings
 
-On 31 December 2026 the three branches of [Sword Law](styles.md#sword-law) became [four swings of one sword](styles/sword-law.md#the-swings), each a step further forward. It had 32 abilities. Twelve are part of another ability now, some from a later Tier, and two are gone. The test compares fighters with the same XP: 12, 20, 37, 55 and 76 at Tiers I to V, with the Form.
+On 31 December 2026 the three branches of [Sword Law](styles.md#sword-law) became [four swings of one sword](styles/sword-law.md), each a step further forward. It had 32 abilities. Twelve are part of another ability now, some from a later Tier, and two are gone. The test compares fighters with the same XP: 12, 20, 37, 55 and 76 at Tiers I to V, with the Form.
 
 Wins in 100. Each fighter fought 1,500 times in each kind of fight, which is good to about 2 points.
 
