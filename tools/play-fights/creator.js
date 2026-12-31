@@ -103,7 +103,7 @@ const srv = http.createServer((q, s) => {
     }, [nodes, form, loadout, more]);
     await p.reload(); await p.waitForTimeout(300);
     await p.locator('#ksbd-creator .kc-step').nth(1).click(); // any press saves the build as the page now reads it
-    const out = await p.evaluate(key => { const s = JSON.parse(localStorage[key]), h = Object.values(JSON.parse(localStorage['ksbd-play-roster-v1'] || '{}')).find(x => x.name === 'Old Hand'); return { nodes: s.nodes, form: s.form, loadout: s.loadout, newRoads: s.newRoads, newWeb: s.newWeb, newRings: s.newRings, newSea: s.newSea, newPoint: s.newPoint, newWings: s.newWings, newMoon: s.newMoon, newFlake: s.newFlake, play: h && { form: h.form, clan: h.clan, abil: h.abil, actions: h.plan.actions.map(x => x.name) } }; }, key);
+    const out = await p.evaluate(key => { const s = JSON.parse(localStorage[key]), h = Object.values(JSON.parse(localStorage['ksbd-play-roster-v1'] || '{}')).find(x => x.name === 'Old Hand'); return { nodes: s.nodes, form: s.form, loadout: s.loadout, newRoads: s.newRoads, newWeb: s.newWeb, newRings: s.newRings, newSea: s.newSea, newPoint: s.newPoint, newWings: s.newWings, newMoon: s.newMoon, newWall: s.newWall, newFlake: s.newFlake, play: h && { form: h.form, clan: h.clan, abil: h.abil, actions: h.plan.actions.map(x => x.name) } }; }, key);
     await c.close(); return out;
   };
   const full = ['root', 'Chariot Sprint', 'Never Tires', 'Run It Down', 'Herd Sense', 'Close and Pin', 'Without Harm', 'Quelling Finger', 'Quarry Taken', 'Constitution', 'Hardship', 'Store the Breath', 'Evil-Quelling Fist', 'cap'];
@@ -198,6 +198,13 @@ const srv = http.createServer((q, s) => {
   old = await oldSave({ [FS]: ARMS }, FS); A.deepEqual(old.nodes[FS], ARMS); A.equal(old.newFlake, false); // one whole arm, across the ring, and out to the next tip
   A.deepEqual((await oldSave({ [FS]: ['root', 'High Ground Always', 'Weightless Blade', 'Snow Settles', 'Descend'] }, FS)).nodes[FS], ['root', 'Descend']); // two on the ring can't hold each other up
   A.deepEqual((await oldSave({ [FS]: ['root', 'Descend', 'Fall on Them', "Wind's Ear", 'Weightless Blade', 'Flight'] }, FS)).nodes[FS], ['root', 'Descend', 'Fall on Them', "Wind's Ear", 'Weightless Blade']); // right round the ring, but no tip without its arm
+  // Head of John as a cracking wall (31 December 2026): the same, and Impervious stays for whoever needs it in Diamond Soul
+  const JN = 'Head of John', CRACKS = ['root', 'Headbutt', 'Take It on the Brow', 'Stone Brow', 'Crack Bone', 'Flat Against the Studs', 'Forehead Beam', 'No Blade Cuts It', 'cap'];
+  old = await oldSave({ [JN]: ['root', 'Headbutt', 'Break the Wall', 'Crack Bone'] }, JN, ['t:' + JN + ':Headbutt'], { wall: undefined });
+  A.deepEqual(old.nodes[JN], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newWall, true); A.equal(old.play.form, 'Studded Skull');
+  old = await oldSave({ [JN]: ['root'] }, JN, [], { wall: undefined }); A.equal(old.newWall, false);
+  old = await oldSave({ [JN]: CRACKS }, JN); A.deepEqual(old.nodes[JN], CRACKS); A.equal(old.newWall, false); // two keystones open the capstone
+  A.deepEqual((await oldSave({ [JN]: ['root', 'Headbutt', 'Callused Scalp', 'Skull Charge', 'Flat Against the Studs'] }, JN)).nodes[JN], ['root', 'Headbutt', 'Skull Charge']); // no crack between them
   // The Shadow Arts as a web (the same day): an old thief keeps the Form, gets the rest back once and picks a clan again
   const SH = 'The Shadow Arts', WEB = { web: 1 };
   old = await oldSave({ [SH]: ['root', 'Coated Edge', 'Two Venoms', 'Moth Step', 'Four Knives'] }, SH, ['t:' + SH + ':Four Knives'], { web: undefined, clan: 'Moth' });

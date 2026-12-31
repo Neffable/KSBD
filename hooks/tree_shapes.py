@@ -1,5 +1,5 @@
 """Trees drawn in a shape that fits their art: a sword, rings, a road, a web, a circle, currents, a point, a moon, a
-snowflake, an angel, and the rest in hooks/tree_figures.py.
+snowflake, an angel, a wall, and the rest in hooks/tree_figures.py.
 
 Not a MkDocs hook: hooks/creator_data.py, hooks/style_pages.py and
 tools/tree-diagrams/make.py load it, so the character builder and the rules
@@ -21,7 +21,7 @@ tree_layout's (w, h, boxes, chips, edges; rows and heads are empty), and
     "min":   the smallest scale at which the wide layout can still be read
 
 The sword, the rings, the road, the web, the circle, the currents, the point, the moon,
-the snowflake and the angel have their places written out by hand here. A new or renamed node in one of those ten needs a place in that tree's table below. In
+the snowflake, the angel and the wall have their places written out by hand here. A new or renamed node in one of those eleven needs a place in that tree's table below. In
 the others, places come from hooks/tree_places.json, which
 tools/tree-diagrams/make.py brings up to date by itself. Either way, a tree with a
 node that has no place gets a warning (which stops the strict build) and falls back
@@ -1200,6 +1200,155 @@ def _flake(t, tall, host):
     return _result("flake", w, h, boxes, chips, edges, art, over, look)
 
 
+# ------------------------------------------------------------ Head of John: a temple wall, cracking from one hard head
+
+# [across and down on a wall 900 wide and 2080 high, how far down on a phone, its name in lines, what it is in a few words]
+WALL = {"Headbutt": (96, 1412, 640, "Headbutt", "through armour"), "Take It on the Brow": (278, 1330, 590, "Take It on|the Brow", "block with it"), "Impervious": (462, 1392, 636, "Impervious", "eyes like steel"),
+        "Read the Heart": (632, 1322, 588, "Read the|Heart", "read their wants"), "Keep Talking": (806, 1400, 638, "Keep|Talking", "shout as a head"),
+        "Skull Charge": (84, 1096, 508, "Skull|Charge", "knock them flat"), "Stone Brow": (232, 1016, 458, "Stone|Brow", "win clashes"), "Callused Scalp": (388, 1092, 506, "Callused|Scalp", "hitting you hurts"),
+        "Meridian Block": (534, 1004, 454, "Meridian|Block", "never stunned"), "Ring the Skull": (680, 1096, 508, "Ring the|Skull", "shake them all"), "Bite Down": (822, 1010, 456, "Bite|Down", "teeth that hold"),
+        "Crack Bone": (120, 756, 326, "Crack|Bone", "first hit hurts"), "Flat Against the Studs": (306, 806, 374, "Flat Against|the Studs", "big blows fail"), "Brow Like a Wall": (482, 722, 322, "Brow Like|a Wall", "cover a friend"),
+        "Good Thread": (646, 800, 372, "Good|Thread", "sewn on fast"), "Throw Me!": (810, 724, 324, "Throw|Me!", "bite from the air"),
+        "Forehead Beam": (150, 492, 216, "Forehead|Beam", "headbutt from afar"), "No Blade Cuts It": (440, 520, 236, "No Blade|Cuts It", "survive the last blow"), "Four Weeks": (746, 488, 216, "Four|Weeks", "fight as a head")}
+STUDS = {"Headbutt": 0, "Take It on the Brow": 1, "Impervious": 1, "Read the Heart": 2, "Keep Talking": 2}  # which stud each crack starts at
+
+
+def _wall(t, tall, host):
+    if tall:
+        w, h, kx, k, sizes, size, form, cap = 366, 904, .4067, .4, {1: (72, 39), 2: (68, 39), 3: (74, 39), 4: (98, 46)}, 9.8, (183, 874, 280, 44), (183, 106, 330, 84)
+    else:
+        w, h, kx, k, sizes, size, form, cap = 900, 2080, 1, 1, {1: (168, 112), 2: (160, 114), 3: (174, 114), 4: (216, 132)}, 21, (450, 2006, 640, 100), (450, 254, 790, 200)
+    u, cx, nodes, boxes, wedges, over, edges = "wlt" if tall else "wlw", w / 2, _nodes(t), {}, {}, "", []
+    side = {n: sizes[nodes[n]["tier"]][0] / 2 + 5 * k for n in WALL}  # every stone whole, edge to edge
+    at = {n: (min(max(v[0] * kx, side[n]), w - side[n] - 5 * k), v[2] if tall else v[1]) for n, v in WALL.items()}
+    # the head: drawn on the big wall, and smaller on a phone
+    HX, HY = (lambda x: cx + (x - 450) * .36), (lambda y: 722 + (y - 1634) * .36)
+    head = lambda x, y: (HX(x), HY(y)) if tall else (x, y)
+    studs = [head(356, 1690), head(450, 1668), head(544, 1690)]
+
+    def say(x, y, s, z, fill="#fff6e2", weight=700, anchor="middle", serif=False, halo="#1b1820"):
+        return _text(x, y, s, z, fill, anchor=anchor, serif=serif, halo=halo, weight=weight)
+
+    def slab(x, y, sw, sh, roll):  # a piece of the wall, broken loose along the crack
+        j = 5.4 * k
+        pts = [(-1, -.55), (-.62, -1), (.1, -.96), (.68, -1), (1, -.4), (.96, .5), (.6, 1), (-.15, .95), (-.7, 1), (-1, .45)]
+        return "M" + "L".join(_d(x + a * sw / 2 + (2 * next(roll) - 1) * j, y + b * sh / 2 + (2 * next(roll) - 1) * j) for a, b in pts) + "Z"
+
+    def crack(x0, y0, x1, y1, w0, w1, rough, roll):
+        """One jagged crack, wide where the blow came from and thin where it ends: its outline, and the line down its middle."""
+        long = math.hypot(x1 - x0, y1 - y0)
+        n = max(3, int(long / (30 * (.5 if tall else 1))))
+        nx, ny, pts, a, b = -(y1 - y0) / long, (x1 - x0) / long, [(x0, y0)], [], []
+        for i in range(1, n):
+            f = (i + .2 * next(roll) - .1) / n
+            off = (.35 + .65 * next(roll)) * (1 if i % 2 else -1) * min(long, 90 * (.5 if tall else 1)) * rough
+            pts.append((x0 + (x1 - x0) * f + nx * off, y0 + (y1 - y0) * f + ny * off))
+        pts.append((x1, y1))
+        for i, (x, y) in enumerate(pts):
+            q = (w0 + (w1 - w0) * i / n) / 2 * (.8 + .45 * next(roll) if 0 < i < n else 1)
+            a.append((x + nx * q, y + ny * q))
+            b.append((x - nx * q, y - ny * q))
+        ln = _Line(*pts[0])
+        for p in pts[1:]:
+            ln.to(*p)
+        return "M" + "L".join(_d(*p) for p in a + b[::-1]) + "Z", ln, pts
+
+    def put(key, x, y, lines, z, d, fill, label="", room=999):
+        long = max(sum(_WIDTHS.get(c, .9) for c in ln) for ln in lines)
+        z = round(min(z, room / long), 1)
+        boxes[key] = {"name": nodes[key]["name"], "label": label, "lines": lines, "tier": nodes[key]["tier"], "need": "", "x": x - long * z / 2 - 2, "y": y - z * .58 * len(lines) - 1, "w": long * z + 4, "h": z * 1.16 * len(lines) + 2, "chips": []}
+        wedges[key] = [d, z, lines, fill]
+
+    # ---- the wall: courses of stone, and the light of the blow on it
+    roll, y, art = _ink.rolls(12), 0, (
+        f'<defs><radialGradient id="{u}" gradientUnits="userSpaceOnUse" cx="{_n(cx)}" cy="{_n(studs[1][1])}" r="{_n(560 * (.5 if tall else 1))}"><stop stop-color="#ffe9a8" stop-opacity=".7"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>'
+        f'<radialGradient id="{u}s" cx=".5" cy=".35" r=".75"><stop stop-color="#f0c08c"/><stop offset="1" stop-color="#a5673a"/></radialGradient></defs>') + _rect(0, 0, w, h, "#3d3a44")
+    e = .5 if tall else 1
+    while y < h:
+        ch, x = (84 + 20 * next(roll)) * e, -120 * e * next(roll)
+        while x < w:
+            cw = (130 + 100 * next(roll)) * e
+            art += _rect(x + 3 * e, y + 3 * e, cw - 6 * e, ch - 6 * e, ("#5d5560", "#645a62", "#57505d", "#6a6064")[int(next(roll) * 4) % 4], f' rx="{_n(7 * e)}"')
+            art += _path(f"M{_d(x + 9 * e, y + 9 * e)}H{_n(x + cw - 10 * e)}", "#9d9097", 3 * e, more=' opacity=".4"') + _path(f"M{_d(x + 9 * e, y + ch - 8 * e)}H{_n(x + cw - 9 * e)}", "#2b2832", 4 * e, more=' opacity=".5"')
+            x += cw
+        y += ch
+    art += _circle(cx, studs[1][1], 560 * e, f"url(#{u})")
+
+    # ---- the cracks: from a stud, on to the next stones, and up to the hole at the top
+    need = {}
+    for n in t["nodes"]:
+        name = n["name"]
+        need[name] = [x["n"] for g in n["needs"] for x in g]
+        if len(n["needs"]) != 1 or any(x["t"] for x in n["needs"][0]) or (need[name] == ["root"]) != (name in STUDS) or any(x != "root" and nodes[x]["tier"] >= n["tier"] for x in need[name]):
+            raise ValueError(f"Head of John: {name} must start at a stud (STUDS) or need one of the abilities a Tier below it (hooks/tree_shapes.py)")
+    roll, all_, hair, dark = _ink.rolls(31), "", "", "#0c0a10"
+
+    def run(a, b, gold, x0, y0, x1, y1, w0, w1, rough):
+        nonlocal all_, hair
+        d, ln, pts = crack(x0, y0, x1, y1, w0 * (.42 if tall else 1), w1 * (.42 if tall else 1), rough, roll)
+        all_ += d
+        edges.append({"from": a, "to": b, "dotted": False, "gold": gold, "d": ln.d})
+        for _ in range(1 if tall else 2):
+            (x, y), q, long = pts[1 + int(next(roll) * (len(pts) - 2)) % (len(pts) - 2)], next(roll) * math.tau, (34 + 44 * next(roll)) * e
+            hair += crack(x, y, x + long * math.cos(q), y + long * math.sin(q), 6 * e, 1, .2, roll)[0]
+    for name, i in STUDS.items():
+        x, y = at[name]
+        run("root", name, False, studs[i][0], studs[i][1], x, y + sizes[1][1] * .4, 26, 15, .1)
+    for name in WALL:
+        for a in need[name]:
+            if a != "root":
+                (xa, ya), (xb, yb), T = at[a], at[name], nodes[a]["tier"]
+                run(a, name, False, xa + (xb - xa) * .12, ya - sizes[T][1] * .3, xb - (xb - xa) * .12, yb + sizes[nodes[name]["tier"]][1] * .3, 18 - 2 * T, 14 - 2 * T, .11)
+    for name in (b["keystone"] for b in t["branches"]):
+        x, y = at[name]
+        run(name, "cap", True, x, y - sizes[4][1] * .3, cx + (x - cx) * .53, cap[1] + cap[3] * .38, 13, 9, .12)
+    art += _path(hair, "none", 0, dark) + _path(all_, dark, 9 * (.42 if tall else 1), dark, ' stroke-linejoin="round"') + _path(all_, "none", 0, "#e0bf72")
+
+    # ---- the stones
+    roll = _ink.rolls(77)
+    for name, (_, _, _, broken, says) in WALL.items():
+        (x, y), T, gold = at[name], nodes[name]["tier"], nodes[name].get("keystone")
+        sw, sh = sizes[T]
+        d, lines = slab(x, y, sw, sh, roll), broken.split("|")
+        art += f'<path d="{d}" transform="translate({_d(5 * k, 8 * k)})" fill="{dark}" opacity=".7"/>'
+        put(name, x, y + (3.6 if tall else -2 if len(lines) == 2 else 0), lines, size + (.6 if tall and gold else 2 if gold else 0), d, "#ffd878" if gold else ("", "#f1e6d0", "#d3c2a6", "#c79a72")[T], "Keystone" if gold else "", sw - (7 if tall else 22))
+        top = y - sh / 2
+        over += say(x, top + (8.6 if tall else 19), ROMAN[T], 6.8 if tall else 14, "#5b3208", 800, halo="")
+        if not tall:
+            over += say(x, y + sh / 2 - 18, says, min(15.5, (sw - 34) / (len(says) * .5)), "#3f2c1a", 650, halo="")
+    # the hole at the top: somebody's body
+    x, y, cw, ch = cap
+    d = "M" + "L".join(_d(x + (cw / 2 - (10 + 30 * next(roll)) * k) * math.cos(a / 15 * math.pi), y + (ch / 2 + (6 - 16 * next(roll)) * k) * math.sin(a / 15 * math.pi)) for a in range(30)) + "Z"
+    put("cap", x, y - (10 if tall else 27), [nodes["cap"]["name"]], 18 if tall else 40, d, "#ffe08a", "Capstone")
+    boxes["cap"]["y"] -= 3 * k  # a little air: big letters stand taller than their line
+    boxes["cap"]["h"] += 6 * k
+    over += say(x, y + (11 if tall else 14), "your head takes the nearest dead body", 9.6 if tall else 22, "#4a2706", 700, halo="") + say(x, y + (24 if tall else 47), "Tier V: any two of the gold three", 9.4 if tall else 19, "#7a3f04", 800, halo="")
+
+    # ---- the head that did it
+    bald = f' transform="translate({_n(cx - 450 * .36)} {_n(722 - 1634 * .36)}) scale(.36)"' if tall else ""
+    art += (f'<g{bald}><g stroke="{dark}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"><path d="M250 2080C262 2010 330 1986 372 1974V1900H528V1974C570 1986 638 2010 650 2080Z" fill="#a5673a"/>'
+            '<path d="M296 1782C268 1766 252 1790 262 1822C268 1846 286 1858 304 1850ZM604 1782C632 1766 648 1790 638 1822C632 1846 614 1858 596 1850Z" fill="#c88a58"/>'
+            f'<path d="M450 1634C360 1634 296 1692 296 1784C296 1880 340 1962 450 1962C560 1962 604 1880 604 1784C604 1692 540 1634 450 1634Z" fill="url(#{u}s)"/></g>'
+            f'<g fill="none" stroke="{dark}" stroke-width="7" stroke-linecap="round"><path d="M338 1776Q376 1758 418 1782M482 1782Q524 1758 562 1776" stroke-width="11"/><path d="M350 1806Q382 1820 414 1806M486 1806Q518 1820 550 1806M450 1800L436 1846Q450 1856 466 1846"/>'
+            '<path d="M392 1744Q450 1730 508 1744M404 1728Q450 1716 496 1728" stroke-width="4" opacity=".55"/><path d="M386 1888Q450 1918 514 1888L506 1908Q450 1938 394 1908Z" fill="#fff"/><path d="M418 1897V1922M450 1903V1929M482 1897V1922" stroke-width="4"/></g></g>')
+    for x, y in studs:
+        over += _circle(x, y, 7.4 if tall else 19, "#c9ced8", f' stroke="{dark}" stroke-width="{2.4 if tall else 6}"') + _circle(x - 5 * k, y - 6 * k, 6 * k, "#ffffff")
+    x, y, fw, fh = form
+    r, a, b = 9 if tall else 22, x - fw / 2, y - fh / 2
+    put("root", x, y + (6 if tall else 5), [nodes["root"]["name"]], 16 if tall else 31, f"M{_d(a + r, b)}H{_n(a + fw - r)}Q{_d(a + fw, b, a + fw, b + r)}V{_n(b + fh - r)}Q{_d(a + fw, b + fh, a + fw - r, b + fh)}H{_n(a + r)}Q{_d(a, b + fh, a, b + fh - r)}V{_n(b + r)}Q{_d(a, b, a + r, b)}Z", "#fff8e4", "Form")
+    over += say(x, y - (10 if tall else 24), "START HERE: THE FORM", 8.2 if tall else 17, "#8a3407", 800, halo="")
+    if not tall:
+        over += say(x, y + 39, "your head is the one hard part of you", 18, "#3f2c1a", 650, halo="")
+    z = 9.6 if tall else 21
+    for x, y, anchor, lines in ((8, 762, "start", ["Left stud: hit", "them with it"]), (8, 800, "start", ["Middle stud: stop", "them with it"]), (358, 762, "end", ["Right stud: live", "on as just a head"])) if tall else (
+            (24, 1770, "start", ["Left stud:", "hit them with it"]), (24, 1850, "start", ["Middle stud:", "stop them with it"]), (876, 1770, "end", ["Right stud:", "live on", "as just a head"])):
+        over += "".join(say(x, y + i * z * 1.3, ln, z, anchor=anchor) for i, ln in enumerate(lines))
+    for i, ln in enumerate(("Hit the wall with your head. Each ability", "opens the ones its cracks run on to.") if tall else ("Hit the wall with your head. Each ability opens the ones", "its cracks run on to. Nothing ever closes.")):
+        over += say(cx, (17 if tall else 58) + i * (14 if tall else 34), ln, 10.6 if tall else 24)
+    look = dict(ac="#ffc21f", ob="#f7951d", ot="#1f150c", pb="#f1e6d0", pl="#0c0a10", ft="#1f150c", ln="#6b4a18")
+    return _result("wall", w, h, boxes, {}, edges, art, over, look, wedges=wedges, min=0.81)
+
+
 # ------------------------------------------------------------ the shapes in hooks/tree_figures.py
 
 NARROW = dict(TALL, w=84, font=9.4, name=12.5)  # four columns on a phone
@@ -1275,6 +1424,7 @@ SHAPES = {
     "Howl of the Cursed": (_moon, (MOON_NODES,), False),
     "Invincible Heavy Crashing Wave": (_sea, (SEA_WIDE, SEA_TALL), False),
     "Flying Snow": (_flake, (FLAKE_NODES,), False),
+    "Head of John": (_wall, (WALL,), False),
 }
 
 
