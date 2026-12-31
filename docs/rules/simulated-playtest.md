@@ -53,7 +53,7 @@ The HP above uses the current Path numbers (Iron 16, Breath and Art 12, Edge 10)
 | Custom | Oscar's betrayal | II | Hard | 85% | 94% |
 | Custom | Tea with Juggernaut Star | V | Deadly | 47% | 63% |
 
-Seo (White) lost some power at Tiers II to IV: the White tree's always-on passives (*From Nowhere*'s Armor piercing, *First to Move*) have no match among the Words, which put their depth into spells instead. Ves (Red-White) gained some, mostly because the Word-Smith's Cut spells now add the Will die without spending it. Options per turn barely moved (about +0.3). The vault of Ynamon is still the harshest encounter.
+Seo (White) lost some power at Tiers II to IV: the White tree's always-on passives (*From Nowhere*'s Armor piercing, *First to Move*) have no match among the Words, which put their depth into spells instead. Ves (Red-White) gained some, mostly because the Word-Smith's Cut spells now add Will without spending it. Options per turn barely moved (about +0.3). The vault of Ynamon is still the harshest encounter.
 
 **Art balance pass** (2,000 fights per line): within each colour, the weak spells got a reliable effect and the ones that auto-won got a roll or a once-a-fight limit (*Fold Aside*, *Paper Screen*, *The Long Second*). Space and Self deepened gained a small always-on edge to stand in for the old White passives. Templates moved back to Raid on the Golden Pearl 64%, Fire over Hell 71 71% and the vault of Ynamon 56%; the custom party's Tea with Juggernaut Star stayed at 63%.
 
@@ -705,7 +705,7 @@ Layla Brimstone and Eris-Lo Kai (Pursuer elites), the ape brothers and Krismayan
 
 - Nim opens from concealment: *Unseen Blade* treats Layla as Exposed, so Nim Strikes before Pressing, and *Coated Edge* poisons her.
 - Eris-Lo Kai's *Black Magic* Seals and Poisons Grest, then Nim. Poison does 1 damage a turn, and nobody spends an action to purge it: at this Tier it's never worth half a turn.
-- Ves's *PERISH* adds the Will die to both the hit and the damage. After a foe drops, the Will die resets to 6, and the next *PERISH* hits Red Tusked Saar for 21, more than his full 18 HP.
+- Ves's *PERISH* adds Will to both the hit and the damage. After a foe drops, Will resets to 6, and the next *PERISH* hits Red Tusked Saar for 21, more than his full 18 HP.
 - Grest Declares every Strike. When you wager everything anyway, Declare costs almost nothing, and it adds Tier to the damage.
 - **Choices on a typical turn**: about 11 legal options. Five or six of those are the seven universal gambits.
 

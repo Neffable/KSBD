@@ -255,9 +255,9 @@ A teacher who learns a foe as they fight it, and turns its blows aside.
 
 ## Art
 
-**Plays like:** Bend the world with a Will die that grows every turn.
+**Plays like:** Bend the world with a Will that grows every turn.
 
-**Will die** (a d6): It starts at 1, rises by 1 at the start of each of your turns (max 6), and is spent to empower spells and Strikes: when you Strike, you can spend it to add it to the damage. Spending it drops it back to 1. *Your Discipline adds a rider.*
+**Will** (a d6): You count this on a d6 instead of rolling it. It starts at 1, rises by 1 at the start of each of your turns (max 6), and is spent to empower spells and Strikes: when you Strike, you can spend it to add it to the damage. Spending it drops it back to 1. Outside combat, roll it as an extra die. *Your Discipline adds a rider.*
 
 Each Art Discipline is tied to one colour of the Art. Red-White, the Art that works on other beings' bodies and minds, splits into a loud force caster and a quiet mind caster.
 
@@ -270,9 +270,9 @@ Each Art Discipline is tied to one colour of the Art. Red-White, the Art that wo
 
 **Spells come from Words.** The Art isn't a tree. Sorcerers learn verbs and subjects that combine into spells, and prepare a few before each fight (see [Words of the Art](art.md)). An Art Path character has the Art open and learns one subject of their Discipline's colour free; anyone else opens it for 6 XP.
 
-**Will is opposed.** Every Art Discipline uses the Path's Will die, and a spell aimed at a being of a higher Tier is resisted by that being's own will (it takes a curse per Tier of difference). Spells need a voice, so Silence and gags shut the Art down.
+**Will is opposed.** Every Art Discipline uses the Path's Will, and a spell aimed at a being of a higher Tier is resisted by that being's own strength of will (it takes a curse per Tier of difference). Spells need a voice, so Silence and gags shut the Art down. They also need an [implement](art.md#implements), such as a bell or a mirror: without it you can't spend your Will, and your attacks with the Art take a curse.
 
-**Vatra: crossing the colours.** A character can take abilities from two colours (a subject of a second colour among their [Words](art.md#subjects), or a working that needs one), but that makes them a **vatra**, which is forbidden. Mechanically, a vatra gains a second Will die but takes a **Taboo**: anyone who sees both colours used knows what they are, orders of angels and many cities treat them as outlaws, and the GM gains a Doom point (spent to give a foe 2 Flame or an extra interrupt) the first time each fight they use both colours. It's meant to be a strong, risky option, not a free upgrade.
+**Vatra: crossing the colours.** A character can take abilities from two colours (a subject of a second colour among their [Words](art.md#subjects), or a working that needs one), but that makes them a **vatra**, which is forbidden. Most vatra got there through a devil, and the second colour [has to come from somewhere](art.md#a-new-colour). Mechanically, a vatra gains a **second Will**: both start at 1 and rise each turn, and you spend one at a time (a third colour doesn't add another). In exchange they take a **Taboo**: anyone who sees both colours used knows what they are, orders of angels and many cities treat them as outlaws, and the GM gains a Doom point (spent to give a foe 2 Flame or an extra interrupt) the first time each fight they use both colours. It's meant to be a strong, risky option, not a free upgrade.
 
 **The Black Art stays forbidden lore.** Creation from nothing isn't a player Discipline. It belongs to villains, legends and the Seven, and at most could be a Tier V secret the GM introduces through the story.
 
@@ -280,7 +280,7 @@ Each Art Discipline is tied to one colour of the Art. Red-White, the Art that wo
 
 *White (Division).* The self, space and time: speed, teleporting, perception.
 
-- **Will rider**: Spending your Will die on a White spell also moves you one band.
+- **Will rider**: Spending your Will on a White spell also moves you one band.
 - **Core trait, *Imperceptible Speed***: You have +2 Defense. Once a round, after anyone else acts, you can move one band, ignoring Withdraw.
 - *Fold Space*: your free move can be a teleport, up to Medium.
 - **Halo active, *Shade Left Behind***: You leave shades of yourself behind. The first two attacks against you each round take a curse.
@@ -301,7 +301,7 @@ Each Art Discipline is tied to one colour of the Art. Red-White, the Art that wo
 
 *Red (Dominion).* Matter: transmuting terrain, paper soldiers, reshaping objects.
 
-- **Will rider**: Spending your Will die on a Red spell also adds one feature.
+- **Will rider**: Spending your Will on a Red spell also adds one feature.
 - **Core trait, *Transmute***: Once on each of your turns, add or remove one feature of the scene (cover, high ground, difficult, hazard) up to Medium away.
 - *Iron to Gold*: turning one feature into another at the same band, such as cover into a hazard, counts as one change, not two.
 - **Halo active, *Living Ground***: Features you've made also count as hazards for foes (2 damage).
@@ -322,8 +322,8 @@ Each Art Discipline is tied to one colour of the Art. Red-White, the Art that wo
 
 *Red-White (force).* Words of power such as PERISH: a direct blaster.
 
-- **Will rider**: When you drop a foe, your Will die rises by your Tier (max 6).
-- **Core trait, *Words of Power***: You learn the verbs Cut and Bind free, and your spells are Words of power, shouted aloud. Your Cut spells (*PERISH* and the rest), *BURN* and *The Great Word* always add your Will die or your Tier to the damage, whichever is higher. The die then drops to 1, as when you spend it. From Tier II, you know one more verb of your choice.
+- **Will rider**: When you drop a foe, your Will rises by your Tier (max 6).
+- **Core trait, *Words of Power***: You learn the verbs Cut and Bind free, and your spells are Words of power, shouted aloud. Your Cut spells (*PERISH* and the rest), *BURN* and *The Great Word* always add your Will or your Tier to the damage, whichever is higher. Your Will then drops to 1, as when you spend it. From Tier II, you know one more verb of your choice.
 - **Halo active, *Thunderous***: Your Words also push the target one band.
 - **Signature, *The Great Word*** · Strike: A Word that hits every foe up to Long, ignoring Guard. Foes of a higher Tier take half damage, since their will resists.
 
@@ -333,25 +333,25 @@ Each Art Discipline is tied to one colour of the Art. Red-White, the Art that wo
 | **Echo** | Passive | A Word that misses still deals your Tier in damage. | A miss deals twice your Tier | A miss also pushes the target one band | Once a fight, reroll a Word that misses |
 | **BREAK** | Active · Press | Make a Press. It also destroys a weapon, armour piece or feature. Breaking armour lowers the target's Armor by 1 for the fight; breaking a weapon lowers its damage bonus by 1 for the fight, once for each foe. | Breaking armour lowers its Armor by 2 instead | BREAK reaches Long | Breaks a summon or construct outright |
 | **SILENCE** | Gambit (3 Flame) | The target is Sealed. | SILENCE costs 2 Flame | It hits as a Burst | The target stays Sealed for the fight, but a Legend shakes it off after one round |
-| **Shout Down** | Interrupt | Cancel a foe's Art power, Word or Signature with a clash of wills (you add your Will die). | Add 2 to your total in the clash | If you win, turn the power back on its user | Against lower-Tier foes it works without a clash |
+| **Shout Down** | Interrupt | Cancel a foe's Art power, Word or Signature with a clash of wills (you add your Will). | Add 2 to your total in the clash | If you win, turn the power back on its user | Against lower-Tier foes it works without a clash |
 | **BURN** | Active · Strike (3 Flame) | A Word in a Burst area at Short: a Strike with one roll against every foe there. Each foe it hits takes the full damage and is Poisoned (burning). | You can centre the Burst within Medium | BURN costs 2 Flame | It hits as a Wave |
 | **Command Presence** | Passive | Add half your Tier, rounded up, to your total in clashes of wills. | When you win a clash of wills, gain 1 Halo | Out of combat, people obey simple commands | Lesser beings must obey |
-| **Hoarse** | Passive | You can cast even while Sealed or gagged. | Your Words get +1 boon while you're bloodied | Start each fight with your Will die at 3 | Once a fight, a Word that uses your Will die doesn't lower it |
+| **Hoarse** | Passive | You can cast even while Sealed or gagged. | Your Words get +1 boon while you're bloodied | Start each fight with your Will at 3 | Once a fight, a Word that uses your Will doesn't lower it |
 
 ### The Refined
 
 *Red-White (mind).* Illusions, charm and pacts: a subtle manipulator who makes deals and bends people.
 
-- **Will rider**: Spending your Will die on a Red-White spell also gives a foe Hatred of another creature.
+- **Will rider**: Spending your Will on a Red-White spell also gives a foe Hatred of another creature.
 - **Core trait, *Platinum Silk***: Fine clothing gives Armor 1 and works as a weapon that reaches Short and deals +2 damage. In shabby clothes you take a curse on everything.
 - *Exquisite*: Feint costs you 1 less Flame.
 - **Halo active, *Writhing Shadow***: The first time each foe in a fight strikes one of your illusions, it's Dazed.
-- **Signature, *House of Smoke*** · Action: For one round, rearrange every feature at Short or closer as an illusion, and every foe there is Pacified. At the end of the round, as many changes as your Will die shows become real.
+- **Signature, *House of Smoke*** · Action: For one round, rearrange every feature at Short or closer as an illusion, and every foe there is Pacified. At the end of the round, a number of changes equal to your Will become real.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
 | **Double** | Active · Free (1 Flame) | Once a turn, summon an illusory double you can swap places with. A foe that attacks the double loses 1 Flame. | A foe that attacks the double loses 2 Flame instead | You can swap places as an interrupt | A foe that attacks a double is also Dazed |
-| **Pact** | Passive | You have a patron (a devil, a master or a ruler) who grants a favour each session while pleased and asks one when displeased. Once per fight, call on the pact to refill your Will die; the GM gains a Doom point. | Call on it twice a fight | Calling on it also ends one status on you | Once a story, the GM gains no Doom point for it |
+| **Pact** | Passive | You have a patron (a devil, a master or a ruler) who grants a favour each session while pleased and asks one when displeased. Once per fight, call on the pact to refill your Will; the GM gains a Doom point. | Call on it twice a fight | Calling on it also ends one status on you | Once a story, the GM gains no Doom point for it |
 | **Bend the Mind** | Active · Press (2 Flame) | Make a Press. The target also gains Hatred of a creature you choose, or is Pacified. | Bend the Mind costs 1 Flame | It reaches Long | The target gains Hatred and is Pacified |
 | **Charm** | Passive | Out of combat, a successful [Sway roll](beyond-combat.md#the-action-roll) makes someone treat you as a friend for a scene. | It lasts a day | Charm two people at once | Until you betray them |
 | **Mirage** | Active · Action | Hide yourself or an ally: Concealed until the hidden one attacks. | Hide two people | Anyone you hide also gains +1 Defense | Anyone you hide stays Concealed after their first attack |
@@ -386,7 +386,7 @@ Every Discipline has the same parts, and the label on each part says when it wor
 - **Always on** or **From the start**: its **core trait**, and any smaller traits. *Always on* works by itself. *From the start* is something you have, choose or use.
 - **While Halo is active**: its **Halo active effect**, which turns on at Halo 3 unless it names its own level.
 - **Signature**: its biggest move, which you can use at Halo 6. The [turn slot](combat.md#turn-slots) it spends comes after the word.
-- **Will rider** (Art only): how the Discipline changes the Will die.
+- **Will rider** (Art only): how the Discipline changes your Will.
 
 Its page also has a card for each ability you can choose (eight for most). The card's colour and first line show its type, the flame in the corner is what it costs in Flame (for a Strike, on top of the wager), and its two talents and its mastery sit at the bottom.
 

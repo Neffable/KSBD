@@ -67,6 +67,7 @@
       nodes: {}, form: "", gave: {}, gaveNote: {}, // what Twenty Five Purities has cost, by the eye that took it (takers)
       clan: "", formGift: "", // their hidden clan, in the Shadow Arts, and a Form they keep for free (see fromSaved)
       artOpen: false, words: [], deep: [], workings: [], artNote: false,
+      implement: "", artRoads: {}, // what they cast through, and where each colour that isn't theirs came from (see roadCost)
       lineage: "", lineageNode: "",
       circle: 1, newCircle: false, // Five Elements as a circle, and whether to say so (see newCircle)
       web: 1, newWeb: false, // the Shadow Arts as a web, and whether to say so (see newWeb)
@@ -116,6 +117,7 @@
       var pres = Math.max(0, +((s.attributes || {}).Presence || 2) - 2), mer = Object.keys(b.merits || {}).reduce(function (n, k) { return n + (+b.merits[k] || 0); }, 0);
       b.meritStory = (+b.meritStory || 0) + Math.max(0, Math.min(pres, mer - 3 - (+b.meritStory || 0)));
     }
+    if (!isObj(s.artRoads)) { b.artRoads = {}; b.oldVatra = true; } // a vatra from before the roads keeps what they paid (see normalize)
     if (s.circle !== 1) b.circle = 0; // the same for Five Elements (see newCircle)
     if (s.web !== 1) b.web = 0; // the same for the Shadow Arts, a little later that day (see newWeb)
     if (s.roads !== 1) b.roads = 0; // saved before 30 December 2026: normalize() lets a pilgrim choose their road again
@@ -219,7 +221,7 @@
       race: raceOf(), species: origin(S).species ? speciesName() : "", // their always-on benefits by name, and a Servant's species
       title: (origin(S).species ? speciesName() : S.origin) || S.discipline,
       Def: st.def, HP: st.hp, armor: st.armor, guard: st.guard, edge: st.edge, hit: st.hit || 0, F: st.flameStart, halo: st.haloStart,
-      vigmax: st.vigor, reach: reach, ranged: ranged, will: st.will !== "—", feintCost: st.feint,
+      vigmax: st.vigor, reach: reach, ranged: ranged, will: st.will !== "—", implement: S.implement, keyed: keyRank() > 0, feintCost: st.feint,
       smashing: hasTag("Smashing"), pierce: hasTag("Piercing") ? 1 : 0, atags: attackTags(),
       gear: (S.weapon.name || sz.name + " weapon") + " (" + sz.name + (ranged ? ", ranged" : "") + (S.weapon.tags.length ? "; " + S.weapon.tags.join(", ") : "") + "), " + (aw.name === "None" ? "no armour." : aw.name.toLowerCase() + " armour."),
       words: knownWords(), // of the Art: Hardness asks for Stone
@@ -895,6 +897,8 @@
     if (!Array.isArray(S.deep)) S.deep = [];
     if (!Array.isArray(S.workings)) S.workings = [];
     migrateArtTrees();
+    if (!byName(A.implements, S.implement)) S.implement = "";
+    if (!isObj(S.artRoads)) S.artRoads = {};
     if (!path(S) || pathBlock(S.path)) { S.path = D.paths[0].name; S.discipline = ""; }
     if (!disc(S) || disc(S).path !== S.path) { S.discipline = discsFor(S.path)[0].name; S.abilities = {}; S.lost = []; }
     if (!origin(S)) S.origin = D.origins[0].name;
@@ -955,6 +959,8 @@
     var oldStance = ((D.legacyNodes || {})[formTree(S.form)] || {})[formStance(S.form)];
     if (oldStance) S.form = formTree(S.form) + "::" + oldStance;
     pruneArt();
+    if (S.oldVatra) artColours().forEach(function (c) { if (c !== homeColour() && !S.artRoads[c]) S.artRoads[c] = { old: true }; });
+    delete S.oldVatra;
     if (!isObj(S.gave)) S.gave = {};
     if (!isObj(S.gaveNote)) S.gaveNote = {};
     if (typeof S.clan !== "string") S.clan = "";
@@ -1033,14 +1039,34 @@
   // (an Art Path's free subject, or the one that came with opening the Art), and
   // a free verb from Tier II (the Word-Smith's) makes the first other verb free.
   function wordCosts() {
-    var out = {}, home = homeColour(), freeSub = false, f = (A.freeWords || {})[S.discipline], freeVerb = S.path === "Art" && f && f.rung2 && S.tier >= 2;
+    var out = {}, met = {}, home = homeColour(), freeSub = false, f = (A.freeWords || {})[S.discipline], freeVerb = S.path === "Art" && f && f.rung2 && S.tier >= 2;
     S.words.forEach(function (w) {
       var sb = subject(w);
       if (sb && !freeSub && sb.colour === home) { out[w] = 0; freeSub = true; }
       else if (!sb && freeVerb) { out[w] = 0; freeVerb = false; }
+      else if (sb && sb.colour !== home && !met[sb.colour]) { out[w] = roadCost(sb.colour); met[sb.colour] = 1; }
       else out[w] = 3;
     });
     return out;
+  }
+  // The first subject of a colour that isn't theirs comes by a road (art.md, A new colour).
+  // S.artRoads: { colour: { road, old } }. old: a vatra from before there were roads, who paid 3 XP and pays no more.
+  function needsRoad(c) { return artOpen() && !!homeColour() && c !== homeColour() && S.origin !== "Devil"; }
+  function roadOf(c) { return byName(A.roads, (S.artRoads[c] || {}).road); }
+  function roadCost(c) {
+    var r = S.artRoads[c] || {};
+    return r.old ? 3 : S.origin === "Devil" ? A.devilRoad : roadOf(c) ? roadOf(c).xp : 3;
+  }
+  function roadLocked(c) {
+    if (!S.adv || S.override || !roadOf(c)) return "";
+    return (S.adv.base.words || []).some(function (w) { return (subject(w) || {}).colour === c; }) ? lockedWhy("word", S.adv.base.words.filter(function (w) { return (subject(w) || {}).colour === c; })[0]) : "";
+  }
+  // why they can't take this road now, or "": changing one can cost XP they've spent
+  function roadWhy(c, name) {
+    if ((S.artRoads[c] || {}).road === name) return "";
+    if (roadLocked(c)) return roadLocked(c);
+    if ((S.artRoads[c] || {}).old || !knownWords().some(function (w) { return (subject(w) || {}).colour === c; })) return "";
+    return xpBlock(byName(A.roads, name).xp - roadCost(c), "This road");
   }
   function wordCost(w) {
     if (S.words.indexOf(w) >= 0) return wordCosts()[w];
@@ -1049,6 +1075,7 @@
     if (sb && used.indexOf(true) < 0 && (!home || sb.colour === home)) return 0;
     var f = (A.freeWords || {})[S.discipline];
     if (!sb && S.path === "Art" && f && f.rung2 && S.tier >= 2 && used.indexOf(false) < 0) return 0;
+    if (sb && home && sb.colour !== home && artColours().indexOf(sb.colour) < 0) return roadCost(sb.colour);
     return 3;
   }
   function artCost() {
@@ -1066,6 +1093,7 @@
     if (!artOpen()) return "Open the Art first.";
     if (knows(w)) return "";
     if (!S.override && S.tier < info.tier) return "Needs Tier " + ROMAN[info.tier] + ".";
+    if (info.colour && needsRoad(info.colour) && !roadOf(info.colour) && artColours().indexOf(info.colour) < 0) return "First pick where your " + info.colour + " Art comes from, under its heading.";
     return xpBlock(wordCost(w), "This Word");
   }
   function deepGate(w) {
@@ -1080,9 +1108,16 @@
     if (!artOpen()) return "Open the Art first.";
     if (S.workings.indexOf(n) >= 0) return "";
     if (!S.override && S.tier < wk.tier) return "The " + wk.circle + " needs Tier " + ROMAN[wk.tier] + ".";
-    var miss = wk.words.filter(function (w) { return !knows(w); });
-    if (miss.length) return "Needs the Word" + (miss.length > 1 ? "s " : " ") + miss.join(" and ") + ".";
+    if (!workingMet(wk)) {
+      var miss = wk.words.filter(function (w) { return !knows(w); });
+      return wk.deep || !miss.length ? "Needs " + wk.asks + "." : "Needs the Word" + (miss.length > 1 ? "s " : " ") + miss.join(" and ") + ".";
+    }
     return xpBlock(3, "This working");
+  }
+  // do they know what a working asks for: its Words, any subject of a colour, deepened if it says so
+  function workingMet(wk) {
+    var ok = wk.deep ? isDeep : knows;
+    return wk.words.every(ok) && wk.anyOf.every(function (c) { return A.subjects.some(function (x) { return x.colour === c && wk.words.indexOf(x.name) < 0 && ok(x.name); }); });
   }
   function pruneArt() {
     if (!artOpen()) { S.artOpen = false; S.words = []; S.deep = []; S.workings = []; return; }
@@ -1091,7 +1126,7 @@
     S.deep = S.deep.filter(function (w, i) { return knows(w) && S.deep.indexOf(w) === i && (S.override || deepTier(w) <= S.tier); });
     S.workings = S.workings.filter(function (n, i) {
       var wk = working(n);
-      return wk && S.workings.indexOf(n) === i && (S.override || wk.tier <= S.tier) && wk.words.every(knows);
+      return wk && S.workings.indexOf(n) === i && (S.override || wk.tier <= S.tier) && workingMet(wk);
     });
   }
   function spellObj(v, sb) {
@@ -1145,6 +1180,7 @@
   }
   function randomWords() {
     var col = disc(S).colour, guard = 0;
+    S.implement = pick(A.implements).name;
     var subs = shuffle(A.subjects.filter(function (x) { return x.colour === col && x.tier <= S.tier; }));
     if (subs.length) S.words.push(subs[0].name);
     var v0 = shuffle(A.verbs.filter(function (x) { return x.tier <= S.tier && !knows(x.name); }))[0];
@@ -1217,7 +1253,7 @@
     } else {
       var ow = S.artOpen ? lockedWhy("open") : openGate();
       h += section("Open the Art", S.artOpen ? "open · " + A.openCost + " XP" : A.openCost + " XP", intro +
-        '<p class="kc-hint">Opening the Art costs ' + A.openCost + " XP: a d4 Will die and your first subject, which also sets your colour.</p>" +
+        '<p class="kc-hint">Opening the Art costs ' + A.openCost + " XP: Will (a d4) and your first subject, which also sets your colour.</p>" +
         '<div class="kc-abil-x">' + chip(S.artOpen, "artopen", "", S.artOpen ? "The Art is open (tap to close it and forget every Word)" : "Open the Art · " + A.openCost + " XP", "", ow) + "</div>");
       if (!S.artOpen) return h;
     }
@@ -1236,6 +1272,16 @@
       }
       return c + "</div>";
     }
+    h += section("Implement", S.implement ? esc(S.implement) : "pick one", '<p class="kc-hint">What you focus your will through. It comes free with the Art and never needs a spare hand. Without it you can\'t spend your Will, and your attacks with the Art take a curse.' + (keyRank() ? " With a Key you don't need one." : "") + "</p>" +
+      '<div class="kc-abil-x">' + A.implements.map(function (x) { return chip(S.implement === x.name, "implement", x.name, x.name, x.text, ""); }).join("") + "</div>" +
+      (S.implement ? '<p class="kc-up">Outside fights: ' + esc(byName(A.implements, S.implement).text) + "</p>" : ""));
+    function roads(c) {
+      if (!home || c === home) return "";
+      var mine = artColours().indexOf(c) >= 0, r = S.artRoads[c] || {}, rd = roadOf(c);
+      if (S.origin === "Devil") return '<p class="kc-hint">Makes you a vatra. You\'re already Black Flame, so your first ' + esc(c) + " subject costs " + A.devilRoad + " XP and leaves no Kiss.</p>";
+      return '<p class="kc-hint">' + (mine ? "You're a vatra. Where your " + esc(c) + " Art came from:" : "A second colour makes you a vatra. Your first " + esc(c) + " subject has to come from somewhere:") + '</p><div class="kc-abil-x">' +
+        A.roads.map(function (x) { return chip(r.road === x.name, "artroad", c + "|" + x.name, x.name + (r.old ? "" : " · " + (x.xp ? x.xp + " XP" : "free")), x.text, roadWhy(c, x.name)); }).join("") + "</div>" + (rd ? '<p class="kc-up">' + esc(rd.text) + "</p>" : "");
+    }
     var kw = knownWords(), nv = kw.filter(verb).length, ns = kw.filter(subject).length;
     h += section("Verbs", '<span class="kc-pill">' + nv + " known</span>", '<div class="kc-abils">' + A.verbs.map(function (v) { return card(v, true); }).join("") + "</div>");
     var colours = [];
@@ -1243,7 +1289,7 @@
     var subs = "";
     colours.forEach(function (c) {
       var f = artFormOf(c);
-      subs += '<h4 class="kc-wcol">' + esc(c) + (f ? ' <span class="kc-card-s">Form: ' + esc(f.name) + " · " + esc(f.text) + "</span>" : "") + "</h4>";
+      subs += '<h4 class="kc-wcol">' + esc(c) + (f ? ' <span class="kc-card-s">Form: ' + esc(f.name) + " · " + esc(f.text) + "</span>" : "") + "</h4>" + roads(c);
       subs += '<div class="kc-abils">' + A.subjects.filter(function (x) { return x.colour === c; }).map(function (x) { return card(x, false); }).join("") + "</div>";
     });
     h += section("Subjects", '<span class="kc-pill">' + ns + " known</span>" + (isVatra() ? ' <span class="kc-pill over">vatra</span>' : ""), subs);
@@ -1272,7 +1318,7 @@
       list.forEach(function (wk) {
         var mine = S.workings.indexOf(wk.name) >= 0, why = mine ? lockedWhy("working", wk.name) : workingGate(wk.name);
         wks += '<div class="kc-abil' + (mine ? " on" : "") + (why && !mine ? " no" : "") + '"><button type="button" class="kc-abil-h"' + attrs("working", wk.name) + ' aria-pressed="' + mine + '"' + blocked(why) +
-          '><span class="kc-tick"></span><b>' + (mine ? lockMark(why) : "") + esc(wk.name) + "</b>" + (!mine && !why ? '<span class="kc-cost">3 XP</span>' : "") + '<span class="kc-cost">' + esc(wk.words.join(" + ")) + "</span></button>" +
+          '><span class="kc-tick"></span><b>' + (mine ? lockMark(why) : "") + esc(wk.name) + "</b>" + (!mine && !why ? '<span class="kc-cost">3 XP</span>' : "") + '<span class="kc-cost">' + esc(wk.asks) + "</span></button>" +
           '<p class="kc-abil-t"><i>' + esc(wk.time + " · " + wk.roll) + ".</i> " + esc(wk.text) + "</p>" + '<p class="kc-abil-t kc-dim">Price: ' + esc(wk.price) + "</p></div>";
       });
       wks += "</div>";
@@ -1281,12 +1327,16 @@
     return h;
   }
 
+  // [colour, road] for each colour they came by some other way than their own
+  function roadList() { return artColours().filter(function (c) { return needsRoad(c) && roadOf(c); }).map(function (c) { return [c, roadOf(c)]; }); }
+
   function sheetArt() {
     var h = '<div class="panel"><h4>Words of the Art <span class="hint">Word 3 XP · deepen 3 XP at its Tier + ' + A.deepTiers + " · working 3 XP</span></h4>";
     var kw = knownWords();
     h += '<div class="lr"><span class="k">Verbs</span>' + L(kw.filter(verb).map(function (w) { return w + (isDeep(w) ? "+" : ""); }).join(", ")) + "</div>";
     h += '<div class="lr"><span class="k">Subjects</span>' + L(kw.filter(subject).map(function (w) { return w + (isDeep(w) ? "+" : ""); }).join(", ")) + "</div>";
     h += '<div class="lr"><span class="k">Workings</span>' + L(S.workings.join(", ")) + "</div>";
+    h += '<div class="lr"><span class="k">Implement</span>' + L([S.implement].concat(roadList().map(function (q) { return q[0] + ": " + q[1].name.toLowerCase(); })).filter(Boolean).join(" · ")) + "</div>";
     h += '<p class="hint">+ = deepened. Every verb works with every subject: see the Techniques page for each spell. Turn spells of your Form\'s colour are ready without a slot.</p></div>';
     return h;
   }
@@ -1764,7 +1814,10 @@
     var heavy = formOptions().filter(function (f) { return !formFits(f); });
     if (heavy.length) w.push([S.form ? "warn" : "todo", armourWeight().name + " armour is too heavy for " + heavy.map(function (f) { return formInfo(f).name + " (" + limitText(armourLimit(f)) + ")"; }).join(", ") + (S.form ? "." : ". You have no stance to fight in: change your armour on the Gear step, or learn another Form.")]);
     if (sideArt() && standsAlone()) w.push(["warn", formInfo(S.form).name + " stands alone: " + sideArt() + " doesn't work while you're in it."]);
-    if (isVatra()) w.push(["warn", "Subjects of two colours make you a vatra: a second Will die, and a Taboo."]);
+    if (isVatra()) w.push(["warn", "Subjects of two colours make you a vatra: a second Will, and a Taboo."]);
+    if (artOpen() && !S.implement && !keyRank()) w.push(["todo", "Pick your implement on the Art step."]);
+    artColours().forEach(function (c) { if (needsRoad(c) && !roadOf(c)) w.push(["todo", "Say where your " + c + " Art came from, on the Art step."]); });
+    S.workings.forEach(function (n) { if ((working(n) || {}).black) w.push(["warn", n + " also needs one word of the Black Art, which only your GM can give you."]); });
     if (artifactRating() >= 2 && !relicMaterial()) w.push(["todo", "Choose what your relic is made of (Gear step)."]);
     if (artifactRating() >= 2 && !ownedRelicPowers().length) w.push(["todo", "Pick your relic's waking gift: one Tier I power, free (Gear step)."]);
     var owe = takers().filter(function (k) { return !gaveNow(k); }).length;
@@ -1863,7 +1916,7 @@
     });
     t.abilities.forEach(function (a) { S.abilities[a] = newAbility(); });
     Object.keys(t.nodes).forEach(function (n) { S.nodes[n] = t.nodes[n].slice(); });
-    S.words = (t.words || []).slice(); S.clan = t.clan || "";
+    S.words = (t.words || []).slice(); if (S.path === "Art") S.implement = "Mirror"; S.clan = t.clan || "";
     S.weapon = Object.assign(blank().weapon, t.weapon, { tags: t.weapon.tags.slice(), kinds: (t.weapon.kinds || guessKinds(t.weapon)).slice() });
     D.actions.forEach(function (a) { S.actions[a.name] = t.actions[a.name] || 0; });
     S.attributes = Object.assign({}, blank().attributes, t.attributes);
@@ -3048,9 +3101,9 @@
     if (P.halo >= 6) h += feat("Signature" + (d.signature.slot ? " · " + d.signature.slot : ""), d.signature.name, d.signature.text) + '<div class="kc-prow">' + pb("signature", "Use Signature (Halo to " + (P.halo >= 10 ? 5 : 0) + ")", "primary") + "</div>";
     else h += '<p class="kc-hint">At 6: ' + esc(d.signature.name) + ", plus your capstone and Tier IV once-a-fight actives. Halo 6+ also means no stealth.</p>";
     h += "</section>";
-    // Will die
+    // Will
     if (st.will !== "—") {
-      h += '<section class="kc-pcard"><header><h3>Will die</h3><span class="kc-pbig">' + P.will + '</span><span class="kc-plbl">' + esc(st.will) + " · rises 1 a turn, max 6</span></header><div class=\"kc-ptrack tap six\">";
+      h += '<section class="kc-pcard"><header><h3>Will</h3><span class="kc-pbig">' + P.will + '</span><span class="kc-plbl">' + esc(st.will) + " · rises 1 a turn, max 6</span></header><div class=\"kc-ptrack tap six\">";
       for (var wl = 1; wl <= 6; wl++) h += '<button type="button" class="' + (wl <= P.will ? "on" : "") + '"' + attrs("p", "will:" + wl) + ">" + wl + "</button>";
       h += '</div><div class="kc-prow">' + pb("willspend", "Spend it (back to 1)") + "</div></section>";
     }
@@ -3100,7 +3153,7 @@
     h += '<div class="row">' + F(4, weaponTxt, "Weapon (size · tags)") + F(3, armourTxt, "Armour · relic") + "</div>";
     function stat(v, l, sub) { return '<div class="stat"><span class="val">' + esc(v) + '</span><span class="lbl">' + esc(l) + '</span><span class="sub">' + esc(sub) + "</span></div>"; }
     h += '<div class="stats">' + stat(st.def, "Defense", (st.hit ? "+" + st.hit + " to hit · " : "") + "Path" + (hasTag("Shield") ? " + shield" : "")) + stat(st.guard, "Guard", "2 + Tier" + (S.path === "Breath" ? " + 1" : "")) + stat("+" + st.edge, "Damage", "Tier + weapon" + (S.path === "Edge" ? " + Tier" : "")) +
-      stat(st.armor, "Armor", "Path + armour + techniques") + stat(st.hp, "Max HP", "Path + 4 × Tier") + stat(st.bloodied, "Bloodied", "half HP") + stat(st.vigor, "Vigor max", "¼ HP") + stat(st.will, "Will die", S.path === "Art" ? "rises 1 a turn" : st.will === "—" ? "no Art" : "Art opened") + "</div>";
+      stat(st.armor, "Armor", "Path + armour + techniques") + stat(st.hp, "Max HP", "Path + 4 × Tier") + stat(st.bloodied, "Bloodied", "half HP") + stat(st.vigor, "Vigor max", "¼ HP") + stat(st.will, "Will", S.path === "Art" ? "rises 1 a turn" : st.will === "—" ? "no Art" : "Art opened") + "</div>";
     h += '<div class="two"><div class="panel"><h4>Health</h4><div class="row">' + F(1, st.hp, "Current HP") + F(1, "", "Vigor") + "</div>";
     h += '<div class="lr"><span class="k">Wounds</span>' + boxes(4) + '<span class="hint">each locks ¼ HP (' + Math.floor(st.hp / 4) + ") · 4 = out of the story</span></div>";
     h += '<div class="lr"><span class="k">Scar</span>' + boxes(1) + '<span class="hint">once a session: stay at 1 HP, and choose a cost that lasts until it clears</span></div>';
@@ -3239,6 +3292,8 @@
     if (lost.length) h += "<h4>What the Purities cost you</h4>" + lost.map(function (l) { return card(l[0], "Given up", l[1]); }).join("");
     if (artOpen() && knownWords().length) {
       h += "<h4>Words of the Art" + (artForm(S.form) ? " (current Form: " + esc(artForm(S.form).name) + ")" : "") + "</h4>";
+      if (S.implement) h += card(S.implement, "Implement", byName(A.implements, S.implement).text + " Without it you can't spend your Will, and your attacks with the Art take a curse.");
+      roadList().forEach(function (q) { h += card(q[1].name, "Where your " + q[0] + " Art comes from", q[1].text); });
       artColours().forEach(function (c) { var f = artFormOf(c); h += card(f.name, c + " Form", f.text, f.slot); });
       knownWords().forEach(function (w) {
         var v = verb(w), sb = subject(w);
@@ -3323,7 +3378,7 @@
     var h = '<div class="kc-id"><div class="kc-tierbadge"><b>' + ROMAN[S.tier] + "</b><span>" + TIER_NAMES[S.tier] + '</span></div><div><div class="kc-cname">' + esc(S.name || "Unnamed") + '</div><div class="kc-card-s">' +
       esc(S.origin + (origin(S).species ? " · " + speciesName() : "")) + " · " + esc(S.path) + " · " + esc(d.name) + "</div></div></div>";
     h += '<div class="kc-tiles">' + tile(st.hp, "HP", st.notes.hp) + tile(st.def, "Defense", st.notes.def) + tile(st.guard, "Guard", st.notes.guard) + tile("+" + st.edge, "Damage", st.notes.edge) +
-      tile(st.armor, "Armor", st.notes.armor) + tile(st.vigor, "Vigor", st.notes.vigor) + tile(st.flameStart, "Flame at start", st.notes.flame) + tile(st.will, "Will die") + "</div>";
+      tile(st.armor, "Armor", st.notes.armor) + tile(st.vigor, "Vigor", st.notes.vigor) + tile(st.flameStart, "Flame at start", st.notes.flame) + tile(st.will, "Will") + "</div>";
     h += '<div class="kc-xpbox"><div class="kc-xprow"><span>XP spent</span><b class="' + (x.spent > x.budget ? "kc-over" : "") + '">' + x.spent + " / " + x.budget + "</b></div>" +
       '<div class="kc-meter' + (x.spent > x.budget ? " over" : "") + '"><span style="width:' + pct + '%"></span></div>' +
       (ARENA ? "" : '<label class="kc-xprow kc-small"><span>XP earned</span><input type="number" min="0" data-k="xpEarned" value="' + (S.xpEarned == null ? "" : esc(S.xpEarned)) + '" placeholder="' + defaultXp() + '"></label>') + "</div>";
@@ -3507,6 +3562,13 @@
       case "key": if (S.key.has || !keyBlock()) S.key.has = !S.key.has; break;
       case "form": if (formFits(v)) { S.form = v; S.formWant = ""; } break;
       case "artopen": if (S.artOpen) { if (lockedWhy("open")) { flash(el, lockedWhy("open")); return; } S.artOpen = false; S.words = []; S.deep = []; S.workings = []; } else if (!openGate()) S.artOpen = true; else { flash(el, openGate()); return; } break;
+      case "implement": S.implement = S.implement === v ? "" : v; break;
+      case "artroad": {
+        var rq = v.split("|"), rw = roadWhy(rq[0], rq[1]), rold = (S.artRoads[rq[0]] || {}).old;
+        if (rw) { flash(el, rw); return; }
+        S.artRoads[rq[0]] = rold ? { road: rq[1], old: true } : { road: rq[1] };
+        break;
+      }
       case "spellnear": spellNear = !spellNear; break;
       case "learnspell": {
         var parts2 = v.split("|"), vv = verb(parts2[0]), ss = subject(parts2[1]), pl2 = vv && ss && spellPlan(vv, ss);

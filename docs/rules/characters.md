@@ -17,7 +17,7 @@ A character has seven layers. Each is simple on its own, and the depth comes fro
     | **Iron** | Knight, juggernaut, line-holder | 6 / 16, Armor +1 | *Heroics*: once a round, when a foe's Strike hits you, gain 1 Flame |
     | **Edge** | Duellist, cutter, assassin | 10 / 10, Damage +Tier | *Opening*: once a round, when a foe you can see misses an attack against anyone, gain 1 Flame |
     | **Breath** | Atum cultivator, Atru priest, teacher | 8 / 12, Guard +1 | *Steady Breath*: once a round, when a foe Presses you, gain 1 Flame |
-    | **Art** | Sorcerer of the White, Red or Red-White Art | 7 / 12 | *Will*: a d6 die that rises each turn and is spent to empower spells and Strikes. Spells are resisted by a target of higher Tier |
+    | **Art** | Sorcerer of the White, Red or Red-White Art | 7 / 12 | *Will*: a d6 that rises each turn and is spent to empower spells and Strikes. Spells are resisted by a target of higher Tier |
 
 4. **Discipline**: your job within that role. There are four per Path, each with traits, a Halo active effect, a Signature and an ability list with talents and masteries. It climbs a five-rung ladder as you gain Tiers. See [Disciplines](disciplines.md).
 5. **Trees**: each martial art style is its own ability tree, open to any Path. The Art isn't a tree: sorcerers learn [Words of the Art](art.md) that combine into spells. See [Experience and trees](trees.md).
@@ -26,7 +26,7 @@ A character has seven layers. Each is simple on its own, and the depth comes fro
 
 ??? note "Design note"
 
-    Iron, Edge and Breath each give a Defense, HP, one small benefit and one mechanic, and nothing else (December 2026). All four Disciplines of the Path use that mechanic the same way; before this it changed with the Discipline. The three read as a set: once a round, each gains Flame from one thing a foe does, and none of them needs an ally nearby. Edge's was *Untouched*, for a foe's Strike that missed you. It did almost nothing for an Edge character who fights from range, so *Opening* counts a miss against anyone. Its extra damage was a flat +1 until 28 December 2026. Several Iron abilities add their Tier, so by Tier V Iron's Strikes hit about as hard as Edge's ([the numbers](playtest.md#edge-hits-harder-than-iron)). Art keeps its Will die and a rider for each Discipline for now.
+    Iron, Edge and Breath each give a Defense, HP, one small benefit and one mechanic, and nothing else (December 2026). All four Disciplines of the Path use that mechanic the same way; before this it changed with the Discipline. The three read as a set: once a round, each gains Flame from one thing a foe does, and none of them needs an ally nearby. Edge's was *Untouched*, for a foe's Strike that missed you. It did almost nothing for an Edge character who fights from range, so *Opening* counts a miss against anyone. Its extra damage was a flat +1 until 28 December 2026. Several Iron abilities add their Tier, so by Tier V Iron's Strikes hit about as hard as Edge's ([the numbers](playtest.md#edge-hits-harder-than-iron)). Art keeps its Will and a rider for each Discipline for now.
 
 Outside combat, every character also has ten **actions** (with specialties), three **Convictions**, a **Creed**, **Merits** and possibly **Debt**. See [Beyond combat](beyond-combat.md).
 

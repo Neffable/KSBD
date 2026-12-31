@@ -271,7 +271,9 @@ Every character you name in the [character creator](creator.md) is copied, on th
 
 **Relics, Disciplines and spells.** Nearly all of them run too, and so do the **talents and masteries** you took: each one changes its ability in the fight (more reach, more Flame, a Strike that follows, one more use). A few things to know:
 
-- **Spells and Words aimed at foes** roll to hit against Defense. An area rolls once for everyone in it. When a spell's text lets you spend your Will die, tick *Spend Will die* before you use it. The four Art Disciplines have the same box on every Strike.
+- **Spells and Words aimed at foes** roll to hit against Defense. An area rolls once for everyone in it. When a spell's text lets you spend your Will, tick *Spend Will* before you use it. The four Art Disciplines have the same box on every Strike.
+- **Implements.** A sorcerer who is Disarmed loses their weapon first. With no weapon in hand, or with a sword as their implement, they lose the implement: no Will to spend, and a curse on their attacks with the Art, until *Recover weapon* gets it back.
+- **A vatra** shows two Will, such as *4+2*, and spends the higher one first. The first time each fight they use both colours, the GM's Doom point is spent at once: the toughest foe gains 2 Flame.
 - **Resonance.** A power's *Resonant* line applies when the creator finds that your relic matches you: its material, or the style, Discipline, Origin or Creed it resonates with.
 - **Before the fight**, play mode asks what only you know: does this fight stand in the way of your geas (*The Task*).
 - **Clashes of wills** over an effect (*Break the Spirit*, *Fold*, *Pocket of Now*) ask for your wager, and foes that can afford to resist do. *Shout Down* against a Signature shows what it takes: the foe puts all its Flame behind it, and matching its total cancels it.
