@@ -2,7 +2,7 @@
 // who puts that XP elsewhere ("Spend it all for me") or nowhere. The computer plays everybody, and every version meets
 // the same foes with the same dice. The other three heroes are the creator's Cutter, Iron Monk and Wall of Throne.
 // usage: mkdocs build -d /tmp/site && node tools/play-fights/art-fights.js /tmp/site <Tier 3-5> [fights] [difficulty]
-//        ART=<Space, Self, Sight or Time> (default Space)
+//        ART=<Space, Self, Sight, Time, Stone, Steel, Paper or Air> (default Space). A Red subject belongs to a Red Hand.
 //        ONLY=<part of a version's name>, SOLO=1 is the White Hand alone, JOBS=<n> browsers at once (default 4), SEED=<n>, HALO=<0-5> is what they carry in from the last fight
 //        ALL=1 fills the loadout with their other spells and abilities as well, CROWD=1 makes the other three Juggernauts, who hit everybody at Close
 // The White Hand has only six tenths of the Tier's XP before the choice, or there'd be nothing left to buy elsewhere.
@@ -10,17 +10,28 @@ const { chromium } = require('playwright'), http = require('http'), fs = require
 const root = process.argv[2], T = +process.argv[3] || 5, N = +process.argv[4] || 100, LVL = process.argv[5] || 'deadly', JOBS = +process.env.JOBS || 4, SEED = +process.env.SEED || 1, SOLO = !!process.env.SOLO;
 const XP = [0, 12, 25, 62, 100, 150][T], CORE = Math.round(XP * 0.6), HALO = +process.env.HALO || 0, ART = process.env.ART || 'Space';
 // each art: its upgrades, spells of its own, keystone and last secret, and their Tiers
+const UPS = {
+  Stone: { 'Up to the Knees': 2, 'It Stays Standing': 2, 'Bottomless': 3, 'Rampart': 3 },
+  Steel: { 'Come Here': 2, 'On a Leash': 2, 'The Sword Has Other Ideas': 3, 'It Remembers Your Hand': 3 },
+  Paper: { 'Sharp Corners': 2, 'Written Orders': 2, 'Room for Everybody': 3, 'Carbon Copy': 3 },
+  Air: { 'In Your Own Voice': 2, 'It Takes You Too': 2, 'It\'s Still Burning': 3, 'Coal Dust': 3 } };
 const ARTS = {
   Space: { ups: { 'Open Cut': 2, 'Tied Together': 2, 'Wrong Door': 3, 'The Door Stays Open': 3 }, own: ['The Room Between', 'The Long Hall'], key: 'Here and There', last: 'There Is No Distance' },
   Self: { ups: { 'The One Who Stayed': 2, 'Water Has No Edges': 2, 'Walk Back Through Yourself': 3, 'Perfect Alignment': 3 }, own: ['The Old Argument', 'Leave It Behind'], key: 'Ten Thousand Selves', last: 'A Greater Form Still' },
   Sight: { ups: { 'Look Where I\'m Looking': 2, 'A Better Lie': 2, 'Read Ahead': 3, 'Borrowed Eyes': 3 }, own: ['The Eye Left Open', 'The Blind Room'], key: 'Eyes on Every Wall', last: 'Eyes Down' },
-  Time: { ups: { 'It Hasn\'t Landed Yet': 3, 'Keep It for Later': 3, 'All at Once': 4, 'Too Late': 4 }, own: ['The Same Wound', 'Tomorrow\'s Strength'], key: 'The River\'s Bed', last: 'Between Two Seconds' } }[ART];
+  Time: { ups: { 'It Hasn\'t Landed Yet': 3, 'Keep It for Later': 3, 'All at Once': 4, 'Too Late': 4 }, own: ['The Same Wound', 'Tomorrow\'s Strength'], key: 'The River\'s Bed', last: 'Between Two Seconds' },
+  Stone: { ups: UPS.Stone, own: ['Ride the Ground', 'A House with No Doors'], key: 'The Field Obeys', last: 'Down Is Where I Say' },
+  Steel: { ups: UPS.Steel, own: ['Drop Them', 'Chained Together'], key: 'The Armour Stands Up', last: 'Every Blade Is Water' },
+  Paper: { ups: UPS.Paper, own: ['The Paper House', 'Struck Through'], key: 'The Library at War', last: 'Write One True Thing' },
+  Air: { ups: UPS.Air, own: ['Updraft', 'Swallow the Fire'], key: 'Weather', last: 'No Sound at All' } }[ART], RED = ['Stone', 'Steel', 'Paper', 'Air'].includes(ART);
 const ups = Object.keys(ARTS.ups).filter(n => ARTS.ups[n] <= T), key = ups.concat(ARTS.key), xU = ups.reduce((n, a) => n + ARTS.ups[a] + 2, 1), xK = xU + 14 + (ART === 'Space' ? 0 : 1);
 let V = { none: { xp: xU }, elsewhere: { xp: xU, rest: 1 }, upgrades: { xp: xU, arts: ups } };
 ups.forEach(n => { V[n] = { xp: xU, arts: [n] }; });
 ARTS.own.forEach(n => { V[n] = { xp: xU + 10, arts: ups.concat(n) }; });
 if (ART === 'Space') Object.assign(V, { 'Heart in Hand': { xp: 19, words: ['Flesh'], arts: ['Heart in Hand'] }, 'Flesh alone': { xp: 19, words: ['Flesh'] } });
 if (ART === 'Self') Object.assign(V, { 'Yesterday\'s Sword': { xp: xU, words: ['Time'], arts: ['Yesterday\'s Sword'] }, 'Time alone': { xp: xU, words: ['Time'] } });
+if (ART === 'Stone') Object.assign(V, { 'Siege Works': { xp: xU, words: ['Steel'], arts: ['Siege Works'] }, 'Steel alone': { xp: xU, words: ['Steel'] } });
+if (ART === 'Paper') Object.assign(V, { 'Burning Letter': { xp: xU, words: ['Air'], arts: ['Burning Letter'] }, 'Air alone': { xp: xU, words: ['Air'] } });
 if (T >= 4) Object.assign(V, { ['none, ' + xK + ' XP']: { xp: xK }, ['elsewhere, ' + xK + ' XP']: { xp: xK, rest: 1 }, keystone: { xp: xK, arts: key } });
 if (T >= 5) Object.assign(V, { 'the last secret': { xp: xK, arts: key.concat(ARTS.last) }, 'the last secret, always': { xp: xK, arts: key.concat(ARTS.last), always: 1 } });
 if (ART !== 'Space') delete V['the last secret, always'];
@@ -38,13 +49,13 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
   const b = await chromium.launch(), base = 'http://localhost:' + srv.address().port, errs = [];
   // the heroes, in ten different makes
   const c = await b.newPage(); await c.addInitScript(dice); await c.goto(base + '/rules/creator/');
-  const made = await c.evaluate(({ V, T, XP, CORE, ALL, CROWD, ART }) => {
+  const made = await c.evaluate(({ V, T, XP, CORE, ALL, CROWD, ART, RED }) => {
     const K = KSBDCreator; Math.random = window.__dice; const out = [];
     const start = (i, name, xp) => { K.use(K.blank()); K.template(K.templates[i]); Object.assign(K.S, { name, tier: T, xpEarned: xp }); K.normalize(); };
     for (let m = 0; m < 10; m++) {
       const mates = [0, 1, 3].map((i, k) => { window.__seed(m * 100 + i); start(CROWD ? 2 : i, 'Mate ' + k, XP); if (CROWD) { K.S.discipline = 'Juggernaut'; K.S.abilities = {}; K.normalize(); } K.spend(); if (CROWD && K.disc().name !== 'Juggernaut') throw new Error('no Juggernaut'); return K.snapshot(); }), white = {};
       Object.keys(V).forEach(n => {
-        const v = V[n]; window.__seed(m * 100 + 77); start(4, 'White', CORE); K.S.form = 'art:White'; [ART, 'Cut', 'Bind', 'Turn', 'Shape', 'Open'].forEach(w => { if (!K.knows(w)) K.S.words.push(w); }); K.normalize();
+        const v = V[n]; window.__seed(m * 100 + 77); start(4, 'White', CORE); if (RED) { K.S.discipline = 'Red Hand'; K.S.abilities = {}; K.S.words = []; K.normalize(); } K.S.form = RED ? 'art:Red' : 'art:White'; [ART, 'Cut', 'Bind', 'Turn', 'Shape', 'Open'].forEach(w => { if (!K.knows(w)) K.S.words.push(w); }); K.normalize();
         // the core: what "Spend it all for me" buys without the art
         const arts = K.D.art.arts, cr = K.D.art.crossings; K.D.art.arts = {}; K.D.art.crossings = []; K.spend();
         if (v.rest) { K.S.xpEarned = CORE + v.xp; K.spend(); } K.D.art.arts = arts; K.D.art.crossings = cr;
@@ -57,7 +68,7 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
       out.push({ mates, white });
     }
     return out;
-  }, { V, T, XP, CORE, ART, ALL: !!process.env.ALL, CROWD: !!process.env.CROWD }); await c.close();
+  }, { V, T, XP, CORE, ART, RED, ALL: !!process.env.ALL, CROWD: !!process.env.CROWD }); await c.close();
   if (process.env.V) Object.keys(V).forEach(n => console.log(n, made[0].white[n].left, made[0].white[n].loadout.join(', ')));
   const res = {}, todo = []; Object.keys(V).forEach(n => { res[n] = []; }); for (let i = 0; i < N; i++) Object.keys(V).forEach(n => todo.push([n, i]));
   await Promise.all(Array.from({ length: JOBS }, async () => {

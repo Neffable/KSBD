@@ -17,8 +17,8 @@ function builder() {
   T['a vatra saved before the roads keeps the 3 XP they paid'] = () => { const S = JSON.parse(JSON.stringify(mk('White Hand', { words: ['Self'] }))); S.words = ['Self', 'Stone']; delete S.artRoads; delete S.implement; K.use(K.fromSaved(S)); K.normalize(); const c = 60 - K.xpLeft(); return K.knows('Stone') && c === 3 && !!K.S.artRoads.Red.old && !K.S.oldVatra || [K.S.words, c, K.S.artRoads]; };
   T['Turn Back the Hour needs Unmake, Time and a Red subject, all deepened'] = () => {
     const w = K.D.art.workings.find(x => /Turn Back/.test(x.name)); const f = (deep, arts) => { const S = mk('White Hand', { tier: 5, xpEarned: 150, words: ['Time', 'Unmake', 'Stone', 'Cut'], deep, arts: arts || [], artRoads: { Red: { road: 'Sign a contract' } } }); S.workings = [w.name]; K.normalize(); return K.S.workings.length; };
-    // Time has an art of its own: its first ability counts as deepening it
-    const own = ["It Hasn't Landed Yet"], r = [f(['Unmake', 'Stone'], own), f(['Unmake'], own), f(['Unmake', 'Stone'])];
+    // Time and Stone have arts of their own: the first ability of each counts as deepening it
+    const own = ["It Hasn't Landed Yet"], both = own.concat('It Stays Standing'), r = [f(['Unmake'], both), f(['Unmake'], own), f([], both)];
     return r.join() === '1,0,0' || [w, r];
   };
   T['the implement and the words reach the app'] = () => { mk('White Hand', { words: ['Self'], implement: 'Bell' }); K.render(); const s = K.snapshot(); return s.implement === 'Bell' && !s.keyed && s.will || [s.implement, s.keyed, s.will]; };
