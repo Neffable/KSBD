@@ -103,7 +103,7 @@ const srv = http.createServer((q, s) => {
     }, [nodes, form, loadout, more]);
     await p.reload(); await p.waitForTimeout(300);
     await p.locator('#ksbd-creator .kc-step').nth(1).click(); // any press saves the build as the page now reads it
-    const out = await p.evaluate(key => { const s = JSON.parse(localStorage[key]), h = Object.values(JSON.parse(localStorage['ksbd-play-roster-v1'] || '{}')).find(x => x.name === 'Old Hand'); return { nodes: s.nodes, form: s.form, loadout: s.loadout, newRoads: s.newRoads, newWeb: s.newWeb, newRings: s.newRings, newSea: s.newSea, newPoint: s.newPoint, newWings: s.newWings, newMoon: s.newMoon, newFire: s.newFire, newFlake: s.newFlake, newOak: s.newOak, newSpiral: s.newSpiral, newBow: s.newBow, newEight: s.newEight, oldFist: s.oldFist, newRain: s.newRain, newStairs: s.newStairs, newPalms: s.newPalms, newShard: s.newShard, newPlant: s.newPlant, newSwings: s.newSwings, play: h && { form: h.form, clan: h.clan, abil: h.abil, actions: h.plan.actions.map(x => x.name) } }; }, key);
+    const out = await p.evaluate(key => { const s = JSON.parse(localStorage[key]), h = Object.values(JSON.parse(localStorage['ksbd-play-roster-v1'] || '{}')).find(x => x.name === 'Old Hand'); return { nodes: s.nodes, form: s.form, loadout: s.loadout, newRoads: s.newRoads, newWeb: s.newWeb, newRings: s.newRings, newSea: s.newSea, newPoint: s.newPoint, newWings: s.newWings, newMoon: s.newMoon, newFire: s.newFire, newFlake: s.newFlake, newOak: s.newOak, newSpiral: s.newSpiral, newBow: s.newBow, newEight: s.newEight, oldFist: s.oldFist, newRain: s.newRain, newStairs: s.newStairs, newPalms: s.newPalms, newShard: s.newShard, newPlant: s.newPlant, newEyes: s.newEyes, gave: s.gave, gaveNote: s.gaveNote, newSwings: s.newSwings, play: h && { form: h.form, clan: h.clan, abil: h.abil, actions: h.plan.actions.map(x => x.name) } }; }, key);
     await c.close(); return out;
   };
   const full = ['root', 'Chariot Sprint', 'Never Tires', 'Run It Down', 'Herd Sense', 'Close and Pin', 'Without Harm', 'Quelling Finger', 'Quarry Taken', 'Constitution', 'Hardship', 'Store the Breath', 'Evil-Quelling Fist', 'cap'];
@@ -143,11 +143,11 @@ const srv = http.createServer((q, s) => {
   A.deepEqual((await oldSave({ [LK]: CLIMB.filter(n => n !== 'Shame').concat('Rain of Heels') }, LK)).nodes[LK], CLIMB.filter(n => n !== 'Shame' && n !== 'cap').concat('Rain of Heels')); // Rain of Heels doesn't
   A.deepEqual((await oldSave({ [LK]: ['root', 'Flicker Kick', 'Is That All?', 'The Sleeve Falls Back', 'Two Kicks'] }, LK)).nodes[LK], ['root', 'Flicker Kick', 'Is That All?']); // never over two
   const HC = 'Howl of the Cursed';
-  // Empty Palms as open hands (31 December 2026): the Form stays, and so does Wisdom for Twenty Five Purities
+  // Empty Palms as open hands (31 December 2026): the Form stays
   const EP = 'Empty Palms', GATHER = ['root', 'Wisdom', 'Made for Monsters', 'Bell Across the Yard', 'Restraint', 'The Great Palm', 'Emptiness', "YISUN's Open Palm", 'Turn the Point', 'cap'];
   old = await oldSave({ [EP]: ['root', 'Wisdom', 'Two Fingers', 'The Great Palm', "Ovis' Palm"] }, EP, ['t:' + EP + ":Ovis' Palm"], { palms: undefined });
   A.deepEqual(old.nodes[EP], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newPalms, true); A.equal(old.play.form, 'Aligned Meridians');
-  old = await oldSave({ [EP]: ['root', 'Wisdom', 'Restraint'], 'Twenty Five Purities Path': ['root', 'Still Water', 'Font and Palm'] }, EP, [], { palms: undefined }); A.deepEqual(old.nodes[EP], ['root', 'Wisdom']);
+  old = await oldSave({ [EP]: ['root', 'Wisdom', 'Restraint'], 'Twenty Five Purities Path': ['root', 'Still Water'] }, EP, [], { palms: undefined }); A.deepEqual(old.nodes[EP], ['root']);
   old = await oldSave({ [EP]: ['root'] }, EP, [], { palms: undefined }); A.equal(old.newPalms, false);
   old = await oldSave({ [EP]: GATHER }, EP); A.deepEqual(old.nodes[EP], GATHER); A.equal(old.newPalms, false); // the calm way up
   A.deepEqual((await oldSave({ [EP]: ['root', 'Bell Across the Yard', 'The Great Palm', 'No Wasted Palm', 'Every Palm Lands'] }, EP)).nodes[EP], ['root', 'Bell Across the Yard', 'No Wasted Palm', 'Every Palm Lands']); // one palm beneath isn't enough on the right
@@ -264,6 +264,16 @@ const srv = http.createServer((q, s) => {
   old = await oldSave({ [MP]: ['root'] }, MP, [], { plant: undefined }); A.equal(old.newPlant, false);
   old = await oldSave({ [MP]: STEMS }, MP); A.deepEqual(old.nodes[MP], STEMS); A.equal(old.newPlant, false); // one leaf opens both flowers, and two flowers the great one
   A.deepEqual((await oldSave({ [MP]: ['root', 'Cripple the Arm', 'No Going Back', 'Bare the Nerve', 'Unclench the Fist'] }, MP)).nodes[MP], ['root', 'Cripple the Arm', 'No Going Back', 'Bare the Nerve']); // the roots never reach the leaves
+  // Twenty Five Purities as eyes within eyes (31 December 2026): the same, and what they gave up counts for the eyes, in order
+  const TP = 'Twenty Five Purities Path', LOOKS = ['root', 'Look Harder', 'See the Flaw', 'Strike the Imperfection', 'Silent Rebuke', 'Every Weakness', 'Self-Loathing Clarity', 'Pure Vessel', 'Twenty Five Cuts', 'Refuse', 'cap'];
+  old = await oldSave({ [TP]: ['root', 'Skin Turns Blades', 'Nothing Got In', 'Pure Vessel', 'Refuse', 'cap'] }, TP, ['t:' + TP + ':Pure Vessel'], { eyes: undefined, gave: { 'Refuse': 'Fear', 'Pure Vessel': 'Something else', cap: 'A hand' }, gaveNote: { 'Pure Vessel': 'Music' } });
+  A.deepEqual(old.nodes[TP], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newEyes, true); A.equal(old.play.form, 'First Purity');
+  A.deepEqual([old.gave, old.gaveNote], [{ eye1: 'Something else', eye2: 'Fear', cap: 'A hand' }, { eye1: 'Music' }]);
+  old = await oldSave({ [TP]: ['root', 'Skin Turns Blades', 'Unclouded'], [HJ]: ['root', 'Take It on the Brow', 'Twenty-Five Studs'] }, HJ, [], { eyes: undefined });
+  A.deepEqual(old.nodes[TP], ['root', 'Skin Turns Blades']); A.equal(old.newEyes, true);
+  old = await oldSave({ [TP]: ['root'] }, TP, [], { eyes: undefined }); A.equal(old.newEyes, false);
+  old = await oldSave({ [TP]: LOOKS }, TP); A.deepEqual(old.nodes[TP], LOOKS); A.equal(old.newEyes, false); // two in each eye, and three keystones
+  A.deepEqual((await oldSave({ [TP]: ['root', 'Look Harder', 'Self-Loathing Clarity'] }, TP)).nodes[TP], ['root', 'Look Harder']); // one isn't enough to look deeper
   // Sword Law as four swings (31 December 2026): the same, and what another tree needs is Naked Instrument
   const SL = 'Sword Law', AHEAD = ['root', 'Wide Arc', 'Break the Ground', 'Cleaving Line', 'God of Shapes', 'The Hand Becomes the Sword', 'cap'];
   old = await oldSave({ [SL]: ['root', 'Naked Instrument', 'Iron Wrist', 'Splitting Blow', 'Split the Mountain'] }, SL, ['t:' + SL + ':Splitting Blow'], { swings: undefined });

@@ -937,21 +937,15 @@
     "I Already Knew": ["Once a fight, when the eye would hurt you, gain that much Flame instead", "Once a fight, when the eye would hurt you, it doesn't", "Once a round, when the eye would hurt you, put the pain off until the end of your next turn. If you hit with a Strike before then, you lose only half as much (rounded down). You can't put off another pain while one is waiting"],
     // Twenty Five Purities: the tidy-up of 29 December 2026
     "Nothing Got In": ["hits you and takes no HP, gain 1 Flame", "hits you and takes no HP, you get a clear moment"],
-    "Blood Stays In": ["(rounded up) doesn't stir the eye", "(rounded up) doesn't mark you. The eye still hurts you for it"],
     "Kettle Body": ["If it misses, the attacker loses 1 Flame", "If it misses, you get a clear moment"],
     "Not a Mark on You": ["If no foe has taken HP from you since your last turn, the first Strike you hit with this turn", "If you're unmarked, the first Strike you hit with on your turn"],
     "See the Flaw": ["learn a foe's lowest defence; your first attack gets +1 boon", "learn a foe's Defense, Guard and Armor. Your first attack against it gets +1 boon"],
     "Strike the Imperfection": ["The target is Exposed.", "Only while your Clarity is 2 or more. The target is Exposed to you alone, until the end of your next turn."],
     "Self-Loathing Clarity": ["deals that much extra damage", "deals twice that much extra damage"],
-    "The Perfect Cut": ["while your Clarity is 3, Twenty", "while your Clarity is 3 or more, Twenty"],
     "Mind Like a Closed Gate": ["Places, hazards and auras can't warp or taint you or what you carry (a broken world's rot, a hell's pull on the mind). Powers aimed straight at you still work, and it doesn't undo a change you already have", "You can't be Pacified, and you're immune to Hatred. You see through illusions, disguises and concealment"],
     "Silent Rebuke": ["One look of pure contempt", "Only while your Clarity is 2 or more. One look of pure contempt"],
     "Still Water": ["Once a fight, when you spend a turn without attacking, gain 2 Flame", "When you spend a turn without attacking, you get a clear moment"],
     "Three Nights of Typhoon": ["Each round you don't move, +1 Armor (max +1), lost when you move", "If you didn't move on your last turn, +1 Armor while you're unmarked"],
-    "Font and Palm": ["When Still Water gives you Flame, also gain 1 Halo", "Once a fight, when Still Water gives you a clear moment, gain 2 Halo"],
-    "Share the Font": ["clear one status from yourself or an ally at Close, who also regains HP equal to your Tier", "clear one status from an ally at Close, who also regains HP equal to twice your Tier. You lose HP equal to your Tier"],
-    "Unmoved Monk": ["The Armor stays until you're pushed, not until you move", "Three Nights of Typhoon works even if you moved. A push still ends its Armor until your next turn"],
-    "Ovis's Clear Spring": ["The Font Within also restores your Flame to its starting amount", "Once The Font Within has healed you, you can choose a Clarity of 4 for the rest of the fight"],
     "Set It Right": ["Set the Bone also gives the ally 1 Flame", "Set the Bone also gives the ally vigor equal to your Tier"],
     "Get Back Up": ["stay up with HP equal to your Tier, Prone", "stay up with HP equal to twice your Tier, Prone"],
     // Murderous Blade: the whole tree, 29 December 2026
@@ -2684,7 +2678,6 @@
     if (o.boons) { b += o.boons; why.push(o.gen ? o.gen : "charge"); }
     if (o.curseX) { c += o.curseX; why.push(o.curseWhy || "interrupt"); }
     if (kind === "strike" && a.holdBack && !o.palm && bloodied(t) && gtag(a, "mercy")) { b++; why.push("Restraint"); }
-    if (b < c && a.bowlOn) { if (!o.preview) a.bowlOn = false; c--; why.push("one curse poured out (Empty Bowl)"); }
     return { net: b - c, why: why };
   }
 
@@ -7591,8 +7584,8 @@
   }
   // Aguray Mat burns maximum HP, never past half of what it would be
   function soulWhole(u) { return u.maxHP + (u.ashes || 0) + woundLock(u); }
-  // the HP their Wounds lock off: none with Hardship, half with Starve Untroubled
-  function woundLock(u) { var w = u.woundHP || 0; return gtag(u, "halfWound") ? Math.floor(w / 2) : w; }
+  // the HP their Wounds lock off: none with Hardship
+  function woundLock(u) { var w = u.woundHP || 0; return w; }
   function burnCost(u, n) { return u.freeBurn ? 0 : n; }
   function burnWhy(u, n) { if (u.freeBurn) return ""; n = burnCost(u, n); return 2 * (u.maxHP - n) < soulWhole(u) ? "it would burn " + n + " max HP, and you can't go below half" : ""; }
   function burnSoul(u, n, why) {
@@ -7900,7 +7893,7 @@
   // their turns. u.eyeClear: a clear moment, for their next Strike, and u.eyeNow while that Strike
   // lasts. u.eyeDue: pain put off (I Already Knew): { n, turns, half }. u.sore: the eye's last hurt,
   // for Self-Loathing Clarity. u.last25: the capstone. Its bonuses are records like any other's (eyeRecords), so previews show them.
-  var PURE = ["Pure Vessel", "Twenty Five Cuts", "Refuse", "The Font Within"];
+  var PURE = ["Pure Vessel", "Twenty Five Cuts", "Refuse", "The Font Within"]; // the fourth eye
   function eyeForm(u) { return !!u && u.form === "First Purity"; }
   function clarityOf(u) { return !eyeForm(u) ? 0 : u.last25 ? 5 : u.clar || 0; }
   // what their Strikes count it as: 1 higher with a clear moment
@@ -7929,7 +7922,7 @@
       if (alive(u) && !u.last25) { if (n) eyePay(u, n, "the pain they put off"); else log("pc", nm(u) + " hit in time: the pain they put off comes to nothing (I Already Knew)."); }
     }
   }
-  function eyeFloor(u) { return PURE.filter(function (n) { return u.has[n]; }).length > 1 ? 1 : 0; }
+  function eyeFloor(u) { return PURE.some(function (n) { return u.has[n]; }) ? 1 : 0; }
   // a foe who has read the manual too has no flaw to find
   function readManual(t) { return !!t && (eyeForm(t) || /Twenty Five Purities/i.test(t.def && t.def.name || "")); }
   function eyeClean(u) { return !u.eyeHit && !!(G.turn && G.turn.u === u && !G.turn.eyeSpent) && gtag(u, "eyeClean"); }
@@ -7976,7 +7969,7 @@
     } else paid = eyePay(u, n, "");
     if (!paid) return;
     if (foe && alive(foe) && foe.side !== u.side && !readManual(foe) && gtag(u, missed ? "eyeMirror" : "eyeGive")) {
-      log("pc", nm(foe) + " sees it too, and loses " + n + " HP (" + (missed ? "Broken Mirror" : "They See It Too") + ").");
+      log("pc", nm(foe) + " sees it too, and loses " + n + " HP (" + "They See It Too).");
       damage(foe, n, u, { past: true });
     }
     if (!knew && alive(u) && missed && u.clar < 3 && gtag(u, "eyeHarder")) { u.clar++; log("pc", nm(u) + " looks harder: Clarity " + u.clar + "."); }
@@ -9257,6 +9250,13 @@
     { id: "Sink into the stone", group: "free", textId: "Hardness", show: function (u) { return gtag(u, "sinks"); },
       avail: function (u) { return u.form !== "Gem Skin" ? "only in Gem Skin" : u.sunk ? "already in the stone" : featU(u, "cover", u) || featU(u, "high") ? "" : "no stone feature at your band"; },
       run: async function (u) { u.st.Concealed = { left: 99 }; u.sunk = true; log("pc", nm(u) + " sinks into the stone: Concealed, and nothing can push them until they move (Hardness)."); } },
+    { id: "Speak plain truth", group: "abil", textId: "Mind Like a Closed Gate", show: function (u) { return gtag(u, "truth"); },
+      avail: function (u) { return first(needAct(), u.gonce.truth ? "once a fight" : ""); },
+      run: async function (u) {
+        T().acts--; u.gonce.truth = 1; log("pc", nm(u) + " speaks one plain truth, and nothing false within Short survives it (Mind Like a Closed Gate).");
+        sideOf(u.side).forEach(function (a) { if (alive(a) && band(a, u) <= 1 && S(a, "Hatred")) { a.hated = null; clearStatus(a, "Hatred"); log("pc", "The charm on " + nm(a) + " ends."); } });
+        enemies(u).forEach(function (f) { if (band(f, u) <= 1) showUp(f, " (Mind Like a Closed Gate)"); });
+      } },
     { id: "Lent skin", group: "free", label: "Lent gem skin on or off", show: function (u) { return !!u.lent; },
       avail: function () { return first(usedName("Lent skin"), beforeAttack()); },
       run: async function (u) { T().used["Lent skin"] = true; u.lent.hard = !u.lent.hard; log("pc", nm(u) + (u.lent.hard ? " hardens the lent skin: +3 Armor, and Strikes deal half damage." : " lets the lent skin go for now.")); } },
@@ -9636,8 +9636,8 @@
   // written out by hand, but only for a quick-start hero: your own characters run them from the rules, where play mode can read them
   var HAND_ONLY_QUICK = { "One Slow Breath": 1, "Wings on the Breath": 1, "Sworn Ground": 1, "Arrest": 1 };
   function isActive(s) { return s && (s.t === "A" || s.t === "G" || s.t === "L"); }
-  // what an active technique in your loadout gives all the time, for the trees that lost their upgrades (Ki Rata, Howl of the Cursed, Krayu Mat, Vertigo Bullet, Leisure Kicks, Empty Palms, Diamond Soul, Medicine Palm)
-  function lasts(s, x) { return s.src === FIRE && x.x === "immune" || s.src === "Medicine Palm" && (x.x === "tag" || x.x === "frider" && x.to === "Knit") || s.src === RIDER && x.x === "tag" || s.src === "Diamond Soul" && (x.x === "tag" || x.x === "armor") || s.src === "Leisure Kicks" && (x.x === "immune" || x.x === "nodiff") || s.src === "Empty Palms" && x.x === "def" || s.src === WALL && (x.x === "rider" || x.x === "frider" || x.x === "tag" || x.x === "edge") || (s.src === "Ki Rata" || s.src === "Howl of the Cursed" || s.src === "Vertigo Bullet") && (x.x === "rider" || x.x === "frider" || x.x === "tag" || x.x === "slay" || x.x === "noInt"); }
+  // what an active technique in your loadout gives all the time, for the trees that lost their upgrades (Ki Rata, Howl of the Cursed, Krayu Mat, Vertigo Bullet, Leisure Kicks, Empty Palms, Diamond Soul, Medicine Palm, Twenty Five Purities)
+  function lasts(s, x) { return s.src === FIRE && x.x === "immune" || s.src === "Twenty Five Purities Path" && (x.x === "tag" || x.x === "boon") || s.src === "Medicine Palm" && (x.x === "tag" || x.x === "frider" && x.to === "Knit") || s.src === RIDER && x.x === "tag" || s.src === "Diamond Soul" && (x.x === "tag" || x.x === "armor") || s.src === "Leisure Kicks" && (x.x === "immune" || x.x === "nodiff") || s.src === "Empty Palms" && x.x === "def" || s.src === WALL && (x.x === "rider" || x.x === "frider" || x.x === "tag" || x.x === "edge") || (s.src === "Ki Rata" || s.src === "Howl of the Cursed" || s.src === "Vertigo Bullet") && (x.x === "rider" || x.x === "frider" || x.x === "tag" || x.x === "slay" || x.x === "noInt"); }
   function genUsable(s) {
     if (!isActive(s) || s.s === "none" || s.s === "story") return false;
     return !!(s.atk || (s.fx && s.fx.some(function (x) { return x.x === "give" || x.x === "self" || x.x === "foe" || x.x === "foes" || x.x === "trap" || x.x === "terrain" || x.x === "summon" || x.x === "buff" || x.x === "hex" || x.x === "ward" || x.x === "scatter" || x.x === "lend" || x.x === "swapTwo"; })));
@@ -9758,7 +9758,7 @@
         s.fx.forEach(function (x) { keep(n, s, x); });
       });
     });
-    // what a Ki Rata, Howl of the Cursed, Krayu Mat, Vertigo Bullet, Diamond Soul, Demon Flips the Cart or Medicine Palm technique gives all the time, beside what it does when used
+    // what a Ki Rata, Howl of the Cursed, Krayu Mat, Vertigo Bullet, Diamond Soul, Demon Flips the Cart, Medicine Palm or Twenty Five Purities technique gives all the time, beside what it does when used
     h.loadout.forEach(function (n) {
       var s = afx(n); if (isActive(s)) (s.fx || []).forEach(function (x) { if (lasts(s, x)) keep(n, Object.assign({}, s, { tag: undefined }), x); }); // Blunt is only the blow's own
     });
@@ -10787,7 +10787,7 @@
     if (at.noHeal) { t.noHeal = true; log("pc", nm(t) + " can't regain HP or vigor for the rest of the fight (Seal the Spring)."); }
     if (at.stopHeart) palmStop(u, t, gv(at.dmg, u));
     else if (at.dmg && (at.kind === "gambit" || at.palm === 2)) damage(t, gv(at.dmg, u), u);
-    if (at.label === "Silent Rebuke" && gtag(u, "eyeShow") && clarityOf(u) && !readManual(t)) { log("pc", nm(t) + " sees what " + nm(u) + " sees (Make Them Look)."); damage(t, 2 * clarityOf(u), u); if (!alive(t)) return; }
+    if (at.label === "Silent Rebuke" && gtag(u, "eyeShow") && clarityOf(u) && !readManual(t)) { log("pc", nm(t) + " sees what " + nm(u) + " sees (Silent Rebuke)."); damage(t, 2 * clarityOf(u), u); if (!alive(t)) return; }
     if (at.ram) { var rn = u.T + (u.speed || 0); u.speed = 0; ramInto(u, t, rn, at.ramTwo); }
     if (at.sleep) palmSleep(u, t, at.label);
     if (at.palm !== undefined) palmPoints(u, t);
@@ -11090,7 +11090,7 @@
     if (at.chargeIn && !await chargeIn(u, t, at)) return;
     var x = gStrikeOpts(u, name, at, Object.assign({ t: t }, o));
     if (at.autoW) x.noPay = true;
-    if (name === "Twenty Five Cuts" && x.auto) { onceUse(u, gtagRec(u, "eyePerfect")); log("pc", nm(u) + " has seen exactly where it goes (The Perfect Cut)."); }
+    if (name === "Twenty Five Cuts" && x.auto) { onceUse(u, gtagRec(u, "eyePerfect")); log("pc", nm(u) + " has seen exactly where it goes."); }
     var others = at.area ? gArea(u, t, at) : [];
     if (at.eachGuard) others = others.filter(function (f) { return at.ignGuard || bared(f, u) || guardOf(f, u) <= w; });
     if (at.max) others = others.slice(0, at.max - 1);
@@ -11805,7 +11805,6 @@
         else if (x.what === "stepCut") { T().moved = false; T().moreMove = 0; T().stepCut = 1; log("pc", nm(u) + " has another free move before the Strike (" + esc(name) + ")."); }
         else if (x.what === "hide") mendHide(u, n2, " (" + esc(name) + ")");
         else if (x.what === "feed") { drinksOwn(u, u, esc(name)); if (alive(u)) { addFlame(u, u.T + 1); log("pc", nm(u) + " gains " + (u.T + 1) + " Flame (" + esc(name) + ")."); } T().fed = true; await settleScars(); if (!alive(u)) return; }
-        else if (x.what === "bowl") { u.bowlOn = true; log("pc", nm(u) + " empties the bowl: the next curse that would count against them doesn't (" + esc(name) + ")."); }
         else if (x.what === "taunt") { u.taunt = name; log("pc", nm(u) + " stands in the way: until their next turn, foes at Close to them take a curse on attacks against anyone else (" + esc(name) + ")."); }
       } else if (x.x === "foe") {
         // an extra that takes a foe if there is one in reach (Wrong Note)
@@ -11886,7 +11885,6 @@
           fs = held;
         }
         fs = fs.filter(function (f) { return lands(f, x); });
-        if (x.unhide) sideOf(u.side).filter(function (a) { return band(a, u) <= x.r && S(a, "Hatred"); }).forEach(function (a) { a.hated = null; clearStatus(a, "Hatred"); log("pc", "The charm on " + nm(a) + " ends (" + esc(name) + ")."); });
         if (!fs.length) log("info", "No foe is in reach of " + esc(name) + ".");
         else if (x.dmg || x.noInt || x.curse) log("pc", nm(u) + " uses " + esc(name) + ": " + fs.map(nm).join(", ") + ".");
         for (var k = 0; k < fs.length; k++) {
@@ -11898,7 +11896,6 @@
           (x.st || []).forEach(function (st) { setStatus(f, st, st === "Poisoned" ? 99 : x.turns || 1, u); });
           if (x.hold && S(f, "Immobile")) { f.st.Immobile.left = 99; f.st.Immobile.trap = true; } // until it spends an action
           if (x.noInt) f.intReady = false;
-          if (x.unhide) showUp(f, " (" + esc(name) + ")");
           if (x.drain) f.F = Math.max(0, f.F - x.drain);
           // Recite the Law: guilt, and with Talent A (law 2) more damage to the Guilty (lawDmg)
           if (x.law) {
@@ -12602,7 +12599,6 @@
           if (x.x === "self" && x.what === "feed") need = need || u.F < 3 && !bloodied(u) && u.HP > u.maxHP / 2 + u.T + 1;
           if (x.x === "self" && (x.what === "vig" || x.what === "hp")) need = need || x.n !== "-T" && bloodied(u);
           if (x.contest && goneQuiet() || x.learn === "terms") return;
-          if (x.unhide) { need = need || enemies(u).some(function (f) { return band(f, u) <= x.r && (S(f, "Concealed") || f.def && f.def.invisible && !(f.lit >= G.round)); }); return; }
           if (name === "Wind Off the Wings") { need = bloodied(u) && foesAtClose(u).length > 0; return; } // the true form wants them close
           if ((x.x === "foe" || x.x === "foes" || x.x === "hex") && t) need = true;
           if (x.x === "buff" && x.till === "turn") return; // aiFeet() picks the moment
@@ -13143,7 +13139,7 @@
     if (!u.gp || !u.gp.length || !alive(u) || !t || !alive(t)) return;
     await aiClan(u, t);
     if (u.has["See the Flaw"] && t.kind !== "mob" && !(t.by && t.by[u.id + "|See the Flaw"])) await aiDo(u, "See the Flaw", t);
-    if (u.has["Empty Bowl"] && !u.bowlOn && band(u, t) <= reachOf(u) && boons(u, t, "strike", { preview: true }).net < 0) await aiDo(u, "Empty Bowl", t);
+    if (gtag(u, "truth") && !u.gonce.truth && T().acts > 1 && (enemies(u).some(function (f) { return band(f, u) <= 1 && S(f, "Concealed"); }) || sideOf(u.side).some(function (a) { return alive(a) && band(a, u) <= 1 && S(a, "Hatred"); }))) await aiDo(u, "Speak plain truth", t);
     await aiBreath(u, t);
     if (petOf(u) && petBest(u, t) !== null) await aiDo(u, "Move the Beast", t);
     if (!alive(u) || !alive(t)) return;
@@ -15141,7 +15137,6 @@
     if (u.eyeClear) out.push('<span class="kp-st kp-st-form" title="Their next Strike counts their Clarity as 1 higher, hit or miss">Clear moment</span>');
     if (u.eyeDue) out.push('<span class="kp-st" title="Pain put off (I Already Knew). It comes due at the end of their next turn, or half of it if they hit with a Strike first">Pain due: ' + (u.eyeDue.half ? Math.floor(u.eyeDue.n / 2) : u.eyeDue.n) + "</span>");
     if (usesMark(u)) out.push('<span class="kp-st kp-st-form" title="' + (u.eyeHit ? "A foe has taken HP from them. Marked until the end of their next turn" : "No foe has taken HP from them lately") + '">' + (u.eyeHit ? "Marked" : "Unmarked") + "</span>");
-    if (u.bowlOn) out.push('<span class="kp-st" title="The next curse that would count against one of their attacks doesn\'t">Empty Bowl</span>');
     if (u.openFor) Object.keys(u.openFor).forEach(function (id) { var by = byId(id); if (by && alive(by)) out.push('<span class="kp-st" title="Exposed to ' + esc(by.name) + ' alone: their Strikes ignore its Guard and Scale. Ends when they hit it, or at the end of their next turn">Exposed to ' + esc(by.name) + "</span>"); });
     if (u.lent) out.push('<span class="kp-st kp-st-form" title="A gem skin lent by ' + esc(byId(u.lent.by).name) + ': +3 Armor and half damage from Strikes while hard">' + (u.lent.hard ? "Lent gem skin" : "Lent skin (off)") + "</span>");
     if (u.ward) out.push('<span class="kp-st kp-st-form" title="Until their next turn, sorcery does nothing to them or to allies within Short">Nothing Gets Past</span>');
