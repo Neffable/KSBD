@@ -11,8 +11,8 @@ O_ = dict(NW=(1,''), WI=(1,''), LP=(1,''), MM=(1,''), BE=(1,''), PA=(1,''),
   KJ=(2,'NW'), EL=(2,'NW|WI'), RE=(2,'WI|LP'), PR=(2,'WI|LP'), GP=(2,'MM+BE'), OV=(2,'BE+PA'),
   FE=(3,'KJ'), TM=(3,'KJ|EL'), BF=(3,'EL|RE'), EM=(3,'RE|PR'), HA=(3,'GP+OV'),
   VANQ=(4,'FE|TM|BF|EM'), TURN=(4,'EM'), OPEN=(4,'HA|EM'), CAP=(5,cap))
-# one ability for each of the 27 bones in a hand, and three keystones above it. The wrist is three rows of three, two and three, and each finger grows from a bone of its own
-WRIST = dict(PA='', LN='', PR='', BE='PA LN NW', WI='LN PR NW', MM='BE', NW='BE WI', LP='WI')
+# one ability for each of the 27 bones in a hand, and three keystones above it. The flurry comes first, not with the Form. The wrist is three rows of three, two and three, and each finger grows from a bone of its own
+WRIST = dict(FL='', BE='FL NW', WI='FL NW', PA='BE', MM='BE', NW='BE WI', LP='WI', PR='WI')
 FINGERS = dict(thumb='MM GP OX HA', index='BE TP OV CO FP', middle='NW EL NS FE TM', ring='WI RE SL EM THIRD', little='LP KJ TF AK BF')
 N_ = {n: (1, a.replace(' ', '|')) for n, a in WRIST.items()}
 for f in FINGERS.values():
@@ -22,8 +22,8 @@ N_ |= dict(OPEN=(4, 'HA|FP'), VANQ=(4, 'TM'), TURN=(4, 'THIRD|BF'), CAP=(5, cap)
 def make(g, T, new):
     h = lambda n, t=0: n in g and T >= t
     later = lambda n, old, t: h(n) if new else h(old, t)  # bought now, and free at a later Tier before
-    m, q = {}, dict(n=1 + (h('THIRD') if new else T >= 4), dmg=2, again=h('NW'), great=False, all=False, many=h('TM'), boom=h('VANQ'), chain=h('EL'), bodies=int(h('FE')))
-    if h('LN') if new else h('BE'): m['unseen'] = 'far'
+    m, q = {}, dict(n=(h('FL') + h('THIRD')) if new else 1 + (T >= 4), dmg=2, again=h('NW'), great=False, all=False, many=h('TM'), boom=h('VANQ'), chain=h('EL'), bodies=int(h('FE')))
+    if not new and h('BE'): m['unseen'] = 'far'
     if later('AK', 'KJ', 3): m['knee'] = 'new'
     elif h('KJ'): m['knee'] = 'old'
     if h('BF'): m.update(pen=0, st_pen=9, strike_st='Vulnerable', st_cost=0 if new else 1)
@@ -40,13 +40,13 @@ def make(g, T, new):
     if h('TURN'): m.update(turn_point=1 if new or T < 5 else 2, turn_cost=3)
     return dict(m, palm=q)
 F = lambda *names: ' '.join(FINGERS[n][3:] for n in names)
-NEW = {'thumb, then little': 'LN BE MM NW WI ' + F('thumb') + ' OPEN LP ' + F('little') + ' TURN CAP',
- 'thumb and index': 'LN BE MM ' + F('thumb', 'index') + ' OPEN WI NW LP ' + F('little') + ' TURN CAP',
- 'middle, then little': 'LN WI NW LP ' + F('middle') + ' VANQ ' + F('little') + ' TURN CAP ' + F('ring'),
- 'little, then ring': 'LN WI LP NW ' + F('little') + ' TURN ' + F('ring', 'middle') + ' VANQ CAP',
- 'ring, then middle': 'LN WI LP NW ' + F('ring') + ' TURN ' + F('middle') + ' VANQ CAP ' + F('little'),
- 'index, then ring': 'LN WI LP BE NW ' + F('index') + ' OPEN ' + F('ring') + ' TURN CAP',
- 'a bit of everything': 'LN WI LP NW RE EL PR BE MM KJ TF GP TP SL ' + F('ring', 'middle', 'thumb') + ' TURN VANQ OPEN CAP'}
+NEW = {'thumb, then little': 'FL BE MM NW WI ' + F('thumb') + ' OPEN LP ' + F('little') + ' TURN CAP',
+ 'thumb and index': 'FL BE MM ' + F('thumb', 'index') + ' OPEN WI NW LP ' + F('little') + ' TURN CAP',
+ 'middle, then little': 'FL WI NW LP ' + F('middle') + ' VANQ ' + F('little') + ' TURN CAP ' + F('ring'),
+ 'little, then ring': 'FL WI LP NW ' + F('little') + ' TURN ' + F('ring', 'middle') + ' VANQ CAP',
+ 'ring, then middle': 'FL WI LP NW ' + F('ring') + ' TURN ' + F('middle') + ' VANQ CAP ' + F('little'),
+ 'index, then ring': 'FL WI LP BE NW ' + F('index') + ' OPEN ' + F('ring') + ' TURN CAP',
+ 'a bit of everything': 'FL WI LP NW RE EL PR BE MM KJ TF GP TP SL ' + F('ring', 'middle', 'thumb') + ' TURN VANQ OPEN CAP'}
 OLD = {'before, left': 'NW LP EL WI KJ TM BF VANQ FE RE EM TURN CAP MM BE GP PA',
  'before, right': 'MM BE GP PA OV HA LP OPEN WI RE EM TURN CAP NW EL',
  'before, middle': 'LP WI RE NW PR EM TURN BF VANQ CAP EL TM MM BE GP',

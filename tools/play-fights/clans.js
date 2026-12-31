@@ -31,7 +31,7 @@ const srv = http.createServer((q, s) => {
     A.equal(names.length, 13, 'thirteen clans in the rules');
     await p.reload(); await p.waitForTimeout(300);
     const hero = () => p.evaluate(() => Object.values(JSON.parse(localStorage['ksbd-play-roster-v1'])).find(x => x.name === 'Ansa'));
-    await p.locator('#ksbd-creator [data-act=tab]', { hasText: /Trees/ }).first().click();
+    await p.locator('#ksbd-creator [data-act=tab]', { hasText: /Martial/ }).first().click();
     const pick = p.locator('select[data-k="clan"]');
     await pick.selectOption('Viper');
     const h = await hero(); A.equal(h.clan, 'Viper'); h.loadout = ['Paralysing Dose', 'Fox Whisper'];

@@ -21,7 +21,7 @@ const srv = http.createServer((q, s) => {
     p.on('pageerror', e => errs.push(e.stack));
     await p.goto(url + '/app/creator/');
     await p.locator('#ksbd-creator [data-act=template]').first().click();
-    await p.locator('#ksbd-creator [data-act=tab]', { hasText: /Trees/ }).first().click();
+    await p.locator('#ksbd-creator [data-act=tab]', { hasText: /Martial/ }).first().click();
     const trees = await p.evaluate(() => [...new Set([...document.querySelectorAll('#ksbd-creator select[data-act=view-select] option')].map(e => e.value))]);
     A(trees.length > 15, 'only ' + trees.length + ' trees found');
     const pick = t => p.evaluate(t => {

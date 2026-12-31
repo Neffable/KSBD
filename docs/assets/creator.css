@@ -334,7 +334,7 @@
 .kc-slot.on:hover { border-color: var(--kc-red); }
 .kc-sn { position: absolute; top: 0.35rem; right: 0.5rem; font-size: 0.6rem; font-weight: 700; color: var(--kc-muted); }
 
-/* Trees step: the character panel becomes a strip so the diagram gets the width */
+/* Martial step: the character panel becomes a strip so the diagram gets the width */
 .kc-wide .kc-body { grid-template-columns: 1fr; }
 .kc-wide .kc-aside { position: static; order: -1; display: grid; grid-template-columns: 13rem minmax(0, 1fr) 12rem 9rem; align-items: center; gap: 1rem; }
 .kc-wide .kc-tiles { grid-template-columns: repeat(8, 1fr); }

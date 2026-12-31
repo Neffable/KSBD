@@ -14,7 +14,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   const go = (p, disc, abil) => p.evaluate(([d, a]) => { const K = KSBDCreator; K.S.path = K.D.disciplines.find(x => x.name === d).path; K.S.discipline = d; K.S.abilities = {}; K.S.tab = 'discipline'; K.normalize(); K.render(); const t = [...document.querySelectorAll('.kl-tile, .kl-name')].find(x => x.dataset.v === a); if (t) t.click(); }, [disc, abil]);
   const SEALED = /^Sealed .*interrupts.*Art.*spells.*Lasts until the end of the target's next turn/;
   // scrolling closes a note, so the page is still before the mouse moves
-  const point = async (p, w) => { await w.scrollIntoViewIfNeeded(); await p.waitForTimeout(150); await w.hover(); };
+  const point = async (p, w) => { await w.evaluate(e => e.scrollIntoView({ block: 'center' })); await p.waitForTimeout(150); await w.hover(); };
   const wide = { viewport: { width: 1440, height: 900 }, deviceScaleFactor: SHOTS ? 2 : 1 }, phone = { ...devices['iPhone 13'], defaultBrowserType: undefined };
 
   for (const url of ['/app/creator/', '/rules/creator/']) {
