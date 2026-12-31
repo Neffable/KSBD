@@ -4244,6 +4244,31 @@ How much each keystone's fighter gains over one with no style, over all Tiers:
 
 `python3 tools/combat-sim/flying_snowflake.py 450` runs the table for both trees. `flying_snow.py` still plays the branches.
 
+## Murderous Blade as a heart
+
+On 31 December 2026 [Murderous Blade](styles.md#murderous-blade) became a heart with the weapon driven through it, where every step crosses the blade. Of its 34 abilities 18 are left: ten went into others and six are gone. That gives more for the same XP, so the test compares fighters with the same XP: 12, 20, 37, 55 and 76 at Tiers I to V, with the Form.
+
+Wins in 100, in the same fights. Each fighter fought 1,500 times in each kind of fight, which is good to about 2 points.
+
+| Fighter | Party I | II | III | IV | V | Alone I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Drinking first, now | 65 | 77 | 76 | 81 | 92 | 84 | 87 | 86 | 89 | 92 |
+| The Drain branch, before | 65 | 74 | 72 | 76 | 87 | 85 | 84 | 80 | 77 | 72 |
+| Hunger first, now | 60 | 74 | 77 | 83 | 91 | 76 | 83 | 90 | 91 | 91 |
+| The Hunger branch, before | 61 | 73 | 74 | 81 | 88 | 79 | 82 | 88 | 90 | 92 |
+| Fear first, now | 61 | 71 | 74 | 79 | 90 | 76 | 76 | 89 | 87 | 93 |
+| The Bargain branch, before | 58 | 67 | 70 | 75 | 89 | 75 | 70 | 81 | 88 | 93 |
+| Sword Law | 65 | 72 | 71 | 71 | 85 | 87 | 83 | 84 | 82 | 89 |
+
+- **In a party it's up to 5 better than the branch it came from,** and level with the best of them or up to 4 ahead.
+- **Drinking alone improves most.** The old Drain branch faded from 85 at Tier I to 72 at Tier V, and now it stays between 84 and 92. The old figure has no capstone, because that branch couldn't afford one by then.
+- **Starve the Blade is Tier I now,** because starting with only *Blood Price* or *Bargain in Red* was about 5 behind.
+- **If it's too strong at the table,** take the twice-your-Tier healing out of *Soul Draw* first. It's worth about 2.
+- **The quickest way to the capstone is 53 XP** with the Form, the same as before.
+- **Not played by the script:** following a trail or walking past Withdraw, never being Dazed or Pacified, *Wicked Reputation* against lower Tiers, and feeding the weapon at rests.
+
+`python3 tools/combat-sim/blade_heart.py 1500` runs the table for both trees. `murderous_blade.py` still plays the branches one by one.
+
 ## Clashes without Tier
 
 Both sides of a [clash of wills](combat.md#clash-of-wills) used to add their Tier to the Flame they wagered. Since 29 December 2026 the higher wager wins. Between fighters of the same Tier nothing changes, because both added the same number.
