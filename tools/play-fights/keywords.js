@@ -69,7 +69,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   await p.touchscreen.tap(5, 300); await k.tap(); A.equal(await had(), 1, 'a tap still takes the talent');
   console.log('ok: a phone reads a word by tapping it, and on a button by holding it');
 
-  for (const url of ['/rules/disciplines/', '/rules/styles/medicine-palm/', '/rules/compendium/legends/', '/rules/combat/']) {
+  for (const url of ['/rules/disciplines/word-smith/', '/rules/styles/medicine-palm/', '/rules/compendium/legends/', '/rules/combat/']) {
     p = await open(wide, url); const w = p.locator('.md-content .kw:is([data-kw=Sealed], [data-kw=Dazed]):visible').first();
     await point(p, w); A.match((await tip(p)).text, /Sealed|Dazed/, url); A.ok((await tip(p)).in);
     if (url.includes('medicine')) await shot(p, 'sealed-rules');

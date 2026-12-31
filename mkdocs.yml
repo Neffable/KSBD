@@ -53,6 +53,7 @@ hooks:
   - hooks/creator_data.py
   - hooks/style_pages.py
   - hooks/discipline_page.py
+  - hooks/rule_cards.py
 
 plugins:
   - search

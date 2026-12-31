@@ -6,7 +6,7 @@ title: Relic catalogue
 
 Sample relics for the [Relics](relics.md) rules, grouped by Path and by faction. **The groups are for finding ideas, not rules.** Anyone can attune to any relic. How well it fits you is handled by [resonance](relics.md#resonance), and where it comes from is handled by the story: carrying a knightly order's relic works for anyone, but the order will want to know how you got it.
 
-Each relic lists its powers as a short tree (Tier | Power | Type | Needs | Effect). A dash under Needs means no other power is needed. Every relic also has its [material's](relics.md#materials) trait for free. Take one as written, or use it as a model for your own.
+Each relic's powers are a short tree, with a card for each. The number on a card is the power's Tier, and the line under its name gives its type and any power it needs first. Every relic also has its [material's](relics.md#materials) trait for free. Take one as written, or use it as a model for your own.
 
 | Group | Relics |
 | --- | --- |

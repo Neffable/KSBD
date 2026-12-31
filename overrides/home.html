@@ -2,8 +2,7 @@
 
 {#- Home page: the Wheel hero, a numbered "start here" band, a band for
     the play app, lore as art tiles and rules as compact rows. Page body
-    follows. Card art is cropped from the official maps by Abbadon
-    (tools/hero/crop_cards.py); the hero is drawn by tools/hero/make_wheel.py. -#}
+    follows. Card art is by Abbadon, cut by tools/crop_art.py; the hero is drawn by tools/hero/make_wheel.py. -#}
 
 {% block tabs %}
 {{ super() }}
@@ -11,7 +10,7 @@
   {% include "partials/hero-wheel.svg" %}
   <div class="kx-wrap">
     <h1>The Wheel, its lore and its rules, one search away</h1>
-    <p class="kx-lead">A fan knowledge base for a tabletop roleplaying game set in <em>Kill Six Billion Demons</em> by Abbadon: the setting, the draft rules, and the games that shaped them.</p>
+    <p class="kx-lead">A fan knowledge base for a tabletop roleplaying game set in <em>Kill Six Billion Demons</em> by Abbadon: the setting, the draft rules, and fights you can play in your browser.</p>
     <label class="kx-search" for="__search">
       {% include ".icons/material/magnify.svg" %}
       <span>Try &ldquo;Throne&rdquo; or &ldquo;Ki Rata&rdquo;</span>
@@ -38,7 +37,6 @@
       <a class="kx-step" href="{{ 'rules/' | url }}"><span class="kx-n">II</span><strong>Rules</strong><span>The draft system: fast combat, deep builds, Heroic to Demigod.</span></a>
       <a class="kx-step" href="{{ 'rules/creator/' | url }}"><span class="kx-n">III</span><strong>Create</strong><span>Build a character step by step in the character creator.</span></a>
       <a class="kx-step" href="{{ 'rules/play/' | url }}"><span class="kx-n">IV</span><strong>Fight</strong><span>Run a fight on the battle map, with a party or solo.</span></a>
-      <a class="kx-step" href="{{ 'dev/' | url }}"><span class="kx-n">V</span><strong>Study</strong><span>The games summarised before design: Broken Worlds, ICON, Exalted.</span></a>
     </div>
   </div>
 </section>
@@ -50,16 +48,16 @@
       <a href="{{ 'lore/' | url }}">All lore pages</a>
     </div>
     <div class="kx-tiles">
-      <a class="kx-tile" href="{{ 'lore/cosmology/' | url }}"><img src="{{ 'assets/art/cosmology.jpg' | url }}" alt="" loading="lazy" width="560" height="315"><div><h3>Cosmology and faith</h3><p>YISUN, the gods and their deaths, the four flames, Atru and the Liturgy.</p></div></a>
-      <a class="kx-tile" href="{{ 'lore/places/' | url }}"><img src="{{ 'assets/art/places.jpg' | url }}" alt="" loading="lazy" width="560" height="315"><div><h3>Place guide</h3><p>Throne and its rings, the districts, the Hells and the realms beyond.</p></div></a>
-      <a class="kx-tile" href="{{ 'lore/peoples/' | url }}"><img src="{{ 'assets/art/peoples.jpg' | url }}" alt="" loading="lazy" width="560" height="315"><div><h3>Peoples</h3><p>Humans, devils, angels, servants and their kin, and the dead.</p></div></a>
-      <a class="kx-tile" href="{{ 'lore/seven/' | url }}"><img src="{{ 'assets/art/seven.jpg' | url }}" alt="" loading="lazy" width="560" height="315"><div><h3>The Seven Black Kings</h3><p>Each of the Seven: Key, seat, domain, sin and status.</p></div></a>
-      <a class="kx-tile" href="{{ 'lore/characters/' | url }}"><img src="{{ 'assets/art/characters.jpg' | url }}" alt="" loading="lazy" width="560" height="315"><div><h3>Characters</h3><p>A page for each person: the party, the Seven, angels and authors.</p></div></a>
-      <a class="kx-tile" href="{{ 'lore/factions/' | url }}"><img src="{{ 'assets/art/factions.jpg' | url }}" alt="" loading="lazy" width="560" height="315"><div><h3>Factions</h3><p>Guilds, knightly orders, angel hosts, the Pursuers and priesthoods.</p></div></a>
-      <a class="kx-tile" href="{{ 'lore/martial-arts/' | url }}"><img src="{{ 'assets/art/martial-arts.jpg' | url }}" alt="" loading="lazy" width="560" height="315"><div><h3>Martial arts</h3><p>Every fighting style and school, from Ki Rata to the Shadow Arts.</p></div></a>
-      <a class="kx-tile" href="{{ 'lore/glossary/' | url }}"><img src="{{ 'assets/art/glossary.jpg' | url }}" alt="" loading="lazy" width="560" height="315"><div><h3>Glossary</h3><p>Short definitions of the setting's terms and names.</p></div></a>
+      <a class="kx-tile" href="{{ 'lore/cosmology/' | url }}"><img src="{{ 'assets/art/menu/cosmology.jpg' | url }}" alt="" loading="lazy" width="440" height="248"><div><h3>Cosmology and faith</h3><p>YISUN, the gods and their deaths, the four flames, Atru and the Liturgy.</p></div></a>
+      <a class="kx-tile" href="{{ 'lore/places/' | url }}"><img src="{{ 'assets/art/menu/places.jpg' | url }}" alt="" loading="lazy" width="440" height="248"><div><h3>Place guide</h3><p>Throne and its rings, the districts, the Hells and the realms beyond.</p></div></a>
+      <a class="kx-tile" href="{{ 'lore/peoples/' | url }}"><img src="{{ 'assets/art/menu/peoples.jpg' | url }}" alt="" loading="lazy" width="440" height="248"><div><h3>Peoples</h3><p>Humans, devils, angels, servants and their kin, and the dead.</p></div></a>
+      <a class="kx-tile" href="{{ 'lore/seven/' | url }}"><img src="{{ 'assets/art/menu/seven.jpg' | url }}" alt="" loading="lazy" width="440" height="248"><div><h3>The Seven Black Kings</h3><p>Each of the Seven: Key, seat, domain, sin and status.</p></div></a>
+      <a class="kx-tile" href="{{ 'lore/characters/' | url }}"><img src="{{ 'assets/art/menu/characters.jpg' | url }}" alt="" loading="lazy" width="440" height="248"><div><h3>Characters</h3><p>A page for each person: the party, the Seven, angels and authors.</p></div></a>
+      <a class="kx-tile" href="{{ 'lore/factions/' | url }}"><img src="{{ 'assets/art/menu/factions.jpg' | url }}" alt="" loading="lazy" width="440" height="248"><div><h3>Factions</h3><p>Guilds, knightly orders, angel hosts, the Pursuers and priesthoods.</p></div></a>
+      <a class="kx-tile" href="{{ 'lore/martial-arts/' | url }}"><img src="{{ 'assets/art/menu/martial-arts.jpg' | url }}" alt="" loading="lazy" width="440" height="248"><div><h3>Martial arts</h3><p>Every fighting style and school, from Ki Rata to the Shadow Arts.</p></div></a>
+      <a class="kx-tile" href="{{ 'lore/history/' | url }}"><img src="{{ 'assets/art/menu/history.jpg' | url }}" alt="" loading="lazy" width="440" height="248"><div><h3>History</h3><p>The ages, the Discordance and what came after.</p></div></a>
     </div>
-    <p class="kx-credit">Card art cropped from the official maps of Throne and Ashton by Abbadon (Tom Bloom), from <em>Kill Six Billion Demons</em>.</p>
+    <p class="kx-credit">Pictures by Abbadon (Tom Bloom), from <em>Kill Six Billion Demons</em>.</p>
   </div>
 </section>
 

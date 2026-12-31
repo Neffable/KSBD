@@ -42,47 +42,48 @@ One person is the **game master** (GM). They describe the world and play everyon
 
 **Start here**
 
-| Page | What's in it |
-| --- | --- |
-| [Learn to play](learn.md) | The game in one page: a turn with real numbers, then what to add and when |
-| [Quick reference](quick-reference.md) | A turn at a glance, and what every rules word means |
+| Picture | Page | What's in it |
+| --- | --- | --- |
+| ![](../assets/art/menu/library.jpg) | [Learn to play](learn.md) | The game in one page: a turn with real numbers, then what to add and when |
+| ![](../assets/art/menu/quick-reference.jpg) | [Quick reference](quick-reference.md) | A turn at a glance, and what every rules word means |
 
 **How to play.** Everyone at the table should know these.
 
-| Page | What's in it |
-| --- | --- |
-| [Combat](combat.md) | Turns, Flame, Press and Strike, distance, gambits, statuses, defeat, Halo and clashes |
-| [Beyond combat](beyond-combat.md) | Rolling outside a fight, Convictions, Creeds, Debt, Merits and recovery |
-| [Power scale](power-scale.md) | The five Tiers, and what happens when they meet in a fight |
+| Picture | Page | What's in it |
+| --- | --- | --- |
+| ![](../assets/art/menu/combat.jpg) | [Combat](combat.md) | Turns, Flame, Press and Strike, distance, gambits, statuses, defeat, Halo and clashes |
+| ![](../assets/art/menu/beyond-combat.jpg) | [Beyond combat](beyond-combat.md) | Rolling outside a fight, Convictions, Creeds, Debt, Merits and recovery |
+| ![](../assets/art/menu/power-scale.jpg) | [Power scale](power-scale.md) | The five Tiers, and what happens when they meet in a fight |
 
 **Make a character.** Read the first page, then only the parts you pick.
 
-| Page | What's in it |
-| --- | --- |
-| [Characters](characters.md) | The seven layers of a character, how to make one step by step, and Attributes |
-| [Origins](origins.md) | Human, Devil, Angel and the seven Servant species, or your own |
-| [Disciplines](disciplines.md) | The sixteen Disciplines, four for each Path, and their abilities |
-| [Experience and trees](trees.md) | Earning and spending XP, climbing a Tier, and how the trees work |
-| [Martial style trees](styles.md) | All 23 martial arts as ability trees, and two companion arts |
-| [Words of the Art](art.md) | Sorcery: verbs and subjects that combine into spells |
-| [Equipment](equipment.md) | Weapons, armour, consumables, devil liquor and medicine |
-| [Relics](relics.md) and the [relic catalogue](relic-catalogue.md) | Weapons and objects with a power of their own that grows with you, and thirty of them ready to use |
-| [Keys](keys.md) | What happens when you hold one of the Keys that command a universe. A new character doesn't need this |
+| Picture | Page | What's in it |
+| --- | --- | --- |
+| ![](../assets/art/menu/characters-rules.jpg) | [Characters](characters.md) | The seven layers of a character, how to make one step by step, and Attributes |
+| ![](../assets/art/menu/origins.jpg) | [Origins](origins.md) | Human, Devil, Angel and the seven Servant species, or your own |
+| ![](../assets/art/menu/disciplines.jpg) | [Disciplines](disciplines.md) | The sixteen Disciplines, four for each Path, and their abilities |
+| ![](../assets/art/menu/trees.jpg) | [Experience and trees](trees.md) | Earning and spending XP, climbing a Tier, and how the trees work |
+| ![](../assets/art/menu/styles.jpg) | [Martial style trees](styles.md) | All 23 martial arts as ability trees, and two companion arts |
+| ![](../assets/art/menu/art.jpg) | [Words of the Art](art.md) | Sorcery: verbs and subjects that combine into spells |
+| ![](../assets/art/menu/equipment.jpg) | [Equipment](equipment.md) | Weapons, armour, consumables, devil liquor and medicine |
+| ![](../assets/art/menu/relics.jpg) | [Relics](relics.md) and the [relic catalogue](relic-catalogue.md) | Weapons and objects with a power of their own that grows with you, and thirty of them ready to use |
+| ![](../assets/art/menu/keys.jpg) | [Keys](keys.md) | What happens when you hold one of the Keys that command a universe. A new character doesn't need this |
 
 **Run the game.** For the GM.
 
-| Page | What's in it |
-| --- | --- |
-| [Foes and encounters](foes.md) | Kinds of foe, building one, building a fight, and sample foes |
-| [Enemy compendium](compendium/index.md) | Over a hundred ready-to-run foes, and [sample encounters](compendium/encounters.md) for every Tier |
+| Picture | Page | What's in it |
+| --- | --- | --- |
+| ![](../assets/art/menu/foes.jpg) | [Foes and encounters](foes.md) | Kinds of foe, building one, building a fight, and sample foes |
+| ![](../assets/art/menu/compendium.jpg) | [Enemy compendium](compendium/index.md) | Over a hundred ready-to-run foes, and [sample encounters](compendium/encounters.md) for every Tier |
 
 **Tools**
 
-| Page | What's in it |
-| --- | --- |
-| [Character creator](creator.md) | Builds a character, checks the numbers and prints the sheet |
-| [Play a fight](play.md) | Fights against the computer, on this page or in the [full-screen app](../app/index.md) |
-| [Character sheet](character-sheet.md) | A blank sheet and a reference card to print |
+| Picture | Page | What's in it |
+| --- | --- | --- |
+| ![](../assets/art/menu/creator.jpg) | [Character creator](creator.md) | Builds a character, checks the numbers and prints the sheet |
+| ![](../assets/art/menu/play.jpg) | [Play a fight](play.md) | Fights against the computer, on this page or in the [full-screen app](../app/index.md) |
+
+There's also a blank [character sheet](character-sheet.md) and a reference card to print.
 
 **Behind the rules.** You never need these to play.
 
@@ -91,6 +92,8 @@ One person is the **game master** (GM). They describe the world and play everyon
 | [Design status](design-status.md) | Where the rules come from, the decisions made and what's still to build |
 | [Developers' to-do](to-do.md) | Problems and ideas to cover in the future |
 | [Mock fights](playtest.md) and the [simulated playtest](simulated-playtest.md) | Thousands of computer-run fights used to tune the numbers |
+
+<p class="kx-credit">Pictures by Abbadon (Tom Bloom), from <em>Kill Six Billion Demons</em>.</p>
 
 ## When the game is set
 
