@@ -13,7 +13,7 @@ const st = p => p.evaluate(() => { const g = KSBDPlay.state(), t = g.turn || {},
 // a Boss's turn, with one foe in the same hex; lieut: with a Lieutenant too
 const start = async (p, lieut, more) => {
   await p.evaluate(([lieut, more]) => { const v = KSBDPlay.heroes.boss, abil = v.abil.concat('Lieutenant'), k = lieut ? 'c:b' : 'boss';
-    if (lieut) { const c = Object.assign({}, v, { id: 'b', name: 'Vorga', atags: ['Smashing'], sigSlot: 'Action', abil, plan: { always: abil.filter(n => !v.loadout.includes(n)).map(name => ({ name, text: '' })), actions: v.loadout.map(name => ({ name, text: '' })) } }); delete c.base; localStorage.setItem('ksbd-play-roster-v1', JSON.stringify({ b: c })); }
+    if (lieut) { const c = Object.assign({}, v, { id: 'b', name: 'Vorga', atags: ['Unarmed', 'Smashing'], sigSlot: 'Action', abil, plan: { always: abil.filter(n => !v.loadout.includes(n)).map(name => ({ name, text: '' })), actions: v.loadout.map(name => ({ name, text: '' })) } }); delete c.base; localStorage.setItem('ksbd-play-roster-v1', JSON.stringify({ b: c })); }
     KSBDPlay.setup(Object.assign({ party: { [k]: 'me' }, mode: 'solo', enc: 'bridge', ask: false, speed: 0, confirm: true, hideFoes: false }, more)); }, [lieut, more || {}]);
   await p.waitForFunction(() => { const g = KSBDPlay.state(), w = g && g.waiting; if (w && w.kind === 'choose') w.resolve(w.ready.find(u => u.crewId) || w.ready[0]); return w && w.kind === 'act' && !g.busy; }, null, { timeout: 60000 });
   await p.evaluate(() => { const g = KSBDPlay.state(), D = g.enc.D, mid = g.enc.Z.findIndex(z => z.name === 'Mid deck'), far = D[mid].findIndex(n => n >= 2); window.F = g.units.filter(x => x.side === 'foe');

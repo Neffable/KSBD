@@ -1907,7 +1907,7 @@
       actions: { Force: 3, Endure: 2, Sway: 1 }, merits: { Allies: 2, Contacts: 1 }, creed: "Dead Man", convictions: ["The poor of my ward", "Wine before war", "Never strike first"] },
     { title: "Devil gang boss", pitch: "A masked devil with a crew of lackeys who pile onto whoever looks at the boss wrong.",
       origin: "Devil", path: "Iron", discipline: "The Boss", abilities: ["Get Him!", "Make an Example"],
-      nodes: { "Pankrash Circle Fighting": ["root", "Pankration Hold", "Round and Back", "No Form at All"] }, attributes: { Might: 3, Grace: 1, Wits: 2, Presence: 3, Guile: 2, Resolve: 1 }, specialties: [["Command", "my crew"], ["Sway", "shaking people down"]], weapon: { name: "Cleaver", size: "Medium", tags: ["Smashing"] }, armour: "Light",
+      nodes: { "Pankrash Circle Fighting": ["root", "Pankration Hold", "Round and Back", "No Form at All"] }, attributes: { Might: 3, Grace: 1, Wits: 2, Presence: 3, Guile: 2, Resolve: 1 }, specialties: [["Command", "my crew"], ["Sway", "shaking people down"]], weapon: { name: "Iron-shod gauntlets", size: "Light", tags: ["Worn", "Smashing"] }, armour: "Light",
       actions: { Command: 3, Sway: 2, Force: 1 }, merits: { Followers: 2, Resources: 1 }, creed: "Knight Belligerent", convictions: ["My crew eats first", "Respect is owed", "Never pay full price"] },
     { title: "Angel of the Thorn", pitch: "A holy wall of the Old Law who stands between the innocent and the devils.",
       origin: "Angel", order: "Thorn", path: "Iron", discipline: "Wall of Throne", abilities: ["Plant the Staff", "Judgment", "Shield Wall"],
@@ -2311,7 +2311,7 @@
     var t = tree(viewTree), block = treeBlock(t);
     var v = '<div class="kc-tview"' + kwin(t.name) + '><header class="kc-thead"><div><h3>' + esc(t.name) + '</h3><p class="kc-card-s">' + esc(t.tagline) + "</p></div>" +
       '<span class="kc-pill">' + (S.nodes[t.name] || []).length + " / " + (t.nodes.length + 2) + " nodes</span></header>";
-    if (t.needs) v += '<p class="kc-needs"><b>Needs</b> ' + esc(t.needs) + "</p>";
+    if (t.needs) v += '<p class="kc-needs"><b>Needs</b> ' + esc(t.needs) + (/^Unarmed/.test(t.needs) && S.weapon.kinds.length && S.weapon.kinds.indexOf("Unarmed") < 0 ? ' <span class="kc-warn">You carry ' + esc(S.weapon.name || "a weapon") + ". Put it away to fight in this Form.</span>" : "") + "</p>";
     if (t.armour) v += '<p class="kc-needs"><b>Armour</b> ' + esc(limitText(t.armour).replace(/^./, function (c) { return c.toUpperCase(); }) + " in its Form. " + t.armourWhy) + (formFits(t.name) ? "" : ' <span class="kc-warn">You wear ' + esc(S.armour.toLowerCase()) + " armour.</span>") + "</p>";
     if (/^At your lowest/.test((t.oath || {}).name || "")) { var bn = burdenDots(); v += '<p class="kc-hint"><b>Your Burden: ' + bn + ".</b> " + (bn ? "It comes off your Depth in every fight." : "You own nothing worth stealing.") + "</p>"; }
     if (/^The furnace/.test((t.oath || {}).name || "")) v += '<p class="kc-hint"><b>Who feeds you?</b> ' + (+(S.merits.Resources || 0) ? "You have Resources, so you eat your fill and start each fight with 4 Fuel and three meals." : "You have no dots of Resources. Unless someone else pays, each day's food takes a roll.") + "</p>";

@@ -607,6 +607,9 @@ def parse_trees(docs, fname, kind):
             _need(sum(1 for n in nodes if n.get("wing")) == 7, where, "six wings and the flower")
         for n in nodes + [t["capstone"]]:
             box = weapon_box(n, nodes)
+            if not box and t["needs"].startswith("Unarmed") and (
+                    n.get("own") or n is t["capstone"] or n["type"] == "Stance" or n["upgrades"] == t["form"]["name"] or n["slot"] in ("Strike", "Press") and n["type"] == "Active"):
+                box = ["Unarmed"]  # an unarmed style's own attacks, and what works only in its Form
             if box:
                 n["weapon"] = box
         _need(t["capstone"]["keys"] <= (sum(1 for n in nodes if branches[n["branch"]].get("allKeys")) if t.get("rings") else len(branches)), where,

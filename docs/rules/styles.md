@@ -12,7 +12,7 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 | --- | --- | --- | --- |
 | [The Art of Cutting](#the-art-of-cutting) | Internal and external sword art; White-touched | A Bladed weapon | Light |
 | [Sword Law](#sword-law) | External sword creed | A medium or heavy Bladed weapon: a sword or heavier | Any |
-| [Pankrash Circle Fighting](#pankrash-circle-fighting) | External fist art, armed or not; defensive | Any weapon or none | Light |
+| [Pankrash Circle Fighting](#pankrash-circle-fighting) | External fist art; defensive | Unarmed | Light |
 | [Ki Rata](#ki-rata) | Internal and external fist art | Unarmed | None |
 | [Empty Palms](#empty-palms) | Internal, cold Atum; many palms, thrown far | Unarmed | None |
 | [Krayu Mat and Aguray Mat](#krayu-mat-and-aguray-mat) | Internal, angelic arts | Angels only | Any |
@@ -253,11 +253,11 @@ A sword is a tool for splitting men. No hesitation, no subtlety: the hand become
 
 ## Pankrash Circle Fighting
 
-*External fist art, armed or not; defensive; a road to Royalty.* Lore: [Pankrash Circle Fighting](../lore/martial-arts/pankrash.md).
+*External fist art; defensive; a road to Royalty.* Lore: [Pankrash Circle Fighting](../lore/martial-arts/pankrash.md).
 
 The still centre. You stand where you are, let the foe swing with everything it has, and send its own strength back at it. The beetle doesn't need to be stronger than the lion. It's taught in the Ring of Power, or by anyone of Lord Intra's line.
 
-**Needs:** Any weapon or none.
+**Needs:** Unarmed.
 
 **Armour:** Light. A circle has to be able to turn.
 
@@ -266,7 +266,7 @@ The still centre. You stand where you are, let the foe swing with everything it 
 **The still centre.** Stand still, and send their strength back.
 { #the-still-centre }
 
-- **Stillness.** You're Still while you're on your own feet. Stepping away from a foe at Close, or failing a Turn, breaks it until the end of your next turn.
+- **Stillness.** You're Still while you're on your own feet, with no weapon in your hands. Stepping away from a foe at Close, or failing a Turn, breaks it until the end of your next turn.
 - **The Turn** · Interrupt. When a foe at Close Strikes you (not with an Area) while you're Still, stake up to your Tier + 3 Flame before it says its wager.
 - **Enough.** Match or beat the wager, and the Strike hits that foe or another foe at Close to you, with no roll. You lose only what you staked above the wager.
 - **Too little.** You lose your whole stake, and the Strike hits you with no roll.
@@ -285,7 +285,7 @@ The still centre. You stand where you are, let the foe swing with everything it 
 | --- | --- | --- | --- | --- |
 | I | **Planted Feet** | Passive | Form | If you end your turn Still and made no Strike or gambit in it, gain 1 Flame. |
 | I | **Round and Back** | Upgrade of *The Circle* | Form | A blow you turn deals extra damage equal to half your Tier (rounded up). |
-| I | **Drag Them In** | Gambit (2 Flame) | Form | Pull a foe within Short to Close with you. |
+| I | **Drag Them In** | Gambit · Blunt (2 Flame) | Form | Pull a foe within Short to Close with you. |
 | I | **Pankration Hold** | Gambit · Blunt (3 Flame) | Form | The target is Immobile and you're at Close with it until one of you spends an action to break free. |
 | I | **Come and Try** | Gambit (1 Flame) | Form | The target gains Hatred of you. |
 | I | **Not One Step** | Passive | Form | While you're Still, you can't be pushed, pulled or knocked Prone. |
@@ -297,7 +297,7 @@ The still centre. You stand where you are, let the foe swing with everything it 
 | --- | --- | --- | --- | --- |
 | II | **Heavier Than It Looks** | Upgrade of *The Circle* | A touching ability | You can stake up to 2 more Flame on the Turn. |
 | II | **Into the Next One** | Upgrade of *The Circle* | A touching ability | When you turn a blow, a second foe at Close to you takes damage equal to your Tier. |
-| II | **Empty the Hand** | Upgrade of *The Circle* | A touching ability | Once a fight for each foe, when you turn a Strike made with a weapon, you keep the weapon: the foe is Disarmed. |
+| II | **Empty the Hand** | Upgrade of *The Circle* | A touching ability | Once a fight for each foe, when you turn a Strike made with a weapon, you also pull the weapon out of its hands: the foe is Disarmed. |
 | II | **False Opening** | Passive | A touching ability | The first time in a fight that you Press each foe while you're Still, you look wide open. If it Strikes you on its next turn, it wagers all its Flame. |
 | II | **Dedicated to Foolishness** | Upgrade of *The Circle* | A touching ability | When a Turn fails, you've learned something. The next time you could turn that foe's Strike, it shows you its wager before you stake. |
 | II | **Bear Hug** | Upgrade of *Pankration Hold* | A touching ability + Pankration Hold | A foe you hold, this way or any other, takes damage equal to your Tier at the start of each of its turns. Pankration Hold ignores Scale and size: a giant has a wrist like anyone else. |
@@ -308,7 +308,7 @@ The still centre. You stand where you are, let the foe swing with everything it 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | III | **Borrowed Strength** | Upgrade of *The Circle* | A touching ability | When you turn a wager of 6 or more Flame, the blow deals extra damage equal to your Tier. |
-| III | **Caught Mid-Swing** | Passive | A touching ability | When you send a blow back at a foe at Close, you also hold it as if by Pankration Hold (no roll, no Flame). If you're holding someone already, it's knocked Prone instead. |
+| III | **Caught Mid-Swing** | Passive · Blunt | A touching ability | When you send a blow back at a foe at Close, you also hold it as if by Pankration Hold (no roll, no Flame). If you're holding someone already, it's knocked Prone instead. |
 | III | **Meant for Them** | Upgrade of *The Circle* | A touching ability | You can turn a Strike at an ally at Close to you as if it were at you. If the Turn fails, it hits you instead. |
 | III | **Take Root** | Upgrade of *The Circle* | A touching ability | A Turn that fails doesn't break your Stillness, and the Strike deals your Tier less damage. |
 | III | **Holy Fool** | Upgrade of *The Circle* | A touching ability | A Turn that fails costs you only half of what you staked (rounded up). |
@@ -320,7 +320,7 @@ The still centre. You stand where you are, let the foe swing with everything it 
 | --- | --- | --- | --- | --- |
 | IV | **The Unmoved** | Passive | A touching ability | While you're Still, you can't be Dazed, Stunned or made Immobile. Each time you turn a blow, gain vigor equal to half your Tier (rounded up). |
 | IV | **Everything Comes Round** | Passive | A touching ability | Once a round, when you turn a blow, you get your interrupt back. |
-| IV | **Nothing Is Too Big** | Passive | A touching ability | A foe you hold can only attack you, there's no limit on what you can stake against its Strikes, and other foes take a curse on attacks against you. You need a way to hold someone: *Pankration Hold* or *Caught Mid-Swing*. |
+| IV | **Nothing Is Too Big** | Passive · Blunt | A touching ability | A foe you hold can only attack you, there's no limit on what you can stake against its Strikes, and other foes take a curse on attacks against you. You need a way to hold someone: *Pankration Hold* or *Caught Mid-Swing*. |
 
 **Side trip: Outside the Ring** (it opens nothing, and breaks the circle's own rules).
 
@@ -625,7 +625,7 @@ The edge of the hand made a blade. A killing school: devastating early, exhausti
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Practice on Trees** | Passive · Unarmed + Bladed | Form | Your Strikes ignore the Armor of objects and features. When your Strike hits a foe, it also destroys one feature next to it. |
-| II | **Disarming Chop** | Gambit (2 Flame) | Practice on Trees | A chop to the wrist: the target is Disarmed. |
+| II | **Disarming Chop** | Gambit · Unarmed (2 Flame) | Practice on Trees | A chop to the wrist: the target is Disarmed. |
 | III | **Bare-Skin Killer** | Passive · Unarmed + Bladed | Disarming Chop or Sunder Armour | Your Strikes deal +2 damage to a foe whose Armor you've lowered this fight, or that has none. |
 
 **Limb: Last breath, left** (hit hard when you're winded).
