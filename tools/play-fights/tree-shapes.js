@@ -79,7 +79,13 @@ const SIZES = [['wide', 2560, 1222, 'wwww'], ['laptop', 1440, 860, 'wwww'], ['ta
     // the rules page: one picture showing, it fits, and tapping a node reads it out
     await p.goto(U + '/rules/styles/the-art-of-cutting/'); const map = p.locator('.ktree-map:visible'); A.equal(await map.count(), 1);
     await map.scrollIntoViewIfNeeded(); A(await map.evaluate(e => e.scrollWidth <= e.parentElement.clientWidth + 1 && e.querySelector('img').complete), tag);
-    await map.locator('[href="#node-afterimage"]').click({ position: { x: 5, y: 5 } }); A.match(await p.locator('.ktree-pop').innerText(), /leave a shade/); await p.keyboard.press('Escape');
+    await map.locator('[href="#node-afterimage"]').click({ position: { x: 5, y: 5 } }); A.match(await p.locator(width >= 1220 ? '.kx-node.is-picked' : '.ktree-pop').innerText(), /leave a shade/); await p.keyboard.press('Escape');
+    // beside the text, every other tree fits the window whole, and the two long ones slide to what's picked
+    if (width >= 1220) for (const [s, node, long] of [['the-art-of-cutting', 'imperceptible', 0], ['krayu-mat-and-aguray-mat', 'six-wings', 0], ['pilgrim-fist', 'chorus', 1], ['twenty-five-purities-path', 'both-sides-of-the-glass', 1]]) {
+      await p.goto(U + '/rules/styles/' + s + '/'); await p.evaluate(id => document.querySelector('.ktree-map--tall [href="#node-' + id + '"]').click(), node); await p.waitForTimeout(1500);
+      const o = await p.evaluate(() => { const f = document.querySelector('.ktree-side .ktree-fit'), b = f.getBoundingClientRect(), n = f.querySelector('.ktree-map--tall .is-picked').getBoundingClientRect(), c = document.querySelector('.kx-node.is-picked').getBoundingClientRect(); return { long: f.scrollHeight > f.clientHeight + 4, seen: n.top >= b.top - 1 && n.bottom <= Math.min(b.bottom, innerHeight) + 1, card: c.top < innerHeight && c.bottom > 0, row: f.querySelectorAll('.ktree-map--tall .is-row').length > 0 }; });
+      A.deepEqual(o, { long: !!long, seen: true, card: true, row: true }, tag + ' ' + s);
+    }
     // Sword Law's page: on a computer the whole tree stays in view, and picking a node goes to its card; on a smaller screen it opens the popup
     await p.goto(U + '/rules/styles/sword-law/'); const law = p.locator('.ktree-map:visible'), node = law.locator('[href="#node-splitting-blow"]'); A.equal(await law.count(), 1); await law.scrollIntoViewIfNeeded();
     if (width >= 1220) {

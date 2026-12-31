@@ -109,26 +109,48 @@
   function unpick() {
     document.querySelectorAll(".is-picked").forEach(function (x) { x.classList.remove("is-picked"); });
   }
-  var glow = side && side.querySelector(".ktree-map--tall .ktree-glow");
-  function each(css, f) { if (glow) glow.querySelectorAll(css).forEach(f); }
-  function lit(id, name) { each('[data-for="' + id + '"]', function (x) { x.classList.add(name); }); }
+  var tall = side && side.querySelector(".ktree-map--tall"), glow = tall && tall.querySelector(".ktree-glow"), spots = tall ? [].slice.call(tall.querySelectorAll(".ktree-node")) : [];
+  function each(css, f) { if (tall) tall.querySelectorAll(css).forEach(f); }
+  function spot(id) { return spots.find(function (x) { return x.hash === "#" + id; }); }
+  // the piece itself where the tree has its outlines, else its box
+  function lit(id, name) {
+    if (glow) each('[data-for="' + id + '"]', function (x) { x.classList.add(name); });
+    else if (spot(id)) spot(id).classList.add(name);
+  }
   function dark(name) { each("." + name, function (x) { x.classList.remove(name); }); }
   // an ability, what it needs (solid) and what it opens (dashed), with the ways between them
   function near(id) {
     ["is-near", "is-need", "is-open"].forEach(dark);
     if (!id) return;
     lit(id, "is-near");
+    if (!glow) spots.forEach(function (x) {
+      var it = x.hash.slice(1), needs = (x.dataset.needs || "").split(" ");
+      if (it === id) needs.forEach(function (n) { if (n) lit(n, "is-need"); });
+      else if (needs.indexOf(id) >= 0) lit(it, "is-open");
+    });
     each('[data-from="' + id + '"]', function (x) { x.classList.add("is-open"); lit(x.dataset.to, "is-open"); });
     each('[data-to="' + id + '"]', function (x) { x.classList.add("is-need"); lit(x.dataset.from, "is-need"); });
   }
+  // a tree longer than the window slides, so that what you read or pick is in sight
+  function slide(ids) {
+    var box = tall.parentElement, over = box.scrollHeight - box.clientHeight;
+    var at = ids.map(spot).filter(Boolean).map(function (x) { return x.getBoundingClientRect(); });
+    if (over < 4 || !at.length) return;
+    var top = Math.min.apply(0, at.map(function (r) { return r.top; })), end = Math.max.apply(0, at.map(function (r) { return r.bottom; })), b = box.getBoundingClientRect();
+    if (top >= b.top && end <= b.bottom) return;
+    box.scrollTo({ top: box.scrollTop + (top + end) / 2 - b.top - box.clientHeight / 2, behavior: calm() });
+  }
+  var went = 0;
+  function calm() { return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"; }
   function pick(link, step) {
     var card = cardOf(link);
     unpick();
     if (!card) return;
     card.classList.add("is-picked");
     lit(link.hash.slice(1), "is-picked");
-    var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    card.scrollIntoView({ block: "center", behavior: still ? "auto" : "smooth" });
+    slide([link.hash.slice(1)]);
+    went = Date.now();
+    card.scrollIntoView({ block: "center", behavior: calm() });
     history[step ? "pushState" : "replaceState"](null, "", link.hash); // Back returns from a "Needs" link
   }
   // The row of the tree you're reading glows: the last heading above the middle of the window
@@ -153,6 +175,7 @@
       now = here;
       dark("is-row");
       here.ids.forEach(function (id) { lit(id, "is-row"); });
+      if (Date.now() - went > 1500) slide(here.ids); // not off the ability just picked
     }
     function soon() { if (!waiting) { waiting = true; requestAnimationFrame(look); } }
     window.addEventListener("scroll", soon, { passive: true });
@@ -177,7 +200,6 @@
   function full(open) {
     var box = null, stage, map, panel, z = 1, W = 0, H = 0, at = null, slide = null, moved = false, pinch = null, ours = false, tip;
     var icon = function (d) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>'; };
-    function calm() { return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"; }
     function whole() { return Math.min((stage.clientWidth - 24) / W, (stage.clientHeight - 24) / H); }
     // keeps what's under (x, y) where it is
     function zoom(to, x, y) {
@@ -377,7 +399,10 @@
   }
   hop();
   var expand = document.querySelector(".ktree-expand");
-  if (expand && window.HTMLDialogElement) full(expand);
+  if (expand && window.HTMLDialogElement) {
+    if (side) side.querySelector(".ktree-side__map").appendChild(expand); // beside the picture, and it stays when a long tree slides
+    full(expand);
+  }
   links.forEach(function (link) {
     link.addEventListener("keydown", function (e) {
       if (e.key === " ") { e.preventDefault(); link.click(); }
