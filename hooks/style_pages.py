@@ -49,6 +49,9 @@ LINK = re.compile(r"\]\(([^)\s]+)\)")
 HERE = re.compile(r"\]\(((?:\.\./|[\w-]+/)*)styles\.md#([\w-]+)\)")
 
 TREE_IMG = re.compile(r'<img alt="[^"]*" class="ktree"[^>]*>')
+# Pages that keep the tree beside the text (docs/assets/style-tree.js), and what they call its rows
+SIDE_BY_SIDE = {"Sword Law"}
+SWING_NAMES = ("First", "Second", "Third", "Fourth", "Fifth", "Last")
 _layouts = {}  # style name -> {w, h, hotspots: [(target id, label, x, y, w, h)]}
 _weapons = {}  # (style name, node name) -> the attack tags in its corner box
 _styles = {}  # slug -> {name, body, kind, lore, lead, band, picture}
@@ -118,7 +121,11 @@ def _spots(lay):
     spots = []
     for key, b in lay["boxes"].items():
         target = {"root": "form-text", "cap": "capstone-text"}.get(key) or _node_id(key)
-        spots.append((target, b["name"], b["x"], b["y"], b["w"], b["h"]))
+        x, y, w, h = b["x"], b["y"], b["w"], b["h"]
+        if lay.get("shape") == "swings" and key not in ("root", "cap"):  # most of the steel, not only the name on it
+            w1, h1 = (max(w, 52), max(h, 46)) if lay["w"] < 500 else (max(w, 142), max(h, 126))
+            x, y, w, h = x - (w1 - w) / 2, y - (h1 - h) / 2, w1, h1
+        spots.append((target, b["name"], x, y, w, h))
     # upgrades are chips inside their technique's box, so they go on top
     spots += [(_node_id(name), name, c["x"], c["y"], c["w"], c["h"]) for name, c in lay["chips"].items()]
     return {"w": lay["w"], "h": lay["h"], "min": lay.get("min"), "spots": spots}
@@ -175,17 +182,22 @@ def _box(style, node):
     return f'<span class="kx-need" title="Needs this kind of attack"><span class="kx-sr">Needs: </span>{tag}</span>' if tag else ""
 
 
-def _cards(table, keystone, style):
+def _cards(table, keystone, style, columns=None):
+    """columns: ability -> [(the column's name, its colour)], for a tree that has them"""
     out = ['<div class="kx-nodes" markdown>']
-    for tier, name, kind, needs, effect in _rows(table):
+    for tier, name, kind, needs, effect in _rows(table) if isinstance(table, str) else table:
         key = _plain(name) == keystone or keystone == "IV" and tier == "IV"
         box = _box(style, _plain(name))
         kind = re.sub(r" · (?:Bladed|Unarmed|Bow|Thrown|Smashing|Gun|Blunt)\b(?: (?:or|\+) \w+)*", "", kind)  # it's in the box
-        out.append(f'<div class="kx-node{" kx-node--key" if key else ""}{" kx-node--need" if box else ""}" markdown>\n\n'
+        cols = (columns or {}).get(_plain(name), [])
+        tones = [tone for _, tone in cols]
+        band = f' style="--col:{tones[0]};--col2:{tones[-1]}"' if cols else ""
+        col = "".join(f'<span class="kx-node__col" style="--col:{tone}">{word}</span> · ' for word, tone in cols)
+        out.append(f'<div class="kx-node{" kx-node--col" if cols else ""}{" kx-node--key" if key else ""}{" kx-node--need" if box else ""}"{band} markdown>\n\n'
                    f'{box + chr(10) + "{ .kx-node__need }" + chr(10) * 2 if box else ""}'
                    f"### {_plain(name)} {{ #{_node_id(_plain(name))} }}\n\n"
                    f'<span class="kx-node__tier"><span class="kx-sr">Tier </span>{tier}</span>'
-                   f'{"**Keystone.** " if key else ""}{kind}. Needs {needs}.\n{{ .kx-node__kind }}\n\n'
+                   f'{col}{"**Keystone.** " if key else ""}{kind}. Needs {needs}.\n{{ .kx-node__kind }}\n\n'
                    f"{effect}\n\n</div>")
     out.append("</div>")
     return "\n\n".join(out)
@@ -203,6 +215,8 @@ def _page(style):
     currents = "\n**Current: " in body or "\n**Limb: " in body
     _need(all(bool(h.group(3)) != side for h in heads) or web or currents, name, "a keystone in every branch (or in none, for a companion art)")
     _need(not body[diagram.end():heads[0].start()].strip(), name, "text between the diagram and the first branch")
+    if name in SIDE_BY_SIDE:
+        return _finish(style, _side_by_side(style, body, diagram, heads, cap), short=True)
     out = ["## The practice" if side else "## The Form", body[: diagram.start()].strip(), "## The tree", diagram.group(0).strip()]
     for i, head in enumerate(heads):
         stop = heads[i + 1].start() if i + 1 < len(heads) else cap.start()
@@ -213,7 +227,30 @@ def _page(style):
         lead = f"*{theme[0].upper()}{theme[1:]}.* " if theme else ""
         out += [f"## {branch}", f"{lead}Keystone **{keystone}**." if keystone else (lead + (f"{fours}." if fours and "ring" in fours else "Both come free." if head.group(0).endswith("Both come free.") else "")).strip(), text]
     out += ["## Capstone", body[cap.start():].strip()]
-    text = "\n\n".join(out)
+    return _finish(style, "\n\n".join(out))
+
+
+def _side_by_side(style, body, diagram, heads, cap):
+    """The tree stays in view beside the text, and the cards come in the order you climb it: swing by swing."""
+    shapes, rows, name = _sibling("tree_shapes"), {}, style["name"]
+    for table in TABLE.findall(body[heads[0].start():cap.start()]):
+        rows.update({_plain(row[1]): row for row in _rows(table)})
+    tones = dict(zip(shapes.SWING_COLOURS, zip((w.capitalize() for w in shapes.SWING_PATHS), shapes.SWING_COLOURS.values())))
+    _need(set(rows) == set(shapes.SWING_NODES), name, "the same abilities as in SWINGS (hooks/tree_shapes.py)")
+    picture = re.search(r"!\[.*\]\(.*\)\{.*\}", diagram.group(0)).group(0)
+    full = re.search(r"\[Open it full size\]\(.*?\)", diagram.group(0)).group(0)
+    out = ['<div class="ktree-side" markdown>', '<div class="ktree-side__form" markdown>', "## The Form", body[: diagram.start()].strip(), "</div>",
+           '<div class="ktree-side__map" markdown>', "## The tree { .ktree-side__title }", picture, f"Pick an ability to read it. {full}.\n{{ .ktree-side__hint }}", "</div>",
+           '<div class="ktree-side__text" markdown>']
+    for i, swing in enumerate(shapes.SWINGS):
+        way = "Start with any of these." if not i else "Any two of these open the capstone." if i == 5 else "The swing goes " + ("right." if shapes.SWING_FLOW[i] > 0 else "left.")
+        out += [f"## {SWING_NAMES[i]} swing", f"Tier {shapes.ROMAN[shapes.SWING_TIER[i]]}. {way}",
+                _cards([rows[key] for key, *_ in swing], "IV", name, {key: [tones[c] for c in tone.split()] for key, _, _, tone in swing})]
+    return "\n\n".join(out + ["## Capstone", body[cap.start():].strip(), "</div>", "</div>"])
+
+
+def _finish(style, text, short=False):
+    name, body = style["name"], style["body"]
     # ids the diagram's Form and capstone boxes open
     text = re.sub(r"^(\*\*(?:Form|Practice) \(root\):\*\*.*)$", r"\1\n{ #form-text }", text, count=1, flags=re.M)
     text = re.sub(r"^(\*\*Capstone \(.*)$", r"\1\n{ #capstone-text }", text, count=1, flags=re.M)
@@ -225,6 +262,7 @@ def _page(style):
             "style": {k: style[k] for k in ("kind", "lead", "band", "picture")}}
     lore = re.sub(r"\.md$", "/", style["lore"].replace("../", "", 1))
     meta["style"]["lore"] = lore
+    meta["style"]["short"] = short
     # JSON is valid YAML, so quotes and colons in the text need no care here
     front = "\n".join(f"{k}: {json.dumps(v, ensure_ascii=False)}" for k, v in meta.items())
     return f"---\n{front}\n---\n\n" + _relink(text, body) + "\n"

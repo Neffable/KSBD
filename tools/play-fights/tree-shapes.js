@@ -78,6 +78,13 @@ const SIZES = [['wide', 2560, 1222, 'wwww'], ['laptop', 1440, 860, 'wwww'], ['ta
     await p.goto(U + '/rules/styles/the-art-of-cutting/'); const map = p.locator('.ktree-map:visible'); A.equal(await map.count(), 1);
     await map.scrollIntoViewIfNeeded(); A(await map.evaluate(e => e.scrollWidth <= e.parentElement.clientWidth + 1 && e.querySelector('img').complete), tag);
     await map.locator('[href="#node-afterimage"]').click({ position: { x: 5, y: 5 } }); A.match(await p.locator('.ktree-pop').innerText(), /leave a shade/); await p.keyboard.press('Escape');
+    // Sword Law's page: on a computer the whole tree stays in view, and picking a node goes to its card; on a smaller screen it opens the popup
+    await p.goto(U + '/rules/styles/sword-law/'); const law = p.locator('.ktree-map:visible'), node = law.locator('[href="#node-splitting-blow"]'); A.equal(await law.count(), 1); await law.scrollIntoViewIfNeeded();
+    if (width >= 1220) {
+      await node.click(); await p.waitForTimeout(900);
+      const at = await p.evaluate(() => { const c = document.querySelector('.kx-node.is-picked'), r = c.getBoundingClientRect(), t = [...document.querySelectorAll('.ktree-map')].find(m => m.offsetWidth).getBoundingClientRect(); return { name: c.querySelector('h3').textContent, seen: r.top > 0 && r.bottom < innerHeight, tree: t.top > 0 && t.bottom <= innerHeight, beside: t.right < r.left, pop: !!document.querySelector('.ktree-pop:popover-open') }; });
+      A.match(at.name, /Splitting Blow/); A.deepEqual([at.seen, at.tree, at.beside, at.pop], [true, true, true, false], tag + ' ' + JSON.stringify(at));
+    } else { await node.click(); A.match(await p.locator('.ktree-pop').innerText(), /wager counted twice/); await p.keyboard.press('Escape'); }
     if (shots) for (const s of ['the-art-of-cutting', 'pankrash-circle-fighting', 'pilgrim-fist', 'empty-palms']) { await p.goto(U + '/rules/styles/' + s + '/'); const m = p.locator('.ktree-map:visible'); await m.scrollIntoViewIfNeeded(); await p.waitForTimeout(200); await m.screenshot({ path: path.join(shots, 'rules-' + tag.replace(' ', '-') + '-' + s.split('-').pop() + '.png') }); }
     await p.close();
   }));

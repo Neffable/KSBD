@@ -188,9 +188,7 @@ One act, perfected: cutting down your opponent. The tree rewards single, decisiv
 
 A sword is a tool for splitting men. No hesitation, no subtlety: the hand becomes the sword.
 
-**Needs:** A medium or heavy Bladed weapon: a sword or heavier. Taught by Ryo ten Ryam's line or the Belligerent Knights.
-
-**Armour:** Any. Many Belligerent Knights wear power armour.
+**Needs:** A medium or heavy Bladed weapon: a sword or heavier.
 
 **Form (root):** **Law of Shape**: your Bladed attacks deal +3 damage. If you end your turn with a foe at Close and you didn't make a Strike, lose 1 Flame.
 
