@@ -103,7 +103,7 @@ const srv = http.createServer((q, s) => {
     }, [nodes, form, loadout, more]);
     await p.reload(); await p.waitForTimeout(300);
     await p.locator('#ksbd-creator .kc-step').nth(1).click(); // any press saves the build as the page now reads it
-    const out = await p.evaluate(key => { const s = JSON.parse(localStorage[key]), h = Object.values(JSON.parse(localStorage['ksbd-play-roster-v1'] || '{}')).find(x => x.name === 'Old Hand'); return { nodes: s.nodes, form: s.form, loadout: s.loadout, newRoads: s.newRoads, newWeb: s.newWeb, newRings: s.newRings, newSea: s.newSea, newPoint: s.newPoint, newWings: s.newWings, newMoon: s.newMoon, newFlake: s.newFlake, newOak: s.newOak, newSpiral: s.newSpiral, newBow: s.newBow, newEight: s.newEight, oldFist: s.oldFist, play: h && { form: h.form, clan: h.clan, abil: h.abil, actions: h.plan.actions.map(x => x.name) } }; }, key);
+    const out = await p.evaluate(key => { const s = JSON.parse(localStorage[key]), h = Object.values(JSON.parse(localStorage['ksbd-play-roster-v1'] || '{}')).find(x => x.name === 'Old Hand'); return { nodes: s.nodes, form: s.form, loadout: s.loadout, newRoads: s.newRoads, newWeb: s.newWeb, newRings: s.newRings, newSea: s.newSea, newPoint: s.newPoint, newWings: s.newWings, newMoon: s.newMoon, newFlake: s.newFlake, newOak: s.newOak, newSpiral: s.newSpiral, newBow: s.newBow, newEight: s.newEight, oldFist: s.oldFist, newStairs: s.newStairs, newPalms: s.newPalms, play: h && { form: h.form, clan: h.clan, abil: h.abil, actions: h.plan.actions.map(x => x.name) } }; }, key);
     await c.close(); return out;
   };
   const full = ['root', 'Chariot Sprint', 'Never Tires', 'Run It Down', 'Herd Sense', 'Close and Pin', 'Without Harm', 'Quelling Finger', 'Quarry Taken', 'Constitution', 'Hardship', 'Store the Breath', 'Evil-Quelling Fist', 'cap'];
@@ -134,14 +134,23 @@ const srv = http.createServer((q, s) => {
   old = await oldSave({ [KM]: FLY }, KM, [], ANGEL); A.deepEqual(old.nodes[KM], FLY); A.equal(old.newWings, false); // four wings and the flower open the capstone
   old = await oldSave({ [KM]: FLY.filter(n => n !== 'Pyre') }, KM, [], ANGEL); A(!old.nodes[KM].includes('The Holy Plum Blossom') && !old.nodes[KM].includes('cap'), 'two petals open no flower, and four wings no capstone: ' + old.nodes[KM]);
   old = await oldSave({ [KM]: ['root', 'Descend Like Judgment', 'Burst the Seams', 'Six Wings'] }, KM, [], ANGEL); A.deepEqual(old.nodes[KM], ['root']); // no stage can be skipped
-  // Leisure Kicks tidied up (29 December 2026): two nodes have new names, two gambits became passives, and Sweep needs a kicking node now
-  const LK = 'Leisure Kicks';
-  old = await oldSave({ [LK]: ['root', 'Flicker Kick', 'Flicker Again', 'Is That All?', 'Hands in Sleeves', 'They All Saw That', 'Perhaps You Were Worthy', 'Sweep', 'Mock the Fallen', 'Laugh at Them', 'Shame'] }, LK, ['t:' + LK + ':Is That All?', 't:' + LK + ':Shame', 't:' + LK + ':Sweep']);
-  A.deepEqual(old.nodes[LK], ['root', 'Flicker Kick', 'Is That All?', 'Hands in Sleeves', 'They All Saw That', 'Not Worthy After All', 'Sweep', 'Mock the Fallen', 'Laugh at Them', 'Shame']); A.deepEqual(old.loadout, ['t:' + LK + ':Sweep']);
-  ['Shame', 'Is That All?', 'Not Worthy After All'].forEach(n => A(old.play.abil.includes(n), n + ' reaches play mode'));
+  // Leisure Kicks as a staircase (31 December 2026): the Form stays and the rest comes back once
+  const LK = 'Leisure Kicks', CLIMB = ['root', 'Flicker Kick', 'Long Legs', 'The Sleeve Falls Back', 'Two Kicks', 'Sweep', 'They All Saw That', 'Den of Sin', 'Heel on the Neck', 'Nobody Gets Up', 'Shame', 'cap'];
+  old = await oldSave({ [LK]: ['root', 'Flicker Kick', 'Two Kicks', 'Hands in Sleeves', 'Shame'] }, LK, ['t:' + LK + ':Two Kicks'], { stairs: undefined });
+  A.deepEqual(old.nodes[LK], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newStairs, true); A.equal(old.play.form, 'Beneath My Feet');
+  old = await oldSave({ [LK]: ['root'] }, LK, [], { stairs: undefined }); A.equal(old.newStairs, false);
+  old = await oldSave({ [LK]: CLIMB }, LK); A.deepEqual(old.nodes[LK], CLIMB); A.equal(old.newStairs, false); // over every other step, and Shame alone opens the door
+  A.deepEqual((await oldSave({ [LK]: CLIMB.filter(n => n !== 'Shame').concat('Rain of Heels') }, LK)).nodes[LK], CLIMB.filter(n => n !== 'Shame' && n !== 'cap').concat('Rain of Heels')); // Rain of Heels doesn't
+  A.deepEqual((await oldSave({ [LK]: ['root', 'Flicker Kick', 'Is That All?', 'The Sleeve Falls Back', 'Two Kicks'] }, LK)).nodes[LK], ['root', 'Flicker Kick', 'Is That All?']); // never over two
   const HC = 'Howl of the Cursed';
-  old = await oldSave({ [LK]: ['root', 'Hands in Sleeves', 'Sweep'] }, LK);
-  A.deepEqual(old.nodes[LK], ['root', 'Hands in Sleeves']); // its XP comes back
+  // Empty Palms as open hands (31 December 2026): the Form stays, and so does Wisdom for Twenty Five Purities
+  const EP = 'Empty Palms', GATHER = ['root', 'Wisdom', 'Made for Monsters', 'Bell Across the Yard', 'Restraint', 'The Great Palm', 'Emptiness', "YISUN's Open Palm", 'Turn the Point', 'cap'];
+  old = await oldSave({ [EP]: ['root', 'Wisdom', 'Two Fingers', 'The Great Palm', "Ovis' Palm"] }, EP, ['t:' + EP + ":Ovis' Palm"], { palms: undefined });
+  A.deepEqual(old.nodes[EP], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newPalms, true); A.equal(old.play.form, 'Aligned Meridians');
+  old = await oldSave({ [EP]: ['root', 'Wisdom', 'Restraint'], 'Twenty Five Purities Path': ['root', 'Still Water', 'Font and Palm'] }, EP, [], { palms: undefined }); A.deepEqual(old.nodes[EP], ['root', 'Wisdom']);
+  old = await oldSave({ [EP]: ['root'] }, EP, [], { palms: undefined }); A.equal(old.newPalms, false);
+  old = await oldSave({ [EP]: GATHER }, EP); A.deepEqual(old.nodes[EP], GATHER); A.equal(old.newPalms, false); // the calm way up
+  A.deepEqual((await oldSave({ [EP]: ['root', 'Bell Across the Yard', 'The Great Palm', 'No Wasted Palm', 'Every Palm Lands'] }, EP)).nodes[EP], ['root', 'Bell Across the Yard', 'No Wasted Palm', 'Every Palm Lands']); // one palm beneath isn't enough on the right
   // Rider of the Endless Path as a road like an 8, and Shivering Arrow as a bow (31 December 2026): an old rider or archer keeps the Form
   // and what another tree needs, and gets the rest back, once
   const RI = 'Rider of the Endless Path', SA = 'Shivering Arrow';
@@ -207,8 +216,6 @@ const srv = http.createServer((q, s) => {
   const FS = 'Flying Snow', ARMS = ['root', 'Fingertip Push', 'High Ground Always', 'Leap the Field', 'Flight', 'Weightless Blade', 'Snow Settles', 'Light Again', 'cap'];
   old = await oldSave({ [FS]: ['root', 'On One Leaf', 'Snow Veil', 'Drift Aside', 'Hailstone', 'Descend'] }, FS, ['t:' + FS + ':Descend'], { flake: undefined });
   A.deepEqual(old.nodes[FS], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newFlake, true); A.equal(old.play.form, 'Light Body');
-  old = await oldSave({ [FS]: ['root', 'Fingertip Push', 'On One Leaf', 'Ride the Gust'], [LK]: ['root', 'Flicker Kick', 'Two Kicks', 'Kicked Off the Leaf'] }, LK, [], { flake: undefined });
-  A.deepEqual(old.nodes[FS], ['root', 'Fingertip Push']); A(old.nodes[LK].includes('Kicked Off the Leaf'), 'the kick off the leaf stays'); A.equal(old.newFlake, true);
   old = await oldSave({ [FS]: ['root'] }, FS, [], { flake: undefined }); A.equal(old.newFlake, false);
   old = await oldSave({ [FS]: ARMS }, FS); A.deepEqual(old.nodes[FS], ARMS); A.equal(old.newFlake, false); // one whole arm, across the ring, and out to the next tip
   A.deepEqual((await oldSave({ [FS]: ['root', 'High Ground Always', 'Weightless Blade', 'Snow Settles', 'Descend'] }, FS)).nodes[FS], ['root', 'Descend']); // two on the ring can't hold each other up

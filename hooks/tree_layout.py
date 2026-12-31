@@ -173,8 +173,8 @@ def layout(t):
         cross = ["needs %s (%s)" % ("Form" if a["n"] == "root" else a["n"], a["t"].split(":")[0]) for g in n["needs"] for a in g if a["t"]]
         make_box(n["name"], n["name"], kind, cls, n["tier"], n["branch"], cross)
         boxes[n["name"]]["need"] = " or ".join(n.get("weapon") or [])  # attack tag (equipment.md#attack-tags), in the corner
+    named = side or t["capstone"].get("needs") and not t.get("wings")
     keysn = t["capstone"].get("keys", 2)
-    named = side or t["capstone"].get("needs") and not t.get("wings")  # it names the abilities it needs
     make_box("cap", t["capstone"]["name"], "Capstone" if named else "Capstone · %d keystones" % keysn, "cap", 5, mid_branch)
     boxes["cap"]["need"] = " or ".join(t["capstone"].get("weapon") or [])
 

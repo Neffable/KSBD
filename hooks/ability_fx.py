@@ -280,7 +280,7 @@ ATK_OK = {"weight", "leapIn", "fist", "blast", "flat", "halo6", "take", "kind", 
           "after", "area", "half", "mainFull", "sunder", "hatred", "drain", "gain", "noInt", "move", "slay",
           "critSt", "uses", "guardMinus", "to", "x", "once", "noFlame", "guiltySt", "unconceal", "banish", "hatredAny", "hazx2",
           "strip", "full", "noLeave", "dmgFoes", "breakFeat", "dispel", "unbind",
-          "set", "brk", "mobMore", "selfDmg", "bothDmg", "bothPush", "bothSt", "plus", "guard2", "pressDry", "curseVs", "untilAct", "stTurns", "crash", "crashFoe", "nearSt",
+          "set", "brk", "mobMore", "selfDmg", "bothDmg", "plus", "guard2", "pressDry", "curseVs", "untilAct", "stTurns", "crash", "crashFoe", "nearSt",
           "mainSt", "chain", "landPress", "noReturn", "areaR", "dry", "knee", "cripple",  # Medicine Palm's Presses, Cripple the Arm
          
           # rush: move, Press and perhaps a Strike in one action
@@ -941,9 +941,8 @@ PASSIVES = [
      lambda m: [P("reach", n=BAND[m.group(1)], on="press"), P("trig", on="pressHit", what="flame", n=1, **{"if": ["far"]})]),
     (r"A Press that hits also makes the target lose (\d) Flame", lambda m: P("trig", on="pressHit", what="drain", n=int(m.group(1)))),
     (r"A Press that hits a foe you've made Immobile gives \+(\d) Flame", lambda m: P("trig", on="pressHit", what="flame", n=int(m.group(1)), **{"if": ["tSt:Immobile"]})),
-    (r"If both kicks of Two Kicks are at the same foe, it's also Dazed, once a fight for each foe", lambda m: rider("Two Kicks", bothSt=["Dazed"])),
     (r"(?:Your )?(?:Strikes|Strikes that hit) (?:that hit )?make the target " + STLIST, lambda m: P("onhit", on="strike", st=stlist(m.group(1)))),
-    (r"(?:Kick Them While Down: )?\+(\d) to hit Prone foes", lambda m: P("hit", n=int(m.group(1)), on="attack", **{"if": ["tSt:Prone"]})),
+    (r"(?:Kick Them While Down: |You get )?\+(\d) to hit Prone foes", lambda m: P("hit", n=int(m.group(1)), on="attack", **{"if": ["tSt:Prone"]})),
     (r"Your free move covers two bands", lambda m: P("freeMove", n=2)),
     (r"Sprint is free once per turn", lambda m: P("freeSprint", n=1)),
     (r"No interrupts can be used against you during your turn, except for a clash of wills", lambda m: P("noIntVs", n=1)),
@@ -1130,14 +1129,15 @@ LINKS = [
     # Empty Palms
     (r"Your Strikes deal \+2 damage to anything bigger than you: devils unbound, monsters, Legends and foes of a higher Tier",
      P("dmg", n=2, on="strike", **iff("bigger", "form:Aligned Meridians"))),
-    (r"In Aligned Meridians, they reach one band further than your Strikes", NOTE),  # airReach in play.js
-    (r"If Ovis' Palm pushes the target into a hazard or another foe, both take damage equal to your damage bonus", rider("Ovis' Palm", crash="E")),
-    (r"After Ovis' Palm, you can move one band any way you like, for free, ignoring Withdraw", rider("Ovis' Palm", after="move")),
-    (r"Little-Finger Parry works on a roll of 3-6", irider("Little-Finger Parry", set={"chance": 3})),
-    (r"Little-Finger Parry can protect an ally at Close instead of you", irider("Little-Finger Parry", set={"who": "any", "r": 0})),
+    (r"In Aligned Meridians, they reach one band further than your Strikes, and a foe that isn't at Close can't clash your Strikes", NOTE),  # airReach and strikeAll in play.js
+    (r"From Tier II, a Press that hits from Medium also pushes the target one band", P("push", on="press", n=1, **iff("farDef", "tier:2"))),
+    (r"From Tier III, if it pushes the target into a hazard or another foe, both take damage equal to your damage bonus", rider("Ovis' Palm", crash="E", **iff("tier:3"))),
+    (r"From Tier II, it works on 3-6", irider("Little-Finger Parry", set={"chance": 3}, **iff("tier:2"))),
+    (r"From Tier III, it can protect an ally at Close instead of you", irider("Little-Finger Parry", set={"who": "any", "r": 0}, **iff("tier:3"))),
     (r"When a foe at Close misses you, push it one band away", P("trig", on="missed", what="pushSrc", n=1, **iff("close"))),
-    (r"The foe Knees and Jabs pushes also takes 2 damage", P("trig", on="missed", what="hurtSrc", n=2, **iff("close"))),
-    (r"Made for Monsters adds your Tier in damage instead of 2", P("dmg", n="T-2", on="strike", **iff("bigger", "form:Aligned Meridians"))),
+    (r"From Tier III, it also takes 2 damage, and your free move ignores Withdraw",
+     [P("trig", on="missed", what="hurtSrc", n=2, **iff("close", "tier:3")), P("freeWithdraw", n=1, **iff("tier:3"))]),
+    (r"From Tier III, it's your Tier in damage instead of 2", P("dmg", n="T-2", on="strike", **iff("bigger", "form:Aligned Meridians", "tier:3"))),
     # Krayu Mat and Aguray Mat
     (r"When the flower closes at the start of your next turn, every foe within Short burns again for your Tier, ignoring Armor", tag("bloomShuts")),
     # Twenty Five Purities / Pattram and others
@@ -1153,19 +1153,22 @@ LINKS = [
     # Two Kicks and the kicking trees
     (r"Your first Press each fight gives 1 more Contempt", P("pressContempt", n=1, on="press", once="fight")),
     (r"None of your Presses can be answered by an interrupt", P("noInt", n=1, on="press")),
-    (r"If both kicks of Two Kicks are at the same foe, you may also push it one band", rider("Two Kicks", bothPush=1)),
-    (r"After Rain of Heels moves you, make one Press against a foe at Close to where you land", rider("Rain of Heels", landPress=1)),
+    # what a second kick does is in play.js: headOff
+    (r"When your kicks hit the same foe twice in a turn, you may push it one band", tag("headOff")),
+    (r"Once a fight for each foe, it's also Dazed", NOTE),
+    (r"From Tier V, after it moves you, make one more Press against a foe at Close to where you land", rider("Rain of Heels", landPress=1, **iff("tier:5"))),
     # what a miss does is in play.js: prideMiss, scornHate, mocked, shameOn
     (r"A foe whose attack misses you gains Hatred of you until the end of its next turn", tag("scornMiss")),
-    (r"A foe you Press gains the same Hatred", tag("scornPress")),
+    (r"From Tier II, so does a foe you Press, and foes with Hatred of you take a curse on Strikes against you",
+     [tag("scornPress", **iff("tier:2")), P("curseIn", n=1, **iff("aHatred", "tier:2"))]),
     (r"When a foe misses you, it can't clash with you or use an interrupt against you until the end of your next turn", tag("mock")),
-    (r"Your Strikes against a foe you've mocked also get \+1 boon", P("boon", n=1, on="strike", **iff("tMocked"))),
+    (r"From Tier III, your Strikes against it also get \+1 boon", P("boon", n=1, on="strike", **iff("tMocked", "tier:3"))),
     (r"The first time each foe misses you in a fight, it can't attack anyone but you until the end of its next turn", tag("shame")),
     (r"At the start of your turn, gain 1 Contempt if two or more foes are at Close", P("trig", on="turn", what="contempt", n=1, **iff("crowd:2"))),
-    (r"After a Press hit this turn, your kicks also reach Short when you Strike", P("reach", n=1, on="strike", tag="Unarmed", **iff("pressHit"))),
-    (r"A Press that hits from Short also pulls the target to Close", P("pullClose", n=1, on="press", **iff("far"))),
-    (r"Sweep also knocks Prone a second foe at Close to the target", rider("Sweep", nearSt=["Prone"])),
-    (r"[Ww]hile an ally is at Close to your target, your Press from Short gives 1 more Contempt", P("pressContempt", n=1, on="press", once="round", **iff("tAllyClose", "far"))),
+    (r"From Tier II, after a Press hit this turn your kicks also reach Short when you Strike, and a Press that hits from Short pulls the target to Close",
+     [P("reach", n=1, on="strike", tag="Unarmed", **iff("pressHit", "tier:2")), P("pullClose", n=1, on="press", **iff("far", "tier:2"))]),
+    (r"You can't be knocked Prone yourself, and difficult features never slow you", [P("immune", st=["Prone"]), P("nodiff", n=1)]),
+    (r"From Tier III, Sweep also knocks Prone a second foe at Close to the target", rider("Sweep", nearSt=["Prone"], **iff("tier:3"))),
     # Head of John
     (r"Your first Headbutt that hits each foe in a fight deals your Tier in extra damage", P("dmg", n="T", on="strike", **iff("tUnbutted"))),
     (r"Your first Headbutt that crits on each foe in a fight leaves it Stunned", rider("Headbutt", critSt=["Stunned"], critOnce=1)),
@@ -1277,8 +1280,7 @@ CODED = {
     # Shivering Arrow
     "Whiskers Blown Off", "Blown Aside", "Over the Horizon", "Say It Aloud", "Peregrine's Eye",
     # Leisure Kicks
-    "Beneath My Feet", "Fine Silk", "The Sleeve Falls Back", "They All Saw That", "Wipe Your Hands", "Not Worthy After All", "Both Hands",
-    "Out of Nowhere", "Nobody Gets Up",
+    "Beneath My Feet", "Fine Silk", "The Sleeve Falls Back", "They All Saw That", "Both Hands", "Nobody Gets Up",
     # Invincible Heavy Crashing Wave
     "Rising Tide", "High Tide", "Undertow", "Breaking Wave", "Heavy Crash", "One Hundred Thirty", "Second Wave",
     "Old Friend, the Jug", "Nothing to Cling To", "Nowhere Left to Fall", "The First Step to Royalty",
@@ -1289,7 +1291,7 @@ CODED = {
     "Train Until You Vomit", "Three Monks",
     # Empty Palms
     "Aligned Meridians", "No Wasted Palm", "A Palm for Everyone", "Every Palm Lands", "Too Many to Count", "Empty Palm Vanquishes the Wicked",
-    "It Looked Like Nothing", "No Sky for the Wicked", "Restraint", "The Great Palm", "Handprint in the Street", "The First Palm",
+    "The Great Palm", "Handprint in the Street", "The First Palm",
 }
 
 

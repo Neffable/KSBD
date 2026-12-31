@@ -103,7 +103,7 @@ OWN_WORDS = {
     "Twenty Five Purities Path": r"\bClarity\b|\bthe eye\b|\bclear moment\b|\bStill Water\b",
 }
 # ...and these, which name such a thing but do something without it too
-OWN_NOT = {"Kettle Body", "High Ground Always", "Fingertip Push", "Nowhere to Hide", "Pin", "Tyrant's Bane", "Seeking Flight", "Between You and the Blade", "Spin Step", "Past Your Ear", "Will in the Bullet"}
+OWN_NOT = {"Flicker Kick", "Den of Sin", "Kettle Body", "High Ground Always", "Fingertip Push", "Nowhere to Hide", "Pin", "Tyrant's Bane", "Seeking Flight", "Between You and the Blade", "Spin Step", "Past Your Ear", "Will in the Bullet"}
 
 
 def own_form(tree, form, node):
@@ -568,7 +568,7 @@ def parse_trees(docs, fname, kind):
             if n["type"] == "Upgrade" and kinds.get(n["upgrades"]) not in (None, "Passive", "Interrupt", "Upgrade"):
                 n.pop("own", None)
         t["branches"], t["nodes"] = branches, nodes
-        named = side or t.get("wings") or "**Capstone (Tier V, needs " in body  # it names the nodes it needs, not how many keystones
+        named = "**Capstone (Tier V, needs " in body  # it names the nodes that open it: the companion arts, Krayu Mat, Leisure Kicks
         wants = r"needs ([^)]+)" if named else r"(\w+) keystones?(?: and the tricks of (?:six) clans)?"
         cm = re.search(r"^\*\*Capstone \(Tier V, " + wants + r"\):\*\*\s+\*\*(.+?)\*\*(?: · ([A-Za-z +]+))?:\s*(.*)$", body, flags=re.M)
         _need(cm and (named or cm.group(1) in COUNTS), where, "the capstone")
