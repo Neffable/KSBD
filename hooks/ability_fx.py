@@ -1250,7 +1250,7 @@ CODED = {
     "Train Until You Vomit", "Three Monks",
     # Empty Palms
     "Aligned Meridians", "No Wasted Palm", "A Palm for Everyone", "Every Palm Lands", "Too Many to Count", "Empty Palm Vanquishes the Wicked",
-    "It Looked Like Nothing", "No Sky for the Wicked", "Thirty Paces", "Forty Paces", "A Third Palm", "The Great Palm", "Handprint in the Street", "The First Palm",
+    "Flurry of Palms", "No Sky for the Wicked", "Thirty Paces", "Forty Paces", "A Third Palm", "The Great Palm", "Handprint in the Street", "The First Palm",
 }
 
 
