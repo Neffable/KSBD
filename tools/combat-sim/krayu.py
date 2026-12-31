@@ -30,7 +30,7 @@ ORDER = {
              'Ten Thousand Places', 'Holy Fire Burns Deep', 'From Both Sides', 'First Feather', 'Descend Like Judgment', 'Fold Back In', 'Long Feathers'],
     'aguray': ['Soul for Tinder', 'Petal Shield', 'Falling Petals', 'Pyre', 'Stiff Sadness', "What's Left Burns Hotter", 'Light Before the Dark', 'Burn Brighter',
                'The Holy Plum Blossom', 'Blinding Bloom', 'Second Petal', 'Primal Movement', 'Grief Becomes Fire', 'Twin Soul Form', 'Soul Leads']}
-K = dict(primal=1, near=1, cap=3, rush=1, hop=0, spare=0, dive='grow', law=1, halve=1, petal=1, second=1, hands='big', wind='grow', fire=0, blow=2, defn=1, keys=1)  # keys=0: a keystone gives its Form nothing, as since 30 December 2026
+K = dict(primal=1, near=1, cap=3, rush=1, hop=0, spare=0, dive='grow', law=1, halve=1, petal=1, second=1, hands='big', wind='grow', fire=0, blow=2, defn=1, keys=1, hold=1, hold_when='hurt', open=2)  # hold: Tiers of soul to keep the flower open another round (0: never); keys=0: a keystone gives its Form nothing, as since 30 December 2026
 TOUGH = {'party': 1, 'solo': 1.25}  # foes' HP, so that the angel doesn't win nearly every fight alone
 BOUND = re.compile(r'undead|corpse|skeleton|risen|ghost|golem|construct|summon|bound by', re.I)
 HUGE = re.compile(r'\b(giant|huge|enormous|towering|colossal|house-sized|immense|gigantic)\b', re.I)
@@ -46,7 +46,7 @@ def make(u, era, build, T, mods):
         else:
             a, v = x.split('=')
             u.k[a] = int(v) if v.lstrip('-').isdigit() else v
-    u.base_reach, u.shown, u.cost, u.ashes, u.whole, u.free_burn, u.grief = u.reach, 0, 0, 0, u.maxHP, False, False
+    u.base_reach, u.shown, u.cost, u.ashes, u.whole, u.free_burn, u.grief, u.sat = u.reach, 0, 0, 0, u.maxHP, False, False, False
     if 'Old Shell' in u.nodes:
         u.vig = min(u.vigmax, u.vig + (T + 1) // 2)
     if 'Made Against Giants' in u.nodes:
@@ -87,10 +87,31 @@ class Fight(table.Fight):
                 r = 2
         u.reach = max(u.base_reach, r)
 
+    def move_toward(self, u, t, free=True):
+        was = band(u, self.me)
+        out = super().move_toward(u, t, free)
+        if out and u.side == 'foe' and self.me.once['bloom_due'] and self.me.k['hold'] and self.me.alive() and was > 1 >= band(u, self.me):
+            self.damage(u, 2 * self.me.T, self.me)  # it walks into the flower
+        return out
+
+    def pc_policy(self, u, t, acts):
+        if not (u is self.me and u.nodes and u.sat):
+            super().pc_policy(u, t, acts)
+
     def start_turn(self, u):
         acts = super().start_turn(u)
         if u is not self.me or not u.nodes or not u.alive():
             return acts
+        u.sat = False
+        if u.k['hold'] and u.once['bloom_due'] and acts:
+            safe = [p for p in self.pcs if p is not u and p.alive() and band(p, u) <= 1]
+            hurt = u.k['hold_when'] == 'any' or any(p.bloodied() for p in [u, *safe])
+            if safe and hurt and self.burn(u.k['hold'] * u.T):  # it sits, and the flower stays open
+                u.once['held'] += 1
+                u.sat = True
+                for p in [u, *safe]:
+                    p.aguray_by = u
+                return 0
         low = u.HP * 3 <= u.maxHP
         if low and u.shown >= 2 and self.n('Fold Back In') and not u.once['fold']:
             u.once['fold'] = 1
@@ -110,7 +131,7 @@ class Fight(table.Fight):
                     acts -= 1
         self.set_reach(u)
         big = [f for f in self.close(1)]
-        if acts and self.n('The Holy Plum Blossom') and self.lit(u) and not u.once['plum'] and sum(1 + (f.turns > 1) for f in big) >= 2 and self.burn(3 * u.T):
+        if acts and self.n('The Holy Plum Blossom') and self.lit(u) and not u.once['plum'] and sum(1 + (f.turns > 1) for f in big) >= u.k['open'] and self.burn(3 * u.T):
             u.once['plum'] = 1
             acts -= 1
             for p in self.pcs:

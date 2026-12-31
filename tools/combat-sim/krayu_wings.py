@@ -106,7 +106,7 @@ def make(u, era, build, T, mods):
     if 'Old Shell' in u.nodes and 'Old Shell' not in names:  # krayu.py handed these out for its own list
         u.vig -= min(u.vigmax, (T + 1) // 2)
     u.feats.pop('Made Against Giants', None)
-    u.nodes = names
+    u.nodes = {n for n in names if '-' + n not in mods}
     if 'Made Against Giants' in names:
         u.feats['Made Against Giants'] = 1
     if 'Old Shell' in names:
