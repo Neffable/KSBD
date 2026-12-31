@@ -73,14 +73,15 @@ window.KSBDArena = function (api, camp) {
   var COIN = 10, BOSSCOIN = 20, HARDCOIN = 5, QUICK = 6, FAST = 3, PURSE = { purse: 20, chest: 45 };
   // what the shop asks, by the item's key in PRIZES or EXTRA; ASKS for one that isn't here. Rare ones aren't for sale (equipment.md)
   var EXTRA = { charge: "Black powder charge", wine: "Wine of Lam", talisman: "Paper talisman" }, ASKS = 15;
-  var COSTS = { smoke: 10, wraps: 10, hook: 10, brew: 12, poison: 12, egg: 12, dust: 15, salts: 15, liar: 15, furnace: 15, wine: 15, fort: 20, net: 20, charge: 20, talisman: 25 };
+  var COSTS = { smoke: 10, wraps: 10, hook: 10, brew: 12, poison: 12, egg: 12, dust: 15, salts: 15, liar: 15, furnace: 15, wine: 15, fort: 20, net: 20, charge: 20, talisman: 25, word: 10, nail: 12, biscuit: 12, marbles: 12, tattle: 15, knot: 15, hush: 20 };
   var PRIZES = {
     purse: "A purse of " + PURSE.purse + " guilders", chest: "A chest of " + PURSE.chest + " guilders",
     xp1: "+1 XP each", xp3: "+3 XP each", rest: "Full HP for everyone, as far as Wounds allow", wound: "One Wound healed for each hero", relic: "A relic for each hero",
     brew: "Herbal brew", poison: "Blade poison", dust: "Fire dust", smoke: "Smoke pellet",
     wraps: "Pilgrim's wraps", salts: "Devil-sneeze salts", liar: "Liar's knucklebone", hook: "Thief's skyhook", fort: "Pocket fortress", furnace: "Bottled furnace", net: "Heaven-fisher's net", egg: "Thunder egg",
-    pearl: "Breath pearl", martyr: "Paper martyr"
-  }, RARE = ["pearl", "martyr"], ITEMS = ["brew", "poison", "dust", "smoke", "wraps", "salts", "liar", "hook", "fort", "furnace", "net", "egg"].concat(RARE);
+    pearl: "Breath pearl", martyr: "Paper martyr",
+    nail: "Grudge nail", biscuit: "Bell-metal biscuit", word: "Unforgivable word", marbles: "Widow's marbles", hush: "Bottled silence", tattle: "Tattletale powder", knot: "Hungry knot", refund: "Undertaker's refund"
+  }, RARE = ["pearl", "martyr", "refund"], TEAM = ["word", "refund"], /* no use to a hero alone */ ITEMS = ["brew", "poison", "dust", "smoke", "wraps", "salts", "liar", "hook", "fort", "furnace", "net", "egg", "nail", "biscuit", "word", "marbles", "hush", "tattle", "knot"].concat(RARE);
   // the creator's quick-start templates in order, with the Conviction trigger nearest each hero's own
   var READY = { cutter: [0, "declared"], monk: [1, "avenge"], boss: [2, "fell"], angel: [3, "protect"], white: [4, "signature"], hunter: [5, "fell"] };
 
@@ -244,7 +245,7 @@ window.KSBDArena = function (api, camp) {
   }
   // what's behind each gate: the usual battle with something small, or a harder one with something better
   function prize(a, hard) {
-    var ks = standing(), its = ITEMS.filter(function (x) { return x !== "brew" || !ks.some(BAG.fasts); }), luck = Math.random(), l = hard ? ["xp3", "chest"] : luck < 0.2 ? ["xp1"] : luck < 0.4 ? ["purse"] : its.concat(its.filter(function (x) { return RARE.indexOf(x) < 0; })); // the rare ones half as often
+    var ks = standing(), its = ITEMS.filter(function (x) { return (x !== "brew" && x !== "biscuit" || !ks.some(BAG.fasts)) && (ks.length > 1 || TEAM.indexOf(x) < 0); }), luck = Math.random(), l = hard ? ["xp3", "chest"] : luck < 0.2 ? ["xp1"] : luck < 0.4 ? ["purse"] : its.concat(its.filter(function (x) { return RARE.indexOf(x) < 0; })); // the rare ones half as often
     if (hard) {
       if (ks.some(function (k) { return (UI.setup.hp || {})[k]; })) l.push("rest");
       if (ks.some(wounds)) l.push("wound", "wound");
@@ -785,9 +786,11 @@ window.KSBDArena = function (api, camp) {
   function shopOpen() { if (NET.guest) return !!(theirRun && theirRun.shop); var r = run(); return !!r && !r.arena.over && !gone && !mine(); }
   // who this player buys for
   function buyers() { return !shopOpen() ? [] : NET.guest ? Object.keys(theirRun.heroes).filter(function (k) { return HEROES[k] && !theirRun.heroes[k].out && theirRun.heroes[k].by === NET.me; }) : yours(); }
-  // what's on the shelf: the arena's items and three more, but nothing rare. The cheapest first
+  // what's on the shelf: the arena's items and three more, but nothing rare,
+  // and nothing that needs an ally while there's one hero left. The cheapest first
   function shelf() {
-    return ITEMS.filter(function (x) { return RARE.indexOf(x) < 0; }).concat(Object.keys(EXTRA)).map(function (x) { var n = PRIZES[x] || EXTRA[x]; return { id: x, name: n, says: BAG.says(n), cost: COSTS[x] || ASKS }; }).filter(function (x) { return x.says; }).sort(function (a, b) { return a.cost - b.cost || a.name.localeCompare(b.name); });
+    var alone = (NET.guest ? Object.keys((theirRun || {}).heroes || {}).filter(function (k) { return !theirRun.heroes[k].out; }) : run() ? standing() : []).length === 1;
+    return ITEMS.filter(function (x) { return RARE.indexOf(x) < 0 && !(alone && TEAM.indexOf(x) >= 0); }).concat(Object.keys(EXTRA)).map(function (x) { var n = PRIZES[x] || EXTRA[x]; return { id: x, name: n, says: BAG.says(n), cost: COSTS[x] || ASKS }; }).filter(function (x) { return x.says; }).sort(function (a, b) { return a.cost - b.cost || a.name.localeCompare(b.name); });
   }
   // why this hero can't buy it, or ""
   function noBuy(k, x) { var short = x.cost - purseOf(k); return BAG.unfit(k, x.name) || (BAG.packOf(k).items.length >= BAG.most ? "Bag full" : short > 0 ? short + " short" : ""); }
