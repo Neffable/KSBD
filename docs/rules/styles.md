@@ -146,7 +146,7 @@ One act, perfected: cutting down your opponent. The tree rewards single, decisiv
 | III | **Ahead of the Blade** | Upgrade of *Clean Line* | Clean Line + Through the Guard | If you have more Flame than a foe once you've Pressed it, that Press gives two stacks of The Line. |
 | III | **Cut Before the Bow** | Passive | Blade at Rest | When a fight starts, move up to two bands and make a Strike before the first round. That Strike ignores Guard. Your first turn then has one action instead of two. |
 | III | **Never Fully Drawn** | Upgrade of *Return to the Scabbard* | Return to the Scabbard | Return to the Scabbard can be used twice a fight. |
-| IV | **Meti's Infinite Edge** | Passive | Divide the Many or Guard Means Nothing | On a crit, make a second Strike against another foe at no Flame cost, wagering what you just spent. |
+| IV | **Meti's Infinite Edge** | Passive | Divide the Many or Guard Means Nothing or Cut Before the Bow | On a crit, make a second Strike against another foe at no Flame cost, wagering what you just spent. |
 | IV | **Unbroken Stream** | Upgrade of *Meti's Infinite Edge* | Meti's Infinite Edge | Meti's Infinite Edge also triggers on any Declared Strike that hits. |
 
 **Branch: Imperceptible Step** (movement). Keystone **Imperceptible**.
@@ -178,7 +178,7 @@ One act, perfected: cutting down your opponent. The tree rewards single, decisiv
 | III | **Cut Between Moments** | Passive | Sever Reach + Afterimage | Once a round, when you use an interrupt, a foe at Close loses 1 Flame. |
 | III | **One Step, One Cut** | Active · Free | Sever Reach | Once a fight, make an extra free move just before you Strike. |
 | III | **Cut the Spell** | Interrupt · Bladed | Cut the Word | When an Art power, or a Strike from Short or further, targets you or an ally at Close, you can clash it. An Art power's wager is the Flame it cost. |
-| IV | **Sever Fate** | Gambit (4 Flame) | Cut the Word or Cut the Tendon | The target can't gain Flame until your next turn. |
+| IV | **Sever Fate** | Gambit (4 Flame) | Cut the Word or Cut the Tendon or One Step, One Cut | The target can't gain Flame until your next turn. |
 
 **Capstone (Tier V, two keystones):** **Bladeless Cut**: there is no such thing as a sword. Your Bladed Strikes reach Long. To Strike further, spend 1 Flame for each band past Long, on top of your wager.
 

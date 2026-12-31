@@ -202,34 +202,35 @@ def _down(at, boxes, a, b, w, side, gap, drop, foot=0):
 # Where each node goes. Division is on the left half of the page, Severance on the right,
 # and Imperceptible Step runs down the inside of the cut: its places are [step across from the middle of the cut, y].
 CUT_WIDE = {
-    "Clean Line": (383, 196), "Blade at Rest": (530, 196), "Ryam's Lesson": (128, 376), "All or Nothing": (280, 376), "Return to the Scabbard": (426, 384),
-    "Through the Guard": (138, 492), "Ahead of the Blade": (124, 612), "Divide the Many": (290, 596), "Cut Before the Bow": (238, 706), "Meti's Infinite Edge": (88, 868),
+    "Clean Line": (310, 196), "Blade at Rest": (500, 196), "Ryam's Lesson": (94, 376), "Through the Guard": (244, 408), "Return to the Scabbard": (434, 376), "All or Nothing": (94, 482),
+    "Ahead of the Blade": (94, 602), "Divide the Many": (274, 602), "Cut Before the Bow": (232, 712), "Meti's Infinite Edge": (88, 868),
     "Half-Step": (0, 204), "Unhurried Feet": (0, 288), "Afterimage": (0, 390), "Sever the Distance": (0, 492), "Between Moments": (0, 584), "The Life Cut": (0, 684), "Imperceptible": (0, 868),
-    "Cut the Thread": (914, 196), "Find the Seam": (1066, 196), "Sever Reach": (804, 376), "Draw the Line": (978, 440), "Cut Between Moments": (676, 604), "One Step, One Cut": (840, 604),
-    "Cut the Tendon": (614, 716), "Cut the Word": (774, 716), "Cut the Spell": (920, 800), "Sever Fate": (516, 868)}
+    "Find the Seam": (914, 196), "Cut the Thread": (1066, 196), "Draw the Line": (990, 368), "Sever Reach": (880, 474), "Cut Between Moments": (676, 604),
+    "Cut the Tendon": (640, 716), "One Step, One Cut": (790, 716), "Cut the Word": (940, 716), "Cut the Spell": (1016, 796), "Sever Fate": (516, 868)}
 CUT_TALL = {
     "Clean Line": (104, 146), "Blade at Rest": (176, 146), "Ryam's Lesson": (37, 290), "All or Nothing": (105, 290), "Through the Guard": (56, 386), "Return to the Scabbard": (122, 386),
     "Ahead of the Blade": (37, 486), "Divide the Many": (104, 486), "Cut Before the Bow": (84, 582), "Meti's Infinite Edge": (48, 716),
     "Half-Step": (0, 146), "Unhurried Feet": (3, 222), "Afterimage": (0, 307), "Sever the Distance": (2, 392), "Between Moments": (0, 470), "The Life Cut": (4, 552), "Imperceptible": (0, 716),
-    "Cut the Thread": (324, 146), "Find the Seam": (307, 226), "Sever Reach": (289, 312), "Draw the Line": (327, 390), "Cut Between Moments": (260, 486), "One Step, One Cut": (325, 486),
-    "Cut the Tendon": (240, 572), "Cut the Word": (305, 572), "Cut the Spell": (322, 650), "Sever Fate": (212, 716)}
-# Where a line bends on its way: on the page, or [side, y] down one side of the cut
+    "Cut the Thread": (324, 146), "Find the Seam": (307, 226), "Draw the Line": (314, 304), "Sever Reach": (289, 390), "Cut Between Moments": (260, 480), "Cut the Word": (330, 480),
+    "Cut the Tendon": (244, 560), "One Step, One Cut": (308, 560), "Cut the Spell": (331, 640), "Sever Fate": (212, 716)}
+# Where a line bends on its way: on the page, or [side, y] down one side of the cut.
+# On the page (not inside the narrow cut) no two lines cross: a new link should keep it so.
 CUT_BENDS_WIDE = {
-    ("Clean Line", "Through the Guard"): [(204, 340), (204, 412)], ("Clean Line", "Ahead of the Blade"): [(204, 340), (208, 520)], ("Clean Line", "Divide the Many"): [(353, 330), (353, 450)],
-    ("Blade at Rest", "Cut Before the Bow"): [(502, 345), (498, 414), (420, 508), (370, 580), (362, 632)], ("Through the Guard", "Meti's Infinite Edge"): [(206, 580), (206, 620), (152, 710)],
-    ("Divide the Many", "Meti's Infinite Edge"): [(152, 710)], ("Half-Step", "Afterimage"): [("l", 288)], ("Half-Step", "Sever the Distance"): [("l", 288), ("l", 390)],
+    ("Clean Line", "All or Nothing"): [(169, 350), (169, 400)], ("Clean Line", "Ahead of the Blade"): [(169, 350), (169, 450)], ("Through the Guard", "Ahead of the Blade"): [(179, 535)], ("Clean Line", "Divide the Many"): [(326, 340), (326, 470)],
+    ("Blade at Rest", "Cut Before the Bow"): [(350, 330), (350, 640)], ("Through the Guard", "Meti's Infinite Edge"): [(196, 570), (196, 630), (112, 730)],
+    ("Divide the Many", "Meti's Infinite Edge"): [(148, 735)], ("Half-Step", "Afterimage"): [("l", 288)], ("Half-Step", "Sever the Distance"): [("l", 288), ("l", 390)],
     ("Afterimage", "Between Moments"): [("l", 492)], ("Afterimage", "The Life Cut"): [("r", 492), ("r", 584)], ("Afterimage", "Imperceptible"): [("l", 492), ("l", 584), ("l", 684)],
     ("Between Moments", "Imperceptible"): [("l", 684)], ("Afterimage", "Cut Between Moments"): [("r", 480)],
-    ("Cut the Thread", "Cut the Word"): [(890, 340), (890, 460), (916, 560), (916, 630)], ("Sever Reach", "Cut the Tendon"): [(758, 560), (758, 630)], ("Sever Reach", "Cut the Word"): [(758, 560), (758, 640)],
-    ("root", "Unhurried Feet"): [("r", 204)]}
+    ("Find the Seam", "Sever Reach"): [(894, 368)], ("Cut the Thread", "Sever Reach"): [(1076, 380)], ("Cut the Thread", "Cut the Word"): [(1098, 380), (1098, 560)],
+    ("Sever Reach", "Cut the Tendon"): [(764, 604), (764, 620)], ("root", "Unhurried Feet"): [("r", 204)]}
 CUT_BENDS_TALL = {
     ("Clean Line", "Through the Guard"): [(71, 270), (71, 320)], ("Clean Line", "Ahead of the Blade"): [(71, 270), (71, 318), (23, 345), (23, 430)], ("Clean Line", "Divide the Many"): [(71, 270), (71, 320), (88, 352), (88, 420)],
     ("Blade at Rest", "Return to the Scabbard"): [(140, 280), (140, 318)], ("Blade at Rest", "Cut Before the Bow"): [(143, 270), (154, 345), (157, 420), (137, 490)],
-    ("Through the Guard", "Meti's Infinite Edge"): [(71, 455), (71, 505), (45, 575)], ("Divide the Many", "Meti's Infinite Edge"): [(45, 575)],
+    ("Through the Guard", "Meti's Infinite Edge"): [(71, 455), (71, 505), (32, 575)], ("Divide the Many", "Meti's Infinite Edge"): [(45, 575)],
     ("Half-Step", "Afterimage"): [("l", 222)], ("Half-Step", "Sever the Distance"): [("l", 222), (185, 264), (185, 346)], ("Afterimage", "Between Moments"): [("l", 392)], ("Afterimage", "The Life Cut"): [("r", 392), ("r", 470)],
     ("Afterimage", "Imperceptible"): [("l", 392), ("l", 470), ("l", 552)], ("Between Moments", "Imperceptible"): [("l", 552)], ("Afterimage", "Cut Between Moments"): [("r", 392)],
-    ("Cut the Thread", "Draw the Line"): [(347, 226), (347, 310)], ("Cut the Thread", "Sever Reach"): [(344, 226)], ("Cut the Thread", "Cut the Word"): [(348, 226), (359, 390), (359, 486)],
-    ("Sever Reach", "Cut the Tendon"): [(292, 440), (292, 510)], ("Sever Reach", "Cut the Word"): [(292, 440), (292, 510)], ("Sever Reach", "One Step, One Cut"): [(292, 418)], ("Find the Seam", "Draw the Line"): [(324, 300)],
+    ("Cut the Thread", "Draw the Line"): [(344, 226)], ("Cut the Thread", "Sever Reach"): [(352, 226), (352, 320)], ("Cut the Thread", "Cut the Word"): [(359, 226), (359, 400)], ("Find the Seam", "Sever Reach"): [(275, 304)],
+    ("Sever Reach", "Cut the Tendon"): [(294, 446), (294, 500)], ("Sever Reach", "One Step, One Cut"): [(294, 446), (294, 500)], ("Cut the Word", "Sever Fate"): [(345, 545), (345, 572), (272, 640)], ("Cut the Word", "Cut the Spell"): [(357, 560)],
     ("root", "Unhurried Feet"): [(285, 122), (285, 172)], ("root", "Find the Seam"): [("r", 150)]}
 
 
@@ -312,16 +313,21 @@ def _slash(t, tall, host):
             out += _text(x, y, ln, big, c, halo=halo)
             y += big * 1.08
         return out + _text(x, y - big * 1.08 + small * 1.4, theme, small, c2, serif=False, halo=halo, weight=600)
+
+    def key(x, y, long, size):  # what a dashed line means, under the title
+        d = f"M{x} {y}h{long}"
+        return (_path(d, "#3d0608", 3.4 if tall else 5.4) + _path(d, LOOKS["slash"]["ln"], 1.3 if tall else 1.8, more=' stroke-dasharray="5 4"')
+                + f'<text x="{x + long + size * .6:.0f}" y="{y + size * .35:.1f}" font-size="{size}" font-weight="600" fill="{cream}">Dashed: any one is enough</text>')
     if tall:
         over += say(62, 62, ["Division"], "hurts them", 13, 9.4) + say(336, 82, ["Severance"], "stops them", 8.9, 8.6)
-        over += say(mid(630) + 5, 618, ["Imperceptible", "Step"], "avoids them", 8.4, 8.4, "#1a0506", "#7a1414", "#fffdf4")
+        over += say(mid(630) + 9, 618, ["Imperceptible", "Step"], "avoids them", 8.4, 8.4, "#1a0506", "#7a1414", "#fffdf4")
         over += _text(188, 27, "Start", 11, cream, halo="") + _path("M206 23.5h12m-4 -3.5l4 3.5l-4 3.5", cream, 1.6)
-        over += _text(288, 836, "The Art", 21, cream, halo="") + _text(288, 860, "of Cutting", 21, cream, halo="")
+        over += _text(288, 836, "The Art", 21, cream, halo="") + _text(288, 860, "of Cutting", 21, cream, halo="") + key(206, 882, 22, 8.8)
     else:
         over += say(158, 100, ["Division"], "hurts them", 30, 14) + say(1035, 92, ["Severance"], "stops them", 30, 14)
-        over += say(mid(784) + 12, 770, ["Imperceptible", "Step"], "avoids them", 15.5, 12, "#1a0506", "#7a1414", "#fffdf4")
+        over += say(mid(784) + 24, 770, ["Imperceptible", "Step"], "avoids them", 15.5, 12, "#1a0506", "#7a1414", "#fffdf4")
         over += _text(656, 62, "Start", 21, cream, halo="") + _path("M690 55h26m-9 -7l9 7l-9 7", cream, 3)
-        over += _text(945, 950, "The Art", 56, cream, halo="") + _text(945, 1010, "of Cutting", 56, cream, halo="")
+        over += _text(945, 950, "The Art", 56, cream, halo="") + _text(945, 1010, "of Cutting", 56, cream, halo="") + key(836, 1042, 44, 14)
     look = dict(LOOKS["slash"], **({"fs": "9.6px"} if tall else {}))
     return _result("slash", w, h, boxes, chips, edges, art, over, look, inside=inside)
 
