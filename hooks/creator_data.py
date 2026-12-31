@@ -447,13 +447,16 @@ STAGES, WINGS, PETALS = 0, 1, 2
 ANY_OF = re.compile(r"^Any (two|three) of (.+)$")
 
 
+OR = re.compile(r"(?<!\bAll) or ")  # between two names, but not inside "All or Nothing"
+
+
 def _needs(cell):
     """'A or B + C (Other tree)' -> [[{"t": None, "n": "A"}, {"t": None, "n": "B"}], [{"t": "Other tree", "n": "C"}]].
     Groups joined by + are all required; names joined by 'or' are alternatives."""
     groups = []
     for grp in plain(cell).split(" + "):
         alts = []
-        for a in grp.split(" or "):
+        for a in OR.split(grp):
             m = re.match(r"^(.+?) \((.+)\)$", a.strip())
             alts.append({"t": m.group(2), "n": m.group(1)} if m else {"t": None, "n": a.strip()})
         groups.append(alts)

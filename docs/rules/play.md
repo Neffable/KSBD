@@ -230,7 +230,7 @@ Pick a Tier above the quick-start heroes on the setup screen to play the same si
 
 | Hero | Tier II | Tier III adds |
 | --- | --- | --- |
-| Mathra | Grace 4. *Still Mind*. Node *All or Nothing* | Grace 5. *Read the Line*. Nodes *Two Steps*, *Divide the Many* |
+| Mathra | Grace 4. *Still Mind*. Node *All or Nothing* | Grace 5. *Read the Line*. Nodes *Through the Guard*, *Steady Grip* |
 | Gub | Might 4. *Hundred Fists*. Node *Into the Next One* | Resolve 3. *Mockery*. Nodes *Heavier Than It Looks*, *Dedicated to Foolishness* |
 | Vorga | Might 4. *Swarm*. Node *Into the Next One* | Might 5. *Rally*. Nodes *Dedicated to Foolishness*, *Heavier Than It Looks* |
 | Ithiel | Might 4. *Arrest*. Node *First Feather* | Might 5. *Sworn Ground*. Nodes *Twin Soul Form*, *Light Before the Dark* |

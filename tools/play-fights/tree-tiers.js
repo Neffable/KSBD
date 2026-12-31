@@ -40,16 +40,17 @@ const srv = http.createServer((q, s) => {
       n += chips.length;
       for (const c of chips) { A.match(c.t, /^\+ .+\u00a0·\u00a0(I|II|III|IV|V)$/, t); A(c.over <= 0, name + ', ' + t + ': "' + c.t + '" spills ' + c.over + 'px'); }
     }
-    A(n > 20, 'only ' + n + ' upgrades found'); total += n; // just that it found some: the reshaped trees fold most of theirs in
+    A(n > 10, 'only ' + n + ' upgrades found'); total += n; // just that it found some: the reshaped trees fold most of theirs in
     // the picked box doesn't cover its own upgrades
-    await pick('The Art of Cutting');
+    await pick('The Shadow Arts');
+    await p.locator('.kc-mnode[data-v="Moth Step"]').click({ position: { x: 9, y: 9 } });
     await p.evaluate(() => document.querySelector('.kc-mnode.sel').scrollIntoView({ block: 'center', inline: 'center' }));
-    const top = await p.evaluate(() => { const r = [...document.querySelectorAll('.kc-mchip')].find(e => /Edge of Intent/.test(e.textContent)).getBoundingClientRect(); return document.elementFromPoint(r.left + 20, r.top + 8).textContent; });
-    A.match(top, /^\+ Edge of Intent/, name + ': the picked box covers its upgrade');
+    const top = await p.evaluate(() => { const r = [...document.querySelectorAll('.kc-mchip')].find(e => /Stolen Weight/.test(e.textContent)).getBoundingClientRect(); return document.elementFromPoint(r.left + 20, r.top + 8).textContent; });
+    A.match(top, /^\+ Stolen Weight/, name + ': the picked box covers its upgrade');
     if (shots) {
-      await pick('The Art of Cutting');
-      A.equal(await p.locator('.kc-mchip', { hasText: 'Two Steps' }).textContent(), '+ Two Steps\u00a0·\u00a0II');
-      await p.evaluate(() => { [...document.querySelectorAll('.kc-mchip')].find(e => /Two Steps/.test(e.textContent)).scrollIntoView({ block: 'center', inline: 'center' }); });
+      await pick('The Shadow Arts');
+      A.equal(await p.locator('.kc-mchip', { hasText: 'Stolen Weight' }).textContent(), '+ Stolen Weight\u00a0·\u00a0III');
+      await p.evaluate(() => { [...document.querySelectorAll('.kc-mchip')].find(e => /Stolen Weight/.test(e.textContent)).scrollIntoView({ block: 'center', inline: 'center' }); });
       await p.screenshot({ path: path.join(shots, 'tree-tiers-' + name + '.png') });
     }
     await p.close();

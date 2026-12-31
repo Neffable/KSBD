@@ -190,7 +190,7 @@ def _box(style, node):
 def _needs_links(needs, names):
     """What an ability needs, each name a link to its card."""
     link = lambda name: f'<a class="kx-node__to" href="#{"form-text" if name == "Form" else _node_id(name)}">{name}</a>'
-    return " or ".join(link(n) if n == "Form" or n in names else n for n in _plain(needs).split(" or "))
+    return " or ".join(link(n) if n == "Form" or n in names else n for n in re.split(r"(?<!\bAll) or ", _plain(needs)))
 
 
 def _cards(table, keystone, style, columns=None, names=()):
@@ -230,7 +230,7 @@ def _page(style):
     _need(not body[diagram.end():heads[0].start()].strip(), name, "text between the diagram and the first branch")
     if name in SIDE_BY_SIDE:
         return _finish(style, _side_by_side(style, body, diagram, heads, cap), short=True)
-    out = ["## The practice" if side else "## The Form", body[: diagram.start()].strip(), "## The tree", diagram.group(0).strip()]
+    out = ['<div class="kx-hop"></div>', "## The practice" if side else "## The Form", body[: diagram.start()].strip(), "## The tree", diagram.group(0).strip()]
     for i, head in enumerate(heads):
         stop = heads[i + 1].start() if i + 1 < len(heads) else cap.start()
         branch, theme, keystone, fours = head.groups()
@@ -244,13 +244,14 @@ def _page(style):
 
 
 def _hop(name):
-    """The bar over the text: the site's menu (folded away on these pages), and the way to the other styles."""
+    """The bar over the text: the way to the other styles, and the site's menu where the page folds it away."""
     slugs = list(_styles)
     i = next(i for i, slug in enumerate(slugs) if _styles[slug]["name"] == name)
     title = lambda slug: html.escape(_styles[slug]["name"])
     step = lambda slug, word, d: f'<a class="kx-hop__step" href="../{slug}/" title="{word}: {title(slug)}" aria-label="{word} style: {title(slug)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{d}"/></svg></a>'
     every = "".join(f'<a href="../{slug}/"{" aria-current=" + chr(34) + "page" + chr(34) if slug == slugs[i] else ""}>{title(slug)}</a>' for slug in slugs)
-    return ('<div class="kx-hop"><button type="button" class="kx-hop__menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>'
+    menu = '<button type="button" class="kx-hop__menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>' if name in SIDE_BY_SIDE else ""
+    return ('<div class="kx-hop" data-search-exclude>' + menu  # or a search for one style would find every style's page
             + step(slugs[i - 1], "Previous", "M15 5l-7 7 7 7")
             + f'<details class="kx-hop__all"><summary><span class="kx-sr">Change style: </span>{title(slugs[i])}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><nav aria-label="All martial styles">{every}</nav></details>'
             + step(slugs[(i + 1) % len(slugs)], "Next", "M9 5l7 7-7 7") + "</div>")

@@ -6,7 +6,7 @@
  "The Art of Cutting": {
   "0-0": "Clean Line",
   "0-1": "Through the Guard",
-  "0-2": "Divide the Many",
+  "0-2": "Steady Grip",
   "0-3": "Meti's Infinite Edge",
   "1-0": "Half-Step",
   "1-1": "Afterimage",
@@ -16,7 +16,8 @@
   "2-1": "Sever Reach",
   "2-2": "Cut the Word",
   "2-3": "Sever Fate",
-  "Ten Thousand Lines": "Meti's Infinite Edge"
+  "Ten Thousand Lines": "Meti's Infinite Edge",
+  "Divide the Many": "Steady Grip"
  },
  "Sword Law": {
   "0-0": "Naked Instrument",
