@@ -101,6 +101,20 @@
     return d;
   }
   // only the keys above, each in the shape it should have
+  // pictures on handouts and binder pages are too big for localStorage: play-pics.js keeps them in a database
+  var pics = {}, PIC = /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+\/]+=*$/;
+  function db(mode, fn) {
+    return new Promise(function (yes, no) {
+      var q; try { q = indexedDB.open("ksbd-pictures", 1); } catch (e) { no(e); return; }
+      q.onupgradeneeded = function () { q.result.createObjectStore("pics", { keyPath: "id" }); }; q.onerror = function () { no(q.error); };
+      q.onsuccess = function () {
+        var d = q.result, t = d.transaction("pics", mode), r = fn(t.objectStore("pics"));
+        t.oncomplete = function () { d.close(); yes(r && r.result); }; t.onerror = t.onabort = function () { d.close(); no(t.error); };
+      };
+    });
+  }
+  function cleanPics(o) { var d = {}; if (isObj(o)) Object.keys(o).forEach(function (id) { if (/^i\w{4,30}$/.test(id) && typeof o[id] === "string" && o[id].length <= 420000 && PIC.test(o[id])) d[id] = o[id]; }); return d; }
+  function readPics() { return db("readonly", function (s) { return s.getAll(); }).then(function (l) { pics = {}; l.forEach(function (r) { pics[r.id] = r.url; }); pics = cleanPics(pics); }, function () { pics = {}; }); }
   function parse(text) {
     var f; try { f = JSON.parse(text); } catch (e) { return null; }
     if (!isObj(f) || f.ksbdBackup !== 1 || !isObj(f.data)) return null;
@@ -109,15 +123,15 @@
       var v = Object.prototype.hasOwnProperty.call(f.data, k) ? f.data[k] : null;
       if (TEXTS.indexOf(k) >= 0 ? typeof v === "string" : isObj(v)) d[k] = v;
     });
-    return { from: String(f.from || ""), at: +f.at || 0, data: d };
+    return { from: String(f.from || ""), at: +f.at || 0, data: d, pics: cleanPics(f.pics) };
   }
-  function pack() { return JSON.stringify({ ksbdBackup: 1, from: location.host, at: Date.now(), data: read() }); }
+  function pack() { return JSON.stringify({ ksbdBackup: 1, from: location.host, at: Date.now(), data: read(), pics: pics }); }
 
   function items(d, k) { return Object.keys(d[k] || {}).map(function (id) { return d[k][id]; }).filter(isObj); }
   function some(o) { return isObj(o) && Object.keys(o).some(function (k) { return !!o[k]; }); }
   // Wounds, Halo, Scars, Debt and bags that carry between fights
   function carries(s) { return some(s) && ["wounds", "halo", "scars", "scarred", "debt", "packs", "soul", "hp"].some(function (k) { return some(s[k]); }); }
-  function list(ul, d) {
+  function list(ul, d, p) {
     var rows = [[ROSTER, "character", "characters"], [MAPS, "map", "maps"], [FIGHTS, "built fight", "built fights"], [CAMPS, "campaign", "campaigns"], [RUNS, "campaign in progress", "campaigns in progress"], [MONSTERS, "enemy", "enemies"], [XP, "hero with XP from play", "heroes with XP from play"], [ARENA, "best arena run", "best arena runs"]].map(function (r) {
       var it = items(d, r[0]);
       return it.length ? it.length + " " + (it.length === 1 ? r[1] : r[2]) + ": " + it.map(function (x) { return x.name || "unnamed"; }).join(", ") : "";
@@ -125,13 +139,14 @@
     if (d[CREATOR] && d[CREATOR].name) rows.push("Open in the creator: " + d[CREATOR].name + (d[CREATOR].portrait ? ", with a portrait" : ""));
     if (d[FIGHT]) rows.push("A fight in progress, round " + (+d[FIGHT].round || 1));
     if (d[SETUP]) rows.push("Your party and options" + (carries(d[SETUP]) ? ", with Wounds, Halo, Scars, Debt or things they carry" : ""));
+    var np = Object.keys(p || {}).length; if (np) rows.push(np + (np === 1 ? " picture" : " pictures") + " for campaigns");
     rows = rows.filter(Boolean);
     ul.textContent = "";
     rows.forEach(function (t) { var li = document.createElement("li"); li.textContent = t; ul.appendChild(li); });
     return rows.length;
   }
   function here() {
-    var n = list($("here"), read());
+    var n = list($("here"), read(), pics);
     $("save").hidden = !n;
     if (!n) { var li = document.createElement("li"); li.textContent = "Nothing saved yet"; $("here").appendChild(li); }
   }
@@ -174,7 +189,7 @@
     got = parse(text); $("found").hidden = !got; say("loaded", "");
     if (!got) { say("loaded", "That isn't a backup from this page. (A single character's build file loads in the creator, on its Sheet tab.)", "bad"); return; }
     $("from").textContent = "Backup" + (got.from ? " from " + got.from : "") + (got.at ? ", made " + new Date(got.at).toLocaleString() : "") + ":";
-    list($("there"), got.data);
+    list($("there"), got.data, got.pics);
     var now = read(); $("picks").textContent = "";
     ONES.forEach(function (k) {
       if (!clash(k, now)) return;
@@ -222,10 +237,13 @@
       Object.keys(before).forEach(function (k) { try { if (before[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, before[k]); } catch (e2) { /* no storage */ } });
       say("loaded", "This browser wouldn't store it (it may be full, or in private mode). Nothing here was changed.", "bad"); return;
     }
-    $("found").hidden = true; $("in").value = ""; here();
+    var add = Object.keys(got.pics);
+    $("found").hidden = true; $("in").value = "";
+    if (add.length) db("readwrite", function (s) { add.forEach(function (id) { s.put({ id: id, url: got.pics[id], at: Date.now() }); }); }).then(readPics).then(here, function () { say("loaded", "Everything was loaded but the pictures: this browser wouldn't store them.", "bad"); });
+    here();
     say("loaded", "Loaded. The list at the top shows what's here now. Reload any creator or fight page you already had open.", "good");
   };
-  here();
+  here(); readPics().then(here);
 })();
 </script>
 </body>

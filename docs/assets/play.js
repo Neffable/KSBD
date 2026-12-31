@@ -14736,7 +14736,7 @@
     return '<div class="kp-modal kp-tools" role="dialog" aria-modal="true" aria-label="Game master\'s tools"><div class="kp-mbox"><h3>Game master\'s tools</h3>' +
       (off ? '<p class="kp-hint" role="status">Something is happening in the fight. You can change it as soon as it waits for someone.</p>' : "") + CAMP.notesHtml(notes, CAMP.cardsHtml(NET.guest ? NET.gmCards() : G.camp ? CAMP.cards() : [])) + CAMP.callForm() +
       (G.hide && !NET.guest && !G.gm ? '<label class="kp-chk"><input type="checkbox" data-peek ' + (UI.peek ? "checked" : "") + "> Show me the foes' stats" + (NET.on ? " (they stay hidden from your friends)" : "") + "</label>" : "") +
-      '<div class="kp-row">' + BAG.awardBtn() + "</div>" +
+      '<div class="kp-row">' + BAG.awardBtn() + (CAMP.gm.canFly() ? '<button type="button" class="kp-btn kp-sm" data-gm="fly">Open the binder</button>' : "") + "</div>" +
       "<h4>The foes</h4>" + sideOf("foe").map(row).join("") +
       groundHtml() + '<h4>Add a foe</h4><div class="kp-tooladd"><label>Who <select data-tooladd="key">' + Object.keys(groups).sort(function (x, y) { return (y === "Your enemies") - (x === "Your enemies"); }).map(function (g) { return '<optgroup label="' + esc(g) + '">' + groups[g].map(function (k) { return '<option value="' + esc(k) + '"' + (add.key === k ? " selected" : "") + ">" + esc(FOES[k].name) + "</option>"; }).join("") + "</optgroup>"; }).join("") + "</select></label>" +
       '<label>Where <select data-tooladd="zone">' + ZS().map(function (z) { return '<option value="' + z.i + '"' + (zone === z.i ? " selected" : "") + ">" + esc(z.name) + "</option>"; }).join("") + '</select></label><button type="button" class="kp-btn" data-tool="add"' + (full ? " disabled" : off) + ">Add</button></div>" +
@@ -16719,7 +16719,7 @@
     return self;
   })();
   function render() {
-    music();
+    music(); if (CAMP) CAMP.gm.flying();
     if (DICE.hold()) { if (NET.host) NET.changed(); return; } // the dice are still rolling: draw what came of it when they land
     if (TUT.before) TUT.before();
     if (UI.screen === "together") { NET.draw(); BAG.over(); return; }
@@ -16755,7 +16755,7 @@
     else root.innerHTML = '<div class="kp">' +
       '<div class="kp-top"><b>' + esc(G.enc.name) + '</b><span class="kp-pill">Round ' + G.round + "</span>" +
       (G.turn && G.turn.u ? '<span class="kp-pill kp-turnp">' + esc(G.turn.u.name) + "</span>" : "") +
-      '<span class="kp-sp"></span>' + speedBtn() + soundBtn() + (toolsFor() ? '<button type="button" class="kp-btn kp-sm" data-tool="open">Game master</button>' : "") + ((G.camp || NET.guest) && CAMP.hands().length ? '<button type="button" class="kp-btn kp-sm" data-camp="hands">Handouts</button>' : "") + '<button type="button" class="kp-btn kp-sm" data-cmd="setup">' + (NET.guest ? "Leave" : "New fight") + '</button></div>' +
+      '<span class="kp-sp"></span>' + speedBtn() + soundBtn() + (toolsFor() ? '<button type="button" class="kp-btn kp-sm" data-tool="open">Game master</button>' : "") + (CAMP.gm.canFly() ? '<button type="button" class="kp-btn kp-sm" data-gm="fly">Binder</button>' : "") + ((G.camp || NET.guest) && CAMP.hands().length ? '<button type="button" class="kp-btn kp-sm" data-camp="hands">Handouts</button>' : "") + '<button type="button" class="kp-btn kp-sm" data-cmd="setup">' + (NET.guest ? "Leave" : "New fight") + '</button></div>' +
       (NET.on ? NET.barHtml() : "") + orderHtml() + boardHtml() +
       '<div class="kp-cols2"><div>' + panelHtml() + foeCard(sel) + "</div>" + logHtml() + "</div>" +
       modalHtml() + "</div>";
@@ -18954,7 +18954,7 @@
   registerRoster();
 
   // campaigns: the builder, and the one being played
-  CAMP = window.KSBDCampaigns({ esc: esc, SOLO: SOLO, look: LOOKS.worn, assets: LOOKS.base, restUp: restUp, scarsOf: carriedScars, clearScar: clearScar, clearScars: clearScars, scarsHtml: scarsHtml, UI: UI, root: root, APP: APP, APP_HOME: APP_HOME, creator: CREATOR, BAG: BAG, HEROES: HEROES, BASE: BASE, isCustom: isCustom, roster: roster, registerOne: registerOne, FOES: FOES, ENCOUNTERS: ENCOUNTERS, ROMAN: ROMAN, FIGHTS: FIGHTS, MAPS: MAPS, NET: NET, tab: GAME.tab, tabNow: GAME.tabNow,
+  CAMP = window.KSBDCampaigns({ esc: esc, SOLO: SOLO, look: LOOKS.worn, assets: LOOKS.base, restUp: restUp, scarsOf: carriedScars, clearScar: clearScar, clearScars: clearScars, scarsHtml: scarsHtml, scarInfo: scarInfo, debtMax: function (k) { var h = HEROES[k]; return debtBase(h) + (h.abil.indexOf("Good Credit") >= 0 ? 2 : 0); }, crest: GAME.crestOf ? function (k) { return GAME.icon(GAME.crestOf(HEROES[k], k), "kg-crest"); } : null, UI: UI, root: root, APP: APP, APP_HOME: APP_HOME, creator: CREATOR, BAG: BAG, HEROES: HEROES, BASE: BASE, isCustom: isCustom, roster: roster, registerOne: registerOne, FOES: FOES, ENCOUNTERS: ENCOUNTERS, ROMAN: ROMAN, FIGHTS: FIGHTS, MAPS: MAPS, NET: NET, tab: GAME.tab, tabNow: GAME.tabNow,
     findEnc: findEnc, saved: savedFight, dropFight: dropFight, endFight: function () { if (G) { G.token = {}; G.waiting = null; } }, saveSetup: saveSetup, render: render, log: log, state: function () { return G; } });
   // the grandest of the arena's floors, as a fight of its own
   (function (e) { gatherField(e); buildMap(e); ENCOUNTERS.push(e); })({ id: "champion", name: "The Champion's Floor", level: "Standard", text: "A bout on the arena's grandest floor, round the block where its champions are made.",

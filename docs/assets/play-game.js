@@ -245,6 +245,7 @@ window.KSBDGame = (function () {
       m.innerHTML = '<div class="kg-mbox"><h2>Menu</h2>' + item('data-game="menu"', "back", "Back to the fight", "", true) +
         (wide || UI.modal ? "" : item('data-sheet="log"', "log", "Combat log")) +
         (A.toolsFor() ? item('data-tool="open"', "gm", "Game master's tools", "Add a foe, change HP, end the fight") : "") +
+        (A.CAMP.gm.canFly() ? item('data-gm="fly"', "log", "The binder", "Your people, places, threads and notes") : "") +
         ((G.camp || guest) && A.CAMP.hands().length ? item('data-camp="hands"', "log", "Handouts", "What the game master has shown") : "") +
         A.soundRow() + A.musicRow() + (guest ? "" : A.speedRow()) + A.diceRow() + A.lowRow() + A.figRow() +
         (CAN_FULL && !standalone() ? item('data-game="full"', "full", document.fullscreenElement ? "Leave full screen" : "Full screen") : "") +
