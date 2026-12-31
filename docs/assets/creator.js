@@ -2432,8 +2432,8 @@
     });
     Object.keys(L.chips).forEach(function (k) {
       var q = nodeState(t, k, free);
-      h += '<button type="button" class="kc-mchip ' + q.state + (inside(L.chips[k][4]) ? " in" : "") + (has(t.name, L.chips[k][4]) ? " lit" : "") + (sel === k ? " sel" : "") + '"' + spot(L.chips[k]) +
-        attrs("sel", k, ' data-t="' + esc(t.name) + '"') + ' title="' + esc(q.n.name + ": " + q.n.text) + '">+ ' + esc(q.n.name) + "\u00a0·\u00a0" + ROMAN[q.n.tier] + "</button>";
+      h += '<button type="button" class="kc-mchip ' + q.state + (inside(L.chips[k][4]) ? " in" : "") + (has(t.name, L.chips[k][4]) ? " lit" : "") + (sel === k ? " sel" : "") + (L.chips[k][5] ? " pill" : "") + '"' + spot(L.chips[k]).slice(0, -1) + (L.chips[k][6] ? ";font-size:" + L.chips[k][6] + 'px"' : '"') +
+        attrs("sel", k, ' data-t="' + esc(t.name) + '"') + ' title="' + esc(q.n.name + ": " + q.n.text) + '">' + (L.chips[k][5] ? L.chips[k][5].map(esc).join(" <br>") : "+ " + esc(q.n.name) + "\u00a0·\u00a0" + ROMAN[q.n.tier]) + "</button>";
     });
     return '<div class="kc-map shape ' + L.shape + (tall ? " tall" : "") + (L.disc ? " disc" : "") + (L.names ? " named" : "") + (L.wedges ? " wedges" : "") + '" style="' + L.look + '" data-t="' + esc(t.name) + '" data-w="' + L.w + '" data-h="' + L.h +
       '"><div class="kc-mapin" style="width:' + L.w + "px;height:" + L.h + 'px">' + h + "</div></div>";
@@ -2553,7 +2553,7 @@
         return g.map(function (a) { var l = esc(needLabel(a)); return (a.t ? '<i class="kc-x">' + l + "</i>" : l); }).join(" or ");
       }).join(" + ") + "</span>";
     }
-    if (n.any) needs = '<span class="kc-node-n">' + esc(anyLabel(t.name, n)) + "</span>";
+    if (n.any) needs = '<span class="kc-node-n">' + esc(anyLabel(t.name, n)) + "</span>" + (needs && " + " + needs); // an upgrade needs what it improves too
     if (n.touch) needs = '<span class="kc-node-n">' + ["an ability that touches it"].concat(n.needs.slice(1).map(function (g) { return esc(needLabel(g[0])); })).join(" + ") + "</span>";
     // in some trees you can reach an upgrade before what it improves
     var base = t.name === DIAMOND ? { "Shatter the Blade": ["Thrown Skin"], "Longer Throw": ["Thrown Skin", "Turn the Word"] }[id] : t.name === DOCTOR ? { "Bare the Nerve": ["Blood Runs Backward"] }[id] : null;

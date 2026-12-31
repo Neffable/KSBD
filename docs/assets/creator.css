@@ -645,6 +645,11 @@
 #ksbd-creator .shape.tall .kc-mnode.root, #ksbd-creator .shape.tall .kc-mnode.cap, #ksbd-creator .shape.tall .kc-mnode.key { padding-top: 2.5px; }
 #ksbd-creator .shape.tall .kc-mnode.root b, #ksbd-creator .shape.tall .kc-mnode.cap b { font-size: calc(var(--s-fs, 10.4px) + 1.5px); line-height: 14.5px; }
 #ksbd-creator .shape.tall .kc-mchip { font-size: 8.6px; line-height: 11px; }
+/* an upgrade with no place of its own in the picture: a label beside what it improves */
+#ksbd-creator .shape .kc-mchip.pill { display: block; padding: 0; border: 1px dashed #d8b36a; border-radius: 0.6em; background: #15100ff0; color: #f3e6cf; line-height: 1.2; font-weight: 700; white-space: nowrap; opacity: 1; }
+#ksbd-creator .shape .kc-mchip.pill.locked { color: #b9ab93; border-color: #7f6c48; }
+#ksbd-creator .shape .kc-mchip.pill.own { border-style: solid; border-color: #ffd98a; background: #6b4708; color: #fff6de; }
+#ksbd-creator .shape .kc-mchip.pill:hover, #ksbd-creator .shape .kc-mchip.pill:focus-visible { background: #3a2a1c; color: #fff; }
 #ksbd-creator .shape.disc .kc-mnode { justify-content: center; padding: 3px; border-radius: 50%; }
 #ksbd-creator .shape.disc .kc-mnode b { font-size: 11.4px; line-height: 13px; }
 #ksbd-creator .shape.disc:not(.tall) .kc-mnode.own::after { left: 8px; top: 2px; }
