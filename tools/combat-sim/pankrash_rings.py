@@ -5,7 +5,7 @@ from multiprocessing import Pool
 import builds as b, pilgrim as p, diamond_soul as ds
 XP = {1: 9, 2: 17, 3: 34, 4: 52, 5: 72}
 half = lambda T: (T + 1) // 2
-RING = {1: ['Planted', 'NoForm', 'Round', 'Come', 'Hold', 'Drag'], 2: ['Heavier', 'Foolish', 'Next', 'Empty', 'False'], 3: ['Root', 'Borrowed', 'Mid', 'Meant'], 4: ['Unmoved', 'Everything', 'Nothing']}
+RING = {1: ['Planted', 'NoForm', 'Round', 'Come', 'Hold', 'Drag'], 2: ['Heavier', 'Foolish', 'Next', 'Empty', 'False', 'Barrel', 'Hug'], 3: ['Root', 'Borrowed', 'Mid', 'Meant', 'Fool3', 'Throw'], 4: ['Unmoved', 'Everything', 'Nothing']}
 RT = {n: t for t, r in RING.items() for n in r} | {'Beetle': 5, 'Lam': 2, 'Arrows': 3}
 def rcost(n): return 8 if RT[n] == 4 else RT[n] + 2
 def rok(n, got):
@@ -36,10 +36,10 @@ def buy(order, new):
 G = dict(steady=4)
 def make(got, T, new):
     h = lambda n, t=0: n in got and T >= t
-    dfn = h('NoForm', 2) if new else h('Barrel')
+    dfn = h('Barrel')
     grip = 'Hold' in got
     c = dict(cap=T + 3 + 2 * h('Heavier'), dmg=half(T) * h('Round'), root=h('Root'), borrow=False, again=h('Everything'), next=h('Next'), idle=int(h('Planted')),
-             well=h('Unmoved') if new else h('Well'), catch=h('Mid'), hug=h('Hold', 2) if new else h('Hug'), held=0, bare=dfn, learn=h('Foolish'), half=h('Foolish', 3) if new else h('Fool3'), lure=h('False'))
+             well=h('Unmoved') if new else h('Well'), catch=h('Mid'), hug=h('Hug'), held=0, bare=dfn, learn=h('Foolish'), half=h('Fool3'), lure=h('False'))
     if h('Borrowed'): c['big'] = 6
     if grip and not got & {'Mid', 'Everything'}: c['grab'] = 9  # grabbing sooner starves the Turn of Flame
     if h('Drag'): c['drag'] = True
@@ -47,10 +47,10 @@ def make(got, T, new):
     if (h('Nothing') if new else h('Meat')): c['meat'] = True
     return {'circle_turn': c, 'def': int(dfn)}
 # What each fighter wants, best first
-NEW = {'patient': 'Planted NoForm Heavier Foolish Root Borrowed Unmoved Everything Beetle Round Next Hold Mid False Meant',
+NEW = {'patient': 'Planted NoForm Heavier Barrel Root Borrowed Unmoved Everything Beetle Round Foolish Fool3 Next Hold Mid False Meant',
  'send back': 'Planted Round Heavier Next Borrowed Root Everything Unmoved Beetle NoForm False Foolish Hold Meant',
  'baiter': 'Round Come False Next Borrowed Meant Everything Unmoved Beetle Planted NoForm Heavier Root',
- 'wrestler': 'Hold Drag Next Heavier Mid Root Nothing Unmoved Beetle NoForm Planted Foolish Borrowed',
+ 'wrestler': 'Hold Drag Hug Heavier Mid Root Nothing Unmoved Beetle NoForm Planted Foolish Borrowed',
  'grab and send': 'Hold Round Heavier Next Mid Borrowed Nothing Everything Beetle Planted NoForm Root Foolish',
  'worst rim': 'Come Drag Empty False Meant Root Nothing Unmoved Beetle Planted NoForm Heavier',
  'tavern': 'Planted NoForm Lam Heavier Foolish Arrows Root Borrowed Unmoved Everything Beetle Round Next Hold',

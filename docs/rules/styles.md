@@ -279,11 +279,11 @@ The still centre. You stand where you are, let the foe swing with everything it 
 | --- | --- | --- | --- | --- |
 | I | **Planted Feet** | Passive | Form | If you end your turn Still and made no Strike or gambit in it, gain 1 Flame. |
 | I | **Round and Back** | Upgrade of *The Circle* | Form | A blow you turn deals extra damage equal to half your Tier (rounded up). |
-| I | **Drag Them In** | Gambit (2 Flame) | Form | Pull a foe within Short to Close with you. From Tier III, used on a foe you hold, it throws that foe two bands instead; into a hazard, double damage. |
-| I | **Pankration Hold** | Gambit · Blunt (3 Flame) | Form | The target is Immobile and you're at Close with it until one of you spends an action to break free. From Tier II, a foe you hold this way or any other takes damage equal to your Tier at the start of each of its turns, and the gambit ignores Scale and size: a giant has a wrist like anyone else. |
+| I | **Drag Them In** | Gambit (2 Flame) | Form | Pull a foe within Short to Close with you. |
+| I | **Pankration Hold** | Gambit · Blunt (3 Flame) | Form | The target is Immobile and you're at Close with it until one of you spends an action to break free. |
 | I | **Come and Try** | Gambit (1 Flame) | Form | The target gains Hatred of you. |
 | I | **Not One Step** | Passive | Form | While you're Still, you can't be pushed, pulled or knocked Prone. |
-| I | **No Form at All** | Passive | Form | +1 Defense against foes of a higher Tier: there's nothing in your movements for them to read. From Tier II, you also have +1 Defense while you're Still and wear no armour. |
+| I | **No Form at All** | Passive | Form | +1 Defense against foes of a higher Tier: there's nothing in your movements for them to read. |
 
 **Ring: The Second Ring** (reading them, and sending it back).
 
@@ -293,7 +293,9 @@ The still centre. You stand where you are, let the foe swing with everything it 
 | II | **Into the Next One** | Upgrade of *The Circle* | Any two of The First Ring | When you turn a blow, a second foe at Close to you takes damage equal to your Tier. |
 | II | **Empty the Hand** | Upgrade of *The Circle* | Any two of The First Ring | Once a fight for each foe, when you turn a Strike made with a weapon, you keep the weapon: the foe is Disarmed. |
 | II | **False Opening** | Passive | Any two of The First Ring | The first time in a fight that you Press each foe while you're Still, you look wide open. If it Strikes you on its next turn, it wagers all its Flame. |
-| II | **Dedicated to Foolishness** | Upgrade of *The Circle* | Any two of The First Ring | When a Turn fails, you've learned something. The next time you could turn that foe's Strike, it shows you its wager before you stake. From Tier III, a Turn that fails also costs you only half of what you staked (rounded up). |
+| II | **Dedicated to Foolishness** | Upgrade of *The Circle* | Any two of The First Ring | When a Turn fails, you've learned something. The next time you could turn that foe's Strike, it shows you its wager before you stake. |
+| II | **Bear Hug** | Upgrade of *Pankration Hold* | Any two of The First Ring + Pankration Hold | A foe you hold, this way or any other, takes damage equal to your Tier at the start of each of its turns. Pankration Hold ignores Scale and size: a giant has a wrist like anyone else. |
+| II | **Vagrant in a Barrel** | Passive | Any two of The First Ring | +1 Defense while you're Still and wear no armour. |
 
 **Ring: The Third Ring** (no way to knock you off it).
 
@@ -303,6 +305,8 @@ The still centre. You stand where you are, let the foe swing with everything it 
 | III | **Caught Mid-Swing** | Passive | Any two of The Second Ring | When you send a blow back at a foe at Close, you also hold it as if by Pankration Hold (no roll, no Flame). If you're holding someone already, it's knocked Prone instead. |
 | III | **Meant for Them** | Upgrade of *The Circle* | Any two of The Second Ring | You can turn a Strike at an ally at Close to you as if it were at you. If the Turn fails, it hits you instead. |
 | III | **Take Root** | Upgrade of *The Circle* | Any two of The Second Ring | A Turn that fails doesn't break your Stillness, and the Strike deals your Tier less damage. |
+| III | **Holy Fool** | Upgrade of *The Circle* | Any two of The Second Ring | A Turn that fails costs you only half of what you staked (rounded up). |
+| III | **Throw Out of the Ring** | Upgrade of *Drag Them In* | Any two of The Second Ring + Drag Them In | Used on a foe you hold, Drag Them In throws that foe two bands instead; into a hazard, double damage. |
 
 **Ring: Around the Centre** (as close as most people get). Every ability on this ring is a keystone.
 

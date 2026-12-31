@@ -444,7 +444,7 @@ CURRENT = re.compile(r"^\*\*(?:Current|Limb): (.+?)\*\*(?: \((.+?)\))?\.(?: Keys
 # Aguray Mat, whose last node needs any three of the others. The first node of a wing opens it, and so does the flower.
 PATH = re.compile(r"^\*\*Path: (.+?)\*\*(?: \((.+?)\))?\.(?: Keystone \*\*(.+?)\*\*\.|( Keystones at Tier IV\.))?$", re.M)
 STAGES, WINGS, PETALS = 0, 1, 2
-ANY_OF = re.compile(r"^Any (two|three) of (.+)$")
+ANY_OF = re.compile(r"^Any (two|three) of ([^+]+?)(?: \+ (.+))?$")  # an upgrade also names what it improves
 
 
 OR = re.compile(r"(?<!\bAll) or ")  # between two names, but not inside "All or Nothing"
@@ -564,7 +564,7 @@ def parse_trees(docs, fname, kind):
                 if anyof:  # so many nodes of one ring, whichever they are
                     ring = next((i for i, b in enumerate(branches) if b["name"] == anyof.group(2)), None)
                     _need(t.get("rings") and ring is not None, where, f"the ring that {n['name']} needs, further up")
-                    n["any"], n["needs"] = {"n": COUNTS[anyof.group(1)], "b": ring}, _needs("Form")
+                    n["any"], n["needs"] = {"n": COUNTS[anyof.group(1)], "b": ring}, _needs(anyof.group(3) or "Form")
                 if t.get("wings") and plain(needs) == "Any three petals":
                     n["any"], n["needs"] = {"n": 3, "b": bi, "what": "petals"}, _needs("Form")
                 _need(n["type"] != "Upgrade" or n["upgrades"], where, f"the target of upgrade {n['name']}")

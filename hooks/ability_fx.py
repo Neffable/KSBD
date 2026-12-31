@@ -291,7 +291,7 @@ ATK_OK = {"weight", "leapIn", "fist", "blast", "flat", "halo6", "take", "kind", 
           "loseInt", "fear", "haloDrain", "term", "knot", "spread", "hexIn", "hexTill", "mainDmg", "alsoMax", "alsoFull", "alsoPlus", "stay", "stayDrop", "also",
           "hitFlame", "dry2", "openMine", "disarm", "allyVig", "dmgWill", "goBack", "sunderAll",
           # styles
-          "asTier1", "asDrawn", "hitMove", "proneDmg", "knives", "crashHaz", "clashHurt", "unleash", "like", "sip", "deep", "lit", "pullIn", "heldThrow",
+          "asTier1", "asDrawn", "hitMove", "proneDmg", "knives", "crashHaz", "clashHurt", "unleash", "like", "sip", "deep", "lit", "pullIn",
           "sleep", "eachFoe", "stopHeart", "noHeal", "vert", "vertClear", "turnRound", "pressSlot", "ram", "ramTwo",
           "sprintIn", "farBoon",  # Lunge
           "chargeIn", "bleed",  # Bloody Charge
@@ -1232,6 +1232,7 @@ CODED = {
     "Make an Example", "Get Him!", "Rally", "Draw and Cut",
     # Pankrash Circle Fighting
     "Lam Tavern Stance", "Planted Feet", "Not One Step", "Round and Back", "Heavier Than It Looks", "Take Root", "The Unmoved", "Into the Next One",
+    "Bear Hug", "Vagrant in a Barrel", "Holy Fool", "Throw Out of the Ring",
     "Empty the Hand", "Borrowed Strength", "Arrows Too", "Meant for Them", "Everything Comes Round", "Caught Mid-Swing",
     "Nothing Is Too Big", "False Opening", "The Beetle and the Lion",
     # Diamond Soul
