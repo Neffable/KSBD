@@ -336,7 +336,7 @@ def reference():
 <p>High Guile makes your gambits cheaper, to 1 at least. A push or pull into a hazard does 2 damage, or the hazard's own if that's worse.</p></div>
 <div class="panel">{h("Range and cover")}{table([
         ("Close", "Arm's reach: swords and fists"), ("Short", "A few steps: reach, thrown, most spells"),
-        ("Medium", "Shouting distance: bows, guns, some thrown weapons"), ("Long", "In sight: bows and guns"),
+        ("Medium", "Shouting distance: bows, guns, spells"), ("Long", "In sight: bows and guns"),
         ("Cover", "From Short or further: light +1 Defense, heavy +2, and no Presses. Full can't be attacked"),
         ("High ground", "+1 boon against foes below you")])}</div>
 <div class="panel">{h("Halo", "+1 for each action you spend Flame on")}{table([
