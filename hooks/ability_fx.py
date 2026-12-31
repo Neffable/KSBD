@@ -1072,6 +1072,7 @@ LINKS = [
     (r"A foe at Close that clashes your Strike takes damage equal to your Tier, minus Armor, whoever wins", tag("weight")),
     (r"Your first Strike of a fight ignores Guard, and so does your first Strike after you drop a foe",
      [P("ignGuard", n=1, on="strike", **iff("first")), P("ignGuard", n=1, on="strike", **iff("dropFresh"))]),
+    (r"When a foe's clash stops your Strike, the Strike still deals damage equal to your damage bonus, minus the target's Armor", tag("mountain")),  # clash() in play.js
     (r"You can't be pushed or knocked Prone", P("immune", st=["push", "Prone"])),
     (r"\+1 Defense for each foe at Close to you past the first, up to \+2", P("def", n="crowd", max=2)),
     (r"A foe your Strike hits gains Hatred of you" + r" until the end of its next turn", P("onhit", on="strike", st=["Hatred"])),

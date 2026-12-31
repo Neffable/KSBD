@@ -1145,8 +1145,8 @@ def _moon(t, tall, host):
 # ------------------------------------------------------------ Sword Law: six swings of one sword, each further forward
 
 # The abilities on each swing, left to right: [the ability, its name in lines, what it does in lines, its colour]. The Form
-# opens the whole first swing. After that an ability opens the one ahead of it in its column (SWING_AHEAD: [its place on its own swing,
-# the place on the next]) and the next one along its swing, the way SWING_FLOW points: 1 is to the right, -1 to the left
+# opens the whole first swing. After that a step forward carries on the way the swing was going and opens the ability one column over
+# (SWING_AHEAD: [its place on its own swing, the place on the next]; the end of a row goes straight ahead), and each opens the next one along its swing, the way SWING_FLOW points: 1 is to the right, -1 to the left
 SWINGS = [[("Thought Is Slower", "Thought|Is Slower", "no Guard on|your first Strike", "blue"),
            ("Never Step Back", "Never|Step Back", "tougher, and|can’t be moved", "blue"),
            ("Naked Instrument", "Naked|Instrument", "+2 damage", "red"),
@@ -1169,7 +1169,7 @@ SWINGS = [[("Thought Is Slower", "Thought|Is Slower", "no Guard on|your first St
            ("Cleaving Line", "Cleaving|Line", "a swing that|reaches Short", "green")],
           [("Half a Breath", "Half|a Breath", "a miss costs|half your Flame", "blue"),
            ("Break the Answer", "Break the|Answer", "clash them,|take their weapon", "blue"),
-           ("Split the Mountain", "Split the|Mountain", "the heavy swing|can’t be clashed", "red"),
+           ("Split the Mountain", "Split the|Mountain", "a clash can’t|stop it all", "red"),
            ("Take Its Skull", "Take|Its Skull", "a kill moves|you onward", "red"),
            ("Grass Before the Scythe", "Grass Before|the Scythe", "areas deal|+2 damage", "green")],
           [("Fill Him with Death", "Fill Him|with Death", "your first hit|leaves each foe Dazed", "blue"),
@@ -1178,8 +1178,8 @@ SWINGS = [[("Thought Is Slower", "Thought|Is Slower", "no Guard on|your first St
 SWING_NODES = dict.fromkeys(s[0] for row in SWINGS for s in row)
 SWING_FLOW = (0, -1, 1, -1, 1, -1)
 SWING_TIER = (1, 2, 2, 3, 3, 4)  # Tiers II and III are a cut and the cut back
-SWING_PATHS = ("BE FIRST", "STAND FIRM", "HIT HARD", "WADE IN", "HIT EVERYONE")  # what going up a column makes you better at
-SWING_AHEAD = [[(i, i) for i in range(5)]] * 4 + [[(0, 0), (1, 0), (2, 1), (3, 1), (4, 2)]]
+SWING_PATHS = ("BE FIRST", "STAND FIRM", "HIT HARD", "WADE IN", "HIT EVERYONE")  # what each column makes you better at
+SWING_AHEAD = [[(i, min(max(i + way, 0), 4)) for i in range(5)] for way in (1, -1, 1, -1, 1)]  # a step carries on the way its swing was going, one column over
 SWING_SPAN = [[(i, i + 1) for i in range(5)]] * 5 + [[(0, 2), (2, 4), (4, 5)]]  # how much of its swing each takes, in fifths
 SWING_LEAN = .25  # how far each swing sits to one side, in fifths of a swing
 SWING_COLOURS = {"blue": ("#7cc0ff", "#1f66ad"), "red": ("#ff7a5c", "#c3271b"), "green": ("#7fd98a", "#2c7a35")}
@@ -1191,7 +1191,7 @@ def _swings(t, tall, host):
     nodes, boxes, wedges, edges, needs = _nodes(t), {}, {}, [], {}
     R, tops, deep, form, cap = 1380, (1826, 1534, 1242, 950, 658, 312), (176, 176, 176, 176, 176, 214), 2054, (90, 100, 820, 150)
     A = math.asin(478 / R)
-    ang = lambda c, i: -A + (c + SWING_LEAN * (SWING_FLOW[i] < 1 and i > 0 and -1 or 1) + SWING_LEAN) * 2 * A / (5 + 2 * SWING_LEAN)  # each swing starts to one side, so every step up leans the way it goes
+    ang = lambda c, i: -A + (c + SWING_LEAN * (SWING_FLOW[i] < 1 and i > 0 and -1 or 1) + SWING_LEAN) * 2 * A / (5 + 2 * SWING_LEAN)  # each swing starts to one side, so every step leans the way it goes
     at = lambda i, a, d: (500 + (R - d) * math.sin(a), tops[i] + R - (R - d) * math.cos(a))  # d: how far in from the cutting edge
     line = lambda pts: "M" + "L".join(_d(*p) for p in pts)
     roll = _ink.rolls(5)
@@ -1255,11 +1255,10 @@ def _swings(t, tall, host):
     # the steps forward
     for i, ahead in enumerate(SWING_AHEAD):
         for c, to in ahead:
-            p, q = at(i, ang(c + .5, i), -9), at(i + 1, ang(c + .5, i + 1), deep[i + 1] + 9)
-            mid = (p[0] + q[0]) / 2 - 500  # every step of a row leans the same way and as far
-            p, q = (at(j, math.asin((mid + v * SWING_FLOW[i + 1] * 52) / (R - d)), d) for j, v, d in ((i, -1, -9), (i + 1, 1, deep[i + 1] + 9)))
+            lean = 1 if at(i + 1, ang(to + .5, i + 1), 0)[0] > at(i, ang(c + .5, i), 0)[0] else -1
+            p, q = at(i, ang(c + .5, i) - lean * 16 / R, -9), at(i + 1, ang(to + .5, i + 1) - lean * 25 / R, deep[i + 1] + 9)
             art += arrow(p, q, "#ffd24a" if i == 4 else "#ffd98a")
-            way(SWINGS[i][c][0], SWINGS[i + 1][to][0], p, q, i == 4)
+            way(SWINGS[i][c][0], SWINGS[i + 1][to // 2 if i == 4 else to][0], p, q, i == 4)
     for (key, *_), (c0, c1) in zip(SWINGS[5], SWING_SPAN[5]):  # any two of the last swing open the capstone
         p = at(5, (ang(c0, 5) + ang(c1, 5)) / 2, -9)
         q = (500 + (p[0] - 500) * .62, cap[1] + cap[3] + 12)
@@ -1295,7 +1294,7 @@ def _swings(t, tall, host):
             x, y = at(i, a + f * .004, h - 20)
             over += f'<g transform="translate({_d(x, y)}) rotate({math.degrees(a):.1f}) scale({f} 1)"><path d="M-14 -20L19 0L-14 20Z" fill="#ffd24a" stroke="{dark}" stroke-width="6" stroke-linejoin="round"/></g>'
             way(one, two, at(i, a - f * .02, h - 20), at(i, a + f * .02, h - 20))
-        a = ang(2.1 if i == 5 else 3.9 if f < 0 else 1.12, i)  # clear of the arrows
+        a = ang(2.1 if i == 5 else 3.97 if f < 0 else 1, i)  # clear of the arrows
         x, y = at(i, a, -18)
         tier = f"TIER {ROMAN[SWING_TIER[i]]}"
         over += f'<g transform="translate({_d(x, y)}) rotate({math.degrees(a):.1f})">' + say(0, 0, tier + " \u27f6" if f > 0 else "\u27f5 " + tier if f < 0 else tier, 27 if tall else 22, "#fff", 800, f'stroke="{dark}" stroke-width="6" paint-order="stroke" stroke-linejoin="round" ') + "</g>"

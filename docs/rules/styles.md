@@ -106,7 +106,7 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 
     Attack tags let styles combo where the fiction says they should. The "best one" rule keeps a combo about breadth (new riders) rather than piling the same number twice, so the strongest single-style builds stay the ceiling.
 
-**Trees with a shape of their own.** Twenty Five Purities is [an eye inside an eye](styles/twenty-five-purities-path.md#eyes-within-eyes), four deep: any two abilities in one open the next, and each time you look deeper you give up something for good. Pilgrim Fist is six roads that never meet again. Flying Snow is [a snowflake](styles/flying-snow.md#the-snowflake): start in the middle and grow outward along six matching arms. Crashing Wave is currents that meet and split on their way down, and each level works only once you've sunk that far. Shivering Arrow is [a bow](styles/shivering-arrow.md#the-drawn-bow): you pull the string down one Tier at a time, and it takes one ability with each hand. Rider of the Endless Path is [a road like an 8](styles/rider-of-the-endless-path.md#the-figure-of-eight): start where it crosses and ride round the rider's loop, the mount's, or both. Vertigo Bullet is [three grooves](styles/vertigo-bullet.md#the-grooves) that spiral out from the gun, with shortcuts between them. Sword Law is [six swings of one sword](styles/sword-law.md), back and forth and each further forward: step ahead, or follow the swing the way it's going. Sword Souls is [a rain of swords](styles/sword-souls.md#the-rain): one at the top, and each opens the two below it. Krayu Mat is [an angel coming out of its armour](styles/krayu-mat-and-aguray-mat.md#the-way-out): you climb the middle, each stage opens two wings, and Aguray Mat goes down the other way. Pattram Sword Hand is [a low oak](styles/pattram-sword-hand.md#the-oak): the lower the limb, the earlier in a fight it helps you. Leisure Kicks is [a staircase](styles/leisure-kicks.md#the-staircase): every step opens the next two, so you can always skip one. Empty Palms is [open hands](styles/empty-palms.md#one-and-many): on the left one palm splits into many, on the right many gather into one, and a calm middle joins them. The Shadow Arts is [a web](styles/the-shadow-arts.md#the-web): thirteen clans in a ring, and you start in yours. Diamond Soul is [a shard](styles/diamond-soul.md#the-shard) cut into facets, and each one opens every facet it touches. Medicine Palm is [one plant](styles/medicine-palm.md#the-plant): grow up from the ground to heal, or dig down to harm. Five Elements Internal Technique is [a circle](styles/five-elements-internal-technique.md#the-circle): start at any element, and each one opens the next. Fierce Horse Soul is three chains: climb any of them, and a whole one opens the Fist.
+**Trees with a shape of their own.** Twenty Five Purities is [an eye inside an eye](styles/twenty-five-purities-path.md#eyes-within-eyes), four deep: any two abilities in one open the next, and each time you look deeper you give up something for good. Pilgrim Fist is six roads that never meet again. Flying Snow is [a snowflake](styles/flying-snow.md#the-snowflake): start in the middle and grow outward along six matching arms. Crashing Wave is currents that meet and split on their way down, and each level works only once you've sunk that far. Shivering Arrow is [a bow](styles/shivering-arrow.md#the-drawn-bow): you pull the string down one Tier at a time, and it takes one ability with each hand. Rider of the Endless Path is [a road like an 8](styles/rider-of-the-endless-path.md#the-figure-of-eight): start where it crosses and ride round the rider's loop, the mount's, or both. Vertigo Bullet is [three grooves](styles/vertigo-bullet.md#the-grooves) that spiral out from the gun, with shortcuts between them. Sword Law is [six swings of one sword](styles/sword-law.md), back and forth and each further forward: step forward to the next column, or follow the swing the way it's going. Sword Souls is [a rain of swords](styles/sword-souls.md#the-rain): one at the top, and each opens the two below it. Krayu Mat is [an angel coming out of its armour](styles/krayu-mat-and-aguray-mat.md#the-way-out): you climb the middle, each stage opens two wings, and Aguray Mat goes down the other way. Pattram Sword Hand is [a low oak](styles/pattram-sword-hand.md#the-oak): the lower the limb, the earlier in a fight it helps you. Leisure Kicks is [a staircase](styles/leisure-kicks.md#the-staircase): every step opens the next two, so you can always skip one. Empty Palms is [open hands](styles/empty-palms.md#one-and-many): on the left one palm splits into many, on the right many gather into one, and a calm middle joins them. The Shadow Arts is [a web](styles/the-shadow-arts.md#the-web): thirteen clans in a ring, and you start in yours. Diamond Soul is [a shard](styles/diamond-soul.md#the-shard) cut into facets, and each one opens every facet it touches. Medicine Palm is [one plant](styles/medicine-palm.md#the-plant): grow up from the ground to heal, or dig down to harm. Five Elements Internal Technique is [a circle](styles/five-elements-internal-technique.md#the-circle): start at any element, and each one opens the next. Fierce Horse Soul is three chains: climb any of them, and a whole one opens the Fist.
 
 ??? note "Design note"
 
@@ -212,15 +212,15 @@ A sword is a tool for splitting men. No hesitation, no subtlety: the hand become
 | --- | --- | --- | --- | --- |
 | I | **Thought Is Slower** | Passive | Form | Your first Strike of a fight ignores Guard, and so does your first Strike after you drop a foe. |
 | I | **Never Step Back** | Passive | Form | You can't be pushed or knocked Prone. You also get +2 HP per Tier. |
-| II | **Kill Your Master** | Passive | Thought Is Slower or Weight of the Blade | A foe your Strike hits gains Hatred of you until the end of its next turn. |
-| II | **Weight of the Blade** | Passive · Bladed | Never Step Back or Let Us Cut God | A foe at Close that clashes your Strike takes damage equal to your Tier, minus Armor, whoever wins. |
-| II | **Hatred Is a Leash** | Passive | Kill Your Master | A foe with Hatred of you can't Withdraw from you. |
-| II | **The Law Does Not Move** | Passive | Weight of the Blade or Hatred Is a Leash | +1 Armor. |
-| III | **No Hesitation** | Passive | Hatred Is a Leash or Soaked with Death | If you made a Strike on your last turn, your Strikes get +2 to hit. Gives Poison of the Hilt. |
-| III | **Soaked with Death** | Passive | The Law Does Not Move or Splitting Blow | While you're bloodied, your Strikes deal +2 damage. Gives Poison of the Hilt. |
-| III | **Half a Breath** | Passive | No Hesitation | When a Declared Strike misses, you keep half your Flame. Gives Poison of the Hilt. |
-| III | **Break the Answer** | Interrupt | Soaked with Death or Half a Breath | Once a round, when a foe at Close Strikes you, clash it. If you win, it's also Disarmed. Gives Poison of the Hilt. |
-| IV | **Fill Him with Death** | Passive | Half a Breath or Break the Answer or It Does What It Was Made For | The first time your Strike hits each foe in a fight, it's Dazed until the end of its next turn. |
+| II | **Kill Your Master** | Passive | Weight of the Blade | A foe your Strike hits gains Hatred of you until the end of its next turn. |
+| II | **Weight of the Blade** | Passive · Bladed | Thought Is Slower or Let Us Cut God | A foe at Close that clashes your Strike takes damage equal to your Tier, minus Armor, whoever wins. |
+| II | **Hatred Is a Leash** | Passive | Kill Your Master or Weight of the Blade | A foe with Hatred of you can't Withdraw from you. |
+| II | **The Law Does Not Move** | Passive | Let Us Cut God or Hatred Is a Leash | +1 Armor. |
+| III | **No Hesitation** | Passive | Soaked with Death | If you made a Strike on your last turn, your Strikes get +2 to hit. Gives Poison of the Hilt. |
+| III | **Soaked with Death** | Passive | Hatred Is a Leash or Splitting Blow | While you're bloodied, your Strikes deal +2 damage. Gives Poison of the Hilt. |
+| III | **Half a Breath** | Passive | No Hesitation or Soaked with Death | When a Declared Strike misses, you keep half your Flame. Gives Poison of the Hilt. |
+| III | **Break the Answer** | Interrupt | Splitting Blow or Half a Breath | Once a round, when a foe at Close Strikes you, clash it. If you win, it's also Disarmed. Gives Poison of the Hilt. |
+| IV | **Fill Him with Death** | Passive | Half a Breath or It Does What It Was Made For | The first time your Strike hits each foe in a fight, it's Dazed until the end of its next turn. |
 
 **Branch: Weight** (red: how hard). Keystone **It Does What It Was Made For**.
 
@@ -228,28 +228,28 @@ A sword is a tool for splitting men. No hesitation, no subtlety: the hand become
 | --- | --- | --- | --- | --- |
 | I | **Naked Instrument** | Passive · Bladed | Form | +2 damage. |
 | I | **Step Through** | Passive · Bladed | Form | When your Strike hits, you may push the target one band and follow it for free. |
-| II | **Let Us Cut God** | Passive · Bladed | Naked Instrument or Crowd Is a Wall | The first time your Strike hits each foe in a fight, it's Bleeding. Let us see if he bleeds. |
-| II | **Crowd Is a Wall** | Passive | Step Through or Break the Ground | +1 Defense for each foe at Close to you past the first, up to +2. They get in each other's way. |
-| II | **Hungry for Blood** | Passive · Bladed | Let Us Cut God or The Law Does Not Move | Your Strikes deal +2 damage to a foe that's Bleeding or bloodied. |
-| II | **They Shoot Their Friends** | Passive | Crowd Is a Wall or Hungry for Blood | While two or more foes are at Close to you, attacks against you from Short or further take a curse. |
-| III | **Splitting Blow** | Active · Strike + Action | Hungry for Blood or Blade Without Fear | A Strike with your wager counted twice. Gives Poison of the Hilt. |
-| III | **Blade Without Fear** | Passive · Bladed | They Shoot Their Friends or Cleaving Line | +1 damage for each foe at Close to you (max Tier). Gives Poison of the Hilt. |
-| III | **Split the Mountain** | Upgrade of *Splitting Blow* | Splitting Blow or Break the Answer | Splitting Blow can't be clashed. Gives Poison of the Hilt. |
-| III | **Take Its Skull** | Passive · Bladed | Blade Without Fear or Split the Mountain | When your Strike drops a foe, you may move one band for free, ignoring Withdraw. Gives Poison of the Hilt. |
-| IV | **It Does What It Was Made For** | Passive · Bladed | Split the Mountain or Take Its Skull or God of Shapes | When your Strike misses, it still deals damage equal to your damage bonus, minus the target's Armor. An area Strike deals half of that. |
+| II | **Let Us Cut God** | Passive · Bladed | Never Step Back or Crowd Is a Wall | The first time your Strike hits each foe in a fight, it's Bleeding. Let us see if he bleeds. |
+| II | **Crowd Is a Wall** | Passive | Naked Instrument or Break the Ground | +1 Defense for each foe at Close to you past the first, up to +2. They get in each other's way. |
+| II | **Hungry for Blood** | Passive · Bladed | Crowd Is a Wall or The Law Does Not Move | Your Strikes deal +2 damage to a foe that's Bleeding or bloodied. |
+| II | **They Shoot Their Friends** | Passive | Break the Ground or Hungry for Blood | While two or more foes are at Close to you, attacks against you from Short or further take a curse. |
+| III | **Splitting Blow** | Active · Strike + Action | The Law Does Not Move or Blade Without Fear | A Strike with your wager counted twice. Gives Poison of the Hilt. |
+| III | **Blade Without Fear** | Passive · Bladed | Hungry for Blood or Cleaving Line | +1 damage for each foe at Close to you (max Tier). Gives Poison of the Hilt. |
+| III | **Split the Mountain** | Passive · Bladed | Blade Without Fear or Break the Answer | When a foe's clash stops your Strike, the Strike still deals damage equal to your damage bonus, minus the target's Armor. Gives Poison of the Hilt. |
+| III | **Take Its Skull** | Passive · Bladed | Cleaving Line or Split the Mountain | When your Strike drops a foe, you may move one band for free, ignoring Withdraw. Gives Poison of the Hilt. |
+| IV | **It Does What It Was Made For** | Passive · Bladed | Break the Answer or Split the Mountain or God of Shapes | When your Strike misses, it still deals damage equal to your damage bonus, minus the target's Armor. An area Strike deals half of that. |
 
 **Branch: Shape** (green: how many). Keystone **God of Shapes**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Wide Arc** | Active · Strike | Form | A Strike that hits every foe at Close to you (Sweep), each for half damage. |
-| II | **Break the Ground** | Passive · Bladed | Wide Arc | Your Strikes destroy all cover and high ground at the target's band. |
-| II | **Wheel of Steel** | Passive | Break the Ground or They Shoot Their Friends | Your area Strikes also push each foe they hit one band. |
-| III | **Cleaving Line** | Active · Strike | Wheel of Steel | A Strike against every foe at one band from you, up to Short (Wave), each for half damage. Gives Poison of the Hilt. |
-| III | **Grass Before the Scythe** | Passive | Cleaving Line or Take Its Skull | Your area Strikes deal +2 damage to each foe they hit. Gives Poison of the Hilt. |
-| IV | **God of Shapes** | Passive | Grass Before the Scythe | Your area Strikes deal full damage instead of half. |
+| II | **Break the Ground** | Passive · Bladed | Step Through or Wide Arc | Your Strikes destroy all cover and high ground at the target's band. |
+| II | **Wheel of Steel** | Passive | They Shoot Their Friends | Your area Strikes also push each foe they hit one band. |
+| III | **Cleaving Line** | Active · Strike | They Shoot Their Friends or Wheel of Steel | A Strike against every foe at one band from you, up to Short (Wave), each for half damage. Gives Poison of the Hilt. |
+| III | **Grass Before the Scythe** | Passive | Take Its Skull | Your area Strikes deal +2 damage to each foe they hit. Gives Poison of the Hilt. |
+| IV | **God of Shapes** | Passive | Take Its Skull or Grass Before the Scythe | Your area Strikes deal full damage instead of half. |
 
-**Capstone (Tier V, two keystones):** **The Nameless Technique** · Strike: once a fight, a Strike made only for killing. It can't be clashed, it ignores Guard and cover, and a foe of your Tier or lower that it drops is slain outright (or cannot return, for devils and angels).
+**Capstone (Tier V, two keystones):** **The Nameless Technique** · Strike: once a fight, a Strike made only for killing. It ignores Guard and cover, a foe that stops it with a clash still takes half its damage, and a foe of your Tier or lower that it drops is slain outright (or cannot return, for devils and angels).
 
 ## Pankrash Circle Fighting
 
