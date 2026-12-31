@@ -87,7 +87,7 @@ const SIZES = [['wide', 2560, 1222, 'wwww'], ['laptop', 1440, 860, 'wwww'], ['ta
       // the tree needs no scrolling, the row being read glows, and a card lights up what it needs and opens
       const glow = c => p.evaluate(c => [...document.querySelectorAll('.ktree-glow [data-for].' + c)].map(x => x.dataset.for.replace('node-', '')).sort().join(), c), card = p.locator('.kx-node', { has: p.locator('#node-splitting-blow') });
       A.ok(await p.evaluate(() => { const m = document.querySelector('.ktree-side__map'); return m.scrollHeight <= m.clientHeight + 1 && document.documentElement.scrollWidth <= innerWidth; }), tag + ' the tree scrolls');
-      A.equal(await glow('is-row'), 'blade-without-fear,cleaving-line,no-hesitation,soaked-with-death,splitting-blow', tag);
+      A.equal(await glow('is-row'), 'blade-without-fear,cleaving-line,man-and-sword,no-hesitation,soaked-with-death,splitting-blow', tag);
       await card.hover(); A.deepEqual([await glow('is-near'), await glow('is-need'), await glow('is-open')], ['splitting-blow', 'blade-without-fear,the-law-does-not-move', 'break-the-answer,soaked-with-death'], tag);
       await card.locator('.kx-node__to').first().click(); await p.waitForTimeout(900); A.match(await p.locator('.kx-node.is-picked h3').innerText(), /The Law Does Not Move/i); A.match(p.url(), /#node-the-law-does-not-move$/);
       // the menu folds away and comes back, and the bar goes to the other styles

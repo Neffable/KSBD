@@ -210,12 +210,13 @@ A sword is a tool for splitting men. No hesitation, no subtlety: the hand become
 | --- | --- | --- | --- | --- |
 | I | **Thought Is Slower** | Passive | Form | Your first Strike of a fight ignores Guard, and so does your first Strike after you drop a foe. |
 | I | **Never Step Back** | Passive | Form | You can't be pushed or knocked Prone. You also get +2 HP per Tier. |
-| II | **Kill Your Master** | Passive | Weight of the Blade | A foe your Strike hits gains Hatred of you until the end of its next turn. |
+| II | **Kill Your Master** | Passive | Weight of the Blade | A foe your Strike hits gains Hatred of you until the end of its next turn. You can turn this off or on for free on your turn. |
 | II | **The Hand Kills** | Upgrade of *Law of Shape* | Kill Your Master | Your Bladed attacks deal +1 more damage. |
 | II | **Weight of the Blade** | Passive · Bladed | Thought Is Slower or Let Us Cut God | A foe at Close that clashes your Strike takes damage equal to your Tier, minus Armor, whoever wins. |
 | II | **Hatred Is a Leash** | Passive | Kill Your Master or Weight of the Blade | A foe with Hatred of you can't Withdraw from you. |
 | II | **The Law Does Not Move** | Passive | Let Us Cut God or Hatred Is a Leash | +1 Armor. |
 | III | **No Hesitation** | Passive | Soaked with Death | If you made a Strike on your last turn, your Strikes get +2 to hit. Gives Poison of the Hilt. |
+| III | **Man and Sword** | Upgrade of *Law of Shape* | No Hesitation | Your Bladed attacks deal +1 more damage. Gives Poison of the Hilt. |
 | III | **Soaked with Death** | Passive | Hatred Is a Leash or Splitting Blow | While you're bloodied, your Strikes deal +2 damage. Gives Poison of the Hilt. |
 | III | **Half a Breath** | Passive | No Hesitation or Soaked with Death | When a Declared Strike misses, you keep half your Flame. Gives Poison of the Hilt. |
 | III | **Break the Answer** | Interrupt | Splitting Blow or Half a Breath | Once a round, when a foe at Close Strikes you, clash it. If you win, it's also Disarmed. Gives Poison of the Hilt. |
@@ -247,6 +248,7 @@ A sword is a tool for splitting men. No hesitation, no subtlety: the hand become
 | II | **Strength Is My God** | Upgrade of *Law of Shape* | Wheel of Steel | Your Bladed attacks deal +1 more damage. |
 | III | **Cleaving Line** | Active · Strike | They Shoot Their Friends or Wheel of Steel | A Strike against every foe at one band from you, up to Short (Wave), each for half damage. Gives Poison of the Hilt. |
 | III | **Grass Before the Scythe** | Passive | Take Its Skull | Your area Strikes deal +2 damage to each foe they hit. Gives Poison of the Hilt. |
+| III | **I Will Kill Him Too** | Upgrade of *Law of Shape* | Grass Before the Scythe | Your Bladed attacks deal +1 more damage. Gives Poison of the Hilt. |
 | IV | **God of Shapes** | Passive | Take Its Skull or Grass Before the Scythe | Your area Strikes deal full damage instead of half. |
 
 **Capstone (Tier V, two keystones):** **The Nameless Technique** · Strike: once a fight, a Strike made only for killing. It ignores Guard and cover, a foe that stops it with a clash still takes half its damage, and a foe of your Tier or lower that it drops is slain outright (or cannot return, for devils and angels).

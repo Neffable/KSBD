@@ -4382,19 +4382,19 @@ Wins in 100. Each fighter fought 1,500 times in each kind of fight, which is goo
 
 | Fighter | Party I | II | III | IV | V | Alone I | II | III | IV | V |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Be first and stand firm | 61 | 72 | 69 | 78 | 89 | 80 | 82 | 83 | 93 | 96 |
+| Be first and stand firm | 61 | 72 | 69 | 79 | 89 | 80 | 82 | 83 | 95 | 97 |
 | Stand firm and hit hard | 65 | 77 | 71 | 78 | 89 | 83 | 89 | 86 | 94 | 98 |
 | Hit hard and wade in | 64 | 72 | 74 | 82 | 90 | 83 | 85 | 83 | 95 | 97 |
-| Wade in and hit everyone | 60 | 67 | 68 | 72 | 90 | 80 | 74 | 76 | 76 | 93 |
-| A mix | 65 | 76 | 72 | 77 | 86 | 83 | 88 | 85 | 94 | 94 |
+| Wade in and hit everyone | 60 | 67 | 68 | 72 | 91 | 80 | 74 | 76 | 76 | 93 |
+| A mix | 65 | 76 | 72 | 78 | 87 | 83 | 88 | 85 | 94 | 94 |
 | The best mix of the old branches | 67 | 75 | 76 | 77 | 87 | 87 | 86 | 92 | 94 | 96 |
 | Art of Cutting | 58 | 69 | 76 | 78 | 96 | 75 | 75 | 86 | 86 | 98 |
 
 - **Any weave works.** With the Form at +3, all four stayed within 5 points of the old best mix in a party. At +1 they win 2 to 6 points less at Tiers I to III and up to 3 less at IV and V. When steps went straight, the five columns won 65 to 76 at Tier III and 76 to 80 at Tier IV.
 - **Hitting everyone is the weakest,** 68 in a party at Tier III and 72 at Tier IV. It leans on pushes, broken cover and *Cleaving Line*'s reach, which the script doesn't play.
 - **A clash doesn't stop the damage.** Clashing is every fighter's basic defense, so nothing in this tree takes it away. *Split the Mountain* deals your damage bonus through a clash instead. That's worth about 2 points at Tier IV.
-- **The Form's two abilities are a choice, not a must.** A mix that takes *The Hand Kills* early wins 2 points more in a party at Tier III than one that doesn't, and 2 less at Tier IV, because its other abilities come later.
-- **The Form only gives damage.** *Law of Shape* is +1 damage with Bladed attacks and the lost Flame. It was +3 for its first day. *The Hand Kills* and *Strength Is My God* add 1 each, for a fighter who goes to the far end of a swing. Everything else is in the tree, and nothing in it ignores Armor, which belongs to the Art of Cutting.
+- **The Form's four abilities are a choice, not a must.** Taking the ones on your way is worth about a point at Tiers IV and V. Going out of your way for one costs about as much as it gives, because your other abilities come later.
+- **The Form only gives damage.** *Law of Shape* is +1 damage with Bladed attacks and the lost Flame. It was +3 for its first day. *The Hand Kills*, *Strength Is My God*, *Man and Sword* and *I Will Kill Him Too* add 1 each, for a fighter who goes to the far end of a swing. Everything else is in the tree, and nothing in it ignores Armor, which belongs to the Art of Cutting.
 - **Even a miss hurts.** On the four swings, *It Does What It Was Made For* was worth 4 to 5 points at Tier IV. If that's too much at your table, let a miss deal your Tier instead: that took 2 to 3 off.
 - **The quickest way to the capstone is 47 XP** with the Form (50 with the old branches, 38 with four swings). It still waits for Tier V.
 - **Not played by the script:** pushes, movement, *Cut Through*, cover, being knocked Prone, *Hatred Is a Leash*, *They Shoot Their Friends*, the Disarm in *Break the Answer* and the capstone.

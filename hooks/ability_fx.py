@@ -309,7 +309,7 @@ COND_OK = {"declared", "tMocked", "tMissedMe", "overhead", "bloodied", "tBloodie
            "unarmoured", "allyClose", "close", "far", "farDef", "pressHit", "lowFlame", "notActed", "tAllyClose", "tGuilty",
            "tSt", "first", "firstRound", "devil", "tHatesMe", "light", "round<=3", "tag", "area", "aHatred", "aPet",
            "aExposedByMe", "tExposedByMe", "aClose", "allyBloodied", "crowd", "noStrike", "form", "angel", "living", "near", "noStrikeNow",
-           "swung", "forbade", "openTurn", "dropFresh", "tBled",  # Sword Law
+           "swung", "forbade", "openTurn", "dropFresh", "tBled", "hating",  # Sword Law
            "noLoan",  # Diamond Soul
            "noAttackNow", "art", "tAlone", "tMarked", "tFresh", "tHeld", "drawn", "holding",
            "tNew", "firstTurn", "tRound", "tPressed", "crit", "wager", "by", "extraTurn", "headMove", "tUnbutted", "below", "bigger", "legend", "tHolds", "movedLast",
@@ -1075,7 +1075,8 @@ LINKS = [
     (r"When a foe's clash stops your Strike, the Strike still deals damage equal to your damage bonus, minus the target's Armor", tag("mountain")),  # clash() in play.js
     (r"You can't be pushed or knocked Prone", P("immune", st=["push", "Prone"])),
     (r"\+1 Defense for each foe at Close to you past the first, up to \+2", P("def", n="crowd", max=2)),
-    (r"A foe your Strike hits gains Hatred of you" + r" until the end of its next turn", P("onhit", on="strike", st=["Hatred"])),
+    (r"A foe your Strike hits gains Hatred of you" + r" until the end of its next turn", P("onhit", on="strike", st=["Hatred"], **iff("hating"))),
+    (r"You can turn this off or on for free on your turn", tag("hateSwitch")),
     (r"The first time your Strike hits each foe in a fight, it's Dazed until the end of its next turn",
      P("onhit", on="strike", st=["Dazed"], foeOnce=1)),
     (r"The first time your Strike hits each foe in a fight, it's Bleeding", P("onhit", on="strike", st=["Bleeding"], foeOnce=1)),

@@ -1155,7 +1155,7 @@ def _moon(t, tall, host):
 # The abilities on each swing, left to right: [the ability, its name in lines, what it does in lines, its colour]. The Form
 # opens the whole first swing. After that a step forward carries on the way the swing was going and opens the ability one column over
 # (SWING_AHEAD: [its place on its own swing, the place on the next]; the end of a row goes straight ahead), and each opens the next one along its swing, the way SWING_FLOW points: 1 is to the right, -1 to the left
-# Two swings have a sixth ability where the cut ends, in gold. It makes the Form itself stronger and leads nowhere else
+# The four swings in the middle have a sixth ability where the cut ends, in gold. It makes the Form itself stronger and leads nowhere else
 SWINGS = [[("Thought Is Slower", "Thought|Is Slower", "no Guard on|your first Strike", "blue"),
            ("Never Step Back", "Never|Step Back", "tougher, and|can’t be moved", "purple"),
            ("Naked Instrument", "Naked|Instrument", "+2 damage", "red"),
@@ -1173,7 +1173,8 @@ SWINGS = [[("Thought Is Slower", "Thought|Is Slower", "no Guard on|your first St
            ("They Shoot Their Friends", "They Shoot|Their Friends", "a crowd stops|arrows", "orange"),
            ("Wheel of Steel", "Wheel|of Steel", "areas throw|them back", "green"),
            ("Strength Is My God", "Strength|Is My God", "+1 damage", "gold")],
-          [("No Hesitation", "No|Hesitation", "Strike each turn,|hit more often", "blue"),
+          [("Man and Sword", "Man and|Sword", "+1 damage", "gold"),
+           ("No Hesitation", "No|Hesitation", "Strike each turn,|hit more often", "blue"),
            ("Soaked with Death", "Soaked|with Death", "hit harder|when hurt", "purple"),
            ("Splitting Blow", "Splitting|Blow", "one heavy|swing", "red"),
            ("Blade Without Fear", "Blade|Without Fear", "more foes,|more damage", "orange"),
@@ -1182,7 +1183,8 @@ SWINGS = [[("Thought Is Slower", "Thought|Is Slower", "no Guard on|your first St
            ("Break the Answer", "Break the|Answer", "clash them,|take their weapon", "purple"),
            ("Split the Mountain", "Split the|Mountain", "a clash can’t|stop it all", "red"),
            ("Take Its Skull", "Take|Its Skull", "a kill moves|you onward", "orange"),
-           ("Grass Before the Scythe", "Grass Before|the Scythe", "areas deal|+2 damage", "green")],
+           ("Grass Before the Scythe", "Grass Before|the Scythe", "areas deal|+2 damage", "green"),
+           ("I Will Kill Him Too", "I Will Kill|Him Too", "+1 damage", "gold")],
           [("Fill Him with Death", "Fill Him|with Death", "your first hit|leaves each foe Dazed", "blue"),
            ("It Does What It Was Made For", "It Does What|It Was Made For", "even a miss|does damage", "purple red"),
            ("God of Shapes", "God of|Shapes", "areas deal|full damage", "orange green")]]
@@ -1192,9 +1194,10 @@ SWING_TIER = (1, 2, 2, 3, 3, 4)  # Tiers II and III are a cut and the cut back
 SWING_PATHS = ("BE FIRST", "STAND FIRM", "HIT HARD", "WADE IN", "HIT EVERYONE")  # what each column makes you better at
 SWING_AHEAD = [[(i, min(max(i + way, 0), 4)) for i in range(5)] for way in (1, -1, 1, -1, 1)]  # a step carries on the way its swing was going, one column over
 SWING_SPAN = [[(i, i + 1) for i in range(5)] for _ in range(5)] + [[(0, 2), (2, 4), (4, 5)]]  # how much of its swing each takes, in columns
-SWING_SPAN[1].insert(0, (-.95, 0))
-SWING_SPAN[2].append((5, 5.95))
-SWING_LEAN, SWING_WIDE = (1.45, .95, .95, .45, .95, .45), 6.9  # where each swing's first column starts, so that a step leans the way it goes, and how wide the tree is, in columns
+for _i in (1, 3):
+    SWING_SPAN[_i].insert(0, (-.95, 0))
+    SWING_SPAN[_i + 1].append((5, 5.95))
+SWING_LEAN, SWING_WIDE = (1.45, .95, .95, .95, .95, .45), 6.9  # where each swing's first column starts, so that a step leans the way it goes, and how wide the tree is, in columns
 SWING_COLOURS = {"blue": "#7fb0dc", "purple": "#b79be0", "red": "#dd6457", "orange": "#dc9a4e", "green": "#8dbb74"}  # one for each column, in order
 SWING_FORM = "#dcb04c"  # and for what makes the Form stronger
 
@@ -1275,7 +1278,7 @@ def _swings(t, tall, host):
     for i, ahead in enumerate(SWING_AHEAD):
         for c, to in ahead:
             lean = 1 if at(i + 1, ang(to + .5, i + 1), 0)[0] > at(i, ang(c + .5, i), 0)[0] else -1
-            near = 34 if i == 1 and c else -16  # these two swings have their columns in line, so the step between them is a whole one
+            near = 34 if 0 < i < 4 and to != c else -16  # these swings have their columns in line, so the step between them is a whole one
             p, q = at(i, ang(c + .5, i) + lean * near / R, -9), at(i + 1, ang(to + .5, i + 1) - lean * (near + 41 if near > 0 else 25) / R, deep[i + 1] + 9)
             art += arrow(p, q, gold if i == 4 else bone)
             way(main[i][c][0], main[i + 1][to // 2 if i == 4 else to][0], p, q, i == 4)
@@ -1297,7 +1300,7 @@ def _swings(t, tall, host):
             if tall and not last and wide(lines) > (3 if colour == "gold" else 5.6) and len(words) > 2:  # a phone has room for a third line, and long names need it
                 lines = min(([" ".join(words[:a]), " ".join(words[a:b]), " ".join(words[b:])] for a in range(1, len(words) - 1) for b in range(a + 1, len(words))), key=wide)
             room = (c1 - c0) * 980 / SWING_WIDE - 18 - (12 if last else 0) - (12 if tall and colour == "gold" else 0)
-            size = min((46 if c1 - c0 > 1 else 38) if tall and last else 38 if last else 32 if tall else 28, room / wide(lines) / (1.03 if tall else 1.08))
+            size = min((46 if c1 - c0 > 1 else 38) if tall and last else 38 if last else 27 if tall and colour == "gold" else 32 if tall else 28, room / wide(lines) / (1.03 if tall else 1.08))
             note = min(23 if c1 - c0 > 1 else 19.5, room / wide(notes) / 1.02) if notes else 0
             high = len(lines) * size * 1.16 + len(notes) * note * 1.1
             tones = [SWING_COLOURS.get(c, SWING_FORM) for c in colour.split()]
@@ -1316,7 +1319,7 @@ def _swings(t, tall, host):
             over += f'<g transform="translate({_d(x, y)}) rotate({math.degrees(a):.1f}) scale({f * (1.7 if tall else 1)} {1.7 if tall else 1})"><path d="M-8 -10L11 0L-8 10L-3 0Z" fill="{gold}" stroke="{dark}" stroke-width="4" stroke-linejoin="round" paint-order="stroke"/></g>'
             way(one, two, at(i, a - f * .02, h - 20), at(i, a + f * .02, h - 20))
             edges[-1]["flat"] = True  # along the swing: the two touch, so there is no way to draw
-        a = ang(2.1 if i == 5 else -.3 if i == 1 else (3.93 if tall else 3.97) if f < 0 else 1.05 if tall else 1, i)  # clear of the arrows
+        a = ang(2.1 if i == 5 else -.3 if i in (1, 3) else 5.3 if i in (2, 4) else (3.93 if tall else 3.97) if f < 0 else 1.05 if tall else 1, i)  # clear of the arrows
         x, y = at(i, a, -18)
         tier = f"TIER {ROMAN[SWING_TIER[i]]}"
         over += f'<g transform="translate({_d(x, y)}) rotate({math.degrees(a):.1f})">' + say(0, 0, tier + " \u27f6" if f > 0 else "\u27f5 " + tier if f < 0 else tier, 23 if tall else 18, "#d8c9ab", 600, f'letter-spacing="{1 if tall else 2}" stroke="{dark}" stroke-width="5" paint-order="stroke" stroke-linejoin="round" ') + "</g>"

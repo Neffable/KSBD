@@ -308,6 +308,7 @@ const srv = http.createServer((q, s) => {
   // The Hand Kills and Strength Is My God: a point of damage each, from the ability beside them only
   const HAND = ['root', 'Thought Is Slower', 'Weight of the Blade', 'Kill Your Master', 'The Hand Kills'], GOD = ['root', 'Wide Arc', 'Break the Ground', 'They Shoot Their Friends', 'Wheel of Steel', 'Strength Is My God'], edge = async l => { const o = await oldSave({ [SL]: l }, SL); A.deepEqual(o.nodes[SL], l); return o.play.edge; };
   const bareEdge = await edge(['root']); A.deepEqual([await edge(HAND) - bareEdge, await edge(HAND.slice(0, -1)) - bareEdge, await edge(GOD) - bareEdge, await edge(HAND.concat(GOD.slice(1))) - bareEdge], [1, 0, 1, 2]);
+  A.equal(await edge(HAND.concat(GOD.slice(1), 'Hatred Is a Leash', 'Soaked with Death', 'No Hesitation', 'Man and Sword', 'Cleaving Line', 'Take Its Skull', 'Grass Before the Scythe', 'I Will Kill Him Too')) - bareEdge, 4);
   A.deepEqual((await oldSave({ [SL]: ['root', 'Thought Is Slower', 'Weight of the Blade', 'The Hand Kills'] }, SL)).nodes[SL], ['root', 'Thought Is Slower', 'Weight of the Blade']);
   A.deepEqual((await oldSave({ [SL]: ['root', 'Step Through', 'Break the Ground'] }, SL)).nodes[SL], ['root', 'Cut Through', 'Break the Ground']); // renamed the same day
   // the Words of the Art a character knows reach play mode with them (Hardness, Re-align)
