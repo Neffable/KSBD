@@ -23,7 +23,7 @@ For the table, once you've read [Learn to play](learn.md). Each entry links to t
 | **Ready** | Name a foe. Press it when it comes into your reach or attacks you there | Press |
 | **Gather** | Gain 1 Flame | Action |
 | **Hide** | Only in Concealment. You're Concealed: attacks against you from Short or further take a curse until you attack | Action |
-| **Aim** | +1 boon on your next Strike this turn at Short or further | Action + Move |
+| **Aim** | +1 boon on your next ranged Strike this turn at Short or further | Action + Move |
 | **Rescue** | Spend 3 Flame. A fallen ally at Close is back at a quarter HP | Action |
 
 **Once a round**, on anyone's turn: one **interrupt**. That's one from your sheet, or a [clash](combat.md#clash-of-wills) if you're the target of a Strike and have Flame.

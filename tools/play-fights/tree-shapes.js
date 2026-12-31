@@ -1,4 +1,4 @@
-// The trees are each drawn in a shape of their own (hooks/tree_shapes.py): a sword, rings, a
+// The trees are each drawn in a shape of their own (hooks/tree_shapes.py): a page cut in two, rings, a
 // road, currents, a point, a moon, a rain of swords, an eye... Every node is there, can be picked and learned, no words are cut, no two nodes
 // overlap and the picture fits the page, on a wide screen, a laptop, a tablet and phones.
 // Then the same pictures on the rules pages.
@@ -16,7 +16,7 @@ const srv = http.createServer((q, s) => {
 const TREES = { 'The Art of Cutting': ['Clean Line', 'Half-Step', 'Afterimage', 'Two Steps'], 'Pankrash Circle Fighting': ['Planted Feet', 'Round and Back', 'Heavier Than It Looks'], 'Pilgrim Fist': ['Walking Staff', 'Heal on the Road', 'Pilgrim\'s Feet'] };
 // Three trees are learned by tapping; the rest are only looked at.
 // which picture each window gets, for those three and then the rest: w wide, t tall
-const SIZES = [['wide', 2560, 1222, 'wwww'], ['laptop', 1440, 860, 'twww'], ['tablet', 768, 1024, 'twtt'], ['phone', 390, 844, 'tttt'], ['small phone', 360, 700, 'tttt']];
+const SIZES = [['wide', 2560, 1222, 'wwww'], ['laptop', 1440, 860, 'wwww'], ['tablet', 768, 1024, 'twtt'], ['phone', 390, 844, 'tttt'], ['small phone', 360, 700, 'tttt']];
 
 (async () => {
   const U = 'http://localhost:' + srv.address().port, b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), errs = [];

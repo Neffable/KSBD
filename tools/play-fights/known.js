@@ -35,7 +35,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   const seen = [];
   for (const hp of [200, 199, 101, 100, 51, 50, 26, 25, 1]) seen.push(await p.evaluate(hp => {
     const u = KSBDPlay.state().units.find(u => u.key === 'rog'), was = [u.HP, u.maxHP]; u.HP = hp; u.maxHP = 200; KSBDPlay._t.render();
-    const e = document.querySelector('.kp-board .kp-tok[data-unit="' + u.id + '"]'), out = [e.querySelector('.kp-av').style.background.match(/rgb\([^)]*\)/)[0], /200/.test(e.outerHTML), e.querySelector('.kp-av').style.background.includes(Math.round(hp / 200 * 360) + 'deg')];
+    const e = document.querySelector('.kp-board .kp-tok[data-unit="' + u.id + '"]'), bar = e.querySelector('.kp-chp i').style, out = [bar.background.match(/rgb\([^)]*\)/)[0], /200/.test(e.outerHTML), bar.width === Math.round(hp / 200 * 100) + '%'];
     [u.HP, u.maxHP] = was; return out;
   }, hp));
   A.deepEqual(seen.map(x => seen.findIndex(y => y[0] === x[0])), [0, 1, 1, 3, 3, 5, 5, 7, 7], 'full, over half, half, a quarter, an eighth');
@@ -46,7 +46,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   const mob = await p.evaluate(() => {
     const t = KSBDPlay._t, g = KSBDPlay.state(), m = g.units.find(u => u.key === 'thugs'), at = g.log.length; t.damage(m, 1, g.units.find(u => u.tpl === 'monk'), { math: ['Damage bonus'] }); t.render();
     const e = document.querySelector('.kp-board .kp-tok[data-unit="' + m.id + '"]'), l = g.log[at];
-    return { n: m.bodies, of: m.startBodies, disc: e.querySelector('.kg-n').textContent, said: e.getAttribute('aria-label'), log: l.html, maths: /threshold/.test(String(l.m)) };
+    return { n: m.bodies, of: m.startBodies, disc: e.querySelector('.kp-cbd').textContent.replace('×', ''), said: e.getAttribute('aria-label'), log: l.html, maths: /threshold/.test(String(l.m)) };
   });
   A.equal(mob.n, mob.of - 1); A.equal(mob.disc, String(mob.n)); A.ok(mob.said.includes(mob.n + ' bodies'), mob.said); A.match(mob.log, new RegExp('\\(' + mob.n + ' left\\)')); A.ok(mob.maths && /kp-hd/.test(mob.log), 'the maths stays veiled');
   // the total is always there, for one foe or a mob; how it becomes bodies only once its numbers aren't hidden
