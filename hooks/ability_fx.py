@@ -1118,16 +1118,16 @@ LINKS = [
     # Empty Palms
     (r"Your Strikes deal \+2 damage to anything bigger than you: devils unbound, monsters, Legends and foes of a higher Tier",
      P("dmg", n=2, on="strike", **iff("bigger", "form:Aligned Meridians"))),
-    (r"In Aligned Meridians, they reach one band further than your Strikes, and a foe that isn't at Close can't clash your Strikes", NOTE),  # airReach and strikeAll in play.js
-    (r"From Tier II, a Press that hits from Medium also pushes the target one band", P("push", on="press", n=1, **iff("farDef", "tier:2"))),
-    (r"From Tier III, if it pushes the target into a hazard or another foe, both take damage equal to your damage bonus", rider("Ovis' Palm", crash="E", **iff("tier:3"))),
-    (r"From Tier II, it works on 3-6", irider("Little-Finger Parry", set={"chance": 3}, **iff("tier:2"))),
-    (r"From Tier III, it can protect an ally at Close instead of you", irider("Little-Finger Parry", set={"who": "any", "r": 0}, **iff("tier:3"))),
+    (r"In Aligned Meridians, they reach one band further than your Strikes", NOTE),  # airReach in play.js
+    (r"Your palms of air reach (?:Medium|Long)", NOTE),  # the same
+    (r"Your Strikes deal \+2 damage to a foe that isn't at Close", P("dmg", n=2, on="strike", **iff("far", "form:Aligned Meridians"))),
+    (r"If Ovis' Palm pushes the target into a hazard or another foe, both take damage equal to your damage bonus", rider("Ovis' Palm", crash="E")),
+    (r"Little-Finger Parry works on a roll of 3-6", irider("Little-Finger Parry", set={"chance": 3})),
     (r"When a foe at Close misses you, push it one band away", P("trig", on="missed", what="pushSrc", n=1, **iff("close"))),
-    (r"From Tier III, it also takes 2 damage, and your free move ignores Withdraw",
-     [P("trig", on="missed", what="hurtSrc", n=2, **iff("close", "tier:3")), P("freeWithdraw", n=1, **iff("tier:3"))]),
+    (r"The foe Knees and Jabs pushes also takes 2 damage, and your free move ignores Withdraw",
+     [P("trig", on="missed", what="hurtSrc", n=2, **iff("close")), P("freeWithdraw", n=1)]),
+    (r"Made for Monsters adds your Tier in damage instead of 2", P("dmg", n="T-2", on="strike", **iff("bigger", "form:Aligned Meridians"))),
     (r"Your clan's obsession takes its (second|third) step", NOTE),  # clanStep in play.js
-    (r"From Tier III, it's your Tier in damage instead of 2", P("dmg", n="T-2", on="strike", **iff("bigger", "form:Aligned Meridians", "tier:3"))),
     # Krayu Mat and Aguray Mat
     (r"When the flower closes at the start of your next turn, every foe within Short burns again for your Tier, ignoring Armor", tag("bloomShuts")),
     # Twenty Five Purities / Pattram and others
@@ -1250,7 +1250,7 @@ CODED = {
     "Train Until You Vomit", "Three Monks",
     # Empty Palms
     "Aligned Meridians", "No Wasted Palm", "A Palm for Everyone", "Every Palm Lands", "Too Many to Count", "Empty Palm Vanquishes the Wicked",
-    "The Great Palm", "Handprint in the Street", "The First Palm",
+    "It Looked Like Nothing", "No Sky for the Wicked", "Thirty Paces", "Forty Paces", "A Third Palm", "The Great Palm", "Handprint in the Street", "The First Palm",
 }
 
 

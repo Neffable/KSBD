@@ -6,12 +6,18 @@ title: Pattram Sword Hand
 
 "The school of Sword Hand is a killing school." Its precise blows turn the edge of the hand, foot or finger into a blade that parts flesh, sunders armour and cleaves bone. It is widely held to be one of the strongest external styles. Also spelled **Patram** ([Fandom: Manual of Hands and Feet][f-manual]).
 
+<figure class="kx-plate" markdown>
+  ![A spiked, armored angel with red eyes and a broken halo raises its hands, the fingers drawn out into long grey blades](../../assets/art/martial-arts/pattram-sword-hand.jpg)
+  <figcaption>6 Juggernaut Star readies its Sword Hand. Art by Abbadon (Tom Bloom), from <em>Kill Six Billion Demons</em>.</figcaption>
+</figure>
+
 - **The school** is in the **Low Oak province**. Three monks always rule it, setting training, prayer and ceremony. It stays out of politics, defence and charity and only perfects its art. When it goes to war, "it is a terrible sight".
 - **Training** is brutal: students train until they vomit, collapse or ruin their bodies, and some die.
 - **Strength.** Unarmed styles without strong internals have little answer to it, and neither do many weapon styles. Reeve saw masters sever solid rock with a fingernail.
 - **Weakness.** It drains stamina terribly. A fighter who doesn't kill in a few serious blows soon can barely walk.
 - **Reeve's verdict:** "It is an evil school, and I am glad that my study of it has been rapid."
 - **User:** the Thorn Knight [6 Juggernaut Star](../characters/juggernaut-star.md).
+- **In the comic.** Juggernaut Star raises both hands with the fingers pressed flat together. They stretch out into long steel-grey blades with a ringing "SHNK! SHNK!", one hand crossed in front of the other.
 - **In Broken Worlds** [BW]: a common empty-hand style whose unarmed strikes count as edged weapons.
 
 [f-manual]: https://killsixbilliondemons.fandom.com/wiki/Manual_of_Hands_and_Feet

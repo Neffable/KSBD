@@ -24,7 +24,7 @@ The comic shows the art in White Chain's fight at the Ring of Power against a bl
 </figure>
 
 - **The opening.** She drops into a very wide, low stance and claps her palms together: "You will not listen. You will not do the right thing. So I will make the decision for you." Light bursts from the ground under her, and blue fire full of red-rimmed eyes pours from her armor and stands up behind her in long spikes.
-- **The onlooker.** Someone in stone armor and a dark robe watches from a broken pillar and knows the style on sight: "Krayu Mat. It's been a while. Not since our old devil slaying days." The speaker isn't named there. The rust-red armor, dark robe and place at the fight all fit [10 Vigilant Gaze](../characters/others.md#10-vigilant-gaze-purges-the-horizon).
+- **The onlooker.** Someone in stone armor and a dark robe watches from a broken pillar and knows the style on sight: "Krayu Mat. It's been a while. Not since our old devil slaying days." The speaker isn't named there. The rust-red armor, dark robe and place at the fight all fit [10 Vigilant Gaze](../characters/vigilant-gaze.md).
 - **The strain on the body.** The same onlooker warns her: "I hope you know what you're doing, White Chain. That poor body of yours isn't going to last long otherwise!"
 - **The second face.** The fire over her helm turns red, still full of eyes, and a second face forms in it, with white stars on its brow. It moves with her: when she grits her teeth, so does it.
 - **The wings.** Great feathered wings, blue at the root and red and gold at the tips, spread from her, with an eye set in the feathers. She folds one in front of her and it stops a punch dead.
@@ -43,13 +43,33 @@ In Book 6 the wings appear beside a human art: a fighter who fits White Chain in
 
 ## Aguray Mat, "the Holy Plum Blossom"
 
-Angels translate it as "the grieving soul", and few will talk about it. Those who do carry "a stiff sadness". It is exceptionally rare. It wraps an area the size of a God-Ship in a shield of holy fire shaped like a blossoming flower.
+Angels translate it as "the grieving soul", and few will talk about it. Those who do carry "a stiff sadness". It is exceptionally rare. It wraps an area the size of a God-Ship in a shield of holy fire shaped like a blossoming flower ([Fandom: Manual of Hands and Feet][f-manual]). The comic's captions also call it "**the Flower of Sorrow**".
+
+### Vigilant Gaze's flower
+
+The comic shows it in Book 6. [10 Vigilant Gaze](../characters/vigilant-gaze.md) opens it over a beaten army that is being chased from the field, right after [his testament](../characters/vigilant-gaze.md#his-testament) [B6] (WSL 6-191 to 6-193) ([KSBD 6-191][ksbd-6-191]; [6-192][ksbd-6-192]; [6-193][ksbd-6-193]).
+
+<figure class="kx-plate kx-plate--wide" markdown>
+  ![A colossal flower of blue fire with a crown of burning orange stamens opens over a ruined city, with a crashed warship lying at its heart](../../assets/art/martial-arts/aguray-mat.jpg)
+  <figcaption>The Holy Plum Blossom closes around the rebels' fallen flagship [B6]. Art by Abbadon (Tom Bloom), from <em>Kill Six Billion Demons</em>.</figcaption>
+</figure>
+
+- **The flower.** Huge petals of blue fire open above the towers of a ruined city, round a crown of burning red and gold stamens. "In a flash, the fallen capital ship of the Republican forces, still smouldering, found itself engulfed in a shield of holy fire."
+- **It knows friend from foe.** As it spreads, the fire washes over the fleeing soldiers and leaves them unhurt, and burns the giants chasing them to charred bones. One swordsman stands with his arms crossed while the enemies on both sides of him burn away.
+- **Nothing gets in.** Afterwards the edge of the flower stands as a wall. Soldiers run through it to safety. The enemies who reach in after them burn to the bone, and only scraps of them land inside. Shots from outside burst against the petals and leave ripples.
+- **Room for an army.** Whole winged warships fly in, some of them burning. "Ship by ship... piece by broken piece... the broken anti-demiurge forces made a full retreat. And there, inside the holy flower... prepared to make their final stand."
+- **How it's held.** He sits cross-legged on a rock in the middle, one hand raised, with blue fire pouring from every gap in his armor, while the soldiers look on.
+- **The price.** "He burned. He burned away his very soul."
+- **How rare it is.** A great dark bird, which readers take to be [2 Michael](../characters/michael.md) in his true form, tells his student: "I believe he is one of only a handful of our kind still capable of that technique. My brother... it should... not have come to this."
 
 ## Musko Reeve on the angels' war arts
 
 They were made against stone, fire and darkness: "I shudder to think what horrors they would wreak upon flesh" (WSL 6-185) ([Liturgy archive: Musko Reeve][lit-reeve]). See also [Fierce Horse Soul](fierce-horse-soul.md).
 
 [f-manual]: https://killsixbilliondemons.fandom.com/wiki/Manual_of_Hands_and_Feet
+[ksbd-6-191]: https://killsixbilliondemons.com/comic/wheel-smashing-lord-6-191/
+[ksbd-6-192]: https://killsixbilliondemons.com/comic/wheel-smashing-lord-6-192/
+[ksbd-6-193]: https://killsixbilliondemons.com/comic/wheel-smashing-lord-6-193/
 [f-metimanual]: https://killsixbilliondemons.fandom.com/wiki/Meti%27s_Sword_Manual
 [f-maybe]: https://killsixbilliondemons.fandom.com/wiki/The_Maybe_Sword
 [f-belligerent]: https://killsixbilliondemons.fandom.com/wiki/Belligerent_Knights

@@ -47,6 +47,9 @@ CROPS = {
     "characters/white-chain-ki-rata": ("martial-arts/ki-rata-1.jpg", (448, 786, 980, 1020)),
     "martial-arts/ki-rata": ("martial-arts/ki-rata-1.jpg", (0, 1030, 980, 1515)),
     "martial-arts/krayu-mat": ("martial-arts/krayu-mat-2.png", (36, 1070, 956, 1481)),
+    "characters/vigilant-gaze": ("martial-arts/aguray-mat-3.png", (222, 510, 1000, 955)),
+    "martial-arts/aguray-mat": ("martial-arts/aguray-mat-2.png", (195, 560, 1000, 965)),
+    "martial-arts/pattram-sword-hand": ("martial-arts/pattram-sword-hand-1.png", (24, 30, 582, 354)),
     "martial-arts/krayu-mat-wing": ("martial-arts/krayu-mat-2.png", (172, 236, 672, 760)),
 }
 
