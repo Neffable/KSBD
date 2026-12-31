@@ -1109,40 +1109,32 @@ SAID = {
     "You start each fight at Hunger 2": [trig("fightStart", "starve", 2, **iff("iron"))],
     "A Strike that deals +2 damage for each point of Hunger, on top of what Drinking Edge gives": [A(kind="strike", dmg="2blade", unleash=1)],
     "Hit or miss, Hunger then falls to 0": NOTE,
-    "While Hunger is 2 or more, you can't be Pacified or Dazed": [P("immune", st=["Pacified", "Dazed"], **iff("blade:2"))],
-    "An ally the weapon drinks from gets +1 boon on their next attack": [tag("bloodLoan")],
+    "From Tier III, while Hunger is 2 or more, you can't be Pacified or Dazed": [P("immune", st=["Pacified", "Dazed"], **iff("blade:2", "tier:3"))],
     "The weapon drinks from you now, and you gain that much Flame": [me("feed")],
     "It doesn't drink again this turn, and Hunger stays where it is": NOTE,
     "Once a fight, when the weapon would drink from you or an ally, it drinks from a foe at Close instead, and you regain that much HP":
         [tag("drinkFoe", once="fight")],
     "A foe you've slain since your last long rest counts as feeding it": STORY,
-    "When your orbit or area damage hurts two or more foes, regain 1 vigor for each": [tag("bladesDrink")],
     "You can follow the trail of anyone you've cut, across any distance, for a day": STORY,
-    "Open a wound to drink from: the target is Vulnerable, and until the end of your next turn your Strikes against it regain vigor equal to the full damage they deal":
-        [A(kind="gambit", st=["Vulnerable"], drink=1)],
-    "Poisoned foes count as bloodied for your abilities": [tag("poisonBlood")],
-    "Once a round, spend HP instead of Flame for a Strike (2 HP per Flame)": [tag("bloodPrice")],  # "Pay in blood"
+    "Once a round, spend HP instead of Flame for a Strike or a gambit (2 HP per Flame)": [tag("bloodPrice")],  # "Pay in blood"
     "The first time your Strike hits each foe, regain HP equal to a drink": [trig("strikeHit", "hp", "T+1", taste=1)],
-    "On a crit, Taste works again, even on a foe you've already tasted": [tag("longDraught")],
+    "From Tier III, on a crit, Taste works again, even on a foe you've already tasted": [tag("longDraught", **iff("tier:3"))],
     "The blade drinks as it cuts: when your Strike deals damage, regain vigor equal to a drink": [trig("strikeDmg", "vig", "T+1", each=1)],
     # Drinking Edge heals the first Tier's worth
-    "When you drop a foe, regain HP equal to twice your Tier, not your Tier": [trig("drop", "hp", "T", **iff("iron")), tag("drinkFire")],
+    "When you drop a foe, regain HP equal to twice your Tier, not your Tier": [trig("drop", "hp", "T", **iff("iron"))],
     "The blade drinks the target's fire: it loses Flame equal to a drink, and you gain what it lost": [A(kind="gambit", sip="T+1")],
     "A Strike that also takes a drink from the target: on a hit it loses that much HP, whatever its Armor or vigor, and you regain it":
         [A(kind="strike", deep="T+1")],
-    "Healing from this tree above your max HP becomes vigor": [tag("hoard")],
-    "Soul Draw is no longer once a fight: it works every time a foe's death feeds you while you're bloodied": [tag("soulAny")],
-    "When an ally drops a foe within Short, Drinking Edge works as if you'd dropped it": [tag("embers")],
+    "From Tier III, healing from this tree above your max HP becomes vigor": [tag("hoard", **iff("tier:3"))],
+    "Every time a foe's death feeds you while you're bloodied, regain all your HP": [trig("drop", "hp", "full", **iff("bloodied", "iron")), tag("soulAny")],
     "Your Strikes get +3 damage for each point of Hunger, not +2": [tag("frenzy")],
     "The Strike that first leaves a foe bloodied also leaves it Bleeding": [trig("strikeBloodied", "stSrc", ["Bleeding"], foeOnce=1)],
-    "On a turn when you leave a foe bloodied, Hunger doesn't rise and the weapon doesn't drink from you or an ally": [trig("foeBloodied", "calm")],
     "Once a turn, when your Strike drops a foe, Strike another foe in reach at once": [tag("neverSated")],
     "This second Strike ignores Guard, costs no Flame, and wagers half of what the first one did, rounded up": NOTE,
-    "The second Strike from Never Sated wagers all of it, not half": [tag("alwaysHungrier")],
+    "From Tier V, it wagers all of it, not half": [tag("alwaysHungrier", **iff("tier:5"))],
     "Once a fight, when you become bloodied, Hunger rises to 3": [trig("bloodied", "bargain", once="fight", **iff("iron"))],
     "The next time the weapon would drink from you or an ally at the end of your turn, it doesn't": NOTE,
-    "While you're above half HP, Blood Price costs 1 HP per Flame": [tag("bloodCheap")],
-    "Blood Price can also pay for gambits": [tag("bloodAny")],
+    "From Tier II, it costs 1 HP per Flame while you're above half HP": [tag("bloodCheap", **iff("tier:2"))],
 
     # ---- Howl of the Cursed. The change, the Hide and being savage are in play.js
     # (beastChange, savage, claws). compile_all adds the "beast" condition to this tree's

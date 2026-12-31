@@ -290,7 +290,7 @@ ATK_OK = {"weight", "leapIn", "fist", "blast", "flat", "halo6", "take", "kind", 
           "loseInt", "fear", "haloDrain", "term", "knot", "spread", "hexIn", "hexTill", "mainDmg", "alsoMax", "alsoFull", "alsoPlus", "stay", "stayDrop", "also",
           "hitFlame", "dry2", "openMine", "disarm", "allyVig", "dmgWill", "goBack", "sunderAll",
           # styles
-          "asTier1", "asDrawn", "hitMove", "proneDmg", "knives", "crashHaz", "clashHurt", "unleash", "like", "drink", "sip", "deep", "lit", "pullIn", "heldThrow",
+          "asTier1", "asDrawn", "hitMove", "proneDmg", "knives", "crashHaz", "clashHurt", "unleash", "like", "sip", "deep", "lit", "pullIn", "heldThrow",
           "sleep", "eachFoe", "stopHeart", "noHeal", "vert", "vertClear", "turnRound", "pressSlot", "ram", "ramTwo",
           "sprintIn", "farBoon",  # Lunge
           "chargeIn", "bleed",  # Bloody Charge
@@ -730,7 +730,7 @@ def gambit_effects(s):
     s = re.sub(r"^(?:A chop to the wrist|Two fingers on the right nerve|Your walking staff takes the target's legs|"
                r"Your weapon circles the target faster than it can follow|One look of pure contempt for the impure|"
                r"An arrow close enough to brush the lashes|A thrown charge|Your stillness spreads to the target|"
-               r"Open a wound to drink from|Flick shards of your skin at a foe within Short|Your stillness)\b", "", s)
+               r"Flick shards of your skin at a foe within Short|Your stillness)\b", "", s)
     return s, o
 
 
@@ -1217,7 +1217,7 @@ LINKS = [
     # Murderous Blade (the rest is in ability_fx_said.py)
     (r"Your free move toward a bloodied foe ignores Withdraw", P("pursuit", n=1, of="bloodied")),
     (r"Foes of a lower Tier take a curse to attack you", P("curseIn", n=1, **iff("lower"))),
-    (r"Mobs of any Tier also take the curse to attack you", P("curseIn", n=1, **iff("mob", "!lower"))),
+    (r"From Tier III, mobs of any Tier also take the curse to attack you", P("curseIn", n=1, **iff("mob", "!lower", "tier:3"))),
     # Invincible Heavy Crashing Wave (most of it is written out in play.js: see CODED)
     (r"Pushes move one extra band", P("pushMore", n=1)),
     (r"Your pushes ignore Scale", tag("pushScale")),

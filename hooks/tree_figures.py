@@ -133,51 +133,6 @@ def n0(v):
     return str(round(v, 1))
 
 
-# ------------------------------------------------------------ Murderous Blade: blood running off the edge
-
-def murderous_blade(tall, H):
-    k = "mbt" if tall else "mbw"
-    names = [["Drain"], ["Hunger"], ["The Bargain"]]
-    if tall:
-        G = _columns(H, names)
-        w, h = S, G["h"]
-        drips = [(62, h * .86, 104), (183, h * .97, 104), (304, h * .8, 104), (8, h * .5, 14), (122, h * .6, 12), (243, h * .42, 12), (358, h * .64, 14)]
-        edge = 82
-    else:
-        cols = {0: (92, 228, 364), 1: (500, 640, 776), 2: (912, 1048)}
-        lag = {92: 40, 228: -8, 364: 26, 500: 0, 640: 44, 776: 8, 912: 36, 1048: -12}
-        rows = {1: 276, 2: 408, 3: 566, 4: 712}
-        z = {}
-        for b, xs in cols.items():
-            for T, y in rows.items():
-                n = len(H.get((b, T), []))
-                if n:
-                    use = [xs[len(xs) // 2]] if n == 1 else (xs[:2] if T % 2 else xs[-2:]) if n == 2 else xs
-                    row = [[x, y + lag[x]] for x in use]
-                    z[b, T] = row if n <= len(use) else row + [[x, y + lag[x] + 62] for x in reversed(use)][:n - len(use)]
-        G = _wide(980, [570, 84], [570, 890], z)
-        w, h = W, 980
-        G["labels"] = [[190, 214, names[0], 0], [640, 214, names[1], 1], [980, 214, names[2], 2]]
-        G["tiers"] = [[24, 306, 1], [24, 440, 2], [24, 600, 3], [24, 750, 4]]
-        drips = [(x, 720 + lag[x] * 2.4 + (60 if x in (228, 912) else 0), 118) for x in lag] + [(x, y, 20) for x, y in ((24, 420), (160, 330), (296, 470), (432, 360), (570, 520), (708, 350), (844, 480), (980, 380), (1116, 560))]
-        edge = 164
-    art = gradient(k + "A", [(0, "#2a0a08"), (1, "#0c0505")]) + rect(0, 0, w, h, f"url(#{k}A)")
-    art += gradient(k + "B", [(0, "#c0201a"), (.7, "#8a120e"), (1, "#5c0a08")])
-    pool = h - (74 if tall else 150)
-    art += path(f"M-4 {n0(pool + 20)} " + " ".join(f"Q{d(w * (i + .5) / 6, pool + (30 if i % 2 else -14), w * (i + 1) / 6, pool + 12)}" for i in range(6)) + f" V{h + 4} H-4 Z", INK, 3, "#7a0f0c")
-    art += "".join(f'<ellipse cx="{n0(w / 2)}" cy="{n0(G["cap"][1])}" rx="{n0(r * w)}" ry="{n0(r * (60 if tall else 130))}" fill="none" stroke="#e2453a" stroke-width="2" opacity=".5"/>' for r in (.24, .36, .48))
-    for x, y, half in drips:
-        q = half / 2
-        art += path(f"M{d(x - q * 1.25, edge - 20)} C{d(x - q * .8, edge + 40, x - q * .8, y - q * 2.2, x - q, y - q)} A{d(q, q)} 0 0 0 {d(x + q, y - q)} C{d(x + q * .8, y - q * 2.2, x + q * .8, edge + 40, x + q * 1.25, edge - 20)} Z", INK, 3, f"url(#{k}B)")
-        art += path(f"M{d(x - q * .62, edge + 30)} V{n0(y - q * 1.3)}", "#ff7a6a", max(1.5, q * .07), more=' opacity=".45" stroke-linecap="round"')
-    teeth = 9 if tall else 19  # a blade with teeth, held flat across the top
-    pts = [(-6, 10), (w + 6, 10), (w + 6, edge - 30)] + [(w - (i + (.5 if j else 0)) * w / teeth, edge + (8 if j else -22) * (.5 if tall else 1)) for i in range(teeth) for j in (0, 1)] + [(-6, edge - 24)]
-    art += polygon(pts, INK, 4, "#7d8790") + path(f"M-6 {10 + (edge - 10) * .28:.1f} H{w + 6}", "#40484f", 5 if tall else 12) + path(f"M-6 {edge - (16 if tall else 40)} H{w + 6}", "#dfe6ea", 2 if tall else 4)
-    G["art"] = art
-    return G
-
-
 FIGURES = {
     "Demon Flips the Cart": (demon_flips, look("#ffb52e", "#8a3310", "#1c100b", "#a5714c", "#ffdcb0")),
-    "Murderous Blade": (murderous_blade, look("#ff4a3a", "#7d100c", "#170b0a", "#94544c", "#f5c3b9")),
 }

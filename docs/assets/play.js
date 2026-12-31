@@ -621,7 +621,7 @@
     "Free Rush": "One Down, Next. You dropped a foe: Rush another one, without spending an action, your Press or your free move.",
     "Hold back": "Restraint, from Tier III. While it's on, a foe your Strikes drop is beaten, not dead, and your Strikes get +1 boon against bloodied foes.",
     "Release breath": "Store the Breath. Your next Strike lets out all the Flame you've stored, as extra damage.",
-    "Pay in blood": "Blood Price, once a round. Turn HP into Flame for this turn's Strike: 2 HP for each. What you don't use is gone.",
+    "Pay in blood": "Blood Price, once a round. Turn HP into Flame for this turn's Strike or gambit: 2 HP for each, or 1 from Tier II while you're above half HP. What you don't use is gone.",
     "Ten Thousand Fed": "Free, once a fight. Hunger rises to 3 and stays there until the fight ends, even when you drop a foe. At the end of each of your turns the weapon drinks from a foe at Close, and you regain that much HP. It drinks from you or an ally only if no foe is at Close.",
     "Train Until You Vomit": "Free, once a turn, when you have no breath left. Lose HP equal to twice your Tier to get one breath back. From Tier II, it costs your Tier.",
     "Three Monks": "Free, once a turn, when you have no breath left. Take 1 Debt to your school to get one breath back.",
@@ -949,28 +949,19 @@
     "Set It Right": ["Set the Bone also gives the ally 1 Flame", "Set the Bone also gives the ally vigor equal to your Tier"],
     "Get Back Up": ["stay up with HP equal to your Tier, Prone", "stay up with HP equal to twice your Tier, Prone"],
     // Murderous Blade: the whole tree, 29 December 2026
-    "Embers in the Steel": ["Fading Flame also gives you 2 Flame", "Fading Flame gives you 1 more Halo", "Fading Flame's keystone reaches foes your allies drop within Short, not only at Close", "When an ally drops a foe within Short, Drinking Edge works as if you'd dropped it"],
     "Three Points": ["Mobs don't fall asleep until you know Still the Heart", "Mobs don't fall asleep"],
-    "Taste": ["A Strike that hits steals 1 Flame from the target", "The first time your Strike hits each foe, regain HP equal to a drink"],
-    "Red Mouth": ["regain vigor equal to half of it", "regain vigor equal to a drink"],
-    "Long Draught": ["On a crit, Taste steals 2 Flame", "On a crit, Taste works again, even on a foe you've already tasted"],
-    "Drink the Fire": ["When you drop a foe, gain 3 Flame", "When you drop a foe, regain HP equal to twice your Tier, not your Tier"],
+    "Taste": ["A Strike that hits steals 1 Flame from the target", "The first time your Strike hits each foe, regain HP equal to a drink", "The first time your Strike hits each foe, regain HP equal to a drink. From Tier III, on a crit, Taste works again, even on a foe you've already tasted"],
+    "Red Mouth": ["regain vigor equal to half of it", "regain vigor equal to a drink", "regain vigor equal to a drink. From Tier III, healing from this tree above your max HP becomes vigor"],
     "Sip the Flame": ["it loses 3 Flame and you gain 2", "it loses Flame equal to a drink, and you gain what it lost"],
     "Deep Cut": ["A Strike that steals Flame equal to your Tier", "A Strike that also takes a drink from the target: on a hit it loses that much HP, whatever its Armor or vigor, and you regain it"],
-    "Soul Hoard": ["Healing from Drinking Edge above your max HP becomes vigor", "Healing from this tree above your max HP becomes vigor"],
-    "Fading Flame": ["Dropped foes give you 2 Halo", "Soul Draw is no longer once a fight: it works every time a foe's death feeds you while you're bloodied"],
-    "Frenzy": [/\+1 damage for each foe you've dropped or left bloodied this fight \(each foe counts once; max (?:\+2|your Tier)\)/, "Your Strikes get +3 damage for each point of Hunger, not +2"],
+    "Fading Flame": ["Dropped foes give you 2 Halo", "Soul Draw is no longer once a fight: it works every time a foe's death feeds you while you're bloodied", "Every time a foe's death feeds you while you're bloodied, regain all your HP"],
+    "Frenzy": [/\+1 damage for each foe you've dropped or left bloodied this fight \(each foe counts once; max (?:\+2|your Tier)\)/, "Your Strikes get +3 damage for each point of Hunger, not +2", "Your Strikes get +3 damage for each point of Hunger, not +2. From Tier III, while Hunger is 2 or more, you can't be Pacified or Dazed"],
     "Starve the Blade": ["You start each fight at Hunger 1", "You start each fight at Hunger 2"],
-    "Choke on It": ["The Strike that first leaves a foe bloodied also makes it Dazed", "The Strike that first leaves a foe bloodied also leaves it Bleeding"],
-    "Taste the Wound": ["until the end of the round your Strikes against it", "until the end of your next turn your Strikes against it"],
-    "Killer's Appetite": ["The first time each fight you leave a foe bloodied, gain 2 Flame", "On a turn when you leave a foe bloodied, Hunger doesn't rise and the weapon doesn't drink from you or an ally"],
     "Loose the Leash": ["for each point of Hunger. Hit or miss", "for each point of Hunger, on top of what Drinking Edge gives. Hit or miss"],
-    "Never Sated": ["Once a turn, dropping a foe gives you an extra action", "Once a turn, when your Strike drops a foe, Strike another foe in reach at once. This second Strike ignores Guard, costs no Flame, and wagers half of what the first one did, rounded up"],
-    "Always Hungrier": ["The extra action from Never Sated can be a second Strike", "The second Strike from Never Sated wagers all of it, not half"],
+    "Never Sated": ["Once a turn, dropping a foe gives you an extra action", "Once a turn, when your Strike drops a foe, Strike another foe in reach at once. This second Strike ignores Guard, costs no Flame, and wagers half of what the first one did, rounded up", "Once a turn, when your Strike drops a foe, Strike another foe in reach at once. This second Strike ignores Guard, costs no Flame, and wagers half of what the first one did, rounded up. From Tier V, it wagers all of it, not half"],
     "Bargain in Red": ["Once a fight, when you'd be bloodied, gain 2 Flame", "Once a fight, when you become bloodied, Hunger rises to 3. The next time the weapon would drink from you or an ally at the end of your turn, it doesn't"],
     "Feed the Blade": ["Feed it your own blood: lose HP equal to your Tier, gain Flame equal to your Tier, and Hunger falls by 1", "The weapon drinks from you now, and you gain that much Flame. It doesn't drink again this turn, and Hunger stays where it is"],
     "Drinking Edge": ["your Strikes get +1 damage for each point of it. At the end of your turn, Hunger rises by 1 if none of your Strikes drew blood this round", "your Strikes get +2 damage for each point of it. At the end of your turn, Hunger rises by 1 if you didn't drop a foe this turn, whether your Strikes hit or miss"],
-    "Borrowed Blood": ["An ally the weapon drinks from gains 2 Flame", "An ally the weapon drinks from gets +1 boon on their next attack"],
     "Thick Pelt": ["The Hide has 2 more HP", "The Hide has 1 more HP per Tier, plus 1"],
     "Come Back": ["the Hide regains HP equal to your Tier", "the Hide regains HP equal to twice your Tier", "the Hide regains HP equal to your Tier. Healing can always mend the Hide before your own HP, if you like"],
     "Bad Blood": ["Once a round, a foe that Strikes you from Close takes 1 damage", "Once a round, a foe that Strikes you from Close takes 1 damage, or 2 from Tier IV"],
@@ -3146,11 +3137,6 @@
       if (x.side === t.side) { if (band(x, t) === 0) gtrig(x, "allyDown", t, {}); gtrig(x, "allyDownAny", t, {}); }
       else if (src && x !== src && src.side === x.side) {
         gtrig(x, "allyDrop", src, {});
-        // Embers in the Steel: Drinking Edge works on what an ally drops within Short
-        if (band(x, t) <= 1 && gtag(x, "embers") && gtag(x, "drinks")) {
-          sated(x, " (Embers in the Steel)");
-          regainBlood(x, bloodied(x) && gtag(x, "soulAny") ? x.maxHP - x.HP : x.T * (gtag(x, "drinkFire") ? 2 : 1), " (Embers in the Steel)");
-        }
       }
     });
     if (t.lieut) {
@@ -5736,8 +5722,6 @@
 
   // Poisoned Knife: once a round, and only used up if the poison takes
   function poisonOn(a, t, c) { setStatus(t, "Poisoned", 99, a); if (S(t, "Poisoned")) { onceUse(a, c); log("pc", nm(t) + " is Poisoned (" + esc(c.src) + ")."); } }
-  // Poisoned Thirst: poison counts as blood
-  function bloodyTo(u, t) { return bloodied(t) || S(t, "Poisoned") && gtag(u, "poisonBlood"); }
   var CUTTING = "The Art of Cutting", WALL = "Krayu Mat and Aguray Mat";
   function styleDmg(n, src, tr) { return { x: "edge", n: n, on: "strike", src: src, tr: tr, g: "s" }; }
   // the one that doesn't depend on the target: Crashing Wave's empty purse
@@ -5863,7 +5847,6 @@
     var dealt = damage(t, Math.max(0, dmg), a, { math: dmath, area: !!o.area, more: o.mobMore, past: past, noReturn: o.noReturn, });
     if (beat && alive(t) && onceTurn(a, "beat")) giveVertigo(a, t, 1, "Juggler's Hands");
     if (a.side !== t.side && alive(t) && t.HP >= hpWas && t.roundFlags && !t.roundFlags.gotIn && gtag(t, "gotIn")) { t.roundFlags.gotIn = 1; clearMoment(t, "Nothing Got In"); }
-    if (dealt > 0 && t.drinkBy === a.id && a.vig < a.vigmax) { var dv = Math.min(a.vigmax - a.vig, dealt); a.vig += dv; log("pc", nm(a) + " drinks from the wound: +" + dv + " vigor (Taste the Wound)."); }
     if (a.side === "foe" && t.side === "pc") (t.struckBy = t.struckBy || {})[a.id] = 1;
     if (!alive(t) && t.side === "foe" && t.kind !== "mob" && a.quarry === t.id && hunts(a)) log("pc", nm(t) + " is left alive and helpless, if " + nm(a) + " wants it so (Relentless Pursuit).");
     if (a.holdBack && !alive(t) && t.side === "foe" && t.kind !== "mob" && gtag(a, "mercy")) log("pc", nm(t) + " is beaten, not dead (Restraint).");
@@ -5959,7 +5942,7 @@
     a.F = Math.max(0, a.F - cost);
     if (cost > 0) gainHalo(a);
     if (rootedMountain(t) && a.side !== t.side) { noteAttack(a, t, "gambit"); log("pc", nm(t) + " doesn't so much as sway: " + esc(label) + " fails (Rooted Mountain)."); return { hit: false }; }
-    if (G.turn && G.turn.u === a && G.turn.bloodF) { if (gtag(a, "bloodAny")) bloodSpent(a, cost); else G.turn.bloodF = 0; }
+    if (G.turn && G.turn.u === a && G.turn.bloodF) { bloodSpent(a, cost); }
     if (a.autoGambit) {
       a.autoGambit = false;
       noteAttack(a, t, "gambit");
@@ -6444,12 +6427,10 @@
     u.stepped = false;
     if (G.turn && G.turn.u === u && !G.turn.bonus) u.taughtOld = null;
     if (G.turn && G.turn.u === u && !G.turn.bonus) armTires(u);
-    if (G.turn && G.turn.u === u && !G.turn.bonus) G.units.forEach(function (x) { if (x.drinkBy === u.id && --x.drinkEnds <= 0) x.drinkBy = null; }); // Taste the Wound
     if (u.gp && u.gp.length && alive(u)) {
       var mine = G.turn && G.turn.u === u;
       G.orbited = 0;
       gtrig(u, "turnEnd", null, {});
-      if (G.orbited >= 2 && gtag(u, "bladesDrink")) drinkBlades(u, G.orbited);
       if (mine) {
         bloodSpent(u, 0);
         u.turnsDone = (u.turnsDone || 0) + 1; if (!G.turn.bonus) u.doneNo = G.turn.no; u.atkLast = !!(G.turn.struck || G.turn.pressed);
@@ -6500,13 +6481,11 @@
     });
   }
 
-  // Blades That Drink: a storm of cuts feeds you
-  function drinkBlades(u, n) { var v = Math.min(n, u.vigmax - u.vig); if (v > 0) { u.vig += v; log("pc", nm(u) + " drinks from " + n + " wounds: +" + v + " vigor (Blades That Drink)."); } }
   // what orbit damage starts from: 2 with Many Edges
   function orbitN(u) { return gtag(u, "orbitTwo") ? 2 : 1; }
   // the weapons around you catch a foe: Armor counts, as for any damage. plus: Quick Whistle, on top
   function orbit(u, f, n, why, plus) {
-    var bl = bloodyTo(u, f);
+    var bl = bloodied(f);
     n = Math.max(0, n - armorOf(f)) + (gtag(u, "orbitBlood") && bl ? 1 : 0) + (plus || 0);
     log("pc", nm(f) + " is caught" + why + ".");
     if (damage(f, n, u) > 0) {
@@ -7479,12 +7458,12 @@
     if (u.feast || !u.thirst) return;
     u.thirst = 0; log("pc", nm(u) + "'s weapon is fed: Hunger falls to 0" + why + ".");
   }
-  // HP from this tree: what's over their max becomes vigor with Soul Hoard
+  // HP from this tree: what's over their max becomes vigor with Red Mouth, from Tier III
   function regainBlood(u, n, why) {
     if (!alive(u)) return;
     var h = Math.min(n, healRoom(u)), over = n - h;
     if (h > 0) { heal(u, h); log("pc", nm(u) + " regains " + h + " HP" + why + "."); }
-    if (over > 0 && gtag(u, "hoard") && u.vig < (u.vigmax || 0)) { u.vig = Math.min(u.vigmax, u.vig + over); log("pc", nm(u) + " keeps the rest as vigor (Soul Hoard)."); }
+    if (over > 0 && gtag(u, "hoard") && u.vig < (u.vigmax || 0)) { u.vig = Math.min(u.vigmax, u.vig + over); log("pc", nm(u) + " keeps the rest as vigor (Red Mouth)."); }
   }
   // +1 boon on their next attack
   function luck(p, why, quiet) { p.nextBoon = (p.nextBoon || 0) + 1; p.nextBoonWhy = why; if (!quiet) log("pc", nm(p) + " gets +1 boon on their next attack (" + why + ")."); }
@@ -7493,15 +7472,14 @@
     var n = u.T + 1;
     log("pc", nm(u) + "'s weapon drinks from " + (who === u ? "its own bearer" : nm(who)) + ": " + n + " HP (" + why + ").");
     damage(who, n, null, { past: true });
-    if (who !== u && alive(who) && gtag(u, "bloodLoan")) luck(who, "Borrowed Blood");
   }
   // the end of the turn: nobody dropped makes it hungrier, and at 3 it drinks.
   // u.feast: Ten Thousand Fed, until the fight ends; u.sober: Bargain in Red, it skips its next
-  // drink; T().fed: it has drunk already (Feed the Blade); T().calm: Killer's Appetite
+  // drink; T().fed: it has drunk already (Feed the Blade)
   async function bladeThirst(u) {
     if (!G || G.over || !alive(u) || !gtag(u, "drinks")) return;
-    var turn = G.turn && G.turn.u === u ? G.turn : {}, calm = turn.calm;
-    if (!turn.dropped && !calm && (u.thirst || 0) < 3) { u.thirst = (u.thirst || 0) + 1; log("pc", nm(u) + " dropped nobody this turn: the weapon's Hunger rises to " + u.thirst + " (Drinking Edge)."); }
+    var turn = G.turn && G.turn.u === u ? G.turn : {};
+    if (!turn.dropped && (u.thirst || 0) < 3) { u.thirst = (u.thirst || 0) + 1; log("pc", nm(u) + " dropped nobody this turn: the weapon's Hunger rises to " + u.thirst + " (Drinking Edge)."); }
     if ((u.thirst || 0) < 3 || turn.fed) return;
     var n = u.T + 1, tok = G.token, me = u.ctrl === "me" && asks(), prey = foesAtClose(u).sort(function (a, b) { return (a.kind === "mob" ? 1 : 0) - (b.kind === "mob" ? 1 : 0) || gLeft(a) - gLeft(b); });
     async function fromFoe(f, why) {
@@ -7516,7 +7494,6 @@
       if (G.token === tok) await fromFoe(f, "Ten Thousand Fed");
       return;
     }
-    if (calm) { log("pc", nm(u) + "'s weapon smells fresh blood and waits (Killer's Appetite)."); return; }
     if (u.sober) { u.sober = false; log("pc", nm(u) + "'s weapon keeps its side of the bargain and doesn't drink (Bargain in Red)."); return; }
     var rec = gtagRec(u, "drinkFoe"), foe = rec && prey[0];
     var near = [u].concat(allies(u).filter(function (a) { return a !== u && !a.crew && !a.summon && alive(a) && band(a, u) === 0; })), who = null;
@@ -9407,7 +9384,7 @@
         var ch = [], price = function (n) { var hp = u.HP, c = 0; for (var i = 0; i < n; i++) { var k = gtag(u, "bloodCheap") && hp > u.maxHP / 2 ? 1 : 2; hp -= k; c += k; } return c; };
         for (var n = 1; n <= 10 - u.F && price(n) < u.HP; n++) ch.push({ label: n + " Flame", text: price(n) + " HP", v: n });
         if (!ch.length) return;
-        n = o && o.n || (u.ctrl === "me" ? await askModal(u, "Blood Price", nm(u) + " can pay for this turn's Strike" + (gtag(u, "bloodAny") ? " or gambit" : "") + " in HP. What isn't used is lost.", ch.concat([{ label: "Keep your blood", v: 0 }]), "kp-mgrid") : 0);
+        n = o && o.n || (u.ctrl === "me" ? await askModal(u, "Blood Price", nm(u) + " can pay for this turn's Strike or gambit in HP. What isn't used is lost.", ch.concat([{ label: "Keep your blood", v: 0 }]), "kp-mgrid") : 0);
         if (!n) return;
         u.roundFlags.blood = true;
         log("pc", nm(u) + " opens a vein: +" + n + " Flame for " + price(n) + " HP (Blood Price).");
@@ -10004,7 +9981,7 @@
       case "bloodied": return countsBloodied(u);
       case "atPost": return atPost(u);
       case "tTaught": return !!t && attackedLately(u, t);
-      case "tBloodied": return !!t && bloodyTo(u, t);
+      case "tBloodied": return !!t && bloodied(t);
       case "higher": return !!t && t.T > u.T;
       case "lower": return !!t && t.T < u.T;
       case "mob": return !!t && t.kind === "mob";
@@ -10347,7 +10324,7 @@
         if ((u.miles || 0) < c.miles || !Object.keys(u.st).some(bad)) return;
         spendMiles(u, c.miles);
       }
-      if (c.taste) { // Taste: each foe once, and again on a crit with Long Draught
+      if (c.taste) { // Taste: each foe once, and again on a crit from Tier III
         u.tasted = u.tasted || {};
         if (u.tasted[other.id] && !(ctx && ctx.crit && gtag(u, "longDraught"))) return;
         u.tasted[other.id] = 1;
@@ -10455,7 +10432,6 @@
           if (!alive(other)) break;
           log("pc", nm(other) + " is <b>Bitten</b> until the end of the fight" + why + ".");
           break;
-        case "calm": if (G.turn && G.turn.u === u) G.turn.calm = true; break;
         case "bargain": u.thirst = 3; u.sober = true; log("pc", nm(u) + "'s blood wakes the weapon: Hunger rises to 3, and it lets the next drink go" + why + "."); break;
         case "starve": u.thirst = Math.max(u.thirst || 0, n); log("pc", nm(u) + "'s weapon starts the fight at Hunger " + u.thirst + why + "."); break;
         case "drift": addDrift(u, n, c.src); break;
@@ -10648,7 +10624,6 @@
     });
     if (name === "Feint" && t && t.gp && t.gp.length) c = Math.max(1, c - gsum(t, "feintLess", null, u, { preview: true }).n);
     // Flame paid for in blood is for a Strike: a gambit has to find its own
-    if (isGambit(name) && G.turn && G.turn.u === u && G.turn.bloodF && !gtag(u, "bloodAny")) c += G.turn.bloodF;
     return Math.max(0, c);
   }
   // the discount it used, if it only works once
@@ -10738,7 +10713,6 @@
     // Drag Them In from Tier III, on someone you hold: out of the ring instead
     if (at.heldThrow && u.T >= at.heldThrow && t.heldBy === u.id) { releaseHold(t); at = Object.assign({}, at, { pullIn: 0, push: 2, hazx2: 1 }); }
     if (at.pullIn && band(u, t) > 0 && !gpushImmune(t, u)) { var pi = t.pos; setCell(t, u.pos); log("pc", nm(t) + " is dragged to Close."); zoneEnter(t, pi, u.pos); if (!alive(t)) return; }
-    if (at.drink) { t.drinkBy = u.id; t.drinkEnds = 2; log("pc", nm(u) + "'s Strikes against " + nm(t) + " give back vigor until the end of their next turn (Taste the Wound)."); }
     if (at.label) (t.by = t.by || {})[u.id + "|" + at.label] = 1; // for abilities that build on this one
     var sts = at.st || [];
     // Paralysing Dose, still fresh: the first one on each foe Stuns it, later ones only Daze
@@ -11116,7 +11090,6 @@
       if (r3 && r3.hit) hits.push(others[j]);
     }
     if (at.area && [t].concat(others).some(function (f) { return !alive(f); })) await secondHelping(u, t, w);
-    if (at.area && hits.length >= 2 && alive(u) && gtag(u, "bladesDrink")) drinkBlades(u, hits.length);
     if (at.dropStep && alive(u) && hits.some(function (f) { return !alive(f); })) { T().halfStep = 1; log("pc", nm(u) + " may move one band for free, ignoring Withdraw (" + esc(name) + ")."); }
     // Through Many: the cut goes on into others in the same band or in the line, if it landed
     if (at.alsoMax && r1 && r1.hit) {
@@ -12732,7 +12705,6 @@
     }
     var r0 = await strike(u, t, w, o), hits = r0 && r0.hit ? 1 : 0;
     for (var i = 0; i < near.length; i++) if (alive(near[i]) && alive(u)) { var r1 = await strike(u, near[i], w, { label: o.label, area: true, half: near[i].kind !== "mob", noPay: true, unpaid: true }); if (r1 && r1.hit) hits++; }
-    if (near.length && hits >= 2 && gtag(u, "bladesDrink")) drinkBlades(u, hits);
   }
 
   // A Signature lowers Halo once it's finished, to 0 (to 5 if it was used at Halo 10). One that lasts past
