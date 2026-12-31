@@ -47,7 +47,7 @@ The [character creator](creator.md) walks through these steps, checks the number
 
 The GM picks the Tier the game starts at. Tier I is the default. A group that wants to begin as seasoned fighters, or to drop into the story nearer its height, can start higher. Make the character at Tier I as above, then climb to the starting Tier on paper:
 
-- **XP**: instead of 12, spend the XP a character has usually earned by that Tier: **25** for Tier II, **62** for III, **100** for IV, **150** for V. The usual limits hold: a node's Tier can't be above yours, and you can buy at most one Attribute dot per Tier.
+- **XP**: instead of 12, spend the XP a character has usually earned by that Tier: **25** for Tier II, **62** for III, **100** for IV, **150** for V. The usual limits hold: a node's Tier can't be above yours, and no Attribute goes above 5.
 - **Each Tier climbed** gives what a climb in play gives: the Tier's numbers, the next Discipline rung, an action dot and a specialty.
 - **Action cap**: free dots raise an action to 3 at most, whatever the starting Tier. The 4th and 5th dots are bought with XP, as in play.
 
@@ -73,7 +73,7 @@ At 5 dots you have both perks, but the second one only works once you reach **Ti
 
 **At creation**: every Attribute starts at 1. Place **3 more dots in each group** (so each group adds up to 6), up to 4 in one Attribute. Someone with 3, 2, 1 has a perk. Someone with 2, 2, 2 is good at everything outside a fight and has no perk yet.
 
-**Growing**: an Attribute dot costs **6 XP**, at most one bought dot per Tier you've reached. The cap is **5** at every Tier, so a Tier I character can place 4 dots and buy the fifth with creation XP (see [Experience](trees.md#experience-growing-between-tiers)). A climb in Tier never raises Attributes on its own.
+**Growing**: an Attribute dot costs **2 XP times the new dot**: 4 for the 2nd, 6 for the 3rd, 8 for the 4th and 10 for the 5th. You can buy as many as you can pay for. The cap is **5** at every Tier, so a Tier I character can place their free dots up to a 4 and buy the fifth with 10 of their creation XP. Place the free dots where they save you the most: for 4, 2, 1, use all three on the 4 and buy the other dot for 4 XP (see [Experience](trees.md#experience-growing-between-tiers)). A climb in Tier never raises Attributes on its own.
 
 ### How the perks work
 
@@ -89,4 +89,4 @@ At 5 dots you have both perks, but the second one only works once you reach **Ti
 
     Until December 2026 each dot above or below 2 moved a number: HP, Defense, starting Flame, Merit points, gambit costs, or Vigor and Debt. In test fights a dot was worth next to nothing, and nobody noticed it at the table. The perks replace those numbers, and everybody now has what a rating of 2 used to give. [What each perk is worth](playtest.md#attribute-perks).
 
-    A character made before the change keeps their dots, their Merits and what they paid for them, and may move their Attribute dots around **once, for free**.
+    A character made before the change keeps their dots, their Merits and what they paid for them, and may move their Attribute dots around **once, for free**. Until 31 December 2026 every bought dot cost 6 XP, with a limit of one per Tier. Nobody pays more than that for a dot they bought back then, and a dot that's cheaper now gives the difference back.

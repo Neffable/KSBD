@@ -37,7 +37,7 @@ That comes to about 3–5 XP a session.
 | A specialty | 2 XP | See [Specialties](beyond-combat.md#specialties) |
 | A relic power | Its Tier + 2 XP (**3** to **7**); a great relic's legend power costs **8** | You must be attuned to the relic, and its Tier can't be above yours. One a session, after a fight or scene with the relic (see [Relics](relics.md#awakening-powers)) |
 | A Merit dot | 3 XP | Needs a story reason the GM accepts; no Merit above 3 (see [Merits](beyond-combat.md#merits)) |
-| An Attribute dot | 6 XP | At most one bought dot per Tier you've reached; no Attribute above 5 (see [Attributes](characters.md#attributes)) |
+| An Attribute dot | The new dot x 2 XP: **4** for the 2nd, **6** for the 3rd, **8** for the 4th, **10** for the 5th | No Attribute above 5 (see [Attributes](characters.md#attributes)) |
 | Swap a node, ability or talent you own for another of the same cost | 1 XP | Once per Tier. When you swap an ability, its talents become the same number of the new ability's |
 
 **Climbing a Tier**
@@ -72,7 +72,7 @@ On climbing you get, for free: the Tier's numbers (+1 Guard, +1 damage, +4 HP, +
 
 ??? note "Design note"
 
-    Node cost rises with Tier, so a Tier V node is worth more XP than a Tier I one, and keystones, the biggest technique in each branch and the way to the capstone, cost 2 more on top. Tier I nodes stay at 3 XP, so creation is unchanged. Words of the Art, Discipline abilities, talents, masteries and Attribute dots keep their flat costs.
+    Node cost rises with Tier, so a Tier V node is worth more XP than a Tier I one, and keystones, the biggest technique in each branch and the way to the capstone, cost 2 more on top. Tier I nodes stay at 3 XP, so creation is unchanged. Words of the Art, Discipline abilities, talents and masteries keep their flat costs. An Attribute dot costs more the higher it goes, so rounding out a weak Attribute is cheap and a 5 is a real investment.
 
 ??? note "Design note"
 

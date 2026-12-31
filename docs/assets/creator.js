@@ -26,7 +26,8 @@
   var MERIT_BASE = 3;
   var ACTION_TOP = 5, ACTION_FREE_TOP = 3; // free dots stop at 3; the 4th and 5th are bought
   var ACTION_COST = 3, SPEC_COST = 2, MERIT_COST = 3, TALENT_COST = 2, MASTERY_COST = 6; // XP prices past the free dots, specialties and Merit points; talents are never free
-  var ATTR_COST = 6, ATTR_GROUP_DOTS = 6;
+  // a bought Attribute dot costs 2 XP times the rating it brings you to (trees.md); free dots stop at 4
+  var ATTR_COST = 2, ATTR_OLD_COST = 6, ATTR_FREE_TOP = 4, ATTR_GROUP_DOTS = 6;
   var ATTR_TOP = 5; // highest Attribute rating
   var MASKS = ["", "pale or white", "blue", "red", "high red or near-ebon", "Ebon"];
   var A = D.art, WORDS_TREE = "Words of the Art";
@@ -95,6 +96,7 @@
       oak: 1, newOak: false, // Pattram Sword Hand as an oak, and whether to say so (see newOak)
       rings: 1, touch: 1, newRings: false, // Pankrash as rings, and whether to say so (see newRings)
       attributes: attrs, perks: 1, respread: false, // Attributes give perks, and whether their dots can still be moved for free (see fromSaved)
+      attrCost: 1, attrOld: {}, attrPlaced: null, // the ratings bought when every dot cost 6 XP, and which dots were free (see freeDots)
       specialties: [],
       actions: acts, convictions: ["", "", ""], creed: "", merits: {}, meritNotes: "", meritStory: 0,
       weapon: { name: "", size: "Medium", ranged: false, tags: [], kinds: [], relic: false },
@@ -118,6 +120,8 @@
       var pres = Math.max(0, +((s.attributes || {}).Presence || 2) - 2), mer = Object.keys(b.merits || {}).reduce(function (n, k) { return n + (+b.merits[k] || 0); }, 0);
       b.meritStory = (+b.meritStory || 0) + Math.max(0, Math.min(pres, mer - 3 - (+b.meritStory || 0)));
     }
+    // Until 31 December 2026 every bought dot cost 6 XP. Nobody pays more than that for a dot they already had.
+    if (s.attrCost !== 1) { b.attrCost = 1; b.attrOld = Object.assign({}, s.attributes); b.attrPlaced = null; }
     if (!isObj(s.artRoads)) { b.artRoads = {}; b.oldVatra = true; } // a vatra from before the roads keeps what they paid (see normalize)
     if (s.circle !== 1) b.circle = 0; // the same for Five Elements (see newCircle)
     if (s.web !== 1) b.web = 0; // the same for the Shadow Arts, a little later that day (see newWeb)
@@ -1027,15 +1031,16 @@
     D.actions.forEach(function (a) { S.actions[a.name] = Math.max(0, Math.min(+S.actions[a.name] || 0, ACTION_TOP)); });
     S.meritStory = Math.max(0, Math.round(+S.meritStory || 0));
     S.relicsOther = artifactRating() < 2 ? 0 : Math.min(5, Math.max(0, Math.round(+S.relicsOther || 0)));
-    // Attributes: 1 to 5 at every Tier, and no more bought dots than the Tier allows.
+    // Attributes: 1 to 5 at every Tier.
     D.attributes.forEach(function (a) {
       var v = Math.round(+S.attributes[a.name] || 2);
       S.attributes[a.name] = Math.max(1, Math.min(S.override ? ATTR_TOP : attrMax(), v));
     });
-    while (!S.override && attrBought() > S.tier) {
-      var hi = D.attributes.slice().sort(function (a, b) { return S.attributes[b.name] - S.attributes[a.name]; })[0];
-      S.attributes[hi.name]--;
-    }
+    // From the first level-up on, remember which dots were free: a dot bought later costs what it cost.
+    if (!isObj(S.attrOld)) S.attrOld = {};
+    if (S.respread) S.attrPlaced = null;
+    else if (isObj(S.attrPlaced)) S.attrPlaced = freeDots(S.attributes);
+    else S.attrPlaced = S.adv && S.adv.base ? freeDots(S.adv.base.attributes || S.attributes) : null;
     if (!Array.isArray(S.specialties)) S.specialties = [];
     S.specialties = S.specialties.filter(function (q) { return q && typeof q === "object"; }).map(function (q) {
       return { a: byName(D.actions, q.a) ? q.a : D.actions[0].name, t: String(q.t || "") };
@@ -1612,6 +1617,37 @@
     // Dots above the 6 each group gets at creation are bought with XP.
     return attrGroups().reduce(function (n, g) { return n + Math.max(0, groupDots(g) - ATTR_GROUP_DOTS); }, 0);
   }
+  // The rating each Attribute reaches with free dots: 3 a group, none past 4. Until the first level-up they
+  // cover the dearest dots, as a player would place them. After it (S.attrPlaced) they stay where they were,
+  // and only a free dot that's been taken back moves.
+  function freeDots(l) {
+    var was = S.attrPlaced || {}, out = {};
+    attrGroups().forEach(function (g) {
+      var names = D.attributes.filter(function (a) { return a.group === g; }).map(function (a) { return a.name; }), left = ATTR_GROUP_DOTS - names.length;
+      function top(n) { return Math.min(ATTR_FREE_TOP, +l[n] || 2); }
+      names.forEach(function (n) { out[n] = Math.max(1, Math.min(top(n), Math.round(+was[n] || 1))); left -= out[n] - 1; });
+      if (left < 0) { names.forEach(function (n) { out[n] = 1; }); left = ATTR_GROUP_DOTS - names.length; }
+      for (; left > 0; left--) {
+        var up = names.filter(function (n) { return out[n] < top(n); }).sort(function (a, b) { return out[b] - out[a] || (+l[b] || 2) - (+l[a] || 2); })[0];
+        if (!up) break;
+        out[up]++;
+      }
+    });
+    return out;
+  }
+  // XP for every bought dot in a set of Attributes
+  function attrXp(l) {
+    var free = freeDots(l), sum = 0;
+    D.attributes.forEach(function (a) {
+      for (var i = free[a.name] + 1; i <= (+l[a.name] || 2); i++) sum += S.respread || i <= (+S.attrOld[a.name] || 0) ? Math.min(ATTR_OLD_COST, ATTR_COST * i) : ATTR_COST * i;
+    });
+    return sum;
+  }
+  // what raising one Attribute to i costs from here
+  function attrRise(name, i) {
+    var next = Object.assign({}, S.attributes); next[name] = i;
+    return attrXp(next) - attrXp(S.attributes);
+  }
   function meritMax() { return MERIT_BASE; }
   function specialtyMax() { return S.tier + 1; }
   function meritFree() { return meritMax() + S.meritStory; }
@@ -1644,7 +1680,7 @@
     var extra = Math.max(0, takenAbilities().length - freeAbilities());
     if (extra) { spent += 3 * extra; lines.push(extra + " extra Discipline abilit" + (extra > 1 ? "ies" : "y") + ": " + 3 * extra); }
     var ab = attrBought();
-    if (ab) { spent += ATTR_COST * ab; lines.push(ab + " Attribute dot" + (ab > 1 ? "s" : "") + ": " + ATTR_COST * ab); }
+    if (ab) { var abx = attrXp(S.attributes); spent += abx; lines.push(ab + " Attribute dot" + (ab > 1 ? "s" : "") + ": " + abx); }
     var acb = actionBought();
     if (acb) { spent += ACTION_COST * acb; lines.push(acb + " action dot" + (acb > 1 ? "s" : "") + ": " + ACTION_COST * acb); }
     var spb = specBought();
@@ -2758,10 +2794,16 @@
     if (i > attrMax()) return "No Attribute goes above 5.";
     var extra = Math.max(0, groupDots(a.group) - cur + i - ATTR_GROUP_DOTS) - Math.max(0, groupDots(a.group) - ATTR_GROUP_DOTS);
     if (extra <= 0) return "";
-    if (attrBought() + extra > S.tier) return "Your " + a.group + " dots are placed. You can buy one more dot per Tier you've reached (" + S.tier + " so far).";
-    return xpBlock(ATTR_COST * extra, "Another Attribute dot");
+    var why = xpBlock(attrRise(name, i), extra > 1 ? "Buying " + extra + " Attribute dots" : "Another Attribute dot");
+    if (!why) return "";
+    return (groupDots(a.group) < ATTR_GROUP_DOTS ? "Free dots stop at 4: the 5th is bought. " : "Your free " + a.group + " dots are placed. ") + why;
   }
 
+  // dots moved for free keep the price they were bought at
+  function endRespread() {
+    if (S.respread) D.attributes.forEach(function (a) { S.attrOld[a.name] = Math.max(+S.attrOld[a.name] || 0, attr(a.name)); });
+    S.respread = false;
+  }
   function dotSum(l) { return D.attributes.reduce(function (n, a) { return n + (+l[a.name] || 2); }, 0); }
   function panelAttributes() {
     var h = "", st = stats();
@@ -2771,7 +2813,8 @@
         (short0 > 0 ? " You still have " + short0 + " dot" + (short0 > 1 ? "s" : "") + " to place." : "") + "</p>" + chip(false, "respread", "", "Done: keep these dots", "", short0 > 0 ? "Place all your dots first." : "") + "</div>";
     }
     var intro = '<p class="kc-hint">Every Attribute starts at 1. Place 3 more dots in each group. Outside a fight you roll a die for each dot. In a fight, 3 dots give a perk and 5 dots a second one from Tier III. ' +
-      "Dots past the 3 a group gets cost " + ATTR_COST + " XP each, one per Tier. Perks work by themselves: there’s nothing to choose on your turn.</p>";
+      "More dots cost " + ATTR_COST + " XP times the new dot: " + [2, 3, 4, 5].map(function (i) { return ATTR_COST * i + " for the " + ["2nd", "3rd", "4th", "5th"][i - 2]; }).join(", ") + ". " +
+      (S.attrPlaced ? "" : "Until your first level-up, your free dots cover the dearest ones. ") + "Perks work by themselves: there’s nothing to choose on your turn.</p>";
     attrGroups().forEach(function (g, gi) {
       var k = D.attributes.filter(function (a) { return a.group === g; }), placed = groupDots(g) - k.length;
       var body = (gi ? "" : intro) + '<div class="kc-attrs">';
@@ -2783,7 +2826,8 @@
           var why = i > v ? attrWhy(a.name, i) : lockedWhy("attr", a.name, Math.max(1, i === v ? v - 1 : i));
           body += '<button type="button" aria-label="' + esc(a.name) + " " + i + '" class="kc-dot' + (i <= v ? " on" : "") + dim(why, i <= v) + '"' + attrs("attr", i, ' data-a="' + esc(a.name) + '"') + blocked(why) + "></button>";
         }
-        body += '</span><span class="kc-dh">' + esc(a.text) + '</span>' + a.perks.map(function (p) {
+        var rise = v < attrMax() ? attrRise(a.name, v + 1) : 0;
+        body += '</span><span class="kc-dh">' + esc(a.text) + (rise ? " · next dot " + rise + " XP" : "") + '</span>' + a.perks.map(function (p) {
           var on = perkOn(p, a);
           return '<span class="kc-attr-e' + (on ? " on" : "") + '"><i>' + p.dots + " dots" + (p.tier > 1 ? " · Tier " + ROMAN[p.tier] : "") + "</i><b>" + esc(p.name) + "</b> " + esc(p.text) + "</span>";
         }).join("") + "</div>";
@@ -3406,7 +3450,7 @@
       h += '<div class="ac">' + L(a ? a.name + " (" + a.type + (slotOf(a) ? " · " + slotOf(a) : "") + ")" : "") + '</div><div class="ac">' + L(a ? (m.talents.length > 1 ? "Both" : m.talents.length ? a.talents[m.talents[0]] : "") : "") + '</div><div class="ac">' + L(a && hasMastery(a.name) ? "Mastery: " + masteryText(a) : "") + "</div>";
     }
     h += "</div>";
-    h += '<h3>Trees and XP <span class="hint">node Tier + 2 XP, keystone +2 · relic power Tier + 2 · action dot ' + ACTION_COST + " · specialty " + SPEC_COST + " · talent " + TALENT_COST + " · mastery " + MASTERY_COST + " (Tier V) · Merit dot " + MERIT_COST + ' · Attribute dot ' + ATTR_COST + ' XP · Tier N node needs Tier N · climb at a GM milestone (usually around ' + D.xp.thresholds.slice(1).join(" / ") + " XP earned)</span></h3>";
+    h += '<h3>Trees and XP <span class="hint">node Tier + 2 XP, keystone +2 · relic power Tier + 2 · action dot ' + ACTION_COST + " · specialty " + SPEC_COST + " · talent " + TALENT_COST + " · mastery " + MASTERY_COST + " (Tier V) · Merit dot " + MERIT_COST + ' XP · Attribute dot ' + ATTR_COST + ' x the new dot · Tier N node needs Tier N · climb at a GM milestone (usually around ' + D.xp.thresholds.slice(1).join(" / ") + " XP earned)</span></h3>";
     h += '<div class="row">' + F(1, x.budget, "XP earned") + F(1, x.spent, "XP spent") + F(1, x.budget - x.spent, "Unspent") + F(4, "", "Manuals / teachers") + "</div>";
     var shown = Object.keys(S.nodes).sort(function (a, b) { return isSide(a) - isSide(b) || S.nodes[b].length - S.nodes[a].length; }).slice(0, 2);
     if (S.form && shown.indexOf(formTree(S.form)) < 0 && shown.length) shown[shown.length - 1] = formTree(S.form);
@@ -3637,7 +3681,7 @@
       case "arenaspend": arenaSpend(); break;
       case "arenadone": ARENA.close(); return;
       case "advstart": S.xpEarned = xp().budget; S.adv = { base: snapshot(), log: [] }; S.tab = S.tab === "sheet" ? "trees" : S.tab; break;
-      case "advdone": S.adv = null; S.respread = false; break;
+      case "advdone": endRespread(); S.adv = null; break;
       case "newcircle": S.newCircle = false; break;
       case "newroads": S.newRoads = false; break;
       case "newrings": S.newRings = false; break;
@@ -3728,7 +3772,7 @@
         S.attributes[nm] = Math.max(1, cv === at ? at - 1 : at);
         break;
       }
-      case "respread": S.respread = false; if (S.adv && S.adv.base) S.adv.base.attributes = Object.assign({}, S.attributes); break;
+      case "respread": endRespread(); if (S.adv && S.adv.base) S.adv.base.attributes = Object.assign({}, S.attributes); break;
       case "merit": {
         var mn = el.getAttribute("data-a"), mv = +v, mc = +(S.merits[mn] || 0);
         S.merits[mn] = mc === mv ? mv - 1 : mv;
