@@ -34,7 +34,7 @@ const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
       await pg.goto('http://localhost:' + srv.address().port + '/rules/play/', { waitUntil: 'domcontentloaded' });
       const r = await pg.evaluate(async ({ enc, mates, T, CAP, kit }) => {
         Object.defineProperty(document.getElementById('ksbd-play'), 'innerHTML', { set() {}, get() { return ''; } });
-        const up = k => T > 1 ? k + T : k, v = KSBDPlay.heroes[up('boss')], c = Object.assign({}, v, { id: 'b', name: 'Vorga', tier: T, atags: ['Smashing'], sigSlot: 'Action', plan: null });
+        const up = k => T > 1 ? k + T : k, v = KSBDPlay.heroes[up('boss')], c = Object.assign({}, v, { id: 'b', name: 'Vorga', tier: T, atags: ['Unarmed', 'Smashing'], sigSlot: 'Action', plan: null });
         const abil = v.abil.filter(n => n !== 'Swarm').concat(kit[0]);
         c.abil = abil; c.plan = { always: abil.filter(n => !v.loadout.includes(n)).map(name => ({ name, text: (kit[1][name] || []).join('. ') })), actions: v.loadout.map(name => ({ name, text: '' })) };
         delete c.base;

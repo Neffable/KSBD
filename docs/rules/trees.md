@@ -160,7 +160,7 @@ All 23 styles, and the two companion arts, are written out on [Martial style tre
 
     The Shadow Arts has no branches at all. It's a **web**: thirteen clans in a ring, and you start in the one you belong to. You can only steal from the clans next to one you've already robbed. Each clan keeps a secret that nobody else can learn, and four clans guard a treasure that anyone can steal, so what you end up with depends on where you began.
 
-    Pankrash Circle Fighting has no branches either. Its nodes stand on four **rings** round the capstone, and any two on a ring open the next one in, so there's one rule to learn and no lines to follow. The three keystones make up the innermost ring, and what breaks the circle's own rules stands outside it as a dead end. It has 22 nodes.
+    Pankrash Circle Fighting has no branches either. Its nodes stand on four **rings** round the capstone, and you can learn a node once you know one that touches it, so there's one rule to learn and no lines to follow. The three keystones make up the innermost ring, and what breaks the circle's own rules stands outside it as a dead end. It has 27 nodes, with the Form and the capstone.
 
     Invincible Heavy Crashing Wave is a way down. Its nodes lie on four **currents** that meet and split: each ability opens the ones it flows into, and where two currents meet, either is enough. The levels are also depths. In a fight, an ability works only once you've sunk to its Tier, so you go down the tree again every time you fight. It has 20 abilities and a capstone.
 

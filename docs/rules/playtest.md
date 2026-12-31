@@ -5010,6 +5010,22 @@ On 31 December 2026 four Pankrash abilities stopped improving at a later Tier. W
 
 `python3 tools/combat-sim/pankrash_rings.py 400` runs it.
 
+## Pankrash by touching
+
+The same day Pankrash's rings changed again: a node opens once you know one that touches it, in place of any two on the ring outside it. Eight ways of buying were played 300 times in each kind of fight. Wins in 100, from the weakest way to the strongest:
+
+| Tier | Party, any two | Party, touching | Alone, any two | Alone, touching |
+| --- | --- | --- | --- | --- |
+| II | 67–74 | 66–74 | 93–95 | 93–95 |
+| III | 62–70 | 64–72 | 91–92 | 90–92 |
+| IV | 66–79 | 67–77 | 74–79 | 73–79 |
+| V | 76–84 | 78–84 | 64–67 | 64–70 |
+
+- **It's about as strong as before.** You reach the keystones with fewer abilities, but you can't pick the best of each ring.
+- **The quickest way to the capstone is 38 XP** with the Form (50 before).
+
+`python3 tools/combat-sim/pankrash_rings.py 300` runs it.
+
 ## Still to test
 
 - Iron's Armor of 1 instead of 2: the win rates, and the gaps between Paths and between Iron's four Disciplines.

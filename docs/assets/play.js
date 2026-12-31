@@ -429,9 +429,9 @@
     },
     boss: {
       name: "Vorga", title: "Devil gang boss", path: "Iron", disc: "The Boss", origin: "Devil", creed: "Knight Belligerent",
-      Def: 6, HP: 20, armor: 2, guard: 3, edge: 2, hit: 1, F: 0, halo: 1, vigmax: 5, reach: 0,
+      Def: 6, HP: 20, armor: 2, guard: 3, edge: 1, hit: 2, F: 0, halo: 1, vigmax: 5, reach: 0,
       attrs: { Might: 3, Grace: 1, Wits: 2, Presence: 3, Guile: 2, Resolve: 1 },
-      gear: "Cleaver (Medium; Smashing), light armour. Comes with a crew of 4 + Tier lackeys.", smashing: true,
+      gear: "Iron-shod gauntlets (Light; Worn, Smashing), light armour. Comes with a crew of 4 + Tier lackeys.", smashing: true,
       form: "The Circle", abil: ["Get Him!", "Make an Example", "Pankration Hold", "Round and Back", "No Form at All", "Shove", "Smashing Sweep"],
       loadout: ["Get Him!", "Make an Example", "Pankration Hold"],
       halo3: "Loyalty: each lackey Press that hits gives you 1 Flame as well, except the Presses from Get Him!",
@@ -3473,7 +3473,13 @@
   function halfLost(u) { return !!u.has && !!u.has["Holy Fool"]; }
   function circleForm(u) { return !!u.has && u.side === "pc" && CIRCLES.indexOf(u.form) >= 0; }
   // on your own feet, with nothing having broken it: u.unstill counts the ends of your turns until it's back
-  function isStill(u) { return circleForm(u) && alive(u) && !u.unstill && !riding(u) && !S(u, "Prone"); }
+  function isStill(u) { return circleForm(u) && alive(u) && !u.unstill && !riding(u) && !S(u, "Prone") && emptyHands(u); }
+  // an unarmed art: bare hands, or something worn on them. A weapon put away or knocked away doesn't count
+  function emptyHands(u) {
+    if (u.barehand || u.armLost || S(u, "Disarmed")) return true;
+    var tags = u.atags || [];
+    return tags.indexOf("Unarmed") >= 0 || !tags.length && /\b(fists?|gauntlets|claws|bare hands|unarmed)\b/i.test((HEROES[u.key] || {}).gear || "");
+  }
   // Not One Step: a Still fighter who can't be moved or knocked down (or, Behind the Stone, the ally beside one)
   function centred(u) { return u.side === "pc" && (!!u.has && !!u.has["Not One Step"] && isStill(u) || allies(u).some(function (p) { return p.has && p.has["Behind the Stone"] && isStill(p) && band(p, u) === 0; })); }
   function shrugsOff(u, s) { return !!u.has && !!u.has["The Unmoved"] && (s === "Dazed" || s === "Stunned" || s === "Immobile") && isStill(u); }
@@ -9891,7 +9897,7 @@
     u.gints.forEach(function (c) { (u.riders[c.src] || []).forEach(function (r) { if (r.uses) c.times = r.uses; }); });
     if (gtag(u, "alsoBladed") && u.atags.indexOf("Unarmed") >= 0 && u.atags.indexOf("Bladed") < 0) u.atags.push("Bladed"); // Sword Hand
     // a hand-written passive for one kind of attack (Passive · Bladed) needs that kind of weapon
-    h.abil.forEach(function (n) { var s = afx(n); if (s && s.g === "s" && s.t === "P" && s.tag && (HAND[n] || !(s.fx || []).length) && !tagFits(u.atags, s.tag)) delete u.has[n]; });
+    h.abil.forEach(function (n) { var s = afx(n); if (s && s.g === "s" && s.t === "P" && s.tag && (HAND[n] || !(s.fx || []).length) && s.tag.indexOf("Blunt") < 0 && !tagFits(u.atags, s.tag)) delete u.has[n]; });
     u.gacts = (h.only ? h.loadout : u.loadout).concat(h.abil.filter(function (n) { var s = afx(n); return s && (s.t === "A" && s.slot === "Free" && (s.g === "r" || s.pas) || isActive(s) && s.side && !alone) && u.loadout.indexOf(n) < 0; })).filter(function (n) { return (!HAND[n] || OWN[n]) && genUsable(afx(n)); });
     if (u.gp.some(function (c) { return c.x === "immune" && c.aura === undefined && c.st.indexOf("push") >= 0 && !c.if; })) u.noPush = true;
     if (u.form === "Cursed Flesh") clawTag(u);

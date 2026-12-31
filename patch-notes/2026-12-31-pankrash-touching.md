@@ -1,0 +1,4 @@
+## Martial arts
+- **Pankrash Circle Fighting:** you can only learn an ability that touches one you already know, on the same ring or the next one in or out. *The Circle* touches the whole First Ring, and the last ability still needs two keystones. The abilities have moved around on their rings. A saved character forgets what isn't joined up, and gets the XP back.
+- **Pankrash Circle Fighting** is an unarmed style now: you're Still, and can use the Turn, only with no weapon in your hands. Gauntlets and claws are fine. The builder warns you if you carry anything else. Vorga, the ready-made gang boss, fights in iron-shod gauntlets.
+- **Unarmed styles** (Pankrash, Ki Rata, Empty Palms, Pattram Sword Hand and Leisure Kicks) show an *Unarmed* or *Blunt* tag on their own Presses and Strikes and on every ability that only works in their Form. *Drag Them In* and *Caught Mid-Swing* are Blunt.
