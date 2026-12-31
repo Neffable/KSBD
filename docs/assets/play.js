@@ -539,12 +539,12 @@
     "They All Saw That": "When your killing blow drops a foe, every other foe within Short of you loses 1 Guard, as if a Press had hit it.",
     "Nobody Gets Up": "Before you roll a killing blow, you can bet more. It deals 4 extra damage for each Contempt instead of 2. If the foe is still standing, you're also Exposed. When a killing blow drops a foe, gain Flame equal to half your Contempt (rounded up).",
     "Both Hands": "Once a turn, when your killing blow drops a foe, your other hand can hit another bloodied foe at Close for half that damage, with no roll. If that one is still standing, you lose all your Contempt.",
-    "Aligned Meridians": "Your Presses and Strikes are invisible palms of air: they reach Short. Once a turn, a Strike at one foe throws 2 palms. The first is the Strike. Each of the others rolls its own d20 at any foe in reach and deals 2 damage that ignores Armor. While you have Hatred, you throw only one.",
+    "Aligned Meridians": "Your Unarmed attacks throw invisible palms of air. Your Unarmed Presses and Strikes reach Short. Nobody can see a palm of air. A palm of air is Blunt.",
     "No Wasted Palm": "Once a turn, when one of the palms after your first misses, roll it again.",
     "A Palm for Everyone": "Every palm that hits a mob removes a body, instead of one body between them.",
     "Every Palm Lands": "When every palm of a flurry hits, throw one more.",
     "Too Many to Count": "A foe hit by two or more palms of one flurry takes a curse on its next attack.",
-    "It Looked Like Nothing": "A foe that isn't at Close can't clash your Strikes.",
+    "Flurry of Palms": "Once a turn, a Strike at one foe throws 2 palms. The first is the Strike. Each of the others rolls its own d20 at any foe in reach and deals 2 damage that ignores Armor. While you have Hatred, you throw only one.",
     "No Sky for the Wicked": "When your Strike hits a foe in the air, it falls: 2 damage for each band, and it's Prone.",
     "Thirty Paces": "Your palms of air reach Medium. Your Strikes deal +2 damage to a foe that isn't at Close.",
     "Forty Paces": "Your palms of air reach Long.",
@@ -5510,7 +5510,6 @@
     if (near) { o = o || {}; o.wide = false; }
     if (bow >= 4) { o = o || {}; o.legend = o.auto = o.noClash = true; }
     a.fromHid = S(a, "Concealed");
-    if (airForm(a) && band(a, t) >= 1 && a.has["It Looked Like Nothing"]) { o = o || {}; o.noClash = true; }
     var palms = o && (o.area || o.noPay) ? 0 : palmsLeft(a);
     if (palms) {
       o = o || {}; o.great = throwsGreat(a, t); o.greatN = palms;
@@ -8288,7 +8287,7 @@
   }
   // palms besides the Strike; anger spoils all of them
   function airPalms(u) {
-    if (!airForm(u) || u.atags.indexOf("Unarmed") < 0 || S(u, "Hatred")) return 0;
+    if (!airForm(u) || !u.has["Flurry of Palms"] || u.atags.indexOf("Unarmed") < 0 || S(u, "Hatred")) return 0;
     return (u.has["A Third Palm"] ? 2 : 1) + (restrained(u) ? 1 : 0);
   }
   // Restraint: a Strike instead of a Press this turn, not before one. It costs nothing with the
@@ -15155,7 +15154,7 @@
     if (prideForm(u)) out.push('<span class="kp-st kp-st-road" title="Contempt: +1 to hit with kicks and +1 Defense for each. Kicks that land and foes that miss raise it, and a foe\'s Strike that costs HP takes 2">Contempt ' + contemptOf(u) + "/" + contemptMax(u) + "</span>");
     if (u.side === "foe" && shameOn(u)) out.push('<span class="kp-st kp-st-guilty" title="' + esc("Shame: it can't attack anyone but " + shameOn(u).name + " until the end of its next turn") + '">Only ' + esc(shameOn(u).name) + "</span>");
     if (u.side === "foe") { var mk = sideOf("pc").filter(function (p) { return mocked(p, u); }); if (mk.length) out.push('<span class="kp-st kp-st-guilty" title="' + esc("Mocked by " + mk.map(function (p) { return p.name; }).join(", ") + ": it can't clash with them or use an interrupt against them") + '">Mocked</span>'); }
-    if (airForm(u)) out.push('<span class="kp-st kp-st-road" title="' + esc(TEXT["Aligned Meridians"]) + '">' + (airPalms(u) ? greatOn(u) || u.onePalm && u.has["The Great Palm"] ? "The great palm" : airPalms(u) + 1 + " palms" : S(u, "Hatred") ? "One palm: angry" : "One palm") + "</span>");
+    if (airForm(u) && u.has["Flurry of Palms"]) out.push('<span class="kp-st kp-st-road" title="' + esc(TEXT["Flurry of Palms"]) + '">' + (airPalms(u) ? greatOn(u) || u.onePalm && u.has["The Great Palm"] ? "The great palm" : airPalms(u) + 1 + " palms" : S(u, "Hatred") ? "One palm: angry" : "One palm") + "</span>");
     if (lowForm(u)) {
       out.push('<span class="kp-st kp-st-road" title="' + esc("Depth: " + depthWhy(u) + ". The wave from your Strike catches that many more bodies" + (tooDeep(u).length ? ". Still too deep for you: " + tooDeep(u).map(function (n) { return n + " (" + CURRENTS[n] + ")"; }).join(", ") : "")) + '">Depth ' + depthOf(u) + "</span>");
       if (burdenOf(u)) out.push('<span class="kp-st" title="Burden: dots of Resources and Artifact. It comes off your Depth">Burden ' + burdenOf(u) + "</span>");

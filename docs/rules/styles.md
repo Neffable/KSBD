@@ -410,16 +410,9 @@ An open hand, moving gently, thirty paces from you. Then a palm of air that nobo
 
 **Armour:** None. Nothing may press on the meridians.
 
-**Form:** **Aligned Meridians**: your Unarmed attacks throw invisible palms of air, and every Strike is a flurry of them (below). A palm of air is Blunt.
+**Form:** **Aligned Meridians**: your Unarmed attacks throw invisible palms of air. Your Unarmed Presses and Strikes reach Short. Nobody can see a palm of air. A palm of air is Blunt.
 
-**Many palms.** Throw everything, then throw it again.
-{ #many-palms }
-
-- **Palms of air.** Your Unarmed Presses and Strikes reach Short. Nobody can see a palm of air.
-- **The flurry.** Once on each of your turns, when you Strike one foe, you throw 2 palms. The first is your Strike. Roll a d20 for each of the others, against any foe in reach, even if the first one missed.
-- **Every palm counts.** Each of the others that hits deals 2 damage, whatever the foe's Armor.
-
-**The hand.** Each ability is a bone, and a hand has 27: eight in the wrist, three in the thumb and four in each finger. Start at the bottom of the wrist and work up through it. Each finger grows from a bone of its own and is a line you climb bone by bone, and you can climb as many as you like. The three keystones hang above the fingertips, and any two of them open the capstone.
+**The hand.** Each ability is a bone, and a hand has 27: eight in the wrist, three in the thumb and four in each finger. Start with *Flurry of Palms*, at the bottom of the wrist, and work out from there. Each finger grows from a bone of its own and is a line you climb bone by bone, and you can climb as many as you like. The three keystones hang above the fingertips, and any two of them open the capstone.
 { #the-hand }
 
 ???+ info "Tree diagram"
@@ -430,14 +423,14 @@ An open hand, moving gently, thirty paces from you. Then a palm of air that nobo
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Push of Air** | Passive | Form | You can push, ring, flip or knock over anything a strong shove would move, as far away as your attacks reach: a bell, a lever, a door, a lamp. Light and heavy cover don't help against your attacks, and neither does being Concealed. |
-| I | **It Looked Like Nothing** | Upgrade of *Aligned Meridians* | Form | A foe that isn't at Close can't clash your Strikes. |
-| I | **Prayer of Forgiveness** | Active · Action | Form | Once a fight, ask forgiveness for the violence you're about to inflict: gain 2 Flame and let go of any Hatred. While you have 2 Flame or less, you get +1 Defense. |
-| I | **Bell Across the Yard** | Passive · Unarmed | Push of Air or It Looked Like Nothing or No Wasted Palm | Your Presses reach Medium. In Aligned Meridians, they reach one band further than your Strikes. |
-| I | **Wisdom** | Passive | It Looked Like Nothing or Prayer of Forgiveness or No Wasted Palm | When a fight starts, the GM tells you which foe is weakest. Your first Strike on it gets +1 boon. |
+| I | **Flurry of Palms** | Upgrade of *Aligned Meridians* | Form | Once on each of your turns, when you Strike one foe, you throw 2 palms. The first is your Strike. Roll a d20 for the other, against any foe in reach, even if the first one missed. If it hits, it deals 2 damage, whatever the foe's Armor. |
+| I | **Bell Across the Yard** | Passive · Unarmed | Flurry of Palms or No Wasted Palm | Your Presses reach Medium. In Aligned Meridians, they reach one band further than your Strikes. |
+| I | **Wisdom** | Passive | Flurry of Palms or No Wasted Palm | When a fight starts, the GM tells you which foe is weakest. Your first Strike on it gets +1 boon. |
+| I | **Push of Air** | Passive | Bell Across the Yard | You can push, ring, flip or knock over anything a strong shove would move, as far away as your attacks reach: a bell, a lever, a door, a lamp. Light and heavy cover don't help against your attacks, and neither does being Concealed. |
 | I | **Made for Monsters** | Upgrade of *Aligned Meridians* | Bell Across the Yard | Your Strikes deal +2 damage to anything bigger than you: devils unbound, monsters, Legends and foes of a higher Tier. |
 | I | **No Wasted Palm** | Upgrade of *Aligned Meridians* | Bell Across the Yard or Wisdom | Once a turn, when one of the palms after your first misses, roll it again. |
 | I | **Little-Finger Parry** | Interrupt (1 Flame) | Wisdom | In Aligned Meridians, once a round, turn a hit from a weapon into a miss on a d6 roll of 4–6. |
+| I | **Prayer of Forgiveness** | Active · Action | Wisdom | Once a fight, ask forgiveness for the violence you're about to inflict: gain 2 Flame and let go of any Hatred. While you have 2 Flame or less, you get +1 Defense. |
 
 **Bones: Thumb** (three bones: how big you can fight). Keystone **YISUN's Open Palm**.
 
@@ -499,7 +492,7 @@ An open hand, moving gently, thirty paces from you. Then a palm of air that nobo
 
 ??? note "Design note"
 
-    The old Form was +1 damage to big things, which said nothing about how the style looks. Ethan's reading of the comic is that Empty Palms is strong and straightforward, known for many strikes at once and for invisible palms of air thrown a long way, and that the one enormous palm it can throw is how it fights titans. So that's the whole style now: many palms or one great one, and nothing to keep count of between turns. The number of palms, the great palm's rules and the way anger spoils a flurry are this game's own. Little-Finger Parry used to be free, and was worth more than the palms were, so now it costs Flame (see the [mock fights](playtest.md#many-palms)). The tree is an open hand, with an ability for each of its 27 bones and three keystones above them. The wrist is where every palm starts, and each finger answers one question: how big you can fight, how far you reach, how many you hit, how you keep your head, and why they can't touch you. Nothing in it gets better by itself: a longer reach and a third palm used to come with your Tier, and now you learn them (see [how it tested](playtest.md#empty-palms-an-open-hand)). [Leisure Kicks](#leisure-kicks) also throws flurries, but those are Presses, at Close, and feed its pride.
+    The old Form was +1 damage to big things, which said nothing about how the style looks. Ethan's reading of the comic is that Empty Palms is strong and straightforward, known for many strikes at once and for invisible palms of air thrown a long way, and that the one enormous palm it can throw is how it fights titans. So that's the whole style now: many palms or one great one, and nothing to keep count of between turns. A foe can always try to clash your Strike, because that's left to a few special abilities to stop. The number of palms, the great palm's rules and the way anger spoils a flurry are this game's own. Little-Finger Parry used to be free, and was worth more than the palms were, so now it costs Flame (see the [mock fights](playtest.md#many-palms)). The tree is an open hand, with an ability for each of its 27 bones and three keystones above them. The wrist is where every palm starts, and each finger answers one question: how big you can fight, how far you reach, how many you hit, how you keep your head, and why they can't touch you. The flurry used to come with the Form, and is now the first thing you learn. Nothing in the tree gets better by itself: a longer reach and a third palm used to come with your Tier, and now you learn them (see [how it tested](playtest.md#empty-palms-an-open-hand)). [Leisure Kicks](#leisure-kicks) also throws flurries, but those are Presses, at Close, and feed its pride.
 
 ## Krayu Mat and Aguray Mat
 

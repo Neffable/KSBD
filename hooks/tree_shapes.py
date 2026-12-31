@@ -3163,10 +3163,10 @@ def _stairs(t, tall, host):
 
 # Three colours: the great palm, the many palms, and calm
 GREAT, MANY, CALM = "#4b489f", "#31636b", "#5a5468"
-# The wrist: eight bones, three below, two between them and three above, each with its colour and the ones it's joined to. The Form opens the three at the
-# bottom, and No Wasted Palm, in the middle at the top, opens both ways
-WRIST = {"Push of|Air": (220, 1398, GREAT, []), "It Looked|Like Nothing": (500, 1398, MANY, []), "Prayer of|Forgiveness": (780, 1398, CALM, []),
-         "Bell Across|the Yard": (360, 1284, GREAT, ["Push of Air", "It Looked Like Nothing"]), "Wisdom": (640, 1284, CALM, ["It Looked Like Nothing", "Prayer of Forgiveness"]),
+# The wrist: eight bones, three below, two between them and three above, each with its colour and the ones it's joined to. The Form opens Flurry of
+# Palms, everything grows from there, and No Wasted Palm, in the middle at the top, opens both ways
+WRIST = {"Push of|Air": (220, 1398, GREAT, ["Bell Across the Yard"]), "Flurry|of Palms": (500, 1398, MANY, []), "Prayer of|Forgiveness": (780, 1398, CALM, ["Wisdom"]),
+         "Bell Across|the Yard": (360, 1284, GREAT, ["Flurry of Palms"]), "Wisdom": (640, 1284, CALM, ["Flurry of Palms"]),
          "Made for|Monsters": (220, 1170, GREAT, ["Bell Across the Yard"]), "No Wasted|Palm": (500, 1170, MANY, ["Bell Across the Yard", "Wisdom"]), "Little-Finger|Parry": (780, 1170, CALM, ["Wisdom"])}
 # The fingers, from the thumb: colour, where it stands, how high its top bone is, the bone of the wrist it grows from, and its abilities from the palm up
 FINGERS = [(GREAT, 124, 760, "Made for Monsters", ["The Great|Palm", "Ox-Cart|Force", "Handprint in|the Street"]),
@@ -3224,8 +3224,7 @@ def _palms(t, tall, host):
         put(broken, x, 330, 216, 104, fill, "Keystone", size=10 if tall else 25)
     put("The First Palm", 500, 130, 330, 92, "#3a1420", "Capstone", "cap", 13 if tall else 36)
 
-    for a, x in (("Push of Air", 220), ("It Looked Like Nothing", 0), ("Prayer of Forgiveness", 780)):
-        link("root", a, False, *((x, 1531, x, 1500) if x else ()))
+    link("root", "Flurry of Palms")
     for broken, (_, _, _, joined) in WRIST.items():
         for a in joined:
             link(a, broken.replace("|", " "), broken == "No Wasted|Palm")

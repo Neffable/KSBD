@@ -46,7 +46,7 @@ FEATURES = {
 # or [(label, up to which sentence, sentences to skip)] when it takes more than one rule
 STYLES = {
     "Pankrash Circle Fighting": [("Still", ["Still", "Stillness"], "Stillness", 2), ("The Turn", ["the Turn", "The Turn", "a Turn"], [("The Turn", 1, 0), ("Enough", 2, 0), ("Too little", 1, 0)], 0)],
-    "Empty Palms": [("Palm of air", ["palm of air", "palms of air"], "Palms of air", 2), ("Flurry", ["flurry", "palms", "palm"], "The flurry", 3)],
+    "Empty Palms": [("Palm of air", ["palm of air", "palms of air"], "Aligned Meridians", 4)],
     "Krayu Mat and Aguray Mat": [
         ("True form", ["true form", "stage", "stages"], "The true form", 2), ("Wings", ["Wings"], "1. Wings", 2), ("Burning Crown", ["Burning Crown"], "2. Burning Crown", 3),
         ("Whole Form", ["Whole Form"], "3. Whole Form", 3), ("Burn your soul", ["burn your soul", "burning your soul", "burned your soul", "Burn your soul"], "What you pay", 2)],
@@ -84,6 +84,7 @@ SAID = [
     ("Focus", ["focus"], "Ki Rata", "Being Dazed, Stunned, knocked Prone or losing a clash of wills breaks it. Until the start of your next turn, you lose Single Point's extra damage and you're Exposed to the next Strike against you."),
     ("Limit", ["limit"], "Ki Rata", "The most Flame you can safely put into a Strike or a Ki Rata technique: your Tier + 2, or 6 if that's higher. You take 1 damage for each Flame past it, hit or miss, whatever your Armor."),
     ("Burning empty", ["burning empty"], "Demon Flips the Cart", "Your fire is lit and you have no Fuel. It eats you instead: at the end of each of your turns you lose HP equal to twice your Tier, and nothing can stop it."),
+    ("Flurry", ["flurry"], "Empty Palms", "Once on each of your turns, when you Strike one foe, you throw 2 palms (Flurry of Palms). The first is your Strike. The other rolls its own d20 against any foe in reach, and deals 2 damage if it hits."),
     ("The oath", ["oath"], "Medicine Palm", "Any foe you drop in this Form is knocked out, not killed. Using a gambit or an active from the Forbidden Points branch breaks it until the end of your next long rest."),
     ("Forbidden Point", ["Forbidden Point", "Forbidden Points"], "Medicine Palm", "Any gambit or active in the Forbidden Points branch. Using one breaks your oath, whether it hits or misses."),
     ("Mercy", ["Mercy"], "Medicine Palm", "You get it when you drop a foe or put one to sleep while your oath is whole. The next time you heal with this style, you or one ally regains your Tier more. You hold one at a time."),
