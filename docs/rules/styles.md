@@ -141,7 +141,7 @@ One act, perfected: cutting down your opponent. The tree rewards single, decisiv
 | II | **Ryam's Lesson** | Passive · Bladed | Clean Line + Naked Instrument ([Sword Law](#sword-law)) | +1 damage on Declared Strikes. The lineage remembers where the cut came from. |
 | II | **All or Nothing** | Passive · Bladed | Clean Line | Your Declared Strikes deal extra damage equal to half your Tier (rounded up). |
 | II | **Return to the Scabbard** | Active · Action | Blade at Rest | Once a fight, sheathe your blade mid-fight. You gain 2 Flame, and your next Strike counts as your first of the fight again. This also counts for any ability that triggers when you sheathe. |
-| III | **Divide the Many** | Passive · Bladed | Clean Line | A Strike also hits a second foe at Close to the target, for half damage. |
+| III | **Divide the Many** | Passive · Bladed | Clean Line | Your Strikes get +4 to hit against a foe you Pressed this turn. |
 | III | **Guard Means Nothing** | Upgrade of *Through the Guard* | Through the Guard | Through the Guard treats the target's Guard as 3 lower instead of 2. |
 | III | **Ahead of the Blade** | Upgrade of *Clean Line* | Clean Line + Through the Guard | If you have more Flame than a foe once you've Pressed it, that Press gives two stacks of The Line. |
 | III | **Cut Before the Bow** | Passive | Blade at Rest | When a fight starts, move up to two bands and make a Strike before the first round. That Strike ignores Guard. Your first turn then has one action instead of two. |
@@ -215,7 +215,7 @@ A sword is a tool for splitting men. No hesitation, no subtlety: the hand become
 | II | **Weight of the Blade** | Passive · Bladed | Thought Is Slower or Let Us Cut God | A foe at Close that clashes your Strike takes damage equal to your Tier, minus Armor, whoever wins. |
 | II | **Hatred Is a Leash** | Passive | Kill Your Master or Weight of the Blade | A foe with Hatred of you can't Withdraw from you. |
 | II | **The Law Does Not Move** | Passive | Let Us Cut God or Hatred Is a Leash | +1 Armor. |
-| III | **No Hesitation** | Passive | Soaked with Death | If you made a Strike on your last turn, your Strikes get +2 to hit. Gives Poison of the Hilt. |
+| III | **No Hesitation** | Active · Action · Bladed | Soaked with Death | After you've made a Strike this turn, make a second one at −2 to hit. It ignores Guard. Gives Poison of the Hilt. |
 | III | **Man and Sword** | Upgrade of *Law of Shape* | No Hesitation | Your Bladed attacks deal +1 more damage. Gives Poison of the Hilt. |
 | III | **Soaked with Death** | Passive | Hatred Is a Leash or Splitting Blow | While you're bloodied, your Strikes deal +2 damage. Gives Poison of the Hilt. |
 | III | **Half a Breath** | Passive | No Hesitation or Soaked with Death | When a Declared Strike misses, you keep half your Flame. Gives Poison of the Hilt. |
@@ -235,7 +235,7 @@ A sword is a tool for splitting men. No hesitation, no subtlety: the hand become
 | III | **Splitting Blow** | Active · Strike + Action | The Law Does Not Move or Blade Without Fear | A Strike with your wager counted twice. Gives Poison of the Hilt. |
 | III | **Blade Without Fear** | Passive · Bladed | Hungry for Blood or Cleaving Line | +1 damage for each foe at Close to you (max Tier). Gives Poison of the Hilt. |
 | III | **Split the Mountain** | Passive · Bladed | Blade Without Fear or Break the Answer | When a foe's clash stops your Strike, the Strike still deals damage equal to your damage bonus, minus the target's Armor. Gives Poison of the Hilt. |
-| III | **Take Its Skull** | Passive · Bladed | Cleaving Line or Split the Mountain | When your Strike drops a foe, you may move one band for free, ignoring Withdraw. Gives Poison of the Hilt. |
+| III | **Take Its Skull** | Passive · Bladed | Cleaving Line or Split the Mountain | When your Strike drops a foe, you may move one band for free, ignoring Withdraw. Then, once a turn, Strike another foe in reach for half that wager (rounded up), ignoring Guard and at no Flame cost. Gives Poison of the Hilt. |
 | IV | **It Does What It Was Made For** | Passive · Bladed | Break the Answer or Split the Mountain or God of Shapes | When your Strike misses, it still deals damage equal to your damage bonus, minus the target's Armor. An area Strike deals half of that. |
 
 **Branch: Shape** (hit everyone: how many). Keystone **God of Shapes**.

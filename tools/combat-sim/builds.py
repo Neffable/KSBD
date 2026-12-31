@@ -323,11 +323,12 @@ BUILDS = {
     #      Imperceptible (keystone), Guard Means Nothing, Ryam's Lesson.
     'Cutting': lambda T: dict(pen=1 + (T >= 4), line=2 if T >= 3 else 1, **({'def': 2} if T >= 5 else {})),
     # The same, with the cuts the line above leaves out: Blade at Rest, All or Nothing, Through
-    # the Guard, Divide the Many; V adds Ryam's Lesson, Unbroken Stream and The Life Cut.
+    # the Guard, Divide the Many (+4 to hit after a Press); V adds Ryam's Lesson, Unbroken Stream and The Life Cut.
     'Cutting, every cut': lambda T: dict(
         pen=1 + (T >= 4), line=2 if T >= 3 else 1, draw_cut=True, declared=(T + 1) // 2 + (T >= 5) if T >= 2 else 0,
-        under=(T >= 2) * 2 + (T >= 5), **(dict(splash=dict(n=1, plus=0)) if T >= 3 else {}),
+        under=(T >= 2) * 2 + (T >= 5), press_aim=4 * (T >= 3),
         **(dict(stream=True, life_cut=True, **{'def': 2}) if T >= 5 else {})),
+    'Cutting, before': lambda T: dict(BUILDS['Cutting, every cut'](T), press_aim=0, **(dict(splash=dict(n=1, plus=0)) if T >= 3 else {})),
     # Sword Law since the rework of 29 December 2026 (sword_law.py plays it by branch, against the old tree).
     # III: Law of Shape, Naked Instrument, Iron Wrist, Weight of the Blade, Blade Without Fear, Never Step Back.
     # V adds The Hand Becomes the Sword (keystone: +1 damage, +1 Armor, 1 HP per Tier) and Thought Is Slower.
@@ -1346,6 +1347,7 @@ def in_stone(c, on):
 
 
 SORCERY = [0.1]  # how many foes fight with sorcery (about the compendium's share)
+TWICE = [10]  # No Hesitation: damage bonus left past Armor that makes a second Strike worth more than a Press
 GEM = dict(keep=2, soft=True, bold=0.3)  # Flame kept for throwing; whether it ever lets the skin go; how hurt a borrower is before staying hard
 
 
@@ -2909,10 +2911,15 @@ def turn(a, allies, enemies, cfg, foes_acted):
         a.open = True  # Slayer of Immortals: every channel open until it burns you down
     if getattr(a, 'open', False):
         pressed, press_hits, a.again = True, 1, burning.get('strikes', 2) - 1
-    while acts > 0 and (t.alive() or getattr(a, 'open', False) and any(e.alive() for e in enemies)):
+    twice, bank, second = m.get('twice'), 0, False  # No Hesitation: a second Strike for the other action, 2 worse to hit
+    while acts > 0 and (t.alive() or (getattr(a, 'open', False) or twice and struck and not second) and any(e.alive() for e in enemies)):
         if not t.alive():
             t = min((e for e in enemies if e.alive()), key=lambda e: (e.mob is not None, e.HP))
             scale, armor_t = max(-3, min(3, a.T - t.T)), getattr(t, 'Armor', 0)
+        if twice and struck and not second:
+            a.F, bank = min(10, a.F + bank), 0
+            if a.F >= (1 if twice == 'free' or t.mob is not None or has(t, 'Exposed') else t.guard):
+                struck, second, aim = False, True, aim - 2
         if getattr(a, 'open', False) and struck and a.again > 0:
             a.again -= 1
             struck = False
@@ -3096,6 +3103,18 @@ def turn(a, allies, enemies, cfg, foes_acted):
         if not struck and m.get('under') and id(t) not in a.unders and pressed and t.mob is None and t.guard - m['under'] <= a.F < t.guard and a.F >= 3:
             a.unders.add(id(t))  # Through the Guard, 2 below Guard or 3 with Guard Means Nothing
             feed = a.under_now = True
+        feed = feed or second and twice == 'free'
+        if twice and not struck and not second and acts == 2 and not pressed:
+            g1, g2 = 1 if exposed or quick or t.mob is not None else t.guard, 1 if twice == 'free' or t.mob is not None else t.guard
+            edge = a.Edge - armor_t
+            if a.F >= g1 + g2 and (t.mob is not None and t.mob > 1 or edge >= TWICE[0]) and not (getattr(a, 'splitting', False) and edge < a.F * (m['split'] - 1)):
+                a.splitting, second_plan, bank = False, True, g2
+                a.F -= g2
+                feed = feed or quick
+            else:
+                second_plan = False
+        else:
+            second_plan = False
         blind = False
         if vt and vt.get('fire') and 'fire' not in a.used and not struck and pressed and t.mob is None and getattr(t, 'vert', 0) >= 3 and a.F >= 3 and not exposed and not feed and (a.F < t.guard or armor_t >= 3) and vt['fire'] != 'old':
             a.used.add('fire')
@@ -3118,7 +3137,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
             break  # it waits for the foe to hit it: the action goes on leftover()
         if DECLARE[0] and m.get('safe') and not struck and not pressed and not a.slowing and acts > 1 and t.mob is None and a.F + a.Edge < t.HP + getattr(t, 'vig', 0):
             waiting = True  # Single Point wants a Press first
-        if not struck and not waiting and not floating and (a.F >= t.guard or ((exposed or feed) and a.F >= 1)) and (getattr(a, 'splitting', False) or getattr(a, 'slowing', False) or pressed or exposed or a.F >= t.guard + cfg['press_first_margin'] and not (m.get('pride') or {}).get('patient') or t.mob is not None):
+        if not struck and not waiting and not floating and (a.F >= t.guard or ((exposed or feed) and a.F >= 1)) and (getattr(a, 'splitting', False) or getattr(a, 'slowing', False) or second or second_plan or pressed or exposed or a.F >= t.guard + cfg['press_first_margin'] and not (m.get('pride') or {}).get('patient') or t.mob is not None):
             if exposed:
                 scale = max(scale, 0)
                 t.st.pop('Exposed', None)
@@ -3242,6 +3261,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 scale = max(scale, 0)
                 sb += m['palm'].get('sure', 0) if bigger(a, t) else 0  # hard to miss the side of a temple
             r = roll(scale + sb + sim.attack_bonus(a)) + ((a.speed if rd.get('hit') == 'per' else rd.get('hit', 0) if a.speed >= 2 else 0) if rd else 0) + getattr(a, 'strike_hit', 0) + (m.get('bloodied_hit', 0) if bl else 0) + aim + (sn.get('blown', 0) if sn and a.falling else 0) + (hw['eyes'] if hw and hw.get('eyes') and a.hide else 0)
+            if pressed and m.get('press_aim'):
+                r += m['press_aim']  # Divide the Many: against a foe you Pressed this turn
             if pr:
                 r += (max(random.randint(1, 6) for _ in range(pr['boon'])) if pr['boon'] else 0) if hands else a.contempt
             says = 0
@@ -3647,7 +3668,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
                         if e is not t:
                             take(e, max(1, (gross + 1) // 2 - getattr(e, 'Armor', 0)))
                 sp = m.get('splash') or (dict(n=9, plus=0, area=True) if fu and fu.get('boulder') else None)
-                if sp:  # Divide the Many, Breaking Wave with Second Wave
+                if sp:  # Breaking Wave with Second Wave
                     for e in [e for e in at_close(enemies) if e is not t][:sp['n']]:
                         if not sp.get('area') or r >= e.Def and (e.mob is not None or f0 >= e.guard):
                             part = a.T if sp.get('tier') else (gross - max(0, getattr(e, 'Armor', 0) - pen) + 1) // 2 + sp['plus']
@@ -3755,6 +3776,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     a.F_next = m['hit_flame']
                 if before and not t.alive():
                     a.drops += 1
+                    skull(a, t, enemies, f0)
                     for p in allies if a.side == 'pc' else ():
                         if (p.m.get('song') or {}).get('win') == 'mile' and p.alive() and getattr(p, 'won', 0) != ROUND[0] and (p is a or a in at_close([q for q in allies if q is not p])):
                             p.won = ROUND[0]  # Song of Winning, for a Mile
@@ -4006,6 +4028,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
         else:
             break
         acts -= 1
+    a.F = min(10, a.F + bank)
     if acts > 0 and m.get('road') and a.alive():  # no Strike this turn: sing, or rest
         if sg and sg['chorus'] and a.miles >= sg['chorus'] and mates and not getattr(a, 'given', False):
             q = max(mates, key=lambda p: p.F + p.Edge)
@@ -4612,7 +4635,28 @@ def area_strike(a, enemies, scale):
         if not e.alive():
             a.drops += 1
             a.F_next = getattr(a, 'F_next', 0) + m.get('drop_flame', 0)
+    if any(not e.alive() for e in near):
+        skull(a, None, enemies, w)
     return any_hit
+
+
+def skull(a, t, enemies, w):
+    """Take Its Skull: once a turn, the Strike that drops a foe is followed by another at half the wager, a band away at most."""
+    m = getattr(a, 'm', {})
+    left = [e for e in enemies if e is not t and e.alive()]
+    w = (w + 1) // 2
+    if m.get('skull') != 'free':
+        left = [e for e in left if e.mob is not None or w >= e.guard]
+    if not m.get('skull') or a.side != 'pc' or not left or getattr(a, 'skull_r', 0) == ROUND[0]:
+        return
+    a.skull_r = ROUND[0]
+    e = left[0]
+    STAT['skull'] = STAT.get('skull', 0) + 1
+    r = roll(max(-3, min(3, a.T - e.T)) + sim.attack_bonus(a)) + getattr(a, 'strike_hit', 0)
+    if r >= e.Def:
+        take(e, max(1, sim.flame(w) + a.Edge + (a.T if r >= 20 else 0) - getattr(e, 'Armor', 0)))
+        e.press = 0
+        a.drops += not e.alive()
 
 
 def shrug(f):
