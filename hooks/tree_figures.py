@@ -138,135 +138,8 @@ def _throne(x, y, s):
                          INK, 3, "#1c1615") + polygon([(-50, 60), (-50, -70), (50, -70), (50, 60)], INK, 2, "#701910"), x, y, 0, s)
 
 
-# ------------------------------------------------------------ Empty Palms: an open hand
-
-def _finger(x, y0, y1, half, lean=0):
-    return (f"M{d(x - half, y0)} L{d(x - half * .93 + lean, y1 + half)} C{d(x - half * .9 + lean, y1 - half * .25, x + half * .9 + lean, y1 - half * .25, x + half * .93 + lean, y1 + half)} "
-            f"L{d(x + half, y0)} Z")
-
-
-def empty_palms(tall, H):
-    skin, line, dark = "#2f6784", "#bfe9f7", "#1c4a62"
-    if tall:
-        G = _columns(H, [["Many", "Palms"], ["The Great", "Palm"], ["Trigram", "Mantra"]], up=True)
-        w, h = S, G["h"]
-        art = gradient("eptA", [(0, "#0d2838"), (1, "#173f55")]) + rect(0, 0, w, h, "url(#eptA)")
-        for r in (60, 95, 135, 180):
-            art += circle(*G["cap"], r, "none", f' stroke="{line}" stroke-width="2" opacity="{.5 - r / 450:.2f}"')
-        art += path(f"M6 {h * .8} Q20 {h * .97} 110 {h + 10} H256 Q346 {h * .97} 360 {h * .8} V{h * .62} H6 Z", INK, 3, skin)
-        art += "".join(path(_finger(x, h * .7, y, 58), INK, 3, skin) for x, y in ((62, h * .17), (183, h * .1), (304, h * .2)))
-        art += path(f"M9 {h * .69} H357 V{h * .85} H9 Z", fill=skin)
-        art += "".join(path(f"M{x - 44} {y} q44 12 88 0 M{x - 44} {y + 8} q44 12 88 0", dark, 2) for x in (62, 183, 304) for y in (h * .42, h * .6))
-        art += path(f"M20 {h * .78} C120 {h * .74} 240 {h * .75} 350 {h * .82} M20 {h * .86} C140 {h * .8} 260 {h * .84} 330 {h * .93} M120 {h * .98} C60 {h * .92} 70 {h * .82} 150 {h * .75}", line, 2, more=' opacity=".45"')
-        G["art"] = art
-        return G
-    z = {(0, 2): [[232, 640], [388, 616], [388, 536], [232, 556]], (0, 3): [[232, 470], [388, 440], [310, 400]], (0, 4): [[310, 300]],
-         (1, 1): [[556, 790]], (1, 2): [[552, 640], [700, 640], [626, 570]], (1, 3): [[546, 440], [704, 440], [626, 370]], (1, 4): [[626, 262]],
-         (2, 1): [[380, 750], [740, 760], [890, 800], [740, 850]], (2, 2): [[868, 700], [960, 630]], (2, 3): [[930, 545], [1030, 480]], (2, 4): [[1010, 385]]}
-    G = _wide(1010, [556, 930], [460, 74], z)
-    G["labels"] = [[150, 760, ["Many Palms"], 0], [800, 200, ["The Great Palm"], 1], [1000, 860, ["Trigram Mantra"], 2]]
-    G["tiers"] = [[300, 812, 1], [140, 620, 2], [142, 470, 3], [160, 300, 4]]
-    art = gradient("epwA", [(0, "#0c2433"), (1, "#184459")]) + rect(0, 0, W, 1010, "url(#epwA)")
-    for i, r in enumerate((90, 160, 240, 330, 430, 540)):  # the blow that nobody sees
-        art += circle(460, 74, r, "none", f' stroke="{line}" stroke-width="{5 - i * .7}" opacity="{.5 - i * .075:.2f}"')
-    art += "".join(path(_finger(x, 720, y, 76, l), INK, 5, skin) for x, y, l in ((232, 300, -46), (388, 170, -20), (546, 140, 4), (704, 196, 30)))
-    art += path("M800 900 C960 800 1010 700 1108 470 C1146 380 1070 320 1000 380 C930 460 880 560 772 640 Z", INK, 5, skin)
-    art += path("M160 690 C150 850 300 940 372 1020 H760 C800 950 900 850 850 660 L772 640 C600 600 300 600 160 690 Z", INK, 5, skin)
-    art += path("M156 640 L776 622 L858 662 L830 800 L170 760 Z", fill=skin) + path("M160 676 C150 850 300 940 372 1020 M772 640 C800 646 836 654 850 662", INK, 5)
-    art += path("M190 700 C360 640 620 640 800 720 M200 800 C400 720 640 760 780 860 M470 1000 C360 900 420 740 610 660", line, 4, more=' opacity=".4"')
-    art += "".join(path(f"M{x - 52} {y} q52 14 104 0 M{x - 52} {y + 12} q52 14 104 0", dark, 3) for x, y in ((205, 510), (375, 490), (548, 505), (716, 500), (200, 380), (366, 340), (548, 320), (726, 330)))
-    G["art"] = art
-    return G
-
-
 def n0(v):
     return str(round(v, 1))
-
-
-# ------------------------------------------------------------ Pattram Sword Hand: the oak the students beat with their hands
-
-def pattram(tall, H):
-    k = "pat" if tall else "paw"
-    names = [["Edge of", "the Hand"], ["Killing", "School"], ["Low Oak", "Training"]]
-    if tall:
-        G = _columns(H, names, up=True)
-        w, h = S, G["h"]
-    else:
-        z = {(0, 1): [[300, 770], [430, 730]], (0, 2): [[96, 640], [240, 600], [380, 620], [250, 680]], (0, 3): [[230, 450]], (0, 4): [[270, 290]],
-             (1, 1): [[570, 700]], (1, 2): [[494, 560], [640, 560], [570, 490]], (1, 3): [[570, 370]], (1, 4): [[570, 252]],
-             (2, 1): [[710, 730], [850, 770]], (2, 2): [[800, 610], [980, 610]], (2, 3): [[760, 460], [900, 430], [1040, 470]], (2, 4): [[870, 290]]}
-        G = _wide(1000, [570, 904], [570, 100], z)
-        w, h = W, 1000
-        G["labels"] = [[130, 820, ["Edge of the Hand"], 0], [700, 190, ["Killing School"], 1], [1010, 820, ["Low Oak Training"], 2]]
-        G["tiers"] = [[214, 720, 1], [40, 588, 2], [130, 430, 3], [180, 270, 4]]
-    art = gradient(k + "A", [(0, "#2a2f36"), (.55, "#7c3a22"), (1, "#1b1412")]) + rect(0, 0, w, h, f"url(#{k}A)")
-    X, Y = w / W, h / 1000
-    t = lambda *p: d(*[v * (X if i % 2 == 0 else Y) for i, v in enumerate(p)])
-    # leaves behind, in clumps
-    r = rolls(11)
-    for i in range(26 if tall else 34):
-        a, q = i * 2.4, ((i + .5) / (26 if tall else 34)) ** .5
-        x, y, s = w / 2 + cos(a) * q * w * .5, h * .32 + sin(a) * q * h * .3, (.55 if tall else 1) * (.8 + next(r) * .5)
-        lobes = [(x + 58 * s * cos(j), y + 40 * s * sin(j), (34 + 16 * next(r)) * s) for j in range(7)] + [(x, y, 52 * s)]
-        art += "".join(circle(u, v, z + 2.5, INK) for u, v, z in lobes) + "".join(circle(u, v, z, ("#3a3a22", "#474324", "#5a4a22", "#6a4420")[i % 4]) for u, v, z in lobes)
-    bark = "#4a3428"
-    art += path("M" + t(410, 1010) + " C" + t(500, 960, 505, 860, 480, 760) + " C" + t(440, 660, 260, 680, 40, 560) + " C" + t(260, 640, 400, 560, 460, 610) + " C" + t(440, 500, 330, 420, 230, 230)
-                + " C" + t(380, 400, 470, 440, 540, 560) + " C" + t(560, 430, 540, 300, 566, 130) + " C" + t(596, 300, 580, 430, 604, 560) + " C" + t(670, 440, 760, 400, 910, 230)
-                + " C" + t(810, 420, 700, 500, 680, 610) + " C" + t(740, 560, 880, 640, 1100, 540) + " C" + t(880, 700, 700, 660, 660, 760) + " C" + t(635, 860, 640, 960, 740, 1010) + " Z", INK, 4, bark)
-    # cut a little deeper every day
-    for x, y, s in ((486, 800, 1), (652, 836, -1), (498, 862, 1)):
-        art += polygon([(x * X, y * Y - 14), (x * X + 62 * s * X, y * Y), (x * X, y * Y + 14)], INK, 2, "#d9a86c")
-    if not tall:  # the hand that does it
-        art += moved(path("M0 0 C60 -30 150 -34 240 -14 C262 -8 262 8 240 12 C150 26 60 34 0 26 Z M60 -24 C70 -56 104 -70 120 -58 C112 -44 104 -36 104 -28 Z", INK, 4, "#a8937f")
-                     + path("M8 26 C70 34 150 26 240 12", "#e9eef2", 5) + rect(-180, -16, 190, 52, "#40454d", f' stroke="{INK}" stroke-width="4"'), 170, 902, -4, 1.1)
-    G["art"] = art
-    return G
-
-
-# ------------------------------------------------------------ Leisure Kicks: a silk fan, open
-
-def leisure_kicks(tall, H):
-    k = "lkt" if tall else "lkw"
-    names = [["Faster Than", "the Eye"], ["Den of Sin"], ["Unworthy of", "My Fists"]]
-    if tall:
-        G = _columns(H, names, up=True)
-        w, h = S, G["h"]
-        cx, cy, R, inner, a0, a1, ribs = w / 2, h + 60, h * .97, h * .18, -112, -68, 9
-    else:
-        cx, cy = 570, 930
-        R, inner, a0, a1, ribs = 850, 150, -168, -12, 15
-        sect = {0: (-166, -122), 1: (-114, -66), 2: (-58, -14)}
-        rad = {1: (250, 225), 2: (392, 372), 3: (520, 520), 4: (560, 690)}
-        z = {(b, T): _arc(cx, cy, *rad[T], *([(sect[b][0] + sect[b][1]) / 2] * 2 if T == 4 else sect[b]), steps=16) for b in range(3) for T in rad if (b, T) in H}
-        z[0, 4], z[2, 4] = [[300, 330]], [[840, 330]]
-        G = _wide(1000, [cx, cy], [570, 78], z, "p", center=[cx, cy])
-        w, h = W, 1000
-        G["labels"] = [[130, 960, ["Faster Than the Eye"], 0], [720, 170, ["Den of Sin"], 1], [1000, 960, ["Unworthy of My Fists"], 2]]
-        G["tiers"] = [[cx - 60, 716, 1], [cx - 70, 566, 2], [cx - 70, 440, 3], [cx - 90, 226, 4]]
-    art = gradient(k + "A", [(0, "#2b0d1c"), (1, "#14070d")]) + rect(0, 0, w, h, f"url(#{k}A)")
-    P = lambda q, a: (cx + q * cos(math.radians(a)), cy + q * sin(math.radians(a)))
-    step = (a1 - a0) / ribs
-    for i in range(ribs):  # pleats of silk
-        a = a0 + i * step
-        art += polygon([P(inner, a), P(R, a), P(R * .985, a + step / 2), P(inner, a + step / 2)], fill="#a8386c")
-        art += polygon([P(inner, a + step / 2), P(R * .985, a + step / 2), P(R, a + step), P(inner, a + step)], fill="#7d234e")
-    ring = lambda q, c, wd: polygon([P(q * (1 if i % 2 == 0 else .985), a0 + i * step / 2) for i in range(2 * ribs + 1)], c, wd, close=False)
-    art += ring(R - 3, "#f0c25e", 9 if tall else 16) + ring(R * .955, "#f0c25e", 2)
-    r = rolls(5)
-    for i in range(16 if tall else 20):  # plum blossom on the silk
-        q, a = R * (.3 + .6 * next(r)), a0 + (a1 - a0) * next(r)
-        x, y = P(q, a)
-        s = (.55 if tall else 1) * (.7 + .8 * next(r))
-        art += moved("".join(circle(13 * cos(j * 1.2566), 13 * sin(j * 1.2566), 9.5, "#f7b8cf") for j in range(5)) + circle(0, 0, 5, "#f0c25e"), x, y, next(r) * 70, s)
-    for i in range(ribs + 1):
-        a = a0 + i * step
-        art += path(f"M{d(*P(0, a))} L{d(*P(R * .99 if i in (0, ribs) else inner * 1.7, a))}", INK, (9 if tall else 17) if i in (0, ribs) else (4 if tall else 9)) + \
-            path(f"M{d(*P(0, a))} L{d(*P(R * .99 if i in (0, ribs) else inner * 1.7, a))}", "#d8a24a", (6 if tall else 11) if i in (0, ribs) else (2 if tall else 5))
-    # the kick itself, too quick to see
-    if not tall:
-        art += path(f"M{d(*P(610, -170))} A610 610 0 0 1 {d(*P(610, -20))} A700 560 0 0 0 {d(*P(610, -170))} Z", fill="#ffe6f0", more=' opacity=".16"')
-    G["art"] = art
-    return G
 
 
 # ------------------------------------------------------------ Demon Flips the Cart: the cart's wheel, on fire, in the air
@@ -484,44 +357,6 @@ def medicine_palm(tall, H):
     return G
 
 
-# ------------------------------------------------------------ Diamond Soul: a cut gem
-
-def diamond_soul(tall, H):
-    k = "dst" if tall else "dsw"
-    names = [["Worldstone", "Body"], ["Thrown", "Hardness"], ["The Vessel"]]
-    if tall:
-        G = _columns(H, names)
-        w, h = S, G["h"]
-    else:
-        z = {(0, 1): [[226, 214], [366, 214]], (1, 1): [[502, 250], [638, 250]], (2, 1): [[774, 214], [914, 214]],
-             (0, 2): [[110, 360], [250, 340], [250, 420]], (1, 2): [[440, 372], [700, 372], [570, 350]], (2, 2): [[1030, 360], [890, 340], [890, 420], [1030, 430]],
-             (0, 3): [[190, 520], [330, 540], [300, 610]], (1, 3): [[440, 500], [440, 580], [700, 580], [700, 500]], (2, 3): [[900, 540]],
-             (0, 4): [[390, 712]], (1, 4): [[500, 790], [640, 790]], (2, 4): [[820, 640], [760, 716]]}
-        G = _wide(1010, [570, 80], [570, 912], z)
-        w, h = W, 1010
-        G["labels"] = [[112, 130, ["Worldstone Body"], 0], [570, 160, ["Thrown Hardness"], 1], [1010, 130, ["The Vessel"], 2]]
-        G["tiers"] = [[132, 226, 1], [36, 332, 2], [104, 520, 3], [310, 712, 4]]
-    X, Y = w / W, h / 1010
-    t = lambda *ps: [(x * X, y * Y) for x, y in ps]
-    art = gradient(k + "A", [(0, "#24507f"), (1, "#080f1c")], True, 'cx=".5" cy=".4" r=".8"') + rect(0, 0, w, h, f"url(#{k}A)")
-    a, b, c, e = (270, 22), (870, 22), (1128, 300), (570, 1000)
-    f = (12, 300)
-    g = [(12, 300), (240, 300), (420, 300), (720, 300), (900, 300), (1128, 300)]
-    top = [(270, 22), (450, 22), (690, 22), (870, 22)]
-    shades = ["#7fb6e6", "#4d86c0", "#a9d3f4", "#5f9ad2", "#3a6ea8", "#8cc1ec", "#2f5f97", "#6aa5da", "#457fb8", "#9ccbf0"]
-    facets = [(top[0], g[0], g[1]), (top[0], g[1], top[1]), (top[1], g[1], g[2]), (top[1], g[2], g[3], top[2]), (top[2], g[3], g[4]), (top[2], g[4], top[3]), (top[3], g[4], g[5]),
-              (g[0], g[1], (330, 620)), (g[0], (330, 620), e), (g[1], g[2], (330, 620)), (g[2], (570, 560), (330, 620)), (g[2], g[3], (570, 560)), (g[3], (570, 560), (810, 620)), (g[3], g[4], (810, 620)), (g[4], g[5], (810, 620)), (g[5], (810, 620), e),
-              ((330, 620), (570, 560), e), ((810, 620), (570, 560), e)]
-    for i, p in enumerate(facets):
-        art += polygon(t(*p), "#dff1ff", 1.5 if tall else 2.5, shades[i * 7 % 10], ' stroke-linejoin="round" fill-opacity=".62"')
-    art += polygon(t(a, b, c, e, f), INK, 4 if tall else 8, more=' stroke-linejoin="round"') + polygon(t(a, b, c, e, f), "#ffffff", 1.5 if tall else 3, more=' stroke-linejoin="round"')
-    for x, y, s in ((300, 56, .9), (1096, 268, 1), (92, 470, .7), (716, 930, .9), (780, 90, .6)):
-        q = s * (.5 if tall else 1)
-        art += moved(path("M0 -46 Q4 -4 46 0 Q4 4 0 46 Q-4 4 -46 0 Q-4 -4 0 -46 Z", fill="#fff"), x * X, y * Y, 0, q)
-    G["art"] = art
-    return G
-
-
 # ------------------------------------------------------------ Murderous Blade: blood running off the edge
 
 def murderous_blade(tall, H):
@@ -562,60 +397,6 @@ def murderous_blade(tall, H):
     teeth = 9 if tall else 19  # a blade with teeth, held flat across the top
     pts = [(-6, 10), (w + 6, 10), (w + 6, edge - 30)] + [(w - (i + (.5 if j else 0)) * w / teeth, edge + (8 if j else -22) * (.5 if tall else 1)) for i in range(teeth) for j in (0, 1)] + [(-6, edge - 24)]
     art += polygon(pts, INK, 4, "#7d8790") + path(f"M-6 {10 + (edge - 10) * .28:.1f} H{w + 6}", "#40484f", 5 if tall else 12) + path(f"M-6 {edge - (16 if tall else 40)} H{w + 6}", "#dfe6ea", 2 if tall else 4)
-    G["art"] = art
-    return G
-
-
-# ------------------------------------------------------------ Vertigo Bullet: one bullet, round and round
-
-def vertigo_bullet(tall, H):
-    k = "vbt" if tall else "vbw"
-    names = [["The Gun Is", "a Fist"], ["Which Way", "Is Up"], ["A Bullet", "with a Will"]]
-    if tall:
-        G = _columns(H, names, across=lambda y: 4 * sin(y / 45))
-        w, h = S, G["h"]
-        c = (w / 2, h * .5)
-        line = _wave(lambda t: (w / 2 + w * .47 * sin(t * 2 * pi * 5.5), 40 + (h - 80) * t), 0, 1, 220)
-        wide = 15
-    else:
-        c = (570, 540)
-        w, h = W, 1080
-
-        def arm(b):  # each branch is one shot, turning as it leaves the gun
-            return lambda t: [c[0] + (150 + 372 * t) * cos(math.radians(-168 + 120 * b + 212 * t)), c[1] + (104 + 356 * t) * sin(math.radians(-168 + 120 * b + 212 * t))]
-        z, lines = {}, []
-        for b in range(3):
-            fine = _wave(arm(b), 0, 1, 400)
-            lines.append(fine[::4])
-            run = [0]
-            for p, q in zip(fine, fine[1:]):  # evenly along the line: boxes need more room side by side
-                run.append(run[-1] + abs(q[0] - p[0]) * .5 + abs(q[1] - p[1]))
-            spot = lambda f: fine[min(range(401), key=lambda i: abs(run[i] - f * run[-1]))]
-            n, i = sum(len(H.get((b, T), [])) for T in range(1, 5)), 0
-            for T in range(1, 5):
-                m = len(H.get((b, T), []))
-                if m:
-                    z[b, T] = [spot((i + j + .3) / (n - .4)) for j in range(m)]
-                    i += m
-        G = _wide(h, list(c), [170, 86], z, "p", center=list(c))
-        G["labels"] = [[1030, 950, names[0], 0], [140, 900, names[1], 1], [900, 84, names[2], 2]]
-        line, wide = None, 40
-    art = gradient(k + "A", [(0, "#8a3a7c"), (1, "#1b0a19")], True) + rect(0, 0, w, h, f"url(#{k}A)")
-    for i in range(18):  # the room spins
-        a = i * pi / 9
-        q = max(w, h)
-        art += path(f"M{d(*c)} Q{d(c[0] + q * .5 * cos(a + .1), c[1] + q * .5 * sin(a + .1), c[0] + q * cos(a + .7), c[1] + q * sin(a + .7))} L{d(c[0] + q * cos(a + .87), c[1] + q * sin(a + .87))} Q{d(c[0] + q * .5 * cos(a + .27), c[1] + q * .5 * sin(a + .27), *c)} Z", fill="#c65fb0", more=' opacity=".16"')
-    ends = ' stroke-linecap="round" stroke-linejoin="round"'
-    for L in [line] if tall else lines:
-        art += polygon(L, INK, wide, more=ends, close=False) + polygon(L, "#f3c04a", wide * .72, more=ends, close=False) + polygon(L, "#fff3c4", wide * .16, more=ends, close=False)
-    if not tall:
-        for L in lines:
-            (x, y), (u, v) = L[-3], L[-1]
-            art += moved(path("M-26 -24 H14 Q44 -20 54 0 Q44 20 14 24 H-26 Z", INK, 4, "#fff0c0") + path("M-12 -24 V24", INK, 3), u, v, math.degrees(math.atan2(v - y, u - x)))
-        gun = path("M-20 -34 H188 V34 H92 L82 58 H40 L30 34 L2 130 H-62 L-34 30 Z", INK, 5, "#4b4350") + rect(60, -46, 128, 14, "#2c2631") + path("M40 40 Q62 64 84 40", INK, 5) + rect(168, -26, 24, 52, "#8a8292", f' stroke="{INK}" stroke-width="4"')
-        art += moved(gun, 494, 530, -10, 1.05)
-    else:
-        art += "".join(moved(path("M-14 -5 H4 Q14 -5 18 0 Q14 5 4 5 H-14 Z", INK, 1.5, "#f0d488"), x, y, t, 1.3) for x, y, t in ((26, h * .2, 90), (340, h * .43, 90), (26, h * .66, 90), (340, h * .86, 90)))
     G["art"] = art
     return G
 
@@ -707,17 +488,12 @@ def fierce_horse(tall, H):
 
 FIGURES = {
     "Sword Law": (sword_law, look("#ff6a3d", "#7a1d10", "#1b1412", "#8a7468", "#d9c6b4")),
-    "Empty Palms": (empty_palms, look("#8fe6ff", "#14506b", "#0d1e29", "#6fa8bd", "#cdeefa")),
-    "Pattram Sword Hand": (pattram, look("#ff7a4a", "#7c2a14", "#1c1512", "#96765c", "#ecd2b4")),
-    "Leisure Kicks": (leisure_kicks, look("#ffc94d", "#7a1f4b", "#210d18", "#b0708d", "#ffdbe8")),
     "Demon Flips the Cart": (demon_flips, look("#ffb52e", "#8a3310", "#1c100b", "#a5714c", "#ffdcb0")),
     "Shivering Arrow": (shivering_arrow, look("#ffcf5e", "#2f5c7c", "#101c26", "#6f94ab", "#e3f1fa")),
     "Twenty Five Purities Path": (purities, look("#ffe07a", "#4a3f9c", "#12142c", "#7f86c4", "#fff0b8", fs="9.4px")),
     "Sword Souls": (sword_souls, look("#ffb347", "#8a2412", "#1d0f0c", "#a0695a", "#ffd9bd")),
     "Medicine Palm": (medicine_palm, look("#ff6b7a", "#7a1a2a", "#0d1f20", "#6fa59c", "#e2f7ee")),
-    "Diamond Soul": (diamond_soul, look("#ffffff", "#2f6fb0", "#0c1828", "#7ba6cf", "#0a1a30", halo="#dff1ff")),
     "Murderous Blade": (murderous_blade, look("#ff4a3a", "#7d100c", "#170b0a", "#94544c", "#f5c3b9")),
-    "Vertigo Bullet": (vertigo_bullet, look("#ffd04a", "#7c2a6c", "#1d0c1b", "#a5668f", "#ffd9f4")),
     "Rider of the Endless Path": (rider, look("#ff9d5c", "#4c469a", "#12112a", "#8582b8", "#f0ecff")),
     "Fierce Horse Soul": (fierce_horse, look("#ffd77a", "#2c6a4c", "#0d1c15", "#7fae95", "#e4f7ec")),
 }

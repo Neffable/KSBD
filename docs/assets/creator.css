@@ -651,14 +651,36 @@
 .kc-map.wedges .wg.key { stroke: #e6bb58; stroke-width: 2.8; }
 .kc-map.wedges .wg.open { fill: color-mix(in srgb, var(--wf) 82%, #e6bb58); }
 .kc-map.wedges .wg.own { fill: #b26f12; stroke: #ffd98a; stroke-width: 3; }
-.kc-map.wedges:is(.point, .angel, .moon, .wall) .wg.own { fill: var(--s-ob); }
-#ksbd-creator .kc-map.wedges:is(.point, .angel, .moon, .wall) .kc-mnode.own { color: var(--s-ot); }
+.kc-map.wedges:is(.point, .angel, .moon, .wall, .oak, .stairs, .palms, .shard) .wg.own { fill: var(--s-ob); }
+#ksbd-creator .kc-map.wedges:is(.point, .angel, .moon, .wall, .oak, .stairs, .palms, .shard) .kc-mnode.own { color: var(--s-ot); }
 .kc-map.wall .wg, .kc-map.wall .wg.key { stroke: #0c0a10; stroke-width: 6; stroke-linejoin: round; }
 .kc-map.wall.tall .wg, .kc-map.wall.tall .wg.key { stroke-width: 2.4; }
 .kc-map.wall .wg.key { stroke: #b06a08; }
 .kc-map.wall .wg.locked { fill: color-mix(in srgb, var(--wf) 62%, #57505d); }
 .kc-map.wall .wg.own { stroke: #ffd25c; }
+.kc-map.wedges.shard .wg:not(.key, .own) { stroke: var(--s-pl); }
 .kc-map.wedges .wg:hover { stroke: #fff3cf; }
+/* pieces that are pictures themselves (Vertigo Bullet's cartridges): the shape over one only takes the tap and shows its state */
+.kc-map.wedges .pic { pointer-events: none; }
+.kc-map.wedges .pic.locked text { opacity: 0.75; }
+.kc-map.wedges .wg.drawn, .kc-map.wedges .wg.drawn.key { fill: transparent; stroke: transparent; stroke-linejoin: round; }
+.kc-map.wedges .wg.drawn.locked { fill: rgb(12 13 17 / 0.5); }
+.kc-map.wedges .wg.drawn.open { stroke: #ffd98a; stroke-width: 3; }
+.kc-map.wedges .wg.drawn.own { stroke: #fffbe9; stroke-width: 7; }
+.kc-map.wedges.tall .wg.drawn.open { stroke-width: 1.4; }
+.kc-map.wedges.tall .wg.drawn.own { stroke-width: 3; }
+.kc-map.wedges .wg.drawn:hover { stroke: #fff3cf; }
+.kc-map.spiral .kc-medges path.ln { opacity: 0; }
+.kc-map.spiral .kc-medges path.near { opacity: 0.7; stroke-width: 5; }
+.kc-map.spiral .kc-medges path.lit { opacity: 1; stroke-width: 9; stroke-linecap: round; }
+.kc-map.spiral.tall .kc-medges path.near { stroke-width: 2; }
+.kc-map.spiral.tall .kc-medges path.lit { stroke-width: 3.4; }
+#ksbd-creator .kc-map.spiral .kc-mnode b { text-shadow: 0 0 2px #0c0e12, 0 0 3px #0c0e12, 1px 1px 2px #0c0e12, -1px -1px 2px #0c0e12, 1px -1px 2px #0c0e12, -1px 1px 2px #0c0e12; }
+#ksbd-creator .kc-map.spiral .kc-mnode.locked { color: #d9d3c8; }
+.kc-map.wedges.spiral .wg[data-v="root"] { fill: var(--wf); }
+#ksbd-creator .kc-map.spiral .kc-mnode.locked[data-v="cap"] { color: #6b5c44; }
+#ksbd-creator .kc-map.shape.spiral .kc-mnode[data-v="root"], #ksbd-creator .kc-map.shape.spiral .kc-mnode[data-v="cap"]:not(.locked) { color: #1c0f00; }
+#ksbd-creator .kc-map.spiral .kc-mnode[data-v="root"] b, #ksbd-creator .kc-map.spiral .kc-mnode[data-v="cap"] b { text-shadow: none; }
 .kc-map.wedges .wgsel { fill: none; stroke: #ff5a45; stroke-width: 4; pointer-events: none; }
 .kc-map.wedges.tall .wg { stroke-width: 1.1; }
 .kc-map.wedges.tall .wg.key, .kc-map.wedges.tall .wg.own { stroke-width: 1.6; }
