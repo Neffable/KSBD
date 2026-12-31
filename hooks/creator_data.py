@@ -103,7 +103,7 @@ OWN_WORDS = {
     "Twenty Five Purities Path": r"\bClarity\b|\bthe eye\b|\bclear moment\b|\bStill Water\b",
 }
 # ...and these, which name such a thing but do something without it too
-OWN_NOT = {"Thirty Thousand Years", "Flicker Kick", "Den of Sin", "Kettle Body", "High Ground Always", "Fingertip Push", "Nowhere to Hide", "Pin", "Tyrant's Bane", "Seeking Flight", "Between You and the Blade", "Spin Step", "Past Your Ear", "Will in the Bullet"}
+OWN_NOT = {"Thirty Thousand Years", "Flicker Kick", "Den of Sin", "Kettle Body", "High Ground Always", "Fingertip Push", "Nowhere to Hide", "Pin", "Tyrant's Bane", "Seeking Flight", "Between You and the Blade", "Quick Whistle", "Spin Step", "Past Your Ear", "Will in the Bullet"}
 
 
 def own_form(tree, form, node):
@@ -1054,7 +1054,7 @@ def _compact_layout(L, shapes, name=""):
     }
     if L.get("shape"):  # a tree with a picture of its own
         out.update(shape=L["shape"], look=shapes.css_vars(L["look"]), disc=L["disc"], names=L["names"], min=L["min"],
-                   wedges=L.get("wedges"), art=_art_link(L, name) if L["shape"] in ("figure", "flake", "slash", "chains", "bow", "eight", "oak") else L["art"], over=L["over"], marks=[[k, r(x), r(y)] for k, x, y in L["marks"]])
+                   wedges=L.get("wedges"), art=_art_link(L, name) if L["shape"] in ("figure", "flake", "slash", "chains", "bow", "eight", "oak", "rain") else L["art"], over=L["over"], marks=[[k, r(x), r(y)] for k, x, y in L["marks"]])
         if L.get("inside"):
             out["inside"] = L["inside"]
     return out

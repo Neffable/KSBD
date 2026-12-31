@@ -1,5 +1,5 @@
 """Trees drawn in a shape that fits their art: a page cut in two, rings, a road, a web, a circle, currents, a point, a moon, a
-snowflake, an angel, three chains, a bow, a road like an 8, an oak, a spiral, a staircase, open hands, a shard, and the rest in hooks/tree_figures.py.
+snowflake, an angel, three chains, a bow, a road like an 8, an oak, a spiral, a rain of swords, a staircase, open hands, a shard, and the rest in hooks/tree_figures.py.
 
 Not a MkDocs hook: hooks/creator_data.py, hooks/style_pages.py and
 tools/tree-diagrams/make.py load it, so the character builder and the rules
@@ -23,7 +23,7 @@ tree_layout's (w, h, boxes, chips, edges; rows and heads are empty), and
     "min":   the smallest scale at which the wide layout can still be read
 
 The cut page, the rings, the road, the web, the circle, the currents, the point, the moon,
-the snowflake, the angel, the chains, the bow, the 8, the spiral, the oak, the staircase, the hands and the shard have their places written out by hand here. A new or renamed node in one of those eighteen needs a place in that tree's table below. In
+the snowflake, the angel, the chains, the bow, the 8, the spiral, the rain, the oak, the staircase, the hands and the shard have their places written out by hand here. A new or renamed node in one of those nineteen needs a place in that tree's table below. In
 the others, places come from hooks/tree_places.json, which
 tools/tree-diagrams/make.py brings up to date by itself. Either way, a tree with a
 node that has no place gets a warning (which stops the strict build) and falls back
@@ -1139,6 +1139,169 @@ def _moon(t, tall, host):
     over += say(cx, cap[1] - cap[3] / 2 - (4 if tall else 12), ["Any two of the three gold ones open it."], 9.4 if tall else 18, "#ffd98a")
     look = dict(ac="#ffe2a0", ob="#ffc94d", ot="#241400", pb="#16203c", pl="#a9c3ff", ft="#ffffff", ln="#8fdcff")
     return _result("moon", w, h, boxes, {}, edges, art, over, look, wedges=wedges, min=0.7)
+
+
+# ------------------------------------------------------------ Sword Souls: one sword that comes down as thousands
+
+# The swords in each row, left to right: [the ability, its name in lines, what it does in lines, its side]. Each one opens the
+# two just below it, so its place says what it needs. In the last row each opens under two of the six above
+RAIN = [[("Death Poetry", "Death|Poetry", "a kill cuts|one more foe", "red"), ("Hungry Steel", "Hungry|Steel", "cuts wounded|foes deeper", "red"),
+         ("Quick Whistle", "Quick|Whistle", "first cut|bites deep", "gold"), ("Spinning Ward", "Spinning|Ward", "halve a hit,|cut them back", "blue")],
+        [("Scatter the Field", "Scatter|the Field", "one swing,|many foes", "red"), ("Reaping Ring", "Reaping|Ring", "mow down|mobs", "red"),
+         ("Drive Into the Sea", "Drive Into|the Sea", "knock them|flying", "gold"), ("Ride the Blade", "Ride the|Blade", "stand on it|and fly", "blue"), ("Red God", "Red|God", "arrows miss,|blades glance", "blue")],
+        [("Wreck the Ground", "Wreck the|Ground", "ruin where|they stand", "red"), ("Devil-King's Thirst", "Devil-King's|Thirst", "kills|heal you", "red"),
+         ("Blades in Orbit", "Blades|in Orbit", "cut everyone|around you", "gold"), ("Many Edges", "Many|Edges", "every cut|hits harder", "gold"),
+         ("Will Alone", "Will|Alone", "silent, and|longer reach", "blue"), ("Woven Steel", "Woven|Steel", "close blows|hurt less", "blue")],
+        [("Cleave the Mountain", "Cleave the|Mountain", "one swing to|the horizon", "red"), ("Crushing Weight", "Crushing|Weight", "pin a foe under|your blades", "gold"), ("Turn All Edges", "Turn All|Edges", "their blow|hits them", "blue")]]
+RAIN_NODES = dict.fromkeys(s[0] for row in RAIN for s in row)
+RAIN_SIDES = {"red": ("#ff6a4d", "#8e2113"), "gold": ("#ffc24a", "#7d4e08"), "blue": ("#6cb8ff", "#164a80")}
+
+
+def _rain_blade(x, y, w, long, k=1.0):
+    """The outline of a sword's blade, point down: (x, y) is the middle of its top. And its darker half."""
+    h, sh = w / 2, y + long * .7
+    e = h * .82  # the edges draw in slowly, then run to the point
+    at = lambda *q: _d(q[0] * k, q[1] * k)
+    right = f"C{at(x + h * .86, y + long * .25)} {at(x + e, y + long * .5)} {at(x + e, sh)}Q{at(x + e * .62, y + long * .86)} {at(x, y + long)}"
+    left = f"Q{at(x - e * .62, y + long * .86)} {at(x - e, sh)}C{at(x - e, y + long * .5)} {at(x - h * .86, y + long * .25)} {at(x - h, y)}Z"
+    return f"M{at(x - h, y)}L{at(x + h, y)}{right}{left}", f"M{at(x, y)}L{at(x + h, y)}{right}Z"
+
+
+def _rain_sword(u, w, long, grip, side, great=False):
+    """A whole sword, hanging from (0, 0): shining blade, brass guard, a wrapped grip and a gem in its side's colour."""
+    lit, deep = RAIN_SIDES[side]
+    h, k, dark, n = w / 2, w / 84, "#120608", "g" if great else "s"
+    e, sh, gy, hw, r, g = h * .82, long * .7, -15 * k, 8.5 * k, 14 * k, 70 * k
+    out, half = _rain_blade(0, 0, w, long)
+    q = f'<path d="{out}" transform="translate({_d(6 * k, 9 * k)})" fill="#000" opacity=".5"/>' + _path(out, dark, round(5 * k, 1), f"url(#{u}{n}L)", ' stroke-linejoin="round"') + f'<path d="{half}" fill="url(#{u}{n}R)"/>'
+    q += f'<path d="M{_d(-8 * k, 0)}V{_n(long * .62)}L{_d(0, long * .7)}L{_d(8 * k, long * .62)}V0Z" fill="#6f6a72" opacity=".55"/><path d="M{_d(8 * k, 0)}V{_n(long * .62)}" stroke="#fff" stroke-width="2" opacity=".7"/>'
+    q += _path(f"M{_d(5 * k - h, 6)}C{_d(5 * k - h * .86, long * .25)} {_d(5 * k - e, long * .5)} {_d(5 * k - e, sh)}Q{_d(-e * .55, long * .86)} {_d(-3, long - 9)}", "#fff", round(3 * k, 1), more=' opacity=".9"')
+    q += _rect(-hw, gy - grip, 2 * hw, grip + 4, deep, f' rx="4" stroke="{dark}" stroke-width="4"')
+    q += _path("".join(f"M{_d(2 - hw, gy - grip + 5 + i * 8 * k)}l{_d(2 * hw - 4, 5 * k)}" for i in range(int((grip - 6) // (8 * k)))), lit, round(2.8 * k, 1))
+    q += _circle(0, gy - grip - r + 4, r, f"url(#{u}brass)", f' stroke="{dark}" stroke-width="4"') + _circle(0, gy - grip - r + 4, r * .5, lit, f' stroke="{dark}" stroke-width="2"')
+    # a guard whose arms curve down toward the point
+    arm = lambda a: [(a * g, gy + 13 * k), (a * g * .62, gy - 9 * k), (a * 12 * k, gy - 6 * k), (a * g * .98, gy + 25 * k), (a * g * .86, gy + 22 * k), (a * g * .55, gy + 10 * k), (a * 14 * k, gy + 17 * k)]
+    a, b = [[_d(*p) for p in arm(s)] for s in (-1, 1)]
+    q += _path(f"M{a[0]}Q{a[1]} {a[2]}L{b[2]}Q{b[1]} {b[0]}Q{b[3]} {b[4]}Q{b[5]} {b[6]}L{_d(0, gy + 27 * k)}L{a[6]}Q{a[5]} {a[4]}Q{a[3]} {a[0]}Z", dark, 4, f"url(#{u}brass)", ' stroke-linejoin="round"')
+    return q + _circle(0, gy + 6 * k, 6.5 * k, lit, f' stroke="{dark}" stroke-width="2.5"')
+
+
+def _rain(t, tall, host):
+    # one picture 1000 across. A phone gets the same one smaller, with only the names on the swords
+    W, H, k, u = 1000, 2190, .366 if tall else 1, "rt" if tall else "rw"
+    nodes, boxes, wedges = _nodes(t), {}, {}
+    pitch, tops, ground = 163, (640, 975, 1310, 1670), 1978
+    first, blade, great = (500, 268, 134, 262, 48), (84, 222, 36), (126, 330, 46)  # x, y; how wide, how long, its grip
+    at = {}
+    for i, row in enumerate(RAIN):
+        for j, (key, *_) in enumerate(row):
+            at[key] = (500 + (j - (len(row) - 1) / 2) * (2 * pitch if i == 3 else pitch), tops[i])
+
+    def outlined(x, y, s, size, fill, weight=700):
+        return (f'<text x="{_n(x)}" y="{_n(y)}" text-anchor="middle" fill="{fill}" stroke="#120608" stroke-width="{_n(size * .3)}" stroke-linejoin="round" paint-order="stroke" '
+                f'style="font:{weight} {_n(size)}px Inter, system-ui, sans-serif">{s}</text>')
+
+    def put(key, x, y, lines, size, d, fill, label="", pic=()):  # x, y: the middle of the top of its name, in the picture's own numbers
+        wide, size = max(sum(_WIDTHS.get(c, .9) for c in ln) for ln in lines), round(size * k, 1)
+        lw, lh = wide * size * (1.03 if tall else 1.1) + 4, size * 1.16 * len(lines) + 2 + size * .1  # and room for a font that runs taller
+        boxes[key] = {"name": nodes[key]["name"], "label": label, "lines": lines, "tier": nodes[key]["tier"], "need": "", "x": x * k - lw / 2, "y": y * k - 1 - size * .05, "w": lw, "h": lh, "chips": []}
+        wedges[key] = [d, size, lines, fill, *pic]
+
+    # the dark overhead, burning lower down, and the mountain already split
+    ramp = lambda name, x, y, stops: f'<linearGradient id="{u}{name}" x1="0" y1="0" x2="{x}" y2="{y}">' + "".join(f'<stop offset="{o}" stop-color="{c}"/>' for o, c in stops) + "</linearGradient>"
+    little = "".join(f'<g id="{u}{i}"><path d="M-5 0H5V72L0 85L-5 72Z" fill="{c}"/><path d="M-13 -5H13V0H-13Z" fill="#c08a3e"/><path d="M-2.5 -20H2.5V-3H-2.5Z" fill="#3f86cc"/></g>' for i, c in enumerate(("#e9d9cc", "#f3e6d6", "#cbb6a5", "#a88f80")))
+    art = (f'<g transform="scale({k})"><defs>' + ramp("sky", 0, 1, [(0, "#0c0a12"), (.35, "#2a0f16"), (.7, "#6e1c14"), (.9, "#c84a1c")])
+           + f'<radialGradient id="{u}glow"><stop stop-color="#ffe9b8" stop-opacity=".75"/><stop offset="1" stop-color="#ff9a4a" stop-opacity="0"/></radialGradient>{little}</defs>' + _rect(0, 0, W, H, f"url(#{u}sky)"))
+    g = ground
+    art += _path(f"M-10 {g + 30}L150 {g - 260}L290 {g - 410}L455 {g - 560}L484 {g - 330}L468 {g + 30}ZM1010 {g + 30}L870 {g - 240}L720 {g - 420}L560 {g - 545}L520 {g - 320}L540 {g + 30}Z", "#ff9a4a", 4, "#3a0f10", ' stroke-opacity=".45" opacity=".9"')
+    # the rain: none at the top, thick at the bottom
+    roll = _ink.rolls(7)
+    drop = lambda i, x, y, long, turn, o: f'<use href="#{u}{i}" transform="translate({x:.0f} {y:.0f}) rotate({turn:.0f}) scale({long / 100:.2f})" opacity="{o:.2f}"/>'
+    for _ in range(150 if tall else 330):
+        f = next(roll) ** .5
+        art += drop(0, 5 + 990 * next(roll), 420 + f * 1460, 30 + 34 * f, 14 * next(roll) - 7, .1 + .42 * f * f)
+    art += f'<ellipse cx="500" cy="300" rx="330" ry="240" fill="url(#{u}glow)"/>'
+    for _ in range(60 if tall else 110):
+        art += drop(1 + int(3 * next(roll)), 1010 * next(roll) - 5, g - 40 - 52 * next(roll), 60 + 40 * next(roll), 32 * next(roll) - 16, .55 + .4 * next(roll))
+    art += _path(f"M0 {g + 4}L90 {g - 12}L220 {g + 4}L360 {g - 10}L470 {g + 2}L500 {g + 22}L530 {g + 2}L650 {g - 12}L800 {g + 4}L910 {g - 10}L1000 {g + 2}V{H}H0Z", "none", 0, "#16080a")
+
+    # the ways down: from near a sword's point to the pommel of the next
+    edges, needs = [], {}
+    def way(a, b, x0, y0, x1, y1, gold=False, back=True):
+        nonlocal art
+        my, mark = (y0 + y1) / 2, "#ffd24a" if gold else "#ffd98a"
+        p = [(x0, y0), (x0, my + 8), (x1, my - 8), (x1, y1 - 13)]
+        edges.append({"from": a, "to": b, "dotted": False, "gold": gold, "d": "M{}C{} {} {}".format(*(_d(x * k, y * k) for x, y in p))})
+        needs.setdefault(b, set()).add(a)
+        if back:
+            d = "M{}C{} {} {}".format(*(_d(*q) for q in p))
+            art += _path(d, "#120608", 15, more=' stroke-linecap="round"') + _path(d, mark, 7, more=' stroke-linecap="round" opacity=".62"')
+            art += f'<path d="M{_n(x1 - 13)} {_n(y1 - 20)}H{_n(x1 + 13)}L{_d(x1, y1)}Z" fill="{mark}" stroke="#120608" stroke-width="3" stroke-linejoin="round"/>'
+    pommel = lambda y, s=1.0, grip=36: y - 15 * s - grip - 28 * s + 2
+    for j, (key, *_) in enumerate(RAIN[0]):
+        way("root", key, 500 + (j - 1.5) * 16, first[1] + first[3] - 26, at[key][0], pommel(tops[0]))
+    for i in (0, 1):
+        for j, (key, *_) in enumerate(RAIN[i]):
+            for q in (0, 1):
+                to = RAIN[i + 1][j + q][0]
+                way(key, to, at[key][0] + (8 * q - 4), tops[i] + blade[1] - 12, at[to][0] + (12 - 24 * q), pommel(tops[i + 1]) + 3)
+    for j, (key, *_) in enumerate(RAIN[2]):
+        to = RAIN[3][j // 2][0]
+        way(key, to, at[key][0], tops[2] + blade[1] - 12, at[to][0] + (26 * (j % 2) - 13), pommel(tops[3], 1.5, great[2]) + 4, True)
+    for key, *_ in RAIN[3]:
+        way(key, "cap", at[key][0], tops[3] + 200, at[key][0], ground + 25, True, False)
+    art += "</g>"
+    for key in RAIN_NODES:  # the picture is its own list of needs, so it must say what the rules say
+        if len(nodes[key]["needs"] or [1]) != 1 or ({a["n"] for a in nodes[key]["needs"][0]} if nodes[key]["needs"] else {"root"}) != needs[key]:
+            raise ValueError(f"Sword Souls: {key} must need one of the swords just above it in RAIN (hooks/tree_shapes.py): {', '.join(sorted(needs[key]))}")
+
+    # the swords, and what's written on them
+    made = {}
+
+    def sword(key, x, y, w, long, grip, side, top, tier, tier_size, lines, size, does, does_size, label="", big=False):
+        made.setdefault((side, big, w), _rain_sword(u, w, long, grip, side, big))
+        size = min(size, (156 if tall else 150) * w / 84 / max(sum(_WIDTHS.get(c, .9) for c in ln) for ln in lines))
+        tier_size, does = tier_size * (1.12 if tall else 1), [] if tall else does
+        rows = [(tier, tier_size, RAIN_SIDES[side][0], 800)] + [(ln, size, None, 0) for ln in lines] + [(ln, does_size, "#ffe9c9", 700) for ln in does]
+        wide, high = max(sum(_WIDTHS.get(c, .9) for c in s) * z for s, z, *_ in rows), sum(z * 1.12 for _, z, *_ in rows)
+        if tall:
+            top = max(top, long * .42 - high / 2)
+        pic = f'<use href="#{u}{side}{int(w)}" x="{_n(x)}" y="{_n(y)}"/><rect x="{_n(x - wide / 2 - 26)}" y="{_n(y + top - 22)}" width="{_n(wide + 52)}" height="{_n(high + 44)}" fill="url(#{u}dim)"/>'
+        over, now, name = "", y + top, 0
+        for s, z, fill, weight in rows:
+            if fill:
+                over += outlined(x, now + z * .88, s, z, fill, weight)
+            elif not name:
+                name = now
+            now += z * (1.12 if fill else 1.16)
+        put(key, x, name, lines, size, _rain_blade(x, y, w, long, k)[0], "none", label, [f'<g transform="scale({k})">{pic}</g>', f'<g transform="scale({k})">{over}</g>'])
+
+    sword("root", *first[:2], *first[2:], "blue", 34, "START HERE", 20, ["Answering", "Blade"], 32, ["the Form: one sword"], 20, "Form")
+    for i, row in enumerate(RAIN):
+        for key, name, does, side in row:
+            big = i == 3
+            sword(key, *at[key], *(great if big else blade), side, 46 if big else 24, ROMAN[i + 1], 21 if big else 18, name.split("|"), 36 if big else 26, does.split("|"), 23 if big else 19.5, "Keystone" if big else "", big)
+    a, b, w, h, q = 90, ground + 12, 820, 150, 16
+    P = lambda *z: _d(*(v * k for v in z))
+    put("cap", 500, b + (28 if tall else 14), ["Blood Sated Sword Soul"], 42, f"M{P(a + q, b)}L{P(a + w - q, b)}Q{P(a + w, b)} {P(a + w, b + q)}L{P(a + w, b + h - q)}Q{P(a + w, b + h)} {P(a + w - q, b + h)}L{P(a + q, b + h)}Q{P(a, b + h)} {P(a, b + h - q)}L{P(a, b + q)}Q{P(a, b)} {P(a + q, b)}Z", "#7d150c", "Capstone")
+
+    def say(x, y, s, size, fill, weight=600, anchor="middle"):
+        return _text(x, y, s, size, fill, anchor, serif=False, halo="", weight=weight)
+    over = f'<g transform="scale({k})" pointer-events="none"><defs>'
+    for name, stops in (("sL", [(0, "#f7fbff"), (.5, "#b9c3d0")]), ("sR", [(0, "#8d98a8"), (1, "#5d6675")]), ("gL", [(0, "#fff6cf"), (.5, "#f3c04a")]), ("gR", [(0, "#c98a1c"), (1, "#8a5508")])):
+        over += ramp(name, 1, 0, stops)
+    over += ramp("brass", 0, 1, [(0, "#ffe9a6"), (.45, "#d79a35"), (1, "#7c4c10")]) + f'<radialGradient id="{u}dim"><stop stop-color="#120608" stop-opacity=".78"/><stop offset=".6" stop-color="#120608" stop-opacity=".62"/><stop offset="1" stop-color="#120608" stop-opacity="0"/></radialGradient>'
+    over += "".join(f'<g id="{u}{side}{int(w)}">{svg}</g>' for (side, _, w), svg in made.items()) + "</defs>"
+    if tall:
+        over += say(500, 46, "One sword comes down as thousands.", 31, "#f3e2d2") + say(500, 90, "Each opens the two just below it.", 31, "#f3e2d2")
+        over += say(500, b + 112, "Tier V. Any two of the three great swords open it.", 28, "#ffd24a", 700)
+    else:
+        over += say(500, 58, "You throw one sword, and it comes down as thousands.", 28, "#f3e2d2") + say(500, 96, "Each sword opens the two just below it.", 28, "#f3e2d2")
+        over += say(500, b + 88, "every foe at once, with no space that isn't a sword", 25, "#ffe3c4") + say(500, b + 125, "Tier V. Any two of the three great swords open it.", 23, "#ffd24a", 700)
+    for x, side, s in zip((185, 500, 815), RAIN_SIDES, ("Red destroys", "Gold commands", "Blue protects")):
+        over += say(x, H - 12, s, 30 if tall else 26, RAIN_SIDES[side][0], 800)
+    look = dict(ac="#fff3cf", ob="#b26f12", ot="#ffffff", pb="#1d0a0c", pl="#c9973f", ft="#ffffff", ln="#fff3cf")
+    return _result("rain", round(W * k), round(H * k), boxes, {}, edges, art, over + "</g>", look, wedges=wedges, min=0.72)
 
 
 # ------------------------------------------------------------ Vertigo Bullet: three grooves that spiral out from the gun
@@ -2354,6 +2517,7 @@ SHAPES = {
     "Ki Rata": (_point, (POINT_NODES,), False),
     "Krayu Mat and Aguray Mat": (_angel, (ANGEL_NODES,), False),
     "Howl of the Cursed": (_moon, (MOON_NODES,), False),
+    "Sword Souls": (_rain, (RAIN_NODES,), False),
     "Vertigo Bullet": (_spiral, (SPIRAL_NODES,), False),
     "Invincible Heavy Crashing Wave": (_sea, (SEA_WIDE, SEA_TALL), False),
     "Flying Snow": (_flake, (FLAKE_NODES,), False),

@@ -261,51 +261,6 @@ def purities(tall, H):
     return G
 
 
-# ------------------------------------------------------------ Sword Souls: a storm of blades that fly by themselves
-
-def _blade(long, wide, steel="#aeb9c0", grip="#7c2318"):
-    return (path(f"M{-wide / 2} 0 V{long - wide} L0 {long} L{wide / 2} {long - wide} V0 Z", INK, 3, steel) + path(f"M0 4 V{long - wide * .7}", "#5d6970", wide * .12)
-            + path(f"M{-wide * .42} 6 V{long - wide}", "#eef4f7", wide * .06) + rect(-wide * .75, -14, wide * 1.5, 16, "#c9973f", f' stroke="{INK}" stroke-width="3"')
-            + rect(-wide * .13, -14 - wide * .7, wide * .26, wide * .7, grip, f' stroke="{INK}" stroke-width="3"') + circle(0, -18 - wide * .7, wide * .17, "#c9973f", f' stroke="{INK}" stroke-width="3"'))
-
-
-def sword_souls(tall, H):
-    k = "sst" if tall else "ssw"
-    names = [["Command"], ["Edges Turn", "From Flesh"], ["Blood", "Sated"]]
-    if tall:
-        G = _columns(H, names)
-        w, h = S, G["h"]
-        blades = [(62, 116, h * .8, 100), (183, 116, h * .75, 100), (304, 116, h * .82, 100)]
-    else:
-        cols = {0: (86, 226, 366), 1: (506, 646), 2: (780, 916, 1054)}
-        off = lambda x: -86 * abs((x - 570) / 500) ** 1.5
-        rows = {1: 288, 2: 420, 3: 566, 4: 706}
-        z = {}
-        for b, xs in cols.items():
-            for T, y in rows.items():
-                n = len(H.get((b, T), []))
-                if n:
-                    use = xs if n > 1 else xs[len(xs) // 2:len(xs) // 2 + 1] if len(xs) > 2 else [sum(xs) / 2]
-                    if n == 2 and len(xs) == 3:
-                        use = xs[:2] if T % 2 else xs[1:]
-                    row = [[x, y + off(x)] for x in use]
-                    z[b, T] = row if n <= len(use) else row + [[x, y + off(x) + 58] for x in reversed(use)][:n - len(use)]
-        G = _wide(980, [570, 72], [570, 904], z)
-        w, h = W, 980
-        G["labels"] = [[226, 74, names[0], 0], [570, 160, ["Edges Turn From Flesh"], 1], [916, 74, names[2], 2]]
-        G["tiers"] = [[436, 262, 1], [436, 396, 2], [436, 540, 3], [570, 660, 4]]
-        blades = [(x, 164 + off(x), 740 + (40 if i % 2 else 0) - abs(x - 570) * .1, 112) for i, x in enumerate((86, 226, 366, 506, 646, 780, 916, 1054))]
-    art = gradient(k + "A", [(0, "#2a0f0a"), (.6, "#7a2415"), (1, "#e2702c")]) + rect(0, 0, w, h, f"url(#{k}A)")
-    r = rolls(17)
-    for i in range(12 if tall else 26):  # more of them, further away
-        x, y, s = next(r) * w, next(r) * h * .9, (.1 + .12 * next(r)) * (1 if tall else 1.7)
-        art += f'<g opacity=".5">{moved(_blade(330, 46, "#d98a5a", "#3a0f0a"), x, y, -26 + 52 * next(r), s)}</g>'
-    for x, y, long, wide in blades:
-        art += path(f"M{d(x - wide * .55, y)} V{n0(y - 260)} H{d(x + wide * .55)} V{n0(y)} Z", fill="#ffd0a0", more=' opacity=".1"') + moved(_blade(long, wide), x, y)
-    G["art"] = art
-    return G
-
-
 # ------------------------------------------------------------ Medicine Palm: the blood flower
 
 def _petal(long, half, fill):
@@ -403,7 +358,6 @@ FIGURES = {
     "Head of John": (head_of_john, look("#ffc861", "#6b4417", "#1b130d", "#94765a", "#fbe6cb")),
     "Demon Flips the Cart": (demon_flips, look("#ffb52e", "#8a3310", "#1c100b", "#a5714c", "#ffdcb0")),
     "Twenty Five Purities Path": (purities, look("#ffe07a", "#4a3f9c", "#12142c", "#7f86c4", "#fff0b8", fs="9.4px")),
-    "Sword Souls": (sword_souls, look("#ffb347", "#8a2412", "#1d0f0c", "#a0695a", "#ffd9bd")),
     "Medicine Palm": (medicine_palm, look("#ff6b7a", "#7a1a2a", "#0d1f20", "#6fa59c", "#e2f7ee")),
     "Murderous Blade": (murderous_blade, look("#ff4a3a", "#7d100c", "#170b0a", "#94544c", "#f5c3b9")),
 }

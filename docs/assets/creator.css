@@ -686,6 +686,14 @@
 #ksbd-creator .shape.wedges .kc-mnode:focus-visible { outline: 2px solid #fff3cf; outline-offset: 1px; }
 #ksbd-creator .shape.wedges .kc-mnode b { line-height: 1.16; white-space: nowrap; }
 .kc-ring { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); gap: 0.5rem; }
+/* Sword Souls: the swords, and the light that runs down between the ones you know */
+.kc-map.rain .kc-medges path.ln { opacity: 0; }
+.kc-map.rain .kc-medges path.near { opacity: 0.8; stroke: #ffffff; stroke-width: 4; }
+.kc-map.rain .kc-medges path.lit { opacity: 1; stroke: #fffbe9; stroke-width: 9; stroke-linecap: round; }
+.kc-map.rain.tall .kc-medges path.near { stroke-width: 1.8; }
+.kc-map.rain.tall .kc-medges path.lit { stroke-width: 3.6; }
+#ksbd-creator .kc-map.rain .kc-mnode b { text-shadow: 0 0 2px #120608, 0 0 3px #120608, 1px 1px 2px #120608, -1px -1px 2px #120608, 1px -1px 2px #120608, -1px 1px 2px #120608; }
+#ksbd-creator .kc-map.rain .kc-mnode.locked { color: #d9d3c8; }
 /* circles too small for a name show it when they're picked */
 /* small circles that still have room for a name (Five Elements) */
 #ksbd-creator .shape.disc.tall.named .kc-mnode { padding: 1px; }
