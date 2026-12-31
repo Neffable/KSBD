@@ -1864,6 +1864,8 @@ def take(t, d, src=None):
         if m.get('hunt') and m['hunt'].get('hard') and t.prey is not None and t.prey.alive() and getattr(t, 'pained', 0) != ROUND[0]:
             t.pained = ROUND[0]  # Hardship
             breathe(t, 1)
+        if m.get('hunt') and m['hunt'].get('bridle') and t.prey is src and d < t.HP + v:
+            bridle(t, src)
     if m is not None and d >= t.HP + v + getattr(t, 'hide', 0):
         if getattr(t, 'saves', 0):
             t.saves -= 1
@@ -2055,6 +2057,27 @@ def let_go(a, t):
         a.HP = min(a.maxHP, a.HP + k)  # Breath Mends Body
         return 0
     return k
+
+
+THROWN = {'alone': 0.75, 'party': 0.35}  # how often a foe thrown two bands loses an action getting back to somebody
+
+
+def bridle(a, src):
+    """Blood Bridle Reversal: the Quarry has hurt you from Close, so you throw it, breath and all."""
+    h = a.m['hunt']
+    if getattr(a, 'intr_round', 0) == ROUND[0] or a.F < h.get('bridle_cost', 1) or src.mob is not None or shoots(src) or getattr(src, 'pinned', None) or not src.alive():
+        return
+    if a.breath < min(2, a.T) and a.HP > a.maxHP // 2:
+        return
+    a.intr_round = ROUND[0]
+    a.F -= h.get('bridle_cost', 1)
+    k = 0 if h.get('keep') and h.get('fist') and 'fist' not in a.used and ROUND[0] < HALO_ROUND else a.breath
+    a.breath -= k
+    STAT['bridle'] += 1
+    if random.random() < THROWN['party' if len([p for p in a.team if p.alive()]) > 1 else 'alone']:
+        src.flung = True
+    if k:
+        take(src, k)
 
 
 BLAST = [0.6]  # how many of the other foes stand behind the Quarry when the blast goes off
@@ -2802,6 +2825,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
             take(a, late)  # Still in the Air
             if not a.alive():
                 return
+        if getattr(a, 'flung', False):
+            acts, a.flung = max(0, acts - 1), False  # Blood Bridle Reversal: an action to get back
         if getattr(a, 'robbed', False) and acts:
             acts, a.robbed = acts - 1, False  # an action to get its weapon back
     vt = m.get('vert')

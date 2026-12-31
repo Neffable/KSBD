@@ -2187,7 +2187,8 @@ def _line(a, b, ln, gold=False):
 CHAIN_NODES = {"Unlimited Chariot": (0, 0, "Unlimited|Chariot"), "Run It Down": (0, 1, "Run It|Down"), "Every Step Followed": (0, 2, "Every Step|Followed"),
                "Close and Pin": (1, 0, "Close|and Pin"), "Without Harm": (1, 1, "Without|Harm"), "Taken Alive": (1, 2, "Taken|Alive"),
                "Store the Breath": (2, 0, "Store|the Breath"), "Hardship": (2, 1, "Hardship"), "Breath Mends Body": (2, 2, "Breath|Mends Body"),
-               "Evil-Quelling Fist": (1, 3, "Evil-Quelling Fist")}
+               "Evil-Quelling Fist": (1, 3, "Evil-Quelling Fist"),
+               "Blood Bridle Reversal": (2, 4, "Blood Bridle|Reversal")}  # 4: hung on a rein beside the chain, and opens nothing
 CHAINS = (("#7fc4f5", "#123a5c", "The Chase", "how you reach them", (158, 188, 222)), ("#f0c14d", "#5a3d08", "The Arrest", "how you stop them", (500, 500, 500)),
           ("#ff8f7a", "#6b1d18", "The Long Breath", "what you’ve saved up", (842, 812, 778)))
 
@@ -2235,6 +2236,10 @@ def _chains(t, tall, host):
             art += "".join(_path(f"M{x - 24:.0f} {y + 13:.0f}L{x:.0f} {y - 11:.0f}L{x + 24:.0f} {y + 13:.0f}", c, s) for c, s in ((dark, 17), (colour, 9)))
         for x, y in zip(xs, rows):
             art += "".join(_rect(x - 122, y - 66, 244, 132, "none", f' rx="60" stroke="{c}" stroke-width="{s}"') for c, s in ((dark, 34), (f"url(#{u}i)", 24)))
+    # the bridle: a rein from Hardship, up past the chain's last link, to a ring of its own
+    rein = "M918 884C978 830 976 700 940 606"
+    art += "".join(_path(rein, c, s) for c, s in ((dark, 26), ("#b3261e", 16))) + f'<path d="{rein}" fill="none" stroke="#ffb3a1" stroke-width="3" stroke-dasharray="12 10"/>'
+    art += "".join(_rect(756, 476, 228, 124, "none", f' rx="34" stroke="{c}" stroke-width="{s}"') for c, s in ((dark, 26), ("#b3261e", 16)))
     art = f'<g transform="scale({k})">{art}</g>' if tall else art
 
     # the links, and what opens what: up each chain, and any whole chain to the shackle
@@ -2246,8 +2251,9 @@ def _chains(t, tall, host):
             over += say(500, 452, "TIER IV", 18, 8, "#ffe2a0", 800) + say(500, 522 if not tall else 520, "any whole chain opens it", 17, 8.4, "#ffd98a", 700)
             continue
         colour, fill, _, _, xs = CHAINS[c]
-        x, y = xs[j], rows[j]
-        put(key, x, y, 222, 110, lines, 9.8 if tall else 26, fill, "", 50)
+        x, y = (870, 538) if j == 4 else (xs[j], rows[j])
+        put(key, x, y, 212 if j == 4 else 222, 110, lines, 9.8 if tall else 26, fill, "", 28 if j == 4 else 50)
+        j = min(j, 2) if j == 4 else j
         over += _circle((x - 112) * k, (y - 58) * k, 7.4 if tall else 21, dark, f' stroke="{colour}" stroke-width="{1.2 if tall else 3}"') + _say((x - 112) * k, (y - 58) * k + (2.8 if tall else 7), ROMAN[j + 1], 8 if tall else 20, "#fff", 800)
     put("cap", 500, 152, 800, 138, ["The Ten-Thousand-Year", "Evil-Quelling Fist"], 12.6 if tall else 32, "#4a0f12", "Capstone", 30, 0 if tall else 12)
     names = {(c, j): key for key, (c, j, _) in CHAIN_NODES.items()}
@@ -2257,6 +2263,7 @@ def _chains(t, tall, host):
         run_ = ["root"] + [names[c, j] for j in range(3)] + [fist]
         for (x0, y0), (x1, y1), a, b in zip(pts, pts[1:], run_, run_[1:]):
             edges.append(_line(a, b, _Line(x0 * k, y0 * k).to(x1 * k, y1 * k)))
+    edges.append(_line(names[2, 1], names[2, 4], _Line(918 * k, 884 * k).curve(978 * k, 830 * k, 976 * k, 700 * k, 940 * k, 606 * k)))
     edges.append(_line(fist, "cap", _Line(384 * k, 352 * k).curve(414 * k, 340 * k, 424 * k, 324 * k, 424 * k, 300 * k).curve(424 * k, 262 * k, 438 * k, 232 * k, 460 * k, 221 * k), True))
     _as_needed(t, nodes, CHAIN_NODES, edges, "_chains")
 

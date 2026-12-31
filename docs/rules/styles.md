@@ -2075,7 +2075,7 @@ The angels' art of the long hunt. You choose one quarry, run it down wherever it
 - **Guilty.** Your Quarry becomes Guilty when you see it attack someone who is bloodied, Prone, Stunned, Immobile or not fighting at all.
 - **Changing your mind** costs an action while your Quarry still stands. When it falls, you name another on your turn for free.
 
-**The chains.** Start any of the three. Each link opens the next, and any whole chain opens *Evil-Quelling Fist*.
+**The chains.** Start any of the three. Each link opens the next, and any whole chain opens *Evil-Quelling Fist*. *Blood Bridle Reversal* hangs beside the Long Breath: *Hardship* opens it, and it opens nothing.
 
 ???+ info "Tree diagram"
 
@@ -2104,6 +2104,7 @@ The angels' art of the long hunt. You choose one quarry, run it down wherever it
 | I | **Store the Breath** | Passive | Practice | At the end of each of your turns, if you can see your Quarry, store 1 breath, or 2 if you moved closer to it this turn or it's Immobile. You can hold up to your Tier. When your Strike hits your Quarry, you can let all of it go for +1 damage each. |
 | II | **Hardship** | Upgrade of *Store the Breath* | Store the Breath | Once a round, when an attack damages you, store 1 breath. |
 | III | **Breath Mends Body** | Upgrade of *Store the Breath* | Hardship | When you let your breath go, you can regain that much HP instead of dealing the damage. |
+| III | **Blood Bridle Reversal** | Interrupt (1 Flame) | Hardship | When your Quarry damages you with a Strike from Close, seize the limb that hit you and throw your Quarry up to two bands. You can let your breath go into the throw: 1 damage for each, ignoring Armor. |
 
 **Shared: The Shackle** (any whole chain opens it).
 
@@ -2120,6 +2121,7 @@ The angels' art of the long hunt. You choose one quarry, run it down wherever it
     - **Who can learn it.** Any Origin, though most who practise it are angels.
     - **Guilty** is the same mark that a Wall of Throne's [*Tenets*](disciplines.md) give. Your Quarry is also Guilty when the GM agrees it has blood on its hands.
     - **A new Quarry.** One that's taken counts as fallen. Whenever you change, you lose any breath you've stored.
+    - **The reversal.** You take the blow first, all of it, and *Hardship* stores its breath before you throw. An Immobile Quarry can't be thrown, so choose between this and *Close and Pin*. Sorcery has no limb to seize.
     - **Out of sight.** You can't see a Quarry that's Concealed, or anything while you're Blinded. The practice stops until you can, but the foe is still your Quarry.
 
 ??? note "Design note"
@@ -2127,5 +2129,7 @@ The angels' art of the long hunt. You choose one quarry, run it down wherever it
     This was a full style of 33 nodes, but what the lore says about it is narrow: closing with a quarry, subduing it without harm, running without tiring, and power stored for an age. As a whole style it was also the weakest in the [mock fights](playtest.md#one-of-each-style), because a fighter who only chases has little to do once they arrive. Ethan made it a companion art, so a hunter can arrive with any style they like. The nodes that were about something else went: herds, extra Armor, riding shots and finger strikes. The lore makes its user unstoppable within sight of a guilty target, and that's the picture behind the practice.
 
     The art has one theme: you chose one person, and you won't stop until they answer for it. Six rules follow from that. It's a side dish, never better than the same XP in your main style. It works on one foe at a time, and only the blast at the very top breaks that. Guilt makes you unstoppable. You take them alive if you can: the arrest comes first, and the fist is for foes too dangerous to subdue. Patience is stored. And there's nowhere to run. The Chase is how you reach them, the Arrest is how you stop them, and the Long Breath is what you've been saving up.
+
+    *Blood Bridle Reversal* is from the comic: a blade goes in, blood flies, and the one who struck is upside down in the air. So it comes after the damage and doesn't lessen it. It answers only your Quarry, it asks for Flame, and it leaves you a chase, which is what the rest of the art is for.
 
     The three were a tangle until December 2026: the fist needed the second node of the Long Breath and the second of either of the others. Now each is a chain you climb link by link, and any whole chain closes the shackle on your Quarry. A hunter who comes to the fist without the Long Breath still puts the breath of the run-up into it. See Playtest results for [how it was measured](playtest.md#a-companion-beside-every-style) and [what the last tidy-up changed](playtest.md#fierce-horse-soul-tidied). The [three chains](playtest.md#fierce-horse-soul-as-three-chains) have their own table.

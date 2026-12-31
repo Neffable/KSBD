@@ -4619,7 +4619,7 @@ python3 tools/combat-sim/five_elements.py 400 45 alone
 
 ## Fierce Horse Soul as three chains
 
-On 31 December 2026 [Fierce Horse Soul](styles.md#fierce-horse-soul) was redrawn as three chains on one Quarry. Its ten abilities, their Tiers and their costs are the same. What changed is what opens the *Evil-Quelling Fist*: any whole chain, where it used to take *Hardship* and one of two other links. Its run-up now stores breath for that one blow even without *Store the Breath*.
+On 31 December 2026 [Fierce Horse Soul](styles.md#fierce-horse-soul) was redrawn as three chains on one Quarry. Its abilities, their Tiers and their costs are the same. What changed is what opens the *Evil-Quelling Fist*: any whole chain, where it used to take *Hardship* and one of two other links. Its run-up now stores breath for that one blow even without *Store the Breath*.
 
 A hunter with each chain was played against one who spent the same XP on their main style only. Wins in 100.
 
@@ -4644,6 +4644,26 @@ A hunter with each chain was played against one who spent the same XP on their m
 - **First thing to change,** if it's too strong against Legends: let the Fist need two whole chains.
 
 `tools/combat-sim/chains.py` runs it.
+
+### Blood Bridle Reversal
+
+The same day *Blood Bridle Reversal* was added beside the Long Breath. It was played by a hunter who takes it at Tier III in place of *Breath Mends Body*, and adds *Breath Mends Body* and the Fist at Tier IV. By then that hunter has spent 5 XP more than the one without it. Wins in 100.
+
+| | III | IV | V |
+| --- | --- | --- | --- |
+| **Alone:** main style only | 66 | 63 | 62 |
+| Alone: the Long Breath, then the Fist | 70 | 67 | 65 |
+| Alone: the same with the reversal | 70 | 67 | 65 |
+| **Party:** main style only | 65 | 70 | 83 |
+| Party: the Long Breath, then the Fist | 66 | 70 | 84 |
+| Party: the same with the reversal | 66 | 71 | 83 |
+| **Against a Legend:** main style only | 72 | 49 | 59 |
+| Legend: the Long Breath, then the Fist | 78 | 58 | 66 |
+| Legend: the same with the reversal | 76 | 54 | 66 |
+
+- **It's another way to fight, not a stronger one.** It spends breath, Flame and the interrupt that the rest of the art would have used.
+- **It isn't worth more Flame.** At 2 Flame it was 1 or 2 behind in most of these.
+- **What's guessed:** the mock fights have no map. A thrown foe loses an action getting back three times in four against a lone hunter, and about one time in three when somebody else is nearer. Hazards, which make a throw better, aren't counted.
 
 ## Shivering Arrow as a drawn bow
 

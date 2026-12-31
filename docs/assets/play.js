@@ -4195,6 +4195,7 @@
         case "conceal": return "become Concealed";
         case "flame": return "+" + x.n + " Flame";
         case "pushSrc": return "push it one band";
+        case "bridle": return "throw it up to two bands";
         case "stSrc": return "it's " + x.st.join(" and ");
         case "noIntSrc": return "it loses its interrupt";
         case "strike": return "Strike it (wager " + p.F + ")";
@@ -5681,6 +5682,7 @@
         log("pc", nm(a) + " is burned by the black flame it cut into: " + bf + " damage (Black Flame)."); damage(a, bf, t);
       }
       if (letGo) await sealAnswer(a, t, letGo);
+      if (r.dealt > 0 && a.side !== t.side && t.gints) await bloodBridle(a, t, ho);
       if (t.thanks) { t.thanks = false; if (a.side !== t.side) gtrig(t, "taught", a, {}); } // the first time, once the damage is done
       if (t.hold1) t.hold1 = null;
       t.mileUse = undefined;
@@ -8890,6 +8892,33 @@
     heal(a, hp);
     log("pc", nm(a) + " lets the breath go into their own body: +" + hp + " HP (Breath Mends Body).");
     return 0;
+  }
+  // Blood Bridle Reversal: the Quarry's Strike has drawn blood from Close, so it's caught by the limb and thrown.
+  // The breath can go into the throw, or into the hunter's own body with Breath Mends Body
+  async function bloodBridle(a, t, o) {
+    if (G.over || !alive(a) || !alive(t) || S(a, "Immobile")) return;
+    var x = gIntOpts("hurt", a, t, "strike", o).filter(function (x) { return x.who === t && gIntHas(x.c, "bridle"); })[0];
+    if (!x) return;
+    var c = x.c, n = t.store || 0, room = t.has["Breath Mends Body"] ? Math.min(n, healRoom(t)) : 0, how;
+    if (t.ctrl === "me" && asks()) {
+      var opts = [];
+      if (n) opts.push({ label: "Throw it, and let the breath go: " + n + " damage", text: "Armor doesn't lessen it", v: "hurt" });
+      if (room) opts.push({ label: "Throw it, and mend " + room + " HP", text: "Breath Mends Body: all your breath goes", v: "mend" });
+      opts.push({ label: n ? "Throw it, and keep the breath" : "Throw it", text: "Up to two bands", v: "keep" }, { label: "Let it stand", text: "Keep your interrupt and your Flame", v: null });
+      how = await askModal(t, c.src, nm(a) + " has hurt " + nm(t) + ", and the limb that did it is still in reach. Costs " + gIntCost(t, c, a) + " Flame.", opts);
+    } else if (n >= Math.min(2, breathMax(t)) || n >= gLeft(a) || bloodied(t)) how = n >= gLeft(a) || !(bloodied(t) && room) ? n ? "hurt" : "keep" : "mend"; // the computer
+    if (!how) return;
+    gIntSpend(t, c, G.turn && G.turn.u.side !== t.side ? G.turn.u : null, a);
+    await callOut(t, c.src, a);
+    log("pc", nm(t) + " answers with <b>" + esc(c.src) + "</b>: " + nm(a) + " is seized by the limb that struck, and thrown.");
+    if (how !== "keep") {
+      t.store = 0; t.relOn = false;
+      if (how === "mend") { heal(t, room); log("pc", nm(t) + " lets the breath go into their own body: +" + room + " HP (Breath Mends Body)."); }
+      else { log("pc", nm(t) + " lets the whole breath go into the throw: " + n + " damage."); damage(a, n, t); }
+    }
+    if (alive(a)) moveAway(a, t, 2, true, true, await pushPick(a, t, { title: "Throw " + a.name }));
+    await settleScars();
+    checkOver();
   }
   // out of the fight and alive: HP that low, for Taken Alive
   function takeable(u, t) {

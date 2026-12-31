@@ -1283,6 +1283,9 @@ SAID = {
     "When your Strike hits your Quarry, you can let all of it go for +1 damage each": NOTE,
     "Once a round, when an attack damages you, store 1 breath": [trig("hurt", "store", 1, once="round")],
     "When you let your breath go, you can regain that much HP instead of dealing the damage": NOTE,
+    "When your Quarry damages you with a Strike from Close, seize the limb that hit you and throw your Quarry up to two bands":
+        [dict(x="int", on="hurt", who="self", k="strike", prey=1, do=[dict(e="bridle", n=2)], **iff("aClose"))],  # bloodBridle, play.js
+    "You can let your breath go into the throw: 1 damage for each, ignoring Armor": NOTE,
     "Once a fight, run up to two bands toward your Quarry, then make a Strike against it at Close": [strike(close=1, halo6=1, fist=1, chargeIn=2, **iff("tQuarry"))],
     "Each band you run stores 1 breath, even past your limit, and all your breath goes into the blow": NOTE,  # chargeIn() in play.js
     "You don't need Store the Breath for this": NOTE,
