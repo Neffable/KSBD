@@ -178,7 +178,7 @@ const srv = http.createServer((q, s) => {
   old = await oldSave({ [PF]: ['root', 'Marching Song', 'Steady Beat', 'Off the Beat', 'Chorus', 'Friend in Every Inn', 'Seen That Before', 'Get Back Up', 'Last One Standing'] }, PF, KEPT, { roads: undefined });
   A.deepEqual(old.nodes[PF], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newRoads, true); A.equal(old.play.form, 'Road Stance');
   old = await oldSave({ [PF]: ['root', 'Marching Song', 'Warden\'s Song'], [SA]: ['root', 'Quick Shot', 'Thorned Arrow', 'Pin'] }, PF, [], { bow: undefined }); // an old archer who sings keeps what the song needs
-  A.deepEqual(old.nodes, { [PF]: ['root', 'Marching Song', 'Warden\'s Song'], [SA]: ['root', 'Quick Shot'] }); A.equal(old.newBow, true);
+  A.deepEqual(old.nodes, { [PF]: ['root', 'Marching Song'], [SA]: ['root', 'Quick Shot'], 'Where Styles Meet': ['Warden\'s Song'] }); A.equal(old.newBow, true);
   old = await oldSave({ [PF]: ['root'] }, PF, [], { roads: undefined }); A.equal(old.newRoads, false); // nothing to say
   old = await oldSave({ [PF]: ['root', 'Marching Song', 'Road Songs', 'Steady Beat', 'Song of Winning', 'Chorus', 'cap'] }, PF, KEPT); // one keystone opens the capstone
   A.equal(old.nodes[PF].length, 7); A.deepEqual(old.loadout, KEPT); A.equal(old.newRoads, false);
@@ -188,7 +188,7 @@ const srv = http.createServer((q, s) => {
   old = await oldSave({ [PC]: ['root', 'Pankration Hold', 'Ringside Crowd', 'Throw Out of the Ring', 'Planted Feet', 'Lam Tavern Stance'] }, PC + '::Lam Tavern Stance', ['t:' + PC + ':Pankration Hold', 't:' + PC + ':Throw Out of the Ring'], { rings: undefined });
   A.deepEqual(old.nodes[PC], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newRings, true); A.equal(old.play.form, 'The Circle');
   old = await oldSave({ [PF]: ['root', 'Thank You for the Lesson', 'Studied Many Masters', 'Ringside Lessons'], [PC]: ['root', 'Pankration Hold', 'Ringside Crowd'] }, PC, [], { rings: undefined });
-  A.deepEqual(old.nodes, { [PF]: ['root', 'Thank You for the Lesson', 'Studied Many Masters', 'Ringside Lessons'], [PC]: ['root', 'Come and Try'] });
+  A.deepEqual(old.nodes, { [PF]: ['root', 'Thank You for the Lesson', 'Studied Many Masters'], [PC]: ['root', 'Come and Try'], 'Where Styles Meet': ['Ringside Lessons'] }); // and what needs both has a page of its own now
   old = await oldSave({ [PC]: ['root'] }, PC, [], { rings: undefined }); A.equal(old.newRings, false);
   const RINGED = ['root', 'Planted Feet', 'Come and Try', 'Heavier Than It Looks', 'Empty the Hand', 'Take Root', 'Meant for Them', 'The Unmoved', 'Everything Comes Round', 'cap'];
   A.deepEqual((await oldSave({ [PC]: RINGED }, PC)).nodes[PC], RINGED); // two on each ring, all the way in
@@ -288,7 +288,7 @@ const srv = http.createServer((q, s) => {
   old = await oldSave({ [MP]: ['root', 'Set the Bone', "Doctor's Eye", 'Set It Right', 'Two Hands', 'Re-align'] }, MP, ['t:' + MP + ':Set the Bone', 't:' + MP + ':Re-align'], { plant: undefined });
   A.deepEqual(old.nodes[MP], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newPlant, true); A.equal(old.play.form, 'Healing Press');
   old = await oldSave({ [MP]: ['root', 'Walk On', 'Wrong Meridian'], 'Pilgrim Fist': ['root', 'Walking Staff', 'Heal on the Road', 'Road Doctor'] }, 'Pilgrim Fist', [], { plant: undefined });
-  A.deepEqual(old.nodes[MP], ['root', 'Walk On']); A(old.nodes['Pilgrim Fist'].includes('Road Doctor'), 'the road doctor stays'); A.equal(old.newPlant, true);
+  A.deepEqual(old.nodes[MP], ['root', 'Walk On']); A.deepEqual(old.nodes['Where Styles Meet'], ['Road Doctor'], 'the road doctor stays'); A.equal(old.newPlant, true);
   old = await oldSave({ [MP]: ['root'] }, MP, [], { plant: undefined }); A.equal(old.newPlant, false);
   old = await oldSave({ [MP]: STEMS }, MP); A.deepEqual(old.nodes[MP], STEMS); A.equal(old.newPlant, false); // one leaf opens both flowers, and two flowers the great one
   A.deepEqual((await oldSave({ [MP]: ['root', 'Cripple the Arm', 'No Going Back', 'Bare the Nerve', 'Unclench the Fist'] }, MP)).nodes[MP], ['root', 'Cripple the Arm', 'No Going Back', 'Bare the Nerve']); // the roots never reach the leaves

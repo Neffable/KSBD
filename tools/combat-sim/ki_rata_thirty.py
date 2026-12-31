@@ -15,7 +15,7 @@ XP = now.XP
 ROWS = [['CP','OP','BM','CA','BA','MS','SF'], ['PP','TP','SM','OS','HT','CL'], ['EP','TT','OM','NS','FS'], ['TEN','ST','TLO','SV']]
 NT = {n: i + 1 for i, r in enumerate(ROWS) for n in r} | {'CAP': 5}
 NEED = {n: {*ROWS[i][j:j + 2]} for i, r in enumerate(ROWS[1:]) for j, n in enumerate(r)}
-HANG = dict(FT=(2,'SM'), BACK=(2,'SF'), YOLT=(3,'CL'), ACR=(3,'TP'), BONE=(3,'TT'), PC=(4,'TEN'), DB=(4,'TEN'), CF=(4,'ST'))
+HANG = dict(FT=(2,'SM'), BACK=(2,'SF'), YOLT=(3,'CL'), BONE=(3,'TT'), PC=(4,'TEN'), DB=(4,'TEN'), CF=(4,'ST'))
 for n, (t, a) in HANG.items(): NT[n] = t; NEED[n] = {a}
 KEY = {*ROWS[3]}
 def buy(order):
@@ -28,13 +28,13 @@ def buy(order):
             got.append(n); spent += cost(n)
         out[T] = (list(got), XP[T] - spent)
     return out
-OPT = dict(a.split('=') for a in sys.argv[1:] if a.startswith(('form=', 'resolve=', 'spend=', 'keep=', 'least=', 'extra=')))
-KEEP = OPT.get('keep', '').split(',')  # keep=bm,ca: the old Breathing Method, the old Coil Away; least=1: Coil Away adds your Tier, or this if it's more; extra=2: Tier + 1 damage as well as the extra action (1: Tier)
+OPT = dict(a.split('=') for a in sys.argv[1:] if a.startswith(('form=', 'resolve=', 'spend=', 'keep=', 'least=')))
+KEEP = OPT.get('keep', '').split(',')  # keep=bm,ca: the old Breathing Method, the old Coil Away; least=1: Coil Away adds your Tier, or this if it's more
 FORM, RESOLVE = OPT.get('form', 'new'), int(OPT.get('resolve', 3))  # new: an extra action (spend=gather or guard: always that); damage: Tier + 1 on every Strike; old: Tier + 2 to a foe you've Pressed, and a limit of Tier + 2 or 6
 def make(got, T):
     h = lambda n: n in got
-    m = dict(third=OPT.get('spend', True), always=True, safe=3 + RESOLVE, focus=True, dmg_press=int(OPT.get('extra', 0)) and T + int(OPT['extra']) - 1) if FORM == 'new' else dict(dmg_press=T + 1, always=True, safe=3 + RESOLVE, focus=True) if FORM == 'damage' else dict(dmg_press=T + 2, safe=max(6, T + 2), focus=True)
-    if h('OP'): m['pen'] = 9
+    m = dict(third=OPT.get('spend', True), always=True, safe=3 + RESOLVE, focus=True) if FORM == 'new' else dict(dmg_press=T + 1, always=True, safe=3 + RESOLVE, focus=True) if FORM == 'damage' else dict(dmg_press=T + 2, safe=max(6, T + 2), focus=True)
+    if h('OP'): m.update({'pen': 9} if FORM == 'old' else {'dmg_press': T + 1})
     if h('CP'): m['count'] = 1
     if h('EP'): m['eight'] = 8
     if h('TEN'): m.update(ten1=3 * T, ten_n=1)
@@ -61,11 +61,11 @@ def make(got, T):
     if h('ST'): m.update(stop_time=True, hold=3)
     if h('CAP'): m['slayer'] = True
     return m
-P = {'left': 'BM CA OP SM CP TP PP FT TT EP TEN CAP DB PC OM BA OS ST',
-     'middle': 'BM CA OP SM TP FT TT BA OS OM ST CAP CP PP EP TEN CF',
-     'right': 'BM CA SM BA OS FT MS HT NS OM SF CL FS SV CAP OP TP TT ST',
-     'left, upgrades first': 'BM CA OP SM CP TP PP FT TT EP TEN DB PC CAP BA OS OM',
-     'crossing': 'BM CA SM BA OS OM MS HT NS TLO CAP OP TP TT ST FT'}
+P = {'left': 'OP BM CA SM CP TP PP FT TT EP TEN CAP DB PC OM BA OS ST',
+     'middle': 'OP BM CA SM TP FT TT BA OS OM ST CAP CP PP EP TEN CF',
+     'right': 'OP BM CA SM BA OS FT MS HT NS OM SF CL FS SV CAP TP TT ST',
+     'left, upgrades first': 'OP BM CA SM CP TP PP FT TT EP TEN DB PC CAP BA OS OM',
+     'crossing': 'OP BM CA SM BA OS OM MS HT NS TLO CAP TP TT ST FT'}
 PL = {n: buy(o.split()) for n, o in P.items()}
 for n, pl in PL.items(): b.BUILDS['big ' + n] = lambda T, pl=pl: make(set(pl[T][0]), T); b.HOME['big ' + n] = 'Ki Rata'
 # the same fighter with and without: what each new ability is worth, and the fight it's for

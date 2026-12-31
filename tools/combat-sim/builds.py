@@ -3451,7 +3451,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     t.F -= tm.get('parry_cost', 0)
                     if random.randint(1, 6) >= tm['parry']:
                         r = -1
-                if r >= t.Def and tm.get('coil') and getattr(t, 'intr_round', 0) != ROUND[0]:  # the new Coil Away: Tier to Defense after the roll
+                if r >= t.Def and tm.get('coil') and not getattr(t, 'unfocused', False) and getattr(t, 'intr_round', 0) != ROUND[0]:  # the new Coil Away: Tier to Defense after the roll
                     pay = max(2, r - t.Def + 1) if tm['coil'] == 'flame' else 0
                     stepped = pay > min(t.F, safe_now(t, tm) + 1) if pay else r >= t.Def + tm['coil']
                     if not stepped and (not pay or a.F * 1.17 + a.Edge - t.Armor >= min(pay + COIL_MIN, t.HP)) or stepped and tm.get('step') and 'step' not in t.used and t.F >= 3 and not getattr(t, 'unfocused', False) and (a.F * 1.17 + a.Edge - t.Armor >= 6 or a.F * 1.17 + a.Edge - t.Armor >= t.HP):

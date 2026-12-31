@@ -780,7 +780,7 @@ ACTIONS = [
      lambda m: dict(x="foe", r=BAND[m.group(1)] if m.group(1) else 0, st=stlist(m.group(2)))),
     (r"spit it at a foe within (Short|Medium): it's " + STLIST, lambda m: dict(x="foe", r=BAND[m.group(1)], st=stlist(m.group(2)))),
     (r"You start Bleeding", lambda m: dict(x="self", what="wound", n=1)),
-    (r"(?:while you have Total Concentration, )?take a full extra turn(?:\. Foes can't use interrupts during it| that foes can't interrupt)?", lambda m: dict(x="self", what="extraTurn", n=1)),
+    (r"take a full extra turn(?:\. Foes can't use interrupts during it| that foes can't interrupt)?", lambda m: dict(x="self", what="extraTurn", n=1)),
     (r"Foes can't use interrupts during it", lambda m: dict(x="self", what="noop", n=0)),
     # Stop Time: play.js holds the rest (u.holdT, breakFocus and settleScars)
     (r"If it breaks before your next turn, take damage equal to three times your Tier, ignoring Armor", lambda m: dict(x="self", what="noop", n=0)),
@@ -1081,6 +1081,8 @@ LINKS = [
     (r"Your Strikes deal \+2 damage to a foe that's Bleeding or bloodied", P("dmg", n=2, on="strike", **iff("tBled"))),
     (r"When your Strike drops a foe, you may move one band for free, ignoring Withdraw", tag("skull")),
     (r"Then, once a turn, Strike another foe in reach for half that wager \(rounded up\), ignoring Guard and at no Flame cost", tag("skullOn")),
+    (r"Your Unarmed Strikes deal extra damage equal to your Tier \+ 1", P("edge", n="T+1", on="strike", tag="Unarmed")),
+    (r"Your Unarmed Strikes that crit leave the target Vulnerable", P("onhit", on="strike", tag="Unarmed", st=["Vulnerable"], **iff("crit"))),
     (r"When you Gather, gain 1 more Flame", P("gather", n=1)),
     (r"Your area Strikes also push each foe they hit one band", tag("throwBack")),
     (r"Your area Strikes deal \+2 damage to each foe they hit", tag("scythe")),
@@ -1090,8 +1092,9 @@ LINKS = [
     (r"while you have Total Concentration, you have an extra action each turn", tag("concAct")),  # beginTurn() in play.js
     (r"For each Flame you spend past it on a Strike or Ki Rata technique, take 1 damage", P("recoil", over=3)),
     (r"Armor doesn't help", NOTE),
-    (r"This status breaks if you're Dazed, Stunned or lose a clash of wills", tag("focus")),  # breakFocus() in play.js
-    (r"Until the start of your next turn, you're Exposed and your Ki Rata abilities don't work\. 3 \+ your Resolve in Flame", NOTE),  # kiOff() in play.js. split() keeps "3 + ..." with the line before; it's in the recoil above
+    (r"Your Ki Rata abilities only work while you have this status", NOTE),  # kiOff() in play.js
+    (r"It breaks if you're Dazed, Stunned or lose a clash of wills", tag("focus")),  # breakFocus() in play.js
+    (r"Until the start of your next turn, you're also Exposed\. 3 \+ your Resolve in Flame", NOTE),  # split() keeps "3 + ..." with the line before; it's in the recoil above
     (r"Once a fight, when Total Concentration would break, it holds", tag("holdFocus", once="fight")),
     # a second way to spend a use of Coil Away ("with")
     (r"(?:Once a fight, )?[Yy]ou can spend 3 Flame on Coil Away to be gone before the blow lands: the Strike misses however high it rolled, and you may move one band",
@@ -1224,6 +1227,9 @@ CODED = {
     "It Hasn't Landed Yet", "All at Once", "Keep It for Later", "Too Late", "The Same Wound", "Tomorrow's Strength", "The River's Bed", "Between Two Seconds",
     "Yesterday's Sword",
     "Clean Line",
+    # Where Styles Meet
+    "The Line Goes On", "Pale Bolt", "Two Mouths", "Not Worth a Fist", "Drive-By", "A Cart Full of People", "Flawless", "Dark Cloud", "Hands and Feet",
+    "No Space That Is Not a Sword", "Cease to Be a Hand", "Nobody Looks Up",
     "No Form at All",
     "Two Steps", "Steady Grip", "No Hesitation",
     "Dedicated to Foolishness", "All or Nothing", "Still Mind",
@@ -1956,6 +1962,11 @@ def compile_all(data):
                 spec["palm"] = n["branch"]  # heals, quiets or is forbidden: the oath asks which
                 if n["type"] == "Gambit":
                     spec.pop("once", None)  # "once a fight" there is about a boss or a single foe
+    for n in data["meet"]["nodes"]:  # Where Styles Meet: in neither tree, and some need one style's Form
+        spec = put(n["name"], n["type"], n["slot"], n["cost"], n["text"], "style", n["upgrades"], data["meet"]["name"], tag=n.get("tag"), own=n.get("form"), box=n.get("weapon"))
+        spec.pop("own", None)
+        if n.get("form"):
+            spec["home"] = n["form"]
     for d in data["disciplines"]:
         for a in d["abilities"]:
             spec = put(a["name"], a["type"], a.get("slot"), a.get("cost"), a["text"], "discipline", tree=d["name"], bonus=a.get("bonus"))
