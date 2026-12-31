@@ -397,44 +397,6 @@ def medicine_palm(tall, H):
     return G
 
 
-# ------------------------------------------------------------ Diamond Soul: a cut gem
-
-def diamond_soul(tall, H):
-    k = "dst" if tall else "dsw"
-    names = [["Worldstone", "Body"], ["Thrown", "Hardness"], ["The Vessel"]]
-    if tall:
-        G = _columns(H, names)
-        w, h = S, G["h"]
-    else:
-        z = {(0, 1): [[226, 214], [366, 214]], (1, 1): [[502, 250], [638, 250]], (2, 1): [[774, 214], [914, 214]],
-             (0, 2): [[110, 360], [250, 340], [250, 420]], (1, 2): [[440, 372], [700, 372], [570, 350]], (2, 2): [[1030, 360], [890, 340], [890, 420], [1030, 430]],
-             (0, 3): [[190, 520], [330, 540], [300, 610]], (1, 3): [[440, 500], [440, 580], [700, 580], [700, 500]], (2, 3): [[900, 540]],
-             (0, 4): [[390, 712]], (1, 4): [[500, 790], [640, 790]], (2, 4): [[820, 640], [760, 716]]}
-        G = _wide(1010, [570, 80], [570, 912], z)
-        w, h = W, 1010
-        G["labels"] = [[112, 130, ["Worldstone Body"], 0], [570, 160, ["Thrown Hardness"], 1], [1010, 130, ["The Vessel"], 2]]
-        G["tiers"] = [[132, 226, 1], [36, 332, 2], [104, 520, 3], [310, 712, 4]]
-    X, Y = w / W, h / 1010
-    t = lambda *ps: [(x * X, y * Y) for x, y in ps]
-    art = gradient(k + "A", [(0, "#24507f"), (1, "#080f1c")], True, 'cx=".5" cy=".4" r=".8"') + rect(0, 0, w, h, f"url(#{k}A)")
-    a, b, c, e = (270, 22), (870, 22), (1128, 300), (570, 1000)
-    f = (12, 300)
-    g = [(12, 300), (240, 300), (420, 300), (720, 300), (900, 300), (1128, 300)]
-    top = [(270, 22), (450, 22), (690, 22), (870, 22)]
-    shades = ["#7fb6e6", "#4d86c0", "#a9d3f4", "#5f9ad2", "#3a6ea8", "#8cc1ec", "#2f5f97", "#6aa5da", "#457fb8", "#9ccbf0"]
-    facets = [(top[0], g[0], g[1]), (top[0], g[1], top[1]), (top[1], g[1], g[2]), (top[1], g[2], g[3], top[2]), (top[2], g[3], g[4]), (top[2], g[4], top[3]), (top[3], g[4], g[5]),
-              (g[0], g[1], (330, 620)), (g[0], (330, 620), e), (g[1], g[2], (330, 620)), (g[2], (570, 560), (330, 620)), (g[2], g[3], (570, 560)), (g[3], (570, 560), (810, 620)), (g[3], g[4], (810, 620)), (g[4], g[5], (810, 620)), (g[5], (810, 620), e),
-              ((330, 620), (570, 560), e), ((810, 620), (570, 560), e)]
-    for i, p in enumerate(facets):
-        art += polygon(t(*p), "#dff1ff", 1.5 if tall else 2.5, shades[i * 7 % 10], ' stroke-linejoin="round" fill-opacity=".62"')
-    art += polygon(t(a, b, c, e, f), INK, 4 if tall else 8, more=' stroke-linejoin="round"') + polygon(t(a, b, c, e, f), "#ffffff", 1.5 if tall else 3, more=' stroke-linejoin="round"')
-    for x, y, s in ((300, 56, .9), (1096, 268, 1), (92, 470, .7), (716, 930, .9), (780, 90, .6)):
-        q = s * (.5 if tall else 1)
-        art += moved(path("M0 -46 Q4 -4 46 0 Q4 4 0 46 Q-4 4 -46 0 Q-4 -4 0 -46 Z", fill="#fff"), x * X, y * Y, 0, q)
-    G["art"] = art
-    return G
-
-
 # ------------------------------------------------------------ Rider of the Endless Path: a horseshoe, ridden from heel to heel
 
 def rider(tall, H):
@@ -528,7 +490,6 @@ FIGURES = {
     "Twenty Five Purities Path": (purities, look("#ffe07a", "#4a3f9c", "#12142c", "#7f86c4", "#fff0b8", fs="9.4px")),
     "Sword Souls": (sword_souls, look("#ffb347", "#8a2412", "#1d0f0c", "#a0695a", "#ffd9bd")),
     "Medicine Palm": (medicine_palm, look("#ff6b7a", "#7a1a2a", "#0d1f20", "#6fa59c", "#e2f7ee")),
-    "Diamond Soul": (diamond_soul, look("#ffffff", "#2f6fb0", "#0c1828", "#7ba6cf", "#0a1a30", halo="#dff1ff")),
     "Rider of the Endless Path": (rider, look("#ff9d5c", "#4c469a", "#12112a", "#8582b8", "#f0ecff")),
     "Fierce Horse Soul": (fierce_horse, look("#ffd77a", "#2c6a4c", "#0d1c15", "#7fae95", "#e4f7ec")),
 }
