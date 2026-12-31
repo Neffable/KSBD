@@ -5,7 +5,8 @@ tree: how much more often the fight is won. Parties and alone, foes and budgets 
 a tree or bought spells. Each build is played up one branch to its keystone before it spends elsewhere.
 
 Run: python3 demon.py N 'era:build[&key=value...]' ...  [modes=party,solo] [t=12345]
-     era: old | new; build: lift | hold | last; keys: fire (damage), +Node, -Node, fuel, meals
+     era: old | new; build: lift | hold | last; keys: fire (damage), +Node, -Node, fuel, meals,
+     keys=1 (the keystones' bonuses to the Form, which are gone since 30 December 2026)
 Not played: cover, Shut the Damper, Steam Cloud, Last Meal's own explosion, Embers Remain, the capstone.
 """
 import random
@@ -69,6 +70,9 @@ class Fight(table.Fight):
     def new(self):
         return self.me.era == 'new'
 
+    def bonus(self):  # what the keystones added to the Form, until 30 December 2026
+        return self.new() and self.me.k.get('keys', 0)
+
     def close(self):
         return [f for f in self.foes if f.alive() and at_close(f, self.me)]
 
@@ -93,7 +97,7 @@ class Fight(table.Fight):
         return acts
 
     def standing(self):
-        return self.new() and 'Last Meal' in self.me.demon and not self.me.once['stand']
+        return self.bonus() and 'Last Meal' in self.me.demon and not self.me.once['stand']
 
     def eat(self, u):
         u.meals -= 1
@@ -148,7 +152,7 @@ class Fight(table.Fight):
             return super().damage(t, d, src, **kw)
         if me.doomed:
             return 0
-        if self.new() and self.n('Shoulder It') and src is not None and src.side == 'foe' and self.on() and me.fuel and me.once['burnt'] != self.round \
+        if self.bonus() and self.n('Shoulder It') and src is not None and src.side == 'foe' and self.on() and me.fuel and me.once['burnt'] != self.round \
                 and d >= min(2 * me.T, me.k.get('burn_at', me.T + 2)) and me.fuel >= me.k.get('price', 1) and (me.fuel > me.k.get('price', 1) or me.meals):
             me.once['burnt'] = self.round
             me.fuel -= me.k.get('price', 1)
@@ -234,7 +238,7 @@ class Fight(table.Fight):
         thrown = label in ('Boulder', 'Throw the Ship') or band(a, t) >= 1
         if label == 'Throw the Ship' and self.n('Landslide') and t.alive() and not t.mob:
             self.status(t, 'Immobile' if self.new() else 'Prone', src=a)
-        if self.new() and self.on() and self.n('Throw the Ship') and thrown and t.alive() and not t.mob:
+        if self.bonus() and self.on() and self.n('Throw the Ship') and thrown and t.alive() and not t.mob:
             self.status(t, 'Prone', src=a)
         if self.new() and self.on() and self.n('Throw the Ship') and thrown and t.alive() and a.k.get('back'):
             self.push(a, t, a.k['back'])
@@ -256,7 +260,7 @@ class Fight(table.Fight):
                     for x in (t, o):
                         if x is not None:
                             self.damage(x, max(1, a.Edge + self.fire_dmg() - x.armor()), a)
-                if self.new() and self.n('Throw the Ship') and t.alive() and not t.mob and t.pos != frm:
+                if self.bonus() and self.n('Throw the Ship') and t.alive() and not t.mob and t.pos != frm:
                     self.status(t, 'Prone', src=a)
 
     def let_go(self):

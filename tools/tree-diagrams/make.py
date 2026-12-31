@@ -121,7 +121,7 @@ def draw_shape(t, L):
     small = W < 500
     o = [L["art"]]
     for e in L["edges"]:
-        col = GOLD if e["gold"] else C["ln"]
+        col = "none" if L["shape"] == "fire" else GOLD if e["gold"] else C["ln"]  # the flames themselves show the way
         dash = ' stroke-dasharray="5 4"' if e["dotted"] else ""
         o.append(f'<path d="{tree_shapes.compact(e["d"])}" fill="none" stroke="{col}" stroke-width="{1.3 if small else 1.8}" stroke-opacity="{0.75 if e["gold"] else 0.55}"{dash}/>')
     for _, x, y in L["marks"]:
@@ -129,9 +129,9 @@ def draw_shape(t, L):
     o.append(L["over"])
     for key, (d, fs, lines, fill) in (L.get("wedges") or {}).items():
         b = L["boxes"][key]
-        o.append(f'<path d="{d}" fill="{fill}" stroke="{GOLD if b["label"] else C["pl"]}" stroke-width="{(1.2 if small else 2) * (1.4 if b["label"] else 1)}"/>')
+        o.append(f'<path d="{d}" fill="{fill}" stroke="{"none" if L["shape"] == "fire" and key not in ("root", "cap") else GOLD if b["label"] else C["pl"]}" stroke-width="{(1.2 if small else 2) * (1.4 if b["label"] else 1)}"/>')
         for i, ln in enumerate(lines):
-            o.append(f'<text x="{b["x"] + b["w"] / 2:.1f}" y="{b["y"] + 1 + fs * (1.16 * i + .93):.1f}" text-anchor="middle" font-size="{fs}" font-weight="700" fill="{"#fff" if key == "cap" else C["ft"]}">{escape(ln)}</text>')
+            o.append(f'<text x="{b["x"] + b["w"] / 2:.1f}" y="{b["y"] + 1 + fs * (1.16 * i + .93):.1f}" text-anchor="middle" font-size="{fs}" font-weight="700" fill="{"#fff" if key == "cap" and L["shape"] != "fire" else C["ft"]}">{escape(ln)}</text>')
     if L.get("wedges"):  # the Tiers and the labels go over the pieces
         o.append(L["over"])
         return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" '

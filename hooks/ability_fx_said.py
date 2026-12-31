@@ -610,6 +610,13 @@ SAID = {
     "While you're just a head, you can also Strike a foe your teeth can reach at the end of the round": [tag("headWeeks")],
 
     # ---- Demon Flips the Cart
+    "From Tier II, thrown objects reach Medium": [P("reach", n=2, on="strike", **iff("tier:2"))],
+    "From Tier III, once a fight, an ally at Close eats with you, and you both regain HP equal to your Tier": NOTE,  # eatMeal in play.js
+    "From Tier III, while the fire is lit, a foe that Rushes you bounces off: its Press does nothing, and it falls Prone": NOTE,  # bouncesOff
+    "From Tier III, a foe at Close that misses you takes half your Tier in damage too (rounded up)": [P("trig", on="missed", what="hurtSrc", n="hT", **iff("close", "lit", "tier:3"))],
+    "From Tier II, each foe Burning Sweat hurts also loses 1 Guard, as if you'd hit it with a Press": [P("frider", to="Burning Sweat", on="foes", set={"guard": 1}, **iff("tier:2"))],
+    "While Burning Sweat is in your loadout and the fire is lit, you can't be Weakened or Poisoned": [P("immune", st=["Weakened", "Poisoned"], **iff("lit"))],
+    "When the fire eats you, every foe at Close takes damage equal to your Tier": NOTE,  # burnFuel
     # The furnace: "fireEdge" is the fire's damage. Lighting it, Fuel, meals, what the fire takes, the strength it
     # carries into other Forms are in play.js: setFire, burnFuel, carriedFire.
     "you can light the fire in your flesh, and put it out (below)": [tag("furnace"), trig("fightStart", "ask", ask="fed")],
@@ -617,18 +624,14 @@ SAID = {
     "While you're burning empty, your Unarmed Strikes and thrown objects deal +2 damage, and the fire takes 2 HP less from you":
         [tag("emptyBelly"), P("dmg", n="emptyBelly", on="strike", tag=["Unarmed", "Thrown"], **iff("noFuel"))],
     "Empty Belly's extra damage is your Tier, not 2": NOTE,  # gv("emptyBelly") in play.js
-    "While the fire is lit, you can't be Weakened or Poisoned": [P("immune", st=["Weakened", "Poisoned"], **iff("lit"))],
     "While the fire is lit, steam hides you: attacks against you from Short or further take a curse": [P("curseIn", n=1, **iff("lit", "!aClose"))],
     "While the fire is lit, whatever you throw at a foe beyond Close hits as a Burst": [tag("boulder", **iff("lit"))],
     "While the fire is lit, your Strikes ignore Scale and cover": [P("ignScale", on="strike", **iff("lit")), P("ignCover", on="strike", **iff("lit"))],
     "When you drop a foe at Close, you prop it in the way until the end of your next turn: you have heavy cover, and other foes must spend an extra action to come to Close to you":
         [trig("drop", "heap", 1, **iff("close"))],
     "While the fire is lit, nothing can push you or knock you Prone": [P("immune", st=["push", "Prone"], **iff("lit"))],
-    "When you throw a foe into another creature, both take your Tier in damage and the second is Dazed (once a fight for each foe)":
-        [P("pushCrash", n="T", st2=["Dazed"], **iff("threw"))],
-    "If an ally Rescues you after Last Meal, you come back at half HP instead of a quarter": STORY,
-
-    "The first Strike against you each round from a foe at Close takes a curse": [P("curseIn", n=1, once="round", **iff("aClose", "isStrike"))],
+    "If one does, you come back at half HP instead of a quarter": STORY,
+    "From Tier II, so does the first Strike against you each round from a foe at Close": [P("curseIn", n=1, once="round", **iff("aClose", "isStrike", "lit", "tier:2"))],
 
     # ---- Flying Snow
     "Areas can't target you unless you're at their centre": [tag("noArea")],
