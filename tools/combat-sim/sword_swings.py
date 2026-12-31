@@ -1,6 +1,6 @@
 """Sword Law as six swings of small abilities (rows of 5, 5, 5, 5, 5, then three keystones) against the branches it had until 31 December 2026, for the same XP, in table.py's fights.
 
-python3 tools/combat-sim/sword_swings.py N [t=12345] [plans] [routes] [only=a,b]   levers: six=0 (four swings, one idea in each ability), six=0 small=0 (the four swings as they were for a day; then also was, form, hp, split2, drops, grass, side4, made, pen), ni, ns, nh, sd, hb, gr, mv (what Naked Instrument, Never Step Back, No Hesitation, Soaked with Death, Hungry for Blood, Grass Before the Scythe and The Law Does Not Move give), sb=1.5 (Splitting Blow), sm=0 (without Split the Mountain), zig=0 (each step straight ahead, as it was for a few hours), weave=0 (without the four weaves), ends=0 (the Form gives +3 damage, not +1, and the four abilities that add to it aren't there)
+python3 tools/combat-sim/sword_swings.py N [t=12345] [plans] [routes] [only=a,b]   levers: two=0 (No Hesitation gives +2 to hit, not a second Strike; two=1: it needs Guard), tk=0 (Take Its Skull is only a step; tk=1: its Strike needs Guard), twice=N (damage left past Armor for a second Strike instead of a Press), six=0 (four swings, one idea in each ability), six=0 small=0 (the four swings as they were for a day; then also was, form, hp, split2, drops, grass, side4, made, pen), ni, ns, nh, sd, hb, gr, mv (what Naked Instrument, Never Step Back, No Hesitation, Soaked with Death, Hungry for Blood, Grass Before the Scythe and The Law Does Not Move give), sb=1.5 (Splitting Blow), sm=0 (without Split the Mountain), zig=0 (each step straight ahead, as it was for a few hours), weave=0 (without the four weaves), ends=0 (the Form gives +3 damage, not +1, and the four abilities that add to it aren't there)
 
 Not played: pushes, movement, cover, Prone, the leash, the archers' curse, Break the Answer's Disarm, Cleaving Line's reach, the capstone.
 """
@@ -46,7 +46,9 @@ def small(got, T):
     m = dict(edge=L('form', 1 if L('ends', 1) else 3) + L('ni', 2) * h('NI') + sum(map(h, ('HK', 'SG', 'SU', 'KH'))), hp_t=L('ns', 2) * h('NS'), hesitate=True, pen=0)
     if h('TS'): m['no_guard'] = 'drops' if L('drop1', 1) else True
     if h('KM'): m['hate'] = True
-    if h('NH'): m['momentum'] = L('nh', 2)
+    if h('NH') and L('two', 2): m['twice'] = 'free' if L('two', 2) == 2 else True
+    elif h('NH'): m['momentum'] = L('nh', 2)
+    if h('TK') and L('tk', 2): m['skull'] = 'free' if L('tk', 2) == 2 else True
     if h('WB'): m['heavy'] = True
     if h('SD'): m['bloodied_dmg'] = L('sd', 2)
     if h('CG'): m['bleeds'] = OPT.get('cg', 'first')
@@ -126,13 +128,14 @@ def quickest(new):
             if n not in s and o(n, s): heapq.heappush(q, (c + t(n) + 2 + 2 * (n in KEY), tuple(sorted(s | {n}))))
     return best + 7, ways
 if __name__ == '__main__':
+    b.TWICE[0] = L('twice', 10)
     N = next((int(a) for a in sys.argv[1:] if a.isdigit()), 1000); tiers = [int(x) for x in next((a[2:] for a in sys.argv if a.startswith('t=')), '12345')]
     if 'routes' in sys.argv: print('quickest now', quickest(False), 'new', quickest(True)); sys.exit()
     if 'plans' in sys.argv:
         for n, (pl, _) in PL.items():
             for T in XP: print(f'{n:22s}', T, 'left', pl[T][1], *pl[T][0])
         sys.exit()
-    names = ['Bare engine', 'Cutting, every cut', *PL]
+    names = ['Bare engine', 'Cutting, before', 'Cutting, every cut', *PL]
     if 'only' in OPT: names = [n for n in names if any(w in n for w in OPT['only'].split(','))]
     F = dict(party=b.MIXED, alone=ds.SOLO)
     jobs = [(m, T, e, n, N) for m in F for T in tiers for n in names for e in F[m]]
