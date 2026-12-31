@@ -1,6 +1,6 @@
 """Sword Law as four swings (rows of 5, 5, 5, then three keystones) against the branches it had until 31 December 2026, for the same XP, in table.py's fights.
 
-python3 tools/combat-sim/sword_swings.py N [t=12345] [plans] [routes] [only=a,b]   levers: split2=4, drops=2, grass=3 (the Tier each folded part comes with), side4=1 (keystones open each other)
+python3 tools/combat-sim/sword_swings.py N [t=12345] [plans] [routes] [only=a,b]   levers: was=1 (the Form as it was before 31 December 2026), form=3 (its damage), hp='NS CW' (what gives HP), split2=4, drops=2, grass=3 (the Tier each folded part comes with), side4=1 (keystones open each other)
 
 Not played: pushes, movement, hazards, cover, Prone, Weight of the Blade's interrupt, Cleaving Line's reach, Let Us Cut God against higher Tiers, The Hand Becomes the Sword, ignoring Armor after Fill Him with Death, the capstone.
 """
@@ -38,6 +38,8 @@ def buy(order, new):
 def make(got, T, new):
     h = lambda n: n in got; f = lambda new_n, t, old_n: (h(new_n) and T >= t) if new else h(old_n)
     m = dict(edge=2 + (T >= 3) + h('NI'), hp_t=1, momentum=1, hesitate=True, pen=int(h('CG') if new else h('IW')))
+    if new and not L('was', 0):  # the Form is only +3 damage and the lost Flame; the rest of what it gave is in the tree
+        m.update(edge=L('form', 3) + h('NI'), hp_t=sum(map(h, OPT.get('hp', 'NS CW').split())), momentum=int(h('NH')))
     if h('NS'): m['def'] = 1
     if h('WB'): m['heavy'] = True
     if h('BF'): m['fearless'] = 'all'
@@ -55,6 +57,7 @@ NEW = {'left: they can’t leave': 'TS NS KM WB NH SD FD NI CG SB HS CAP BF WA',
  'right: how many': 'WA NI BG CW CL CG SB GS HS CAP BF NS WB',
  'straight, then wide': 'NI NS CG SB HS FD CAP BF WB KM TS NH SD',
  'the whole path': 'WA NI BG CW CG WB KM NH SD SB BF CL GS HS FD CAP',
+ 'wall and nerve': 'NI NS CG SB WB HS ST CW BF FD CAP TS KM NH SD',
  'mix': 'NI TS CG KM SB NH BF FD HS CAP NS WB SD WA CW'}
 OLD = {'now, Weight': 'NI NS IW WB SB BF SM HS TS KM NH FD CAP FT',
  'now, Shape': 'WA NI WH IW GR CL BF GS SB SM HS CAP NS',
