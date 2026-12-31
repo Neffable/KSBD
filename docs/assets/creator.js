@@ -1955,7 +1955,7 @@
   function nodeInfo(t, id) {
     var tr = tree(t);
     if (id === "root" && isSide(t)) return { name: tr.form.name, type: "Practice", slot: tr.form.slot, text: tr.form.text, tier: 1 };
-    if (id === "root") return { name: tr.form.name, type: "Form", text: tr.form.text.charAt(0).toUpperCase() + tr.form.text.slice(1).replace(/ \(below\)/g, ""), tier: (tr.rules && tr.rules.rootTier) || 1 };
+    if (id === "root") return { name: tr.form.name, type: "Form", text: tr.form.text.replace(/ \(below\)/g, ""), tier: (tr.rules && tr.rules.rootTier) || 1 };
     if (id === "cap") return { name: tr.capstone.name, type: "Capstone", slot: tr.capstone.slot, text: tr.capstone.text, tier: 5, weapon: tr.capstone.weapon };
     var n = nodeOf(t, id);
     return Object.assign({}, n, { branch: tr.branches[n.branch].name, upgradesName: n.upgrades === "root" ? tr.form.name : n.upgrades });
@@ -2376,7 +2376,7 @@
     var lw = lockedWhy("core");
     function card(act, v, title, sub, text, on) { return '<button type="button" class="kc-card' + (on ? " on" : lw ? " no" : "") + '" aria-pressed="' + on + '"' + attrs(act, v) + blocked(on ? "" : lw) + '><span class="kc-card-t">' + esc(title) + "</span>" + (sub ? '<span class="kc-card-s">' + esc(sub) + "</span>" : "") + '<span class="kc-card-b">' + esc(text) + "</span></button>"; }
     var h = '<h4 class="kc-sub">Species</h4><div class="kc-cards kc-cards4 kc-species">' + o.species.map(function (p) { return card("people", p.name, p.name, p.body + " · " + p.sense, p.text, S.people === p.name); }).join("") +
-      card("people", OWN, "Make your own", "any Body · any Sense", "Koss made more servants than anyone has counted. Name one, and pick what it was made with.", S.people === OWN) + "</div>";
+      card("people", OWN, "Make your own", "Any Body · any Sense", "Koss made more servants than anyone has counted. Name one, and pick what it was made with.", S.people === OWN) + "</div>";
     if (S.people !== OWN) return h;
     h += '<div class="kc-grid2"><label class="kc-field"><span>What your species is called</span><input data-k="sp-name" maxlength="40" value="' + esc(S.species.name) + '" placeholder="Lamplighter"></label>' +
       '<label class="kc-field"><span>The job Koss made it for</span><input data-k="sp-job" maxlength="120" value="' + esc(S.species.job) + '" placeholder="Keeping the lamps of the lower city"></label></div>';
