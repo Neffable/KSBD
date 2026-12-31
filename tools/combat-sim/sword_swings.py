@@ -1,8 +1,8 @@
 """Sword Law as four swings (rows of 5, 5, 5, then three keystones) against the branches it had until 31 December 2026, for the same XP, in table.py's fights.
 
-python3 tools/combat-sim/sword_swings.py N [t=12345] [plans] [routes] [only=a,b]   levers: was=1 (the Form as it was before 31 December 2026), form=3 (its damage), hp='NS CW' (what gives HP), split2=4, drops=2, grass=3 (the Tier each folded part comes with), side4=1 (keystones open each other)
+python3 tools/combat-sim/sword_swings.py N [t=12345] [plans] [routes] [only=a,b]   levers: was=1 (the Form as it was before 31 December 2026), form=3 (its damage), hp='NS CW' (what gives HP), split2=4, drops=2, grass=3 (the Tier each folded part comes with), side4=1 (keystones open each other), made=bonus/half/T/0 (what a miss still deals with It Does What It Was Made For), pen=0 (Armor that Let Us Cut God ignored until 31 December 2026)
 
-Not played: pushes, movement, hazards, cover, Prone, Weight of the Blade's interrupt, Cleaving Line's reach, Let Us Cut God against higher Tiers, The Hand Becomes the Sword, ignoring Armor after Fill Him with Death, the capstone.
+Not played: pushes, movement, hazards, cover, Prone, Weight of the Blade's interrupt, Cleaving Line's reach, Let Us Cut God against higher Tiers, the capstone.
 """
 import statistics as st, sys
 from multiprocessing import Pool
@@ -37,7 +37,7 @@ def buy(order, new):
     return out
 def make(got, T, new):
     h = lambda n: n in got; f = lambda new_n, t, old_n: (h(new_n) and T >= t) if new else h(old_n)
-    m = dict(edge=2 + (T >= 3) + h('NI'), hp_t=1, momentum=1, hesitate=True, pen=int(h('CG') if new else h('IW')))
+    m = dict(edge=2 + (T >= 3) + h('NI'), hp_t=1, momentum=1, hesitate=True, pen=int(h('CG') and L('pen', 0) if new else h('IW')))
     if new and not L('was', 0):  # the Form is only +3 damage and the lost Flame; the rest of what it gave is in the tree
         m.update(edge=L('form', 3) + h('NI'), hp_t=sum(map(h, OPT.get('hp', 'NS CW').split())), momentum=int(h('NH')))
     if h('NS'): m['def'] = 1
@@ -48,6 +48,7 @@ def make(got, T, new):
     if h('WA') and f('WA', L('grass', 3), 'GR'): m['grass'] = 1
     if h('TS'): m['first_boon'] = 1; m['no_guard'] = 'drops' if f('TS', L('drops', 2), 'FT') else True
     if h('KM'): m['hate'] = True
+    if new and h('HS') and OPT.get('made', 'bonus') != '0': m['miss_dmg'] = OPT.get('made', 'bonus')
     if h('NH'): m['steady'] = 'half'
     if h('SD'): m['soaked'] = 2
     if h('FD'): m.update(strike_st='Dazed', st_first=True, st_cost=0, deathly=True)

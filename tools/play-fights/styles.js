@@ -36,7 +36,7 @@ function tests({ K, X, mk, diff }) {
   // ---- a keystone is a technique of its own and adds nothing to its Form (30 December 2026)
   const KEYSTONES = {
     "First Cut": ["Meti's Infinite Edge", "Imperceptible", "Sever Fate"],
-    "Law of Shape": ["The Hand Becomes the Sword", "God of Shapes", "Fill Him with Death"],
+    "Law of Shape": ["It Does What It Was Made For", "God of Shapes", "Fill Him with Death"],
     "The Circle": ["The Unmoved", "Everything Comes Round", "Nothing Is Too Big"],
     "Single Point": ["Ten-Point Blow", "Silent Voice", "Stop Time"],
     "Aligned Meridians": ["Empty Palm Vanquishes the Wicked", "YISUN's Open Palm", "Turn the Point"],
@@ -141,7 +141,6 @@ function tests({ K, X, mk, diff }) {
   };
   T['The Life Cut'] = async () => { const c = mk({ abil: ['The Life Cut'], ally: 1 }); c.u.once.scar = true; c.u.F = 0; X.startTurn(c.u); const F0 = c.u.F; X.damage(c.u, 99, c.f); const a = c.u.HP === 1; X.damage(c.u, 9, c.f); const b = c.u.HP === 1; c.u.F = 0; X.startTurn(c.u); const F = c.u.F; next(c); c.miss(); const h = c.f.HP; await c.strike(3); const d = F - F0 === 4 && c.f.HP < h; X.endTurn(c.u); const e = !c.u.lifeCut && c.u.HP === 1; X.damage(c.u, 99, c.f); return a && b && d && e && c.u.HP <= 0; };
   T['Cut Between Moments: 1 Flame from a foe at Close, once a round'] = async () => { const f = async ab => { const c = mk({ abil: ['Afterimage', 'The Shade Cuts'].concat(ab), turn: 'foe', two: 1, F: 0 }); c.g.F = 9; const out = []; for (let i = 0; i < 2; i++) { c.u.intReady = true; X.setCell(c.u, 0); c.q(0, 0.72, 0.72, 0.72); await c.foeStrike(3); out.push(c.g.F); } return out.join(); }; const a = await f([]), b = await f(['Cut Between Moments']); return a === '9,9' && b === '8,8' || [a, b]; };
-  T['The Hand Becomes the Sword'] = async () => { const c = mk({ abil: ['The Hand Becomes the Sword'] }); return c.u.atags.includes('Bladed') && X.gimmune(c.u, 'Disarmed'); };
 
   // ---- Pankrash
   // the still centre: a foe Strikes with everything it has (so the computer knows what to stake), or with more than that (so the stake is too low)
@@ -334,7 +333,7 @@ function tests({ K, X, mk, diff }) {
   T['The computer buys a breath'] = async () => { const f = async lo => { const c = hand(1, { lo }); c.u.breath = 0; c.G.turn.winded = true; await X.aiFree(c.u, c.f); return [c.u.breath, c.u.debt || 0].join(); }; const a = await f(['Train Until You Vomit']), b = await f(['Three Monks']), d = await f([]); return a === '1,0' && b === '1,1' && d === '0,0' || [a, b, d]; };
   // ---- Blunt: Unarmed, and never Bladed
   T['Blunt: Sword Hand gives it nothing, and it costs no breath'] = async () => { const c = hand(2, { lo: ['One-Point Blow'], abil: ['Part Flesh'] }); c.hit(); await c.run('One-Point Blow', { wager: 3 }); const b = X.breathOf(c.u), s = c.has('Sword Hand +'); next(c); c.u.F = 9; c.hit(); await c.strike(3); return b === 2 && !s && c.u.breath === 1 || [b, s, c.u.breath]; };
-  T['Blunt: palms of air and Strikes with the head are never Bladed'] = async () => { const f = (form, at) => { const c = mk({ form, abil: ['The Hand Becomes the Sword', 'Part Flesh', 'Ox in the Arms', 'Stolen Moment'], atags: ['Unarmed', 'Bladed'], fT: 4, at }); return [sum(c.u, 'pierce', 'strike', c.f), sum(c.u, 'dmg', 'strike', c.f) + sum(c.u, 'edge', 'strike', c.f) >= 2].join(); }; const out = [f('Law of Shape'), f('Aligned Meridians'), f('Studded Skull')]; return out[0].startsWith('1') && out[1].startsWith('0') && out[2].startsWith('0') && out[1].endsWith('true') || out; };
+  T['Blunt: palms of air and Strikes with the head are never Bladed'] = async () => { const f = (form, at) => { const c = mk({ form, abil: ['Part Flesh', 'Ox in the Arms', 'Stolen Moment'], atags: ['Unarmed', 'Bladed'], fT: 4, at }); return [sum(c.u, 'pierce', 'strike', c.f), sum(c.u, 'dmg', 'strike', c.f) + sum(c.u, 'edge', 'strike', c.f) >= 2].join(); }; const out = [f('Law of Shape'), f('Aligned Meridians'), f('Studded Skull')]; return out[0].startsWith('1') && out[1].startsWith('0') && out[2].startsWith('0') && out[1].endsWith('true') || out; };
   T['Blunt asks for no empty hand'] = async () => { const c = mk({ lo: ['Wrong Meridian'], atags: ['Bladed'], gear: 'Steel sword', F: 9 }); c.hit(); return await c.run('Wrong Meridian') === '' && c.S(c.f, 'Weakened'); };
   // Beneath My Feet, holding n Contempt, against a foe with hp of its 200 left
   const proud = (n, hp, o) => { const c = mk(Object.assign({ form: 'Beneath My Feet', T: 3, F: 9 }, o)); c.u.contempt = n; c.f.kind = 'standard'; if (c.g) c.g.kind = 'standard'; if (hp) c.f.HP = hp; c.con = () => X.contemptOf(c.u); return c; };

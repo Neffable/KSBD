@@ -215,19 +215,19 @@ A sword is a tool for splitting men. No hesitation, no subtlety: the hand become
 | II | **Kill Your Master** | Passive | Thought Is Slower or Weight of the Blade | A foe your Strike hits gains Hatred of you until the end of its next turn. From Tier III, a foe with Hatred of you can't Withdraw from you. |
 | III | **No Hesitation** | Passive | Kill Your Master | If you made a Strike on your last turn, your Strikes get +1 to hit. When a Declared Strike misses, you keep half your Flame. Knowing this gives you Poison of the Hilt. |
 | III | **Soaked with Death** | Passive | Weight of the Blade or No Hesitation | Death is already in your body: you can't be Pacified, and while you're bloodied your Declared Strikes deal +2 damage. Knowing this gives you Poison of the Hilt. |
-| IV | **Fill Him with Death** | Passive | No Hesitation or Soaked with Death or The Hand Becomes the Sword | The first time your Strike hits each foe in a fight, it's Dazed and gains no Flame from Presses until the end of its next turn. Your next Strike against that foe ignores Armor. |
+| IV | **Fill Him with Death** | Passive | No Hesitation or Soaked with Death or It Does What It Was Made For | The first time your Strike hits each foe in a fight, it's Dazed and gains no Flame from Presses until the end of its next turn. |
 
-**Branch: Weight** (red: how hard). Keystone **The Hand Becomes the Sword**.
+**Branch: Weight** (red: how hard). Keystone **It Does What It Was Made For**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Naked Instrument** | Passive · Bladed | Form | +1 damage. |
 | I | **Step Through** | Passive · Bladed | Form | When your Strike hits, you may push the target one band. When a Strike pushes a foe, you may follow it one band for free. From Tier II, a Strike that pushes a foe into a hazard deals +Tier damage. |
 | II | **Weight of the Blade** | Passive · Bladed | Never Step Back or Let Us Cut God | You can stop a sword, but not its weight: a foe at Close that clashes your Strike takes damage equal to your Tier, minus Armor, whoever wins. From Tier III, once a round, when a foe at Close Strikes you, you may clash it as an interrupt. If you win, it's also Disarmed. |
-| II | **Let Us Cut God** | Passive · Bladed | Naked Instrument or Crowd Is a Wall | Your Strikes take no curse for a foe's higher Tier. Let us see if he bleeds. They also ignore 1 Armor. |
+| II | **Let Us Cut God** | Passive · Bladed | Naked Instrument or Crowd Is a Wall | Your Strikes take no curse for a foe's higher Tier. Let us see if he bleeds. |
 | III | **Splitting Blow** | Active · Strike + Action | Let Us Cut God or Soaked with Death | A Strike with your wager counted one and a half times (round down). From Tier IV, it counts twice. Knowing this gives you Poison of the Hilt. |
 | III | **Blade Without Fear** | Passive · Bladed | Crowd Is a Wall or Splitting Blow | +1 damage for each foe at Close to you (max Tier). Knowing this gives you Poison of the Hilt. |
-| IV | **The Hand Becomes the Sword** | Passive · Unarmed | Splitting Blow or Blade Without Fear or God of Shapes | Your Unarmed attacks are also Bladed and count as your sword, and you can't be Disarmed. |
+| IV | **It Does What It Was Made For** | Passive · Bladed | Splitting Blow or Blade Without Fear or God of Shapes | When your Strike misses, it still deals damage equal to your damage bonus, minus the target's Armor. An area Strike deals half of that. |
 
 **Branch: Shape** (green: how many). Keystone **God of Shapes**.
 
@@ -239,7 +239,7 @@ A sword is a tool for splitting men. No hesitation, no subtlety: the hand become
 | III | **Cleaving Line** | Active · Strike | Break the Ground or Blade Without Fear | A Strike against every foe at one band from you, up to Short (Wave), each for half damage. Knowing this gives you Poison of the Hilt. |
 | IV | **God of Shapes** | Passive | Cleaving Line | Your area Strikes deal full damage instead of half. |
 
-**Capstone (Tier V, two keystones):** **The Nameless Technique** · Strike: once a fight, a Strike made only for killing. It can't be clashed, it ignores Guard, Armor and cover, and a foe of your Tier or lower that it drops is slain outright (or cannot return, for devils and angels).
+**Capstone (Tier V, two keystones):** **The Nameless Technique** · Strike: once a fight, a Strike made only for killing. It can't be clashed, it ignores Guard and cover, and a foe of your Tier or lower that it drops is slain outright (or cannot return, for devils and angels).
 
 ## Pankrash Circle Fighting
 

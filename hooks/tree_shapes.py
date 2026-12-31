@@ -1150,10 +1150,10 @@ def _moon(t, tall, host):
 SWINGS = [[("Thought Is Slower", "Thought|Is Slower", "first Strike|ignores Guard", "blue"), ("Never Step Back", "Never|Step Back", "tougher, and|harder to hit", "blue"),
            ("Naked Instrument", "Naked|Instrument", "+1 damage", "red"), ("Step Through", "Step|Through", "push them,|then follow", "red"), ("Wide Arc", "Wide|Arc", "hit everyone|at Close", "green")],
           [("Kill Your Master", "Kill Your|Master", "a hit makes|them hate you", "blue"), ("Weight of the Blade", "Weight of|the Blade", "clashing you|hurts them", "red"),
-           ("Let Us Cut God", "Let Us|Cut God", "cut armour|and betters", "red"), ("Crowd Is a Wall", "Crowd|Is a Wall", "they block|the archers", "green"), ("Break the Ground", "Break the|Ground", "smash cover|flat", "green")],
+           ("Let Us Cut God", "Let Us|Cut God", "no foe is|above you", "red"), ("Crowd Is a Wall", "Crowd|Is a Wall", "they block|the archers", "green"), ("Break the Ground", "Break the|Ground", "smash cover|flat", "green")],
           [("No Hesitation", "No|Hesitation", "a miss costs|half", "blue"), ("Soaked with Death", "Soaked|with Death", "hit harder|when hurt", "blue"), ("Splitting Blow", "Splitting|Blow", "one heavy|swing", "red"),
            ("Blade Without Fear", "Blade|Without Fear", "more foes,|more damage", "red"), ("Cleaving Line", "Cleaving|Line", "a swing that|reaches Short", "green")],
-          [("Fill Him with Death", "Fill Him|with Death", "your first hit|leaves each foe Dazed", "blue"), ("The Hand Becomes the Sword", "The Hand|Becomes the Sword", "every punch is|a sword cut", "red"),
+          [("Fill Him with Death", "Fill Him|with Death", "your first hit|leaves each foe Dazed", "blue"), ("It Does What It Was Made For", "It Does What|It Was Made For", "even a miss|does damage", "red"),
            ("God of Shapes", "God of|Shapes", "areas deal|full damage", "green")]]
 SWING_NODES = dict.fromkeys(s[0] for row in SWINGS for s in row)
 SWING_FLOW = (0, -1, 1, -1)

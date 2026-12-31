@@ -1493,7 +1493,6 @@
   }
   // A style passive or Form that makes your Unarmed attacks Bladed too.
   function unarmedIsBladed() {
-    if (has("Sword Law", "The Hand Becomes the Sword")) return true;
     return formTree(S.form) === "Pattram Sword Hand" && !formStance(S.form);
   }
   function attackTags() {

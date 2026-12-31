@@ -772,7 +772,7 @@
   var CLANS = ["Lizard", "Panther", "Bat", "Moth", "Spider", "Viper", "Toad", "Centipede", "Wolf", "Stone Beetle", "Scorpion", "Wasp", "Fox"];
   // characters and fights saved before a Signature was renamed
   function sigNamed(n) { return { "Bladeless Cut": "Final Slash", "The Empty One Watches": "Nowhere Left", "Heaven-Reaching Blow": "Paid in Blood" }[n] || n || ""; }
-  function abNamed(n) { return { "Flesh Knits": "Nothing Holding It Back", Hamstring: "Bring It Down", "Deep Mark": "Pack Tactics", "Iron Hide": "Rolling Thunder", "Belligerent Oath": "Open Wound", "Oath of Service": "Sworn Ground", "Turf": "You'll Pay for That", "Protection Money": "Hands Off My Crew", "Flicker Again": "Flicker Kick", "Snow Veil": "Lost in the Snow", "Snow Underfoot": "Lost in the Snow", "Snow Leaves No Track": "Lost in the Snow", "Drift Away": "Drift Aside", "Doom Is Near": "Law in the Bones", "Blinding Bloom": "The Holy Plum Blossom", "Long Barrel": "Round the Corner", "Get Up, Old Friend": "Not Without a Fight", "Stubborn Thing": "It Has a Temper" }[n] || n; } // renamed in December 2026
+  function abNamed(n) { return { "Flesh Knits": "Nothing Holding It Back", Hamstring: "Bring It Down", "Deep Mark": "Pack Tactics", "Iron Hide": "Rolling Thunder", "Belligerent Oath": "Open Wound", "Oath of Service": "Sworn Ground", "Turf": "You'll Pay for That", "Protection Money": "Hands Off My Crew", "Flicker Again": "Flicker Kick", "Snow Veil": "Lost in the Snow", "Snow Underfoot": "Lost in the Snow", "Snow Leaves No Track": "Lost in the Snow", "Drift Away": "Drift Aside", "Doom Is Near": "Law in the Bones", "Blinding Bloom": "The Holy Plum Blossom", "Long Barrel": "Round the Corner", "Get Up, Old Friend": "Not Without a Fight", "Stubborn Thing": "It Has a Temper", "The Hand Becomes the Sword": "It Does What It Was Made For" }[n] || n; } // renamed in December 2026
   // Until December 2026 the damage bonus was a stat called Edge. A character saved before that has the old
   // words in its abilities' text, which has to match the rules for its talents to work (texts[n].indexOf in registerGen).
   function plainDamage(s) {
@@ -5416,8 +5416,17 @@
     return !!na;
   }
   // Loose Wrists: a miss still hurts a little
-  function gMissHurt(a, t, o) {
+  function gMissHurt(a, t, o, kind) {
     if (!a.gp || !a.gp.length || !alive(t)) return;
+    // It Does What It Was Made For: a Bladed Strike that misses still deals the damage bonus
+    var mx = kind === "strike" && gctx(a, t, "strike", Object.assign({}, o, { preview: true }));
+    var made = mx && gmatch(a, "tag", "strike", t, mx).filter(function (c) { return c.k === "madeFor"; })[0];
+    if (made) {
+      var mn = Math.max(0, a.edge + gsum(a, "edge", "strike", t, mx).n); if (areaHalves(a, t, o)) mn = Math.ceil(mn / 2);
+      mn = Math.max(0, mn - armorOf(t));
+      log("pc", nm(a) + "'s sword does what it was made for: " + (mn || "no") + " damage to " + nm(t) + " on the miss" + (mn ? "" : ", past its Armor") + ".");
+      if (mn) damage(t, mn, a); if (!alive(t)) return;
+    }
     // Echo: a Word that misses is still a Word
     var ec = o && (afx(o.gname || o.label) || {}).word && gmatch(a, "missWord", null, t, {})[0];
     if (ec) { log("pc", "The Word echoes: " + nm(t) + " is hurt anyway (" + esc(ec.src) + ")."); damage(t, gv(ec.n, a), a); if (ec.push && alive(t) && !gpushImmune(t)) moveAway(t, a, ec.push, true, true); }
@@ -5623,7 +5632,7 @@
       bulletMissed(a, t);
       if (rx.likeWater) moveAway(t, a, 1, true);
       if (t.disc === "Iron Monk" && haloLit(t, 3)) drunkenFlow(t);
-      gMissHurt(a, t, o);
+      gMissHurt(a, t, o, "strike");
       await eyeMiss(a, o, t);
       await driftMiss(t, a, "strike", w);
       prideMiss(t, a);
@@ -5881,10 +5890,7 @@
         if (c.pay) return; // asked below
         var cst = c.foeOnce ? alive(t) ? firstSt(a, t, c.src, c.st) : [] : c.st;
         if (!cst.length) return;
-        if (c.dry) { // Fill Him with Death; the mark is for the next Strike, which ignores Armor
-          (t.by = t.by || {})[a.id + "|" + c.src] = 1;
-          t.dryTurn = c.src;
-        }
+        if (c.dry) t.dryTurn = c.src; // Fill Him with Death
         onceUse(a, c); if (alive(t)) { cst.forEach(function (st) { if (st === "Hatred") t.hated = a.id; setStatus(t, st, c.st.indexOf("Poisoned") >= 0 && st === "Poisoned" ? 99 : 1, a); }); log("pc", nm(t) + " is " + cst.join(" and ") + " (" + esc(c.src) + ")."); } });
       var pays = gmatch(a, "onhit", "strike", t, gx).filter(function (c) { return c.pay; });
       for (var pi = 0; pi < pays.length; pi++) await paySt(a, t, pays[pi].st, pays[pi].pay, pays[pi].src);
