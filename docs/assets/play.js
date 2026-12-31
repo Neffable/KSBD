@@ -767,7 +767,7 @@
   var CLANS = ["Lizard", "Panther", "Bat", "Moth", "Spider", "Viper", "Toad", "Centipede", "Wolf", "Stone Beetle", "Scorpion", "Wasp", "Fox"];
   // characters and fights saved before a Signature was renamed
   function sigNamed(n) { return { "Bladeless Cut": "Final Slash", "The Empty One Watches": "Nowhere Left", "Heaven-Reaching Blow": "Paid in Blood" }[n] || n || ""; }
-  function abNamed(n) { return { "Flesh Knits": "Nothing Holding It Back", Hamstring: "Bring It Down", "Deep Mark": "Pack Tactics", "Iron Hide": "Rolling Thunder", "Belligerent Oath": "Open Wound", "Oath of Service": "Sworn Ground", "Turf": "You'll Pay for That", "Protection Money": "Hands Off My Crew", "Flicker Again": "Flicker Kick", "Unhappen": "Severed Moment", "Snow Veil": "Lost in the Snow", "Snow Underfoot": "Lost in the Snow", "Snow Leaves No Track": "Lost in the Snow", "Drift Away": "Drift Aside", "Doom Is Near": "Law in the Bones", "Blinding Bloom": "The Holy Plum Blossom", "Long Barrel": "Round the Corner", "Get Up, Old Friend": "Not Without a Fight", "Stubborn Thing": "It Has a Temper", "The Hand Becomes the Sword": "It Does What It Was Made For" }[n] || n; } // renamed in December 2026
+  function abNamed(n) { return { "Flesh Knits": "Nothing Holding It Back", Hamstring: "Bring It Down", "Deep Mark": "Pack Tactics", "Iron Hide": "Rolling Thunder", "Belligerent Oath": "Open Wound", "Oath of Service": "Sworn Ground", "Turf": "You'll Pay for That", "Protection Money": "Hands Off My Crew", "Flicker Again": "Flicker Kick", "Unhappen": "Severed Moment", "Snow Veil": "Lost in the Snow", "Snow Underfoot": "Lost in the Snow", "Snow Leaves No Track": "Lost in the Snow", "Drift Away": "Drift Aside", "Doom Is Near": "Law in the Bones", "Blinding Bloom": "The Holy Plum Blossom", "Long Barrel": "Round the Corner", "Get Up, Old Friend": "Not Without a Fight", "Stubborn Thing": "It Has a Temper", "The Hand Becomes the Sword": "It Does What It Was Made For", "Step Through": "Cut Through" }[n] || n; } // renamed in December 2026
   // Until December 2026 the damage bonus was a stat called Edge. A character saved before that has the old
   // words in its abilities' text, which has to match the rules for its talents to work (texts[n].indexOf in registerGen).
   // "Will" was called the Will die until the end of that month.
@@ -5953,7 +5953,6 @@
       // a Strike against a foe you hold: let go, and it flies
       var hpu = t.heldBy === a.id ? gsum(a, "holdPush", "strike", t, gx).n : 0;
       if (hpu && !gpushImmune(t)) { releaseHold(t); log("pc", nm(a) + " lets go of " + nm(t) + " with the blow."); await throwing(a, function () { return gPush(t, a, hpu); }); }
-      if (t.pos !== pos0 && gtag(a, "follow") && G.turn && G.turn.u === a && alive(a)) { G.turn.halfStep = 1; log("pc", nm(a) + " may follow " + nm(t) + " one band for free (Step Through)."); }
     }
     if (t.gp && t.gp.length) { gtrig(t, "hit", a, {}); if (dealt > 0) gtrig(t, "hurt", a, {}); }
     stoneBites(t, a);
@@ -11271,6 +11270,11 @@
   }
   async function rushEnds(u, t, passed) {
     gatherWay(u);
+    if (alive(u) && gtag(u, "cutThrough")) { // Sword Law
+      var there = enemies(u).filter(function (f) { return alive(f) && band(f, u) === 0; });
+      if (there.length) log("pc", nm(u) + " cuts through " + there.map(nm).join(", ") + " (Cut Through).");
+      there.forEach(function (f) { damage(f, Math.max(0, u.T + 1 - armorOf(f)), u); });
+    }
     if (!alive(u) || band(u, t) > 0 && !(passed || []).length) return;
     var tr = u.gp && u.gp.length ? gmatch(u, "trample", null, null, {})[0] : null;
     if (tr) {

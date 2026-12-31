@@ -1067,7 +1067,7 @@ LINKS = [
     # both are in the creator's numbers (inStats), so play mode only adds them for the rest
     (r"\+2 damage \(\+3 from Tier III\)", [P("edge", n=2, on="strike"), P("edge", n=1, on="strike", **iff("tier:3"))]),
     (r"\+1 Defense; \+1 HP per Tier", P("def", n=1)),
-    (r"your Bladed attacks deal \+3 damage", P("edge", n=3, on="strike", tag="Bladed")),
+    (r"[Yy]our Bladed attacks deal \+1(?: more)? damage", P("edge", n=1, on="strike", tag="Bladed")),
     (r"If you made a Strike on your last turn, your Strikes get \+2 to hit", P("hit", n=2, on="strike", **iff("swung"))),
     (r"A foe at Close that clashes your Strike takes damage equal to your Tier, minus Armor, whoever wins", tag("weight")),
     (r"Your first Strike of a fight ignores Guard, and so does your first Strike after you drop a foe",
@@ -1080,7 +1080,7 @@ LINKS = [
      P("onhit", on="strike", st=["Dazed"], foeOnce=1)),
     (r"The first time your Strike hits each foe in a fight, it's Bleeding", P("onhit", on="strike", st=["Bleeding"], foeOnce=1)),
     (r"If you end your turn with a foe at Close and you didn't make a Strike, lose 1 Flame", tag("hesitation")),
-    (r"When your Strike hits, you may push the target one band and follow it for free", [P("push", n=1, on="strike"), tag("follow")]),
+    (r"When you Rush, each foe at Close to you where you end takes damage equal to your Tier \+ 1, minus Armor", tag("cutThrough")),  # rushEnds() in play.js
     (r"While you're bloodied, your Strikes deal \+2 damage", P("dmg", n=2, on="strike", **iff("bloodied"))),
     (r"A foe with Hatred of you can't Withdraw from you", tag("leash")),
     (r"Your Strikes deal \+2 damage to a foe that's Bleeding or bloodied", P("dmg", n=2, on="strike", **iff("tBled"))),

@@ -1,6 +1,6 @@
 """Sword Law as six swings of small abilities (rows of 5, 5, 5, 5, 5, then three keystones) against the branches it had until 31 December 2026, for the same XP, in table.py's fights.
 
-python3 tools/combat-sim/sword_swings.py N [t=12345] [plans] [routes] [only=a,b]   levers: six=0 (four swings, one idea in each ability), six=0 small=0 (the four swings as they were for a day; then also was, form, hp, split2, drops, grass, side4, made, pen), ni, ns, nh, sd, hb, gr, mv (what Naked Instrument, Never Step Back, No Hesitation, Soaked with Death, Hungry for Blood, Grass Before the Scythe and The Law Does Not Move give), sb=1.5 (Splitting Blow), sm=0 (without Split the Mountain), zig=0 (each step straight ahead, as it was for a few hours), weave=0 (without the four weaves)
+python3 tools/combat-sim/sword_swings.py N [t=12345] [plans] [routes] [only=a,b]   levers: six=0 (four swings, one idea in each ability), six=0 small=0 (the four swings as they were for a day; then also was, form, hp, split2, drops, grass, side4, made, pen), ni, ns, nh, sd, hb, gr, mv (what Naked Instrument, Never Step Back, No Hesitation, Soaked with Death, Hungry for Blood, Grass Before the Scythe and The Law Does Not Move give), sb=1.5 (Splitting Blow), sm=0 (without Split the Mountain), zig=0 (each step straight ahead, as it was for a few hours), weave=0 (without the four weaves), ends=0 (the Form gives +3 damage, not +1, and the two abilities that add to it aren't there)
 
 Not played: pushes, movement, cover, Prone, the leash, the archers' curse, Break the Answer's Disarm, Cleaving Line's reach, the capstone.
 """
@@ -24,6 +24,8 @@ if L('side4', 1): NEED['HS'].add('GS'); NEED['FD'].add('HS')
 OT = dict(NI=(1,''), ST=(1,''), HB=(2,'NI'), IW=(2,'NI'), WB=(2,'NI'), CG=(2,'NI'), SB=(3,'HB IW'), BF=(3,'IW'), BA=(3,'IW'), HS=(4,'SB BF'), SM=(4,'SB'),
   WA=(1,''), WS=(1,''), BG=(2,'WA'), WH=(2,'WA'), CW=(2,'WA WS'), CL=(3,'BG WH'), SW=(3,'BG+HB'), GR=(3,'WH'), GS=(4,'CL SW'),
   TS=(1,''), NS=(1,''), KM=(2,'TS'), FT=(2,'TS'), LM=(2,'NS'), NH=(3,'KM FT'), HL=(3,'KM'), SD=(3,'NS NH'), FD=(4,'NH HL'), DA=(4,'FD'), CAP=(5,''))
+if L('six', 1) and L('ends', 1):  # The Hand Kills and Strength Is My God: +1 damage in the Form, where a cut ends
+    NT |= {'HK': 2, 'SG': 2}; NEED |= {'HK': {'KM'}, 'SG': {'WH'}}
 def ok(n, got): return len(got & KEY) >= 2 if n == 'CAP' else not NEED[n] or bool(NEED[n] & got)
 def ook(n, got):
     if n == 'CAP': return len(got & KEY) >= 2
@@ -41,7 +43,7 @@ def buy(order, new):
 def small(got, T):
     """One idea in each ability, and nothing that comes with a later Tier."""
     h = lambda n: n in got
-    m = dict(edge=L('form', 3) + L('ni', 2) * h('NI'), hp_t=L('ns', 2) * h('NS'), hesitate=True, pen=0)
+    m = dict(edge=L('form', 1 if L('ends', 1) else 3) + L('ni', 2) * h('NI') + h('HK') + h('SG'), hp_t=L('ns', 2) * h('NS'), hesitate=True, pen=0)
     if h('TS'): m['no_guard'] = 'drops' if L('drop1', 1) else True
     if h('KM'): m['hate'] = True
     if h('NH'): m['momentum'] = L('nh', 2)
@@ -103,6 +105,9 @@ if L('weave', 1): NEW |= {
  'weave 3+4': 'NI NS CW CG HB BF MV SB SM HS SD BR FD CAP TK',
  'weave 4+5': 'WA NI BG CW SF CL HB NS BF TK GR GS HS CAP SM CG SB',
  'weave mix': 'NI NS CG MV HB SB SD NH BR FD HS CAP BF KM'}
+if L('six', 1) and L('ends', 1) and L('take', 1):  # each fighter takes what makes the Form stronger as soon as it opens
+    NEW = {n: o.replace('KM', 'KM HK').replace('WH', 'WH SG') for n, o in NEW.items()}
+    NEW |= {'weave mix, both': 'NI NS CG WB KM HK MV HB SB SD NH BR FD HS CAP SF WH SG', 'weave 4+5, one more': 'WA NI BG CW SF WH SG CL HB NS BF TK GR GS HS CAP SM CG SB'}
 PL = {n: (buy(o.split(), True), True) for n, o in NEW.items()} | {n: (buy(o.split(), False), False) for n, o in OLD.items()}
 for n, (pl, new) in PL.items():
     b.BUILDS[n] = lambda T, pl=pl, new=new: make(set(pl[T][0]), T, new); b.HOME[n] = 'Sword Law'

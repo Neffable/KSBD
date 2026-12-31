@@ -123,7 +123,7 @@ def _spots(lay):
         target = {"root": "form-text", "cap": "capstone-text"}.get(key) or _node_id(key)
         x, y, w, h = b["x"], b["y"], b["w"], b["h"]
         if lay.get("shape") == "swings" and key not in ("root", "cap"):  # most of the steel, not only the name on it
-            w1, h1 = (max(w, 52), max(h, 46)) if lay["w"] < 500 else (max(w, 142), max(h, 126))
+            w1, h1 = (max(w, 46), max(h, 46)) if lay["w"] < 500 else (max(w, 126), max(h, 126))
             x, y, w, h = x - (w1 - w) / 2, y - (h1 - h) / 2, w1, h1
         spots.append((target, b["name"], x, y, w, h))
     # upgrades are chips inside their technique's box, so they go on top
@@ -262,10 +262,12 @@ def _side_by_side(style, body, diagram, heads, cap):
     for table in TABLE.findall(body[heads[0].start():cap.start()]):
         rows.update({_plain(row[1]): row for row in _rows(table)})
     tones = dict(zip(shapes.SWING_COLOURS, zip((w.capitalize() for w in shapes.SWING_PATHS), shapes.SWING_COLOURS.values())))
+    tones["gold"] = ("The Form", shapes.SWING_FORM)
     _need(set(rows) == set(shapes.SWING_NODES), name, "the same abilities as in SWINGS (hooks/tree_shapes.py)")
     picture = re.search(r"!\[.*\]\(.*\)\{.*\}", diagram.group(0)).group(0)
     full = re.search(r"\[Open it full size\]\(.*?\)", diagram.group(0)).group(0)
-    out = ['<div class="ktree-side" markdown>', '<div class="kx-hop"></div>', '<div class="ktree-side__form" markdown>', "## The Form", body[: diagram.start()].strip(), "</div>",
+    tall = _layouts[name][-1]
+    out = [f'<div class="ktree-side" style="--ratio:{tall["w"] / tall["h"]:.4f}" markdown>', '<div class="kx-hop"></div>', '<div class="ktree-side__form" markdown>', "## The Form", body[: diagram.start()].strip(), "</div>",
            '<div class="ktree-side__map" markdown>', "## The tree { .ktree-side__title }", picture, f'<span class="ktree-side__how">Pick an ability to read it.</span> {full}.\n{{ .ktree-side__hint }}', "</div>",
            '<div class="ktree-side__text" markdown>']
     for i, swing in enumerate(shapes.SWINGS):

@@ -835,7 +835,7 @@
 .kx-hop__all nav a[aria-current] { font-weight: 700; color: var(--kx-gilt); }
 @media screen and (min-width: 76.25em) {
   /* the tree is as tall as the window leaves room for, so it never needs scrolling */
-  .ktree-side { --map: clamp(9rem, calc((100vh - 5.8rem) * 0.4017), 45vw); display: grid; grid-template-columns: var(--map) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 1.4rem; }
+  .ktree-side { --map: clamp(9rem, calc((100vh - 5.8rem) * var(--ratio)), 45vw); display: grid; grid-template-columns: var(--map) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 1.4rem; }
   .ktree-side__map { grid-area: 1 / 1 / span 2 / 2; position: sticky; top: 3.2rem; align-self: start; }
   .ktree-side__how { display: none; }
   .md-typeset .ktree-side__hint { white-space: nowrap; overflow: hidden; }
