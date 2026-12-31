@@ -352,12 +352,12 @@ Force focused on a point smaller than a pin-prick. The most dangerous fist art o
 
 **Armour:** None. Nothing may weigh on the breath.
 
-**Form:** **Single Point**: your Unarmed Strikes deal extra damage equal to your Tier + 2 to a foe you've hit with a Press this turn.
+**Form:** **Single Point**: your Unarmed Strikes deal extra damage equal to your Tier + 2 to a foe you've Pressed this turn.
 
-- **Your limit** is Tier + 2 Flame (or 6, if that's higher). If you put more than your limit into a Strike or a Ki Rata technique, take 1 damage for each Flame past it, hit or miss, ignoring Armor.
-- **Focus.** If you're Dazed, Stunned, knocked Prone or lose a clash of wills in this Form, your focus breaks: until the start of your next turn, you lose Single Point's extra damage and you're Exposed to the next Strike against you.
-- **It stands alone.** In this Form, passives and interrupts from your other styles don't work, and neither does a companion art.
-- **It gets you hunted.** The first time each session anyone outside your party sees you use Ki Rata, the GM gains 1 Doom.
+- **Limit.** Tier + 2 Flame, or 6 if that's higher. For each Flame past it in a Strike or a Ki Rata technique, take 1 damage, hit or miss, ignoring Armor.
+- **Focus.** It breaks if you're Dazed, Stunned, knocked Prone or lose a clash of wills. Until the start of your next turn, you lose the extra damage and you're Exposed.
+- **Alone.** Passives and interrupts from your other styles don't work, and neither does a companion art.
+- **Hunted.** The first time each session anyone outside your party sees you use Ki Rata, the GM gains 1 Doom.
 
 **The point.** Start with any of the six Tier I abilities in the top row. Two side by side open the one between them, and any one keystone opens the capstone.
 { #the-point }
@@ -599,7 +599,10 @@ The edge of the hand made a blade. A killing school: devastating early, exhausti
 
 **Armour:** Light. It wears you out fast enough without plate.
 
-**Form:** **Sword Hand**: your Unarmed attacks are also Bladed, unless they're Blunt. You have breaths equal to your Might. Each Strike you make in this Form that's both Unarmed and Bladed costs one breath, hit or miss, and deals +4 damage. With no breath left you're winded (below).
+**Form:** **Sword Hand**: your Unarmed attacks are also Bladed, unless they're Blunt.
+
+- **Breaths.** You have breaths equal to your Might. Each Strike you make in this Form that's both Unarmed and Bladed costs one breath, hit or miss, and deals +4 damage.
+- **Winded.** With no breath left you're winded (below).
 
 **Out of breath.** Kill them before it happens.
 { #breath }
@@ -927,7 +930,10 @@ You can't hit snow. The wind of the blow carries it away. Drift until they're ti
 
 **Armour:** None. You can't carry any weight.
 
-**Form:** **Light Body**: you weigh almost nothing. Difficult features never slow you, and you can stand on water, branches, banners or falling debris. You have +1 Defense, but your Strikes deal half damage. You gather Drift when you move and when attacks miss you, and spend it all on one heavy Strike (below).
+**Form:** **Light Body**: you weigh almost nothing. Difficult features never slow you, and you can stand on water, branches, banners or falling debris.
+
+- **Light.** You have +1 Defense, but your Strikes deal half damage.
+- **Drift.** You gather Drift when you move and when attacks miss you, and spend it all on one heavy Strike (below).
 
 **Drift and weight.** You're light until you choose to be heavy, and heavy only for a moment.
 { #drift }
@@ -1329,7 +1335,10 @@ Your weapon leaves your hand, cuts, and comes back because you told it to. A beg
 | IV | A storm that crushes a foe, turns blows back or splits the field | Will alone |
 | V | *Blood Sated Sword Soul*, which cleaves mountains | Will alone, once a story |
 
-**Form:** **Answering Blade**: your Strikes and Presses reach Short, because your weapon flies out, cuts and returns to your hand. At the end of your turn, one foe at Short or closer takes 1 *orbit damage*. You command it out loud, with a word or a whistle, so this Form does nothing while you're Sealed.
+**Form:** **Answering Blade**: your Strikes and Presses reach Short, because your weapon flies out, cuts and returns to your hand.
+
+- **Orbit.** At the end of your turn, one foe at Short or closer takes 1 *orbit damage*.
+- **Voice.** You command it out loud, with a word or a whistle, so this Form does nothing while you're Sealed.
 
 **Orbit damage** is what your weapons do by themselves at the end of your turn. It needs no roll and can't be clashed, but Armor lowers it.
 
@@ -1478,7 +1487,10 @@ A shard of the shattered Worldstone teaches your body to be as hard as it is. Bl
 
 **Armour:** None. Your own skin is the armour.
 
-**Form:** **Gem Skin** (stance): +3 Armor while active, but your Strikes deal half damage. You start a fight with it on. Turning the skin off, or back on, is free, once on each of your turns, before you attack. [Changing](#change-form) to Gem Skin from another Form, or away from it, still costs an action.
+**Form:** **Gem Skin** (stance): +3 Armor while active, but your Strikes deal half damage.
+
+- **On and off.** You start a fight with it on. Turning the skin off, or back on, is free, once on each of your turns, before you attack.
+- **Other Forms.** [Changing](#change-form) to Gem Skin from another Form, or away from it, still costs an action.
 
 **The gem skin.** Being hard has one price, and nothing in this tree takes it away.
 { #the-gem-skin }
@@ -1551,7 +1563,10 @@ The road never ends, so neither do you. Pilgrims hit lightly, lose often and get
 
 **Armour:** Light. You wear what you can walk in all day.
 
-**Form:** **Road Stance**: moving a band on your own turn earns you a Mile, and you can hold up to 5. When a hit damages you, you can spend Miles to take 1 less damage for each. When a foe's Strike hits you, you learn its Lesson: you get +1 Defense against that foe.
+**Form:** **Road Stance**: moving a band on your own turn earns you a Mile, and you can hold up to 5.
+
+- **Miles.** When a hit damages you, you can spend Miles to take 1 less damage for each.
+- **Lessons.** When a foe's Strike hits you, you learn its Lesson: you get +1 Defense against that foe.
 
 **Miles and Lessons.** Both are gone when the fight ends, except the Lesson of a foe that defeated you.
 { #miles-and-lessons }
@@ -1653,7 +1668,10 @@ Blood tastes of iron. Wake the iron in your weapon and it drinks from everyone i
 
 **Needs:** One weapon of iron or steel that you swing or throw, bonded to you with your own blood. Without it in hand, this Form does nothing.
 
-**Form:** **Drinking Edge**: your weapon has a Hunger from 0 to 3, starting each fight at 0, and your Strikes get +2 damage for each point of it. At the end of your turn, Hunger rises by 1 if you didn't drop a foe this turn. Then, if Hunger is 3, the weapon takes a drink from you or from an ally at Close (you choose which). When you drop a foe, Hunger falls to 0 and you regain HP equal to your Tier.
+**Form:** **Drinking Edge**: your weapon has a Hunger from 0 to 3, starting each fight at 0, and your Strikes get +2 damage for each point of it.
+
+- **Each turn.** At the end of your turn, Hunger rises by 1 if you didn't drop a foe this turn. Then, if Hunger is 3, the weapon takes a drink from you or from an ally at Close (you choose which).
+- **After a kill.** When you drop a foe, Hunger falls to 0 and you regain HP equal to your Tier.
 
 **The weapon.** It's awake, and it has to eat.
 
@@ -1728,7 +1746,10 @@ Nobody teaches this. Something bit you, or someone cursed you, and now moonlight
 
 **Armour:** Light. Leather stretches over a beast, and plate doesn't.
 
-**Form:** **Cursed Flesh**: once a fight, you can spend your free move to change into your beast. The beast has a Hide with 3 HP per Tier, which takes damage before your own HP does, and its Strikes get +1 damage. When you drop a foe as the beast, the Hide regains HP equal to your Tier.
+**Form:** **Cursed Flesh**: once a fight, you can spend your free move to change into your beast.
+
+- **The Hide.** The beast has a Hide with 3 HP per Tier, which takes damage before your own HP does, and its Strikes get +1 damage.
+- **After a kill.** When you drop a foe as the beast, the Hide regains HP equal to your Tier.
 
 **The curse.** The rest of this tree works only while you're the beast.
 { #the-curse }
@@ -2131,7 +2152,12 @@ The angels' art of standing between people and harm. You go after whoever is hur
 
 **Needs:** An angelic order to teach you. It's a [companion art](#companion-arts): it works beside any Form except Ki Rata's *Single Point*, and you can learn only one.
 
-**Practice:** **Relentless Pursuit** · Free: at the start of a fight, name one foe you can see as your **Quarry**. While you can see it, your free move toward it ignores difficult features and Withdraw, and you can't be pushed or made Immobile. If it's **Guilty**, you also can't be Dazed, Stunned or knocked Prone. A blow of yours that would drop your Quarry can leave it alive and helpless instead. Once a round, when another foe damages an ally you can see, you can make it your Quarry at once, for free, and keep your breath.
+**Practice:** **Relentless Pursuit** · Free: at the start of a fight, name one foe you can see as your **Quarry**.
+
+- **The chase.** While you can see it, your free move toward it ignores difficult features and Withdraw, and you can't be pushed or made Immobile.
+- **Guilty.** If it's **Guilty**, you also can't be Dazed, Stunned or knocked Prone.
+- **Alive.** A blow of yours that would drop your Quarry can leave it alive and helpless instead.
+- **New Quarry.** Once a round, when another foe damages an ally you can see, you can make it your Quarry at once, for free, and keep your breath.
 
 **The Quarry.** Everything in this art is about one foe at a time.
 

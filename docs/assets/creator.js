@@ -2826,7 +2826,7 @@
       : '<button type="button" class="kc-btn primary"' + attrs("node", id, ' data-t="' + esc(t.name) + '"') + blocked(sq.gate) + ">Learn it" + (sq.cost ? " (" + sq.cost + " XP)" : "") + "</button>";
     var card = '<div class="kc-msel ' + sq.state + '"' + kwin(t.name) + '><div class="kc-node-k">' + typeBadge(sq.kind) + slotBadge(sn) + (sn.keystone ? '<span class="kc-keytag">Keystone</span>' : "") + (sn.cost ? '<span class="kc-flame">' + sn.cost + " Flame</span>" : "") + needBox(sn) + "</div>" +
       "<b>" + esc(sn.name) + "</b>" + (sn.upgradesName ? '<span class="kc-node-u">of ' + esc(sn.upgradesName) + "</span>" : "") + sq.needs +
-      '<p class="kc-node-t">' + esc(sn.text) + "</p>" + '<div class="kc-msel-f"><span class="kc-node-f">' + esc(sq.foot) + "</span>" + btn + "</div></div>";
+      '<p class="kc-node-t">' + ruleLines(sn.text) + "</p>" + '<div class="kc-msel-f"><span class="kc-node-f">' + esc(sq.foot) + "</span>" + btn + "</div></div>";
     mapCard = card;  // also shown in the page's right column on wide screens
     return h + card + "</div>";
   }
@@ -2904,11 +2904,18 @@
     var foot = own ? (lock ? n.free ? "Came with the circle" : id === clanTrick() && t.name === SHADOW ? "Your clan's own" : "Learned earlier" : S.adv ? "Learned now" : "Learned") : gate ? (/XP and you have/.test(gate) ? "Not enough XP (" + cost + ")" : /^Needs (?!Tier|two|three)/.test(gate) && needs ? "Missing a prerequisite" : gate) : cost === 0 ? (free[t.name] || "Free") : "+" + cost + " XP";
     return { n: n, own: own, gate: gate, lock: lock, cost: cost, kind: kind, needs: needs, state: state, foot: foot };
   }
+  // A Form's text is one opening line, then "Label: the rule" on lines of its own (creator_data.py)
+  function ruleLines(s) {
+    return String(s).split("\n").map(function (x, i) {
+      var m = i && /^([A-Z][^:.]{1,24}): (.+)$/.exec(x);
+      return i ? '<span class="kc-line">' + (m ? "<b>" + esc(m[1]) + "</b> " + esc(m[2]) : esc(x)) + "</span>" : esc(x);
+    }).join("");
+  }
   function nodeBtn(t, id, free, cls) {
     var q = nodeState(t, id, free), n = q.n, own = q.own, gate = q.gate, lock = q.lock, kind = q.kind, needs = q.needs, state = q.state, foot = q.foot;
     return '<button type="button" class="kc-node ' + state + " " + cls + '"' + attrs("node", id, ' data-t="' + esc(t.name) + '"') + ' aria-pressed="' + own + '"' + blocked(gate || lock) +
       '><span class="kc-node-k">' + typeBadge(kind) + slotBadge(n) + (n.keystone ? '<span class="kc-keytag">Keystone</span>' : "") + (n.cost ? '<span class="kc-flame">' + n.cost + " Flame</span>" : "") + needBox(n) + "</span><b>" + esc(n.name) + "</b>" +
-      (n.upgradesName ? '<span class="kc-node-u">of ' + esc(n.upgradesName) + "</span>" : "") + needs + '<span class="kc-node-t">' + esc(n.text) +
+      (n.upgradesName ? '<span class="kc-node-u">of ' + esc(n.upgradesName) + "</span>" : "") + needs + '<span class="kc-node-t">' + ruleLines(n.text) +
       '</span><span class="kc-node-f">' + esc(foot) + "</span></button>";
   }
 
@@ -3509,7 +3516,7 @@
     function item(it, tick) {
       var key = it.name, done = !!P.once[key];
       return '<details class="kc-pitem' + (done ? " done" : "") + '"><summary>' + (tick ? '<span class="kc-ptick">' + pb("once:" + key, done ? "✓" : "", done ? "on" : "", "Tick when used") + "</span>" : "") + "<b>" + esc(it.name) + "</b>" + slotBadge(it) + needBox(it) +
-        (it.sub ? '<span class="kc-card-s">' + esc(it.sub) + "</span>" : "") + "</summary>" + (it.text ? "<p" + kwin(it.sub && it.sub.split(" · ").pop()) + ">" + esc(it.text) + "</p>" : "") + "</details>";
+        (it.sub ? '<span class="kc-card-s">' + esc(it.sub) + "</span>" : "") + "</summary>" + (it.text ? "<p" + kwin(it.sub && it.sub.split(" · ").pop()) + ">" + ruleLines(it.text) + "</p>" : "") + "</details>";
     }
     function grp(title, hint, list) {
       if (!list.length) return "";

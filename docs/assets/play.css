@@ -784,6 +784,8 @@
 /* your own side's card: six numbers in a row, the stance in two lines, the rest by name */
 .kp-pop:not(.kp-sheet):has(> .kp-sc-pc) { max-height: calc(100vh - 16px); box-sizing: border-box; } /* pointed at, it can't be scrolled */
 .kp-sc-pc .kp-fst { grid-template-columns: repeat(auto-fit, minmax(2.6rem, 1fr)); }
+#ksbd-play small .kp-line, #ksbd-play .kp-line { display: block; font-size: 1em; font-weight: 400 !important; margin-top: 0.4em; padding-left: 0.6em; border-left: 2px solid rgba(217,169,78,0.6); }
+#ksbd-play .kp-line b { margin-right: 0.25em; }
 .kp-sc .kp-kform { display: flex; gap: 0.55rem; align-items: center; margin-top: 0.6rem; padding: 0.4rem 0.55rem; border: 1px solid #8a6530; border-radius: 4px; background: rgba(217,169,78,0.12); font-size: 0.72rem; line-height: 1.4; }
 .kp-sc .kp-kform > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .kp-sc .kp-kform b { color: #fff0d0; margin-right: 0.15rem; } .kp-sc .kp-kform .kg-i { flex: none; font-size: 1.35rem; color: #f7d987; }
