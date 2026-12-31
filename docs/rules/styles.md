@@ -499,7 +499,7 @@ The oldest martial art in existence. An angel is a flame wearing a suit of armou
 
 ??? note "Design note"
 
-    The lore says angels moved this way when they fought lesser gods, and that Aguray Mat is a shield of holy fire shaped like a blossoming flower. The stages of the true form, the price in maximum HP, and the Holy Plum Blossom as the height of Aguray Mat are this game's own reading.
+    The lore says angels moved this way when they fought lesser gods, and that Aguray Mat is a shield of holy fire shaped like a blossoming flower. The comic also gives that flower the name Holy Plum Blossom, and shows its price: the angel who opens it burns away his own soul. The stages of the true form, paying that price in maximum HP, and the smaller petals are this game's own reading.
 
 **The way out.** Climb the middle, one stage at a time, and each stage opens the two wings beside it. Aguray Mat's petals open in any order. You don't need any of this to show your true form in a fight.
 { #the-way-out }

@@ -18,10 +18,6 @@ Jadis's abusive demiurge father. She killed him and took his Key ([TV Tropes: De
 
 ## Angels
 
-### 10 Vigilant Gaze Purges the Horizon
-
-Leads the angels gathered at **Koss's Workshop**, the angels' Concordance; the official Throne map puts it out on the disc. A Root traditionalist who nonetheless sympathizes with White Chain, and calls her "sister". His true form is griffin-like and his Fierce Horse Soul makes him a strong fighter; he is also famously long-winded. He carried Nyave out to sea ([TV Tropes: Angels][tvtangels]; [Fandom: 10 Vigilant Gaze][f-vigilant]).
-
 ### 12 Questioning Fate
 
 An angel named in the cast lists, with no further detail in the sources.
@@ -179,5 +175,4 @@ The seven Ebon devils who rule devilkind from crimson thrones "in imitation of t
 [f-felicia]: https://killsixbilliondemons.fandom.com/wiki/Lucky_Felicia
 [f-oscar]: https://killsixbilliondemons.fandom.com/wiki/Dhuutholmel
 [f-ryo]: https://killsixbilliondemons.fandom.com/wiki/Ryo_ten_Ryam
-[f-vigilant]: https://killsixbilliondemons.fandom.com/wiki/10_Vigilant_Gaze_Purges_the_Horizon
 [f-yemmod]: https://killsixbilliondemons.fandom.com/wiki/Yemmod
