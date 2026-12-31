@@ -6014,6 +6014,7 @@
     if (a.has && a.has["All or Nothing"] && o.declared) put(Math.ceil(a.T / 2), "All or Nothing", CUTTING);
     if (o.line && o.line.id === t.id) put(o.line.n, "The Line", CUTTING);
     if (o.hands) { dmg += handsDmg(a, o); notes.push("the killing blow +" + handsDmg(a, o)); }
+    if (a.nail && a.side !== t.side) { dmg += a.T + 2; notes.push(a.nail + " +" + (a.T + 2)); a.nail = null; } // the Grudge nail (play-items.js)
     if (o.road) { dmg += o.road; notes.push((gtag(a, "roadAll") ? "Every Mile Behind It +" : "Road Behind the Blow +") + o.road); }
     if (o.seenDmg) { dmg += o.seenDmg; notes.push("Seen That Before +" + o.seenDmg); }
     if (o.pierce) pen += o.pierce;
@@ -9324,7 +9325,7 @@
   function alliesFor(a, u) {
     if (takesWager(a, u)) return [];
     var pcs = sideOf("pc");
-    return a.picker === "downed" ? fallenBy(u).filter(function (x) { return u.F >= rescueCost(x); })
+    return a.picker === "downed" ? fallenBy(u).filter(function (x) { return a.item || u.F >= rescueCost(x); }) // an item needs no Flame
       : a.picker === "gally" ? pcs.filter(function (x) { return (x !== u || (typeof a.gme === "function" ? a.gme(u) : a.gme)) && !x.crew && (a.gname === "Lend the Skin" ? canLend(u).indexOf(x) >= 0 : band(x, u) <= a.gr); })
       : a.picker === "ally" ? pcs.filter(function (x) { return x !== u && !x.crew && band(x, u) <= 1; }) : [];
   }
@@ -20711,7 +20712,7 @@
     resolve: function (h) { return (h.attrs || {}).Resolve || 2; }, creator: CREATOR,
     state: function () { return G; }, saveSetup: saveSetup, render: render, log: log, usable: function (n) { return genUsable(afx(n)); }, level: function (n) { var s = afx(n); return playLevel(n) || s && s.s === "story"; }, dup: function (src, n) { return !!AFX[src + "::" + n]; },
     fight: { handFree: handFree, ACTIONS: ACTIONS, TEXT: TEXT, SLOTS: SLOTS, ICONS: ICONS, nm: nm, byId: byId, alive: alive, dist: dist, band: band, reachOf: reachOf, guardOf: guardOf, areaArmor: areaArmor, damage: damage, diceOne: diceOne, sip: sip, addFlame: addFlame, setStatus: setStatus, clearStatus: clearStatus, bad: bad, sideOf: sideOf, zones: ZS, gv: gv,
-      moveGone: moveGone, canMove: canMove, step: stepUnit, addHaz: addHaz, pushAway: pushAway, foeTarget: foeTarget, first: first, needAct: needAct, askModal: askModal, settle: settleScars, aiDo: aiDo, gRun: gRun, gAvail: gAvail, cost: gCost, spell: genParts } });
+      moveGone: moveGone, canMove: canMove, step: stepUnit, addHaz: addHaz, pushAway: pushAway, foeTarget: foeTarget, first: first, needAct: needAct, pullToward: pullToward, showUp: showUp, fallenBy: fallenBy, getUp: getUp, askModal: askModal, settle: settleScars, aiDo: aiDo, gRun: gRun, gAvail: gAvail, cost: gCost, spell: genParts } });
   registerRoster();
 
   // campaigns: the builder, and the one being played

@@ -210,7 +210,7 @@ A relic is a weapon, piece of armour or object with a name, a history and power 
 
 | Artifact rating | What you have |
 | --- | --- |
-| **1: Wonder** | A useful or one-use marvel with no combat stats: a compass that points to a door, a vault in an egg, a mask that remembers faces |
+| **1: Wonder** | A useful or one-use marvel with no combat stats: a compass that points to a door, a vault in an egg, a mask that remembers faces. See [Wonders](wonders.md) |
 | **2: Relic** | A relic weapon, armour piece or worn object, with powers up to Tier III |
 | **3: Great relic** | A relic of legend, with powers up to Tier V and a **legend power** |
 
@@ -247,10 +247,26 @@ The tag after each name is the [turn slot](combat.md#turn-slots) it uses. *Move*
 | **Bottled furnace** · Action | Thrown to Short: that spot burns until the fight ends, a Lingering hazard that deals 2 damage |
 | **Heaven-fisher's net** · Action | One foe at Short is Immobile until the end of its next turn |
 | **Thunder egg** · Action | Thrown to Short: a Burst; everyone else in it is pushed 1 band away from you |
+| **Grudge nail** · Move | Scratch a name on it: your next Strike that hits this fight deals your Tier + 2 more damage |
+| **Bell-metal biscuit** · Move | Eat it, and your skin rings like a bell: +2 Armor until the start of your next turn |
+| **Unforgivable word** · Move | Unfold the paper and read it out: one foe at Short has Hatred of you until the end of its next turn |
+| **Widow's marbles** · Action | Thrown to Short: a Burst; everyone in it is knocked Prone |
+| **Bottled silence** · Action | Thrown to Short: one foe is Sealed until the end of its next turn |
+| **Tattletale powder** · Action | Thrown to Short: one foe stops being Concealed or invisible, and is Vulnerable until the end of its next turn |
+| **Hungry knot** · Action | A knot tied in nothing, thrown to Short: everyone else within Short of that spot is pulled into it |
+| **Undertaker's refund** · Move | A coin under the tongue of an ally at Close who's at 0 HP: they get up with a quarter of their full HP. It costs no Flame. *Rare* |
 | **Pilgrim's wraps** · Outside a fight | Heal 1d6 + 1 HP, but not past your Wounds. You can use one after each fight |
 | **Papers of an honest man** · Outside a fight | Get past one guard or gate that checks who you are |
 | **Lullaby powder** · Outside a fight | In food or drink, puts one ordinary person to sleep until morning |
 | **Locksmith's regret** · Outside a fight | A stick of wax that opens one ordinary lock, without a roll |
+| **Gecko-priest's spit** · Outside a fight | A paste for your hands and feet. For a scene, you climb any wall or ceiling without a roll |
+| **Drowned man's last breath** · Outside a fight | A knotted bladder of air: for an hour, you breathe under water or anywhere else there's no air |
+| **Obedient rope** · Outside a fight | Thirty paces of rope that climbs, ties and unties itself where you tell it. At sunrise it's string |
+| **Quarrel in a box** · Outside a fight | Open it and walk away. Two voices argue inside until somebody comes to see, and the nearest guards do |
+| **Borrowed face** · Outside a fight | Warm wax. Press it to somebody's face and then to yours, and you look like them until sunset. It doesn't do their voice |
+| **Candle for the dead** · Outside a fight | Light it beside a body. Before it burns down, the dead person answers three questions truthfully, as far as they know |
+| **Letter to be burned** · Outside a fight | Write it and burn it. It turns up in the hand of the person it's addressed to, in any world |
+| **Tinker god's paste** · Outside a fight | Mends one broken thing you can hold, as good as new. It doesn't work on relics |
 
 *Rare* ones are never simply bought: finding one is a roll or a story.
 

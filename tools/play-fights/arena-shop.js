@@ -28,7 +28,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   const c = await phone(), p = await c.newPage(); await p.goto(U + '/app/'); await begin(p, { cutter: 'me' }, 'solo');
   const K = Object.keys((await arena(p)).heroes)[0], purse = async () => (await arena(p)).purse[K] || 0;
   A.equal(await purse(), 0); await press('[data-arena=shop]', p); await p.locator('.kpar-shop').waitFor(); A.equal(await p.locator('.kpar-shelf [data-arena=buy]:not([disabled])').count(), 0, 'nothing without guilders');
-  const shelf = await p.evaluate(() => KSBDPlay.campaigns.arena.shelf()); A(shelf.length >= 15); A(shelf.every(x => x.cost > 0 && x.says)); A(!shelf.some(x => /Breath pearl|Paper martyr/.test(x.name)), 'rare ones are not for sale');
+  const shelf = await p.evaluate(() => KSBDPlay.campaigns.arena.shelf()); A(shelf.length >= 15); A(shelf.every(x => x.cost > 0 && x.says)); A(!shelf.some(x => /Breath pearl|Paper martyr/.test(x.name)), 'rare ones are not for sale'); A(shelf.some(x => x.id === 'knot') && !shelf.some(x => x.id === 'word'), 'nothing that needs an ally, alone');
   A.equal(await p.locator('.kpar-shelf > li').count(), shelf.length); await p.keyboard.press('Escape'); A.equal(await p.locator('.kpar-shop').count(), 0);
   A.match(await win(p, 3), /\+19 guilders each, 9 of them for winning in 3 rounds/); A.equal(await purse(), 19); A.match(await text(p), /\+19 guilders each/); await shot('phone-gates', p);
   await win(p, 6); A.equal(await purse(), 29, 'no bonus from the sixth round'); await win(p, 9, 'purse'); A.equal(await purse(), 59); A.match(await text(p), /Your prize: 20 guilders\./);
@@ -53,7 +53,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
 
   // ---- a party on a computer
   const c1 = await wide(), W = await c1.newPage(); await W.goto(U + '/app/'); await begin(W, { cutter: 'me', monk: 'me', angel: 'ai', white: 'ai' }, 'party'); await win(W, 3); await win(W, 2, 'purse');
-  const ks = Object.keys((await arena(W)).heroes); A.equal(ks.length, 4); const pw = (await arena(W)).purse; ks.forEach(k => A.equal(pw[k], 19 + 22 + 20)); await shot('wide-gates', W);
+  const ks = Object.keys((await arena(W)).heroes); A.equal(ks.length, 4); A(await W.evaluate(() => KSBDPlay.campaigns.arena.shelf().some(x => x.id === 'word' && x.cost === 10)), 'a party can buy it'); const pw = (await arena(W)).purse; ks.forEach(k => A.equal(pw[k], 19 + 22 + 20)); await shot('wide-gates', W);
   await press('.kpar-do [data-arena=shop]', W); await press('[data-arena=shopfor][data-id="' + ks[1] + '"]', W); await press('[data-arena=buy][data-id=brew]', W); await shot('wide-shop', W);
   A.deepEqual(await bag(W, ks[1]), ['Herbal brew']); A.deepEqual(await bag(W, ks[0]), []); A.deepEqual([(await arena(W)).purse[ks[0]], (await arena(W)).purse[ks[1]]], [61, 49]); await press('[data-arena=shopshut]', W);
 

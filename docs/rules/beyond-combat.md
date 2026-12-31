@@ -92,7 +92,7 @@ Merits are outside resources: **Allies, Backing, Artifact, Command, Contacts, Fo
 - **Food has a price**: a student of [Demon Flips the Cart](styles/demon-flips-the-cart.md#the-furnace) eats for four. One dot of Resources covers it. Without one, feeding them each day takes a roll: hunting, begging, winning a bet, or robbing a kitchen.
 - **From the story**: the GM can still grant a Merit or a dot for free when the story hands you one, such as a gang that swears to you or a relic taken from a dead king.
 - The GM can threaten or complicate a Merit, but not just take it away.
-- **Artifact** gives a wonder, a relic or a great relic by rating. A relic's powers are awakened with XP as you bond with it (see [Relics](relics.md)). **Resources** buys consumables (see [Equipment](equipment.md)).
+- **Artifact** gives a [wonder](wonders.md), a relic or a great relic by rating. A relic's powers are awakened with XP as you bond with it (see [Relics](relics.md)). **Resources** buys consumables (see [Equipment](equipment.md)).
 
 ## Recovery
 

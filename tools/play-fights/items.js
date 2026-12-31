@@ -60,6 +60,24 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   await start(['Thunder egg'], [['rog', 1], ['rog', 1]]); u = await act('use:Thunder egg', { dest: s0.nearId }); A(u.foe.every(f => f.pos !== s0.nearId), 'pushed'); A.equal(u.pos, u.was); await shot('egg');
   await start(['Thunder egg']); await p.evaluate(() => { const g = KSBDPlay.state(), u = g.units.find(x => x.key === 'cutter'); g.units.find(x => x.side === 'foe').pos = u.pos; }); u = await act('use:Thunder egg', { dest: u.was }); A.notEqual(u.foe[0].pos, u.pos); // at your own feet
 
+  // ---- the January 2027 items
+  const see = fn => p.evaluate(fn);
+  await start(['Grudge nail', 'Bell-metal biscuit']); u = await act('use:Grudge nail'); r = await see(async () => {
+    const g = KSBDPlay.state(), u = g.units.find(x => x.key === 'cutter'), f = g.units.find(x => x.side === 'foe'), out = [u.nail]; f.pos = u.pos; f.Def = -50; f.intReady = false; g.log.length = 0; u.F = 20; await KSBDPlay._t.strike(u, f, 5, {}); out.push(u.nail, /Grudge nail \+3/.test(JSON.stringify(g.log))); return out; }); A.deepEqual(r, ['Grudge nail', null, true]);
+  await see(() => { KSBDPlay.state().turn.used = {}; }); await act('use:Bell-metal biscuit'); A.equal(await see(() => KSBDPlay.state().units.find(x => x.key === 'cutter').armorBonus), 2);
+  await start(['Unforgivable word']); u = await act('use:Unforgivable word'); A.deepEqual([u.foe[0].st, u.acts, u.moved], [['Hatred'], s0.acts, true]); A(await see(() => { const g = KSBDPlay.state(); return g.units.find(x => x.side === 'foe').hated === g.units.find(x => x.key === 'cutter').id; })); A.match(await can('use:Unforgivable word'), /used up|one item/);
+  await start(["Widow's marbles"], [['rog', 1], ['rog', 1]]); u = await act("use:Widow's marbles", { dest: s0.nearId }); A(u.foe.every(f => f.st.includes('Prone')), 'Prone'); A.equal(u.acts, s0.acts - 1);
+  await start(['Bottled silence']); u = await act('use:Bottled silence'); A.deepEqual([u.foe[0].st, u.acts, u.moved], [['Sealed'], s0.acts - 1, false]);
+  await start(['Tattletale powder']); await see(() => { KSBDPlay.state().units.find(x => x.side === 'foe').st.Concealed = { left: 99 }; }); u = await act('use:Tattletale powder'); A.deepEqual(u.foe[0].st, ['Vulnerable']);
+  await start(['Tattletale powder']); await see(() => { const f = KSBDPlay.state().units.find(x => x.side === 'foe'); f.def = Object.assign({}, f.def, { invisible: true }); }); A.equal(await can('use:Tattletale powder'), ''); await act('use:Tattletale powder'); A(await see(() => { const g = KSBDPlay.state(); return g.units.find(x => x.side === 'foe').lit > g.round; }), 'an invisible foe is seen');
+  await start(['Hungry knot'], [['rog', 1], ['rog', 1]]); u = await act('use:Hungry knot', { dest: s0.pos }); A(u.foe.every(f => f.pos === u.pos), 'pulled in'); A.equal(u.pos, u.was); await shot('knot');
+  await start(["Undertaker's refund"], [['rog', 1]], { cutter: 'me', monk: 'ai' }); A.match(await can("use:Undertaker's refund"), /no fallen ally/);
+  const mk = await see(() => { const g = KSBDPlay.state(), u = g.units.find(x => x.key === 'cutter'), m = g.units.find(x => x.key === 'monk'); m.pos = u.pos; m.HP = 0; m.down = true; u.F = 0; return m.id; });
+  await act("use:Undertaker's refund", { ally: mk }); r = await see(() => { const m = KSBDPlay.state().units.find(x => x.key === 'monk'); return [m.down, m.HP === Math.ceil(m.maxHP / 4), KSBDPlay.state().units.find(x => x.key === 'cutter').F]; }); A.deepEqual(r, [false, true, 0]);
+
+  // ---- a wonder can be handed out, and sits in the bag with its catch
+  r = await see(() => { KSBDPlay.ui.screen = 'setup'; KSBDPlay.ui.setup.party = { cutter: 'me' }; const e = KSBDPlay.bag.op({ op: 'award', what: 'item', to: 'cutter', item: 'wonder:Vault in an egg', n2: '' }), k = KSBDPlay.bag.packOf('cutter').items.map(x => x.k + ':' + x.of); KSBDPlay.ui.bag = 'cutter'; KSBDPlay._t.render(); const t = document.querySelector('.kpb').textContent; return [e, k.includes('wonder:Vault in an egg'), /The catch: Nothing alive/.test(t)]; }); A.deepEqual(r, ['', true, true]); await shot('wonder'); await see(() => { KSBDPlay.ui.bag = null; });
+
   // ---- the computer's heroes use them, one a turn, and nothing breaks
   r = await p.evaluate(async () => {
     const X = KSBDPlay, out = [], names = X.bag.D.use.filter(x => !x.out && x.name !== 'Paper talisman').map(x => x.name);
@@ -84,5 +102,9 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   const q = await ctx.newPage(); q.on('pageerror', e => errs.push(e.stack)); await q.goto(U + '/rules/creator/'); await q.locator('[data-act=template]').first().waitFor({ state: 'attached' });
   await q.evaluate(() => { const o = JSON.parse(localStorage['ksbd-creator-v1']); Object.assign(o, { name: 'Vo Ten', tab: 'gear', consumables: ["Liar's knucklebone", "Pilgrim's wraps"] }); localStorage['ksbd-creator-v1'] = JSON.stringify(o); }); await q.reload(); await q.locator('[data-act=cons]').first().waitFor({ state: 'attached' });
   const t = await q.evaluate(() => [...document.querySelectorAll('[data-act=cons]')].map(e => e.dataset.v || e.textContent).join('\n')); A.match(t, /Thunder egg/); A.doesNotMatch(t, /Breath pearl|Paper martyr/);
+  A.match(t, /Hungry knot/); A.match(t, /Obedient rope/); A.doesNotMatch(t, /refund/);
+  // ---- one dot of Artifact: a wonder from the list, or their own
+  await q.evaluate(() => { const o = JSON.parse(localStorage['ksbd-creator-v1']); o.merits = Object.assign({}, o.merits, { Artifact: 1 }); o.relicName = ''; localStorage['ksbd-creator-v1'] = JSON.stringify(o); }); await q.reload(); await q.locator('select[data-act=wonder]').first().selectOption('Jealous lamp');
+  A.match(await q.locator('body').textContent(), /The catch: Two people can't share it/); A.equal(await q.locator('[data-k=relicName]').first().inputValue(), 'Jealous lamp'); if (SHOTS) { await q.locator('select[data-act=wonder]').first().scrollIntoViewIfNeeded(); await q.screenshot({ path: path.join(SHOTS, 'items-creator.png') }); }
   A.deepEqual(errs, []); console.log('ok: costs, every new item, the computer, wraps in the arena, the creator'); await b.close(); srv.close();
 })().catch(e => { console.error(e); process.exit(1); });

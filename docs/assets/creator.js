@@ -1728,6 +1728,8 @@
       return mine.indexOf(k) >= 0 || /Devil Bound Merit/.test(x) && +(S.merits["Devil Bound"] || 0) > 0;
     });
   }
+  // the wonder from wonders.md whose name they've written, if it is one (a history can follow the name)
+  function wonder() { return artifactRating() !== 1 ? null : D.wonders.filter(function (w) { return S.relicName.toLowerCase().indexOf(w.name.toLowerCase()) === 0; })[0] || null; }
   function relicLabel() { var rs = relicSample(); return S.relicName || (rs ? rs.name : "Relic"); }
   function actionDots() { return D.actions.reduce(function (n, a) { return n + (+S.actions[a.name] || 0); }, 0); }
   function actionCap() { return { total: 6 + (S.tier - 1) }; }
@@ -3139,7 +3141,14 @@
     var art = artifactRating();
     if (!art) return '<p class="kc-hint">Relics come from the Artifact Merit (Life step): 1 is a wonder, 2 a relic, 3 a great relic. See <a href="' + RULES + 'relics/">Relics</a> and the <a href="' + RULES + 'relic-catalogue/">relic catalogue</a>.</p>';
     var h = '<label class="kc-field"><span>' + (art >= 2 ? "Relic" : "Wonder") + ': name and history</span><input data-k="relicName" value="' + esc(S.relicName) + '" placeholder="' + (art >= 2 ? "e.g. a broken heirloom blade" : "e.g. a compass that points to a door") + '"></label>';
-    if (art < 2) return h + '<p class="kc-hint">A wonder does one thing and has no powers. Artifact 2 gives a relic whose powers you awaken with XP.</p>';
+    if (art < 2) {
+      var w = wonder(), groups = [];
+      D.wonders.forEach(function (x) { if (groups.indexOf(x.group) < 0) groups.push(x.group); });
+      h = '<label class="kc-field"><span>Wonder</span><select data-act="wonder">' + opt("", "My own wonder (write it below)", !w) + groups.map(function (g) {
+        return '<optgroup label="' + esc(g) + '">' + D.wonders.filter(function (x) { return x.group === g; }).map(function (x) { return opt(x.name, x.name, w === x); }).join("") + "</optgroup>";
+      }).join("") + "</select></label>" + (w ? feat("Wonder", w.name, w.text + ". The catch: " + w.catch + ".") : "") + h;
+      return h + '<p class="kc-hint">A wonder does one thing and has no powers. See <a href="' + RULES + 'wonders/">Wonders</a>. Artifact 2 gives a relic whose powers you awaken with XP.</p>';
+    }
     var rs = relicSample();
     h += '<label class="kc-field"><span>Powers</span><select data-act="rsample">' + opt("", "My own relic (write its powers)", !rs);
     // Grouped by Path and faction, as on the catalogue page: the groups only help you find one.
@@ -3665,6 +3674,7 @@
     h += '<p class="fill">' + esc(ms.map(function (mm) { return mm + " " + S.merits[mm]; }).join(", ")) + "</p>";
     if (S.meritNotes) h += '<p class="fill small">' + esc(S.meritNotes) + "</p>"; else h += '<span class="wl"></span>';
     if (artifactRating() >= 2) h += '<h4>Relic powers <span class="hint">Tier + 2 XP · one a session</span></h4><p class="fill small">' + esc((S.relicName || (relicSample() ? relicSample().name : "")) + (relicMaterial() ? " (" + relicMaterial().name + ")" : "") + (relicTxt ? ": " + relicTxt : "")) + "</p>";
+    if (artifactRating() === 1 && S.relicName) h += '<h4>Wonder</h4><p class="fill small">' + esc(S.relicName + (wonder() ? ": " + wonder().text + ". The catch: " + wonder().catch + "." : "")) + "</p>";
     h += '<h4>Specialties <span class="hint">+1 die</span></h4>';
     var spx = S.specialties.filter(function (q) { return q.t.trim(); });
     if (spx.length) h += '<p class="fill">' + esc(spx.map(function (q) { return q.a + ": " + q.t; }).join(" · ")) + "</p>"; else h += '<span class="wl"></span>';
@@ -4063,6 +4073,7 @@
     } else if (a === "import") { importBuild(el.files[0]); return; }
     else if (a === "portrait") { loadPortrait(el.files[0]); return; }
     else if (a === "rmaterial") S.relic.material = el.value;
+    else if (a === "wonder") S.relicName = el.value;
     else if (a === "rsample") {
       if (lockedWhy("relic", ownedRelicPowers().map(function (p) { return p.name; })[0] || "")) { flash(el, "Your relic's awakened powers were bought before this level-up. Turn on GM override to change relic."); render(); return; }
       S.relic.sample = el.value; S.relic.powers = [];

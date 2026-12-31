@@ -45,6 +45,7 @@ def build(data):
         "spells": [{"name": s["name"], "text": s["text"]} for k, s in data["art"]["spells"].items() if k.split("|")[1] in reds and not k.startswith("Turn|")],
         "materials": {m["name"]: {"trait": m["trait"], "resonant": m["resonant"], "dissonant": m["dissonant"]} for m in r["materials"]},
         "legendCost": r["legendCost"],
+        "wonders": [{k: w[k] for k in ("name", "text", "catch")} for w in data["wonders"]],
         "relics": [{"name": s["name"], "rating": s["rating"], "item": s["item"], "material": s["material"], "resonates": s["resonates"], "dissonant": s["dissonant"], "gear": _gear(s, tags),
                     "powers": [{"name": p["name"], "tier": p["tier"], "type": p["type"], "slot": p["slot"] or "", "cost": p["cost"] or 0, "text": p["text"], "bonus": p.get("bonus"),
                                 "needs": [[a["n"] for a in g] for g in p["needs"]]} for p in s["powers"]]} for s in r["samples"]],
