@@ -15283,6 +15283,8 @@
     "Centipede Grip": "Centipede trick. +1 damage with a light weapon. First time: nobody saw that knife, so your Strike can't be clashed.",
     "Beetle's Back": "Interrupt, 1 Flame. Stone Beetle trick. When a Strike hits you, reduce the damage by your Tier. First time: halve it instead.",
     "Spider Climb": "Spider trick. Walls and ceilings count as high ground and never slow you. First time: a Strike from a wall or ceiling deals +Tier damage.",
+    "The Habit Deepens": "Your clan's obsession takes its second step.",
+    "Nothing Else Left": "Your clan's obsession takes its third step.",
     "Flicker Away": "Interrupt, 1 Flame. Once a round, when a Strike against you is over, hit or miss, move one band, ignoring Withdraw.",
     "Harry": "Interrupt, 1 Flame. When a foe at Close to your beast attacks you or an ally, your beast gets in the way and the attack takes a curse. Your next Strike against that foe gets +1 boon." };
   function passivesOf(u) {
