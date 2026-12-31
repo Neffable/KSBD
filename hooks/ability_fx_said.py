@@ -445,7 +445,7 @@ SAID = {
     "Once a round, when an attack misses you, your shade Presses the attacker with your bonus": [tag("shade", once="round")],  # The Shade Cuts
     "This gives you no Flame but lowers its Guard by 2": NOTE,  # so does this
     "This is on top of the one from Clean Line, and works without it": NOTE,  # lineUp
-    "For this Strike, treat its Guard as 2 lower and deal +2 damage": [A(guardMinus=2, dmg=2)],
+    "For this Strike, treat its Guard as 3 lower and deal +2 damage": [A(guardMinus=3, dmg=2)],
     "You can use this once per fight on each foe": [A(eachFoe=1)],
     "You gain 2 Flame, and your next Strike counts as your first of the fight again": [P("self", what="flame", n=2)],  # the sheathe does both
     "This also counts for any ability that triggers when you sheathe": NOTE,
@@ -456,7 +456,8 @@ SAID = {
     "Your first turn then has one action instead of two": NOTE,  # cutFirst does both
     "Once a fight, when a hit would defeat you, stay up at 1 HP until the end of your next turn": [tag("lifeCut", once="fight")],
     "At the start of that turn you gain 4 Flame, and your Strikes that turn can't miss": NOTE,  # lifeCut does it
-    "Once a round, when you use an interrupt, a foe at Close loses 1 Flame": [tag("cutMoment", once="round")],
+    "Also, once a round, when you use any interrupt, a foe at Close loses 1 Flame": [tag("cutMoment", once="round")],
+    "From Tier II, it loses 4 instead": [rider("Cut the Thread", set={"drain": 4}, **iff("tier:2"))],
     "Once a fight, study a foe you can see, however far away: you and your allies learn its Tier, Defense and Armor": [P("foe", r=9, learn="seam")],
     "Your next Strike that hits it this fight ignores its Armor": [hexed("foe", 9, "fight", P("pierceIn", n=99, uses=1, **iff("@me")))],
     # a Strike at yourself can be clashed anyway, so that one keeps its own button

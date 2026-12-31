@@ -40,8 +40,8 @@ def mod(g,t,**o):
     m=dict(pen=o.get('form',2)+(t>=4 and h('EI')))
     if h('CL') or h('AB'): m['line']=2 if h('CL') and h('AB') else 1
     if h('BR'): m['draw_cut']=True
-    if h('AN'): m['declared']=(t+1)//2
-    if h('TG'): m['under']=2
+    if h('AN'): m['declared']=(t+1)//2+1
+    if h('TG'): m['under']=3
     if h('SG'): m['press_aim']=4
     if h('ME') : m['cut_twice']=o.get('me',True)
     if h('LC'): m['life_cut']=True

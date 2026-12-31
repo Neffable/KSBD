@@ -4860,7 +4860,7 @@ class Fight(foe_moves.Moves):
         # Return to the Scabbard: spend an action for 2 Flame and to make the next Strike a "first Strike" again
         if (self.R['sheathe'] and u.has('Return to the Scabbard') and 'Return to the Scabbard' in u.loadout and acts >= 2
                 and t is not None and band(u, t) <= u.reach
-                and u.once['rts'] < (2 if u.has('Never Fully Drawn') else 1) and t is not None and not t.mob
+                and u.once['rts'] < 2 and t is not None and not t.mob
                 and (u.once['onecut'] and TUNE['one_cut'].startswith('fight') or u.once['bar'] or u.once['afsb'] or u.once['draw'])
                 and u.F + 2 >= self.guard_vs(u, t)
                 and t.HP > u.F + u.Edge):
@@ -5179,7 +5179,7 @@ class Fight(foe_moves.Moves):
 
     def under(self, u):
         """How far below Guard Through the Guard strikes."""
-        return 3 if u.has('Guard Means Nothing') else 2
+        return 3
 
     def draw_ready(self, u):
         """Draw and Cut works once, then again each time the blade is sheathed."""
@@ -5841,7 +5841,7 @@ class Fight(foe_moves.Moves):
             return go(3, 'Grab and Throw', [], also=lambda: self.push(u, t, 2, label='Grab and Throw'))
         if 'Cut the Thread' in u.loadout and F >= 2 and t.kind in ('elite', 'Legend') and t.F >= 2:
             def cut():
-                t.F = max(0, t.F - (4 if u.has('Unravel') else 2))
+                t.F = max(0, t.F - (4 if u.T >= 2 else 2))
             return go(2, 'Cut the Thread', [], also=cut)
         if 'Bind the Blade' in u.loadout and F >= 1 and (pressed or TUNE['bind_when'] != 'pressed') and not t.S('Weakened') and t.kind in ('elite', 'Legend', 'standard'):
             return go(1 if u.has('Bind the Blade B') else 2, 'Bind the Blade', 'Weakened', also=(lambda: self.disarm(t)) if u.has('Bind the Blade A') else None)

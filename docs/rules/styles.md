@@ -137,9 +137,9 @@ One act, perfected: cutting down your opponent. The tree rewards single, decisiv
 | I | **Clean Line** | Passive | Form | When you Press a foe, you gain a stack of *The Line* against it. Stacks last from turn to turn, but Pressing a different foe loses them and starts you over at 1. Your next Bladed Strike against that foe deals +1 damage for each stack. Then you lose them all, hit or miss. |
 | I | **Blade at Rest** | Passive · Bladed | Form | Your first Strike of the fight gets +1 boon. |
 | I | **Edge of Intent** | Upgrade of *First Cut* | Clean Line or Blade at Rest | A Declared Strike made in this Form ignores 1 more Armor. |
-| II | **All or Nothing** | Passive · Bladed | Edge of Intent | Your Declared Strikes deal extra damage equal to half your Tier (rounded up). |
-| II | **Return to the Scabbard** | Active · Action | Edge of Intent or Unhurried Feet | Once a fight, sheathe your blade mid-fight. You gain 2 Flame, and your next Strike counts as your first of the fight again. This also counts for any ability that triggers when you sheathe. |
-| II | **Through the Guard** | Active · Strike | All or Nothing or Return to the Scabbard | Strike one foe. For this Strike, treat its Guard as 2 lower and deal +2 damage. You can use this once per fight on each foe. |
+| II | **All or Nothing** | Passive · Bladed | Edge of Intent | Your Declared Strikes deal extra damage equal to half your Tier (rounded up), plus 1. |
+| II | **Return to the Scabbard** | Active · Action | Edge of Intent or Unhurried Feet | Twice a fight, sheathe your blade mid-fight. You gain 2 Flame, and your next Strike counts as your first of the fight again. This also counts for any ability that triggers when you sheathe. |
+| II | **Through the Guard** | Active · Strike | All or Nothing or Return to the Scabbard | Strike one foe. For this Strike, treat its Guard as 3 lower and deal +2 damage. You can use this once per fight on each foe. |
 | III | **Steady Grip** | Passive · Bladed | Through the Guard | Your Strikes get +4 to hit against a foe you Pressed this turn. |
 | III | **Cut Before the Bow** | Passive | Through the Guard or Afterimage | When a fight starts, move up to two bands and make a Strike before the first round. That Strike ignores Guard. Your first turn then has one action instead of two. |
 | III | **Ahead of the Blade** | Passive | Steady Grip or Cut Before the Bow | If you have more Flame than a foe once you've Pressed it, gain a stack of *The Line* against it. This is on top of the one from *Clean Line*, and works without it. |
@@ -156,7 +156,7 @@ One act, perfected: cutting down your opponent. The tree rewards single, decisiv
 | II | **Afterimage** | Interrupt | Return to the Scabbard or Two Steps | When an attack misses you, leave a shade behind and move one band away. |
 | III | **Already Gone** | Passive | Afterimage or Draw the Line | Once a round, when an attack misses you, move one band away. This doesn't use your interrupt. |
 | III | **The Shade Cuts** | Passive | Cut Before the Bow or Already Gone | Once a round, when an attack misses you, your shade Presses the attacker with your bonus. This gives you no Flame but lowers its Guard by 2. |
-| III | **Between Moments** | Interrupt | Ahead of the Blade or The Shade Cuts | Once a round, act out of turn order right after an ally. |
+| III | **Between Moments** | Interrupt | Ahead of the Blade or The Shade Cuts | Once a round, act out of turn order right after an ally. Also, once a round, when you use any interrupt, a foe at Close loses 1 Flame. |
 | IV | **Imperceptible** | Passive | Between Moments or Cut the Word | No interrupts can be used against you during your turn, except for a clash of wills. |
 
 **Branch: Severance** (control). Keystone **Sever Fate**.
@@ -164,7 +164,7 @@ One act, perfected: cutting down your opponent. The tree rewards single, decisiv
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Find the Seam** | Active · Free | Form | Once a fight, study a foe you can see, however far away: you and your allies learn its Tier, Defense and Armor. Your next Strike that hits it this fight ignores its Armor. |
-| I | **Cut the Thread** | Gambit · Bladed (2 Flame) | Half-Step or Find the Seam | The target loses 2 Flame. |
+| I | **Cut the Thread** | Gambit · Bladed (2 Flame) | Half-Step or Find the Seam | The target loses 2 Flame. From Tier II, it loses 4 instead. The cut also ends one ongoing Art effect on it. |
 | II | **Sever Reach** | Passive · Bladed | Cut the Thread | Your Strikes reach Short. |
 | II | **Draw the Line** | Active · Action · Bladed | Two Steps or Sever Reach | Cut a line across one band within Short. Until your next turn, a foe that crosses it or attacks across it takes damage equal to your Tier and its move ends there. |
 | III | **Cut the Tendon** | Gambit · Bladed (2 Flame) | Draw the Line | A target within your reach is Immobile. |

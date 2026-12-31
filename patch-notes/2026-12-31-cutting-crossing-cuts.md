@@ -5,5 +5,10 @@
 - **The Art of Cutting:** *Meti's Infinite Edge* deals its damage twice on a crit or on any Declared Strike that hits. *Unbroken Stream* is part of it now.
 - **The Art of Cutting:** *Two Steps*, *Already Gone*, *The Shade Cuts* and *Ahead of the Blade* each work alone, without the ability they used to improve.
 - **The Art of Cutting:** *Divide the Many* is now called *Steady Grip* and does the same.
-- **The Art of Cutting:** *Ryam's Lesson*, *Guard Means Nothing*, *Never Fully Drawn*, *Sever the Distance*, *Unravel* and *Cut Between Moments* are gone.
+- **The Art of Cutting:** *All or Nothing* deals 1 more damage. *Ryam's Lesson* is part of it now.
+- **The Art of Cutting:** *Through the Guard* treats Guard as 3 lower, not 2. *Guard Means Nothing* is part of it now.
+- **The Art of Cutting:** *Return to the Scabbard* works twice a fight. *Never Fully Drawn* is part of it now.
+- **The Art of Cutting:** from Tier II, *Cut the Thread* takes 4 Flame and ends one ongoing Art effect. *Unravel* is part of it now.
+- **The Art of Cutting:** *Between Moments* also takes 1 Flame from a foe at Close when you use an interrupt. *Cut Between Moments* is part of it now.
+- **The Art of Cutting:** *Sever the Distance* is gone.
 - **Mathra** learns *Through the Guard* and *Steady Grip* at Tier III, not *Two Steps*.

@@ -1778,7 +1778,12 @@ def read_ability(name, typ, slot, cost, text, upgrades=None, tree=None, verb=Non
     trick = re.match(r"(Lizard|Panther|Bat|Moth|Spider|Viper|Toad|Centipede|Wolf|Stone Beetle|Scorpion|Wasp|Fox) trick\. ", text) if tree == "The Shadow Arts" else None
     if trick:
         text = text[trick.end():]
+    twice = text.startswith("Twice a fight, ")  # read as once a fight, with a second use
+    if twice:
+        text = "Once" + text[5:]
     r = Reader(name, typ, slot, cost, text, upgrades, verb).run()
+    if twice:
+        r.fx.append({"x": "rider", "to": name, "uses": 2})
     spec = {"t": typ[0] if typ != "Stance" else "S", "s": r.status()}
     if trick:
         spec["clan"] = trick.group(1)
