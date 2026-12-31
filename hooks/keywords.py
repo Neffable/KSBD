@@ -45,7 +45,7 @@ FEATURES = {
 # style: [(name, spellings, the bold label its rule starts with, sentences to take)],
 # or [(label, up to which sentence, sentences to skip)] when it takes more than one rule
 STYLES = {
-    "Pankrash Circle Fighting": [("Still", ["Still", "Stillness"], "Stillness", 2), ("The Turn", ["the Turn", "The Turn", "a Turn"], "The Turn", 3)],
+    "Pankrash Circle Fighting": [("Still", ["Still", "Stillness"], "Stillness", 2), ("The Turn", ["the Turn", "The Turn", "a Turn"], [("The Turn", 1, 0), ("Enough", 2, 0), ("Too little", 1, 0)], 0)],
     "Empty Palms": [("Palm of air", ["palm of air", "palms of air"], "Palms of air", 2), ("Flurry", ["flurry", "palms", "palm"], "The flurry", 3)],
     "Krayu Mat and Aguray Mat": [
         ("True form", ["true form", "stage", "stages"], "The true form", 2), ("Wings", ["Wings"], "1. Wings", 2), ("Burning Crown", ["Burning Crown"], "2. Burning Crown", 3),

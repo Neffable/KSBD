@@ -4118,6 +4118,8 @@ Seven ways of buying through the rings were played against four through the old 
 
 `python3 tools/combat-sim/pankrash_rings.py` runs the table for both trees. `pankrash.py` still plays the branches one by one.
 
+**The Form, shortened.** On 31 December 2026 "you can't be pushed, pulled or knocked Prone" left the Form and became *Not One Step*, a Tier I ability. Play mode's own fights, 40 for each of three groups in each of four encounters, were played with it and without it on the same dice. The share of fights won was the same in every one, and a party ended with at most 2 points less HP. One matchup cares a lot: a lone Tier III fighter in the Prison of Air ends with 97% HP with it and 66% without.
+
 ## Crashing Wave as currents
 
 On 31 December 2026 [Invincible Heavy Crashing Wave](styles.md#invincible-heavy-crashing-wave) lost its three branches. Its abilities lie on four currents that meet and split on the way down, and in a fight each one works only while your Depth is at least its Tier. Of its 34 abilities 20 are left: six went into others and eight are gone. That gives more for the same XP, so the test compares fighters with the same XP: 9, 17, 32, 49 and 66 at Tiers I to V, on top of the Form.
