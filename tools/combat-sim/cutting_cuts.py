@@ -1,6 +1,6 @@
-"""The Art of Cutting as straight cuts that cross (rows of 4, 3, 4, 3, 4, 3, 4, then three keystones), by route, against its three branches of the day before and Sword Law, for the same XP.
+"""The Art of Cutting as straight cuts that cross (rows of 3, 4, 5, 4, 3, 4, 3, 4, then three keystones), by route, against its three branches of the day before and Sword Law, for the same XP.
 
-python3 tools/combat-sim/cutting_cuts.py N [hard] [plans] [form=1] [crit]   levers: form=1 (First Cut ignores 1 Armor, not 2), crit (Meti's Infinite Edge only on a crit)
+python3 tools/combat-sim/cutting_cuts.py N [hard] [plans] [form=1]   form=1: First Cut ignores 1 Armor, not 2
 
 Not played: movement, reach, control (Cut the Thread, the Severance gambits), interrupts from the tree, the capstone.
 """
@@ -11,14 +11,16 @@ import builds as b
 A=sys.argv[1:]; N=int(A[0]); hard='hard' in A; FORM=1 if 'form=1' in A else 2; sys.argv=[sys.argv[0]]
 import sword_swings as s, pilgrim as p, diamond_soul as ds
 b.TWICE[0]=10
-ROWS=[['CL','BR','HS','FS'],['EI','UF','CT'],['AN','RS','TS','SR'],['TG','AI','DL'],['SG','CB','AG','TE'],['AB','SH','OS'],['LC','BM','CW','SP'],['ME','IM','SF']]
-T=[1,1,2,2,3,3,3,4]; KEY={'ME','IM','SF'}
-TI={n:T[i] for i,r in enumerate(ROWS) for n in r}; TI['CAP']=5
+ROWS=[['CL','HS','FS'],['EI','BR','UF','CT'],['AN','RY','TS','SR','UN'],['TG','RS','AI','DL'],['GM','ND','CM'],['SG','CB','AG','TE'],['AB','SH','OS'],['LC','BM','CW','SP'],['ME','IM','SF']]
+T=[1,1,2,2,3,3,3,3,4]; KEY={'ME','IM','SF'}
+TI={n:T[i] for i,r in enumerate(ROWS) for n in r}; TI['CAP']=5; TI['US']=4
 NEED={n:set() for n in TI}
-for i in range(7):
-    for j,n in enumerate(ROWS[i]):
-        for l in ((j-1,j) if len(ROWS[i])==4 else (j,j+1)):
-            if 0<=l<len(ROWS[i+1]): NEED[ROWS[i+1][l]].add(n)
+for a,c in zip(ROWS,ROWS[1:]):
+    for k,n in enumerate(a):
+        for w in (-1,1):
+            q=k+(w+len(c)-len(a))//2
+            if 0<=q<len(c) and n+c[q] not in ('RSGM','AIND'): NEED[c[q]].add(n)
+NEED['US']={'ME'}
 ok=lambda n,g: len(KEY&g)>=2 if n=='CAP' else not NEED[n] or bool(NEED[n]&g)
 def buy(order):
     got,sp,out=[],6,{}
@@ -31,27 +33,26 @@ def buy(order):
             got.append(n); sp+=c
         out[t]=list(got)
     return out
-PL={'left edge':'CL EI BR AN TG SG AB LC ME CB RS BM IM CAP AG',
- 'middle':'BR EI CL AN TG RS SG CB AB BM ME LC IM CAP SH',
- 'steps':'HS UF CL EI RS TG AI CB AG SH AN BM IM ME LC CAP AB SG',
- 'right':'FS CT CL EI SR AN DL TG TE OS SP CW SF IM CAP SG'}
+PL={'left edge':'CL EI AN TG GM SG AB LC ME US CB RY BR BM IM CAP',
+ 'left middle':'CL EI RY TG GM SG CB AB BM ME US LC BR AN IM CAP',
+ 'steps':'HS CL EI UF TS AI RY CM AG SH AN BM IM ME CAP TG GM US',
+ 'right':'FS CT CL EI UN DL SR CM TE OS AN SP SF CW IM CAP TG GM'}
 def mod(g,t,**o):
     h=lambda n:n in g
     m=dict(pen=o.get('form',2)+(t>=4 and h('EI')))
     if h('CL') or h('AB'): m['line']=2 if h('CL') and h('AB') else 1
     if h('BR'): m['draw_cut']=True
-    if h('AN'): m['declared']=(t+1)//2+1
-    if h('TG'): m['under']=3
+    if h('AN') or h('RY'): m['declared']=(t+1)//2*h('AN')+h('RY')
+    if h('TG'): m['under']=2+h('GM')
     if h('SG'): m['press_aim']=4
-    if h('ME') : m['cut_twice']=o.get('me',True)
+    if h('ME') : m['cut_twice']=True if h('US') else 'crit'
     if h('LC'): m['life_cut']=True
     return m
 V=[]
-ME='crit' if 'crit' in A else True
 for n,o in PL.items():
     pl=buy(o.split())
     if 'plans' in A: print(n,*[(t,' '.join(x)) for t,x in pl.items()],sep='\n  ')
-    b.BUILDS['x '+n]=lambda t,pl=pl: mod(set(pl[t]),t,me=ME,form=FORM); b.HOME['x '+n]='The Art of Cutting'; V.append('x '+n)
+    b.BUILDS['x '+n]=lambda t,pl=pl: mod(set(pl[t]),t,form=FORM); b.HOME['x '+n]='The Art of Cutting'; V.append('x '+n)
 V=['Cutting, branches']+V+['weave 1+2','weave 2+3','weave 3+4','weave 4+5']
 F=dict(party=b.MIXED,alone=ds.SOLO)
 if hard:
