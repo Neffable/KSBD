@@ -5262,6 +5262,51 @@ On 31 December 2026 the four Red subjects got [arts of their own](art.md#a-subje
 - ***The Field Obeys* costs a lone sorcerer 11 fights in 100** at Tier V: an action and 4 Flame early on is a lot when nobody covers for you. In a party it breaks even. *The Armour Stands Up* now has your damage bonus, since at first it hit too softly to be worth its price.
 - **What this can't show:** the computer never uses *Ride the Ground* or *Chained Together*, and seldom casts the spells that *Up to the Knees*, *Come Here*, *Written Orders* and *In Your Own Voice* improve. It rarely finds a good moment for *Down Is Where I Say*, *Every Blade Is Water* and *No Sound at All*. Those need a person. A fixed test checks that each one works.
 
+## The arts of Flesh, Mind, Heart and Soul
+
+On 1 January 2027 the four Red-White subjects got [arts of their own](art.md#a-subjects-own-art), so all twelve have one. They were tested the way the others were: 100 fights each, give or take about 6, with the computer playing everybody. The sorcerer is a Word-Smith here. In a party the fights are Deadly. Alone they're Hard at Tier III and Deadly at Tier V. At Tier V everybody starts with 5 Halo.
+
+| Wins in 100 | Tier III party | Tier III alone | Tier V party | Tier V alone |
+| --- | --- | --- | --- | --- |
+| **Flesh**: none of it | 72 | 92 | 97 | 93 |
+| The same XP elsewhere | 72 | 94 | 98 | 96 |
+| The upgrades | 72 | 92 | 97 | 97 |
+| *One Blood* | 71 | 92 | 96 | 96 |
+| *WITHER* | 74 | 93 | 96 | 96 |
+| With *Storey High* | | | 96 | 98 |
+| With *DIE* as well | | | 96 | 100 |
+| **Mind**: none of it | 79 | 88 | 96 | 82 |
+| The same XP elsewhere | 79 | 90 | 96 | 83 |
+| The upgrades | 83 | 94 | 95 | 88 |
+| *The Wrong Face* | 81 | 93 | 94 | 89 |
+| *Never Met Them* | 79 | 94 | 96 | 88 |
+| With *Come and Dream with Me* | | | 95 | 92 |
+| With *That Was Never Them* as well | | | 96 | 89 |
+| **Heart**: none of it | 73 | 90 | 97 | 84 |
+| The same XP elsewhere | 74 | 92 | 98 | 85 |
+| The upgrades | 73 | 89 | 97 | 84 |
+| *Swear It* | 75 | 89 | 97 | 84 |
+| *Every Door at Once* | 80 | 89 | 96 | 83 |
+| With *The Whole Room Loves You* | | | 97 | 87 |
+| With *Nobody Wants This* as well | | | 98 | 91 |
+| **Soul**: none of it | 76 | 89 | 94 | 76 |
+| The same XP elsewhere | 77 | 89 | 95 | 80 |
+| The upgrades | 76 | 90 | 96 | 77 |
+| *A Fair Offer* | 77 | 94 | 98 | 81 |
+| *One Fire* | 74 | 89 | 93 | 75 |
+| With *Out of the Body* | | | 96 | 89 |
+| With *The Bill* as well | | | 96 | 89 |
+
+- **In a party every version is within the test's error** of spending the XP elsewhere. A Tier V party with a Word-Smith wins nearly every one of these fights whatever they buy, so that column can't show much.
+- ***A Fair Offer* costs 3 Flame now.** At 2 it won a lone sorcerer 12 more fights in 100 than the upgrades did, for 5 XP. At 3 it's level.
+- ***Out of the Body* is the strongest of these alone**, about 12 more wins in 100. Its worth is the turn the foe spends getting its soul back. When we let the foe do it for one action, the keystone was worth nothing alone, so it keeps its price.
+- ***A Splinter* is the best upgrade alone**, 5 or 6 more wins in 100, because a foe with friends spends one attack on them.
+- ***The Whole Room Loves You* could make a fight last forever.** A flying foe with no Flame never won the clash, and the sorcerer couldn't reach it. A foe that's held off now gathers Flame for the next clash.
+- ***Come and Dream with Me* is a spell for the start of a fight.** When the computer cast it in round 3, instead of finishing a foe that was nearly down, a lone sorcerer won 12 fewer in 100. It doesn't do that any more, and so it hardly ever casts it alone.
+- **What this can't show:** the computer never uses *Somebody You Loved*, *Trade Eyes*, *Passenger* or *Name on Paper*. In these fights it never found a use for *Storey High* or *The Bill*, and hardly any for *It's Mutual*, *Fine Print* and *They Can Lean on It*. Those need a person. A fixed test checks that each one works.
+
+To run it again: `node tools/play-fights/art-fights.js <built site> <Tier> 100 deadly` with `ART=Flesh`, `Mind`, `Heart` or `Soul`, `HALO=5` for Tier V, and `SOLO=1` for one hero alone.
+
 ## Where Styles Meet
 
 On 1 January 2027 the abilities that need two styles got [a page of their own](where-styles-meet.md), with twelve new ones. Each was tested on a fighter who knows both halves: once with the ability, once with the same 4 or 5 XP spent elsewhere (which can go deeper into either style), and once with that XP kept. The foes and dice were the same each time, and the computer played everybody. The fights are Deadly, 150 for each number, give or take about 5.
@@ -5294,6 +5339,7 @@ Wins in 100, with it / XP elsewhere / XP kept:
 
 - The art of Space with people playing it: *Here and There* and *The Long Hall* above all.
 - The arts of Self, Sight and Time with people playing them: *The Blind Room*, *Leave It Behind* and *The River's Bed* above all.
+- The arts of Flesh, Mind, Heart and Soul with people playing them: *Out of the Body*, *The Bill*, *DIE*, *It's Mutual* and *Passenger* above all.
 - The arts of Stone, Steel, Paper and Air with people playing them: *Down Is Where I Say*, *Chained Together*, *Drop Them* and *Write One True Thing* above all.
 - The abilities on [Where Styles Meet](where-styles-meet.md) with people playing them: *Nobody Looks Up* above all.
 - Iron's Armor of 1 instead of 2: the win rates, and the gaps between Paths and between Iron's four Disciplines.

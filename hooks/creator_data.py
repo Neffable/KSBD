@@ -833,7 +833,7 @@ def art_crossings(top, art, words):
     for tier, name, wds, typ, eff, mark in rows[1:]:
         ws, tc = [w.strip() for w in plain(wds).split("+")], type_cell(typ)
         _need(len(ws) == 3 and all(w in words for w in ws) and ws[1] in colour and ws[2] in colour, ART_PAGE, f"the Words of {plain(name)}")
-        _need(tc and tc[0] == "Active" and slot_ok(tc[1]), ART_PAGE, f"the type of {plain(name)}")
+        _need(tc and tc[0] in ("Active", "Gambit", "Interrupt") and slot_ok(tc[1]), ART_PAGE, f"the type of {plain(name)}")
         cols = [colour[ws[1]], colour[ws[2]]]
         out.append({"name": plain(name), "tier": roman(tier), "xp": roman(tier) + 2, "words": ws, "verb": ws[0], "type": tc[0], "slot": tc[1], "cost": tc[2],
                     "colours": cols, "forbidden": cols[0] != cols[1], "text": plain(eff), "mark": "" if mark == "—" else plain(mark)})

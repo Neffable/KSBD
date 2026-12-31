@@ -13,9 +13,9 @@ Sorcery comes in two speeds:
 
 ??? note "Design note"
 
-    Ethan felt that sorcery shouldn't be a tree, so the Art trees were replaced by Words of the Art. There are 18 Words, 10 deepenings and 15 workings to choose from when you build a sorcerer, but a turn stays fast.
+    Ethan felt that sorcery shouldn't be a tree, so the Art trees were replaced by Words of the Art. There are 18 Words, 6 deepenings and 15 workings to choose from when you build a sorcerer, but a turn stays fast.
 
-    Ethan then asked for spells as deep to explore as the martial arts, so each subject is becoming [a small art of its own](#a-subjects-own-art). The White and the Red subjects have theirs. The Red-White ones still have their single *Deepened* line.
+    Ethan then asked for spells as deep to explore as the martial arts, so each of the twelve subjects got [a small art of its own](#a-subjects-own-art).
 
 ## How the Art works
 
@@ -30,7 +30,7 @@ Sorcery comes in two speeds:
 - Each verb and each subject is a **Word**, bought for **3 XP** in downtime, whatever its Tier. A Word's Tier is the lowest Tier that can learn it, and it needs a teacher or a written grammar.
 - **Verbs have no colour**: Cut works on Space as well as on Flesh. **Subjects have a colour**: White (the self, space, time and sight), Red (matter) or Red-White (other beings' bodies, minds and souls).
 - You may learn the subjects of your own colour (your Discipline's, or the colour you opened the Art with). A subject of a **second colour makes you a vatra**, which is forbidden (see [vatra](disciplines.md#art)), and the first one has to [come from somewhere](#a-new-colour). There's no Word for nothing: the Black Art has no subjects, and stays with villains, legends and the Seven.
-- **Deepening a Word** costs 3 XP more and needs a Tier two above the Word's own (Tier V at most). A deepened Word adds its *Deepened* line to every spell that uses it. Like a tree upgrade, it never takes a loadout slot. A subject with [an art of its own](#a-subjects-own-art), like Space, isn't deepened this way: you buy the abilities in its art instead, and it counts as deepened from the first one you learn.
+- **Deepening a Word** costs 3 XP more and needs a Tier two above the Word's own (Tier V at most). Only verbs are deepened: a deepened verb adds its *Deepened* line to every spell that uses it. Like a tree upgrade, it never takes a loadout slot. A subject has [an art of its own](#a-subjects-own-art) instead: you buy the abilities in it, and the subject counts as deepened from the first one you learn.
 - Every subject you know also gives its *Known* line, a small gift that's always on, mostly outside fights.
 
 **Spells**
@@ -119,10 +119,10 @@ Knowing any subject of a colour gives you that colour's Form, which you choose b
 | **Steel** | Red | I | You can tell what metal someone carries at Short, and a lock opens for you with a minute's work. | See [the art of Steel](#the-art-of-steel). |
 | **Paper** | Red | I | You can fold a paper messenger that flies a short message to anyone you know in the same city. | See [the art of Paper](#the-art-of-paper). |
 | **Air** | Red | II | Sound doesn't carry from your band unless you let it, and you can light or snuff any fire you see. | See [the art of Air](#the-art-of-air). |
-| **Flesh** | Red-White | I | After a fight, an ally you tend heals one more quarter of their HP. | Your Flesh spells add your Tier to the damage they deal and the HP they heal. |
-| **Mind** | Red-White | I | You can wear any face and voice for a scene. | +1 to your total in clashes of wills. |
-| **Heart** | Red-White | II | You can tell what a creature you've spoken with wants most, and what it fears. | Hatred and Pacified from your spells last one round longer. |
-| **Soul** | Red-White | III | You see a creature's atum: its Tier, whether it holds a Key, and how much Debt it owes and to whom. | Against a foe that owes Debt to anyone, your spells get +1 boon. |
+| **Flesh** | Red-White | I | After a fight, an ally you tend heals one more quarter of their HP. | See [the art of Flesh](#the-art-of-flesh). |
+| **Mind** | Red-White | I | You can wear any face and voice for a scene. | See [the art of Mind](#the-art-of-mind). |
+| **Heart** | Red-White | II | You can tell what a creature you've spoken with wants most, and what it fears. | See [the art of Heart](#the-art-of-heart). |
+| **Soul** | Red-White | III | You see a creature's atum: its Tier, whether it holds a Key, and how much Debt it owes and to whom. | See [the art of Soul](#the-art-of-soul). |
 
 ## Spells
 
@@ -286,7 +286,7 @@ Each subject's table gives the spell for every verb. A spell's Tier is the highe
 
 ## A subject's own art
 
-Some subjects go deeper than their six spells: the White ones, **Space**, **Self**, **Sight** and **Time**, and the Red ones, **Stone**, **Steel**, **Paper** and **Air**. Each has a small art of its own, with four upgrades, two spells of its own, a keystone and a last secret, and each is split into two halves.
+Every subject goes deeper than its six spells. Each has a small art of its own, with four upgrades, two spells of its own, a keystone and a last secret, and each is split into two halves.
 
 - You need the subject, and the spell an ability upgrades. Upgrades never take a loadout slot. The rest are prepared like spells and follow the same rules: they reach what they say, need a voice, and can't be clashed or parried by fighters.
 - Each ability costs its Tier + 2 XP, like a tree node, and a keystone costs 2 more. The keystone needs one upgrade from each half, whichever you like.
@@ -472,6 +472,94 @@ Self only ever works on you. **Shade** is what you leave behind when you move, a
 - **A moment behind** (*Weather*). Your voice arrives a moment after your lips move.
 - **The room breathes** (*No Sound at All*). Candles lean toward you, and no room you're in is ever quite silent. People hear breathing.
 
+## The art of Flesh
+
+*A body is a sentence. You can edit it.*
+
+**Mend** puts a body back together, and **Ruin** takes one apart. Whatever you mend has a price, and whoever you do it to keeps the scar.
+
+| Tier | Ability | Half | Type | Needs | Effect |
+| --- | --- | --- | --- | --- | --- |
+| II | **Clean Blood** | Mend | Upgrade of *Knit* | — | It also ends Bleeding, Poisoned and Weakened on the ally. |
+| II | **LOUDER** | Ruin | Upgrade of *PERISH* | — | On a hit, if the target can't be pushed the full band, or lands beside another foe, it takes your Tier in damage. So does one foe it hits. |
+| II | **STAY DOWN** | Ruin | Upgrade of *FALL* | — | Once a fight for each foe, standing up takes the target an action, not its free move. |
+| III | **Iron All the Way Through** | Mend | Upgrade of *Iron Skin* | — | Whoever you protect can stay iron until the end of their next turn. Every hit on them deals your Tier less damage, and they can't change band. |
+| III | **One Blood** | Mend | Active · Action (2 Flame) | Clean Blood or Iron All the Way Through | Join yourself to a willing ally within Short until the fight ends. Every hit on one of you is split evenly between you, after Armor. If one of you is defeated, the other takes twice your Tier in damage, ignoring Armor. You can be joined to one ally at a time. |
+| III | **WITHER** | Ruin | Active · Action (3 Flame) | LOUDER or STAY DOWN | Once a fight for each foe, roll against a foe within Short that isn't a mob. If you beat it, one of its limbs turns to dead wood until the fight ends. **An arm**: its hits deal your Tier less damage. **A leg**: it has no free move. |
+| IV | **Storey High** | Keystone | Active · Action (4 Flame) | Clean Blood or Iron All the Way Through + LOUDER or STAY DOWN | Once a fight, you or a willing ally within Short grow as tall as a house until the fight ends. A giant can't be pushed, knocked Prone or grabbed by anything smaller. Its Strikes reach Short, and when one hits, every other foe at the target's band takes half the damage. It can't use cover, be Concealed or go indoors. When the fight ends, the giant takes a Wound. |
+| V | **DIE** | Last secret | Active · Strike | Storey High | Once a fight, the word that most worlds forbid. A Strike at a foe within Short that is bloodied. On a hit, if its Tier isn't higher than yours, it dies. A Legend, or anything of a higher Tier, takes three times your Tier more damage. You can't use it to spare anybody. |
+
+**What it does to you**
+
+- **Quick to close** (*Storey High*). Wounds close when you look at them, sometimes over the arrow.
+- **The heavy voice** (*DIE*). Your ordinary voice is heavy. Animals and small children go quiet when you talk.
+
+## The art of Mind
+
+*It isn't there. Tell that to your legs.*
+
+**Mask** makes things that aren't there, and **Thread** pulls on what somebody's thinking. An illusion works until somebody stops to look at it, so give them no time.
+
+| Tier | Ability | Half | Type | Needs | Effect |
+| --- | --- | --- | --- | --- | --- |
+| II | **They Can Lean on It** | Mask | Upgrade of *Phantasm* | — | Until somebody sees through it, the illusion also works on your foes as a real feature. Choose cover, difficult ground or a hazard (your Tier in damage) when you cast it. Your side knows better, and only gets the good of it. |
+| II | **A Splinter** | Thread | Upgrade of *Mind Spike* | — | On a hit, once a fight for each foe, you leave a thought behind. The target's next attack before your next turn goes at whoever you choose, from everybody it can reach. |
+| III | **Which One Did You Hit?** | Mask | Upgrade of *Mirror Image* | — | If the attack misses, the illusion stays standing. Once a fight for each foe, that attacker's next attack on the person you protected hits the illusion and destroys it, whatever it rolls. |
+| III | **Sleepwalker** | Thread | Upgrade of *Lull* | — | While it's Pacified, the target walks one band where you say at the start of its turn, but never into danger it can see. If anybody hurts it, it wakes and the Lull ends. |
+| III | **The Wrong Face** | Mask | Active · Action (2 Flame) | They Can Lean on It or Which One Did You Hit? | Swap the looks of two creatures within Medium until the start of your next turn. An unwilling one resists with a clash of wills. Any foe that sets out to attack one of them goes for the other. The two themselves aren't fooled. |
+| III | **Never Met Them** | Thread | Active · Action (3 Flame) | A Splinter or Sleepwalker | Once a fight, win a clash of wills with a foe within Medium, and it forgets somebody you name. It can't target them or react to them until they attack it, or until the end of its next turn. It can't explain the gap either. |
+| IV | **Come and Dream with Me** | Keystone | Active · Action (4 Flame) | They Can Lean on It or Which One Did You Hit? + A Splinter or Sleepwalker | Once a fight, until it ends, your foes share your dream. When you cast it, and on each of your turns for free, add one feature at a band within Long, or take one of your dream's away: cover, high ground, difficult ground or a hazard (your Tier in damage). It's all real to them, and your side only gets the good of it. A foe can spend an action waking up, which lasts until your next turn. It ends if you're defeated. |
+| V | **That Was Never Them** | Last secret | Active · Free | Come and Dream with Me | Once a fight, at the start of your turn, name up to three creatures on your side. What everybody has been fighting was an illusion. Each of them has really been standing somewhere else within Long all along. One of them can be somebody defeated since your last turn, who is up again with a quarter of their HP. |
+
+**What it does to you**
+
+- **The slow reflection** (*Come and Dream with Me*). Your reflection is a little slow.
+- **A fond memory** (*That Was Never Them*). Your friends share a fond memory of you that never happened. You don't know what's in it.
+
+## The art of Heart
+
+*You don't have to be liked. You have to be felt.*
+
+**Love** pulls people closer, and **Dread** drives them off. Feelings don't come alone: when you give somebody one, somebody nearby catches it too.
+
+| Tier | Ability | Half | Type | Needs | Effect |
+| --- | --- | --- | --- | --- | --- |
+| II | **Come On, Then** | Love | Upgrade of *Kindle Courage* | — | Each ally you encourage can also move one band straight away, as long as it's toward a foe. |
+| II | **It's Catching** | Dread | Upgrade of *Dread Word* | — | On a hit, the fear spreads to every other foe at Close to the target that isn't of a higher Tier than you. |
+| III | **Couldn't Look Away** | Love | Upgrade of *Lovely and Terrible* | — | If the foe misses, it's drawn to you. Its next free move has to be one band toward you, if it can do that safely. |
+| III | **It's Mutual** | Dread | Upgrade of *Hate* | — | If you name one of its own friends, that friend gains Hatred of it as well, unless the friend is of a higher Tier than you. |
+| III | **Swear It** | Love | Active · Action | Come On, Then or Couldn't Look Away | Once a fight, you and a willing ally within Short swear to each other. Until the fight ends, when either of you is attacked with the other at Close, the other can take the attack for them without using an interrupt. The oath ends if you are ever further than Short apart. |
+| III | **Every Door at Once** | Dread | Active · Action (3 Flame) | It's Catching or It's Mutual | Once a fight, roll once against every foe at a band within Medium. The first thing each one you beat does on its next turn is run, as far from you as its free move takes it. They don't look where they're going. |
+| IV | **The Whole Room Loves You** | Keystone | Active · Action (4 Flame) | Come On, Then or Couldn't Look Away + It's Catching or It's Mutual | Once a fight, until it ends, a foe that wants to attack you has to win a clash of wills first, once on each of its turns. If it loses, it can't attack you this turn. Any foe you've hurt since you cast this is free of it, so choose who you hit. It ends if you're defeated. |
+| V | **Nobody Wants This** | Last secret | Active · Action | The Whole Room Loves You | Once a fight, until the start of your next turn, nobody can bring themselves to attack anybody. That goes for both sides, you too. People can move, talk, heal and leave. You make one offer aloud, and the GM says honestly which foes would take it. |
+
+**What it does to you**
+
+- **Three confessions** (*The Whole Room Loves You*). Strangers tell you things. You hear three confessions a week.
+- **Whose feeling is this** (*Nobody Wants This*). You can't always tell your own feelings from the ones in the room.
+
+## The art of Soul
+
+*Everything is owed. You can read the bill.*
+
+**Oath** holds people to what they've said and done, and **Flame** moves the fire inside them. Nothing here is free. If somebody gains, somebody pays, and you say who.
+
+| Tier | Ability | Half | Type | Needs | Effect |
+| --- | --- | --- | --- | --- | --- |
+| III | **Fine Print** | Oath | Upgrade of *Binding Terms* | — | Name two things it must not do. It pays the first time it does either, and again if it does the other. |
+| III | **Fed to the Fire** | Flame | Upgrade of *Burn the Atum* | — | You choose where the Halo goes: to you, or to an ally within Short. |
+| III | **A Fair Offer** | Oath | Active · Action (3 Flame) | Fine Print or Collateral | Once a fight for each foe, make an offer to a foe within Medium: leave this fight alive, with its word never to come back, or stay and be marked. The GM chooses for it, honestly. If it stays, the first hit on it each round until the fight ends deals your Tier more damage. A Legend never leaves. |
+| III | **One Fire** | Flame | Active · Action | Fed to the Fire or Light One from Another | Once a fight, you and a willing ally within Short put your Flame together until the fight ends. There's one pool: add them up, and either of you can spend from it. If one of you loses Flame, you both do. When it ends, split what's left. |
+| IV | **Collateral** | Oath | Upgrade of *Debt Transfer* | — | It works even if your ally owes nothing. Once a fight for each foe, you also call the debt in: the foe spends the first action of its next turn on nothing. |
+| IV | **Light One from Another** | Flame | Upgrade of *Rekindle* | — | Once a fight, you can use it on somebody defeated within Short. They get up with a quarter of their HP, and your own Halo goes out. |
+| IV | **Out of the Body** | Keystone | Active · Action (4 Flame) | Fine Print or Collateral + Fed to the Fire or Light One from Another | Once a fight, roll against a foe within Short. If you beat it, its soul stands beside it. The soul has no Armor and no Guard, and any hit on it is a hit on the foe. The foe can put it back by spending a whole turn on nothing else. A Legend needs only one action. |
+| V | **The Bill** | Last secret | Active · Action | Out of the Body | Once a fight, everything owed falls due. Everybody in the fight takes the damage of the hardest single hit they've dealt in it, ignoring Armor. That means both sides, and you as well. Anybody who hasn't hurt anybody takes nothing. |
+
+**What it does to you**
+
+- **The lit atum** (*Out of the Body*). Your atum shows faintly at all times. Anyone who can see it knows how strong you are.
+- **To the coin** (*The Bill*). You know to the coin what everyone you meet owes, and you can't lie about a debt, including your own.
+
 ## Crossings
 
 A **crossing** is a longer sentence: one verb and two subjects. You need all three Words, and then you buy it for its Tier + 2 XP. You prepare it like a spell. A crossing between two colours is **forbidden**: using it always counts as using both colours, and it leaves its own mark.
@@ -483,7 +571,15 @@ A **crossing** is a longer sentence: one verb and two subjects. You need all thr
 | II | **Burning Letter** | Open + Paper + Air | Active · Action (2 Flame) | Set your paper soldiers, your paper bird or your paper house alight, and send the fire to any band within Long. Roll once against the foes there: each one you beat takes twice your Tier in damage. Your friends there take it with no roll. The paper is gone. | — |
 | III | **Heart in Hand** | Cut + Space + Flesh | Active · Strike | A Strike at any foe you can see within Long, ignoring Armor and cover. On a hit, your hand is round its heart until the start of your next turn. The first time it attacks, you can spend your Will to squeeze once the attack is done: it takes that much plus your Tier in damage, ignoring Armor. | A thin white seam runs round your wrist and never closes. It shows that you're a vatra, even if you learned your second colour the hard way. |
 | III | **Yesterday's Sword** | Cut + Self + Time | Active · Strike | One wager, two blows at two different foes: one from where you stand, and one from where you stood at the start of your last turn. You roll for each. | — |
+| III | **Somebody You Loved** | Bind + Mind + Heart | Gambit (3 Flame) | On a hit, the target sees somebody it once loved in the place of one of your allies. It won't attack that ally until the end of its next turn, unless the ally attacks it first. | — |
+| III | **Get Up** | Shape + Flesh + Soul | Active · Action (2 Flame) | Once a fight, a foe that has died in this fight stands up and makes one Strike for you, with your Flame, at anybody it can reach. Then it falls down again. It doesn't work on a Legend, and people remember that you did it. | — |
+| III | **Trade Eyes** | Bind + Sight + Mind | Gambit (3 Flame) | On a hit, you see through its eyes and it sees through yours until the end of its next turn. Neither of you can attack the other, or use an interrupt against the other. Your friends can. | One of your eyes changes to the colour of the last pair you borrowed. |
+| III | **Passenger** | Open + Self + Soul | Active · Action | Step out of your body and into a willing ally within Medium. Until you step back, on any of your turns, you stay with them: your spells start from where they stand, and nobody can target you apart from them. Your body stands empty where you left it. It has no Defense, and hits on it are hits on you. If your ally is defeated, you're back in it. | You talk in your sleep, in other people's voices. |
+| III | **Keep the Blade** | Turn + Steel + Flesh | Interrupt | When you or an ally within Short is hit by a weapon, the body closes on it. Spend your Will. The hit still lands, but the attacker is Disarmed, and the weapon stays where it is until the attacker spends an action pulling it out. It works once a fight on each foe. | You have small scars that ring when they're tapped. |
+| III | **Name on Paper** | Bind + Paper + Soul | Gambit (3 Flame) | On a hit, one of your paper soldiers wears the target's face until the fight ends. Once, on your turn and for free, you can shove the soldier one band, knock it over or pin it down. The same happens to the target, wherever it is: it's moved, Prone or Immobile. If your soldiers are destroyed first, nothing happens. | Paper you've written on curls away from your hand. |
+| III | **Come to Me** | Open + Air + Heart | Active · Action (2 Flame) | Sing. Roll once against every foe within Medium. The first thing each one you beat does on its next turn is walk one band toward you by the shortest way, with its free move, through whatever is there. | You can't sing for pleasure any more. Somebody always comes. |
 | IV | **Ten Thousand Years** | Unmake + Time + Stone | Active · Action (4 Flame) | Once a fight, everything made that stands within Medium gets old at once. Walls, cover, traps, engines and summoned things there are dust, and everybody there has Armor 0 until the start of your next turn. Your side's things too. It needs Halo 6 and doesn't lower it. | Things you own wear out in half the time. |
+| IV | **Old Age** | Cut + Time + Flesh | Active · Strike | A Strike that ignores Armor. Once a fight for each foe, on a hit it also has decades to carry: it's Weakened and has no free move until the end of its next turn. | A streak of your hair turns white, and there's a new one each year. |
 
 ## Workings
 
