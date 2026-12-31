@@ -1,5 +1,5 @@
 """Trees drawn in a shape that fits their art: a page cut in two, rings, a road, a web, a circle, currents, a point, a moon, a
-snowflake, an angel, a fire, three chains, a bow, a road like an 8, an oak, a spiral, a rain of swords, a staircase, open hands, a shard, and the rest in hooks/tree_figures.py.
+snowflake, an angel, a fire, three chains, a bow, a road like an 8, an oak, a spiral, a rain of swords, a staircase, open hands, a shard, a plant, and the rest in hooks/tree_figures.py.
 
 Not a MkDocs hook: hooks/creator_data.py, hooks/style_pages.py and
 tools/tree-diagrams/make.py load it, so the character builder and the rules
@@ -23,7 +23,7 @@ tree_layout's (w, h, boxes, chips, edges; rows and heads are empty), and
     "min":   the smallest scale at which the wide layout can still be read
 
 The cut page, the rings, the road, the web, the circle, the currents, the point, the moon,
-the snowflake, the angel, the fire, the chains, the bow, the 8, the spiral, the rain, the oak, the staircase, the hands and the shard have their places written out by hand here. A new or renamed node in one of those twenty needs a place in that tree's table below. In
+the snowflake, the angel, the fire, the chains, the bow, the 8, the spiral, the rain, the oak, the staircase, the hands, the shard and the plant have their places written out by hand here. A new or renamed node in one of those needs a place in that tree's table below. In
 the others, places come from hooks/tree_places.json, which
 tools/tree-diagrams/make.py brings up to date by itself. Either way, a tree with a
 node that has no place gets a warning (which stops the strict build) and falls back
@@ -2201,6 +2201,162 @@ def _shard(t, tall, host):
     return _result("shard", w, h, {n: boxes[n] for n in order}, {}, [], art, f'<g pointer-events="none">{bevels}</g>' + over, look, wedges={n: wedges[n] for n in order}, min=0.62)
 
 
+# ------------------------------------------------------------ Medicine Palm: one plant, flowers above and roots below
+
+# Each ability: where it is in a picture 900 across, its name in lines, and what it does in a few words
+PLANT = {"Walk On": (100, 1000, "Walk On", "the road heals"), "Set the Bone": (276, 1052, "Set the|Bone", "clear a status"), "Doctor's Eye": (440, 968, "Doctor’s|Eye", "read a body"),
+         "Wrong Meridian": (630, 1052, "Wrong|Meridian", "numb an arm"), "Lock the Knee": (782, 1000, "Lock the|Knee", "stop them"),
+         "Triage": (180, 838, "Triage", "shield all"), "Close the Channel": (533, 815, "Close the|Channel", "seal powers"), "Three Points": (736, 838, "Three|Points", "put to sleep"),
+         "Re-align": (104, 672, "Re-align", "a big heal"), "Two Hands": (322, 668, "Two Hands", "heal and Press"), "Diagnosis": (556, 650, "Diagnosis", "cheaper points"), "Unclench the Fist": (772, 672, "Unclench|the Fist", "end their fury"),
+         "Last Press": (195, 480, "Last|Press", "no one dies here"), "Still the Heart": (700, 480, "Still the|Heart", "sleep like death"),
+         "Blood Runs Backward": (230, 1405, "Blood Runs|Backward", "burst them inside"), "Cripple the Arm": (670, 1405, "Cripple|the Arm", "no more weapon"),
+         "Seal the Spring": (150, 1562, "Seal the|Spring", "they can’t heal"), "No Going Back": (520, 1562, "No Going|Back", "you hit harder"),
+         "Bare the Nerve": (250, 1718, "Bare the|Nerve", "make them soft"), "Doctor's Knowledge": (700, 1718, "Doctor’s|Knowledge", "past armour"), "Stop the Heart": (475, 1862, "Stop the|Heart", "the forbidden point")}
+# the stems from the ground, and the gold ones to the great flower
+PLANT_STEMS = {"Walk On": (330, 1190, 240, 1160, 105, 1165, 100, 1040), "Set the Bone": (370, 1175, 370, 1140, 280, 1150, 276, 1090), "Doctor's Eye": (450, 1165, 450, 1100, 442, 1080, 440, 1010),
+               "Wrong Meridian": (530, 1175, 530, 1140, 626, 1150, 630, 1090), "Lock the Knee": (570, 1190, 660, 1160, 778, 1165, 782, 1040),
+               "Blood Runs Backward": (380, 1270, 380, 1330, 232, 1320, 230, 1370), "Cripple the Arm": (520, 1270, 520, 1330, 668, 1320, 670, 1370)}
+# the short ones to the two flowers, each to the edge of its petals and never behind another leaf
+PLANT_BUDS = {("Re-align", "Last Press"): (112, 606, 116, 594, 122, 586, 133, 574), ("Two Hands", "Last Press"): (304, 606, 300, 590, 290, 580, 270, 566),
+              ("Two Hands", "Still the Heart"): (362, 612, 392, 548, 470, 512, 580, 502), ("Diagnosis", "Still the Heart"): (598, 598, 602, 586, 610, 578, 626, 568),
+              ("Unclench the Fist", "Still the Heart"): (762, 612, 762, 600, 758, 594, 749, 584)}
+PLANT_FILL = ("#2c5a26", "#1f5148", "#43215c")
+PLANT_EDGE = ("#a9d67e", "#8fd6c4", "#b77be0")
+
+
+def _plant(t, tall, host):
+    k, top, ground = .4067 if tall else 1, 62, 1215
+    w, h, u = 366 if tall else 900, round((2010 - top) * k), "plt" if tall else "plw"
+    nodes, boxes, wedges, under, over, roll, ink = _nodes(t), {}, {}, "", "", _ink.rolls(5), "#20140c"
+
+    def pt(x, y): return x * k, (y - top) * k
+
+    def path(d, x=0, y=0, flip=1):  # "M1 2C3 4..." put at a place in the picture
+        out, i = [], 0
+        for q in re.findall(r"[MCLZ]|-?[\d.]+", d):
+            if q in "MCLZ":
+                out.append(q)
+                i = 0
+            else:
+                out.append(_n((x + float(q) * flip) * k if i % 2 == 0 else (y + float(q) - top) * k) + " ")
+                i += 1
+        return "".join(out)
+
+    def leaf(a, b): return f"M{-a * .5} {b * .06}C{-a * .5} {-b * .56} {-a * .1} {-b * .62} {a * .2} {-b * .46}C{a * .36} {-b * .36} {a * .42} {-b * .2} {a * .6} {-b * .2}C{a * .5} {-b * .02} {a * .48} {b * .2} {a * .36} {b * .36}C{a * .16} {b * .6} {-a * .5} {b * .62} {-a * .5} {b * .06}Z"
+
+    def tuber(a, b): return f"M{-a / 2} {-b * .05}C{-a * .5} {-b * .6} {a * .44} {-b * .58} {a / 2} {-b * .02}C{a * .52} {b * .5} {a * .12} {b * .5} 0 {b * .5}C{-a * .2} {b * .5} {-a * .5} {b * .48} {-a / 2} {-b * .05}Z"
+
+    def oval(a, b): return f"M{-a} 0C{-a} {-b * .552} {-a * .552} {-b} 0 {-b}C{a * .552} {-b} {a} {-b * .552} {a} 0C{a} {b * .552} {a * .552} {b} 0 {b}C{-a * .552} {b} {-a} {b * .552} {-a} 0Z"
+
+    def flower(x, y, r, n, grad):
+        x, y = pt(x, y)
+        out = ""
+        for ring, q in ((1, 1), (0, .8)):
+            for i in range(n):
+                out += f'<path transform="rotate({360 * (i + ring * .5) / n:.1f}) scale({q})" d="M0 0C{-r * .52:.0f} {-r * .42:.0f} {-r * .36:.0f} {-r * 1.02:.0f} 0 {-r}C{r * .36:.0f} {-r * 1.02:.0f} {r * .52:.0f} {-r * .42:.0f} 0 0Z" fill="url(#{u}{grad})" stroke="{ink}" stroke-width="4"/>'
+        return f'<g transform="translate({_n(x)} {_n(y)}) scale({k})">{out}</g>'
+
+    def say(x, y, words, size, fill="#ffffff", anchor="middle", weight=600):
+        return _text(x, y, words, round(size, 1), fill, serif=False, halo="", weight=weight, anchor=anchor)
+
+    def put(key, x, y, d, lines, size, fill, label=""):
+        n, (a, b) = nodes[key], pt(x, y)  # y: the top of its name
+        lw = max(sum(_WIDTHS.get(c, .9) for c in ln) for ln in lines) * size
+        boxes[key] = {"name": n["name"], "label": label, "lines": lines, "tier": n["tier"], "need": "", "x": a - lw / 2 - 2, "y": b - 1, "w": lw + 4, "h": size * 1.16 * len(lines) + 2, "chips": []}
+        wedges[key] = [d, round(size, 1), lines, fill]
+
+    order = {n["name"]: n["branch"] for n in t["nodes"]}
+    for key, (x, y, broken, does) in PLANT.items():
+        lines, side, key_, flip = broken.split("|"), order[key], bool(nodes[key].get("keystone")), -1 if x > 460 and order[key] < 2 else 1
+        room = (142 if key_ else 146 if side == 2 else 134) * k
+        size = min(10 if tall else 23, room / max(sum(_WIDTHS.get(c, .9) for c in ln) for ln in lines))
+        tier, note = (7.6, 0) if tall else (18, 16)
+        y0 = y - (tier * 1.2 / k + size * 1.16 / k * len(lines) + note * 1.1) / 2
+        if key == "Stop the Heart":
+            d, fill = "M0 -98C-60 -86 -150 -66 -150 4C-150 70 -60 74 0 96C60 74 150 70 150 4C150 -66 60 -86 0 -98Z", "#5c1030"
+        elif key_:
+            d, fill = oval(92, 66), "#6d0d18" if side == 0 else "#35336b"
+        else:
+            d, fill = (tuber(190, 128) if side == 2 else leaf(168, 140)), PLANT_FILL[side]
+        under += (flower(x, y, 128, 9, "r" if side == 0 else "p") if key_ and side < 2 else "") + _path(path(d, x, y, flip), "#08050a" if side == 2 else ink, _n(11 * k))
+        put(key, x, y0 + tier * 1.2 / k, path(d, x, y, flip), lines, size, fill, "Keystone" if key_ else "")
+        a, b = pt(x, y0)
+        over += say(a, b + tier * .92, ROMAN[nodes[key]["tier"]], tier, "#ffd98a", weight=800)
+        if note:
+            over += say(a, b + tier * 1.2 + size * 1.16 * len(lines) + note, does, min(note, 146 / (len(does) * .52)), ("#e0f3cf", "#d6f3ea", "#e7d4ff")[side])
+        if side < 2 and not key_:  # its veins
+            v = f"M{-80} 8C-30 12 30 12 {94} -25" + "".join(f"M{a} {b}C{a + c * .3} {b - 16} {a + c} {b - 26} {a + c + 18} {b - 34}M{a} {b}C{a + c * .5} {b + 10} {a + c + 10} {b + 18} {a + c + 26} {b + 24}" for a, b, c in ((-60, 10, 12), (-22, 12, 12), (16, 9, 12)))
+            over = _path(path(v, x, y, flip), PLANT_EDGE[side], _n(2.5 * k), more=' opacity=".22"') + over
+    put("cap", 450, 238, path(oval(150, 86), 450, 290), ["Blood Flower", "Bloom"], 12.2 if tall else 29, "#6d0d18", "Capstone")
+    under += flower(450, 290, 168, 12, "r") + _path(path(oval(150, 86), 450, 290), ink, _n(11 * k))
+    a, b = pt(450, 330)
+    over += say(a, b, "Tier V", 8.6 if tall else 18, "#ffe3c8", weight=700) + say(a, b + (9 if tall else 21), "any two gold keystones", 7.6 if tall else 17, "#ffd98a", weight=700)
+    d = "M239 1163L661 1163C674 1163 685 1174 685 1187L685 1253C685 1266 674 1277 661 1277L239 1277C226 1277 215 1266 215 1253L215 1187C215 1174 226 1163 239 1163Z"
+    put("root", 450, 1194, path(d), ["Healing Press"], 14.6 if tall else 35, "#1e4a6e", "Form")
+    under += _path(path(d), ink, _n(12 * k))
+    a, b = pt(450, 1188)
+    over += say(a, b, "START HERE", 7.8 if tall else 18, "#ffe9b0", weight=800) + say(a, b + (31 if tall else 72), "the Form: your touch heals", 8 if tall else 18.5, "#e8f3ff")
+
+    # old paper above, and the soil below
+    art = (f'<defs><linearGradient id="{u}a" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f3e3bd"/><stop offset="1" stop-color="#e3c98f"/></linearGradient><linearGradient id="{u}s" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#3a2214"/><stop offset=".45" stop-color="#1d1218"/><stop offset="1" stop-color="#0e0a14"/></linearGradient>'
+           f'<radialGradient id="{u}r"><stop stop-color="#7d0f1c"/><stop offset="1" stop-color="#d8303c"/></radialGradient><radialGradient id="{u}p"><stop stop-color="#6d6aa8"/><stop offset="1" stop-color="#dcd8f4"/></radialGradient></defs>') + _rect(0, 0, w, h, f"url(#{u}a)")
+    for _ in range(44):
+        a, b = pt(900 * next(roll), top + (ground - top) * next(roll))
+        art += _circle(a, b, (1 + 3 * next(roll)) * k, "#8a5a24", ' opacity=".13"')
+    art += _path(path(f"M-10 {ground + 6}" + "".join(f"L{x} {ground + 7 * math.sin(x / 37) + 8 * next(roll) - 4:.0f}" for x in range(0, 921, 20)) + "L920 2020L-10 2020Z"), ink, _n(6 * k), f"url(#{u}s)")
+    for _ in range(60):
+        a, b = pt(900 * next(roll), ground + 40 + 740 * next(roll))
+        art += f'<ellipse cx="{_n(a)}" cy="{_n(b)}" rx="{_n((3 + 8 * next(roll)) * k)}" ry="{_n((2 + 4 * next(roll)) * k)}" fill="#7a5a48" opacity=".22"/>'
+
+    # what opens what
+    edges = []
+
+    def link(a, b, *ps, gold=False):
+        ps = [c for x, y in zip(ps[::2], ps[1::2]) for c in pt(x, y)]
+        ln = _Line(*ps[:2])
+        for i in range(2, len(ps), 6):
+            ln.curve(*ps[i:i + 6])
+        edges.append({"from": a, "to": b, "dotted": False, "gold": gold, "d": ln.d})
+    vein, x = [475, 1930, 480, 1990, 560, 1978, 640, 1980, 720, 1982, 872, 1990, 872, 1910], 872
+    for i in range(15):  # up the side of the picture, with a wobble
+        y, x0, x = 1910 - 100 * i, x, 878 if i % 2 else 866
+        vein += [x0, y - 40, x, y - 60, x, y - 100]
+    link("Stop the Heart", "cap", *vein, 866, 340, 820, 296, 740, 304, 700, 302, 640, 300, 590, 300, gold=True)
+    link("Last Press", "cap", 232, 368, 250, 330, 285, 316, 314, 308, gold=True)
+    link("Still the Heart", "cap", 668, 368, 650, 330, 615, 316, 586, 308, gold=True)
+    for key, ps in PLANT_STEMS.items():
+        link("root", key, *ps)
+    for n in t["nodes"]:
+        for a in (a["n"] for g in n["needs"] for a in g if a["n"] != "root"):
+            (x0, y0), (x1, y1) = PLANT[a][:2], PLANT[n["name"]][:2]
+            if (a, n["name"]) in PLANT_BUDS:
+                link(a, n["name"], *PLANT_BUDS[a, n["name"]])
+                continue
+            q, d = (1 if n["branch"] == 2 else -1), 34 * (1 if x1 > x0 else -1) * (abs(x1 - x0) > 60)
+            m = (y0 + y1) / 2
+            link(a, n["name"], x0 + d, y0 + q * 38, x0 + d, m, x1 - d * .9, m, x1 - d * .9, y1 - q * 40)
+    # the picture is its own list of needs, so it must say what the rules say
+    for n in t["nodes"]:
+        if len(n["needs"]) != 1 or any(a["t"] for a in n["needs"][0]) or (n["tier"] == 1) != (n["name"] in PLANT_STEMS) or n.get("keystone") and n["branch"] < 2 and {a["n"] for a in n["needs"][0]} != {a for a, b in PLANT_BUDS if b == n["name"]}:
+            raise ValueError(f"Medicine Palm: {n['name']} needs a stem of its own in _plant (hooks/tree_shapes.py)")
+    for e in edges:
+        low = order.get(e["to"]) == 2 or e["from"] == "Stop the Heart"
+        thick = 7 if e["gold"] else 12 if e["from"] == "root" else 8
+        art += _path(e["d"], "#08050a" if low else ink, _n((thick + 7) * k), more=' stroke-linecap="round"') + _path(e["d"], "#ffc53a" if e["gold"] else "#8d4fb8" if low else "#4f8f3a", _n(thick * k), more=' stroke-linecap="round"')
+
+    art += under
+    small = 8.6 if tall else 20
+    a, b = pt(450, 94)
+    over += say(a, b, "Start at the ground. Grow up to heal, or dig down to harm.", 11.6 if tall else 27, "#4a3018", weight=700)
+    a, b = pt(14, ground - 18)
+    over += say(a, b, "▲ keeps your oath", 8 if tall else 20, "#24521f", "start", 800) + say(a, b + (24 if tall else 62), "▼ using them", 8 if tall else 18, "#e3b8ff", "start", 800) + say(a, b + (33.5 if tall else 84), "breaks it", 8 if tall else 18, "#e3b8ff", "start", 800)
+    a, b = pt(20, 1880)
+    for i, (words, fill) in enumerate((("Each ability opens", "#ecdcff"), ("the ones it’s joined to.", "#ecdcff"), ("Nothing ever closes.", "#ffd98a"))):
+        over += say(a, b + i * small * 1.3, words, small, fill, "start", 700)
+    look = dict(ac="#ffe2a0", ob="#c4660c", ot="#ffffff", pb="#2c5a26", pl="#a9d67e", ft="#ffffff", ln="#fff4d8")
+    return _result("plant", w, h, boxes, {}, edges, art, f'<g pointer-events="none">{over}</g>', look, wedges=wedges, min=0.62)
+
+
 # ------------------------------------------------------------ Pattram Sword Hand: an oak that withers
 
 # Each ability: where it is in a picture 1000 across, which side of the art it's on, and its name in lines (and in
@@ -2655,6 +2811,7 @@ SHAPES = {
     "Shivering Arrow": (_bow, (BOW_NODES,), False),
     "Rider of the Endless Path": (_eight, (EIGHT_NODES,), False),
     "Diamond Soul": (_shard, (SHARD_NODES,), False),
+    "Medicine Palm": (_plant, (list(PLANT),), False),
     "Pattram Sword Hand": (_oak, (OAK,), False),
     "Leisure Kicks": (_stairs, (STAIRS,), False),
     "Empty Palms": (_palms, (PALMS,), False),
