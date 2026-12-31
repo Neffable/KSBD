@@ -1,5 +1,5 @@
 """Trees drawn in a shape that fits their art: a page cut in two, rings, a road, a web, a circle, currents, a point, a moon, a
-snowflake, an angel, a heart, three chains, a bow, a road like an 8, an oak, a spiral, four swings of a sword, a rain of swords, a staircase, open hands, a shard, a plant, and the rest in hooks/tree_figures.py.
+snowflake, an angel, a heart, three chains, a bow, a road like an 8, an oak, a spiral, four swings of a sword, a rain of swords, a staircase, open hands, a shard, a plant, an eye within an eye, and the rest in hooks/tree_figures.py.
 
 Not a MkDocs hook: hooks/creator_data.py, hooks/style_pages.py and
 tools/tree-diagrams/make.py load it, so the character builder and the rules
@@ -24,7 +24,7 @@ tree_layout's (w, h, boxes, chips, edges; rows and heads are empty), and
     "min":   the smallest scale at which the wide layout can still be read
 
 The cut page, the rings, the road, the web, the circle, the currents, the point, the moon,
-the snowflake, the angel, the heart, the chains, the bow, the 8, the spiral, the swings, the rain, the oak, the staircase, the hands, the shard and the plant have their places written out by hand here. A new or renamed node in one of those needs a place in that tree's table below. In
+the snowflake, the angel, the heart, the chains, the bow, the 8, the spiral, the swings, the rain, the oak, the staircase, the hands, the shard, the plant and the eyes have their places written out by hand here. A new or renamed node in one of those needs a place in that tree's table below. In
 the others, places come from hooks/tree_places.json, which
 tools/tree-diagrams/make.py brings up to date by itself. Either way, a tree with a
 node that has no place gets a warning (which stops the strict build) and falls back
@@ -2507,6 +2507,115 @@ def _plant(t, tall, host):
     return _result("plant", w, h, boxes, {}, edges, art, f'<g pointer-events="none">{over}</g>', look, wedges=wedges, min=0.62)
 
 
+# ------------------------------------------------------------ Twenty Five Purities: an eye, with another in its pupil
+
+# Each eye's purities, clockwise from the angle it starts at (0 is the top): which purity it is, its name in lines, what it does
+EYES = [(0, [("Skin Turns Blades", "F", "Skin Turns|Blades", "cut you less"), ("Nothing Got In", "F", "Nothing|Got In", "see clearer"), ("See the Flaw", "S", "See the|Flaw", "know a foe"),
+             ("Look Harder", "S", "Look|Harder", "miss, look more"), ("They See It Too", "M", "They See|It Too", "share the pain"), ("Unclouded", "M", "Unclouded", "never dazed"),
+             ("Look Away", "W", "Look|Away", "shut it once"), ("Still Water", "W", "Still|Water", "wait, see clear")]),
+        (0, [("Kettle Body", "F", "Kettle|Body", "halve a blow"), ("Through the Typhoon", "F", "Through the|Typhoon", "nothing slows you"), ("Strike the Imperfection", "S", "Strike the|Imperfection", "open them up"),
+             ("Mind Like a Closed Gate", "M", "Mind Like a|Closed Gate", "no illusions"), ("Silent Rebuke", "M", "Silent|Rebuke", "shame them"), ("Three Nights of Typhoon", "W", "Three Nights|of Typhoon", "unmarked armour")]),
+        (-36, [("Purity of Blood", "F", "Purity|of Blood", "never weak or blind"), ("Not a Mark on You", "F", "Not a Mark|on You", "unhurt, see twice"), ("Every Weakness", "S", "Every|Weakness", "crit more"),
+               ("Self-Loathing Clarity", "M", "Self-Loathing|Clarity", "pain into blows"), ("I Already Knew", "W", "I Already|Knew", "put off the pain")]),
+        (0, [("Pure Vessel", "F", "Pure|Vessel", "cancel a hit"), ("Twenty Five Cuts", "S", "Twenty|Five Cuts", "past all armour"), ("Refuse", "M", "Refuse", "ignore the Art"), ("The Font Within", "W", "The Font|Within", "heal, not bleed")])]
+EYE_NODES = [n[0] for _, ns in EYES for n in ns]
+EYE_FILL = {"F": "#8e2f27", "S": "#8a5a08", "M": "#54318c", "W": "#14607e"}
+# each eye's middle, its iris, its pupil and half its width
+EYES_WIDE = ((482, 280, 86, 446), (1062, 238, 72, 410), (1584, 224, 70, 390), (2100, 230, 84, 396))
+EYES_TALL = ((226, 146, 40, 181), (558, 138, 39, 181), (880, 136, 39, 181), (1202, 136, 45, 181))
+
+
+def _eyes(t, tall, host):
+    w, h, places = (366, 1392, EYES_TALL) if tall else (900, 2430, EYES_WIDE)
+    c, u, k = w / 2, "eyt" if tall else "eyw", .46 if tall else 1
+    nodes, boxes, wedges, over, roll, gold, dark = _nodes(t), {}, {}, "", _ink.rolls(9), "#ffc53a", "#0a0508"
+    # the picture is its own list of needs, so it must say what the rules say
+    for i, (_, ns) in enumerate(EYES):
+        for name, *_ in ns:
+            want = {"n": 2, "b": i - 1} if i else None
+            if nodes[name]["branch"] != i or nodes[name].get("any") != want:
+                raise ValueError(f"Twenty Five Purities: {name} isn't in the eye _eyes puts it in (hooks/tree_shapes.py)")
+
+    def pt(y, rad, a):
+        return c + rad * math.sin(math.radians(a)), y - rad * math.cos(math.radians(a))
+
+    def say(x, y, words, size, fill, weight=600, serif=False):
+        return _text(x, y, words, size, fill, serif=serif, halo="", weight=weight)
+
+    def put(key, x, y, d, lines, size, fill, label=""):  # y: the top of its name
+        lw = max(sum(_WIDTHS.get(ch, .9) for ch in ln) for ln in lines) * size
+        boxes[key] = {"name": nodes[key]["name"], "label": label, "lines": lines, "tier": nodes[key]["tier"], "need": "", "x": x - lw / 2 - 2, "y": y - 1, "w": lw + 4, "h": size * 1.16 * len(lines) + 2, "chips": []}
+        wedges[key] = [d, round(size, 1), lines, fill]
+
+    def almond(y, hw, r):
+        q = r * 1.36
+        return f"M{_n(c - hw)} {_n(y)}C{_n(c - hw * .55)} {_n(y - q)} {_n(c + hw * .55)} {_n(y - q)} {_n(c + hw)} {_n(y)}C{_n(c + hw * .55)} {_n(y + q)} {_n(c - hw * .55)} {_n(y + q)} {_n(c - hw)} {_n(y)}Z"
+
+    def way(d):  # the line that goes deeper
+        return _path(d, dark, _n(20 * k), more=' stroke-linecap="round"') + _path(d, gold, _n(10 * k), more=' stroke-linecap="round"')
+
+    art = (f'<defs><linearGradient id="{u}b" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#1b1420"/><stop offset="1" stop-color="#050308"/></linearGradient>'
+           f'<radialGradient id="{u}w"><stop offset=".45" stop-color="#fff8ec"/><stop offset="1" stop-color="#d9b9a8"/></radialGradient></defs>') + _rect(0, 0, w, h, f"url(#{u}b)")
+    top, half, foot = (26, 118, 71) if tall else (62, 300, 174)  # the Form's box
+    art += way(f"M{c} {foot}V{places[0][0] - places[0][1] - 4}")
+    pills = ""
+    for i, ((first, ns), (y, r, p, hw)) in enumerate(zip(EYES, places)):
+        art += _path(almond(y, hw, r), dark, _n(16 * k), f"url(#{u}w)") + _path(almond(y, hw, r), "#c98a6b", _n(5 * k))
+        for side in (-1, 1):  # its veins, more of them the deeper it is
+            for _ in range(4 + 4 * i):
+                n, slope = (.3 + .3 * next(roll)) * (hw - r * .8), 1.5 * next(roll) - .75
+                art += _path(f"M{_n(c + side * hw)} {_n(y)}" + "".join(f"L{_n(c + side * (hw - n * j / 5))} {_n(y + slope * n * j / 5 + (next(roll) - .5) * 12 * k)}" for j in range(1, 6)), "#c0282a", _n(2 * k), more=' opacity=".4"')
+        art += _circle(c, y, r + 7 * k, dark)
+        step = 360 / len(ns)
+        for j, (key, purity, broken, does) in enumerate(ns):
+            m, r0, g1, g0 = first + (j + .5) * step, p + 8 * k, math.degrees(2.5 * k / r), math.degrees(2.5 * k / (p + 8 * k))
+            pts = [pt(y, r, m - step / 2 + g1), pt(y, r, m + step / 2 - g1), pt(y, r0, m + step / 2 - g0), pt(y, r0, m - step / 2 + g0)]
+            d = "M%.1f %.1fA%g %g 0 0 1 %.1f %.1fL%.1f %.1fA%g %g 0 0 0 %.1f %.1fZ" % (*pts[0], r, r, *pts[1], *pts[2], r0, r0, *pts[3])
+            for _ in range(int(step / (8 if tall else 4))):  # the threads of the iris
+                a = m + (next(roll) - .5) * (step - 5)
+                over += _path("M%.1f %.1fL%.1f %.1f" % (*pt(y, p + 10 * k, a), *pt(y, p + (.3 + .65 * next(roll)) * (r - p), a)), "#ffffff", _n(2 * k), more=' opacity=".13"')
+            lines, level = broken.split("|"), abs(math.sin(math.radians(m)))
+            room = (r - p) * (.6 + .32 * level) if len(ns) > 4 and level > .1 else (r - p) * .84
+            size = min(12 if tall else 23, room / max(sum(_WIDTHS.get(ch, .9) for ch in ln) for ln in lines))
+            note = 0 if tall else min(15.5, room * 1.08 / (len(does) * .52))
+            x, b = pt(y, (p + r) / 2 + (13 if len(ns) == 8 else 9) * (k if tall else 1), m)
+            b -= (size * 1.16 * len(lines) + note * 1.2) / 2
+            put(key, x, b, d, lines, size, EYE_FILL[purity], "Keystone" if i == 3 else "")
+            if note:
+                over += say(x, b + size * 1.16 * len(lines) + note, does, round(note, 1), "#fff1da")
+        if i < 3:
+            deep = places[i + 1][0] - places[i + 1][1] - 10 * k
+            over += way(f"M{c} {y + p}V{_n(deep)}") + way(f"M{_n(c - 20 * k)} {_n(deep - 16 * k)}L{c} {_n(deep + 6 * k)}L{_n(c + 20 * k)} {_n(deep - 16 * k)}")
+            over += _circle(c, y, p, "#060308", f' stroke="{gold}" stroke-width="{_n(6 * k)}"')
+            z = (11.5, 8.4, 11) if tall else (21, 17, 22)
+            over += say(c, y - z[2] * .7, "ANY TWO", z[0], "#ffd98a", 800) + say(c, y + z[2] * .42, "and you can", z[1], "#ffffff") + say(c, y + z[2] * 1.4, "look deeper", z[1], "#ffffff")
+            gy, pw, ph, fs = (y + r + places[i + 1][0] - places[i + 1][1]) / 2, *((170, 21, 11) if tall else (340, 42, 20.5))
+            pills += f'<rect x="{_n(c - pw / 2)}" y="{_n(gy - ph / 2)}" width="{pw}" height="{ph}" rx="{ph / 2}" fill="#5a0f12" stroke="{gold}" stroke-width="{_n(4 * k)}"/>' + say(c, gy + fs * .35, "Give up something human", fs, "#ffffff", 700)
+        else:
+            z = (12, 9.5, 11) if tall else (25, 18, 27)
+            put("cap", c, y - (29 if tall else 51), f"M{c - p} {y}A{p} {p} 0 1 1 {c + p} {y}A{p} {p} 0 1 1 {c - p} {y}Z", ["The Last", "Purity"], z[0], "#0c060f", "Capstone")
+            over += say(c, y + z[2] * 1.15, "Tier V", z[1], "#ffe3c8", 700) + say(c, y + z[2] * 1.95, "any three", z[1], "#ffd98a", 800)
+        if tall:  # no room in the whites, so the Tier goes above, in the corner
+            over += _text(8, y - r * .8, "Tier " + ROMAN[i + 1], 12.5, "#ffd98a", halo="", anchor="start") + _text(w - 8, y - r * .8, f"{len(ns)} purities", 9.5, "#eadfe6", serif=False, halo="", weight=600, anchor="end")
+        else:
+            x = c - (r + hw) / 2 - 1
+            over += _text(x, y - 7, "Tier", 19, "#5a1512", halo="", weight=800) + _text(x, y + 26, ROMAN[i + 1], 32, "#5a1512", halo="", weight=800) + _text(w - x, y - 7, str(len(ns)), 30, "#5a1512", halo="", weight=800) + say(w - x, y + 16, "purities", 17, "#5a1512", 700)
+    over += pills
+    rad = 10 if tall else 24
+    d = f"M{c - half + rad} {top}H{c + half - rad}Q{c + half} {top} {c + half} {top + rad}V{foot - rad}Q{c + half} {foot} {c + half - rad} {foot}H{c - half + rad}Q{c - half} {foot} {c - half} {foot - rad}V{top + rad}Q{c - half} {top} {c - half + rad} {top}Z"
+    big = (9.5, 14, 8.6) if tall else (18, 32, 18.5)
+    put("root", c, top + (13.5 if tall else 33), d, ["First Purity"], big[1], "#1e4a6e", "Form")
+    over += say(c, top + (10.5 if tall else 26), "START HERE", big[0], "#ffe9b0", 800) + say(c, foot - (6 if tall else 15), "the Form: the eye that can’t close", big[2], "#e8f3ff")
+    over += say(c, 17 if tall else 42, "Look into the eye. Inside it is another eye.", 12.5 if tall else 27, "#fff6e2", 700)
+    key = (("F", "Flesh: can’t hurt you"), ("S", "Sight: what you see"), ("M", "Mind: can’t bend you"), ("W", "Water: living with it"))
+    for i, (q, words) in enumerate(key):
+        x, y = (30 + 166 * (i % 2), 1350 + 15 * (i // 2)) if tall else (24 + 222 * i, 2374)
+        over += _circle(x, y, 4.5 if tall else 9, EYE_FILL[q], f' stroke="#ffe2c0" stroke-width="{1.2 if tall else 2.5}"') + _text(x + (8 if tall else 16), y + (3.5 if tall else 6), words, 10 if tall else 17.5, "#f3e9ee", serif=False, halo="", weight=600, anchor="start")
+    over += say(c, h - (9 if tall else 14), "The last costs a piece of your body. Nothing ever closes.", 10.5 if tall else 21, "#ffd98a", 700)
+    look = dict(ac="#ffe2a0", ob="#c4660c", ot="#ffffff", pb="#241b2c", pl="#e8c9a8", ft="#ffffff", ln="#ffc53a")
+    return _result("eyes", w, h, boxes, {}, [], art, f'<g pointer-events="none">{over}</g>', look, wedges=wedges, min=0.62)
+
+
 # ------------------------------------------------------------ Pattram Sword Hand: an oak that withers
 
 # Each ability: where it is in a picture 1000 across, which side of the art it's on, and its name in lines (and in
@@ -2963,6 +3072,7 @@ SHAPES = {
     "Rider of the Endless Path": (_eight, (EIGHT_NODES,), False),
     "Diamond Soul": (_shard, (SHARD_NODES,), False),
     "Medicine Palm": (_plant, (list(PLANT),), False),
+    "Twenty Five Purities Path": (_eyes, (EYE_NODES,), False),
     "Pattram Sword Hand": (_oak, (OAK,), False),
     "Leisure Kicks": (_stairs, (STAIRS,), False),
     "Empty Palms": (_palms, (PALMS,), False),

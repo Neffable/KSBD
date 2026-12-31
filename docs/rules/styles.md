@@ -106,7 +106,7 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 
     Attack tags let styles combo where the fiction says they should. The "best one" rule keeps a combo about breadth (new riders) rather than piling the same number twice, so the strongest single-style builds stay the ceiling.
 
-**Trees with a shape of their own.** Twenty Five Purities has a fourth branch, and its capstone asks for three keystones, each of which takes something from you for good. Pilgrim Fist is six roads that never meet again. Flying Snow is [a snowflake](styles/flying-snow.md#the-snowflake): start in the middle and grow outward along six matching arms. Crashing Wave is currents that meet and split on their way down, and each level works only once you've sunk that far. Shivering Arrow is [a bow](styles/shivering-arrow.md#the-drawn-bow): you pull the string down one Tier at a time, and it takes one ability with each hand. Rider of the Endless Path is [a road like an 8](styles/rider-of-the-endless-path.md#the-figure-of-eight): start where it crosses and ride round the rider's loop, the mount's, or both. Vertigo Bullet is [three grooves](styles/vertigo-bullet.md#the-grooves) that spiral out from the gun, with shortcuts between them. Sword Law is [four swings of one sword](styles/sword-law.md#the-swings), each further forward: go straight ahead, or follow the swing the way it's going. Sword Souls is [a rain of swords](styles/sword-souls.md#the-rain): one at the top, and each opens the two below it. Krayu Mat is [an angel coming out of its armour](styles/krayu-mat-and-aguray-mat.md#the-way-out): you climb the middle, each stage opens two wings, and Aguray Mat goes down the other way. Pattram Sword Hand is [a low oak](styles/pattram-sword-hand.md#the-oak): the lower the limb, the earlier in a fight it helps you. Leisure Kicks is [a staircase](styles/leisure-kicks.md#the-staircase): every step opens the next two, so you can always skip one. Empty Palms is [open hands](styles/empty-palms.md#one-and-many): on the left one palm splits into many, on the right many gather into one, and a calm middle joins them. The Shadow Arts is [a web](styles/the-shadow-arts.md#the-web): thirteen clans in a ring, and you start in yours. Diamond Soul is [a shard](styles/diamond-soul.md#the-shard) cut into facets, and each one opens every facet it touches. Medicine Palm is [one plant](styles/medicine-palm.md#the-plant): grow up from the ground to heal, or dig down to harm. Five Elements Internal Technique is [a circle](styles/five-elements-internal-technique.md#the-circle): start at any element, and each one opens the next. Fierce Horse Soul is three chains: climb any of them, and a whole one opens the Fist.
+**Trees with a shape of their own.** Twenty Five Purities is [an eye inside an eye](styles/twenty-five-purities-path.md#eyes-within-eyes), four deep: any two abilities in one open the next, and each time you look deeper you give up something for good. Pilgrim Fist is six roads that never meet again. Flying Snow is [a snowflake](styles/flying-snow.md#the-snowflake): start in the middle and grow outward along six matching arms. Crashing Wave is currents that meet and split on their way down, and each level works only once you've sunk that far. Shivering Arrow is [a bow](styles/shivering-arrow.md#the-drawn-bow): you pull the string down one Tier at a time, and it takes one ability with each hand. Rider of the Endless Path is [a road like an 8](styles/rider-of-the-endless-path.md#the-figure-of-eight): start where it crosses and ride round the rider's loop, the mount's, or both. Vertigo Bullet is [three grooves](styles/vertigo-bullet.md#the-grooves) that spiral out from the gun, with shortcuts between them. Sword Law is [four swings of one sword](styles/sword-law.md#the-swings), each further forward: go straight ahead, or follow the swing the way it's going. Sword Souls is [a rain of swords](styles/sword-souls.md#the-rain): one at the top, and each opens the two below it. Krayu Mat is [an angel coming out of its armour](styles/krayu-mat-and-aguray-mat.md#the-way-out): you climb the middle, each stage opens two wings, and Aguray Mat goes down the other way. Pattram Sword Hand is [a low oak](styles/pattram-sword-hand.md#the-oak): the lower the limb, the earlier in a fight it helps you. Leisure Kicks is [a staircase](styles/leisure-kicks.md#the-staircase): every step opens the next two, so you can always skip one. Empty Palms is [open hands](styles/empty-palms.md#one-and-many): on the left one palm splits into many, on the right many gather into one, and a calm middle joins them. The Shadow Arts is [a web](styles/the-shadow-arts.md#the-web): thirteen clans in a ring, and you start in yours. Diamond Soul is [a shard](styles/diamond-soul.md#the-shard) cut into facets, and each one opens every facet it touches. Medicine Palm is [one plant](styles/medicine-palm.md#the-plant): grow up from the ground to heal, or dig down to harm. Five Elements Internal Technique is [a circle](styles/five-elements-internal-technique.md#the-circle): start at any element, and each one opens the next. Fierce Horse Soul is three chains: climb any of them, and a whole one opens the Fist.
 
 ??? note "Design note"
 
@@ -1079,7 +1079,7 @@ You decide that someone has to die, and you say so. Then you draw, and hold, and
 
 Twenty-five ways to hone the soul, written down by a madman. Your skin turns blades, and you can see the flaw in anyone you look at. You can see your own just as clearly, and you can't stop looking.
 
-**Needs:** One of the eighty-eight copies of the manual. Each keystone, and the capstone, costs you something human for good (see *What it costs*). This tree has four branches, and its capstone needs three keystones, because the path is meant to break you.
+**Needs:** One of the eighty-eight copies of the manual. Each time you look deeper, it costs you something human for good, and the capstone costs you a piece of your body (see *What it costs*). The path is meant to break you.
 
 **Armour:** None. Your skin turns blades. Covering it up would be a flaw.
 
@@ -1093,9 +1093,27 @@ Twenty-five ways to hone the soul, written down by a madman. Your skin turns bla
 - **What you see in yourself.** Each time you miss an attack, and the first time each round a foe's attack takes HP from you, you lose HP equal to your Clarity. Nothing reduces it, and it can defeat you. An attack on several foes misses only if it misses the first of them.
 - **A clear moment.** Some nodes give you one. Your next Strike counts your Clarity as 1 higher and uses it up, hit or miss. You can only hold one, and it does nothing in another Form. The eye still hurts you by the Clarity you chose.
 - **Unmarked.** You're unmarked until a foe's attack takes HP from you. Then you're marked until the end of your next turn.
-- **It stops closing.** Once you own two of this style's keystones, the lowest Clarity you can choose is 1.
+- **It stops closing.** Once you've looked into the fourth eye, the lowest Clarity you can choose is 1.
 
-**What it costs.** When you learn one of this style's keystones, give up something from this list that you haven't yet. Nothing ever brings it back.
+**Eyes within eyes.** You look into an eye, and inside its pupil is another one, four deep.
+{ #eyes-within-eyes }
+
+- **Start anywhere in the first eye.** It has eight purities, all Tier I.
+- **Any two purities in an eye open its pupil.** Then you can learn from the next eye, once you have its Tier.
+- **Looking deeper has a price.** The first time you learn from the second eye, the third and the fourth, you give up something human. Stay in the first eye, and you give up nothing.
+- **The fourth eye holds the keystones.** Any three of them open the Last Purity.
+- **Nothing ever closes.** You can always go back to an earlier eye.
+
+Each eye mixes four kinds of purity. Follow one of them down, or mix them at every depth.
+
+| Purity | First eye | Second eye | Third eye | Fourth eye |
+| --- | --- | --- | --- | --- |
+| **Flesh**, what can't hurt you | *Skin Turns Blades*, *Nothing Got In* | *Through the Typhoon*, *Kettle Body* | *Not a Mark on You*, *Purity of Blood* | *Pure Vessel* |
+| **Sight**, what you see in them | *See the Flaw*, *Look Harder* | *Strike the Imperfection* | *Every Weakness* | *Twenty Five Cuts* |
+| **Mind**, what can't bend you | *Unclouded*, *They See It Too* | *Mind Like a Closed Gate*, *Silent Rebuke* | *Self-Loathing Clarity* | *Refuse* |
+| **Water**, how you live with the eye | *Still Water*, *Look Away* | *Three Nights of Typhoon* | *I Already Knew* | *The Font Within* |
+
+**What it costs.** The first time you learn a purity from the second eye, from the third and from the fourth, give up something from this list that you haven't yet. Nothing ever brings it back.
 { #what-it-costs }
 
 - **Food.** You never eat or drink again, and nothing you swallow does anything for you, even medicine or devil liquor.
@@ -1112,75 +1130,54 @@ Twenty-five ways to hone the soul, written down by a madman. Your skin turns bla
 
     [Open it full size](tree-diagrams/twenty-five-purities-path.svg).
 
-**Branch: Purity of Flesh** (what can't hurt you). Keystone **Pure Vessel**.
+**Eye: The First Eye** (Tier I, and it costs nothing).
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Skin Turns Blades** | Passive | Form | Bladed attacks deal 1 less damage to you, and a foe whose Bladed attack hits you loses 1 Guard, as if you'd hit it with a Press. |
-| I | **Nothing Got In** | Passive | Form | Once a round, when a foe's Strike hits you and takes no HP, you get a clear moment. |
-| II | **Through the Typhoon** | Passive | Skin Turns Blades or Nothing Got In | Fire, frost, floods and broken ground are only weather: hazards never hurt you, nothing on the ground slows you, and you can't be pushed. |
-| II | **Skin Turns Fists** | Upgrade of *Skin Turns Blades* | Skin Turns Blades | Skin Turns Blades also works against Unarmed attacks, and it takes 2 off the damage instead of 1. |
-| II | **Blood Stays In** | Upgrade of *First Purity* | Nothing Got In | A wound that takes no more HP than half your Tier (rounded up) doesn't mark you. The eye still hurts you for it. |
-| II | **Kettle Body** | Interrupt | Skin Turns Blades | Once a fight, before an attack on you is rolled, halve its damage if it hits. If it misses, you get a clear moment. |
-| III | **Not a Mark on You** | Upgrade of *First Purity* | Through the Typhoon or Blood Stays In | If you're unmarked, the first Strike you hit with on your turn counts your Clarity twice. |
-| III | **Starve Untroubled** | Passive | Through the Typhoon | Each Wound locks off only half as much of your HP. |
-| III | **Purity of Blood** | Upgrade of *First Purity* | Through the Typhoon | While your Clarity is 2 or more, you can't be Weakened or Blinded. |
-| IV | **Pure Vessel** | Interrupt (3 Flame) | Not a Mark on You or Starve Untroubled or Purity of Blood | Once a fight, cancel all damage from one hit. |
-| IV | **Vessel Without Crack** | Upgrade of *Pure Vessel* | Pure Vessel | Once you've used Pure Vessel, once a round when you're hit, double your Armor against that hit. |
-
-**Branch: Purity of Sight** (what you see in them). Keystone **Twenty Five Cuts**.
-
-| Tier | Node | Type | Needs | Effect |
-| --- | --- | --- | --- | --- |
-| I | **See the Flaw** | Active · Free | Form | Once a fight, learn a foe's Defense, Guard and Armor. Your first attack against it gets +1 boon. |
+| I | **Skin Turns Blades** | Passive | Form | Bladed attacks deal 1 less damage to you, and a foe whose Bladed attack hits you loses 1 Guard, as if you'd hit it with a Press. From Tier V, it works against Unarmed attacks too, and takes 2 off the damage instead of 1. |
+| I | **Nothing Got In** | Passive | Form | Once a round, when a foe's Strike hits you and takes no HP, you get a clear moment. From Tier II, a wound that takes no more HP than half your Tier (rounded up) doesn't mark you. The eye still hurts you for it. |
+| I | **See the Flaw** | Active · Free | Form | Once a fight, learn a foe's Defense, Guard and Armor. Your first attack against it gets +1 boon. From Tier V, you can use it once on each foe, not once a fight. |
 | I | **Look Harder** | Upgrade of *First Purity* | Form | After you miss an attack and the eye has hurt you for it, you can raise your Clarity by 1 (max 3). |
-| II | **Strike the Imperfection** | Gambit (2 Flame) | See the Flaw | Only while your Clarity is 2 or more. The target is Exposed to you alone, until the end of your next turn. |
-| II | **Flaw Remembered** | Upgrade of *Strike the Imperfection* | Strike the Imperfection | For the rest of the fight, your first attack each round against a foe you've Exposed this way gets +1 boon. |
-| III | **Every Weakness** | Upgrade of *First Purity* | Strike the Imperfection or Look Harder | Each point of Clarity makes your Strikes crit 1 lower: on 19+ at 1, 18+ at 2, 17+ at 3, and so on. |
-| III | **Flaws in Everything** | Upgrade of *See the Flaw* | See the Flaw | See the Flaw works once on each foe, not once a fight. |
-| III | **Self-Loathing Clarity** | Upgrade of *First Purity* | Look Harder + Unclouded | When the eye hurts you, the next Strike you hit with deals twice that much extra damage. Only the last hurt counts. |
-| III | **See the Death Coming** | Passive | See the Flaw | +1 Defense against foes you've used See the Flaw on. |
-| IV | **Twenty Five Cuts** | Active · Strike | Every Weakness or Flaws in Everything or Self-Loathing Clarity | A Strike that ignores Armor and Guard against an Exposed foe and leaves it Vulnerable. |
-| IV | **The Perfect Cut** | Upgrade of *Twenty Five Cuts* | Twenty Five Cuts | Once a fight, while your Clarity is 3 or more, Twenty Five Cuts can't miss, and it needs no Exposed foe. |
-
-**Branch: Purity of Mind** (what can't bend you). Keystone **Refuse**.
-
-| Tier | Node | Type | Needs | Effect |
-| --- | --- | --- | --- | --- |
 | I | **Unclouded** | Passive | Form | You can't be Dazed or charmed unless you choose. |
-| I | **They See It Too** | Passive | Form | When a foe's attack makes the eye hurt you, that foe loses the same HP. Armor doesn't count. |
-| I | **Empty Bowl** | Active · Free | Form | Once a fight, ignore a curse on one roll. |
-| II | **Mind Like a Closed Gate** | Passive | Unclouded or Empty Bowl | You can't be Pacified, and you're immune to Hatred. You see through illusions, disguises and concealment. |
-| II | **Silent Rebuke** | Gambit (2 Flame) | Unclouded or Empty Bowl | Only while your Clarity is 2 or more. One look of pure contempt for the impure: the target is Pacified. |
-| III | **Make Them Look** | Upgrade of *Silent Rebuke* | Silent Rebuke | They see what you see: the target also takes damage equal to twice your Clarity, and Armor doesn't count. |
-| III | **Broken Mirror** | Upgrade of *They See It Too* | They See It Too | When you miss a foe and the eye hurts you for it, that foe loses the same HP too. |
-| III | **Clear as Stone** | Passive | Mind Like a Closed Gate + Clear Stone ([Diamond Soul](#diamond-soul)) | When you win a clash of wills, gain 2 Halo. |
-| III | **Word Without Lies** | Active · Action | Mind Like a Closed Gate | Speak one plain truth: every illusion and charm within Short ends, and every Concealed foe there is no longer Concealed. |
-| IV | **Refuse** | Interrupt | Make Them Look or Broken Mirror or Clear as Stone | Once a fight, ignore the effect of the Art on you. |
-| IV | **Bent to My Shape** | Passive | Refuse | A power that would change your body or mind for good (a curse, a transformation, a rewritten memory) only makes a small change that fits who you are. You and the GM choose it. It can't touch what you gave up yourself. Places, hazards and auras can't warp or taint you or what you carry (a broken world's rot, a hell's pull on the mind). |
+| I | **They See It Too** | Passive | Form | When a foe's attack makes the eye hurt you, that foe loses the same HP. Armor doesn't count. From Tier III, when you miss a foe and the eye hurts you for it, that foe loses the same HP too. |
+| I | **Still Water** | Passive | Form | When you spend a turn without attacking, you get a clear moment. From Tier II, it also clears one status from you. |
+| I | **Look Away** | Upgrade of *First Purity* | Form | Once a fight, when the eye would hurt you, shut it: you lose no HP, and your Clarity is 0 until your next turn. |
 
-**Branch: Purity of Water** (how you live with the eye). Keystone **The Font Within**.
+**Eye: The Second Eye** (Tier II, and your first look costs you something human).
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Still Water** | Passive | Form | When you spend a turn without attacking, you get a clear moment. |
-| I | **Look Away** | Upgrade of *First Purity* | Form | Once a fight, when the eye would hurt you, shut it: you lose no HP, and your Clarity is 0 until your next turn. |
-| I | **Twenty-Five Breaths** | Passive | Form | You start each fight with 2 Halo. |
-| II | **Three Nights of Typhoon** | Passive | Still Water | If you didn't move on your last turn, +1 Armor while you're unmarked. |
-| II | **Deeper Water** | Upgrade of *Still Water* | Still Water | Still Water also clears one status from you. |
-| II | **Font and Palm** | Passive | Still Water + Wisdom ([Empty Palms](#empty-palms)) | Once a fight, when Still Water gives you a clear moment, gain 2 Halo. |
-| II | **Share the Font** | Active · Action | Still Water or Twenty-Five Breaths | Once a fight, clear one status from an ally at Close, who also regains HP equal to twice your Tier. You lose HP equal to your Tier. |
-| III | **Breath Between Purities** | Passive | Three Nights of Typhoon or Deeper Water | Once a round, when a foe misses you, clear one status from yourself. |
-| III | **Unmoved Monk** | Upgrade of *Three Nights of Typhoon* | Three Nights of Typhoon | Three Nights of Typhoon works even if you moved. A push still ends its Armor until your next turn. |
-| III | **I Already Knew** | Upgrade of *First Purity* | Look Away or Share the Font | Once a round, when the eye would hurt you, put the pain off until the end of your next turn. If you hit with a Strike before then, you lose only half as much (rounded down). You can't put off another pain while one is waiting. |
-| IV | **The Font Within** | Interrupt | Breath Between Purities or Unmoved Monk or I Already Knew | Once a fight, when you'd be bloodied, regain HP equal to your Tier instead. |
-| IV | **Ovis's Clear Spring** | Upgrade of *The Font Within* | The Font Within | Once The Font Within has healed you, you can choose a Clarity of 4 for the rest of the fight. |
+| II | **Through the Typhoon** | Passive | Any two of The First Eye | Fire, frost, floods and broken ground are only weather: hazards never hurt you, nothing on the ground slows you, and you can't be pushed. |
+| II | **Kettle Body** | Interrupt | Any two of The First Eye | Once a fight, before an attack on you is rolled, halve its damage if it hits. If it misses, you get a clear moment. |
+| II | **Strike the Imperfection** | Gambit (2 Flame) | Any two of The First Eye | Only while your Clarity is 2 or more. The target is Exposed to you alone, until the end of your next turn. For the rest of the fight, your first attack each round against it gets +1 boon. |
+| II | **Mind Like a Closed Gate** | Passive | Any two of The First Eye | You can't be Pacified, and you're immune to Hatred. You see through illusions, disguises and concealment. From Tier III, once a fight, you can spend an action to speak one plain truth: every illusion and charm within Short ends, and every Concealed foe there is no longer Concealed. |
+| II | **Silent Rebuke** | Gambit (2 Flame) | Any two of The First Eye | Only while your Clarity is 2 or more. One look of pure contempt for the impure: the target is Pacified. From Tier III, they see what you see: the target also takes damage equal to twice your Clarity, and Armor doesn't count. |
+| II | **Three Nights of Typhoon** | Passive | Any two of The First Eye | If you didn't move on your last turn, +1 Armor while you're unmarked. From Tier III, it works even if you moved. A push still ends its Armor until your next turn. |
+
+**Eye: The Third Eye** (Tier III, and your first look costs you something human).
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| III | **Not a Mark on You** | Upgrade of *First Purity* | Any two of The Second Eye | If you're unmarked, the first Strike you hit with on your turn counts your Clarity twice. |
+| III | **Purity of Blood** | Upgrade of *First Purity* | Any two of The Second Eye | While your Clarity is 2 or more, you can't be Weakened or Blinded. |
+| III | **Every Weakness** | Upgrade of *First Purity* | Any two of The Second Eye | Each point of Clarity makes your Strikes crit 1 lower: on 19+ at 1, 18+ at 2, 17+ at 3, and so on. |
+| III | **Self-Loathing Clarity** | Upgrade of *First Purity* | Any two of The Second Eye | When the eye hurts you, the next Strike you hit with deals twice that much extra damage. Only the last hurt counts. |
+| III | **I Already Knew** | Upgrade of *First Purity* | Any two of The Second Eye | Once a round, when the eye would hurt you, put the pain off until the end of your next turn. If you hit with a Strike before then, you lose only half as much (rounded down). You can't put off another pain while one is waiting. |
+
+**Eye: The Fourth Eye** (Tier IV, and your first look costs you something human). Every ability in this eye is a keystone.
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| IV | **Pure Vessel** | Interrupt (3 Flame) | Any two of The Third Eye | Once a fight, cancel all damage from one hit. From Tier V, once you've used it, once a round when you're hit, double your Armor against that hit. |
+| IV | **Twenty Five Cuts** | Active · Strike | Any two of The Third Eye | A Strike that ignores Armor and Guard against an Exposed foe and leaves it Vulnerable. From Tier V, the first time in a fight you use it with a Clarity of 3 or more, it can't miss, and it needs no Exposed foe. |
+| IV | **Refuse** | Interrupt | Any two of The Third Eye | Once a fight, ignore the effect of the Art on you. A power that would change your body or mind for good (a curse, a transformation, a rewritten memory) only makes a small change that fits who you are. You and the GM choose it. It can't touch what you gave up yourself. |
+| IV | **The Font Within** | Interrupt | Any two of The Third Eye | Once a fight, when you'd be bloodied, regain HP equal to your Tier instead. From Tier V, once it has healed you, you can choose a Clarity of 4 for the rest of the fight. |
 
 **Capstone (Tier V, three keystones):** **Yebn Bal Pura's Last Purity** · Free: once a story, for the rest of the fight, your Clarity is 5, the eye can't hurt you, and you're immune to every status, because there's nothing left in you to find. Learning it costs you a piece of your body.
 
 ??? note "Design note"
 
-    The lore says the book frees its readers from poison, disease and age, turns blades on their skin, and makes them so aware of their own imperfections that it destroys them. Its author, Yebn Bal Pura, cut away much of his own body and starved. The lore also says that a reader can learn where anyone is most vulnerable. The tree used to list the immunities and leave the madness to a Flaw on the sheet. Now both halves are one thing: the eye, and how clearly you dare to look each turn. Clarity, the list of things you give up and the piece of your body are this game's own reading. In the [mock fights](playtest.md#the-eye-that-cant-close), choosing each turn beats staring as hard as you can. The tree was [tidied up](playtest.md#twenty-five-purities-tidied-up) later that month: you can put the pain off or turn it on a foe, but no node switches the eye off for free.
+    The lore says the book frees its readers from poison, disease and age, turns blades on their skin, and makes them so aware of their own imperfections that it destroys them. Its author, Yebn Bal Pura, cut away much of his own body and starved. The lore also says that a reader can learn where anyone is most vulnerable. The tree used to list the immunities and leave the madness to a Flaw on the sheet. Now both halves are one thing: the eye, and how clearly you dare to look each turn. Clarity, the list of things you give up and the piece of your body are this game's own reading. In the [mock fights](playtest.md#the-eye-that-cant-close), choosing each turn beats staring as hard as you can. The tree was [tidied up](playtest.md#twenty-five-purities-tidied-up) later that month: you can put the pain off or turn it on a foe, but no node switches the eye off for free. On 31 December 2026 its four branches became [four eyes, one inside the other](playtest.md#twenty-five-purities-as-eyes-within-eyes). With the First and the Last, there are exactly twenty-five purities now.
 
 ## The Shadow Arts
 

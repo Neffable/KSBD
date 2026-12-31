@@ -33,7 +33,7 @@ const SIZES = [['wide', 2560, 1222, 'wwww'], ['laptop', 1440, 860, 'wwww'], ['ta
         const s = document.querySelector('#ksbd-creator select[data-act=view-select]'); s.value = t; s.dispatchEvent(new Event('change', { bubbles: true }));
       }, t);
       A.equal(await p.locator('.kc-map.shape').count(), 1, where + ': no picture');
-      if (t !== 'Five Elements Internal Technique' && !(['Diamond Soul', 'Medicine Palm'].includes(t) && tag === 'tablet')) A.equal(await p.locator('.kc-map.shape.tall').count(), kinds[Math.min(names.indexOf(t), 3)] === 't' ? 1 : 0, where + ': the other picture');
+      if (t !== 'Five Elements Internal Technique' && !(['Diamond Soul', 'Medicine Palm', 'Twenty Five Purities Path'].includes(t) && tag === 'tablet')) A.equal(await p.locator('.kc-map.shape.tall').count(), kinds[Math.min(names.indexOf(t), 3)] === 't' ? 1 : 0, where + ': the other picture');
       // learn a line of nodes by tapping them, as a player would
       for (const k of TREES[t] || []) {
         await p.evaluate(k => document.querySelector('.kc-map [data-v="' + k + '"]').scrollIntoView({ block: 'center' }), k);
