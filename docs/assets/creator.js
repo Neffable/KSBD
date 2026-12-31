@@ -90,7 +90,7 @@
       eight: 1, newEight: false, // Rider of the Endless Path as a road like an 8, and whether to say so (see newEight)
       chains: 1, oldFist: false, // Fierce Horse Soul as three chains, and whether they opened the Fist the old way (see newChains)
       shard: 1, newShard: false, // Diamond Soul as a shard, and whether to say so (see newShard)
-      palms: 1, newPalms: false, // Empty Palms as hands, and whether to say so (see newPalms)
+      palms: 3, newPalms: false, // Empty Palms as an open hand, and whether to say so (see newPalms)
       stairs: 1, newStairs: false, // Leisure Kicks as a staircase, and whether to say so (see newStairs)
       oak: 1, newOak: false, // Pattram Sword Hand as an oak, and whether to say so (see newOak)
       rings: 1, touch: 1, newRings: false, // Pankrash as rings, and whether to say so (see newRings)
@@ -140,7 +140,7 @@
     if (s.eight !== 1) b.eight = 0; // and a rider theirs (newEight)
     if (s.chains !== 1) b.chains = 0; // a hunter keeps everything (newChains)
     if (s.shard !== 1) b.shard = 0; // and a Diamond Soul theirs (newShard)
-    if (s.palms !== 1) b.palms = 0; // and an Empty Palms student theirs (newPalms)
+    if (s.palms !== 3) b.palms = s.palms === 2 ? 2 : 0; // and an Empty Palms student theirs (newPalms)
     if (s.stairs !== 1) b.stairs = 0; // and a Leisure Kicks fighter theirs (newStairs)
     if (s.oak !== 1) b.oak = 0; // and a Pattram killer theirs (newOak)
     if (s.rings !== 1) b.rings = 0; // and a Pankrash fighter theirs (newRings, newTouch)
@@ -737,11 +737,17 @@
     S.newStairs = onlyNeeded(KICKS);
   }
 
-  // And Empty Palms became open hands. (Twenty Five Purities needed Wisdom until it changed too.)
+  // And Empty Palms became an open hand. (Twenty Five Purities needed Wisdom until it changed too.)
   function newPalms() {
-    if (S.palms === 1) return;
-    S.palms = 1;
-    S.newPalms = onlyNeeded(EMPTY);
+    if (S.palms === 3) return;
+    var hand = S.palms === 2; // 1: one palm and many, for a day. 2: an open hand whose Form came with the flurry
+    S.palms = 3;
+    if (!hand) { S.newPalms = onlyNeeded(EMPTY); return; }
+    // everyone starts with the flurry now, so it takes the place of the ability they started with (the same XP), and the rest stays
+    [S.nodes, S.adv && S.adv.base && S.adv.base.nodes].forEach(function (ns) {
+      var own = ns && ns[EMPTY] || [], first = ["It Looked Like Nothing", "Push of Air", "Prayer of Forgiveness"].filter(function (id) { return own.indexOf(id) >= 0; })[0];
+      if (first) own[own.indexOf(first)] = "Flurry of Palms";
+    });
   }
 
   // And Diamond Soul became a shard. What another tree needs is Clear Stone.
@@ -1866,7 +1872,7 @@
   function nodeInfo(t, id) {
     var tr = tree(t);
     if (id === "root" && isSide(t)) return { name: tr.form.name, type: "Practice", slot: tr.form.slot, text: tr.form.text, tier: 1 };
-    if (id === "root") return { name: tr.form.name, type: "Form", text: tr.form.text, tier: (tr.rules && tr.rules.rootTier) || 1 };
+    if (id === "root") return { name: tr.form.name, type: "Form", text: tr.form.text.charAt(0).toUpperCase() + tr.form.text.slice(1).replace(/ \(below\)/g, ""), tier: (tr.rules && tr.rules.rootTier) || 1 };
     if (id === "cap") return { name: tr.capstone.name, type: "Capstone", slot: tr.capstone.slot, text: tr.capstone.text, tier: 5, weapon: tr.capstone.weapon };
     var n = nodeOf(t, id);
     return Object.assign({}, n, { branch: tr.branches[n.branch].name, upgradesName: n.upgrades === "root" ? tr.form.name : n.upgrades });
@@ -1958,7 +1964,7 @@
     if (artifactRating() >= 2 && !relicMaterial()) w.push(["todo", "Choose what your relic is made of (Gear step)."]);
     if (artifactRating() >= 2 && !ownedRelicPowers().length) w.push(["todo", "Pick your relic's waking gift: one Tier I power, free (Gear step)."]);
     var owe = takers().filter(function (k) { return !gaveNow(k); }).length;
-    if (owe) w.push(["todo", "Choose what Twenty Five Purities has cost you" + (owe > 1 ? " (" + owe + " to choose)" : "") + " on the Trees step."]);
+    if (owe) w.push(["todo", "Choose what Twenty Five Purities has cost you" + (owe > 1 ? " (" + owe + " to choose)" : "") + " on the Martial step."]);
     if (S.fated && !S.heirloom) w.push(["todo", "Name the Fated's heirloom style."]);
     if (S.armour === "Heavy" && S.discipline === "Iron Monk") w.push(["warn", "Some Iron Monk powers only work unarmoured."]);
     var cands = loadoutCandidates().length;
@@ -2256,7 +2262,7 @@
     { id: "origin", label: "Origin", hint: "Who you are: Tier, people and Nature." },
     { id: "discipline", label: "Discipline", hint: "Your fighting role and its abilities." },
     { id: "attributes", label: "Attributes", hint: "Body and Spirit, actions and specialties: who you are, with a perk or two for fights." },
-    { id: "trees", label: "Trees", hint: "Martial styles, bought node by node with XP." },
+    { id: "trees", label: "Martial", hint: "Martial styles, bought node by node with XP." },
     { id: "art", label: "Art", hint: "Words of the Art: verbs and subjects that combine into spells, and workings cast outside combat." },
     { id: "life", label: "Life", hint: "Convictions, Creed, Merits and lineage." },
     { id: "gear", label: "Gear", hint: "Weapon, armour, relic powers, consumables and a Key." },
@@ -2409,10 +2415,38 @@
   }
 
   var viewTree = null;
+  // How each tree opens, said on that tree only. Keep it in step with the tree's own
+  // paragraph in docs/rules/styles.md. tools/play-fights/tree-opens.js checks that every tree has one.
+  var OPENS = {};
+  OPENS[CUTTING] = "Start anywhere on the top row. Each node opens the ones its lines lead down to. Any two keystones open the capstone.";
+  OPENS[LAW] = "Start anywhere on the first swing. Each node opens the next one along its swing, and the one a step forward. Any two keystones open the capstone.";
+  OPENS[PANKRASH] = "Start on the outer ring. You can learn a node once you know one that touches it. Any two keystones open the capstone.";
+  OPENS[KIRATA] = "Start anywhere on the top row. Two nodes side by side open the one between them. Any one keystone opens the capstone.";
+  OPENS[EMPTY] = "Start at the bottom of the wrist, then climb any finger bone by bone. Any two keystones open the capstone.";
+  OPENS[KRAYU] = "Climb the middle. Each stage opens the two wings beside it. Any three petals of Aguray Mat open its flower. The capstone needs Burst the Seams and any five wings.";
+  OPENS[PATTRAM] = "Start on any limb. Each node opens the next one out. Any two keystones open the capstone.";
+  OPENS[KICKS] = "Start on either of the first two steps. Every step opens the next two. Shame or Both Hands opens the capstone.";
+  OPENS[JOHN] = "Start at any of the three studs. Each node opens the ones its cracks run on to. Any two keystones open the capstone.";
+  OPENS[CARTS] = "Start with any Tier I flame. Each lights the ones it touches. Any two keystones open the capstone.";
+  OPENS[SNOW] = "Start with any Tier I node and grow outward along the arms. Any two keystones open the capstone.";
+  OPENS[ARROW] = "Start with any Tier I node. One from each hand opens the next Tier. One keystone from each hand opens the capstone.";
+  OPENS[PURITIES] = "Start with any Tier I node. Any two in an eye open the next eye in, and each deeper look costs you something human. Any three keystones open the capstone.";
+  OPENS[SHADOW] = "Start with your own clan's trick, then learn from any clan next to one you know. The capstone needs six clans' tricks, and your clan's secret or a treasure.";
+  OPENS[SWORDS] = "Start with the sword at the top. Each one opens the two just below it. Any two keystones open the capstone.";
+  OPENS[DOCTOR] = "Start with any Tier I node: up to heal, down to harm. Each opens the ones it's joined to. Any two keystones open the capstone.";
+  OPENS[DIAMOND] = "Start with any Tier I facet. Each opens every facet it touches. Any two keystones open the capstone.";
+  OPENS[PILGRIM] = "Start with any Tier I node. The roads split and never meet again, but you can walk more than one. Any one keystone opens the capstone.";
+  OPENS[BLADE] = "Start on the left with either Tier I node. Each opens the ones its veins reach across the blade. Any two keystones open the capstone.";
+  OPENS[HOWL] = "Start anywhere in the crescent. Each node opens the ones it's joined to. Any two keystones open the capstone.";
+  OPENS[VERTIGO] = "Start at the gun and follow a groove outward. A white arrow is a shortcut to another groove. Any one keystone opens the capstone.";
+  OPENS[RIDERS] = "Start in the middle and ride round either loop: yours above, your mount's below. One keystone from each opens the capstone.";
+  OPENS[CRASHING] = "Start with any Tier I node. Each opens the ones it flows into. Any one keystone opens the capstone.";
+  OPENS[FIVE] = "Start at any element. Each one opens the next. The capstone needs all five.";
+  OPENS[HUNT] = "Climb any of the three pillars from the bottom. Any one Tier III node opens both Tier IV nodes. Evil-Quelling Fist opens the capstone.";
   function panelTrees() {
     var x = xp(), free = x.free;
     if (!viewTree || !tree(viewTree)) viewTree = Object.keys(S.nodes)[0] || D.trees[0].name;
-    var list = '<nav class="kc-tlist" aria-label="Trees">';
+    var list = '<nav class="kc-tlist" aria-label="Martial styles">';
     function item(t) {
       var n = (S.nodes[t.name] || []).length, bl = treeBlock(t);
       return '<button type="button" class="kc-titem' + (t.name === viewTree ? " on" : "") + (bl ? " blocked" : "") + '"' + attrs("view", t.name) + (bl ? ' title="' + esc(bl) + '"' : "") +
@@ -2428,13 +2462,21 @@
     D.trees.forEach(function (t) { mobile += opt(t.name, t.name + ((S.nodes[t.name] || []).length ? " (" + S.nodes[t.name].length + ")" : ""), t.name === viewTree); });
     mobile += "</select></label>";
 
-    var help = '<p class="kc-hint">Tap a node to learn it, tap again to forget it. A node costs its Tier + 2 XP (3 at Tier I, 7 at Tier V), and a keystone 2 more. It needs its Tier and the nodes under "Needs" ("or" means either one; some are in another tree). Upgrades add to a technique you own and never take a loadout slot. Each branch ends in a keystone, and the capstone needs Tier V and two keystones (three in Twenty Five Purities, one in Pilgrim Fist, Crashing Wave, Ki Rata and Vertigo Bullet, one with the tricks of six clans in the Shadow Arts, any five wings in Krayu Mat, one gold ability from each hand in Shivering Arrow, one from each loop in Rider of the Endless Path, and Shame or Both Hands in Leisure Kicks). Pankrash has rings in place of branches: you can learn a node once you know one that touches it. Twenty Five Purities is an eye inside an eye: any two nodes in one open the next, and each deeper look costs you something human. Crashing Wave has currents: each node opens the ones it flows into. Ki Rata narrows to a point: any two nodes side by side open the one between them. The Art of Cutting is straight cuts that cross: start anywhere on the top row, and each node opens the ones its lines lead down to. Sword Law is six swings: start anywhere on the first, then each node opens the next one along its swing, and one a step forward: one column over, the way the swing was going. Sword Souls is a rain of swords: each sword opens the two just below it. Howl of the Cursed is a moon that fills: start anywhere in the crescent, and each node opens the ones joined to it. Pattram Sword Hand is an oak with six limbs: each node opens the next one out. Krayu Mat has one way up: each stage opens the wings beside it, and any three petals of Aguray Mat open the flower. Demon Flips the Cart is a fire that climbs: each flame lights the ones its tips touch. Head of John is a wall that cracks from three studs: each node opens the ones its cracks run on to. Murderous Blade is a heart with the weapon through it: each node opens the ones its veins reach on the other side of the blade. Shivering Arrow is a bow: one ability with each hand opens the next Tier. Rider of the Endless Path is a road like an 8: each stop opens the next, on the rider\'s loop above and the mount\'s below. Vertigo Bullet is three grooves that spiral out from the gun: each node opens the next, and a white arrow is a shortcut to another groove. Diamond Soul is a shard: each node opens every node it touches. Medicine Palm is a plant: go up to heal or down to harm, and each node opens the ones it\'s joined to. A Stance node is a second Form for its tree: pick the one you start in on the Stances and loadout step. It never takes a loadout slot. A companion art is a small tree without keystones that works in any Form except Ki Rata\'s; you can learn one. In Five Elements you start at any element, and each one opens the next. In Fierce Horse Soul you climb any of three chains, and a whole one opens the Fist.' +
-      (x.lines.length ? " Spent so far: " + esc(x.lines.join(" · ")) + "." : "") + "</p>";
+    var asList = S.treeView === "list";
+    var help = '<p class="kc-hint">' + (asList ? "Tap a node to learn it, tap again to forget it." : "Tap a node to read it, then learn or forget it on its card.") + "</p>" +
+      '<details class="kc-needs kc-oath kc-how"><summary><b>Costs, needs and upgrades</b></summary><ul>' + [
+        "A node costs its Tier + 2 XP: 3 at Tier I, 7 at Tier V. A keystone costs 2 more.",
+        "It needs its Tier and the nodes under \"Needs\". \"Or\" means either one, and some are in another tree." + (asList ? "" : " A star marks those."),
+        "An upgrade improves an ability you own and never takes a loadout slot." + (asList ? "" : " It's the small box in or beside that ability."),
+        "A Stance node is a second Form for its tree. It never takes a loadout slot, and you pick the one you start in on the Stances & loadout step.",
+        "A companion art is a small tree that works in any Form except Ki Rata's. You can learn one."
+      ].concat(x.lines.length ? ["Spent so far: " + x.lines.join(" · ") + "."] : []).map(function (l) { return "<li>" + esc(l) + "</li>"; }).join("") + "</ul></details>";
     var t = tree(viewTree), block = treeBlock(t);
     var v = '<div class="kc-tview"' + kwin(t.name) + '><header class="kc-thead"><div><h3>' + esc(t.name) + '</h3><p class="kc-card-s">' + esc(t.tagline) + "</p></div>" +
       '<span class="kc-pill">' + (S.nodes[t.name] || []).length + " / " + (t.nodes.length + 2) + " nodes</span></header>";
     if (t.needs) v += '<p class="kc-needs"><b>Needs</b> ' + esc(t.needs) + (/^Unarmed/.test(t.needs) && S.weapon.kinds.length && S.weapon.kinds.indexOf("Unarmed") < 0 ? ' <span class="kc-warn">You carry ' + esc(S.weapon.name || "a weapon") + ". Put it away to fight in this Form.</span>" : "") + "</p>";
     if (t.armour) v += '<p class="kc-needs"><b>Armour</b> ' + esc(limitText(t.armour).replace(/^./, function (c) { return c.toUpperCase(); }) + " in its Form. " + t.armourWhy) + (formFits(t.name) ? "" : ' <span class="kc-warn">You wear ' + esc(S.armour.toLowerCase()) + " armour.</span>") + "</p>";
+    if (OPENS[t.name]) v += '<p class="kc-needs kc-opens"><b>How it opens</b> ' + esc(OPENS[t.name]) + "</p>";
     if (/^At your lowest/.test((t.oath || {}).name || "")) { var bn = burdenDots(); v += '<p class="kc-hint"><b>Your Burden: ' + bn + ".</b> " + (bn ? "It comes off your Depth in every fight." : "You own nothing worth stealing.") + "</p>"; }
     if (/^The furnace/.test((t.oath || {}).name || "")) v += '<p class="kc-hint"><b>Who feeds you?</b> ' + (+(S.merits.Resources || 0) ? "You have Resources, so you eat your fill and start each fight with 4 Fuel and three meals." : "You have no dots of Resources. Unless someone else pays, each day's food takes a roll.") + "</p>";
     if (/^Pride/.test((t.oath || {}).name || "")) v += '<p class="kc-hint"><b>Silk and wine:</b> ' + (+(S.merits.Resources || 0) >= 2 ? "your Resources start every fight with 1 Contempt." : "with 2 dots of Resources, you'd start every fight with 1 Contempt.") + "</p>";
@@ -2460,7 +2502,7 @@
     if (t.name === DOCTOR && S.newPlant) v += '<div class="kc-needs kc-respread"><b>Medicine Palm is one plant now</b><p>Start at the ground. Grow up to heal and to stop a fight quietly, or dig down to the Forbidden Points. This doctor can choose their way again: they keep Healing Press and anything another style needs, and the XP they spent on the rest is back.</p>' + chip(false, "newplant", "", "Got it") + "</div>";
     if (t.name === PATTRAM && S.newOak) v += '<div class="kc-needs kc-respread"><b>Pattram Sword Hand is an oak now</b><p>Start on any of its six limbs and go out along it. Low limbs help you early in a fight, and high ones once you\'re out of breath. This character can choose their way up again: they keep Sword Hand and anything another style needs, and the XP they spent on the rest is back.</p>' + chip(false, "newoak", "", "Got it") + "</div>";
     if (t.name === KICKS && S.newStairs) v += '<div class="kc-needs kc-respread"><b>Leisure Kicks is a staircase now</b><p>Start on either of the first two steps. Every step opens the next two, so you can always skip one. This character can choose their way up again: they keep Beneath My Feet and anything another style needs, and the XP they spent on the rest is back.</p>' + chip(false, "newstairs", "", "Got it") + "</div>";
-    if (t.name === EMPTY && S.newPalms) v += '<div class="kc-needs kc-respread"><b>Empty Palms is one palm and many now</b><p>On the left any line opens the next palm, and on the right you need both palms beneath. The calm middle opens all three keystones. This character can choose their way up again: they keep Aligned Meridians and anything another style needs, and the XP they spent on the rest is back.</p>' + chip(false, "newpalms", "", "Got it") + "</div>";
+    if (t.name === EMPTY && S.newPalms) v += '<div class="kc-needs kc-respread"><b>Empty Palms is an open hand now</b><p>Each ability is a bone. Start with Flurry of Palms, then climb any finger, bone by bone, to the keystones above. This character can choose their way up again: they keep Aligned Meridians and anything another style needs, and the XP they spent on the rest is back.</p>' + chip(false, "newpalms", "", "Got it") + "</div>";
     if (t.name === SHADOW && S.newWeb) v += '<div class="kc-needs kc-respread"><b>The Shadow Arts is a web now</b><p>You start in your own clan and steal from the clans next door. This character keeps Clan Initiate, and the XP they spent on the rest is back. They can choose their clan again below, until you tap the button.</p>' + chip(false, "newweb", "", "Got it") + "</div>";
     if (t.name === FIVE && S.newCircle) v += '<div class="kc-needs kc-respread"><b>Five Elements is a circle now</b><p>Start at any element, and each one opens the next. This character keeps Morning Calisthenics, and the XP they spent on the rest is back.</p>' + chip(false, "newcircle", "", "Got it") + "</div>";
     if (t.name === PURITIES) v += lossPanel();
@@ -2472,7 +2514,7 @@
     }).join("") + (S.treeView !== "list" && !t.tall ? '<button type="button" class="kc-chip' + (S.mapFit ? " on" : "") + '"' + attrs("mapfit", "") + ">Fit to screen</button>" : "") + "</div>";
     if (S.treeView !== "list") {
       v += treeMap(t, free) + "</div>";
-      return help.replace("Tap a node to learn it, tap again to forget it.", "Tap a node to read it, then learn or forget it in the card beside the tree. The small \"+\" boxes inside a node are its upgrades, each with its own Tier after its name: tap one to read and learn it the same way. " + (t.tall ? "A star marks a node that also needs one from another tree." : "Drag an empty part of the tree to move around it.")) + '<div class="kc-trees side">' + list + '<div class="kc-tmain">' + mobile + v + "</div>" + '<aside class="kc-mside">' + mapCard + "</aside></div>";
+      return help + '<div class="kc-trees side">' + list + '<div class="kc-tmain">' + mobile + v + "</div>" + '<aside class="kc-mside">' + mapCard + "</aside></div>";
     }
     v += '<div class="kc-diagram">' + nodeBtn(t, "root", free, "kc-span");
     // a companion art's shared part hangs under all its columns
@@ -2919,7 +2961,7 @@
 
   function panelLoadout() {
     var c = loadoutCandidates(), forms = formOptions(), d = disc(S), h = "";
-    if (!forms.length) h += section("Stances", "", '<p class="kc-warn">No Form yet. Learn a martial style on the Trees step, or a subject on the Art step.</p>');
+    if (!forms.length) h += section("Stances", "", '<p class="kc-warn">No Form yet. Learn a martial style on the Martial step, or a subject on the Art step.</p>');
     else h += section("Stances", "no loadout slot", (forms.length > 1 ? '<p class="kc-hint">You bring every stance you know into a fight. Pick the one you start in; changing takes an action, and dropping it to stand in none is free.</p>' : "") + seg(forms.map(function (f) { return { v: f, label: "<b>" + esc(formInfo(f).name) + "</b><span>" + esc(formLabel(f)) + (formStance(f) ? " · stance" : "") + (formFits(f) ? "" : " · " + limitText(armourLimit(f))) + "</span>", title: formFits(f) ? "" : "Your armour is too heavy for it" }; }), S.form, "form") +
       (S.form ? feat(formStance(S.form) ? "Stance" : "Form", formInfo(S.form).name, formInfo(S.form).text, "", formTree(S.form)) : ""));
     var slots = '<div class="kc-slots">';
@@ -3346,7 +3388,7 @@
     h += "</div></section>";
 
     // Page 3: build
-    h += '<section class="page"><header class="sheet-head small"><div class="title">Build</div><div class="subtitle">' + esc(S.name || "Origin · Discipline · Trees") + "</div></header>";
+    h += '<section class="page"><header class="sheet-head small"><div class="title">Build</div><div class="subtitle">' + esc(S.name || "Origin · Discipline · Martial") + "</div></header>";
     h += '<div class="two"><div class="panel"><h4>Origin</h4>';
     if (o.species && S.people === OWN && S.species.job.trim()) h += F(6, S.species.job, "What Koss made them for");
     h += F(6, of.fight.name, "In fights") + (of.outside ? F(6, of.outside.name, "Outside fights") : "") + "<h4>Nature</h4>" + '<p class="fill">' + esc(nat.name + (S.fated && S.destiny ? ": my destiny is to " + S.destiny : "")) + "</p></div>";

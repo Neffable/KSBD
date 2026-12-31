@@ -10,7 +10,8 @@ title: Fierce Horse Soul
 - **Endurance.** Students learn to endure harm, hardship and exhaustion in pursuit of a quarry, and build a unique constitution and command of internal force.
 - **The Ten-Thousand-Year Evil-Quelling Fist.** Its energy-conservation methods mean that a master who has trained for an age or more can release an attack of staggering power at very close range. It is aimed at foes who are too dangerous to subdue, or impossible to, and it takes huge concentration and a great store of internal force. Only the oldest angels can do it. "If any of them truly exist and can be roused to action, it would be a most terrible sight indeed."
 - **Great Chariot Cannon.** In the Ring of Power, 10 Vigilant Gaze calls out "Fierce Horse Soul", "Evil-Crushing Fist!" and "Great! Chariot! Cannon!" and runs in low at 6 Juggernaut Star, with lightning trailing behind. The point-blank punch goes off as a huge blast that carries on far past the foe (KoS 9-127).
-- **User:** **10 Vigilant Gaze Purges the Horizon** ([More people](../characters/others.md#10-vigilant-gaze-purges-the-horizon)).
+- **Blood Bridle Reversal** [B6]. In a later fight something is driven into Vigilant Gaze's armor and blue fire bursts from the hole. He shouts "Fierce Horse Soul! Blood! Bridle! Reversal!" and his foe, a spiked angel with a broken halo, goes flying head over heels through the air. It lands facing him, skidding, with its claws dragging along the ground.
+- **User:** **10 Vigilant Gaze Purges the Horizon** ([his page](../characters/vigilant-gaze.md)).
 - **In Broken Worlds** [BW]: Fierce Horse Soul, Unlimited Chariot and Burning Finger are techniques of the **Law**, the enforcer of the Old Law.
 
 [f-manual]: https://killsixbilliondemons.fandom.com/wiki/Manual_of_Hands_and_Feet

@@ -18,6 +18,10 @@ The first-ranked Priest of the Count, Mammon's right hand. See [000001](characte
 
 A small, greedy disciple of YISUN. She stole Koss's chisel, struck the warm black flame and made the first mortals, creating the Gift of Death by accident. See [Cosmology](cosmology.md#the-old-devils-tale-four-flames-four-kinds-of-soul).
 
+### Aguray Mat { data-aliases="Aguray Mat|Holy Plum Blossom" data-page="martial-arts/krayu-mat.md" }
+
+"The grieving soul": a rare angelic technique that shelters a huge area in a flower of holy fire, the Holy Plum Blossom, and burns away the soul of the angel who opens it. See [Aguray Mat](martial-arts/krayu-mat.md#aguray-mat-the-holy-plum-blossom).
+
 ### Ajash { data-aliases="ajash|Ajash" }
 
 Something eaten or drunk across Throne, shared between equals as a sign of hospitality, often with bread, and taken before a fast: "Before a feast, coffee. Before a fast, ajash." Nobody knows exactly what it is, and the creator admits "i made it up" ([Fandom: Ajash](https://killsixbilliondemons.fandom.com/wiki/Ajash)).
@@ -510,6 +514,10 @@ Needles of **puresilver**, a rare metal from quantum fragments of the god Ovis, 
 ### Vatra { data-aliases="vatra|Vatra" }
 
 A practitioner of both White and Red Art, which is forbidden. A practice, not a species. See [Powers](powers.md#the-art-making-lies-true).
+
+### Vigilant Gaze { data-aliases="10 Vigilant Gaze Purges the Horizon|10 Vigilant Gaze|Vigilant Gaze" data-page="characters/vigilant-gaze.md" }
+
+10 Vigilant Gaze Purges the Horizon, the long-winded Guardian who leads the angels at Koss's Workshop and calls White Chain "sister". See [10 Vigilant Gaze](characters/vigilant-gaze.md).
 
 ### The Void { data-aliases="the Void|Void" }
 

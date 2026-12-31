@@ -574,11 +574,16 @@
     "They All Saw That": "When your killing blow drops a foe, every other foe within Short of you loses 1 Guard, as if a Press had hit it.",
     "Nobody Gets Up": "Before you roll a killing blow, you can bet more. It deals 4 extra damage for each Contempt instead of 2. If the foe is still standing, you're also Exposed. When a killing blow drops a foe, gain Flame equal to half your Contempt (rounded up).",
     "Both Hands": "Once a turn, when your killing blow drops a foe, your other hand can hit another bloodied foe at Close for half that damage, with no roll. If that one is still standing, you lose all your Contempt.",
-    "Aligned Meridians": "Your Presses and Strikes are invisible palms of air: they reach Short at Tier I, Medium from Tier II and Long from Tier IV. Once a turn, a Strike at one foe throws 2 palms, or 3 from Tier IV. The first is the Strike. Each of the others rolls its own d20 at any foe in reach and deals 2 damage that ignores Armor. While you have Hatred, you throw only one.",
+    "Aligned Meridians": "Your Unarmed attacks throw invisible palms of air. Your Unarmed Presses and Strikes reach Short. Nobody can see a palm of air. A palm of air is Blunt.",
     "No Wasted Palm": "Once a turn, when one of the palms after your first misses, roll it again.",
     "A Palm for Everyone": "Every palm that hits a mob removes a body, instead of one body between them.",
     "Every Palm Lands": "When every palm of a flurry hits, throw one more.",
     "Too Many to Count": "A foe hit by two or more palms of one flurry takes a curse on its next attack.",
+    "Flurry of Palms": "Once a turn, a Strike at one foe throws 2 palms. The first is the Strike. Each of the others rolls its own d20 at any foe in reach and deals 2 damage that ignores Armor. While you have Hatred, you throw only one.",
+    "No Sky for the Wicked": "When your Strike hits a foe in the air, it falls: 2 damage for each band, and it's Prone.",
+    "Thirty Paces": "Your palms of air reach Medium. Your Strikes deal +2 damage to a foe that isn't at Close.",
+    "Forty Paces": "Your palms of air reach Long.",
+    "A Third Palm": "You throw 3 palms instead of 2.",
     "Hold back the Press": "Restraint. While it's on, a Strike you make before you've used your Press throws one more palm, and your Press is spent for the turn. A Strike with your last action always gets it.",
     "The Great Palm": "Free. Throw all your palms as one, until you turn it off: one roll, at one foe, and it ignores Scale. Against anything bigger than you it gets +1 boon. If it hits, your other palms land with it, for 2 damage each, or 4 against anything bigger than you. If it misses, they all miss.",
     "Handprint in the Street": "When the great palm hits, the target is knocked Prone, and every other foe at Close to it takes damage equal to your Tier. Armor doesn't lessen it.",
@@ -653,7 +658,7 @@
     "Free Rush": "One Down, Next. You dropped a foe: Rush another one, without spending an action, your Press or your free move.",
     "No Hesitation": "One action, after you've made a Strike this turn. Make a second one at −2 to hit. It ignores Guard.",
     "Taunt with your hits": "Kill Your Master. While it's on, a foe your Strike hits gains Hatred of you until the end of its next turn. It starts each fight on.",
-    "Hold back": "Restraint, from Tier III. While it's on, a foe your Strikes drop is beaten, not dead, and your Strikes get +1 boon against bloodied foes.",
+    "Hold back": "Restraint. While it's on, a foe your Strikes drop is beaten, not dead, and your Strikes get +1 boon against bloodied foes.",
     "Release breath": "Store the Breath. Your next Strike lets out all the Flame you've stored, as extra damage.",
     "Pay in blood": "Blood Price, once a round. Turn HP into Flame for this turn's Strike or gambit: 2 HP for each, or 1 with Cheap Blood while you're above half HP. What you don't use is gone.",
     "Ten Thousand Fed": "Free, once a fight. Hunger rises to 3 and stays there until the fight ends, even when you drop a foe. At the end of each of your turns the weapon drinks from a foe at Close, and you regain that much HP. It drinks from you or an ally only if no foe is at Close.",
@@ -3118,7 +3123,7 @@
   // a hero the player controls has dropped to 0 HP with their Scar unused: ask
   async function settleScars() {
     if (!G) return;
-    G.units.forEach(function (x) { if (x.wiseDue) { x.wiseDue = false; if (alive(x) && enemies(x).some(alive)) gtrig(x, "fightStart", null, { only: "wise" }); } }); // Wisdom from Tier III: the next weakest
+    G.units.forEach(function (x) { if (x.wiseDue) { x.wiseDue = false; if (alive(x) && enemies(x).some(alive)) gtrig(x, "fightStart", null, { only: "wise" }); } }); // A Short Lecture: the next weakest
     for (var bi = 0, bl = G.units.filter(function (u) { return u.beast; }); bi < bl.length; bi++) { beastVigor(bl[bi]); if (!(G.turn && G.turn.u === bl[bi])) await claws(bl[bi]); }
     while (G.falling && G.falling.length && !G.over) {
       var fa = G.falling.shift(), fb = byId(fa.by), ft = byId(fa.id);
@@ -3186,7 +3191,7 @@
     if (src && src.side !== t.side) breathKill(src, t);
     if (src && src.side !== t.side && alive(src) && sunk(src, "By the Ankle") && G.turn && G.turn.u === src) { src.borrowed = { n: src.T, ends: 2, why: "By the Ankle" }; log("pc", nm(src) + " still has " + nm(t) + " by the ankle: +" + src.T + " damage on the next Strike."); }
     if (src && src.gp && src.side !== t.side) gtrig(src, "drop", t, {});
-    G.units.forEach(function (x) { if (x.side !== t.side && x.wise && x.wise.indexOf(t.id) >= 0 && alive(x) && gtag(x, "wiseNext")) x.wiseDue = true; }); // Wisdom, once it's down
+    G.units.forEach(function (x) { if (x.side !== t.side && x.wise && x.wise.indexOf(t.id) >= 0 && alive(x) && gtag(x, "wiseNext")) x.wiseDue = true; }); // A Short Lecture, once it's down
     if (src && src.side !== t.side) gatherWay(src);
     if (src && src.side !== t.side && src.disc === "Word-Smith" && alive(src) && !src.willOff) { src.will = Math.min(6, (src.will || 1) + src.T); log("pc", nm(src) + "'s Will rises to " + src.will + " (Will rider)."); }
     G.units.forEach(function (x) {
@@ -3636,6 +3641,7 @@
       // Wall of the Throne: attacks on your allies at Close must target you
       var wl = a.side === "foe" && !t.crew && !gflag2(t, "wall") && sideOf("pc").filter(function (p) { return p !== t && band(p, t) === 0 && gflag2(p, "wall"); })[0];
       if (wl) { log("pc", nm(wl) + " is the wall: the attack on " + nm(t) + " has to go through them."); t = out.t = wl; }
+      else if (a.side === "foe" && !t.crew && !t.shut && !(o && o.area)) t = out.t = shutGate(a, t);
       // Tenets: whoever attacks a Wall, or someone at Close to one, is Guilty once the attack is made.
       var warder = a.side === "foe" && wallsOf().filter(function (w) { return w === t || band(w, t) === 0; }).sort(function (x, y) { return (y === t ? 1 : 0) - (x === t ? 1 : 0); })[0];
       a.atWard = warder ? warder.id : null;
@@ -4211,6 +4217,7 @@
         case "conceal": return "become Concealed";
         case "flame": return "+" + x.n + " Flame";
         case "pushSrc": return "push it one band";
+        case "bridle": return "throw it up to two bands";
         case "stSrc": return "it's " + x.st.join(" and ");
         case "noIntSrc": return "it loses its interrupt";
         case "strike": return "Strike it (wager " + p.F + ")";
@@ -4618,7 +4625,7 @@
           break;
         case "absorb": out.cancel = true; a.swallowed = true; swallow(p, c, a, o.wager || 0); break;
         case "follow": if (band(p, a) > 0) { setCell(p, a.pos); log("pc", nm(p) + " runs " + nm(a) + " down, to Close."); } break;
-        case "redirect": out.t = p; if (p !== t) log("pc", nm(p) + " steps in to take it instead of " + nm(t) + "."); break;
+        case "redirect": out.t = p; if (gIntHas(c, "follow")) { p.gated = a.id; out.after.push(function () { p.gated = null; }); } if (p !== t) log("pc", nm(p) + " steps in to take it instead of " + nm(t) + "."); break;
         case "clashFor":
           var stopped = await clash(a, p, o.wager || o.spell || 0, clamp(clashForBid(a, p, o), 1, p.F), Object.assign({}, o, { landOn: t }));
           if (o.spell === undefined) out.clashDone = true; else if (stopped) out.cancel = true;
@@ -5542,7 +5549,6 @@
     if (near) { o = o || {}; o.wide = false; }
     if (bow >= 4) { o = o || {}; o.legend = o.auto = o.noClash = true; }
     a.fromHid = S(a, "Concealed");
-    if (airForm(a) && band(a, t) >= 1 && a.has["Bell Across the Yard"]) { o = o || {}; o.noClash = true; }
     var palms = o && (o.area || o.noPay) ? 0 : palmsLeft(a);
     if (palms) {
       o = o || {}; o.great = throwsGreat(a, t); o.greatN = palms;
@@ -5551,7 +5557,7 @@
     }
     r = await strikeOnce(a, t, w, o);
     if (r.hit && r.on && !(o && o.area)) await clubWith(a, r.on, band(a, r.on));
-    if (r.hit && a.T >= 2 && a.has["Push of Air"]) { var sky = r.on || t; if (alive(sky) && alt(sky)) fall(sky, "is knocked out of the air (Push of Air)", a); }
+    if (airForm(a) && r.hit && a.has["No Sky for the Wicked"]) { var sky = r.on || t; if (alive(sky) && alt(sky)) fall(sky, "is knocked out of the air (No Sky for the Wicked)", a); }
     if (o && o.stayDrop && a.fromHid && r.hit && alive(a) && !alive(r.on || t) && !S(a, "Concealed")) { a.st.Concealed = { left: 99 }; log("pc", nm(a) + " stays Concealed (" + esc(o.label) + ")."); }
     await clanStrike(a, t, r, w, o || {});
     if (palms && !G.over && alive(a)) { if (o.great) await greatLands(a, r, palms); else await flurry(a, t, palms, r); }
@@ -5680,6 +5686,7 @@
         log("pc", nm(a) + " is burned by the black flame it cut into: " + bf + " damage (Black Flame)."); damage(a, bf, t);
       }
       if (letGo) await sealAnswer(a, t, letGo);
+      if (r.dealt > 0 && a.side === "foe" && t.side === "pc") { await hurtMate(a, [t]); await bloodBridle(a, t, ho); }
       if (t.thanks) { t.thanks = false; if (a.side !== t.side) gtrig(t, "taught", a, {}); } // the first time, once the damage is done
       if (t.hold1) t.hold1 = null;
       t.mileUse = undefined;
@@ -5990,6 +5997,7 @@
       if (hpu && !gpushImmune(t)) { releaseHold(t); log("pc", nm(a) + " lets go of " + nm(t) + " with the blow."); await throwing(a, function () { return gPush(t, a, hpu); }); }
     }
     if (t.gp && t.gp.length) { gtrig(t, "hit", a, {}); if (dealt > 0) gtrig(t, "hurt", a, {}); }
+    if (dealt > 0) shareHurt(a, t);
     stoneBites(t, a);
     toadStings(t, a);
     if (saved) for (var si = 0; si < saved.c.do.length; si++) if (saved.c.do[si].e !== "takeHalf" && alive(a)) await gIntAlso(t, saved.c, saved.c.do[si], a, t, []);
@@ -6484,7 +6492,7 @@
       if (x.stripBy === u.id) x.stripBy = null;
       if (x.st.Sealed && x.st.Sealed.shake === u.id) shakeOff(x);
     });
-    u.taunt = null;
+    u.taunt = null; u.shut = false;
     gExpire(u, "next");
     if (u.taught) { u.taughtOld = u.taught; u.taught = {}; }
     if (u.noFirstFlame) u.noFirstFlame = false; else addFlame(u, u.kind === "mob" ? 1 : flamePerTurn(u));
@@ -8321,13 +8329,13 @@
   var AIR_DMG = 2;
   function airForm(u) { return !!u && u.form === "Aligned Meridians" && !!u.has && !!u.atags; }
   function airReach(u, kind) {
-    var r = u.T >= 4 ? 3 : u.T >= 2 ? 2 : 1;
+    var r = u.has["Forty Paces"] ? 3 : u.has["Thirty Paces"] ? 2 : 1;
     return Math.min(4, kind === "press" && u.has["Bell Across the Yard"] ? Math.max(2, r + 1) : r);
   }
   // palms besides the Strike; anger spoils all of them
   function airPalms(u) {
-    if (!airForm(u) || u.atags.indexOf("Unarmed") < 0 || S(u, "Hatred")) return 0;
-    return (u.T >= 4 ? 2 : 1) + (restrained(u) ? 1 : 0);
+    if (!airForm(u) || !u.has["Flurry of Palms"] || u.atags.indexOf("Unarmed") < 0 || S(u, "Hatred")) return 0;
+    return (u.has["A Third Palm"] ? 2 : 1) + (restrained(u) ? 1 : 0);
   }
   // Restraint: a Strike instead of a Press this turn, not before one. It costs nothing with the
   // last action; otherwise the player says so with a button, and the computer always does it
@@ -8815,8 +8823,8 @@
   }
   function hunterOf(u) { return u.tpl === "hunter" || !!u.custom && u.disc === "The Hunter"; }
   // a new Quarry; the breath stored for the old one is gone (Fierce Horse Soul)
-  function nameQuarry(u, q) {
-    if (u.quarry && u.quarry !== q.id && u.store) { u.store = 0; u.relOn = false; log("info", nm(u) + "'s stored breath is gone with the old Quarry."); }
+  function nameQuarry(u, q, keep) { // keep: Relentless Pursuit, when it has just hurt an ally
+    if (!keep && u.quarry && u.quarry !== q.id && u.store) { u.store = 0; u.relOn = false; log("info", nm(u) + "'s stored breath is gone with the old Quarry."); }
     u.quarry = q.id;
     log("pc", nm(u) + " marks " + nm(q) + " as the Quarry.");
   }
@@ -8831,7 +8839,7 @@
     if (!alive(q) || S(u, "Blinded")) return false;
     return !S(q, "Concealed") && !(q.def && q.def.invisible && !(q.lit >= G.round));
   }
-  // up, or over water: only Every Step Followed goes there
+  // up, or over water: only Stand in the Gate goes there
   function hardGround(u, p) {
     if (u.pos === p.pos) return false;
     return !!feat(u.pos, 0, "high") && !feat(p.pos, 0, "high") || (ZS()[u.pos] || {}).t === "water" && (ZS()[p.pos] || {}).t !== "water";
@@ -8852,6 +8860,75 @@
     heal(a, hp);
     log("pc", nm(a) + " lets the breath go into their own body: +" + hp + " HP (Breath Mends Body).");
     return 0;
+  }
+  // an attack has done damage to t: Hardship counts an ally at Close too, and Shut the Gate stores breath past the limit
+  function shareHurt(a, t) {
+    if (!a || a.side === t.side || t.side !== "pc") return;
+    sideOf("pc").forEach(function (p) { if (p !== t && !p.crew && !t.crew && alive(p) && band(p, t) === 0) gtrig(p, "hurt", a, { only: "store" }); });
+    if (t.shut && alive(t)) { t.store = (t.store || 0) + 1; log("pc", nm(t) + " takes it and breathes in: " + t.store + " held (Shut the Gate)."); }
+  }
+  // Shut the Gate: who a foe's attack on t ends up at
+  function shutGate(a, t) {
+    var p = sideOf("pc").filter(function (p) { return p !== t && p.shut && alive(p) && band(p, a) <= 1 && !(band(p, a) && (canMove(p, false, true) || S(p, "Stunned") || S(p, "Prone") || hardGround(a, p))); })[0];
+    if (!p) return t;
+    if (band(p, a) > 0) setCell(p, a.pos);
+    log("pc", nm(p) + " shuts the gate: the attack on " + nm(t) + " has to go through them.");
+    return p;
+  }
+  // Relentless Pursuit: a foe that isn't the Quarry has hurt some of a hunter's allies, so it can be the Quarry now
+  async function hurtMate(a, list) {
+    if (G.over || !alive(a) || a.side !== "foe") return;
+    var hs = sideOf("pc").filter(function (p) { return hunts(p) && alive(p) && p.quarry !== a.id && p.roundFlags && !p.roundFlags.vow && !S(p, "Blinded") && !S(a, "Concealed") && list.some(function (t) { return t !== p && !t.crew; }); });
+    for (var i = 0; i < hs.length; i++) {
+      var p = hs[i], q = byId(p.quarry), held = q && alive(q), yes;
+      if (p.roundFlags["no:" + a.id]) continue;
+      if (p.ctrl === "me" && asks()) {
+        yes = await askModal(p, "Relentless Pursuit", nm(a) + " has hurt " + list.filter(function (t) { return t !== p && !t.crew; }).map(nm).join(" and ") + ". Make it your Quarry? It's free, and you keep your breath. Once a round.",
+          [{ label: "Hunt " + a.name, v: 1 }, { label: held ? "Stay on " + q.name : "Let it go", v: 0 }]);
+        if (!yes) p.roundFlags["no:" + a.id] = 1;
+      } else yes = !held || a.kind !== "mob" && !q.guilty && band(p, a) < band(p, q); // the computer: only for one that's nearer
+      if (!yes) continue;
+      p.roundFlags.vow = 1; p.relOn = false;
+      nameQuarry(p, a, true);
+      p.quarryLocked = true;
+    }
+  }
+  // Blood Bridle Reversal: the Quarry's Strike has drawn blood at Close, so it's caught by the limb and thrown.
+  // The breath can go into the throw, or into the hunter's own body with Breath Mends Body
+  // It answers for an ally at Close as well (hit), and after Stand in the Gate it needs no interrupt of its own
+  async function bloodBridle(a, hit, o) {
+    if (G.over || !alive(a)) return;
+    var gated = hit.gated === a.id && !hit.intReady;
+    if (gated) hit.intReady = true;
+    var xs = gIntOpts("hurt", a, hit, "strike", o).filter(function (x) { return gIntHas(x.c, "bridle") && (!S(a, "Immobile") || a.st.Immobile.pin === x.who.id); });
+    xs.sort(function (x, y) { return (y.who === hit) - (x.who === hit); });
+    for (var i = 0; i < xs.length; i++) if (await throwBridle(a, xs[i], hit)) return;
+    if (gated) hit.intReady = false;
+  }
+  async function throwBridle(a, x, hit) {
+    var t = x.who;
+    var c = x.c, n = t.store || 0, room = t.has["Breath Mends Body"] ? Math.min(n, healRoom(t)) : 0, how;
+    if (t.ctrl === "me" && asks()) {
+      var opts = [];
+      if (n) opts.push({ label: "Throw it, and let the breath go: " + n + " damage", text: "Armor doesn't lessen it", v: "hurt" });
+      if (room) opts.push({ label: "Throw it, and mend " + room + " HP", text: "Breath Mends Body: all your breath goes", v: "mend" });
+      opts.push({ label: n ? "Throw it, and keep the breath" : "Throw it", text: "Up to two bands", v: "keep" }, { label: "Let it stand", text: "Keep your interrupt and your Flame", v: null });
+      how = await askModal(t, c.src, nm(a) + " has hurt " + nm(hit) + ", and the limb that did it is still in reach. Costs " + gIntCost(t, c, a) + " Flame.", opts);
+    } else if (n >= Math.min(2, breathMax(t)) || n >= gLeft(a) || bloodied(t)) how = n >= gLeft(a) || !(bloodied(t) && room) ? n ? "hurt" : "keep" : "mend"; // the computer
+    if (!how) return false;
+    gIntSpend(t, c, G.turn && G.turn.u.side !== t.side ? G.turn.u : null, a);
+    await callOut(t, c.src, a);
+    log("pc", nm(t) + " answers with <b>" + esc(c.src) + "</b>: " + nm(a) + " is seized by the limb that struck, and thrown.");
+    if (how !== "keep") {
+      t.store = 0; t.relOn = false;
+      if (how === "mend") { heal(t, room); log("pc", nm(t) + " lets the breath go into their own body: +" + room + " HP (Breath Mends Body)."); }
+      else { log("pc", nm(t) + " lets the whole breath go into the throw: " + n + " damage."); damage(a, n, t); }
+    }
+    if (S(a, "Immobile")) clearStatus(a, "Immobile"); // their own pin
+    if (alive(a)) moveAway(a, t, 2, true, true, await pushPick(a, t, { title: "Throw " + a.name }));
+    await settleScars();
+    checkOver();
+    return true;
   }
   // out of the fight and alive: HP that low, for Taken Alive
   function takeable(u, t) {
@@ -10477,9 +10554,7 @@
           break;
         case "wise":
           u.wise = enemies(u).filter(alive).sort(function (a, b) { return a.T - b.T || (a.kind === "mob" ? 0 : a.maxHP) - (b.kind === "mob" ? 0 : b.maxHP); }).slice(0, 1).map(function (f) { return f.id; });
-          var tells = gtag(u, "wiseTells"); // from Tier III: their Defense and Armor too
-          if (tells) u.wise.forEach(function (id) { learnToughness(byId(id)); });
-          if (u.wise.length) log("pc", nm(u) + " sees who is weakest" + why + ": " + u.wise.map(function (id) { var f = byId(id); return nm(f) + (tells ? " (" + toughSays(f) + ")" : ""); }).join(" and ") + ".");
+          if (u.wise.length) log("pc", nm(u) + " sees who is weakest" + why + ": " + u.wise.map(function (id) { return nm(byId(id)); }).join(" and ") + ".");
           break;
         case "points": // Count the Points: each foe's first Press, and a boon on the next Strike at it
           if (!other || !firstSt(u, other, "Count the Points", ["points"]).length) break;
@@ -10793,6 +10868,7 @@
       setStatus(t, s, at.untilAct ? 99 : at.stTurns || 1, u);
       if (at.shake && t.kind === "Legend" && t.st[s]) { t.st[s].shake = u.id; t.st[s].rd = G.round; }
       if (at.untilAct && t.st[s]) t.st[s].act = u.id + "|" + at.label;
+      if (s === "Immobile" && t.st[s] && at.label === "Close and Pin") t.st[s].pin = u.id; // Blood Bridle Reversal can throw it out of this one
     });
     if (at.take) { log("pc", nm(u) + " takes " + nm(t) + " alive: out of the fight, and beaten (Taken Alive)."); t.taken = true; defeat(t, u); return; }
     if (at.devilSt && gcond("devil", u, t, {})) { at.devilSt.forEach(function (s) { setStatus(t, s, 1, u); }); log("info", nm(t) + " is a devil: " + at.devilSt.join(" and ") + " too."); }
@@ -10858,7 +10934,7 @@
     if (at.push && alive(t) && !gpushImmune(t)) {
       var at0 = t.pos;
       if (at.anyDir) await drivePrey(u, t, at.push); else if (at.label === "Hurl a Man") await throwing(u, function () { return gPush(t, u, at.push); }); else await gPush(t, u, at.push);
-      // shoved into a hazard or another foe, both are hurt (Ovis' Palm, Man Into Men)
+      // shoved into a hazard or another foe, both are hurt (Cart Over the Cliff, Man Into Men)
       if (at.crash && t.pos !== at0) {
         var into = at.crashHaz ? null : G.units.filter(function (x) { return x !== t && x.side === t.side && alive(x) && x.pos === t.pos; })[0];
         if (into || (!at.crashFoe && featU(t, "hazard", t))) {
@@ -11823,6 +11899,7 @@
         }
         else if (x.what === "burn") { if (!burnSoul(u, n2, name)) return; }
         else if (x.what === "beg") begBowl(u);
+        else if (x.what === "shut") { u.shut = true; log("pc", nm(u) + " shuts the gate: until their next turn, a foe within Short that attacks an ally has to attack them instead (" + esc(name) + ")."); }
         else if (x.what === "calm") { if (S(u, "Hatred")) { clearStatus(u, "Hatred"); u.hated = null; log("pc", nm(u) + " lets go of the Hatred (" + esc(name) + ")."); } }
         else if (x.what === "contempt") gainContempt(u, n2, name);
         else if (x.what === "drift") addDrift(u, n2, name);
@@ -12485,7 +12562,7 @@
     if (name === "Stop Time" && u.unfocused) return "your focus is broken";
     if (CURRENTS[name] && s.src === "Invincible Heavy Crashing Wave" && !sunk(u, name)) return lowForm(u) ? "needs Depth " + CURRENTS[name] : "only in Rising Tide";
     if (burnOf(u, name)) { var noBurn = burnWhy(u, burnOf(u, name)); if (noBurn) return noBurn; }
-    if ((at.halo6 || (s.src === "The Shadow Arts" || s.src === "Flying Snow") && s.key && s.once === "fight") && !haloLit(u, 6)) return "needs Halo 6";
+    if ((at.halo6 || name === "Shut the Gate" || (s.src === "The Shadow Arts" || s.src === "Flying Snow") && s.key && s.once === "fight") && !haloLit(u, 6)) return "needs Halo 6";
     if (at.eachFoe && t && u.gonce["ef:" + name + t.id]) return "once a fight against each foe";
     if (at.seen && t && !((u.lessons || {})[t.id] >= 1)) return nm(t) + " hasn't hit you with a Strike";
     if (at.kind === "rush") return first(foeTarget(t), pressSlot(), moveGone() ? "uses your free move, already spent" : "", canMove(u), !at.slip && slowU(u) ? "can't charge out of Difficult ground" : "", t && band(u, t) === 0 ? "already at Close" : t && band(u, t) > Math.max(gReach(u, at), rushBands(u)) ? "too far: it moves " + (gReach(u, at) > 1 ? ["", "", "two", "three", "four"][gReach(u, at)] + " bands" : "one band") : "", featU(u, "difficult") && !at.slip && slowU(u) ? "can't charge out of Difficult ground" : "", gNeedWhy(u, t, at));
@@ -12906,6 +12983,11 @@
 
   // Laughing All the Way, for the computer: with somebody within Short to laugh at, and Drift still to gain
   function laughNow(u) { return isLight(u) && (u.drift || 0) < DRIFT_MAX && enemies(u).some(function (f) { return band(f, u) <= 1; }); }
+  // Shut the Gate, for the computer: two foes or more it can get to, each with a friend in reach, and HP to spare
+  async function aiShut(u, t) {
+    if (!u.gacts || u.gacts.indexOf("Shut the Gate") < 0 || bloodied(u)) return;
+    if (enemies(u).filter(function (f) { return band(f, u) <= 1 && sideOf("pc").some(function (a) { return a !== u && !a.crew && alive(a) && band(a, f) <= f.reach; }); }).length > 1) await aiDo(u, "Shut the Gate", t);
+  }
   async function aiLaugh(u, t) { if (u.gacts && u.gacts.indexOf("Laughing All the Way") >= 0 && laughNow(u)) await aiDo(u, "Laughing All the Way", t, {}); }
 
   // the computer and the one-off abilities: summon when none are out, set a
@@ -13239,10 +13321,11 @@
     render();
   }
   function gflagSafe(u, x) { return !!(u.gp && u.gp.length) && gflag(u, x); }
-  // (hunt: what pursues() says about the step; Unlimited Chariot's second band is only for closing on the Quarry)
-  function moveBands(u, hunt) { var n = 1; if (u.gp && u.gp.length) gmatch(u, "freeMove", null, null, {}).forEach(function (c) { if (c.of !== "quarry" || hunt && hunt.prey) n = Math.max(n, c.n); }); return n; }
+  // (hunt: what pursues() says about the step; Unlimited Chariot's second band is only for closing on the Quarry or an ally)
+  function toMate(u, c) { return sideOf(u.side).some(function (a) { return a !== u && !a.crew && alive(a) && dist(c, a.pos) < dist(u.pos, a.pos); }); }
+  function moveBands(u, hunt, c0) { var n = 1; if (u.gp && u.gp.length) gmatch(u, "freeMove", null, null, {}).forEach(function (c) { if (c.of !== "quarry" || hunt && hunt.prey || c0 !== undefined && toMate(u, c0)) n = Math.max(n, c.n); }); return n; }
   // the second band of a two-band free move: Withdraw and Difficult ground still stop it
-  function canMoreMove(u, c, hunt) { return !!(G.turn.moreMove > 0) && (!G.turn.chase || !!(hunt && hunt.prey)) && (!holders(u).length || !!hunt || u.role === "skirmisher" || gflagSafe(u, "freeWithdraw")) && (!slowU(u) || !!(hunt && hunt.diff)); }
+  function canMoreMove(u, c, hunt) { return !!(G.turn.moreMove > 0) && (!G.turn.chase || !!(hunt && hunt.prey) || toMate(u, c)) && (!holders(u).length || !!hunt || u.role === "skirmisher" || gflagSafe(u, "freeWithdraw")) && (!slowU(u) || !!(hunt && hunt.diff)); }
   // leaving Close is a Withdraw for u: a foe holds it there and nothing lets it slip away
   function mustWithdraw(u, hunt) { return holders(u).length > 0 && !hunt && u.disc !== "White Hand" && u.role !== "skirmisher" && !(u.gp && gflag(u, "freeWithdraw")); }
   async function freeMove(u, dir) {
@@ -13270,7 +13353,7 @@
       if (how === "move" && !canMove(u) && inb) {
         if (!(hunt && hunt.diff)) payDiff(u, np, "move");
         how = "paid";
-        t.moreMove = moveBands(u, hunt) - 1; // Fingertip Push, Flight, Unlimited Chariot: the free move covers two bands
+        t.moreMove = moveBands(u, hunt, np.c) - 1; // Fingertip Push, Flight, Unlimited Chariot: the free move covers two bands
         t.chase = moveBands(u) <= t.moreMove;
       }
     }
@@ -13488,6 +13571,7 @@
     };
     if (u.gacts && u.gacts.length) { await aiSpace(u, t); if (!alive(u) || G.over) return; if (!alive(t)) t = nearestFoe(u); if (!t) return; }
     await aiLaugh(u, t); // before a Signature drops their Halo
+    await aiShut(u, t);
     await aiSig();
     await aiFetchCoin(u);
     if (u.mount) { await rideAi(u, t); if (!alive(u) || G.over) return; if (!alive(t)) t = nearestFoe(u); if (!t) return; }
@@ -14247,7 +14331,7 @@
     await callOut(f, label, list);
     list = await gShielded(f, list.filter(function (x) { return x !== f && alive(x) && !x.down && !x.vanishTill; }), w, label);
     log("foe", nm(f) + ": <b>" + esc(label) + "</b> catches " + (list.length ? list.map(nm).join(", ") : "no one") + ".");
-    var hits = 0;
+    var hits = 0, hurt = [];
     list.forEach(function (x) {
       if (!alive(x) || !alive(f)) return;
       var r = rollAttack(f, x, sp.dmg ? "strike" : "gambit", { move: label });
@@ -14256,9 +14340,10 @@
       if (!r.hit) { opening(f, x); return; }
       hits++;
       if (sp.slayBelow && x.T < sp.slayBelow && x.side !== f.side) { log("foe", "The word is too big for " + nm(x) + "."); damage(x, x.kind === "mob" ? x.thr * x.bodies : x.HP + (x.vig || 0), f, { area: true }); }
-      else if (sp.dmg) { var took = hurtBy(f, x, showFlame(f, bl, label), areaArmor(x), f, { area: true, half: sp.half }); if (took > 0 && x.gp && x.gp.length) gtrig(x, "hurt", f, { only: "store" }); }
+      else if (sp.dmg) { var took = hurtBy(f, x, showFlame(f, bl, label), areaArmor(x), f, { area: true, half: sp.half }); if (took > 0 && x.gp && x.gp.length) gtrig(x, "hurt", f, { only: "store" }); if (took > 0) { shareHurt(f, x); hurt.push(x); } }
       if (alive(x)) { foeSt(f, x, sp.st); foeShove(f, x, sp.push); }
     });
+    await hurtMate(f, hurt);
     await duelDue();
     return hits;
   }
@@ -15448,7 +15533,7 @@
     if (prideForm(u)) out.push('<span class="kp-st kp-st-road" title="Contempt: +1 to hit with kicks and +1 Defense for each. Kicks that land and foes that miss raise it, and a foe\'s Strike that costs HP takes 2">Contempt ' + contemptOf(u) + "/" + contemptMax(u) + "</span>");
     if (u.side === "foe" && shameOn(u)) out.push('<span class="kp-st kp-st-guilty" title="' + esc("Shame: it can't attack anyone but " + shameOn(u).name + " until the end of its next turn") + '">Only ' + esc(shameOn(u).name) + "</span>");
     if (u.side === "foe") { var mk = sideOf("pc").filter(function (p) { return mocked(p, u); }); if (mk.length) out.push('<span class="kp-st kp-st-guilty" title="' + esc("Mocked by " + mk.map(function (p) { return p.name; }).join(", ") + ": it can't clash with them or use an interrupt against them") + '">Mocked</span>'); }
-    if (airForm(u)) out.push('<span class="kp-st kp-st-road" title="' + esc(TEXT["Aligned Meridians"]) + '">' + (airPalms(u) ? greatOn(u) || u.onePalm && u.has["The Great Palm"] ? "The great palm" : airPalms(u) + 1 + " palms" : S(u, "Hatred") ? "One palm: angry" : "One palm") + "</span>");
+    if (airForm(u) && u.has["Flurry of Palms"]) out.push('<span class="kp-st kp-st-road" title="' + esc(TEXT["Flurry of Palms"]) + '">' + (airPalms(u) ? greatOn(u) || u.onePalm && u.has["The Great Palm"] ? "The great palm" : airPalms(u) + 1 + " palms" : S(u, "Hatred") ? "One palm: angry" : "One palm") + "</span>");
     if (lowForm(u)) {
       out.push('<span class="kp-st kp-st-road" title="' + esc("Depth: " + depthWhy(u) + ". The wave from your Strike catches that many more bodies" + (tooDeep(u).length ? ". Still too deep for you: " + tooDeep(u).map(function (n) { return n + " (" + CURRENTS[n] + ")"; }).join(", ") : "")) + '">Depth ' + depthOf(u) + "</span>");
       if (burdenOf(u)) out.push('<span class="kp-st" title="Burden: dots of Resources and Artifact. It comes off your Depth">Burden ' + burdenOf(u) + "</span>");
@@ -15470,7 +15555,7 @@
       if (u.seals.held) out.push('<span class="kp-st kp-st-road" title="Morning Calisthenics: your next attack that hits lets it go, and lands its answer if you know it">Holds ' + SEALS[u.seals.held].name + "</span>");
       out.push('<span class="kp-st kp-st-road" title="Morning Calisthenics: each seal takes 1 damage off one hit of its element. ' + (whole.length ? "Whole: " + whole.join(", ") : "All broken") + (sealFed(u) ? ". Fed: " + SEALS[sealFed(u)].name + ", which any hit can break" : "") + '">Seals ' + whole.length + "/5</span>");
     }
-    if (hunts(u) && u.has["Store the Breath"]) out.push('<span class="kp-st kp-st-road" title="Store the Breath: +1 damage each when you let it go into a Strike that hits your Quarry. You can hold ' + breathMax(u) + '">Breath ' + (u.store || 0) + "/" + breathMax(u) + "</span>");
+    if (hunts(u) && (u.has["Store the Breath"] || u.store)) out.push('<span class="kp-st kp-st-road" title="Store the Breath: +1 damage each when you let it go into a Strike that hits your Quarry. You can hold ' + breathMax(u) + '">Breath ' + (u.store || 0) + "/" + breathMax(u) + "</span>");
     if (circleForm(u)) out.push(isStill(u) ? '<span class="kp-st kp-st-road" title="Stillness: ' + (u.has["Not One Step"] ? "you can\'t be pushed, pulled or knocked Prone, and " : "") + 'you can turn a Strike from Close by staking up to ' + turnCap(u) + ' Flame">Still</span>' :
       '<span class="kp-st" title="' + (u.unstill ? "Your Stillness is broken until the end of your next turn" : "You're not on your own feet") + '">Not Still</span>');
     if (u.guilty) out.push('<span class="kp-st kp-st-guilty" title="Guilty under the Old Law: it deals less damage to a Wall of Throne, and Fierce Horse Soul is stronger against it">Guilty</span>');

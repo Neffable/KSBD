@@ -127,7 +127,7 @@ Lore: [23 Liminal Blossom](../../lore/characters/liminal-blossom.md).
 
 **Running it.** Leader of the angels at Koss's Workshop, a Root traditionalist with sympathy for exiles. It would rather lecture you than kill you, and it means every word.
 
-Lore: [More people](../../lore/characters/others.md#10-vigilant-gaze-purges-the-horizon).
+Lore: [10 Vigilant Gaze](../../lore/characters/vigilant-gaze.md).
 
 ### 6 Juggernaut Star
 

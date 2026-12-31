@@ -62,7 +62,7 @@ The [Seven Black Kings](../seven.md) page compares them side by side.
 | [2 Michael](michael.md) | First Among the Secondborn, leader of the Root Knights |
 | [6 Juggernaut Star](juggernaut-star.md) | Leader of the Thorn Knights; its true body is a wheel |
 | [23 Liminal Blossom](liminal-blossom.md) | A rogue Petal angel for hire |
-| [10 Vigilant Gaze](others.md#10-vigilant-gaze-purges-the-horizon) | Leads the angels at Koss's Workshop |
+| [10 Vigilant Gaze](vigilant-gaze.md) | The Guardian, who leads the angels at Koss's Workshop |
 
 ## Authors in the Library
 

@@ -493,12 +493,11 @@ SAID = {
     "During it, a missed Strike costs you no Flame, and a Strike that hits a mob, or a foe two or more Tiers below you, defeats it outright: Total Life Obliteration":
         [tag("noMissLoss", **iff("extraTurn")), P("slay", n=1, on="strike", **iff("extraTurn", "mob")), P("slay", n=1, on="strike", **iff("extraTurn", "!mob", "below:2"))],
     "You can push, ring, flip or knock over anything a strong shove would move, as far away as your attacks reach: a bell, a lever, a door, a lamp": STORY,
-    "From Tier II, light and heavy cover don't help against your attacks, and neither does being Concealed": [P("ignCover", n=1, **iff("tier:2")), tag("readAir", **iff("tier:2"))],
-    "From Tier II, a flying or climbing foe your Strike hits falls: 2 damage for each band, and it's Prone": NOTE,  # strikeAll in play.js
+    "Light and heavy cover don't help against your attacks, and neither does being Concealed": [P("ignCover", n=1), tag("readAir")],
     "When a fight starts, the GM tells you which foe is weakest": [trig("fightStart", "wise")],
     "Your first Strike on it gets +1 boon": [P("boon", n=1, on="strike", **iff("tWise", "tNew"))],
-    "From Tier III, the GM also tells you its Defense and Armor, that Strike deals extra damage equal to your Tier, and when it drops the GM names the next weakest":
-        [tag("wiseTells", **iff("tier:3")), tag("wiseNext", **iff("tier:3")), P("dmg", n="T", on="strike", **iff("tWise", "tNew", "tier:3"))],
+    "Your first Strike against the foe Wisdom named deals extra damage equal to your Tier": [P("dmg", n="T", on="strike", **iff("tWise", "tNew"))],
+    "When it drops, the GM names the next weakest": [tag("wiseNext")],
     "Once a fight, ask forgiveness for the violence you're about to inflict: gain 2 Flame and let go of any Hatred":
         [dict(x="self", what="flame", n=2), dict(x="self", what="calm")],
     "While you have 2 Flame or less, you get +1 Defense": [P("def", n=1, **iff("lowFlame:2"))],  # lasts() in play.js
@@ -507,11 +506,8 @@ SAID = {
     "They get in each other's way": NOTE,
     "On a turn when you don't use your Press, your Strike throws one more palm": NOTE,  # restrained() in play.js
     "Once it has, your Press is spent for the turn": NOTE,
-    "From Tier V, you can use it twice a fight":
-        [rider("Turn the Point", uses=2, **iff("tier:5"))],
+    "Your Strikes can also leave a foe alive and beaten instead of dead, and one you make this way at a bloodied foe gets +1 boon": [tag("mercy")],  # boons() gives the boon
     "You can't be Dazed, Pacified or given Hatred": [P("immune", st=["Dazed", "Pacified", "Hatred"])],
-    "From Tier III, your Strikes can leave a foe alive and beaten instead of dead, and one you make this way at a bloodied foe gets +1 boon":
-        [tag("mercy", **iff("tier:3"))],  # boons() gives the boon
 
     # ---- Krayu Mat and Aguray Mat
     "Once a turn, when you drop a foe, Rush another foe for free": [trig("drop", "freeRush", once="turn")],
@@ -1187,10 +1183,12 @@ SAID = {
     # ---- Fierce Horse Soul, a companion art. Naming the Quarry, storing breath and letting it go
     # are in play.js (nameQuarry, breathIn, letGo)
     "at the start of a fight, name one foe you can see as your Quarry": NOTE,
+    # hurtMate() in play.js offers it
+    "Once a round, when another foe damages an ally you can see, you can make it your Quarry at once, for free, and keep your breath": NOTE,
     "While you can see it, your free move toward it ignores difficult features and Withdraw, and you can't be pushed or made Immobile":
         [P("pursuit", n=1, of="quarry"), P("immune", st=["push", "Immobile"], **iff("hunt"))],
     "If it's Guilty, you also can't be Dazed, Stunned or knocked Prone": [P("immune", st=["Dazed", "Stunned", "Prone"], **iff("huntGuilty"))],
-    "Your free move toward your Quarry can cross two bands": [P("freeMove", n=2, of="quarry")],
+    "Your free move toward your Quarry or an ally can cross two bands": [P("freeMove", n=2, of="quarry")],
     "Out of combat, you can run any distance and never tire": NOTE,
     "You can follow however it goes: up, over water, through a door or by teleport": [tag("everyStep")],
     # Run It Down has two moments: the Quarry moves away, or it attacks someone else
@@ -1199,8 +1197,9 @@ SAID = {
          dict(x="int", on="attacked", who="ally", r=9, prey=1, do=[dict(e="follow"), dict(e="curse")], **iff("aWithin:2"))],
     "If it was attacking, that attack takes a curse": NOTE,
     # a second answer beside Run It Down's own, so taking the blow stays a choice
-    "If it was attacking someone else, you can become the target instead":
-        [dict(x="int", on="attacked", who="ally", r=9, prey=1, do=[dict(e="follow"), dict(e="curse"), dict(e="redirect")], **iff("aWithin:2"))],
+    "If it was attacking someone else, you can become the target instead, and a Strike you take this way does less damage, equal to your Tier":
+        [dict(x="int", on="attacked", who="ally", r=9, prey=1, do=[dict(e="follow"), dict(e="curse"), dict(e="redirect"), dict(e="cut", n="T")], **iff("aWithin:2"))],
+    "If it still damages you, you can use Blood Bridle Reversal against it without another interrupt": NOTE,  # u.gated, in bloodBridle
     "Press your Quarry": [A(kind="press", **iff("tQuarry"))],
     "It's also Immobile until the end of its next turn": [A(st=["Immobile"])],
     "If your Quarry is bloodied, it's also Pacified, and both last until it spends an action to break free": [rider("Close and Pin", st=["Pacified"], untilAct=1, **iff("tBloodied"))],
@@ -1211,8 +1210,15 @@ SAID = {
     "At the end of each of your turns, if you can see your Quarry, store 1 breath, or 2 if you moved closer to it this turn or it's Immobile": NOTE,
     "You can hold up to your Tier": NOTE,
     "When your Strike hits your Quarry, you can let all of it go for +1 damage each": NOTE,
-    "Once a round, when an attack damages you, store 1 breath": [trig("hurt", "store", 1, once="round")],
+    "Once a round, when an attack damages you or an ally at Close to you, store 1 breath": [trig("hurt", "store", 1, once="round")],  # for an ally: shareHurt()
     "When you let your breath go, you can regain that much HP instead of dealing the damage": NOTE,
+    "When your Quarry, at Close to you, damages you or an ally at Close with a Strike, seize the limb that did it and throw your Quarry up to two bands":
+        [dict(x="int", on="hurt", who="any", r=0, k="strike", prey=1, do=[dict(e="bridle", n=2)], **iff("aClose"))],  # bloodBridle, play.js
+    "You can let your breath go into the throw: 1 damage for each, ignoring Armor": NOTE,
+    # Shut the Gate: shutGate() and shareHurt() in play.js
+    "Once a fight, until the start of your next turn, every foe within Short that attacks an ally of yours has to attack you instead: move to Close to it first, if you can": [me("shut")],
+    "A foe you can't get to attacks as it meant to": NOTE,
+    "Each time an attack damages you, you store 1 breath, even past your limit": NOTE,
     "Once a fight, run up to two bands toward your Quarry, then make a Strike against it at Close": [strike(close=1, halo6=1, fist=1, chargeIn=2, **iff("tQuarry"))],
     "Each band you run stores 1 breath, even past your limit, and all your breath goes into the blow": NOTE,  # chargeIn() in play.js
     "You don't need Store the Breath for this": NOTE,

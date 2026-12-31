@@ -29,6 +29,7 @@ His armor is lean and humanoid, with skin grooved like tree bark, loose robes an
 
 - **Banishing White Chain** [B2]. He lectures her, flies into a rage when she contradicts him, orders her helmet off, and at the sight of her human face banishes her to the Void. It is a ruse: in the Void he gives her a mission with the Thorns to deliver the Master Key to Zaid, and to kill Allison if needed.
 - **The host** [B4]. Juggernaut Star says he is gathering the angelic host for the end of the age.
+- **The Holy Plum Blossom** [B6]. Watching [Vigilant Gaze](vigilant-gaze.md) burn his soul away, a great dark bird that readers take to be Michael says: "My brother... it should... not have come to this" (WSL 6-192) ([KSBD 6-192][ksbd-6-192]).
 - **Trial** [B6]. The chapter cites "the ancient practice of judging an angel's guilt through impalement"; readers see him impaled by arrows on page 6-209 ([KSBD 6-209][ksbd-6-209]).
 
 
@@ -61,6 +62,7 @@ His armor is lean and humanoid, with skin grooved like tree bark, loose robes an
 [lit-pritrum]: https://ksbd-liturgy-cef94d.gitlab.io/Payapop-Pritrum.html
 [lit-auvam]: https://ksbd-liturgy-cef94d.gitlab.io/Au-Vam.html
 [lit-yaun]: https://ksbd-liturgy-cef94d.gitlab.io/Yaun--the-dead.html
+[ksbd-6-192]: https://killsixbilliondemons.com/comic/wheel-smashing-lord-6-192/
 [ksbd-6-196]: https://killsixbilliondemons.com/comic/wheel-smashing-lord-6-196/
 [ksbd-6-209]: https://killsixbilliondemons.com/comic/wheel-smashing-lord-6-209/
 [f-maya]: https://killsixbilliondemons.fandom.com/wiki/Maya

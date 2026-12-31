@@ -439,7 +439,8 @@ FIRST_ELEMENT, ELEMENTS = "Your first element", {"Any two elements": 2, "All fiv
 RING = re.compile(r"^\*\*(Ring|Side trip|Eye): (.+?)\*\*(?: \((.+?)\))?\.( Every ability (?:on this ring|in this eye) is a keystone\.)?$", re.M)
 # Crashing Wave has currents (styles.md#the-currents): they meet and split, and one of the four has no keystone.
 # Pattram Sword Hand has the limbs of an oak (styles.md#the-oak), and three of its six have none.
-CURRENT = re.compile(r"^\*\*(?:Current|Limb): (.+?)\*\*(?: \((.+?)\))?\.(?: Keystone \*\*(.+?)\*\*\.)?$", re.M)
+# Empty Palms has the bones of a hand (styles.md#the-hand): a wrist, whose bones open each other, and five fingers, two of them without a keystone.
+CURRENT = re.compile(r"^\*\*(?:Current|Limb|Bones): (.+?)\*\*(?: \((.+?)\))?\.(?: Keystone \*\*(.+?)\*\*\.)?$", re.M)
 # Krayu Mat is a way out (styles.md#the-way-out): three stages one above the other, two wings beside each, and
 # Aguray Mat, whose last node needs any three of the others. The first node of a wing opens it, and so does the flower.
 PATH = re.compile(r"^\*\*Path: (.+?)\*\*(?: \((.+?)\))?\.(?: Keystone \*\*(.+?)\*\*\.|( Keystones at Tier IV\.))?$", re.M)
@@ -520,6 +521,8 @@ def parse_trees(docs, fname, kind):
             if not heads and CURRENT.search(body):
                 heads = list(CURRENT.finditer(body))
                 t["currents"] = True
+                if "\n**Bones: " in body:
+                    t["flake"] = True  # the wrist goes round
             if not heads and PATH.search(body):
                 heads = list(PATH.finditer(body))
                 t["wings"] = True
@@ -605,17 +608,20 @@ def parse_trees(docs, fname, kind):
                 if n["branch"] == WINGS and n["needs"][0][0]["n"] in stages or n["name"] == branches[PETALS]["keystone"]:
                     n["wing"] = True
             _need(sum(1 for n in nodes if n.get("wing")) == 7, where, "six wings and the flower")
+        of_form, ups = {t["form"]["name"]}, {n["name"]: n["upgrades"] for n in nodes}  # the Form, its upgrades, and theirs
+        while more := {n for n, up in ups.items() if up in of_form} - of_form:
+            of_form |= more
         for n in nodes + [t["capstone"]]:
             box = weapon_box(n, nodes)
             if not box and t["needs"].startswith("Unarmed") and (
-                    n.get("own") or n is t["capstone"] or n["type"] == "Stance" or n["upgrades"] == t["form"]["name"] or n["slot"] in ("Strike", "Press") and n["type"] == "Active"):
+                    n.get("own") or n is t["capstone"] or n["type"] == "Stance" or n.get("upgrades") in of_form or n["slot"] in ("Strike", "Press") and n["type"] == "Active"):
                 box = ["Unarmed"]  # an unarmed style's own attacks, and what works only in its Form
             if box:
                 n["weapon"] = box
         _need(t["capstone"]["keys"] <= (sum(1 for n in nodes if branches[n["branch"]].get("allKeys")) if t.get("rings") else len(branches)), where,
               "no more capstone keystones than the tree has")
         # A vow the style asks for, or a pool it keeps, with a bullet for each rule about it
-        om = re.search(r"^\*\*(The oath: .+?|Miles and Lessons\.|Drift and weight\.|The curse\.|Vertigo\.|The mount\.|The five seals\.|The Quarry\.|Judgment and the held draw\.|The still centre\.|The true form\.|At your lowest\.|The furnace\.|The head that won't die\.|The eye that can't close\.|Pride\.|Many palms\.|Clans, tricks and obsession\.)\*\*\s*(.+)\n(?:\{.*\}\n)?\n((?:- .+\n)+)", body, flags=re.M)
+        om = re.search(r"^\*\*(The oath: .+?|Miles and Lessons\.|Drift and weight\.|The curse\.|Vertigo\.|The mount\.|The five seals\.|The Quarry\.|Judgment and the held draw\.|The still centre\.|The true form\.|At your lowest\.|The furnace\.|The head that won't die\.|The eye that can't close\.|Pride\.|Clans, tricks and obsession\.)\*\*\s*(.+)\n(?:\{.*\}\n)?\n((?:- .+\n)+)", body, flags=re.M)
         if om:
             t["oath"] = {"name": plain(om.group(1)), "text": plain(om.group(2)), "rules": [plain(x[2:]) for x in om.group(3).strip().split("\n")]}
         # and what a second block costs (Aguray Mat)
@@ -1143,7 +1149,7 @@ def _compact_layout(L, shapes, name=""):
     }
     if L.get("shape"):  # a tree with a picture of its own
         out.update(shape=L["shape"], look=shapes.css_vars(L["look"]), disc=L["disc"], names=L["names"], min=L["min"],
-                   wedges=L.get("wedges"), art=_art_link(L, name) if L["shape"] in ("figure", "flake", "slash", "chains", "bow", "eight", "oak", "rain", "swings") else L["art"], over=L["over"], marks=[[k, r(x), r(y)] for k, x, y in L["marks"]])
+                   wedges=L.get("wedges"), art=_art_link(L, name) if L["shape"] in ("figure", "flake", "slash", "gate", "bow", "eight", "oak", "rain", "swings") else L["art"], over=L["over"], marks=[[k, r(x), r(y)] for k, x, y in L["marks"]])
         if L.get("inside"):
             out["inside"] = L["inside"]
     return out
