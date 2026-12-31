@@ -46,7 +46,7 @@ const srv = http.createServer((q, s) => {
     await p.locator('#ksbd-creator [data-act=tab][data-v=origin], #ksbd-creator .kc-step').first().click();
     const field = p.locator('#ksbd-creator [data-k=name]');
     await field.first().fill('Ama Vantablack'); await field.first().blur();
-    await p.locator('#ksbd-creator [data-act=tab]', { hasText: /Trees/ }).first().click(); await shot('trees');
+    await p.locator('#ksbd-creator [data-act=tab]', { hasText: /Martial/ }).first().click(); await shot('trees');
     // its links and share link lead to the rules pages
     const steps = p.locator('#ksbd-creator .kc-step');
     for (let i = 0; i < await steps.count(); i++) {
@@ -117,6 +117,10 @@ const srv = http.createServer((q, s) => {
   old = await oldSave({ [FHS]: HALF, 'Sword Law': ['root'] }, 'Sword Law', [], { oldFist: true }); A.deepEqual(old.nodes[FHS], HALF);
   A.deepEqual((await oldSave({ [FHS]: HALF, 'Sword Law': ['root'] }, 'Sword Law')).nodes[FHS], HALF.slice(0, 5));
   old = await oldSave({ [FHS]: ['root', 'Store the Breath', 'Hardship', 'Breath Mends Body', 'Evil-Quelling Fist', 'cap'], 'Sword Law': ['root'] }, 'Sword Law'); A.equal(old.nodes[FHS].length, 6); A.equal(old.oldFist, false);
+  // the gate (31 December 2026): Every Step Followed is Stand in the Gate now, and Blood Bridle Reversal alone opens the Fist
+  old = await oldSave({ [FHS]: ['root', 'Unlimited Chariot', 'Run It Down', 'Every Step Followed', 'Evil-Quelling Fist', 'cap'], 'Sword Law': ['root'] }, 'Sword Law'); A.deepEqual(old.nodes[FHS], ['root', 'Unlimited Chariot', 'Run It Down', 'Stand in the Gate', 'Evil-Quelling Fist', 'cap']);
+  const BB = ['root', 'Close and Pin', 'Without Harm', 'Blood Bridle Reversal', 'Shut the Gate', 'Evil-Quelling Fist', 'cap'];
+  old = await oldSave({ [FHS]: BB, 'Sword Law': ['root'] }, 'Sword Law'); A.deepEqual(old.nodes[FHS], BB);
   old = await oldSave({ [FHS]: full }, FHS, [], { chains: undefined }); // the only style they had
   A.deepEqual(old.nodes, { [FHS]: kept }); A.equal(old.form, '');
   old = await oldSave({ [FIVE]: ['root', 'Answer in Wood'], [FHS]: full, 'Sword Law': ['root'] }, 'Sword Law', [], { circle: 0 }); // one companion art each
@@ -143,14 +147,16 @@ const srv = http.createServer((q, s) => {
   A.deepEqual((await oldSave({ [LK]: CLIMB.filter(n => n !== 'Shame').concat('Rain of Heels') }, LK)).nodes[LK], CLIMB.filter(n => n !== 'Shame' && n !== 'cap').concat('Rain of Heels')); // Rain of Heels doesn't
   A.deepEqual((await oldSave({ [LK]: ['root', 'Flicker Kick', 'Is That All?', 'The Sleeve Falls Back', 'Two Kicks'] }, LK)).nodes[LK], ['root', 'Flicker Kick', 'Is That All?']); // never over two
   const HC = 'Howl of the Cursed';
-  // Empty Palms as open hands (31 December 2026): the Form stays
-  const EP = 'Empty Palms', GATHER = ['root', 'Wisdom', 'Made for Monsters', 'Bell Across the Yard', 'Restraint', 'The Great Palm', 'Emptiness', "YISUN's Open Palm", 'Turn the Point', 'cap'];
+  // Empty Palms as one open hand (31 December 2026): the Form stays
+  const EP = 'Empty Palms', GATHER = ['root', 'Flurry of Palms', 'Wisdom', 'No Wasted Palm', 'Restraint', 'A Short Lecture', 'Emptiness', 'A Third Palm', 'Turn the Point', 'Every Palm Lands', 'No Sky for the Wicked', 'A Palm for Everyone', 'Too Many to Count', 'Empty Palm Vanquishes the Wicked', 'cap'];
   old = await oldSave({ [EP]: ['root', 'Wisdom', 'Two Fingers', 'The Great Palm', "Ovis' Palm"] }, EP, ['t:' + EP + ":Ovis' Palm"], { palms: undefined });
   A.deepEqual(old.nodes[EP], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newPalms, true); A.equal(old.play.form, 'Aligned Meridians');
   old = await oldSave({ [EP]: ['root', 'Wisdom', 'Restraint'], 'Twenty Five Purities Path': ['root', 'Still Water'] }, EP, [], { palms: undefined }); A.deepEqual(old.nodes[EP], ['root']);
   old = await oldSave({ [EP]: ['root'] }, EP, [], { palms: undefined }); A.equal(old.newPalms, false);
-  old = await oldSave({ [EP]: GATHER }, EP); A.deepEqual(old.nodes[EP], GATHER); A.equal(old.newPalms, false); // the calm way up
-  A.deepEqual((await oldSave({ [EP]: ['root', 'Bell Across the Yard', 'The Great Palm', 'No Wasted Palm', 'Every Palm Lands'] }, EP)).nodes[EP], ['root', 'Bell Across the Yard', 'No Wasted Palm', 'Every Palm Lands']); // one palm beneath isn't enough on the right
+  old = await oldSave({ [EP]: GATHER }, EP); A.deepEqual(old.nodes[EP], GATHER); A.equal(old.newPalms, false); // up the middle and ring fingers
+  A.deepEqual((await oldSave({ [EP]: ['root', 'Flurry of Palms', 'Bell Across the Yard', 'No Wasted Palm', 'Every Palm Lands', 'The Great Palm'] }, EP)).nodes[EP], ['root', 'Flurry of Palms', 'Bell Across the Yard', 'No Wasted Palm', 'Every Palm Lands']); // the thumb grows from Made for Monsters
+  A.deepEqual((await oldSave({ [EP]: ['root', 'Bell Across the Yard', 'No Wasted Palm', 'Wisdom'] }, EP)).nodes[EP], ['root']); // the wrist goes round, but only from the Form
+  old = await oldSave({ [EP]: ['root', 'Push of Air', 'Bell Across the Yard', 'Thirty Paces'] }, EP, [], { palms: 2 }); A.deepEqual(old.nodes[EP], ['root', 'Flurry of Palms', 'Bell Across the Yard', 'Thirty Paces']); // the flurry came with the Form for an evening
   // Rider of the Endless Path as a road like an 8, and Shivering Arrow as a bow (31 December 2026): an old rider or archer keeps the Form
   // and what another tree needs, and gets the rest back, once
   const RI = 'Rider of the Endless Path', SA = 'Shivering Arrow';

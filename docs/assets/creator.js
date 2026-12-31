@@ -27,7 +27,8 @@
   var MERIT_BASE = 3;
   var ACTION_TOP = 5, ACTION_FREE_TOP = 3; // free dots stop at 3; the 4th and 5th are bought
   var ACTION_COST = 3, SPEC_COST = 2, MERIT_COST = 3, TALENT_COST = 2, MASTERY_COST = 6; // XP prices past the free dots, specialties and Merit points; talents are never free
-  var ATTR_COST = 6, ATTR_GROUP_DOTS = 6;
+  // a bought Attribute dot costs 2 XP times the rating it brings you to (trees.md); free dots stop at 4
+  var ATTR_COST = 2, ATTR_OLD_COST = 6, ATTR_FREE_TOP = 4, ATTR_GROUP_DOTS = 6;
   var ATTR_TOP = 5; // highest Attribute rating
   var MASKS = ["", "pale or white", "blue", "red", "high red or near-ebon", "Ebon"];
   var A = D.art, WORDS_TREE = "Words of the Art";
@@ -67,7 +68,7 @@
       abilities: {}, lost: [], mastery: "", masteries: [], // the free one from rung 4, and the ones bought at Tier V
       nodes: {}, form: "", gave: {}, gaveNote: {}, // what Twenty Five Purities has cost, by the eye that took it (takers)
       clan: "", formGift: "", // their hidden clan, in the Shadow Arts, and a Form they keep for free (see fromSaved)
-      artOpen: false, words: [], deep: [], workings: [], artNote: false,
+      artOpen: false, words: [], deep: [], workings: [], arts: [], artNote: false, artRefund: false, // arts: abilities of a subject's own art, and crossings, by name
       implement: "", artRoads: {}, // what they cast through, and where each colour that isn't theirs came from (see roadCost)
       lineage: "", lineageNode: "",
       circle: 1, newCircle: false, // Five Elements as a circle, and whether to say so (see newCircle)
@@ -91,11 +92,12 @@
       eight: 1, newEight: false, // Rider of the Endless Path as a road like an 8, and whether to say so (see newEight)
       chains: 1, oldFist: false, // Fierce Horse Soul as three chains, and whether they opened the Fist the old way (see newChains)
       shard: 1, newShard: false, // Diamond Soul as a shard, and whether to say so (see newShard)
-      palms: 1, newPalms: false, // Empty Palms as hands, and whether to say so (see newPalms)
+      palms: 3, newPalms: false, // Empty Palms as an open hand, and whether to say so (see newPalms)
       stairs: 1, newStairs: false, // Leisure Kicks as a staircase, and whether to say so (see newStairs)
       oak: 1, newOak: false, // Pattram Sword Hand as an oak, and whether to say so (see newOak)
       rings: 1, touch: 1, newRings: false, // Pankrash as rings, and whether to say so (see newRings)
       attributes: attrs, perks: 1, respread: false, // Attributes give perks, and whether their dots can still be moved for free (see fromSaved)
+      attrCost: 1, attrOld: {}, attrPlaced: null, // the ratings bought when every dot cost 6 XP, and which dots were free (see freeDots)
       specialties: [],
       actions: acts, convictions: ["", "", ""], creed: "", merits: {}, meritNotes: "", meritStory: 0,
       weapon: { name: "", size: "Medium", ranged: false, tags: [], kinds: [], relic: false }, hand: noHand(),
@@ -119,6 +121,8 @@
       var pres = Math.max(0, +((s.attributes || {}).Presence || 2) - 2), mer = Object.keys(b.merits || {}).reduce(function (n, k) { return n + (+b.merits[k] || 0); }, 0);
       b.meritStory = (+b.meritStory || 0) + Math.max(0, Math.min(pres, mer - 3 - (+b.meritStory || 0)));
     }
+    // Until 31 December 2026 every bought dot cost 6 XP. Nobody pays more than that for a dot they already had.
+    if (s.attrCost !== 1) { b.attrCost = 1; b.attrOld = Object.assign({}, s.attributes); b.attrPlaced = null; }
     if (!isObj(s.artRoads)) { b.artRoads = {}; b.oldVatra = true; } // a vatra from before the roads keeps what they paid (see normalize)
     if (!isObj(s.hand)) b.hand = null; // saved before the other hand held things (see normalizeHand)
     if (s.circle !== 1) b.circle = 0; // the same for Five Elements (see newCircle)
@@ -142,7 +146,7 @@
     if (s.eight !== 1) b.eight = 0; // and a rider theirs (newEight)
     if (s.chains !== 1) b.chains = 0; // a hunter keeps everything (newChains)
     if (s.shard !== 1) b.shard = 0; // and a Diamond Soul theirs (newShard)
-    if (s.palms !== 1) b.palms = 0; // and an Empty Palms student theirs (newPalms)
+    if (s.palms !== 3) b.palms = s.palms === 2 ? 2 : 0; // and an Empty Palms student theirs (newPalms)
     if (s.stairs !== 1) b.stairs = 0; // and a Leisure Kicks fighter theirs (newStairs)
     if (s.oak !== 1) b.oak = 0; // and a Pattram killer theirs (newOak)
     if (s.rings !== 1) b.rings = 0; // and a Pankrash fighter theirs (newRings, newTouch)
@@ -218,6 +222,7 @@
     var names = takenAbilities().map(function (a) { return a.name; });
     Object.keys(S.nodes).forEach(function (t) { if (tree(t)) S.nodes[t].forEach(function (id) { if (id !== "root" || isSide(t)) { var n = nodeInfo(t, id); if (n && n.name) names.push(n.name); } }); });
     ownedRelicPowers().forEach(function (p) { names.push(p.name); });
+    names = names.concat(S.arts);
     var form = S.form ? formInfo(S.form) : null;
     function items(list) { return list.filter(function (x) { return !x.ref; }).map(function (x) { return { name: x.name, sub: x.sub, text: x.text, slot: x.slot }; }); }
     return {
@@ -739,11 +744,17 @@
     S.newStairs = onlyNeeded(KICKS);
   }
 
-  // And Empty Palms became open hands. (Twenty Five Purities needed Wisdom until it changed too.)
+  // And Empty Palms became an open hand. (Twenty Five Purities needed Wisdom until it changed too.)
   function newPalms() {
-    if (S.palms === 1) return;
-    S.palms = 1;
-    S.newPalms = onlyNeeded(EMPTY);
+    if (S.palms === 3) return;
+    var hand = S.palms === 2; // 1: one palm and many, for a day. 2: an open hand whose Form came with the flurry
+    S.palms = 3;
+    if (!hand) { S.newPalms = onlyNeeded(EMPTY); return; }
+    // everyone starts with the flurry now, so it takes the place of the ability they started with (the same XP), and the rest stays
+    [S.nodes, S.adv && S.adv.base && S.adv.base.nodes].forEach(function (ns) {
+      var own = ns && ns[EMPTY] || [], first = ["It Looked Like Nothing", "Push of Air", "Prayer of Forgiveness"].filter(function (id) { return own.indexOf(id) >= 0; })[0];
+      if (first) own[own.indexOf(first)] = "Flurry of Palms";
+    });
   }
 
   // And Diamond Soul became a shard. What another tree needs is Clear Stone.
@@ -953,6 +964,7 @@
     if (!Array.isArray(S.words)) S.words = [];
     if (!Array.isArray(S.deep)) S.deep = [];
     if (!Array.isArray(S.workings)) S.workings = [];
+    if (!Array.isArray(S.arts)) S.arts = [];
     migrateArtTrees();
     if (!byName(A.implements, S.implement)) S.implement = "";
     if (!isObj(S.artRoads)) S.artRoads = {};
@@ -1052,15 +1064,16 @@
     D.actions.forEach(function (a) { S.actions[a.name] = Math.max(0, Math.min(+S.actions[a.name] || 0, ACTION_TOP)); });
     S.meritStory = Math.max(0, Math.round(+S.meritStory || 0));
     S.relicsOther = artifactRating() < 2 ? 0 : Math.min(5, Math.max(0, Math.round(+S.relicsOther || 0)));
-    // Attributes: 1 to 5 at every Tier, and no more bought dots than the Tier allows.
+    // Attributes: 1 to 5 at every Tier.
     D.attributes.forEach(function (a) {
       var v = Math.round(+S.attributes[a.name] || 2);
       S.attributes[a.name] = Math.max(1, Math.min(S.override ? ATTR_TOP : attrMax(), v));
     });
-    while (!S.override && attrBought() > S.tier) {
-      var hi = D.attributes.slice().sort(function (a, b) { return S.attributes[b.name] - S.attributes[a.name]; })[0];
-      S.attributes[hi.name]--;
-    }
+    // From the first level-up on, remember which dots were free: a dot bought later costs what it cost.
+    if (!isObj(S.attrOld)) S.attrOld = {};
+    if (S.respread) S.attrPlaced = null;
+    else if (isObj(S.attrPlaced)) S.attrPlaced = freeDots(S.attributes);
+    else S.attrPlaced = S.adv && S.adv.base ? freeDots(S.adv.base.attributes || S.attributes) : null;
     if (!Array.isArray(S.specialties)) S.specialties = [];
     S.specialties = S.specialties.filter(function (q) { return q && typeof q === "object"; }).map(function (q) {
       return { a: byName(D.actions, q.a) ? q.a : D.actions[0].name, t: String(q.t || "") };
@@ -1085,6 +1098,44 @@
   }
   function knows(w) { return knownWords().indexOf(w) >= 0; }
   function isDeep(w) { return S.deep.indexOf(w) >= 0 && knows(w); }
+  // ---- A subject with an art of its own (Space, art.md#the-art-of-space), and crossings: one verb and two subjects.
+  // S.arts holds the names they've bought. Each is an ability of its own, "x:Name" in the loadout; an upgrade adds to its spell
+  function artNodes(sub) { return (A.arts || {})[sub] || []; }
+  function artNode(n) {
+    var out = null;
+    Object.keys(A.arts || {}).forEach(function (sub) { artNodes(sub).forEach(function (x) { if (x.name === n) out = Object.assign({ subject: sub }, x); }); });
+    return out || (byName(A.crossings || [], n) ? Object.assign({ crossing: true }, byName(A.crossings, n)) : null);
+  }
+  function hasArt(n) { return S.arts.indexOf(n) >= 0; }
+  // what they still need to know or have before an ability opens, or ""
+  function artNeeds(x) {
+    var miss = (x.crossing ? x.words : [x.subject].concat(x.verb || [])).filter(function (w) { return !knows(w); });
+    if (miss.length) return "Learn " + miss.join(" and ") + " first" + (x.of && miss.indexOf(x.verb) >= 0 ? ": it changes " + x.of : "") + ".";
+    var g = (x.needs || []).filter(function (alts) { return !alts.some(function (a) { return hasArt(a.n); }); });
+    return g.length ? "Needs " + g.map(function (alts) { return alts.map(function (a) { return a.n; }).join(" or "); }).join(", and ") + "." : "";
+  }
+  function artGate(n) {
+    var x = artNode(n);
+    if (!x) return "That isn't in the rules any more.";
+    if (pathBlock("Art")) return pathBlock("Art");
+    if (!artOpen()) return "Open the Art first.";
+    if (hasArt(n)) return "";
+    if (artNeeds(x)) return artNeeds(x);
+    if (!S.override && S.tier < x.tier) return "Needs Tier " + ROMAN[x.tier] + ".";
+    return xpBlock(x.xp, n);
+  }
+  // a crossing keeps its name to itself until they know both its subjects
+  function crossingShown(x) { return knows(x.words[1]) && knows(x.words[2]); }
+  function pruneArts() {
+    for (var n = -1; n !== S.arts.length;) {
+      n = S.arts.length;
+      S.arts = S.arts.filter(function (a, i) { var x = artNode(a); return x && S.arts.indexOf(a) === i && !artNeeds(x) && (S.override || x.tier <= S.tier); });
+    }
+  }
+  function artUps(spell) { return S.arts.map(artNode).filter(function (x) { return x && x.of === spell; }); }
+  function artActives() { return S.arts.map(artNode).filter(function (x) { return x && x.type !== "Upgrade"; }); }
+  function artText(x) { return x.text + (x.tier >= 4 && !x.crossing ? " Needs Halo 6." : ""); }
+  function artSub(x) { return x.crossing ? "Crossing · " + x.words.join(" + ") : "The art of " + x.subject; }
   function deepTier(w) { return Math.min(5, wordInfo(w).tier + A.deepTiers); }
   function homeColour() {
     if (S.path === "Art") return disc(S).colour || "";
@@ -1143,6 +1194,7 @@
     var c = wordCosts(), total = S.path !== "Art" && S.artOpen ? A.openCost : 0;
     S.words.forEach(function (w) { total += c[w] || 0; });
     total += A.deepCost * S.deep.length + 3 * S.workings.length;
+    S.arts.forEach(function (n) { total += (artNode(n) || { xp: 0 }).xp; });
     return { total: total };
   }
   function openGate() { return pathBlock("Art") || (S.path === "Art" ? "" : lockedWhy("open") ? "" : xpBlock(A.openCost, "Opening the Art")); }
@@ -1159,6 +1211,7 @@
   function deepGate(w) {
     if (!knows(w)) return "Learn the Word first.";
     if (isDeep(w)) return "";
+    if ((subject(w) || {}).art) return w + " has an art of its own instead.";
     if (!S.override && S.tier < deepTier(w)) return "Deepening " + w + " needs Tier " + ROMAN[deepTier(w)] + ".";
     return xpBlock(A.deepCost, "Deepening a Word");
   }
@@ -1180,14 +1233,17 @@
     return wk.words.every(ok) && wk.anyOf.every(function (c) { return A.subjects.some(function (x) { return x.colour === c && wk.words.indexOf(x.name) < 0 && ok(x.name); }); });
   }
   function pruneArt() {
-    if (!artOpen()) { S.artOpen = false; S.words = []; S.deep = []; S.workings = []; return; }
+    if (!artOpen()) { S.artOpen = false; S.words = []; S.deep = []; S.workings = []; S.arts = []; return; }
     var fw = freeWordsFor();
     S.words = S.words.filter(function (w, i) { var info = wordInfo(w); return info && fw.indexOf(w) < 0 && S.words.indexOf(w) === i && (S.override || info.tier <= S.tier); });
+    // Space was deepened with one 3 XP purchase until 31 December 2026. It has an art of its own now, and the XP comes back
+    [S.deep, S.adv && S.adv.base && S.adv.base.deep || []].forEach(function (l) { for (var i = l.length - 1; i >= 0; i--) if ((subject(l[i]) || {}).art) { l.splice(i, 1); S.artRefund = true; } });
     S.deep = S.deep.filter(function (w, i) { return knows(w) && S.deep.indexOf(w) === i && (S.override || deepTier(w) <= S.tier); });
     S.workings = S.workings.filter(function (n, i) {
       var wk = working(n);
       return wk && S.workings.indexOf(n) === i && (S.override || wk.tier <= S.tier) && workingMet(wk);
     });
+    pruneArts();
   }
   function spellObj(v, sb) {
     var key = v.name + "|" + sb.name, sp = A.spells[key];
@@ -1210,6 +1266,7 @@
     var t = sp.text + (sp.verb === "Unmake" ? " Once a fight; needs Halo 6." : "");
     if (isDeep(sp.verb)) t += " + Deepened " + sp.verb + ": " + verb(sp.verb).deep;
     if (isDeep(sp.subject)) t += " + Deepened " + sp.subject + ": " + subject(sp.subject).deep;
+    artUps(sp.name).forEach(function (x) { t += " + " + x.name + ": " + x.text; });
     return t;
   }
   // Builds saved while the Art had trees: each old colour tree becomes that
@@ -1279,7 +1336,7 @@
       });
     });
     rows.sort(function (a, b) { return a.pl.miss.length - b.pl.miss.length || (a.pl.why ? 1 : 0) - (b.pl.why ? 1 : 0); });
-    var h = '<div class="kc-sfind-bar"><input type="search" data-spellq placeholder="Search 72 spells: a name, Word or effect (Prone, heal, teleport…)" value="' + esc(spellQuery) + '" aria-label="Search spells">' +
+    var h = '<div class="kc-sfind-bar"><input type="search" data-spellq placeholder="Search ' + A.verbs.length * A.subjects.length + ' spells: a name, Word or effect (Prone, heal, teleport…)" value="' + esc(spellQuery) + '" aria-label="Search spells">' +
       chip(spellNear, "spellnear", "", "Only one Word away", "Hide spells that need two Words you don't know", "") + "</div>";
     h += '<div class="kc-sfind">';
     rows.forEach(function (r) {
@@ -1301,6 +1358,73 @@
       r.hidden = !ok; if (ok) shown++;
     });
     var none = root.querySelector(".kc-sfind-none"); if (none) none.hidden = shown > 0;
+  }
+
+  // ---- the art of Space, drawn as what it does: a world split in two halves that don't meet, Here and There.
+  // Where everything stands, on a computer and on a phone, by name. It's one picture, so a new ability needs a place in both.
+  var SPACE_AT = {
+    wide: { w: 1000, h: 800, bw: 168, bh: 64, at: { Space: [500, 66], "Fold Aside": [106, 212], Doorway: [292, 212], Fold: [500, 225], "Distance Cut": [708, 238], "Knot of Distance": [894, 238], "Wrong Door": [106, 356], "The Door Stays Open": [292, 356], Annihilation: [500, 369],
+      "Open Cut": [708, 382], "Tied Together": [894, 382], "Here and There": [500, 526], "There Is No Distance": [500, 660], "The Room Between": [199, 606], "The Long Hall": [801, 606], "The Long Look": [199, 706], "Heart in Hand": [801, 706] } },
+    tall: { w: 360, h: 770, bw: 104, bh: 56, at: { Space: [180, 54], "Fold Aside": [62, 136], "Distance Cut": [298, 150], Fold: [180, 143], "Wrong Door": [62, 216], "Open Cut": [298, 230], Doorway: [62, 316], "Knot of Distance": [298, 330], Annihilation: [180, 323],
+      "The Door Stays Open": [62, 396], "Tied Together": [298, 410], "Here and There": [180, 500], "There Is No Distance": [180, 590], "The Room Between": [62, 590], "The Long Hall": [298, 590], "The Long Look": [62, 694], "Heart in Hand": [298, 694] } }
+  };
+  var artSel = "";
+  function spaceBack(tall) {
+    var L = SPACE_AT[tall ? "tall" : "wide"], P = L.at, W = L.w, H = L.h, c = W / 2, id = tall ? "kcst" : "kcsw", B = "#0c0c0e", Wh = "#fbfbf9", G = "#8a8a90", w = L.bw / 2;
+    var cy = tall ? 300 : 372, r = tall ? 168 : 330, sl = tall ? 14 : 34, cu = function (y) { return c + (tall ? 10 : 34) * (1 - 2 * y / H); };
+    function ln(d, k, more) { return '<path d="' + d + '" fill="none" stroke="' + k + '" stroke-width="' + (tall ? 2 : 3) + '"' + (more || "") + "/>"; }
+    function rings(y, a, b) { return '<circle cx="' + c + '" cy="' + y + '" r="' + r + '" fill="' + a + '"/><circle cx="' + c + '" cy="' + y + '" r="' + r * 0.62 + '" fill="' + b + '"/><circle cx="' + c + '" cy="' + y + '" r="' + r * 0.3 + '" fill="' + a + '"/>'; }
+    var o = '<svg viewBox="0 0 ' + W + " " + H + '" aria-hidden="true"><rect width="' + W + '" height="' + H + '" fill="#e9e9e5"/><clipPath id="' + id + 'a"><path d="M0 0H' + cu(0) + "L" + cu(H) + " " + H + 'H0Z"/></clipPath><clipPath id="' + id + 'b"><path d="M' + W + " 0H" + cu(0) + "L" + cu(H) + " " + H + "H" + W + 'Z"/></clipPath>' +
+      '<g clip-path="url(#' + id + 'a)">' + rings(cy, Wh, "#e2e2dd") + '</g><g clip-path="url(#' + id + 'b)"><rect width="' + W + '" height="' + H + '" fill="' + B + '"/>' + rings(cy + sl, "#2a2a2f", "#121215") + "</g>" + ln("M" + cu(0) + " 0L" + cu(H) + " " + H, "#fff");
+    function x(n) { return P[n][0]; } function y(n) { return P[n][1]; }
+    var hy = y("Here and There");
+    if (tall) {
+      var gl = 121, gr = 239, y0 = y("Space") + 14, l = x("Fold Aside"), rt = x("Distance Cut");
+      o += ln("M" + (c - w) + " " + y0 + "H" + gl + "V" + y("Doorway") + "H" + (l + w) + "M" + gl + " " + y("Fold Aside") + "H" + (l + w), B) + ln("M" + (c + w) + " " + y0 + "H" + gr + "V" + y("Knot of Distance") + "H" + (rt - w) + "M" + gr + " " + y("Distance Cut") + "H" + (rt - w), Wh) +
+        ln("M" + l + " " + y("Fold Aside") + "V" + y("Wrong Door") + "M" + l + " " + y("Doorway") + "V" + y("The Door Stays Open"), B) + ln("M" + rt + " " + y("Distance Cut") + "V" + y("Open Cut") + "M" + rt + " " + y("Knot of Distance") + "V" + y("Tied Together"), Wh) +
+        ln("M" + (l - w) + " " + y("Wrong Door") + "H4V" + hy + "H" + c + "M" + l + " " + y("The Door Stays Open") + "V" + hy, B) + ln("M" + (rt + w) + " " + y("Open Cut") + "H356V" + hy + "H" + c + "M" + rt + " " + y("Tied Together") + "V" + hy, Wh) + ln("M" + gl + " " + y("Doorway") + "V" + y("Annihilation") + "H" + c, B);
+    } else {
+      o += ln("M" + c + " 134H" + x("Fold Aside") + "V" + y("Wrong Door") + "M" + x("Doorway") + " 134V" + y("The Door Stays Open"), B) + ln("M" + c + " 134H" + x("Knot of Distance") + "V" + y("Tied Together") + "M" + x("Distance Cut") + " 134V" + y("Open Cut"), Wh) +
+        ln("M" + x("Wrong Door") + " " + y("Wrong Door") + "V" + hy + "H" + c + "M" + x("The Door Stays Open") + " " + y("The Door Stays Open") + "V" + hy, B) + ln("M" + x("Tied Together") + " " + y("Tied Together") + "V" + hy + "H" + c + "M" + x("Open Cut") + " " + y("Open Cut") + "V" + hy, Wh) + ln("M396 134V" + y("Annihilation") + "H" + c, B);
+    }
+    o += ln("M" + c + " " + y("Space") + "V" + y("Fold"), G) + ln("M" + c + " " + hy + "V" + y("There Is No Distance"), G) + ln("M" + x("The Room Between") + " " + hy + "V" + y("The Room Between"), B) + ln("M" + x("The Long Hall") + " " + hy + "V" + y("The Long Hall"), Wh);
+    o += ln("M" + x("The Long Look") + " " + y("The Long Look") + "V" + H, B) + ln("M" + x("Heart in Hand") + " " + y("Heart in Hand") + "V" + H, "#e2454f", ' stroke-dasharray="7 5"');
+    var tx = function (px, py, s, k, end, f) { return '<text x="' + px + '" y="' + py + '"' + (end ? ' text-anchor="end"' : "") + ' font-family="Cinzel,serif" font-weight="700" font-size="' + f + '" fill="' + k + '">' + s + "</text>"; };
+    return o + tx(tall ? 12 : 30, tall ? 32 : 52, "Here", B, 0, tall ? 20 : 30) + tx(W - (tall ? 12 : 30), tall ? 32 : 52, "There", Wh, 1, tall ? 20 : 30) +
+      tx(x("The Long Look") + 8, H - 12, "to Sight", B, 0, tall ? 13 : 16) + tx(x("Heart in Hand") - 10, H - 12, "to Flesh", "#ff8b92", 1, tall ? 13 : 16) + "</svg>";
+  }
+  function artMap(sub, tall) {
+    var L = SPACE_AT[tall ? "tall" : "wide"], c = L.w / 2;
+    var out = '<div class="kc-art ' + (tall ? "tall" : "wide") + '" style="aspect-ratio:' + L.w + "/" + L.h + '">' + spaceBack(tall);
+    Object.keys(L.at).forEach(function (n) {
+      var q = L.at[n], x = artNode(n), sp = null, mine, why, tier, name = n;
+      Object.keys(A.spells).forEach(function (k) { if (A.spells[k].name === n && k.split("|")[1] === sub) sp = k.split("|")[0]; });
+      if (n === sub) { mine = knows(sub); why = mine ? "" : wordGate(sub); tier = subject(sub).tier; }
+      else if (sp) { mine = knows(sub) && knows(sp); why = mine ? "" : "x"; tier = Math.max(verb(sp).tier, subject(sub).tier); }
+      else if (x) { mine = hasArt(n); why = mine ? "" : artGate(n); tier = x.tier; if (x.crossing && !crossingShown(x)) name = "?"; }
+      else return;
+      var big = n === sub || x && x.tier >= 4 && !x.crossing;
+      out += '<button type="button" class="kc-an' + (mine ? " on" : why ? " no" : " can") + (big ? " big" : "") + (q[0] > c ? " there" : q[0] < c ? " here" : "") + (x && x.forbidden ? " red" : "") + (artSel === n ? " sel" : "") + '" style="left:' + ((q[0] - L.bw / 2) / L.w * 100).toFixed(2) + "%;top:" + ((q[1] - L.bh / 2) / L.h * 100).toFixed(2) + "%;width:" + (L.bw / L.w * 100).toFixed(2) + "%;height:" + (L.bh / L.h * 100).toFixed(2) + '%"' +
+        attrs("artsel", n) + ' aria-pressed="' + (artSel === n) + '"><b>' + esc(name) + "</b><span>" + (mine ? "✓ " : "") + "Tier " + ROMAN[tier] + "</span></button>";
+    });
+    return out + "</div>";
+  }
+  function artDetail(sub) {
+    var n = artSel, x = artNode(n), key = Object.keys(A.spells).filter(function (k) { return A.spells[k].name === n && k.split("|")[1] === sub; })[0];
+    function box(title, meta, text, btn) { return '<div class="kc-artd"><h4>' + esc(title) + '</h4><p class="kc-hint">' + esc(meta) + "</p>" + text.map(function (q) { return "<p>" + esc(q) + "</p>"; }).join("") + (btn || "") + "</div>"; }
+    if (key) {
+      var v = verb(key.split("|")[0]), o = spellObj(v, subject(sub)), miss = [sub, v.name].filter(function (w) { return !knows(w); });
+      return box(n, v.name + " + " + sub + " · " + o.type + (o.cost ? " " + o.cost + " Flame" : "") + " · Tier " + ROMAN[Math.max(v.tier, subject(sub).tier)], [spellText(o), miss.length ? "Comes with " + miss.join(" and ") + ", from the Words above." : "You know this one: it came with its Words."]);
+    }
+    if (!x) return box("The art of " + sub, "Tap an ability to read it", ["It cuts both ways: a gap you close is closed for them too. Half of it moves you, and half changes how far away everyone else is. The keystone opens with one upgrade from each side.", "The six spells come with your Words. Everything else costs its Tier + 2 XP, and the keystone 2 more. Upgrades never take a loadout slot."]);
+    if (x.crossing && !crossingShown(x)) return box("A crossing", "Two subjects in one spell", ["It starts from " + x.words[1] + " and " + x.words[2] + ". Learn both and you'll see what it is." + (x.forbidden ? " They're two colours, so it's forbidden." : "")]);
+    var mine = hasArt(n), why = mine ? lockedWhy("art", n) : artGate(n);
+    return box(n, (x.crossing ? x.words.join(" + ") + (x.forbidden ? " · forbidden" : "") : x.half) + " · " + (x.of ? "Upgrade of " + x.of : x.type + " · " + slotOf(x)) + (x.cost ? " · " + x.cost + " Flame" : "") + " · Tier " + ROMAN[x.tier], [artText(x)].concat(x.mark ? ["The mark: " + x.mark] : []),
+      '<div class="kc-abil-x">' + chip(mine, "artbuy", n, mine ? "Learned" : "Learn · " + x.xp + " XP", "", why) + "</div>" + (why && !mine ? '<p class="kc-hint">' + esc(why) + "</p>" : ""));
+  }
+  function artSection(sub) {
+    var all = artNodes(sub).concat(A.crossings.filter(function (x) { return x.words[1] === sub; })), n = all.filter(function (x) { return hasArt(x.name); }).length;
+    return section("The art of " + sub, '<span class="kc-pill">' + n + " / " + all.length + "</span>", '<div class="kc-artwrap">' + artMap(sub, false) + artMap(sub, true) + "</div>" + artDetail(sub));
   }
 
   function panelArt() {
@@ -1326,7 +1450,8 @@
         '><span class="kc-tick"></span><b>' + (mine ? lockMark(lockedWhy("word", w)) : "") + esc(w) + "</b>" + (!mine && !why ? '<span class="kc-cost">' + (cost ? cost + " XP" : "free") + "</span>" : freeV ? '<span class="kc-cost">free</span>' : "") +
         typeBadge(isV ? info.type + (info.cost ? " " + info.cost + " Flame" : "") : info.colour) + (isV ? slotBadge(info) : "") + '<span class="kc-cost">' + ROMAN[info.tier] + "</span></button>";
       c += '<p class="kc-abil-t">' + esc(isV ? info.text : "Known: " + info.known) + (vat ? " <b>Makes you a vatra.</b>" : "") + "</p>";
-      if (mine) {
+      if (mine && info.art) c += '<p class="kc-up">Goes deeper: see The art of ' + esc(w) + " below.</p>";
+      else if (mine) {
         c += '<div class="kc-abil-x">' + chip(isDeep(w), "deep", w, isDeep(w) ? "Deepened" : "Deepen · " + A.deepCost + " XP · Tier " + ROMAN[deepTier(w)], "Deepened: " + info.deep, isDeep(w) ? lockedWhy("deep", w) : deepGate(w)) + "</div>";
         c += '<p class="kc-up' + (isDeep(w) ? "" : " kc-dim") + '">Deepened: ' + esc(info.deep) + "</p>";
       }
@@ -1353,6 +1478,7 @@
       subs += '<div class="kc-abils">' + A.subjects.filter(function (x) { return x.colour === c; }).map(function (x) { return card(x, false); }).join("") + "</div>";
     });
     h += section("Subjects", '<span class="kc-pill">' + ns + " known</span>" + (isVatra() ? ' <span class="kc-pill over">vatra</span>' : ""), subs);
+    A.subjects.forEach(function (x) { if (x.art) h += artSection(x.name); });
     var sp = spells();
     var grid = "";
     if (sp.length) {
@@ -1395,6 +1521,7 @@
     var kw = knownWords();
     h += '<div class="lr"><span class="k">Verbs</span>' + L(kw.filter(verb).map(function (w) { return w + (isDeep(w) ? "+" : ""); }).join(", ")) + "</div>";
     h += '<div class="lr"><span class="k">Subjects</span>' + L(kw.filter(subject).map(function (w) { return w + (isDeep(w) ? "+" : ""); }).join(", ")) + "</div>";
+    if (S.arts.length) h += '<div class="lr"><span class="k">Arts</span>' + L(S.arts.join(", ")) + "</div>";
     h += '<div class="lr"><span class="k">Workings</span>' + L(S.workings.join(", ")) + "</div>";
     h += '<div class="lr"><span class="k">Implement</span>' + L([S.implement].concat(roadList().map(function (q) { return q[0] + ": " + q[1].name.toLowerCase(); })).filter(Boolean).join(" · ")) + "</div>";
     h += '<p class="hint">+ = deepened. Every verb works with every subject: see the Techniques page for each spell. Turn spells of your Form\'s colour are ready without a slot.</p></div>';
@@ -1524,6 +1651,37 @@
     // Dots above the 6 each group gets at creation are bought with XP.
     return attrGroups().reduce(function (n, g) { return n + Math.max(0, groupDots(g) - ATTR_GROUP_DOTS); }, 0);
   }
+  // The rating each Attribute reaches with free dots: 3 a group, none past 4. Until the first level-up they
+  // cover the dearest dots, as a player would place them. After it (S.attrPlaced) they stay where they were,
+  // and only a free dot that's been taken back moves.
+  function freeDots(l) {
+    var was = S.attrPlaced || {}, out = {};
+    attrGroups().forEach(function (g) {
+      var names = D.attributes.filter(function (a) { return a.group === g; }).map(function (a) { return a.name; }), left = ATTR_GROUP_DOTS - names.length;
+      function top(n) { return Math.min(ATTR_FREE_TOP, +l[n] || 2); }
+      names.forEach(function (n) { out[n] = Math.max(1, Math.min(top(n), Math.round(+was[n] || 1))); left -= out[n] - 1; });
+      if (left < 0) { names.forEach(function (n) { out[n] = 1; }); left = ATTR_GROUP_DOTS - names.length; }
+      for (; left > 0; left--) {
+        var up = names.filter(function (n) { return out[n] < top(n); }).sort(function (a, b) { return out[b] - out[a] || (+l[b] || 2) - (+l[a] || 2); })[0];
+        if (!up) break;
+        out[up]++;
+      }
+    });
+    return out;
+  }
+  // XP for every bought dot in a set of Attributes
+  function attrXp(l) {
+    var free = freeDots(l), sum = 0;
+    D.attributes.forEach(function (a) {
+      for (var i = free[a.name] + 1; i <= (+l[a.name] || 2); i++) sum += S.respread || i <= (+S.attrOld[a.name] || 0) ? Math.min(ATTR_OLD_COST, ATTR_COST * i) : ATTR_COST * i;
+    });
+    return sum;
+  }
+  // what raising one Attribute to i costs from here
+  function attrRise(name, i) {
+    var next = Object.assign({}, S.attributes); next[name] = i;
+    return attrXp(next) - attrXp(S.attributes);
+  }
   function meritMax() { return MERIT_BASE; }
   function specialtyMax() { return S.tier + 1; }
   function meritFree() { return meritMax() + S.meritStory; }
@@ -1556,7 +1714,7 @@
     var extra = Math.max(0, takenAbilities().length - freeAbilities());
     if (extra) { spent += 3 * extra; lines.push(extra + " extra Discipline abilit" + (extra > 1 ? "ies" : "y") + ": " + 3 * extra); }
     var ab = attrBought();
-    if (ab) { spent += ATTR_COST * ab; lines.push(ab + " Attribute dot" + (ab > 1 ? "s" : "") + ": " + ATTR_COST * ab); }
+    if (ab) { var abx = attrXp(S.attributes); spent += abx; lines.push(ab + " Attribute dot" + (ab > 1 ? "s" : "") + ": " + abx); }
     var acb = actionBought();
     if (acb) { spent += ACTION_COST * acb; lines.push(acb + " action dot" + (acb > 1 ? "s" : "") + ": " + ACTION_COST * acb); }
     var spb = specBought();
@@ -1787,7 +1945,7 @@
   function nodeInfo(t, id) {
     var tr = tree(t);
     if (id === "root" && isSide(t)) return { name: tr.form.name, type: "Practice", slot: tr.form.slot, text: tr.form.text, tier: 1 };
-    if (id === "root") return { name: tr.form.name, type: "Form", text: tr.form.text, tier: (tr.rules && tr.rules.rootTier) || 1 };
+    if (id === "root") return { name: tr.form.name, type: "Form", text: tr.form.text.charAt(0).toUpperCase() + tr.form.text.slice(1).replace(/ \(below\)/g, ""), tier: (tr.rules && tr.rules.rootTier) || 1 };
     if (id === "cap") return { name: tr.capstone.name, type: "Capstone", slot: tr.capstone.slot, text: tr.capstone.text, tier: 5, weapon: tr.capstone.weapon };
     var n = nodeOf(t, id);
     return Object.assign({}, n, { branch: tr.branches[n.branch].name, upgradesName: n.upgrades === "root" ? tr.form.name : n.upgrades });
@@ -1819,8 +1977,10 @@
     spells().forEach(function (sp) {
       if (!SLOT_TYPES[sp.type]) return;
       var dp = [sp.verb, sp.subject].filter(isDeep);
-      out.push({ id: sp.id, name: sp.name, type: sp.type, slot: slotOf(sp), src: "Spell · " + sp.verb + " + " + sp.subject + (dp.length ? " · deepened: " + dp.join(", ") : "") });
+      var au = artUps(sp.name).map(function (x) { return x.name; });
+      out.push({ id: sp.id, name: sp.name, type: sp.type, slot: slotOf(sp), src: "Spell · " + sp.verb + " + " + sp.subject + (dp.length ? " · deepened: " + dp.join(", ") : "") + (au.length ? " · upgraded: " + au.join(", ") : "") });
     });
+    artActives().forEach(function (x) { out.push({ id: "x:" + x.name, name: x.name, type: x.type, slot: slotOf(x), src: artSub(x) }); });
     return out;
   }
   function formOptions() {
@@ -1863,6 +2023,7 @@
     if (origin(S).species && S.people === OWN && !S.species.name.trim()) w.push(["todo", "Name your species."]);
     if (!S.creed) w.push(["todo", "Pick a Creed."]);
     if (!S.convictions[0]) w.push(["todo", "Write a Major Conviction."]);
+    if (S.artRefund) w.push(["warn", "Space has an art of its own now: the 3 XP you spent on deepening it is back to spend on the Art step."]);
     if (S.artNote) w.push(["warn", "Your old Art tree is now Words of the Art: check your Words on the Art step."]);
     if (S.path === "Art" && !artColours().length) w.push(["todo", "Learn your free subject on the Art step."]);
     if (!formOptions().length) w.push(["todo", "Learn at least one Form (a martial style, or a subject of the Art)."]);
@@ -1876,7 +2037,7 @@
     if (artifactRating() >= 2 && !relicMaterial()) w.push(["todo", "Choose what your relic is made of (Gear step)."]);
     if (artifactRating() >= 2 && !ownedRelicPowers().length) w.push(["todo", "Pick your relic's waking gift: one Tier I power, free (Gear step)."]);
     var owe = takers().filter(function (k) { return !gaveNow(k); }).length;
-    if (owe) w.push(["todo", "Choose what Twenty Five Purities has cost you" + (owe > 1 ? " (" + owe + " to choose)" : "") + " on the Trees step."]);
+    if (owe) w.push(["todo", "Choose what Twenty Five Purities has cost you" + (owe > 1 ? " (" + owe + " to choose)" : "") + " on the Martial step."]);
     if (S.fated && !S.heirloom) w.push(["todo", "Name the Fated's heirloom style."]);
     if (S.armour === "Heavy" && S.discipline === "Iron Monk") w.push(["warn", "Some Iron Monk powers only work unarmoured."]);
     var cands = loadoutCandidates().length;
@@ -2060,7 +2221,7 @@
     Object.keys(S.nodes).forEach(function (t) { nodes[t] = S.nodes[t].slice(); });
     return { tier: S.tier, abilities: ab, nodes: nodes, mastery: S.mastery, masteries: S.masteries.slice(), attributes: Object.assign({}, S.attributes),
       actions: Object.assign({}, S.actions), merits: Object.assign({}, S.merits),
-      words: S.words.slice(), deep: S.deep.slice(), workings: S.workings.slice(), artOpen: S.artOpen,
+      words: S.words.slice(), deep: S.deep.slice(), workings: S.workings.slice(), arts: S.arts.slice(), artOpen: S.artOpen,
       relic: ownedRelicPowers().map(function (p) { return p.name; }) };
   }
   function lockedWhy(kind, a, b) {
@@ -2078,6 +2239,7 @@
     if (kind === "attr") return !S.respread && base.attributes && b < (base.attributes[a] || 0) ? msg : "";
     if (kind === "word") return (base.words || []).indexOf(a) >= 0 ? msg : "";
     if (kind === "deep") return (base.deep || []).indexOf(a) >= 0 ? msg : "";
+    if (kind === "art") return (base.arts || []).indexOf(a) >= 0 ? msg : "";
     if (kind === "working") return (base.workings || []).indexOf(a) >= 0 ? msg : "";
     if (kind === "open") return base.artOpen ? msg : "";
     if (kind === "relic") return (base.relic || []).indexOf(a) >= 0 ? msg : "";
@@ -2174,7 +2336,7 @@
     { id: "origin", label: "Origin", hint: "Who you are: Tier, people and Nature." },
     { id: "discipline", label: "Discipline", hint: "Your fighting role and its abilities." },
     { id: "attributes", label: "Attributes", hint: "Body and Spirit, actions and specialties: who you are, with a perk or two for fights." },
-    { id: "trees", label: "Trees", hint: "Martial styles, bought node by node with XP." },
+    { id: "trees", label: "Martial", hint: "Martial styles, bought node by node with XP." },
     { id: "art", label: "Art", hint: "Words of the Art: verbs and subjects that combine into spells, and workings cast outside combat." },
     { id: "life", label: "Life", hint: "Convictions, Creed, Merits and lineage." },
     { id: "gear", label: "Gear", hint: "Weapon, armour, relic powers, consumables and a Key." },
@@ -2327,10 +2489,38 @@
   }
 
   var viewTree = null;
+  // How each tree opens, said on that tree only. Keep it in step with the tree's own
+  // paragraph in docs/rules/styles.md. tools/play-fights/tree-opens.js checks that every tree has one.
+  var OPENS = {};
+  OPENS[CUTTING] = "Start anywhere on the top row. Each node opens the ones its lines lead down to. Any two keystones open the capstone.";
+  OPENS[LAW] = "Start anywhere on the first swing. Each node opens the next one along its swing, and the one a step forward. Any two keystones open the capstone.";
+  OPENS[PANKRASH] = "Start on the outer ring. You can learn a node once you know one that touches it. Any two keystones open the capstone.";
+  OPENS[KIRATA] = "Start anywhere on the top row. Two nodes side by side open the one between them. Any one keystone opens the capstone.";
+  OPENS[EMPTY] = "Start at the bottom of the wrist, then climb any finger bone by bone. Any two keystones open the capstone.";
+  OPENS[KRAYU] = "Climb the middle. Each stage opens the two wings beside it. Any three petals of Aguray Mat open its flower. The capstone needs Burst the Seams and any five wings.";
+  OPENS[PATTRAM] = "Start on any limb. Each node opens the next one out. Any two keystones open the capstone.";
+  OPENS[KICKS] = "Start on either of the first two steps. Every step opens the next two. Shame or Both Hands opens the capstone.";
+  OPENS[JOHN] = "Start at any of the three studs. Each node opens the ones its cracks run on to. Any two keystones open the capstone.";
+  OPENS[CARTS] = "Start with any Tier I flame. Each lights the ones it touches. Any two keystones open the capstone.";
+  OPENS[SNOW] = "Start with any Tier I node and grow outward along the arms. Any two keystones open the capstone.";
+  OPENS[ARROW] = "Start with any Tier I node. One from each hand opens the next Tier. One keystone from each hand opens the capstone.";
+  OPENS[PURITIES] = "Start with any Tier I node. Any two in an eye open the next eye in, and each deeper look costs you something human. Any three keystones open the capstone.";
+  OPENS[SHADOW] = "Start with your own clan's trick, then learn from any clan next to one you know. The capstone needs six clans' tricks, and your clan's secret or a treasure.";
+  OPENS[SWORDS] = "Start with the sword at the top. Each one opens the two just below it. Any two keystones open the capstone.";
+  OPENS[DOCTOR] = "Start with any Tier I node: up to heal, down to harm. Each opens the ones it's joined to. Any two keystones open the capstone.";
+  OPENS[DIAMOND] = "Start with any Tier I facet. Each opens every facet it touches. Any two keystones open the capstone.";
+  OPENS[PILGRIM] = "Start with any Tier I node. The roads split and never meet again, but you can walk more than one. Any one keystone opens the capstone.";
+  OPENS[BLADE] = "Start on the left with either Tier I node. Each opens the ones its veins reach across the blade. Any two keystones open the capstone.";
+  OPENS[HOWL] = "Start anywhere in the crescent. Each node opens the ones it's joined to. Any two keystones open the capstone.";
+  OPENS[VERTIGO] = "Start at the gun and follow a groove outward. A white arrow is a shortcut to another groove. Any one keystone opens the capstone.";
+  OPENS[RIDERS] = "Start in the middle and ride round either loop: yours above, your mount's below. One keystone from each opens the capstone.";
+  OPENS[CRASHING] = "Start with any Tier I node. Each opens the ones it flows into. Any one keystone opens the capstone.";
+  OPENS[FIVE] = "Start at any element. Each one opens the next. The capstone needs all five.";
+  OPENS[HUNT] = "Climb any of the three pillars from the bottom. Any one Tier III node opens both Tier IV nodes. Evil-Quelling Fist opens the capstone.";
   function panelTrees() {
     var x = xp(), free = x.free;
     if (!viewTree || !tree(viewTree)) viewTree = Object.keys(S.nodes)[0] || D.trees[0].name;
-    var list = '<nav class="kc-tlist" aria-label="Trees">';
+    var list = '<nav class="kc-tlist" aria-label="Martial styles">';
     function item(t) {
       var n = (S.nodes[t.name] || []).length, bl = treeBlock(t);
       return '<button type="button" class="kc-titem' + (t.name === viewTree ? " on" : "") + (bl ? " blocked" : "") + '"' + attrs("view", t.name) + (bl ? ' title="' + esc(bl) + '"' : "") +
@@ -2346,13 +2536,21 @@
     D.trees.forEach(function (t) { mobile += opt(t.name, t.name + ((S.nodes[t.name] || []).length ? " (" + S.nodes[t.name].length + ")" : ""), t.name === viewTree); });
     mobile += "</select></label>";
 
-    var help = '<p class="kc-hint">Tap a node to learn it, tap again to forget it. A node costs its Tier + 2 XP (3 at Tier I, 7 at Tier V), and a keystone 2 more. It needs its Tier and the nodes under "Needs" ("or" means either one; some are in another tree). Upgrades add to a technique you own and never take a loadout slot. Each branch ends in a keystone, and the capstone needs Tier V and two keystones (three in Twenty Five Purities, one in Pilgrim Fist, Crashing Wave, Ki Rata and Vertigo Bullet, one with the tricks of six clans in the Shadow Arts, any five wings in Krayu Mat, one gold ability from each hand in Shivering Arrow, one from each loop in Rider of the Endless Path, and Shame or Both Hands in Leisure Kicks). Pankrash has rings in place of branches: you can learn a node once you know one that touches it. Twenty Five Purities is an eye inside an eye: any two nodes in one open the next, and each deeper look costs you something human. Crashing Wave has currents: each node opens the ones it flows into. Ki Rata narrows to a point: any two nodes side by side open the one between them. The Art of Cutting is straight cuts that cross: start anywhere on the top row, and each node opens the ones its lines lead down to. Sword Law is six swings: start anywhere on the first, then each node opens the next one along its swing, and one a step forward: one column over, the way the swing was going. Sword Souls is a rain of swords: each sword opens the two just below it. Howl of the Cursed is a moon that fills: start anywhere in the crescent, and each node opens the ones joined to it. Pattram Sword Hand is an oak with six limbs: each node opens the next one out. Krayu Mat has one way up: each stage opens the wings beside it, and any three petals of Aguray Mat open the flower. Demon Flips the Cart is a fire that climbs: each flame lights the ones its tips touch. Head of John is a wall that cracks from three studs: each node opens the ones its cracks run on to. Murderous Blade is a heart with the weapon through it: each node opens the ones its veins reach on the other side of the blade. Shivering Arrow is a bow: one ability with each hand opens the next Tier. Rider of the Endless Path is a road like an 8: each stop opens the next, on the rider\'s loop above and the mount\'s below. Vertigo Bullet is three grooves that spiral out from the gun: each node opens the next, and a white arrow is a shortcut to another groove. Diamond Soul is a shard: each node opens every node it touches. Medicine Palm is a plant: go up to heal or down to harm, and each node opens the ones it\'s joined to. A Stance node is a second Form for its tree: pick the one you start in on the Stances and loadout step. It never takes a loadout slot. A companion art is a small tree without keystones that works in any Form except Ki Rata\'s; you can learn one. In Five Elements you start at any element, and each one opens the next. In Fierce Horse Soul you climb any of three chains, and a whole one opens the Fist.' +
-      (x.lines.length ? " Spent so far: " + esc(x.lines.join(" · ")) + "." : "") + "</p>";
+    var asList = S.treeView === "list";
+    var help = '<p class="kc-hint">' + (asList ? "Tap a node to learn it, tap again to forget it." : "Tap a node to read it, then learn or forget it on its card.") + "</p>" +
+      '<details class="kc-needs kc-oath kc-how"><summary><b>Costs, needs and upgrades</b></summary><ul>' + [
+        "A node costs its Tier + 2 XP: 3 at Tier I, 7 at Tier V. A keystone costs 2 more.",
+        "It needs its Tier and the nodes under \"Needs\". \"Or\" means either one, and some are in another tree." + (asList ? "" : " A star marks those."),
+        "An upgrade improves an ability you own and never takes a loadout slot." + (asList ? "" : " It's the small box in or beside that ability."),
+        "A Stance node is a second Form for its tree. It never takes a loadout slot, and you pick the one you start in on the Stances & loadout step.",
+        "A companion art is a small tree that works in any Form except Ki Rata's. You can learn one."
+      ].concat(x.lines.length ? ["Spent so far: " + x.lines.join(" · ") + "."] : []).map(function (l) { return "<li>" + esc(l) + "</li>"; }).join("") + "</ul></details>";
     var t = tree(viewTree), block = treeBlock(t);
     var v = '<div class="kc-tview"' + kwin(t.name) + '><header class="kc-thead"><div><h3>' + esc(t.name) + '</h3><p class="kc-card-s">' + esc(t.tagline) + "</p></div>" +
       '<span class="kc-pill">' + (S.nodes[t.name] || []).length + " / " + (t.nodes.length + 2) + " nodes</span></header>";
     if (t.needs) v += '<p class="kc-needs"><b>Needs</b> ' + esc(t.needs) + (/^Unarmed/.test(t.needs) && S.weapon.kinds.length && S.weapon.kinds.indexOf("Unarmed") < 0 ? ' <span class="kc-warn">You carry ' + esc(S.weapon.name || "a weapon") + ". Put it away to fight in this Form.</span>" : "") + "</p>";
     if (t.armour) v += '<p class="kc-needs"><b>Armour</b> ' + esc(limitText(t.armour).replace(/^./, function (c) { return c.toUpperCase(); }) + " in its Form. " + t.armourWhy) + (formFits(t.name) ? "" : ' <span class="kc-warn">You wear ' + esc(S.armour.toLowerCase()) + " armour.</span>") + "</p>";
+    if (OPENS[t.name]) v += '<p class="kc-needs kc-opens"><b>How it opens</b> ' + esc(OPENS[t.name]) + "</p>";
     if (/^At your lowest/.test((t.oath || {}).name || "")) { var bn = burdenDots(); v += '<p class="kc-hint"><b>Your Burden: ' + bn + ".</b> " + (bn ? "It comes off your Depth in every fight." : "You own nothing worth stealing.") + "</p>"; }
     if (/^The furnace/.test((t.oath || {}).name || "")) v += '<p class="kc-hint"><b>Who feeds you?</b> ' + (+(S.merits.Resources || 0) ? "You have Resources, so you eat your fill and start each fight with 4 Fuel and three meals." : "You have no dots of Resources. Unless someone else pays, each day's food takes a roll.") + "</p>";
     if (/^Pride/.test((t.oath || {}).name || "")) v += '<p class="kc-hint"><b>Silk and wine:</b> ' + (+(S.merits.Resources || 0) >= 2 ? "your Resources start every fight with 1 Contempt." : "with 2 dots of Resources, you'd start every fight with 1 Contempt.") + "</p>";
@@ -2378,7 +2576,7 @@
     if (t.name === DOCTOR && S.newPlant) v += '<div class="kc-needs kc-respread"><b>Medicine Palm is one plant now</b><p>Start at the ground. Grow up to heal and to stop a fight quietly, or dig down to the Forbidden Points. This doctor can choose their way again: they keep Healing Press and anything another style needs, and the XP they spent on the rest is back.</p>' + chip(false, "newplant", "", "Got it") + "</div>";
     if (t.name === PATTRAM && S.newOak) v += '<div class="kc-needs kc-respread"><b>Pattram Sword Hand is an oak now</b><p>Start on any of its six limbs and go out along it. Low limbs help you early in a fight, and high ones once you\'re out of breath. This character can choose their way up again: they keep Sword Hand and anything another style needs, and the XP they spent on the rest is back.</p>' + chip(false, "newoak", "", "Got it") + "</div>";
     if (t.name === KICKS && S.newStairs) v += '<div class="kc-needs kc-respread"><b>Leisure Kicks is a staircase now</b><p>Start on either of the first two steps. Every step opens the next two, so you can always skip one. This character can choose their way up again: they keep Beneath My Feet and anything another style needs, and the XP they spent on the rest is back.</p>' + chip(false, "newstairs", "", "Got it") + "</div>";
-    if (t.name === EMPTY && S.newPalms) v += '<div class="kc-needs kc-respread"><b>Empty Palms is one palm and many now</b><p>On the left any line opens the next palm, and on the right you need both palms beneath. The calm middle opens all three keystones. This character can choose their way up again: they keep Aligned Meridians and anything another style needs, and the XP they spent on the rest is back.</p>' + chip(false, "newpalms", "", "Got it") + "</div>";
+    if (t.name === EMPTY && S.newPalms) v += '<div class="kc-needs kc-respread"><b>Empty Palms is an open hand now</b><p>Each ability is a bone. Start with Flurry of Palms, then climb any finger, bone by bone, to the keystones above. This character can choose their way up again: they keep Aligned Meridians and anything another style needs, and the XP they spent on the rest is back.</p>' + chip(false, "newpalms", "", "Got it") + "</div>";
     if (t.name === SHADOW && S.newWeb) v += '<div class="kc-needs kc-respread"><b>The Shadow Arts is a web now</b><p>You start in your own clan and steal from the clans next door. This character keeps Clan Initiate, and the XP they spent on the rest is back. They can choose their clan again below, until you tap the button.</p>' + chip(false, "newweb", "", "Got it") + "</div>";
     if (t.name === FIVE && S.newCircle) v += '<div class="kc-needs kc-respread"><b>Five Elements is a circle now</b><p>Start at any element, and each one opens the next. This character keeps Morning Calisthenics, and the XP they spent on the rest is back.</p>' + chip(false, "newcircle", "", "Got it") + "</div>";
     if (t.name === PURITIES) v += lossPanel();
@@ -2390,7 +2588,7 @@
     }).join("") + (S.treeView !== "list" && !t.tall ? '<button type="button" class="kc-chip' + (S.mapFit ? " on" : "") + '"' + attrs("mapfit", "") + ">Fit to screen</button>" : "") + "</div>";
     if (S.treeView !== "list") {
       v += treeMap(t, free) + "</div>";
-      return help.replace("Tap a node to learn it, tap again to forget it.", "Tap a node to read it, then learn or forget it in the card beside the tree. The small \"+\" boxes inside a node are its upgrades, each with its own Tier after its name: tap one to read and learn it the same way. " + (t.tall ? "A star marks a node that also needs one from another tree." : "Drag an empty part of the tree to move around it.")) + '<div class="kc-trees side">' + list + '<div class="kc-tmain">' + mobile + v + "</div>" + '<aside class="kc-mside">' + mapCard + "</aside></div>";
+      return help + '<div class="kc-trees side">' + list + '<div class="kc-tmain">' + mobile + v + "</div>" + '<aside class="kc-mside">' + mapCard + "</aside></div>";
     }
     v += '<div class="kc-diagram">' + nodeBtn(t, "root", free, "kc-span");
     // a companion art's shared part hangs under all its columns
@@ -2634,10 +2832,16 @@
     if (i > attrMax()) return "No Attribute goes above 5.";
     var extra = Math.max(0, groupDots(a.group) - cur + i - ATTR_GROUP_DOTS) - Math.max(0, groupDots(a.group) - ATTR_GROUP_DOTS);
     if (extra <= 0) return "";
-    if (attrBought() + extra > S.tier) return "Your " + a.group + " dots are placed. You can buy one more dot per Tier you've reached (" + S.tier + " so far).";
-    return xpBlock(ATTR_COST * extra, "Another Attribute dot");
+    var why = xpBlock(attrRise(name, i), extra > 1 ? "Buying " + extra + " Attribute dots" : "Another Attribute dot");
+    if (!why) return "";
+    return (groupDots(a.group) < ATTR_GROUP_DOTS ? "Free dots stop at 4: the 5th is bought. " : "Your free " + a.group + " dots are placed. ") + why;
   }
 
+  // dots moved for free keep the price they were bought at
+  function endRespread() {
+    if (S.respread) D.attributes.forEach(function (a) { S.attrOld[a.name] = Math.max(+S.attrOld[a.name] || 0, attr(a.name)); });
+    S.respread = false;
+  }
   function dotSum(l) { return D.attributes.reduce(function (n, a) { return n + (+l[a.name] || 2); }, 0); }
   function panelAttributes() {
     var h = "", st = stats();
@@ -2647,7 +2851,8 @@
         (short0 > 0 ? " You still have " + short0 + " dot" + (short0 > 1 ? "s" : "") + " to place." : "") + "</p>" + chip(false, "respread", "", "Done: keep these dots", "", short0 > 0 ? "Place all your dots first." : "") + "</div>";
     }
     var intro = '<p class="kc-hint">Every Attribute starts at 1. Place 3 more dots in each group. Outside a fight you roll a die for each dot. In a fight, 3 dots give a perk and 5 dots a second one from Tier III. ' +
-      "Dots past the 3 a group gets cost " + ATTR_COST + " XP each, one per Tier. Perks work by themselves: there’s nothing to choose on your turn.</p>";
+      "More dots cost " + ATTR_COST + " XP times the new dot: " + [2, 3, 4, 5].map(function (i) { return ATTR_COST * i + " for the " + ["2nd", "3rd", "4th", "5th"][i - 2]; }).join(", ") + ". " +
+      (S.attrPlaced ? "" : "Until your first level-up, your free dots cover the dearest ones. ") + "Perks work by themselves: there’s nothing to choose on your turn.</p>";
     attrGroups().forEach(function (g, gi) {
       var k = D.attributes.filter(function (a) { return a.group === g; }), placed = groupDots(g) - k.length;
       var body = (gi ? "" : intro) + '<div class="kc-attrs">';
@@ -2659,7 +2864,8 @@
           var why = i > v ? attrWhy(a.name, i) : lockedWhy("attr", a.name, Math.max(1, i === v ? v - 1 : i));
           body += '<button type="button" aria-label="' + esc(a.name) + " " + i + '" class="kc-dot' + (i <= v ? " on" : "") + dim(why, i <= v) + '"' + attrs("attr", i, ' data-a="' + esc(a.name) + '"') + blocked(why) + "></button>";
         }
-        body += '</span><span class="kc-dh">' + esc(a.text) + '</span>' + a.perks.map(function (p) {
+        var rise = v < attrMax() ? attrRise(a.name, v + 1) : 0;
+        body += '</span><span class="kc-dh">' + esc(a.text) + (rise ? " · next dot " + rise + " XP" : "") + '</span>' + a.perks.map(function (p) {
           var on = perkOn(p, a);
           return '<span class="kc-attr-e' + (on ? " on" : "") + '"><i>' + p.dots + " dots" + (p.tier > 1 ? " · Tier " + ROMAN[p.tier] : "") + "</i><b>" + esc(p.name) + "</b> " + esc(p.text) + "</span>";
         }).join("") + "</div>";
@@ -2859,7 +3065,7 @@
 
   function panelLoadout() {
     var c = loadoutCandidates(), forms = formOptions(), d = disc(S), h = "";
-    if (!forms.length) h += section("Stances", "", '<p class="kc-warn">No Form yet. Learn a martial style on the Trees step, or a subject on the Art step.</p>');
+    if (!forms.length) h += section("Stances", "", '<p class="kc-warn">No Form yet. Learn a martial style on the Martial step, or a subject on the Art step.</p>');
     else h += section("Stances", "no loadout slot", (forms.length > 1 ? '<p class="kc-hint">You bring every stance you know into a fight. Pick the one you start in; changing takes an action, and dropping it to stand in none is free.</p>' : "") + seg(forms.map(function (f) { return { v: f, label: "<b>" + esc(formInfo(f).name) + "</b><span>" + esc(formLabel(f)) + (formStance(f) ? " · stance" : "") + (formFits(f) ? "" : " · " + limitText(armourLimit(f))) + "</span>", title: formFits(f) ? "" : "Your armour is too heavy for it" }; }), S.form, "form") +
       (S.form ? feat(formStance(S.form) ? "Stance" : "Form", formInfo(S.form).name, formInfo(S.form).text, "", formTree(S.form)) : ""));
     var slots = '<div class="kc-slots">';
@@ -2947,6 +3153,9 @@
       } else if (id.indexOf("s:") === 0) {
         var sp = spellById(id);
         put(sp.name, sp.type + (sp.cost ? " · " + sp.cost + " Flame" : "") + " · " + sp.verb + " + " + sp.subject, spellText(sp), sp.type, slotOf(sp));
+      } else if (id.indexOf("x:") === 0) {
+        var ax = artNode(id.slice(2));
+        put(ax.name, ax.type + (ax.cost ? " · " + ax.cost + " Flame" : "") + " · " + artSub(ax), artText(ax), ax.type, slotOf(ax));
       } else {
         var m2 = /^t:(.+):([^:]+)$/.exec(id), t = m2[1], n = nodeInfo(t, m2[2]);
         put(n.name, n.type + (n.cost ? " · " + n.cost + " Flame" : "") + " · " + t, withUps(n.text, upsOf(t, m2[2])), n.type, slotOf(n), n.weapon);
@@ -3283,7 +3492,7 @@
     h += "</div></section>";
 
     // Page 3: build
-    h += '<section class="page"><header class="sheet-head small"><div class="title">Build</div><div class="subtitle">' + esc(S.name || "Origin · Discipline · Trees") + "</div></header>";
+    h += '<section class="page"><header class="sheet-head small"><div class="title">Build</div><div class="subtitle">' + esc(S.name || "Origin · Discipline · Martial") + "</div></header>";
     h += '<div class="two"><div class="panel"><h4>Origin</h4>';
     if (o.species && S.people === OWN && S.species.job.trim()) h += F(6, S.species.job, "What Koss made them for");
     h += F(6, of.fight.name, "In fights") + (of.outside ? F(6, of.outside.name, "Outside fights") : "") + "<h4>Nature</h4>" + '<p class="fill">' + esc(nat.name + (S.fated && S.destiny ? ": my destiny is to " + S.destiny : "")) + "</p></div>";
@@ -3301,7 +3510,7 @@
       h += '<div class="ac">' + L(a ? a.name + " (" + a.type + (slotOf(a) ? " · " + slotOf(a) : "") + ")" : "") + '</div><div class="ac">' + L(a ? (m.talents.length > 1 ? "Both" : m.talents.length ? a.talents[m.talents[0]] : "") : "") + '</div><div class="ac">' + L(a && hasMastery(a.name) ? "Mastery: " + masteryText(a) : "") + "</div>";
     }
     h += "</div>";
-    h += '<h3>Trees and XP <span class="hint">node Tier + 2 XP, keystone +2 · relic power Tier + 2 · action dot ' + ACTION_COST + " · specialty " + SPEC_COST + " · talent " + TALENT_COST + " · mastery " + MASTERY_COST + " (Tier V) · Merit dot " + MERIT_COST + ' · Attribute dot ' + ATTR_COST + ' XP · Tier N node needs Tier N · climb at a GM milestone (usually around ' + D.xp.thresholds.slice(1).join(" / ") + " XP earned)</span></h3>";
+    h += '<h3>Trees and XP <span class="hint">node Tier + 2 XP, keystone +2 · relic power Tier + 2 · action dot ' + ACTION_COST + " · specialty " + SPEC_COST + " · talent " + TALENT_COST + " · mastery " + MASTERY_COST + " (Tier V) · Merit dot " + MERIT_COST + ' XP · Attribute dot ' + ATTR_COST + ' x the new dot · Tier N node needs Tier N · climb at a GM milestone (usually around ' + D.xp.thresholds.slice(1).join(" / ") + " XP earned)</span></h3>";
     h += '<div class="row">' + F(1, x.budget, "XP earned") + F(1, x.spent, "XP spent") + F(1, x.budget - x.spent, "Unspent") + F(4, "", "Manuals / teachers") + "</div>";
     var shown = Object.keys(S.nodes).sort(function (a, b) { return isSide(a) - isSide(b) || S.nodes[b].length - S.nodes[a].length; }).slice(0, 2);
     if (S.form && shown.indexOf(formTree(S.form)) < 0 && shown.length) shown[shown.length - 1] = formTree(S.form);
@@ -3382,6 +3591,7 @@
         h += card(w, v ? "Verb, " + v.type + (v.cost ? " " + v.cost + " Flame" : "") : sb.colour + " subject", txt, v && v.slot);
       });
       spells().forEach(function (sp) { h += card(sp.name, sp.verb + " + " + sp.subject + " · " + sp.type, spellText(sp), slotOf(sp)); });
+      artActives().forEach(function (x) { h += card(x.name, artSub(x) + " · " + x.type + (x.cost ? ", " + x.cost + " Flame" : ""), artText(x) + (x.mark ? " " + x.mark : ""), slotOf(x)); });
       S.workings.forEach(function (n) { var wk = working(n); if (wk) h += card(wk.name, wk.circle + " working · " + wk.time + " · " + wk.roll, wk.text + " Price: " + wk.price); });
     }
     if (S.weapon.tags.length || S.consumables.length || handNow().k === "weapon" && S.hand.tags.length) {
@@ -3519,7 +3729,7 @@
     if (el.getAttribute("aria-disabled") === "true") { flash(el, el.getAttribute("data-why") || el.getAttribute("title") || "Not available."); return; }
     var a = el.getAttribute("data-act"), v = el.getAttribute("data-v");
     switch (a) {
-      case "tab": S.tab = v; if (v === "art") S.artNote = false; break;
+      case "tab": S.tab = v; if (v === "art") S.artNote = S.artRefund = false; break;
       case "p": playAct(v); break;
       case "tier": if (S.adv && !S.override) { flash(el, "In level-up mode, use Climb to Tier in the bar above."); return; } S.tier = +v; break;
       case "template": applyTemplate(TEMPLATES[+v]); break;
@@ -3532,7 +3742,7 @@
       case "arenaspend": arenaSpend(); break;
       case "arenadone": ARENA.close(); return;
       case "advstart": S.xpEarned = xp().budget; S.adv = { base: snapshot(), log: [] }; S.tab = S.tab === "sheet" ? "trees" : S.tab; break;
-      case "advdone": S.adv = null; S.respread = false; break;
+      case "advdone": endRespread(); S.adv = null; break;
       case "newcircle": S.newCircle = false; break;
       case "newroads": S.newRoads = false; break;
       case "newrings": S.newRings = false; break;
@@ -3623,7 +3833,7 @@
         S.attributes[nm] = Math.max(1, cv === at ? at - 1 : at);
         break;
       }
-      case "respread": S.respread = false; if (S.adv && S.adv.base) S.adv.base.attributes = Object.assign({}, S.attributes); break;
+      case "respread": endRespread(); if (S.adv && S.adv.base) S.adv.base.attributes = Object.assign({}, S.attributes); break;
       case "merit": {
         var mn = el.getAttribute("data-a"), mv = +v, mc = +(S.merits[mn] || 0);
         S.merits[mn] = mc === mv ? mv - 1 : mv;
@@ -3647,7 +3857,7 @@
       case "atag": S.armourTag = S.armourTag === v ? "" : v; break;
       case "key": if (S.key.has || !keyBlock()) S.key.has = !S.key.has; break;
       case "form": if (formFits(v)) { S.form = v; S.formWant = ""; } break;
-      case "artopen": if (S.artOpen) { if (lockedWhy("open")) { flash(el, lockedWhy("open")); return; } S.artOpen = false; S.words = []; S.deep = []; S.workings = []; } else if (!openGate()) S.artOpen = true; else { flash(el, openGate()); return; } break;
+      case "artopen": if (S.artOpen) { if (lockedWhy("open")) { flash(el, lockedWhy("open")); return; } S.artOpen = false; S.words = []; S.deep = []; S.workings = []; S.arts = []; } else if (!openGate()) S.artOpen = true; else { flash(el, openGate()); return; } break;
       case "implement": S.implement = S.implement === v ? "" : v; break;
       case "artroad": {
         var rq = v.split("|"), rw = roadWhy(rq[0], rq[1]), rold = (S.artRoads[rq[0]] || {}).old;
@@ -3665,6 +3875,8 @@
       }
       case "word": if (freeWordsFor().indexOf(v) >= 0) { flash(el, "Free with " + S.discipline + "."); return; } if (S.words.indexOf(v) >= 0) { if (lockedWhy("word", v)) { flash(el, lockedWhy("word", v)); return; } S.words.splice(S.words.indexOf(v), 1); } else if (!wordGate(v)) S.words.push(v); else { flash(el, wordGate(v)); return; } break;
       case "deep": if (isDeep(v)) { if (lockedWhy("deep", v)) { flash(el, lockedWhy("deep", v)); return; } S.deep.splice(S.deep.indexOf(v), 1); } else if (!deepGate(v)) S.deep.push(v); else { flash(el, deepGate(v)); return; } break;
+      case "artsel": artSel = v; break;
+      case "artbuy": if (hasArt(v)) { if (lockedWhy("art", v)) { flash(el, lockedWhy("art", v)); return; } S.arts.splice(S.arts.indexOf(v), 1); } else if (!artGate(v)) S.arts.push(v); else { flash(el, artGate(v)); return; } break;
       case "working": if (S.workings.indexOf(v) >= 0) { if (lockedWhy("working", v)) { flash(el, lockedWhy("working", v)); return; } S.workings.splice(S.workings.indexOf(v), 1); } else if (!workingGate(v)) S.workings.push(v); else { flash(el, workingGate(v)); return; } break;
       case "slot": flip(S.loadout, v, S.override ? null : LOADOUT_MAX); break;
       case "rpower": {
@@ -3865,6 +4077,7 @@
         else if (knows(x.name) && !isDeep(x.name) && !deepGate(x.name)) offer(A.deepCost, x.tier, false, function () { S.deep.push(x.name); });
       });
     }
+    if (artOpen()) Object.keys(A.arts).reduce(function (l, sub) { return l.concat(artNodes(sub)); }, []).concat(A.crossings).forEach(function (x) { if (!hasArt(x.name) && !artGate(x.name) && !(x.forbidden && !isVatra())) offer(x.xp, x.tier + (x.half === "Keystone" ? 1 : 0), x.type !== "Upgrade", function () { S.arts.push(x.name); }); });
     disc(S).abilities.forEach(function (a) { if (!S.abilities[a.name] && !abilityBlock(a)) offer(3, 1, SLOT_TYPES[a.type], function () { S.abilities[a.name] = newAbility(); }); });
     talentsToBuy().forEach(function (q) { var m = S.abilities[q[0]]; offer(talentPrice(m, m.talents.length + 1) - talentPrice(m, m.talents.length), m.talents.length ? 0.5 : 1, false, function () { m.talents.push(q[1]); m.talents.sort(); }); });
     if (S.tier >= 5 && S.mastery) takenAbilities().forEach(function (a) { if (!hasMastery(a.name) && !masteryWhy(a.name)) offer(MASTERY_COST, 4, false, function () { S.masteries.push(a.name); }); });
@@ -3921,6 +4134,7 @@
 
   // what creator-tutorial.js works with (only the app's builder loads it)
   window.KSBDCreator = {
+    artGate: artGate, artNode: artNode, artPick: function (n) { artSel = n; },
     root: root, D: D, lesson: LESSON, templates: TEMPLATES, maxLoadout: LOADOUT_MAX,
     get S() { return S; },
     use: function (build) { S = build; gift = null; viewTree = selNode = null; },
@@ -3937,6 +4151,6 @@
     canPay: function (t, id) { return !xpBlock(nodeCost(t, id, freeRootTree()), ""); },
     artColours: artColours, homeColour: homeColour, knows: knows, wordGate: wordGate,
     artifact: artifactRating, relicMaterial: relicMaterial, relicPowers: relicPowers, relicOwned: ownedRelicPowers, relicGate: relicGate,
-    loadout: loadoutCandidates, autoLoadout: autoLoadout, guessKinds: guessKinds
+    spend: arenaSpend, loadout: loadoutCandidates, autoLoadout: autoLoadout, guessKinds: guessKinds
   };
 })();

@@ -31,14 +31,14 @@ const srv = http.createServer((q, s) => {
     await p.reload(); await p.waitForTimeout(300);
     const saved = () => p.evaluate(() => JSON.parse(localStorage['ksbd-creator-v1']));
     const hero = () => p.evaluate(() => Object.values(JSON.parse(localStorage['ksbd-play-roster-v1'])).find(x => x.name === 'Ama Vantablack'));
-    await p.locator('#ksbd-creator [data-act=tab]', { hasText: /Trees/ }).first().click();
+    await p.locator('#ksbd-creator [data-act=tab]', { hasText: /Martial/ }).first().click();
     const own = (await saved()).nodes[TREE]; A.equal(new Set(own).size, own.length, 'nobody owns a node twice');
     A(!own.some(n => /^(Unbent|No Illusion|Perfect Will)$/.test(n)), 'nodes that are gone became others');
     A.equal((await hero()).vesselArmor, 1); A.equal((await hero()).armor, 1, 'the Form gives 1 Armor, and Pure Vessel\'s comes in the fight');
     const pick = id => p.locator('.kc-gave select[data-i="' + id + '"]');
     A.equal(await p.locator('.kc-gave select').count(), 3, 'one choice for each deeper eye');
     A.deepEqual((await hero()).gave, []);
-    const sheet = () => p.evaluate(() => { const go = re => document.querySelectorAll('#ksbd-creator [data-act=tab]').forEach(t => { if (re.test(t.textContent)) t.click(); }); go(/Sheet/); const s = document.querySelector('#ksbd-creator').textContent; go(/Trees/); return s; });
+    const sheet = () => p.evaluate(() => { const go = re => document.querySelectorAll('#ksbd-creator [data-act=tab]').forEach(t => { if (re.test(t.textContent)) t.click(); }); go(/Sheet/); const s = document.querySelector('#ksbd-creator').textContent; go(/Martial/); return s; });
     A.match(await sheet(), /Twenty Five Purities has cost you \(3 to choose\)/);
     const hp = (await hero()).HP;
     await pick('eye1').selectOption('Sleep');

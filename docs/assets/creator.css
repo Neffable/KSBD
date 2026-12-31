@@ -334,7 +334,7 @@
 .kc-slot.on:hover { border-color: var(--kc-red); }
 .kc-sn { position: absolute; top: 0.35rem; right: 0.5rem; font-size: 0.6rem; font-weight: 700; color: var(--kc-muted); }
 
-/* Trees step: the character panel becomes a strip so the diagram gets the width */
+/* Martial step: the character panel becomes a strip so the diagram gets the width */
 .kc-wide .kc-body { grid-template-columns: 1fr; }
 .kc-wide .kc-aside { position: static; order: -1; display: grid; grid-template-columns: 13rem minmax(0, 1fr) 12rem 9rem; align-items: center; gap: 1rem; }
 .kc-wide .kc-tiles { grid-template-columns: repeat(8, 1fr); }
@@ -824,3 +824,23 @@
 .kc-pscarred { list-style: none; margin: 0.4rem 0; padding: 0; }
 .kc-pscarred li { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin: 0 0 0.35rem; padding: 0.35rem 0.55rem; border-left: 3px solid #8a6bb8; font-size: 0.72rem; line-height: 1.4; }
 .kc-pscarred button { flex: none; }
+
+/* ---- a subject's own art (Space): one picture on a computer, another on a phone */
+.kc-artwrap { container-type: inline-size; }
+.kc-art { position: relative; width: 100%; overflow: hidden; border: 1px solid var(--kc-line); border-radius: 4px; container-type: inline-size; }
+.kc-art.tall { display: none; max-width: 30rem; margin: 0 auto; }
+@container (max-width: 640px) { .kc-art.wide { display: none; } .kc-art.tall { display: block; } }
+.kc-art > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+#ksbd-creator .kc-an { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.1em; padding: 0 0.3em; margin: 0; cursor: pointer; border: 2px solid #0c0c0e; border-radius: 4px; background: #fbfbf9; color: #0c0c0e; font: inherit; font-size: clamp(0.5rem, 1.65cqw, 0.8rem); line-height: 1.12; text-align: center; opacity: 1; }
+#ksbd-creator .kc-art.tall .kc-an { font-size: clamp(0.55rem, 3.4cqw, 0.9rem); }
+#ksbd-creator .kc-an b, #ksbd-creator .kc-an span { line-height: 1.12; }
+#ksbd-creator .kc-an span { font-size: 0.86em; }
+#ksbd-creator .kc-an.there { background: #0c0c0e; color: #fbfbf9; border-color: #fbfbf9; }
+#ksbd-creator .kc-an.big { background: #0c0c0e; color: #fbfbf9; border-color: #fbfbf9; border-radius: 0; }
+#ksbd-creator .kc-an.red { border-color: #e2454f; }
+#ksbd-creator .kc-an.no { border-style: dashed; }
+#ksbd-creator .kc-an.on { box-shadow: 0 0 0 3px #d9a23b; }
+#ksbd-creator .kc-an.sel, #ksbd-creator .kc-an:focus-visible { outline: 3px solid #2f7fd1; outline-offset: 3px; }
+.kc-artd { margin-top: 0.8rem; }
+.kc-artd h4 { margin: 0; }
+.kc-artd p { margin: 0.35rem 0; }

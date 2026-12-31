@@ -439,7 +439,8 @@ FIRST_ELEMENT, ELEMENTS = "Your first element", {"Any two elements": 2, "All fiv
 RING = re.compile(r"^\*\*(Ring|Side trip|Eye): (.+?)\*\*(?: \((.+?)\))?\.( Every ability (?:on this ring|in this eye) is a keystone\.)?$", re.M)
 # Crashing Wave has currents (styles.md#the-currents): they meet and split, and one of the four has no keystone.
 # Pattram Sword Hand has the limbs of an oak (styles.md#the-oak), and three of its six have none.
-CURRENT = re.compile(r"^\*\*(?:Current|Limb): (.+?)\*\*(?: \((.+?)\))?\.(?: Keystone \*\*(.+?)\*\*\.)?$", re.M)
+# Empty Palms has the bones of a hand (styles.md#the-hand): a wrist, whose bones open each other, and five fingers, two of them without a keystone.
+CURRENT = re.compile(r"^\*\*(?:Current|Limb|Bones): (.+?)\*\*(?: \((.+?)\))?\.(?: Keystone \*\*(.+?)\*\*\.)?$", re.M)
 # Krayu Mat is a way out (styles.md#the-way-out): three stages one above the other, two wings beside each, and
 # Aguray Mat, whose last node needs any three of the others. The first node of a wing opens it, and so does the flower.
 PATH = re.compile(r"^\*\*Path: (.+?)\*\*(?: \((.+?)\))?\.(?: Keystone \*\*(.+?)\*\*\.|( Keystones at Tier IV\.))?$", re.M)
@@ -520,6 +521,8 @@ def parse_trees(docs, fname, kind):
             if not heads and CURRENT.search(body):
                 heads = list(CURRENT.finditer(body))
                 t["currents"] = True
+                if "\n**Bones: " in body:
+                    t["flake"] = True  # the wrist goes round
             if not heads and PATH.search(body):
                 heads = list(PATH.finditer(body))
                 t["wings"] = True
@@ -605,17 +608,20 @@ def parse_trees(docs, fname, kind):
                 if n["branch"] == WINGS and n["needs"][0][0]["n"] in stages or n["name"] == branches[PETALS]["keystone"]:
                     n["wing"] = True
             _need(sum(1 for n in nodes if n.get("wing")) == 7, where, "six wings and the flower")
+        of_form, ups = {t["form"]["name"]}, {n["name"]: n["upgrades"] for n in nodes}  # the Form, its upgrades, and theirs
+        while more := {n for n, up in ups.items() if up in of_form} - of_form:
+            of_form |= more
         for n in nodes + [t["capstone"]]:
             box = weapon_box(n, nodes)
             if not box and t["needs"].startswith("Unarmed") and (
-                    n.get("own") or n is t["capstone"] or n["type"] == "Stance" or n["upgrades"] == t["form"]["name"] or n["slot"] in ("Strike", "Press") and n["type"] == "Active"):
+                    n.get("own") or n is t["capstone"] or n["type"] == "Stance" or n.get("upgrades") in of_form or n["slot"] in ("Strike", "Press") and n["type"] == "Active"):
                 box = ["Unarmed"]  # an unarmed style's own attacks, and what works only in its Form
             if box:
                 n["weapon"] = box
         _need(t["capstone"]["keys"] <= (sum(1 for n in nodes if branches[n["branch"]].get("allKeys")) if t.get("rings") else len(branches)), where,
               "no more capstone keystones than the tree has")
         # A vow the style asks for, or a pool it keeps, with a bullet for each rule about it
-        om = re.search(r"^\*\*(The oath: .+?|Miles and Lessons\.|Drift and weight\.|The curse\.|Vertigo\.|The mount\.|The five seals\.|The Quarry\.|Judgment and the held draw\.|The still centre\.|The true form\.|At your lowest\.|The furnace\.|The head that won't die\.|The eye that can't close\.|Pride\.|Many palms\.|Clans, tricks and obsession\.)\*\*\s*(.+)\n(?:\{.*\}\n)?\n((?:- .+\n)+)", body, flags=re.M)
+        om = re.search(r"^\*\*(The oath: .+?|Miles and Lessons\.|Drift and weight\.|The curse\.|Vertigo\.|The mount\.|The five seals\.|The Quarry\.|Judgment and the held draw\.|The still centre\.|The true form\.|At your lowest\.|The furnace\.|The head that won't die\.|The eye that can't close\.|Pride\.|Clans, tricks and obsession\.)\*\*\s*(.+)\n(?:\{.*\}\n)?\n((?:- .+\n)+)", body, flags=re.M)
         if om:
             t["oath"] = {"name": plain(om.group(1)), "text": plain(om.group(2)), "rules": [plain(x[2:]) for x in om.group(3).strip().split("\n")]}
         # and what a second block costs (Aguray Mat)
@@ -718,9 +724,14 @@ def parse_art(docs):
         _need(sorted(plain(r[0]) for r in rows[1:]) == sorted(verbs), ART_PAGE, f"one spell per verb for {sub['name']}")
         for verb, name, eff in rows[1:]:
             art["spells"][plain(verb) + "|" + sub["name"]] = {"name": plain(name), "text": plain(eff)}
-    names = [s["name"] for s in art["spells"].values()]
-    _need(len(names) == len(set(names)), ART_PAGE, "unique spell names")
     words = set(verbs) | {s["name"] for s in art["subjects"]}
+    art["arts"], art["crossings"] = art_nodes(top, art), art_crossings(top, art, words)
+    for s in art["subjects"]:  # a subject with an art of its own is never deepened as a Word
+        s["art"] = s["name"] in art["arts"]
+        if s["art"]:
+            s["deep"] = ""
+    names = [s["name"] for s in art["spells"].values()] + [n["name"] for ns in art["arts"].values() for n in ns] + [x["name"] for x in art["crossings"]]
+    _need(len(names) == len(set(names)), ART_PAGE, "unique spell names")
     art["workings"] = []
     circles = table(top["Workings"])
     _need(circles and circles[0] == ["Circle", "Tier", "Scale"], ART_PAGE, "the Circles table")
@@ -745,6 +756,53 @@ def parse_art(docs):
                                     "time": plain(time), "roll": plain(roll), "text": plain(eff), "price": plain(price)})
     _need(art["workings"], ART_PAGE, "the workings")
     return art
+
+
+ART_HALVES = ("Keystone", "Last secret")  # besides an art's own two halves
+
+
+def art_nodes(top, art):
+    """The art of a subject that has one ("## The art of Space"): upgrades of its spells, spells of its own,
+    a keystone and a last secret, each bought for its Tier + 2 XP (a keystone 2 more)."""
+    out = {}
+    for sub in art["subjects"]:
+        body = top.get("The art of " + sub["name"])
+        if body is None:
+            continue
+        rows = table(body)
+        _need(rows and rows[0] == ["Tier", "Ability", "Half", "Type", "Needs", "Effect"], ART_PAGE, f"the abilities of the art of {sub['name']}")
+        mine = {s["name"]: k.split("|")[0] for k, s in art["spells"].items() if k.endswith("|" + sub["name"])}
+        nodes = []
+        for tier, name, half, typ, needs, eff in rows[1:]:
+            tc = type_cell(typ)
+            _need(tc and (tc[0] == "Upgrade" and tc[3] in mine or tc[0] == "Active" and slot_ok(tc[1])), ART_PAGE, f"the type of {plain(name)}")
+            n = {"name": plain(name), "tier": roman(tier), "half": plain(half), "type": tc[0], "slot": tc[1], "cost": tc[2],
+                 "of": tc[3], "verb": mine.get(tc[3]), "needs": [] if needs in ("—", "") else _needs(needs), "text": plain(eff)}
+            n["xp"] = n["tier"] + 2 + (2 if n["half"] == "Keystone" else 0)
+            nodes.append(n)
+        names = {n["name"] for n in nodes}
+        for n in nodes:
+            _need(all(a["t"] is None and a["n"] in names for g in n["needs"] for a in g), ART_PAGE, f"what {n['name']} needs")
+        out[sub["name"]] = nodes
+    return out
+
+
+def art_crossings(top, art, words):
+    """Crossings: one verb and two subjects, bought. Forbidden when the subjects' colours differ."""
+    body = next((dict(sections(top[k], 3)).get("Crossings") for k in top if "\n### Crossings\n" in top[k]), None)
+    _need(body, ART_PAGE, "the crossings")
+    rows = table(body)
+    _need(rows and rows[0] == ["Tier", "Crossing", "Words", "Type", "Effect", "Mark"], ART_PAGE, "the crossings")
+    colour = {s["name"]: s["colour"] for s in art["subjects"]}
+    out = []
+    for tier, name, wds, typ, eff, mark in rows[1:]:
+        ws, tc = [w.strip() for w in plain(wds).split("+")], type_cell(typ)
+        _need(len(ws) == 3 and all(w in words for w in ws) and ws[1] in colour and ws[2] in colour, ART_PAGE, f"the Words of {plain(name)}")
+        _need(tc and tc[0] == "Active" and slot_ok(tc[1]), ART_PAGE, f"the type of {plain(name)}")
+        cols = [colour[ws[1]], colour[ws[2]]]
+        out.append({"name": plain(name), "tier": roman(tier), "xp": roman(tier) + 2, "words": ws, "verb": ws[0], "type": tc[0], "slot": tc[1], "cost": tc[2],
+                    "colours": cols, "forbidden": cols[0] != cols[1], "text": plain(eff), "mark": "" if mark == "—" else plain(mark)})
+    return out
 
 
 def art_discipline_rules(discs, art):
@@ -1093,7 +1151,7 @@ def _compact_layout(L, shapes, name=""):
     }
     if L.get("shape"):  # a tree with a picture of its own
         out.update(shape=L["shape"], look=shapes.css_vars(L["look"]), disc=L["disc"], names=L["names"], min=L["min"],
-                   wedges=L.get("wedges"), art=_art_link(L, name) if L["shape"] in ("figure", "flake", "slash", "chains", "bow", "eight", "oak", "rain", "swings") else L["art"], over=L["over"], marks=[[k, r(x), r(y)] for k, x, y in L["marks"]])
+                   wedges=L.get("wedges"), art=_art_link(L, name) if L["shape"] in ("figure", "flake", "slash", "gate", "bow", "eight", "oak", "rain", "swings") else L["art"], over=L["over"], marks=[[k, r(x), r(y)] for k, x, y in L["marks"]])
         if L.get("inside"):
             out["inside"] = L["inside"]
     return out

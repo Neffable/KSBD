@@ -275,7 +275,7 @@ TRIG_WHAT = {"heap", "contempt", "flame", "halo", "haloTo", "vig", "hp", "drain"
              "wise", "points", "readFoe", "sheathe", "doom", "def", "freeRush", "store", "perch", "bell", "orbit", "unhide", "sate", "starve", "calm", "bargain", "miles", "steps", "win", "drift", "hide", "bite", "hurtNear", "poem", "passVertigo", "eyeClear"}
 GIVE = {"nextBoon", "vig", "def", "flame", "hp", "act", "clear", "rescue", "halo", "clearSt", "press", "strike", "swap", "conceal", "half", "armor", "zero", "fetch", "skin", "step", "hymn"}
 SELF = {"act", "clear", "steady", "ward", "onestone", "flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt", "gate", "sheathe", "stepCut", "bloom",
-        "plant", "beg", "calm", "contempt", "drift", "undying", "cursed", "vanish", "feed", "mount", "snatch", "hide", "burn", "nextHit", "nextDmg", "strikeBoon", "wound"}
+        "plant", "beg", "shut", "calm", "contempt", "drift", "undying", "cursed", "vanish", "feed", "mount", "snatch", "hide", "burn", "nextHit", "nextDmg", "strikeBoon", "wound"}
 ATK_OK = {"weight", "leapIn", "fist", "blast", "flat", "halo6", "take", "kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boons", "hit", "pierce", "ignGuard", "ignScale", "ignCover",
           "reach", "push", "mult", "wagerMult", "adv", "noClash", "auto", "steal", "st", "edgeFrom", "declared", "guardDrop", "turnDmg",
           "after", "area", "half", "mainFull", "sunder", "hatred", "drain", "gain", "noInt", "move", "slay",
@@ -1118,16 +1118,16 @@ LINKS = [
     # Empty Palms
     (r"Your Strikes deal \+2 damage to anything bigger than you: devils unbound, monsters, Legends and foes of a higher Tier",
      P("dmg", n=2, on="strike", **iff("bigger", "form:Aligned Meridians"))),
-    (r"In Aligned Meridians, they reach one band further than your Strikes, and a foe that isn't at Close can't clash your Strikes", NOTE),  # airReach and strikeAll in play.js
-    (r"From Tier II, a Press that hits from Medium also pushes the target one band", P("push", on="press", n=1, **iff("farDef", "tier:2"))),
-    (r"From Tier III, if it pushes the target into a hazard or another foe, both take damage equal to your damage bonus", rider("Ovis' Palm", crash="E", **iff("tier:3"))),
-    (r"From Tier II, it works on 3-6", irider("Little-Finger Parry", set={"chance": 3}, **iff("tier:2"))),
-    (r"From Tier III, it can protect an ally at Close instead of you", irider("Little-Finger Parry", set={"who": "any", "r": 0}, **iff("tier:3"))),
+    (r"In Aligned Meridians, they reach one band further than your Strikes", NOTE),  # airReach in play.js
+    (r"Your palms of air reach (?:Medium|Long)", NOTE),  # the same
+    (r"Your Strikes deal \+2 damage to a foe that isn't at Close", P("dmg", n=2, on="strike", **iff("far", "form:Aligned Meridians"))),
+    (r"If Ovis' Palm pushes the target into a hazard or another foe, both take damage equal to your damage bonus", rider("Ovis' Palm", crash="E")),
+    (r"Little-Finger Parry works on a roll of 3-6", irider("Little-Finger Parry", set={"chance": 3})),
     (r"When a foe at Close misses you, push it one band away", P("trig", on="missed", what="pushSrc", n=1, **iff("close"))),
-    (r"From Tier III, it also takes 2 damage, and your free move ignores Withdraw",
-     [P("trig", on="missed", what="hurtSrc", n=2, **iff("close", "tier:3")), P("freeWithdraw", n=1, **iff("tier:3"))]),
+    (r"The foe Knees and Jabs pushes also takes 2 damage, and your free move ignores Withdraw",
+     [P("trig", on="missed", what="hurtSrc", n=2, **iff("close")), P("freeWithdraw", n=1)]),
+    (r"Made for Monsters adds your Tier in damage instead of 2", P("dmg", n="T-2", on="strike", **iff("bigger", "form:Aligned Meridians"))),
     (r"Your clan's obsession takes its (second|third) step", NOTE),  # clanStep in play.js
-    (r"From Tier III, it's your Tier in damage instead of 2", P("dmg", n="T-2", on="strike", **iff("bigger", "form:Aligned Meridians", "tier:3"))),
     # Krayu Mat and Aguray Mat
     (r"When the flower closes at the start of your next turn, every foe within Short burns again for your Tier, ignoring Armor", tag("bloomShuts")),
     # Twenty Five Purities / Pattram and others
@@ -1218,6 +1218,9 @@ LINKS = [
 # Abilities play.js has written out by hand and looks up by name (u.has): full
 # there, so no records are read for them, or they would count twice.
 CODED = {
+    # the art of Space and the crossings
+    "Open Cut", "Tied Together", "Wrong Door", "The Door Stays Open", "The Room Between", "The Long Hall", "Here and There", "There Is No Distance",
+    "The Long Look", "Heart in Hand",
     "Clean Line",
     "No Form at All",
     "Two Steps", "Steady Grip", "No Hesitation",
@@ -1250,7 +1253,7 @@ CODED = {
     "Train Until You Vomit", "Three Monks",
     # Empty Palms
     "Aligned Meridians", "No Wasted Palm", "A Palm for Everyone", "Every Palm Lands", "Too Many to Count", "Empty Palm Vanquishes the Wicked",
-    "The Great Palm", "Handprint in the Street", "The First Palm",
+    "Flurry of Palms", "No Sky for the Wicked", "Thirty Paces", "Forty Paces", "A Third Palm", "The Great Palm", "Handprint in the Street", "The First Palm",
 }
 
 
@@ -1484,13 +1487,14 @@ def _trig_effects(rest, ev, c, once):
 # Moments: attacked (before the roll), hit (after the roll, before damage),
 # missed, defeat (a hit would drop the one it lands on), bloodied (a hit would
 # bloody you), area (an Area is about to be rolled), foeLeaves (a foe Withdraws or moves away from you), foeMove (a
-# foe moves), clash (your Strike is clashed), crewHit (a hit on your lackeys, its damage known).
-INT_ON = {"attacked", "hit", "missed", "defeat", "bloodied", "foeLeaves", "foeMove", "clash", "allyTurnEnd", "foeTurn", "pushed", "area", "signature", "crewHit", "focus"}
+# foe moves), clash (your Strike is clashed), crewHit (a hit on your lackeys, its damage known),
+# hurt (a Strike has damaged you).
+INT_ON = {"attacked", "hit", "missed", "defeat", "bloodied", "foeLeaves", "foeMove", "clash", "allyTurnEnd", "foeTurn", "pushed", "area", "signature", "crewHit", "focus", "hurt"}
 INT_DO = {"def", "curse", "worse", "miss", "cancel", "redirect", "half", "zero", "cut", "move", "conceal", "flame",
           "pushSrc", "stSrc", "noIntSrc", "drainSrc", "strike", "press", "follow", "reroll", "reflect", "stay1", "heal",
           "selfSt", "eyeClear", "kettle", "moveTgt", "overbear", "after", "hurtSrc", "clashWin", "stop", "halt", "turn", "act", "takeHalf",
           "shadePress", "hammer", "boonVs", "hold", "curseNext", "healTgt", "startFlame", "disarm", "skin", "debt",
-          "vigor2", "hook", "lackey", "soldier", "clearSelf", "flameTgt", "haloWager", "vigor", "nextStrike", "noAtk", "reflectHalf", "clashFor", "absorb", "outMiss", "shout", "vertSrc", "vertHit", "mount", "speed", "seal", "drift", "focus", "brow", "with"}
+          "vigor2", "hook", "lackey", "soldier", "clearSelf", "flameTgt", "haloWager", "vigor", "nextStrike", "noAtk", "reflectHalf", "clashFor", "absorb", "outMiss", "shout", "vertSrc", "vertHit", "mount", "speed", "seal", "drift", "focus", "brow", "with", "bridle"}
 INT_IF = {"sorcery", "cutSpell", "form", "lesson", "adrift", "aVert", "aClose", "aTierLE", "tLower", "aWithin", "aHatred", "aPet", "devil", "aBreached", "tDebt", "mounted", "seal", "focused", "seen", "tJudged", "shown"}
 
 # (pattern, what it says about the moment)
@@ -1854,6 +1858,17 @@ def out_of_fight(s):
     return bool(STORY.search(s)) and not re.search(r"\b(once a fight|Strike|Press)\b", s)
 
 
+# what play mode does for the actives of the art of Space and the crossings, by name
+ART_OWN = {
+    "The Room Between": {"once": "fight", "fx": [{"x": "space", "k": "room"}]},
+    "The Long Hall": {"fx": [{"x": "space", "k": "hall", "r": 2}]},
+    "Here and There": {"once": "fight", "fx": [{"x": "space", "k": "both", "r": 3}]},
+    "There Is No Distance": {"once": "fight", "fx": [{"x": "space", "k": "none"}]},
+    "The Long Look": {"fx": [{"x": "space", "k": "look"}]},
+    "Heart in Hand": {"atk": {"kind": "strike", "art": 1, "reach": 3, "ignCover": 1, "pierce": "all"}},
+}
+
+
 def compile_all(data):
     """Every ability in the creator data -> {name: spec}, plus a coverage report."""
     out, report = {}, []
@@ -1949,6 +1964,21 @@ def compile_all(data):
         spec = put(sp["name"], verb["type"], verb.get("slot"), verb.get("cost"), sp["text"], "spell", tree="Art:" + key, verb=verb["name"])
         spec["verb"] = verb["name"]
         spec["col"] = colours[key.split("|")[1]]
+    # the art of Space and the crossings run from play.js (Space's art, "space" records)
+    for sub, nodes in art["arts"].items():
+        for n in nodes:
+            spec = put(n["name"], n["type"], n["slot"], n["cost"], n["text"], "spell", n["of"], "Art:" + sub)
+            spec["col"] = colours[sub]
+            if n["half"] == "Keystone":
+                spec["key"] = 1
+            if n["type"] == "Active":
+                spec.update(ART_OWN[n["name"]], verb="own")
+    for x in art["crossings"]:
+        spec = put(x["name"], x["type"], x["slot"], x["cost"], x["text"], "spell", tree="Art:" + "|".join(x["words"]), verb=x["verb"])
+        spec["col"], spec["verb"] = x["colours"][0], x["verb"]
+        if x["forbidden"]:
+            spec["col2"] = x["colours"][1]
+        spec.update(ART_OWN[x["name"]])
     for f in art["forms"]:
         put(f["name"], "Form", f.get("slot"), None, f["text"], "art form", tree="Art", bonus=f.get("bonus"))
     for m in data["relics"]["materials"]:  # the creator's turn plan calls it "Heartsblood trait"

@@ -19,7 +19,7 @@ const srv = http.createServer((q, s) => {
   p.on('pageerror', e => errs.push(e.stack));
   await p.goto('http://localhost:' + srv.address().port + '/app/creator/');
   await p.locator('#ksbd-creator [data-act=template]').first().click();
-  await p.locator('#ksbd-creator [data-act=tab]', { hasText: /Trees/ }).first().click();
+  await p.locator('#ksbd-creator [data-act=tab]', { hasText: /Martial/ }).first().click();
   // a tree bigger than its box. Trees with a picture are always shown whole (tree-shapes.js), so this
   // is what one would look like without: a new tree, before it has a picture
   await p.evaluate(() => { const t = KSBDCreator.D.trees.find(t => t.name === 'Sword Law'); t.tall = null; t.layout.h = 1600; const s = document.querySelector('#ksbd-creator select[data-act=view-select]'); s.value = 'Sword Law'; s.dispatchEvent(new Event('change', { bubbles: true })); });

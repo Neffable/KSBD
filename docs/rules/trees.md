@@ -27,6 +27,7 @@ That comes to about 3–5 XP a session.
 | --- | --- | --- |
 | A tree node (martial style) | Its Tier + 2 XP: **3** at Tier I, **4** at II, **5** at III, **6** at IV, **7** at V. A keystone costs 2 more (**8**) | Its Tier can't be above your Tier; needs a manual or teacher |
 | A Word of the Art, deepening a Word, or a working | 3 XP | See [Words of the Art](art.md) for their Tiers |
+| An ability of [the art of Space](art.md#the-art-of-space), or a [crossing](art.md#crossings) | Its Tier + 2 XP. A keystone costs 2 more (**8**) | Its Tier can't be above your Tier; needs the Words it names |
 | An extra Discipline ability | 3 XP | From your Discipline's list |
 | A talent (A or B) | 2 XP | For a Discipline ability you have. Each of its two talents is bought separately |
 | A mastery | 6 XP | Tier V, for a Discipline ability whose two talents you both have. The free one from rung 4 doesn't need them |
@@ -36,7 +37,7 @@ That comes to about 3–5 XP a session.
 | A specialty | 2 XP | See [Specialties](beyond-combat.md#specialties) |
 | A relic power | Its Tier + 2 XP (**3** to **7**); a great relic's legend power costs **8** | You must be attuned to the relic, and its Tier can't be above yours. One a session, after a fight or scene with the relic (see [Relics](relics.md#awakening-powers)) |
 | A Merit dot | 3 XP | Needs a story reason the GM accepts; no Merit above 3 (see [Merits](beyond-combat.md#merits)) |
-| An Attribute dot | 6 XP | At most one bought dot per Tier you've reached; no Attribute above 5 (see [Attributes](characters.md#attributes)) |
+| An Attribute dot | The new dot x 2 XP: **4** for the 2nd, **6** for the 3rd, **8** for the 4th, **10** for the 5th | No Attribute above 5 (see [Attributes](characters.md#attributes)) |
 | Swap a node, ability or talent you own for another of the same cost | 1 XP | Once per Tier. When you swap an ability, its talents become the same number of the new ability's |
 
 **Climbing a Tier**
@@ -71,7 +72,7 @@ On climbing you get, for free: the Tier's numbers (+1 Guard, +1 damage, +4 HP, +
 
 ??? note "Design note"
 
-    Node cost rises with Tier, so a Tier V node is worth more XP than a Tier I one, and keystones, the biggest technique in each branch and the way to the capstone, cost 2 more on top. Tier I nodes stay at 3 XP, so creation is unchanged. Words of the Art, Discipline abilities, talents, masteries and Attribute dots keep their flat costs.
+    Node cost rises with Tier, so a Tier V node is worth more XP than a Tier I one, and keystones, the biggest technique in each branch and the way to the capstone, cost 2 more on top. Tier I nodes stay at 3 XP, so creation is unchanged. Words of the Art, Discipline abilities, talents and masteries keep their flat costs. An Attribute dot costs more the higher it goes, so rounding out a weak Attribute is cheap and a 5 is a real investment.
 
 ??? note "Design note"
 
@@ -81,9 +82,9 @@ On climbing you get, for free: the Tier's numbers (+1 Guard, +1 damage, +4 HP, +
 
 | Layer | Structure | Size | Gate | How it's paid for |
 | --- | --- | --- | --- | --- |
-| **Martial style** | Full tree | 31–50 nodes: Form + 3 branches (4 in one style) of 9–13 nodes + capstone. Pankrash has 25, in rings, Crashing Wave 20 and a capstone, in currents, Ki Rata 21 and a capstone, in rows that narrow to a point, Howl of the Cursed 20 and a capstone, on a moon that fills, The Art of Cutting 33 and a capstone, where straight cuts cross, Sword Law 31 and a capstone, on six swings of a sword, Sword Souls 20 and a capstone, in rows of falling swords, Flying Snow 26 and a capstone, in a snowflake, Shivering Arrow 22 and a capstone, on the four strings of a bow, Rider of the Endless Path 25 and a capstone, round a figure of eight, Pattram Sword Hand 23 and a capstone, on the limbs of an oak, Vertigo Bullet 21 and a capstone, in three grooves that spiral out, Leisure Kicks 20 and a capstone, up a staircase, Empty Palms 20 and a capstone, where one palm becomes many and many become one, Krayu Mat 23 and a capstone, up through three stages and out along six wings, Demon Flips the Cart 20 and a capstone, in a fire, Head of John 21 and a capstone, on a cracking wall, Murderous Blade 20 and a capstone, in a heart, Diamond Soul 21 and a capstone, on the faces of a shard, Medicine Palm 23 and a capstone, as one plant, and Twenty Five Purities 25 and a capstone, in four eyes one inside the other | Tier per node | XP |
+| **Martial style** | Full tree | 31–50 nodes: Form + 3 branches (4 in one style) of 9–13 nodes + capstone. Pankrash has 25, in rings, Crashing Wave 20 and a capstone, in currents, Ki Rata 21 and a capstone, in rows that narrow to a point, Howl of the Cursed 20 and a capstone, on a moon that fills, The Art of Cutting 33 and a capstone, where straight cuts cross, Sword Law 31 and a capstone, on six swings of a sword, Sword Souls 20 and a capstone, in rows of falling swords, Flying Snow 26 and a capstone, in a snowflake, Shivering Arrow 22 and a capstone, on the four strings of a bow, Rider of the Endless Path 25 and a capstone, round a figure of eight, Pattram Sword Hand 23 and a capstone, on the limbs of an oak, Vertigo Bullet 21 and a capstone, in three grooves that spiral out, Leisure Kicks 20 and a capstone, up a staircase, Empty Palms 30 and a capstone, on the 27 bones of a hand and above its fingertips, Krayu Mat 23 and a capstone, up through three stages and out along six wings, Demon Flips the Cart 20 and a capstone, in a fire, Head of John 21 and a capstone, on a cracking wall, Murderous Blade 20 and a capstone, in a heart, Diamond Soul 21 and a capstone, on the faces of a shard, Medicine Palm 23 and a capstone, as one plant, and Twenty Five Purities 25 and a capstone, in four eyes one inside the other | Tier per node | XP |
 | **Companion art** | Small tree, one per character, beside any Form but Ki Rata's | 12 or 13 nodes: a practice, short branches, one node that joins them and a capstone | Tier per node | XP |
-| **Words of the Art** (sorcery) | Not a tree: 6 verbs and 12 subjects that combine into spells, plus deepenings and workings | 51 purchases | Tier per Word, colour per subject | XP |
+| **Words of the Art** (sorcery) | Not a tree: 6 verbs and 12 subjects that combine into spells, plus deepenings and workings. Space has 8 abilities of its own beyond its spells, and 2 crossings | 60 purchases | Tier per Word, colour per subject | XP |
 | **Discipline** | Short ladder, one rung per Tier | 5 rungs, plus an ability list | Tier, automatic | Free on reaching the Tier; extra abilities with XP |
 | **Loadout** | A cap, not a tree | 6 active abilities or prepared spells + Signature (Forms, stances and interrupts don't count) | — | Chosen between fights; you bring every Form you know, and [changing Form](styles.md#change-form) in one takes an action |
 
@@ -197,5 +198,7 @@ Sorcery is learned as a language: **Words of the Art**. Sorcerers buy verbs (Cut
 - An **Art Path** character has the Art open and learns one subject of their Discipline's colour free.
 - Anyone else opens the Art for 6 XP: Will (a d4), one subject and an implement. Angels can't, since they cannot lie.
 - Knowing a subject of a colour gives that colour's Form (*Divided Self*, *Command Matter*, *Voice of Command*).
+
+- A subject can go deeper than its spells. [Space](art.md#the-art-of-space) is the first to have a small art of its own: upgrades for its spells, two extra ones, a keystone and a last secret.
 
 The full rules, every spell and the workings are on [Words of the Art](art.md).

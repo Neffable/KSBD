@@ -4619,7 +4619,7 @@ python3 tools/combat-sim/five_elements.py 400 45 alone
 
 ## Fierce Horse Soul as three chains
 
-On 31 December 2026 [Fierce Horse Soul](styles.md#fierce-horse-soul) was redrawn as three chains on one Quarry. Its ten abilities, their Tiers and their costs are the same. What changed is what opens the *Evil-Quelling Fist*: any whole chain, where it used to take *Hardship* and one of two other links. Its run-up now stores breath for that one blow even without *Store the Breath*.
+On 31 December 2026 [Fierce Horse Soul](styles.md#fierce-horse-soul) was redrawn as three chains on one Quarry. Its abilities, their Tiers and their costs are the same. What changed is what opens the *Evil-Quelling Fist*: any whole chain, where it used to take *Hardship* and one of two other links. Its run-up now stores breath for that one blow even without *Store the Breath*.
 
 A hunter with each chain was played against one who spent the same XP on their main style only. Wins in 100.
 
@@ -4642,6 +4642,38 @@ A hunter with each chain was played against one who spent the same XP on their m
 - **It shines against one big foe,** up to 10 fights in 100 better at Tiers IV and V. That's what the art is for.
 - **The Long Breath is the best chain alone,** by up to 4.
 - **First thing to change,** if it's too strong against Legends: let the Fist need two whole chains.
+
+`tools/combat-sim/chains.py` runs it.
+
+## Fierce Horse Soul as a gate
+
+The same day [Fierce Horse Soul](styles.md#fierce-horse-soul) was rebuilt around protecting people. *Stand in the Gate* takes the place of *Every Step Followed*, *Blood Bridle Reversal* and *Shut the Gate* are new, *Hardship* and *Unlimited Chariot* count allies, and any one Tier III ability opens both of the Tier IV ones. Each row climbs one pillar the cheapest way, and is played against a hunter who spent the same XP on their main style only. Wins in 100.
+
+| | III | IV | V |
+| --- | --- | --- | --- |
+| **Party:** main style only | 65 | 70 | 83 |
+| Party: Stand in the Gate, then the Fist | 66 | 71 | 83 |
+| Party: Stand in the Gate, then Shut the Gate | 67 | 71 | 84 |
+| Party: the same, with the reversal and the Fist | 66 | 71 | 83 |
+| Party: the Open Hand and the reversal, then the Fist | 65 | 70 | 82 |
+| Party: the Long Breath, then the Fist | 66 | 71 | 83 |
+| Party: the Long Breath, then Shut the Gate | 66 | 72 | 83 |
+| Party: the Long Breath, then both | 66 | 70 | 84 |
+| **Alone:** main style only | 65 | 64 | 62 |
+| Alone: Stand in the Gate, then the Fist | 65 | 62 | 59 |
+| Alone: the Open Hand and the reversal, then the Fist | 65 | 62 | 61 |
+| Alone: the Long Breath, then the Fist | 67 | 66 | 65 |
+| **Against a Legend:** main style only | 73 | 48 | 56 |
+| Legend: Stand in the Gate, then the Fist | 73 | 50 | 59 |
+| Legend: the Open Hand and the reversal, then the Fist | 66 | 48 | 59 |
+| Legend: the Long Breath, then the Fist | 77 | 57 | 67 |
+
+- **In a party it's level** with putting the XP into your main style, whichever pillar you climb: never more than 2 ahead, or 1 behind.
+- **Shut the Gate moves the damage, it doesn't stop it.** That's why it's worth about the same as the Fist and no more. The hunter pays for it in HP.
+- **Two rows spend more.** The ones with both Tier IV abilities, or with the reversal added on top, cost 5 to 13 XP more than the others by Tier V, and still aren't ahead.
+- **Alone, the Gate pillar has nobody to guard,** and is up to 3 behind. The Long Breath is the pillar for a lone hunter, as before.
+- **The reversal isn't worth more Flame.** At 2 Flame, in the old tree, it was 1 or 2 behind.
+- **What's guessed:** the mock fights have no map. A hunter is at Close to an ally who's hit half the time, and 7 foes in 10 that go for an ally are within Short of a shut gate. A thrown foe loses an action getting back three times in four against a lone hunter, and about one time in three when somebody else is nearer. Hazards, which make a throw better, aren't counted, and neither is *Unlimited Chariot* toward an ally.
 
 `tools/combat-sim/chains.py` runs it.
 
@@ -4767,6 +4799,8 @@ Wins in 100 for a party of four with one Leisure Kicks fighter. Each fighter fou
 `python3 tools/combat-sim/leisure_stairs.py 900` runs the table for both trees.
 
 ## Empty Palms, one and many
+
+The tree has changed shape since (see [Empty Palms, an open hand](#empty-palms-an-open-hand)).
 
 On 31 December 2026 [Empty Palms](styles.md#empty-palms) took the shape of open hands: one palm that becomes many on the left, many that become one on the right, and a calm middle. Of its 37 abilities 20 are left: 15 went into others and two are gone. The test compares fighters with the same XP: 12, 20, 37, 55 and 76 at Tiers I to V, with the Form.
 
@@ -5033,8 +5067,79 @@ The same day the rule reached the other martial trees: nothing in a tree gets be
 - **Checked in the app's fights:** each new ability does what its text says, and does nothing until it's bought.
 - **Not measured yet:** win rates. When Pankrash lost its free improvements, most fighters lost 1 to 5 points at Tiers III to V.
 
+## Empty Palms, an open hand
+
+Later on 31 December 2026 [Empty Palms](styles.md#empty-palms) became one open hand, with an ability for each of its 27 bones and three keystones above the fingertips. That's 30, and there were 20. Ten of them are things that used to come free: a longer reach, a third palm, a surer parry, what *Ovis' Palm* does to a foe it throws into something, and so on. Now each is learned.
+
+Wins in 100 for a party of four with one Empty Palms fighter, for the same XP: 12, 20, 37, 55 and 76 at Tiers I to V, with the Form. Each fighter fought 900 times in each kind of fight, which is good to about 2 points.
+
+| Fighter | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| Thumb, then little finger | 56 | 70 | 69 | 72 | 86 |
+| Thumb and index finger | 55 | 70 | 66 | 73 | 84 |
+| Index finger, then ring | 61 | 69 | 69 | 75 | 88 |
+| Middle finger, then little | 63 | 74 | 71 | 72 | 87 |
+| Ring finger, then middle | 59 | 73 | 77 | 84 | 90 |
+| Little finger, then ring | 60 | 72 | 69 | 79 | 90 |
+| A bit of everything | 60 | 71 | 72 | 79 | 90 |
+| Before: many palms | 63 | 75 | 75 | 80 | 93 |
+| Before: the great palm | 56 | 65 | 77 | 82 | 91 |
+| Before: calm | 61 | 72 | 74 | 82 | 91 |
+| Sword Law | 66 | 70 | 72 | 71 | 86 |
+
+Alone, the same fighters:
+
+| Fighter | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| Thumb, then little finger | 73 | 76 | 70 | 67 | 76 |
+| Thumb and index finger | 74 | 77 | 68 | 72 | 77 |
+| Index finger, then ring | 81 | 80 | 84 | 88 | 93 |
+| Middle finger, then little | 82 | 85 | 84 | 86 | 90 |
+| Ring finger, then middle | 82 | 85 | 94 | 93 | 95 |
+| Little finger, then ring | 81 | 82 | 80 | 91 | 93 |
+| A bit of everything | 81 | 85 | 85 | 92 | 94 |
+| Sword Law | 87 | 84 | 83 | 82 | 89 |
+
+- **Most of the hand is about level with the tree it replaces**, though it buys more abilities for the same strength.
+- **The flurry came with the Form at first.** Now it's *Flurry of Palms*, the first ability anyone learns, in the place of *It Looked Like Nothing*, which stopped foes clashing from a distance. At Tier I that changed nothing in a party. Later it costs up to 4 in a party and up to 8 alone, the thumb most of all. These tables are from after the change.
+- **The thumb is the weakest finger,** by up to 12 in a party at Tiers III and IV, and more alone. It's for one enormous foe, and the test has few of them. If it's too weak at the table, let *Handprint in the Street* do more first.
+- **The capstone is further away.** The quickest way there is 63 XP with the Form, before you pay for the capstone, and it was 38.
+- **Not played by the script:** reach, pushes, movement, cover, flyers, being Prone and the capstone. The index finger is mostly these.
+
+`python3 tools/combat-sim/empty_palms_fingers.py 450` runs both tables in under a minute.
+
+## The art of Space
+
+On 31 December 2026 Space became the first subject with an [art of its own](art.md#the-art-of-space). The app's fights compare White Hands who start the same and then spend some XP on it, spend it elsewhere, or keep it. They meet the same foes with the same dice, and the computer plays everybody.
+
+150 fights each (100 for Tier V alone), give or take about 5. The White Hand prepares only the spells of Space, so the new abilities get used. The party is a Cutter, an Iron Monk and a Wall of Throne; its fights are Deadly.
+
+| Wins in 100 | Tier III party | Tier III alone, Hard |
+| --- | --- | --- |
+| None of it | 78 | 98 |
+| All four upgrades (18 XP) | 79 | 97 |
+| *The Room Between* and *The Long Hall*, with what they need (19 XP) | 78 | 96 |
+| Flesh alone, for comparison | 79 | 97 |
+| *Heart in Hand*, on top of Flesh (5 XP) | 81 | 89 |
+
+| Wins in 100 | Tier V party | Tier V alone, Deadly |
+| --- | --- | --- |
+| None of it | 87 | 88 |
+| 33 XP elsewhere | 89 | 88 |
+| Upgrades and *Here and There* | 87 | 92 |
+| *There Is No Distance* as well | 87 | 92 |
+| The same, cast as soon as it can be | 82 | 94 |
+
+- **Nothing had to be weakened.** For the same XP it's about as strong as going deeper anywhere else.
+- **The worry was *There Is No Distance* beside people who hit everybody at Close.** With three Juggernauts at Tier V, casting it as soon as possible won 55 fights in 100 against 48 without it. That's its best case, and it's a small gain for 33 XP. In an ordinary party it costs a few fights, because the foes get to everybody too.
+- ***Heart in Hand* is a risk alone.** Fights end sooner, but more of them are lost.
+- **What this can't show:** the computer rarely casts *Here and There*, *The Long Hall* and *The Room Between*, and doesn't set up clever moves with doorways. A person will get more out of them. They start Tier V with 5 Halo here, or the big powers would come too late to matter.
+
+`node tools/play-fights/space-fights.js <site> 3 150` runs it; the options are at the top of the file.
+
 ## Still to test
 
+- The art of Space with people playing it: *Here and There* and *The Long Hall* above all.
 - Iron's Armor of 1 instead of 2: the win rates, and the gaps between Paths and between Iron's four Disciplines.
 - Done: a simulation round with real parties, their abilities, Declare, Halo, Signatures, clashes, interrupts and foe moves. See [Simulated playtest](simulated-playtest.md), with battle logs and a count of choices per turn.
 - Whether Edge characters' high Defense and low HP make them too safe or too fragile once foes use gambits.

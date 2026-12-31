@@ -13,7 +13,9 @@ Sorcery comes in two speeds:
 
 ??? note "Design note"
 
-    Ethan felt that sorcery shouldn't be a tree, so the Art trees were replaced by Words of the Art. There are 18 Words, 18 deepenings and 15 workings to choose from when you build a sorcerer, but a turn stays fast.
+    Ethan felt that sorcery shouldn't be a tree, so the Art trees were replaced by Words of the Art. There are 18 Words, 17 deepenings and 15 workings to choose from when you build a sorcerer, but a turn stays fast.
+
+    Ethan then asked for spells as deep to explore as the martial arts, so each subject is becoming a small art of its own. [Space](#the-art-of-space) is the first. The other eleven still have their single *Deepened* line.
 
 ## How the Art works
 
@@ -28,7 +30,7 @@ Sorcery comes in two speeds:
 - Each verb and each subject is a **Word**, bought for **3 XP** in downtime, whatever its Tier. A Word's Tier is the lowest Tier that can learn it, and it needs a teacher or a written grammar.
 - **Verbs have no colour**: Cut works on Space as well as on Flesh. **Subjects have a colour**: White (the self, space, time and sight), Red (matter) or Red-White (other beings' bodies, minds and souls).
 - You may learn the subjects of your own colour (your Discipline's, or the colour you opened the Art with). A subject of a **second colour makes you a vatra**, which is forbidden (see [vatra](disciplines.md#art)), and the first one has to [come from somewhere](#a-new-colour). There's no Word for nothing: the Black Art has no subjects, and stays with villains, legends and the Seven.
-- **Deepening a Word** costs 3 XP more and needs a Tier two above the Word's own (Tier V at most). A deepened Word adds its *Deepened* line to every spell that uses it. Like a tree upgrade, it never takes a loadout slot.
+- **Deepening a Word** costs 3 XP more and needs a Tier two above the Word's own (Tier V at most). A deepened Word adds its *Deepened* line to every spell that uses it. Like a tree upgrade, it never takes a loadout slot. A subject with an art of its own, like [Space](#the-art-of-space), isn't deepened this way: you buy the abilities in its art instead.
 - Every subject you know also gives its *Known* line, a small gift that's always on, mostly outside fights.
 
 **Spells**
@@ -110,7 +112,7 @@ Knowing any subject of a colour gives you that colour's Form, which you choose b
 | Subject | Colour | Tier | Known | Deepened |
 | --- | --- | --- | --- | --- |
 | **Self** | White | I | You always know where you are and the way out, even in folded space. | +1 Defense on any turn you cast a Self spell, and you start each fight with 1 more Flame. |
-| **Space** | White | I | You feel folds, doors and teleports within Long, and know where they lead. | Your teleports, and your Space spells, reach one band further, and your first attack after a teleport each turn ignores 1 Armor. |
+| **Space** | White | I | You feel folds, doors and teleports within Long, and know where they lead. | See [the art of Space](#the-art-of-space). |
 | **Sight** | White | II | You see invisible and spirit creatures and the Art's folds, and illusions fail when you look closely. | At the start of a fight, the GM names the most dangerous foe and its weakest defence. |
 | **Time** | White | III | You can't be surprised, and you always know the hour. | Once a fight, take your turn first in a round, before anyone else. |
 | **Stone** | Red | I | You know what anything within Short is made of and where it's weakest. | Features your Stone spells make are also hazards that deal your Tier in damage. |
@@ -281,6 +283,45 @@ Each subject's table gives the spell for every verb. A spell's Tier is the highe
 | Shape | **Rekindle** | An ally within Short gains 2 Flame and 2 Halo. |
 | Open | **Read the Contract** | Learn the terms of every contract and binding on the target; until the end of the fight your side can force a breach (see [Debt and contracts](beyond-combat.md#debt-and-contracts)) for 1 less Flame. |
 | Unmake | **Unbind** | Every pact and binding on the target breaks: a bound devil or summoned thing is freed or dispelled; anything else is Stunned and loses all its Flame. |
+
+## The art of Space
+
+*Distance is only a habit, and you've broken it.*
+
+Space goes deeper than its six spells. **Here** moves you, and **There** changes how far away everyone else is. Three things hold all the way through:
+
+- **It cuts both ways.** A gap you close is closed for them too, and most of these can be used against you.
+- **It changes where people are, not how hard you hit.** It gives no Armor and no damage bonus.
+- **You need both halves.** *Here and There* opens with one upgrade from each side, whichever you like.
+
+You need Space, and the spell an ability upgrades. Each one costs its Tier + 2 XP, like a tree node, and a keystone costs 2 more. Upgrades never take a loadout slot. The rest are prepared like spells and follow the same rules: they reach what they say, need a voice, and can't be clashed or parried by fighters.
+
+| Tier | Ability | Half | Type | Needs | Effect |
+| --- | --- | --- | --- | --- | --- |
+| II | **Open Cut** | There | Upgrade of *Distance Cut* | — | On a hit, the gap stays closed up until the start of your next turn. The target counts as Close to you and to every ally at Close to you, wherever it is. It can reach all of you as well, but an archer that close can't shoot you. |
+| II | **Tied Together** | There | Upgrade of *Knot of Distance* | — | Choose a second foe within Short of the target. If your roll beats its Defense too, they're tied until the knot ends: it can't move away from the target, and any push, pull or teleport that moves one brings the other to the same place. |
+| III | **Wrong Door** | Here | Upgrade of *Fold Aside* | — | If the attack misses, you can teleport the attacker one band instead, to anywhere it can stand. |
+| III | **The Door Stays Open** | Here | Upgrade of *Doorway* | — | The doorway stays until the fight ends. Anybody can step through it with a free move, foes too. You can close it on your turn for free, and you can have one open at a time. |
+| III | **The Room Between** | Here | Active · Action | Wrong Door or The Door Stays Open | Once a fight, fold one willing ally at Close, even one who is defeated, into a room that isn't anywhere. Nothing can reach them there, and they can't act on the fight. They step out at Close to you, wherever you are, at the start of any of their turns, or when you call them on yours for free. If you are defeated, they come out at once. Outside a fight, the room holds up to five people, or a cartload of goods, for a day. |
+| III | **The Long Hall** | There | Active · Action (2 Flame) | Open Cut or Tied Together | Choose a band within Medium. The ground there stretches until the fight ends: it's one band further from everywhere else than it was, and it's [Difficult](combat.md#range-bands) to walk out of. That goes for everyone, you too, but teleports ignore it. You can have one at a time. |
+| IV | **Here and There** | Keystone | Active · Action (4 Flame) | Wrong Door or The Door Stays Open + Open Cut or Tied Together | Once a fight, you stand in two places: where you are, and any band within Long. Until the fight ends, anything you do can start from either one, and your free move moves one of you. Foes can attack you in either place, and a hit or a status on one is on you both. You can stop on your turn for free, and you choose which one was really you. |
+| V | **There Is No Distance** | Last secret | Active · Action | Here and There | Once a fight, the whole fight is one place until the start of your next turn, or until you are defeated. Everybody is at Close to everybody, nobody can get away and nothing is cover. Bows and guns can't fire. An attack on an area hits everyone, your friends too. When it ends, put up to five creatures anywhere within Long. The rest go back to where they stood, and a foe of a higher Tier picks its own spot. |
+
+*Here and There* and *There Is No Distance* are big powers, so they need Halo 6 and don't lower it.
+
+**What it does to you.** The last two steps leave a mark. Neither ever weakens you in a fight.
+
+- **No shadow** (*Here and There*). Every teleport leaves a shade behind, and you've left them all. You cast no shadow, and anyone who knows the Art and sees you in good light knows what you are.
+- **Never quite in the room** (*There Is No Distance*). You're always a step further away than you look, and handshakes miss. The first time you try to win somebody over, your roll takes a curse.
+
+### Crossings
+
+A **crossing** is a longer sentence: one verb and two subjects. You need all three Words, and then you buy it for its Tier + 2 XP. You prepare it like a spell. A crossing between two colours is **forbidden**: using it always counts as using both colours, and it leaves its own mark.
+
+| Tier | Crossing | Words | Type | Effect | Mark |
+| --- | --- | --- | --- | --- | --- |
+| II | **The Long Look** | Open + Space + Sight | Active · Action | Pick a creature you can see. Until you pick another, you always know where it is, even in another world. It can't hide from you, and your Space spells reach it at any distance. It feels you looking, and it knows where you are too. Outside a fight, this counts as the token that *Door Between Worlds* needs. | — |
+| III | **Heart in Hand** | Cut + Space + Flesh | Active · Strike | A Strike at any foe you can see within Long, ignoring Armor and cover. On a hit, your hand is round its heart until the start of your next turn. The first time it attacks, you can spend your Will to squeeze once the attack is done: it takes that much plus your Tier in damage, ignoring Armor. | A thin white seam runs round your wrist and never closes. It shows that you're a vatra, even if you learned your second colour the hard way. |
 
 ## Workings
 
