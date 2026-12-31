@@ -1,5 +1,5 @@
 """Trees drawn in a shape that fits their art: a page cut in two, rings, a road, a web, a circle, currents, a point, a moon, a
-snowflake, an angel, a fire, three chains, a bow, a road like an 8, an oak, a spiral, four swings of a sword, a rain of swords, a staircase, open hands, a shard, a plant, an eye within an eye, and the rest in hooks/tree_figures.py.
+snowflake, an angel, a fire, a heart, three chains, a bow, a road like an 8, an oak, a spiral, four swings of a sword, a rain of swords, a staircase, open hands, a shard, a plant, an eye within an eye, and the rest in hooks/tree_figures.py.
 
 Not a MkDocs hook: hooks/creator_data.py, hooks/style_pages.py and
 tools/tree-diagrams/make.py load it, so the character builder and the rules
@@ -24,7 +24,7 @@ tree_layout's (w, h, boxes, chips, edges; rows and heads are empty), and
     "min":   the smallest scale at which the wide layout can still be read
 
 The cut page, the rings, the road, the web, the circle, the currents, the point, the moon,
-the snowflake, the angel, the fire, the chains, the bow, the 8, the spiral, the swings, the rain, the oak, the staircase, the hands, the shard, the plant and the eyes have their places written out by hand here. A new or renamed node in one of those needs a place in that tree's table below. In
+the snowflake, the angel, the fire, the heart, the chains, the bow, the 8, the spiral, the swings, the rain, the oak, the staircase, the hands, the shard, the plant and the eyes have their places written out by hand here. A new or renamed node in one of those needs a place in that tree's table below. In
 the others, places come from hooks/tree_places.json, which
 tools/tree-diagrams/make.py brings up to date by itself. Either way, a tree with a
 node that has no place gets a warning (which stops the strict build) and falls back
@@ -1846,6 +1846,138 @@ def _fire(t, tall, host):
     return _result("fire", w, h, boxes, {}, edges, art, over, look, wedges=wedges, min=0.81)
 
 
+# ------------------------------------------------------------ Murderous Blade: a heart with the weapon driven through it
+
+# [side, how far down a heart 900 across and 2060 high, its name in lines, what it is in a few words]. Left of the blade
+# you feed it or starve it, right of it it feeds you
+HEART = {"Blood Price": ("L", 478, "Blood Price", "pay for power in blood"), "Starve the Blade": ("L", 592, "Starve|the Blade", "start the fight hungry"),
+         "Taste": ("R", 586, "Taste", "the first cut heals"), "Red Mouth": ("R", 692, "Red Mouth", "every cut protects you"), "Scent of Blood": ("R", 798, "Scent|of Blood", "hunt the wounded"),
+         "Bargain in Red": ("L", 796, "Bargain|in Red", "get hurt, and it wakes"), "Frenzy": ("L", 902, "Frenzy", "hungrier hits harder"), "Wicked Reputation": ("L", 1008, "Wicked|Reputation", "they fear your name"),
+         "Sip the Flame": ("R", 1006, "Sip|the Flame", "drink their Flame"), "Soul Draw": ("R", 1120, "Soul Draw", "a death fills you"),
+         "Feed the Blade": ("L", 1214, "Feed|the Blade", "your blood for Flame"), "Loose the Leash": ("L", 1328, "Loose|the Leash", "all its hunger at once"),
+         "Deep Cut": ("R", 1322, "Deep Cut", "drink with the Strike"), "Feed Now": ("R", 1428, "Feed Now", "through a wounded Guard"), "Hundred Hells": ("R", 1534, "Hundred|Hells", "they shake and bleed"),
+         "Thirsting Steel": ("L", 1546, "Thirsting|Steel", "it drinks them instead"), "Never Sated": ("L", 1668, "Never Sated", "kill, and strike again"), "Fading Flame": ("R", 1734, "Fading|Flame", "every death fills you")}
+HEART_SHAPE = ("M450 470C420 372 300 318 176 338C40 360 -14 500 6 690C30 960 96 1180 196 1420C280 1620 380 1790 450 1880C520 1790 620 1620 704 1420C804 1180 870 960 894 690"
+               "C914 500 860 360 724 338C600 318 480 372 450 470Z")
+
+
+def _heart(t, tall, host):
+    if tall:
+        w, h, kx, ky, lx, rx, bw, bh, kw, size, gap = 366, 910, .4067, .47, 69, 297, 128, 38, 118, 11.4, 9
+    else:
+        w, h, kx, ky, lx, rx, bw, bh, kw, size, gap = 900, 2060, 1, 1, 158, 742, 256, 86, 236, 24, 23
+    u, nodes, boxes, wedges, over = "hrt" if tall else "hrw", _nodes(t), {}, {}, ""
+    VIOLET, RED, AMBER, cx = "#a98bff", "#ff5a4d", "#ffb62e", w / 2
+    gold = {b["keystone"] for b in t["branches"]}
+    top = {k: (66 if tall else 0) + (v[1] - (300 if tall else 0)) * ky for k, v in HEART.items()}
+    wide = {k: kw if k in gold else bw for k in HEART}
+    mid = {k: (lx + (30 * kx if k in gold else 0) if v[0] == "L" else rx - (30 * kx if k in gold else 0)) for k, v in HEART.items()}
+
+    def say(x, y, s, z, fill, weight=600, serif=False, anchor="middle"):
+        return _text(x, y, s, z, fill, anchor=anchor, serif=serif, halo=INK, weight=weight)
+
+    def pill(x, y, pw, ph):
+        r, a, b = ph / 2, x - pw / 2, y - ph / 2
+        return f"M{_d(a + r, b)}H{_n(a + pw - r)}A{_n(r)} {_n(r)} 0 0 1 {_d(a + pw - r, b + ph)}H{_n(a + r)}A{_n(r)} {_n(r)} 0 0 1 {_d(a + r, b)}Z"
+
+    def put(key, x, y, lines, z, d, fill, label="", room=999):
+        long = max(sum(_WIDTHS.get(c, .9) for c in ln) for ln in lines)
+        z = round(min(z, room / long), 1)
+        boxes[key] = {"name": nodes[key]["name"], "label": label, "lines": lines, "tier": nodes[key]["tier"], "need": "", "x": x - long * z / 2 - 2, "y": y - z * .58 * len(lines) - 1, "w": long * z + 4, "h": z * 1.16 * len(lines) + 2, "chips": []}
+        wedges[key] = [d, z, lines, fill]
+
+    # ---- the hilt is the Form, the pool under the point is the capstone
+    fw, fh, fy = (250, 44, 74) if tall else (600, 116, 264)
+    put("root", cx, fy + (5 if tall else 9), [nodes["root"]["name"]], 16 if tall else 32, f"M{_d(cx - fw / 2 + fh / 4, fy - fh / 2)}H{_n(cx + fw / 2 - fh / 4)}Q{_d(cx + fw / 2, fy - fh / 2, cx + fw / 2, fy - fh / 4)}V{_n(fy + fh / 4)}Q{_d(cx + fw / 2, fy + fh / 2, cx + fw / 2 - fh / 4, fy + fh / 2)}H{_n(cx - fw / 2 + fh / 4)}Q{_d(cx - fw / 2, fy + fh / 2, cx - fw / 2, fy + fh / 4)}V{_n(fy - fh / 4)}Q{_d(cx - fw / 2, fy - fh / 2, cx - fw / 2 + fh / 4, fy - fh / 2)}Z", "#5a2a1c", "Form")
+    over += say(cx, fy - (9 if tall else 28), "START HERE: THE FORM", 8.4 if tall else 18, "#ffd98a", 800)
+    if not tall:
+        over += say(cx, fy + 44, "the longer it goes unfed, the harder it hits", 18, "#ffe3c8")
+    pw, ph, py = (330, 62, h - 46) if tall else (790, 156, 1946)
+    a, b = pw / 2, ph / 2
+    put("cap", cx, py - (8 if tall else 22), [nodes["cap"]["name"]], 18 if tall else 39,
+        f"M{_d(cx - a, py)}C{_d(cx - a, py - b * .95, cx - a * .64, py - b, cx, py - b)}C{_d(cx + a * .64, py - b, cx + a, py - b * .95, cx + a, py)}C{_d(cx + a, py + b * .85, cx + a * .64, py + b, cx, py + b)}C{_d(cx - a * .64, py + b, cx - a, py + b * .85, cx - a, py)}Z", "#6b0a12", "Capstone")
+    if tall:
+        over += say(cx, py + 11, "it stays starving, and drinks from your foes", 9.4, "#ffe3c8") + say(cx, py + 23, "Tier V: any two of the gold three", 9.4, "#ffd98a", 700)
+    else:
+        over += say(cx, py + 17, "it stays starving, and drinks from your foes", 21, "#ffe3c8") + say(cx, py + 48, "Tier V: any two of the gold three", 19, "#ffd98a", 700)
+    for key, (side, _, name, says) in HEART.items():
+        x, y, tw = mid[key], top[key], wide[key]
+        lines, ti = name.split("|") if tall else [key], 9 if tall else 13
+        put(key, x + ti, y - (0 if tall else 13), lines, size, pill(x, y, tw, bh), "#2b1d52" if side == "L" else "#8a1119", "Keystone" if key in gold else "", tw - ti * 2 - (18 if tall else 64))
+        light = "#d8ccff" if side == "L" else "#ffd0c8"
+        over += say(x - tw / 2 + (15 if tall else 34), y + (3.4 if tall else -5), ROMAN[nodes[key]["tier"]], 10 if tall else 20, "#ffd98a", 800)
+        if not tall:
+            over += say(x, y + 24, says, 17.5, light)
+
+    # ---- the heart, the two bloods in it, and the weapon
+    roll, dy = _ink.rolls(3), 66 - 300 * ky if tall else 0
+    place = f' transform="translate(0 {_n(dy)}) scale({kx} {ky})"'
+    art = (f'<defs><linearGradient id="{u}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#0e0709"/><stop offset="1" stop-color="#1a070a"/></linearGradient>'
+           f'<linearGradient id="{u}s"><stop stop-color="#7d8596"/><stop offset=".49" stop-color="#dfe5ee"/><stop offset=".51" stop-color="#959eb0"/><stop offset="1" stop-color="#5c6474"/></linearGradient>'
+           f'<clipPath id="{u}h"><path d="{HEART_SHAPE}"/></clipPath></defs>') + _rect(0, 0, w, h, f"url(#{u})")
+    art += f'<g{place}><g clip-path="url(#{u}h)">' + _rect(0, 300, 450, 1600, "#322253") + _rect(450, 300, 450, 1600, "#660d15")
+
+    def vein(x, y, a, wd, n):  # fine vessels in the flesh
+        pts, more = [(x, y)], ""
+        for _ in range(n):
+            a += next(roll) - .5
+            x, y = x + 34 * math.cos(a), y + 34 * math.sin(a)
+            pts.append((x, y))
+            if wd > 2 and next(roll) < .3:
+                more += vein(x, y, a + (.9 if next(roll) < .5 else -.9), wd * .55, n // 2)
+        return _path("M" + "L".join(_d(*p) for p in pts), "currentColor", round(wd, 1)) + more
+    for side, colour, way in ((430, "#7d5cc0", math.pi - .2), (470, "#c3303a", .2)):
+        art += f'<g style="color:{colour}" opacity=".4" stroke-linecap="round" stroke-linejoin="round">' + "".join(vein(side, 480 + i * (240 if tall else 130), way + next(roll) - .5, 7, 12) for i in range(6 if tall else 11)) + "</g>"
+    art += "</g>" + _path(HEART_SHAPE, INK, 12) + _path(HEART_SHAPE, "#c9404a", 5)
+    art += _path("M410 300V1760L450 1918L490 1760V300Z", INK, 6, f"url(#{u}s)", ' stroke-linejoin="round"') + _path("M450 300V1870", "#4a5060", 5) + "</g>"
+    if tall:
+        art += _rect(cx - 9, 34, 18, 20, "#3a2016", f' stroke="{INK}" stroke-width="2"') + _circle(cx, 33, 8, "#c9404a", ' stroke="#ffd25c" stroke-width="2.5"')
+    else:
+        art += _rect(cx - 26, 168, 52, 44, "#3a2016", f' stroke="{INK}" stroke-width="5"') + _circle(cx, 154, 19, "#c9404a", ' stroke="#ffd25c" stroke-width="6"')
+
+    # ---- every vein crosses the blade: out of the lower half of one, into the upper half of the next
+    need = {n["name"]: [x["n"] for g in n["needs"] for x in g] for n in t["nodes"]}
+    links = [(a, b) for b in HEART for a in need[b] if a != "root"]
+    for n in t["nodes"]:
+        k = n["name"]
+        if len(n["needs"]) != 1 or any(x["t"] for x in n["needs"][0]) or any(x != "root" and (HEART[x][0] == HEART[k][0] or HEART[x][1] > HEART[k][1]) for x in need[k]) or ("root" in need[k] and HEART[k][0] == "R"):
+            raise ValueError(f"Murderous Blade: {k} must need the Form (left of the blade) or one of the abilities above it on the other side (hooks/tree_shapes.py)")
+    edges, heads = [], {VIOLET: "", RED: ""}
+    arrow, thick = (6, 3.4) if tall else (15, 9)
+    for a, b in links:
+        g = 1 if HEART[a][0] == "L" else -1
+        out, come = sorted((y for x, y in links if x == a), key=lambda k: HEART[k][1]), sorted((x for x, y in links if y == b), key=lambda k: HEART[k][1])
+        ya = top[a] + (8 if tall else 19) + (out.index(b) - (len(out) - 1) / 2) * gap
+        yb = top[b] - (8 if tall else 19) + (come.index(a) - (len(come) - 1) / 2) * gap
+        inset = lambda k, y: bh / 2 - math.sqrt(max(0, (bh / 2) ** 2 - (y - top[k]) ** 2))
+        x0, x1 = mid[a] + g * (wide[a] / 2 - inset(a, ya)), mid[b] - g * (wide[b] / 2 - inset(b, yb))
+        ln = _Line(x0, ya).curve(cx - g * 30 * kx, ya, cx, yb, x1 - g * arrow, yb)
+        edges.append((a, b, False, ln, VIOLET if g > 0 else RED))
+        heads[VIOLET if g > 0 else RED] += f"M{_d(x1 - g * arrow * 1.3, yb - arrow * .72)}L{_d(x1, yb)}L{_d(x1 - g * arrow * 1.3, yb + arrow * .72)}Z"
+    # from the hilt down the left rim, and the gold into the pool
+    rim = 4 if tall else 14
+    for key in need:
+        if need[key] == ["root"]:
+            edges.append(("root", key, False, _Line(cx - fw / 2, fy).to(rim + (8 if tall else 20), fy).to(rim, fy + (8 if tall else 20)).to(rim, top[key]).to(mid[key] - wide[key] / 2, top[key]), VIOLET))
+    for key in sorted(gold, key=lambda k: HEART[k][1]):
+        x, y = mid[key], top[key]
+        others = [k for k in gold if HEART[k][0] == HEART[key][0] and HEART[k][1] > HEART[key][1]]
+        ln = _Line(x - wide[key] / 2, y).to(12 if tall else 34, y).to(12 if tall else 34, py - ph * .2).to(cx - pw / 2 + (3 if tall else 8), py - ph * .2) if others else _Line(x, y + bh / 2).to(x, py - ph * (.36 if tall else .4))
+        edges.append((key, "cap", True, ln, AMBER))
+    for colour in (VIOLET, RED, AMBER):
+        some = " ".join(e[3].d for e in edges if e[4] == colour)
+        art += _path(some, INK, thick * 2, more=' stroke-linecap="round" stroke-linejoin="round"') + _path(some, colour, thick, more=' stroke-linecap="round" stroke-linejoin="round"')
+    over += "".join(_path(d, INK, 1 if tall else 3, colour) for colour, d in heads.items())
+    y = top["Blood Price"] - bh / 2
+    over += say(lx, y - (17 if tall else 36), "You feed it", 14 if tall else 30, "#d8ccff", 800, True) + say(lx, y - (6 if tall else 12), "or starve it", 9.4 if tall else 19, "#c3b0ff")
+    over += say(rx, top["Taste"] - bh / 2 - (34 if tall else 80), "It feeds you", 14 if tall else 30, "#ffd0c8", 800, True)
+    says = ("Each ability opens the ones its veins reach.", "Every step crosses the blade. Nothing ever closes.")
+    over += "".join(say(cx, (12 if tall else 50) + i * (12 if tall else 32), ln, 9.8 if tall else 23, "#ffe3c8") for i, ln in enumerate(says))
+    edges = [{"from": a, "to": b, "dotted": False, "gold": g, "d": ln.d} for a, b, g, ln, _ in edges]
+    look = dict(ac="#ffe2a0", ob="#b45f0a", ot="#ffffff", pb="#2b1d52", pl="#c99a94", ft="#ffffff", ln="#e9d9ff")
+    return _result("heart", w, h, boxes, {}, edges, art, over, look, wedges=wedges, min=0.81)
+
+
 # ------------------------------------------------------------ Fierce Horse Soul, Shivering Arrow and Rider of the Endless Path
 
 def _card(nodes, boxes, wedges, key, x, y, w, h, lines, size, fill, label="", rad=14, up=0):
@@ -3064,6 +3196,7 @@ SHAPES = {
     "Invincible Heavy Crashing Wave": (_sea, (SEA_WIDE, SEA_TALL), False),
     "Flying Snow": (_flake, (FLAKE_NODES,), False),
     "Demon Flips the Cart": (_fire, (FIRE,), False),
+    "Murderous Blade": (_heart, (HEART,), False),
     "Fierce Horse Soul": (_chains, (CHAIN_NODES,), False),
     "Shivering Arrow": (_bow, (BOW_NODES,), False),
     "Rider of the Endless Path": (_eight, (EIGHT_NODES,), False),
