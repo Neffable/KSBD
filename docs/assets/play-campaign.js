@@ -36,6 +36,10 @@
  * side is a fight that broke out on the spot, like a fight scene: while it's there it
  * is what the party faces, and the scene is as it was once it's over.
  * An arena run (play-arena.js) is a run too, with `arena` and no campaign behind it.
+ * px and py: where a scene's card is on the story map (play-story-map.js). pages: the game master's
+ * binder (play-gm.js). gmv: the run is on the game master's screen. log: what has happened, for the
+ * recap, and told: when the last one was drafted. fresh: what was shown in this scene. pic, on a
+ * handout or a page: a picture's id (play-pics.js).
  * Any new field must be added to clean() or it is dropped.
  */
 window.KSBDCampaigns = function (api) {
@@ -43,7 +47,7 @@ window.KSBDCampaigns = function (api) {
   var esc = api.esc, UI = api.UI, root = api.root, HEROES = api.HEROES, ROMAN = api.ROMAN, FIGHTS = api.FIGHTS, MAPS = api.MAPS, NET = api.NET, BAG = api.BAG;
   var KEY = "ksbd-play-campaigns-v1", RUNS = "ksbd-play-runs-v1", ID = /^k:\w{1,30}$/;
   var MAXSCENES = 40, MAXTEXT = 2000;
-  var MAXWAYS = 6, MAXCARDS = 8, MAXFILE = 4e6;
+  var MAXWAYS = 6, MAXCARDS = 8, MAXFILE = 6e7;
   // the action roll in docs/rules/beyond-combat.md: each action and its usual Attribute
   var ACTS = { Force: "Might", Finesse: "Grace", Endure: "Resolve", Sneak: "Grace", Travel: "Might", Sense: "Wits", Study: "Wits", Sway: "Presence", Command: "Presence", Make: "Wits" };
   var ATTRS = ["Might", "Grace", "Wits", "Presence", "Guile", "Resolve"];
@@ -63,6 +67,10 @@ window.KSBDCampaigns = function (api) {
   var ED = null, del = null, said = "", note = "";
   UI.kept = UI.kept || {};
   var ARENA = window.KSBDArena(Object.assign({ dropCamp: function (id) { drop(RUNS, id); } }, api), { run: run, scene: scene, leave: leave, enter: enter, seat: seat, arrive: arrive, runOf: runOf });
+
+  var PICS = window.KSBDPics, GM = window.KSBDGm(api, { run: run, scene: scene, dun: dun, team: team, label: label, isObj: isObj, has: has, line: line, btn: btn, opt: opt, paras: paras, callForm: callForm, brawlForm: brawlForm,
+    show: show, savePages: savePages, editing: function () { return UI.screen === "campaigns" && ED ? ED.c : null; }, openScene: function (id) { ED.view = ""; ED.open = id; draw(); var e = root.querySelector(".kpc-sc.kp-on"); if (e) e.scrollIntoView({ block: "nearest" }); } });
+  var MAP = window.KSBDStoryMap({ esc: esc, label: label, KINDS: KINDS, store: store, draw: draw, editing: function () { return UI.screen === "campaigns" && ED ? ED.c : null; } });
 
   function copy(x) { return x === undefined ? undefined : JSON.parse(JSON.stringify(x)); }
   function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
@@ -88,7 +96,9 @@ window.KSBDCampaigns = function (api) {
       var id = /^h\d{1,3}$/.test(c.id) && !ids[c.id] ? c.id : "";
       while (!id) { if (!ids["h" + n] && !all.some(function (x) { return x.id === "h" + n; })) id = "h" + n; n++; }
       ids[id] = 1;
-      return { id: id, title: line(c.title, 80), text: prose(c.text) };
+      var o = { id: id, title: line(c.title, 80), text: prose(c.text) };
+      if (PICS.ok(c.pic)) o.pic = c.pic;
+      return o;
     });
   }
   function cleanRooms(rooms) {
@@ -119,6 +129,7 @@ window.KSBDCampaigns = function (api) {
     if (s.t === "fight") {
       o.lose = ref(s.lose); cleanFight(o, s);
     }
+    if (isFinite(s.px) && isFinite(s.py) && s.px !== null && s.py !== null) { o.px = int(s.px, 0, 12000); o.py = int(s.py, 0, 12000); }
     return o;
   }
   function ref(x) { return typeof x === "string" && /^\w{1,30}$/.test(x) ? x : ""; }
@@ -133,6 +144,7 @@ window.KSBDCampaigns = function (api) {
     });
     // a scene that's gone leads nowhere: go to the next one instead
     out.scenes.forEach(function (s) { leads(s).forEach(function (l) { if (l[0][l[1]] !== "end" && !seen[l[0][l[1]]]) l[0][l[1]] = ""; }); });
+    if (Array.isArray(c.pages) && c.pages.length) out.pages = GM.cleanPages(c.pages, out.scenes);
     return out;
   }
   function cleanRun(r) {
@@ -151,6 +163,10 @@ window.KSBDCampaigns = function (api) {
     o.shown = (Array.isArray(r.shown) ? r.shown : []).filter(function (x, i, l) { return typeof x === "string" && /^\w{1,50}$/.test(x) && l.indexOf(x) === i; }).slice(-60);
     if (isObj(r.side)) cleanFight(o.side = {}, r.side);
     o.extra = int(r.extra, 0, 999);
+    if (r.gmv === true) o.gmv = true;
+    if (Array.isArray(r.log)) o.log = GM.cleanLog(r.log);
+    if (+r.told) o.told = +r.told;
+    if (Array.isArray(r.fresh)) o.fresh = r.fresh.filter(function (x) { return o.shown.indexOf(x) >= 0; });
     if (isObj(r.arena)) o.arena = ARENA.clean(r.arena);
     if (isObj(r.snap) && /^\w{1,40}$/.test(r.snap.id)) { o.snap = { id: r.snap.id, lost: !!r.snap.lost }; CARRIED.forEach(function (f) { o.snap[f] = isObj(r.snap[f]) ? copy(r.snap[f]) : {}; }); }
     return o;
@@ -168,6 +184,15 @@ window.KSBDCampaigns = function (api) {
   function all() { var o = read(KEY); return Object.keys(o).filter(function (k) { return ID.test(k) && isObj(o[k]); }).map(function (k) { o[k].id = k; return clean(o[k]); }).sort(function (a, b) { return b.at - a.at; }); }
   function byId(id) { return all().filter(function (c) { return c.id === id; })[0] || null; }
   function store(c) { var o = read(KEY); c.at = Date.now(); o[c.id] = c; said = write(KEY, o) ? "Saved on this device as you go." : "Couldn't save: this browser's storage is full or turned off."; }
+  // the binder, changed while it's being edited or played. A campaign that's here keeps it once the run is over
+  function savePages() {
+    if (UI.screen === "campaigns" && ED) { store(ED.c); return; }
+    var r = run(), o = read(KEY); if (!r || NET.guest) return;
+    if (isObj(o[r.id])) { o[r.id].pages = r.pages; o[r.id].at = Date.now(); if (!write(KEY, o)) UI.gmSaid = "Couldn't save: this browser's storage is full or turned off."; }
+    api.saveSetup();
+  }
+  // what friends' browsers hold in case one takes over as host: the binder stays with whoever wrote it, but for the pages shown
+  function lent(r) { return r && Object.assign({}, r, { log: undefined, pages: (r.pages || []).filter(function (p) { return (r.shown || []).indexOf("p_" + p.id) >= 0; }).map(function (p) { return Object.assign({}, p, { gm: "" }); }) }); }
   function runOf(id) { var r = read(RUNS)[id]; if (!isObj(r)) return null; r.id = id; var o = cleanRun(r); o.state = isObj(r.state) ? r.state : {}; return o; }
   function drop(key, id) { var o = read(key); delete o[id]; write(key, o); }
   // fights are copies: take the saved fight as it is now, if it's still there
@@ -216,10 +241,10 @@ window.KSBDCampaigns = function (api) {
   function lairs(d) { return d.s.rooms.filter(function (q) { return hiddenYet(d, q) && beside(d.s.rooms, q).some(function (b) { return isSeen(d, b.q); }); }); }
   function move(d, id) {
     var q = d.s.rooms.filter(function (x) { return x.id === id; })[0], f = api.saved(); if (!q || q !== d.q && !canGo(d, q)) return;
-    if (d.r.roll && d.r.roll.id === d.key && d.r.roll.end) d.m.res[d.q.id] = d.r.roll.end;
+    if (d.r.roll && d.r.roll.id === d.key && d.r.roll.end) { if (!d.m.res[d.q.id]) tellRoll(d.q, d.r.roll); d.m.res[d.q.id] = d.r.roll.end; }
     if (f && f.camp && f.camp.id === d.r.id) api.dropFight();
     delete d.r.roll; delete d.r.snap;
-    if (q !== d.q) { d.m.was = d.q.id; d.m.at = q.id; if (!isSeen(d, q)) d.m.seen.push(q.id); }
+    if (q !== d.q) { if (!isSeen(d, q)) GM.told("scene", label(q)); d.m.was = d.q.id; d.m.at = q.id; if (!isSeen(d, q)) d.m.seen.push(q.id); }
     arrive(); api.saveSetup();
   }
   function hoard(q) { return !!(q.find || q.loot.length || q.xp || q.heal); }
@@ -227,13 +252,13 @@ window.KSBDCampaigns = function (api) {
   function earn(n, why) { if (!n) return; run().xp += n; BAG.give(team(), n, why); }
   function takeIt(d) {
     if (!hoard(d.q) || !clear(d, d.q) || d.m.took.indexOf(d.q.id) >= 0) return;
-    d.m.took.push(d.q.id); earn(d.q.xp, label(d.q));
+    d.m.took.push(d.q.id); GM.told("act", "They found " + [foundWords(d.q), d.q.xp ? d.q.xp + " XP each" : "", d.q.heal ? "a chance to heal" : ""].filter(Boolean).join(", ") + "."); earn(d.q.xp, label(d.q));
     d.r.bag = (d.r.bag || []).concat(d.q.find || [], d.q.loot.map(function (x) { return BAG.make(x.k + ":" + x.of, x.n, x.spell); })).slice(-60);
     if (d.q.heal) team().forEach(function (k) { var w = UI.setup.wounds; if (w && w[k]) w[k] = Math.max(0, w[k] - d.q.heal); });
   }
   // ---- handouts and secrets
   function deck(s, q) {
-    function of(list, key, now) { return list.map(function (c, i) { return { id: key + "_" + c.id, title: c.title || "Handout " + (i + 1), text: c.text, now: now }; }); }
+    function of(list, key, now) { return list.map(function (c, i) { return { id: key + "_" + c.id, title: c.title || "Handout " + (i + 1), text: c.text, now: now, pic: c.pic }; }); }
     var here = s === scene(), m = q && dun();
     return of(s.cards, s.id, here).concat.apply(of(s.cards, s.id, here), (s.rooms || []).map(function (x) { return of(x.cards, s.id + "_" + x.id, here && !!m && m.q === x); }));
   }
@@ -243,10 +268,13 @@ window.KSBDCampaigns = function (api) {
   function handouts() {
     var r = run(), all = {}; if (!r) return [];
     r.scenes.forEach(function (s) { deck(s, true).forEach(function (c) { all[c.id] = c; }); });
+    (r.pages || []).forEach(function (p) { all["p_" + p.id] = { id: "p_" + p.id, title: GM.name(p), text: p.text, now: (r.fresh || []).indexOf("p_" + p.id) >= 0, pic: p.pic }; });
     return (r.shown || []).filter(function (id) { return has(all, id); }).map(function (id) { return all[id]; });
   }
   function show(id, on) {
-    var r = run(), c = cards().filter(function (x) { return x.id === id; })[0]; if (!r || !c || c.on === on) return;
+    var r = run(), p = r && (r.pages || []).filter(function (x) { return "p_" + x.id === id; })[0], c = p ? { title: GM.name(p), on: (r.shown || []).indexOf(id) >= 0 } : cards().filter(function (x) { return x.id === id; })[0]; if (!r || !c || c.on === on) return;
+    if (p) r.fresh = (r.fresh || []).filter(function (x) { return x !== id; }).concat(on ? id : []);
+    if (on) GM.told("act", "They were shown " + c.title + ".");
     r.shown = (r.shown || []).filter(function (x) { return x !== id; }).concat(on ? id : []).slice(-60);
     if (UI.screen === "play") {
       if (on) { UI.hand = id; api.log("info", "📜 A handout: <b>" + esc(c.title) + "</b>."); }
@@ -274,13 +302,13 @@ window.KSBDCampaigns = function (api) {
     var c = byId(id), r = runOf(id), fresh = !r, st;
     if (c) sync(c);
     if (!c && !r || !(c || r).scenes.length && !r.arena) return false;
-    if (fresh) { r = Object.assign(copy(c), { i: 0, xp: 0, res: {}, trail: [] }); r.state = { party: copy(UI.setup.party), mode: UI.setup.mode }; }
+    if (fresh) { r = Object.assign(copy(c), { i: 0, xp: 0, res: {}, trail: [], log: [{ t: Date.now(), k: "scene", x: label(c.scenes[0]) }] }); r.state = { party: copy(UI.setup.party), mode: UI.setup.mode }; }
     else if (c) { // the campaign may have been edited since: find the place again
       var at = scene(r), k = at ? c.scenes.map(function (s) { return s.id; }).indexOf(at.id) : -1;
       r.i = k >= 0 ? k : Math.min(r.i, c.scenes.length);
-      r.name = c.name; r.about = c.about; r.scenes = copy(c.scenes);
+      r.name = c.name; r.about = c.about; r.scenes = copy(c.scenes); r.pages = copy(c.pages || []);
     }
-    st = r.state; delete r.state;
+    st = r.state; delete r.state; GM.reset();
     seat(r, st);
     return fresh ? "new" : "on";
   }
@@ -295,7 +323,7 @@ window.KSBDCampaigns = function (api) {
   // Put the one-off fights' party back. The run is kept for next time.
   function leave() {
     if (!run()) return;
-    keep();
+    GM.reset(); keep();
     var own = UI.setup.campOwn || {};
     withGuests(function () { put(own, FIELDS); });
     delete UI.setup.camp; delete UI.setup.campOwn;
@@ -312,9 +340,10 @@ window.KSBDCampaigns = function (api) {
     var r = run(), f = api.saved(), from = scene(), d = dun();
     if (d) move(d, d.q.id); // keeps how a check in the room went
     if (back) r.trail.pop(); else if (from) r.trail = r.trail.concat(from.id).slice(-200);
-    delete r.roll; delete r.side; UI.call = null;
+    delete r.roll; delete r.side; delete r.fresh; UI.call = null; UI.gmSaid = "";
     if (f && f.camp && f.camp.id === r.id) api.dropFight(); // it belonged to the scene we're leaving
     r.i = int(i, 0, r.scenes.length); delete r.snap;
+    if (scene() && scene() !== from) GM.told("scene", label(scene()));
     arrive(); api.saveSetup();
   }
   // where a scene leads: its place in the list
@@ -377,9 +406,16 @@ window.KSBDCampaigns = function (api) {
   // a Scar that cleared stays clear if the last fight is played again
   function healed(k, id) { var r = run(), l = r && r.snap && r.snap.scarred, o = l && Array.isArray(l[k]) ? l[k].filter(function (e) { return e.id !== id; }) : null; if (!o || o.length === l[k].length) return; if (o.length) l[k] = o; else delete l[k]; if (id === "debt") paid(k); }
   function paid(k) { var r = run(), d = r && r.snap && r.snap.debt; if (d && d[k]) d[k]--; }
+  // for the recap: how a roll or a fight went
+  function tellRoll(s, q) { GM.told("act", (HEROES[q.who] ? HEROES[q.who].name : "The party") + " tried to use " + s.act + ". " + endWords(q) + "."); }
+  function tellFight(s, how) {
+    var g = api.state(), n = g && g.round, down = g ? g.units.filter(function (u) { return u.side === "pc" && u.down && !u.crew && !u.summon; }).map(function (u) { return u.name; }) : [];
+    GM.told("act", (how === "win" ? "They won the fight" : "They lost the fight") + " (" + fightName(s) + ")" + (n ? " in " + n + (n === 1 ? " round" : " rounds") : "") + "." + (how === "win" && down.length ? " " + down.join(" and ") + (down.length > 1 ? " were" : " was") + " struck down." : ""));
+  }
   function over(how) {
-    var r = run(), s = scene(), d = dun();
-    if (r.arena) { ARENA.over(how); return; }
+    var r = run(); if (r.arena) { ARENA.over(how); return; }
+    var bt = battle(); if (bt) tellFight(bt.s, how);
+    var s = scene(), d = dun(); // after battle(), which makes a new copy of the dungeon's state
     if (r.side) { if (how === "win") { r.extra = (r.extra || 0) + 1; calm(); } else if (r.snap) r.snap.lost = true; return; }
     if (!s) return;
     if (d) { if (how === "win") { d.m.res[d.q.id] = "win"; delete r.snap; api.saveSetup(); } else if (r.snap) r.snap.lost = true; return; }
@@ -392,13 +428,15 @@ window.KSBDCampaigns = function (api) {
     if (d && !skip && d.q.out && clear(d, d.q)) to = d.q.to;
     if (s.t === "fight" && r.snap && r.snap.lost && s.lose) to = s.lose;
     if (way && s.ways && s.ways[way - 1]) to = s.ways[way - 1].to || to;
+    if (way && s.ways && s.ways[way - 1]) GM.told("act", "They chose this: " + (s.ways[way - 1].text || "way " + way).replace(/[.!?]$/, "") + ".");
+    if (s.t === "check" && r.roll && r.roll.end && !skip) tellRoll(s, r.roll);
     if (s.t === "check" && r.roll && r.roll.end && !skip) to = s[r.roll.end].to || to;
     if (s.t === "fight") { if (r.res[s.id] !== "lose") r.res[s.id] = "skip"; }
     else if (skip) { if (!done) r.res[s.id] = "skip"; }
     else {
-      if (s.t === "rest") api.restUp(s.down);
+      if (s.t === "rest") { api.restUp(s.down); GM.told("act", s.down ? "They took their downtime." : "They took a long rest."); }
       if (s.t === "chapter") { UI.setup.scars = {}; UI.setup.seen = {}; }
-      if (s.t === "grow" && !done) { earn(s.xp, label(s)); if (s.tier) climb(); }
+      if (s.t === "grow" && !done) { earn(s.xp, label(s)); if (s.tier) climb(); GM.told("act", [s.xp ? "Everyone earned " + s.xp + " XP." : "", s.tier ? "Everyone climbed a Tier." : ""].filter(Boolean).join(" ")); }
       r.res[s.id] = "done";
     }
     go(leadsTo(to));
@@ -462,9 +500,12 @@ window.KSBDCampaigns = function (api) {
   }
   // what only the game master should read
   function notesHtml(text, more) { return text || more ? '<details class="kpc-gm"' + (UI.gmOpen ? " open" : "") + "><summary>Game master's notes" + (NET.host ? " (your friends don't see these)" : "") + "</summary>" + paras(text) + (more || "") + "</details>" : ""; }
+  // the same beside a scene. On the game master's screen they're open, with the binder's pages for it
+  function gmView() { var r = run(); return !!r && !!r.gmv && !r.arena && !NET.guest; }
+  function besideHtml(text, more) { return gmView() ? GM.secret(text) + (more ? '<div class="kpg-hands">' + more + "</div>" : "") : notesHtml(text, more); }
   // for the game master: what can be shown here
   function cardsHtml(list) {
-    return list && list.length ? '<p class="kpc-gmh"><b>Handouts and secrets</b></p>' + list.map(function (c) { return '<div class="kpc-hand"><b>' + esc(String(c.title)) + "</b>" + paras(String(c.text)) + btn('data-camp="' + (c.on ? "hide" : "show") + '" data-id="' + esc(String(c.id)) + '"', c.on ? "Shown. Take it back" : "Show the players", c.on ? "" : "kp-main") + "</div>"; }).join("") : "";
+    return list && list.length ? '<p class="kpc-gmh"><b>Handouts and secrets</b></p>' + list.map(function (c) { return '<div class="kpc-hand"><b>' + esc(String(c.title)) + "</b>" + PICS.img(c.pic, String(c.title)) + paras(String(c.text)) + btn('data-camp="' + (c.on ? "hide" : "show") + '" data-id="' + esc(String(c.id)) + '"', c.on ? "Shown. Take it back" : "Show the players", c.on ? "" : "kp-main") + "</div>"; }).join("") : "";
   }
   function fightMenu(v) {
     var mine = FIGHTS.saved().filter(function (x) { return x.foes.length; });
@@ -501,6 +542,7 @@ window.KSBDCampaigns = function (api) {
     else if (m.op === "again" && gm && c.end) { c.end = ""; c.dice = []; return; }
     else if (/^(more|less)$/.test(m.op) && gm && !c.end) { c.plus = Math.max(-9, Math.min(9, c.plus + (m.op === "more" ? 1 : callPool(c) > 1 ? -1 : 0))); return; }
     else return;
+    if (run() && HEROES[c.who]) tellRoll(c, c);
     if (inFight()) api.log("info", "🎲 <b>" + esc(HEROES[c.who].name) + "</b>, " + c.act + " with " + c.attr + (c.dice.length ? ", rolls " + c.dice.join(", ") : "") + ": <b>" + endWords(c) + "</b>.");
   }
   function callGm() { return !NET.guest || NET.runsFoes(); }
@@ -521,7 +563,7 @@ window.KSBDCampaigns = function (api) {
   }
   function callBox() { var h = callHtml(); return h ? '<div class="kp-modal kp-hands" role="dialog" aria-modal="true" aria-label="A roll"><div class="kp-mbox">' + h + "</div></div>" : ""; }
   root.addEventListener("change", function (ev) { var k = ev.target.dataset && ev.target.dataset.gmform; if (k) form()[k] = ev.target.value; });
-  function handHtml(c) { return '<div class="kpc-hand kpc-shown"><b>' + esc(String(c.title)) + "</b>" + paras(String(c.text)) + "</div>"; }
+  function handHtml(c) { return '<div class="kpc-hand kpc-shown"><b>' + esc(String(c.title)) + "</b>" + PICS.img(c.pic, String(c.title)) + paras(String(c.text)) + "</div>"; }
   // for the players: this scene's in full, the earlier ones folded
   function handsHtml(list) {
     var old = list.filter(function (c) { return !c.now; });
@@ -539,7 +581,8 @@ window.KSBDCampaigns = function (api) {
     }).join("") + "</ol>" + btn('data-camp="jump" data-id="end"' + (r.i >= r.scenes.length ? " disabled" : ""), "The end") + "</details>" : "";
   }
   function waysHtml(s) {
-    return '<div class="kpc-ways">' + s.ways.map(function (w, i) { return '<button type="button" class="kp-btn" data-camp="way" data-id="' + (i + 1) + '">' + esc(w.text || "Way " + (i + 1)) + "</button>"; }).join("") + "</div>";
+    var gm = gmView(), r = run();
+    return '<div class="kpc-ways">' + s.ways.map(function (w, i) { var t = gm && r.scenes[leadsTo(w.to || s.to)]; return '<button type="button" class="kp-btn" data-camp="way" data-id="' + (i + 1) + '">' + esc(w.text || "Way " + (i + 1)) + (gm ? "<small>" + (t ? esc(label(t)) : "The end") + "</small>" : "") + "</button>"; }).join("") + "</div>";
   }
   function diceHtml(q) { return q.dice && q.dice.length ? '<p class="kpc-dice" role="img" aria-label="Rolled ' + q.dice.join(", ") + '">' + q.dice.map(function (d) { return "<i" + (d === Math.max.apply(null, q.dice) ? ' class="kp-on"' : "") + ">" + d + "</i>"; }).join("") + "</p>" : ""; }
   function endWords(q) {
@@ -584,7 +627,7 @@ window.KSBDCampaigns = function (api) {
   function dungeonHtml(d) {
     var q = d.q, how = d.m.res[q.id], free = clear(d, q), l = lairs(d);
     return mapHtml(mapOf(d), true) + '<h3 class="kpd-name">' + esc(label(q)) + '</h3><div class="kpc-prose">' + paras(q.text) + "</div>" +
-      notesHtml([d.s.gm, q.gm].filter(Boolean).join("\n"), (l.length ? '<div class="kp-row"><span>Hidden rooms near here</span>' + l.map(function (x) { return btn('data-camp="uncover" data-id="' + x.id + '"', "Show " + esc(label(x))); }).join("") + "</div>" : "") + cardsHtml(cards())) + handsHtml(handouts()) +
+      besideHtml([d.s.gm, q.gm].filter(Boolean).join("\n"), (l.length ? '<div class="kp-row"><span>Hidden rooms near here</span>' + l.map(function (x) { return btn('data-camp="uncover" data-id="' + x.id + '"', "Show " + esc(label(x))); }).join("") + "</div>" : "") + cardsHtml(cards())) + handsHtml(handouts()) +
       (q.has === "fight" ? (free ? '<p class="kp-hint">' + (how === "win" ? "The party won the fight here." : "The fight here was skipped.") + "</p>" : fightHtml(q)) : q.has === "check" ? (how ? '<p class="kp-hint">' + (ENDS[how] || "Skipped") + ".</p>" + (q[how] ? '<div class="kpc-prose">' + paras(q[how].text) + "</div>" : "") : checkHtml(q)) : "") +
       (free && hoard(q) ? (d.m.took.indexOf(q.id) >= 0 ? '<p class="kp-hint">Taken: ' + hoardHtml(q) + "</p>" : '<p class="kpd-find">💰 Treasure: ' + hoardHtml(q) + "</p><p>" + btn('data-camp="take"', "Take it", "kp-main") + "</p>") : "") +
       (free ? '<p class="kp-hint">' + (mapOf(d).some(function (c) { return c.st === "new"; }) ? "Tap a room marked ? to go there and uncover it." : "Everywhere the party can reach is uncovered.") + (q.out ? " There's a way out here." : "") + "</p>" : "");
@@ -592,20 +635,24 @@ window.KSBDCampaigns = function (api) {
   function exits(d) { return d.s.rooms.some(function (q) { return q.out; }); }
   // a fight on the spot stands in for the scene until it's over
   function sideHtml(r) {
-    return '<h3>2. The story</h3><div class="kpc"><p class="kp-hint">' + esc(r.name || "Your campaign") + " · " + place(r) + '</p><h2 class="kpc-title">A fight breaks out</h2>' + callHtml() + fightHtml(r.side) + notesHtml(scene() ? scene().gm : "", cardsHtml(cards())) + handsHtml(handouts()) +
-      '<div class="kp-row kpc-nav">' + btn('data-camp="calm"', r.snap && r.snap.lost ? "Go on anyway" : "Call it off") + "</div>" + callForm() + "</div>";
+    var at = esc(r.name || "Your campaign") + " · " + place(r), body = '<h2 class="kpc-title">A fight breaks out</h2>' + callHtml() + fightHtml(r.side) + besideHtml(scene() ? scene().gm : "", cardsHtml(cards())) + handsHtml(handouts()) +
+      '<div class="kp-row kpc-nav">' + btn('data-camp="calm"', r.snap && r.snap.lost ? "Go on anyway" : "Call it off") + "</div>";
+    if (gmView()) return '<h3>2. The story</h3><div class="kpc kpc-wide">' + GM.screenHtml({ place: at, scene: body, jump: "", side: true }) + "</div>";
+    return '<h3>2. The story</h3><div class="kpc"><p class="kp-hint">' + at + " " + btn('data-gm="view-on"', "Game master's screen") + "</p>" + body + callForm() + "</div>";
   }
   function setupHtml() {
     if (ARENA.run()) return ARENA.setupHtml();
     var r = run(), s = scene(), end = !s, d = dun(), lost = r.snap && r.snap.lost;
     if (r.side) return sideHtml(r);
-    return '<h3>2. The story</h3><div class="kpc"><p class="kp-hint">' + esc(r.name || "Your campaign") + " · " + place(r) + (r.xp ? " · " + r.xp + " XP" : "") + " " + BAG.awardBtn() + "</p>" +
+    var gm = gmView(), at = esc(r.name || "Your campaign") + " · " + place(r) + (r.xp ? " · " + r.xp + " XP" : ""), body =
       (r.i === 0 && r.about ? '<div class="kpc-prose">' + paras(r.about) + "</div>" : "") +
       '<h2 class="kpc-title' + (s && s.t === "chapter" ? " kpc-chapter" : "") + '">' + esc(end ? "The end" : label(s)) + "</h2>" + callHtml() +
-      (end ? "<p>That was the last scene. " + esc(tally(r)) + "</p>" : '<div class="kpc-prose">' + paras(s.text) + "</div>" + (d ? dungeonHtml(d) : notesHtml(s.gm, cardsHtml(cards())) + handsHtml(handouts())) +
+      (end ? "<p>That was the last scene. " + esc(tally(r)) + "</p>" : '<div class="kpc-prose">' + paras(s.text) + "</div>" + (d ? dungeonHtml(d) : besideHtml(s.gm, cardsHtml(cards())) + handsHtml(handouts())) +
         (s.ways && s.ways.length ? waysHtml(s) : s.t === "check" ? checkHtml(s) : s.t === "fight" ? fightHtml(s) : s.t === "rest" ? restHtml(s) : s.t === "grow" ? growHtml(s) : s.t === "chapter" ? '<p class="kp-hint">A new session: a hero who took a Scar can take one again.</p>' : "")) + bagHtml(r.bag, true) +
       '<div class="kp-row kpc-nav">' + (battle() && lost ? btn('data-camp="next"', d ? "Fall back" : "Go on anyway") : "") + (d && !clear(d, d.q) && !lost ? btn('data-camp="pass"', d.q.has === "fight" ? "Skip the fight here" : "Skip the check here") : "") +
-      (behind() >= 0 ? btn('data-camp="back"', "‹ Previous scene") : "") + (s && s.t !== "story" && !(r.snap && r.snap.lost) ? btn('data-camp="skip"', d ? "Skip this dungeon" : "Skip this scene") : "") + btn('data-camp="list"', "Leave the campaign") + "</div>" + callForm() + brawlForm() + jumpHtml(r) + "</div>";
+      (behind() >= 0 ? btn('data-camp="back"', "‹ Previous scene") : "") + (s && s.t !== "story" && !(r.snap && r.snap.lost) ? btn('data-camp="skip"', d ? "Skip this dungeon" : "Skip this scene") : "") + btn('data-camp="list"', "Leave the campaign") + "</div>";
+    if (gm) return '<h3>2. The story</h3><div class="kpc kpc-wide">' + GM.screenHtml({ place: at, scene: body, jump: jumpHtml(r) }) + "</div>";
+    return '<h3>2. The story</h3><div class="kpc"><p class="kp-hint">' + at + " " + BAG.awardBtn() + " " + btn('data-gm="view-on"', "Game master's screen") + "</p>" + body + callForm() + brawlForm() + jumpHtml(r) + "</div>";
   }
   function goHtml() {
     if (ARENA.run()) return ARENA.goHtml();
@@ -639,7 +686,7 @@ window.KSBDCampaigns = function (api) {
   }
 
   // ------------------------------------------------------------ the builder
-  function open(id) { leave(); ED = id ? { c: sync(byId(id)), open: "" } : null; del = null; said = ""; UI.screen = "campaigns"; api.render(); if (!api.APP) root.scrollIntoView({ block: "start" }); }
+  function open(id) { GM.flush(); leave(); GM.reset(); MAP.reset(); if (!id) PICS.sweep((localStorage.getItem(KEY) || "") + (localStorage.getItem(RUNS) || "") + JSON.stringify(UI.setup)); ED = id ? { c: sync(byId(id)), open: "" } : null; del = null; said = ""; UI.screen = "campaigns"; api.render(); if (!api.APP) root.scrollIntoView({ block: "start" }); }
   function listHtml() {
     var cs = all(), rs = read(RUNS), ids = cs.map(function (c) { return c.id; });
     // a friend's campaign, taken over from them: only the run is here
@@ -675,7 +722,7 @@ window.KSBDCampaigns = function (api) {
   function tick(k, on, text) { return '<label class="kp-chk"><input type="checkbox" data-kpc="' + k + '"' + (on ? " checked" : "") + "> " + text + "</label>"; }
   function cardFields(s, where) {
     return "<h4>Handouts and secrets</h4>" + (s.cards.length ? "" : '<p class="kp-hint">A letter, a rumour, what the statue really is. Nobody sees one until you show it, which you can do in a fight too.</p>') +
-      s.cards.map(function (c, i) { return '<fieldset class="kpc-way"><legend>Handout ' + (i + 1) + '</legend><label>Title <input type="text" maxlength="80" data-kpc="cardt" data-n="' + i + '" value="' + esc(c.title) + '"></label><label>Text <textarea rows="3" maxlength="' + MAXTEXT + '" data-kpc="cardx" data-n="' + i + '">' + esc(c.text) + "</textarea></label>" + btn('data-camp="cardcut" data-id="' + where + ":" + i + '"', "Remove") + "</fieldset>"; }).join("") +
+      s.cards.map(function (c, i) { return '<fieldset class="kpc-way"><legend>Handout ' + (i + 1) + '</legend><label>Title <input type="text" maxlength="80" data-kpc="cardt" data-n="' + i + '" value="' + esc(c.title) + '"></label><label>Text <textarea rows="3" maxlength="' + MAXTEXT + '" data-kpc="cardx" data-n="' + i + '">' + esc(c.text) + "</textarea></label>" + GM.picField(c.pic, 'data-kpc="cardpic" data-n="' + i + '"', 'data-camp="cardnopic" data-id="' + where + ":" + i + '"', c.title) + btn('data-camp="cardcut" data-id="' + where + ":" + i + '"', "Remove this handout") + "</fieldset>"; }).join("") +
       (s.cards.length < MAXCARDS ? "<p>" + btn('data-camp="cardadd" data-id="' + where + '"', "Add a handout") + "</p>" : "");
   }
   function openRoom(s) { return s.rooms.filter(function (q) { return q.id === ED.room; })[0] || s.rooms[0]; }
@@ -714,24 +761,31 @@ window.KSBDCampaigns = function (api) {
       (s.t === "check" || s.t === "story" && s.ways.length ? "" : "<label>" + (s.t === "fight" ? "If they win, it leads to " : s.t === "dungeon" ? "If they leave some other way, or skip it, it leads to " : "Then it leads to ") + toHtml("to", s.to) + "</label>") +
       '<label>Game master\'s notes, which players don\'t see <textarea rows="3" maxlength="' + MAXTEXT + '" data-kpc="gm">' + esc(s.gm) + "</textarea></label>" + cardFields(s, "scene") + "</div>";
   }
+  // one scene in the list, or beside the story map: its name, its buttons and its fields when it's open
+  function itemHtml(c, s, i, tag) {
+    var on = ED.open === s.id, a = 'data-id="' + s.id + '" ', nm = esc(label(s)), n = c.scenes.length;
+    return "<" + tag + ' class="kpc-sc' + (on ? " kp-on" : "") + '"><div class="kpc-head"><button type="button" class="kpc-tog" ' + a + 'data-camp="open" aria-expanded="' + on + '"><i>' + (i + 1) + "</i><span><small>" + KINDS[s.t] + "</small><b>" + nm + "</b></span></button>" +
+      btn(a + 'data-camp="up" aria-label="Move ' + nm + ' up"' + (i ? "" : " disabled"), "↑") + btn(a + 'data-camp="down" aria-label="Move ' + nm + ' down"' + (i < n - 1 ? "" : " disabled"), "↓") +
+      btn(a + 'data-camp="cut" aria-label="Delete ' + nm + '"', del === s.id ? "Delete?" : "✕", del === s.id ? "kpf-sure" : "") + "</div>" + (on ? bodyHtml(s) : "") + "</" + tag + ">";
+  }
+  function roomy() { return !!api.APP && window.innerWidth >= 960; } // for the story map
+  function view() { var v = ED.view || (roomy() ? "map" : "list"); return v === "map" && !roomy() ? "list" : v; }
   function editHtml() {
-    var c = ED.c, n = c.scenes.length;
-    return '<div class="kp-row">' + btn('data-camp="list"', "‹ All campaigns") + btn('data-camp="play" data-id="' + c.id + '"' + (n ? "" : " disabled"), runOf(c.id) ? "Continue it" : "Play it", "kp-main") + btn('data-camp="file" data-id="' + c.id + '"' + (n ? "" : " disabled"), "Share as a file") + '<span class="kp-hint" role="status" data-kpcsaid>' + esc(said) + "</span></div>" +
-      '<label>Name <input type="text" maxlength="60" data-kpc="name" placeholder="Name your campaign" value="' + esc(c.name) + '"></label>' +
-      '<label>What it\'s about, shown before the first scene <textarea rows="3" maxlength="' + MAXTEXT + '" data-kpc="about">' + esc(c.about) + "</textarea></label><h3>Scenes</h3>" +
-      (n ? '<ol class="kpc-list">' + c.scenes.map(function (s, i) {
-        var on = ED.open === s.id, a = 'data-id="' + s.id + '" ', nm = esc(label(s));
-        return '<li class="kpc-sc' + (on ? " kp-on" : "") + '"><div class="kpc-head"><button type="button" class="kpc-tog" ' + a + 'data-camp="open" aria-expanded="' + on + '"><i>' + (i + 1) + '</i><span><small>' + KINDS[s.t] + "</small><b>" + nm + "</b></span></button>" +
-          btn(a + 'data-camp="up" aria-label="Move ' + nm + ' up"' + (i ? "" : " disabled"), "↑") + btn(a + 'data-camp="down" aria-label="Move ' + nm + ' down"' + (i < n - 1 ? "" : " disabled"), "↓") +
-          btn(a + 'data-camp="cut" aria-label="Delete ' + nm + '"', del === s.id ? "Delete?" : "✕", del === s.id ? "kpf-sure" : "") + "</div>" + (on ? bodyHtml(s) : "") + "</li>";
-      }).join("") + "</ol>" : "") +
-      (n < MAXSCENES ? '<div class="kp-row kpc-add"><span>' + (ED.open ? "Add after the open scene" : "Add a scene") + "</span>" + Object.keys(KINDS).map(function (t) { return btn('data-camp="add" data-id="' + t + '"', KINDS[t]); }).join("") + "</div>" : '<p class="kp-hint">' + MAXSCENES + " scenes is the most a campaign takes.</p>");
+    var c = ED.c, n = c.scenes.length, v = view(), i = c.scenes.map(function (s) { return s.id; }).indexOf(ED.open), rn = runOf(c.id), here = rn && rn.scenes[rn.i];
+    var addRow = n < MAXSCENES ? '<div class="kp-row kpc-add"><span>' + (ED.open ? "Add after the open scene" : "Add a scene") + "</span>" + Object.keys(KINDS).map(function (t) { return btn('data-camp="add" data-id="' + t + '"', KINDS[t]); }).join("") + "</div>" : '<p class="kp-hint">' + MAXSCENES + " scenes is the most a campaign takes.</p>";
+    return '<div class="kp-row">' + btn('data-camp="list"', "‹ All campaigns") + btn('data-camp="play" data-id="' + c.id + '"' + (n ? "" : " disabled"), rn ? "Continue it" : "Play it", "kp-main") + btn('data-camp="file" data-id="' + c.id + '"' + (n ? "" : " disabled"), "Share as a file") + '<span class="kp-hint" role="status" data-kpcsaid>' + esc(said) + "</span></div>" +
+      '<div class="' + (roomy() ? "kpc-names" : "") + '"><label>Name <input type="text" maxlength="60" data-kpc="name" placeholder="Name your campaign" value="' + esc(c.name) + '"></label>' +
+      '<label>What it\'s about, shown before the first scene <textarea rows="' + (roomy() ? 2 : 3) + '" maxlength="' + MAXTEXT + '" data-kpc="about">' + esc(c.about) + "</textarea></label></div>" +
+      '<div class="kpc-views" role="group" aria-label="Show">' + (roomy() ? [["map", "Story map"]] : []).concat([["list", roomy() ? "List of scenes" : "Scenes"], ["binder", "Binder" + ((c.pages || []).length ? " (" + c.pages.length + ")" : "")]]).map(function (x) { return '<button type="button" data-camp="view" data-id="' + x[0] + '" aria-pressed="' + (x[0] === v) + '"' + (x[0] === v ? ' class="kp-on"' : "") + ">" + x[1] + "</button>"; }).join("") + "</div>" +
+      (v === "binder" ? GM.binderHtml() : v === "map" ? addRow.replace("</div>", btn('data-camp="tidy"', "Tidy the map") + "</div>") + MAP.html(c, ED.open, i >= 0 ? itemHtml(c, c.scenes[i], i, "div") : "", here ? here.id : "") :
+        (n ? '<ol class="kpc-list">' + c.scenes.map(function (s, k) { return itemHtml(c, s, k, "li"); }).join("") + "</ol>" : "") + addRow);
   }
   function draw() {
-    var sc = root.querySelector(".kpa-scroll"), top = sc && root.querySelector(".kpc-page") ? sc.scrollTop : 0;
+    var sc = root.querySelector(".kpa-scroll"), top = sc && root.querySelector(".kpc-page") ? sc.scrollTop : 0; MAP.keep(root);
     var body = '<div class="kpc kpc-page">' + (ED ? editHtml() : listHtml()) + "</div>";
     root.innerHTML = '<div class="kp' + (api.APP ? ' kpa kpa-setup"><header class="kpa-top"><a class="kpa-home" href="' + esc(api.APP_HOME) + '">‹ KSBD</a><b>' + (ED ? "Edit a campaign" : "Campaigns") + '</b></header><div class="kpa-scroll">' + body + "</div>" : '"><h3>' + (ED ? "Edit a campaign" : "Campaigns") + "</h3>" + (ED ? "" : btn('data-camp="out"', "‹ Back to single fights")) + body) + "</div>";
     sc = root.querySelector(".kpa-scroll"); if (sc) sc.scrollTop = top;
+    MAP.put(root);
   }
   function again(what, id) { draw(); var b = root.querySelector('[data-camp="' + what + '"][data-id="' + id + '"]'); if (b && b.disabled) b = root.querySelector('[data-camp="open"][data-id="' + id + '"]'); if (b) b.focus({ preventScroll: true }); }
   function toSetup(tab) { UI.screen = "setup"; UI.modal = null; if (api.tab) api.tab(tab); api.render(); }
@@ -739,7 +793,13 @@ window.KSBDCampaigns = function (api) {
   // ---- a campaign as a file
   function toFile(id) {
     var c = byId(id); if (!c) return;
-    var name = (c.name.replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-") || "campaign") + ".ksbd.json", text = JSON.stringify({ ksbdCampaign: 1, campaign: sync(c) }), f = null;
+    // session notes are about this table, so another game master doesn't get them
+    if (c.pages) c.pages = GM.cleanPages(c.pages.filter(function (p) { return p.k !== "note"; }), c.scenes);
+    var ids = PICS.named(c); if (!ids.length) { sendFile(c); return; }
+    PICS.many(ids).then(function (pics) { sendFile(c, pics); });
+  }
+  function sendFile(c, pics) {
+    var name = (c.name.replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-") || "campaign") + ".ksbd.json", text = JSON.stringify(Object.assign({ ksbdCampaign: 1, campaign: sync(c) }, pics ? { pics: pics } : {})), f = null;
     function tell(t) { said = note = t; if (UI.screen === "campaigns") draw(); }
     try { f = new File([text], name, { type: "application/json" }); } catch (e) { /* old browser */ }
     // a home-screen app can't always download, so phones get the share sheet
@@ -761,6 +821,7 @@ window.KSBDCampaigns = function (api) {
     if (!c.scenes.length) return "That campaign has no scenes.";
     if (all().some(function (x) { return x.name === c.name; })) c.name = line(c.name || "Unnamed campaign", 52) + " (copy)";
     store(c);
+    if (isObj(o.pics)) PICS.putMany(o.pics).catch(function () { note = "Added " + (c.name || "the campaign") + ", but this browser couldn't keep its pictures."; if (UI.screen === "campaigns" && !ED) draw(); });
     return byId(c.id) ? "Added " + (c.name || "the campaign") + "." : said;
   }
   root.addEventListener("change", function (ev) {
@@ -794,11 +855,13 @@ window.KSBDCampaigns = function (api) {
     if (what === "del") { if (sure !== id) del = id; else { forget(id); drop(RUNS, id); drop(KEY, id); } again(what, id); return; }
     // in the editor
     if (c) {
+      if (what === "view") { GM.flush(); ED.view = id; again(what, id); return; }
+      if (what === "tidy") { MAP.tidy(c); store(c); draw(); return; }
       if (what === "build") { UI.setup.enc = "fb"; ED = null; api.saveSetup(); toSetup("fight"); return; }
       if (what === "open") { ED.open = ED.open === id ? "" : id; again(what, id); return; }
       if (what === "add") {
         var s = cleanScene({ t: id }), k = c.scenes.map(function (x) { return x.id; }).indexOf(ED.open);
-        c.scenes.splice(k < 0 ? c.scenes.length : k + 1, 0, s); ED.open = s.id; store(c); again("open", s.id);
+        c.scenes.splice(k < 0 ? c.scenes.length : k + 1, 0, s); ED.open = s.id; store(c); again("open", s.id); MAP.show(root, s.id);
         var li = root.querySelector(".kpc-sc.kp-on"); if (li) li.scrollIntoView({ block: "nearest" });
         return;
       }
@@ -811,9 +874,9 @@ window.KSBDCampaigns = function (api) {
         if (what === "rfirst") sc.rooms = cleanRooms([rm].concat(sc.rooms.filter(function (q) { return q !== rm; })));
         ED.room = what === "rcut" ? sc.rooms[0].id : id; store(c); again("ropen", ED.room); return;
       }
-      if (/^card(add|cut)$/.test(what) && sc) {
+      if (/^card(add|cut|nopic)$/.test(what) && sc) {
         var at1 = String(id).split(":"), own = at1[0] === "room" ? openRoom(sc) : sc, box1 = at1[0] === "room" ? "[data-kpr] " : "";
-        if (what === "cardadd") own.cards = cleanCards(own.cards.concat({})); else own.cards.splice(+at1[1], 1);
+        if (what === "cardadd") own.cards = cleanCards(own.cards.concat({})); else if (what === "cardnopic") delete own.cards[+at1[1]].pic; else own.cards.splice(+at1[1], 1);
         store(c); draw();
         var ts = Array.prototype.filter.call(root.querySelectorAll(box1 + '[data-kpc="cardt"]'), function (e) { return box1 || !e.closest("[data-kpr]"); }); if (what === "cardadd" && ts.length) ts[ts.length - 1].focus();
         return;
@@ -888,6 +951,11 @@ window.KSBDCampaigns = function (api) {
     else if (k === "text" || k === "gm") s[k] = prose(v);
     else if (k === "way") s.ways[+el.dataset.n].text = line(v, 120);
     else if (k === "cardt") s.cards[+el.dataset.n].title = line(v, 80);
+    else if (k === "cardpic") {
+      var cd = s.cards[+el.dataset.n], fl = ev.type === "change" && el.files[0]; if (!fl) return;
+      PICS.add(fl).then(function (id) { cd.pic = id; store(c); if (UI.screen === "campaigns" && ED && ED.c === c) draw(); }, function (e) { var t = root.querySelector("[data-kpcsaid]"); said = e.message; if (t) t.textContent = said; });
+      return;
+    }
     else if (k === "cardx") s.cards[+el.dataset.n].text = prose(v);
     else if (k === "end") s[el.dataset.n].text = prose(v);
     else if (k === "xp") s.xp = int(v, 0, 99);
@@ -916,11 +984,18 @@ window.KSBDCampaigns = function (api) {
     var st = root.querySelector("[data-kpcsaid]"), nm = root.querySelector(rm ? "[data-kprname]" : ".kpc-sc.kp-on .kpc-tog b");
     if (st) st.textContent = said;
     if (nm && s) nm.textContent = label(s);
+    var mc = !rm && s && root.querySelector('[data-kps="' + s.id + '"] .kps-h b'); if (mc) mc.textContent = label(s);
+    if (ev.type === "change" && /^(to|lose|wayto|endto|way)$/.test(k) && view() === "map") { draw(); var at3 = root.querySelector('.kpc-body [data-kpc="' + k + '"]' + (el.dataset.n ? '[data-n="' + el.dataset.n + '"]' : "")); if (at3 && k !== "way") at3.focus({ preventScroll: true }); }
   }
   root.addEventListener("toggle", function (ev) { if (ev.target.classList && ev.target.classList.contains("kpc-gm")) UI.gmOpen = ev.target.open; if (ev.target.classList && ev.target.classList.contains("kpc-bag")) UI.bagOpen = ev.target.open; if (ev.target.classList && ev.target.classList.contains("kpc-jump")) UI.jumpOpen = ev.target.open; if (ev.target.classList && ev.target.classList.contains("kpc-old")) UI.oldOpen = ev.target.open; }, true);
   root.addEventListener("input", typed); root.addEventListener("change", typed);
 
-  return { arena: ARENA, draw: draw, open: open, all: all, byId: byId, store: store, clean: clean, cleanRun: cleanRun, runOf: runOf, enter: enter, leave: leave, keep: keep, begin: begin, tag: tag, resume: resume, over: over, paid: paid, healed: healed, known: known,
+  // what the award panel gives goes in the recap (play-items.js is loaded first)
+  UI.told = function (x, a, why) { GM.told("act", "The party was given " + x + (why ? " (" + why + ")" : "") + ".", a); };
+  UI.untold = function (a) { var r = run(); if (r && r.log) r.log = r.log.filter(function (e) { return e.a !== a; }); };
+  // the story map gives way to the list in a narrow window
+  var wasRoomy = roomy(); window.addEventListener("resize", function () { if (roomy() !== wasRoomy) { wasRoomy = roomy(); if (UI.screen === "campaigns" && ED) draw(); } });
+  return { arena: ARENA, gm: GM, map: MAP, lent: lent, draw: draw, open: open, all: all, byId: byId, store: store, clean: clean, cleanRun: cleanRun, runOf: runOf, enter: enter, leave: leave, keep: keep, begin: begin, tag: tag, resume: resume, over: over, paid: paid, healed: healed, known: known,
     run: run, scene: scene, label: label, own: function () { return take(FIELDS); }, setupHtml: setupHtml, goHtml: goHtml, overHtml: overHtml, lobby: lobby,
     notes: function () { var s = scene(), d = dun(); return d ? [s.gm, d.q.gm].concat(lairs(d).map(function (q) { return "Hidden near here: " + label(q) + "."; })).filter(Boolean).join("\n") : s ? s.gm : ""; }, mapHtml: mapHtml, bagHtml: bagHtml, cards: cards, cardsHtml: cardsHtml, handouts: handouts, handsHtml: handsHtml, hands: hands, handBox: handBox, callForm: callForm, callHtml: callHtml, callBox: callBox, callView: callView, callOp: callOp, show: show, fromFile: fromFile, notesHtml: notesHtml, diceHtml: diceHtml };
 };

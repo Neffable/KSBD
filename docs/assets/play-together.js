@@ -279,7 +279,7 @@ window.KSBDTogether = function (NET, A) {
   };
 
   // ------------------------------------------------------------ the host
-  var netHeroes = {}, fxOut = [], queued = false, lastState = "", lastNotes = "", gmNotes = "", gmCards = [], lastHands = "", lastCall = "", hands = null, lastHeroes = "", lastLog = null, lastG = null, fightNo = 0;
+  var netHeroes = {}, fxOut = [], queued = false, lastState = "", lastNotes = "", gmNotes = "", gmCards = [], lastHands = "", picsSent = {}, PICS = window.KSBDPics, lastCall = "", hands = null, lastHeroes = "", lastLog = null, lastG = null, fightNo = 0;
 
   var ROOM_KEY = "ksbd-together-host", hostKey = "", ready = false, altId = null, lastKeep = "";
   function newCode() {
@@ -294,7 +294,7 @@ window.KSBDTogether = function (NET, A) {
     Object.keys(players).forEach(function (p) { players[p].on = false; });
     players[HOST] = { name: old && players[HOST] ? players[HOST].name : cleanName(store(localStorage, NAME_KEY)) || "Host", on: true };
     NET.on = NET.host = true; NET.me = HOST; NET.cut = false;
-    lastHeroes = lastState = lastKeep = ""; lastLog = lastG = altId = null; UI.netMenu = null;
+    lastHeroes = lastState = lastKeep = ""; lastLog = lastG = altId = null; picsSent = {}; UI.netMenu = null;
     // if someone takes over from this host, this is who they come back as
     if (RELAY) idFor(code, hostKey).then(function (id) { altId = id; NET.changed(); });
     var on = {
@@ -368,7 +368,7 @@ window.KSBDTogether = function (NET, A) {
     var f = A.saved();
     if (f && (r.fight || f.at > r.at)) A.resume(); // the page may have gone without a chance to save the room
   }
-  function afresh() { lastHeroes = lastState = lastKeep = lastNotes = lastHands = lastCall = ""; lastLog = null; NET.changed(); }
+  function afresh() { lastHeroes = lastState = lastKeep = lastNotes = lastHands = lastCall = ""; lastLog = null; picsSent = {}; NET.changed(); }
   // the setup without the heroes guests brought: what this browser remembers
   NET.ownSetup = function (s) {
     var out = Object.assign({}, s);
@@ -454,18 +454,27 @@ window.KSBDTogether = function (NET, A) {
     var cl = JSON.stringify(A.CAMP.callView());
     if (cl !== lastCall) { lastCall = cl; link.send({ k: "call", call: JSON.parse(cl) }); }
     if (hs2 !== lastHands) { lastHands = hs2; link.send({ k: "hands", list: JSON.parse(hs2) }); }
+    sendPics(JSON.parse(hs2), ""); if (gmId && gmId !== HOST) sendPics(cards, gmId);
     if (s === lastState && !fxOut.length && !(log && log.add.length)) return;
     lastState = s; if (!st.fight) lastLog = null;
     st.k = "state"; st.log = log; st.fx = fxOut; fxOut = [];
     link.send(st);
     sendKeep();
   }
+  // the pictures on what they've been shown, each once
+  function sendPics(list, to) {
+    list.forEach(function (c) {
+      var id = c.pic, k = to + "|" + id, on = link; if (!id || picsSent[k] || picsSent["|" + id]) return;
+      picsSent[k] = 1; var sent = picsSent;
+      PICS.get(id).then(function (url) { if (url && link === on && ready && picsSent === sent) link.send({ k: "pic", id: id, url: url }, to || undefined); });
+    });
+  }
   // what a guest needs to take over
   var KEPT = ["party", "wounds", "halo", "scars", "scarred", "seen", "debt", "packs", "oath", "mounts", "soul", "hp", "xp", "gave", "convOn", "lieut", "mode", "enc", "lastEnc", "qsTier", "fb", "netLimit", "gm", "tier", "camp", "hideFoes"];
   function sendKeep() {
     if (!RELAY || !altId) return;
     var f = inFight() && !G().over ? A.saved() : null, setup = {};
-    KEPT.forEach(function (k) { if (UI.setup[k] !== undefined) setup[k] = UI.setup[k]; });
+    KEPT.forEach(function (k) { if (UI.setup[k] !== undefined) setup[k] = k === "camp" ? A.CAMP.lent(UI.setup[k]) : UI.setup[k]; });
     var m = { k: "keep", alt: altId, seats: seats, setup: setup, fight: f }, s = JSON.stringify(m);
     if (s !== lastKeep) { lastKeep = s; link.send(m); }
   }
@@ -714,7 +723,7 @@ window.KSBDTogether = function (NET, A) {
     Object.keys(brought).forEach(function (k) { if (HEROES[k] && !A.CAMP.arena.isKey(k)) { netHeroes[k] = brought[k]; HEROES[k].net = true; } });
     var own = A.CAMP.own();
     Object.assign(UI.setup, keep.setup, { map: "" });
-    if (keep.setup.camp) { UI.setup.camp = A.CAMP.cleanRun(keep.setup.camp); UI.setup.campOwn = own; Object.keys(own).forEach(function (f) { if (keep.setup[f] === undefined) delete UI.setup[f]; }); A.CAMP.arena.register(); }
+    if (keep.setup.camp) { UI.setup.camp = A.CAMP.cleanRun(keep.setup.camp); PICS.putMany(PICS.held()).catch(function () { /* no storage: they stay until the page closes */ }); UI.setup.campOwn = own; Object.keys(own).forEach(function (f) { if (keep.setup[f] === undefined) delete UI.setup[f]; }); A.CAMP.arena.register(); }
     A.setState(null); UI.screen = "setup"; UI.modal = UI.pushPick = UI.pending = null; keep = null;
     openRoom({ code: code, key: key, players: ps, seats: st });
     if (f) { A.resume(f); A.log("info", esc(NET.name(HOST)) + " is the host now."); A.render(); }
@@ -725,6 +734,7 @@ window.KSBDTogether = function (NET, A) {
     if (m.k === "closed") over("closed");
     else if (m.k === "note") { note = String(m.text); A.render(); }
     else if (m.k === "arena") { note = ""; A.CAMP.arena.fromHost(m); }
+    else if (m.k === "pic") PICS.hold(m.id, m.url);
     else if (m.k === "notes") { gmNotes = String(m.text || ""); gmCards = Array.isArray(m.cards) ? m.cards : []; A.render(); }
     else if (m.k === "call") { UI.call = m.call && typeof m.call === "object" ? m.call : null; if (UI.call && !UI.call.end && UI.screen === "play") UI.tools = false; A.render(); }
     else if (m.k === "hands") {

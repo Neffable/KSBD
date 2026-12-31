@@ -441,11 +441,13 @@ window.KSBDItems = function (api) {
       });
     }
     if (G) { G.undo = null; G.hist = []; api.log("hand", "The game master gives " + esc(rec.x) + (why ? ": " + esc(why) : "") + "."); }
+    if (UI.told) UI.told(rec.x, rec.a, why);
     UI.setup.gave = [rec].concat(cleanGave(UI.setup.gave)).slice(0, 12);
     done(); return "";
   }
   function cleanGave(l) { return (Array.isArray(l) ? l : []).filter(function (g) { return isObj(g) && /^\w{1,40}$/.test(g.a); }).slice(0, 12).map(function (g) { return { a: g.a, t: +g.t || 0, x: line(g.x, 200), xp: Math.max(0, Math.min(99, Math.round(+g.xp) || 0)), to: strings(g.to, 8), ids: (Array.isArray(g.ids) ? g.ids : []).filter(Array.isArray).slice(0, 8).map(function (x) { return [String(x[0]), String(x[1])]; }) }; }); }
   function takeBack(a) {
+    if (UI.untold) UI.untold(a);
     var g = cleanGave(UI.setup.gave).filter(function (x) { return x.a === a; })[0], G = inFight() ? api.state() : null; if (!g) return "";
     if (g.xp) {
       give(g.to.filter(function (k) { return BASE[k]; }), -g.xp, "Taken back", g.a + "b");
