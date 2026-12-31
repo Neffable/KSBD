@@ -103,7 +103,7 @@ const srv = http.createServer((q, s) => {
     }, [nodes, form, loadout, more]);
     await p.reload(); await p.waitForTimeout(300);
     await p.locator('#ksbd-creator .kc-step').nth(1).click(); // any press saves the build as the page now reads it
-    const out = await p.evaluate(key => { const s = JSON.parse(localStorage[key]), h = Object.values(JSON.parse(localStorage['ksbd-play-roster-v1'] || '{}')).find(x => x.name === 'Old Hand'); return { nodes: s.nodes, form: s.form, loadout: s.loadout, newRoads: s.newRoads, newWeb: s.newWeb, newRings: s.newRings, newSea: s.newSea, newPoint: s.newPoint, newWings: s.newWings, newMoon: s.newMoon, newHeart: s.newHeart, newFlake: s.newFlake, newSpiral: s.newSpiral, play: h && { form: h.form, clan: h.clan, abil: h.abil, actions: h.plan.actions.map(x => x.name) } }; }, key);
+    const out = await p.evaluate(key => { const s = JSON.parse(localStorage[key]), h = Object.values(JSON.parse(localStorage['ksbd-play-roster-v1'] || '{}')).find(x => x.name === 'Old Hand'); return { nodes: s.nodes, form: s.form, loadout: s.loadout, newRoads: s.newRoads, newWeb: s.newWeb, newRings: s.newRings, newSea: s.newSea, newPoint: s.newPoint, newWings: s.newWings, newMoon: s.newMoon, newHeart: s.newHeart, newFlake: s.newFlake, newOak: s.newOak, newSpiral: s.newSpiral, play: h && { form: h.form, clan: h.clan, abil: h.abil, actions: h.plan.actions.map(x => x.name) } }; }, key);
     await c.close(); return out;
   };
   const full = ['root', 'Chariot Sprint', 'Never Tires', 'Run It Down', 'Herd Sense', 'Close and Pin', 'Without Harm', 'Quelling Finger', 'Quarry Taken', 'Constitution', 'Hardship', 'Store the Breath', 'Evil-Quelling Fist', 'cap'];
@@ -204,6 +204,15 @@ const srv = http.createServer((q, s) => {
   old = await oldSave({ [MB]: ['root'] }, MB, [], { heart: undefined }); A.equal(old.newHeart, false);
   old = await oldSave({ [MB]: THROUGH }, MB); A.deepEqual(old.nodes[MB], THROUGH); A.equal(old.newHeart, false); // two keystones open the capstone
   A.deepEqual((await oldSave({ [MB]: ['root', 'Starve the Blade', 'Taste', 'Red Mouth', 'Wicked Reputation'] }, MB)).nodes[MB], ['root', 'Starve the Blade', 'Red Mouth']); // no vein between them
+  // Pattram Sword Hand's oak (the same day): the Form stays. Murderous Blade needed First Blood until it became a heart, so both start over
+  const PS = 'Pattram Sword Hand', LIMBS = ['root', 'First Blood', 'A Few Serious Blows', 'Kill to Rest', 'Terrible Sight', 'Train Until You Vomit', 'Last Strength', 'Three Monks', 'Two Blows, One Breath', 'cap'];
+  old = await oldSave({ [PS]: ['root', 'First Blood', 'Blood Before Breakfast', 'Part Flesh', 'Disarming Chop'] }, PS, ['t:' + PS + ':Disarming Chop'], { oak: undefined });
+  A.deepEqual(old.nodes[PS], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newOak, true); A.equal(old.play.form, 'Sword Hand');
+  old = await oldSave({ [PS]: ['root', 'First Blood', 'Part Flesh'], 'Murderous Blade': ['root', 'Scent of Blood', "Killer's Appetite"] }, PS, [], { oak: undefined, heart: undefined });
+  A.deepEqual(old.nodes[PS], ['root']); A.deepEqual(old.nodes[MB], ['root']); A.equal(old.newOak, true); A.equal(old.newHeart, true);
+  old = await oldSave({ [PS]: ['root'] }, PS, [], { oak: undefined }); A.equal(old.newOak, false);
+  old = await oldSave({ [PS]: LIMBS }, PS); A.deepEqual(old.nodes[PS], LIMBS); A.equal(old.newOak, false); // two limbs, a twig up to a third, and two keystones
+  A.deepEqual((await oldSave({ [PS]: ['root', 'Low Oak Opening', "Killer's Stare", 'Exhausted Killer', 'Bare-Skin Killer'] }, PS)).nodes[PS], ['root', 'Low Oak Opening', "Killer's Stare", 'Exhausted Killer']); // a twig up, but not across
   // The Shadow Arts as a web (the same day): an old thief keeps the Form, gets the rest back once and picks a clan again
   const SH = 'The Shadow Arts', WEB = { web: 1 };
   old = await oldSave({ [SH]: ['root', 'Coated Edge', 'Two Venoms', 'Moth Step', 'Four Knives'] }, SH, ['t:' + SH + ':Four Knives'], { web: undefined, clan: 'Moth' });

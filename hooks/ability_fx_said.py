@@ -555,9 +555,17 @@ SAID = {
     # ---- Pattram Sword Hand, Leisure Kicks
     "Your Strikes ignore the Armor of objects and features": NOTE,
     "When your Strike hits a foe, it also destroys one feature next to it": [P("breakFeat", on="strike", types=["cover", "high", "difficult"])],
-    "Your Strikes deal +2 damage to a foe whose Armor you've lowered this fight": [P("edge", n=2, on="strike", **iff("tSundered"))],
+    "Your Strikes deal +2 damage to a foe whose Armor you've lowered this fight, or that has none": [P("edge", n=2, on="strike", **iff("tBare"))],
+    "From Tier II, it's +2": [P("startF", n=1, **iff("tier:2"))],  # First Blood
+    "From Tier II, they deal their damage straight past vigor": [P("pastVig", n=1, on="strike", **iff("tier:2"))],
+    "From Tier III, it's by 2": [P("sunder", n=1, on="strike", **iff("tier:3"))],
+    "From Tier III, so does your first Strike against each new foe": [P("edge", n="T", on="strike", **iff("tNew", "!first", "tier:3"))],
+    "If your Press and Strike both hit the same foe in one turn, the Strike deals +2 damage": [P("dmg", n=2, on="strike", **iff("tPressed"))],
+    "From Tier III, while bloodied, your Unarmed Strikes get +1 to hit": [P("hit", n=1, on="strike", **iff("tag:Unarmed", "bloodied", "tier:3"))],
+    "From Tier V, keep going while each one drops, up to your Tier Strikes in all": [rider("Terrible Sight", set={"chain": "T"}, **iff("tier:5"))],
+    "From Tier V, a foe it drops can't be Rescued or return, and you get a breath back for it even if you have some left":
+        [rider("Sever Rock", noReturn=1, breathBack=1, **iff("tier:5"))],
     "Your first Strike each fight deals extra damage equal to your Tier": [P("edge", n="T", on="strike", **iff("first"))],
-    "After a Press hit with a kick this turn, your Strike ignores 1 more Armor": [P("pierce", n=1, on="strike", **iff("pressHit"))],
     "A Strike that costs 2 breaths, and you need both": [A(kind="strike", breaths=2)],
     "It deals extra damage equal to your Tier, and if it hits, the target has no Armor for the rest of the fight": [A(dmg="T", sunderAll=1)],
     "While you're winded, your Strikes still deal +2 damage": [P("edge", n=2, on="strike", **iff("winded"))],

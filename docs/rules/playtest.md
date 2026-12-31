@@ -4490,6 +4490,31 @@ The same test as [the tidy-up](#five-elements-tidied-up): how many more fights i
 python3 tools/combat-sim/five_elements.py 400 45 alone
 ```
 
+## Pattram Sword Hand as an oak
+
+On 31 December 2026 [Pattram Sword Hand](styles.md#pattram-sword-hand) became an oak with three pairs of limbs, one pair for each breath. Of its 32 abilities 20 are left: ten went into others and two are gone. The test compares fighters with the same XP: 12, 20, 37, 55 and 76 at Tiers I to V, with the Form and Might 3.
+
+Wins in 100. Each fighter fought 900 times in each kind of fight, which is good to about 2 points.
+
+| Fighter | Party I | II | III | IV | V | Alone I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| First breath, left | 64 | 70 | 72 | 72 | 83 | 73 | 73 | 88 | 63 | 79 |
+| Killing School branch, before | 64 | 73 | 72 | 74 | 80 | 73 | 74 | 88 | 83 | 69 |
+| First breath, right | 64 | 72 | 70 | 70 | 82 | 72 | 73 | 79 | 65 | 72 |
+| Edge of the Hand branch, before | 65 | 69 | 66 | 69 | 82 | 72 | 69 | 67 | 62 | 70 |
+| Second breath | 64 | 68 | 70 | 76 | 80 | 70 | 69 | 87 | 86 | 72 |
+| Last breath | 64 | 70 | 70 | 74 | 82 | 74 | 72 | 86 | 85 | 85 |
+| Low Oak branch, before | 63 | 70 | 67 | 72 | 85 | 73 | 73 | 83 | 82 | 86 |
+| First breath, then last | 65 | 73 | 72 | 75 | 86 | 77 | 78 | 90 | 87 | 89 |
+| Sword Law | 68 | 73 | 71 | 72 | 85 | 87 | 84 | 83 | 82 | 89 |
+
+- **It's level with the old tree** in a party.
+- **Alone, buying breath back matters most.** At Tier IV a fighter with only the first breath's limbs wins 63 to 65, because *Sever Rock* burns two breaths and nobody else can finish the fight. The old Edge of the Hand had the same problem. If that's too low at the table, let *Sever Rock* cost one breath (not tested).
+- **The quickest way to the capstone is 46 XP** with the Form (50 before). The whole tree is 102.
+- **Not played by the script:** features, *Disarming Chop*, *Killer's Stare*, *Last Strength* and being Immobile.
+
+`python3 tools/combat-sim/pattram_oak.py 900` runs the table for both trees. `pattram.py` still plays the old branches one by one.
+
 ## Areas against mobs
 
 Until 30 December 2026 an area Strike dealt half damage to a mob, like to anyone else, and took one extra body. A strong Strike at one foe then killed more of a mob than a Wide Arc did. Now a hero's area Strikes deal full damage to mobs, and *Grass Before the Scythe*, which used to do that for Wide Arc, takes one more body from each mob instead.
