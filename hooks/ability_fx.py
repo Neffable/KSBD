@@ -1218,6 +1218,9 @@ LINKS = [
 # Abilities play.js has written out by hand and looks up by name (u.has): full
 # there, so no records are read for them, or they would count twice.
 CODED = {
+    # the art of Space and the crossings
+    "Open Cut", "Tied Together", "Wrong Door", "The Door Stays Open", "The Room Between", "The Long Hall", "Here and There", "There Is No Distance",
+    "The Long Look", "Heart in Hand",
     "Clean Line",
     "No Form at All",
     "Two Steps", "Steady Grip", "No Hesitation",
@@ -1855,6 +1858,17 @@ def out_of_fight(s):
     return bool(STORY.search(s)) and not re.search(r"\b(once a fight|Strike|Press)\b", s)
 
 
+# what play mode does for the actives of the art of Space and the crossings, by name
+ART_OWN = {
+    "The Room Between": {"once": "fight", "fx": [{"x": "space", "k": "room"}]},
+    "The Long Hall": {"fx": [{"x": "space", "k": "hall", "r": 2}]},
+    "Here and There": {"once": "fight", "fx": [{"x": "space", "k": "both", "r": 3}]},
+    "There Is No Distance": {"once": "fight", "fx": [{"x": "space", "k": "none"}]},
+    "The Long Look": {"fx": [{"x": "space", "k": "look"}]},
+    "Heart in Hand": {"atk": {"kind": "strike", "art": 1, "reach": 3, "ignCover": 1, "pierce": "all"}},
+}
+
+
 def compile_all(data):
     """Every ability in the creator data -> {name: spec}, plus a coverage report."""
     out, report = {}, []
@@ -1950,6 +1964,21 @@ def compile_all(data):
         spec = put(sp["name"], verb["type"], verb.get("slot"), verb.get("cost"), sp["text"], "spell", tree="Art:" + key, verb=verb["name"])
         spec["verb"] = verb["name"]
         spec["col"] = colours[key.split("|")[1]]
+    # the art of Space and the crossings run from play.js (Space's art, "space" records)
+    for sub, nodes in art["arts"].items():
+        for n in nodes:
+            spec = put(n["name"], n["type"], n["slot"], n["cost"], n["text"], "spell", n["of"], "Art:" + sub)
+            spec["col"] = colours[sub]
+            if n["half"] == "Keystone":
+                spec["key"] = 1
+            if n["type"] == "Active":
+                spec.update(ART_OWN[n["name"]], verb="own")
+    for x in art["crossings"]:
+        spec = put(x["name"], x["type"], x["slot"], x["cost"], x["text"], "spell", tree="Art:" + "|".join(x["words"]), verb=x["verb"])
+        spec["col"], spec["verb"] = x["colours"][0], x["verb"]
+        if x["forbidden"]:
+            spec["col2"] = x["colours"][1]
+        spec.update(ART_OWN[x["name"]])
     for f in art["forms"]:
         put(f["name"], "Form", f.get("slot"), None, f["text"], "art form", tree="Art", bonus=f.get("bonus"))
     for m in data["relics"]["materials"]:  # the creator's turn plan calls it "Heartsblood trait"

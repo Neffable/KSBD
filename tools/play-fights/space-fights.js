@@ -1,0 +1,69 @@
+// What the art of Space is worth in a fight: a White Hand who puts some XP into it, against the same White Hand
+// who puts that XP elsewhere ("Spend it all for me") or nowhere. The computer plays everybody, and every version meets
+// the same foes with the same dice. The other three heroes are the creator's Cutter, Iron Monk and Wall of Throne.
+// usage: mkdocs build -d /tmp/site && node tools/play-fights/space-fights.js /tmp/site <Tier 3-5> [fights] [difficulty]
+//        ONLY=<part of a version's name>, SOLO=1 is the White Hand alone, JOBS=<n> browsers at once (default 4), SEED=<n>, HALO=<0-5> is what they carry in from the last fight
+//        ALL=1 fills the loadout with their other spells and abilities as well, CROWD=1 makes the other three Juggernauts, who hit everybody at Close
+// The White Hand has only six tenths of the Tier's XP before the choice, or there'd be nothing left to buy elsewhere.
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
+const root = process.argv[2], T = +process.argv[3] || 5, N = +process.argv[4] || 100, LVL = process.argv[5] || 'deadly', JOBS = +process.env.JOBS || 4, SEED = +process.env.SEED || 1, SOLO = !!process.env.SOLO;
+const XP = [0, 12, 25, 62, 100, 150][T], CORE = Math.round(XP * 0.6), HALO = +process.env.HALO || 0, ups = ['Open Cut', 'Tied Together', 'Wrong Door', 'The Door Stays Open'], key = ups.concat('Here and There');
+let V = { none: { xp: 19 }, elsewhere: { xp: 19, rest: 1 }, upgrades: { xp: 19, arts: ups }, 'Open Cut': { xp: 19, arts: ['Open Cut'] }, 'Tied Together': { xp: 19, arts: ['Tied Together'] }, 'Wrong Door': { xp: 19, arts: ['Wrong Door'] },
+  'Room and Hall': { xp: 19, arts: ['Wrong Door', 'Open Cut', 'The Room Between', 'The Long Hall'] }, 'Heart in Hand': { xp: 19, words: ['Flesh'], arts: ['Heart in Hand'] }, 'Flesh alone': { xp: 19, words: ['Flesh'] } };
+if (T >= 4) Object.assign(V, { 'none, 33 XP': { xp: 33 }, 'elsewhere, 33 XP': { xp: 33, rest: 1 }, keystone: { xp: 33, arts: key } });
+if (T >= 5) Object.assign(V, { 'the last secret': { xp: 33, arts: key.concat('There Is No Distance') }, 'the last secret, always': { xp: 33, arts: key.concat('There Is No Distance'), always: 1 } });
+Object.keys(V).forEach(k => { if (process.env.ONLY && !process.env.ONLY.split('|').some(o => k.includes(o))) delete V[k]; });
+function served(js) {
+  const swap = (a, b) => { if (js.split(a).length !== 2) throw new Error('space-fights.js: play.js no longer has "' + a + '" once'); js = js.replace(a, b); };
+  swap('RNG.queue.shift() : Math.random()', 'RNG.queue.shift() : window.__dice()');
+  swap('G.round += 1;', "G.round += 1; if (G.round > 60) { G.over = 'stuck'; break; }");
+  swap('function render() {', 'function render() { if (G && !G.over && window.__fast) return;');
+  swap('if (shy.length > 1 && ', 'if (window.__always && fs.length > 1 || shy.length > 1 && ');
+  return js;
+}
+const dice = () => { let a = 1; window.__seed = x => { a = x | 0; }; window.__dice = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
+const srv = http.createServer((q, s) => { let p = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (fs.existsSync(p) && fs.statSync(p).isDirectory()) p = path.join(p, 'index.html'); if (!fs.existsSync(p)) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': p.endsWith('.js') ? 'text/javascript' : p.endsWith('.css') ? 'text/css' : 'text/html' }); if (/assets\/play\.js$/.test(p)) return s.end(served(fs.readFileSync(p, 'utf8'))); fs.createReadStream(p).pipe(s); }).listen(0, async () => {
+  const b = await chromium.launch(), base = 'http://localhost:' + srv.address().port, errs = [];
+  // the heroes, in ten different makes
+  const c = await b.newPage(); await c.addInitScript(dice); await c.goto(base + '/rules/creator/');
+  const made = await c.evaluate(({ V, T, XP, CORE, ALL, CROWD }) => {
+    const K = KSBDCreator; Math.random = window.__dice; const out = [];
+    const start = (i, name, xp) => { K.use(K.blank()); K.template(K.templates[i]); Object.assign(K.S, { name, tier: T, xpEarned: xp }); K.normalize(); };
+    for (let m = 0; m < 10; m++) {
+      const mates = [0, 1, 3].map((i, k) => { window.__seed(m * 100 + i); start(CROWD ? 2 : i, 'Mate ' + k, XP); if (CROWD) { K.S.discipline = 'Juggernaut'; K.S.abilities = {}; K.normalize(); } K.spend(); if (CROWD && K.disc().name !== 'Juggernaut') throw new Error('no Juggernaut'); return K.snapshot(); }), white = {};
+      Object.keys(V).forEach(n => {
+        const v = V[n]; window.__seed(m * 100 + 77); start(4, 'White', CORE); K.S.form = 'art:White'; if (!K.knows('Open')) K.S.words.push('Open'); K.normalize();
+        // the core: what "Spend it all for me" buys without the art of Space
+        const arts = K.D.art.arts, cr = K.D.art.crossings; K.D.art.arts = {}; K.D.art.crossings = []; K.spend(); K.D.art.arts = arts;
+        if (v.rest) { K.S.xpEarned = CORE + v.xp; K.spend(); } K.D.art.crossings = cr;
+        K.S.xpEarned = XP; if (v.words) { K.S.artRoads = { 'Red-White': { road: 'Sign a contract' } }; K.S.words.push(...v.words); }
+        // the loadout: the new abilities, then the spells of Space, so that the upgrades get used
+        const act = (v.arts || []).filter(a => K.artNode(a).type !== 'Upgrade'); K.S.arts = (v.arts || []).slice(); K.S.loadout = act.map(a => 'x:' + a).concat(['s:Cut|Space', 's:Bind|Space', 's:Open|Space', 's:Turn|Space'], ALL ? K.S.loadout : []).filter((x, i, l) => l.indexOf(x) === i).slice(0, K.maxLoadout); K.normalize();
+        const lost = (v.arts || []).filter(a => !K.S.arts.includes(a)); if (lost.length) throw new Error(n + ' lost ' + lost); white[n] = K.snapshot();
+        white[n].left = K.xpLeft();
+      });
+      out.push({ mates, white });
+    }
+    return out;
+  }, { V, T, XP, CORE, ALL: !!process.env.ALL, CROWD: !!process.env.CROWD }); await c.close();
+  if (process.env.V) Object.keys(V).forEach(n => console.log(n, made[0].white[n].left, made[0].white[n].loadout.join(', ')));
+  const res = {}, todo = []; Object.keys(V).forEach(n => { res[n] = []; }); for (let i = 0; i < N; i++) Object.keys(V).forEach(n => todo.push([n, i]));
+  await Promise.all(Array.from({ length: JOBS }, async () => {
+    const p = await (await b.newContext()).newPage(); p.on('pageerror', e => errs.push(e.message)); await p.addInitScript(dice); await p.goto(base + '/rules/play/'); await p.evaluate(() => { window.__fast = true; Math.random = window.__dice; localStorage.setItem('ksbd-play-map3d', 'off'); });
+    while (todo.length) {
+      const [n, i] = todo.shift(), m = made[i % 10], heroes = [m.white[n]].concat(SOLO ? [] : m.mates);
+      const r = await p.evaluate(async ({ heroes, LVL, T, seed, always, HALO }) => {
+        window.__always = always; window.__seed(seed); const roster = {}, party = {}; heroes.forEach((h, k) => { h.id = 'h' + k; roster[h.id] = h; party['c:' + h.id] = 'ai'; });
+        localStorage.setItem('ksbd-play-roster-v1', JSON.stringify(roster)); const K = KSBDPlay; K.ui.setup.party = party; K.ui.setup.mode = heroes.length === 1 ? 'solo' : 'party';
+        const foes = K.fights.roll(LVL, { n: heroes.length, T }); K.ui.setup.fb = { foes, map: '', lvl: LVL, id: '', name: '' }; window.__seed(seed + 5); K.setup({ party, enc: 'fb', ask: false, speed: 0, halo: Object.fromEntries(Object.keys(party).map(k => [k, HALO])) });
+        const t0 = Date.now(); while (!K.state().over && Date.now() - t0 < 30000) await new Promise(r => setTimeout(r, 4));
+        const G = K.state(), pcs = G.units.filter(u => u.side === 'pc' && /^c:h/.test(u.key || '')); return { win: G.over === 'win', over: G.over || 'time', rounds: G.round, foes: G.units.filter(u => u.side !== 'pc').length, hp: pcs.reduce((s, u) => s + Math.max(0, u.HP) / u.maxHP, 0) / pcs.length, log: G.log.map(l => l.text || l.t || l.html || '').join('\n') };
+      }, { heroes, LVL, T, HALO, seed: Math.imul(SEED * 100000 + i, 2654435761) | 0, always: !!V[n].always });
+      r.i = i; r.used = (V[n].arts || []).filter(a => r.log.includes(a)); delete r.log; res[n].push(r);
+    }
+  }));
+  console.log('Tier ' + T + ', ' + (SOLO ? 'alone' : 'party of four') + ', ' + LVL + ', ' + N + ' fights each, Halo ' + HALO + ' to start');
+  Object.keys(res).forEach(n => { const a = res[n], pc = f => Math.round(100 * a.reduce((s, r) => s + f(r), 0) / a.length), u = {}; a.forEach(r => r.used.forEach(x => { u[x] = (u[x] || 0) + 1; }));
+    console.log(n.padEnd(24), String(pc(r => +r.win)).padStart(3) + '% won,', String(pc(r => r.hp)).padStart(3) + '% HP left,', (a.reduce((s, r) => s + r.rounds, 0) / a.length).toFixed(1), 'rounds', a.filter(r => !/win|lose/.test(r.over)).length || '', Object.keys(u).map(x => x + ' ' + u[x]).join(', ')); });
+  errs.slice(0, 3).forEach(e => console.log('page error: ' + e)); await b.close(); srv.close(); process.exit(0);
+});
