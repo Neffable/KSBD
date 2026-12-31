@@ -103,7 +103,7 @@ const srv = http.createServer((q, s) => {
     }, [nodes, form, loadout, more]);
     await p.reload(); await p.waitForTimeout(300);
     await p.locator('#ksbd-creator .kc-step').nth(1).click(); // any press saves the build as the page now reads it
-    const out = await p.evaluate(key => { const s = JSON.parse(localStorage[key]), h = Object.values(JSON.parse(localStorage['ksbd-play-roster-v1'] || '{}')).find(x => x.name === 'Old Hand'); return { nodes: s.nodes, form: s.form, loadout: s.loadout, newRoads: s.newRoads, newWeb: s.newWeb, newRings: s.newRings, newSea: s.newSea, newPoint: s.newPoint, newWings: s.newWings, newMoon: s.newMoon, newFlake: s.newFlake, newOak: s.newOak, newSpiral: s.newSpiral, newStairs: s.newStairs, newPalms: s.newPalms, newShard: s.newShard, play: h && { form: h.form, clan: h.clan, abil: h.abil, actions: h.plan.actions.map(x => x.name) } }; }, key);
+    const out = await p.evaluate(key => { const s = JSON.parse(localStorage[key]), h = Object.values(JSON.parse(localStorage['ksbd-play-roster-v1'] || '{}')).find(x => x.name === 'Old Hand'); return { nodes: s.nodes, form: s.form, loadout: s.loadout, newRoads: s.newRoads, newWeb: s.newWeb, newRings: s.newRings, newSea: s.newSea, newPoint: s.newPoint, newWings: s.newWings, newMoon: s.newMoon, newFlake: s.newFlake, newOak: s.newOak, newSpiral: s.newSpiral, newRain: s.newRain, newStairs: s.newStairs, newPalms: s.newPalms, newShard: s.newShard, play: h && { form: h.form, clan: h.clan, abil: h.abil, actions: h.plan.actions.map(x => x.name) } }; }, key);
     await c.close(); return out;
   };
   const full = ['root', 'Chariot Sprint', 'Never Tires', 'Run It Down', 'Herd Sense', 'Close and Pin', 'Without Harm', 'Quelling Finger', 'Quarry Taken', 'Constitution', 'Hardship', 'Store the Breath', 'Evil-Quelling Fist', 'cap'];
@@ -204,6 +204,15 @@ const srv = http.createServer((q, s) => {
   old = await oldSave({ [FS]: ARMS }, FS); A.deepEqual(old.nodes[FS], ARMS); A.equal(old.newFlake, false); // one whole arm, across the ring, and out to the next tip
   A.deepEqual((await oldSave({ [FS]: ['root', 'High Ground Always', 'Weightless Blade', 'Snow Settles', 'Descend'] }, FS)).nodes[FS], ['root', 'Descend']); // two on the ring can't hold each other up
   A.deepEqual((await oldSave({ [FS]: ['root', 'Descend', 'Fall on Them', "Wind's Ear", 'Weightless Blade', 'Flight'] }, FS)).nodes[FS], ['root', 'Descend', 'Fall on Them', "Wind's Ear", 'Weightless Blade']); // right round the ring, but no tip without its arm
+  // Sword Souls as a rain of swords (31 December 2026): the Form stays, and so does what Blades That Drink needs. Each sword opens the two below it
+  const SS = 'Sword Souls', MB = 'Murderous Blade', FALL = ['root', 'Spinning Ward', 'Quick Whistle', 'Red God', 'Drive Into the Sea', 'Blades in Orbit', 'Woven Steel', 'Turn All Edges', 'Crushing Weight', 'cap'];
+  old = await oldSave({ [SS]: ['root', 'Quick Whistle', 'A Lifted Hand', 'Ride the Blade', 'Drive Into the Sea'] }, SS + '::Ride the Blade', ['t:' + SS + ':Drive Into the Sea'], { rain: undefined });
+  A.deepEqual(old.nodes[SS], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newRain, true); A.equal(old.play.form, 'Answering Blade');
+  old = await oldSave({ [SS]: ['root', 'Death Poetry', 'Scatter the Field', 'Hungry Steel'], [MB]: ['root', 'Taste', 'Blades That Drink'] }, SS, [], { rain: undefined });
+  A.deepEqual(old.nodes, { [SS]: ['root', 'Death Poetry', 'Scatter the Field'], [MB]: ['root', 'Taste', 'Blades That Drink'] }); A.equal(old.newRain, true);
+  old = await oldSave({ [SS]: ['root'] }, SS, [], { rain: undefined }); A.equal(old.newRain, false);
+  old = await oldSave({ [SS]: FALL }, SS); A.deepEqual(old.nodes[SS], FALL); A.equal(old.newRain, false); // two great swords open the capstone
+  A.deepEqual((await oldSave({ [SS]: ['root', 'Death Poetry', 'Red God', 'Many Edges'] }, SS)).nodes[SS], ['root', 'Death Poetry']); // not below it
   // Diamond Soul as a shard (31 December 2026): the same, and a facet opens those it touches, beside it too
   const DS = 'Diamond Soul', UPWARD = ['root', 'Facets', 'Hardness', 'Thirty Thousand Years', 'Cut From One Stone', 'Unbreakable', 'One Stone', 'cap'];
   old = await oldSave({ [DS]: ['root', 'Facets', 'Hardness', 'Thrown Skin', 'Lend the Skin', 'Wide Wall'] }, DS, ['t:' + DS + ':Lend the Skin'], { shard: undefined });
