@@ -5,4 +5,5 @@
 - *Hardness* lets you sink into the ground from Tier III, if you know the Word Stone.
 - *Lend the Skin* reaches allies at Short from Tier IV, and with *One Stone* two people can wear your skin from Tier V.
 - *Unbreakable* hurts whoever hit you from Tier V.
+- *Stone Embrace*, *Ancient as Stone* and *Gaze of the Worldstone* are gone.
 - If you already have a Diamond Soul fighter, they keep Gem Skin and get back the XP they spent on the rest, so you can choose again.
