@@ -107,25 +107,96 @@
   function unpick() {
     document.querySelectorAll(".is-picked").forEach(function (x) { x.classList.remove("is-picked"); });
   }
-  function pick(link) {
+  var glow = side && side.querySelector(".ktree-glow");
+  function each(css, f) { if (glow) glow.querySelectorAll(css).forEach(f); }
+  function lit(id, name) { each('[data-for="' + id + '"]', function (x) { x.classList.add(name); }); }
+  function dark(name) { each("." + name, function (x) { x.classList.remove(name); }); }
+  // an ability, what it needs (solid) and what it opens (dashed), with the ways between them
+  function near(id) {
+    ["is-near", "is-need", "is-open"].forEach(dark);
+    if (!id) return;
+    lit(id, "is-near");
+    each('[data-from="' + id + '"]', function (x) { x.classList.add("is-open"); lit(x.dataset.to, "is-open"); });
+    each('[data-to="' + id + '"]', function (x) { x.classList.add("is-need"); lit(x.dataset.from, "is-need"); });
+  }
+  function pick(link, step) {
     var card = cardOf(link);
     unpick();
     if (!card) return;
     card.classList.add("is-picked");
-    links.forEach(function (x) { if (x.hash === link.hash) x.classList.add("is-picked"); });
+    lit(link.hash.slice(1), "is-picked");
     var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     card.scrollIntoView({ block: "center", behavior: still ? "auto" : "smooth" });
-    history.replaceState(null, "", link.hash);
+    history[step ? "pushState" : "replaceState"](null, "", link.hash); // Back returns from a "Needs" link
   }
+  // The row of the tree you're reading glows: the last heading above the middle of the window
+  function follow() {
+    var parts = [], waiting = false, now = null;
+    side.querySelectorAll("h2").forEach(function (h) {
+      if (h.closest(".ktree-side__map")) return;
+      var ids = [], el = h;
+      while ((el = el.nextElementSibling) && el.tagName !== "H2") {
+        if (/^(form|capstone)-text$/.test(el.id)) ids.push(el.id);
+        el.querySelectorAll(".kx-node h3").forEach(function (x) { ids.push(x.id); });
+      }
+      parts.push({ head: h, ids: ids });
+    });
+    function look() {
+      waiting = false;
+      if (!beside()) return;
+      var root = document.documentElement, here = parts[0];
+      parts.forEach(function (p) { if (p.head.getBoundingClientRect().top < innerHeight * 0.45) here = p; });
+      if (innerHeight + scrollY >= root.scrollHeight - 4) here = parts[parts.length - 1];
+      if (here === now) return;
+      now = here;
+      dark("is-row");
+      here.ids.forEach(function (id) { lit(id, "is-row"); });
+    }
+    function soon() { if (!waiting) { waiting = true; requestAnimationFrame(look); } }
+    window.addEventListener("scroll", soon, { passive: true });
+    window.addEventListener("resize", soon);
+    look();
+  }
+  // The bar over the text: the site's menu, and the list of styles
+  function hop() {
+    var menu = document.querySelector(".kx-hop__menu"), all = document.querySelector(".kx-hop__all");
+    menu.addEventListener("click", function () {
+      var open = document.documentElement.classList.toggle("kx-menu");
+      menu.setAttribute("aria-expanded", String(open));
+      window.dispatchEvent(new Event("resize")); // the theme measures the menu's height
+    });
+    document.addEventListener("click", function (e) { if (!all.contains(e.target)) all.open = false; });
+    all.addEventListener("keydown", function (e) { if (e.key === "Escape" && all.open) { all.open = false; all.querySelector("summary").focus(); } });
+    all.addEventListener("toggle", function () { var on = all.querySelector("[aria-current]"); if (all.open && on) on.parentNode.scrollTop = on.offsetTop - 80; });
+  }
+  // in the popup, what an ability needs opens that one's popup
+  pop.addEventListener("click", function (e) {
+    var a = e.target.closest(".kx-node__to");
+    var to = a && [].find.call(links, function (x) { return x.hash === a.hash && x.offsetParent; });
+    if (to) { e.preventDefault(); to.click(); }
+  });
   roles();
   if (side) {
     wide.addEventListener("change", function () { unpick(); if (pop.matches(":popover-open")) pop.hidePopover(); roles(); });
     links.forEach(function (link) {
       var card = cardOf(link);
       if (!card) return;
-      card.addEventListener("pointerenter", function () { if (beside()) link.classList.add("is-near"); });
-      card.addEventListener("pointerleave", function () { link.classList.remove("is-near"); });
+      var id = link.hash.slice(1);
+      [card, link].forEach(function (el) {
+        ["pointerenter", "focusin"].forEach(function (on) { el.addEventListener(on, function () { if (beside()) near(id); }); });
+        ["pointerleave", "focusout"].forEach(function (off) { el.addEventListener(off, function () { near(); }); });
+      });
     });
+    side.querySelectorAll(".kx-node__to").forEach(function (a) {
+      a.addEventListener("click", function (e) {
+        if (!beside() || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        e.preventDefault();
+        near();
+        pick(a, true);
+      });
+    });
+    follow();
+    hop();
   }
   links.forEach(function (link) {
     link.addEventListener("keydown", function (e) {
