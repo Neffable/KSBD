@@ -19,7 +19,7 @@ const ok = (c, what) => { if (!c) { bad++; console.log('FAIL', what); } };
     const said = [], at = {}; let n = 0;
     for (const t0 = Date.now(); Date.now() - t0 < 45000;) {
       const s = await st(), t = await pg.locator('.kp-coach p').first().innerText();
-      if (t && said[said.length - 1] !== t) { said.push(t); at[t.slice(0, 12)] = s; if (SHOTS && wager === 'first') { await pg.waitForTimeout(400); await pg.screenshot({ path: path.join(SHOTS, where + '-' + String(++n).padStart(2, '0') + '.png') }); } }
+      if (t && said[said.length - 1] !== t) { said.push(t); at[t.slice(0, 12)] = await st(); if (SHOTS && wager === 'first') { await pg.waitForTimeout(400); await pg.screenshot({ path: path.join(SHOTS, where + '-' + String(++n).padStart(2, '0') + '.png') }); } }
       if (await pg.evaluate(() => !document.getElementById('ksbd-play').classList.contains('kp-tut-hold'))) break; // the free part
       const next = pg.locator('[data-coach="next"]'), hi = pg.locator('.kp-tut-hi');
       if (await next.count()) { if (await pg.locator('.kp-coach p').first().innerText() === t) await tap(next); continue; } // only once it's been read
