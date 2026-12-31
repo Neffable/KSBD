@@ -737,8 +737,9 @@ if not KEYS_OLD:
 
 # Cross-style combos (styles.md#attack-tags): a Form's build plus tagged
 # passives from a second style, which work in any Form. Each entry: the base
-# build and the dip's numbers. "Same bonus, best one" (styles.md#same-bonus-
-# best-one): for the same kind of bonus from two styles, only the bigger counts.
+# build and the dip's numbers. Bonuses from two styles add up (styles.md#bonuses-
+# add-up). "Best one" was the rule until 31 December 2026: only the bigger of the same kind counted.
+# stacking.py charges the XP for the second style.
 SAME_KIND = ('edge', 'pen', 'dmg', 'dmg_press', 'line', 'first', 'allin', 'bloodied_dmg')
 COMBOS = {
     # Bladed fists: Naked Instrument (+1 damage) and Iron Wrist (ignore 1 Armor).
@@ -3530,7 +3531,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 if m.get('first_touch') and not foes_acted:
                     d += m['first_touch']
                 if wn and not winded:
-                    d += max(0, wn['edge'] - m.get('edge', 0))  # same bonus, best one
+                    d += wn['edge']
                 if m.get('eight') and a.F >= 8:
                     d += m['eight']
                 if m.get('over_dmg'):
@@ -5294,10 +5295,10 @@ CARRIED = ['Pankrash', 'Empty Palms', 'Krayu Mat, twin soul', 'Pattram Sword Han
 
 def carrying(way):
     """Another fist style with Kindled Flesh as a second Form: light the fire, then an action to change
-    to the first. +2 damage (same bonus, best one), the usual three meals, and none of the tree's other nodes."""
+    to the first. +3 damage on top of the Form's own, the usual three meals, and none of the tree's other nodes."""
     def build(T):
         b = way(T)
-        return dict(b, edge=max(b.get('edge', 0), STRENGTH[0]), furnace=dict(fuel=4, meals=3, carried=True))
+        return dict(b, edge=b.get('edge', 0) + STRENGTH[0], furnace=dict(fuel=4, meals=3, carried=True))
     return build
 
 
@@ -5415,7 +5416,7 @@ WIDE = {
     'the same, old texts': lambda T: dict(hp_t=6 if T >= 5 else 4, flame0=3 if T >= 5 else 2, skin=0.5, skin_off=4, many=True,
                                     **{'def': 2 if T >= 5 else 1}, **(dict(miss_flame=3) if T >= 5 else {})),
 }
-BEST = SAME_KIND + ('first_boon', 'skin', 'skin_off')
+BEST = ('skin', 'skin_off')
 
 
 class Depth(int):

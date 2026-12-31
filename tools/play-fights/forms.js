@@ -69,9 +69,9 @@ const srv = http.createServer((q, s) => {
     return out;
   }, who.id);
   A.deepEqual([...new Set(bad)], []);
-  // Demon Flips the Cart's fire stays lit in every other Form: its strength (the best of the styles' damage, 3 at
-  // least with the fists, less what a Form like Road Stance takes off), and its hunger. Ki Rata shuts out the strength.
-  // Damage on the card that only a blade gets (Sword Law's Form) is lost by these fists, so it comes off the 3.
+  // Demon Flips the Cart's fire stays lit in every other Form: its strength (3 damage with the fists, on top of whatever
+  // that Form gives), and its hunger. Ki Rata shuts out the strength.
+
   const fire = await p.evaluate(async id => {
     const K = KSBDPlay, X = K._t, key = 'c:' + id, h = K.heroes[key], out = [];
     K.setup({ party: { [key]: 'ai' }, enc: 'bridge', ask: false, speed: 0, wounds: {}, seen: { [key]: 1 }, tier: 0 });
@@ -79,9 +79,8 @@ const srv = http.createServer((q, s) => {
     const edge = () => X.gsum(u, 'edge', 'strike', null, {}).n;
     for (const f of h.alts.map(a => a.form).filter(f => f !== 'Kindled Flesh')) {
       await X.changeForm(u, 'Kindled Flesh'); X.setFire(u, true); u.fuel = 3; await X.changeForm(u, f); u.atags = ['Unarmed'];
-      const lost = u.gp.reduce((n, c) => c.x === 'edge' && c.inNumbers && [].concat(c.tag || []).includes('Bladed') ? n + (+c.n || 0) : n, 0);
       const on = edge(); await X.burnFuel(u); const fuel = u.fuel; u.lit = false; const off = edge();
-      if (fuel !== 2 || (f === 'Single Point' ? on !== off : on < Math.min(3 - lost, off + 3) || on < off || on > off + 3)) out.push([f, off, on, fuel].join(' '));
+      if (fuel !== 2 || (f === 'Single Point' ? on !== off : on !== off + 3)) out.push([f, off, on, fuel].join(' '));
     }
     return out;
   }, who.id);

@@ -1609,19 +1609,17 @@
   // Flat bonuses from techniques (parsed from the rules text by the build hook).
   // Discipline passives always count, and so do the passives of every tree you own
   // (tagged ones if your weapon's attacks carry the tag). A Form and the upgrades of a
-  // Form count only while you stand in it. Damage ("edge" here and in saved characters) from two styles doesn't add up: only
-  // the biggest style total counts (styles.md#same-bonus-best-one).
+  // Form count only while you stand in it. Bonuses from different styles add up (styles.md#bonuses-add-up). Damage is
+  // "edge" here and in saved characters.
   function techBonuses() {
     var tot = { def: 0, armor: 0, guard: 0, edge: 0, hpPerTier: 0 }, src = { def: [], armor: [], guard: [], edge: [], hpPerTier: [] };
-    var styleEdge = {};
-    function add(b, name, style) {
+    function add(b, name) {
       if (!b) return;
       if (b.cond === "unarmoured" && S.armour !== "None") return;
       if (b.tag && !tagOk(b)) return; // Law of Shape
       if (b.from3) b = S.tier >= 3 ? merge(b.from3, Object.assign({}, b, { from3: undefined })) : b;
       Object.keys(tot).forEach(function (k) {
         if (!b[k]) return;
-        if (k === "edge" && style) { (styleEdge[style] = styleEdge[style] || []).push(["+" + b[k] + " " + name, b[k]]); return; }
         tot[k] += b[k]; src[k].push("+" + b[k] + " " + name);
       });
     }
@@ -1655,24 +1653,17 @@
     if (ft) {
       // A stance swaps out the root Form and the upgrades of the root for its own effect and upgrades.
       var t = tree(ft), st = formStance(S.form), fi = formInfo(S.form);
-      add(fi.bonus, fi.name, ft);
+      add(fi.bonus, fi.name);
       t.nodes.forEach(function (n) {
         if (!has(ft, n.name) || n.type === "Stance") return;
         if (n.stanceOf ? n.stanceOf !== st : (st && n.upgrades === "root")) return;
         if (!tagOk({ tag: nodeTag(ft, n) })) return;
-        add(n.bonus, n.name, ft);
+        add(n.bonus, n.name);
       });
     } else if (artForm(S.form)) {
       add(artForm(S.form).bonus, artForm(S.form).name);
     }
-    travelling().forEach(function (x) { if (tagOk({ tag: x.tag })) add(x.node.bonus, x.node.name, x.tree); });
-    var best = null;
-    Object.keys(styleEdge).forEach(function (k) {
-      var sum = styleEdge[k].reduce(function (a, e) { return a + e[1]; }, 0);
-      if (!best || sum > best.sum) best = { sum: sum, items: styleEdge[k] };
-    });
-    if (best) best.items.forEach(function (e) { tot.edge += e[1]; src.edge.push(e[0]); });
-    if (Object.keys(styleEdge).length > 1 && best) src.edge.push("(best style only)");
+    travelling().forEach(function (x) { if (tagOk({ tag: x.tag })) add(x.node.bonus, x.node.name); });
     return { tot: tot, src: src };
   }
 
