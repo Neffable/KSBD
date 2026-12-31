@@ -129,13 +129,17 @@ def draw_shape(t, L):
     o.append(L["over"])
     for key, (d, fs, lines, fill, *pic) in (L.get("wedges") or {}).items():
         b, halo = L["boxes"][key], ""
-        if pic:  # the piece is a picture itself: its name is written over it
+        turn = pic.pop() if len(pic) == 3 else 0  # how far its name leans
+        if pic and pic[0]:  # the piece is a picture itself: its name is written over it
             o += pic
             halo = f' stroke="#0c0e12" stroke-width="{fs * 0.3:.1f}" stroke-linejoin="round" paint-order="stroke"'
         else:
             o.append(f'<path d="{d}" fill="{fill}" stroke="{GOLD if b["label"] else C["pl"]}" stroke-width="{(1.2 if small else 2) * (1.4 if b["label"] else 1)}"/>')
+            o += pic
+        lean = f' transform="rotate({turn} {b["x"] + b["w"] / 2:.1f} {b["y"] + b["h"] / 2:.1f})"' if turn else ""
+        top = b["y"] + (b["h"] - fs * 1.16 * len(lines)) / 2 if turn else b["y"] + 1  # a leaning name's box is taller than its lines
         for i, ln in enumerate(lines):
-            o.append(f'<text x="{b["x"] + b["w"] / 2:.1f}" y="{b["y"] + 1 + fs * (1.16 * i + .93):.1f}" text-anchor="middle" font-size="{fs}" font-weight="700"{halo} fill="{"#1c0f00" if fill.startswith("#fff") else "#fff" if key == "cap" else C["ft"]}">{escape(ln)}</text>')
+            o.append(f'<text x="{b["x"] + b["w"] / 2:.1f}" y="{top + fs * (1.16 * i + .93):.1f}" text-anchor="middle"{lean} font-size="{fs}" font-weight="700"{halo} fill="{"#1c0f00" if fill.startswith("#fff") else "#fff" if key == "cap" else C["ft"]}">{escape(ln)}</text>')
     if L.get("wedges"):  # the Tiers and the labels go over the pieces
         o.append(L["over"])
         return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" '
