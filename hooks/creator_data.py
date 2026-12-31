@@ -71,7 +71,7 @@ SENTENCES = ("text", "mechanicText", "upgrade", "talents", "mastery", "steps", "
 
 # Turn slots (combat.md#turn-slots): the part of a turn an ability spends.
 SLOTS = ("Strike", "Press", "Action", "Move", "Interrupt", "Free")
-TYPE_CELL = re.compile(r"^(\w+)(?: · ([A-Za-z +·]+?))?(?: \((\d+) Flame\))?(?: of (.+))?$")
+TYPE_CELL = re.compile(r"^(\w+)(?: · ([A-Za-z +·]+?))?(?: \((\d+)\+? Flame\))?(?: of (.+))?$")
 
 
 # Attack tags (equipment.md#attack-tags): a style passive tagged with one
@@ -116,6 +116,7 @@ OWN_WORDS = {
     "Pankrash Circle Fighting": r"\bStill\b|\bturn(?:ed)? a blow\b|\bsend a blow back\b",
     "Krayu Mat and Aguray Mat": r"\bWings show\b|\bWhole Form\b",
     "Demon Flips the Cart": r"\bthe fire (?:is lit|out)\b|\bFuel\b|\bburning empty\b|\byou Eat\b",
+    "Ki Rata": r".",  # all of it needs Single Point's Total Concentration
     "Leisure Kicks": r"\bContempt\b|\bkilling blow\b",
     "Flying Snow": r"\blight\b|\bDrift\b|\bcrash\b",
     "Shivering Arrow": r"\b[Dd]raw\b|\b[Dd]rawn\b|\bHold \d|\bfoes? you(?:'ve)? judged?\b|\bjudged foes\b",
@@ -442,7 +443,7 @@ def parse_disciplines(docs):
 
 TYPES = ("Passive", "Active", "Interrupt", "Gambit", "Upgrade", "Stance")
 COUNTS = {"one": 1, "two": 2, "three": 3, "four": 4}
-BRANCH = re.compile(r"^\*\*(?:Branch|Arm|Face): (.+?)\*\*(?: \((.+?)\))?\.(?: Keystone \*\*(.+?)\*\*\.)?$", re.M)  # Sword Law has a branch with no keystone
+BRANCH = re.compile(r"^\*\*(?:Branch|Arm|Face): (.+?)\*\*(?: \((.+?)\))?\.(?: Keystones? \*\*(.+?)\*\*(?: and \*\*(.+?)\*\*)?\.)?$", re.M)  # Sword Law has a branch with no keystone, Ki Rata one with two
 # The Shadow Arts is a web (styles.md#the-web): a ring of tricks with no keystone, then
 # parts where every Tier IV ability is one. "Moth clan" in a Needs cell is the clan you're in.
 WEB_BRANCH = re.compile(r"^\*\*Branch: (.+?)\*\*(?: \((.+?)\))?\.( Keystones at Tier IV\.)?$", re.M)
@@ -581,6 +582,8 @@ def parse_trees(docs, fname, kind):
                 br = {"name": plain(bm.group(1)), "theme": plain(bm.group(2) or ""), "keystone": None}
             else:
                 br = {"name": plain(bm.group(1)), "theme": plain(bm.group(2) or ""), "keystone": plain(bm.group(3)) if bm.group(3) else None}
+                if bm.re is BRANCH and bm.group(4):
+                    br["keystone2"] = plain(bm.group(4))
             for tier, name, typ, needs, eff in rows[1:]:
                 tc = type_cell(typ)
                 _need(tc and tc[0] in TYPES, where, f"the type of node {plain(name)}")
@@ -588,7 +591,7 @@ def parse_trees(docs, fname, kind):
                 _need(tc[0] == "Active" or tc[1] == {"Gambit": "Strike", "Interrupt": "Interrupt"}.get(tc[0]), where,
                       f"the attack tag of node {plain(name)} (Passive · Bladed, say)")
                 n = {"name": plain(name), "tier": roman(tier.strip()), "branch": bi, "type": tc[0], "slot": tc[1],
-                     "cost": tc[2], "upgrades": tc[3],
+                     "cost": tc[2], **({"costPlus": 1} if "+ Flame)" in typ else {}), "upgrades": tc[3],
                      "needs": _needs(needs), "text": plain(eff)}
                 if tc[4]:
                     n["tag"] = tc[4]
@@ -676,8 +679,6 @@ def parse_trees(docs, fname, kind):
             rules["origins"] = ["Human", "Devil"]
         if re.search(r"GM approval required", needs):
             rules["gmApproval"] = True
-        if "Passives and interrupts from your other styles don't work" in t["form"]["text"]:
-            rules["alone"] = True  # Ki Rata: nothing from other trees works in this Form
         m = re.search(r"Form costs (\d+) XP", needs)
         if m:
             rules["rootCost"] = int(m.group(1))
@@ -942,9 +943,10 @@ def link_trees(trees, fname_of, words=()):
                 continue
             if (t.get("currents") or t.get("wings") or t.get("hands") or t["name"] == "Sword Law") and not br["keystone"]:
                 continue
-            k = next((x for x in t["nodes"] if x["name"] == br["keystone"]), None)
-            _need(k and k["branch"] == bi and k["tier"] == 4, where, f"the keystone of branch {br['name']}")
-            k["keystone"] = True
+            for key in filter(None, (br.get("keystone2"), br["keystone"])):
+                k = next((x for x in t["nodes"] if x["name"] == key), None)
+                _need(k and k["branch"] == bi and k["tier"] == 4, where, f"the keystone of branch {br['name']}")
+                k["keystone"] = True
             if k.get("any"):
                 _need(sum(x["branch"] == bi and x is not k for x in t["nodes"]) >= k["any"]["n"], where, f"enough petals before {k['name']}")
         # Reachable: repeat until every node has some way in.
@@ -1016,7 +1018,7 @@ def parse_relics(docs):
             _need(tc and tc[0] in RELIC_TYPES, where, f"the type of power {plain(name)}")
             _need(tc[0] not in ("Active", "Legend") or slot_ok(tc[1]), where, f"the turn slot of power {plain(name)}")
             n = {"name": plain(name), "tier": roman(tier.strip()), "type": tc[0], "slot": tc[1],
-                 "cost": tc[2], "upgrades": tc[3],
+                 "cost": tc[2], **({"costPlus": 1} if "+ Flame)" in typ else {}), "upgrades": tc[3],
                  "needs": [] if plain(needs) in ("—", "-", "") else _needs(needs), "text": plain(eff)}
             if n["type"] == "Passive":
                 n["bonus"] = stat_bonus(n["text"])
