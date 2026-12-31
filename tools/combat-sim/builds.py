@@ -3471,6 +3471,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     if vt.get('reload'):
                         dizzy(a, t)  # Reload on the Beat
                 d += worth if says else 0
+                d += m.get('hungry_edge', 0) if getattr(t, 'bleeding', False) or t.HP <= t.maxHP // 2 else 0  # Hungry for Blood
+                d += m.get('area_dmg', 0) if m.get('arc') == 'full' else 0  # God of Shapes: Wide Arc loses nothing against one foe
                 d += min(a.T, len(at_close(enemies)) - (m['fearless'] != 'all')) if m.get('fearless') else 0  # Blade Without Fear
                 if m.get('circle_turn') and getattr(t, 'grip', None) is a:
                     d += m['circle_turn'].get('held', 0)  # Nothing Is Too Big
@@ -4601,7 +4603,7 @@ def area_strike(a, enemies, scale):
         if m.get('orbit'):
             a.swept = getattr(a, 'swept', []) + [e]
         d = max(1, blow + a.Edge + (m.get('dmg', 0) if ship else 0) + (a.T if r >= 20 else 0) - getattr(e, 'Armor', 0))
-        take(e, d if full or whole_on(m, e) else (d + 1) // 2)
+        take(e, (d if full or whole_on(m, e) else (d + 1) // 2) + m.get('area_dmg', 0))  # Grass Before the Scythe
         if e.mob is not None:
             e.mob = max(0, e.mob - 1 - mown(m))  # an area takes an extra body
         e.press = 0

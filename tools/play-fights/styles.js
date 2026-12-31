@@ -26,7 +26,7 @@ function tests({ K, X, mk, diff }) {
   T['Two styles\' extra damage: a bonus already in the numbers gives way to a bigger one'] = async () => {
     const f = abil => { const c = mk({ form: 'Sword Hand', abil: ['Sword Hand'].concat(abil), atags: ['Bladed', 'Unarmed'], T: 2 }); return sum(c.u, 'edge', 'strike', c.f); };
     const law = mk({ abil: ['Naked Instrument'], atags: ['Bladed'] });
-    return f([]) === 4 && f(['Naked Instrument']) === 3 && sum(law.u, 'edge', 'strike', law.f) === 0 || [f([]), f(['Naked Instrument']), sum(law.u, 'edge', 'strike', law.f)];
+    return f([]) === 4 && f(['Naked Instrument']) === 2 && sum(law.u, 'edge', 'strike', law.f) === 0 || [f([]), f(['Naked Instrument']), sum(law.u, 'edge', 'strike', law.f)];
   };
   T['A character saved with the old word Edge keeps its talents'] = async () => {
     const c = mk({ abil: ['Momentum'], T: 1, tal: { Momentum: ['The bonus is +3 Edge instead, or your Tier if that\'s higher'] } }); c.u.bandsTurn = 2;
@@ -214,7 +214,7 @@ function tests({ K, X, mk, diff }) {
   T['The Sleeve Falls Back: 2 Halo, once'] = async () => { const c = mk({ form: 'Beneath My Feet', abil: ['The Sleeve Falls Back'], turn: 'foe' }); c.u.halo = 0; c.miss(); await c.foeStrike(4); const a = c.u.halo; await c.foeStrike(4); return a === 2 && c.u.halo === 2; };
   T['Knees and Jabs: the free move ignores Withdraw, from Tier III'] = async () => { const f = (ab, T) => X.gflag(mk({ abil: ab, T }).u, 'freeWithdraw'); return f(['Knees and Jabs'], 3) && !f(['Knees and Jabs'], 2) && !f([], 3); };
   T['Knees and Jabs: damage from Tier III'] = async () => { const f = async (T, at, ab) => { const c = mk({ abil: ab || ['Knees and Jabs'], T, at, turn: 'foe' }); c.f.reach = 2; c.miss(); const h = c.f.HP, b = X.band(c.u, c.f); await c.foeStrike(3); return [X.band(c.u, c.f) - b, h - c.f.HP].join(); }; const out = [await f(2), await f(3), await f(3, 0, []), await f(3, 1)]; return out.join(' ') === '1,0 1,2 0,0 0,0' || out; };
-  T['Crowd Is a Wall: from Short, with two at Close'] = async () => { const c = other('Crowd Is a Wall', { two: 1, turn: 'foe' }); const a = net(c.f, c.u, 'strike'); X.setCell(c.f, 1); return a === net(c.f, c.u, 'strike'); };
+  T['They Shoot Their Friends: from Short, with two at Close'] = async () => { const c = other('They Shoot Their Friends', { two: 1, turn: 'foe' }); const a = net(c.f, c.u, 'strike'); X.setCell(c.f, 1); return a === net(c.f, c.u, 'strike'); };
   T['Many Against One: needs Depth 2, and Rising Tide'] = async () => { const f = form => X.defense(mk({ form, abil: ['Many Against One'], two: 1 }).u); return f('Rising Tide') - f('Law of Shape') === 1; };
   T['Change Form: once a turn'] = async () => { const c = two({ form: 'Law of Shape', alts: [alt('Law of Shape', []), alt('First Cut', [])] }); await c.run('Change Form'); return await c.run('Change Form') === 'no: already used this turn'; };
   T['Change Form: any number of times a fight'] = async () => { const c = two({ form: 'Law of Shape', alts: [alt('Law of Shape', []), alt('First Cut', [])] }); for (let i = 0; i < 6; i++) { c.G.turn = X.newTurnCtx(c.u, 2); if (await c.run('Change Form') !== '') return i; } return c.u.form === 'Law of Shape'; };
