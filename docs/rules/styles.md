@@ -38,6 +38,18 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 
 **Internal and external.** An internal style works through the soul and the Atum. An external style is trained into the body by practice and hard knocks. Some styles are both. These words only describe a style: no rule uses them. The lore gives the label for Ki Rata, Empty Palms, Pattram Sword Hand, Leisure Kicks, Head of John, Demon Flips the Cart, Flying Snow, the Shadow Arts, Five Elements and Fierce Horse Soul. For every other style, the label is this game's own reading.
 
+**Soul flame.** Two styles run on one kind of flame, and the further your soul is from it, the harder the style is to start. You pay the difference once, on top of the Form's usual cost. After that, every ability costs you the same as anyone.
+{ #soul-flame }
+
+| Your soul | [Empty Palms](#empty-palms) (cold) | [Demon Flips the Cart](#demon-flips-the-cart) (hot) |
+| --- | --- | --- |
+| Angel: cold white flame | No extra | Can't learn it |
+| Servant: cool white flame | +1 XP | Can't learn it |
+| Human: warm black flame | +2 XP | +2 XP |
+| Devil: hot black flame | +4 XP | No extra |
+
+A Form you get for free, such as an heirloom style, has no extra cost.
+
 ## How to read a tree
 
 **Reading a tree.** The Form is learned first. Each branch has a theme and its own list of nodes. A node's Tier is the lowest Tier that can buy it, and **Needs** says which nodes you must own first: "A or B" means either, "A + B" means both, and "Node (Tree)" is a node from another tree. In The Shadow Arts, "Moth clan" means you belong to it. A node costs its Tier + 2 XP: 3 at Tier I up to 7 at Tier V, and a keystone 2 more (see [Experience and trees](trees.md#experience-growing-between-tiers)). *Active* nodes take a loadout slot and name the [turn slot](combat.md#turn-slots) they spend (*Active · Strike*), *passive* nodes are [always on](#always-on), whichever Form you're in, *gambits* are new gambits only this style can use (cost in brackets), *interrupts* use your one interrupt a round and, like passives, are always ready without a loadout slot, *upgrades* add to the technique they name and never take a slot, and a *stance* is a second Form for its tree (see below). Each branch ends in a Tier IV **keystone**, the branch's biggest technique, and the capstone needs two keystones (three in Twenty Five Purities, one in Pilgrim Fist, Crashing Wave, Ki Rata and Vertigo Bullet, one with the tricks of six clans in The Shadow Arts, any five wings in Krayu Mat, and *Shame* or *Both Hands* in Leisure Kicks). [Pankrash Circle Fighting](#pankrash-circle-fighting) has rings instead of branches: you can learn an ability once you know one that touches it, and all three keystones are on the innermost ring. [Invincible Heavy Crashing Wave](#invincible-heavy-crashing-wave) has currents, and one of its four has no keystone. [Pattram Sword Hand](#pattram-sword-hand) has six limbs, and three of them have no keystone. [Leisure Kicks](#leisure-kicks) is one staircase, and its branches are the colours of the steps. Statuses are defined in [Combat](combat.md#statuses). Each tree has a **Tree diagram** box above its branches: open it to see the whole tree, with lines for what each node needs. **Big powers need Halo**: a capstone, and any Tier IV active that works once a fight or once a story, can only be used at Halo 6 or more (see [Combat](combat.md#halo)). Using one doesn't lower your Halo.
@@ -406,7 +418,7 @@ Force focused on a point smaller than a pin-prick. The most dangerous fist art o
 
 An open hand, moving gently, thirty paces from you. Then a palm of air that nobody saw hits you like an ox cart, and the next one is already on its way. It was made for killing things the size of a temple.
 
-**Needs:** Unarmed. Cold atum: humans and devils pay 1 XP more a node.
+**Needs:** Unarmed. Cold Atum: [the Form costs a Servant 1 XP more, a human 2 and a devil 4](#soul-flame).
 
 **Armour:** None. Nothing may press on the meridians.
 
@@ -836,7 +848,7 @@ Three metal studs, driven through your own skull. After that nothing can cut you
 
 You are a furnace. Weeks of herbs and pain have soaked your flesh in hot black Atum. Light it and you're strong enough to throw an ox cart, a house or a ship, for as long as there's food to burn. When the food runs out, it burns you.
 
-**Needs:** **Humans and devils only** (hot black Atum). Find a wandering master.
+**Needs:** **Humans and devils only** (hot black Atum): [the Form costs a human 2 XP more](#soul-flame). Find a wandering master.
 
 **Form:** **Kindled Flesh**: you can light the fire in your flesh, and put it out (below). While it's lit, your Unarmed Strikes and thrown objects get +3 damage.
 

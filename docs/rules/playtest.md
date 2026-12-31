@@ -4821,7 +4821,7 @@ Wins in 100 for a party of four with one Empty Palms fighter. Each fighter fough
 - **Alone, the great palm gains most.** From Tier III to V it wins 88 to 93, and it won 70 to 80 before. The left and the middle are within 6 of the old branches.
 - **The weakest route skips the parry.** Both sides and nothing from the middle wins only 62 at Tier III and 67 at Tier IV in a party.
 - **If it's too strong at the table,** the first thing to trim is *Emptiness* opening *YISUN's Open Palm*.
-- **The quickest way to the capstone is 38 XP** with the Form (47 before), through *Emptiness*. The whole tree is 101. Humans and devils pay 1 XP more an ability.
+- **The quickest way to the capstone is 38 XP** with the Form (47 before), through *Emptiness*. The whole tree is 101. (Humans and devils paid 1 XP more an ability at the time. Now it's [once, on the Form](styles.md#soul-flame).)
 - **Not played by the script:** pushes, movement, cover, flyers, being Prone and the capstone.
 
 `python3 tools/combat-sim/empty_palms_hands.py 900` runs the table for both trees.

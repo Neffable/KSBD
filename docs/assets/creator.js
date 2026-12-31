@@ -96,6 +96,7 @@
       oak: 1, newOak: false, // Pattram Sword Hand as an oak, and whether to say so (see newOak)
       rings: 1, touch: 1, newRings: false, // Pankrash as rings, and whether to say so (see newRings)
       attributes: attrs, perks: 1, respread: false, // Attributes give perks, and whether their dots can still be moved for free (see fromSaved)
+      flameCost: 1, flameOld: [], // styles learned before a Form cost more for a soul far from its flame (see flameXp)
       attrCost: 1, attrOld: {}, attrPlaced: null, // the ratings bought when every dot cost 6 XP, and which dots were free (see freeDots)
       specialties: [],
       actions: acts, convictions: ["", "", ""], creed: "", merits: {}, meritNotes: "", meritStory: 0,
@@ -122,6 +123,8 @@
     }
     // Until 31 December 2026 every bought dot cost 6 XP. Nobody pays more than that for a dot they already had.
     if (s.attrCost !== 1) { b.attrCost = 1; b.attrOld = Object.assign({}, s.attributes); b.attrPlaced = null; }
+    // Until 31 December 2026 a style's own flame cost some peoples XP on every ability, or nothing. Whoever knew a Form by then pays nothing more for it.
+    if (s.flameCost !== 1) { b.flameCost = 1; b.flameOld = Object.keys(s.nodes || {}).filter(function (t) { return Array.isArray(s.nodes[t]) && s.nodes[t].indexOf("root") >= 0; }); }
     if (!isObj(s.artRoads)) { b.artRoads = {}; b.oldVatra = true; } // a vatra from before the roads keeps what they paid (see normalize)
     if (s.circle !== 1) b.circle = 0; // the same for Five Elements (see newCircle)
     if (s.web !== 1) b.web = 0; // the same for the Shadow Arts, a little later that day (see newWeb)
@@ -521,18 +524,24 @@
     return free;
   }
 
+  // What a Form costs on top for a soul whose flame is far from the style's (styles.md#soul-flame)
+  function flameXp(t) {
+    var by = (tree(t).rules || {}).flameCost;
+    return by && S.flameOld.indexOf(t) < 0 && by[S.origin] || 0;
+  }
+
   function nodeCost(t, id, free) {
     var tr = tree(t), r = tr.rules || {};
     if (id === "root") {
       if (free[t]) return 0;
       // the angel's free style root, before they've picked which style it is
       if (S.origin === "Angel" && tr.kind === "style" && !has(t, "root") && !Object.keys(free).some(function (n) { return /^free: Angel/.test(free[n]); })) return 0;
-      return r.rootCost || (r.rootTier || 1) + 2;
+      return (r.rootCost || (r.rootTier || 1) + 2) + flameXp(t);
     }
     // A node costs its Tier + 2 XP (3 at Tier I ... 7 at Tier V); keystones cost 2 more.
     var n = id === "cap" ? { tier: 5 } : nodeOf(t, id) || { tier: 1 };
     if (n.free || n.ring && id === clanTrick()) return 0; // it comes with the circle, or with the Form
-    return n.tier + 2 + (n.keystone ? 2 : 0) + ((r.nodeExtraFor && r.nodeExtraFor[S.origin]) || 0);
+    return n.tier + 2 + (n.keystone ? 2 : 0);
   }
 
   function prune() {
@@ -1038,6 +1047,7 @@
     });
     // From the first level-up on, remember which dots were free: a dot bought later costs what it cost.
     if (!isObj(S.attrOld)) S.attrOld = {};
+    if (!Array.isArray(S.flameOld)) S.flameOld = [];
     if (S.respread) S.attrPlaced = null;
     else if (isObj(S.attrPlaced)) S.attrPlaced = freeDots(S.attributes);
     else S.attrPlaced = S.adv && S.adv.base ? freeDots(S.adv.base.attributes || S.attributes) : null;
@@ -2511,6 +2521,7 @@
     var v = '<div class="kc-tview"' + kwin(t.name) + '><header class="kc-thead"><div><h3>' + esc(t.name) + '</h3><p class="kc-card-s">' + esc(t.tagline) + "</p></div>" +
       '<span class="kc-pill">' + (S.nodes[t.name] || []).length + " / " + (t.nodes.length + 2) + " nodes</span></header>";
     if (t.needs) v += '<p class="kc-needs"><b>Needs</b> ' + esc(t.needs) + (/^Unarmed/.test(t.needs) && S.weapon.kinds.length && S.weapon.kinds.indexOf("Unarmed") < 0 ? ' <span class="kc-warn">You carry ' + esc(S.weapon.name || "a weapon") + ". Put it away to fight in this Form.</span>" : "") + "</p>";
+    if (flameXp(t.name) && !free[t.name] && !block) v += '<p class="kc-needs kc-flamecost"><b>Your soul</b> ' + { Servant: "A Servant's cool white flame", Human: "A human's warm black flame", Devil: "A devil's hot black flame" }[S.origin] + " isn't this style's, so its Form costs you " + nodeCost(t.name, "root", free) + " XP, " + flameXp(t.name) + " more than usual. You pay it once: the rest costs the usual.</p>";
     if (t.armour) v += '<p class="kc-needs"><b>Armour</b> ' + esc(limitText(t.armour).replace(/^./, function (c) { return c.toUpperCase(); }) + " in its Form. " + t.armourWhy) + (formFits(t.name) ? "" : ' <span class="kc-warn">You wear ' + esc(S.armour.toLowerCase()) + " armour.</span>") + "</p>";
     if (OPENS[t.name]) v += '<p class="kc-needs kc-opens"><b>How it opens</b> ' + esc(OPENS[t.name]) + "</p>";
     if (/^At your lowest/.test((t.oath || {}).name || "")) { var bn = burdenDots(); v += '<p class="kc-hint"><b>Your Burden: ' + bn + ".</b> " + (bn ? "It comes off your Depth in every fight." : "You own nothing worth stealing.") + "</p>"; }

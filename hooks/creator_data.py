@@ -652,9 +652,11 @@ def parse_trees(docs, fname, kind):
         m = re.search(r"Form needs Tier (I+V?)", needs)
         if m:
             rules["rootTier"] = roman(m.group(1))
-        m = re.search(r"humans and devils pay (\d+) XP more a node", needs)
+        # What the Form costs a soul whose flame is far from the style's: "the Form costs a Servant 1 XP more, a human 2 and a devil 4"
+        m = re.search(r"the Form costs an? (\w+) (\d+) XP more((?:,? (?:and )?an? \w+ \d+)*)", needs)
+        _need(bool(m) == ("XP more" in needs), where, "'the Form costs a human 2 XP more' in the Needs line")
         if m:
-            rules["nodeExtraFor"] = {"Human": int(m.group(1)), "Devil": int(m.group(1))}
+            rules["flameCost"] = {o.capitalize(): int(x) for o, x in [(m.group(1), m.group(2))] + re.findall(r"an? (\w+) (\d+)", m.group(3))}
         t["rules"] = rules
         trees.append(t)
     return trees
