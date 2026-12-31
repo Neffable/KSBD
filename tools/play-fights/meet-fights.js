@@ -9,10 +9,10 @@ const { chromium } = require('playwright'), http = require('http'), fs = require
 const root = process.argv[2], T = +process.argv[3] || 3, N = +process.argv[4] || 100, SOLO = !!process.env.SOLO, LVL = process.argv[5] || 'deadly', JOBS = +process.env.JOBS || 4, SEED = +process.env.SEED || 1;
 const XP = [0, 12, 25, 62, 100, 150][T];
 const SWORD = { name: 'Sword', size: 'Medium', tags: ['Balanced'], kinds: ['Bladed'] }, FISTS = { name: 'Fists', size: 'Light', tags: [], kinds: ['Unarmed'] }, GUN = { name: 'Pistol', size: 'Light', tags: ['Gun'], ranged: true, kinds: [] };
-// who carries it: the style whose Form they stand in, their Discipline, their weapon
+// who carries it: the style whose Form they stand in, their Discipline, their weapon, and another weapon if they'd only hold that one with the ability (nobody kicks with a gun in hand without it)
 const WHO = {
   'The Line Goes On': ['Sword Law', 'Cutter', SWORD], 'Pale Bolt': ['Head of John', 'Cutter', SWORD], 'Two Mouths': ['Howl of the Cursed', 'Cutter', SWORD],
-  'Not Worth a Fist': ['Leisure Kicks', 'Iron Monk', GUN], 'Drive-By': ['Vertigo Bullet', 'Duellist', GUN], 'A Cart Full of People': ['Invincible Heavy Crashing Wave', 'Iron Monk', FISTS],
+  'Not Worth a Fist': ['Leisure Kicks', 'Iron Monk', FISTS, GUN], 'Drive-By': ['Vertigo Bullet', 'Duellist', GUN], 'A Cart Full of People': ['Invincible Heavy Crashing Wave', 'Iron Monk', FISTS],
   Flawless: ['Diamond Soul', 'Belligerent Knight', FISTS], 'Dark Cloud': ['Invincible Heavy Crashing Wave', 'Cutter', SWORD], 'Hands and Feet': ['Empty Palms', 'Iron Monk', FISTS],
   'No Space That Is Not a Sword': ['Sword Souls', 'Cutter', SWORD], 'Cease to Be a Hand': ['Pattram Sword Hand', 'Iron Monk', FISTS], 'Nobody Looks Up': ['Flying Snow', 'Shadeside Knife', FISTS] };
 const NAMES = Object.keys(WHO).filter(n => !process.env.ONLY || process.env.ONLY.split('|').some(o => n.includes(o)));
@@ -42,18 +42,17 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
     for (let m = 0; m < 10; m++) {
       const mates = [0, 1, 3].map((i, k) => { window.__seed(m * 100 + i); start(i, 'Mate ' + k, XP); MEET.nodes = []; K.spend(); MEET.nodes = ALL; return K.snapshot(); }), made = {};
       NAMES.forEach(n => {
-        const [form, disc, weapon] = WHO[n], x = ALL.find(q => q.name === n), cost = x.tier + 2, act = [];
+        const [form, disc, weapon, only] = WHO[n], hold = w => Object.assign({}, K.S.weapon, { ranged: false }, w, { tags: w.tags.slice(), kinds: w.kinds.slice() }), x = ALL.find(q => q.name === n), cost = x.tier + 2, act = [];
         window.__seed(m * 100 + 77); start(0, 'Two Styles', XP - cost); const S = K.S, d = K.D.disciplines.find(q => q.name === disc);
-        Object.assign(S, { attributes: Object.assign({}, K.templates[d.path === 'Edge' ? 0 : 1].attributes), path: d.path, discipline: disc, abilities: {}, nodes: {}, armour: 'None', weapon: Object.assign({}, S.weapon, { ranged: false }, weapon, { tags: weapon.tags.slice(), kinds: weapon.kinds.slice() }) }); if (x.styles.includes('The Shadow Arts')) S.clan = 'Moth';
+        Object.assign(S, { attributes: Object.assign({}, K.templates[d.path === 'Edge' ? 0 : 1].attributes), path: d.path, discipline: disc, abilities: {}, nodes: {}, armour: 'None', weapon: hold(weapon) }); if (x.styles.includes('The Shadow Arts')) S.clan = 'Moth';
         x.styles.slice().sort((a, b) => (b === form) - (a === form)).forEach(t => { K.owned(t).push('root'); K.normalize(); });
         x.needs.forEach(g => { const a = g[0]; if (a.trick) return; reach(a.t, a.n); act.push('t:' + a.t + ':' + a.n); });
         S.form = form; K.normalize(); if (K.xpLeft() < 0) throw new Error(n + ' costs too much: ' + K.xpLeft());
         const pack = () => { const can = K.loadout().map(q => q.id); S.loadout = act.filter(a => can.includes(a)).concat(can.filter(a => !act.includes(a))).slice(0, K.maxLoadout); S.form = form; K.normalize(); return K.snapshot(); };
-        MEET.nodes = []; K.spend(); const none = pack(), core = JSON.stringify(S.nodes);
+        MEET.nodes = []; K.spend(); const none = pack(); let base = none; if (only) { S.weapon = hold(only); base = pack(); S.weapon = hold(weapon); pack(); }
         S.xpEarned = XP; K.spend(); const rest = pack(); MEET.nodes = ALL;
-        // back to the core, with the ability in place of what else that XP bought
-        window.__seed(m * 100 + 77); start(0, 'Two Styles', XP);
-        const own = Object.assign({}, none), abil = none.abil.concat(n);
+        // the core, with the ability in place of what else that XP bought
+        const own = Object.assign({}, base), abil = none.abil.concat(n);
         own.abil = abil; if (x.upgrades) own.formMore = own.formMore.concat([[n, x.text]]);
         ['actions', 'watch', 'opening', 'once', 'always', 'bloodied'].forEach(k => { own.plan = Object.assign({}, own.plan, { [k]: own.plan[k].slice() }); }); if (!x.upgrades) own.plan.always.push({ name: n, sub: '', text: x.text });
         made[n] = { keep: none, rest, own };

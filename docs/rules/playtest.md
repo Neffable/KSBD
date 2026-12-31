@@ -5185,17 +5185,42 @@ On 31 December 2026 the other three White subjects got [arts of their own](art.m
 - ***Tomorrow's Strength* is a gamble alone.** It won about 6 fights in 100 fewer there, because the turn you borrowed has to be paid back while everybody is looking at you.
 - **What this can't show:** the computer never got anything out of *The One Who Stayed*, *A Better Lie* and *Keep It for Later* in these fights, and rarely used *Leave It Behind* and *The Blind Room*. They need a person who plans a turn ahead. A fixed test checks that each one works.
 
+## Where Styles Meet
+
+On 1 January 2027 the abilities that need two styles got [a page of their own](where-styles-meet.md), with twelve new ones. Each was tested on a fighter who knows both halves: once with the ability, once with the same 4 or 5 XP spent elsewhere (which can go deeper into either style), and once with that XP kept. The foes and dice were the same each time, and the computer played everybody. The fights are Deadly, 150 for each number, give or take about 5.
+
+Wins in 100, with it / XP elsewhere / XP kept:
+
+| Ability | Tier III party | Tier III alone | Tier V party | Tier V alone |
+| --- | --- | --- | --- | --- |
+| *The Line Goes On* | 81 / 83 / 81 | 74 / 75 / 74 | 82 / 83 / 82 | 94 / 95 / 94 |
+| *Pale Bolt* | 87 / 87 / 87 | 99 / 100 / 99 | 89 / 89 / 89 | 97 / 97 / 97 |
+| *Two Mouths* | 83 / 83 / 83 | 89 / 86 / 87 | 92 / 92 / 92 | 100 / 100 / 100 |
+| *Not Worth a Fist* | 87 / 84 / 85 | 94 / 91 / 91 | 91 / 89 / 89 | 95 / 97 / 95 |
+| *Drive-By* | 87 / 84 / 85 | 77 / 79 / 78 | 83 / 85 / 85 | 98 / 99 / 99 |
+| *A Cart Full of People* | 75 / 77 / 76 | 75 / 77 / 75 | 73 / 71 / 71 | 77 / 73 / 73 |
+| *Flawless* | 80 / 81 / 80 | 58 / 61 / 58 | 92 / 90 / 91 | 100 / 100 / 100 |
+| *Dark Cloud* | 82 / 83 / 82 | 76 / 83 / 75 | 83 / 83 / 83 | 93 / 93 / 93 |
+| *Hands and Feet* | 85 / 88 / 87 | 87 / 89 / 87 | 81 / 81 / 83 | 97 / 95 / 95 |
+| *No Space That Is Not a Sword* | 84 / 86 / 85 | 88 / 84 / 83 | 83 / 85 / 85 | 91 / 91 / 91 |
+| *Cease to Be a Hand* | 87 / 86 / 86 | 91 / 91 / 90 | 93 / 91 / 92 | 99 / 98 / 99 |
+| *Nobody Looks Up* | 79 / 79 / 79 | 63 / 64 / 63 | 89 / 93 / 89 | 100 / 100 / 100 |
+
+- **Nothing had to be weakened.** The biggest gain over spending the XP elsewhere is 4 fights in 100, and the biggest loss is 7.
+- ***Nobody Looks Up* was never needed.** By the time the computer crashes, it has more Flame than the foe has Guard, so getting past Guard changed nothing. It's the one to watch: it may be too weak for 5 XP.
+- ***Flawless*, *Cease to Be a Hand* and *The Line Goes On* come up rarely at Tier III.** The computer puts all its Flame into one Strike, so it seldom makes a second one. Somebody who splits their Flame gets more out of them.
+- **Wins can't show everything.** *Not Worth a Fist* and *Drive-By* let you end a turn away from the foe, which a person will use better than the computer does.
+
+`node tools/play-fights/meet-fights.js <site> 3 150` runs it; the options are at the top of the file. `styles-meet.js` checks that each ability does what it says.
+
 ## Still to test
 
 - The art of Space with people playing it: *Here and There* and *The Long Hall* above all.
 - The arts of Self, Sight and Time with people playing them: *The Blind Room*, *Leave It Behind* and *The River's Bed* above all.
+- The abilities on [Where Styles Meet](where-styles-meet.md) with people playing them: *Nobody Looks Up* above all.
 - Iron's Armor of 1 instead of 2: the win rates, and the gaps between Paths and between Iron's four Disciplines.
 - Done: a simulation round with real parties, their abilities, Declare, Halo, Signatures, clashes, interrupts and foe moves. See [Simulated playtest](simulated-playtest.md), with battle logs and a count of choices per turn.
 - Whether Edge characters' high Defense and low HP make them too safe or too fragile once foes use gambits.
 - Tier V Hard fights trend a little harder than Tier I. Watch this at the table.
 - Every number here should be checked again after real play.
 - The Belligerent Knight's new *Fed by Wounds*: does the Knight fall behind before they're bloodied?
-
-## Where Styles Meet
-
-TBD
