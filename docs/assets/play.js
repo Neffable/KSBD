@@ -3111,6 +3111,16 @@
     for (var mi = 0, ml = G.units.filter(function (u) { return u.mindAsk; }); mi < ml.length; mi++) await settleMind(ml[mi]);
   }
 
+  // Poison of the Hilt (styles.md): every Tier III ability of Sword Law gives this status for as long as it's
+  // known, in any Form and any loadout. It isn't in u.st, so nothing that clears statuses can touch it.
+  var HILT = "Poison of the Hilt", HILT_FROM = ["No Hesitation", "Soaked with Death", "Splitting Blow", "Blade Without Fear", "Cleaving Line"];
+  function hiltFrom(u) {
+    var h = u && u.side === "pc" && !u.crew && !u.lieut && !u.summon && HEROES[u.key]; if (!h) return [];
+    return HILT_FROM.filter(function (n) { return ((h.abil || []).indexOf(n) >= 0 || (h.loadout || []).indexOf(n) >= 0) && (u.forgot || []).indexOf(n) < 0 && (afx(n) || {}).src === "Sword Law"; });
+  }
+  function hilted(u) { return hiltFrom(u).length > 0; }
+  // the statuses to show on someone's own card
+  function stNames(u) { return Object.keys(u.st).filter(function (s) { return s !== "Knotted"; }).concat(hilted(u) ? [HILT] : []); }
   function defeat(t, src) {
     if (!t.crew && !t.summon) G.units.forEach(function (x) { if (x !== t) since(x, t.side === "pc" ? "down" : "fell", t); });
     fx("ko", { on: t.id, side: t.side });
@@ -3122,7 +3132,10 @@
     if (t.drawN) { t.drawN = 0; syncHatred(t); }
     if (t.summon) { t.gone = true; log("dmg", nm(t) + (t.summon === "beast" ? " drops for good." : t.summon !== "paper" ? " vanishes." : " are torn apart.")); return; }
     if (t.crew) { t.gone = true; log("dmg", nm(t) + " is scattered."); return; }
-    if (src && src.side !== t.side) palmMercy(src);
+    if (src && src.side !== t.side) {
+      if (t.asleep || t.taken || !hilted(src)) palmMercy(src);
+      else if (src.oath === "kept" && gflag(src, "healPress")) log("pc", nm(t) + " dies: no Mercy for " + nm(src) + " (" + HILT + ").");
+    }
     eggs(t); // before the mark moves on
     if (t.asleep) src = null; // put to sleep, not dropped: nothing that feeds on a fall happens
     if (src && src.side !== t.side) { (src.felled = src.felled || {})[t.id] = 1; src.dropN = (src.dropN || 0) + 1; src.dropR = G.round; if (G.turn && G.turn.u === src) { G.turn.dropped = true; src.dropNew = true; } else src.dropLast = true; }
@@ -5848,7 +5861,7 @@
     if (beat && alive(t) && onceTurn(a, "beat")) giveVertigo(a, t, 1, "Juggler's Hands");
     if (a.side !== t.side && alive(t) && t.HP >= hpWas && t.roundFlags && !t.roundFlags.gotIn && gtag(t, "gotIn")) { t.roundFlags.gotIn = 1; clearMoment(t, "Nothing Got In"); }
     if (a.side === "foe" && t.side === "pc") (t.struckBy = t.struckBy || {})[a.id] = 1;
-    if (!alive(t) && t.side === "foe" && t.kind !== "mob" && a.quarry === t.id && hunts(a)) log("pc", nm(t) + " is left alive and helpless, if " + nm(a) + " wants it so (Relentless Pursuit).");
+    if (!alive(t) && t.side === "foe" && t.kind !== "mob" && a.quarry === t.id && hunts(a) && !hilted(a)) log("pc", nm(t) + " is left alive and helpless, if " + nm(a) + " wants it so (Relentless Pursuit).");
     if (a.holdBack && !alive(t) && t.side === "foe" && t.kind !== "mob" && gtag(a, "mercy")) log("pc", nm(t) + " is beaten, not dead (Restraint).");
     var sl = gx && alive(t) ? gmatch(a, "slay", "strike", t, gx)[0] : null;
     if (sl) { log("pc", nm(t) + " is destroyed outright (" + esc(sl.src) + ")."); defeat(t, a); }
@@ -9366,7 +9379,7 @@
         await actionById("Rush").run(u, t);
         Object.assign(tt, was);
       } },
-    { id: "Hold back", group: "free", label: "Strike to beat, not kill (on or off)", show: function (u) { return gtag(u, "mercy"); }, avail: function () { return ""; },
+    { id: "Hold back", group: "free", label: "Strike to beat, not kill (on or off)", show: function (u) { return gtag(u, "mercy"); }, avail: function (u) { return hilted(u) ? HILT + ": you can't hold back" : ""; },
       run: async function (u) { u.holdBack = !u.holdBack; log("info", nm(u) + (u.holdBack ? " holds back: foes they drop are beaten, not dead, with +1 boon on Strikes at bloodied foes" : " stops holding back") + " (Restraint)."); } },
     { id: "Crash", group: "free", label: "Take your weight back", show: function (u) { return gtag(u, "drift"); }, avail: function (u) { return u.solid ? "solid until your next turn" : strikeSlot(); },
       run: async function (u) { u.fallOn = !u.fallOn; log("info", nm(u) + (u.fallOn ? "'s next Strike is a crash: full damage" + (driftDmg(u.drift || 0) ? ", +" + driftDmg(u.drift) + " from Drift" : "") : " stays light after all") + " (Light Body)."); } },
@@ -9780,7 +9793,7 @@
     if (u.form === "Cursed Flesh") clawTag(u);
     u.staffy = u.atags.indexOf("Unarmed") >= 0 || /staff/i.test(h.gear || "");
     if (eyeForm(u)) eyeRecords(u);
-    if (gtag(u, "mercy")) u.holdBack = true;
+    if (gtag(u, "mercy") && !hilted(u)) u.holdBack = true;
     if (prideForm(u) && !again && (h.wealth || 0) >= 2) { u.contempt = 1; log("pc", nm(u) + " arrives in fine silk, with good wine already inside: 1 Contempt."); }
   }
   // a tree with a Form of its own: a companion art has none, and works beside any
@@ -9864,7 +9877,7 @@
     u.maxHP += pain - woundLock(u);
     u.HP = Math.min(hp, u.maxHP); // a bigger maximum doesn't heal you
     if (h.vigmax < was.vigmax) u.vig = Math.min(u.vig, u.vigmax);
-    if (gtag(u, "mercy") !== mercy) u.holdBack = !mercy;
+    if (gtag(u, "mercy") !== mercy) u.holdBack = !mercy && !hilted(u);
     u.relOn = false; u.fallOn = false; u.missedBy = null; u.snowSpent = false; u.shown = 0; u.ancient = 0; // the true form goes back in the shell
     u.clar = 0; u.last25 = false; u.eyeClear = u.eyeNow = 0;
     if (!sameTree) {
@@ -10727,7 +10740,7 @@
       if (at.shake && t.kind === "Legend" && t.st[s]) { t.st[s].shake = u.id; t.st[s].rd = G.round; }
       if (at.untilAct && t.st[s]) t.st[s].act = u.id + "|" + at.label;
     });
-    if (at.take) { log("pc", nm(u) + " takes " + nm(t) + " alive: out of the fight, and beaten (Taken Alive)."); defeat(t, u); return; }
+    if (at.take) { log("pc", nm(u) + " takes " + nm(t) + " alive: out of the fight, and beaten (Taken Alive)."); t.taken = true; defeat(t, u); return; }
     if (at.devilSt && gcond("devil", u, t, {})) { at.devilSt.forEach(function (s) { setStatus(t, s, 1, u); }); log("info", nm(t) + " is a devil: " + at.devilSt.join(" and ") + " too."); }
     if (at.knot) setStatus(t, "Knotted", 1, u);
     if (at.disarm) disarm(t, u);
@@ -15179,6 +15192,7 @@
     Challenged: "A Duellist has Challenged it: they get +1 Defense and +2 damage against it, and from Halo 3 they Riposte once a round when it Strikes them",
     "Read the Line": "Pressed by someone who reads the line: their next Strike against it gets +2 to hit",
     "Nowhere Left": "Cornered by the one who hunts it: it can't use interrupts",
+    "Poison of the Hilt": "Can't hold back: any living foe they drop dies, even if they or an ability would spare it",
     Marked: "Named as Marked: the marker's abilities against it apply"
   };
   // the same, said to the one who has it: what their panel's Status row says when pointed at
@@ -15205,6 +15219,7 @@
     Weakened: "Your Strikes deal half damage.",
     "Read the Line": "You were Pressed by someone who reads the line: their next Strike against you gets +2 to hit.",
     "Nowhere Left": "The one who hunts you has you cornered: you can't use interrupts.",
+    "Poison of the Hilt": "You can't hold back. Any living foe you drop dies, even if you or an ability would spare it.",
     Marked: "The one who Marked you has abilities that work against you."
   };
   // how long a status has left, about "it" or said to "you"
@@ -15215,6 +15230,7 @@
       return "until the end of " + (G.turn && G.turn.u === by && (by.readOn[u.id].kept || !readStays(by)) ? "this turn" : by.name + "'s next turn");
     }
     if (s === "Challenged") return "until it falls";
+    if (s === HILT) return "as long as " + (you ? "you know" : "they know") + " " + hiltFrom(u).join(" or ");
     if (s === "Overextended" || s === "Guarded" || s === "Ready" || st && st.focus) return "until " + its + " next turn";
     if (st && (s === "Nowhere Left" || s === "Immobile")) {
       var hn = byId(st.src);
@@ -15232,7 +15248,7 @@
     return "for " + left + " more turns";
   }
   function statusRow(u) {
-    var on = Object.keys(u.st); if (!on.length) return "";
+    var on = Object.keys(u.st).concat(hilted(u) ? [HILT] : []); if (!on.length) return "";
     return '<div class="kp-r"><b>Status</b>' + on.map(function (k) {
       var l = statusLink(u, k);
       return '<span class="kp-slot kp-bad kp-stt' + (l ? " kp-stl" : "") + '" tabindex="0" data-stof="' + u.id + '" data-st="' + esc(k) + '"' + (l ? ' data-from="' + u.id + '" data-link="' + l.u.id + '"' : "") + ">" +
@@ -15294,7 +15310,7 @@
     return '<div class="kp-tiph"><b>' + esc(el.textContent) + "</b></div><p>" + esc(el.dataset.note.replace(/([^.!?])$/, "$1.")) + "</p>" + (el.dataset.off ? '<p class="kp-stwhen">' + esc(el.dataset.off) + "</p>" : "");
   }
   function stTipHtml(u, s) {
-    if (!u || !u.st[s]) return "";
+    if (!u || !u.st[s] && !(s === HILT && hilted(u))) return "";
     var l = statusLink(u, s), when = stWhen(u, s, true);
     return '<div class="kp-tiph"><b>' + esc(s) + "</b></div><p>" + esc(STATUS_YOU[s] || (STATUS[s] || s) + ".") + "</p>" +
       (s === "Hatred" && hateGuard(u) ? "<p>You also have −" + hateGuard(u) + " Guard.</p>" : "") +
@@ -18302,7 +18318,7 @@
       out += '<p class="kp-scvs">' + bandName(span(u, ref)) + " from " + esc(ref.name) + ": " + (inr ? "in reach, so it can be Pressed" : "out of reach (" + esc(ref.name) + " reaches " + bandName(reachOf(ref)) + ")") + ".</p>";
     }
     // statuses with how long they last
-    var sts = Object.keys(u.st).filter(function (x) { return x !== "Knotted"; });
+    var sts = stNames(u);
     if (u.guilty) sts.push("Guilty");
     if (u.side === "foe" && G.units.some(function (h) { return h.quarry === u.id; })) sts.push("Quarry");
     if (duelBy(u)) sts.push("Challenged");
@@ -18931,7 +18947,7 @@
     state: function () { return G; }, d3: D3, resume: resumeFight, saved: savedFight, ui: UI, campaigns: CAMP, newGame: newGame, heroes: HEROES, foes: FOES, encounters: ENCOUNTERS, maps: MAPS, fights: FIGHTS, monsters: MONS, looks: LOOKS, figures: FIG, tut: TUT, net: NET, bag: BAG, base: BASE,
     setup: function (o) { Object.keys(UI.setup.scarred || {}).forEach(clearScars); Object.assign(UI.setup, { wounds: {}, halo: {}, soul: {} }, o); UI.screen = "play"; if (G) G.token = {}; newGame(); },
     // for the movement tests
-    _t: { coverStops: coverStops, tooClose: tooClose, shotOnly: shotOnly, bareHands: bareHands, aiTooClose: aiTooClose, fireReady: fireReady, rollAttack: rollAttack, summonTurns: summonTurns,
+    _t: { stTipHtml: stTipHtml, actionById: actionById, coverStops: coverStops, tooClose: tooClose, shotOnly: shotOnly, bareHands: bareHands, aiTooClose: aiTooClose, fireReady: fireReady, rollAttack: rollAttack, summonTurns: summonTurns,
       RACES: RACES, raceOf: raceOf, race: race, spendInt: spendInt, pullToward: pullToward, // Origins
       SCARS: SCARS, carriedScars: carriedScars, scarsFor: scarsFor, newScar: newScar, keepScar: keepScar, clearScar: clearScar, scarSync: scarSync, takeScar: takeScar, mkHero: mkHero, boonsOn: boons, undoNow: undo, tallyChips: tallyChips, passivesOf: passivesOf,
       PERKS: PERKS, perksOf: perksOf, rollFlame: rollFlame, flameEst: flameEst, dropHalo: dropHalo, hurtBy: hurtBy, // Attribute perks

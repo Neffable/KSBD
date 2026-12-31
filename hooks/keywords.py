@@ -92,7 +92,7 @@ SAID = [
     ("Seal", ["seal", "seals"], "Five Elements Internal Technique", "You have one for each element. When a hit damages you, you can break the seal of its element to take 1 less damage. Each breaks once a fight, and they mend after it."),
 ]
 # their row already says when they end
-OWN_END = ("Bleeding", "Concealed", "Disarmed", "Exposed", "Overextended", "Poisoned")
+OWN_END = ("Bleeding", "Concealed", "Disarmed", "Exposed", "Overextended", "Poison of the Hilt", "Poisoned")
 LASTS = "Lasts until the end of the target's next turn, unless the ability says otherwise."
 
 
