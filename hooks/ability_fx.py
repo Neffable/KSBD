@@ -1058,7 +1058,8 @@ UNTIL = r"(?: until the end of its next turn)?"
 LINKS = [
     # The Art of Cutting
     (r"If you have more Flame than a foe once you've Pressed it, gain a stack of The Line against it", tag("cleanLine2")),
-    (r"When your Strike crits, or a Declared Strike hits, it deals its damage twice", [P("again", n=1, **iff("crit")), P("again", n=1, **iff("declared"))]),
+    (r"When your Strike crits, it deals its damage twice", P("again", n=1, **iff("crit"))),
+    (r"Meti's Infinite Edge also triggers on any Declared Strike that hits", P("again", n=1, **iff("declared"))),
     # Sword Law
     (r"[Ww]hen your Strike hits, you may push the target one band", P("push", n=1, on="strike")),
     # both are in the creator's numbers (inStats), so play mode only adds them for the rest
@@ -1778,12 +1779,7 @@ def read_ability(name, typ, slot, cost, text, upgrades=None, tree=None, verb=Non
     trick = re.match(r"(Lizard|Panther|Bat|Moth|Spider|Viper|Toad|Centipede|Wolf|Stone Beetle|Scorpion|Wasp|Fox) trick\. ", text) if tree == "The Shadow Arts" else None
     if trick:
         text = text[trick.end():]
-    twice = text.startswith("Twice a fight, ")  # read as once a fight, with a second use
-    if twice:
-        text = "Once" + text[5:]
     r = Reader(name, typ, slot, cost, text, upgrades, verb).run()
-    if twice:
-        r.fx.append({"x": "rider", "to": name, "uses": 2})
     spec = {"t": typ[0] if typ != "Stance" else "S", "s": r.status()}
     if trick:
         spec["clan"] = trick.group(1)
