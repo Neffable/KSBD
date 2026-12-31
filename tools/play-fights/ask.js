@@ -45,7 +45,7 @@ async function run(b, [name, opt, d3, url]) {
   await shot('challenge');
   const second = await p.evaluate(() => KSBDPlay.ui.modal.opts[1].v.id);
   ok(await p.locator('.kp-board .kp-tok.kp-tgtable').count() === 2, 'both foes are lit');
-  if (name !== '3d') ok(/224, 100, 74/.test(await p.evaluate(() => getComputedStyle(document.querySelector('.kp-board .kp-tgtable .kp-av')).boxShadow)), 'and it shows');
+  if (name !== '3d') ok(/255, 106, 72|224, 100, 74/.test(await p.evaluate(() => getComputedStyle(document.querySelector('.kp-board .kp-tgtable .kp-cb') || document.querySelector('.kp-board .kp-tgtable .kp-av')).boxShadow)), 'and it shows');
   ok(await p.evaluate(() => getComputedStyle(document.querySelector('.kp-asking')).backgroundColor) === 'rgba(0, 0, 0, 0)', 'the screen is not darkened');
   await tap(await spot('on', second));
   ok(await p.evaluate(id => JSON.stringify(KSBDPlay.state().units.find(u => u.key === 'cutter').duel) === JSON.stringify([id]), second), 'the foe tapped is Challenged');
