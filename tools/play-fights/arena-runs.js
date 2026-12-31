@@ -5,6 +5,7 @@
 //        GATE=easy|hard|any picks the gates (default easy), STOP=1 ends a run once Solomon David has bled.
 //        KI=1 counts every battle as one where somebody used Ki Rata, so Doom climbs. DOOMAT=<battle, from 0> makes
 //        sure that an extra elite comes in that battle.
+//        SHOP=1 spends every hero's guilders before each battle, on what the computer knows how to use, up to three to carry.
 //        ATTUNE=1 attunes to every relic that isn't a weapon, at 1 starting Flame each after the first.
 // Every hero takes a trophy. XP is spent by "Spend it all for me" after every battle. Each run has its own browser storage.
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
@@ -19,7 +20,8 @@ async function run(b, i) {
   await pg.route(u => !/localhost/.test(u.host), r => r.abort());
   await pg.goto('http://localhost:' + srv.address().port + '/app/');
   const heroes = SIZE === 1 ? [process.env.HERO || ONE[i % 6]] : PARTIES[i % 5].slice(0, SIZE);
-  const r = await pg.evaluate(async ({ heroes, MAXN, GATE, STOP, ATTUNE, KI, DOOMAT }) => {
+  const r = await pg.evaluate(async ({ heroes, MAXN, GATE, STOP, ATTUNE, SHOP, KI, DOOMAT }) => {
+    let bought = 0;
     const K = KSBDPlay, C = K.campaigns, A = C.arena, party = {}, log = [], nap = ms => new Promise(r => setTimeout(r, ms));
     heroes.forEach(k => { party[k] = 'ai'; });
     Object.assign(K.ui.setup, { party, mode: heroes.length === 1 ? 'solo' : 'party', ask: false, speed: 0, wounds: {}, halo: {} });
@@ -31,6 +33,13 @@ async function run(b, i) {
       for (let more = true; more && a.trophy.length;) more = a.trophy.some(t => A.standing().some(k => A.trophy(k, t)));
       if (ATTUNE) A.standing().forEach(k => { const p = K.bag.packOf(k); p.items.forEach(it => { if (it.k === 'relic' && !p.on.includes(it.id) && !(K.bag.D.relics.find(r => r.name === it.of).gear || {}).size) K.bag.op({ op: 'on', k, id: it.id }); }); });
       if (a.gates.length > 1 && (GATE === 'hard' || GATE === 'any' && Math.random() < 0.5)) A.pick(1);
+      if (SHOP) A.standing().forEach(k => {
+        const has = () => K.bag.packOf(k).items.filter(it => it.k === 'use').map(it => it.of), sell = A.shelf();
+        ["Pilgrim's wraps", 'Herbal brew', 'Blade poison', "Liar's knucklebone", 'Black powder charge', 'Fire dust', "Heaven-fisher's net", 'Bottled furnace'].forEach(n => {
+          const wraps = n === "Pilgrim's wraps", l = has(); if (l.includes(n) || wraps && !(K.ui.setup.hp || {})[k] || !wraps && l.filter(x => x !== "Pilgrim's wraps").length >= 3) return;
+          if (!A.buy(k, sell.find(x => x.name === n).id)) bought++;
+        });
+      });
       // pilgrim's wraps, for whoever is hurt
       A.standing().forEach(k => { const w = K.bag.packOf(k).items.find(x => x.of === "Pilgrim's wraps"); if (w && (K.ui.setup.hp || {})[k]) K.bag.op({ op: 'take', k, id: w.id }); });
       const ring = A.ringNow(a), s2 = C.scene();
@@ -47,14 +56,14 @@ async function run(b, i) {
       if (STOP && A.run().arena.won) break;
       if (!A.run().arena.over) { await A.climb(); await A.spendFor(A.standing()); }
     }
-    return { log, blood: A.run().arena.won, won: A.run().arena.n, T: Math.max(...Object.keys(A.run().arena.heroes).map(k => K.heroes[k].T)), left: Object.keys(A.run().arena.heroes).map(k => K.bag.left(k)) };
-  }, { heroes, MAXN, GATE: process.env.GATE || 'easy', STOP: !!process.env.STOP, ATTUNE: !!process.env.ATTUNE, KI: !!process.env.KI, DOOMAT: +(process.env.DOOMAT || -1) }).catch(e => ({ log: [], err: e.message }));
+    return { log, blood: A.run().arena.won, won: A.run().arena.n, bought, purse: A.run().arena.purse, T: Math.max(...Object.keys(A.run().arena.heroes).map(k => K.heroes[k].T)), left: Object.keys(A.run().arena.heroes).map(k => K.bag.left(k)) };
+  }, { heroes, MAXN, GATE: process.env.GATE || 'easy', STOP: !!process.env.STOP, SHOP: !!process.env.SHOP, ATTUNE: !!process.env.ATTUNE, KI: !!process.env.KI, DOOMAT: +(process.env.DOOMAT || -1) }).catch(e => ({ log: [], err: e.message }));
   await c.close().catch(() => {});
   return Object.assign(r, { heroes: heroes.join(' '), errs });
 }
 (async () => {
   const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), out = []; let at = 0;
-  await Promise.all(Array.from({ length: JOBS }, async () => { while (at < RUNS) { const r = await run(b, at++); out.push(r); if (process.env.V) { console.log('--', r.heroes, r.won, 'left', r.left); r.log.forEach(l => console.log('  ', JSON.stringify(l))); } if (r.err || r.errs.length) console.log('!!', r.heroes, r.err, r.errs.slice(0, 3), JSON.stringify(r.log.slice(-1))); } }));
+  await Promise.all(Array.from({ length: JOBS }, async () => { while (at < RUNS) { const r = await run(b, at++); out.push(r); if (process.env.V) { console.log('--', r.heroes, r.won, 'left', r.left, 'bought', r.bought, 'purse', JSON.stringify(r.purse)); r.log.forEach(l => console.log('  ', JSON.stringify(l))); } if (r.err || r.errs.length) console.log('!!', r.heroes, r.err, r.errs.slice(0, 3), JSON.stringify(r.log.slice(-1))); } }));
   const won = out.map(r => r.won || 0).sort((x, y) => x - y), by = {};
   out.forEach(r => r.log.filter(l => !l.ring).forEach(l => { const k = l.n; by[k] = by[k] || [0, 0, 0]; by[k][0]++; if (l.over === 'win') by[k][1]++; by[k][2] += l.rounds; }));
   console.log(Object.keys(by).map(k => 'R' + (Math.floor(k / 5) + 1) + '.' + (k % 5 + 1) + ' ' + by[k][1] + '/' + by[k][0] + ' r' + (by[k][2] / by[k][0]).toFixed(1)).join('  '));

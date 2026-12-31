@@ -10,7 +10,7 @@ Some abilities belong to no single style. Each one here needs one named ability 
 
 - **Learning one.** You need both abilities it names, and it costs its Tier + 2 XP: 4 at Tier II, 5 at Tier III.
 - **It's in neither tree.** It doesn't count as a keystone and never opens a capstone.
-- **It works in any Form**, unless its text names one. An upgrade of a Form works only in that Form. [Ki Rata](styles.md#ki-rata)'s *Single Point* shuts out every ability here except *Wings on the Breath*.
+- **It works in any Form**, unless its text names one. An upgrade of a Form works only in that Form.
 - **Companion arts** have none.
 
 ## Tier II
@@ -35,7 +35,7 @@ Some abilities belong to no single style. Each one here needs one named ability 
 | III | **No Space That Is Not a Sword** | Passive · Bladed | Wide Arc ([Sword Law](styles.md#sword-law)) + Hungry Steel ([Sword Souls](styles.md#sword-souls)) | In *Answering Blade*, each foe your area Strike hits also takes your orbit damage. |
 | III | **Cease to Be a Hand** | Upgrade of *Sword Hand* | A Few Serious Blows ([Pattram Sword Hand](styles.md#pattram-sword-hand)) + No Hesitation ([Sword Law](styles.md#sword-law)) | The second Strike you make in a turn costs no breath, and still gets *Sword Hand*'s extra damage. |
 | III | **Nobody Looks Up** | Passive | Lost in the Snow ([Flying Snow](styles.md#flying-snow)) + any Tier I trick ([The Shadow Arts](styles.md#the-shadow-arts)) | A crash you make while Concealed ignores Guard. |
-| III | **Wings on the Breath** | Upgrade of *Single Point* | Eight Points or Ten Thousand Blows or Outside the Moment or The 46th Strike ([Ki Rata](styles.md#ki-rata)) + First Feather ([Krayu Mat and Aguray Mat](styles.md#krayu-mat-and-aguray-mat)) | Once a fight, on your turn, you can show your Krayu Mat Wings in Single Point without spending an action. They stay out through this turn and your next one, then fold safely. While these Wings are out, you can fly, your Strikes reach Short, and once a turn a Strike that hits deals extra damage equal to three times your Tier. A Strike that misses while they're out breaks your focus. If your focus breaks while they're out, they fold and you take damage equal to twice your Tier, ignoring Armor. |
+| III | **Wings on the Breath** | Upgrade of *Single Point* | Eight Points or Ten Thousand Blows or Outside the Moment or Nine Strikes or The 46th Strike ([Ki Rata](styles.md#ki-rata)) + First Feather ([Krayu Mat and Aguray Mat](styles.md#krayu-mat-and-aguray-mat)) | Once a fight, on your turn, you can show your Krayu Mat Wings in Single Point without spending an action. They stay out through this turn and your next one, then fold safely. While these Wings are out, you can fly, your Strikes reach Short, and once a turn a Strike that hits deals extra damage equal to three times your Tier. A Strike that misses while they're out breaks Total Concentration. If it breaks while they're out, they fold and you take damage equal to twice your Tier, ignoring Armor. |
 | III | **Ringside Lessons** | Passive | Studied Many Masters ([Pilgrim Fist](styles.md#pilgrim-fist)) + Come and Try ([Pankrash Circle Fighting](styles.md#pankrash-circle-fighting)) | When a foe's Strike hits an ally at Close to you, you learn its Lesson too. |
 | III | **Road Doctor** | Passive | Heal on the Road ([Pilgrim Fist](styles.md#pilgrim-fist)) + Walk On ([Medicine Palm](styles.md#medicine-palm)) | Heal on the Road also heals each ally who fought beside you, for half as much. |
 

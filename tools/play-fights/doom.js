@@ -37,7 +37,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   A.equal(now.hunt.of, 35); A.equal(now.hunt.d, 35); A(now.hunt.key); A.equal(now.doom, 0); A(f.foes.includes('elite ' + now.hunt.key)); A.match(f.log, /joins the fight, and Doom goes back to 0%/);
   A.equal(f.foes.length, a.gates[a.gate].foes.reduce((s, e) => s + e[1], 0) + 1 + 0, 'one more than the gate shows');
   const again = await fight(p, 99); A.deepEqual(again.foes, f.foes, 'not rolled again');
-  await win(p, true); a = await arena(p); A.equal(a.last.hunter, true); A.equal(a.doom, 5, 'two colours of the Art'); A.match(await text(p), /The elite that Doom sent is down too/);
+  await win(p, true); a = await arena(p); A.equal(a.last.hunter, true); A.equal(a.doom, 5, 'two colours of the Art'); A.match(await text(p), /15 of them for the elite that Doom sent/); A.equal(a.last.coin, 10 + a.last.fast + 15 + (a.last.boss ? 10 : 0), 'the bounty');
   // both at once
   await doom(p, 0); await fight(p, 0, 'Single Point'); await win(p, true); A.equal((await arena(p)).doom, 10);
   // kept over a reload
