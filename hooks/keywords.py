@@ -80,7 +80,7 @@ SAID = [
     ("Free move", ["free move"], "", "The one band you can move each turn without spending an action. If a foe is at Close with you, moving away takes an action as well (Withdraw)."),
     ("Lackeys", ["lackey", "lackeys", "Lackeys"], "", "The mob that comes with a Boss and acts on their turn. It has 4 + the Boss's Tier bodies."),
     ("Student", ["your student"], "", "The ally a Master has chosen to teach. They get +1 to hit with Strikes against foes the Master has just attacked."),
-    ("The Line", ["The Line", "the Line"], "The Art of Cutting", "You gain a stack each time you Press a foe, and lose them if you Press a different one. Your next Bladed Strike against that foe deals 1 more damage for each stack, then you lose them all, hit or miss."),
+    ("The Line", ["The Line", "the Line"], "The Art of Cutting", "Stacks against one foe, gained by Pressing it (Clean Line, Ahead of the Blade). You lose them if you Press a different one. Your next Bladed Strike against that foe deals 1 more damage for each stack, then you lose them all, hit or miss."),
     ("Focus", ["focus"], "Ki Rata", "Being Dazed, Stunned, knocked Prone or losing a clash of wills breaks it. Until the start of your next turn, you lose Single Point's extra damage and you're Exposed to the next Strike against you."),
     ("Limit", ["limit"], "Ki Rata", "The most Flame you can safely put into a Strike or a Ki Rata technique: your Tier + 2, or 6 if that's higher. You take 1 damage for each Flame past it, hit or miss, whatever your Armor."),
     ("Burning empty", ["burning empty"], "Demon Flips the Cart", "Your fire is lit and you have no Fuel. It eats you instead: at the end of each of your turns you lose HP equal to twice your Tier, and nothing can stop it."),

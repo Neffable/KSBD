@@ -336,6 +336,5 @@ A few martial style nodes need a Word instead of a tree node (written "Word (Wor
 
 | Node | Style | Needs the Word |
 | --- | --- | --- |
-| *Sever the Distance* | [The Art of Cutting](styles.md#the-art-of-cutting) | Space |
 | *Re-align*, to clear a status too | [Medicine Palm](styles.md#medicine-palm) | Flesh |
 | *Hardness*, for sinking into stone | [Diamond Soul](styles.md#diamond-soul) | Stone |

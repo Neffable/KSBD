@@ -1,4 +1,4 @@
-// The trees are each drawn in a shape of their own (hooks/tree_shapes.py): a page cut in two, rings, a
+// The trees are each drawn in a shape of their own (hooks/tree_shapes.py): cuts that cross, rings, a
 // road, currents, a point, a moon, a spiral, six swings, a rain of swords, an oak, a staircase, open hands, an eye... Every node is there, can be picked and learned, no words are cut, no two nodes
 // overlap and the picture fits the page, on a wide screen, a laptop, a tablet and phones.
 // Then the same pictures on the rules pages.
@@ -13,7 +13,7 @@ const srv = http.createServer((q, s) => {
   if (!fs.existsSync(p)) { s.writeHead(404); return s.end(); }
   s.writeHead(200, { 'content-type': TYPES[path.extname(p)] || 'text/html' }); fs.createReadStream(p).pipe(s);
 }).listen(0);
-const TREES = { 'The Art of Cutting': ['Clean Line', 'Half-Step', 'Afterimage', 'Two Steps'], 'Pankrash Circle Fighting': ['Planted Feet', 'Round and Back', 'Heavier Than It Looks'], 'Pilgrim Fist': ['Walking Staff', 'Heal on the Road', 'Pilgrim\'s Feet'] };
+const TREES = { 'The Art of Cutting': ['Clean Line', 'Edge of Intent', 'All or Nothing', 'Through the Guard', 'Steady Grip'], 'Pankrash Circle Fighting': ['Planted Feet', 'Round and Back', 'Heavier Than It Looks'], 'Pilgrim Fist': ['Walking Staff', 'Heal on the Road', 'Pilgrim\'s Feet'] };
 // Three trees are learned by tapping; the rest are only looked at.
 // which picture each window gets, for those three and then the rest: w wide, t tall
 const SIZES = [['wide', 2560, 1222, 'wwww'], ['laptop', 1440, 860, 'wwww'], ['tablet', 768, 1024, 'twtt'], ['phone', 390, 844, 'tttt'], ['small phone', 360, 700, 'tttt']];

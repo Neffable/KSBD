@@ -317,18 +317,17 @@ def abbess(T, start=0, **pride):
 
 BUILDS = {
     'Bare engine': lambda T: {},
-    # III: First Cut, Clean Line, Edge of Intent, Through the Guard, Half-Step,
-    #      Divide the Many, Ahead of the Blade.
-    # V adds Meti's Infinite Edge (keystone), Afterimage, Between Moments,
-    #      Imperceptible (keystone), Guard Means Nothing, Ryam's Lesson.
-    'Cutting': lambda T: dict(pen=1 + (T >= 4), line=2 if T >= 3 else 1, **({'def': 2} if T >= 5 else {})),
-    # The same, with the cuts the line above leaves out: Blade at Rest, All or Nothing, Through
-    # the Guard, Divide the Many (+4 to hit after a Press); IV adds Meti's Infinite Edge and Unbroken Stream (the cut deals its damage twice), V Ryam's Lesson and The Life Cut.
+    # The Art of Cutting as crossing cuts (31 December 2026; cutting_cuts.py plays it by route), down the left edge. I: First Cut (2 Armor),
+    # Clean Line, Edge of Intent, Blade at Rest; II All or Nothing; III Through the Guard, Steady Grip (+4 to hit after a Press), Ahead of the Blade; IV The Life Cut, Meti's Infinite Edge.
+    'Cutting': lambda T: dict(pen=2 + (T >= 4), line=2 if T >= 3 else 1),
     'Cutting, every cut': lambda T: dict(
+        pen=2 + (T >= 4), line=2 if T >= 3 else 1, draw_cut=T >= 2, declared=(T + 1) // 2 if T >= 2 else 0,
+        under=(T >= 3) * 2, press_aim=4 * (T >= 3), **(dict(cut_twice=True, life_cut=True) if T >= 4 else {})),
+    # and as three branches, the day before
+    'Cutting, branches': lambda T: dict(
         pen=1 + (T >= 4), line=2 if T >= 3 else 1, draw_cut=True, declared=(T + 1) // 2 + (T >= 5) if T >= 2 else 0,
-        under=(T >= 2) * 2 + (T >= 5), press_aim=4 * (T >= 3),
-        **(dict(cut_twice=True) if T >= 4 else {}), **(dict(life_cut=True, **{'def': 2}) if T >= 5 else {})),
-    'Cutting, before': lambda T: dict(BUILDS['Cutting, every cut'](T), cut_twice=False, stream=T >= 4),
+        under=(T >= 2) * 2 + (T >= 5), press_aim=4 * (T >= 3), **(dict(cut_twice=True) if T >= 4 else {}), **(dict(life_cut=True) if T >= 5 else {})),
+    'Cutting, before': lambda T: dict(BUILDS['Cutting, branches'](T), cut_twice=False, stream=T >= 4),
     # Sword Law since the rework of 29 December 2026 (sword_law.py plays it by branch, against the old tree).
     # III: Law of Shape, Naked Instrument, Iron Wrist, Weight of the Blade, Blade Without Fear, Never Step Back.
     # V adds The Hand Becomes the Sword (keystone: +1 damage, +1 Armor, 1 HP per Tier) and Thought Is Slower.
@@ -3102,7 +3101,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
         if br and br.get('low') and a.air > 0 and not struck and t.mob is None and t.guard - br['low'] <= a.F < t.guard and a.F >= 3:
             feed = True  # Terrible Sight, the keystone: 2 less than the Guard
         if not struck and m.get('under') and id(t) not in a.unders and pressed and t.mob is None and t.guard - m['under'] <= a.F < t.guard and a.F >= 3:
-            a.unders.add(id(t))  # Through the Guard, 2 below Guard or 3 with Guard Means Nothing
+            a.unders.add(id(t))  # Through the Guard, 2 below Guard
             feed = a.under_now = True
         feed = feed or second and twice == 'free'
         if twice and not struck and not second and acts == 2 and not pressed:
@@ -3263,7 +3262,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 sb += m['palm'].get('sure', 0) if bigger(a, t) else 0  # hard to miss the side of a temple
             r = roll(scale + sb + sim.attack_bonus(a)) + ((a.speed if rd.get('hit') == 'per' else rd.get('hit', 0) if a.speed >= 2 else 0) if rd else 0) + getattr(a, 'strike_hit', 0) + (m.get('bloodied_hit', 0) if bl else 0) + aim + (sn.get('blown', 0) if sn and a.falling else 0) + (hw['eyes'] if hw and hw.get('eyes') and a.hide else 0)
             if pressed and m.get('press_aim'):
-                r += m['press_aim']  # Divide the Many: against a foe you Pressed this turn
+                r += m['press_aim']  # Steady Grip: against a foe you Pressed this turn
             if pr:
                 r += (max(random.randint(1, 6) for _ in range(pr['boon'])) if pr['boon'] else 0) if hands else a.contempt
             says = 0
@@ -3676,7 +3675,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
                             take(e, max(1, part - (getattr(e, 'Armor', 0) if sp.get('tier') else 0)))
                             if not e.alive():
                                 a.drops += 1
-                if m.get('cut_twice') and (crit or says) and t.alive():
+                if m.get('cut_twice') and (crit or says and m['cut_twice'] != 'crit') and t.alive():
                     take(t, d)  # Meti's Infinite Edge: the damage twice
                 if m.get('stream') and (crit or says and not (m['stream'] == 'once' and 'stream' in a.used)):  # Meti's Infinite Edge as it was: a second Strike, at another foe
                     if not crit:
@@ -5091,7 +5090,7 @@ def versus(names, N):
 # the ways to play it; the partners are drawn from the other styles at random.
 STYLES = {
     'Ki Rata': ['Ki Rata', 'Ki Rata, later fights', 'Ki Rata, dodging'],
-    'The Art of Cutting': ['Cutting', 'Cutting, every cut'],
+    'The Art of Cutting': ['Cutting', 'Cutting, every cut', 'Cutting, branches'],
     'Sword Law': ['Sword Law', 'Sword Law, splitting'],
     'Pankrash Circle Fighting': ['Pankrash', 'Pankrash, wrestler'],
     'Empty Palms': ['Empty Palms'],

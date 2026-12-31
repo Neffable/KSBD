@@ -197,141 +197,116 @@ def _down(at, boxes, a, b, w, side, gap, drop, foot=0):
     return out
 
 
-# ------------------------------------------------------------ The Art of Cutting: the page, cut in two
+# ------------------------------------------------------------ The Art of Cutting: straight cuts that cross
 
-# Everything stands on a grid that leans as the cut does. Each place is [column, y]: how far across from the
-# middle of the cut, so a column, the sides of its boxes and the lines beside it all run along the cut.
-# Division is on the left, Severance on the right (the mirror image), and Imperceptible Step inside the cut.
-def _cut_columns(cols, rows, spots):
-    return {k: (cols[c] if isinstance(c, str) else c, rows[r]) for k, (c, r) in spots.items()}
+# The rows, top to bottom. Rows of four and of three take turns, so each ability sits where two cuts cross, and opens the
+# ones down to its left and right. Its place here says what it needs: the build stops if the rules say something else.
+CUTS = [["Clean Line", "Blade at Rest", "Half-Step", "Find the Seam"],
+        ["Edge of Intent", "Unhurried Feet", "Cut the Thread"],
+        ["All or Nothing", "Return to the Scabbard", "Two Steps", "Sever Reach"],
+        ["Through the Guard", "Afterimage", "Draw the Line"],
+        ["Steady Grip", "Cut Before the Bow", "Already Gone", "Cut the Tendon"],
+        ["Ahead of the Blade", "The Shade Cuts", "One Step, One Cut"],
+        ["The Life Cut", "Between Moments", "Cut the Word", "Cut the Spell"],
+        ["Meti's Infinite Edge", "Imperceptible", "Sever Fate"]]
+CUT_NODES = dict.fromkeys(n for row in CUTS for n in row)
 
 
-CUT_WIDE = _cut_columns({"L3": -458, "L2": -312, "L1": -166, "M": 0, "R1": 166, "R2": 312, "R3": 458},
-                        {"1": 190, "1b": 274, "2": 384, "2b": 494, "3": 614, "3b": 712, "4": 836}, {
-    "Clean Line": ("L2", "1"), "Blade at Rest": ("L1", "1"), "Ryam's Lesson": ("L3", "2"), "All or Nothing": ("L2", "2"), "Return to the Scabbard": ("L1", "2"), "Through the Guard": ("L2", "2b"),
-    "Ahead of the Blade": ("L3", "3"), "Divide the Many": ("L2", "3"), "Cut Before the Bow": ("L1", "3"), "Meti's Infinite Edge": ("L2", "4"),
-    "Half-Step": ("M", "1"), "Unhurried Feet": ("M", "1b"), "Afterimage": ("M", "2"), "Sever the Distance": ("M", "2b"), "The Life Cut": ("M", "3"), "Between Moments": ("M", "3b"), "Imperceptible": ("M", "4"),
-    "Find the Seam": ("R1", "1"), "Cut the Thread": ("R2", "1"), "Draw the Line": (239, "2"), "Sever Reach": ("R2", "2b"), "Cut Between Moments": ("R1", "3"), "Cut the Tendon": ("R2", "3"), "Cut the Word": ("R3", "3"),
-    "One Step, One Cut": ("R1", "3b"), "Cut the Spell": ("R3", "3b"), "Sever Fate": ("R2", "4")})
-CUT_TALL = _cut_columns({"L2": -137, "L1": -72, "M": 0, "R1": 72, "R2": 137},
-                        {"1": 146, "1b": 216, "2": 304, "2b": 392, "3": 486, "3b": 564, "3c": 634, "4": 722}, {
-    "Clean Line": ("L2", "1"), "Blade at Rest": ("L1", "1"), "Ryam's Lesson": ("L2", "2"), "Return to the Scabbard": ("L1", "2"), "All or Nothing": ("L2", "2b"), "Through the Guard": ("L1", "2b"),
-    "Divide the Many": ("L2", "3"), "Ahead of the Blade": ("L1", "3"), "Cut Before the Bow": ("L1", "3b"), "Meti's Infinite Edge": (-104, "4"),
-    "Half-Step": ("M", "1"), "Unhurried Feet": ("M", "1b"), "Afterimage": ("M", "2"), "Sever the Distance": ("M", "2b"), "The Life Cut": ("M", "3"), "Between Moments": ("M", "3b"), "Imperceptible": ("M", "4"),
-    "Find the Seam": ("R1", "1"), "Cut the Thread": ("R2", "1"), "Draw the Line": ("R1", "2"), "Sever Reach": ("R1", "2b"), "Cut Between Moments": ("R1", "3"), "Cut the Word": ("R2", "3"),
-    "Cut the Tendon": ("R1", "3b"), "Cut the Spell": ("R2", "3b"), "One Step, One Cut": ("R1", "3c"), "Sever Fate": (104, "4")})
-# Lines are straight. One that has to pass a box goes down the lane beside it: (lane, from y, to y).
-# No two lines cross: a new link should keep it so.
-CUT_LANES_WIDE = {
-    ("Clean Line", "Through the Guard"): (-385, 336, 430), ("Clean Line", "Divide the Many"): (-239, 336, 560), ("Blade at Rest", "Cut Before the Bow"): (-93, 280, 560),
-    ("Through the Guard", "Meti's Infinite Edge"): (-385, 566, 740),
-    ("root", "Unhurried Feet"): (62, 150, 228), ("Half-Step", "Afterimage"): (-57, 252, 312), ("Half-Step", "Sever the Distance"): (-68, 240, 440), ("Sever the Distance", "Between Moments"): (-62, 550, 664),
-    ("Between Moments", "Imperceptible"): (-68, 750, 776), ("Afterimage", "The Life Cut"): (57, 460, 564), ("Afterimage", "Between Moments"): (68, 452, 664), ("Afterimage", "Imperceptible"): (68, 452, 776), ("Afterimage", "Cut Between Moments"): (93, 444, 546),
-    ("Find the Seam", "Sever Reach"): (166, 210, 430), ("Cut the Thread", "Cut the Word"): (458, 300, 570),
-    ("Sever Reach", "One Step, One Cut"): (239, 560, 660), ("Cut the Word", "Sever Fate"): (385, 664, 770)}
-CUT_LANES_TALL = {
-    ("Clean Line", "All or Nothing"): (-104.5, 268, 342), ("Clean Line", "Through the Guard"): (-104.5, 268, 342), ("Clean Line", "Divide the Many"): (-104.5, 268, 436),
-    ("Blade at Rest", "Cut Before the Bow"): (-40, 186, 530), ("Through the Guard", "Meti's Infinite Edge"): (-104.5, 452, 670),
-    ("root", "Unhurried Feet"): (33, 104, 182), ("Half-Step", "Afterimage"): (-32, 190, 254), ("Half-Step", "Sever the Distance"): (-36, 182, 356), ("Sever the Distance", "Between Moments"): (-34, 430, 526),
-    ("Between Moments", "Imperceptible"): (-36, 594, 676), ("Afterimage", "The Life Cut"): (32, 362, 446), ("Afterimage", "Between Moments"): (36, 358, 526), ("Afterimage", "Imperceptible"): (36, 358, 676), ("Afterimage", "Cut Between Moments"): (41, 354, 440),
-    ("Find the Seam", "Sever Reach"): (40, 180, 350), ("Cut the Thread", "Sever Reach"): (104.5, 262, 350),
-    ("Sever Reach", "Cut the Tendon"): (104.5, 452, 526), ("Sever Reach", "One Step, One Cut"): (104.5, 452, 600), ("Cut the Tendon", "Sever Fate"): (40, 598, 662), ("Cut the Word", "Sever Fate"): (169, 520, 640)}
+def _cut_ways():
+    """Every [from, to] down a cut, and the cuts themselves: each the abilities along one straight line."""
+    ways, lines, seen = [], [], set()
+    for i, row in enumerate(CUTS[:-1]):
+        for c, key in enumerate(row):
+            for way in (-1, 1):
+                line, r, k = [key], i, c
+                while r + 1 < len(CUTS):
+                    k2 = k + (way + 1) // 2 - (len(CUTS[r]) == 4)
+                    if not 0 <= k2 < len(CUTS[r + 1]):
+                        break
+                    r, k = r + 1, k2
+                    line.append(CUTS[r][k])
+                if len(line) > 1:
+                    ways.append((key, line[1]))
+                    if (key, way) not in seen:
+                        lines.append(line)
+                    seen.update((n, way) for n in line)
+    return ways, lines
 
 
 def _slash(t, tall, host):
-    inside = [n["name"] for n in t["nodes"] if n["branch"] == 1 or n["branch"] == "Imperceptible Step"]
+    nodes, (ways, lines) = _nodes(t), _cut_ways()
+    keys = CUTS[-1]
     if tall:
-        w, h, x0, y0, lean, half = 366, 896, 199, 52, .055, 42
-        size = dict(TALL, w=57, font=9.2, cfont=7.6, chip=10, widths={"root": 78, "cap": 92, "Meti's Infinite Edge": 71, "Imperceptible": 74, "Sever Fate": 62, "Afterimage": 58})
-        places, lanes = dict(CUT_TALL, root=(0, 52), cap=(0, 832)), CUT_LANES_TALL
+        w, h, x0, dx, y0, dy, top, foot = 366, 886, 59, 85, 142, 84, 48, 824
+        size = dict(TALL, w=76, font=9.4, widths={"root": 104, "cap": 124, "Meti's Infinite Edge": 80, "Imperceptible": 80, "Sever Fate": 80})
     else:
-        w, h, x0, y0, lean, half = 1120, 1050, 642, 74, math.tan(math.radians(9)), 84  # the boxes lean 9 degrees too
-        size = dict(WIDE, widths=dict({k: 102 for k in inside}, **{"root": 146, "cap": 178, "Imperceptible": 122, "Draw the Line": 102}))
-        places, lanes = dict(CUT_WIDE, root=(0, 74), cap=(0, 966)), CUT_LANES_WIDE
+        w, h, x0, dx, y0, dy, top, foot = 1120, 1110, 178, 260, 188, 106, 66, 1030
+        size = dict(WIDE, w=164, font=13, name=15, widths={"root": 190, "cap": 220, "Meti's Infinite Edge": 176, "Imperceptible": 176, "Sever Fate": 176})
+    at = {key: (x0 + dx * (c + (len(row) == 3) / 2), y0 + dy * i) for i, row in enumerate(CUTS) for c, key in enumerate(row)}
+    mid = x0 + dx * 1.5
+    at.update(root=(mid, top), cap=(mid, foot))
+    boxes, _ = _boxes(t, at, size, host)
+    for row in CUTS:  # as tall as each other, so the rows are even
+        for key in row:
+            high = (47 if tall else 46) if key in keys else 34 if tall else 38
+            boxes[key].update(y=at[key][1] - high / 2, h=high)
 
-    def mid(y):  # the middle of the cut
-        return x0 - lean * (y - y0)
+    needs = {}
+    for a, b in ways:
+        needs.setdefault(b, set()).add(a)
+    for key in CUT_NODES:
+        said = nodes[key]["needs"]
+        if len(said or [1]) != 1 or ({a["n"] for a in said[0]} if said else {"root"}) != needs.get(key, {"root"}):
+            raise ValueError(f"The Art of Cutting: {key} must need one of the abilities above it in CUTS (hooks/tree_shapes.py): {', '.join(sorted(needs.get(key, ['the Form'])))}")
 
-    def gape(y):  # and half its width
-        return half * math.sin(math.pi * max(0, min(1, (y + h * .035) / (h * 1.035)))) ** .5
+    def way(a, b, gold=False):  # from box to box, along the line between their middles
+        (x, y), (u, v) = at[a], at[b]
+        p, q = (y + boxes[a]["h"] / 2 - y) / (v - y), (v - boxes[b]["h"] / 2 - y) / (v - y)
+        return {"from": a, "to": b, "dotted": False, "gold": gold, "d": f"M{_d(x + (u - x) * p, y + (v - y) * p)}L{_d(x + (u - x) * q, y + (v - y) * q)}"}
+    edges = [way("root", k) for k in CUTS[0]] + [way(a, b) for a, b in ways] + [way(k, "cap", True) for k in keys]
 
-    at = {k: (mid(y) + x, y) for k, (x, y) in places.items()}
-    boxes, chips = _boxes(t, at, size, host)
-
-    ys = [-40 + (h + 80) * (1 - math.cos(math.pi * i / 90)) / 2 for i in range(91)]
-    left, right = [(mid(y) - gape(y), y) for y in ys], [(mid(y) + gape(y), y) for y in ys]
-
-    def run(pts):
-        return "L".join(_d(*p) for p in pts)
     u = "cut" if tall else "cuw"  # ids: both pictures can be on one page
-    halves = {"l": f"M-20 -40L{run(left)}L-20 {h + 40}Z", "r": f"M{w + 20} -40L{run(right)}L{w + 20} {h + 40}Z"}
-    art = (f'<defs><linearGradient id="{u}a" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b3221d"/><stop offset=".5" stop-color="#9c1a18"/><stop offset="1" stop-color="#6d0f12"/></linearGradient>'
-           + "".join(f'<clipPath id="{u}{s}"><path d="{d}"/></clipPath>' for s, d in halves.items()) + "</defs>") + _rect(0, 0, w, h, "#fffdf4")
-    # a black sun printed on the page: its two halves no longer meet
-    cx, cy, r, slip = (183, 420, 160, 33) if tall else (570, 520, 385, 62)
-    rays = ""
+    art = (f'<defs><linearGradient id="{u}a" x1="0" y1="0" x2=".6" y2="1"><stop stop-color="#a81f1b"/><stop offset=".5" stop-color="#861614"/><stop offset="1" stop-color="#4d0a0d"/></linearGradient></defs>'
+           + _rect(0, 0, w, h, f"url(#{u}a)"))
+    run = lambda pts: "L".join(_d(*p) for p in pts)
+    # a black sun printed on the page
+    cx, cy, r, rays = mid, y0 + dy * 3.5, 150 if tall else 370, ""
     for i in range(64):
         a, q = i * math.tau / 64, r * (1.38 if i % 2 else 1.2)
         rays += "M" + run([(cx + r * 1.05 * math.cos(a - .02), cy + r * 1.05 * math.sin(a - .02)), (cx + q * math.cos(a), cy + q * math.sin(a)), (cx + r * 1.05 * math.cos(a + .02), cy + r * 1.05 * math.sin(a + .02))]) + "Z"
     roll = _ink.rolls(12)
-    for s, dy in (("l", slip), ("r", -slip)):
-        grain = "".join(f"M{_d(w * next(roll), h * next(roll))}v{_n(h * (.05 + .2 * next(roll)))}" for _ in range(70))
-        art += (f'<g clip-path="url(#{u}{s})">' + _rect(0, 0, w, h, f"url(#{u}a)") + _path(grain, "#3d0608", .7 if tall else 1.4, more=' opacity=".3"')
-                + f'<g transform="translate({lean * -dy:.0f} {dy})">' + _circle(cx, cy, r, "#2a0608", ' opacity=".6"') + _path(rays, fill="#2a0608", more=' opacity=".45"') + "</g></g>")
-    # light from the cut, over its edges
-    for side in (left, right):
-        d = "M" + run(side)
-        for k, o in ((30, .07), (20, .09), (11, .13)):
-            art += _path(d, "#fff3c8", k * (.45 if tall else 1.3), more=f' opacity="{o}"')
-        art += _path(d, "#2a0608", 2 if tall else 4)
-    over = ""
-    for y, roman in zip((104, 254, 440, 674, 780) if tall else (142, 326, 556, 776, 904), ROMAN[1:]):
-        art += _path(f"M{24 if tall else 36} {y}H{_n(mid(y) - gape(y) - 3)}M{_n(mid(y) + gape(y) + 3)} {y}H{w}", "#ffd9a0", .9 if tall else 1.6, more=' stroke-dasharray="2 5" opacity=".55"')
-        over += _text(12 if tall else 18, y + (4 if tall else 7), roman, 12 if tall else 21, "#ffd9a0", halo="")
+    grain = "".join(f"M{_d(w * next(roll), h * next(roll))}v{_n(h * (.05 + .2 * next(roll)))}" for _ in range(130))
+    art += _path(grain, "#3d0608", .7 if tall else 1.4, more=' opacity=".3"') + _circle(_n(cx), _n(cy), r, "#2a0608", ' opacity=".5"') + _path(rays, fill="#2a0608", more=' opacity=".38"')
 
-    def line(a, b):
-        (x, _), (u, _) = places[a], places[b]
-        top, end = at[a][1] + boxes[a]["h"] / 2, at[b][1] - boxes[b]["h"] / 2
-        lane = lanes.get((a, b))
-        to, frm = (lane[0],) * 2 if lane else (u, x)
-        room = 70 if tall else 100
+    def cut(p, q, wide, fill, more=""):
+        """One stroke of the blade: thin where it enters, widest past the middle, and out to a point."""
+        (x, y), (u, v) = p, q
+        l = math.dist(p, q)
+        ex, ey = (u - x) / l, (v - y) / l
+        spot = lambda d, o: (x + ex * d - ey * o, y + ey * d + ex * o)
+        return _path("M" + run([spot(0, 0), spot(l * .6, wide / 2), spot(l, 0), spot(l * .6, -wide / 2)]) + "Z", fill=fill, more=more)
+    k = .42 if tall else 1
+    for fan in [("root", n) for n in CUTS[0]] + [(n, "cap") for n in keys]:
+        art += cut(at[fan[0]], at[fan[1]], 9 * k, "#2a0608") + cut(at[fan[0]], at[fan[1]], 4.5 * k, "#e6a92e")
+    strokes = [(at[ln[0]], at[ln[-1]], (6 + 1.6 * len(ln)) * k) for ln in lines]
+    art += "".join(cut(p, q, wd + 7 * k, "#2a0608", ' opacity=".75"') for p, q, wd in strokes) + "".join(cut(p, q, wd, "#fff3dc") for p, q, wd in strokes)
 
-        def port(k, x, to):  # a line leaves and arrives a little to the side it comes from
-            return x + max(-1, min(1, (to - x) / room)) * boxes[k]["w"] * .42
-        pts = [(port(a, x, to), top)] + ([(lane[0], lane[1]), (lane[0], lane[2])] if lane else []) + [(port(b, u, frm), end)]
-        ln = _Line(mid(pts[0][1]) + pts[0][0], pts[0][1])
-        for p, q in pts[1:]:
-            ln.to(mid(q) + p, q)
-        return ln
-
-    # Ahead of the Blade needs Clean Line too, but Through the Guard, which it also needs, says so already
-    edges = _edges([e for e in _links(t, host) if e[:2] != ("Clean Line", "Ahead of the Blade")], line)
-    art += _path(compact(" ".join(e["d"] for e in edges)), "#3d0608", 3.4 if tall else 5.4)  # so that lines show on the page and in the cut
-    cream, soft = "#ffe9c4", "#ffd1b0"
-
-    def say(x, y, name, theme, big, small, c=cream, c2=soft, halo=""):
-        out = ""
-        for ln in name:
-            out += _text(x, y, ln, big, c, halo=halo)
-            y += big * 1.08
-        return out + _text(x, y - big * 1.08 + small * 1.4, theme, small, c2, serif=False, halo=halo, weight=600)
-
-    def key(x, y, long, size):  # what a dashed line means, under the title
-        d = f"M{x} {y}h{long}"
-        return (_path(d, "#3d0608", 3.4 if tall else 5.4) + _path(d, LOOKS["slash"]["ln"], 1.3 if tall else 1.8, more=' stroke-dasharray="5 4"')
-                + f'<text x="{x + long + size * .6:.0f}" y="{y + size * .35:.1f}" font-size="{size}" font-weight="600" fill="{cream}">Dashed: any one is enough</text>')
+    cream, over, last = "#ffe9c4", "", 0
+    for i, row in enumerate(CUTS):
+        T = nodes[row[0]]["tier"]
+        if T != last:
+            over += _text(9.5 if tall else 40, y0 + dy * i + (4 if tall else 8), ROMAN[T], 10.5 if tall else 24, "#ffd9a0", halo="")
+        last = T
+    over += _text(9.5 if tall else 40, foot + (4 if tall else 8), "V", 10.5 if tall else 24, "#ffd9a0", halo="")
+    note = lambda x, y, s, z, end="middle": f'<text x="{_n(x)}" y="{_n(y)}" text-anchor="{end}" font-size="{z}" font-weight="600" fill="{cream}">{s}</text>'
     if tall:
-        over += say(66, 60, ["Division"], "hurts them", 13, 9.4) + say(318, 60, ["Severance"], "stops them", 13, 9.4)
-        over += say(mid(634), 626, ["Imperceptible", "Step"], "avoids them", 8.2, 8.2, "#1a0506", "#7a1414", "#fffdf4")
-        over += _text(119, 25, "Start", 11, cream, halo="") + _path("M137 21.5h12m-4 -3.5l4 3.5l-4 3.5", cream, 1.6)
-        over += _text(48, 838, "The Art", 17, cream, halo="") + _text(268, 838, "of Cutting", 17, cream, halo="") + key(212, 872, 22, 8.8)
+        over += note(66, 44, "Start at the top.", 9.4) + note(300, 44, "One line in is enough.", 9.4)
+        over += _text(68, foot + 6, "The Art", 15, cream, halo="") + _text(311, foot + 6, "of Cutting", 15, cream, halo="") + note(mid, h - 14, "Any two of the last three open it.", 9.4)
     else:
-        over += say(mid(94) - 372, 90, ["Division"], "hurts them", 30, 14) + say(mid(94) + 372, 90, ["Severance"], "stops them", 30, 14)
-        over += say(mid(772), 760, ["Imperceptible", "Step"], "avoids them", 14, 11.5, "#1a0506", "#7a1414", "#fffdf4")
-        over += _text(488, 62, "Start", 21, cream, halo="") + _path("M522 55h26m-9 -7l9 7l-9 7", cream, 3)
-        over += _text(mid(985) - 292, 985, "The Art", 50, cream, halo="") + _text(mid(985) + 292, 985, "of Cutting", 50, cream, halo="") + key(690, 1020, 44, 14)
-    look = dict(LOOKS["slash"], **({"fs": "9.6px"} if tall else {}))
-    return _result("slash", w, h, boxes, chips, edges, art, over, look, inside=inside)
+        over += note(262, 62, "Start at the top.", 17) + note(858, 62, "One line in is enough.", 17)
+        over += _text(238, foot + 14, "The Art", 50, cream, halo="") + _text(892, foot + 14, "of Cutting", 50, cream, halo="") + note(mid, h - 16, "Any two of the last three open it.", 15)
+    look = dict(LOOKS["slash"], **({"fs": "9.4px"} if tall else {}))
+    return _result("slash", w, h, boxes, {}, edges, art, over, look, inside=list(keys))
 
 
 # ------------------------------------------------------------ Pankrash: rings around a still centre
@@ -3383,7 +3358,7 @@ def _figure(t, tall, plain):
 
 
 SHAPES = {
-    "The Art of Cutting": (_slash, (CUT_WIDE, CUT_TALL), True),
+    "The Art of Cutting": (_slash, (CUT_NODES,), False),
     "Pankrash Circle Fighting": (_rings, (RING_NODES,), False),  # its upgrades have places of their own on the rings
     "Pilgrim Fist": (_road, (ROAD_WIDE, ROAD_TALL), False),  # each stop has a place of its own
     "The Shadow Arts": (_web, (WEB_WIDE, WEB_TALL), True),

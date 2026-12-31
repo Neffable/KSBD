@@ -499,7 +499,7 @@
     "Clean Line": "When you Press a foe, you gain a stack of The Line against it. Stacks last from turn to turn, but Pressing a different foe loses them and starts you over at 1. Your next Bladed Strike against that foe deals +1 damage for each stack. Then you lose them all, hit or miss.",
     "Edge of Intent": "A Declared Strike ignores 1 more Armor.",
     "Half-Step": "After a Press, move one band for free. The move ignores Withdraw, and no interrupt can answer it.",
-    "First Cut": "Your Strikes ignore 1 Armor. You can't make more than one Strike a turn.",
+    "First Cut": "Your Strikes ignore 2 Armor. You can't make more than one Strike a turn.",
     "Bottle to the Head": "Press and break an improvised weapon. The first time you do this to each foe in a fight, it's Dazed.",
     "Pankration Hold": "Gambit. The target is Immobile and you're at Close with it until one of you spends an action to break free. From Tier II, a foe you hold takes your Tier in damage at the start of each of its turns, and Scale and size don't matter.",
     "Anything Is a Weapon": "Once a fight, break an improvised weapon to cancel a Strike against you. If the attacker is at Close to you, it takes your Tier in damage.",
@@ -674,7 +674,7 @@
   var GROWN = {
     cutter: [
       { d: { HP: 4, guard: 1, edge: 2, F: 1, vigmax: 1 }, at: { Grace: 4 }, abil: ["Still Mind", "All or Nothing"], buys: "Grace 4. Rung 2: Still Mind. Node: All or Nothing." },
-      { d: { HP: 8, guard: 2, edge: 4, F: 2, vigmax: 2 }, at: { Grace: 5 }, abil: ["Still Mind", "All or Nothing", "Read the Line", "Two Steps", "Divide the Many"], buys: "Grace 5. Rung 3: Read the Line. Nodes: All or Nothing, Two Steps, Divide the Many." }
+      { d: { HP: 8, guard: 2, edge: 4, F: 2, vigmax: 2 }, at: { Grace: 5 }, abil: ["Still Mind", "All or Nothing", "Read the Line", "Through the Guard", "Steady Grip"], load: ["Through the Guard"], gen: { "Through the Guard": "Strike one foe. For this Strike, treat its Guard as 3 lower and deal +2 damage. You can use this once per fight on each foe." }, buys: "Grace 5. Rung 3: Read the Line. Nodes: All or Nothing, Through the Guard, Steady Grip." }
     ],
     monk: [
       { d: { HP: 5, guard: 1, edge: 1, F: 1, vigmax: 1 }, at: { Might: 4 }, abil: ["Hundred Fists", "Into the Next One"], load: ["Hundred Fists"], buys: "Might 4. Rung 2: Hundred Fists. Node: Into the Next One." },
@@ -701,16 +701,15 @@
     GROWN[k].forEach(function (g, i) {
       var b = HEROES[k], T = i + 2, h = Object.assign({}, b, { T: T, base: k, buys: g.buys, attrs: Object.assign({}, b.attrs, g.at) });
       Object.keys(g.d).forEach(function (s) { h[s] = b[s] + g.d[s]; });
-      h.abil = b.abil.concat(g.abil); h.loadout = b.loadout.concat(g.load || []);
+      h.abil = b.abil.concat(g.abil); h.loadout = b.loadout.concat(g.load || []); h.gen = g.gen; // gen: abilities they play from the rules, and what each says
       HEROES[k + T] = h;
     });
   });
   Object.assign(TEXT, {
     "Still Mind": "Once a round, when you would be Dazed, Pacified or given Hatred, you can ignore that one effect.",
-    "All or Nothing": "Your Declared Strikes deal extra damage equal to half your Tier (rounded up).",
+    "All or Nothing": "Your Declared Strikes deal extra damage equal to half your Tier (rounded up), plus 1.",
     "Read the Line": "After you Press a foe, your next Strike against it this turn gets +2 to hit.",
-    "Two Steps": "Half-Step also works after a Strike, hit or miss.",
-    "Divide the Many": "Your Strikes get +4 to hit against a foe you Pressed this turn.",
+    "Steady Grip": "Your Strikes get +4 to hit against a foe you Pressed this turn.",
     "Hundred Fists": "Make three Presses against foes at Close, no more than two of them against the same foe.",
     "Ringside Crowd": "At the start of your turn, gain 1 Halo if you're holding a foe.",
     "Mockery": "Gambit (2 Flame). The target is Dazed and gains Hatred of you.",
@@ -926,12 +925,19 @@
     "Double": ["When you Press, gain 1 extra Flame for each double", "A foe that attacks a double is also Dazed"],
     "Pact": ["Calling on it also gives 3 Flame", "Calling on it also ends one status on you"],
     // style nodes, the same change
-    "The Shade Cuts": ["The shade Afterimage leaves behind makes a Press against the attacker with your bonus, and you gain its Flame", "The shade Afterimage leaves behind makes a Press against the attacker with your bonus, which gives you no Flame but lowers its Guard by 2"],
+    "The Shade Cuts": ["The shade Afterimage leaves behind makes a Press against the attacker with your bonus, and you gain its Flame", "The shade Afterimage leaves behind makes a Press against the attacker with your bonus, which gives you no Flame but lowers its Guard by 2", "Once a round, when an attack misses you, your shade Presses the attacker with your bonus. This gives you no Flame but lowers its Guard by 2"],
+    "Already Gone": ["Afterimage becomes a passive. It works once a round and no longer uses your interrupt. It still counts as an interrupt for Cut Between Moments", "Afterimage becomes a passive. It works once a round and no longer uses your interrupt. It still counts as an interrupt for *Cut Between Moments*", "Once a round, when an attack misses you, move one band away. This doesn't use your interrupt"],
+    "Two Steps": ["Half-Step also works after a Strike, hit or miss", "After a Strike, hit or miss, move one band for free. The move ignores Withdraw, and no interrupt can answer it"],
+    "Ahead of the Blade": ["If you have more Flame than a foe once you've Pressed it, that Press gives two stacks of The Line", "If you have more Flame than a foe once you've Pressed it, gain a stack of The Line against it. This is on top of the one from Clean Line, and works without it"],
+    "Meti's Infinite Edge": ["When your Strike crits, it deals its damage twice", "When your Strike crits, or a Declared Strike hits, it deals its damage twice"],
     "Second Breath": ["+1 HP per Tier. Also gain 1 Flame the first time you're bloodied each fight", "+1 HP per Tier. Start each fight with +1 Flame"],
     "Every Palm Lands": ["When every palm of a flurry hits, gain 1 Flame", "When every palm of a flurry hits, the last one deals 1 more damage", "When every palm of a flurry hits, throw one more"],
     "Fire in the Belly": ["If you're burning empty at the start of your turn, gain 1 Flame", "While you're burning empty, your Strikes deal +2 damage", "Empty Belly's extra damage is your Tier, not 2"],
-    "Through the Guard": ["Once against each foe, Strike at its Guard − 2 with +2 damage", "Strike one foe. For this Strike, treat its Guard as 2 lower and deal +2 damage. You can use this once per fight on each foe"],
-    "Guard Means Nothing": ["Through the Guard is made at the target's Guard − 3 instead of − 2", "Through the Guard treats the target's Guard as 3 lower instead of 2"],
+    "Through the Guard": ["Once against each foe, Strike at its Guard − 2 with +2 damage", "Strike one foe. For this Strike, treat its Guard as 2 lower and deal +2 damage. You can use this once per fight on each foe", "Strike one foe. For this Strike, treat its Guard as 3 lower and deal +2 damage. You can use this once per fight on each foe"],
+    "All or Nothing": ["Your Declared Strikes deal extra damage equal to half your Tier (rounded up).", "Your Declared Strikes deal extra damage equal to half your Tier (rounded up), plus 1."],
+    "Return to the Scabbard": ["Once a fight, sheathe your blade mid-fight", "Twice a fight, sheathe your blade mid-fight"],
+    "Cut the Thread": ["The target loses 2 Flame.", "The target loses 2 Flame. From Tier II, it loses 4 instead. The cut also ends one ongoing Art effect on it."],
+    "Between Moments": ["Once a round, act out of turn order right after an ally.", "Once a round, act out of turn order right after an ally. Also, once a round, when you use any interrupt, a foe at Close loses 1 Flame."],
     "Unhurried Feet": ["Every move you make ignores difficult features: your free move, a Sprint, a Rush, Half-Step and Afterimage alike", "Every move you make ignores difficult features: your free move, a Sprint, a Rush, *Half-Step* and *Afterimage* alike", "Once a fight, ignore difficult features on all your moves for one turn"],
     "Imperceptible": ["No interrupts can be used against you during your turn", "No interrupts can be used against you during your turn, except for a clash of wills"],
     "I Already Knew": ["Once a fight, when the eye would hurt you, gain that much Flame instead", "Once a fight, when the eye would hurt you, it doesn't", "Once a round, when the eye would hurt you, put the pain off until the end of your next turn. If you hit with a Strike before then, you lose only half as much (rounded down). You can't put off another pain while one is waiting"],
@@ -2732,8 +2738,8 @@
   function markAt(a, x, kind, t, ctx, n) { if (a.gp && a.gp.length) gmatch(a, x, kind, t, ctx).forEach(function (c) { n = Math.min(n, gv(c.n, a)); }); return n; }
   // Read the Line: boons() names it (and uses it up), and it adds to the roll, not a boon
   var RTL = "Read the Line +2 to hit";
-  // Divide the Many: surer of a foe Pressed this turn
-  function divided(a, t, kind) { return kind === "strike" && a.has && a.has["Divide the Many"] && gcond("tPressed", a, t, { kind: kind }) ? 4 : 0; }
+  // Steady Grip: surer of a foe Pressed this turn
+  function divided(a, t, kind) { return kind === "strike" && a.has && a.has["Steady Grip"] && gcond("tPressed", a, t, { kind: kind }) ? 4 : 0; }
   function readHit(why) { return why.indexOf(RTL) >= 0 ? 2 : 0; }
   function rollAttack(a, t, kind, o) {
     var bc = boons(a, t, kind, o), mx = gctx(a, t, kind, o), cAt = markAt(a, "critOn", kind, t, mx, 20);
@@ -2746,7 +2752,7 @@
     if (o.worse) { var nat2w = d(20); thrown.push({ n: nat2w }); if (nat2w < nat) nat = nat2w; bc.why.push(o.worse + ": the worse of two d20s"); }
     var gh = a.gp ? gsum(a, "hit", kind, t, gctx(a, t, kind, o)) : { n: 0 };
     var jug = aimLost(a), scorn = kickAim(a, kind, o), far = farAim(a, t, kind), taught = kind === "strike" && a.side === "pc" && taughtOn(a, t) ? 1 : 0, mod = (a.hit || 0) + (o.hit || 0) + taught + gh.n - jug + scorn - far + readHit(bc.why) + divided(a, t, kind);
-    if (divided(a, t, kind)) bc.why.push("Divide the Many +4 to hit");
+    if (divided(a, t, kind)) bc.why.push("Steady Grip +4 to hit");
     if (o.hit) bc.why.push(signed(o.hit) + " to hit");
     if (far) bc.why.push(bandName(span(a, t)) + ": −" + far + " to hit");
     if (taught) bc.why.push("Student +1 to hit");
@@ -5003,6 +5009,8 @@
   // a hit that an interrupt turned into a miss, or a miss: interrupts that answer it
   async function gIntMissed(a, t, kind, o, rx) {
     (rx.onMiss || []).forEach(function (f) { f(); });
+    var sh = !(o && o.noReact) && alive(t) && alive(a) && gtagRec(t, "shade"); // The Shade Cuts: once a round, by itself
+    if (sh) { onceUse(t, sh); await gIntAlso(t, sh, { e: "shadePress" }, a, t, []); }
     var opts = gIntOpts("missed", a, t, kind, o);
     if (!opts.length) return;
     var ch = await gIntChoose(opts, "Reaction", nm(a) + " misses " + nm(t) + ".", function (x) {
@@ -5490,13 +5498,16 @@
     t.tempDef = (t.tempDef || 0) + 1;
     log("pc", nm(t) + " sways out of it (Drunken Flow): +1 Defense.");
   }
-  // The Line (Clean Line): a stack for each Press on one foe, spent on your next
+  // The Line (Clean Line, and Ahead of the Blade with more Flame than the foe): a stack for each Press on one foe, spent on your next
   // Bladed Strike against it, hit or miss. Pressing someone else starts it over.
   function lineUp(a, t) {
-    if (!a.has || !a.has["Clean Line"] || a.side === t.side) return;
-    if (!a.line || a.line.id !== t.id) a.line = { id: t.id, n: 0 };
-    a.line.n += gtag(a, "cleanLine2") && a.F > t.F ? 2 : 1;
-    log("info", nm(a) + " has The Line against " + nm(t) + ": +" + a.line.n + " damage on the next Bladed Strike (Clean Line).");
+    var clean = !!(a.has && a.has["Clean Line"]), ahead = !!gtag(a, "cleanLine2"), n = (clean ? 1 : 0) + (ahead && a.F > t.F ? 1 : 0);
+    if (!clean && !ahead || a.side === t.side) return;
+    if (a.line && a.line.id !== t.id) a.line = null;
+    if (!n) return;
+    a.line = a.line || { id: t.id, n: 0 };
+    a.line.n += n;
+    log("info", nm(a) + " has The Line against " + nm(t) + ": +" + a.line.n + " damage on the next Bladed Strike (" + (clean ? "Clean Line" : "Ahead of the Blade") + ").");
   }
   function linesOn(t) { return G.units.filter(function (h) { return h.line && h.line.id === t.id && alive(h); }); }
   function lineSays(h) { return h.name + "'s next Bladed Strike against it deals +" + h.line.n + " damage. If " + h.name + " Presses someone else, it's lost"; }
@@ -5765,7 +5776,7 @@
     var left = Math.min(u.F, Math.max(0, t.bloodF - w)); t.bloodF = 0;
     if (left) { u.F -= left; log("info", nm(u) + "'s unused " + left + " Flame of blood is gone."); }
   }
-  // Meti's Infinite Edge: a crit (or a Declared hit, with Unbroken Stream) deals its damage twice
+  // Meti's Infinite Edge: a crit or a Declared hit deals its damage twice
   function gAgain(a, t, r, declared, o) {
     var c = r.dealt > 0 && alive(t) && gmatch(a, "again", "strike", t, Object.assign(gctx(a, t, "strike", o), { crit: r.crit, declared: declared }))[0];
     if (!c) return;
@@ -5832,7 +5843,7 @@
     var also = plainStyleDmg(a), put = function (n, src, tr) { if (n) also.push(styleDmg(n, src, tr)); };
     if (formUp(a) >= 2 && gcond("bigger", a, t, gx || {})) put(2, "Burning Crown", WALL);
     if (divine && gtag(a, "divineDeep")) put(a.T, "Holy Fire Burns Deep", WALL);
-    if (a.has && a.has["All or Nothing"] && o.declared) put(Math.ceil(a.T / 2), "All or Nothing", CUTTING);
+    if (a.has && a.has["All or Nothing"] && o.declared) put(Math.ceil(a.T / 2) + 1, "All or Nothing", CUTTING);
     if (o.line && o.line.id === t.id) put(o.line.n, "The Line", CUTTING);
     if (o.hands) { dmg += handsDmg(a, o); notes.push("the killing blow +" + handsDmg(a, o)); }
     if (o.road) { dmg += o.road; notes.push((gtag(a, "roadAll") ? "Every Mile Behind It +" : "Road Behind the Blow +") + o.road); }
@@ -5877,7 +5888,7 @@
     var fm = foeMods(a, t, o, r);
     if (fm.notes.length || fm.pen) { dmg += fm.dmg; pen += fm.pen; ignore = ignore || fm.ignore; notes = notes.concat(fm.notes); }
     pen += a.pierce || 0;
-    if (a.form === "First Cut" && a.has["First Cut"]) pen += 1;
+    if (a.form === "First Cut" && a.has["First Cut"]) pen += 2;
     if (a.has && a.has["Edge of Intent"] && o.declared) pen += 1;
     if (a.tpl === "cutter" && haloLit(a, 3)) pen += 1; // Hair-Fine Edge
     if (divine) { ignore = true; notes.push("divine"); }
@@ -8954,7 +8965,7 @@
     o = o || {};
     if (!G.curve && bends(u, t)) { G.curve = { by: u.id, t: t.id }; try { return wagerChoices(u, t, min, max, o); } finally { G.curve = null; } }
     if (o.gen && o.gen.bleed && !o.bled) return asBled(u, o.gen, function () { return wagerChoices(u, t, min, max, Object.assign({}, o, { bled: 1 })); });
-    var dark = darkArm(t), arm = o.ignoreArmor || dark || payOn(u, t) && gtag(u, "payPierce") ? 0 : Math.max(0, armorOf(t) - (u.pierce || 0) - (u.form === "First Cut" ? 1 : 0)), out = [];
+    var dark = darkArm(t), arm = o.ignoreArmor || dark || payOn(u, t) && gtag(u, "payPierce") ? 0 : Math.max(0, armorOf(t) - (u.pierce || 0) - (u.form === "First Cut" ? 2 : 0)), out = [];
     var base = u.edge + nextDmg(u) + corona(u) + (u.kind === "mob" && u.bodies >= 3 ? Math.floor(u.bodies / 3) : 0) + (oneCut(u) || o.slash ? 1 : 0) + (o.slash ? u.T : o.judge ? Math.ceil(u.T / 2) : 0) + (o.paid ? paidFor(u) : 0) + finishing(u, t) + fedByWounds(u) + payOn(u, t) + lineOn(u, t, { preview: true, gname: o.gen && o.gen.gname }) + (o.will || 0);
     var ga = o.gen || {};
     if (ga.edge && ga.edge !== "W") base += gv(ga.edge, u);
@@ -9746,6 +9757,7 @@
         if (h.abil.indexOf(n) >= 0) afx(n).fx.forEach(function (x) { u.gp.push(Object.assign({ src: n, tr: "Wall of Throne", g: "d" }, x)); });
       });
       h.abil.forEach(function (n) { var q = afx(n); if (q && q.clan && q.t === "I" || n === "Flicker Away") (q.fx || []).forEach(function (x) { u.gints.push(Object.assign({ src: n, once: q.once, cost: q.c || 0, text: TEXT[n] || q.text || "", rest: "" }, x)); }); });
+      u.gacts = Object.keys(h.gen || {});
       clanSetup(u); if (!h.lootKit) return;
       h = h.lootKit;
     } // a quick-start hero runs on the hand-written code, and only a relic they've found from the rules
@@ -12590,9 +12602,9 @@
   function registerGen() {
     Object.keys(HEROES).forEach(function (k) {
       var h = HEROES[k];
-      if (!h.custom && !h.lootKit) return;
-      if (!h.custom) h = h.lootKit; else nameSpells(h);
-      var texts = {};
+      if (!h.custom && !h.lootKit && !h.gen) return;
+      if (h.gen && !h.lootKit) h = { gen: h.gen, loadout: Object.keys(h.gen), abil: [] }; else if (!h.custom) h = h.lootKit; else nameSpells(h);
+      var texts = Object.assign({}, h.gen);
       ((h.plan && h.plan.actions) || []).forEach(function (x) { texts[x.name] = x.text; });
       h.loadout.concat(h.abil).forEach(function (name) {
         var s = afx(name);
@@ -12805,8 +12817,8 @@
   async function aiFeet(u, t, r) {
     if (u.has["Unhurried Feet"] && inLoadout(u, "Unhurried Feet") && slowU(u) && band(u, t) > r && !T().moved) await aiDo(u, ownId("Unhurried Feet"), t);
   }
-  // Half-Step: after your own Press, and after your Strike with Two Steps
-  function halfStep(u, kind) { if (u.has && u.has["Half-Step"] && (kind === "press" || kind === "strike" && u.has["Two Steps"]) && alive(u) && G.turn && G.turn.u === u) T().halfStep = 1; }
+  // Half-Step: after your own Press. Two Steps: after your Strike
+  function halfStep(u, kind) { if (u.has && (kind === "press" && u.has["Half-Step"] || kind === "strike" && u.has["Two Steps"]) && alive(u) && G.turn && G.turn.u === u) T().halfStep = 1; }
 
   // the Words that Words of Power works on: a Word-Smith's Cut spells and BURN
   function isWord(u, name, at) { var s = afx(name) || {}; return u.disc === "Word-Smith" && (s.verb === "Cut" || name === "BURN") && !at.willDecl && !at.term; }
@@ -15290,7 +15302,7 @@
     linesOn(u).forEach(function (h) { out.push('<span class="kp-st kp-st-road" title="' + esc(lineSays(h)) + '">The Line ' + h.line.n + "</span>"); });
     var lf = u.line && byId(u.line.id);
     if (own && lf && alive(lf)) out.push('<span class="kp-st kp-st-road" title="The Line: your next Bladed Strike against ' + esc(lf.name) + ' deals +' + u.line.n + ' damage. Pressing someone else starts it over">The Line ' + u.line.n + "<i>: " + esc(lf.name) + "</i>" + "</span>");
-    else if (own && u.has && u.has["Clean Line"]) out.push('<span class="kp-st kp-st-none" title="The Line: Press a foe to gain a stack against it. Your next Bladed Strike against that foe deals +1 damage for each">The Line 0</span>');
+    else if (own && u.has && (u.has["Clean Line"] || gtag(u, "cleanLine2"))) out.push('<span class="kp-st kp-st-none" title="The Line: Press a foe to gain a stack against it. Your next Bladed Strike against that foe deals +1 damage for each">The Line 0</span>');
     if (own && nextDmg(u)) out.push('<span class="kp-st kp-st-road" title="Your next Strike deals this much more damage, then it\'s gone">Next Strike +' + nextDmg(u) + " damage</span>");
     if (own && u.nextBoon) out.push('<span class="kp-st kp-st-road" title="' + esc("Your next attack gets a boon (roll a d6 and add it to the d20)" + (u.nextBoonWhy ? ": " + u.nextBoonWhy : "")) + '">Next attack +' + u.nextBoon + " boon" + (u.nextBoon > 1 ? "s" : "") + "</span>");
     if (u.pressHits && !own) out.push('<span class="kp-st kp-st-press" title="Guard lowered by Presses">Guard −' + u.pressHits + "</span>");
@@ -15850,7 +15862,7 @@
       var v = bc.net > 0 ? k : -k;
       p += pk * clamp((21 - (need - v)) / 20, 0, 1);
     }
-    return { p: Math.round(p * 100), why: bc.why.concat(divided(a, t, kind) ? "Divide the Many +4 to hit" : [], o && o.hit ? signed(o.hit) + " to hit" : [], far ? bandName(span(a, t)) + ": −" + far + " to hit" : [], aimLost(a) ? "the jug −" + aimLost(a) + " to hit" : [], kickAim(a, kind, o) ? "Contempt +" + kickAim(a, kind, o) + " to hit" : []), net: bc.net };
+    return { p: Math.round(p * 100), why: bc.why.concat(divided(a, t, kind) ? "Steady Grip +4 to hit" : [], o && o.hit ? signed(o.hit) + " to hit" : [], far ? bandName(span(a, t)) + ": −" + far + " to hit" : [], aimLost(a) ? "the jug −" + aimLost(a) + " to hit" : [], kickAim(a, kind, o) ? "Contempt +" + kickAim(a, kind, o) + " to hit" : []), net: bc.net };
   }
   // an icon for every action, as on a game hotbar (kind icon if none)
   var ICONS = {

@@ -103,7 +103,7 @@ const srv = http.createServer((q, s) => {
     }, [nodes, form, loadout, more]);
     await p.reload(); await p.waitForTimeout(300);
     await p.locator('#ksbd-creator .kc-step').nth(1).click(); // any press saves the build as the page now reads it
-    const out = await p.evaluate(key => { const s = JSON.parse(localStorage[key]), h = Object.values(JSON.parse(localStorage['ksbd-play-roster-v1'] || '{}')).find(x => x.name === 'Old Hand'); return { nodes: s.nodes, form: s.form, loadout: s.loadout, newRoads: s.newRoads, newWeb: s.newWeb, newRings: s.newRings, newSea: s.newSea, newPoint: s.newPoint, newWings: s.newWings, newMoon: s.newMoon, newFire: s.newFire, newWall: s.newWall, newHeart: s.newHeart, newFlake: s.newFlake, newOak: s.newOak, newSpiral: s.newSpiral, newBow: s.newBow, newEight: s.newEight, oldFist: s.oldFist, newRain: s.newRain, newStairs: s.newStairs, newPalms: s.newPalms, newShard: s.newShard, newPlant: s.newPlant, newEyes: s.newEyes, gave: s.gave, gaveNote: s.gaveNote, newSwings: s.newSwings, play: h && { edge: h.edge, form: h.form, clan: h.clan, abil: h.abil, actions: h.plan.actions.map(x => x.name) } }; }, key);
+    const out = await p.evaluate(key => { const s = JSON.parse(localStorage[key]), h = Object.values(JSON.parse(localStorage['ksbd-play-roster-v1'] || '{}')).find(x => x.name === 'Old Hand'); return { nodes: s.nodes, form: s.form, loadout: s.loadout, newRoads: s.newRoads, newWeb: s.newWeb, newRings: s.newRings, newSea: s.newSea, newPoint: s.newPoint, newWings: s.newWings, newMoon: s.newMoon, newFire: s.newFire, newWall: s.newWall, newHeart: s.newHeart, newFlake: s.newFlake, newOak: s.newOak, newSpiral: s.newSpiral, newBow: s.newBow, newEight: s.newEight, oldFist: s.oldFist, newRain: s.newRain, newStairs: s.newStairs, newPalms: s.newPalms, newShard: s.newShard, newPlant: s.newPlant, newEyes: s.newEyes, gave: s.gave, gaveNote: s.gaveNote, newSwings: s.newSwings, newCuts: s.newCuts, play: h && { edge: h.edge, form: h.form, clan: h.clan, abil: h.abil, actions: h.plan.actions.map(x => x.name) } }; }, key);
     await c.close(); return out;
   };
   const full = ['root', 'Chariot Sprint', 'Never Tires', 'Run It Down', 'Herd Sense', 'Close and Pin', 'Without Harm', 'Quelling Finger', 'Quarry Taken', 'Constitution', 'Hardship', 'Store the Breath', 'Evil-Quelling Fist', 'cap'];
@@ -292,8 +292,13 @@ const srv = http.createServer((q, s) => {
   const SL = 'Sword Law', AHEAD = ['root', 'Wide Arc', 'Break the Ground', 'They Shoot Their Friends', 'Cleaving Line', 'Take Its Skull', 'God of Shapes', 'It Does What It Was Made For', 'cap'];
   old = await oldSave({ [SL]: ['root', 'Naked Instrument', 'Iron Wrist', 'Splitting Blow', 'Split the Mountain'] }, SL, ['t:' + SL + ':Splitting Blow'], { swings: undefined });
   A.deepEqual(old.nodes[SL], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newSwings, true); A.equal(old.play.form, 'Law of Shape');
-  old = await oldSave({ [SL]: ['root', 'Naked Instrument', 'Wide Arc'], 'The Art of Cutting': ['root', 'Clean Line', "Ryam's Lesson"] }, SL, [], { swings: undefined });
-  A.deepEqual(old.nodes[SL], ['root', 'Naked Instrument']); A(old.nodes['The Art of Cutting'].includes("Ryam's Lesson"), "Ryam's lesson stays"); A.equal(old.newSwings, true);
+  // The Art of Cutting as crossing cuts (31 December 2026): the same, and nobody else needs any of it. Divide the Many is Steady Grip now
+  const AC = 'The Art of Cutting', CUTS = ['root', 'Clean Line', 'Edge of Intent', 'All or Nothing', 'Through the Guard', 'Steady Grip', 'Ahead of the Blade', 'The Life Cut', "Meti's Infinite Edge"];
+  old = await oldSave({ [AC]: ['root', 'Clean Line', 'Through the Guard', 'Divide the Many', "Ryam's Lesson"], [SL]: ['root', 'Naked Instrument'] }, AC, ['t:' + AC + ':Through the Guard'], { cuts: undefined });
+  A.deepEqual(old.nodes[AC], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newCuts, true); A.equal(old.play.form, 'First Cut'); A.deepEqual(old.nodes[SL], ['root', 'Naked Instrument']);
+  old = await oldSave({ [AC]: ['root'] }, AC, [], { cuts: undefined }); A.equal(old.newCuts, false);
+  old = await oldSave({ [AC]: CUTS }, AC); A.deepEqual(old.nodes[AC], CUTS); A.equal(old.newCuts, false);
+  A.deepEqual((await oldSave({ [AC]: ['root', 'Clean Line', 'Edge of Intent', 'Afterimage'] }, AC)).nodes[AC], ['root', 'Clean Line', 'Edge of Intent']); // a cut only goes down to the row below
   old = await oldSave({ [SL]: ['root', 'Naked Instrument', 'Let Us Cut God', 'Splitting Blow'] }, SL, [], { swings: 1 }); A.deepEqual(old.nodes[SL], ['root']); A.equal(old.newSwings, true); // from the four swings
   old = await oldSave({ [SL]: ['root'] }, SL, [], { swings: undefined }); A.equal(old.newSwings, false);
   old = await oldSave({ [SL]: AHEAD }, SL); A.deepEqual(old.nodes[SL], AHEAD); A.equal(old.newSwings, false); // a step forward each time, then along the last swing to a second keystone
