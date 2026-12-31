@@ -316,16 +316,32 @@ def _slash(t, tall, host):
 # ------------------------------------------------------------ Pankrash: rings around a still centre
 
 # Every ring's nodes, clockwise from the angle its first one is centred on (0 is right, 90 is
-# down), and how each name is broken. There are no lines: any two nodes of a ring open the next.
+# down), and how each name is broken. There are no lines: a node opens once you know one that
+# touches it (ring_touch), so the angles are chosen to leave no corner that nearly touches.
 RINGS = [
     (-90, {"Planted Feet": "Planted|Feet", "Round and Back": "Round|and Back", "Drag Them In": "Drag|Them|In", "Pankration Hold": "Pankration|Hold",
            "No Form at All": "No Form|at All", "Not One Step": "Not One|Step", "Come and Try": "Come|and Try"}),
-    (-90, {"Dedicated to Foolishness": "Dedicated to|Foolishness", "Into the Next One": "Into the|Next One", "Empty the Hand": "Empty|the|Hand",
-           "Vagrant in a Barrel": "Vagrant|in a Barrel", "False Opening": "False|Opening", "Bear Hug": "Bear|Hug", "Heavier Than It Looks": "Heavier|Than|It Looks"}),
-    (-90, {"Caught Mid-Swing": "Caught|Mid-Swing", "Meant for Them": "Meant|for Them", "Holy Fool": "Holy|Fool", "Throw Out of the Ring": "Throw Out|of the Ring", "Take Root": "Take|Root", "Borrowed Strength": "Borrowed|Strength"}),
-    (-90, {"The Unmoved": "The|Unmoved", "Everything Comes Round": "Everything|Comes|Round", "Nothing Is Too Big": "Nothing Is|Too Big"})]
+    (-90 + 180 / 7, {"Into the Next One": "Into the|Next One", "Empty the Hand": "Empty|the|Hand", "Bear Hug": "Bear|Hug", "Dedicated to Foolishness": "Dedicated to|Foolishness",
+                     "Vagrant in a Barrel": "Vagrant|in a Barrel", "Heavier Than It Looks": "Heavier|Than|It Looks", "False Opening": "False|Opening"}),
+    (-60, {"Meant for Them": "Meant|for Them", "Caught Mid-Swing": "Caught|Mid-|Swing", "Throw Out of the Ring": "Throw Out|of the Ring", "Holy Fool": "Holy|Fool", "Take Root": "Take|Root", "Borrowed Strength": "Borrowed|Strength"}),
+    (-90, {"Everything Comes Round": "Everything|Comes Round", "Nothing Is Too Big": "Nothing Is|Too Big", "The Unmoved": "The|Unmoved"})]
 OUTSIDE = ("Lam Tavern Stance", "Arrows Too")
 RING_NODES = [k for _, ns in RINGS for k in ns] + list(OUTSIDE)
+
+
+def ring_touch():
+    """{node: the nodes that share a side with it}, on its own ring and the ones next to it."""
+    arcs = [{n: (first + i * 360 / len(ns), 180 / len(ns)) for i, n in enumerate(ns)} for first, ns in RINGS]
+    out = {n: [] for ring in arcs for n in ring}
+    for i, ring in enumerate(arcs):
+        names = list(ring)
+        for k, n in enumerate(names):
+            out[n] += dict.fromkeys(x for x in (names[k - 1], names[(k + 1) % len(names)]) if x != n)
+            for m, (at, half) in arcs[i + 1].items() if i + 1 < len(arcs) else ():
+                if abs((ring[n][0] - at + 180) % 360 - 180) < ring[n][1] + half - 1:
+                    out[n].append(m)
+                    out[m].append(n)
+    return out
 
 
 def _roomiest(lines, size, r1, r0, m, step):
@@ -382,7 +398,7 @@ def _rings(t, tall, host):
             pts = [polar(r1, m - step / 2 + g1), polar(r1, m + step / 2 - g1), polar(r0, m + step / 2 - g0), polar(r0, m - step / 2 + g0)]
             d = "M%.1f %.1fA%g %g 0 0 1 %.1f %.1fL%.1f %.1fA%g %g 0 0 0 %.1f %.1fZ" % (*pts[0], r1, r1, *pts[1], *pts[2], r0, r0, *pts[3])
             put(key, *polar(*_roomiest(broken.split("|"), size, r1, r0, m, step)), broken.split("|"), size, d, fill, "Keystone" if nodes[key].get("keystone") else "")
-        x, y = polar((r1 + r0) / 2, 180 if len(names) == 6 else first - step / 2)  # the Tier, on a seam up on the left
+        x, y = polar((r1 + r0) / 2, first - step / 2 - (0 if len(names) != 6 else step))  # the Tier, on a seam up on the left
         over += _circle(x, y, 7.5 if tall else 14, "#0f0b08", f' stroke="#e9bd5c" stroke-width="{1 if tall else 1.8}"') + _text(x, y + (2.8 if tall else 5), roman, 7.5 if tall else 14, "#f0d9a8", halo="")
     q = core[0]
     put("cap", cx, cy, ["The Beetle", "and the", "Lion"] if tall else ["The Beetle", "and the Lion"], core[1],
