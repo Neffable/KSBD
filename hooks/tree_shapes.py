@@ -419,21 +419,21 @@ def _rings(t, tall, host):
 # Where each stop stands. "root" is at the bottom and "cap" on the mountain. The first of the two maps
 # is for a wide space, the other for a phone.
 ROAD_WIDE = {
-    "Thank You for the Lesson": (524, 920), "Studied Many Masters": (448, 783), "Ringside Lessons": (598, 716), "Lesson of the Silent Monk": (532, 623), "The Master Who Lost": (464, 478),
+    "Thank You for the Lesson": (524, 920), "Studied Many Masters": (448, 783), "Lesson of the Silent Monk": (532, 623), "The Master Who Lost": (464, 478),
     "Walking Staff": (322, 976), "Heal on the Road": (132, 990), "Pilgrim's Feet": (190, 740), "Second Wind": (91, 602), "Bad Roads Make Hard Feet": (137, 438), "Walk It Off": (220, 262), "Get Back Up": (395, 104),
-    "Bread and Salt": (78, 1092), "Road Doctor": (252, 1092), "Road Behind the Blow": (304, 836), "Staff Sweep": (330, 696), "Every Mile Behind It": (300, 542),
+    "Bread and Salt": (78, 1092), "Road Behind the Blow": (304, 836), "Staff Sweep": (330, 696), "Every Mile Behind It": (300, 542),
     "Marching Song": (686, 968), "Road Songs": (822, 880), "Steady Beat": (720, 762), "Song of Winning": (672, 612), "Chorus": (668, 470),
-    "Verse and Refrain": (842, 982), "Warden's Song": (642, 870), "Drum in the Chest": (590, 816), "Shared Wager": (862, 786),
+    "Verse and Refrain": (842, 982), "Drum in the Chest": (590, 816), "Shared Wager": (862, 786),
     "Hymn for the Road": (820, 648), "Caravan Guard": (816, 502), "Song for the Fallen": (812, 336),
     "Useful News": (668, 1088), "Never Stay Long": (874, 1094), "Know the Style": (1046, 980), "Dance at the Crossroads": (1010, 792), "Walk in Their Rhythm": (1072, 590), "Seen That Before": (988, 104),
     "Off the Beat": (942, 614), "Gone by Morning": (942, 410)}
 ROAD_TALL = {
-    "Thank You for the Lesson": (74, 1496), "Studied Many Masters": (183, 1496), "Ringside Lessons": (292, 1496), "Lesson of the Silent Monk": (183, 1420), "The Master Who Lost": (292, 1420),
-    "Warden's Song": (74, 1308), "Drum in the Chest": (183, 1308), "Shared Wager": (292, 1308), "Marching Song": (74, 1232), "Road Songs": (183, 1232), "Steady Beat": (292, 1232),
+    "Thank You for the Lesson": (74, 1496), "Studied Many Masters": (183, 1496), "Lesson of the Silent Monk": (183, 1420), "The Master Who Lost": (292, 1420),
+    "Drum in the Chest": (183, 1308), "Shared Wager": (292, 1308), "Marching Song": (74, 1232), "Road Songs": (183, 1232), "Steady Beat": (292, 1232),
     "Verse and Refrain": (74, 1156), "Hymn for the Road": (183, 1156), "Song of Winning": (292, 1156), "Caravan Guard": (183, 1080), "Chorus": (292, 1080), "Song for the Fallen": (183, 1004),
     "Useful News": (74, 902), "Never Stay Long": (183, 902), "Know the Style": (292, 902), "Dance at the Crossroads": (183, 826), "Walk in Their Rhythm": (292, 826),
     "Off the Beat": (183, 750), "Seen That Before": (292, 750), "Gone by Morning": (183, 674),
-    "Every Mile Behind It": (292, 572), "Walking Staff": (74, 496), "Road Behind the Blow": (183, 496), "Staff Sweep": (292, 496), "Heal on the Road": (74, 420), "Bread and Salt": (183, 420), "Road Doctor": (183, 344),
+    "Every Mile Behind It": (292, 572), "Walking Staff": (74, 496), "Road Behind the Blow": (183, 496), "Staff Sweep": (292, 496), "Heal on the Road": (74, 420), "Bread and Salt": (183, 420),
     "Pilgrim's Feet": (74, 344), "Second Wind": (74, 254), "Bad Roads Make Hard Feet": (183, 254), "Walk It Off": (292, 254), "Get Back Up": (292, 172)}
 # Bends in the road between two stops (wide), and the roads up the two sides of the phone's map
 ROAD_BENDS = {("Heal on the Road", "Pilgrim's Feet"): [(70, 858)], ("Get Back Up", "cap"): [(540, 158)], ("Seen That Before", "cap"): [(760, 152)],
@@ -473,7 +473,7 @@ def _road(t, tall, host):
     boxes, chips = _boxes(t, at, STOP if tall else WIDE, host)
     keys = {b["keystone"] for b in t["branches"]}
     links = [lk[:2] for lk in _links(t, host)]
-    side = {"Ringside Lessons", "Verse and Refrain", "Warden's Song", "Drum in the Chest", "Shared Wager", "Bread and Salt", "Road Doctor", "Road Behind the Blow", "Staff Sweep", "Every Mile Behind It"}
+    side = {"Verse and Refrain", "Drum in the Chest", "Shared Wager", "Bread and Salt", "Road Behind the Blow", "Staff Sweep", "Every Mile Behind It"}
     lines = {}
     if tall:  # up the left side to where each road starts, and up the right side to the inn
         for a, b in links:
@@ -769,16 +769,16 @@ POINT = [{"Count the Points": "Count|the Points", "One-Point Blow": "One-Point|B
          {"Pin-Prick": "Pin-Prick", "Two-Point Blow": "Two-Point|Blow", "Stolen Moment": "Stolen|Moment", "One Slow Breath": "One Slow|Breath", "Conservation of Life": "Conservation|of Life"},
          {"Eight Points": "Eight|Points", "Ten Thousand Blows": "Ten|Thousand|Blows", "Outside the Moment": "Outside|the|Moment", "The 46th Strike": "The 46th|Strike"},
          {"Ten-Point Blow": "Ten-Point|Blow", "Stop Time": "Stop|Time", "Silent Voice": "Silent|Voice"}]
-POINT_NODES = dict.fromkeys([n for row in POINT for n in row] + ["Wings on the Breath"])
+POINT_NODES = dict.fromkeys([n for row in POINT for n in row])
 
 
 def _point(t, tall, host):
     if tall:
         w, h, pitch, bw, bh, tip, top, rows, sizes, ty = 366, 566, 60.4, 57, 46, 9, 58, (128, 208, 288, 368), (9, 9.4, 9.8, 10.4), 442
-        wing, wide, cap, big = (43, 372), 78, (183, 494, 214, 42), (13, 14.5)
+        cap, big = (183, 494, 214, 42), (13, 14.5)
     else:
         w, h, pitch, bw, bh, tip, top, rows, sizes, ty = 1000, 946, 156, 146, 84, 18, 116, (234, 368, 502, 636), (16, 17, 18, 19), 756
-        wing, wide, cap, big = (136, 650), 190, (500, 838, 430, 70), (22, 27)
+        cap, big = (500, 838, 430, 70), (22, 27)
     cx, fills, u = w / 2, ("#26384d", "#4a3627", "#74400f", "#7a5206"), "ptt" if tall else "ptw"
     nodes, boxes, wedges, over, at = _nodes(t), {}, {}, "", {}
 
@@ -805,8 +805,6 @@ def _point(t, tall, host):
             at[key] = (x, y)
         x, y = cx - (len(row) - 1) / 2 * pitch - bw / 2 + (5 if tall else 6), y - bh / 2 - (1 if tall else 2)
         over += _circle(x, y, 7 if tall else 14, "#0f0b08", f' stroke="#e9bd5c" stroke-width="{1 if tall else 1.8}"') + _text(x, y + (2.6 if tall else 5), roman, 7.4 if tall else 14, "#f0d9a8", halo="")
-    (x, y), hh = wing, 34 if tall else 64
-    put("Wings on the Breath", x, y, ["Wings on", "the Breath\u00a0★"], 9.8 if tall else 18, plate(x, y, wide, hh, 9 if tall else 18), "#2a2660")
     put("cap", cap[0], cap[1], ["Slayer of Immortals"], big[1], plate(*cap, 11 if tall else 22), "#8a5a08", "Capstone")
 
     # every line in the picture runs to the point, and the ground breaks under it
@@ -828,11 +826,6 @@ def _point(t, tall, host):
         art += _path(d, "#ff9a3c", round((2 + 2 * next(roll)) * (.5 if tall else 1), 1), more=' opacity=".36"')
     for q in (120, 215, 330):
         art += f'<ellipse cx="{_n(cx)}" cy="{ty}" rx="{_n(q * k)}" ry="{_n(q * k * .17)}" fill="none" stroke="#ffcf70" stroke-width="{1.6 if tall else 4}" opacity=".5"/>'
-    for i in range(6):  # feathers behind the wings
-        s, v = (1 if i < 3 else -1), 14 + 24 * (i % 3)
-        m = .42 if tall else 1
-        art += _path(f"M{_d(wing[0] + s * 24 * m, wing[1])} Q{_d(wing[0] + s * (v + 40) * m, wing[1] - 60 * m, wing[0] + s * (v + 22) * m, wing[1] - (118 - 14 * (i % 3)) * m)} Q{_d(wing[0] + s * v * m, wing[1] - 50 * m, wing[0] + s * 4 * m, wing[1])} Z", "none", 0,
-                     "#6f7dff" if i % 2 else "#9a6bff", ' opacity=".5"')
     art += _circle(cx, ty, 120 * (.5 if tall else 1), f"url(#{u}g)")
 
     # two side by side run into the one between them, and every keystone into the point
@@ -844,8 +837,6 @@ def _point(t, tall, host):
         for i, key in enumerate(row):
             for j, a in enumerate(list(up)[i:i + 2]):
                 edges.append((a, key, False, False, _Line(at[a][0], at[a][1] + bh / 2).to(at[key][0] + (off if j else -off), at[key][1] - bh / 2)))
-    # any Tier III ability will do for the wings: the nearest shows the way
-    edges.append(("Eight Points", "Wings on the Breath", True, False, _Line(at["Eight Points"][0] - bw * .3, rows[2] + bh * .3).to(wing[0] + wide * .2, wing[1] - hh / 2)))
     for key in POINT[3]:
         edges.append((key, "cap", False, True, _Line(at[key][0], rows[3] + bh / 2).to(cx, ty).to(cx, cap[1] - cap[3] / 2)))
     # the picture is its own list of needs, so it must say what the rules say
@@ -862,7 +853,6 @@ def _point(t, tall, host):
     def say(x, y, lines, size, fill="#f0e2cb", serif=False):
         return "".join(_text(x, y + i * size * 1.3, ln, size, fill, serif=serif, halo="", weight=600) for i, ln in enumerate(lines))
     over += say(cx, 17 if tall else 38, ["Start anywhere on the top row. Two side by side", "open the one between them."] if tall else ["Start anywhere on the top row.", "Two side by side open the one between them."], 11 if tall else 20)
-    over += say(wing[0], wing[1] + (28 if tall else 54), ["Any Tier III, and", "Krayu Mat's", "First Feather"] if tall else ["Any Tier III ability here, and", "First Feather from Krayu Mat"], 8.6 if tall else 14, "#cdd3ff")
     over += say(323 if tall else 862, rows[3] - (12 if tall else 20), ["Fewer choices", "as you go", "down, and each", "hits harder."], 8.8 if tall else 16, "#ffe3bd")
     over += say(cx, cap[1] + (35 if tall else 58), ["Any one keystone opens it."], 10 if tall else 16, "#ffe3bd")
     over += say(cx, h - 12 if tall else h - 18, ["Left hits hardest. The middle is fastest. Right is gentle."], 10 if tall else 17)
