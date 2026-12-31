@@ -5026,6 +5026,13 @@ The same day Pankrash's rings changed again: a node opens once you know one that
 
 `python3 tools/combat-sim/pankrash_rings.py 300` runs it.
 
+## The other trees without improvements that come free
+
+The same day the rule reached the other martial trees: nothing in a tree gets better by itself with your Tier. Of about 120 improvements, those worth 5 XP or more became 38 abilities to buy, in 17 trees, and the rest were cut. Amounts equal to your Tier stay, and so do the Five Elements' free circle and Demon Flips the Cart's lifting strength. Empty Palms is being rebuilt separately.
+
+- **Checked in the app's fights:** each new ability does what its text says, and does nothing until it's bought.
+- **Not measured yet:** win rates. When Pankrash lost its free improvements, most fighters lost 1 to 5 points at Tiers III to V.
+
 ## Still to test
 
 - Iron's Armor of 1 instead of 2: the win rates, and the gaps between Paths and between Iron's four Disciplines.
