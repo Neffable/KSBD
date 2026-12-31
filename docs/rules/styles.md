@@ -40,7 +40,7 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 
 ## How to read a tree
 
-**Reading a tree.** The Form is the root and is learned first. Each branch has a theme and its own list of nodes. A node's Tier is the lowest Tier that can buy it, and **Needs** says which nodes you must own first: "A or B" means either, "A + B" means both, and "Node (Tree)" is a node from another tree. In The Shadow Arts, "Moth clan" means you belong to it. A node costs its Tier + 2 XP: 3 at Tier I up to 7 at Tier V, and a keystone 2 more (see [Experience and trees](trees.md#experience-growing-between-tiers)). *Active* nodes take a loadout slot and name the [turn slot](combat.md#turn-slots) they spend (*Active · Strike*), *passive* nodes are [always on](#always-on), whichever Form you're in, *gambits* are new gambits only this style can use (cost in brackets), *interrupts* use your one interrupt a round and, like passives, are always ready without a loadout slot, *upgrades* add to the technique they name and never take a slot, and a *stance* is a second Form for its tree (see below). Each branch ends in a Tier IV **keystone**, the branch's biggest technique, and the capstone needs two keystones (three in Twenty Five Purities, one in Pilgrim Fist, Crashing Wave, Ki Rata and Vertigo Bullet, one with the tricks of six clans in The Shadow Arts, and any five wings in Krayu Mat). [Pankrash Circle Fighting](#pankrash-circle-fighting) has rings instead of branches: any two abilities on a ring open the next ring in, and all three keystones are on the innermost one. [Invincible Heavy Crashing Wave](#invincible-heavy-crashing-wave) has currents, and one of its four has no keystone. Statuses are defined in [Combat](combat.md#statuses). Each tree has a **Tree diagram** box above its branches: open it to see the whole tree, with lines for what each node needs. **Big powers need Halo**: a capstone, and any Tier IV active that works once a fight or once a story, can only be used at Halo 6 or more (see [Combat](combat.md#halo)). Using one doesn't lower your Halo.
+**Reading a tree.** The Form is the root and is learned first. Each branch has a theme and its own list of nodes. A node's Tier is the lowest Tier that can buy it, and **Needs** says which nodes you must own first: "A or B" means either, "A + B" means both, and "Node (Tree)" is a node from another tree. In The Shadow Arts, "Moth clan" means you belong to it. A node costs its Tier + 2 XP: 3 at Tier I up to 7 at Tier V, and a keystone 2 more (see [Experience and trees](trees.md#experience-growing-between-tiers)). *Active* nodes take a loadout slot and name the [turn slot](combat.md#turn-slots) they spend (*Active · Strike*), *passive* nodes are [always on](#always-on), whichever Form you're in, *gambits* are new gambits only this style can use (cost in brackets), *interrupts* use your one interrupt a round and, like passives, are always ready without a loadout slot, *upgrades* add to the technique they name and never take a slot, and a *stance* is a second Form for its tree (see below). Each branch ends in a Tier IV **keystone**, the branch's biggest technique, and the capstone needs two keystones (three in Twenty Five Purities, one in Pilgrim Fist, Crashing Wave, Ki Rata and Vertigo Bullet, one with the tricks of six clans in The Shadow Arts, and any five wings in Krayu Mat). [Pankrash Circle Fighting](#pankrash-circle-fighting) has rings instead of branches: any two abilities on a ring open the next ring in, and all three keystones are on the innermost one. [Invincible Heavy Crashing Wave](#invincible-heavy-crashing-wave) has currents, and one of its four has no keystone. [Pattram Sword Hand](#pattram-sword-hand) has six limbs, and three of them have no keystone. Statuses are defined in [Combat](combat.md#statuses). Each tree has a **Tree diagram** box above its branches: open it to see the whole tree, with lines for what each node needs. **Big powers need Halo**: a capstone, and any Tier IV active that works once a fight or once a story, can only be used at Halo 6 or more (see [Combat](combat.md#halo)). Using one doesn't lower your Halo.
 
 **What you own is always on.** Every passive and interrupt you own, from every style, works in every Form and stance. So do their upgrades. Only what belongs to a Form itself changes with it: the Form's effect, and the nodes that say *Upgrade of* that Form or stance. You never check a list when you change.
 { #always-on }
@@ -106,7 +106,7 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 
     Attack tags let styles combo where the fiction says they should. The "best one" rule keeps a combo about breadth (new riders) rather than piling the same number twice, so the strongest single-style builds stay the ceiling.
 
-**Trees with a shape of their own.** Twenty Five Purities has a fourth branch, and its capstone asks for three keystones, each of which takes something from you for good. Pilgrim Fist is six roads that never meet again. Flying Snow is [a snowflake](styles/flying-snow.md#the-snowflake): start in the middle and grow outward along six matching arms. Crashing Wave is currents that meet and split on their way down, and each level works only once you've sunk that far. Vertigo Bullet is [three grooves](styles/vertigo-bullet.md#the-grooves) that spiral out from the gun, with shortcuts between them. Krayu Mat is [an angel coming out of its armour](styles/krayu-mat-and-aguray-mat.md#the-way-out): you climb the middle, each stage opens two wings, and Aguray Mat goes down the other way. The Shadow Arts is [a web](styles/the-shadow-arts.md#the-web): thirteen clans in a ring, and you start in yours. Five Elements Internal Technique is [a circle](styles/five-elements-internal-technique.md#the-circle): start at any element, and each one opens the next.
+**Trees with a shape of their own.** Twenty Five Purities has a fourth branch, and its capstone asks for three keystones, each of which takes something from you for good. Pilgrim Fist is six roads that never meet again. Flying Snow is [a snowflake](styles/flying-snow.md#the-snowflake): start in the middle and grow outward along six matching arms. Crashing Wave is currents that meet and split on their way down, and each level works only once you've sunk that far. Vertigo Bullet is [three grooves](styles/vertigo-bullet.md#the-grooves) that spiral out from the gun, with shortcuts between them. Krayu Mat is [an angel coming out of its armour](styles/krayu-mat-and-aguray-mat.md#the-way-out): you climb the middle, each stage opens two wings, and Aguray Mat goes down the other way. Pattram Sword Hand is [a low oak](styles/pattram-sword-hand.md#the-oak): the lower the limb, the earlier in a fight it helps you. The Shadow Arts is [a web](styles/the-shadow-arts.md#the-web): thirteen clans in a ring, and you start in yours. Five Elements Internal Technique is [a circle](styles/five-elements-internal-technique.md#the-circle): start at any element, and each one opens the next.
 
 ??? note "Design note"
 
@@ -605,57 +605,63 @@ The edge of the hand made a blade. A killing school: devastating early, exhausti
 - **Winded.** With no breath left, your Strikes lose the extra damage, all your attacks take a curse, and from your next turn on you have only one action a turn. It lasts in any Form, or in none, until you drop a foe.
 - **A kill gets you a breath.** If you have no breath left when you drop a foe, you get one back. A mob counts only when its last body falls.
 
+**A low oak that withers.** The tree has three pairs of limbs, one pair for each breath: the first is the longest and in full leaf, the last is short and bare. Start on any limb. Each ability opens the next one out, and a twig at Tier II also reaches the end of the limb above. Any two keystones open the capstone, and nothing ever closes.
+{ #the-oak }
+
 ???+ info "Tree diagram"
 
     ![Pattram Sword Hand tree diagram](tree-diagrams/pattram-sword-hand.svg){ loading=lazy .ktree }
 
     [Open it full size](tree-diagrams/pattram-sword-hand.svg).
 
-**Branch: Edge of the Hand** (cutting). Keystone **Sever Rock**.
+**Limb: First breath, left** (kill them fast). Keystone **Terrible Sight**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Part Flesh** | Passive · Unarmed + Bladed | Form | Your Strikes ignore 1 Armor. |
-| I | **Practice on Trees** | Passive · Unarmed + Bladed | Form | Your Strikes ignore the Armor of objects and features. When your Strike hits a foe, it also destroys one feature next to it. |
-| II | **Sunder Armour** | Passive · Unarmed + Bladed | Part Flesh | A Strike that hits lowers the target's Armor by 1 for the rest of the fight. |
-| II | **Hand Like a Cleaver** | Upgrade of *Part Flesh* | Part Flesh | Your Strikes deal their damage straight past vigor. |
-| II | **Bare-Skin Killer** | Passive · Unarmed + Bladed | Sunder Armour | Your Strikes deal +2 damage to a foe whose Armor you've lowered this fight. |
-| II | **Disarming Chop** | Gambit (2 Flame) | Part Flesh | A chop to the wrist: the target is Disarmed. |
-| II | **Hands and Feet** | Passive · Unarmed + Bladed | Part Flesh + Long Legs ([Leisure Kicks](#leisure-kicks)) | After a Press hit with a kick this turn, your Strike ignores 1 more Armor. |
-| III | **Cleave Bone** | Active · Strike (2 Flame) | Sunder Armour or Practice on Trees | A Strike that also makes the target Weakened. |
-| III | **Strip to the Bone** | Upgrade of *Sunder Armour* | Sunder Armour | Sunder Armour lowers the target's Armor by 2 instead of 1. |
-| III | **Spine Break** | Upgrade of *Cleave Bone* | Cleave Bone | Cleave Bone also leaves the target Immobile. |
-| IV | **Sever Rock** | Active · Strike | Cleave Bone or Strip to the Bone | A Strike that costs 2 breaths, and you need both. It deals extra damage equal to your Tier, and if it hits, the target has no Armor for the rest of the fight. |
-| IV | **Thirty Places** | Upgrade of *Sever Rock* | Sever Rock | A foe Sever Rock drops is scattered to thirty places: it can't be Rescued, and a devil or angel can't return. You get a breath back for it even if you have some left. |
+| I | **First Blood** | Passive | Form | +1 starting Flame. From Tier II, it's +2. |
+| II | **A Few Serious Blows** | Passive · Unarmed + Bladed | First Blood | Your first Strike each fight deals extra damage equal to your Tier. From Tier III, so does your first Strike against each new foe. |
+| III | **Kill to Rest** | Passive · Unarmed | A Few Serious Blows | Dropping a foe gives you 2 Flame. |
+| IV | **Terrible Sight** | Active · Strike | Kill to Rest | Once a fight, Strike, and if it drops the target, Strike another foe in reach, wagering the same Flame again at no cost. Each Strike costs its breath as usual. From Tier V, keep going while each one drops, up to your Tier Strikes in all. |
 
-**Branch: Killing School** (speed). Keystone **Terrible Sight**.
+**Limb: First breath, right** (cut through anything). Keystone **Sever Rock**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **First Blood** | Passive | Form | +1 starting Flame. |
+| I | **Part Flesh** | Passive · Unarmed + Bladed | Form | Your Strikes ignore 1 Armor. From Tier II, they deal their damage straight past vigor. |
+| II | **Sunder Armour** | Passive · Unarmed + Bladed | Part Flesh | A Strike that hits lowers the target's Armor by 1 for the rest of the fight. From Tier III, it's by 2. |
+| III | **Cleave Bone** | Active · Strike (2 Flame) | Sunder Armour | A Strike that also makes the target Weakened and Immobile. |
+| IV | **Sever Rock** | Active · Strike | Cleave Bone | A Strike that costs 2 breaths, and you need both. It deals extra damage equal to your Tier, and if it hits, the target has no Armor for the rest of the fight. From Tier V, a foe it drops can't be Rescued or return, and you get a breath back for it even if you have some left. |
+
+**Limb: Second breath, left** (make each blow count).
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
 | I | **Low Oak Opening** | Upgrade of *Sword Hand* | Form | While you have breath, your Strikes get +1 to hit. |
-| II | **A Few Serious Blows** | Passive · Unarmed + Bladed | First Blood | Your first Strike each fight deals extra damage equal to your Tier. |
-| II | **Blood Before Breakfast** | Upgrade of *First Blood* | First Blood | First Blood gives +2 starting Flame instead of +1. |
-| II | **Two Blows, One Breath** | Passive · Unarmed + Bladed | First Blood | If your Press and Strike both hit the same foe in one turn, the Strike deals +1 damage. |
-| II | **Killer's Stare** | Gambit (2 Flame) | First Blood | The target gains Hatred of you and can't move away from you on its next turn. |
-| III | **Kill to Rest** | Passive · Unarmed | A Few Serious Blows or Blood Before Breakfast | Dropping a foe gives you 2 Flame. |
-| III | **Serious Blow** | Upgrade of *A Few Serious Blows* | A Few Serious Blows | A Few Serious Blows also applies to your first Strike against each new foe. |
-| III | **Three Blows** | Upgrade of *Two Blows, One Breath* | Two Blows, One Breath | Two Blows, One Breath adds +2 damage instead of +1. |
-| IV | **Terrible Sight** | Active · Strike | Kill to Rest or Serious Blow | Once a fight, Strike, and if it drops the target, Strike another foe in reach, wagering the same Flame again at no cost. Each Strike costs its breath as usual. |
-| IV | **No One Left Standing** | Upgrade of *Terrible Sight* | Terrible Sight | Each foe Terrible Sight drops gives another Strike at a new foe in reach, up to your Tier Strikes in all. |
+| II | **Killer's Stare** | Gambit (2 Flame) | Low Oak Opening | The target gains Hatred of you and can't move away from you on its next turn. |
+| III | **Two Blows, One Breath** | Passive · Unarmed + Bladed | Killer's Stare or A Few Serious Blows | If your Press and Strike both hit the same foe in one turn, the Strike deals +2 damage. |
 
-**Branch: Low Oak Training** (endurance). Keystone **Three Monks**.
+**Limb: Second breath, right** (leave them nothing to fight with).
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Train Until You Vomit** | Active · Free | Form | Once a turn, when you have no breath left, lose HP equal to twice your Tier to get one back. |
+| I | **Practice on Trees** | Passive · Unarmed + Bladed | Form | Your Strikes ignore the Armor of objects and features. When your Strike hits a foe, it also destroys one feature next to it. |
+| II | **Disarming Chop** | Gambit (2 Flame) | Practice on Trees | A chop to the wrist: the target is Disarmed. |
+| III | **Bare-Skin Killer** | Passive · Unarmed + Bladed | Disarming Chop or Sunder Armour | Your Strikes deal +2 damage to a foe whose Armor you've lowered this fight, or that has none. |
+
+**Limb: Last breath, left** (hit hard when you're winded).
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
 | I | **Fists Like Wood** | Passive · Unarmed + Bladed | Form | While you're winded, your Strikes still deal +2 damage. |
-| II | **Ruined Body** | Passive | Train Until You Vomit or Fists Like Wood | You can't be Weakened. |
-| II | **Vomit Again** | Upgrade of *Train Until You Vomit* | Train Until You Vomit | Train Until You Vomit costs HP equal to your Tier instead of twice your Tier. |
-| II | **Iron Skull Drills** | Passive | Train Until You Vomit + Impervious ([Head of John](#head-of-john)) | A foe that hits you with an Unarmed attack takes 1 damage. |
-| III | **Last Strength** | Interrupt | Ruined Body or Vomit Again | Once a fight, when you'd be defeated, make a Strike first. It gets Sword Hand's extra damage and costs no breath, even if you're winded. |
-| III | **Exhausted Killer** | Passive | Ruined Body + A Few Serious Blows | Being winded doesn't curse your attacks. While you're winded, your Strikes that are both Unarmed and Bladed deal +2 damage. |
-| III | **Predator's Hunger** | Upgrade of *Sword Hand* | Ruined Body | While bloodied, your Unarmed Strikes get +1 to hit. |
+| II | **Ruined Body** | Passive | Fists Like Wood | You can't be Weakened. From Tier III, while bloodied, your Unarmed Strikes get +1 to hit. |
+| III | **Exhausted Killer** | Passive | Ruined Body or Killer's Stare | Being winded doesn't curse your attacks. While you're winded, your Strikes that are both Unarmed and Bladed deal +2 damage. |
+
+**Limb: Last breath, right** (one more breath, whatever it costs). Keystone **Three Monks**.
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Train Until You Vomit** | Active · Free | Form | Once a turn, when you have no breath left, lose HP equal to twice your Tier to get one back. From Tier II, it costs your Tier. |
+| III | **Last Strength** | Interrupt | Train Until You Vomit or Disarming Chop | Once a fight, when you'd be defeated, make a Strike first. It gets Sword Hand's extra damage and costs no breath, even if you're winded. |
 | IV | **Three Monks** | Active · Free | Last Strength or Exhausted Killer | Once a turn, when you have no breath left, take 1 Debt to your school to get one back. |
 
 **Capstone (Tier V, two keystones):** **Evil School** · Strike: once a fight, make one Strike for each breath you have left, at any foes in reach, splitting your Flame between them. They ignore Guard and drop any foe they leave bloodied. Afterwards you have no breath left, you're Stunned and you take a Scar.
