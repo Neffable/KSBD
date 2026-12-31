@@ -718,9 +718,14 @@ def parse_art(docs):
         _need(sorted(plain(r[0]) for r in rows[1:]) == sorted(verbs), ART_PAGE, f"one spell per verb for {sub['name']}")
         for verb, name, eff in rows[1:]:
             art["spells"][plain(verb) + "|" + sub["name"]] = {"name": plain(name), "text": plain(eff)}
-    names = [s["name"] for s in art["spells"].values()]
-    _need(len(names) == len(set(names)), ART_PAGE, "unique spell names")
     words = set(verbs) | {s["name"] for s in art["subjects"]}
+    art["arts"], art["crossings"] = art_nodes(top, art), art_crossings(top, art, words)
+    for s in art["subjects"]:  # a subject with an art of its own is never deepened as a Word
+        s["art"] = s["name"] in art["arts"]
+        if s["art"]:
+            s["deep"] = ""
+    names = [s["name"] for s in art["spells"].values()] + [n["name"] for ns in art["arts"].values() for n in ns] + [x["name"] for x in art["crossings"]]
+    _need(len(names) == len(set(names)), ART_PAGE, "unique spell names")
     art["workings"] = []
     circles = table(top["Workings"])
     _need(circles and circles[0] == ["Circle", "Tier", "Scale"], ART_PAGE, "the Circles table")
@@ -745,6 +750,53 @@ def parse_art(docs):
                                     "time": plain(time), "roll": plain(roll), "text": plain(eff), "price": plain(price)})
     _need(art["workings"], ART_PAGE, "the workings")
     return art
+
+
+ART_HALVES = ("Keystone", "Last secret")  # besides an art's own two halves
+
+
+def art_nodes(top, art):
+    """The art of a subject that has one ("## The art of Space"): upgrades of its spells, spells of its own,
+    a keystone and a last secret, each bought for its Tier + 2 XP (a keystone 2 more)."""
+    out = {}
+    for sub in art["subjects"]:
+        body = top.get("The art of " + sub["name"])
+        if body is None:
+            continue
+        rows = table(body)
+        _need(rows and rows[0] == ["Tier", "Ability", "Half", "Type", "Needs", "Effect"], ART_PAGE, f"the abilities of the art of {sub['name']}")
+        mine = {s["name"]: k.split("|")[0] for k, s in art["spells"].items() if k.endswith("|" + sub["name"])}
+        nodes = []
+        for tier, name, half, typ, needs, eff in rows[1:]:
+            tc = type_cell(typ)
+            _need(tc and (tc[0] == "Upgrade" and tc[3] in mine or tc[0] == "Active" and slot_ok(tc[1])), ART_PAGE, f"the type of {plain(name)}")
+            n = {"name": plain(name), "tier": roman(tier), "half": plain(half), "type": tc[0], "slot": tc[1], "cost": tc[2],
+                 "of": tc[3], "verb": mine.get(tc[3]), "needs": [] if needs in ("—", "") else _needs(needs), "text": plain(eff)}
+            n["xp"] = n["tier"] + 2 + (2 if n["half"] == "Keystone" else 0)
+            nodes.append(n)
+        names = {n["name"] for n in nodes}
+        for n in nodes:
+            _need(all(a["t"] is None and a["n"] in names for g in n["needs"] for a in g), ART_PAGE, f"what {n['name']} needs")
+        out[sub["name"]] = nodes
+    return out
+
+
+def art_crossings(top, art, words):
+    """Crossings: one verb and two subjects, bought. Forbidden when the subjects' colours differ."""
+    body = next((dict(sections(top[k], 3)).get("Crossings") for k in top if "\n### Crossings\n" in top[k]), None)
+    _need(body, ART_PAGE, "the crossings")
+    rows = table(body)
+    _need(rows and rows[0] == ["Tier", "Crossing", "Words", "Type", "Effect", "Mark"], ART_PAGE, "the crossings")
+    colour = {s["name"]: s["colour"] for s in art["subjects"]}
+    out = []
+    for tier, name, wds, typ, eff, mark in rows[1:]:
+        ws, tc = [w.strip() for w in plain(wds).split("+")], type_cell(typ)
+        _need(len(ws) == 3 and all(w in words for w in ws) and ws[1] in colour and ws[2] in colour, ART_PAGE, f"the Words of {plain(name)}")
+        _need(tc and tc[0] == "Active" and slot_ok(tc[1]), ART_PAGE, f"the type of {plain(name)}")
+        cols = [colour[ws[1]], colour[ws[2]]]
+        out.append({"name": plain(name), "tier": roman(tier), "xp": roman(tier) + 2, "words": ws, "verb": ws[0], "type": tc[0], "slot": tc[1], "cost": tc[2],
+                    "colours": cols, "forbidden": cols[0] != cols[1], "text": plain(eff), "mark": "" if mark == "—" else plain(mark)})
+    return out
 
 
 def art_discipline_rules(discs, art):

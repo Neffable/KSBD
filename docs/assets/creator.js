@@ -66,7 +66,7 @@
       abilities: {}, lost: [], mastery: "", masteries: [], // the free one from rung 4, and the ones bought at Tier V
       nodes: {}, form: "", gave: {}, gaveNote: {}, // what Twenty Five Purities has cost, by the eye that took it (takers)
       clan: "", formGift: "", // their hidden clan, in the Shadow Arts, and a Form they keep for free (see fromSaved)
-      artOpen: false, words: [], deep: [], workings: [], artNote: false,
+      artOpen: false, words: [], deep: [], workings: [], arts: [], artNote: false, artRefund: false, // arts: abilities of a subject's own art, and crossings, by name
       implement: "", artRoads: {}, // what they cast through, and where each colour that isn't theirs came from (see roadCost)
       lineage: "", lineageNode: "",
       circle: 1, newCircle: false, // Five Elements as a circle, and whether to say so (see newCircle)
@@ -216,6 +216,7 @@
     var names = takenAbilities().map(function (a) { return a.name; });
     Object.keys(S.nodes).forEach(function (t) { if (tree(t)) S.nodes[t].forEach(function (id) { if (id !== "root" || isSide(t)) { var n = nodeInfo(t, id); if (n && n.name) names.push(n.name); } }); });
     ownedRelicPowers().forEach(function (p) { names.push(p.name); });
+    names = names.concat(S.arts);
     var form = S.form ? formInfo(S.form) : null;
     function items(list) { return list.filter(function (x) { return !x.ref; }).map(function (x) { return { name: x.name, sub: x.sub, text: x.text, slot: x.slot }; }); }
     return {
@@ -921,6 +922,7 @@
     if (!Array.isArray(S.words)) S.words = [];
     if (!Array.isArray(S.deep)) S.deep = [];
     if (!Array.isArray(S.workings)) S.workings = [];
+    if (!Array.isArray(S.arts)) S.arts = [];
     migrateArtTrees();
     if (!byName(A.implements, S.implement)) S.implement = "";
     if (!isObj(S.artRoads)) S.artRoads = {};
@@ -1052,6 +1054,44 @@
   }
   function knows(w) { return knownWords().indexOf(w) >= 0; }
   function isDeep(w) { return S.deep.indexOf(w) >= 0 && knows(w); }
+  // ---- A subject with an art of its own (Space, art.md#the-art-of-space), and crossings: one verb and two subjects.
+  // S.arts holds the names they've bought. Each is an ability of its own, "x:Name" in the loadout; an upgrade adds to its spell
+  function artNodes(sub) { return (A.arts || {})[sub] || []; }
+  function artNode(n) {
+    var out = null;
+    Object.keys(A.arts || {}).forEach(function (sub) { artNodes(sub).forEach(function (x) { if (x.name === n) out = Object.assign({ subject: sub }, x); }); });
+    return out || (byName(A.crossings || [], n) ? Object.assign({ crossing: true }, byName(A.crossings, n)) : null);
+  }
+  function hasArt(n) { return S.arts.indexOf(n) >= 0; }
+  // what they still need to know or have before an ability opens, or ""
+  function artNeeds(x) {
+    var miss = (x.crossing ? x.words : [x.subject].concat(x.verb || [])).filter(function (w) { return !knows(w); });
+    if (miss.length) return "Learn " + miss.join(" and ") + " first" + (x.of && miss.indexOf(x.verb) >= 0 ? ": it changes " + x.of : "") + ".";
+    var g = (x.needs || []).filter(function (alts) { return !alts.some(function (a) { return hasArt(a.n); }); });
+    return g.length ? "Needs " + g.map(function (alts) { return alts.map(function (a) { return a.n; }).join(" or "); }).join(", and ") + "." : "";
+  }
+  function artGate(n) {
+    var x = artNode(n);
+    if (!x) return "That isn't in the rules any more.";
+    if (pathBlock("Art")) return pathBlock("Art");
+    if (!artOpen()) return "Open the Art first.";
+    if (hasArt(n)) return "";
+    if (artNeeds(x)) return artNeeds(x);
+    if (!S.override && S.tier < x.tier) return "Needs Tier " + ROMAN[x.tier] + ".";
+    return xpBlock(x.xp, n);
+  }
+  // a crossing keeps its name to itself until they know both its subjects
+  function crossingShown(x) { return knows(x.words[1]) && knows(x.words[2]); }
+  function pruneArts() {
+    for (var n = -1; n !== S.arts.length;) {
+      n = S.arts.length;
+      S.arts = S.arts.filter(function (a, i) { var x = artNode(a); return x && S.arts.indexOf(a) === i && !artNeeds(x) && (S.override || x.tier <= S.tier); });
+    }
+  }
+  function artUps(spell) { return S.arts.map(artNode).filter(function (x) { return x && x.of === spell; }); }
+  function artActives() { return S.arts.map(artNode).filter(function (x) { return x && x.type !== "Upgrade"; }); }
+  function artText(x) { return x.text + (x.tier >= 4 && !x.crossing ? " Needs Halo 6." : ""); }
+  function artSub(x) { return x.crossing ? "Crossing · " + x.words.join(" + ") : "The art of " + x.subject; }
   function deepTier(w) { return Math.min(5, wordInfo(w).tier + A.deepTiers); }
   function homeColour() {
     if (S.path === "Art") return disc(S).colour || "";
@@ -1110,6 +1150,7 @@
     var c = wordCosts(), total = S.path !== "Art" && S.artOpen ? A.openCost : 0;
     S.words.forEach(function (w) { total += c[w] || 0; });
     total += A.deepCost * S.deep.length + 3 * S.workings.length;
+    S.arts.forEach(function (n) { total += (artNode(n) || { xp: 0 }).xp; });
     return { total: total };
   }
   function openGate() { return pathBlock("Art") || (S.path === "Art" ? "" : lockedWhy("open") ? "" : xpBlock(A.openCost, "Opening the Art")); }
@@ -1126,6 +1167,7 @@
   function deepGate(w) {
     if (!knows(w)) return "Learn the Word first.";
     if (isDeep(w)) return "";
+    if ((subject(w) || {}).art) return w + " has an art of its own instead.";
     if (!S.override && S.tier < deepTier(w)) return "Deepening " + w + " needs Tier " + ROMAN[deepTier(w)] + ".";
     return xpBlock(A.deepCost, "Deepening a Word");
   }
@@ -1147,14 +1189,17 @@
     return wk.words.every(ok) && wk.anyOf.every(function (c) { return A.subjects.some(function (x) { return x.colour === c && wk.words.indexOf(x.name) < 0 && ok(x.name); }); });
   }
   function pruneArt() {
-    if (!artOpen()) { S.artOpen = false; S.words = []; S.deep = []; S.workings = []; return; }
+    if (!artOpen()) { S.artOpen = false; S.words = []; S.deep = []; S.workings = []; S.arts = []; return; }
     var fw = freeWordsFor();
     S.words = S.words.filter(function (w, i) { var info = wordInfo(w); return info && fw.indexOf(w) < 0 && S.words.indexOf(w) === i && (S.override || info.tier <= S.tier); });
+    // Space was deepened with one 3 XP purchase until 31 December 2026. It has an art of its own now, and the XP comes back
+    [S.deep, S.adv && S.adv.base && S.adv.base.deep || []].forEach(function (l) { for (var i = l.length - 1; i >= 0; i--) if ((subject(l[i]) || {}).art) { l.splice(i, 1); S.artRefund = true; } });
     S.deep = S.deep.filter(function (w, i) { return knows(w) && S.deep.indexOf(w) === i && (S.override || deepTier(w) <= S.tier); });
     S.workings = S.workings.filter(function (n, i) {
       var wk = working(n);
       return wk && S.workings.indexOf(n) === i && (S.override || wk.tier <= S.tier) && workingMet(wk);
     });
+    pruneArts();
   }
   function spellObj(v, sb) {
     var key = v.name + "|" + sb.name, sp = A.spells[key];
@@ -1177,6 +1222,7 @@
     var t = sp.text + (sp.verb === "Unmake" ? " Once a fight; needs Halo 6." : "");
     if (isDeep(sp.verb)) t += " + Deepened " + sp.verb + ": " + verb(sp.verb).deep;
     if (isDeep(sp.subject)) t += " + Deepened " + sp.subject + ": " + subject(sp.subject).deep;
+    artUps(sp.name).forEach(function (x) { t += " + " + x.name + ": " + x.text; });
     return t;
   }
   // Builds saved while the Art had trees: each old colour tree becomes that
@@ -1246,7 +1292,7 @@
       });
     });
     rows.sort(function (a, b) { return a.pl.miss.length - b.pl.miss.length || (a.pl.why ? 1 : 0) - (b.pl.why ? 1 : 0); });
-    var h = '<div class="kc-sfind-bar"><input type="search" data-spellq placeholder="Search 72 spells: a name, Word or effect (Prone, heal, teleport…)" value="' + esc(spellQuery) + '" aria-label="Search spells">' +
+    var h = '<div class="kc-sfind-bar"><input type="search" data-spellq placeholder="Search ' + A.verbs.length * A.subjects.length + ' spells: a name, Word or effect (Prone, heal, teleport…)" value="' + esc(spellQuery) + '" aria-label="Search spells">' +
       chip(spellNear, "spellnear", "", "Only one Word away", "Hide spells that need two Words you don't know", "") + "</div>";
     h += '<div class="kc-sfind">';
     rows.forEach(function (r) {
@@ -1268,6 +1314,73 @@
       r.hidden = !ok; if (ok) shown++;
     });
     var none = root.querySelector(".kc-sfind-none"); if (none) none.hidden = shown > 0;
+  }
+
+  // ---- the art of Space, drawn as what it does: a world split in two halves that don't meet, Here and There.
+  // Where everything stands, on a computer and on a phone, by name. It's one picture, so a new ability needs a place in both.
+  var SPACE_AT = {
+    wide: { w: 1000, h: 800, bw: 168, bh: 64, at: { Space: [500, 66], "Fold Aside": [106, 212], Doorway: [292, 212], Fold: [500, 225], "Distance Cut": [708, 238], "Knot of Distance": [894, 238], "Wrong Door": [106, 356], "The Door Stays Open": [292, 356], Annihilation: [500, 369],
+      "Open Cut": [708, 382], "Tied Together": [894, 382], "Here and There": [500, 526], "There Is No Distance": [500, 660], "The Room Between": [199, 606], "The Long Hall": [801, 606], "The Long Look": [199, 706], "Heart in Hand": [801, 706] } },
+    tall: { w: 360, h: 770, bw: 104, bh: 56, at: { Space: [180, 54], "Fold Aside": [62, 136], "Distance Cut": [298, 150], Fold: [180, 143], "Wrong Door": [62, 216], "Open Cut": [298, 230], Doorway: [62, 316], "Knot of Distance": [298, 330], Annihilation: [180, 323],
+      "The Door Stays Open": [62, 396], "Tied Together": [298, 410], "Here and There": [180, 500], "There Is No Distance": [180, 590], "The Room Between": [62, 590], "The Long Hall": [298, 590], "The Long Look": [62, 694], "Heart in Hand": [298, 694] } }
+  };
+  var artSel = "";
+  function spaceBack(tall) {
+    var L = SPACE_AT[tall ? "tall" : "wide"], P = L.at, W = L.w, H = L.h, c = W / 2, id = tall ? "kcst" : "kcsw", B = "#0c0c0e", Wh = "#fbfbf9", G = "#8a8a90", w = L.bw / 2;
+    var cy = tall ? 300 : 372, r = tall ? 168 : 330, sl = tall ? 14 : 34, cu = function (y) { return c + (tall ? 10 : 34) * (1 - 2 * y / H); };
+    function ln(d, k, more) { return '<path d="' + d + '" fill="none" stroke="' + k + '" stroke-width="' + (tall ? 2 : 3) + '"' + (more || "") + "/>"; }
+    function rings(y, a, b) { return '<circle cx="' + c + '" cy="' + y + '" r="' + r + '" fill="' + a + '"/><circle cx="' + c + '" cy="' + y + '" r="' + r * 0.62 + '" fill="' + b + '"/><circle cx="' + c + '" cy="' + y + '" r="' + r * 0.3 + '" fill="' + a + '"/>'; }
+    var o = '<svg viewBox="0 0 ' + W + " " + H + '" aria-hidden="true"><rect width="' + W + '" height="' + H + '" fill="#e9e9e5"/><clipPath id="' + id + 'a"><path d="M0 0H' + cu(0) + "L" + cu(H) + " " + H + 'H0Z"/></clipPath><clipPath id="' + id + 'b"><path d="M' + W + " 0H" + cu(0) + "L" + cu(H) + " " + H + "H" + W + 'Z"/></clipPath>' +
+      '<g clip-path="url(#' + id + 'a)">' + rings(cy, Wh, "#e2e2dd") + '</g><g clip-path="url(#' + id + 'b)"><rect width="' + W + '" height="' + H + '" fill="' + B + '"/>' + rings(cy + sl, "#2a2a2f", "#121215") + "</g>" + ln("M" + cu(0) + " 0L" + cu(H) + " " + H, "#fff");
+    function x(n) { return P[n][0]; } function y(n) { return P[n][1]; }
+    var hy = y("Here and There");
+    if (tall) {
+      var gl = 121, gr = 239, y0 = y("Space") + 14, l = x("Fold Aside"), rt = x("Distance Cut");
+      o += ln("M" + (c - w) + " " + y0 + "H" + gl + "V" + y("Doorway") + "H" + (l + w) + "M" + gl + " " + y("Fold Aside") + "H" + (l + w), B) + ln("M" + (c + w) + " " + y0 + "H" + gr + "V" + y("Knot of Distance") + "H" + (rt - w) + "M" + gr + " " + y("Distance Cut") + "H" + (rt - w), Wh) +
+        ln("M" + l + " " + y("Fold Aside") + "V" + y("Wrong Door") + "M" + l + " " + y("Doorway") + "V" + y("The Door Stays Open"), B) + ln("M" + rt + " " + y("Distance Cut") + "V" + y("Open Cut") + "M" + rt + " " + y("Knot of Distance") + "V" + y("Tied Together"), Wh) +
+        ln("M" + (l - w) + " " + y("Wrong Door") + "H4V" + hy + "H" + c + "M" + l + " " + y("The Door Stays Open") + "V" + hy, B) + ln("M" + (rt + w) + " " + y("Open Cut") + "H356V" + hy + "H" + c + "M" + rt + " " + y("Tied Together") + "V" + hy, Wh) + ln("M" + gl + " " + y("Doorway") + "V" + y("Annihilation") + "H" + c, B);
+    } else {
+      o += ln("M" + c + " 134H" + x("Fold Aside") + "V" + y("Wrong Door") + "M" + x("Doorway") + " 134V" + y("The Door Stays Open"), B) + ln("M" + c + " 134H" + x("Knot of Distance") + "V" + y("Tied Together") + "M" + x("Distance Cut") + " 134V" + y("Open Cut"), Wh) +
+        ln("M" + x("Wrong Door") + " " + y("Wrong Door") + "V" + hy + "H" + c + "M" + x("The Door Stays Open") + " " + y("The Door Stays Open") + "V" + hy, B) + ln("M" + x("Tied Together") + " " + y("Tied Together") + "V" + hy + "H" + c + "M" + x("Open Cut") + " " + y("Open Cut") + "V" + hy, Wh) + ln("M396 134V" + y("Annihilation") + "H" + c, B);
+    }
+    o += ln("M" + c + " " + y("Space") + "V" + y("Fold"), G) + ln("M" + c + " " + hy + "V" + y("There Is No Distance"), G) + ln("M" + x("The Room Between") + " " + hy + "V" + y("The Room Between"), B) + ln("M" + x("The Long Hall") + " " + hy + "V" + y("The Long Hall"), Wh);
+    o += ln("M" + x("The Long Look") + " " + y("The Long Look") + "V" + H, B) + ln("M" + x("Heart in Hand") + " " + y("Heart in Hand") + "V" + H, "#e2454f", ' stroke-dasharray="7 5"');
+    var tx = function (px, py, s, k, end, f) { return '<text x="' + px + '" y="' + py + '"' + (end ? ' text-anchor="end"' : "") + ' font-family="Cinzel,serif" font-weight="700" font-size="' + f + '" fill="' + k + '">' + s + "</text>"; };
+    return o + tx(tall ? 12 : 30, tall ? 32 : 52, "Here", B, 0, tall ? 20 : 30) + tx(W - (tall ? 12 : 30), tall ? 32 : 52, "There", Wh, 1, tall ? 20 : 30) +
+      tx(x("The Long Look") + 8, H - 12, "to Sight", B, 0, tall ? 13 : 16) + tx(x("Heart in Hand") - 10, H - 12, "to Flesh", "#ff8b92", 1, tall ? 13 : 16) + "</svg>";
+  }
+  function artMap(sub, tall) {
+    var L = SPACE_AT[tall ? "tall" : "wide"], c = L.w / 2;
+    var out = '<div class="kc-art ' + (tall ? "tall" : "wide") + '" style="aspect-ratio:' + L.w + "/" + L.h + '">' + spaceBack(tall);
+    Object.keys(L.at).forEach(function (n) {
+      var q = L.at[n], x = artNode(n), sp = null, mine, why, tier, name = n;
+      Object.keys(A.spells).forEach(function (k) { if (A.spells[k].name === n && k.split("|")[1] === sub) sp = k.split("|")[0]; });
+      if (n === sub) { mine = knows(sub); why = mine ? "" : wordGate(sub); tier = subject(sub).tier; }
+      else if (sp) { mine = knows(sub) && knows(sp); why = mine ? "" : "x"; tier = Math.max(verb(sp).tier, subject(sub).tier); }
+      else if (x) { mine = hasArt(n); why = mine ? "" : artGate(n); tier = x.tier; if (x.crossing && !crossingShown(x)) name = "?"; }
+      else return;
+      var big = n === sub || x && x.tier >= 4 && !x.crossing;
+      out += '<button type="button" class="kc-an' + (mine ? " on" : why ? " no" : " can") + (big ? " big" : "") + (q[0] > c ? " there" : q[0] < c ? " here" : "") + (x && x.forbidden ? " red" : "") + (artSel === n ? " sel" : "") + '" style="left:' + ((q[0] - L.bw / 2) / L.w * 100).toFixed(2) + "%;top:" + ((q[1] - L.bh / 2) / L.h * 100).toFixed(2) + "%;width:" + (L.bw / L.w * 100).toFixed(2) + "%;height:" + (L.bh / L.h * 100).toFixed(2) + '%"' +
+        attrs("artsel", n) + ' aria-pressed="' + (artSel === n) + '"><b>' + esc(name) + "</b><span>" + (mine ? "✓ " : "") + "Tier " + ROMAN[tier] + "</span></button>";
+    });
+    return out + "</div>";
+  }
+  function artDetail(sub) {
+    var n = artSel, x = artNode(n), key = Object.keys(A.spells).filter(function (k) { return A.spells[k].name === n && k.split("|")[1] === sub; })[0];
+    function box(title, meta, text, btn) { return '<div class="kc-artd"><h4>' + esc(title) + '</h4><p class="kc-hint">' + esc(meta) + "</p>" + text.map(function (q) { return "<p>" + esc(q) + "</p>"; }).join("") + (btn || "") + "</div>"; }
+    if (key) {
+      var v = verb(key.split("|")[0]), o = spellObj(v, subject(sub)), miss = [sub, v.name].filter(function (w) { return !knows(w); });
+      return box(n, v.name + " + " + sub + " · " + o.type + (o.cost ? " " + o.cost + " Flame" : "") + " · Tier " + ROMAN[Math.max(v.tier, subject(sub).tier)], [spellText(o), miss.length ? "Comes with " + miss.join(" and ") + ", from the Words above." : "You know this one: it came with its Words."]);
+    }
+    if (!x) return box("The art of " + sub, "Tap an ability to read it", ["It cuts both ways: a gap you close is closed for them too. Half of it moves you, and half changes how far away everyone else is. The keystone opens with one upgrade from each side.", "The six spells come with your Words. Everything else costs its Tier + 2 XP, and the keystone 2 more. Upgrades never take a loadout slot."]);
+    if (x.crossing && !crossingShown(x)) return box("A crossing", "Two subjects in one spell", ["It starts from " + x.words[1] + " and " + x.words[2] + ". Learn both and you'll see what it is." + (x.forbidden ? " They're two colours, so it's forbidden." : "")]);
+    var mine = hasArt(n), why = mine ? lockedWhy("art", n) : artGate(n);
+    return box(n, (x.crossing ? x.words.join(" + ") + (x.forbidden ? " · forbidden" : "") : x.half) + " · " + (x.of ? "Upgrade of " + x.of : x.type + " · " + slotOf(x)) + (x.cost ? " · " + x.cost + " Flame" : "") + " · Tier " + ROMAN[x.tier], [artText(x)].concat(x.mark ? ["The mark: " + x.mark] : []),
+      '<div class="kc-abil-x">' + chip(mine, "artbuy", n, mine ? "Learned" : "Learn · " + x.xp + " XP", "", why) + "</div>" + (why && !mine ? '<p class="kc-hint">' + esc(why) + "</p>" : ""));
+  }
+  function artSection(sub) {
+    var all = artNodes(sub).concat(A.crossings.filter(function (x) { return x.words[1] === sub; })), n = all.filter(function (x) { return hasArt(x.name); }).length;
+    return section("The art of " + sub, '<span class="kc-pill">' + n + " / " + all.length + "</span>", '<div class="kc-artwrap">' + artMap(sub, false) + artMap(sub, true) + "</div>" + artDetail(sub));
   }
 
   function panelArt() {
@@ -1293,7 +1406,8 @@
         '><span class="kc-tick"></span><b>' + (mine ? lockMark(lockedWhy("word", w)) : "") + esc(w) + "</b>" + (!mine && !why ? '<span class="kc-cost">' + (cost ? cost + " XP" : "free") + "</span>" : freeV ? '<span class="kc-cost">free</span>' : "") +
         typeBadge(isV ? info.type + (info.cost ? " " + info.cost + " Flame" : "") : info.colour) + (isV ? slotBadge(info) : "") + '<span class="kc-cost">' + ROMAN[info.tier] + "</span></button>";
       c += '<p class="kc-abil-t">' + esc(isV ? info.text : "Known: " + info.known) + (vat ? " <b>Makes you a vatra.</b>" : "") + "</p>";
-      if (mine) {
+      if (mine && info.art) c += '<p class="kc-up">Goes deeper: see The art of ' + esc(w) + " below.</p>";
+      else if (mine) {
         c += '<div class="kc-abil-x">' + chip(isDeep(w), "deep", w, isDeep(w) ? "Deepened" : "Deepen · " + A.deepCost + " XP · Tier " + ROMAN[deepTier(w)], "Deepened: " + info.deep, isDeep(w) ? lockedWhy("deep", w) : deepGate(w)) + "</div>";
         c += '<p class="kc-up' + (isDeep(w) ? "" : " kc-dim") + '">Deepened: ' + esc(info.deep) + "</p>";
       }
@@ -1320,6 +1434,7 @@
       subs += '<div class="kc-abils">' + A.subjects.filter(function (x) { return x.colour === c; }).map(function (x) { return card(x, false); }).join("") + "</div>";
     });
     h += section("Subjects", '<span class="kc-pill">' + ns + " known</span>" + (isVatra() ? ' <span class="kc-pill over">vatra</span>' : ""), subs);
+    A.subjects.forEach(function (x) { if (x.art) h += artSection(x.name); });
     var sp = spells();
     var grid = "";
     if (sp.length) {
@@ -1362,6 +1477,7 @@
     var kw = knownWords();
     h += '<div class="lr"><span class="k">Verbs</span>' + L(kw.filter(verb).map(function (w) { return w + (isDeep(w) ? "+" : ""); }).join(", ")) + "</div>";
     h += '<div class="lr"><span class="k">Subjects</span>' + L(kw.filter(subject).map(function (w) { return w + (isDeep(w) ? "+" : ""); }).join(", ")) + "</div>";
+    if (S.arts.length) h += '<div class="lr"><span class="k">Arts</span>' + L(S.arts.join(", ")) + "</div>";
     h += '<div class="lr"><span class="k">Workings</span>' + L(S.workings.join(", ")) + "</div>";
     h += '<div class="lr"><span class="k">Implement</span>' + L([S.implement].concat(roadList().map(function (q) { return q[0] + ": " + q[1].name.toLowerCase(); })).filter(Boolean).join(" · ")) + "</div>";
     h += '<p class="hint">+ = deepened. Every verb works with every subject: see the Techniques page for each spell. Turn spells of your Form\'s colour are ready without a slot.</p></div>';
@@ -1782,8 +1898,10 @@
     spells().forEach(function (sp) {
       if (!SLOT_TYPES[sp.type]) return;
       var dp = [sp.verb, sp.subject].filter(isDeep);
-      out.push({ id: sp.id, name: sp.name, type: sp.type, slot: slotOf(sp), src: "Spell · " + sp.verb + " + " + sp.subject + (dp.length ? " · deepened: " + dp.join(", ") : "") });
+      var au = artUps(sp.name).map(function (x) { return x.name; });
+      out.push({ id: sp.id, name: sp.name, type: sp.type, slot: slotOf(sp), src: "Spell · " + sp.verb + " + " + sp.subject + (dp.length ? " · deepened: " + dp.join(", ") : "") + (au.length ? " · upgraded: " + au.join(", ") : "") });
     });
+    artActives().forEach(function (x) { out.push({ id: "x:" + x.name, name: x.name, type: x.type, slot: slotOf(x), src: artSub(x) }); });
     return out;
   }
   function formOptions() {
@@ -1826,6 +1944,7 @@
     if (origin(S).species && S.people === OWN && !S.species.name.trim()) w.push(["todo", "Name your species."]);
     if (!S.creed) w.push(["todo", "Pick a Creed."]);
     if (!S.convictions[0]) w.push(["todo", "Write a Major Conviction."]);
+    if (S.artRefund) w.push(["warn", "Space has an art of its own now: the 3 XP you spent on deepening it is back to spend on the Art step."]);
     if (S.artNote) w.push(["warn", "Your old Art tree is now Words of the Art: check your Words on the Art step."]);
     if (S.path === "Art" && !artColours().length) w.push(["todo", "Learn your free subject on the Art step."]);
     if (!formOptions().length) w.push(["todo", "Learn at least one Form (a martial style, or a subject of the Art)."]);
@@ -2022,7 +2141,7 @@
     Object.keys(S.nodes).forEach(function (t) { nodes[t] = S.nodes[t].slice(); });
     return { tier: S.tier, abilities: ab, nodes: nodes, mastery: S.mastery, masteries: S.masteries.slice(), attributes: Object.assign({}, S.attributes),
       actions: Object.assign({}, S.actions), merits: Object.assign({}, S.merits),
-      words: S.words.slice(), deep: S.deep.slice(), workings: S.workings.slice(), artOpen: S.artOpen,
+      words: S.words.slice(), deep: S.deep.slice(), workings: S.workings.slice(), arts: S.arts.slice(), artOpen: S.artOpen,
       relic: ownedRelicPowers().map(function (p) { return p.name; }) };
   }
   function lockedWhy(kind, a, b) {
@@ -2040,6 +2159,7 @@
     if (kind === "attr") return !S.respread && base.attributes && b < (base.attributes[a] || 0) ? msg : "";
     if (kind === "word") return (base.words || []).indexOf(a) >= 0 ? msg : "";
     if (kind === "deep") return (base.deep || []).indexOf(a) >= 0 ? msg : "";
+    if (kind === "art") return (base.arts || []).indexOf(a) >= 0 ? msg : "";
     if (kind === "working") return (base.workings || []).indexOf(a) >= 0 ? msg : "";
     if (kind === "open") return base.artOpen ? msg : "";
     if (kind === "relic") return (base.relic || []).indexOf(a) >= 0 ? msg : "";
@@ -2887,6 +3007,9 @@
       } else if (id.indexOf("s:") === 0) {
         var sp = spellById(id);
         put(sp.name, sp.type + (sp.cost ? " · " + sp.cost + " Flame" : "") + " · " + sp.verb + " + " + sp.subject, spellText(sp), sp.type, slotOf(sp));
+      } else if (id.indexOf("x:") === 0) {
+        var ax = artNode(id.slice(2));
+        put(ax.name, ax.type + (ax.cost ? " · " + ax.cost + " Flame" : "") + " · " + artSub(ax), artText(ax), ax.type, slotOf(ax));
       } else {
         var m2 = /^t:(.+):([^:]+)$/.exec(id), t = m2[1], n = nodeInfo(t, m2[2]);
         put(n.name, n.type + (n.cost ? " · " + n.cost + " Flame" : "") + " · " + t, withUps(n.text, upsOf(t, m2[2])), n.type, slotOf(n), n.weapon);
@@ -3322,6 +3445,7 @@
         h += card(w, v ? "Verb, " + v.type + (v.cost ? " " + v.cost + " Flame" : "") : sb.colour + " subject", txt, v && v.slot);
       });
       spells().forEach(function (sp) { h += card(sp.name, sp.verb + " + " + sp.subject + " · " + sp.type, spellText(sp), slotOf(sp)); });
+      artActives().forEach(function (x) { h += card(x.name, artSub(x) + " · " + x.type + (x.cost ? ", " + x.cost + " Flame" : ""), artText(x) + (x.mark ? " " + x.mark : ""), slotOf(x)); });
       S.workings.forEach(function (n) { var wk = working(n); if (wk) h += card(wk.name, wk.circle + " working · " + wk.time + " · " + wk.roll, wk.text + " Price: " + wk.price); });
     }
     if (S.weapon.tags.length || S.consumables.length) {
@@ -3458,7 +3582,7 @@
     if (el.getAttribute("aria-disabled") === "true") { flash(el, el.getAttribute("data-why") || el.getAttribute("title") || "Not available."); return; }
     var a = el.getAttribute("data-act"), v = el.getAttribute("data-v");
     switch (a) {
-      case "tab": S.tab = v; if (v === "art") S.artNote = false; break;
+      case "tab": S.tab = v; if (v === "art") S.artNote = S.artRefund = false; break;
       case "p": playAct(v); break;
       case "tier": if (S.adv && !S.override) { flash(el, "In level-up mode, use Climb to Tier in the bar above."); return; } S.tier = +v; break;
       case "template": applyTemplate(TEMPLATES[+v]); break;
@@ -3582,7 +3706,7 @@
       case "atag": S.armourTag = S.armourTag === v ? "" : v; break;
       case "key": if (S.key.has || !keyBlock()) S.key.has = !S.key.has; break;
       case "form": if (formFits(v)) { S.form = v; S.formWant = ""; } break;
-      case "artopen": if (S.artOpen) { if (lockedWhy("open")) { flash(el, lockedWhy("open")); return; } S.artOpen = false; S.words = []; S.deep = []; S.workings = []; } else if (!openGate()) S.artOpen = true; else { flash(el, openGate()); return; } break;
+      case "artopen": if (S.artOpen) { if (lockedWhy("open")) { flash(el, lockedWhy("open")); return; } S.artOpen = false; S.words = []; S.deep = []; S.workings = []; S.arts = []; } else if (!openGate()) S.artOpen = true; else { flash(el, openGate()); return; } break;
       case "implement": S.implement = S.implement === v ? "" : v; break;
       case "artroad": {
         var rq = v.split("|"), rw = roadWhy(rq[0], rq[1]), rold = (S.artRoads[rq[0]] || {}).old;
@@ -3600,6 +3724,8 @@
       }
       case "word": if (freeWordsFor().indexOf(v) >= 0) { flash(el, "Free with " + S.discipline + "."); return; } if (S.words.indexOf(v) >= 0) { if (lockedWhy("word", v)) { flash(el, lockedWhy("word", v)); return; } S.words.splice(S.words.indexOf(v), 1); } else if (!wordGate(v)) S.words.push(v); else { flash(el, wordGate(v)); return; } break;
       case "deep": if (isDeep(v)) { if (lockedWhy("deep", v)) { flash(el, lockedWhy("deep", v)); return; } S.deep.splice(S.deep.indexOf(v), 1); } else if (!deepGate(v)) S.deep.push(v); else { flash(el, deepGate(v)); return; } break;
+      case "artsel": artSel = v; break;
+      case "artbuy": if (hasArt(v)) { if (lockedWhy("art", v)) { flash(el, lockedWhy("art", v)); return; } S.arts.splice(S.arts.indexOf(v), 1); } else if (!artGate(v)) S.arts.push(v); else { flash(el, artGate(v)); return; } break;
       case "working": if (S.workings.indexOf(v) >= 0) { if (lockedWhy("working", v)) { flash(el, lockedWhy("working", v)); return; } S.workings.splice(S.workings.indexOf(v), 1); } else if (!workingGate(v)) S.workings.push(v); else { flash(el, workingGate(v)); return; } break;
       case "slot": flip(S.loadout, v, S.override ? null : LOADOUT_MAX); break;
       case "rpower": {
@@ -3795,6 +3921,7 @@
         else if (knows(x.name) && !isDeep(x.name) && !deepGate(x.name)) offer(A.deepCost, x.tier, false, function () { S.deep.push(x.name); });
       });
     }
+    if (artOpen()) Object.keys(A.arts).reduce(function (l, sub) { return l.concat(artNodes(sub)); }, []).concat(A.crossings).forEach(function (x) { if (!hasArt(x.name) && !artGate(x.name) && !(x.forbidden && !isVatra())) offer(x.xp, x.tier + (x.half === "Keystone" ? 1 : 0), x.type !== "Upgrade", function () { S.arts.push(x.name); }); });
     disc(S).abilities.forEach(function (a) { if (!S.abilities[a.name] && !abilityBlock(a)) offer(3, 1, SLOT_TYPES[a.type], function () { S.abilities[a.name] = newAbility(); }); });
     talentsToBuy().forEach(function (q) { var m = S.abilities[q[0]]; offer(talentPrice(m, m.talents.length + 1) - talentPrice(m, m.talents.length), m.talents.length ? 0.5 : 1, false, function () { m.talents.push(q[1]); m.talents.sort(); }); });
     if (S.tier >= 5 && S.mastery) takenAbilities().forEach(function (a) { if (!hasMastery(a.name) && !masteryWhy(a.name)) offer(MASTERY_COST, 4, false, function () { S.masteries.push(a.name); }); });
@@ -3851,6 +3978,7 @@
 
   // what creator-tutorial.js works with (only the app's builder loads it)
   window.KSBDCreator = {
+    artGate: artGate, artNode: artNode, artPick: function (n) { artSel = n; },
     root: root, D: D, lesson: LESSON, templates: TEMPLATES, maxLoadout: LOADOUT_MAX,
     get S() { return S; },
     use: function (build) { S = build; gift = null; viewTree = selNode = null; },
@@ -3867,6 +3995,6 @@
     canPay: function (t, id) { return !xpBlock(nodeCost(t, id, freeRootTree()), ""); },
     artColours: artColours, homeColour: homeColour, knows: knows, wordGate: wordGate,
     artifact: artifactRating, relicMaterial: relicMaterial, relicPowers: relicPowers, relicOwned: ownedRelicPowers, relicGate: relicGate,
-    loadout: loadoutCandidates, autoLoadout: autoLoadout, guessKinds: guessKinds
+    spend: arenaSpend, loadout: loadoutCandidates, autoLoadout: autoLoadout, guessKinds: guessKinds
   };
 })();

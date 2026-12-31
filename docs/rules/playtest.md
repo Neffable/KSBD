@@ -5033,8 +5033,38 @@ The same day the rule reached the other martial trees: nothing in a tree gets be
 - **Checked in the app's fights:** each new ability does what its text says, and does nothing until it's bought.
 - **Not measured yet:** win rates. When Pankrash lost its free improvements, most fighters lost 1 to 5 points at Tiers III to V.
 
+## The art of Space
+
+On 31 December 2026 Space became the first subject with an [art of its own](art.md#the-art-of-space). The app's fights compare White Hands who start the same and then spend some XP on it, spend it elsewhere, or keep it. They meet the same foes with the same dice, and the computer plays everybody.
+
+150 fights each (100 for Tier V alone), give or take about 5. The White Hand prepares only the spells of Space, so the new abilities get used. The party is a Cutter, an Iron Monk and a Wall of Throne; its fights are Deadly.
+
+| Wins in 100 | Tier III party | Tier III alone, Hard |
+| --- | --- | --- |
+| None of it | 78 | 98 |
+| All four upgrades (18 XP) | 79 | 97 |
+| *The Room Between* and *The Long Hall*, with what they need (19 XP) | 78 | 96 |
+| Flesh alone, for comparison | 79 | 97 |
+| *Heart in Hand*, on top of Flesh (5 XP) | 81 | 89 |
+
+| Wins in 100 | Tier V party | Tier V alone, Deadly |
+| --- | --- | --- |
+| None of it | 87 | 88 |
+| 33 XP elsewhere | 89 | 88 |
+| Upgrades and *Here and There* | 87 | 92 |
+| *There Is No Distance* as well | 87 | 92 |
+| The same, cast as soon as it can be | 82 | 94 |
+
+- **Nothing had to be weakened.** For the same XP it's about as strong as going deeper anywhere else.
+- **The worry was *There Is No Distance* beside people who hit everybody at Close.** With three Juggernauts at Tier V, casting it as soon as possible won 55 fights in 100 against 48 without it. That's its best case, and it's a small gain for 33 XP. In an ordinary party it costs a few fights, because the foes get to everybody too.
+- ***Heart in Hand* is a risk alone.** Fights end sooner, but more of them are lost.
+- **What this can't show:** the computer rarely casts *Here and There*, *The Long Hall* and *The Room Between*, and doesn't set up clever moves with doorways. A person will get more out of them. They start Tier V with 5 Halo here, or the big powers would come too late to matter.
+
+`node tools/play-fights/space-fights.js <site> 3 150` runs it; the options are at the top of the file.
+
 ## Still to test
 
+- The art of Space with people playing it: *Here and There* and *The Long Hall* above all.
 - Iron's Armor of 1 instead of 2: the win rates, and the gaps between Paths and between Iron's four Disciplines.
 - Done: a simulation round with real parties, their abilities, Declare, Halo, Signatures, clashes, interrupts and foe moves. See [Simulated playtest](simulated-playtest.md), with battle logs and a count of choices per turn.
 - Whether Edge characters' high Defense and low HP make them too safe or too fragile once foes use gambits.
