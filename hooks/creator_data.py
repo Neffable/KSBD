@@ -43,6 +43,32 @@ def plain(text):
     return re.sub(r"\s+", " ", text).strip()
 
 
+def sentence(text):
+    """The rules write 'Name: once a fight, ...', but the creator and the app show what follows
+    the name on a card of its own, so there it starts with a capital."""
+    return text[:1].upper() + text[1:]
+
+
+def _sentences(data):
+    """Start every rule and description with a capital, wherever it was cut out of a sentence."""
+    if isinstance(data, list):
+        for x in data:
+            _sentences(x)
+    elif isinstance(data, dict):
+        for k, v in data.items():
+            if k in SENTENCES and isinstance(v, str):
+                data[k] = sentence(v)
+            elif k in SENTENCES and isinstance(v, list) and all(isinstance(x, str) for x in v):
+                data[k] = [sentence(x) for x in v]
+            else:
+                _sentences(v)
+    return data
+
+
+# the fields shown on their own; a name, a need or "resonates with" goes on in the middle of a line
+SENTENCES = ("text", "mechanicText", "upgrade", "talents", "mastery", "steps", "plays", "blurb", "death", "item", "examples", "theme", "flame", "faith")
+
+
 # Turn slots (combat.md#turn-slots): the part of a turn an ability spends.
 SLOTS = ("Strike", "Press", "Action", "Move", "Interrupt", "Free")
 TYPE_CELL = re.compile(r"^(\w+)(?: · ([A-Za-z +·]+?))?(?: \((\d+) Flame\))?(?: of (.+))?$")
@@ -294,7 +320,7 @@ def parse_origins(docs):
             if not lab:
                 continue
             label, nm, tx = lab
-            tx = tx[:1].upper() + tx[1:]
+            tx = sentence(tx)
             if label == "In fights":
                 o["fight"] = {"name": nm, "text": tx}
             elif label == "Outside fights":
@@ -1238,6 +1264,7 @@ def on_config(config, **kwargs):
         icons = json.load(fh)
     _data["icons"] = {"url": "../../assets/ability-icons.svg?v=" + _hash(config["docs_dir"], "assets/ability-icons.svg"), "types": icons["types"], "abilities": icons["abilities"]}
     fx, _ = _sibling("ability_fx").compile_all(_data)
+    _sentences(_data)  # only now: ability_fx reads the rules' own wording
     # play mode runs the full and part ones and marks the unread ones on the
     # stat card; one with nothing to do in a fight is only named
     fx = {k: v if v["s"] != "story" else {"s": "story", "t": v["t"]} for k, v in fx.items()}

@@ -936,7 +936,7 @@
     if (typeof x === "string") return rulesNow(plainDamage(x));
     if (Array.isArray(x)) return x.map(plainWords);
     if (!x || typeof x !== "object") return x;
-    var out = {}; Object.keys(x).forEach(function (k) { out[k] = k === "name" ? x[k] : plainWords(x[k]); });
+    var out = {}; Object.keys(x).forEach(function (k) { out[k] = k === "name" ? x[k] : plainWords(x[k]); if (/^(text|formText)$/.test(k) && typeof out[k] === "string") out[k] = out[k].charAt(0).toUpperCase() + out[k].slice(1); }); // (older saved capstones start small)
     return out;
   }
   // talents reworded on 27 December 2026 (most gave a little Flame), for builds saved before: every older wording, then what each says now
@@ -1135,6 +1135,7 @@
     if (!c || !c.name) return;
     c = Object.assign({}, c);
     ["plan", "alts", "none", "formText", "formMore", "sigText", "halo3"].forEach(function (k) { if (c[k]) c[k] = plainWords(c[k]); });
+    if (c.formText) c.formText = plainWords({ formText: c.formText }).formText;
     if (c.plan) Object.keys(c.plan).forEach(function (k) { if (Array.isArray(c.plan[k])) c.plan[k].forEach(function (x) { if (x) x.name = abNamed(x.name); }); });
     // saved before the Breath Path gave +1 Guard: the creator hasn't added it to these numbers
     var late = c.path === "Breath" && !c.pathGuard ? 1 : 0;
