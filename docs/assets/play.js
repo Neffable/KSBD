@@ -4027,8 +4027,7 @@
   // otherwise the computer weighs what each one would save.
   function gIntUsable(p, c, a) {
     if (bledDry(p) && !(p.ctrl === "me" && asks())) return false;
-    var again = wardAgain(p, c); // Second Ward
-    if (!alive(p) || !(p.intReady || again || gIntFree(p, c)) || S(p, "Sealed") || S(p, "Stunned")) return false;
+    if (!alive(p) || !(p.intReady || gIntFree(p, c)) || S(p, "Sealed") || S(p, "Stunned")) return false;
     if (armGone(p, c.src) || wrongArm(p, c.src)) return false;
     if (c.cost && payer(p).F < gIntCost(p, c, a) && !(c.freeCost && gIntFree(p, c))) return false;
     if (c.miles && (p.miles || 0) < c.miles) return false;
@@ -4036,7 +4035,7 @@
     if (c.unless && p.has && p.has[c.unless]) return false;
     if (c.src === "Last Press" && (p.oath === "broken" || G.lastPress)) return false; // one a fight for the whole side
     if (c.uses && (p.gonce["n:" + c.src] || 0) >= gv(c.uses, p)) return false;
-    return again || onceFree(p, c);
+    return onceFree(p, c);
   }
   // what it costs to answer a: Turn the Word asks more for a stronger maker (not with Longer Throw)
   function gIntCost(p, c, a) {
@@ -4065,8 +4064,6 @@
     onceUse(p, cm); f.F--; log("pc", nm(p) + " cuts between moments: " + nm(f) + " loses 1 Flame.");
   }
   // an interrupt that costs none: always, or the first time each round or fight
-  // Second Ward: Spinning Ward has gone this round, and once a fight it can go again
-  function wardAgain(p, c) { return c.src === "Spinning Ward" && !!(p.roundFlags && p.roundFlags.ward1) && !(p.gonce && p.gonce.ward2) && gtag(p, "ward2"); }
   function gIntFree(p, c) { return c.free === "fight" ? !p.gonce["fi:" + c.src] : c.free === "always" || !!c.free && !(p.roundFlags && p.roundFlags["fi:" + c.src]); }
   // who the moment happens to: you, an ally (not you), or either, within c.r bands of you
   function gIntWho(p, c, t) {
@@ -4227,10 +4224,8 @@
   // spend the interrupt (and the ability's own limits and Flame)
   function gIntSpend(p, c, a, by) {
     if (spendsDraw(p, c)) dropDraw(p, "lets the arrow go to pin " + nm(a));
-    var noCost = c.freeCost && gIntFree(p, c), again = wardAgain(p, c);
-    if (c.src === "Spinning Ward") p.roundFlags.ward1 = true;
-    if (again) { cutMoment(p); bleedInt(p); p.gonce.ward2 = true; log("pc", "The blades turn again for " + nm(p) + " (Second Ward)."); }
-    else if (gIntFree(p, c)) { cutMoment(p); bleedInt(p); p.roundFlags["fi:" + c.src] = true; if (c.free === "fight") p.gonce["fi:" + c.src] = true; if (c.free !== "always" && p.intReady) log("info", esc(c.src) + " doesn't use " + nm(p) + "'s interrupt this time."); }
+    var noCost = c.freeCost && gIntFree(p, c);
+    if (gIntFree(p, c)) { cutMoment(p); bleedInt(p); p.roundFlags["fi:" + c.src] = true; if (c.free === "fight") p.gonce["fi:" + c.src] = true; if (c.free !== "always" && p.intReady) log("info", esc(c.src) + " doesn't use " + nm(p) + "'s interrupt this time."); }
     else useInt(p);
     p.gonce["i:" + c.src] = (+p.gonce["i:" + c.src] || 0) + 1;
     if (c.sameFoe && a) (p.gsame = p.gsame || {})[c.src] = a.id;
@@ -5098,8 +5093,7 @@
     after.forEach(function (fn) { fn(); });
     return true;
   }
-  // a clash: Break the Answer (Disarms an attacker at Close when you win it) and
-  // Turn Back the Parry (a clashed Strike still deals your Tier)
+  // a clash: Break the Answer (Disarms an attacker at Close when you win it)
   function gIntClashWon(t, a) {
     (t.gints || []).forEach(function (c) {
       if (!gIntHas(c, "clashWin") || !onceFree(t, c) || !gIntFits(t, c, a, t, "strike", {})) return;
@@ -5107,28 +5101,13 @@
       (c.win || []).forEach(function (x) { if (x.e === "stSrc" && alive(a)) gIntSt(a, x.st, t, c); });
     });
   }
-  async function gIntClashed(a, t) {
-    var opts = [];
-    (a.gints || []).forEach(function (c) {
-      if (c.on === "clash" && gIntHas(c, "hurtSrc") && gIntUsable(a, c) && alive(t)) opts.push({ id: "gint", who: a, c: c, label: c.src + " (" + a.name + "): " + gIntSays(a, c, a, t), text: c.text || "" });
-    });
-    var ch = await gIntChoose(opts, "Reaction", nm(t) + " stops " + nm(a) + "'s Strike.", function () { return 3; });
-    if (!ch) return;
-    gIntSpend(a, ch.c);
-    var n = gv(ch.c.do.filter(function (x) { return x.e === "hurtSrc"; })[0].n, a);
-    log("pc", nm(a) + "'s blow goes through anyway (" + esc(ch.c.src) + ").");
-    damage(t, n, a);
-    await settleScars();
-  }
-
   // Overbear: the attacker may answer a clash once with more Flame
   function canOverbear(a) { return !!((a.intReady || gtag(a, "overbearFree") && a.roundFlags && !a.roundFlags.overbear) && !hushed(a) && !S(a, "Sealed") && ((a.def && a.def.overbear) || (a.has && a.has.Overbear))); }
   function overbearMax(a, w) { return canOverbear(a) ? a.F : w; }
   // a clasher's counter-Strike needs its own reach to the attacker
-  // Poem of Steel: no interrupts until the swordsman's next turn
   // Snarl's talent: none for the rest of the Hunter's turn (endTurn() clears it)
   // Feint Master's mastery: no interrupts while the Feint leaves it Exposed, the Strike that uses that included
-  function hushed(f) { return !!S(f, "Nowhere Left") || !!f.noIntBy && alive(byId(f.noIntBy)) || !!f.noIntNow || !!(G.turn && mocked(G.turn.u, f)) || !!f.feintHush && (S(f, "Exposed") || f.feintHush === "struck"); }
+  function hushed(f) { return !!S(f, "Nowhere Left") || !!f.noIntNow || !!(G.turn && mocked(G.turn.u, f)) || !!f.feintHush && (S(f, "Exposed") || f.feintHush === "struck"); }
   // and an empty gun has nothing to answer with, nor has a bow at Close
   function counterReach(t, a) { return band(t, a) <= reachOf(t, "strike") && !gunEmpty(t, a) && !tooClose(t, a); }
   // a won clash's counter-Strike deals the winning margin, rolled like wagered Flame, + the damage bonus, minus Armor.
@@ -5198,7 +5177,7 @@
     log("roll", "<b>Clash of wills.</b> " + nm(a) + " " + at + " against " + nm(t) + " " + dt + ".");
     moment(dt === at ? t.name + " fought " + a.name + " to a standstill in a clash of wills." : (dt > at ? t.name : a.name) + " won a clash of wills against " + (dt > at ? a.name : t.name) + ".");
     await pause(500);
-    if (dt >= at) await gIntClashed(a, t);
+    if (dt >= at && o.clashHurt && alive(t)) { log("pc", nm(a) + "'s blow goes through anyway (" + esc(o.label || "Drive Into the Sea") + ")."); damage(t, gv(o.clashHurt, a), a); await settleScars(); }
     if (dt > at) gIntClashWon(t, a);
     if (dt === at && !TEST.oldClash) {
       spend();
@@ -5886,7 +5865,6 @@
     if (beat && alive(t) && onceTurn(a, "beat")) giveVertigo(a, t, 1, "Juggler's Hands");
     if (a.side !== t.side && alive(t) && t.HP >= hpWas && t.roundFlags && !t.roundFlags.gotIn && gtag(t, "gotIn")) { t.roundFlags.gotIn = 1; clearMoment(t, "Nothing Got In"); }
     if (a.side === "foe" && t.side === "pc") (t.struckBy = t.struckBy || {})[a.id] = 1;
-    if (o.area && a.side === "pc" && alive(t) && gtag(a, "poem")) { t.noIntBy = a.id; log("pc", nm(t) + " can't interrupt until " + nm(a) + "'s next turn (Poem of Steel)."); }
     if (!alive(t) && t.side === "foe" && t.kind !== "mob" && a.quarry === t.id && hunts(a)) log("pc", nm(t) + " is left alive and helpless, if " + nm(a) + " wants it so (Relentless Pursuit).");
     if (a.holdBack && !alive(t) && t.side === "foe" && t.kind !== "mob" && gtag(a, "mercy")) log("pc", nm(t) + " is beaten, not dead (Restraint).");
     var sl = gx && alive(t) ? gmatch(a, "slay", "strike", t, gx)[0] : null;
@@ -6407,7 +6385,6 @@
       if (x.zeroBy === u.id) { x.zeroBy = null; x.zeroWhy = null; }
       if (x.noFlameBy === u.id) x.noFlameBy = null;
       if (x.stripBy === u.id) x.stripBy = null;
-      if (x.noIntBy === u.id) x.noIntBy = null;
       if (x.st.Sealed && x.st.Sealed.shake === u.id) shakeOff(x);
     });
     u.taunt = null;
@@ -6525,12 +6502,12 @@
   function orbitN(u) { return gtag(u, "orbitTwo") ? 2 : 1; }
   // the weapons around you catch a foe: Armor counts, as for any damage. plus: Quick Whistle, on top
   function orbit(u, f, n, why, plus) {
-    var bl = bloodied(f), pressed = G.turn && G.turn.u === u && G.turn.pHit && G.turn.pHit[f.id];
-    n = Math.max(0, n - armorOf(f)) + (gtag(u, "orbitBlood") && bl ? 1 : 0) + (gtag(u, "orbitPressed") && pressed ? 1 : 0) + (plus || 0);
+    var bl = bloodied(f);
+    n = Math.max(0, n - armorOf(f)) + (gtag(u, "orbitBlood") && bl ? 1 : 0) + (plus || 0);
     log("pc", nm(f) + " is caught" + why + ".");
     if (damage(f, n, u) > 0) {
       G.orbited = (G.orbited || 0) + 1;
-      if (bl && gtag(u, "orbitDrain") && u.vig < u.vigmax) { u.vig += 1; log("pc", nm(u) + " drinks: +1 vigor (Blood Draining Sword Soul)."); }
+      if (bl && u.has["Blood Sated Sword Soul"] && u.vig < u.vigmax) { u.vig += 1; log("pc", nm(u) + " drinks: +1 vigor (Blood Sated Sword Soul)."); }
       if (f.kind === "mob" && alive(f) && gtag(u, "orbitReap")) { log("pc", "The blade goes on into one more of them (Reaping Ring)."); damage(f, 1, u, { oneBody: true }); }
     }
     if (!alive(f) && gtag(u, "orbitDrink") && healRoom(u)) { var h = Math.min(u.T, healRoom(u)); heal(u, h); log("pc", nm(u) + " regains " + h + " HP (Devil-King's Thirst)."); }
@@ -9750,7 +9727,7 @@
       if (/^(rider|frider|irider|prider)$/.test(x.x) && (x.if || []).some(function (k) { return k.indexOf("tier:") === 0 && u.T < +k.slice(5); })) return; // comes with a later Tier (The Howl)
       if (x.x === "rider") { (u.riders[x.to] = u.riders[x.to] || []).push(x); return; }
       if (x.x === "frider") { (u.friders[x.to] = u.friders[x.to] || []).push(Object.assign({ src: n }, x)); return; }
-      if (x.x === "irider" && (x.if || []).some(function (k) { return k.indexOf("tier:") === 0 && u.T < +k.slice(5); })) return; // the same (Slide Under, Unbreakable)
+      if (x.x === "irider" && (x.if || []).some(function (k) { return k.indexOf("tier:") === 0 && u.T < +k.slice(5); })) return; // the same (Slide Under, Spinning Ward, Unbreakable)
       if (x.x === "irider" || x.x === "prider") { changes.push(x); return; }
       if (x.x === "int" && x.from > u.T) return; // comes with a later Tier (Monk's Silence)
       if (x.x === "int") { u.gints.push(Object.assign({ src: n, once: s.once, cost: s.c || 0, text: texts[n] || "", rest: s.rest || "" }, x)); return; }
@@ -10419,7 +10396,7 @@
         // Answering Blade: one foe at Short or closer, the one you're aiming at if it's there;
         // with Blades in Orbit, every foe at Close instead if there is one
         case "orbit":
-          // Thousand Edges adds one at Short
+          // from Tier IV it also reaches one at Short
           var aimed = function (a, b) { return (b === aimOf(u) ? 1 : 0) - (a === aimOf(u) ? 1 : 0) || gLeft(a) - gLeft(b); };
           var near = gtag(u, "orbitMany") ? foesAtClose(u).slice() : [];
           if (!near.length || gtag(u, "orbitFar")) {
@@ -10699,6 +10676,7 @@
     if (at.noInt) x.noReact = true;
     if (at.declared) x.declared = true;
     if (at.bothDmg) x.bothDmg = at.bothDmg;
+    if (at.clashHurt) x.clashHurt = at.clashHurt; // Drive Into the Sea
     if (at.noReturn) x.noReturn = true;
     if (at.breaths) x.breaths = at.breaths;
     if (at.breathBack) x.breathBack = true;
