@@ -221,54 +221,6 @@ def purities(tall, H):
     return G
 
 
-# ------------------------------------------------------------ Medicine Palm: the blood flower
-
-def _petal(long, half, fill):
-    return path(f"M0 0 C{d(-half * 1.3, -long * .35, -half, -long * .95, 0, -long)} C{d(half, -long * .95, half * 1.3, -long * .35, 0, 0)} Z", INK, 2.5, fill)
-
-
-def _bloom(x, y, s, dark="#8f1626", light="#cf3040"):
-    out = "".join(moved(_petal(150, 44, dark), 0, 0, i * 45 + 22) for i in range(8)) + "".join(moved(_petal(112, 36, light), 0, 0, i * 45) for i in range(8))
-    return moved(out + circle(0, 0, 40, "#f0c25e", f' stroke="{INK}" stroke-width="2.5"'), x, y, 0, s)
-
-
-def medicine_palm(tall, H):
-    k = "mpt" if tall else "mpw"
-    names = [["Blood Flower", "Manual"], ["Quiet", "Hands"], ["Forbidden", "Points"]]
-    if tall:
-        G = _columns(H, names, up=True)
-        w, h = S, G["h"]
-        lines = [[(183, h - 30), (62, h * .84), (62, h * .5), (62, h * .22)], [(183, h - 30), (183, h * .8), (183, h * .5), (183, h * .1)], [(183, h - 30), (304, h * .84), (304, h * .5), (304, h * .24)]]
-        s = .52
-    else:
-        z = {(0, 1): [[270, 800], [410, 800], [340, 740]], (0, 2): [[190, 650], [330, 640]], (0, 3): [[96, 500], [240, 530], [250, 460], [110, 430]], (0, 4): [[184, 312]],
-             (1, 1): [[570, 760], [570, 690]], (1, 2): [[500, 590], [640, 590], [570, 530]], (1, 3): [[500, 430], [640, 430], [570, 370]], (1, 4): [[570, 292]],
-             (2, 1): [[730, 800], [870, 800]], (2, 2): [[880, 660]], (2, 3): [[840, 500], [980, 520]], (2, 4): [[956, 330]]}
-        G = _wide(1000, [570, 914], [570, 118], z)
-        w, h = W, 1000
-        G["labels"] = [[196, 178, ["Blood Flower Manual"], 0], [420, 672, ["Quiet Hands"], 1], [950, 190, ["Forbidden Points"], 2]]
-        G["tiers"] = [[180, 790, 1], [92, 660, 2], [48, 540, 3], [92, 300, 4]]
-        lines = [[(570, 930), (430, 760), (120, 640), (184, 312)], [(570, 930), (560, 700), (585, 500), (570, 130)], [(570, 930), (720, 760), (1030, 640), (956, 330)]]
-        s = 1
-    art = gradient(k + "A", [(0, "#0d2b2f"), (1, "#1c5a5c")]) + rect(0, 0, w, h, f"url(#{k}A)")
-    # the points and channels of the body, as in the manual
-    art += "".join(path("M" + " L".join(d(x * w / 30, h * (.08 + i * .11) + h * .03 * sin(x / 4 + i * 1.1)) for x in range(31)), "#8fd6c8", 1, more=' stroke-dasharray="2 7" opacity=".35"') for i in range(8))
-    for i, L in enumerate(lines):
-        stem = f"M{d(*L[0])} C{d(*L[1], *L[2], *L[3])}"
-        art += path(stem, INK, 20 * s) + path(stem, ("#4f8a4a", "#6aa05a", "#5b5a2e")[i], 14 * s)
-        B = lambda t: [(1 - t) ** 3 * L[0][q] + 3 * (1 - t) ** 2 * t * L[1][q] + 3 * (1 - t) * t * t * L[2][q] + t ** 3 * L[3][q] for q in (0, 1)]
-        for j in range(5 if tall else 6):
-            t = .2 + j * (.13 if tall else .115)
-            x, y = B(t)
-            for side in (-1, 1):
-                art += moved(path("M0 0 C40 -44 130 -50 190 -8 C130 30 50 30 0 0 Z", INK, 3, ("#3f7a44", "#5a9450", "#4c4a24")[i]) + path("M6 0 C60 -14 120 -18 176 -8", INK, 1.5, more=' opacity=".5"'), x, y, -24 if side > 0 else 204, s * (1.05 - j * .07))
-    art += _bloom(*lines[0][3], 1.05 * s, "#a35a6a", "#e8b7bd") + _bloom(*lines[2][3], 1.05 * s, "#2f1f3a", "#5c3b6e") + _bloom(G["cap"][0], G["cap"][1], 1.45 * s if not tall else .85)
-    if not tall:
-        art += _bloom(*lines[1][3][:1], 292, .8, "#5f8f8a", "#cfe9e2")
-    G["art"] = art
-    return G
-
-
 # ------------------------------------------------------------ Murderous Blade: blood running off the edge
 
 def murderous_blade(tall, H):
@@ -317,6 +269,5 @@ FIGURES = {
     "Sword Law": (sword_law, look("#ff6a3d", "#7a1d10", "#1b1412", "#8a7468", "#d9c6b4")),
     "Demon Flips the Cart": (demon_flips, look("#ffb52e", "#8a3310", "#1c100b", "#a5714c", "#ffdcb0")),
     "Twenty Five Purities Path": (purities, look("#ffe07a", "#4a3f9c", "#12142c", "#7f86c4", "#fff0b8", fs="9.4px")),
-    "Medicine Palm": (medicine_palm, look("#ff6b7a", "#7a1a2a", "#0d1f20", "#6fa59c", "#e2f7ee")),
     "Murderous Blade": (murderous_blade, look("#ff4a3a", "#7d100c", "#170b0a", "#94544c", "#f5c3b9")),
 }

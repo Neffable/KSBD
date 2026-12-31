@@ -1155,7 +1155,7 @@
       vigmax: c.vigmax || 0, reach: reachNow(gearNow(c.gear), c.reach || 0), will: !!c.will, feintCost: c.feintCost || 2, pierce: c.pierce || 0, smashing: !!c.smashing,
       gear: gearNow(c.gear), form: c.form || "", clan: CLANS.indexOf(c.clan) >= 0 ? c.clan : "", formText: talentNow(c.form, c.formText || ""), formMore: moreOf(c), abil: (c.abil || []).map(abNamed), loadout: (c.loadout || []).map(abNamed),
       halo3: (c.halo3 || "").replace(OLD_RIPOSTE, RIPOSTE), sig: sigNamed(c.sig), sigText: c.sigText || "", atags: (c.atags || []).slice(), sigGeneric: generic && c.sigSlot === "Strike",
-      alts: altForms(c).map(fix), none: fix(noneOf(c)), forms: (c.forms || []).slice(), debtMax: c.debtMax || 0, conv: majorConv(c), convText: c.conv || "", plan: c.plan || null, custom: true, saved: c.saved,
+      alts: altForms(c).map(fix), none: fix(noneOf(c)), forms: (c.forms || []).slice(), words: names(c.words, 40), debtMax: c.debtMax || 0, conv: majorConv(c), convText: c.conv || "", plan: c.plan || null, custom: true, saved: c.saved,
       relic: c.relic || "", resonant: !!c.resonant, noKit: !!c.noKit, acts: dots(c.acts), attrs: dots(c.attrs), specs: (Array.isArray(c.specs) ? c.specs : []).slice(0, 12).map(String),
       // what play-items.js needs to change their gear and their XP
       kit: names(c.kit, 6), relicPw: names(c.relicPw, 20), relicTrait: c.relicTrait ? String(c.relicTrait) : "", relicAt: /^(weapon|armour|worn)$/.test(c.relicAt) ? c.relicAt : "", relicsOther: clamp(Math.round(+c.relicsOther) || 0, 0, 9),
@@ -9637,8 +9637,8 @@
   // written out by hand, but only for a quick-start hero: your own characters run them from the rules, where play mode can read them
   var HAND_ONLY_QUICK = { "One Slow Breath": 1, "Wings on the Breath": 1, "Sworn Ground": 1, "Arrest": 1 };
   function isActive(s) { return s && (s.t === "A" || s.t === "G" || s.t === "L"); }
-  // what an active technique in your loadout gives all the time, for the trees that lost their upgrades (Ki Rata, Howl of the Cursed, Krayu Mat, Vertigo Bullet, Leisure Kicks, Empty Palms, Diamond Soul)
-  function lasts(s, x) { return s.src === RIDER && x.x === "tag" || s.src === "Diamond Soul" && (x.x === "tag" || x.x === "armor") || s.src === "Leisure Kicks" && (x.x === "immune" || x.x === "nodiff") || s.src === "Empty Palms" && x.x === "def" || s.src === WALL && (x.x === "rider" || x.x === "frider" || x.x === "tag" || x.x === "edge") || (s.src === "Ki Rata" || s.src === "Howl of the Cursed" || s.src === "Head of John" || s.src === "Vertigo Bullet") && (x.x === "rider" || x.x === "frider" || x.x === "tag" || x.x === "slay" || x.x === "noInt"); }
+  // what an active technique in your loadout gives all the time, for the trees that lost their upgrades (Ki Rata, Howl of the Cursed, Krayu Mat, Vertigo Bullet, Leisure Kicks, Empty Palms, Diamond Soul, Medicine Palm)
+  function lasts(s, x) { return s.src === "Medicine Palm" && (x.x === "tag" || x.x === "frider" && x.to === "Knit") || s.src === RIDER && x.x === "tag" || s.src === "Diamond Soul" && (x.x === "tag" || x.x === "armor") || s.src === "Leisure Kicks" && (x.x === "immune" || x.x === "nodiff") || s.src === "Empty Palms" && x.x === "def" || s.src === WALL && (x.x === "rider" || x.x === "frider" || x.x === "tag" || x.x === "edge") || (s.src === "Ki Rata" || s.src === "Howl of the Cursed" || s.src === "Head of John" || s.src === "Vertigo Bullet") && (x.x === "rider" || x.x === "frider" || x.x === "tag" || x.x === "slay" || x.x === "noInt"); }
   function genUsable(s) {
     if (!isActive(s) || s.s === "none" || s.s === "story") return false;
     return !!(s.atk || (s.fx && s.fx.some(function (x) { return x.x === "give" || x.x === "self" || x.x === "foe" || x.x === "foes" || x.x === "trap" || x.x === "terrain" || x.x === "summon" || x.x === "buff" || x.x === "hex" || x.x === "ward" || x.x === "scatter" || x.x === "lend" || x.x === "swapTwo"; })));
@@ -9738,6 +9738,7 @@
       if (s.src === RIDER && !FOOTED[n] && !(x.x === "trig" && x.what === "ask")) x.if = (x.if || []).concat(["mounted"]);
       if (/^(rider|frider|irider|prider)$/.test(x.x) && (x.if || []).some(function (k) { return k.indexOf("tier:") === 0 && u.T < +k.slice(5); })) return; // comes with a later Tier (The Howl)
       if (x.x === "rider") { (u.riders[x.to] = u.riders[x.to] || []).push(x); return; }
+      if (x.x === "frider" && (x.if || []).some(function (k) { return k.indexOf("artWord:") === 0 && !gcond(k, u, null, {}); })) return; // asks for a Word of the Art (Re-align)
       if (x.x === "frider") { (u.friders[x.to] = u.friders[x.to] || []).push(Object.assign({ src: n }, x)); return; }
       if (x.x === "irider" && (x.if || []).some(function (k) { return k.indexOf("tier:") === 0 && u.T < +k.slice(5); })) return; // the same (Slide Under, Spinning Ward, Unbreakable)
       if (x.x === "irider" || x.x === "prider") { changes.push(x); return; }
@@ -9758,7 +9759,7 @@
         s.fx.forEach(function (x) { keep(n, s, x); });
       });
     });
-    // what a Ki Rata, Howl of the Cursed, Krayu Mat, Vertigo Bullet or Diamond Soul technique gives all the time, beside what it does when used
+    // what a Ki Rata, Howl of the Cursed, Krayu Mat, Vertigo Bullet, Diamond Soul or Medicine Palm technique gives all the time, beside what it does when used
     h.loadout.forEach(function (n) {
       var s = afx(n); if (isActive(s)) (s.fx || []).forEach(function (x) { if (lasts(s, x)) keep(n, Object.assign({}, s, { tag: undefined }), x); }); // Blunt is only the blow's own
     });
@@ -10112,7 +10113,7 @@
       case "usedInt": return !!(u.gonce && u.gonce["i:" + arg]);
       case "fallen": return Object.keys(u.felled || {}).length >= +arg;
       case "tier": return u.T >= +arg;
-      case "word": return ((HEROES[u.key] || {}).words || []).indexOf(arg) >= 0; // a Word of the Art they know
+      case "artWord": return ((HEROES[u.key] || {}).words || []).indexOf(arg) >= 0; // a Word of the Art they know
       case "lesson": return knowsLesson(u, t);
       case "lessonOf": return knowsLesson(byId(arg), t); // an ally's Lesson, for Caravan Guard
       case "beat": return !!u.beat && (u.miles || 0) >= (+arg || 0);
@@ -10863,9 +10864,8 @@
   }
   function palmAtk(u, t, at, br) {
     at.palm = br;
-    if (br === 2 && t && gtag(u, "readBody") && Object.keys(t.st).some(function (s) { return t.st[s].palm === 1 && t.st[s].src === u.id; })) at.boons = (at.boons || 0) + 1;
   }
-  // a status given with the style: whose it is, and how long Long Ache holds it
+  // a status given with the style: whose it is, and how long Three Points holds it
   function palmGive(u, t, s, br, turns) {
     var old = t.st[s];
     setStatus(t, s, turns || 1, u);
@@ -10875,7 +10875,7 @@
     if (old && old.left > x.left) x.left = old.left;
     if (x.left < 50 && gtag(u, "longAche")) x.hold = { by: u.id, n: G.turn && G.turn.u === u ? 2 : 1 };
   }
-  // the end of a doctor's turn: what Long Ache held lets go
+  // the end of a doctor's turn: what Three Points held lets go
   function palmEnd(u) {
     G.units.forEach(function (t) {
       Object.keys(t.st).forEach(function (s) {
@@ -10886,12 +10886,12 @@
       });
     });
   }
-  // Lock the Knee leaves the foe Immobile, or Dazed with Point of Pain, the first time on each foe
+  // Lock the Knee leaves the foe Immobile, or from Tier II Dazed, the first time on each foe
   async function palmKnee(a, t) {
     if (!gtag(a, "pointPain") || (a.painOn || {})[t.id]) return "Immobile";
     var go = "Dazed";
-    if (a.ctrl === "me" && asks()) go = await askModal(a, "Point of Pain", "Lock the Knee works on " + nm(t) + ". Which point does " + nm(a) + " press?", [
-      { label: "The knee", text: nm(t) + " is Immobile", v: "Immobile" }, { label: "Point of Pain", text: nm(t) + " is Dazed instead, the first time on each foe", v: "Dazed" }]);
+    if (a.ctrl === "me" && asks()) go = await askModal(a, "Lock the Knee", "Lock the Knee works on " + nm(t) + ". Which point does " + nm(a) + " press?", [
+      { label: "The knee", text: nm(t) + " is Immobile", v: "Immobile" }, { label: "The nerve", text: nm(t) + " is Dazed instead, the first time on each foe", v: "Dazed" }]);
     else if (S(t, "Dazed") && !S(t, "Immobile")) go = "Immobile";
     if (go !== "Dazed") return "Immobile";
     (a.painOn = a.painOn || {})[t.id] = 1;
@@ -10917,7 +10917,7 @@
       return two || bloodied(a) && (a !== u || ready || a.HP <= a.maxHP / 3);
     }).sort(function (a, b) { return (a.HP + a.vig) / a.maxHP - (b.HP + b.vig) / b.maxHP; })[0] || null;
   }
-  function palmHas(u, t, s) { var x = t.st[s]; return !!x && x.src === u.id && (x.palm !== undefined || s === "Poisoned" && gtag(u, "draught")); }
+  function palmHas(u, t, s) { var x = t.st[s]; return !!x && x.src === u.id && x.palm !== undefined; }
   function palmCount(u, t) { return Object.keys(t.st).filter(function (s) { return palmHas(u, t, s); }).length; }
   function palmBoss(u, t) { return t.kind === "Legend" || t.T > u.T; }
   function palmCan(u, t) { return gtag(u, "threePoints") && t.kind !== "mob" && !(palmBoss(u, t) && u.gonce.palmBoss); }
@@ -10941,7 +10941,7 @@
     defeat(t, u);
     if (!gtag(u, "catchFalling")) return;
     var al = pressAllies(u).concat([u]).filter(alive).sort(function (a, b) { return a.vig / (a.vigmax || 1) - b.vig / (b.vigmax || 1); })[0];
-    if (al) { var cv = given(al, u, u.T); al.vig = Math.max(al.vig, Math.min(al.vigmax || 0, al.vig + cv)); log("pc", nm(al) + " regains " + cv + " vigor (Catch Them Falling)."); }
+    if (al) { var cv = given(al, u, u.T); al.vig = Math.max(al.vig, Math.min(al.vigmax || 0, al.vig + cv)); log("pc", nm(al) + " regains " + cv + " vigor (Three Points)."); }
   }
   // Stop the Heart
   function palmStop(u, t, n) {
@@ -10950,7 +10950,7 @@
     if (alive(t) || !gtag(u, "noPulse")) return;
     var by = enemies(u).filter(function (f) { return f !== t && band(f, u) <= 1; });
     by.forEach(function (f) { f.nextCurse = (f.nextCurse || 0) + 1; });
-    if (by.length) log("pc", by.map(nm).join(", ") + " saw it: a curse on their next attack (No Pulse).");
+    if (by.length) log("pc", by.map(nm).join(", ") + " saw it: a curse on their next attack (Stop the Heart).");
   }
   // is a doctor's Press worth the Flame it doesn't give?
   function palmPressOk(u, t, at) {
@@ -11740,7 +11740,7 @@
         var needy = who.slice().sort(function (a, b) { return a.HP / a.maxHP - b.HP / b.maxHP; })[0], half = function (n) { return sp.palm === 0 && (x.what === "hp" || x.what === "vig") ? palmHalf(u, n) : n; };
         who.forEach(function (a) {
           var n = half(amt(x.n));
-          if (name === "Re-align" && a === u) n = Math.max(1, Math.floor(n / 2)); // Physician, Heal Yourself
+          if (name === "Re-align" && a === u) n = Math.max(1, Math.floor(n / 2)); // it gives you half
           if (x.what === "vig" || x.what === "hp") n = given(a, u, n);
           if (x.what === "vig") { a.vig = Math.min(Math.max(a.vigmax || 0, n), a.vig + n); }
           else if (x.what === "def" && (x.long || x.also === "myArmor" && a === u)) gHold(u, a, [{ x: "def", n: n }].concat(x.also === "myArmor" && a === u ? [{ x: "armor", n: 1 }] : []), x.long ? "round2" : "next", name);
@@ -11749,7 +11749,7 @@
           else if (x.what === "nextBoon") luck(a, name, true);
           else if (x.what === "halo") addHalo(a, n);
           else if (x.what === "hp") heal(a, n);
-          else if (x.what === "clear") { palmIll(a).slice(0, x.all ? 99 : 1).forEach(function (bs) { clearStatus(a, bs); }); if (x.pure) gHold(u, a, [{ x: "immune", st: ["Poisoned", "Dazed"] }], "round", "Pure Physician"); }
+          else if (x.what === "clear") { palmIll(a).slice(0, x.all ? 99 : 1).forEach(function (bs) { clearStatus(a, bs); }); }
           else if (x.what === "clearSt") (x.st || []).forEach(function (st) { if (S(a, st)) clearStatus(a, st); });
           else if (x.what === "conceal") a.st.Concealed = { left: 99, keep: x.keep || 0 };
           else if (x.what === "fetch") { if (a.heldBy) releaseHold(a); setCell(a, u.pos); var b3 = Object.keys(a.st).filter(bad)[0]; if (b3) clearStatus(a, b3); }

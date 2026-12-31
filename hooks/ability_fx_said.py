@@ -504,7 +504,8 @@ SAID = {
     "While you have 2 Flame or less, you get +1 Defense": [P("def", n=1, **iff("lowFlame:2"))],  # lasts() in play.js
     "On a turn when you don't use your Press, your Strike throws one more palm": NOTE,  # restrained() in play.js
     "Once it has, your Press is spent for the turn": NOTE,
-    "From Tier V, you can use it twice a fight": [rider("Turn the Point", uses=2, **iff("tier:5"))],
+    "From Tier V, you can use it twice a fight":  # said by both
+        [rider("Turn the Point", uses=2, **iff("tier:5")), rider("Breaking Day", uses=2, **iff("tier:5"))],
     "You can't be Dazed, Pacified or given Hatred": [P("immune", st=["Dazed", "Pacified", "Hatred"])],
     "From Tier III, your Strikes can leave a foe alive and beaten instead of dead, and one you make this way at a bloodied foe gets +1 boon":
         [tag("mercy", **iff("tier:3"))],  # boons() gives the boon
@@ -718,7 +719,6 @@ SAID = {
         [P("edge", n=2, on="strike", once="round", **iff("tAtkUs:2"))],
     "Once a fight, a Strike at a foe within Long that has attacked you or an ally since your last turn": [strike(reach=3, **iff("tAtkUs:9"))],
     "You need no judgment and no waiting: it counts as Hold 3, and can't be clashed": [A(asDrawn=3, noClash=1)],
-    "From Tier V, you can use it twice a fight": [rider("Breaking Day", uses=2, **iff("tier:5"))],
 
     # ---- Twenty Five Purities Path (the eye itself is play.js, "the eye that can't close")
     "Once a round, when a foe's Strike hits you and takes no HP, you get a clear moment": [tag("gotIn")],
@@ -877,18 +877,17 @@ SAID = {
 
     # ---- Medicine Palm
     "You know every ally's HP and statuses at a glance, and once a fight a foe's too": NOTE,
-    "An ally you use Set the Bone on can't be Poisoned or Dazed until the end of the round": [frider("Set the Bone", on="give:clear", set={"pure": 1})],
-    "Your Re-align and your Knit spell also clear one status":
-        [frider("Re-align", on="give:hp", also="clear"), frider("Knit", on="give:hp", also="clear")],
+    "If you know Flesh (Words of the Art), Re-align and your Knit spell also clear one status":
+        [frider("Re-align", on="give:hp", also="clear", **iff("artWord:Flesh")), frider("Knit", on="give:hp", also="clear", **iff("artWord:Flesh"))],
     "Your gambits cost 1 less against a foe you hit with a Press this turn": [cost("gambits", less=1, min=1, **iff("tPressed"))],
     "You and allies recover one Wound each week of travel, and allies you treat between fights regain 2 extra HP each": STORY,
     # Healing Press, the oath and Mercy are play.js's own ("palm" there)
     "You can press your own points instead, and regain vigor equal to your Tier": NOTE,
     "Like any Press, it gives you 2 Flame": NOTE,
-    "Set the Bone and Re-align can treat you too": [frider("Set the Bone", on="give:clear", set={"me": 1}), frider("Re-align", on="give:hp", set={"me": 1})],
-    "Re-align gives you half as much": NOTE,
+    "You or an ally at Close clears one status": [give("clear", 1, "ally", 0, me=1)],
+    "On yourself, it gives half as much": [frider("Re-align", on="give:hp", set={"me": 1})],
     "An ally at Close regains HP equal to your Tier x 3": [give("hp", "3T", "ally", 0)],
-    "Set the Bone clears every status, not just one": [frider("Set the Bone", on="give:clear", set={"all": 1})],
+    "From Tier III, it clears every status": [frider("Set the Bone", on="give:clear", set={"all": 1}, **iff("tier:3"))],
     "When you use Healing Press, your other hand Presses a foe at Close with the same action": [tag("twoHands")],
     "You gain the 2 Flame only once": NOTE,
     "You and every ally within Short regain vigor equal to your Tier": [give("vig", "T", "team", 1)],
@@ -897,13 +896,13 @@ SAID = {
     "A Press that gives no Flame": [A(kind="press", dry=1)],
     "Press and break an improvised weapon": [A(kind="press")],
     "The first time you do this to each foe in a fight, it's Dazed": [A(stFirst=["Dazed"])],
-    "The first time you use Lock the Knee on each foe, you can leave it Dazed instead of Immobile": [tag("pointPain")],
+    "From Tier II, the first time you use it on each foe, you can leave it Dazed instead": [tag("pointPain", **iff("tier:2"))],
     "Statuses you give with this style last at least until the end of your next turn": [tag("longAche")],
     "A foe with three different statuses you gave it with this style falls asleep: it's out of the fight, unhurt": [tag("threePoints")],
     "A Legend, or a foe of a higher Tier than you, is Stunned instead, once a fight": NOTE,
     "Mobs don't fall asleep": NOTE,
-    "Poisoned counts for Three Points if the poison is yours": [tag("draught")],
-    "When you put a foe to sleep, you or an ally at Close regains vigor equal to your Tier": [tag("catchFalling")],
+    "From Tier III, when you put a foe to sleep, you or an ally at Close regains vigor equal to your Tier": [tag("catchFalling", **iff("tier:3"))],
+    "From Tier III, it also ends one stance or ongoing technique on the target": [rider("Close the Channel", dispel=1, **iff("tier:3"))],
     "A bloodied foe of your Tier or lower drops into a deathlike sleep: it's out of the fight, and wakes unharmed":
         [A(kind="gambit", sleep=1, **iff("tBloodied"))],
     "A bloodied Legend, or a bloodied foe of a higher Tier, is Stunned instead, once a fight": NOTE,
@@ -912,12 +911,11 @@ SAID = {
     "A foe that fights without a weapon is Weakened until the end of its next turn instead": NOTE,
     "The target also can't regain HP or vigor for the rest of the fight": [rider("Blood Runs Backward", noHeal=1)],
     "Once you've used a Forbidden Point in a fight, your Strikes deal 3 more damage until it ends": [P("edge", n=3, on="strike", **iff("forbade"))],
-    "Cripple the Arm also leaves the target Immobile until it spends an action to stand on the leg": [rider("Cripple the Arm", st=["Immobile"], actSt=["Immobile"])],
-    "Your Forbidden Points get +1 boon against a foe with a status you gave it with Quiet Hands": [tag("readBody")],
+    "From Tier III, it also leaves the target Immobile until it spends an action to stand on the leg": [rider("Cripple the Arm", st=["Immobile"], actSt=["Immobile"], **iff("tier:3"))],
     "Once a fight against each foe: it takes damage equal to your Tier x 3, ignoring Armor, and is Stunned":
         [A(kind="gambit", dmg="3T", st=["Stunned"], eachFoe=1, stopHeart=1)],
     "A bloodied foe of your Tier or lower dies, unless it's a Legend": NOTE,
-    "A foe Stop the Heart drops can't be Rescued or come back, and every foe within Short takes a curse on its next attack": [tag("noPulse")],
+    "From Tier V, a foe it drops can't be Rescued or come back, and every foe within Short takes a curse on its next attack": [tag("noPulse", **iff("tier:5"))],
 
     # ---- Diamond Soul
     "In Gem Skin, you have +1 Armor, and your Armor can't be ignored or lowered":
@@ -926,7 +924,7 @@ SAID = {
     "From Tier II, you can't be given Hatred either": [P("immune", st=["Hatred"], **iff("form:Gem Skin", "tier:2"))],
     "You have +1 HP per Tier": NOTE,  # in the creator's numbers
     "From Tier III, if you know Stone (Words of the Art), you can sink into a stone feature at your band while in Gem Skin: you're Concealed until you move":
-        [tag("sinks", **iff("tier:3", "word:Stone"))],
+        [tag("sinks", **iff("tier:3", "artWord:Stone"))],
     "Once a session, learn one true thing from the Worldstone (GM's answer)": STORY,
     "From Tier III, it also tells you one foe's next action, once a fight (the GM answers truly)": STORY,
     "From Tier III, none of you can be pushed or knocked Prone either":

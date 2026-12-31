@@ -4751,6 +4751,44 @@ Four ways of buying through the shard were played against four through the old b
 
 `python3 tools/combat-sim/diamond_shard.py 1000` runs the table for both trees. `diamond_soul.py` still plays the branches.
 
+## Medicine Palm as one plant
+
+On 31 December 2026 the three branches of [Medicine Palm](styles.md#medicine-palm) became [one plant](styles/medicine-palm.md#the-plant): 14 leaves and flowers above the ground, and 7 roots below it. It had 33 abilities. Nine are part of another ability now, some from a later Tier, and three are gone.
+
+Four ways of buying through the plant were played against four through the old branches, with the same XP: 12, 20, 37, 55 and 76 at Tiers I to V, with the Form. Wins in 100, in the same 1,500 fights of each kind at each Tier. Differences of 2 points are mostly luck.
+
+| In a party | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| Healer, plant | 55 | 64 | 67 | 80 | 90 |
+| Healer, branches | 58 | 64 | 67 | 80 | 91 |
+| Sworn doctor, plant | 54 | 69 | 67 | 77 | 90 |
+| Sworn doctor, branches | 54 | 71 | 64 | 75 | 89 |
+| Both flowers, plant | 55 | 68 | 72 | 81 | 90 |
+| Both, branches | 55 | 70 | 68 | 79 | 89 |
+| Fallen doctor, plant | 54 | 67 | 73 | 78 | 86 |
+| Fallen doctor, branches | 55 | 65 | 75 | 77 | 86 |
+| Sword Law | 65 | 72 | 71 | 71 | 85 |
+
+| Alone | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| Healer, plant | 71 | 70 | 75 | 84 | 93 |
+| Healer, branches | 72 | 71 | 76 | 84 | 85 |
+| Sworn doctor, plant | 70 | 84 | 88 | 95 | 92 |
+| Sworn doctor, branches | 69 | 70 | 85 | 94 | 94 |
+| Both flowers, plant | 70 | 83 | 94 | 95 | 92 |
+| Both, branches | 70 | 72 | 93 | 95 | 94 |
+| Fallen doctor, plant | 68 | 77 | 78 | 86 | 85 |
+| Fallen doctor, branches | 69 | 77 | 79 | 85 | 84 |
+| Sword Law | 87 | 83 | 84 | 82 | 89 |
+
+- **In a party every way to play is within about 4 of what it was.**
+- **Putting foes to sleep comes earlier.** *Three Points* now makes your statuses last by itself, so a sworn doctor alone wins 14 more at Tier II, level with Sword Law. If that's too much, *Lock the Knee* can wait until Tier III to leave a foe Dazed.
+- **The healer alone gains 8 at Tier V,** because the way to the second flower is shorter.
+- **The quickest way to the capstone is 41 XP** with the Form. It was 45.
+- **Not played by the script:** distance, clearing statuses, *Close the Channel* ending a stance, *Walk On*, *Doctor's Eye* and the capstone.
+
+`python3 tools/combat-sim/medicine_plant.py 1500` runs the table for both trees. `medicine_palm.py` still plays the branches.
+
 ## Still to test
 
 - Iron's Armor of 1 instead of 2: the win rates, and the gaps between Paths and between Iron's four Disciplines.

@@ -103,7 +103,7 @@ const srv = http.createServer((q, s) => {
     }, [nodes, form, loadout, more]);
     await p.reload(); await p.waitForTimeout(300);
     await p.locator('#ksbd-creator .kc-step').nth(1).click(); // any press saves the build as the page now reads it
-    const out = await p.evaluate(key => { const s = JSON.parse(localStorage[key]), h = Object.values(JSON.parse(localStorage['ksbd-play-roster-v1'] || '{}')).find(x => x.name === 'Old Hand'); return { nodes: s.nodes, form: s.form, loadout: s.loadout, newRoads: s.newRoads, newWeb: s.newWeb, newRings: s.newRings, newSea: s.newSea, newPoint: s.newPoint, newWings: s.newWings, newMoon: s.newMoon, newWall: s.newWall, newFlake: s.newFlake, newOak: s.newOak, newSpiral: s.newSpiral, newBow: s.newBow, newEight: s.newEight, oldFist: s.oldFist, newRain: s.newRain, newStairs: s.newStairs, newPalms: s.newPalms, newShard: s.newShard, play: h && { form: h.form, clan: h.clan, abil: h.abil, actions: h.plan.actions.map(x => x.name) } }; }, key);
+    const out = await p.evaluate(key => { const s = JSON.parse(localStorage[key]), h = Object.values(JSON.parse(localStorage['ksbd-play-roster-v1'] || '{}')).find(x => x.name === 'Old Hand'); return { nodes: s.nodes, form: s.form, loadout: s.loadout, newRoads: s.newRoads, newWeb: s.newWeb, newRings: s.newRings, newSea: s.newSea, newPoint: s.newPoint, newWings: s.newWings, newMoon: s.newMoon, newWall: s.newWall, newFlake: s.newFlake, newOak: s.newOak, newSpiral: s.newSpiral, newBow: s.newBow, newEight: s.newEight, oldFist: s.oldFist, newRain: s.newRain, newStairs: s.newStairs, newPalms: s.newPalms, newShard: s.newShard, newPlant: s.newPlant, play: h && { form: h.form, clan: h.clan, abil: h.abil, actions: h.plan.actions.map(x => x.name) } }; }, key);
     await c.close(); return out;
   };
   const full = ['root', 'Chariot Sprint', 'Never Tires', 'Run It Down', 'Herd Sense', 'Close and Pin', 'Without Harm', 'Quelling Finger', 'Quarry Taken', 'Constitution', 'Hardship', 'Store the Breath', 'Evil-Quelling Fist', 'cap'];
@@ -255,6 +255,20 @@ const srv = http.createServer((q, s) => {
   old = await oldSave({ [PS]: ['root'] }, PS, [], { oak: undefined }); A.equal(old.newOak, false);
   old = await oldSave({ [PS]: LIMBS }, PS); A.deepEqual(old.nodes[PS], LIMBS); A.equal(old.newOak, false); // two limbs, a twig up to a third, and two keystones
   A.deepEqual((await oldSave({ [PS]: ['root', 'Low Oak Opening', "Killer's Stare", 'Exhausted Killer', 'Bare-Skin Killer'] }, PS)).nodes[PS], ['root', 'Low Oak Opening', "Killer's Stare", 'Exhausted Killer']); // a twig up, but not across
+  // Medicine Palm as one plant (31 December 2026): the same, and what another tree needs is Walk On
+  const MP = 'Medicine Palm', STEMS = ['root', 'Set the Bone', 'Triage', 'Two Hands', 'Last Press', 'Still the Heart', 'cap'];
+  old = await oldSave({ [MP]: ['root', 'Set the Bone', "Doctor's Eye", 'Set It Right', 'Two Hands', 'Re-align'] }, MP, ['t:' + MP + ':Set the Bone', 't:' + MP + ':Re-align'], { plant: undefined });
+  A.deepEqual(old.nodes[MP], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newPlant, true); A.equal(old.play.form, 'Healing Press');
+  old = await oldSave({ [MP]: ['root', 'Walk On', 'Wrong Meridian'], 'Pilgrim Fist': ['root', 'Walking Staff', 'Heal on the Road', 'Road Doctor'] }, 'Pilgrim Fist', [], { plant: undefined });
+  A.deepEqual(old.nodes[MP], ['root', 'Walk On']); A(old.nodes['Pilgrim Fist'].includes('Road Doctor'), 'the road doctor stays'); A.equal(old.newPlant, true);
+  old = await oldSave({ [MP]: ['root'] }, MP, [], { plant: undefined }); A.equal(old.newPlant, false);
+  old = await oldSave({ [MP]: STEMS }, MP); A.deepEqual(old.nodes[MP], STEMS); A.equal(old.newPlant, false); // one leaf opens both flowers, and two flowers the great one
+  A.deepEqual((await oldSave({ [MP]: ['root', 'Cripple the Arm', 'No Going Back', 'Bare the Nerve', 'Unclench the Fist'] }, MP)).nodes[MP], ['root', 'Cripple the Arm', 'No Going Back', 'Bare the Nerve']); // the roots never reach the leaves
+  // the Words of the Art a character knows reach play mode with them (Hardness, Re-align)
+  { const c = await b.newContext(), p = await c.newPage(); await p.goto(U + '/rules/creator/'); await p.locator('#ksbd-creator [data-act=template]').first().click();
+    await p.evaluate(() => { KSBDCreator.S.name = 'Word Knower'; }); await p.locator('#ksbd-creator .kc-step').nth(1).click();
+    await p.evaluate(() => { const r = JSON.parse(localStorage['ksbd-play-roster-v1']); Object.values(r).forEach(h => { if (!Array.isArray(h.words)) throw Error('the creator sends no words'); h.words = ['Stone']; }); localStorage['ksbd-play-roster-v1'] = JSON.stringify(r); });
+    await p.goto(U + '/rules/play/'); A.deepEqual(await p.evaluate(() => Object.values(KSBDPlay.heroes).filter(h => h.custom).map(h => h.words)), [['Stone']]); await c.close(); }
   // The Shadow Arts as a web (the same day): an old thief keeps the Form, gets the rest back once and picks a clan again
   const SH = 'The Shadow Arts', WEB = { web: 1 };
   old = await oldSave({ [SH]: ['root', 'Coated Edge', 'Two Venoms', 'Moth Step', 'Four Knives'] }, SH, ['t:' + SH + ':Four Knives'], { web: undefined, clan: 'Moth' });
