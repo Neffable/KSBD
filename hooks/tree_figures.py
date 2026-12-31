@@ -138,47 +138,6 @@ def _throne(x, y, s):
                          INK, 3, "#1c1615") + polygon([(-50, 60), (-50, -70), (50, -70), (50, 60)], INK, 2, "#701910"), x, y, 0, s)
 
 
-# ------------------------------------------------------------ Empty Palms: an open hand
-
-def _finger(x, y0, y1, half, lean=0):
-    return (f"M{d(x - half, y0)} L{d(x - half * .93 + lean, y1 + half)} C{d(x - half * .9 + lean, y1 - half * .25, x + half * .9 + lean, y1 - half * .25, x + half * .93 + lean, y1 + half)} "
-            f"L{d(x + half, y0)} Z")
-
-
-def empty_palms(tall, H):
-    skin, line, dark = "#2f6784", "#bfe9f7", "#1c4a62"
-    if tall:
-        G = _columns(H, [["Many", "Palms"], ["The Great", "Palm"], ["Trigram", "Mantra"]], up=True)
-        w, h = S, G["h"]
-        art = gradient("eptA", [(0, "#0d2838"), (1, "#173f55")]) + rect(0, 0, w, h, "url(#eptA)")
-        for r in (60, 95, 135, 180):
-            art += circle(*G["cap"], r, "none", f' stroke="{line}" stroke-width="2" opacity="{.5 - r / 450:.2f}"')
-        art += path(f"M6 {h * .8} Q20 {h * .97} 110 {h + 10} H256 Q346 {h * .97} 360 {h * .8} V{h * .62} H6 Z", INK, 3, skin)
-        art += "".join(path(_finger(x, h * .7, y, 58), INK, 3, skin) for x, y in ((62, h * .17), (183, h * .1), (304, h * .2)))
-        art += path(f"M9 {h * .69} H357 V{h * .85} H9 Z", fill=skin)
-        art += "".join(path(f"M{x - 44} {y} q44 12 88 0 M{x - 44} {y + 8} q44 12 88 0", dark, 2) for x in (62, 183, 304) for y in (h * .42, h * .6))
-        art += path(f"M20 {h * .78} C120 {h * .74} 240 {h * .75} 350 {h * .82} M20 {h * .86} C140 {h * .8} 260 {h * .84} 330 {h * .93} M120 {h * .98} C60 {h * .92} 70 {h * .82} 150 {h * .75}", line, 2, more=' opacity=".45"')
-        G["art"] = art
-        return G
-    z = {(0, 2): [[232, 640], [388, 616], [388, 536], [232, 556]], (0, 3): [[232, 470], [388, 440], [310, 400]], (0, 4): [[310, 300]],
-         (1, 1): [[556, 790]], (1, 2): [[552, 640], [700, 640], [626, 570]], (1, 3): [[546, 440], [704, 440], [626, 370]], (1, 4): [[626, 262]],
-         (2, 1): [[380, 750], [740, 760], [890, 800], [740, 850]], (2, 2): [[868, 700], [960, 630]], (2, 3): [[930, 545], [1030, 480]], (2, 4): [[1010, 385]]}
-    G = _wide(1010, [556, 930], [460, 74], z)
-    G["labels"] = [[150, 760, ["Many Palms"], 0], [800, 200, ["The Great Palm"], 1], [1000, 860, ["Trigram Mantra"], 2]]
-    G["tiers"] = [[300, 812, 1], [140, 620, 2], [142, 470, 3], [160, 300, 4]]
-    art = gradient("epwA", [(0, "#0c2433"), (1, "#184459")]) + rect(0, 0, W, 1010, "url(#epwA)")
-    for i, r in enumerate((90, 160, 240, 330, 430, 540)):  # the blow that nobody sees
-        art += circle(460, 74, r, "none", f' stroke="{line}" stroke-width="{5 - i * .7}" opacity="{.5 - i * .075:.2f}"')
-    art += "".join(path(_finger(x, 720, y, 76, l), INK, 5, skin) for x, y, l in ((232, 300, -46), (388, 170, -20), (546, 140, 4), (704, 196, 30)))
-    art += path("M800 900 C960 800 1010 700 1108 470 C1146 380 1070 320 1000 380 C930 460 880 560 772 640 Z", INK, 5, skin)
-    art += path("M160 690 C150 850 300 940 372 1020 H760 C800 950 900 850 850 660 L772 640 C600 600 300 600 160 690 Z", INK, 5, skin)
-    art += path("M156 640 L776 622 L858 662 L830 800 L170 760 Z", fill=skin) + path("M160 676 C150 850 300 940 372 1020 M772 640 C800 646 836 654 850 662", INK, 5)
-    art += path("M190 700 C360 640 620 640 800 720 M200 800 C400 720 640 760 780 860 M470 1000 C360 900 420 740 610 660", line, 4, more=' opacity=".4"')
-    art += "".join(path(f"M{x - 52} {y} q52 14 104 0 M{x - 52} {y + 12} q52 14 104 0", dark, 3) for x, y in ((205, 510), (375, 490), (548, 505), (716, 500), (200, 380), (366, 340), (548, 320), (726, 330)))
-    G["art"] = art
-    return G
-
-
 def n0(v):
     return str(round(v, 1))
 
@@ -563,7 +522,6 @@ def fierce_horse(tall, H):
 
 FIGURES = {
     "Sword Law": (sword_law, look("#ff6a3d", "#7a1d10", "#1b1412", "#8a7468", "#d9c6b4")),
-    "Empty Palms": (empty_palms, look("#8fe6ff", "#14506b", "#0d1e29", "#6fa8bd", "#cdeefa")),
     "Head of John": (head_of_john, look("#ffc861", "#6b4417", "#1b130d", "#94765a", "#fbe6cb")),
     "Demon Flips the Cart": (demon_flips, look("#ffb52e", "#8a3310", "#1c100b", "#a5714c", "#ffdcb0")),
     "Shivering Arrow": (shivering_arrow, look("#ffcf5e", "#2f5c7c", "#101c26", "#6f94ab", "#e3f1fa")),

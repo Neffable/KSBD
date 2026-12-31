@@ -547,8 +547,6 @@
     "A Palm for Everyone": "Every palm that hits a mob removes a body, instead of one body between them.",
     "Every Palm Lands": "When every palm of a flurry hits, throw one more.",
     "Too Many to Count": "A foe hit by two or more palms of one flurry takes a curse on its next attack.",
-    "It Looked Like Nothing": "A foe that isn't at Close can't clash your Strikes.",
-    "No Sky for the Wicked": "When your Strike hits a foe in the air, it falls: 2 damage for each band, and it's Prone.",
     "Hold back the Press": "Restraint. While it's on, a Strike you make before you've used your Press throws one more palm, and your Press is spent for the turn. A Strike with your last action always gets it.",
     "The Great Palm": "Free. Throw all your palms as one, until you turn it off: one roll, at one foe, and it ignores Scale. Against anything bigger than you it gets +1 boon. If it hits, your other palms land with it, for 2 damage each, or 4 against anything bigger than you. If it misses, they all miss.",
     "Handprint in the Street": "When the great palm hits, the target is knocked Prone, and every other foe at Close to it takes damage equal to your Tier. Armor doesn't lessen it.",
@@ -628,7 +626,7 @@
     "Change Form": "One action. Switch to another Form you know. Its effect and upgrades take over from the old one's. Your passives and interrupts stay on. Your loadout stays the same, and anything you've already used up stays used.",
     "Drop Form": "Free, once a turn, before you attack. Drop your Form and stand in none: you lose its effect and upgrades, and keep everything else. Taking up a Form again is a Change Form, for an action.",
     "Free Rush": "One Down, Next. You dropped a foe: Rush another one, without spending an action, your Press or your free move.",
-    "Hold back": "Teacher's Bruise. While it's on, a foe your Strikes drop is beaten, not dead, and your Strikes get +1 boon against bloodied foes.",
+    "Hold back": "Restraint, from Tier III. While it's on, a foe your Strikes drop is beaten, not dead, and your Strikes get +1 boon against bloodied foes.",
     "Release breath": "Store the Breath. Your next Strike lets out all the Flame you've stored, as extra damage.",
     "Pay in blood": "Blood Price, once a round. Turn HP into Flame for this turn's Strike or gambit: 2 HP for each, or 1 from Tier II while you're above half HP. What you don't use is gone.",
     "Ten Thousand Fed": "Free, once a fight. Hunger rises to 3 and stays there until the fight ends, even when you drop a foe. At the end of each of your turns the weapon drinks from a foe at Close, and you regain that much HP. It drinks from you or an ally only if no foe is at Close.",
@@ -2683,7 +2681,7 @@
     if (a.def && a.def.excise && bloodied(t)) { b++; why.push("Excise the Weakness"); }
     if (o.boons) { b += o.boons; why.push(o.gen ? o.gen : "charge"); }
     if (o.curseX) { c += o.curseX; why.push(o.curseWhy || "interrupt"); }
-    if (kind === "strike" && a.holdBack && !o.palm && bloodied(t) && gtag(a, "mercy")) { b++; why.push("Teacher's Bruise"); }
+    if (kind === "strike" && a.holdBack && !o.palm && bloodied(t) && gtag(a, "mercy")) { b++; why.push("Restraint"); }
     if (b < c && a.bowlOn) { if (!o.preview) a.bowlOn = false; c--; why.push("one curse poured out (Empty Bowl)"); }
     return { net: b - c, why: why };
   }
@@ -3087,7 +3085,7 @@
   // a hero the player controls has dropped to 0 HP with their Scar unused: ask
   async function settleScars() {
     if (!G) return;
-    G.units.forEach(function (x) { if (x.wiseDue) { x.wiseDue = false; if (alive(x) && enemies(x).some(alive)) gtrig(x, "fightStart", null, { only: "wise" }); } }); // Detachment: the next weakest
+    G.units.forEach(function (x) { if (x.wiseDue) { x.wiseDue = false; if (alive(x) && enemies(x).some(alive)) gtrig(x, "fightStart", null, { only: "wise" }); } }); // Wisdom from Tier III: the next weakest
     for (var bi = 0, bl = G.units.filter(function (u) { return u.beast; }); bi < bl.length; bi++) { beastVigor(bl[bi]); if (!(G.turn && G.turn.u === bl[bi])) await claws(bl[bi]); }
     while (G.falling && G.falling.length && !G.over) {
       var fa = G.falling.shift(), fb = byId(fa.by), ft = byId(fa.id);
@@ -3145,7 +3143,7 @@
     if (src && src.side !== t.side) breathKill(src, t);
     if (src && src.side !== t.side && alive(src) && sunk(src, "By the Ankle") && G.turn && G.turn.u === src) { src.borrowed = { n: src.T, ends: 2, why: "By the Ankle" }; log("pc", nm(src) + " still has " + nm(t) + " by the ankle: +" + src.T + " damage on the next Strike."); }
     if (src && src.gp && src.side !== t.side) gtrig(src, "drop", t, {});
-    G.units.forEach(function (x) { if (x.side !== t.side && x.wise && x.wise.indexOf(t.id) >= 0 && alive(x) && gtag(x, "wiseNext")) x.wiseDue = true; }); // Detachment, once it's down
+    G.units.forEach(function (x) { if (x.side !== t.side && x.wise && x.wise.indexOf(t.id) >= 0 && alive(x) && gtag(x, "wiseNext")) x.wiseDue = true; }); // Wisdom, once it's down
     if (src && src.side !== t.side) gatherWay(src);
     if (src && src.side !== t.side && src.disc === "Word-Smith" && alive(src)) { src.will = Math.min(6, (src.will || 1) + src.T); log("pc", nm(src) + "'s Will die rises to " + src.will + " (Will rider)."); }
     G.units.forEach(function (x) {
@@ -5491,7 +5489,7 @@
     if (near) { o = o || {}; o.wide = false; }
     if (bow >= 4) { o = o || {}; o.legend = o.auto = o.noClash = true; }
     a.fromHid = S(a, "Concealed");
-    if (airForm(a) && band(a, t) >= 1 && a.has["It Looked Like Nothing"]) { o = o || {}; o.noClash = true; }
+    if (airForm(a) && band(a, t) >= 1 && a.has["Bell Across the Yard"]) { o = o || {}; o.noClash = true; }
     var palms = o && (o.area || o.noPay) ? 0 : palmsLeft(a);
     if (palms) {
       o = o || {}; o.great = throwsGreat(a, t); o.greatN = palms;
@@ -5500,7 +5498,7 @@
     }
     r = await strikeOnce(a, t, w, o);
     if (r.hit && r.on && !(o && o.area)) await clubWith(a, r.on, band(a, r.on));
-    if (airForm(a) && r.hit && a.has["No Sky for the Wicked"]) { var sky = r.on || t; if (alive(sky) && alt(sky)) fall(sky, "is knocked out of the air (No Sky for the Wicked)", a); }
+    if (r.hit && a.T >= 2 && a.has["Push of Air"]) { var sky = r.on || t; if (alive(sky) && alt(sky)) fall(sky, "is knocked out of the air (Push of Air)", a); }
     if (o && o.stayDrop && a.fromHid && r.hit && alive(a) && !alive(r.on || t) && !S(a, "Concealed")) { a.st.Concealed = { left: 99 }; log("pc", nm(a) + " stays Concealed (" + esc(o.label) + ")."); }
     await clanStrike(a, t, r, w, o || {});
     if (palms && !G.over && alive(a)) { if (o.great) await greatLands(a, r, palms); else await flurry(a, t, palms, r); }
@@ -5889,7 +5887,7 @@
     if (a.side === "foe" && t.side === "pc") (t.struckBy = t.struckBy || {})[a.id] = 1;
     if (o.area && a.side === "pc" && alive(t) && gtag(a, "poem")) { t.noIntBy = a.id; log("pc", nm(t) + " can't interrupt until " + nm(a) + "'s next turn (Poem of Steel)."); }
     if (!alive(t) && t.side === "foe" && t.kind !== "mob" && a.quarry === t.id && hunts(a)) log("pc", nm(t) + " is left alive and helpless, if " + nm(a) + " wants it so (Relentless Pursuit).");
-    if (a.holdBack && !alive(t) && t.side === "foe" && t.kind !== "mob" && gtag(a, "mercy")) log("pc", nm(t) + " is beaten, not dead (Teacher's Bruise).");
+    if (a.holdBack && !alive(t) && t.side === "foe" && t.kind !== "mob" && gtag(a, "mercy")) log("pc", nm(t) + " is beaten, not dead (Restraint).");
     var sl = gx && alive(t) ? gmatch(a, "slay", "strike", t, gx)[0] : null;
     if (sl) { log("pc", nm(t) + " is destroyed outright (" + esc(sl.src) + ")."); defeat(t, a); }
     if (gx && dealt > 0 && alive(a)) gtrig(a, "strikeDmg", t, Object.assign({ dealt: dealt }, gx));
@@ -9403,7 +9401,7 @@
         Object.assign(tt, was);
       } },
     { id: "Hold back", group: "free", label: "Strike to beat, not kill (on or off)", show: function (u) { return gtag(u, "mercy"); }, avail: function () { return ""; },
-      run: async function (u) { u.holdBack = !u.holdBack; log("info", nm(u) + (u.holdBack ? " holds back: foes they drop are beaten, not dead, with +1 boon on Strikes at bloodied foes" : " stops holding back") + " (Teacher's Bruise)."); } },
+      run: async function (u) { u.holdBack = !u.holdBack; log("info", nm(u) + (u.holdBack ? " holds back: foes they drop are beaten, not dead, with +1 boon on Strikes at bloodied foes" : " stops holding back") + " (Restraint)."); } },
     { id: "Crash", group: "free", label: "Take your weight back", show: function (u) { return gtag(u, "drift"); }, avail: function (u) { return u.solid ? "solid until your next turn" : strikeSlot(); },
       run: async function (u) { u.fallOn = !u.fallOn; log("info", nm(u) + (u.fallOn ? "'s next Strike is a crash: full damage" + (driftDmg(u.drift || 0) ? ", +" + driftDmg(u.drift) + " from Drift" : "") : " stays light after all") + " (Light Body)."); } },
     { id: "Release breath", group: "free", label: "Let the breath go on the next hit", textId: "Store the Breath", show: function (u) { return hunts(u) && u.has["Store the Breath"] && u.store > 0; }, avail: function () { return strikeSlot(); },
@@ -9646,8 +9644,8 @@
   // written out by hand, but only for a quick-start hero: your own characters run them from the rules, where play mode can read them
   var HAND_ONLY_QUICK = { "One Slow Breath": 1, "Wings on the Breath": 1, "Sworn Ground": 1, "Arrest": 1 };
   function isActive(s) { return s && (s.t === "A" || s.t === "G" || s.t === "L"); }
-  // what an active technique in your loadout gives all the time, for the trees that lost their upgrades (Ki Rata, Howl of the Cursed, Krayu Mat, Vertigo Bullet, Leisure Kicks)
-  function lasts(s, x) { return s.src === "Leisure Kicks" && (x.x === "immune" || x.x === "nodiff") || s.src === WALL && (x.x === "rider" || x.x === "frider" || x.x === "tag" || x.x === "edge") || (s.src === "Ki Rata" || s.src === "Howl of the Cursed" || s.src === "Vertigo Bullet") && (x.x === "rider" || x.x === "frider" || x.x === "tag" || x.x === "slay" || x.x === "noInt"); }
+  // what an active technique in your loadout gives all the time, for the trees that lost their upgrades (Ki Rata, Howl of the Cursed, Krayu Mat, Vertigo Bullet, Leisure Kicks, Empty Palms)
+  function lasts(s, x) { return s.src === "Leisure Kicks" && (x.x === "immune" || x.x === "nodiff") || s.src === "Empty Palms" && x.x === "def" || s.src === WALL && (x.x === "rider" || x.x === "frider" || x.x === "tag" || x.x === "edge") || (s.src === "Ki Rata" || s.src === "Howl of the Cursed" || s.src === "Vertigo Bullet") && (x.x === "rider" || x.x === "frider" || x.x === "tag" || x.x === "slay" || x.x === "noInt"); }
   function genUsable(s) {
     if (!isActive(s) || s.s === "none" || s.s === "story") return false;
     return !!(s.atk || (s.fx && s.fx.some(function (x) { return x.x === "give" || x.x === "self" || x.x === "foe" || x.x === "foes" || x.x === "trap" || x.x === "terrain" || x.x === "summon" || x.x === "buff" || x.x === "hex" || x.x === "ward" || x.x === "scatter" || x.x === "lend" || x.x === "swapTwo"; })));
@@ -9745,7 +9743,7 @@
       if (st && !(x.if || []).some(function (k) { return k.indexOf("form:") === 0; })) x.if = (x.if || []).concat(["form:" + st]);
       if (x.if) { x.if = x.if.filter(function (k) { return k !== "resonant" && k !== "!resonant"; }); if (!x.if.length) delete x.if; }
       if (s.src === RIDER && !FOOTED[n] && !(x.x === "trig" && x.what === "ask")) x.if = (x.if || []).concat(["mounted"]);
-      if (x.x === "frider" && (x.if || []).some(function (k) { return k.indexOf("tier:") === 0 && u.T < +k.slice(5); })) return; // comes with a later Tier (The Howl)
+      if (/^(rider|frider|irider|prider)$/.test(x.x) && (x.if || []).some(function (k) { return k.indexOf("tier:") === 0 && u.T < +k.slice(5); })) return; // comes with a later Tier (The Howl)
       if (x.x === "rider") { (u.riders[x.to] = u.riders[x.to] || []).push(x); return; }
       if (x.x === "frider") { (u.friders[x.to] = u.friders[x.to] || []).push(Object.assign({ src: n }, x)); return; }
       if (x.x === "irider" && (x.if || []).some(function (k) { return k.indexOf("tier:") === 0 && u.T < +k.slice(5); })) return; // the same (Slide Under)
@@ -10436,7 +10434,7 @@
           break;
         case "wise":
           u.wise = enemies(u).filter(alive).sort(function (a, b) { return a.T - b.T || (a.kind === "mob" ? 0 : a.maxHP) - (b.kind === "mob" ? 0 : b.maxHP); }).slice(0, 1).map(function (f) { return f.id; });
-          var tells = gtag(u, "wiseTells"); // Detachment: their Defense and Armor too
+          var tells = gtag(u, "wiseTells"); // from Tier III: their Defense and Armor too
           if (tells) u.wise.forEach(function (id) { learnToughness(byId(id)); });
           if (u.wise.length) log("pc", nm(u) + " sees who is weakest" + why + ": " + u.wise.map(function (id) { var f = byId(id); return nm(f) + (tells ? " (" + toughSays(f) + ")" : ""); }).join(" and ") + ".");
           break;
@@ -10816,7 +10814,7 @@
     if (at.push && alive(t) && !gpushImmune(t)) {
       var at0 = t.pos;
       if (at.anyDir) await drivePrey(u, t, at.push); else if (at.label === "Hurl a Man") await throwing(u, function () { return gPush(t, u, at.push); }); else await gPush(t, u, at.push);
-      // shoved into a hazard or another foe, both are hurt (Cart Over the Cliff, Man Into Men)
+      // shoved into a hazard or another foe, both are hurt (Ovis' Palm, Man Into Men)
       if (at.crash && t.pos !== at0) {
         var into = at.crashHaz ? null : G.units.filter(function (x) { return x !== t && x.side === t.side && alive(x) && x.pos === t.pos; })[0];
         if (into || (!at.crashFoe && featU(t, "hazard", t))) {

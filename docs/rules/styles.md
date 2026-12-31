@@ -106,7 +106,7 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 
     Attack tags let styles combo where the fiction says they should. The "best one" rule keeps a combo about breadth (new riders) rather than piling the same number twice, so the strongest single-style builds stay the ceiling.
 
-**Trees with a shape of their own.** Twenty Five Purities has a fourth branch, and its capstone asks for three keystones, each of which takes something from you for good. Pilgrim Fist is six roads that never meet again. Flying Snow is [a snowflake](styles/flying-snow.md#the-snowflake): start in the middle and grow outward along six matching arms. Crashing Wave is currents that meet and split on their way down, and each level works only once you've sunk that far. Vertigo Bullet is [three grooves](styles/vertigo-bullet.md#the-grooves) that spiral out from the gun, with shortcuts between them. Krayu Mat is [an angel coming out of its armour](styles/krayu-mat-and-aguray-mat.md#the-way-out): you climb the middle, each stage opens two wings, and Aguray Mat goes down the other way. Pattram Sword Hand is [a low oak](styles/pattram-sword-hand.md#the-oak): the lower the limb, the earlier in a fight it helps you. Leisure Kicks is [a staircase](styles/leisure-kicks.md#the-staircase): every step opens the next two, so you can always skip one. The Shadow Arts is [a web](styles/the-shadow-arts.md#the-web): thirteen clans in a ring, and you start in yours. Five Elements Internal Technique is [a circle](styles/five-elements-internal-technique.md#the-circle): start at any element, and each one opens the next.
+**Trees with a shape of their own.** Twenty Five Purities has a fourth branch, and its capstone asks for three keystones, each of which takes something from you for good. Pilgrim Fist is six roads that never meet again. Flying Snow is [a snowflake](styles/flying-snow.md#the-snowflake): start in the middle and grow outward along six matching arms. Crashing Wave is currents that meet and split on their way down, and each level works only once you've sunk that far. Vertigo Bullet is [three grooves](styles/vertigo-bullet.md#the-grooves) that spiral out from the gun, with shortcuts between them. Krayu Mat is [an angel coming out of its armour](styles/krayu-mat-and-aguray-mat.md#the-way-out): you climb the middle, each stage opens two wings, and Aguray Mat goes down the other way. Pattram Sword Hand is [a low oak](styles/pattram-sword-hand.md#the-oak): the lower the limb, the earlier in a fight it helps you. Leisure Kicks is [a staircase](styles/leisure-kicks.md#the-staircase): every step opens the next two, so you can always skip one. Empty Palms is [open hands](styles/empty-palms.md#one-and-many): on the left one palm splits into many, on the right many gather into one, and a calm middle joins them. The Shadow Arts is [a web](styles/the-shadow-arts.md#the-web): thirteen clans in a ring, and you start in yours. Five Elements Internal Technique is [a circle](styles/five-elements-internal-technique.md#the-circle): start at any element, and each one opens the next.
 
 ??? note "Design note"
 
@@ -431,63 +431,49 @@ An open hand, moving gently, thirty paces from you. Then a palm of air that nobo
 - **Every palm counts.** Each of the others that hits deals 2 damage, which nothing adds to and Armor doesn't lessen. They need no Flame or Guard, and can't be clashed or interrupted. However many hit a mob, they remove one body.
 - **Anger spoils it.** While you have Hatred, you throw only one palm.
 
+**One and many.** On the left, one palm becomes many: one ability opens two, and two open three. On the right, many palms become one: each needs both of the palms beneath it, until there's a single huge one. The mantra runs up the calm middle and reaches both ways, and *Emptiness* opens all three keystones. Start with any of the six Tier I abilities. Any two keystones open the capstone, and nothing ever closes.
+{ #one-and-many }
+
 ???+ info "Tree diagram"
 
     ![Empty Palms tree diagram](tree-diagrams/empty-palms.svg){ loading=lazy .ktree }
 
     [Open it full size](tree-diagrams/empty-palms.svg).
 
-**Branch: Many Palms** (the flurry). Keystone **Empty Palm Vanquishes the Wicked**.
+**Branch: Many Palms** (the left side: one palm becomes many). Keystone **Empty Palm Vanquishes the Wicked**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **No Wasted Palm** | Upgrade of *Aligned Meridians* | Form | Once a turn, when one of the palms after your first misses, roll it again. |
-| I | **It Looked Like Nothing** | Upgrade of *Aligned Meridians* | Form | A foe that isn't at Close can't clash your Strikes. |
-| II | **Knees and Jabs** | Passive | No Wasted Palm | When a foe at Close misses you, push it one band away. |
-| II | **No Sky for the Wicked** | Upgrade of *Aligned Meridians* | No Wasted Palm or It Looked Like Nothing | When your Strike hits a flying or climbing foe, it [falls](combat.md#height): 2 damage for each band, and it's Prone. |
-| II | **A Palm for Everyone** | Upgrade of *Aligned Meridians* | No Wasted Palm | Every palm that hits a mob removes a body, instead of one body between them. |
-| II | **Every Palm Lands** | Upgrade of *Aligned Meridians* | No Wasted Palm | When every palm of a flurry hits, throw one more. |
-| III | **Fast Hands** | Passive | Knees and Jabs or Two Fingers | Your free move ignores Withdraw. |
-| III | **Answering Knee** | Upgrade of *Knees and Jabs* | Knees and Jabs | The foe Knees and Jabs pushes also takes 2 damage. |
-| III | **Burning Finger** | Active · Strike · Blunt (1 Flame) | No Sky for the Wicked or Restraint | A Strike that ignores Armor; the target is Vulnerable until the end of its next turn. |
-| III | **Too Many to Count** | Upgrade of *Aligned Meridians* | A Palm for Everyone or Every Palm Lands | A foe hit by two or more palms of one flurry takes a curse on its next attack. |
-| IV | **Empty Palm Vanquishes the Wicked** | Active · Free | Burning Finger or Too Many to Count | Once a fight, right after a flurry in which three or more palms hit, finish it with a thrust that cracks the air. The foe you Struck and every foe at Close to it take damage equal to your Tier and are Dazed. |
+| II | **Knees and Jabs** | Passive | No Wasted Palm | When a foe at Close misses you, push it one band away. From Tier III, it also takes 2 damage, and your free move ignores Withdraw. |
+| II | **Every Palm Lands** | Upgrade of *Aligned Meridians* | No Wasted Palm or Wisdom | When every palm of a flurry hits, throw one more. |
+| III | **A Palm for Everyone** | Upgrade of *Aligned Meridians* | Knees and Jabs | Every palm that hits a mob removes a body, instead of one body between them. |
+| III | **Too Many to Count** | Upgrade of *Aligned Meridians* | Knees and Jabs or Every Palm Lands | A foe hit by two or more palms of one flurry takes a curse on its next attack. |
+| III | **Burning Finger** | Active · Strike · Blunt (1 Flame) | Every Palm Lands or Restraint | A Strike that ignores Armor; the target is Vulnerable until the end of its next turn. |
+| IV | **Empty Palm Vanquishes the Wicked** | Active · Free | A Palm for Everyone or Too Many to Count or Burning Finger or Emptiness | Once a fight, right after a flurry in which three or more palms hit, finish it with a thrust that cracks the air. The foe you Struck and every foe at Close to it take damage equal to your Tier and are Dazed. |
 
-**Branch: The Great Palm** (reach and force, for things too big to fight). Keystone **YISUN's Open Palm**.
+**Branch: The Great Palm** (the right side: many palms become one, for things too big to fight). Keystone **YISUN's Open Palm**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Bell Across the Yard** | Passive · Unarmed | Form | Your Presses reach Medium. In Aligned Meridians, they reach one band further than your Strikes. |
-| I | **Push of Air** | Upgrade of *Aligned Meridians* | Form | You can push, ring, flip or knock over anything a strong shove would move, as far away as your attacks reach: a bell, a lever, a door, a lamp. |
-| I | **Made for Monsters** | Upgrade of *Aligned Meridians* | Form | Your Strikes deal +2 damage to anything bigger than you: devils unbound, monsters, Legends and foes of a higher Tier. |
-| II | **The Great Palm** | Upgrade of *Aligned Meridians* | Bell Across the Yard or Made for Monsters | Instead of a flurry, you can throw all your palms as one: an invisible palm the size of a house. It's one roll, at one foe. It ignores Scale, and gets +1 boon against anything bigger than you. If it hits, all your other palms land with it, and against anything bigger than you each of them deals 2 more damage. If it misses, they all miss. |
-| II | **Ovis' Palm** | Active · Strike · Blunt | Bell Across the Yard | A Strike that pushes the target two bands. |
-| II | **Ringing Bell** | Upgrade of *Bell Across the Yard* | Bell Across the Yard | A Press that hits from Medium also pushes the target one band. |
-| II | **Read the Air** | Passive | Bell Across the Yard or Push of Air | Light and heavy cover don't help against your attacks, and neither does being Concealed. |
-| III | **Handprint in the Street** | Upgrade of *The Great Palm* | The Great Palm | When the great palm hits, it also knocks the target Prone, and every other foe at Close to it takes damage equal to your Tier. Armor doesn't lessen it. |
-| III | **Ox-Cart Force** | Upgrade of *Made for Monsters* | Made for Monsters + The Great Palm | Made for Monsters adds your Tier in damage instead of 2. |
-| III | **Cart Over the Cliff** | Upgrade of *Ovis' Palm* | Ovis' Palm | If Ovis' Palm pushes the target into a hazard or another foe, both take damage equal to your damage bonus. |
-| III | **Ovis' Second Lesson** | Passive · Unarmed | Ovis' Palm + Primal Movement ([Krayu Mat and Aguray Mat](#krayu-mat-and-aguray-mat)) | Your Unarmed Strikes ignore Scale against unbound devils and things of the void. |
-| III | **Palm on the Wind** | Upgrade of *Ovis' Palm* | Ovis' Palm + Fingertip Push ([Flying Snow](#flying-snow)) | After Ovis' Palm, you can move one band any way you like, for free, ignoring Withdraw. |
-| IV | **YISUN's Open Palm** | Active · Strike · Blunt | Handprint in the Street or Ox-Cart Force or Cart Over the Cliff | Once a fight, a Strike that can't be clashed, can't miss (treat any roll as a hit) and ignores Guard. |
+| I | **Made for Monsters** | Upgrade of *Aligned Meridians* | Form | Your Strikes deal +2 damage to anything bigger than you: devils unbound, monsters, Legends and foes of a higher Tier. From Tier III, it's your Tier in damage instead of 2. |
+| I | **Bell Across the Yard** | Passive · Unarmed | Form | Your Presses reach Medium. In Aligned Meridians, they reach one band further than your Strikes, and a foe that isn't at Close can't clash your Strikes. From Tier II, a Press that hits from Medium also pushes the target one band. |
+| I | **Push of Air** | Passive | Form | You can push, ring, flip or knock over anything a strong shove would move, as far away as your attacks reach: a bell, a lever, a door, a lamp. From Tier II, light and heavy cover don't help against your attacks, and neither does being Concealed. From Tier II, a flying or climbing foe your Strike hits [falls](combat.md#height): 2 damage for each band, and it's Prone. |
+| II | **The Great Palm** | Upgrade of *Aligned Meridians* | Made for Monsters + Bell Across the Yard | Instead of a flurry, you can throw all your palms as one: an invisible palm the size of a house. It's one roll, at one foe. It ignores Scale, and gets +1 boon against anything bigger than you. If it hits, all your other palms land with it, and against anything bigger than you each of them deals 2 more damage. If it misses, they all miss. |
+| II | **Ovis' Palm** | Active · Strike · Blunt | Bell Across the Yard + Push of Air | A Strike that pushes the target two bands. From Tier III, if it pushes the target into a hazard or another foe, both take damage equal to your damage bonus. |
+| III | **Handprint in the Street** | Upgrade of *The Great Palm* | The Great Palm + Ovis' Palm | When the great palm hits, it also knocks the target Prone, and every other foe at Close to it takes damage equal to your Tier. Armor doesn't lessen it. |
+| IV | **YISUN's Open Palm** | Active · Strike · Blunt | Handprint in the Street or Emptiness | Once a fight, a Strike that can't be clashed, can't miss (treat any roll as a hit) and ignores Guard. |
 
-**Branch: Trigram Mantra** (calm). Keystone **Turn the Point**.
+**Branch: Trigram Mantra** (the calm middle, and the short way up). Keystone **Turn the Point**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Wisdom** | Passive | Form | When a fight starts, the GM tells you which foe is weakest. Your first Strike on it gets +1 boon. |
-| I | **Prayer of Forgiveness** | Active · Action | Form | Once a fight, ask forgiveness for the violence you're about to inflict: gain 2 Flame and let go of any Hatred. |
-| I | **Little-Finger Parry** | Interrupt (1 Flame) | Form | In Aligned Meridians, once a round, turn a hit from a weapon into a miss on a d6 roll of 4–6. |
-| I | **Still Water** | Passive | Form | +1 Defense while you have 2 Flame or less. |
-| II | **Restraint** | Upgrade of *Aligned Meridians* | Wisdom | On a turn when you don't use your Press, your Strike throws one more palm. Once it has, your Press is spent for the turn. |
-| II | **Detachment** | Upgrade of *Wisdom* | Wisdom | Wisdom also tells you that foe's Defense and Armor. When it drops, the GM names the next weakest. |
-| II | **A Short Lecture** | Passive · Unarmed | Wisdom | Your first Strike against the foe Wisdom named deals +Tier damage. |
-| II | **Two Fingers** | Upgrade of *Little-Finger Parry* | Little-Finger Parry | Little-Finger Parry works on a roll of 3–6. |
-| II | **Guard the Guest** | Upgrade of *Little-Finger Parry* | Little-Finger Parry | Little-Finger Parry can protect an ally at Close instead of you. |
-| III | **Emptiness** | Passive | Restraint + Knees and Jabs | You can't be Dazed, Pacified or given Hatred. |
-| III | **Teacher's Bruise** | Upgrade of *Aligned Meridians* | Restraint | Your Strikes can leave a foe alive and beaten instead of dead. A Strike you make this way at a bloodied foe gets +1 boon. |
-| IV | **Turn the Point** | Interrupt (3 Flame) | Fast Hands or Emptiness | Once a fight, cancel a Strike entirely and the attacker loses its wagered Flame. |
-| IV | **No Bottom to the Well** | Upgrade of *Turn the Point* | Turn the Point | Turn the Point can be used twice a fight. |
+| I | **Wisdom** | Passive | Form | When a fight starts, the GM tells you which foe is weakest. Your first Strike on it gets +1 boon. From Tier III, the GM also tells you its Defense and Armor, that Strike deals extra damage equal to your Tier, and when it drops the GM names the next weakest. |
+| I | **Little-Finger Parry** | Interrupt (1 Flame) | Form | In Aligned Meridians, once a round, turn a hit from a weapon into a miss on a d6 roll of 4–6. From Tier II, it works on 3–6. From Tier III, it can protect an ally at Close instead of you. |
+| II | **Restraint** | Upgrade of *Aligned Meridians* | Wisdom or Little-Finger Parry | On a turn when you don't use your Press, your Strike throws one more palm. Once it has, your Press is spent for the turn. From Tier III, your Strikes can leave a foe alive and beaten instead of dead, and one you make this way at a bloodied foe gets +1 boon. |
+| II | **Prayer of Forgiveness** | Active · Action | Wisdom or Little-Finger Parry | Once a fight, ask forgiveness for the violence you're about to inflict: gain 2 Flame and let go of any Hatred. While you have 2 Flame or less, you get +1 Defense. |
+| III | **Emptiness** | Passive | Restraint or Prayer of Forgiveness | You can't be Dazed, Pacified or given Hatred. |
+| IV | **Turn the Point** | Interrupt (3 Flame) | Emptiness | Once a fight, cancel a Strike entirely and the attacker loses its wagered Flame. From Tier V, you can use it twice a fight. |
 
 **Capstone (Tier V, two keystones):** **The First Palm** · Strike: the style the god Ovis taught the angels. Once a fight, one palm for every foe there is: you Strike every foe you can see at full damage. Every palm is Blunt.
 
@@ -495,7 +481,7 @@ An open hand, moving gently, thirty paces from you. Then a palm of air that nobo
 
 ??? note "Design note"
 
-    The old Form was +1 damage to big things, which said nothing about how the style looks. Ethan's reading of the comic is that Empty Palms is strong and straightforward, known for many strikes at once and for invisible palms of air thrown a long way, and that the one enormous palm it can throw is how it fights titans. So that's the whole style now: many palms or one great one, and nothing to keep count of between turns. The number of palms, the great palm's rules and the way anger spoils a flurry are this game's own. Little-Finger Parry used to be free, and was worth more than the palms were, so now it costs Flame (see the [mock fights](playtest.md#many-palms)). In December 2026 the nodes were tidied so that each branch answers one question: how many you hit, how big you can fight, and how you keep your head (see [the tidy-up](playtest.md#empty-palms-tidied-up)). [Leisure Kicks](#leisure-kicks) also throws flurries, but those are Presses, at Close, and feed its pride.
+    The old Form was +1 damage to big things, which said nothing about how the style looks. Ethan's reading of the comic is that Empty Palms is strong and straightforward, known for many strikes at once and for invisible palms of air thrown a long way, and that the one enormous palm it can throw is how it fights titans. So that's the whole style now: many palms or one great one, and nothing to keep count of between turns. The number of palms, the great palm's rules and the way anger spoils a flurry are this game's own. Little-Finger Parry used to be free, and was worth more than the palms were, so now it costs Flame (see the [mock fights](playtest.md#many-palms)). The tree has the same shape as the style. On the left one palm splits into many, on the right many gather into one, and the calm mantra runs between them, so you choose how many you hit, how big you can fight, and how you keep your head (see [how it tested](playtest.md#empty-palms-one-and-many)). [Leisure Kicks](#leisure-kicks) also throws flurries, but those are Presses, at Close, and feed its pride.
 
 ## Krayu Mat and Aguray Mat
 
