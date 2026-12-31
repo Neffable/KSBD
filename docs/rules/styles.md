@@ -338,32 +338,19 @@ The still centre. You stand where you are, let the foe swing with everything it 
 
 Force focused on a point smaller than a pin-prick. The most dangerous fist art on the Wheel, and dangerous to its user.
 
-**Needs:** Unarmed. Taught by the last of the Monks of the Silent Voice or their heirs; learning it any other way gets you hunted. GM approval required: ask your GM before you learn it.
+**Needs:** Unarmed. GM approval required: it's meant to be the strongest style, and learning it without leave gets you hunted.
 
 **Armour:** None. Nothing may weigh on the breath.
 
-!!! warning "GM approval required"
+**Form:** **Single Point**: your Unarmed Strikes deal extra damage equal to your Tier + 2 to a foe you've hit with a Press this turn.
 
-    Ki Rata is the most dangerous fist art on the Wheel, and it's meant to be the strongest style in these rules. It's also a death sentence to learn without leave. Talk to your GM and get their approval before you spend XP on any Ki Rata node.
+- **Your limit** is Tier + 2 Flame (or 6, if that's higher). If you put more than your limit into a Strike or a Ki Rata technique, take 1 damage for each Flame past it, hit or miss, ignoring Armor.
+- **Focus.** If you're Dazed, Stunned, knocked Prone or lose a clash of wills in this Form, your focus breaks: until the start of your next turn, you lose Single Point's extra damage and you're Exposed to the next Strike against you.
+- **It stands alone.** In this Form, passives and interrupts from your other styles don't work, and neither does a companion art.
+- **It gets you hunted.** The first time each session anyone outside your party sees you use Ki Rata, the GM gains 1 Doom.
 
-**Form:** **Single Point**: your Unarmed Strikes deal extra damage equal to your Tier + 2 to a foe you've hit with a Press this turn. Your limit is Tier + 2 Flame (or 6, if that's higher). If you put more than your limit into a Strike or a Ki Rata technique, take 1 damage for each Flame past it, hit or miss, ignoring Armor. If you're Dazed, Stunned, knocked Prone or lose a clash of wills in this Form, your focus breaks: until the start of your next turn, you lose Single Point's extra damage and you're Exposed to the next Strike against you. In this Form, passives and interrupts from your other styles don't work, and neither does a companion art. The first time each session anyone outside your party sees you use Ki Rata, the GM gains 1 Doom.
-
-**The price.** Ki Rata hits harder than any other style, and it costs more than XP:
-
-- **It tears you apart.** Up to 6 Flame is safe at Tiers I to IV, and 7 at Tier V. At Tier III, a Strike with 8 Flame costs you 2 HP.
-- **It takes total concentration.** Pain alone doesn't break your focus. Focus that's already broken can't break again until it comes back.
-- **Some techniques must be held.** If your focus breaks after *Stop Time*, you take its damage whatever Form you're in, and getting your focus back doesn't undo it. If *Wings on the Breath* is out too, you take only the bigger damage. If you're in the air when your focus breaks, you [fall](combat.md#height).
-- **It stands alone.** Every node in the tables below is Ki Rata, even one that needs a node from another style. Active techniques and gambits from other styles still work.
-- **It gets you hunted.** The Monks of the Silent Voice killed anyone who learned a technique without their training. Your GM decides who does it now, and can spend the [Doom](foes.md#doom) as usual or keep it for the hunter's arrival.
-
-**The point.** The tree is a funnel, and it narrows to a point.
+**The point.** Start with any of the six Tier I abilities in the top row. Two side by side open the one between them, and any one keystone opens the capstone.
 { #the-point }
-
-- **Start anywhere on the top row.** Its six abilities stand in this order: *Count the Points*, *One-Point Blow*, *Breathing Method*, *Coil Away*, *Monk's Silence* and *Slow, Frightening Form*.
-- **Two side by side open the one between them.** The rows are six, five, four and three wide, so there's less to choose from as you go down, and each ability is stronger.
-- **Any one keystone opens the capstone.** Nothing ever closes, and a second keystone beside your first needs only four more abilities.
-
-The left side hits hardest, the middle is fastest and the right is the gentle forms. The three tables share their edges: *Two-Point Blow* + *Stolen Moment*, for example, opens *Ten Thousand Blows*.
 
 ???+ info "Tree diagram"
 
@@ -407,6 +394,14 @@ The left side hits hardest, the middle is fastest and the right is the gentle fo
 
 **Capstone (Tier V, one keystone):** **Forbidden Temple Art: Slayer of Immortals** · Free: once a fight, open every channel. For the rest of the round your Strikes deal double damage and ignore Guard. At the end of the round, take damage equal to half your max HP and gain a Scar. When the round ends, you may first release what's left as the **Palm of the Almighty, Five Finger Seventy-Seven Point Strike**: every foe within Short takes damage equal to your Flame + Halo, and you drop to 1 HP.
 
+??? note "Fine print"
+
+    - **Who teaches it.** The last of the Monks of the Silent Voice, or their heirs. They killed anyone who learned a technique without their training. Your GM decides who does it now, and can spend the [Doom](foes.md#doom) as usual or keep it for the hunter's arrival.
+    - **Focus that's already broken** can't break again until it comes back. If you're in the air when it breaks, you [fall](combat.md#height).
+    - **Techniques you have to hold.** If your focus breaks after *Stop Time*, you take its damage whatever Form you're in, and getting your focus back doesn't undo it. If *Wings on the Breath* is out too, you take only the bigger damage.
+    - **What counts as Ki Rata.** Every node in the tables above, even one that needs a node from another style. Active techniques and gambits from other styles still work in this Form.
+
+
 ## Empty Palms
 
 *Internal, cold Atum.* Lore: [Empty Palms](../lore/martial-arts/empty-palms.md).
@@ -415,7 +410,7 @@ An open hand, moving gently, thirty paces from you. Then a palm of air that nobo
 
 **Needs:** Unarmed. Cold atum: humans and devils pay 1 XP more a node.
 
-**Armour:** None. The meridians have to line up, and nothing may press on them.
+**Armour:** None. Nothing may press on the meridians.
 
 **Form:** **Aligned Meridians**: your Unarmed attacks throw invisible palms of air, and every Strike is a flurry of them (below). A palm of air is Blunt.
 
@@ -424,10 +419,9 @@ An open hand, moving gently, thirty paces from you. Then a palm of air that nobo
 
 - **Palms of air.** Your Unarmed Presses and Strikes reach Short, Medium from Tier II and Long from Tier IV. Nobody can see a palm of air.
 - **The flurry.** Once on each of your turns, when you Strike one foe, you throw 2 palms, or 3 from Tier IV. The first is your Strike. Roll a d20 for each of the others, against any foe in reach, even if the first one missed.
-- **Every palm counts.** Each of the others that hits deals 2 damage, which nothing adds to and Armor doesn't lessen. They need no Flame or Guard, and can't be clashed or interrupted. However many hit a mob, they remove one body.
-- **Anger spoils it.** While you have Hatred, you throw only one palm.
+- **Every palm counts.** Each of the others that hits deals 2 damage, whatever the foe's Armor.
 
-**One and many.** On the left, one palm becomes many: one ability opens two, and two open three. On the right, many palms become one: each needs both of the palms beneath it, until there's a single huge one. The mantra runs up the calm middle and reaches both ways, and *Emptiness* opens all three keystones. Start with any of the six Tier I abilities. Any two keystones open the capstone, and nothing ever closes.
+**One and many.** Start with any Tier I ability. On the left one opens two; on the right two open one. Any two keystones open the capstone.
 { #one-and-many }
 
 ???+ info "Tree diagram"
@@ -475,6 +469,12 @@ An open hand, moving gently, thirty paces from you. Then a palm of air that nobo
 
 **An example.** Ama is a Tier IV student with *The Great Palm* and *No Wasted Palm*, across a courtyard from an elite and two guards. All three are within Long, so she never has to move. She Presses the elite and Strikes it, and throws two more palms at the guards. The Strike hits. One palm hits a guard for 2, the other misses, she rolls it again, and it hits. Next turn the gate falls and something much bigger looks in. It's a Tier above her, which would mean a curse on every attack. She puts all three palms into one, so there's no curse, and something that big is hard to miss: she gets a boon instead. The Strike hits for its full damage, plus 4 for each of the other two palms.
 
+??? note "Fine print"
+
+    - **The other palms.** Nothing adds to their damage. They need no Flame or Guard, and can't be clashed or interrupted. However many hit a mob, they remove one body.
+    - **Anger spoils it.** While you have Hatred, you throw only one palm.
+    - **The mantra** runs up the calm middle and reaches both ways, and *Emptiness* opens all three keystones.
+
 ??? note "Design note"
 
     The old Form was +1 damage to big things, which said nothing about how the style looks. Ethan's reading of the comic is that Empty Palms is strong and straightforward, known for many strikes at once and for invisible palms of air thrown a long way, and that the one enormous palm it can throw is how it fights titans. So that's the whole style now: many palms or one great one, and nothing to keep count of between turns. The number of palms, the great palm's rules and the way anger spoils a flurry are this game's own. Little-Finger Parry used to be free, and was worth more than the palms were, so now it costs Flame (see the [mock fights](playtest.md#many-palms)). The tree has the same shape as the style. On the left one palm splits into many, on the right many gather into one, and the calm mantra runs between them, so you choose how many you hit, how big you can fight, and how you keep your head (see [how it tested](playtest.md#empty-palms-one-and-many)). [Leisure Kicks](#leisure-kicks) also throws flurries, but those are Presses, at Close, and feed its pride.
@@ -487,42 +487,26 @@ The oldest martial art in existence. An angel is a flame wearing a suit of armou
 
 **Needs:** **Angels only.** A weak soul flame would be torn apart by it.
 
-**Armour:** Any. The flame finds its way out of whatever is on top of it. Your own shell is your body, so it never counts as armour.
-
 **Form:** **Resplendent Soul**: on your turn, you can spend an action to show one more stage of your true form, and you can do it more than once in the same turn. Folding away as many stages as you like is free. Your Strikes also count as divine (ignore Armor) against devils and anything of black flame.
 
 **The true form.** It comes out in three stages, in order. Each one adds to the ones before it.
 { #the-true-form }
 
-- **In the shell.** You start every fight with nothing showing. If you change to another Form, or the fight ends, every stage folds away.
-- **1. Wings.** You can [fly](combat.md#height), cross gaps, water and Difficult ground freely, and leave Close without a Withdraw. Your Strikes reach Short.
+- **1. Wings.** You can [fly](combat.md#height), and leave Close without a Withdraw. Your Strikes reach Short.
 - **2. Burning Crown.** Your Strikes get +2 damage against devils, Legends and anything bigger than you or of a higher Tier. At the end of each of your turns, every foe at Close takes fire damage equal to half your Tier (round up), minus Armor. You have −1 Defense.
-- **3. Whole Form.** You're enormous, and you can't be pushed. Once on each of your turns, when you Strike, hit or miss, your soul strikes one foe within Short for your Tier x 2, plus 2, minus Armor. Your penalty is −2 Defense in all.
-- **The shell bursts.** If you're defeated in your Whole Form, everyone at Close, friend or foe, takes damage equal to your Tier x 2, minus Armor.
+- **3. Whole Form.** You can't be pushed, and you have −2 Defense in all. Once on each of your turns, when you Strike, hit or miss, your soul strikes one foe within Short for your Tier x 2, plus 2, minus Armor.
 
 **Burning your soul.** Some Aguray Mat techniques cost a piece of you.
 { #burning-your-soul }
 
-- **What you pay.** Lower your maximum HP by the amount the technique says, and lose any HP above it. It isn't damage, so nothing can reduce it.
-- **The limit.** You can't burn your maximum HP below half of normal, and a Wound counts toward that half. If you can't pay it all, you can't use the technique.
-- **Growing back.** Healing never brings it back. A long rest returns your Tier, and downtime returns all of it.
-- **Whose fire it is.** Holy fire burns only your enemies, and so does the Burning Crown's.
+- **What you pay.** Lower your maximum HP by the amount the technique says, down to half of normal at most. Only a long rest or downtime brings it back.
 
 ??? note "Design note"
 
     The lore says angels moved this way when they fought lesser gods, and that Aguray Mat is a shield of holy fire shaped like a blossoming flower. The stages of the true form, the price in maximum HP, and the Holy Plum Blossom as the height of Aguray Mat are this game's own reading.
 
-**The way out.** The tree is an angel coming out of its armour. Climb the middle, one stage at a time, and each stage opens the two wings beside it.
+**The way out.** Climb the middle, one stage at a time, and each stage opens the two wings beside it. Aguray Mat's petals open in any order. You don't need any of this to show your true form in a fight.
 { #the-way-out }
-
-- **In the shell.** *Primal Movement* and *Law in the Bones* need only the Form. An angel still in the stone can know them.
-- **Wings.** *First Feather* is the first step up. Beside it are the falling wing (*Descend Like Judgment*, then *One Down, Next*) and the striking wing (*Long Feathers*, then *Wind Off the Wings*).
-- **Burning Crown.** *Twin Soul Form* is the second. Beside it are the folded wing (*The Wing Closes*, then *Nothing to Hold*) and the watching wing (*Eyes in the Wings*, then *Holy Fire Burns Deep*).
-- **Whole Form.** *Burst the Seams* is the third. Beside it are the great wing (*Six Wings*) and the thousand fists (*Ten Thousand Places*).
-- **Aguray Mat goes the other way.** From the Form you can also turn inward and burn your own soul. It's a plum blossom of five petals, which you can learn in any order your Tier allows. Any three open *The Holy Plum Blossom*.
-- **The top.** A wing is open once you have its first ability, and *The Holy Plum Blossom* counts as a wing too. *The Ancient Form* needs *Burst the Seams* and any five of the seven. Nothing ever closes, so you can come back for a wing at any time.
-
-You don't need any of this to show your true form in a fight. Every angel who knows the Form can show all three stages.
 
 ???+ info "Tree diagram"
 
@@ -568,6 +552,16 @@ You don't need any of this to show your true form in a fight. Every angel who kn
 
 **Capstone (Tier V, needs Burst the Seams and any five wings):** **The Ancient Form** · Free: for a moment you are what angels were when they fought lesser gods. Once a fight, on your turn, show your Whole Form at once. Until the end of your next turn it costs you no Defense, your soul strikes every foe within Short instead of one, and your Strikes deal double damage to devils, Legends and anything bigger than you or of a higher Tier. You take a Law Nature scene afterwards: you must enforce the Old Law on the nearest offender.
 
+??? note "Fine print"
+
+    - **In the shell.** You start every fight with nothing showing. If you change to another Form, or the fight ends, every stage folds away. Your own shell is your body, so it never counts as armour.
+    - **Wings** also cross gaps, water and Difficult ground freely.
+    - **The shell bursts.** If you're defeated in your Whole Form, everyone at Close, friend or foe, takes damage equal to your Tier x 2, minus Armor.
+    - **Burning your soul** isn't damage, so nothing can reduce it. You lose any HP above your new maximum. A Wound counts toward the half you can burn, and if you can't pay it all, you can't use the technique.
+    - **Growing back.** Healing never brings it back. A long rest returns your Tier, and downtime returns all of it.
+    - **Whose fire it is.** Holy fire burns only your enemies, and so does the Burning Crown's.
+
+
 ## Pattram Sword Hand
 
 *External killing school.* Lore: [Pattram Sword Hand](../lore/martial-arts/pattram-sword-hand.md).
@@ -580,14 +574,13 @@ The edge of the hand made a blade. A killing school: devastating early, exhausti
 
 **Form:** **Sword Hand**: your Unarmed attacks are also Bladed, unless they're Blunt. You have breaths equal to your Might. Each Strike you make in this Form that's both Unarmed and Bladed costs one breath, hit or miss, and deals +4 damage (+6 from Tier III). With no breath left you're winded (below).
 
-**Kill them before you run out of breath.** The school teaches nothing about what to do if the fight goes on.
+**Out of breath.** Kill them before it happens.
 { #breath }
 
-- **Breaths.** You start each fight with as many as your Might. The Strike that spends your last one still counts as made with breath. Presses, gambits and [Blunt](equipment.md#attack-tags) blows cost none.
 - **Winded.** With no breath left, your Strikes lose the extra damage, all your attacks take a curse, and from your next turn on you have only one action a turn. It lasts in any Form, or in none, until you drop a foe.
-- **A kill gets you a breath.** If you have no breath left when you drop a foe, you get one back. A mob counts only when its last body falls.
+- **A kill gets you a breath.** If you have no breath left when you drop a foe, you get one back.
 
-**A low oak that withers.** The tree has three pairs of limbs, one pair for each breath: the first is the longest and in full leaf, the last is short and bare. Start on any limb. Each ability opens the next one out, and a twig at Tier II also reaches the end of the limb above. Any two keystones open the capstone, and nothing ever closes.
+**The oak.** Start on any limb. Each ability opens the next one out, and any two keystones open the capstone.
 { #the-oak }
 
 ???+ info "Tree diagram"
@@ -648,6 +641,12 @@ The edge of the hand made a blade. A killing school: devastating early, exhausti
 
 **Capstone (Tier V, two keystones):** **Evil School** · Strike: once a fight, make one Strike for each breath you have left, at any foes in reach, splitting your Flame between them. They ignore Guard and drop any foe they leave bloodied. Afterwards you have no breath left, you're Stunned and you take a Scar.
 
+??? note "Fine print"
+
+    - **Breaths.** You start each fight with as many as your Might. The Strike that spends your last one still counts as made with breath. Presses, gambits and [Blunt](equipment.md#attack-tags) blows cost none.
+    - **A mob** gives you a breath only when its last body falls.
+    - **The limbs** come in three pairs, one pair for each breath. A twig at Tier II also reaches the end of the limb above.
+
 ??? note "Design note"
 
     Being winded used to start in round 4, whatever you'd done until then. Ethan asked whether it could follow the blows you strike instead, and then whether an Attribute could set the number, so it's a breath for each Strike and Might says how many. A usual fight takes two or three Strikes, so Might 2 runs out in about half of them, and Might 4 in about one in five. A kill gives a breath only to someone who has none, because with a breath for every kill a fighter with Might 4 was almost never winded (see the [mock fights](playtest.md#pattram-breaths)).
@@ -658,7 +657,7 @@ The edge of the hand made a blade. A killing school: devastating early, exhausti
 
 Pride with legs. You fight with your hands in your sleeves, because nobody here deserves them, and every kick that lands and every blow that misses proves you right. Until somebody touches you.
 
-**Needs:** Unarmed. Reviled: knights of the old orders may treat a known student as an enemy.
+**Needs:** Unarmed.
 
 **Armour:** None. Armour would admit that somebody might touch you.
 
@@ -669,11 +668,9 @@ Pride with legs. You fight with your hands in your sleeves, because nobody here 
 
 - **Contempt** starts at 0. Gain 1 each time one of your kicks hits a foe, and each time a foe's attack misses you. You can hold up to half your Tier (rounded up) + 2. Each point gives you +1 to hit with kicks and +1 Defense.
 - **Torn silk.** When a foe's Strike makes you lose HP, you lose 2 Contempt.
-- **The killing blow.** When you Strike a bloodied foe at Close and have any Contempt, you can use your hands. The blow needs no Guard, can't be clashed, and deals 2 extra damage for each Contempt. It isn't a kick, so Contempt doesn't help it hit. You can't use it on a mob.
-- **Worthy after all.** If the killing blow doesn't drop the foe, hit or miss, you lose all your Contempt.
-- **Silk and wine.** With 2 or more dots of Resources (see [Merits](beyond-combat.md#merits)), you start each fight with 1 Contempt.
+- **The killing blow.** When you Strike a bloodied foe at Close and have any Contempt, you can use your hands. The blow needs no Guard, can't be clashed, and deals 2 extra damage for each Contempt. If it doesn't drop the foe, you lose all your Contempt.
 
-**The staircase.** The tree is one long stair of 18 steps up to the abbess's house, and the capstone is the door at the top. Start on either of the first two steps. Every step opens the next two, so you can climb them one at a time or stride over one, but never over two in a row. The colours are placed so you can climb on any two and skip the third all the way up. Skipped steps never close: go back down for one whenever you like.
+**The staircase.** Start on either of the first two steps. Every step opens the next two, up to the capstone at the top.
 { #the-staircase }
 
 ???+ info "Tree diagram"
@@ -717,6 +714,13 @@ Pride with legs. You fight with your hands in your sleeves, because nobody here 
 
 **Capstone (Tier V, needs Shame or Both Hands):** **The Head Leaves the Body** · Strike: once a fight, while you hold as much Contempt as you can, a killing blow against any foe at Close, bloodied or not. If it leaves the target bloodied, the target is defeated.
 
+??? note "Fine print"
+
+    - **The killing blow** isn't a kick, so Contempt doesn't help it hit. You can't use it on a mob. Failing to drop the foe costs you your Contempt whether the blow hits or misses.
+    - **Silk and wine.** With 2 or more dots of Resources (see [Merits](beyond-combat.md#merits)), you start each fight with 1 Contempt.
+    - **Reviled.** Knights of the old orders may treat a known student as an enemy.
+    - **Skipped steps** never close: go back down for one whenever you like. You can climb on any two colours and skip the third all the way up.
+
 ??? note "Design note"
 
     This style used to follow every kick with a punch, every turn, and the lore says the opposite. The hands are for killing blows only. So now they're the rarest thing in the style, and using them on someone who survives costs you everything. The oath and the wine are Kin Kiran's own, from the lore. Contempt, the torn silk and what they do in a fight are our reading. It's a mirror of [Invincible Heavy Crashing Wave](#invincible-heavy-crashing-wave), the style that threw her off her mountain: that one is strongest at its lowest and is weakened by wealth, while this one is strongest untouched and likes a little luxury (see the [mock fights](playtest.md#pride)).
@@ -729,34 +733,22 @@ Pride with legs. You fight with your hands in your sleeves, because nobody here 
 
 Three metal studs, driven through your own skull. After that nothing can cut your head, break it or take it off you in any way that matters. The rest of you is as soft as anybody else. So you put your head in the way, you hit people with it, and when your body dies you go on without it until somebody finds you another.
 
-**Needs:** Three studs set into the skull, one for each crack you can start. Three weeks of healing before the Form works.
+**Needs:** Three studs set into the skull, and three weeks of healing.
 
-**Armour:** Light. Only your head is hard, and plate would hide the rest of you.
+**Armour:** Light. Only your head is hard.
 
 **Form:** **Studded Skull**: a crit from a Strike you can see coming lands on your brow and deals no damage, and Strikes with your head get +2 damage. When your body falls, your head doesn't (below).
 
 **The head that won't die.** Only your head is hard.
 { #the-head-that-wont-die }
 
-- **Seeing it coming.** You can't see a Strike coming from a Concealed foe, or any Strike while you're Blinded or Stunned. Your head doesn't stop Areas, poison, hazards or gambits either.
-- **With your head.** Any Unarmed Strike at Close can be made with your head, whatever style it comes from. *Headbutt* and *Forehead Beam* always are. A blow with your head is [Blunt](equipment.md#attack-tags).
-- **When your body falls.** At 0 HP you're defeated and take a Wound, like anyone. In any Form, you're also *just a head*.
-- **Just a head.** Nothing can hurt you. You gain Flame each round as usual, and at the end of the round you can Press a foe at Close with your teeth, or Gather. You can't move, Strike, clash or use interrupts. If nobody on your side is left standing, the fight is lost.
-- **Alone.** Once a fight, if your body falls and you came with no other heroes, your head Strikes once with its teeth at the end of the round, at a foe at Close or Short. Flame, Guard and Armor count as usual. If it deals 3 × your Tier or more, or drops the foe, you're back on your body as if you'd been Rescued. If not, the fight is lost.
-- **Put back together.** If an ally Rescues you before the fight ends, you also lose the Wound from that fall. After the fight, the Wound stays until you rest.
-- **When your body dies.** Your fourth Wound, or the story, kills your body but not you. Your head can live for three days on its own.
-- **Your own body back.** An ally who can heal, or any doctor, can put you back on your mended body over a long rest. The Wound that killed it is gone. A body that a [Murderous Blade](#murderous-blade) has drunk can't be mended.
-- **A new body.** If your own is dead, you can be sewn onto someone else's in a long rest. A **living** body costs its owner their life: you wake with one Wound, and the GM names one person who'll come looking for them. A body **dead** for three days or less comes back to life, and you wake with two Wounds.
-- **What you keep.** Your Origin, your Attributes, your HP and everything you've learned.
+- **With your head.** Any Unarmed Strike at Close can be made with your head, whatever style it comes from.
+- **Just a head.** At 0 HP you're defeated and take a Wound, but your head fights on, and nothing can hurt it. You gain Flame each round as usual, and at the end of the round you can Press a foe at Close with your teeth, or Gather. You can't do anything else.
+- **Alone.** Once a fight, if you came with no other heroes, your head Strikes with its teeth instead, at Close or Short. If it deals 3 × your Tier or more, or drops the foe, you're back on your body as if you'd been Rescued. If not, the fight is lost.
+- **A new body.** If your body dies, your head lives for three days. A long rest sews it onto another.
 
-**The wall.** The tree is a temple wall, and you hit it with your head. Three studs start three cracks.
+**The wall.** Start at any of the three studs and follow the cracks. Any two keystones open the capstone.
 { #the-wall }
-
-- **Start from any stud.** The left one opens *Headbutt*, the middle one *Take It on the Brow* and *Impervious*, and the right one *Read the Heart* and *Keep Talking*.
-- **Each ability opens the ones its cracks run on to.** Where two cracks meet, either one is enough. Nothing ever closes.
-- **Any two of the three keystones open the capstone.**
-
-The left stud is hitting them with your head, the middle is stopping them with it, and the right is living on as just a head. *Stone Brow* joins the left to the middle and *Meridian Block* joins the middle to the right, so you can change your mind on the way up.
 
 ???+ info "Tree diagram"
 
@@ -804,6 +796,16 @@ The left stud is hitting them with your head, the middle is stopping them with i
 
 **An example.** Pell, a Tier III monk, is held on a bridge by a captain with a two-handed sword. The captain swings with 7 Flame and rolls a total of 17: a hit. Pell spends 2 Flame and puts his face in the way. With *Flat Against the Studs* a total of 15 or more is a blow at the head, so he takes nothing. With *Callused Scalp* the captain takes 2 damage, the sword snaps, and he hits for 2 less from now on. A knife from a hidden thief then drops Pell to 0 HP, because he never saw it. His head rolls to a stop against the captain's boot. At the end of the round it bites him.
 
+??? note "Fine print"
+
+    - **Seeing it coming.** You can't see a Strike coming from a Concealed foe, or any Strike while you're Blinded or Stunned. Your head doesn't stop Areas, poison, hazards or gambits either.
+    - **Blows with your head** are [Blunt](equipment.md#attack-tags). *Headbutt* and *Forehead Beam* are always made with it.
+    - **While you're just a head,** in any Form, you can't move, Strike, clash or use interrupts. If nobody on your side is left standing, the fight is lost.
+    - **Put back together.** If an ally Rescues you before the fight ends, you also lose the Wound from that fall. After the fight, the Wound stays until you rest.
+    - **When your body dies.** Your fourth Wound, or the story, kills your body but not you.
+    - **Your own body back.** An ally who can heal, or any doctor, can put you back on your mended body over a long rest. The Wound that killed it is gone. A body that a [Murderous Blade](#murderous-blade) has drunk can't be mended.
+    - **Someone else's body.** A **living** body costs its owner their life: you wake with one Wound, and the GM names one person who'll come looking for them. A body **dead** for three days or less comes back to life, and you wake with two Wounds. You keep your Origin, your Attributes, your HP and everything you've learned.
+
 ??? note "Design note"
 
     The lore is about a head. The old tree gave +1 Armor, took damage off every blade and shrugged off Wounds, which made the whole body hard, and [Diamond Soul](#diamond-soul) does that. Ethan asked for protection that covers only the head, stronger blows with the head, and a life that goes on after the body's death until a new one is found or an ally brings the old one back. The stages of that life are this game's own reading: the comic's manual gives a head four weeks, and another source gives it a year and a day and three days to take over a body. Here an ordinary student gets three days, and the elder's four weeks are a keystone. In the [mock fights](playtest.md#the-head-that-wont-die) the style is worth about what it was.
@@ -818,32 +820,21 @@ The left stud is hitting them with your head, the middle is stopping them with i
 
 You are a furnace. Weeks of herbs and pain have soaked your flesh in hot black Atum. Light it and you're strong enough to throw an ox cart, a house or a ship, for as long as there's food to burn. When the food runs out, it burns you.
 
-**Needs:** **Humans and devils only** (hot black Atum). Find a wandering master. You must eat three or four times as much as anyone else.
-
-**Armour:** Any. With the fire lit, plate weighs nothing.
+**Needs:** **Humans and devils only** (hot black Atum). Find a wandering master.
 
 **Form:** **Kindled Flesh**: you can light the fire in your flesh, and put it out (below). While it's lit, your Unarmed Strikes and thrown objects get +3 damage.
 
 **The furnace.** The strength is all there the moment you light it. So is the hunger.
 { #the-furnace }
 
-- **Light the fire** · Free: while you're in *Kindled Flesh*, once on each of your turns, before you attack, you can light the fire or put it out. You start every fight with it out.
-- **Your strength.** While the fire is lit, you can lift a man in armour at Tier I, an ox cart and its ox at Tier II, a boulder the size of a house at Tier III and a ship from Tier IV. Anything you can lift, you can throw.
-- **Fuel** is the food in your belly, from 0 to 6. While the fire is lit, it burns 1 at the end of each of your turns. If you have none, you're *burning empty*, and you lose HP equal to twice your Tier instead. Armor, vigor and interrupts can't stop it.
-- **It doesn't go out by itself.** In another Form, it keeps burning and you keep the +3 damage and the lifting, but only *Kindled Flesh* can put it out. [Ki Rata](#ki-rata)'s *Single Point* shuts out the strength but not the hunger. The fire goes out when you go down, and when the fight ends.
-- **Eat** · Action: once a turn, in any Form, eat a meal and gain 3 Fuel. You can carry up to three meals into a fight, and they don't count as items.
-- **Combustion.** If the fire takes your last HP, everyone at Close, friend or foe, takes damage equal to twice your Tier.
-- **What you ate today.** If you ate your fill, three or four times what anyone else does, you start with 4 Fuel and three meals. If you ate as much as everybody else, you have 1 Fuel and no meals. If you ate nothing, you have neither.
-- **Who pays for it.** Eating your fill takes at least 1 dot of Resources (see [Merits](beyond-combat.md#merits)), somebody to feed you, or a [roll](beyond-combat.md#the-action-roll) each day to find the food. If it fails, you eat as much as everybody else.
+- **Light the fire** · Free: once on each of your turns, before you attack, you can light the fire or put it out. You start every fight with it out.
+- **Your strength.** While it's lit, you can lift and throw a man in armour at Tier I, an ox cart at Tier II, a boulder the size of a house at Tier III and a ship from Tier IV.
+- **Fuel** is the food in your belly, from 0 to 6. You start with 4 if you ate your fill today. While the fire is lit, it burns 1 at the end of each of your turns. If you have none, you're *burning empty*, and you lose HP equal to twice your Tier instead.
+- **Eat** · Action: once a turn, eat a meal and gain 3 Fuel. You bring three meals to a fight if you ate your fill.
+- **Combustion.** If the fire takes your last HP, everyone at Close takes damage equal to twice your Tier.
 
-**The climbing fire.** The tree is one fire. You light it at the bottom, and it climbs to the cart it throws.
+**The climbing fire.** Start with any Tier I flame. Each lights the ones it touches, and any two keystones open the capstone.
 { #the-climbing-fire }
-
-- **Start with any of the five flames at the bottom.** They're all Tier I.
-- **Each flame lights the ones its tips touch.** Where two tips meet, either one is enough. Nothing ever closes.
-- **Any two of the three keystones open the capstone.**
-
-The left is what you throw, the middle is why nobody gets past you, and the right is how you burn. *Ox in the Arms* leads both to throwing and to holding. *Last Meal* burns alone: only *Fire in the Belly* reaches it.
 
 ???+ info "Tree diagram"
 
@@ -886,6 +877,14 @@ The left is what you throw, the middle is why nobody gets past you, and the righ
 
 **Capstone (Tier V, two keystones):** **Ippo Kemon's Fury** · Free: once a fight, while the fire is lit, for the rest of the round you may make a Strike as each of your actions, and each one hurls its target out of the scene if it leaves it bloodied.
 
+??? note "Fine print"
+
+    - **What you ate today.** Your fill is three or four times what anyone else eats. If you ate as much as everybody else, you start with 1 Fuel and no meals. If you ate nothing, you have neither.
+    - **Who pays for it.** Eating your fill takes at least 1 dot of Resources (see [Merits](beyond-combat.md#merits)), somebody to feed you, or a [roll](beyond-combat.md#the-action-roll) each day to find the food. If it fails, you eat as much as everybody else.
+    - **Meals** don't count as items, and you can eat in any Form.
+    - **Burning empty.** Armor, vigor and interrupts can't stop the HP you lose. Combustion hurts friends as well as foes.
+    - **In another Form,** the fire keeps burning and you keep the +3 damage and the lifting, but only *Kindled Flesh* can light it or put it out. [Ki Rata](#ki-rata)'s *Single Point* shuts out the strength but not the hunger. The fire goes out when you go down, and when the fight ends.
+
 ??? note "Design note"
 
     The lore says masters eat three or four times as much as anyone else or burst into flames, and that the oldest stop eating so that their last battle burns up everyone in it. In the first version of this tree hunger was a small bonus you could switch on, and one node took its cost away. Now nothing does. For a short while the strength climbed round by round. Ethan pointed out that the lore says nothing of the kind: the training makes you strong, and that's that. So it's all there at once, and lighting the fire, or leaving it burning in another Form, is your choice. The numbers, eating in the middle of a fight and the rules for lighting the fire are this game's reading. [Pattram Sword Hand](#pattram-sword-hand) is deadly from the first round too, but it tires whatever you do. This style never tires while there's food. It's also a hard one for a beggar: the penniless [Mendicant Knights](#invincible-heavy-crashing-wave) are fond of it, and how they feed it is a story worth telling. The [mock fights](playtest.md#the-furnace) show what a full belly is worth. Later the tree was [tidied up](playtest.md#demon-flips-the-cart-tidied-up). Everything you can throw matters now, small bonuses made way for things you do, and the third keystone lets you win by burning up. On 31 December 2026 the branches became [one climbing fire](playtest.md#demon-flips-the-cart-as-a-climbing-fire), and 37 abilities became 18.
@@ -898,25 +897,20 @@ You can't hit snow. The wind of the blow carries it away. Drift until they're ti
 
 **Needs:** Learned over years by listening to the wind; the Form costs 6 XP.
 
-**Armour:** None. You weigh almost nothing, so you can't carry any weight.
+**Armour:** None. You can't carry any weight.
 
 **Form:** **Light Body**: you weigh almost nothing. Difficult features never slow you, and you can stand on water, branches, banners or falling debris. You have +1 Defense, but your Strikes deal half damage. You gather Drift when you move and when attacks miss you, and spend it all on one heavy Strike (below).
 
 **Drift and weight.** You're light until you choose to be heavy, and heavy only for a moment.
 { #drift }
 
-- **Drift.** You gain 1 for each band you move on your own turn, up to 2 a turn. Out and back counts, but teleporting or being moved doesn't. You can hold up to 3. You start each fight with none and lose what's left when it ends.
-- **Blows carry you.** When an attack misses you, you gain 1 Drift. Once a round, you can also move one band for free when it does, ignoring Withdraw.
+- **Drift.** You gain 1 for each band you move on your own turn, up to 2 a turn, and 1 when an attack misses you. You can hold up to 3. You start each fight with none.
+- **Blows carry you.** Once a round, when an attack misses you, you can also move one band for free, ignoring Withdraw.
 - **The crash.** When you make a Strike, you can take your weight back before you roll. It deals full damage, plus 2 for each Drift if you have at least 3. Hit or miss, all your Drift is spent.
-- **Solid.** After a crash you're solid until the start of your next turn: you lose the Form's Defense, take −1 Defense on top, and can't gain Drift. If you're also Overextended, only the bigger penalty counts.
-- **Nowhere to go.** A miss gives you nothing while you're Prone, Immobile or held, or in a tight space such as a stairwell or a packed crowd.
+- **Solid.** After a crash you're solid until the start of your next turn: you lose the Form's Defense, take −1 Defense on top, and can't gain Drift.
 
-**A snowflake, not branches.** Start in the middle and grow outward: each ability opens the ones it's joined to.
+**The snowflake.** Six arms grow out from the middle, joined in a ring at Tier II. Any two keystones open the capstone.
 { #the-snowflake }
-
-- **Six arms.** Each has four abilities, one for each Tier from I to IV, and a keystone at its tip. You can grow several at once.
-- **The ring.** The six arms are joined at Tier II. An ability there also opens from the Tier II ability on either side of it, so you can cross to the next arm in either direction.
-- **Nothing ever closes,** and any two of the six keystones open the capstone.
 
 ???+ info "Tree diagram"
 
@@ -980,6 +974,13 @@ You can't hit snow. The wind of the blow carries it away. Drift until they're ti
 
 **Capstone (Tier V, two keystones):** **Bamboo Grove** · Free: you can't be pinned, grabbed, made Immobile or Prone. Once a fight, on your turn, mock your foes and bound away as the master did in the grove: move to any band and become light again, and until the start of your next turn every attack against you misses.
 
+??? note "Fine print"
+
+    - **Counting Drift.** Out and back counts, but teleporting or being moved doesn't. You lose what's left when the fight ends.
+    - **Nowhere to go.** A miss gives you nothing while you're Prone, Immobile or held, or in a tight space such as a stairwell or a packed crowd.
+    - **Solid and Overextended.** Only the bigger penalty counts.
+    - **The ring.** An ability at Tier II also opens from the Tier II ability on either side of it, so you can cross to the next arm in either direction.
+
 ??? note "Design note"
 
     The lore has a master nobody could touch, and never shows one killing with this art. The old tree was a third heavy attacks, which is the opposite of weightless, and nothing tied them to the rest. Drift does. Taking your weight back at full speed is Ethan's idea and this game's own reading, not something the lore says. Drift adds nothing below 3 so that floating and then crashing beats crashing every turn.
@@ -992,27 +993,23 @@ You can't hit snow. The wind of the blow carries it away. Drift until they're ti
 
 You decide that someone has to die, and you say so. Then you draw, and hold, and everyone waits. The air shivers, your foe grows desperate, stone stops mattering. You can let go whenever you like: early is a good shot, and late is a legend.
 
-**Needs:** A heavy Bow: a great bow. Taught by Peregrine Knights; a student swears to protect the King's Road.
-
-**Armour:** Any. Peregrine Knights shoot in full armour.
+**Needs:** A heavy Bow: a great bow. Taught by Peregrine Knights.
 
 **Form:** **Drawn Breath**: your Bow Strikes reach Long, and you have *Judge*, *Draw* and *Hold* (below).
 
 **Judgment and the held draw.** One foe, one arrow, and as long as you can bear it.
 { #judgment-and-the-draw }
 
-- **Judge** · Free: once on your turn, name a foe you can see, and say what it has done. It's your one judged foe until it falls or you judge another. Judging another while you hold a draw drops your Hold to 1.
-- **Draw** · Press: once a turn, instead of a Press, gain 2 Flame and 1 *Hold*. Hold can't go above your Tier + 1, or above 4, but you can Draw to keep it there.
+- **Judge** · Free: once on your turn, name a foe you can see, and say what it has done. It's your one judged foe until it falls or you judge another.
+- **Draw** · Press: once a turn, instead of a Press, gain 2 Flame and 1 *Hold*, up to your Tier + 1 (at most 4). If you don't Draw on your turn, your Hold is gone when it ends.
 - **Hold 1, the string sings.** Your next Strike with the bow reaches Extreme and gets +2 damage.
-- **Hold 2, your foe knows.** It gets +4 damage instead. While you hold, the foe you judged has Hatred of you.
-- **Hold 3, the air shivers.** It gets +8 damage instead, and ignores cover. While you hold, anything shot or thrown at you or an ally at Close to you takes a curse.
-- **Hold 4, stone stops mattering.** It gets +12 damage instead, and ignores Armor. There's no roll and no clash: it hits, and it's a crit.
-- **Letting go.** Your next Strike spends all your Hold, hit or miss. Against anyone but the foe you judged it counts as Hold 1. Any other attack you make wastes your Hold.
-- **The strain.** If you don't Draw on your turn, your Hold is gone when it ends. While you hold you can't Sprint, Rush or Withdraw. A hit for twice your Tier or more costs you 1 Hold. Being Stunned or knocked Prone costs you all of it.
-- **Guilty.** A Guilty foe always deserves it. A Wall of Throne's [*Tenets*](disciplines.md) give this mark. A foe you've judged also becomes Guilty when you see it attack someone who is bloodied, Prone, Stunned, Immobile or not fighting at all.
-- **The wrong judgment.** If you shoot a judged foe who did nothing to deserve death, or who had already given up, you can't Judge, and your Hold can't go above 1, until you've made amends to whoever you wronged. The GM should warn you before you let go.
+- **Hold 2, your foe knows.** It gets +4 damage instead, and the foe you judged has Hatred of you.
+- **Hold 3, the air shivers.** It gets +8 damage instead and ignores cover, and anything shot or thrown at you or an ally at Close to you takes a curse.
+- **Hold 4, stone stops mattering.** It gets +12 damage instead, ignores Armor and hits with no roll and no clash, as a crit.
+- **Letting go.** Your next Strike spends all your Hold, hit or miss. Against anyone but the foe you judged it counts as Hold 1.
+- **The strain.** While you hold you can't Sprint, Rush or Withdraw. A hit for twice your Tier or more costs you 1 Hold. Being Stunned or knocked Prone costs you all of it.
 
-**How it climbs.** The tree is the bow itself, and you draw it back one string at a time. The four strings are the four stages of Hold. Each has a side for the hand on the bow and a side for the hand on the string, and one node from each hand opens the next string, whichever two they are. One keystone from each hand lets go. Nothing closes, so you can learn as much of a string as you like.
+**The bow.** One ability from each hand opens the next string, and one keystone from each hand opens the capstone.
 { #the-drawn-bow }
 
 ???+ info "Tree diagram"
@@ -1055,6 +1052,13 @@ You decide that someone has to die, and you say so. Then you draw, and hold, and
 
 **An example.** Sefa is a Tier III knight with *Say It Aloud*. A slaver captain with Guard 6 and 22 HP stands behind a stone wall, and Sefa judges it, out loud. It has to come one band closer or back off one, and it starts to climb. She has 4 Flame. She Draws (Hold 1, 6 Flame) and Gathers (7). Next turn she Draws again (Hold 2, 10 Flame with what a new turn gives), and the captain is over the wall and coming for her, with a curse on every blow it aims at anyone else. Her friends meet it halfway. On the third turn the air shivers: Hold 3. She could wait one more turn and leave nothing to chance. She lets go with all 10 Flame, +8 damage from the draw and 5 of her own. That's a Declared Strike, so it deals 3 more for her Tier: 26 damage if it hits, less the captain's Armor of 1. The captain never reaches her.
 
+??? note "Fine print"
+
+    - **The oath.** A student swears to protect the King's Road.
+    - **Keeping your Hold.** At the most you can hold, Draw again to keep it there. Judging another foe while you hold drops your Hold to 1. Any attack but a Strike with the bow wastes your Hold. The Hatred and the curse last only while you hold.
+    - **Guilty.** A Guilty foe always deserves it. A Wall of Throne's [*Tenets*](disciplines.md) give this mark. A foe you've judged also becomes Guilty when you see it attack someone who is bloodied, Prone, Stunned, Immobile or not fighting at all.
+    - **The wrong judgment.** If you shoot a judged foe who did nothing to deserve death, or who had already given up, you can't Judge, and your Hold can't go above 1, until you've made amends to whoever you wronged. The GM should warn you before you let go.
+
 ??? note "Design note"
 
     The comic's knight decides that it's "right and proper to slay this man", climbs for three days, holds the draw for minutes "anguished with concentration", and lets go once. The old tree made that an action with a bonus. Now the waiting is the exciting part, because each turn of it changes the fight, and you choose when to stop. The stages, the Hatred, the shivering air and the amends are this game's own reading. Drawing takes the place of your Press, so a drawn bow still feeds your Flame, but it does nothing to your foe's Guard. It's at its best with friends who keep the foe away (see the [mock fights](playtest.md#the-held-arrow)). Guns have their own style, [Vertigo Bullet](#vertigo-bullet), and share nothing with this one.
@@ -1069,7 +1073,7 @@ You decide that someone has to die, and you say so. Then you draw, and hold, and
 
 Twenty-five ways to hone the soul, written down by a madman. Your skin turns blades, and you can see the flaw in anyone you look at. You can see your own just as clearly, and you can't stop looking.
 
-**Needs:** One of the eighty-eight copies of the manual. Each time you look deeper, it costs you something human for good, and the capstone costs you a piece of your body (see *What it costs*). The path is meant to break you.
+**Needs:** One of the eighty-eight copies of the manual. Each deeper look costs you something human for good (see *What it costs*).
 
 **Armour:** None. Your skin turns blades. Covering it up would be a flaw.
 
@@ -1078,23 +1082,14 @@ Twenty-five ways to hone the soul, written down by a madman. Your skin turns bla
 **The eye that can't close.** You see every flaw there is, theirs and yours.
 { #the-eye }
 
-- **Clarity.** At the start of each of your turns, choose how clearly to look, from 0 to 3. That's your Clarity until your next turn. In another Form it's 0.
-- **What you see in them.** Your Strikes deal 2 extra damage for each point of Clarity, except against anyone else who has read the manual.
-- **What you see in yourself.** Each time you miss an attack, and the first time each round a foe's attack takes HP from you, you lose HP equal to your Clarity. Nothing reduces it, and it can defeat you. An attack on several foes misses only if it misses the first of them.
-- **A clear moment.** Some nodes give you one. Your next Strike counts your Clarity as 1 higher and uses it up, hit or miss. You can only hold one, and it does nothing in another Form. The eye still hurts you by the Clarity you chose.
+- **Clarity.** At the start of each of your turns, choose how clearly to look, from 0 to 3. That's your Clarity until your next turn.
+- **What you see in them.** Your Strikes deal 2 extra damage for each point of Clarity.
+- **What you see in yourself.** Each time you miss an attack, and the first time each round a foe's attack takes HP from you, you lose HP equal to your Clarity. Nothing reduces it, and it can defeat you.
+- **A clear moment.** Some nodes give you one. Your next Strike counts your Clarity as 1 higher and uses it up, hit or miss.
 - **Unmarked.** You're unmarked until a foe's attack takes HP from you. Then you're marked until the end of your next turn.
-- **It stops closing.** Once you've looked into the fourth eye, the lowest Clarity you can choose is 1.
 
-**Eyes within eyes.** You look into an eye, and inside its pupil is another one, four deep.
+**Eyes within eyes.** Any two purities in an eye open the next one in, and any three keystones open the capstone.
 { #eyes-within-eyes }
-
-- **Start anywhere in the first eye.** It has eight purities, all Tier I.
-- **Any two purities in an eye open its pupil.** Then you can learn from the next eye, once you have its Tier.
-- **Looking deeper has a price.** The first time you learn from the second eye, the third and the fourth, you give up something human. Stay in the first eye, and you give up nothing.
-- **The fourth eye holds the keystones.** Any three of them open the Last Purity.
-- **Nothing ever closes.** You can always go back to an earlier eye.
-
-Each eye mixes four kinds of purity. Follow one of them down, or mix them at every depth.
 
 | Purity | First eye | Second eye | Third eye | Fourth eye |
 | --- | --- | --- | --- | --- |
@@ -1165,6 +1160,13 @@ Each eye mixes four kinds of purity. Follow one of them down, or mix them at eve
 
 **Capstone (Tier V, three keystones):** **Yebn Bal Pura's Last Purity** · Free: once a story, for the rest of the fight, your Clarity is 5, the eye can't hurt you, and you're immune to every status, because there's nothing left in you to find. Learning it costs you a piece of your body.
 
+??? note "Fine print"
+
+    - **Clarity** is 0 in another Form. Its extra damage doesn't count against anyone else who has read the manual. Once you've looked into the fourth eye, the lowest you can choose is 1.
+    - **Missing.** An attack on several foes misses only if it misses the first of them.
+    - **Clear moments.** You can only hold one, and it does nothing in another Form. The eye still hurts you by the Clarity you chose.
+    - **Kinds of purity.** Each eye mixes four. Follow one of them down, or mix them at every depth. Stay in the first eye, and you give up nothing human.
+
 ??? note "Design note"
 
     The lore says the book frees its readers from poison, disease and age, turns blades on their skin, and makes them so aware of their own imperfections that it destroys them. Its author, Yebn Bal Pura, cut away much of his own body and starved. The lore also says that a reader can learn where anyone is most vulnerable. The tree used to list the immunities and leave the madness to a Flaw on the sheet. Now both halves are one thing: the eye, and how clearly you dare to look each turn. Clarity, the list of things you give up and the piece of your body are this game's own reading. In the [mock fights](playtest.md#the-eye-that-cant-close), choosing each turn beats staring as hard as you can. The tree was [tidied up](playtest.md#twenty-five-purities-tidied-up) later that month: you can put the pain off or turn it on a foe, but no node switches the eye off for free. On 31 December 2026 its four branches became [four eyes, one inside the other](playtest.md#twenty-five-purities-as-eyes-within-eyes). With the First and the Last, there are exactly twenty-five purities now.
@@ -1175,31 +1177,22 @@ Each eye mixes four kinds of purity. Follow one of them down, or mix them at eve
 
 Thirteen hidden clans, and each does one thing better than anyone alive. You belong to one of them. Its art is your obsession and it never fails you. Everything else you know, you stole, and a stolen trick only works properly once.
 
-**Needs:** Initiation into one of the thirteen hidden clans, and its clan law. This tree is a web, so it's climbed differently (below).
+**Needs:** Initiation into one of the thirteen hidden clans, and its clan law.
 
 **Armour:** Light. Nobody hides in plate.
 
 **Form:** **Clan Initiate**: at the start of a fight you may begin Concealed. Your first Strike from concealment ignores Guard. You have your clan's obsession, and its tricks are always fresh (below).
 
-**Clans, tricks and obsession.** One thing you do better than anyone, and a bag of surprises.
+**Clans, tricks and obsession.** You belong to one clan for life, and learn its trick free with this Form.
 { #clans-and-tricks }
 
-- **Your clan.** When you learn this Form you're initiated into one clan, for life. You learn that clan's trick with it, free.
-- **Your obsession.** It's your clan's line in the table below. You have it while you're in this Form, it costs no XP, and each step adds to the ones before.
-- **Tricks.** A node that names a clan (*Viper trick*) is a trick. What comes after *From Tier II* works for anyone of that Tier who knows it. What comes after *First time* happens only while the trick is fresh. The rest works every time.
+- **Your obsession.** It's your clan's line in the table below. You have it while you're in this Form, and each step adds to the ones before.
+- **Tricks.** A node that names a clan (*Viper trick*) is a trick. What comes after *First time* happens only while the trick is fresh.
 - **Fresh or known.** Every trick is fresh when a fight starts. Once you've had the good of its *First time*, it's known until the fight ends.
-- **Your own clan's tricks are always fresh** while you're in this Form. A line that starts with a clan's name (*Viper:*) works only for that clan, in this Form.
-- **Clan law.** Teach, sell or explain your clan's secrets to an outsider, and your clan will kill you for it.
-- **Stealing.** You learn another clan's tricks from a traitor, a stolen scroll or a corpse. The first time each session someone sees you use one in a fight and gets away, the GM gains 1 Doom, and that clan starts looking for you.
+- **Stealing.** The first time each session someone sees you use another clan's trick in a fight and gets away, the GM gains 1 Doom, and that clan starts looking for you.
 
-**How the web works.** Thirteen clans stand in a ring, and you start in yours.
+**The web.** You can learn the trick of any clan next to one whose trick you know. The centre opens once you know six clans' tricks and have your clan's secret or a treasure.
 { #the-web }
-
-- **Steal from next door.** Each clan has two neighbours, one on either side. You can learn the trick of any clan next to one whose trick you know, so you work your way round the ring from your own.
-- **Your clan's secret** is a Tier IV keystone. Only someone born to that clan's art can learn it, so nobody else ever will.
-- **Treasures.** Four clans guard one: Wasp, Viper, Fox and Stone Beetle. Anyone can steal it. You need that clan's trick, then the Tier III step, then the treasure itself, a Tier IV keystone.
-- **The centre** opens once you know the tricks of six clans, counting yours, and have your own secret or a treasure.
-- **The ring runs:** Moth, Bat, Wasp, Panther, Toad, Viper, Scorpion, Wolf, Fox, Centipede, Lizard, Stone Beetle, Spider, and back to Moth.
 
 | Clan | Obsession | From Tier III | At Tier V |
 | --- | --- | --- | --- |
@@ -1275,6 +1268,14 @@ Thirteen hidden clans, and each does one thing better than anyone alive. You bel
 **Capstone (Tier V, one keystone and the tricks of six clans):** **The Thirteenth School** · Strike: once a fight, vanish and reappear at Close to any foe: Strike it with your whole Flame, ignoring Guard and Armor. If it drops, become Concealed again. Every trick you know is fresh again.
 
 **An example.** Ansa is a Tier III Viper with *Coated Edge* and *Paralysing Dose*. Ansa also knows *Fox Whisper*, and got to it round the ring, by way of the Scorpions and the Wolves. A duellist has them cornered. Ansa throws a voice, the duellist's own master calling from the door, and the duellist looks round, Exposed. That was the *First time*, so for the rest of this fight the voice only spoils an attack. Ansa cuts: the blade is coated, so the duellist is Poisoned for 2 a turn, and loses 2 Flame. The poison is a Viper's own art. It will do that again next turn. The *Paralysing Dose* is a Viper's own too, but it Stuns each foe only once a fight. If the duellist lives to tell people about the voice, the Fox clan will want to know who has been using it.
+
+??? note "Fine print"
+
+    - **Your own clan's tricks** stay fresh only in this Form. A line that starts with a clan's name (*Viper:*) works only for that clan, in this Form. What comes after *From Tier II* works for anyone of that Tier who knows the trick.
+    - **Clan law.** Teach, sell or explain your clan's secrets to an outsider, and your clan will kill you for it. You learn another clan's tricks from a traitor, a stolen scroll or a corpse.
+    - **Your clan's secret** is a Tier IV keystone. Only someone born to that clan's art can learn it.
+    - **Treasures.** Four clans guard one: Wasp, Viper, Fox and Stone Beetle. Anyone can steal it. You need that clan's trick, then the Tier III step, then the treasure itself, a Tier IV keystone.
+    - **The ring runs:** Moth, Bat, Wasp, Panther, Toad, Viper, Scorpion, Wolf, Fox, Centipede, Lizard, Stone Beetle, Spider, and back to Moth. Your own clan counts as one of the six for the centre.
 
 ??? note "Design note"
 
@@ -1362,26 +1363,19 @@ An art of healing and medicine first. Its doctors re-align the Atum with precise
 
 **Needs:** A copy of the Blood Flower Manual or a doctor of the order to teach you, and the oath.
 
-**Armour:** Light. Doctors dress for the road and keep their fingers free.
+**Armour:** Light. Doctors dress for the road.
 
 **Form:** **Healing Press**: once a turn, an ally at Close you Press (no roll) regains vigor equal to your Tier + 1. You can press your own points instead, and regain vigor equal to your Tier. Like any Press, it gives you 2 Flame.
 
 **The oath: do no harm.** Everyone who learns this style swears it.
 { #the-doctors-oath }
 
-- **While you keep it**, any foe you drop in this Form is knocked out, not killed. Each foe you drop or put to sleep gives you **Mercy**: the next time you heal with this style, you or one ally regains your Tier more. You hold one Mercy at a time, and it's gone when the fight ends.
-- **Using a Forbidden Point breaks it**, hit or miss. That means any gambit or active in the Forbidden Points. Learning one is safe. You lose Mercy, and Healing Press and the whole Blood Flower Manual stop working until the end of your next long rest.
-- **Killing with one** also turns the order against you. Until you make amends, *Walk On* finds you no shelter and no news, and you can't learn anything new above the ground.
-- **Renouncing it** is for good, whenever you like. You never gain Mercy again and your healing works at half strength (round down, at least 1), but Forbidden Points cost you nothing but Flame. That's the fallen doctor.
+- **While you keep it**, any foe you drop in this Form is knocked out, not killed. Each foe you drop or put to sleep gives you **Mercy**: the next time you heal with this style, you or one ally regains your Tier more.
+- **Using a Forbidden Point breaks it**, hit or miss. You lose Mercy, and Healing Press and the whole Blood Flower Manual stop working until the end of your next long rest.
+- **Renouncing it** is for good. You never gain Mercy again and your healing works at half strength, but Forbidden Points cost you nothing but Flame.
 
-**One plant.** The tree is a single medicinal plant, and the Form is the ground it stands in.
+**One plant.** Each ability opens the ones it's joined to: leaves to heal, roots to harm. Any two keystones open the capstone.
 { #the-plant }
-
-- **Start at the ground.** Five leaves grow just above it and two roots just below, all Tier I. Healing Press opens all seven.
-- **Each ability opens the ones it's joined to.** One is enough, even where two lines meet.
-- **Grow up to heal.** The leaves on the left are how you save people. The ones on the right are how you stop a fight without killing. They meet in the middle, and *Two Hands* opens both flowers.
-- **Dig down to harm.** The roots are the Forbidden Points. They never join the leaves.
-- **Nothing ever closes,** and any two of the three keystones open the capstone.
 
 ???+ info "Tree diagram"
 
@@ -1429,6 +1423,13 @@ Every gambit and active here breaks [the oath](#the-doctors-oath).
 
 **Capstone (Tier V, two keystones):** **Blood Flower Bloom** · Action: once a story, restore yourself and every ally in the scene to full HP, clear all statuses, and remove one Scar from someone. It's healing, so a broken oath stops it, and a fallen doctor restores half of each person's HP instead.
 
+??? note "Fine print"
+
+    - **Mercy.** You hold one at a time, and it's gone when the fight ends.
+    - **A Forbidden Point** is any gambit or active in the Forbidden Points. Learning one is safe.
+    - **Killing with one** also turns the order against you. Until you make amends, *Walk On* finds you no shelter and no news, and you can't learn anything new above the ground.
+    - **The fallen doctor.** You can renounce the oath whenever you like. Half strength rounds down, to at least 1.
+
 ??? note "Design note"
 
     The oath only means something if the killing points are real, so they're in the tree and every doctor could learn them. *Three Points* works only on statuses from this style, so allies can't fill in the third for you.
@@ -1449,20 +1450,14 @@ A shard of the shattered Worldstone teaches your body to be as hard as it is. Bl
 
 **Form:** **Gem Skin** (stance): +3 Armor while active, but your Strikes deal half damage. You start a fight with it on. Turning the skin off, or back on, is free, once on each of your turns, before you attack. [Changing](#change-form) to Gem Skin from another Form, or away from it, still costs an action.
 
-**The gem skin.** Everything in this tree comes from being hard, and being hard has one price.
+**The gem skin.** Being hard has one price, and nothing in this tree takes it away.
 { #the-gem-skin }
 
-- **The price.** Half damage rounds up. Nothing in this tree takes the price away.
-- **Sorcery** is anything made with the Art, black flame, or magical fire, light or cold, whether it's a Strike, a gambit or an Area. A blade, a fist or a bullet isn't. If it isn't clear, the GM decides. Most fighters [can't parry it](combat.md#you-cant-parry-a-lie). You can.
-- **Lending it.** A borrowed skin works like your own: +3 Armor, Strikes that deal half damage, and the wearer can turn it off or on once on each of their turns, before they attack. You can only lend it to someone willing. No one wears two, except you, if *One Stone* gives you a second.
+- **Lending it.** A borrowed skin works like your own: +3 Armor, Strikes that deal half damage, and the wearer can turn it off or on. You can only lend it to someone willing, and no one wears two.
+- **Sorcery** can't be [parried](combat.md#you-cant-parry-a-lie) by most fighters. You can.
 
-**A shard, not branches.** The tree is one shard of the Worldstone, cut into facets. There are no lines to follow: a facet opens every facet it touches.
+**The shard.** Start with any Tier I facet. Each opens every facet it touches, and any two keystones open the capstone.
 { #the-shard }
-
-- **Start at the base.** The Form is the base of the shard, and the five Tier I facets all touch it.
-- **Up, down or sideways.** Once you know a facet, you can learn any facet that shares an edge with it, if you've reached its Tier. Its Needs list them.
-- **Left** is how hard you are, **the middle** is who shares it, and **right** is what you stop with it.
-- **Nothing ever closes,** and any two of the three keystones open the capstone.
 
 ???+ info "Tree diagram"
 
@@ -1506,6 +1501,12 @@ A shard of the shattered Worldstone teaches your body to be as hard as it is. Bl
 
 **Capstone (Tier V, two keystones):** **The Worldstone Whole** · Action: once a story, you stop being the shard's student and become its vessel. For the rest of the fight, nothing below your Tier can hurt you or any ally within Short, and everything else deals half damage to you. Any foe whose Strike hits you takes damage equal to your Tier, ignoring Armor. Your Strikes deal no damage until the fight is over.
 
+??? note "Fine print"
+
+    - **Half damage** rounds up.
+    - **A borrowed skin** can be turned off or on once on each of the wearer's turns, before they attack. *One Stone* can give you, and only you, a second skin.
+    - **What sorcery is.** Anything made with the Art, black flame, or magical fire, light or cold, whether it's a Strike, a gambit or an Area. A blade, a fist or a bullet isn't. If it isn't clear, the GM decides.
+
 ??? note "Design note"
 
     The lore says that communing with the shard hardens body and mind, that the skin turns to gem, and that the user strikes feebly until they let it go. Throwing the hardness at sorcery, and lending it to others, are this game's own reading. The old tree stored up force and burst out of the skin, which let a fighter hit in full and still be hard on every foe's turn. That's gone, and so is its second stance, *Razor Facets*: both were ways around the price. In December 2026 Ethan asked for the tree to help you as much as it helps your friends, because a third of it did nothing for someone fighting alone. Now almost every node that guards an ally guards you too, and the price is still the price: nothing here makes your Strikes hit harder while you're hard. Later that month its three branches of 34 nodes became one shard of 19 facets that open whatever they touch: twelve nodes were folded into others and three were dropped (see the [mock fights](playtest.md#diamond-soul-as-a-shard)).
@@ -1516,20 +1517,20 @@ A shard of the shattered Worldstone teaches your body to be as hard as it is. Bl
 
 The road never ends, so neither do you. Pilgrims hit lightly, lose often and get up again, and whoever beats them once has taught them something. One famous master lost both arms to a junior Ki Rata monk in three moves. The order still tells that story, because it's a lesson.
 
-**Needs:** Join the wandering order of pilgrims, troubadours and merchants. You fight with what you carry on the road: a staff, a spear, a blade or your bare hands.
+**Needs:** Join the wandering order of pilgrims, troubadours and merchants. You fight with a staff, a spear, a blade or your bare hands.
 
 **Armour:** Light. You wear what you can walk in all day.
 
 **Form:** **Road Stance**: moving a band on your own turn earns you a Mile, and you can hold up to 5. When a hit damages you, you can spend Miles to take 1 less damage for each. When a foe's Strike hits you, you learn its Lesson: you get +1 Defense against that foe.
 
-**Miles and Lessons.** You earn Miles on the road and Lessons the hard way.
+**Miles and Lessons.** Both are gone when the fight ends, except the Lesson of a foe that defeated you.
 { #miles-and-lessons }
 
-- **Miles.** You earn only 1 a turn, or 2 if you spend an action to Sprint. Your free move, a Withdraw and a Rush count. Going back over a band you've crossed this turn, teleporting, being moved and moving on someone else's turn don't. You start each fight with none and lose what's left when it ends. One you have no room for still counts as earned.
-- **Lessons.** You learn one for each foe, and a mob counts as one foe. They fade when the fight ends, except for a foe that defeated you.
+- **Miles.** You earn only 1 a turn, or 2 if you spend an action to Sprint.
+- **Lessons.** You learn one for each foe, and a mob counts as one foe.
 - **Songs.** An ally can gain from each song once a round, however many troubadours are singing.
 
-**Many roads, one destination.** Most trees split and join up again. This one doesn't, because no two pilgrims walk the same way. Six roads lead to *The Long Pilgrimage*, and any one keystone opens it. They aren't the same length: the Steep Path is the shortest, and the Long Way Round is the longest. Two roads leave another one partway along. Once roads part they never meet, but nothing closes either, so you can walk back and take a second one. The short trails beside a road end where they end, and the staff trail has the best thing on it.
+**Many roads, one destination.** Six roads split and never meet again, and any one keystone opens the capstone. You can always walk back and take a second road.
 
 ???+ info "Tree diagram"
 
@@ -1606,6 +1607,11 @@ The road never ends, so neither do you. Pilgrims hit lightly, lose often and get
 
 **Capstone (Tier V, one keystone):** **The Long Pilgrimage** · Action: once a story, call in the order: allies of the road arrive at the start of the next round (GM sets them at your Tier − 1).
 
+??? note "Fine print"
+
+    - **What earns a Mile.** Your free move, a Withdraw and a Rush count. Going back over a band you've crossed this turn, teleporting, being moved and moving on someone else's turn don't. You start each fight with none, and one you have no room for still counts as earned.
+    - **The roads** aren't the same length: the Steep Path is the shortest, and the Long Way Round is the longest. Two roads leave another one partway along. The short trails beside a road end where they end.
+
 ??? note "Design note"
 
     The lore gives this style one famous defeat and a road, so those are its two rules. The old Form gave +1 Defense and +1 Armor for moving one band, and nothing else in the tree cared about the road. *Lesson of the Silent Monk* no longer needs a node from Ki Rata, which [stands alone](#always-on) and wouldn't teach it.
@@ -1620,25 +1626,17 @@ The road never ends, so neither do you. Pilgrims hit lightly, lose often and get
 
 Blood tastes of iron. Wake the iron in your weapon and it drinks from everyone it cuts, and shares the life with you. It feeds you for as long as you feed it. It's always hungry, and the hungrier it gets, the harder it hits.
 
-**Needs:** One weapon of iron or steel, bonded to you with your own blood and fed fresh blood at every long rest. It has to touch the wound: a sword, a spear, a claw, a chain, a hammer or a club studded with nails works, swung or thrown. Bows and guns don't, and neither do wood, stone, silver or bare hands.
-
-**Armour:** Any. The weapon doesn't care what you wear.
-
-- **The bond.** Your weapon wakes the first time you feed it your own blood, and only one can be awake at a time. To bond another you have to let the old one starve, and it won't go quietly (the GM decides how). Without your bonded weapon in hand, this Form does nothing.
-- **A drink** is HP equal to your Tier + 1. Vigor and Armor don't stop it.
-- **Feeding it at rest.** At every long rest the weapon must have one drink of fresh blood. Anyone's will do, yours included: whoever gives it starts the next day down that much HP. If nobody feeds it, it feeds on you, and you lose a Wound's worth of HP instead.
-- **Forbidden.** Whoever you kill with it is drunk to the last flame of their soul. They can't be raised, called back as a shade or laid to rest. Once priests and healers know what you carry, they turn you away.
+**Needs:** One weapon of iron or steel that you swing or throw, bonded to you with your own blood. Without it in hand, this Form does nothing.
 
 **Form:** **Drinking Edge**: your weapon has a Hunger from 0 to 3, starting each fight at 0, and your Strikes get +2 damage for each point of it. At the end of your turn, Hunger rises by 1 if you didn't drop a foe this turn. Then, if Hunger is 3, the weapon takes a drink from you or from an ally at Close (you choose which). When you drop a foe, Hunger falls to 0 and you regain HP equal to your Tier.
 
-**The heart.** The tree is a heart with your weapon driven through it. On the left you feed the weapon or starve it, and on the right it feeds you.
+**The weapon.** It's awake, and it has to eat.
+
+- **A drink** is HP equal to your Tier + 1. Vigor and Armor don't stop it.
+- **Feeding it at rest.** At every long rest someone has to give it a drink, and starts the next day down that much HP.
+
+**The heart.** Start on the left with either Tier I ability. Each opens the ones its veins reach across the blade, and any two keystones open the capstone.
 { #the-heart }
-
-- **Start on the left.** Pay it (*Blood Price*) or starve it (*Starve the Blade*). Both are Tier I.
-- **Each ability opens the ones its veins reach,** always on the other side of the blade. Where two veins meet, either one is enough. Nothing ever closes.
-- **Any two of the three keystones open the capstone.**
-
-So you can never only take. At every crossing you choose what to do to the weapon, and then what it gives you back. *Fading Flame* stands furthest off, past another keystone.
 
 ??? note "Design note"
 
@@ -1687,39 +1685,35 @@ So you can never only take. At every crossing you choose what to do to the weapo
 
 **Capstone (Tier V, two keystones):** **Ten Thousand Fed** · Free: once a fight, Hunger rises to 3 and stays there until the fight ends, even when you drop a foe. At the end of each of your turns the weapon drinks from a foe at Close, and you regain that much HP. It drinks from you or an ally only if no foe is at Close.
 
+??? note "Fine print"
+
+    - **What it can be.** It has to touch the wound: a sword, a spear, a claw, a chain, a hammer or a club studded with nails works. Bows and guns don't, and neither do wood, stone, silver or bare hands.
+    - **The bond.** Your weapon wakes the first time you feed it your own blood, and only one can be awake at a time. To bond another you have to let the old one starve, and it won't go quietly (the GM decides how).
+    - **At a long rest** anyone's blood will do, yours included. If nobody feeds the weapon, it feeds on you, and you lose a Wound's worth of HP instead.
+    - **Forbidden.** Whoever you kill with it is drunk to the last flame of their soul. They can't be raised, called back as a shade or laid to rest. Once priests and healers know what you carry, they turn you away.
+
+
 ## Howl of the Cursed
 
 *Neither internal nor external: a curse, not a school.* Lore: [Howl of the Cursed](../lore/martial-arts/howl-of-the-cursed.md).
 
 Nobody teaches this. Something bit you, or someone cursed you, and now moonlight or a mouthful of the wrong drink turns you into a monster. It hurts. The beast is stronger than you and very hard to put down. Hurt it badly enough, though, and it stops caring who your friends are.
 
-**Needs:** To be cursed: bitten, hexed, or born to it. Settle your trigger, your beast and your craving with the GM. Any weapon, or none.
+**Needs:** To be cursed. Settle your trigger, your beast and your craving with the GM.
 
 **Armour:** Light. Leather stretches over a beast, and plate doesn't.
 
 **Form:** **Cursed Flesh**: once a fight, you can spend your free move to change into your beast. The beast has a Hide with 3 HP per Tier, which takes damage before your own HP does, and its Strikes get +1 damage. When you drop a foe as the beast, the Hide regains HP equal to your Tier.
 
-**The curse.** You choose what it looks like. It decides the rest.
+**The curse.** The rest of this tree works only while you're the beast.
 { #the-curse }
 
-- **What's yours.** Choose a *trigger* (moonlight, a certain liquid, an herb), a *beast* to turn into, and a *craving*: something vile that you have to eat (rot, raw flesh, blood, filth).
-- **Changing.** Your trigger has to touch you, so carry some with you. If it touches you when you don't want it to, you change anyway, and heavy armour bursts and needs mending. The beast can use any weapon you can.
-- **The beast's tree.** Everything else in this tree works only while you're the beast.
-- **The Hide.** Damage comes off your vigor first, then the Hide, then your own HP. Damage that breaks the Hide carries on into your HP. The Hide starts full each time you change.
-- **Mending the Hide.** Healing mends your own HP first and then the Hide, and vigor you gain as the beast counts as healing too. What this tree gives the Hide goes straight to the Hide.
-- **Savage.** When the Hide is at 0 you're still the beast, but you're *savage*. When an attack of yours misses, your claws catch an ally at Close to you, who takes damage equal to your Tier. You choose which, and crew and summoned helpers don't count. If no ally is at Close, you take it yourself.
-- **What counts as a miss.** A Press, Strike, gambit or spell with a roll misses only if it hits none of its targets. Losing a clash isn't a miss.
-- **No way back in a fight.** You stay the beast until you've eaten what you crave, even if you're dropped and get up again. The beast can't [change Form](#change-form).
-- **The craving.** After a fight, nothing gives you back HP, a long rest included, until you eat what you crave. Then you turn human and recover as normal.
+- **Changing.** Your trigger has to touch you, so carry some with you. If it touches you when you don't want it to, you change anyway.
+- **Savage.** When the Hide is at 0 you're still the beast, but you're *savage*. When an attack of yours misses, your claws deal damage equal to your Tier to an ally at Close, or to you if there isn't one.
+- **The craving.** You stay the beast until you eat what you crave. After a fight, nothing gives you back HP until you do.
 
-**The moon.** The tree is one moon, and it fills from left to right.
+**The moon.** Start with any Tier I ability. Each opens the ones it's joined to, and any two keystones open the capstone.
 { #the-moon }
-
-- **Start anywhere in the crescent.** It holds the five Tier I abilities. The moon is half full at Tier II, nearly full at Tier III and full at Tier IV.
-- **Each ability opens the ones it's joined to.** Where two lines meet, either one is enough. Nothing ever closes.
-- **Any two of the three keystones open the capstone.**
-
-High on the moon is how strong the beast is, the middle is how much of you is left, and low is what the curse does to everyone else. *Hackles Up* and *Old Fear* each lead to two different ends, so you can change your mind late.
 
 ??? note "Design note"
 
@@ -1767,13 +1761,24 @@ High on the moon is how strong the beast is, the middle is how much of you is le
 
 **Capstone (Tier V, two keystones):** **The Last Moon**: when you learn this, choose for good which of you wins. *You win*: you don't need your trigger any more, you're never savage, the beast's Strikes get +2 more damage, and you turn human after a fight without eating. *The beast wins*: you start every fight as the beast with half again as much HP in your Hide (round up), but you're always savage, whatever the Hide has left, and It Knows My Name does nothing.
 
+??? note "Fine print"
+
+    - **What's yours.** Choose a *trigger* (moonlight, a certain liquid, an herb), a *beast* to turn into, and a *craving*: something vile that you have to eat (rot, raw flesh, blood, filth). You can be bitten, hexed or born to it.
+    - **As the beast** you can use any weapon you can as yourself, but you can't [change Form](#change-form). Heavy armour bursts when you change, and needs mending.
+    - **The Hide.** Damage comes off your vigor first, then the Hide, then your own HP. Damage that breaks the Hide carries on into your HP. The Hide starts full each time you change.
+    - **Mending the Hide.** Healing mends your own HP first and then the Hide, and vigor you gain as the beast counts as healing too. What this tree gives the Hide goes straight to the Hide.
+    - **Whom you catch.** If several allies are at Close when you're savage, you choose which. Crew and summoned helpers don't count.
+    - **What counts as a miss.** A Press, Strike, gambit or spell with a roll misses only if it hits none of its targets. Losing a clash isn't a miss.
+    - **Until you eat,** not even a long rest gives you back HP, and being dropped and getting up again doesn't change you back. Once you eat, you turn human and recover as normal.
+
+
 ## Vertigo Bullet
 
 *External, the Gun Witches' gun art.* Lore: [Vertigo Bullet](../lore/martial-arts/other-styles.md).
 
 A gun is a fist that arrives early. Gun Witches step inside your guard, put the barrel against your ribs and keep turning round you, until you can't say which way is up or where the next shot is coming from.
 
-**Needs:** One or more guns. The Gun Witches, the fourth order of witches, teach it, or someone who left them. Any Origin.
+**Needs:** One or more guns. Taught by the Gun Witches, or someone who left them.
 
 **Armour:** Light. You have to keep turning round them.
 
@@ -1782,17 +1787,11 @@ A gun is a fist that arrives early. Gun Witches step inside your guard, put the 
 **Vertigo.** You move, and the world moves with you.
 { #vertigo }
 
-- **Counting it.** A foe can have 0 to 3 Vertigo and starts each fight at 0. Every gunfighter adds to the same count, and a mob is one foe. It falls to 0 at the end of a round in which nobody using this style attacked the foe or gave it Vertigo.
-- **Moving a band.** Your free move, a Sprint, a Rush, a Withdraw or a teleport on your own turn all count. Being pushed, or going with a foe you push, doesn't.
-- **Circling.** You can also spend your free move to circle a foe at Close. It counts as moving one band for this style, but you stay in the band and don't need to Withdraw. You can't circle while something stops you moving.
-- **Spending it.** A Strike of yours that makes a foe's Vertigo fall to 0, hit or miss, doesn't get the Form's extra damage.
+- **Counting it.** A foe can have 0 to 3 Vertigo and starts each fight at 0. It falls to 0 at the end of a round in which nobody using this style attacked the foe or gave it Vertigo.
+- **Circling.** You can also spend your free move to circle a foe at Close. It counts as moving one band for this style, but you stay in the band and don't need to Withdraw.
 
-**The grooves.** The tree is the inside of a gun barrel. Three grooves wind out from the muzzle, and the world stands round the rim.
+**The grooves.** Start at the gun and follow a groove outward, or jump to the next groove where a line crosses. Any one keystone opens the capstone.
 { #the-grooves }
-
-- **Start at the gun and follow a groove outward.** Each ability opens the next one on its groove. Gold is the gun as a fist, teal makes foes dizzy, and red is the bullet with a will.
-- **A ricochet is a shortcut.** The first two abilities on every groove also open one further out on the groove beside it: the first opens the fourth, and the second opens the fifth. Gold bounces to teal, teal to red and red to gold.
-- **Any one keystone opens the capstone.** Nothing ever closes, so you can come back and follow another groove.
 
 ???+ info "Tree diagram"
 
@@ -1835,6 +1834,13 @@ A gun is a fist that arrives early. Gun Witches step inside your guard, put the 
 
 **Capstone (Tier V, one keystone):** **The World Turns Round the Gun** · Strike: once a fight, you stop turning and the world does it for you. Every foe within Medium has 3 Vertigo. Then make a Strike that counts as Declared, ignores Armor, and can't be answered by an interrupt.
 
+??? note "Fine print"
+
+    - **Sharing it.** Every gunfighter adds to the same count, and a mob is one foe.
+    - **Moving a band.** Your free move, a Sprint, a Rush, a Withdraw or a teleport on your own turn all count. Being pushed, or going with a foe you push, doesn't. You can't circle while something stops you moving.
+    - **Spending it.** A Strike of yours that makes a foe's Vertigo fall to 0, hit or miss, doesn't get the Form's extra damage.
+    - **Ricochets.** The first two abilities on every groove also open one further out on the groove beside it: the first opens the fourth, and the second opens the fifth. Gold bounces to teal, teal to red and red to gold.
+
 ??? note "Design note"
 
     The lore gives Vertigo Bullet two lines: guns work in arm's reach as precise melee weapons, and a master never has to stop to reload. The Form is those two lines, written for these rules. The Gun Witches as its practitioners are this game's choice; the lore doesn't say who uses it. Vertigo comes from the style's name, and it's the only thing to count: every branch gives it, uses it or spends it. The fist spends it on one heavy Strike, the spinner on their feet leaves foes unable to stand or answer, and a bullet with a will curves while you stay at arm's reach. *Will in the Bullet* answers the old argument that a sword carries its wielder's will and a bullet doesn't. A gunfighter gives up nothing to load, so the free move that everyone else spends on reloading is the one a Vertigo Bullet fighter spends on circling. Guns and bows stay separate: [Shivering Arrow](#shivering-arrow) is for great bows only, and nothing in either tree works with, or needs a node from, the other. On 31 December 2026 the branches became [three grooves that spiral out from the gun](playtest.md#vertigo-bullet-as-a-spiral), and 36 abilities became 18. A barrel's grooves are what make a bullet spin, and they're all alike, so each groove has the same six steps and the same two ricochets.
@@ -1847,20 +1853,16 @@ You and your mount are one fighter with two bodies. The further you ride before 
 
 **Needs:** A mount bonded to you: a warhorse, a motorbike, a car, a monster, a bound shade. Any weapon.
 
-**Armour:** Any. The mount carries it.
-
 **Form:** **Two Bodies, One Road**: each band you ride on your own turn after the first gives you 1 Speed, and you can hold up to 3. Your Strikes deal +1 damage for each Speed. After you Strike, hit or miss, your Speed drops to 0.
 
-**The mount.** A bonded mount adds these to the basic rules for [Mounts](combat.md#mounts).
+**The mount.** Nothing in this tree works unless you're mounted, except nodes that say **Works on foot**.
 { #the-mount }
 
-- **The bond.** You have one bonded mount at a time, and bonding a new one takes a long rest. It has HP equal to 4 + your Tier × 2.
-- **Its nature.** Choose one when you bond. A **machine** has +1 Armor and extra HP equal to your Tier. A **beast** fights by itself: if your Strike or gambit missed this turn, at the end of the turn it deals 1 damage (2 from Tier IV) to a foe at Close, minus Armor. A **shade** rides through walls and ignores Difficult ground, and you can [Hide](combat.md#holding-back) anywhere while you ride it.
-- **Speed.** Riding out and back counts. Teleporting, being pushed and moving on someone else's turn don't. Your Speed drops to 0 if you don't ride on your turn, or you're no longer mounted.
-- **Wrecked.** At 0 HP a bonded mount is wrecked, not dead: it's out of action until you take a long rest.
-- **On foot.** Nothing in this tree works unless you're mounted, except nodes that say **Works on foot**.
+- **The bond.** You have one bonded mount at a time, with HP equal to 4 + your Tier × 2. At 0 HP it's out of action until you take a long rest.
+- **Its nature.** Choose one when you bond. A **machine** has +1 Armor and extra HP equal to your Tier. A **beast** deals 1 damage (2 from Tier IV) to a foe at Close, minus Armor, at the end of a turn in which your Strike or gambit missed. A **shade** rides through walls and ignores Difficult ground, and you can [Hide](combat.md#holding-back) anywhere while you ride it.
+- **Keeping your Speed.** It drops to 0 if you don't ride on your turn.
 
-**How it climbs.** The tree is one road with no end, a figure of eight, and you start where it crosses itself. The top loop is you and the bottom loop is your mount, and each has a way round to the left and a way round to the right. Each stop opens the next, and where the road has two lanes, either one lets you ride on. Both keystones at the far end of a loop open to you from either side of it. The capstone needs both bodies: one keystone from your loop and one from your mount's. Nothing closes.
+**The road.** Start in the middle and ride round either loop: the top is you, the bottom is your mount. One keystone from each opens the capstone.
 { #the-figure-of-eight }
 
 ???+ info "Tree diagram"
@@ -1915,6 +1917,12 @@ You and your mount are one fighter with two bodies. The further you ride before 
 
 **Capstone (Tier V, needs Run Them Down or Off the Edge of the Map + Nothing Kills It or No Horizon):** **Into the Void** · Move: once a fight, ride out of the world into the Void between worlds. You're gone until the start of your next turn, and nothing can touch you. You come back at any band, with as much Speed as you can hold, and your next Strike ignores Guard. Outside a fight, once a story, ride with your companions to any world on the Wheel.
 
+??? note "Fine print"
+
+    - **Bonding** a new mount takes a long rest. These rules add to the basic ones for [Mounts](combat.md#mounts). A wrecked mount isn't dead.
+    - **Speed.** Riding out and back counts. Teleporting, being pushed and moving on someone else's turn don't. Your Speed also drops to 0 when you're no longer mounted.
+    - **Two lanes.** Where the road has two lanes, either one lets you ride on. Both keystones at the far end of a loop open to you from either side of it.
+
 ??? note "Design note"
 
     The lore gives this style one line, so the tree is mostly invented. A few nodes do something different for a machine, a beast and a shade, because Ethan wanted what you ride to matter after you've chosen it. All it supplies is the picture of a rider with one of many kinds of mount. Speed is the style's own rule, and being thrown is its weakness: a foe who Unhorses you takes away the whole tree until you're back in the saddle. For what a master might look like, think of Juggernaut Star's bio-organic motorcycle or the Thorn Knights' steeds of glass and fire. That link is this game's, not the lore's.
@@ -1929,22 +1937,21 @@ Power from humility. You throw the first foe into the second and those two into 
 
 **The name is a joke.** What everyone else sees is drunken brawling, so the masters of this style find it very funny to call it something this grand. The people they beat keep using the name anyway. It saves face: nobody wants to say they lost to a drunk with a bench.
 
-**Needs:** Any weapon or none; most of its knights use whatever is nearest. Taught by Mendicant Knights, who will teach anyone but want to see your purse first.
+**Needs:** Any weapon or none. Taught by Mendicant Knights, who want to see your purse first.
 
 **Armour:** None. Armour is one more thing to cling to.
 
 **Form:** **Rising Tide**: you have *Depth*, *Drink* and *the wave* (below), and the rest of the tree works.
 
-**At your lowest.** The less you have to hold on to, the harder you are to stop.
+**At your lowest.** An ability of this tree works only while your Depth is at least its Tier.
 { #at-your-lowest }
 
-- **Depth** is how low you've sunk. Start at 1 and take away your Burden. Then add 1 for each cup you've drunk this fight, 1 while you're bloodied, and 1 while two or more foes, or a mob, are at Close to you. It's never below 0, or above half your Tier (rounded up) + 2. Half your Depth rounds up.
-- **Going down.** Each ability of this tree works only in Rising Tide, and only while your Depth is at least its Tier: a Tier III ability needs Depth 3. If your Depth drops, it switches off until you sink that low again. A wave runs to its end at the Depth it started with.
-- **Burden** is what you own: 1 for each dot of Resources or Artifact you have (see [Merits](beyond-combat.md#merits)). Anything made to drink from is free, even a relic. Only giving something away for good lowers it.
-- **Drink** · Free: once a turn, have a cup from your own jug, up to three in a fight. Each one after the first takes 1 off all your attack rolls until the fight ends. Wine of Lam and [devil liquor](equipment.md#devil-liquor) count as cups too, on top of what they do.
-- **The wave.** Once a turn, when your Strike hits a foe at Close, you throw it into another foe at Close to it, then both of them into the next. The wave catches as many more bodies as your Depth, with no roll. The first takes 2 damage, the next 3, the next 4 and so on, minus Armor (at least 1). It catches each foe once, but a mob is as many bodies as it has left, and loses one each time. Foes pushed by the same wave don't hit each other.
+- **Depth** is how low you've sunk. Start at 1 and take away your Burden. Then add 1 for each cup you've drunk this fight, 1 while you're bloodied, and 1 while two or more foes, or a mob, are at Close to you. It can't go above half your Tier (rounded up) + 2.
+- **Burden** is what you own: 1 for each dot of Resources or Artifact you have (see [Merits](beyond-combat.md#merits)).
+- **Drink** · Free: once a turn, have a cup from your own jug, up to three in a fight. Each one after the first takes 1 off all your attack rolls until the fight ends.
+- **The wave.** Once a turn, when your Strike hits a foe at Close, you throw it into another foe at Close to it, then both of them into the next. The wave catches as many more bodies as your Depth, with no roll. The first takes 2 damage, the next 3, the next 4 and so on, minus Armor (at least 1).
 
-**Currents, not branches.** Start with any Tier I ability and follow the currents down. Each ability opens the ones it flows into. Where two currents meet, either one is enough, and nothing ever closes. **Needs** says where each one flows from.
+**The currents.** Start with any Tier I ability. Each opens the ones it flows into, and any one keystone opens the capstone.
 { #the-currents }
 
 ???+ info "Tree diagram"
@@ -1995,6 +2002,13 @@ Power from humility. You throw the first foe into the second and those two into 
 
 **Capstone (Tier V, one keystone):** **Weishu Haoyang's Wave** · Action: once a story, at Depth 5 or more and while you have no Burden, sweep every foe in the scene out of it, defeating every mob and Tier I foe and pushing the rest to Extreme.
 
+??? note "Fine print"
+
+    - **Depth** is never below 0, and half your Depth rounds up. If it drops, an ability switches off until you sink that low again. A wave runs to its end at the Depth it started with.
+    - **Burden.** Anything made to drink from is free, even a relic. Only giving something away for good lowers it.
+    - **Other drinks.** Wine of Lam and [devil liquor](equipment.md#devil-liquor) count as cups too, on top of what they do.
+    - **Who the wave catches.** It catches each foe once, but a mob is as many bodies as it has left, and loses one each time. Foes pushed by the same wave don't hit each other.
+
 ??? note "Design note"
 
     The comic gives this style one line, the day Weishu Haoyang threw Kin Kiran and all 130 of her students off a mountain. Everything else here is our own reading, built on what the lore says about its owners: the Mendicant Knights are penniless, drunk and the strongest of the four orders, and one of them taught that the power drawn from ultimate weakness is greater still. Ethan's idea was that owning wealth should weaken the style. The joke in its name is his too. Burden counts dots the sheet already has, so nobody has to keep a purse, and it means a master of this style gives up relics. Later the tree was [tidied up](playtest.md#crashing-wave-tidied-up): small gains of Flame and favours from friends made way for things that depend on how low you've sunk. Then its branches became [currents](playtest.md#crashing-wave-as-currents). Ethan wanted paths into the deep that meet and split the way real currents do. So the tree is a descent, and a fight takes you down it again each time. Against one lone foe there's nobody to throw it into, and that's its other price (see the [mock fights](playtest.md#at-your-lowest)). The drunk in [Pankrash](#pankrash-circle-fighting)'s *Lam Tavern Stance* sways and stays put; this one falls into people.
@@ -2005,28 +2019,23 @@ Power from humility. You throw the first foe into the second and those two into 
 
 Slow exercises, done every day, that set a seal in the body for each element. The first blow of fire, earth, water, wood or metal breaks on its seal, and a master gives it back.
 
-**Needs:** A teacher of the exercises, and time to do them. It's a [companion art](#companion-arts): it works beside any Form except Ki Rata's *Single Point*, and you can learn only one.
+**Needs:** A teacher of the exercises. It's a [companion art](#companion-arts): it works beside any Form except Ki Rata's *Single Point*, and you can learn only one.
 
 **Practice:** **Morning Calisthenics** · Interrupt: when a hit damages you, break your seal of its element. You take 1 less damage and **hold** that element. Your next attack that hits, Press or Strike, lets it go, and lands that element's answer if you know it.
 
-**The five seals.** You have one seal for each element, and each one breaks once a fight.
+**The five seals.** Each one breaks once a fight, and you hold one element at a time.
 
 - **Wood** breaks on living bodies (fists, feet, teeth, claws), staves, arrows and poison.
 - **Fire** breaks on flame, heat, lightning and light.
 - **Earth** breaks on stone, falls, hammers and anything else that crushes or buries.
 - **Metal** breaks on blades, spears, chains and guns.
 - **Water** breaks on water, cold, blood, the Void, the Art, and anything with no element of its own.
-- **When a hit could be two of them** (a burning sword, a stone fist), you choose.
-- **You hold one element at a time.** It stays until an attack of yours hits, or the fight ends. Breaking another seal replaces it.
-- **Mending.** All five seals mend after a fight, once you've had a quiet quarter of an hour for the exercises.
 
-**The circle.** The five elements stand in a circle, and each one opens the next: Wood, Fire, Earth, Metal, Water, then Wood again.
+**The circle.** Your first *Answer* can be any element. After that, each new one is the next round the circle from one you know.
 { #the-circle }
 
-- **Start anywhere.** Your first *Answer* can be any element. After that, each new one is the next round the circle from one you know.
-- **Outer steps.** Each element has one step outside the circle that makes it stronger. It needs only its own element, and it can wait.
 - **Your second element** brings *One Feeds the Other* with it, free.
-- **Closing the circle.** When you know all five, *Each Feeds the Next* is yours for free from Tier III, and at Tier V the centre opens.
+- **All five** bring *Each Feeds the Next* from Tier III, free, and open the centre at Tier V.
 
 ???+ info "Tree diagram"
 
@@ -2080,6 +2089,13 @@ Slow exercises, done every day, that set a seal in the body for each element. Th
 
 **An example.** Vess fights in Sword Law and knows the whole cycle. A devil's claws hit for 6: Vess breaks Wood, takes 5 and holds it. On Vess's turn the Press hits, so Wood goes and Vess gains vigor. Fire is fed now, and Vess breaks it at once, for free. The Strike that follows hits, and the devil takes 2 more damage, straight through its Armor. Earth is fed next, and the hammer that comes back at Vess, or any other hit, will break it.
 
+??? note "Fine print"
+
+    - **When a hit could be two of them** (a burning sword, a stone fist), you choose.
+    - **Holding an element.** It stays until an attack of yours hits, or the fight ends. Breaking another seal replaces it.
+    - **Mending.** All five seals mend after a fight, once you've had a quiet quarter of an hour for the exercises.
+    - **Round the circle.** Wood, Fire, Earth, Metal, Water, then Wood again. The step outside the circle needs only its own element.
+
 ??? note "Design note"
 
     The lore gives this style one short entry, which is about not being hurt the first time. That's too thin for a full tree and too good to be a single node, so it became the first companion art: 45 XP for all of it, about a quarter of a full style. The exercises, the five elements and "only the first time" come from the lore. The answers and the cycle are this game's own. See Playtest results for [how it was measured](playtest.md#five-elements-tidied-up) and [what the circle changed](playtest.md#five-elements-as-a-circle).
@@ -2094,15 +2110,14 @@ Slow exercises, done every day, that set a seal in the body for each element. Th
 
 The angels' art of the long hunt. You choose one quarry, run it down wherever it goes, and take it alive if you can. Nearly all of it is defence, except the breath its masters save up and let go in a single blow.
 
-**Needs:** An angelic order to teach you. Any Origin can learn it, though most who practise it are angels. It's a [companion art](#companion-arts): it works beside any Form except Ki Rata's *Single Point*, and you can learn only one.
+**Needs:** An angelic order to teach you. It's a [companion art](#companion-arts): it works beside any Form except Ki Rata's *Single Point*, and you can learn only one.
 
 **Practice:** **Relentless Pursuit** · Free: at the start of a fight, name one foe you can see as your **Quarry**. While you can see it, your free move toward it ignores difficult features and Withdraw, and you can't be pushed or made Immobile. If it's **Guilty**, you also can't be Dazed, Stunned or knocked Prone. A blow of yours that would drop your Quarry can leave it alive and helpless instead.
 
 **The Quarry.** Everything in this art is about one foe at a time.
 
-- **Guilty** is the same mark that a Wall of Throne's [*Tenets*](disciplines.md) give. Your Quarry becomes Guilty when you see it attack someone who is bloodied, Prone, Stunned, Immobile or not fighting at all, or when the GM agrees it has blood on its hands.
-- **Changing your mind** costs an action while your Quarry still stands. When it falls, or is taken, you name another on your turn for free. Either way you lose any breath you've stored.
-- **Out of sight.** You can't see a Quarry that's Concealed, or anything while you're Blinded. The practice stops until you can, but the foe is still your Quarry.
+- **Guilty.** Your Quarry becomes Guilty when you see it attack someone who is bloodied, Prone, Stunned, Immobile or not fighting at all.
+- **Changing your mind** costs an action while your Quarry still stands. When it falls, you name another on your turn for free.
 
 ???+ info "Tree diagram"
 
@@ -2143,6 +2158,13 @@ The angels' art of the long hunt. You choose one quarry, run it down wherever it
 **Capstone (Tier V, needs Evil-Quelling Fist):** **The Ten-Thousand-Year Evil-Quelling Fist** · Strike: only the oldest masters. Once a story, a Strike at Close against your Quarry that deals damage equal to your max HP. It can't be clashed. On a hit the blast carries on: every other foe behind your Quarry, out to Medium, takes half as much.
 
 **An example.** Oru is a Tier III fighter in Pankrash's *The Circle*, and hunts a slaver who has just cut down a man on his knees. The slaver is Guilty, so no shove or stunning blow will stop Oru on the way. When it turns on one of Oru's friends across the yard, *Run It Down* puts Oru at its side and spoils the blow. Oru moved in and stayed on it, so after two turns they hold 3 breath, as much as a Tier III fighter can. The next Strike hits, all 3 go into it, and the slaver is left with 7 HP. That's under three times Oru's Tier, so next turn 3 Flame and a gambit put it in chains instead of a grave.
+
+??? note "Fine print"
+
+    - **Who can learn it.** Any Origin, though most who practise it are angels.
+    - **Guilty** is the same mark that a Wall of Throne's [*Tenets*](disciplines.md) give. Your Quarry is also Guilty when the GM agrees it has blood on its hands.
+    - **A new Quarry.** One that's taken counts as fallen. Whenever you change, you lose any breath you've stored.
+    - **Out of sight.** You can't see a Quarry that's Concealed, or anything while you're Blinded. The practice stops until you can, but the foe is still your Quarry.
 
 ??? note "Design note"
 

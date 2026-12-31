@@ -481,6 +481,9 @@ def parse_trees(docs, fname, kind):
     trees = []
     for head, body in sections(text, 2):
         fm = re.search(r"^\*\*Form:\*\*\s+\*\*(.+?)\*\*(?: \(stance\))?:\s*(.*)$", body, flags=re.M)
+        # a Form with more than one rule may give each a bullet of its own, straight under it (Ki Rata)
+        more = re.match(r"\n\n((?:- .+\n)+)", body[fm.end():]) if fm else None
+        more = " ".join(re.sub(r"^\*\*[^*]+\.\*\* ", "", x[2:]) for x in more.group(1).strip().split("\n")) if more else ""
         side = PRACTICE.search(body)
         if not fm and not side:
             continue
@@ -504,7 +507,7 @@ def parse_trees(docs, fname, kind):
             _need(len(heads) >= 3 and [h.group(1) for h in heads].index("Shared") == len(heads) - 1, where,
                   "its 'Branch:' lines, then one 'Shared:' line")
         else:
-            t["form"] = {"name": plain(fm.group(1)), "text": plain(fm.group(2))}
+            t["form"] = {"name": plain(fm.group(1)), "text": plain(" ".join(x for x in (fm.group(2), more) if x))}
             heads = list((WEB_BRANCH if web else BRANCH).finditer(body))
             if "\n**Arm: " in body or "\n**Face: " in body:
                 # Flying Snow's snowflake (styles.md#the-snowflake), where a ring joins the arms, and Diamond Soul's shard

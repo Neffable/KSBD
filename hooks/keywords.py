@@ -50,26 +50,26 @@ STYLES = {
     "Krayu Mat and Aguray Mat": [
         ("True form", ["true form", "stage", "stages"], "The true form", 2), ("Wings", ["Wings"], "1. Wings", 2), ("Burning Crown", ["Burning Crown"], "2. Burning Crown", 3),
         ("Whole Form", ["Whole Form"], "3. Whole Form", 3), ("Burn your soul", ["burn your soul", "burning your soul", "burned your soul", "Burn your soul"], "What you pay", 2)],
-    "Pattram Sword Hand": [("Breath", ["breath", "breaths"], "Breaths", 3), ("Winded", ["winded"], "Winded", 1)],
+    "Pattram Sword Hand": [("Breath", ["breath", "breaths"], [("Sword Hand", 3, 1)], 0), ("Winded", ["winded"], "Winded", 1)],
     "Leisure Kicks": [("Contempt", ["Contempt"], "Contempt", 4), ("The killing blow", ["killing blow", "killing blows"], "The killing blow", 2)],
-    "Head of John": [("Just a head", ["just a head"], "Just a head", 3), ("With your head", ["with your head"], "With your head", 1)],
+    "Head of John": [("Just a head", ["just a head"], "Just a head", 4), ("With your head", ["with your head"], "With your head", 1)],
     "Demon Flips the Cart": [
-        ("The fire", ["the fire", "The fire", "fire"], "Light the fire", 2), ("Fuel", ["Fuel"], "Fuel", 3), ("Eat", ["Eat", "meal", "meals"], "Eat", 2)],
-    "Flying Snow": [("Drift", ["Drift"], "Drift", 4), ("The crash", ["crash", "crashes"], "The crash", 2), ("Solid", ["solid"], "Solid", 2)],
-    "Shivering Arrow": [("Judge", ["Judge", "judge", "judged"], "Judge", 3), ("Draw", ["Draw", "Draws"], "Draw", 2), ("Hold", ["Hold"], [("Draw", 2, 0)] + [(f"Hold {h}", 1, 0) for h in ("1, the string sings", "2, your foe knows", "3, the air shivers", "4, stone stops mattering")], 0), ("Letting go", ["let go", "lets go", "letting go"], "Letting go", 2)],
+        ("The fire", ["the fire", "The fire", "fire"], "Light the fire", 2), ("Fuel", ["Fuel"], "Fuel", 4), ("Eat", ["Eat", "meal", "meals"], "Eat", 2)],
+    "Flying Snow": [("Drift", ["Drift"], "Drift", 3), ("The crash", ["crash", "crashes"], "The crash", 2), ("Solid", ["solid"], "Solid", 1)],
+    "Shivering Arrow": [("Judge", ["Judge", "judge", "judged"], "Judge", 2), ("Draw", ["Draw", "Draws"], "Draw", 2), ("Hold", ["Hold"], [("Draw", 2, 0)] + [(f"Hold {h}", 1, 0) for h in ("1, the string sings", "2, your foe knows", "3, the air shivers", "4, stone stops mattering")], 0), ("Letting go", ["let go", "lets go", "letting go"], "Letting go", 2)],
     "Twenty Five Purities Path": [
-        ("Clarity", ["Clarity"], [("Clarity", 1, 0), ("What you see in them", 1, 0), ("What you see in yourself", 1, 0)], 0), ("The eye that can't close", ["the eye"], "What you see in yourself", 2), ("Clear moment", ["clear moment"], "A clear moment", 3), ("Unmarked", ["unmarked"], "Unmarked", 2)],
+        ("Clarity", ["Clarity"], [("Clarity", 1, 0), ("What you see in them", 1, 0), ("What you see in yourself", 1, 0)], 0), ("The eye that can't close", ["the eye"], "What you see in yourself", 2), ("Clear moment", ["clear moment"], "A clear moment", 2), ("Unmarked", ["unmarked"], "Unmarked", 2)],
     "The Shadow Arts": [
-        ("Trick", ["trick", "tricks"], "Tricks", 3), ("Fresh or known", ["fresh", "First time", "known"], "Fresh or known", 2), ("Obsession", ["obsession"], "Your obsession", 2)],
+        ("Trick", ["trick", "tricks"], "Tricks", 2), ("Fresh or known", ["fresh", "First time", "known"], "Fresh or known", 2), ("Obsession", ["obsession"], "Your obsession", 2)],
     "Sword Souls": [("Orbit damage", ["orbit damage"], "Orbit damage", 2)],
     "Diamond Soul": [("Gem Skin", ["Gem Skin", "gem skin"], "Gem Skin", 3)],
     "Pilgrim Fist": [("Mile", ["Mile", "Miles"], "Road Stance", 2), ("Lesson", ["Lesson", "Lessons"], [("Road Stance", 3, 2), ("Lessons", 2, 0)], 0), ("Song", ["song", "songs"], "Songs", 1)],
     "Murderous Blade": [("Hunger", ["Hunger"], "Drinking Edge", 3)],
     "Howl of the Cursed": [
-        ("Hide", ["Hide"], "The Hide", 2), ("Savage", ["savage"], "Savage", 2), ("Beast", ["beast"], "Cursed Flesh", 2), ("Trigger", ["trigger"], "Changing", 2), ("Craving", ["craving"], "The craving", 2)],
+        ("Hide", ["Hide"], [("Cursed Flesh", 3, 1)], 0), ("Savage", ["savage"], "Savage", 2), ("Beast", ["beast"], "Cursed Flesh", 2), ("Trigger", ["trigger"], "Changing", 2), ("Craving", ["craving"], "The craving", 2)],
     "Vertigo Bullet": [("Vertigo", ["Vertigo"], [("Counting it", 1, 0), ("Barrel to the Chest", 2, 1)], 0), ("Circle", ["circle", "circling"], "Circling", 2)],
-    "Rider of the Endless Path": [("Speed", ["Speed"], "Two Bodies, One Road", 3), ("Mount", ["mount"], "The bond", 1)],
-    "Invincible Heavy Crashing Wave": [("Depth", ["Depth"], [("Depth", 3, 0), ("The wave", 2, 1)], 0), ("Burden", ["Burden"], "Burden", 1), ("Drink", ["Drink"], "Drink", 3), ("The wave", ["the wave", "The wave", "wave"], "The wave", 3)],
+    "Rider of the Endless Path": [("Speed", ["Speed"], "Two Bodies, One Road", 3), ("Mount", ["mount"], "The bond", 2)],
+    "Invincible Heavy Crashing Wave": [("Depth", ["Depth"], [("Depth", 3, 0), ("The wave", 2, 1)], 0), ("Burden", ["Burden"], "Burden", 1), ("Drink", ["Drink"], "Drink", 2), ("The wave", ["the wave", "The wave", "wave"], "The wave", 3)],
     "Five Elements Internal Technique": [(f"Seal: {e}", [e], e, 1) for e in ("Wood", "Fire", "Earth", "Metal", "Water")],
     "Fierce Horse Soul": [("Quarry", ["Quarry"], "Relentless Pursuit", 1)],
 }
