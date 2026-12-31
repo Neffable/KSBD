@@ -43,7 +43,7 @@ BAND = {"Close": 0, "Short": 1, "Medium": 2, "Long": 3, "Extreme": 4}
 BANDS = r"(Close|Short|Medium|Long|Extreme)"
 N = r"(a|an|one|two|three|four|\d+)"
 # an amount: 2, your Tier, Tier x 2, twice your Tier, Tier + 1, your damage bonus, your Halo
-VAL = (r"(\d+|twice your Tier plus your Will die|your Tier plus your Will die|your Will die \+ Tier|(?:your )?Tier(?: (?:×|x) 2| \+ \d)?|"
+VAL = (r"(\d+|twice your Tier plus your Will|your Tier plus your Will|your Will \+ Tier|(?:your )?Tier(?: (?:×|x) 2| \+ \d)?|"
        r"twice your Tier|half your Tier(?: \(round(?:ed)? up\))?|your (?:damage bonus|Halo))")
 RULE_WORDS = re.compile(
     r"\b(Strike|Press|Flame|Defense|Armor|Guard|damage|boon|curse|band|Close|Short|Medium|Long|HP|vigor|Halo|Tier|"
@@ -72,9 +72,9 @@ def val(s):
         return "T+" + m.group(1)
     if s.startswith("half your Tier"):
         return "hT"
-    if s in ("Tier plus your Will die", "Will die + Tier"):
+    if s in ("Tier plus your Will", "Will + Tier"):
         return "TW"
-    if s == "twice your Tier plus your Will die":
+    if s == "twice your Tier plus your Will":
         return "2TW"
     return {"Tier": "T", "damage bonus": "E", "Halo": "H"}[s]
 
@@ -175,8 +175,8 @@ def riders(s, kind="strike"):
     sub(r"(?:that |and |it )?(?:ignores?|ignoring) Scale(?: and size)?", lambda m: o.__setitem__("ignScale", 1))
     sub(r"(?:that |and |it )?(?:ignores?|ignoring) cover(?: and concealment)?", lambda m: o.__setitem__("ignCover", 1))
     sub(r"at (?:the target's )?Guard (?:−|-) (\d)", lambda m: o.__setitem__("guardMinus", int(m.group(1))))
-    sub(r"(?:with |gets? |deals? )?\+(\d+|Tier|Will die) damage(?: per Press you hit this turn)?",
-        lambda m: add("edge", "pressHits" if "per Press" in m.group(0) else "W" if m.group(1) == "Will die" else val(m.group(1))))
+    sub(r"(?:with |gets? |deals? )?\+(\d+|Tier|Will) damage(?: per Press you hit this turn)?",
+        lambda m: add("edge", "pressHits" if "per Press" in m.group(0) else "W" if m.group(1) == "Will" else val(m.group(1))))
     sub(r"(?:gets? |with )?\+(\d+|a) boons?", lambda m: add("boons", num(m.group(1))))
     sub(r"(?:gets? |with )?\+(\d+) to hit", lambda m: add("hit", int(m.group(1))))
     sub(r"in a Sweep that reaches " + BANDS, lambda m: (o.__setitem__("area", "sweep"), o.__setitem__("reach", BAND[m.group(1)]), o.__setitem__("areaR", BAND[m.group(1)])))
@@ -975,12 +975,12 @@ PASSIVES = [
     (r"\+1 damage for each foe at Close to you \(max Tier\)", lambda m: P("edge", n="foesClose", on="strike", max="T")),
     (r"Your area Strikes deal full damage instead of half", lambda m: P("fullArea", n=1)),
     # Art Forms (art.md)
-    (r"Your spells aimed at a creature add your Will die to hit", lambda m: P("hit", n="W", on="attack", **{"if": ["art"]})),
+    (r"Your spells aimed at a creature add your Will to hit", lambda m: P("hit", n="W", on="attack", **{"if": ["art"]})),
     (r"A target of a higher Tier resists with a curse per Tier of difference", lambda m: P("artResist", n=1)),
-    (r"[Ss]pend your Will die to teleport one band per point shown(?: \(Medium at most\))?, ignoring Withdraw and features",
+    (r"[Ss]pend your Will to teleport one band per point shown(?: \(Medium at most\))?, ignoring Withdraw and features",
      lambda m: P("divided", n=2)),
     (r"[Aa]dd or remove one feature(?: \(cover, high ground, difficult, hazard\))? at a band up to Medium", lambda m: P("command", n=2)),
-    (r"Spending your Will die makes it two features", lambda m: P("stat", n=0)),
+    (r"Spending your Will makes it two features", lambda m: P("stat", n=0)),
     (r"Your attacks with (?:it|them) reach " + BANDS, lambda m: [P("reach", n=BAND[m.group(1)], on="strike"), P("reach", n=BAND[m.group(1)], on="press")]),
     (r"Your first Strike each fight deals \+1 damage, or \+Tier against a foe of a higher Tier",
      lambda m: [P("dmg", n=1, on="strike", **{"if": ["first", "!higher"]}), P("dmg", n="T", on="strike", **{"if": ["first", "higher"]})]),
@@ -1564,7 +1564,7 @@ INT_FX = [
     (r"halve damage from an Area", [dict(e="half")], dict(on="hit", tag="area")),
     (r"block it with your head: take half damage", [dict(e="brow")], None),
     (r"your head gets there first: take no damage from it", [dict(e="zero")], None),
-    (r"add your Will die to their Defense, or twice your Will die against a bullet, bolt or arrow",
+    (r"add your Will to their Defense, or twice your Will against a bullet, bolt or arrow",
      [dict(e="def", n="W", far="2W")], None),
     (r"stone rises in the way: they have heavy cover against it", [dict(e="def", n=2, cov=1)], None),
     (r"the target counts as in Cover against it", [dict(e="def", n=1, cov=1)], None),
@@ -1574,12 +1574,12 @@ INT_FX = [
     (r"take no damage from (?:a hit|it)", [dict(e="zero")], dict(on="hit")),
     (r"cancel all damage from one hit", [dict(e="zero")], dict(on="hit")),
     (r"reduce the damage by your Tier \+ (\d)", lambda m: [dict(e="cut", n="T+" + m.group(1))], None),
-    (r"reduce the damage by your (Tier|Will die)", lambda m: [dict(e="cut", n="T" if m.group(1) == "Tier" else "W")], None),
+    (r"reduce the damage by your (Tier|Will)", lambda m: [dict(e="cut", n="T" if m.group(1) == "Tier" else "W")], None),
     (r"take your Tier less", [dict(e="cut", n="T")], None),
     # after the roll: it's only offered when the extra Defense turns the hit into a miss
     (r"[Aa]fter an attack against you is rolled, add \+(\d) to your Defense against it", lambda m: [dict(e="def", n=int(m.group(1)))], dict(on="hit")),
-    (r"add your Will die to (?:your|their) Defense", [dict(e="def", n="W")], None),
-    (r"subtract your Will die from its roll", [dict(e="def", n="W")], None),
+    (r"add your Will to (?:your|their) Defense", [dict(e="def", n="W")], None),
+    (r"subtract your Will from its roll", [dict(e="def", n="W")], None),
     (r"the attacker loses its interrupt until its next turn", [dict(e="noIntSrc")], None),
     (r"cancel a Strike entirely and the attacker loses its wagered Flame", [dict(e="cancel", lose=1)], dict(on="attacked", k="strike")),
     (r"(?:it attacks an illusion instead: )?the attack misses", [dict(e="miss")], None),
@@ -1633,7 +1633,7 @@ INT_MORE = [
     (r"A foe you Pressed on your last turn still counts as Pressed", "skip"),  # Stolen Moment, in play.js
     (r"First time: (halve) it instead", "fresh"),
     (r"First time: it goes back to whoever sent it, for damage equal to your damage bonus, less its Armor", "back"),
-    (r"Against a Close attack, add your Will die to their Defense instead", "wall"),
+    (r"Against a Close attack, add your Will to their Defense instead", "wall"),
 ]
 INT_MISS = [
     (r"halve", [dict(e="half")]),
@@ -1730,7 +1730,7 @@ def read_interrupt(text):
                     rec["miss"] = rec.get("miss", []) + [dict(e="reflectHalf")]
                     ok = True
                 elif where == "wall":
-                    # Rising Wall: heavy cover from range, the Will die at Close
+                    # Rising Wall: heavy cover from range, Will at Close
                     rec["do"] = [dict(e="def", n="W", far=2, cov=1)]
                     ok = True
                 elif where == "boonVs":

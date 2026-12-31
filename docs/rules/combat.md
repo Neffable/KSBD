@@ -222,8 +222,9 @@ You've lost your weapon. You fight unarmed: no bonuses or tags from the weapon, 
 
 - **What you lose.** Your weapon's to-hit bonus, its damage bonus and everything its tags give you. Bare hands count as a light weapon (+2 to hit, +0 damage).
 - **What needs the weapon.** Anything [tagged](styles.md#attack-tags) for a kind of attack your hands don't make (*Cut the Tendon* is Bladed, and an arrow needs a bow), and the powers of a relic, if the relic is the weapon you lost. Everything else still works, so a Cutter can still use *One Cut* with a fist.
+- **A sorcerer's implement.** Whoever Disarms someone who uses the Art can take their [implement](art.md#implements) instead of their weapon. They keep the weapon, but can't spend their Will, and their attacks with the Art take a curse until they spend an action to get it back.
 - **A foe** deals 2 less damage with its Strikes instead, only reaches Close, and can't use attacks that need the weapon.
-- **No weapon, nothing to lose.** Unarmed fighters can't be Disarmed, and neither can beasts with claws and teeth, or a foe that attacks with fire or magic. A foe's *Attacks* line says what it fights with.
+- **No weapon, nothing to lose.** Unarmed fighters can't be Disarmed, and neither can beasts with claws and teeth, or a foe that attacks with fire or magic, unless its *Attacks* line gives it an implement. That line says what it fights with.
 
 ## A sample turn
 
@@ -251,7 +252,7 @@ Choose one from the table. Its cost starts with your **next** fight, and lasts u
 
 | Scar | What it costs you | How it clears |
 | --- | --- | --- |
-| **A broken weapon** | Your weapon breaks, or the hand or voice you fight with. Every Strike you make deals less damage, whatever you use, spells too: 1 less at Tiers I and II, 2 at III and IV, 3 at V. | Have it remade by someone worth the trip. |
+| **A broken weapon** | Your weapon or implement breaks, or the hand or voice you fight with. Every Strike you make deals less damage, whatever you use, spells too: 1 less at Tiers I and II, 2 at III and IV, 3 at V. | Have it remade by someone worth the trip. |
 | **A lost name** | When you attack, you count as one Tier lower for Scale. | Win the name back, or earn a new one. |
 | **A debt to a devil** | Take 1 [Debt](beyond-combat.md#debt-and-contracts), and start each fight down HP equal to your Tier + 1. | Pay off that Debt. |
 | **A maimed leg** | −3 Defense. | A new leg, or a healer who can regrow it. |

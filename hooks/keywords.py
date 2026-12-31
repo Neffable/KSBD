@@ -27,7 +27,7 @@ WORDS = {
     "Keystone": ["keystone", "keystones"], "Loadout": ["loadout"], "Long rest": ["long rest", "Long rest"], "Mastery": ["Mastery", "mastery", "masteries"], "Nature": ["Nature"],
     "Push, pull": ["push", "pushes", "pushed", "pull", "pulls", "pulled"], "Resonant": ["Resonant", "resonant"], "Rung": ["Rung", "rung"], "Signature": ["Signature"],
     "Stance": ["stance", "Stance"], "Talent": ["talent", "talents", "Talents"], "Threshold": ["threshold"], "Creed": ["Creed"], "Conviction": ["Conviction", "Convictions"],
-    "Vigor": ["Vigor", "vigor"], "Wager": ["wager", "wagers", "wagered"], "Will die": ["Will die"], "Wound": ["Wound", "Wounds"],
+    "Vigor": ["Vigor", "vigor"], "Wager": ["wager", "wagers", "wagered"], "Will": ["your Will", "Your Will", "their Will", "second Will"], "Wound": ["Wound", "Wounds"],
 }
 # on nearly every line, so they're underlined once a page
 BASICS = {"Flame": ["Flame"], "Tier": ["Tier", "Tiers"], "Band": ["band", "bands"]}

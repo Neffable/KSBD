@@ -100,6 +100,7 @@ Well-built parties win about 99% of the [sample](compendium/encounters.md) Stand
 - Thrown only counts when the weapon is thrown. A foe with two ways to attack lists both.
 - Change the line if you give the foe another weapon.
 - A foe can be [Disarmed](combat.md#disarmed) if this line names a weapon it holds. Its Strikes then deal 2 less damage, it only reaches Close, and it can't use attacks that need the weapon, until it spends an action to get it back. Attacks tagged Unarmed can't be taken away, and neither can fire or magic. A mob is Disarmed as a whole.
+- A foe that casts through an [implement](art.md#implements) has it named here too. Disarming it takes the implement: its attacks take a curse until it spends an action to get it back.
 
 **Moves.** A move is an action, a gambit, an interrupt or a passive, written like a tree node. Borrow freely from the [martial style trees](styles.md), [Words of the Art](art.md) and [Disciplines](disciplines.md): a Belligerent Knight foe can simply use *Bloody Charge* and *Roar*.
 

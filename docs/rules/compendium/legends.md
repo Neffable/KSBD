@@ -172,7 +172,7 @@ About 108 bounty hunters on the trail of Allison's Key, chasing the guilds' Blac
 
 *Tier III elite, controller; Pursuer template.* Def 8, Guard 6, To hit +3, Damage +10, Armor 1, HP 35, Flame 3.
 
-**Attacks.** Black magic (no tag).
+**Attacks.** Black magic through an implement, a mirror (no tag).
 
 - *Third Eye*: she ignores Concealment and knows one foe's weakness: that foe is Exposed to her first Strike (the Pursuer template).
 - *Mirror Ward*: once a round, an attack that misses her is turned back on the attacker at half damage.

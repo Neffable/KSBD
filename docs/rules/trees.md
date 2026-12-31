@@ -30,7 +30,8 @@ That comes to about 3–5 XP a session.
 | An extra Discipline ability | 3 XP | From your Discipline's list |
 | A talent (A or B) | 2 XP | For a Discipline ability you have. Each of its two talents is bought separately |
 | A mastery | 6 XP | Tier V, for a Discipline ability whose two talents you both have. The free one from rung 4 doesn't need them |
-| Opening the Art, for a non-Art character | 6 XP | Gives a d4 Will die and one subject. Not for angels |
+| The first subject of a new colour | 0 or 6 XP | From a devil, or the hard way (see [A new colour](art.md#a-new-colour)). Devils pay 3 |
+| Opening the Art, for a non-Art character | 6 XP | Gives Will (a d4), one subject and an [implement](art.md#implements). Not for angels |
 | An action dot | 3 XP | No action above 5; free dots stop at 3, so the 4th and 5th are always bought (see [Actions](beyond-combat.md#actions)) |
 | A specialty | 2 XP | See [Specialties](beyond-combat.md#specialties) |
 | A relic power | Its Tier + 2 XP (**3** to **7**); a great relic's legend power costs **8** | You must be attuned to the relic, and its Tier can't be above yours. One a session, after a fight or scene with the relic (see [Relics](relics.md#awakening-powers)) |
@@ -189,10 +190,10 @@ All 23 styles, and the two companion arts, are written out on [Martial style tre
 
 ## The Art is not a tree
 
-Sorcery is learned as a language: **Words of the Art**. Sorcerers buy verbs (Cut, Bind, Turn, Shape, Open, Unmake) and subjects (Space, Stone, Flesh, Mind and eight more) one at a time for 3 XP each, and every verb they know works with every subject they know. Colour lives on the subjects, so a second colour's subject makes you a vatra. Spells are prepared in the loadout before a fight, which keeps turns as short as a martial artist's. Slow, grand sorcery outside combat comes from **workings**, learned in three Circles by Tier.
+Sorcery is learned as a language: **Words of the Art**. Sorcerers buy verbs (Cut, Bind, Turn, Shape, Open, Unmake) and subjects (Space, Stone, Flesh, Mind and eight more) one at a time for 3 XP each, and every verb they know works with every subject they know. Colour lives on the subjects, so a second colour's subject makes you a vatra, and the first one comes [from a devil or the hard way](art.md#a-new-colour). Spells are prepared in the loadout before a fight, which keeps turns as short as a martial artist's. Slow, grand sorcery outside combat comes from **workings**, learned in three Circles by Tier.
 
 - An **Art Path** character has the Art open and learns one subject of their Discipline's colour free.
-- Anyone else opens the Art for 6 XP: a d4 Will die and one subject. Angels can't, since they cannot lie.
+- Anyone else opens the Art for 6 XP: Will (a d4), one subject and an implement. Angels can't, since they cannot lie.
 - Knowing a subject of a colour gives that colour's Form (*Divided Self*, *Command Matter*, *Voice of Command*).
 
 The full rules, every spell and the workings are on [Words of the Art](art.md).

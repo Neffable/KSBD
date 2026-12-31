@@ -660,13 +660,23 @@ def parse_art(docs):
     m = re.search(r"Deepening a Word\*\* costs (\d+) XP more and needs a Tier (\w+) above", top["How the Art works"])
     _need(m, ART_PAGE, "the deepening rule")
     art["deepCost"], art["deepTiers"] = int(m.group(1)), {"one": 1, "two": 2, "three": 3}[m.group(2)]
-    forms = table(top["How the Art works"].split("**Forms of the Art**")[1])
+    forms = table(dict(sections(top["How the Art works"], 3)).get("Forms of the Art", ""))
     _need(forms and forms[0] == ["Colour", "Form", "Effect"], ART_PAGE, "the Forms table")
     art["forms"] = []
     for colour, name, eff in forms[1:]:
         fname, fslot = named_slot(name)
         art["forms"].append({"colour": plain(colour).split(" (")[0], "name": fname, "slot": fslot, "text": plain(eff),
                              "bonus": stat_bonus(plain(eff))})
+    parts = dict(sections(top["How the Art works"], 3))
+    rows = table(parts.get("Implements", ""))
+    _need(rows and rows[0] == ["Implement", "Its gift, outside fights"], ART_PAGE, "the table of implements")
+    art["implements"] = [{"name": plain(n), "text": plain(t)} for n, t in rows[1:]]
+    rows = table(parts.get("A new colour", ""))
+    _need(rows and rows[0] == ["Road", "XP", "What it costs you"], ART_PAGE, "the roads to a new colour")
+    art["roads"] = [{"name": plain(n), "xp": int(x), "text": plain(t)} for n, x, t in rows[1:]]
+    m = re.search(r"\*\*Devils\*\* are already Black Flame: a devil character pays (\d+) XP", parts["A new colour"])
+    _need(m, ART_PAGE, "what a devil pays for a new colour")
+    art["devilRoad"] = int(m.group(1))
     rows = table(top["Verbs"])
     _need(rows and rows[0] == ["Verb", "Tier", "Type", "What it does", "Deepened"], ART_PAGE, "the Verbs table")
     art["verbs"] = []
@@ -707,9 +717,17 @@ def parse_art(docs):
         rows = table(body)
         _need(rows and rows[0] == ["Working", "Words", "Time", "Roll", "Effect", "Price"], ART_PAGE, f"the {head} table")
         for name, wds, time, roll, eff, price in rows[1:]:
-            need = [w.strip() for w in plain(wds).split("+")]
+            # "Unmake + Time + a Red subject, all deepened": Words by name, any subject of a colour, and whether they must be deepened
+            asks = plain(wds)
+            deep = asks.endswith(", all deepened")
+            need, any_of = [], []
+            for w in asks.removesuffix(", all deepened").split("+"):
+                m = re.match(r"an? (\S+) subject$", w.strip())
+                _need(not m or m.group(1) in colours, ART_PAGE, f"the colour working {plain(name)} asks for")
+                (any_of if m else need).append(m.group(1) if m else w.strip())
             _need(all(w in words for w in need), ART_PAGE, f"the Words of working {plain(name)}")
             art["workings"].append({"name": plain(name), "circle": head, "tier": tiers[head], "words": need,
+                                    "anyOf": any_of, "deep": deep, "asks": asks, "black": "word of the Black Art" in plain(eff),
                                     "time": plain(time), "roll": plain(roll), "text": plain(eff), "price": plain(price)})
     _need(art["workings"], ART_PAGE, "the workings")
     return art

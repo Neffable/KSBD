@@ -46,7 +46,7 @@ Roll a d6 for each dot in the action **plus** each dot in the Attribute that fit
 - **Help**: an ally with a dot in the action can add 1 die, and shares any cost.
 - **Push**: before rolling, take 1 damage per Tier (or 1 Debt) to add a die.
 - **Specialty**: +1 die when one of yours fits.
-- **Magic is never its own action.** A teleport is Travel, a scrying is Sense, a lie made true outside combat is Sway with the Art (Art characters add their Will die as an extra die).
+- **Magic is never its own action.** A teleport is Travel, a scrying is Sense, a lie made true outside combat is Sway with the Art (Art characters roll their Will as an extra die).
 
 ## Convictions
 
@@ -78,7 +78,7 @@ Debt is power borrowed against the future. Creditors include devils, the Bank, a
 - **Borrow** (any time, even mid-fight): take **1 Debt** to refill your Flame to 10, gain 3 Halo, or buy one tree node or Word of the Art now (even without the XP). Note who you owe.
 - **Collecting**: once a session, the GM can call in one Debt from a creditor. You pay with a service, a treasure, a Conviction betrayed, or a [Scar](combat.md#scars) (any but another debt). Paying clears it.
 - **Too much**: at Debt equal to 3 + your Tier, every roll takes a curse until you pay some off.
-- **The Devil's Kiss**: Debt owed for the Black Flame can't be paid with service. Each unpaid point at the end of a story becomes a growth, a part of your body turned devil: +1 damage, but you count as a devil for anything that hurts devils. Three growths and the devil owns you. [Devil liquor](equipment.md#marks-of-the-devils-kiss) can leave growths too, but those give no extra damage.
+- **The Devil's Kiss**: Debt owed for the Black Flame can't be paid with service, though mending the devil's mask will do. A sorcerer can owe it for [a second colour of the Art](art.md#a-new-colour). Each unpaid point at the end of a story becomes a growth, a part of your body turned devil: +1 damage, but you count as a devil for anything that hurts devils. Three growths and the devil owns you. [Devil liquor](equipment.md#marks-of-the-devils-kiss) can leave growths too, but those give no extra damage.
 - **Contracts as weapons**: if you know the terms of a foe's contract or binding, you can force a breach as a gambit (3 Flame): the foe is Exposed, and a bound devil is unbound.
 
 ## Merits

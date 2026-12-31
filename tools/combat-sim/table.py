@@ -147,7 +147,7 @@ TUNE = dict(
     fist_mastery='main',       # Stone Fist's mastery: the target takes full damage and the others in the Burst half (before: 'half', all of them)
     command='half',            # Command Presence adds half the Word-Smith's Tier, rounded up, to clashes of wills (before: 'boon', which the fights play as 2), and talent A gives 1 Halo for winning one
     # evening out three Disciplines from Tier to Tier (29 December 2026)
-    words='tier',              # Words of Power: a Word adds the Will die or the Word-Smith's Tier, whichever is higher, and the die drops to 1 (before: 'half', the Will die, which drops only to half)
+    words='tier',              # Words of Power: a Word adds Will or the Word-Smith's Tier, whichever is higher, and it drops to 1 (before: 'half', Will, which drops only to half)
     words_reset='tier',        # the Word-Smith's Will rider: dropping a foe raises the die by their Tier (before: 'max', to 6)
     silk_dmg=2,                # Platinum Silk: damage it adds to Strikes (before: 0)
     double_a='drain',          # Double's talent A: a foe that attacks the double loses 2 Flame (before: 'two', two doubles)
@@ -156,11 +156,11 @@ TUNE = dict(
     # leveling all sixteen without trees (28 December 2026)
     rescue='any',              # policy: 'any' character with a fallen ally within Short brings them back (before: 'breath', only the Breath Path and the Wall of Throne did, from any distance)
     fist_burst=2,              # policy: Stone Fist's mastery hits a Burst with this many foes in it (before: 3, while the target took only half as well)
-    art_will='strike',         # the Will die can add its damage to any Strike of an Art character (before: '', only where an ability says so)
+    art_will='strike',         # Will can add its damage to any Strike of an Art character (before: '', only where an ability says so)
     white_def=2,               # Imperceptible Speed: Defense it gives (before: 0)
     white_shades=2,            # Shade Left Behind: how many attacks a round it curses (before: 1)
     cut_tier='half',           # Blink Strike and Space Cut deal half the Tier more, rounded up ('full': the Tier; before: '')
-    cut_talents=True,          # Blink Strike A: +1 boon; Space Cut B: 2 more damage (before: False, the Will die, which every Strike can have now)
+    cut_talents=True,          # Blink Strike A: +1 boon; Space Cut B: 2 more damage (before: False, Will, which every Strike can have now)
     writhe='once',             # Writhing Shadow Dazes each foe once a fight (before: 'always')
     slow_daze='once',          # Slow Time the same
     salt_weak='once',          # and Turn to Salt's Weakened
@@ -217,7 +217,7 @@ TUNE = dict(
     palm_quiet=True,           # policy: Ama picks a patient and works to put it to sleep, before Strikes and small heals
     art_review=True,           # the same review of the four Art Disciplines (before: False, the old text)
     burn_half=False,           # tried: BURN deals half damage to each foe, as most repeatable areas do
-    lie_cost=1,                # Lovely Lie always makes the attack miss, for this much Flame (tried: 0, it adds the Will die to Defense)
+    lie_cost=1,                # Lovely Lie always makes the attack miss, for this much Flame (tried: 0, it adds Will to Defense)
     lie_out=0,                 # tried, with lie_cost=0: uses a fight in which Lovely Lie makes the attack miss outright
     monk_humble=False,         # build: the Iron Monk takes Humble from Tier I (for the bottle, then for Drunken Stagger)
     one_mechanic=True,         # Iron, Edge and Breath have one mechanic each, the same for their four Disciplines (before: False, a rider for each)
@@ -504,7 +504,7 @@ class U:
         self.vig = 0
         self.vigmax = HP // 4
         self.pos = 0
-        self.will = None        # Art Path Will die
+        self.will = None        # Art Path Will
         self.feats = {}
         self.once = Counter()   # once-a-fight counters
         self.bodies = None
@@ -697,7 +697,7 @@ def set_perks(u, perks):
         u.halo += 1
 
 
-ART_WILL = 1  # the Art Path's Will die at the start of a fight
+ART_WILL = 1  # the Art Path's Will at the start of a fight
 PATH_BASE = {'Iron': (6, 16, 1), 'Edge': (10, 10, 0, 'T'), 'Breath': (8, 12, 0, 0, 1), 'Art': (7, 12, 0)}
 
 
@@ -1642,7 +1642,7 @@ class Fight(foe_moves.Moves):
         return 2
 
     def burn_cost(self, u):
-        """What BURN costs on top of its wager: 1 less with talent B, which gave the Will die before every Strike could have it."""
+        """What BURN costs on top of its wager: 1 less with talent B, which gave Will before every Strike could have it."""
         return TUNE['burn_cost'] - (1 if TUNE['art_will'] and u.has('BURN B') else 0)
 
     def gather_way(self, a):
@@ -2505,7 +2505,7 @@ class Fight(foe_moves.Moves):
             nm = 'Foreseen' if t.has('Foreseen') else 'Like Water'
             use(t, nm)
             t.foreseen = t.will or 1
-            t.will = 1  # Turn spells spend the Will die
+            t.will = 1  # Turn spells spend Will
             self.L(f'    {t.name} ({nm}): +{t.foreseen} Defense.')
         return curse, miss, redirect
 
@@ -3975,7 +3975,7 @@ class Fight(foe_moves.Moves):
             u.move_tax = getattr(u, 'move_tax', 0) + 1  # a Withdraw
             use(u, 'Withdraw')
         elif self.R.get('foe_range') and u.side == 'pc' and u.has('Divided Self') and not u.once[('divided', self.turn_id)] and any(at_close(u, e) for e in self.enemies(u)):
-            u.once[('divided', self.turn_id)] = 1  # it teleports: the Will die in place of the Withdraw
+            u.once[('divided', self.turn_id)] = 1  # it teleports: Will in place of the Withdraw
             u.will = 1
         u.pos += 1 if t.pos > u.pos else -1
         u.moved_n += 1
@@ -4218,7 +4218,7 @@ class Fight(foe_moves.Moves):
             if es:
                 self.rng.choice(es).F += 2  # the GM's Doom point
             use(u, 'Pact')
-            self.L(f'    {u.name} calls on the pact: Will die to 6.')
+            self.L(f'    {u.name} calls on the pact: Will to 6.')
 
     def unstoppable(self, u, t):
         """Juggernaut's core: a foe it Rushes into can be pushed (before: two bands from rung 2)."""

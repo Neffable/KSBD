@@ -187,9 +187,9 @@ def _tiles(path):
         out.append(_tile(f'+{path["edge"]}', "Damage"))
     if path["guard"]:
         out.append(_tile(f'+{path["guard"]}', "Guard"))
-    die = re.match(r"a (d\d+) die", path["mechanicText"])
+    die = re.match(r"a (d\d+)", path["mechanicText"])
     if die:
-        out.append(_tile(die.group(1), "Will die"))
+        out.append(_tile(die.group(1), "Will"))
     return '<div class="kx-stats">' + "".join(out) + "</div>"
 
 

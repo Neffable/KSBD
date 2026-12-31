@@ -358,7 +358,7 @@ SAID = {
     "A Strike against a Guilty foe that deals extra damage equal to half your Tier, rounded up": [strike(edge="hT", **iff("tGuilty"))],
     "It deals half your Tier more damage, rounded up": [dict(x="atk+", dmg="hT")],
     "Breaking armour lowers the target's Armor by 1 for the fight; breaking a weapon lowers its damage bonus by 1 for the fight, once for each foe": NOTE,  # brk above
-    "Cancel a foe's Art power, Word or Signature with a clash of wills (you add your Will die)":
+    "Cancel a foe's Art power, Word or Signature with a clash of wills (you add your Will)":
         [dict(x="int", on="signature", who="any", r=9, do=[dict(e="shout")])],  # no foe casts the Art in play mode: Signatures only
     "A Word in a Burst area at Short: a Strike with one roll against every foe there": [A(kind="strike", area="burst", reach=1, split=0, full=1)],
     "Each foe it hits takes the full damage and is Poisoned (burning)": [A(st=["Poisoned"], stTurns=99)],
@@ -370,8 +370,8 @@ SAID = {
         [P("foe", r=1, term="turn", out="Exposed", perFoe=1)],
     "If it does, it becomes Exposed and owes you Debt": NOTE,  # out, above
     "Roll once against the Defense of every foe there: those you beat are Prone": [P("terrainFx", roll=["Prone"])],
-    "Spend your Will die for two features": [P("terrainFx", more=1)],
-    "A Red Hand changes two features, or three by spending their Will die (their Will rider is counted in the three)": NOTE,  # play.js knows a Red Hand
+    "Spend your Will for two features": [P("terrainFx", more=1)],
+    "A Red Hand changes two features, or three by spending their Will (their Will rider is counted in the three)": NOTE,  # play.js knows a Red Hand
 
     # ------------------------------------------------------------ spells
     "When a foe hits an ally within Short, move 1 of that ally's Debt onto the foe: it takes a curse on attacks until the end of the fight":
@@ -380,21 +380,21 @@ SAID = {
         [P("foe", r=1, learn="terms")],
     "You align your atum: until your next turn, +1 Defense, your free move is two bands and you ignore difficult features":
         [buff("self", 0, "next", P("def", n=1), P("freeMove", n=2), P("nodiff", n=1))],
-    "Spend your Will die to also gain vigor equal to it": [me("vig", "W", w=1)],
+    "Spend your Will to also gain vigor equal to it": [me("vig", "W", w=1)],
     "Teleport up to Medium, ignoring Withdraw": [me("move", 2, tp=1, wn=3, wally=1)],
-    "Spend your Will die to reach Long and take an ally at Close with you": NOTE,  # wn, wally above
+    "Spend your Will to reach Long and take an ally at Close with you": NOTE,  # wn, wally above
     "Until the start of your next turn you can't be targeted or harmed": [me("vanish")],
     "Then appear at any band within Long; your next Strike this fight counts as Declared without going all in": NOTE,  # with vanish
     "Swap the places of two creatures within Medium (an unwilling foe resists with a clash of wills)": [P("swapTwo", r=2)],
     "You and every ally at Close to you teleport up to Medium": [me("move", 2, tp=1, wn=3, team=1)],
-    "Spend your Will die to reach Long": NOTE,
+    "Spend your Will to reach Long": NOTE,
     "A Strike at any foe you can see within Long, ignoring cover and Concealment": [A(reach=3, ignCover=1, seeHidden=1)],
     "Learn one foe's Signature and every interrupt it holds; your side's next attack against it gets +1 boon":
         [P("foe", r=1, learn="moves"), hexed("foe", 1, "fight", P("boonIn", n=1, uses=1))],
     "A Strike that lands a moment before it's made: foes can't use interrupts or clash against it": [A(noInt=1, noClash=1)],
-    "Spend your Will die to make it count as Declared without going all in": [A(willDecl=1)],
+    "Spend your Will to make it count as Declared without going all in": [A(willDecl=1)],
     "An ally within Short takes one action now": [give("act", 1, "ally", 1, wn=2)],
-    "Spend your Will die to make it two allies": NOTE,
+    "Spend your Will to make it two allies": NOTE,
     "A nearby blade leaps at the target: a Strike that reaches Medium, with +1 boon if the target holds a metal weapon": [A(reach=2, boonIf=["aTag:Bladed|Gun"])],
     "The target's metal binds it: it's Immobile, and if it wears armour its next attack takes a curse": [A(st=["Immobile"], curseNext=1, curseIf=["armored"])],
     "Shape any metal at hand into a weapon for you or an ally within Short: until the end of the fight it's a Medium weapon of their choice, or one they hold gains +1 damage":
@@ -408,13 +408,13 @@ SAID = {
         [dict(x="int", on="hit", who="any", r=1, k="strike", once="fight", need="paper", do=[dict(e="soldier")])],
     "Summon two paper soldiers (one hit each); they act on your turn and between them make one Press, giving you the Flame": [P("summon", what="paper", n=2)],
     "A great paper bird carries you or an ally at Close up to Medium, over drops and walls, ignoring Withdraw and difficult features": [me("move", 2, tp=1, carry=1)],
-    "All your paper unfolds into blades at once: every foe at Short or closer takes your Tier plus your Will die in damage, and each of your paper soldiers makes a Strike":
+    "All your paper unfolds into blades at once: every foe at Short or closer takes your Tier plus your Will in damage, and each of your paper soldiers makes a Strike":
         [P("foes", r=1, dmg="TW"), P("soldiers", n=1)],
     "The air at a band within Short catches fire: Strike one foe there, and every other foe at that band takes your Tier in damage": [A(reach=1, splash="burst")],
     "The compulsion called SILENCE: the target's own hands bind themselves over its mouth": NOTE,
     "The space around the target knots: it's Immobile and can't teleport": [A(st=["Immobile"], knot=1)],
     "Fill a band within Medium with smoke: it becomes Concealment": [P("terrain", r=2, op="add", types=["conceal"], name="Smoke", wst=["Blinded"])],
-    "Spend your Will die to also Blind the foes in it until the end of their next turn": NOTE,
+    "Spend your Will to also Blind the foes in it until the end of their next turn": NOTE,
     "Smoke, gas and Concealment at a band within Medium blow away, foes there stop being Concealed, and allies there end Poisoned and Blinded":
         [P("terrain", r=2, op="remove", types=["conceal"], clear=["Poisoned", "Blinded"], show=1)],
     "The pointed Word: a blast of kinetic force, a Strike that pushes the target one band on a hit": [A(push=1)],
@@ -433,9 +433,9 @@ SAID = {
     "Learn what the target wants most: until the end of the fight, your side's Feints against it cost 1 less Flame": [hexed("foe", 1, "fight", P("feintLess", n=1))],
     "Every foe at Short or closer of your Tier or lower makes a clash of wills against you or stops fighting until it's attacked; the rest are Pacified":
         [P("foes", r=1, contest=1, cow=1, **iff("below:0")), P("foes", r=1, st=["Pacified"], **iff("higher"))],
-    "A Strike at the soul: it ignores Armor, and on a hit the target loses Halo equal to your Will die": [A(pierce="all", haloDrain="W")],
+    "A Strike at the soul: it ignores Armor, and on a hit the target loses Halo equal to your Will": [A(pierce="all", haloDrain="W")],
     "Name one thing the target must not do (attack a named ally, leave its band, use the Art)": [A(term="W")],
-    "If it does before the end of its next turn, it takes damage equal to your Will die + Tier": NOTE,
+    "If it does before the end of its next turn, it takes damage equal to your Will + Tier": NOTE,
     "Every pact and binding on the target breaks: a bound devil or summoned thing is freed or dispelled; anything else is Stunned and loses all its Flame":
         [P("foe", r=1, unbind=1)],
 
@@ -1723,8 +1723,8 @@ TALENTS = {
         "Out of combat, people obey simple commands": STORY, "Lesser beings must obey": STORY},
     "Hoarse": {
         "Your Words get +1 boon while you're bloodied": [P("boon", n=1, on="attack", **iff("word", "bloodied"))],
-        "Start each fight with your Will die at 3": [P("startWill", n=3)],
-        "Once a fight, a Word that uses your Will die doesn't lower it": [tag("wordWill", once="fight")]},
+        "Start each fight with your Will at 3": [P("startWill", n=3)],
+        "Once a fight, a Word that uses your Will doesn't lower it": [tag("wordWill", once="fight")]},
     "Double": {
         "A foe that attacks the double loses 2 Flame instead": [tag("doubleDrain")],
         "A foe that attacks a double is also Dazed": [tag("doubleDaze")]},

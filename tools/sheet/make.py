@@ -130,7 +130,7 @@ def page1():
 <div class="traits">
 <div class="panel">{h("Core trait")}{lines("core", 3)}</div>
 <div class="panel">{h("Path mechanic", "once a round")}{lines("pathm", 2)}
-<div class="will"><small>Will die (Art)</small>{"".join(f"<i>{i}</i>" for i in range(1, 7))}</div></div>
+<div class="will"><small>Will (Art)</small>{"".join(f"<i>{i}</i>" for i in range(1, 7))}</div></div>
 <div class="panel">{h("Stance", "changing takes an action")}{lines("stance", 2)}
 <div class="cv"><small>Others</small><span class="line">{v("stances")}</span></div></div>
 </div>

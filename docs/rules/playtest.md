@@ -1291,7 +1291,7 @@ After that pass Iron, Breath and Art all had 14 base HP, so on paper a sorcerer 
 | Four of one Path, bare engine, after | 97% | 84% | 79% | 74% |
 
 - **Mixed parties barely notice.** The two full parties win 89% on average instead of 90%, and no hole moves by more than 2 points. The Discipline spreads stay within 5 points.
-- **Four sorcerers pay for it.** They drop 6 points, to level with four Edge characters. The harshest fights take most of it: Deadly at Tier II goes from 36% to 25%, and Deadly at Tier IV from 72% to 53%. If that shows at the table, strengthen Art's magic rather than its HP. Starting the Will die at 2 gave back only 1 point; +1 damage gave back 3.
+- **Four sorcerers pay for it.** They drop 6 points, to level with four Edge characters. The harshest fights take most of it: Deadly at Tier II goes from 36% to 25%, and Deadly at Tier IV from 72% to 53%. If that shows at the table, strengthen Art's magic rather than its HP. Starting Will at 2 gave back only 1 point; +1 damage gave back 3.
 - **Four Breath characters** lose 1 point with their abilities, though 9 in the bare engine: healing and Kindle cover the lost HP.
 
 ### One mechanic each for Iron, Edge and Breath
@@ -2488,7 +2488,7 @@ Party win rate with each Discipline in the Breath seat, both parties averaged (6
 The same review for the four Art Disciplines:
 
 - **White Hand.** *Pocket of Now* costs 4 Flame and works once a fight. *Fold Away* only makes the attack miss if it takes the ally out of reach; otherwise the attack takes a curse. *Slow Time* also makes the target act last next round. *Second Sight* sees Concealed foes from the start, and its talent B is new.
-- **Red Hand.** *Iron to Gold* turns one feature into another as a single change. *Turn to Salt*'s mastery Stuns each foe once a fight. *Quicksand* rolls against each foe's Defense and leaves allies alone. *Reshape Ground* changes two features for a Red Hand, or three with the Will die. *Shape Weapon*'s mastery also ignores 1 Armor.
+- **Red Hand.** *Iron to Gold* turns one feature into another as a single change. *Turn to Salt*'s mastery Stuns each foe once a fight. *Quicksand* rolls against each foe's Defense and leaves allies alone. *Reshape Ground* changes two features for a Red Hand, or three with Will. *Shape Weapon*'s mastery also ignores 1 Armor.
 - **Word-Smith.** *BURN* is a Strike with one roll against everyone in the area. *Ringing Voice*'s mastery ignores 2 Armor, not all of it. *Echo*'s mastery rerolls a Word that misses once a fight. *BREAK* lowers Armor or the damage bonus for the fight. *Hoarse* lets you cast while Sealed, with new talents. A Legend shakes off *SILENCE*'s mastery after a round. *Shout Down* also answers a Signature.
 - **The Refined.** *Lovely Lie* costs 1 Flame. *Contract* names one thing a foe must not do on its next turn, once a fight for each foe. *Double*'s mastery gives Flame when you Press. *Mirage*'s mastery keeps allies Concealed after their first attack.
 
@@ -2503,11 +2503,11 @@ Party win rate with each Discipline in the Art seat, both parties averaged (600 
 | *spread* | *3.8 points* | *6.4 points* |
 
 - **Three of the four hold.** The Refined is the lightest, and pays for *Lovely Lie*. Parties of four Art characters win 70% (80% before).
-- **Lovely Lie was tried another way first.** Adding the Will die to the target's Defense brought The Refined down to 84% and four Art characters to 52%, because the die is usually back at 1 after the caster's own spell. `TUNE=lie_cost=0` runs that version.
+- **Lovely Lie was tried another way first.** Adding Will to the target's Defense brought The Refined down to 84% and four Art characters to 52%, because it is usually back at 1 after the caster's own spell. `TUNE=lie_cost=0` runs that version.
 - **BURN deals full damage.** At half damage (`TUNE=burn_half=True`), the Word-Smith drops about 3 points.
 - **Art still carries the least of a mixed party.** Leave out the Art character and the party's odds fall 34 points, against 49 to 52 for the other Paths. That was so before the review too (35 points).
 - **What the simulation can't show.** *Quicksand*, *Reshape Ground*, *Iron to Gold*, *Second Sight*, *Hoarse* and the masteries of *Turn to Salt*, *Shape Weapon*, *Echo*, *Ringing Voice*, *Double* and *Mirage* aren't in it. *BREAK*, *Shout Down*, *Contract* and *Pocket of Now* are, but rarely come up.
-- **Corrected in the engine for both columns:** *Slow Time* costs its 3 Flame and takes the foe's interrupt, and *BURN* only adds the Will die with its talent.
+- **Corrected in the engine for both columns:** *Slow Time* costs its 3 Flame and takes the foe's interrupt, and *BURN* only adds Will with its talent.
 
 `TUNE=art_review=False` runs the old text.
 
@@ -2989,11 +2989,11 @@ In a party, the other three are drawn from all sixteen Disciplines. Foes are a l
 
 | Discipline | Change | Why |
 | --- | --- | --- |
-| All four Art | You can spend the Will die on any Strike. Talents that gave this do something else now | A plain Strike had nothing from the Path |
+| All four Art | You can spend Will on any Strike. Talents that gave this do something else now | A plain Strike had nothing from the Path |
 | White Hand | *Imperceptible Speed* gives +2 Defense. *Blink Strike* and *Space Cut* deal half your Tier more. *Shade Left Behind* curses two attacks a round. *Slow Time* Dazes each foe once a fight | The weakest of all, 14 points behind alone |
 | Red Hand | *Paper Soldiers* costs 2 Flame, not 3. *Turn to Salt* Weakens each foe once a fight. Two talents that made foes Immobile cost 1 Flame or work once on each foe | Weak alone at low Tiers |
-| Word-Smith | *BURN* costs 3 Flame, or 2 with its talent | It gets the Will die without a talent now |
-| The Refined | *Lovely Lie* covers you and allies at Close, and Short with its talent. *Writhing Shadow* Dazes each foe once a fight | The Will die put it ahead in parties |
+| Word-Smith | *BURN* costs 3 Flame, or 2 with its talent | It gets Will without a talent now |
+| The Refined | *Lovely Lie* covers you and allies at Close, and Short with its talent. *Writhing Shadow* Dazes each foe once a fight | Will put it ahead in parties |
 | Wall of Throne | *Shield of the Law* Presses a Guilty foe only when its attack misses | 9 points ahead alone |
 | Juggernaut | *Unstoppable* gives its vigor once a turn, for a Rush, a push or a drop. *Trample* pushes, and only its mastery hurts. *Wrecking Ball* costs 4 Flame | Weak alone, strong in a party, and it dealt more damage than most of Edge |
 | The Hunter | The beast moves two bands, not one. *Pack Tactics* gives +2 damage, not +1, and +3 with its mastery | A little behind alone and in a party |
@@ -3045,8 +3045,8 @@ Compare each Tier with the last row, because some Tiers are easier for everyone.
 
 | Discipline | Change | Why |
 | --- | --- | --- |
-| Word-Smith | A Word adds the Will die or the Word-Smith's Tier, whichever is higher, and the die then drops to 1, not to half | A die up to 6 is a lot at Tier I and little at Tier V |
-| Word-Smith | Dropping a foe raises the Will die by their Tier. It used to go straight to 6 | It gave the most at low Tiers, where foes fall fastest |
+| Word-Smith | A Word adds Will or the Word-Smith's Tier, whichever is higher, and it then drops to 1, not to half | A Will of up to 6 is a lot at Tier I and little at Tier V |
+| Word-Smith | Dropping a foe raises Will by their Tier. It used to go straight to 6 | It gave the most at low Tiers, where foes fall fastest |
 | The Refined | *Platinum Silk* deals +2 damage | A flat bonus helps most at Tier I |
 | The Refined | *Double*'s Talent A drains 2 Flame. It used to summon two doubles | *Double* was the strongest ability by far: worth about 20 points alone at Tier V |
 | The Refined | *Lovely Lie*'s mastery no longer makes it free | It was worth about 5 points in parties, and only from Tier IV |
@@ -3056,7 +3056,7 @@ Compare each Tier with the last row, because some Tiers are easier for everyone.
 - **The Master's jump was partly the test's.** Its builds take *Dragon Swallows the Mountain* last, so only Tier V characters have it. One who takes it earlier would have had the same edge sooner.
 - **The test played too little of the Word-Smith.** It left out *Hoarse*, *Ringing Voice* and *Echo* without its talent, and gave no mastery, so a Tier V Word-Smith held one ability fewer than the others. They're in now, which was worth a point or less.
 - **With trees and spells** (a small run, 1,280 fights each) the sixteen are 7 points apart in a party and 10 alone.
-- **Tried and dropped:** a Word that adds the whole Will die and the Tier (82 in a party, 84 alone); *BURN* for 4 Flame; *Lovely Lie* or *Double* for 2 Flame, which hurt the Refined's start; *Swat Flies*' mastery twice a fight, which changed nothing.
+- **Tried and dropped:** a Word that adds the whole Will and the Tier (82 in a party, 84 alone); *BURN* for 4 Flame; *Lovely Lie* or *Double* for 2 Flame, which hurt the Refined's start; *Swat Flies*' mastery twice a fight, which changed nothing.
 
 The rules before are `TUNE=words=half,words_reset=max,silk_dmg=0,double_a=two,lie_mastery=both,dragon_cost=0`.
 

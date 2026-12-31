@@ -18,7 +18,7 @@ Any Key, at any rank, does three things as soon as it's worn:
 
 - **Key Body**: +2 HP per Key rank, and you shrug off drink, poison and exhaustion that would floor a mortal (a boon on any roll to resist them).
 - **Soul Flame**: you start every fight at **Halo 1**, or **Halo 3** at Key rank III and above, so your Discipline's Halo active is on from the first round, unless it needs a higher Halo.
-- **The Art made easy**: if you use the Art, your Will die rises by 2 a turn instead of 1, and a spell aimed at a lower-Tier target can't be resisted by its will.
+- **The Art made easy**: if you use the Art, your Will rises by 2 a turn instead of 1, and a spell aimed at a lower-Tier target can't be resisted by its will.
 
 ## Authority
 
