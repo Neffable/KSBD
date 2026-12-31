@@ -1126,14 +1126,16 @@ LINKS = [
     (r"When a foe at Close misses you, push it one band away", P("trig", on="missed", what="pushSrc", n=1, **iff("close"))),
     (r"From Tier III, it also takes 2 damage, and your free move ignores Withdraw",
      [P("trig", on="missed", what="hurtSrc", n=2, **iff("close", "tier:3")), P("freeWithdraw", n=1, **iff("tier:3"))]),
+    (r"Your clan's obsession takes its (second|third) step", NOTE),  # clanStep in play.js
     (r"From Tier III, it's your Tier in damage instead of 2", P("dmg", n="T-2", on="strike", **iff("bigger", "form:Aligned Meridians", "tier:3"))),
     # Krayu Mat and Aguray Mat
     (r"When the flower closes at the start of your next turn, every foe within Short burns again for your Tier, ignoring Armor", tag("bloomShuts")),
     # Twenty Five Purities / Pattram and others
     # what a breath is, and what "winded" means: play.js, breathe() and winded()
     (r"your Unarmed attacks are also Bladed, unless they're Blunt", [tag("alsoBladed"), tag("wind")]),
-    (r"Each Strike you make in this Form that's both Unarmed and Bladed costs one breath, hit or miss, and deals \+4 damage \(\+6 from Tier III\)",
-     [P("edge", n=4, on="strike", tag="Unarmed + Bladed", **iff("breath")), P("edge", n=2, on="strike", tag="Unarmed + Bladed", **iff("breath", "tier:3"))]),
+    (r"Each Strike you make in this Form that's both Unarmed and Bladed costs one breath, hit or miss, and deals \+4 damage",
+     [P("edge", n=4, on="strike", tag="Unarmed + Bladed", **iff("breath"))]),
+    (r"Strikes that cost a breath deal 2 more damage", P("edge", n=2, on="strike", tag="Unarmed + Bladed", **iff("breath"))),
     (r"With no breath left you're winded(?: \(below\))?", NOTE),
     (r"While you have breath, your Strikes get \+1 to hit", P("hit", n=1, on="strike", tag="Unarmed + Bladed", **iff("breath"))),
     (r"Strike, and if it drops the target, Strike another foe in reach, wagering the same Flame again at no cost", dict(x="atk", atk={"kind": "strike", "chain": 2, "same": 1})),
@@ -1145,28 +1147,22 @@ LINKS = [
     # what a second kick does is in play.js: headOff
     (r"When your kicks hit the same foe twice in a turn, you may push it one band", tag("headOff")),
     (r"Once a fight for each foe, it's also Dazed", NOTE),
-    (r"From Tier V, after it moves you, make one more Press against a foe at Close to where you land", rider("Rain of Heels", landPress=1, **iff("tier:5"))),
     # what a miss does is in play.js: prideMiss, scornHate, mocked, shameOn
     (r"A foe whose attack misses you gains Hatred of you until the end of its next turn", tag("scornMiss")),
-    (r"From Tier II, so does a foe you Press, and foes with Hatred of you take a curse on Strikes against you",
-     [tag("scornPress", **iff("tier:2")), P("curseIn", n=1, **iff("aHatred", "tier:2"))]),
+    (r"A foe you Press also gains Hatred of you until the end of its next turn, and foes with Hatred of you take a curse on Strikes against you",
+     [tag("scornPress"), P("curseIn", n=1, **iff("aHatred"))]),
     (r"When a foe misses you, it can't clash with you or use an interrupt against you until the end of your next turn", tag("mock")),
-    (r"From Tier III, your Strikes against it also get \+1 boon", P("boon", n=1, on="strike", **iff("tMocked", "tier:3"))),
     (r"The first time each foe misses you in a fight, it can't attack anyone but you until the end of its next turn", tag("shame")),
     (r"At the start of your turn, gain 1 Contempt if two or more foes are at Close", P("trig", on="turn", what="contempt", n=1, **iff("crowd:2"))),
-    (r"From Tier II, after a Press hit this turn your kicks also reach Short when you Strike, and a Press that hits from Short pulls the target to Close",
-     [P("reach", n=1, on="strike", tag="Unarmed", **iff("pressHit", "tier:2")), P("pullClose", n=1, on="press", **iff("far", "tier:2"))]),
+    (r"After a Press hit this turn, your kicks also reach Short when you Strike, and a Press that hits from Short pulls the target to Close",
+     [P("reach", n=1, on="strike", tag="Unarmed", **iff("pressHit")), P("pullClose", n=1, on="press", **iff("far"))]),
     (r"You can't be knocked Prone yourself, and difficult features never slow you", [P("immune", st=["Prone"]), P("nodiff", n=1)]),
-    (r"From Tier III, Sweep also knocks Prone a second foe at Close to the target", rider("Sweep", nearSt=["Prone"], **iff("tier:3"))),
     # Head of John
     (r"Your first Headbutt that hits each foe in a fight deals your Tier in extra damage", P("dmg", n="T", on="strike", **iff("tUnbutted"))),
     (r"Your first Headbutt that crits on each foe in a fight leaves it Stunned", rider("Headbutt", critSt=["Stunned"], critOnce=1)),
     (r"The first time you use it on each foe in a fight, it's also Stunned", P("atk+", stFirst=["Stunned"])),
     (r"Bladed attacks deal 1 less damage to you, and a foe whose Bladed attack hits you loses 1 Guard, as if you'd hit it with a Press",
      [P("dr", n=1, **iff("aTag:Bladed")), P("trig", on="hit", what="guardSrc", n=1, **iff("aTag:Bladed")), P("trig", on="pressed", what="guardSrc", n=1, **iff("aTag:Bladed"))]),
-    (r"From Tier V, it works against Unarmed attacks too, and takes 2 off the damage instead of 1",
-     [P("dr", n=1, **iff("aTag:Bladed", "tier:5")), P("dr", n=2, **iff("aTag:Unarmed", "!aTag:Bladed", "tier:5")), P("trig", on="hit", what="guardSrc", n=1, **iff("aTag:Unarmed", "!aTag:Bladed", "tier:5")),
-      P("trig", on="pressed", what="guardSrc", n=1, **iff("aTag:Unarmed", "!aTag:Bladed", "tier:5"))]),
     (r"Bladed attacks (?:can't crit you|can't crit against you)", P("nocrit", n=1, **iff("aTag:Bladed"))),
     (r"Take It on the Brow can also block a Strike aimed at an ally at Close", irider("Take It on the Brow", set={"who": "any", "r": 0})),
     # Demon Flips the Cart (the fire, Fuel and eating are written out in play.js: see CODED)
@@ -1214,7 +1210,6 @@ LINKS = [
     # Murderous Blade (the rest is in ability_fx_said.py)
     (r"Your free move toward a bloodied foe ignores Withdraw", P("pursuit", n=1, of="bloodied")),
     (r"Foes of a lower Tier take a curse to attack you", P("curseIn", n=1, **iff("lower"))),
-    (r"From Tier III, mobs of any Tier also take the curse to attack you", P("curseIn", n=1, **iff("mob", "!lower", "tier:3"))),
     # Invincible Heavy Crashing Wave (most of it is written out in play.js: see CODED)
     (r"Pushes move one extra band", P("pushMore", n=1)),
     (r"Your pushes ignore Scale", tag("pushScale")),

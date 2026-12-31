@@ -52,9 +52,11 @@ const SIZES = [['wide', 2560, 1222, 'wwww'], ['laptop', 1440, 860, 'wwww'], ['ta
         const R = all.map(e => [e.dataset.v, e.getBoundingClientRect(), e]);
         R.forEach(([k, r, e], i) => {
           if (r.left < M.left - 1 || r.right > M.right + 1 || r.top < M.top || r.bottom > M.bottom) out.push('off the picture: ' + k);
-          const w = document.createRange(); w.selectNodeContents(e.querySelector('b') || e); const q = w.getBoundingClientRect(), chips = e.classList.contains('kc-mnode') ? R.filter(x => T.layout.chips[x[0]] && T.layout.chips[x[0]][4] === k) : [];
+          const w = document.createRange(); w.selectNodeContents(e.querySelector('b') || e); const q = w.getBoundingClientRect(), chips = e.classList.contains('kc-mnode') ? R.filter(x => !x[2].classList.contains('pill') && T.layout.chips[x[0]] && T.layout.chips[x[0]][4] === k) : [];
           const foot = Math.min(r.bottom, ...chips.map(x => x[1].top)) + .5;
           if (q.width && (q.left < r.left || q.right > r.right || q.bottom > foot || q.top < r.top - .5)) out.push('words spill: ' + k + ' ' + (q.bottom - foot).toFixed(1));
+          // a label beside what it improves keeps off every name
+          if (q.width && e.classList.contains('kc-mnode')) R.filter(x => x[2].classList.contains('pill')).forEach(([k2, s]) => { if (Math.min(q.right, s.right) - Math.max(q.left, s.left) > 2 && Math.min(q.bottom, s.bottom) - Math.max(q.top, s.top) > 2) out.push('the label ' + k2 + ' covers the name ' + k); });
           if (e.classList.contains('kc-mnode')) R.slice(i + 1).filter(x => x[2].classList.contains('kc-mnode')).forEach(([k2, s]) => {
             const over = disc ? (r.width + s.width) / 2 - Math.hypot(r.x + r.width / 2 - s.x - s.width / 2, r.y + r.height / 2 - s.y - s.height / 2) : Math.min(Math.min(r.right, s.right) - Math.max(r.left, s.left), Math.min(r.bottom, s.bottom) - Math.max(r.top, s.top));
             if (over > 0) out.push('overlap: ' + k + ' and ' + k2);

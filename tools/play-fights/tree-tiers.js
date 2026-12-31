@@ -62,7 +62,7 @@ const srv = http.createServer((q, s) => {
     await p.setContent(fs.readFileSync(path.join(dir, f), 'utf8'));
     const bad = await p.evaluate(() => [...document.querySelectorAll('rect[stroke-dasharray="3 2"]')].flatMap(r => {
       const R = r.getBBox(), out = []; let text = '', e = r.nextElementSibling;
-      for (; e && e.tagName === 'text' && e.getAttribute('font-size') === '9'; e = e.nextElementSibling) {
+      for (; e && e.tagName === 'text' && (e.getAttribute('font-size') === '9' || e.classList.contains('pill')); e = e.nextElementSibling) {
         const T = e.getBBox(); text += ' ' + e.textContent;
         if (T.x + T.width > R.x + R.width || T.y + T.height > R.y + R.height + 1) out.push(e.textContent + ' spills');
       }
