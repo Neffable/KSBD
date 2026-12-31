@@ -244,6 +244,7 @@
   "Buried": "Avalanche"
  },
  "Shivering Arrow": {
+  "Already Drawn": "Quick Shot",
   "0-0": "Hold the Draw",
   "0-1": "Through Stone",
   "0-2": "Whiskers Blown Off",
@@ -281,6 +282,7 @@
   "No Illusion": "Mind Like a Closed Gate",
   "Unbent": "Mind Like a Closed Gate",
   "Perfect Will": "They See It Too",
+  "Both Sides of the Glass": "They See It Too",
   "Guardian of the Font": "The Font Within",
   "Water Finds the Flaw": "I Already Knew"
  },
@@ -452,5 +454,8 @@
   "2-1": "Wither",
   "2-2": "Reshaped",
   "2-3": "Unmake the Body"
+ },
+ "Vertigo Bullet": {
+  "Off Their Feet": "Turn Them Round"
  }
 }

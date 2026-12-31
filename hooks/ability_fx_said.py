@@ -690,7 +690,7 @@ SAID = {
     "Bands past Extreme don't make them harder to hit with": NOTE,
     "Your arrows bend around cover, even full cover": [P("ignCover", n=1, tag="Bow"), tag("arrowBend")],
     "A Press with the bow at Medium, then move one band": [A(kind="press", reach=2, hitMove=1)],
-    "In Drawn Breath, your Strike this turn counts as Hold 1": NOTE,  # play.js, quickN()
+    "In Drawn Breath, your Strike this turn counts as Hold 2": NOTE,  # play.js, quickN()
     "It can still spend an action to Sprint": NOTE,
     "For when the knight must act now": NOTE,
     "At the start of a fight, no foe can begin Concealed within Medium of you or an ally": [trig("fightStart", "bell")],
@@ -820,7 +820,7 @@ SAID = {
     "You command it the same way, so being Sealed grounds you": NOTE,
     "You always count as having high ground": [P("high", n=1, **iff("form:Ride the Blade", "voice"))],
     "Many weapons circle you now, not one": NOTE,
-    "Orbit damage hits every foe at Close, or one foe at Short if none is at Close": [tag("orbitMany")],
+    "Orbit damage hits every foe at Close, and one foe at Short": [tag("orbitMany")],
     "Your orbit damage is 2, not 1": [tag("orbitTwo")],
     "In Answering Blade, Strikes from foes at Close deal 2 less damage to you": [P("dr", n=2, **iff("form:Answering Blade", "voice", "close"))],
     "Once a turn, when you drop a foe, your blade flies on: another foe at Short or closer takes damage equal to your Tier, minus Armor":
@@ -854,6 +854,9 @@ SAID = {
     "You gain the 2 Flame only once": NOTE,
     "You and every ally within Short regain vigor equal to your Tier": [give("vig", "T", "team", 1)],
     "Only one Last Press works in a fight, however many doctors are in it": NOTE,
+    "The first time you use it on each foe, you can leave it Dazed instead": NOTE,  # play.js, palmKnee()
+    "It also hits foes at Short to you, for half damage": [rider("Scatter the Field", areaR=1)],
+    "While nobody else wears your skin, you wear a second one yourself: +1 Armor in Gem Skin": [P("armor", n=1, **iff("form:Gem Skin", "noLoan"))],
     "A Press that gives no Flame and leaves the target Immobile": [A(kind="press", dry=1, knee=1, st=["Immobile"])],
     "A Press that gives no Flame": [A(kind="press", dry=1)],
     "Press and break an improvised weapon": [A(kind="press")],
@@ -990,7 +993,6 @@ SAID = {
     "Toad: the first foe to hit you from Close each round takes damage equal to your Tier, less its Armor": NOTE,
     "Viper: the first Strike each round by a foe you've Poisoned takes a curse": [tag("secondVenom", **iff("clan:Viper"))],
     "Fox: your free voice does all this too, so it costs no action": NOTE,
-    "After Quick Shot, your Strike this turn counts as Hold 2, not Hold 1": NOTE,
     "Your drawn Strike gets +1 to hit for each Hold after the first (max +2)": NOTE,
     "Beast: your Strike deals 1 more damage":
         [P("dmg", n=1, on="strike", **iff("ride:beast", "speed:2"))],
@@ -1141,7 +1143,7 @@ SAID = {
     "The attacker gains 1 Vertigo": [irider("Slide Under", do=[dict(e="vertSrc", n=1)])],
     # it has gained 1 by the time this is worked out, so "already had 2 or more" is 3 by now
     "A foe with 2 or more Vertigo also takes a curse on attacks against you": [P("curseIn", n=1, **iff("vert:2"))],
-    "Turn Them Round also knocks a foe Prone if it already has 2 or more Vertigo": [rider("Turn Them Round", st=["Prone"], **iff("vert:2"))],
+    "If it already had 2 or more, it's also Prone": [rider("Turn Them Round", st=["Prone"], **iff("vert:2"))],
     "Against a foe with 3 Vertigo: it's Stunned, and its Vertigo falls to 0": [A(kind="gambit", st=["Stunned"], vertClear=1, **iff("vert:3"))],
     "It takes the place of your Press, not your Strike": [A(pressSlot=1)],
     "Once a fight on each foe": [A(eachFoe=1)],

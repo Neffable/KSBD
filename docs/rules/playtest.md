@@ -5066,7 +5066,18 @@ The same day Pankrash's rings changed again: a node opens once you know one that
 The same day the rule reached the other martial trees: nothing in a tree gets better by itself with your Tier. Of about 120 improvements, those worth 5 XP or more became 38 abilities to buy, in 17 trees, and the rest were cut. Amounts equal to your Tier stay, and so do the Five Elements' free circle and Demon Flips the Cart's lifting strength. Empty Palms is being rebuilt separately.
 
 - **Checked in the app's fights:** each new ability does what its text says, and does nothing until it's bought.
-- **Not measured yet:** win rates. When Pankrash lost its free improvements, most fighters lost 1 to 5 points at Tiers III to V.
+- **Win rates:** the table shows wins lost in 100 for the same XP at Tiers II to V, against the tree before. About 400 to 1,000 fights for each kind of fight, so 1 or 2 points are luck. The other 11 styles mostly lost 0 to 4. Pushes, distance and clearing statuses aren't played.
+
+| Style | Party | Alone | Given back | Party after | Alone after |
+| --- | --- | --- | --- | --- | --- |
+| Medicine Palm | 0 to 1 | 8 to 14 | *Lock the Knee* can leave a foe Dazed the first time | 0 to 1 | 0 to 1 |
+| Shivering Arrow | 1 to 5 | 3 to 7 | *Quick Shot* counts as Hold 2 | 1 to 3 | 0 to 4 |
+| Vertigo Bullet | 1 to 4 | 1 to 6 | *Turn Them Round* knocks a dizzy foe Prone | 0 to 4 | 0 to 5 |
+| Sword Souls | 0 to 6 | 1 to 3 | *Scatter the Field* reaches Short; *Blades in Orbit* also hits one foe at Short | 0 to 1 | 1 |
+| Twenty Five Purities | 0 to 6 | 1 to 6 | *They See It Too* works on your own misses | 0 to 4 | 0 to 4 |
+| Diamond Soul (Tiers IV and V only) | 0 to 3 | 0 to 6 | *One Stone* gives +1 Armor while nobody else wears your skin | 0 to 2 | 0 to 2 |
+
+- **Given back means from the start:** each is part of its ability as soon as you buy it, so nothing grows by itself. *Already Drawn*, *Off Their Feet* and *Both Sides of the Glass* are folded into the abilities they improved, which leaves 35 of the 38. At Tier I that makes a lone Vertigo Bullet fighter win 6 more fights in 100, and lone Shivering Arrow and Purities fighters 3 to 4 more.
 
 ## Empty Palms, an open hand
 
