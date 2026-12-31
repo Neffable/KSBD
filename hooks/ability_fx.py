@@ -1225,6 +1225,12 @@ CODED = {
     "Look Where I'm Looking", "Read Ahead", "Borrowed Eyes", "A Better Lie", "The Eye Left Open", "The Blind Room", "Eyes on Every Wall", "Eyes Down",
     "It Hasn't Landed Yet", "All at Once", "Keep It for Later", "Too Late", "The Same Wound", "Tomorrow's Strength", "The River's Bed", "Between Two Seconds",
     "Yesterday's Sword",
+    # the arts of Stone, Steel, Paper and Air, and their crossings
+    "Up to the Knees", "It Stays Standing", "Bottomless", "Rampart", "Ride the Ground", "A House with No Doors", "The Field Obeys", "Down Is Where I Say",
+    "Come Here", "On a Leash", "The Sword Has Other Ideas", "It Remembers Your Hand", "Drop Them", "Chained Together", "The Armour Stands Up", "Every Blade Is Water",
+    "Sharp Corners", "Written Orders", "Room for Everybody", "Carbon Copy", "The Paper House", "Struck Through", "The Library at War", "Write One True Thing",
+    "In Your Own Voice", "It Takes You Too", "It's Still Burning", "Coal Dust", "Updraft", "Swallow the Fire", "Weather", "No Sound at All",
+    "Siege Works", "Burning Letter", "Ten Thousand Years",
     "Clean Line",
     # Where Styles Meet
     "The Line Goes On", "Pale Bolt", "Two Mouths", "Not Worth a Fist", "Drive-By", "A Cart Full of People", "Flawless", "Dark Cloud", "Hands and Feet",
@@ -1888,6 +1894,25 @@ ART_OWN = {
     "The River's Bed": {"once": "fight", "fx": [{"x": "space", "k": "river"}]},
     "Between Two Seconds": {"once": "fight", "fx": [{"x": "space", "k": "still"}]},
     "Yesterday's Sword": {"atk": {"kind": "strike", "art": 1, "yest": 1}},
+    "Ride the Ground": {"fx": [{"x": "space", "k": "ride", "r": 2}]},
+    "A House with No Doors": {"once": "fight", "fx": [{"x": "space", "k": "nodoors", "r": 2}]},
+    "The Field Obeys": {"once": "fight", "fx": [{"x": "space", "k": "field"}]},
+    "Down Is Where I Say": {"once": "fight", "fx": [{"x": "space", "k": "tilt"}]},
+    "Drop Them": {"once": "fight", "fx": [{"x": "space", "k": "drop", "r": 2}]},
+    "Chained Together": {"fx": [{"x": "space", "k": "chain"}]},
+    "The Armour Stands Up": {"once": "fight", "fx": [{"x": "space", "k": "champ"}]},
+    "Every Blade Is Water": {"once": "fight", "fx": [{"x": "space", "k": "water"}]},
+    "The Paper House": {"fx": [{"x": "space", "k": "phouse", "r": 2}]},
+    "Struck Through": {"once": "fight", "fx": [{"x": "space", "k": "cross"}]},
+    "The Library at War": {"once": "fight", "fx": [{"x": "space", "k": "lib"}]},
+    "Write One True Thing": {"once": "fight", "fx": [{"x": "space", "k": "write"}]},
+    "Updraft": {"fx": [{"x": "space", "k": "draft", "r": 2}]},
+    "Swallow the Fire": {"fx": [{"x": "space", "k": "swallow"}]},
+    "Weather": {"once": "fight", "fx": [{"x": "space", "k": "wx"}]},
+    "No Sound at All": {"once": "fight", "fx": [{"x": "space", "k": "mute"}]},
+    "Siege Works": {"fx": [{"x": "space", "k": "eng", "r": 1}]},
+    "Burning Letter": {"fx": [{"x": "space", "k": "letter", "r": 3}]},
+    "Ten Thousand Years": {"once": "fight", "fx": [{"x": "space", "k": "years"}]},
 }
 
 

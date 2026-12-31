@@ -1431,9 +1431,18 @@
     Sight: { h: ["Watch", "Veil"], say: "Watch is what you see, and Veil is what they see. The strongest abilities open your eyes and leave you with nowhere to hide.",
       m: function (a, b, c) { return '<path d="M0 100Q100 0 200 100Q100 200 0 100Z" fill="' + a + '"/><circle cx="100" cy="100" r="44" fill="' + b + '"/><circle cx="100" cy="100" r="19" fill="' + c + '"/>'; } },
     Time: { h: ["Before", "After"], say: "Before changes what's already been done, and After changes when the rest arrives. Every moment you take comes out of another one.",
-      m: function (a, b) { return '<path d="M30 8H170L104 100L170 192H30L96 100Z" fill="' + a + '"/><path d="M62 52H138L103 98H97ZM42 180L100 128L158 180ZM98 96H102V140H98Z" fill="' + b + '"/>'; } }
+      m: function (a, b) { return '<path d="M30 8H170L104 100L170 192H30L96 100Z" fill="' + a + '"/><path d="M62 52H138L103 98H97ZM42 180L100 128L158 180ZM98 96H102V140H98Z" fill="' + b + '"/>'; } },
+    Stone: { h: ["Ground", "Mountain"], say: "Ground is what gives way underfoot, and Mountain is what stands up. What you make stays there, for them as well as for you.",
+      m: function (a, b) { return '<path d="M0 200L52 74L84 118L124 14L200 200Z" fill="' + a + '"/>' + '<path d="M124 14L200 200H118L104 120Z" fill="' + b + '"/>' + '<path d="M52 74L84 118L70 200H0Z" fill="' + b + '" opacity=".5"/>'; } },
+    Steel: { h: ["Theirs", "Yours"], say: "Theirs turns the metal on your foes, and Yours keeps a weapon nobody can take from you. It does nothing to a bare hand, a wooden staff or a beast's teeth.",
+      m: function (a, b) { return [1, -1].map(function (s, i) { return '<g transform="rotate(' + 38 * s + ' 100 100)"><path d="M100 -12L110 10V140H90V10Z" fill="' + (i ? b : a) + '"/><path d="M68 140H132V150H68Z" fill="' + (i ? a : b) + '"/><path d="M95 150H105V190H95Z" fill="' + b + '"/></g>'; }).join(""); } },
+    Paper: { h: ["Fold", "Write"], say: "Fold makes things that march and fly, and Write makes words that have to be obeyed. Every piece of it is easy to destroy, so it wins by being cheap and everywhere.",
+      m: function (a, b) { return '<path d="M100 96L6 20L78 128Z" fill="' + a + '"/>' + '<path d="M100 96L194 20L122 128Z" fill="' + b + '"/>' + '<path d="M78 128L100 96L122 128L100 176ZM122 128L190 116L146 100Z" fill="' + a + '"/>' + '<path d="M78 128L28 188L92 160Z" fill="' + b + '"/>'; } },
+    Air: { h: ["Breath", "Fire"], say: "Breath takes sound away and moves people about, and Fire burns whoever stands in it. Neither knows your friends from your foes.",
+      m: function (a, b) { return '<path d="M100 2Q168 70 158 130Q148 194 100 196Q52 194 42 130Q38 96 66 64Q70 92 84 92Q104 60 100 2Z" fill="' + a + '"/>' + '<path d="M102 84Q136 122 128 154Q120 184 100 186Q78 184 74 156Q72 134 88 120Q92 134 98 130Q106 112 102 84Z" fill="' + b + '"/>'; } }
   };
-  var ART_TONE = { White: { l: "#e9e9e5", r: "#0c0c0e", a: ["#fbfbf9", "#d2d2cc", "#0c0c0e"], b: ["#34343a", "#1f1f24", "#fbfbf9"] } };
+  var ART_TONE = { White: { l: "#e9e9e5", r: "#0c0c0e", a: ["#fbfbf9", "#d2d2cc", "#0c0c0e"], b: ["#34343a", "#1f1f24", "#fbfbf9"] },
+    Red: { l: "#e6d9d3", r: "#7c141b", a: ["#f6eeea", "#d3b3aa", "#7c141b"], b: ["#9c222b", "#5b0c12", "#f6eeea"] } };
   function artSpell(sub, v) { var o = A.spells[v + "|" + sub]; return o && o.name; }
   function artCross(sub) { return A.crossings.filter(function (x) { return x.words[1] === sub; }); }
   // where everything stands: a spell with its upgrade under it, two to a half, then each half's own spell, and the crossings at the foot
@@ -1476,7 +1485,7 @@
       var p = L.at[z.name], R = p[0] > c, k = z.forbidden ? (R ? "#ff8b92" : "#b3202a") : R ? Wh : B;
       ln("M" + p[0] + " " + p[1] + "V" + H, k, z.forbidden ? ' stroke-dasharray="7 5"' : ""); tx(p[0] + 8, H - 10, "to " + z.words[2], k, 0, tall ? 13 : 16);
     });
-    tx(tall ? 12 : 30, tall ? 32 : 50, K.h[0], B, 0, tall ? 20 : 30); tx(W - (tall ? 12 : 30), tall ? 32 : 50, K.h[1], Wh, 1, tall ? 20 : 30);
+    tx(tall ? 12 : 30, tall ? 32 : 50, K.h[0], B, 0, tall ? 20 : 30); tx(W - (tall ? 12 : 30), tall ? 32 : 50, K.h[1], Wh, 1, tall ? K.h[1].length > 7 ? 17 : 20 : 30);
     return o + "</svg>";
   }
   function artMap(sub, tall) {
