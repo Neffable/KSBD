@@ -58,7 +58,7 @@ const srv = http.createServer((q, s) => {
       const o = await $('.kc-dot.on').evaluateAll(l => l.map(e => getComputedStyle(e).opacity)); A(o.length); A(o.every(x => x === '1'), name);
       A(await $('.kc-dot.kept').count(), name + ' have locks'); await shot(name, $('.kc-panel'));
     }
-    await step('Trees'); A(await $('.kc-msel.fixed .kc-lock, .kc-node.fixed').count(), 'an old node shows as locked'); await shot('trees', $('.kc-msel:visible'));
+    await step('Martial'); A(await $('.kc-msel.fixed .kc-lock, .kc-node.fixed').count(), 'an old node shows as locked'); await shot('trees', $('.kc-msel:visible'));
     A(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'the page is wider than the screen');
     // GM override lifts the locks
     await step('Discipline'); await $('[data-act=override]').first().click(); A.equal(await $('.kc-lock').count(), 0);
