@@ -206,7 +206,7 @@ A sword is a tool for splitting men. No hesitation, no subtlety: the hand become
 
     [Open it full size](tree-diagrams/sword-law.svg).
 
-**Branch: Command** (blue: why they can't leave). Keystone **Fill Him with Death**.
+**Branch: Command** (be first and stand firm: why they can't leave). Keystone **Fill Him with Death**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -222,7 +222,7 @@ A sword is a tool for splitting men. No hesitation, no subtlety: the hand become
 | III | **Break the Answer** | Interrupt | Splitting Blow or Half a Breath | Once a round, when a foe at Close Strikes you, clash it. If you win, it's also Disarmed. Gives Poison of the Hilt. |
 | IV | **Fill Him with Death** | Passive | Half a Breath or It Does What It Was Made For | The first time your Strike hits each foe in a fight, it's Dazed until the end of its next turn. |
 
-**Branch: Weight** (red: how hard). Keystone **It Does What It Was Made For**.
+**Branch: Weight** (hit hard and wade in: how hard). Keystone **It Does What It Was Made For**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -238,7 +238,7 @@ A sword is a tool for splitting men. No hesitation, no subtlety: the hand become
 | III | **Take Its Skull** | Passive · Bladed | Cleaving Line or Split the Mountain | When your Strike drops a foe, you may move one band for free, ignoring Withdraw. Gives Poison of the Hilt. |
 | IV | **It Does What It Was Made For** | Passive · Bladed | Break the Answer or Split the Mountain or God of Shapes | When your Strike misses, it still deals damage equal to your damage bonus, minus the target's Armor. An area Strike deals half of that. |
 
-**Branch: Shape** (green: how many). Keystone **God of Shapes**.
+**Branch: Shape** (hit everyone: how many). Keystone **God of Shapes**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |

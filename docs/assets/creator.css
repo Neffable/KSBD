@@ -704,21 +704,23 @@
 #ksbd-creator .shape.wedges .kc-mnode:focus-visible { outline: 2px solid #fff3cf; outline-offset: 1px; }
 #ksbd-creator .shape.wedges .kc-mnode b { line-height: 1.16; white-space: nowrap; }
 /* Sword Law: a piece of a swing is dark steel until you know it, and bright once you do */
-.kc-map.wedges.swings .wg:not([data-v="root"], [data-v="cap"]).locked { fill: #343b47; stroke: #140607; }
-.kc-map.wedges.swings .wg:not([data-v="root"], [data-v="cap"]).open { fill: #56637a; stroke: #ffd98a; }
-.kc-map.wedges.swings .wg.key:not([data-v="root"], [data-v="cap"]).locked { fill: #4b3d22; stroke: #a07c48; }
-.kc-map.wedges.swings .wg.key:not([data-v="root"], [data-v="cap"]).open { fill: #80662c; }
-.kc-map.wedges.swings .wg.own { fill: var(--wf); }
-.kc-map.wedges.swings .wg.own:not(.key) { stroke: #fffbe9; }
-.kc-map.wedges.swings .wg:hover { stroke: #fff3cf; }
-.kc-map.wedges.swings .pic:not(.own) text { fill: #efe6d8; }
+.kc-map.wedges.swings .wg:not([data-v="root"], [data-v="cap"]).locked { fill: #1d2127; stroke: #0b0606; }
+.kc-map.wedges.swings .wg:not([data-v="root"], [data-v="cap"]).open { fill: #3b424d; stroke: #dcb04c; stroke-width: 1.6; }
+.kc-map.wedges.swings .wg.key:not([data-v="root"], [data-v="cap"]).locked { fill: #29210f; stroke: #7d6334; }
+.kc-map.wedges.swings .wg.key:not([data-v="root"], [data-v="cap"]).open { fill: #54431f; }
+.kc-map.wedges.swings .wg.own:not([data-v="root"], [data-v="cap"]) { fill: #d3d9e0; stroke: #f4f7fa; stroke-width: 2; }
+.kc-map.wedges.swings .wg.key.own:not([data-v="root"], [data-v="cap"]) { fill: #e6cf96; }
+.kc-map.wedges.swings .wg.own:is([data-v="root"], [data-v="cap"]) { fill: var(--wf); stroke: #dcb04c; }
+.kc-map.wedges.swings .wg:hover { stroke: #f0dfb4; }
+.kc-map.wedges.swings .pic.own text { fill: #23211f; }
+.kc-map.wedges.swings .pic:is(.locked, .open) text { opacity: 1; }
 #ksbd-creator .kc-map.swings .kc-mnode.own:not([data-v="root"], [data-v="cap"]) { color: var(--s-ot); }
-#ksbd-creator .kc-map.swings .kc-mnode.locked { color: #d9d3c8; }
+#ksbd-creator .kc-map.swings .kc-mnode.locked { color: #b9b4aa; }
 .kc-map.swings .kc-medges path.ln { opacity: 0; }
-.kc-map.swings .kc-medges path.near { opacity: 0.8; stroke: #ffffff; stroke-width: 4; }
-.kc-map.swings .kc-medges path.lit { opacity: 1; stroke: #ffffff; stroke-width: 9; stroke-linecap: round; }
-.kc-map.swings.tall .kc-medges path.near { stroke-width: 1.8; }
-.kc-map.swings.tall .kc-medges path.lit { stroke-width: 3.6; }
+.kc-map.swings .kc-medges path.near { opacity: 0.8; stroke: #f0dfb4; stroke-width: 2.6; }
+.kc-map.swings .kc-medges path.lit { opacity: 1; stroke: #f0dfb4; stroke-width: 4.5; stroke-linecap: round; }
+.kc-map.swings.tall .kc-medges path.near { stroke-width: 1.4; }
+.kc-map.swings.tall .kc-medges path.lit { stroke-width: 2.4; }
 .kc-ring { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); gap: 0.5rem; }
 /* Sword Souls: the swords, and the light that runs down between the ones you know */
 .kc-map.rain .kc-medges path.ln { opacity: 0; }
