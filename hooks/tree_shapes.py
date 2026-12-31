@@ -1,5 +1,5 @@
 """Trees drawn in a shape that fits their art: a page cut in two, rings, a road, a web, a circle, currents, a point, a moon, a
-snowflake, an angel, an oak, a spiral, and the rest in hooks/tree_figures.py.
+snowflake, an angel, an oak, a spiral, a staircase, and the rest in hooks/tree_figures.py.
 
 Not a MkDocs hook: hooks/creator_data.py, hooks/style_pages.py and
 tools/tree-diagrams/make.py load it, so the character builder and the rules
@@ -23,7 +23,7 @@ tree_layout's (w, h, boxes, chips, edges; rows and heads are empty), and
     "min":   the smallest scale at which the wide layout can still be read
 
 The cut page, the rings, the road, the web, the circle, the currents, the point, the moon,
-the snowflake, the angel, the spiral and the oak have their places written out by hand here. A new or renamed node in one of those twelve needs a place in that tree's table below. In
+the snowflake, the angel, the spiral, the oak and the staircase have their places written out by hand here. A new or renamed node in one of those thirteen needs a place in that tree's table below. In
 the others, places come from hooks/tree_places.json, which
 tools/tree-diagrams/make.py brings up to date by itself. Either way, a tree with a
 node that has no place gets a warning (which stops the strict build) and falls back
@@ -1548,6 +1548,118 @@ def _oak(t, tall, host):
     return _result("oak", w, h, boxes, {}, edges, art, over, look, wedges=wedges, min=0.76)
 
 
+# ------------------------------------------------------------ Leisure Kicks: a staircase you can take two steps at a time
+
+# The steps from the bottom up, with their colour. Each needs one of the two below it, and the abbess's door is step 19
+STAIRS = {"Flicker Kick": ("foot", "Flicker|Kick"), "Is That All?": ("tongue", "Is That|All?"), "Long Legs": ("foot", "Long|Legs"), "Fine Silk": ("tongue", "Fine|Silk"), "The Sleeve Falls Back": ("hand", "The Sleeve|Falls Back"),
+          "Two Kicks": ("foot", "Two|Kicks"), "Mock the Fallen": ("tongue", "Mock the|Fallen"), "Sweep": ("foot", "Sweep"), "Pour Another": ("tongue", "Pour|Another"), "They All Saw That": ("hand", "They All|Saw That"),
+          "Kick the Head Off": ("foot", "Kick the|Head Off"), "Den of Sin": ("tongue", "Den of|Sin"), "Heel on the Neck": ("foot", "Heel on|the Neck"), "Don't Touch the Silk": ("tongue", "Don't Touch|the Silk"), "Nobody Gets Up": ("hand", "Nobody|Gets Up"),
+          "Rain of Heels": ("foot", "Rain of|Heels"), "Shame": ("tongue", "Shame"), "Both Hands": ("hand", "Both|Hands")}
+STAIR_FILL = {"foot": ("#8e2f3f", "#ff9aa6"), "tongue": ("#5d3692", "#cda6ff"), "hand": ("#8a5f0c", "#ffd766")}
+
+
+def _stairs(t, tall, host):
+    k = .366 if tall else 1
+    w, h, u = 366 if tall else 1000, 746 if tall else 2036, "stt" if tall else "stw"
+    nodes, boxes, wedges, over = _nodes(t), {}, {}, ""
+    sw, sh, rise, wide = 176, 118, 42, 182
+    steps, at = list(STAIRS), {}
+    for i, key in enumerate(steps):  # five to a flight, and each flight goes back the other way
+        f, j = divmod(i, 5)
+        d = -1 if f % 2 else 1
+        at[key] = (500 + d * (j - 2) * wide, 1740 - f * 394 - j * rise)
+
+    def put(key, x, y, bw, bh, lines, size, fill, label="", rad=5, dy=0):
+        n, x, y, bw, bh, q = nodes[key], x * k, y * k, bw * k, bh * k, rad * k
+        size = round(min(size, (bw - (4 if tall else 14)) / max(sum(_WIDTHS.get(c, .9) for c in ln) for ln in lines)), 1)
+        lw, a, b = max(sum(_WIDTHS.get(c, .9) for c in ln) for ln in lines) * size, x - bw / 2, y - bh / 2
+        boxes[key] = {"name": n["name"], "label": label, "lines": lines, "tier": n["tier"], "need": "", "x": x - lw / 2 - 2, "y": y - dy - size * .58 * len(lines) - 1, "w": lw + 4, "h": size * (1.16 * len(lines) + .08) + 2, "chips": []}
+        wedges[key] = [f"M{_d(a + q, b)}H{_n(a + bw - q)}Q{_d(a + bw, b, a + bw, b + q)}V{_n(b + bh - q)}Q{_d(a + bw, b + bh, a + bw - q, b + bh)}H{_n(a + q)}Q{_d(a, b + bh, a, b + bh - q)}V{_n(b + q)}Q{_d(a, b, a + q, b)}Z", size, lines, fill]
+
+    put("root", 228, 1900, 380, 82, ["Beneath My Feet"], 12 if tall else 32, "#1e4a6e", "Form", 20)
+    for key, (side, broken) in STAIRS.items():
+        x, y = at[key]
+        fill, edge = STAIR_FILL[side]
+        put(key, x, y, sw, sh, broken.split("|"), 10 if tall else 25, fill, "Keystone" if nodes[key].get("keystone") else "", dy=-6 if not tall else -2)
+        over += _rect((x - sw / 2 - 4) * k, (y - sh / 2 - 9) * k, (sw + 8) * k, 13 * k, edge, f' rx="{_n(4 * k)}"')
+        over += _text(x * k, (y - sh / 2 + 24) * k + (1.4 if tall else 0), ROMAN[nodes[key]["tier"]], 6.8 if tall else 16, "#fff1d6", halo="")
+    put("cap", 500, 214, 660, 116, ["The Head Leaves the Body"], 15 if tall else 40, "#5a0d0d", "Capstone", 4, 4 if tall else 12)
+
+    # dusk over a mountain, the stone under each flight, lanterns, and the abbess's house at the top
+    art = (f'<defs><linearGradient id="{u}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#5a1f2c"/><stop offset=".3" stop-color="#2c1428"/><stop offset="1" stop-color="#0f0b18"/></linearGradient>'
+           f'<radialGradient id="{u}m"><stop stop-color="#ffdf9a" stop-opacity=".55"/><stop offset="1" stop-color="#ff9a5a" stop-opacity="0"/></radialGradient><radialGradient id="{u}l"><stop stop-color="#ffcf6a" stop-opacity=".8"/><stop offset="1" stop-color="#ff6a2a" stop-opacity="0"/></radialGradient></defs>'
+           f'<rect width="1000" height="2040" fill="url(#{u})"/><circle cx="250" cy="230" r="330" fill="url(#{u}m)"/>'
+           '<path d="M0 2040V1560L60 1400L30 1240L130 1010L110 840L210 640L240 460L330 310H1000V2040Z" fill="#1a1222"/><path d="M1000 2040V380L930 430L960 630L900 790L960 990L1000 1080Z" fill="#241730"/>')
+    for f in range(4):
+        row = sorted(at[q] for q in steps[f * 5:f * 5 + 5])
+        low = max(y for _, y in row) + sh / 2 + 22
+        d = f"M{row[0][0] - sw / 2 - 3} {low}" + "".join(f"L{x - sw / 2 - 3} {y - sh / 2}L{x + sw / 2 + 3} {y - sh / 2}" for x, y in row)
+        art += _path(d + f"L{row[-1][0] + sw / 2 + 3} {low}Z", "#57415d", 3, "#3a2a40")
+    for x, y in ((74, 1370), (926, 976), (74, 560), (200, 452)):
+        art += (f'<circle cx="{x}" cy="{y + 22}" r="62" fill="url(#{u}l)"/>' + _path(f"M{x} {y - 16}V{y}M{x} {y + 42}v16", "#ffcf6a", 3)
+                + f'<rect x="{x - 17}" y="{y}" width="34" height="42" rx="13" fill="#d8352a" stroke="#ffcf6a" stroke-width="3"/>')
+    art += _path("M110 138Q200 130 240 92H760Q800 130 890 138L868 160H132Z", "#ffcf6a", 5, "#b3261e") + _path("M300 92L330 62H670L700 92Z", "#ffcf6a", 4, "#7d1712")
+
+    # what opens what: the next step, and the one after it
+    edges = []
+
+    def link(a, b, ln, gold=False): edges.append({"from": a, "to": b, "dotted": False, "gold": gold, "d": ln.d})
+
+    def tip(ln, x, y, ang, r):  # an arrowhead: two short strokes
+        for side in (2.55, -2.55):
+            ln.d += f" M{_d((x + r * math.cos(ang + side)) * k, (y + r * math.sin(ang + side)) * k)} L{_d(x * k, y * k)}"
+        return ln
+
+    def arc(a, b, x0, y0, x1, y1, x2, y2, x3, y3):
+        link(a, b, tip(_Line(x0 * k, y0 * k).curve(*(v * k for v in (x1, y1, x2, y2, x3, y3))), x3, y3, math.atan2(y3 - y2, x3 - x2), 20))
+    top = sh / 2 + 11
+    for i, key in enumerate(steps):
+        x, y = at[key]
+        if i < 2:
+            foot = y + sh / 2 + 6
+            link("root", key, tip(_Line(x * k, 1880 * k).to(x * k, foot * k), x, foot, -math.pi / 2, 20))
+        if i + 1 < len(steps):
+            nx, ny = at[steps[i + 1]]
+            if i % 5 == 4:  # round the corner, straight up to the next flight
+                foot = ny + sh / 2 + 6
+                link(key, steps[i + 1], tip(_Line(x * k, (y - top) * k).to(nx * k, foot * k), nx, foot, -math.pi / 2, 20))
+            elif i:  # they touch
+                link(key, steps[i + 1], _Line(x * k, y * k).to(nx * k, ny * k))
+        if i + 2 < len(steps):
+            nx, ny = at[steps[i + 2]]
+            d = 1 if nx > x else -1
+            if i % 5 < 3:  # over a step
+                arc(key, steps[i + 2], x + d * 26, y - top, x + d * 80, y - top - 104, nx - d * 100, ny - top - 88, nx - d * 26, ny - top - 4)
+            else:
+                foot = ny + sh / 2 + 6
+                arc(key, steps[i + 2], x + d * 40, y - top, x + d * 40, y - top - 60, nx - d * 40, foot + 70, nx - d * 40, foot)
+    for key in ("Shame", "Both Hands"):
+        x, y = at[key]
+        link(key, "cap", tip(_Line(x * k, (y - top) * k).to(x * k, 280 * k), x, 280, -math.pi / 2, 20), True)
+    # the picture is its own list of needs, so it must say what the rules say
+    drawn = {}
+    for e in edges:
+        drawn.setdefault(e["to"], set()).add(e["from"])
+    for key in steps + ["cap"]:
+        needs = t["capstone"]["needs"] if key == "cap" else nodes[key]["needs"]
+        if len(needs) != 1 or {"root" if a["n"] == "Form" else a["n"] for a in needs[0]} != drawn[key]:
+            raise ValueError(f"Leisure Kicks: the lines to {key} in _stairs (hooks/tree_shapes.py) aren't what it needs")
+    art = f'<g transform="scale({k})">{art}</g>' if tall else art
+    for gold, colour, wide in ((False, "#0c0813", 10), (True, "#4a2c00", 13), (False, "#cbb8d6", 4), (True, "#ffd766", 6)):
+        art += _path(" ".join(e["d"] for e in edges if e["gold"] == gold), colour, _n(wide * k * (1.15 if tall else 1)), more=' stroke-linecap="round" stroke-linejoin="round"')
+
+    def say(x, y, lines, size, fill="#f2dfe2", step=1.35):
+        return "".join(_text(x * k, y * k + i * size * step, ln, size, fill, serif=False, halo="", weight=700) for i, ln in enumerate(lines))
+    over += say(500, 40, ["Every step opens the next two, so you can always skip one."], 9.8 if tall else 25)
+    over += say(500, 262 if not tall else 262, ["Shame or Both Hands opens it."], 8.4 if tall else 19, "#ffd98a")
+    for i, (side, words) in enumerate((("foot", "Red: how you kick"), ("tongue", "Violet: how you taunt"), ("hand", "Gold: the killing blow"))):
+        over += _rect(530 * k, (1866 + i * 34) * k, 24 * k, 24 * k, STAIR_FILL[side][0], f' rx="{_n(4 * k)}" stroke="{STAIR_FILL[side][1]}" stroke-width="{1.2 if tall else 3}"')
+        over += say((726 if not tall else 736), 1885 + i * 34, [words], 9.4 if tall else 22)
+    over += say(500, 2008, ["Skipped steps never close."], 9.6 if tall else 22)
+    look = dict(ac="#ffe2a0", ob="#ffe9ae", ot="#241400", pb="#241713", pl="#cbb8d6", ft="#ffffff", ln="#fff4ea")
+    return _result("stairs", w, h, boxes, {}, edges, art, over, look, wedges=wedges, min=0.76)
+
+
 # ------------------------------------------------------------ the shapes in hooks/tree_figures.py
 
 NARROW = dict(TALL, w=84, font=9.4, name=12.5)  # four columns on a phone
@@ -1625,6 +1737,7 @@ SHAPES = {
     "Invincible Heavy Crashing Wave": (_sea, (SEA_WIDE, SEA_TALL), False),
     "Flying Snow": (_flake, (FLAKE_NODES,), False),
     "Pattram Sword Hand": (_oak, (OAK,), False),
+    "Leisure Kicks": (_stairs, (STAIRS,), False),
 }
 
 

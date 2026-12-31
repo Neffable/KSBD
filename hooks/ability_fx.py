@@ -280,7 +280,7 @@ ATK_OK = {"weight", "leapIn", "fist", "blast", "flat", "halo6", "take", "kind", 
           "after", "area", "half", "mainFull", "sunder", "hatred", "drain", "gain", "noInt", "move", "slay",
           "critSt", "uses", "guardMinus", "to", "x", "once", "noFlame", "guiltySt", "unconceal", "banish", "hatredAny", "hazx2",
           "strip", "full", "noLeave", "dmgFoes", "breakFeat", "dispel", "unbind",
-          "set", "brk", "mobMore", "selfDmg", "bothDmg", "bothPush", "bothSt", "plus", "guard2", "pressDry", "curseVs", "untilAct", "stTurns", "crash", "crashFoe", "nearSt",
+          "set", "brk", "mobMore", "selfDmg", "bothDmg", "plus", "guard2", "pressDry", "curseVs", "untilAct", "stTurns", "crash", "crashFoe", "nearSt",
           "mainSt", "chain", "landPress", "noReturn", "areaR", "dry", "knee", "cripple",  # Medicine Palm's Presses, Cripple the Arm
          
           # rush: move, Press and perhaps a Strike in one action
@@ -941,9 +941,8 @@ PASSIVES = [
      lambda m: [P("reach", n=BAND[m.group(1)], on="press"), P("trig", on="pressHit", what="flame", n=1, **{"if": ["far"]})]),
     (r"A Press that hits also makes the target lose (\d) Flame", lambda m: P("trig", on="pressHit", what="drain", n=int(m.group(1)))),
     (r"A Press that hits a foe you've made Immobile gives \+(\d) Flame", lambda m: P("trig", on="pressHit", what="flame", n=int(m.group(1)), **{"if": ["tSt:Immobile"]})),
-    (r"If both kicks of Two Kicks are at the same foe, it's also Dazed, once a fight for each foe", lambda m: rider("Two Kicks", bothSt=["Dazed"])),
     (r"(?:Your )?(?:Strikes|Strikes that hit) (?:that hit )?make the target " + STLIST, lambda m: P("onhit", on="strike", st=stlist(m.group(1)))),
-    (r"(?:Kick Them While Down: )?\+(\d) to hit Prone foes", lambda m: P("hit", n=int(m.group(1)), on="attack", **{"if": ["tSt:Prone"]})),
+    (r"(?:Kick Them While Down: |You get )?\+(\d) to hit Prone foes", lambda m: P("hit", n=int(m.group(1)), on="attack", **{"if": ["tSt:Prone"]})),
     (r"Your free move covers two bands", lambda m: P("freeMove", n=2)),
     (r"Sprint is free once per turn", lambda m: P("freeSprint", n=1)),
     (r"No interrupts can be used against you during your turn, except for a clash of wills", lambda m: P("noIntVs", n=1)),
@@ -1156,19 +1155,22 @@ LINKS = [
     # Two Kicks and the kicking trees
     (r"Your first Press each fight gives 1 more Contempt", P("pressContempt", n=1, on="press", once="fight")),
     (r"None of your Presses can be answered by an interrupt", P("noInt", n=1, on="press")),
-    (r"If both kicks of Two Kicks are at the same foe, you may also push it one band", rider("Two Kicks", bothPush=1)),
-    (r"After Rain of Heels moves you, make one Press against a foe at Close to where you land", rider("Rain of Heels", landPress=1)),
+    # what a second kick does is in play.js: headOff
+    (r"When your kicks hit the same foe twice in a turn, you may push it one band", tag("headOff")),
+    (r"Once a fight for each foe, it's also Dazed", NOTE),
+    (r"From Tier V, after it moves you, make one more Press against a foe at Close to where you land", rider("Rain of Heels", landPress=1, **iff("tier:5"))),
     # what a miss does is in play.js: prideMiss, scornHate, mocked, shameOn
     (r"A foe whose attack misses you gains Hatred of you until the end of its next turn", tag("scornMiss")),
-    (r"A foe you Press gains the same Hatred", tag("scornPress")),
+    (r"From Tier II, so does a foe you Press, and foes with Hatred of you take a curse on Strikes against you",
+     [tag("scornPress", **iff("tier:2")), P("curseIn", n=1, **iff("aHatred", "tier:2"))]),
     (r"When a foe misses you, it can't clash with you or use an interrupt against you until the end of your next turn", tag("mock")),
-    (r"Your Strikes against a foe you've mocked also get \+1 boon", P("boon", n=1, on="strike", **iff("tMocked"))),
+    (r"From Tier III, your Strikes against it also get \+1 boon", P("boon", n=1, on="strike", **iff("tMocked", "tier:3"))),
     (r"The first time each foe misses you in a fight, it can't attack anyone but you until the end of its next turn", tag("shame")),
     (r"At the start of your turn, gain 1 Contempt if two or more foes are at Close", P("trig", on="turn", what="contempt", n=1, **iff("crowd:2"))),
-    (r"After a Press hit this turn, your kicks also reach Short when you Strike", P("reach", n=1, on="strike", tag="Unarmed", **iff("pressHit"))),
-    (r"A Press that hits from Short also pulls the target to Close", P("pullClose", n=1, on="press", **iff("far"))),
-    (r"Sweep also knocks Prone a second foe at Close to the target", rider("Sweep", nearSt=["Prone"])),
-    (r"[Ww]hile an ally is at Close to your target, your Press from Short gives 1 more Contempt", P("pressContempt", n=1, on="press", once="round", **iff("tAllyClose", "far"))),
+    (r"From Tier II, after a Press hit this turn your kicks also reach Short when you Strike, and a Press that hits from Short pulls the target to Close",
+     [P("reach", n=1, on="strike", tag="Unarmed", **iff("pressHit", "tier:2")), P("pullClose", n=1, on="press", **iff("far", "tier:2"))]),
+    (r"You can't be knocked Prone yourself, and difficult features never slow you", [P("immune", st=["Prone"]), P("nodiff", n=1)]),
+    (r"From Tier III, Sweep also knocks Prone a second foe at Close to the target", rider("Sweep", nearSt=["Prone"], **iff("tier:3"))),
     # Head of John
     (r"Your first Headbutt that hits each foe in a fight deals your Tier in extra damage", P("dmg", n="T", on="strike", **iff("tUnbutted"))),
     (r"Your first Headbutt that crits on each foe in a fight leaves it Stunned", rider("Headbutt", critSt=["Stunned"], critOnce=1)),
@@ -1281,8 +1283,7 @@ CODED = {
     "Hold the Draw", "Through Stone", "Breath Held Long", "Whiskers Blown Off", "Blown Aside", "Over the Horizon", "Say It Aloud", "Judge Twice", "Peregrine's Eye", "Thorned Arrow",
     "It Can Hear the String", "Wild with Joy",
     # Leisure Kicks
-    "Beneath My Feet", "Fine Silk", "The Sleeve Falls Back", "They All Saw That", "Wipe Your Hands", "Not Worthy After All", "Both Hands",
-    "Out of Nowhere", "Nobody Gets Up",
+    "Beneath My Feet", "Fine Silk", "The Sleeve Falls Back", "They All Saw That", "Both Hands", "Nobody Gets Up",
     # Invincible Heavy Crashing Wave
     "Rising Tide", "High Tide", "Undertow", "Breaking Wave", "Heavy Crash", "One Hundred Thirty", "Second Wave",
     "Old Friend, the Jug", "Nothing to Cling To", "Nowhere Left to Fall", "The First Step to Royalty",

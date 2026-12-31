@@ -173,8 +173,9 @@ def layout(t):
         cross = ["needs %s (%s)" % ("Form" if a["n"] == "root" else a["n"], a["t"].split(":")[0]) for g in n["needs"] for a in g if a["t"]]
         make_box(n["name"], n["name"], kind, cls, n["tier"], n["branch"], cross)
         boxes[n["name"]]["need"] = " or ".join(n.get("weapon") or [])  # attack tag (equipment.md#attack-tags), in the corner
+    named = side or t["capstone"].get("needs") and not t.get("wings")
     keysn = t["capstone"].get("keys", 2)
-    make_box("cap", t["capstone"]["name"], "Capstone" if side else "Capstone · %d keystones" % keysn, "cap", 5, mid_branch)
+    make_box("cap", t["capstone"]["name"], "Capstone" if named else "Capstone · %d keystones" % keysn, "cap", 5, mid_branch)
     boxes["cap"]["need"] = " or ".join(t["capstone"].get("weapon") or [])
 
     # --- edges ----------------------------------------------------------------
@@ -191,7 +192,7 @@ def layout(t):
                 dotted = len(g) > 1
                 edge_set[k] = edge_set.get(k, True) and dotted
     edges = [{"from": s, "to": d, "dotted": dot, "gold": False} for (s, d), dot in edge_set.items()]
-    for last in [a["n"] for g in t["capstone"]["needs"] for a in g] if side else [n["name"] for n in nodes if n.get("keystone")]:
+    for last in [a["n"] for g in t["capstone"]["needs"] for a in g] if named else [n["name"] for n in nodes if n.get("keystone")]:
         edges.append({"from": find_host(last), "to": "cap", "dotted": False, "gold": True})
 
     # --- items per row, with a pass-through point for long lines --------------
