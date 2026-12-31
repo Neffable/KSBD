@@ -649,8 +649,8 @@
 .kc-map.wedges .wg.key { stroke: #e6bb58; stroke-width: 2.8; }
 .kc-map.wedges .wg.open { fill: color-mix(in srgb, var(--wf) 82%, #e6bb58); }
 .kc-map.wedges .wg.own { fill: #b26f12; stroke: #ffd98a; stroke-width: 3; }
-.kc-map.wedges:is(.point, .angel, .moon) .wg.own { fill: var(--s-ob); }
-#ksbd-creator .kc-map.wedges:is(.point, .angel, .moon) .kc-mnode.own { color: var(--s-ot); }
+.kc-map.wedges:is(.point, .angel, .moon, .chains, .bow, .eight) .wg.own { fill: var(--s-ob); }
+#ksbd-creator .kc-map.wedges:is(.point, .angel, .moon, .chains, .bow, .eight) .kc-mnode.own { color: var(--s-ot); }
 .kc-map.wedges .wg:hover { stroke: #fff3cf; }
 .kc-map.wedges .wgsel { fill: none; stroke: #ff5a45; stroke-width: 4; pointer-events: none; }
 .kc-map.wedges.tall .wg { stroke-width: 1.1; }

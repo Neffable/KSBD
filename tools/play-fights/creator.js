@@ -103,15 +103,21 @@ const srv = http.createServer((q, s) => {
     }, [nodes, form, loadout, more]);
     await p.reload(); await p.waitForTimeout(300);
     await p.locator('#ksbd-creator .kc-step').nth(1).click(); // any press saves the build as the page now reads it
-    const out = await p.evaluate(key => { const s = JSON.parse(localStorage[key]), h = Object.values(JSON.parse(localStorage['ksbd-play-roster-v1'] || '{}')).find(x => x.name === 'Old Hand'); return { nodes: s.nodes, form: s.form, loadout: s.loadout, newRoads: s.newRoads, newWeb: s.newWeb, newRings: s.newRings, newSea: s.newSea, newPoint: s.newPoint, newWings: s.newWings, newMoon: s.newMoon, newFlake: s.newFlake, play: h && { form: h.form, clan: h.clan, abil: h.abil, actions: h.plan.actions.map(x => x.name) } }; }, key);
+    const out = await p.evaluate(key => { const s = JSON.parse(localStorage[key]), h = Object.values(JSON.parse(localStorage['ksbd-play-roster-v1'] || '{}')).find(x => x.name === 'Old Hand'); return { nodes: s.nodes, form: s.form, loadout: s.loadout, newRoads: s.newRoads, newWeb: s.newWeb, newRings: s.newRings, newSea: s.newSea, newPoint: s.newPoint, newWings: s.newWings, newMoon: s.newMoon, newFlake: s.newFlake, newBow: s.newBow, newEight: s.newEight, oldFist: s.oldFist, play: h && { form: h.form, clan: h.clan, abil: h.abil, actions: h.plan.actions.map(x => x.name) } }; }, key);
     await c.close(); return out;
   };
   const full = ['root', 'Chariot Sprint', 'Never Tires', 'Run It Down', 'Herd Sense', 'Close and Pin', 'Without Harm', 'Quelling Finger', 'Quarry Taken', 'Constitution', 'Hardship', 'Store the Breath', 'Evil-Quelling Fist', 'cap'];
   const kept = ['root', 'Unlimited Chariot', 'Run It Down', 'Close and Pin', 'Without Harm', 'Hardship', 'Store the Breath', 'Evil-Quelling Fist', 'cap'];
-  let old = await oldSave({ [FHS]: full, 'Sword Law': ['root', 'Naked Instrument'] }, FHS, ['t:' + FHS + ':Close and Pin', 't:' + FHS + ':cap']);
+  let old = await oldSave({ [FHS]: full, 'Sword Law': ['root', 'Naked Instrument'] }, FHS, ['t:' + FHS + ':Close and Pin', 't:' + FHS + ':cap'], { chains: undefined });
   A.deepEqual(old.nodes[FHS], kept); A.equal(old.form, 'Sword Law'); A.deepEqual(old.loadout, []);
   A.equal(old.play.form, 'Law of Shape'); ['Close and Pin', 'Evil-Quelling Fist', 'The Ten-Thousand-Year Evil-Quelling Fist'].forEach(n => A(old.play.actions.includes(n), n + ' is ready without a loadout slot'));
-  old = await oldSave({ [FHS]: full }, FHS); // the only style they had
+  // the three chains (31 December 2026): a hunter who opened the Fist the old way keeps it, and still has it next time; a new one needs a whole chain
+  const HALF = ['root', 'Unlimited Chariot', 'Run It Down', 'Store the Breath', 'Hardship', 'Evil-Quelling Fist'];
+  old = await oldSave({ [FHS]: HALF, 'Sword Law': ['root'] }, 'Sword Law', [], { chains: undefined }); A.deepEqual(old.nodes[FHS], HALF); A.equal(old.oldFist, true);
+  old = await oldSave({ [FHS]: HALF, 'Sword Law': ['root'] }, 'Sword Law', [], { oldFist: true }); A.deepEqual(old.nodes[FHS], HALF);
+  A.deepEqual((await oldSave({ [FHS]: HALF, 'Sword Law': ['root'] }, 'Sword Law')).nodes[FHS], HALF.slice(0, 5));
+  old = await oldSave({ [FHS]: ['root', 'Store the Breath', 'Hardship', 'Breath Mends Body', 'Evil-Quelling Fist', 'cap'], 'Sword Law': ['root'] }, 'Sword Law'); A.equal(old.nodes[FHS].length, 6); A.equal(old.oldFist, false);
+  old = await oldSave({ [FHS]: full }, FHS, [], { chains: undefined }); // the only style they had
   A.deepEqual(old.nodes, { [FHS]: kept }); A.equal(old.form, '');
   old = await oldSave({ [FIVE]: ['root', 'Answer in Wood'], [FHS]: full, 'Sword Law': ['root'] }, 'Sword Law', [], { circle: 0 }); // one companion art each
   A.deepEqual(old.nodes, { [FIVE]: ['root'], 'Sword Law': ['root'] });
@@ -136,10 +142,20 @@ const srv = http.createServer((q, s) => {
   const HC = 'Howl of the Cursed';
   old = await oldSave({ [LK]: ['root', 'Hands in Sleeves', 'Sweep'] }, LK);
   A.deepEqual(old.nodes[LK], ['root', 'Hands in Sleeves']); // its XP comes back
-  // Rider of the Endless Path tidied up the same day: two nodes became others, and one is part of No Fare, No Toll now
-  const RI = 'Rider of the Endless Path';
-  old = await oldSave({ [RI]: ['root', 'Between You and the Blade', 'Feed and Oil', 'Patch It Up', 'Stubborn Thing', 'Get Up, Old Friend', 'No Fare, No Toll', 'Every Gate Is Open', 'Couched Blow', 'Ram', 'Off Their Feet'] }, RI, ['t:' + RI + ':Get Up, Old Friend', 't:' + RI + ':Ram']);
-  A.deepEqual(old.nodes[RI], ['root', 'Between You and the Blade', 'Feed and Oil', 'Patch It Up', 'It Has a Temper', 'Not Without a Fight', 'No Fare, No Toll', 'Couched Blow', 'Ram', 'Into Each Other']); A.deepEqual(old.loadout, ['t:' + RI + ':Ram']);
+  // Rider of the Endless Path as a road like an 8, and Shivering Arrow as a bow (31 December 2026): an old rider or archer keeps the Form
+  // and what another tree needs, and gets the rest back, once
+  const RI = 'Rider of the Endless Path', SA = 'Shivering Arrow';
+  old = await oldSave({ [RI]: ['root', 'Between You and the Blade', 'Feed and Oil', 'Patch It Up', 'Stubborn Thing', 'Get Up, Old Friend', 'No Fare, No Toll', 'Couched Blow', 'Ram'] }, RI, ['t:' + RI + ':Ram'], { eight: undefined });
+  A.deepEqual(old.nodes[RI], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newEight, true); A.equal(old.play.form, 'Two Bodies, One Road');
+  old = await oldSave({ [RI]: ['root'] }, RI, [], { eight: undefined }); A.equal(old.newEight, false);
+  const LOOPS = ['root', 'Couched Blow', 'Full Tilt', 'Lance Through Plate', 'Off the Edge of the Map', 'Any Road Will Do', 'Ram', 'Ride Them Under', 'Nothing Kills It', 'cap']; // straight on, across a lane, and in from the other side
+  old = await oldSave({ [RI]: LOOPS }, RI, ['t:' + RI + ':Ram']); A.deepEqual(old.nodes[RI], LOOPS); A.deepEqual(old.loadout, ['t:' + RI + ':Ram']); A.equal(old.newEight, false);
+  A.deepEqual((await oldSave({ [RI]: ['root', 'Couched Blow', 'Full Tilt', 'Lance Through Plate', 'Run Them Down', 'Off the Edge of the Map', 'cap'] }, RI)).nodes[RI].includes('cap'), false); // one gold from each loop
+  old = await oldSave({ [SA]: ['root', 'Hold the Draw', 'Breath Held Long', 'Through Stone', 'Pin'] }, SA, ['t:' + SA + ':Pin'], { bow: undefined });
+  A.deepEqual(old.nodes[SA], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newBow, true); A.equal(old.play.form, 'Drawn Breath');
+  const STRINGS = ['root', 'Hold the Draw', "Peregrine's Eye", 'Pin', 'Through Stone', 'Blown Aside', "Tyrant's Bane", 'Over the Horizon', 'Seeking Flight', 'cap'];
+  old = await oldSave({ [SA]: STRINGS }, SA); A.deepEqual(old.nodes[SA], STRINGS); A.equal(old.newBow, false);
+  A.deepEqual((await oldSave({ [SA]: ['root', 'Hold the Draw', 'Quick Shot', 'Pin', 'Through Stone'] }, SA)).nodes[SA], ['root', 'Hold the Draw', 'Quick Shot']); // both hands, or the string stays where it is
   // Vertigo Bullet tidied up (29 December 2026): Long Barrel and One Draw, One Shot have new names, and nobody loses a node they had
   const VBT = 'Vertigo Bullet';
   old = await oldSave({ [VBT]: ['root', 'Long Barrel', 'Call the Shot', 'Say It and Fire', 'Round the Corner', 'Through One, Into the Next', 'Fire Without Looking', 'One Draw, One Shot', 'Turn Them Round'] }, VBT, ['t:' + VBT + ':Turn Them Round', 't:' + VBT + ':Fire Without Looking']);
@@ -148,11 +164,11 @@ const srv = http.createServer((q, s) => {
   old = await oldSave({ [VBT]: ['root', 'Long Barrel', 'Bullet Meets Bullet'] }, VBT);
   A.deepEqual(old.nodes[VBT], ['root', 'Round the Corner', 'Bullet Meets Bullet']);
   // Pilgrim Fist's roads (30 December 2026): an old pilgrim keeps the Form and what another tree needs, and picks their road again, once
-  const PF = 'Pilgrim Fist', KEPT = ['t:' + PF + ':Marching Song', 't:' + PF + ':Chorus'], SA = 'Shivering Arrow';
+  const PF = 'Pilgrim Fist', KEPT = ['t:' + PF + ':Marching Song', 't:' + PF + ':Chorus'];
   old = await oldSave({ [PF]: ['root', 'Marching Song', 'Steady Beat', 'Off the Beat', 'Chorus', 'Friend in Every Inn', 'Seen That Before', 'Get Back Up', 'Last One Standing'] }, PF, KEPT, { roads: undefined });
   A.deepEqual(old.nodes[PF], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newRoads, true); A.equal(old.play.form, 'Road Stance');
-  old = await oldSave({ [PF]: ['root', 'Favours Owed', 'Know the Style'], [SA]: ['root', 'Meditate First', 'Warden of the King\'s Road'] }, PF, [], { roads: undefined });
-  A.deepEqual(old.nodes, { [PF]: ['root', 'Useful News'], [SA]: ['root', 'Meditate First', 'Warden of the King\'s Road'] });
+  old = await oldSave({ [PF]: ['root', 'Marching Song', 'Warden\'s Song'], [SA]: ['root', 'Quick Shot', 'Thorned Arrow', 'Pin'] }, PF, [], { bow: undefined }); // an old archer who sings keeps what the song needs
+  A.deepEqual(old.nodes, { [PF]: ['root', 'Marching Song', 'Warden\'s Song'], [SA]: ['root', 'Quick Shot'] }); A.equal(old.newBow, true);
   old = await oldSave({ [PF]: ['root'] }, PF, [], { roads: undefined }); A.equal(old.newRoads, false); // nothing to say
   old = await oldSave({ [PF]: ['root', 'Marching Song', 'Road Songs', 'Steady Beat', 'Song of Winning', 'Chorus', 'cap'] }, PF, KEPT); // one keystone opens the capstone
   A.equal(old.nodes[PF].length, 7); A.deepEqual(old.loadout, KEPT); A.equal(old.newRoads, false);

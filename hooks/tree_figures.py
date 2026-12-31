@@ -351,49 +351,6 @@ def demon_flips(tall, H):
     return G
 
 
-# ------------------------------------------------------------ Shivering Arrow: a great bow, drawn
-
-def shivering_arrow(tall, H):
-    k = "sat" if tall else "saw"
-    names = [["Right and", "Proper"], ["The Long", "Draw"], ["Road", "Warden"]]
-    order = {0: 1, 1: 0, 2: 2}  # the arrow, The Long Draw, runs down the middle
-    if tall:
-        G = _columns({(order[b], T): v for (b, T), v in (kv for kv in H.items() if not isinstance(kv[0], str))} | {k: H[k] for k in ("root", "cap")}, names)
-        G["zones"] = {(order[b], T): v for (b, T), v in G["zones"].items()}  # 0 and 1 trade places
-        for q in G["labels"]:
-            q[3] = order[q[3]]
-        w, h = S, G["h"]
-        # worked out pointing right, along x, and turned to point down
-        pt = lambda x, y: d(w / 2 + y * .42, x * h / W)
-        s = .5
-    else:
-        z = {(0, 1): [[300, 400]], (0, 2): [[402, 352], [548, 352], [548, 448], [402, 448]], (0, 3): [[700, 352], [700, 448]], (0, 4): [[852, 400]],
-             (1, 1): [[262, 262]], (1, 2): [[400, 232], [400, 148], [544, 232], [544, 148]], (1, 3): [[690, 250], [690, 160], [828, 250], [828, 160]], (1, 4): [[950, 268]],
-             (2, 1): [[262, 520], [262, 590]], (2, 2): [[400, 560], [470, 650], [544, 560]], (2, 3): [[690, 560], [760, 640], [828, 560]], (2, 4): [[950, 532]]}
-        G = _wide(800, [92, 400], [1030, 400], z, "h")
-        w, h = W, 800
-        G["labels"] = [[800, 56, ["Right and Proper"], 1], [600, 296, ["The Long Draw"], 0], [800, 752, ["Road Warden"], 2]]
-        G["tiers"] = [[252, 206, 1], [472, 98, 2], [690, 110, 3], [950, 210, 4]]
-        pt = lambda x, y: d(x, 400 + y)
-        s = 1
-    art = gradient(k + "A", [(0, "#0f1c28"), (1, "#36617c")], False, 'x1="0" y1="0" x2="0" y2="1"' if tall else 'x1="0" y1="0" x2="1" y2="0"') + rect(0, 0, w, h, f"url(#{k}A)")
-    for i in range(12):  # the air shivers
-        y = -390 + i * 71
-        art += path("M" + " L".join(pt(x * 12, y + (4 + x * .16) * sin(x * .9 + i)) for x in range(96)), "#bfe3f5", 1.6 * s + .4, more=' opacity=".28"')
-    limb = "M" + pt(300, -392) + " C" + pt(430, -372) + " " + pt(560, -350) + " " + pt(700, -280) + " C" + pt(880, -200) + " " + pt(930, -80) + " " + pt(930, 0) + \
-        " C" + pt(930, 80) + " " + pt(880, 200) + " " + pt(700, 280) + " C" + pt(560, 350) + " " + pt(430, 372) + " " + pt(300, 392)
-    ends = ' stroke-linecap="round"'
-    art += path(limb, INK, 44 * s, more=ends) + path(limb, "#7a4b28", 34 * s, more=ends) + path(limb, "#c98d4e", 7 * s, more=ends)
-    art += path(f"M{pt(908, -60)} L{pt(908, 60)}", INK, 60 * s) + path(f"M{pt(908, -58)} L{pt(908, 58)}", "#7c2320", 50 * s)
-    art += path(f"M{pt(310, -388)} L{pt(40, 0)} L{pt(310, 388)}", "#f3ead2", 4 * s)
-    art += path(f"M{pt(40, 0)} L{pt(1060, 0)}", INK, 24 * s) + path(f"M{pt(40, 0)} L{pt(1060, 0)}", "#d9c08a", 15 * s)
-    art += path(f"M{pt(1138, 0)} L{pt(1010, -66)} L{pt(1040, 0)} L{pt(1010, 66)} Z", INK, 4, "#dfe7ec")
-    for q in (-1, 1):
-        art += path(f"M{pt(46, 0)} L{pt(8, 62 * q)} L{pt(150, 62 * q)} L{pt(196, 0)} Z", INK, 3 * s + 1, "#b23a30") + "".join(path(f"M{pt(60 + i * 26, 6 * q)} L{pt(30 + i * 26, 58 * q)}", INK, 1.6) for i in range(5))
-    G["art"] = art
-    return G
-
-
 # ------------------------------------------------------------ Twenty Five Purities: the eye that can't close
 
 def purities(tall, H):
@@ -660,91 +617,6 @@ def vertigo_bullet(tall, H):
     return G
 
 
-# ------------------------------------------------------------ Rider of the Endless Path: a horseshoe, ridden from heel to heel
-
-def rider(tall, H):
-    k = "ret" if tall else "rew"
-    names = [["The Charge"], ["The Bond"], ["The Endless", "Road"]]
-    if tall:
-        G = _columns(H, names)
-        w, h = S, G["h"]
-        shoe = f"M{d(w * .24, h * .985)} C{d(w * .06, h * .7, w * .09, h * .06, w * .5, h * .06)} C{d(w * .91, h * .06, w * .94, h * .7, w * .76, h * .985)}"
-        thick = w * .36
-    else:
-        c = (570, 500)
-        lanes = {0: (490, 430), 1: (212, 176), 2: (352, 304)}
-        ang = {1: (132, 176), 2: (190, 262), 3: (276, 352), 4: (384, 384)}
-        z = {(b, T): _arc(*c, *lanes[b], *ang[T]) for b in range(3) for T in ang if (b, T) in H}
-        z[0, 4], z[1, 4], z[2, 4] = [[1000, 740]], [[724, 640]], [[862, 690]]
-        z[0, 1], z[2, 1], z[1, 1] = [[150, 800], [100, 720], [92, 640]], [[290, 770], [236, 690], [222, 610]], [[424, 700], [388, 620], [366, 550]]
-        G = _wide(1010, [270, 920], [870, 900], z, "p", center=list(c))
-        w, h = W, 1010
-        G["labels"] = [[1040, 110, names[0], 0], [570, 470, ["The Bond"], 1], [114, 110, names[2], 2]]
-        G["tiers"] = [[40, 830, 1], [30, 560, 2], [640, 38, 3], [1080, 640, 4]]
-    art = gradient(k + "A", [(0, "#0c0b22"), (.5, "#3d3a78"), (1, "#c56a4a")]) + rect(0, 0, w, h, f"url(#{k}A)")
-    art += _spray(31, 50 if tall else 120, w, h * .7, lambda x, y, q: circle(x, y, .6 + 1.6 * q, "#ffffff", ' opacity=".8"'))
-    if tall:
-        art += path(shoe, INK, thick + 8) + path(shoe, "#6f7480", thick) + path(shoe, "#aeb4c0", 5, more=' opacity=".5"') + path(shoe, "#33363f", 20)
-    else:
-        # the iron, its groove and its nails
-        iron = "M176 1004 C50 880 6 680 14 480 C24 190 270 14 570 14 C870 14 1116 190 1126 480 C1134 680 1090 880 964 1004 H760 C700 960 660 900 650 800 C640 700 740 640 730 520 C722 440 650 402 570 402 C490 402 418 440 410 520 C400 640 500 700 490 800 C480 900 440 960 380 1004 Z"
-        art += path(iron, INK, 8, "#737987") + path(iron, "#c3c9d6", 3)
-        groove = "M170 900 C80 760 70 600 84 480 C110 250 300 92 570 92 C840 92 1030 250 1056 480 C1070 600 1060 760 970 900"
-        art += path(groove, "#2c2f38", 46, more=' opacity=".55"')
-        art += "".join(rect(x - 13, y - 9, 26, 18, "#1a1b22", f' stroke="#c3c9d6" stroke-width="2" transform="rotate({a} {x} {y})"') for x, y, a in ((118, 330, -62), (250, 186, -38), (890, 186, 38), (1022, 330, 62)))
-    hoof = path("M-16 18 C-26 -22 26 -22 16 18 L7 18 C13 -8 -13 -8 -7 18 Z", fill="#1d1c3a")
-    art += "".join(moved(hoof, x, y, a, .55 if tall else 1) for x, y, a in (((122, h * .3, 8), (246, h * .45, -6), (122, h * .62, 6), (246, h * .8, -8)) if tall else ((560, 560, 0), (590, 640, 6), (552, 720, -6), (584, 800, 5))))
-    G["art"] = art
-    return G
-
-
-# ------------------------------------------------------------ Fierce Horse Soul: a chain that never lets go
-
-def fierce_horse(tall, H):
-    k = "fht" if tall else "fhw"
-    names = [["The Chase"], ["The Arrest"], ["The Long Breath"]]
-    if tall:
-        w, h = S, 640
-        z = {(0, 1): [[62, 176]], (0, 2): [[62, 296]], (1, 1): [[183, 176]], (1, 3): [[183, 296]], (2, 1): [[304, 176]], (2, 3): [[304, 296]], (3, 4): [[183, 436]]}
-        G = {"w": w, "h": h, "root": [183, 44], "cap": [183, 568], "zones": z, "flow": "v", "tiers": [], "labels": [[62, 108, ["The Chase"], 0], [183, 108, ["The Arrest"], 1], [304, 104, ["The Long", "Breath"], 2]]}
-        chains = [[(183, 44), (x, 120), (x, 380), (183, 440), (183, 560)] for x in (62, 304)] + [[(183, 44), (183, 560)]]
-        fist, s = (183, 556), .62
-    else:
-        w, h = W, 620
-        z = {(0, 1): [[320, 120]], (0, 2): [[520, 120]], (1, 1): [[320, 310]], (1, 3): [[520, 310]], (2, 1): [[320, 500]], (2, 3): [[520, 500]], (3, 4): [[744, 310]]}
-        G = _wide(h, [100, 310], [990, 310], z, "h")
-        G["labels"] = [[420, 56, names[0], 0], [420, 236, names[1], 1], [420, 580, names[2], 2]]
-        G["tiers"] = []
-        chains = [[(100, 310), (240, y), (600, y), (760, 310), (980, 310)] for y in (120, 500)] + [[(100, 310), (980, 310)]]
-        fist, s = (990, 310), 1.35
-    art = gradient(k + "A", [(0, "#10271d"), (1, "#3b7a5c")], False, 'x1="0" y1="0" x2="0" y2="1"' if tall else 'x1="0" y1="0" x2="1" y2="0"') + rect(0, 0, w, h, f"url(#{k}A)")
-    r = rolls(6)
-    for _ in range(40):  # at a gallop
-        q = next(r)
-        art += path(f"M{n0(next(r) * w)} {n0(next(r) * h)} " + (f"v{n0(40 + 90 * q)}" if tall else f"h{n0(90 + 240 * q)}"), "#d9f5e4", 1 + 2 * q, more=' opacity=".25" stroke-linecap="round"')
-    fx, fy = fist
-    art += "".join(polygon([(fx, fy), (fx + 1300 * cos(a), fy + 1300 * sin(a)), (fx + 1300 * cos(a + .1), fy + 1300 * sin(a + .1))], fill="#ffd77a", more=' opacity=".2"') for a in [i * pi / 10 for i in range(20)])
-    for L in chains:  # links laid along each path, one flat and one on edge
-        left, i = 0, 0
-        gap = 15 if tall else 34
-        for (x, y), (u, v) in zip(L, L[1:]):
-            m = math.hypot(u - x, v - y)
-            while left < m:
-                a = math.degrees(math.atan2(v - y, u - x))
-                b = s if tall else 1
-                link = (f'<rect x="{n0(-25 * b)}" y="{n0(-13 * b)}" width="{n0(50 * b)}" height="{n0(26 * b)}" rx="{n0(13 * b)}" fill="none" stroke="{INK}" stroke-width="{n0(13 * b)}"/>'
-                        f'<rect x="{n0(-25 * b)}" y="{n0(-13 * b)}" width="{n0(50 * b)}" height="{n0(26 * b)}" rx="{n0(13 * b)}" fill="none" stroke="#b9c4bd" stroke-width="{n0(7 * b)}"/>') if i % 2 == 0 else \
-                       rect(-24 * b, -5 * b, 48 * b, 10 * b, "#8d9a92", f' stroke="{INK}" stroke-width="3"')
-                art += moved(link, x + (u - x) * left / m, y + (v - y) * left / m, a)
-                left += gap * (1.3 if tall else 1.05)
-                i += 1
-            left -= m
-    hand = (path("M-96 -84 C-60 -104 60 -108 96 -80 C114 -40 114 40 96 84 C50 104 -50 104 -96 84 C-112 40 -112 -40 -96 -84 Z", INK, 5, "#e2b867")
-            + "".join(path(f"M{x} -92 C{x - 6} -40 {x - 6} -20 {x} 0", INK, 5) for x in (-46, 2, 50)) + path("M-104 14 C-40 -8 40 -8 92 16 C70 50 -20 62 -98 54", INK, 5, "#cf9d4c"))
-    G["art"] = art + moved(hand, fx, fy, 0, s)
-    return G
-
-
 FIGURES = {
     "Sword Law": (sword_law, look("#ff6a3d", "#7a1d10", "#1b1412", "#8a7468", "#d9c6b4")),
     "Empty Palms": (empty_palms, look("#8fe6ff", "#14506b", "#0d1e29", "#6fa8bd", "#cdeefa")),
@@ -752,13 +624,10 @@ FIGURES = {
     "Leisure Kicks": (leisure_kicks, look("#ffc94d", "#7a1f4b", "#210d18", "#b0708d", "#ffdbe8")),
     "Head of John": (head_of_john, look("#ffc861", "#6b4417", "#1b130d", "#94765a", "#fbe6cb")),
     "Demon Flips the Cart": (demon_flips, look("#ffb52e", "#8a3310", "#1c100b", "#a5714c", "#ffdcb0")),
-    "Shivering Arrow": (shivering_arrow, look("#ffcf5e", "#2f5c7c", "#101c26", "#6f94ab", "#e3f1fa")),
     "Twenty Five Purities Path": (purities, look("#ffe07a", "#4a3f9c", "#12142c", "#7f86c4", "#fff0b8", fs="9.4px")),
     "Sword Souls": (sword_souls, look("#ffb347", "#8a2412", "#1d0f0c", "#a0695a", "#ffd9bd")),
     "Medicine Palm": (medicine_palm, look("#ff6b7a", "#7a1a2a", "#0d1f20", "#6fa59c", "#e2f7ee")),
     "Diamond Soul": (diamond_soul, look("#ffffff", "#2f6fb0", "#0c1828", "#7ba6cf", "#0a1a30", halo="#dff1ff")),
     "Murderous Blade": (murderous_blade, look("#ff4a3a", "#7d100c", "#170b0a", "#94544c", "#f5c3b9")),
     "Vertigo Bullet": (vertigo_bullet, look("#ffd04a", "#7c2a6c", "#1d0c1b", "#a5668f", "#ffd9f4")),
-    "Rider of the Endless Path": (rider, look("#ff9d5c", "#4c469a", "#12112a", "#8582b8", "#f0ecff")),
-    "Fierce Horse Soul": (fierce_horse, look("#ffd77a", "#2c6a4c", "#0d1c15", "#7fae95", "#e4f7ec")),
 }

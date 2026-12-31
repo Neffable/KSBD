@@ -460,7 +460,7 @@ BUILDS = {
     # V adds Breath Held Long, Fifteen Miles (keystone: Hold 1 from the start), Over the Horizon, It Can
     #      Hear the String, Tyrant's Bane, Seeking Flight (keystone: +2 damage), Wild with Joy.
     'Shivering Arrow': lambda T: judging(T),
-    # This is still the tree from before its tidy-up in December 2026; arrow.py plays the new one.
+    # This is still the tree from before its tidy-up in December 2026; arrow.py plays the tidied one, and bow.py the four strings it became.
     # The same nodes, let go as soon as there's Flame for it, and never before the last stage.
     'Shivering Arrow, hasty': lambda T: judging(T, wait=1),
     'Shivering Arrow, patient': lambda T: judging(T, wait=9),
@@ -589,6 +589,7 @@ BUILDS = {
     #      Answering Howl, Hackles Up, Blood Calls to Blood.  V adds Old Fear, Turn
     #      on Them, The Pack (keystone: a Bitten foe's drop mends the Hide), Litter.
     'Howl of the Cursed, curse': lambda T: dict(howl=dict(hide=3, edge=1, call=1 + (T >= 3), answer=1, bitten=2 if T >= 3 else 0, thorns=1, pack=T >= 5)),
+    # This is still the tree from before it became a figure of eight; endless.py plays the new one.
     # Three riders (Rider of the Endless Path, `mounted` below). Every one has the
     # Form. The free move and the mount's free Sprint cross two bands a turn, and
     # each band after the first is 1 Speed.

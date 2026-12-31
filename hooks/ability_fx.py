@@ -310,7 +310,7 @@ COND_OK = {"declared", "tMocked", "tMissedMe", "overhead", "bloodied", "tBloodie
            "aExposedByMe", "tExposedByMe", "aClose", "allyBloodied", "crowd", "noStrike", "form", "angel", "living", "near", "noStrikeNow",
            "swung", "forbade", "openTurn", "dropLast", "noRetreat",  # Sword Law
            "noLoan",  # Diamond Soul
-           "noAttackNow", "art", "tAlone", "tMarked", "tFresh", "tHeld", "drawn",
+           "noAttackNow", "art", "tAlone", "tMarked", "tFresh", "tHeld", "drawn", "holding",
            "tNew", "firstTurn", "tRound", "tPressed", "crit", "wager", "by", "extraTurn", "headMove", "tUnbutted", "below", "bigger", "legend", "tHolds", "movedLast",
            "sorcery", "bands", "dropped", "aTag", "pressedNow", "onFeature", "usedInt", "fallen", "tier", "lesson", "own", "did",
            "resonant", "has", "hasBad", "overext", "clasher", "lost", "noKit", "fact", "used", "usedNow", "isStrike", "notAttacked", "gnext", "hitMe",
@@ -1008,8 +1008,6 @@ PASSIVES = [
     (r"A Sweep against a foe you're holding also pushes it (one|two) bands? when you let go", lambda m: P("holdPush", n=num(m.group(1)), on="strike", **{"if": ["area"]})),
     (r"Foes can't move past you at Close (?:without spending an action|at all)", lambda m: P("gate", n=1)),
     # Shivering Arrow: what each stage of Hold does is written out in play.js (HOLD_EDGE)
-    (r"A drawn Strike gets \+1 to hit for each Hold after the first \(max \+(\d)\)", lambda m: P("drawHit", n=1, max=int(m.group(1)))),
-    (r"[Yy]our next drawn Strike gets \+1 boon", lambda m: P("boon", n=1, on="strike", **{"if": ["drawn"]})),
     (r"Drawn Strikes reach any distance in the scene and beyond, if you know where the target is", lambda m: P("stat", n=0)),
     (r"Using Pin doesn't spend or break your draw", lambda m: P("stat", n=0)),
 ]
@@ -1150,7 +1148,6 @@ LINKS = [
     (r"With no breath left you're winded(?: \(below\))?", NOTE),
     (r"While you have breath, your Strikes get \+1 to hit", P("hit", n=1, on="strike", tag="Unarmed + Bladed", **iff("breath"))),
     (r"Your Strikes deal their damage straight past vigor", P("pastVig", n=1, on="strike")),
-    (r"Drawn Strikes also deal their damage straight past vigor", P("pastVig", n=1, on="strike", **iff("drawn"))),
     (r"Sunder Armour lowers the target's Armor by 2 instead of 1", prider("Sunder Armour", set={"n": 2})),
     (r"A foe Sever Rock drops is scattered to thirty places: it can't be Rescued, and a devil or angel can't return", rider("Sever Rock", noReturn=1, breathBack=1)),
     (r"First Blood gives \+2 starting Flame instead of \+1", P("startF", n=1)),
@@ -1288,8 +1285,7 @@ CODED = {
     # Demon Flips the Cart
     "By the Belt", "Eat Like Three", "Shut the Damper", "Share the Table", "Let It Out", "Ox in the Arms", "Immovable Bulk",
     # Shivering Arrow
-    "Hold the Draw", "Through Stone", "Breath Held Long", "Whiskers Blown Off", "Blown Aside", "Over the Horizon", "Say It Aloud", "Judge Twice", "Peregrine's Eye", "Thorned Arrow",
-    "It Can Hear the String", "Wild with Joy",
+    "Whiskers Blown Off", "Blown Aside", "Over the Horizon", "Say It Aloud", "Peregrine's Eye",
     # Leisure Kicks
     "Beneath My Feet", "Fine Silk", "The Sleeve Falls Back", "They All Saw That", "Wipe Your Hands", "Not Worthy After All", "Both Hands",
     "Out of Nowhere", "Nobody Gets Up",
@@ -1855,7 +1851,7 @@ def read_ability(name, typ, slot, cost, text, upgrades=None, tree=None, verb=Non
         lim = re.search(r"\bonce a (fight|round|turn)\b", text, re.I)
         if lim:
             spec["once"] = lim.group(1).lower()
-    if typ == "Active" and r.fx and not r.atk and all(x["x"] == "trig" and x["on"] == "fightStart" for x in r.fx):
+    if typ == "Active" and r.fx and not r.atk and r.fx[0]["x"] == "trig" and all(x["x"] == "tag" or x["x"] == "trig" and x["on"] == "fightStart" for x in r.fx):
         spec["t"] = "P"  # done before the fight (Named Arrow): nothing to press during it
         spec.pop("slot", None)
     if name == "Shared Wager":
