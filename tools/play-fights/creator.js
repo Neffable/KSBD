@@ -293,12 +293,13 @@ const srv = http.createServer((q, s) => {
   old = await oldSave({ [SL]: ['root', 'Naked Instrument', 'Iron Wrist', 'Splitting Blow', 'Split the Mountain'] }, SL, ['t:' + SL + ':Splitting Blow'], { swings: undefined });
   A.deepEqual(old.nodes[SL], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newSwings, true); A.equal(old.play.form, 'Law of Shape');
   // The Art of Cutting as crossing cuts (31 December 2026): the same, and nobody else needs any of it. Divide the Many is Steady Grip now
-  const AC = 'The Art of Cutting', CUTS = ['root', 'Clean Line', 'Edge of Intent', 'All or Nothing', 'Through the Guard', 'Guard Means Nothing', 'Steady Grip', 'Ahead of the Blade', 'The Life Cut', "Meti's Infinite Edge", 'Unbroken Stream'];
+  const AC = 'The Art of Cutting', CUTS = ['root', 'Clean Line', 'Edge of Intent', 'All or Nothing', 'Through the Guard', 'Guard Means Nothing', 'Steady Grip', 'Ahead of the Blade', 'The Life Cut', "Meti's Infinite Edge"];
   old = await oldSave({ [AC]: ['root', 'Clean Line', 'Through the Guard', 'Divide the Many', "Ryam's Lesson"], [SL]: ['root', 'Naked Instrument'] }, AC, ['t:' + AC + ':Through the Guard'], { cuts: undefined });
   A.deepEqual(old.nodes[AC], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newCuts, true); A.equal(old.play.form, 'First Cut'); A.deepEqual(old.nodes[SL], ['root', 'Naked Instrument']);
   old = await oldSave({ [AC]: ['root'] }, AC, [], { cuts: undefined }); A.equal(old.newCuts, false);
   old = await oldSave({ [AC]: ['root', 'Clean Line', 'Half-Step'] }, AC, [], { cuts: 1 }); A.deepEqual(old.nodes[AC], ['root']); A.equal(old.newCuts, true); // from the few hours with six abilities joined
   A.deepEqual((await oldSave({ [AC]: ['root', 'Clean Line', 'Half-Step', 'Blade at Rest', "Ryam's Lesson", 'Return to the Scabbard', 'Guard Means Nothing'] }, AC)).nodes[AC].includes('Guard Means Nothing'), false); // an upgrade needs what it improves
+  A.deepEqual((await oldSave({ [AC]: CUTS.concat('Unbroken Stream') }, AC)).nodes[AC], CUTS); // removed later that day
   old = await oldSave({ [AC]: CUTS }, AC); A.deepEqual(old.nodes[AC], CUTS); A.equal(old.newCuts, false);
   A.deepEqual((await oldSave({ [AC]: ['root', 'Clean Line', 'Edge of Intent', 'Afterimage'] }, AC)).nodes[AC], ['root', 'Clean Line', 'Edge of Intent']); // a cut only goes down to the row below
   old = await oldSave({ [SL]: ['root', 'Naked Instrument', 'Let Us Cut God', 'Splitting Blow'] }, SL, [], { swings: 1 }); A.deepEqual(old.nodes[SL], ['root']); A.equal(old.newSwings, true); // from the four swings

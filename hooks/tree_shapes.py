@@ -212,8 +212,7 @@ CUTS = [["Clean Line", "Half-Step", "Find the Seam"],
         ["Meti's Infinite Edge", "Imperceptible", "Sever Fate"]]
 # an upgrade opens only from what it improves, so the other line into it is left out
 CUT_OUT = {("Return to the Scabbard", "Guard Means Nothing"), ("Afterimage", "Never Fully Drawn")}
-CUT_LAST = ("Meti's Infinite Edge", "Unbroken Stream")  # beside the capstone, below the keystone it improves
-CUT_NODES = dict.fromkeys([n for row in CUTS for n in row] + [CUT_LAST[1]])
+CUT_NODES = dict.fromkeys(n for row in CUTS for n in row)
 
 
 def _cut_ways():
@@ -234,7 +233,7 @@ def _cut_ways():
                     if (key, way) not in seen:
                         lines.append(line)
                     seen.update((n, way) for n in line[:-1])
-    return ways + [CUT_LAST], lines + [list(CUT_LAST)]
+    return ways, lines
 
 
 def _slash(t, tall, host):
@@ -247,9 +246,9 @@ def _slash(t, tall, host):
         w, h, mid, dx, y0, dy, top, foot = 1120, 1130, 576, 202, 172, 98, 58, 1050
         size = dict(WIDE, w=168, font=13, name=15, widths={"root": 190, "cap": 220, "Meti's Infinite Edge": 176, "Imperceptible": 176, "Sever Fate": 176})
     at = {key: (mid + (79 if tall and row is keys else dx) * (c - (len(row) - 1) / 2), y0 + dy * i) for i, row in enumerate(CUTS) for c, key in enumerate(row)}
-    at.update({"root": (mid, top), "cap": (mid, foot), CUT_LAST[1]: (mid - dx * (1.9 if tall else 1.6), foot)})
+    at.update(root=(mid, top), cap=(mid, foot))
     boxes, _ = _boxes(t, at, size, host)
-    for row in CUTS + [[CUT_LAST[1]]]:  # as tall as each other, so the rows are even
+    for row in CUTS:  # as tall as each other, so the rows are even
         for key in row:
             high = (47 if tall else 46) if key in keys else 42 if tall else 38
             boxes[key].update(y=at[key][1] - high / 2, h=high)
@@ -302,15 +301,14 @@ def _slash(t, tall, host):
         if T != last:
             over += _text(9.5 if tall else 40, y0 + dy * i + (4 if tall else 8), ROMAN[T], 10.5 if tall else 24, "#ffd9a0", halo="")
         last = T
-    over += _text(9.5 if tall else 40, foot + (4 if tall else 8), "IV", 10.5 if tall else 24, "#ffd9a0", halo="")  # Unbroken Stream's
-    over += _text(mid - (69 if tall else 145), foot + (4 if tall else 8), "V", 10.5 if tall else 24, "#ffd9a0", halo="")
+    over += _text(9.5 if tall else 40, foot + (4 if tall else 8), "V", 10.5 if tall else 24, "#ffd9a0", halo="")
     note = lambda x, y, s, z, end="middle": f'<text x="{_n(x)}" y="{_n(y)}" text-anchor="{end}" font-size="{z}" font-weight="600" fill="{cream}">{s}</text>'
     if tall:
         over += note(66, 44, "Start at the top.", 9.4) + note(300, 44, "One line in is enough.", 9.4)
-        over += _text(307, foot - 3, "The Art", 15, cream, halo="") + _text(307, foot + 14, "of Cutting", 15, cream, halo="") + note(mid, h - 14, "Any two of the three keystones open it.", 9.4)
+        over += _text(76, foot + 6, "The Art", 15, cream, halo="") + _text(306, foot + 6, "of Cutting", 15, cream, halo="") + note(mid, h - 14, "Any two of the three keystones open it.", 9.4)
     else:
         over += note(262, 62, "Start at the top.", 17) + note(858, 62, "One line in is enough.", 17)
-        over += _text(900, foot - 6, "The Art", 46, cream, halo="") + _text(900, foot + 42, "of Cutting", 46, cream, halo="") + note(mid, h - 16, "Any two of the three keystones open it.", 15)
+        over += _text(246, foot + 14, "The Art", 50, cream, halo="") + _text(906, foot + 14, "of Cutting", 50, cream, halo="") + note(mid, h - 16, "Any two of the three keystones open it.", 15)
     look = dict(LOOKS["slash"], **({"fs": "9.4px"} if tall else {}))
     return _result("slash", w, h, boxes, {}, edges, art, over, look, inside=list(keys))
 

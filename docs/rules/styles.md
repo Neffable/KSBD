@@ -148,7 +148,6 @@ One act, perfected: cutting down your opponent. The tree rewards single, decisiv
 | III | **Ahead of the Blade** | Passive | Steady Grip or Cut Before the Bow | If you have more Flame than a foe once you've Pressed it, gain a stack of *The Line* against it. This is on top of the one from *Clean Line*, and works without it. |
 | III | **The Life Cut** | Passive | Ahead of the Blade | Once a fight, when a hit would defeat you, stay up at 1 HP until the end of your next turn. At the start of that turn you gain 4 Flame, and your Strikes that turn can't miss. |
 | IV | **Meti's Infinite Edge** | Passive | The Life Cut or Between Moments | When your Strike crits, it deals its damage twice. |
-| IV | **Unbroken Stream** | Upgrade of *Meti's Infinite Edge* | Meti's Infinite Edge | Meti's Infinite Edge also triggers on any Declared Strike that hits. |
 
 **Branch: Imperceptible Step** (movement). Keystone **Imperceptible**.
 
