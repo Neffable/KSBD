@@ -1,5 +1,5 @@
 """Trees drawn in a shape that fits their art: a page cut in two, rings, a road, a web, a circle, currents, a point, a moon, a
-snowflake, an angel, an oak, a spiral, a staircase, and the rest in hooks/tree_figures.py.
+snowflake, an angel, an oak, a spiral, a staircase, open hands, and the rest in hooks/tree_figures.py.
 
 Not a MkDocs hook: hooks/creator_data.py, hooks/style_pages.py and
 tools/tree-diagrams/make.py load it, so the character builder and the rules
@@ -23,7 +23,7 @@ tree_layout's (w, h, boxes, chips, edges; rows and heads are empty), and
     "min":   the smallest scale at which the wide layout can still be read
 
 The cut page, the rings, the road, the web, the circle, the currents, the point, the moon,
-the snowflake, the angel, the spiral, the oak and the staircase have their places written out by hand here. A new or renamed node in one of those thirteen needs a place in that tree's table below. In
+the snowflake, the angel, the spiral, the oak, the staircase and the hands have their places written out by hand here. A new or renamed node in one of those fourteen needs a place in that tree's table below. In
 the others, places come from hooks/tree_places.json, which
 tools/tree-diagrams/make.py brings up to date by itself. Either way, a tree with a
 node that has no place gets a warning (which stops the strict build) and falls back
@@ -1660,6 +1660,125 @@ def _stairs(t, tall, host):
     return _result("stairs", w, h, boxes, {}, edges, art, over, look, wedges=wedges, min=0.76)
 
 
+# ------------------------------------------------------------ Empty Palms: one palm becomes many, many become one
+
+# Each ability: its place in a picture 1000 across, how wide it is, which side it's on, and its name in lines. Those on
+# the left and right are open hands, and the Mantra between them is written on plates
+PALMS = {"No Wasted Palm": (120, 1750, 150, "many", "No|Wasted|Palm"), "Knees and Jabs": (75, 1430, 150, "many", "Knees|and Jabs"), "Every Palm Lands": (160, 1220, 150, "many", "Every|Palm|Lands"),
+         "A Palm for Everyone": (70, 740, 150, "many", "A Palm for|Everyone"), "Too Many to Count": (155, 970, 150, "many", "Too Many|to Count"), "Burning Finger": (262, 740, 150, "many", "Burning|Finger"),
+         "Empty Palm Vanquishes the Wicked": (160, 460, 270, "key", "Empty Palm|Vanquishes|the Wicked"),
+         "Made for Monsters": (700, 1800, 150, "one", "Made for|Monsters"), "Bell Across the Yard": (815, 1605, 150, "one", "Bell|Across|the Yard"), "Push of Air": (925, 1800, 150, "one", "Push|of Air"),
+         "The Great Palm": (700, 1340, 200, "one", "The Great|Palm"), "Ovis' Palm": (905, 1340, 170, "one", "Ovis'|Palm"), "Handprint in the Street": (800, 980, 250, "one", "Handprint|in the Street"),
+         "YISUN's Open Palm": (775, 470, 290, "key", "YISUN's|Open Palm"),
+         "Wisdom": (345, 1750, 150, "calm", "Wisdom"), "Little-Finger Parry": (510, 1750, 150, "calm", "Little-Finger|Parry"), "Restraint": (325, 1390, 146, "calm", "Restraint"),
+         "Prayer of Forgiveness": (482, 1390, 146, "calm", "Prayer of|Forgiveness"), "Emptiness": (420, 1000, 190, "calm", "Emptiness"), "Turn the Point": (430, 500, 160, "keyplate", "Turn|the Point")}
+PALM_FILL = {"many": "#1b626b", "one": "#434799", "key": "#8a5f0c", "calm": "#4d4a5e", "keyplate": "#8a5f0c"}
+
+
+def _hand(x, y, w, k):
+    """The outline of an open hand, fingers up, round (x, y), the middle of its palm. Thumbs point at the middle of the picture."""
+    p, h, m, fw = w * .44, w * (.4 if w < 180 else .37), 1 if x < 500 else -1, w * .88 / 4
+    q = f"M{_d((x - m * p * .5) * k, (y + h) * k)}"
+
+    def at(dx, dy): return _d((x + m * dx) * k, (y + dy) * k)
+    q += f"Q{at(-p, h)} {at(-p, h * .25)}L{at(-p, -h)}"
+    for i, long in enumerate((.26, .38, .42, .35)):  # from the little finger to the thumb's side
+        a, b, lean, top = -p + i * fw + fw * .04, -p + (i + 1) * fw - fw * .04, (i - 1.5) * w * .022, -h - w * long
+        q += f"L{at(a, -h)}L{at(a + lean, top + fw / 2)}C{at(a + lean, top - fw * .12)} {at(b + lean, top - fw * .12)} {at(b + lean, top + fw / 2)}L{at(b, -h)}"
+    q += f"L{at(p, -h * .2)}L{at(p + w * .09, -h * .62)}C{at(p + w * .14, -h * .98)} {at(p + w * .27, -h * .72)} {at(p + w * .2, -h * .36)}L{at(p + w * .02, h * .5)}Q{at(p * .9, h)} {at(p * .5, h)}Z"
+    return q
+
+
+def _palms(t, tall, host):
+    k = .366 if tall else 1
+    w, h, u = 366 if tall else 1000, 768 if tall else 2098, "ept" if tall else "epw"
+    nodes, boxes, wedges, over = _nodes(t), {}, {}, ""
+
+    def put(key, x, y, room, shape, lines, size, fill, label="", dy=0):
+        n, x, y = nodes[key], x * k, y * k
+        size = round(min(size, room * k / max(sum(_WIDTHS.get(c, .9) for c in ln) for ln in lines)), 1)
+        lw = max(sum(_WIDTHS.get(c, .9) for c in ln) for ln in lines) * size
+        boxes[key] = {"name": n["name"], "label": label, "lines": lines, "tier": n["tier"], "need": "", "x": x - lw / 2 - 2, "y": y - dy * k - size * .58 * len(lines) - 1, "w": lw + 4, "h": size * (1.16 * len(lines) + .08) + 2, "chips": []}
+        wedges[key] = [shape, size, lines, fill]
+
+    def plate(x, y, bw, bh, r):
+        a, b, bw, bh, q = (x - bw / 2) * k, (y - bh / 2) * k, bw * k, bh * k, r * k
+        return f"M{_d(a + q, b)}H{_n(a + bw - q)}Q{_d(a + bw, b, a + bw, b + q)}V{_n(b + bh - q)}Q{_d(a + bw, b + bh, a + bw - q, b + bh)}H{_n(a + q)}Q{_d(a, b + bh, a, b + bh - q)}V{_n(b + q)}Q{_d(a, b, a + q, b)}Z"
+
+    put("root", 500, 1954, 400, plate(500, 1954, 420, 84, 22), ["Aligned Meridians"], 12.4 if tall else 32, "#1e4a6e", "Form")
+    for key, (x, y, bw, side, broken) in PALMS.items():
+        flat = side in ("calm", "keyplate")
+        lines = broken.split("|")
+        size = 9.2 if tall else 24
+        if bw > 180 and not flat:
+            size = (10.4 if bw < 220 else 11.2 if bw < 280 else 13.6) if tall else (27 if bw < 220 else 29 if bw < 280 else 36)
+        elif key == "Emptiness":
+            size = 11 if tall else 29
+        put(key, x, y, bw - 8 if flat else bw * .86, plate(x, y, bw, 108, 12) if flat else _hand(x, y, bw, k), lines, size, PALM_FILL[side], "Keystone" if side in ("key", "keyplate") else "", -12 if flat else -14 if len(lines) == 3 and bw < 180 else -8 if bw < 180 else -4)
+        top = y - 32 if flat else y - bw * .37 + (16 if len(lines) < 3 or bw > 180 else 13)
+        over += _text(x * k, top * k + (1.4 if tall else 0), ROMAN[nodes[key]["tier"]], 6.4 if tall else 15, "#fff1d6", halo="")
+    put("cap", 500, 152, 560, plate(500, 152, 600, 112, 28), ["The First Palm"], 16 if tall else 42, "#5a0d0d", "Capstone", 12)
+
+    # night air, rings going out from two still hands, and a palm as big as the sky
+    art = (f'<defs><linearGradient id="{u}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#2a2340"/><stop offset=".4" stop-color="#141a30"/><stop offset="1" stop-color="#0a0d18"/></linearGradient></defs><rect width="1000" height="2100" fill="url(#{u})"/>')
+    for r in range(150, 1950, 95):
+        art += _circle(500, 1954, r, "none", f' stroke="#9fd8ff" stroke-width="2" opacity="{max(.05, .18 - r / 12000):.2f}"')
+    art += _path(_hand(499.9, 420, 700, 1), "#8f84c8", 4, "#3b3468", ' opacity=".42" stroke-linejoin="round"')
+
+    # what opens what: teal splits, blue gathers, and pale is the Mantra
+    edges, colours = [], {"many": "#66d5dd", "one": "#a9adff", "calm": "#fff4d6", "root": "#cfe9ff", "cap": "#ffd766"}
+
+    def link(a, b, c, pts):
+        q = [float(v) * k for v in pts.split()]
+        ln = _Line(*q[:2])
+        for i in range(2, len(q), 6):
+            ln.curve(*q[i:i + 6])
+        edges.append({"from": a, "to": b, "dotted": False, "gold": c == "cap", "d": ln.d, "c": c})
+    N, KJ, EP, FE, TM, BF, EV = ("No Wasted Palm", "Knees and Jabs", "Every Palm Lands", "A Palm for Everyone", "Too Many to Count", "Burning Finger", "Empty Palm Vanquishes the Wicked")
+    MM, BY, PA, GP, OV, HS, YO = ("Made for Monsters", "Bell Across the Yard", "Push of Air", "The Great Palm", "Ovis' Palm", "Handprint in the Street", "YISUN's Open Palm")
+    WI, LF, RE, PR, EM, TP = ("Wisdom", "Little-Finger Parry", "Restraint", "Prayer of Forgiveness", "Emptiness", "Turn the Point")
+    for b, pts in ((N, "380 1912 340 1860 130 1900 124 1812"), (WI, "430 1912 420 1870 345 1880 345 1806"), (LF, "490 1912 490 1880 510 1870 510 1806"),
+                   (MM, "560 1912 570 1880 690 1920 698 1862"), (BY, "610 1912 640 1880 798 1920 798 1850 798 1790 812 1760 814 1667"), (PA, "660 1912 700 1890 910 1930 922 1862")):
+        link("root", b, "root", pts)
+    for a, b, pts in ((N, KJ, "104 1640 104 1570 76 1570 76 1492"), (N, EP, "150 1650 160 1560 196 1540 196 1450 196 1380 180 1360 178 1282"),
+                      (KJ, FE, "50 1330 34 1200 34 1050 40 960 44 900 58 880 60 802"), (KJ, TM, "76 1320 66 1200 70 1110 90 1080 104 1060 126 1060 130 1032"), (EP, TM, "160 1110 160 1090 160 1070 160 1032"),
+                      (EP, BF, "196 1116 206 1070 272 1080 276 980 278 900 262 860 258 802"), (FE, EV, "76 632 80 610 94 600 96 566"), (TM, EV, "180 860 182 780 180 640 180 566"), (BF, EV, "254 632 252 610 236 600 232 566")):
+        link(a, b, "many", pts)
+    for a, b, pts in ((MM, GP, "690 1690 682 1600 668 1540 668 1420"), (BY, GP, "800 1492 790 1450 740 1460 734 1420"), (BY, OV, "836 1492 846 1450 876 1460 880 1408"), (PA, OV, "938 1690 944 1600 938 1540 934 1408"),
+                      (GP, HS, "700 1180 704 1120 744 1130 746 1078"), (OV, HS, "900 1206 896 1140 856 1140 850 1078"), (HS, YO, "800 782 800 720 790 660 786 584")):
+        link(a, b, "one", pts)
+    for a, b, pts in ((WI, EP, "296 1696 280 1620 232 1600 232 1480 232 1390 206 1360 202 1282"), (WI, RE, "332 1696 326 1600 322 1540 322 1444"), (WI, PR, "366 1696 380 1580 462 1580 466 1444"),
+                      (LF, RE, "478 1696 466 1580 350 1580 348 1444"), (LF, PR, "512 1696 512 1600 494 1540 492 1444"), (RE, BF, "286 1336 286 1220 312 1130 310 1000 308 900 296 880 288 800"),
+                      (RE, EM, "336 1336 340 1220 386 1190 388 1054"), (PR, EM, "480 1336 478 1220 450 1190 448 1054"), (EM, EV, "366 946 372 860 384 780 384 700 384 610 290 620 262 556"),
+                      (EM, TP, "424 946 424 820 430 700 430 554"), (EM, YO, "470 946 476 800 650 760 688 580")):
+        link(a, b, "calm", pts)
+    for a, pts in ((EV, "176 258 186 214 230 240 270 210"), (TP, "430 446 430 380 430 280 430 208"), (YO, "768 246 764 224 740 230 726 208")):
+        link(a, "cap", "cap", pts)
+    # the picture is its own list of needs, so it must say what the rules say
+    drawn = {}
+    for e in edges:
+        drawn.setdefault(e["to"], set()).add(e["from"])
+    for key in PALMS:
+        needs = [{"root" if a["n"] == "Form" else a["n"] for a in g} for g in nodes[key]["needs"]]
+        if set().union(*needs) != drawn[key] or any(len(g) > 1 for g in needs) and len(needs) > 1:
+            raise ValueError(f"Empty Palms: the lines to {key} in _palms (hooks/tree_shapes.py) aren't what it needs")
+    art = f'<g transform="scale({k})">{art}</g>' if tall else art
+    art += _path(" ".join(e["d"] for e in edges), "#080b16", _n(13 * k), more=' stroke-linecap="round"')
+    for c, colour in colours.items():
+        art += _path(" ".join(e["d"] for e in edges if e["c"] == c), colour, _n(6 * k * (1.1 if tall else 1)), more=' stroke-linecap="round"')
+    for e in edges:
+        del e["c"]
+
+    def say(x, y, lines, size, fill="#e6e4f2", step=1.35):
+        return "".join(_text(x * k, y * k + i * size * step, ln, size, fill, serif=False, halo="", weight=700) for i, ln in enumerate(lines))
+    over += say(500, 34, ["Left: any line opens the next palm.", "Right: you need both palms beneath."], 9.4 if tall else 23)
+    over += say(500, 192, ["Any two of the three gold ones open it."], 8.4 if tall else 19, "#ffd98a")
+    over += say(120, 1930, ["One palm", "becomes many"], 9.4 if tall else 23, colours["many"]) + say(872, 1930, ["Many palms", "become one"], 9.4 if tall else 23, colours["one"])
+    over += say(500, 2036, ["The calm middle is the short way up.", "Nothing ever closes."], 9.4 if tall else 22)
+    look = dict(ac="#ffe2a0", ob="#ffe9ae", ot="#241400", pb="#14192c", pl="#cfe0f5", ft="#ffffff", ln="#ffffff")
+    return _result("palms", w, h, boxes, {}, edges, art, over, look, wedges=wedges, min=0.76)
+
+
 # ------------------------------------------------------------ the shapes in hooks/tree_figures.py
 
 NARROW = dict(TALL, w=84, font=9.4, name=12.5)  # four columns on a phone
@@ -1738,6 +1857,7 @@ SHAPES = {
     "Flying Snow": (_flake, (FLAKE_NODES,), False),
     "Pattram Sword Hand": (_oak, (OAK,), False),
     "Leisure Kicks": (_stairs, (STAIRS,), False),
+    "Empty Palms": (_palms, (PALMS,), False),
 }
 
 
