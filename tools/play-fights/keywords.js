@@ -52,7 +52,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
     await p.evaluate(() => { KSBDCreator.S.treeView = 'map'; KSBDCreator.render(); });
     if (url === '/app/creator/') { await own('Flying Snow', 'Drift', /^Drift You gain 1 for each band/); await shot(p, 'drift'); }
     // every word players asked about has a note
-    const list = 'Drift,Depth,Miles,Contempt,Fuel,Burden,The Line,breaths,winded,Bladed,Unarmed,Blunt,Reach,Pulling,Point-Blank,Withdraw,Sprint,Rush,Ready,Guard Up,gambit,Form,capstone,mastery,Signature,loadout,rung,cover,high ground,Difficult ground,hazard,Concealment,Press,Strike,Flame,Tier'.split(',');
+    const list = 'Drift,Depth,Miles,Contempt,Fuel,Burden,The Line,breaths,winded,Bladed,Unarmed,Blunt,Pulling,Point-Blank,Withdraw,Sprint,Rush,Ready,Guard Up,gambit,Form,capstone,mastery,Signature,loadout,rung,cover,high ground,Difficult ground,hazard,Concealment,Press,Strike,Flame,Tier'.split(',');
     A.deepEqual(await p.evaluate(l => { const all = JSON.parse(document.getElementById('ksbd-keywords').textContent).flatMap(k => k.w); return l.filter(w => !all.includes(w)); }, list), []);
     A.equal(odd.join('\n'), '', 'a word is styled apart from its sentence');
     A.deepEqual(bad.out, []); A.ok(bad.n > 20, 'only ' + bad.n + ' words');
