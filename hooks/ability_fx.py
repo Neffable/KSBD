@@ -273,7 +273,7 @@ TRIG_WHAT = {"heap", "contempt", "flame", "halo", "haloTo", "vig", "hp", "drain"
              "clearSt", "ask", "theirFlame", "nextBoon", "strikeUp", "pushSrc",
              "wise", "points", "readFoe", "sheathe", "doom", "def", "freeRush", "store", "perch", "bell", "orbit", "unhide", "sate", "starve", "calm", "bargain", "miles", "steps", "win", "drift", "hide", "bite", "hurtNear", "poem", "passVertigo", "eyeClear"}
 GIVE = {"nextBoon", "vig", "def", "flame", "hp", "act", "clear", "rescue", "halo", "clearSt", "press", "strike", "swap", "conceal", "half", "armor", "zero", "fetch", "skin", "step", "hymn"}
-SELF = {"act", "clear", "steady", "ward", "onestone", "flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt", "gate", "sheathe", "stepCut", "bloom", "bowl",
+SELF = {"act", "clear", "steady", "ward", "onestone", "flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt", "gate", "sheathe", "stepCut", "bloom",
         "plant", "beg", "calm", "contempt", "drift", "undying", "cursed", "vanish", "feed", "mount", "snatch", "hide", "burn", "nextHit", "nextDmg", "strikeBoon", "wound"}
 ATK_OK = {"weight", "leapIn", "fist", "blast", "flat", "halo6", "take", "kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boons", "hit", "pierce", "ignGuard", "ignScale", "ignCover",
           "reach", "push", "mult", "wagerMult", "adv", "noClash", "auto", "steal", "st", "edgeFrom", "declared", "guardDrop", "turnDmg",
@@ -303,7 +303,7 @@ ATK_OK = {"weight", "leapIn", "fist", "blast", "flat", "halo6", "take", "kind", 
           "seen"}  # Seen That Before
 FOE_OK = {"x", "r", "st", "push", "pull", "hatred", "hateGuard", "dmg", "need", "hazDmg", "noInt", "at", "rng", "pierce", "curse", "hazx2", "opt",
           "turns", "drain", "if", "pre", "law", "learn", "contest", "brk", "term", "out", "sunder", "dust", "cow", "unbind",
-          "unhide", "turncoat", "puppet", "noHit", "clearDebt", "path", "perFoe", "hold"}
+          "turncoat", "puppet", "noHit", "clearDebt", "path", "perFoe", "hold"}
 COND_OK = {"declared", "tMocked", "tMissedMe", "overhead", "bloodied", "tBloodied", "higher", "lower", "mob", "noArmor", "still", "moved2", "concealed",
            "unarmoured", "allyClose", "close", "far", "farDef", "pressHit", "lowFlame", "notActed", "tAllyClose", "tGuilty",
            "tSt", "first", "firstRound", "devil", "tHatesMe", "light", "round<=3", "tag", "area", "aHatred", "aPet",
@@ -1163,9 +1163,9 @@ LINKS = [
     (r"The first time you use it on each foe in a fight, it's also Stunned", P("atk+", stFirst=["Stunned"])),
     (r"Bladed attacks deal 1 less damage to you, and a foe whose Bladed attack hits you loses 1 Guard, as if you'd hit it with a Press",
      [P("dr", n=1, **iff("aTag:Bladed")), P("trig", on="hit", what="guardSrc", n=1, **iff("aTag:Bladed")), P("trig", on="pressed", what="guardSrc", n=1, **iff("aTag:Bladed"))]),
-    (r"Skin Turns Blades also works against Unarmed attacks, and it takes 2 off the damage instead of 1",
-     [P("dr", n=1, **iff("aTag:Bladed")), P("dr", n=2, **iff("aTag:Unarmed", "!aTag:Bladed")), P("trig", on="hit", what="guardSrc", n=1, **iff("aTag:Unarmed", "!aTag:Bladed")),
-      P("trig", on="pressed", what="guardSrc", n=1, **iff("aTag:Unarmed", "!aTag:Bladed"))]),
+    (r"From Tier V, it works against Unarmed attacks too, and takes 2 off the damage instead of 1",
+     [P("dr", n=1, **iff("aTag:Bladed", "tier:5")), P("dr", n=2, **iff("aTag:Unarmed", "!aTag:Bladed", "tier:5")), P("trig", on="hit", what="guardSrc", n=1, **iff("aTag:Unarmed", "!aTag:Bladed", "tier:5")),
+      P("trig", on="pressed", what="guardSrc", n=1, **iff("aTag:Unarmed", "!aTag:Bladed", "tier:5"))]),
     (r"Bladed attacks (?:can't crit you|can't crit against you)", P("nocrit", n=1, **iff("aTag:Bladed"))),
     (r"Take It on the Brow can also block a Strike aimed at an ally at Close", irider("Take It on the Brow", set={"who": "any", "r": 0})),
     # Demon Flips the Cart (the fire, Fuel and eating are written out in play.js: see CODED)
@@ -1195,17 +1195,9 @@ LINKS = [
     (r"Your Bow Strikes deal \+1 damage, or \+Tier if you drew before the shot",
      [P("dmg", n=1, on="strike", tag="Bow", **iff("!drawn")), P("dmg", n="T", on="strike", tag="Bow", **iff("drawn"))]),
     # Twenty Five Purities, Lord Intra's manual
-    (r"Once you've used Pure Vessel, once a round when you're hit, double your Armor against that hit",
-     P("armorX", n=2, once="round", **iff("usedInt:Pure Vessel"))),
     (r"You can't be Dazed or charmed unless you choose", P("immune", st=["Dazed"])),
-    (r"See the Flaw works once on each foe, not once a fight", rider("See the Flaw", eachFoe=1)),
-    (r"\+1 Defense against foes you've used See the Flaw on", P("def", n=1, **iff("by:See the Flaw"))),
-    (r"For the rest of the fight, your first attack each round against a foe you've Exposed this way gets \+1 boon",
-     P("boon", n=1, on="attack", **iff("by:Strike the Imperfection", "tRound"))),
     (r"If you didn't move on your last turn, \+1 Armor while you're unmarked", P("armor", n=1, **iff("stoodLast", "unmarked"))),
-    (r"Three Nights of Typhoon works even if you moved", tag("stillKeeps")),
     (r"A push still ends its Armor until your next turn", NOTE),
-    (r"Once The Font Within has healed you, you can choose a Clarity of 4 for the rest of the fight", tag("eyeFour")),
     # The Shadow Arts and poison
     (r"You have your clan's obsession, and its tricks are always fresh(?: \(below\))?", NOTE),  # play.js: clanFx, fresh
     (r"The target also can't regain HP or vigor while Sealed", NOTE),

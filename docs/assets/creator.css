@@ -651,14 +651,14 @@
 .kc-map.wedges .wg.key { stroke: #e6bb58; stroke-width: 2.8; }
 .kc-map.wedges .wg.open { fill: color-mix(in srgb, var(--wf) 82%, #e6bb58); }
 .kc-map.wedges .wg.own { fill: #b26f12; stroke: #ffd98a; stroke-width: 3; }
-.kc-map.wedges:is(.point, .angel, .moon, .wall, .chains, .bow, .eight, .oak, .stairs, .palms, .shard, .plant) .wg.own { fill: var(--s-ob); }
-#ksbd-creator .kc-map.wedges:is(.point, .angel, .moon, .wall, .chains, .bow, .eight, .oak, .stairs, .palms, .shard, .plant) .kc-mnode.own { color: var(--s-ot); }
+.kc-map.wedges:is(.point, .angel, .moon, .wall, .chains, .bow, .eight, .oak, .stairs, .palms, .shard, .plant, .eyes) .wg.own { fill: var(--s-ob); }
+#ksbd-creator .kc-map.wedges:is(.point, .angel, .moon, .wall, .chains, .bow, .eight, .oak, .stairs, .palms, .shard, .plant, .eyes) .kc-mnode.own { color: var(--s-ot); }
 .kc-map.wall .wg, .kc-map.wall .wg.key { stroke: #0c0a10; stroke-width: 6; stroke-linejoin: round; }
 .kc-map.wall.tall .wg, .kc-map.wall.tall .wg.key { stroke-width: 2.4; }
 .kc-map.wall .wg.key { stroke: #b06a08; }
 .kc-map.wall .wg.locked { fill: color-mix(in srgb, var(--wf) 62%, #57505d); }
 .kc-map.wall .wg.own { stroke: #ffd25c; }
-.kc-map.wedges.shard .wg:not(.key, .own) { stroke: var(--s-pl); }
+.kc-map.wedges:is(.shard, .eyes) .wg:not(.key, .own) { stroke: var(--s-pl); }
 .kc-map.wedges .wg:hover { stroke: #fff3cf; }
 /* pieces that are pictures themselves (Vertigo Bullet's cartridges): the shape over one only takes the tap and shows its state */
 .kc-map.wedges .pic { pointer-events: none; }
