@@ -315,7 +315,7 @@ def _slash(t, tall, host):
 # down), and how each name is broken. There are no lines: any two nodes of a ring open the next.
 RINGS = [
     (-90, {"Planted Feet": "Planted|Feet", "Round and Back": "Round|and Back", "Drag Them In": "Drag|Them In", "Pankration Hold": "Pankration|Hold",
-           "Come and Try": "Come|and Try", "No Form at All": "No Form|at All"}),
+           "No Form at All": "No Form|at All", "Not One Step": "Not One|Step", "Come and Try": "Come|and Try"}),
     (-90, {"Dedicated to Foolishness": "Dedicated to|Foolishness", "Into the Next One": "Into the|Next One", "Empty the Hand": "Empty|the Hand",
            "False Opening": "False|Opening", "Heavier Than It Looks": "Heavier|Than|It Looks"}),
     (-45, {"Borrowed Strength": "Borrowed|Strength", "Caught Mid-Swing": "Caught|Mid-Swing", "Meant for Them": "Meant|for Them", "Take Root": "Take|Root"}),

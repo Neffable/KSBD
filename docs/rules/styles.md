@@ -249,24 +249,21 @@ A sword is a tool for splitting men. No hesitation, no subtlety: the hand become
 
 *External fist art, armed or not; defensive; a road to Royalty.* Lore: [Pankrash Circle Fighting](../lore/martial-arts/pankrash.md).
 
-The still centre. You stand where you are, let the foe swing with everything it has, and send its own strength back at it. The beetle doesn't need to be stronger than the lion.
+The still centre. You stand where you are, let the foe swing with everything it has, and send its own strength back at it. The beetle doesn't need to be stronger than the lion. It's taught in the Ring of Power, or by anyone of Lord Intra's line.
 
-**Needs:** Any weapon or none. Taught in the Ring of Power, or by anyone of Lord Intra's line.
+**Needs:** Any weapon or none.
 
 **Armour:** Light. A circle has to be able to turn.
 
-**Form:** **The Circle**: you have *Stillness* and *the Turn* (below). Any weapon you hold, or none, deals the same damage.
+**Form:** **The Circle**: you have *Stillness* and *the Turn*.
 
-**The still centre.** A blow that reaches you becomes part of your circle.
+**The still centre.** Stand still, and send their strength back.
 { #the-still-centre }
 
-- **Stillness.** You're Still while you're on your own feet: you can't be pushed, pulled or knocked Prone. Choosing to step away from a foe at Close, or failing a Turn, breaks it until the end of your next turn.
-- **The Turn** · Interrupt. When a foe at Close Strikes you while you're Still, you can stake up to your Tier + 3 Flame before it says its wager. The GM settles the wager in secret first, then you both show. It has to be at least your Guard, unless you're Exposed, and you can always ask how much Flame the foe has.
-- **If your stake matches the wager or beats it,** the blow lands on that foe or another foe at Close to you, with no roll. It deals the wager, [rolled as damage](combat.md#damage-dice), + the foe's own damage bonus, minus Armor. The foe's wager is spent, and you lose only what you staked above it.
-- **If your stake is too low,** you lose all of it, your Stillness breaks, and the Strike hits with no roll.
-- **What you can't turn.** Presses, gambits, Areas, and anything from Short or further. You can't also clash a Strike you tried to turn.
-
-**Rings, not branches.** Everything on the outer ring is open once you know the Form. Learn any two abilities on a ring, and the next ring in opens. Nothing closes: you can go back to an outer ring whenever you like.
+- **Stillness.** You're Still while you're on your own feet. Stepping away from a foe at Close, or failing a Turn, breaks it until the end of your next turn.
+- **The Turn** · Interrupt. When a foe at Close Strikes you (not with an Area) while you're Still, stake up to your Tier + 3 Flame before it says its wager.
+- **Enough.** Match or beat the wager, and the Strike hits that foe or another foe at Close to you, with no roll. You lose only what you staked above the wager.
+- **Too little.** You lose your whole stake, and the Strike hits you with no roll.
 
 ???+ info "Tree diagram"
 
@@ -283,6 +280,7 @@ The still centre. You stand where you are, let the foe swing with everything it 
 | I | **Drag Them In** | Gambit (2 Flame) | Form | Pull a foe within Short to Close with you. From Tier III, used on a foe you hold, it throws that foe two bands instead; into a hazard, double damage. |
 | I | **Pankration Hold** | Gambit · Blunt (3 Flame) | Form | The target is Immobile and you're at Close with it until one of you spends an action to break free. From Tier II, a foe you hold this way or any other takes damage equal to your Tier at the start of each of its turns, and the gambit ignores Scale and size: a giant has a wrist like anyone else. |
 | I | **Come and Try** | Gambit (1 Flame) | Form | The target gains Hatred of you. |
+| I | **Not One Step** | Passive | Form | While you're Still, you can't be pushed, pulled or knocked Prone. |
 | I | **No Form at All** | Passive | Form | +1 Defense against foes of a higher Tier: there's nothing in your movements for them to read. From Tier II, you also have +1 Defense while you're Still and wear no armour. |
 
 **Ring: The Second Ring** (reading them, and sending it back).
@@ -325,7 +323,7 @@ The still centre. You stand where you are, let the foe swing with everything it 
 
     This tree is our own reading. The comic names the style, says Lord Intra mastered it and that a beetle who learned it could cut a lion in half, and never shows how it's fought. It used to be a tree of lucky, artless blows. The still centre comes from an idea in a fan story, and answers the beetle's riddle: it wins with the lion's strength. The price is that it needs a foe willing to hit it. Archers, patient foes and crowds are its bad days (see the [mock fights](playtest.md#the-still-centre)). *Lam Tavern Stance* stays from the old tree, because Intra was found very drunk at Lam.
 
-    In December 2026 the nodes that rewarded your own Strikes, lucky rolls or a crowd were changed, so that everything here comes from the foe's strength, from standing still or from reading them (see [the tests](playtest.md#pankrash-tidied-up)). At the end of the month its three branches became rings around the centre, with 22 abilities instead of 34: eight went into others, and four that helped other people, played to a crowd or crossed into another style are gone (see [the tests](playtest.md#pankrash-as-rings)).
+    In December 2026 the nodes that rewarded your own Strikes, lucky rolls or a crowd were changed, so that everything here comes from the foe's strength, from standing still or from reading them (see [the tests](playtest.md#pankrash-tidied-up)). At the end of the month its three branches became rings around the centre, with 22 abilities instead of 34 (*Not One Step*, once part of the Form, makes it 23): eight went into others, and four that helped other people, played to a crowd or crossed into another style are gone (see [the tests](playtest.md#pankrash-as-rings)).
 
 ## Ki Rata
 
