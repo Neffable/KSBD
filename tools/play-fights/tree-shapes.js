@@ -1,5 +1,5 @@
 // The trees are each drawn in a shape of their own (hooks/tree_shapes.py): a page cut in two, rings, a
-// road, currents, a point, a moon, a spiral, a rain of swords, an oak, a staircase, an eye... Every node is there, can be picked and learned, no words are cut, no two nodes
+// road, currents, a point, a moon, a spiral, a rain of swords, an oak, a staircase, open hands, an eye... Every node is there, can be picked and learned, no words are cut, no two nodes
 // overlap and the picture fits the page, on a wide screen, a laptop, a tablet and phones.
 // Then the same pictures on the rules pages.
 // usage: mkdocs build -d /tmp/site && node tools/play-fights/tree-shapes.js /tmp/site [screenshot folder]

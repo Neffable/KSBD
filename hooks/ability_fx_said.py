@@ -492,17 +492,22 @@ SAID = {
     "Each extra blow costs no Flame and ignores Guard, but you take damage equal to half your Tier (rounded up), ignoring Armor": NOTE,
     "During it, a missed Strike costs you no Flame, and a Strike that hits a mob, or a foe two or more Tiers below you, defeats it outright: Total Life Obliteration":
         [tag("noMissLoss", **iff("extraTurn")), P("slay", n=1, on="strike", **iff("extraTurn", "mob")), P("slay", n=1, on="strike", **iff("extraTurn", "!mob", "below:2"))],
-    "Light and heavy cover don't help against your attacks, and neither does being Concealed": [P("ignCover", n=1), tag("readAir")],
+    "You can push, ring, flip or knock over anything a strong shove would move, as far away as your attacks reach: a bell, a lever, a door, a lamp": STORY,
+    "From Tier II, light and heavy cover don't help against your attacks, and neither does being Concealed": [P("ignCover", n=1, **iff("tier:2")), tag("readAir", **iff("tier:2"))],
+    "From Tier II, a flying or climbing foe your Strike hits falls: 2 damage for each band, and it's Prone": NOTE,  # strikeAll in play.js
     "When a fight starts, the GM tells you which foe is weakest": [trig("fightStart", "wise")],
     "Your first Strike on it gets +1 boon": [P("boon", n=1, on="strike", **iff("tWise", "tNew"))],
-    "Wisdom also tells you that foe's Defense and Armor": [tag("wiseTells")],
-    "When it drops, the GM names the next weakest": [tag("wiseNext")],
+    "From Tier III, the GM also tells you its Defense and Armor, that Strike deals extra damage equal to your Tier, and when it drops the GM names the next weakest":
+        [tag("wiseTells", **iff("tier:3")), tag("wiseNext", **iff("tier:3")), P("dmg", n="T", on="strike", **iff("tWise", "tNew", "tier:3"))],
     "Once a fight, ask forgiveness for the violence you're about to inflict: gain 2 Flame and let go of any Hatred":
         [dict(x="self", what="flame", n=2), dict(x="self", what="calm")],
-    "Your first Strike against the foe Wisdom named deals +Tier damage": [P("dmg", n="T", on="strike", **iff("tWise", "tNew"))],
+    "While you have 2 Flame or less, you get +1 Defense": [P("def", n=1, **iff("lowFlame:2"))],  # lasts() in play.js
+    "On a turn when you don't use your Press, your Strike throws one more palm": NOTE,  # restrained() in play.js
+    "Once it has, your Press is spent for the turn": NOTE,
+    "From Tier V, you can use it twice a fight": [rider("Turn the Point", uses=2, **iff("tier:5"))],
     "You can't be Dazed, Pacified or given Hatred": [P("immune", st=["Dazed", "Pacified", "Hatred"])],
-    "Your Strikes can leave a foe alive and beaten instead of dead": [tag("mercy")],
-    "A Strike you make this way at a bloodied foe gets +1 boon": NOTE,  # boons() does it
+    "From Tier III, your Strikes can leave a foe alive and beaten instead of dead, and one you make this way at a bloodied foe gets +1 boon":
+        [tag("mercy", **iff("tier:3"))],  # boons() gives the boon
 
     # ---- Krayu Mat and Aguray Mat
     "Once a turn, when you drop a foe, Rush another foe for free": [trig("drop", "freeRush", once="turn")],
