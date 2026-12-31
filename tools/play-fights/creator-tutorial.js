@@ -36,7 +36,7 @@ const srv = http.createServer((q, s) => {
     await p.goto(U + '/app/'); await p.waitForTimeout(500);
     await p.locator('.kg-item', { hasText: 'Tutorial' }).click();
     await p.locator('[data-intro=skip]').click(); // past the introduction, to the list of lessons
-    A.deepEqual(await p.locator('.ki-card .kg-item b').allInnerTexts(), ['Introduction', 'Learn to fight', 'Make a character']); await shot('choice');
+    A.deepEqual(await p.locator('.ki-card .kg-item b').allInnerTexts(), ['Introduction', 'Learn to fight', 'Fight smarter', 'Make a character']); await shot('choice');
     await p.locator('.ki-card [data-game=learn]').click(); A(await p.locator('.kg-item', { hasText: 'Arena' }).count(), 'Main menu goes back');
     await p.locator('.kg-item', { hasText: 'Tutorial' }).click();
     await p.locator('.kg-item', { hasText: 'Make a character' }).click(); await p.waitForURL(/creator\/#tutorial/);
