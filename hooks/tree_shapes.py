@@ -1,5 +1,5 @@
 """Trees drawn in a shape that fits their art: a page cut in two, rings, a road, a web, a circle, currents, a point, a moon, a
-snowflake, an angel, a wall, an oak, a spiral, a rain of swords, a staircase, open hands, a shard, and the rest in hooks/tree_figures.py.
+snowflake, an angel, a wall, three chains, a bow, a road like an 8, an oak, a spiral, a rain of swords, a staircase, open hands, a shard, and the rest in hooks/tree_figures.py.
 
 Not a MkDocs hook: hooks/creator_data.py, hooks/style_pages.py and
 tools/tree-diagrams/make.py load it, so the character builder and the rules
@@ -23,7 +23,7 @@ tree_layout's (w, h, boxes, chips, edges; rows and heads are empty), and
     "min":   the smallest scale at which the wide layout can still be read
 
 The cut page, the rings, the road, the web, the circle, the currents, the point, the moon,
-the snowflake, the angel, the wall, the spiral, the rain, the oak, the staircase, the hands and the shard have their places written out by hand here. A new or renamed node in one of those seventeen needs a place in that tree's table below. In
+the snowflake, the angel, the wall, the chains, the bow, the 8, the spiral, the rain, the oak, the staircase, the hands and the shard have their places written out by hand here. A new or renamed node in one of those twenty needs a place in that tree's table below. In
 the others, places come from hooks/tree_places.json, which
 tools/tree-diagrams/make.py brings up to date by itself. Either way, a tree with a
 node that has no place gets a warning (which stops the strict build) and falls back
@@ -1719,6 +1719,369 @@ def _wall(t, tall, host):
     return _result("wall", w, h, boxes, {}, edges, art, over, look, wedges=wedges, min=0.81)
 
 
+# ------------------------------------------------------------ Fierce Horse Soul, Shivering Arrow and Rider of the Endless Path
+
+def _card(nodes, boxes, wedges, key, x, y, w, h, lines, size, fill, label="", rad=14, up=0):
+    """A rounded piece of the picture with a node's name in the middle of it, `up` higher to leave room for a line below."""
+    lw = max(sum(_WIDTHS.get(c, .9) for c in ln) for ln in lines)
+    size, n = round(min(size, (w - (8 if w < 160 and h < 60 else 16)) / lw), 1), nodes[key]
+    a, b, q = x - w / 2, y - h / 2, min(rad, h / 2)
+    boxes[key] = {"name": n["name"], "label": label, "lines": lines, "tier": n["tier"], "need": "", "x": x - lw * size / 2 - 2, "y": y - up - size * .58 * len(lines) - 1, "w": lw * size + 4,
+                  "h": size * (1.16 * len(lines) + .08) + 2, "chips": []}
+    wedges[key] = [f"M{_d(a + q, b)}H{_n(a + w - q)}Q{_d(a + w, b, a + w, b + q)}V{_n(b + h - q)}Q{_d(a + w, b + h, a + w - q, b + h)}H{_n(a + q)}Q{_d(a, b + h, a, b + h - q)}V{_n(b + q)}Q{_d(a, b, a + q, b)}Z", size, lines, fill]
+
+
+def _say(x, y, words, size, fill, weight=600):
+    return _text(x, y, words, size, fill, serif=False, halo="", weight=weight)
+
+
+def _as_needed(t, nodes, table, edges, where):
+    """The picture is its own list of needs, so it must say what the rules say."""
+    drawn = {}
+    for e in edges:
+        drawn.setdefault(e["to"], set()).add(e["from"])
+    for key in list(table) + ["cap"]:
+        if {a["n"] for g in nodes[key]["needs"] or t["capstone"]["needs"] for a in g} != drawn.get(key):
+            raise ValueError(f"{t['name']}: the lines to {key} in {where} (hooks/tree_shapes.py) aren't what it needs")
+
+
+def _line(a, b, ln, gold=False):
+    return {"from": a, "to": b, "dotted": False, "gold": gold, "d": ln.d}
+
+
+# ---- three chains on one quarry: which chain, which link, the name in lines, and a few words about it
+CHAIN_NODES = {"Unlimited Chariot": (0, 0, "Unlimited|Chariot", "run them down"), "Run It Down": (0, 1, "Run It|Down", "move when they do"), "Every Step Followed": (0, 2, "Every Step|Followed", "they can’t get away"),
+               "Close and Pin": (1, 0, "Close|and Pin", "hold them there"), "Without Harm": (1, 1, "Without|Harm", "they stop fighting"), "Taken Alive": (1, 2, "Taken|Alive", "the fight’s over"),
+               "Store the Breath": (2, 0, "Store|the Breath", "hit harder later"), "Hardship": (2, 1, "Hardship", "pain fills you up"), "Breath Mends Body": (2, 2, "Breath|Mends Body", "or let it heal you"),
+               "Evil-Quelling Fist": (1, 3, "Evil-Quelling Fist", "run in, and hit once")}
+CHAINS = (("#7fc4f5", "#123a5c", "The Chase", "how you reach them", (158, 188, 222)), ("#f0c14d", "#5a3d08", "The Arrest", "how you stop them", (500, 500, 500)),
+          ("#ff8f7a", "#6b1d18", "The Long Breath", "what you’ve saved up", (842, 812, 778)))
+
+
+def _chains(t, tall, host):
+    """Drawn 1000 across, with the practice at the bottom. A phone gets the same picture, smaller, with bigger words."""
+    k, dark, u = .366 if tall else 1, "#0d0a14", "cht" if tall else "chw"
+    w, h, rows = 1000 * k, 1540 * k, (1142, 938, 734)
+    nodes, boxes, wedges, over, edges = _nodes(t), {}, {}, "", []
+
+    def put(key, x, y, bw, bh, lines, size, fill, label="", rad=50, up=0):
+        _card(nodes, boxes, wedges, key, x * k, y * k, bw * k, bh * k, lines, size, fill, label, rad * k, up)
+
+    def say(x, y, words, wide, small, fill="#ffeedd", weight=600):
+        return _say(x * k, y * k, words, small if tall else wide, fill, weight)
+
+    def run(x0, y0, x1, y1, colour):  # plain links, every other one seen edge on
+        d = math.hypot(x1 - x0, y1 - y0)
+        n, a, out = max(2, round(d / 31)), math.degrees(math.atan2(y1 - y0, x1 - x0)), ""
+        for edge_on in (0, 1):
+            for i in range(edge_on, n, 2):
+                q = (i + .5) / n
+                bits = (_rect(-27, -7, 54, 14, colour, f' rx="7" stroke="{dark}" stroke-width="4"') if edge_on else
+                        "".join(_rect(-25, -15, 50, 30, "none", f' rx="15" stroke="{c}" stroke-width="{s}"') for c, s in ((dark, 15), (f"url(#{u}i)", 9))))
+                out += _ink.moved(bits, x0 + (x1 - x0) * q, y0 + (y1 - y0) * q, a)
+        return out
+
+    art = (f'<defs><linearGradient id="{u}b" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#3b0f1c"/><stop offset=".35" stop-color="#2a1230"/><stop offset="1" stop-color="#0e0d1d"/></linearGradient>'
+           f'<radialGradient id="{u}g" gradientUnits="userSpaceOnUse" cx="500" cy="480" r="430"><stop stop-color="#ff5a3c" stop-opacity=".55"/><stop offset="1" stop-color="#ff5a3c" stop-opacity="0"/></radialGradient>'
+           f'<linearGradient id="{u}i" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f1f3f6"/><stop offset=".5" stop-color="#a9afbb"/><stop offset="1" stop-color="#6d7380"/></linearGradient></defs>'
+           + _rect(0, 0, 1000, 1540, f"url(#{u}b)") + _rect(0, 0, 1000, 1540, f"url(#{u}g)"))
+    # the quarry: a hooded figure, cornered
+    art += _ink.moved(_path("M500 292C446 292 424 336 424 380C424 404 414 420 384 432C322 456 292 500 280 560L248 800H752L720 560C708 500 678 456 616 432C586 420 576 404 576 380C576 336 554 292 500 292Z", fill=dark)
+                      + _path("M262 690L280 560C292 500 322 456 384 432C414 420 424 404 424 380C424 336 446 292 500 292C554 292 576 336 576 380C576 404 586 420 616 432C678 456 708 500 720 560L738 690", "#ff7a55", 4)
+                      + _path("M500 318C466 318 450 346 450 380C450 410 474 430 500 430C526 430 550 410 550 380C550 346 534 318 500 318Z", fill="#241019")
+                      + _path("M468 378L492 388L470 392ZM532 378L508 388L530 392Z", fill="#ff5436"), 0, -80)
+    for i, (colour, _, _, _, xs) in enumerate(CHAINS):
+        art += run(500 + (xs[0] - 500) * .34, 1372, xs[0] + (500 - xs[0]) * .06, rows[0] + 60, colour) + run(xs[2], rows[2] - 60, (350, 500, 650)[i], 560, colour)
+    for colour, wide in ((dark, 46), ("#d9a62e", 34)):  # the shackle
+        art += _rect(282, 398, 436, 164, "none", f' rx="82" stroke="{colour}" stroke-width="{wide}"')
+    for colour, _, _, _, xs in CHAINS:
+        for j in (0, 1):  # a link seen edge on between each two, with the way up on it
+            x, y = (xs[j] + xs[j + 1]) / 2, (rows[j] + rows[j + 1]) / 2
+            art += _rect(x - 17, y - 60, 34, 120, f"url(#{u}i)", f' rx="17" stroke="{dark}" stroke-width="5"')
+            art += "".join(_path(f"M{x - 24:.0f} {y + 13:.0f}L{x:.0f} {y - 11:.0f}L{x + 24:.0f} {y + 13:.0f}", c, s) for c, s in ((dark, 17), (colour, 9)))
+        for x, y in zip(xs, rows):
+            art += "".join(_rect(x - 122, y - 66, 244, 132, "none", f' rx="60" stroke="{c}" stroke-width="{s}"') for c, s in ((dark, 34), (f"url(#{u}i)", 24)))
+    art = f'<g transform="scale({k})">{art}</g>' if tall else art
+
+    # the links, and what opens what: up each chain, and any whole chain to the shackle
+    put("root", 500, 1435, 640, 122, ["Relentless Pursuit"], 13.5 if tall else 34, "#7a4a08", "Practice", 28, 0 if tall else 4)
+    for key, (c, j, broken, words) in CHAIN_NODES.items():
+        lines = broken.split("|")
+        if j == 3:
+            put(key, 500, 480, 402, 130, lines, 12.4 if tall else 32, "#4a0f12", "Keystone", 65, 0 if tall else 2)
+            over += say(500, 452, "TIER IV", 18, 8, "#ffe2a0", 800) + ("" if tall else say(500, 512, words, 19, 0, "#ffe3c8")) + say(500, 535 if not tall else 520, "any whole chain opens it", 17, 8.4, "#ffd98a", 700)
+            continue
+        colour, fill, _, _, xs = CHAINS[c]
+        x, y = xs[j], rows[j]
+        put(key, x, y, 222, 110, lines, 9.8 if tall else 26, fill, "", 50, 0 if tall else 11)
+        if not tall:
+            over += _say(x, y + 9 + 14.5 * len(lines) + 4, words, 17.5, "#fff0dc")
+        over += _circle((x - 112) * k, (y - 58) * k, 7.4 if tall else 21, dark, f' stroke="{colour}" stroke-width="{1.2 if tall else 3}"') + _say((x - 112) * k, (y - 58) * k + (2.8 if tall else 7), ROMAN[j + 1], 8 if tall else 20, "#fff", 800)
+    put("cap", 500, 152, 800, 138, ["The Ten-Thousand-Year", "Evil-Quelling Fist"], 12.6 if tall else 32, "#4a0f12", "Capstone", 30, 0 if tall else 12)
+    names = {(c, j): key for key, (c, j, _, _) in CHAIN_NODES.items()}
+    fist = names[1, 3]
+    for c, (_, _, _, _, xs) in enumerate(CHAINS):
+        pts = [(500 + (xs[0] - 500) * .34, 1380)] + [(x, y) for x, y in zip(xs, rows)] + [((350, 500, 650)[c], 545)]
+        run_ = ["root"] + [names[c, j] for j in range(3)] + [fist]
+        for (x0, y0), (x1, y1), a, b in zip(pts, pts[1:], run_, run_[1:]):
+            edges.append(_line(a, b, _Line(x0 * k, y0 * k).to(x1 * k, y1 * k)))
+    edges.append(_line(fist, "cap", _Line(384 * k, 352 * k).curve(414 * k, 340 * k, 424 * k, 324 * k, 424 * k, 300 * k).curve(424 * k, 262 * k, 438 * k, 232 * k, 460 * k, 221 * k), True))
+    _as_needed(t, nodes, CHAIN_NODES, edges, "_chains")
+
+    over += say(500, 1400 if tall else 1398, "START HERE", 18, 8, "#ffe2a0", 800) + ("" if tall else say(500, 1472, "choose your quarry, and hunt it down", 20, 0, "#ffe9c2"))
+    for i, (colour, _, name, words, _) in enumerate(CHAINS):
+        x, y = (142, 500, 858)[i], 1292 if i == 1 else 1322
+        if i == 1:
+            over += _rect(x * k - (45 if tall else 112), (y - 28) * k - (2 if tall else 0), 90 if tall else 224, 27 if tall else 64, dark, f' rx="{6 if tall else 18}" stroke="{colour}" stroke-width="{1.2 if tall else 3}"')
+        over += _text(x * k, y * k, name, 9.4 if tall else 25, colour, halo="", weight=800) + _say(x * k, y * k + (11 if tall else 27), words, 8.6 if tall else 19, "#fff0dc")
+    over += "" if tall else say(500, 204, "Tier V · once a story, everything you ever saved", 20, 8.6, "#ffd98a", 700)
+    for i, words in enumerate(("Pick a chain and climb it: each link opens the next.", "Finish one chain and the shackle closes: that’s the Fist.")):
+        over += say(500, (34 if tall else 32) + (30 if not tall else 34) * i, words, 23, 10.4)
+    look = dict(ac="#ffe2a0", ob="#b26f12", ot="#fff", pb="#1b1220", pl="#a9afbb", ft="#ffffff", ln="#fff0dc")
+    return _result("chains", w, h, boxes, {}, edges, art, over, look, wedges=wedges, min=.76)
+
+
+# ---- a bow drawn back string by string: which string, which place on it (left to right), the name in lines, a few words
+BOW_NODES = {"Hold the Draw": (0, 0, "Hold|the Draw", "steady when hit"), "Quick Shot": (0, 1, "Quick|Shot", "no time to wait"), "Peregrine's Eye": (0, 2, "Peregrine's|Eye", "longer hits harder"), "Meditate First": (0, 3, "Meditate|First", "do they deserve it?"),
+             "Pin": (1, 0, "Pin", "they stay put"), "Guard the Pilgrim": (1, 1, "Guard the|Pilgrim", "answer an attack"), "Here It Comes": (1, 2, "Here It|Comes", "shoot who runs"),
+             "Say It Aloud": (1, 3, "Say It|Aloud", "tell two of them"), "Through Stone": (1, 4, "Through|Stone", "no wall, no Armor"), "Named Arrow": (1, 5, "Named|Arrow", "it can’t miss"),
+             "Walk the Road": (2, 0, "Walk|the Road", "shoot and go"), "Nowhere to Hide": (2, 1, "Nowhere|to Hide", "an arrow in wait"), "Blown Aside": (2, 2, "Blown|Aside", "keeps them away"),
+             "Whiskers Blown Off": (2, 3, "Whiskers|Blown Off", "the wind of it"), "Tyrant's Bane": (2, 4, "Tyrant's|Bane", "the guilty fall"), "Past the Eyes": (2, 5, "Past|the Eyes", "blind them"),
+             "Breaking Day": (3, 0, "Breaking|Day", "full draw at once"), "Over the Horizon": (3, 1, "Over the|Horizon", "always one ready"), "Fifteen Miles": (3, 2, "Fifteen|Miles", "no one can answer"), "Seeking Flight": (3, 3, "Seeking|Flight", "it turns in the air")}
+# each string: how far in and down its ends are, where it's pulled to, how the limb bends to it, its colour and its stage of Hold
+BOW_STRINGS = ((52, 634, 736, (330, 385, 130, 400), "#cfe3ee", "the string sings"), (40, 838, 956, (320, 370, 50, 400), "#8fd3f5", "your foe knows"),
+               (40, 1040, 1176, (300, 350, -10, 430), "#b9a2ff", "the air shivers"), (46, 1266, 1424, (280, 330, -62, 450), "#ffd25c", "stone stops mattering"))
+
+
+def _bow(t, tall, host):
+    dark, u = "#0b0d1c", "bot" if tall else "bow"
+    w, h, cx = (366, 876, 183) if tall else (1000, 1668, 500)
+    nodes, boxes, wedges, over, edges, foot = _nodes(t), {}, {}, "", [], {}
+    strings = [[k for k, v in BOW_NODES.items() if v[0] == i] for i in range(4)]
+    art = (f'<defs><linearGradient id="{u}s" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f0a25a"/><stop offset=".08" stop-color="#a8566a"/><stop offset=".24" stop-color="#33305c"/><stop offset=".6" stop-color="#151a35"/><stop offset="1" stop-color="#0b0d1c"/></linearGradient>'
+           f'<linearGradient id="{u}w" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f4f7fa"/><stop offset="1" stop-color="#9fb0be"/></linearGradient></defs>' + _rect(0, 0, w, h, f"url(#{u}s)"))
+
+    def stroke(d, colour, wide, more=""): return _path(d, colour, wide, more=' stroke-linecap="round" stroke-linejoin="round"' + more)
+
+    def chevron(y, colour, s=1.0): return "".join(stroke(f"M{_d(cx - 20 * s, y - 9 * s)}L{_d(cx, y + 9 * s)}L{_d(cx + 20 * s, y - 9 * s)}", c, round(v * s, 1)) for c, v in ((dark, 15), (colour, 8)))
+
+    def arrow(tip, end, s=1.0):
+        out = stroke(f"M{cx} {tip + 74 * s}V{end}", dark, 22 * s) + stroke(f"M{cx} {tip + 74 * s}V{end}", "#e9d9b8", 13 * s)
+        return out + _path(f"M{_d(cx, tip)}L{_d(cx + 36 * s, tip + 90 * s)}L{_d(cx, tip + 74 * s)}L{_d(cx - 36 * s, tip + 90 * s)}Z", dark, 5 * s, "#fff6e0", ' stroke-linejoin="round"')
+
+    def fletching(y, s=1.0):
+        return "".join(_path(f"M{cx} {_n(y + q * 20 * s)}l{_n(-52 * s)} {_n(34 * s)}v{_n(14 * s)}l{_n(52 * s)} {_n(-32 * s)}l{_n(52 * s)} {_n(32 * s)}v{_n(-14 * s)}Z", dark, 2 * s, ("#fff6e0", "#e8c58a")[q % 2]) for q in range(4))
+
+    if tall:
+        root_y, form_y, y, nock, marks = 128, 40, 196, [], []
+        for i, row in enumerate(strings):
+            n = len(row) // 2
+            for j, key in enumerate(row):  # the left hand on the left, the first ability of each hand nearest the bow
+                left, r = j < n, j if j < n else j - n
+                foot[key] = (90 if left else 276, y + 38 * r)
+            y += 38 * n
+            nock.append(y - 8)
+            marks.append(y + 12)
+            y += 62
+        ends = [nock[i] - 26 for i in range(4)]
+        for m in (0, 1):
+            f = (lambda x: w - x) if m else (lambda x: x)
+            for i in range(4):
+                d = f"M{f(130)} {root_y}C{f(60)} {root_y - 6} {f(8 if i else 20)} {root_y + 20} {f(7)} {_n(ends[i])}"
+                o, last = (.3, .4, .55, 1)[i], i == 3
+                art += stroke(d, dark, 11 if last else 5, f' opacity="{o}"') + stroke(d, f"url(#{u}w)", 7.5 if last else 3, f' opacity="{o}"')
+        art += arrow(66, nock[3] + 42, .42) + fletching(nock[3] + 42, .42)
+        for i, (_, _, _, _, colour, stage) in enumerate(BOW_STRINGS):
+            d = f"M7 {ends[i]}L{cx} {nock[i]}L{w - 7} {ends[i]}"
+            art += stroke(d, dark, 5) + stroke(d, colour, 3)
+            top = 166 if i == 0 else marks[i - 1] + 26
+            art += "".join(chevron(top + (nock[i] - 6 - top) * (q + .5) / 4, colour, .42) for q in range(4))
+            words = f"TIER {ROMAN[i + 1]} · {stage}"
+            over += _rect(cx - 88, marks[i] - 9, 176, 22, dark, f' rx="8" stroke="{colour}" stroke-width="1.4"') + _say(cx, marks[i] + 5.6, words, 9.8, "#fff", 700)
+        for key, (i, j, broken, _) in BOW_NODES.items():
+            x, yy = foot[key]
+            _card(nodes, boxes, wedges, key, x, yy, 148, 30, [broken.replace("|", " ")], 11, "#0f4a56" if x < cx else "#7a2434", "Keystone" if i == 3 else "", 7)
+        _card(nodes, boxes, wedges, "root", cx, root_y, 172, 40, ["Drawn Breath"], 13.5, "#7a4a08", "Form", 10, -4)
+        _card(nodes, boxes, wedges, "cap", cx, form_y + 6, 250, 38, ["The Valley Rejoices"], 14.5, "#3a0f1c", "Capstone", 11)
+        over += _say(cx, root_y - 8, "START HERE", 8, "#ffe2a0", 800)
+        for x, words, colour in ((90, "Left hand: how you hold", "#8fe3ee"), (276, "Right hand: the arrow", "#ffb3a8")):
+            over += _rect(x - 64, 157.5, 128, 18, dark, ' rx="6"') + _say(x, 170, words, 9.8, colour, 700)
+        over += _say(cx, 16, "One ability from each hand pulls the string to the next Tier.", 10.2, "#fff3e2")
+        over += _say(cx, h - 12, "One gold ability from each hand lets the arrow go.", 10.2, "#ffd98a")
+
+        def way(a, b):
+            ln = _Line(cx, root_y + 20) if a == "root" else _Line(foot[a][0] + (74 if foot[a][0] < cx else -74), foot[a][1]).to(cx, foot[a][1])
+            if b == "cap":  # round by the last string and back up the arrow
+                return ln.to(cx, form_y + 25)
+            return ln.to(cx, foot[b][1]).to(foot[b][0] + (74 if foot[b][0] < cx else -74), foot[b][1])
+    else:
+        up = {}
+        for m in (0, 1):
+            f = (lambda x: w - x) if m else (lambda x: x)
+            for i, (tx, ty, _, c, _, _) in enumerate(BOW_STRINGS):
+                d, o, last = f"M{f(440)} 452C{f(c[0])} {c[1]} {f(c[2])} {c[3]} {f(tx)} {ty}", (.28, .4, .55, 1)[i], i == 3
+                art += stroke(d, dark, 26 if last else 13, f' opacity="{o}"') + stroke(d, f"url(#{u}w)", 18 if last else 7, f' opacity="{o}"')
+        art += arrow(238, 1448) + fletching(1468)
+
+        def at(i, x):  # how low string i is at x
+            tx, ty, ny = BOW_STRINGS[i][:3]
+            return ty + (min(x, w - x) - tx) / (cx - tx) * (ny - ty)
+        for i, (tx, ty, ny, _, colour, stage) in enumerate(BOW_STRINGS):
+            d = f"M{tx} {ty}L{cx} {ny}L{w - tx} {ty}"
+            art += stroke(d, dark, 13) + stroke(d, colour, 9 if i == 3 else 7) + "".join(_circle(x, ty, 10, colour, f' stroke="{dark}" stroke-width="3"') for x in (tx, w - tx))
+            top, n = 520 if i == 0 else BOW_STRINGS[i - 1][2] + 98, 3 if i else 4
+            art += "".join(chevron(top + (ny - 22 - top) * (q + .5) / n, colour) for q in range(n))
+            wide = max(150, 34 + len(stage) * 11.2)
+            over += (_rect(cx - wide / 2, ny + 28, wide, 58, dark, f' rx="16" stroke="{colour}" stroke-width="4"') + _say(cx, ny + 52, "TIER " + ROMAN[i + 1], 19, colour, 800) + _say(cx, ny + 75, stage, 18.5, "#fff"))
+        for key, (i, j, broken, words) in BOW_NODES.items():
+            n, lines = len(strings[i]) // 2, broken.split("|")
+            left = [210, 384] if n == 2 else [112, 257, 402]
+            x = (left + [w - q for q in left[::-1]])[j]
+            bw, bh = 164 if n == 2 else 137, 100
+            yy = at(i, x) - bh / 2 - 2  # it stands on the string
+            foot[key] = (x, at(i, x))
+            up[key] = i
+            _card(nodes, boxes, wedges, key, x, yy, bw, bh, lines, 25 if n == 2 else 23, "#0f4a56" if x < cx else "#7a2434", "Keystone" if i == 3 else "", 14, 11)
+            over += _say(x, yy + 14.5 * len(lines) + 12, words, round(min(17, (bw - 14) / (len(words) * .53)), 1), "#d5f3f7" if x < cx else "#ffdcd6")
+        _card(nodes, boxes, wedges, "root", cx, 442, 400, 112, ["Drawn Breath"], 34, "#7a4a08", "Form", 24)
+        _card(nodes, boxes, wedges, "cap", cx, 164, 660, 124, ["The Valley Rejoices"], 40, "#3a0f1c", "Capstone", 30, 14)
+        over += _say(cx, 412, "START HERE", 19, "#ffe2a0", 800) + _say(cx, 482, "the Form: judge, draw, hold", 20, "#ffe9c2") + _say(cx, 206, "Tier V · draw the last string, then let go", 21, "#ffd98a", 700)
+        for x, name, words, colour in ((262, "Left hand: the bow", "how you stand and hold", "#8fe3ee"), (738, "Right hand: the string", "what the arrow does", "#ffb3a8")):
+            over += _say(x, 528, name, 22, colour, 800) + _say(x, 552, words, 18, "#fff3e2")
+        over += _say(cx, 38, "Start at the bow and pull the string down, one Tier at a time.", 23, "#2a1016", 700) + _say(cx, 70, "To pull it further, learn one ability with each hand.", 23, "#fff3e2", 700)
+        over += _say(cx, 1600, "Learn more than two on a string if you like. Nothing ever closes.", 23, "#fff3e2") + _say(cx, 1634, "One gold ability from each hand lets the arrow go.", 23, "#ffd98a")
+
+        def way(a, b):
+            ln = _Line(cx, 498)
+            if a != "root":
+                ln = _Line(*foot[a]).to(cx, BOW_STRINGS[up[a]][2])
+            if b == "cap":
+                return ln.to(cx, 226)
+            return ln.to(cx, BOW_STRINGS[up[b]][2]).to(*foot[b])
+    for a in strings[0]:
+        edges.append(_line("root", a, way("root", a)))
+    for one, two in zip(strings, strings[1:]):
+        edges += [_line(a, b, way(a, b)) for b in two for a in one]
+    if tall:  # the shaft runs behind the Form on its way up, so the last lines stop at the arrow's nock
+        edges += [_line(a, "cap", _Line(foot[a][0] + (74 if foot[a][0] < cx else -74), foot[a][1]).to(cx, foot[a][1]).to(cx, nock[3] + 38), True) for a in strings[3]]
+    else:
+        edges += [_line(a, "cap", _Line(*foot[a]).to(cx, BOW_STRINGS[3][2]).to(cx, 1478), True) for a in strings[3]]
+    _as_needed(t, nodes, BOW_NODES, edges, "_bow")
+    look = dict(ac="#ffe2a0", ob="#b26f12", ot="#fff", pb="#141a34", pl="#8fa8bd", ft="#ffffff", ln="#fff3e2")
+    return _result("bow", w, h, boxes, {}, edges, art, over, look, wedges=wedges, min=.76)
+
+
+# ---- a road like an 8: the loop (-1 the rider's, above; 1 the mount's, below), the way round (-1 left, 1 right), how far
+# from the crossing, the lane (0: only one, -1 the left, 1 the right), the name in lines, a few words
+EIGHT_NODES = {"Couched Blow": (-1, -1, 0, 0, "Couched|Blow", "speed helps you hit"), "Full Tilt": (-1, -1, 1, -1, "Full|Tilt", "sprint for more"), "No Brakes": (-1, -1, 1, 1, "No|Brakes", "keep your Speed"),
+               "Hooves, Wheels and Smoke": (-1, -1, 2, -1, "Hooves,|Wheels|and Smoke", "it hits too"), "Lance Through Plate": (-1, -1, 2, 1, "Lance|Through|Plate", "Speed cuts Armor"), "Run Them Down": (-1, 0, 3, -1, "Run Them|Down", "one long charge"),
+               "Ride Through": (-1, 1, 0, 0, "Ride|Through", "never boxed in"), "Slipstream": (-1, 1, 1, -1, "Slipstream", "harder to hit"), "Snatch Them Up": (-1, 1, 1, 1, "Snatch|Them Up", "carry them off"),
+               "Wheel Around": (-1, 1, 2, -1, "Wheel|Around", "strike and ride on"), "Too Fast to Hit": (-1, 1, 2, 1, "Too Fast|to Hit", "archers miss too"), "Off the Edge of the Map": (-1, 0, 3, 1, "Off the Edge|of the Map", "nobody can react"),
+               "Between You and the Blade": (1, -1, 0, 0, "Between You|and the Blade", "it takes the blow"), "Patch It Up": (1, -1, 1, -1, "Patch|It Up", "heal your mount"), "Roll with the Wreck": (1, -1, 1, 1, "Roll with|the Wreck", "land on your feet"),
+               "It Has a Temper": (1, -1, 2, -1, "It Has|a Temper", "it answers back"), "Not Without a Fight": (1, -1, 2, 1, "Not Without|a Fight", "wreck it and pay"), "Nothing Kills It": (1, 0, 3, -1, "Nothing|Kills It", "it dies, you live"),
+               "Any Road Will Do": (1, 1, 0, 0, "Any Road|Will Do", "water, ice, rubble"), "Up the Wall": (1, 1, 1, -1, "Up|the Wall", "ride the ceiling"), "Ram": (1, 1, 1, 1, "Ram", "knock them flying"),
+               "Ride Them Under": (1, 1, 2, -1, "Ride Them|Under", "trample a crowd"), "Its Own Kind of Road": (1, 1, 2, 1, "Its Own Kind|of Road", "each mount’s trick"), "No Horizon": (1, 0, 3, 1, "No|Horizon", "twice as fast")}
+
+
+def _eight(t, tall, host):
+    dark, gold, colours, fills = "#0a0818", "#ffce4f", {-1: "#ff9a6b", 1: "#63d8cf"}, {-1: "#7c2417", 1: "#0c5551"}
+    if tall:
+        w, h, cx, cy, rows, lane, half, near = 366, 668, 183, 366, (62, 118, 176, 232), 87, 41, 108
+        sizes, sx, sy, s, gx = ((106, 36), (78, 42), (78, 42), (92, 40)), .3, .443, .42, 48
+    else:
+        w, h, cx, cy, rows, lane, half, near = 1044, 1510, 522, 835, (140, 268, 398, 522), 320, 76, 268
+        sizes, sx, sy, s, gx = ((186, 100), (144, 100), (144, 104), (168, 100)), 1, 1, 1, 88
+    nodes, boxes, wedges, over, edges, place, roll, u = _nodes(t), {}, {}, "", [], {}, _ink.rolls(8), "eit" if tall else "eiw"
+    for key, (loop, side, far, ln, _, _) in EIGHT_NODES.items():
+        place[key] = (cx + (near * side if far == 0 else gx * ln if far == 3 else lane * side + half * ln), cy + loop * rows[far])
+    art = (f'<defs><radialGradient id="{u}" cx=".5" cy=".55" r=".75"><stop stop-color="#4b2a63"/><stop offset=".45" stop-color="#241743"/><stop offset="1" stop-color="#0a0818"/></radialGradient></defs>' + _rect(0, 0, w, h, f"url(#{u})"))
+    for _ in range(90 if tall else 230):
+        x, y, r, o = next(roll) * w, next(roll) * h, next(roll), next(roll)
+        art += _circle(x, y, (1.2 + r * 1.2) * (.6 if tall else 1), "#fff", f' opacity="{.25 + .5 * o:.2f}"')
+    block, gap = half * 2 + (12 if not tall else 6), 3 if tall else 6  # the two lanes side by side
+    for loop, colour in colours.items():
+        def y(d): return cy + loop * d * sy
+
+        def x(d): return cx + d * sx
+        curve = (f"M{_d(cx, cy)}C{_d(x(-90), y(70), x(-280), y(80), x(-312), y(190))}C{_d(x(-326), y(240), x(-326), y(350), x(-320), y(400))}C{_d(x(-314), y(490), x(-210), y(526), cx, y(522))}"
+                 f"C{_d(x(210), y(526), x(314), y(490), x(320), y(400))}C{_d(x(326), y(350), x(326), y(240), x(312), y(190))}C{_d(x(280), y(80), x(90), y(70), cx, cy)}")
+        top, tail = sorted((cy + loop * (rows[1] - 66 * s), cy + loop * (rows[2] + 66 * s)))
+        wide = 328 if not tall else 170
+        for q in (-1, 1):
+            art += _rect(cx + q * lane - wide / 2, top, wide, tail - top, colour, f' rx="{_n(46 * s)}"')
+        art += _path(curve, colour, _n(108 * s)) + _path(curve, "#1b1a27", _n(96 * s))
+        for q in (-1, 1):
+            m = cx + q * lane
+            art += _rect(m - wide / 2 + gap, top + gap, wide - 2 * gap, tail - top - 2 * gap, "#1b1a27", f' rx="{_n(42 * s)}"') + _path(f"M{_d(m, top + 14 * s)}V{_n(tail - 14 * s)}", "#f4efe2", 1.4 if tall else 4, more=f' stroke-dasharray="{_d(14 * s, 12 * s)}"')
+
+    def pic(bits, x, y, size): return _ink.moved(bits, x, y, 0, size)
+    helm = (_path("M-46 58V-6C-46 -44 -22 -62 0 -62C22 -62 46 -44 46 -6V58L0 74Z", dark, 5, "#c9d0da") + _path("M-38 -4H38V10H8V56H-8V10H-38Z", fill=dark) + _path("M0 -62C-8 -96 30 -112 74 -92C44 -90 28 -78 22 -56Z", dark, 4, "#e0432f"))
+    wheel = (_circle(0, 0, 38, more=f' stroke="{dark}" stroke-width="20"') + _circle(0, 0, 38, more=' stroke="#c9d0da" stroke-width="11"')
+             + _path("".join(f"M0 0L{33 * math.cos(a * math.pi / 4):.0f} {33 * math.sin(a * math.pi / 4):.0f}" for a in range(8)), "#c9d0da", 4) + _circle(0, 0, 8, "#c9d0da"))
+    shoe = "".join(_path("M-22 36C-46 -6 -30 -40 0 -40C30 -40 46 -6 22 36", c, v, more=' stroke-linecap="round"') for c, v in ((dark, 27), ("#d9a45f", 17))) + "".join(_circle(a, b, 3.4, dark) for a, b in ((-28, 12), (-28, -14), (28, 12), (28, -14), (0, -40)))
+    shade = _path("M0 44C-34 44 -40 14 -26 -8C-18 -20 -20 -34 -10 -48C-8 -30 6 -30 8 -46C26 -28 40 -4 34 18C30 36 18 44 0 44Z", dark, 5, "#8a7bff") + _circle(-10, 10, 5.5, "#fff") + _circle(12, 10, 5.5, "#fff")
+
+    def say(x, y, words, size, fill, weight=700): return _say(x, y, words, size, fill, weight)
+    if tall:
+        over += _text(cx, cy - 74, "The rider", 11.5, "#ffd9c4", halo="", weight=800) + say(cx, cy - 61, "left: hit harder", 8.6, "#ffe9dd") + say(cx, cy - 50, "right: ride smarter", 8.6, "#ffe9dd")
+        over += _text(cx, cy + 57, "The mount", 11.5, "#c9fff8", halo="", weight=800) + say(cx, cy + 70, "left: keeps you alive", 8.4, "#e2fffb") + say(cx, cy + 81, "right: runs wild", 8.4, "#e2fffb")
+    else:
+        art += pic(helm, cx, cy - 352, 1) + "".join(pic(p, cx + q, cy + 322, .8) + say(cx + q, cy + 386, n, 18, "#e2fffb") for p, q, n in ((wheel, -86, "machine"), (shoe, 0, "beast"), (shade, 86, "shade")))
+        over += _text(cx, cy - 228, "The rider", 30, "#ffd9c4", halo="", weight=800) + say(cx, cy - 192, "left: hit harder", 20, "#ffe9dd") + say(cx, cy - 164, "right: ride smarter", 20, "#ffe9dd")
+        over += _text(cx, cy + 180, "The mount", 30, "#c9fff8", halo="", weight=800) + say(cx, cy + 214, "left: keeps you alive", 20, "#e2fffb") + say(cx, cy + 242, "right: runs wild", 20, "#e2fffb")
+        for loop in (-1, 1):
+            for far, x in ((0, 382), (1, 138), (2, 138), (3, 204)):
+                for q in (-1, 1):
+                    over += _circle(cx + q * x, cy + loop * rows[far], 19, dark, ' stroke="#f4efe2" stroke-width="2.5"') + _say(cx + q * x, cy + loop * rows[far] + 7, ROMAN[far + 1], 18, "#fff", 800)
+
+    # the stops
+    cap_y, cap_h = (cy - 298, 42) if tall else (cy - 668, 124)
+    _card(nodes, boxes, wedges, "root", cx, cy, 200 if tall else 360, 42 if tall else 108, ["Two Bodies, One Road"], 13 if tall else 28, "#7a4a08", "Form", 10 if tall else 26, -4 if tall else 0)
+    _card(nodes, boxes, wedges, "cap", cx, cap_y, 220 if tall else 640, cap_h, ["Into the Void"], 15 if tall else 41, "#15102e", "Capstone", 11 if tall else 30, 4 if tall else 14)
+    over += _say(cx, cy - 8 if tall else cy - 29, "START HERE", 8 if tall else 18, "#ffe2a0", 800) + ("" if tall else _say(cx, cy + 38, "the Form: ride far, hit hard", 19, "#ffe9c2"))
+    over += _say(cx, cap_y + (15 if tall else 42), "one gold from each loop" if tall else "Tier V · one gold from the rider, one from the mount", 8.8 if tall else 21, "#ffd98a", 700)
+    for key, (loop, side, far, ln, broken, words) in EIGHT_NODES.items():
+        (x, y), (bw, bh), lines = place[key], sizes[far], broken.split("|")
+        fs = (10.4 if len(lines) < 3 else 9.8) if tall else (24 if len(lines) < 3 else 22)
+        _card(nodes, boxes, wedges, key, x, y, bw, bh, lines, fs, fills[loop], "Keystone" if far == 3 else "", 6 if tall else 15, 0 if tall else 10)
+        if not tall:
+            over += _say(x, y + fs * .58 * len(lines) + 8, words, round(min(17, (bw - 12) / (len(words) * .53)), 1), "#ffe0d2" if loop < 0 else "#d3fbf6")
+
+    # what opens what: each stop to both lanes, straight on or across, and along a rail to the gold from either side
+    by = {(v[0], v[1], v[2], v[3]): k for k, v in EIGHT_NODES.items()}
+    for loop in (-1, 1):
+        def edge_of(key, out):  # the edge of a stop toward the far end of its loop, or back toward the crossing
+            return place[key][1] + loop * out * sizes[EIGHT_NODES[key][2]][1] / 2
+        golds = [by[loop, 0, 3, q] for q in (-1, 1)]
+        for side in (-1, 1):
+            one = by[loop, side, 0, 0]
+            x1, y1 = place[one]
+            edges.append(_line("root", one, _Line(cx, cy).curve(cx + side * 90 * sx, cy + loop * 70 * sy, x1 - side * near * .3, y1 - loop * 30 * sy, x1, y1)))
+            twos, threes = [by[loop, side, 1, q] for q in (-1, 1)], [by[loop, side, 2, q] for q in (-1, 1)]
+            for b in twos:
+                edges.append(_line(one, b, _Line(x1 + (place[b][0] - x1) * .4, edge_of(one, 1)).to(place[b][0], edge_of(b, -1))))
+                edges += [_line(b, c, _Line(place[b][0], edge_of(b, 1)).to(place[c][0], edge_of(c, -1))) for c in threes]
+            rail = (edge_of(threes[0], 1) + edge_of(golds[0], -1)) / 2
+            edges += [_line(c, g, _Line(place[c][0], edge_of(c, 1)).to(place[c][0], rail).to(place[g][0], rail).to(place[g][0], edge_of(g, -1))) for c in threes for g in golds]
+    for q, key in ((-1, by[-1, 0, 3, -1]), (1, by[-1, 0, 3, 1])):
+        x, y = place[key]
+        edges.append(_line(key, "cap", _Line(x, y - sizes[3][1] / 2).to(x, cap_y + cap_h / 2), True))
+    for q, key in ((-1, by[1, 0, 3, -1]), (1, by[1, 0, 3, 1])):  # the mount's gold goes all the way round the outside
+        x, y = place[key]
+        out, cw = 5 if tall else 14, (220 if tall else 640) / 2
+        edges.append(_line(key, "cap", _Line(x + q * sizes[3][0] / 2, y).to(cx + q * (cx - out), y).to(cx + q * (cx - out), cap_y).to(cx + q * cw, cap_y), True))
+    _as_needed(t, nodes, EIGHT_NODES, edges, "_eight")
+    for colour, v in ((dark, 12), (gold, 7)):
+        art += _path(" ".join(e["d"] for e in edges if e["gold"]), colour, _n(v * (.45 if tall else 1)), more=' stroke-linejoin="round"')
+    says = ("Start where the roads cross and ride out any of the four ways.", "Each stop opens the next. Where there are two lanes, take either.") if not tall else ("Start where the roads cross and ride out any way.", "Each stop opens the next. Take either lane.")
+    for i, words in enumerate(says):
+        over += _say(cx, 17 + 14 * i if tall else 36 + 32 * i, words, 10.6 if tall else 23, "#f1e8ff")
+    over += _say(cx, h - 26 if tall else h - 52, "Go round one loop, both, or a bit of each." if tall else "Go round one loop, both, or a bit of each. Nothing ever closes.", 10.2 if tall else 22, "#f1e8ff")
+    over += _say(cx, h - 11 if tall else h - 20, "You can come at the gold from either side.", 10.2 if tall else 22, "#ffd98a")
+    look = dict(ac="#ffe2a0", ob="#b26f12", ot="#fff", pb="#1b1a27", pl="#b7a6d8", ft="#ffffff", ln="#f4efe2")
+    return _result("eight", w, h, boxes, {}, edges, art, over, look, wedges=wedges, min=.76)
+
+
 # ------------------------------------------------------------ Diamond Soul: one shard of the Worldstone
 
 # Rows from the base up. [the facet, its name in lines, what it does in a few words, its face]
@@ -2308,6 +2671,9 @@ SHAPES = {
     "Invincible Heavy Crashing Wave": (_sea, (SEA_WIDE, SEA_TALL), False),
     "Flying Snow": (_flake, (FLAKE_NODES,), False),
     "Head of John": (_wall, (WALL,), False),
+    "Fierce Horse Soul": (_chains, (CHAIN_NODES,), False),
+    "Shivering Arrow": (_bow, (BOW_NODES,), False),
+    "Rider of the Endless Path": (_eight, (EIGHT_NODES,), False),
     "Diamond Soul": (_shard, (SHARD_NODES,), False),
     "Pattram Sword Hand": (_oak, (OAK,), False),
     "Leisure Kicks": (_stairs, (STAIRS,), False),
