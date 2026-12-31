@@ -14,7 +14,7 @@ Relics come from the **Artifact** Merit (see [Merits](beyond-combat.md#merits)) 
 
 | Artifact rating | What you have | Powers |
 | --- | --- | --- |
-| **1: Wonder** | A useful or one-use marvel with no combat stats: a compass that points to a door, a vault in an egg, a mask that remembers faces | None. A wonder does one thing |
+| **1: Wonder** | A useful or one-use marvel with no combat stats: a compass that points to a door, a vault in an egg, a mask that remembers faces. [Wonders](wonders.md) has twenty | None. A wonder does one thing |
 | **2: Relic** | A relic weapon, armour piece or worn object | Powers of Tier I to III, usually four to six |
 | **3: Great relic** | A relic of legend | Powers of Tier I to V, usually six to eight, and a **legend power** |
 

@@ -212,7 +212,7 @@ Your chance to hit shows as a range once its Defense is known from both sides (*
 **Award XP or an item.** The button is on the *Party* step, at the top of a campaign's scene and in the game master's tools during a fight. Pick XP or an item, then one hero or everyone. In an online room the host has it, and so does a friend who runs the foes. *Take back* undoes one of the last twelve.
 
 - XP goes straight onto a character from the [character creator](creator.md), which shows it the next time the character is open there. A friend's character gets it in the friend's own creator. Quick-start heroes keep theirs with the party, and can spend it on relics.
-- Items are the rules' [gear and one-use items](equipment.md) and [relics](relics.md), or anything you write. Give one a name of its own if it has one.
+- Items are the rules' [gear and one-use items](equipment.md) and [relics](relics.md), the [wonders](wonders.md), or anything you write. Give one a name of its own if it has one.
 
 **Bags.** *Bag*, on each hero in the party, shows what they carry and the XP they have to spend. Heroes can give things to each other there, and in an online room each player opens their own hero's bag. Gear and relics change between fights, not during one.
 

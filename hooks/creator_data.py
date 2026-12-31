@@ -1037,6 +1037,17 @@ def parse_relics(docs):
     return {"legendCost": int(lm.group(1)), "materials": materials, "samples": relics}
 
 
+def parse_wonders(docs):
+    """wonders.md: every table with the columns Wonder | What it does | The catch, by its heading."""
+    out = []
+    for group, body in sections(read(docs, "wonders.md"), 2):
+        rows = table(body)
+        if rows and rows[0] == ["Wonder", "What it does", "The catch"]:
+            out += [{"name": plain(n), "group": plain(group), "text": plain(t), "catch": plain(c)} for n, t, c in rows[1:]]
+    _need(out and len({w["name"] for w in out}) == len(out), "wonders.md", "the tables of wonders, with unique names")
+    return out
+
+
 # ---------------------------------------------------------------- Gear and the rest
 
 def parse_equipment(docs):
@@ -1210,6 +1221,7 @@ def build(docs):
         "art": art,
         "equipment": parse_equipment(docs),
         "relics": parse_relics(docs),
+        "wonders": parse_wonders(docs),
         "attributes": parse_attributes(docs),
         "scars": parse_scars(docs),
         "actions": actions,

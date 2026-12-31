@@ -3,7 +3,7 @@
  * What a hero carries is a pack, in UI.setup.packs under the hero's key:
  *   { items: [{ id, k, of, n, spell }], on: [ids], stay: [ids], gone: [ids],
  *     woke: { itemId: [powers] }, aside: [abilities], spell: { ownId: spell } }
- * An item's k is "use" (a one-use item), "weapon", "armour", "relic" or "thing", and
+ * An item's k is "use" (a one-use item), "weapon", "armour", "relic", "wonder" or "thing", and
  * `of` names it in the rules' lists (hooks/play_items.py reads them from the pages);
  * n is the name the game master gave it. `on` is what's worn, wielded and attuned,
  * `stay` the one-use items left behind, `woke` the powers awakened in each relic (they
@@ -49,7 +49,7 @@ window.KSBDItems = function (api) {
     var el = document.getElementById("ksbd-play-items");
     try { return JSON.parse(el.textContent); } catch (e) { return { use: [], sizes: [], armour: [], weapons: [], spells: [], materials: {}, relics: [], legendCost: 8 }; }
   })();
-  var KIND = { use: "one use", weapon: "weapon", armour: "armour", shield: "shield", relic: "relic", thing: "" }, SHIELDS = [{ name: "Shield" }];
+  var KIND = { use: "one use", weapon: "weapon", armour: "armour", shield: "shield", relic: "relic", wonder: "wonder", thing: "" }, SHIELDS = [{ name: "Shield" }];
   var SPELLS = D.spells.filter(function (s) { return api.usable(s.name); });
 
   function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
@@ -61,7 +61,7 @@ window.KSBDItems = function (api) {
   function strings(l, n) { return (Array.isArray(l) ? l : []).filter(function (x, i) { return typeof x === "string" && x.length < 80 && l.indexOf(x) === i; }).slice(0, n); }
 
   // ------------------------------------------------------------ the lists, and checking what's saved
-  function listOf(k) { return k === "use" ? D.use : k === "weapon" ? D.weapons : k === "armour" ? D.armour : k === "shield" ? SHIELDS : k === "relic" ? D.relics : []; }
+  function listOf(k) { return k === "use" ? D.use : k === "weapon" ? D.weapons : k === "armour" ? D.armour : k === "shield" ? SHIELDS : k === "relic" ? D.relics : k === "wonder" ? D.wonders || [] : []; }
   function entry(it) { return named(listOf(it.k), it.of); }
   // example weapons that have another name now, some without the shield they came with (31 December 2026)
   var RENAMED = { "Pair of hook swords": ["Hook sword"], "Wind-and-fire wheels": ["Wind-and-fire wheel"], "Tower shield and short spear": ["Short spear", 1], "Spear and shield": ["Soldier's spear", 1], "War fan and buckler": ["War fan", 1] };
@@ -650,7 +650,7 @@ window.KSBDItems = function (api) {
   }
 
   // ------------------------------------------------------------ one-use items in a fight
-  var F = api.fight, ICON = { "Blade poison": "🧪", "Herbal brew": "🍵", "Fire dust": "🎇", "Smoke pellet": "💨", "Black powder charge": "💣", "Wine of Lam": "🍶", "Paper talisman": "📜", "Breath pearl": "🦪", "Paper martyr": "🎎", "Devil-sneeze salts": "🧂", "Liar's knucklebone": "🎲", "Thief's skyhook": "🪝", "Pocket fortress": "🏯", "Bottled furnace": "🏺", "Heaven-fisher's net": "🕸️", "Thunder egg": "🥚", "Pale liquor": "🥛", "Red liquor": "🍷", "Gold liquor": "🥃" };
+  var F = api.fight, ICON = { "Blade poison": "🧪", "Herbal brew": "🍵", "Fire dust": "🎇", "Smoke pellet": "💨", "Black powder charge": "💣", "Wine of Lam": "🍶", "Paper talisman": "📜", "Breath pearl": "🦪", "Paper martyr": "🎎", "Devil-sneeze salts": "🧂", "Liar's knucklebone": "🎲", "Thief's skyhook": "🪝", "Pocket fortress": "🏯", "Bottled furnace": "🏺", "Heaven-fisher's net": "🕸️", "Thunder egg": "🥚", "Grudge nail": "📌", "Bell-metal biscuit": "🍪", "Unforgivable word": "🤬", "Widow's marbles": "🔮", "Bottled silence": "🤐", "Tattletale powder": "👉", "Hungry knot": "🪢", "Undertaker's refund": "🪙", "Pale liquor": "🥛", "Red liquor": "🍷", "Gold liquor": "🥃" };
   function held(u, of, spell) { return (u.bag || []).filter(function (x) { return !x.used && x.of === of && (!spell || x.spell === spell); }); }
   function spend(u, of, spell) { var x = held(u, of, spell)[0]; if (x) x.used = true; return x && x.n || of; }
   // everyone in a zone, friend or foe
@@ -673,7 +673,7 @@ window.KSBDItems = function (api) {
   // Iron Monks, and students of Pankrash or the Crashing Wave, ignore the curse
   function drinker(u) { var h = HEROES[u.key]; return u.disc === "Iron Monk" || !!h && whoIs(h).some(function (x) { return /pankrash|crashing wave/.test(x); }); }
   // a reader of the Twenty Five Purities who gave up Food can't swallow anything (styles.md, "What it costs")
-  function swallowed(of) { return /brew|wine|liquor|Medicine$/i.test(of); }
+  function swallowed(of) { return /brew|wine|liquor|biscuit|Medicine$/i.test(of); }
   function fasts(k) { return ((BASE[k] || {}).gave || []).indexOf("Food") >= 0; }
   // What using one costs (equipment.md, Consumables): nothing with a hand free, or else the free move, or an action once that's gone.
   // What's thrown or set always costs an action, and a talisman what its spell does. One item a turn.
@@ -721,7 +721,7 @@ window.KSBDItems = function (api) {
     api.log("pc", F.nm(u) + " drinks the Wine of Lam: +2 Flame" + (ok ? ", and holds it well." : ", and a curse on the next attack."));
   } });
   // ---- readied now, and set off later in the fight (play.js: damageNow, gIntHit, rollAttack)
-  [["Breath pearl", "pearl", "🦪", "under the tongue", "The next time you'd drop to 0 HP this fight, you stay at 1"], ["Paper martyr", "martyr", "🎎", "up a sleeve", "The next Strike that hits you this fight tears up the paper you instead, and misses"], ["Liar's knucklebone", "liar", "🎲", "in a closed fist", "You roll your next attack twice this fight and keep the better roll"]].forEach(function (x) {
+  [["Breath pearl", "pearl", "🦪", "under the tongue", "The next time you'd drop to 0 HP this fight, you stay at 1"], ["Paper martyr", "martyr", "🎎", "up a sleeve", "The next Strike that hits you this fight tears up the paper you instead, and misses"], ["Liar's knucklebone", "liar", "🎲", "in a closed fist", "You roll your next attack twice this fight and keep the better roll"], ["Grudge nail", "nail", "📌", "against the blade", "Your next Strike that hits this fight deals your Tier + 2 more damage"]].forEach(function (x) {
     READY.push(x);
     tile(x[0], { gkind: "support", text: x[4], avail: function (u) { return u[x[1]] ? "already ready" : ""; },
       run: async function (u) { pay(this, u); u[x[1]] = spend(u, x[0]); api.log("pc", F.nm(u) + " keeps " + esc(u[x[1]]) + " " + x[3] + "."); } });
@@ -757,6 +757,38 @@ window.KSBDItems = function (api) {
       for (var i = 0; i < there.length; i++) if (F.alive(there[i])) await F.pushAway(there[i], u);
       await F.settle();
     } });
+  tile("Bell-metal biscuit", { gkind: "support", text: "+2 Armor until the start of your next turn",
+    run: async function (u) { pay(this, u); var nm = esc(spend(u, "Bell-metal biscuit")); u.armorBonus = (u.armorBonus || 0) + 2; api.log("pc", F.nm(u) + " bites through " + nm + ", and rings like a bell: +2 Armor until their next turn."); } });
+  tile("Unforgivable word", { gkind: "attack", text: "One foe at Close or Short has Hatred of you until the end of its next turn: a curse on its attacks against anyone else",
+    avail: function (u, t) { return F.first(F.foeTarget(t), t && F.band(u, t) > 1 ? "out of reach: needs Short" : "", t && t.st.Hatred && t.hated === u.id ? "it hates you already" : ""); },
+    run: async function (u, t) {
+      pay(this, u); api.log("pc", F.nm(u) + " reads " + esc(spend(u, "Unforgivable word")) + " out loud, to " + F.nm(t) + "."); var was = t.hated; t.hated = u.id; F.setStatus(t, "Hatred", 1, u);
+      if (t.st.Hatred && t.st.Hatred.of === u.id) api.log("info", F.nm(t) + " has <b>Hatred</b> of " + F.nm(u) + "."); else t.hated = was;
+    } });
+  tile("Widow's marbles", { thrown: true, gkind: "attack", picker: "gzone", gzone: AT, text: "Thrown to Close or Short: everyone in the zone, friend or foe, is knocked Prone",
+    run: async function (u, t, o) {
+      var z = where(o, u, t), there = api.state().units.filter(function (x) { return x.pos === z && F.alive(x) && !x.gone; });
+      pay(this, u); api.log("pc", F.nm(u) + " rolls " + esc(spend(u, "Widow's marbles")) + " across " + esc(F.zones()[z].name) + "."); if (!there.length) api.log("info", "Nobody is caught in it.");
+      there.forEach(function (x) { F.setStatus(x, "Prone", 1, u); if (x.st.Prone) api.log("info", F.nm(x) + " is <b>Prone</b>."); }); await F.settle();
+    } });
+  function near1(u, t, s) { return F.first(F.foeTarget(t), t && F.band(u, t) > 1 ? "out of reach: needs Short" : "", s && t && t.st[s] ? "already " + s : ""); }
+  tile("Bottled silence", { thrown: true, gkind: "attack", text: "One foe at Close or Short is Sealed until the end of its next turn: no interrupts, and no Art",
+    avail: function (u, t) { return near1(u, t, "Sealed"); },
+    run: async function (u, t) { pay(this, u); api.log("pc", F.nm(u) + " breaks " + esc(spend(u, "Bottled silence")) + " over " + F.nm(t) + "."); F.setStatus(t, "Sealed", 1, u); if (t.st.Sealed) api.log("info", F.nm(t) + " is <b>Sealed</b>."); } });
+  tile("Tattletale powder", { thrown: true, gkind: "attack", text: "One foe at Close or Short stops being Concealed or invisible, and is Vulnerable until the end of its next turn",
+    avail: function (u, t) { var hid = t && t.side === "foe" && F.alive(t) && t.def && t.def.invisible; return F.first(hid ? "" : F.foeTarget(t), t && F.band(u, t) > 1 ? "out of reach: needs Short" : ""); },
+    run: async function (u, t) { pay(this, u); var nm = esc(spend(u, "Tattletale powder")); api.log("pc", F.nm(u) + " throws " + nm + " over " + F.nm(t) + "."); F.showUp(t, " (" + nm + ")"); F.setStatus(t, "Vulnerable", 1, u); if (t.st.Vulnerable) api.log("info", F.nm(t) + " is <b>Vulnerable</b>."); } });
+  tile("Hungry knot", { thrown: true, gkind: "attack", picker: "gzone", gzone: AT, text: "Thrown to Close or Short: everyone else within Short of that zone, friend or foe, is pulled into it",
+    run: async function (u, t, o) {
+      var z = where(o, u, t), there = api.state().units.filter(function (x) { return x !== u && !x.gone && F.alive(x) && F.dist(x.pos, z) === 1; });
+      pay(this, u); var nm = spend(u, "Hungry knot"); api.log("pc", F.nm(u) + " throws " + esc(nm) + " at " + esc(F.zones()[z].name) + "."); if (!there.length) api.log("info", "Nobody is near enough to be pulled.");
+      // pulled to the knot, not to whoever threw it: a stand-in for them, there on the ground
+      var knot = Object.assign(Object.create(u), { pos: z, alt: 0, name: nm }); there.forEach(function (x) { if (F.alive(x)) F.pullToward(x, knot); });
+      await F.settle();
+    } });
+  tile("Undertaker's refund", { gkind: "support", picker: "downed", text: "An ally at Close who's at 0 HP gets up with a quarter of their full HP. It costs no Flame",
+    avail: function (u) { return F.fallenBy(u).length ? "" : "no fallen ally at Close"; },
+    run: async function (u, t, o) { var down = F.fallenBy(u), x = down.filter(function (y) { return o && y.id === o.ally; })[0] || down[0]; if (!x) return; pay(this, u); var nm = esc(spend(u, "Undertaker's refund")); F.getUp(x); api.log("pc", F.nm(u) + " puts " + nm + " under " + F.nm(x) + "'s tongue, and " + F.nm(x) + " sits up (" + x.HP + " HP)."); } });
   // ---- devil liquor. A second cup in one fight leaves one more mark.
   var GROWS = ["", "Nothing grows.", "A second head grows, and argues: a curse on the next attack.", "One leg grows longer than the other: −1 Defense.", "A thick, pale hide grows: vigor.", "An extra arm grows: +1 to hit.", "An extra arm grows, and it isn't finished: +1 to hit, and one more mark."];
   function d6() { return 1 + Math.floor(Math.random() * 6); }
@@ -799,9 +831,16 @@ window.KSBDItems = function (api) {
     if (!(u.bag || []).some(function (x) { return !x.used; }) || !t) return;
     if (u.st.Stunned || u.st.Dazed) await F.aiDo(u, "use:Devil-sneeze salts", t, { ally: u.id });
     var close = F.band(u, t) <= F.reachOf(u), strong = u.F >= Math.max(1, F.guardOf(t, u)), big = t.kind === "elite" || t.kind === "Legend", hurt = u.HP * 2 <= u.maxHP;
+    if (F.fallenBy(u).length) await F.aiDo(u, "use:Undertaker's refund", t, { ally: F.fallenBy(u)[0].id });
     if (hurt) { await F.aiDo(u, "use:Breath pearl", t); await F.aiDo(u, "use:Paper martyr", t); }
     if (close && strong && big) await F.aiDo(u, "use:Liar's knucklebone", t);
-    if (close && strong) await F.aiDo(u, "use:Blade poison", t);
+    if (close && strong) { await F.aiDo(u, "use:Grudge nail", t); await F.aiDo(u, "use:Blade poison", t); }
+    var mates = F.sideOf(u.side).some(function (x) { return x !== u && !x.crew; }), beside = hot(u, u.pos).foes.length;
+    if (hurt && beside) await F.aiDo(u, "use:Bell-metal biscuit", t);
+    if (big && mates && !hurt) await F.aiDo(u, "use:Unforgivable word", t);
+    if (big && T().acts > 1) { if (mates && strong) await F.aiDo(u, "use:Tattletale powder", t); await F.aiDo(u, "use:Bottled silence", t); }
+    // someone who fights up close brings the fight to them
+    if (F.reachOf(u) === 0 && !beside && T().acts > 1 && (F.zones()[u.pos].links || []).reduce(function (n, z) { return n + hot(u, z).foes.length; }, 0) > 1) await F.aiDo(u, "use:Hungry knot", t, { dest: u.pos });
     if (u.HP * 2 <= u.maxHP && u.vig < 2) await F.aiDo(u, "use:Herbal brew", t);
     if (close && !strong) await F.aiDo(u, "use:Wine of Lam", t);
     // liquor only against something that's worth it, and never enough for a growth
@@ -816,7 +855,7 @@ window.KSBDItems = function (api) {
       if (big && F.band(u, t) === 1 && T().acts > 1) await F.aiDo(u, "use:Heaven-fisher's net", t);
     }
     var best = null; F.zones().forEach(function (z) { if (F.dist(u.pos, z.i) > 1) return; var w = hot(u, z.i), v = w.foes.reduce(function (n, x) { return n + (x.kind === "mob" ? 2 : 1); }, 0); if (!w.ours.length && v >= 2 && (!best || v > best.v)) best = { z: z.i, v: v }; });
-    if (best && T().acts > 1 && !(await F.aiDo(u, "use:Black powder charge", t, { dest: best.z }))) { await F.aiDo(u, "use:Fire dust", t, { dest: best.z }); await F.aiDo(u, "use:Bottled furnace", t, { dest: best.z }); if (best.z !== u.pos) await F.aiDo(u, "use:Thunder egg", t, { dest: best.z }); }
+    if (best && T().acts > 1 && !(await F.aiDo(u, "use:Black powder charge", t, { dest: best.z }))) { await F.aiDo(u, "use:Fire dust", t, { dest: best.z }); await F.aiDo(u, "use:Bottled furnace", t, { dest: best.z }); await F.aiDo(u, "use:Widow's marbles", t, { dest: best.z }); if (best.z !== u.pos) await F.aiDo(u, "use:Thunder egg", t, { dest: best.z }); }
   }
 
   // ------------------------------------------------------------ the screens
@@ -830,7 +869,7 @@ window.KSBDItems = function (api) {
   function itemRow(k, p, it, mates) {
     var id = 'data-k="' + esc(k) + '" data-id="' + it.id + '"', worn = p.on.indexOf(it.id) >= 0, s = slotOf(it), r = it.k === "relic" && entry(it), nm = esc(nameOf(it)), go = brought(k, p).some(function (x) { return x.id === it.id; });
     var verb = it.k === "relic" ? ["Attune", "End attunement"] : s === "weapon" ? ["Wield", "Put away"] : ["Wear", "Take off"];
-    var text = it.k === "use" ? entry(it).text : it.k === "relic" ? r.item.charAt(0).toUpperCase() + r.item.slice(1) : gearText(gearOf(it));
+    var text = it.k === "use" ? entry(it).text : it.k === "relic" ? r.item.charAt(0).toUpperCase() + r.item.slice(1) : it.k === "wonder" ? wonderText(it) : gearText(gearOf(it));
     var out = '<div class="kp-tool kpb-item"><div><b>' + nm + "</b>" + (it.n && it.k !== "thing" ? ' <span class="kp-hint">' + esc(it.k === "armour" ? it.of + " armour" : it.of) + "</span>" : "") + (worn ? ' <span class="kp-pill kp-good">' + (it.k === "relic" ? "Attuned" : "In use") + "</span>" : it.gone ? ' <span class="kp-pill">Used</span>' : it.k === "use" && go ? ' <span class="kp-pill kp-good">In hand</span>' : "") + "</div>" + (text ? '<p class="kp-hint">' + esc(text) + (/[.!?]$/.test(text) ? "" : ".") + "</p>" : "");
     if (it.spell && !it.gone) out += '<label class="kpb-lab">Its spell <select data-bagin="spell" ' + id + ">" + SPELLS.map(function (x) { return opt(x.name, x.name, x.name === it.spell); }).join("") + "</select></label>";
     out += '<div class="kp-row">' + (it.gone ? b('data-bag="again" ' + id, "Bought another") : "") + (drinkable(it) && !it.gone ? b('data-bag="take" ' + id, swallowed(it.of) ? "Take it" : "Use it") : "") + (it.k === "use" && !it.gone && !entry(it).out ? b('data-bag="stay" ' + id, p.stay.indexOf(it.id) >= 0 ? "Bring it" : "Leave it behind") : "") +
@@ -852,7 +891,7 @@ window.KSBDItems = function (api) {
   function bagHtml(k) {
     var p = packOf(k), h = HEROES[k], x = left(k), other = (gripped(h).offs || []).map(function (o) { return [o.id, o.k === "empty" ? "Nothing (items are free to use)" : o.k === "full" ? "Your Two-handed weapon" : offText(o)]; }), list = p.items, mates = (NET.guest ? far.team || [] : team().map(function (q) { return [q, HEROES[q].name]; })).filter(function (q) { return q[0] !== k; }).concat(camp() ? [["party", "The party's list"]] : []);
     function rows(fn) { return list.filter(fn).map(function (it) { return itemRow(k, p, it, mates); }).join(""); }
-    var gear = rows(slotOf), things = rows(function (it) { return it.k === "thing"; }), uses = useItems(k, p).map(function (it) { return itemRow(k, p, it, mates); }).join(""), n = brought(k, p).length;
+    var gear = rows(slotOf), things = rows(function (it) { return it.k === "thing" || it.k === "wonder"; }), uses = useItems(k, p).map(function (it) { return itemRow(k, p, it, mates); }).join(""), n = brought(k, p).length;
     return "<h3>" + esc(h.name) + "'s bag</h3>" + (said ? '<p class="kpf-warn" role="status">' + esc(said) + "</p>" : "") +
       "<p><b>" + x + " XP to spend.</b> " + (h.custom ? "XP from the game master goes onto their sheet in the " + (NET.guest || BASE[k].net ? "character creator" : '<a href="' + esc(api.creator) + '">character creator</a>') + ". A relic's powers can be paid for here." : "A quick-start hero can spend it on a relic's powers.") + "</p>" +
       '<p class="kp-hint">' + esc(gearSays(h)) + "<br>Damage bonus +" + h.edge + ", Guard " + h.guard + ", Defense " + h.Def + ", Armor " + h.armor + ", HP " + h.HP + ", starting Flame " + h.F + (h.slow ? " and none on the first turn (too many relics)" : "") + ".</p>" +
@@ -869,9 +908,10 @@ window.KSBDItems = function (api) {
   }
   function itemMenu(on, listed) {
     function g(name, k, list) { return '<optgroup label="' + name + '">' + list.map(function (x) { return opt(k + ":" + x.name, (k === "armour" ? x.name + " armour" : x.name) + (k === "relic" ? " (" + x.material + ")" : k === "weapon" ? " (" + x.size + (x.ranged ? ", ranged" : "") + ")" : ""), k + ":" + x.name === on); }).join("") + "</optgroup>"; }
-    return g("One-use items", "use", D.use) + g("Relics", "relic", D.relics) + g("Weapons", "weapon", D.weapons) + g("Armour", "armour", D.armour.filter(function (a) { return a.name !== "None"; })) + g("Shields", "shield", SHIELDS) + (listed ? "" : '<optgroup label="Anything else">' + opt("thing", "Something of your own", on === "thing") + "</optgroup>");
+    return g("One-use items", "use", D.use) + g("Relics", "relic", D.relics) + g("Weapons", "weapon", D.weapons) + g("Armour", "armour", D.armour.filter(function (a) { return a.name !== "None"; })) + g("Shields", "shield", SHIELDS) + g("Wonders", "wonder", D.wonders || []) + (listed ? "" : '<optgroup label="Anything else">' + opt("thing", "Something of your own", on === "thing") + "</optgroup>");
   }
-  function detail(v) { var it = make(v, "x"); if (!it || it.k === "thing") return "A key, a letter, a purse of coin: write its name."; var e = entry(it); return it.k === "use" ? e.text + "." : it.k === "relic" ? e.item.charAt(0).toUpperCase() + e.item.slice(1) + "." : gearText(gearOf(it)) + "."; }
+  function wonderText(it) { var w = entry(it); return w.text + ". The catch: " + w.catch; }
+  function detail(v) { var it = make(v, "x"); if (!it || it.k === "thing") return "A key, a letter, a purse of coin: write its name."; var e = entry(it); return it.k === "use" ? e.text + "." : it.k === "wonder" ? wonderText(it) + "." : it.k === "relic" ? e.item.charAt(0).toUpperCase() + e.item.slice(1) + "." : gearText(gearOf(it)) + "."; }
   function awardHtml() {
     var G = inFight(), ks = NET.guest ? far.team || [] : (G ? api.state().units.filter(function (u) { return u.side === "pc" && !u.crew && !u.summon && !u.lieut && BASE[u.key]; }).map(function (u) { return [u.key, u.name]; }) : team().map(function (k) { return [k, HEROES[k].name]; }));
     var to = [["all", "Everyone in the party"]].concat(ks, camp() && form.what === "item" ? [["party", "The party's list"]] : []), gave = NET.guest ? far.gave || [] : cleanGave(UI.setup.gave);

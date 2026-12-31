@@ -67,6 +67,7 @@ One person is the **game master** (GM). They describe the world and play everyon
 | ![](../assets/art/menu/art.jpg) | [Words of the Art](art.md) | Sorcery: verbs and subjects that combine into spells |
 | ![](../assets/art/menu/equipment.jpg) | [Equipment](equipment.md) | Weapons, armour, consumables, devil liquor and medicine |
 | ![](../assets/art/menu/relics.jpg) | [Relics](relics.md) and the [relic catalogue](relic-catalogue.md) | Weapons and objects with a power of their own that grows with you, and thirty of them ready to use |
+| ![](../assets/art/menu/relics.jpg) | [Wonders](wonders.md) | Twenty small marvels that each do one thing, and how to write your own |
 | ![](../assets/art/menu/keys.jpg) | [Keys](keys.md) | What happens when you hold one of the Keys that command a universe. A new character doesn't need this |
 
 **Run the game.** For the GM.

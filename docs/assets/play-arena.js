@@ -68,8 +68,9 @@ window.KSBDArena = function (api, camp) {
     xp1: "+1 XP each", xp3: "+3 XP each", rest: "Full HP for everyone, as far as Wounds allow", wound: "One Wound healed for each hero", relic: "A relic for each hero",
     brew: "Herbal brew", poison: "Blade poison", dust: "Fire dust", smoke: "Smoke pellet",
     wraps: "Pilgrim's wraps", salts: "Devil-sneeze salts", liar: "Liar's knucklebone", hook: "Thief's skyhook", fort: "Pocket fortress", furnace: "Bottled furnace", net: "Heaven-fisher's net", egg: "Thunder egg",
-    pearl: "Breath pearl", martyr: "Paper martyr"
-  }, RARE = ["pearl", "martyr"], ITEMS = ["brew", "poison", "dust", "smoke", "wraps", "salts", "liar", "hook", "fort", "furnace", "net", "egg"].concat(RARE);
+    pearl: "Breath pearl", martyr: "Paper martyr",
+    nail: "Grudge nail", biscuit: "Bell-metal biscuit", word: "Unforgivable word", marbles: "Widow's marbles", hush: "Bottled silence", tattle: "Tattletale powder", knot: "Hungry knot", refund: "Undertaker's refund"
+  }, RARE = ["pearl", "martyr", "refund"], TEAM = ["word", "refund"], /* no use to a hero alone */ ITEMS = ["brew", "poison", "dust", "smoke", "wraps", "salts", "liar", "hook", "fort", "furnace", "net", "egg", "nail", "biscuit", "word", "marbles", "hush", "tattle", "knot"].concat(RARE);
   // the creator's quick-start templates in order, with the Conviction trigger nearest each hero's own
   var READY = { cutter: [0, "declared"], monk: [1, "avenge"], boss: [2, "fell"], angel: [3, "protect"], white: [4, "signature"], hunter: [5, "fell"] };
 
@@ -232,7 +233,7 @@ window.KSBDArena = function (api, camp) {
   }
   // what's behind each gate: the usual battle with something small, or a harder one with something better
   function prize(a, hard) {
-    var ks = standing(), its = ITEMS.filter(function (x) { return x !== "brew" || !ks.some(BAG.fasts); }), l = hard ? ["xp3"] : Math.random() < 0.2 ? ["xp1"] : its.concat(its.filter(function (x) { return RARE.indexOf(x) < 0; })); // the rare ones half as often
+    var ks = standing(), its = ITEMS.filter(function (x) { return (x !== "brew" && x !== "biscuit" || !ks.some(BAG.fasts)) && (ks.length > 1 || TEAM.indexOf(x) < 0); }), l = hard ? ["xp3"] : Math.random() < 0.2 ? ["xp1"] : its.concat(its.filter(function (x) { return RARE.indexOf(x) < 0; })); // the rare ones half as often
     if (hard) {
       if (ks.some(function (k) { return (UI.setup.hp || {})[k]; })) l.push("rest");
       if (ks.some(wounds)) l.push("wound", "wound");
