@@ -17695,7 +17695,7 @@
     music(); if (CAMP) CAMP.gm.flying();
     if (DICE.hold()) { if (NET.host) NET.changed(); return; } // the dice are still rolling: draw what came of it when they land
     if (TUT.before) TUT.before();
-    if (UI.screen === "together") { NET.draw(); BAG.over(); return; }
+    if (UI.screen === "together") { NET.draw(); BAG.over(); CAMP.arena.shopOver(); return; }
     if (NET.host) NET.changed();
     var rw = G && !G.over && myWait(); if (rw && rw.kind === "act" && rw.u) UI.readU = rw.u.crew ? rw.u.owner : rw.u.id; // whose abilities stay up afterwards
     if (UI.screen === "maps") { MAPS.draw(); return; }
@@ -17705,7 +17705,7 @@
     if (!G || UI.screen === "setup") {
       var sc0 = root.querySelector(".kpa-scroll"), top0 = sc0 && root.querySelector(".kpa-setup") ? sc0.scrollTop : 0;
       root.innerHTML = '<div class="kp' + (APP ? ' kpa kpa-setup"><header class="kpa-top"><a class="kpa-home" href="' + esc(APP_HOME) + '">‹ KSBD</a><b>' + (CAMP.arena.run() || CAMP.arena.picking() ? "The arena" : CAMP.run() ? "Campaign" : "Play a fight") + '</b></header><div class="kpa-scroll">' + setupHtml() + "</div>" : '">' + setupHtml()) + "</div>";
-      BAG.over();
+      BAG.over(); CAMP.arena.shopOver();
       if (top0) root.querySelector(".kpa-scroll").scrollTop = top0;
       if (TUT.after) TUT.after();
       if (GAME.after) GAME.after();
