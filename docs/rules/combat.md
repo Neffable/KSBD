@@ -197,7 +197,7 @@ One list of conditions serves every gambit, technique and tree node. A status la
 | **Hatred** | A curse on attacks that don't target the creature you hate |
 | **Immobile** | Can't change band, even when pushed |
 | **Pacified** | A curse on Strikes and gambits, and your Strikes can't be Declared |
-| **Poison of the Hilt** | You can't hold back. Any living foe you drop dies, even if you or an ability would spare it. It lasts for as long as you know an ability that gives it (see [Sword Law](styles.md#poison-of-the-hilt)) |
+| **Poison of the Hilt** | You can't hold back. Any living foe you drop dies, even if you or an ability would spare it. It lasts for as long as you know an ability that gives it (see [Sword Law](styles/sword-law.md#poison-of-the-hilt)) |
 | **Poisoned** | Take 1 damage at the start of each of your turns until you spend an action to purge it |
 | **Prone** | Attacks against you from Close get +1 boon; standing up takes your free move (a *Move*) |
 | **Sealed** | Can't use interrupts, and can't use the Art or cast spells (they need a voice) |
