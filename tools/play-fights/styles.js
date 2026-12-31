@@ -26,7 +26,7 @@ function tests({ K, X, mk, diff }) {
   T['Two styles\' extra damage: a bonus already in the numbers gives way to a bigger one'] = async () => {
     const f = abil => { const c = mk({ form: 'Sword Hand', abil: ['Sword Hand'].concat(abil), atags: ['Bladed', 'Unarmed'], T: 2 }); return sum(c.u, 'edge', 'strike', c.f); };
     const law = mk({ abil: ['Naked Instrument'], atags: ['Bladed'] });
-    return f([]) === 4 && f(['Naked Instrument']) === 2 && sum(law.u, 'edge', 'strike', law.f) === 0 || [f([]), f(['Naked Instrument']), sum(law.u, 'edge', 'strike', law.f)];
+    return f([]) === 4 && f(['Naked Instrument']) === 3 && sum(law.u, 'edge', 'strike', law.f) === 0 || [f([]), f(['Naked Instrument']), sum(law.u, 'edge', 'strike', law.f)];
   };
   T['A character saved with the old word Edge keeps its talents'] = async () => {
     const c = mk({ abil: ['Momentum'], T: 1, tal: { Momentum: ['The bonus is +3 Edge instead, or your Tier if that\'s higher'] } }); c.u.bandsTurn = 2;
@@ -36,7 +36,7 @@ function tests({ K, X, mk, diff }) {
   // ---- a keystone is a technique of its own and adds nothing to its Form (30 December 2026)
   const KEYSTONES = {
     "First Cut": ["Meti's Infinite Edge", "Imperceptible", "Sever Fate"],
-    "Law of Shape": ["It Does What It Was Made For", "God of Shapes", "Fill Him with Death"],
+    "Law of Shape": ["It Does What It Was Made For", "God of Shapes"],
     "The Circle": ["The Unmoved", "Everything Comes Round", "Nothing Is Too Big"],
     "Single Point": ["Ten-Point Blow", "Silent Voice", "Stop Time"],
     "Aligned Meridians": ["Empty Palm Vanquishes the Wicked", "YISUN's Open Palm", "Turn the Point"],

@@ -5703,7 +5703,7 @@
       if (slow) G.turn.slow = false; // One Slow Breath is for one Strike
       if (rc) { log("pc", nm(a) + "'s own body pays for it: " + rc.n + " damage (" + rc.why + ")."); await selfHurt(a, rc.n); }
       if (r.hit && !G.over && alive(a)) await doubling(a, r.on || t, w, declared, o, slow);
-      if (r.hit && !G.over) await gAgain(a, t, w, r, declared, o);
+      if (r.hit && !G.over) gAgain(a, r.on || t, r, declared, o);
     }
     return r;
   }
@@ -5764,16 +5764,12 @@
     var left = Math.min(u.F, Math.max(0, t.bloodF - w)); t.bloodF = 0;
     if (left) { u.F -= left; log("info", nm(u) + "'s unused " + left + " Flame of blood is gone."); }
   }
-  // Meti's Infinite Edge: a crit (or a Declared hit) carries on into another foe
-  async function gAgain(a, t, w, r, declared, o) {
-    var c = gmatch(a, "again", "strike", t, Object.assign(gctx(a, t, "strike", o), { crit: r.crit, declared: declared }))[0];
+  // Meti's Infinite Edge: a crit (or a Declared hit, with Unbroken Stream) deals its damage twice
+  function gAgain(a, t, r, declared, o) {
+    var c = r.dealt > 0 && alive(t) && gmatch(a, "again", "strike", t, Object.assign(gctx(a, t, "strike", o), { crit: r.crit, declared: declared }))[0];
     if (!c) return;
-    var near = enemies(a).filter(function (f) { return f !== t && band(a, f) <= reachOf(a, "strike"); }), f2 = near[0];
-    if (!f2) return;
-    if (near.length > 1 && a.ctrl === "me" && asks()) f2 = await askModal(a, c.src, nm(a) + "'s cut carries on: a second Strike at another foe, with the same wager of <b>" + w + "</b>, at no Flame cost.", near.map(function (f) { return { label: f.name, text: (secret(f) ? "" : "Defense " + defense(f, a) + ", ") + "Guard " + guardOf(f, a), v: f }; }).concat([{ label: "Leave it", v: null }]));
-    if (!f2) return;
-    log("pc", nm(a) + "'s cut carries on into " + nm(f2) + " (" + esc(c.src) + ").");
-    await strike(a, f2, w, { label: c.src, noPay: true });
+    log("pc", nm(a) + "'s cut never stops: " + r.dealt + " damage to " + nm(t) + " again (" + esc(c.src) + ").");
+    damage(t, r.dealt, a);
   }
 
   // Never Sated: once a turn, the Strike that drops a foe is followed by another. An area Strike asks once, after all of it

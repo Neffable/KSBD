@@ -226,7 +226,7 @@ def _page(style):
     side = bool(PRACTICE.search(body))
     web = any(h.group(4) for h in heads)  # The Shadow Arts: and Pankrash's rings: every Tier IV ability in a branch that says so is a keystone
     currents = "\n**Current: " in body or "\n**Limb: " in body
-    _need(all(bool(h.group(3)) != side for h in heads) or web or currents, name, "a keystone in every branch (or in none, for a companion art)")
+    _need(all(bool(h.group(3)) != side for h in heads) or web or currents or name in SIDE_BY_SIDE, name, "a keystone in every branch (or in none, for a companion art)")
     _need(not body[diagram.end():heads[0].start()].strip(), name, "text between the diagram and the first branch")
     if name in SIDE_BY_SIDE:
         return _finish(style, _side_by_side(style, body, diagram, heads, cap), short=True)
@@ -271,7 +271,7 @@ def _side_by_side(style, body, diagram, heads, cap):
            '<div class="ktree-side__map" markdown>', "## The tree { .ktree-side__title }", picture, f'<span class="ktree-side__how">Pick an ability to read it.</span> {full}.\n{{ .ktree-side__hint }}', "</div>",
            '<div class="ktree-side__text" markdown>']
     for i, swing in enumerate(shapes.SWINGS):
-        way = "Start with any of these." if not i else "Any two of these open the capstone." if i == 5 else "The swing goes " + ("right." if shapes.SWING_FLOW[i] > 0 else "left.")
+        way = "Start with any of these." if not i else "Both of these open the capstone." if i == 5 else "The swing goes " + ("right." if shapes.SWING_FLOW[i] > 0 else "left.")
         out += [f"## {SWING_NAMES[i]} swing", f"Tier {shapes.ROMAN[shapes.SWING_TIER[i]]}. {way}",
                 _cards([rows[key] for key, *_ in swing], "IV", name, {key: [tones[c] for c in tone.split()] for key, _, _, tone in swing}, set(rows))]
     return "\n\n".join(out + ["## Capstone", body[cap.start():].strip(), "</div>", "</div>"])

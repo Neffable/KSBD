@@ -416,7 +416,7 @@ def parse_disciplines(docs):
 
 TYPES = ("Passive", "Active", "Interrupt", "Gambit", "Upgrade", "Stance")
 COUNTS = {"one": 1, "two": 2, "three": 3, "four": 4}
-BRANCH = re.compile(r"^\*\*(?:Branch|Arm|Face): (.+?)\*\*(?: \((.+?)\))?\. Keystone \*\*(.+?)\*\*\.$", re.M)
+BRANCH = re.compile(r"^\*\*(?:Branch|Arm|Face): (.+?)\*\*(?: \((.+?)\))?\.(?: Keystone \*\*(.+?)\*\*\.)?$", re.M)  # Sword Law has a branch with no keystone
 # The Shadow Arts is a web (styles.md#the-web): a ring of tricks with no keystone, then
 # parts where every Tier IV ability is one. "Moth clan" in a Needs cell is the clan you're in.
 WEB_BRANCH = re.compile(r"^\*\*Branch: (.+?)\*\*(?: \((.+?)\))?\.( Keystones at Tier IV\.)?$", re.M)
@@ -834,7 +834,7 @@ def link_trees(trees, fname_of, words=()):
                     if n["branch"] == bi and n.get("any"):
                         _need(sum(x["branch"] == n["any"]["b"] and x["tier"] <= n["tier"] for x in t["nodes"]) >= n["any"]["n"], where, f"enough nodes on the ring before {n['name']}")
                 continue
-            if (t.get("currents") or t.get("wings") or t.get("hands")) and not br["keystone"]:
+            if (t.get("currents") or t.get("wings") or t.get("hands") or t["name"] == "Sword Law") and not br["keystone"]:
                 continue
             k = next((x for x in t["nodes"] if x["name"] == br["keystone"]), None)
             _need(k and k["branch"] == bi and k["tier"] == 4, where, f"the keystone of branch {br['name']}")
