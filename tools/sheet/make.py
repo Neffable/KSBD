@@ -226,7 +226,7 @@ def page2():
         + rung("V", "r5", "about 150 XP", ["1 ability", "Masteries for XP"]))
     costs = [("Tree node", "Tier + 2"), ("Keystone", "Tier + 4"), ("Relic power", "Tier + 2"), ("Ability", "3"),
              ("Talent", "2"), ("Mastery (Tier V)", "6"), ("Word of the Art", "3"), ("Action dot", "3"),
-             ("Specialty", "2"), ("Merit dot", "3"), ("Attribute dot", "6")]
+             ("Specialty", "2"), ("Merit dot", "3"), ("Attribute dot", "2 x new dot")]
     return f'''
 <section class="page build">
 <header><div class="ptitle">Build</div>{field("Origin", "origin", 1)}{field("Nature", "nature", 1)}{field("Creed", "creed", 1)}{field("Lineage (X ten Y)", "lineage", 1.3)}</header>
