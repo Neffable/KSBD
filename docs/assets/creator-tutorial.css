@@ -18,7 +18,7 @@
 
 /* only the choice at hand; the coach says what each section's own hint would */
 .kc-learn .kc-sec > header + .kc-hint, .kc-learn .kc-story, .kc-learn-start .kc-aside,
-.kc-learn .kc-steps, .kc-learn .kc-nav, .kc-learn .kc-phead, .kc-learn .kc-bars, .kc-learn .kc-toolbar, .kc-learn .kc-panel > .kc-hint, .kc-learn .kc-panel > .kc-todo, .kc-learn .kc-panel > .kc-field,
+.kc-learn .kc-steps, .kc-learn .kc-nav, .kc-learn .kc-phead, .kc-learn .kc-bars, .kc-learn .kc-toolbar, .kc-learn .kc-panel > .kc-hint, .kc-learn .kc-panel > .kc-how, .kc-learn .kc-panel > .kc-todo, .kc-learn .kc-panel > .kc-field,
 .kc-learn .kc-aside .kc-todo, .kc-learn .kc-aside .kc-gm, .kc-learn .kc-aside > .kc-btn, .kc-learn .kc-aside label.kc-xprow { display: none; }
 #ksbd-creator.kc-learn { margin-top: 0.2rem; }
 #ksbd-creator .kc-sec[hidden] { display: none; }

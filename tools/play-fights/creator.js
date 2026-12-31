@@ -46,7 +46,7 @@ const srv = http.createServer((q, s) => {
     await p.locator('#ksbd-creator [data-act=tab][data-v=origin], #ksbd-creator .kc-step').first().click();
     const field = p.locator('#ksbd-creator [data-k=name]');
     await field.first().fill('Ama Vantablack'); await field.first().blur();
-    await p.locator('#ksbd-creator [data-act=tab]', { hasText: /Trees/ }).first().click(); await shot('trees');
+    await p.locator('#ksbd-creator [data-act=tab]', { hasText: /Martial/ }).first().click(); await shot('trees');
     // its links and share link lead to the rules pages
     const steps = p.locator('#ksbd-creator .kc-step');
     for (let i = 0; i < await steps.count(); i++) {
