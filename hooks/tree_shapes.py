@@ -1,5 +1,5 @@
 """Trees drawn in a shape that fits their art: a page cut in two, rings, a road, a web, a circle, currents, a point, a moon, a
-snowflake, an angel, a heart, three chains, a bow, a road like an 8, an oak, a spiral, a rain of swords, a staircase, open hands, a shard, a plant, and the rest in hooks/tree_figures.py.
+snowflake, an angel, a heart, three chains, a bow, a road like an 8, an oak, a spiral, four swings of a sword, a rain of swords, a staircase, open hands, a shard, a plant, and the rest in hooks/tree_figures.py.
 
 Not a MkDocs hook: hooks/creator_data.py, hooks/style_pages.py and
 tools/tree-diagrams/make.py load it, so the character builder and the rules
@@ -18,12 +18,13 @@ tree_layout's (w, h, boxes, chips, edges; rows and heads are empty), and
     "marks": [[node, x, y]], lights that are lit when the node is learned
     "wedges": {node: [SVG path, size of its name, its lines, colour]} when the nodes are pieces of
              the picture and not boxes; its boxes then only say where the words go.
-             Two more items are SVG drawn under that piece, such as a cartridge, and SVG drawn over it
+             Two more items are SVG drawn under that piece, such as a cartridge (or "" for a plain piece), and SVG drawn
+             over it. One more is how far its name leans, in degrees (Sword Law)
     "inside": the nodes drawn dark, inside the cut (the Art of Cutting only)
     "min":   the smallest scale at which the wide layout can still be read
 
 The cut page, the rings, the road, the web, the circle, the currents, the point, the moon,
-the snowflake, the angel, the heart, the chains, the bow, the 8, the spiral, the rain, the oak, the staircase, the hands, the shard and the plant have their places written out by hand here. A new or renamed node in one of those needs a place in that tree's table below. In
+the snowflake, the angel, the heart, the chains, the bow, the 8, the spiral, the swings, the rain, the oak, the staircase, the hands, the shard and the plant have their places written out by hand here. A new or renamed node in one of those needs a place in that tree's table below. In
 the others, places come from hooks/tree_places.json, which
 tools/tree-diagrams/make.py brings up to date by itself. Either way, a tree with a
 node that has no place gets a warning (which stops the strict build) and falls back
@@ -1139,6 +1140,152 @@ def _moon(t, tall, host):
     over += say(cx, cap[1] - cap[3] / 2 - (4 if tall else 12), ["Any two of the three gold ones open it."], 9.4 if tall else 18, "#ffd98a")
     look = dict(ac="#ffe2a0", ob="#ffc94d", ot="#241400", pb="#16203c", pl="#a9c3ff", ft="#ffffff", ln="#8fdcff")
     return _result("moon", w, h, boxes, {}, edges, art, over, look, wedges=wedges, min=0.7)
+
+
+# ------------------------------------------------------------ Sword Law: four swings of one sword, each further forward
+
+# The abilities on each swing, left to right: [the ability, its name in lines, what it does in lines, its colour]. The Form
+# opens the whole first swing. After that an ability opens the one straight ahead (SWING_AHEAD: [its place on its own swing,
+# the place on the next]) and the next one along its swing, the way SWING_FLOW points: 1 is to the right, -1 to the left
+SWINGS = [[("Thought Is Slower", "Thought|Is Slower", "first Strike|ignores Guard", "blue"), ("Never Step Back", "Never|Step Back", "stand firm,|harder to hit", "blue"),
+           ("Naked Instrument", "Naked|Instrument", "+1 damage", "red"), ("Step Through", "Step|Through", "push them,|then follow", "red"), ("Wide Arc", "Wide|Arc", "hit everyone|at Close", "green")],
+          [("Kill Your Master", "Kill Your|Master", "a hit makes|them hate you", "blue"), ("Weight of the Blade", "Weight of|the Blade", "clashing you|hurts them", "red"),
+           ("Let Us Cut God", "Let Us|Cut God", "cut armour|and betters", "red"), ("Crowd Is a Wall", "Crowd|Is a Wall", "they block|the archers", "green"), ("Break the Ground", "Break the|Ground", "smash cover|flat", "green")],
+          [("No Hesitation", "No|Hesitation", "a miss costs|half", "blue"), ("Soaked with Death", "Soaked|with Death", "hit harder|when hurt", "blue"), ("Splitting Blow", "Splitting|Blow", "one heavy|swing", "red"),
+           ("Blade Without Fear", "Blade|Without Fear", "more foes,|more damage", "red"), ("Cleaving Line", "Cleaving|Line", "a swing that|reaches Short", "green")],
+          [("Fill Him with Death", "Fill Him|with Death", "your first hit|leaves each foe Dazed", "blue"), ("The Hand Becomes the Sword", "The Hand|Becomes the Sword", "every punch is|a sword cut", "red"),
+           ("God of Shapes", "God of|Shapes", "areas deal|full damage", "green")]]
+SWING_NODES = dict.fromkeys(s[0] for row in SWINGS for s in row)
+SWING_FLOW = (0, -1, 1, -1)
+SWING_AHEAD = [[(i, i) for i in range(5)], [(i, i) for i in range(5)], [(0, 0), (1, 0), (2, 1), (3, 1), (4, 2)]]
+SWING_SPAN = [[(i, i + 1) for i in range(5)]] * 3 + [[(0, 2), (2, 4), (4, 5)]]  # how much of its swing each takes, in fifths
+SWING_COLOURS = {"blue": ("#7cc0ff", "#1f66ad"), "red": ("#ff7a5c", "#c3271b"), "green": ("#7fd98a", "#2c7a35")}
+
+
+def _swings(t, tall, host):
+    # one picture 1000 across. A phone gets the same one smaller, with only the names on the steel
+    W, H, k, u, dark = 1000, 1960, .366 if tall else 1, "wt" if tall else "ww", "#140607"
+    nodes, boxes, wedges, edges, needs = _nodes(t), {}, {}, [], {}
+    R, tops, deep, form, cap = 1380, (1242, 950, 658, 312), (176, 176, 176, 214), 1470, (90, 100, 820, 150)
+    A = math.asin(478 / R)
+    ang = lambda c: -A + c * 2 * A / 5
+    at = lambda i, a, d: (500 + (R - d) * math.sin(a), tops[i] + R - (R - d) * math.cos(a))  # d: how far in from the cutting edge
+    line = lambda pts: "M" + "L".join(_d(*p) for p in pts)
+    roll = _ink.rolls(5)
+
+    def piece(i, c0, c1, d0, d1, z=1.0):
+        """A slice of a swing. Its ends are arrowheads that point the way the swing goes."""
+        h, a0, a1 = deep[i], ang(c0) + .0032, ang(c1) - .0032
+        side = lambda a, ds: [_d(*(v * z for v in at(i, a + SWING_FLOW[i] * .013 * (1 - abs(2 * d / h - 1)), d))) for d in ds]
+        ds = sorted({d0, d1} | ({h / 2} if d0 < h / 2 < d1 else set()))
+        arc = lambda d, way, end: f"A{_n((R - d) * z)} {_n((R - d) * z)} 0 0 {way} {end}"
+        right, left = side(a1, ds), side(a0, ds[::-1])
+        return f"M{left[-1]}{arc(d0, 1, right[0])}L" + "L".join(right[1:]) + arc(d1, 0, left[0]) + "L" + "L".join(left[1:]) + "Z"
+
+    def put(key, x, y, turn, lines, size, d, fill, label="", over=""):  # x, y: the middle of its name, in the picture's own numbers
+        wide, size, a = max(sum(_WIDTHS.get(c, .9) for c in ln) for ln in lines), round(size * k, 1), abs(math.radians(turn))
+        w, h = wide * size * (1.03 if tall else 1.08) + 2, size * 1.16 * len(lines) + 2
+        lw, lh = w * math.cos(a) + h * math.sin(a) + 2, w * math.sin(a) + h * math.cos(a) + size * .2
+        boxes[key] = {"name": nodes[key]["name"], "label": label, "lines": lines, "tier": nodes[key]["tier"], "need": "", "x": x * k - lw / 2, "y": y * k - lh / 2, "w": lw, "h": lh, "chips": []}
+        wedges[key] = [d, size, lines, fill, "", over and f'<g transform="scale({k})">{over}</g>', round(turn, 1)]
+
+    def arrow(p, q, fill, w=9):
+        (x0, y0), (x1, y1) = p, q
+        l, a, h = math.hypot(x1 - x0, y1 - y0), math.degrees(math.atan2(x1 - x0, y0 - y1)), 2.5 * w
+        return (f'<g transform="translate({_d(x1, y1)}) rotate({a:.1f})"><path d="M0 {_n(l)}V{_n(h)}" stroke="{dark}" stroke-width="{w + 8}" stroke-linecap="round"/><path d="M0 0L{_n(h * .85)} {_n(h * 1.15)}H{_n(-h * .85)}Z" '
+                f'fill="{fill}" stroke="{dark}" stroke-width="8" stroke-linejoin="round" paint-order="stroke"/><path d="M0 {_n(l)}V{_n(h)}" stroke="{fill}" stroke-width="{w}" stroke-linecap="round"/></g>')
+
+    def way(a, b, p, q, gold=False):
+        far = math.dist(p, q)
+        q = tuple(v + (z - v) * (1 - 22 / far if far > 40 else 1) for v, z in zip(p, q))  # as far as the arrowhead
+        edges.append({"from": a, "to": b, "dotted": False, "gold": gold, "d": f"M{_d(*(v * k for v in p))}L{_d(*(v * k for v in q))}"})
+        needs.setdefault(b, set()).add(a)
+
+    say = lambda x, y, s, size, fill, weight=600, more="": f'<text x="{_n(x)}" y="{_n(y)}" text-anchor="middle" fill="{fill}" {more}style="font:{weight} {_n(size)}px Inter, system-ui, sans-serif">{s}</text>'
+
+    # red air, and what each swing leaves behind it: a sweep that starts thin and ends thick, and blood thrown off its end
+    art = (f'<g transform="scale({k})"><defs><linearGradient id="{u}bg" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#8f1710"/><stop offset=".3" stop-color="#5a0f0e"/><stop offset=".7" stop-color="#260a0c"/><stop offset="1" stop-color="#0d0608"/></linearGradient>'
+           f'<linearGradient id="{u}st" x1="0" x2="1" y1="0" y2="0"><stop stop-color="#f7fbff"/><stop offset=".5" stop-color="#c4ccd6"/><stop offset=".501" stop-color="#8e98a6"/><stop offset="1" stop-color="#646e7c"/></linearGradient></defs>' + _rect(0, 0, W, H, f"url(#{u}bg)"))
+    for i in range(4):
+        f = SWING_FLOW[i] or 1
+        q = lambda v: (-A - .12 + (2 * A + .24) * v) * f
+        for thick, fill, o in ((64, "#ff8a5a", .16), (54, "#ff8a5a", .2), (44, "#fff", .2)):
+            art += f'<path d="{line([at(i, q(j / 16), -4 - thick * math.sin(math.pi * (j / 16) ** 1.7)) for j in range(17)] + [at(i, q(j / 16), 30) for j in range(16, -1, -1)])}Z" fill="{fill}" opacity="{o}"/>'
+        for j in range(3 if tall else 6):
+            art += _path(line([at(i, q(.2 + .8 * m / 9), -14 - j * 4.4 * m / 9) for m in range(10)]), "#ffe3d2", round(2.4 - j * .3, 1), more=f' opacity="{.6 - j * .08:.2f}"')
+        for _ in range(14 if tall else 34):
+            e, z = next(roll) ** .6, 2 + 6 * next(roll)
+            a, z = f * (2 * A * e - A), z * (.5 + e)
+            x, y = at(i, a, -(14 + 48 * next(roll)) * (.4 + e))
+            art += f'<ellipse cx="{x:.0f}" cy="{y:.0f}" rx="{z * 1.7:.1f}" ry="{z * .8:.1f}" transform="rotate({math.degrees(a) - f * 14:.0f} {x:.0f} {y:.0f})" fill="#d8231a" opacity=".85"/>'
+    # the Form: one plain heavy sword, pointing the way you walk
+    for c, (key, *_) in enumerate(SWINGS[0]):
+        p, q = (500 + (c - 2) * 17, form + 58), at(0, ang(c + .5), deep[0] + 9)
+        art += arrow(p, q, "#ffd98a")
+        way("root", key, tuple(v + (z - v) * (.3 if c != 2 else .55) for v, z in zip(p, q)), q)
+    blade = f"M500 {form}L562 {form + 88}V{form + 330}H438V{form + 88}Z"
+    art += f'<path d="{blade}" transform="translate(9 10)" opacity=".5"/>' + _path(blade, dark, 7, f"url(#{u}st)", ' stroke-linejoin="round"') + _path(f"M448 {form + 92}L500 {form + 16}", "#fff", 4)
+    art += _rect(352, form + 326, 296, 34, "#3b2a22", f' rx="7" stroke="{dark}" stroke-width="6"') + _rect(358, form + 331, 284, 9, "#8d6a4a", ' rx="4"') + _rect(474, form + 360, 52, 140, "#6d1a14", f' stroke="{dark}" stroke-width="6"')
+    art += _path("".join(f"M476 {form + 374 + j * 18}l48 -9" for j in range(7)), "#c9574a", 5)
+    # the steps forward
+    for i, ahead in enumerate(SWING_AHEAD):
+        for c, to in ahead:
+            p, q = at(i, ang(c + .5), -9), at(i + 1, ang(c + .5), deep[i + 1] + 9)
+            art += arrow(p, q, "#ffd24a" if i == 2 else "#ffd98a")
+            way(SWINGS[i][c][0], SWINGS[i + 1][to][0], p, q, i == 2)
+    for (key, *_), (c0, c1) in zip(SWINGS[3], SWING_SPAN[3]):  # any two of the last swing open the capstone
+        p = at(3, (ang(c0) + ang(c1)) / 2, -9)
+        q = (500 + (p[0] - 500) * .62, cap[1] + cap[3] + 12)
+        art += arrow(p, q, "#ffd24a")
+        way(key, "cap", p, q, True)
+    art += "</g>"
+
+    # the swings, and over them the way each one goes: an arrowhead on every join
+    over = f'<g transform="scale({k})" pointer-events="none"><defs>' + "".join(f'<radialGradient id="{u}m{i}" gradientUnits="userSpaceOnUse" cx="500" cy="{tops[i] + R}" r="{R}"><stop offset="{1 - deep[i] / R:.3f}" stop-color="#1c2a40" stop-opacity=".34"/><stop offset="1" stop-color="#1c2a40" stop-opacity="0"/></radialGradient>' for i in range(4)) + "</defs>"
+    for i, row in enumerate(SWINGS):
+        h, last, f = deep[i], i == 3, SWING_FLOW[i]
+        for (key, name, does, colour), (c0, c1) in zip(row, SWING_SPAN[i]):
+            mid, lines, notes = (ang(c0) + ang(c1)) / 2, name.split("|"), [] if tall else does.split("|")
+            wide = lambda ls: max(sum(_WIDTHS.get(c, .9) for c in s) for s in ls)
+            room = (c1 - c0) * 168 - (12 if tall else 18) - (12 if last else 0)
+            size = min((46 if c1 - c0 > 1 else 38) if tall and last else 38 if last else 32 if tall else 28, room / wide(lines) / (1.03 if tall else 1.08))
+            note = min(23 if c1 - c0 > 1 else 19.5, room / wide(notes) / 1.02) if notes else 0
+            high = len(lines) * size * 1.16 + len(notes) * note * 1.1
+            top, turn, lean = (h - 24 - high) / 2 + 2, math.degrees(mid), mid + f * .0085
+            pic = f'<path d="{piece(i, c0, c1, 0, h)}" fill="url(#{u}m{i})"/><path d="{piece(i, c0, c1, h - 24, h - 3)}" fill="{SWING_COLOURS[colour][1]}"/>'
+            if notes:
+                x, y = at(i, lean, 0)
+                pic += f'<g transform="translate({_d(x, y)}) rotate({turn:.1f})">' + "".join(say(0, top + len(lines) * size * 1.16 + note * (1.1 * j + .9), s, note, "#3a2320") for j, s in enumerate(notes)) + "</g>"
+            put(key, *at(i, lean, top + len(lines) * size * .58), turn, lines, size, piece(i, c0, c1, 0, h, k), "#fff0b8" if last else "#ffffff", "Keystone" if last else "", pic)
+        for j in range(len(row) - 1) if f else ():
+            a, (one, two) = ang(SWING_SPAN[i][j][1]), (row[j][0], row[j + 1][0])[::f]
+            x, y = at(i, a + f * .004, h - 20)
+            over += f'<g transform="translate({_d(x, y)}) rotate({math.degrees(a):.1f}) scale({f} 1)"><path d="M-14 -20L19 0L-14 20Z" fill="#ffd24a" stroke="{dark}" stroke-width="6" stroke-linejoin="round"/></g>'
+            way(one, two, at(i, a - f * .02, h - 20), at(i, a + f * .02, h - 20))
+        a = ang(2.1 if i == 3 else 4 if f < 0 else 1)  # clear of the arrows
+        x, y = at(i, a, -18)
+        tier = f"TIER {ROMAN[i + 1]}"
+        over += f'<g transform="translate({_d(x, y)}) rotate({math.degrees(a):.1f})">' + say(0, 0, tier + " \u27f6" if f > 0 else "\u27f5 " + tier if f < 0 else tier, 27 if tall else 22, "#fff", 800, f'stroke="{dark}" stroke-width="6" paint-order="stroke" stroke-linejoin="round" ') + "</g>"
+    for key in SWING_NODES:  # the picture is its own list of needs, so it must say what the rules say
+        if len(nodes[key]["needs"] or [1]) != 1 or ({a["n"] for a in nodes[key]["needs"][0]} if nodes[key]["needs"] else {"root"}) != needs[key]:
+            raise ValueError(f"Sword Law: {key} must need one of the abilities that lead to it in SWINGS (hooks/tree_shapes.py): {', '.join(sorted(needs[key]))}")
+
+    plate = lambda x, y, w, h: f"M{_d(x * k, y * k)}H{_n((x + w) * k)}V{_n((y + h) * k)}H{_n(x * k)}Z"
+    a, b, w, h = 270, form + 128, 460, 142
+    put("root", 500, b + (80 if tall else 72), 0, ["Law of Shape"], 50 if tall else 44, plate(a, b, w, h), "#1a0708", "Form")
+    a, b, w, h = cap
+    put("cap", 500, b + (54 if tall else 46), 0, ["The Nameless Technique"], 50 if tall else 45, plate(a, b, w, h), "#120506", "Capstone")
+    over += say(500, form + 163, "START HERE", 30 if tall else 21, "#ffd24a", 800)
+    if tall:
+        over += say(500, 40, "Go straight ahead, or follow", 33, "#f3e2d2") + say(500, 80, "the swing the way it points.", 33, "#f3e2d2") + say(500, b + 118, "Tier V: any two from the last swing", 32, "#ffd24a", 700)
+    else:
+        over += say(500, 42, "Four swings, each a step further forward.", 27, "#f3e2d2") + say(500, 77, "Go straight ahead, or follow the swing the way it points.", 27, "#f3e2d2")
+        over += say(500, form + 248, "the Form: hit hard, push, walk forward", 22.5, "#ffe9c9") + say(500, b + 92, "one Strike, made only for killing", 25, "#ffe3c4") + say(500, b + 128, "Tier V. Any two from the last swing open it.", 23, "#ffd24a", 700)
+    for j, (colour, s) in enumerate(zip(SWING_COLOURS, ("Blue: why they can\u2019t leave", "Red: how hard", "Green: how many"))):
+        x, y, z = 24, H - 84 + j * 33 - (18 if tall else 0) + (6 * j if tall else 0), 29 if tall else 23
+        over += _circle(x + 9, y, 9, SWING_COLOURS[colour][0]) + say(x + 28, y + 8, s, z, SWING_COLOURS[colour][0], 800).replace('text-anchor="middle"', 'text-anchor="start"')
+    look = dict(ac="#ffd24a", ob="#f4f7fb", ot=dark, pb="#3a414d", pl="#140607", ft="#f7efe4", ln="#fff3cf")
+    return _result("swings", W * k if k == 1 else round(W * k), round(H * k), boxes, {}, edges, art, over + "</g>", look, wedges=wedges, min=0.72)
 
 
 # ------------------------------------------------------------ Sword Souls: one sword that comes down as thousands
@@ -2805,6 +2952,7 @@ SHAPES = {
     "Ki Rata": (_point, (POINT_NODES,), False),
     "Krayu Mat and Aguray Mat": (_angel, (ANGEL_NODES,), False),
     "Howl of the Cursed": (_moon, (MOON_NODES,), False),
+    "Sword Law": (_swings, (SWING_NODES,), False),
     "Sword Souls": (_rain, (RAIN_NODES,), False),
     "Vertigo Bullet": (_spiral, (SPIRAL_NODES,), False),
     "Invincible Heavy Crashing Wave": (_sea, (SEA_WIDE, SEA_TALL), False),
@@ -2815,8 +2963,6 @@ SHAPES = {
     "Rider of the Endless Path": (_eight, (EIGHT_NODES,), False),
     "Diamond Soul": (_shard, (SHARD_NODES,), False),
     "Medicine Palm": (_plant, (list(PLANT),), False),
-
-
     "Pattram Sword Hand": (_oak, (OAK,), False),
     "Leisure Kicks": (_stairs, (STAIRS,), False),
     "Empty Palms": (_palms, (PALMS,), False),

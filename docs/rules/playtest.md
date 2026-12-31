@@ -4325,6 +4325,32 @@ Wins in 100, in the same fights. Each fighter fought 1,300 times in each kind of
 
 `python3 tools/combat-sim/sword_rain.py 1300` runs the table for both trees. `sword_souls.py` still plays the branches one by one.
 
+## Sword Law as four swings
+
+On 31 December 2026 the three branches of [Sword Law](styles.md#sword-law) became [four swings of one sword](styles/sword-law.md#the-swings), each a step further forward. It had 32 abilities. Twelve are part of another ability now, some from a later Tier, and two are gone. The test compares fighters with the same XP: 12, 20, 37, 55 and 76 at Tiers I to V, with the Form.
+
+Wins in 100. Each fighter fought 1,500 times in each kind of fight, which is good to about 2 points.
+
+| Fighter | Party I | II | III | IV | V | Alone I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Blue side first, now | 65 | 73 | 76 | 78 | 88 | 86 | 83 | 90 | 97 | 97 |
+| Command branch, before | 66 | 73 | 75 | 81 | 88 | 86 | 84 | 89 | 96 | 96 |
+| Red middle first, now | 68 | 76 | 76 | 79 | 87 | 88 | 87 | 91 | 95 | 97 |
+| Weight branch, before | 66 | 70 | 74 | 74 | 88 | 86 | 83 | 90 | 90 | 97 |
+| Green side first, now | 66 | 70 | 67 | 73 | 85 | 85 | 80 | 81 | 78 | 83 |
+| Shape branch, before | 64 | 71 | 69 | 72 | 86 | 85 | 82 | 81 | 78 | 79 |
+| A mix, now | 67 | 76 | 76 | 79 | 88 | 87 | 85 | 92 | 96 | 96 |
+| The best mix of branches, before | 67 | 75 | 76 | 77 | 87 | 87 | 86 | 92 | 94 | 96 |
+| Art of Cutting | 58 | 69 | 76 | 78 | 96 | 75 | 75 | 86 | 86 | 98 |
+
+- **The best way forward is as strong as the best mix was,** within about 2 points at every Tier.
+- **The red middle gains the most,** about 5 in a party at Tiers II and IV. That brings it level with the blue side. If it's too much at your table, let *Splitting Blow* wait until Tier V to count twice.
+- **The green side is still the weakest from Tier III.** It leans on *Cleaving Line* and on hazards, which the script doesn't play.
+- **The quickest way to the capstone is 38 XP** with the Form (50 before), because one keystone can lead to the next. It still waits for Tier V.
+- **Not played by the script:** pushes, movement, hazards, cover, being knocked Prone, *Weight of the Blade*'s interrupt, *Let Us Cut God* against higher Tiers, *The Hand Becomes the Sword*, ignoring Armor after *Fill Him with Death*, and the capstone.
+
+`python3 tools/combat-sim/sword_swings.py 1500` runs the table for both trees. `sword_law.py` still plays the branches one by one.
+
 ## Clashes without Tier
 
 Both sides of a [clash of wills](combat.md#clash-of-wills) used to add their Tier to the Flame they wagered. Since 29 December 2026 the higher wager wins. Between fighters of the same Tier nothing changes, because both added the same number.

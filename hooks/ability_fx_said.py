@@ -464,7 +464,21 @@ SAID = {
         [dict(x="int", on="attacked", who="any", r=0, do=[dict(e="clashFor")], **iff("cutSpell"))],
     "An Art power's wager is the Flame it cost": NOTE,  # clashFor does it
     "Your Unarmed attacks are also Bladed and count as your sword, and you can't be Disarmed": [tag("alsoBladed"), P("immune", st=["Disarmed"])],
-    "Your area Strikes ignore 1 Armor and can be Declared": [P("pierce", n=1, on="strike", **iff("area")), tag("areaDecl")],
+    "From Tier II, after you drop a foe, your first Strike on your next turn ignores Guard too": [P("ignGuard", n=1, on="strike", **iff("dropLast", "firstTurn", "tier:2"))],
+    "From Tier II, you can't be pushed, and foes gain 1 less Flame from Presses that hit you": [P("immune", st=["push"], **iff("tier:2")), P("pressLess", n=1, **iff("tier:2"))],
+    "From Tier II, a Strike that pushes a foe into a hazard deals +Tier damage": [P("hazPush", n="T", **iff("tier:2"))],
+    "From Tier II, it also pushes each foe it hits one band": [rider("Wide Arc", push=1, **iff("tier:2"))],
+    "From Tier III, it removes one more body from each mob it hits, and if it drops a foe you may move one band for free, ignoring Withdraw":
+        [rider("Wide Arc", mobMore=1, dropStep=1, **iff("tier:3"))],
+    "From Tier III, a foe with Hatred of you can't Withdraw from you": [tag("leash", **iff("tier:3"))],
+    # Weight of the Blade: an interrupt inside a passive. Anyone may clash a Strike, so what it adds is the Disarm
+    "From Tier III, once a round, when a foe at Close Strikes you, you may clash it as an interrupt":
+        [{"x": "int", "on": "attacked", "k": "strike", "if": ["aClose"], "who": "self", "do": [{"e": "clashWin"}], "win": [{"e": "stSrc", "st": ["Disarmed"]}], "once": "round", "from": 3}],
+    "If you win, it's also Disarmed": NOTE,  # the record above
+    "They also ignore 1 Armor": [P("pierce", n=1, on="strike")],
+    "From Tier III, features you remove become hazards": [P("breakHaz", n=1, **iff("tier:3"))],
+    "From Tier IV, it counts twice": [rider("Splitting Blow", set={"wagerMult": 2}, **iff("tier:4"))],
+    "Your next Strike against that foe ignores Armor": [P("pierce", n="all", on="strike", spend="Fill Him with Death", **iff("by:Fill Him with Death"))],
 
     # ---- Pankrash Circle Fighting (its Form, stance and most of its nodes are written out in play.js)
     "Pull a foe within Short to Close with you": [A(kind="gambit", reach=1, pullIn=1, heldThrow=3)],
