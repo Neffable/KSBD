@@ -125,14 +125,9 @@
     if (alt(t)) u.alt = alt(t); else delete u.alt;
   }
   function onBoard(c) { return c >= 0 && c < ZS().length; }
-  // Never Step Back: a move to c takes u further from a foe, and closer to none
-  function gaveGround(u, c) {
-    var d = enemies(u).map(function (f) { return dist(c, f.pos) - dist(u.pos, f.pos); });
-    return d.some(function (n) { return n > 0; }) && !d.some(function (n) { return n < 0; });
-  }
   function setCell(u, c) {
     if (u.quarry && u.pos !== c && G && G.turn && G.turn.u === u) { var prey = byId(u.quarry); if (prey && dist(c, prey.pos) < dist(u.pos, prey.pos)) G.turn.closer = true; } // Store the Breath
-    if (u.pos !== c) { u.prevPos = u.pos; if (G && G.turn && G.turn.u === u && G.enc && G.enc.D) { u.movedTurn = u.stepped = true; u.bandsTurn = (u.bandsTurn || 0) + dist(u.pos, c); if (gaveGround(u, c)) u.retreated = true; } }
+    if (u.pos !== c) { u.prevPos = u.pos; if (G && G.turn && G.turn.u === u && G.enc && G.enc.D) { u.movedTurn = u.stepped = true; u.bandsTurn = (u.bandsTurn || 0) + dist(u.pos, c); } }
     if (u.sunk && u.pos !== c) { u.sunk = false; delete u.st.Concealed; } // Hardness: only until you move
     u.pos = c; u.row = 0; coinCheck(u);
   }
@@ -3125,7 +3120,8 @@
 
   // Poison of the Hilt (styles.md): every Tier III ability of Sword Law gives this status for as long as it's
   // known, in any Form and any loadout. It isn't in u.st, so nothing that clears statuses can touch it.
-  var HILT = "Poison of the Hilt", HILT_FROM = ["No Hesitation", "Soaked with Death", "Splitting Blow", "Blade Without Fear", "Cleaving Line"];
+  var HILT = "Poison of the Hilt", HILT_FROM = ["No Hesitation", "Soaked with Death", "Splitting Blow", "Blade Without Fear", "Cleaving Line",
+    "Half a Breath", "Break the Answer", "Split the Mountain", "Take Its Skull", "Grass Before the Scythe"];
   function hiltFrom(u) {
     var h = u && u.side === "pc" && !u.crew && !u.lieut && !u.summon && HEROES[u.key]; if (!h) return [];
     return HILT_FROM.filter(function (n) { return ((h.abil || []).indexOf(n) >= 0 || (h.loadout || []).indexOf(n) >= 0) && (u.forgot || []).indexOf(n) < 0 && (afx(n) || {}).src === "Sword Law"; });
@@ -3150,7 +3146,7 @@
     }
     eggs(t); // before the mark moves on
     if (t.asleep) src = null; // put to sleep, not dropped: nothing that feeds on a fall happens
-    if (src && src.side !== t.side) { (src.felled = src.felled || {})[t.id] = 1; src.dropN = (src.dropN || 0) + 1; src.dropR = G.round; if (G.turn && G.turn.u === src) { G.turn.dropped = true; src.dropNew = true; } else src.dropLast = true; }
+    if (src && src.side !== t.side) { (src.felled = src.felled || {})[t.id] = 1; src.dropN = (src.dropN || 0) + 1; src.dropR = G.round; src.dropFresh = src.dropN; if (G.turn && G.turn.u === src) G.turn.dropped = true; }
     if (src && src.side !== t.side) breathKill(src, t);
     if (src && src.side !== t.side && alive(src) && sunk(src, "By the Ankle") && G.turn && G.turn.u === src) { src.borrowed = { n: src.T, ends: 2, why: "By the Ankle" }; log("pc", nm(src) + " still has " + nm(t) + " by the ankle: +" + src.T + " damage on the next Strike."); }
     if (src && src.gp && src.side !== t.side) gtrig(src, "drop", t, {});
@@ -4339,6 +4335,7 @@
     if (S(t, "Vulnerable")) n += 2;
     if (o.mult >= 2) n *= o.mult;
     if (o.half || rollsWith(t, a) || t.kettle || t.halfBy || skinHard(a) || gx && gmatch(a, "halfOut", "strike", t, gx).length) n = Math.ceil(n / 2);
+    n += scythe(a, o);
     if (o.great) n += greatDmg(a, t, o.greatN || airPalms(a));
     n -= tenetsCut(t, a);
     return a.whole ? 0 : Math.max(0, n);
@@ -5101,7 +5098,7 @@
     after.forEach(function (fn) { fn(); });
     return true;
   }
-  // a clash: Weight of the Blade, from Tier III (Disarms an attacker at Close when you win it)
+  // a clash: Break the Answer (Disarms an attacker at Close when you win it)
   function gIntClashWon(t, a) {
     (t.gints || []).forEach(function (c) {
       if (!gIntHas(c, "clashWin") || !onceFree(t, c) || !gIntFits(t, c, a, t, "strike", {})) return;
@@ -5310,7 +5307,7 @@
   }
   // what a Press would do, for the cards that show it before you tap
   function pressSays(u, t, o) {
-    var dry = !!(u.pressDry || u.dryTurn), n = dry ? 0 : 2 + pressPlus(u, t, Object.assign({ preview: true }, o || {})).n;
+    var dry = !!u.pressDry, n = dry ? 0 : 2 + pressPlus(u, t, Object.assign({ preview: true }, o || {})).n;
     if (!dry && t.gp && t.gp.length) n = Math.max(0, n - gsum(t, "pressLess", null, u, { preview: true }).n);
     return "always hits: +" + n + " Flame, its Guard −1";
   }
@@ -5354,8 +5351,7 @@
       var letGo = sealGo(a, t), more = o.noGain ? null : pressPlus(a, t, o), gain = o.noGain ? 0 : 2 + (o.hitFlame || 0) + more.n;
       if (G.bossPile && G.bossPile === t.id) gain *= 2;
       if (t.gp && t.gp.length) { var less = gsum(t, "pressLess", null, a, {}); if (less.n) { gain = Math.max(0, gain - less.n); log("pc", nm(a) + " gets less out of it (" + esc(less.why.join(", ")) + ")."); } }
-      if (a.dryTurn) { gain = 0; log("pc", nm(a) + " gets no Flame from it (" + esc(a.dryTurn) + ")."); }
-      else if (a.pressDry) { gain = 0; log("pc", nm(a) + " gets no Flame from it (" + esc(a.pressDry) + ")."); a.pressDry = null; }
+      if (a.pressDry) { gain = 0; log("pc", nm(a) + " gets no Flame from it (" + esc(a.pressDry) + ")."); a.pressDry = null; }
       if (G.turn && G.turn.u === a) (G.turn.pHit = G.turn.pHit || {})[t.id] = 1;
       var fa = (a.summon || a.lieut) && byId(a.owner) ? byId(a.owner) : a;
       addFlame(fa, gain);
@@ -5510,10 +5506,10 @@
   }
   async function strikeOnce(a, t, w, o) {
     o = o || {};
-    var r;
-    if (!a.gp || !gtag(a, "drift")) { r = await strikeNow(a, t, w, o); a.stepped = false; return r; }
+    var r, fresh = a.dropFresh, spent = function () { if (!o.splash && a.dropFresh === fresh) a.dropFresh = 0; }; // a foe this Strike drops counts for the next one
+    if (!a.gp || !gtag(a, "drift")) { r = await strikeNow(a, t, w, o); a.stepped = false; spent(); return r; }
     if (!await driftFall(a, t, w, o)) return { hit: false };
-    r = await strikeNow(a, t, w, o); a.stepped = false;
+    r = await strikeNow(a, t, w, o); a.stepped = false; spent();
     await driftLand(a, t, o);
     return r;
   }
@@ -5857,6 +5853,7 @@
     if (o.flat) { dmg = o.flat; notes.push(o.label + ": " + o.flat + " damage, their max HP"); }
     if (o.half) { dmg = Math.ceil(dmg / 2); notes.push(o.halfWhy ? o.halfWhy + ", half" : "half"); }
     if ((t.kettle || t.halfBy) && !o.half) { dmg = Math.ceil(dmg / 2); notes.push((t.kettle || t.halfWhy) + ", half"); }
+    if (gx && scythe(a, o)) { dmg += scythe(a, o); notes.push("Grass Before the Scythe +" + scythe(a, o)); }
     if (o.cutDmg) { var cutN = o.cutHalf ? Math.max(o.cutDmg, Math.floor(dmg / 2)) : o.cutDmg; dmg -= cutN; notes.push(o.cutWhy + " −" + cutN); }
     if (t.def && t.def.fx) dmg = foeSoak(t, dmg, o, notes);
     if (o.zeroWhy) { dmg = 0; notes.push(o.zeroWhy + ": no damage"); }
@@ -5878,7 +5875,7 @@
     if (eyeForm(a) && G.turn && G.turn.u === a) G.turn.eyeSpent = 1;
     if (a.eyeDue) a.eyeDue.half = true;
     a.sore = 0;
-    var dealt = damage(t, Math.max(0, dmg), a, { math: dmath, area: !!o.area, more: o.mobMore, past: past, noReturn: o.noReturn, });
+    var dealt = damage(t, Math.max(0, dmg), a, { math: dmath, area: !!o.area, past: past, noReturn: o.noReturn, });
     if (beat && alive(t) && onceTurn(a, "beat")) giveVertigo(a, t, 1, "Juggler's Hands");
     if (a.side !== t.side && alive(t) && t.HP >= hpWas && t.roundFlags && !t.roundFlags.gotIn && gtag(t, "gotIn")) { t.roundFlags.gotIn = 1; clearMoment(t, "Nothing Got In"); }
     if (a.side === "foe" && t.side === "pc") (t.struckBy = t.struckBy || {})[a.id] = 1;
@@ -5902,8 +5899,7 @@
         if (c.pay) return; // asked below
         var cst = c.foeOnce ? alive(t) ? firstSt(a, t, c.src, c.st) : [] : c.st;
         if (!cst.length) return;
-        if (c.dry) t.dryTurn = c.src; // Fill Him with Death
-        onceUse(a, c); if (alive(t)) { cst.forEach(function (st) { if (st === "Hatred") t.hated = a.id; setStatus(t, st, c.st.indexOf("Poisoned") >= 0 && st === "Poisoned" ? 99 : 1, a); }); log("pc", nm(t) + " is " + cst.join(" and ") + " (" + esc(c.src) + ")."); } });
+        onceUse(a, c); if (alive(t)) { cst.forEach(function (st) { if (st === "Hatred") t.hated = a.id; setStatus(t, st, c.st.indexOf("Poisoned") >= 0 && st === "Poisoned" || st === "Bleeding" ? 99 : 1, a); }); log("pc", nm(t) + " is " + cst.join(" and ") + " (" + esc(c.src) + ")."); } });
       var pays = gmatch(a, "onhit", "strike", t, gx).filter(function (c) { return c.pay; });
       for (var pi = 0; pi < pays.length; pi++) await paySt(a, t, pays[pi].st, pays[pi].pay, pays[pi].src);
       if (t.guilty && alive(t) && a.F > 0 && gtag(a, "arrest")) await arrest(a, t);
@@ -5914,8 +5910,9 @@
     }
     if (o.gHit) await gApply(a, t, Object.assign({}, o.gHit, { kind: "strike", dmg: 0, slay: 0, move: 0, dealt: dealt }), r.crit);
     if (o.label === "Headbutt") butted(a, t);
+    if (gx && !alive(t) && a.side !== t.side && alive(a) && gtag(a, "skull") && G.turn && G.turn.u === a) { G.turn.halfStep = 1; log("pc", nm(a) + " may move one band for free, ignoring Withdraw (Take Its Skull)."); }
     if (gx && alive(t)) {
-      gmatch(a, "breakFeat", "strike", t, gx).forEach(function (c) { if (!c.need || featU(t, c.need, t)) { breakFeat(a, t, c.types, c.src); onceUse(a, c); } });
+      gmatch(a, "breakFeat", "strike", t, gx).forEach(function (c) { if (!c.need || featU(t, c.need, t)) { while (breakFeat(a, t, c.types, c.src) && c.all); onceUse(a, c); } });
       // a Strike against a foe you hold: let go, and it flies
       var hpu = t.heldBy === a.id ? gsum(a, "holdPush", "strike", t, gx).n : 0;
       if (hpu && !gpushImmune(t)) { releaseHold(t); log("pc", nm(a) + " lets go of " + nm(t) + " with the blow."); await throwing(a, function () { return gPush(t, a, hpu); }); }
@@ -6245,10 +6242,10 @@
     });
     return ps.length ? { diff: ps.some(function (p) { return p.of !== "bloodied"; }), prey: ps.some(function (p) { return p.of === "quarry"; }) } : null;
   }
-  // a foe that can't walk away from a hero: Killer's Stare, Kill Your Master from Tier III
+  // a foe that can't walk away from a hero: Killer's Stare, Hatred Is a Leash
   function leashedBy(u, c, up) {
     return sideOf("pc").filter(function (p) {
-      if (band(u, p) !== 0 && !(u.leash === p.id) || dist(c, p.pos) <= dist(u.pos, p.pos) && !(up > 0)) return false;
+      if (band(u, p) !== 0 && u.leash !== p.id || dist(c, p.pos) <= dist(u.pos, p.pos) && !(up > 0)) return false;
       return S(u, "Hatred") && u.hated === p.id && (u.leash === p.id || band(u, p) === 0 && gtag(p, "leash"));
     })[0];
   }
@@ -6368,7 +6365,7 @@
     if (G.traps) G.traps = G.traps.filter(function (tr) { return !(tr.till && tr.by === u.id); });
     u.kettle = null;
     u.bandsLast = u.bandsTurn || 0;
-    u.movedTurn = u.stepped = u.retreated = u.shoved = false; u.bandsTurn = 0; u.circled = 0;
+    u.movedTurn = u.stepped = u.shoved = false; u.bandsTurn = 0; u.circled = 0;
     if (u.bloomOn && gtag(u, "bloomShuts")) {
       var shut = enemies(u).filter(function (f) { return band(f, u) <= 1; });
       if (shut.length) { log("pc", "The flower closes on " + shut.map(nm).join(", ") + " (The Holy Plum Blossom)."); shut.forEach(function (f) { damage(f, u.T, u); }); }
@@ -6470,7 +6467,6 @@
       if (mine && !G.turn.bonus) { // Sword Law: what your last turn was like
         u.swung = !!(G.turn.struck || G.turn.nStrike); u.opened = true; u.lastPress = G.turn.pHit || null;
         if (u.heap && !--u.heap) log("info", "What " + nm(u) + " propped in the way falls over.");
-        u.dropLast = !!u.dropNew; u.dropNew = false;
       }
       if (mine && !G.turn.bonus) u.stillN = u.movedTurn ? 0 : 1; // Three Nights of Typhoon: did they move on their last turn?
       if (mine && gtag(u, "hesitation") && !G.turn.struck && !G.turn.nStrike && foesAtClose(u).length && u.F > 0) { u.F -= 1; log("pc", nm(u) + " hesitated with a foe at Close: loses 1 Flame (Law of Shape)."); }
@@ -6495,7 +6491,6 @@
       if (u.onlyAt && !--u.onlyAt.left) u.onlyAt = null;
       if (u.mocks) Object.keys(u.mocks).forEach(function (id) { if (!--u.mocks[id]) delete u.mocks[id]; });
     }
-    if (G.turn && G.turn.u === u && !G.turn.bonus) u.dryTurn = null;
     if (u.heart && alive(u) && G.turn && G.turn.u === u && !G.turn.bonus) {
       if (u.heart.now) u.heart.now = false; // hit as this turn was starting: its next one is still to come
       else { var ht = u.heart; u.heart = null; log("pc", nm(u) + "'s heart stops for a beat (Ten-Point Blow)."); damage(u, ht.n, byId(ht.by)); }
@@ -8913,6 +8908,7 @@
         if (ga.flat) dm = gv(ga.flat, u);
         if (ga.bonusOnly) dm = Math.max(0, u.edge + (ga.mainDmg ? gv(ga.mainDmg, u) : 0) - arm);
         if (areaHalves(u, t, ga) || skinHard(u) || gx && gmatch(u, "halfOut", "strike", t, gx).length) dm = Math.ceil(dm / 2);
+        dm += scythe(u, ga);
         if (great) dm += greatDmg(u, t, palms);
         return u.whole ? 0 : dm;
       });
@@ -9241,7 +9237,7 @@
         log("pc", nm(u) + " presses the right points on " + (who === u ? "themself" : nm(who)) + ": +" + n + " vigor (Healing Press).");
         palmGift(u, who, "vig");
         // a Press like any other, for whatever dries one up
-        var dry = u.dryTurn || u.pressDry; if (!u.dryTurn) u.pressDry = null;
+        var dry = u.pressDry; u.pressDry = null;
         if (dry) log("pc", nm(u) + " gets no Flame from it (" + esc(dry) + ").");
         else { addFlame(u, 2); log("info", nm(u) + " gains 2 Flame (" + u.F + ")."); }
         if (!gtag(u, "twoHands")) return;
@@ -10009,6 +10005,7 @@
       case "atPost": return atPost(u);
       case "tTaught": return !!t && attackedLately(u, t);
       case "tBloodied": return !!t && bloodied(t);
+      case "tBled": return !!t && (bloodied(t) || S(t, "Bleeding")); // Hungry for Blood
       case "higher": return !!t && t.T > u.T;
       case "lower": return !!t && t.T < u.T;
       case "mob": return !!t && t.kind === "mob";
@@ -10023,12 +10020,11 @@
       case "moreFlame": return ctx.theirs > ctx.mine; // in a clash of wills, before either wager is spent
       case "noArmor": return !!t && t.armor + t.armorBonus - (t.sunder || 0) <= 0;
       case "still": return !u.movedTurn;
-      case "noRetreat": return !u.retreated;
       case "noLoan": return !G.units.some(function (x) { return x.lent && x.lent.by === u.id; });
       case "swung": return !!u.swung;
       case "forbade": return !!(u.gonce && u.gonce.forbade); // No Going Back
       case "openTurn": return !u.opened && !!(G.turn && G.turn.u === u);
-      case "dropLast": return !!u.dropLast && !!(G.turn && G.turn.u === u);
+      case "dropFresh": return ctx.kind === "strike" && !ctx.splash && !!u.dropFresh; // Thought Is Slower: they've dropped a foe, and made no Strike since
       case "moved2": return (u.bandsTurn || 0) >= 2;
       case "mounted": return riding(u);
       case "ride": return riding(u) && u.mount.kind === arg;
@@ -10205,7 +10201,7 @@
     var pre = o.preview || o.pre ? 1 : 0;
     return {
       pre: pre, crit: !!o.crit, wager: o.wager || 0,
-      kind: kind, label: o.gname || o.label || "", area: !!o.area, preview: !!o.preview,
+      kind: kind, label: o.gname || o.label || "", area: !!o.area, splash: !!o.splash, preview: !!o.preview,
       declared: !!o.declared || (kind === "strike" && (o.wager || 0) > 0 && o.wager >= a.F && !S(a, "Pacified")),
       firstStrike: !!a.firstStrike, firstAttack: (a.nAtk || 0) + pre <= 1,
       firstRound: ((a.roundFlags && a.roundFlags.nAtk) || 0) + pre <= 1,
@@ -10510,6 +10506,7 @@
         else at[k] = r[k];
       });
     });
+    if (at.kind === "strike" && at.area && gtag(u, "throwBack")) at.push = (at.push || 0) + 1; // Wheel of Steel
     if (at.asTier1 && t) at.guardMinus = (at.guardMinus || 0) + Math.max(0, t.T - 1);
     if (at.farBoon && t && band(u, t) >= 1) at.boons = (at.boons || 0) + at.farBoon; // Lunge, from Short or further
     if (s && at.kind && u.disc === "Word-Smith" && haloLit(u, 3) && (s.word || s.verb)) at.push = (at.push || 0) + 1; // Thunderous
@@ -10988,6 +10985,7 @@
   async function gPush(t, u, n) { if (n === 1) await pushAway(t, u); else moveAway(t, u, n, true, true); }
   function gpushImmune(t, by) { return centred(t) || rootedMountain(t) || formUp(t) >= 3 || !!t.noPush || !!t.sunk || gimmune(t, "push", by); }
   // an area deals half damage, unless it's once a fight (or says full damage)
+  function scythe(u, o) { return o.area && gtag(u, "scythe") ? 2 : 0; } // Grass Before the Scythe: after the halving
   function areaFull(u, at) { var s = afx(at.gname) || {}; return !at.halfAll && (!!at.full || s.once === "fight" || s.once === "story" || gflag(u, "fullArea") || at.split !== undefined); }
   // does the one it's aimed at take half? A mob always takes full damage (foes.md)
   function areaHalves(u, t, at) { return !!at.area && !at.mainFull && !areaFull(u, at) && t.kind !== "mob" && !(at.devilFull && gcond("devil", u, t, {})); }
@@ -11106,7 +11104,6 @@
     if (at.split !== undefined && others.length) x.nat = d(20);
     var fullA = areaFull(u, at), halfMain = areaHalves(u, t, at);
     var hits = [], main = Object.assign({}, x, { half: halfMain, area: !!at.area });
-    if (at.mobMore) x.mobMore = main.mobMore = at.mobMore; // Wide Arc, from Tier III
     if (x.nat) { main.lead = true; u.newNat = 0; } // a reroll of the shared roll counts for everyone in the area
     if (at.mainDmg) main.mainDmg = gv(at.mainDmg, u);
     if (at.mainSt) main.gHit = Object.assign({ label: name }, x.gHit || {}, { st: ((x.gHit && x.gHit.st) || []).concat(at.mainSt) });
@@ -11119,11 +11116,10 @@
     for (var j = 0; j < others.length; j++) {
       if (!alive(others[j]) || !alive(u)) continue;
       var fullO = fullA && !(at.areaR && !at.full && band(others[j], u) > 0) || others[j].kind === "mob" || at.devilFull && gcond("devil", u, others[j], {});
-      var r3 = await strike(u, others[j], w, Object.assign({}, x, { half: !fullO, area: true, noPay: true }));
+      var r3 = await strike(u, others[j], w, Object.assign({}, x, { half: !fullO, area: true, noPay: true, splash: true }));
       if (r3 && r3.hit) hits.push(others[j]);
     }
     if (at.area && [t].concat(others).some(function (f) { return !alive(f); })) await secondHelping(u, t, w);
-    if (at.dropStep && alive(u) && hits.some(function (f) { return !alive(f); })) { T().halfStep = 1; log("pc", nm(u) + " may move one band for free, ignoring Withdraw (" + esc(name) + ")."); }
     // Through Many: the cut goes on into others in the same band or in the line, if it landed
     if (at.alsoMax && r1 && r1.hit) {
       var cut = [], al = null;
@@ -12320,11 +12316,12 @@
   // a Strike that breaks the ground: remove one feature at the target's band
   function breakFeat(u, t, types, name) {
     var z = ZS()[t.pos], f = (z.feats || []).filter(function (q) { return types.indexOf(q.type) >= 0 && featsAt(t.pos).indexOf(q) >= 0; })[0];
-    if (!f) return;
+    if (!f) return false;
     z.feats = z.feats.filter(function (q) { return q !== f; });
     var haz = u.gp && gflag(u, "breakHaz") && f.type !== "hazard";
     if (haz) z.feats = z.feats.concat([{ type: "hazard", name: "Shattered " + f.name.toLowerCase(), dmg: 2, by: name }]);
     log("pc", nm(u) + " breaks the " + esc(f.name.toLowerCase()) + " at " + esc(z.name) + " (" + esc(name) + ")" + (haz ? ": it's a hazard now." : "."));
+    return true;
   }
 
   // summoned helpers: paper soldiers that Press for you, an illusory double

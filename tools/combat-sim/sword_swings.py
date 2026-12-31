@@ -1,8 +1,8 @@
-"""Sword Law as four swings (rows of 5, 5, 5, then three keystones) against the branches it had until 31 December 2026, for the same XP, in table.py's fights.
+"""Sword Law as six swings of small abilities (rows of 5, 5, 5, 5, 5, then three keystones) against the branches it had until 31 December 2026, for the same XP, in table.py's fights.
 
-python3 tools/combat-sim/sword_swings.py N [t=12345] [plans] [routes] [only=a,b]   levers: was=1 (the Form as it was before 31 December 2026), form=3 (its damage), hp='NS CW' (what gives HP), split2=4, drops=2, grass=3 (the Tier each folded part comes with), side4=1 (keystones open each other), made=bonus/half/T/0 (what a miss still deals with It Does What It Was Made For), pen=0 (Armor that Let Us Cut God ignored until 31 December 2026)
+python3 tools/combat-sim/sword_swings.py N [t=12345] [plans] [routes] [only=a,b]   levers: six=0 (four swings, one idea in each ability), six=0 small=0 (the four swings as they were for a day; then also was, form, hp, split2, drops, grass, side4, made, pen), ni, ns, nh, sd, hb, gr, mv (what Naked Instrument, Never Step Back, No Hesitation, Soaked with Death, Hungry for Blood, Grass Before the Scythe and The Law Does Not Move give), sb=1.5 (Splitting Blow)
 
-Not played: pushes, movement, hazards, cover, Prone, Weight of the Blade's interrupt, Cleaving Line's reach, Let Us Cut God against higher Tiers, the capstone.
+Not played: pushes, movement, cover, Prone, the leash, the archers' curse, Break the Answer's Disarm, Split the Mountain, Cleaving Line's reach, the capstone.
 """
 import statistics as st, sys
 from multiprocessing import Pool
@@ -11,12 +11,15 @@ XP = {1: 12, 2: 20, 3: 37, 4: 55, 5: 76}
 OPT = dict(a.split('=') for a in sys.argv[1:] if '=' in a and a[:2] != 't=')
 L = lambda n, d: int(OPT.get(n, d))
 R = [['TS','NS','NI','ST','WA'], ['KM','WB','CG','CW','BG'], ['NH','SD','SB','BF','CL'], ['FD','HS','GS']]
-KEY = set(R[3]); NT = {n: i + 1 for i, r in enumerate(R) for n in r} | {'CAP': 5}; NEED = {n: set() for n in NT}
-for i in (0, 1):
+if L('six', 1):  # six swings: Tiers II and III are a cut and the cut back
+    R = [R[0], R[1], ['LS','MV','HB','SF','WH'], R[2], ['BR','BA','SM','TK','GR'], R[3]]
+ROW = [1, 2, 2, 3, 3, 4] if L('six', 1) else [1, 2, 3, 4]
+KEY = set(R[-1]); NT = {n: ROW[i] for i, r in enumerate(R) for n in r} | {'CAP': 5}; NEED = {n: set() for n in NT}
+for i in range(len(R) - 2):
     for a, c in zip(R[i], R[i+1]): NEED[c].add(a)
-for a, c in zip(R[1][1:], R[1]): NEED[c].add(a)   # second swing: right to left
-for a, c in zip(R[2], R[2][1:]): NEED[c].add(a)   # third: left to right
-for a, c in (('NH','FD'),('SD','FD'),('SB','HS'),('BF','HS'),('CL','GS')): NEED[c].add(a)
+for i in range(1, len(R) - 1):  # right to left, then left to right, and so on
+    for a, c in zip(R[i][1:], R[i]) if i % 2 else zip(R[i], R[i][1:]): NEED[c].add(a)
+for a, c in zip(R[-2], ('FD', 'FD', 'HS', 'HS', 'GS')): NEED[c].add(a)
 if L('side4', 1): NEED['HS'].add('GS'); NEED['FD'].add('HS')
 OT = dict(NI=(1,''), ST=(1,''), HB=(2,'NI'), IW=(2,'NI'), WB=(2,'NI'), CG=(2,'NI'), SB=(3,'HB IW'), BF=(3,'IW'), BA=(3,'IW'), HS=(4,'SB BF'), SM=(4,'SB'),
   WA=(1,''), WS=(1,''), BG=(2,'WA'), WH=(2,'WA'), CW=(2,'WA WS'), CL=(3,'BG WH'), SW=(3,'BG+HB'), GR=(3,'WH'), GS=(4,'CL SW'),
@@ -35,7 +38,29 @@ def buy(order, new):
             got.append(n); spent += cost(n)
         out[T] = (list(got), XP[T] - spent)
     return out
+def small(got, T):
+    """One idea in each ability, and nothing that comes with a later Tier."""
+    h = lambda n: n in got
+    m = dict(edge=L('form', 3) + L('ni', 2) * h('NI'), hp_t=L('ns', 2) * h('NS'), hesitate=True, pen=0)
+    if h('TS'): m['no_guard'] = 'drops' if L('drop1', 1) else True
+    if h('KM'): m['hate'] = True
+    if h('NH'): m['momentum'] = L('nh', 2)
+    if h('WB'): m['heavy'] = True
+    if h('SD'): m['bloodied_dmg'] = L('sd', 2)
+    if h('CG'): m['bleeds'] = OPT.get('cg', 'first')
+    if h('SB'): m['split'] = float(OPT.get('sb', 2))
+    if h('BF'): m['fearless'] = 'all'
+    if h('HS'): m['miss_dmg'] = 'bonus'
+    if h('WA'): m['arc'] = 'full' if h('GS') else 'half'
+    if h('FD'): m.update(strike_st='Dazed', st_first=True, st_cost=0, deathly=bool(L('dry', 0)))
+    if h('CW') and L('cw', 1): m['many'] = 2
+    if h('HB'): m['hungry_edge'] = L('hb', 2)
+    if h('GR'): m['area_dmg'] = L('gr', 2)
+    if h('MV'): m['armor'] = L('mv', 1)
+    if h('BR'): m['steady'] = 'half'
+    return m
 def make(got, T, new):
+    if new and L('small', 1): return small(got, T)
     h = lambda n: n in got; f = lambda new_n, t, old_n: (h(new_n) and T >= t) if new else h(old_n)
     m = dict(edge=2 + (T >= 3) + h('NI'), hp_t=1, momentum=1, hesitate=True, pen=int(h('CG') and L('pen', 0) if new else h('IW')))
     if new and not L('was', 0):  # the Form is only +3 damage and the lost Flame; the rest of what it gave is in the tree
@@ -64,6 +89,13 @@ OLD = {'now, Weight': 'NI NS IW WB SB BF SM HS TS KM NH FD CAP FT',
  'now, Shape': 'WA NI WH IW GR CL BF GS SB SM HS CAP NS',
  'now, Command': 'TS NS KM FT NH SD FD NI IW BF SB HS CAP SM',
  'now, best mix': 'NI TS IW KM BF NH SB FD SM HS CAP FT NS SD WB'}
+if L('six', 1): NEW = {
+ 'left': 'TS NI NS KM LS NH BR FD CG HB SD HS CAP WB SB MV',
+ 'middle': 'NI NS CG HB SB SM HS SD FD CAP TS KM NH WB MV BF',
+ 'right': 'WA NI BG WH CL GR GS HS CG HB SB CAP BF NS',
+ 'stand': 'NS NI WB MV SD BA FD CG HB SB HS CAP TS KM NH',
+ 'wade': 'NI NS ST CW SF BF TK HS CG HB SB SD FD CAP WB',
+ 'mix': 'NI NS CG HB SB SD NH FD HS CAP KM TS WB CW BF BA'}
 PL = {n: (buy(o.split(), True), True) for n, o in NEW.items()} | {n: (buy(o.split(), False), False) for n, o in OLD.items()}
 for n, (pl, new) in PL.items():
     b.BUILDS[n] = lambda T, pl=pl, new=new: make(set(pl[T][0]), T, new); b.HOME[n] = 'Sword Law'

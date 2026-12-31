@@ -1,5 +1,5 @@
 """Trees drawn in a shape that fits their art: a page cut in two, rings, a road, a web, a circle, currents, a point, a moon, a
-snowflake, an angel, a fire, a wall, a heart, three chains, a bow, a road like an 8, an oak, a spiral, four swings of a sword, a rain of swords, a staircase, open hands, a shard, a plant and an eye within an eye.
+snowflake, an angel, a fire, a wall, a heart, three chains, a bow, a road like an 8, an oak, a spiral, six swings of a sword, a rain of swords, a staircase, open hands, a shard, a plant and an eye within an eye.
 
 Not a MkDocs hook: hooks/creator_data.py, hooks/style_pages.py and
 tools/tree-diagrams/make.py load it, so the character builder and the rules
@@ -1142,31 +1142,53 @@ def _moon(t, tall, host):
     return _result("moon", w, h, boxes, {}, edges, art, over, look, wedges=wedges, min=0.7)
 
 
-# ------------------------------------------------------------ Sword Law: four swings of one sword, each further forward
+# ------------------------------------------------------------ Sword Law: six swings of one sword, each further forward
 
 # The abilities on each swing, left to right: [the ability, its name in lines, what it does in lines, its colour]. The Form
 # opens the whole first swing. After that an ability opens the one straight ahead (SWING_AHEAD: [its place on its own swing,
 # the place on the next]) and the next one along its swing, the way SWING_FLOW points: 1 is to the right, -1 to the left
-SWINGS = [[("Thought Is Slower", "Thought|Is Slower", "first Strike|ignores Guard", "blue"), ("Never Step Back", "Never|Step Back", "tougher, and|harder to hit", "blue"),
-           ("Naked Instrument", "Naked|Instrument", "+1 damage", "red"), ("Step Through", "Step|Through", "push them,|then follow", "red"), ("Wide Arc", "Wide|Arc", "hit everyone|at Close", "green")],
-          [("Kill Your Master", "Kill Your|Master", "a hit makes|them hate you", "blue"), ("Weight of the Blade", "Weight of|the Blade", "clashing you|hurts them", "red"),
-           ("Let Us Cut God", "Let Us|Cut God", "no foe is|above you", "red"), ("Crowd Is a Wall", "Crowd|Is a Wall", "they block|the archers", "green"), ("Break the Ground", "Break the|Ground", "smash cover|flat", "green")],
-          [("No Hesitation", "No|Hesitation", "a miss costs|half", "blue"), ("Soaked with Death", "Soaked|with Death", "hit harder|when hurt", "blue"), ("Splitting Blow", "Splitting|Blow", "one heavy|swing", "red"),
-           ("Blade Without Fear", "Blade|Without Fear", "more foes,|more damage", "red"), ("Cleaving Line", "Cleaving|Line", "a swing that|reaches Short", "green")],
-          [("Fill Him with Death", "Fill Him|with Death", "your first hit|leaves each foe Dazed", "blue"), ("It Does What It Was Made For", "It Does What|It Was Made For", "even a miss|does damage", "red"),
+SWINGS = [[("Thought Is Slower", "Thought|Is Slower", "no Guard on|your first Strike", "blue"),
+           ("Never Step Back", "Never|Step Back", "tougher, and|can’t be moved", "blue"),
+           ("Naked Instrument", "Naked|Instrument", "+2 damage", "red"),
+           ("Step Through", "Step|Through", "push them,|then follow", "red"),
+           ("Wide Arc", "Wide|Arc", "hit everyone|at Close", "green")],
+          [("Kill Your Master", "Kill Your|Master", "a hit makes|them hate you", "blue"),
+           ("Weight of the Blade", "Weight of|the Blade", "clashing you|hurts them", "blue"),
+           ("Let Us Cut God", "Let Us|Cut God", "your first hit|makes them bleed", "red"),
+           ("Crowd Is a Wall", "Crowd|Is a Wall", "more foes,|harder to hit", "red"),
+           ("Break the Ground", "Break the|Ground", "smash cover|flat", "green")],
+          [("Hatred Is a Leash", "Hatred|Is a Leash", "who hates you|can’t leave", "blue"),
+           ("The Law Does Not Move", "The Law Does|Not Move", "+1 Armor", "blue"),
+           ("Hungry for Blood", "Hungry|for Blood", "hit the bleeding|harder", "red"),
+           ("They Shoot Their Friends", "They Shoot|Their Friends", "a crowd stops|arrows", "red"),
+           ("Wheel of Steel", "Wheel|of Steel", "areas throw|them back", "green")],
+          [("No Hesitation", "No|Hesitation", "Strike each turn,|hit more often", "blue"),
+           ("Soaked with Death", "Soaked|with Death", "hit harder|when hurt", "blue"),
+           ("Splitting Blow", "Splitting|Blow", "one heavy|swing", "red"),
+           ("Blade Without Fear", "Blade|Without Fear", "more foes,|more damage", "red"),
+           ("Cleaving Line", "Cleaving|Line", "a swing that|reaches Short", "green")],
+          [("Half a Breath", "Half|a Breath", "a miss costs|half your Flame", "blue"),
+           ("Break the Answer", "Break the|Answer", "clash them,|take their weapon", "blue"),
+           ("Split the Mountain", "Split the|Mountain", "the heavy swing|can’t be clashed", "red"),
+           ("Take Its Skull", "Take|Its Skull", "a kill moves|you onward", "red"),
+           ("Grass Before the Scythe", "Grass Before|the Scythe", "areas deal|+2 damage", "green")],
+          [("Fill Him with Death", "Fill Him|with Death", "your first hit|leaves each foe Dazed", "blue"),
+           ("It Does What It Was Made For", "It Does What|It Was Made For", "even a miss|does damage", "red"),
            ("God of Shapes", "God of|Shapes", "areas deal|full damage", "green")]]
 SWING_NODES = dict.fromkeys(s[0] for row in SWINGS for s in row)
-SWING_FLOW = (0, -1, 1, -1)
-SWING_AHEAD = [[(i, i) for i in range(5)], [(i, i) for i in range(5)], [(0, 0), (1, 0), (2, 1), (3, 1), (4, 2)]]
-SWING_SPAN = [[(i, i + 1) for i in range(5)]] * 3 + [[(0, 2), (2, 4), (4, 5)]]  # how much of its swing each takes, in fifths
+SWING_FLOW = (0, -1, 1, -1, 1, -1)
+SWING_TIER = (1, 2, 2, 3, 3, 4)  # Tiers II and III are a cut and the cut back
+SWING_PATHS = ("BE FIRST", "STAND FIRM", "HIT HARD", "WADE IN", "HIT EVERYONE")  # what going straight ahead makes you better at
+SWING_AHEAD = [[(i, i) for i in range(5)]] * 4 + [[(0, 0), (1, 0), (2, 1), (3, 1), (4, 2)]]
+SWING_SPAN = [[(i, i + 1) for i in range(5)]] * 5 + [[(0, 2), (2, 4), (4, 5)]]  # how much of its swing each takes, in fifths
 SWING_COLOURS = {"blue": ("#7cc0ff", "#1f66ad"), "red": ("#ff7a5c", "#c3271b"), "green": ("#7fd98a", "#2c7a35")}
 
 
 def _swings(t, tall, host):
     # one picture 1000 across. A phone gets the same one smaller, with only the names on the steel
-    W, H, k, u, dark = 1000, 1960, .366 if tall else 1, "wt" if tall else "ww", "#140607"
+    W, H, k, u, dark = 1000, 2544, .366 if tall else 1, "wt" if tall else "ww", "#140607"
     nodes, boxes, wedges, edges, needs = _nodes(t), {}, {}, [], {}
-    R, tops, deep, form, cap = 1380, (1242, 950, 658, 312), (176, 176, 176, 214), 1470, (90, 100, 820, 150)
+    R, tops, deep, form, cap = 1380, (1826, 1534, 1242, 950, 658, 312), (176, 176, 176, 176, 176, 214), 2054, (90, 100, 820, 150)
     A = math.asin(478 / R)
     ang = lambda c: -A + c * 2 * A / 5
     at = lambda i, a, d: (500 + (R - d) * math.sin(a), tops[i] + R - (R - d) * math.cos(a))  # d: how far in from the cutting edge
@@ -1206,7 +1228,7 @@ def _swings(t, tall, host):
     # red air, and what each swing leaves behind it: a sweep that starts thin and ends thick, and blood thrown off its end
     art = (f'<g transform="scale({k})"><defs><linearGradient id="{u}bg" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#8f1710"/><stop offset=".3" stop-color="#5a0f0e"/><stop offset=".7" stop-color="#260a0c"/><stop offset="1" stop-color="#0d0608"/></linearGradient>'
            f'<linearGradient id="{u}st" x1="0" x2="1" y1="0" y2="0"><stop stop-color="#f7fbff"/><stop offset=".5" stop-color="#c4ccd6"/><stop offset=".501" stop-color="#8e98a6"/><stop offset="1" stop-color="#646e7c"/></linearGradient></defs>' + _rect(0, 0, W, H, f"url(#{u}bg)"))
-    for i in range(4):
+    for i in range(6):
         f = SWING_FLOW[i] or 1
         q = lambda v: (-A - .12 + (2 * A + .24) * v) * f
         for thick, fill, o in ((64, "#ff8a5a", .16), (54, "#ff8a5a", .2), (44, "#fff", .2)):
@@ -1231,10 +1253,10 @@ def _swings(t, tall, host):
     for i, ahead in enumerate(SWING_AHEAD):
         for c, to in ahead:
             p, q = at(i, ang(c + .5), -9), at(i + 1, ang(c + .5), deep[i + 1] + 9)
-            art += arrow(p, q, "#ffd24a" if i == 2 else "#ffd98a")
-            way(SWINGS[i][c][0], SWINGS[i + 1][to][0], p, q, i == 2)
-    for (key, *_), (c0, c1) in zip(SWINGS[3], SWING_SPAN[3]):  # any two of the last swing open the capstone
-        p = at(3, (ang(c0) + ang(c1)) / 2, -9)
+            art += arrow(p, q, "#ffd24a" if i == 4 else "#ffd98a")
+            way(SWINGS[i][c][0], SWINGS[i + 1][to][0], p, q, i == 4)
+    for (key, *_), (c0, c1) in zip(SWINGS[5], SWING_SPAN[5]):  # any two of the last swing open the capstone
+        p = at(5, (ang(c0) + ang(c1)) / 2, -9)
         q = (500 + (p[0] - 500) * .62, cap[1] + cap[3] + 12)
         art += arrow(p, q, "#ffd24a")
         way(key, "cap", p, q, True)
@@ -1243,7 +1265,7 @@ def _swings(t, tall, host):
     # the swings, and over them the way each one goes: an arrowhead on every join
     over = f'<g transform="scale({k})" pointer-events="none"><defs>' + "".join(f'<radialGradient id="{u}m{i}" gradientUnits="userSpaceOnUse" cx="500" cy="{tops[i] + R}" r="{R}"><stop offset="{1 - deep[i] / R:.3f}" stop-color="#1c2a40" stop-opacity=".34"/><stop offset="1" stop-color="#1c2a40" stop-opacity="0"/></radialGradient>' for i in range(4)) + "</defs>"
     for i, row in enumerate(SWINGS):
-        h, last, f = deep[i], i == 3, SWING_FLOW[i]
+        h, last, f = deep[i], i == 5, SWING_FLOW[i]
         for (key, name, does, colour), (c0, c1) in zip(row, SWING_SPAN[i]):
             mid, lines, notes = (ang(c0) + ang(c1)) / 2, name.split("|"), [] if tall else does.split("|")
             wide = lambda ls: max(sum(_WIDTHS.get(c, .9) for c in s) for s in ls)
@@ -1255,6 +1277,9 @@ def _swings(t, tall, host):
             pic = f'<path d="{piece(i, c0, c1, 0, h)}" fill="url(#{u}m{i})"/><path d="{piece(i, c0, c1, h - 24, h - 3)}" fill="{SWING_COLOURS[colour][1]}"/>'
             if notes:
                 x, y = at(i, lean, 0)
+                if not last:
+                    bx, by = at(i, mid, h - 7.5)
+                    pic += f'<g transform="translate({_d(bx, by)}) rotate({turn:.1f})">' + say(0, 0, SWING_PATHS[c0], 14.5, "#fff", 800) + "</g>"
                 pic += f'<g transform="translate({_d(x, y)}) rotate({turn:.1f})">' + "".join(say(0, top + len(lines) * size * 1.16 + note * (1.1 * j + .9), s, note, "#3a2320") for j, s in enumerate(notes)) + "</g>"
             put(key, *at(i, lean, top + len(lines) * size * .58), turn, lines, size, piece(i, c0, c1, 0, h, k), "#fff0b8" if last else "#ffffff", "Keystone" if last else "", pic)
         for j in range(len(row) - 1) if f else ():
@@ -1262,9 +1287,9 @@ def _swings(t, tall, host):
             x, y = at(i, a + f * .004, h - 20)
             over += f'<g transform="translate({_d(x, y)}) rotate({math.degrees(a):.1f}) scale({f} 1)"><path d="M-14 -20L19 0L-14 20Z" fill="#ffd24a" stroke="{dark}" stroke-width="6" stroke-linejoin="round"/></g>'
             way(one, two, at(i, a - f * .02, h - 20), at(i, a + f * .02, h - 20))
-        a = ang(2.1 if i == 3 else 4 if f < 0 else 1)  # clear of the arrows
+        a = ang(2.1 if i == 5 else 4 if f < 0 else 1)  # clear of the arrows
         x, y = at(i, a, -18)
-        tier = f"TIER {ROMAN[i + 1]}"
+        tier = f"TIER {ROMAN[SWING_TIER[i]]}"
         over += f'<g transform="translate({_d(x, y)}) rotate({math.degrees(a):.1f})">' + say(0, 0, tier + " \u27f6" if f > 0 else "\u27f5 " + tier if f < 0 else tier, 27 if tall else 22, "#fff", 800, f'stroke="{dark}" stroke-width="6" paint-order="stroke" stroke-linejoin="round" ') + "</g>"
     for key in SWING_NODES:  # the picture is its own list of needs, so it must say what the rules say
         if len(nodes[key]["needs"] or [1]) != 1 or ({a["n"] for a in nodes[key]["needs"][0]} if nodes[key]["needs"] else {"root"}) != needs[key]:
@@ -1279,7 +1304,7 @@ def _swings(t, tall, host):
     if tall:
         over += say(500, 40, "Go straight ahead, or follow", 33, "#f3e2d2") + say(500, 80, "the swing the way it points.", 33, "#f3e2d2") + say(500, b + 118, "Tier V: any two from the last swing", 32, "#ffd24a", 700)
     else:
-        over += say(500, 42, "Four swings, each a step further forward.", 27, "#f3e2d2") + say(500, 77, "Go straight ahead, or follow the swing the way it points.", 27, "#f3e2d2")
+        over += say(500, 42, "Six swings, each a step further forward.", 27, "#f3e2d2") + say(500, 77, "Go straight ahead, or follow the swing the way it points.", 27, "#f3e2d2")
         over += say(500, form + 248, "the Form: hit harder, never hesitate", 22.5, "#ffe9c9") + say(500, b + 92, "one Strike, made only for killing", 25, "#ffe3c4") + say(500, b + 128, "Tier V. Any two from the last swing open it.", 23, "#ffd24a", 700)
     for j, (colour, s) in enumerate(zip(SWING_COLOURS, ("Blue: why they can\u2019t leave", "Red: how hard", "Green: how many"))):
         x, y, z = 24, H - 84 + j * 33 - (18 if tall else 0) + (6 * j if tall else 0), 29 if tall else 23
