@@ -1867,6 +1867,8 @@
     pairLeaders(enc.built);
     if (enc.built) foeSetting(enc);
     log("info", "<b>" + esc(enc.name) + "</b>. " + esc(enc.text));
+    G.doom = G.camp && CAMP.arena.doomRoll(); // the arena's Doom
+    if (G.doom) log(G.doom.name ? "foe" : "info", "Doom " + G.doom.of + "%: the dice come up " + G.doom.d + ". " + (G.doom.name ? "<b>" + esc(G.doom.name) + "</b> joins the fight, and Doom goes back to 0%." : "Nobody else comes."));
     var up = tierUp(enc, FT);
     if (up) log("info", "A Tier " + ROMAN[FT] + " fight: every foe is rebuilt " + up + " Tier" + (up > 1 ? "s" : "") + " up (more Guard, damage, HP and Flame).");
     else if (!enc.built && FT < (enc.tier || 1)) log("info", "A Tier " + ROMAN[enc.tier] + " fight against a Tier " + ROMAN[FT] + " party: the foes are as the compendium prints them, and Scale works against you.");
@@ -7051,6 +7053,7 @@
   async function runGame(resume, cont) {
     givenDepth = 0;
     var myToken = G.token;
+    if (!resume && G.doom && GAME.doom) { fx("doom", G.doom); await pause(2600); if (G.token !== myToken) return; }
     if (!resume) await gBefore(myToken);
     if (G.token !== myToken) return;
     while (!G.over) {
@@ -10847,6 +10850,7 @@
         case "unhide": if (other && alive(other)) showUp(other, why); break;
         // once a session, the GM's Doom, spent at once: 2 Flame for the biggest foe (foes.md, Doom)
         case "doom":
+          u.once.ki = 1; // for the arena's Doom (play-arena.js)
           if (kiSeen(u.key)) break;
           (UI.setup.seen = UI.setup.seen || {})[u.key] = 1; saveSetup();
           var df = enemies(u).sort(function (a, b) { return (b.kind === "Legend" ? 1 : 0) - (a.kind === "Legend" ? 1 : 0) || (b.kind === "mob" ? 0 : 1) - (a.kind === "mob" ? 0 : 1) || b.T - a.T || (b.HP || 0) - (a.HP || 0); })[0];
@@ -18767,6 +18771,7 @@
     if (!G || !UI.setup.speed || G.fast || UI.screen === "setup") return;
     if (GAME.turn) { if (kind === "turn") { var tg = G; DICE.then(function () { if (G && (G === tg || NET.guest)) GAME.turn(o); }); } else if (kind === "act") GAME.hush(); }
     if (kind === "turn") return;
+    if (kind === "doom") { if (GAME.doom) GAME.doom(o); return; }
     if (kind === "aim") { AIM.draw(o); return; }
     if (kind === "say") { DICE.then(function () { if (G && !G.over && UI.screen !== "setup") drawName(o); }); return; } // not before the blow it answers
     if (kind === "act") { AIM.clear(); drawName(o); if (o.snd) sfx(o.snd); return; } // at once: a redraw would wait for the dice
@@ -19992,7 +19997,7 @@
   registerRoster();
 
   // campaigns: the builder, and the one being played
-  CAMP = window.KSBDCampaigns({ esc: esc, SOLO: SOLO, look: LOOKS.worn, assets: LOOKS.base, restUp: restUp, scarsOf: carriedScars, clearScar: clearScar, clearScars: clearScars, scarsHtml: scarsHtml, scarInfo: scarInfo, debtMax: function (k) { var h = HEROES[k]; return debtBase(h) + (h.abil.indexOf("Good Credit") >= 0 ? 2 : 0); }, crest: GAME.crestOf ? function (k) { return GAME.icon(GAME.crestOf(HEROES[k], k), "kg-crest"); } : null, UI: UI, root: root, APP: APP, APP_HOME: APP_HOME, creator: CREATOR, BAG: BAG, HEROES: HEROES, BASE: BASE, isCustom: isCustom, roster: roster, registerOne: registerOne, FOES: FOES, ENCOUNTERS: ENCOUNTERS, ROMAN: ROMAN, FIGHTS: FIGHTS, MAPS: MAPS, NET: NET, tab: GAME.tab, tabNow: GAME.tabNow,
+  CAMP = window.KSBDCampaigns({ esc: esc, vatra: vatraNow, SOLO: SOLO, look: LOOKS.worn, assets: LOOKS.base, restUp: restUp, scarsOf: carriedScars, clearScar: clearScar, clearScars: clearScars, scarsHtml: scarsHtml, scarInfo: scarInfo, debtMax: function (k) { var h = HEROES[k]; return debtBase(h) + (h.abil.indexOf("Good Credit") >= 0 ? 2 : 0); }, crest: GAME.crestOf ? function (k) { return GAME.icon(GAME.crestOf(HEROES[k], k), "kg-crest"); } : null, UI: UI, root: root, APP: APP, APP_HOME: APP_HOME, creator: CREATOR, BAG: BAG, HEROES: HEROES, BASE: BASE, isCustom: isCustom, roster: roster, registerOne: registerOne, FOES: FOES, ENCOUNTERS: ENCOUNTERS, ROMAN: ROMAN, FIGHTS: FIGHTS, MAPS: MAPS, NET: NET, tab: GAME.tab, tabNow: GAME.tabNow,
     findEnc: findEnc, saved: savedFight, dropFight: dropFight, endFight: function () { if (G) { G.token = {}; G.waiting = null; } }, saveSetup: saveSetup, render: render, log: log, state: function () { return G; } });
   // the grandest of the arena's floors, as a fight of its own
   (function (e) { gatherField(e); buildMap(e); ENCOUNTERS.push(e); })({ id: "champion", name: "The Champion's Floor", level: "Standard", text: "A bout on the arena's grandest floor, round the block where its champions are made.",
@@ -20010,7 +20015,7 @@
 
   // test hook: lets an automated check read the state and run fights
   window.KSBDPlay = {
-    state: function () { return G; }, d3: D3, resume: resumeFight, saved: savedFight, ui: UI, campaigns: CAMP, newGame: newGame, heroes: HEROES, foes: FOES, encounters: ENCOUNTERS, maps: MAPS, fights: FIGHTS, monsters: MONS, looks: LOOKS, figures: FIG, tut: TUT, net: NET, bag: BAG, base: BASE,
+    state: function () { return G; }, d3: D3, resume: resumeFight, saved: savedFight, ui: UI, campaigns: CAMP, render: render, newGame: newGame, heroes: HEROES, foes: FOES, encounters: ENCOUNTERS, maps: MAPS, fights: FIGHTS, monsters: MONS, looks: LOOKS, figures: FIG, tut: TUT, net: NET, bag: BAG, base: BASE,
     setup: function (o) { Object.keys(UI.setup.scarred || {}).forEach(clearScars); Object.assign(UI.setup, { wounds: {}, halo: {}, soul: {} }, o); UI.screen = "play"; if (G) G.token = {}; newGame(); },
     // for the movement tests
     _t: { hasWeapon: hasWeapon, hold: hold, armsSync: armsSync, throwWith: throwWith, thrownAt: thrownAt, pickUp: pickUp, counterReach: counterReach, aiThrow: aiThrow, links: links, tiedMate: tiedMate, spaceCheck: spaceCheck, riverPick: riverPick, given: given, gIntBeforeFoe: gIntBeforeFoe, moveAway: moveAway, canMove: canMove, enemies: enemies, alive: alive, takeTurnStart: function (u) { return beginTurn(u, 0, true); }, stTipHtml: stTipHtml, actionById: actionById, coverStops: coverStops, tooClose: tooClose, shotOnly: shotOnly, bareHands: bareHands, handFree: handFree, changeForm: changeForm, afx: afx, aiTooClose: aiTooClose, fireReady: fireReady, rollAttack: rollAttack, summonTurns: summonTurns,

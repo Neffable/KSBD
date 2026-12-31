@@ -380,6 +380,7 @@ window.KSBDCampaigns = function (api) {
   function begin() {
     var r = run(), b = battle(); if (!b) return;
     if (r.snap && r.snap.id === b.id) CARRIED.forEach(function (f) { UI.setup[f] = copy(r.snap[f]); });
+    if (r.arena) ARENA.begin();
     r.snap = { id: b.id };
     CARRIED.forEach(function (f) { r.snap[f] = copy(UI.setup[f] || {}); });
     arrive(); api.saveSetup();
