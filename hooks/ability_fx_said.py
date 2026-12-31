@@ -479,19 +479,23 @@ SAID = {
     "The first time each session anyone outside your party sees you use Ki Rata, the GM gains 1 Doom": [trig("fightStart", "doom")],
     "A Press against one foe at Close: ten thousand blows in a moment": [A(kind="press", close=1)],
     "Its Guard drops by your Tier instead of 1": [A(guardDrop="T")],
-    # what an upgrade of these once did is part of them now, some of it from a later Tier. play.js keeps
-    # what a technique in your loadout gives all the time (lasts() there)
     "Two-Point Blow reaches Medium and ignores cover": [rider("Two-Point Blow", reach=2, ignCover=1)],
-    "Your Unarmed Strikes deal extra damage equal to half your Tier (rounded up) to a foe that hasn't acted yet this round":
+    "The target also backs away one band": [rider("Slow, Frightening Form", push=1)],
+    "The first time you use Ten Thousand Blows on each foe in a fight, it's also Weakened": [rider("Ten Thousand Blows", stFirst=["Weakened"])],
+    "You take half the damage Ki Rata does to you (rounded up)": [tag("halfTear")],
+    "Slayer of Immortals still costs you in full": NOTE,
+    "Your Strikes deal extra damage equal to half your Tier (rounded up) to a foe that hasn't acted yet this round":
         [P("edge", n="hT", on="strike", tag="Unarmed", **iff("notActed"))],
     "Once a fight, when the damage you do to yourself with Ki Rata would drop you, you're left at 1 HP instead, and Dazed until the end of your next turn":
         [tag("nineStrikes", once="fight")],
-    "If it hits and the target lives, its heart stops for a beat at the end of its next turn: it takes damage equal to three times your Tier, ignoring Armor":
+    "If Ten-Point Blow hits and the target lives, its heart stops at the end of its next turn: it takes damage equal to three times your Tier, ignoring Armor":
         [rider("Ten-Point Blow", heart="3T")],
-    "If it drops the target, you can make the same blow again at another foe in reach, just as hard, and keep going while each blow drops its target": [tag("doubling")],
-    "Each extra blow costs no Flame and ignores Guard, but you take damage equal to half your Tier (rounded up), ignoring Armor": NOTE,
-    "During it, a missed Strike costs you no Flame, and a Strike that hits a mob, or a foe two or more Tiers below you, defeats it outright: Total Life Obliteration":
-        [tag("noMissLoss", **iff("extraTurn")), P("slay", n=1, on="strike", **iff("extraTurn", "mob")), P("slay", n=1, on="strike", **iff("extraTurn", "!mob", "below:2"))],
+    "When Ten-Point Blow drops its target, make the same blow again at another foe in reach, and keep going while each one drops": [tag("doubling")],
+    "Extra blows cost no Flame and ignore Guard, but each deals you half your Tier in damage (rounded up), ignoring Armor": NOTE,
+    "The first Strike that misses in Stop Time's extra turn costs no Flame and doesn't break your focus": [tag("clock", once="fight", **iff("extraTurn"))],
+    "Once a fight, Strike every foe within Short, each for half damage": [A(kind="strike", area="sweep", reach=1, areaR=1, halfAll=1)],
+    "Any mob it hits, and any foe two or more Tiers below you, is defeated outright":
+        [P("slay", n=1, on="strike", **iff("act:Total Life Obliteration", "mob")), P("slay", n=1, on="strike", **iff("act:Total Life Obliteration", "!mob", "below:2"))],
     "You can shove objects from as far away as your attacks reach": STORY,
     "Your attacks ignore cover and Concealed": [P("ignCover", n=1), tag("readAir")],
     "When a fight starts, the GM tells you which foe is weakest": [trig("fightStart", "wise")],

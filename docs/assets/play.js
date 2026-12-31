@@ -2526,8 +2526,9 @@
   function breakFocus(u, how) {
     var focused = !u.unfocused && gtag(u, "focus");
     if (!alive(u) || !focused && !u.holdT && !u.airWings) return;
+    if (how === "beaten in the clash" && gtag(u, "calm")) { log("pc", nm(u) + " is " + how + ", but keeps their focus (Monk's Silence)."); return; }
     var hold = gtagRec(u, "holdFocus");
-    if (hold) { onceUse(u, hold); log("pc", nm(u) + " is " + how + ", but keeps their focus (Monk's Silence)."); return; }
+    if (hold) { onceUse(u, hold); log("pc", nm(u) + " is " + how + ", but keeps their focus (Total Concentration)."); return; }
     // Stop Time, in any Form: lose hold of it before your next turn and settleScars() deals the damage
     if (u.holdT) { u.holdT = false; u.tearDue = 3 * u.T; log("pc", nm(u) + " is " + how + ", and loses hold of Stop Time."); }
     if (u.airWings) {
@@ -2542,6 +2543,17 @@
       setStatus(u, "Exposed", 99);
       if (S(u, "Exposed")) u.st.Exposed.focus = true;
     }
+    // Breathe Again: settleScars() asks a player once the blow is done. The computer pays at once, unless it's a foe's
+    // turn and Coil Away wants the interrupt: focus comes back by itself on its own turn
+    if (!breathInt(u)) return;
+    if (u.ctrl === "me" && asks()) u.breathAsk = true;
+    else if (G.turn && G.turn.u === u || !u.gints.some(function (c) { return c.src === "Coil Away"; })) breatheAgain(u);
+  }
+  function breathInt(u) { return u.unfocused && (u.gints || []).filter(function (c) { return c.on === "focus" && gIntUsable(u, c); })[0]; }
+  function breatheAgain(u) {
+    var c = breathInt(u); if (!c) return;
+    gIntSpend(u, c, u); focusBack(u);
+    log("pc", nm(u) + " breathes, and their focus is whole again (Breathe Again).");
   }
   function focusBack(u) { u.unfocused = false; if (S(u, "Exposed") && u.st.Exposed.focus) delete u.st.Exposed; }
   function clearStatus(t, s) { delete t.st[s]; if (s === "Disarmed") armsSync(t); if (s === "Immobile" && t.heldBy) releaseHold(t); }
@@ -3161,8 +3173,12 @@
     await gLastActs();
     G.units.forEach(function (x) { if (x.fallDue) { x.fallDue = false; fallCheck(); } });
     for (var ti = 0, tl = G.units.filter(function (u) { return u.tearDue; }); ti < tl.length; ti++) {
-      var tn = tl[ti].tearDue; tl[ti].tearDue = 0;
-      if (alive(tl[ti]) && !G.over) { log("pc", "The strain tears through " + nm(tl[ti]) + ": " + tn + " damage (" + (tn === 3 * tl[ti].T ? "Stop Time" : "Wings on the Breath") + ")."); await selfHurt(tl[ti], tn); }
+      var tq = tl[ti].tearDue, tn = tear(tl[ti], tq); tl[ti].tearDue = 0;
+      if (alive(tl[ti]) && !G.over) { log("pc", "The strain tears through " + nm(tl[ti]) + ": " + tn + " damage (" + (tq === 3 * tl[ti].T ? "Stop Time" : "Wings on the Breath") + ")."); await selfHurt(tl[ti], tn); }
+    }
+    for (var ki = 0, kl = G.units.filter(function (u) { return u.breathAsk; }); ki < kl.length; ki++) {
+      kl[ki].breathAsk = false;
+      if (breathInt(kl[ki]) && await askModal(kl[ki], "Breathe Again", nm(kl[ki]) + "'s focus is broken. Spend 2 Flame and your interrupt to get it back at once?", [{ label: "Breathe", text: "You have " + kl[ki].F + " Flame", v: true }, { label: "Let it go", text: "Exposed to the next Strike, and no extra damage from Single Point, until your next turn", v: false }])) breatheAgain(kl[ki]);
     }
     for (var si = 0, sl = G.units.filter(function (u) { return u.slipAsk; }); si < sl.length; si++) { sl[si].slipAsk = false; if (canAnswer(sl[si])) await gmSlip(sl[si]); }
     var hs = G.units.filter(function (u) { return u.scarAsk && !u.down && !u.gone; });
@@ -5739,12 +5755,14 @@
       a.borrowed = null;
       if (a.drunk >= 2 && sunk(a, "Old Friend, the Jug") && !o.area && band(a, t) === 0) o.wide = true;
       gAllyTrig(a, "allyMiss");
-      if (o.noPay) { /* a second target of an area: the wager was paid once */ }
+      var clock = !o.noPay && gtagRec(a, "clock");
+      if (clock) { onceUse(a, clock); log("pc", nm(a) + " misses, and it costs them nothing (The Clock Forgets)."); }
+      else if (o.noPay) { /* a second target of an area: the wager was paid once */ }
       else if (race(a, "Try Again")) log("pc", nm(a) + " keeps all their Flame on the " + (declared ? "Declared " : "") + "miss (Try Again).");
       else if (gtagRec(a, "noMissLoss")) { var nml = gtagRec(a, "noMissLoss"); onceUse(a, nml); log("pc", nm(a) + " loses no Flame on the miss (" + esc(nml.src) + ")."); }
       else if (declared && !o.softMiss) { log("info", nm(a) + " loses all their Flame on the Declared miss."); stat(a, "wager", a.F); lostF = a.F; a.F = 0; }
       else { lostF = Math.min(1, a.F); a.F = Math.max(0, a.F - 1); }
-      if (!o.noPay && G.turn && G.turn.u === a && (G.turn.extra === "Stop Time" || a.airWings)) breakFocus(a, "thrown off by the miss");
+      if (!clock && !o.noPay && G.turn && G.turn.u === a && (G.turn.extra === "Stop Time" || a.airWings)) breakFocus(a, "thrown off by the miss");
       if (a.gp && !o.noPay) { gtrig(a, declared ? "declMiss" : "strikeMiss", t, { lost: lostF }); if (declared) gtrig(a, "strikeMiss", t, { lost: lostF }); }
       if (t.gp) gtrig(t, "missed", a, gctx(t, a, "strike", {}));
       if (w > 0 && !o.noPay) gainHalo(a);
@@ -5781,8 +5799,10 @@
   function overFlame(u, w) {
     var c = u.gp && u.gp.length ? gmatch(u, "recoil", null, null, {})[0] : null, safe = c ? Math.max(c.floor, u.T + c.over) : 0;
     if (!c || w <= safe || slowBlow(u)) return null;
-    return { by: c, safe: safe, over: w - safe, n: w - safe, why: esc(c.src) + ": " + w + " Flame, and " + safe + " is safe" };
+    return { by: c, safe: safe, over: w - safe, n: tear(u, w - safe), why: esc(c.src) + ": " + w + " Flame, and " + safe + " is safe" };
   }
+  // Nine Strikes: half of what Ki Rata does to its own user
+  function tear(u, n) { return gtag(u, "halfTear") ? Math.ceil(n / 2) : n; }
   // One Slow Breath: an action already breathed into this turn's Strike
   function slowBlow(u) { return !!(G.turn && G.turn.u === u && G.turn.slow); }
   // damage Ki Rata does to its own user. Your Own Life Too: once a fight, it can't drop you
@@ -5797,7 +5817,7 @@
   }
   // Doubling: a Ten-Point Blow that drops its target is made again at another foe in reach, as hard as the first, for half your Tier in HP
   async function doubling(u, t, w, declared, o, slow) {
-    var cost = Math.ceil(u.T / 2), at = o.gname ? gatk(u, o.gname, t) : null, far = function (f) { return band(u, f) <= (at ? gReach(u, at) : o.reach === undefined ? reachOf(u, "strike") : Math.max(o.reach, reachOf(u, "strike"))); };
+    var cost = tear(u, Math.ceil(u.T / 2)), at = o.gname ? gatk(u, o.gname, t) : null, far = function (f) { return band(u, f) <= (at ? gReach(u, at) : o.reach === undefined ? reachOf(u, "strike") : Math.max(o.reach, reachOf(u, "strike"))); };
     var pressed = slow || !!(G.turn && G.turn.u === u && (G.turn.pHit || {})[t.id]);
     if ((o.gen || o.gname) !== "Ten-Point Blow" || !gtag(u, "doubling")) return;
     while (!alive(t) && alive(u) && !G.over) {
@@ -6700,7 +6720,7 @@
     }
     if (u.heart && alive(u) && G.turn && G.turn.u === u && !G.turn.bonus) {
       if (u.heart.now) u.heart.now = false; // hit as this turn was starting: its next one is still to come
-      else { var ht = u.heart; u.heart = null; log("pc", nm(u) + "'s heart stops for a beat (Ten-Point Blow)."); damage(u, ht.n, byId(ht.by)); }
+      else { var ht = u.heart; u.heart = null; log("pc", nm(u) + "'s heart stops for a beat (The Points Close)."); damage(u, ht.n, byId(ht.by)); }
     }
     u.struckLast = !!(G.turn && G.turn.u === u && G.turn.struck); u.fromHid = false;
     if (G.turn && G.turn.u === u && !G.turn.bonus) eyeTurnEnd(u);
@@ -10347,6 +10367,7 @@
       case "tRound": return !!t && ((u.roundFlags && u.roundFlags["at:" + t.id]) || 0) + (ctx.pre || 0) <= 1;
       case "firstTurn": return !!(G.turn && G.turn.u === u) && ((ctx.kind === "press" ? G.turn.nPress : ctx.kind === "strike" ? G.turn.nStrike : G.turn.nAny) || 0) + (ctx.pre || 0) <= (+arg || 1);
       case "focused": return !u.unfocused;
+      case "act": return ctx.label === arg;
       case "winged": return !!u.airWings; // Wings on the Breath
       case "tMocked": return !!t && mocked(u, t);
       case "tMissedMe": return !!t && !!(u.missedBy && u.missedBy[t.id]);
@@ -11031,7 +11052,7 @@
       else { setStatus(t, "Exposed", 1, u); log("pc", nm(t) + " drops its guard rather than take that again: Exposed."); }
       if (!alive(t)) return;
     }
-    if (at.heart) { t.heart = { by: u.id, n: gv(at.heart, u), now: !!(G.turn && G.turn.u === u && G.turn.stolen === t.id) }; log("pc", nm(t) + "'s heart will stop for a beat at the end of its next turn (Ten-Point Blow)."); }
+    if (at.heart) { t.heart = { by: u.id, n: gv(at.heart, u), now: !!(G.turn && G.turn.u === u && G.turn.stolen === t.id) }; log("pc", nm(t) + "'s heart will stop for a beat at the end of its next turn (The Points Close)."); }
     if (at.pressDry) { t.pressDry = at.label || "shaken"; log("pc", nm(t) + " will gain no Flame from its next Press."); }
     if (at.curseVs) { t.curseVs = { id: u.id, why: at.label || "shaken" }; log("pc", nm(t) + "'s next attack against " + nm(u) + " takes a curse."); }
     if (at.noLeave) { t.leash = u.id; log("pc", nm(t) + " can't move away from " + nm(u) + "."); }
@@ -11410,7 +11431,7 @@
       if (bl.length) await settleScars();
     }
     if (at.goBack && o.from0 !== undefined && o.from0 !== u.pos && alive(u) && (u.ctrl === "me" && asks() ? await askModal(u, name, nm(u) + " can teleport back to " + esc(ZS()[o.from0].name) + ".", [{ label: "Go back", v: true, z: o.from0 }, { label: "Stay here", v: null }]) : bloodied(u))) { setCell(u, o.from0); log("pc", nm(u) + " blinks back to " + esc(ZS()[o.from0].name) + "."); }
-    if (at.selfDmg && alive(u)) { log("pc", nm(u) + " pays for " + esc(name) + " in flesh."); await selfHurt(u, gv(at.selfDmg, u)); }
+    if (at.selfDmg && alive(u)) { log("pc", nm(u) + " pays for " + esc(name) + " in flesh."); await selfHurt(u, (afx(name) || {}).src === "Ki Rata" ? tear(u, gv(at.selfDmg, u)) : gv(at.selfDmg, u)); }
     if (at.chain) await gChain(u, t, at, name, x, w);
     if (at.after === "move" && alive(u)) T().halfStep = 1;
   }
@@ -12859,6 +12880,10 @@
       if (at.unleash && (u.thirst || 0) < 2) continue; // keep the Hunger until it's worth spending
       if (phase === "strike" && at.area === "sweep" && gCost(u, name, t) && foesAtClose(u).length < 2) continue; // Wrecking Ball: a plain Strike does for one foe
       if (name === "Every Blade at Once" && foesAtClose(u).length < 2) continue; // keep it for a crowd
+      if (name === "Total Life Obliteration") { // keep it for a crowd, or for two it would end outright
+        var tlo = enemies(u).filter(function (f) { return band(f, u) <= 1; });
+        if (tlo.length < 3 && tlo.filter(function (f) { return f.kind === "mob" || f.T <= u.T - 2; }).length < 2) continue;
+      }
       if (at.alsoMax && t && gCost(u, name, t) && !cutOn(u, t, at, []).length) continue; // Through Many: nobody else to cut, so a plain Strike
       if (phase === "strike" && k === "strike" && !T().struck && u.F - gCost(u, name, t) >= Math.max(1, guardOf(t, u)) && await aiDo(u, ownId(name), t, { wager: at.sprintIn ? lungeBid(u, t, at) : at.bonusOnly ? foesAtClose(u).reduce(function (n, f) { return Math.max(n, guardOf(f, u)); }, 1) : u.F, spendWill: u.will >= 3 })) return true;
       // a gambit with a Strike in it: when the Flame left still beats Guard and the foe will outlive a plain Strike

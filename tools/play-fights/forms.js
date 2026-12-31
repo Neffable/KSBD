@@ -132,7 +132,7 @@ const srv = http.createServer((q, s) => {
     await p.locator('.kp-stbox [data-form="Studded Skull"]').click(); // off the map: resting on a hero opens their card
     await p.mouse.move(5, 5); await p.waitForTimeout(400);
     const n = await me(); A.equal(n.form, 'Studded Skull'); A.deepEqual([n.hurt, n.prone], [0, false], 'changing Form is not a fall'); A(n.armor === a.armor && n.acts === 1, JSON.stringify([a, n]));
-    // they know all of Ki Rata, so Monk's Silence holds the focus that leaving would break
+    // they know all of Ki Rata, so Total Concentration holds the focus that leaving would break
     A(await p.evaluate(() => KSBDPlay.state().log.some(l => /changing Form, but keeps their focus/.test(l.html)))); await shot('changed');
     A(/Studded Skull/.test(await says()));
     // once a turn: the list still opens, to read, but nothing on it can be picked

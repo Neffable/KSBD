@@ -317,7 +317,7 @@ COND_OK = {"declared", "tMocked", "tMissedMe", "overhead", "bloodied", "tBloodie
            "resonant", "has", "hasBad", "overext", "clasher", "lost", "noKit", "fact", "used", "usedNow", "isStrike", "notAttacked", "gnext", "hitMe",
            "word", "stepped", "armored", "tQuarry", "tPet", "petStrike", "tOwes", "@me", "atPost", "tTaught", "round", "always", "movedNow", "tStruck<2", "bleeding",
            "mySt", "tWise", "tRead", "aFirst", "tAtkUs", "tJudged", "voice", "walls", "fromHigh", "noAtkLast", "hurt", "knows", "mateClose", "staff", "noShield", "iron", "blade", "vert", "spun", "speed", "rode2", "ride", "slip", "mounted", "beat", "beatNow",
-           "hunt", "huntGuilty", "takeable", "adrift", "crash", "drift", "beast", "claws", "winded", "hitBlood", "hideLow", "hideUp", "tBitten", "savage", "focused", "winged", "breath", "tBare",
+           "hunt", "huntGuilty", "takeable", "adrift", "crash", "drift", "beast", "claws", "winded", "hitBlood", "hideLow", "hideUp", "tBitten", "savage", "focused", "act", "winged", "breath", "tBare",
            "shown", "burnt", "isPress", "moreFlame", "depth", "lit", "fuel", "noFuel", "threw", "clarity", "eye", "stoodLast", "unmarked",
            "fresh", "mateAt", "tFlame", "clan", "foeNew", "packOn", "artWord"}  # The Shadow Arts: a trick nobody here has seen, a foe your partner is on too
 
@@ -779,12 +779,11 @@ ACTIONS = [
      lambda m: dict(x="foe", r=BAND[m.group(1)] if m.group(1) else 0, st=stlist(m.group(2)))),
     (r"spit it at a foe within (Short|Medium): it's " + STLIST, lambda m: dict(x="foe", r=BAND[m.group(1)], st=stlist(m.group(2)))),
     (r"You start Bleeding", lambda m: dict(x="self", what="wound", n=1)),
-    (r"take a full extra turn(?:\. Foes can't use interrupts during it)?", lambda m: dict(x="self", what="extraTurn", n=1)),
+    (r"(?:while your focus is whole, )?take a full extra turn(?:\. Foes can't use interrupts during it| that foes can't interrupt)?", lambda m: dict(x="self", what="extraTurn", n=1)),
     (r"Foes can't use interrupts during it", lambda m: dict(x="self", what="noop", n=0)),
     # Stop Time: play.js holds the rest (u.holdT, breakFocus and settleScars)
-    (r"You can't use this while your focus is broken", lambda m: dict(x="self", what="noop", n=0)),
-    (r"If your focus breaks before the start of your next turn after it, take damage equal to three times your Tier, ignoring Armor", lambda m: dict(x="self", what="noop", n=0)),
-    (r"A Strike that misses during the extra turn breaks your focus", lambda m: dict(x="self", what="noop", n=0)),
+    (r"If your focus breaks before your next turn, take damage equal to three times your Tier, ignoring Armor", lambda m: dict(x="self", what="noop", n=0)),
+    (r"A Strike that misses in it breaks your focus", lambda m: dict(x="self", what="noop", n=0)),
     (r"An ally within Short takes (?:one|an extra) action now", lambda m: dict(x="give", what="act", n=1, who="ally", r=1)),
     (r"(?:clear|Clear) one status from yourself or an ally at Close, who also regains HP equal to your Tier",
      lambda m: [dict(x="give", what="clear", n=1, who="ally", r=0, me=1), dict(x="give", what="hp", n="T", who="ally", r=0, me=1)]),
@@ -1094,6 +1093,7 @@ LINKS = [
     (r"If you're Dazed, Stunned, knocked Prone or lose a clash of wills in this Form, your focus breaks: "
      r"until the start of your next turn, you lose Single Point's extra damage and you're Exposed to the next Strike against you", tag("focus")),
     (r"Once a fight, when your focus would break, it holds", tag("holdFocus", once="fight")),
+    (r"\+1 to clashes of will, and losing one doesn't break your focus", [P("clash", n=1), tag("calm")]),
     # a second way to spend a use of Coil Away ("with")
     (r"(?:Once a fight, )?[Ww]hen you use Coil Away, you can spend 3 Flame to be gone before the blow lands: the Strike misses instead, and you may move one band",
      dict(x="int", on="hit", k="strike", who="self", once="fight", cost=3, do=[dict(e="miss"), dict(e="move", n=1)], **{"with": "Coil Away", "if": ["focused"]})),

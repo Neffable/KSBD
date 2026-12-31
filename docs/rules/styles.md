@@ -359,7 +359,7 @@ Force focused on a point smaller than a pin-prick. The most dangerous fist art o
 - **It stands alone.** In this Form, passives and interrupts from your other styles don't work, and neither does a companion art.
 - **It gets you hunted.** The first time each session anyone outside your party sees you use Ki Rata, the GM gains 1 Doom.
 
-**The point.** Start with any of the six Tier I abilities in the top row. Two side by side open the one between them, and any one keystone opens the capstone.
+**The point.** Start with any of the seven Tier I abilities in the top row. Two side by side open the one between them. An upgrade on a small label needs only the ability it hangs from. Any one keystone opens the capstone.
 { #the-point }
 
 ???+ info "Tree diagram"
@@ -376,31 +376,41 @@ Force focused on a point smaller than a pin-prick. The most dangerous fist art o
 | II | **Two-Point Blow** | Active · Strike · Blunt | One-Point Blow + Breathing Method | A Strike that reaches Short (air pressure from a flicked finger). |
 | III | **Eight Points** | Upgrade of *Single Point* | Pin-Prick + Two-Point Blow | When you wager 8+ Flame on a Strike at one foe, it deals 8 extra damage. |
 | III | **Across a Crowded Room** | Upgrade of *Two-Point Blow* | Two-Point Blow | Two-Point Blow reaches Medium and ignores cover. |
-| IV | **Ten-Point Blow** | Active · Strike · Blunt | Eight Points + Ten Thousand Blows | Once a fight, a Strike at one foe that deals extra damage equal to three times your Tier. You take damage equal to your Tier, on top of Single Point's. If it hits and the target lives, its heart stops for a beat at the end of its next turn: it takes damage equal to three times your Tier, ignoring Armor. If it drops the target, you can make the same blow again at another foe in reach, just as hard, and keep going while each blow drops its target. Each extra blow costs no Flame and ignores Guard, but you take damage equal to half your Tier (rounded up), ignoring Armor. Reeve calls this doubling a rumour; it isn't. |
+| IV | **Ten-Point Blow** | Active · Strike · Blunt | Eight Points + Ten Thousand Blows | Once a fight, a Strike at one foe that deals extra damage equal to three times your Tier. You take damage equal to your Tier, on top of Single Point's. |
+| IV | **The Points Close** | Upgrade of *Ten-Point Blow* | Ten-Point Blow | If Ten-Point Blow hits and the target lives, its heart stops at the end of its next turn: it takes damage equal to three times your Tier, ignoring Armor. |
+| IV | **Doubling** | Upgrade of *Ten-Point Blow* | Ten-Point Blow | When Ten-Point Blow drops its target, make the same blow again at another foe in reach, and keep going while each one drops. Extra blows cost no Flame and ignore Guard, but each deals you half your Tier in damage (rounded up), ignoring Armor. |
 
-**Branch: Time Stop** (the middle: speed and evasion). Keystone **Stop Time**.
+**Branch: Time Stop** (the middle: speed and evasion). Keystones **Stop Time** and **Total Life Obliteration**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Breathing Method** | Upgrade of *Single Point* | Form | Start each fight with +2 Flame. Once a turn, when your Press hits, gain 2 Flame. |
 | I | **Coil Away** | Interrupt | Form | In Single Point, once a round, after a Strike hits you, halve its damage. |
-| II | **Stolen Moment** | Interrupt | Breathing Method + Coil Away | Once a fight, take one action at the start of any foe's turn. A foe you Pressed on your last turn still counts as Pressed. Your Unarmed Strikes deal extra damage equal to half your Tier (rounded up) to a foe that hasn't acted yet this round. |
+| II | **Stolen Moment** | Interrupt | Breathing Method + Coil Away | Once a fight, take one action at the start of any foe's turn. A foe you Pressed on your last turn still counts as Pressed. |
+| II | **First Touch** | Passive · Unarmed | Stolen Moment | Your Strikes deal extra damage equal to half your Tier (rounded up) to a foe that hasn't acted yet this round. |
 | III | **Ten Thousand Blows** | Active · Press | Two-Point Blow + Stolen Moment | A Press against one foe at Close: ten thousand blows in a moment. Its Guard drops by your Tier instead of 1. |
+| III | **Bones of Both Arms** | Upgrade of *Ten Thousand Blows* | Ten Thousand Blows | The first time you use Ten Thousand Blows on each foe in a fight, it's also Weakened. |
 | III | **Outside the Moment** | Upgrade of *Coil Away* | Stolen Moment + One Slow Breath | Once a fight, when you use Coil Away, you can spend 3 Flame to be gone before the blow lands: the Strike misses instead, and you may move one band. You can't do this while your focus is broken. |
-| III | **Wings on the Breath** | Upgrade of *Single Point* | Eight Points or Ten Thousand Blows or Outside the Moment or The 46th Strike + First Feather ([Krayu Mat and Aguray Mat](#krayu-mat-and-aguray-mat)) | Once a fight, on your turn, you can show your Krayu Mat Wings in Single Point without spending an action. They stay out through this turn and your next one, then fold safely. While these Wings are out, you can fly, your Strikes reach Short, and once a turn a Strike that hits deals extra damage equal to three times your Tier. A Strike that misses while they're out breaks your focus. If your focus breaks while they're out, they fold and you take damage equal to twice your Tier, ignoring Armor. |
-| IV | **Stop Time** | Active · Action | Ten Thousand Blows + Outside the Moment | Once a fight, take a full extra turn. Foes can't use interrupts during it. You can't use this while your focus is broken. If your focus breaks before the start of your next turn after it, take damage equal to three times your Tier, ignoring Armor. A Strike that misses during the extra turn breaks your focus. During it, a missed Strike costs you no Flame, and a Strike that hits a mob, or a foe two or more Tiers below you, defeats it outright: Total Life Obliteration. |
+| III | **Wings on the Breath** | Upgrade of *Single Point* | Eight Points or Ten Thousand Blows or Outside the Moment or Nine Strikes or The 46th Strike + First Feather ([Krayu Mat and Aguray Mat](#krayu-mat-and-aguray-mat)) | Once a fight, on your turn, you can show your Krayu Mat Wings in Single Point without spending an action. They stay out through this turn and your next one, then fold safely. While these Wings are out, you can fly, your Strikes reach Short, and once a turn a Strike that hits deals extra damage equal to three times your Tier. A Strike that misses while they're out breaks your focus. If your focus breaks while they're out, they fold and you take damage equal to twice your Tier, ignoring Armor. |
+| IV | **Stop Time** | Active · Action | Ten Thousand Blows + Outside the Moment | Once a fight, while your focus is whole, take a full extra turn that foes can't interrupt. A Strike that misses in it breaks your focus. If your focus breaks before your next turn, take damage equal to three times your Tier, ignoring Armor. |
+| IV | **The Clock Forgets** | Upgrade of *Stop Time* | Stop Time | The first Strike that misses in Stop Time's extra turn costs no Flame and doesn't break your focus. |
+| IV | **Total Life Obliteration** | Active · Strike · Unarmed | Outside the Moment + Nine Strikes | Once a fight, Strike every foe within Short, each for half damage. Any mob it hits, and any foe two or more Tiers below you, is defeated outright. |
 
 **Branch: Gentle Forms** (the right side: holding your focus, and ending fights without blood). Keystone **Silent Voice**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Monk's Silence** | Passive | Form | +1 to clashes of will. Once a fight, when your focus would break, it holds. |
+| I | **Total Concentration** | Upgrade of *Single Point* | Form | Once a fight, when your focus would break, it holds. |
+| I | **Monk's Silence** | Passive | Form | +1 to clashes of will, and losing one doesn't break your focus. |
 | I | **Slow, Frightening Form** | Gambit (2 Flame) | Form | The target is Pacified. |
-| II | **One Slow Breath** | Upgrade of *Single Point* | Coil Away + Monk's Silence | You can put your other action into a Strike (*Strike + Action*). However much Flame you use, none of it is past your limit, and the foe counts as Pressed. |
+| II | **Three Steps Back** | Upgrade of *Slow, Frightening Form* | Slow, Frightening Form | The target also backs away one band. |
+| II | **One Slow Breath** | Upgrade of *Single Point* | Coil Away + Total Concentration | You can put your other action into a Strike (*Strike + Action*). However much Flame you use, none of it is past your limit, and the foe counts as Pressed. |
+| II | **Breathe Again** | Interrupt (2 Flame) | Total Concentration + Monk's Silence | When your focus breaks, you get it back at once. |
 | II | **Conservation of Life** | Passive | Monk's Silence + Slow, Frightening Form | You can choose to leave any foe you drop alive and conscious, and they can't act until the end of the scene. |
-| III | **The 46th Strike** | Gambit · Blunt (3 Flame) | One Slow Breath + Conservation of Life | Against a foe at least two Tiers below you, defeat it outright. |
+| III | **Nine Strikes** | Upgrade of *Single Point* | One Slow Breath + Breathe Again | You take half the damage Ki Rata does to you (rounded up). Slayer of Immortals still costs you in full. |
+| III | **The 46th Strike** | Gambit · Blunt (3 Flame) | Breathe Again + Conservation of Life | Against a foe at least two Tiers below you, defeat it outright. |
 | III | **Your Own Life Too** | Upgrade of *Conservation of Life* | Conservation of Life | Once a fight, when the damage you do to yourself with Ki Rata would drop you, you're left at 1 HP instead, and Dazed until the end of your next turn. |
-| IV | **Silent Voice** | Gambit (4 Flame) | Outside the Moment + The 46th Strike | The target is Sealed. The first time you use it on each foe in a fight, it's also Stunned. |
+| IV | **Silent Voice** | Gambit (4 Flame) | Nine Strikes + The 46th Strike | The target is Sealed. The first time you use it on each foe in a fight, it's also Stunned. |
 
 **Capstone (Tier V, one keystone):** **Forbidden Temple Art: Slayer of Immortals** · Free: once a fight, open every channel. For the rest of the round your Strikes deal double damage and ignore Guard. At the end of the round, take damage equal to half your max HP and gain a Scar. When the round ends, you may first release what's left as the **Palm of the Almighty, Five Finger Seventy-Seven Point Strike**: every foe within Short takes damage equal to your Flame + Halo, and you drop to 1 HP.
 

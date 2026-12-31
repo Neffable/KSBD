@@ -4167,6 +4167,32 @@ Wins in 100, in the same fights. Each fighter fought 800 times in each kind of f
 
 `python3 tools/combat-sim/ki_rata_point.py 800` runs the table for both trees. `ki_rata.py` still plays the branches one by one.
 
+## Ki Rata with 30 abilities
+
+On 1 January 2027 [Ki Rata](styles.md#ki-rata) grew from 20 abilities to 30 (31 with *Wings on the Breath*). Its rows are seven, six, five and four wide, and eight upgrades hang from single abilities. Six abilities were split off from one that did two or three things, and four are new. Splitting makes the same gains cost more XP, so the test compares fighters with the same XP: 12, 20, 37, 55 and 76 at Tiers I to V, with the Form.
+
+Wins in 100. Each fighter fought 1,600 times in each kind of fight, which is good to about 1.5 points. In the last block a foe gives up a Strike to try to Daze the fighter, and both sides clash.
+
+| Fighter | Party I | II | III | IV | V | Alone III | IV | V | After your focus III | IV | V |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Left side, 30 | 74 | 85 | 82 | 89 | 91 | 98 | 99 | 98 | 86 | 90 | 92 |
+| Left side, 20 | 74 | 87 | 82 | 89 | 92 | 97 | 99 | 98 | 86 | 91 | 92 |
+| Middle, 30 | 72 | 85 | 78 | 89 | 91 | 96 | 99 | 98 | 85 | 90 | 92 |
+| Middle, 20 | 72 | 85 | 78 | 88 | 91 | 96 | 97 | 98 | 85 | 90 | 92 |
+| Right side, 30 | 73 | 85 | 79 | 84 | 88 | 97 | 98 | 95 | 85 | 87 | 90 |
+| Right side, 20 | 72 | 85 | 82 | 86 | 88 | 98 | 99 | 89 | 87 | 89 | 89 |
+| *Total Life Obliteration* first, 30 | 73 | 84 | 81 | 89 | 92 | 95 | 98 | 90 | 87 | 94 | 94 |
+| Sword Law | 66 | 72 | 71 | 71 | 85 | 84 | 82 | 89 | 81 | 82 | 90 |
+
+- **It's as strong as before.** Every side is within 3 of the old tree in a party.
+- **The biggest gain is *Total Life Obliteration*:** 6 more wins in 100 at Tier IV and 4 at Tier V, in a party. In the fight with two mobs and five foes it does the most. Watch it at the table. If it's too much, let it reach only Close.
+- ***Bones of Both Arms* and *The Clock Forgets* add up to 2,** and *Nine Strikes* about as much at Tier IV.
+- ***Breathe Again*, *Three Steps Back*, *Monk's Silence* and *Total Concentration* made no difference this test can see.** Your focus comes back by itself at the start of your turn, so on a foe's turn the interrupt is better kept for *Coil Away*. Spending it on *Breathe Again* every time cost 3 wins in 100. It's for your own turn, and for keeping *Outside the Moment* ready.
+- **The quickest way to the capstone is still 55 XP** with the Form. The whole tree is 156.
+- **Not played by the script:** *Pin-Prick*, *The 46th Strike*, *Silent Voice*, *Two-Point Blow*'s reach, *Conservation of Life*, *Your Own Life Too*, *Wings on the Breath* and being hunted. For *Three Steps Back* it assumes that a foe who fights at Close loses an action half the time to walk back.
+
+`python3 tools/combat-sim/ki_rata_thirty.py 1600` runs the table, and `worth` after the number shows what each new ability adds.
+
 ## Krayu Mat as a way out
 
 On 31 December 2026 [Krayu Mat and Aguray Mat](styles.md#krayu-mat-and-aguray-mat) became an angel coming out of its armour. Three stages go up the middle, each stage opens the two wings beside it, and Aguray Mat goes down from the Form as a flower of five petals. It has 22 abilities instead of 39, one of them new. Twelve old ones went into others and six are gone. That gives more for the same XP, so the test compares angels with the same XP: 9, 17, 34, 52 and 72 at Tiers I to V, with the Form.

@@ -75,7 +75,7 @@
       web: 1, newWeb: false, // the Shadow Arts as a web, and whether to say so (see newWeb)
       roads: 1, newRoads: false, // Pilgrim Fist as roads that split, and whether to say so (see newRoads)
       sea: 1, newSea: false, // Crashing Wave as currents, and whether to say so (see newSea)
-      point: 1, newPoint: false, // Ki Rata as a point, and whether to say so (see newPoint)
+      point: 2, newPoint: false, // Ki Rata as a point (2: with 30 abilities), and whether to say so (see newPoint)
       wings: 1, newWings: false, // Krayu Mat as a way out, and whether to say so (see newWings)
       fire: 1, newFire: false, // Demon Flips the Cart as one climbing fire, and whether to say so (see newFire)
       wall: 1, newWall: false, // Head of John as a cracking wall, and whether to say so (see newWall)
@@ -132,7 +132,7 @@
     if (s.web !== 1) b.web = 0; // the same for the Shadow Arts, a little later that day (see newWeb)
     if (s.roads !== 1) b.roads = 0; // saved before 30 December 2026: normalize() lets a pilgrim choose their road again
     if (s.sea !== 1) b.sea = 0; // and a beggar of the Crashing Wave theirs (newSea)
-    if (s.point !== 1) b.point = 0; // and a Ki Rata fighter theirs (newPoint)
+    if (s.point !== 2) b.point = 0; // and a Ki Rata fighter theirs (newPoint)
     if (s.wings !== 1) b.wings = 0; // and an angel of Krayu Mat theirs (newWings)
     if (s.fire !== 1) b.fire = 0; // and a Demon Flips the Cart theirs (newFire)
     if (s.wall !== 1) b.wall = 0; // and a Head of John theirs (newWall)
@@ -643,10 +643,10 @@
   }
 
   // The same day Ki Rata's branches became a funnel that narrows to a point. The same again, and no other tree needs
-  // anything from it either.
+  // anything from it either. And again on 1 January 2027, when it grew from 20 abilities to 30.
   function newPoint() {
-    if (S.point === 1) return;
-    S.point = 1;
+    if (S.point === 2) return;
+    S.point = 2;
     S.newPoint = (S.nodes[KIRATA] || []).some(function (id) { return id !== "root"; });
     [S.nodes, S.adv && S.adv.base && S.adv.base.nodes].forEach(function (ns) { if (ns && ns[KIRATA]) ns[KIRATA] = ns[KIRATA].filter(function (id) { return id === "root"; }); });
   }
@@ -2631,7 +2631,7 @@
     if (t.name === PILGRIM && S.newRoads) v += '<div class="kc-needs kc-respread"><b>Pilgrim Fist has new roads</b><p>Its roads split now and never join up again, so this character can choose their way again. They keep Road Stance, and the XP they spent on the rest is back.</p>' + chip(false, "newroads", "", "Got it") + "</div>";
     if (t.name === PANKRASH && S.newRings) v += '<div class="kc-needs kc-respread"><b>Pankrash opens by touch now</b><p>Start on the outer ring of abilities, then learn only what touches something you know. This character has forgotten what doesn\u2019t fit, and the XP they spent on it is back.</p>' + chip(false, "newrings", "", "Got it") + "</div>";
     if (t.name === CRASHING && S.newSea) v += '<div class="kc-needs kc-respread"><b>Crashing Wave has currents now</b><p>Each ability opens the ones it flows into, and in a fight it works once your Depth is as low as its Tier. This character can choose their way down again: they keep Rising Tide, and the XP they spent on the rest is back.</p>' + chip(false, "newsea", "", "Got it") + "</div>";
-    if (t.name === KIRATA && S.newPoint) v += '<div class="kc-needs kc-respread"><b>Ki Rata narrows to a point now</b><p>Start anywhere on the top row, and any two abilities side by side open the one between them. This character can choose their way down again: they keep Single Point, and the XP they spent on the rest is back.</p>' + chip(false, "newpoint", "", "Got it") + "</div>";
+    if (t.name === KIRATA && S.newPoint) v += '<div class="kc-needs kc-respread"><b>Ki Rata has grown</b><p>Some abilities have been split in two and some are new. Start anywhere on the top row, and any two abilities side by side open the one between them. This character can choose their way down again: they keep Single Point, and the XP they spent on the rest is back.</p>' + chip(false, "newpoint", "", "Got it") + "</div>";
     if (t.name === KRAYU && S.newWings) v += '<div class="kc-needs kc-respread"><b>Krayu Mat is a way out of the armour now</b><p>Climb the middle, one stage at a time, and each stage opens the two wings beside it. Aguray Mat goes the other way, down into your own soul. This angel can choose their way again: they keep Resplendent Soul and anything another style needs, and the XP they spent on the rest is back.</p>' + chip(false, "newwings", "", "Got it") + "</div>";
     if (t.name === CARTS && S.newFire) v += '<div class="kc-needs kc-respread"><b>Demon Flips the Cart is one climbing fire now</b><p>Start with any of the five flames at the bottom, and each one lights the flames its tips touch. This character can choose their way up again: they keep Kindled Flesh, and the XP they spent on the rest is back.</p>' + chip(false, "newfire", "", "Got it") + "</div>";
     if (t.name === JOHN && S.newWall) v += '<div class="kc-needs kc-respread"><b>Head of John is a cracking wall now</b><p>Start a crack from any of the three studs, and each ability opens the ones its cracks run on to. This character can choose their way up again: they keep Studded Skull, and the XP they spent on the rest is back.</p>' + chip(false, "newwall", "", "Got it") + "</div>";

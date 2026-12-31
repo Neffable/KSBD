@@ -210,6 +210,7 @@ const srv = http.createServer((q, s) => {
   old = await oldSave({ [KI]: ['root', 'One-Point Blow', 'Two-Point Blow', 'Four Points', 'Ten-Point Blow', 'Doubling'] }, KI, ['t:' + KI + ':Ten-Point Blow'], { point: undefined });
   A.deepEqual(old.nodes[KI], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newPoint, true); A.equal(old.play.form, 'Single Point');
   old = await oldSave({ [KI]: ['root'] }, KI, [], { point: undefined }); A.equal(old.newPoint, false);
+  old = await oldSave({ [KI]: DOWN }, KI, ['t:' + KI + ':Ten-Point Blow'], { point: 1 }); A.deepEqual(old.nodes[KI], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newPoint, true); // and again when it grew to 30 abilities
   old = await oldSave({ [KI]: DOWN }, KI); A.deepEqual(old.nodes[KI], DOWN); A.equal(old.newPoint, false); // four, three, two and one, and one keystone opens the capstone
   A.deepEqual((await oldSave({ [KI]: ['root', 'Count the Points', 'Breathing Method', 'Pin-Prick', 'Two-Point Blow'] }, KI)).nodes[KI], ['root', 'Count the Points', 'Breathing Method']); // not side by side
   // Howl of the Cursed as a moon (31 December 2026): the same, and each ability opens the ones it's joined to
