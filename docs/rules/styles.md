@@ -220,7 +220,7 @@ A sword is a tool for splitting men. No hesitation, no subtlety: the hand become
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Naked Instrument** | Passive · Bladed | Form | +1 damage. |
+| I | **Naked Instrument** | Passive · Bladed | Form | Your Bladed attacks deal +1 damage. |
 | I | **Cut Through** | Passive · Bladed | Form | When you Rush, each foe at Close to you where you end takes damage equal to your Tier + 1, minus Armor. |
 | II | **Let Us Cut God** | Passive · Bladed | Never Step Back or Crowd Is a Wall | The first time your Strike hits each foe in a fight, it's Bleeding. Let us see if he bleeds. |
 | II | **Crowd Is a Wall** | Passive | Naked Instrument or Break the Ground | +1 Defense for each foe at Close to you past the first, up to +2. They get in each other's way. |
