@@ -103,7 +103,7 @@ const srv = http.createServer((q, s) => {
     }, [nodes, form, loadout, more]);
     await p.reload(); await p.waitForTimeout(300);
     await p.locator('#ksbd-creator .kc-step').nth(1).click(); // any press saves the build as the page now reads it
-    const out = await p.evaluate(key => { const s = JSON.parse(localStorage[key]), h = Object.values(JSON.parse(localStorage['ksbd-play-roster-v1'] || '{}')).find(x => x.name === 'Old Hand'); return { nodes: s.nodes, form: s.form, loadout: s.loadout, newRoads: s.newRoads, newWeb: s.newWeb, newRings: s.newRings, newSea: s.newSea, newPoint: s.newPoint, newWings: s.newWings, newMoon: s.newMoon, newFlake: s.newFlake, newOak: s.newOak, newSpiral: s.newSpiral, newBow: s.newBow, newEight: s.newEight, oldFist: s.oldFist, newRain: s.newRain, newStairs: s.newStairs, newPalms: s.newPalms, newShard: s.newShard, newPlant: s.newPlant, newEyes: s.newEyes, gave: s.gave, gaveNote: s.gaveNote, newSwings: s.newSwings, play: h && { form: h.form, clan: h.clan, abil: h.abil, actions: h.plan.actions.map(x => x.name) } }; }, key);
+    const out = await p.evaluate(key => { const s = JSON.parse(localStorage[key]), h = Object.values(JSON.parse(localStorage['ksbd-play-roster-v1'] || '{}')).find(x => x.name === 'Old Hand'); return { nodes: s.nodes, form: s.form, loadout: s.loadout, newRoads: s.newRoads, newWeb: s.newWeb, newRings: s.newRings, newSea: s.newSea, newPoint: s.newPoint, newWings: s.newWings, newMoon: s.newMoon, newHeart: s.newHeart, newFlake: s.newFlake, newOak: s.newOak, newSpiral: s.newSpiral, newBow: s.newBow, newEight: s.newEight, oldFist: s.oldFist, newRain: s.newRain, newStairs: s.newStairs, newPalms: s.newPalms, newShard: s.newShard, newPlant: s.newPlant, newEyes: s.newEyes, gave: s.gave, gaveNote: s.gaveNote, newSwings: s.newSwings, play: h && { form: h.form, clan: h.clan, abil: h.abil, actions: h.plan.actions.map(x => x.name) } }; }, key);
     await c.close(); return out;
   };
   const full = ['root', 'Chariot Sprint', 'Never Tires', 'Run It Down', 'Herd Sense', 'Close and Pin', 'Without Harm', 'Quelling Finger', 'Quarry Taken', 'Constitution', 'Hardship', 'Store the Breath', 'Evil-Quelling Fist', 'cap'];
@@ -220,12 +220,19 @@ const srv = http.createServer((q, s) => {
   old = await oldSave({ [FS]: ARMS }, FS); A.deepEqual(old.nodes[FS], ARMS); A.equal(old.newFlake, false); // one whole arm, across the ring, and out to the next tip
   A.deepEqual((await oldSave({ [FS]: ['root', 'High Ground Always', 'Weightless Blade', 'Snow Settles', 'Descend'] }, FS)).nodes[FS], ['root', 'Descend']); // two on the ring can't hold each other up
   A.deepEqual((await oldSave({ [FS]: ['root', 'Descend', 'Fall on Them', "Wind's Ear", 'Weightless Blade', 'Flight'] }, FS)).nodes[FS], ['root', 'Descend', 'Fall on Them', "Wind's Ear", 'Weightless Blade']); // right round the ring, but no tip without its arm
-  // Sword Souls as a rain of swords (31 December 2026): the Form stays, and so does what Blades That Drink needs. Each sword opens the two below it
-  const SS = 'Sword Souls', MB = 'Murderous Blade', FALL = ['root', 'Spinning Ward', 'Quick Whistle', 'Red God', 'Drive Into the Sea', 'Blades in Orbit', 'Woven Steel', 'Turn All Edges', 'Crushing Weight', 'cap'];
+  // Murderous Blade as a heart (31 December 2026): the same, and Taste stays for whoever needs it in Demon Flips the Cart, with its new way in
+  const MB = 'Murderous Blade', THROUGH = ['root', 'Blood Price', 'Red Mouth', 'Frenzy', 'Soul Draw', 'Feed the Blade', 'Feed Now', 'Thirsting Steel', 'Fading Flame', 'cap'];
+  old = await oldSave({ [MB]: ['root', 'Taste', 'Soul Draw', 'Deep Cut', 'Bloodhound'] }, MB, ['t:' + MB + ':Deep Cut'], { heart: undefined });
+  A.deepEqual(old.nodes[MB], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newHeart, true); A.equal(old.play.form, 'Drinking Edge');
+  old = await oldSave({ [MB]: ['root'] }, MB, [], { heart: undefined }); A.equal(old.newHeart, false);
+  old = await oldSave({ [MB]: THROUGH }, MB); A.deepEqual(old.nodes[MB], THROUGH); A.equal(old.newHeart, false); // two keystones open the capstone
+  A.deepEqual((await oldSave({ [MB]: ['root', 'Starve the Blade', 'Taste', 'Red Mouth', 'Wicked Reputation'] }, MB)).nodes[MB], ['root', 'Starve the Blade', 'Red Mouth']); // no vein between them
+  // Sword Souls as a rain of swords (31 December 2026): the Form stays. Each sword opens the two below it
+  const SS = 'Sword Souls', FALL = ['root', 'Spinning Ward', 'Quick Whistle', 'Red God', 'Drive Into the Sea', 'Blades in Orbit', 'Woven Steel', 'Turn All Edges', 'Crushing Weight', 'cap'];
   old = await oldSave({ [SS]: ['root', 'Quick Whistle', 'A Lifted Hand', 'Ride the Blade', 'Drive Into the Sea'] }, SS + '::Ride the Blade', ['t:' + SS + ':Drive Into the Sea'], { rain: undefined });
   A.deepEqual(old.nodes[SS], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newRain, true); A.equal(old.play.form, 'Answering Blade');
-  old = await oldSave({ [SS]: ['root', 'Death Poetry', 'Scatter the Field', 'Hungry Steel'], [MB]: ['root', 'Taste', 'Blades That Drink'] }, SS, [], { rain: undefined });
-  A.deepEqual(old.nodes, { [SS]: ['root', 'Death Poetry', 'Scatter the Field'], [MB]: ['root', 'Taste', 'Blades That Drink'] }); A.equal(old.newRain, true);
+  old = await oldSave({ [SS]: ['root', 'Death Poetry', 'Scatter the Field', 'Hungry Steel'], [MB]: ['root', 'Taste', 'Blades That Drink'] }, SS, [], { rain: undefined, heart: undefined });
+  A.deepEqual(old.nodes, { [SS]: ['root'], [MB]: ['root'] }); A.equal(old.newRain, true); // Blades That Drink needed Scatter the Field until the heart
   old = await oldSave({ [SS]: ['root'] }, SS, [], { rain: undefined }); A.equal(old.newRain, false);
   old = await oldSave({ [SS]: FALL }, SS); A.deepEqual(old.nodes[SS], FALL); A.equal(old.newRain, false); // two great swords open the capstone
   A.deepEqual((await oldSave({ [SS]: ['root', 'Death Poetry', 'Red God', 'Many Edges'] }, SS)).nodes[SS], ['root', 'Death Poetry']); // not below it
@@ -239,12 +246,12 @@ const srv = http.createServer((q, s) => {
   old = await oldSave({ [DS]: UPWARD }, DS); A.deepEqual(old.nodes[DS], UPWARD); A.equal(old.newShard, false); // up, sideways twice, and two keystones open the capstone
   A.deepEqual((await oldSave({ [DS]: ['root', 'Turn the Word', 'Hardness', 'Thirty Thousand Years', 'Adamant'] }, DS)).nodes[DS], ['root', 'Turn the Word']); // three that only touch each other
   A.deepEqual((await oldSave({ [DS]: ['root', 'Thrown Skin', 'Shatter the Blade', 'Weight of the World'] }, DS)).nodes[DS], ['root', 'Thrown Skin', 'Shatter the Blade', 'Weight of the World']);
-  // Pattram Sword Hand's oak (the same day): the Form stays, and so does First Blood for Murderous Blade
+  // Pattram Sword Hand's oak (the same day): the Form stays. Murderous Blade needed First Blood until it became a heart, so both start over
   const PS = 'Pattram Sword Hand', LIMBS = ['root', 'First Blood', 'A Few Serious Blows', 'Kill to Rest', 'Terrible Sight', 'Train Until You Vomit', 'Last Strength', 'Three Monks', 'Two Blows, One Breath', 'cap'];
   old = await oldSave({ [PS]: ['root', 'First Blood', 'Blood Before Breakfast', 'Part Flesh', 'Disarming Chop'] }, PS, ['t:' + PS + ':Disarming Chop'], { oak: undefined });
   A.deepEqual(old.nodes[PS], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newOak, true); A.equal(old.play.form, 'Sword Hand');
-  old = await oldSave({ [PS]: ['root', 'First Blood', 'Part Flesh'], 'Murderous Blade': ['root', 'Scent of Blood', "Killer's Appetite"] }, PS, [], { oak: undefined });
-  A.deepEqual(old.nodes[PS], ['root', 'First Blood']); A(old.nodes['Murderous Blade'].includes("Killer's Appetite"), 'the appetite stays'); A.equal(old.newOak, true);
+  old = await oldSave({ [PS]: ['root', 'First Blood', 'Part Flesh'], 'Murderous Blade': ['root', 'Scent of Blood', "Killer's Appetite"] }, PS, [], { oak: undefined, heart: undefined });
+  A.deepEqual(old.nodes[PS], ['root']); A.deepEqual(old.nodes[MB], ['root']); A.equal(old.newOak, true); A.equal(old.newHeart, true);
   old = await oldSave({ [PS]: ['root'] }, PS, [], { oak: undefined }); A.equal(old.newOak, false);
   old = await oldSave({ [PS]: LIMBS }, PS); A.deepEqual(old.nodes[PS], LIMBS); A.equal(old.newOak, false); // two limbs, a twig up to a third, and two keystones
   A.deepEqual((await oldSave({ [PS]: ['root', 'Low Oak Opening', "Killer's Stare", 'Exhausted Killer', 'Bare-Skin Killer'] }, PS)).nodes[PS], ['root', 'Low Oak Opening', "Killer's Stare", 'Exhausted Killer']); // a twig up, but not across

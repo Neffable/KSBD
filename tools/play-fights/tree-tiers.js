@@ -40,7 +40,7 @@ const srv = http.createServer((q, s) => {
       n += chips.length;
       for (const c of chips) { A.match(c.t, /^\+ .+\u00a0·\u00a0(I|II|III|IV|V)$/, t); A(c.over <= 0, name + ', ' + t + ': "' + c.t + '" spills ' + c.over + 'px'); }
     }
-    A(n > 50, 'only ' + n + ' upgrades found'); total += n;
+    A(n > 20, 'only ' + n + ' upgrades found'); total += n; // just that it found some: the reshaped trees fold most of theirs in
     // the picked box doesn't cover its own upgrades
     await pick('The Art of Cutting');
     await p.evaluate(() => document.querySelector('.kc-mnode.sel').scrollIntoView({ block: 'center', inline: 'center' }));
