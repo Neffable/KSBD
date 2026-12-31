@@ -445,7 +445,7 @@ CURRENT = re.compile(r"^\*\*(?:Current|Limb|Bones): (.+?)\*\*(?: \((.+?)\))?\.(?
 # Aguray Mat, whose last node needs any three of the others. The first node of a wing opens it, and so does the flower.
 PATH = re.compile(r"^\*\*Path: (.+?)\*\*(?: \((.+?)\))?\.(?: Keystone \*\*(.+?)\*\*\.|( Keystones at Tier IV\.))?$", re.M)
 STAGES, WINGS, PETALS = 0, 1, 2
-ANY_OF = re.compile(r"^Any (two|three) of (.+)$")
+ANY_OF = re.compile(r"^Any (two|three) of ([^+]+?)(?: \+ (.+))?$")  # an upgrade also names what it improves
 TOUCHING = re.compile(r"^A touching ability(?: \+ (.+))?$")  # Pankrash: what touches what is in the picture. An upgrade also names what it improves
 
 
@@ -468,7 +468,7 @@ def _needs(cell):
 def clans(body, where):
     """The clan table of the Shadow Arts: a clan, then what it does from Tier I, III and V."""
     rows = table(body[body.index("| Clan | Obsession |"):].split("\n\n")[0])
-    _need(rows and rows[0] == ["Clan", "Obsession", "From Tier III", "At Tier V"], where, "the clan table")
+    _need(rows and rows[0] == ["Clan", "Obsession", "The Habit Deepens", "Nothing Else Left"], where, "the clan table")
     out = []
     for name, first, third, fifth in rows[1:]:
         m = re.match(r"\*(.+?)\.\*\s+(.+)$", first)
@@ -568,7 +568,7 @@ def parse_trees(docs, fname, kind):
                 if anyof:  # so many nodes of one ring, whichever they are
                     ring = next((i for i, b in enumerate(branches) if b["name"] == anyof.group(2)), None)
                     _need(t.get("rings") and ring is not None, where, f"the ring that {n['name']} needs, further up")
-                    n["any"], n["needs"] = {"n": COUNTS[anyof.group(1)], "b": ring}, _needs("Form")
+                    n["any"], n["needs"] = {"n": COUNTS[anyof.group(1)], "b": ring}, _needs(anyof.group(3) or "Form")
                 touching = TOUCHING.match(plain(needs))
                 if touching:
                     n["touch"] = t["flake"] = True
@@ -955,9 +955,9 @@ def parse_equipment(docs):
     text = read(docs, "equipment.md")
     secs = dict(sections(text, 2))
     sizes = []
-    for size, ex, hit, edge, also in table(secs["Weapons"])[1:]:
+    for size, ex, hit, edge in table(secs["Weapons"])[1:]:
         sizes.append({"name": plain(size), "examples": plain(ex), "edge": int(edge.replace("+", "")),
-                      "hit": int(hit.replace("+", "")), "also": plain(also) if also.strip() != "—" else ""})
+                      "hit": int(hit.replace("+", ""))})
     tags = [{"name": plain(t), "text": plain(e)} for t, e in table(secs["Weapon tags"])[1:]]
     _need("Attack tags" in secs, "equipment.md", "the Attack tags section")
     atags = [{"name": plain(t), "text": plain(e)} for t, e in table(secs["Attack tags"])[1:]]
@@ -1089,7 +1089,7 @@ def _compact_layout(L, shapes, name=""):
     out = {
         "w": L["w"], "h": L["h"],
         "boxes": {k: [r(b["x"]), r(b["y"]), r(b["w"]), r(b["h"])] for k, b in L["boxes"].items()},
-        "chips": {k: [r(c["x"]), r(c["y"]), r(c["w"]), r(c["h"]), c["host"]] for k, c in L["chips"].items()},
+        "chips": {k: [r(c["x"]), r(c["y"]), r(c["w"]), r(c["h"]), c["host"]] + ([c["lines"], c["pill"]] if c.get("pill") else []) for k, c in L["chips"].items()},
         "edges": [[e["from"], e["to"], 1 if e["dotted"] else 0, 1 if e["gold"] else 0,
                    shapes.compact(e["d"])] for e in L["edges"]],
         "rows": [[x["tier"], r(x["y"]), r(x["h"])] for x in L["rows"]],

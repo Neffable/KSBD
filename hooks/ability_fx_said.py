@@ -481,16 +481,11 @@ SAID = {
     "Its Guard drops by your Tier instead of 1": [A(guardDrop="T")],
     # what an upgrade of these once did is part of them now, some of it from a later Tier. play.js keeps
     # what a technique in your loadout gives all the time (lasts() there)
-    "From Tier II, the foe you Pressed also loses 2": [P("trig", on="pressHit", what="drain", n=2, once="turn", **iff("tier:2"))],
-    "From Tier II, when your focus breaks after that, you can spend 2 Flame and your interrupt to get it back at once":
-        [{"x": "int", "on": "focus", "who": "self", "do": [{"e": "focus"}], "cost": 2, "from": 2}],
-    "From Tier III, foes you've Pacified can't use interrupts against you": [P("noInt", n=1, **iff("mySt:Pacified", "tier:3"))],
-    "From Tier III, it reaches Medium and ignores cover": [rider("Two-Point Blow", reach=2, ignCover=1, **iff("tier:3"))],
+    "Two-Point Blow reaches Medium and ignores cover": [rider("Two-Point Blow", reach=2, ignCover=1)],
     "Your Unarmed Strikes deal extra damage equal to half your Tier (rounded up) to a foe that hasn't acted yet this round":
         [P("edge", n="hT", on="strike", tag="Unarmed", **iff("notActed"))],
-    "From Tier III, if you made no Strike on your last turn, your limit is 2 Flame higher this turn": [tag("heldBreath", **iff("tier:3"))],
-    "From Tier III, your own life counts too: once a fight, when the damage you do to yourself with Ki Rata would drop you, you're left at 1 HP instead, and Dazed until the end of your next turn":
-        [tag("nineStrikes", once="fight", **iff("tier:3"))],
+    "Once a fight, when the damage you do to yourself with Ki Rata would drop you, you're left at 1 HP instead, and Dazed until the end of your next turn":
+        [tag("nineStrikes", once="fight")],
     "If it hits and the target lives, its heart stops for a beat at the end of its next turn: it takes damage equal to three times your Tier, ignoring Armor":
         [rider("Ten-Point Blow", heart="3T")],
     "If it drops the target, you can make the same blow again at another foe in reach, just as hard, and keep going while each blow drops its target": [tag("doubling")],
@@ -512,8 +507,6 @@ SAID = {
     "On a turn when you don't use your Press, your Strike throws one more palm": NOTE,  # restrained() in play.js
     "Once it has, your Press is spent for the turn": NOTE,
     "Your Strikes can also leave a foe alive and beaten instead of dead, and one you make this way at a bloodied foe gets +1 boon": [tag("mercy")],  # boons() gives the boon
-    "From Tier V, you can use it twice a fight":
-        [rider("Breaking Day", uses=2, **iff("tier:5"))],
     "You can't be Dazed, Pacified or given Hatred": [P("immune", st=["Dazed", "Pacified", "Hatred"])],
 
     # ---- Krayu Mat and Aguray Mat
@@ -521,16 +514,13 @@ SAID = {
     # Law in the Bones, Petal Shield and Stiff Sadness are in play.js (nameBreaker, stiffen and an action of
     # its own), by the name of the node. What an upgrade once did is part of its technique now, some of it from
     # a later Tier. play.js keeps what a technique in your loadout gives all the time (lasts() there)
-    "From Tier II, this counts against every Legend too": [P("edge", n=1, on="strike", **iff("legend", "!higher", "tier:2"))],
-    "From Tier III, if both rolls would hit, add your Tier to the damage": [rider("Twin Soul Form", bothDmg="T", **iff("tier:3"))],
+    "If both rolls of Twin Soul Form would hit, add your Tier to the damage": [rider("Twin Soul Form", bothDmg="T")],
     "Your Strikes also count as divine against the dead, anything raised or bound by the Art, and anything bigger than you or of a higher Tier": [tag("divineDead")],
     "Divine Strikes deal +Tier damage and ignore Scale": [tag("divineDeep"), P("ignScale", n=1, on="strike", **iff("higher"))],
     "Once a round, while your Wings show, when a foe at Short or closer hits you, fold a wing in front of you":
         [dict(x="int", on="hit", who="self", k="strike", once="round", do=[dict(e="cut", n="T+shown")], **{"if": ["shown:1", "aWithin:1"]})],
     "Take less damage, equal to your Tier plus the number of stages showing": NOTE,
-    "From Tier II, it reaches allies at Short and gives half your Tier more (round up)": [tag("petal2")],
-    "From Tier III, it reaches Medium": [frider("Pyre", on="foes", set={"r": 2}, **iff("tier:3"))],
-    "From Tier III, your Strikes also get +2 damage while a quarter or more of your maximum HP is burned away": [P("edge", n=2, on="strike", **iff("burnt", "tier:3"))],
+    "Your Strikes get +2 damage while a quarter or more of your maximum HP is burned away": [P("edge", n=2, on="strike", **iff("burnt"))],
     "Your next Strike this fight also counts as Declared, and a miss loses only 1 Flame": [tag("griefFire")],
     "Once a fight, when an ally at Close is defeated or you're first bloodied, the next time you burn your soul costs nothing": [tag("stiff")],
     "Once a round, when a foe hits you or an ally at Close, burn your soul for your Tier to halve the damage":
@@ -568,15 +558,9 @@ SAID = {
     "Your Strikes ignore the Armor of objects and features": NOTE,
     "When your Strike hits a foe, it also destroys one feature next to it": [P("breakFeat", on="strike", types=["cover", "high", "difficult"])],
     "Your Strikes deal +2 damage to a foe whose Armor you've lowered this fight, or that has none": [P("edge", n=2, on="strike", **iff("tBare"))],
-    "From Tier II, it's +2": [P("startF", n=1, **iff("tier:2"))],  # First Blood
-    "From Tier II, they deal their damage straight past vigor": [P("pastVig", n=1, on="strike", **iff("tier:2"))],
-    "From Tier III, it's by 2": [P("sunder", n=1, on="strike", **iff("tier:3"))],
-    "From Tier III, so does your first Strike against each new foe": [P("edge", n="T", on="strike", **iff("tNew", "!first", "tier:3"))],
+    "Your Strikes deal their damage straight past vigor": [P("pastVig", n=1, on="strike")],
+    "Your first Strike against each new foe also deals extra damage equal to your Tier": [P("edge", n="T", on="strike", **iff("tNew", "!first"))],
     "If your Press and Strike both hit the same foe in one turn, the Strike deals +2 damage": [P("dmg", n=2, on="strike", **iff("tPressed"))],
-    "From Tier III, while bloodied, your Unarmed Strikes get +1 to hit": [P("hit", n=1, on="strike", **iff("tag:Unarmed", "bloodied", "tier:3"))],
-    "From Tier V, keep going while each one drops, up to your Tier Strikes in all": [rider("Terrible Sight", set={"chain": "T"}, **iff("tier:5"))],
-    "From Tier V, a foe it drops can't be Rescued or return, and you get a breath back for it even if you have some left":
-        [rider("Sever Rock", noReturn=1, breathBack=1, **iff("tier:5"))],
     "Your first Strike each fight deals extra damage equal to your Tier": [P("edge", n="T", on="strike", **iff("first"))],
     "A Strike that costs 2 breaths, and you need both": [A(kind="strike", breaths=2)],
     "It deals extra damage equal to your Tier, and if it hits, the target has no Armor for the rest of the fight": [A(dmg="T", sunderAll=1)],
@@ -584,7 +568,6 @@ SAID = {
     "While you're winded, your Strikes that are both Unarmed and Bladed deal +2 damage": [P("edge", n=2, on="strike", tag="Unarmed + Bladed", **iff("winded"))],
     "The second gives no Flame": [A(dry2=1)],
     "Once a fight, stop for a drink: gain 2 Contempt": [me("contempt", 2)],
-    "From Tier II, once an adventure, buy a favour from somebody in office with no roll: a gate opens, or a magistrate looks the other way": STORY,
     "They'll want one back": STORY,
     "A foe you've knocked Prone needs an action, not its free move, to stand": [tag("heel")],
 
@@ -595,11 +578,9 @@ SAID = {
         [tag("headCrit"), P("edge", n=2, on="strike", **iff("headMove"))],
     "When your body falls, your head doesn't (below)": NOTE,
     "A Strike at Close with your head": [A(kind="strike", close=1)],
-    "From Tier II, it also ignores cover, pushes the target one band, and can destroy one feature at Close: a door, a pillar, a temple wall":
-        [rider("Headbutt", ignCover=1, push=1, breakFeat="cover", **iff("tier:2"))],
-    "From Tier III, Skull Charge also knocks Prone a second foe at Close to the target": [rider("Skull Charge", nearSt=["Prone"], **iff("tier:3"))],
+    "Headbutt also ignores cover, pushes the target one band, and can destroy one feature at Close: a door, a pillar, a temple wall":
+        [rider("Headbutt", ignCover=1, push=1, breakFeat="cover")],
     "While Skull Charge is in your loadout, a Rush doesn't leave you Overextended": [tag("steadyRush")],
-    "From Tier V, Forehead Beam hits as a Burst": [rider("Forehead Beam", area="burst", **iff("tier:5"))],
     # the counter-Strike itself is in play.js: stoneBrow, counterDmg
     "When you win a clash with a foe at Close, your counter-Strike is a Headbutt, so it ignores Armor": [tag("stoneBrow")],
     "It deals your Tier in extra damage": NOTE,
@@ -609,14 +590,11 @@ SAID = {
     "When your head stops all or part of a Strike from Close, the attacker takes half your Tier in damage (round up)": [tag("scalp")],
     "A good blow aims for the head": NOTE,
     "If the Strike's total was 15 or more, you take no damage from it": [tag("flatStuds")],
-    "From Tier III, when a Strike with a weapon meets your head and deals no damage, the weapon breaks: that foe's Strikes deal 2 less damage for the rest of the fight":
-        [tag("browBreak", **iff("tier:3"))],
+    "When a Strike with a weapon meets your head and deals no damage, the weapon breaks: that foe's Strikes deal 2 less damage for the rest of the fight":
+        [tag("browBreak")],
     "A foe has one weapon to break": NOTE,
     "They always take half": NOTE,
-    "From Tier III, when you lose a clash, the counter-Strike meets your head and deals no damage": [tag("brow", **iff("tier:3"))],
     "You can't be surprised, and you act normally in the first round of an ambush": NOTE,
-    "From Tier II, Read the Heart works on a foe in a fight too, and your first attack against it gets +1 boon":
-        [trig("fightStart", "readFoe", **iff("tier:2")), P("boon", n=1, on="attack", **iff("tRead", "tNew"))],
     "Your meridians are closed to everyone but you": NOTE,
     "You can't be Sealed, Stunned or Pacified": [P("immune", st=["Sealed", "Stunned", "Pacified"])],
     "While you're just a head, you can shout at the end of the round instead": [tag("headShout")],
@@ -627,11 +605,8 @@ SAID = {
     "While you're just a head, you can also Strike a foe your teeth can reach at the end of the round": [tag("headWeeks")],
 
     # ---- Demon Flips the Cart
-    "From Tier II, thrown objects reach Medium": [P("reach", n=2, on="strike", **iff("tier:2"))],
-    "From Tier III, once a fight, an ally at Close eats with you, and you both regain HP equal to your Tier": NOTE,  # eatMeal in play.js
-    "From Tier III, while the fire is lit, a foe that Rushes you bounces off: its Press does nothing, and it falls Prone": NOTE,  # bouncesOff
-    "From Tier III, a foe at Close that misses you takes half your Tier in damage too (rounded up)": [P("trig", on="missed", what="hurtSrc", n="hT", **iff("close", "lit", "tier:3"))],
-    "From Tier II, each foe Burning Sweat hurts also loses 1 Guard, as if you'd hit it with a Press": [P("frider", to="Burning Sweat", on="foes", set={"guard": 1}, **iff("tier:2"))],
+    "Thrown objects reach Medium": [P("reach", n=2, on="strike")],
+    "While the fire is lit, a foe at Close that misses you takes half your Tier in damage (rounded up)": [P("trig", on="missed", what="hurtSrc", n="hT", **iff("close", "lit"))],
     "While Burning Sweat is in your loadout and the fire is lit, you can't be Weakened or Poisoned": [P("immune", st=["Weakened", "Poisoned"], **iff("lit"))],
     "When the fire eats you, every foe at Close takes damage equal to your Tier": NOTE,  # burnFuel
     # The furnace: "fireEdge" is the fire's damage. Lighting it, Fuel, meals, what the fire takes, the strength it
@@ -648,7 +623,6 @@ SAID = {
         [trig("drop", "heap", 1, **iff("close"))],
     "While the fire is lit, nothing can push you or knock you Prone": [P("immune", st=["push", "Prone"], **iff("lit"))],
     "If one does, you come back at half HP instead of a quarter": STORY,
-    "From Tier II, so does the first Strike against you each round from a foe at Close": [P("curseIn", n=1, once="round", **iff("aClose", "isStrike", "lit", "tier:2"))],
 
     # ---- Flying Snow
     "Areas can't target you unless you're at their centre": [tag("noArea")],
@@ -680,12 +654,10 @@ SAID = {
     "When your crash hits, you're light again at once": [tag("lightAgain")],
     "You hear anything that moves within Long, so Concealed foes there get no boon against you": [tag("windEar")],
     "On your first turn each fight it covers three, and can give you 3 Drift": [P("freeMove", n=3, **iff("openTurn")), tag("farStart")],
-    "From Tier II, it ignores Withdraw": [P("freeWithdraw", n=1, **iff("tier:2"))],  # Fingertip Push
     "Once a fight, it costs no action": [frider("Leap the Field", freeOnce=1)],
-    "From Tier II, it's made at the target's Guard - 2": [rider("Descend", guardMinus=2, **iff("tier:2"))],
-    "At Tier V, the main target is also Stunned": [rider("Avalanche", mainSt=["Stunned"], **iff("tier:5"))],
-    "From Tier III, when you crash on a foe who is really below you, because you're in the air or on high ground, the crash deals extra damage equal to half your Tier (rounded up)":
-        [P("dmg", n="hT", on="strike", **iff("crash", "overhead", "tier:3"))],
+    "Descend is made at the target's Guard - 2": [rider("Descend", guardMinus=2)],
+    "When you crash on a foe who is really below you, because you're in the air or on high ground, the crash deals extra damage equal to half your Tier (rounded up)":
+        [P("dmg", n="hT", on="strike", **iff("crash", "overhead"))],
     "Once a fight, leap at a foe within Short, ignoring Withdraw, gain 2 Drift, then crash on it from high ground":
         [dict(x="atk", atk={"kind": "strike", "weight": 1, "leapIn": 1, "if": ["adrift"]})],
 
@@ -694,10 +666,8 @@ SAID = {
     "Once a fight, an arrow close enough to brush the lashes: a foe you've judged, at any range your bow reaches, is Blinded":
         [A(kind="gambit", st=["Blinded"], **iff("tJudged"))],
     "Only a hit that deals damage of three times your Tier or more costs you Hold": NOTE,  # play.js, jolted()
-    "From Tier II, once a fight, a hit like that doesn't either": NOTE,
     "While you hold a draw, your free move ignores Withdraw, so you can step back from a foe at Close and keep your Hold": [P("freeWithdraw", n=1, **iff("holding"))],
     "From Hold 2, your drawn Strike ignores cover and Armor": NOTE,  # play.js, drawnGives()
-    "From Tier III, your drawn Strikes also deal their damage straight past vigor": [P("pastVig", n=1, on="strike", **iff("drawn", "tier:3"))],
     "From Hold 3, they can't be clashed, and no one can use an interrupt against them":
         [P("noInt", n=1, on="strike", **iff("drawn:3")), P("cantClash", n=1, on="strike", **iff("drawn:3"))],
     "Once a fight, when a drawn Strike at Hold 3 or more misses, the arrow turns in the air: roll it again": [P("reroll", n=1, once="fight", **iff("drawn:3"))],
@@ -710,8 +680,6 @@ SAID = {
         [dict(x="int", on="foeMove", who="self", once="fight", do=[dict(e="strike")], **iff("tJudged"))],
     # play mode knows who is Guilty; "anyone else who abuses" is the GM's to say
     "+Tier damage against Guilty foes, and against anyone else who abuses those under their power": [P("dmg", n="T", on="strike", **iff("tGuilty"))],
-    "From Tier II, you aim by the life in things: darkness, smoke, fog, concealment and being Blinded never curse your Bow attacks": [tag("lifeAim", **iff("tier:2"))],
-    "From Tier III, a Strike with it counts as Declared, and it can't miss, so it never costs you your Flame": [tag("arrowDeep", **iff("tier:3"))],
     "In a rest, purify one arrow speaking a name; it can't miss that creature": [trig("fightStart", "ask", ask="arrow")],
     "When a fight starts, loose an arrow high over one band with no foe in it": [trig("fightStart", "ask", ask="loose")],
     "The first foe to enter that band takes a Strike from you as if you'd wagered its Guard (no Flame spent), with Tyrant's Bane if you know it": NOTE,
@@ -721,7 +689,6 @@ SAID = {
     "A Press with the bow at Medium, then move one band": [A(kind="press", reach=2, hitMove=1)],
     "In Drawn Breath, your Strike this turn counts as Hold 1": NOTE,  # play.js, quickN()
     "It can still spend an action to Sprint": NOTE,
-    "From Tier II, it counts as Hold 2": NOTE,
     "For when the knight must act now": NOTE,
     "At the start of a fight, no foe can begin Concealed within Medium of you or an ally": [trig("fightStart", "bell")],
     "When a foe attacks you or an ally within Medium of you, your next Bow Strike against it gets +2 damage, until the end of your next turn":
@@ -733,7 +700,7 @@ SAID = {
     "Once a round, when a foe's Strike hits you and takes no HP, you get a clear moment": [tag("gotIn")],
     "Fire, frost, floods and broken ground are only weather: hazards never hurt you, nothing on the ground slows you, and you can't be pushed":
         [tag("nohaz"), P("nodiff", n=1), P("immune", st=["push"])],
-    "From Tier II, a wound that takes no more HP than half your Tier (rounded up) doesn't mark you": [tag("eyeCalm", **iff("tier:2"))],
+    "A wound that takes no more HP than half your Tier (rounded up) doesn't mark you": [tag("eyeCalm")],
     "The eye still hurts you for it": NOTE,
     "If you're unmarked, the first Strike you hit with on your turn counts your Clarity twice": [tag("eyeClean")],
     "While your Clarity is 2 or more, you can't be Weakened or Blinded": [P("immune", st=["Weakened", "Blinded"], **iff("clarity:2"))],
@@ -741,34 +708,25 @@ SAID = {
     "Each point of Clarity makes your Strikes crit 1 lower: on 19+ at 1, 18+ at 2, 17+ at 3, and so on": [tag("eyeCrit")],
     "When the eye hurts you, the next Strike you hit with deals twice that much extra damage": [tag("eyeSore")],
     "Only the last hurt counts": NOTE,
-    "From Tier V, the first time in a fight you use it with a Clarity of 3 or more, it can't miss, and it needs no Exposed foe": [tag("eyePerfect", once="fight", **iff("tier:5"))],
     "Once a fight, learn a foe's Defense, Guard and Armor": [P("foe", r=9, learn="flaw")],
     "Your first attack against it gets +1 boon": [hexed("foe", 9, "fight", P("boonIn", n=1, uses=1, **iff("@me")))],
     "Only while your Clarity is 2 or more": [A(kind="gambit", **iff("clarity:2"))],
     "The target is Exposed to you alone, until the end of your next turn": [A(kind="gambit", openMine=1)],
     "When a foe's attack makes the eye hurt you, that foe loses the same HP": [tag("eyeGive")],
     "Armor doesn't count": NOTE,
-    "From Tier III, when you miss a foe and the eye hurts you for it, that foe loses the same HP too": [tag("eyeMirror", **iff("tier:3"))],
+    "When you miss a foe and the eye hurts you for it, that foe loses the same HP too": [tag("eyeMirror")],
     "You see through illusions, disguises and concealment": [tag("seeHidden")],
     "You can't be Pacified, and you're immune to Hatred": [P("immune", st=["Pacified", "Hatred"])],
     "A power that would change your body or mind for good (a curse, a transformation, a rewritten memory) only makes a small change that fits who you are": STORY,
     "You and the GM choose it": STORY,
     "It can't touch what you gave up yourself": STORY,
-    "From Tier III, they see what you see: the target also takes damage equal to twice your Clarity, and Armor doesn't count": [tag("eyeShow", **iff("tier:3"))],
     "For the rest of the fight, your first attack each round against it gets +1 boon": [P("boon", n=1, on="attack", **iff("by:Strike the Imperfection", "tRound"))],
     "Once a round, when the eye would hurt you, put the pain off until the end of your next turn": [tag("eyeKnown", once="round")],
     "If you hit with a Strike before then, you lose only half as much (rounded down)": NOTE,
     "You can't put off another pain while one is waiting": NOTE,
-    "From Tier III, once a fight, you can spend an action to speak one plain truth: every illusion and charm within Short ends, and every Concealed foe there is no longer Concealed":
-        [tag("truth", **iff("tier:3"))],  # a button of its own in play.js
     "Once a fight, ignore the effect of the Art on you": NOTE,
     "Once a fight, when the eye would hurt you, shut it: you lose no HP, and your Clarity is 0 until your next turn": [tag("eyeShut", once="fight")],
-    "From Tier II, it also clears one status from you": [trig("turnEnd", "clear", 1, **iff("noAttackNow", "hasBad", "tier:2"))],
     "When you spend a turn without attacking, you get a clear moment": [trig("turnEnd", "eyeClear", 1, **iff("noAttackNow"))],
-    "From Tier III, it works even if you moved": [tag("stillKeeps", **iff("tier:3"))],
-    "From Tier V, once you've used it, once a round when you're hit, double your Armor against that hit": [P("armorX", n=2, once="round", **iff("usedInt:Pure Vessel", "tier:5"))],
-    "From Tier V, once it has healed you, you can choose a Clarity of 4 for the rest of the fight": [tag("eyeFour", **iff("tier:5"))],
-    "From Tier V, you can use it once on each foe, not once a fight": [rider("See the Flaw", eachFoe=1, **iff("tier:5"))],
 
     # ---- The Shadow Arts ("fresh:X": nobody in this fight has seen trick X yet, or it's your own
     # clan's; "first" is what a fresh trick with a button of its own adds to it)
@@ -779,21 +737,18 @@ SAID = {
     # a button (Bat Glide, Fox Whisper, Scorpion Wire) change what the clan does for free, in play.js
     "Spider: after you Strike, you can climb one band away, ignoring Withdraw": [tag("climbOff", **iff("clan:Spider"))],
     "Moth: once a round, when an attack misses you, you can drift one band, ignoring Withdraw": [tag("mothDrift", **iff("clan:Moth"))],
-    "Move one band through darkness, or two from Tier II, and become Concealed": [me("move", "leap"), me("conceal")],
-    "Bat: your free glide covers as far, and the Strike after it deals your whole Tier in extra damage, not half": NOTE,
-    "From Tier II, Viper: the first Strike each round by a foe you've Poisoned takes a curse": [tag("secondVenom", **iff("clan:Viper", "tier:2"))],
-    # (and what a trick with a button gives all the time, from Tier II, is in clanSetup() there too)
-    "From Tier II, Toad: the first foe to hit you from Close each round takes damage equal to your Tier, less its Armor": NOTE,
+    "Move one band through darkness and become Concealed": [me("move", "leap"), me("conceal")],
+    "Bat: the Strike after your free glide deals your whole Tier in extra damage, not half": NOTE,
+    # (and what a trick with a button gives your own clan all the time is in clanSetup() there too)
     "Fox: your free voice does this too, so it costs no action": NOTE,
-    "From Tier II: the first time each foe hears it in a fight, you can also move it one band towards the voice": NOTE,
+    "The first time each foe hears Fox Whisper in a fight, you can also move it one band towards the voice": NOTE,
     "Scorpion: the first time your clan's traps catch each foe, they deal your whole Tier, not half": NOTE,
-    "From Tier II: once a round, when an attack misses you, you become Concealed": [trig("missed", "conceal", once="round", **iff("!concealed", "tier:2"))],
+    "Once a round, when an attack misses you, you become Concealed": [trig("missed", "conceal", once="round", **iff("!concealed"))],
     "First time: your next Strike this turn deals +Tier damage": [P("first", add=[me("nextHit", "T")])],
     "Once a fight, mimic a voice: a foe within Medium who hears it acts against its own ally (clash of wills to resist)": [P("foe", r=2, contest=1, turncoat=1)],
     "First time: it also loses 2 Flame": [trig("strikeHit", "drain", 2, **iff("tFlame", "fresh:Coated Edge"))],
     "Spit venom at a foe within Short: it's Poisoned": [P("foe", r=1, st=["Poisoned"])],
     "First time: it's also Blinded, but never the same foe twice in a fight": [P("first", on="foe", stFirst=["Blinded"])],
-    "From Tier II: you can't be Poisoned or Disarmed, and your Unarmed attacks can be Bladed": NOTE,
     "A Strike against a Poisoned foe that deals double damage and uses up the poison":
         [P("atk", atk={"kind": "strike", "if": ["tSt:Poisoned"], "mult": 2, "useUp": "Poisoned"})],
     "That Strike doesn't poison the foe again": NOTE,
@@ -804,7 +759,6 @@ SAID = {
     "At the start of a fight, name an ally": [trig("fightStart", "ask", ask="partner")],
     "While you're both at Close to the same foe, you each get +1 Defense": [P("def", n=1, **iff("mateClose"))],
     "If you're alone, name a foe as your prey instead, and get this against it": [tag("prey")],
-    "From Tier II: +1 boon on attacks against foes at Close to an ally, or against your prey": [P("boon", n=1, on="attack", **iff("packOn", "tier:2"))],
     "Once a round, when a Strike against you is over, hit or miss, move one band, ignoring Withdraw":
         [dict(x="int", on="attacked", who="self", k="strike", once="round", do=[dict(e="after", what="move")])],
     "First time: your attack on that foe gets +1 boon": [P("boon", n=1, on="attack", **iff("mateAt", "fresh:Wolf's Partner"))],
@@ -816,16 +770,13 @@ SAID = {
     "A foe within Medium hears a voice it knows: it takes a curse on its next attack": [P("foe", r=2, curse=1)],
     "First time: it also looks round, and is Exposed, but never the same foe twice in a fight": [P("first", on="foe", stFirst=["Exposed"])],
     "First time: it also takes damage equal to your damage bonus": [P("first", on="trapFx", set={"dmg": "E"})],
-    "From Tier II: once a fight on each foe, descending onto it from high ground or a wall makes your Strike ignore Guard":
-        [P("ignGuard", n=1, on="strike", **iff("fromHigh", "foeNew:Moth Step", "tier:2"))],
+    "Once a fight on each foe, descending onto it from high ground or a wall makes your Strike ignore Guard":
+        [P("ignGuard", n=1, on="strike", **iff("fromHigh", "foeNew:Moth Step"))],
     "Once a fight, see through your Marked foe's eyes until your next turn and move its body one band (clash of wills to resist)":
         [P("foe", r=4, contest=1, puppet=1, noHit=1, need=["Marked"])],
     "Until then its attacks can't hit you either": NOTE,  # noHit
-    "From Tier II: you can have two foes Marked at once, and when one drops, Mark another":
-        [tag("twoMarks", **iff("tier:2")), trig("drop", "markFoe", **iff("tMarked", "tier:2"))],
-    "From Tier II: you can keep one more trap set": NOTE,
-    "From Tier II: you can't be Disarmed, and drawing or throwing a blade costs no action": [P("immune", st=["Disarmed"], **iff("tier:2"))],
-    "From Tier II: purging your poison takes two actions": NOTE,
+    "You can have two foes Marked at once, and when one drops, Mark another":
+        [tag("twoMarks"), trig("drop", "markFoe", **iff("tMarked"))],
     # the clans' secrets (the rest are written out in play.js: ability_fx.py, CODED)
     "Once a fight, a foe within Short weighs nothing until the end of its next turn: its Strikes deal half damage and it can't use its free move":
         [hexed("foe", 1, "next", P("halfOut", n=1, on="strike"), tag("noFree"))],
@@ -855,7 +806,6 @@ SAID = {
     "You command it out loud, with a word or a whistle, so this Form does nothing while you're Sealed": NOTE,
     "The first time you deal orbit damage each fight, one foe takes extra damage equal to half your Tier (rounded up)": [tag("orbitFirst", once="fight")],
     "Your weapon comes when you call: you can't be Disarmed": [P("immune", st=["Disarmed"])],
-    "From Tier II, a gesture commands your weapons as well as a word: being Sealed stops them only while you're also Immobile": [tag("gesture", **iff("tier:2"))],
     "You need no word and no gesture: being Sealed never stops your weapons": [tag("willAlone")],
     "In Answering Blade, your Strikes and Presses reach Medium":
         [P("reach", n=2, on="strike", **iff("form:Answering Blade")), P("reach", n=2, on="press", **iff("form:Answering Blade"))],
@@ -865,21 +815,19 @@ SAID = {
     "While you're flying, +1 Defense": [P("def", n=1, **iff("voice"))],
     "Your weapon is under your feet, so you fight with what's in your hands: no extra reach and no orbit damage": NOTE,
     "You command it the same way, so being Sealed grounds you": NOTE,
-    "From Tier III, you always count as having high ground": [P("high", n=1, **iff("form:Ride the Blade", "voice", "tier:3"))],
+    "You always count as having high ground": [P("high", n=1, **iff("form:Ride the Blade", "voice"))],
     "Many weapons circle you now, not one": NOTE,
     "Orbit damage hits every foe at Close, or one foe at Short if none is at Close": [tag("orbitMany")],
     "Your orbit damage is 2, not 1": [tag("orbitTwo")],
-    "From Tier IV, it hits one foe at Short as well as every foe at Close": [tag("orbitFar", **iff("tier:4"))],
     "In Answering Blade, Strikes from foes at Close deal 2 less damage to you": [P("dr", n=2, **iff("form:Answering Blade", "voice", "close"))],
     "Once a turn, when you drop a foe, your blade flies on: another foe at Short or closer takes damage equal to your Tier, minus Armor":
         [trig("drop", "poem", "T", once="turn")],
     "When your orbit damage hurts a mob, it cuts down one more body": [tag("orbitReap")],
     "Jagganoth's own secret: it needs his oath or his blade": STORY,
     "Your weapon bats missiles out of the air: +1 Defense against attacks from Short or further": [P("def", n=1, **iff("far"))],
-    "From Tier II, if the Strike came from Close, the attacker takes damage equal to your Tier":
-        [irider("Spinning Ward", do=[dict(e="hurtSrc", n="T", close=1)], **iff("tier:2"))],
+    "If the Strike you ward off came from Close, the attacker takes damage equal to your Tier":
+        [irider("Spinning Ward", do=[dict(e="hurtSrc", n="T", close=1)])],
     "The attacker is also Disarmed": [irider("Turn All Edges", do=[dict(e="disarm")])],
-    "From Tier III, it also hits foes at Short to you, for half damage": [rider("Scatter the Field", areaR=1, **iff("tier:3"))],
     "It may push each foe it hits one band": [A(push=1)],  # Cleave the Mountain
     "Your orbit damage gets +1 against a bloodied foe": [tag("orbitBlood")],
     "When your orbit damage drops a foe, regain HP equal to your Tier": [tag("orbitDrink")],
@@ -898,7 +846,7 @@ SAID = {
     "You or an ally at Close clears one status": [give("clear", 1, "ally", 0, me=1)],
     "On yourself, it gives half as much": [frider("Re-align", on="give:hp", set={"me": 1})],
     "An ally at Close regains HP equal to your Tier x 3": [give("hp", "3T", "ally", 0)],
-    "From Tier III, it clears every status": [frider("Set the Bone", on="give:clear", set={"all": 1}, **iff("tier:3"))],
+    "Set the Bone clears every status": [frider("Set the Bone", on="give:clear", set={"all": 1})],
     "When you use Healing Press, your other hand Presses a foe at Close with the same action": [tag("twoHands")],
     "You gain the 2 Flame only once": NOTE,
     "You and every ally within Short regain vigor equal to your Tier": [give("vig", "T", "team", 1)],
@@ -907,13 +855,10 @@ SAID = {
     "A Press that gives no Flame": [A(kind="press", dry=1)],
     "Press and break an improvised weapon": [A(kind="press")],
     "The first time you do this to each foe in a fight, it's Dazed": [A(stFirst=["Dazed"])],
-    "From Tier II, the first time you use it on each foe, you can leave it Dazed instead": [tag("pointPain", **iff("tier:2"))],
     "Statuses you give with this style last at least until the end of your next turn": [tag("longAche")],
     "A foe with three different statuses you gave it with this style falls asleep: it's out of the fight, unhurt": [tag("threePoints")],
     "A Legend, or a foe of a higher Tier than you, is Stunned instead, once a fight": NOTE,
     "Mobs don't fall asleep": NOTE,
-    "From Tier III, when you put a foe to sleep, you or an ally at Close regains vigor equal to your Tier": [tag("catchFalling", **iff("tier:3"))],
-    "From Tier III, it also ends one stance or ongoing technique on the target": [rider("Close the Channel", dispel=1, **iff("tier:3"))],
     "A bloodied foe of your Tier or lower drops into a deathlike sleep: it's out of the fight, and wakes unharmed":
         [A(kind="gambit", sleep=1, **iff("tBloodied"))],
     "A bloodied Legend, or a bloodied foe of a higher Tier, is Stunned instead, once a fight": NOTE,
@@ -922,25 +867,20 @@ SAID = {
     "A foe that fights without a weapon is Weakened until the end of its next turn instead": NOTE,
     "The target also can't regain HP or vigor for the rest of the fight": [rider("Blood Runs Backward", noHeal=1)],
     "Once you've used a Forbidden Point in a fight, your Strikes deal 3 more damage until it ends": [P("edge", n=3, on="strike", **iff("forbade"))],
-    "From Tier III, it also leaves the target Immobile until it spends an action to stand on the leg": [rider("Cripple the Arm", st=["Immobile"], actSt=["Immobile"], **iff("tier:3"))],
+    "Cripple the Arm also leaves the target Immobile until it spends an action to stand on the leg": [rider("Cripple the Arm", st=["Immobile"], actSt=["Immobile"])],
     "Once a fight against each foe: it takes damage equal to your Tier x 3, ignoring Armor, and is Stunned":
         [A(kind="gambit", dmg="3T", st=["Stunned"], eachFoe=1, stopHeart=1)],
     "A bloodied foe of your Tier or lower dies, unless it's a Legend": NOTE,
-    "From Tier V, a foe it drops can't be Rescued or come back, and every foe within Short takes a curse on its next attack": [tag("noPulse", **iff("tier:5"))],
 
     # ---- Diamond Soul
     "In Gem Skin, you have +1 Armor, and your Armor can't be ignored or lowered":
         [P("armor", n=1, **iff("form:Gem Skin")), tag("adamant", **iff("form:Gem Skin"))],
     "While in Gem Skin, you can't be Dazed or Pacified": [P("immune", st=["Dazed", "Pacified"], **iff("form:Gem Skin"))],
-    "From Tier II, you can't be given Hatred either": [P("immune", st=["Hatred"], **iff("form:Gem Skin", "tier:2"))],
     "You also get +1 HP per Tier": NOTE,  # the same
     "You have +1 HP per Tier": NOTE,  # in the creator's numbers
-    "From Tier III, if you know Stone (Words of the Art), you can sink into a stone feature at your band while in Gem Skin: you're Concealed until you move":
-        [tag("sinks", **iff("tier:3", "artWord:Stone"))],
     "Once a session, learn one true thing from the Worldstone (GM's answer)": STORY,
-    "From Tier III, it also tells you one foe's next action, once a fight (the GM answers truly)": STORY,
-    "From Tier III, none of you can be pushed or knocked Prone either":
-        [P("immune", st=["push", "Prone"], **iff("form:Gem Skin", "tier:3")), P("immune", st=["push", "Prone"], aura=0, **iff("form:Gem Skin", "tier:3"))],
+    "While you're in Gem Skin, you and allies at Close can't be pushed or knocked Prone":
+        [P("immune", st=["push", "Prone"], **iff("form:Gem Skin")), P("immune", st=["push", "Prone"], aura=0, **iff("form:Gem Skin"))],
     "Once a fight, ignore a clash of wills you'd lose": [tag("facet", once="fight")],
     "Once a fight, after a Strike hits you in Gem Skin, you get +1 boon on your next Strike": [trig("hit", "strikeUp", once="fight", **iff("form:Gem Skin"))],
     "In Gem Skin, a foe at Close to you must pay 2 Flame to Withdraw": [tag("toll", **iff("form:Gem Skin"))],
@@ -948,7 +888,6 @@ SAID = {
     "Once a turn, in Gem Skin, clear one status from yourself or from a willing ally at Close": [me("steady")],
     "If it was an ally's, you have it instead, unless you can't be given it": NOTE,
     "You start a fight with it on": NOTE,
-    "From Tier V, whoever hit you takes damage equal to your Tier": [irider("Unbreakable", do=[dict(e="hurtSrc", n="T")], **iff("tier:5"))],
     "In Gem Skin, when a Strike hits an ally at Close, they use your Armor against it instead of theirs":
         [P("int", on="hit", k="strike", who="any", r=0, do=[dict(e="skin")], **iff("form:Gem Skin"))],
     "When a Strike hits you, your Armor counts twice against it": NOTE,
@@ -961,18 +900,15 @@ SAID = {
     "Once a fight, when you use Thrown Skin against a Strike made with a weapon, the weapon chips and the foe is Disarmed": [tag("chip", once="fight")],
     "In Gem Skin, once a fight: until the start of your next turn, sorcery does nothing to you or to allies within Short": [me("ward")],
     # what these three techniques give all the time from a later Tier: lasts() in play.js
-    "From Tier V, once a fight, sorcery you turn breaks back over its maker, who takes damage equal to your Tier x 2, ignoring Armor": [tag("sendBack", once="fight", **iff("tier:5"))],
     "Once a turn, in Gem Skin, give a willing ally at Close a gem skin of their own: +3 Armor, and their Strikes deal half damage": [give("skin", 1, "ally", 0, me=1)],
     "It lasts until the fight ends, you fall, or you lend it to someone else": NOTE,
     "Or grow a fresh layer on yourself": NOTE,
     "The first time each fight you do this for someone, you included, they gain vigor equal to half your Tier (rounded up)": NOTE,
-    "From Tier IV, it reaches allies within Short": [tag("lendFar", **iff("tier:4"))],
+    "Lend the Skin reaches allies within Short": [tag("lendFar")],
     "While hard, you and whoever wears your skin can't be Dazed, Pacified, Weakened or pushed":
         [P("immune", st=["Dazed", "Pacified", "Weakened", "push"], **iff("form:Gem Skin"))],
     "In Gem Skin, once a fight: every willing ally within Short wears your skin until the start of your next turn": [me("onestone")],
     "Until then, whoever hits you or one of them with a Strike takes damage equal to your Tier": NOTE,
-    "From Tier V, two allies can wear the skin you lend, and while nobody else wears it, you wear a second one yourself: +1 Armor in Gem Skin":
-        [tag("lendTwo", **iff("tier:5")), P("armor", n=1, **iff("form:Gem Skin", "noLoan", "tier:5"))],
 
     # ---- Pilgrim Fist
     # Shield: +1 Defense, here without its -1 damage; a medium weapon: +1 damage, without a light one's +1 to hit
@@ -1041,13 +977,19 @@ SAID = {
     "A Rush doesn't leave you Overextended": [tag("steadyRush")],
     "Your mount hits the target: push it one band": [A(kind="gambit", ram=1)],  # play.js, ramInto
     "If a wall or another creature stops it, it crashes: it and one creature it hits each take damage equal to your Tier + your Speed, less Armor": NOTE,
-    "From Tier III, it also pushes a second foe at Close to you, and that one can crash too": [rider("Ram", ramTwo=1, **iff("tier:3"))],
-    "From Tier V, it also pushes each foe it hits one band": [rider("Run Them Down", push=1, **iff("tier:5"))],
+    "Ram also pushes a second foe at Close to you, and that one can crash too": [rider("Ram", ramTwo=1)],
     # the kinds of mount: "ride:beast" and so on
     "When you Strike with 2 or more Speed, your mount joins in": NOTE,
     "Machine: if you hit, it ploughs into another foe at Close for 2 damage + your Speed, less Armor": [tag("plough", **iff("ride:machine"))],
-    "Beast: your Strike deals 1 more damage, or 2 from Tier IV":
-        [P("dmg", n=1, on="strike", **iff("ride:beast", "speed:2")), P("dmg", n=1, on="strike", **iff("ride:beast", "speed:2", "tier:4"))],
+    # what a clan's own trick, or a bought upgrade, does: play.js goes by its name
+    "A push ends it until your next turn": NOTE,
+    "Toad: the first foe to hit you from Close each round takes damage equal to your Tier, less its Armor": NOTE,
+    "Viper: the first Strike each round by a foe you've Poisoned takes a curse": [tag("secondVenom", **iff("clan:Viper"))],
+    "Fox: your free voice does all this too, so it costs no action": NOTE,
+    "After Quick Shot, your Strike this turn counts as Hold 2, not Hold 1": NOTE,
+    "Your drawn Strike gets +1 to hit for each Hold after the first (max +2)": NOTE,
+    "Beast: your Strike deals 1 more damage":
+        [P("dmg", n=1, on="strike", **iff("ride:beast", "speed:2"))],
     "Shade: the target can't clash or use an interrupt against the Strike":
         [P("noInt", n=1, on="strike", **iff("ride:shade", "speed:2")), P("cantClash", n=1, on="strike", **iff("ride:shade", "speed:2"))],
     "Your mount answers the blow in its own way": [tag("temper")],  # play.js, gIntHit ("mount")
@@ -1073,11 +1015,9 @@ SAID = {
     "If it was wrecked, it's back at half HP after the fight": NOTE,
     "Your mount comes to you from anywhere in the scene when you whistle, and getting on doesn't take your free move": [tag("whistle")],
     "Your mount regains HP equal to your Tier x 2": [me("mount", "2T")],
-    "From Tier II, it also gives you 1 Speed": [irider("Between You and the Blade", do=[dict(e="speed", n=1)], **iff("tier:2"))],
     "When you're thrown or your mount goes down, you take no damage and you aren't Prone": [tag("rollWreck")],
     "Once a fight, when a hit would defeat you and your mount has more than half its HP, you can spend all your Flame, at least 3": [tag("nothingKills", once="fight")],
     "Your mount is wrecked instead and you're Prone at 1 HP": NOTE,
-    "From Tier V, you aren't Prone and you land up to two bands away": [tag("carryHome", **iff("tier:5"))],
     "When you ride on your turn, one ally at Close can come with you": [tag("roomForOne")],
     "Difficult ground doesn't slow you": [P("nodiff", n=1)],
     "You can ride over water, ice and rubble": NOTE,
@@ -1105,7 +1045,6 @@ SAID = {
     "You start each fight at Hunger 2": [trig("fightStart", "starve", 2, **iff("iron"))],
     "A Strike that deals +2 damage for each point of Hunger, on top of what Drinking Edge gives": [A(kind="strike", dmg="2blade", unleash=1)],
     "Hit or miss, Hunger then falls to 0": NOTE,
-    "From Tier III, while Hunger is 2 or more, you can't be Pacified or Dazed": [P("immune", st=["Pacified", "Dazed"], **iff("blade:2", "tier:3"))],
     "The weapon drinks from you now, and you gain that much Flame": [me("feed")],
     "It doesn't drink again this turn, and Hunger stays where it is": NOTE,
     "Once a fight, when the weapon would drink from you or an ally, it drinks from a foe at Close instead, and you regain that much HP":
@@ -1114,23 +1053,21 @@ SAID = {
     "You can follow the trail of anyone you've cut, across any distance, for a day": STORY,
     "Once a round, spend HP instead of Flame for a Strike or a gambit (2 HP per Flame)": [tag("bloodPrice")],  # "Pay in blood"
     "The first time your Strike hits each foe, regain HP equal to a drink": [trig("strikeHit", "hp", "T+1", taste=1)],
-    "From Tier III, on a crit, Taste works again, even on a foe you've already tasted": [tag("longDraught", **iff("tier:3"))],
     "The blade drinks as it cuts: when your Strike deals damage, regain vigor equal to a drink": [trig("strikeDmg", "vig", "T+1", each=1)],
     # Drinking Edge heals the first Tier's worth
     "When you drop a foe, regain HP equal to twice your Tier, not your Tier": [trig("drop", "hp", "T", **iff("iron"))],
     "The blade drinks the target's fire: it loses Flame equal to a drink, and you gain what it lost": [A(kind="gambit", sip="T+1")],
     "A Strike that also takes a drink from the target: on a hit it loses that much HP, whatever its Armor or vigor, and you regain it":
         [A(kind="strike", deep="T+1")],
-    "From Tier III, healing from this tree above your max HP becomes vigor": [tag("hoard", **iff("tier:3"))],
+    "Healing from this tree above your max HP becomes vigor": [tag("hoard")],
     "Every time a foe's death feeds you while you're bloodied, regain all your HP": [trig("drop", "hp", "full", **iff("bloodied", "iron")), tag("soulAny")],
     "Your Strikes get +3 damage for each point of Hunger, not +2": [tag("frenzy")],
     "The Strike that first leaves a foe bloodied also leaves it Bleeding": [trig("strikeBloodied", "stSrc", ["Bleeding"], foeOnce=1)],
     "Once a turn, when your Strike drops a foe, Strike another foe in reach at once": [tag("neverSated")],
     "This second Strike ignores Guard, costs no Flame, and wagers half of what the first one did, rounded up": NOTE,
-    "From Tier V, it wagers all of it, not half": [tag("alwaysHungrier", **iff("tier:5"))],
     "Once a fight, when you become bloodied, Hunger rises to 3": [trig("bloodied", "bargain", once="fight", **iff("iron"))],
     "The next time the weapon would drink from you or an ally at the end of your turn, it doesn't": NOTE,
-    "From Tier II, it costs 1 HP per Flame while you're above half HP": [tag("bloodCheap", **iff("tier:2"))],
+    "Blood Price costs 1 HP per Flame while you're above half HP": [tag("bloodCheap")],
 
     # ---- Howl of the Cursed. The change, the Hide and being savage are in play.js
     # (beastChange, savage, claws). compile_all adds the "beast" condition to this tree's
@@ -1165,18 +1102,15 @@ SAID = {
         [trig("strikeHit", "bite", "T", **iff("!tBitten"))],
     # what an upgrade of these once did is part of them now. play.js keeps what a technique in
     # your loadout gives all the time (lasts() there)
-    "From Tier II, The Howl also gives you or one ally within Short +1 boon on their next attack":
-        [frider("The Howl", add=[give("nextBoon", 1, "ally", 1, me=1)], **iff("tier:2"))],
     "If you know The Howl, it also tears out of you by itself": [tag("rehowl")],
     "It costs no action, it works even if you've already used The Howl, and it gives nobody a boon": NOTE,
-    "Once a round, a foe that Strikes you from Close takes 1 damage, or 2 from Tier IV": [P("trig", on="hit", what="hurtSrc", n="badBlood", once="round", **{"if": ["close"]})],
-    "From Tier III, your Strikes against a foe you've Bitten deal +2 damage": [P("dmg", n=2, on="strike", **iff("tBitten", "tier:3"))],
+    "Once a round, a foe that Strikes you from Close takes 1 damage": [P("trig", on="hit", what="hurtSrc", n=1, once="round", **{"if": ["close"]})],
+    "Your Strikes against a foe you've Bitten deal +2 damage": [P("dmg", n=2, on="strike", **iff("tBitten"))],
     "Once a fight against each foe: a foe you've Bitten within Short forgets its friends and attacks the nearest of them at once":
         [P("foe", r=1, turncoat=1, perFoe=1, **iff("tBitten"))],
     "While you're savage, foes at Close take a curse on attacks against you": [P("curseIn", n=1, **iff("savage", "aClose"))],
     "Once a fight, a foe you've Bitten that has dropped gets up as a beast on your side": [P("summon", what="beast", n=1)],
     "Until the end of the fight on each of your turns it moves toward a foe and claws one at Close to it, who takes damage equal to half your Tier, rounded up": NOTE,
-    "From Tier V, The Pack brings back two beasts, if two foes you've Bitten have dropped": [frider("The Pack", on="summon", set={"n": 2}, **iff("tier:5"))],
 
     # ---- Vertigo Bullet ("vert:2": the target has 2 or more Vertigo, "spun": you've moved or circled
     # two bands this turn). Giving Vertigo and the empty gun are in play.js: gunSpin, shotFired.
@@ -1189,12 +1123,10 @@ SAID = {
     "You can't be Disarmed": [P("immune", st=["Disarmed"])],
     "The first time each foe reaches 3 Vertigo in a fight, you have its weapon: it's Disarmed": [tag("vertSteal")],
     "Your Strikes against foes at Close deal +1 damage": [P("dmg", n=1, on="strike", **iff("close"))],
-    "From Tier II, they also ignore 1 Armor": [P("pierce", n=1, on="strike", **iff("close", "tier:2"))],
     # "From Tier..." on a technique changes it while it's in the loadout: lasts() in play.js
-    "From Tier II, when it hits, the target also gains 1 Vertigo and takes a curse on its next attack": [rider("Pistol-Whip", curseNext=1, vert=1, **iff("tier:2"))],
+    "When Pistol-Whip hits, the target also gains 1 Vertigo and takes a curse on its next attack": [rider("Pistol-Whip", curseNext=1, vert=1)],
     "Once a fight, a Strike at Close against a foe with 2 or more Vertigo": [A(kind="strike", close=1, **iff("vert:2"))],
     "Its Vertigo falls to 0, and the Flame you wager counts twice for damage": [A(vertClear=1, wagerMult=2)],
-    "From Tier IV, you can use Both Barrels twice a fight": [rider("Both Barrels", uses=2, **iff("tier:4"))],
     "Once a turn, when your gun Strike hits a foe at Close, it gains 1 Vertigo": [tag("onTheBeat")],
     "Your Strikes at Close can't be answered by an interrupt": [P("noInt", n=1, on="strike", **iff("close"))],
     "Once a turn, after a Press, move one band, ignoring Withdraw, or circle": [trig("press", "move", 1, once="turn"), tag("spinStep")],
@@ -1202,13 +1134,10 @@ SAID = {
     "A Press at Close that also gives the target 1 Vertigo": [A(kind="press", close=1, vert=1)],
     "You can push it one band and go with it": [A(turnRound=1)],
     "On a turn you've moved a band, you get +1 Defense until your next turn": [P("def", n=1, **iff("spun"))],
-    "From Tier II, moving away from a foe with any Vertigo ignores Withdraw": [tag("vertSlip", **iff("tier:2"))],
     "The attacker gains 1 Vertigo": [irider("Slide Under", do=[dict(e="vertSrc", n=1)])],
     # it has gained 1 by the time this is worked out, so "already had 2 or more" is 3 by now
-    "From Tier III, if the attacker already had 2 or more, a foe at Close to it also takes damage equal to your Tier":
-        [irider("Slide Under", do=[dict(e="vertHit", n="T", least=3)], **iff("tier:3"))],
     "A foe with 2 or more Vertigo also takes a curse on attacks against you": [P("curseIn", n=1, **iff("vert:2"))],
-    "From Tier II, a foe that already has 2 or more Vertigo is also Prone": [rider("Turn Them Round", st=["Prone"], **iff("vert:2", "tier:2"))],
+    "Turn Them Round also knocks a foe Prone if it already has 2 or more Vertigo": [rider("Turn Them Round", st=["Prone"], **iff("vert:2"))],
     "Against a foe with 3 Vertigo: it's Stunned, and its Vertigo falls to 0": [A(kind="gambit", st=["Stunned"], vertClear=1, **iff("vert:3"))],
     "It takes the place of your Press, not your Strike": [A(pressSlot=1)],
     "Once a fight on each foe": [A(eachFoe=1)],
@@ -1216,7 +1145,7 @@ SAID = {
     "While a foe is at Close to you, your gun Strikes can hit any other foe within Short as if it were at Close, and they ignore cover":
         [tag("curve"), P("ignCover", n=1, on="strike", tag="Gun")],
     "If there's nobody there, the attacker takes it": NOTE,
-    "From Tier III, when you drop a foe, its Vertigo passes to another foe within Short of it": [trig("drop", "passVertigo", **iff("tier:3"))],
+    "When you drop a foe, its Vertigo passes to another foe within Short of it": [trig("drop", "passVertigo")],
     "When you give a foe Vertigo by moving and attacking, every other foe at Close to it gains 1 too": [tag("vertRoom")],
     "Foes with 3 Vertigo can't use interrupts against you": [P("noInt", n=1, **iff("vert:3"))],
     "Your first Strike each fight gets +1 boon": [P("boon", n=1, on="strike", **iff("first"))],
@@ -1227,7 +1156,6 @@ SAID = {
     "Once a fight, a Strike at Close against a foe with 3 Vertigo that ignores Guard and Armor and can't be clashed":
         [A(kind="strike", close=1, ignGuard=1, pierce="all", noClash=1, **iff("vert:3"))],
     "Its Vertigo falls to 0": [A(vertClear=1)],
-    "From Tier III, the bullet also finds its way back: the target takes damage equal to your Tier at the start of its next turn": [tag("bulletLate", **iff("tier:3"))],
     "Art users can't turn your bullets aside: they carry your will, as a sword would": NOTE,
 
     # ---- Five Elements Internal Technique, a companion art. The interrupt is here; what a held
@@ -1239,7 +1167,7 @@ SAID = {
     "When you let Wood go, gain vigor equal to your Tier": NOTE,
     "One ally at Close to you gains the same vigor": NOTE,
     "If no ally is at Close, you gain extra vigor instead, equal to half your Tier (rounded down)": NOTE,
-    "When you let Fire go, the target takes 2 damage, or 3 from Tier IV, ignoring Armor": NOTE,
+    "When you let Fire go, the target takes 2 damage, ignoring Armor": NOTE,
     "Every other foe at Close to the target takes the same damage": NOTE,
     "When you let Earth go, you may push the target one band": NOTE,
     "The target is also Immobile until the end of its next turn": NOTE,

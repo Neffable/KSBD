@@ -212,7 +212,7 @@
   function playSnapshot() {
     var d = disc(S); if (!d || !S.name) return null;
     var st = stats(), sz = weaponSize(), aw = armourWeight(), plan = turnPlan(), cands = loadoutCandidates();
-    var ranged = !!S.weapon.ranged, reach = ranged ? (hasTag("Flame") || hasTag("Scattershot") ? 1 : sz.name === "Light" ? 2 : 3) : hasTag("Reach") ? 1 : 0;
+    var ranged = !!S.weapon.ranged, reach = ranged ? (hasTag("Flame") || hasTag("Scattershot") ? 1 : sz.name === "Light" ? 2 : 3) : 0;
     var names = takenAbilities().map(function (a) { return a.name; });
     Object.keys(S.nodes).forEach(function (t) { if (tree(t)) S.nodes[t].forEach(function (id) { if (id !== "root" || isSide(t)) { var n = nodeInfo(t, id); if (n && n.name) names.push(n.name); } }); });
     ownedRelicPowers().forEach(function (p) { names.push(p.name); });
@@ -916,6 +916,8 @@
   function normalize() {
     // the blunderbuss from before it had Scattershot (30 December 2026)
     if (isObj(S.weapon) && S.weapon.name === "Blunderbuss" && S.weapon.ranged && Array.isArray(S.weapon.tags)) S.weapon.tags = S.weapon.tags.map(function (t) { return t === "Point-Blank" ? "Scattershot" : t; });
+    // Reach was a weapon tag until 31 December 2026
+    if (isObj(S.weapon) && Array.isArray(S.weapon.tags)) S.weapon.tags = S.weapon.tags.filter(function (t) { return t !== "Reach"; });
     if (!Array.isArray(S.words)) S.words = [];
     if (!Array.isArray(S.deep)) S.deep = [];
     if (!Array.isArray(S.workings)) S.workings = [];
@@ -1911,7 +1913,7 @@
       actions: { Command: 3, Sway: 2, Force: 1 }, merits: { Followers: 2, Resources: 1 }, creed: "Knight Belligerent", convictions: ["My crew eats first", "Respect is owed", "Never pay full price"] },
     { title: "Angel of the Thorn", pitch: "A holy wall of the Old Law who stands between the innocent and the devils.",
       origin: "Angel", order: "Thorn", path: "Iron", discipline: "Wall of Throne", abilities: ["Plant the Staff", "Judgment", "Shield Wall"],
-      nodes: { "Krayu Mat and Aguray Mat": ["root", "Petal Shield", "First Feather", "Law in the Bones"] }, attributes: { Might: 3, Grace: 1, Wits: 2, Presence: 2, Guile: 1, Resolve: 3 }, specialties: [["Study", "the Old Law"], ["Sense", "devils in disguise"]], weapon: { name: "Knight's spear", size: "Medium", tags: ["Reach", "Piercing"] }, armour: "Heavy",
+      nodes: { "Krayu Mat and Aguray Mat": ["root", "Petal Shield", "First Feather", "Law in the Bones"] }, attributes: { Might: 3, Grace: 1, Wits: 2, Presence: 2, Guile: 1, Resolve: 3 }, specialties: [["Study", "the Old Law"], ["Sense", "devils in disguise"]], weapon: { name: "Knight's spear", size: "Medium", tags: ["Piercing", "Defensive"] }, armour: "Heavy",
       actions: { Force: 2, Endure: 2, Study: 2 }, merits: { Backing: 2, Influence: 1 }, creed: "Concordant", convictions: ["The Old Law", "Protect the innocent", "Devils lie"] },
     { title: "White Hand sorcerer", pitch: "A slippery mage of division who blinks across the field and steals moments.",
       origin: "Human", path: "Art", discipline: "White Hand", abilities: ["Blink Strike", "Fold Away", "Haste"],
@@ -2430,8 +2432,8 @@
     });
     Object.keys(L.chips).forEach(function (k) {
       var q = nodeState(t, k, free);
-      h += '<button type="button" class="kc-mchip ' + q.state + (inside(L.chips[k][4]) ? " in" : "") + (has(t.name, L.chips[k][4]) ? " lit" : "") + (sel === k ? " sel" : "") + '"' + spot(L.chips[k]) +
-        attrs("sel", k, ' data-t="' + esc(t.name) + '"') + ' title="' + esc(q.n.name + ": " + q.n.text) + '">+ ' + esc(q.n.name) + "\u00a0·\u00a0" + ROMAN[q.n.tier] + "</button>";
+      h += '<button type="button" class="kc-mchip ' + q.state + (inside(L.chips[k][4]) ? " in" : "") + (has(t.name, L.chips[k][4]) ? " lit" : "") + (sel === k ? " sel" : "") + (L.chips[k][5] ? " pill" : "") + '"' + spot(L.chips[k]).slice(0, -1) + (L.chips[k][6] ? ";font-size:" + L.chips[k][6] + 'px"' : '"') +
+        attrs("sel", k, ' data-t="' + esc(t.name) + '"') + ' title="' + esc(q.n.name + ": " + q.n.text) + '">' + (L.chips[k][5] ? L.chips[k][5].map(esc).join(" <br>") : "+ " + esc(q.n.name) + "\u00a0·\u00a0" + ROMAN[q.n.tier]) + "</button>";
     });
     return '<div class="kc-map shape ' + L.shape + (tall ? " tall" : "") + (L.disc ? " disc" : "") + (L.names ? " named" : "") + (L.wedges ? " wedges" : "") + '" style="' + L.look + '" data-t="' + esc(t.name) + '" data-w="' + L.w + '" data-h="' + L.h +
       '"><div class="kc-mapin" style="width:' + L.w + "px;height:" + L.h + 'px">' + h + "</div></div>";
@@ -2551,7 +2553,7 @@
         return g.map(function (a) { var l = esc(needLabel(a)); return (a.t ? '<i class="kc-x">' + l + "</i>" : l); }).join(" or ");
       }).join(" + ") + "</span>";
     }
-    if (n.any) needs = '<span class="kc-node-n">' + esc(anyLabel(t.name, n)) + "</span>";
+    if (n.any) needs = '<span class="kc-node-n">' + esc(anyLabel(t.name, n)) + "</span>" + (needs && " + " + needs); // an upgrade needs what it improves too
     if (n.touch) needs = '<span class="kc-node-n">' + ["an ability that touches it"].concat(n.needs.slice(1).map(function (g) { return esc(needLabel(g[0])); })).join(" + ") + "</span>";
     // in some trees you can reach an upgrade before what it improves
     var base = t.name === DIAMOND ? { "Shatter the Blade": ["Thrown Skin"], "Longer Throw": ["Thrown Skin", "Turn the Word"] }[id] : t.name === DOCTOR ? { "Bare the Nerve": ["Blood Runs Backward"] }[id] : null;
@@ -2693,7 +2695,7 @@
     E.samples.forEach(function (s, i) { w += opt(i, s.name + " · " + s.size + " · " + s.tags.join(", "), false); });
     w += "</select></label></div>";
     w += '<div class="kc-row"><span class="kc-row-k">Size</span>' + seg(E.sizes.map(function (z) {
-      return { v: z.name, label: "<b>" + esc(z.name) + "</b><span>+" + z.hit + " to hit · Damage +" + z.edge + (z.also ? " · " + esc(z.also) : "") + "</span>", title: z.examples };
+      return { v: z.name, label: "<b>" + esc(z.name) + "</b><span>+" + z.hit + " to hit · Damage +" + z.edge + "</span>", title: z.examples };
     }), S.weapon.size, "size") + "</div>";
     w += '<div class="kc-row">' + toggle(S.weapon.ranged, "ranged", null, "Ranged") + (art >= 2 ? toggle(S.weapon.relic, "wrelic", null, "Relic weapon (+1 damage, third tag)") : "") + "</div>";
     var tagChips = "";

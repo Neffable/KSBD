@@ -84,7 +84,7 @@ There's no grid. Distance is counted in **range bands**, so a fight needs no map
 | Band | Meaning | What reaches |
 | --- | --- | --- |
 | **Close** | Within arm's reach | Melee weapons and unarmed attacks |
-| **Short** | A few quick steps away | Reach weapons, thrown weapons, most Words and spells |
+| **Short** | A few quick steps away | Pulling weapons, thrown weapons, most Words and spells |
 | **Medium** | Shouting distance | Thrown weapons at most; bows, guns, spells |
 | **Long** | Within sight | Bows, guns and long-range spells only |
 | **Extreme** | Too far to touch without magic | Key powers and a few capstones |
@@ -175,7 +175,7 @@ A gambit is an attack that spends Flame for an effect instead of damage. One d20
 | Pull | 2 | Drag 1 band toward you; into a hazard, 2 damage | A Pulling weapon |
 | Shove | 3 (2 with a Smashing weapon) | Push 1 band; into a hazard, 2 damage | Everyone |
 | Sweep | 4 | Prone and Dazed | A Smashing weapon |
-| Unhorse | 3 (2 with a Reach or Hooked weapon) | A mounted target is thrown off: Prone at Close to its mount | Everyone |
+| Unhorse | 3 (2 with a Hooked weapon) | A mounted target is thrown off: Prone at Close to its mount | Everyone |
 
 Techniques create other gambits or make these cheaper.
 
@@ -371,14 +371,14 @@ A mount is anything you ride that moves under its own power: a horse, a giant li
 
 - **Getting on** takes your free move, at Close to the mount. You can do it while Prone, and it stands you up. Getting off is free.
 - **Riding.** Once a turn, you can Sprint without spending an action.
-- **In the saddle.** You get +1 Defense against attacks made at Close by foes on foot, unless their weapon has Reach.
+- **In the saddle.** You get +1 Defense against attacks made at Close by foes on foot, unless their attacks reach Short or further.
 - **Falling off.** If you become Prone, you fall off. You land at Close to the mount.
 - **Tight spaces.** In a stairwell, a cellar or a packed crowd, you lose the free Sprint and the Defense. The GM can say that a mount doesn't fit at all.
 - **Passengers.** An ordinary mount carries one more person, and a big one carries four. A passenger moves when you do and takes their own turns, but gets nothing else from the mount. Everyone aboard falls when it goes down.
 
 **Hurting the mount.** A mount has HP equal to 4 + its rider's Tier × 2, no Armor, and its rider's Defense and Guard. A foe can attack it instead of you. An Area that hits you both only hurts you. At 0 HP the mount **goes down**: you take 2 damage and you're Prone. It isn't dead. An ordinary mount that went down can be ridden again after a rest, and one still standing has all its HP back after each fight.
 
-**Flying and huge mounts.** A flying mount crosses drops, water and Difficult ground, leaves Close without a Withdraw, and can go up and down (see [Height](#height)). If it goes down in the air, or you're thrown off up there, you [fall](#height) as well. On a huge mount, such as a war elephant, you and foes on foot can only reach each other at Close with a Reach weapon.
+**Flying and huge mounts.** A flying mount crosses drops, water and Difficult ground, leaves Close without a Withdraw, and can go up and down (see [Height](#height)). If it goes down in the air, or you're thrown off up there, you [fall](#height) as well. On a huge mount, such as a war elephant, you and foes on foot can only reach each other at Close with attacks that reach Short or further.
 
 **Foes who ride.** A foe's stat block already counts its mount, so don't add anything. Unhorse still works on it: it loses any ability that comes from its mount until it spends its free move to get back on.
 

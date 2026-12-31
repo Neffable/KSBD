@@ -2647,7 +2647,7 @@ Ethan found that rolling for a Press didn't feel good and slowed the game down. 
 | The same, armour adds to Armor (the rules now) | 17 | 2.4 / 4.1 / 4.0 | 100% | 95% | 87% |
 
 - **Less than half the dice, and the fights last as long.** A fight still has about 21 Presses in it. They just don't need a roll.
-- **What makes up for the lost roll.** A boon on a Press has nothing to do now, so a Rush, a light weapon and the Edge Path each give 1 more Flame instead. Giving 1 more Flame for every boon was tried first, and it was far too strong: 91 to 95% of Deadly fights won.
+- **What makes up for the lost roll.** A boon on a Press has nothing to do now, so a Rush, a light weapon and the Edge Path each give 1 more Flame instead. Giving 1 more Flame for every boon was tried first, and it was far too strong: 91 to 95% of Deadly fights won. (The Edge Path's and the light weapon's extra Flame have both been [removed since](equipment.md#how-the-numbers-were-checked).)
 - **A mob loses one body a round to Presses,** the first time one lands. Taking a body every time emptied mobs before they acted.
 - **Foes got tougher to match.** They have half more HP, where they had a quarter more. Characters hit with more of their Strikes now.
 - **Armour is an even choice in these fights.** Deadly fights won: 84% with nobody armoured, 87% all in light, 90% all in heavy. As Guard it was 84, 92 and 94%.
@@ -5027,6 +5027,13 @@ The same day Pankrash's rings changed again: a node opens once you know one that
 - **The quickest way to the capstone is 38 XP** with the Form (50 before).
 
 `python3 tools/combat-sim/pankrash_rings.py 300` runs it.
+
+## The other trees without improvements that come free
+
+The same day the rule reached the other martial trees: nothing in a tree gets better by itself with your Tier. Of about 120 improvements, those worth 5 XP or more became 38 abilities to buy, in 17 trees, and the rest were cut. Amounts equal to your Tier stay, and so do the Five Elements' free circle and Demon Flips the Cart's lifting strength. Empty Palms is being rebuilt separately.
+
+- **Checked in the app's fights:** each new ability does what its text says, and does nothing until it's bought.
+- **Not measured yet:** win rates. When Pankrash lost its free improvements, most fighters lost 1 to 5 points at Tiers III to V.
 
 ## Empty Palms, an open hand
 

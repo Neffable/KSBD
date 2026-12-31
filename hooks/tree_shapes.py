@@ -3387,8 +3387,62 @@ SHAPES = {
 }
 
 
+# A small label beside what it improves, for an upgrade that has no place of its own in the picture:
+# (tree, node): ((dx, dy) on the wide picture, (dx, dy) on the tall one) from where it would go by itself
+PILL_NUDGE = {}
+
+
+def _pills(L, t, extra):
+    """Put a label for each of these upgrades as near what it improves as there's room for."""
+    tall = L["w"] < 500
+    names = sorted(w[1] for w in (L.get("wedges") or {}).values())  # smaller than the names in the picture, and never too small to read
+    size = max(8.6 if tall else 11, round(names[len(names) // 2] * (.8 if tall else .7), 1) if names else 0)
+    taken = [(b["x"] - 2, b["y"] - 2, b["x"] + b["w"] + 2, b["y"] + b["h"] + 2) for b in list(L["boxes"].values()) + list(L["chips"].values())]
+    for m in re.finditer(r"<text ([^>]*)>([^<]+)</text>", L["art"] + L["over"]):
+        a = dict(re.findall(r'([\w-]+)="([^"]*)"', m.group(1)))
+        if "transform" in a or "x" not in a:
+            continue
+        fs, x, y = float(re.sub(r"[^\d.]", "", a.get("font-size", "12"))), float(a["x"]), float(a["y"])
+        w = sum(_WIDTHS.get(c, .6) for c in m.group(2)) * fs
+        x0 = x - w / 2 if a.get("text-anchor") == "middle" else x - w if a.get("text-anchor") == "end" else x
+        taken.append((x0, y - fs * .85, x0 + w, y + fs * .3))
+    dots = [(float(x), float(y)) for e in L["edges"] for x, y in re.findall(r"(-?[\d.]+)[ ,](-?[\d.]+)", e["d"])]
+    for n in extra:
+        host = n["upgrades"]
+        b, words = L["boxes"][host], f"+ {n['name']} · {ROMAN[n['tier']]}".replace(" · ", "\u00a0·\u00a0")
+        best = None
+        for room in (999, size * 9.5):
+            lines = _wrap(words, size, room)
+            w = max(sum(_WIDTHS.get(c, .9) for c in ln) for ln in lines) * size + size * 1.1
+            h = len(lines) * size * 1.2 + size * .55
+            cx, cy = b["x"] + b["w"] / 2, b["y"] + b["h"] / 2
+            for i in range(-24, 25):
+                for j in range(-24, 25):
+                    x, y = cx - w / 2 + i * size * .75, cy - h / 2 + j * size * .75
+                    if x < 5 or y < 5 or x + w > L["w"] - 5 or y + h > L["h"] - 5:
+                        continue
+                    over = sum(max(0, min(x + w, q[2]) - max(x, q[0])) * max(0, min(y + h, q[3]) - max(y, q[1])) for q in taken)
+                    gapx, gapy = max(0, abs(x + w / 2 - cx) - (w + b["w"]) / 2), max(0, abs(y + h / 2 - cy) - (h + b["h"]) / 2)
+                    cost = over * 20 / size + math.hypot(gapx, gapy) * 3 + abs(x + w / 2 - cx) * .3 + (y + h / 2 < cy) * size * 2
+                    cost += size * sum(x - 2 < px < x + w + 2 and y - 2 < py < y + h + 2 for px, py in dots) + (len(lines) - 1) * size * .4
+                    if best is None or cost < best[0]:
+                        best = cost, x, y, w, h, lines
+        _, x, y, w, h, lines = best
+        dx, dy = PILL_NUDGE.get((t["name"], n["name"]), ((0, 0), (0, 0)))[tall]
+        x, y = x + dx, y + dy
+        L["chips"][n["name"]] = {"x": x, "y": y, "w": w, "h": h, "host": host, "lines": lines, "pill": size}
+        taken.append((x - 2, y - 2, x + w + 2, y + h + 2))
+    return L
+
+
 def layouts(t):
     """(wide, tall) for a tree with a shape, (the ordinary layout, None) for the rest."""
+    if t["name"] in SHAPES:  # an upgrade that isn't in the picture is a label beside what it improves
+        placed = {n for table in SHAPES[t["name"]][1] for n in table}
+        extra = [n for n in t["nodes"] if n["type"] == "Upgrade" and n["name"] not in placed and (n["upgrades"] == "root" or n["upgrades"] in placed)]
+        if extra:
+            wide, tall = layouts(dict(t, nodes=[n for n in t["nodes"] if n not in extra]))
+            return (_pills(wide, t, extra), _pills(tall, t, extra)) if tall else (wide, tall)
     plain = None if t.get("clans") or t.get("circle") or t.get("flake") else _plain.layout(t)  # a ring has no rows to lay out
     if t["name"] in figures.FIGURES:
         wide, tall = _figure(t, False, plain), _figure(t, True, plain)

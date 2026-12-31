@@ -119,6 +119,10 @@ def draw_shape(t, L):
     """A tree with a picture of its own (see hooks/tree_shapes.py), with nothing learned."""
     W, H, C = L["w"], L["h"], L["look"]
     small = W < 500
+    pills = "".join(
+        f'<rect x="{c["x"]:.1f}" y="{c["y"]:.1f}" width="{c["w"]:.1f}" height="{c["h"]:.1f}" rx="{c["pill"] * .6:.1f}" fill="#15100f" fill-opacity="0.94" stroke="#d8b36a" stroke-dasharray="3 2"/>'
+        + "".join(f'<text class="pill" x="{c["x"] + c["w"] / 2:.1f}" y="{c["y"] + c["pill"] * (1.2 * i + 1.23):.1f}" text-anchor="middle" font-size="{c["pill"]}" font-weight="700" fill="#f3e6cf">{escape(ln)}</text>' for i, ln in enumerate(c["lines"]))
+        for c in L["chips"].values() if c.get("pill"))  # upgrades that sit beside what they improve
     o = [L["art"]]
     for e in L["edges"]:
         col = "none" if L["shape"] == "fire" else GOLD if e["gold"] else C["ln"]  # the flames themselves show the way
@@ -141,7 +145,7 @@ def draw_shape(t, L):
         for i, ln in enumerate(lines):
             o.append(f'<text x="{b["x"] + b["w"] / 2:.1f}" y="{top + fs * (1.16 * i + .93):.1f}" text-anchor="middle"{lean} font-size="{fs}" font-weight="700"{halo} fill="{"#1c0f00" if fill.startswith("#fff") else "#fff" if key == "cap" and L["shape"] != "fire" and L["shape"] != "wall" else C["ft"]}">{escape(ln)}</text>')
     if L.get("wedges"):  # the Tiers and the labels go over the pieces
-        o.append(L["over"])
+        o += [L["over"], pills]
         return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" '
                 f'font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" role="img">'
                 f'<title>{escape(t["name"])} tree</title>{"".join(o)}</svg>\n')
@@ -178,12 +182,15 @@ def draw_shape(t, L):
             o.append(f'<rect x="{nx:.1f}" y="{ny:.1f}" width="{tw:.1f}" height="12" rx="3" fill="{NEED}"/>'
                      f'<text x="{nx + tw / 2:.1f}" y="{ny + 8.8:.1f}" text-anchor="middle" font-size="7.2" font-weight="700" letter-spacing="0.3" fill="#fff">{escape(b["need"].upper())}</text>')
     for c in L["chips"].values():
+        if c.get("pill"):
+            continue
         ink = C["it"] if L.get("inside") and c["host"] in L["inside"] + ["root"] else C["ft"]
         o.append(f'<path d="M{c["x"]:.0f} {c["y"] - 1:.1f} h{c["w"]:.0f}" stroke="{ink}" stroke-opacity="0.3" stroke-dasharray="3 2"/>')
         yy = c["y"] - 1.5
         for ln in c["lines"]:
             yy += 10 if L["shape"] == "slash" and small else 11 if small else 12
             o.append(f'<text x="{c["x"] + c["w"] / 2:.1f}" y="{yy:.1f}" text-anchor="middle" font-size="{7.9 if L["shape"] == "slash" and small else 8.6 if small else 9.4}" fill="{ink}" fill-opacity="0.85">{escape(ln)}</text>')
+    o.append(pills)
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" '
             f'font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" role="img">'
             f'<title>{escape(t["name"])} tree</title>{"".join(o)}</svg>\n')
