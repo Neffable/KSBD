@@ -23,7 +23,7 @@ Slim, with dark brown skin, hazel eyes and cloudy charcoal hair in a bun. She so
 - **The Calling** [B2]. Picked as one of Mottom's hundred maidens, she panicked and fled the column, begging Allison not to report her. When Allison told her the maidens are never heard from again, she gave Allison her cloak, and Allison took her place. Nyave reappears flying the stolen ship with Cio and Princess to rescue her.
 - **Hired** [B3]. Mykos has been stripped bare and she can't go home. She asks to serve Allison, is refused, and talks her way into being her advisor, then reveals she has been the one flying the ship. Allison hires her. She explains how devil engines work, gets snapped at by White Chain for suggesting a robe, and is nicknamed "doe eyes" by Cio, who makes her the getaway driver for Yre. She stops White Chain from killing a Petal Knight by standing in the way, and in the escape **drop-kicks Oscar**, who grabs her by the throat before Lucky Felicia saves her and Cio.
 - **The Ring of Power** [B4]. She moves into the party's home in the skull of Un-Goran, argues that Allison should enter the tournament, and tells White Chain about her father's idea of heroes. With Princess she lures and bluffs guards to reach the cells. Allison saves her from Jagganoth's blast.
-- **Rayuba** [B5]. She takes a serious head wound in the demiurges' battle, keeps up a brave face while the angels tend her, and is carried out to sea on **Vigilant Gaze**'s back.
+- **Rayuba** [B5]. She takes a serious head wound in the demiurges' battle, keeps up a brave face while the angels tend her, and is carried out to sea on [Vigilant Gaze](vigilant-gaze.md)'s back.
 
 
 [tvt]: https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemons
