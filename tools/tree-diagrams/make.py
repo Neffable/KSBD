@@ -123,7 +123,7 @@ def draw_shape(t, L):
     for e in L["edges"]:
         col = "none" if L["shape"] == "fire" else GOLD if e["gold"] else C["ln"]  # the flames themselves show the way
         dash = ' stroke-dasharray="5 4"' if e["dotted"] else ""
-        o.append(f'<path d="{tree_shapes.compact(e["d"])}" fill="none" stroke="{col}" stroke-width="{1.3 if small else 1.8}" stroke-opacity="{0.75 if e["gold"] else 0.55}"{dash}/>')
+        o.append(f'<path d="{tree_shapes.compact(e["d"])}" fill="none" stroke="{col}" stroke-width="{1.3 if small else 1.8}" stroke-opacity="{1 if L["shape"] == "slash" else 0.75 if e["gold"] else 0.55}"{dash}/>')
     for _, x, y in L["marks"]:
         o.append(f'<circle cx="{x:.0f}" cy="{y:.0f}" r="{4.5 if small else 8}" fill="#2b2318" stroke="#0f1311" stroke-width="2"/>')
     o.append(L["over"])
@@ -142,6 +142,9 @@ def draw_shape(t, L):
         big = key in ("root", "cap")
         stroke, sw = (GOLD, 2.5) if b["label"] in ("Keystone", "Capstone") else (C["ac"], 2.5) if key == "root" else (C["pl"], 1.5)
         mid = b["x"] + b["w"] / 2
+        dark = L["shape"] == "slash" and (key == "root" or key in L["inside"])  # inside the cut
+        ink = C["it"] if dark else C["ft"]
+        gold = "#96600a" if L["shape"] == "slash" and not dark else GOLD
         if L["disc"]:
             r = b["w"] / 2
             o.append(f'<circle cx="{mid:.1f}" cy="{b["y"] + r:.1f}" r="{r - 1}" fill="{C["pb"]}" stroke="{stroke}" stroke-width="{sw if L["names"] else 1.5}"/>')
@@ -150,27 +153,29 @@ def draw_shape(t, L):
                 continue
             y = b["y"] + r - (5.25 if small else 6.5) * len(b["lines"]) + (5 if b["label"] else 0) - 2
         else:
-            o.append(f'<rect x="{b["x"]:.1f}" y="{b["y"]:.1f}" width="{b["w"]}" height="{b["h"]:.1f}" rx="5" fill="{C["pb"]}" stroke="{stroke}" stroke-width="{sw}"/>')
+            lean = f' transform="translate({mid:.1f} {b["y"] + b["h"] / 2:.1f}) skewX(-9) translate({-mid:.1f} {-b["y"] - b["h"] / 2:.1f})"' if L["shape"] == "slash" else ' rx="5"'
+            o.append(f'<rect x="{b["x"]:.1f}" y="{b["y"]:.1f}" width="{b["w"]}" height="{b["h"]:.1f}"{lean} fill="{C["ib"] if dark else C["pb"]}" stroke="{stroke}" stroke-width="{sw}"/>')
             y = b["y"] + (5 if small else 6) + (10 if b["label"] else 0) - 2
             if L["shape"] == "flake":  # its boxes are all as tall as each other, so the words go in the middle
                 y = b["y"] + (b["h"] - (12.5 if small else 14) * len(b["lines"]) - (2 * len(b["lines"]) if big else 0)) / 2 + (5 if b["label"] else 0) - 2
         if b["label"]:
-            o.append(f'<text x="{mid:.1f}" y="{y:.1f}" text-anchor="middle" font-size="{7.5 if small else 8}" font-weight="700" letter-spacing="0.6" fill="{GOLD}">{b["label"].upper()}</text>')
+            o.append(f'<text x="{mid:.1f}" y="{y:.1f}" text-anchor="middle" font-size="{7.5 if small else 8}" font-weight="700" letter-spacing="0.6" fill="{gold}">{b["label"].upper()}</text>')
         for ln in b["lines"]:
             y += (10.5 if small and L["disc"] else 12.5 if small else 13 if L["disc"] else 14) + (2 if big and not L["disc"] else 0)
-            words = escape(ln).replace("★", f'<tspan fill="{GOLD}">★</tspan>')
-            o.append(f'<text x="{mid:.1f}" y="{y:.1f}" text-anchor="middle" font-size="{(size if small else 11.4) if L["disc"] else size + (1.5 if big else 0)}" font-weight="700" fill="{C["ft"]}">{words}</text>')
+            words = escape(ln).replace("★", f'<tspan fill="{gold}">★</tspan>')
+            o.append(f'<text x="{mid:.1f}" y="{y:.1f}" text-anchor="middle" font-size="{(size if small else 11.4) if L["disc"] else size + (1.5 if big else 0)}" font-weight="700" fill="{ink}">{words}</text>')
         if b["need"] and not L["disc"]:  # the attack tag it needs, on the box's top right corner
             tw = 5 * len(b["need"]) + 9
             nx, ny = b["x"] + b["w"] - tw - 4, b["y"] - 7
             o.append(f'<rect x="{nx:.1f}" y="{ny:.1f}" width="{tw:.1f}" height="12" rx="3" fill="{NEED}"/>'
                      f'<text x="{nx + tw / 2:.1f}" y="{ny + 8.8:.1f}" text-anchor="middle" font-size="7.2" font-weight="700" letter-spacing="0.3" fill="#fff">{escape(b["need"].upper())}</text>')
     for c in L["chips"].values():
-        o.append(f'<path d="M{c["x"]:.0f} {c["y"] - 1:.1f} h{c["w"]:.0f}" stroke="{C["ft"]}" stroke-opacity="0.3" stroke-dasharray="3 2"/>')
+        ink = C["it"] if L.get("inside") and c["host"] in L["inside"] + ["root"] else C["ft"]
+        o.append(f'<path d="M{c["x"]:.0f} {c["y"] - 1:.1f} h{c["w"]:.0f}" stroke="{ink}" stroke-opacity="0.3" stroke-dasharray="3 2"/>')
         yy = c["y"] - 1.5
         for ln in c["lines"]:
-            yy += 11 if small else 12
-            o.append(f'<text x="{c["x"] + c["w"] / 2:.1f}" y="{yy:.1f}" text-anchor="middle" font-size="{8.6 if small else 9.4}" fill="{C["ft"]}" fill-opacity="0.85">{escape(ln)}</text>')
+            yy += 10 if L["shape"] == "slash" and small else 11 if small else 12
+            o.append(f'<text x="{c["x"] + c["w"] / 2:.1f}" y="{yy:.1f}" text-anchor="middle" font-size="{7.9 if L["shape"] == "slash" and small else 8.6 if small else 9.4}" fill="{ink}" fill-opacity="0.85">{escape(ln)}</text>')
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" '
             f'font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" role="img">'
             f'<title>{escape(t["name"])} tree</title>{"".join(o)}</svg>\n')
