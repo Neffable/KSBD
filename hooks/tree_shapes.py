@@ -1240,15 +1240,17 @@ def _swings(t, tall, host):
             a, z = f * (2 * A * e - A), z * (.5 + e)
             x, y = at(i, a, -(14 + 48 * next(roll)) * (.4 + e))
             art += f'<ellipse cx="{x:.0f}" cy="{y:.0f}" rx="{z * 1.7:.1f}" ry="{z * .8:.1f}" transform="rotate({math.degrees(a) - f * 14:.0f} {x:.0f} {y:.0f})" fill="#d8231a" opacity=".85"/>'
-    # the Form: one plain heavy sword, pointing the way you walk
+    # the Form: only a hilt, standing upright. The swings above it are its blade
     for c, (key, *_) in enumerate(SWINGS[0]):
-        p, q = (500 + (c - 2) * 17, form + 58), at(0, ang(c + .5), deep[0] + 9)
+        p, q = (500 + (c - 2) * 74, form + 48), at(0, ang(c + .5), deep[0] + 9)
         art += arrow(p, q, "#ffd98a")
-        way("root", key, tuple(v + (z - v) * (.3 if c != 2 else .55) for v, z in zip(p, q)), q)
-    blade = f"M500 {form}L562 {form + 88}V{form + 330}H438V{form + 88}Z"
-    art += f'<path d="{blade}" transform="translate(9 10)" opacity=".5"/>' + _path(blade, dark, 7, f"url(#{u}st)", ' stroke-linejoin="round"') + _path(f"M448 {form + 92}L500 {form + 16}", "#fff", 4)
-    art += _rect(352, form + 326, 296, 34, "#3b2a22", f' rx="7" stroke="{dark}" stroke-width="6"') + _rect(358, form + 331, 284, 9, "#8d6a4a", ' rx="4"') + _rect(474, form + 360, 52, 140, "#6d1a14", f' stroke="{dark}" stroke-width="6"')
-    art += _path("".join(f"M476 {form + 374 + j * 18}l48 -9" for j in range(7)), "#c9574a", 5)
+        way("root", key, p, q)
+    bar, grip = form + 84, form + 230
+    guard = f"M250 {bar - 16}C330 {bar + 6} 420 {bar - 4} 500 {bar - 4}S670 {bar + 6} 750 {bar - 16}L762 {bar + 30}C680 {bar + 50} 600 {bar + 44} 500 {bar + 44}S320 {bar + 50} 238 {bar + 30}Z"
+    art += f'<path d="M454 {grip - 30}H546L538 {H - 84}H462Z" fill="#6d1a14" stroke="{dark}" stroke-width="7" stroke-linejoin="round"/>'
+    art += _path("".join(f"M460 {grip + 8 + j * 22}l80 -16" for j in range(int((H - 100 - grip) / 22))), "#c9574a", 6)
+    art += f'<circle cx="500" cy="{H - 52}" r="38" fill="url(#{u}st)" stroke="{dark}" stroke-width="7"/><circle cx="500" cy="{H - 52}" r="17" fill="#c3271b" stroke="{dark}" stroke-width="5"/>'
+    art += f'<path d="{guard}" fill="url(#{u}st)" stroke="{dark}" stroke-width="7" stroke-linejoin="round"/><path d="M262 {bar - 4}C340 {bar + 16} 420 {bar + 6} 500 {bar + 6}S660 {bar + 16} 738 {bar - 4}" fill="none" stroke="#fff" stroke-width="4"/><path d="M466 {bar - 16}H534V{bar + 52}H466Z" fill="#c3271b" stroke="{dark}" stroke-width="6" stroke-linejoin="round"/>' + _path(f"M480 {bar}h40", "#ff9a80", 4)
     # the steps forward
     for i, ahead in enumerate(SWING_AHEAD):
         for c, to in ahead:
