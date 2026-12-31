@@ -143,14 +143,15 @@ const srv = http.createServer((q, s) => {
   A.deepEqual((await oldSave({ [LK]: CLIMB.filter(n => n !== 'Shame').concat('Rain of Heels') }, LK)).nodes[LK], CLIMB.filter(n => n !== 'Shame' && n !== 'cap').concat('Rain of Heels')); // Rain of Heels doesn't
   A.deepEqual((await oldSave({ [LK]: ['root', 'Flicker Kick', 'Is That All?', 'The Sleeve Falls Back', 'Two Kicks'] }, LK)).nodes[LK], ['root', 'Flicker Kick', 'Is That All?']); // never over two
   const HC = 'Howl of the Cursed';
-  // Empty Palms as open hands (31 December 2026): the Form stays
-  const EP = 'Empty Palms', GATHER = ['root', 'Wisdom', 'Made for Monsters', 'Bell Across the Yard', 'Restraint', 'The Great Palm', 'Emptiness', "YISUN's Open Palm", 'Turn the Point', 'cap'];
+  // Empty Palms as one open hand (31 December 2026): the Form stays
+  const EP = 'Empty Palms', GATHER = ['root', 'It Looked Like Nothing', 'Wisdom', 'No Wasted Palm', 'Restraint', 'A Short Lecture', 'Emptiness', 'A Third Palm', 'Turn the Point', 'Every Palm Lands', 'No Sky for the Wicked', 'A Palm for Everyone', 'Too Many to Count', 'Empty Palm Vanquishes the Wicked', 'cap'];
   old = await oldSave({ [EP]: ['root', 'Wisdom', 'Two Fingers', 'The Great Palm', "Ovis' Palm"] }, EP, ['t:' + EP + ":Ovis' Palm"], { palms: undefined });
   A.deepEqual(old.nodes[EP], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newPalms, true); A.equal(old.play.form, 'Aligned Meridians');
   old = await oldSave({ [EP]: ['root', 'Wisdom', 'Restraint'], 'Twenty Five Purities Path': ['root', 'Still Water'] }, EP, [], { palms: undefined }); A.deepEqual(old.nodes[EP], ['root']);
   old = await oldSave({ [EP]: ['root'] }, EP, [], { palms: undefined }); A.equal(old.newPalms, false);
-  old = await oldSave({ [EP]: GATHER }, EP); A.deepEqual(old.nodes[EP], GATHER); A.equal(old.newPalms, false); // the calm way up
-  A.deepEqual((await oldSave({ [EP]: ['root', 'Bell Across the Yard', 'The Great Palm', 'No Wasted Palm', 'Every Palm Lands'] }, EP)).nodes[EP], ['root', 'Bell Across the Yard', 'No Wasted Palm', 'Every Palm Lands']); // one palm beneath isn't enough on the right
+  old = await oldSave({ [EP]: GATHER }, EP); A.deepEqual(old.nodes[EP], GATHER); A.equal(old.newPalms, false); // up the middle and ring fingers
+  A.deepEqual((await oldSave({ [EP]: ['root', 'Push of Air', 'Bell Across the Yard', 'No Wasted Palm', 'Every Palm Lands', 'The Great Palm'] }, EP)).nodes[EP], ['root', 'Push of Air', 'Bell Across the Yard', 'No Wasted Palm', 'Every Palm Lands']); // the thumb grows from Made for Monsters
+  A.deepEqual((await oldSave({ [EP]: ['root', 'Bell Across the Yard', 'No Wasted Palm', 'Wisdom'] }, EP)).nodes[EP], ['root']); // the wrist goes round, but only from the Form
   // Rider of the Endless Path as a road like an 8, and Shivering Arrow as a bow (31 December 2026): an old rider or archer keeps the Form
   // and what another tree needs, and gets the rest back, once
   const RI = 'Rider of the Endless Path', SA = 'Shivering Arrow';
@@ -293,12 +294,13 @@ const srv = http.createServer((q, s) => {
   old = await oldSave({ [SL]: ['root', 'Naked Instrument', 'Iron Wrist', 'Splitting Blow', 'Split the Mountain'] }, SL, ['t:' + SL + ':Splitting Blow'], { swings: undefined });
   A.deepEqual(old.nodes[SL], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newSwings, true); A.equal(old.play.form, 'Law of Shape');
   // The Art of Cutting as crossing cuts (31 December 2026): the same, and nobody else needs any of it. Divide the Many is Steady Grip now
-  const AC = 'The Art of Cutting', CUTS = ['root', 'Clean Line', 'Edge of Intent', 'All or Nothing', 'Through the Guard', 'Guard Means Nothing', 'Steady Grip', 'Ahead of the Blade', 'The Life Cut', "Meti's Infinite Edge", 'Unbroken Stream'];
+  const AC = 'The Art of Cutting', CUTS = ['root', 'Clean Line', 'Edge of Intent', 'All or Nothing', 'Through the Guard', 'Guard Means Nothing', 'Steady Grip', 'Ahead of the Blade', 'The Life Cut', "Meti's Infinite Edge"];
   old = await oldSave({ [AC]: ['root', 'Clean Line', 'Through the Guard', 'Divide the Many', "Ryam's Lesson"], [SL]: ['root', 'Naked Instrument'] }, AC, ['t:' + AC + ':Through the Guard'], { cuts: undefined });
   A.deepEqual(old.nodes[AC], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newCuts, true); A.equal(old.play.form, 'First Cut'); A.deepEqual(old.nodes[SL], ['root', 'Naked Instrument']);
   old = await oldSave({ [AC]: ['root'] }, AC, [], { cuts: undefined }); A.equal(old.newCuts, false);
   old = await oldSave({ [AC]: ['root', 'Clean Line', 'Half-Step'] }, AC, [], { cuts: 1 }); A.deepEqual(old.nodes[AC], ['root']); A.equal(old.newCuts, true); // from the few hours with six abilities joined
   A.deepEqual((await oldSave({ [AC]: ['root', 'Clean Line', 'Half-Step', 'Blade at Rest', "Ryam's Lesson", 'Return to the Scabbard', 'Guard Means Nothing'] }, AC)).nodes[AC].includes('Guard Means Nothing'), false); // an upgrade needs what it improves
+  A.deepEqual((await oldSave({ [AC]: CUTS.concat('Unbroken Stream') }, AC)).nodes[AC], CUTS); // removed later that day
   old = await oldSave({ [AC]: CUTS }, AC); A.deepEqual(old.nodes[AC], CUTS); A.equal(old.newCuts, false);
   A.deepEqual((await oldSave({ [AC]: ['root', 'Clean Line', 'Edge of Intent', 'Afterimage'] }, AC)).nodes[AC], ['root', 'Clean Line', 'Edge of Intent']); // a cut only goes down to the row below
   old = await oldSave({ [SL]: ['root', 'Naked Instrument', 'Let Us Cut God', 'Splitting Blow'] }, SL, [], { swings: 1 }); A.deepEqual(old.nodes[SL], ['root']); A.equal(old.newSwings, true); // from the four swings

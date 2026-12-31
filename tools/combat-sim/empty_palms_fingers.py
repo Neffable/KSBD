@@ -1,4 +1,4 @@
-"""Empty Palms as an open hand with 30 abilities, against the 20 it had for a day (one palm and many), for the same XP (see same_xp.py).
+"""Empty Palms as an open hand with 30 abilities, one for each bone and three keystones, against the 20 it had for a day (one palm and many), for the same XP (see same_xp.py).
 
 python3 tools/combat-sim/empty_palms_fingers.py N [t=12345] [plans]
 
@@ -11,9 +11,9 @@ O_ = dict(NW=(1,''), WI=(1,''), LP=(1,''), MM=(1,''), BE=(1,''), PA=(1,''),
   KJ=(2,'NW'), EL=(2,'NW|WI'), RE=(2,'WI|LP'), PR=(2,'WI|LP'), GP=(2,'MM+BE'), OV=(2,'BE+PA'),
   FE=(3,'KJ'), TM=(3,'KJ|EL'), BF=(3,'EL|RE'), EM=(3,'RE|PR'), HA=(3,'GP+OV'),
   VANQ=(4,'FE|TM|BF|EM'), TURN=(4,'EM'), OPEN=(4,'HA|EM'), CAP=(5,cap))
-# one ability for each of the 27 bones in a hand, and three keystones above it. The eight of the wrist open each other
-WRIST = dict(NW='', LN='', PA='NW MM', PR='LN LP', MM='PA BE', BE='NW MM WI', WI='LN BE LP', LP='PR WI')
-FINGERS = dict(thumb='MM GP OX HA', index='BE TP OV CO FP', middle='WI EL NS FE TM', ring='WI RE SL EM THIRD', little='LP KJ TF AK BF')
+# one ability for each of the 27 bones in a hand, and three keystones above it. The wrist is three rows of three, two and three, and each finger grows from a bone of its own
+WRIST = dict(PA='', LN='', PR='', BE='PA LN NW', WI='LN PR NW', MM='BE', NW='BE WI', LP='WI')
+FINGERS = dict(thumb='MM GP OX HA', index='BE TP OV CO FP', middle='NW EL NS FE TM', ring='WI RE SL EM THIRD', little='LP KJ TF AK BF')
 N_ = {n: (1, a.replace(' ', '|')) for n, a in WRIST.items()}
 for f in FINGERS.values():
     f = f.split()
@@ -40,12 +40,12 @@ def make(g, T, new):
     if h('TURN'): m.update(turn_point=1 if new or T < 5 else 2, turn_cost=3)
     return dict(m, palm=q)
 F = lambda *names: ' '.join(FINGERS[n][3:] for n in names)
-NEW = {'thumb, then little': 'NW PA MM LN PR LP ' + F('thumb') + ' OPEN ' + F('little') + ' TURN CAP WI',
- 'thumb and index': 'NW BE MM ' + F('thumb', 'index') + ' OPEN LN PR LP ' + F('little') + ' TURN CAP',
- 'middle, then little': 'NW LN WI LP ' + F('middle') + ' VANQ ' + F('little') + ' TURN CAP ' + F('ring'),
+NEW = {'thumb, then little': 'LN BE MM NW WI ' + F('thumb') + ' OPEN LP ' + F('little') + ' TURN CAP',
+ 'thumb and index': 'LN BE MM ' + F('thumb', 'index') + ' OPEN WI NW LP ' + F('little') + ' TURN CAP',
+ 'middle, then little': 'LN WI NW LP ' + F('middle') + ' VANQ ' + F('little') + ' TURN CAP ' + F('ring'),
  'little, then ring': 'LN WI LP NW ' + F('little') + ' TURN ' + F('ring', 'middle') + ' VANQ CAP',
  'ring, then middle': 'LN WI LP NW ' + F('ring') + ' TURN ' + F('middle') + ' VANQ CAP ' + F('little'),
- 'index, then ring': 'LN WI BE LP ' + F('index') + ' OPEN ' + F('ring') + ' TURN CAP',
+ 'index, then ring': 'LN WI LP BE NW ' + F('index') + ' OPEN ' + F('ring') + ' TURN CAP',
  'a bit of everything': 'LN WI LP NW RE EL PR BE MM KJ TF GP TP SL ' + F('ring', 'middle', 'thumb') + ' TURN VANQ OPEN CAP'}
 OLD = {'before, left': 'NW LP EL WI KJ TM BF VANQ FE RE EM TURN CAP MM BE GP PA',
  'before, right': 'MM BE GP PA OV HA LP OPEN WI RE EM TURN CAP NW EL',

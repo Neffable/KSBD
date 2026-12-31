@@ -1059,7 +1059,6 @@ LINKS = [
     # The Art of Cutting
     (r"If you have more Flame than a foe once you've Pressed it, gain a stack of The Line against it", tag("cleanLine2")),
     (r"When your Strike crits, it deals its damage twice", P("again", n=1, **iff("crit"))),
-    (r"Meti's Infinite Edge also triggers on any Declared Strike that hits", P("again", n=1, **iff("declared"))),
     # Sword Law
     (r"[Ww]hen your Strike hits, you may push the target one band", P("push", n=1, on="strike")),
     # both are in the creator's numbers (inStats), so play mode only adds them for the rest

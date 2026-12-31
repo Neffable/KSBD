@@ -27,19 +27,21 @@
     return c;
   }
 
+  // an ability's card, or the Form's or capstone's text in a card of its own
+  function text(id) {
+    var target = document.getElementById(id), card = target && target.closest(".kx-node");
+    if (!target || card) return card && copy(card);
+    var box = document.createElement("div");
+    box.className = "kx-node kx-node--plain";
+    box.appendChild(copy(target));
+    return box;
+  }
+
   function fill(link) {
-    var target = document.getElementById(link.hash.slice(1));
-    if (!target) return false;
-    var card = target.closest(".kx-node");
+    var card = text(link.hash.slice(1));
+    if (!card) return false;
     pop.textContent = "";
-    if (card) {
-      pop.appendChild(copy(card));
-    } else {
-      var box = document.createElement("div");
-      box.className = "kx-node kx-node--plain";
-      box.appendChild(copy(target));
-      pop.appendChild(box);
-    }
+    pop.appendChild(card);
     var foot = document.createElement("p");
     foot.className = "ktree-pop__foot";
     var go = document.createElement("a");
@@ -107,7 +109,7 @@
   function unpick() {
     document.querySelectorAll(".is-picked").forEach(function (x) { x.classList.remove("is-picked"); });
   }
-  var glow = side && side.querySelector(".ktree-glow");
+  var glow = side && side.querySelector(".ktree-map--tall .ktree-glow");
   function each(css, f) { if (glow) glow.querySelectorAll(css).forEach(f); }
   function lit(id, name) { each('[data-for="' + id + '"]', function (x) { x.classList.add(name); }); }
   function dark(name) { each("." + name, function (x) { x.classList.remove(name); }); }
@@ -169,6 +171,182 @@
     all.addEventListener("keydown", function (e) { if (e.key === "Escape" && all.open) { all.open = false; all.querySelector("summary").focus(); } });
     all.addEventListener("toggle", function () { var on = all.querySelector("[aria-current]"); if (all.open && on) on.parentNode.scrollTop = on.offsetTop - 80; });
   }
+  /* Full screen: the large picture in a window of its own. Drag or scroll to move,
+     pinch or press + and - to zoom, and pick an ability to read it beside the tree
+     (under it on a phone) with what it needs and what it opens marked. */
+  function full(open) {
+    var box = null, stage, map, panel, z = 1, W = 0, H = 0, at = null, slide = null, moved = false, pinch = null, ours = false, tip;
+    var icon = function (d) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>'; };
+    function calm() { return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"; }
+    function whole() { return Math.min((stage.clientWidth - 24) / W, (stage.clientHeight - 24) / H); }
+    // keeps what's under (x, y) where it is
+    function zoom(to, x, y) {
+      var s = stage.getBoundingClientRect(), r = map.getBoundingClientRect();
+      if (x === undefined) { x = s.left + stage.clientWidth / 2; y = s.top + stage.clientHeight / 2; }
+      var fx = (x - r.left) / r.width, fy = (y - r.top) / r.height;
+      z = Math.max(Math.min(whole(), 1), Math.min(to, 2.5));
+      map.style.width = W * z + "px";
+      r = map.getBoundingClientRect();
+      stage.scrollLeft += r.left + fx * r.width - x;
+      stage.scrollTop += r.top + fy * r.height - y;
+    }
+    function node(id) { return map.querySelector('.ktree-node[href="#' + id + '"]'); }
+    function show(id, how) {
+      var n = node(id), s = stage.getBoundingClientRect(), r = n.getBoundingClientRect();
+      if (how !== "smooth" || r.left < s.left || r.right > s.right || r.top < s.top || r.bottom > s.bottom)
+        stage.scrollBy({ left: r.left + r.width / 2 - s.left - stage.clientWidth / 2, top: r.top + r.height / 2 - s.top - stage.clientHeight / 2, behavior: how });
+    }
+    function mark(id) {
+      var glow = map.querySelector(".ktree-glow"), needs = {}, opens = {};
+      map.querySelectorAll(".ktree-node, .ktree-glow path").forEach(function (x) { x.classList.remove("is-near", "is-need", "is-open"); x.removeAttribute("aria-current"); });
+      if (!id) return;
+      (node(id).dataset.needs || "").split(" ").forEach(function (n) { if (n) needs[n] = 1; });
+      map.querySelectorAll(".ktree-node").forEach(function (n) {
+        var it = n.hash.slice(1);
+        if ((n.dataset.needs || "").split(" ").indexOf(id) >= 0) opens[it] = 1;
+        n.classList.toggle("is-near", it === id);
+        n.classList.toggle("is-need", !!needs[it]);
+        n.classList.toggle("is-open", !!opens[it]);
+      });
+      node(id).setAttribute("aria-current", "true");
+      if (glow) glow.querySelectorAll("path").forEach(function (p) {
+        var d = p.dataset;
+        p.classList.toggle("is-near", d.for === id);
+        p.classList.toggle("is-need", !!needs[d.for] || d.to === id);
+        p.classList.toggle("is-open", !!opens[d.for] || d.from === id);
+      });
+    }
+    function choose(id) {
+      var card = id && text(id);
+      at = card ? id : null;
+      mark(at);
+      box.classList.toggle("has-card", !!at);
+      panel.textContent = "";
+      if (!at) { panel.innerHTML = '<p class="ktree-full__hint">Pick an ability to read it.</p>'; return; }
+      panel.appendChild(card);
+      var foot = document.createElement("p"), go = document.createElement("a"), x = document.createElement("button");
+      foot.className = "ktree-pop__foot";
+      go.href = "#" + at;
+      go.textContent = "Show on the page";
+      go.addEventListener("click", function (e) {
+        var id = at;
+        e.preventDefault();
+        ours = false; // this step in the history becomes the ability's place on the page
+        history.replaceState(null, "", "#" + id);
+        box.close();
+        document.getElementById(id).scrollIntoView();
+      });
+      x.type = "button";
+      x.textContent = "Close";
+      x.addEventListener("click", function () { var was = at; choose(); node(was).focus({ preventScroll: true }); });
+      foot.append(go, x);
+      panel.appendChild(foot);
+      panel.scrollTop = 0;
+      show(at, calm());
+    }
+    function build() {
+      box = document.createElement("dialog");
+      box.className = "ktree-full md-typeset";
+      box.setAttribute("aria-label", document.querySelector("h1").textContent.trim() + ": the tree");
+      box.innerHTML = '<div class="ktree-full__bar"><b></b><button type="button" data-do="out" title="Zoom out" aria-label="Zoom out">' + icon("M5 12h14") + '</button><button type="button" data-do="in" title="Zoom in" aria-label="Zoom in">' + icon("M5 12h14M12 5v14") +
+        '</button><button type="button" data-do="fit">Whole tree</button><button type="button" data-do="close" title="Close" aria-label="Close">' + icon("M6 6l12 12M18 6L6 18") + '</button></div><div class="ktree-full__stage"><div class="ktree-full__pad"></div></div><div class="ktree-full__card" aria-live="polite"></div>';
+      box.querySelector("b").textContent = document.querySelector("h1").textContent.trim();
+      stage = box.querySelector(".ktree-full__stage");
+      panel = box.querySelector(".ktree-full__card");
+      map = document.querySelector(".ktree-map--wide").cloneNode(true);
+      map.className = "ktree-map";
+      W = parseFloat(map.style.getPropertyValue("--w"));
+      H = parseFloat(map.style.getPropertyValue("--h"));
+      map.style.aspectRatio = W + "/" + H; // its height, before the picture is in
+      map.querySelector("img").loading = "eager";
+      box.querySelector(".ktree-full__pad").appendChild(map);
+      document.body.appendChild(box);
+      box.querySelector(".ktree-full__bar").addEventListener("click", function (e) {
+        var b = e.target.closest("button"), d = b && b.dataset.do;
+        if (d === "in") zoom(z * 1.3);
+        if (d === "out") zoom(z / 1.3);
+        if (d === "fit") zoom(0);
+        if (d === "close") box.close();
+      });
+      box.addEventListener("keydown", function (e) {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        if (e.key === "+" || e.key === "=") zoom(z * 1.3);
+        else if (e.key === "-") zoom(z / 1.3);
+        else if (e.key === "0") zoom(0);
+        else if (e.key === " " && e.target.closest(".ktree-node")) { e.preventDefault(); e.target.click(); }
+      });
+      box.addEventListener("click", function (e) {
+        if (moved) { moved = false; e.preventDefault(); e.stopPropagation(); return; } // that was a drag
+        var a = e.target.closest(".ktree-node, .kx-node__to");
+        if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        e.preventDefault();
+        var id = a.hash.slice(1);
+        choose(id === at && a.matches(".ktree-node") ? null : id);
+      }, true);
+      // a mouse drags the tree; a finger scrolls it by itself
+      stage.addEventListener("dragstart", function (e) { e.preventDefault(); });
+      stage.addEventListener("pointerdown", function (e) {
+        moved = false;
+        if (e.pointerType === "mouse" && e.button === 0) slide = { x: e.clientX, y: e.clientY, l: stage.scrollLeft, t: stage.scrollTop };
+      });
+      window.addEventListener("pointermove", function (e) {
+        if (!slide) return;
+        if (!(e.buttons & 1)) { slide = null; box.classList.remove("is-dragged"); return; }
+        var dx = e.clientX - slide.x, dy = e.clientY - slide.y;
+        if (!moved && Math.hypot(dx, dy) < 5) return;
+        moved = true;
+        box.classList.add("is-dragged");
+        stage.scrollLeft = slide.l - dx;
+        stage.scrollTop = slide.t - dy;
+      });
+      window.addEventListener("pointerup", function () {
+        slide = null;
+        box.classList.remove("is-dragged");
+        setTimeout(function () { moved = false; }); // let go outside a node, a drag ends without a click
+      });
+      stage.addEventListener("wheel", function (e) {
+        if (!e.ctrlKey && !e.metaKey) return; // how a trackpad's pinch arrives, too
+        e.preventDefault();
+        zoom(z * Math.exp(-Math.max(-25, Math.min(25, e.deltaY)) * 0.01), e.clientX, e.clientY);
+      }, { passive: false });
+      function two(e) {
+        var a = e.touches[0], b = e.touches[1];
+        return { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 };
+      }
+      stage.addEventListener("touchstart", function (e) { pinch = e.touches.length === 2 ? two(e) : null; }, { passive: true });
+      stage.addEventListener("touchmove", function (e) {
+        if (!pinch || e.touches.length !== 2) return;
+        if (e.cancelable) e.preventDefault();
+        var now = two(e);
+        stage.scrollLeft -= now.x - pinch.x;
+        stage.scrollTop -= now.y - pinch.y;
+        zoom(z * now.d / pinch.d, now.x, now.y);
+        pinch = now;
+      }, { passive: false });
+      stage.addEventListener("touchend", function () { pinch = null; });
+      window.addEventListener("resize", function () { if (box.open) zoom(z); });
+      box.addEventListener("close", function () {
+        document.documentElement.classList.remove("ktree-open");
+        if (tip) document.body.appendChild(tip);
+        if (ours) { ours = false; history.back(); }
+        open.focus({ preventScroll: true });
+      });
+      window.addEventListener("popstate", function () { if (box.open && ours) { ours = false; box.close(); } }); // the phone's Back button
+    }
+    open.hidden = false;
+    open.addEventListener("click", function () {
+      if (!box) build();
+      tip = document.getElementById("kw-tip"); // only what's in the window shows over it
+      if (tip) box.appendChild(tip);
+      document.documentElement.classList.add("ktree-open");
+      box.showModal();
+      history.pushState({ ktree: 1 }, "");
+      ours = true;
+      choose();
+      zoom(Math.max(whole(), 0.6, Math.min(1.1, (stage.clientWidth - 24) / W)));
+      show("form-text", "auto");
+    });
+  }
   // in the popup, what an ability needs opens that one's popup
   pop.addEventListener("click", function (e) {
     var a = e.target.closest(".kx-node__to");
@@ -198,6 +376,8 @@
     follow();
   }
   hop();
+  var expand = document.querySelector(".ktree-expand");
+  if (expand && window.HTMLDialogElement) full(expand);
   links.forEach(function (link) {
     link.addEventListener("keydown", function (e) {
       if (e.key === " ") { e.preventDefault(); link.click(); }

@@ -128,8 +128,6 @@ One act, perfected: cutting down your opponent. The tree rewards single, decisiv
 
     ![The Art of Cutting tree diagram](tree-diagrams/the-art-of-cutting.svg){ loading=lazy .ktree }
 
-    [Open it full size](tree-diagrams/the-art-of-cutting.svg).
-
 **Branch: Division** (damage). Keystone **Meti's Infinite Edge**.
 
 | Tier | Node | Type | Needs | Effect |
@@ -148,7 +146,6 @@ One act, perfected: cutting down your opponent. The tree rewards single, decisiv
 | III | **Ahead of the Blade** | Passive | Steady Grip or Cut Before the Bow | If you have more Flame than a foe once you've Pressed it, gain a stack of *The Line* against it. This is on top of the one from *Clean Line*, and works without it. |
 | III | **The Life Cut** | Passive | Ahead of the Blade | Once a fight, when a hit would defeat you, stay up at 1 HP until the end of your next turn. At the start of that turn you gain 4 Flame, and your Strikes that turn can't miss. |
 | IV | **Meti's Infinite Edge** | Passive | The Life Cut or Between Moments | When your Strike crits, it deals its damage twice. |
-| IV | **Unbroken Stream** | Upgrade of *Meti's Infinite Edge* | Meti's Infinite Edge | Meti's Infinite Edge also triggers on any Declared Strike that hits. |
 
 **Branch: Imperceptible Step** (movement). Keystone **Imperceptible**.
 
@@ -201,8 +198,6 @@ A sword is a tool for splitting men. No hesitation, no subtlety: the hand become
 
     ![Sword Law tree diagram](tree-diagrams/sword-law.svg){ loading=lazy .ktree }
 
-    [Open it full size](tree-diagrams/sword-law.svg).
-
 **Branch: Command** (be first and stand firm: why they can't leave).
 
 | Tier | Node | Type | Needs | Effect |
@@ -224,7 +219,7 @@ A sword is a tool for splitting men. No hesitation, no subtlety: the hand become
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Naked Instrument** | Passive · Bladed | Form | +1 damage. |
+| I | **Naked Instrument** | Passive · Bladed | Form | Your Bladed attacks deal +1 damage. |
 | I | **Cut Through** | Passive · Bladed | Form | When you Rush, each foe at Close to you where you end takes damage equal to your Tier + 1, minus Armor. |
 | II | **Let Us Cut God** | Passive · Bladed | Never Step Back or Crowd Is a Wall | The first time your Strike hits each foe in a fight, it's Bleeding. Let us see if he bleeds. |
 | II | **Crowd Is a Wall** | Passive | Naked Instrument or Break the Ground | +1 Defense for each foe at Close to you past the first, up to +2. They get in each other's way. |
@@ -276,8 +271,6 @@ The still centre. You stand where you are, let the foe swing with everything it 
 ???+ info "Tree diagram"
 
     ![Pankrash Circle Fighting tree diagram](tree-diagrams/pankrash-circle-fighting.svg){ loading=lazy .ktree }
-
-    [Open it full size](tree-diagrams/pankrash-circle-fighting.svg).
 
 **Ring: The First Ring** (where everyone starts, once they have the Form).
 
@@ -361,8 +354,6 @@ Force focused on a point smaller than a pin-prick. The most dangerous fist art o
 
     ![Ki Rata tree diagram](tree-diagrams/ki-rata.svg){ loading=lazy .ktree }
 
-    [Open it full size](tree-diagrams/ki-rata.svg).
-
 **Branch: Points** (the left side: damage). Keystone **Ten-Point Blow**.
 
 | Tier | Node | Type | Needs | Effect |
@@ -426,27 +417,25 @@ An open hand, moving gently, thirty paces from you. Then a palm of air that nobo
 - **The flurry.** Once on each of your turns, when you Strike one foe, you throw 2 palms. The first is your Strike. Roll a d20 for each of the others, against any foe in reach, even if the first one missed.
 - **Every palm counts.** Each of the others that hits deals 2 damage, whatever the foe's Armor.
 
-**The hand.** Each ability is a bone, and a hand has 27: eight in the wrist, three in the thumb and four in each finger. Start at the wrist, where the bones open each other. From there, each finger is a line you climb bone by bone, and you can climb as many as you like. The three keystones hang above the fingertips, and any two of them open the capstone.
+**The hand.** Each ability is a bone, and a hand has 27: eight in the wrist, three in the thumb and four in each finger. Start at the bottom of the wrist and work up through it. Each finger grows from a bone of its own and is a line you climb bone by bone, and you can climb as many as you like. The three keystones hang above the fingertips, and any two of them open the capstone.
 { #the-hand }
 
 ???+ info "Tree diagram"
 
     ![Empty Palms tree diagram](tree-diagrams/empty-palms.svg){ loading=lazy .ktree }
 
-    [Open it full size](tree-diagrams/empty-palms.svg).
-
 **Bones: Wrist** (eight bones: where every palm starts).
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **No Wasted Palm** | Upgrade of *Aligned Meridians* | Form | Once a turn, when one of the palms after your first misses, roll it again. |
+| I | **Push of Air** | Passive | Form | You can push, ring, flip or knock over anything a strong shove would move, as far away as your attacks reach: a bell, a lever, a door, a lamp. Light and heavy cover don't help against your attacks, and neither does being Concealed. |
 | I | **It Looked Like Nothing** | Upgrade of *Aligned Meridians* | Form | A foe that isn't at Close can't clash your Strikes. |
-| I | **Push of Air** | Passive | No Wasted Palm or Made for Monsters | You can push, ring, flip or knock over anything a strong shove would move, as far away as your attacks reach: a bell, a lever, a door, a lamp. Light and heavy cover don't help against your attacks, and neither does being Concealed. |
-| I | **Prayer of Forgiveness** | Active · Action | It Looked Like Nothing or Little-Finger Parry | Once a fight, ask forgiveness for the violence you're about to inflict: gain 2 Flame and let go of any Hatred. While you have 2 Flame or less, you get +1 Defense. |
-| I | **Made for Monsters** | Upgrade of *Aligned Meridians* | Push of Air or Bell Across the Yard | Your Strikes deal +2 damage to anything bigger than you: devils unbound, monsters, Legends and foes of a higher Tier. |
-| I | **Bell Across the Yard** | Passive · Unarmed | No Wasted Palm or Made for Monsters or Wisdom | Your Presses reach Medium. In Aligned Meridians, they reach one band further than your Strikes. |
-| I | **Wisdom** | Passive | It Looked Like Nothing or Bell Across the Yard or Little-Finger Parry | When a fight starts, the GM tells you which foe is weakest. Your first Strike on it gets +1 boon. |
-| I | **Little-Finger Parry** | Interrupt (1 Flame) | Prayer of Forgiveness or Wisdom | In Aligned Meridians, once a round, turn a hit from a weapon into a miss on a d6 roll of 4–6. |
+| I | **Prayer of Forgiveness** | Active · Action | Form | Once a fight, ask forgiveness for the violence you're about to inflict: gain 2 Flame and let go of any Hatred. While you have 2 Flame or less, you get +1 Defense. |
+| I | **Bell Across the Yard** | Passive · Unarmed | Push of Air or It Looked Like Nothing or No Wasted Palm | Your Presses reach Medium. In Aligned Meridians, they reach one band further than your Strikes. |
+| I | **Wisdom** | Passive | It Looked Like Nothing or Prayer of Forgiveness or No Wasted Palm | When a fight starts, the GM tells you which foe is weakest. Your first Strike on it gets +1 boon. |
+| I | **Made for Monsters** | Upgrade of *Aligned Meridians* | Bell Across the Yard | Your Strikes deal +2 damage to anything bigger than you: devils unbound, monsters, Legends and foes of a higher Tier. |
+| I | **No Wasted Palm** | Upgrade of *Aligned Meridians* | Bell Across the Yard or Wisdom | Once a turn, when one of the palms after your first misses, roll it again. |
+| I | **Little-Finger Parry** | Interrupt (1 Flame) | Wisdom | In Aligned Meridians, once a round, turn a hit from a weapon into a miss on a d6 roll of 4–6. |
 
 **Bones: Thumb** (three bones: how big you can fight). Keystone **YISUN's Open Palm**.
 
@@ -470,7 +459,7 @@ An open hand, moving gently, thirty paces from you. Then a palm of air that nobo
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| II | **Every Palm Lands** | Upgrade of *Aligned Meridians* | Wisdom | When every palm of a flurry hits, throw one more. |
+| II | **Every Palm Lands** | Upgrade of *Aligned Meridians* | No Wasted Palm | When every palm of a flurry hits, throw one more. |
 | II | **No Sky for the Wicked** | Upgrade of *Aligned Meridians* | Every Palm Lands | When your Strike hits a flying or climbing foe, it [falls](combat.md#height): 2 damage for each band, and it's Prone. |
 | III | **A Palm for Everyone** | Upgrade of *Aligned Meridians* | No Sky for the Wicked | Every palm that hits a mob removes a body, instead of one body between them. |
 | III | **Too Many to Count** | Upgrade of *Aligned Meridians* | A Palm for Everyone | A foe hit by two or more palms of one flurry takes a curse on its next attack. |
@@ -542,8 +531,6 @@ The oldest martial art in existence. An angel is a flame wearing a suit of armou
 ???+ info "Tree diagram"
 
     ![Krayu Mat and Aguray Mat tree diagram](tree-diagrams/krayu-mat-and-aguray-mat.svg){ loading=lazy .ktree }
-
-    [Open it full size](tree-diagrams/krayu-mat-and-aguray-mat.svg).
 
 **Path: Out of the shell** (what you know in the stone, then the three stages).
 
@@ -617,8 +604,6 @@ The edge of the hand made a blade. A killing school: devastating early, exhausti
 ???+ info "Tree diagram"
 
     ![Pattram Sword Hand tree diagram](tree-diagrams/pattram-sword-hand.svg){ loading=lazy .ktree }
-
-    [Open it full size](tree-diagrams/pattram-sword-hand.svg).
 
 **Limb: First breath, left** (kill them fast). Keystone **Terrible Sight**.
 
@@ -708,8 +693,6 @@ Pride with legs. You fight with your hands in your sleeves, because nobody here 
 
     ![Leisure Kicks tree diagram](tree-diagrams/leisure-kicks.svg){ loading=lazy .ktree }
 
-    [Open it full size](tree-diagrams/leisure-kicks.svg).
-
 **Branch: Faster Than the Eye** (the red steps: how you kick). Keystone **Rain of Heels**.
 
 | Tier | Node | Type | Needs | Effect |
@@ -784,8 +767,6 @@ Three metal studs, driven through your own skull. After that nothing can cut you
 ???+ info "Tree diagram"
 
     ![Head of John tree diagram](tree-diagrams/head-of-john.svg){ loading=lazy .ktree }
-
-    [Open it full size](tree-diagrams/head-of-john.svg).
 
 **Branch: First Stud: The Force** (hitting things with it). Keystone **Forehead Beam**.
 
@@ -871,8 +852,6 @@ You are a furnace. Weeks of herbs and pain have soaked your flesh in hot black A
 
     ![Demon Flips the Cart tree diagram](tree-diagrams/demon-flips-the-cart.svg){ loading=lazy .ktree }
 
-    [Open it full size](tree-diagrams/demon-flips-the-cart.svg).
-
 **Branch: Lift the Cart** (throwing bigger and bigger things). Keystone **Throw the Ship**.
 
 | Tier | Node | Type | Needs | Effect |
@@ -946,8 +925,6 @@ You can't hit snow. The wind of the blow carries it away. Drift until they're ti
 ???+ info "Tree diagram"
 
     ![Flying Snow tree diagram](tree-diagrams/flying-snow.svg){ loading=lazy .ktree }
-
-    [Open it full size](tree-diagrams/flying-snow.svg).
 
 **Arm: Up** (going anywhere). Keystone **Flight**.
 
@@ -1047,8 +1024,6 @@ You decide that someone has to die, and you say so. Then you draw, and hold, and
 
     ![Shivering Arrow tree diagram](tree-diagrams/shivering-arrow.svg){ loading=lazy .ktree }
 
-    [Open it full size](tree-diagrams/shivering-arrow.svg).
-
 **Hand: The Left Hand** (the hand on the bow: how you stand and hold). Keystones at Tier IV.
 
 | Tier | Node | Type | Needs | Effect |
@@ -1143,8 +1118,6 @@ Twenty-five ways to hone the soul, written down by a madman. Your skin turns bla
 ???+ info "Tree diagram"
 
     ![Twenty Five Purities Path tree diagram](tree-diagrams/twenty-five-purities-path.svg){ loading=lazy .ktree }
-
-    [Open it full size](tree-diagrams/twenty-five-purities-path.svg).
 
 **Eye: The First Eye** (Tier I, and it costs nothing).
 
@@ -1244,8 +1217,6 @@ Thirteen hidden clans, and each does one thing better than anyone alive. You bel
 ???+ info "Tree diagram"
 
     ![The Shadow Arts tree diagram](tree-diagrams/the-shadow-arts.svg){ loading=lazy .ktree }
-
-    [Open it full size](tree-diagrams/the-shadow-arts.svg).
 
 **Branch: The ring** (one trick for each clan).
 
@@ -1349,8 +1320,6 @@ Your weapon leaves your hand, cuts, and comes back because you told it to. A beg
 
     ![Sword Souls tree diagram](tree-diagrams/sword-souls.svg){ loading=lazy .ktree }
 
-    [Open it full size](tree-diagrams/sword-souls.svg).
-
 **Branch: Blood Sated** (red: devastation). Keystone **Cleave the Mountain**.
 
 | Tier | Node | Type | Needs | Effect |
@@ -1411,8 +1380,6 @@ An art of healing and medicine first. Its doctors re-align the Atum with precise
 ???+ info "Tree diagram"
 
     ![Medicine Palm tree diagram](tree-diagrams/medicine-palm.svg){ loading=lazy .ktree }
-
-    [Open it full size](tree-diagrams/medicine-palm.svg).
 
 **Branch: Blood Flower Manual** (the healer). Keystone **Last Press**.
 
@@ -1494,8 +1461,6 @@ A shard of the shattered Worldstone teaches your body to be as hard as it is. Bl
 
     ![Diamond Soul tree diagram](tree-diagrams/diamond-soul.svg){ loading=lazy .ktree }
 
-    [Open it full size](tree-diagrams/diamond-soul.svg).
-
 **Face: Left** (how hard you are). Keystone **Unbreakable**.
 
 | Tier | Node | Type | Needs | Effect |
@@ -1566,8 +1531,6 @@ The road never ends, so neither do you. Pilgrims hit lightly, lose often and get
 ???+ info "Tree diagram"
 
     ![Pilgrim Fist tree diagram](tree-diagrams/pilgrim-fist.svg){ loading=lazy .ktree }
-
-    [Open it full size](tree-diagrams/pilgrim-fist.svg).
 
 **Branch: The Steep Path** (the student; the shortest road, and every step on it hurts). Keystone **The Master Who Lost**.
 
@@ -1679,8 +1642,6 @@ Blood tastes of iron. Wake the iron in your weapon and it drinks from everyone i
 
     ![Murderous Blade tree diagram](tree-diagrams/murderous-blade.svg){ loading=lazy .ktree }
 
-    [Open it full size](tree-diagrams/murderous-blade.svg).
-
 **Branch: Feed It** (left of the blade: your own blood for power). Keystone **Thirsting Steel**.
 
 | Tier | Node | Type | Needs | Effect |
@@ -1754,8 +1715,6 @@ Nobody teaches this. Something bit you, or someone cursed you, and now moonlight
 
     ![Howl of the Cursed tree diagram](tree-diagrams/howl-of-the-cursed.svg){ loading=lazy .ktree }
 
-    [Open it full size](tree-diagrams/howl-of-the-cursed.svg).
-
 **Branch: The Beast** (high on the moon: raw power). Keystone **Bigger Than the Door**.
 
 | Tier | Node | Type | Needs | Effect |
@@ -1828,8 +1787,6 @@ A gun is a fist that arrives early. Gun Witches step inside your guard, put the 
 
     ![Vertigo Bullet tree diagram](tree-diagrams/vertigo-bullet.svg){ loading=lazy .ktree }
 
-    [Open it full size](tree-diagrams/vertigo-bullet.svg).
-
 **Branch: The Gun Is a Fist** (gold: arm's reach). Keystone **Point of Contact**.
 
 | Tier | Node | Type | Needs | Effect |
@@ -1899,8 +1856,6 @@ You and your mount are one fighter with two bodies. The further you ride before 
 ???+ info "Tree diagram"
 
     ![Rider of the Endless Path tree diagram](tree-diagrams/rider-of-the-endless-path.svg){ loading=lazy .ktree }
-
-    [Open it full size](tree-diagrams/rider-of-the-endless-path.svg).
 
 **Branch: The Lance** (the rider's loop, left side: hit harder). Keystone **Run Them Down**.
 
@@ -1989,8 +1944,6 @@ Power from humility. You throw the first foe into the second and those two into 
 
     ![Invincible Heavy Crashing Wave tree diagram](tree-diagrams/invincible-heavy-crashing-wave.svg){ loading=lazy .ktree }
 
-    [Open it full size](tree-diagrams/invincible-heavy-crashing-wave.svg).
-
 **Current: The Flood** (rolling through crowds). Keystone **Tsunami**.
 
 | Tier | Node | Type | Needs | Effect |
@@ -2071,8 +2024,6 @@ Slow exercises, done every day, that set a seal in the body for each element. Th
 ???+ info "Tree diagram"
 
     ![Five Elements Internal Technique tree diagram](tree-diagrams/five-elements-internal-technique.svg){ loading=lazy .ktree }
-
-    [Open it full size](tree-diagrams/five-elements-internal-technique.svg).
 
 **Branch: Wood** (it grows back).
 
@@ -2155,8 +2106,6 @@ The angels' art of the long hunt. You choose one quarry, run it down wherever it
 ???+ info "Tree diagram"
 
     ![Fierce Horse Soul tree diagram](tree-diagrams/fierce-horse-soul.svg){ loading=lazy .ktree }
-
-    [Open it full size](tree-diagrams/fierce-horse-soul.svg).
 
 **Branch: The Chase** (nowhere to run).
 

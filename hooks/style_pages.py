@@ -52,6 +52,7 @@ TREE_IMG = re.compile(r'<img alt="[^"]*" class="ktree"[^>]*>')
 # Pages that keep the tree beside the text (docs/assets/style-tree.js), and what they call its rows
 SIDE_BY_SIDE = {"Sword Law"}
 SWING_NAMES = ("First", "Second", "Third", "Fourth", "Fifth", "Last")
+_needed = {}  # style name -> {target id: [the ids of what it needs]}
 _layouts = {}  # style name -> {w, h, hotspots: [(target id, label, x, y, w, h)]}
 _weapons = {}  # (style name, node name) -> the attack tags in its corner box
 _styles = {}  # slug -> {name, body, kind, lore, lead, band, picture}
@@ -108,6 +109,7 @@ def _sibling(name):
 def _load_layouts(docs_dir):
     """Where every box sits in each diagram, from the layout that draws it."""
     _layouts.clear()
+    _needed.clear()
     _weapons.clear()
     layouts = _sibling("tree_shapes").layouts
     for tree in _sibling("creator_data").build(docs_dir)["trees"]:
@@ -115,6 +117,16 @@ def _load_layouts(docs_dir):
             if n.get("weapon"):
                 _weapons[tree["name"], n["name"]] = " or ".join(n["weapon"])
         _layouts[tree["name"]] = [_spots(lay) for lay in layouts(tree) if lay]
+        _needed[tree["name"]] = _paths(tree)
+
+
+def _paths(tree):
+    """Which boxes each box needs, by their ids: the full-screen tree marks them."""
+    ids = {n["name"]: _node_id(n["name"]) for n in tree["nodes"]} | {"root": "form-text"}
+    cap = tree["capstone"]
+    out = {ids[n["name"]]: [ids[o["n"]] for group in n["needs"] for o in group if o["n"] in ids] for n in tree["nodes"]}
+    out["capstone-text"] = [ids[o["n"]] for group in cap.get("needs") or [] for o in group if o["n"] in ids] or [ids[n["name"]] for n in tree["nodes"] if cap["keys"] and n.get("keystone")]
+    return out
 
 
 def _spots(lay):
@@ -266,15 +278,14 @@ def _side_by_side(style, body, diagram, heads, cap):
     tones["gold"] = ("The Form", shapes.SWING_FORM)
     _need(set(rows) == set(shapes.SWING_NODES), name, "the same abilities as in SWINGS (hooks/tree_shapes.py)")
     picture = re.search(r"!\[.*\]\(.*\)\{.*\}", diagram.group(0)).group(0)
-    full = re.search(r"\[Open it full size\]\(.*?\)", diagram.group(0)).group(0)
     tall = _layouts[name][-1]
     out = [f'<div class="ktree-side" style="--ratio:{tall["w"] / tall["h"]:.4f}" markdown>', '<div class="kx-hop"></div>', '<div class="ktree-side__form" markdown>', "## The Form", body[: diagram.start()].strip(), "</div>",
-           '<div class="ktree-side__map" markdown>', "## The tree { .ktree-side__title }", picture, f'<span class="ktree-side__how">Pick an ability to read it.</span> {full}.\n{{ .ktree-side__hint }}', "</div>",
+           '<div class="ktree-side__map" markdown>', "## The tree { .ktree-side__title }", picture, 'Pick an ability to read it.\n{ .ktree-side__hint }', "</div>",
            '<div class="ktree-side__text" markdown>']
     for i, swing in enumerate(shapes.SWINGS):
         way = "Start with any of these." if not i else "Both of these open the capstone." if i == 5 else "The swing goes " + ("right." if shapes.SWING_FLOW[i] > 0 else "left.")
         out += [f"## {SWING_NAMES[i]} swing", f"Tier {shapes.ROMAN[shapes.SWING_TIER[i]]}. {way}",
-                _cards([rows[key] for key, *_ in swing], "IV", name, {key: [tones[c] for c in tone.split()] for key, _, _, tone in swing}, set(rows))]
+                _cards([rows[key] for key, *_ in swing], "IV", name, {key: [tones[c] for c in tone.split()] for key, _, tone in swing}, set(rows))]
     return "\n\n".join(out + ["## Capstone", body[cap.start():].strip(), "</div>", "</div>"])
 
 
@@ -286,7 +297,6 @@ def _finish(style, text, short=False):
     cap_box = re.search(r"^\*\*Capstone \(.*?:\*\*\s+\*\*(.+?)\*\*", text, re.M)
     if cap_box and _box(name, cap_box.group(1)):
         text = text[:cap_box.start()] + _box(name, cap_box.group(1)) + text[cap_box.start():]
-    text = text.replace("Scroll sideways on a small screen, or", "Pick a node to read it. Scroll sideways on a small screen, or", 1)
     meta = {"title": name, "template": "style.html", "hide": ["toc"], "description": style["lead"],
             "style": {k: style[k] for k in ("kind", "lead", "band", "picture")}}
     lore = re.sub(r"\.md$", "/", style["lore"].replace("../", "", 1))
@@ -341,27 +351,27 @@ def on_page_content(content, page, **kwargs):
         return content
     content = content.replace('<div class="kx-hop"></div>', _hop(page.title))  # only now, so glossary_links.py leaves the style's name alone
     lays = _layouts[page.title]
-    content, n = TREE_IMG.subn(lambda m: _tree_map(m.group(0), lays), content)
+    content, n = TREE_IMG.subn(lambda m: _tree_map(m.group(0), lays, _needed[page.title]), content)
     _need(n == 1, page.title, "the diagram's picture on the built page")
     return content
 
 
-def _tree_map(img, lays):
+def _tree_map(img, lays, needed):
     """The diagram with a link over every node. A tree with a shape has a wide and a
     tall picture: look.css shows the wide one where there's room to read it."""
-    if len(lays) == 1:
-        return _one_map(img, lays[0])
     wide, tall = lays
     fits = "ktree-map--from%d" % (800 if wide["w"] * wide["min"] <= 800 else 1165)
-    return ('<span class="ktree-fit">' + _one_map(img, wide, f" ktree-map--wide {fits}")
+    expand = '<button type="button" class="ktree-expand" title="Open the tree full screen" aria-label="Open the tree full screen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg></button>'
+    return ('<span class="ktree-fit">' + expand + _one_map(img, wide, f" ktree-map--wide {fits}", needed)
             + _one_map(img.replace(".svg", "-tall.svg"), tall, f" ktree-map--tall {fits}") + "</span>")
 
 
-def _one_map(img, lay, cls=""):
+def _one_map(img, lay, cls="", needed=None):
     w, h = lay["w"], lay["h"]
+    needs = lambda target: f'data-needs="{" ".join(needed[target])}" ' if needed and needed.get(target) else ""
     links = "".join(
-        f'<a class="ktree-node" href="#{target}" aria-label="{html.escape(label, quote=True)}" '
+        f'<a class="ktree-node" href="#{target}" aria-label="{html.escape(label, quote=True)}" {needs(target)}'
         f'style="left:{x / w:.3%};top:{y / h:.3%};width:{bw / w:.3%};height:{bh / h:.3%}"></a>'
         for target, label, x, y, bw, bh in lay["spots"])
-    glow = f'<svg class="ktree-glow" viewBox="0 0 {w} {h}" aria-hidden="true">{lay["glow"]}</svg>' if lay["glow"] and "--tall" in cls else ""
-    return f'<span class="ktree-map{cls}" style="--w:{w}px">{img}{links}{glow}</span>'
+    glow = f'<svg class="ktree-glow" viewBox="0 0 {w} {h}" aria-hidden="true">{lay["glow"]}</svg>' if lay["glow"] else ""
+    return f'<span class="ktree-map{cls}" style="--w:{w}px;--h:{h}px">{img}{links}{glow}</span>'

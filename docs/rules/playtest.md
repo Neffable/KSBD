@@ -4768,6 +4768,8 @@ Wins in 100 for a party of four with one Leisure Kicks fighter. Each fighter fou
 
 ## Empty Palms, one and many
 
+The tree has changed shape since (see [Empty Palms, an open hand](#empty-palms-an-open-hand)).
+
 On 31 December 2026 [Empty Palms](styles.md#empty-palms) took the shape of open hands: one palm that becomes many on the left, many that become one on the right, and a calm middle. Of its 37 abilities 20 are left: 15 went into others and two are gone. The test compares fighters with the same XP: 12, 20, 37, 55 and 76 at Tiers I to V, with the Form.
 
 Wins in 100 for a party of four with one Empty Palms fighter. Each fighter fought 900 times in each kind of fight, which is good to about 2 points.
@@ -4961,17 +4963,17 @@ The second is the heroes' side: all twelve other Disciplines with no martial tre
 
 ## The Art of Cutting as crossing cuts
 
-Since 31 December 2026 the tree is straight cuts that cross, with 34 abilities where it had 35. *Sever the Distance* is gone and *Divide the Many* is called *Steady Grip*. Four upgrades became abilities of their own, because you can now reach them without what they used to improve: *Two Steps*, *Already Gone*, *The Shade Cuts* and *Ahead of the Blade*. *First Cut* ignores 2 Armor, up from 1.
+Since 31 December 2026 the tree is straight cuts that cross, with 33 abilities where it had 35. *Sever the Distance* and *Unbroken Stream* are gone and *Divide the Many* is called *Steady Grip*. Four upgrades became abilities of their own, because you can now reach them without what they used to improve: *Two Steps*, *Already Gone*, *The Shade Cuts* and *Ahead of the Blade*. *First Cut* ignores 2 Armor, up from 1.
 
-For a few hours that day the tree had 28 abilities, with *Ryam's Lesson*, *Guard Means Nothing*, *Never Fully Drawn*, *Unravel*, *Cut Between Moments* and *Unbroken Stream* built into others. Ethan asked for them as abilities of their own again.
+For a few hours that day the tree had 28 abilities, with *Ryam's Lesson*, *Guard Means Nothing*, *Never Fully Drawn*, *Unravel*, *Cut Between Moments* and *Unbroken Stream* built into others. Ethan asked for them as abilities of their own again, and then took *Unbroken Stream* out. *Meti's Infinite Edge* now deals its damage twice only on a crit.
 
 Each fighter spends the same XP on one way down the tree. Wins out of 100, 1,200 fights for each foe group:
 
 | Way down | Party I | II | III | IV | V | Alone I | II | III | IV | V |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | The three branches, before | 58 | 70 | 72 | 82 | 95 | 75 | 75 | 84 | 99 | 99 |
-| Down the left edge (damage) | 54 | 66 | 70 | 90 | 95 | 71 | 71 | 78 | 99 | 99 |
-| Left of the middle | 56 | 65 | 67 | 72 | 95 | 70 | 71 | 75 | 80 | 99 |
+| Down the left edge (damage) | 54 | 66 | 70 | 83 | 92 | 71 | 71 | 78 | 92 | 97 |
+| Left of the middle | 56 | 65 | 67 | 72 | 93 | 70 | 71 | 75 | 80 | 96 |
 | Down the middle (movement) | 55 | 61 | 57 | 61 | 77 | 70 | 67 | 63 | 66 | 70 |
 | Down the right edge (control) | 52 | 64 | 56 | 59 | 75 | 64 | 68 | 60 | 64 | 65 |
 | Sword Law, four ways | 58 to 61 | 66 to 73 | 67 to 74 | 75 to 81 | 88 to 93 | 76 to 81 | 70 to 87 | 75 to 84 | 81 to 96 | 94 to 99 |
@@ -4981,14 +4983,13 @@ The harder fights of [Sword Law's test](#sword-law-as-six-swings):
 | Way down | Party IV | V | Alone IV | V |
 | --- | --- | --- | --- | --- |
 | The three branches, before | 16 | 39 | 91 | 96 |
-| Down the left edge (damage) | 28 | 41 | 95 | 97 |
-| Left of the middle | 7 | 40 | 36 | 97 |
+| Down the left edge (damage) | 17 | 28 | 66 | 73 |
+| Left of the middle | 7 | 27 | 36 | 70 |
 | Sword Law, four ways | 6 to 8 | 19 to 26 | 29 to 55 | 46 to 67 |
 
-- **Level with Sword Law up to Tier III, ahead from Tier IV,** for a fighter who goes down the left side. That's the aim for these two styles.
-- **The left edge is much stronger at Tier IV than before,** because *The Life Cut* and *Meti's Infinite Edge* now stand on the same cut.
+- **Level with Sword Law up to Tier III, and a little ahead from Tier IV,** for a fighter who goes down the left edge. The lead shows in the harder fights. In ordinary ones the two are level at Tier V.
+- **Taking *Unbroken Stream* out costs the left edge 7 points at Tier IV and 3 at Tier V.** With it, the left edge won 90 and 95 in a party, and 28 and 41 in the harder fights.
 - **The second point of Armor hardly shows.** With *First Cut* at 1 Armor every number is within 2 points of these. Few foes in these fights wear enough for it to matter.
-- **Splitting the six out again costs up to 9 points at Tiers II and III on the left edge,** because each is paid for on its own. It costs left of the middle more at Tier IV, because that way reaches its keystone a Tier later.
 - **The middle and the right look weak here, but most of what they do isn't played:** movement, reach, taking Flame, the gambits and the interrupts. Before, those branches weren't measured at all.
 
 `python3 tools/combat-sim/cutting_cuts.py 1200` runs it. Add `hard` for the second table and `form=1` for *First Cut* at 1 Armor.
@@ -5010,6 +5011,46 @@ On 31 December 2026 four Pankrash abilities stopped improving at a later Tier. W
 - *Throw Out of the Ring* isn't played in this test.
 
 `python3 tools/combat-sim/pankrash_rings.py 400` runs it.
+
+## Empty Palms, an open hand
+
+Later on 31 December 2026 [Empty Palms](styles.md#empty-palms) became one open hand, with an ability for each of its 27 bones and three keystones above the fingertips. That's 30, and there were 20. Ten of them are things that used to come free: a longer reach, a third palm, a surer parry, what *Ovis' Palm* does to a foe it throws into something, and so on. Now each is learned.
+
+Wins in 100 for a party of four with one Empty Palms fighter, for the same XP: 12, 20, 37, 55 and 76 at Tiers I to V, with the Form. Each fighter fought 900 times in each kind of fight, which is good to about 2 points.
+
+| Fighter | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| Thumb, then little finger | 57 | 71 | 72 | 73 | 88 |
+| Thumb and index finger | 56 | 71 | 70 | 73 | 86 |
+| Index finger, then ring | 60 | 70 | 71 | 77 | 89 |
+| Middle finger, then little | 61 | 74 | 73 | 75 | 88 |
+| Ring finger, then middle | 60 | 72 | 79 | 84 | 91 |
+| Little finger, then ring | 58 | 71 | 69 | 82 | 91 |
+| A bit of everything | 61 | 73 | 73 | 81 | 91 |
+| Before: many palms | 63 | 75 | 75 | 80 | 93 |
+| Before: the great palm | 56 | 65 | 77 | 82 | 91 |
+| Before: calm | 61 | 72 | 74 | 82 | 91 |
+| Sword Law | 66 | 70 | 72 | 71 | 86 |
+
+Alone, the same fighters:
+
+| Fighter | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| Thumb, then little finger | 74 | 78 | 73 | 75 | 84 |
+| Thumb and index finger | 75 | 77 | 69 | 76 | 84 |
+| Index finger, then ring | 82 | 82 | 84 | 92 | 94 |
+| Middle finger, then little | 82 | 88 | 86 | 89 | 93 |
+| Ring finger, then middle | 82 | 87 | 95 | 95 | 97 |
+| Little finger, then ring | 81 | 82 | 84 | 92 | 95 |
+| A bit of everything | 81 | 86 | 88 | 95 | 95 |
+| Sword Law | 87 | 84 | 83 | 82 | 89 |
+
+- **Most of the hand is about level with the tree it replaces**, though it buys more abilities for the same strength.
+- **The thumb is the weakest finger,** by up to 11 in a party at Tiers III and IV, and more alone. It's for one enormous foe, and the test has few of them. If it's too weak at the table, let *Handprint in the Street* do more first.
+- **The capstone is further away.** The quickest way there is 63 XP with the Form, before you pay for the capstone, and it was 38.
+- **Not played by the script:** reach, pushes, movement, cover, flyers, being Prone and the capstone. The index finger is mostly these.
+
+`python3 tools/combat-sim/empty_palms_fingers.py 450` runs both tables in under a minute.
 
 ## Still to test
 
