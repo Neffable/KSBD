@@ -9,6 +9,8 @@
  *
  * Every battle but the boss has two gates, each with its foes and a prize: gates is
  * [{ foes, hard, prize, relics }] and gate the one picked (relics: what it offers, if it leaves some). The scene is always the picked gate's.
+ * Once a round a hero alone meets a swarm instead (swarm()): three or four weak foes at once, from the "ragged-" ones
+ * in FOES (play.js). a.swarm is the battle it comes in.
  * With friends in the room everyone votes: votes is { player: gate }, and vote what came of
  * it, { c: [votes for each], coin: true if a tie was settled by one }. A boss, and some gates,
  * leave a trophy: as many relics as there are heroes, who each take a different one (a hero alone picks one of
@@ -131,7 +133,7 @@ window.KSBDArena = function (api, camp) {
   function standing() { return keys().filter(function (k) { return HEROES[k] && wounds(k) < 4; }); }
   function relics(l) { return (Array.isArray(l) ? l : []).filter(function (n, i) { return typeof n === "string" && !!BAG.trophy(n) && l.indexOf(n) === i; }).slice(0, 4); }
   function clean(a) {
-    var o = { n: int(a.n, 0, 9999), wave: int(a.wave, -1, 9999), heroes: {}, used: (Array.isArray(a.used) ? a.used : []).filter(function (k) { return typeof k === "string" && k.length < 60; }).slice(-30), floor: int(a.floor, -1, 9), over: a.over === true, won: a.won === true, at: +a.at || 0, last: null, gates: [], gate: 0, votes: {}, vote: null, trophy: relics(a.trophy), took: [] };
+    var o = { n: int(a.n, 0, 9999), wave: int(a.wave, -1, 9999), swarm: int(a.swarm === undefined ? -1 : a.swarm, -1, 9999), heroes: {}, used: (Array.isArray(a.used) ? a.used : []).filter(function (k) { return typeof k === "string" && k.length < 60; }).slice(-30), floor: int(a.floor, -1, 9), over: a.over === true, won: a.won === true, at: +a.at || 0, last: null, gates: [], gate: 0, votes: {}, vote: null, trophy: relics(a.trophy), took: [] };
     (Array.isArray(a.gates) ? a.gates : []).slice(0, 2).forEach(function (g) { var l = isObj(g) ? FIGHTS.clean({ foes: g.foes }).foes : []; if (l.length) o.gates.push({ foes: l, hard: g.hard === true, prize: Object.prototype.hasOwnProperty.call(PRIZES, g.prize) ? g.prize : "", relics: relics(g.relics) }); });
     o.gate = Math.min(int(a.gate, 0, 1), Math.max(0, o.gates.length - 1));
     if (isObj(a.votes)) Object.keys(a.votes).slice(0, 12).forEach(function (p) { if (p.length < 60 && p !== "__proto__") o.votes[p] = int(a.votes[p], 0, 1); });
@@ -193,6 +195,41 @@ window.KSBDArena = function (api, camp) {
     }
     return { foes: foes, boss: b };
   }
+  // The battle this round's swarm comes in: any but the boss, and not the first of a run. It's picked once a round,
+  // or on the way for a run that hasn't got one yet
+  function swarmAt(a) {
+    var first = a.n - a.n % ROUND, l = [];
+    if (a.swarm >= first) return a.swarm;
+    for (var i = Math.max(1, a.n); i < first + ROUND - 1; i++) l.push(i);
+    return l.length ? any(l) : -1;
+  }
+  // three or four ragged foes for B points, of the hero's Tier or one either side, of one or two kinds a Tier. The points
+  // are what they were worth when the computer played them against the usual battles (tools/play-fights/swarm.js)
+  function swarm(B, p, used) {
+    var by = {}, l = [], spare = 0.15;
+    Object.keys(FOES).forEach(function (k) { var f = FOES[k]; if (f.ragged && Math.abs(f.T - p.T) < 2) (by[f.T] = by[f.T] || []).push(k); });
+    [3, 4].forEach(function (n) {
+      for (var up = 0; up <= n; up++) for (var down = 0; up + down <= n; down++) {
+        var m = [[p.T + 1, up], [p.T, n - up - down], [p.T - 1, down]].filter(function (x) { return x[1]; });
+        if (m.every(function (x) { return by[x[0]]; })) l.push({ m: m, c: m.reduce(function (s, x) { return s + x[1] * FIGHTS.cost(by[x[0]][0], p); }, 0) });
+      }
+    });
+    var least = l.reduce(function (s, x) { return Math.min(s, x.c); }, 99), fit = l.filter(function (x) { return x.c <= Math.max(least, B + spare) + 0.001; }), most = fit.reduce(function (s, x) { return Math.max(s, x.c); }, 0);
+    var got = {}, home = "";
+    // the fullest, or close to it
+    any(fit.filter(function (x) { return x.c >= most - 0.26; })).m.forEach(function (x) {
+      var ks = by[x[0]], fresh = ks.filter(function (k) { return used.indexOf(FOES[k].ragged) < 0; }), kinds = [];
+      if (fresh.length) ks = fresh;
+      var melee = ks.filter(function (k) { return FOES[k].role !== "artillery"; });
+      for (var i = 0; i < Math.min(2, x[1]); i++) {
+        var from = !i && x[1] > 1 && melee.length ? melee : ks; // no more than half of them shoot
+        var near = from.filter(function (k) { return FOES[k].where === home; }), k = any(near.length && Math.random() < 0.75 ? near : from);
+        kinds.push(k); home = home || FOES[k].where;
+      }
+      for (i = 0; i < x[1]; i++) got[kinds[i % kinds.length]] = (got[kinds[i % kinds.length]] || 0) + 1;
+    });
+    return Object.keys(got).map(function (k) { return [k, got[k]]; });
+  }
   // what's behind each gate: the usual battle with something small, or a harder one with something better
   function prize(a, hard) {
     var ks = standing(), its = ITEMS.filter(function (x) { return x !== "brew" || !ks.some(BAG.fasts); }), l = hard ? ["xp3"] : Math.random() < 0.2 ? ["xp1"] : its.concat(its.filter(function (x) { return RARE.indexOf(x) < 0; })); // the rare ones half as often
@@ -212,6 +249,13 @@ window.KSBDArena = function (api, camp) {
   }
   function foesFor(a, p, last) {
     if (ringNow(a)) return [{ foes: [["ring-solomon-" + Math.max(2, Math.min(6, p.T + 1)), 1]], hard: false, prize: "" }];
+    if (p.n === 1 && a.n === a.swarm) {
+      var B = budget(a.n, p), few = swarm(B, p, a.used), lot = null, had = FIGHTS.total(few, p), l = [{ foes: few, hard: false, prize: prize(a, false) }];
+      for (var j = 0; j < 12 && !(lot && FIGHTS.total(lot, p) > had); j++) lot = swarm(Math.max(B + HARD[0], had + 0.5), p, a.used);
+      // nobody ragged is bigger than Tier V's, so there the harder gate is a usual one
+      if (FIGHTS.total(lot, p) <= had) lot = wave(a.n, a.used, p, last, HARD[0]).foes;
+      return FIGHTS.total(lot, p) > had ? l.concat({ foes: lot, hard: true, prize: prize(a, true) }) : l;
+    }
     var pair = p.n === 1 && step(a.n) === ROUND - 1, first = pair && p.T === 1, more = first ? 0.001 : pair ? HARD[0] / 2 : HARD[0] + HARD[1] * (p.n - 1);
     var w = wave(a.n, a.used, p, last, first ? -1 : 0), one = { foes: w.foes, hard: false, prize: "" }, c = FIGHTS.total(w.foes, p), two = null;
     if (w.boss) return [one];
@@ -226,6 +270,7 @@ window.KSBDArena = function (api, camp) {
     var r = run(); if (!r || r.arena.over) return;
     var a = r.arena; if (a.wave === a.n || climbing()) return;
     var p = party(), was = r.scenes[0];
+    a.swarm = p.n === 1 ? swarmAt(a) : -1;
     a.gates = gatesFor(a, p, was ? FIGHTS.lineup(was.fb.foes) : "");
     // any floor but the one they've just left
     if (ringNow(a)) a.floor = RINGFLOOR;
@@ -547,7 +592,7 @@ window.KSBDArena = function (api, camp) {
     if (how !== "win") { end(); return; }
     var b = a.n % ROUND, ring = ringNow(a), g = a.gates[a.gate], p = g ? g.prize : "";
     var last = { n: a.n, boss: b === ROUND - 1 || ring, climbed: 0, all: true, ring: ring, got: "", prize: p }, n = last.boss ? BOSSPAY : p === "xp3" ? PAY + 3 : p === "xp1" ? PAY + 1 : PAY;
-    a.used = a.used.concat(FIGHTS.clean(run().scenes[0].fb).foes.map(function (e) { return e[0]; })).slice(-10);
+    a.used = a.used.concat(FIGHTS.clean(run().scenes[0].fb).foes.map(function (e) { return FOES[e[0]].ragged || e[0]; })).slice(-10);
     standing().forEach(function (k) {
       var h = a.heroes[k], T = HEROES[k].T || 1; h.earned = earned(k) + n;
       if (T < 5 && h.earned >= CLIMB[T]) { h.up = true; last.climbed = Math.max(last.climbed, T + 1); } else last.all = false;
@@ -590,7 +635,7 @@ window.KSBDArena = function (api, camp) {
   function introHtml() {
     var no = lacking(), up = team().filter(function (k) { return HEROES[k].base && HEROES[k].T > 1; }), own = team().some(api.isCustom);
     return '<h3>2. The arena</h3><div class="kpc"><h2 class="kpc-title">The arena</h2><div class="kpc-prose"><p>Fight your way through five rounds to the Ring of Power, where Solomon David waits. Draw one drop of his blood and you win. Then stop there, or fight on until your whole party falls.</p></div>' +
-      "<ul class=\"kpar-rules\"><li><b>Choose your gate.</b> Each battle has two, with different foes and a prize. The harder one pays better.</li><li><b>Between battles:</b> a short rest, and XP you can spend at once. HP climbs to the next quarter, and Wounds stay.</li><li><b>Every fifth battle is a boss.</b> Then comes a long rest: full HP, and one Wound cleared. Each hero also takes a relic to keep for the run, all of them different. A hero alone picks one of two.</li><li><b>Every battle pays XP</b> like a whole session: " + PAY + " each, and " + BOSSPAY + " for a boss. Heroes climb a Tier when they've earned enough.</li><li><b>Each round is harder</b> than the one before.</li></ul>" +
+      "<ul class=\"kpar-rules\"><li><b>Choose your gate.</b> Each battle has two, with different foes and a prize. The harder one pays better.</li>" + (UI.setup.mode === "solo" ? "<li><b>Once a round, a swarm.</b> Both gates hold three or four weak foes, with a fifth of the usual HP and no damage bonus.</li>" : "") + "<li><b>Between battles:</b> a short rest, and XP you can spend at once. HP climbs to the next quarter, and Wounds stay.</li><li><b>Every fifth battle is a boss.</b> Then comes a long rest: full HP, and one Wound cleared. Each hero also takes a relic to keep for the run, all of them different. A hero alone picks one of two.</li><li><b>Every battle pays XP</b> like a whole session: " + PAY + " each, and " + BOSSPAY + " for a boss. Heroes climb a Tier when they've earned enough.</li><li><b>Each round is harder</b> than the one before.</li></ul>" +
       '<p class="kp-hint">' + (own ? "<b>A copy of " + esc(team().filter(api.isCustom).map(function (k) { return HEROES[k].name; }).join(" and ")) + " goes in.</b> The original stays as it is. You can save what the copy gains to it later, during the run or when it ends." : "The arena uses copies. Your one-off fights and campaigns keep their own Wounds and XP.") + (up.length ? " Quick-start heroes all start at Tier I here." : "") + "</p>" +
       (no.length ? '<p class="kpf-warn">⚠ ' + esc(no.map(function (k) { return HEROES[k].name; }).join(", ")) + (no.length > 1 ? " were" : " was") + ' saved before the arena was built, so it can\'t level them yet. Open them once in the <a href="' + esc(api.creator) + '">character creator</a> and come back.</p>' : "") + status() + undoHtml() + bestHtml(5) + "</div>";
   }
@@ -648,7 +693,7 @@ window.KSBDArena = function (api, camp) {
   function kindOf(e) { var f = FOES[e[0]]; return (e[1] > 1 ? e[1] + " × " : "") + f.name + (f.kind === "standard" ? "" : " (" + f.kind + ")"); }
   function prizeText(p) { return ITEMS.indexOf(p) >= 0 ? PRIZES[p] + " (one use)" + (standing().length > 1 ? " for each hero" : "") : p === "relic" ? relicText("relic") : PRIZES[p] || ""; }
   function relicText(what) { return standing().length > 1 ? "A " + what + " for each hero, all different" : "A " + what + ": pick one of two"; }
-  function sort(f, n) { var one = { mob: "mob", elite: "elite", Legend: "Legend" }[f.kind] || "foe"; return (n > 1 ? many(n, one) : (one === "elite" ? "An " : "A ") + one) + (one === "mob" && f.bodies ? " of " + f.bodies : ""); }
+  function sort(f, n) { var one = { mob: "mob", elite: "elite", Legend: "Legend" }[f.kind] || "foe"; return (n > 1 ? f.ragged ? n + " weak foes" : many(n, one) : f.ragged ? "A weak foe" : (one === "elite" ? "An " : "A ") + one) + (one === "mob" && f.bodies ? " of " + f.bodies : ""); }
   function foeHtml(e) {
     var f = FOES[e[0]]; if (!f) return "";
     var pic = api.look(f.name, e[0]), sol = /^ring-solomon/.test(e[0]);
@@ -815,7 +860,7 @@ window.KSBDArena = function (api, camp) {
     }
   });
 
-  return { floor: function (i) { return floorMap(FLOORS[i]); }, run: run, tune: tune, clean: clean, register: register, over: over, climb: climb, picking: picking, introHtml: introHtml, introGo: introGo, setupHtml: setupHtml, goHtml: goHtml, overHtml: overHtml, partyHtml: partyHtml, lobby: lobby, note: note, open: open, start: start, stale: stale, gains: gains, saveBack: saveBack, putBack: putBack, spendFor: spendFor, standing: standing, wave: wave, budget: budget, busy: function () { return busy; },
+  return { floor: function (i) { return floorMap(FLOORS[i]); }, run: run, tune: tune, clean: clean, register: register, over: over, climb: climb, picking: picking, introHtml: introHtml, introGo: introGo, setupHtml: setupHtml, goHtml: goHtml, overHtml: overHtml, partyHtml: partyHtml, lobby: lobby, note: note, open: open, start: start, stale: stale, gains: gains, saveBack: saveBack, putBack: putBack, spendFor: spendFor, standing: standing, wave: wave, ready: ready, budget: budget, busy: function () { return busy; },
     fromFriend: fromFriend, fromHost: fromHost, cut: cut, guestHero: guestHero, guestReady: guestReady,
     pick: pick, trophy: trophy, vote: vote, count: count, voting: voting, ringNow: ringNow,
     // one of its heroes, as friends' browsers need it

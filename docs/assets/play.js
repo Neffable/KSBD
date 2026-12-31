@@ -1399,6 +1399,7 @@
   FOES.puppet = { name: "Puppeted body", T: 1, kind: "mob", role: "brute", Def: 7, guard: 2, hit: 1, edge: 1 + FOE_BONUS, armor: 0, thr: 3, bodies: 4, F: 0, mindless: true, moves: "", hidden: true };
   FOES.rog.swims = FOES.canallan.swims = true;
   var RING = { per: { 2: 29, 3: 36, 4: 45, 5: 55, 6: 64 }, more: 0.9 }; // Solomon's HP in the arena: per hero, and as if there were `more` heroes
+  var RAGGED = { HP: 0.2, guard: 2, Def: 1, cost: 0.5 }; // the weak foes in the arena's swarm fights: a share of the usual HP, that much less Guard and Defense, and their points
   // in a fight you build, these two lead whoever is there to be led
   FOES.king.leadAny = "mob"; FOES.vash.leadAny = "any";
   (function () {
@@ -1423,6 +1424,17 @@
       var f = FOES["ring-solomon-" + T] = Object.assign({}, sol, { T: T, Def: 9, guard: 4 + T, hit: T, edge: 3 * T + 3, armor: 2, F: T + 1, HPper: RING.per[T], HPmore: RING.more, block: sol.name, firstBlood: true });
       f.fx = Object.assign({}, sol.fx); delete f.fx.phase; delete f.phases;
       f.list = [["", "One Drop of Blood", "the bout ends the moment he's bloodied.", "run", ""]].concat(sol.list.filter(function (m) { return !/^phase[23]$/.test(m[0]); }));
+    });
+    // The arena's swarm fights (play-arena.js) send a lone hero three or four of these at once: "ragged-" and the
+    // key of a foe it's a weaker one of. They have a fifth of its HP, less Guard and Defense, no damage bonus,
+    // no Armor, no Flame to start with, none of its moves, and one attack a turn (oneAttack). Past Tier III nearly everyone is an elite, so the ragged ones are too, on one turn.
+    Object.keys(FOES).forEach(function (k) {
+      var o = FOES[k], up = o.kind === "elite" && o.T > 3;
+      if (!o.list || o.key !== k || o.pairOf || o.T > 5 || o.where === "Named characters" || ["king", "face-door", "old-dewclaw", "godship"].indexOf(k) >= 0 || o.kind !== "standard" && !up) return;
+      var f = FOES["ragged-" + k] = { name: "Ragged " + (/^[A-Z]\S*( [a-z]|$)/.test(o.name) && !/^(City|Patkun|Ssyleth)/.test(o.name) ? o.name.charAt(0).toLowerCase() + o.name.slice(1) : o.name), T: o.T, kind: "standard", role: o.role, Def: o.Def - RAGGED.Def, guard: o.guard - RAGGED.guard - (up ? 1 : 0), hit: o.hit, edge: 0, armor: 0,
+        HP: Math.round(o.HP / (up ? 1.5 : 1) * RAGGED.HP), F: 0, reach: o.reach || 0, moves: "", key: "ragged-" + k, block: o.block || o.name, at: o.at, where: o.where, kin: o.kin, ragged: k, cost: RAGGED.cost,
+        list: [["", "Ragged", "a much weaker " + o.name + ", with a fifth of the HP, no damage bonus and none of the moves. It makes one attack a turn.", "run", ""]] };
+      [o.kin, "devil", "swims", "mindless"].forEach(function (q) { if (q && o[q] === true) f[q] = true; });
     });
   })();
 
@@ -13550,7 +13562,7 @@
   }
   // how much f wants to attack t from zone c with `left` actions to spend
   function attackWorth(f, t, c, left) {
-    var p = foeHit(f, t, c, "strike"), both = left >= 2 && f.kind !== "mob" && !stopsFrom(f, t, c); // a Press, then a Strike
+    var p = foeHit(f, t, c, "strike"), both = left >= 2 && !oneAttack(f) && !stopsFrom(f, t, c); // a Press, then a Strike
     var g = guardOf(t, f), F = f.F + (both ? 2 : 0), gg = both ? Math.max(0, g - 1) : g;
     var canStrike = S(t, "Exposed") || F >= Math.max(1, gg);
     var hp = t.kind === "mob" ? (t.bodies || 1) * (t.thr || 3) : t.HP + t.vig;
@@ -14463,7 +14475,7 @@
     // Hatred is only a curse on attacking anyone else; a hold or a trick leaves it no choice
     var gripped = only && (shameOn(f) === only || f.heldBy === only.id && only.has && only.has["Nothing Is Too Big"]);
     var ts = (only && (gripped || !S(f, "Hatred")) ? [only] : enemies(f)).filter(function (t) { return alive(t) && !t.down && !t.vanishTill && !(f.noAtkOn && f.noAtkOn.id === t.id) && !(band(f, t) > 0 && skinHid(t)); });
-    var made = f.kind === "mob" && (tt.pressed || tt.struck) ? "a mob makes one attack a turn" : "";
+    var made = oneAttack(f) && (tt.pressed || tt.struck) ? (f.kind === "mob" ? "a mob" : "a ragged foe") + " makes one attack a turn" : "";
     var noStrike = first(noAct, tt.struck ? "already used its Strike" : "", made), noPress = first(noAct, tt.pressed ? "already Pressed" : "", made);
 
     // moving
@@ -14865,6 +14877,8 @@
     return false;
   }
 
+  // a mob makes one attack a turn (foes.md), and so does each ragged foe of a swarm fight
+  function oneAttack(f) { return f.kind === "mob" || !!(f.def && f.def.ragged); }
   async function foeTurn(f) {
     f.acted = (f.acted || 0) + 1;
     if (alive(f)) await gIntBeforeFoe(f);
@@ -14930,7 +14944,7 @@
     if (alive(f) && alive(t) && !G.over && !hang) await aiLevel(f, t);
     if (sprinted && !pressed && alive(f) && alive(t) && band(f, t) === 0 && f.reach === 0) { pressed = true; await foeRushIn(f, t, tt, "rushes in"); }
     while (tt.acts > 0 && alive(t) && alive(f) && guard++ < 6 && !G.over) {
-      if (f.kind === "mob" && (pressed || struck)) pressed = struck = true; // a mob makes one attack a turn (foes.md)
+      if (oneAttack(f) && (pressed || struck)) pressed = struck = true;
       await bleedNow();
       await foeBeat();
       if (!alive(t) || !alive(f)) break;
@@ -14967,7 +14981,7 @@
         var clear = only ? null : enemies(f).filter(function (h) { return !h.down && !h.vanishTill && !(f.noAtkOn && f.noAtkOn.id === h.id) && !outOfReach(f, h) && !tooClose(f, h) && !dryAt(f, h, f.pos); })[0];
         if (clear) { t = clear; continue; }
         if (!tt.moved) { bareHands(f, true); continue; }
-        if (!struck && f.F >= 3 && !S(t, "Immobile") && !(f.kind === "mob" && pressed)) { struck = true; await foeShoveOff(f, t, tt); continue; }
+        if (!struck && f.F >= 3 && !S(t, "Immobile") && !(oneAttack(f) && pressed)) { struck = true; await foeShoveOff(f, t, tt); continue; }
         break;
       }
       if (!struck && wantsLoad(f, t)) loadGun(f);
@@ -14992,7 +15006,7 @@
         var sh = awayCell(t, f, true), shz = sh && feat(sh.c, 0, "hazard", t);
         if (shz) { struck = true; await foeShoveOff(f, t, tt); continue; }
       }
-      if (!struck && !ffx(f).noStrike && !gunEmpty(f, t) && (f.F >= Math.max(1, g) || ex) && (pressed || walled || kill || f.F >= g + 2 || f.kind === "mob" || tt.acts === 1 || ex)) {
+      if (!struck && !ffx(f).noStrike && !gunEmpty(f, t) && (f.F >= Math.max(1, g) || ex) && (pressed || walled || kill || f.F >= g + 2 || oneAttack(f) || tt.acts === 1 || ex)) {
         struck = true; tt.acts--;
         var fw = Math.max(ex ? 1 : g, f.F);
         // against someone who could send it back, it holds some Flame back half the time
@@ -15009,7 +15023,7 @@
       if (!pressed) { pressed = true; tt.acts--; await press(f, t); continue; }
       break;
     }
-    if (f.kind === "mob" && struck) pressed = true;
+    if (oneAttack(f) && struck) pressed = true;
     await settleScars();
     if (alive(f) && !G.over && gunEmpty(f) && !tt.moved && !S(f, "Prone")) loadGun(f);
     // actions left and nothing worth attacking: hold back (combat.md)
@@ -16898,6 +16912,7 @@
     // foes who can share another's model: Layla Brimstone is a Gun Witch, a knight's master is a knight, and a satrap dresses in gold like a warlord
     var SAME = { "layla-brimstone": "gun-witch", "imperial-satrap": "golden-army-warlord", "belligerent-knight-master": "belligerent-knight", warband: "wardevil", "void-drift-devils": "unbound-devil", "thorn-knight-captain": "6-juggernaut-star", "thorn-outrider": "6-juggernaut-star", "thorn-lance": "6-juggernaut-star" };
     [2, 3, 4, 5, 6].forEach(function (T) { SAME["ring-solomon-" + T] = "solomon-david"; }); // the arena's last bout
+    Object.keys(FOES).forEach(function (k) { var o = FOES[k].ragged; if (o) SAME[k] = SAME[o] || o; }); // a ragged one looks like the usual one
     // the picture of the model someone wears in 3D when nobody has picked one, or "": by their name, then what they are
     function worn(who, key) {
       var pair = /^Blue Bellied (Meng)\b/.exec(who), l = [pair ? pair[1].toLowerCase() : String(who).toLowerCase().split(/[\s\d]/)[0], key, SAME[key]].filter(function (m) { return m && m !== "plain" && find(m); });

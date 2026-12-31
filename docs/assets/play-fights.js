@@ -29,7 +29,7 @@ window.KSBDFights = function (api) {
   }
   function budget(lvl, n) { var L = LEVELS.filter(function (l) { return l[0] === lvl; })[0] || LEVELS[1]; return L[2][Math.min(5, n) - 1] + 2 * Math.max(0, n - 5); }
   function unitCost(f, p) {
-    var c = f.kind === "mob" ? (f.bodies > 6 ? 2 : 1) : f.kind === "elite" ? 2 : f.kind === "Legend" ? p.n + 2 : 1;
+    var c = f.cost ? f.cost : f.kind === "mob" ? (f.bodies > 6 ? 2 : 1) : f.kind === "elite" ? 2 : f.kind === "Legend" ? p.n + 2 : 1;
     return c * Math.pow(2, f.T - p.T);
   }
   // one entry's cost: a pair fights together, and some foes bring a mob
@@ -47,7 +47,7 @@ window.KSBDFights = function (api) {
   function num(x) { return x === Math.round(x) ? String(x) : x < 1 ? { 0.5: "½", 0.25: "¼", 0.75: "¾" }[x] || x.toFixed(2) : x.toFixed(2).replace(/\.?0+$/, ""); }
   // someone with a name of their own turns up once
   function single(f) { return !!f.pairOf || f.kind === "Legend" || f.where === "Named characters" || f.key === "king"; }
-  function catalogue() { return Object.keys(FOES).filter(function (k) { return FOES[k].list && FOES[k].key === k && !FOES[k].lent; }); }
+  function catalogue() { return Object.keys(FOES).filter(function (k) { return FOES[k].list && FOES[k].key === k && !FOES[k].lent && !FOES[k].ragged; }); }
 
   // ------------------------------------------------------------ the fight on screen
   function clean(b) {
