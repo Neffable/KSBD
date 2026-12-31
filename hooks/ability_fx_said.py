@@ -504,7 +504,7 @@ SAID = {
     "While you have 2 Flame or less, you get +1 Defense": [P("def", n=1, **iff("lowFlame:2"))],  # lasts() in play.js
     "On a turn when you don't use your Press, your Strike throws one more palm": NOTE,  # restrained() in play.js
     "Once it has, your Press is spent for the turn": NOTE,
-    "From Tier V, you can use it twice a fight": [rider("Turn the Point", uses=2, **iff("tier:5"))],
+    "From Tier V, you can use it twice a fight": [rider("Turn the Point", uses=2, **iff("tier:5")), rider("Breaking Day", uses=2, **iff("tier:5"))],
     "You can't be Dazed, Pacified or given Hatred": [P("immune", st=["Dazed", "Pacified", "Hatred"])],
     "From Tier III, your Strikes can leave a foe alive and beaten instead of dead, and one you make this way at a bloodied foe gets +1 boon":
         [tag("mercy", **iff("tier:3"))],  # boons() gives the boon
@@ -685,8 +685,15 @@ SAID = {
     "your Bow Strikes reach Long, and you have Judge, Draw and Hold (below)": [P("reach", n=3, on="strike", tag="Bow")],
     "Once a fight, an arrow close enough to brush the lashes: a foe you've judged, at any range your bow reaches, is Blinded":
         [A(kind="gambit", st=["Blinded"], **iff("tJudged"))],
-    "Once a fight, your drawn Strike comes out of a fold a hand's breadth from its target: no one can use an interrupt against it":
-        [P("noInt", n=1, on="strike", once="fight", **iff("drawn"))],
+    "Only a hit that deals damage of three times your Tier or more costs you Hold": NOTE,  # play.js, jolted()
+    "From Tier II, once a fight, a hit like that doesn't either": NOTE,
+    "While you hold a draw, your free move ignores Withdraw, so you can step back from a foe at Close and keep your Hold": [P("freeWithdraw", n=1, **iff("holding"))],
+    "From Hold 2, your drawn Strike ignores cover and Armor": NOTE,  # play.js, drawnGives()
+    "From Tier III, your drawn Strikes also deal their damage straight past vigor": [P("pastVig", n=1, on="strike", **iff("drawn", "tier:3"))],
+    "From Hold 3, they can't be clashed, and no one can use an interrupt against them":
+        [P("noInt", n=1, on="strike", **iff("drawn:3")), P("cantClash", n=1, on="strike", **iff("drawn:3"))],
+    "Once a fight, when a drawn Strike at Hold 3 or more misses, the arrow turns in the air: roll it again": [P("reroll", n=1, once="fight", **iff("drawn:3"))],
+    "Once a fight, when a foe you've judged falls to your arrow, you and every ally get +1 boon on your next attack": NOTE,  # play.js, bowLoosed()
     # whether they deserve it is the GM's to say: play mode takes the archer's word
     "If the foe you've judged deserves to die, your drawn Strikes against it get +1 boon": [P("boon", n=1, on="strike", **iff("drawn", "tJudged"))],
     "You can meditate on one person for a scene, and the GM tells you truly whether they do": STORY,
@@ -695,23 +702,22 @@ SAID = {
         [dict(x="int", on="foeMove", who="self", once="fight", do=[dict(e="strike")], **iff("tJudged"))],
     # play mode knows who is Guilty; "anyone else who abuses" is the GM's to say
     "+Tier damage against Guilty foes, and against anyone else who abuses those under their power": [P("dmg", n="T", on="strike", **iff("tGuilty"))],
-    "You aim by the life in things: darkness, smoke, fog, concealment and being Blinded never curse your Bow attacks": [tag("lifeAim")],
-    "A Strike with a Named Arrow counts as Declared, and it can't miss, so it never costs you your Flame": [tag("arrowDeep")],
+    "From Tier II, you aim by the life in things: darkness, smoke, fog, concealment and being Blinded never curse your Bow attacks": [tag("lifeAim", **iff("tier:2"))],
+    "From Tier III, a Strike with it counts as Declared, and it can't miss, so it never costs you your Flame": [tag("arrowDeep", **iff("tier:3"))],
     "In a rest, purify one arrow speaking a name; it can't miss that creature": [trig("fightStart", "ask", ask="arrow")],
     "When a fight starts, loose an arrow high over one band with no foe in it": [trig("fightStart", "ask", ask="loose")],
-    "The first foe to enter that band takes a Strike from you as if you'd wagered its Guard (no Flame spent), with Tyrant's Bane": NOTE,
+    "The first foe to enter that band takes a Strike from you as if you'd wagered its Guard (no Flame spent), with Tyrant's Bane if you know it": NOTE,
     "If no one enters, it falls harmlessly when the fight ends": NOTE,
     "Bands past Extreme don't make them harder to hit with": NOTE,
     "Your arrows bend around cover, even full cover": [P("ignCover", n=1, tag="Bow"), tag("arrowBend")],
     "A Press with the bow at Medium, then move one band": [A(kind="press", reach=2, hitMove=1)],
     "In Drawn Breath, your Strike this turn counts as Hold 1": NOTE,  # play.js, quickN()
     "It can still spend an action to Sprint": NOTE,
+    "From Tier II, it counts as Hold 2": NOTE,
     "For when the knight must act now": NOTE,
-    "You wear the order's bells": NOTE,
     "At the start of a fight, no foe can begin Concealed within Medium of you or an ally": [trig("fightStart", "bell")],
     "When a foe attacks you or an ally within Medium of you, your next Bow Strike against it gets +2 damage, until the end of your next turn":
         [P("edge", n=2, on="strike", once="round", **iff("tAtkUs:2"))],
-    "Quick Shot's move ignores Withdraw and can end on high ground": NOTE,
     "Once a fight, a Strike at a foe within Long that has attacked you or an ally since your last turn": [strike(reach=3, **iff("tAtkUs:9"))],
     "You need no judgment and no waiting: it counts as Hold 3, and can't be clashed": [A(asDrawn=3, noClash=1)],
 
@@ -1026,7 +1032,8 @@ SAID = {
     "A Rush doesn't leave you Overextended": [tag("steadyRush")],
     "Your mount hits the target: push it one band": [A(kind="gambit", ram=1)],  # play.js, ramInto
     "If a wall or another creature stops it, it crashes: it and one creature it hits each take damage equal to your Tier + your Speed, less Armor": NOTE,
-    "Ram also pushes a second foe at Close to you, and that one can crash too": [rider("Ram", ramTwo=1)],
+    "From Tier III, it also pushes a second foe at Close to you, and that one can crash too": [rider("Ram", ramTwo=1, **iff("tier:3"))],
+    "From Tier V, it also pushes each foe it hits one band": [rider("Run Them Down", push=1, **iff("tier:5"))],
     # the kinds of mount: "ride:beast" and so on
     "When you Strike with 2 or more Speed, your mount joins in": NOTE,
     "Machine: if you hit, it ploughs into another foe at Close for 2 damage + your Speed, less Armor": [tag("plough", **iff("ride:machine"))],
@@ -1046,7 +1053,6 @@ SAID = {
     "Your Speed drops to 0": NOTE,
     "When you spend an action to Sprint, gain 1 more Speed": [tag("fullTilt")],
     "When your Strike misses, you keep your Speed": [tag("noBrakes")],
-    "Your ranged attacks get +1 to hit on a turn you've ridden two or more bands": [P("hit", n=1, on="attack", **iff("far", "rode2"))],
     "Strike in a Sweep": [A(kind="strike", area="sweep")],
     "Each foe you hit takes half damage and is Prone": [A(st=["Prone"])],
     "After your Strike, you can ride one band, ignoring Withdraw": [tag("wheel")],
@@ -1054,17 +1060,15 @@ SAID = {
     "Your Strikes ignore 1 Armor for each Speed you have": [P("pierce", n="speed", on="strike")],
     "When a Strike hits you, your mount takes 2 of the damage for you": [dict(x="int", on="hit", who="self", k="strike", do=[dict(e="mount", n=2)])],
     "Its Armor doesn't help": NOTE,
-    "Your mount has extra HP equal to your Tier": [tag("feedOil")],
+    "Your mount also has extra HP equal to your Tier": NOTE,  # play.js, mountKind()
     "If it was wrecked, it's back at half HP after the fight": NOTE,
-    "Your mount comes to you from anywhere in the scene, and getting on doesn't take your free move": [tag("whistle")],
+    "Your mount comes to you from anywhere in the scene when you whistle, and getting on doesn't take your free move": [tag("whistle")],
     "Your mount regains HP equal to your Tier x 2": [me("mount", "2T")],
-    "Between You and the Blade also gives you 1 Speed": [irider("Between You and the Blade", do=[dict(e="speed", n=1)])],
+    "From Tier II, it also gives you 1 Speed": [irider("Between You and the Blade", do=[dict(e="speed", n=1)], **iff("tier:2"))],
     "When you're thrown or your mount goes down, you take no damage and you aren't Prone": [tag("rollWreck")],
-    "Patch It Up also gives you vigor equal to your Tier": [frider("Patch It Up", add=[me("vig", "T")])],
-    "You can also use Between You and the Blade when a Strike hits an ally at Close to you": [irider("Between You and the Blade", set=dict(who="any", r=0))],
     "Once a fight, when a hit would defeat you and your mount has more than half its HP, you can spend all your Flame, at least 3": [tag("nothingKills", once="fight")],
     "Your mount is wrecked instead and you're Prone at 1 HP": NOTE,
-    "When you use Nothing Kills It, you aren't Prone and you land up to two bands away": [tag("carryHome")],
+    "From Tier V, you aren't Prone and you land up to two bands away": [tag("carryHome", **iff("tier:5"))],
     "When you ride on your turn, one ally at Close can come with you": [tag("roomForOne")],
     "Difficult ground doesn't slow you": [P("nodiff", n=1)],
     "You can ride over water, ice and rubble": NOTE,
@@ -1078,9 +1082,6 @@ SAID = {
     "A foe has to be hit first, with a roll against its Defense: it takes damage equal to your Tier, less Armor, and is dragged with you": NOTE,
     "On a miss, you ride on without it": NOTE,
     "Your +1 Defense in the saddle counts against every attack, not only foes on foot at Close": [tag("tooFast")],
-    "An ally at Close can Strike now, with +1 damage for each Speed you have": [give("strike", 0, "ally", 0, dmg="speed")],
-    "Once a fight, teleport within Long": [me("move", 3, tp=1, one=1)],
-    "Room for One More works with it": NOTE,
     "Foes can't use interrupts against you on a turn you've ridden two or more bands": [P("noInt", n=1, on="attack", **iff("rode2"))],
     "Your free move can cover two bands": [P("freeMove", n=2)],
 
@@ -1272,7 +1273,8 @@ SAID = {
     "Once a round, when an attack damages you, store 1 breath": [trig("hurt", "store", 1, once="round")],
     "When you let your breath go, you can regain that much HP instead of dealing the damage": NOTE,
     "Once a fight, run up to two bands toward your Quarry, then make a Strike against it at Close": [strike(close=1, halo6=1, fist=1, chargeIn=2, **iff("tQuarry"))],
-    "Each band you run stores 1 breath, even past your limit": NOTE,  # chargeIn() in play.js
+    "Each band you run stores 1 breath, even past your limit, and all your breath goes into the blow": NOTE,  # chargeIn() in play.js
+    "You don't need Store the Breath for this": NOTE,
     "The Strike can't be clashed": [A(noClash=1)],
     "If your Quarry is Guilty, it also ignores Armor": NOTE,
     "only the oldest masters": NOTE,

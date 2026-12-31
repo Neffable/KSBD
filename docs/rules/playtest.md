@@ -4517,6 +4517,104 @@ The same test as [the tidy-up](#five-elements-tidied-up): how many more fights i
 python3 tools/combat-sim/five_elements.py 400 45 alone
 ```
 
+## Fierce Horse Soul as three chains
+
+On 31 December 2026 [Fierce Horse Soul](styles.md#fierce-horse-soul) was redrawn as three chains on one Quarry. Its ten abilities, their Tiers and their costs are the same. What changed is what opens the *Evil-Quelling Fist*: any whole chain, where it used to take *Hardship* and one of two other links. Its run-up now stores breath for that one blow even without *Store the Breath*.
+
+A hunter with each chain was played against one who spent the same XP on their main style only. Wins in 100.
+
+| | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| **Party:** main style only | 62 | 69 | 65 | 70 | 82 |
+| Party: the Chase, then the Fist | 63 | 69 | 65 | 71 | 82 |
+| Party: the Arrest, then the Fist | 62 | 69 | 64 | 70 | 83 |
+| Party: the Long Breath, then the Fist | 62 | 70 | 64 | 70 | 82 |
+| **Alone:** main style only | 74 | 73 | 66 | 64 | 62 |
+| Alone: the Chase, then the Fist | 74 | 73 | 66 | 64 | 61 |
+| Alone: the Arrest, then the Fist | 74 | 71 | 65 | 67 | 65 |
+| Alone: the Long Breath, then the Fist | 77 | 75 | 69 | 68 | 66 |
+| **Against a Legend:** main style only | 13 | 57 | 73 | 48 | 58 |
+| Legend: the Chase, then the Fist | 13 | 57 | 73 | 50 | 60 |
+| Legend: the Arrest, then the Fist | 13 | 55 | 76 | 56 | 68 |
+| Legend: the Long Breath, then the Fist | 16 | 64 | 77 | 58 | 67 |
+
+- **In a party it's level** with putting the XP into your main style, whichever chain you climb.
+- **It shines against one big foe,** up to 10 fights in 100 better at Tiers IV and V. That's what the art is for.
+- **The Long Breath is the best chain alone,** by up to 4.
+- **First thing to change,** if it's too strong against Legends: let the Fist need two whole chains.
+
+`tools/combat-sim/chains.py` runs it.
+
+## Shivering Arrow as a drawn bow
+
+On 31 December 2026 the three branches of [Shivering Arrow](styles.md#shivering-arrow) became [a bow with four strings](styles/shivering-arrow.md#the-drawn-bow), with a left hand and a right hand on each. Of its 35 abilities 20 are left. The others went into those or are gone.
+
+The three ways most people would pull it were played against the old branches with the same XP: 12, 20, 37, 55 and 76 at Tiers I to V, with the Form. Nobody shoots at Close. Wins in 100, over 400 party fights and 700 fights alone of each kind.
+
+| Party | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| Long draw, the bow | 57 | 68 | 65 | 77 | 87 |
+| Long draw, the branches | 56 | 65 | 65 | 68 | 90 |
+| Judgment, the bow | 57 | 67 | 72 | 77 | 88 |
+| Judgment, the branches | 58 | 67 | 67 | 70 | 83 |
+| Quick shots, the bow | 53 | 74 | 81 | 85 | 95 |
+| Quick shots, the branches | 55 | 70 | 78 | 80 | 95 |
+| Sword Law, to compare | 64 | 71 | 72 | 72 | 85 |
+
+| Alone | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| Long draw, the bow | 64 | 65 | 57 | 79 | 72 |
+| Long draw, the branches | 62 | 55 | 62 | 55 | 67 |
+| Judgment, the bow | 71 | 73 | 73 | 77 | 74 |
+| Judgment, the branches | 69 | 73 | 65 | 56 | 48 |
+| Quick shots, the bow | 58 | 75 | 76 | 80 | 79 |
+| Quick shots, the branches | 58 | 64 | 75 | 76 | 81 |
+| Sword Law, to compare | 80 | 77 | 76 | 69 | 70 |
+
+- **Quick shots are still the strongest way to shoot in a party,** as they were before.
+- **The step back is what keeps a long draw going alone.** Without the last sentence of *Hold the Draw*, the long draw wins 62, 55, 44, 58 and 56.
+- **You're still exposed while you draw.** The step back takes your free move, and a hard hit still costs you Hold.
+- **Judging is worth it alone at last,** from Tier III on.
+- **The quickest way to the capstone is 53 XP** with the Form: one ability with each hand on every string.
+- **Not played by the script:** the capstone, *Nowhere to Hide*'s hidden arrow, walls and height.
+
+`python3 tools/combat-sim/bow.py 400 near=1 steps=1` runs both trees.
+
+## Rider as a figure of eight
+
+On 31 December 2026 the three branches of [Rider of the Endless Path](styles.md#rider-of-the-endless-path) became [a road like an 8](styles/rider-of-the-endless-path.md#the-figure-of-eight): the rider's loop above, the mount's loop below, and the Form where they cross. 24 abilities are left. The others went into those or are gone.
+
+Each way round each loop was played against the old branches with the same XP. Wins in 100, over 900 fights of each kind.
+
+| Party | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| The Lance first | 62 | 71 | 70 | 73 | 84 |
+| The Reins first | 59 | 69 | 69 | 72 | 82 |
+| The Bond first | 63 | 71 | 69 | 72 | 81 |
+| The Wild first | 65 | 70 | 66 | 75 | 87 |
+| The Lance and the Bond together | 64 | 73 | 71 | 74 | 87 |
+| Best mix of the branches | 66 | 73 | 73 | 74 | 86 |
+| Sword Law, to compare | 68 | 73 | 71 | 72 | 85 |
+
+| Alone | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| The Lance first | 72 | 76 | 70 | 67 | 58 |
+| The Reins first | 65 | 69 | 63 | 54 | 45 |
+| The Bond first | 73 | 75 | 67 | 58 | 44 |
+| The Wild first | 71 | 77 | 63 | 70 | 58 |
+| The Lance and the Bond together | 76 | 80 | 74 | 70 | 64 |
+| Best mix of the branches | 77 | 78 | 76 | 70 | 63 |
+| Sword Law, to compare | 77 | 75 | 66 | 55 | 46 |
+
+- **The strongest rider is no stronger than before,** in a party or alone.
+- **Any of the four ways is good enough in a party.** They end up within 6 of each other.
+- **A bit of both loops is better than one loop alone,** which is the point of the style: on foot you're half of yourself.
+- **The Reins and the Bond are weakest alone at Tier V,** level with Sword Law.
+- **The quickest way to the capstone is 53 XP** with the Form: once round each loop.
+- **Not played by the script:** distances, walls, Prone, *Ride Them Under* and the capstone.
+
+`tools/combat-sim/endless.py` runs both.
+
 ## Pattram Sword Hand as an oak
 
 On 31 December 2026 [Pattram Sword Hand](styles.md#pattram-sword-hand) became an oak with three pairs of limbs, one pair for each breath. Of its 32 abilities 20 are left: ten went into others and two are gone. The test compares fighters with the same XP: 12, 20, 37, 55 and 76 at Tiers I to V, with the Form and Might 3.

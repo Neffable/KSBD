@@ -497,12 +497,13 @@ window.KSBDItems = function (api) {
     if (on("noKit")) return (h.atags || []).indexOf("Unarmed") >= 0 && !brought(k).length && !!(BASE[k].noKit || (BASE[k].kit || []).length);
     return true;
   }
-  // the Tier I power it wakes with: the first one that play mode runs and that helps this hero
+  // the Tier I power it wakes with: the first one that play mode runs and that helps this hero (not a style's ability
+  // of the same name, such as Breaking Day)
   function gift1(k, r, n) {
     n = n || team().length;
     return r.powers.filter(function (p) {
       var id = idOf(r, p.name), x = afx(id);
-      return p.tier === 1 && !!x && /^(full|part)$/.test(x.s) && api.level(id) !== "hand" && (x.fx || []).some(function (f) { return helps(k, r, f, n); });
+      return p.tier === 1 && !!x && x.g !== "s" && /^(full|part)$/.test(x.s) && api.level(id) !== "hand" && (x.fx || []).some(function (f) { return helps(k, r, f, n); });
     })[0] || null;
   }
   // how many of the heroes in ks can each have a different one of these relics

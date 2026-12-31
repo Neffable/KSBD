@@ -90,6 +90,7 @@ SNOW = lambda T: dict(
     **(dict(snowfall=6) if T >= 5 else {}))
 
 
+COMES = [None]  # arrow.py: what happens when a foe goes for its target, with no shots at Close
 ARROW = dict(edge=(0, 2, 4, 8, 12), flame=2, lure=0.35)  # Shivering Arrow: Edge at each stage of Hold, Flame for drawing, and how often a judged foe comes for the archer
 
 
@@ -459,7 +460,7 @@ BUILDS = {
     # V adds Breath Held Long, Fifteen Miles (keystone: Hold 1 from the start), Over the Horizon, It Can
     #      Hear the String, Tyrant's Bane, Seeking Flight (keystone: +2 damage), Wild with Joy.
     'Shivering Arrow': lambda T: judging(T),
-    # This is still the tree from before its tidy-up in December 2026; arrow.py plays the new one.
+    # This is still the tree from before its tidy-up in December 2026; arrow.py plays the tidied one, and bow.py the four strings it became.
     # The same nodes, let go as soon as there's Flame for it, and never before the last stage.
     'Shivering Arrow, hasty': lambda T: judging(T, wait=1),
     'Shivering Arrow, patient': lambda T: judging(T, wait=9),
@@ -588,6 +589,7 @@ BUILDS = {
     #      Answering Howl, Hackles Up, Blood Calls to Blood.  V adds Old Fear, Turn
     #      on Them, The Pack (keystone: a Bitten foe's drop mends the Hide), Litter.
     'Howl of the Cursed, curse': lambda T: dict(howl=dict(hide=3, edge=1, call=1 + (T >= 3), answer=1, bitten=2 if T >= 3 else 0, thorns=1, pack=T >= 5)),
+    # This is still the tree from before it became a figure of eight; endless.py plays the new one.
     # Three riders (Rider of the Endless Path, `mounted` below). Every one has the
     # Form. The free move and the mount's free Sprint cross two bands a turn, and
     # each band after the first is 1 Speed.
@@ -2726,6 +2728,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
         bow = next((e for e in tgts if e.m.get('judge') and e.hold >= 2 and e.judged is a), None)
         if bow is not None and random.random() < ARROW['lure']:
             t = bow  # it knows who the arrow is for
+        if COMES[0]:
+            t, acts = COMES[0](a, t, acts)  # arrow.py: getting to Close with an archer
     chased = 0
     if a.side == 'foe' and a.mob is None and acts:
         for q in tgts:  # Run It Down: your Quarry goes for somebody else
@@ -3402,7 +3406,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
                         d += a.T  # Soul Leads
                     if m.get('stone'):
                         d += ((a.T + 1) // 2 if m['stone'].get('half') else a.T) + a.stored  # Shatter Out, Stored Force
-                    if prey is t and a.breath:
+                    if prey is t and (a.breath or m['hunt'].get('near') == 'never'):
                         d += let_go(a, t)
                         if getattr(a, 'blast', 0):  # Great Chariot Cannon: the blast carries on past the Quarry
                             for e in enemies:
@@ -4037,7 +4041,9 @@ def turn(a, allies, enemies, cfg, foes_acted):
             a.nights += 1  # Three Nights of Typhoon
             a.Armor = min(sim.ARMOR_CAP, a.Armor + 1)
         if m.get('hunt') and prey is not None and prey.alive():
-            if m['hunt'].get('near'):  # 2 on a turn you closed in or held it
+            if m['hunt'].get('near') == 'never':  # no Store the Breath (chains.py)
+                pass
+            elif m['hunt'].get('near'):  # 2 on a turn you closed in or held it
                 breathe(a, 2 if getattr(a, 'closed', False) or getattr(a, 'held_it', False) or random.random() < DRIFTS[0] else 1)
             else:
                 breathe(a, 1 if struck else 2)  # Store the Breath
