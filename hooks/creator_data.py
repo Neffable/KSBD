@@ -103,7 +103,7 @@ OWN_WORDS = {
     "Twenty Five Purities Path": r"\bClarity\b|\bthe eye\b|\bclear moment\b|\bStill Water\b",
 }
 # ...and these, which name such a thing but do something without it too
-OWN_NOT = {"Thirty Thousand Years", "Flicker Kick", "Den of Sin", "Kettle Body", "High Ground Always", "Fingertip Push", "Nowhere to Hide", "Pin", "Tyrant's Bane", "Seeking Flight", "Between You and the Blade", "Quick Whistle", "Spin Step", "Past Your Ear", "Will in the Bullet"}
+OWN_NOT = {"Thirty Thousand Years", "The Font Within", "Flicker Kick", "Den of Sin", "Kettle Body", "High Ground Always", "Fingertip Push", "Nowhere to Hide", "Pin", "Tyrant's Bane", "Seeking Flight", "Between You and the Blade", "Quick Whistle", "Spin Step", "Past Your Ear", "Will in the Bullet"}
 
 
 def own_form(tree, form, node):
@@ -431,7 +431,8 @@ FIRST_ELEMENT, ELEMENTS = "Your first element", {"Any two elements": 2, "All fiv
 
 # Pankrash Circle Fighting has rings in place of branches: any two nodes of a ring open the
 # next one in, and the innermost ring is all keystones. A side trip hangs off the Form.
-RING = re.compile(r"^\*\*(Ring|Side trip): (.+?)\*\*(?: \((.+?)\))?\.( Every ability on this ring is a keystone\.)?$", re.M)
+# Twenty Five Purities is an eye inside an eye (styles.md#eyes-within-eyes), and works the same way.
+RING = re.compile(r"^\*\*(Ring|Side trip|Eye): (.+?)\*\*(?: \((.+?)\))?\.( Every ability (?:on this ring|in this eye) is a keystone\.)?$", re.M)
 # Crashing Wave has currents (styles.md#the-currents): they meet and split, and one of the four has no keystone.
 # Pattram Sword Hand has the limbs of an oak (styles.md#the-oak), and three of its six have none.
 CURRENT = re.compile(r"^\*\*(?:Current|Limb): (.+?)\*\*(?: \((.+?)\))?\.(?: Keystone \*\*(.+?)\*\*\.)?$", re.M)
