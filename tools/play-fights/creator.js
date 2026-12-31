@@ -103,7 +103,7 @@ const srv = http.createServer((q, s) => {
     }, [nodes, form, loadout, more]);
     await p.reload(); await p.waitForTimeout(300);
     await p.locator('#ksbd-creator .kc-step').nth(1).click(); // any press saves the build as the page now reads it
-    const out = await p.evaluate(key => { const s = JSON.parse(localStorage[key]), h = Object.values(JSON.parse(localStorage['ksbd-play-roster-v1'] || '{}')).find(x => x.name === 'Old Hand'); return { nodes: s.nodes, form: s.form, loadout: s.loadout, newRoads: s.newRoads, newWeb: s.newWeb, newRings: s.newRings, newSea: s.newSea, newPoint: s.newPoint, newWings: s.newWings, newMoon: s.newMoon, newFlake: s.newFlake, play: h && { form: h.form, clan: h.clan, abil: h.abil, actions: h.plan.actions.map(x => x.name) } }; }, key);
+    const out = await p.evaluate(key => { const s = JSON.parse(localStorage[key]), h = Object.values(JSON.parse(localStorage['ksbd-play-roster-v1'] || '{}')).find(x => x.name === 'Old Hand'); return { nodes: s.nodes, form: s.form, loadout: s.loadout, newRoads: s.newRoads, newWeb: s.newWeb, newRings: s.newRings, newSea: s.newSea, newPoint: s.newPoint, newWings: s.newWings, newMoon: s.newMoon, newFlake: s.newFlake, newSpiral: s.newSpiral, play: h && { form: h.form, clan: h.clan, abil: h.abil, actions: h.plan.actions.map(x => x.name) } }; }, key);
     await c.close(); return out;
   };
   const full = ['root', 'Chariot Sprint', 'Never Tires', 'Run It Down', 'Herd Sense', 'Close and Pin', 'Without Harm', 'Quelling Finger', 'Quarry Taken', 'Constitution', 'Hardship', 'Store the Breath', 'Evil-Quelling Fist', 'cap'];
@@ -140,13 +140,6 @@ const srv = http.createServer((q, s) => {
   const RI = 'Rider of the Endless Path';
   old = await oldSave({ [RI]: ['root', 'Between You and the Blade', 'Feed and Oil', 'Patch It Up', 'Stubborn Thing', 'Get Up, Old Friend', 'No Fare, No Toll', 'Every Gate Is Open', 'Couched Blow', 'Ram', 'Off Their Feet'] }, RI, ['t:' + RI + ':Get Up, Old Friend', 't:' + RI + ':Ram']);
   A.deepEqual(old.nodes[RI], ['root', 'Between You and the Blade', 'Feed and Oil', 'Patch It Up', 'It Has a Temper', 'Not Without a Fight', 'No Fare, No Toll', 'Couched Blow', 'Ram', 'Into Each Other']); A.deepEqual(old.loadout, ['t:' + RI + ':Ram']);
-  // Vertigo Bullet tidied up (29 December 2026): Long Barrel and One Draw, One Shot have new names, and nobody loses a node they had
-  const VBT = 'Vertigo Bullet';
-  old = await oldSave({ [VBT]: ['root', 'Long Barrel', 'Call the Shot', 'Say It and Fire', 'Round the Corner', 'Through One, Into the Next', 'Fire Without Looking', 'One Draw, One Shot', 'Turn Them Round'] }, VBT, ['t:' + VBT + ':Turn Them Round', 't:' + VBT + ':Fire Without Looking']);
-  A.deepEqual(old.nodes[VBT], ['root', 'Round the Corner', 'Call the Shot', 'Say It and Fire', 'Through One, Into the Next', 'Fire Without Looking', 'Still in the Air', 'Turn Them Round']); // one copy of Round the Corner: the other's XP comes back
-  A.deepEqual(old.loadout, ['t:' + VBT + ':Turn Them Round', 't:' + VBT + ':Fire Without Looking']);
-  old = await oldSave({ [VBT]: ['root', 'Long Barrel', 'Bullet Meets Bullet'] }, VBT);
-  A.deepEqual(old.nodes[VBT], ['root', 'Round the Corner', 'Bullet Meets Bullet']);
   // Pilgrim Fist's roads (30 December 2026): an old pilgrim keeps the Form and what another tree needs, and picks their road again, once
   const PF = 'Pilgrim Fist', KEPT = ['t:' + PF + ':Marching Song', 't:' + PF + ':Chorus'], SA = 'Shivering Arrow';
   old = await oldSave({ [PF]: ['root', 'Marching Song', 'Steady Beat', 'Off the Beat', 'Chorus', 'Friend in Every Inn', 'Seen That Before', 'Get Back Up', 'Last One Standing'] }, PF, KEPT, { roads: undefined });
@@ -187,6 +180,12 @@ const srv = http.createServer((q, s) => {
   A.deepEqual(old.nodes[HC], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newMoon, true); A.equal(old.play.form, 'Cursed Flesh');
   old = await oldSave({ [HC]: ['root'] }, HC, [], { moon: undefined }); A.equal(old.newMoon, false);
   old = await oldSave({ [HC]: ACROSS }, HC); A.deepEqual(old.nodes[HC], ACROSS); A.equal(old.newMoon, false); // two keystones open the capstone
+  // Vertigo Bullet as a spiral (31 December 2026): the same. A ricochet opens an ability on the next groove, and one keystone opens the capstone
+  const VBT = 'Vertigo Bullet', OUT = ['root', 'Round the Corner', "Juggler's Hands", 'Both Barrels', 'Point of Contact', 'cap'];
+  old = await oldSave({ [VBT]: ['root', 'Long Barrel', 'Call the Shot', 'Say It and Fire', 'Fire Without Looking'] }, VBT, ['t:' + VBT + ':Fire Without Looking'], { spiral: undefined });
+  A.deepEqual(old.nodes[VBT], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newSpiral, true); A.equal(old.play.form, 'Barrel to the Chest');
+  old = await oldSave({ [VBT]: ['root'] }, VBT, [], { spiral: undefined }); A.equal(old.newSpiral, false);
+  old = await oldSave({ [VBT]: OUT }, VBT); A.deepEqual(old.nodes[VBT].slice().sort(), OUT.slice().sort()); A.equal(old.newSpiral, false);
   A.deepEqual((await oldSave({ [HC]: ['root', 'Bad Blood', 'Pounce', 'Maul'] }, HC)).nodes[HC], ['root', 'Bad Blood']); // not joined
   // Flying Snow's snowflake (the same day): the Form stays, and so does what another tree needs
   const FS = 'Flying Snow', ARMS = ['root', 'Fingertip Push', 'High Ground Always', 'Leap the Field', 'Flight', 'Weightless Blade', 'Snow Settles', 'Light Again', 'cap'];

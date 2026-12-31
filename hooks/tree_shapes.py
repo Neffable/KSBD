@@ -1,5 +1,5 @@
 """Trees drawn in a shape that fits their art: a page cut in two, rings, a road, a web, a circle, currents, a point, a moon, a
-snowflake, an angel, and the rest in hooks/tree_figures.py.
+snowflake, an angel, a spiral, and the rest in hooks/tree_figures.py.
 
 Not a MkDocs hook: hooks/creator_data.py, hooks/style_pages.py and
 tools/tree-diagrams/make.py load it, so the character builder and the rules
@@ -17,12 +17,13 @@ tree_layout's (w, h, boxes, chips, edges; rows and heads are empty), and
     "art":   SVG drawn under the lines, "over": SVG drawn over them
     "marks": [[node, x, y]], lights that are lit when the node is learned
     "wedges": {node: [SVG path, size of its name, its lines, colour]} when the nodes are pieces of
-             the picture and not boxes; its boxes then only say where the words go
+             the picture and not boxes; its boxes then only say where the words go.
+             Two more items are SVG drawn under that piece, such as a cartridge, and SVG drawn over it
     "inside": the nodes drawn dark, inside the cut (the Art of Cutting only)
     "min":   the smallest scale at which the wide layout can still be read
 
 The cut page, the rings, the road, the web, the circle, the currents, the point, the moon,
-the snowflake and the angel have their places written out by hand here. A new or renamed node in one of those ten needs a place in that tree's table below. In
+the snowflake, the angel and the spiral have their places written out by hand here. A new or renamed node in one of those eleven needs a place in that tree's table below. In
 the others, places come from hooks/tree_places.json, which
 tools/tree-diagrams/make.py brings up to date by itself. Either way, a tree with a
 node that has no place gets a warning (which stops the strict build) and falls back
@@ -1140,6 +1141,196 @@ def _moon(t, tall, host):
     return _result("moon", w, h, boxes, {}, edges, art, over, look, wedges=wedges, min=0.7)
 
 
+# ------------------------------------------------------------ Vertigo Bullet: three grooves that spiral out from the gun
+
+# The six stops on a groove, from the muzzle outward: how far from the middle, and how far round (of a picture 1000
+# across). The other two grooves are the same, a third of a turn on. Every stop is a cartridge, spinning its own way.
+SPIRAL_STOPS = [(196.7, 0), (249.5, .772), (295.9, 1.396), (334.5, 1.94), (366.5, 2.44), (400.1, 2.899)]
+# each groove, and the ability at each stop: [the way its cartridge points, its name in lines, what it does]. The first two on
+# a groove ricochet to the fourth and fifth on the one before it here
+SPIRAL = [
+    ("fist", "#e9a63a", {
+        "Pistol-Whip": (0, "Pistol-|Whip", "bash and|dizzy them"), "Powder Burn": (300, "Powder|Burn", "hit harder|up close"),
+        "Faster Than the Fist": (150, "Faster Than|the Fist", "you hit first"), "Juggler's Hands": (240, "Juggler's|Hands", "each hit spins,|then disarms"),
+        "Both Barrels": (290, "Both|Barrels", "double your|wager"), "Point of Contact": (50, "Point of|Contact", "nobody can|answer it")}),
+    ("will", "#ff6d5a", {
+        "Round the Corner": (80, "Round the|Corner", "bullets curve"), "Call the Shot": (250, "Call the|Shot", "a sure|first Strike"),
+        "Bullet Meets Bullet": (330, "Bullet Meets|Bullet", "spoil any|attack"), "Past Your Ear": (10, "Past|Your Ear", "a miss still|spins them"),
+        "Fire Without Looking": (280, "Fire Without|Looking", "ignores Guard|and Armor"), "Will in the Bullet": (320, "Will in|the Bullet", "one shot,|two foes")}),
+    ("spin", "#3fc7bd", {
+        "Turn Them Round": (230, "Turn Them|Round", "a Press that|spins them"), "Spin Step": (190, "Spin|Step", "an extra step,|hard to hit"),
+        "Slide Under": (40, "Slide|Under", "their miss|costs them"), "Sick to the Stomach": (140, "Sick to the|Stomach", "dizzy foes|miss you"),
+        "Which Way Is Down": (60, "Which Way|Is Down", "stun a|dizzy foe"), "The Room Spins": (260, "The Room|Spins", "everyone near|gets dizzy")}),
+]
+SPIRAL_NODES = dict.fromkeys(k for *_, stops in SPIRAL for k in stops)
+METALS = {"brass": "#4a2f0a #a87420 #ffe9a0 #d9a441 #8a5a14 #5a390c #a5772c", "copper": "#4a1e0c #a5532a #ffcfa6 #cf7a48 #8a4320 #54260f #9a5530",
+          "nickel": "#3a4048 #8d97a3 #ffffff #c3ccd6 #7f8994 #474e57 #9aa4af", "fist": "#6b4300 #c98a10 #fff0b0 #ffc43a #b87a08 #7a4e00 #c99022",
+          "will": "#5a0d08 #b52a1c #ffb5a6 #f0503c #a32417 #66110a #b8382a", "spin": "#043f3b #138a80 #c0fff6 #2fc2b6 #0f7a71 #064a45 #1c8f85"}
+
+
+def _cartridge(u, tip, colour, case, side):
+    """One cartridge lying along x with its nose to the right, 176 long, lit from above (side A) or from below (B)."""
+    fill = lambda m: f'fill="url(#{u}{m}{side})"'
+    nose, paint = "M30 -33C52 -32 74 -20 86 -5Q89 0 86 5C74 20 52 32 30 33Z", "M60 -26.5C71 -20 80 -12 86 -5Q89 0 86 5C80 12 71 20 60 26.5Q65 0 60 -26.5Z"
+    body, rim = "M-72 -36H26Q31 -36 31 -32V32Q31 36 26 36H-72Z", "M-88 -33Q-88 -36 -85 -36H-81Q-79 -36 -79 -34V34Q-79 36 -81 36H-85Q-88 36 -88 33Z"
+    dent, y = "M-79 -28H-75L-71 -35V35L-75 28H-79Z", -14 if side == "A" else 14
+    whirl = "".join(f'<path d="M{_d(s * r * math.cos(a), s * r * math.sin(a))}A{r} {r} 0 0 0 {_d(s * r * math.cos(b), s * r * math.sin(b))}" fill="none" stroke="{colour}" stroke-width="{w}" stroke-linecap="round" opacity="{o}"/>'
+                    for s in (1, -1) for r, a, b, w, o in ((84, -.22, -.62, 5, .55), (70, -.58, -.92, 4, .35)))
+    return (f'<g id="{u}{tip}{case}{side}" stroke-linejoin="round">{whirl}<path d="{rim}{dent}{body}{nose}" fill="#0c0e12" stroke="#0c0e12" stroke-width="7"/>'
+            f'<path d="{nose}" {fill("copper")}/><path d="{paint}" {fill(tip)}/><path d="{dent}" fill="#3a2a10"/><path d="{rim}{body}" {fill(case)}/>'
+            '<path d="M-68 -36V36M22 -36V36" stroke="#000" stroke-width="1.6" opacity=".35"/><path d="M26 -36Q31 -36 31 -32V32Q31 36 26 36" fill="none" stroke="#000" stroke-width="2.4" opacity=".5"/>'
+            f'<path d="M-64 {y}H16" stroke="#fff" stroke-width="3.4" stroke-linecap="round" opacity=".6"/><path d="M38 {_n(y * .9)}Q60 {_n(y * .75)} 74 {_n(y * .4)}" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".55"/></g>')
+
+
+def _spiral(t, tall, host):
+    if tall:
+        w, h, cy, k, small, plaque, py, foot = 366, 548, 249, .366, 9.8, (300, 50), 460, 509
+    else:
+        w, h, cy, k, small, plaque, py, foot = 1000, 1400, 664, 1, 23, (740, 116), 1232, 1330
+    cx, rim, u, turn = w / 2, 487 * k, "vbt" if tall else "vbw", math.pi / 2 - SPIRAL_STOPS[-1][1]
+    nodes, boxes, wedges, words = _nodes(t), {}, {}, []
+    pol = lambda r, a: (cx + r * math.cos(a), cy + r * math.sin(a))
+    start = lambda j: turn + j * math.tau / 3
+    line = lambda pts: "M" + "L".join(_d(*q) for q in pts)
+
+    def along(j, i, f):  # a point on groove j, f of the way from stop i to the next. Before the first stop is the muzzle
+        if i < 0:
+            return pol((75 + 121.7 * f) * k, start(j) - .5 * (1 - f) ** 1.4)
+        got = []
+        for q in (0, 1):
+            p = [s[q] for s in SPIRAL_STOPS]
+            p = [2 * p[0] - p[1]] + p + [2 * p[5] - p[4]]
+            a, b, c, e = p[i:i + 4]
+            got.append(.5 * (2 * b + (c - a) * f + (2 * a - 5 * b + 4 * c - e) * f * f + (3 * b - a - 3 * c + e) * f ** 3))
+        return pol(got[0] * k, got[1] + start(j))
+
+    def outlined(x, y, s, size, fill, weight=700):
+        return (f'<text x="{_n(x)}" y="{_n(y)}" text-anchor="middle" fill="{fill}" stroke="#0c0e12" stroke-width="{_n(size * .3)}" stroke-linejoin="round" paint-order="stroke" '
+                f'style="font:{weight} {size}px Inter, system-ui, sans-serif">{s}</text>')
+
+    def put(key, x, y, lines, size, d, fill, label="", pic=()):
+        lw, lh = max(sum(_WIDTHS.get(c, .9) for c in ln) for ln in lines) * size + 4, size * 1.16 * len(lines) + 2
+        lw, lh = lw + size * (1 if key == "cap" else .1), lh + size * (.1 if key == "cap" else 0)  # a little room, for a font that runs wider
+        boxes[key] = {"name": nodes[key]["name"], "label": label, "lines": lines, "tier": nodes[key]["tier"], "need": "", "x": x - lw / 2, "y": y - 1, "w": lw, "h": lh, "chips": []}
+        wedges[key] = [d, size, lines, fill, *pic]
+
+    # the dark, the city that stands round the rim, and the barrel with its rifling
+    stops = (0, .12, .27, .42, .68, .9, 1)
+    metal = "".join(f'<linearGradient id="{u}{m}{side}" x1="0" y1="0" x2="0" y2="1">' + "".join(f'<stop offset="{o}" stop-color="{c}"/>' for o, c in ramp) + "</linearGradient>"
+                    for m, cs in METALS.items() for side, ramp in (("A", list(zip(stops, cs.split()))), ("B", [(round(1 - o, 2), c) for o, c in zip(stops, cs.split())][::-1])))
+    art = (f'<defs><radialGradient id="{u}g" gradientUnits="userSpaceOnUse" cx="{_n(cx)}" cy="{cy}" r="{_n(940 * k)}"><stop stop-color="#2b3038"/><stop offset=".5" stop-color="#171a20"/><stop offset="1" stop-color="#0b0c10"/></radialGradient>'
+           f'<radialGradient id="{u}b"><stop stop-color="#3a414c"/><stop offset=".75" stop-color="#23272f"/><stop offset="1" stop-color="#15181d"/></radialGradient>'
+           f'<radialGradient id="{u}f"><stop stop-color="#fff3d0"/><stop offset=".45" stop-color="#ffc45a" stop-opacity=".55"/><stop offset="1" stop-color="#ff9a2e" stop-opacity="0"/></radialGradient>'
+           f'<radialGradient id="{u}s"><stop stop-color="#0c0e12" stop-opacity=".72"/><stop offset=".6" stop-color="#0c0e12" stop-opacity=".5"/><stop offset="1" stop-color="#0c0e12" stop-opacity="0"/></radialGradient>{metal}@</defs>')
+    art += _rect(0, 0, w, h, f"url(#{u}g)")
+    roll, city, lamps = _ink.rolls(12), "", ""
+    for i in range(84):
+        a, up, wide, top = i * 360 / 84, 18 + 56 * next(roll), 18 + 13 * next(roll), next(roll)
+        roof = f"L0 {_n(-509 - up)}L{_n(wide / 2)} {_n(-487 - up)}" if top < .4 else f"Q0 {_n(-513 - up)} {_n(wide / 2)} {_n(-487 - up)}" if top < .55 else f"H{_n(wide / 2)}"
+        city += f'<path transform="rotate({_n(a)})" d="M{_n(-wide / 2)} -485V{_n(-487 - up)}{roof}V-485Z"/>'
+        lamps += f'<path transform="rotate({_n(a)})" d="' + "".join(f"M{_n((next(roll) - .5) * (wide - 10) - 2)} {_n(-493 - next(roll) * max(4, up - 14))}v-6h4v6z" for _ in (0, 1)) + '"/>'
+    art += f'<g transform="translate({_n(cx)} {cy}) scale({k})"><g fill="#3a3448">{city}</g><g fill="#ffcf70" opacity=".8">{lamps}</g></g>'
+    art += _circle(cx, cy, rim, f"url(#{u}b)", f' stroke="#ffe2a0" stroke-width="{_n(7 * k)}"')
+    art += _path("".join(line([pol((90 + 393 * f / 14) * k, i * math.tau / 36 + 3.1 * (f / 14) ** .8) for f in range(15)]) for i in range(36)), "#ffffff", round(2 * k, 1), more=' opacity=".055"')
+    art += _circle(cx, cy, 150 * k, f"url(#{u}f)", ' opacity=".5"')
+
+    # the cartridges
+    at, pics, made, sizes = {}, {}, {}, {"tier": 7 if tall else 15, "does": 17}
+    for j, (tip, colour, stop) in enumerate(SPIRAL):
+        for i, (key, (way, name, does)) in enumerate(stop.items()):
+            last, a = i == 5, math.radians(way)
+            x, y = at[key] = pol(SPIRAL_STOPS[i][0] * k, SPIRAL_STOPS[i][1] + start(j))
+            z, case, side = k * (1.08 if last else 1), "nickel" if last else "brass", "A" if .85 * math.cos(a) - .5 * math.sin(a) > 0 else "B"
+            made.setdefault((tip, case, side), _cartridge(u, tip, colour, case, side))
+            lines, does = name.split("|"), [] if tall else does.split("|")
+            size = round(min(small * (1.13 if last and not tall else 1), (66 if tall else 140) / max(sum(_WIDTHS.get(c, .9) for c in ln) for ln in lines)), 1)
+            tot = sizes["tier"] * 1.1 + size * 1.16 * len(lines) + sizes["does"] * 1.08 * len(does)
+            top = y - tot / 2
+            move = f'transform="translate({_d(x, y)}) rotate({way}) scale({round(z, 3)})"'
+            pic = f'<path d="M-88 -36H30C52 -32 74 -20 88 0C74 20 52 32 30 36H-88Z" transform="translate({_d(x + 5 * k, y + 9 * k)}) rotate({way}) scale({round(z * 1.05, 3)})" fill="#000" opacity=".45"/>'
+            pic += f'<use href="#{u}{tip}{case}{side}" {move}/>'
+            wide = max(sum(_WIDTHS.get(c, .9) for c in ln) for ln in lines) * size
+            tx = x + {"Round the Corner": -4, "Juggler's Hands": 4}.get(key, 0) * tall  # two names side by side step apart on a phone
+            pic += f'<ellipse cx="{_n(tx)}" cy="{_n(y)}" rx="{_n(wide * .72)}" ry="{_n(tot * .66)}" fill="url(#{u}s)"/>'
+            does_it = outlined(tx, top + sizes["tier"] * .88, ROMAN[nodes[key]["tier"]], sizes["tier"], "#ffd98a", 800)
+            low = top + sizes["tier"] * 1.1 + size * 1.16 * len(lines)
+            for q, ln in enumerate(does):
+                does_it += outlined(tx, low + sizes["does"] * (.9 + 1.08 * q), ln, sizes["does"], "#ffe9bf")
+            turned = lambda p, q: _d(x + z * (p * math.cos(a) - q * math.sin(a)), y + z * (p * math.sin(a) + q * math.cos(a)))
+            put(key, tx, top + sizes["tier"] * 1.1, lines, size, "M" + "L".join(turned(*q) for q in ((-90, -38), (30, -37), (54, -32), (76, -20), (90, 0), (76, 20), (54, 32), (30, 37), (-90, 38))) + "Z",
+                "none", "Keystone" if last else "", [pic, does_it])
+            words.append((tx - wide / 2, tx + wide / 2, top, top + tot))
+    art = art.replace("@", "".join(made.values()))
+
+    # the grooves, lit from muzzle to rim
+    edges, over = [], ""
+    keys = [list(stop) for *_, stop in SPIRAL]
+    drawn = {}
+    for j, (tip, colour, _) in enumerate(SPIRAL):
+        pts = [[along(j, i, f / 14) for f in range(15)] for i in range(-1, 5)]
+        run = line([q for part in pts for q in part])
+        end = SPIRAL_STOPS[5][1] + start(j)
+        art += _path(run, "#0c0e12", _n(36 * k)) + _path(run, colour, _n(24 * k)) + _path(line([pol(SPIRAL_STOPS[5][0] * k, end), pol(rim, end)]), "#ffe2a0", _n(22 * k))
+        for i, part in enumerate(pts):
+            ln = _Line(*part[0])
+            for q in part[1:]:
+                ln.to(*q)
+            edges.append((keys[j][i - 1] if i else "root", keys[j][i], False, ln))
+            for f in (.42, .58) if i else (.3,):
+                (x, y), (x1, y1) = along(j, i - 1, f), along(j, i - 1, f + .02)
+                art += f'<path d="M-10 -9.5L8 0L-10 9.5L-4.5 0Z" transform="translate({_d(x, y)}) rotate({_n(math.degrees(math.atan2(y1 - y, x1 - x)))}) scale({k})" fill="#0c0e12"/>'
+        # out to the rim, and along it to the foot
+        ln, a, n = _Line(*at[keys[j][5]]).to(*pol(rim, end)), end % math.tau, 26
+        go = (math.pi / 2 - a + math.pi) % math.tau - math.pi
+        if abs(go) > .01:
+            for i in range(1, n + 1):
+                ln.to(*pol(rim, a + go * i / n))
+        edges.append((keys[j][5], "cap", True, ln.to(cx, py - plaque[1] / 2)))
+        # the first two bounce out to the groove outside them. The arrow stands where it hides no words
+        for i in (0, 1):
+            to = keys[(j + 2) % 3][i + 3]
+            (x, y), (x1, y1) = at[keys[j][i]], at[to]
+            a = math.atan2(y1 - y, x1 - x)
+            c, s, mx, my = math.cos(a), math.sin(a), (x + x1) / 2, (y + y1) / 2
+            put_at = lambda p, q: (mx + k * (c * p - s * q), my + k * (s * p + c * q))
+
+            def room(p, q):
+                out = 0
+                for f, g in ((-14, 0), (0, 0), (0, 16), (0, -16), (14, 0)):
+                    X, Y = put_at(p + f, q + g)
+                    out += min(0, min(math.hypot(max(0, l - X, X - r), max(0, u_ - Y, Y - b)) for l, r, u_, b in words) / k - 5)
+                return out * 8 - abs(q) * .5 - abs(p)
+            _, p, q = max((room(p, q), p, q) for p in range(-16, 17, 4) for q in range(-60, 61, 4))
+            over += (f'<g transform="translate({_d(*put_at(p, q))}) rotate({_n(math.degrees(a))}) scale({k})" stroke-linejoin="round"><path d="M-19 0H-2" stroke="#0c0e12" stroke-width="19"/>'
+                     '<path d="M-8 -20L20 0L-8 20Z" fill="#fff" stroke="#0c0e12" stroke-width="4"/><path d="M-17 0H0" stroke="#fff" stroke-width="11"/></g>')
+            edges.append((keys[j][i], to, False, _Line(x, y).to(x1, y1)))
+    for a, b, *_ in edges:
+        drawn.setdefault(b, set()).add(a)
+    for key in SPIRAL_NODES:  # the picture is its own list of needs, so it must say what the rules say
+        if len(nodes[key]["needs"] or [1]) != 1 or {a["n"] for g in nodes[key]["needs"] for a in g} | (set() if nodes[key]["needs"] else {"root"}) != drawn[key]:
+            raise ValueError(f"Vertigo Bullet: {key} must need the ability before it on its groove in SPIRAL, or the one that ricochets to it (hooks/tree_shapes.py)")
+
+    # the muzzle, and the ring's own plaque
+    r = 80 * k
+    put("root", cx, cy - (8 if tall else 24), ["Barrel to", "the Chest"], 9.4 if tall else 25, f"M{_d(cx - r, cy)}A{_n(r)} {_n(r)} 0 1 1 {_d(cx + r, cy)}A{_n(r)} {_n(r)} 0 1 1 {_d(cx - r, cy)}Z", "#fff6df", "Form")
+    a, b, q = cx - plaque[0] / 2, py - plaque[1] / 2, 12 if tall else 28
+    art += _path(f"M{_n(cx)} {_n(cy + rim)}V{_n(b + 4)}", "#ffe2a0", _n(48 * k))
+    put("cap", cx, b + (6 if tall else 16), ["The World Turns Round the Gun"], 15 if tall else 36,
+        f"M{_d(a + q, b)}H{_n(a + plaque[0] - q)}q{_d(q, 0, q, q)}v{_n(plaque[1] - 2 * q)}q{_d(0, q, -q, q)}H{_n(a + q)}q{_d(-q, 0, -q, -q)}v{_n(2 * q - plaque[1])}q{_d(0, -q, q, -q)}Z", "#fffaf0", "Capstone")
+
+    def say(x, y, s, size, fill="#f0e2cb", weight=600):
+        return _text(x, y, s, size, fill, serif=False, halo="", weight=weight)
+    over += say(cx, cy - (11 if tall else 38), "START HERE", 6.4 if tall else 15.5, "#a05a00", 800) + ("" if tall else say(cx, cy + 50, "the Form", 17, "#5a3a10"))
+    over += say(cx, py + (17 if tall else 38), "The outer ring. Any one keystone opens it.", 10.4 if tall else 22, "#5a3a00")
+    for i, s in enumerate(("Start at the gun and follow a groove outward.", "A white arrow is a ricochet: a shortcut to another groove.")):
+        over += say(cx, (14 + 15 * i) if tall else 36 + 34 * i, s, 11.4 if tall else 25)
+    for x, colour, name, what in zip((66, 183, 298) if tall else (185, 485, 805), ("#e9a63a", "#3fc7bd", "#ff6d5a"), ("Gold", "Teal", "Red"), ("the gun is a fist", "make them dizzy", "the bullet has a will")):
+        over += say(x, foot, name, 12 if tall else 26, colour, 800) + say(x, foot + (15 if tall else 32), what, 10.4 if tall else 22)
+    look = dict(ac="#fffbe9", ob="#ffc94d", ot="#ffffff", pb="#23272f", pl="#8a6a35", ft="#ffffff", ln="#ffffff")
+    edges = [{"from": a, "to": b, "dotted": False, "gold": gold, "d": ln.d} for a, b, gold, ln in edges]
+    return _result("spiral", w, h, boxes, {}, edges, art, f'<g pointer-events="none">{over}</g>', look, wedges=wedges, min=0.72)
+
+
 # ------------------------------------------------------------ Flying Snow: a snowflake
 
 # Six arms, Tiers I to IV from the centre out: how far right (or left) of it, and how far up (or down).
@@ -1289,6 +1480,7 @@ SHAPES = {
     "Ki Rata": (_point, (POINT_NODES,), False),
     "Krayu Mat and Aguray Mat": (_angel, (ANGEL_NODES,), False),
     "Howl of the Cursed": (_moon, (MOON_NODES,), False),
+    "Vertigo Bullet": (_spiral, (SPIRAL_NODES,), False),
     "Invincible Heavy Crashing Wave": (_sea, (SEA_WIDE, SEA_TALL), False),
     "Flying Snow": (_flake, (FLAKE_NODES,), False),
 }
