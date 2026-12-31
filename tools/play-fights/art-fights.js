@@ -1,20 +1,32 @@
-// What the art of Space is worth in a fight: a White Hand who puts some XP into it, against the same White Hand
+// What a subject's own art is worth in a fight: a White Hand who puts some XP into it, against the same White Hand
 // who puts that XP elsewhere ("Spend it all for me") or nowhere. The computer plays everybody, and every version meets
 // the same foes with the same dice. The other three heroes are the creator's Cutter, Iron Monk and Wall of Throne.
-// usage: mkdocs build -d /tmp/site && node tools/play-fights/space-fights.js /tmp/site <Tier 3-5> [fights] [difficulty]
+// usage: mkdocs build -d /tmp/site && node tools/play-fights/art-fights.js /tmp/site <Tier 3-5> [fights] [difficulty]
+//        ART=<Space, Self, Sight or Time> (default Space)
 //        ONLY=<part of a version's name>, SOLO=1 is the White Hand alone, JOBS=<n> browsers at once (default 4), SEED=<n>, HALO=<0-5> is what they carry in from the last fight
 //        ALL=1 fills the loadout with their other spells and abilities as well, CROWD=1 makes the other three Juggernauts, who hit everybody at Close
 // The White Hand has only six tenths of the Tier's XP before the choice, or there'd be nothing left to buy elsewhere.
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
 const root = process.argv[2], T = +process.argv[3] || 5, N = +process.argv[4] || 100, LVL = process.argv[5] || 'deadly', JOBS = +process.env.JOBS || 4, SEED = +process.env.SEED || 1, SOLO = !!process.env.SOLO;
-const XP = [0, 12, 25, 62, 100, 150][T], CORE = Math.round(XP * 0.6), HALO = +process.env.HALO || 0, ups = ['Open Cut', 'Tied Together', 'Wrong Door', 'The Door Stays Open'], key = ups.concat('Here and There');
-let V = { none: { xp: 19 }, elsewhere: { xp: 19, rest: 1 }, upgrades: { xp: 19, arts: ups }, 'Open Cut': { xp: 19, arts: ['Open Cut'] }, 'Tied Together': { xp: 19, arts: ['Tied Together'] }, 'Wrong Door': { xp: 19, arts: ['Wrong Door'] },
-  'Room and Hall': { xp: 19, arts: ['Wrong Door', 'Open Cut', 'The Room Between', 'The Long Hall'] }, 'Heart in Hand': { xp: 19, words: ['Flesh'], arts: ['Heart in Hand'] }, 'Flesh alone': { xp: 19, words: ['Flesh'] } };
-if (T >= 4) Object.assign(V, { 'none, 33 XP': { xp: 33 }, 'elsewhere, 33 XP': { xp: 33, rest: 1 }, keystone: { xp: 33, arts: key } });
-if (T >= 5) Object.assign(V, { 'the last secret': { xp: 33, arts: key.concat('There Is No Distance') }, 'the last secret, always': { xp: 33, arts: key.concat('There Is No Distance'), always: 1 } });
+const XP = [0, 12, 25, 62, 100, 150][T], CORE = Math.round(XP * 0.6), HALO = +process.env.HALO || 0, ART = process.env.ART || 'Space';
+// each art: its upgrades, spells of its own, keystone and last secret, and their Tiers
+const ARTS = {
+  Space: { ups: { 'Open Cut': 2, 'Tied Together': 2, 'Wrong Door': 3, 'The Door Stays Open': 3 }, own: ['The Room Between', 'The Long Hall'], key: 'Here and There', last: 'There Is No Distance' },
+  Self: { ups: { 'The One Who Stayed': 2, 'Water Has No Edges': 2, 'Walk Back Through Yourself': 3, 'Perfect Alignment': 3 }, own: ['The Old Argument', 'Leave It Behind'], key: 'Ten Thousand Selves', last: 'A Greater Form Still' },
+  Sight: { ups: { 'Look Where I\'m Looking': 2, 'A Better Lie': 2, 'Read Ahead': 3, 'Borrowed Eyes': 3 }, own: ['The Eye Left Open', 'The Blind Room'], key: 'Eyes on Every Wall', last: 'Eyes Down' },
+  Time: { ups: { 'It Hasn\'t Landed Yet': 3, 'Keep It for Later': 3, 'All at Once': 4, 'Too Late': 4 }, own: ['The Same Wound', 'Tomorrow\'s Strength'], key: 'The River\'s Bed', last: 'Between Two Seconds' } }[ART];
+const ups = Object.keys(ARTS.ups).filter(n => ARTS.ups[n] <= T), key = ups.concat(ARTS.key), xU = ups.reduce((n, a) => n + ARTS.ups[a] + 2, 1), xK = xU + 14 + (ART === 'Space' ? 0 : 1);
+let V = { none: { xp: xU }, elsewhere: { xp: xU, rest: 1 }, upgrades: { xp: xU, arts: ups } };
+ups.forEach(n => { V[n] = { xp: xU, arts: [n] }; });
+ARTS.own.forEach(n => { V[n] = { xp: xU + 10, arts: ups.concat(n) }; });
+if (ART === 'Space') Object.assign(V, { 'Heart in Hand': { xp: 19, words: ['Flesh'], arts: ['Heart in Hand'] }, 'Flesh alone': { xp: 19, words: ['Flesh'] } });
+if (ART === 'Self') Object.assign(V, { 'Yesterday\'s Sword': { xp: xU, words: ['Time'], arts: ['Yesterday\'s Sword'] }, 'Time alone': { xp: xU, words: ['Time'] } });
+if (T >= 4) Object.assign(V, { ['none, ' + xK + ' XP']: { xp: xK }, ['elsewhere, ' + xK + ' XP']: { xp: xK, rest: 1 }, keystone: { xp: xK, arts: key } });
+if (T >= 5) Object.assign(V, { 'the last secret': { xp: xK, arts: key.concat(ARTS.last) }, 'the last secret, always': { xp: xK, arts: key.concat(ARTS.last), always: 1 } });
+if (ART !== 'Space') delete V['the last secret, always'];
 Object.keys(V).forEach(k => { if (process.env.ONLY && !process.env.ONLY.split('|').some(o => k.includes(o))) delete V[k]; });
 function served(js) {
-  const swap = (a, b) => { if (js.split(a).length !== 2) throw new Error('space-fights.js: play.js no longer has "' + a + '" once'); js = js.replace(a, b); };
+  const swap = (a, b) => { if (js.split(a).length !== 2) throw new Error('art-fights.js: play.js no longer has "' + a + '" once'); js = js.replace(a, b); };
   swap('RNG.queue.shift() : Math.random()', 'RNG.queue.shift() : window.__dice()');
   swap('G.round += 1;', "G.round += 1; if (G.round > 60) { G.over = 'stuck'; break; }");
   swap('function render() {', 'function render() { if (G && !G.over && window.__fast) return;');
@@ -26,26 +38,26 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
   const b = await chromium.launch(), base = 'http://localhost:' + srv.address().port, errs = [];
   // the heroes, in ten different makes
   const c = await b.newPage(); await c.addInitScript(dice); await c.goto(base + '/rules/creator/');
-  const made = await c.evaluate(({ V, T, XP, CORE, ALL, CROWD }) => {
+  const made = await c.evaluate(({ V, T, XP, CORE, ALL, CROWD, ART }) => {
     const K = KSBDCreator; Math.random = window.__dice; const out = [];
     const start = (i, name, xp) => { K.use(K.blank()); K.template(K.templates[i]); Object.assign(K.S, { name, tier: T, xpEarned: xp }); K.normalize(); };
     for (let m = 0; m < 10; m++) {
       const mates = [0, 1, 3].map((i, k) => { window.__seed(m * 100 + i); start(CROWD ? 2 : i, 'Mate ' + k, XP); if (CROWD) { K.S.discipline = 'Juggernaut'; K.S.abilities = {}; K.normalize(); } K.spend(); if (CROWD && K.disc().name !== 'Juggernaut') throw new Error('no Juggernaut'); return K.snapshot(); }), white = {};
       Object.keys(V).forEach(n => {
-        const v = V[n]; window.__seed(m * 100 + 77); start(4, 'White', CORE); K.S.form = 'art:White'; if (!K.knows('Open')) K.S.words.push('Open'); K.normalize();
-        // the core: what "Spend it all for me" buys without the art of Space
-        const arts = K.D.art.arts, cr = K.D.art.crossings; K.D.art.arts = {}; K.D.art.crossings = []; K.spend(); K.D.art.arts = arts;
-        if (v.rest) { K.S.xpEarned = CORE + v.xp; K.spend(); } K.D.art.crossings = cr;
-        K.S.xpEarned = XP; if (v.words) { K.S.artRoads = { 'Red-White': { road: 'Sign a contract' } }; K.S.words.push(...v.words); }
-        // the loadout: the new abilities, then the spells of Space, so that the upgrades get used
-        const act = (v.arts || []).filter(a => K.artNode(a).type !== 'Upgrade'); K.S.arts = (v.arts || []).slice(); K.S.loadout = act.map(a => 'x:' + a).concat(['s:Cut|Space', 's:Bind|Space', 's:Open|Space', 's:Turn|Space'], ALL ? K.S.loadout : []).filter((x, i, l) => l.indexOf(x) === i).slice(0, K.maxLoadout); K.normalize();
+        const v = V[n]; window.__seed(m * 100 + 77); start(4, 'White', CORE); K.S.form = 'art:White'; [ART, 'Cut', 'Bind', 'Turn', 'Shape', 'Open'].forEach(w => { if (!K.knows(w)) K.S.words.push(w); }); K.normalize();
+        // the core: what "Spend it all for me" buys without the art
+        const arts = K.D.art.arts, cr = K.D.art.crossings; K.D.art.arts = {}; K.D.art.crossings = []; K.spend();
+        if (v.rest) { K.S.xpEarned = CORE + v.xp; K.spend(); } K.D.art.arts = arts; K.D.art.crossings = cr;
+        K.S.xpEarned = XP; if (v.words) { if (ART === 'Space') K.S.artRoads = { 'Red-White': { road: 'Sign a contract' } }; K.S.words.push(...v.words); }
+        // the loadout: the new abilities, then the subject's spells, so that the upgrades get used
+        const act = (v.arts || []).filter(a => K.artNode(a).type !== 'Upgrade'); K.S.arts = (v.arts || []).slice(); K.S.loadout = act.map(a => 'x:' + a).concat(['Cut', 'Bind', 'Open', 'Shape', 'Turn'].filter(v => ART !== 'Space' || v !== 'Shape').map(v => 's:' + v + '|' + ART), ALL ? K.S.loadout : []).filter((x, i, l) => l.indexOf(x) === i).slice(0, K.maxLoadout); K.normalize();
         const lost = (v.arts || []).filter(a => !K.S.arts.includes(a)); if (lost.length) throw new Error(n + ' lost ' + lost); white[n] = K.snapshot();
         white[n].left = K.xpLeft();
       });
       out.push({ mates, white });
     }
     return out;
-  }, { V, T, XP, CORE, ALL: !!process.env.ALL, CROWD: !!process.env.CROWD }); await c.close();
+  }, { V, T, XP, CORE, ART, ALL: !!process.env.ALL, CROWD: !!process.env.CROWD }); await c.close();
   if (process.env.V) Object.keys(V).forEach(n => console.log(n, made[0].white[n].left, made[0].white[n].loadout.join(', ')));
   const res = {}, todo = []; Object.keys(V).forEach(n => { res[n] = []; }); for (let i = 0; i < N; i++) Object.keys(V).forEach(n => todo.push([n, i]));
   await Promise.all(Array.from({ length: JOBS }, async () => {
@@ -62,7 +74,7 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
       r.i = i; r.used = (V[n].arts || []).filter(a => r.log.includes(a)); delete r.log; res[n].push(r);
     }
   }));
-  console.log('Tier ' + T + ', ' + (SOLO ? 'alone' : 'party of four') + ', ' + LVL + ', ' + N + ' fights each, Halo ' + HALO + ' to start');
+  console.log(ART + ', Tier ' + T + ', ' + (SOLO ? 'alone' : 'party of four') + ', ' + LVL + ', ' + N + ' fights each, Halo ' + HALO + ' to start');
   Object.keys(res).forEach(n => { const a = res[n], pc = f => Math.round(100 * a.reduce((s, r) => s + f(r), 0) / a.length), u = {}; a.forEach(r => r.used.forEach(x => { u[x] = (u[x] || 0) + 1; }));
     console.log(n.padEnd(24), String(pc(r => +r.win)).padStart(3) + '% won,', String(pc(r => r.hp)).padStart(3) + '% HP left,', (a.reduce((s, r) => s + r.rounds, 0) / a.length).toFixed(1), 'rounds', a.filter(r => !/win|lose/.test(r.over)).length || '', Object.keys(u).map(x => x + ' ' + u[x]).join(', ')); });
   errs.slice(0, 3).forEach(e => console.log('page error: ' + e)); await b.close(); srv.close(); process.exit(0);

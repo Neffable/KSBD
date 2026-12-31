@@ -5147,11 +5147,47 @@ On 31 December 2026 Space became the first subject with an [art of its own](art.
 - ***Heart in Hand* is a risk alone.** Fights end sooner, but more of them are lost.
 - **What this can't show:** the computer rarely casts *Here and There*, *The Long Hall* and *The Room Between*, and doesn't set up clever moves with doorways. A person will get more out of them. They start Tier V with 5 Halo here, or the big powers would come too late to matter.
 
-`node tools/play-fights/space-fights.js <site> 3 150` runs it; the options are at the top of the file.
+`node tools/play-fights/art-fights.js <site> 3 150` runs it; the options are at the top of the file.
+
+## The arts of Self, Sight and Time
+
+On 31 December 2026 the other three White subjects got [arts of their own](art.md#a-subjects-own-art), tested the way Space was: the same White Hand, foes and dice, with the computer playing everybody. 100 fights each, give or take about 6. In a party the fights are Deadly. Alone they're Hard at Tier III and Deadly at Tier V. At Tier V everybody starts with 5 Halo.
+
+| Wins in 100 | Tier III party | Tier III alone | Tier V party | Tier V alone |
+| --- | --- | --- | --- | --- |
+| **Self**: none of it | 79 | 96 | 84 | 93 |
+| The same XP elsewhere | 75 | 98 | 89 | 87 |
+| The upgrades | 76 | 96 | 86 | 92 |
+| With *Ten Thousand Selves* | | | 86 | 97 |
+| With *A Greater Form Still* as well | | | 84 | 97 |
+| **Sight**: none of it | 77 | 91 | 88 | 87 |
+| The same XP elsewhere | 79 | 88 | 88 | 85 |
+| The upgrades | 77 | 91 | 92 | 88 |
+| With *Eyes on Every Wall* | | | 93 | 76 |
+| With *Eyes Down* as well | | | 93 | 76 |
+| **Time**: none of it | 78 | 84 | 95 | 81 |
+| The same XP elsewhere | 78 | 87 | 96 | 84 |
+| The upgrades | 79 | 85 | 95 | 87 |
+| *The Same Wound* | 79 | 91 | 97 | 90 |
+| *Tomorrow's Strength* | 83 | 78 | 96 | 78 |
+| With *The River's Bed* | | | 95 | 86 |
+| With *Between Two Seconds* as well | | | 95 | 85 |
+
+| Wins in 100 | Tier III party | Tier III alone | Tier V party | Tier V alone |
+| --- | --- | --- | --- | --- |
+| *Yesterday's Sword* | 82 | 90 | 88 | 96 |
+| Its two subjects without it | 78 | 90 | 88 | 87 |
+
+- **Nothing had to be weakened.** In a party every version is within the test's error of spending the XP elsewhere.
+- ***Eyes on Every Wall* is for a party.** Alone it cost 11 fights in 100, because you lose your cover and have nobody to share the eyes with. That's its price, so it stays. The computer no longer casts it alone.
+- ***Yesterday's Sword* and *The Same Wound* are the best buys alone.** At Tier V each wins 9 more fights in 100 there, and almost nothing more in a party. Watch both at the table.
+- ***Tomorrow's Strength* is a gamble alone.** It won about 6 fights in 100 fewer there, because the turn you borrowed has to be paid back while everybody is looking at you.
+- **What this can't show:** the computer never got anything out of *The One Who Stayed*, *A Better Lie* and *Keep It for Later* in these fights, and rarely used *Leave It Behind* and *The Blind Room*. They need a person who plans a turn ahead. A fixed test checks that each one works.
 
 ## Still to test
 
 - The art of Space with people playing it: *Here and There* and *The Long Hall* above all.
+- The arts of Self, Sight and Time with people playing them: *The Blind Room*, *Leave It Behind* and *The River's Bed* above all.
 - Iron's Armor of 1 instead of 2: the win rates, and the gaps between Paths and between Iron's four Disciplines.
 - Done: a simulation round with real parties, their abilities, Declare, Halo, Signatures, clashes, interrupts and foe moves. See [Simulated playtest](simulated-playtest.md), with battle logs and a count of choices per turn.
 - Whether Edge characters' high Defense and low HP make them too safe or too fragile once foes use gambits.

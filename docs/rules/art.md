@@ -13,9 +13,9 @@ Sorcery comes in two speeds:
 
 ??? note "Design note"
 
-    Ethan felt that sorcery shouldn't be a tree, so the Art trees were replaced by Words of the Art. There are 18 Words, 17 deepenings and 15 workings to choose from when you build a sorcerer, but a turn stays fast.
+    Ethan felt that sorcery shouldn't be a tree, so the Art trees were replaced by Words of the Art. There are 18 Words, 14 deepenings and 15 workings to choose from when you build a sorcerer, but a turn stays fast.
 
-    Ethan then asked for spells as deep to explore as the martial arts, so each subject is becoming a small art of its own. [Space](#the-art-of-space) is the first. The other eleven still have their single *Deepened* line.
+    Ethan then asked for spells as deep to explore as the martial arts, so each subject is becoming [a small art of its own](#a-subjects-own-art). The four White subjects have theirs. The Red and Red-White ones still have their single *Deepened* line.
 
 ## How the Art works
 
@@ -30,7 +30,7 @@ Sorcery comes in two speeds:
 - Each verb and each subject is a **Word**, bought for **3 XP** in downtime, whatever its Tier. A Word's Tier is the lowest Tier that can learn it, and it needs a teacher or a written grammar.
 - **Verbs have no colour**: Cut works on Space as well as on Flesh. **Subjects have a colour**: White (the self, space, time and sight), Red (matter) or Red-White (other beings' bodies, minds and souls).
 - You may learn the subjects of your own colour (your Discipline's, or the colour you opened the Art with). A subject of a **second colour makes you a vatra**, which is forbidden (see [vatra](disciplines.md#art)), and the first one has to [come from somewhere](#a-new-colour). There's no Word for nothing: the Black Art has no subjects, and stays with villains, legends and the Seven.
-- **Deepening a Word** costs 3 XP more and needs a Tier two above the Word's own (Tier V at most). A deepened Word adds its *Deepened* line to every spell that uses it. Like a tree upgrade, it never takes a loadout slot. A subject with an art of its own, like [Space](#the-art-of-space), isn't deepened this way: you buy the abilities in its art instead.
+- **Deepening a Word** costs 3 XP more and needs a Tier two above the Word's own (Tier V at most). A deepened Word adds its *Deepened* line to every spell that uses it. Like a tree upgrade, it never takes a loadout slot. A subject with [an art of its own](#a-subjects-own-art), like Space, isn't deepened this way: you buy the abilities in its art instead, and it counts as deepened from the first one you learn.
 - Every subject you know also gives its *Known* line, a small gift that's always on, mostly outside fights.
 
 **Spells**
@@ -111,10 +111,10 @@ Knowing any subject of a colour gives you that colour's Form, which you choose b
 
 | Subject | Colour | Tier | Known | Deepened |
 | --- | --- | --- | --- | --- |
-| **Self** | White | I | You always know where you are and the way out, even in folded space. | +1 Defense on any turn you cast a Self spell, and you start each fight with 1 more Flame. |
+| **Self** | White | I | You always know where you are and the way out, even in folded space. | See [the art of Self](#the-art-of-self). |
 | **Space** | White | I | You feel folds, doors and teleports within Long, and know where they lead. | See [the art of Space](#the-art-of-space). |
-| **Sight** | White | II | You see invisible and spirit creatures and the Art's folds, and illusions fail when you look closely. | At the start of a fight, the GM names the most dangerous foe and its weakest defence. |
-| **Time** | White | III | You can't be surprised, and you always know the hour. | Once a fight, take your turn first in a round, before anyone else. |
+| **Sight** | White | II | You see invisible and spirit creatures and the Art's folds, and illusions fail when you look closely. | See [the art of Sight](#the-art-of-sight). |
+| **Time** | White | III | You can't be surprised, and you always know the hour. | See [the art of Time](#the-art-of-time). |
 | **Stone** | Red | I | You know what anything within Short is made of and where it's weakest. | Features your Stone spells make are also hazards that deal your Tier in damage. |
 | **Steel** | Red | I | You can tell what metal someone carries at Short, and a lock opens for you with a minute's work. | A foe you've hit with a Steel spell this fight takes a curse on Strikes against you. |
 | **Paper** | Red | I | You can fold a paper messenger that flies a short message to anyone you know in the same city. | Your paper soldiers take two hits each. |
@@ -284,17 +284,23 @@ Each subject's table gives the spell for every verb. A spell's Tier is the highe
 | Open | **Read the Contract** | Learn the terms of every contract and binding on the target; until the end of the fight your side can force a breach (see [Debt and contracts](beyond-combat.md#debt-and-contracts)) for 1 less Flame. |
 | Unmake | **Unbind** | Every pact and binding on the target breaks: a bound devil or summoned thing is freed or dispelled; anything else is Stunned and loses all its Flame. |
 
+## A subject's own art
+
+Some subjects go deeper than their six spells: **Space**, **Self**, **Sight** and **Time** so far. Each has a small art of its own, with four upgrades, two spells of its own, a keystone and a last secret, and each is split into two halves.
+
+- You need the subject, and the spell an ability upgrades. Upgrades never take a loadout slot. The rest are prepared like spells and follow the same rules: they reach what they say, need a voice, and can't be clashed or parried by fighters.
+- Each ability costs its Tier + 2 XP, like a tree node, and a keystone costs 2 more. The keystone needs one upgrade from each half, whichever you like.
+- Keystones and last secrets are big powers. They need Halo 6 and don't lower it.
+- The last two steps leave a mark on you. It's only story, and it never weakens you in a fight.
+
 ## The art of Space
 
 *Distance is only a habit, and you've broken it.*
 
-Space goes deeper than its six spells. **Here** moves you, and **There** changes how far away everyone else is. Three things hold all the way through:
+Space goes deeper than its six spells. **Here** moves you, and **There** changes how far away everyone else is. Two things hold all the way through:
 
 - **It cuts both ways.** A gap you close is closed for them too, and most of these can be used against you.
 - **It changes where people are, not how hard you hit.** It gives no Armor and no damage bonus.
-- **You need both halves.** *Here and There* opens with one upgrade from each side, whichever you like.
-
-You need Space, and the spell an ability upgrades. Each one costs its Tier + 2 XP, like a tree node, and a keystone costs 2 more. Upgrades never take a loadout slot. The rest are prepared like spells and follow the same rules: they reach what they say, need a voice, and can't be clashed or parried by fighters.
 
 | Tier | Ability | Half | Type | Needs | Effect |
 | --- | --- | --- | --- | --- | --- |
@@ -307,14 +313,78 @@ You need Space, and the spell an ability upgrades. Each one costs its Tier + 2 X
 | IV | **Here and There** | Keystone | Active · Action (4 Flame) | Wrong Door or The Door Stays Open + Open Cut or Tied Together | Once a fight, you stand in two places: where you are, and any band within Long. Until the fight ends, anything you do can start from either one, and your free move moves one of you. Foes can attack you in either place, and a hit or a status on one is on you both. You can stop on your turn for free, and you choose which one was really you. |
 | V | **There Is No Distance** | Last secret | Active · Action | Here and There | Once a fight, the whole fight is one place until the start of your next turn, or until you are defeated. Everybody is at Close to everybody, nobody can get away and nothing is cover. Bows and guns can't fire. An attack on an area hits everyone, your friends too. When it ends, put up to five creatures anywhere within Long. The rest go back to where they stood, and a foe of a higher Tier picks its own spot. |
 
-*Here and There* and *There Is No Distance* are big powers, so they need Halo 6 and don't lower it.
-
-**What it does to you.** The last two steps leave a mark. Neither ever weakens you in a fight.
+**What it does to you**
 
 - **No shadow** (*Here and There*). Every teleport leaves a shade behind, and you've left them all. You cast no shadow, and anyone who knows the Art and sees you in good light knows what you are.
 - **Never quite in the room** (*There Is No Distance*). You're always a step further away than you look, and handshakes miss. The first time you try to win somebody over, your roll takes a curse.
 
-### Crossings
+## The art of Self
+
+*There was never only one of you.*
+
+Self only ever works on you. **Shade** is what you leave behind when you move, and **Stillness** is what's left when there's nothing to hit.
+
+| Tier | Ability | Half | Type | Needs | Effect |
+| --- | --- | --- | --- | --- | --- |
+| II | **The One Who Stayed** | Shade | Upgrade of *Blade of the Self* | — | You leave a shade where you stood until the start of your next turn. Once before then, when you're attacked, you can use your interrupt to have been standing there all along. If the attacker can't reach you there, it misses. |
+| II | **Water Has No Edges** | Stillness | Upgrade of *Like Water* | — | If the attack misses, you pass through the attacker and it loses you: you're Concealed until you attack. |
+| III | **Walk Back Through Yourself** | Shade | Upgrade of *Step Between* | — | You leave a shade where you stood until the fight ends. Once, on your turn, you can be where it is, for free. You can have one at a time, and foes can see it. |
+| III | **Perfect Alignment** | Stillness | Upgrade of *Greater Form* | — | It lasts until something hits you, not just until your next turn. |
+| III | **The Old Argument** | Shade | Active · Strike | The One Who Stayed or Walk Back Through Yourself | Your shade makes your last Strike of this fight again, from where you stood when you made it and at the same foe. You wager Flame as usual, and it's a plain Strike with the reach that one had: nothing else the first one did comes with it. If the foe has moved out of that reach, you can't use this. |
+| III | **Leave It Behind** | Stillness | Active · Action | Water Has No Edges or Perfect Alignment | Once a fight, step out of what's been done to you. Every status on you ends. Pick one of them: it hangs in the air at your band until the fight ends, and the next creature to come in, friend or foe, gets it for a turn. |
+| IV | **Ten Thousand Selves** | Keystone | Active · Action (4 Flame) | The One Who Stayed or Walk Back Through Yourself + Water Has No Edges or Perfect Alignment | Once a fight, put three shades in bands within Medium. Until the fight ends, each time a Strike or gambit on you alone would hit, you can turn out to have been one of the shades. That shade is gone, you're standing where it was, and the attack hits nothing. An attack on an area destroys the shades in it. |
+| V | **A Greater Form Still** | Last secret | Active · Action | Ten Thousand Selves | Once a fight, until it ends, you count as one Tier higher wherever Tiers are compared: Scale, resisting, and what can be done to you. Your numbers don't change. You're out of your friends' reach as well: nothing they do can target you, help you or heal you. |
+
+**What it does to you**
+
+- **Nobody agrees on your face** (*Ten Thousand Selves*). People who've met you describe different faces, and they're all right.
+- **Slow to answer** (*A Greater Form Still*). Your own name sounds like somebody else's. The first time each day a friend calls it, you don't answer.
+
+## The art of Sight
+
+*Everything you look at can look back.*
+
+**Watch** is what you see, and **Veil** is what they see. The strongest abilities open your eyes and leave you with nowhere to hide.
+
+| Tier | Ability | Half | Type | Needs | Effect |
+| --- | --- | --- | --- | --- | --- |
+| II | **Look Where I'm Looking** | Watch | Upgrade of *Seen and Struck* | — | On a hit, your allies see the target as you do until the start of your next turn: cover and Concealment don't help it against any of you. |
+| II | **A Better Lie** | Veil | Upgrade of *False Light* | — | The first attack the hidden person makes doesn't end it. |
+| III | **Read Ahead** | Watch | Upgrade of *Read the Weave* | — | The GM also says who that foe means to attack on its next turn. Until that turn ends, its attacks on anybody else take a curse. |
+| III | **Borrowed Eyes** | Veil | Upgrade of *Blind Eye* | — | All it can see is what you show it. Once a fight for each foe, you choose who its first Strike is aimed at while it's Blinded, from anybody it can reach whose Guard its wager meets. Its own friends count. |
+| III | **The Eye Left Open** | Watch | Active · Action | Look Where I'm Looking or Read Ahead | Leave an eye hanging at a band within Long until the fight ends. You see from there as well, and your Sight spells can start from it. A foe standing there can put it out with an action. You can have one at a time. |
+| III | **The Blind Room** | Veil | Active · Action (2 Flame) | A Better Lie or Borrowed Eyes | Choose a band within Medium. Until the fight ends, nobody outside can see in and nobody inside can see out: attacks across its edge take a curse, both ways, unless the attacker ignores Concealment. You can have one at a time. |
+| IV | **Eyes on Every Wall** | Keystone | Active · Action (4 Flame) | Look Where I'm Looking or Read Ahead + A Better Lie or Borrowed Eyes | Once a fight, until it ends, your whole side sees everything. Your side's attacks ignore cover and Concealment, and you all see the first blow coming: the first attack each foe makes in a round takes a curse. But there's an eye on every wall, and you're in all of them. You can't be Concealed, and cover does nothing for you. It ends if you're defeated. |
+| V | **Eyes Down** | Last secret | Active · Action | Eyes on Every Wall | Once a fight, until the start of your next turn, nobody sees anything you don't allow. Pick up to five creatures who still can. Everybody else, on both sides, is Blinded and can't use interrupts. A foe of a higher Tier can win its sight back with a clash of wills. |
+
+**What it does to you**
+
+- **You stop blinking** (*Eyes on Every Wall*). Nobody can hold your eye for long.
+- **Something behind everyone** (*Eyes Down*). You see something standing behind everyone you meet. You've stopped mentioning it.
+
+## The art of Time
+
+*Every moment you take comes out of another one.*
+
+**Before** changes what's already been done, and **After** changes when the rest arrives. Nothing here turns back time. That stays with the working [Turn Back the Hour](#workings), which nobody has ever seen.
+
+| Tier | Ability | Half | Type | Needs | Effect |
+| --- | --- | --- | --- | --- | --- |
+| III | **It Hasn't Landed Yet** | Before | Upgrade of *Moment's Edge* | — | Once a fight for each foe, if it misses, the blow is still on its way. At the start of your next turn, roll it again with the same wager for free, wherever the foe has gone. |
+| III | **Keep It for Later** | After | Upgrade of *Quicken* | — | An ally can keep the action. They can take it just before any foe's turn, until your next turn starts. After that it's lost. |
+| IV | **All at Once** | Before | Upgrade of *Held Instant* | — | Hits on the target wait until the binding ends, then land together as one. Add up the damage, and take its Armor off once. Until then, none of it has happened. |
+| IV | **Too Late** | After | Upgrade of *Stolen Instant* | — | If the foe could have attacked somebody and now can't reach anybody, it attacks the air: the action is spent, and it loses any Flame it wagered. |
+| III | **The Same Wound** | Before | Active · Action (2 Flame) | It Hasn't Landed Yet or All at Once | Once a fight for each foe, a foe within Medium feels the last hit it took all over again. It takes half that damage, ignoring Armor. |
+| III | **Tomorrow's Strength** | After | Active · Free | Keep It for Later or Too Late | Once a fight, take your next turn's two actions now. You can Press and Strike again with them. On your next turn you have no actions, only your free move and your interrupt. |
+| IV | **The River's Bed** | Keystone | Active · Action (4 Flame) | It Hasn't Landed Yet or All at Once + Keep It for Later or Too Late | Once a fight, until it ends, you decide who acts when. After each turn, say who goes next, on either side, from everybody who still has a turn this round. A foe of a higher Tier goes when it likes. It ends if you're defeated. |
+| V | **Between Two Seconds** | Last secret | Active · Action | The River's Bed | Once a fight, the world stops. Take two extra turns straight away, one after the other. You can't attack in them, or use anything on anybody else. You can move, gather Flame, hide, or change the ground, and you can spend an action to carry a creature at Close one band with you, foes too unless their Tier is higher than yours. Then time starts again, and you finish your turn. |
+
+**What it does to you**
+
+- **Slow clocks** (*The River's Bed*). Clocks near you run slow, and you always look a little tired.
+- **The answer first** (*Between Two Seconds*). You sometimes answer a question before it's asked. The first answer you give in any negotiation is a true one.
+
+## Crossings
 
 A **crossing** is a longer sentence: one verb and two subjects. You need all three Words, and then you buy it for its Tier + 2 XP. You prepare it like a spell. A crossing between two colours is **forbidden**: using it always counts as using both colours, and it leaves its own mark.
 
@@ -322,10 +392,11 @@ A **crossing** is a longer sentence: one verb and two subjects. You need all thr
 | --- | --- | --- | --- | --- | --- |
 | II | **The Long Look** | Open + Space + Sight | Active · Action | Pick a creature you can see. Until you pick another, you always know where it is, even in another world. It can't hide from you, and your Space spells reach it at any distance. It feels you looking, and it knows where you are too. Outside a fight, this counts as the token that *Door Between Worlds* needs. | — |
 | III | **Heart in Hand** | Cut + Space + Flesh | Active · Strike | A Strike at any foe you can see within Long, ignoring Armor and cover. On a hit, your hand is round its heart until the start of your next turn. The first time it attacks, you can spend your Will to squeeze once the attack is done: it takes that much plus your Tier in damage, ignoring Armor. | A thin white seam runs round your wrist and never closes. It shows that you're a vatra, even if you learned your second colour the hard way. |
+| III | **Yesterday's Sword** | Cut + Self + Time | Active · Strike | One wager, two blows at two different foes: one from where you stand, and one from where you stood at the start of your last turn. You roll for each. | — |
 
 ## Workings
 
-Workings are the slow, grand sorcery of the comic, cast outside combat. Each is learned on its own for **3 XP**, and needs its Circle's Tier and the Words it names. Knowing them is enough, unless it says they must be deepened.
+Workings are the slow, grand sorcery of the comic, cast outside combat. Each is learned on its own for **3 XP**, and needs its Circle's Tier and the Words it names. Knowing them is enough, unless it says they must be deepened. A subject with an art of its own counts as deepened once you know one ability of that art.
 
 | Circle | Tier | Scale |
 | --- | --- | --- |
