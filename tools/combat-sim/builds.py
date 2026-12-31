@@ -1858,12 +1858,31 @@ def take(t, d, src=None):
         d = mounted(t, d, src)
     if m is not None and m.get('seals') and src is not None:
         d = soften(t, d, src)
+    if m is not None and src is not None and getattr(t, 'gated', None) is src:
+        d = max(0, d - t.T)  # Stand in the Gate
     if m is not None and src is not None and d > 0:
         if t.HP <= t.maxHP // 2:
             src.guilty = True  # it hits someone who is bloodied
         if m.get('hunt') and m['hunt'].get('hard') and t.prey is not None and t.prey.alive() and getattr(t, 'pained', 0) != ROUND[0]:
             t.pained = ROUND[0]  # Hardship
             breathe(t, 1)
+        if m.get('hunt') and m['hunt'].get('bridle') and t.prey is src and d < t.HP + v:
+            bridle(t, src)
+        if getattr(t, 'shut', 0) == ROUND[0]:
+            t.breath += 1  # Shut the Gate: past the limit too
+        for q in getattr(t, 'team', ()):  # what a hunter does about an ally's wounds
+            h = q.m.get('hunt') if q is not t and q.alive() and q.m else None
+            if h and h.get('guard') and src.side != q.side and random.random() < NEAR[0]:
+                if h.get('hard') and q.prey is not None and q.prey.alive() and getattr(q, 'pained', 0) != ROUND[0]:
+                    q.pained = ROUND[0]  # Hardship
+                    breathe(q, 1)
+                if h.get('bridle') and (q.prey is src or h.get('vow') and src.mob is None and getattr(q, 'vowed', 0) != ROUND[0]):
+                    was = q.prey
+                    q.prey = src
+                    if bridle(q, src):
+                        q.vowed = ROUND[0] if was is not src else getattr(q, 'vowed', 0)
+                    else:
+                        q.prey = was
     if m is not None and d >= t.HP + v + getattr(t, 'hide', 0):
         if getattr(t, 'saves', 0):
             t.saves -= 1
@@ -2033,7 +2052,7 @@ HUNT = dict(cap=1, take=2, guilty=1)  # breath held above your Tier; HP taken al
 
 
 def breathe(a, n):
-    a.breath = min(a.T + a.m['hunt'].get('cap', HUNT['cap']), a.breath + n)
+    a.breath = max(a.breath, min(a.T + a.m['hunt'].get('cap', HUNT['cap']), a.breath + n))
 
 
 def let_go(a, t):
@@ -2055,6 +2074,31 @@ def let_go(a, t):
         a.HP = min(a.maxHP, a.HP + k)  # Breath Mends Body
         return 0
     return k
+
+
+NEAR = [0.5]  # how often a hunter stands at Close to an ally who is hit
+SHUT = [0.5]  # it's only shut by a hunter with more than this much HP left
+GATE = [0.7]  # how often a foe that goes for an ally is within Short of a hunter who has shut the gate
+THROWN = {'alone': 0.75, 'party': 0.35}  # how often a foe thrown two bands loses an action getting back to somebody
+
+
+def bridle(a, src):
+    """Blood Bridle Reversal: the Quarry has hurt you from Close, so you throw it, breath and all."""
+    h = a.m['hunt']
+    if getattr(a, 'intr_round', 0) == ROUND[0] and getattr(a, 'gated', None) is not src or a.F < h.get('bridle_cost', 1) or src.mob is not None or shoots(src) or getattr(src, 'pinned', None) or not src.alive():
+        return
+    if a.breath < min(2, a.T) and a.HP > a.maxHP // 2:
+        return
+    a.intr_round, a.gated = ROUND[0], None
+    a.F -= h.get('bridle_cost', 1)
+    k = 0 if h.get('keep') and h.get('fist') and 'fist' not in a.used and ROUND[0] < HALO_ROUND else a.breath
+    a.breath -= k
+    STAT['bridle'] += 1
+    if random.random() < THROWN['party' if len([p for p in a.team if p.alive()]) > 1 else 'alone']:
+        src.flung = True
+    if k:
+        take(src, k)
+    return True
 
 
 BLAST = [0.6]  # how many of the other foes stand behind the Quarry when the blast goes off
@@ -2733,13 +2777,26 @@ def turn(a, allies, enemies, cfg, foes_acted):
         if COMES[0]:
             t, acts = COMES[0](a, t, acts)  # arrow.py: getting to Close with an archer
     chased = 0
+    if a.side == 'foe':
+        for q in tgts:
+            q.gated = None
+        for q in tgts:  # Shut the Gate: once a fight, whoever goes for an ally has to go through you
+            if (q.m.get('hunt') or {}).get('shut') and q.alive():
+                if 'shut' not in q.used and ROUND[0] >= HALO_ROUND and q.HP > q.maxHP * SHUT[0] and len([p for p in tgts if p.alive()]) > 1 and len([f for f in allies if f.alive()]) > 1:
+                    q.used.add('shut')
+                    q.shut = ROUND[0]
+                    STAT['shut'] += 1
+                if getattr(q, 'shut', 0) == ROUND[0] and q is not t and random.random() < GATE[0]:
+                    t = q
     if a.side == 'foe' and a.mob is None and acts:
         for q in tgts:  # Run It Down: your Quarry goes for somebody else
             if q is not t and q.prey is a and (q.m.get('hunt') or {}).get('chase') and getattr(q, 'intr_round', 0) != ROUND[0] and random.random() < CHASE[0]:
                 q.intr_round = ROUND[0]
                 STAT['chase'] += 1
                 if q.m['hunt']['chase'] == 'take' and q.HP * t.maxHP > t.HP * q.maxHP:
-                    t = q  # Every Step Followed: it has to deal with you
+                    t = q  # Stand in the Gate: it has to deal with you
+                    if q.m['hunt'].get('guard'):
+                        q.gated, chased = a, 1
                 else:
                     chased = 1
                 break
@@ -2802,6 +2859,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
             take(a, late)  # Still in the Air
             if not a.alive():
                 return
+        if getattr(a, 'flung', False):
+            acts, a.flung = max(0, acts - 1), False  # Blood Bridle Reversal: an action to get back
         if getattr(a, 'robbed', False) and acts:
             acts, a.robbed = acts - 1, False  # an action to get its weapon back
     vt = m.get('vert')

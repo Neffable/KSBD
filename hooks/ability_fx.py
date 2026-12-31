@@ -275,7 +275,7 @@ TRIG_WHAT = {"heap", "contempt", "flame", "halo", "haloTo", "vig", "hp", "drain"
              "wise", "points", "readFoe", "sheathe", "doom", "def", "freeRush", "store", "perch", "bell", "orbit", "unhide", "sate", "starve", "calm", "bargain", "miles", "steps", "win", "drift", "hide", "bite", "hurtNear", "poem", "passVertigo", "eyeClear"}
 GIVE = {"nextBoon", "vig", "def", "flame", "hp", "act", "clear", "rescue", "halo", "clearSt", "press", "strike", "swap", "conceal", "half", "armor", "zero", "fetch", "skin", "step", "hymn"}
 SELF = {"act", "clear", "steady", "ward", "onestone", "flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt", "gate", "sheathe", "stepCut", "bloom",
-        "plant", "beg", "calm", "contempt", "drift", "undying", "cursed", "vanish", "feed", "mount", "snatch", "hide", "burn", "nextHit", "nextDmg", "strikeBoon", "wound"}
+        "plant", "beg", "shut", "calm", "contempt", "drift", "undying", "cursed", "vanish", "feed", "mount", "snatch", "hide", "burn", "nextHit", "nextDmg", "strikeBoon", "wound"}
 ATK_OK = {"weight", "leapIn", "fist", "blast", "flat", "halo6", "take", "kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boons", "hit", "pierce", "ignGuard", "ignScale", "ignCover",
           "reach", "push", "mult", "wagerMult", "adv", "noClash", "auto", "steal", "st", "edgeFrom", "declared", "guardDrop", "turnDmg",
           "after", "area", "half", "mainFull", "sunder", "hatred", "drain", "gain", "noInt", "move", "slay",
@@ -1484,13 +1484,14 @@ def _trig_effects(rest, ev, c, once):
 # Moments: attacked (before the roll), hit (after the roll, before damage),
 # missed, defeat (a hit would drop the one it lands on), bloodied (a hit would
 # bloody you), area (an Area is about to be rolled), foeLeaves (a foe Withdraws or moves away from you), foeMove (a
-# foe moves), clash (your Strike is clashed), crewHit (a hit on your lackeys, its damage known).
-INT_ON = {"attacked", "hit", "missed", "defeat", "bloodied", "foeLeaves", "foeMove", "clash", "allyTurnEnd", "foeTurn", "pushed", "area", "signature", "crewHit", "focus"}
+# foe moves), clash (your Strike is clashed), crewHit (a hit on your lackeys, its damage known),
+# hurt (a Strike has damaged you).
+INT_ON = {"attacked", "hit", "missed", "defeat", "bloodied", "foeLeaves", "foeMove", "clash", "allyTurnEnd", "foeTurn", "pushed", "area", "signature", "crewHit", "focus", "hurt"}
 INT_DO = {"def", "curse", "worse", "miss", "cancel", "redirect", "half", "zero", "cut", "move", "conceal", "flame",
           "pushSrc", "stSrc", "noIntSrc", "drainSrc", "strike", "press", "follow", "reroll", "reflect", "stay1", "heal",
           "selfSt", "eyeClear", "kettle", "moveTgt", "overbear", "after", "hurtSrc", "clashWin", "stop", "halt", "turn", "act", "takeHalf",
           "shadePress", "hammer", "boonVs", "hold", "curseNext", "healTgt", "startFlame", "disarm", "skin", "debt",
-          "vigor2", "hook", "lackey", "soldier", "clearSelf", "flameTgt", "haloWager", "vigor", "nextStrike", "noAtk", "reflectHalf", "clashFor", "absorb", "outMiss", "shout", "vertSrc", "vertHit", "mount", "speed", "seal", "drift", "focus", "brow", "with"}
+          "vigor2", "hook", "lackey", "soldier", "clearSelf", "flameTgt", "haloWager", "vigor", "nextStrike", "noAtk", "reflectHalf", "clashFor", "absorb", "outMiss", "shout", "vertSrc", "vertHit", "mount", "speed", "seal", "drift", "focus", "brow", "with", "bridle"}
 INT_IF = {"sorcery", "cutSpell", "form", "lesson", "adrift", "aVert", "aClose", "aTierLE", "tLower", "aWithin", "aHatred", "aPet", "devil", "aBreached", "tDebt", "mounted", "seal", "focused", "seen", "tJudged", "shown"}
 
 # (pattern, what it says about the moment)

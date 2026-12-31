@@ -1,5 +1,5 @@
 """Trees drawn in a shape that fits their art: a page cut in two, rings, a road, a web, a circle, currents, a point, a moon, a
-snowflake, an angel, a fire, a wall, a heart, three chains, a bow, a road like an 8, an oak, a spiral, six swings of a sword, a rain of swords, a staircase, open hands, a shard, a plant and an eye within an eye.
+snowflake, an angel, a fire, a wall, a heart, a temple gate, a bow, a road like an 8, an oak, a spiral, six swings of a sword, a rain of swords, a staircase, open hands, a shard, a plant and an eye within an eye.
 
 Not a MkDocs hook: hooks/creator_data.py, hooks/style_pages.py and
 tools/tree-diagrams/make.py load it, so the character builder and the rules
@@ -2183,94 +2183,94 @@ def _line(a, b, ln, gold=False):
     return {"from": a, "to": b, "dotted": False, "gold": gold, "d": ln.d}
 
 
-# ---- three chains on one quarry: which chain, which link, and the name in lines
-CHAIN_NODES = {"Unlimited Chariot": (0, 0, "Unlimited|Chariot"), "Run It Down": (0, 1, "Run It|Down"), "Every Step Followed": (0, 2, "Every Step|Followed"),
-               "Close and Pin": (1, 0, "Close|and Pin"), "Without Harm": (1, 1, "Without|Harm"), "Taken Alive": (1, 2, "Taken|Alive"),
-               "Store the Breath": (2, 0, "Store|the Breath"), "Hardship": (2, 1, "Hardship"), "Breath Mends Body": (2, 2, "Breath|Mends Body"),
-               "Evil-Quelling Fist": (1, 3, "Evil-Quelling Fist")}
-CHAINS = (("#7fc4f5", "#123a5c", "The Chase", "how you reach them", (158, 188, 222)), ("#f0c14d", "#5a3d08", "The Arrest", "how you stop them", (500, 500, 500)),
-          ("#ff8f7a", "#6b1d18", "The Long Breath", "what you’ve saved up", (842, 812, 778)))
+# ---- a temple gate: which pillar (3: the lintel), which course of stone, where it is across, and the name in lines
+GATE_NODES = {"Unlimited Chariot": (0, 0, 170, "Unlimited|Chariot"), "Run It Down": (0, 1, 170, "Run It|Down"), "Stand in the Gate": (0, 2, 134, "Stand in|the Gate"),
+              "Close and Pin": (1, 0, 500, "Close|and Pin"), "Without Harm": (1, 1, 500, "Without|Harm"), "Blood Bridle Reversal": (4, 2, 378, "Blood Bridle|Reversal"),
+              "Taken Alive": (1, 2, 622, "Taken|Alive"), "Store the Breath": (2, 0, 830, "Store|the Breath"), "Hardship": (2, 1, 830, "Hardship"),
+              "Breath Mends Body": (2, 2, 866, "Breath|Mends Body"), "Shut the Gate": (3, 3, 262, "Shut|the Gate"), "Evil-Quelling Fist": (3, 3, 738, "Evil-Quelling|Fist")}
+GATE = (("#7fc4f5", "#123a5c", "The Gate", "how you shield them"), ("#f0c14d", "#5a3d08", "The Open Hand", "how you stop them unharmed"),
+        ("#ff8f7a", "#6b1d18", "The Long Breath", "what you take, and give back"), ("#ffd98a", "#4a0f12"), ("#ff5a4a", "#7d1410"))
 
 
-def _chains(t, tall, host):
-    """Drawn 1000 across, with the practice at the bottom. A phone gets the same picture, smaller, with bigger words."""
-    k, dark, u = .366 if tall else 1, "#0d0a14", "cht" if tall else "chw"
-    w, h, rows = 1000 * k, 1540 * k, (1142, 938, 734)
+def _gate(t, tall, host):
+    """Drawn 1000 across, with the practice as the threshold. A phone gets the same picture, smaller, with bigger words."""
+    k, dark, u = .366 if tall else 1, "#0d0a14", "gtt" if tall else "gtw"
+    w, h, rows = 1000 * k, 1440 * k, (1082, 902, 704, 470)
     nodes, boxes, wedges, over, edges = _nodes(t), {}, {}, "", []
 
-    def put(key, x, y, bw, bh, lines, size, fill, label="", rad=50, up=0):
+    def put(key, x, y, bw, bh, lines, size, fill, label="", rad=16, up=0):
         _card(nodes, boxes, wedges, key, x * k, y * k, bw * k, bh * k, lines, size, fill, label, rad * k, up)
 
     def say(x, y, words, wide, small, fill="#ffeedd", weight=600):
         return _say(x * k, y * k, words, small if tall else wide, fill, weight)
 
-    def run(x0, y0, x1, y1, colour):  # plain links, every other one seen edge on
-        d = math.hypot(x1 - x0, y1 - y0)
-        n, a, out = max(2, round(d / 31)), math.degrees(math.atan2(y1 - y0, x1 - x0)), ""
-        for edge_on in (0, 1):
-            for i in range(edge_on, n, 2):
-                q = (i + .5) / n
-                bits = (_rect(-27, -7, 54, 14, colour, f' rx="7" stroke="{dark}" stroke-width="4"') if edge_on else
-                        "".join(_rect(-25, -15, 50, 30, "none", f' rx="15" stroke="{c}" stroke-width="{s}"') for c, s in ((dark, 15), (f"url(#{u}i)", 9))))
-                out += _ink.moved(bits, x0 + (x1 - x0) * q, y0 + (y1 - y0) * q, a)
-        return out
-
-    art = (f'<defs><linearGradient id="{u}b" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#3b0f1c"/><stop offset=".35" stop-color="#2a1230"/><stop offset="1" stop-color="#0e0d1d"/></linearGradient>'
-           f'<radialGradient id="{u}g" gradientUnits="userSpaceOnUse" cx="500" cy="480" r="430"><stop stop-color="#ff5a3c" stop-opacity=".55"/><stop offset="1" stop-color="#ff5a3c" stop-opacity="0"/></radialGradient>'
-           f'<linearGradient id="{u}i" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f1f3f6"/><stop offset=".5" stop-color="#a9afbb"/><stop offset="1" stop-color="#6d7380"/></linearGradient></defs>'
-           + _rect(0, 0, 1000, 1540, f"url(#{u}b)") + _rect(0, 0, 1000, 1540, f"url(#{u}g)"))
-    # the quarry: a hooded figure, cornered
-    art += _ink.moved(_path("M500 292C446 292 424 336 424 380C424 404 414 420 384 432C322 456 292 500 280 560L248 800H752L720 560C708 500 678 456 616 432C586 420 576 404 576 380C576 336 554 292 500 292Z", fill=dark)
-                      + _path("M262 690L280 560C292 500 322 456 384 432C414 420 424 404 424 380C424 336 446 292 500 292C554 292 576 336 576 380C576 404 586 420 616 432C678 456 708 500 720 560L738 690", "#ff7a55", 4)
-                      + _path("M500 318C466 318 450 346 450 380C450 410 474 430 500 430C526 430 550 410 550 380C550 346 534 318 500 318Z", fill="#241019")
-                      + _path("M468 378L492 388L470 392ZM532 378L508 388L530 392Z", fill="#ff5436"), 0, -80)
-    for i, (colour, _, _, _, xs) in enumerate(CHAINS):
-        art += run(500 + (xs[0] - 500) * .34, 1372, xs[0] + (500 - xs[0]) * .06, rows[0] + 60, colour) + run(xs[2], rows[2] - 60, (350, 500, 650)[i], 560, colour)
-    for colour, wide in ((dark, 46), ("#d9a62e", 34)):  # the shackle
-        art += _rect(282, 398, 436, 164, "none", f' rx="82" stroke="{colour}" stroke-width="{wide}"')
-    for colour, _, _, _, xs in CHAINS:
-        for j in (0, 1):  # a link seen edge on between each two, with the way up on it
-            x, y = (xs[j] + xs[j + 1]) / 2, (rows[j] + rows[j + 1]) / 2
-            art += _rect(x - 17, y - 60, 34, 120, f"url(#{u}i)", f' rx="17" stroke="{dark}" stroke-width="5"')
-            art += "".join(_path(f"M{x - 24:.0f} {y + 13:.0f}L{x:.0f} {y - 11:.0f}L{x + 24:.0f} {y + 13:.0f}", c, s) for c, s in ((dark, 17), (colour, 9)))
-        for x, y in zip(xs, rows):
-            art += "".join(_rect(x - 122, y - 66, 244, 132, "none", f' rx="60" stroke="{c}" stroke-width="{s}"') for c, s in ((dark, 34), (f"url(#{u}i)", 24)))
+    art = (f'<defs><linearGradient id="{u}b" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#5a1420"/><stop offset=".4" stop-color="#2a1230"/><stop offset="1" stop-color="#0e0d1d"/></linearGradient>'
+           f'<radialGradient id="{u}g" gradientUnits="userSpaceOnUse" cx="500" cy="960" r="520"><stop stop-color="#ffb35c" stop-opacity=".5"/><stop offset="1" stop-color="#ff5a3c" stop-opacity="0"/></radialGradient>'
+           f'<linearGradient id="{u}p" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#3a0d12"/><stop offset=".3" stop-color="#a3282a"/><stop offset=".55" stop-color="#7d1c20"/><stop offset="1" stop-color="#2c090d"/></linearGradient></defs>'
+           + _rect(0, 0, 1000, 1440, f"url(#{u}b)") + _rect(0, 0, 1000, 1440, f"url(#{u}g)"))
+    for x in (170, 500, 830):  # the pillars, each on its foot
+        art += _rect(x - 104, 760, 208, 520, f"url(#{u}p)", f' stroke="{dark}" stroke-width="6"') + _rect(x - 138, 1240, 276, 34, "#8a6a4a", f' rx="6" stroke="{dark}" stroke-width="5"')
+    art += _rect(8, 624, 984, 160, "#241521", f' rx="12" stroke="{dark}" stroke-width="14"') + _rect(8, 624, 984, 160, "#3a1a22", ' rx="12" stroke="#8a6a4a" stroke-width="6"')
+    # the roof: swept up at the corners, tiled, over a gold lintel
+    roof = "M6 336C96 330 168 250 214 116H786C832 250 904 330 994 336L980 386H20Z"
+    art += _path("M250 116H750V92H250Z", "#d9a62e", 4, "#d9a62e") + _path(roof, dark, 18, "#2c0c12") + _path(roof, "#d9a62e", 8, "#2c0c12")
+    for i in range(1, 12):
+        x0, x1 = 214 + 572 * i / 12, 20 + 960 * i / 12
+        art += _path(f"M{x0:.0f} 122C{x0 + (x1 - x0) * .25:.0f} 230 {x0 + (x1 - x0) * .7:.0f} 320 {x1:.0f} 380", "#5a1a22", 5)
+    art += _rect(14, 384, 972, 172, "#d9a62e", f' rx="8" stroke="{dark}" stroke-width="5"') + _rect(28, 398, 944, 144, "#1a0d14", ' rx="6"')
     art = f'<g transform="scale({k})">{art}</g>' if tall else art
 
-    # the links, and what opens what: up each chain, and any whole chain to the shackle
-    put("root", 500, 1435, 640, 122, ["Relentless Pursuit"], 13.5 if tall else 34, "#7a4a08", "Practice", 28, 0 if tall else -10)
-    for key, (c, j, broken) in CHAIN_NODES.items():
-        lines = broken.split("|")
-        if j == 3:
-            put(key, 500, 480, 402, 130, lines, 12.4 if tall else 32, "#4a0f12", "Keystone", 65, 0 if tall else 2)
-            over += say(500, 452, "TIER IV", 18, 8, "#ffe2a0", 800) + say(500, 522 if not tall else 520, "any whole chain opens it", 17, 8.4, "#ffd98a", 700)
-            continue
-        colour, fill, _, _, xs = CHAINS[c]
-        x, y = xs[j], rows[j]
-        put(key, x, y, 222, 110, lines, 9.8 if tall else 26, fill, "", 50)
-        over += _circle((x - 112) * k, (y - 58) * k, 7.4 if tall else 21, dark, f' stroke="{colour}" stroke-width="{1.2 if tall else 3}"') + _say((x - 112) * k, (y - 58) * k + (2.8 if tall else 7), ROMAN[j + 1], 8 if tall else 20, "#fff", 800)
-    put("cap", 500, 152, 800, 138, ["The Ten-Thousand-Year", "Evil-Quelling Fist"], 12.6 if tall else 32, "#4a0f12", "Capstone", 30, 0 if tall else 12)
-    names = {(c, j): key for key, (c, j, _) in CHAIN_NODES.items()}
-    fist = names[1, 3]
-    for c, (_, _, _, _, xs) in enumerate(CHAINS):
-        pts = [(500 + (xs[0] - 500) * .34, 1380)] + [(x, y) for x, y in zip(xs, rows)] + [((350, 500, 650)[c], 545)]
-        run_ = ["root"] + [names[c, j] for j in range(3)] + [fist]
-        for (x0, y0), (x1, y1), a, b in zip(pts, pts[1:], run_, run_[1:]):
-            edges.append(_line(a, b, _Line(x0 * k, y0 * k).to(x1 * k, y1 * k)))
-    edges.append(_line(fist, "cap", _Line(384 * k, 352 * k).curve(414 * k, 340 * k, 424 * k, 324 * k, 424 * k, 300 * k).curve(424 * k, 262 * k, 438 * k, 232 * k, 460 * k, 221 * k), True))
-    _as_needed(t, nodes, CHAIN_NODES, edges, "_chains")
+    # the ways up: each pillar, two into the reversal, and any one of the four to both of the lintel's
+    def way(a, b, colour, x0, y0, x1, y1, bus=0):
+        ln, m = _Line(x0 * k, y0 * k), (y0 + y1) / 2
+        if bus:
+            ln.to(x0 * k, bus * k).to(x1 * k, bus * k).to(x1 * k, y1 * k)
+        elif x0 == x1:
+            ln.to(x1 * k, y1 * k)
+        else:
+            ln.curve(x0 * k, m * k, x1 * k, m * k, x1 * k, y1 * k)
+        edges.append(_line(a, b, ln))
+        for c, s in ((dark, 20), (colour, 10)):
+            ways[s] += _path(ln.d, c, s * k)
+            tips.append(_path(f"M{(x1 - 17) * k:.1f} {(y1 + 19) * k:.1f}L{x1 * k:.1f} {(y1 + 2) * k:.1f}L{(x1 + 17) * k:.1f} {(y1 + 19) * k:.1f}", c, s * k))
 
-    over += say(500, 1400 if tall else 1398, "START HERE", 18, 8, "#ffe2a0", 800)
-    for i, (colour, _, name, words, _) in enumerate(CHAINS):
-        x, y = (142, 500, 858)[i], 1292 if i == 1 else 1322
-        if i == 1:
-            over += _rect(x * k - (45 if tall else 112), (y - 28) * k - (2 if tall else 0), 90 if tall else 224, 27 if tall else 64, dark, f' rx="{6 if tall else 18}" stroke="{colour}" stroke-width="{1.2 if tall else 3}"')
-        over += _text(x * k, y * k, name, 9.4 if tall else 25, colour, halo="", weight=800) + _say(x * k, y * k + (11 if tall else 27), words, 8.6 if tall else 19, "#fff0dc")
-    over += "" if tall else say(500, 204, "Tier V", 20, 8.6, "#ffd98a", 700)
-    for i, words in enumerate(("Pick a chain and climb it: each link opens the next.", "Finish one chain and the shackle closes: that’s the Fist.")):
-        over += say(500, (34 if tall else 32) + (30 if not tall else 34) * i, words, 23, 10.4)
+    ways, tips = {20: "", 10: ""}, []
+    for i, x in enumerate((170, 500, 830)):
+        way("root", ("Unlimited Chariot", "Close and Pin", "Store the Breath")[i], GATE[i][0], x, 1290, x, 1142)
+        way(*(("Unlimited Chariot", "Run It Down"), ("Close and Pin", "Without Harm"), ("Store the Breath", "Hardship"))[i], GATE[i][0], x, 1024, x, 960)
+    way("Run It Down", "Stand in the Gate", GATE[0][0], 134, 846, 134, 766)
+    way("Run It Down", "Blood Bridle Reversal", GATE[4][0], 250, 846, 344, 766)
+    way("Without Harm", "Blood Bridle Reversal", GATE[4][0], 450, 846, 412, 766)
+    way("Without Harm", "Taken Alive", GATE[1][0], 560, 846, 622, 766)
+    way("Hardship", "Breath Mends Body", GATE[2][0], 866, 846, 866, 766)
+    for key, (c, j, x, _) in GATE_NODES.items():
+        if j == 2:
+            way(key, "Shut the Gate", GATE[3][0], x, 644, 262, 534, 592)
+            way(key, "Evil-Quelling Fist", GATE[3][0], x, 644, 738, 534, 592)
+    way("Evil-Quelling Fist", "cap", GATE[3][0], 738, 408, 738, 330)
+    edges[-1]["gold"] = True
+    art += ways[20] + ways[10] + "".join(tips)
+    _as_needed(t, nodes, GATE_NODES, edges, "_gate")
+
+    put("root", 500, 1350, 960, 120, ["Relentless Pursuit"], 13.5 if tall else 36, "#7a4a08", "Practice", 16, 0 if tall else -10)
+    over += say(500, 1322 if tall else 1326, "START HERE", 18, 8, "#ffe2a0", 800)
+    for key, (c, j, x, broken) in GATE_NODES.items():
+        bw, bh = ((272, 116), (272, 116), (232, 124), (450, 128))[j]
+        colour, fill = GATE[c][:2]
+        put(key, x, rows[j], bw, bh, broken.split("|") if j < 3 else [broken.replace("|", " ")], (9.8 if j == 2 else 10.8, 11.6)[j == 3] if tall else (27 if j == 2 else 29, 32)[j == 3],
+            "#143d38" if key == "Shut the Gate" else fill)
+        cx, cy = x - bw / 2 + 12, rows[j] - bh / 2 + 6
+        over += _circle(cx * k, cy * k, 7.4 if tall else 20, dark, f' stroke="{colour}" stroke-width="{1.2 if tall else 3}"') + _say(cx * k, cy * k + (2.8 if tall else 7), ROMAN[j + 1], 8 if tall else 18, colour, 800)
+    put("cap", 500, 262, 560, 136, ["The Ten-Thousand-Year", "Evil-Quelling Fist"], 12 if tall else 34, "#4a0f12", "Capstone", 16, 0 if tall else 2)
+    over += "" if tall else say(500, 184, "Tier V", 20, 8.6, "#ffd98a", 700)
+    for i, (colour, _, name, words) in enumerate(GATE[:3]):
+        x = (170, 500, 830)[i]
+        over += _rect((x - 150) * k, 1174 * k, 300 * k, (76 if tall else 66) * k, dark, f' rx="{10 * k:.1f}" stroke="{colour}" stroke-width="{1 if tall else 3}"')
+        over += _text(x * k, (1206 if tall else 1202) * k, name, 9.6 if tall else 25, colour, halo="", weight=800) + _say(x * k, (1236 if tall else 1228) * k, words, 7.4 if tall else 18, "#fff0dc")
+    over += _rect(388 * k, 572 * k, 224 * k, 40 * k, dark, f' rx="{12 * k:.1f}" stroke="#ffd98a" stroke-width="{1 if tall else 2}"') + say(500, 600 if tall else 599, "any one opens both", 19, 8, "#ffd98a", 700)
+    over += say(500, 40, "Climb a pillar: each stone opens the next.", 24, 10.4) + say(500, 70 if not tall else 74, "Any stone of the beam opens both in the lintel.", 24, 10.4)
     look = dict(ac="#ffe2a0", ob="#b26f12", ot="#fff", pb="#1b1220", pl="#a9afbb", ft="#ffffff", ln="#fff0dc")
-    return _result("chains", w, h, boxes, {}, edges, art, over, look, wedges=wedges, min=.76)
+    return _result("gate", w, h, boxes, {}, edges, art, over, look, wedges=wedges, min=.76)
 
 
 # ---- a bow drawn back string by string: which string, which place on it (left to right), the name in lines
@@ -3334,7 +3334,7 @@ SHAPES = {
     "Demon Flips the Cart": (_fire, (FIRE,), False),
     "Head of John": (_wall, (WALL,), False),
     "Murderous Blade": (_heart, (HEART,), False),
-    "Fierce Horse Soul": (_chains, (CHAIN_NODES,), False),
+    "Fierce Horse Soul": (_gate, (GATE_NODES,), False),
     "Shivering Arrow": (_bow, (BOW_NODES,), False),
     "Rider of the Endless Path": (_eight, (EIGHT_NODES,), False),
     "Diamond Soul": (_shard, (SHARD_NODES,), False),

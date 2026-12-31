@@ -26,7 +26,7 @@ function fights() {
   T['which interrupts work on it'] = async () => {
     const c = mk({}), is = n => { const u = mk({ abil: [n] }).u, g = (u.gints || []).find(x => x.src === n); return g ? X.onSorcery(g) : 'none'; };
     const no = ['Parry', 'Swat Flies', 'Contradiction', 'Drunken Stagger', 'Turn the Point', 'Hold!', 'Turn All Edges', 'Gone by Morning', 'Outside the Moment', 'Cut the Arrow'].map(n => [n, is(n)]).filter(x => x[1] !== false);
-    const yes = ['Cut the Spell', 'Turn the Word', 'Grit Teeth', 'Slip Away', 'Fold Aside', 'Lovely Lie', 'Foreseen', 'Every Step Followed'].map(n => [n, is(n)]).filter(x => x[1] !== true);
+    const yes = ['Cut the Spell', 'Turn the Word', 'Grit Teeth', 'Slip Away', 'Fold Aside', 'Lovely Lie', 'Foreseen', 'Stand in the Gate'].map(n => [n, is(n)]).filter(x => x[1] !== true);
     return !!c && !no.length && !yes.length || [no, yes];
   };
   T['Cut the Spell answers sorcery aimed at you'] = async () => { const a = mk({ foe: MAGE, abil: ['Cut the Spell'] }).opts(), b = mk({ foe: BLADE, abil: ['Cut the Spell'] }).opts(), g = mk({ foe: MAGE, abil: ['Cut the Spell'] }).opts('gambit', { move: 'Black Magic', spell: 3 }); return a.includes('Cut the Spell') && !b.includes('Cut the Spell') && g.includes('Cut the Spell') || [a, b, g]; };

@@ -4619,7 +4619,7 @@ python3 tools/combat-sim/five_elements.py 400 45 alone
 
 ## Fierce Horse Soul as three chains
 
-On 31 December 2026 [Fierce Horse Soul](styles.md#fierce-horse-soul) was redrawn as three chains on one Quarry. Its ten abilities, their Tiers and their costs are the same. What changed is what opens the *Evil-Quelling Fist*: any whole chain, where it used to take *Hardship* and one of two other links. Its run-up now stores breath for that one blow even without *Store the Breath*.
+On 31 December 2026 [Fierce Horse Soul](styles.md#fierce-horse-soul) was redrawn as three chains on one Quarry. Its abilities, their Tiers and their costs are the same. What changed is what opens the *Evil-Quelling Fist*: any whole chain, where it used to take *Hardship* and one of two other links. Its run-up now stores breath for that one blow even without *Store the Breath*.
 
 A hunter with each chain was played against one who spent the same XP on their main style only. Wins in 100.
 
@@ -4642,6 +4642,38 @@ A hunter with each chain was played against one who spent the same XP on their m
 - **It shines against one big foe,** up to 10 fights in 100 better at Tiers IV and V. That's what the art is for.
 - **The Long Breath is the best chain alone,** by up to 4.
 - **First thing to change,** if it's too strong against Legends: let the Fist need two whole chains.
+
+`tools/combat-sim/chains.py` runs it.
+
+## Fierce Horse Soul as a gate
+
+The same day [Fierce Horse Soul](styles.md#fierce-horse-soul) was rebuilt around protecting people. *Stand in the Gate* takes the place of *Every Step Followed*, *Blood Bridle Reversal* and *Shut the Gate* are new, *Hardship* and *Unlimited Chariot* count allies, and any one Tier III ability opens both of the Tier IV ones. Each row climbs one pillar the cheapest way, and is played against a hunter who spent the same XP on their main style only. Wins in 100.
+
+| | III | IV | V |
+| --- | --- | --- | --- |
+| **Party:** main style only | 65 | 70 | 83 |
+| Party: Stand in the Gate, then the Fist | 66 | 71 | 83 |
+| Party: Stand in the Gate, then Shut the Gate | 67 | 71 | 84 |
+| Party: the same, with the reversal and the Fist | 66 | 71 | 83 |
+| Party: the Open Hand and the reversal, then the Fist | 65 | 70 | 82 |
+| Party: the Long Breath, then the Fist | 66 | 71 | 83 |
+| Party: the Long Breath, then Shut the Gate | 66 | 72 | 83 |
+| Party: the Long Breath, then both | 66 | 70 | 84 |
+| **Alone:** main style only | 65 | 64 | 62 |
+| Alone: Stand in the Gate, then the Fist | 65 | 62 | 59 |
+| Alone: the Open Hand and the reversal, then the Fist | 65 | 62 | 61 |
+| Alone: the Long Breath, then the Fist | 67 | 66 | 65 |
+| **Against a Legend:** main style only | 73 | 48 | 56 |
+| Legend: Stand in the Gate, then the Fist | 73 | 50 | 59 |
+| Legend: the Open Hand and the reversal, then the Fist | 66 | 48 | 59 |
+| Legend: the Long Breath, then the Fist | 77 | 57 | 67 |
+
+- **In a party it's level** with putting the XP into your main style, whichever pillar you climb: never more than 2 ahead, or 1 behind.
+- **Shut the Gate moves the damage, it doesn't stop it.** That's why it's worth about the same as the Fist and no more. The hunter pays for it in HP.
+- **Two rows spend more.** The ones with both Tier IV abilities, or with the reversal added on top, cost 5 to 13 XP more than the others by Tier V, and still aren't ahead.
+- **Alone, the Gate pillar has nobody to guard,** and is up to 3 behind. The Long Breath is the pillar for a lone hunter, as before.
+- **The reversal isn't worth more Flame.** At 2 Flame, in the old tree, it was 1 or 2 behind.
+- **What's guessed:** the mock fights have no map. A hunter is at Close to an ally who's hit half the time, and 7 foes in 10 that go for an ally are within Short of a shut gate. A thrown foe loses an action getting back three times in four against a lone hunter, and about one time in three when somebody else is nearer. Hazards, which make a throw better, aren't counted, and neither is *Unlimited Chariot* toward an ally.
 
 `tools/combat-sim/chains.py` runs it.
 
