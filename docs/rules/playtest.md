@@ -4188,6 +4188,7 @@ Wins in 100, in the same fights. One angel takes each of the eight Iron and Brea
 - **If it's too strong,** make *Twin Soul Form* add your Tier from Tier IV instead of Tier III. That's where the lone angel's lead comes from.
 - ***The Wing Closes*** is the new ability, and it made no difference that this test can see.
 - **The quickest way to the capstone is 45 XP** with the Form (50 before).
+- **Holding *The Holy Plum Blossom* open** was added after this table. An angel who saves their soul for the flower and holds it wins the same share of ordinary party fights as before, within 1 point. When foes have half as much HP again, the angel wins 2 more in 100. The soul runs out after a round or two. That was 640 fights in each cell, at Tiers IV and V.
 - **Not played by the script:** the capstone, height, hiding and ambushes.
 
 `python3 tools/combat-sim/krayu_wings.py 2560` runs the table for both trees, with keystones that add nothing to their Form. `krayu.py` still plays the old branches one by one.

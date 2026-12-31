@@ -551,8 +551,11 @@ SAID = {
     "Once a fight, burn your soul for three times your Tier: a great wall of holy fire opens like a flower around everyone at Short or closer":
         [me("burn", "3T")],
     "Every foe inside takes damage equal to your Tier x 2, ignoring Armor": [P("foes", r=1, dmg="2T", pierce=1)],
-    "Until the start of your next turn, you and your allies in it take no damage, and foes can't move into it":
-        [give("zero", 1, "team", 1), me("bloom")],
+    # what the flower does while it's open is in play.js (inBloom, zoneEnter, holdBloom)
+    "You and your allies in it take no damage": [give("zero", 1, "team", 1), me("bloom")],
+    "So does any foe that comes in later, once a turn": NOTE,
+    "It stays open until the start of your next turn": NOTE,
+    "You can then hold it open for another round: burn your soul for your Tier, stay seated and do nothing else that turn": NOTE,
 
     # ---- Pattram Sword Hand, Leisure Kicks
     "Your Strikes ignore the Armor of objects and features": NOTE,

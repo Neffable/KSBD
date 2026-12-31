@@ -518,7 +518,7 @@ The oldest martial art in existence. An angel is a flame wearing a suit of armou
 
 ??? note "Design note"
 
-    The lore says angels moved this way when they fought lesser gods, and that Aguray Mat is a shield of holy fire shaped like a blossoming flower. The comic also gives that flower the name Holy Plum Blossom, and shows its price: the angel who opens it burns away his own soul. The stages of the true form, paying that price in maximum HP, and the smaller petals are this game's own reading.
+    The lore says angels moved this way when they fought lesser gods, and that Aguray Mat is a shield of holy fire shaped like a blossoming flower. The comic also gives that flower the name Holy Plum Blossom, and shows its price: the angel who opens it burns away his own soul. The stages of the true form, paying that price in maximum HP, and the smaller petals are this game's own reading. Holding the flower open comes from the comic too: he sits still and burns for as long as it stands.
 
 **The way out.** Climb the middle, one stage at a time, and each stage opens the two wings beside it. Aguray Mat's petals open in any order. You don't need any of this to show your true form in a fight.
 { #the-way-out }
@@ -563,7 +563,7 @@ The oldest martial art in existence. An angel is a flame wearing a suit of armou
 | II | **Light Before the Dark** | Interrupt | Form | Once a round, when a foe hits you or an ally at Close, burn your soul for your Tier to halve the damage. If that foe is within Short, it takes holy fire equal to half your Tier (round up), ignoring Armor. |
 | III | **Stiff Sadness** | Passive | Form | Once a fight, when an ally at Close is defeated or you're first bloodied, the next time you burn your soul costs nothing. Your next Strike this fight also counts as Declared, and a miss loses only 1 Flame. |
 | III | **Nothing Left but Fire** | Upgrade of *Soul for Tinder* | Soul for Tinder | Your Strikes get +2 damage while a quarter or more of your maximum HP is burned away. |
-| IV | **The Holy Plum Blossom** | Active · Action | Any three petals | Once a fight, burn your soul for three times your Tier: a great wall of holy fire opens like a flower around everyone at Short or closer. Every foe inside takes damage equal to your Tier x 2, ignoring Armor. Until the start of your next turn, you and your allies in it take no damage, and foes can't move into it. When the flower closes at the start of your next turn, every foe within Short burns again for your Tier, ignoring Armor. |
+| IV | **The Holy Plum Blossom** | Active · Action | Any three petals | Once a fight, burn your soul for three times your Tier: a great wall of holy fire opens like a flower around everyone at Short or closer. Every foe inside takes damage equal to your Tier x 2, ignoring Armor. So does any foe that comes in later, once a turn. You and your allies in it take no damage. It stays open until the start of your next turn. You can then hold it open for another round: burn your soul for your Tier, stay seated and do nothing else that turn. When the flower closes, every foe within Short burns again for your Tier, ignoring Armor. |
 
 **Capstone (Tier V, needs Burst the Seams and any five wings):** **The Ancient Form** · Free: for a moment you are what angels were when they fought lesser gods. Once a fight, on your turn, show your Whole Form at once. Until the end of your next turn it costs you no Defense, your soul strikes every foe within Short instead of one, and your Strikes deal double damage to devils, Legends and anything bigger than you or of a higher Tier. You take a Law Nature scene afterwards: you must enforce the Old Law on the nearest offender.
 
@@ -573,6 +573,7 @@ The oldest martial art in existence. An angel is a flame wearing a suit of armou
     - **Wings** also cross gaps, water and Difficult ground freely.
     - **The shell bursts.** If you're defeated in your Whole Form, everyone at Close, friend or foe, takes damage equal to your Tier x 2, minus Armor.
     - **Burning your soul** isn't damage, so nothing can reduce it. You lose any HP above your new maximum. A Wound counts toward the half you can burn, and if you can't pay it all, you can't use the technique.
+    - **Holding the flower.** You can hold it round after round, for as long as you have soul to burn. You can't while you're Stunned.
     - **Growing back.** Healing never brings it back. A long rest returns your Tier, and downtime returns all of it.
     - **Whose fire it is.** Holy fire burns only your enemies, and so does the Burning Crown's.
 

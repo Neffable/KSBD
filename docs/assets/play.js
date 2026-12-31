@@ -2869,7 +2869,7 @@
     if (n > 0 && t.notYet) { log("pc", nm(t) + " can't be hurt (Not Yet)."); n = 0; }
     if (n > 0 && t.vanishTill) { log("pc", nm(t) + " isn't there to be hurt."); n = 0; }
     if (n > 0) { t.cowed = false; t.hidOn = t.faceOn = false; if (o.area && ffx(t).areaWeak) { n += ffx(t).areaWeak; used(t, "areaWeak"); } }
-    if (n > 0 && t.zeroBy && alive(byId(t.zeroBy))) { log("pc", nm(t) + " is inside the " + esc(t.zeroWhy || "shield") + ": no damage."); n = 0; }
+    if (n > 0 && t.side === "pc" && inBloom(t)) { log("pc", nm(t) + " is inside the flower of holy fire: no damage."); n = 0; }
     if (n > 0 && src && src.side === "foe" && t.side === "pc") n = wholeStone(t, n, src);
     if (n > 0 && tenetsCut(t, src)) { var spared = Math.min(n, tenetsCut(t, src)); n -= spared; log("pc", nm(src) + " is Guilty: " + spared + " less damage to " + nm(t) + " (Tenets)."); }
     if (n > 0 && t.hymn && src && src.side !== t.side) n = hymnTakes(t, n);
@@ -6344,10 +6344,36 @@
       return S(u, "Hatred") && u.hated === p.id && (u.leash === p.id || band(u, p) === 0 && gtag(p, "leash"));
     })[0];
   }
-  // the Holy Plum Blossom: foes can't come into it
   // Dread Word: it can't come closer to whoever spoke it
   function feared(u, c) { return u.side === "foe" && u.fear && u.fear.map(byId).filter(function (p) { return alive(p) && dist(c, p.pos) < dist(u.pos, p.pos); })[0]; }
-  function bloomBlock(u, c) { return u.side === "foe" && sideOf("pc").filter(function (p) { return p.bloomOn && dist(c, p.pos) <= 1 && band(u, p) > 1; })[0]; }
+  // the Holy Plum Blossom: whose flower this fighter is inside, and whose this foe would burn in by stepping to c
+  function inBloom(t) { return sideOf("pc").filter(function (p) { return p.bloomOn && alive(p) && band(t, p) <= 1; })[0]; }
+  function bloomBlock(u, c) { return u.side === "foe" && sideOf("pc").filter(function (p) { return p.bloomOn && alive(p) && dist(c, p.pos) <= 1 && band(u, p) > 1; })[0]; }
+  function closeBloom(u) {
+    if (!u.bloomOn) return;
+    u.bloomOn = false;
+    var shut = gtag(u, "bloomShuts") ? enemies(u).filter(function (f) { return band(f, u) <= 1; }) : [];
+    log("pc", nm(u) + "'s flower closes" + (shut.length ? " on " + shut.map(nm).join(", ") : "") + " (The Holy Plum Blossom).");
+    shut.forEach(function (f) { damage(f, u.T, u); });
+  }
+  // as their turn starts: stay seated and burn a little more to hold it open, or let it close
+  async function holdBloom(u, acts) {
+    var tok = G.token, why = acts < 1 ? "they can't act" : burnWhy(u, u.T), c = burnCost(u, u.T), hold = false;
+    if (!why && u.ctrl === "me" && asks()) {
+      render();
+      hold = await askModal(u, "The Holy Plum Blossom", "Does " + nm(u) + " hold the flower open for another round? That takes the whole turn" + (c ? ", and burns <b>" + c + "</b> of their maximum HP" : ". This burn costs nothing (Stiff Sadness)") + ".", [
+        { label: "Stay seated and hold it", text: "You and allies within Short take no damage until your next turn", v: 1 },
+        { label: "Let it close", text: "Foes within Short burn for " + u.T + ", and you take your turn", v: 0 }]);
+      if (G.token !== tok) return;
+    } else if (!why) {
+      // the computer holds it for hurt friends, when someone else can do the fighting
+      var safe = sideOf(u.side).filter(function (a) { return a !== u && !a.crew && band(a, u) <= 1; });
+      hold = safe.length > 0 && safe.concat([u]).some(bloodied);
+    } else log("info", nm(u) + " can't hold the flower open: " + why + ".");
+    if (!hold || !burnSoul(u, u.T, "The Holy Plum Blossom")) { closeBloom(u); return; }
+    G.turn.seated = true; G.turn.acts = 0; G.turn.moved = true;
+    log("pc", nm(u) + " stays seated, and the flower stays open.");
+  }
   function diffNeed(u, np, how, actsUsed) {
     var t = G.turn;
     if (!t || t.u !== u || (how !== "move" && how !== "sprint" && how !== "rush")) return "";
@@ -6390,7 +6416,8 @@
     if (u.side === "foe" && !teleport) {
       var lsh = leashedBy(u, np.c, up); if (lsh) { log("pc", nm(u) + " can't turn away from " + nm(lsh) + "."); return false; }
       var fr = feared(u, np.c); if (fr) { log("pc", nm(u) + " doesn't dare come closer to " + nm(fr) + "."); return false; }
-      var blm = bloomBlock(u, np.c); if (blm) { log("pc", nm(u) + " can't step into the flower of holy fire around " + nm(blm) + "."); return false; }
+      // like a hazard: the computer's foes don't walk into the fire, but a GM's can (zoneEnter burns them)
+      var blm = u.ctrl === "ai" && !(gmRuns(u) && G.turn && G.turn.u === u) && bloomBlock(u, np.c); if (blm) { log("pc", nm(u) + " won't step into the flower of holy fire around " + nm(blm) + "."); return false; }
     }
     var due = teleport || how === "slip" ? 0 : toll(u);
     if (due) { u.F -= due; log("foe", nm(u) + " pays " + due + " Flame to Withdraw (Weight of the World)."); }
@@ -6461,11 +6488,6 @@
     u.kettle = null;
     u.bandsLast = u.bandsTurn || 0;
     u.movedTurn = u.stepped = u.shoved = false; u.bandsTurn = 0; u.circled = 0;
-    if (u.bloomOn && gtag(u, "bloomShuts")) {
-      var shut = enemies(u).filter(function (f) { return band(f, u) <= 1; });
-      if (shut.length) { log("pc", "The flower closes on " + shut.map(nm).join(", ") + " (The Holy Plum Blossom)."); shut.forEach(function (f) { damage(f, u.T, u); }); }
-    }
-    u.bloomOn = false;
     u.defBonus = 0; u.armorBonus = 0; u.tempDef = 0; u.fallOn = false; u.slip = false;
     u.beat = false;
     G.units.forEach(function (x) { if (x.hymn && x.hymn.by === u.id) x.hymn = null; });
@@ -6487,7 +6509,6 @@
     G.units.forEach(function (x) {
       if (x.lent && x.lent.by === u.id && x.lent.round) endLoan(x, "One Stone is over");
       if (x.halfBy === u.id) { x.halfBy = null; x.halfWhy = null; }
-      if (x.zeroBy === u.id) { x.zeroBy = null; x.zeroWhy = null; }
       if (x.noFlameBy === u.id) x.noFlameBy = null;
       if (x.stripBy === u.id) x.stripBy = null;
       if (x.st.Sealed && x.st.Sealed.shake === u.id) shakeOff(x);
@@ -8692,7 +8713,10 @@
     if (!again && !await beginTurn(u, bonusActs)) return;
     var myToken = G.token;
     render();
-    if (u.ctrl === "me" && alive(u)) {
+    if (G.turn.seated) { // holding the Holy Plum Blossom open is the whole turn; a crew still acts
+      if (u.ctrl === "me" && alive(u)) { if (await openGang(u) === false) return; await gangAuto(); }
+    }
+    else if (u.ctrl === "me" && alive(u)) {
       if (!again && !bonusActs && await openGang(u) === false) return;
       await playerTurn(u);
       // the computer takes over for a player who left
@@ -8745,6 +8769,7 @@
     if (u.bonusFull) { G.turn.moved = false; u.bonusFull = false; }
     if (!quiet) log("turn", nm(u) + (bonusActs ? " takes an action now" : "'s turn") + (acts === 0 ? S(u, "Stunned") ? " (Stunned: no actions)" : " (a shaken nerve: no actions)" : acts === 1 && !bonusActs && S(u, "Dazed") ? " (Dazed: one action)" : "") + ".");
     if (!bonusActs && !quiet) announce(u);
+    if (!bonusActs && u.bloomOn && alive(u)) { var blTok = G.token; await holdBloom(u, acts); if (G.token !== blTok) return false; }
     if (!bonusActs && eyeForm(u) && alive(u)) { var eyeTok = G.token; render(); await openEye(u); if (G.token !== eyeTok) return false; }
     if (!bonusActs && hunts(u) && (!u.quarry || quarryFell(u))) { u.quarryLocked = false; autoQuarry(u); }
     if (u.lieut) purse(u, true);
@@ -11860,7 +11885,6 @@
           else if (x.what === "fetch") { if (a.heldBy) releaseHold(a); setCell(a, u.pos); var b3 = Object.keys(a.st).filter(bad)[0]; if (b3) clearStatus(a, b3); }
           else if (x.what === "armor") a.armorBonus += n;
           else if (x.what === "half") { a.halfBy = u.id; a.halfWhy = name; }
-          else if (x.what === "zero") { a.zeroBy = u.id; a.zeroWhy = "flower of holy fire"; }
           if (sp.palm === 0 && sp.src === "Medicine Palm" && (x.what === "hp" || x.what === "vig") && a === needy) palmGift(u, a, x.what);
           if (x.also === "nextBoon") luck(a, name, true);
           if (x.also === "def1") gHold(u, a, [{ x: "def", n: 1 }], "next", name);
@@ -11903,7 +11927,7 @@
         else if (x.what === "calm") { if (S(u, "Hatred")) { clearStatus(u, "Hatred"); u.hated = null; log("pc", nm(u) + " lets go of the Hatred (" + esc(name) + ")."); } }
         else if (x.what === "contempt") gainContempt(u, n2, name);
         else if (x.what === "drift") addDrift(u, n2, name);
-        else if (x.what === "bloom") { u.bloomOn = true; log("pc", "Until " + nm(u) + "'s next turn, no foe can move into the flower (" + esc(name) + ")."); }
+        else if (x.what === "bloom") { u.bloomOn = true; log("pc", "Until " + nm(u) + "'s next turn, any foe that comes into the flower burns (" + esc(name) + ")."); }
         else if (x.what === "extraTurn") { G.extraTurn = u.id; u.extraBy = name; if (name === "Stop Time") u.holdT = true; log("pc", nm(u) + " will take a full extra turn after this one (" + esc(name) + ")."); }
         else if (x.what === "nextDmg") { u.blessDmg = n2; log("pc", nm(u) + "'s next Strike deals +" + n2 + " damage (" + esc(name) + ")."); }
         else if (x.what === "nextHit") { T().nextHit = 1; log("pc", nm(u) + "'s next Strike this turn deals +" + gv(x.n, u) + " damage (" + esc(name) + ")."); }
@@ -12267,7 +12291,13 @@
   // a foe moved into zone z (from zone `from`): traps, lines and gates
   function zoneEnter(u, from, z) {
     if (!alive(u) || u.side !== "foe" || from === z) return;
-    var stop = false;
+    var stop = false, bl = inBloom(u);
+    if (bl && dist(from, bl.pos) > 1 && u.bloomBurn !== G.turnNo) {
+      u.bloomBurn = G.turnNo;
+      log("pc", nm(u) + " burns in the flower of holy fire around " + nm(bl) + " (The Holy Plum Blossom).");
+      damage(u, 2 * bl.T, bl);
+      if (!alive(u)) return;
+    }
     (G.traps || []).slice().forEach(function (tr) {
       var by = byId(tr.by);
       if (!by || !alive(by) || !alive(u) || G.traps.indexOf(tr) < 0) return;
@@ -15539,6 +15569,7 @@
       if (burdenOf(u)) out.push('<span class="kp-st" title="Burden: dots of Resources and Artifact. It comes off your Depth">Burden ' + burdenOf(u) + "</span>");
     }
     if (u.drunk) out.push('<span class="kp-st kp-st-road" title="Cups drunk this fight' + (aimLost(u) ? ": −" + aimLost(u) + " to all attack rolls" : "") + '">Cups ' + u.drunk + "</span>");
+    if (u.bloomOn) out.push('<span class="kp-st kp-st-form" title="The Holy Plum Blossom is open: nobody on your side within Short of them takes damage, and foes that come in burn">Flower open</span>');
     if (u.ashes) out.push('<span class="kp-st kp-st-form" title="Maximum HP burned away with Aguray Mat. Each long rest brings back their Tier">Burned ' + u.ashes + "</span>");
     if (u.beast) {
       if (!own) out.push('<span class="kp-st kp-st-beast" title="The Hide takes damage before HP. Healing and vigor mend their HP first, then the Hide">Hide ' + u.hide + "/" + u.hideMax + "</span>");
