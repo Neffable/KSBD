@@ -110,7 +110,7 @@ Every attack also carries **attack tags** that say what it's made with. They're 
 
 | Tag | Attacks that carry it |
 | --- | --- |
-| **Bladed** | An edge or a point: swords, knives, axes, spears, claws, bladed rings. A broken blade still counts |
+| **Bladed** | An edge or a point: swords, knives, axes, spears, bladed rings. A broken blade still counts |
 | **Unarmed** | Fists, feet, knees, elbows and heads, and natural weapons such as claws, horns and teeth |
 | **Bow** | Bows and crossbows |
 | **Thrown** | A Thrown weapon when you throw it, and anything a style lets you throw |
@@ -118,9 +118,9 @@ Every attack also carries **attack tags** that say what it's made with. They're 
 | **Gun** | A weapon with the Gun tag |
 | **Blunt** | An Unarmed blow with no edge, such as an open palm, a headbutt, a hold or a fingertip on a nerve. It's never Bladed, whatever makes your other Unarmed attacks Bladed |
 
-- An attack can carry more than one: devil claws are Bladed and Unarmed.
+- **One kind each.** Bladed, Unarmed and Bow are a weapon's **kind**, and a weapon has one at most. An attack can still carry more than one tag: a thrown knife is Bladed and Thrown, two weapons share their tags, and some style abilities add one.
 - Foes have them too: every stat block has an **Attacks** line (see [Foes and encounters](foes.md#building-a-foe)).
-- Some style abilities add a tag. Pattram Sword Hand's Form makes your Unarmed attacks Bladed too, so a fist fighter can use sword passives.
+- Pattram Sword Hand's Form makes your Unarmed attacks Bladed too, so a fist fighter can use sword passives.
 - A Blunt attack is always Unarmed as well, so fist passives work for it. Ordinary punches, kicks and claws aren't Blunt. An ability with a <span class="kx-need">Blunt</span> box is always done with your body, even if you're holding a weapon. Blunt isn't Smashing, which is a weapon tag.
 - A staff, a club or a whip carries no kind tag unless it has the Smashing tag. That's fine: it just doesn't pick up blade or fist passives.
 
@@ -134,13 +134,13 @@ Every attack also carries **attack tags** that say what it's made with. They're 
 
 ## Example weapons
 
-If you'd rather not build a weapon from scratch, pick one of these and rename it. **Kind** is its [attack tags](#attack-tags), which are free. They're examples, not a shopping list: a heavy dart or a light crossbow is fine if you can describe it.
+If you'd rather not build a weapon from scratch, pick one of these and rename it. **Kind** is the [attack tag](#attack-tags) it gives your attacks, which is free. They're examples, not a shopping list: a heavy dart or a light crossbow is fine if you can describe it.
 
 | Weapon | Size | Tags | Kind | What it is |
 | --- | --- | --- | --- | --- |
 | Bare hands | Light | Worn | Unarmed | Fists, knees and elbows. Unarmed styles add their own bonuses |
 | Iron-shod gauntlets | Light | Worn, Smashing | Unarmed | Plates over the knuckles for an Iron Monk who wants more than skin |
-| Devil claws | Light | Worn, Piercing | Bladed, Unarmed | Hooked blades on the fingers, or a devil's own talons |
+| Devil claws | Light | Worn, Piercing | Unarmed | Hooked blades on the fingers, or a devil's own talons |
 | Knife | Light | Thrown, Concealable | Bladed | The most common weapon in Throne |
 | Throwing knives | Light | Thrown, Concealable | Bladed | Slim, flat and balanced for the throw |
 | Short sword | Light | Balanced, Piercing | Bladed | A sidearm for a knight or a guild enforcer |

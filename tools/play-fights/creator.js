@@ -129,6 +129,25 @@ const srv = http.createServer((q, s) => {
   const cp = await circle();
   A.deepEqual(cp, { told: true, kept: ['root'], starts: 5, second: ['Fire'], pair: true, free: 0, notYet: 'Needs Answer in Fire.', closed: true, cap: '', xp: 25, forgot: ['root', 'Answer in Wood'],
     wait: false, later: true, whole: 45, stays: ['root', 'Answer in Fire', 'Answer in Earth', 'Answer in Metal', 'Answer in Water', 'One Feeds the Other'] }, JSON.stringify(cp));
+  // a weapon has one kind (1 January 2027): picking one clears the other, in either hand, and an old save with two keeps one
+  const kinds = async () => {
+    const c = await b.newContext({ ...devices['iPhone 13'], defaultBrowserType: undefined }), p = await c.newPage(); p.on('pageerror', e => errs.push('kinds: ' + e.stack));
+    await p.goto(U + '/app/creator/');
+    const out = await p.evaluate(() => {
+      const K = KSBDCreator, W = 'Pattram Sword Hand', use = (w, more) => { K.use(K.fromSaved(Object.assign(K.blank(), { tab: 'gear' }, more, { weapon: Object.assign(K.blank().weapon, w) }))); K.render(); return K.S.weapon.kinds.join(); };
+      const press = (act, v) => { document.querySelector('#ksbd-creator [data-act=' + act + '][data-v=' + v + ']').click(); return [...document.querySelectorAll('#ksbd-creator [data-act=' + act + '].on')].map(e => e.dataset.v).join(); }, two = ['Bladed', 'Unarmed'];
+      const o = { saved: [use({ name: 'Devil claws', kinds: two }), use({ name: 'Fists', kinds: two }), use({ name: 'Heirloom sword', kinds: two }), use({ name: 'Mercy', kinds: two }), use({ name: 'Mercy', kinds: two }, { form: W, nodes: { [W]: ['root'] } })] };
+      o.pattram = K.S.form === W && /Unarmed, Bladed/.test(document.querySelector('#ksbd-creator .kc-panel').textContent); // their Form still makes it both
+      use({}); o.main = ['Bladed', 'Unarmed', 'Bow', 'Bow', 'Bladed'].map(v => press('wkind', v));
+      document.querySelector('#ksbd-creator [data-act=hand][data-v=weapon]').click(); o.off = ['Bow', 'Bladed', 'Unarmed'].map(v => press('hkind', v));
+      o.both = /Bladed, Unarmed/.test(document.querySelector('#ksbd-creator .kc-panel').textContent); // two weapons still share their tags
+      return o;
+    });
+    if (shots) { await p.locator('#ksbd-creator [data-act=wkind]').first().scrollIntoViewIfNeeded(); await p.screenshot({ path: path.join(shots, 'kinds.png') }); }
+    await c.close(); return out;
+  };
+  const kd = await kinds();
+  A.deepEqual(kd, { saved: ['Unarmed', 'Unarmed', 'Bladed', 'Bladed', 'Unarmed'], pattram: true, main: ['Bladed', 'Unarmed', 'Bow', '', 'Bladed'], off: ['Bow', 'Bladed', 'Unarmed'], both: true }, JSON.stringify(kd));
   // Krayu Mat became a way out of the armour (31 December 2026): the Form and what another tree needs stay, the rest comes back as XP, once
   const KM = 'Krayu Mat and Aguray Mat', ANGEL = { origin: 'Angel' };
   old = await oldSave({ [KM]: ['root', 'Law in the Bones', 'Doom Is Near', 'Carried Out of It', 'Soul for Tinder', 'First Feather'], 'Ki Rata': ['root'] }, KM, ['t:' + KM + ':Soul for Tinder'], { origin: 'Angel', wings: undefined });
