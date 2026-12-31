@@ -103,7 +103,7 @@ const srv = http.createServer((q, s) => {
     }, [nodes, form, loadout, more]);
     await p.reload(); await p.waitForTimeout(300);
     await p.locator('#ksbd-creator .kc-step').nth(1).click(); // any press saves the build as the page now reads it
-    const out = await p.evaluate(key => { const s = JSON.parse(localStorage[key]), h = Object.values(JSON.parse(localStorage['ksbd-play-roster-v1'] || '{}')).find(x => x.name === 'Old Hand'); return { nodes: s.nodes, form: s.form, loadout: s.loadout, newRoads: s.newRoads, newWeb: s.newWeb, newRings: s.newRings, newSea: s.newSea, newPoint: s.newPoint, newWings: s.newWings, newMoon: s.newMoon, newFlake: s.newFlake, play: h && { form: h.form, clan: h.clan, abil: h.abil, actions: h.plan.actions.map(x => x.name) } }; }, key);
+    const out = await p.evaluate(key => { const s = JSON.parse(localStorage[key]), h = Object.values(JSON.parse(localStorage['ksbd-play-roster-v1'] || '{}')).find(x => x.name === 'Old Hand'); return { nodes: s.nodes, form: s.form, loadout: s.loadout, newRoads: s.newRoads, newWeb: s.newWeb, newRings: s.newRings, newSea: s.newSea, newPoint: s.newPoint, newWings: s.newWings, newMoon: s.newMoon, newFlake: s.newFlake, newOak: s.newOak, play: h && { form: h.form, clan: h.clan, abil: h.abil, actions: h.plan.actions.map(x => x.name) } }; }, key);
     await c.close(); return out;
   };
   const full = ['root', 'Chariot Sprint', 'Never Tires', 'Run It Down', 'Herd Sense', 'Close and Pin', 'Without Harm', 'Quelling Finger', 'Quarry Taken', 'Constitution', 'Hardship', 'Store the Breath', 'Evil-Quelling Fist', 'cap'];
@@ -198,6 +198,15 @@ const srv = http.createServer((q, s) => {
   old = await oldSave({ [FS]: ARMS }, FS); A.deepEqual(old.nodes[FS], ARMS); A.equal(old.newFlake, false); // one whole arm, across the ring, and out to the next tip
   A.deepEqual((await oldSave({ [FS]: ['root', 'High Ground Always', 'Weightless Blade', 'Snow Settles', 'Descend'] }, FS)).nodes[FS], ['root', 'Descend']); // two on the ring can't hold each other up
   A.deepEqual((await oldSave({ [FS]: ['root', 'Descend', 'Fall on Them', "Wind's Ear", 'Weightless Blade', 'Flight'] }, FS)).nodes[FS], ['root', 'Descend', 'Fall on Them', "Wind's Ear", 'Weightless Blade']); // right round the ring, but no tip without its arm
+  // Pattram Sword Hand's oak (the same day): the Form stays, and so does First Blood for Murderous Blade
+  const PS = 'Pattram Sword Hand', LIMBS = ['root', 'First Blood', 'A Few Serious Blows', 'Kill to Rest', 'Terrible Sight', 'Train Until You Vomit', 'Last Strength', 'Three Monks', 'Two Blows, One Breath', 'cap'];
+  old = await oldSave({ [PS]: ['root', 'First Blood', 'Blood Before Breakfast', 'Part Flesh', 'Disarming Chop'] }, PS, ['t:' + PS + ':Disarming Chop'], { oak: undefined });
+  A.deepEqual(old.nodes[PS], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newOak, true); A.equal(old.play.form, 'Sword Hand');
+  old = await oldSave({ [PS]: ['root', 'First Blood', 'Part Flesh'], 'Murderous Blade': ['root', 'Scent of Blood', "Killer's Appetite"] }, PS, [], { oak: undefined });
+  A.deepEqual(old.nodes[PS], ['root', 'First Blood']); A(old.nodes['Murderous Blade'].includes("Killer's Appetite"), 'the appetite stays'); A.equal(old.newOak, true);
+  old = await oldSave({ [PS]: ['root'] }, PS, [], { oak: undefined }); A.equal(old.newOak, false);
+  old = await oldSave({ [PS]: LIMBS }, PS); A.deepEqual(old.nodes[PS], LIMBS); A.equal(old.newOak, false); // two limbs, a twig up to a third, and two keystones
+  A.deepEqual((await oldSave({ [PS]: ['root', 'Low Oak Opening', "Killer's Stare", 'Exhausted Killer', 'Bare-Skin Killer'] }, PS)).nodes[PS], ['root', 'Low Oak Opening', "Killer's Stare", 'Exhausted Killer']); // a twig up, but not across
   // The Shadow Arts as a web (the same day): an old thief keeps the Form, gets the rest back once and picks a clan again
   const SH = 'The Shadow Arts', WEB = { web: 1 };
   old = await oldSave({ [SH]: ['root', 'Coated Edge', 'Two Venoms', 'Moth Step', 'Four Knives'] }, SH, ['t:' + SH + ':Four Knives'], { web: undefined, clan: 'Moth' });

@@ -183,46 +183,6 @@ def n0(v):
     return str(round(v, 1))
 
 
-# ------------------------------------------------------------ Pattram Sword Hand: the oak the students beat with their hands
-
-def pattram(tall, H):
-    k = "pat" if tall else "paw"
-    names = [["Edge of", "the Hand"], ["Killing", "School"], ["Low Oak", "Training"]]
-    if tall:
-        G = _columns(H, names, up=True)
-        w, h = S, G["h"]
-    else:
-        z = {(0, 1): [[300, 770], [430, 730]], (0, 2): [[96, 640], [240, 600], [380, 620], [250, 680]], (0, 3): [[230, 450]], (0, 4): [[270, 290]],
-             (1, 1): [[570, 700]], (1, 2): [[494, 560], [640, 560], [570, 490]], (1, 3): [[570, 370]], (1, 4): [[570, 252]],
-             (2, 1): [[710, 730], [850, 770]], (2, 2): [[800, 610], [980, 610]], (2, 3): [[760, 460], [900, 430], [1040, 470]], (2, 4): [[870, 290]]}
-        G = _wide(1000, [570, 904], [570, 100], z)
-        w, h = W, 1000
-        G["labels"] = [[130, 820, ["Edge of the Hand"], 0], [700, 190, ["Killing School"], 1], [1010, 820, ["Low Oak Training"], 2]]
-        G["tiers"] = [[214, 720, 1], [40, 588, 2], [130, 430, 3], [180, 270, 4]]
-    art = gradient(k + "A", [(0, "#2a2f36"), (.55, "#7c3a22"), (1, "#1b1412")]) + rect(0, 0, w, h, f"url(#{k}A)")
-    X, Y = w / W, h / 1000
-    t = lambda *p: d(*[v * (X if i % 2 == 0 else Y) for i, v in enumerate(p)])
-    # leaves behind, in clumps
-    r = rolls(11)
-    for i in range(26 if tall else 34):
-        a, q = i * 2.4, ((i + .5) / (26 if tall else 34)) ** .5
-        x, y, s = w / 2 + cos(a) * q * w * .5, h * .32 + sin(a) * q * h * .3, (.55 if tall else 1) * (.8 + next(r) * .5)
-        lobes = [(x + 58 * s * cos(j), y + 40 * s * sin(j), (34 + 16 * next(r)) * s) for j in range(7)] + [(x, y, 52 * s)]
-        art += "".join(circle(u, v, z + 2.5, INK) for u, v, z in lobes) + "".join(circle(u, v, z, ("#3a3a22", "#474324", "#5a4a22", "#6a4420")[i % 4]) for u, v, z in lobes)
-    bark = "#4a3428"
-    art += path("M" + t(410, 1010) + " C" + t(500, 960, 505, 860, 480, 760) + " C" + t(440, 660, 260, 680, 40, 560) + " C" + t(260, 640, 400, 560, 460, 610) + " C" + t(440, 500, 330, 420, 230, 230)
-                + " C" + t(380, 400, 470, 440, 540, 560) + " C" + t(560, 430, 540, 300, 566, 130) + " C" + t(596, 300, 580, 430, 604, 560) + " C" + t(670, 440, 760, 400, 910, 230)
-                + " C" + t(810, 420, 700, 500, 680, 610) + " C" + t(740, 560, 880, 640, 1100, 540) + " C" + t(880, 700, 700, 660, 660, 760) + " C" + t(635, 860, 640, 960, 740, 1010) + " Z", INK, 4, bark)
-    # cut a little deeper every day
-    for x, y, s in ((486, 800, 1), (652, 836, -1), (498, 862, 1)):
-        art += polygon([(x * X, y * Y - 14), (x * X + 62 * s * X, y * Y), (x * X, y * Y + 14)], INK, 2, "#d9a86c")
-    if not tall:  # the hand that does it
-        art += moved(path("M0 0 C60 -30 150 -34 240 -14 C262 -8 262 8 240 12 C150 26 60 34 0 26 Z M60 -24 C70 -56 104 -70 120 -58 C112 -44 104 -36 104 -28 Z", INK, 4, "#a8937f")
-                     + path("M8 26 C70 34 150 26 240 12", "#e9eef2", 5) + rect(-180, -16, 190, 52, "#40454d", f' stroke="{INK}" stroke-width="4"'), 170, 902, -4, 1.1)
-    G["art"] = art
-    return G
-
-
 # ------------------------------------------------------------ Leisure Kicks: a silk fan, open
 
 def leisure_kicks(tall, H):
@@ -748,7 +708,6 @@ def fierce_horse(tall, H):
 FIGURES = {
     "Sword Law": (sword_law, look("#ff6a3d", "#7a1d10", "#1b1412", "#8a7468", "#d9c6b4")),
     "Empty Palms": (empty_palms, look("#8fe6ff", "#14506b", "#0d1e29", "#6fa8bd", "#cdeefa")),
-    "Pattram Sword Hand": (pattram, look("#ff7a4a", "#7c2a14", "#1c1512", "#96765c", "#ecd2b4")),
     "Leisure Kicks": (leisure_kicks, look("#ffc94d", "#7a1f4b", "#210d18", "#b0708d", "#ffdbe8")),
     "Head of John": (head_of_john, look("#ffc861", "#6b4417", "#1b130d", "#94765a", "#fbe6cb")),
     "Demon Flips the Cart": (demon_flips, look("#ffb52e", "#8a3310", "#1c100b", "#a5714c", "#ffdcb0")),
