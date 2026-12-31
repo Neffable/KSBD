@@ -4465,6 +4465,83 @@ The same test as [the tidy-up](#five-elements-tidied-up): how many more fights i
 python3 tools/combat-sim/five_elements.py 400 45 alone
 ```
 
+## Pattram Sword Hand as an oak
+
+On 31 December 2026 [Pattram Sword Hand](styles.md#pattram-sword-hand) became an oak with three pairs of limbs, one pair for each breath. Of its 32 abilities 20 are left: ten went into others and two are gone. The test compares fighters with the same XP: 12, 20, 37, 55 and 76 at Tiers I to V, with the Form and Might 3.
+
+Wins in 100. Each fighter fought 900 times in each kind of fight, which is good to about 2 points.
+
+| Fighter | Party I | II | III | IV | V | Alone I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| First breath, left | 64 | 70 | 72 | 72 | 83 | 73 | 73 | 88 | 63 | 79 |
+| Killing School branch, before | 64 | 73 | 72 | 74 | 80 | 73 | 74 | 88 | 83 | 69 |
+| First breath, right | 64 | 72 | 70 | 70 | 82 | 72 | 73 | 79 | 65 | 72 |
+| Edge of the Hand branch, before | 65 | 69 | 66 | 69 | 82 | 72 | 69 | 67 | 62 | 70 |
+| Second breath | 64 | 68 | 70 | 76 | 80 | 70 | 69 | 87 | 86 | 72 |
+| Last breath | 64 | 70 | 70 | 74 | 82 | 74 | 72 | 86 | 85 | 85 |
+| Low Oak branch, before | 63 | 70 | 67 | 72 | 85 | 73 | 73 | 83 | 82 | 86 |
+| First breath, then last | 65 | 73 | 72 | 75 | 86 | 77 | 78 | 90 | 87 | 89 |
+| Sword Law | 68 | 73 | 71 | 72 | 85 | 87 | 84 | 83 | 82 | 89 |
+
+- **It's level with the old tree** in a party.
+- **Alone, buying breath back matters most.** At Tier IV a fighter with only the first breath's limbs wins 63 to 65, because *Sever Rock* burns two breaths and nobody else can finish the fight. The old Edge of the Hand had the same problem. If that's too low at the table, let *Sever Rock* cost one breath (not tested).
+- **The quickest way to the capstone is 46 XP** with the Form (50 before). The whole tree is 102.
+- **Not played by the script:** features, *Disarming Chop*, *Killer's Stare*, *Last Strength* and being Immobile.
+
+`python3 tools/combat-sim/pattram_oak.py 900` runs the table for both trees. `pattram.py` still plays the old branches one by one.
+
+## Leisure Kicks as a staircase
+
+On 31 December 2026 [Leisure Kicks](styles.md#leisure-kicks) became one staircase of 18 steps, where every step opens the next two. It had 38 abilities before: 17 went into others and three are gone. The test compares fighters with the same XP: 12, 20, 37, 55 and 76 at Tiers I to V, with the Form.
+
+Wins in 100 for a party of four with one Leisure Kicks fighter. Each fighter fought 900 times in each kind of fight, which is good to about 2 points.
+
+| Fighter | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| Red and gold steps | 57 | 68 | 68 | 77 | 88 |
+| Violet and gold steps | 57 | 71 | 74 | 77 | 89 |
+| Red and violet steps | 56 | 69 | 72 | 79 | 89 |
+| A mix of all three | 58 | 70 | 73 | 78 | 91 |
+| Faster Than the Eye branch, before | 55 | 67 | 68 | 75 | 86 |
+| Den of Sin branch, before | 57 | 70 | 71 | 73 | 87 |
+| Unworthy of My Fists branch, before | 56 | 64 | 67 | 73 | 85 |
+| Sword Law | 68 | 73 | 71 | 72 | 85 |
+
+- **Any two colours work.** The routes are within 6 of each other at every Tier. Red and gold is the lowest at Tier III.
+- **It's level with the old tree up to Tier III**, and about 2 to 4 better at Tiers IV and V.
+- **Alone,** the new routes win 88 to 95 at Tier IV and 92 to 96 at Tier V. The old branches won 87 to 92 and 89 to 92.
+- **If it's too strong at the table,** the first thing to trim is *Is That All?*, which holds three old abilities.
+- **The quickest way to the capstone is 50 XP** with the Form, as before. The whole tree is 94.
+- **Not played by the script:** where people stand, being Prone, Halo and the capstone.
+
+`python3 tools/combat-sim/leisure_stairs.py 900` runs the table for both trees.
+
+## Empty Palms, one and many
+
+On 31 December 2026 [Empty Palms](styles.md#empty-palms) took the shape of open hands: one palm that becomes many on the left, many that become one on the right, and a calm middle. Of its 37 abilities 20 are left: 15 went into others and two are gone. The test compares fighters with the same XP: 12, 20, 37, 55 and 76 at Tiers I to V, with the Form.
+
+Wins in 100 for a party of four with one Empty Palms fighter. Each fighter fought 900 times in each kind of fight, which is good to about 2 points.
+
+| Fighter | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| Left: many palms | 63 | 76 | 74 | 79 | 92 |
+| Many Palms branch, before | 61 | 71 | 73 | 78 | 89 |
+| Right: the great palm | 58 | 67 | 76 | 81 | 90 |
+| The Great Palm branch, before | 60 | 69 | 69 | 72 | 87 |
+| Middle: calm | 64 | 72 | 72 | 83 | 91 |
+| Trigram Mantra branch, before | 60 | 68 | 72 | 77 | 88 |
+| Calm, then the great palm | 61 | 69 | 75 | 80 | 91 |
+| Sword Law | 68 | 73 | 71 | 72 | 85 |
+
+- **The left and the middle are up to 6 better than before**, and the great palm up to 9 better from Tier III, where it was weakest.
+- **Alone, the great palm gains most.** From Tier III to V it wins 88 to 93, and it won 70 to 80 before. The left and the middle are within 6 of the old branches.
+- **The weakest route skips the parry.** Both sides and nothing from the middle wins only 62 at Tier III and 67 at Tier IV in a party.
+- **If it's too strong at the table,** the first thing to trim is *Emptiness* opening *YISUN's Open Palm*.
+- **The quickest way to the capstone is 38 XP** with the Form (47 before), through *Emptiness*. The whole tree is 101. Humans and devils pay 1 XP more an ability.
+- **Not played by the script:** pushes, movement, cover, flyers, being Prone and the capstone.
+
+`python3 tools/combat-sim/empty_palms_hands.py 900` runs the table for both trees.
+
 ## Areas against mobs
 
 Until 30 December 2026 an area Strike dealt half damage to a mob, like to anyone else, and took one extra body. A strong Strike at one foe then killed more of a mob than a Wide Arc did. Now a hero's area Strikes deal full damage to mobs, and *Grass Before the Scythe*, which used to do that for Wide Arc, takes one more body from each mob instead.

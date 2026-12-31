@@ -492,17 +492,22 @@ SAID = {
     "Each extra blow costs no Flame and ignores Guard, but you take damage equal to half your Tier (rounded up), ignoring Armor": NOTE,
     "During it, a missed Strike costs you no Flame, and a Strike that hits a mob, or a foe two or more Tiers below you, defeats it outright: Total Life Obliteration":
         [tag("noMissLoss", **iff("extraTurn")), P("slay", n=1, on="strike", **iff("extraTurn", "mob")), P("slay", n=1, on="strike", **iff("extraTurn", "!mob", "below:2"))],
-    "Light and heavy cover don't help against your attacks, and neither does being Concealed": [P("ignCover", n=1), tag("readAir")],
+    "You can push, ring, flip or knock over anything a strong shove would move, as far away as your attacks reach: a bell, a lever, a door, a lamp": STORY,
+    "From Tier II, light and heavy cover don't help against your attacks, and neither does being Concealed": [P("ignCover", n=1, **iff("tier:2")), tag("readAir", **iff("tier:2"))],
+    "From Tier II, a flying or climbing foe your Strike hits falls: 2 damage for each band, and it's Prone": NOTE,  # strikeAll in play.js
     "When a fight starts, the GM tells you which foe is weakest": [trig("fightStart", "wise")],
     "Your first Strike on it gets +1 boon": [P("boon", n=1, on="strike", **iff("tWise", "tNew"))],
-    "Wisdom also tells you that foe's Defense and Armor": [tag("wiseTells")],
-    "When it drops, the GM names the next weakest": [tag("wiseNext")],
+    "From Tier III, the GM also tells you its Defense and Armor, that Strike deals extra damage equal to your Tier, and when it drops the GM names the next weakest":
+        [tag("wiseTells", **iff("tier:3")), tag("wiseNext", **iff("tier:3")), P("dmg", n="T", on="strike", **iff("tWise", "tNew", "tier:3"))],
     "Once a fight, ask forgiveness for the violence you're about to inflict: gain 2 Flame and let go of any Hatred":
         [dict(x="self", what="flame", n=2), dict(x="self", what="calm")],
-    "Your first Strike against the foe Wisdom named deals +Tier damage": [P("dmg", n="T", on="strike", **iff("tWise", "tNew"))],
+    "While you have 2 Flame or less, you get +1 Defense": [P("def", n=1, **iff("lowFlame:2"))],  # lasts() in play.js
+    "On a turn when you don't use your Press, your Strike throws one more palm": NOTE,  # restrained() in play.js
+    "Once it has, your Press is spent for the turn": NOTE,
+    "From Tier V, you can use it twice a fight": [rider("Turn the Point", uses=2, **iff("tier:5"))],
     "You can't be Dazed, Pacified or given Hatred": [P("immune", st=["Dazed", "Pacified", "Hatred"])],
-    "Your Strikes can leave a foe alive and beaten instead of dead": [tag("mercy")],
-    "A Strike you make this way at a bloodied foe gets +1 boon": NOTE,  # boons() does it
+    "From Tier III, your Strikes can leave a foe alive and beaten instead of dead, and one you make this way at a bloodied foe gets +1 boon":
+        [tag("mercy", **iff("tier:3"))],  # boons() gives the boon
 
     # ---- Krayu Mat and Aguray Mat
     "Once a turn, when you drop a foe, Rush another foe for free": [trig("drop", "freeRush", once="turn")],
@@ -555,18 +560,25 @@ SAID = {
     # ---- Pattram Sword Hand, Leisure Kicks
     "Your Strikes ignore the Armor of objects and features": NOTE,
     "When your Strike hits a foe, it also destroys one feature next to it": [P("breakFeat", on="strike", types=["cover", "high", "difficult"])],
-    "Your Strikes deal +2 damage to a foe whose Armor you've lowered this fight": [P("edge", n=2, on="strike", **iff("tSundered"))],
+    "Your Strikes deal +2 damage to a foe whose Armor you've lowered this fight, or that has none": [P("edge", n=2, on="strike", **iff("tBare"))],
+    "From Tier II, it's +2": [P("startF", n=1, **iff("tier:2"))],  # First Blood
+    "From Tier II, they deal their damage straight past vigor": [P("pastVig", n=1, on="strike", **iff("tier:2"))],
+    "From Tier III, it's by 2": [P("sunder", n=1, on="strike", **iff("tier:3"))],
+    "From Tier III, so does your first Strike against each new foe": [P("edge", n="T", on="strike", **iff("tNew", "!first", "tier:3"))],
+    "If your Press and Strike both hit the same foe in one turn, the Strike deals +2 damage": [P("dmg", n=2, on="strike", **iff("tPressed"))],
+    "From Tier III, while bloodied, your Unarmed Strikes get +1 to hit": [P("hit", n=1, on="strike", **iff("tag:Unarmed", "bloodied", "tier:3"))],
+    "From Tier V, keep going while each one drops, up to your Tier Strikes in all": [rider("Terrible Sight", set={"chain": "T"}, **iff("tier:5"))],
+    "From Tier V, a foe it drops can't be Rescued or return, and you get a breath back for it even if you have some left":
+        [rider("Sever Rock", noReturn=1, breathBack=1, **iff("tier:5"))],
     "Your first Strike each fight deals extra damage equal to your Tier": [P("edge", n="T", on="strike", **iff("first"))],
-    "After a Press hit with a kick this turn, your Strike ignores 1 more Armor": [P("pierce", n=1, on="strike", **iff("pressHit"))],
     "A Strike that costs 2 breaths, and you need both": [A(kind="strike", breaths=2)],
     "It deals extra damage equal to your Tier, and if it hits, the target has no Armor for the rest of the fight": [A(dmg="T", sunderAll=1)],
     "While you're winded, your Strikes still deal +2 damage": [P("edge", n=2, on="strike", **iff("winded"))],
     "While you're winded, your Strikes that are both Unarmed and Bladed deal +2 damage": [P("edge", n=2, on="strike", tag="Unarmed + Bladed", **iff("winded"))],
     "The second gives no Flame": [A(dry2=1)],
     "Once a fight, stop for a drink: gain 2 Contempt": [me("contempt", 2)],
-    "Once an adventure, buy a favour from somebody in office with no roll: a gate opens, or a magistrate looks the other way": STORY,
+    "From Tier II, once an adventure, buy a favour from somebody in office with no roll: a gate opens, or a magistrate looks the other way": STORY,
     "They'll want one back": STORY,
-    "After your second Press hit in a turn, move one band for free, ignoring Withdraw": [trig("pressHit", "move", 1, once="turn", **iff("pressHit"))],
     "A foe you've knocked Prone needs an action, not its free move, to stand": [tag("heel")],
 
     # ---- Head of John

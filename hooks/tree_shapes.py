@@ -1,5 +1,5 @@
 """Trees drawn in a shape that fits their art: a page cut in two, rings, a road, a web, a circle, currents, a point, a moon, a
-snowflake, an angel, a spiral, a shard, and the rest in hooks/tree_figures.py.
+snowflake, an angel, an oak, a spiral, a staircase, open hands, a shard, and the rest in hooks/tree_figures.py.
 
 Not a MkDocs hook: hooks/creator_data.py, hooks/style_pages.py and
 tools/tree-diagrams/make.py load it, so the character builder and the rules
@@ -23,7 +23,7 @@ tree_layout's (w, h, boxes, chips, edges; rows and heads are empty), and
     "min":   the smallest scale at which the wide layout can still be read
 
 The cut page, the rings, the road, the web, the circle, the currents, the point, the moon,
-the snowflake, the angel, the spiral and the shard have their places written out by hand here. A new or renamed node in one of those twelve needs a place in that tree's table below. In
+the snowflake, the angel, the spiral, the oak, the staircase, the hands and the shard have their places written out by hand here. A new or renamed node in one of those fifteen needs a place in that tree's table below. In
 the others, places come from hooks/tree_places.json, which
 tools/tree-diagrams/make.py brings up to date by itself. Either way, a tree with a
 node that has no place gets a warning (which stops the strict build) and falls back
@@ -1546,6 +1546,378 @@ def _shard(t, tall, host):
     return _result("shard", w, h, {n: boxes[n] for n in order}, {}, [], art, f'<g pointer-events="none">{bevels}</g>' + over, look, wedges={n: wedges[n] for n in order}, min=0.62)
 
 
+# ------------------------------------------------------------ Pattram Sword Hand: an oak that withers
+
+# Each ability: where it is in a picture 1000 across, which side of the art it's on, and its name in lines (and in
+# lines on a phone, when they differ). Three pairs of limbs, one pair for each breath
+OAK = {"First Blood": (402, 1455, "kill", "First|Blood"), "A Few Serious Blows": (246, 1380, "kill", "A Few|Serious|Blows"), "Kill to Rest": (90, 1295, "kill", "Kill to|Rest"), "Terrible Sight": (98, 1092, "key", "Terrible|Sight"),
+       "Part Flesh": (598, 1455, "cut", "Part|Flesh"), "Sunder Armour": (754, 1380, "cut", "Sunder|Armour"), "Cleave Bone": (910, 1295, "cut", "Cleave|Bone"), "Sever Rock": (902, 1092, "key", "Sever|Rock"),
+       "Low Oak Opening": (402, 1148, "kill", "Low Oak|Opening"), "Killer's Stare": (258, 1028, "kill", "Killer's|Stare"), "Two Blows, One Breath": (150, 865, "kill", "Two Blows,|One Breath"),
+       "Practice on Trees": (598, 1148, "cut", "Practice|on Trees"), "Disarming Chop": (742, 1028, "cut", "Disarming|Chop"), "Bare-Skin Killer": (850, 865, "cut", "Bare-Skin|Killer"),
+       "Fists Like Wood": (402, 830, "worn", "Fists|Like Wood"), "Ruined Body": (290, 688, "worn", "Ruined|Body"), "Exhausted Killer": (372, 528, "worn", "Exhausted|Killer"),
+       "Train Until You Vomit": (598, 830, "worn", "Train Until|You Vomit"), "Last Strength": (646, 580, "worn", "Last|Strength"), "Three Monks": (500, 380, "key", "Three Monks")}
+OAK_FILL = {"kill": "#8f1f1c", "cut": "#33475a", "worn": "#6a5a45", "key": "#7a5206"}
+OAK_TWIGS = {("A Few Serious Blows", "Two Blows, One Breath"): "206 1318 178 1260 178 1120 176 1020 174 980 164 956 156 930",
+             ("Killer's Stare", "Exhausted Killer"): "290 964 288 880 250 840 214 770 184 700 200 600 294 548",
+             ("Sunder Armour", "Bare-Skin Killer"): "794 1318 822 1260 822 1120 824 1020 826 980 836 956 844 930",
+             ("Disarming Chop", "Last Strength"): "710 964 712 880 750 820 744 750 738 700 710 670 682 646"}
+LEAF = "M0 22C-3 14-13 16-12 8C-20 6-18-4-11-5C-15-14-6-18-3-13C-4-22 4-22 3-13C6-18 15-14 11-5C18-4 20 6 12 8C13 16 3 14 0 22Z"
+
+
+def _oak(t, tall, host):
+    k = .366 if tall else 1
+    w, h, u = 366 if tall else 1000, 668 if tall else 1810, "okt" if tall else "okw"
+    nodes, boxes, wedges, over, roll = _nodes(t), {}, {}, "", _ink.rolls(11)
+
+    def rnd(a, b): return a + (b - a) * next(roll)
+
+    def put(key, x, y, bw, bh, lines, size, fill, label="", rad=16, dy=0):
+        n, x, y, bw, bh, q = nodes[key], x * k, y * k, bw * k, bh * k, rad * k
+        size = round(min(size, (bw - (5 if tall else 14)) / max(sum(_WIDTHS.get(c, .9) for c in ln) for ln in lines)), 1)
+        lw, a, b = max(sum(_WIDTHS.get(c, .9) for c in ln) for ln in lines) * size, x - bw / 2, y - bh / 2
+        boxes[key] = {"name": n["name"], "label": label, "lines": lines, "tier": n["tier"], "need": "", "x": x - lw / 2 - 2, "y": y - dy - size * .58 * len(lines) - 1, "w": lw + 4, "h": size * (1.16 * len(lines) + .08) + 2, "chips": []}
+        wedges[key] = [f"M{_d(a + q, b)}H{_n(a + bw - q)}Q{_d(a + bw, b, a + bw, b + q)}V{_n(b + bh - q)}Q{_d(a + bw, b + bh, a + bw - q, b + bh)}H{_n(a + q)}Q{_d(a, b + bh, a, b + bh - q)}V{_n(b + q)}Q{_d(a, b, a + q, b)}Z", size, lines, fill]
+
+    put("root", 500, 1661, 380, 86, ["Sword Hand"], 13 if tall else 32, "#1e4a6e", "Form", 20)
+    for key, (x, y, side, broken) in OAK.items():
+        bw, bh = (270, 98) if key == "Three Monks" else (150 if tall else 142, 118)
+        put(key, x, y, bw, bh, broken.split("|"), (11.5 if key == "Three Monks" else 9.4) if tall else (28 if key == "Three Monks" else 23), OAK_FILL[side], "Keystone" if side == "key" else "")
+        a, b = (x - bw / 2 + (12 if x - bw / 2 > 25 else 20)) * k, (y - bh / 2 + 2) * k
+        over += _circle(a, b, 6.4 if tall else 15, "#0f0b08", f' stroke="#e9bd5c" stroke-width="{1 if tall else 1.8}"') + _text(a, b + (2.4 if tall else 5), ROMAN[nodes[key]["tier"]], 6.8 if tall else 14, "#f0d9a8", halo="")
+    put("cap", 500, 203, 620, 150, ["Evil School"], 16 if tall else 42, "#5a0d0d", "Capstone", 30, 4 if tall else 12)
+
+    # evening behind a low oak: its bark, its limbs, and leaves thick low down and none at the top
+    bark, rim = "#2a1b16", "#120a08"
+    art = (f'<defs><linearGradient id="{u}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#8d8a86"/><stop offset=".35" stop-color="#c9bda6"/><stop offset=".8" stop-color="#e3b878"/><stop offset="1" stop-color="#8a5a30"/></linearGradient>'
+           f'<radialGradient id="{u}s"><stop stop-color="#fff2cf" stop-opacity=".9"/><stop offset="1" stop-color="#ffd98f" stop-opacity="0"/></radialGradient><path id="{u}l" d="{LEAF}"/></defs>'
+           f'<rect width="1000" height="1826" fill="url(#{u})"/><circle cx="500" cy="1230" r="640" fill="url(#{u}s)"/>'
+           '<path d="M0 1600Q250 1552 500 1570T1000 1592V1826H0Z" fill="#2b1a12"/><path d="M0 1638Q300 1598 620 1622T1000 1630V1826H0Z" fill="#1c100b"/>')
+
+    def limb(pts, w0, w1):  # a tapering branch through points
+        p, q = [pts[0]] + pts + [pts[-1]], []
+        for i in range(1, len(p) - 2):
+            for j in range(8):
+                v, (a, b, c, e) = j / 8, p[i - 1:i + 3]
+                q.append(tuple(.5 * (2 * b[m] + (c[m] - a[m]) * v + (2 * a[m] - 5 * b[m] + 4 * c[m] - e[m]) * v * v + (3 * b[m] - a[m] - 3 * c[m] + e[m]) * v ** 3) for m in (0, 1)))
+        q.append(pts[-1])
+        left, right = [], []
+        for i, (x, y) in enumerate(q):
+            (x2, y2), (x1, y1) = q[min(i + 1, len(q) - 1)], q[max(i - 1, 0)]
+            n, wide = math.hypot(x2 - x1, y2 - y1) or 1, (w0 + (w1 - w0) * i / (len(q) - 1)) / 2 * rnd(.93, 1.07)
+            left.append((x - (y2 - y1) / n * wide, y + (x2 - x1) / n * wide))
+            right.append((x + (y2 - y1) / n * wide, y - (x2 - x1) / n * wide))
+        return _path("M" + "L".join(f"{x:.0f} {y:.0f}" for x, y in left + right[::-1]) + "Z", rim, 3, bark, ' stroke-linejoin="round"')
+
+    def leaves(pts, n, spread, colours):
+        out = ""
+        for _ in range(n):
+            i, v = int(next(roll) * (len(pts) - 1)), next(roll)
+            a, r = next(roll) * math.tau, spread * math.sqrt(next(roll))
+            x, y = (pts[i][m] + (pts[i + 1][m] - pts[i][m]) * v for m in (0, 1))
+            out += f'<use href="#{u}l" transform="translate({x + r * math.cos(a):.0f} {y + r * .8 * math.sin(a):.0f}) rotate({rnd(0, 360):.0f}) scale({rnd(1, 1.9):.1f})" fill="{colours[int(next(roll) * len(colours))]}"/>'
+        return out
+
+    def flip(pts): return [(1000 - x, y) for x, y in pts]
+
+    def places_(*names): return [OAK[n][:2] for n in names]
+    low = [(480, 1490)] + places_("First Blood", "A Few Serious Blows", "Kill to Rest") + [(70, 1190), (98, 1070)]
+    mid = [(480, 1180)] + places_("Low Oak Opening", "Killer's Stare") + [(185, 965), (150, 845)]
+    red, brown = ("#6e1713", "#8a2418", "#a63a1c", "#571210", "#7a1d2a"), ("#a8551f", "#8a3a1a", "#b8752e")
+    art += '<g opacity=".93">' + "".join(leaves(f(low[1:]), 220, 118, red) + leaves(f(mid[2:]), 44, 92, brown) for f in (list, flip)) + "</g>"
+    for q in ([(360, 580), (262, 570), (205, 510)], [(296, 680), (215, 655), (160, 670)], [(376, 520), (330, 450), (270, 420)], [(655, 680), (745, 620), (800, 560)], [(646, 570), (710, 500), (770, 480)],
+              [(745, 620), (800, 640), (850, 620)], [(500, 400), (420, 320), (330, 300)], [(500, 400), (590, 320), (680, 310)]):
+        art += limb(q, 15, 3)
+    art += limb([(500, 440), (376, 540)], 24, 18) + limb([(500, 440), (646, 580)], 24, 18)
+    for f in (list, flip):
+        art += limb(f(low), 66, 24) + limb(f(mid), 46, 16)
+    art += limb([(490, 865)] + places_("Fists Like Wood", "Ruined Body") + [(310, 615), (376, 520)], 28, 14) + limb([(510, 865), OAK["Train Until You Vomit"][:2], (655, 715), (646, 580)], 28, 14)
+    art += _path("M330 1622Q408 1580 412 1470Q420 1320 428 1170Q440 960 452 820Q470 620 484 420H516Q530 620 548 820Q560 960 572 1170Q580 1320 588 1470Q592 1580 670 1622Q590 1610 560 1636Q500 1612 440 1636Q410 1610 330 1622Z", rim, 4, bark)
+    for _ in range(34):
+        y = rnd(520, 1540)
+        x = 500 + rnd(-1, 1) * (16 + (y - 420) * .062)
+        art += _path(f"M{x:.0f} {y:.0f}q{rnd(-6, 6):.0f} 30 {rnd(-4, 4):.0f} {rnd(40, 80):.0f}", "#4a342a", 3)
+
+    # what opens what
+    edges = []
+
+    def link(a, b, ln, gold=False): edges.append({"from": a, "to": b, "dotted": False, "gold": gold, "d": ln.d, "ln": ln})
+
+    def curve(ps, names, gold=False):
+        ps = [float(p) * k for p in ps.split()]
+        ln = _Line(*ps[:2])
+        for i in range(2, len(ps), 6):
+            ln.curve(*ps[i:i + 6])
+        link(*names, ln, gold)
+    for key in ("First Blood", "Part Flesh", "Low Oak Opening", "Practice on Trees", "Fists Like Wood", "Train Until You Vomit"):
+        x, y = OAK[key][:2]
+        link("root", key, _Line(500 * k, 1618 * k).to(500 * k, (y + 44) * k).curve(500 * k, (y + 14) * k, (500 + (x - 500) * .4) * k, y * k, x * k, y * k))
+    for run in (("First Blood", "A Few Serious Blows", "Kill to Rest", "Terrible Sight"), ("Part Flesh", "Sunder Armour", "Cleave Bone", "Sever Rock"), ("Low Oak Opening", "Killer's Stare", "Two Blows, One Breath"),
+                ("Practice on Trees", "Disarming Chop", "Bare-Skin Killer"), ("Fists Like Wood", "Ruined Body", "Exhausted Killer", "Three Monks"), ("Train Until You Vomit", "Last Strength", "Three Monks")):
+        for a, b in zip(run, run[1:]):
+            link(a, b, _Line(OAK[a][0] * k, OAK[a][1] * k).to(OAK[b][0] * k, OAK[b][1] * k))
+    for pair, ps in OAK_TWIGS.items():
+        curve(ps, pair)
+    curve("48 1034 10 680 40 310 196 210", ("Terrible Sight", "cap"), True)
+    curve("952 1034 990 680 960 310 804 210", ("Sever Rock", "cap"), True)
+    link("Three Monks", "cap", _Line(500 * k, 335 * k).to(500 * k, 275 * k), True)
+    # the picture is its own list of needs, so it must say what the rules say
+    drawn = {}
+    for e in edges:
+        drawn.setdefault(e["to"], set()).add(e["from"])
+    for key in OAK:
+        if len(nodes[key]["needs"]) != 1 or {a["n"] for a in nodes[key]["needs"][0]} != drawn[key]:
+            raise ValueError(f"Pattram Sword Hand: the lines to {key} in _oak (hooks/tree_shapes.py) aren't what it needs")
+    art = f'<g transform="scale({k})">{art}</g>' if tall else art
+    for colour, wide in (("#120a08", 15), ("#f3dfb8", 7)):
+        art += _path(" ".join(e["d"] for e in edges if not e["gold"]), colour, _n(wide * k * (1.25 if tall else 1)), more=' stroke-linecap="round" stroke-linejoin="round"')
+    for colour, wide in (("#6b4100", 14), ("#ffd766", 6)):
+        art += _path(" ".join(e["d"] for e in edges if e["gold"]), colour, _n(wide * k * (1.25 if tall else 1)), more=' stroke-linecap="round"')
+    for e in edges:
+        del e["ln"]
+
+    def say(x, y, lines, size, fill="#1c100b", step=1.35):
+        return "".join(_text(x * k, y * k + i * size * step, ln, size, fill, serif=False, halo="", weight=700) for i, ln in enumerate(lines))
+    for y, name in ((1330, "First"), (1028, "Second"), (718, "Last")):
+        bw, bh = (118, 72) if not tall else (134, 78)
+        over += _rect((500 - bw / 2) * k, (y - bh / 2) * k, bw * k, bh * k, "#120a08", f' rx="{_n(12 * k)}" stroke="#c9a15a" stroke-width="{1.2 if tall else 3}"') + say(500, y - (9 if tall else 7), [name, "breath"], 9.4 if tall else 23, "#ffe9c2", 1.12)
+    over += say(500, 34 if not tall else 36, ["Start on any limb and go out along it.", "Twigs reach the limb above."], 10.4 if tall else 23)
+    over += say(500, 252 if not tall else 254, ["Any two of the three gold ones open it."], 8.4 if tall else 19, "#ffd98a")
+    over += say(500, 1738 if not tall else 1744, ["Red: how fast you kill. Blue: what you cut through.", "Brown: how you fight on when you're winded."], 9.6 if tall else 21, "#f3e0c4")
+    look = dict(ac="#ffe2a0", ob="#ffc94d", ot="#241400", pb="#241713", pl="#d9c7a4", ft="#ffffff", ln="#fff1cf")
+    return _result("oak", w, h, boxes, {}, edges, art, over, look, wedges=wedges, min=0.76)
+
+
+# ------------------------------------------------------------ Leisure Kicks: a staircase you can take two steps at a time
+
+# The steps from the bottom up, with their colour. Each needs one of the two below it, and the abbess's door is step 19
+STAIRS = {"Flicker Kick": ("foot", "Flicker|Kick"), "Is That All?": ("tongue", "Is That|All?"), "Long Legs": ("foot", "Long|Legs"), "Fine Silk": ("tongue", "Fine|Silk"), "The Sleeve Falls Back": ("hand", "The Sleeve|Falls Back"),
+          "Two Kicks": ("foot", "Two|Kicks"), "Mock the Fallen": ("tongue", "Mock the|Fallen"), "Sweep": ("foot", "Sweep"), "Pour Another": ("tongue", "Pour|Another"), "They All Saw That": ("hand", "They All|Saw That"),
+          "Kick the Head Off": ("foot", "Kick the|Head Off"), "Den of Sin": ("tongue", "Den of|Sin"), "Heel on the Neck": ("foot", "Heel on|the Neck"), "Don't Touch the Silk": ("tongue", "Don't Touch|the Silk"), "Nobody Gets Up": ("hand", "Nobody|Gets Up"),
+          "Rain of Heels": ("foot", "Rain of|Heels"), "Shame": ("tongue", "Shame"), "Both Hands": ("hand", "Both|Hands")}
+STAIR_FILL = {"foot": ("#8e2f3f", "#ff9aa6"), "tongue": ("#5d3692", "#cda6ff"), "hand": ("#8a5f0c", "#ffd766")}
+
+
+def _stairs(t, tall, host):
+    k = .366 if tall else 1
+    w, h, u = 366 if tall else 1000, 746 if tall else 2036, "stt" if tall else "stw"
+    nodes, boxes, wedges, over = _nodes(t), {}, {}, ""
+    sw, sh, rise, wide = 176, 118, 42, 182
+    steps, at = list(STAIRS), {}
+    for i, key in enumerate(steps):  # five to a flight, and each flight goes back the other way
+        f, j = divmod(i, 5)
+        d = -1 if f % 2 else 1
+        at[key] = (500 + d * (j - 2) * wide, 1740 - f * 394 - j * rise)
+
+    def put(key, x, y, bw, bh, lines, size, fill, label="", rad=5, dy=0):
+        n, x, y, bw, bh, q = nodes[key], x * k, y * k, bw * k, bh * k, rad * k
+        size = round(min(size, (bw - (4 if tall else 14)) / max(sum(_WIDTHS.get(c, .9) for c in ln) for ln in lines)), 1)
+        lw, a, b = max(sum(_WIDTHS.get(c, .9) for c in ln) for ln in lines) * size, x - bw / 2, y - bh / 2
+        boxes[key] = {"name": n["name"], "label": label, "lines": lines, "tier": n["tier"], "need": "", "x": x - lw / 2 - 2, "y": y - dy - size * .58 * len(lines) - 1, "w": lw + 4, "h": size * (1.16 * len(lines) + .08) + 2, "chips": []}
+        wedges[key] = [f"M{_d(a + q, b)}H{_n(a + bw - q)}Q{_d(a + bw, b, a + bw, b + q)}V{_n(b + bh - q)}Q{_d(a + bw, b + bh, a + bw - q, b + bh)}H{_n(a + q)}Q{_d(a, b + bh, a, b + bh - q)}V{_n(b + q)}Q{_d(a, b, a + q, b)}Z", size, lines, fill]
+
+    put("root", 228, 1900, 380, 82, ["Beneath My Feet"], 12 if tall else 32, "#1e4a6e", "Form", 20)
+    for key, (side, broken) in STAIRS.items():
+        x, y = at[key]
+        fill, edge = STAIR_FILL[side]
+        put(key, x, y, sw, sh, broken.split("|"), 10 if tall else 25, fill, "Keystone" if nodes[key].get("keystone") else "", dy=-6 if not tall else -2)
+        over += _rect((x - sw / 2 - 4) * k, (y - sh / 2 - 9) * k, (sw + 8) * k, 13 * k, edge, f' rx="{_n(4 * k)}"')
+        over += _text(x * k, (y - sh / 2 + 24) * k + (1.4 if tall else 0), ROMAN[nodes[key]["tier"]], 6.8 if tall else 16, "#fff1d6", halo="")
+    put("cap", 500, 214, 660, 116, ["The Head Leaves the Body"], 15 if tall else 40, "#5a0d0d", "Capstone", 4, 4 if tall else 12)
+
+    # dusk over a mountain, the stone under each flight, lanterns, and the abbess's house at the top
+    art = (f'<defs><linearGradient id="{u}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#5a1f2c"/><stop offset=".3" stop-color="#2c1428"/><stop offset="1" stop-color="#0f0b18"/></linearGradient>'
+           f'<radialGradient id="{u}m"><stop stop-color="#ffdf9a" stop-opacity=".55"/><stop offset="1" stop-color="#ff9a5a" stop-opacity="0"/></radialGradient><radialGradient id="{u}l"><stop stop-color="#ffcf6a" stop-opacity=".8"/><stop offset="1" stop-color="#ff6a2a" stop-opacity="0"/></radialGradient></defs>'
+           f'<rect width="1000" height="2040" fill="url(#{u})"/><circle cx="250" cy="230" r="330" fill="url(#{u}m)"/>'
+           '<path d="M0 2040V1560L60 1400L30 1240L130 1010L110 840L210 640L240 460L330 310H1000V2040Z" fill="#1a1222"/><path d="M1000 2040V380L930 430L960 630L900 790L960 990L1000 1080Z" fill="#241730"/>')
+    for f in range(4):
+        row = sorted(at[q] for q in steps[f * 5:f * 5 + 5])
+        low = max(y for _, y in row) + sh / 2 + 22
+        d = f"M{row[0][0] - sw / 2 - 3} {low}" + "".join(f"L{x - sw / 2 - 3} {y - sh / 2}L{x + sw / 2 + 3} {y - sh / 2}" for x, y in row)
+        art += _path(d + f"L{row[-1][0] + sw / 2 + 3} {low}Z", "#57415d", 3, "#3a2a40")
+    for x, y in ((74, 1370), (926, 976), (74, 560), (200, 452)):
+        art += (f'<circle cx="{x}" cy="{y + 22}" r="62" fill="url(#{u}l)"/>' + _path(f"M{x} {y - 16}V{y}M{x} {y + 42}v16", "#ffcf6a", 3)
+                + f'<rect x="{x - 17}" y="{y}" width="34" height="42" rx="13" fill="#d8352a" stroke="#ffcf6a" stroke-width="3"/>')
+    art += _path("M110 138Q200 130 240 92H760Q800 130 890 138L868 160H132Z", "#ffcf6a", 5, "#b3261e") + _path("M300 92L330 62H670L700 92Z", "#ffcf6a", 4, "#7d1712")
+
+    # what opens what: the next step, and the one after it
+    edges = []
+
+    def link(a, b, ln, gold=False): edges.append({"from": a, "to": b, "dotted": False, "gold": gold, "d": ln.d})
+
+    def tip(ln, x, y, ang, r):  # an arrowhead: two short strokes
+        for side in (2.55, -2.55):
+            ln.d += f" M{_d((x + r * math.cos(ang + side)) * k, (y + r * math.sin(ang + side)) * k)} L{_d(x * k, y * k)}"
+        return ln
+
+    def arc(a, b, x0, y0, x1, y1, x2, y2, x3, y3):
+        link(a, b, tip(_Line(x0 * k, y0 * k).curve(*(v * k for v in (x1, y1, x2, y2, x3, y3))), x3, y3, math.atan2(y3 - y2, x3 - x2), 20))
+    top = sh / 2 + 11
+    for i, key in enumerate(steps):
+        x, y = at[key]
+        if i < 2:
+            foot = y + sh / 2 + 6
+            link("root", key, tip(_Line(x * k, 1880 * k).to(x * k, foot * k), x, foot, -math.pi / 2, 20))
+        if i + 1 < len(steps):
+            nx, ny = at[steps[i + 1]]
+            if i % 5 == 4:  # round the corner, straight up to the next flight
+                foot = ny + sh / 2 + 6
+                link(key, steps[i + 1], tip(_Line(x * k, (y - top) * k).to(nx * k, foot * k), nx, foot, -math.pi / 2, 20))
+            elif i:  # they touch
+                link(key, steps[i + 1], _Line(x * k, y * k).to(nx * k, ny * k))
+        if i + 2 < len(steps):
+            nx, ny = at[steps[i + 2]]
+            d = 1 if nx > x else -1
+            if i % 5 < 3:  # over a step
+                arc(key, steps[i + 2], x + d * 26, y - top, x + d * 80, y - top - 104, nx - d * 100, ny - top - 88, nx - d * 26, ny - top - 4)
+            else:
+                foot = ny + sh / 2 + 6
+                arc(key, steps[i + 2], x + d * 40, y - top, x + d * 40, y - top - 60, nx - d * 40, foot + 70, nx - d * 40, foot)
+    for key in ("Shame", "Both Hands"):
+        x, y = at[key]
+        link(key, "cap", tip(_Line(x * k, (y - top) * k).to(x * k, 280 * k), x, 280, -math.pi / 2, 20), True)
+    # the picture is its own list of needs, so it must say what the rules say
+    drawn = {}
+    for e in edges:
+        drawn.setdefault(e["to"], set()).add(e["from"])
+    for key in steps + ["cap"]:
+        needs = t["capstone"]["needs"] if key == "cap" else nodes[key]["needs"]
+        if len(needs) != 1 or {"root" if a["n"] == "Form" else a["n"] for a in needs[0]} != drawn[key]:
+            raise ValueError(f"Leisure Kicks: the lines to {key} in _stairs (hooks/tree_shapes.py) aren't what it needs")
+    art = f'<g transform="scale({k})">{art}</g>' if tall else art
+    for gold, colour, wide in ((False, "#0c0813", 10), (True, "#4a2c00", 13), (False, "#cbb8d6", 4), (True, "#ffd766", 6)):
+        art += _path(" ".join(e["d"] for e in edges if e["gold"] == gold), colour, _n(wide * k * (1.15 if tall else 1)), more=' stroke-linecap="round" stroke-linejoin="round"')
+
+    def say(x, y, lines, size, fill="#f2dfe2", step=1.35):
+        return "".join(_text(x * k, y * k + i * size * step, ln, size, fill, serif=False, halo="", weight=700) for i, ln in enumerate(lines))
+    over += say(500, 40, ["Every step opens the next two, so you can always skip one."], 9.8 if tall else 25)
+    over += say(500, 262 if not tall else 262, ["Shame or Both Hands opens it."], 8.4 if tall else 19, "#ffd98a")
+    for i, (side, words) in enumerate((("foot", "Red: how you kick"), ("tongue", "Violet: how you taunt"), ("hand", "Gold: the killing blow"))):
+        over += _rect(530 * k, (1866 + i * 34) * k, 24 * k, 24 * k, STAIR_FILL[side][0], f' rx="{_n(4 * k)}" stroke="{STAIR_FILL[side][1]}" stroke-width="{1.2 if tall else 3}"')
+        over += say((726 if not tall else 736), 1885 + i * 34, [words], 9.4 if tall else 22)
+    over += say(500, 2008, ["Skipped steps never close."], 9.6 if tall else 22)
+    look = dict(ac="#ffe2a0", ob="#ffe9ae", ot="#241400", pb="#241713", pl="#cbb8d6", ft="#ffffff", ln="#fff4ea")
+    return _result("stairs", w, h, boxes, {}, edges, art, over, look, wedges=wedges, min=0.76)
+
+
+# ------------------------------------------------------------ Empty Palms: one palm becomes many, many become one
+
+# Each ability: its place in a picture 1000 across, how wide it is, which side it's on, and its name in lines. Those on
+# the left and right are open hands, and the Mantra between them is written on plates
+PALMS = {"No Wasted Palm": (120, 1750, 150, "many", "No|Wasted|Palm"), "Knees and Jabs": (75, 1430, 150, "many", "Knees|and Jabs"), "Every Palm Lands": (160, 1220, 150, "many", "Every|Palm|Lands"),
+         "A Palm for Everyone": (70, 740, 150, "many", "A Palm for|Everyone"), "Too Many to Count": (155, 970, 150, "many", "Too Many|to Count"), "Burning Finger": (262, 740, 150, "many", "Burning|Finger"),
+         "Empty Palm Vanquishes the Wicked": (160, 460, 270, "key", "Empty Palm|Vanquishes|the Wicked"),
+         "Made for Monsters": (700, 1800, 150, "one", "Made for|Monsters"), "Bell Across the Yard": (815, 1605, 150, "one", "Bell|Across|the Yard"), "Push of Air": (925, 1800, 150, "one", "Push|of Air"),
+         "The Great Palm": (700, 1340, 200, "one", "The Great|Palm"), "Ovis' Palm": (905, 1340, 170, "one", "Ovis'|Palm"), "Handprint in the Street": (800, 980, 250, "one", "Handprint|in the Street"),
+         "YISUN's Open Palm": (775, 470, 290, "key", "YISUN's|Open Palm"),
+         "Wisdom": (345, 1750, 150, "calm", "Wisdom"), "Little-Finger Parry": (510, 1750, 150, "calm", "Little-Finger|Parry"), "Restraint": (325, 1390, 146, "calm", "Restraint"),
+         "Prayer of Forgiveness": (482, 1390, 146, "calm", "Prayer of|Forgiveness"), "Emptiness": (420, 1000, 190, "calm", "Emptiness"), "Turn the Point": (430, 500, 160, "keyplate", "Turn|the Point")}
+PALM_FILL = {"many": "#1b626b", "one": "#434799", "key": "#8a5f0c", "calm": "#4d4a5e", "keyplate": "#8a5f0c"}
+
+
+def _hand(x, y, w, k):
+    """The outline of an open hand, fingers up, round (x, y), the middle of its palm. Thumbs point at the middle of the picture."""
+    p, h, m, fw = w * .44, w * (.4 if w < 180 else .37), 1 if x < 500 else -1, w * .88 / 4
+    q = f"M{_d((x - m * p * .5) * k, (y + h) * k)}"
+
+    def at(dx, dy): return _d((x + m * dx) * k, (y + dy) * k)
+    q += f"Q{at(-p, h)} {at(-p, h * .25)}L{at(-p, -h)}"
+    for i, long in enumerate((.26, .38, .42, .35)):  # from the little finger to the thumb's side
+        a, b, lean, top = -p + i * fw + fw * .04, -p + (i + 1) * fw - fw * .04, (i - 1.5) * w * .022, -h - w * long
+        q += f"L{at(a, -h)}L{at(a + lean, top + fw / 2)}C{at(a + lean, top - fw * .12)} {at(b + lean, top - fw * .12)} {at(b + lean, top + fw / 2)}L{at(b, -h)}"
+    q += f"L{at(p, -h * .2)}L{at(p + w * .09, -h * .62)}C{at(p + w * .14, -h * .98)} {at(p + w * .27, -h * .72)} {at(p + w * .2, -h * .36)}L{at(p + w * .02, h * .5)}Q{at(p * .9, h)} {at(p * .5, h)}Z"
+    return q
+
+
+def _palms(t, tall, host):
+    k = .366 if tall else 1
+    w, h, u = 366 if tall else 1000, 768 if tall else 2098, "ept" if tall else "epw"
+    nodes, boxes, wedges, over = _nodes(t), {}, {}, ""
+
+    def put(key, x, y, room, shape, lines, size, fill, label="", dy=0):
+        n, x, y = nodes[key], x * k, y * k
+        size = round(min(size, room * k / max(sum(_WIDTHS.get(c, .9) for c in ln) for ln in lines)), 1)
+        lw = max(sum(_WIDTHS.get(c, .9) for c in ln) for ln in lines) * size
+        boxes[key] = {"name": n["name"], "label": label, "lines": lines, "tier": n["tier"], "need": "", "x": x - lw / 2 - 2, "y": y - dy * k - size * .58 * len(lines) - 1, "w": lw + 4, "h": size * (1.16 * len(lines) + .08) + 2, "chips": []}
+        wedges[key] = [shape, size, lines, fill]
+
+    def plate(x, y, bw, bh, r):
+        a, b, bw, bh, q = (x - bw / 2) * k, (y - bh / 2) * k, bw * k, bh * k, r * k
+        return f"M{_d(a + q, b)}H{_n(a + bw - q)}Q{_d(a + bw, b, a + bw, b + q)}V{_n(b + bh - q)}Q{_d(a + bw, b + bh, a + bw - q, b + bh)}H{_n(a + q)}Q{_d(a, b + bh, a, b + bh - q)}V{_n(b + q)}Q{_d(a, b, a + q, b)}Z"
+
+    put("root", 500, 1954, 400, plate(500, 1954, 420, 84, 22), ["Aligned Meridians"], 12.4 if tall else 32, "#1e4a6e", "Form")
+    for key, (x, y, bw, side, broken) in PALMS.items():
+        flat = side in ("calm", "keyplate")
+        lines = broken.split("|")
+        size = 9.2 if tall else 24
+        if bw > 180 and not flat:
+            size = (10.4 if bw < 220 else 11.2 if bw < 280 else 13.6) if tall else (27 if bw < 220 else 29 if bw < 280 else 36)
+        elif key == "Emptiness":
+            size = 11 if tall else 29
+        put(key, x, y, bw - 8 if flat else bw * .86, plate(x, y, bw, 108, 12) if flat else _hand(x, y, bw, k), lines, size, PALM_FILL[side], "Keystone" if side in ("key", "keyplate") else "", -12 if flat else -14 if len(lines) == 3 and bw < 180 else -8 if bw < 180 else -4)
+        top = y - 32 if flat else y - bw * .37 + (16 if len(lines) < 3 or bw > 180 else 13)
+        over += _text(x * k, top * k + (1.4 if tall else 0), ROMAN[nodes[key]["tier"]], 6.4 if tall else 15, "#fff1d6", halo="")
+    put("cap", 500, 152, 560, plate(500, 152, 600, 112, 28), ["The First Palm"], 16 if tall else 42, "#5a0d0d", "Capstone", 12)
+
+    # night air, rings going out from two still hands, and a palm as big as the sky
+    art = (f'<defs><linearGradient id="{u}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#2a2340"/><stop offset=".4" stop-color="#141a30"/><stop offset="1" stop-color="#0a0d18"/></linearGradient></defs><rect width="1000" height="2100" fill="url(#{u})"/>')
+    for r in range(150, 1950, 95):
+        art += _circle(500, 1954, r, "none", f' stroke="#9fd8ff" stroke-width="2" opacity="{max(.05, .18 - r / 12000):.2f}"')
+    art += _path(_hand(499.9, 420, 700, 1), "#8f84c8", 4, "#3b3468", ' opacity=".42" stroke-linejoin="round"')
+
+    # what opens what: teal splits, blue gathers, and pale is the Mantra
+    edges, colours = [], {"many": "#66d5dd", "one": "#a9adff", "calm": "#fff4d6", "root": "#cfe9ff", "cap": "#ffd766"}
+
+    def link(a, b, c, pts):
+        q = [float(v) * k for v in pts.split()]
+        ln = _Line(*q[:2])
+        for i in range(2, len(q), 6):
+            ln.curve(*q[i:i + 6])
+        edges.append({"from": a, "to": b, "dotted": False, "gold": c == "cap", "d": ln.d, "c": c})
+    N, KJ, EP, FE, TM, BF, EV = ("No Wasted Palm", "Knees and Jabs", "Every Palm Lands", "A Palm for Everyone", "Too Many to Count", "Burning Finger", "Empty Palm Vanquishes the Wicked")
+    MM, BY, PA, GP, OV, HS, YO = ("Made for Monsters", "Bell Across the Yard", "Push of Air", "The Great Palm", "Ovis' Palm", "Handprint in the Street", "YISUN's Open Palm")
+    WI, LF, RE, PR, EM, TP = ("Wisdom", "Little-Finger Parry", "Restraint", "Prayer of Forgiveness", "Emptiness", "Turn the Point")
+    for b, pts in ((N, "380 1912 340 1860 130 1900 124 1812"), (WI, "430 1912 420 1870 345 1880 345 1806"), (LF, "490 1912 490 1880 510 1870 510 1806"),
+                   (MM, "560 1912 570 1880 690 1920 698 1862"), (BY, "610 1912 640 1880 798 1920 798 1850 798 1790 812 1760 814 1667"), (PA, "660 1912 700 1890 910 1930 922 1862")):
+        link("root", b, "root", pts)
+    for a, b, pts in ((N, KJ, "104 1640 104 1570 76 1570 76 1492"), (N, EP, "150 1650 160 1560 196 1540 196 1450 196 1380 180 1360 178 1282"),
+                      (KJ, FE, "50 1330 34 1200 34 1050 40 960 44 900 58 880 60 802"), (KJ, TM, "76 1320 66 1200 70 1110 90 1080 104 1060 126 1060 130 1032"), (EP, TM, "160 1110 160 1090 160 1070 160 1032"),
+                      (EP, BF, "196 1116 206 1070 272 1080 276 980 278 900 262 860 258 802"), (FE, EV, "76 632 80 610 94 600 96 566"), (TM, EV, "180 860 182 780 180 640 180 566"), (BF, EV, "254 632 252 610 236 600 232 566")):
+        link(a, b, "many", pts)
+    for a, b, pts in ((MM, GP, "690 1690 682 1600 668 1540 668 1420"), (BY, GP, "800 1492 790 1450 740 1460 734 1420"), (BY, OV, "836 1492 846 1450 876 1460 880 1408"), (PA, OV, "938 1690 944 1600 938 1540 934 1408"),
+                      (GP, HS, "700 1180 704 1120 744 1130 746 1078"), (OV, HS, "900 1206 896 1140 856 1140 850 1078"), (HS, YO, "800 782 800 720 790 660 786 584")):
+        link(a, b, "one", pts)
+    for a, b, pts in ((WI, EP, "296 1696 280 1620 232 1600 232 1480 232 1390 206 1360 202 1282"), (WI, RE, "332 1696 326 1600 322 1540 322 1444"), (WI, PR, "366 1696 380 1580 462 1580 466 1444"),
+                      (LF, RE, "478 1696 466 1580 350 1580 348 1444"), (LF, PR, "512 1696 512 1600 494 1540 492 1444"), (RE, BF, "286 1336 286 1220 312 1130 310 1000 308 900 296 880 288 800"),
+                      (RE, EM, "336 1336 340 1220 386 1190 388 1054"), (PR, EM, "480 1336 478 1220 450 1190 448 1054"), (EM, EV, "366 946 372 860 384 780 384 700 384 610 290 620 262 556"),
+                      (EM, TP, "424 946 424 820 430 700 430 554"), (EM, YO, "470 946 476 800 650 760 688 580")):
+        link(a, b, "calm", pts)
+    for a, pts in ((EV, "176 258 186 214 230 240 270 210"), (TP, "430 446 430 380 430 280 430 208"), (YO, "768 246 764 224 740 230 726 208")):
+        link(a, "cap", "cap", pts)
+    # the picture is its own list of needs, so it must say what the rules say
+    drawn = {}
+    for e in edges:
+        drawn.setdefault(e["to"], set()).add(e["from"])
+    for key in PALMS:
+        needs = [{"root" if a["n"] == "Form" else a["n"] for a in g} for g in nodes[key]["needs"]]
+        if set().union(*needs) != drawn[key] or any(len(g) > 1 for g in needs) and len(needs) > 1:
+            raise ValueError(f"Empty Palms: the lines to {key} in _palms (hooks/tree_shapes.py) aren't what it needs")
+    art = f'<g transform="scale({k})">{art}</g>' if tall else art
+    art += _path(" ".join(e["d"] for e in edges), "#080b16", _n(13 * k), more=' stroke-linecap="round"')
+    for c, colour in colours.items():
+        art += _path(" ".join(e["d"] for e in edges if e["c"] == c), colour, _n(6 * k * (1.1 if tall else 1)), more=' stroke-linecap="round"')
+    for e in edges:
+        del e["c"]
+
+    def say(x, y, lines, size, fill="#e6e4f2", step=1.35):
+        return "".join(_text(x * k, y * k + i * size * step, ln, size, fill, serif=False, halo="", weight=700) for i, ln in enumerate(lines))
+    over += say(500, 34, ["Left: any line opens the next palm.", "Right: you need both palms beneath."], 9.4 if tall else 23)
+    over += say(500, 192, ["Any two of the three gold ones open it."], 8.4 if tall else 19, "#ffd98a")
+    over += say(120, 1930, ["One palm", "becomes many"], 9.4 if tall else 23, colours["many"]) + say(872, 1930, ["Many palms", "become one"], 9.4 if tall else 23, colours["one"])
+    over += say(500, 2036, ["The calm middle is the short way up.", "Nothing ever closes."], 9.4 if tall else 22)
+    look = dict(ac="#ffe2a0", ob="#ffe9ae", ot="#241400", pb="#14192c", pl="#cfe0f5", ft="#ffffff", ln="#ffffff")
+    return _result("palms", w, h, boxes, {}, edges, art, over, look, wedges=wedges, min=0.76)
+
+
 # ------------------------------------------------------------ the shapes in hooks/tree_figures.py
 
 NARROW = dict(TALL, w=84, font=9.4, name=12.5)  # four columns on a phone
@@ -1623,6 +1995,11 @@ SHAPES = {
     "Invincible Heavy Crashing Wave": (_sea, (SEA_WIDE, SEA_TALL), False),
     "Flying Snow": (_flake, (FLAKE_NODES,), False),
     "Diamond Soul": (_shard, (SHARD_NODES,), False),
+
+
+    "Pattram Sword Hand": (_oak, (OAK,), False),
+    "Leisure Kicks": (_stairs, (STAIRS,), False),
+    "Empty Palms": (_palms, (PALMS,), False),
 }
 
 

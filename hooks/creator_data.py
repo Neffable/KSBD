@@ -103,7 +103,7 @@ OWN_WORDS = {
     "Twenty Five Purities Path": r"\bClarity\b|\bthe eye\b|\bclear moment\b|\bStill Water\b",
 }
 # ...and these, which name such a thing but do something without it too
-OWN_NOT = {"Kettle Body", "Thirty Thousand Years", "High Ground Always", "Fingertip Push", "Nowhere to Hide", "Spin Step", "Past Your Ear", "Will in the Bullet"}
+OWN_NOT = {"Thirty Thousand Years", "Flicker Kick", "Den of Sin", "Kettle Body", "High Ground Always", "Fingertip Push", "Nowhere to Hide", "Spin Step", "Past Your Ear", "Will in the Bullet"}
 
 
 def own_form(tree, form, node):
@@ -431,7 +431,8 @@ FIRST_ELEMENT, ELEMENTS = "Your first element", {"Any two elements": 2, "All fiv
 # next one in, and the innermost ring is all keystones. A side trip hangs off the Form.
 RING = re.compile(r"^\*\*(Ring|Side trip): (.+?)\*\*(?: \((.+?)\))?\.( Every ability on this ring is a keystone\.)?$", re.M)
 # Crashing Wave has currents (styles.md#the-currents): they meet and split, and one of the four has no keystone.
-CURRENT = re.compile(r"^\*\*Current: (.+?)\*\*(?: \((.+?)\))?\.(?: Keystone \*\*(.+?)\*\*\.)?$", re.M)
+# Pattram Sword Hand has the limbs of an oak (styles.md#the-oak), and three of its six have none.
+CURRENT = re.compile(r"^\*\*(?:Current|Limb): (.+?)\*\*(?: \((.+?)\))?\.(?: Keystone \*\*(.+?)\*\*\.)?$", re.M)
 # Krayu Mat is a way out (styles.md#the-way-out): three stages one above the other, two wings beside each, and
 # Aguray Mat, whose last node needs any three of the others. The first node of a wing opens it, and so does the flower.
 PATH = re.compile(r"^\*\*Path: (.+?)\*\*(?: \((.+?)\))?\.(?: Keystone \*\*(.+?)\*\*\.|( Keystones at Tier IV\.))?$", re.M)
@@ -563,14 +564,15 @@ def parse_trees(docs, fname, kind):
             if n["type"] == "Upgrade" and kinds.get(n["upgrades"]) not in (None, "Passive", "Interrupt", "Upgrade"):
                 n.pop("own", None)
         t["branches"], t["nodes"] = branches, nodes
-        wants = r"needs ([^)]+)" if side or t.get("wings") else r"(\w+) keystones?(?: and the tricks of (?:six) clans)?"
+        named = "**Capstone (Tier V, needs " in body  # it names the nodes that open it: the companion arts, Krayu Mat, Leisure Kicks
+        wants = r"needs ([^)]+)" if named else r"(\w+) keystones?(?: and the tricks of (?:six) clans)?"
         cm = re.search(r"^\*\*Capstone \(Tier V, " + wants + r"\):\*\*\s+\*\*(.+?)\*\*(?: · ([A-Za-z +]+))?:\s*(.*)$", body, flags=re.M)
-        _need(cm and (side or t.get("wings") or cm.group(1) in COUNTS), where, "the capstone")
+        _need(cm and (named or cm.group(1) in COUNTS), where, "the capstone")
         _need(cm.group(3) is None or slot_ok(cm.group(3)), where, "the capstone's turn slot")
-        t["capstone"] = {"name": plain(cm.group(2)), "text": plain(cm.group(4)), "keys": 0 if side or t.get("wings") else COUNTS[cm.group(1)], "slot": cm.group(3)}
+        t["capstone"] = {"name": plain(cm.group(2)), "text": plain(cm.group(4)), "keys": 0 if named else COUNTS[cm.group(1)], "slot": cm.group(3)}
         if web:
             t["capstone"]["clans"] = 6
-        if side:
+        if named and not t.get("wings"):
             t["capstone"]["needs"] = _needs(cm.group(1))
         if t.get("wings"):
             last = re.match(r"(.+) and any five wings$", cm.group(1))
@@ -1046,7 +1048,7 @@ def _compact_layout(L, shapes, name=""):
     }
     if L.get("shape"):  # a tree with a picture of its own
         out.update(shape=L["shape"], look=shapes.css_vars(L["look"]), disc=L["disc"], names=L["names"], min=L["min"],
-                   wedges=L.get("wedges"), art=_art_link(L, name) if L["shape"] in ("figure", "flake", "slash") else L["art"], over=L["over"], marks=[[k, r(x), r(y)] for k, x, y in L["marks"]])
+                   wedges=L.get("wedges"), art=_art_link(L, name) if L["shape"] in ("figure", "flake", "slash", "oak") else L["art"], over=L["over"], marks=[[k, r(x), r(y)] for k, x, y in L["marks"]])
         if L.get("inside"):
             out["inside"] = L["inside"]
     return out

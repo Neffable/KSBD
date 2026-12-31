@@ -649,8 +649,8 @@
 .kc-map.wedges .wg.key { stroke: #e6bb58; stroke-width: 2.8; }
 .kc-map.wedges .wg.open { fill: color-mix(in srgb, var(--wf) 82%, #e6bb58); }
 .kc-map.wedges .wg.own { fill: #b26f12; stroke: #ffd98a; stroke-width: 3; }
-.kc-map.wedges:is(.point, .angel, .moon, .shard) .wg.own { fill: var(--s-ob); }
-#ksbd-creator .kc-map.wedges:is(.point, .angel, .moon, .shard) .kc-mnode.own { color: var(--s-ot); }
+.kc-map.wedges:is(.point, .angel, .moon, .oak, .stairs, .palms, .shard) .wg.own { fill: var(--s-ob); }
+#ksbd-creator .kc-map.wedges:is(.point, .angel, .moon, .oak, .stairs, .palms, .shard) .kc-mnode.own { color: var(--s-ot); }
 .kc-map.wedges.shard .wg:not(.key, .own) { stroke: var(--s-pl); }
 .kc-map.wedges .wg:hover { stroke: #fff3cf; }
 /* pieces that are pictures themselves (Vertigo Bullet's cartridges): the shape over one only takes the tap and shows its state */
