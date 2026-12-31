@@ -1,2 +1,2 @@
 ## Rules
-- The color key at the bottom of the Sword Law tree is gone. Each ability still shows its column's color, and its text names the column.
+- The Sword Law tree has less writing on it: the color key at the bottom and the line under *The Nameless Technique* are gone. Each ability still shows its column's color.
