@@ -127,11 +127,15 @@ def draw_shape(t, L):
     for _, x, y in L["marks"]:
         o.append(f'<circle cx="{x:.0f}" cy="{y:.0f}" r="{4.5 if small else 8}" fill="#2b2318" stroke="#0f1311" stroke-width="2"/>')
     o.append(L["over"])
-    for key, (d, fs, lines, fill) in (L.get("wedges") or {}).items():
-        b = L["boxes"][key]
-        o.append(f'<path d="{d}" fill="{fill}" stroke="{"none" if L["shape"] == "fire" and key not in ("root", "cap") else GOLD if b["label"] else C["pl"]}" stroke-width="{(1.2 if small else 2) * (1.4 if b["label"] else 1)}"/>')
+    for key, (d, fs, lines, fill, *pic) in (L.get("wedges") or {}).items():
+        b, halo = L["boxes"][key], ""
+        if pic:  # the piece is a picture itself: its name is written over it
+            o += pic
+            halo = f' stroke="#0c0e12" stroke-width="{fs * 0.3:.1f}" stroke-linejoin="round" paint-order="stroke"'
+        else:
+            o.append(f'<path d="{d}" fill="{fill}" stroke="{"none" if L["shape"] == "fire" and key not in ("root", "cap") else GOLD if b["label"] else C["pl"]}" stroke-width="{(1.2 if small else 2) * (1.4 if b["label"] else 1)}"/>')
         for i, ln in enumerate(lines):
-            o.append(f'<text x="{b["x"] + b["w"] / 2:.1f}" y="{b["y"] + 1 + fs * (1.16 * i + .93):.1f}" text-anchor="middle" font-size="{fs}" font-weight="700" fill="{"#fff" if key == "cap" and L["shape"] != "fire" else C["ft"]}">{escape(ln)}</text>')
+            o.append(f'<text x="{b["x"] + b["w"] / 2:.1f}" y="{b["y"] + 1 + fs * (1.16 * i + .93):.1f}" text-anchor="middle" font-size="{fs}" font-weight="700"{halo} fill="{"#1c0f00" if fill.startswith("#fff") else "#fff" if key == "cap" and L["shape"] != "fire" else C["ft"]}">{escape(ln)}</text>')
     if L.get("wedges"):  # the Tiers and the labels go over the pieces
         o.append(L["over"])
         return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" '

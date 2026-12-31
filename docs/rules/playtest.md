@@ -4207,6 +4207,35 @@ Wins in 100, in the same fights. Each fighter fought 1,500 times in each kind of
 
 `python3 tools/combat-sim/howl_moon.py 1500` runs the table for both trees. `howl.py` still plays the branches one by one.
 
+## Vertigo Bullet as a spiral
+
+On 31 December 2026 [Vertigo Bullet](styles.md#vertigo-bullet) became three grooves that spiral out from the gun. Each ability opens the next on its groove, the first two on each groove also open one on the groove beside it, and any one keystone opens the capstone. Of its 36 abilities 18 are left: twelve went into others and six are gone. That gives more for the same XP, so the test compares fighters with the same XP: 12, 20, 37, 55 and 76 at Tiers I to V, with the Form.
+
+Wins in 100, in the same fights. Each fighter fought 900 times in each kind of fight, which is good to about 2 points.
+
+| Fighter | Party I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| Gold first, now | 53 | 67 | 69 | 77 | 88 |
+| The Gun Is a Fist branch, before | 56 | 68 | 64 | 70 | 85 |
+| Teal first, now | 56 | 66 | 69 | 76 | 88 |
+| Which Way Is Up branch, before | 57 | 67 | 64 | 71 | 86 |
+| Red first, now | 54 | 66 | 69 | 81 | 93 |
+| A Bullet with a Will branch, before | 54 | 69 | 72 | 76 | 89 |
+| Red, then a ricochet into gold, now | 55 | 66 | 75 | 82 | 91 |
+| The best mix of branches, before | 60 | 69 | 70 | 78 | 90 |
+| Sword Law | 68 | 73 | 71 | 72 | 85 |
+| Art of Cutting | 57 | 68 | 76 | 78 | 97 |
+
+- **The best way out is about as strong as the best mix was.** It's within 5 points at every Tier: 5 behind at Tier I, 5 ahead at Tier III and 4 ahead at Tier IV.
+- **Every groove alone beats its old branch at Tiers IV and V,** by 2 to 7 points.
+- **Fighting alone,** the best way out wins 75, 85, 86, 99 and 100 in 100, against 77, 86, 87, 92 and 98 before.
+- **Two abilities were too strong to fold in.** *Say It and Fire* gave red 4 points more, so it's gone. *Through One, Into the Next* gave 3 more on a Tier I ability, so it went into *Will in the Bullet*.
+- **What to lower first.** If red runs away with your fights, take the curse off *Bullet Meets Bullet* at any distance but Close.
+- **The quickest way to the capstone is 40 XP** with the Form, or 32 with a ricochet (49 before).
+- **Not played by the script:** pushes, cover, *Round the Corner*'s curve, *Faster Than the Fist* and the capstone.
+
+`python3 tools/combat-sim/vertigo_spiral.py 900` runs the table for both trees. `vertigo.py` still plays the branches one by one.
+
 ## Flying Snow as a snowflake
 
 On 31 December 2026 the three branches of [Flying Snow](styles.md#flying-snow) became [a snowflake](styles/flying-snow.md#the-snowflake): six arms of four abilities round the Form, joined by a ring at Tier II. Of its 31 abilities 24 are left. Five went into others and two are gone. Three got stronger to become keystones: *Light Again*, *Storm Rider* and *Laughing All the Way*.
@@ -4269,6 +4298,33 @@ Wins in 100, in the fights of *Demon Flips the Cart, tidied up*. Each figure com
 - **Not played by the script:** *Steam Cloud*, *Last Meal*'s explosion and the capstone.
 
 `python3 tools/combat-sim/demon_fire.py 800` runs the table for both trees. `demon.py` still plays the old branches one by one.
+
+## Sword Souls as a rain of swords
+
+On 31 December 2026 [Sword Souls](styles.md#sword-souls) became [one sword that comes down as thousands](styles/sword-souls.md#the-rain): four swords at Tier I, five at Tier II, six at Tier III and three great ones at Tier IV, each opened by a sword just above it. Of its 36 abilities 18 are left: eleven went into others and seven are gone. That gives more for the same XP, so the test compares fighters with the same XP: 12, 20, 37, 55 and 76 at Tiers I to V, with the Form.
+
+Wins in 100, in the same fights. Each fighter fought 1,300 times in each kind of fight, which is good to about 2 points.
+
+| Fighter | Party I | II | III | IV | V | Alone I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Red first, now | 57 | 67 | 68 | 74 | 89 | 80 | 75 | 74 | 81 | 93 |
+| Blood Sated branch, before | 58 | 68 | 71 | 72 | 84 | 80 | 77 | 81 | 83 | 86 |
+| Gold first, now | 59 | 67 | 68 | 76 | 91 | 82 | 75 | 84 | 87 | 94 |
+| Command branch, before | 59 | 68 | 69 | 74 | 83 | 81 | 78 | 84 | 87 | 86 |
+| Blue first, now | 56 | 66 | 70 | 80 | 92 | 79 | 79 | 91 | 95 | 97 |
+| Edges Turn From Flesh branch, before | 55 | 64 | 71 | 77 | 89 | 78 | 76 | 86 | 93 | 96 |
+| Blue, then gold, now | 58 | 65 | 75 | 85 | 91 | 79 | 78 | 91 | 96 | 97 |
+| The best mix of branches, before | 58 | 67 | 69 | 82 | 90 | 83 | 81 | 88 | 95 | 96 |
+| Sword Law | 66 | 74 | 71 | 70 | 85 | 87 | 83 | 83 | 82 | 89 |
+| Art of Cutting | 57 | 69 | 76 | 78 | 97 | 74 | 77 | 86 | 85 | 98 |
+
+- **The best way down is about as strong as the best mix was.** In a party it's level at Tiers I, II and V, and 3 to 6 ahead at Tiers III and IV.
+- **Blue, then gold, is the strongest at Tier IV.** It joins *Turn All Edges* to the full storm. If that's too much at your table, let *Blades in Orbit* wait until Tier V to reach a foe at Short. That took about 3 off.
+- **Red first is the weakest at Tier III,** 3 behind in a party and 7 behind alone. It leans on *Wreck the Ground*, which the script can't play.
+- **The quickest way to the capstone is 43 XP** with the Form (50 before).
+- **Not played by the script:** *Drive Into the Sea*, *Crushing Weight*, flying, pushes, hazards, extra reach, being Sealed or Disarmed, and the capstone's Strike.
+
+`python3 tools/combat-sim/sword_rain.py 1300` runs the table for both trees. `sword_souls.py` still plays the branches one by one.
 
 ## Clashes without Tier
 
@@ -4462,6 +4518,181 @@ The same test as [the tidy-up](#five-elements-tidied-up): how many more fights i
 python3 tools/combat-sim/five_elements.py 400 45 alone
 ```
 
+## Fierce Horse Soul as three chains
+
+On 31 December 2026 [Fierce Horse Soul](styles.md#fierce-horse-soul) was redrawn as three chains on one Quarry. Its ten abilities, their Tiers and their costs are the same. What changed is what opens the *Evil-Quelling Fist*: any whole chain, where it used to take *Hardship* and one of two other links. Its run-up now stores breath for that one blow even without *Store the Breath*.
+
+A hunter with each chain was played against one who spent the same XP on their main style only. Wins in 100.
+
+| | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| **Party:** main style only | 62 | 69 | 65 | 70 | 82 |
+| Party: the Chase, then the Fist | 63 | 69 | 65 | 71 | 82 |
+| Party: the Arrest, then the Fist | 62 | 69 | 64 | 70 | 83 |
+| Party: the Long Breath, then the Fist | 62 | 70 | 64 | 70 | 82 |
+| **Alone:** main style only | 74 | 73 | 66 | 64 | 62 |
+| Alone: the Chase, then the Fist | 74 | 73 | 66 | 64 | 61 |
+| Alone: the Arrest, then the Fist | 74 | 71 | 65 | 67 | 65 |
+| Alone: the Long Breath, then the Fist | 77 | 75 | 69 | 68 | 66 |
+| **Against a Legend:** main style only | 13 | 57 | 73 | 48 | 58 |
+| Legend: the Chase, then the Fist | 13 | 57 | 73 | 50 | 60 |
+| Legend: the Arrest, then the Fist | 13 | 55 | 76 | 56 | 68 |
+| Legend: the Long Breath, then the Fist | 16 | 64 | 77 | 58 | 67 |
+
+- **In a party it's level** with putting the XP into your main style, whichever chain you climb.
+- **It shines against one big foe,** up to 10 fights in 100 better at Tiers IV and V. That's what the art is for.
+- **The Long Breath is the best chain alone,** by up to 4.
+- **First thing to change,** if it's too strong against Legends: let the Fist need two whole chains.
+
+`tools/combat-sim/chains.py` runs it.
+
+## Shivering Arrow as a drawn bow
+
+On 31 December 2026 the three branches of [Shivering Arrow](styles.md#shivering-arrow) became [a bow with four strings](styles/shivering-arrow.md#the-drawn-bow), with a left hand and a right hand on each. Of its 35 abilities 20 are left. The others went into those or are gone.
+
+The three ways most people would pull it were played against the old branches with the same XP: 12, 20, 37, 55 and 76 at Tiers I to V, with the Form. Nobody shoots at Close. Wins in 100, over 400 party fights and 700 fights alone of each kind.
+
+| Party | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| Long draw, the bow | 57 | 68 | 65 | 77 | 87 |
+| Long draw, the branches | 56 | 65 | 65 | 68 | 90 |
+| Judgment, the bow | 57 | 67 | 72 | 77 | 88 |
+| Judgment, the branches | 58 | 67 | 67 | 70 | 83 |
+| Quick shots, the bow | 53 | 74 | 81 | 85 | 95 |
+| Quick shots, the branches | 55 | 70 | 78 | 80 | 95 |
+| Sword Law, to compare | 64 | 71 | 72 | 72 | 85 |
+
+| Alone | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| Long draw, the bow | 64 | 65 | 57 | 79 | 72 |
+| Long draw, the branches | 62 | 55 | 62 | 55 | 67 |
+| Judgment, the bow | 71 | 73 | 73 | 77 | 74 |
+| Judgment, the branches | 69 | 73 | 65 | 56 | 48 |
+| Quick shots, the bow | 58 | 75 | 76 | 80 | 79 |
+| Quick shots, the branches | 58 | 64 | 75 | 76 | 81 |
+| Sword Law, to compare | 80 | 77 | 76 | 69 | 70 |
+
+- **Quick shots are still the strongest way to shoot in a party,** as they were before.
+- **The step back is what keeps a long draw going alone.** Without the last sentence of *Hold the Draw*, the long draw wins 62, 55, 44, 58 and 56.
+- **You're still exposed while you draw.** The step back takes your free move, and a hard hit still costs you Hold.
+- **Judging is worth it alone at last,** from Tier III on.
+- **The quickest way to the capstone is 53 XP** with the Form: one ability with each hand on every string.
+- **Not played by the script:** the capstone, *Nowhere to Hide*'s hidden arrow, walls and height.
+
+`python3 tools/combat-sim/bow.py 400 near=1 steps=1` runs both trees.
+
+## Rider as a figure of eight
+
+On 31 December 2026 the three branches of [Rider of the Endless Path](styles.md#rider-of-the-endless-path) became [a road like an 8](styles/rider-of-the-endless-path.md#the-figure-of-eight): the rider's loop above, the mount's loop below, and the Form where they cross. 24 abilities are left. The others went into those or are gone.
+
+Each way round each loop was played against the old branches with the same XP. Wins in 100, over 900 fights of each kind.
+
+| Party | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| The Lance first | 62 | 71 | 70 | 73 | 84 |
+| The Reins first | 59 | 69 | 69 | 72 | 82 |
+| The Bond first | 63 | 71 | 69 | 72 | 81 |
+| The Wild first | 65 | 70 | 66 | 75 | 87 |
+| The Lance and the Bond together | 64 | 73 | 71 | 74 | 87 |
+| Best mix of the branches | 66 | 73 | 73 | 74 | 86 |
+| Sword Law, to compare | 68 | 73 | 71 | 72 | 85 |
+
+| Alone | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| The Lance first | 72 | 76 | 70 | 67 | 58 |
+| The Reins first | 65 | 69 | 63 | 54 | 45 |
+| The Bond first | 73 | 75 | 67 | 58 | 44 |
+| The Wild first | 71 | 77 | 63 | 70 | 58 |
+| The Lance and the Bond together | 76 | 80 | 74 | 70 | 64 |
+| Best mix of the branches | 77 | 78 | 76 | 70 | 63 |
+| Sword Law, to compare | 77 | 75 | 66 | 55 | 46 |
+
+- **The strongest rider is no stronger than before,** in a party or alone.
+- **Any of the four ways is good enough in a party.** They end up within 6 of each other.
+- **A bit of both loops is better than one loop alone,** which is the point of the style: on foot you're half of yourself.
+- **The Reins and the Bond are weakest alone at Tier V,** level with Sword Law.
+- **The quickest way to the capstone is 53 XP** with the Form: once round each loop.
+- **Not played by the script:** distances, walls, Prone, *Ride Them Under* and the capstone.
+
+`tools/combat-sim/endless.py` runs both.
+
+## Pattram Sword Hand as an oak
+
+On 31 December 2026 [Pattram Sword Hand](styles.md#pattram-sword-hand) became an oak with three pairs of limbs, one pair for each breath. Of its 32 abilities 20 are left: ten went into others and two are gone. The test compares fighters with the same XP: 12, 20, 37, 55 and 76 at Tiers I to V, with the Form and Might 3.
+
+Wins in 100. Each fighter fought 900 times in each kind of fight, which is good to about 2 points.
+
+| Fighter | Party I | II | III | IV | V | Alone I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| First breath, left | 64 | 70 | 72 | 72 | 83 | 73 | 73 | 88 | 63 | 79 |
+| Killing School branch, before | 64 | 73 | 72 | 74 | 80 | 73 | 74 | 88 | 83 | 69 |
+| First breath, right | 64 | 72 | 70 | 70 | 82 | 72 | 73 | 79 | 65 | 72 |
+| Edge of the Hand branch, before | 65 | 69 | 66 | 69 | 82 | 72 | 69 | 67 | 62 | 70 |
+| Second breath | 64 | 68 | 70 | 76 | 80 | 70 | 69 | 87 | 86 | 72 |
+| Last breath | 64 | 70 | 70 | 74 | 82 | 74 | 72 | 86 | 85 | 85 |
+| Low Oak branch, before | 63 | 70 | 67 | 72 | 85 | 73 | 73 | 83 | 82 | 86 |
+| First breath, then last | 65 | 73 | 72 | 75 | 86 | 77 | 78 | 90 | 87 | 89 |
+| Sword Law | 68 | 73 | 71 | 72 | 85 | 87 | 84 | 83 | 82 | 89 |
+
+- **It's level with the old tree** in a party.
+- **Alone, buying breath back matters most.** At Tier IV a fighter with only the first breath's limbs wins 63 to 65, because *Sever Rock* burns two breaths and nobody else can finish the fight. The old Edge of the Hand had the same problem. If that's too low at the table, let *Sever Rock* cost one breath (not tested).
+- **The quickest way to the capstone is 46 XP** with the Form (50 before). The whole tree is 102.
+- **Not played by the script:** features, *Disarming Chop*, *Killer's Stare*, *Last Strength* and being Immobile.
+
+`python3 tools/combat-sim/pattram_oak.py 900` runs the table for both trees. `pattram.py` still plays the old branches one by one.
+
+## Leisure Kicks as a staircase
+
+On 31 December 2026 [Leisure Kicks](styles.md#leisure-kicks) became one staircase of 18 steps, where every step opens the next two. It had 38 abilities before: 17 went into others and three are gone. The test compares fighters with the same XP: 12, 20, 37, 55 and 76 at Tiers I to V, with the Form.
+
+Wins in 100 for a party of four with one Leisure Kicks fighter. Each fighter fought 900 times in each kind of fight, which is good to about 2 points.
+
+| Fighter | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| Red and gold steps | 57 | 68 | 68 | 77 | 88 |
+| Violet and gold steps | 57 | 71 | 74 | 77 | 89 |
+| Red and violet steps | 56 | 69 | 72 | 79 | 89 |
+| A mix of all three | 58 | 70 | 73 | 78 | 91 |
+| Faster Than the Eye branch, before | 55 | 67 | 68 | 75 | 86 |
+| Den of Sin branch, before | 57 | 70 | 71 | 73 | 87 |
+| Unworthy of My Fists branch, before | 56 | 64 | 67 | 73 | 85 |
+| Sword Law | 68 | 73 | 71 | 72 | 85 |
+
+- **Any two colours work.** The routes are within 6 of each other at every Tier. Red and gold is the lowest at Tier III.
+- **It's level with the old tree up to Tier III**, and about 2 to 4 better at Tiers IV and V.
+- **Alone,** the new routes win 88 to 95 at Tier IV and 92 to 96 at Tier V. The old branches won 87 to 92 and 89 to 92.
+- **If it's too strong at the table,** the first thing to trim is *Is That All?*, which holds three old abilities.
+- **The quickest way to the capstone is 50 XP** with the Form, as before. The whole tree is 94.
+- **Not played by the script:** where people stand, being Prone, Halo and the capstone.
+
+`python3 tools/combat-sim/leisure_stairs.py 900` runs the table for both trees.
+
+## Empty Palms, one and many
+
+On 31 December 2026 [Empty Palms](styles.md#empty-palms) took the shape of open hands: one palm that becomes many on the left, many that become one on the right, and a calm middle. Of its 37 abilities 20 are left: 15 went into others and two are gone. The test compares fighters with the same XP: 12, 20, 37, 55 and 76 at Tiers I to V, with the Form.
+
+Wins in 100 for a party of four with one Empty Palms fighter. Each fighter fought 900 times in each kind of fight, which is good to about 2 points.
+
+| Fighter | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| Left: many palms | 63 | 76 | 74 | 79 | 92 |
+| Many Palms branch, before | 61 | 71 | 73 | 78 | 89 |
+| Right: the great palm | 58 | 67 | 76 | 81 | 90 |
+| The Great Palm branch, before | 60 | 69 | 69 | 72 | 87 |
+| Middle: calm | 64 | 72 | 72 | 83 | 91 |
+| Trigram Mantra branch, before | 60 | 68 | 72 | 77 | 88 |
+| Calm, then the great palm | 61 | 69 | 75 | 80 | 91 |
+| Sword Law | 68 | 73 | 71 | 72 | 85 |
+
+- **The left and the middle are up to 6 better than before**, and the great palm up to 9 better from Tier III, where it was weakest.
+- **Alone, the great palm gains most.** From Tier III to V it wins 88 to 93, and it won 70 to 80 before. The left and the middle are within 6 of the old branches.
+- **The weakest route skips the parry.** Both sides and nothing from the middle wins only 62 at Tier III and 67 at Tier IV in a party.
+- **If it's too strong at the table,** the first thing to trim is *Emptiness* opening *YISUN's Open Palm*.
+- **The quickest way to the capstone is 38 XP** with the Form (47 before), through *Emptiness*. The whole tree is 101. Humans and devils pay 1 XP more an ability.
+- **Not played by the script:** pushes, movement, cover, flyers, being Prone and the capstone.
+
+`python3 tools/combat-sim/empty_palms_hands.py 900` runs the table for both trees.
+
 ## Areas against mobs
 
 Until 30 December 2026 an area Strike dealt half damage to a mob, like to anyone else, and took one extra body. A strong Strike at one foe then killed more of a mob than a Wide Arc did. Now a hero's area Strikes deal full damage to mobs, and *Grass Before the Scythe*, which used to do that for Wide Arc, takes one more body from each mob instead.
@@ -4483,6 +4714,45 @@ How often the party wins, before and after, with one fighter of the style (2,500
 MOBS=half python3 tools/combat-sim/sword_law.py 1500 12345 horde
 python3 tools/combat-sim/level.py try 'area_mobs=half' 'area_mobs=full' 'Red Hand' --fights 5120
 ```
+
+## Diamond Soul as a shard
+
+On 31 December 2026 the three branches of [Diamond Soul](styles.md#diamond-soul) became [a shard](styles/diamond-soul.md#the-shard): 19 facets, and each opens every facet it touches. It had 34 abilities. Most of the ones that went are part of another ability now, often from a later Tier.
+
+Four ways of buying through the shard were played against four through the old branches, with the same XP: 12, 20, 37, 55 and 76 at Tiers I to V, with the Form. Wins in 100, in the same 1,000 fights of each kind at each Tier. Differences of 2 or 3 points are mostly luck.
+
+| In a party | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| Shard, left face first | 55 | 66 | 75 | 77 | 87 |
+| Shard, middle face first | 62 | 76 | 67 | 74 | 88 |
+| Shard, right face first | 62 | 76 | 77 | 79 | 87 |
+| Shard, left and right | 62 | 78 | 74 | 76 | 89 |
+| Branches, Worldstone Body | 53 | 62 | 75 | 78 | 87 |
+| Branches, The Vessel | 56 | 66 | 68 | 73 | 86 |
+| Branches, Thrown Hardness | 62 | 75 | 73 | 76 | 86 |
+| Branches, a mix | 60 | 79 | 75 | 75 | 85 |
+| Sword Law | 66 | 74 | 71 | 71 | 85 |
+
+| Alone | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| Shard, left face first | 63 | 73 | 84 | 90 | 93 |
+| Shard, middle face first | 80 | 80 | 71 | 84 | 90 |
+| Shard, right face first | 80 | 79 | 82 | 87 | 85 |
+| Shard, left and right | 80 | 84 | 82 | 86 | 91 |
+| Branches, Worldstone Body | 65 | 59 | 81 | 88 | 84 |
+| Branches, The Vessel | 69 | 72 | 74 | 84 | 93 |
+| Branches, Thrown Hardness | 78 | 80 | 73 | 75 | 79 |
+| Branches, a mix | 79 | 84 | 83 | 87 | 82 |
+| Sword Law | 85 | 83 | 84 | 82 | 89 |
+
+- **The best way through is about as strong as before.** What went up is the weaker ways, because every facet leads somewhere useful.
+- **The right face was trimmed at Tier IV.** It won 88 fights in 100 alone there, against 75 for the old *Thrown Hardness*. Now *Unbreakable* hurts whoever hit you only from Tier V. That left 87. Over 3,000 fights it's 85 against 77, and level with the old *Worldstone Body* at 88.
+- **What's left of that lead is *Unbreakable* itself.** The right face can reach it by Tier IV now. Without it the right face wins 77, the same as before.
+- **The quickest way to the capstone is 41 XP** with the Form. It was 53.
+- **Not played by the script:** distance, pushes, statuses on heroes, *Shatter the Blade* and the capstone. So *Clear Stone*, *Steady Hand*, *Cut From One Stone* and *Weight of the World* are worth more than it shows.
+- **First thing to change.** If the right face is still too strong alone, cut the damage *Unbreakable* stops before anything in the face itself.
+
+`python3 tools/combat-sim/diamond_shard.py 1000` runs the table for both trees. `diamond_soul.py` still plays the branches.
 
 ## Still to test
 

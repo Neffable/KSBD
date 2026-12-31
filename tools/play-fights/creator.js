@@ -103,15 +103,21 @@ const srv = http.createServer((q, s) => {
     }, [nodes, form, loadout, more]);
     await p.reload(); await p.waitForTimeout(300);
     await p.locator('#ksbd-creator .kc-step').nth(1).click(); // any press saves the build as the page now reads it
-    const out = await p.evaluate(key => { const s = JSON.parse(localStorage[key]), h = Object.values(JSON.parse(localStorage['ksbd-play-roster-v1'] || '{}')).find(x => x.name === 'Old Hand'); return { nodes: s.nodes, form: s.form, loadout: s.loadout, newRoads: s.newRoads, newWeb: s.newWeb, newRings: s.newRings, newSea: s.newSea, newPoint: s.newPoint, newWings: s.newWings, newMoon: s.newMoon, newFire: s.newFire, newFlake: s.newFlake, play: h && { form: h.form, clan: h.clan, abil: h.abil, actions: h.plan.actions.map(x => x.name) } }; }, key);
+    const out = await p.evaluate(key => { const s = JSON.parse(localStorage[key]), h = Object.values(JSON.parse(localStorage['ksbd-play-roster-v1'] || '{}')).find(x => x.name === 'Old Hand'); return { nodes: s.nodes, form: s.form, loadout: s.loadout, newRoads: s.newRoads, newWeb: s.newWeb, newRings: s.newRings, newSea: s.newSea, newPoint: s.newPoint, newWings: s.newWings, newMoon: s.newMoon, newFire: s.newFire, newFlake: s.newFlake, newOak: s.newOak, newSpiral: s.newSpiral, newBow: s.newBow, newEight: s.newEight, oldFist: s.oldFist, newRain: s.newRain, newStairs: s.newStairs, newPalms: s.newPalms, newShard: s.newShard, play: h && { form: h.form, clan: h.clan, abil: h.abil, actions: h.plan.actions.map(x => x.name) } }; }, key);
     await c.close(); return out;
   };
   const full = ['root', 'Chariot Sprint', 'Never Tires', 'Run It Down', 'Herd Sense', 'Close and Pin', 'Without Harm', 'Quelling Finger', 'Quarry Taken', 'Constitution', 'Hardship', 'Store the Breath', 'Evil-Quelling Fist', 'cap'];
   const kept = ['root', 'Unlimited Chariot', 'Run It Down', 'Close and Pin', 'Without Harm', 'Hardship', 'Store the Breath', 'Evil-Quelling Fist', 'cap'];
-  let old = await oldSave({ [FHS]: full, 'Sword Law': ['root', 'Naked Instrument'] }, FHS, ['t:' + FHS + ':Close and Pin', 't:' + FHS + ':cap']);
+  let old = await oldSave({ [FHS]: full, 'Sword Law': ['root', 'Naked Instrument'] }, FHS, ['t:' + FHS + ':Close and Pin', 't:' + FHS + ':cap'], { chains: undefined });
   A.deepEqual(old.nodes[FHS], kept); A.equal(old.form, 'Sword Law'); A.deepEqual(old.loadout, []);
   A.equal(old.play.form, 'Law of Shape'); ['Close and Pin', 'Evil-Quelling Fist', 'The Ten-Thousand-Year Evil-Quelling Fist'].forEach(n => A(old.play.actions.includes(n), n + ' is ready without a loadout slot'));
-  old = await oldSave({ [FHS]: full }, FHS); // the only style they had
+  // the three chains (31 December 2026): a hunter who opened the Fist the old way keeps it, and still has it next time; a new one needs a whole chain
+  const HALF = ['root', 'Unlimited Chariot', 'Run It Down', 'Store the Breath', 'Hardship', 'Evil-Quelling Fist'];
+  old = await oldSave({ [FHS]: HALF, 'Sword Law': ['root'] }, 'Sword Law', [], { chains: undefined }); A.deepEqual(old.nodes[FHS], HALF); A.equal(old.oldFist, true);
+  old = await oldSave({ [FHS]: HALF, 'Sword Law': ['root'] }, 'Sword Law', [], { oldFist: true }); A.deepEqual(old.nodes[FHS], HALF);
+  A.deepEqual((await oldSave({ [FHS]: HALF, 'Sword Law': ['root'] }, 'Sword Law')).nodes[FHS], HALF.slice(0, 5));
+  old = await oldSave({ [FHS]: ['root', 'Store the Breath', 'Hardship', 'Breath Mends Body', 'Evil-Quelling Fist', 'cap'], 'Sword Law': ['root'] }, 'Sword Law'); A.equal(old.nodes[FHS].length, 6); A.equal(old.oldFist, false);
+  old = await oldSave({ [FHS]: full }, FHS, [], { chains: undefined }); // the only style they had
   A.deepEqual(old.nodes, { [FHS]: kept }); A.equal(old.form, '');
   old = await oldSave({ [FIVE]: ['root', 'Answer in Wood'], [FHS]: full, 'Sword Law': ['root'] }, 'Sword Law', [], { circle: 0 }); // one companion art each
   A.deepEqual(old.nodes, { [FIVE]: ['root'], 'Sword Law': ['root'] });
@@ -128,31 +134,43 @@ const srv = http.createServer((q, s) => {
   old = await oldSave({ [KM]: FLY }, KM, [], ANGEL); A.deepEqual(old.nodes[KM], FLY); A.equal(old.newWings, false); // four wings and the flower open the capstone
   old = await oldSave({ [KM]: FLY.filter(n => n !== 'Pyre') }, KM, [], ANGEL); A(!old.nodes[KM].includes('The Holy Plum Blossom') && !old.nodes[KM].includes('cap'), 'two petals open no flower, and four wings no capstone: ' + old.nodes[KM]);
   old = await oldSave({ [KM]: ['root', 'Descend Like Judgment', 'Burst the Seams', 'Six Wings'] }, KM, [], ANGEL); A.deepEqual(old.nodes[KM], ['root']); // no stage can be skipped
-  // Leisure Kicks tidied up (29 December 2026): two nodes have new names, two gambits became passives, and Sweep needs a kicking node now
-  const LK = 'Leisure Kicks';
-  old = await oldSave({ [LK]: ['root', 'Flicker Kick', 'Flicker Again', 'Is That All?', 'Hands in Sleeves', 'They All Saw That', 'Perhaps You Were Worthy', 'Sweep', 'Mock the Fallen', 'Laugh at Them', 'Shame'] }, LK, ['t:' + LK + ':Is That All?', 't:' + LK + ':Shame', 't:' + LK + ':Sweep']);
-  A.deepEqual(old.nodes[LK], ['root', 'Flicker Kick', 'Is That All?', 'Hands in Sleeves', 'They All Saw That', 'Not Worthy After All', 'Sweep', 'Mock the Fallen', 'Laugh at Them', 'Shame']); A.deepEqual(old.loadout, ['t:' + LK + ':Sweep']);
-  ['Shame', 'Is That All?', 'Not Worthy After All'].forEach(n => A(old.play.abil.includes(n), n + ' reaches play mode'));
+  // Leisure Kicks as a staircase (31 December 2026): the Form stays and the rest comes back once
+  const LK = 'Leisure Kicks', CLIMB = ['root', 'Flicker Kick', 'Long Legs', 'The Sleeve Falls Back', 'Two Kicks', 'Sweep', 'They All Saw That', 'Den of Sin', 'Heel on the Neck', 'Nobody Gets Up', 'Shame', 'cap'];
+  old = await oldSave({ [LK]: ['root', 'Flicker Kick', 'Two Kicks', 'Hands in Sleeves', 'Shame'] }, LK, ['t:' + LK + ':Two Kicks'], { stairs: undefined });
+  A.deepEqual(old.nodes[LK], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newStairs, true); A.equal(old.play.form, 'Beneath My Feet');
+  old = await oldSave({ [LK]: ['root'] }, LK, [], { stairs: undefined }); A.equal(old.newStairs, false);
+  old = await oldSave({ [LK]: CLIMB }, LK); A.deepEqual(old.nodes[LK], CLIMB); A.equal(old.newStairs, false); // over every other step, and Shame alone opens the door
+  A.deepEqual((await oldSave({ [LK]: CLIMB.filter(n => n !== 'Shame').concat('Rain of Heels') }, LK)).nodes[LK], CLIMB.filter(n => n !== 'Shame' && n !== 'cap').concat('Rain of Heels')); // Rain of Heels doesn't
+  A.deepEqual((await oldSave({ [LK]: ['root', 'Flicker Kick', 'Is That All?', 'The Sleeve Falls Back', 'Two Kicks'] }, LK)).nodes[LK], ['root', 'Flicker Kick', 'Is That All?']); // never over two
   const HC = 'Howl of the Cursed';
-  old = await oldSave({ [LK]: ['root', 'Hands in Sleeves', 'Sweep'] }, LK);
-  A.deepEqual(old.nodes[LK], ['root', 'Hands in Sleeves']); // its XP comes back
-  // Rider of the Endless Path tidied up the same day: two nodes became others, and one is part of No Fare, No Toll now
-  const RI = 'Rider of the Endless Path';
-  old = await oldSave({ [RI]: ['root', 'Between You and the Blade', 'Feed and Oil', 'Patch It Up', 'Stubborn Thing', 'Get Up, Old Friend', 'No Fare, No Toll', 'Every Gate Is Open', 'Couched Blow', 'Ram', 'Off Their Feet'] }, RI, ['t:' + RI + ':Get Up, Old Friend', 't:' + RI + ':Ram']);
-  A.deepEqual(old.nodes[RI], ['root', 'Between You and the Blade', 'Feed and Oil', 'Patch It Up', 'It Has a Temper', 'Not Without a Fight', 'No Fare, No Toll', 'Couched Blow', 'Ram', 'Into Each Other']); A.deepEqual(old.loadout, ['t:' + RI + ':Ram']);
-  // Vertigo Bullet tidied up (29 December 2026): Long Barrel and One Draw, One Shot have new names, and nobody loses a node they had
-  const VBT = 'Vertigo Bullet';
-  old = await oldSave({ [VBT]: ['root', 'Long Barrel', 'Call the Shot', 'Say It and Fire', 'Round the Corner', 'Through One, Into the Next', 'Fire Without Looking', 'One Draw, One Shot', 'Turn Them Round'] }, VBT, ['t:' + VBT + ':Turn Them Round', 't:' + VBT + ':Fire Without Looking']);
-  A.deepEqual(old.nodes[VBT], ['root', 'Round the Corner', 'Call the Shot', 'Say It and Fire', 'Through One, Into the Next', 'Fire Without Looking', 'Still in the Air', 'Turn Them Round']); // one copy of Round the Corner: the other's XP comes back
-  A.deepEqual(old.loadout, ['t:' + VBT + ':Turn Them Round', 't:' + VBT + ':Fire Without Looking']);
-  old = await oldSave({ [VBT]: ['root', 'Long Barrel', 'Bullet Meets Bullet'] }, VBT);
-  A.deepEqual(old.nodes[VBT], ['root', 'Round the Corner', 'Bullet Meets Bullet']);
+  // Empty Palms as open hands (31 December 2026): the Form stays, and so does Wisdom for Twenty Five Purities
+  const EP = 'Empty Palms', GATHER = ['root', 'Wisdom', 'Made for Monsters', 'Bell Across the Yard', 'Restraint', 'The Great Palm', 'Emptiness', "YISUN's Open Palm", 'Turn the Point', 'cap'];
+  old = await oldSave({ [EP]: ['root', 'Wisdom', 'Two Fingers', 'The Great Palm', "Ovis' Palm"] }, EP, ['t:' + EP + ":Ovis' Palm"], { palms: undefined });
+  A.deepEqual(old.nodes[EP], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newPalms, true); A.equal(old.play.form, 'Aligned Meridians');
+  old = await oldSave({ [EP]: ['root', 'Wisdom', 'Restraint'], 'Twenty Five Purities Path': ['root', 'Still Water', 'Font and Palm'] }, EP, [], { palms: undefined }); A.deepEqual(old.nodes[EP], ['root', 'Wisdom']);
+  old = await oldSave({ [EP]: ['root'] }, EP, [], { palms: undefined }); A.equal(old.newPalms, false);
+  old = await oldSave({ [EP]: GATHER }, EP); A.deepEqual(old.nodes[EP], GATHER); A.equal(old.newPalms, false); // the calm way up
+  A.deepEqual((await oldSave({ [EP]: ['root', 'Bell Across the Yard', 'The Great Palm', 'No Wasted Palm', 'Every Palm Lands'] }, EP)).nodes[EP], ['root', 'Bell Across the Yard', 'No Wasted Palm', 'Every Palm Lands']); // one palm beneath isn't enough on the right
+  // Rider of the Endless Path as a road like an 8, and Shivering Arrow as a bow (31 December 2026): an old rider or archer keeps the Form
+  // and what another tree needs, and gets the rest back, once
+  const RI = 'Rider of the Endless Path', SA = 'Shivering Arrow';
+  old = await oldSave({ [RI]: ['root', 'Between You and the Blade', 'Feed and Oil', 'Patch It Up', 'Stubborn Thing', 'Get Up, Old Friend', 'No Fare, No Toll', 'Couched Blow', 'Ram'] }, RI, ['t:' + RI + ':Ram'], { eight: undefined });
+  A.deepEqual(old.nodes[RI], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newEight, true); A.equal(old.play.form, 'Two Bodies, One Road');
+  old = await oldSave({ [RI]: ['root'] }, RI, [], { eight: undefined }); A.equal(old.newEight, false);
+  const LOOPS = ['root', 'Couched Blow', 'Full Tilt', 'Lance Through Plate', 'Off the Edge of the Map', 'Any Road Will Do', 'Ram', 'Ride Them Under', 'Nothing Kills It', 'cap']; // straight on, across a lane, and in from the other side
+  old = await oldSave({ [RI]: LOOPS }, RI, ['t:' + RI + ':Ram']); A.deepEqual(old.nodes[RI], LOOPS); A.deepEqual(old.loadout, ['t:' + RI + ':Ram']); A.equal(old.newEight, false);
+  A.deepEqual((await oldSave({ [RI]: ['root', 'Couched Blow', 'Full Tilt', 'Lance Through Plate', 'Run Them Down', 'Off the Edge of the Map', 'cap'] }, RI)).nodes[RI].includes('cap'), false); // one gold from each loop
+  old = await oldSave({ [SA]: ['root', 'Hold the Draw', 'Breath Held Long', 'Through Stone', 'Pin'] }, SA, ['t:' + SA + ':Pin'], { bow: undefined });
+  A.deepEqual(old.nodes[SA], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newBow, true); A.equal(old.play.form, 'Drawn Breath');
+  const STRINGS = ['root', 'Hold the Draw', "Peregrine's Eye", 'Pin', 'Through Stone', 'Blown Aside', "Tyrant's Bane", 'Over the Horizon', 'Seeking Flight', 'cap'];
+  old = await oldSave({ [SA]: STRINGS }, SA); A.deepEqual(old.nodes[SA], STRINGS); A.equal(old.newBow, false);
+  A.deepEqual((await oldSave({ [SA]: ['root', 'Hold the Draw', 'Quick Shot', 'Pin', 'Through Stone'] }, SA)).nodes[SA], ['root', 'Hold the Draw', 'Quick Shot']); // both hands, or the string stays where it is
   // Pilgrim Fist's roads (30 December 2026): an old pilgrim keeps the Form and what another tree needs, and picks their road again, once
-  const PF = 'Pilgrim Fist', KEPT = ['t:' + PF + ':Marching Song', 't:' + PF + ':Chorus'], SA = 'Shivering Arrow';
+  const PF = 'Pilgrim Fist', KEPT = ['t:' + PF + ':Marching Song', 't:' + PF + ':Chorus'];
   old = await oldSave({ [PF]: ['root', 'Marching Song', 'Steady Beat', 'Off the Beat', 'Chorus', 'Friend in Every Inn', 'Seen That Before', 'Get Back Up', 'Last One Standing'] }, PF, KEPT, { roads: undefined });
   A.deepEqual(old.nodes[PF], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newRoads, true); A.equal(old.play.form, 'Road Stance');
-  old = await oldSave({ [PF]: ['root', 'Favours Owed', 'Know the Style'], [SA]: ['root', 'Meditate First', 'Warden of the King\'s Road'] }, PF, [], { roads: undefined });
-  A.deepEqual(old.nodes, { [PF]: ['root', 'Useful News'], [SA]: ['root', 'Meditate First', 'Warden of the King\'s Road'] });
+  old = await oldSave({ [PF]: ['root', 'Marching Song', 'Warden\'s Song'], [SA]: ['root', 'Quick Shot', 'Thorned Arrow', 'Pin'] }, PF, [], { bow: undefined }); // an old archer who sings keeps what the song needs
+  A.deepEqual(old.nodes, { [PF]: ['root', 'Marching Song', 'Warden\'s Song'], [SA]: ['root', 'Quick Shot'] }); A.equal(old.newBow, true);
   old = await oldSave({ [PF]: ['root'] }, PF, [], { roads: undefined }); A.equal(old.newRoads, false); // nothing to say
   old = await oldSave({ [PF]: ['root', 'Marching Song', 'Road Songs', 'Steady Beat', 'Song of Winning', 'Chorus', 'cap'] }, PF, KEPT); // one keystone opens the capstone
   A.equal(old.nodes[PF].length, 7); A.deepEqual(old.loadout, KEPT); A.equal(old.newRoads, false);
@@ -187,24 +205,56 @@ const srv = http.createServer((q, s) => {
   A.deepEqual(old.nodes[HC], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newMoon, true); A.equal(old.play.form, 'Cursed Flesh');
   old = await oldSave({ [HC]: ['root'] }, HC, [], { moon: undefined }); A.equal(old.newMoon, false);
   old = await oldSave({ [HC]: ACROSS }, HC); A.deepEqual(old.nodes[HC], ACROSS); A.equal(old.newMoon, false); // two keystones open the capstone
+  // Vertigo Bullet as a spiral (31 December 2026): the same. A ricochet opens an ability on the next groove, and one keystone opens the capstone
+  const VBT = 'Vertigo Bullet', OUT = ['root', 'Round the Corner', "Juggler's Hands", 'Both Barrels', 'Point of Contact', 'cap'];
+  old = await oldSave({ [VBT]: ['root', 'Long Barrel', 'Call the Shot', 'Say It and Fire', 'Fire Without Looking'] }, VBT, ['t:' + VBT + ':Fire Without Looking'], { spiral: undefined });
+  A.deepEqual(old.nodes[VBT], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newSpiral, true); A.equal(old.play.form, 'Barrel to the Chest');
+  old = await oldSave({ [VBT]: ['root'] }, VBT, [], { spiral: undefined }); A.equal(old.newSpiral, false);
+  old = await oldSave({ [VBT]: OUT }, VBT); A.deepEqual(old.nodes[VBT].slice().sort(), OUT.slice().sort()); A.equal(old.newSpiral, false);
   A.deepEqual((await oldSave({ [HC]: ['root', 'Bad Blood', 'Pounce', 'Maul'] }, HC)).nodes[HC], ['root', 'Bad Blood']); // not joined
   // Flying Snow's snowflake (the same day): the Form stays, and so does what another tree needs
   const FS = 'Flying Snow', ARMS = ['root', 'Fingertip Push', 'High Ground Always', 'Leap the Field', 'Flight', 'Weightless Blade', 'Snow Settles', 'Light Again', 'cap'];
   old = await oldSave({ [FS]: ['root', 'On One Leaf', 'Snow Veil', 'Drift Aside', 'Hailstone', 'Descend'] }, FS, ['t:' + FS + ':Descend'], { flake: undefined });
   A.deepEqual(old.nodes[FS], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newFlake, true); A.equal(old.play.form, 'Light Body');
-  old = await oldSave({ [FS]: ['root', 'Fingertip Push', 'On One Leaf', 'Ride the Gust'], [LK]: ['root', 'Flicker Kick', 'Two Kicks', 'Kicked Off the Leaf'] }, LK, [], { flake: undefined });
-  A.deepEqual(old.nodes[FS], ['root', 'Fingertip Push']); A(old.nodes[LK].includes('Kicked Off the Leaf'), 'the kick off the leaf stays'); A.equal(old.newFlake, true);
   old = await oldSave({ [FS]: ['root'] }, FS, [], { flake: undefined }); A.equal(old.newFlake, false);
   old = await oldSave({ [FS]: ARMS }, FS); A.deepEqual(old.nodes[FS], ARMS); A.equal(old.newFlake, false); // one whole arm, across the ring, and out to the next tip
   A.deepEqual((await oldSave({ [FS]: ['root', 'High Ground Always', 'Weightless Blade', 'Snow Settles', 'Descend'] }, FS)).nodes[FS], ['root', 'Descend']); // two on the ring can't hold each other up
   A.deepEqual((await oldSave({ [FS]: ['root', 'Descend', 'Fall on Them', "Wind's Ear", 'Weightless Blade', 'Flight'] }, FS)).nodes[FS], ['root', 'Descend', 'Fall on Them', "Wind's Ear", 'Weightless Blade']); // right round the ring, but no tip without its arm
   // Demon Flips the Cart as a climbing fire (31 December 2026): the same
-  const DF = 'Demon Flips the Cart', CLIMB = ['root', 'By the Belt', 'Eat Like Three', 'Ox in the Arms', 'Man Into Men', 'Dead Men and Horses', 'Throw the Ship', 'Shoulder It', 'cap'];
+  const DF = 'Demon Flips the Cart', BLAZE = ['root', 'By the Belt', 'Eat Like Three', 'Ox in the Arms', 'Man Into Men', 'Dead Men and Horses', 'Throw the Ship', 'Shoulder It', 'cap'];
   old = await oldSave({ [DF]: ['root', 'One Finger', 'Pick Up the Wall', 'House-Sized Boulder', 'Burning Sweat'] }, DF, ['t:' + DF + ':Burning Sweat'], { fire: undefined });
   A.deepEqual(old.nodes[DF], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newFire, true); A.equal(old.play.form, 'Kindled Flesh');
   old = await oldSave({ [DF]: ['root'] }, DF, [], { fire: undefined }); A.equal(old.newFire, false);
-  old = await oldSave({ [DF]: CLIMB }, DF); A.deepEqual(old.nodes[DF], CLIMB); A.equal(old.newFire, false); // two keystones open the capstone
+  old = await oldSave({ [DF]: BLAZE }, DF); A.deepEqual(old.nodes[DF], BLAZE); A.equal(old.newFire, false); // two keystones open the capstone
   A.deepEqual((await oldSave({ [DF]: ['root', 'Steaming Body', 'Hurl a Man', 'Hot to Touch', 'Dead Men and Horses'] }, DF)).nodes[DF], ['root', 'Steaming Body', 'Hot to Touch']); // no tips touch
+  // Sword Souls as a rain of swords (31 December 2026): the Form stays, and so does what Blades That Drink needs. Each sword opens the two below it
+  const SS = 'Sword Souls', MB = 'Murderous Blade', FALL = ['root', 'Spinning Ward', 'Quick Whistle', 'Red God', 'Drive Into the Sea', 'Blades in Orbit', 'Woven Steel', 'Turn All Edges', 'Crushing Weight', 'cap'];
+  old = await oldSave({ [SS]: ['root', 'Quick Whistle', 'A Lifted Hand', 'Ride the Blade', 'Drive Into the Sea'] }, SS + '::Ride the Blade', ['t:' + SS + ':Drive Into the Sea'], { rain: undefined });
+  A.deepEqual(old.nodes[SS], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newRain, true); A.equal(old.play.form, 'Answering Blade');
+  old = await oldSave({ [SS]: ['root', 'Death Poetry', 'Scatter the Field', 'Hungry Steel'], [MB]: ['root', 'Taste', 'Blades That Drink'] }, SS, [], { rain: undefined });
+  A.deepEqual(old.nodes, { [SS]: ['root', 'Death Poetry', 'Scatter the Field'], [MB]: ['root', 'Taste', 'Blades That Drink'] }); A.equal(old.newRain, true);
+  old = await oldSave({ [SS]: ['root'] }, SS, [], { rain: undefined }); A.equal(old.newRain, false);
+  old = await oldSave({ [SS]: FALL }, SS); A.deepEqual(old.nodes[SS], FALL); A.equal(old.newRain, false); // two great swords open the capstone
+  A.deepEqual((await oldSave({ [SS]: ['root', 'Death Poetry', 'Red God', 'Many Edges'] }, SS)).nodes[SS], ['root', 'Death Poetry']); // not below it
+  // Diamond Soul as a shard (31 December 2026): the same, and a facet opens those it touches, beside it too
+  const DS = 'Diamond Soul', UPWARD = ['root', 'Facets', 'Hardness', 'Thirty Thousand Years', 'Cut From One Stone', 'Unbreakable', 'One Stone', 'cap'];
+  old = await oldSave({ [DS]: ['root', 'Facets', 'Hardness', 'Thrown Skin', 'Lend the Skin', 'Wide Wall'] }, DS, ['t:' + DS + ':Lend the Skin'], { shard: undefined });
+  A.deepEqual(old.nodes[DS], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newShard, true); A.equal(old.play.form, 'Gem Skin');
+  const HJ = 'Head of John'; old = await oldSave({ [DS]: ['root', 'Facets', 'Thrown Skin'], [HJ]: ['root', 'Take It on the Brow', 'Gem Studs'] }, HJ, [], { shard: undefined });
+  A.deepEqual(old.nodes[DS], ['root', 'Facets']); A(old.nodes[HJ].includes('Gem Studs'), 'the gem studs stay'); A.equal(old.newShard, true);
+  old = await oldSave({ [DS]: ['root'] }, DS, [], { shard: undefined }); A.equal(old.newShard, false);
+  old = await oldSave({ [DS]: UPWARD }, DS); A.deepEqual(old.nodes[DS], UPWARD); A.equal(old.newShard, false); // up, sideways twice, and two keystones open the capstone
+  A.deepEqual((await oldSave({ [DS]: ['root', 'Turn the Word', 'Hardness', 'Thirty Thousand Years', 'Adamant'] }, DS)).nodes[DS], ['root', 'Turn the Word']); // three that only touch each other
+  A.deepEqual((await oldSave({ [DS]: ['root', 'Thrown Skin', 'Shatter the Blade', 'Weight of the World'] }, DS)).nodes[DS], ['root', 'Thrown Skin', 'Shatter the Blade', 'Weight of the World']);
+  // Pattram Sword Hand's oak (the same day): the Form stays, and so does First Blood for Murderous Blade
+  const PS = 'Pattram Sword Hand', LIMBS = ['root', 'First Blood', 'A Few Serious Blows', 'Kill to Rest', 'Terrible Sight', 'Train Until You Vomit', 'Last Strength', 'Three Monks', 'Two Blows, One Breath', 'cap'];
+  old = await oldSave({ [PS]: ['root', 'First Blood', 'Blood Before Breakfast', 'Part Flesh', 'Disarming Chop'] }, PS, ['t:' + PS + ':Disarming Chop'], { oak: undefined });
+  A.deepEqual(old.nodes[PS], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newOak, true); A.equal(old.play.form, 'Sword Hand');
+  old = await oldSave({ [PS]: ['root', 'First Blood', 'Part Flesh'], 'Murderous Blade': ['root', 'Scent of Blood', "Killer's Appetite"] }, PS, [], { oak: undefined });
+  A.deepEqual(old.nodes[PS], ['root', 'First Blood']); A(old.nodes['Murderous Blade'].includes("Killer's Appetite"), 'the appetite stays'); A.equal(old.newOak, true);
+  old = await oldSave({ [PS]: ['root'] }, PS, [], { oak: undefined }); A.equal(old.newOak, false);
+  old = await oldSave({ [PS]: LIMBS }, PS); A.deepEqual(old.nodes[PS], LIMBS); A.equal(old.newOak, false); // two limbs, a twig up to a third, and two keystones
+  A.deepEqual((await oldSave({ [PS]: ['root', 'Low Oak Opening', "Killer's Stare", 'Exhausted Killer', 'Bare-Skin Killer'] }, PS)).nodes[PS], ['root', 'Low Oak Opening', "Killer's Stare", 'Exhausted Killer']); // a twig up, but not across
   // The Shadow Arts as a web (the same day): an old thief keeps the Form, gets the rest back once and picks a clan again
   const SH = 'The Shadow Arts', WEB = { web: 1 };
   old = await oldSave({ [SH]: ['root', 'Coated Edge', 'Two Venoms', 'Moth Step', 'Four Knives'] }, SH, ['t:' + SH + ':Four Knives'], { web: undefined, clan: 'Moth' });
