@@ -185,6 +185,11 @@ const srv = http.createServer((q, s) => {
   const RINGED = ['root', 'Planted Feet', 'Come and Try', 'Heavier Than It Looks', 'Empty the Hand', 'Take Root', 'Meant for Them', 'The Unmoved', 'Everything Comes Round', 'cap'];
   A.deepEqual((await oldSave({ [PC]: RINGED }, PC)).nodes[PC], RINGED); // two on each ring, all the way in
   A.deepEqual((await oldSave({ [PC]: ['root', 'Planted Feet', 'Heavier Than It Looks', 'Take Root'] }, PC)).nodes[PC], ['root', 'Planted Feet']); // one isn't enough
+  // since 31 December 2026 a node has to touch one you know: an island far from the rest goes, and what's joined up stays
+  old = await oldSave({ [PC]: ['root', 'Drag Them In', 'Pankration Hold', 'Bear Hug', 'Heavier Than It Looks', 'Take Root', 'The Unmoved'] }, PC, [], { touch: undefined });
+  A.deepEqual(old.nodes[PC], ['root', 'Drag Them In', 'Pankration Hold', 'Bear Hug']); A.equal(old.newRings, true);
+  old = await oldSave({ [PC]: ['root', 'Drag Them In', 'Empty the Hand', 'Caught Mid-Swing', 'Nothing Is Too Big'] }, PC, [], { touch: undefined });
+  A.equal(old.nodes[PC].length, 5); A.equal(old.newRings, false);
   // Crashing Wave's currents (31 December 2026): an old beggar keeps the Form, and the rest comes back as XP, once
   const CW = 'Invincible Heavy Crashing Wave', FLOW = ['root', 'Whatever\'s to Hand', 'Old Friend, the Jug', 'One Hundred Thirty', 'Wave Off the Mountain', 'cap'];
   old = await oldSave({ [CW]: ['root', 'High Tide', 'Undertow', 'Riptide', 'Kin Kiran\'s Fall', 'Begging Bowl'] }, CW, ['t:' + CW + ':Begging Bowl'], { sea: undefined });

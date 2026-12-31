@@ -93,7 +93,7 @@
       palms: 1, newPalms: false, // Empty Palms as hands, and whether to say so (see newPalms)
       stairs: 1, newStairs: false, // Leisure Kicks as a staircase, and whether to say so (see newStairs)
       oak: 1, newOak: false, // Pattram Sword Hand as an oak, and whether to say so (see newOak)
-      rings: 1, newRings: false, // Pankrash as rings, and whether to say so (see newRings)
+      rings: 1, touch: 1, newRings: false, // Pankrash as rings, and whether to say so (see newRings)
       attributes: attrs, perks: 1, respread: false, // Attributes give perks, and whether their dots can still be moved for free (see fromSaved)
       specialties: [],
       actions: acts, convictions: ["", "", ""], creed: "", merits: {}, meritNotes: "", meritStory: 0,
@@ -143,7 +143,8 @@
     if (s.palms !== 1) b.palms = 0; // and an Empty Palms student theirs (newPalms)
     if (s.stairs !== 1) b.stairs = 0; // and a Leisure Kicks fighter theirs (newStairs)
     if (s.oak !== 1) b.oak = 0; // and a Pattram killer theirs (newOak)
-    if (s.rings !== 1) b.rings = 0; // and a Pankrash fighter theirs (newRings)
+    if (s.rings !== 1) b.rings = 0; // and a Pankrash fighter theirs (newRings, newTouch)
+    if (s.touch !== 1) b.touch = 0;
     // (people is a Servant's species, by its old name: "" or a species that's gone gets the first, OWN is their own)
     // Until December 2026 a Hunter's Shadow School was their clan and came with the Shadow Arts' Form.
     // One who had it keeps it free, in the clan their sheet showed.
@@ -391,7 +392,7 @@
   // ...unless your Form stands alone (Ki Rata)
   function standsAlone() { var tr = S.form && tree(formTree(S.form)); return !!tr && !!(tr.rules || {}).alone; }
   function keystones(t) { return tree(t).nodes.filter(function (n) { return n.keystone && has(t, n.name); }).length; }
-  // Pankrash has rings in place of branches: any two nodes of a ring open the next one in (hooks/creator_data.py)
+  // Pankrash has rings in place of branches, and Twenty Five Purities eyes (hooks/creator_data.py)
   function ringOwned(t, b) { return tree(t).nodes.filter(function (n) { return n.branch === b && has(t, n.name); }).length; }
   // Krayu Mat has wings, and the capstone asks how many are open: a wing is open once you know its first ability
   function wingsOpen(t) { return tree(t).nodes.filter(function (n) { return n.wing && has(t, n.name); }).length; }
@@ -407,7 +408,7 @@
     return n ? { name: n.name, text: n.text, bonus: n.bonus } : { name: tr.form.name, text: tr.form.text, bonus: tr.form.bonus };
   }
   // Flying Snow is a snowflake (styles.md#the-snowflake), and a ring joins its arms both ways. Diamond Soul is a shard
-  // (#the-shard), and a facet opens those beside it. So two abilities can open each other, and only what's joined up with the Form counts: what they'd still know without `but`.
+  // (#the-shard), and a facet opens those beside it. Pankrash opens by touch. So two abilities can open each other, and only what's joined up with the Form counts: what they'd still know without `but`.
   function snowReach(t, but) {
     var got = { root: true }, more = true;
     while (more) {
@@ -493,6 +494,7 @@
     }
     if (tr.flake) {
       var joined = snowReach(t, id);
+      if (n.touch && !n.needs[0].some(function (a) { return joined[a.n]; })) return "Needs a known ability that touches it.";
       if (!n.needs.every(function (g) { return g.some(function (a) { return a.t ? needOk(t, a) : joined[a.n]; }); })) return "Needs " + n.needs.map(function (g) { return g.map(needLabel).join(" or "); }).join(" and ") + ".";
       return "";
     }
@@ -600,6 +602,18 @@
     S.newRings = had.some(function (id) { return (S.nodes[PANKRASH] || []).indexOf(id) < 0; });
     // the drunk's stance has to be learned again, so they stand in The Circle till then
     if (S.form === PANKRASH + "::Lam Tavern Stance") S.form = PANKRASH;
+  }
+
+  // Until 31 December 2026 any two nodes on a ring opened the next. Now a node has to touch one you know: what
+  // isn't joined up with the outside any more goes, and its XP comes back.
+  function newTouch() {
+    if (S.touch === 1) return;
+    S.touch = 1;
+    var joined = snowReach(PANKRASH), gone = false;
+    [S.nodes, S.adv && S.adv.base && S.adv.base.nodes].forEach(function (ns) {
+      if (ns && ns[PANKRASH]) ns[PANKRASH] = ns[PANKRASH].filter(function (id) { var ok = id === "cap" || !nodeOf(PANKRASH, id) || joined[id]; gone = gone || !ok; return ok; });
+    });
+    S.newRings = S.newRings || gone;
   }
 
   // Until 31 December 2026 Crashing Wave had branches. Whoever knew any of it keeps the Form and gets the XP for the
@@ -942,6 +956,7 @@
     if (S.adv && S.adv.base) migrateNodes(S.adv.base.nodes);
     newRoads();
     newRings();
+    newTouch();
     newWeb();
     newCircle();
     newSea();
@@ -2291,7 +2306,7 @@
     D.trees.forEach(function (t) { mobile += opt(t.name, t.name + ((S.nodes[t.name] || []).length ? " (" + S.nodes[t.name].length + ")" : ""), t.name === viewTree); });
     mobile += "</select></label>";
 
-    var help = '<p class="kc-hint">Tap a node to learn it, tap again to forget it. A node costs its Tier + 2 XP (3 at Tier I, 7 at Tier V), and a keystone 2 more. It needs its Tier and the nodes under "Needs" ("or" means either one; some are in another tree). Upgrades add to a technique you own and never take a loadout slot. Each branch ends in a keystone, and the capstone needs Tier V and two keystones (three in Twenty Five Purities, one in Pilgrim Fist, Crashing Wave, Ki Rata and Vertigo Bullet, one with the tricks of six clans in the Shadow Arts, any five wings in Krayu Mat, one gold ability from each hand in Shivering Arrow, one from each loop in Rider of the Endless Path, and Shame or Both Hands in Leisure Kicks). Pankrash has rings in place of branches: any two nodes on a ring open the next one in. Twenty Five Purities is an eye inside an eye: any two nodes in one open the next, and each deeper look costs you something human. Crashing Wave has currents: each node opens the ones it flows into. Ki Rata narrows to a point: any two nodes side by side open the one between them. The Art of Cutting is straight cuts that cross: start anywhere on the top row, and each node opens the ones its lines lead down to. Sword Law is six swings: start anywhere on the first, then each node opens the next one along its swing, and one a step forward: one column over, the way the swing was going. Sword Souls is a rain of swords: each sword opens the two just below it. Howl of the Cursed is a moon that fills: start anywhere in the crescent, and each node opens the ones joined to it. Pattram Sword Hand is an oak with six limbs: each node opens the next one out. Krayu Mat has one way up: each stage opens the wings beside it, and any three petals of Aguray Mat open the flower. Demon Flips the Cart is a fire that climbs: each flame lights the ones its tips touch. Head of John is a wall that cracks from three studs: each node opens the ones its cracks run on to. Murderous Blade is a heart with the weapon through it: each node opens the ones its veins reach on the other side of the blade. Shivering Arrow is a bow: one ability with each hand opens the next Tier. Rider of the Endless Path is a road like an 8: each stop opens the next, on the rider\'s loop above and the mount\'s below. Vertigo Bullet is three grooves that spiral out from the gun: each node opens the next, and a white arrow is a shortcut to another groove. Diamond Soul is a shard: each node opens every node it touches. Medicine Palm is a plant: go up to heal or down to harm, and each node opens the ones it\'s joined to. A Stance node is a second Form for its tree: pick the one you start in on the Stances and loadout step. It never takes a loadout slot. A companion art is a small tree without keystones that works in any Form except Ki Rata\'s; you can learn one. In Five Elements you start at any element, and each one opens the next. In Fierce Horse Soul you climb any of three chains, and a whole one opens the Fist.' +
+    var help = '<p class="kc-hint">Tap a node to learn it, tap again to forget it. A node costs its Tier + 2 XP (3 at Tier I, 7 at Tier V), and a keystone 2 more. It needs its Tier and the nodes under "Needs" ("or" means either one; some are in another tree). Upgrades add to a technique you own and never take a loadout slot. Each branch ends in a keystone, and the capstone needs Tier V and two keystones (three in Twenty Five Purities, one in Pilgrim Fist, Crashing Wave, Ki Rata and Vertigo Bullet, one with the tricks of six clans in the Shadow Arts, any five wings in Krayu Mat, one gold ability from each hand in Shivering Arrow, one from each loop in Rider of the Endless Path, and Shame or Both Hands in Leisure Kicks). Pankrash has rings in place of branches: you can learn a node once you know one that touches it. Twenty Five Purities is an eye inside an eye: any two nodes in one open the next, and each deeper look costs you something human. Crashing Wave has currents: each node opens the ones it flows into. Ki Rata narrows to a point: any two nodes side by side open the one between them. The Art of Cutting is straight cuts that cross: start anywhere on the top row, and each node opens the ones its lines lead down to. Sword Law is six swings: start anywhere on the first, then each node opens the next one along its swing, and one a step forward: one column over, the way the swing was going. Sword Souls is a rain of swords: each sword opens the two just below it. Howl of the Cursed is a moon that fills: start anywhere in the crescent, and each node opens the ones joined to it. Pattram Sword Hand is an oak with six limbs: each node opens the next one out. Krayu Mat has one way up: each stage opens the wings beside it, and any three petals of Aguray Mat open the flower. Demon Flips the Cart is a fire that climbs: each flame lights the ones its tips touch. Head of John is a wall that cracks from three studs: each node opens the ones its cracks run on to. Murderous Blade is a heart with the weapon through it: each node opens the ones its veins reach on the other side of the blade. Shivering Arrow is a bow: one ability with each hand opens the next Tier. Rider of the Endless Path is a road like an 8: each stop opens the next, on the rider\'s loop above and the mount\'s below. Vertigo Bullet is three grooves that spiral out from the gun: each node opens the next, and a white arrow is a shortcut to another groove. Diamond Soul is a shard: each node opens every node it touches. Medicine Palm is a plant: go up to heal or down to harm, and each node opens the ones it\'s joined to. A Stance node is a second Form for its tree: pick the one you start in on the Stances and loadout step. It never takes a loadout slot. A companion art is a small tree without keystones that works in any Form except Ki Rata\'s; you can learn one. In Five Elements you start at any element, and each one opens the next. In Fierce Horse Soul you climb any of three chains, and a whole one opens the Fist.' +
       (x.lines.length ? " Spent so far: " + esc(x.lines.join(" · ")) + "." : "") + "</p>";
     var t = tree(viewTree), block = treeBlock(t);
     var v = '<div class="kc-tview"' + kwin(t.name) + '><header class="kc-thead"><div><h3>' + esc(t.name) + '</h3><p class="kc-card-s">' + esc(t.tagline) + "</p></div>" +
@@ -2303,7 +2318,7 @@
     if (/^Pride/.test((t.oath || {}).name || "")) v += '<p class="kc-hint"><b>Silk and wine:</b> ' + (+(S.merits.Resources || 0) >= 2 ? "your Resources start every fight with 1 Contempt." : "with 2 dots of Resources, you'd start every fight with 1 Contempt.") + "</p>";
     [t.oath, t.price].forEach(function (b) { if (b) v += '<details class="kc-needs kc-oath"><summary><b>' + esc(b.name) + "</b></summary><p>" + esc(b.text) + "</p><ul><li>" + b.rules.map(esc).join("</li><li>") + "</li></ul></details>"; });
     if (t.name === PILGRIM && S.newRoads) v += '<div class="kc-needs kc-respread"><b>Pilgrim Fist has new roads</b><p>Its roads split now and never join up again, so this character can choose their way again. They keep Road Stance, and the XP they spent on the rest is back.</p>' + chip(false, "newroads", "", "Got it") + "</div>";
-    if (t.name === PANKRASH && S.newRings) v += '<div class="kc-needs kc-respread"><b>Pankrash is rings now</b><p>Learn any two abilities on a ring, and the next ring in opens. This character can choose their way in again: they keep The Circle, and the XP they spent on the rest is back.</p>' + chip(false, "newrings", "", "Got it") + "</div>";
+    if (t.name === PANKRASH && S.newRings) v += '<div class="kc-needs kc-respread"><b>Pankrash opens by touch now</b><p>Start on the outer ring of abilities, then learn only what touches something you know. This character has forgotten what doesn\u2019t fit, and the XP they spent on it is back.</p>' + chip(false, "newrings", "", "Got it") + "</div>";
     if (t.name === CRASHING && S.newSea) v += '<div class="kc-needs kc-respread"><b>Crashing Wave has currents now</b><p>Each ability opens the ones it flows into, and in a fight it works once your Depth is as low as its Tier. This character can choose their way down again: they keep Rising Tide, and the XP they spent on the rest is back.</p>' + chip(false, "newsea", "", "Got it") + "</div>";
     if (t.name === KIRATA && S.newPoint) v += '<div class="kc-needs kc-respread"><b>Ki Rata narrows to a point now</b><p>Start anywhere on the top row, and any two abilities side by side open the one between them. This character can choose their way down again: they keep Single Point, and the XP they spent on the rest is back.</p>' + chip(false, "newpoint", "", "Got it") + "</div>";
     if (t.name === KRAYU && S.newWings) v += '<div class="kc-needs kc-respread"><b>Krayu Mat is a way out of the armour now</b><p>Climb the middle, one stage at a time, and each stage opens the two wings beside it. Aguray Mat goes the other way, down into your own soul. This angel can choose their way again: they keep Resplendent Soul and anything another style needs, and the XP they spent on the rest is back.</p>' + chip(false, "newwings", "", "Got it") + "</div>";
@@ -2536,7 +2551,8 @@
         return g.map(function (a) { var l = esc(needLabel(a)); return (a.t ? '<i class="kc-x">' + l + "</i>" : l); }).join(" or ");
       }).join(" + ") + "</span>";
     }
-    if (n.any) needs = '<span class="kc-node-n">' + esc(anyLabel(t.name, n)) + "</span>" + (needs && " + " + needs); // an upgrade needs what it improves too
+    if (n.any) needs = '<span class="kc-node-n">' + esc(anyLabel(t.name, n)) + "</span>";
+    if (n.touch) needs = '<span class="kc-node-n">' + ["an ability that touches it"].concat(n.needs.slice(1).map(function (g) { return esc(needLabel(g[0])); })).join(" + ") + "</span>";
     // in some trees you can reach an upgrade before what it improves
     var base = t.name === DIAMOND ? { "Shatter the Blade": ["Thrown Skin"], "Longer Throw": ["Thrown Skin", "Turn the Word"] }[id] : t.name === DOCTOR ? { "Bare the Nerve": ["Blood Runs Backward"] }[id] : null;
     if (base && !base.some(function (b) { return has(t.name, b); })) needs += '<span class="kc-node-u">Does nothing until you know ' + base.map(esc).join(" or ") + ".</span>";

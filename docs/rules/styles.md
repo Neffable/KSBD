@@ -40,7 +40,7 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 
 ## How to read a tree
 
-**Reading a tree.** The Form is learned first. Each branch has a theme and its own list of nodes. A node's Tier is the lowest Tier that can buy it, and **Needs** says which nodes you must own first: "A or B" means either, "A + B" means both, and "Node (Tree)" is a node from another tree. In The Shadow Arts, "Moth clan" means you belong to it. A node costs its Tier + 2 XP: 3 at Tier I up to 7 at Tier V, and a keystone 2 more (see [Experience and trees](trees.md#experience-growing-between-tiers)). *Active* nodes take a loadout slot and name the [turn slot](combat.md#turn-slots) they spend (*Active · Strike*), *passive* nodes are [always on](#always-on), whichever Form you're in, *gambits* are new gambits only this style can use (cost in brackets), *interrupts* use your one interrupt a round and, like passives, are always ready without a loadout slot, *upgrades* add to the technique they name and never take a slot, and a *stance* is a second Form for its tree (see below). Each branch ends in a Tier IV **keystone**, the branch's biggest technique, and the capstone needs two keystones (three in Twenty Five Purities, one in Pilgrim Fist, Crashing Wave, Ki Rata and Vertigo Bullet, one with the tricks of six clans in The Shadow Arts, any five wings in Krayu Mat, and *Shame* or *Both Hands* in Leisure Kicks). [Pankrash Circle Fighting](#pankrash-circle-fighting) has rings instead of branches: any two abilities on a ring open the next ring in, and all three keystones are on the innermost one. [Invincible Heavy Crashing Wave](#invincible-heavy-crashing-wave) has currents, and one of its four has no keystone. [Pattram Sword Hand](#pattram-sword-hand) has six limbs, and three of them have no keystone. [Leisure Kicks](#leisure-kicks) is one staircase, and its branches are the colours of the steps. Statuses are defined in [Combat](combat.md#statuses). Each tree has a **Tree diagram** box above its branches: open it to see the whole tree, with lines for what each node needs. **Big powers need Halo**: a capstone, and any Tier IV active that works once a fight or once a story, can only be used at Halo 6 or more (see [Combat](combat.md#halo)). Using one doesn't lower your Halo.
+**Reading a tree.** The Form is learned first. Each branch has a theme and its own list of nodes. A node's Tier is the lowest Tier that can buy it, and **Needs** says which nodes you must own first: "A or B" means either, "A + B" means both, and "Node (Tree)" is a node from another tree. In The Shadow Arts, "Moth clan" means you belong to it. A node costs its Tier + 2 XP: 3 at Tier I up to 7 at Tier V, and a keystone 2 more (see [Experience and trees](trees.md#experience-growing-between-tiers)). *Active* nodes take a loadout slot and name the [turn slot](combat.md#turn-slots) they spend (*Active · Strike*), *passive* nodes are [always on](#always-on), whichever Form you're in, *gambits* are new gambits only this style can use (cost in brackets), *interrupts* use your one interrupt a round and, like passives, are always ready without a loadout slot, *upgrades* add to the technique they name and never take a slot, and a *stance* is a second Form for its tree (see below). Each branch ends in a Tier IV **keystone**, the branch's biggest technique, and the capstone needs two keystones (three in Twenty Five Purities, one in Pilgrim Fist, Crashing Wave, Ki Rata and Vertigo Bullet, one with the tricks of six clans in The Shadow Arts, any five wings in Krayu Mat, and *Shame* or *Both Hands* in Leisure Kicks). [Pankrash Circle Fighting](#pankrash-circle-fighting) has rings instead of branches: you can learn an ability once you know one that touches it, and all three keystones are on the innermost ring. [Invincible Heavy Crashing Wave](#invincible-heavy-crashing-wave) has currents, and one of its four has no keystone. [Pattram Sword Hand](#pattram-sword-hand) has six limbs, and three of them have no keystone. [Leisure Kicks](#leisure-kicks) is one staircase, and its branches are the colours of the steps. Statuses are defined in [Combat](combat.md#statuses). Each tree has a **Tree diagram** box above its branches: open it to see the whole tree, with lines for what each node needs. **Big powers need Halo**: a capstone, and any Tier IV active that works once a fight or once a story, can only be used at Halo 6 or more (see [Combat](combat.md#halo)). Using one doesn't lower your Halo.
 
 **What you own is always on.** Every passive and interrupt you own, from every style, works in every Form and stance. So do their upgrades. Only what belongs to a Form itself changes with it: the Form's effect, and the nodes that say *Upgrade of* that Form or stance. You never check a list when you change.
 { #always-on }
@@ -265,7 +265,7 @@ The still centre. You stand where you are, let the foe swing with everything it 
 - **Enough.** Match or beat the wager, and the Strike hits that foe or another foe at Close to you, with no roll. You lose only what you staked above the wager.
 - **Too little.** You lose your whole stake, and the Strike hits you with no roll.
 
-**The rings.** *The Circle* is the outermost ring, so learn it first. It opens every ability on the first ring inside it. Any two on a ring open the next ring in, and any two keystones open the capstone.
+**The rings.** *The Circle* is the outermost ring, so learn it first. It opens every ability on the first ring inside it. After that, you can only learn an ability that touches one you know: they share a side, on the same ring or on the next one in or out. Corners don't count. Any two keystones open the capstone.
 
 ???+ info "Tree diagram"
 
@@ -289,32 +289,32 @@ The still centre. You stand where you are, let the foe swing with everything it 
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| II | **Heavier Than It Looks** | Upgrade of *The Circle* | Any two of The First Ring | You can stake up to 2 more Flame on the Turn. |
-| II | **Into the Next One** | Upgrade of *The Circle* | Any two of The First Ring | When you turn a blow, a second foe at Close to you takes damage equal to your Tier. |
-| II | **Empty the Hand** | Upgrade of *The Circle* | Any two of The First Ring | Once a fight for each foe, when you turn a Strike made with a weapon, you keep the weapon: the foe is Disarmed. |
-| II | **False Opening** | Passive | Any two of The First Ring | The first time in a fight that you Press each foe while you're Still, you look wide open. If it Strikes you on its next turn, it wagers all its Flame. |
-| II | **Dedicated to Foolishness** | Upgrade of *The Circle* | Any two of The First Ring | When a Turn fails, you've learned something. The next time you could turn that foe's Strike, it shows you its wager before you stake. |
-| II | **Bear Hug** | Upgrade of *Pankration Hold* | Any two of The First Ring + Pankration Hold | A foe you hold, this way or any other, takes damage equal to your Tier at the start of each of its turns. Pankration Hold ignores Scale and size: a giant has a wrist like anyone else. |
-| II | **Vagrant in a Barrel** | Passive | Any two of The First Ring | +1 Defense while you're Still and wear no armour. |
+| II | **Heavier Than It Looks** | Upgrade of *The Circle* | A touching ability | You can stake up to 2 more Flame on the Turn. |
+| II | **Into the Next One** | Upgrade of *The Circle* | A touching ability | When you turn a blow, a second foe at Close to you takes damage equal to your Tier. |
+| II | **Empty the Hand** | Upgrade of *The Circle* | A touching ability | Once a fight for each foe, when you turn a Strike made with a weapon, you keep the weapon: the foe is Disarmed. |
+| II | **False Opening** | Passive | A touching ability | The first time in a fight that you Press each foe while you're Still, you look wide open. If it Strikes you on its next turn, it wagers all its Flame. |
+| II | **Dedicated to Foolishness** | Upgrade of *The Circle* | A touching ability | When a Turn fails, you've learned something. The next time you could turn that foe's Strike, it shows you its wager before you stake. |
+| II | **Bear Hug** | Upgrade of *Pankration Hold* | A touching ability + Pankration Hold | A foe you hold, this way or any other, takes damage equal to your Tier at the start of each of its turns. Pankration Hold ignores Scale and size: a giant has a wrist like anyone else. |
+| II | **Vagrant in a Barrel** | Passive | A touching ability | +1 Defense while you're Still and wear no armour. |
 
 **Ring: The Third Ring** (no way to knock you off it).
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| III | **Borrowed Strength** | Upgrade of *The Circle* | Any two of The Second Ring | When you turn a wager of 6 or more Flame, the blow deals extra damage equal to your Tier. |
-| III | **Caught Mid-Swing** | Passive | Any two of The Second Ring | When you send a blow back at a foe at Close, you also hold it as if by Pankration Hold (no roll, no Flame). If you're holding someone already, it's knocked Prone instead. |
-| III | **Meant for Them** | Upgrade of *The Circle* | Any two of The Second Ring | You can turn a Strike at an ally at Close to you as if it were at you. If the Turn fails, it hits you instead. |
-| III | **Take Root** | Upgrade of *The Circle* | Any two of The Second Ring | A Turn that fails doesn't break your Stillness, and the Strike deals your Tier less damage. |
-| III | **Holy Fool** | Upgrade of *The Circle* | Any two of The Second Ring | A Turn that fails costs you only half of what you staked (rounded up). |
-| III | **Throw Out of the Ring** | Upgrade of *Drag Them In* | Any two of The Second Ring + Drag Them In | Used on a foe you hold, Drag Them In throws that foe two bands instead; into a hazard, double damage. |
+| III | **Borrowed Strength** | Upgrade of *The Circle* | A touching ability | When you turn a wager of 6 or more Flame, the blow deals extra damage equal to your Tier. |
+| III | **Caught Mid-Swing** | Passive | A touching ability | When you send a blow back at a foe at Close, you also hold it as if by Pankration Hold (no roll, no Flame). If you're holding someone already, it's knocked Prone instead. |
+| III | **Meant for Them** | Upgrade of *The Circle* | A touching ability | You can turn a Strike at an ally at Close to you as if it were at you. If the Turn fails, it hits you instead. |
+| III | **Take Root** | Upgrade of *The Circle* | A touching ability | A Turn that fails doesn't break your Stillness, and the Strike deals your Tier less damage. |
+| III | **Holy Fool** | Upgrade of *The Circle* | A touching ability | A Turn that fails costs you only half of what you staked (rounded up). |
+| III | **Throw Out of the Ring** | Upgrade of *Drag Them In* | A touching ability + Drag Them In | Used on a foe you hold, Drag Them In throws that foe two bands instead; into a hazard, double damage. |
 
 **Ring: Around the Centre** (as close as most people get). Every ability on this ring is a keystone.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| IV | **The Unmoved** | Passive | Any two of The Third Ring | While you're Still, you can't be Dazed, Stunned or made Immobile. Each time you turn a blow, gain vigor equal to half your Tier (rounded up). |
-| IV | **Everything Comes Round** | Passive | Any two of The Third Ring | Once a round, when you turn a blow, you get your interrupt back. |
-| IV | **Nothing Is Too Big** | Passive | Any two of The Third Ring | A foe you hold can only attack you, there's no limit on what you can stake against its Strikes, and other foes take a curse on attacks against you. You need a way to hold someone: *Pankration Hold* or *Caught Mid-Swing*. |
+| IV | **The Unmoved** | Passive | A touching ability | While you're Still, you can't be Dazed, Stunned or made Immobile. Each time you turn a blow, gain vigor equal to half your Tier (rounded up). |
+| IV | **Everything Comes Round** | Passive | A touching ability | Once a round, when you turn a blow, you get your interrupt back. |
+| IV | **Nothing Is Too Big** | Passive | A touching ability | A foe you hold can only attack you, there's no limit on what you can stake against its Strikes, and other foes take a curse on attacks against you. You need a way to hold someone: *Pankration Hold* or *Caught Mid-Swing*. |
 
 **Side trip: Outside the Ring** (it opens nothing, and breaks the circle's own rules).
 
