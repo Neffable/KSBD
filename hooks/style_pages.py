@@ -285,7 +285,7 @@ def _swings(name, body, heads, cap):
     shapes, rows, out = _sibling("tree_shapes"), {}, []
     for table in TABLE.findall(body[heads[0].start():cap.start()]):
         rows.update({_plain(row[1]): row for row in _rows(table)})
-    tones = dict(zip(shapes.SWING_COLOURS, zip((w.capitalize() for w in shapes.SWING_PATHS), shapes.SWING_COLOURS.values())))
+    tones = dict(zip(shapes.SWING_COLOURS, zip(shapes.SWING_PATHS, shapes.SWING_COLOURS.values())))
     tones["gold"] = ("The Form", shapes.SWING_FORM)
     _need(set(rows) == set(shapes.SWING_NODES), name, "the same abilities as in SWINGS (hooks/tree_shapes.py)")
     for i, swing in enumerate(shapes.SWINGS):
@@ -300,6 +300,7 @@ def _finish(style, text):
     # ids the diagram's Form and capstone boxes open
     text = re.sub(r"^(\*\*(?:Form|Practice):\*\*.*)$", r"\1\n{ #form-text }", text, count=1, flags=re.M)
     text = re.sub(r"^(\*\*Capstone \(.*)$", r"\1\n{ #capstone-text }", text, count=1, flags=re.M)
+    text = re.sub(r"^(\*\*Capstone \(.*?\*\* · [\w +]+) · (?:Bladed|Unarmed|Bow|Thrown|Smashing|Gun|Blunt):", r"\1:", text, count=1, flags=re.M)  # it's in the box
     cap_box = re.search(r"^\*\*Capstone \(.*?:\*\*\s+\*\*(.+?)\*\*", text, re.M)
     if cap_box and _box(name, cap_box.group(1)):
         text = text[:cap_box.start()] + _box(name, cap_box.group(1)) + text[cap_box.start():]

@@ -591,10 +591,12 @@ def parse_trees(docs, fname, kind):
         t["branches"], t["nodes"] = branches, nodes
         named = "**Capstone (Tier V, needs " in body  # it names the nodes that open it: the companion arts, Krayu Mat, Leisure Kicks
         wants = r"needs ([^)]+)" if named else r"(\w+) keystones?(?: and the tricks of (?:six) clans)?"
-        cm = re.search(r"^\*\*Capstone \(Tier V, " + wants + r"\):\*\*\s+\*\*(.+?)\*\*(?: · ([A-Za-z +]+))?:\s*(.*)$", body, flags=re.M)
+        cm = re.search(r"^\*\*Capstone \(Tier V, " + wants + r"\):\*\*\s+\*\*(.+?)\*\*(?: · ([A-Za-z +]+?)(?: · (" + "|".join(ATTACK_TAGS) + r"))?)?:\s*(.*)$", body, flags=re.M)
         _need(cm and (named or cm.group(1) in COUNTS), where, "the capstone")
         _need(cm.group(3) is None or slot_ok(cm.group(3)), where, "the capstone's turn slot")
-        t["capstone"] = {"name": plain(cm.group(2)), "text": plain(cm.group(4)), "keys": 0 if named else COUNTS[cm.group(1)], "slot": cm.group(3)}
+        t["capstone"] = {"name": plain(cm.group(2)), "text": plain(cm.group(5)), "keys": 0 if named else COUNTS[cm.group(1)], "slot": cm.group(3)}
+        if cm.group(4):
+            t["capstone"]["tag"] = [cm.group(4)]
         if web:
             t["capstone"]["clans"] = 6
         if named and not t.get("wings"):
