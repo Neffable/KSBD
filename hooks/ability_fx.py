@@ -290,7 +290,7 @@ ATK_OK = {"weight", "leapIn", "fist", "blast", "flat", "halo6", "take", "kind", 
           "loseInt", "fear", "haloDrain", "term", "knot", "spread", "hexIn", "hexTill", "mainDmg", "alsoMax", "alsoFull", "alsoPlus", "stay", "stayDrop", "also",
           "hitFlame", "dry2", "openMine", "disarm", "allyVig", "dmgWill", "goBack", "sunderAll",
           # styles
-          "asTier1", "asDrawn", "hitMove", "proneDmg", "knives", "crashHaz", "unleash", "like", "drink", "sip", "deep", "lit", "pullIn", "heldThrow",
+          "asTier1", "asDrawn", "hitMove", "proneDmg", "knives", "crashHaz", "clashHurt", "unleash", "like", "drink", "sip", "deep", "lit", "pullIn", "heldThrow",
           "sleep", "eachFoe", "stopHeart", "noHeal", "vert", "vertClear", "turnRound", "pressSlot", "ram", "ramTwo",
           "sprintIn", "farBoon",  # Lunge
           "chargeIn", "bleed",  # Bloody Charge
@@ -956,7 +956,6 @@ PASSIVES = [
     (r"The first time you're bloodied each fight, gain vigor equal to half your Tier \(rounded up\)", lambda m: P("trig", on="bloodied", what="vig", n="hT", once="fight")),
     (r"When a foe at Close misses you, it takes damage equal to half your Tier \(rounded up\)", lambda m: P("trig", on="missed", what="hurtSrc", n="hT", **iff("close"))),
     (r"(?:Once a round, )?[Ww]hen a foe misses you, clear one status from yourself", lambda m: P("trig", on="missed", what="clear", n=1, once="round", **iff("hasBad"))),
-    (r"The first foe whose Strike hits you each fight takes damage equal to half your Tier \(rounded up\)", lambda m: P("trig", on="hit", what="hurtSrc", n="hT", once="fight")),
     (r"While you're bloodied, attacks deal 1 less damage to you", lambda m: P("dr", n=1, **iff("bloodied"))),
     (r"While you're bloodied, attacks deal less damage to you, equal to half your Depth", lambda m: P("dr", n="hD", **iff("bloodied"))),
     (r"A clash of wills that would be a stand-off is a win for you", lambda m: tag("tieWins")),
@@ -1233,13 +1232,6 @@ LINKS = [
     # The Shadow Arts and poison
     (r"You have your clan's obsession, and its tricks are always fresh(?: \(below\))?", NOTE),  # play.js: clanFx, fresh
     (r"The target also can't regain HP or vigor while Sealed", NOTE),
-    # Sword Souls
-    (r"Spinning Ward can protect an ally at Short or closer instead of you", irider("Spinning Ward", set={"who": "any", "r": 1})),
-    (r"When Spinning Ward halves a Strike from Close, the attacker takes damage equal to your Tier",
-     irider("Spinning Ward", do=[dict(e="hurtSrc", n="T", close=1)])),
-    (r"Once a fight, you can use Spinning Ward a second time in the same round", tag("ward2")),
-    (r"The attacker is also Disarmed", irider("Turn All Edges", do=[dict(e="disarm")])),
-    (r"Scatter the Field also hits foes at Short to you, for half damage", rider("Scatter the Field", areaR=1)),
     # Medicine Palm and Ki channels
     (r"[Oo]nce a turn, an ally at Close you Press \(no roll\) regains vigor equal to your Tier \+ 1", P("healPress", n="T+1")),
     (r"an ally at Close you Press \(no roll\) regains vigor equal to your Tier \+ 1", P("healPress", n="T+1")),
@@ -1586,7 +1578,6 @@ INT_TRIG = [
     (r"[Ww]hen a foe within Short moves", dict(on="foeMove", **{"if": ["aWithin:1"]})),
     (r"[Ww]hen a foe moves toward you", dict(on="foeMove", tag="toward")),
     (r"[Ww]hen your Strike is clashed and the clasher's total matches or beats yours", dict(on="clash")),
-    (r"[Ww]hen a foe blocks or clashes your Strike", dict(on="clash")),
     (r"[Ww]hen a foe within Short starts an action", dict(on="foeTurn", **{"if": ["aWithin:1"]})),
     (r"[Aa]t the start of any foe's turn", dict(on="foeTurn")),
     (r"[Ww]hen your focus breaks", dict(on="focus")),  # breakFocus() in play.js
