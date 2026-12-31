@@ -117,6 +117,10 @@ const srv = http.createServer((q, s) => {
   old = await oldSave({ [FHS]: HALF, 'Sword Law': ['root'] }, 'Sword Law', [], { oldFist: true }); A.deepEqual(old.nodes[FHS], HALF);
   A.deepEqual((await oldSave({ [FHS]: HALF, 'Sword Law': ['root'] }, 'Sword Law')).nodes[FHS], HALF.slice(0, 5));
   old = await oldSave({ [FHS]: ['root', 'Store the Breath', 'Hardship', 'Breath Mends Body', 'Evil-Quelling Fist', 'cap'], 'Sword Law': ['root'] }, 'Sword Law'); A.equal(old.nodes[FHS].length, 6); A.equal(old.oldFist, false);
+  // the gate (31 December 2026): Every Step Followed is Stand in the Gate now, and Blood Bridle Reversal alone opens the Fist
+  old = await oldSave({ [FHS]: ['root', 'Unlimited Chariot', 'Run It Down', 'Every Step Followed', 'Evil-Quelling Fist', 'cap'], 'Sword Law': ['root'] }, 'Sword Law'); A.deepEqual(old.nodes[FHS], ['root', 'Unlimited Chariot', 'Run It Down', 'Stand in the Gate', 'Evil-Quelling Fist', 'cap']);
+  const BB = ['root', 'Close and Pin', 'Without Harm', 'Blood Bridle Reversal', 'Shut the Gate', 'Evil-Quelling Fist', 'cap'];
+  old = await oldSave({ [FHS]: BB, 'Sword Law': ['root'] }, 'Sword Law'); A.deepEqual(old.nodes[FHS], BB);
   old = await oldSave({ [FHS]: full }, FHS, [], { chains: undefined }); // the only style they had
   A.deepEqual(old.nodes, { [FHS]: kept }); A.equal(old.form, '');
   old = await oldSave({ [FIVE]: ['root', 'Answer in Wood'], [FHS]: full, 'Sword Law': ['root'] }, 'Sword Law', [], { circle: 0 }); // one companion art each

@@ -13,6 +13,16 @@ f.VARIANTS.update({
  'the Breath, then the fist': lambda T: dip(T, hard=T >= 2, mend=T >= 3),
  'the Breath, the bridle, then the fist': lambda T: dip(T, hard=T >= 2, mend=T >= 4, bridle=T >= 3),
  'the same, bridle for 2 Flame': lambda T: dip(T, hard=T >= 2, mend=T >= 4, bridle=T >= 3, bridle_cost=2)})
+# the gate (playtest.md, "Fierce Horse Soul as a gate"): the cheapest way up each pillar, with whatever the lintel gives
+def gate(T, **k): return dip(T, **dict(dict(guard=True, vow=True), **k))
+f.VARIANTS.update({
+ 'Stand in the Gate, then the fist': lambda T: gate(T, near='never', chase=(True if T == 2 else 'take') if T >= 2 else None, **{'from': 0}),
+ 'Stand in the Gate, then Shut the Gate': lambda T: gate(T, near='never', chase=(True if T == 2 else 'take') if T >= 2 else None, fist=False, shut=T >= 4),
+ 'the Gate and the bridle, both Tier IV': lambda T: gate(T, near='never', chase=(True if T == 2 else 'take') if T >= 2 else None, bridle=T >= 4, shut=T >= 4, **{'from': 0}),
+ 'the Hand and the bridle, then the fist': lambda T: gate(T, near='never', pin='press', harm='bloodied' if T >= 2 else None, bridle=T >= 3, **{'from': 0}),
+ 'the Breath, then the fist, as a gate': lambda T: gate(T, hard=T >= 2, mend=T >= 3),
+ 'the Breath, then Shut the Gate': lambda T: gate(T, hard=T >= 2, mend=T >= 3, fist=False, shut=T >= 4),
+ 'the Breath, then both': lambda T: gate(T, hard=T >= 2, mend=T >= 3, shut=T >= 4)})
 N = int(sys.argv[1]); tiers = [int(t) for t in (sys.argv[2] if len(sys.argv) > 2 else '12345')]; how = sys.argv[3] if len(sys.argv) > 3 else 'party'
 V = [None, *list(f.VARIANTS)[-(int(sys.argv[4]) if len(sys.argv) > 4 else 5):]]
 if __name__ == '__main__':

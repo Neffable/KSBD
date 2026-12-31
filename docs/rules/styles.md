@@ -106,7 +106,7 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 
     Until 31 December 2026 only the biggest style's bonus counted. Ethan thought it more fun if they stack, and it's one rule less to remember. The price of a mix is XP: every style you add costs its Form first, and that XP would have gone deeper into your own style. The [mock fights](playtest.md#cross-style-combos) compare the two.
 
-**Trees with a shape of their own.** Twenty Five Purities is [an eye inside an eye](styles/twenty-five-purities-path.md#eyes-within-eyes), four deep: any two abilities in one open the next, and each time you look deeper you give up something for good. Pilgrim Fist is six roads that never meet again. Flying Snow is [a snowflake](styles/flying-snow.md#the-snowflake): start in the middle and grow outward along six matching arms. Crashing Wave is currents that meet and split on their way down, and each level works only once you've sunk that far. Shivering Arrow is [a bow](styles/shivering-arrow.md#the-drawn-bow): you pull the string down one Tier at a time, and it takes one ability with each hand. Rider of the Endless Path is [a road like an 8](styles/rider-of-the-endless-path.md#the-figure-of-eight): start where it crosses and ride round the rider's loop, the mount's, or both. Vertigo Bullet is [three grooves](styles/vertigo-bullet.md#the-grooves) that spiral out from the gun, with shortcuts between them. Sword Law is [six swings of one sword](styles/sword-law.md), back and forth and each further forward: step forward to the next column, or follow the swing the way it's going. Sword Souls is [a rain of swords](styles/sword-souls.md#the-rain): one at the top, and each opens the two below it. Krayu Mat is [an angel coming out of its armour](styles/krayu-mat-and-aguray-mat.md#the-way-out): you climb the middle, each stage opens two wings, and Aguray Mat goes down the other way. Pattram Sword Hand is [a low oak](styles/pattram-sword-hand.md#the-oak): the lower the limb, the earlier in a fight it helps you. Leisure Kicks is [a staircase](styles/leisure-kicks.md#the-staircase): every step opens the next two, so you can always skip one. Empty Palms is [open hands](styles/empty-palms.md#one-and-many): on the left one palm splits into many, on the right many gather into one, and a calm middle joins them. The Shadow Arts is [a web](styles/the-shadow-arts.md#the-web): thirteen clans in a ring, and you start in yours. Diamond Soul is [a shard](styles/diamond-soul.md#the-shard) cut into facets, and each one opens every facet it touches. Medicine Palm is [one plant](styles/medicine-palm.md#the-plant): grow up from the ground to heal, or dig down to harm. Five Elements Internal Technique is [a circle](styles/five-elements-internal-technique.md#the-circle): start at any element, and each one opens the next. Fierce Horse Soul is three chains: climb any of them, and a whole one opens the Fist.
+**Trees with a shape of their own.** Twenty Five Purities is [an eye inside an eye](styles/twenty-five-purities-path.md#eyes-within-eyes), four deep: any two abilities in one open the next, and each time you look deeper you give up something for good. Pilgrim Fist is six roads that never meet again. Flying Snow is [a snowflake](styles/flying-snow.md#the-snowflake): start in the middle and grow outward along six matching arms. Crashing Wave is currents that meet and split on their way down, and each level works only once you've sunk that far. Shivering Arrow is [a bow](styles/shivering-arrow.md#the-drawn-bow): you pull the string down one Tier at a time, and it takes one ability with each hand. Rider of the Endless Path is [a road like an 8](styles/rider-of-the-endless-path.md#the-figure-of-eight): start where it crosses and ride round the rider's loop, the mount's, or both. Vertigo Bullet is [three grooves](styles/vertigo-bullet.md#the-grooves) that spiral out from the gun, with shortcuts between them. Sword Law is [six swings of one sword](styles/sword-law.md), back and forth and each further forward: step forward to the next column, or follow the swing the way it's going. Sword Souls is [a rain of swords](styles/sword-souls.md#the-rain): one at the top, and each opens the two below it. Krayu Mat is [an angel coming out of its armour](styles/krayu-mat-and-aguray-mat.md#the-way-out): you climb the middle, each stage opens two wings, and Aguray Mat goes down the other way. Pattram Sword Hand is [a low oak](styles/pattram-sword-hand.md#the-oak): the lower the limb, the earlier in a fight it helps you. Leisure Kicks is [a staircase](styles/leisure-kicks.md#the-staircase): every step opens the next two, so you can always skip one. Empty Palms is [open hands](styles/empty-palms.md#one-and-many): on the left one palm splits into many, on the right many gather into one, and a calm middle joins them. The Shadow Arts is [a web](styles/the-shadow-arts.md#the-web): thirteen clans in a ring, and you start in yours. Diamond Soul is [a shard](styles/diamond-soul.md#the-shard) cut into facets, and each one opens every facet it touches. Medicine Palm is [one plant](styles/medicine-palm.md#the-plant): grow up from the ground to heal, or dig down to harm. Five Elements Internal Technique is [a circle](styles/five-elements-internal-technique.md#the-circle): start at any element, and each one opens the next. Fierce Horse Soul is [a gate](styles/fierce-horse-soul.md#the-gate): climb any of its three pillars, and any one Tier III ability opens both of the Tier IV ones.
 
 ??? note "Design note"
 
@@ -2102,53 +2102,55 @@ Slow exercises, done every day, that set a seal in the body for each element. Th
 
 *Companion art; internal, defensive.* Lore: [Fierce Horse Soul](../lore/martial-arts/fierce-horse-soul.md).
 
-The angels' art of the long hunt. You choose one quarry, run it down wherever it goes, and take it alive if you can. Nearly all of it is defence, except the breath its masters save up and let go in a single blow.
+The angels' art of standing between people and harm. You go after whoever is hurting them, take the blows meant for others, and bring the attacker down unharmed if you can. Nearly all of it is defence, except the breath its masters save up and let go in a single blow.
 
 **Needs:** An angelic order to teach you. It's a [companion art](#companion-arts): it works beside any Form except Ki Rata's *Single Point*, and you can learn only one.
 
-**Practice:** **Relentless Pursuit** · Free: at the start of a fight, name one foe you can see as your **Quarry**. While you can see it, your free move toward it ignores difficult features and Withdraw, and you can't be pushed or made Immobile. If it's **Guilty**, you also can't be Dazed, Stunned or knocked Prone. A blow of yours that would drop your Quarry can leave it alive and helpless instead.
+**Practice:** **Relentless Pursuit** · Free: at the start of a fight, name one foe you can see as your **Quarry**. While you can see it, your free move toward it ignores difficult features and Withdraw, and you can't be pushed or made Immobile. If it's **Guilty**, you also can't be Dazed, Stunned or knocked Prone. A blow of yours that would drop your Quarry can leave it alive and helpless instead. Once a round, when another foe damages an ally you can see, you can make it your Quarry at once, for free, and keep your breath.
 
 **The Quarry.** Everything in this art is about one foe at a time.
 
 - **Guilty.** Your Quarry becomes Guilty when you see it attack someone who is bloodied, Prone, Stunned, Immobile or not fighting at all.
-- **Changing your mind** costs an action while your Quarry still stands. When it falls, you name another on your turn for free.
+- **Changing your mind** for any other reason costs an action while your Quarry still stands. When it falls, you name another on your turn for free.
 
-**The chains.** Start any of the three. Each link opens the next, and any whole chain opens *Evil-Quelling Fist*. *Blood Bridle Reversal* hangs beside the Long Breath: *Hardship* opens it, and it opens nothing.
+**The gate.** Climb any of its three pillars from the bottom. *Blood Bridle Reversal* stands between two of them: *Run It Down* or *Without Harm* opens it. Any one Tier III ability opens both of the Tier IV ones.
+{ #the-gate }
 
 ???+ info "Tree diagram"
 
     ![Fierce Horse Soul tree diagram](tree-diagrams/fierce-horse-soul.svg){ loading=lazy .ktree }
 
-**Branch: The Chase** (nowhere to run).
+**Branch: The Gate** (how you shield them).
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Unlimited Chariot** | Passive | Practice | Your free move toward your Quarry can cross two bands. Out of combat, you can run any distance and never tire. |
+| I | **Unlimited Chariot** | Passive | Practice | Your free move toward your Quarry or an ally can cross two bands. Out of combat, you can run any distance and never tire. |
 | II | **Run It Down** | Interrupt | Unlimited Chariot | When your Quarry moves away from you or attacks someone else, and it's within Medium, move to Close to it. If it was attacking, that attack takes a curse. |
-| III | **Every Step Followed** | Upgrade of *Run It Down* | Run It Down | You can follow however it goes: up, over water, through a door or by teleport. If it was attacking someone else, you can become the target instead. |
+| III | **Stand in the Gate** | Upgrade of *Run It Down* | Run It Down | You can follow however it goes: up, over water, through a door or by teleport. If it was attacking someone else, you can become the target instead, and a Strike you take this way does less damage, equal to your Tier. If it still damages you, you can use *Blood Bridle Reversal* against it without another interrupt. |
 
-**Branch: The Arrest** (alive if you can).
+**Branch: The Open Hand** (how you stop them unharmed).
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Close and Pin** | Active · Press (1 Flame) | Practice | Press your Quarry. It's also Immobile until the end of its next turn. |
 | II | **Without Harm** | Upgrade of *Close and Pin* | Close and Pin | If your Quarry is bloodied, it's also Pacified, and both last until it spends an action to break free. |
+| III | **Blood Bridle Reversal** | Interrupt (1 Flame) | Run It Down or Without Harm | When your Quarry, at Close to you, damages you or an ally at Close with a Strike, seize the limb that did it and throw your Quarry up to two bands. You can let your breath go into the throw: 1 damage for each, ignoring Armor. |
 | III | **Taken Alive** | Gambit (3 Flame) | Without Harm | Your Quarry must be at Close, with HP no higher than twice your Tier, or three times your Tier if it's Guilty. You take it alive: it's out of the fight, and counts as beaten. |
 
-**Branch: The Long Breath** (saved up for years).
+**Branch: The Long Breath** (what you take, and give back).
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Store the Breath** | Passive | Practice | At the end of each of your turns, if you can see your Quarry, store 1 breath, or 2 if you moved closer to it this turn or it's Immobile. You can hold up to your Tier. When your Strike hits your Quarry, you can let all of it go for +1 damage each. |
-| II | **Hardship** | Upgrade of *Store the Breath* | Store the Breath | Once a round, when an attack damages you, store 1 breath. |
+| II | **Hardship** | Upgrade of *Store the Breath* | Store the Breath | Once a round, when an attack damages you or an ally at Close to you, store 1 breath. |
 | III | **Breath Mends Body** | Upgrade of *Store the Breath* | Hardship | When you let your breath go, you can regain that much HP instead of dealing the damage. |
-| III | **Blood Bridle Reversal** | Interrupt (1 Flame) | Hardship | When your Quarry damages you with a Strike from Close, seize the limb that hit you and throw your Quarry up to two bands. You can let your breath go into the throw: 1 damage for each, ignoring Armor. |
 
-**Shared: The Shackle** (any whole chain opens it).
+**Shared: The Lintel** (any one Tier III ability opens both).
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| IV | **Evil-Quelling Fist** | Active · Strike | Every Step Followed or Taken Alive or Breath Mends Body | Once a fight, run up to two bands toward your Quarry, then make a Strike against it at Close. Each band you run stores 1 breath, even past your limit, and all your breath goes into the blow. You don't need *Store the Breath* for this. The Strike can't be clashed. If your Quarry is Guilty, it also ignores Armor. |
+| IV | **Shut the Gate** | Active · Free | Stand in the Gate or Blood Bridle Reversal or Taken Alive or Breath Mends Body | Once a fight, until the start of your next turn, every foe within Short that attacks an ally of yours has to attack you instead: move to Close to it first, if you can. A foe you can't get to attacks as it meant to. Each time an attack damages you, you store 1 breath, even past your limit. You don't need *Store the Breath* for this. |
+| IV | **Evil-Quelling Fist** | Active · Strike | Stand in the Gate or Blood Bridle Reversal or Taken Alive or Breath Mends Body | Once a fight, run up to two bands toward your Quarry, then make a Strike against it at Close. Each band you run stores 1 breath, even past your limit, and all your breath goes into the blow. You don't need *Store the Breath* for this. The Strike can't be clashed. If your Quarry is Guilty, it also ignores Armor. |
 
 **Capstone (Tier V, needs Evil-Quelling Fist):** **The Ten-Thousand-Year Evil-Quelling Fist** · Strike: only the oldest masters. Once a story, a Strike at Close against your Quarry that deals damage equal to your max HP. It can't be clashed. On a hit the blast carries on: every other foe behind your Quarry, out to Medium, takes half as much.
 
@@ -2159,15 +2161,19 @@ The angels' art of the long hunt. You choose one quarry, run it down wherever it
     - **Who can learn it.** Any Origin, though most who practise it are angels.
     - **Guilty** is the same mark that a Wall of Throne's [*Tenets*](disciplines.md) give. Your Quarry is also Guilty when the GM agrees it has blood on its hands.
     - **A new Quarry.** One that's taken counts as fallen. Whenever you change, you lose any breath you've stored.
-    - **The reversal.** You take the blow first, all of it, and *Hardship* stores its breath before you throw. An Immobile Quarry can't be thrown, so choose between this and *Close and Pin*. Sorcery has no limb to seize.
+    - **The reversal.** The blow lands first, and *Hardship* stores its breath before you throw. Throwing a Quarry you've pinned with *Close and Pin* ends the pin; one that's Immobile for any other reason can't be thrown. Sorcery has no limb to seize.
+    - **Whoever hurt them.** You can name the new Quarry and then use *Blood Bridle Reversal* on it for the same blow.
+    - **Shut the Gate** doesn't stop attacks that cover an area: those still hit everyone they cover. Like every Tier IV power that works once a fight, it needs Halo 6.
     - **Out of sight.** You can't see a Quarry that's Concealed, or anything while you're Blinded. The practice stops until you can, but the foe is still your Quarry.
 
 ??? note "Design note"
 
     This was a full style of 33 nodes, but what the lore says about it is narrow: closing with a quarry, subduing it without harm, running without tiring, and power stored for an age. As a whole style it was also the weakest in the [mock fights](playtest.md#one-of-each-style), because a fighter who only chases has little to do once they arrive. Ethan made it a companion art, so a hunter can arrive with any style they like. The nodes that were about something else went: herds, extra Armor, riding shots and finger strikes. The lore makes its user unstoppable within sight of a guilty target, and that's the picture behind the practice.
 
-    The art has one theme: you chose one person, and you won't stop until they answer for it. Six rules follow from that. It's a side dish, never better than the same XP in your main style. It works on one foe at a time, and only the blast at the very top breaks that. Guilt makes you unstoppable. You take them alive if you can: the arrest comes first, and the fist is for foes too dangerous to subdue. Patience is stored. And there's nowhere to run. The Chase is how you reach them, the Arrest is how you stop them, and the Long Breath is what you've been saving up.
+    The lore says two things about it. It's used "primarily in self-defense and the protection of others", and it's "almost entirely focused on getting close enough to a foe to subdue him without harming him". Until December 2026 the tree only had the second. Its theme now is the last thing 10 Vigilant Gaze says about kindness: *"It must be won, fiercely! And it must be defended."* You go after whoever is hurting people, and you won't stop until they answer for it.
 
-    *Blood Bridle Reversal* is from the comic: a blade goes in, blood flies, and the one who struck is upside down in the air. So it comes after the damage and doesn't lessen it. It answers only your Quarry, it asks for Flame, and it leaves you a chase, which is what the rest of the art is for.
+    Six rules follow from that. It's a side dish, never better than the same XP in your main style. It works on one foe at a time, and that foe is whoever is doing the harm. Guilt makes you unstoppable. You take them alive if you can: the arrest comes first, and the fist is for foes too dangerous to subdue. You take the blow, then you answer it. And patience is stored.
 
-    The three were a tangle until December 2026: the fist needed the second node of the Long Breath and the second of either of the others. Now each is a chain you climb link by link, and any whole chain closes the shackle on your Quarry. A hunter who comes to the fist without the Long Breath still puts the breath of the run-up into it. See Playtest results for [how it was measured](playtest.md#a-companion-beside-every-style) and [what the last tidy-up changed](playtest.md#fierce-horse-soul-tidied). The [three chains](playtest.md#fierce-horse-soul-as-three-chains) have their own table.
+    *Blood Bridle Reversal* is from the comic: a blade goes in, blood flies, and the one who struck is upside down in the air. So it comes after the damage and doesn't lessen it.
+
+    The picture is a gate because that's what its user is. Each pillar answers a question: how you shield them, how you stop the one hurting them without harm, and what you do with everything you've taken. A hunter who comes to the fist without *Store the Breath* still puts the breath of the run-up into it. See Playtest results for [how it was measured](playtest.md#a-companion-beside-every-style) and [what the last tidy-up changed](playtest.md#fierce-horse-soul-tidied). The [three chains](playtest.md#fierce-horse-soul-as-three-chains) it was before, and [the gate](playtest.md#fierce-horse-soul-as-a-gate), have their own tables.
