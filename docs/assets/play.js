@@ -7927,7 +7927,7 @@
   function theJudged(u) { return (u.judged || []).map(byId).filter(function (f) { return f && alive(f); }); }
   // what the draw is worth against this foe: it's meant for the one they judged
   function quickNow(u) { return bowForm(u) && !!G.turn && G.turn.u === u && !!G.turn.quickShot; }
-  function quickN(u) { return !quickNow(u) || G.turn.quickGone ? 0 : u.has["Already Drawn"] ? 2 : 1; }
+  function quickN(u) { return !quickNow(u) || G.turn.quickGone ? 0 : 2; }
   function heldN(u) { return Math.max(u.drawN || 0, u.asHold || 0, quickN(u)); }
   function holdOn(u, t) { var n = u.drawN || 0; return Math.max(u.asHold || 0, quickN(u), isJudged(u, t) ? n : Math.min(n, 1)); }
   // what it adds to the Strike, as clauses gmatch() can count
@@ -8029,7 +8029,7 @@
     if (!alive(u) || G.over) return true;
     if (t && tooClose(u, t)) return false; // no letting go at someone this close
     // somebody who shoots quickly instead: the usual attacks follow
-    if (t && !(u.drawN >= 2) && u.has["Already Drawn"] && !u.has["Hold the Draw"] && (await aiDo(u, "own:Quick Shot", t) || await aiDo(u, "own:Quick Shot", enemies(u).sort(function (a, b) { return band(u, a) - band(u, b); })[0]))) return false;
+    if (t && !(u.drawN >= 2) && !u.has["Hold the Draw"] && (await aiDo(u, "own:Quick Shot", t) || await aiDo(u, "own:Quick Shot", enemies(u).sort(function (a, b) { return band(u, a) - band(u, b); })[0]))) return false;
     if (!t || !u.drawN && t.kind !== "Legend" && t.kind !== "elite" && gLeft(t) <= u.edge + u.F + 2) return false;
     if (!await aiDo(u, "Draw", t)) return u.drawN > 0;
     if (u.F >= Math.max(1, guardOf(t, u)) && band(u, t) <= reachOf(u) && T().acts > 0 &&
@@ -10626,11 +10626,11 @@
         case "strikeUp": u.strikeUp = c.src; log("pc", nm(u) + "'s next Strike gets +1 boon" + why + "."); break;
         case "nextBoon": u.nextBoon = (u.nextBoon || 0) + n; u.nextBoonWhy = c.src; break;
         // Answering Blade: one foe at Short or closer, the one you're aiming at if it's there;
-        // with Blades in Orbit, every foe at Close instead if there is one
+        // with Blades in Orbit, every foe at Close and one at Short
         case "orbit":
           var aimed = function (a, b) { return (b === aimOf(u) ? 1 : 0) - (a === aimOf(u) ? 1 : 0) || gLeft(a) - gLeft(b); };
           var near = gtag(u, "orbitMany") ? foesAtClose(u).slice() : [];
-          if (!near.length) {
+          if (!near.length || gtag(u, "orbitMany")) {
             var os = enemies(u).filter(function (f) { return band(f, u) <= 1 && near.indexOf(f) < 0; }).sort(aimed)[0];
             if (os) near.push(os);
           }
@@ -10946,7 +10946,7 @@
   // a hit from a generic ability: statuses, pushes, Flame
   async function gApply(u, t, at, crit) {
     if (!alive(t)) return;
-    if (at.knee) at = Object.assign({}, at, { st: ["Immobile"] });
+    if (at.knee) at = Object.assign({}, at, { st: [await palmKnee(u, t)] });
     // Throw Out of the Ring: Drag Them In, on someone you hold: out of the ring instead
     if (at.pullIn && at.label === "Drag Them In" && u.has && u.has["Throw Out of the Ring"] && t.heldBy === u.id) { releaseHold(t); at = Object.assign({}, at, { pullIn: 0, push: 2, hazx2: 1 }); }
     if (at.pullIn && band(u, t) > 0 && !gpushImmune(t, u)) { var pi = t.pos; setCell(t, u.pos); log("pc", nm(t) + " is dragged to Close."); zoneEnter(t, pi, u.pos); if (!alive(t)) return; }
@@ -11097,6 +11097,17 @@
       });
     });
   }
+  // Lock the Knee leaves the foe Immobile, or Dazed the first time on each foe
+  async function palmKnee(a, t) {
+    if ((a.painOn || {})[t.id]) return "Immobile";
+    var go = "Dazed";
+    if (a.ctrl === "me" && asks()) go = await askModal(a, "Lock the Knee", "Lock the Knee works on " + nm(t) + ". Which point does " + nm(a) + " press?", [
+      { label: "The knee", text: nm(t) + " is Immobile", v: "Immobile" }, { label: "The nerve", text: nm(t) + " is Dazed instead, the first time on each foe", v: "Dazed" }]);
+    else if (S(t, "Dazed") && !S(t, "Immobile")) go = "Immobile";
+    if (go !== "Dazed") return "Immobile";
+    (a.painOn = a.painOn || {})[t.id] = 1;
+    return go;
+  }
   // what a doctor can clear, worst first
   function palmIll(a) { return Object.keys(a.st).filter(bad).sort(function (x, y) { return WORST.indexOf(x) - WORST.indexOf(y); }); }
   // Cripple the Arm: no action gets the weapon back
@@ -11149,7 +11160,7 @@
   function palmPressOk(u, t, at) {
     if (!t || !alive(t)) return false;
     // a locked knee, on a foe it can put to sleep, once it has the Flame for a gambit
-    if (at.knee) return palmCan(u, t) && u.F >= 2 && !(palmHas(u, t, "Immobile"));
+    if (at.knee) return palmCan(u, t) && u.F >= 2 && !(palmHas(u, t, "Immobile") && (palmHas(u, t, "Dazed") || (u.painOn || {})[t.id]));
     // blood that finishes the foe, or when there's already Flame enough to Strike after it
     return u.oath !== "kept" && t.kind !== "mob" && (gv(at.dmg, u) >= t.HP + t.vig || u.F >= Math.max(1, guardOf(t, u) - 1));
   }

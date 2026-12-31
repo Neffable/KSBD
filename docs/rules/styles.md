@@ -1050,11 +1050,10 @@ You decide that someone has to die, and you say so. Then you draw, and hold, and
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Hold the Draw** | Upgrade of *Drawn Breath* | Form | Only a hit that deals damage of three times your Tier or more costs you Hold. While you hold a draw, your free move ignores Withdraw, so you can step back from a foe at Close and keep your Hold. |
-| I | **Quick Shot** | Active · Press | Form | A Press with the bow at Medium, then move one band. In *Drawn Breath*, your Strike this turn counts as Hold 1. For when the knight must act now. |
+| I | **Quick Shot** | Active · Press | Form | A Press with the bow at Medium, then move one band. In *Drawn Breath*, your Strike this turn counts as Hold 2. For when the knight must act now. |
 | II | **Pin** | Interrupt | Hold the Draw or Quick Shot + Peregrine's Eye or Meditate First | Once a round, when a foe moves, put an arrow at its feet: that move doesn't happen. It can still spend an action to Sprint. Using Pin doesn't spend or break your draw. |
 | II | **Guard the Pilgrim** | Passive · Bow | Hold the Draw or Quick Shot + Peregrine's Eye or Meditate First | When a foe attacks you or an ally within Medium of you, your next Bow Strike against it gets +2 damage, until the end of your next turn. At the start of a fight, no foe can begin Concealed within Medium of you or an ally. |
 | II | **Here It Comes** | Interrupt · Bow | Hold the Draw or Quick Shot + Peregrine's Eye or Meditate First | Once a fight, when a foe you've judged moves while you're at Hold 2 or more, let go at it: a Strike with your bow. |
-| II | **Already Drawn** | Upgrade of *Quick Shot* | Quick Shot | After Quick Shot, your Strike this turn counts as Hold 2, not Hold 1. |
 | III | **Walk the Road** | Passive | Pin or Guard the Pilgrim or Here It Comes + Say It Aloud or Through Stone or Named Arrow | Never stay long: once a fight, after you Strike, move two bands for free. Out of a fight, you can walk the King's Road without rest. |
 | III | **Nowhere to Hide** | Interrupt | Pin or Guard the Pilgrim or Here It Comes + Say It Aloud or Through Stone or Named Arrow | When a fight starts, loose an arrow high over one band with no foe in it. The first foe to enter that band takes a Strike from you as if you'd wagered its Guard (no Flame spent), with *Tyrant's Bane* if you know it. If no one enters, it falls harmlessly when the fight ends. |
 | III | **Blown Aside** | Upgrade of *Drawn Breath* | Pin or Guard the Pilgrim or Here It Comes + Say It Aloud or Through Stone or Named Arrow | Once a round, when a foe comes to Close to you while you're at Hold 3 or more, the shivering air pushes it back one band. |
@@ -1151,7 +1150,7 @@ Twenty-five ways to hone the soul, written down by a madman. Your skin turns bla
 | I | **See the Flaw** | Active · Free | Form | Once a fight, learn a foe's Defense, Guard and Armor. Your first attack against it gets +1 boon. |
 | I | **Look Harder** | Upgrade of *First Purity* | Form | After you miss an attack and the eye has hurt you for it, you can raise your Clarity by 1 (max 3). |
 | I | **Unclouded** | Passive | Form | You can't be Dazed or charmed unless you choose. |
-| I | **They See It Too** | Passive | Form | When a foe's attack makes the eye hurt you, that foe loses the same HP. Armor doesn't count. |
+| I | **They See It Too** | Passive | Form | When a foe's attack makes the eye hurt you, that foe loses the same HP. When you miss a foe and the eye hurts you for it, that foe loses the same HP too. Armor doesn't count. |
 | I | **Still Water** | Passive | Form | When you spend a turn without attacking, you get a clear moment. |
 | I | **Look Away** | Upgrade of *First Purity* | Form | Once a fight, when the eye would hurt you, shut it: you lose no HP, and your Clarity is 0 until your next turn. |
 
@@ -1176,7 +1175,6 @@ Twenty-five ways to hone the soul, written down by a madman. Your skin turns bla
 | III | **Every Weakness** | Upgrade of *First Purity* | Any two of The Second Eye | Each point of Clarity makes your Strikes crit 1 lower: on 19+ at 1, 18+ at 2, 17+ at 3, and so on. |
 | III | **Self-Loathing Clarity** | Upgrade of *First Purity* | Any two of The Second Eye | When the eye hurts you, the next Strike you hit with deals twice that much extra damage. Only the last hurt counts. |
 | III | **I Already Knew** | Upgrade of *First Purity* | Any two of The Second Eye | Once a round, when the eye would hurt you, put the pain off until the end of your next turn. If you hit with a Strike before then, you lose only half as much (rounded down). You can't put off another pain while one is waiting. |
-| III | **Both Sides of the Glass** | Upgrade of *They See It Too* | Any two of The Second Eye + They See It Too | When you miss a foe and the eye hurts you for it, that foe loses the same HP too. |
 
 **Eye: The Fourth Eye** (Tier IV, and your first look costs you something human). Every ability in this eye is a keystone.
 
@@ -1357,7 +1355,7 @@ Your weapon leaves your hand, cuts, and comes back because you told it to. A beg
 | --- | --- | --- | --- | --- |
 | I | **Death Poetry** | Passive | Form | Once a turn, when you drop a foe, your blade flies on: another foe at Short or closer takes damage equal to your Tier, minus Armor. |
 | I | **Hungry Steel** | Passive | Form | Your orbit damage gets +1 against a bloodied foe. |
-| II | **Scatter the Field** | Active · Strike | Death Poetry | A Strike in a Sweep area, each foe for half damage. |
+| II | **Scatter the Field** | Active · Strike | Death Poetry | A Strike in a Sweep area, each foe for half damage. It also hits foes at Short to you, for half damage. |
 | II | **Reaping Ring** | Passive | Death Poetry or Hungry Steel | When your orbit damage hurts a mob, it cuts down one more body. |
 | III | **Wreck the Ground** | Passive | Scatter the Field | Your Areas destroy features and leave hazards. |
 | III | **Devil-King's Thirst** | Passive | Scatter the Field or Reaping Ring | When your orbit damage drops a foe, regain HP equal to your Tier. |
@@ -1369,7 +1367,7 @@ Your weapon leaves your hand, cuts, and comes back because you told it to. A beg
 | --- | --- | --- | --- | --- |
 | I | **Quick Whistle** | Passive | Form | The first time you deal orbit damage each fight, one foe takes extra damage equal to half your Tier (rounded up). Your weapon comes when you call: you can't be Disarmed. |
 | II | **Drive Into the Sea** | Active · Strike | Hungry Steel or Quick Whistle | A Strike that may push the target up to two bands; into a hazard it also takes damage equal to your damage bonus. If the target blocks or clashes this Strike, it takes damage equal to your Tier anyway. |
-| III | **Blades in Orbit** | Upgrade of *Answering Blade* | Reaping Ring or Drive Into the Sea | Many weapons circle you now, not one. Orbit damage hits every foe at Close, or one foe at Short if none is at Close. |
+| III | **Blades in Orbit** | Upgrade of *Answering Blade* | Reaping Ring or Drive Into the Sea | Many weapons circle you now, not one. Orbit damage hits every foe at Close, and one foe at Short. |
 | III | **Many Edges** | Upgrade of *Answering Blade* | Drive Into the Sea or Ride the Blade | Your orbit damage is 2, not 1. |
 | IV | **Crushing Weight** | Active · Action (3 Flame) | Blades in Orbit or Many Edges | Your weapons bear down on a foe within Short: it's Immobile and Vulnerable. |
 
@@ -1432,7 +1430,7 @@ An art of healing and medicine first. Its doctors re-align the Atum with precise
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Wrong Meridian** | Gambit · Blunt (2 Flame) | Form | A numb arm: the target is Weakened. |
-| I | **Lock the Knee** | Active · Press · Blunt | Form | A Press that gives no Flame and leaves the target Immobile. |
+| I | **Lock the Knee** | Active · Press · Blunt | Form | A Press that gives no Flame and leaves the target Immobile. The first time you use it on each foe, you can leave it Dazed instead. |
 | II | **Close the Channel** | Gambit · Blunt (3 Flame) | Doctor's Eye or Wrong Meridian | A closed throat: the target is Sealed. |
 | II | **Three Points** | Passive | Wrong Meridian or Lock the Knee | A foe with three different statuses you gave it with this style falls asleep: it's out of the fight, unhurt. A Legend, or a foe of a higher Tier than you, is Stunned instead, once a fight. Mobs don't fall asleep. Statuses you give with this style last at least until the end of your next turn. |
 | III | **Diagnosis** | Passive | Close the Channel | Your gambits cost 1 less against a foe you hit with a Press this turn. |
@@ -1515,7 +1513,7 @@ A shard of the shattered Worldstone teaches your body to be as hard as it is. Bl
 | II | **Steady Hand** | Active · Free (1 Flame) | Clear Stone or Patience of Stone or Thirty Thousand Years or Weight of the World or Cut From One Stone or Lend the Skin | Once a turn, in Gem Skin, clear one status from yourself or from a willing ally at Close. If it was an ally's, you have it instead, unless you can't be given it. |
 | III | **Cut From One Stone** | Passive | Thirty Thousand Years or Steady Hand or Adamant or Lend the Skin or Unbreakable or One Stone | While hard, you and whoever wears your skin can't be Dazed, Pacified, Weakened or pushed. |
 | III | **Lend the Skin** | Active · Free (2 Flame) | Steady Hand or Weight of the World or Cut From One Stone or Shatter the Blade or One Stone | Once a turn, in Gem Skin, give a willing ally at Close a gem skin of their own: +3 Armor, and their Strikes deal half damage. It lasts until the fight ends, you fall, or you lend it to someone else. Or grow a fresh layer on yourself. The first time each fight you do this for someone, you included, they gain vigor equal to half your Tier (rounded up). |
-| IV | **One Stone** | Active · Action (3 Flame) | Cut From One Stone or Lend the Skin or Shatter the Blade or Unbreakable or Nothing Gets Past | In Gem Skin, once a fight: every willing ally within Short wears your skin until the start of your next turn. Until then, whoever hits you or one of them with a Strike takes damage equal to your Tier. |
+| IV | **One Stone** | Active · Action (3 Flame) | Cut From One Stone or Lend the Skin or Shatter the Blade or Unbreakable or Nothing Gets Past | In Gem Skin, once a fight: every willing ally within Short wears your skin until the start of your next turn. Until then, whoever hits you or one of them with a Strike takes damage equal to your Tier. While nobody else wears your skin, you wear a second one yourself: +1 Armor in Gem Skin. |
 | IV | **Thrown Like a Cloak** | Upgrade of *Lend the Skin* | Lend the Skin | Lend the Skin reaches allies within Short. |
 
 **Face: Right** (what you stop with it). Keystone **Nothing Gets Past**.
@@ -1843,11 +1841,10 @@ A gun is a fist that arrives early. Gun Witches step inside your guard, put the 
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Turn Them Round** | Active · Press | Form | A Press at Close that also gives the target 1 Vertigo. You can push it one band and go with it. |
+| I | **Turn Them Round** | Active · Press | Form | A Press at Close that also gives the target 1 Vertigo. If it already had 2 or more, it's also Prone. You can push it one band and go with it. |
 | I | **Spin Step** | Passive | Turn Them Round | Once a turn, after a Press, move one band, ignoring Withdraw, or circle. It counts as moving a band for this style. On a turn you've moved a band, you get +1 Defense until your next turn. |
 | II | **Slide Under** | Interrupt | Spin Step | When an attack misses you, move one band away. The attacker gains 1 Vertigo. |
 | II | **Sick to the Stomach** | Upgrade of *Barrel to the Chest* | Slide Under or Pistol-Whip | A foe with 2 or more Vertigo also takes a curse on attacks against you. |
-| II | **Off Their Feet** | Upgrade of *Turn Them Round* | Turn Them Round | Turn Them Round also knocks a foe Prone if it already has 2 or more Vertigo. |
 | III | **Which Way Is Down** | Gambit (3 Flame) | Sick to the Stomach or Powder Burn | Against a foe with 3 Vertigo: it's Stunned, and its Vertigo falls to 0. It takes the place of your Press, not your Strike. Once a fight on each foe. |
 | III | **It Spreads** | Upgrade of *Sick to the Stomach* | Sick to the Stomach | When you drop a foe, its Vertigo passes to another foe within Short of it. |
 | IV | **The Room Spins** | Upgrade of *Barrel to the Chest* | Which Way Is Down | When you give a foe Vertigo by moving and attacking, every other foe at Close to it gains 1 too. Foes with 3 Vertigo can't use interrupts against you. |
