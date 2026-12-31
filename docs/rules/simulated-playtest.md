@@ -504,6 +504,15 @@ Since foes keep their full HP against a lone hero, solo runs end sooner. In 36 n
 
 The harder gate is a gamble. It's for when a hero is fresh, not for every battle. In 60 bouts with Tier III heroes who had no relics, a lone hero drew Solomon David's blood 72% of the time: Gub, Vorga and the angel every time, the hunter in 6 of 10, Mathra in 4 and Seo in 3.
 
+**Swarm fights** (December 2026). Once a round a lone hero meets three or four ragged foes in place of a usual battle. They were tuned so that a run is as hard as it was. These are solo runs, always through the plain gate:
+
+| Solo runs | Beat the first boss | Beat the second | Beat the third | Beat the fifth (48 runs each) |
+| --- | --- | --- | --- | --- |
+| Without swarms (168) | 98% | 88% | 66% | 35% |
+| With swarms (108) | 98% | 93% | 70% | 38% |
+
+The gaps are within what luck gives in this many runs. A swarm takes about one round longer than a usual battle: 4.8 rounds against 3.7. In the first try the ragged foes had a third of the usual HP and half the damage bonus, and attacked twice a turn. The hero won, but with half their HP gone where a usual battle cost a twentieth, because every foe left standing gets a turn. So now most fall to one good Strike, and they make one attack a turn.
+
 Solo depends a lot on the hero. Vorga (the Boss) and Gub (the monk) beat the third boss in nine runs out of ten or more, Mathra (the cutter) in a little under half, and Seo (White Hand) in 1 run of 40.
 
 The foe budget starts at one point a hero, less than that in the first two battles of a round and more in the last two, and each round adds half a point for a party of four. Three changes came out of earlier runs, under the older rules. With a bigger boss budget, a party of four lost to the first boss six times in ten. A pair lost to it about half the time while it brought a mob along, so in round 1 a pair now meets the boss alone. A Lone Hero, on the other hand, needed the budget to grow much faster than their share of a party's. Solo waves were all single mobs at first, because one point buys one foe and the roller leaned towards mobs. Now a lone hero meets mobs and single fighters in turn, and a mob with someone beside it in the fourth battle. That made the first round a little harder. From round 8 the budget climbs faster still, because heroes are near Tier V by then.
