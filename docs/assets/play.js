@@ -133,7 +133,7 @@
   function setCell(u, c) {
     if (u.quarry && u.pos !== c && G && G.turn && G.turn.u === u) { var prey = byId(u.quarry); if (prey && dist(c, prey.pos) < dist(u.pos, prey.pos)) G.turn.closer = true; } // Store the Breath
     if (u.pos !== c) { u.prevPos = u.pos; if (G && G.turn && G.turn.u === u && G.enc && G.enc.D) { u.movedTurn = u.stepped = true; u.bandsTurn = (u.bandsTurn || 0) + dist(u.pos, c); if (gaveGround(u, c)) u.retreated = true; } }
-    if (u.sunk && u.pos !== c) { u.sunk = false; delete u.st.Concealed; } // Stone That Listens: only until you move
+    if (u.sunk && u.pos !== c) { u.sunk = false; delete u.st.Concealed; } // Hardness: only until you move
     u.pos = c; u.row = 0; coinCheck(u);
   }
   // The Prison of Air: a hero who reaches the coin's zone picks up the
@@ -4052,7 +4052,7 @@
     if (c.uses && (p.gonce["n:" + c.src] || 0) >= gv(c.uses, p)) return false;
     return again || onceFree(p, c);
   }
-  // what it costs to answer a: Turn the Word asks more for a stronger maker (not with Wide Wall)
+  // what it costs to answer a: Turn the Word asks more for a stronger maker (not with Longer Throw)
   function gIntCost(p, c, a) {
     if (gtag(p, "postFree")) return 0; // Sworn Ground, mastered
     if (!c.cost || !c.tierCost) return c.cost || 0;
@@ -4728,15 +4728,15 @@
     if (!c || !alive(a) || !(a.atags || []).length || !armed(a) || isSorcery(a, "strike", {})) return;
     onceUse(p, c); log("pc", "The weapon chips on the stone (Shatter the Blade)."); disarm(a, p);
   }
-  // Send It Back
+  // Nothing Gets Past, from Tier V: once a fight, what they turn goes back over its maker
   function sendBack(p, a) {
     var c = gtagRec(p, "sendBack");
     if (!c || !alive(a)) return;
-    onceUse(p, c); log("pc", "It breaks back over " + nm(a) + " (Send It Back)."); damage(a, 2 * p.T, p);
+    onceUse(p, c); log("pc", "It breaks back over " + nm(a) + " (Nothing Gets Past)."); damage(a, 2 * p.T, p);
   }
   // Nothing Gets Past, for whoever holds it and allies within Short
   function warded(x) { return x.side === "pc" && sideOf("pc").some(function (p) { return p.ward && alive(p) && band(p, x) <= 1; }); }
-  // Turn the Word against an Area: one person, or with Wide Wall everyone in reach
+  // Turn the Word against an Area: one person, or with Longer Throw everyone in reach
   function turnOpts(f, list, what) {
     var out = [], o = { move: what };
     if (!isSorcery(f, "strike", o)) return out;
@@ -4768,7 +4768,7 @@
   // lending the skin
   function skinHard(x) { return !!(x.lent && x.lent.hard); }
   function lentOut(u) { return G.units.filter(function (x) { return x.lent && x.lent.by === u.id && !x.lent.round; }); }
-  function lendReach(u) { return u.has["Longer Vein"] ? 1 : 0; }
+  function lendReach(u) { return gtag(u, "lendFar") ? 1 : 0; }
   // allies in reach with no gem skin yet, their own or someone else's
   function canWear(u, r) { return allies(u).filter(function (x) { return !x.crew && band(x, u) <= r && !x.lent && x.form !== "Gem Skin" && x.formOff !== "Gem Skin"; }); }
   // who Lend the Skin can be used on: canWear, and u for a fresh layer, once a fight
@@ -4823,7 +4823,7 @@
       log("pc", nm(x) + " would rather go without."); return;
     }
     var old = lentOut(u).sort(function (a, b) { return a.lent.n - b.lent.n; });
-    if (old.length >= (u.has["Two at Once"] ? 2 : 1)) endLoan(old[0], nm(u) + " lends it to someone else");
+    if (old.length >= (gtag(u, "lendTwo") ? 2 : 1)) endLoan(old[0], nm(u) + " lends it to someone else");
     wearSkin(u, x, false);
     log("pc", nm(u) + " lays a hand on " + nm(x) + ", and the gem spreads: +3 Armor, and Strikes deal half damage, until the fight ends (Lend the Skin).");
     freshLayer(u, x);
@@ -4845,12 +4845,13 @@
     if (u.form !== "Gem Skin") return;
     // before it attacks: clear what would spoil the turn, and One Stone in a crowd when the Flame left still makes a Strike
     var knows = function (n) { return (u.gacts || []).indexOf(n) >= 0; };
+    if (gtag(u, "sinks") && foesAtClose(u).length) await aiDo(u, "Sink into the stone", t);
     if (knows("Steady Hand") && steadyBest(u)) await aiDo(u, ownId("Steady Hand"), t);
     if (knows("One Stone") && foesAtClose(u).length > 1 && u.F >= gCost(u, "One Stone", t) + Math.max(1, guardOf(t, u))) await aiDo(u, ownId("One Stone"), t);
     if (!knows("Lend the Skin")) return;
     // a fresh layer for itself, when it's hurt
     if (canLend(u).indexOf(u) >= 0 && u.HP <= u.maxHP * (allies(u).some(function (x) { return !x.crew; }) ? 0.5 : 0.75) && await aiDo(u, ownId("Lend the Skin"), t, { ally: u.id })) return;
-    if (lentOut(u).length >= (u.has["Two at Once"] ? 2 : 1)) return;
+    if (lentOut(u).length >= (gtag(u, "lendTwo") ? 2 : 1)) return;
     var pal = canWear(u, lendReach(u)).filter(function (x) { return armorOf(x) < 2 && !(u.refused || {})[x.id]; }).sort(function (a, b) { return a.HP / a.maxHP - b.HP / b.maxHP; })[0];
     if (pal) await aiDo(u, ownId("Lend the Skin"), t, { ally: pal.id });
   }
@@ -5195,7 +5196,7 @@
       }
     }
     var calm = dt > at && a.side === "pc" && gtagRec(a, "facet");
-    if (calm) { onceUse(a, calm); at = dt + 1; log("pc", nm(a) + " simply doesn't lose it (Facet of Calm)."); }
+    if (calm) { onceUse(a, calm); at = dt + 1; log("pc", nm(a) + " simply doesn't lose it (Thirty Thousand Years)."); }
     var old = at === dt ? [a, t].filter(function (x) { return gtag(x, "tieWins"); }) : [];
     if (old.length === 1) { if (old[0] === a) at++; else dt++; log("pc", nm(old[0]) + " wins the tie (Thirty Thousand Years)."); }
     if (dt > at && t.gp) gtrig(t, "clashWin", a, { wager: cw });
@@ -9288,6 +9289,9 @@
     { id: "Gem form", group: "free", label: "Gem Skin on or off", show: function (u) { return !!u.custom && (u.form === "Gem Skin" || u.formOff === "Gem Skin"); },
       avail: function () { return first(usedName("Gem form"), beforeAttack()); },
       run: async function (u) { T().used["Gem form"] = true; gemSet(u, u.form !== "Gem Skin"); } },
+    { id: "Sink into the stone", group: "free", textId: "Hardness", show: function (u) { return gtag(u, "sinks"); },
+      avail: function (u) { return u.form !== "Gem Skin" ? "only in Gem Skin" : u.sunk ? "already in the stone" : featU(u, "cover", u) || featU(u, "high") ? "" : "no stone feature at your band"; },
+      run: async function (u) { u.st.Concealed = { left: 99 }; u.sunk = true; log("pc", nm(u) + " sinks into the stone: Concealed, and nothing can push them until they move (Hardness)."); } },
     { id: "Lent skin", group: "free", label: "Lent gem skin on or off", show: function (u) { return !!u.lent; },
       avail: function () { return first(usedName("Lent skin"), beforeAttack()); },
       run: async function (u) { T().used["Lent skin"] = true; u.lent.hard = !u.lent.hard; log("pc", nm(u) + (u.lent.hard ? " hardens the lent skin: +3 Armor, and Strikes deal half damage." : " lets the lent skin go for now.")); } },
@@ -9667,8 +9671,8 @@
   // written out by hand, but only for a quick-start hero: your own characters run them from the rules, where play mode can read them
   var HAND_ONLY_QUICK = { "One Slow Breath": 1, "Wings on the Breath": 1, "Sworn Ground": 1, "Arrest": 1 };
   function isActive(s) { return s && (s.t === "A" || s.t === "G" || s.t === "L"); }
-  // what an active technique in your loadout gives all the time, for the trees that lost their upgrades (Ki Rata, Howl of the Cursed, Krayu Mat, Vertigo Bullet, Leisure Kicks, Empty Palms)
-  function lasts(s, x) { return s.src === "Leisure Kicks" && (x.x === "immune" || x.x === "nodiff") || s.src === "Empty Palms" && x.x === "def" || s.src === WALL && (x.x === "rider" || x.x === "frider" || x.x === "tag" || x.x === "edge") || (s.src === "Ki Rata" || s.src === "Howl of the Cursed" || s.src === "Vertigo Bullet") && (x.x === "rider" || x.x === "frider" || x.x === "tag" || x.x === "slay" || x.x === "noInt"); }
+  // what an active technique in your loadout gives all the time, for the trees that lost their upgrades (Ki Rata, Howl of the Cursed, Krayu Mat, Vertigo Bullet, Leisure Kicks, Empty Palms, Diamond Soul)
+  function lasts(s, x) { return s.src === "Diamond Soul" && (x.x === "tag" || x.x === "armor") || s.src === "Leisure Kicks" && (x.x === "immune" || x.x === "nodiff") || s.src === "Empty Palms" && x.x === "def" || s.src === WALL && (x.x === "rider" || x.x === "frider" || x.x === "tag" || x.x === "edge") || (s.src === "Ki Rata" || s.src === "Howl of the Cursed" || s.src === "Vertigo Bullet") && (x.x === "rider" || x.x === "frider" || x.x === "tag" || x.x === "slay" || x.x === "noInt"); }
   function genUsable(s) {
     if (!isActive(s) || s.s === "none" || s.s === "story") return false;
     return !!(s.atk || (s.fx && s.fx.some(function (x) { return x.x === "give" || x.x === "self" || x.x === "foe" || x.x === "foes" || x.x === "trap" || x.x === "terrain" || x.x === "summon" || x.x === "buff" || x.x === "hex" || x.x === "ward" || x.x === "scatter" || x.x === "lend" || x.x === "swapTwo"; })));
@@ -9769,7 +9773,7 @@
       if (/^(rider|frider|irider|prider)$/.test(x.x) && (x.if || []).some(function (k) { return k.indexOf("tier:") === 0 && u.T < +k.slice(5); })) return; // comes with a later Tier (The Howl)
       if (x.x === "rider") { (u.riders[x.to] = u.riders[x.to] || []).push(x); return; }
       if (x.x === "frider") { (u.friders[x.to] = u.friders[x.to] || []).push(Object.assign({ src: n }, x)); return; }
-      if (x.x === "irider" && (x.if || []).some(function (k) { return k.indexOf("tier:") === 0 && u.T < +k.slice(5); })) return; // the same (Slide Under)
+      if (x.x === "irider" && (x.if || []).some(function (k) { return k.indexOf("tier:") === 0 && u.T < +k.slice(5); })) return; // the same (Slide Under, Unbreakable)
       if (x.x === "irider" || x.x === "prider") { changes.push(x); return; }
       if (x.x === "int" && x.from > u.T) return; // comes with a later Tier (Monk's Silence)
       if (x.x === "int") { u.gints.push(Object.assign({ src: n, once: s.once, cost: s.c || 0, text: texts[n] || "", rest: s.rest || "" }, x)); return; }
@@ -9788,7 +9792,7 @@
         s.fx.forEach(function (x) { keep(n, s, x); });
       });
     });
-    // what a Ki Rata, Howl of the Cursed, Krayu Mat or Vertigo Bullet technique gives all the time, beside what it does when used
+    // what a Ki Rata, Howl of the Cursed, Krayu Mat, Vertigo Bullet or Diamond Soul technique gives all the time, beside what it does when used
     h.loadout.forEach(function (n) {
       var s = afx(n); if (isActive(s)) (s.fx || []).forEach(function (x) { if (lasts(s, x)) keep(n, Object.assign({}, s, { tag: undefined }), x); }); // Blunt is only the blow's own
     });
@@ -10141,6 +10145,7 @@
       case "usedInt": return !!(u.gonce && u.gonce["i:" + arg]);
       case "fallen": return Object.keys(u.felled || {}).length >= +arg;
       case "tier": return u.T >= +arg;
+      case "word": return ((HEROES[u.key] || {}).words || []).indexOf(arg) >= 0; // a Word of the Art they know
       case "lesson": return knowsLesson(u, t);
       case "lessonOf": return knowsLesson(byId(arg), t); // an ally's Lesson, for Caravan Guard
       case "beat": return !!u.beat && (u.miles || 0) >= (+arg || 0);
@@ -11811,7 +11816,6 @@
         else if (x.what === "conceal") { u.st.Concealed = { left: 99 }; log("pc", nm(u) + " is Concealed (" + esc(name) + ")."); }
         else if (x.what === "wound") { setStatus(u, "Bleeding", 99, u); if (S(u, "Bleeding")) log("pc", nm(u) + " opens a wound and is <b>Bleeding</b> (" + esc(name) + ")."); }
         else if (x.what === "strikeBoon") { T().strikeBoon = name; log("pc", nm(u) + "'s next Strike this turn gets +1 boon (" + esc(name) + ")."); }
-        else if (x.what === "sink") { u.st.Concealed = { left: 99 }; u.sunk = true; log("pc", nm(u) + " sinks into the stone: Concealed, and nothing can push them until they move (" + esc(name) + ")."); }
         else if (x.what === "move") {
           if (x.tp && o.dest !== undefined && dist(u.pos, o.dest) <= n2) { var from = { c: u.pos, r: 0 }; setCell(u, o.dest); if (name === "Leap the Field") driftBands(u, dist(from.c, u.pos)); log("pc", nm(u) + " teleports to " + esc(ZS()[o.dest].name) + " (" + esc(name) + ")."); gtrig(u, "teleport", t, {}); }
           else if (x.tp && !o.dest && u.ctrl !== "me" && t) { var to = jumpToward(u, t, n2, x.dark); if (to !== undefined && to !== u.pos) { var tf = u.pos; setCell(u, to); if (name === "Leap the Field") driftBands(u, dist(tf, to)); log("pc", nm(u) + " teleports toward " + nm(t) + " (" + esc(name) + ")."); gtrig(u, "teleport", t, {}); } }
@@ -12494,7 +12498,6 @@
       if (fx.some(function (x) { return x.x === "self" && x.what === "plant"; }) && u.planted) return "already planted";
       if (fx.some(function (x) { return x.x === "self" && x.what === "wound"; }) && S(u, "Bleeding")) return "already Bleeding";
       if (name === "Laughing All the Way" && !isLight(u)) return u.solid ? "you're solid until your next turn" : "only in Light Body";
-      if (fx.some(function (x) { return x.x === "self" && x.what === "sink"; })) return u.form !== "Gem Skin" ? "only in Gem Skin" : u.sunk ? "already in the stone" : featU(u, "cover", u) || featU(u, "high") ? "" : "no stone feature at your band";
       if (u.form !== "Gem Skin" && fx.some(function (x) { return x.what === "ward" || x.what === "onestone" || x.what === "skin" || x.what === "steady"; })) return "only in Gem Skin";
       if (fx.some(function (x) { return x.what === "steady"; }) && !steadyOpts(u).length) return "no status to clear, on you or an ally at Close";
       if (fx.some(function (x) { return x.what === "skin"; }) && !canLend(u).length) return "no ally in reach without a gem skin, and you've had your own fresh layer";
@@ -12657,7 +12660,6 @@
           if (x.x === "give" && x.what === "half") need = need || near.some(function (a) { return foesAtClose(a).length > 0; });
           if (x.x === "self" && x.what === "taunt") need = need || (foesAtClose(u).length > 0 && near.length > 0);
           if (x.x === "give" && x.what === "zero") need = need || near.concat([u]).filter(function (a) { return bloodied(a); }).length > 0;
-          if (x.x === "self" && x.what === "sink") need = need || foesAtClose(u).length > 0;
           if (x.x === "self" && x.what === "conceal") need = need || (bloodied(u) && !S(u, "Concealed"));
           if (x.x === "self" && x.what === "move" && x.tp) need = need || (!!t && band(u, t) > reachOf(u) && (!x.dark || nearerDark(u, t, x.n)));
         });
