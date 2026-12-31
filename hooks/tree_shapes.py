@@ -1,5 +1,5 @@
 """Trees drawn in a shape that fits their art: a page cut in two, rings, a road, a web, a circle, currents, a point, a moon, a
-snowflake, an angel, a wall, a heart, three chains, a bow, a road like an 8, an oak, a spiral, four swings of a sword, a rain of swords, a staircase, open hands, a shard, a plant, an eye within an eye, and the rest in hooks/tree_figures.py.
+snowflake, an angel, a fire, a wall, a heart, three chains, a bow, a road like an 8, an oak, a spiral, four swings of a sword, a rain of swords, a staircase, open hands, a shard, a plant and an eye within an eye.
 
 Not a MkDocs hook: hooks/creator_data.py, hooks/style_pages.py and
 tools/tree-diagrams/make.py load it, so the character builder and the rules
@@ -24,7 +24,7 @@ tree_layout's (w, h, boxes, chips, edges; rows and heads are empty), and
     "min":   the smallest scale at which the wide layout can still be read
 
 The cut page, the rings, the road, the web, the circle, the currents, the point, the moon,
-the snowflake, the angel, the wall, the heart, the chains, the bow, the 8, the spiral, the swings, the rain, the oak, the staircase, the hands, the shard, the plant and the eyes have their places written out by hand here. A new or renamed node in one of those needs a place in that tree's table below. In
+the snowflake, the angel, the fire, the wall, the heart, the chains, the bow, the 8, the spiral, the swings, the rain, the oak, the staircase, the hands, the shard, the plant and the eyes have their places written out by hand here. A new or renamed node in one of those needs a place in that tree's table below. In
 the others, places come from hooks/tree_places.json, which
 tools/tree-diagrams/make.py brings up to date by itself. Either way, a tree with a
 node that has no place gets a warning (which stops the strict build) and falls back
@@ -1717,6 +1717,135 @@ def _flake(t, tall, host):
     return _result("flake", w, h, boxes, chips, edges, art, over, look)
 
 
+# ------------------------------------------------------------ Demon Flips the Cart: a fire that climbs to the cart it throws
+
+# [across and down on a picture 900 wide and 2010 high, its name in lines, what it is in a few words]
+FIRE = {"One Finger": (98, 1520, "One|Finger", "lift anything"), "By the Belt": (274, 1572, "By the|Belt", "hit, then throw"), "Eat Like Three": (450, 1596, "Eat Like|Three", "more from food"),
+        "Steaming Body": (626, 1572, "Steaming|Body", "hard to hit"), "Burning Sweat": (802, 1520, "Burning|Sweat", "scald them all"),
+        "Hurl a Man": (120, 1210, "Hurl|a Man", "throw him far"), "Ox in the Arms": (304, 1262, "Ox in|the Arms", "swing him"), "Clog the Bridge": (484, 1276, "Clog the|Bridge", "nobody passes"),
+        "Hot to Touch": (648, 1232, "Hot to|Touch", "burned on you"), "Empty Belly": (808, 1165, "Empty|Belly", "starve, hit hard"),
+        "House-Sized Boulder": (96, 890, "House-Sized|Boulder", "hit a crowd"), "Man Into Men": (276, 950, "Man Into|Men", "both get hurt"), "Dead Men and Horses": (458, 966, "Dead Men|and Horses", "a wall of them"),
+        "Steam Cloud": (632, 926, "Steam|Cloud", "blind them"), "Fire in the Belly": (806, 846, "Fire in|the Belly", "the fire spreads"),
+        "Throw the Ship": (188, 622, "Throw|the Ship", "bury a crowd"), "Shoulder It": (516, 640, "Shoulder|It", "take their hit"), "Last Meal": (792, 520, "Last|Meal", "burn it all down")}
+FIRE_CART = {"Throw the Ship": (235, 372), "Shoulder It": (470, 360), "Last Meal": (736, 346)}  # where each keystone catches the cart
+
+
+def _fire(t, tall, host):
+    w, h, kx, ky, k = (366, 908, .4067, .44, .42) if tall else (900, 2010, 1, 1, 1)
+    u, cx, nodes, boxes, wedges, over, edges, dark = "flt" if tall else "flw", w / 2, _nodes(t), {}, {}, "", [], "#4a1003"
+    A, B, body, core = 82 * k, 70 * k, ("", "#ffc957", "#ffa93f", "#ff8a3b", "#fb6f50"), ("", "#fff0b0", "#ffdc84", "#ffc27a", "#ffb08a")
+    at = {n: (v[0] * kx, v[1] * ky) for n, v in FIRE.items()}
+
+    def say(x, y, s, z, fill="#fff0d6", weight=700, serif=False, halo="#2a0c05"):
+        return _text(x, y, s, z, fill, anchor="middle", serif=serif, halo=halo, weight=weight)
+
+    def bulb(x, y, wag):  # one flame: round below, small licks at the shoulders. Its tips are the tongues it lights others with
+        # it starts and ends at the shoulders, so that .fire .wg.open in creator.css can leave them out of the outline
+        p = [(26, -72), (44, -64), (48, -66), (70 + wag, -82), (64, -40), (84, -22), (82, 6), (82, 52), (45, 74), (0, 74), (-45, 74), (-82, 52), (-82, 6),
+             (-84, -22), (-66, -46), (-66 + wag, -98), (-50, -72), (-44, -64), (-26, -72)]
+        q = [_d(x + a * k, y + b * k) for a, b in p]
+        return f"M{q[0]}" + "".join("C" + " ".join(q[i:i + 3]) for i in range(1, 19, 3)) + "Z"
+
+    def tongue(x0, y0, x1, y1, foot, lick):  # a lick of flame, from a wide foot to a point that touches the next one
+        foot, lick, dy = foot * k, lick * k, y0 - y1
+        (ax, ay), (bx, by) = (x0 + (x1 - x0) * .05 - lick, y0 - dy * .45), (x1 + lick, y1 + dy * .42)
+        return (f"M{_d(x0 - foot, y0)}C{_d(ax - foot * .75, ay)} {_d(bx - foot * .32, by)} {_d(x1, y1)}"
+                f"C{_d(bx + foot * .42, by + 8 * k)} {_d(ax + foot * .8, ay)} {_d(x0 + foot, y0)}Z")
+
+    def leaf(x0, y0, x1, y1, foot, lick):  # the bright heart of a tongue, thin at both ends
+        foot, lick, dy = foot * k, lick * k, y0 - y1
+        return (f"M{_d(x0, y0)}C{_d(x0 - lick - foot, y0 - dy * .4)} {_d(x1 + lick - foot * .4, y1 + dy * .42)} {_d(x1, y1)}"
+                f"C{_d(x1 + lick + foot * .5, y1 + dy * .45)} {_d(x0 - lick + foot, y0 - dy * .4)} {_d(x0, y0)}Z")
+
+    def put(key, x, y, lines, z, d, fill, label="", room=999):
+        long = max(sum(_WIDTHS.get(c, .9) for c in ln) for ln in lines)
+        z = round(min(z, room / long), 1)
+        boxes[key] = {"name": nodes[key]["name"], "label": label, "lines": lines, "tier": nodes[key]["tier"], "need": "", "x": x - long * z / 2 - 2, "y": y - z * .58 * len(lines) - 2, "w": long * z + 4, "h": z * 1.16 * len(lines) + 4, "chips": []}
+        wedges[key] = [d, z, lines, fill]
+
+    # ---- the night, and the light of the fire
+    roll, ey = _ink.rolls(5), 1720 * ky
+    art = (f'<defs><linearGradient id="{u}b" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#0c0a10"/><stop offset=".5" stop-color="#1c0d0c"/><stop offset="1" stop-color="#3a1206"/></linearGradient>'
+           f'<radialGradient id="{u}" gradientUnits="userSpaceOnUse" cx="{_n(cx)}" cy="{_n(ey)}" r="{_n(1150 * ky)}"><stop stop-color="#ff7a1a" stop-opacity=".62"/><stop offset=".55" stop-color="#b52a08" stop-opacity=".28"/><stop offset="1" stop-color="#b52a08" stop-opacity="0"/></radialGradient></defs>'
+           + _rect(0, 0, w, h, f"url(#{u}b)") + _rect(0, 0, w, h, f"url(#{u})"))
+    for _ in range(60 if tall else 120):
+        art += _circle(next(roll) * w, (330 + next(roll) * 1450) * ky, (1.4 + 2 * next(roll)) * (.5 if tall else 1), "#ffc062", f' opacity="{.25 + .5 * next(roll):.2f}"')
+
+    # ---- the cart, upside down in the air. Its bed is the capstone
+    def tilt(x, y):  # places on the cart, tipped a little
+        a = math.radians(-3)
+        x, y = x - 450, y - 270
+        return (450 + x * math.cos(a) - y * math.sin(a)) * kx, (288 + x * math.sin(a) + y * math.cos(a)) * ky
+    for wx in (196, 704):
+        x, y = tilt(wx, 194)
+        r = 50 * k
+        art += _circle(x, y, r, "none", f' stroke="#1a0c06" stroke-width="{_n(22 * k)}"') + _circle(x, y, r, "none", f' stroke="#b87333" stroke-width="{_n(13 * k)}"')
+        art += _path("".join(f"M{_d(x, y)}L{_d(x + r * math.cos(i * math.pi / 4 + .2), y + r * math.sin(i * math.pi / 4 + .2))}" for i in range(8)), "#b87333", 7 * k) + _circle(x, y, 13 * k, "#ffd25c", f' stroke="#1a0c06" stroke-width="{_n(4 * k)}"')
+    art += _path(f"M{_d(*tilt(756, 262))}L{_d(*tilt(892, 218))}M{_d(*tilt(756, 292))}L{_d(*tilt(892, 250))}", "#8a5426", 13 * k, more=' stroke-linecap="round"')
+
+    # ---- the tongues: up from the coals, from flame to flame, and on to the cart
+    need, flames = {}, []
+    for n in t["nodes"]:
+        name = n["name"]
+        need[name] = [x["n"] for g in n["needs"] for x in g]
+        if len(n["needs"]) != 1 or any(x["t"] for x in n["needs"][0]) or (need[name] == ["root"]) != (n["tier"] == 1) or any(x != "root" and nodes[x]["tier"] != n["tier"] - 1 for x in need[name]):
+            raise ValueError(f"Demon Flips the Cart: {name} must be lit by the coals at Tier I, or by a flame one Tier below it (hooks/tree_shapes.py)")
+        for a in need[name]:
+            (x, y), T = at[name], n["tier"]
+            if a == "root":
+                x0 = 450 * kx + (x - 450 * kx) * .86
+                flames.append((a, name, False, 1, (x0, 1806 * ky, x, y + B, 46, 10 if x >= cx else -10)))
+            else:
+                (xa, ya), d = at[a], at[name][0] - at[a][0]
+                flames.append((a, name, False, T - 1, (xa + max(-27 * k, min(27 * k, d * .3)), ya - 40 * k, x - max(-32 * k, min(32 * k, d * .22)), y + B, 44, 14 if d >= 0 else -14)))
+    for name in (b["keystone"] for b in t["branches"]):
+        (x, y), (x1, y1) = at[name], FIRE_CART[name]
+        flames.append((name, "cap", True, 4, (x, y - 40 * k, x1 * kx, y1 * ky, 46, -10 if name == "Last Meal" else 12)))
+    flames.sort(key=lambda f: f[4][1])  # lower flames in front
+    # a flame and its tongues are one shape: all the outlines first, then all the insides
+    burning = {n: bulb(*at[n], ((i * 7) % 3 - 1) * 6) for i, n in enumerate(sorted(FIRE, key=lambda n: FIRE[n][1]))}
+    for name in ["root", *burning]:
+        gold, ls = name != "root" and nodes[name].get("keystone"), [f for f in flames if f[0] == name]
+        ds = [tongue(*f[4]) for f in ls] + ([burning[name]] if name != "root" else [])
+        art += "".join(f'<path d="{d}" fill="none" stroke="{"#ffd25c" if gold else dark}" stroke-width="{_n(10 * k)}" stroke-linejoin="round"/>' for d in ds)
+        art += "".join(f'<path d="{d}" fill="{body[ls[0][3]]}"/>' for d in ds)
+        for a, b, gold, T, (x0, y0, x1, y1, foot, lick) in ls:
+            over += f'<path d="{leaf(x0, y0 - 20 * k, x1, y1 + 26 * k, foot * .36, lick)}" fill="{core[T]}" opacity=".8"/>'
+            edges.append({"from": a, "to": b, "dotted": False, "gold": gold, "d": tongue(x0, y0, x1, y1, foot, lick)})  # all of it burns white once both ends are learned
+
+    # ---- the flames
+    size = 9.7 if tall else 22
+    for name in burning:
+        (x, y), T, gold, (broken, says) = at[name], nodes[name]["tier"], nodes[name].get("keystone"), FIRE[name][2:]
+        lines = broken.split("|")
+        put(name, x, y + (4 if tall else 0), lines, size, burning[name], body[T], "Keystone" if gold else "", 2 * A - (7 if tall else 20))
+        over += say(x, y - (12.5 if tall else 36), ROMAN[T], 7 if tall else 15, "#5c1503", 800, halo="")
+        if not tall:
+            over += say(x, y + 44, says, min(16, 136 / (len(says) * .5)), "#4a1505", 650, halo="")
+    d = "M" + "L".join(_d(*tilt(*p)) for p in ((108, 208), (792, 208), (764, 344), (136, 344))) + "Z"
+    y = 268 * ky if not tall else 118
+    put("cap", cx, y, [nodes["cap"]["name"]], 16.5 if tall else 37, d, "#dda257", "Capstone")
+    over += say(cx, y + (17.5 if tall else 43), "strike with every action, throw them out", 8.8 if tall else 21, "#3d1a05", 700, halo="") + say(cx, y + (29 if tall else 71), "Tier V: any two of the three keystones", 8.8 if tall else 18, "#6b2204", 800, halo="")
+
+    # ---- the bed of coals, and the Form in it
+    for _ in range(40 if tall else 64):
+        x, y, r = (20 + 860 * next(roll)) * kx, (1786 + 64 * next(roll)) * ky, (20 + 20 * next(roll)) * k
+        art += '<polygon points="' + " ".join(f"{_n(x + r * (.75 + .35 * next(roll)) * math.cos(a * math.pi / 3))},{_n(y + r * .8 * (.75 + .35 * next(roll)) * math.sin(a * math.pi / 3))}" for a in range(6)) + f'" fill="{("#2a0f08", "#5c1a08", "#a8330b", "#e8661a", "#ffb340")[int(next(roll) * 5) % 5]}"/>'
+    fw, fh, y, r = (270, 46, 826, 9) if tall else (640, 122, 1861, 24)
+    a, b = cx - fw / 2, y - fh / 2
+    put("root", cx, y + (7 if tall else 6), [nodes["root"]["name"]], 16 if tall else 32, f"M{_d(a + r, b)}H{_n(a + fw - r)}Q{_d(a + fw, b, a + fw, b + r)}V{_n(b + fh - r)}Q{_d(a + fw, b + fh, a + fw - r, b + fh)}H{_n(a + r)}Q{_d(a, b + fh, a, b + fh - r)}V{_n(b + r)}Q{_d(a, b, a + r, b)}Z", "#ffe7a8", "Form")
+    over += say(cx, y - (9.5 if tall else 28), "START HERE: THE FORM", 8.2 if tall else 18, "#9a3005", 800, halo="")
+    if not tall:
+        over += say(cx, y + 43, "light the fire inside you", 19, "#5a2a05", 650, halo="")
+        over += say(cx, 1966, "Left: what you throw. Middle: why nobody gets past. Right: how you burn.", 21)
+    else:
+        over += say(cx, 868, "Left: what you throw. Middle: why nobody", 10.4) + say(cx, 882, "gets past. Right: how you burn.", 10.4)
+    for i, ln in enumerate(("Light the fire at the bottom. Each flame", "lights the ones its tips touch, up to the cart.") if tall else ("Light the fire at the bottom. Each flame lights the ones", "its tips touch, all the way up to the cart. Nothing ever closes.")):
+        over += say(cx, (20 if tall else 62) + i * (14 if tall else 34), ln, 10.6 if tall else 24)
+    look = dict(ac="#fff3b8", ob="#fff8d6", ot="#2a0d02", pb="#ffc957", pl="#4a1003", ft="#2a0d02", ln="#7a1c04")
+    return _result("fire", w, h, boxes, {}, edges, art, over, look, wedges=wedges, min=0.81)
+
+
 # ------------------------------------------------------------ Head of John: a temple wall, cracking from one hard head
 
 # [across and down on a wall 900 wide and 2080 high, how far down on a phone, its name in lines, what it is in a few words]
@@ -3215,6 +3344,7 @@ SHAPES = {
     "Vertigo Bullet": (_spiral, (SPIRAL_NODES,), False),
     "Invincible Heavy Crashing Wave": (_sea, (SEA_WIDE, SEA_TALL), False),
     "Flying Snow": (_flake, (FLAKE_NODES,), False),
+    "Demon Flips the Cart": (_fire, (FIRE,), False),
     "Head of John": (_wall, (WALL,), False),
     "Murderous Blade": (_heart, (HEART,), False),
     "Fierce Horse Soul": (_chains, (CHAIN_NODES,), False),

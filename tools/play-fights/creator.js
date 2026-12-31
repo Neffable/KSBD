@@ -103,7 +103,7 @@ const srv = http.createServer((q, s) => {
     }, [nodes, form, loadout, more]);
     await p.reload(); await p.waitForTimeout(300);
     await p.locator('#ksbd-creator .kc-step').nth(1).click(); // any press saves the build as the page now reads it
-    const out = await p.evaluate(key => { const s = JSON.parse(localStorage[key]), h = Object.values(JSON.parse(localStorage['ksbd-play-roster-v1'] || '{}')).find(x => x.name === 'Old Hand'); return { nodes: s.nodes, form: s.form, loadout: s.loadout, newRoads: s.newRoads, newWeb: s.newWeb, newRings: s.newRings, newSea: s.newSea, newPoint: s.newPoint, newWings: s.newWings, newMoon: s.newMoon, newWall: s.newWall, newHeart: s.newHeart, newFlake: s.newFlake, newOak: s.newOak, newSpiral: s.newSpiral, newBow: s.newBow, newEight: s.newEight, oldFist: s.oldFist, newRain: s.newRain, newStairs: s.newStairs, newPalms: s.newPalms, newShard: s.newShard, newPlant: s.newPlant, newEyes: s.newEyes, gave: s.gave, gaveNote: s.gaveNote, newSwings: s.newSwings, play: h && { form: h.form, clan: h.clan, abil: h.abil, actions: h.plan.actions.map(x => x.name) } }; }, key);
+    const out = await p.evaluate(key => { const s = JSON.parse(localStorage[key]), h = Object.values(JSON.parse(localStorage['ksbd-play-roster-v1'] || '{}')).find(x => x.name === 'Old Hand'); return { nodes: s.nodes, form: s.form, loadout: s.loadout, newRoads: s.newRoads, newWeb: s.newWeb, newRings: s.newRings, newSea: s.newSea, newPoint: s.newPoint, newWings: s.newWings, newMoon: s.newMoon, newFire: s.newFire, newWall: s.newWall, newHeart: s.newHeart, newFlake: s.newFlake, newOak: s.newOak, newSpiral: s.newSpiral, newBow: s.newBow, newEight: s.newEight, oldFist: s.oldFist, newRain: s.newRain, newStairs: s.newStairs, newPalms: s.newPalms, newShard: s.newShard, newPlant: s.newPlant, newEyes: s.newEyes, gave: s.gave, gaveNote: s.gaveNote, newSwings: s.newSwings, play: h && { form: h.form, clan: h.clan, abil: h.abil, actions: h.plan.actions.map(x => x.name) } }; }, key);
     await c.close(); return out;
   };
   const full = ['root', 'Chariot Sprint', 'Never Tires', 'Run It Down', 'Herd Sense', 'Close and Pin', 'Without Harm', 'Quelling Finger', 'Quarry Taken', 'Constitution', 'Hardship', 'Store the Breath', 'Evil-Quelling Fist', 'cap'];
@@ -227,7 +227,14 @@ const srv = http.createServer((q, s) => {
   old = await oldSave({ [JN]: ['root'] }, JN, [], { wall: undefined }); A.equal(old.newWall, false);
   old = await oldSave({ [JN]: CRACKS }, JN); A.deepEqual(old.nodes[JN], CRACKS); A.equal(old.newWall, false); // two keystones open the capstone
   A.deepEqual((await oldSave({ [JN]: ['root', 'Headbutt', 'Callused Scalp', 'Skull Charge', 'Flat Against the Studs'] }, JN)).nodes[JN], ['root', 'Headbutt', 'Skull Charge']); // no crack between them
-  // Murderous Blade as a heart (31 December 2026): the same, and Taste stays for whoever needs it in Demon Flips the Cart, with its new way in
+  // Demon Flips the Cart as a climbing fire (31 December 2026): the same
+  const DF = 'Demon Flips the Cart', BLAZE = ['root', 'By the Belt', 'Eat Like Three', 'Ox in the Arms', 'Man Into Men', 'Dead Men and Horses', 'Throw the Ship', 'Shoulder It', 'cap'];
+  old = await oldSave({ [DF]: ['root', 'One Finger', 'Pick Up the Wall', 'House-Sized Boulder', 'Burning Sweat'] }, DF, ['t:' + DF + ':Burning Sweat'], { fire: undefined });
+  A.deepEqual(old.nodes[DF], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newFire, true); A.equal(old.play.form, 'Kindled Flesh');
+  old = await oldSave({ [DF]: ['root'] }, DF, [], { fire: undefined }); A.equal(old.newFire, false);
+  old = await oldSave({ [DF]: BLAZE }, DF); A.deepEqual(old.nodes[DF], BLAZE); A.equal(old.newFire, false); // two keystones open the capstone
+  A.deepEqual((await oldSave({ [DF]: ['root', 'Steaming Body', 'Hurl a Man', 'Hot to Touch', 'Dead Men and Horses'] }, DF)).nodes[DF], ['root', 'Steaming Body', 'Hot to Touch']); // no tips touch
+  // Murderous Blade as a heart (31 December 2026): the same
   const MB = 'Murderous Blade', THROUGH = ['root', 'Blood Price', 'Red Mouth', 'Frenzy', 'Soul Draw', 'Feed the Blade', 'Feed Now', 'Thirsting Steel', 'Fading Flame', 'cap'];
   old = await oldSave({ [MB]: ['root', 'Taste', 'Soul Draw', 'Deep Cut', 'Bloodhound'] }, MB, ['t:' + MB + ':Deep Cut'], { heart: undefined });
   A.deepEqual(old.nodes[MB], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newHeart, true); A.equal(old.play.form, 'Drinking Edge');

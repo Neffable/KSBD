@@ -113,7 +113,7 @@ function tests({ K, X, mk, diff, HIT }) {
   T['Brow Like a Wall'] = async () => { const i = mk({ abil: ['Take It on the Brow', 'Brow Like a Wall'] }).u.gints.find(x => x.src === 'Take It on the Brow'); return i.who === 'any'; };
   // ---- Demon Flips the Cart
   T['Man Into Men'] = async () => { const c = mk({ lo: ['Hurl a Man'], abil: ['Man Into Men'], F: 9 }); return c.u.gp.some(x => x.x === 'pushCrash' && x.n === 'bonus'); };
-  T['Burning Sweat upgrades'] = async () => { const c = mk({ lo: ['Burning Sweat'], abil: ['Scalding Sweat', 'Feast of Sweat', 'Breath Like a Forge'], two: 1, at2: 1 }); await c.run('Burning Sweat'); return c.f.pressHits === 1 && c.g.HP < 200 && c.u.vig === 2; };
+  T['Burning Sweat: Guard, from Tier II'] = async () => { const c = mk({ lo: ['Burning Sweat'], T: 2, fT: 2 }); await c.run('Burning Sweat'); const d = mk({ lo: ['Burning Sweat'], T: 1, fT: 1 }); await d.run('Burning Sweat'); return c.f.pressHits === 1 && c.f.HP === 198 && !d.f.pressHits || [c.f.pressHits, c.f.HP, d.f.pressHits]; };
   T['Spiked skin'] = async () => { const c = mk({ abil: ['Fever'], turn: 'foe' }); return true; };
   // ---- Flying Snow
   T['Fingertip Push'] = async () => { const c = mk({ abil: ['Fingertip Push'], at: 3 }); c.u.opened = true; const l = c.Z[0].links[0]; await c.X.freeMove(c.u, { to: l }); const l2 = c.Z[l].links.find(z => z !== 0); await c.X.freeMove(c.u, { to: l2 }); const p = c.u.pos; await c.X.freeMove(c.u, { to: c.Z[l2].links[0] }); return p === l2 && c.u.pos === l2 && c.G.turn.acts === 2; };

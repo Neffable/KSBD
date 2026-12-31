@@ -834,6 +834,15 @@ You are a furnace. Weeks of herbs and pain have soaked your flesh in hot black A
 - **What you ate today.** If you ate your fill, three or four times what anyone else does, you start with 4 Fuel and three meals. If you ate as much as everybody else, you have 1 Fuel and no meals. If you ate nothing, you have neither.
 - **Who pays for it.** Eating your fill takes at least 1 dot of Resources (see [Merits](beyond-combat.md#merits)), somebody to feed you, or a [roll](beyond-combat.md#the-action-roll) each day to find the food. If it fails, you eat as much as everybody else.
 
+**The climbing fire.** The tree is one fire. You light it at the bottom, and it climbs to the cart it throws.
+{ #the-climbing-fire }
+
+- **Start with any of the five flames at the bottom.** They're all Tier I.
+- **Each flame lights the ones its tips touch.** Where two tips meet, either one is enough. Nothing ever closes.
+- **Any two of the three keystones open the capstone.**
+
+The left is what you throw, the middle is why nobody gets past you, and the right is how you burn. *Ox in the Arms* leads both to throwing and to holding. *Last Meal* burns alone: only *Fire in the Belly* reaches it.
+
 ???+ info "Tree diagram"
 
     ![Demon Flips the Cart tree diagram](tree-diagrams/demon-flips-the-cart.svg){ loading=lazy .ktree }
@@ -844,59 +853,40 @@ You are a furnace. Weeks of herbs and pain have soaked your flesh in hot black A
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **One Finger** | Passive | Form | Lift or throw anything up to a cart; thrown objects deal Strike damage at Short. |
+| I | **One Finger** | Passive | Form | Lift or throw anything up to a cart; thrown objects deal Strike damage at Short. From Tier II, thrown objects reach Medium. |
 | I | **By the Belt** | Upgrade of *Kindled Flesh* | Form | While the fire is lit, when your Strike hits a foe at Close, you can throw it one band, or two from Tier III. |
 | II | **Hurl a Man** | Active · Strike | One Finger or By the Belt | A Strike that pushes the target three bands. |
-| II | **Pick Up the Wall** | Upgrade of *One Finger* | One Finger | Thrown objects reach Medium. |
-| II | **Lift From the Ring** | Passive | One Finger + Pankration Hold ([Pankrash Circle Fighting](#pankrash-circle-fighting)) | A Strike against a foe you're holding pushes it two bands when you let go. |
-| II | **Ox in the Arms** | Passive · Unarmed | One Finger or By the Belt | While the fire is lit, when your Unarmed Strike hits a foe at Close, you swing it into another. One other foe at Close to you takes damage equal to your damage bonus, minus Armor. |
-| II | **Skull Like a Cartwheel** | Passive | One Finger + Headbutt ([Head of John](#head-of-john)) | When you throw a foe into another creature, both take your Tier in damage and the second is Dazed (once a fight for each foe). |
-| III | **House-Sized Boulder** | Upgrade of *Kindled Flesh* | Hurl a Man or Pick Up the Wall | While the fire is lit, whatever you throw at a foe beyond Close hits as a Burst. |
-| III | **Tear Down the House** | Upgrade of *Kindled Flesh* | Pick Up the Wall or Ox in the Arms | While the fire is lit, your Strikes ignore Scale and cover. |
-| III | **Man Into Men** | Passive | Hurl a Man | When you throw a foe into another foe, both take damage equal to your damage bonus. |
-| IV | **Throw the Ship** | Active · Strike | House-Sized Boulder or Man Into Men or Tear Down the House | Once a fight, while the fire is lit, hurl something huge: Wave area, Strike damage to all in it. |
-| IV | **Landslide** | Upgrade of *Throw the Ship* | Throw the Ship | Foes Throw the Ship hits are buried: Immobile until they spend an action to dig themselves out. |
+| II | **Ox in the Arms** | Passive · Unarmed | By the Belt or Eat Like Three | While the fire is lit, when your Unarmed Strike hits a foe at Close, you swing it into another. One other foe at Close to you takes damage equal to your damage bonus, minus Armor. |
+| III | **House-Sized Boulder** | Upgrade of *Kindled Flesh* | Hurl a Man | While the fire is lit, whatever you throw at a foe beyond Close hits as a Burst. While the fire is lit, your Strikes ignore Scale and cover. |
+| III | **Man Into Men** | Passive | Hurl a Man or Ox in the Arms | When you throw a foe into another foe, both take damage equal to your damage bonus. |
+| IV | **Throw the Ship** | Active · Strike | House-Sized Boulder or Man Into Men | Once a fight, while the fire is lit, hurl something huge: Wave area, Strike damage to all in it. Foes Throw the Ship hits are buried: Immobile until they spend an action to dig themselves out. |
 
 **Branch: Hold the Bridge** (steaming, fed, and in the way). Keystone **Shoulder It**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Steaming Body** | Passive | Form | While the fire is lit, steam hides you: attacks against you from Short or further take a curse. |
-| I | **Load Bearer** | Passive | Form | While the fire is lit, nothing can push you or knock you Prone. |
-| I | **Eat Like Three** | Upgrade of *Kindled Flesh* | Form | A meal gives you 4 Fuel, not 3, and the first time you Eat each fight is Free. |
-| II | **Clog the Bridge** | Passive | Steaming Body or Load Bearer | Foes can't move past you at Close without your leave. |
-| II | **Hot to Touch** | Upgrade of *Steaming Body* | Steaming Body | While the fire is lit, a foe that Presses you from Close takes damage equal to half your Tier (rounded up), minus Armor. |
-| II | **Heat Haze** | Upgrade of *Steaming Body* | Steaming Body | The first Strike against you each round from a foe at Close takes a curse. |
-| II | **Shut the Damper** | Upgrade of *Kindled Flesh* | Eat Like Three | Once a fight, when you put the fire out, gain vigor equal to the Fuel you have left. |
-| III | **Dead Men and Horses** | Passive | Clog the Bridge | When you drop a foe at Close, you prop it in the way until the end of your next turn: you have heavy cover, and other foes must spend an extra action to come to Close to you. |
-| III | **Immovable Bulk** | Passive | Clog the Bridge | While the fire is lit, a foe that Rushes you bounces off: its Press does nothing, and it falls Prone. |
-| III | **Burn the Miss** | Passive | Clog the Bridge or Hot to Touch | When a foe at Close misses you, it takes damage equal to half your Tier (rounded up). |
-| III | **Share the Table** | Upgrade of *Kindled Flesh* | Shut the Damper | When you Eat, an ally at Close eats too, and you both regain HP equal to your Tier. Once a fight for each of you. |
-| IV | **Shoulder It** | Interrupt | Dead Men and Horses or Immovable Bulk or Share the Table | Once a round, take a hit meant for an ally at Close. |
+| I | **Eat Like Three** | Upgrade of *Kindled Flesh* | Form | A meal gives you 4 Fuel, not 3, and the first time you Eat each fight is Free. From Tier III, once a fight, an ally at Close eats with you, and you both regain HP equal to your Tier. |
+| I | **Steaming Body** | Passive | Form | While the fire is lit, steam hides you: attacks against you from Short or further take a curse. From Tier II, so does the first Strike against you each round from a foe at Close. |
+| II | **Clog the Bridge** | Passive | Eat Like Three or Steaming Body | Foes can't move past you at Close without your leave. While the fire is lit, nothing can push you or knock you Prone. From Tier III, while the fire is lit, a foe that Rushes you bounces off: its Press does nothing, and it falls Prone. |
+| II | **Hot to Touch** | Upgrade of *Steaming Body* | Steaming Body | While the fire is lit, a foe that Presses you from Close takes damage equal to half your Tier (rounded up), minus Armor. From Tier III, a foe at Close that misses you takes half your Tier in damage too (rounded up). |
+| III | **Dead Men and Horses** | Passive | Ox in the Arms or Clog the Bridge | When you drop a foe at Close, you prop it in the way until the end of your next turn: you have heavy cover, and other foes must spend an extra action to come to Close to you. |
+| III | **Steam Cloud** | Gambit (2 Flame) | Clog the Bridge or Hot to Touch | Everyone at Close is Blinded until your next turn (not you). |
+| IV | **Shoulder It** | Interrupt | Dead Men and Horses or Steam Cloud | Once a round, take a hit meant for an ally at Close. |
 
 **Branch: Last Meal** (stop eating, and burn). Keystone **Last Meal**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Burning Sweat** | Active · Action | Form | Foes at Close take damage equal to your Tier. |
-| I | **Burning Blood** | Passive | Form | While the fire is lit, you can't be Weakened or Poisoned. |
-| II | **Empty Belly** | Upgrade of *Kindled Flesh* | Burning Sweat or Burning Blood | While you're burning empty, your Unarmed Strikes and thrown objects deal +2 damage, and the fire takes 2 HP less from you. |
-| II | **Let It Out** | Upgrade of *Kindled Flesh* | Burning Sweat or Burning Blood | When the fire eats you, every foe at Close takes damage equal to your Tier. |
-| II | **Red Flush** | Passive | Burning Sweat or Burning Blood | While you're burning empty, +1 to hit. |
-| II | **Scalding Sweat** | Upgrade of *Burning Sweat* | Burning Sweat | Each foe Burning Sweat hurts also loses 1 Guard, as if you'd hit it with a Press. |
-| II | **Feast of Sweat** | Passive | Burning Sweat + Taste ([Murderous Blade](#murderous-blade)) | Each foe Burning Sweat hurts gives you 1 vigor. |
-| III | **Steam Cloud** | Gambit (2 Flame) | Red Flush or Let It Out | Everyone at Close is Blinded until your next turn (not you). |
-| III | **Fire in the Belly** | Upgrade of *Empty Belly* | Empty Belly | Empty Belly's extra damage is your Tier, not 2. |
-| III | **Crimson Flush** | Upgrade of *Red Flush* | Red Flush | While you're burning empty, your Strikes can't be clashed. |
-| III | **Breath Like a Forge** | Upgrade of *Burning Sweat* | Scalding Sweat | Burning Sweat also hurts foes at Short. |
-| IV | **Last Meal** | Active · Action | Steam Cloud or Fire in the Belly or Crimson Flush | Once a story, while you're burning empty, burn up: everything at Short or closer takes your max HP in damage, and you die unless an ally Rescues you this round. |
-| IV | **Embers Remain** | Upgrade of *Last Meal* | Last Meal | If an ally Rescues you after Last Meal, you come back at half HP instead of a quarter. |
+| I | **Burning Sweat** | Active · Action | Form | Foes at Close take damage equal to your Tier. From Tier II, each foe Burning Sweat hurts also loses 1 Guard, as if you'd hit it with a Press. While Burning Sweat is in your loadout and the fire is lit, you can't be Weakened or Poisoned. |
+| II | **Empty Belly** | Upgrade of *Kindled Flesh* | Burning Sweat | While you're burning empty, your Unarmed Strikes and thrown objects deal +2 damage, and the fire takes 2 HP less from you. While you're burning empty, +1 to hit. |
+| III | **Fire in the Belly** | Upgrade of *Empty Belly* | Empty Belly | Empty Belly's extra damage is your Tier, not 2. While you're burning empty, your Strikes can't be clashed. When the fire eats you, every foe at Close takes damage equal to your Tier. |
+| IV | **Last Meal** | Active · Action | Fire in the Belly | Once a story, while you're burning empty, burn up: everything at Short or closer takes your max HP in damage, and you die unless an ally Rescues you this round. If one does, you come back at half HP instead of a quarter. |
 
 **Capstone (Tier V, two keystones):** **Ippo Kemon's Fury** · Free: once a fight, while the fire is lit, for the rest of the round you may make a Strike as each of your actions, and each one hurls its target out of the scene if it leaves it bloodied.
 
 ??? note "Design note"
 
-    The lore says masters eat three or four times as much as anyone else or burst into flames, and that the oldest stop eating so that their last battle burns up everyone in it. In the first version of this tree hunger was a small bonus you could switch on, and one node took its cost away. Now nothing does. For a short while the strength climbed round by round. Ethan pointed out that the lore says nothing of the kind: the training makes you strong, and that's that. So it's all there at once, and lighting the fire, or leaving it burning in another Form, is your choice. The numbers, eating in the middle of a fight and the rules for lighting the fire are this game's reading. [Pattram Sword Hand](#pattram-sword-hand) is deadly from the first round too, but it tires whatever you do. This style never tires while there's food. It's also a hard one for a beggar: the penniless [Mendicant Knights](#invincible-heavy-crashing-wave) are fond of it, and how they feed it is a story worth telling. The [mock fights](playtest.md#the-furnace) show what a full belly is worth. Later the tree was [tidied up](playtest.md#demon-flips-the-cart-tidied-up). Everything you can throw matters now, small bonuses made way for things you do, and the third keystone lets you win by burning up.
+    The lore says masters eat three or four times as much as anyone else or burst into flames, and that the oldest stop eating so that their last battle burns up everyone in it. In the first version of this tree hunger was a small bonus you could switch on, and one node took its cost away. Now nothing does. For a short while the strength climbed round by round. Ethan pointed out that the lore says nothing of the kind: the training makes you strong, and that's that. So it's all there at once, and lighting the fire, or leaving it burning in another Form, is your choice. The numbers, eating in the middle of a fight and the rules for lighting the fire are this game's reading. [Pattram Sword Hand](#pattram-sword-hand) is deadly from the first round too, but it tires whatever you do. This style never tires while there's food. It's also a hard one for a beggar: the penniless [Mendicant Knights](#invincible-heavy-crashing-wave) are fond of it, and how they feed it is a story worth telling. The [mock fights](playtest.md#the-furnace) show what a full belly is worth. Later the tree was [tidied up](playtest.md#demon-flips-the-cart-tidied-up). Everything you can throw matters now, small bonuses made way for things you do, and the third keystone lets you win by burning up. On 31 December 2026 the branches became [one climbing fire](playtest.md#demon-flips-the-cart-as-a-climbing-fire), and 37 abilities became 18.
 
 ## Flying Snow
 

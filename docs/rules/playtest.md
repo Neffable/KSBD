@@ -4273,6 +4273,32 @@ How much each keystone's fighter gains over one with no style, over all Tiers:
 
 `python3 tools/combat-sim/flying_snowflake.py 450` runs the table for both trees. `flying_snow.py` still plays the branches.
 
+## Demon Flips the Cart as a climbing fire
+
+On 31 December 2026 [Demon Flips the Cart](styles.md#demon-flips-the-cart) became one fire, where each flame lights the ones above that its tips touch. Of its 37 abilities 18 are left: 14 went into others and five are gone. That gives more for the same XP, so the test compares fighters with the same XP: 12, 20, 37, 55 and 76 at Tiers I to V, with the Form.
+
+Wins in 100, in the fights of *Demon Flips the Cart, tidied up*. Each figure comes from 800 fights, which is good to about 3 points.
+
+| Fighter | Party I | II | III | IV | V | Alone I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Left first, now | 86 | 83 | 88 | 88 | 89 | 89 | 86 | 92 | 89 | 96 |
+| Lift the Cart, before | 86 | 83 | 90 | 89 | 88 | 89 | 86 | 92 | 88 | 91 |
+| Middle first, now | 87 | 84 | 90 | 89 | 87 | 90 | 90 | 95 | 93 | 95 |
+| Hold the Bridge, before | 87 | 81 | 87 | 86 | 87 | 90 | 85 | 88 | 88 | 92 |
+| Right first, now | 85 | 81 | 89 | 89 | 87 | 90 | 82 | 89 | 86 | 88 |
+| Last Meal, before | 85 | 85 | 88 | 88 | 89 | 90 | 87 | 85 | 82 | 88 |
+| Throwing and holding, now | 87 | 83 | 92 | 89 | 89 | 90 | 86 | 96 | 93 | 96 |
+| Throwing and holding, before | 87 | 83 | 90 | 87 | 88 | 90 | 86 | 90 | 88 | 94 |
+| No style | 82 | 76 | 83 | 82 | 79 | 78 | 70 | 76 | 74 | 84 |
+
+- **In a party every way up is within 4 of the branch it came from.**
+- **Alone, the middle gains 5 to 7 from Tier II to IV,** because *Steaming Body* and *Hot to Touch* now do what used to take four abilities. If that's too much at the table, take the burn for a foe that misses you out of *Hot to Touch* first.
+- **The right is 4 or 5 lower at Tier II,** because the fire spreads to your foes only from *Fire in the Belly* at Tier III. After that it's level or ahead.
+- **The quickest way to the capstone is 46 XP** with the Form, and it was 53.
+- **Not played by the script:** *Steam Cloud*, *Last Meal*'s explosion and the capstone.
+
+`python3 tools/combat-sim/demon_fire.py 800` runs the table for both trees. `demon.py` still plays the old branches one by one.
+
 ## Head of John as a cracking wall
 
 On 31 December 2026 [Head of John](styles.md#head-of-john) became a temple wall that cracks from three studs. Of its 34 abilities 19 are left: eleven went into others and four are gone. That gives more for the same XP, so the test compares fighters with the same XP: 12, 20, 37, 55 and 76 at Tiers I to V, with the Form.
