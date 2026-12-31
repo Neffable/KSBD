@@ -87,46 +87,6 @@ def _spray(seed, count, w, h, draw):
     return "".join(draw(next(r) * w, next(r) * h, next(r)) for _ in range(count))
 
 
-# ------------------------------------------------------------ Head of John: a head with three studs, and no body
-
-def head_of_john(tall, H):
-    k = "hjt" if tall else "hjw"
-    names = [["First Stud:", "The Force"], ["Second Stud:", "The Skin"], ["Third Stud:", "The Life"]]
-    if tall:
-        G = _columns(H, names)
-        w, h = S, G["h"]
-    else:
-        z = {(0, 1): [[270, 262], [410, 236]], (1, 1): [[505, 330], [635, 330]], (2, 1): [[730, 236], [870, 262], [800, 320]],
-             (0, 2): [[150, 380], [290, 350], [270, 430]], (1, 2): [[430, 420], [710, 420], [570, 470]], (2, 2): [[850, 390], [990, 390], [900, 455]],
-             (0, 3): [[190, 560], [330, 540]], (1, 3): [[430, 590], [710, 590], [570, 560]], (2, 3): [[830, 540], [960, 540], [960, 630], [830, 630]],
-             (0, 4): [[330, 710]], (1, 4): [[570, 720]], (2, 4): [[810, 730]]}
-        G = _wide(1010, [570, 92], [570, 920], z)
-        w, h = W, 1010
-        G["labels"] = [[160, 150, ["First Stud: The Force"], 0], [570, 216, ["Second Stud: The Skin"], 1], [980, 150, ["Third Stud: The Life"], 2]]
-        G["tiers"] = [[180, 268, 1], [62, 380, 2], [96, 560, 3], [236, 716, 4]]
-    X, Y = w / W, h / 1010
-    t = lambda *p: d(*[v * (X if i % 2 == 0 else Y) for i, v in enumerate(p)])
-    art = gradient(k + "A", [(0, "#4a3a2c"), (1, "#15100c")], True, 'cx=".5" cy=".4" r=".75"') + rect(0, 0, w, h, f"url(#{k}A)")
-    art += gradient(k + "B", [(0, "#c49a74"), (.55, "#8f6748"), (1, "#53382a")])
-    art += path("M" + t(570, 24) + " C" + t(860, 20, 1090, 150, 1096, 400) + " C" + t(1100, 520, 1056, 600, 1020, 660) + " C" + t(980, 780, 850, 850, 720, 860) + " L" + t(700, 968) + " L" + t(640, 940)
-                + " L" + t(570, 984) + " L" + t(500, 940) + " L" + t(440, 968) + " L" + t(420, 860) + " C" + t(290, 850, 160, 780, 120, 660) + " C" + t(84, 600, 40, 520, 44, 400) + " C" + t(50, 150, 280, 20, 570, 24) + " Z",
-                INK, 5, f"url(#{k}B)")
-    art += path("M" + t(440, 968) + " L" + t(500, 940) + " L" + t(570, 984) + " L" + t(640, 940) + " L" + t(700, 968) + " L" + t(706, 930) + " L" + t(434, 930) + " Z", INK, 3, "#a3231a")
-    for s in (-1, 1):  # brows, eyes and a beard
-        e = lambda *p: t(*[570 + s * v if i % 2 == 0 else v for i, v in enumerate(p)])
-        art += path("M" + e(110, 520) + " C" + e(200, 440, 380, 440, 440, 510) + " C" + e(380, 560, 200, 580, 110, 520) + " Z", INK, 4, "#efe3cd")
-        art += circle((570 + s * 270) * X, 508 * Y, 40 * X, INK) + circle((570 + s * 270) * X, 508 * Y, 13 * X, "#ffd27a")
-        art += path("M" + e(80, 480) + " C" + e(200, 390, 380, 380, 480, 470) + " C" + e(380, 420, 200, 430, 80, 480) + " Z", INK, 3, "#2a1a12")
-        art += path("M" + e(0, 730) + " C" + e(120, 700, 260, 720, 330, 800) + " C" + e(220, 780, 120, 790, 0, 780) + " Z", INK, 3, "#2a1a12")
-    art += path("M" + t(540, 500) + " C" + t(530, 600, 500, 640, 520, 670) + " Q" + t(570, 700, 620, 670) + " C" + t(640, 640, 610, 600, 600, 500), INK, 4, more=' opacity=".55"')
-    if not tall:
-        art += "".join(circle(x, y, 27, INK) + circle(x, y, 22, "#8d979f") + circle(x - 6, y - 7, 8, "#e9eef2") for x, y in ((420, 164), (570, 164), (720, 164)))
-    else:
-        art += "".join(circle(x, 74, 12, INK) + circle(x, 74, 9.5, "#8d979f") + circle(x - 3, 71, 3.5, "#e9eef2") for x in (62, 304))
-    G["art"] = art
-    return G
-
-
 # ------------------------------------------------------------ Demon Flips the Cart: the cart's wheel, on fire, in the air
 
 def _flame(x, y, s, fill):
@@ -174,6 +134,5 @@ def n0(v):
 
 
 FIGURES = {
-    "Head of John": (head_of_john, look("#ffc861", "#6b4417", "#1b130d", "#94765a", "#fbe6cb")),
     "Demon Flips the Cart": (demon_flips, look("#ffb52e", "#8a3310", "#1c100b", "#a5714c", "#ffdcb0")),
 }

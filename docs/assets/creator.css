@@ -608,6 +608,8 @@
 .kc-map.shape .kc-medges path.near { stroke: #fff; stroke-width: 2.4; opacity: 0.95; }
 .kc-map.shape .kc-medges path.lit { stroke: var(--s-ac); stroke-width: 4.5; opacity: 1; }
 .kc-map.shape.tall .kc-medges path.ln { stroke-width: 1.3; }
+.kc-map.wall .kc-medges path.ln.lit { stroke-width: 11; opacity: 1; }
+.kc-map.wall.tall .kc-medges path.ln.lit { stroke-width: 4.4; }
 .kc-map.heart .kc-medges path.ln.lit { stroke-width: 9; opacity: 1; }
 .kc-map.heart.tall .kc-medges path.ln.lit { stroke-width: 3.6; }
 .kc-map.shape.tall .kc-medges path.near, .kc-map.shape.tall .kc-medges path.gold { stroke-width: 1.8; }
@@ -651,8 +653,13 @@
 .kc-map.wedges .wg.key { stroke: #e6bb58; stroke-width: 2.8; }
 .kc-map.wedges .wg.open { fill: color-mix(in srgb, var(--wf) 82%, #e6bb58); }
 .kc-map.wedges .wg.own { fill: #b26f12; stroke: #ffd98a; stroke-width: 3; }
-.kc-map.wedges:is(.point, .angel, .moon, .heart, .chains, .bow, .eight, .oak, .stairs, .palms, .shard, .plant, .eyes) .wg.own { fill: var(--s-ob); }
-#ksbd-creator .kc-map.wedges:is(.point, .angel, .moon, .heart, .chains, .bow, .eight, .oak, .stairs, .palms, .shard, .plant, .eyes) .kc-mnode.own { color: var(--s-ot); }
+.kc-map.wedges:is(.point, .angel, .moon, .wall, .heart, .chains, .bow, .eight, .oak, .stairs, .palms, .shard, .plant, .eyes) .wg.own { fill: var(--s-ob); }
+#ksbd-creator .kc-map.wedges:is(.point, .angel, .moon, .wall, .heart, .chains, .bow, .eight, .oak, .stairs, .palms, .shard, .plant, .eyes) .kc-mnode.own { color: var(--s-ot); }
+.kc-map.wall .wg, .kc-map.wall .wg.key { stroke: #0c0a10; stroke-width: 6; stroke-linejoin: round; }
+.kc-map.wall.tall .wg, .kc-map.wall.tall .wg.key { stroke-width: 2.4; }
+.kc-map.wall .wg.key { stroke: #b06a08; }
+.kc-map.wall .wg.locked { fill: color-mix(in srgb, var(--wf) 62%, #57505d); }
+.kc-map.wall .wg.own { stroke: #ffd25c; }
 .kc-map.wedges:is(.shard, .eyes) .wg:not(.key, .own) { stroke: var(--s-pl); }
 .kc-map.wedges .wg:hover { stroke: #fff3cf; }
 /* pieces that are pictures themselves (Vertigo Bullet's cartridges): the shape over one only takes the tap and shows its state */

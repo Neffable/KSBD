@@ -4381,7 +4381,7 @@
         case "reroll": v += est * 0.5; break;
         case "half": v += est / 2; break;
         case "zero": v += est; break;
-        case "brow": v += browStops(p, t, a, kind, o, r) ? est + (breaksOn(p, a) ? 2 : 0) : est / 2; if (gtag(p, "scalp") && band(p, a) === 0) v += Math.ceil(p.T / 2); if (studsCatch(p, a, kind, o)) v += 2; break;
+        case "brow": v += browStops(p, t, a, kind, o, r) ? est + (breaksOn(p, a) ? 2 : 0) : est / 2; if (gtag(p, "scalp") && band(p, a) === 0) v += Math.ceil(p.T / 2); break;
         case "mount": var mk0 = gtag(p, "temper") ? p.mount.kind : "", mk1 = mk0 === "machine" ? 4 : e.n; v += Math.min(est, mk1, p.mount.HP) * (mk0 === "shade" || p.mount.HP > mk1 ? 1.2 : 0.3) + (mk0 === "beast" && band(p, a) === 0 ? 1 : 0) + (mk0 !== "shade" && p.mount.HP <= mk1 && gtagRec(p, "lastBlow") ? 2 : 0); break;
         case "speed": if ((p.speed || 0) < SPEED_MAX) v += 0.5; break;
         case "seal": v += Math.min(est, e.n) + (p.seals.held ? 0.5 : 1); break;
@@ -4908,7 +4908,6 @@
         case "brow":
           if (browStops(p, t, a, kind, o, hx.r)) { hx.zero = c.src; hx.head = 1; } else hx.half = c.src;
           hx.brow = p;
-          if (studsCatch(p, a, kind, o)) hx.after.push(function () { if (!alive(a)) return; log("pc", nm(a) + "'s blade sticks fast between " + nm(p) + "'s studs (Twenty-Five Studs)."); disarm(a, p); });
           break;
         case "cut": var cn = x.n === "W" ? p.will || 0 : gv(x.n, p); if (x.n === "W") p.will = 1; hx.cut += cn; hx.cutWhy = c.src; hx.cutHalf = !!x.orHalf; break;
         case "mount":
@@ -5181,7 +5180,7 @@
       if (cb.rolls.length) { log("roll", "Counter-Strike: " + flameTxt(cb.w) + " [" + cb.says + "] = <b>" + cb.n + "</b>."); await pause(250); }
       if (!dmg) { log("info", nm(t) + " wins the clash by " + (dt - at) + " and turns the " + what + " aside; the counter-Strike doesn't get past " + nm(a) + "'s Armor."); return true; }
       if (gtag(a, "brow")) {
-        log("pc", nm(t) + " wins the clash by " + (dt - at) + ", and the counter-Strike rings off " + nm(a) + "'s brow: no damage (Brow Takes the Answer).");
+        log("pc", nm(t) + " wins the clash by " + (dt - at) + ", and the counter-Strike rings off " + nm(a) + "'s brow: no damage (Stone Brow).");
         rang(a, t); scalped(a, t); await settleScars();
         return;
       }
@@ -5195,7 +5194,7 @@
       var hp1 = a.HP;
       damage(a, dmg, t, { math: ["Counter-Strike: " + t.name + " → " + a.name, "Won by " + cb.w + ": " + cb.txt, bonusMath(t)].concat(sbrow ? ["Stone Brow +" + sdmg] : [], cwhy.filter(Boolean), "= " + dmg + " damage") });
       if (a.HP < hp1) tearSilk(a);
-      if (sbrow) { butted(t, a); if (alive(a) && t.has["Iron Brow"]) await gApply(t, a, { label: "Headbutt", push: 1 }); }
+      if (sbrow) { butted(t, a); if (alive(a)) await gApply(t, a, { label: "Headbutt", push: 1 }); }
       await settleScars();
     } else if (spell) {
       log("info", nm(a) + " wins the clash, and the power goes ahead.");
@@ -7993,11 +7992,11 @@
   // Strikes made with the head: these always, and any Unarmed Strike at Close
   function headMove(u, t, ctx) { return ctx.kind === "strike" && (["Headbutt", "Forehead Beam", "Teeth"].indexOf(ctx.label) >= 0 || (u.atags || []).indexOf("Unarmed") >= 0 && !!t && band(u, t) === 0); }
   // does the brow stop all of it? Only your own: an ally you cover always takes half
-  function browStops(p, t, a, kind, o, r) { return p === t && (gtag(p, "flatStuds") && !!r && r.total >= 15 || gtag(p, "gemStuds") && isSorcery(a, kind, o)); }
+  function browStops(p, t, a, kind, o, r) { return p === t && gtag(p, "flatStuds") && !!r && r.total >= 15; }
   function breaksOn(p, a) { return gtag(p, "browBreak") && !a.brokenW && (a.atags || []).length > 0 && armed(a) && !isSorcery(a, "strike", {}); }
   // a Strike met the head and did nothing
   function rang(p, a) {
-    if (alive(a) && breaksOn(p, a)) { a.brokenW = true; a.edge -= 2; log("pc", nm(a) + "'s weapon breaks on it: −2 damage for the fight (Broken on the Brow)."); }
+    if (alive(a) && breaksOn(p, a)) { a.brokenW = true; a.edge -= 2; log("pc", nm(a) + "'s weapon breaks on it: −2 damage for the fight (Callused Scalp)."); }
   }
   // a Strike from Close met the head, all of it or half: Callused Scalp hurts whoever threw it
   function scalped(p, a) {
@@ -8005,8 +8004,6 @@
     log("pc", nm(a) + " hurts itself on " + nm(p) + "'s skull (Callused Scalp).");
     damage(a, Math.ceil(p.T / 2), p);
   }
-  // Twenty-Five Studs: a weapon with an edge can stick
-  function studsCatch(p, a, kind, o) { return gtag(p, "studCatch") && hasWeapon(a) && tagsNow(a, p, gctx(a, p, kind, o)).indexOf("Bladed") >= 0; }
   // Stone Brow: a clash won at Close is answered with the head, as a Headbutt
   function stoneBrow(t, a) { return gtag(t, "stoneBrow") && band(t, a) === 0; }
   function stoneDmg(t, a) { return t.T + (t.form === SKULL ? 2 : 0) + (t.has["Crack Bone"] && unbutted(t, a) ? t.T : 0); }
@@ -9618,7 +9615,7 @@
   var HAND_ONLY_QUICK = { "One Slow Breath": 1, "Wings on the Breath": 1, "Sworn Ground": 1, "Arrest": 1 };
   function isActive(s) { return s && (s.t === "A" || s.t === "G" || s.t === "L"); }
   // what an active technique in your loadout gives all the time, for the trees that lost their upgrades (Ki Rata, Howl of the Cursed, Krayu Mat, Vertigo Bullet, Leisure Kicks, Empty Palms, Diamond Soul, Medicine Palm, Twenty Five Purities)
-  function lasts(s, x) { return s.src === "Twenty Five Purities Path" && (x.x === "tag" || x.x === "boon") || s.src === "Medicine Palm" && (x.x === "tag" || x.x === "frider" && x.to === "Knit") || s.src === RIDER && x.x === "tag" || s.src === "Diamond Soul" && (x.x === "tag" || x.x === "armor") || s.src === "Leisure Kicks" && (x.x === "immune" || x.x === "nodiff") || s.src === "Empty Palms" && x.x === "def" || s.src === WALL && (x.x === "rider" || x.x === "frider" || x.x === "tag" || x.x === "edge") || (s.src === "Ki Rata" || s.src === "Howl of the Cursed" || s.src === "Vertigo Bullet") && (x.x === "rider" || x.x === "frider" || x.x === "tag" || x.x === "slay" || x.x === "noInt"); }
+  function lasts(s, x) { return s.src === "Twenty Five Purities Path" && (x.x === "tag" || x.x === "boon") || s.src === "Medicine Palm" && (x.x === "tag" || x.x === "frider" && x.to === "Knit") || s.src === RIDER && x.x === "tag" || s.src === "Diamond Soul" && (x.x === "tag" || x.x === "armor") || s.src === "Leisure Kicks" && (x.x === "immune" || x.x === "nodiff") || s.src === "Empty Palms" && x.x === "def" || s.src === WALL && (x.x === "rider" || x.x === "frider" || x.x === "tag" || x.x === "edge") || (s.src === "Ki Rata" || s.src === "Howl of the Cursed" || s.src === "Head of John" || s.src === "Vertigo Bullet") && (x.x === "rider" || x.x === "frider" || x.x === "tag" || x.x === "slay" || x.x === "noInt"); }
   function genUsable(s) {
     if (!isActive(s) || s.s === "none" || s.s === "story") return false;
     return !!(s.atk || (s.fx && s.fx.some(function (x) { return x.x === "give" || x.x === "self" || x.x === "foe" || x.x === "foes" || x.x === "trap" || x.x === "terrain" || x.x === "summon" || x.x === "buff" || x.x === "hex" || x.x === "ward" || x.x === "scatter" || x.x === "lend" || x.x === "swapTwo"; })));
@@ -10788,7 +10785,7 @@
     }
     if (at.banish && alive(t) && bloodied(t) && (t.origin === "Devil" || t.origin === "Angel" || (t.def && (t.def.devil || t.def.angel)))) { log("pc", nm(t) + " is banished from the scene."); defeat(t, u); }
     if (at.dispel || at.unbind) dispel(u, t, !!at.unbind);
-    if (at.breakFeat && alive(t)) breakFeat(u, t, ["cover", "high", "difficult", "hazard"], at.label || "the blow");
+    if (at.breakFeat && alive(t)) breakFeat(u, t, at.breakFeat === "cover" ? ["cover"] : ["cover", "high", "difficult", "hazard"], at.label || "the blow");
     if (at.slay && t.T <= u.T - at.slay) { log("pc", nm(t) + " is struck down outright."); defeat(t, u); }
     if (at.push && alive(t) && !gpushImmune(t)) {
       var at0 = t.pos;

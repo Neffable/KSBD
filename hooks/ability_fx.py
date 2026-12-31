@@ -1167,9 +1167,7 @@ LINKS = [
      [P("dr", n=1, **iff("aTag:Bladed", "tier:5")), P("dr", n=2, **iff("aTag:Unarmed", "!aTag:Bladed", "tier:5")), P("trig", on="hit", what="guardSrc", n=1, **iff("aTag:Unarmed", "!aTag:Bladed", "tier:5")),
       P("trig", on="pressed", what="guardSrc", n=1, **iff("aTag:Unarmed", "!aTag:Bladed", "tier:5"))]),
     (r"Bladed attacks (?:can't crit you|can't crit against you)", P("nocrit", n=1, **iff("aTag:Bladed"))),
-    (r"Skull Charge also knocks Prone a second foe at Close to the target", rider("Skull Charge", nearSt=["Prone"])),
     (r"Take It on the Brow can also block a Strike aimed at an ally at Close", irider("Take It on the Brow", set={"who": "any", "r": 0})),
-    (r"When you use Take It on the Brow, the attacker takes a curse on its next attack", irider("Take It on the Brow", do=[dict(e="curseNext")])),
     # Demon Flips the Cart (the fire, Fuel and eating are written out in play.js: see CODED)
     (r"Lift or throw anything up to a cart; thrown objects deal Strike damage at Short", P("reach", n=1, on="strike")),
     (r"Thrown objects reach Medium", P("reach", n=2, on="strike")),

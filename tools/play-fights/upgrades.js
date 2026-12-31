@@ -110,7 +110,7 @@ function tests({ K, X, mk, diff, HIT }) {
   T['Long Legs: a pull from Tier II'] = async () => { const f = async T => { const c = mk({ abil: ['Long Legs'], at: 1, reach: 1, T }); c.hit(); await c.X.press(c.u, c.f); return c.X.band(c.u, c.f) ; }; return await f(2) === 0 && await f(1) === 1; };
   T['Sweep: a second foe from Tier III'] = async () => { const f = async T => { const c = mk({ lo: ['Sweep'], two: 1, T }); c.hit(); const r = await c.run('Sweep'); return [r === '', !!c.S(c.f, 'Prone'), !!c.S(c.g, 'Prone')].join(); }; return await f(3) === 'true,true,true' && await f(2) === 'true,true,false'; };
   // ---- Head of John
-  T['Brow Like a Wall'] = async () => { const i = mk({ abil: ['Take It on the Brow', 'Brow Like a Wall', 'Seen It Coming'] }).u.gints.find(x => x.src === 'Take It on the Brow'); return i.who === 'any' && i.do.some(e => e.e === 'curseNext'); };
+  T['Brow Like a Wall'] = async () => { const i = mk({ abil: ['Take It on the Brow', 'Brow Like a Wall'] }).u.gints.find(x => x.src === 'Take It on the Brow'); return i.who === 'any'; };
   // ---- Demon Flips the Cart
   T['Man Into Men'] = async () => { const c = mk({ lo: ['Hurl a Man'], abil: ['Man Into Men'], F: 9 }); return c.u.gp.some(x => x.x === 'pushCrash' && x.n === 'bonus'); };
   T['Burning Sweat upgrades'] = async () => { const c = mk({ lo: ['Burning Sweat'], abil: ['Scalding Sweat', 'Feast of Sweat', 'Breath Like a Forge'], two: 1, at2: 1 }); await c.run('Burning Sweat'); return c.f.pressHits === 1 && c.g.HP < 200 && c.u.vig === 2; };
