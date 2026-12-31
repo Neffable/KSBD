@@ -4167,31 +4167,35 @@ Wins in 100, in the same fights. Each fighter fought 800 times in each kind of f
 
 `python3 tools/combat-sim/ki_rata_point.py 800` runs the table for both trees. `ki_rata.py` still plays the branches one by one.
 
-## Ki Rata with 30 abilities
+## Ki Rata with 28 abilities
 
-On 1 January 2027 [Ki Rata](styles.md#ki-rata) grew from 20 abilities to 30 (31 with *Wings on the Breath*). Its rows are seven, six, five and four wide, and eight upgrades hang from single abilities. Six abilities were split off from one that did two or three things, and four are new. Splitting makes the same gains cost more XP, so the test compares fighters with the same XP: 12, 20, 37, 55 and 76 at Tiers I to V, with the Form.
+On 1 January 2027 [Ki Rata](styles.md#ki-rata) grew from 20 abilities to 28, and most of the old ones changed. *Single Point* gives an extra action instead of damage, the limit is 1 + your Resolve instead of your Tier + 2 (or 6 if that was higher), and every ability needs Total Concentration. The test compares fighters with the same XP, 12, 20, 37, 55 and 76 at Tiers I to V with the Form, and a Resolve of 3 unless the row says otherwise.
 
-Wins in 100. Each fighter fought 1,600 times in each kind of fight, which is good to about 1.5 points. In the last block a foe gives up a Strike to try to Daze the fighter, and both sides clash.
+Wins in 100. Each fighter fought 1,200 times in each kind of fight, which is good to about 3 points.
 
-| Fighter | Party I | II | III | IV | V | Alone III | IV | V | After your focus III | IV | V |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Left side, 30 | 74 | 85 | 82 | 89 | 91 | 98 | 99 | 98 | 86 | 90 | 92 |
-| Left side, 20 | 74 | 87 | 82 | 89 | 92 | 97 | 99 | 98 | 86 | 91 | 92 |
-| Middle, 30 | 72 | 85 | 78 | 89 | 91 | 96 | 99 | 98 | 85 | 90 | 92 |
-| Middle, 20 | 72 | 85 | 78 | 88 | 91 | 96 | 97 | 98 | 85 | 90 | 92 |
-| Right side, 30 | 73 | 85 | 79 | 84 | 88 | 97 | 98 | 95 | 85 | 87 | 90 |
-| Right side, 20 | 72 | 85 | 82 | 86 | 88 | 98 | 99 | 89 | 87 | 89 | 89 |
-| *Total Life Obliteration* first, 30 | 73 | 84 | 81 | 89 | 92 | 95 | 98 | 90 | 87 | 94 | 94 |
-| Sword Law | 66 | 72 | 71 | 71 | 85 | 84 | 82 | 89 | 81 | 82 | 90 |
+| Fighter | Party I | II | III | IV | V | Alone I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Sword Law | 67 | 73 | 73 | 73 | 86 | 87 | 83 | 81 | 81 | 89 |
+| Left side, before | 72 | 86 | 85 | 89 | 93 | 97 | 98 | 97 | 99 | 98 |
+| Left side, now | 57 | 73 | 83 | 86 | 88 | 83 | 91 | 97 | 98 | 96 |
+| Middle, before | 75 | 86 | 78 | 90 | 92 | 98 | 99 | 96 | 96 | 98 |
+| Middle, now | 57 | 70 | 81 | 87 | 92 | 84 | 89 | 96 | 95 | 96 |
+| Right side, before | 71 | 85 | 83 | 87 | 87 | 97 | 99 | 98 | 99 | 90 |
+| Right side, now | 61 | 71 | 65 | 69 | 81 | 84 | 90 | 80 | 76 | 69 |
+| Left side, *Two-Point Blow* never hits twice | 57 | 73 | 69 | 74 | 81 | 83 | 91 | 80 | 84 | 76 |
+| Middle, *Two-Point Blow* never hits twice | 57 | 70 | 66 | 75 | 84 | 84 | 89 | 75 | 68 | 80 |
+| Left side, Resolve 1 | 52 | 66 | 80 | 74 | 82 | 77 | 80 | 97 | 94 | 92 |
+| Left side, Resolve 5 | 57 | 71 | 87 | 88 | 91 | 86 | 83 | 98 | 98 | 97 |
 
-- **It's as strong as before.** Every side is within 3 of the old tree in a party.
-- **The biggest gain is *Total Life Obliteration*:** 6 more wins in 100 at Tier IV and 4 at Tier V, in a party. Watch it at the table. If it's too much, let it reach only Close.
-- ***Bones of Both Arms* and *The Clock Forgets* add up to 2,** and *Nine Strikes* about as much at Tier IV.
-- ***Breathe Again*, *Three Steps Back*, *Monk's Silence* and *Total Concentration* made no difference this test can see.** Your focus comes back by itself at the start of your turn, so on a foe's turn the interrupt is better kept for *Coil Away*. Spending it on *Breathe Again* every time cost 3 wins in 100. It's for your own turn, and for keeping *Outside the Moment* ready.
-- **The quickest way to the capstone is still 55 XP** with the Form. The whole tree is 156.
-- **Not played by the script:** *Pin-Prick*, *The 46th Strike*, *Silent Voice*, *Two-Point Blow*'s reach, *Conservation of Life*, *Your Own Life Too*, *Wings on the Breath* and being hunted. For *Three Steps Back* it assumes that a foe who fights at Close loses an action half the time to walk back.
+- **It starts weaker.** At Tiers I and II Ki Rata wins 10 to 18 fewer fights in 100 than it did in a party. It's now behind Sword Law at Tier I and about level with it at Tier II.
+- **From Tier III, *Two-Point Blow* decides it.** The left side and the middle have it, and win about as often as the old tree did: 8 to 14 ahead of Sword Law in a party at Tiers III and IV. The second hit alone is worth 12 to 15 there. Without it they'd be level with Sword Law or a little behind.
+- **The size of the second hit hardly matters.** A quarter of the damage, or your Tier + 1, is still worth about 10. It's the extra action every turn having a sure hit to go into.
+- **The right side is the weak one,** 4 to 9 behind Sword Law from Tier III, because it doesn't pass through *Two-Point Blow*.
+- **Resolve matters now.** For the left side, going from 1 to 3 is worth 3 to 12 at every Tier in a party. Going from 3 to 5 is worth less.
+- **Total Concentration comes back at the start of your turn,** so losing it on a foe's turn never costs you the extra action. It does cost you *Coil Away* and the other interrupts until then, and leaves you Exposed.
+- **Not played by the script:** *Pin-Prick*, *The 46th Strike*, *Silent Voice*, *Monk's Silence*, *Your Own Life Too* and being hunted. So the right side is a little better than it looks here.
 
-`python3 tools/combat-sim/ki_rata_thirty.py 1600` runs the table, and `worth` after the number shows what each new ability adds.
+`python3 tools/combat-sim/ki_rata_thirty.py 400` runs the table. `resolve=1` changes the Resolve, and `keep=tp` turns off the second hit.
 
 ## Krayu Mat as a way out
 

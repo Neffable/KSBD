@@ -354,7 +354,7 @@ Force focused on a point smaller than a pin-prick. The most dangerous fist art o
 **Form:** **Single Point**: while you have **Total Concentration**, you have an extra action each turn.
 
 - **Total Concentration.** Your Ki Rata abilities only work while you have this [status](combat.md#statuses). It breaks if you're Dazed, Stunned or lose a clash of wills. Until the start of your next turn, you're also Exposed.
-- **Limit.** 3 + your Resolve in Flame. For each Flame you spend past it on a Strike or Ki Rata technique, take 1 damage. Armor doesn't help.
+- **Limit.** 1 + your Resolve in Flame. For each Flame you spend past it on a Strike or Ki Rata technique, take 1 damage. Armor doesn't help.
 - **Hunted.** The first time each session anyone outside your party sees you use Ki Rata, the GM gains 1 Doom.
 
 **The point.** Start with any of the seven Tier I abilities in the top row. Two side by side open the one between them. An upgrade on a small label needs only the ability it hangs from. Any one keystone opens the capstone.
@@ -371,7 +371,7 @@ Force focused on a point smaller than a pin-prick. The most dangerous fist art o
 | I | **Count the Points** | Passive | Form | The first time you Press each foe in a fight, your next Strike against it gets +1 boon. |
 | I | **One-Point Blow** | Passive · Unarmed | Form | Your Unarmed Strikes deal extra damage equal to your Tier + 1. |
 | II | **Pin-Prick** | Upgrade of *One-Point Blow* | Count the Points + One-Point Blow | Your Unarmed Strikes that crit leave the target Vulnerable. |
-| II | **Two-Point Blow** | Active · Strike · Blunt | One-Point Blow + Breathing Method | A Strike that reaches Short (air pressure from a flicked finger). |
+| II | **Two-Point Blow** | Active · Strike · Blunt | One-Point Blow + Breathing Method | A Strike at Close. If it hits, you can spend another action to hit the same foe again for half as much damage. |
 | III | **Eight Points** | Upgrade of *Single Point* | Pin-Prick + Two-Point Blow | When you wager 8+ Flame on a Strike at one foe, it deals 8 extra damage. |
 | IV | **Ten-Point Blow** | Active · Strike · Blunt | Eight Points + Ten Thousand Blows | Once a fight, a Strike at one foe that deals extra damage equal to three times your Tier. You take damage equal to your Tier, on top of Single Point's. |
 | IV | **The Points Close** | Upgrade of *Ten-Point Blow* | Ten-Point Blow | If Ten-Point Blow hits and the target lives, its heart stops at the end of its next turn: it takes damage equal to three times your Tier, ignoring Armor. |
@@ -390,7 +390,7 @@ Force focused on a point smaller than a pin-prick. The most dangerous fist art o
 | III | **Outside the Moment** | Upgrade of *Coil Away* | Stolen Moment + One Slow Breath | Once a fight, you can spend 3 Flame on Coil Away to be gone before the blow lands: the Strike misses however high it rolled, and you may move one band. |
 | IV | **Stop Time** | Active · Action | Ten Thousand Blows + Outside the Moment | Once a fight, take a full extra turn that foes can't interrupt. A Strike that misses in it breaks Total Concentration. If it breaks before your next turn, take damage equal to three times your Tier, ignoring Armor. |
 | IV | **The Clock Forgets** | Upgrade of *Stop Time* | Stop Time | The first Strike that misses in Stop Time's extra turn costs no Flame and doesn't break Total Concentration. |
-| IV | **Total Life Obliteration** | Active · Strike · Unarmed | Outside the Moment + Nine Strikes | Once a fight, Strike every foe within Short, each for half damage. Any mob it hits, and any foe two or more Tiers below you, is defeated outright. |
+| IV | **Total Life Obliteration** | Active · Strike · Unarmed | Outside the Moment + Nine Strikes | Once a fight, run to every foe within Short and Strike each one for half damage, ending beside the last. Any mob it hits, and any foe two or more Tiers below you, is defeated outright. |
 
 **Branch: Gentle Forms** (the right side: holding your concentration, and ending fights without blood). Keystone **Silent Voice**.
 
@@ -402,10 +402,9 @@ Force focused on a point smaller than a pin-prick. The most dangerous fist art o
 | II | **Three Steps Back** | Upgrade of *Slow, Frightening Form* | Slow, Frightening Form | The target also backs away one band. |
 | II | **One Slow Breath** | Upgrade of *Single Point* | Coil Away + Breathe Again | You can put another action into a Strike (*Strike + Action*). However much Flame you use, none of it is past your limit. |
 | II | **Hold the Thought** | Upgrade of *Single Point* | Breathe Again + Monk's Silence | Once a fight, when Total Concentration would break, it holds. |
-| II | **Conservation of Life** | Passive | Monk's Silence + Slow, Frightening Form | You can choose to leave any foe you drop alive and conscious, and they can't act until the end of the scene. |
+| II | **Your Own Life Too** | Passive | Monk's Silence + Slow, Frightening Form | Once a fight, when the damage you do to yourself with Ki Rata would drop you, you're left at 1 HP instead, and Dazed until the end of your next turn. |
 | III | **Nine Strikes** | Upgrade of *Single Point* | One Slow Breath + Hold the Thought | You take half the damage Ki Rata does to you (rounded up). Slayer of Immortals still costs you in full. |
-| III | **The 46th Strike** | Gambit · Blunt (1 Flame) | Hold the Thought + Conservation of Life | Against a foe at least two Tiers below you, defeat it outright. |
-| III | **Your Own Life Too** | Upgrade of *Conservation of Life* | Conservation of Life | Once a fight, when the damage you do to yourself with Ki Rata would drop you, you're left at 1 HP instead, and Dazed until the end of your next turn. |
+| III | **The 46th Strike** | Gambit · Blunt (1 Flame) | Hold the Thought + Your Own Life Too | Against a foe at least two Tiers below you, defeat it outright. |
 | IV | **Silent Voice** | Interrupt · Unarmed | Nine Strikes + The 46th Strike | Once a fight, when a foe at Close attacks you, Strike it first. If you hit, its attack never happens. |
 
 **Capstone (Tier V, one keystone):** **Forbidden Temple Art: Slayer of Immortals** · Free: once a fight, open every channel. For the rest of the round your Strikes deal double damage and ignore Guard. At the end of the round, take damage equal to half your max HP and gain a Scar. When the round ends, you may first release what's left as the **Palm of the Almighty, Five Finger Seventy-Seven Point Strike**: every foe within Short takes damage equal to your Flame + Halo, and you drop to 1 HP.
@@ -415,6 +414,8 @@ Force focused on a point smaller than a pin-prick. The most dangerous fist art o
     - **Who teaches it.** The last of the Monks of the Silent Voice, or their heirs. They killed anyone who learned a technique without their training. Your GM decides who does it now, and can spend the [Doom](foes.md#doom) as usual or keep it for the hunter's arrival.
     - **The extra action** comes at the start of your turn, and follows the usual limits: still one Press and one Strike or gambit a turn. You don't get it on a turn when you're Dazed or Stunned, or if you change into this Form partway through.
     - **Every Ki Rata ability needs it,** passives, upgrades and techniques in your loadout included. Only *Single Point* gives it, so none of them works in another Form. While it's broken, plain Strikes and Presses still work, and so do *Hold the Thought* and *Breathe Again*, which answer the break itself. Damage you take because it broke comes at the moment it breaks, so *Nine Strikes* and *Your Own Life Too* still help.
+    - **The second hit of *Two-Point Blow*** needs no roll. It deals half the damage the first one did (rounded up), so Armor isn't taken off twice. With *Single Point*'s extra action you can Press, Strike and hit again in one turn.
+    - **Total Life Obliteration** ignores [Withdraw](combat.md), and you run to each foe before you hit it. If you're Immobile, it reaches only the foes at Close to you.
     - **Once it's broken,** Total Concentration can't break again until it comes back. If you're in the air on your Wings when it breaks, you [fall](combat.md#height).
     - **Techniques you have to hold.** If Total Concentration breaks after *Stop Time*, you take its damage whatever Form you're in, and getting it back doesn't undo that. If *[Wings on the Breath](where-styles-meet.md#node-wings-on-the-breath)* is out too, you take only the bigger damage.
 

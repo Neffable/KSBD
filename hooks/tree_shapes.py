@@ -767,12 +767,11 @@ def _sea(t, tall, host):
 # point lies on its side: the rows are columns, and it narrows to the right
 POINT = [{"Count the Points": "Count|the Points", "One-Point Blow": "One-Point|Blow", "Breathing Method": "Breathing|Method", "Coil Away": "Coil|Away",
           "Breathe Again": "Breathe|Again", "Monk's Silence": "Monk's|Silence", "Slow, Frightening Form": "Slow,|Frightening|Form"},
-         {"Pin-Prick": "Pin-Prick", "Two-Point Blow": "Two-Point|Blow", "Stolen Moment": "Stolen|Moment", "One Slow Breath": "One Slow|Breath", "Hold the Thought": "Hold the|Thought", "Conservation of Life": "Conservation|of Life"},
+         {"Pin-Prick": "Pin-Prick", "Two-Point Blow": "Two-Point|Blow", "Stolen Moment": "Stolen|Moment", "One Slow Breath": "One Slow|Breath", "Hold the Thought": "Hold the|Thought", "Your Own Life Too": "Your Own|Life Too"},
          {"Eight Points": "Eight|Points", "Ten Thousand Blows": "Ten|Thousand|Blows", "Outside the Moment": "Outside|the|Moment", "Nine Strikes": "Nine|Strikes", "The 46th Strike": "The 46th|Strike"},
          {"Ten-Point Blow": "Ten-Point|Blow", "Stop Time": "Stop|Time", "Total Life Obliteration": "Total Life|Obliteration", "Silent Voice": "Silent|Voice"}]
 # the small labels, and what each hangs from: that is all it needs
 POINT_TAGS = {"Three Steps Back": ("Slow, Frightening Form", "Three Steps|Back"), "First Touch": ("Stolen Moment", "First Touch"),
-              "Your Own Life Too": ("Conservation of Life", "Your Own|Life Too"),
               "Bones of Both Arms": ("Ten Thousand Blows", "Bones of|Both Arms"), "The Points Close": ("Ten-Point Blow", "The Points|Close"),
               "Doubling": ("Ten-Point Blow", "Doubling"), "The Clock Forgets": ("Stop Time", "The Clock|Forgets")}
 POINT_NODES = dict.fromkeys([n for row in POINT for n in row] + list(POINT_TAGS))

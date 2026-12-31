@@ -128,12 +128,12 @@ const srv = http.createServer((q, s) => {
     const box = await tile.boundingBox(), par = await tile.evaluate(e => e.parentNode.clientWidth); A(box.width > par * (await tile.evaluate(e => !!e.closest('.kpa-picks')) ? 0.38 : 0.85), 'wide: ' + box.width + ' of ' + par); // on phones the target is beside it
     await p.mouse.move(5, 5); await shot('turn'); await tile.click(); await shot('pick');
     A.deepEqual(await p.locator('.kp-stbox [data-form]').evaluateAll(l => l.map(e => e.dataset.form)), ['Studded Skull', 'Gem Skin']);
-    await p.locator('[data-stance=close]').click(); A.equal((await me()).acts, 2, 'looking is free'); await p.keyboard.press('s');
+    await p.locator('[data-stance=close]').click(); A.equal((await me()).acts, 3, 'looking is free'); await p.keyboard.press('s');
     await p.locator('.kp-stbox [data-form="Studded Skull"]').click(); // off the map: resting on a hero opens their card
     await p.mouse.move(5, 5); await p.waitForTimeout(400);
     const n = await me(); A.equal(n.form, 'Studded Skull'); A.deepEqual([n.hurt, n.prone], [0, false], 'changing Form is not a fall'); A(n.armor === a.armor && n.acts === 1, JSON.stringify([a, n]));
-    // they know all of Ki Rata, so Hold the Thought keeps what leaving would break
-    A(await p.evaluate(() => KSBDPlay.state().log.some(l => /changing Form, but keeps their Total Concentration/.test(l.html)))); await shot('changed');
+    // out of Single Point there's no Total Concentration, whatever they know
+    A(await p.evaluate(() => KSBDPlay.state().log.some(l => /changing Form, and their Total Concentration breaks/.test(l.html)))); await shot('changed');
     A(/Studded Skull/.test(await says()));
     // once a turn: the list still opens, to read, but nothing on it can be picked
     await tile.click(); A.equal(await p.locator('.kp-stbox [data-form]:not([disabled])').count(), 0); A(/already changed/.test(await p.locator('.kp-stbox').innerText())); await p.keyboard.press('Escape'); A.equal(await p.locator('.kp-stbox').count(), 0);

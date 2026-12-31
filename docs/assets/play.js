@@ -2523,11 +2523,11 @@
   // Total Concentration, the status Single Point gives: Dazed, Stunned or beaten in
   // a clash, you lose the Form's extra action and the next Strike finds you Exposed. Both
   // end when your next turn starts, and what's already broken can't break again
-  function breakFocus(u, how) {
+  function breakFocus(u, how, left) { // left: out of Single Point altogether, so there's nothing for Hold the Thought to hold
     var focused = !u.unfocused && gtag(u, "focus");
     if (!alive(u) || !focused && !u.holdT && !u.airWings) return;
     var hold = gtagRec(u, "holdFocus");
-    if (hold) { onceUse(u, hold); log("pc", nm(u) + " is " + how + ", but keeps their Total Concentration (Hold the Thought)."); return; }
+    if (hold && !left) { onceUse(u, hold); log("pc", nm(u) + " is " + how + ", but keeps their Total Concentration (Hold the Thought)."); return; }
     // Stop Time, in any Form: lose hold of it before your next turn and settleScars() deals the damage
     if (u.holdT) { u.holdT = false; u.tearDue = 3 * u.T; log("pc", nm(u) + " is " + how + ", and loses hold of Stop Time."); }
     if (u.airWings) {
@@ -2545,7 +2545,7 @@
     }
     // Breathe Again: settleScars() asks a player once the blow is done. The computer pays at once, unless it's a foe's
     // turn and Coil Away wants the interrupt: it comes back by itself on their own turn
-    if (!breathInt(u)) return;
+    if (left || !breathInt(u)) return;
     if (u.ctrl === "me" && asks()) u.breathAsk = true;
     else if (G.turn && G.turn.u === u || !u.gints.some(function (c) { return c.src === "Coil Away"; })) breatheAgain(u);
   }
@@ -10241,7 +10241,7 @@
   }
   async function changeForm(u, to) {
     var now = u.form || u.formOff || NOFORM, off = to === NOFORM, was = heroNow(u), h = heroNow(u, to), sameTree = (afx(now) || {}).src === (afx(to) || {}).src;
-    if (gtag(u, "focus")) breakFocus(u, off ? "dropping their Form" : "changing Form"); // leaving Ki Rata
+    if (gtag(u, "focus")) breakFocus(u, off ? "dropping their Form" : "changing Form", true); // leaving Ki Rata
     var lost = u.st.Disarmed, bare0 = u.barehand; u.barehand = undefined; if (lost) clearStatus(u, "Disarmed"); else armsSync(u); // the sums below are for someone armed
     var inHand = u.off, start = holds(u) ? BAG.ready(HEROES[u.key]).off : null; if (inHand && start && inHand !== start) hold(u, start); // and holding what they started with
     var pain = woundLock(u), mercy = gtag(u, "mercy"), hp = u.HP;
@@ -10884,6 +10884,7 @@
     if (at.farBoon && t && band(u, t) >= 1) at.boons = (at.boons || 0) + at.farBoon; // Lunge, from Short or further
     if (s && at.kind && u.disc === "Word-Smith" && haloLit(u, 3) && (s.word || s.verb)) at.push = (at.push || 0) + 1; // Thunderous
     at.gname = name;
+    if (at.runs && S(u, "Immobile")) at.reach = at.areaR = 0; // no running to them
     // an area of "every foe at Close to you" is aimed at one of them, however far your attacks reach
     // (Ethan, 30 December 2026). One that reaches further is aimed no further than it reaches
     if (s && s.atk && (s.atk.area === "sweep" || s.atk.area === "close")) { if (at.areaR) at.within = at.areaR; else at.close = 1; }
@@ -10975,6 +10976,7 @@
     if (!t || band(u, t) <= (at.close ? 0 : reachOf(u))) return "";
     return first(canMove(u), diffNeed(u, nextCell(u, toward(u, t)), "sprint"));
   }
+  function runTo(u, f) { if (band(u, f) > 0 && !S(u, "Immobile")) { setCell(u, f.pos); log("pc", nm(u) + " is beside " + nm(f) + "."); } }
   async function chargeIn(u, t, at) {
     var r = at.close ? 0 : reachOf(u), ran = 0;
     for (var i = 0; i < at.chargeIn && alive(u) && alive(t) && band(u, t) > r; i++) {
@@ -11470,6 +11472,11 @@
     var others = at.area ? gArea(u, t, at) : [];
     if (at.eachGuard) others = others.filter(function (f) { return at.ignGuard || bared(f, u) || guardOf(f, u) <= w; });
     if (at.max) others = others.slice(0, at.max - 1);
+    if (at.runs) { // Total Life Obliteration: beside each foe in turn, the nearest first
+      if (S(u, "Immobile")) others = others.filter(function (f) { return band(f, u) === 0; });
+      others.sort(function (a, b) { return band(a, t) - band(b, t); });
+      runTo(u, t);
+    }
     if (at.split > 0 && others.length) x.split = others.length + 1;
     if (at.split !== undefined && others.length) x.nat = d(20);
     var fullA = areaFull(u, at), halfMain = areaHalves(u, t, at);
@@ -11489,6 +11496,7 @@
     if (x.nat && u.newNat) { x.nat = u.newNat; u.newNat = 0; }
     for (var j = 0; j < others.length; j++) {
       if (!alive(others[j]) || !alive(u)) continue;
+      if (at.runs) runTo(u, others[j]);
       var fullO = fullA && !(at.areaR && !at.full && band(others[j], u) > 0) || others[j].kind === "mob" || at.devilFull && gcond("devil", u, others[j], {});
       var r3 = await strike(u, others[j], w, Object.assign({}, x, { half: !fullO, area: true, noPay: true, splash: true }));
       if (r3 && r3.hit) hits.push(others[j]);
@@ -11531,6 +11539,13 @@
     }
     if (at.goBack && o.from0 !== undefined && o.from0 !== u.pos && alive(u) && (u.ctrl === "me" && asks() ? await askModal(u, name, nm(u) + " can teleport back to " + esc(ZS()[o.from0].name) + ".", [{ label: "Go back", v: true, z: o.from0 }, { label: "Stay here", v: null }]) : bloodied(u))) { setCell(u, o.from0); log("pc", nm(u) + " blinks back to " + esc(ZS()[o.from0].name) + "."); }
     if (at.selfDmg && alive(u)) { log("pc", nm(u) + " pays for " + esc(name) + " in flesh."); await selfHurt(u, (afx(name) || {}).src === "Ki Rata" ? tear(u, gv(at.selfDmg, u)) : gv(at.selfDmg, u)); }
+    // Two-Point Blow: another action, and half of what the first hit did
+    if (at.twin && r1 && r1.hit && r1.dealt > 0 && alive(u) && alive(t) && !G.over && G.turn && G.turn.u === u && T().acts > 0) {
+      var tw2 = Math.ceil(r1.dealt / 2);
+      if (!(u.ctrl === "me" && asks()) || await askModal(u, name, "Spend another action to hit " + nm(t) + " again?", [{ label: "Hit again", text: tw2 + " damage", v: true }, { label: "Keep the action", v: false }])) {
+        T().acts--; log("pc", nm(u) + " hits " + nm(t) + " again: " + tw2 + " damage (" + esc(name) + ")."); damage(t, tw2, u); await settleScars();
+      }
+    }
     if (at.chain) await gChain(u, t, at, name, x, w);
     if (at.after === "move" && alive(u)) T().halfStep = 1;
   }
@@ -16235,7 +16250,7 @@
     "Read the Line": "Pressed by someone who reads the line: their next Strike against it gets +2 to hit",
     "Nowhere Left": "Cornered by the one who hunts it: it can't use interrupts",
     "Poison of the Hilt": "Can't hold back: any living foe they drop dies, even if they or an ability would spare it",
-    "Total Concentration": "Dazed, Stunned or beaten in a clash of wills, they lose Single Point's extra action and are Exposed until their next turn",
+    "Total Concentration": "Dazed, Stunned or beaten in a clash of wills, they lose Single Point's extra action and their Ki Rata abilities, and are Exposed, until their next turn",
     Marked: "Named as Marked: the marker's abilities against it apply"
   };
   // the same, said to the one who has it: what their panel's Status row says when pointed at
@@ -16263,7 +16278,7 @@
     "Read the Line": "You were Pressed by someone who reads the line: their next Strike against you gets +2 to hit.",
     "Nowhere Left": "The one who hunts you has you cornered: you can't use interrupts.",
     "Poison of the Hilt": "You can't hold back. Any living foe you drop dies, even if you or an ability would spare it.",
-    "Total Concentration": "It breaks if you're Dazed, Stunned or lose a clash of wills. Until the start of your next turn, you lose Single Point's extra action and you're Exposed.",
+    "Total Concentration": "It breaks if you're Dazed, Stunned or lose a clash of wills. Your Ki Rata abilities stop working until the start of your next turn, and you're Exposed.",
     Marked: "The one who Marked you has abilities that work against you."
   };
   // how long a status has left, about "it" or said to "you"
@@ -20012,7 +20027,7 @@
       stacksOn: stacksOn, airPalms: airPalms, droveBy: droveBy, // Where Styles Meet
       bonusNow: bonusNow, clubWith: clubWith, foeRushIn: foeRushIn, // Demon Flips the Cart
       gmatch: gmatch, shameOn: shameOn, clashAdd: clashAdd, foeMayClash: foeMayClash, sorceryBy: sorceryBy, pastClash: pastClash, onSorcery: onSorcery, reactionOptions: reactionOptions, reactions: reactions, abNamed: abNamed, bleedNow: bleedNow, clashForBid: clashForBid, secondOne: secondOne, useInt: useInt, seesNear: seesNear, askModal: askModal, duelDue: duelDue, duelStart: duelStart, challenged: challenged, render: render, gPush: gPush, gEstDmg: gEstDmg, clearStatus: clearStatus, canAnswer: canAnswer, wagerRange: wagerRange, setFire: setFire, fuelWhy: fuelWhy, clanTurn: clanTurn, headsAct: headsAct, headMove: headMove, seesComing: seesComing, rescueCost: rescueCost, justHead: justHead, gcond: gcond, airPalms: airPalms, wagerChoices: wagerChoices, gIntCost: gIntCost, judge: judge, drawBow: drawBow, holdOn: holdOn, syncHatred: syncHatred, gIntSpend: gIntSpend, gctx: gctx, aiForm: aiForm, aiArcher: aiArcher, restUp: restUp, wounds: function () { return UI.setup.wounds || {}; }, clarityOf: clarityOf, canMove: canMove, openEye: openEye, given: given, conviction: conviction, contemptOf: contemptOf, aiPride: aiPride, preySeen: preySeen, takeable: takeable, breathIn: breathIn, aiTake: aiTake, takeTurn: takeTurn, burnFuel: burnFuel, aiFurnace: aiFurnace, depthOf: depthOf, burdenOf: burdenOf, armWhy: armWhy, aimLost: aimLost, hitChance: hitChance, isSorcery: isSorcery, lendSkin: lendSkin, foeAreaHit: foeAreaHit, aiGem: aiGem, soulEnd: soulEnd, gpushImmune: gpushImmune, isStill: isStill, turnWith: turnWith, turnStake: turnStake, circleWaits: circleWaits, changeForm: changeForm, heroNow: heroNow, elementsOf: elementsOf, breakSeal: breakSeal, gunEmpty: gunEmpty, loadGun: loadGun, giveVertigo: giveVertigo, spinSettle: spinSettle, withdrawCost: withdrawCost, mountHurt: mountHurt, mountKind: mountKind, gflag: gflag, slowU: slowU, restUp: restUp, gmTool: gmTool, aiFlame: aiFlame, boons: boons, foePlan: foePlan, zoneRisk: zoneRisk, foeZones: foeZones, attackWorth: attackWorth, foeHit: foeHit, moveAway: moveAway, awayCell: awayCell, pushChoices: pushChoices, pushPick: pushPick, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, previewArea: previewArea, undo: undo, canUndo: canUndo, rng: RNG,
-      talentNow: talentNow, rulesNow: rulesNow, aiDo: aiDo, disarm: disarm, spendWill: spendWill, usedColour: usedColour, plainWords: plainWords, breathOf: breathOf, aiFree: aiFree, dist: dist, bandName: bandName, farAim: farAim, alt: alt, flies: flies, liftInfo: liftInfo, lift: lift, fall: fall, fallCheck: fallCheck, aiLevel: aiLevel, toward: toward, hazHurt: hazHurt, blackFlame: blackFlame, goesFirst: goesFirst, takeTurn: takeTurn, gBefore: gBefore, askModal: askModal, checkOver: checkOver, gRun: gRun, gtrig: gtrig, action: actionById, defense: defense, armorOf: armorOf, gimmune: gimmune, press: press, strike: strike, foeSignature: foeSignature, runGame: runGame, gfx: gfx, gatk: gatk, gsum: gsum, gtag: gtag, gambit: gambit, restUp: restUp, freeMove: freeMove, stepUnit: stepUnit, gmChoices: gmChoices, nextFoe: nextFoe, startTurn: startTurn, endTurn: endTurn, bladeThirst: bladeThirst, beastChange: beastChange, savage: savage, claws: claws, given: given, swung: swung, heal: heal, beastVigor: beastVigor, formsOf: formsOf, lastMoon: lastMoon, aiHeroTurn: aiHeroTurn, newTurnCtx: newTurnCtx, setStatus: setStatus, defeat: defeat, reachOf: reachOf, feat: feat, guardOf: guardOf, foeTurn: foeTurn, addFlame: addFlame, gIntPre: gIntPre, foeAttacks: foeAttacks, gAsk: gAsk, cutFirst: cutFirst, hazHurt: hazHurt, gambit0: gambitCost, minWager: minWager, gIntOpts: gIntOpts, zoneEnter: zoneEnter, gShielded: gShielded, gainHalo: gainHalo, payer: payer, purse: purse, lieutCan: lieutCan, answer: answer, lieutSetup: lieutSetup, inDebt: inDebt, debtLimit: debtLimit, takeDebt: takeDebt, setup: UI.setup, exec: exec, gmTool: gmTool, saveSetup: saveSetup }
+      talentNow: talentNow, rulesNow: rulesNow, aiDo: aiDo, beginTurn: beginTurn, breakFocus: breakFocus, focusBack: focusBack, gIntUsable: gIntUsable, gIntHit: gIntHit, disarm: disarm, spendWill: spendWill, usedColour: usedColour, plainWords: plainWords, breathOf: breathOf, aiFree: aiFree, dist: dist, bandName: bandName, farAim: farAim, alt: alt, flies: flies, liftInfo: liftInfo, lift: lift, fall: fall, fallCheck: fallCheck, aiLevel: aiLevel, toward: toward, hazHurt: hazHurt, blackFlame: blackFlame, goesFirst: goesFirst, takeTurn: takeTurn, gBefore: gBefore, askModal: askModal, checkOver: checkOver, gRun: gRun, gtrig: gtrig, action: actionById, defense: defense, armorOf: armorOf, gimmune: gimmune, press: press, strike: strike, foeSignature: foeSignature, runGame: runGame, gfx: gfx, gatk: gatk, gsum: gsum, gtag: gtag, gambit: gambit, restUp: restUp, freeMove: freeMove, stepUnit: stepUnit, gmChoices: gmChoices, nextFoe: nextFoe, startTurn: startTurn, endTurn: endTurn, bladeThirst: bladeThirst, beastChange: beastChange, savage: savage, claws: claws, given: given, swung: swung, heal: heal, beastVigor: beastVigor, formsOf: formsOf, lastMoon: lastMoon, aiHeroTurn: aiHeroTurn, newTurnCtx: newTurnCtx, setStatus: setStatus, defeat: defeat, reachOf: reachOf, feat: feat, guardOf: guardOf, foeTurn: foeTurn, addFlame: addFlame, gIntPre: gIntPre, foeAttacks: foeAttacks, gAsk: gAsk, cutFirst: cutFirst, hazHurt: hazHurt, gambit0: gambitCost, minWager: minWager, gIntOpts: gIntOpts, zoneEnter: zoneEnter, gShielded: gShielded, gainHalo: gainHalo, payer: payer, purse: purse, lieutCan: lieutCan, answer: answer, lieutSetup: lieutSetup, inDebt: inDebt, debtLimit: debtLimit, takeDebt: takeDebt, setup: UI.setup, exec: exec, gmTool: gmTool, saveSetup: saveSetup }
   };
 
   if (GAME.init) GAME.init({ esc: esc, toolsFor: toolsFor, UI: UI, root: root, APP_HOME: APP_HOME, HEROES: HEROES, FOES: FOES, ENCOUNTERS: ENCOUNTERS, MAPS: MAPS, CAMP: CAMP, NET: NET, TUT: TUT,

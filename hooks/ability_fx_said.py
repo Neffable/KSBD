@@ -479,7 +479,8 @@ SAID = {
     "The first time each session anyone outside your party sees you use Ki Rata, the GM gains 1 Doom": [trig("fightStart", "doom")],
     "A Press against one foe at Close: ten thousand blows in a moment": [A(kind="press", close=1)],
     "Its Guard drops by your Tier instead of 1": [A(guardDrop="T")],
-    "Two-Point Blow reaches Medium and ignores cover": [rider("Two-Point Blow", reach=2, ignCover=1)],
+    "A Strike at Close": [A(kind="strike")],
+    "If it hits, you can spend another action to hit the same foe again for half as much damage": [A(twin=1)],
     "The target also backs away one band": [rider("Slow, Frightening Form", push=1)],
     "The first time you use Ten Thousand Blows on each foe in a fight, it's also Weakened": [rider("Ten Thousand Blows", stFirst=["Weakened"])],
     "You take half the damage Ki Rata does to you (rounded up)": [tag("halfTear")],
@@ -493,7 +494,7 @@ SAID = {
     "When Ten-Point Blow drops its target, make the same blow again at another foe in reach, and keep going while each one drops": [tag("doubling")],
     "Extra blows cost no Flame and ignore Guard, but each deals you half your Tier in damage (rounded up), ignoring Armor": NOTE,
     "The first Strike that misses in Stop Time's extra turn costs no Flame and doesn't break Total Concentration": [tag("clock", once="fight", **iff("extraTurn"))],
-    "Once a fight, Strike every foe within Short, each for half damage": [A(kind="strike", area="sweep", reach=1, areaR=1, halfAll=1)],
+    "Once a fight, run to every foe within Short and Strike each one for half damage, ending beside the last": [A(kind="strike", area="sweep", reach=1, areaR=1, halfAll=1, runs=1)],
     "Any mob it hits, and any foe two or more Tiers below you, is defeated outright":
         [P("slay", n=1, on="strike", **iff("act:Total Life Obliteration", "mob")), P("slay", n=1, on="strike", **iff("act:Total Life Obliteration", "!mob", "below:2"))],
     "You can shove objects from as far away as your attacks reach": STORY,

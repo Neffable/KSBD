@@ -2644,7 +2644,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
         acts = min(acts, 1)
     third = bool(m.get('third')) and acts > 0 and not has(a, 'Dazed')  # Single Point's extra action
     acts += third
-    a.gathered = False
+    a.gathered, a.twin, a.ten_now = False, None, False
     if getattr(a, 'bleeding', False) and acts > 0:
         if a.turns > 1 or a.HP <= 2:
             acts -= 1  # binds the wound
@@ -3653,7 +3653,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 if m.get('ten1') and t.mob is None and getattr(a, 'tens', 0) < m.get('ten_n', 1) and ROUND[0] >= HALO_ROUND and a.HP > a.T + 4 and (t.HP + getattr(t, 'vig', 0) > d):
                     a.tens = getattr(a, 'tens', 0) + 1  # Ten-Point Blow, at one foe
                     d += m['ten1']
-                    a.tenned = True
+                    a.tenned = a.ten_now = True
                     a.HP -= a.T
                     if m.get('heart'):
                         t.heart = m['heart']
@@ -3730,6 +3730,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 was_bl = t.mob is None and t.HP <= t.maxHP // 2
                 a.total = r
                 a.die = sim.DIE[0]
+                a.twin = (t, d)
                 take(t, d, a if a.side == 'foe' else None)
                 if m.get('hate') and t.mob is None:
                     t.hates = a  # Kill Your Master
@@ -4183,6 +4184,9 @@ def turn(a, allies, enemies, cfg, foes_acted):
     if a.side == 'pc' and a.alive():
         if fu and acts > 0 and not struck and a.meals and a.fuel <= 3:
             eat(a, fu)
+            acts -= 1
+        if m.get('twin') and acts > 0 and struck and a.twin and a.twin[0].alive() and not a.ten_now:
+            take(a.twin[0], (a.twin[1] + 1) // 2)  # Two-Point Blow: another action, and half of it again
             acts -= 1
         if acts > 0 and (not struck or third):
             acts = leftover(a, m, allies, enemies, acts)

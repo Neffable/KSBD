@@ -287,7 +287,7 @@ ATK_OK = {"weight", "leapIn", "fist", "blast", "flat", "halo6", "take", "kind", 
          
           # rush: move, Press and perhaps a Strike in one action
           "bands", "noOver", "slip", "then", "perFoe", "stOnce", "stFirst", "stPay", "actSt", "stMain", "critOnce", "shake", "last", "edgeMax",
-          "res", "choice", "missHalf", "devilSt", "devilFull", "halfAll", "debt", "debt2", "allyBoon", "allIn", "dmgHits", "autoW", "eachGuard",
+          "res", "choice", "missHalf", "devilSt", "devilFull", "halfAll", "debt", "debt2", "allyBoon", "allIn", "dmgHits", "twin", "runs", "autoW", "eachGuard",
           "declIf", "willDecl", "max", "split", "many", "bend", "seeHidden", "boonIf", "curseNext", "curseIf", "splash",
           "loseInt", "fear", "haloDrain", "term", "knot", "spread", "hexIn", "hexTill", "mainDmg", "alsoMax", "alsoFull", "alsoPlus", "stay", "stayDrop", "also",
           "hitFlame", "dry2", "openMine", "disarm", "allyVig", "dmgWill", "goBack", "sunderAll",
@@ -1090,11 +1090,11 @@ LINKS = [
     # Pankrash Circle Fighting (the Turn and Stillness are written out in play.js)
     # Ki Rata
     (r"while you have Total Concentration, you have an extra action each turn", tag("concAct")),  # beginTurn() in play.js
-    (r"For each Flame you spend past it on a Strike or Ki Rata technique, take 1 damage", P("recoil", over=3)),
+    (r"For each Flame you spend past it on a Strike or Ki Rata technique, take 1 damage", P("recoil", over=1)),
     (r"Armor doesn't help", NOTE),
     (r"Your Ki Rata abilities only work while you have this status", NOTE),  # kiOff() in play.js
     (r"It breaks if you're Dazed, Stunned or lose a clash of wills", tag("focus")),  # breakFocus() in play.js
-    (r"Until the start of your next turn, you're also Exposed\. 3 \+ your Resolve in Flame", NOTE),  # split() keeps "3 + ..." with the line before; it's in the recoil above
+    (r"Until the start of your next turn, you're also Exposed\. 1 \+ your Resolve in Flame", NOTE),  # split() keeps "1 + ..." with the line before; it's in the recoil above
     (r"Once a fight, when Total Concentration would break, it holds", tag("holdFocus", once="fight")),
     # a second way to spend a use of Coil Away ("with")
     (r"(?:Once a fight, )?[Yy]ou can spend 3 Flame on Coil Away to be gone before the blow lands: the Strike misses however high it rolled, and you may move one band",
@@ -1114,7 +1114,6 @@ LINKS = [
      [P("trig", on="pressHit", what="points"), P("boon", n=1, on="strike", spend="Count the Points", **iff("by:Count the Points"))]),
     (r"When you wager 8\+ Flame on a Strike at one foe, it deals 8 extra damage",
      P("dmg", n=8, on="strike", **iff("wager:8", "!area"))),
-    (r"You can choose to leave any foe you drop alive and conscious, and they can't act until the end of the scene", NOTE),
     # Empty Palms
     (r"Your Strikes deal \+2 damage to anything bigger than you: devils unbound, monsters, Legends and foes of a higher Tier",
      P("dmg", n=2, on="strike", **iff("bigger", "form:Aligned Meridians"))),

@@ -3510,7 +3510,7 @@
     }
     // Interrupt and statuses
     h += '<section class="kc-pcard"><header><h3>This turn</h3></header><div class="kc-prow">' + pb("intr", P.intr ? "Interrupt used ✓" : "Interrupt ready", P.intr ? "used" : "ready") + "</div>" +
-      '<h4 class="kc-ph4">Statuses on you</h4><div class="kc-pchips">' + (hilted() ? '<span class="kc-pb on" title="' + esc(HILT_SAYS) + '">Poison of the Hilt</span>' : "") + (formTree(S.form) === KIRATA ? '<span class="kc-pb on" title="It breaks if you\'re Dazed, Stunned or lose a clash of wills. Until the start of your next turn, you lose Single Point\'s extra action and you\'re Exposed.">Total Concentration</span>' : "") + STATUSES.map(function (x) { return pb("status:" + x, esc(x), P.statuses.indexOf(x) >= 0 ? "on" : ""); }).join("") + "</div></section>";
+      '<h4 class="kc-ph4">Statuses on you</h4><div class="kc-pchips">' + (hilted() ? '<span class="kc-pb on" title="' + esc(HILT_SAYS) + '">Poison of the Hilt</span>' : "") + (formTree(S.form) === KIRATA ? '<span class="kc-pb on" title="It breaks if you\'re Dazed, Stunned or lose a clash of wills. Your Ki Rata abilities stop working until the start of your next turn, and you\'re Exposed.">Total Concentration</span>' : "") + STATUSES.map(function (x) { return pb("status:" + x, esc(x), P.statuses.indexOf(x) >= 0 ? "on" : ""); }).join("") + "</div></section>";
     // Techniques, in the order you need them
     function item(it, tick) {
       var key = it.name, done = !!P.once[key];
