@@ -192,7 +192,7 @@ def stat_bonus(text):
         if re.fullmatch(r"\+(\d+) HP per Tier", c):
             out["hpPerTier"] = out.get("hpPerTier", 0) + int(c[1:].split()[0])
             continue
-        m = re.fullmatch(r"your (Bladed) attacks deal \+(\d+) damage", c, flags=re.I)
+        m = re.fullmatch(r"your (Bladed) attacks deal \+(\d+)(?: more)? damage", c, flags=re.I)
         if m:  # counts while your weapon's attacks carry the tag
             out["edge"], out["tag"] = out.get("edge", 0) + int(m.group(2)), [m.group(1)]
             continue

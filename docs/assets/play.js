@@ -614,6 +614,7 @@
     "Change Form": "One action. Switch to another Form you know. Its effect and upgrades take over from the old one's. Your passives and interrupts stay on. Your loadout stays the same, and anything you've already used up stays used.",
     "Drop Form": "Free, once a turn, before you attack. Drop your Form and stand in none: you lose its effect and upgrades, and keep everything else. Taking up a Form again is a Change Form, for an action.",
     "Free Rush": "One Down, Next. You dropped a foe: Rush another one, without spending an action, your Press or your free move.",
+    "Taunt with your hits": "Kill Your Master. While it's on, a foe your Strike hits gains Hatred of you until the end of its next turn. It starts each fight on.",
     "Hold back": "Restraint, from Tier III. While it's on, a foe your Strikes drop is beaten, not dead, and your Strikes get +1 boon against bloodied foes.",
     "Release breath": "Store the Breath. Your next Strike lets out all the Flame you've stored, as extra damage.",
     "Pay in blood": "Blood Price, once a round. Turn HP into Flame for this turn's Strike or gambit: 2 HP for each, or 1 from Tier II while you're above half HP. What you don't use is gone.",
@@ -767,7 +768,7 @@
   var CLANS = ["Lizard", "Panther", "Bat", "Moth", "Spider", "Viper", "Toad", "Centipede", "Wolf", "Stone Beetle", "Scorpion", "Wasp", "Fox"];
   // characters and fights saved before a Signature was renamed
   function sigNamed(n) { return { "Bladeless Cut": "Final Slash", "The Empty One Watches": "Nowhere Left", "Heaven-Reaching Blow": "Paid in Blood" }[n] || n || ""; }
-  function abNamed(n) { return { "Flesh Knits": "Nothing Holding It Back", Hamstring: "Bring It Down", "Deep Mark": "Pack Tactics", "Iron Hide": "Rolling Thunder", "Belligerent Oath": "Open Wound", "Oath of Service": "Sworn Ground", "Turf": "You'll Pay for That", "Protection Money": "Hands Off My Crew", "Flicker Again": "Flicker Kick", "Unhappen": "Severed Moment", "Snow Veil": "Lost in the Snow", "Snow Underfoot": "Lost in the Snow", "Snow Leaves No Track": "Lost in the Snow", "Drift Away": "Drift Aside", "Doom Is Near": "Law in the Bones", "Blinding Bloom": "The Holy Plum Blossom", "Long Barrel": "Round the Corner", "Get Up, Old Friend": "Not Without a Fight", "Stubborn Thing": "It Has a Temper", "The Hand Becomes the Sword": "It Does What It Was Made For" }[n] || n; } // renamed in December 2026
+  function abNamed(n) { return { "Flesh Knits": "Nothing Holding It Back", Hamstring: "Bring It Down", "Deep Mark": "Pack Tactics", "Iron Hide": "Rolling Thunder", "Belligerent Oath": "Open Wound", "Oath of Service": "Sworn Ground", "Turf": "You'll Pay for That", "Protection Money": "Hands Off My Crew", "Flicker Again": "Flicker Kick", "Unhappen": "Severed Moment", "Snow Veil": "Lost in the Snow", "Snow Underfoot": "Lost in the Snow", "Snow Leaves No Track": "Lost in the Snow", "Drift Away": "Drift Aside", "Doom Is Near": "Law in the Bones", "Blinding Bloom": "The Holy Plum Blossom", "Long Barrel": "Round the Corner", "Get Up, Old Friend": "Not Without a Fight", "Stubborn Thing": "It Has a Temper", "The Hand Becomes the Sword": "It Does What It Was Made For", "Step Through": "Cut Through" }[n] || n; } // renamed in December 2026
   // Until December 2026 the damage bonus was a stat called Edge. A character saved before that has the old
   // words in its abilities' text, which has to match the rules for its talents to work (texts[n].indexOf in registerGen).
   // "Will" was called the Will die until the end of that month.
@@ -3124,7 +3125,7 @@
 
   // Poison of the Hilt (styles.md): every Tier III ability of Sword Law gives this status for as long as it's
   // known, in any Form and any loadout. It isn't in u.st, so nothing that clears statuses can touch it.
-  var HILT = "Poison of the Hilt", HILT_FROM = ["No Hesitation", "Soaked with Death", "Splitting Blow", "Blade Without Fear", "Cleaving Line",
+  var HILT = "Poison of the Hilt", HILT_FROM = ["Man and Sword", "I Will Kill Him Too", "No Hesitation", "Soaked with Death", "Splitting Blow", "Blade Without Fear", "Cleaving Line",
     "Half a Breath", "Break the Answer", "Split the Mountain", "Take Its Skull", "Grass Before the Scythe"];
   function hiltFrom(u) {
     var h = u && u.side === "pc" && !u.crew && !u.lieut && !u.summon && HEROES[u.key]; if (!h) return [];
@@ -5953,7 +5954,6 @@
       // a Strike against a foe you hold: let go, and it flies
       var hpu = t.heldBy === a.id ? gsum(a, "holdPush", "strike", t, gx).n : 0;
       if (hpu && !gpushImmune(t)) { releaseHold(t); log("pc", nm(a) + " lets go of " + nm(t) + " with the blow."); await throwing(a, function () { return gPush(t, a, hpu); }); }
-      if (t.pos !== pos0 && gtag(a, "follow") && G.turn && G.turn.u === a && alive(a)) { G.turn.halfStep = 1; log("pc", nm(a) + " may follow " + nm(t) + " one band for free (Step Through)."); }
     }
     if (t.gp && t.gp.length) { gtrig(t, "hit", a, {}); if (dealt > 0) gtrig(t, "hurt", a, {}); }
     stoneBites(t, a);
@@ -9450,6 +9450,8 @@
         await actionById("Rush").run(u, t);
         Object.assign(tt, was);
       } },
+    { id: "Taunt with your hits", group: "free", label: "Hits make foes hate you (on or off)", show: function (u) { return gtag(u, "hateSwitch"); }, avail: function () { return ""; },
+      run: async function (u) { u.hateOff = !u.hateOff; log("info", nm(u) + (u.hateOff ? " stops goading foes: their hits don't give Hatred" : " goads foes again: their hits give Hatred") + " (Kill Your Master)."); } },
     { id: "Hold back", group: "free", label: "Strike to beat, not kill (on or off)", show: function (u) { return gtag(u, "mercy"); }, avail: function (u) { return hilted(u) ? HILT + ": you can't hold back" : ""; },
       run: async function (u) { u.holdBack = !u.holdBack; log("info", nm(u) + (u.holdBack ? " holds back: foes they drop are beaten, not dead, with +1 boon on Strikes at bloodied foes" : " stops holding back") + " (Restraint)."); } },
     { id: "Crash", group: "free", label: "Take your weight back", show: function (u) { return gtag(u, "drift"); }, avail: function (u) { return u.solid ? "solid until your next turn" : strikeSlot(); },
@@ -10062,6 +10064,7 @@
       case "atPost": return atPost(u);
       case "tTaught": return !!t && attackedLately(u, t);
       case "tBloodied": return !!t && bloodied(t);
+      case "hating": return !u.hateOff; // Kill Your Master, switched on
       case "tBled": return !!t && (bloodied(t) || S(t, "Bleeding")); // Hungry for Blood
       case "higher": return !!t && t.T > u.T;
       case "lower": return !!t && t.T < u.T;
@@ -11271,6 +11274,11 @@
   }
   async function rushEnds(u, t, passed) {
     gatherWay(u);
+    if (alive(u) && gtag(u, "cutThrough")) { // Sword Law
+      var there = enemies(u).filter(function (f) { return alive(f) && band(f, u) === 0; });
+      if (there.length) log("pc", nm(u) + " cuts through " + there.map(nm).join(", ") + " (Cut Through).");
+      there.forEach(function (f) { damage(f, Math.max(0, u.T + 1 - armorOf(f)), u); });
+    }
     if (!alive(u) || band(u, t) > 0 && !(passed || []).length) return;
     var tr = u.gp && u.gp.length ? gmatch(u, "trample", null, null, {})[0] : null;
     if (tr) {
@@ -15845,7 +15853,7 @@
     "Knot of Distance": "➰", "Bring It Down": "🐺", Hide: "🌫️", "Mark Quarry": "🎯", "Divided Self": "👥",
     "Crew Press": "✊", "Crew Strike": "⚔️", "Lieutenant Strike": "⚔️", Sprint: "🏃", Rush: "⏩", "Guard Up": "🔰", Ready: "⏳", Gather: "🕯️", Hide: "🌫️", Aim: "🏹", Load: "🔄", Circle: "🌀", Rescue: "🤝", Purge: "💧", "Bind wound": "🩹", "Break free": "⛓️", Signature: "🌟",
     Disarm: "🔓", Hook: "🪝", Pull: "🧲", "Recover weapon": "🗡", "Bare hands": "✊", "Take up your weapon": "🏹", "Command Matter": "🪨", Draw: "🏹", Judge: "⚖️", "Ease the string": "🕊️", "Swap with double": "🪞", "Mending Press": "🤲", "Gem form": "💎", "Lent skin": "💎", "The Worldstone Whole": "💠",
-    "One Slow Breath": "🌬️", "Wings on the Breath": "🪽", "Change Form": "🔄", "Drop Form": "🧍", "Free Rush": "⏩", "Hold back": "🕊️", "Release breath": "🌬️", "Pay in blood": "🩸", "Train Until You Vomit": "🤮", "Three Monks": "⛓️", "Drop the curse": "⛓️",
+    "One Slow Breath": "🌬️", "Wings on the Breath": "🪽", "Change Form": "🔄", "Drop Form": "🧍", "Free Rush": "⏩", "Hold back": "🕊️", "Taunt with your hits": "💢", "Release breath": "🌬️", "Pay in blood": "🩸", "Train Until You Vomit": "🤮", "Three Monks": "⛓️", "Drop the curse": "⛓️",
     "Show form": "🔥", "Fly up": "🔼", "Fly down": "🔽", "Fold form": "🐚", Drink: "🍶", Eat: "🍗", "Light the fire": "🔥", "Put the fire out": "🧯", "The Great Palm": "🖐️", "Hold back the Press": "✋", "Empty Palm Vanquishes the Wicked": "💥", "The First Palm": "🖐️", "Killing blow": "👐", "The Head Leaves the Body": "👐", "The Ancient Form": "👁️", "Yebn Bal Pura's Last Purity": "🧿",
     Glide: "🦇", "Carried Off": "🦇", "Nobody Hears It Fall": "🗡️", "The Other Throat": "🐺", "Put Out the Lights": "🌑", "Throw a Voice": "🦊", "The Dead Call": "👻", "Clan Trap": "🦂", Trap: "🪤", "Deadly Trap": "🪤", "Move the Beast": "🐾", "New ground": "⛨", "Beast Strike": "🐺", "Beast Press": "🐺", "Drive the Prey": "🐺", "The Thirteenth School": "🗡️"
   };
