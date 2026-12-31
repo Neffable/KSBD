@@ -1166,21 +1166,15 @@ LINKS = [
      [P("dr", n=1, **iff("aTag:Bladed", "tier:5")), P("dr", n=2, **iff("aTag:Unarmed", "!aTag:Bladed", "tier:5")), P("trig", on="hit", what="guardSrc", n=1, **iff("aTag:Unarmed", "!aTag:Bladed", "tier:5")),
       P("trig", on="pressed", what="guardSrc", n=1, **iff("aTag:Unarmed", "!aTag:Bladed", "tier:5"))]),
     (r"Bladed attacks (?:can't crit you|can't crit against you)", P("nocrit", n=1, **iff("aTag:Bladed"))),
-    (r"Skull Charge also knocks Prone a second foe at Close to the target", rider("Skull Charge", nearSt=["Prone"])),
     (r"Take It on the Brow can also block a Strike aimed at an ally at Close", irider("Take It on the Brow", set={"who": "any", "r": 0})),
-    (r"When you use Take It on the Brow, the attacker takes a curse on its next attack", irider("Take It on the Brow", do=[dict(e="curseNext")])),
     # Demon Flips the Cart (the fire, Fuel and eating are written out in play.js: see CODED)
     (r"Lift or throw anything up to a cart; thrown objects deal Strike damage at Short", P("reach", n=1, on="strike")),
-    (r"Thrown objects reach Medium", P("reach", n=2, on="strike")),
     (r"When you throw a foe into another foe, both take damage equal to your damage bonus", P("pushCrash", n="bonus", **iff("threw"))),
     (r"Foes Throw the Ship hits are buried: Immobile until they spend an action to dig themselves out", rider("Throw the Ship", st=["Immobile"], untilAct=1)),
     (r"while the fire is lit, hurl something huge: Wave area, Strike damage to all in it", dict(x="atk", atk={"lit": 1, "kind": "strike", "area": "wave", "reach": 2, "full": 1})),
     (r"While the fire is lit, a foe that Presses you from Close takes damage equal to half your Tier \(rounded up\), minus Armor",
      P("trig", on="pressed", what="hurtSrc", n="hT", arm=1, **iff("close", "lit"))),
     (r"Foes can't move past you at Close without your leave", P("gate", n=1)),
-    (r"Each foe Burning Sweat hurts also loses 1 Guard, as if you'd hit it with a Press", frider("Burning Sweat", on="foes", set={"guard": 1})),
-    (r"Each foe Burning Sweat hurts gives you 1 vigor", frider("Burning Sweat", on="foes", set={"vigPer": 1})),
-    (r"Burning Sweat also hurts foes at Short", frider("Burning Sweat", on="foes", set={"r": 1})),
     (r"While you're burning empty, \+1 to hit", P("hit", n=1, on="attack", **iff("noFuel"))),
     (r"While you're burning empty, your Strikes can't be clashed", P("cantClash", n=1, on="strike", **iff("noFuel"))),
     # Flying Snow
@@ -1243,7 +1237,7 @@ CODED = {
     # Head of John
     "Good Thread", "The Elder's Neck",
     # Demon Flips the Cart
-    "By the Belt", "Eat Like Three", "Shut the Damper", "Share the Table", "Let It Out", "Ox in the Arms", "Immovable Bulk",
+    "By the Belt", "Eat Like Three", "Ox in the Arms",
     # Shivering Arrow
     "Whiskers Blown Off", "Blown Aside", "Over the Horizon", "Say It Aloud", "Peregrine's Eye",
     # Leisure Kicks

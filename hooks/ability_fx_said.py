@@ -603,30 +603,28 @@ SAID = {
         [tag("headCrit"), P("edge", n=2, on="strike", **iff("headMove"))],
     "When your body falls, your head doesn't (below)": NOTE,
     "A Strike at Close with your head": [A(kind="strike", close=1)],
-    "You arrive skull first": NOTE,
+    "From Tier II, it also ignores cover, pushes the target one band, and can destroy one feature at Close: a door, a pillar, a temple wall":
+        [rider("Headbutt", ignCover=1, push=1, breakFeat="cover", **iff("tier:2"))],
+    "From Tier III, Skull Charge also knocks Prone a second foe at Close to the target": [rider("Skull Charge", nearSt=["Prone"], **iff("tier:3"))],
+    "While Skull Charge is in your loadout, a Rush doesn't leave you Overextended": [tag("steadyRush")],
+    "From Tier V, Forehead Beam hits as a Burst": [rider("Forehead Beam", area="burst", **iff("tier:5"))],
     # the counter-Strike itself is in play.js: stoneBrow, counterDmg
     "When you win a clash with a foe at Close, your counter-Strike is a Headbutt, so it ignores Armor": [tag("stoneBrow")],
     "It deals your Tier in extra damage": NOTE,
     "A Strike with your head that reaches Long": [A(kind="strike", reach=3)],
     "It doesn't ignore Armor": NOTE,
-    "Strikes with your head ignore cover and destroy one feature at Close: a door, a pillar, a temple wall":
-        [P("ignCover", on="strike", **iff("headMove")), P("breakFeat", on="strike", types=["cover"], need="cover", **iff("headMove", "close"))],
     "The skin of your head and neck can't be cut, burned or choked, and blades slide off your open eyes: you can't be Blinded or Dazed": [P("immune", st=["Blinded", "Dazed"])],
     "When your head stops all or part of a Strike from Close, the attacker takes half your Tier in damage (round up)": [tag("scalp")],
-    "Your studs are cut gems": NOTE,
-    "When you Take It on the Brow against sorcery, you take no damage from it": [tag("gemStuds")],
     "A good blow aims for the head": NOTE,
     "If the Strike's total was 15 or more, you take no damage from it": [tag("flatStuds")],
-    "When a Strike with a weapon meets your head and deals no damage, the weapon breaks: that foe's Strikes deal 2 less damage for the rest of the fight":
-        [tag("browBreak")],
+    "From Tier III, when a Strike with a weapon meets your head and deals no damage, the weapon breaks: that foe's Strikes deal 2 less damage for the rest of the fight":
+        [tag("browBreak", **iff("tier:3"))],
     "A foe has one weapon to break": NOTE,
     "They always take half": NOTE,
-    "When you Take It on the Brow against a Bladed Strike, the blade sticks between your studs: the attacker is Disarmed": [tag("studCatch")],
-    "When you lose a clash, the counter-Strike meets your head and deals no damage":
-        [tag("brow")],
+    "From Tier III, when you lose a clash, the counter-Strike meets your head and deals no damage": [tag("brow", **iff("tier:3"))],
     "You can't be surprised, and you act normally in the first round of an ambush": NOTE,
-    "Read the Heart works on a foe in a fight too, and your first attack against it gets +1 boon":
-        [trig("fightStart", "readFoe"), P("boon", n=1, on="attack", **iff("tRead", "tNew"))],
+    "From Tier II, Read the Heart works on a foe in a fight too, and your first attack against it gets +1 boon":
+        [trig("fightStart", "readFoe", **iff("tier:2")), P("boon", n=1, on="attack", **iff("tRead", "tNew"))],
     "Your meridians are closed to everyone but you": NOTE,
     "You can't be Sealed, Stunned or Pacified": [P("immune", st=["Sealed", "Stunned", "Pacified"])],
     "While you're just a head, you can shout at the end of the round instead": [tag("headShout")],
@@ -637,6 +635,13 @@ SAID = {
     "While you're just a head, you can also Strike a foe your teeth can reach at the end of the round": [tag("headWeeks")],
 
     # ---- Demon Flips the Cart
+    "From Tier II, thrown objects reach Medium": [P("reach", n=2, on="strike", **iff("tier:2"))],
+    "From Tier III, once a fight, an ally at Close eats with you, and you both regain HP equal to your Tier": NOTE,  # eatMeal in play.js
+    "From Tier III, while the fire is lit, a foe that Rushes you bounces off: its Press does nothing, and it falls Prone": NOTE,  # bouncesOff
+    "From Tier III, a foe at Close that misses you takes half your Tier in damage too (rounded up)": [P("trig", on="missed", what="hurtSrc", n="hT", **iff("close", "lit", "tier:3"))],
+    "From Tier II, each foe Burning Sweat hurts also loses 1 Guard, as if you'd hit it with a Press": [P("frider", to="Burning Sweat", on="foes", set={"guard": 1}, **iff("tier:2"))],
+    "While Burning Sweat is in your loadout and the fire is lit, you can't be Weakened or Poisoned": [P("immune", st=["Weakened", "Poisoned"], **iff("lit"))],
+    "When the fire eats you, every foe at Close takes damage equal to your Tier": NOTE,  # burnFuel
     # The furnace: "fireEdge" is the fire's damage. Lighting it, Fuel, meals, what the fire takes, the strength it
     # carries into other Forms are in play.js: setFire, burnFuel, carriedFire.
     "you can light the fire in your flesh, and put it out (below)": [tag("furnace"), trig("fightStart", "ask", ask="fed")],
@@ -644,18 +649,14 @@ SAID = {
     "While you're burning empty, your Unarmed Strikes and thrown objects deal +2 damage, and the fire takes 2 HP less from you":
         [tag("emptyBelly"), P("dmg", n="emptyBelly", on="strike", tag=["Unarmed", "Thrown"], **iff("noFuel"))],
     "Empty Belly's extra damage is your Tier, not 2": NOTE,  # gv("emptyBelly") in play.js
-    "While the fire is lit, you can't be Weakened or Poisoned": [P("immune", st=["Weakened", "Poisoned"], **iff("lit"))],
     "While the fire is lit, steam hides you: attacks against you from Short or further take a curse": [P("curseIn", n=1, **iff("lit", "!aClose"))],
     "While the fire is lit, whatever you throw at a foe beyond Close hits as a Burst": [tag("boulder", **iff("lit"))],
     "While the fire is lit, your Strikes ignore Scale and cover": [P("ignScale", on="strike", **iff("lit")), P("ignCover", on="strike", **iff("lit"))],
     "When you drop a foe at Close, you prop it in the way until the end of your next turn: you have heavy cover, and other foes must spend an extra action to come to Close to you":
         [trig("drop", "heap", 1, **iff("close"))],
     "While the fire is lit, nothing can push you or knock you Prone": [P("immune", st=["push", "Prone"], **iff("lit"))],
-    "When you throw a foe into another creature, both take your Tier in damage and the second is Dazed (once a fight for each foe)":
-        [P("pushCrash", n="T", st2=["Dazed"], **iff("threw"))],
-    "If an ally Rescues you after Last Meal, you come back at half HP instead of a quarter": STORY,
-
-    "The first Strike against you each round from a foe at Close takes a curse": [P("curseIn", n=1, once="round", **iff("aClose", "isStrike"))],
+    "If one does, you come back at half HP instead of a quarter": STORY,
+    "From Tier II, so does the first Strike against you each round from a foe at Close": [P("curseIn", n=1, once="round", **iff("aClose", "isStrike", "lit", "tier:2"))],
 
     # ---- Flying Snow
     "Areas can't target you unless you're at their centre": [tag("noArea")],
