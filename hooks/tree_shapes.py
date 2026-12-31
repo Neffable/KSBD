@@ -3161,122 +3161,83 @@ def _stairs(t, tall, host):
 
 # ------------------------------------------------------------ Empty Palms: the 27 bones of an open hand, from the wrist up
 
-# The wrist: eight round bones, three below, two between them and three above, each with the ones it's joined to. The Form opens the three at the bottom,
-# and No Wasted Palm, in the middle at the top, opens both ways
-WRIST = {"Push of|Air": (300, 1520, []), "It Looked|Like Nothing": (560, 1520, []), "Prayer of|Forgiveness": (820, 1520, []),
-         "Bell Across|the Yard": (430, 1394, ["Push of Air", "It Looked Like Nothing"]), "Wisdom": (690, 1394, ["It Looked Like Nothing", "Prayer of Forgiveness"]),
-         "Made for|Monsters": (300, 1268, ["Bell Across the Yard"]), "No Wasted|Palm": (560, 1268, ["Bell Across the Yard", "Wisdom"]), "Little-Finger|Parry": (820, 1268, ["Wisdom"])}
-# The fingers, from the thumb: colour, the bone of the wrist each grows from, and its abilities from the palm up with the middle of each bone
-FINGERS = [("#474ba3", "Made for Monsters", {"The Great|Palm": (142, 1122), "Ox-Cart|Force": (110, 950), "Handprint|in the|Street": (100, 776)}),
-           ("#2d6299", "Bell Across the Yard", {"Thirty|Paces": (330, 1040), "Ovis'|Palm": (308, 868), "Cart Over|the Cliff": (290, 696), "Forty|Paces": (278, 526)}),
-           ("#17656d", "No Wasted Palm", {"Every|Palm|Lands": (512, 1018), "No Sky|for the|Wicked": (506, 842), "A Palm|for|Everyone": (502, 666), "Too Many|to Count": (500, 492)}),
-           ("#6a4685", "Wisdom", {"Restraint": (690, 1034), "A Short|Lecture": (698, 862), "Emptiness": (704, 692), "A Third|Palm": (708, 524)}),
-           ("#5b5668", "Little-Finger Parry", {"Knees|and Jabs": (866, 1082), "Two|Fingers": (884, 918), "Answering|Knee": (896, 756), "Burning|Finger": (902, 596)})]
+# Three colours: the great palm, the many palms, and calm
+GREAT, MANY, CALM = "#4b489f", "#31636b", "#5a5468"
+# The wrist: eight bones, three below, two between them and three above, each with its colour and the ones it's joined to. The Form opens the three at the
+# bottom, and No Wasted Palm, in the middle at the top, opens both ways
+WRIST = {"Push of|Air": (220, 1398, GREAT, []), "It Looked|Like Nothing": (500, 1398, MANY, []), "Prayer of|Forgiveness": (780, 1398, CALM, []),
+         "Bell Across|the Yard": (360, 1284, GREAT, ["Push of Air", "It Looked Like Nothing"]), "Wisdom": (640, 1284, CALM, ["It Looked Like Nothing", "Prayer of Forgiveness"]),
+         "Made for|Monsters": (220, 1170, GREAT, ["Bell Across the Yard"]), "No Wasted|Palm": (500, 1170, MANY, ["Bell Across the Yard", "Wisdom"]), "Little-Finger|Parry": (780, 1170, CALM, ["Wisdom"])}
+# The fingers, from the thumb: colour, where it stands, how high its top bone is, the bone of the wrist it grows from, and its abilities from the palm up
+FINGERS = [(GREAT, 124, 760, "Made for Monsters", ["The Great|Palm", "Ox-Cart|Force", "Handprint in|the Street"]),
+           (GREAT, 312, 610, "Bell Across the Yard", ["Thirty|Paces", "Ovis'|Palm", "Cart Over|the Cliff", "Forty|Paces"]),
+           (MANY, 500, 565, "No Wasted Palm", ["Every Palm|Lands", "No Sky for|the Wicked", "A Palm for|Everyone", "Too Many|to Count"]),
+           (CALM, 688, 600, "Wisdom", ["Restraint", "A Short|Lecture", "Emptiness", "A Third|Palm"]),
+           (CALM, 876, 670, "Little-Finger Parry", ["Knees and|Jabs", "Two|Fingers", "Answering|Knee", "Burning|Finger"])]
 # The keystones above the fingertips, and the tips that open each
-TIPS = {"YISUN's|Open Palm": (190, ["Handprint in the Street", "Forty Paces"]), "Empty Palm|Vanquishes|the Wicked": (500, ["Too Many to Count"]), "Turn|the Point": (810, ["A Third Palm", "Burning Finger"])}
-PALMS = dict.fromkeys(n.replace("|", " ") for n in [*WRIST, *(n for f in FINGERS for n in f[2]), *TIPS])
+TIPS = {"YISUN's|Open Palm": (218, GREAT, ["Handprint in the Street", "Forty Paces"]), "Empty Palm|Vanquishes|the Wicked": (500, MANY, ["Too Many to Count"]), "Turn|the Point": (782, CALM, ["A Third Palm", "Burning Finger"])}
+PALMS = dict.fromkeys(n.replace("|", " ") for n in [*WRIST, *(n for f in FINGERS for n in f[4]), *TIPS])
 
 
 def _palms(t, tall, host):
-    k, w, h, u = (.366, 366, 666, "ept") if tall else (1, 1000, 1820, "epw")
+    k, w, h, u = (.366, 366, 604, "ept") if tall else (1, 1000, 1650, "epw")
     nodes, boxes, wedges, over, edges, at = _nodes(t), {}, {}, "", [], {}
 
-    def turned(x, y, turn, *parts):
-        """A path of curves drawn round 0, 0, turned and put where it belongs."""
-        c, s, out = math.cos(turn), math.sin(turn), ""
-        for i, ps in enumerate(parts):
-            out += " C"[i > 0].strip() + ("M" if not i else "") + _d(*(v * k for p, q in zip(ps[::2], ps[1::2]) for v in (x + p * c - q * s, y + p * s + q * c)))
-        return out + "Z"
-
-    def bone(x, y, turn, long, e=83, m=70):
-        """A bone of a finger: narrow in the middle, with two knuckles at each end."""
-        v = long / 2
-        up = [(-m, -.55 * v, -e, -.5 * v, -e, -.74 * v), (-e, -.9 * v, -.8 * e, -v, -.58 * e, -v), (-.34 * e, -v, -.26 * e, -.92 * v, 0, -.92 * v), (.26 * e, -.92 * v, .34 * e, -v, .58 * e, -v), (.8 * e, -v, e, -.9 * v, e, -.74 * v), (e, -.5 * v, m, -.55 * v, m, 0)]
-        return turned(x, y, turn, (-m, 0), *up, *(tuple(-n for n in c) for c in up))
-
-    def pebble(x, y, a, b, turn, lean=0.):
-        """A bone of the wrist, or anything else round. lean makes one side fuller than the other."""
-        q, f, g = .64, 1 + lean, 1 - lean
-        return turned(x, y, turn, (0, -b), (a * q * f, -b, a, -b * q * g, a, 0), (a, b * q * f, a * q * g, b, 0, b), (-a * q * f, b, -a, b * q * g, -a, 0), (-a, -b * q * f, -a * q * g, -b, 0, -b))
-
-    def put(key, x, y, d, room, reach, lines, size, fill, label="", down=0):
-        n = nodes[key]
-        size = round(min(size, room * k / max(sum(_WIDTHS.get(c, .9) for c in ln) for ln in lines)), 1)
+    def put(broken, x, y, bw, bh, fill, label="", key=None, size=None, down=0):
+        lines = broken.split("|")
+        key = key or " ".join(lines)
+        size = size or (9.8 if tall else 24)
+        size = round(min(size, (bw - 12) * k / max(sum(_WIDTHS.get(c, .9) for c in ln) for ln in lines)), 1)
         lw = max(sum(_WIDTHS.get(c, .9) for c in ln) for ln in lines) * size
-        boxes[key] = {"name": n["name"], "label": label, "lines": lines, "tier": n["tier"], "need": "", "x": x * k - lw / 2 - 2, "y": (y + down) * k - size * .58 * len(lines) - 1, "w": lw + 4, "h": size * (1.16 * len(lines) + .08) + 2, "chips": []}
-        wedges[key] = [d, size, lines, fill]
-        at[key] = (x, y, reach)
+        boxes[key] = {"name": nodes[key]["name"], "label": label, "lines": lines, "tier": nodes[key]["tier"], "need": "", "x": x * k - lw / 2 - 2, "y": (y + down) * k - size * .58 * len(lines) - 1, "w": lw + 4, "h": size * (1.16 * len(lines) + .08) + 2, "chips": []}
+        r = 16
+        wedges[key] = [f"M{_d((x - bw / 2 + r) * k, (y - bh / 2) * k)}h{_n((bw - 2 * r) * k)}q{_d(r * k, 0, r * k, r * k)}v{_n((bh - 2 * r) * k)}q{_d(0, r * k, -r * k, r * k)}h{_n(-(bw - 2 * r) * k)}q{_d(-r * k, 0, -r * k, -r * k)}v{_n(-(bh - 2 * r) * k)}q{_d(0, -r * k, r * k, -r * k)}z", size, lines, fill]
+        at[key] = (x, y, bw / 2, bh / 2)
 
-    def tier(key, x, y):
-        nonlocal over
-        over += _text(x * k, y * k + (1.6 if tall else 0), ROMAN[nodes[key]["tier"]], 6.4 if tall else 15, "#fff1d6", halo="")
-
-    def link(a, b, both=False, curve=False):
-        """The joint between two bones, from the edge of one to the edge of the other. The bones cover its ends."""
-        (x, y, i), (m, n, j) = at[a], at[b]
-        ln = _Line(x * k, (y - i) * k)
-        if curve:
-            if a == "Bell Across the Yard":  # up between two bones of the wrist before it turns
-                y -= 150
-                ln.to(x * k, (y - i) * k)
-            mid = (y - i + n + j) / 2
-            ln.curve(x * k, mid * k, m * k, mid * k, m * k, (n + j) * k)
+    def link(a, b, both=False, *bend):
+        """A straight line between the middles of two boxes, which cover its ends, or a bend from one to the other."""
+        ln = _Line(at[a][0] * k, at[a][1] * k)
+        if bend:
+            ln.curve(*(v * k for v in bend), at[b][0] * k, at[b][1] * k)
         else:
-            far = math.dist((x, y), (m, n))
-            p, q = (m - x) / far, (n - y) / far
-            ln = _Line((x + p * i) * k, (y + q * i) * k).to((m - p * j) * k, (n - q * j) * k)
+            ln.to(at[b][0] * k, at[b][1] * k)
         for one, two in ((a, b), (b, a))[:1 + both]:
             edges.append({"from": one, "to": two, "dotted": False, "gold": b == "cap", "d": ln.d})
 
-    # the hand itself, against the night: wide round strokes along every finger and across the palm, first their outline and then their skin
-    skin, rim = "#27305a", "#a07c3c"
-    art = (f'<defs><linearGradient id="{u}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#1d2142"/><stop offset="1" stop-color="#0b0e1c"/></linearGradient></defs><rect width="1000" height="1820" fill="url(#{u})"/>')
-    for r in range(150, 1500, 90):  # air going out from the hand
-        art += _circle(500, 120, r, "none", f' stroke="#9fd8ff" stroke-width="2" opacity="{max(.04, .2 - r / 7000):.2f}"')
-    roots = [(300, 1290), (420, 1270), (560, 1270), (690, 1270), (810, 1290)]
-    limbs = "".join("M" + _d(*r) + "L" + _d(*[v for p in f[2].values() for v in p]) for r, f in zip(roots, FINGERS))
-    palm = "M330 1100L866 1100C880 1200 850 1290 836 1400C826 1560 800 1620 806 1960H314C320 1620 294 1560 284 1400C284 1340 250 1270 190 1200Z"
-    for colour, wide in ((rim, 196), (skin, 184)):
-        art += _path(limbs + palm, colour, wide, colour, ' stroke-linecap="round" stroke-linejoin="round"')
+    # the hand itself: a palm and five straight fingers with round tips, first their outline and then their skin
+    skin, rim, knuckle = "#292e59", "#97793b", 960
+    art = '<rect width="1000" height="1650" fill="#12152b"/>'
+    palm = f"M34 {knuckle}H966V1370C966 1530 850 1608 690 1608H310C150 1608 34 1530 34 1370Z"
+    for line, wide in ((rim, 10), (skin, 0)):
+        for _, x, top, _, _ in FINGERS:
+            art += _path(f"M{x - 90} {knuckle + 40}V{top + 24}C{x - 90} {top - 96} {x + 90} {top - 96} {x + 90} {top + 24}V{knuckle + 40}Z", line, wide, skin)
+        art += _path(palm, line, wide, skin)
 
-    cx = 560  # the middle of the wrist
-    cuff = f"M{_d((cx - 262) * k, 1660 * k)}Q{_d(cx * k, 1700 * k, (cx + 262) * k, 1660 * k)}Q{_d((cx + 280) * k, 1720 * k, (cx + 256) * k, 1782 * k)}Q{_d(cx * k, 1822 * k, (cx - 256) * k, 1782 * k)}Q{_d((cx - 280) * k, 1720 * k, (cx - 262) * k, 1660 * k)}Z"
-    put("root", cx, 1737, cuff, 470, 56, ["Aligned Meridians"], 13 if tall else 34, "#0c1022", "Form", 22)
-    over += _text(cx * k, 1721 * k, "START HERE", 7.4 if tall else 18, "#ffd98a", serif=False, halo="", weight=700)
-    for i, (broken, (x, y, _)) in enumerate(WRIST.items()):
-        lines = broken.split("|")
-        key = " ".join(lines)
-        put(key, x, y, pebble(x, y, 86, 62, (-.1, .06, -.05, .1, .08, -.06, .05, -.1)[i], (.12, -.1, .12, -.1, -.12, .1, -.1, .12)[i]), 146, 54, lines, 9.6 if tall else 24, "#7a4a2f", "", 9)
-        tier(key, x, y - 35)
-    for fill, _, names in FINGERS:
-        places = list(names.values())
-        for i, (broken, (x, y)) in enumerate(names.items()):
-            (a, b), (c, d) = places[max(i - 1, 0)], places[min(i + 1, len(places) - 1)]
-            lines = broken.split("|")
-            key = " ".join(lines)
-            long = min(math.dist(p, (x, y)) for p in places if p != (x, y)) - 10
-            put(key, x, y, bone(x, y, math.atan2(c - a, b - d), long), 138, long / 2 - 8, lines, 9.6 if tall else 24.5, fill, "", 11)
-            tier(key, x, y - 46)
-    for broken, (x, _) in TIPS.items():
-        lines = broken.split("|")
-        key = " ".join(lines)
-        put(key, x, 300, pebble(x, 300, 142, 82, 0), 210, 80, lines, 9.8 if tall else 25, "#8a5f0c", "Keystone", 10)
-        tier(key, x, 248)
-    put("cap", 500, 104, pebble(500, 104, 300, 70, 0), 460, 68, ["The First Palm"], 16 if tall else 42, "#5a0d0d", "Capstone")
+    put("Aligned Meridians", 500, 1531, 330, 92, "#0f1224", "Form", "root", 11.4 if tall else 30, 14)
+    over += _text(500 * k, 1518 * k, "START HERE", 7.4 if tall else 17, "#ffd98a", serif=False, halo="", weight=700)
+    for broken, (x, y, fill, _) in WRIST.items():
+        put(broken, x, y, 164, 84, fill)
+    for fill, x, top, _, names in FINGERS:
+        for i, broken in enumerate(names):
+            put(broken, x, 1036 - i * (1036 - top) / (len(names) - 1), 162, 84, fill)
+    for broken, (x, fill, _) in TIPS.items():
+        put(broken, x, 330, 216, 104, fill, "Keystone", size=10 if tall else 25)
+    put("The First Palm", 500, 130, 330, 92, "#3a1420", "Capstone", "cap", 13 if tall else 36)
 
-    for a in ("Push of Air", "It Looked Like Nothing", "Prayer of Forgiveness"):
-        link("root", a, curve=True)
-    for broken, (_, _, joined) in WRIST.items():
+    for a, x in (("Push of Air", 220), ("It Looked Like Nothing", 0), ("Prayer of Forgiveness", 780)):
+        link("root", a, False, *((x, 1531, x, 1500) if x else ()))
+    for broken, (_, _, _, joined) in WRIST.items():
         for a in joined:
             link(a, broken.replace("|", " "), broken == "No Wasted|Palm")
-    for _, last, names in FINGERS:
+    for _, _, _, last, names in FINGERS:
         for broken in names:
-            link(last, broken.replace("|", " "), curve=last in ("Bell Across the Yard", "Wisdom"))
+            link(last, broken.replace("|", " "))
             last = broken.replace("|", " ")
-    for broken, (_, tips) in TIPS.items():
+    for broken, (x, _, tips) in TIPS.items():
+        key = broken.replace("|", " ")
         for a in tips:
-            link(a, broken.replace("|", " "), curve=True)
-        link(broken.replace("|", " "), "cap", curve=True)
+            link(a, key)
+        link(key, "cap", False, *((x, 190, x, 130) if x != 500 else ()))
 
     # the picture is its own list of needs, so it must say what the rules say
     drawn = {}
@@ -3287,10 +3248,9 @@ def _palms(t, tall, host):
         if says != drawn.get(n):
             raise ValueError(f"Empty Palms: the lines to {n} in _palms (hooks/tree_shapes.py) come from {drawn.get(n)}, but it needs {says}")
     art = f'<g transform="scale({k})">{art}</g>' if tall else art
-    art += _path(" ".join(e["d"] for e in edges), "#080b16", _n(17 * k), more=' stroke-linecap="round"')
-    for gold, colour in ((False, "#cfe9ff"), (True, "#ffd766")):
-        art += _path(" ".join(e["d"] for e in edges if e["gold"] == gold), colour, _n(9 * k), more=' stroke-linecap="round"')
-    look = dict(ac="#ffe2a0", ob="#ffe9ae", ot="#241400", pb="#14192c", pl="#cfe0f5", ft="#ffffff", ln="#ffffff")
+    for gold, colour in ((False, "#d3eaf0"), (True, "#d9ae4c")):
+        art += _path(" ".join(e["d"] for e in edges if e["gold"] == gold), colour, _n(5 * k), more=' stroke-linecap="round"')
+    look = dict(ac="#ffe2a0", ob="#ffe9ae", ot="#241400", pb="#14192c", pl="#8583a6", ft="#ffffff", ln="#ffffff")
     return _result("palms", w, h, boxes, {}, edges, art, over, look, wedges=wedges, min=0.76)
 
 
