@@ -255,27 +255,35 @@ What this showed, and what changed:
 
 ## Cross-style combos
 
-[Attack tags](styles.md#attack-tags) let a tagged passive from a second style work in any Form, so a fighter can carry a sword passive into a fist Form. `python3 tools/combat-sim/builds.py combos` adds a second style's tagged passives to a whole party's build and compares two readings: every bonus adds up (stacked), or for the same kind of bonus only the biggest style counts ([Same bonus, best one](styles.md#same-bonus-best-one)), which is the rule. The dip's XP isn't charged, so these are the upper end. Win % over 1,500 fights each:
+Since 31 December 2026, [bonuses from different styles add up](styles.md#bonuses-add-up). Before that, only the biggest style's bonus counted on an attack. An early test had warned that stacking added 12 to 18 points, but it gave the second style away for free, and Sword Law gave far more damage then.
 
-| Build | T3 Hard (2 elites) | T3 Deadly | T5 Hard (2 elites) | T5 Deadly |
+`python3 tools/combat-sim/stacking.py` charges for it: a fighter spends the same XP on one style, or on one style and a few cheap abilities from others, Forms included. It takes each mix's best build. Wins in 100 at Tier V, in fights hard enough that nobody wins them all, about 2,400 for each number. "Old" is the same mix under the old rule, roughly.
+
+| Build | In a party | Old | Alone | Old |
 | --- | --- | --- | --- | --- |
-| Pattram Sword Hand | 85% | 70% | 82% | 82% |
-| + Sword Law dip (Naked Instrument, Iron Wrist), stacked | 91% | 86% | 83% | 83% |
-| + Sword Law dip, best one | 84% | 70% | 81% | 84% |
-| Sword Law | 72% | 56% | 71% | 62% |
-| + Many Edges (Sword Souls), stacked | 84% | 74% | 87% | 80% |
-| + Many Edges, best one | 75% | 55% | 70% | 62% |
-| Sword Law + Clean Line (Cutting), best one | 75% | 58% | 71% | 61% |
-| The Art of Cutting | 61% | 45% | 66% | 67% |
-| + Sword Law dip, best one | 69% | 51% | 74% | 69% |
-| Pankrash | 84% | 66% | 87% | 84% |
-| + Sword Law dip, best one | 89% | 80% | 90% | 89% |
+| Sword Law | 26 | | 68 | |
+| + *Wisdom* (Empty Palms) | 28 | 25 | 86 | 77 |
+| + *All or Nothing* (Cutting), *No Going Back* (Medicine Palm) | 20 | 14 | 71 | 49 |
+| Pattram Sword Hand | 19 | | 35 | |
+| + *Wisdom* | 20 | 20 | 50 | 41 |
+| + *Naked Instrument* (Sword Law), *All or Nothing*, *No Going Back* | 19 | 16 | 57 | 26 |
+| Murderous Blade | 37 | | 77 | |
+| + *Wisdom* | 44 | 44 | 88 | 86 |
+| + *Naked Instrument*, *All or Nothing*, *No Going Back* | 37 | 29 | 78 | 67 |
+| The Art of Cutting | 38 | | 98 | |
+| + *Wisdom* | 40 | 40 | 99 | 99 |
+| Howl of the Cursed | 31 | | 81 | |
+| + *Wisdom* | 34 | 33 | 90 | 89 |
+| Ki Rata, for comparison | 51 | | 92 | |
 
 What this showed:
 
-- **Without the "best one" rule, damage piles up.** Two always-on damage bonuses from two styles added 12 to 18 points (Sword Law with Many Edges, Pattram with Naked Instrument). With the rule those combos land where the base build was.
-- **Combos still pay where the second style brings something new.** A style with no damage bonus of its own gains most from Sword Law's +1 damage and ignore 1 Armor: Pankrash's Deadly fight at Tier III went from 66% to 80%, and The Art of Cutting gained 2 to 8 points. That's about what a few more nodes in one tree give, and the dip costs three nodes (Law of Shape, Naked Instrument, Iron Wrist), plus No Sword Needed to do it bare-handed. Watch Pankrash with sword passives at the table.
-- Clean Line's damage on a Sword Law fighter changed little either way, because Sword Law already wins most fights on its damage bonus. At the time it still added, because Sword Law's flat bonus was a separate stat called Edge. Since late December 2026 both are simply damage, so only the bigger style's counts.
+- **Mixing pays now, and doesn't take over.** In a party, piling up damage from three or four styles comes out about level with going deep in one. Under the old rule it was a waste of XP. No mix passed Ki Rata in a party.
+- **Alone it's worth more.** Pattram gains the most, 15 to 30 points at Tier V, because it's the weakest of these alone. It still finishes behind the others.
+- ***Wisdom* is the best cheap pick.** It costs 6 XP with its Form and adds your Tier in damage to a first Strike. It was already good under the old rule. The script lets it work on any foe, when it really has to be the weakest one, so its numbers here are a little high.
+- **Before Tier V, mixing usually costs you.** At Tiers II and III most mixes are 0 to 10 points behind one style, and more if they carry in Demon Flips the Cart's fire. The Art of Cutting loses 11 to 20 points at Tier III and more at Tier IV, because its best abilities come late. *Wisdom* is the exception: it puts Sword Law and Pattram 2 to 5 points ahead at Tier III.
+
+Only these five main styles were tried. Movement, control and capstones aren't in the script, so what a deep style gives up by mixing is worth more at the table than here.
 
 ## The doctors' oath
 
