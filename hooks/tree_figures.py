@@ -169,43 +169,6 @@ def demon_flips(tall, H):
     return G
 
 
-# ------------------------------------------------------------ Twenty Five Purities: the eye that can't close
-
-def purities(tall, H):
-    k = "tpt" if tall else "tpw"
-    names = [["Flesh"], ["Sight"], ["Mind"], ["Water"]]
-    if tall:
-        G = _columns(H, names, gap=13)
-        w, h = S, G["h"]
-        eyes = [(w / 2, h * .5, w * .62, h * .44)]
-    else:
-        c = (570, 520)
-        z = {(0, 1): _arc(*c, 480, 350, -172, -140), (1, 1): [[466, 176]], (2, 1): _arc(*c, 420, 340, -68, -24), (3, 1): _arc(*c, 500, 260, -14, 8),
-             (0, 2): _arc(*c, 370, 262, 176, 226), (1, 2): [[466, 266]], (2, 2): _arc(*c, 300, 250, -72, -34), (3, 2): _arc(*c, 372, 250, -14, 34),
-             (0, 3): _arc(*c, 430, 300, 158, 116), (1, 3): _arc(*c, 330, 392, 116, 72), (2, 3): [[812, 454], [780, 560]], (3, 3): _arc(*c, 430, 320, 58, 34),
-             (0, 4): [[330, 580]], (1, 4): [[504, 700]], (2, 4): [[640, 352], [500, 352]], (3, 4): [[720, 660]]}
-        G = _wide(1000, [570, 62], list(c), z, "p", center=list(c))
-        w, h = W, 1000
-        G["labels"] = [[128, 170, ["Purity of Flesh"], 0], [300, 958, ["Purity of Sight"], 1], [990, 150, ["Purity of Mind"], 2], [1000, 880, ["Purity of Water"], 3]]
-        eyes = [(*c, 566, 440)]
-    art = gradient(k + "A", [(0, "#4a52a0"), (1, "#14162f")], True) + rect(0, 0, w, h, f"url(#{k}A)")
-    art += gradient(k + "B", [(0, "#0a0b1c"), (.26, "#0a0b1c"), (.3, "#ffe9a8"), (.5, "#58c4d8"), (.85, "#2b4fa0"), (1, "#141b45")], True)
-    for cx, cy, rx, ry in eyes:
-        if tall:  # stood on its end
-            lid = f"M{d(cx, cy - ry * 1.1)} C{d(cx + rx, cy - ry * .55, cx + rx, cy + ry * .55, cx, cy + ry * 1.1)} C{d(cx - rx, cy + ry * .55, cx - rx, cy - ry * .55, cx, cy - ry * 1.1)} Z"
-        else:
-            lid = f"M{d(cx - rx, cy)} C{d(cx - rx * .55, cy - ry * 1.28, cx + rx * .55, cy - ry * 1.28, cx + rx, cy)} C{d(cx + rx * .55, cy + ry * 1.28, cx - rx * .55, cy + ry * 1.28, cx - rx, cy)} Z"
-        art += "".join(path(f"M{d(cx + q * cos(a), cy + q * sin(a) * (1 if tall else .9))} L{d(cx + 3 * w * cos(a), cy + 3 * w * sin(a))}", "#ffe9a8", 1 if tall else 2, more=' opacity=".25"') for i in range(50) for a in [i * pi / 25] for q in [rx * .6])
-        art += path(lid, INK, 12 if tall else 24, "#d8d3e6") + path(lid, "#e6bb58", 4 if tall else 8)
-        R = w * .47 if tall else 330
-        art += circle(cx, cy, R, f"url(#{k}B)", f' stroke="{INK}" stroke-width="5"')
-        art += "".join(path(f"M{d(cx + R * .42 * cos(a), cy + R * .42 * sin(a))} L{d(cx + R * (.8 + .14 * (i % 3)) * cos(a), cy + R * (.8 + .14 * (i % 3)) * sin(a))}", "#dff6ff", 1.5, more=' opacity=".4"') for i in range(60) for a in [i * pi / 30])
-    if not tall:
-        G["tiers"] = [[622, 146, 1], [330, 330, 2], [176, 712, 3], [404, 382, 4]]
-    G["art"] = art
-    return G
-
-
 def n0(v):
     return str(round(v, 1))
 
@@ -257,6 +220,5 @@ def murderous_blade(tall, H):
 FIGURES = {
     "Head of John": (head_of_john, look("#ffc861", "#6b4417", "#1b130d", "#94765a", "#fbe6cb")),
     "Demon Flips the Cart": (demon_flips, look("#ffb52e", "#8a3310", "#1c100b", "#a5714c", "#ffdcb0")),
-    "Twenty Five Purities Path": (purities, look("#ffe07a", "#4a3f9c", "#12142c", "#7f86c4", "#fff0b8", fs="9.4px")),
     "Murderous Blade": (murderous_blade, look("#ff4a3a", "#7d100c", "#170b0a", "#94544c", "#f5c3b9")),
 }

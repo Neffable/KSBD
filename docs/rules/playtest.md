@@ -4792,6 +4792,49 @@ Four ways of buying through the plant were played against four through the old b
 
 `python3 tools/combat-sim/medicine_plant.py 1500` runs the table for both trees. `medicine_palm.py` still plays the branches.
 
+## Twenty Five Purities as eyes within eyes
+
+On 31 December 2026 the branches of [Twenty Five Purities](styles.md#twenty-five-purities-path) became [four eyes, each inside the last](styles/twenty-five-purities-path.md#eyes-within-eyes). It had 44 abilities. With First Purity and the Last there are 25 now: 13 are part of another ability, some from a later Tier, and 8 are gone.
+
+Five ways of buying through the eyes were played against five through the old branches, with the same XP: 12, 20, 37, 55 and 76 at Tiers I to V, with the Form. Wins in 100, in the same 800 to 1,000 fights of each kind at each Tier. Differences of 2 or 3 points are mostly luck.
+
+| In a party | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| Flesh first, eyes | 57 | 67 | 76 | 82 | 93 |
+| Flesh first, branches | 57 | 72 | 73 | 79 | 91 |
+| Sight first, eyes | 64 | 75 | 75 | 82 | 94 |
+| Sight first, branches | 60 | 70 | 75 | 76 | 92 |
+| Mind first, eyes | 59 | 65 | 69 | 79 | 91 |
+| Mind first, branches | 59 | 65 | 71 | 73 | 87 |
+| Water first, eyes | 59 | 73 | 75 | 82 | 94 |
+| Water first, branches | 59 | 68 | 68 | 75 | 86 |
+| A mix, eyes | 59 | 74 | 78 | 83 | 95 |
+| A mix, branches | 61 | 72 | 69 | 82 | 89 |
+| Sword Law | 66 | 74 | 71 | 71 | 85 |
+
+| Alone | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| Flesh first, eyes | 64 | 69 | 91 | 95 | 99 |
+| Flesh first, branches | 63 | 74 | 81 | 90 | 93 |
+| Sight first, eyes | 85 | 85 | 92 | 95 | 99 |
+| Sight first, branches | 68 | 79 | 89 | 86 | 97 |
+| Mind first, eyes | 77 | 73 | 86 | 95 | 99 |
+| Mind first, branches | 76 | 73 | 85 | 86 | 94 |
+| Water first, eyes | 67 | 78 | 91 | 94 | 99 |
+| Water first, branches | 70 | 73 | 80 | 87 | 92 |
+| A mix, eyes | 78 | 83 | 93 | 96 | 99 |
+| A mix, branches | 77 | 80 | 80 | 91 | 94 |
+| Sword Law | 85 | 83 | 84 | 81 | 89 |
+
+- **In a party the weaker ways catch up.** At Tier V all five are 2 to 8 above what they were.
+- **Alone, this is one of the strongest styles from Tier III,** and it was close to that already. If it's too much, three purities instead of two could open each pupil (`need=3`).
+- **Sight alone gains 17 at Tier I,** because it takes *They See It Too* first. That is level with Sword Law.
+- **Flesh is 5 lower at Tier II,** because its first upgrades come later.
+- **The quickest way to the capstone is still 61 XP** with the Form.
+- **Not played by the script:** what you give up, the capstone, most statuses, movement, *Refuse* outside a clash, *Through the Typhoon*, *Unclouded*, *Mind Like a Closed Gate* and *Purity of Blood*.
+
+`python3 tools/combat-sim/purities_eyes.py 1000` runs the table for both trees. `purities.py` still plays the branches.
+
 ## Still to test
 
 - Iron's Armor of 1 instead of 2: the win rates, and the gaps between Paths and between Iron's four Disciplines.
