@@ -35,7 +35,25 @@ def buy(order, new):
             got.append(n); spent += cost(n)
         out[T] = (list(got), XP[T] - spent)
     return out
+def small(got, T):
+    """One idea in each ability, and nothing that comes with a later Tier."""
+    h = lambda n: n in got
+    m = dict(edge=L('form', 3) + L('ni', 2) * h('NI'), hp_t=L('ns', 2) * h('NS'), hesitate=True, pen=0)
+    if h('TS'): m['no_guard'] = 'drops' if L('drop1', 1) else True
+    if h('KM'): m['hate'] = True
+    if h('NH'): m['momentum'] = L('nh', 2)
+    if h('WB'): m['heavy'] = True
+    if h('SD'): m['bloodied_dmg'] = L('sd', 2)
+    if h('CG'): m['bleeds'] = OPT.get('cg', 'first')
+    if h('SB'): m['split'] = float(OPT.get('sb', 2))
+    if h('BF'): m['fearless'] = 'all'
+    if h('HS'): m['miss_dmg'] = 'bonus'
+    if h('WA'): m['arc'] = 'full' if h('GS') else 'half'
+    if h('FD'): m.update(strike_st='Dazed', st_first=True, st_cost=0, deathly=bool(L('dry', 0)))
+    if h('CW') and L('cw', 1): m['many'] = 2
+    return m
 def make(got, T, new):
+    if new and L('small', 0): return small(got, T)
     h = lambda n: n in got; f = lambda new_n, t, old_n: (h(new_n) and T >= t) if new else h(old_n)
     m = dict(edge=2 + (T >= 3) + h('NI'), hp_t=1, momentum=1, hesitate=True, pen=int(h('CG') and L('pen', 0) if new else h('IW')))
     if new and not L('was', 0):  # the Form is only +3 damage and the lost Flame; the rest of what it gave is in the tree

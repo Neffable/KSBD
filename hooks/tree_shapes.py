@@ -1147,16 +1147,17 @@ def _moon(t, tall, host):
 # The abilities on each swing, left to right: [the ability, its name in lines, what it does in lines, its colour]. The Form
 # opens the whole first swing. After that an ability opens the one straight ahead (SWING_AHEAD: [its place on its own swing,
 # the place on the next]) and the next one along its swing, the way SWING_FLOW points: 1 is to the right, -1 to the left
-SWINGS = [[("Thought Is Slower", "Thought|Is Slower", "first Strike|ignores Guard", "blue"), ("Never Step Back", "Never|Step Back", "tougher, and|harder to hit", "blue"),
-           ("Naked Instrument", "Naked|Instrument", "+1 damage", "red"), ("Step Through", "Step|Through", "push them,|then follow", "red"), ("Wide Arc", "Wide|Arc", "hit everyone|at Close", "green")],
-          [("Kill Your Master", "Kill Your|Master", "a hit makes|them hate you", "blue"), ("Weight of the Blade", "Weight of|the Blade", "clashing you|hurts them", "red"),
-           ("Let Us Cut God", "Let Us|Cut God", "no foe is|above you", "red"), ("Crowd Is a Wall", "Crowd|Is a Wall", "they block|the archers", "green"), ("Break the Ground", "Break the|Ground", "smash cover|flat", "green")],
-          [("No Hesitation", "No|Hesitation", "a miss costs|half", "blue"), ("Soaked with Death", "Soaked|with Death", "hit harder|when hurt", "blue"), ("Splitting Blow", "Splitting|Blow", "one heavy|swing", "red"),
+SWINGS = [[("Thought Is Slower", "Thought|Is Slower", "no Guard on|your first Strike", "blue"), ("Never Step Back", "Never|Step Back", "tougher, and|can’t be moved", "blue"),
+           ("Naked Instrument", "Naked|Instrument", "+2 damage", "red"), ("Step Through", "Step|Through", "push them,|then follow", "red"), ("Wide Arc", "Wide|Arc", "hit everyone|at Close", "green")],
+          [("Kill Your Master", "Kill Your|Master", "a hit makes|them hate you", "blue"), ("Weight of the Blade", "Weight of|the Blade", "clashing you|hurts them", "blue"),
+           ("Let Us Cut God", "Let Us|Cut God", "your first hit|makes them bleed", "red"), ("Crowd Is a Wall", "Crowd|Is a Wall", "more foes,|harder to hit", "red"), ("Break the Ground", "Break the|Ground", "smash cover|flat", "green")],
+          [("No Hesitation", "No|Hesitation", "Strike each turn,|hit more often", "blue"), ("Soaked with Death", "Soaked|with Death", "hit harder|when hurt", "blue"), ("Splitting Blow", "Splitting|Blow", "one heavy|swing", "red"),
            ("Blade Without Fear", "Blade|Without Fear", "more foes,|more damage", "red"), ("Cleaving Line", "Cleaving|Line", "a swing that|reaches Short", "green")],
           [("Fill Him with Death", "Fill Him|with Death", "your first hit|leaves each foe Dazed", "blue"), ("It Does What It Was Made For", "It Does What|It Was Made For", "even a miss|does damage", "red"),
            ("God of Shapes", "God of|Shapes", "areas deal|full damage", "green")]]
 SWING_NODES = dict.fromkeys(s[0] for row in SWINGS for s in row)
 SWING_FLOW = (0, -1, 1, -1)
+SWING_PATHS = ("BE FIRST", "STAND FIRM", "HIT HARD", "WADE IN", "HIT EVERYONE")  # what going straight ahead makes you better at
 SWING_AHEAD = [[(i, i) for i in range(5)], [(i, i) for i in range(5)], [(0, 0), (1, 0), (2, 1), (3, 1), (4, 2)]]
 SWING_SPAN = [[(i, i + 1) for i in range(5)]] * 3 + [[(0, 2), (2, 4), (4, 5)]]  # how much of its swing each takes, in fifths
 SWING_COLOURS = {"blue": ("#7cc0ff", "#1f66ad"), "red": ("#ff7a5c", "#c3271b"), "green": ("#7fd98a", "#2c7a35")}
@@ -1255,6 +1256,9 @@ def _swings(t, tall, host):
             pic = f'<path d="{piece(i, c0, c1, 0, h)}" fill="url(#{u}m{i})"/><path d="{piece(i, c0, c1, h - 24, h - 3)}" fill="{SWING_COLOURS[colour][1]}"/>'
             if notes:
                 x, y = at(i, lean, 0)
+                if not last:
+                    bx, by = at(i, mid, h - 7.5)
+                    pic += f'<g transform="translate({_d(bx, by)}) rotate({turn:.1f})">' + say(0, 0, SWING_PATHS[c0], 14.5, "#fff", 800) + "</g>"
                 pic += f'<g transform="translate({_d(x, y)}) rotate({turn:.1f})">' + "".join(say(0, top + len(lines) * size * 1.16 + note * (1.1 * j + .9), s, note, "#3a2320") for j, s in enumerate(notes)) + "</g>"
             put(key, *at(i, lean, top + len(lines) * size * .58), turn, lines, size, piece(i, c0, c1, 0, h, k), "#fff0b8" if last else "#ffffff", "Keystone" if last else "", pic)
         for j in range(len(row) - 1) if f else ():

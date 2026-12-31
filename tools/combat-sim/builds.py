@@ -3593,6 +3593,9 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 take(t, d, a if a.side == 'foe' else None)
                 if m.get('hate') and t.mob is None:
                     t.hates = a  # Kill Your Master
+                if m.get('bleeds') and t.mob is None and (m['bleeds'] == 'always' or ('bled', id(t)) not in a.used):
+                    a.used.add(('bled', id(t)))
+                    t.bleeding = True  # Let Us Cut God
                 if m.get('strike_st') and t.alive() and t.mob is None and st_paid and not (STATUS == 'once' and m.get('st_first') and ('st', id(t)) in a.used):
                     a.used.add(('st', id(t)))  # Crack Bone: the first Headbutt on each foe
                     t.st[m['strike_st']] = 1
