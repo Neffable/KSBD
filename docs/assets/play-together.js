@@ -580,7 +580,7 @@ window.KSBDTogether = function (NET, A) {
       A.render(); resend(); return;
     }
     if (m.k === "arena") { // XP spent on a hero they play, or ready for the next battle
-      var no3 = inFight() ? "The battle had already started, so nothing was bought. The XP is still there." : A.CAMP.arena.fromFriend(from, m, function (x) { x.k = "arena"; link.send(x, from); });
+      var no3 = inFight() ? "The battle had already started, so nothing was bought. The " + (m.op === "buy" ? "guilders are" : "XP is") + " still there." : A.CAMP.arena.fromFriend(from, m, function (x) { x.k = "arena"; link.send(x, from); });
       if (no3) link.send({ k: "note", text: no3 }, from);
       A.render(); resend(); return;
     }
