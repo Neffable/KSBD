@@ -104,9 +104,9 @@ function tests({ K, X, mk, diff, HIT }) {
   T['Terrible Sight: the same wager again, at no cost'] = async () => { const c = mk({ lo: ['Terrible Sight'], two: 1, F: 9 }); c.f.HP = 1; c.hit(); await c.run('Terrible Sight', { wager: 4 }); return c.f.gone && c.g.HP < 200 && c.u.F >= 5 && c.has('wagering 4') || [c.f.gone, c.g.HP, c.u.F]; };
   // ---- Kicks
   T['Flicker Kick'] = async () => { const c = mk({ abil: ['Flicker Kick'] }); const g = k => c.X.gsum(c.u, 'noInt', k, c.f, { preview: true, pre: 1, kind: k }).n; const out = [g('press'), g('strike')]; for (let i = 0; i < 3; i++) { await c.X.press(c.u, c.f); out.push(g('press')); } return out.join() === '1,0,1,1,1' || out; };
-  T['Land Kicking'] = async () => { const c = mk({ lo: ['Rain of Heels'], abil: ['Land Kicking'], two: 1, at2: 1, T: 4 }); c.hit(); await c.run('Rain of Heels'); c.hit(); await c.X.freeMove(c.u, { to: c.g.pos }); return c.g.pressHits === 1; };
-  T['Hook the Ankle'] = async () => { const c = mk({ abil: ['Long Legs', 'Hook the Ankle'], at: 1, reach: 1 }); c.hit(); await c.X.press(c.u, c.f); return c.X.band(c.u, c.f) === 0; };
-  T['Spinning Sweep'] = async () => { const c = mk({ lo: ['Sweep'], abil: ['Spinning Sweep'], two: 1 }); c.hit(); const r = await c.run('Sweep'); return r === '' && c.S(c.f, 'Prone') && c.S(c.g, 'Prone'); };
+  T['Rain of Heels: one more Press where you land, from Tier V'] = async () => { const f = async T => { const c = mk({ lo: ['Rain of Heels'], two: 1, at2: 1, T }); c.hit(); await c.run('Rain of Heels'); c.hit(); await c.X.freeMove(c.u, { to: c.g.pos }); return c.g.pressHits; }; return await f(5) === 1 && !await f(4); };
+  T['Long Legs: a pull from Tier II'] = async () => { const f = async T => { const c = mk({ abil: ['Long Legs'], at: 1, reach: 1, T }); c.hit(); await c.X.press(c.u, c.f); return c.X.band(c.u, c.f) ; }; return await f(2) === 0 && await f(1) === 1; };
+  T['Sweep: a second foe from Tier III'] = async () => { const f = async T => { const c = mk({ lo: ['Sweep'], two: 1, T }); c.hit(); const r = await c.run('Sweep'); return [r === '', !!c.S(c.f, 'Prone'), !!c.S(c.g, 'Prone')].join(); }; return await f(3) === 'true,true,true' && await f(2) === 'true,true,false'; };
   // ---- Head of John
   T['Brow Like a Wall'] = async () => { const i = mk({ abil: ['Take It on the Brow', 'Brow Like a Wall', 'Seen It Coming'] }).u.gints.find(x => x.src === 'Take It on the Brow'); return i.who === 'any' && i.do.some(e => e.e === 'curseNext'); };
   // ---- Demon Flips the Cart

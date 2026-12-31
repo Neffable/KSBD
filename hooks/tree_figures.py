@@ -183,52 +183,6 @@ def n0(v):
     return str(round(v, 1))
 
 
-# ------------------------------------------------------------ Leisure Kicks: a silk fan, open
-
-def leisure_kicks(tall, H):
-    k = "lkt" if tall else "lkw"
-    names = [["Faster Than", "the Eye"], ["Den of Sin"], ["Unworthy of", "My Fists"]]
-    if tall:
-        G = _columns(H, names, up=True)
-        w, h = S, G["h"]
-        cx, cy, R, inner, a0, a1, ribs = w / 2, h + 60, h * .97, h * .18, -112, -68, 9
-    else:
-        cx, cy = 570, 930
-        R, inner, a0, a1, ribs = 850, 150, -168, -12, 15
-        sect = {0: (-166, -122), 1: (-114, -66), 2: (-58, -14)}
-        rad = {1: (250, 225), 2: (392, 372), 3: (520, 520), 4: (560, 690)}
-        z = {(b, T): _arc(cx, cy, *rad[T], *([(sect[b][0] + sect[b][1]) / 2] * 2 if T == 4 else sect[b]), steps=16) for b in range(3) for T in rad if (b, T) in H}
-        z[0, 4], z[2, 4] = [[300, 330]], [[840, 330]]
-        G = _wide(1000, [cx, cy], [570, 78], z, "p", center=[cx, cy])
-        w, h = W, 1000
-        G["labels"] = [[130, 960, ["Faster Than the Eye"], 0], [720, 170, ["Den of Sin"], 1], [1000, 960, ["Unworthy of My Fists"], 2]]
-        G["tiers"] = [[cx - 60, 716, 1], [cx - 70, 566, 2], [cx - 70, 440, 3], [cx - 90, 226, 4]]
-    art = gradient(k + "A", [(0, "#2b0d1c"), (1, "#14070d")]) + rect(0, 0, w, h, f"url(#{k}A)")
-    P = lambda q, a: (cx + q * cos(math.radians(a)), cy + q * sin(math.radians(a)))
-    step = (a1 - a0) / ribs
-    for i in range(ribs):  # pleats of silk
-        a = a0 + i * step
-        art += polygon([P(inner, a), P(R, a), P(R * .985, a + step / 2), P(inner, a + step / 2)], fill="#a8386c")
-        art += polygon([P(inner, a + step / 2), P(R * .985, a + step / 2), P(R, a + step), P(inner, a + step)], fill="#7d234e")
-    ring = lambda q, c, wd: polygon([P(q * (1 if i % 2 == 0 else .985), a0 + i * step / 2) for i in range(2 * ribs + 1)], c, wd, close=False)
-    art += ring(R - 3, "#f0c25e", 9 if tall else 16) + ring(R * .955, "#f0c25e", 2)
-    r = rolls(5)
-    for i in range(16 if tall else 20):  # plum blossom on the silk
-        q, a = R * (.3 + .6 * next(r)), a0 + (a1 - a0) * next(r)
-        x, y = P(q, a)
-        s = (.55 if tall else 1) * (.7 + .8 * next(r))
-        art += moved("".join(circle(13 * cos(j * 1.2566), 13 * sin(j * 1.2566), 9.5, "#f7b8cf") for j in range(5)) + circle(0, 0, 5, "#f0c25e"), x, y, next(r) * 70, s)
-    for i in range(ribs + 1):
-        a = a0 + i * step
-        art += path(f"M{d(*P(0, a))} L{d(*P(R * .99 if i in (0, ribs) else inner * 1.7, a))}", INK, (9 if tall else 17) if i in (0, ribs) else (4 if tall else 9)) + \
-            path(f"M{d(*P(0, a))} L{d(*P(R * .99 if i in (0, ribs) else inner * 1.7, a))}", "#d8a24a", (6 if tall else 11) if i in (0, ribs) else (2 if tall else 5))
-    # the kick itself, too quick to see
-    if not tall:
-        art += path(f"M{d(*P(610, -170))} A610 610 0 0 1 {d(*P(610, -20))} A700 560 0 0 0 {d(*P(610, -170))} Z", fill="#ffe6f0", more=' opacity=".16"')
-    G["art"] = art
-    return G
-
-
 # ------------------------------------------------------------ Head of John: a head with three studs, and no body
 
 def head_of_john(tall, H):
@@ -609,7 +563,6 @@ def fierce_horse(tall, H):
 FIGURES = {
     "Sword Law": (sword_law, look("#ff6a3d", "#7a1d10", "#1b1412", "#8a7468", "#d9c6b4")),
     "Empty Palms": (empty_palms, look("#8fe6ff", "#14506b", "#0d1e29", "#6fa8bd", "#cdeefa")),
-    "Leisure Kicks": (leisure_kicks, look("#ffc94d", "#7a1f4b", "#210d18", "#b0708d", "#ffdbe8")),
     "Head of John": (head_of_john, look("#ffc861", "#6b4417", "#1b130d", "#94765a", "#fbe6cb")),
     "Demon Flips the Cart": (demon_flips, look("#ffb52e", "#8a3310", "#1c100b", "#a5714c", "#ffdcb0")),
     "Shivering Arrow": (shivering_arrow, look("#ffcf5e", "#2f5c7c", "#101c26", "#6f94ab", "#e3f1fa")),
