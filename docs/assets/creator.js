@@ -79,6 +79,9 @@
       spiral: 1, newSpiral: false, // Vertigo Bullet as a spiral, and whether to say so (see newSpiral)
       flake: 1, newFlake: false, // Flying Snow as a snowflake, and whether to say so (see newFlake)
       plant: 1, newPlant: false, // Medicine Palm as one plant, and whether to say so (see newPlant)
+      bow: 1, newBow: false, // Shivering Arrow as a bow, and whether to say so (see newBow)
+      eight: 1, newEight: false, // Rider of the Endless Path as a road like an 8, and whether to say so (see newEight)
+      chains: 1, oldFist: false, // Fierce Horse Soul as three chains, and whether they opened the Fist the old way (see newChains)
       shard: 1, newShard: false, // Diamond Soul as a shard, and whether to say so (see newShard)
       palms: 1, newPalms: false, // Empty Palms as hands, and whether to say so (see newPalms)
       stairs: 1, newStairs: false, // Leisure Kicks as a staircase, and whether to say so (see newStairs)
@@ -119,6 +122,9 @@
     if (s.spiral !== 1) b.spiral = 0; // and a gunfighter theirs (newSpiral)
     if (s.flake !== 1) b.flake = 0; // and a dancer of Flying Snow theirs (newFlake)
     if (s.plant !== 1) b.plant = 0; // and a doctor theirs (newPlant)
+    if (s.bow !== 1) b.bow = 0; // and an archer theirs (newBow)
+    if (s.eight !== 1) b.eight = 0; // and a rider theirs (newEight)
+    if (s.chains !== 1) b.chains = 0; // a hunter keeps everything (newChains)
     if (s.shard !== 1) b.shard = 0; // and a Diamond Soul theirs (newShard)
     if (s.palms !== 1) b.palms = 0; // and an Empty Palms student theirs (newPalms)
     if (s.stairs !== 1) b.stairs = 0; // and a Leisure Kicks fighter theirs (newStairs)
@@ -134,7 +140,7 @@
     return b;
   }
 
-  var WEIGHTS = ["None", "Light", "Heavy"], PILGRIM = "Pilgrim Fist", PANKRASH = "Pankrash Circle Fighting", SHADOW = "The Shadow Arts", FIVE = "Five Elements Internal Technique", KIRATA = "Ki Rata", HOWL = "Howl of the Cursed", KRAYU = "Krayu Mat and Aguray Mat", VERTIGO = "Vertigo Bullet", CRASHING = "Invincible Heavy Crashing Wave", SNOW = "Flying Snow", SWORDS = "Sword Souls", PATTRAM = "Pattram Sword Hand", KICKS = "Leisure Kicks", EMPTY = "Empty Palms", DIAMOND = "Diamond Soul", DOCTOR = "Medicine Palm"; // up here because the first normalize() needs them
+  var WEIGHTS = ["None", "Light", "Heavy"], PILGRIM = "Pilgrim Fist", PANKRASH = "Pankrash Circle Fighting", SHADOW = "The Shadow Arts", FIVE = "Five Elements Internal Technique", KIRATA = "Ki Rata", HOWL = "Howl of the Cursed", KRAYU = "Krayu Mat and Aguray Mat", VERTIGO = "Vertigo Bullet", CRASHING = "Invincible Heavy Crashing Wave", SNOW = "Flying Snow", ARROW = "Shivering Arrow", RIDERS = "Rider of the Endless Path", HUNT = "Fierce Horse Soul", FIST = "Evil-Quelling Fist", SWORDS = "Sword Souls", PATTRAM = "Pattram Sword Hand", KICKS = "Leisure Kicks", EMPTY = "Empty Palms", DIAMOND = "Diamond Soul", DOCTOR = "Medicine Palm"; // up here because the first normalize() needs them
   var S;
   try { S = ARENA ? null : JSON.parse(localStorage.getItem(STORE)); } catch (e) { S = null; }
   S = S && S.v === 1 ? fromSaved(S) : blank();
@@ -470,7 +476,7 @@
       if (!n.needs.every(function (g) { return g.some(function (a) { return a.t ? needOk(t, a) : joined[a.n]; }); })) return "Needs " + n.needs.map(function (g) { return g.map(needLabel).join(" or "); }).join(" and ") + ".";
       return "";
     }
-    return missing(n.needs);
+    return heldFist(t, id) ? "" : missing(n.needs);
   }
 
   function freeRootTree() {
@@ -644,6 +650,29 @@
     S.newFlake = had.some(function (id) { return S.nodes[SNOW].indexOf(id) < 0; });
   }
 
+  // And Shivering Arrow became a bow with four strings, and Rider of the Endless Path a road like an 8. The same again.
+  function newBow() {
+    if (S.bow === 1) return;
+    S.bow = 1;
+    S.newBow = onlyNeeded(ARROW);
+  }
+  function newEight() {
+    if (S.eight === 1) return;
+    S.eight = 1;
+    S.newEight = onlyNeeded(RIDERS);
+  }
+
+  // Fierce Horse Soul's abilities are the same, but the Fist now takes one whole chain. It used to take Hardship and one
+  // other link, so a hunter who bought it that way keeps it (heldFist, in nodeGate).
+  function newChains() {
+    if (S.chains === 1) return;
+    S.chains = 1;
+    S.oldFist = (S.nodes[HUNT] || []).indexOf(FIST) >= 0;
+  }
+  function heldFist(t, id) {
+    return S.oldFist === true && t === HUNT && id === FIST && has(t, id) && has(t, "Hardship") && (has(t, "Run It Down") || has(t, "Without Harm"));
+  }
+
   // On 31 December 2026 Sword Souls' branches became a rain of swords. Whoever knew it from before keeps the Form and what
   // another tree needs (Scatter the Field, and Death Poetry that opens it), and has everything else back as XP.
   function newRain() {
@@ -689,7 +718,7 @@
     S.newShard = onlyNeeded(DIAMOND);
   }
 
-  // And Medicine Palm became one plant. What other trees need are Set the Bone and Walk On.
+  // And Medicine Palm became one plant. What another tree needs is Walk On.
   function newPlant() {
     if (S.plant === 1) return;
     S.plant = 1;
@@ -858,6 +887,9 @@
     newMoon();
     newSpiral();
     newFlake();
+    newBow();
+    newEight();
+    newChains();
     newRain();
     newShard();
     newPlant();
@@ -2150,7 +2182,7 @@
     D.trees.forEach(function (t) { mobile += opt(t.name, t.name + ((S.nodes[t.name] || []).length ? " (" + S.nodes[t.name].length + ")" : ""), t.name === viewTree); });
     mobile += "</select></label>";
 
-    var help = '<p class="kc-hint">Tap a node to learn it, tap again to forget it. A node costs its Tier + 2 XP (3 at Tier I, 7 at Tier V), and a keystone 2 more. It needs its Tier and the nodes under "Needs" ("or" means either one; some are in another tree). Upgrades add to a technique you own and never take a loadout slot. Each branch ends in a keystone, and the capstone needs Tier V and two keystones (three in Twenty Five Purities, one in Pilgrim Fist, Crashing Wave, Ki Rata and Vertigo Bullet, one with the tricks of six clans in the Shadow Arts, any five wings in Krayu Mat, and Shame or Both Hands in Leisure Kicks). Pankrash has rings in place of branches: any two nodes on a ring open the next one in. Crashing Wave has currents: each node opens the ones it flows into. Ki Rata narrows to a point: any two nodes side by side open the one between them. Sword Souls is a rain of swords: each sword opens the two just below it. Howl of the Cursed is a moon that fills: start anywhere in the crescent, and each node opens the ones joined to it. Pattram Sword Hand is an oak with six limbs: each node opens the next one out. Krayu Mat has one way up: each stage opens the wings beside it, and any three petals of Aguray Mat open the flower. Vertigo Bullet is three grooves that spiral out from the gun: each node opens the next, and a white arrow is a shortcut to another groove. Diamond Soul is a shard: each node opens every node it touches. Medicine Palm is a plant: go up to heal or down to harm, and each node opens the ones it\'s joined to. A Stance node is a second Form for its tree: pick the one you start in on the Stances and loadout step. It never takes a loadout slot. A companion art is a small tree without keystones that works in any Form except Ki Rata\'s; you can learn one. In Five Elements you start at any element, and each one opens the next.' +
+    var help = '<p class="kc-hint">Tap a node to learn it, tap again to forget it. A node costs its Tier + 2 XP (3 at Tier I, 7 at Tier V), and a keystone 2 more. It needs its Tier and the nodes under "Needs" ("or" means either one; some are in another tree). Upgrades add to a technique you own and never take a loadout slot. Each branch ends in a keystone, and the capstone needs Tier V and two keystones (three in Twenty Five Purities, one in Pilgrim Fist, Crashing Wave, Ki Rata and Vertigo Bullet, one with the tricks of six clans in the Shadow Arts, any five wings in Krayu Mat, one gold ability from each hand in Shivering Arrow, one from each loop in Rider of the Endless Path, and Shame or Both Hands in Leisure Kicks). Pankrash has rings in place of branches: any two nodes on a ring open the next one in. Crashing Wave has currents: each node opens the ones it flows into. Ki Rata narrows to a point: any two nodes side by side open the one between them. Sword Souls is a rain of swords: each sword opens the two just below it. Howl of the Cursed is a moon that fills: start anywhere in the crescent, and each node opens the ones joined to it. Pattram Sword Hand is an oak with six limbs: each node opens the next one out. Krayu Mat has one way up: each stage opens the wings beside it, and any three petals of Aguray Mat open the flower. Shivering Arrow is a bow: one ability with each hand opens the next Tier. Rider of the Endless Path is a road like an 8: each stop opens the next, on the rider\'s loop above and the mount\'s below. Vertigo Bullet is three grooves that spiral out from the gun: each node opens the next, and a white arrow is a shortcut to another groove. Diamond Soul is a shard: each node opens every node it touches. Medicine Palm is a plant: go up to heal or down to harm, and each node opens the ones it\'s joined to. A Stance node is a second Form for its tree: pick the one you start in on the Stances and loadout step. It never takes a loadout slot. A companion art is a small tree without keystones that works in any Form except Ki Rata\'s; you can learn one. In Five Elements you start at any element, and each one opens the next. In Fierce Horse Soul you climb any of three chains, and a whole one opens the Fist.' +
       (x.lines.length ? " Spent so far: " + esc(x.lines.join(" · ")) + "." : "") + "</p>";
     var t = tree(viewTree), block = treeBlock(t);
     var v = '<div class="kc-tview"' + kwin(t.name) + '><header class="kc-thead"><div><h3>' + esc(t.name) + '</h3><p class="kc-card-s">' + esc(t.tagline) + "</p></div>" +
@@ -2169,6 +2201,8 @@
     if (t.name === HOWL && S.newMoon) v += '<div class="kc-needs kc-respread"><b>Howl of the Cursed is a moon now</b><p>Start anywhere in the crescent, and each ability opens the ones it\'s joined to. This character can choose their way across again: they keep Cursed Flesh, and the XP they spent on the rest is back.</p>' + chip(false, "newmoon", "", "Got it") + "</div>";
     if (t.name === VERTIGO && S.newSpiral) v += '<div class="kc-needs kc-respread"><b>Vertigo Bullet is a spiral now</b><p>Start at the gun and follow a groove outward. Each ability opens the next, and a white arrow is a shortcut to another groove. This character can choose their way out again: they keep Barrel to the Chest, and the XP they spent on the rest is back.</p>' + chip(false, "newspiral", "", "Got it") + "</div>";
     if (t.name === SNOW && S.newFlake) v += '<div class="kc-needs kc-respread"><b>Flying Snow is a snowflake now</b><p>Start in the middle and grow outward: each ability opens the ones it\u2019s joined to. This character can choose their arms again: they keep Light Body, and the XP they spent on the rest is back.</p>' + chip(false, "newflake", "", "Got it") + "</div>";
+    if (t.name === ARROW && S.newBow) v += '<div class="kc-needs kc-respread"><b>Shivering Arrow is a bow now</b><p>Start at the bow and pull the string down. One ability with each hand opens the next Tier. This character can choose again: they keep Drawn Breath and anything another style needs, and the XP they spent on the rest is back.</p>' + chip(false, "newbow", "", "Got it") + "</div>";
+    if (t.name === RIDERS && S.newEight) v += '<div class="kc-needs kc-respread"><b>Rider of the Endless Path is a road like an 8 now</b><p>Start where it crosses and ride out any of the four ways: the rider\u2019s loop is above, and the mount\u2019s is below. This character can choose their road again: they keep Two Bodies, One Road and their mount, and the XP they spent on the rest is back.</p>' + chip(false, "neweight", "", "Got it") + "</div>";
     if (t.name === SWORDS && S.newRain) v += '<div class="kc-needs kc-respread"><b>Sword Souls is a rain of swords now</b><p>Start with the one sword at the top, and each sword opens the two just below it. This character can choose their way down again: they keep Answering Blade and anything another style needs, and the XP they spent on the rest is back.</p>' + chip(false, "newrain", "", "Got it") + "</div>";
     if (t.name === DIAMOND && S.newShard) v += '<div class="kc-needs kc-respread"><b>Diamond Soul is a shard now</b><p>Start at the base, and each facet opens every facet it touches. This character can choose their facets again: they keep Gem Skin and anything another style needs, and the XP they spent on the rest is back.</p>' + chip(false, "newshard", "", "Got it") + "</div>";
     if (t.name === DOCTOR && S.newPlant) v += '<div class="kc-needs kc-respread"><b>Medicine Palm is one plant now</b><p>Start at the ground. Grow up to heal and to stop a fight quietly, or dig down to the Forbidden Points. This doctor can choose their way again: they keep Healing Press and anything another style needs, and the XP they spent on the rest is back.</p>' + chip(false, "newplant", "", "Got it") + "</div>";
@@ -3311,6 +3345,8 @@
       case "newmoon": S.newMoon = false; break;
       case "newspiral": S.newSpiral = false; break;
       case "newflake": S.newFlake = false; break;
+      case "newbow": S.newBow = false; break;
+      case "neweight": S.newEight = false; break;
       case "newrain": S.newRain = false; break;
       case "newshard": S.newShard = false; break;
       case "newplant": S.newPlant = false; break;

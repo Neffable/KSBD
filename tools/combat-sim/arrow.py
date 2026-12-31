@@ -16,6 +16,8 @@ from ki_rata import SOLO
 
 MOVES = 0.35      # how often a melee foe has to move before it can attack (Pin, Here It Comes)
 MEDITATED = 0.25  # how often you had a scene to meditate on this foe beforehand
+STAYS = [0.7]     # with NEAR: how often a foe already at Close with the archer stays on them
+NEAR = [False]    # True: a bow can't attack at Close, so the archer has to get away first or use bare hands
 STAT = dict(shots=0, holds=0, quick=0, here=0, day=0)
 
 
@@ -34,8 +36,11 @@ def shoot(a, t, enemies, allies, n, judged, exposed=False):
         a.used.add('named')
         sure = True
     STAT['shots'] += 1
+    if j['walk'] and getattr(a, 'near', None) and 'walk' not in a.used:
+        a.used.add('walk')  # Walk the Road: two bands
+        a.near, a.away = [], 1
     STAT['holds'] += n
-    if not legend and not j.get('calm_shot') and not (j['fast'] and a.quicked) and b.clash(a, t, a.m):
+    if not legend and not (n >= 3 and j.get('calm3')) and not j.get('calm_shot') and not (j['fast'] and a.quicked) and b.clash(a, t, a.m):
         a.F = 0
         return
     net = max(-3, min(3, a.T - t.T))
@@ -50,6 +55,9 @@ def shoot(a, t, enemies, allies, n, judged, exposed=False):
     hit = a.strike_hit + (min(j['aim'], n - 1) if n > 1 else 0)
     says = sure or declares(a, t, net + boons, hit)
     r = b.roll(net + boons + b.sim.attack_bonus(a)) + hit
+    if r < t.Def and not sure and n >= 3 and j.get('turn') and 'turn' not in a.used:  # Seeking Flight, as in bow.py
+        a.used.add('turn')
+        r = b.roll(net + boons + b.sim.attack_bonus(a)) + hit
     if r < t.Def and not sure:
         a.F = 0 if says else max(0, a.F - 1)
         return
@@ -68,7 +76,9 @@ def shoot(a, t, enemies, allies, n, judged, exposed=False):
             b.take(near[0], max(1, (d + 1) // 2 - (0 if pen else getattr(near[0], 'Armor', 0))))
     if not t.alive():
         a.drops += 1
-        if j['horizon'] and legend and 'horizon' not in a.used:
+        if j['horizon'] == 'always' and n >= 3:  # bow.py: every time, from Hold 3
+            a.hold = 2
+        elif j['horizon'] and legend and 'horizon' not in a.used:
             a.used.add('horizon')
             a.hold = 2
         if judged and j['joy'] and 'joy' not in a.used:
@@ -83,25 +93,93 @@ def let_go(a, t, enemies, allies):
     shoot(a, t, enemies, allies, n if judged else min(n, 1), judged)
 
 
+def close_to(a, _=None):
+    a.near = [e for e in getattr(a, 'near', []) if e.alive()]
+    return a.near
+
+
+def comes(f, t, acts):
+    """A foe goes for t (called from builds.turn). Whoever goes for the archer ends at Close, if it has an action left to get there."""
+    arch = next((p for p in t.team if p.alive() and hasattr(p, 'marks')), None) if getattr(t, 'team', None) else None
+    if arch is None or b.shoots(f) or acts <= 0:
+        return t, acts
+    j, ready = arch.m['judge'], getattr(arch, 'intr_round', 0) != b.ROUND[0]
+    beside = f in close_to(arch)
+    if beside and t is not arch and random.random() < STAYS[0]:
+        t = arch  # it stays on whoever it's already fighting
+    walks = not beside if t is arch else random.random() < MOVES
+    if walks and j['here'] and f in arch.marks and arch.hold >= 2 and 'here' not in arch.used and ready and arch.F >= max(f.guard, 6):
+        arch.used.add('here')
+        arch.intr_round, ready = b.ROUND[0], False
+        STAT['here'] += 1
+        let_go(arch, f, [f], [arch])
+        if not f.alive():
+            return t, 0
+    bands = 1  # how far it has to come; its free move is worth one
+    if walks and t is arch:
+        bands += getattr(arch, 'away', 0)
+    if walks and j['pin'] and f.mob is None and ready and (arch.hold == 0 or j['pin_hold']):
+        arch.intr_round = b.ROUND[0]
+        bands += 1
+    if walks and t is arch and arch.hold >= j['blown'] and getattr(arch, 'blew', 0) != b.ROUND[0]:
+        arch.blew = b.ROUND[0]  # Blown Aside
+        bands += 1
+    if walks and bands > 1:
+        acts -= 1  # it Sprints
+    got = acts > 0 and bands <= 2  # you can only Sprint once
+    if t is arch:
+        if got and not beside:
+            arch.near.append(f)
+        if not got:
+            acts = 0
+    elif beside:
+        arch.near.remove(f)
+    return t, acts
+
+
+def fists(a, allies, enemies, cfg):
+    """Bare hands: a light weapon."""
+    a.hold, a.Edge, a.strike_hit = 0, a.Edge - 3, a.strike_hit + 2
+    STAT['fists'] = STAT.get('fists', 0) + 1
+    PLAIN(a, allies, enemies, cfg, True)
+    a.Edge, a.strike_hit = a.Edge + 3, a.strike_hit - 2
+
+
 def archer_turn(a, allies, enemies, cfg):
     j = a.m['judge']
     if 'go' not in j:
         return THEIRS(a, allies, enemies, cfg)  # a teammate who plays the style the way builds.py does
     up = [e for e in enemies if e.alive() and e.mob is None]
-    a.quicked = False
+    a.quicked, a.away = False, 0
+    near = close_to(a) if NEAR[0] else a.__dict__.setdefault('near', [])
+    if NEAR[0] and near and a.hold >= j['steps']:  # the free move ignores Withdraw while you hold this much
+        near = a.near = []
+        STAT['free'] = STAT.get('free', 0) + 1
+    far = [e for e in up if e not in near]
+    if up and NEAR[0] and near and not far and j['stuck'] == 'fists' and a.hold < 2 and not (j['quick'] and j['slip']):
+        return fists(a, allies, enemies, cfg)
     if not up:
         a.hold = min(a.hold, 1)
         return PLAIN(a, allies, enemies, cfg, True)
     if not hasattr(a, 'marks'):
         a.marks, a.extra = [], 0
+        ready = a.hold  # Over the Horizon: already drawn when the fight starts
         for e in enemies:
             e.meditated = random.random() < MEDITATED
+    else:
+        ready = 0
     a.marks = [e for e in a.marks if e.alive()]
-    for e in sorted(up, key=lambda e: (e.turns, e.HP), reverse=True):
+    if NEAR[0] and a.hold and far and a.marks and all(e in near for e in a.marks) and not j['back']:
+        a.stuck = getattr(a, 'stuck', 0) + 1
+        if a.stuck > 1 or a.hold < 2:  # it isn't leaving: judge somebody you can shoot
+            a.marks, a.hold, a.stuck = [], min(a.hold, 1), 0
+    else:
+        a.stuck = 0
+    for e in sorted(up, key=lambda e: (e not in near, e.turns, e.HP), reverse=True):
         if e not in a.marks and len(a.marks) < 1 + bool(j['twice']) and (not a.hold or not a.marks or j['twice']):
             a.marks.append(e)
             if a.hold > 1 and len(a.marks) == 1:
-                a.hold = 1  # you changed who it's for
+                a.hold = ready or 1  # you changed who it's for
             if j['aloud'] and 'aloud' not in a.used:
                 a.used.add('aloud')
                 e.F = max(0, e.F - 2)
@@ -120,8 +198,19 @@ def archer_turn(a, allies, enemies, cfg):
         b.tick(a)
         return
     cands = a.marks if j['twice'] else a.marks[:1]
+    slipped = False
     room = lambda e, n: a.F + a.Edge + b.ARROW['edge'][n] + a.T - (0 if n >= j['stone'] else getattr(e, 'Armor', 0)) - e.HP - getattr(e, 'vig', 0)
     if j['quick']:
+        if near and j['slip']:  # the move comes first and ignores Withdraw
+            near, a.near, far = [], [], up
+            slipped = True
+        if near and not far:  # Withdraw, then an ordinary Strike
+            step_and_shoot(a, up, enemies, allies, acts, 0)
+            b.tick(a)
+            return
+        if NEAR[0]:
+            up = far
+            a.away = int(not near and not slipped and random.random() < 0.5)  # nobody at Close: Quick Shot's band and the free move
         # Road Warden: Quick Shot, then a Strike at whoever is easiest to finish; Breaking Day at the biggest
         acts -= 1
         a.F, a.quicked = min(10, a.F + 2), True
@@ -160,6 +249,20 @@ def archer_turn(a, allies, enemies, cfg):
             a.F = min(10, a.F + 1)
         b.tick(a)
         return
+    if near and acts > 1 and all(e in near for e in cands):
+        if j['back'] and a.hold >= min(j['go'], 2) and step_and_shoot(a, cands, enemies, allies, acts, a.hold):
+            b.tick(a)
+            return
+        if not j['back'] and not far:
+            if j['stuck'] == 'fists':
+                return_flame = cfg['fpt'](a.T)
+                a.F = max(0, a.F - return_flame)
+                return fists(a, allies, enemies, cfg)
+            if step_and_shoot(a, up, enemies, allies, acts, 0):
+                b.tick(a)
+                return
+    if NEAR[0]:
+        cands, up = [e for e in cands if e not in near], far
     a.hold = min(j['top'], a.hold + 1)
     a.F = min(10, a.F + b.ARROW['flame'])
     acts -= 1
@@ -181,6 +284,19 @@ def archer_turn(a, allies, enemies, cfg):
     b.tick(a)
 
 
+def step_and_shoot(a, foes, enemies, allies, acts, n):
+    """Withdraw (an action and the free move), then Strike. n: the Hold you still have."""
+    t = max((e for e in foes if a.F >= (0 if b.has(e, 'Exposed') else e.guard)), key=lambda e: (a.F + a.Edge >= e.HP, e.turns, e.HP), default=None)
+    if t is None or acts < 2:
+        return False
+    a.near = []
+    STAT['step'] = STAT.get('step', 0) + 1
+    a.hold = 0
+    judged = t in a.marks
+    shoot(a, t, enemies, allies, n if judged else min(n, 1), judged)
+    return True
+
+
 def turn(a, allies, enemies, cfg, foes_acted):
     """A foe's turn, with an archer watching it."""
     if a.side == 'pc':
@@ -189,7 +305,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
     if arch is None:
         return PLAIN(a, allies, enemies, cfg, foes_acted)
     j = arch.m['judge']
-    walks = not b.shoots(a) and random.random() < MOVES
+    walks = not NEAR[0] and not b.shoots(a) and random.random() < MOVES  # with NEAR, comes() does all this
     near = walks and a in arch.marks
     owes = 0
     if j['here'] and near and arch.hold >= 2 and 'here' not in arch.used and getattr(arch, 'intr_round', 0) != b.ROUND[0] and arch.F >= max(a.guard, 6):
@@ -221,7 +337,8 @@ PLAIN, THEIRS, b.turn, b.archer_turn = b.turn, b.archer_turn, turn, archer_turn
 
 BASE = dict(top=2, tough=2, keep=False, aim=0, stone=9, line=False, aloud=False, named=False, start=0, horizon=False, hear=None, bane=0, seek=0,
             joy=0, med=None, brew=False, twice=False, here=False, quick=False, quick_n=0, thorn=0, guard=False, mine=False, pin=None, pin_hold=False,
-            blind=None, day=0, wait=0, go=3, full=7, qmin=5, kite=0, deep=0, fast=False)
+            blind=None, day=0, wait=0, go=3, full=7, qmin=5, kite=0, deep=0, fast=False,
+            blown=9, steps=9, walk=False, back=False, slip=False, stuck='step')
 
 
 def tree(T, *nodes):
@@ -272,8 +389,10 @@ def make(name):
 def cell(job):
     T, enc, build, N, how = job
     b.DECLARE[0] = True
+    b.COMES[0] = comes if NEAR[0] else None
     if how == 'party':
         return b.mixed_cell((T, enc, build, N, False))
+    b.COMES[0] = comes if NEAR[0] else None
     random.seed(str((T, enc)))
     b.CLASH[0] = True
     won = 0

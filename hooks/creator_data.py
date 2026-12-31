@@ -103,7 +103,7 @@ OWN_WORDS = {
     "Twenty Five Purities Path": r"\bClarity\b|\bthe eye\b|\bclear moment\b|\bStill Water\b",
 }
 # ...and these, which name such a thing but do something without it too
-OWN_NOT = {"Thirty Thousand Years", "Flicker Kick", "Den of Sin", "Kettle Body", "High Ground Always", "Fingertip Push", "Nowhere to Hide", "Quick Whistle", "Spin Step", "Past Your Ear", "Will in the Bullet"}
+OWN_NOT = {"Thirty Thousand Years", "Flicker Kick", "Den of Sin", "Kettle Body", "High Ground Always", "Fingertip Push", "Nowhere to Hide", "Pin", "Tyrant's Bane", "Seeking Flight", "Between You and the Blade", "Quick Whistle", "Spin Step", "Past Your Ear", "Will in the Bullet"}
 
 
 def own_form(tree, form, node):
@@ -422,6 +422,8 @@ WEB_BRANCH = re.compile(r"^\*\*Branch: (.+?)\*\*(?: \((.+?)\))?\.( Keystones at 
 # place of a Form, branches without keystones, one "Shared" part that hangs
 # under all of them, and a capstone that names what it needs.
 PRACTICE = re.compile(r"^\*\*Practice \(root\):\*\*\s+\*\*(.+?)\*\*(?: · ([A-Za-z +]+))?:\s*(.*)$", re.M)
+# Shivering Arrow is a bow (styles.md#the-drawn-bow): two hands, and every Tier IV ability of either is a keystone.
+HAND = re.compile(r"^\*\*Hand: (.+?)\*\*(?: \((.+?)\))?\. Keystones at Tier IV\.$", re.M)
 SIDE_BRANCH = re.compile(r"^\*\*(Branch|Shared): (.+?)\*\*(?: \((.+?)\))?\.( Both come free\.)?$", re.M)
 # Five Elements is a circle (styles.md#the-circle). Two kinds of need that aren't a node:
 FIRST_ELEMENT, ELEMENTS = "Your first element", {"Any two elements": 2, "All five elements": 5}
@@ -510,10 +512,14 @@ def parse_trees(docs, fname, kind):
                 heads = list(PATH.finditer(body))
                 t["wings"] = True
                 _need(len(heads) == 3, where, "its three 'Path:' lines: the stages, the wings and the petals")
+            if not heads and HAND.search(body):
+                heads = list(HAND.finditer(body))
+                t["hands"] = True
+                _need(len(heads) == 2, where, "its two 'Hand:' lines")
             if not heads:
                 heads = list(RING.finditer(body))
                 t["rings"] = True
-            _need(3 <= len(heads) <= 6, where, "three to six 'Branch:' lines, or 'Ring:' lines")
+            _need(t.get("hands") or 3 <= len(heads) <= 6, where, "three to six 'Branch:' lines, or 'Ring:' lines")
         t["form"]["bonus"] = stat_bonus(t["form"]["text"])
         branches, nodes = [], []
         for bi, bm in enumerate(heads):
@@ -528,7 +534,7 @@ def parse_trees(docs, fname, kind):
                 br = {"name": plain(bm.group(2)), "theme": plain(bm.group(3) or ""), "keystone": None}
                 if bm.group(4):
                     br["allKeys"] = True
-            elif web:
+            elif web or t.get("hands"):
                 br = {"name": plain(bm.group(1)), "theme": plain(bm.group(2) or ""), "keystone": None}
             else:
                 br = {"name": plain(bm.group(1)), "theme": plain(bm.group(2) or ""), "keystone": plain(bm.group(3)) if bm.group(3) else None}
@@ -553,7 +559,7 @@ def parse_trees(docs, fname, kind):
                 _need(n["type"] != "Upgrade" or n["upgrades"], where, f"the target of upgrade {n['name']}")
                 if n["type"] in ("Passive", "Interrupt", "Upgrade") and not side and own_form(head, t["form"]["name"], n):
                     n["own"] = True
-                if (web and bm.group(3) or t.get("wings") and bm.group(4)) and n["tier"] == 4:
+                if (web and bm.group(3) or t.get("wings") and bm.group(4) or t.get("hands")) and n["tier"] == 4:
                     n["keystone"] = True
                 if side and bm.group(4):
                     n["free"] = True  # given, not bought, once its needs are met
@@ -805,7 +811,7 @@ def link_trees(trees, fname_of, words=()):
                     if n["branch"] == bi and n.get("any"):
                         _need(sum(x["branch"] == n["any"]["b"] and x["tier"] <= n["tier"] for x in t["nodes"]) >= n["any"]["n"], where, f"enough nodes on the ring before {n['name']}")
                 continue
-            if (t.get("currents") or t.get("wings")) and not br["keystone"]:
+            if (t.get("currents") or t.get("wings") or t.get("hands")) and not br["keystone"]:
                 continue
             k = next((x for x in t["nodes"] if x["name"] == br["keystone"]), None)
             _need(k and k["branch"] == bi and k["tier"] == 4, where, f"the keystone of branch {br['name']}")
@@ -1048,7 +1054,7 @@ def _compact_layout(L, shapes, name=""):
     }
     if L.get("shape"):  # a tree with a picture of its own
         out.update(shape=L["shape"], look=shapes.css_vars(L["look"]), disc=L["disc"], names=L["names"], min=L["min"],
-                   wedges=L.get("wedges"), art=_art_link(L, name) if L["shape"] in ("figure", "flake", "slash", "oak", "rain") else L["art"], over=L["over"], marks=[[k, r(x), r(y)] for k, x, y in L["marks"]])
+                   wedges=L.get("wedges"), art=_art_link(L, name) if L["shape"] in ("figure", "flake", "slash", "chains", "bow", "eight", "oak", "rain") else L["art"], over=L["over"], marks=[[k, r(x), r(y)] for k, x, y in L["marks"]])
         if L.get("inside"):
             out["inside"] = L["inside"]
     return out

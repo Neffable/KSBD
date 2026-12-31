@@ -11,3 +11,4 @@
 ## Fixes
 - *Hardness*'s "Sink into the stone" (Diamond Soul) works in the app for characters you saved who know the Word Stone.
 - The Word-Smith's talents that help Words work in the app again. They stopped with the last Diamond Soul change.
+- *Turn the Point* (Empty Palms) can be used twice a fight at Tier V in the app again.
