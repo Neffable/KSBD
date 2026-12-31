@@ -265,7 +265,7 @@ The still centre. You stand where you are, let the foe swing with everything it 
 - **Enough.** Match or beat the wager, and the Strike hits that foe or another foe at Close to you, with no roll. You lose only what you staked above the wager.
 - **Too little.** You lose your whole stake, and the Strike hits you with no roll.
 
-**The rings.** Start with any ability on the outer ring. Any two on a ring open the next ring in, and any two keystones open the capstone.
+**The rings.** *The Circle* is the outermost ring, so learn it first. It opens every ability on the first ring inside it. Any two on a ring open the next ring in, and any two keystones open the capstone.
 
 ???+ info "Tree diagram"
 
@@ -273,7 +273,7 @@ The still centre. You stand where you are, let the foe swing with everything it 
 
     [Open it full size](tree-diagrams/pankrash-circle-fighting.svg).
 
-**Ring: The Outer Ring** (where everyone starts).
+**Ring: The First Ring** (where everyone starts, once they have the Form).
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -289,11 +289,11 @@ The still centre. You stand where you are, let the foe swing with everything it 
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| II | **Heavier Than It Looks** | Upgrade of *The Circle* | Any two of The Outer Ring | You can stake up to 2 more Flame on the Turn. |
-| II | **Into the Next One** | Upgrade of *The Circle* | Any two of The Outer Ring | When you turn a blow, a second foe at Close to you takes damage equal to your Tier. |
-| II | **Empty the Hand** | Upgrade of *The Circle* | Any two of The Outer Ring | Once a fight for each foe, when you turn a Strike made with a weapon, you keep the weapon: the foe is Disarmed. |
-| II | **False Opening** | Passive | Any two of The Outer Ring | The first time in a fight that you Press each foe while you're Still, you look wide open. If it Strikes you on its next turn, it wagers all its Flame. |
-| II | **Dedicated to Foolishness** | Upgrade of *The Circle* | Any two of The Outer Ring | When a Turn fails, you've learned something. The next time you could turn that foe's Strike, it shows you its wager before you stake. From Tier III, a Turn that fails also costs you only half of what you staked (rounded up). |
+| II | **Heavier Than It Looks** | Upgrade of *The Circle* | Any two of The First Ring | You can stake up to 2 more Flame on the Turn. |
+| II | **Into the Next One** | Upgrade of *The Circle* | Any two of The First Ring | When you turn a blow, a second foe at Close to you takes damage equal to your Tier. |
+| II | **Empty the Hand** | Upgrade of *The Circle* | Any two of The First Ring | Once a fight for each foe, when you turn a Strike made with a weapon, you keep the weapon: the foe is Disarmed. |
+| II | **False Opening** | Passive | Any two of The First Ring | The first time in a fight that you Press each foe while you're Still, you look wide open. If it Strikes you on its next turn, it wagers all its Flame. |
+| II | **Dedicated to Foolishness** | Upgrade of *The Circle* | Any two of The First Ring | When a Turn fails, you've learned something. The next time you could turn that foe's Strike, it shows you its wager before you stake. From Tier III, a Turn that fails also costs you only half of what you staked (rounded up). |
 
 **Ring: The Third Ring** (no way to knock you off it).
 

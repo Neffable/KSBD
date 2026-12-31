@@ -345,11 +345,11 @@ def _roomiest(lines, size, r1, r0, m, step):
 
 
 def _rings(t, tall, host):
-    w, h, cx, cy = (366, 520, 183, 236) if tall else (860, 1016, 430, 480)
+    w, h, cx, cy = (366, 454, 183, 186) if tall else (900, 1022, 450, 456)
     # each ring's outer and inner edge, the size of its names and its colour
-    bands = ([(178, 137, 9.6), (134.5, 97.5, 8.2), (95, 61.5, 8), (59, 26.5, 6.5)] if tall else
+    bands = ([(162.5, 124, 9), (121.5, 87.5, 7.8), (85, 56, 7.4), (53.5, 24.5, 5.9)] if tall else
              [(400, 305, 19.5), (299, 217, 16), (211, 138, 15), (132, 57, 12.2)])
-    fills, core, gap = ("#2f2419", "#3b2c1b", "#49361e", "#5d4420"), (24, 6) if tall else (52, 12.6), 1.2 if tall else 3
+    fills, core, gap = ("#2f2419", "#3b2c1b", "#49361e", "#5d4420"), (22, 5.7) if tall else (52, 12.6), 1.2 if tall else 3
     nodes, boxes, wedges, over = _nodes(t), {}, {}, ""
 
     def polar(r, a):
@@ -366,9 +366,10 @@ def _rings(t, tall, host):
         return (f"M{x - pw / 2 + r:.1f} {y - r:.1f}H{x + pw / 2 - r:.1f}A{r:.1f} {r:.1f} 0 0 1 {x + pw / 2 - r:.1f} {y + r:.1f}H{x - pw / 2 + r:.1f}"
                 f"A{r:.1f} {r:.1f} 0 0 1 {x - pw / 2 + r:.1f} {y - r:.1f}Z")
 
-    big, small = (12, 8.5) if tall else (19, 13)
-    fy = 24 if tall else 36
-    put("root", cx, fy, [nodes["root"]["name"]], big, pill(cx, fy, 118 if tall else 210, 26 if tall else 42), "#2f2419", "Form")
+    f1, f0, big = (181, 165, 11.5) if tall else (443, 406, 24)  # the Form is the ring round all the others
+    put("root", cx, cy - (f1 + f0) / 2 + (.6 if tall else 1.5), [nodes["root"]["name"]], big, "".join(
+        f"M{cx - q} {cy}A{q} {q} 0 1 {way} {cx + q} {cy}A{q} {q} 0 1 {way} {cx - q} {cy}Z" for q, way in ((f1, 1), (f0, 0))), "#5a3a14", "Form")
+    over += _text(cx, cy + (f1 + f0) / 2 + (3 if tall else 6), "START HERE", 8.5 if tall else 17, "#ffe2a6", halo="")
     for (first, names), (r1, r0, size), fill, roman in zip(RINGS, bands, fills, ROMAN[1:]):
         step = 360 / len(names)
         for i, (key, broken) in enumerate(names.items()):
@@ -382,13 +383,13 @@ def _rings(t, tall, host):
     q = core[0]
     put("cap", cx, cy, ["The Beetle", "and the", "Lion"] if tall else ["The Beetle", "and the Lion"], core[1],
         f"M{cx - q} {cy}A{q} {q} 0 1 1 {cx + q} {cy}A{q} {q} 0 1 1 {cx - q} {cy}Z", "#6d675c", "Capstone")
-    oy, ox, pw, ph = (482, 91, 158, 34) if tall else (960, 215, 290, 58)
+    oy, ox, pw, ph = (428, 91, 158, 34) if tall else (976, 225, 290, 58)
     for key, x in zip(OUTSIDE, (ox, w - ox)):
         put(key, x, oy + (5 if tall else 8), [key], 11 if tall else 17, pill(x, oy, pw, ph), "#14262d")
         over += _text(x, oy - (5 if tall else 9), "SECOND FORM · TIER II" if key == OUTSIDE[0] else "ONCE A FIGHT · TIER III", 7 if tall else 10.5, "#7fc4dd", halo="")
     over += _text(cx, oy - ph / 2 - (8 if tall else 14), "Outside the ring", 11.5 if tall else 17, "#7fc4dd", halo="")
 
-    art = _rect(0, 0, w, h, "#120e0c") + _circle(cx, cy, bands[0][0] + (3 if tall else 7), "#0c0907", f' stroke="#8a6a38" stroke-width="{1.5 if tall else 3}"')
+    art = _rect(0, 0, w, h, "#120e0c") + _circle(cx, cy, f1, "#0c0907")
     art += _path(f"M{ox + pw / 2} {oy}H{w - ox - pw / 2}", "#7fb4c9", 2 if tall else 3.5)
     return _result("rings", w, h, boxes, {}, [], art, over, wedges=wedges, min=0.62)
 
