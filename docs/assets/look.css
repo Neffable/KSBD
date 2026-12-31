@@ -715,6 +715,14 @@
   .kx-stylehero img { order: 0; width: min(100%, 17rem); margin-inline: auto; }
 }
 
+/* a page where the tree is the point: a low band, so the tree is on the first screen */
+.kx-stylehero--short .kx-wrap { padding-block: 0.8rem; }
+@media (min-width: 48em) {
+  .kx-stylehero--short .kx-wrap { grid-template-columns: minmax(0, 1fr) auto; }
+  .kx-stylehero--short img { width: auto; height: 7.2rem; }
+  .kx-stylehero--short p { margin-top: 0.3rem; }
+}
+
 .kx-nodes {
   display: grid;
   gap: 0.6rem;
@@ -742,6 +750,12 @@
   color: var(--kx-gilt);
 }
 [data-md-color-scheme="default"] .kx-node__tier { color: #7a5410; }
+/* a card in one of the tree's columns: the column's colour down its edge, and its name */
+.kx-node--col { overflow: hidden; }
+.kx-node--col::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: linear-gradient(var(--col) 50%, var(--col2) 50%); }
+.kx-node__col { color: var(--col); font-weight: 600; }
+[data-md-color-scheme="default"] .kx-node__col { color: color-mix(in srgb, var(--col) 50%, #000); }
+.kx-node.is-picked { border-color: var(--ksbd-link); box-shadow: 0 0 0 2px var(--ksbd-link); }
 .kx-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* The styles page: picture cards, each on its style's colour */
@@ -768,6 +782,8 @@
 @container (min-width: 1165px) { .ktree-map--wide.ktree-map--from1165 { display: block; } .ktree-map--tall.ktree-map--from1165 { display: none; } }
 .ktree-node { position: absolute; border-radius: 7px; cursor: pointer; }
 .ktree-node:hover { background: #ffffff14; box-shadow: 0 0 0 1.5px var(--ksbd-link-dark); }
+.ktree-node.is-near { box-shadow: 0 0 0 2px #f0dfb4; }
+.ktree-node.is-picked,
 .ktree-node[aria-expanded="true"],
 .ktree-node:focus-visible { box-shadow: 0 0 0 2.5px var(--ksbd-link-dark); outline: none; }
 .ktree-pop {
@@ -791,6 +807,20 @@
 .md-typeset.ktree-pop .ktree-pop__foot { display: flex; justify-content: space-between; align-items: center; margin: 0.4rem 0.8rem 0.5rem; font-size: 0.7rem; }
 .ktree-pop__foot button { padding: 0.35rem 0.7rem; border: 1px solid var(--kx-line); border-radius: 999px; color: inherit; font-size: 0.7rem; cursor: pointer; }
 .ktree-pop__foot button:hover { border-color: var(--ksbd-link); }
+/* the tree beside the text: it stays in view, whole, while the cards scroll past it */
+.ktree-side__title { margin-top: 1.6em; }
+.md-typeset .ktree-side__hint { margin: 0.4rem 0 0; font-size: 0.7rem; color: var(--kx-mute); text-align: center; }
+@media screen and (min-width: 76.25em) {
+  .ktree-side { --map: max(15rem, calc((100vh - 6.2rem) * 0.4018)); display: grid; grid-template-columns: var(--map) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 1.4rem; }
+  .ktree-side__map { grid-area: 1 / 1 / span 2 / 2; position: sticky; top: 3.2rem; align-self: start; max-height: calc(100vh - 3.6rem); overflow-y: auto; scrollbar-width: thin; }
+  .ktree-side__form { grid-area: 1 / 2; }
+  .ktree-side__text { grid-area: 2 / 2; }
+  .md-typeset .ktree-side__title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ktree-side__map > p { margin: 0; }
+  .ktree-side .ktree-map--tall { width: 100%; }
+  .ktree-side__form > h2:first-child { margin-top: 0; }
+  .ktree-side .kx-nodes { grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); }
+}
 .md-typeset .kx-node h3, .md-typeset #form-text, .md-typeset #capstone-text { scroll-margin-top: 4rem; }
 
 /* Paths and Disciplines (hooks/discipline_page.py): number tiles, the Path

@@ -425,7 +425,7 @@ WEB_BRANCH = re.compile(r"^\*\*Branch: (.+?)\*\*(?: \((.+?)\))?\.( Keystones at 
 # A companion art (styles.md#companion-arts): a small tree with a practice in
 # place of a Form, branches without keystones, one "Shared" part that hangs
 # under all of them, and a capstone that names what it needs.
-PRACTICE = re.compile(r"^\*\*Practice \(root\):\*\*\s+\*\*(.+?)\*\*(?: · ([A-Za-z +]+))?:\s*(.*)$", re.M)
+PRACTICE = re.compile(r"^\*\*Practice:\*\*\s+\*\*(.+?)\*\*(?: · ([A-Za-z +]+))?:\s*(.*)$", re.M)
 # Shivering Arrow is a bow (styles.md#the-drawn-bow): two hands, and every Tier IV ability of either is a keystone.
 HAND = re.compile(r"^\*\*Hand: (.+?)\*\*(?: \((.+?)\))?\. Keystones at Tier IV\.$", re.M)
 SIDE_BRANCH = re.compile(r"^\*\*(Branch|Shared): (.+?)\*\*(?: \((.+?)\))?\.( Both come free\.)?$", re.M)
@@ -473,14 +473,14 @@ def clans(body, where):
 
 
 def parse_trees(docs, fname, kind):
-    """A tree: a Form (root), three or more branches of nodes each listed in a table
+    """A tree: a Form, three or more branches of nodes each listed in a table
     (Tier | Node | Type | Needs | Effect) under a 'Branch:' line naming its
     keystone, and a Tier V capstone. Node names are the ids. A companion art
     has a practice and no keystones (see PRACTICE), and gets the kind "companion"."""
     text = read(docs, fname)
     trees = []
     for head, body in sections(text, 2):
-        fm = re.search(r"^\*\*Form \(root\):\*\*\s+\*\*(.+?)\*\*(?: \(stance\))?:\s*(.*)$", body, flags=re.M)
+        fm = re.search(r"^\*\*Form:\*\*\s+\*\*(.+?)\*\*(?: \(stance\))?:\s*(.*)$", body, flags=re.M)
         side = PRACTICE.search(body)
         if not fm and not side:
             continue
@@ -495,8 +495,8 @@ def parse_trees(docs, fname, kind):
         t["needs"] = plain(nm.group(1)) if nm else ""
         if not side:  # the heaviest armour its Form allows (styles.md#armour-in-a-form)
             am = re.search(r"^\*\*Armour:\*\* (None|Light|Any)\. (.+)$", body, flags=re.M)
-            _need(am, where, "the '**Armour:** None.', 'Light.' or 'Any.' line")
-            t["armour"], t["armourWhy"] = am.group(1), plain(am.group(2))
+            _need(am or "**Armour:**" not in body, where, "the '**Armour:** None.', 'Light.' or 'Any.' line")
+            t["armour"], t["armourWhy"] = (am.group(1), plain(am.group(2))) if am else ("Any", "")  # no line, no limit
         if side:
             _need(slot_ok(side.group(2)), where, "the practice's turn slot (Interrupt, say)")
             t["form"] = {"name": plain(side.group(1)), "text": plain(side.group(3)), "slot": side.group(2)}
@@ -626,10 +626,10 @@ def parse_trees(docs, fname, kind):
             rules["gmApproval"] = True
         if "passives and interrupts from your other styles don't work" in t["form"]["text"]:
             rules["alone"] = True  # Ki Rata: nothing from other trees works in this Form
-        m = re.search(r"root costs (\d+) XP", needs)
+        m = re.search(r"Form costs (\d+) XP", needs)
         if m:
             rules["rootCost"] = int(m.group(1))
-        m = re.search(r"root needs Tier (I+V?)", needs)
+        m = re.search(r"Form needs Tier (I+V?)", needs)
         if m:
             rules["rootTier"] = roman(m.group(1))
         m = re.search(r"humans and devils pay (\d+) XP more a node", needs)

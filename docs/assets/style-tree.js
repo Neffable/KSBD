@@ -91,15 +91,50 @@
       pressed = link && link === current ? link : null;
     }, true);
   });
-  document.querySelectorAll(".ktree-map .ktree-node").forEach(function (link) {
-    link.setAttribute("role", "button");
-    link.setAttribute("aria-haspopup", "dialog");
+  /* Beside the text (.ktree-side on a wide screen) the tree is a map of the page:
+     picking a node goes to its card and marks both, and pointing at a card
+     marks its node. No popup, since the card is already there to read. */
+  var side = document.querySelector(".ktree-side"), wide = window.matchMedia("(min-width: 76.25em)");
+  function beside() { return !!side && wide.matches; }
+  function cardOf(link) { var t = document.getElementById(link.hash.slice(1)); return t && (t.closest(".kx-node") || t); }
+  var links = document.querySelectorAll(".ktree-map .ktree-node");
+  function roles() {
+    links.forEach(function (link) {
+      if (beside()) { link.removeAttribute("role"); link.removeAttribute("aria-haspopup"); }
+      else { link.setAttribute("role", "button"); link.setAttribute("aria-haspopup", "dialog"); }
+    });
+  }
+  function unpick() {
+    document.querySelectorAll(".is-picked").forEach(function (x) { x.classList.remove("is-picked"); });
+  }
+  function pick(link) {
+    var card = cardOf(link);
+    unpick();
+    if (!card) return;
+    card.classList.add("is-picked");
+    links.forEach(function (x) { if (x.hash === link.hash) x.classList.add("is-picked"); });
+    var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    card.scrollIntoView({ block: "center", behavior: still ? "auto" : "smooth" });
+    history.replaceState(null, "", link.hash);
+  }
+  roles();
+  if (side) {
+    wide.addEventListener("change", function () { unpick(); if (pop.matches(":popover-open")) pop.hidePopover(); roles(); });
+    links.forEach(function (link) {
+      var card = cardOf(link);
+      if (!card) return;
+      card.addEventListener("pointerenter", function () { if (beside()) link.classList.add("is-near"); });
+      card.addEventListener("pointerleave", function () { link.classList.remove("is-near"); });
+    });
+  }
+  links.forEach(function (link) {
     link.addEventListener("keydown", function (e) {
       if (e.key === " ") { e.preventDefault(); link.click(); }
     });
     link.addEventListener("click", function (e) {
       if (e.ctrlKey || e.metaKey || e.shiftKey) return;
       e.preventDefault();
+      if (beside()) { pick(link); return; }
       var again = pressed === link;
       pressed = null;
       if (again) { if (pop.matches(":popover-open")) pop.hidePopover(); return; }

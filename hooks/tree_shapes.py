@@ -1195,7 +1195,7 @@ SWING_COLOURS = {"blue": "#7fb0dc", "purple": "#b79be0", "red": "#dd6457", "oran
 
 def _swings(t, tall, host):
     # one picture 1000 across. A phone gets the same one smaller, with only the names on the steel
-    W, H, k, u, dark, bone, gold = 1000, 2544, .366 if tall else 1, "wt" if tall else "ww", "#0b0606", "#cbb78f", "#dcb04c"
+    W, H, k, u, dark, bone, gold = 1000, 2488, .366 if tall else 1, "wt" if tall else "ww", "#0b0606", "#cbb78f", "#dcb04c"
     nodes, boxes, wedges, edges, needs = _nodes(t), {}, {}, [], {}
     R, tops, deep, form, cap = 1380, (1826, 1534, 1242, 950, 658, 312), (176, 176, 176, 176, 176, 214), 2054, (90, 100, 820, 150)
     A = math.asin(478 / R)
@@ -1256,7 +1256,7 @@ def _swings(t, tall, host):
         p, q = (500 + (c - 2) * 74, form + 48), at(0, ang(c + .5, 0), deep[0] + 9)
         art += arrow(p, q, bone)
         way("root", key, p, q)
-    bar, grip = form + 84, form + 230
+    bar, grip = form + 84, form + 204
     guard = f"M250 {bar - 16}C330 {bar + 6} 420 {bar - 4} 500 {bar - 4}S670 {bar + 6} 750 {bar - 16}L762 {bar + 30}C680 {bar + 50} 600 {bar + 44} 500 {bar + 44}S320 {bar + 50} 238 {bar + 30}Z"
     art += f'<path d="M462 {grip - 30}H538L532 {H - 84}H468Z" fill="#1d100f" stroke="{dark}" stroke-width="3"/>'
     for way_ in (1, -1):  # the cord round the grip, crossed over itself
@@ -1315,16 +1315,15 @@ def _swings(t, tall, host):
             raise ValueError(f"Sword Law: {key} must need one of the abilities that lead to it in SWINGS (hooks/tree_shapes.py): {', '.join(sorted(needs[key]))}")
 
     plate = lambda x, y, w, h: f"M{_d(x * k, y * k)}H{_n((x + w) * k)}V{_n((y + h) * k)}H{_n(x * k)}Z"
-    a, b, w, h = 270, form + 128, 460, 142
-    put("root", 500, b + (80 if tall else 72), 0, ["Law of Shape"], 50 if tall else 44, plate(a, b, w, h), "#120a0a", "Form")
+    a, b, w, h = 270, form + 128, 460, 88
+    put("root", 500, b + h / 2, 0, ["Law of Shape"], 50 if tall else 44, plate(a, b, w, h), "#120a0a", "Form")
     a, b, w, h = cap
     put("cap", 500, b + (54 if tall else 46), 0, ["The Nameless Technique"], 50 if tall else 45, plate(a, b, w, h), "#120a0a", "Capstone")
-    over += say(500, form + 163, "START HERE", 30 if tall else 21, gold, 700, 'letter-spacing="2" ')
     if tall:
         over += say(500, 40, "Step forward, or follow", 33, "#c9bca8", 500) + say(500, 80, "the swing the way it points.", 33, "#c9bca8", 500) + say(500, b + 118, "Tier V: any two from the last swing", 32, gold, 600)
     else:
         over += say(500, 42, "Six swings, back and forth, each a step further.", 27, "#c9bca8", 500) + say(500, 77, "Step forward, or follow the swing the way it points.", 27, "#c9bca8", 500)
-        over += say(500, form + 248, "the Form: hit harder, never hesitate", 22.5, "#c9bca8", 500) + say(500, b + 92, "one Strike, made only for killing", 25, "#c9bca8", 500) + say(500, b + 128, "Tier V. Any two from the last swing open it.", 23, gold, 600)
+        over += say(500, b + 92, "one Strike, made only for killing", 25, "#c9bca8", 500) + say(500, b + 128, "Tier V. Any two from the last swing open it.", 23, gold, 600)
     for j, (tone, s) in enumerate(zip(SWING_COLOURS.values(), SWING_PATHS)):
         x, y, z = 26, H - (212 if tall else 158) + j * (42 if tall else 30), 30 if tall else 19
         over += _rect(x, y - 2, 26, 5 if tall else 4, tone) + say(x + 38, y + z * .36, s.capitalize(), z, "#c9bca8", 500).replace('text-anchor="middle"', 'text-anchor="start"')
