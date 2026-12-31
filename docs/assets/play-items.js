@@ -630,7 +630,17 @@ window.KSBDItems = function (api) {
     });
     done(); return packOf(k).on.indexOf(it.id) >= 0 ? "on" : "bag";
   }
-  function prize(k, of) { var it = make("use:" + of); if (!it || !BASE[k] || packOf(k).items.length >= MAXITEMS) return false; both(function (P) { P(k).items.push(Object.assign({}, it)); }); done(); return true; }
+  function prize(k, of, kind) { var it = make((kind || "use") + ":" + of); if (!it || !BASE[k] || packOf(k).items.length >= MAXITEMS) return false; both(function (P) { P(k).items.push(Object.assign({}, it)); }); done(); return true; }
+  // what the arena's shop says about a weapon
+  function armSays(w) { var n = numbers(w); return [w.size + (w.ranged ? ", ranged" : ""), "+" + n.hit + " to hit, +" + n.edge + " damage"].concat(w.tags.length ? w.tags.join(", ") : [], w.kinds.length ? w.kinds.join(", ") + " attacks" : []).join(". "); }
+  // the relics it can sell this hero, with the power each wakes with, and the ones they have
+  function relicsFor(k, n) {
+    var p = packOf(k);
+    return D.relics.map(function (r) {
+      var it = p.items.filter(function (x) { return x.k === "relic" && x.of === r.name; })[0], g = it ? named(r.powers, (p.woke[it.id] || [])[0]) : suits(k, r, n) && gift1(k, r, n);
+      return it || g ? { name: r.name, great: r.rating > 2, says: r.item.charAt(0).toUpperCase() + r.item.slice(1) + ". " + r.material, wake: g ? g.name : "", text: g ? g.text : "", has: !!it, on: !!it && p.on.indexOf(it.id) >= 0 } : null;
+    }).filter(Boolean);
+  }
   // XP that went into relics: it stays behind with them, so a copy's original gets it back
   function sunk(k) { return -entries(k).reduce(function (n, e) { return n + (/^(Awakened|Put back to sleep: )/.test(e.w) ? e.n : 0); }, 0); }
   // the fight is over: what was used is gone
@@ -983,7 +993,7 @@ window.KSBDItems = function (api) {
     Object.keys(far.xp).forEach(function (k) { if (k.indexOf(pre) === 0 && far.xp[k].length) credit(k.slice(pre.length), (BASE[k] || {}).name, far.xp[k]); });
   }
 
-  return { D: D, op: op, ready: gripped, gives: function (h, o) { return gives(mainOf(h), o); }, lend: lend, numbers: numbers, offText: offText, gearSays: gearSays, mended: mended, rested: rested, goldTurn: goldTurn, goldCount: goldCount, goldEnd: goldEnd, chips: chips, limit: limit, regear: regear, wore: wore, late: late, arm: arm, settle: settle, boom: boom, ai: ai, html: html, over: over, click: click, pill: pill, awardBtn: awardBtn, share: share, arrive: arrive, give: give, offer: offer, fits: fits, says: function (of) { return (named(D.use, of) || {}).text || ""; }, trophy: trophy, takeTrophy: takeTrophy, suits: function (k, name, n) { var r = named(D.relics, name); return !!r && suits(k, r, n); }, fasts: fasts, prize: prize, most: MAXITEMS, icon: function (of) { return ICON[of] || "🎒"; },
+  return { D: D, op: op, ready: gripped, gives: function (h, o) { return gives(mainOf(h), o); }, lend: lend, numbers: numbers, offText: offText, gearSays: gearSays, mended: mended, rested: rested, goldTurn: goldTurn, goldCount: goldCount, goldEnd: goldEnd, chips: chips, limit: limit, regear: regear, wore: wore, late: late, arm: arm, settle: settle, boom: boom, ai: ai, html: html, over: over, click: click, pill: pill, awardBtn: awardBtn, share: share, arrive: arrive, give: give, offer: offer, fits: fits, says: function (of) { return (named(D.use, of) || {}).text || ""; }, trophy: trophy, takeTrophy: takeTrophy, suits: function (k, name, n) { var r = named(D.relics, name); return !!r && suits(k, r, n); }, fasts: fasts, prize: prize, armSays: armSays, relicsFor: relicsFor, most: MAXITEMS, icon: function (of) { return ICON[of] || "🎒"; },
     // why this one-use item is no good to them, or ""
     unfit: function (k, of) { return swallowed(of) && fasts(k) ? "Gave up Food" : ""; }, sunk: sunk, credit: credit, left: left, entries: entries, packOf: packOf, dress: dress, wearOf: wearOf,
     cleanItem: cleanItem, cleanItems: cleanItems, make: make, nameOf: nameOf, fullName: fullName, itemMenu: itemMenu, spells: SPELLS, cleanPack: cleanPack, cleanEntries: cleanEntries };

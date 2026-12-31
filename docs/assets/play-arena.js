@@ -19,7 +19,8 @@
  *
  * Every battle also pays guilders to each hero still standing, more for a boss or the harder gate, and more again for
  * winning in fewer rounds (coins()); a purse or a chest of them can be a gate's prize. purse is { hero: guilders }. The
- * shop (shopHtml, over the screen between battles) sells one-use items: UI.shop is the hero who's buying. A friend buys
+ * shop (shopHtml, over the screen between battles) sells one-use items, weapons, shields and relics
+ * (UI.shopTab says which are shown): UI.shop is the hero who's buying. A friend buys
  * for the heroes they play. Guilders stay in the arena.
  *
  * A run is a campaign run (play-campaign.js) with one scene, the next battle, and
@@ -74,6 +75,8 @@ window.KSBDArena = function (api, camp) {
   // what the shop asks, by the item's key in PRIZES or EXTRA; ASKS for one that isn't here. Rare ones aren't for sale (equipment.md)
   var EXTRA = { charge: "Black powder charge", wine: "Wine of Lam", talisman: "Paper talisman" }, ASKS = 15;
   var COSTS = { smoke: 10, wraps: 10, hook: 10, brew: 12, poison: 12, egg: 12, dust: 15, salts: 15, liar: 15, furnace: 15, wine: 15, fort: 20, net: 20, charge: 20, talisman: 25, word: 10, nail: 12, biscuit: 12, marbles: 12, tattle: 15, knot: 15, hush: 20 };
+  // weapons by size, a shield, and relics by rating: the great ones cost more. A battle pays about 17 with the bonus, a round about 95
+  var ARMS = { Light: 25, Medium: 30, Heavy: 35 }, SHIELD = 30, RELIC = 150, GREAT = 225;
   var PRIZES = {
     purse: "A purse of " + PURSE.purse + " guilders", chest: "A chest of " + PURSE.chest + " guilders",
     xp1: "+1 XP each", xp3: "+3 XP each", rest: "Full HP for everyone, as far as Wounds allow", wound: "One Wound healed for each hero", relic: "A relic for each hero",
@@ -154,6 +157,7 @@ window.KSBDArena = function (api, camp) {
       var h = a.heroes[k]; if (!KEY.test(k) || !isObj(h) || !isObj(h.build) || !isObj(h.snap) || !h.snap.name) return;
       var l = isObj(h.left) ? h.left : {};
       o.heroes[k] = { build: h.build, snap: h.snap, earned: h.earned === undefined ? undefined : int(h.earned, 0, 99999), up: h.up === true, left: { abilities: int(l.abilities, 0, 9), mastery: int(l.mastery, 0, 1) } };
+      if (armsOf(h.arms)) o.heroes[k].arms = h.arms;
       if (typeof h.own === "string" && h.own) { o.heroes[k].own = h.own.slice(0, 200); o.heroes[k].base = int(h.base, 0, 99999); if (isObj(h.from)) o.heroes[k].from = h.from; if (h.xpOnly === true) o.heroes[k].xpOnly = true; }
     });
     if (isObj(a.purse)) Object.keys(o.heroes).forEach(function (k) { if (int(a.purse[k], 0, 99999)) o.purse[k] = int(a.purse[k], 0, 99999); });
@@ -345,7 +349,13 @@ window.KSBDArena = function (api, camp) {
       wrong = "The character builder didn't open, so that couldn't be done. Check your connection and try again."; return false;
     }).then(function (ok) { api.render(); return ok; });
   }
-  function load(k, key) { link().xp = BAG.entries(key); return k.load(run().arena.heroes[key].build); }
+  // Each hero walks in with one plain light weapon: `arms` says which. The creator works the numbers out from it
+  // and leaves the build alone, so their own weapons, shield and relics are still on the sheet when the run ends.
+  // A hero from a run begun before 1 January 2027 has no `arms` and keeps what they came with.
+  var PLAIN = { blade: "Plain blade", staff: "Plain staff", hands: "Bare hands", bow: "Plain bow", gun: "Plain pistol", rings: "Plain throwing blades" };
+  function armsOf(x) { return typeof x === "string" && Object.prototype.hasOwnProperty.call(PLAIN, x) ? x : ""; }
+  // the character in the creator, armed for the arena, or as they are on the sheet if `own`
+  function load(k, key, own) { var h = run().arena.heroes[key]; link().xp = BAG.entries(key); link().arms = own ? "" : h.arms || ""; return k.load(h.build); }
   function put(key, p) {
     var r = run(); if (!r || !p || !p.snap) return;
     var h = r.arena.heroes[key]; h.build = p.build; h.snap = p.snap; h.left = p.todo;
@@ -405,7 +415,7 @@ window.KSBDArena = function (api, camp) {
     if (!h || theirs(k) !== from || wounds(k) >= 4) return "That hero isn't yours to spend for.";
     if (m.op === "get") {
       if (h.up || climbing()) return "The party is still climbing a Tier. Try again in a moment.";
-      set(from, "in"); reply({ key: k, n: a.n, hero: { build: h.build }, xp: BAG.entries(k) }); return "";
+      set(from, "in"); reply({ key: k, n: a.n, hero: { build: h.build, arms: h.arms }, xp: BAG.entries(k) }); return "";
     }
     if (m.op !== "put") return "";
     set(from, "");
@@ -421,7 +431,7 @@ window.KSBDArena = function (api, camp) {
   var lent = null;
   function fromHost(m) {
     if (!NET.guest || lent || !isObj(m.hero) || !isObj(m.hero.build)) return;
-    work("Opening the character builder…", function (k) { link().xp = Array.isArray(m.xp) ? m.xp : []; k.load(m.hero.build); lent = { key: String(m.key), n: +m.n, pack: null }; link().open = true; k.show(); }).then(function (ok) {
+    work("Opening the character builder…", function (k) { link().xp = Array.isArray(m.xp) ? m.xp : []; link().arms = armsOf(m.hero.arms); k.load(m.hero.build); lent = { key: String(m.key), n: +m.n, pack: null }; link().open = true; k.show(); }).then(function (ok) {
       if (ok && lent) showFrame(); else if (!ok) NET.arena({ op: "put", key: String(m.key), n: +m.n });
     });
   }
@@ -459,9 +469,10 @@ window.KSBDArena = function (api, camp) {
     return work("Opening the gates…", function (k) {
       ks.forEach(function (key) {
         var own = api.isCustom(key), t = own ? null : READY[HEROES[key].base || key], id = "c:ar-" + (own ? key.slice(2) : HEROES[key].base || key).replace(/[^\w-]/g, "").slice(0, 60), p;
+        link().arms = armsOf((UI.setup.arenaArms || {})[key]) || "auto";
         if (own) { xp[id] = BAG.entries(key); link().xp = xp[id]; p = k.load(buildOf(key)); on[id] = conv[key]; }
         else { link().xp = []; p = k.template(t[0], BASE[key].name); on[id] = t[1]; }
-        heroes[id] = { build: p.build, snap: p.snap, up: false, left: p.todo }; if (own) Object.assign(heroes[id], { own: key.slice(2), from: bare(buildOf(key)), base: +p.build.xpEarned || 0 }); seats[id] = was[key];
+        heroes[id] = { build: p.build, snap: p.snap, arms: armsOf(p.arms), up: false, left: p.todo }; if (own) Object.assign(heroes[id], { own: key.slice(2), from: bare(buildOf(key)), base: +p.build.xpEarned || 0 }); seats[id] = was[key];
       });
       camp.leave();
       UI.setup.convOn = UI.setup.convOn || {}; Object.keys(on).forEach(function (id) { if (on[id]) UI.setup.convOn[id] = on[id]; else delete UI.setup.convOn[id]; });
@@ -521,7 +532,7 @@ window.KSBDArena = function (api, camp) {
     if (s.tier > o.snap.tier) g.lines.push("Tier " + ROMAN[o.snap.tier] + " to Tier " + ROMAN[s.tier]);
     if (xp) g.lines.push("+" + xp + " XP earned, with " + Math.max(0, BAG.left(k) + BAG.sunk(k)) + " left to spend");
     [["New: ", fresh(s.abil, o.snap.abil).concat(fresh(b.words, was.words), fresh(b.workings, was.workings))], ["New talents: ", fresh(talents(b), talents(was))], ["Deepened: ", fresh(b.deep, was.deep)], ["Raised: ", raised(b.attributes, was.attributes).concat(raised(b.actions, was.actions), raised(b.merits, was.merits))], ["Mastery: ", fresh([b.mastery].concat(b.masteries || []), [was.mastery].concat(was.masteries || [])).filter(Boolean)]].forEach(function (x) { if (x[1].length) g.lines.push(x[0] + x[1].join(", ")); });
-    if (["loadout", "form", "weapon", "armour", "armourTag", "consumables"].some(function (f) { return b[f] !== undefined && was[f] !== undefined && JSON.stringify(sorted(b[f])) !== JSON.stringify(sorted(was[f])); })) g.lines.push("The Form, loadout and gear they have in the run");
+    if (["loadout", "form", "weapon", "armour", "armourTag", "consumables"].some(function (f) { return b[f] !== undefined && was[f] !== undefined && JSON.stringify(sorted(b[f])) !== JSON.stringify(sorted(was[f])); })) g.lines.push("The Form, loadout and gear on the copy's sheet");
     return g.lines.length ? g : null;
   }
   function unsaved() { return climbing() ? [] : keys().filter(gains); }
@@ -543,7 +554,7 @@ window.KSBDArena = function (api, camp) {
           BAG.credit(o.id, g.name, [{ a: rec.a, n: g.xp, t: rec.at, w: "From the arena" }]);
           Object.assign(h, { own: o.id, base: t, xpOnly: true });
         } else {
-          var p = load(c, k), sunk = BAG.sunk(k), b = bare(Object.assign({}, o.build, p.build));
+          var p = load(c, k, true), sunk = BAG.sunk(k), b = bare(Object.assign({}, o.build, p.build));
           if (sunk) { b.xpEarned = (+b.xpEarned || 0) + sunk; p.snap.xpLeft = (+p.snap.xpLeft || 0) + sunk; }
           KEEPS.forEach(function (f) { if (o.build[f] !== undefined) b[f] = copy(o.build[f]); });
           b = bare(b); rec.made = b; u[o.id] = rec; store(UNDO, u);
@@ -655,10 +666,24 @@ window.KSBDArena = function (api, camp) {
   function introHtml() {
     var no = lacking(), up = team().filter(function (k) { return HEROES[k].base && HEROES[k].T > 1; }), own = team().some(api.isCustom);
     return '<h3>2. The arena</h3><div class="kpc"><h2 class="kpc-title">The arena</h2><div class="kpc-prose"><p>Fight your way through five rounds to the Ring of Power, where Solomon David waits. Draw one drop of his blood and you win. Then stop there, or fight on until your whole party falls.</p></div>' +
-      "<ul class=\"kpar-rules\"><li><b>Choose your gate.</b> Each battle has two, with different foes and a prize. The harder one pays better.</li>" + (UI.setup.mode === "solo" ? "<li><b>Once a round, a swarm.</b> Both gates hold three or four weak foes, with a fifth of the usual HP and no damage bonus.</li>" : "") + "<li><b>Between battles:</b> a short rest, and XP you can spend at once. HP climbs to the next quarter, and Wounds stay.</li><li><b>Every fifth battle is a boss.</b> Then comes a long rest: full HP, and one Wound cleared. Each hero also takes a relic to keep for the run, all of them different. A hero alone picks one of two.</li><li><b>Every battle pays XP</b> like a whole session: " + PAY + " each, and " + BOSSPAY + " for a boss. Heroes climb a Tier when they've earned enough.</li><li><b>Every battle pays guilders</b> to spend on one-use items in the shop, and more the fewer rounds it takes you to win.</li><li><b>Each round is harder</b> than the one before.</li></ul>" +
+      "<ul class=\"kpar-rules\"><li><b>Choose your gate.</b> Each battle has two, with different foes and a prize. The harder one pays better.</li>" + (UI.setup.mode === "solo" ? "<li><b>Once a round, a swarm.</b> Both gates hold three or four weak foes, with a fifth of the usual HP and no damage bonus.</li>" : "") + "<li><b>Between battles:</b> a short rest, and XP you can spend at once. HP climbs to the next quarter, and Wounds stay.</li><li><b>Every fifth battle is a boss.</b> Then comes a long rest: full HP, and one Wound cleared. Each hero also takes a relic to keep for the run, all of them different. A hero alone picks one of two.</li><li><b>Every battle pays XP</b> like a whole session: " + PAY + " each, and " + BOSSPAY + " for a boss. Heroes climb a Tier when they've earned enough.</li><li><b>Every battle pays guilders</b> to spend in the shop on one-use items, weapons and relics, and more the fewer rounds it takes you to win.</li><li><b>Each round is harder</b> than the one before.</li></ul>" +
       '<p class="kp-hint">' + (own ? "<b>A copy of " + esc(team().filter(api.isCustom).map(function (k) { return HEROES[k].name; }).join(" and ")) + " goes in.</b> The original stays as it is. You can save what the copy gains to it later, during the run or when it ends." : "The arena uses copies. Your one-off fights and campaigns keep their own Wounds and XP.") + (up.length ? " Quick-start heroes all start at Tier I here." : "") + "</p>" +
+      (team().length ? armsHtml() : "") +
       (no.length ? '<p class="kpf-warn">⚠ ' + esc(no.map(function (k) { return HEROES[k].name; }).join(", ")) + (no.length > 1 ? " were" : " was") + ' saved before the arena was built, so it can\'t level them yet. Open them once in the <a href="' + esc(api.creator) + '">character creator</a> and come back.</p>' : "") + status() + undoHtml() + bestHtml(5) + "</div>";
   }
+  function armsHtml() {
+    var on = UI.setup.arenaArms || {};
+    return '<h4>What they walk in with</h4><p class="kp-hint">One plain light weapon each. Their own weapons, shields and relics wait outside and are theirs again after the run. Armour stays on. Anything better is bought in the shop or won at the gates.</p><ul class="kpar-arms">' + team().map(function (k) {
+      var v = armsOf(on[k]);
+      return "<li><label><b>" + esc(HEROES[k].name) + '</b> <select data-arms="' + esc(k) + '"><option value="">Closest to their own</option>' + Object.keys(PLAIN).map(function (x) { return '<option value="' + x + '"' + (v === x ? " selected" : "") + ">" + PLAIN[x] + "</option>"; }).join("") + "</select></label></li>";
+    }).join("") + "</ul>";
+  }
+  root.addEventListener("change", function (ev) {
+    var k = ev.target.dataset && ev.target.dataset.arms; if (!k) return;
+    UI.setup.arenaArms = UI.setup.arenaArms || {};
+    if (armsOf(ev.target.value)) UI.setup.arenaArms[k] = ev.target.value; else delete UI.setup.arenaArms[k];
+    api.saveSetup();
+  });
   function introGo() { return '<button type="button" class="kp-btn kp-main" data-campgo data-arena="start"' + (busy || !team().length || lacking().length ? " disabled" : "") + ">Enter the arena</button>"; }
   // the drawn icons and crests are the app's; the rules page does without
   var GAME = api.APP && window.KSBDGame || {}, HUE = window.KSBDIcons && window.KSBDIcons.hue || {};
@@ -792,25 +817,50 @@ window.KSBDArena = function (api, camp) {
     var alone = (NET.guest ? Object.keys((theirRun || {}).heroes || {}).filter(function (k) { return !theirRun.heroes[k].out; }) : run() ? standing() : []).length === 1;
     return ITEMS.filter(function (x) { return RARE.indexOf(x) < 0 && !(alone && TEAM.indexOf(x) >= 0); }).concat(Object.keys(EXTRA)).map(function (x) { var n = PRIZES[x] || EXTRA[x]; return { id: x, name: n, says: BAG.says(n), cost: COSTS[x] || ASKS }; }).filter(function (x) { return x.says; }).sort(function (a, b) { return a.cost - b.cost || a.name.localeCompare(b.name); });
   }
+  function armsList() {
+    return BAG.D.weapons.map(function (w) { return { id: "w:" + w.name, name: w.name, k: "weapon", cost: ARMS[w.size] || ARMS.Medium, says: BAG.armSays(w), ic: w.kinds.indexOf("Bow") >= 0 ? "bow-arrow" : w.tags.indexOf("Gun") >= 0 ? "musket" : w.ranged ? "thrown-daggers" : w.kinds.indexOf("Bladed") >= 0 ? "katana" : w.kinds.length ? "brass-knuckles" : "crossed-swords" }; })
+      .concat({ id: "w:Shield", name: "Shield", k: "shield", cost: SHIELD, says: "Goes in your other hand: +1 Defense", ic: "shield" });
+  }
+  // how many heroes are in the run and standing, here or on a friend's screen, and the relics that are taken
+  function crew() { return NET.guest ? Object.keys(theirRun.heroes).filter(function (k) { return HEROES[k] && !theirRun.heroes[k].out; }) : standing(); }
+  // the relics this hero can buy: as with trophies, ones that help them in the arena's fights, and nobody has two of the same.
+  // The ones they have stay on the list, and the ones waiting to be picked as trophies aren't for sale
+  function relicList(k) {
+    var ks = crew(), off = NET.guest ? (theirRun.trophies || []).map(function (t) { return t.name; }) : run().arena.trophy;
+    ks.forEach(function (q) { if (q !== k) off = off.concat(HEROES[q].relic || [], BAG.packOf(q).items.map(function (it) { return it.of; })); });
+    return BAG.relicsFor(k, ks.length).filter(function (r) { return r.has || off.indexOf(r.name) < 0; }).map(function (r) { return Object.assign(r, { id: "r:" + r.name, k: "relic", cost: r.great ? GREAT : RELIC, ic: "gems" }); }).sort(function (a, b) { return (b.has ? 1 : 0) - (a.has ? 1 : 0) || a.cost - b.cost || a.name.localeCompare(b.name); });
+  }
+  function wares(k, tab) { return tab === "arms" ? armsList() : tab === "relics" ? relicList(k) : shelf(); }
   // why this hero can't buy it, or ""
-  function noBuy(k, x) { var short = x.cost - purseOf(k); return BAG.unfit(k, x.name) || (BAG.packOf(k).items.length >= BAG.most ? "Bag full" : short > 0 ? short + " short" : ""); }
+  function noBuy(k, x) { var short = x.cost - purseOf(k); return (x.k ? "" : BAG.unfit(k, x.name)) || (BAG.packOf(k).items.length >= BAG.most ? "Bag full" : short > 0 ? short + " short" : ""); }
   function buy(k, id) {
-    var x = shelf().filter(function (y) { return y.id === id; })[0], a = run().arena, no; if (!x || !shopOpen() || standing().indexOf(k) < 0) return "The shop is shut.";
+    var a = run().arena, x, no; if (!shopOpen() || standing().indexOf(k) < 0) return "The shop is shut.";
+    x = wares(k, /^w:/.test(id) ? "arms" : /^r:/.test(id) ? "relics" : "use").filter(function (y) { return y.id === id; })[0];
+    if (!x || x.has) return x ? HEROES[k].name + " has it already." : "That isn't for sale any more.";
     no = noBuy(k, x); if (no) return HEROES[k].name + " can't buy " + x.name + ": " + no.toLowerCase() + ".";
-    if (!BAG.prize(k, x.name)) return HEROES[k].name + "'s bag has no room.";
+    if (x.k === "relic" ? !BAG.takeTrophy(k, x.name, standing().length) : !BAG.prize(k, x.name, x.k)) return HEROES[k].name + "'s bag has no room.";
     a.purse[k] = purseOf(k) - x.cost; api.saveSetup(); return "";
   }
   function shopBtn(k, n) { return btn("shop", ic("coins") + " Shop · " + n, "kp-sm kpar-shopb", ' data-id="' + esc(k) + '" aria-label="' + esc((HEROES[k] || {}).name + ": shop, " + many(n, "guilder")) + '"'); }
   function shopHtml() {
     var ks = buyers(), k = UI.shop; if (!k) return "";
     if (ks.indexOf(k) < 0) { UI.shop = null; return ""; }
-    var n = purseOf(k), its = BAG.packOf(k).items;
+    var n = purseOf(k), p = BAG.packOf(k), its = p.items, tab = UI.shopTab || "use", h = HEROES[k], held = (h.off || {}).id, able = (h.offs || []).map(function (o) { return o.id; });
+    var words = { use: "One-use items for " + h.name + ". Up to three go into a fight, and the rest wait in the bag.", arms: h.name + " has: " + BAG.gearSays(h) + " Some abilities need one kind of weapon, such as Bladed, so check before you change.", relics: "Relics that can help " + h.name + " here. Each comes with one power awake, and you can awaken more with XP, in the bag. The first relic is free to attune to. Each one more costs 1 starting Flame." }[tab];
+    // a weapon or a shield they've bought: into a hand, or out of it
+    function grips(x) {
+      var l = its.filter(function (it) { return it.k === x.k && it.of === x.name; }), on = l.filter(function (it) { return p.on.indexOf(it.id) >= 0; })[0], off = l.filter(function (it) { return it.id === held; })[0], free = l.filter(function (it) { return it !== on && it !== off; }), next = free.filter(function (it) { return able.indexOf(it.id) >= 0; })[0];
+      function g(what, it, t) { return btn("hold", t, "kp-sm", ' data-id="' + esc(it.id) + '" data-v="' + what + '" aria-label="' + esc(t + ": " + x.name) + '"'); }
+      if (!l.length) return "";
+      return '<div class="kp-row">' + (on ? '<span class="kp-pill kp-good">In hand</span>' : "") + (off ? '<span class="kp-pill kp-good">In the other hand</span>' : "") + (x.k === "weapon" && !on && (free[0] || off) ? g("on", free[0] || off, "Wield") : "") + (next && !off ? g("hand", next, x.k === "shield" ? "Hold it" : "In the other hand") : "") + (on ? g("off", on, "Put away") : off ? g("empty", off, "Put away") : "") + "</div>";
+    }
     return '<div class="kp-modal kp-tools kpar-shop" role="dialog" aria-modal="true" aria-label="The shop"><div class="kp-mbox"><div class="kpar-shoph"><h3>The shop</h3><b class="kpar-coin">' + ic("coins") + " " + many(n, "guilder") + "</b></div>" +
       (ks.length > 1 ? '<div class="kp-row" role="group" aria-label="Who is buying">' + ks.map(function (q) { return btn("shopfor", esc(HEROES[q].name) + " · " + purseOf(q), "kp-sm" + (q === k ? " kp-on" : ""), ' data-id="' + esc(q) + '" aria-pressed="' + (q === k) + '"'); }).join("") + "</div>" : "") +
-      '<p class="kp-hint">One-use items for ' + esc(HEROES[k].name) + ". Up to three go into a fight, and the rest wait in the bag. Guilders are only good here, until the run ends.</p>" + (shopSaid ? '<p class="kpar-said" role="status">' + esc(shopSaid) + "</p>" : "") +
-      '<ul class="kpar-shelf">' + shelf().map(function (x) {
-        var no = noBuy(k, x), has = its.filter(function (it) { return it.of === x.name; }).length;
-        return '<li class="' + (no ? "kpar-no" : "") + '"><div><b>' + BAG.icon(x.name) + " " + esc(x.name) + "</b>" + (has ? ' <span class="kp-pill kp-good">' + has + " in the bag</span>" : "") + '<p>' + esc(x.says) + '.</p></div><button type="button" class="kp-btn' + (no ? "" : " kp-main") + '" data-arena="buy" data-id="' + esc(x.id) + '" aria-label="' + esc("Buy " + x.name + " for " + x.cost + " guilders" + (no ? ": " + no : "")) + '"' + (no || busy ? " disabled" : "") + ">" + ic("coins") + " " + x.cost + (no ? "<small>" + esc(no) + "</small>" : "") + "</button></li>";
+      '<div class="kp-row" role="group" aria-label="What to look at">' + [["use", "One-use items"], ["arms", "Weapons"], ["relics", "Relics"]].map(function (t) { return btn("shoptab", t[1], t[0] === tab ? "kp-on" : "", ' data-id="' + t[0] + '" aria-pressed="' + (t[0] === tab) + '"'); }).join("") + "</div>" +
+      '<p class="kp-hint">' + esc(words) + " Guilders are only good here, until the run ends.</p>" + (shopSaid ? '<p class="kpar-said" role="status">' + esc(shopSaid) + "</p>" : "") +
+      '<ul class="kpar-shelf">' + wares(k, tab).map(function (x) {
+        var no = x.has ? "" : noBuy(k, x), has = x.k === "relic" ? 0 : its.filter(function (it) { return it.of === x.name && it.k === (x.k || "use"); }).length;
+        return '<li class="' + (no ? "kpar-no" : "") + '"><div><b>' + (x.k ? ic(x.ic) : BAG.icon(x.name)) + " " + esc(x.name) + "</b>" + (has ? ' <span class="kp-pill kp-good">' + has + " in the bag</span>" : "") + '<p>' + esc(x.says) + ".</p>" + (x.wake ? "<p><b>" + esc(x.wake) + ".</b> " + esc(x.text) + "</p>" : "") + (x.k === "weapon" || x.k === "shield" ? grips(x) : "") + "</div>" + (x.has ? '<span class="kp-pill kp-good">' + (x.on ? "Attuned" : "In the bag") + "</span></li>" : '<button type="button" class="kp-btn' + (no ? "" : " kp-main") + '" data-arena="buy" data-id="' + esc(x.id) + '" aria-label="' + esc("Buy " + x.name + " for " + x.cost + " guilders" + (no ? ": " + no : "")) + '"' + (no || busy ? " disabled" : "") + ">" + ic("coins") + " " + x.cost + (no ? "<small>" + esc(no) + "</small>" : "") + "</button></li>");
       }).join("") + '</ul><div class="kp-row kp-toolend">' + btn("shopshut", "Done", "kp-main") + "</div></div></div>";
   }
   // drawn over the setup screen, and a friend's screen, each time either is
@@ -897,9 +947,15 @@ window.KSBDArena = function (api, camp) {
     if (what === "open") open();
     else if (busy) return;
     else if (what === "shop" || what === "shopfor") { UI.shop = b.dataset.id; shopSaid = ""; if (what === "shop") shopTop = 0; shopFind = what === "shop" ? "" : '[data-arena="shopfor"][data-id="' + UI.shop + '"]'; api.render(); }
+    else if (what === "shoptab") { UI.shopTab = b.dataset.id; shopSaid = ""; shopTop = 0; shopFind = '[data-arena="shoptab"][data-id="' + UI.shopTab + '"]'; api.render(); }
+    else if (what === "hold") {
+      var v = b.dataset.v, m = { op: v === "empty" ? "hand" : v, k: UI.shop, id: v === "empty" ? "none" : b.dataset.id };
+      shopFind = '[data-arena="hold"][data-id="' + b.dataset.id + '"]';
+      if (NET.guest) NET.bag(m); else { shopSaid = BAG.op(m); api.render(); }
+    }
     else if (what === "shopshut") shutShop();
     else if (what === "buy") {
-      shopFind = '[data-arena="buy"][data-id="' + b.dataset.id + '"]';
+      shopFind = '[data-arena="buy"][data-id="' + b.dataset.id.replace(/["\\]/g, "\\$&") + '"]';
       if (NET.guest) NET.arena({ op: "buy", key: UI.shop, item: b.dataset.id });
       else { shopSaid = buy(UI.shop, b.dataset.id); api.render(); }
     }
@@ -935,7 +991,7 @@ window.KSBDArena = function (api, camp) {
 
   return { floor: function (i) { return floorMap(FLOORS[i]); }, run: run, tune: tune, clean: clean, register: register, over: over, climb: climb, picking: picking, introHtml: introHtml, introGo: introGo, setupHtml: setupHtml, goHtml: goHtml, overHtml: overHtml, partyHtml: partyHtml, lobby: lobby, note: note, open: open, start: start, stale: stale, gains: gains, saveBack: saveBack, putBack: putBack, spendFor: spendFor, standing: standing, wave: wave, ready: ready, budget: budget, busy: function () { return busy; },
     fromFriend: fromFriend, fromHost: fromHost, cut: cut, guestHero: guestHero, guestReady: guestReady,
-    shopOver: shopOver, shelf: shelf, buy: buy, coins: coins, purseOf: purseOf,
+    shopOver: shopOver, shelf: shelf, wares: wares, buy: buy, coins: coins, purseOf: purseOf,
     pick: pick, trophy: trophy, vote: vote, count: count, voting: voting, ringNow: ringNow,
     // one of its heroes, as friends' browsers need it
     snapOf: function (k) { var r = run(); return r && r.arena.heroes[k] ? r.arena.heroes[k].snap : null; }, isKey: function (k) { return KEY.test(k); } };

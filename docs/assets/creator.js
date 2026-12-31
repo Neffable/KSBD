@@ -248,7 +248,8 @@
       // for play mode's bags: what they carry, where their own relic is, and the XP they can spend
       kit: S.consumables.slice(0, 6), relicPw: ownedRelicPowers().map(function (p) { return p.name; }), relicTrait: relicMaterial() ? relicMaterial().name + " trait" : "",
       relicAt: artifactRating() < 2 ? "" : S.weapon.relic ? "weapon" : S.relicArmour ? "armour" : relicHeld() || "worn",
-      hands: 1, off: Object.assign({}, handNow(), { name: handText() ? (handNow().k === "weapon" ? S.hand.name || "Second weapon" : handText()) : "" }), kinds: S.weapon.kinds.slice(), // what's in the other hand: Def and atags count it, gear doesn't name it relicsOther: Math.max(0, +S.relicsOther || 0), wpnRelic: !!S.weapon.relic, armRelic: !!S.relicArmour,
+      hands: 1, off: Object.assign({}, handNow(), { name: handText() ? (handNow().k === "weapon" ? S.hand.name || "Second weapon" : handText()) : "" }), kinds: S.weapon.kinds.slice(), // what's in the other hand: Def and atags count it, gear doesn't name it
+      relicsOther: Math.max(0, +S.relicsOther || 0), wpnRelic: !!S.weapon.relic, armRelic: !!S.relicArmour,
       xpLeft: xpLeft(), xpGot: S.xpGot.slice(), born: +S.born || 0, burden: burdenDots(), gave: takers().map(gaveNow).filter(Boolean), clan: clanNow() ? clanNow().name : "", wealth: +(S.merits.Resources || 0),
       halo3: d.halo.name + ": " + d.halo.text, sig: d.signature.name, sigText: d.signature.text, sigSlot: d.signature.slot || "",
       conv: S.convictions.filter(Boolean).join(" · "), saved: Date.now(),
@@ -3084,7 +3085,7 @@
 
   function panelGear() {
     var E = D.equipment, art = artifactRating(), maxTags = S.weapon.relic ? 3 : 2, h = "";
-    var w = '<div class="kc-grid2"><label class="kc-field"><span>Name</span><input data-k="wname" value="' + esc(S.weapon.name) + '" placeholder="e.g. a broken heirloom sword"></label>' +
+    var w = (ARENA && ARENA.arms ? '<p class="kc-hint">This gear waits outside the arena. For the run ' + esc(S.name) + " has one plain light weapon, what they buy in the shop and what they win, so a change to a weapon, shield or relic here does nothing until it's over. Don't spend XP on their own relic now. Armour does count.</p>" : "") + '<div class="kc-grid2"><label class="kc-field"><span>Name</span><input data-k="wname" value="' + esc(S.weapon.name) + '" placeholder="e.g. a broken heirloom sword"></label>' +
       '<label class="kc-field"><span>Or start from a sample</span><select data-act="sample">' + opt("", "Sample weapons…", true);
     E.samples.forEach(function (s, i) { w += opt(i, s.name + " · " + s.size + " · " + s.tags.join(", "), false); });
     w += "</select></label></div>";
@@ -4184,10 +4185,31 @@
   // ------------------------------------------------------------ the arena
   // ARENA is the link play-arena.js leaves on the page around this frame. It gets
   // the functions below, and after every change the build and its numbers.
+  // The arena lets each hero in with one plain light weapon (play-arena.js): { name, ranged, kinds, tags }
+  var ARMS = {
+    blade: ["Plain blade", false, "Bladed"], staff: ["Plain staff", false, ""], hands: ["Bare hands", false, "Unarmed"],
+    bow: ["Plain bow", true, "Bow"], gun: ["Plain pistol", true, "", "Gun"], rings: ["Plain throwing blades", true, "Bladed"]
+  };
+  // the one nearest to their own weapon
+  function nearestArms() {
+    var w = S.weapon, is = function (k) { return w.kinds.indexOf(k) >= 0; };
+    return w.ranged ? mainTag("Gun") ? "gun" : is("Bladed") ? "rings" : "bow" : is("Unarmed") ? "hands" : is("Bladed") ? "blade" : "staff";
+  }
+  // who they are with it, their own weapons, shield and relics left outside. The build isn't touched
+  function armedSnapshot(k) {
+    var own = S, w = ARMS[k], left = xpLeft(), snap;
+    try {
+      S = Object.assign({}, own, { weapon: { name: w[0], size: "Light", ranged: w[1], tags: w[3] ? [w[3]] : [], kinds: w[2] ? [w[2]] : [], relic: false }, hand: noHand(), relicArmour: false, relicsOther: 0, merits: Object.assign({}, own.merits, { Artifact: 0 }) });
+      snap = playSnapshot();
+    } finally { S = own; }
+    if (snap) { snap.xpLeft = left; snap.relic = ""; }
+    return snap;
+  }
   function arenaPack() {
     var b = Object.assign({}, S); ["tab", "portrait", "play"].forEach(function (k) { delete b[k]; });
     var free = Math.max(0, freeAbilities() - takenAbilities().length);
-    return { build: b, snap: playSnapshot(), todo: { xp: Math.max(0, xpLeft()), abilities: free, mastery: S.tier >= 4 && !S.mastery ? 1 : 0 } };
+    var arms = ARENA.arms === "auto" ? nearestArms() : Object.prototype.hasOwnProperty.call(ARMS, ARENA.arms) ? ARENA.arms : "";
+    return { build: b, arms: arms, snap: arms ? armedSnapshot(arms) : playSnapshot(), todo: { xp: Math.max(0, xpLeft()), abilities: free, mastery: S.tier >= 4 && !S.mastery ? 1 : 0 } };
   }
   function arenaSave() { if (ARENA.open) ARENA.saved(arenaPack()); }
   // level-up mode from the start: XP earned is written down before the Tier can change what it defaults to
@@ -4222,7 +4244,7 @@
     disc(S).abilities.forEach(function (a) { if (!S.abilities[a.name] && !abilityBlock(a)) offer(3, 1, SLOT_TYPES[a.type], function () { S.abilities[a.name] = newAbility(); }); });
     talentsToBuy().forEach(function (q) { var m = S.abilities[q[0]]; offer(talentPrice(m, m.talents.length + 1) - talentPrice(m, m.talents.length), m.talents.length ? 0.5 : 1, false, function () { m.talents.push(q[1]); m.talents.sort(); }); });
     if (S.tier >= 5 && S.mastery) takenAbilities().forEach(function (a) { if (!hasMastery(a.name) && !masteryWhy(a.name)) offer(MASTERY_COST, 4, false, function () { S.masteries.push(a.name); }); });
-    if (artifactRating() >= 2) relicPowers().forEach(function (p) { if (!hasRelicPower(p.name) && p.custom === undefined && !relicGate(p)) offer(p.tier === 1 && !relicGift() ? 0 : relicCost(p), p.tier, SLOT_TYPES[p.type], function () { S.relic.powers.push(p.name); }); });
+    if (artifactRating() >= 2 && !(ARENA && ARENA.arms)) relicPowers().forEach(function (p) { if (!hasRelicPower(p.name) && p.custom === undefined && !relicGate(p)) offer(p.tier === 1 && !relicGift() ? 0 : relicCost(p), p.tier, SLOT_TYPES[p.type], function () { S.relic.powers.push(p.name); }); });
     return out;
   }
   function arenaSpend() {
