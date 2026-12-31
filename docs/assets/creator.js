@@ -77,7 +77,7 @@
       web: 1, newWeb: false, // the Shadow Arts as a web, and whether to say so (see newWeb)
       roads: 1, newRoads: false, // Pilgrim Fist as roads that split, and whether to say so (see newRoads)
       sea: 1, newSea: false, // Crashing Wave as currents, and whether to say so (see newSea)
-      point: 1, newPoint: false, // Ki Rata as a point, and whether to say so (see newPoint)
+      point: 2, newPoint: false, // Ki Rata as a point (2: with 30 abilities), and whether to say so (see newPoint)
       wings: 1, newWings: false, // Krayu Mat as a way out, and whether to say so (see newWings)
       fire: 1, newFire: false, // Demon Flips the Cart as one climbing fire, and whether to say so (see newFire)
       wall: 1, newWall: false, // Head of John as a cracking wall, and whether to say so (see newWall)
@@ -134,7 +134,7 @@
     if (s.web !== 1) b.web = 0; // the same for the Shadow Arts, a little later that day (see newWeb)
     if (s.roads !== 1) b.roads = 0; // saved before 30 December 2026: normalize() lets a pilgrim choose their road again
     if (s.sea !== 1) b.sea = 0; // and a beggar of the Crashing Wave theirs (newSea)
-    if (s.point !== 1) b.point = 0; // and a Ki Rata fighter theirs (newPoint)
+    if (s.point !== 2) b.point = 0; // and a Ki Rata fighter theirs (newPoint)
     if (s.wings !== 1) b.wings = 0; // and an angel of Krayu Mat theirs (newWings)
     if (s.fire !== 1) b.fire = 0; // and a Demon Flips the Cart theirs (newFire)
     if (s.wall !== 1) b.wall = 0; // and a Head of John theirs (newWall)
@@ -403,8 +403,6 @@
   // place of a Form: it works beside any Form, and you can learn only one.
   function isSide(t) { var tr = tree(t); return !!tr && tr.kind === "companion"; }
   function sideArt() { return Object.keys(S.nodes).filter(function (t) { return isSide(t) && has(t, "root"); })[0] || ""; }
-  // ...unless your Form stands alone (Ki Rata)
-  function standsAlone() { var tr = S.form && tree(formTree(S.form)); return !!tr && !!(tr.rules || {}).alone; }
   function keystones(t) { return tree(t).nodes.filter(function (n) { return n.keystone && has(t, n.name); }).length; }
   // Pankrash has rings in place of branches, and Twenty Five Purities eyes (hooks/creator_data.py)
   function ringOwned(t, b) { return tree(t).nodes.filter(function (n) { return n.branch === b && has(t, n.name); }).length; }
@@ -657,12 +655,15 @@
   }
 
   // The same day Ki Rata's branches became a funnel that narrows to a point. The same again, and no other tree needs
-  // anything from it either.
+  // anything from it either. And again on 1 January 2027, when it grew from 20 abilities to 30.
   function newPoint() {
-    if (S.point === 1) return;
-    S.point = 1;
+    if (S.point === 2) return;
+    S.point = 2;
     S.newPoint = (S.nodes[KIRATA] || []).some(function (id) { return id !== "root"; });
-    [S.nodes, S.adv && S.adv.base && S.adv.base.nodes].forEach(function (ns) { if (ns && ns[KIRATA]) ns[KIRATA] = ns[KIRATA].filter(function (id) { return id === "root"; }); });
+    [S.nodes, S.adv && S.adv.base && S.adv.base.nodes].forEach(function (ns) {
+      if (ns && ns[KIRATA]) ns[KIRATA] = ns[KIRATA].filter(function (id) { return id === "root"; });
+      if (ns && ns[MEET.name]) ns[MEET.name] = ns[MEET.name].filter(function (id) { return id !== "Wings on the Breath"; }); // it needs one of theirs
+    });
   }
 
   // The same day Krayu Mat became an angel coming out of its armour. An angel from before keeps the Form and what
@@ -1906,7 +1907,6 @@
   // Form you aren't in and what speaks of something only its own Form has ("own": Drift, Miles).
   function travelling() {
     var ft = S.form && tree(formTree(S.form)) ? formTree(S.form) : "", out = [];
-    if (ft && (tree(ft).rules || {}).alone) return out; // Ki Rata stands alone
     Object.keys(S.nodes).forEach(function (t) {
       if (t === MEET.name) S.nodes[t].forEach(function (id) { // some work in one style's Form only; upgrades of a Form are part of it (formMore)
         var m = nodeOf(t, id); if (m && m.type !== "Upgrade" && (!m.form || m.form === ft)) out.push({ tree: t, node: m, tag: nodeTag(t, m) });
@@ -2125,7 +2125,6 @@
     if (!formOptions().length) w.push(["todo", "Learn at least one Form (a martial style, or a subject of the Art)."]);
     var heavy = formOptions().filter(function (f) { return !formFits(f); });
     if (heavy.length) w.push([S.form ? "warn" : "todo", armourWeight().name + " armour is too heavy for " + heavy.map(function (f) { return formInfo(f).name + " (" + limitText(armourLimit(f)) + ")"; }).join(", ") + (S.form ? "." : ". You have no stance to fight in: change your armour on the Gear step, or learn another Form.")]);
-    if (sideArt() && standsAlone()) w.push(["warn", formInfo(S.form).name + " stands alone: " + sideArt() + " doesn't work while you're in it."]);
     if (isVatra()) w.push(["warn", "Subjects of two colours make you a vatra: a second Will, and a Taboo."]);
     if (artOpen() && !S.implement && !keyRank()) w.push(["todo", "Pick your implement on the Art step."]);
     artColours().forEach(function (c) { if (needsRoad(c) && !roadOf(c)) w.push(["todo", "Say where your " + c + " Art came from, on the Art step."]); });
@@ -2654,7 +2653,7 @@
         "An ability that needs two styles is under Where Styles Meet, above the list of styles.",
         "An upgrade improves an ability you own and never takes a loadout slot." + (asList ? "" : " It's the small box in or beside that ability."),
         "A Stance node is a second Form for its tree. It never takes a loadout slot, and you pick the one you start in on the Stances & loadout step.",
-        "A companion art is a small tree that works in any Form except Ki Rata's. You can learn one."
+        "A companion art is a small tree that works in any Form. You can learn one."
       ].concat(x.lines.length ? ["Spent so far: " + x.lines.join(" · ") + "."] : []).map(function (l) { return "<li>" + esc(l) + "</li>"; }).join("") + "</ul></details>";
     if (viewTree === MEET.name) return '<div class="kc-trees">' + list + '<div class="kc-tmain">' + mobile + panelMeet(free) + "</div></div>";
     var t = tree(viewTree), block = treeBlock(t);
@@ -2671,7 +2670,7 @@
     if (t.name === PILGRIM && S.newRoads) v += '<div class="kc-needs kc-respread"><b>Pilgrim Fist has new roads</b><p>Its roads split now and never join up again, so this character can choose their way again. They keep Road Stance, and the XP they spent on the rest is back.</p>' + chip(false, "newroads", "", "Got it") + "</div>";
     if (t.name === PANKRASH && S.newRings) v += '<div class="kc-needs kc-respread"><b>Pankrash opens by touch now</b><p>Start on the outer ring of abilities, then learn only what touches something you know. This character has forgotten what doesn\u2019t fit, and the XP they spent on it is back.</p>' + chip(false, "newrings", "", "Got it") + "</div>";
     if (t.name === CRASHING && S.newSea) v += '<div class="kc-needs kc-respread"><b>Crashing Wave has currents now</b><p>Each ability opens the ones it flows into, and in a fight it works once your Depth is as low as its Tier. This character can choose their way down again: they keep Rising Tide, and the XP they spent on the rest is back.</p>' + chip(false, "newsea", "", "Got it") + "</div>";
-    if (t.name === KIRATA && S.newPoint) v += '<div class="kc-needs kc-respread"><b>Ki Rata narrows to a point now</b><p>Start anywhere on the top row, and any two abilities side by side open the one between them. This character can choose their way down again: they keep Single Point, and the XP they spent on the rest is back.</p>' + chip(false, "newpoint", "", "Got it") + "</div>";
+    if (t.name === KIRATA && S.newPoint) v += '<div class="kc-needs kc-respread"><b>Ki Rata has grown</b><p>Some abilities have been split in two and some are new. Start anywhere on the top row, and any two abilities side by side open the one between them. This character can choose their way down again: they keep Single Point, and the XP they spent on the rest is back.</p>' + chip(false, "newpoint", "", "Got it") + "</div>";
     if (t.name === KRAYU && S.newWings) v += '<div class="kc-needs kc-respread"><b>Krayu Mat is a way out of the armour now</b><p>Climb the middle, one stage at a time, and each stage opens the two wings beside it. Aguray Mat goes the other way, down into your own soul. This angel can choose their way again: they keep Resplendent Soul and anything another style needs, and the XP they spent on the rest is back.</p>' + chip(false, "newwings", "", "Got it") + "</div>";
     if (t.name === CARTS && S.newFire) v += '<div class="kc-needs kc-respread"><b>Demon Flips the Cart is one climbing fire now</b><p>Start with any of the five flames at the bottom, and each one lights the flames its tips touch. This character can choose their way up again: they keep Kindled Flesh, and the XP they spent on the rest is back.</p>' + chip(false, "newfire", "", "Got it") + "</div>";
     if (t.name === JOHN && S.newWall) v += '<div class="kc-needs kc-respread"><b>Head of John is a cracking wall now</b><p>Start a crack from any of the three studs, and each ability opens the ones its cracks run on to. This character can choose their way up again: they keep Studded Skull, and the XP they spent on the rest is back.</p>' + chip(false, "newwall", "", "Got it") + "</div>";
@@ -2814,7 +2813,7 @@
       var cross = (n.needs || []).some(function (g) { return g.some(function (a) { return a.t; }); });
       h += '<button type="button" class="kc-mnode ' + q.state + cls + sel + '" style="left:' + b[0] + "px;top:" + b[1] + "px;width:" + b[2] + "px;height:" + b[3] + 'px"' +
         attrs("sel", k, ' data-t="' + esc(t.name) + '"') + ' title="' + esc(n.name + ": " + n.text) + '">' +
-        '<span class="k">' + esc(k === "root" ? q.kind + (n.slot ? " · " + n.slot : "") : k === "cap" ? "Capstone" : (n.keystone ? "Keystone · " : "") + n.type) + (n.type === "Active" || k === "cap" && n.slot ? " · " + slotOf(n) : "") + (n.cost ? " · " + n.cost + " Flame" : "") + "</span>" +
+        '<span class="k">' + esc(k === "root" ? q.kind + (n.slot ? " · " + n.slot : "") : k === "cap" ? "Capstone" : (n.keystone ? "Keystone · " : "") + n.type) + (n.type === "Active" || k === "cap" && n.slot ? " · " + slotOf(n) : "") + (n.cost ? " · " + n.cost + (n.costPlus ? "+" : "") + " Flame" : "") + "</span>" +
         "<b>" + esc(n.name) + "</b>" + needBox(n) + (cross ? '<span class="x">+ another tree</span>' : "") + "</button>";
     });
     Object.keys(L.chips).forEach(function (k) {
@@ -2831,7 +2830,7 @@
     var id = selNode.id, sq = nodeState(t, id, free), sn = sq.n;
     var btn = sq.own ? '<button type="button" class="kc-btn"' + attrs("node", id, ' data-t="' + esc(t.name) + '"') + blocked(sq.lock) + ">" + lockMark(sq.lock) + "Forget it</button>"
       : '<button type="button" class="kc-btn primary"' + attrs("node", id, ' data-t="' + esc(t.name) + '"') + blocked(sq.gate) + ">Learn it" + (sq.cost ? " (" + sq.cost + " XP)" : "") + "</button>";
-    var card = '<div class="kc-msel ' + sq.state + '"' + kwin(t.name) + '><div class="kc-node-k">' + typeBadge(sq.kind) + slotBadge(sn) + (sn.keystone ? '<span class="kc-keytag">Keystone</span>' : "") + (sn.cost ? '<span class="kc-flame">' + sn.cost + " Flame</span>" : "") + needBox(sn) + "</div>" +
+    var card = '<div class="kc-msel ' + sq.state + '"' + kwin(t.name) + '><div class="kc-node-k">' + typeBadge(sq.kind) + slotBadge(sn) + (sn.keystone ? '<span class="kc-keytag">Keystone</span>' : "") + (sn.cost ? '<span class="kc-flame">' + sn.cost + (sn.costPlus ? "+" : "") + " Flame</span>" : "") + needBox(sn) + "</div>" +
       "<b>" + esc(sn.name) + "</b>" + (sn.upgradesName ? '<span class="kc-node-u">of ' + esc(sn.upgradesName) + "</span>" : "") + sq.needs +
       '<p class="kc-node-t">' + ruleLines(sn.text) + "</p>" + '<div class="kc-msel-f"><span class="kc-node-f">' + esc(sq.foot) + "</span>" + btn + "</div></div>";
     mapCard = card;  // also shown in the page's right column on wide screens
@@ -2921,7 +2920,7 @@
   function nodeBtn(t, id, free, cls) {
     var q = nodeState(t, id, free), n = q.n, own = q.own, gate = q.gate, lock = q.lock, kind = q.kind, needs = q.needs, state = q.state, foot = q.foot;
     return '<button type="button" class="kc-node ' + state + " " + cls + '"' + attrs("node", id, ' data-t="' + esc(t.name) + '"') + ' aria-pressed="' + own + '"' + blocked(gate || lock) +
-      '><span class="kc-node-k">' + typeBadge(kind) + slotBadge(n) + (n.keystone ? '<span class="kc-keytag">Keystone</span>' : "") + (n.cost ? '<span class="kc-flame">' + n.cost + " Flame</span>" : "") + needBox(n) + "</span><b>" + esc(n.name) + "</b>" +
+      '><span class="kc-node-k">' + typeBadge(kind) + slotBadge(n) + (n.keystone ? '<span class="kc-keytag">Keystone</span>' : "") + (n.cost ? '<span class="kc-flame">' + n.cost + (n.costPlus ? "+" : "") + " Flame</span>" : "") + needBox(n) + "</span><b>" + esc(n.name) + "</b>" +
       (n.upgradesName ? '<span class="kc-node-u">of ' + esc(n.upgradesName) + "</span>" : "") + needs + '<span class="kc-node-t">' + ruleLines(n.text) +
       '</span><span class="kc-node-f">' + esc(foot) + "</span></button>";
   }
@@ -3278,7 +3277,7 @@
         put(ax.name, ax.type + (ax.cost ? " · " + ax.cost + " Flame" : "") + " · " + artSub(ax), artText(ax), ax.type, slotOf(ax));
       } else {
         var m2 = /^t:(.+):([^:]+)$/.exec(id), t = m2[1], n = nodeInfo(t, m2[2]);
-        put(n.name, n.type + (n.cost ? " · " + n.cost + " Flame" : "") + " · " + t, withUps(n.text, upsOf(t, m2[2])), n.type, slotOf(n), n.weapon);
+        put(n.name, n.type + (n.cost ? " · " + n.cost + (n.costPlus ? "+" : "") + " Flame" : "") + " · " + t, withUps(n.text, upsOf(t, m2[2])), n.type, slotOf(n), n.weapon);
       }
     });
     var others = formsWorn().filter(function (f) { return f !== S.form; });
@@ -3298,13 +3297,13 @@
       if (x.node.type === "Upgrade") return;
       put(x.node.name, x.node.type + " · " + x.tree, withUps(x.node.text, upsOf(x.tree, x.node.name)), x.node.type, slotOf(x.node), x.node.weapon);
     });
-    // A companion art works in any Form but one that stands alone (styles.md#companion-arts).
+    // A companion art works in any Form (styles.md#companion-arts).
     var side = sideArt();
-    if (side && !standsAlone()) S.nodes[side].forEach(function (id) {
+    if (side) S.nodes[side].forEach(function (id) {
       var n = nodeInfo(side, id);
       if (id === "root") put(n.name, "Practice · " + side, withUps(n.text, upsOf(side, "root")), n.slot, n.slot);
       else if (id === "cap") put(n.name, "Capstone · " + side, n.text, n.slot ? "Active" : "Passive", n.slot);
-      else if (n.type !== "Upgrade") put(n.name, n.type + (n.cost ? " · " + n.cost + " Flame" : "") + " · " + side, withUps(n.text, upsOf(side, id)), n.type, slotOf(n));
+      else if (n.type !== "Upgrade") put(n.name, n.type + (n.cost ? " · " + n.cost + (n.costPlus ? "+" : "") + " Flame" : "") + " · " + side, withUps(n.text, upsOf(side, id)), n.type, slotOf(n));
     });
     var af = artForm(S.form);
     if (af) {
@@ -3518,7 +3517,7 @@
     }
     // Interrupt and statuses
     h += '<section class="kc-pcard"><header><h3>This turn</h3></header><div class="kc-prow">' + pb("intr", P.intr ? "Interrupt used ✓" : "Interrupt ready", P.intr ? "used" : "ready") + "</div>" +
-      '<h4 class="kc-ph4">Statuses on you</h4><div class="kc-pchips">' + (hilted() ? '<span class="kc-pb on" title="' + esc(HILT_SAYS) + '">Poison of the Hilt</span>' : "") + STATUSES.map(function (x) { return pb("status:" + x, esc(x), P.statuses.indexOf(x) >= 0 ? "on" : ""); }).join("") + "</div></section>";
+      '<h4 class="kc-ph4">Statuses on you</h4><div class="kc-pchips">' + (hilted() ? '<span class="kc-pb on" title="' + esc(HILT_SAYS) + '">Poison of the Hilt</span>' : "") + (formTree(S.form) === KIRATA ? '<span class="kc-pb on" title="It breaks if you\'re Dazed, Stunned or lose a clash of wills. Your Ki Rata abilities stop working until the start of your next turn, and you\'re Exposed.">Total Concentration</span>' : "") + STATUSES.map(function (x) { return pb("status:" + x, esc(x), P.statuses.indexOf(x) >= 0 ? "on" : ""); }).join("") + "</div></section>";
     // Techniques, in the order you need them
     function item(it, tick) {
       var key = it.name, done = !!P.once[key];
@@ -3693,7 +3692,7 @@
       h += "<h4>" + esc(t) + (formTree(S.form) === t ? " (current Form" + (formStance(S.form) ? ": " + formStance(S.form) : "") + ")" : "") + "</h4>";
       S.nodes[t].slice().sort(nodeOrder(t)).forEach(function (id) {
         var n = nodeInfo(t, id);
-        h += card(n.name, n.type + (n.upgradesName ? " of " + n.upgradesName : "") + (n.cost ? ", " + n.cost + " Flame" : "") + (n.branch ? " · " + n.branch : ""), n.text, slotOf(n), n.weapon);
+        h += card(n.name, n.type + (n.upgradesName ? " of " + n.upgradesName : "") + (n.cost ? ", " + n.cost + (n.costPlus ? "+" : "") + " Flame" : "") + (n.branch ? " · " + n.branch : ""), n.text, slotOf(n), n.weapon);
       });
     });
     if (clanNow()) h += "<h4>" + esc(clanNow().name) + " clan</h4>" + card(clanNow().title, "Obsession, in Clan Initiate", clanSteps(clanNow()).join(" "));
@@ -4184,7 +4183,7 @@
     var out = [], left = xpLeft(), free = freeRootTree(), full = loadoutCandidates().length >= LOADOUT_MAX;
     function offer(cost, tier, slot, buy) { if (cost <= left) out.push({ rank: tier * 2 + (slot && full ? -6 : 0) + Math.random() * 4, buy: buy }); }
     Object.keys(S.nodes).forEach(function (t) {
-      var tr = tree(t); if (!tr || t === MEET.name || !has(t, "root") || t === PURITIES || (tr.rules || {}).alone) return;
+      var tr = tree(t); if (!tr || t === MEET.name || !has(t, "root") || t === PURITIES || (tr.rules || {}).gmApproval) return;
       tr.nodes.map(function (n) { return n.name; }).concat(tr.capstone ? "cap" : []).forEach(function (id) {
         if (has(t, id) || nodeGate(t, id)) return;
         var n = id === "cap" ? { tier: 5 } : nodeOf(t, id);
