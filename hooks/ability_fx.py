@@ -274,7 +274,7 @@ TRIG_WHAT = {"heap", "contempt", "flame", "halo", "haloTo", "vig", "hp", "drain"
              "wise", "points", "readFoe", "sheathe", "doom", "def", "freeRush", "store", "perch", "bell", "orbit", "unhide", "sate", "starve", "calm", "bargain", "miles", "steps", "win", "drift", "hide", "bite", "hurtNear", "poem", "passVertigo", "eyeClear"}
 GIVE = {"nextBoon", "vig", "def", "flame", "hp", "act", "clear", "rescue", "halo", "clearSt", "press", "strike", "swap", "conceal", "half", "armor", "zero", "fetch", "skin", "step", "hymn"}
 SELF = {"act", "clear", "steady", "ward", "onestone", "flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt", "gate", "sheathe", "stepCut", "bloom", "bowl",
-        "plant", "beg", "calm", "contempt", "drift", "undying", "cursed", "vanish", "sink", "feed", "mount", "snatch", "hide", "burn", "nextHit", "nextDmg", "strikeBoon", "wound"}
+        "plant", "beg", "calm", "contempt", "drift", "undying", "cursed", "vanish", "feed", "mount", "snatch", "hide", "burn", "nextHit", "nextDmg", "strikeBoon", "wound"}
 ATK_OK = {"weight", "leapIn", "fist", "blast", "flat", "halo6", "take", "kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boons", "hit", "pierce", "ignGuard", "ignScale", "ignCover",
           "reach", "push", "mult", "wagerMult", "adv", "noClash", "auto", "steal", "st", "edgeFrom", "declared", "guardDrop", "turnDmg",
           "after", "area", "half", "mainFull", "sunder", "hatred", "drain", "gain", "noInt", "move", "slay",
@@ -318,7 +318,7 @@ COND_OK = {"declared", "tMocked", "tMissedMe", "overhead", "bloodied", "tBloodie
            "mySt", "tWise", "tRead", "aFirst", "tAtkUs", "tJudged", "voice", "walls", "fromHigh", "noAtkLast", "hurt", "knows", "mateClose", "staff", "iron", "blade", "vert", "spun", "speed", "rode2", "ride", "slip", "mounted", "beat", "beatNow",
            "hunt", "huntGuilty", "takeable", "adrift", "crash", "drift", "beast", "claws", "winded", "hitBlood", "hideLow", "hideUp", "tBitten", "savage", "focused", "winged", "breath", "tSundered",
            "shown", "burnt", "isPress", "moreFlame", "depth", "lit", "fuel", "noFuel", "threw", "clarity", "eye", "stoodLast", "unmarked",
-           "fresh", "mateAt", "tFlame", "clan", "foeNew", "packOn"}  # The Shadow Arts: a trick nobody here has seen, a foe your partner is on too
+           "fresh", "mateAt", "tFlame", "clan", "foeNew", "packOn", "word"}  # The Shadow Arts: a trick nobody here has seen, a foe your partner is on too
 
 
 def conds_ok(cs):
@@ -1249,11 +1249,7 @@ LINKS = [
     (r"\+3 Armor while active, but your Strikes deal half damage", [P("armor", n=3, **iff("form:Gem Skin")), P("halfOut", n=1, on="strike", **iff("form:Gem Skin"))]),
     (r"Turning the skin off, or back on, is free, once on each of your turns, before you attack", tag("gemToggle")),
     (r"Changing to Gem Skin from another Form, or away from it, still costs an action", "note"),
-    (r"You can't be Dazed or Pacified while in Gem Skin", P("immune", st=["Dazed", "Pacified"], **iff("form:Gem Skin"))),
-    (r"You also can't be given Hatred while in Gem Skin", P("immune", st=["Hatred"], **iff("form:Gem Skin"))),
     (r"You can't be pushed while in Gem Skin", P("immune", st=["push"], **iff("form:Gem Skin"))),
-    (r"You and allies at Close can't be pushed or knocked Prone while you're in Gem Skin",
-     [P("immune", st=["push", "Prone"], **iff("form:Gem Skin")), P("immune", st=["push", "Prone"], aura=0, **iff("form:Gem Skin"))]),
     (r"If you win a clash of wills while in Gem Skin, your wager costs 2 less Flame", P("trig", on="clashWin", what="keep", n=2, **iff("form:Gem Skin"))),
     # Pilgrim Fist and songs
     (r"Regain HP equal to your Tier at the end of each fight|Heal on the Road heals your Tier x 2", STORY_LINE),

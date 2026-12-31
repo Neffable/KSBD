@@ -103,7 +103,7 @@ OWN_WORDS = {
     "Twenty Five Purities Path": r"\bClarity\b|\bthe eye\b|\bclear moment\b|\bStill Water\b",
 }
 # ...and these, which name such a thing but do something without it too
-OWN_NOT = {"Kettle Body", "High Ground Always", "Fingertip Push", "Nowhere to Hide"}
+OWN_NOT = {"Kettle Body", "Thirty Thousand Years", "High Ground Always", "Fingertip Push", "Nowhere to Hide"}
 
 
 def own_form(tree, form, node):
@@ -412,7 +412,7 @@ def parse_disciplines(docs):
 
 TYPES = ("Passive", "Active", "Interrupt", "Gambit", "Upgrade", "Stance")
 COUNTS = {"one": 1, "two": 2, "three": 3, "four": 4}
-BRANCH = re.compile(r"^\*\*(?:Branch|Arm): (.+?)\*\*(?: \((.+?)\))?\. Keystone \*\*(.+?)\*\*\.$", re.M)
+BRANCH = re.compile(r"^\*\*(?:Branch|Arm|Face): (.+?)\*\*(?: \((.+?)\))?\. Keystone \*\*(.+?)\*\*\.$", re.M)
 # The Shadow Arts is a web (styles.md#the-web): a ring of tricks with no keystone, then
 # parts where every Tier IV ability is one. "Moth clan" in a Needs cell is the clan you're in.
 WEB_BRANCH = re.compile(r"^\*\*Branch: (.+?)\*\*(?: \((.+?)\))?\.( Keystones at Tier IV\.)?$", re.M)
@@ -498,8 +498,10 @@ def parse_trees(docs, fname, kind):
         else:
             t["form"] = {"name": plain(fm.group(1)), "text": plain(fm.group(2))}
             heads = list((WEB_BRANCH if web else BRANCH).finditer(body))
-            if "\n**Arm: " in body:
-                t["flake"] = True  # Flying Snow's snowflake (styles.md#the-snowflake): a ring joins its arms, so its needs go round
+            if "\n**Arm: " in body or "\n**Face: " in body:
+                # Flying Snow's snowflake (styles.md#the-snowflake), where a ring joins the arms, and Diamond Soul's shard
+                # (#the-shard), where a facet opens those beside it: their needs go round
+                t["flake"] = True
             if not heads and CURRENT.search(body):
                 heads = list(CURRENT.finditer(body))
                 t["currents"] = True
@@ -773,7 +775,7 @@ def link_trees(trees, fname_of, words=()):
                         _need(a["n"] in [x["name"] for x in other["nodes"]], where,
                               f"the node '{a['n']}' that {n['name']} needs")
                         if other is t:
-                            _need(tiers[a["n"]] <= n["tier"], where, f"a prerequisite of {n['name']} at or below its Tier")
+                            _need(t.get("flake") or tiers[a["n"]] <= n["tier"], where, f"a prerequisite of {n['name']} at or below its Tier")
                     a["t"] = None if other is t else other["name"]
                     if not a["t"]:
                         ids.add(a["n"])
