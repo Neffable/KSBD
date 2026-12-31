@@ -40,7 +40,7 @@ The feather was given, not taken, and it has never forgiven anyone. Pulling it o
 
 ### A Universal War standard
 
-*Great relic: medium spear, Reach, Piercing, with a banner of a dead demiurge's host. Made of war-relic iron. Resonates with the Belligerent Knight.*
+*Great relic: medium spear, Piercing, Defensive, with a banner of a dead demiurge's host. Made of war-relic iron. Resonates with the Belligerent Knight.*
 
 Carried at the head of an army that crossed a hundred universes, and planted in the ruins of each. Its demiurge is long dead, but the spear still wants a host behind it.
 
@@ -57,7 +57,7 @@ Carried at the head of an army that crossed a hundred universes, and planted in 
 
 ### The Wall's tower shield
 
-*Great relic: a tower shield and short spear (light weapon, Shield, Reach). Made of deed-steel. Resonates with the Wall of Throne.*
+*Great relic: a tower shield and short spear (light weapon, Shield, Defensive). Made of deed-steel. Resonates with the Wall of Throne.*
 
 A plain shield that stood in the same gate for so long that the gate started to remember it. Every dent is a night someone didn't get through.
 
@@ -199,7 +199,7 @@ A monk carried it from door to door for sixty years and never once asked for any
 
 ### A teacher's staff of notches
 
-*Great relic: medium staff, Balanced, Reach. Made of heartsblood. Resonates with the Master.*
+*Great relic: medium staff, Balanced, Defensive. Made of heartsblood. Resonates with the Master.*
 
 The first teacher cut it from a tree they had planted as a child. Every student who held it left a notch, and there are a great many notches.
 
@@ -451,7 +451,7 @@ Relics of the Hells, the Undying Lords, and the cults of the Seven.
 
 ### A devil-bound chain
 
-*Relic: light weapon, Hooked, Paired, Reach. Made of devil-bound iron. Resonates with the Shadeside Knife.*
+*Relic: light weapon, Hooked, Paired. Made of devil-bound iron. Resonates with the Shadeside Knife.*
 
 A length of black chain with a devil pinned inside it by vacus needles. The devil talks. It wants out, and it will help you if helping is the shortest way there.
 
@@ -466,7 +466,7 @@ A length of black chain with a devil pinned inside it by vacus needles. The devi
 
 ### A chain-blade of the Count
 
-*Relic: a medium spear tipped with a chainsaw, Reach. Made of war-relic iron. Resonates with the Demiurge cult Creed.*
+*Relic: a medium spear tipped with a chainsaw, Chopping. Made of war-relic iron. Resonates with the Demiurge cult Creed.*
 
 "IA! IA! Sharpen your chain-blades!" The priests who keep the Grand Dragon's vault carry these, and are promoted when the priest above them dies.
 

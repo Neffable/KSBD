@@ -196,7 +196,7 @@ window.KSBDItems = function (api) {
   }
   function numbers(w) {
     var s = named(D.sizes, w.size) || D.sizes[1], t = function (n) { return w.tags.indexOf(n) >= 0 ? 1 : 0; };
-    return { edge: s.edge + t("Two-handed") + t("Gun") - t("Shield"), Def: t("Shield"), hit: s.hit, reach: w.ranged ? (t("Flame") || t("Scattershot") ? 1 : w.size === "Light" ? 2 : 3) : t("Reach"), balanced: t("Balanced") };
+    return { edge: s.edge + t("Two-handed") + t("Gun") - t("Shield"), Def: t("Shield"), hit: s.hit, reach: w.ranged ? (t("Flame") || t("Scattershot") ? 1 : w.size === "Light" ? 2 : 3) : 0, balanced: t("Balanced") };
   }
   function armorAdd(weight) { var a = named(D.armour, weight); return a ? a.armor : 0; }
   function bonus(h, x, sign) {

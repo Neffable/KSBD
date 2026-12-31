@@ -328,7 +328,7 @@ def reference():
 <div class="panel">{h("Gambits", "roll to hit · on a miss, lose 1 Flame")}{table([
         ("Feint 2", "Exposed. Uses your Press"),
         ("Shove 3", "Push one band. Smashing weapon: 2 Flame"),
-        ("Unhorse 3", "A rider falls off, Prone. Reach or Hooked weapon: 2 Flame"),
+        ("Unhorse 3", "A rider falls off, Prone. Hooked weapon: 2 Flame"),
         ("Disarm 3", "Hooked weapon. Disarmed"),
         ("Hook 3", "Flexible or Hooked weapon (Hooked: 2 Flame). Immobile"),
         ("Pull 2", "Pulling weapon. Drag one band closer"),
