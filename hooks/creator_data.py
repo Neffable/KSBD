@@ -608,10 +608,13 @@ def parse_trees(docs, fname, kind):
                 if n["branch"] == WINGS and n["needs"][0][0]["n"] in stages or n["name"] == branches[PETALS]["keystone"]:
                     n["wing"] = True
             _need(sum(1 for n in nodes if n.get("wing")) == 7, where, "six wings and the flower")
+        of_form, ups = {t["form"]["name"]}, {n["name"]: n["upgrades"] for n in nodes}  # the Form, its upgrades, and theirs
+        while more := {n for n, up in ups.items() if up in of_form} - of_form:
+            of_form |= more
         for n in nodes + [t["capstone"]]:
             box = weapon_box(n, nodes)
             if not box and t["needs"].startswith("Unarmed") and (
-                    n.get("own") or n is t["capstone"] or n["type"] == "Stance" or n["upgrades"] == t["form"]["name"] or n["slot"] in ("Strike", "Press") and n["type"] == "Active"):
+                    n.get("own") or n is t["capstone"] or n["type"] == "Stance" or n.get("upgrades") in of_form or n["slot"] in ("Strike", "Press") and n["type"] == "Active"):
                 box = ["Unarmed"]  # an unarmed style's own attacks, and what works only in its Form
             if box:
                 n["weapon"] = box

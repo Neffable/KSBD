@@ -463,7 +463,7 @@ An open hand, moving gently, thirty paces from you. Then a palm of air that nobo
 | II | **No Sky for the Wicked** | Upgrade of *Aligned Meridians* | Every Palm Lands | When your Strike hits a flying or climbing foe, it [falls](combat.md#height): 2 damage for each band, and it's Prone. |
 | III | **A Palm for Everyone** | Upgrade of *Aligned Meridians* | No Sky for the Wicked | Every palm that hits a mob removes a body, instead of one body between them. |
 | III | **Too Many to Count** | Upgrade of *Aligned Meridians* | A Palm for Everyone | A foe hit by two or more palms of one flurry takes a curse on its next attack. |
-| IV | **Empty Palm Vanquishes the Wicked** | Active · Free | Too Many to Count | Once a fight, right after a flurry in which three or more palms hit, finish it with a thrust that cracks the air. The foe you Struck and every foe at Close to it take damage equal to your Tier and are Dazed. |
+| IV | **Empty Palm Vanquishes the Wicked** | Active · Free · Unarmed | Too Many to Count | Once a fight, right after a flurry in which three or more palms hit, finish it with a thrust that cracks the air. The foe you Struck and every foe at Close to it take damage equal to your Tier and are Dazed. |
 
 **Bones: Ring finger** (four bones: how you keep your head).
 
