@@ -103,7 +103,7 @@ const srv = http.createServer((q, s) => {
     }, [nodes, form, loadout, more]);
     await p.reload(); await p.waitForTimeout(300);
     await p.locator('#ksbd-creator .kc-step').nth(1).click(); // any press saves the build as the page now reads it
-    const out = await p.evaluate(key => { const s = JSON.parse(localStorage[key]), h = Object.values(JSON.parse(localStorage['ksbd-play-roster-v1'] || '{}')).find(x => x.name === 'Old Hand'); return { nodes: s.nodes, form: s.form, loadout: s.loadout, newRoads: s.newRoads, newWeb: s.newWeb, newRings: s.newRings, newSea: s.newSea, newPoint: s.newPoint, newWings: s.newWings, newMoon: s.newMoon, newFire: s.newFire, newHeart: s.newHeart, newFlake: s.newFlake, newOak: s.newOak, newSpiral: s.newSpiral, newBow: s.newBow, newEight: s.newEight, oldFist: s.oldFist, newRain: s.newRain, newStairs: s.newStairs, newPalms: s.newPalms, newShard: s.newShard, newPlant: s.newPlant, newEyes: s.newEyes, gave: s.gave, gaveNote: s.gaveNote, newSwings: s.newSwings, play: h && { form: h.form, clan: h.clan, abil: h.abil, actions: h.plan.actions.map(x => x.name) } }; }, key);
+    const out = await p.evaluate(key => { const s = JSON.parse(localStorage[key]), h = Object.values(JSON.parse(localStorage['ksbd-play-roster-v1'] || '{}')).find(x => x.name === 'Old Hand'); return { nodes: s.nodes, form: s.form, loadout: s.loadout, newRoads: s.newRoads, newWeb: s.newWeb, newRings: s.newRings, newSea: s.newSea, newPoint: s.newPoint, newWings: s.newWings, newMoon: s.newMoon, newFire: s.newFire, newWall: s.newWall, newHeart: s.newHeart, newFlake: s.newFlake, newOak: s.newOak, newSpiral: s.newSpiral, newBow: s.newBow, newEight: s.newEight, oldFist: s.oldFist, newRain: s.newRain, newStairs: s.newStairs, newPalms: s.newPalms, newShard: s.newShard, newPlant: s.newPlant, newEyes: s.newEyes, gave: s.gave, gaveNote: s.gaveNote, newSwings: s.newSwings, play: h && { form: h.form, clan: h.clan, abil: h.abil, actions: h.plan.actions.map(x => x.name) } }; }, key);
     await c.close(); return out;
   };
   const full = ['root', 'Chariot Sprint', 'Never Tires', 'Run It Down', 'Herd Sense', 'Close and Pin', 'Without Harm', 'Quelling Finger', 'Quarry Taken', 'Constitution', 'Hardship', 'Store the Breath', 'Evil-Quelling Fist', 'cap'];
@@ -220,6 +220,13 @@ const srv = http.createServer((q, s) => {
   old = await oldSave({ [FS]: ARMS }, FS); A.deepEqual(old.nodes[FS], ARMS); A.equal(old.newFlake, false); // one whole arm, across the ring, and out to the next tip
   A.deepEqual((await oldSave({ [FS]: ['root', 'High Ground Always', 'Weightless Blade', 'Snow Settles', 'Descend'] }, FS)).nodes[FS], ['root', 'Descend']); // two on the ring can't hold each other up
   A.deepEqual((await oldSave({ [FS]: ['root', 'Descend', 'Fall on Them', "Wind's Ear", 'Weightless Blade', 'Flight'] }, FS)).nodes[FS], ['root', 'Descend', 'Fall on Them', "Wind's Ear", 'Weightless Blade']); // right round the ring, but no tip without its arm
+  // Head of John as a cracking wall (31 December 2026): the same, and Impervious stays for whoever needs it in Diamond Soul
+  const JN = 'Head of John', CRACKS = ['root', 'Headbutt', 'Take It on the Brow', 'Stone Brow', 'Crack Bone', 'Flat Against the Studs', 'Forehead Beam', 'No Blade Cuts It', 'cap'];
+  old = await oldSave({ [JN]: ['root', 'Headbutt', 'Break the Wall', 'Crack Bone'] }, JN, ['t:' + JN + ':Headbutt'], { wall: undefined });
+  A.deepEqual(old.nodes[JN], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newWall, true); A.equal(old.play.form, 'Studded Skull');
+  old = await oldSave({ [JN]: ['root'] }, JN, [], { wall: undefined }); A.equal(old.newWall, false);
+  old = await oldSave({ [JN]: CRACKS }, JN); A.deepEqual(old.nodes[JN], CRACKS); A.equal(old.newWall, false); // two keystones open the capstone
+  A.deepEqual((await oldSave({ [JN]: ['root', 'Headbutt', 'Callused Scalp', 'Skull Charge', 'Flat Against the Studs'] }, JN)).nodes[JN], ['root', 'Headbutt', 'Skull Charge']); // no crack between them
   // Demon Flips the Cart as a climbing fire (31 December 2026): the same
   const DF = 'Demon Flips the Cart', BLAZE = ['root', 'By the Belt', 'Eat Like Three', 'Ox in the Arms', 'Man Into Men', 'Dead Men and Horses', 'Throw the Ship', 'Shoulder It', 'cap'];
   old = await oldSave({ [DF]: ['root', 'One Finger', 'Pick Up the Wall', 'House-Sized Boulder', 'Burning Sweat'] }, DF, ['t:' + DF + ':Burning Sweat'], { fire: undefined });
@@ -247,8 +254,8 @@ const srv = http.createServer((q, s) => {
   const DS = 'Diamond Soul', UPWARD = ['root', 'Facets', 'Hardness', 'Thirty Thousand Years', 'Cut From One Stone', 'Unbreakable', 'One Stone', 'cap'];
   old = await oldSave({ [DS]: ['root', 'Facets', 'Hardness', 'Thrown Skin', 'Lend the Skin', 'Wide Wall'] }, DS, ['t:' + DS + ':Lend the Skin'], { shard: undefined });
   A.deepEqual(old.nodes[DS], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newShard, true); A.equal(old.play.form, 'Gem Skin');
-  const HJ = 'Head of John'; old = await oldSave({ [DS]: ['root', 'Facets', 'Thrown Skin'], [HJ]: ['root', 'Take It on the Brow', 'Gem Studs'] }, HJ, [], { shard: undefined });
-  A.deepEqual(old.nodes[DS], ['root', 'Facets']); A(old.nodes[HJ].includes('Gem Studs'), 'the gem studs stay'); A.equal(old.newShard, true);
+  old = await oldSave({ [DS]: ['root', 'Facets', 'Thrown Skin'], [JN]: ['root', 'Take It on the Brow', 'Gem Studs'] }, JN, [], { shard: undefined, wall: undefined });
+  A.deepEqual(old.nodes[DS], ['root']); A.deepEqual(old.nodes[JN], ['root']); A.equal(old.newShard, true); // Gem Studs needed Facets until the wall
   old = await oldSave({ [DS]: ['root'] }, DS, [], { shard: undefined }); A.equal(old.newShard, false);
   old = await oldSave({ [DS]: UPWARD }, DS); A.deepEqual(old.nodes[DS], UPWARD); A.equal(old.newShard, false); // up, sideways twice, and two keystones open the capstone
   A.deepEqual((await oldSave({ [DS]: ['root', 'Turn the Word', 'Hardness', 'Thirty Thousand Years', 'Adamant'] }, DS)).nodes[DS], ['root', 'Turn the Word']); // three that only touch each other
@@ -276,8 +283,8 @@ const srv = http.createServer((q, s) => {
   old = await oldSave({ [TP]: ['root', 'Skin Turns Blades', 'Nothing Got In', 'Pure Vessel', 'Refuse', 'cap'] }, TP, ['t:' + TP + ':Pure Vessel'], { eyes: undefined, gave: { 'Refuse': 'Fear', 'Pure Vessel': 'Something else', cap: 'A hand' }, gaveNote: { 'Pure Vessel': 'Music' } });
   A.deepEqual(old.nodes[TP], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newEyes, true); A.equal(old.play.form, 'First Purity');
   A.deepEqual([old.gave, old.gaveNote], [{ eye1: 'Something else', eye2: 'Fear', cap: 'A hand' }, { eye1: 'Music' }]);
-  old = await oldSave({ [TP]: ['root', 'Skin Turns Blades', 'Unclouded'], [HJ]: ['root', 'Take It on the Brow', 'Twenty-Five Studs'] }, HJ, [], { eyes: undefined });
-  A.deepEqual(old.nodes[TP], ['root', 'Skin Turns Blades']); A.equal(old.newEyes, true);
+  old = await oldSave({ [TP]: ['root', 'Skin Turns Blades', 'Unclouded'], [JN]: ['root', 'Take It on the Brow', 'Twenty-Five Studs'] }, JN, [], { eyes: undefined, wall: undefined });
+  A.deepEqual(old.nodes[TP], ['root']); A.deepEqual(old.nodes[JN], ['root']); A.equal(old.newEyes, true); // Twenty-Five Studs needed Skin Turns Blades until the wall
   old = await oldSave({ [TP]: ['root'] }, TP, [], { eyes: undefined }); A.equal(old.newEyes, false);
   old = await oldSave({ [TP]: LOOKS }, TP); A.deepEqual(old.nodes[TP], LOOKS); A.equal(old.newEyes, false); // two in each eye, and three keystones
   A.deepEqual((await oldSave({ [TP]: ['root', 'Look Harder', 'Self-Loathing Clarity'] }, TP)).nodes[TP], ['root', 'Look Harder']); // one isn't enough to look deeper

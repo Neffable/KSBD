@@ -603,30 +603,28 @@ SAID = {
         [tag("headCrit"), P("edge", n=2, on="strike", **iff("headMove"))],
     "When your body falls, your head doesn't (below)": NOTE,
     "A Strike at Close with your head": [A(kind="strike", close=1)],
-    "You arrive skull first": NOTE,
+    "From Tier II, it also ignores cover, pushes the target one band, and can destroy one feature at Close: a door, a pillar, a temple wall":
+        [rider("Headbutt", ignCover=1, push=1, breakFeat="cover", **iff("tier:2"))],
+    "From Tier III, Skull Charge also knocks Prone a second foe at Close to the target": [rider("Skull Charge", nearSt=["Prone"], **iff("tier:3"))],
+    "While Skull Charge is in your loadout, a Rush doesn't leave you Overextended": [tag("steadyRush")],
+    "From Tier V, Forehead Beam hits as a Burst": [rider("Forehead Beam", area="burst", **iff("tier:5"))],
     # the counter-Strike itself is in play.js: stoneBrow, counterDmg
     "When you win a clash with a foe at Close, your counter-Strike is a Headbutt, so it ignores Armor": [tag("stoneBrow")],
     "It deals your Tier in extra damage": NOTE,
     "A Strike with your head that reaches Long": [A(kind="strike", reach=3)],
     "It doesn't ignore Armor": NOTE,
-    "Strikes with your head ignore cover and destroy one feature at Close: a door, a pillar, a temple wall":
-        [P("ignCover", on="strike", **iff("headMove")), P("breakFeat", on="strike", types=["cover"], need="cover", **iff("headMove", "close"))],
     "The skin of your head and neck can't be cut, burned or choked, and blades slide off your open eyes: you can't be Blinded or Dazed": [P("immune", st=["Blinded", "Dazed"])],
     "When your head stops all or part of a Strike from Close, the attacker takes half your Tier in damage (round up)": [tag("scalp")],
-    "Your studs are cut gems": NOTE,
-    "When you Take It on the Brow against sorcery, you take no damage from it": [tag("gemStuds")],
     "A good blow aims for the head": NOTE,
     "If the Strike's total was 15 or more, you take no damage from it": [tag("flatStuds")],
-    "When a Strike with a weapon meets your head and deals no damage, the weapon breaks: that foe's Strikes deal 2 less damage for the rest of the fight":
-        [tag("browBreak")],
+    "From Tier III, when a Strike with a weapon meets your head and deals no damage, the weapon breaks: that foe's Strikes deal 2 less damage for the rest of the fight":
+        [tag("browBreak", **iff("tier:3"))],
     "A foe has one weapon to break": NOTE,
     "They always take half": NOTE,
-    "When you Take It on the Brow against a Bladed Strike, the blade sticks between your studs: the attacker is Disarmed": [tag("studCatch")],
-    "When you lose a clash, the counter-Strike meets your head and deals no damage":
-        [tag("brow")],
+    "From Tier III, when you lose a clash, the counter-Strike meets your head and deals no damage": [tag("brow", **iff("tier:3"))],
     "You can't be surprised, and you act normally in the first round of an ambush": NOTE,
-    "Read the Heart works on a foe in a fight too, and your first attack against it gets +1 boon":
-        [trig("fightStart", "readFoe"), P("boon", n=1, on="attack", **iff("tRead", "tNew"))],
+    "From Tier II, Read the Heart works on a foe in a fight too, and your first attack against it gets +1 boon":
+        [trig("fightStart", "readFoe", **iff("tier:2")), P("boon", n=1, on="attack", **iff("tRead", "tNew"))],
     "Your meridians are closed to everyone but you": NOTE,
     "You can't be Sealed, Stunned or Pacified": [P("immune", st=["Sealed", "Stunned", "Pacified"])],
     "While you're just a head, you can shout at the end of the round instead": [tag("headShout")],

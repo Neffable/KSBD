@@ -139,7 +139,7 @@ def draw_shape(t, L):
         lean = f' transform="rotate({turn} {b["x"] + b["w"] / 2:.1f} {b["y"] + b["h"] / 2:.1f})"' if turn else ""
         top = b["y"] + (b["h"] - fs * 1.16 * len(lines)) / 2 if turn else b["y"] + 1  # a leaning name's box is taller than its lines
         for i, ln in enumerate(lines):
-            o.append(f'<text x="{b["x"] + b["w"] / 2:.1f}" y="{top + fs * (1.16 * i + .93):.1f}" text-anchor="middle"{lean} font-size="{fs}" font-weight="700"{halo} fill="{"#1c0f00" if fill.startswith("#fff") else "#fff" if key == "cap" and L["shape"] != "fire" else C["ft"]}">{escape(ln)}</text>')
+            o.append(f'<text x="{b["x"] + b["w"] / 2:.1f}" y="{top + fs * (1.16 * i + .93):.1f}" text-anchor="middle"{lean} font-size="{fs}" font-weight="700"{halo} fill="{"#1c0f00" if fill.startswith("#fff") else "#fff" if key == "cap" and L["shape"] != "fire" and L["shape"] != "wall" else C["ft"]}">{escape(ln)}</text>')
     if L.get("wedges"):  # the Tiers and the labels go over the pieces
         o.append(L["over"])
         return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" '
