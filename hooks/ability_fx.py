@@ -1234,7 +1234,7 @@ CODED = {
     "Carried Off", "What Hatches", "Nobody Hears It Fall", "Second Heart", "The Other Throat",
     "Make an Example", "Get Him!", "Rally", "Draw and Cut",
     # Pankrash Circle Fighting
-    "Lam Tavern Stance", "Planted Feet", "Round and Back", "Heavier Than It Looks", "Take Root", "The Unmoved", "Into the Next One",
+    "Lam Tavern Stance", "Planted Feet", "Not One Step", "Round and Back", "Heavier Than It Looks", "Take Root", "The Unmoved", "Into the Next One",
     "Empty the Hand", "Borrowed Strength", "Arrows Too", "Meant for Them", "Everything Comes Round", "Caught Mid-Swing",
     "Nothing Is Too Big", "False Opening", "The Beetle and the Lion",
     # Diamond Soul

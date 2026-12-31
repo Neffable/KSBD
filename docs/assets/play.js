@@ -503,8 +503,9 @@
     "Bottle to the Head": "Press and break an improvised weapon. The first time you do this to each foe in a fight, it's Dazed.",
     "Pankration Hold": "Gambit. The target is Immobile and you're at Close with it until one of you spends an action to break free. From Tier II, a foe you hold takes your Tier in damage at the start of each of its turns, and Scale and size don't matter.",
     "Anything Is a Weapon": "Once a fight, break an improvised weapon to cancel a Strike against you. If the attacker is at Close to you, it takes your Tier in damage.",
-    "The Circle": "While you're Still, you can't be pushed, pulled or knocked Prone, and you can use your interrupt to turn a Strike from Close: stake Flame before the foe shows its wager, up to your Tier + 3. Match the wager or beat it and the blow goes back.",
+    "The Circle": "While you're Still, you can use your interrupt to turn a Strike from Close: stake Flame before the foe shows its wager, up to your Tier + 3. Match the wager or beat it and the blow goes back.",
     "Lam Tavern Stance": "Stillness and the Turn, as in The Circle. Stepping away from a foe doesn't break your Stillness, but you can stake 2 less Flame.",
+    "Not One Step": "While you're Still, you can't be pushed, pulled or knocked Prone.",
     "Planted Feet": "End your turn Still, with no Strike or gambit made in it: gain 1 Flame.",
     "Round and Back": "A blow you turn deals extra damage equal to half your Tier (rounded up).",
     "Heavier Than It Looks": "You can stake up to 2 more Flame on the Turn.",
@@ -3467,8 +3468,8 @@
   function circleForm(u) { return !!u.has && u.side === "pc" && CIRCLES.indexOf(u.form) >= 0; }
   // on your own feet, with nothing having broken it: u.unstill counts the ends of your turns until it's back
   function isStill(u) { return circleForm(u) && alive(u) && !u.unstill && !riding(u) && !S(u, "Prone"); }
-  // what a Still fighter (or, Behind the Stone, the ally beside one) can't have done to them
-  function centred(u) { return u.side === "pc" && (isStill(u) || allies(u).some(function (p) { return p.has && p.has["Behind the Stone"] && isStill(p) && band(p, u) === 0; })); }
+  // Not One Step: a Still fighter who can't be moved or knocked down (or, Behind the Stone, the ally beside one)
+  function centred(u) { return u.side === "pc" && (!!u.has && !!u.has["Not One Step"] && isStill(u) || allies(u).some(function (p) { return p.has && p.has["Behind the Stone"] && isStill(p) && band(p, u) === 0; })); }
   function shrugsOff(u, s) { return !!u.has && !!u.has["The Unmoved"] && (s === "Dazed" || s === "Stunned" || s === "Immobile") && isStill(u); }
   function bare(u) { return !/\b(light|heavy) armour/i.test((HEROES[u.key] || {}).gear || ""); }
   function barrel(u) { return ringHas(u, "No Form at All", 2, "Vagrant in a Barrel") && isStill(u) && bare(u); }
@@ -15277,7 +15278,7 @@
       out.push('<span class="kp-st kp-st-road" title="Morning Calisthenics: each seal takes 1 damage off one hit of its element. ' + (whole.length ? "Whole: " + whole.join(", ") : "All broken") + (sealFed(u) ? ". Fed: " + SEALS[sealFed(u)].name + ", which any hit can break" : "") + '">Seals ' + whole.length + "/5</span>");
     }
     if (hunts(u) && u.has["Store the Breath"]) out.push('<span class="kp-st kp-st-road" title="Store the Breath: +1 damage each when you let it go into a Strike that hits your Quarry. You can hold ' + breathMax(u) + '">Breath ' + (u.store || 0) + "/" + breathMax(u) + "</span>");
-    if (circleForm(u)) out.push(isStill(u) ? '<span class="kp-st kp-st-road" title="Stillness: you can\'t be pushed, pulled or knocked Prone, and you can turn a Strike from Close by staking up to ' + turnCap(u) + ' Flame">Still</span>' :
+    if (circleForm(u)) out.push(isStill(u) ? '<span class="kp-st kp-st-road" title="Stillness: ' + (u.has["Not One Step"] ? "you can\'t be pushed, pulled or knocked Prone, and " : "") + 'you can turn a Strike from Close by staking up to ' + turnCap(u) + ' Flame">Still</span>' :
       '<span class="kp-st" title="' + (u.unstill ? "Your Stillness is broken until the end of your next turn" : "You're not on your own feet") + '">Not Still</span>');
     if (u.guilty) out.push('<span class="kp-st kp-st-guilty" title="Guilty under the Old Law: it deals less damage to a Wall of Throne, and Fierce Horse Soul is stronger against it">Guilty</span>');
     if (u.side === "foe" && G.units.some(function (h) { return h.quarry === u.id; })) out.push(stChip(u, "Quarry", STATUS.Quarry));
