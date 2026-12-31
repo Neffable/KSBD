@@ -4506,6 +4506,7 @@ def cut(a, e, plus=0):
     if e.mob and o.get('reap'):
         e.mob -= min(e.mob, o['reap'])  # Reaping Ring: more bodies
     if not e.alive():
+        a.HP = min(a.maxHP, a.HP + o.get('thirst', 0))  # Devil-King's Thirst
         a.drops += 1
         a.F = min(10, a.F + a.m.get('drop_flame', 0))
     return True

@@ -106,7 +106,7 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 
     Attack tags let styles combo where the fiction says they should. The "best one" rule keeps a combo about breadth (new riders) rather than piling the same number twice, so the strongest single-style builds stay the ceiling.
 
-**Trees with a shape of their own.** Twenty Five Purities has a fourth branch, and its capstone asks for three keystones, each of which takes something from you for good. Pilgrim Fist is six roads that never meet again. Flying Snow is [a snowflake](styles/flying-snow.md#the-snowflake): start in the middle and grow outward along six matching arms. Crashing Wave is currents that meet and split on their way down, and each level works only once you've sunk that far. Vertigo Bullet is [three grooves](styles/vertigo-bullet.md#the-grooves) that spiral out from the gun, with shortcuts between them. Krayu Mat is [an angel coming out of its armour](styles/krayu-mat-and-aguray-mat.md#the-way-out): you climb the middle, each stage opens two wings, and Aguray Mat goes down the other way. Pattram Sword Hand is [a low oak](styles/pattram-sword-hand.md#the-oak): the lower the limb, the earlier in a fight it helps you. Leisure Kicks is [a staircase](styles/leisure-kicks.md#the-staircase): every step opens the next two, so you can always skip one. Empty Palms is [open hands](styles/empty-palms.md#one-and-many): on the left one palm splits into many, on the right many gather into one, and a calm middle joins them. The Shadow Arts is [a web](styles/the-shadow-arts.md#the-web): thirteen clans in a ring, and you start in yours. Diamond Soul is [a shard](styles/diamond-soul.md#the-shard) cut into facets, and each one opens every facet it touches. Medicine Palm is [one plant](styles/medicine-palm.md#the-plant): grow up from the ground to heal, or dig down to harm. Five Elements Internal Technique is [a circle](styles/five-elements-internal-technique.md#the-circle): start at any element, and each one opens the next.
+**Trees with a shape of their own.** Twenty Five Purities has a fourth branch, and its capstone asks for three keystones, each of which takes something from you for good. Pilgrim Fist is six roads that never meet again. Flying Snow is [a snowflake](styles/flying-snow.md#the-snowflake): start in the middle and grow outward along six matching arms. Crashing Wave is currents that meet and split on their way down, and each level works only once you've sunk that far. Vertigo Bullet is [three grooves](styles/vertigo-bullet.md#the-grooves) that spiral out from the gun, with shortcuts between them. Sword Souls is [a rain of swords](styles/sword-souls.md#the-rain): one at the top, and each opens the two below it. Krayu Mat is [an angel coming out of its armour](styles/krayu-mat-and-aguray-mat.md#the-way-out): you climb the middle, each stage opens two wings, and Aguray Mat goes down the other way. Pattram Sword Hand is [a low oak](styles/pattram-sword-hand.md#the-oak): the lower the limb, the earlier in a fight it helps you. Leisure Kicks is [a staircase](styles/leisure-kicks.md#the-staircase): every step opens the next two, so you can always skip one. Empty Palms is [open hands](styles/empty-palms.md#one-and-many): on the left one palm splits into many, on the right many gather into one, and a calm middle joins them. The Shadow Arts is [a web](styles/the-shadow-arts.md#the-web): thirteen clans in a ring, and you start in yours. Diamond Soul is [a shard](styles/diamond-soul.md#the-shard) cut into facets, and each one opens every facet it touches. Medicine Palm is [one plant](styles/medicine-palm.md#the-plant): grow up from the ground to heal, or dig down to harm. Five Elements Internal Technique is [a circle](styles/five-elements-internal-technique.md#the-circle): start at any element, and each one opens the next.
 
 ??? note "Design note"
 
@@ -1321,14 +1321,14 @@ Thirteen hidden clans, and each does one thing better than anyone alive. You bel
 
 Your weapon leaves your hand, cuts, and comes back because you told it to. A beginner calls one weapon with a word or a whistle. A master holds a storm of them in the air and never opens their mouth.
 
-**Needs:** A weapon of your own that you swing or throw: a sword, an axe, a hammer, even a staff, but not a bow or a gun. Learn the calls from a teacher, or live with one weapon until it answers you. Two secrets at the top are Jagganoth's own, *Blood Draining Sword Soul* and *Blood Sated Sword Soul*: to learn those you also need a Belligerent Knight's oath to him, or a blade he once made orbit him.
+**Needs:** A weapon of your own that you swing or throw: a sword, an axe, a hammer, even a staff, but not a bow or a gun. Learn the calls from a teacher, or live with one weapon until it answers you. The secret at the bottom, *Blood Sated Sword Soul*, is Jagganoth's own: to learn it you also need a Belligerent Knight's oath to him, or a blade he once made orbit him.
 
 **Armour:** Any. Your will does the moving.
 
 | Tier | What you move | How you command it |
 | --- | --- | --- |
 | I | One weapon that flies out, cuts and returns | Out loud, with a word or a whistle |
-| II | The same weapon, steady enough to stand on and ride | A gesture is enough (*A Lifted Hand*) |
+| II | The same weapon, steady enough to stand on and ride | A gesture is enough (*Quick Whistle*) |
 | III | Many weapons, circling you | *Will Alone* |
 | IV | A storm that crushes a foe, turns blows back or splits the field | Will alone |
 | V | *Blood Sated Sword Soul*, which cleaves mountains | Will alone, once a story |
@@ -1341,64 +1341,53 @@ Your weapon leaves your hand, cuts, and comes back because you told it to. A beg
 
     This tree used to start at Tier III with at least three blades, as Jagganoth's art and nobody else's. It now starts with one weapon. Zaid's trick is the model for the first two Tiers: he makes his blue-hilted sword fly by voice or whistle and rides it. The lore never says that this is Sword Souls; that link is this game's reading.
 
+**The rain.** You throw one sword, and it comes down as thousands. The tree is that storm, falling.
+{ #the-rain }
+
+- **Start at the top with the Form.** It opens all four swords at Tier I.
+- **Each sword opens the two just below it.** The storm gets wider as it falls: five swords at Tier II and six at Tier III. Red destroys, gold commands the storm, and blue protects you.
+- **Three great swords stand at Tier IV.** Either of the two swords above one opens it, and any two of the three open the capstone. Nothing ever closes.
+
 ???+ info "Tree diagram"
 
     ![Sword Souls tree diagram](tree-diagrams/sword-souls.svg){ loading=lazy .ktree }
 
     [Open it full size](tree-diagrams/sword-souls.svg).
 
-**Branch: Command** (one weapon, then many). Keystone **Crushing Weight**.
-
-| Tier | Node | Type | Needs | Effect |
-| --- | --- | --- | --- | --- |
-| I | **Quick Whistle** | Passive | Form | The first time you deal orbit damage each fight, one foe takes extra damage equal to half your Tier (rounded up). |
-| I | **Blade Sense** | Passive | Form | You always know where every weapon within Medium is, held or hidden. Yours comes when you call: you can't be Disarmed. |
-| II | **A Lifted Hand** | Passive | Quick Whistle or Blade Sense | A gesture commands your weapons as well as a word: being Sealed stops them only while you're also Immobile. |
-| II | **Ride the Blade** | Stance | Quick Whistle or Blade Sense | A second Form: you stand on your weapon and fly. Your free move covers two bands and ignores Withdraw, and difficult features never slow you. While you're flying, +1 Defense. Your weapon is under your feet, so you fight with what's in your hands: no extra reach and no orbit damage. You command it the same way, so being Sealed grounds you. |
-| II | **Ten Thousand Clean Lines** | Passive | Quick Whistle + Clean Line ([The Art of Cutting](#the-art-of-cutting)) | Your orbit damage gets +1 against a foe you've hit with a Press this turn. |
-| III | **Will Alone** | Passive | A Lifted Hand | You need no word and no gesture: being Sealed never stops your weapons. In Answering Blade, your Strikes and Presses reach Medium. |
-| III | **Blades in Orbit** | Upgrade of *Answering Blade* | Will Alone | Many weapons circle you now, not one. Orbit damage hits every foe at Close, or one foe at Short if none is at Close. |
-| III | **Many Edges** | Upgrade of *Answering Blade* | Will Alone | Your orbit damage is 2, not 1. |
-| III | **Drive Into the Sea** | Active · Strike | A Lifted Hand | A Strike that may push the target up to two bands; into a hazard it also takes damage equal to your damage bonus. |
-| III | **Look Down on Them** | Upgrade of *Ride the Blade* | Ride the Blade | In Ride the Blade, you always count as having high ground. |
-| IV | **Crushing Weight** | Active · Action (3 Flame) | Blades in Orbit or Drive Into the Sea | Your weapons bear down on a foe within Short: it's Immobile and Vulnerable. |
-| IV | **Thousand Edges** | Upgrade of *Answering Blade* | Blades in Orbit | Orbit damage hits one foe at Short as well as every foe at Close. |
-| IV | **Blood Draining Sword Soul** | Upgrade of *Answering Blade* | Crushing Weight + Blades in Orbit | Jagganoth's own secret: it needs his oath or his blade. When your orbit damage hurts a bloodied foe, regain 1 vigor for each. |
-
-**Branch: Edges Turn From Flesh** (defence). Keystone **Turn All Edges**.
-
-| Tier | Node | Type | Needs | Effect |
-| --- | --- | --- | --- | --- |
-| I | **Spinning Ward** | Interrupt (2 Flame) | Form | Once a round, halve a Strike's damage. |
-| I | **Blade at Your Shoulder** | Passive | Form | Your weapon hovers beside you and bats missiles out of the air: +1 Defense against attacks from Short or further. |
-| II | **Red God** | Passive | Spinning Ward | Bladed attacks can't crit against you. |
-| II | **Cage of Blades** | Gambit (3 Flame) | Spinning Ward | Your weapon circles the target's head faster than it can speak: it's Sealed. |
-| II | **Ward of Knives** | Upgrade of *Spinning Ward* | Spinning Ward | When Spinning Ward halves a Strike from Close, the attacker takes damage equal to your Tier. |
-| II | **Go to Them** | Upgrade of *Spinning Ward* | Spinning Ward | Spinning Ward can protect an ally at Short or closer instead of you. |
-| II | **Turn Back the Parry** | Interrupt | Spinning Ward or Blade at Your Shoulder | When a foe blocks or clashes your Strike, it takes damage equal to your Tier anyway. |
-| III | **Woven Steel** | Passive | Red God or Ward of Knives | In Answering Blade, Strikes from foes at Close deal 2 less damage to you. |
-| III | **Second Ward** | Upgrade of *Spinning Ward* | Ward of Knives or Go to Them | Once a fight, you can use Spinning Ward a second time in the same round. |
-| IV | **Turn All Edges** | Interrupt (3 Flame) | Woven Steel or Second Ward | Once a fight, an attack against you hits its own maker instead. |
-| IV | **Iron Flower Opens** | Upgrade of *Turn All Edges* | Turn All Edges | The attacker is also Disarmed. |
-
-**Branch: Blood Sated** (devastation). Keystone **Cleave the Mountain**.
+**Branch: Blood Sated** (red: devastation). Keystone **Cleave the Mountain**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Death Poetry** | Passive | Form | Once a turn, when you drop a foe, your blade flies on: another foe at Short or closer takes damage equal to your Tier, minus Armor. |
 | I | **Hungry Steel** | Passive | Form | Your orbit damage gets +1 against a bloodied foe. |
-| II | **Scatter the Field** | Active · Strike | Death Poetry | A Strike in a Sweep area, each foe for half damage. |
-| II | **Blades Already Drawn** | Passive | Death Poetry or Hungry Steel | The first foe whose Strike hits you each fight takes damage equal to half your Tier (rounded up). Your blade was already moving. |
+| II | **Scatter the Field** | Active · Strike | Death Poetry | A Strike in a Sweep area, each foe for half damage. From Tier III, it also hits foes at Short to you, for half damage. |
 | II | **Reaping Ring** | Passive | Death Poetry or Hungry Steel | When your orbit damage hurts a mob, it cuts down one more body. |
-| II | **Devil-King's Thirst** | Passive | Death Poetry + Taste ([Murderous Blade](#murderous-blade)) | When your orbit damage drops a foe, regain HP equal to your Tier. |
-| II | **Lesson of the Law** | Passive | Scatter the Field + Wide Arc ([Sword Law](#sword-law)) | Your area Strikes deal +1 damage to each foe. |
 | III | **Wreck the Ground** | Passive | Scatter the Field | Your Areas destroy features and leave hazards. |
-| III | **Field of Red** | Upgrade of *Scatter the Field* | Scatter the Field | Scatter the Field also hits foes at Short to you, for half damage. |
-| III | **Poem of Steel** | Passive | Scatter the Field + Red God | Foes hit by your area Strikes can't use interrupts until your next turn. |
-| IV | **Cleave the Mountain** | Active · Strike | Wreck the Ground or Field of Red or Poem of Steel | Once a fight, a Strike in a Wave out to Extreme. |
-| IV | **Wheel of Heads** | Upgrade of *Cleave the Mountain* | Cleave the Mountain | Cleave the Mountain may push each foe it hits one band. |
+| III | **Devil-King's Thirst** | Passive | Scatter the Field or Reaping Ring | When your orbit damage drops a foe, regain HP equal to your Tier. |
+| IV | **Cleave the Mountain** | Active · Strike | Wreck the Ground or Devil-King's Thirst | Once a fight, a Strike in a Wave out to Extreme. It may push each foe it hits one band. |
 
-**Capstone (Tier V, two keystones):** **Blood Sated Sword Soul** · Strike: Jagganoth's own secret: it needs his oath or his blade. Once a story, a Strike that hits every foe in the scene at full damage and breaks the battlefield: all bands become difficult and hazardous. Eighty thousand blows land at once, leaving no space that is not a sword: it can't be clashed, blocked or turned.
+**Branch: Command** (gold: one weapon, then many). Keystone **Crushing Weight**.
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Quick Whistle** | Passive | Form | The first time you deal orbit damage each fight, one foe takes extra damage equal to half your Tier (rounded up). Your weapon comes when you call: you can't be Disarmed. From Tier II, a gesture commands your weapons as well as a word: being Sealed stops them only while you're also Immobile. |
+| II | **Drive Into the Sea** | Active · Strike | Hungry Steel or Quick Whistle | A Strike that may push the target up to two bands; into a hazard it also takes damage equal to your damage bonus. If the target blocks or clashes this Strike, it takes damage equal to your Tier anyway. |
+| III | **Blades in Orbit** | Upgrade of *Answering Blade* | Reaping Ring or Drive Into the Sea | Many weapons circle you now, not one. Orbit damage hits every foe at Close, or one foe at Short if none is at Close. From Tier IV, it hits one foe at Short as well as every foe at Close. |
+| III | **Many Edges** | Upgrade of *Answering Blade* | Drive Into the Sea or Ride the Blade | Your orbit damage is 2, not 1. |
+| IV | **Crushing Weight** | Active · Action (3 Flame) | Blades in Orbit or Many Edges | Your weapons bear down on a foe within Short: it's Immobile and Vulnerable. |
+
+**Branch: Edges Turn From Flesh** (blue: defence). Keystone **Turn All Edges**.
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Spinning Ward** | Interrupt (2 Flame) | Form | Once a round, halve a Strike's damage. From Tier II, if the Strike came from Close, the attacker takes damage equal to your Tier. |
+| II | **Ride the Blade** | Stance | Quick Whistle or Spinning Ward | A second Form: you stand on your weapon and fly. Your free move covers two bands and ignores Withdraw, and difficult features never slow you. While you're flying, +1 Defense. From Tier III, you always count as having high ground. Your weapon is under your feet, so you fight with what's in your hands: no extra reach and no orbit damage. You command it the same way, so being Sealed grounds you. |
+| II | **Red God** | Passive | Spinning Ward | Bladed attacks can't crit against you. Your weapon bats missiles out of the air: +1 Defense against attacks from Short or further. |
+| III | **Will Alone** | Passive | Ride the Blade or Red God | You need no word and no gesture: being Sealed never stops your weapons. In Answering Blade, your Strikes and Presses reach Medium. |
+| III | **Woven Steel** | Passive | Red God | In Answering Blade, Strikes from foes at Close deal 2 less damage to you. |
+| IV | **Turn All Edges** | Interrupt (3 Flame) | Will Alone or Woven Steel | Once a fight, an attack against you hits its own maker instead. The attacker is also Disarmed. |
+
+**Capstone (Tier V, two keystones):** **Blood Sated Sword Soul** · Strike: Jagganoth's own secret: it needs his oath or his blade. Once a story, a Strike that hits every foe in the scene at full damage and breaks the battlefield: all bands become difficult and hazardous. Eighty thousand blows land at once, leaving no space that is not a sword: it can't be clashed, blocked or turned. All the time: when your orbit damage hurts a bloodied foe, regain 1 vigor for each.
 
 ## Medicine Palm
 
