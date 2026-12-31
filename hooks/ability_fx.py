@@ -1227,6 +1227,9 @@ CODED = {
     "It Hasn't Landed Yet", "All at Once", "Keep It for Later", "Too Late", "The Same Wound", "Tomorrow's Strength", "The River's Bed", "Between Two Seconds",
     "Yesterday's Sword",
     "Clean Line",
+    # Where Styles Meet
+    "The Line Goes On", "Pale Bolt", "Two Mouths", "Not Worth a Fist", "Drive-By", "A Cart Full of People", "Flawless", "Dark Cloud", "Hands and Feet",
+    "No Space That Is Not a Sword", "Cease to Be a Hand", "Nobody Looks Up",
     "No Form at All",
     "Two Steps", "Steady Grip", "No Hesitation",
     "Dedicated to Foolishness", "All or Nothing", "Still Mind",
@@ -1957,6 +1960,11 @@ def compile_all(data):
                 spec["palm"] = n["branch"]  # heals, quiets or is forbidden: the oath asks which
                 if n["type"] == "Gambit":
                     spec.pop("once", None)  # "once a fight" there is about a boss or a single foe
+    for n in data["meet"]["nodes"]:  # Where Styles Meet: in neither tree, and some need one style's Form
+        spec = put(n["name"], n["type"], n["slot"], n["cost"], n["text"], "style", n["upgrades"], data["meet"]["name"], tag=n.get("tag"), own=n.get("form"), box=n.get("weapon"))
+        spec.pop("own", None)
+        if n.get("form"):
+            spec["home"] = n["form"]
     for d in data["disciplines"]:
         for a in d["abilities"]:
             spec = put(a["name"], a["type"], a.get("slot"), a.get("cost"), a["text"], "discipline", tree=d["name"], bonus=a.get("bonus"))

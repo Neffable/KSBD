@@ -12,6 +12,8 @@ hook cuts it up instead of copying it by hand:
   and the sections are left out. Each card keeps the old "#<slug>" anchor;
 * links written as styles.md#<slug>, on any page, go to the style's own page;
 * the pages are added to the navigation under "Martial style trees";
+* where-styles-meet.md, the abilities that need two styles, gets the same cards,
+  and each style's page lists the ones it's part of;
 * every box in a page's tree diagram gets a link laid over it, to that node's
   card. docs/assets/style-tree.js opens the card's text beside the box
   instead; without scripts the link jumps down to the card.
@@ -33,6 +35,7 @@ from mkdocs.structure.files import File
 log = logging.getLogger("mkdocs.hooks.style_pages")
 
 SOURCE = "rules/styles.md"
+MEET = "rules/where-styles-meet.md"
 FOLDER = "rules/styles/"
 ART = "assets/art/styles/"
 DEFAULT_BAND = "#5c1a12"
@@ -43,6 +46,7 @@ PRACTICE = re.compile(r"^\*\*Practice:\*\*", re.M)
 # Flying Snow has the arms of a snowflake, Shivering Arrow the two hands of an archer, Diamond Soul the faces of a shard, and Pattram Sword Hand the limbs of an oak, three of them without a keystone. Empty Palms has the bones of a hand, half of its parts without one
 BRANCH = re.compile(r"^\*\*(?:Branch|Shared|Ring|Side trip|Current|Path|Arm|Hand|Limb|Bones|Face|Eye): (.+?)\*\*(?: \((.+?)\))?\.(?:\s*Keystone \*\*(.+?)\*\*\.| (Keystones at Tier IV|Every ability on this ring is a keystone|Every ability in this eye is a keystone)\.| Both come free\.)?$", re.M)
 NODE_HEAD = "| Tier | Node | Type | Needs | Effect |"
+MEET_HEAD = "| Tier | Ability | Type | Needs | Effect |"
 STYLE_HEAD = "| Style | Kind | Needs | [Armour](#armour-in-a-form) |"
 TABLE = re.compile(r"^\|.*(?:\n\|.*)*", re.M)
 LINK = re.compile(r"\]\(([^)\s]+)\)")
@@ -55,6 +59,7 @@ SWING_NAMES = ("First", "Second", "Third", "Fourth", "Fifth", "Last")
 _needed = {}  # style name -> {target id: [the ids of what it needs]}
 _layouts = {}  # style name -> {w, h, hotspots: [(target id, label, x, y, w, h)]}
 _weapons = {}  # (style name, node name) -> the attack tags in its corner box
+_meet = []  # the crossings, from creator_data: {name, tier, text, styles, needs...}
 _styles = {}  # slug -> {name, body, kind, lore, lead, band, picture}
 
 
@@ -112,7 +117,12 @@ def _load_layouts(docs_dir):
     _needed.clear()
     _weapons.clear()
     layouts = _sibling("tree_shapes").layouts
-    for tree in _sibling("creator_data").build(docs_dir)["trees"]:
+    data = _sibling("creator_data").build(docs_dir)
+    _meet[:] = data["meet"]["nodes"]
+    for n in _meet:
+        if n.get("weapon"):
+            _weapons[data["meet"]["name"], n["name"]] = " or ".join(n["weapon"])
+    for tree in data["trees"]:
         for n in tree["nodes"] + [tree["capstone"]]:
             if n.get("weapon"):
                 _weapons[tree["name"], n["name"]] = " or ".join(n["weapon"])
@@ -163,7 +173,7 @@ def on_config(config, **kwargs):
                 continue
             for title, value in item.items():
                 if value == SOURCE:
-                    items[i] = {title: [{"All styles": SOURCE}] + pages}
+                    items[i] = {title: [{"All styles": SOURCE}, {"Where Styles Meet": MEET}] + pages}
                     return True
                 if isinstance(value, list) and walk(value):
                     return True
@@ -262,8 +272,41 @@ def _page(style):
             text = TABLE.sub(lambda m: _cards(m.group(0), "IV" if fours else keystone, name, names=names) if m.group(0).startswith(NODE_HEAD) else m.group(0), text)
             lead = f"*{theme[0].upper()}{theme[1:]}.* " if theme else ""
             out += [f"## {branch}", f"{lead}Keystone **{keystone}**." if keystone else (lead + (f"{fours}." if fours and "ring" in fours else "Both come free." if head.group(0).endswith("Both come free.") else "")).strip(), text]
-    out += ["## Capstone", body[cap.start():].strip(), "</div>", "</div>"]
+    out += ["## Capstone", body[cap.start():].strip()] + _crossings(name) + ["</div>", "</div>"]
     return _finish(style, "\n\n".join(out))
+
+
+def _crossings(name):
+    """What this style shares with others, each a link to its card on Where Styles Meet."""
+    rows = []
+    for n in _meet:
+        if name in n["styles"]:
+            other = next(s for s in n["styles"] if s != name)
+            rows.append(f'- **[{n["name"]}](where-styles-meet.md#{_node_id(n["name"])})** · Tier {"I" * n["tier"]}, with [{other}](#{slugify(other, "-")}). Needs *{_half(n, name)}* here and *{_half(n, other)}* there.')
+    return ["## Where this style meets others", "Each needs an ability from both styles, and belongs to neither tree.", "\n".join(rows)] if rows else []
+
+
+def _half(n, style):
+    return "* or *".join(a["n"] for group in n["needs"] for a in group if a["t"] == style)
+
+
+def _meet_page(markdown):
+    """The tables on Where Styles Meet as cards. Each ability it needs links to its card in its own tree."""
+    halves = {(a["n"], a["t"]) for n in _meet for group in n["needs"] for a in group if not a.get("trick")}
+
+    def link(m):
+        slug = m.group(3)
+        names = [f'[{part}](styles/{slug}.md#{_node_id(part)})' if (part, m.group(2)) in halves else part for part in m.group(1).split(" or ")]
+        return f'{" or ".join(names)} ([{m.group(2)}](styles/{slug}.md))'
+
+    def cards(m):
+        if not m.group(0).startswith(MEET_HEAD):
+            return m.group(0)
+        rows = _rows(m.group(0))
+        for row in rows:
+            row[3] = " + ".join(re.sub(r"^(.+?) \(\[(.+?)\]\(styles\.md#([\w-]+)\)\)$", link, half) for half in row[3].split(" + "))
+        return _cards(rows, None, "Where Styles Meet")
+    return TABLE.sub(cards, markdown)
 
 
 def _hop(name):
@@ -349,6 +392,8 @@ def on_page_markdown(markdown, page, config, files, **kwargs):
         # "Edit this page" opens the file the page is cut from
         page.edit_url = files.get_file_from_path(SOURCE).page.edit_url
         return markdown
+    if src == MEET:
+        markdown = _meet_page(markdown)
     return HERE.sub(lambda m: f"]({m.group(1)}styles/{m.group(2)}.md)" if m.group(2) in _styles else m.group(0), markdown)
 
 

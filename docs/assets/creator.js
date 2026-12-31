@@ -48,7 +48,9 @@
   function pathBlock(p) { return p === "Art" && S.origin === "Angel" ? "Angels can't use the Art." : ""; }
   function origin(s) { return byName(D.origins, s.origin); }
   function disc(s) { return byName(D.disciplines, s.discipline); }
-  function tree(name) { return byName(D.trees, name); }
+  // Where Styles Meet (where-styles-meet.md) holds the abilities that need two styles. It's kept like a tree, but has no Form, capstone or picture.
+  var MEET = D.meet;
+  function tree(name) { return name === MEET.name ? MEET : byName(D.trees, name); }
   function discsFor(p) { return D.disciplines.filter(function (d) { return d.path === p; }); }
 
   // ------------------------------------------------------------ state
@@ -266,6 +268,7 @@
   function formMore(f) {
     var ft = formTree(f), tr = tree(ft), st = formStance(f), out = [];
     if (!tr || artForm(f)) return out;
+    owned(MEET.name).forEach(function (u) { var x = nodeOf(MEET.name, u); if (x && x.upgrades === formInfo(f).name) out.push([x.name, x.text]); });
     owned(ft).forEach(function (u) { var x = nodeOf(ft, u); if (x && x.upgrades === (st || "root")) out.push([x.name, x.text]); });
     // the Shadow Arts: the clan's obsession is part of the Form
     if (tr.clans && clanNow()) out.unshift([clanNow().name + " clan, " + clanNow().title.toLowerCase(), clanSteps(clanNow()).join(" ")]);
@@ -450,7 +453,8 @@
   // abilities that come free as soon as their needs are met (One Feeds the Other, Each Feeds the Next)
   function isFree(t, id) { return !!(nodeOf(t, id) || {}).free; }
 
-  function needOk(t, a) { return a.elements ? elementsKnown().length >= a.elements : a.clan ? !!clanNow() && clanNow().name === a.clan : a.t === WORDS_TREE ? knows(a.n) : has(a.t || t, a.n); }
+  function anyTrick() { return !!tree(SHADOW) && tree(SHADOW).nodes.some(function (n) { return n.tier === 1 && has(SHADOW, n.name); }); }
+  function needOk(t, a) { return a.trick ? anyTrick() : a.elements ? elementsKnown().length >= a.elements : a.clan ? !!clanNow() && clanNow().name === a.clan : a.t === WORDS_TREE ? knows(a.n) : has(a.t || t, a.n); }
   function needLabel(a) {
     if (a.clan) return "the " + a.n;
     if (a.first || a.elements) return a.n.charAt(0).toLowerCase() + a.n.slice(1);
@@ -476,7 +480,7 @@
       if (isSide(t) && side && side !== t) return "One companion art per character, and you know " + side + ".";
       return S.tier < rt ? "The Form needs Tier " + ROMAN[rt] + "." : "";
     }
-    if (!has(t, "root")) return isSide(t) ? "Learn the practice first." : "Learn the Form first.";
+    if (tr.kind !== "meet" && !has(t, "root")) return isSide(t) ? "Learn the practice first." : "Learn the Form first.";
     function missing(needs) {
       for (var g = 0; g < needs.length; g++) {
         if (!needs[g].some(function (a) { return needOk(t, a); })) return "Needs " + needs[g].map(needLabel).join(" or ") + ".";
@@ -578,6 +582,16 @@
       var map = (D.legacyNodes || {})[t] || {};
       nodes[t] = nodes[t].map(function (id) { return Object.prototype.hasOwnProperty.call(map, id) ? map[id] : id; })
         .filter(function (id, i, all) { return all.indexOf(id) === i; }); // two old nodes can be one now
+    });
+    // Until 31 December 2026 the ones that need two styles sat in one of the two trees
+    MEET.nodes.forEach(function (n) {
+      n.styles.forEach(function (t) {
+        var at = nodes && nodes[t] ? nodes[t].indexOf(n.name) : -1;
+        if (at < 0) return;
+        nodes[t].splice(at, 1);
+        var mine = nodes[MEET.name] || (nodes[MEET.name] = []);
+        if (mine.indexOf(n.name) < 0) mine.push(n.name);
+      });
     });
   }
 
@@ -1887,6 +1901,9 @@
     var ft = S.form && tree(formTree(S.form)) ? formTree(S.form) : "", out = [];
     if (ft && (tree(ft).rules || {}).alone) return out; // Ki Rata stands alone
     Object.keys(S.nodes).forEach(function (t) {
+      if (t === MEET.name) S.nodes[t].forEach(function (id) { // some work in one style's Form only; upgrades of a Form are part of it (formMore)
+        var m = nodeOf(t, id); if (m && m.type !== "Upgrade" && (!m.form || m.form === ft)) out.push({ tree: t, node: m, tag: nodeTag(t, m) });
+      });
       if (t === ft || !tree(t) || tree(t).kind !== "style") return;
       (S.nodes[t] || []).forEach(function (id) {
         var n = nodeOf(t, id), top = n;
@@ -2589,6 +2606,19 @@
   OPENS[CRASHING] = "Start with any Tier I node. Each opens the ones it flows into. Any one keystone opens the capstone.";
   OPENS[FIVE] = "Start at any element. Each one opens the next. The capstone needs all five.";
   OPENS[HUNT] = "Climb any of the three pillars from the bottom. Any one Tier III node opens both Tier IV nodes. Evil-Quelling Fist opens the capstone.";
+  // Where Styles Meet: a card each, the ones you could learn now first
+  function panelMeet(free) {
+    var own = S.nodes[MEET.name] || [];
+    function halves(n) { return n.needs.filter(function (g) { return g.some(function (a) { return needOk(MEET.name, a); }); }).length; }
+    return '<div class="kc-tview kc-meet"><header class="kc-thead"><div><h3>' + esc(MEET.name) + '</h3><p class="kc-card-s">' + esc(MEET.tagline) + "</p></div>" +
+      '<span class="kc-pill">' + own.length + " / " + MEET.nodes.length + " known</span></header>" +
+      '<p class="kc-hint">Each one opens once you know both abilities it needs. It costs its Tier + 2 XP, belongs to neither tree, and works in any Form unless it says otherwise. Tap one to learn it, tap again to forget it.</p>' +
+      MEET.branches.map(function (b, i) {
+        var list = MEET.nodes.filter(function (n) { return n.branch === i; }).sort(function (x, y) { return halves(y) - halves(x); });
+        return '<div class="kc-bh"><b>' + esc(b.name) + '</b></div><div class="kc-ring">' + list.map(function (n) { return nodeBtn(MEET, n.name, free, ""); }).join("") + "</div>";
+      }).join("") + "</div>";
+  }
+
   function panelTrees() {
     var x = xp(), free = x.free;
     if (!viewTree || !tree(viewTree)) viewTree = Object.keys(S.nodes)[0] || D.trees[0].name;
@@ -2600,23 +2630,26 @@
     }
     var mine = D.trees.filter(function (t) { return S.nodes[t.name]; });
     if (mine.length) list += '<div class="kc-tgroup">Learned</div>' + mine.map(item).join("");
+    list += '<div class="kc-tgroup">Two styles at once</div>' + item(MEET);
     list += '<div class="kc-tgroup">Martial styles</div>' + D.trees.filter(function (t) { return t.kind === "style" && !S.nodes[t.name]; }).map(item).join("");
     var sides = D.trees.filter(function (t) { return t.kind === "companion" && !S.nodes[t.name]; });
     if (sides.length) list += '<div class="kc-tgroup">Companion art (one, beside any Form)</div>' + sides.map(item).join("");
     list += "</nav>";
     var mobile = '<label class="kc-field kc-tselect"><span>Tree</span><select data-act="view-select">';
-    D.trees.forEach(function (t) { mobile += opt(t.name, t.name + ((S.nodes[t.name] || []).length ? " (" + S.nodes[t.name].length + ")" : ""), t.name === viewTree); });
+    D.trees.concat(MEET).forEach(function (t) { mobile += opt(t.name, t.name + ((S.nodes[t.name] || []).length ? " (" + S.nodes[t.name].length + ")" : ""), t.name === viewTree); });
     mobile += "</select></label>";
 
     var asList = S.treeView === "list";
     var help = '<p class="kc-hint">' + (asList ? "Tap a node to learn it, tap again to forget it." : "Tap a node to read it, then learn or forget it on its card.") + "</p>" +
       '<details class="kc-needs kc-oath kc-how"><summary><b>Costs, needs and upgrades</b></summary><ul>' + [
         "A node costs its Tier + 2 XP: 3 at Tier I, 7 at Tier V. A keystone costs 2 more.",
-        "It needs its Tier and the nodes under \"Needs\". \"Or\" means either one, and some are in another tree." + (asList ? "" : " A star marks those."),
+        "It needs its Tier and the nodes under \"Needs\". \"Or\" means either one.",
+        "An ability that needs two styles is under Where Styles Meet, above the list of styles.",
         "An upgrade improves an ability you own and never takes a loadout slot." + (asList ? "" : " It's the small box in or beside that ability."),
         "A Stance node is a second Form for its tree. It never takes a loadout slot, and you pick the one you start in on the Stances & loadout step.",
         "A companion art is a small tree that works in any Form except Ki Rata's. You can learn one."
       ].concat(x.lines.length ? ["Spent so far: " + x.lines.join(" · ") + "."] : []).map(function (l) { return "<li>" + esc(l) + "</li>"; }).join("") + "</ul></details>";
+    if (viewTree === MEET.name) return '<div class="kc-trees">' + list + '<div class="kc-tmain">' + mobile + panelMeet(free) + "</div></div>";
     var t = tree(viewTree), block = treeBlock(t);
     var v = '<div class="kc-tview"' + kwin(t.name) + '><header class="kc-thead"><div><h3>' + esc(t.name) + '</h3><p class="kc-card-s">' + esc(t.tagline) + "</p></div>" +
       '<span class="kc-pill">' + (S.nodes[t.name] || []).length + " / " + (t.nodes.length + 2) + " nodes</span></header>";
@@ -3585,7 +3618,7 @@
     h += "</div>";
     h += '<h3>Trees and XP <span class="hint">node Tier + 2 XP, keystone +2 · relic power Tier + 2 · action dot ' + ACTION_COST + " · specialty " + SPEC_COST + " · talent " + TALENT_COST + " · mastery " + MASTERY_COST + " (Tier V) · Merit dot " + MERIT_COST + ' XP · Attribute dot ' + ATTR_COST + ' x the new dot · Tier N node needs Tier N · climb at a GM milestone (usually around ' + D.xp.thresholds.slice(1).join(" / ") + " XP earned)</span></h3>";
     h += '<div class="row">' + F(1, x.budget, "XP earned") + F(1, x.spent, "XP spent") + F(1, x.budget - x.spent, "Unspent") + F(4, "", "Manuals / teachers") + "</div>";
-    var shown = Object.keys(S.nodes).sort(function (a, b) { return isSide(a) - isSide(b) || S.nodes[b].length - S.nodes[a].length; }).slice(0, 2);
+    var shown = Object.keys(S.nodes).filter(function (t) { return t !== MEET.name; }).sort(function (a, b) { return isSide(a) - isSide(b) || S.nodes[b].length - S.nodes[a].length; }).slice(0, 2);
     if (S.form && shown.indexOf(formTree(S.form)) < 0 && shown.length) shown[shown.length - 1] = formTree(S.form);
     h += '<div class="two">' + sheetTree(shown[0], "Main tree (style)") + (artOpen() ? sheetArt() : sheetTree(shown[1], "Second tree")) + "</div>";
     h += '<h3>Attributes <span class="hint">roll a die for each dot outside a fight · a perk at 3 dots, another at 5 from Tier III</span></h3><div class="attrs">';
@@ -4137,7 +4170,7 @@
     var out = [], left = xpLeft(), free = freeRootTree(), full = loadoutCandidates().length >= LOADOUT_MAX;
     function offer(cost, tier, slot, buy) { if (cost <= left) out.push({ rank: tier * 2 + (slot && full ? -6 : 0) + Math.random() * 4, buy: buy }); }
     Object.keys(S.nodes).forEach(function (t) {
-      var tr = tree(t); if (!tr || !has(t, "root") || t === PURITIES || (tr.rules || {}).alone) return;
+      var tr = tree(t); if (!tr || t === MEET.name || !has(t, "root") || t === PURITIES || (tr.rules || {}).alone) return;
       tr.nodes.map(function (n) { return n.name; }).concat(tr.capstone ? "cap" : []).forEach(function (id) {
         if (has(t, id) || nodeGate(t, id)) return;
         var n = id === "cap" ? { tier: 5 } : nodeOf(t, id);
@@ -4145,6 +4178,7 @@
         offer(nodeCost(t, id, free), n.tier + (n.keystone ? 1 : 0), SLOT_TYPES[n.type], function () { owned(t).push(id); });
       });
     });
+    MEET.nodes.forEach(function (n) { if (!has(MEET.name, n.name) && !nodeGate(MEET.name, n.name)) offer(nodeCost(MEET.name, n.name, free), n.tier, false, function () { owned(MEET.name).push(n.name); }); });
     if (S.path === "Art") {
       A.verbs.concat(A.subjects.filter(function (x) { return x.colour === homeColour(); })).forEach(function (x) {
         if (!knows(x.name) && !wordGate(x.name)) offer(wordCost(x.name), x.tier, true, function () { S.words.push(x.name); });

@@ -5195,3 +5195,7 @@ On 31 December 2026 the other three White subjects got [arts of their own](art.m
 - Tier V Hard fights trend a little harder than Tier I. Watch this at the table.
 - Every number here should be checked again after real play.
 - The Belligerent Knight's new *Fed by Wounds*: does the Knight fall behind before they're bloodied?
+
+## Where Styles Meet
+
+TBD
