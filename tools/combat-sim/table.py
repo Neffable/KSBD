@@ -124,6 +124,10 @@ TUNE = dict(
     # An Origin's benefit in fights (origins.md), on level.py's Hero only: 'Try Again', or names joined by '+' (see RACES). '' = nobody has
     # one, so the Disciplines are compared on their own.
     race='',
+    # You can't parry a lie (31 December 2026): a Strike made with the Art can't be clashed, except by an Art Path hero, and no
+    # interrupt in STOPS_ONLY_STEEL works on it. False: as any other Strike. foe_mages: the role whose foes fight with sorcery
+    # ('artillery'), to test the heroes' side of it. '' = none, as nearly every foe in the compendium.
+    cant_parry=True, foe_mages='',
     # Attribute perks (29 December 2026). True: a perk at 3 dots and another at 5 from Tier III, and a hero's best Attribute is
     # at 5 dots by Tier III. False: the old numbers (a dot above 2 moved HP, Defense, starting Flame, Halo, gambits or Vigor).
     # 'none', or names joined by '+' ('Heavy Hands+Iron Will'): level.py's Hero has exactly those perks, everyone else their own.
@@ -481,6 +485,10 @@ def roll(net, rng=random, nat=None):
     return r, nat
 
 
+# interrupts that make an attack miss, curse it, cancel it or roll it again, without being the Art or naming it
+STOPS_ONLY_STEEL = {'Parry', 'Swat Flies', 'Contradiction', 'Drunken Stagger', 'Harry', 'Cut the Arrow', 'Anything Is a Weapon', 'Bad Time to Swing'}
+
+
 class U:
     """A character or foe."""
 
@@ -495,6 +503,7 @@ class U:
         self.perks = ()  # Attribute perks
         self.not_yet = 0  # Not Yet: beaten, but up until this many of their turns have ended
         self.struck_own = False  # made a Strike on their own turn
+        self.lie_now = False  # a foe's sorcery is coming at the party: nothing that parries it counts
         self.read = {}  # Read the Line: {foe: kept from the turn before}
         self.dark_used = False  # this turn's Smokeless Dark
         self.sig_low = None  # what Halo drops to when the Signature under way is finished
@@ -574,6 +583,8 @@ class U:
         self.no_tree = False    # winrates.py --no-trees: no martial tree or spells, so plain weapon Strikes
 
     def has(self, f):
+        if self.lie_now and f in STOPS_ONLY_STEEL:
+            return False
         return f in self.feats
 
     def ft(self, f, default=None):
@@ -3045,7 +3056,26 @@ class Fight(foe_moves.Moves):
         finally:
             self.striker = before
 
-    def one_strike(self, a, t, wager=None, label='Strike', exposed=False, boons=0, bonus_hit=0, edge=0, pen=0,
+    def lies(self, a, t):
+        """Does foe a's Strike count as sorcery against hero t?"""
+        return TUNE['cant_parry'] and bool(TUNE['foe_mages']) and a.side == 'foe' and t.side == 'pc' and a.role.split(',')[0].split(' ')[0] == TUNE['foe_mages']
+
+    def one_strike(self, a, t, wager=None, label='Strike', art=False, no_clash=False, **k):
+        """steel_strike(), with the rule that nobody parries a lie."""
+        lie = self.lies(a, t)
+        if (lie or art and TUNE['cant_parry']) and getattr(t, 'path', None) != 'Art':
+            no_clash = True
+        if not lie:
+            return self.steel_strike(a, t, wager, label, art=art, no_clash=no_clash, **k)
+        for p in self.pcs:
+            p.lie_now = True
+        try:
+            return self.steel_strike(a, t, wager, label, art=art, no_clash=no_clash, **k)
+        finally:
+            for p in self.pcs:
+                p.lie_now = False
+
+    def steel_strike(self, a, t, wager=None, label='Strike', exposed=False, boons=0, bonus_hit=0, edge=0, pen=0,
                declare=None, ignore_guard=False, twin=False, area=False, no_clash=False, art=False, double=False,
                ignore_armor=False, single=True, split=1, hold=None, again=0):
         """A Strike (or a technique that is one). Returns damage dealt or None on a miss.
@@ -5158,11 +5188,19 @@ class Fight(foe_moves.Moves):
 
     def clash_risk(self, u, t, wager, check_only=False):
         """Would the target win a clash against this Strike?"""
+        if self.lies(u, t) and getattr(t, 'path', None) != 'Art' or TUNE['cant_parry'] and self.strikes_with_art(u):
+            return False
         if not self.R['clash'] or t.mob or not self.interrupt_free(t) or t.clash_round == self.round:
             return False
         if self.R.get('clash_rule', 'margin') == 'margin':
             return t.F >= self.clash_bid(u, t, wager)
         return t.F >= self.guard_vs(t, u) and t.F + self.ct(t) >= wager + self.ct(u)
+
+    def strikes_with_art(self, u):
+        """Is this hero's next Strike sorcery? (do_strike casts whenever it can)"""
+        return u.side == 'pc' and getattr(u, 'path', None) == 'Art' and not u.S('Sealed') and (
+            u.disc == 'Word-Smith' or u.disc == 'Red Hand' and (u.has('Stone Fist') or not u.no_tree)
+            or any(c in u.loadout and u.has(c) for c in ('Rising Spike', 'Mind Spike', 'Space Cut', 'Distance Cut', 'Blink Strike', 'Blade of the Self')))
 
     def should_declare(self, u, t, boons=0, bonus=0):
         if t.mob or u.S('Pacified') or getattr(u, 'bare', False) or getattr(u, 'no_declare', False):

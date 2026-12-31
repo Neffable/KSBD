@@ -1454,7 +1454,7 @@ A shard of the shattered Worldstone teaches your body to be as hard as it is. Bl
 { #the-gem-skin }
 
 - **The price.** Half damage rounds up. Nothing in this tree takes the price away.
-- **Sorcery** is anything made with the Art, black flame, or magical fire, light or cold, whether it's a Strike, a gambit or an Area. A blade, a fist or a bullet isn't. If it isn't clear, the GM decides.
+- **Sorcery** is anything made with the Art, black flame, or magical fire, light or cold, whether it's a Strike, a gambit or an Area. A blade, a fist or a bullet isn't. If it isn't clear, the GM decides. Most fighters [can't parry it](combat.md#you-cant-parry-a-lie). You can.
 - **Lending it.** A borrowed skin works like your own: +3 Armor, Strikes that deal half damage, and the wearer can turn it off or on once on each of their turns, before they attack. You can only lend it to someone willing. No one wears two, except you, if *One Stone* gives you a second.
 
 **A shard, not branches.** The tree is one shard of the Worldstone, cut into facets. There are no lines to follow: a facet opens every facet it touches.

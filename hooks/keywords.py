@@ -26,7 +26,7 @@ WORDS = {
     "Capstone": ["capstone", "capstones"], "Core trait": ["Core trait", "core trait"], "Form": ["Form", "Forms"], "Gambit": ["gambit", "gambits"],
     "Keystone": ["keystone", "keystones"], "Loadout": ["loadout"], "Long rest": ["long rest", "Long rest"], "Mastery": ["Mastery", "mastery", "masteries"], "Nature": ["Nature"],
     "Push, pull": ["push", "pushes", "pushed", "pull", "pulls", "pulled"], "Resonant": ["Resonant", "resonant"], "Rung": ["Rung", "rung"], "Signature": ["Signature"],
-    "Stance": ["stance", "Stance"], "Talent": ["talent", "talents", "Talents"], "Threshold": ["threshold"], "Creed": ["Creed"], "Conviction": ["Conviction", "Convictions"],
+    "Sorcery": ["sorcery", "Sorcery"], "Stance": ["stance", "Stance"], "Talent": ["talent", "talents", "Talents"], "Threshold": ["threshold"], "Creed": ["Creed"], "Conviction": ["Conviction", "Convictions"],
     "Vigor": ["Vigor", "vigor"], "Wager": ["wager", "wagers", "wagered"], "Will": ["your Will", "Your Will", "their Will", "second Will"], "Wound": ["Wound", "Wounds"],
 }
 # on nearly every line, so they're underlined once a page
@@ -62,7 +62,7 @@ STYLES = {
     "The Shadow Arts": [
         ("Trick", ["trick", "tricks"], "Tricks", 3), ("Fresh or known", ["fresh", "First time", "known"], "Fresh or known", 2), ("Obsession", ["obsession"], "Your obsession", 2)],
     "Sword Souls": [("Orbit damage", ["orbit damage"], "Orbit damage", 2)],
-    "Diamond Soul": [("Gem Skin", ["Gem Skin", "gem skin"], "Gem Skin", 3), ("Sorcery", ["sorcery"], "Sorcery", 1)],
+    "Diamond Soul": [("Gem Skin", ["Gem Skin", "gem skin"], "Gem Skin", 3)],
     "Pilgrim Fist": [("Mile", ["Mile", "Miles"], "Road Stance", 2), ("Lesson", ["Lesson", "Lessons"], [("Road Stance", 3, 2), ("Lessons", 2, 0)], 0), ("Song", ["song", "songs"], "Songs", 1)],
     "Murderous Blade": [("Hunger", ["Hunger"], "Drinking Edge", 3)],
     "Howl of the Cursed": [

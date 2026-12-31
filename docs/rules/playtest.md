@@ -4909,6 +4909,31 @@ Five ways of buying through the eyes were played against five through the old br
 
 `python3 tools/combat-sim/purities_eyes.py 1000` runs the table for both trees. `purities.py` still plays the branches.
 
+## Spells that can't be parried
+
+On 31 December 2026 fighters lost most of their answers to magic: [sorcery can't be clashed or parried](combat.md#you-cant-parry-a-lie). The first table is the Art Disciplines, 7,680 fights each. Foes can no longer clash their spells.
+
+| Discipline | Before | After |
+| --- | --- | --- |
+| Red Hand | 88.6 | 89.1 |
+| White Hand | 86.7 | 88.3 |
+| The Refined | 84.9 | 87.1 |
+| Word-Smith | 85.8 | 86.2 |
+
+The second is the heroes' side: all twelve other Disciplines with no martial trees, against foes whose archers were all turned into sorcerers, 640 fights each.
+
+| | Before | After |
+| --- | --- | --- |
+| In a party | 82.4 | 80.9 |
+| Alone | 81.9 | 80.7 |
+
+- **It's a small change to who wins.** Nearly every foe in the compendium fights with a weapon, so most fights won't change at all. A fight full of sorcerers gets a little harder.
+- **The Refined gains most,** 2 points. The gap between the best and worst Art Discipline shrinks from 3.6 points to 3.
+- **Alone, the Master and the Iron Monk lose most,** about 4 points each. They live on *Swat Flies* and *Drunken Stagger*.
+- **Not played by the script:** interrupts from martial styles, and *Perfect Counter* and *Rooted Mountain* against sorcery.
+
+`python3 tools/combat-sim/winrates.py Art --fights 7680` runs the first, and `TUNE=foe_mages=artillery python3 tools/combat-sim/level.py Iron Edge Breath --fights 640` the second. Add `cant_parry=False` to `TUNE` for the old rule.
+
 ## Still to test
 
 - Iron's Armor of 1 instead of 2: the win rates, and the gaps between Paths and between Iron's four Disciplines.

@@ -36,6 +36,7 @@ Sorcery comes in two speeds:
 - A **spell** is a verb you know with a subject you know. Its effect is in the subject's table under [Spells](#spells). Knowing two verbs and three subjects gives you six spells.
 - The verb sets what kind of action the spell is: **Cut** spells are Strikes (you wager Flame against Guard as usual), **Bind** spells are gambits (3 Flame), **Shape** and **Open** spells are actives, **Turn** spells are interrupts, and **Unmake** spells are big actives (4 Flame, once a fight).
 - A spell aimed at a foe rolls d20 against its Defense like any attack, unless it says otherwise. A spell that covers an area rolls once and compares it with each foe's Defense; only foes it beats are affected (damage that a spell simply deals, with no roll named, still needs that roll). A target of a higher Tier resists: a curse per Tier of difference. Spells reach Short unless they say otherwise.
+- Fighters can't clash or parry a spell. Few abilities can stop one (see [You can't parry a lie](combat.md#you-cant-parry-a-lie)).
 - Spells need a voice: a Sealed or gagged sorcerer can't cast.
 - **Big powers need Halo**: Unmake spells are Tier IV actives that work once a fight, so they need Halo 6 or more and don't lower your Halo (see [Combat](combat.md#halo)).
 

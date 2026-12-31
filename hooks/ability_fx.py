@@ -1525,7 +1525,7 @@ INT_TRIG = [
     (r"[Ww]hen a Strike you can see coming hits you", dict(on="hit", k="strike", **{"if": ["seen"]})),
     (r"[Ww]hen a Strike you can see coming would defeat you", dict(on="defeat", k="strike", **{"if": ["seen"]})),
     (r"[Ww]hen a melee Strike targets you", dict(on="attacked", k="strike", tag="melee")),
-    (r"[Ww]hen a spell or a ranged Strike targets you alone", dict(on="attacked", k="strike", tag="ranged")),
+    (r"[Ww]hen a spell or a ranged Strike targets you alone", dict(on="attacked", k="strike", tag="ranged", sorc=1)),
     (r"[Ww]hen a Strike targets you", dict(on="attacked", k="strike")),
     (r"[Ww]hen a foe makes a Declared Strike against you", dict(on="attacked", k="strike", tag="declared")),
     (r"[Ww]hen a foe attacks an ally within Short whose Tier is lower than yours", dict(on="attacked", who="ally", r=1, **{"if": ["tLower"]})),
