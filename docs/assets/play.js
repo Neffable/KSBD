@@ -5124,7 +5124,16 @@
   var TEST = { oldClash: false, turtle: false };
   // true if it stops the attack. A power of the Art (o.spell) is paid for already
   async function clash(a, t, w, cw, o) {
-    var out = await clashOut(a, t, w, cw, o);
+    a.stopped = false;
+    var out = await clashOut(a, t, w, cw, o), halted = a.stopped;
+    a.stopped = false;
+    // Split the Mountain: the clash stopped the Strike, but not all of it
+    var mx = halted && o.spell === undefined && a.gp && a.gp.length && alive(a) && alive(t) && a.side !== t.side && gctx(a, t, "strike", Object.assign({}, o, { preview: true }));
+    if (mx && gmatch(a, "tag", "strike", t, mx).some(function (c) { return c.k === "mountain"; })) {
+      var sm = Math.max(0, a.edge + gsum(a, "edge", "strike", t, mx).n - armorOf(t));
+      log("pc", nm(t) + (sm ? " stops the Strike, and it still cuts through: " + sm + " damage" : "'s Armor takes what the clash didn't") + " (Split the Mountain).");
+      if (sm) { damage(t, sm, a); await settleScars(); }
+    }
     // Weight of the Blade: whoever won, the sword still came down
     if (o.spell === undefined && alive(a) && alive(t) && a.side !== t.side && band(a, t) === 0 && gtag(a, "weight")) {
       var n = Math.max(0, a.T - armorOf(t));
@@ -5170,6 +5179,7 @@
     log("roll", "<b>Clash of wills.</b> " + nm(a) + " " + at + " against " + nm(t) + " " + dt + ".");
     moment(dt === at ? t.name + " fought " + a.name + " to a standstill in a clash of wills." : (dt > at ? t.name : a.name) + " won a clash of wills against " + (dt > at ? a.name : t.name) + ".");
     await pause(500);
+    a.stopped = dt >= at;
     if (dt >= at && o.clashHurt && alive(t)) { log("pc", nm(a) + "'s blow goes through anyway (" + esc(o.label || "Drive Into the Sea") + ")."); damage(t, gv(o.clashHurt, a), a); await settleScars(); }
     if (dt > at) gIntClashWon(t, a);
     if (dt === at && !TEST.oldClash) {

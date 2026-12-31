@@ -4376,27 +4376,27 @@ Wins in 100, in the same fights. Each fighter fought 1,300 times in each kind of
 
 ## Sword Law as six swings
 
-On 31 December 2026 the three branches of [Sword Law](styles.md#sword-law) became swings of one sword, each a step further forward. There were four at first, with 18 abilities. The same day they became [six swings](styles/sword-law.md) with 28 abilities that each do one thing, because the 18 each did too much. Nothing gets better by itself at a later Tier any more. The test compares fighters with the same XP: 12, 20, 37, 55 and 76 at Tiers I to V, with the Form.
+On 31 December 2026 the three branches of [Sword Law](styles.md#sword-law) became swings of one sword, each a step further forward. There were four at first, with 18 abilities. The same day they became [six swings](styles/sword-law.md) with 28 abilities that each do one thing, because the 18 each did too much. Nothing gets better by itself at a later Tier any more. A step forward went straight up a column for a few hours. Now it lands one column over, the way the swing was going, and the next step brings you back. So the quickest routes weave between two columns. The test compares fighters with the same XP: 12, 20, 37, 55 and 76 at Tiers I to V, with the Form.
 
 Wins in 100. Each fighter fought 1,500 times in each kind of fight, which is good to about 2 points.
 
 | Fighter | Party I | II | III | IV | V | Alone I | II | III | IV | V |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Be first | 67 | 76 | 76 | 79 | 89 | 86 | 86 | 90 | 94 | 97 |
-| Stand firm | 71 | 80 | 76 | 77 | 88 | 88 | 90 | 91 | 91 | 92 |
-| Hit hard | 71 | 77 | 72 | 80 | 89 | 88 | 86 | 83 | 94 | 95 |
-| Wade in | 70 | 76 | 73 | 80 | 88 | 89 | 84 | 84 | 93 | 92 |
-| Hit everyone | 67 | 72 | 65 | 76 | 91 | 85 | 79 | 75 | 89 | 93 |
-| A mix | 70 | 77 | 74 | 77 | 86 | 88 | 86 | 88 | 91 | 90 |
+| Be first and stand firm | 67 | 77 | 73 | 79 | 89 | 85 | 86 | 89 | 95 | 97 |
+| Stand firm and hit hard | 70 | 79 | 74 | 82 | 91 | 89 | 91 | 87 | 96 | 98 |
+| Hit hard and wade in | 70 | 77 | 76 | 84 | 91 | 88 | 87 | 88 | 97 | 97 |
+| Wade in and hit everyone | 66 | 72 | 71 | 75 | 92 | 85 | 79 | 82 | 81 | 94 |
+| A mix | 70 | 80 | 74 | 80 | 88 | 88 | 91 | 86 | 96 | 95 |
 | The best mix of the old branches | 67 | 75 | 76 | 77 | 87 | 87 | 86 | 92 | 94 | 96 |
 | Art of Cutting | 58 | 69 | 76 | 78 | 96 | 75 | 75 | 86 | 86 | 98 |
 
-- **Any of the five columns works.** In a party four of them stay within 4 points of the old best mix, or ahead of it. Alone they fall up to 9 behind it at Tier III.
-- **Hitting everyone is still the weakest at Tier III,** 65 in a party. It catches up at Tier IV with *God of Shapes*. It leans on pushes, broken cover and *Cleaving Line*'s reach, which the script doesn't play.
+- **Any weave works.** In a party all four stay within 5 points of the old best mix, or ahead of it. When steps went straight, the five columns won 65 to 76 at Tier III and 76 to 80 at Tier IV.
+- **Hitting everyone is the weakest,** 71 in a party at Tier III and 75 at Tier IV. It leans on pushes, broken cover and *Cleaving Line*'s reach, which the script doesn't play.
+- **A clash doesn't stop the damage.** Clashing is every fighter's basic defense, so nothing in this tree takes it away. *Split the Mountain* deals your damage bonus through a clash instead. That's worth about 2 points at Tier IV.
 - **The Form only gives damage.** *Law of Shape* is +3 damage with Bladed attacks and the lost Flame. Everything else is in the tree, and nothing in it ignores Armor, which belongs to the Art of Cutting.
 - **Even a miss hurts.** On the four swings, *It Does What It Was Made For* was worth 4 to 5 points at Tier IV. If that's too much at your table, let a miss deal your Tier instead: that took 2 to 3 off.
 - **The quickest way to the capstone is 47 XP** with the Form (50 with the old branches, 38 with four swings). It still waits for Tier V.
-- **Not played by the script:** pushes, movement, cover, being knocked Prone, *Hatred Is a Leash*, *They Shoot Their Friends*, the Disarm in *Break the Answer*, *Split the Mountain* and the capstone.
+- **Not played by the script:** pushes, movement, cover, being knocked Prone, *Hatred Is a Leash*, *They Shoot Their Friends*, the Disarm in *Break the Answer* and the capstone.
 
 `python3 tools/combat-sim/sword_swings.py 1500` runs the table for both trees. `sword_law.py` still plays the old branches one by one.
 

@@ -1,8 +1,8 @@
 """Sword Law as six swings of small abilities (rows of 5, 5, 5, 5, 5, then three keystones) against the branches it had until 31 December 2026, for the same XP, in table.py's fights.
 
-python3 tools/combat-sim/sword_swings.py N [t=12345] [plans] [routes] [only=a,b]   levers: six=0 (four swings, one idea in each ability), six=0 small=0 (the four swings as they were for a day; then also was, form, hp, split2, drops, grass, side4, made, pen), ni, ns, nh, sd, hb, gr, mv (what Naked Instrument, Never Step Back, No Hesitation, Soaked with Death, Hungry for Blood, Grass Before the Scythe and The Law Does Not Move give), sb=1.5 (Splitting Blow)
+python3 tools/combat-sim/sword_swings.py N [t=12345] [plans] [routes] [only=a,b]   levers: six=0 (four swings, one idea in each ability), six=0 small=0 (the four swings as they were for a day; then also was, form, hp, split2, drops, grass, side4, made, pen), ni, ns, nh, sd, hb, gr, mv (what Naked Instrument, Never Step Back, No Hesitation, Soaked with Death, Hungry for Blood, Grass Before the Scythe and The Law Does Not Move give), sb=1.5 (Splitting Blow), sm=0 (without Split the Mountain), zig=0 (each step straight ahead, as it was for a few hours), weave=0 (without the four weaves)
 
-Not played: pushes, movement, cover, Prone, the leash, the archers' curse, Break the Answer's Disarm, Split the Mountain, Cleaving Line's reach, the capstone.
+Not played: pushes, movement, cover, Prone, the leash, the archers' curse, Break the Answer's Disarm, Cleaving Line's reach, the capstone.
 """
 import statistics as st, sys
 from multiprocessing import Pool
@@ -16,10 +16,10 @@ if L('six', 1):  # six swings: Tiers II and III are a cut and the cut back
 ROW = [1, 2, 2, 3, 3, 4] if L('six', 1) else [1, 2, 3, 4]
 KEY = set(R[-1]); NT = {n: ROW[i] for i, r in enumerate(R) for n in r} | {'CAP': 5}; NEED = {n: set() for n in NT}
 for i in range(len(R) - 2):
-    for a, c in zip(R[i], R[i+1]): NEED[c].add(a)
+    for j, a in enumerate(R[i]): NEED[R[i+1][min(max(j + (-1 if i % 2 else 1), 0), 4) if L('zig', 1) else j]].add(a)
 for i in range(1, len(R) - 1):  # right to left, then left to right, and so on
     for a, c in zip(R[i][1:], R[i]) if i % 2 else zip(R[i], R[i][1:]): NEED[c].add(a)
-for a, c in zip(R[-2], ('FD', 'FD', 'HS', 'HS', 'GS')): NEED[c].add(a)
+for a, c in zip(R[-2], ('FD', 'HS', 'HS', 'GS', 'GS') if L('zig', 1) else ('FD', 'FD', 'HS', 'HS', 'GS')): NEED[c].add(a)
 if L('side4', 1): NEED['HS'].add('GS'); NEED['FD'].add('HS')
 OT = dict(NI=(1,''), ST=(1,''), HB=(2,'NI'), IW=(2,'NI'), WB=(2,'NI'), CG=(2,'NI'), SB=(3,'HB IW'), BF=(3,'IW'), BA=(3,'IW'), HS=(4,'SB BF'), SM=(4,'SB'),
   WA=(1,''), WS=(1,''), BG=(2,'WA'), WH=(2,'WA'), CW=(2,'WA WS'), CL=(3,'BG WH'), SW=(3,'BG+HB'), GR=(3,'WH'), GS=(4,'CL SW'),
@@ -57,6 +57,7 @@ def small(got, T):
     if h('HB'): m['hungry_edge'] = L('hb', 2)
     if h('GR'): m['area_dmg'] = L('gr', 2)
     if h('MV'): m['armor'] = L('mv', 1)
+    if h('SM') and L('sm', 1): m['mountain'] = True
     if h('BR'): m['steady'] = 'half'
     return m
 def make(got, T, new):
@@ -96,6 +97,12 @@ if L('six', 1): NEW = {
  'stand': 'NS NI WB MV SD BA FD CG HB SB HS CAP TS KM NH',
  'wade': 'NI NS ST CW SF BF TK HS CG HB SB SD FD CAP WB',
  'mix': 'NI NS CG HB SB SD NH FD HS CAP KM TS WB CW BF BA'}
+if L('weave', 1): NEW |= {
+ 'weave 1+2': 'TS NI NS WB CG LS SD KM NH BR FD MV HB SB BA HS CAP',
+ 'weave 2+3': 'NS NI CG MV HB SB SD BA HS FD CAP BR NH WB KM TS',
+ 'weave 3+4': 'NI NS CW CG HB BF MV SB SM HS SD BR FD CAP TK',
+ 'weave 4+5': 'WA NI BG CW SF CL HB NS BF TK GR GS HS CAP SM CG SB',
+ 'weave mix': 'NI NS CG MV HB SB SD NH BR FD HS CAP BF KM'}
 PL = {n: (buy(o.split(), True), True) for n, o in NEW.items()} | {n: (buy(o.split(), False), False) for n, o in OLD.items()}
 for n, (pl, new) in PL.items():
     b.BUILDS[n] = lambda T, pl=pl, new=new: make(set(pl[T][0]), T, new); b.HOME[n] = 'Sword Law'

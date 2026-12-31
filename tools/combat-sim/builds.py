@@ -3830,6 +3830,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 if m.get('miss_dmg') and not clashed and t.alive():
                     wrist = a.Edge + sim.dmg_bonus(a) if m['miss_dmg'] == 'bonus' else (a.T + 1) // 2 if m['miss_dmg'] == 'half' else a.T
                     take(t, max(0, wrist - max(0, armor_t - m.get('pen', 0))))  # Loose Wrists
+                if clashed and m.get('mountain') and t.alive():
+                    take(t, max(0, a.Edge + sim.dmg_bonus(a) - max(0, armor_t - m.get('pen', 0))))  # Split the Mountain
                 if clashed:
                     a.F = 0
                 elif says and m.get('keep') and 'name' not in a.used:
