@@ -4662,6 +4662,45 @@ MOBS=half python3 tools/combat-sim/sword_law.py 1500 12345 horde
 python3 tools/combat-sim/level.py try 'area_mobs=half' 'area_mobs=full' 'Red Hand' --fights 5120
 ```
 
+## Diamond Soul as a shard
+
+On 31 December 2026 the three branches of [Diamond Soul](styles.md#diamond-soul) became [a shard](styles/diamond-soul.md#the-shard): 19 facets, and each opens every facet it touches. It had 34 abilities. Most of the ones that went are part of another ability now, often from a later Tier.
+
+Four ways of buying through the shard were played against four through the old branches, with the same XP: 12, 20, 37, 55 and 76 at Tiers I to V, with the Form. Wins in 100, in the same 1,000 fights of each kind at each Tier. Differences of 2 or 3 points are mostly luck.
+
+| In a party | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| Shard, left face first | 55 | 66 | 75 | 77 | 87 |
+| Shard, middle face first | 62 | 76 | 67 | 74 | 88 |
+| Shard, right face first | 62 | 76 | 77 | 79 | 87 |
+| Shard, left and right | 62 | 78 | 74 | 76 | 89 |
+| Branches, Worldstone Body | 53 | 62 | 75 | 78 | 87 |
+| Branches, The Vessel | 56 | 66 | 68 | 73 | 86 |
+| Branches, Thrown Hardness | 62 | 75 | 73 | 76 | 86 |
+| Branches, a mix | 60 | 79 | 75 | 75 | 85 |
+| Sword Law | 66 | 74 | 71 | 71 | 85 |
+
+| Alone | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| Shard, left face first | 63 | 73 | 84 | 90 | 93 |
+| Shard, middle face first | 80 | 80 | 71 | 84 | 90 |
+| Shard, right face first | 80 | 79 | 82 | 87 | 85 |
+| Shard, left and right | 80 | 84 | 82 | 86 | 91 |
+| Branches, Worldstone Body | 65 | 59 | 81 | 88 | 84 |
+| Branches, The Vessel | 69 | 72 | 74 | 84 | 93 |
+| Branches, Thrown Hardness | 78 | 80 | 73 | 75 | 79 |
+| Branches, a mix | 79 | 84 | 83 | 87 | 82 |
+| Sword Law | 85 | 83 | 84 | 82 | 89 |
+
+- **The best way through is about as strong as before.** What went up is the weaker ways, because every facet leads somewhere useful.
+- **The right face was trimmed at Tier IV.** It won 88 fights in 100 alone there, against 75 for the old *Thrown Hardness*. Now *Unbreakable* hurts whoever hit you only from Tier V. That left 87. Over 3,000 fights it's 85 against 77, and level with the old *Worldstone Body* at 88.
+- **What's left of that lead is *Unbreakable* itself.** The right face can reach it by Tier IV now. Without it the right face wins 77, the same as before.
+- **The quickest way to the capstone is 41 XP** with the Form. It was 53.
+- **Not played by the script:** distance, pushes, statuses on heroes, *Shatter the Blade* and the capstone. So *Clear Stone*, *Steady Hand*, *Cut From One Stone* and *Weight of the World* are worth more than it shows.
+- **First thing to change.** If the right face is still too strong alone, cut the damage *Unbreakable* stops before anything in the face itself.
+
+`python3 tools/combat-sim/diamond_shard.py 1000` runs the table for both trees. `diamond_soul.py` still plays the branches.
+
 ## Still to test
 
 - Iron's Armor of 1 instead of 2: the win rates, and the gaps between Paths and between Iron's four Disciplines.
