@@ -5076,13 +5076,13 @@ Wins in 100 for a party of four with one Empty Palms fighter, for the same XP: 1
 
 | Fighter | I | II | III | IV | V |
 | --- | --- | --- | --- | --- | --- |
-| Thumb, then little finger | 56 | 70 | 69 | 72 | 86 |
-| Thumb and index finger | 55 | 70 | 66 | 73 | 84 |
-| Index finger, then ring | 61 | 69 | 69 | 75 | 88 |
-| Middle finger, then little | 63 | 74 | 71 | 72 | 87 |
-| Ring finger, then middle | 59 | 73 | 77 | 84 | 90 |
-| Little finger, then ring | 60 | 72 | 69 | 79 | 90 |
-| A bit of everything | 60 | 71 | 72 | 79 | 90 |
+| Thumb, then little finger | 56 | 70 | 69 | 76 | 88 |
+| Thumb and index finger | 55 | 70 | 66 | 73 | 86 |
+| Index finger, then ring | 59 | 71 | 69 | 74 | 89 |
+| Middle finger, then little | 63 | 73 | 70 | 74 | 87 |
+| Ring finger, then middle | 59 | 70 | 74 | 80 | 89 |
+| Little finger, then ring | 59 | 69 | 69 | 74 | 87 |
+| A bit of everything | 59 | 70 | 74 | 77 | 88 |
 | Before: many palms | 63 | 75 | 75 | 80 | 93 |
 | Before: the great palm | 56 | 65 | 77 | 82 | 91 |
 | Before: calm | 61 | 72 | 74 | 82 | 91 |
@@ -5092,18 +5092,19 @@ Alone, the same fighters:
 
 | Fighter | I | II | III | IV | V |
 | --- | --- | --- | --- | --- | --- |
-| Thumb, then little finger | 73 | 76 | 70 | 67 | 76 |
-| Thumb and index finger | 74 | 77 | 68 | 72 | 77 |
-| Index finger, then ring | 81 | 80 | 84 | 88 | 93 |
-| Middle finger, then little | 82 | 85 | 84 | 86 | 90 |
-| Ring finger, then middle | 82 | 85 | 94 | 93 | 95 |
-| Little finger, then ring | 81 | 82 | 80 | 91 | 93 |
-| A bit of everything | 81 | 85 | 85 | 92 | 94 |
+| Thumb, then little finger | 73 | 76 | 68 | 82 | 90 |
+| Thumb and index finger | 74 | 77 | 68 | 82 | 90 |
+| Index finger, then ring | 79 | 78 | 82 | 90 | 96 |
+| Middle finger, then little | 82 | 84 | 83 | 85 | 88 |
+| Ring finger, then middle | 80 | 83 | 92 | 92 | 94 |
+| Little finger, then ring | 80 | 80 | 79 | 86 | 91 |
+| A bit of everything | 78 | 83 | 88 | 89 | 93 |
 | Sword Law | 87 | 84 | 83 | 82 | 89 |
 
 - **Most of the hand is about level with the tree it replaces**, though it buys more abilities for the same strength.
-- **The flurry came with the Form at first.** Now it's *Flurry of Palms*, the first ability anyone learns, in the place of *It Looked Like Nothing*, which stopped foes clashing from a distance. At Tier I that changed nothing in a party. Later it costs up to 4 in a party and up to 8 alone, the thumb most of all. These tables are from after the change.
-- **The thumb is the weakest finger,** by up to 12 in a party at Tiers III and IV, and more alone. It's for one enormous foe, and the test has few of them. If it's too weak at the table, let *Handprint in the Street* do more first.
+- **The flurry came with the Form at first.** Now it's *Flurry of Palms*, the first ability anyone learns, in the place of *It Looked Like Nothing*, which stopped foes clashing from a distance. At Tier I that changed nothing in a party. Later it costs up to 4 in a party and up to 8 alone, the thumb most of all.
+- **A round of changes the same night.** *Prayer of Forgiveness* is free now, where it cost an action, and its Defense is a passive of its own, *Nothing in the Hand*. It took the place of *A Short Lecture*, so the hand still has 27 bones. *Little-Finger Parry* works on a 5 or 6, and on 4 to 6 with *Two Fingers*: one worse than before. *YISUN's Open Palm* wins a clash and adds the foe's Flame to the blow, where it was a Strike that couldn't miss, which the script never played. Beside the hand before, the early parry costs up to 3 fights in 100 at Tiers I and II, and losing *A Short Lecture* costs those who climb the ring finger up to 5 at Tier IV. The thumb and the index finger gain up to 5 in a party and up to 15 alone from Tier IV. These tables are from after the change.
+- **The thumb is the weakest finger until its keystone,** by up to 8 in a party at Tier III, and more alone. It's for one enormous foe, and the test has few of them. If it's too weak at the table, let *Handprint in the Street* do more first.
 - **The capstone is further away.** The quickest way there is 63 XP with the Form, before you pay for the capstone, and it was 38.
 - **Not played by the script:** reach, pushes, movement, cover, flyers, being Prone and the capstone. The index finger is mostly these.
 

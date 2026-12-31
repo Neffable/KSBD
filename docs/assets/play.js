@@ -580,7 +580,7 @@
     "Aligned Meridians": "Your Unarmed attacks throw invisible palms of air. Your Unarmed Presses and Strikes reach Short. Nobody can see a palm of air. A palm of air is Blunt.",
     "No Wasted Palm": "Once a turn, when one of the palms after your first misses, roll it again.",
     "A Palm for Everyone": "Every palm that hits a mob removes a body, instead of one body between them.",
-    "Every Palm Lands": "When every palm of a flurry hits, throw one more.",
+    "Every Palm Lands": "Once a turn, when every palm of a flurry hits, throw one extra palm.",
     "Too Many to Count": "A foe hit by two or more palms of one flurry takes a curse on its next attack.",
     "Flurry of Palms": "Once a turn, a Strike at one foe throws 2 palms. The first is the Strike. Each of the others rolls its own d20 at any foe in reach and deals 2 damage that ignores Armor. While you have Hatred, you throw only one.",
     "No Sky for the Wicked": "When your Strike hits a foe in the air, it falls: 2 damage for each band, and it's Prone.",
@@ -814,7 +814,7 @@
   var CLANS = ["Lizard", "Panther", "Bat", "Moth", "Spider", "Viper", "Toad", "Centipede", "Wolf", "Stone Beetle", "Scorpion", "Wasp", "Fox"];
   // characters and fights saved before a Signature was renamed
   function sigNamed(n) { return { "Bladeless Cut": "Final Slash", "The Empty One Watches": "Nowhere Left", "Heaven-Reaching Blow": "Paid in Blood" }[n] || n || ""; }
-  function abNamed(n) { return { "Flesh Knits": "Nothing Holding It Back", Hamstring: "Bring It Down", "Deep Mark": "Pack Tactics", "Iron Hide": "Rolling Thunder", "Belligerent Oath": "Open Wound", "Oath of Service": "Sworn Ground", "Turf": "You'll Pay for That", "Protection Money": "Hands Off My Crew", "Flicker Again": "Flicker Kick", "Unhappen": "Severed Moment", "Snow Veil": "Lost in the Snow", "Snow Underfoot": "Lost in the Snow", "Snow Leaves No Track": "Lost in the Snow", "Drift Away": "Drift Aside", "Doom Is Near": "Law in the Bones", "Blinding Bloom": "The Holy Plum Blossom", "Long Barrel": "Round the Corner", "Get Up, Old Friend": "Not Without a Fight", "Stubborn Thing": "It Has a Temper", "The Hand Becomes the Sword": "It Does What It Was Made For", "Step Through": "Cut Through" }[n] || n; } // renamed in December 2026
+  function abNamed(n) { return { "Flesh Knits": "Nothing Holding It Back", Hamstring: "Bring It Down", "Deep Mark": "Pack Tactics", "Iron Hide": "Rolling Thunder", "Belligerent Oath": "Open Wound", "Oath of Service": "Sworn Ground", "Turf": "You'll Pay for That", "Protection Money": "Hands Off My Crew", "Flicker Again": "Flicker Kick", "Unhappen": "Severed Moment", "Snow Veil": "Lost in the Snow", "Snow Underfoot": "Lost in the Snow", "Snow Leaves No Track": "Lost in the Snow", "Drift Away": "Drift Aside", "Doom Is Near": "Law in the Bones", "Blinding Bloom": "The Holy Plum Blossom", "Long Barrel": "Round the Corner", "Get Up, Old Friend": "Not Without a Fight", "Stubborn Thing": "It Has a Temper", "The Hand Becomes the Sword": "It Does What It Was Made For", "Step Through": "Cut Through", "Knees and Jabs": "Dismissing Flick", "Answering Knee": "Repel the Unclean" }[n] || n; } // renamed in December 2026
   // Until December 2026 the damage bonus was a stat called Edge. A character saved before that has the old
   // words in its abilities' text, which has to match the rules for its talents to work (texts[n].indexOf in registerGen).
   // "Will" was called the Will die until the end of that month.
@@ -979,7 +979,7 @@
     "All or Nothing": ["Your Declared Strikes deal extra damage equal to half your Tier (rounded up), plus 1.", "Your Declared Strikes deal extra damage equal to half your Tier (rounded up)."],
     "Return to the Scabbard": ["Twice a fight, sheathe your blade mid-fight", "Once a fight, sheathe your blade mid-fight"],
     "Second Breath": ["+1 HP per Tier. Also gain 1 Flame the first time you're bloodied each fight", "+1 HP per Tier. Start each fight with +1 Flame"],
-    "Every Palm Lands": ["When every palm of a flurry hits, gain 1 Flame", "When every palm of a flurry hits, the last one deals 1 more damage", "When every palm of a flurry hits, throw one more"],
+    "Every Palm Lands": ["When every palm of a flurry hits, gain 1 Flame", "When every palm of a flurry hits, the last one deals 1 more damage", "When every palm of a flurry hits, throw one more", "Once a turn, when every palm of a flurry hits, throw one extra palm"],
     "Fire in the Belly": ["If you're burning empty at the start of your turn, gain 1 Flame", "While you're burning empty, your Strikes deal +2 damage", "Empty Belly's extra damage is your Tier, not 2"],
     "Through the Guard": ["Once against each foe, Strike at its Guard − 2 with +2 damage", "Strike one foe. For this Strike, treat its Guard as 3 lower and deal +2 damage. You can use this once per fight on each foe", "Strike one foe. For this Strike, treat its Guard as 2 lower and deal +2 damage. You can use this once per fight on each foe"],
     "Unhurried Feet": ["Every move you make ignores difficult features: your free move, a Sprint, a Rush, Half-Step and Afterimage alike", "Every move you make ignores difficult features: your free move, a Sprint, a Rush, *Half-Step* and *Afterimage* alike", "Once a fight, ignore difficult features on all your moves for one turn"],
@@ -5235,6 +5235,8 @@
     var gca = a.gp && a.gp.length ? gsum(a, "clash", null, t, { mine: aF, theirs: tF }).n : 0, gct = t.gp && t.gp.length ? gsum(t, "clash", null, a, { clasher: true, mine: tF, theirs: aF }).n : 0;
     if (gca) { at += gca; log("pc", nm(a) + " adds +" + gca + " to the clash."); }
     if (gct) { dt += gct; log("pc", nm(t) + " adds +" + gct + " to the clash."); }
+    var open = !spell && a.side !== t.side && a.gp && gmatch(a, "tag", "strike", t, gctx(a, t, "strike", o)).filter(function (c) { return c.k === "openPalm"; })[0]; // a Blunt Strike: that's its tag
+    if (open) { onceUse(a, open); at = Math.max(at, dt + 1); log("pc", nm(a) + "'s palm can't be beaten: " + nm(t) + "'s " + cw + " Flame goes into the blow (YISUN's Open Palm)."); }
     // Shared Wager: an ally at Close adds the Flame it takes, up to their Tier
     var short = at <= dt ? { u: a, n: dt - at + 1 } : { u: t, n: at - dt + 1 };
     if (short.u.side === "pc") {
@@ -5303,7 +5305,7 @@
       log("info", nm(a) + " wins the clash, and the Strike lands" + (bluff ? " as a crit (Hidden Reserve)" : "") + ".");
       if (bluff) gAllyTrig(a, "allyCrit");
       var on = o.landOn || t, hp2 = on.HP;
-      await landStrike(a, on, w, Object.assign({}, o, { clashWon: true, crit: bluff }), { crit: bluff, total: 0 });
+      await landStrike(a, on, w, Object.assign({}, o, { clashWon: true, crit: bluff, theirBid: open ? cw : 0 }), { crit: bluff, total: 0 });
       if (kicks(a) && a.side !== on.side) gainContempt(a, 1, "a kick lands");
       if (on.HP < hp2) tearSilk(on);
       if (a.gp) gtrig(a, "clashWin", t, { wager: w }); // the Strike that won is over: what this gives is for the next one
@@ -5859,6 +5861,7 @@
     var pen = 0, ignore = !!o.ignoreArmor;
     var gx = a.gp && a.gp.length ? gctx(a, t, "strike", o) : null, pos0 = t.pos;
     if (o.dmg) { dmg += o.dmg; notes.push(o.label + " +" + o.dmg); }
+    if (o.theirBid) { dmg += o.theirBid; notes.push("YISUN's Open Palm +" + o.theirBid); }
     var breath = letGo(a, t, o); if (breath) { dmg += breath; notes.push("stored breath +" + breath); }
     if (o.tinder) { dmg += o.tinder; notes.push("Soul for Tinder +" + o.tinder); }
     var divine = a.has && a.has["Resplendent Soul"] && (t.devil || t.def && t.def.devil || gtag(a, "divineDead") && (t.def && (t.def.undead || t.def.mindless) || gcond("bigger", a, t, gx || {})));
@@ -8486,7 +8489,7 @@
       on.push(f);
       if (f.kind === "mob" && swept) { log("info", "The flurry has already taken a body."); continue; }
       swept = swept || f.kind === "mob" && !each;
-      damage(f, AIR_DMG, u, { oneBody: true });
+      damage(f, AIR_DMG + (S(f, "Vulnerable") ? 2 : 0), u, { oneBody: true }); // a hit like any other
       await settleScars();
     }
     if (!alive(u) || G.over) return;

@@ -1118,13 +1118,13 @@ LINKS = [
     # Empty Palms
     (r"Your Strikes deal \+2 damage to anything bigger than you: devils unbound, monsters, Legends and foes of a higher Tier",
      P("dmg", n=2, on="strike", **iff("bigger", "form:Aligned Meridians"))),
-    (r"In Aligned Meridians, they reach one band further than your Strikes", NOTE),  # airReach in play.js
+    (r"Your Presses reach one band further than your Strikes", NOTE),  # airReach in play.js
     (r"Your palms of air reach (?:Medium|Long)", NOTE),  # the same
     (r"Your Strikes deal \+2 damage to a foe that isn't at Close", P("dmg", n=2, on="strike", **iff("far", "form:Aligned Meridians"))),
     (r"If Ovis' Palm pushes the target into a hazard or another foe, both take damage equal to your damage bonus", rider("Ovis' Palm", crash="E")),
-    (r"Little-Finger Parry works on a roll of 3-6", irider("Little-Finger Parry", set={"chance": 3})),
+    (r"Little-Finger Parry works on a roll of 4-6", irider("Little-Finger Parry", set={"chance": 4})),
     (r"When a foe at Close misses you, push it one band away", P("trig", on="missed", what="pushSrc", n=1, **iff("close"))),
-    (r"The foe Knees and Jabs pushes also takes 2 damage, and your free move ignores Withdraw",
+    (r"The foe Dismissing Flick pushes also takes 2 damage, and your free move ignores Withdraw",
      [P("trig", on="missed", what="hurtSrc", n=2, **iff("close")), P("freeWithdraw", n=1)]),
     (r"Made for Monsters adds your Tier in damage instead of 2", P("dmg", n="T-2", on="strike", **iff("bigger", "form:Aligned Meridians"))),
     (r"Your clan's obsession takes its (second|third) step", NOTE),  # clanStep in play.js
@@ -1875,7 +1875,7 @@ def compile_all(data):
 
     def put(name, typ, slot, cost, text, group, upgrades=None, tree=None, bonus=None, verb=None, tag=None, own=None, box=None):
         if own:  # "In Single Point, once a round, ...": play mode drops it in any other Form
-            text = re.sub(r"^In [^,]+, (o)(?=nce a round)", lambda m: m.group(1).upper(), text)
+            text = re.sub(r"^In [^,]+, (o(?=nce a round)|t(?=urn a hit))", lambda m: m.group(1).upper(), text)
         spec, r = read_ability(name, typ, slot, cost, text, upgrades, tree, verb)
         spec["g"] = {"spell": "m"}.get(group, group[0])
         if name in CODED and group in ("style", "discipline", "spell"):
