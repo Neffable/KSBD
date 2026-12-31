@@ -16,6 +16,7 @@
   try { if (/[?&]arena\b/.test(location.search) && window.parent !== window) ARENA = window.parent.KSBDArenaLink || null; } catch (e) { /* someone else's frame */ }
   var D = JSON.parse(blob.textContent);
   var STORE = "ksbd-creator-v1";
+  var HANDS = [["empty", "Empty", "Use items for free"], ["shield", "A shield", "+1 Defense"], ["weapon", "A second weapon", "Adds its tags"], ["relic", "A held relic", "Its powers work"]];
   var KINDS = ["Bladed", "Unarmed", "Bow"]; // weapon kinds, the free attack tags (equipment.md#attack-tags)
   var ROMAN = ["", "I", "II", "III", "IV", "V"];
   // the Halo a Discipline's Halo active turns on at: 3, unless its text names another level
@@ -97,9 +98,9 @@
       attributes: attrs, perks: 1, respread: false, // Attributes give perks, and whether their dots can still be moved for free (see fromSaved)
       specialties: [],
       actions: acts, convictions: ["", "", ""], creed: "", merits: {}, meritNotes: "", meritStory: 0,
-      weapon: { name: "", size: "Medium", ranged: false, tags: [], kinds: [], relic: false },
+      weapon: { name: "", size: "Medium", ranged: false, tags: [], kinds: [], relic: false }, hand: noHand(),
       armour: "None", armourTag: "", relicArmour: false, relicName: "", relicsOther: 0, consumables: [],
-      relic: { sample: "", material: "", powers: [], custom: [] },
+      relic: { sample: "", material: "", powers: [], custom: [], held: false },
       key: { has: false, name: "", voices: "", domain: "" },
       loadout: [], notes: "", override: false,
       portrait: "", appearance: "", background: "", adv: null, play: null
@@ -119,6 +120,7 @@
       b.meritStory = (+b.meritStory || 0) + Math.max(0, Math.min(pres, mer - 3 - (+b.meritStory || 0)));
     }
     if (!isObj(s.artRoads)) { b.artRoads = {}; b.oldVatra = true; } // a vatra from before the roads keeps what they paid (see normalize)
+    if (!isObj(s.hand)) b.hand = null; // saved before the other hand held things (see normalizeHand)
     if (s.circle !== 1) b.circle = 0; // the same for Five Elements (see newCircle)
     if (s.web !== 1) b.web = 0; // the same for the Shadow Arts, a little later that day (see newWeb)
     if (s.roads !== 1) b.roads = 0; // saved before 30 December 2026: normalize() lets a pilgrim choose their road again
@@ -212,7 +214,7 @@
   function playSnapshot() {
     var d = disc(S); if (!d || !S.name) return null;
     var st = stats(), sz = weaponSize(), aw = armourWeight(), plan = turnPlan(), cands = loadoutCandidates();
-    var ranged = !!S.weapon.ranged, reach = ranged ? (hasTag("Flame") || hasTag("Scattershot") ? 1 : sz.name === "Light" ? 2 : 3) : 0;
+    var ranged = !!S.weapon.ranged, reach = ranged ? (mainTag("Flame") || mainTag("Scattershot") ? 1 : sz.name === "Light" ? 2 : 3) : 0;
     var names = takenAbilities().map(function (a) { return a.name; });
     Object.keys(S.nodes).forEach(function (t) { if (tree(t)) S.nodes[t].forEach(function (id) { if (id !== "root" || isSide(t)) { var n = nodeInfo(t, id); if (n && n.name) names.push(n.name); } }); });
     ownedRelicPowers().forEach(function (p) { names.push(p.name); });
@@ -235,7 +237,8 @@
       relic: relicSample() ? relicSample().name : "", resonant: relicResonant(), noKit: !S.consumables.length,
       // for play mode's bags: what they carry, where their own relic is, and the XP they can spend
       kit: S.consumables.slice(0, 6), relicPw: ownedRelicPowers().map(function (p) { return p.name; }), relicTrait: relicMaterial() ? relicMaterial().name + " trait" : "",
-      relicAt: artifactRating() < 2 ? "" : S.weapon.relic ? "weapon" : S.relicArmour ? "armour" : "worn", relicsOther: Math.max(0, +S.relicsOther || 0), wpnRelic: !!S.weapon.relic, armRelic: !!S.relicArmour,
+      relicAt: artifactRating() < 2 ? "" : S.weapon.relic ? "weapon" : S.relicArmour ? "armour" : relicHeld() || "worn",
+      hands: 1, off: Object.assign({}, handNow(), { name: handText() ? (handNow().k === "weapon" ? S.hand.name || "Second weapon" : handText()) : "" }), kinds: S.weapon.kinds.slice(), // what's in the other hand: Def and atags count it, gear doesn't name it relicsOther: Math.max(0, +S.relicsOther || 0), wpnRelic: !!S.weapon.relic, armRelic: !!S.relicArmour,
       xpLeft: xpLeft(), xpGot: S.xpGot.slice(), born: +S.born || 0, burden: burdenDots(), gave: takers().map(gaveNow).filter(Boolean), clan: clanNow() ? clanNow().name : "", wealth: +(S.merits.Resources || 0),
       halo3: d.halo.name + ": " + d.halo.text, sig: d.signature.name, sigText: d.signature.text, sigSlot: d.signature.slot || "",
       conv: S.convictions.filter(Boolean).join(" · "), saved: Date.now(),
@@ -913,6 +916,35 @@
 
   function isObj(x) { return !!x && typeof x === "object" && !Array.isArray(x); }
 
+  // ---- What fills the other hand (equipment.md#what-you-hold). k: empty, shield, weapon or relic
+  function noHand() { return { k: "empty", name: "", size: "Light", tags: [], kinds: [] }; }
+  // what a relic of theirs is, if it's something to hold: "held", "shield" or ""
+  function relicHeld() {
+    if (artifactRating() < 2 || S.weapon.relic || S.relicArmour) return "";
+    var s = relicSample(); return s ? s.held : S.relic.held ? "held" : "";
+  }
+  function twoHanded() { return S.weapon.tags.indexOf("Two-handed") >= 0; }
+  function handNow() { return twoHanded() ? { k: "full", name: "", tags: [], kinds: [] } : S.hand; }
+  // a tag only for a main weapon, or one a second weapon can't bring along
+  function secondTag(t) { return ["Two-handed", "Flame", "Scattershot", "Worn"].indexOf(t) < 0; }
+  function handText() {
+    var h = handNow(), r = relicHeld();
+    return h.k === "shield" ? (r === "shield" ? S.relicName || relicSample().name : h.name || "shield") : h.k === "weapon" ? (h.name || "second weapon") + (h.tags.length ? " (" + h.tags.join(", ") + ")" : "") : h.k === "relic" ? S.relicName || (relicSample() || {}).name || "relic" : "";
+  }
+  function normalizeHand() {
+    var old = !isObj(S.hand), h = old ? {} : S.hand, w = S.weapon, was = noHand(), had = function (t) { return w.tags.indexOf(t) >= 0; };
+    if (!Array.isArray(w.tags)) w.tags = [];
+    S.hand = Object.assign(was, { k: HANDS.some(function (x) { return x[0] === h.k; }) ? h.k : "empty", name: typeof h.name === "string" ? h.name : "", size: byName(D.equipment.sizes, h.size) ? h.size : "Light",
+      tags: (Array.isArray(h.tags) ? h.tags : []).filter(function (t) { return byName(D.equipment.tags, t) && secondTag(t); }), kinds: (Array.isArray(h.kinds) ? h.kinds : []).filter(function (k) { return KINDS.indexOf(k) >= 0; }) });
+    // Shield and Paired were weapon tags until 31 December 2026
+    if (had("Shield")) S.hand = Object.assign(noHand(), { k: "shield" });
+    else if (had("Paired")) S.hand = Object.assign(noHand(), { k: "weapon", size: w.size, kinds: (w.kinds || []).slice() });
+    w.tags = w.tags.filter(function (t) { return t !== "Shield" && t !== "Paired"; });
+    if (!S.override) S.hand.tags = S.hand.tags.slice(0, 2);
+    if (old && S.hand.k === "empty" && relicHeld()) S.hand.k = relicHeld() === "shield" ? "shield" : "relic";
+    if (S.hand.k === "relic" && relicHeld() !== "held") S.hand.k = "empty";
+  }
+
   function normalize() {
     // the blunderbuss from before it had Scattershot (30 December 2026)
     if (isObj(S.weapon) && S.weapon.name === "Blunderbuss" && S.weapon.ranged && Array.isArray(S.weapon.tags)) S.weapon.tags = S.weapon.tags.map(function (t) { return t === "Point-Blank" ? "Scattershot" : t; });
@@ -992,6 +1024,7 @@
     if (!isObj(S.gaveNote)) S.gaveNote = {};
     if (typeof S.clan !== "string") S.clan = "";
     normalizeRelic();
+    normalizeHand();
     S.loadout = S.loadout.map(function (id) {
       var m = /^t:(.+):([^:]+)$/.exec(id), map = m && (D.legacyNodes || {})[m[1]];
       return map && Object.prototype.hasOwnProperty.call(map, m[2]) ? "t:" + m[1] + ":" + map[m[2]] : id;
@@ -1430,7 +1463,8 @@
       powers: Array.isArray(r.powers) ? r.powers.filter(function (x) { return typeof x === "string"; }) : [],
       custom: (Array.isArray(r.custom) ? r.custom : []).filter(function (c) { return c && typeof c === "object"; }).map(function (c) {
         return { name: String(c.name || ""), tier: Math.min(5, Math.max(1, Math.round(+c.tier || 1))), type: RELIC_TYPES.indexOf(c.type) >= 0 ? c.type : "Passive", text: String(c.text || ""), on: !!c.on };
-      })
+      }),
+      held: !!r.held
     };
     if (S.relic.sample && !relicSample()) S.relic.sample = "";
     // Drop powers whose rating, Tier or prerequisites are gone, until stable.
@@ -1568,7 +1602,9 @@
 
   function weaponSize() { return byName(D.equipment.sizes, S.weapon.size) || D.equipment.sizes[1]; }
   function armourWeight() { return byName(D.equipment.armour, S.armour) || D.equipment.armour[0]; }
-  function hasTag(t) { return S.weapon.tags.indexOf(t) >= 0; }
+  function mainTag(t) { return S.weapon.tags.indexOf(t) >= 0; }
+  // on either weapon: with two, every attack has the tags of both
+  function hasTag(t) { var h = handNow(); return mainTag(t) || h.k === "weapon" && h.tags.indexOf(t) >= 0; }
   // Attack tags (equipment.md#attack-tags). Bladed, Unarmed and Bow are the
   // weapon's kind, picked freely; Thrown and Smashing come from its tags.
   function guessKinds(w) {
@@ -1586,7 +1622,8 @@
     return formTree(S.form) === "Pattram Sword Hand" && !formStance(S.form);
   }
   function attackTags() {
-    var t = S.weapon.kinds.slice();
+    var t = S.weapon.kinds.slice(), two = handNow();
+    if (two.k === "weapon") two.kinds.forEach(function (k) { if (t.indexOf(k) < 0) t.push(k); });
     if (hasTag("Thrown")) t.push("Thrown");
     if (hasTag("Smashing")) t.push("Smashing");
     if (hasTag("Gun")) t.push("Gun");
@@ -1697,8 +1734,8 @@
   function stats() {
     var p = path(S), sz = weaponSize(), aw = armourWeight(), kr = keyRank(), tb = techBonuses();
     var notes = {};
-    var def = p.defense + (hasTag("Shield") ? 1 : 0);
-    notes.def = p.name + " " + p.defense + (hasTag("Shield") ? ", shield +1" : "");
+    var def = p.defense + (handNow().k === "shield" ? 1 : 0);
+    notes.def = p.name + " " + p.defense + (handNow().k === "shield" ? ", shield +1" : "");
     def += tb.tot.def;
     var armor = p.armor + aw.armor + (S.relicArmour ? 1 : 0) + tb.tot.armor;
     notes.armor = [p.armor ? p.name + " " + p.armor : "", aw.armor ? aw.name.toLowerCase() + " armour " + aw.armor : "", S.relicArmour ? "relic 1" : ""].filter(Boolean).join(", ");
@@ -1706,9 +1743,9 @@
     notes.guard = "2 + Tier " + S.tier + (p.guard ? " + " + p.name + " " + p.guard : "") + (kr >= 3 ? " + Key 1" : "");
     guard += tb.tot.guard;
     var pathEdge = p.edge === "Tier" ? S.tier : p.edge || 0;
-    var edge = tb.tot.edge + S.tier + pathEdge + sz.edge + (hasTag("Two-handed") ? 1 : 0) + (hasTag("Gun") ? 1 : 0) - (hasTag("Shield") ? 1 : 0) + (S.weapon.relic ? 1 : 0);
+    var edge = tb.tot.edge + S.tier + pathEdge + sz.edge + (twoHanded() ? 1 : 0) + (hasTag("Gun") ? 1 : 0) + (S.weapon.relic ? 1 : 0);
     notes.edge = "Tier " + S.tier + (pathEdge ? " + " + p.name + " " + pathEdge : "") + " + " + sz.name.toLowerCase() + " " + sz.edge +
-      (hasTag("Two-handed") ? " + two-handed 1" : "") + (hasTag("Gun") ? " + gun 1" : "") + (hasTag("Shield") ? " − shield 1" : "") + (S.weapon.relic ? " + relic 1" : "");
+      (twoHanded() ? " + two-handed 1" : "") + (hasTag("Gun") ? " + gun 1" : "") + (S.weapon.relic ? " + relic 1" : "");
     var hp = p.hp + 4 * S.tier + 2 * kr + tb.tot.hpPerTier * S.tier;
     notes.hp = p.name + " " + p.hp + " + 4 × Tier" + (kr ? " + Key 2 × rank" : "");
     ["def", "armor", "guard", "edge"].forEach(function (k) { if (tb.src[k].length) notes[k] += (notes[k] ? ", " : "") + tb.src[k].join(", "); });
@@ -2008,6 +2045,7 @@
     S.convictions = shuffle(CONVICTIONS).slice(0, 3);
     var size = pick(D.equipment.sizes);
     S.weapon = { name: "", size: size.name, ranged: false, tags: shuffle(D.equipment.tags.map(function (x) { return x.name; }).filter(function (n) { return n !== "Gun" && n !== "Point-Blank" && n !== "Scattershot" && n !== "Flame"; })).slice(0, Math.random() < 0.5 ? 1 : 2), kinds: [pick(["Bladed", "Bladed", "Unarmed"])], relic: false };
+    S.hand = Object.assign(noHand(), { k: pick(["empty", "empty", "shield", "weapon"]), kinds: ["Bladed"], tags: [pick(["Piercing", "Hooked", "Thrown", "Balanced"])] });
     S.armour = pick(D.equipment.armour.filter(function (x) { return !formOptions().length || formOptions().some(function (f) { return formFits(f, x.name); }); })).name;
     S.name = pick(NAME_A) + pick(NAME_B);
     normalize();
@@ -2688,6 +2726,26 @@
     return h;
   }
 
+  function handPanel() {
+    var E = D.equipment, H = S.hand, held = relicHeld();
+    if (twoHanded()) return '<p class="kc-hint">Both hands are on your Two-handed weapon.' + (held ? " Your relic is held, so its powers sleep until you put the weapon away for it." : "") + "</p>";
+    var h = '<div class="kc-row">' + seg(HANDS.filter(function (x) { return x[0] !== "relic" || held === "held"; }).map(function (x) { return { v: x[0], label: "<b>" + esc(x[1]) + "</b><span>" + esc(x[2]) + "</span>", title: x[2] }; }), H.k, "hand") + "</div>";
+    if (held === "held" && H.k !== "relic") h += '<p class="kc-warn">Your relic is held: its powers sleep until it\'s in this hand.</p>';
+    if (held === "shield" && H.k !== "shield") h += '<p class="kc-warn">Your relic is a shield: its powers sleep until it\'s in this hand.</p>';
+    if (H.k === "weapon") {
+      h += '<div class="kc-grid2"><label class="kc-field"><span>Name</span><input data-k="hname" value="' + esc(H.name) + '" placeholder="e.g. a hook sword"></label>' +
+        '<label class="kc-field"><span>Or start from a sample</span><select data-act="hsample">' + opt("", "Sample weapons…", true);
+      E.samples.forEach(function (s, i) { if (s.tags.indexOf("Two-handed") < 0 && /ranged/i.test(s.size) === !!S.weapon.ranged && s.name !== "Bare hands") h += opt(i, s.name + " · " + s.size + " · " + s.tags.join(", "), false); });
+      h += "</select></label></div>";
+      var chips = "", kinds = "";
+      E.tags.forEach(function (t) { if (!secondTag(t.name)) return; var on = H.tags.indexOf(t.name) >= 0; chips += chip(on, "htag", t.name, esc(t.name), t.text, on ? "" : limitWhy(H.tags.length, 2, "tags on this weapon")); });
+      KINDS.forEach(function (k) { var at = byName(E.attackTags, k); kinds += chip(H.kinds.indexOf(k) >= 0, "hkind", k, esc(k), at ? at.text : ""); });
+      h += '<div class="kc-row kc-row-top"><span class="kc-row-k">Tags ' + counter(H.tags.length, 2) + '</span><div class="kc-chips">' + chips + '</div></div><div class="kc-row kc-row-top"><span class="kc-row-k">Kind</span><div class="kc-chips">' + kinds + "</div></div>";
+    }
+    var say = { empty: "With a hand free, using a one-use item doesn't cost your free move.", shield: "+1 Defense.", weapon: "Your main weapon sets your damage, to hit and reach. This one adds its tags to every attack.", relic: "A held relic's powers work only while it's in your hand." };
+    return h + '<p class="kc-hint">' + say[H.k] + " In a fight you can swap what you hold with your free move.</p>";
+  }
+
   function panelGear() {
     var E = D.equipment, art = artifactRating(), maxTags = S.weapon.relic ? 3 : 2, h = "";
     var w = '<div class="kc-grid2"><label class="kc-field"><span>Name</span><input data-k="wname" value="' + esc(S.weapon.name) + '" placeholder="e.g. a broken heirloom sword"></label>' +
@@ -2699,7 +2757,7 @@
     }), S.weapon.size, "size") + "</div>";
     w += '<div class="kc-row">' + toggle(S.weapon.ranged, "ranged", null, "Ranged") + (art >= 2 ? toggle(S.weapon.relic, "wrelic", null, "Relic weapon (+1 damage, third tag)") : "") + "</div>";
     var tagChips = "";
-    E.tags.forEach(function (t) { var on = hasTag(t.name); tagChips += chip(on, "tag", t.name, esc(t.name), t.text, on ? "" : limitWhy(S.weapon.tags.length, maxTags, "tags on this weapon")); });
+    E.tags.forEach(function (t) { var on = mainTag(t.name); tagChips += chip(on, "tag", t.name, esc(t.name), t.text, on ? "" : limitWhy(S.weapon.tags.length, maxTags, "tags on this weapon")); });
     w += '<div class="kc-row kc-row-top"><span class="kc-row-k">Tags ' + counter(S.weapon.tags.length, maxTags) + '</span><div class="kc-chips">' + tagChips + "</div></div>";
     S.weapon.tags.forEach(function (t) { w += feat(t, "", byName(E.tags, t).text); });
     var kindChips = "";
@@ -2708,6 +2766,7 @@
     w += '<div class="kc-row kc-row-top"><span class="kc-row-k">Kind</span><div class="kc-chips">' + kindChips + "</div></div>" +
       '<p class="kc-hint">Attack tags are free. Your attacks with it are ' + (at.length ? at.join(", ") : "untagged") + ": style abilities with that word in a <span class='kx-need'>box</span> work with them.</p>";
     h += section("Weapon", "", w);
+    h += section("Your other hand", "", handPanel());
     var aw = armourWeight();
     var a = seg(E.armour.map(function (x) { return { v: x.name, label: "<b>" + esc(x.name) + "</b><span>Armor +" + x.armor + "</span>", title: x.examples }; }), S.armour, "armour");
     var tight = formOptions().filter(function (f) { return !formFits(f); });
@@ -2767,6 +2826,7 @@
       var sm = relicMaterial();
       if (sm) h += feat("Material", sm.name, "Trait: " + sm.trait + ". Resonant: " + sm.resonant + "." + (sm.dissonant ? " Dissonant: " + sm.dissonant + "." : ""));
     } else {
+      if (art >= 2) h += '<div class="kc-row">' + toggle(S.relic.held, "rheld", null, "Held in a hand (a lantern, a pen), not worn") + "</div>";
       h += '<label class="kc-field"><span>Material</span><select data-act="rmaterial">' + opt("", "Choose a material…", !S.relic.material);
       D.relics.materials.forEach(function (m) { h += opt(m.name, m.name + ": " + m.trait, S.relic.material === m.name); });
       h += "</select></label>";
@@ -3162,7 +3222,7 @@
     var st = stats(), o = origin(S), p = path(S), d = disc(S), x = xp(), nat = nature(), of = originFeatures();
     var originLbl = S.origin + (o.species ? " (" + speciesName() + ")" : "") + (S.order && o.orders ? " (" + S.order + ")" : "");
     var creed = byName(D.creeds, S.creed);
-    var w = S.weapon, weaponTxt = (w.name || w.size + " weapon") + " · " + w.size + (w.ranged ? " ranged" : "") + (w.tags.length ? " · " + w.tags.join(", ") : "") + (w.kinds && w.kinds.length ? " · " + w.kinds.join(", ") : "") + (w.relic ? " · relic" : "");
+    var w = S.weapon, weaponTxt = (w.name || w.size + " weapon") + " · " + w.size + (w.ranged ? " ranged" : "") + (w.tags.length ? " · " + w.tags.join(", ") : "") + (w.kinds && w.kinds.length ? " · " + w.kinds.join(", ") : "") + (w.relic ? " · relic" : "") + (handText() ? " · other hand: " + handText() : "");
     var armourTxt = S.armour + " armour" + (S.armourTag ? " · " + S.armourTag : "") + (S.relicArmour ? " (relic)" : "") + (S.relicName ? " · " + S.relicName : "");
     var relicTxt = ownedRelicPowers().map(function (p) { return p.name + " (" + ROMAN[p.tier] + ")"; }).join(", ");
     var h = '<section class="page"><header class="sheet-head"><div class="title">Kill Six Billion Demons</div><div class="subtitle">Character sheet · draft rules</div></header>';
@@ -3172,7 +3232,7 @@
     h += "<h3>Combat</h3>";
     h += '<div class="row">' + F(4, weaponTxt, "Weapon (size · tags)") + F(3, armourTxt, "Armour · relic") + "</div>";
     function stat(v, l, sub) { return '<div class="stat"><span class="val">' + esc(v) + '</span><span class="lbl">' + esc(l) + '</span><span class="sub">' + esc(sub) + "</span></div>"; }
-    h += '<div class="stats">' + stat(st.def, "Defense", (st.hit ? "+" + st.hit + " to hit · " : "") + "Path" + (hasTag("Shield") ? " + shield" : "")) + stat(st.guard, "Guard", "2 + Tier" + (S.path === "Breath" ? " + 1" : "")) + stat("+" + st.edge, "Damage", "Tier + weapon" + (S.path === "Edge" ? " + Tier" : "")) +
+    h += '<div class="stats">' + stat(st.def, "Defense", (st.hit ? "+" + st.hit + " to hit · " : "") + "Path" + (handNow().k === "shield" ? " + shield" : "")) + stat(st.guard, "Guard", "2 + Tier" + (S.path === "Breath" ? " + 1" : "")) + stat("+" + st.edge, "Damage", "Tier + weapon" + (S.path === "Edge" ? " + Tier" : "")) +
       stat(st.armor, "Armor", "Path + armour + techniques") + stat(st.hp, "Max HP", "Path + 4 × Tier") + stat(st.bloodied, "Bloodied", "half HP") + stat(st.vigor, "Vigor max", "¼ HP") + stat(st.will, "Will", S.path === "Art" ? "rises 1 a turn" : st.will === "—" ? "no Art" : "Art opened") + "</div>";
     h += '<div class="two"><div class="panel"><h4>Health</h4><div class="row">' + F(1, st.hp, "Current HP") + F(1, "", "Vigor") + "</div>";
     h += '<div class="lr"><span class="k">Wounds</span>' + boxes(4) + '<span class="hint">each locks ¼ HP (' + Math.floor(st.hp / 4) + ") · 4 = out of the story</span></div>";
@@ -3324,9 +3384,10 @@
       spells().forEach(function (sp) { h += card(sp.name, sp.verb + " + " + sp.subject + " · " + sp.type, spellText(sp), slotOf(sp)); });
       S.workings.forEach(function (n) { var wk = working(n); if (wk) h += card(wk.name, wk.circle + " working · " + wk.time + " · " + wk.roll, wk.text + " Price: " + wk.price); });
     }
-    if (S.weapon.tags.length || S.consumables.length) {
+    if (S.weapon.tags.length || S.consumables.length || handNow().k === "weapon" && S.hand.tags.length) {
       h += "<h4>Gear</h4>";
       S.weapon.tags.forEach(function (t) { var g = byName(D.equipment.tags, t); h += card(t, "Tag", g.text); });
+      if (handNow().k === "weapon") S.hand.tags.forEach(function (t) { if (!mainTag(t)) h += card(t, "Tag, other hand", byName(D.equipment.tags, t).text); });
       S.consumables.forEach(function (t) { var g = byName(D.equipment.consumables, t); h += card(t, "Consumable", g.text); });
     }
     if (creed) { h += "<h4>Creed</h4>" + card(creed.name, creed.faith, creed.belief + ". Earn XP by: " + creed.xp + ". In a fight: " + creed.fight + "."); }
@@ -3571,6 +3632,10 @@
       }
       case "specadd": specAt(Math.max(specialtyMax(), S.specialties.length)); break;
       case "creed": S.creed = S.creed === v ? "" : v; break;
+      case "hand": S.hand.k = v; break;
+      case "htag": flip(S.hand.tags, v, S.override ? null : 2); break;
+      case "hkind": flip(S.hand.kinds, v, null); break;
+      case "rheld": S.relic.held = !S.relic.held; if (S.relic.held && S.hand.k === "empty") S.hand.k = "relic"; break;
       case "size": S.weapon.size = v; break;
       case "ranged": S.weapon.ranged = !S.weapon.ranged; break;
       case "wrelic": S.weapon.relic = !S.weapon.relic; break;
@@ -3649,12 +3714,16 @@
         S.weapon.tags = s.tags.filter(function (t) { return byName(D.equipment.tags, t); }).slice(0, S.weapon.relic ? 3 : 2);
         S.weapon.kinds = s.kinds.slice();
       }
+    } else if (a === "hsample") {
+      var hs = D.equipment.samples[+el.value];
+      if (el.value !== "" && hs) { S.hand.name = hs.name; S.hand.size = hs.size.split(" ")[0]; S.hand.tags = hs.tags.filter(function (t) { return byName(D.equipment.tags, t) && secondTag(t); }).slice(0, 2); S.hand.kinds = hs.kinds.slice(); }
     } else if (a === "import") { importBuild(el.files[0]); return; }
     else if (a === "portrait") { loadPortrait(el.files[0]); return; }
     else if (a === "rmaterial") S.relic.material = el.value;
     else if (a === "rsample") {
       if (lockedWhy("relic", ownedRelicPowers().map(function (p) { return p.name; })[0] || "")) { flash(el, "Your relic's awakened powers were bought before this level-up. Turn on GM override to change relic."); render(); return; }
       S.relic.sample = el.value; S.relic.powers = [];
+      var rh = relicHeld(); if (rh && S.hand.k === "empty") S.hand.k = rh === "shield" ? "shield" : "relic";
     }
     else if (k === "rc-name") return; // saved on input; redrawing here would steal focus from the next field
     else if (k === "rc-tier" || k === "rc-type") { var rci = S.relic.custom[+el.getAttribute("data-i")]; if (rci) { if (k === "rc-tier") rci.tier = +el.value; else rci.type = el.value; } }
@@ -3686,6 +3755,7 @@
     else if (k === "gave-note") S.gaveNote[el.getAttribute("data-i")] = el.value;
     else if (k === "sp-name" || k === "sp-job") S.species[k.slice(3)] = el.value;
     else if (k === "wname") S.weapon.name = el.value;
+    else if (k === "hname") S.hand.name = el.value;
     else if (k === "kname") S.key.name = el.value;
     else if (k === "rc-name" || k === "rc-text") {
       var rcx = S.relic.custom[+el.getAttribute("data-i")];

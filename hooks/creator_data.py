@@ -898,6 +898,7 @@ def parse_relics(docs):
     materials = [{"name": plain(m), "what": plain(w), "trait": plain(t), "themes": plain(th),
                   "resonant": plain(r), "dissonant": "" if plain(d) in ("—", "-") else plain(d)} for m, w, t, th, r, d in rows[1:]]
     relics = []
+    held = lambda item: "shield" if "(held in a hand, as a shield)" in item else "held" if "(held)" in item else ""
     catalogue = [(g, h, b) for g, gb in sections(read(docs, CATALOGUE_PAGE), 2) for h, b in sections(gb, 3)]
     _need(catalogue, CATALOGUE_PAGE, "the relics ('## Group' then '### Relic')")
     for group, head, body in catalogue:
@@ -910,6 +911,7 @@ def parse_relics(docs):
         r = {"name": plain(head), "group": plain(group), "rating": 3 if hm.group(1) == "Great relic" else 2,
              "item": plain(line.split(". ")[0].rstrip(".")), "resonates": plain(rm.group(1)) if rm else "",
              "dissonant": plain(dm.group(1)) if dm else ""}
+        r["held"] = held(r["item"])
         mm = re.search(r"Made of (.+?)\.", line)
         mat = mm and next((m["name"] for m in materials if plain(mm.group(1)).lower().startswith(m["name"].lower())), None)
         _need(mat, where, "a material from the Materials table ('Made of ...')")

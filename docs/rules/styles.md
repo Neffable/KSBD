@@ -1591,7 +1591,7 @@ The road never ends, so neither do you. Pilgrims hit lightly, lose often and get
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Walking Staff** | Passive | Form | Your staff or bare hands count as a medium weapon with the Shield tag while you're in Road Stance, without the tag's −1 damage. |
+| I | **Walking Staff** | Passive | Form | Your staff or bare hands count as a medium weapon while you're in Road Stance. Without a shield, you also get +1 Defense, as if you held one. |
 | I | **Heal on the Road** | Passive | Walking Staff | Regain HP equal to your Tier at the end of each fight. |
 | I | **Road Behind the Blow** | Upgrade of *Road Stance* | Walking Staff | When your Strike hits, you can spend up to 2 Miles to deal +1 damage for each. |
 | II | **Pilgrim's Feet** | Passive | Heal on the Road | Travel never tires you. Your free move ignores difficult features. |

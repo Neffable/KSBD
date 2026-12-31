@@ -25,7 +25,7 @@ Relics come from the **Artifact** Merit (see [Merits](beyond-combat.md#merits)) 
 You attune to a relic in a scene of focus, bloodshed or ritual. Only one person can be attuned to a relic at a time. Unattuned, a relic is just a fine weapon, with no powers.
 
 - **The waking gift**: when you first attune, its [material's trait](#materials) wakes, and so does one Tier I power of your choice, both for free.
-- **Wielded, not owned**: a relic's powers work only while you wield or wear it. A weapon's powers work only on attacks made with it.
+- **Wielded, not owned**: a relic's powers work only while you wield, hold or wear it. A weapon's powers work only on attacks made with it. A **held** relic, such as a lantern or a pen, fills one of your [two hands](equipment.md#what-you-hold). A **worn** one, such as a ring or armour, doesn't. You can stay attuned to a held relic while it's put away: its powers sleep until you swap it into your hand.
 - **Three at most**: you can be attuned to up to three relics at a time. To attune to another, end one attunement first. Wonders don't count toward the limit or the cost.
 - **Attunement has a cost**: your first relic is free, and **each relic beyond the first costs 1 starting Flame** in every fight while you stay attuned to it. If this takes your starting Flame below 0, you start at 0 and gain no Flame on your first turn. You can end an attunement in a scene of rest; your awakened powers come back when you attune to it again.
 
