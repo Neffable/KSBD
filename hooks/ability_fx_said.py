@@ -222,7 +222,7 @@ SAID = {
     "Once a story, strike a name from the ledger: one foe of your Tier or lower loses all its Flame and is Weakened until the end of the fight":
         [P("foe", r=4, drain=99, st=["Weakened"], turns=99, **iff("below:0"))],
     # A Gun Witch's pair, A stoker's Everflame lamp
-    "They never need loading, and their Paired bonus works twice a fight": [tag("noLoad"), tag("pairTwice")],
+    "They never need loading, and you can use items as if you had an empty hand": [tag("noLoad"), tag("juggles")],
     "It never goes out": STORY,
     "Fire hazards deal you no damage, and out of a fight you never freeze": [tag("nofire")],
     "Once a fight, Gather gives you 2 Flame instead of 1": [P("gather", n=1, once="fight")],
@@ -911,9 +911,10 @@ SAID = {
     "Until then, whoever hits you or one of them with a Strike takes damage equal to your Tier": NOTE,
 
     # ---- Pilgrim Fist
-    # Shield: +1 Defense, here without its -1 damage; a medium weapon: +1 damage, without a light one's +1 to hit
-    "Your staff or bare hands count as a medium weapon with the Shield tag while you're in Road Stance, without the tag's -1 damage":
-        [P("def", n=1, **iff("form:Road Stance", "staff")), P("edge", n=1, on="strike", **iff("form:Road Stance", "staff", "light")),
+    # a medium weapon: +1 damage, without a light one's +1 to hit
+    "Without a shield, you also get +1 Defense, as if you held one": [P("def", n=1, **iff("form:Road Stance", "staff", "noShield"))],
+    "Your staff or bare hands count as a medium weapon while you're in Road Stance":
+        [P("edge", n=1, on="strike", **iff("form:Road Stance", "staff", "light")),
          P("hit", n=-1, on="attack", **iff("form:Road Stance", "staff", "light"))],
     "Travel never tires you": STORY,
     "Heal on the Road also heals each ally who fought beside you, for half as much": STORY,

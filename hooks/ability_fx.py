@@ -316,7 +316,7 @@ COND_OK = {"declared", "tMocked", "tMissedMe", "overhead", "bloodied", "tBloodie
            "sorcery", "bands", "dropped", "aTag", "pressedNow", "onFeature", "usedInt", "fallen", "tier", "lesson", "own", "did",
            "resonant", "has", "hasBad", "overext", "clasher", "lost", "noKit", "fact", "used", "usedNow", "isStrike", "notAttacked", "gnext", "hitMe",
            "word", "stepped", "armored", "tQuarry", "tPet", "petStrike", "tOwes", "@me", "atPost", "tTaught", "round", "always", "movedNow", "tStruck<2", "bleeding",
-           "mySt", "tWise", "tRead", "aFirst", "tAtkUs", "tJudged", "voice", "walls", "fromHigh", "noAtkLast", "hurt", "knows", "mateClose", "staff", "iron", "blade", "vert", "spun", "speed", "rode2", "ride", "slip", "mounted", "beat", "beatNow",
+           "mySt", "tWise", "tRead", "aFirst", "tAtkUs", "tJudged", "voice", "walls", "fromHigh", "noAtkLast", "hurt", "knows", "mateClose", "staff", "noShield", "iron", "blade", "vert", "spun", "speed", "rode2", "ride", "slip", "mounted", "beat", "beatNow",
            "hunt", "huntGuilty", "takeable", "adrift", "crash", "drift", "beast", "claws", "winded", "hitBlood", "hideLow", "hideUp", "tBitten", "savage", "focused", "winged", "breath", "tBare",
            "shown", "burnt", "isPress", "moreFlame", "depth", "lit", "fuel", "noFuel", "threw", "clarity", "eye", "stoodLast", "unmarked",
            "fresh", "mateAt", "tFlame", "clan", "foeNew", "packOn", "artWord"}  # The Shadow Arts: a trick nobody here has seen, a foe your partner is on too

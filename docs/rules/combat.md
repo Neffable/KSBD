@@ -221,6 +221,7 @@ Every effort opens the wound. You take 1 damage each time you spend an action or
 You've lost your weapon. You fight unarmed: no bonuses or tags from the weapon, you only reach Close, and you can't use abilities that need it. It lasts until you spend an action to get the weapon back.
 
 - **What you lose.** Your weapon's to-hit bonus, its damage bonus and everything its tags give you. Bare hands count as a light weapon (+2 to hit, +0 damage).
+- **What's in your other hand** stays there. A shield still protects you, and if you hold a [second weapon](equipment.md#what-you-hold), you fight with that instead of bare hands.
 - **What needs the weapon.** Anything [tagged](styles.md#attack-tags) for a kind of attack your hands don't make (*Cut the Tendon* is Bladed, and an arrow needs a bow), and the powers of a relic, if the relic is the weapon you lost. Everything else still works, so a Cutter can still use *One Cut* with a fist.
 - **A sorcerer's implement.** Whoever Disarms someone who uses the Art can take their [implement](art.md#implements) instead of their weapon. They keep the weapon, but can't spend their Will, and their attacks with the Art take a curse until they spend an action to get it back.
 - **A foe** deals 2 less damage with its Strikes instead, only reaches Close, and can't use attacks that need the weapon.

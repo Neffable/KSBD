@@ -5,7 +5,11 @@ Each relic also gets "gear": what it is in the hand, read from its italic line,
 
     {"slot": "weapon", "size": "Medium", "ranged": False, "tags": [...], "kinds": [...]}
     {"slot": "armour", "weight": "Heavy"}
-    {"slot": "worn"}                         (carried or worn, with no gear numbers)
+    {"slot": "held"}                         (fills a hand: equipment.md#what-you-hold)
+    {"slot": "shield"}                       (held, and a shield)
+    {"slot": "worn"}                         (worn, with no gear numbers)
+
+A weapon with "shield" comes with a shield for the other hand, and one with "pair" fills both hands.
 
 Run: python3 hooks/play_items.py docs      (prints every relic and its gear)
 """
@@ -22,8 +26,9 @@ def _gear(relic, tags):
             return {"slot": "armour", "weight": size.capitalize()}
         return {"slot": "weapon", "size": size.capitalize(), "ranged": bool(ranged),
                 "tags": [t for t in tags if re.search(r"(?<![\w-])" + re.escape(t) + r"(?![\w-])", item)],
-                "kinds": ["Bladed"] if BLADED.search(relic["name"] + " " + item) else []}
-    return {"slot": "worn"}
+                "kinds": ["Bladed"] if BLADED.search(relic["name"] + " " + item) else [],
+                **({"shield": True} if "the shield fills the other hand" in item else {}), **({"pair": True} if "one in each hand" in item else {})}
+    return {"slot": relic["held"] or "worn"}
 
 
 def build(data):

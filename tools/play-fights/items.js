@@ -13,7 +13,8 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   const waits = () => p.waitForFunction(() => { const g = KSBDPlay.state(); return g && (g.waiting || g.over) && !g.busy; });
   const start = async (items, foes = [['rog', 1]], party = { cutter: 'me' }) => {
     await p.evaluate(([items, foes, party]) => {
-      KSBDPlay.ui.setup.packs = { cutter: { items: items.map((of, i) => ({ id: 'i' + i, k: 'use', of, n: '' })) } };
+      // a shield in the other hand, so that items cost something (hands.js checks the empty one)
+      KSBDPlay.ui.setup.packs = { cutter: { items: items.map((of, i) => ({ id: 'i' + i, k: 'use', of, n: '' })).concat({ id: 'is', k: 'shield', of: 'Shield', n: '' }), off: 'is' } }; KSBDPlay.bag.regear();
       KSBDPlay.setup({ party, enc: 'fb', fb: { foes, map: 'alley', lvl: 'standard' }, ask: false, speed: 0 });
     }, [items, foes, party]); await waits();
     await p.evaluate(() => { const g = KSBDPlay.state(), w = g.waiting; if (w.kind === 'choose') w.resolve(w.ready.find(x => (x.u || x).key === 'cutter') || w.ready[0]); }); await waits();

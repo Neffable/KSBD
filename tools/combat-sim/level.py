@@ -92,6 +92,12 @@ def member(disc, T, rng, name):
             raise SystemExit(f'Not a benefit in a fight: {", ".join(bad)}')
         if 'Long Limbs' in u.race:
             u.reach = max(u.reach, 1)
+    if name == 'Hero':
+        h = table.TUNE['hands']
+        u.Edge += (h == 'two') - (h == 'oldshield')
+        u.Def += h in ('shield', 'oldshield')
+        if h == 'pair':
+            table.give(u, 'second blade')
     only = table.TUNE['perks']
     if name == 'Hero' and isinstance(only, str):  # measuring a perk: the Hero has these (the 5-dot ones from Tier III) and no others
         u.halo -= 1 * ('Already Burning' in u.perks)

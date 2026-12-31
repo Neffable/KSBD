@@ -25,7 +25,29 @@ Your **damage bonus** is your Tier plus your weapon's bonus, and the Edge Path a
 - **Unarmed** counts as a light weapon. Unarmed martial styles add their own bonuses on top.
 - **Ranged weapons** (bows, crossbows, guns) use the same sizes. A ranged weapon reaches **Medium** (light) or **Long** (medium and heavy), but it can't Press or Strike a foe at Close, unless its tags say so (Point-Blank, Flame and Scattershot). When someone gets that near, step back, Shove them, or put it away and fight with your bare hands. Foes follow the same rule.
 - **Improvised** weapons count as light and take a curse on attacks, unless you're an Iron Monk or a style says otherwise.
-- **Changing weapons** costs your free move.
+- **Changing weapons** costs your free move (see [What you hold](#what-you-hold)).
+
+## What you hold
+
+You have two hands. Everything you hold fills one of them, or both. Your weapon takes one hand, and you choose what goes in the other:
+
+| In your hands | What you get |
+| --- | --- |
+| **A Two-handed weapon** | +1 damage. Both hands are full |
+| **A weapon and a shield** | +1 Defense |
+| **Two weapons** | Every attack has the tags of both, and the [attack tags](#attack-tags) of both |
+| **A weapon and a held relic** | The relic's powers, which only work while you hold it (see [Relics](relics.md#attunement)) |
+| **A weapon and an empty hand** | Using a [one-use item](#consumables) doesn't cost your free move |
+
+- **Swapping** what you hold costs your free move. You can change both hands at once, but only to things you're carrying.
+- **Two weapons.** Pick which one is your main weapon: it sets your size, to hit, damage and reach. The second one only adds its tags. It can't be Two-handed, and both have to be melee weapons, or both ranged. The same tag on both counts once.
+- **Bare hands** and **Worn** weapons fill a hand while you fight with them, like any other weapon. So a fist fighter has one hand to spare, and can use items for free.
+- **Held or worn.** A lantern, a pen or a lamp is held. A ring, a crown, a bell on a belt or a suit of armour is worn, and doesn't need a hand. The [catalogue](relic-catalogue.md) says which.
+- **What never needs a hand:** a sorcerer's [implement](art.md#implements), a mount's reins, and grabbing or shoving someone.
+
+??? note "Design note"
+
+    Two-handed used to say "you can't use a shield or a second weapon", but a shield and a second weapon were tags themselves, so the rule almost never came up. Ethan asked for a system for held things, relics included. Now the other hand is one choice you make when you gear up, and there's nothing to count during a fight. See [how it was tested](#what-the-other-hand-is-worth).
 
 ## Weapon tags
 
@@ -41,15 +63,13 @@ A weapon has up to **two** tags. A relic can have three. Pick the ones that desc
 | **Flexible** | Your attacks ignore light and heavy cover, so you can Press past it too (full cover still blocks them), and you can use the Hook gambit |
 | **Gun** | Ranged. +1 damage, but an Art user who sees the shot can turn the bullet aside with an interrupt and a clash of wills, adding their Will (a sword carries its wielder's will; a bullet doesn't). It has to be [loaded](#loading) again after each Strike |
 | **Hooked** | You can use the Disarm and Hook gambits (see [Combat](combat.md#gambits)), and Hook costs you 1 less Flame |
-| **Paired** | Once a fight, a Press gives you 2 more Flame |
 | **Piercing** | Your Strikes ignore 1 Armor |
 | **Point-Blank** | A ranged weapon that can also attack at Close |
 | **Pulling** | You can use the Pull gambit (drag the target one band toward you). A melee Pulling weapon also reaches Short |
 | **Scattershot** | Ranged, but reaches only Short. It works at Close too, with +1 damage there |
-| **Shield** | +1 Defense, −1 damage |
 | **Smashing** | You can use the Sweep gambit (see [Combat](combat.md#gambits)), Shove costs you 2 Flame instead of 3, and a Strike that crits can also knock the target back one band (**knockback**, free) |
 | **Thrown** | Melee that can also be thrown to Medium (it's gone until you pick it up, unless you carry several) |
-| **Two-handed** | +1 damage. You can't use a shield or a second weapon |
+| **Two-handed** | +1 damage. It fills [both hands](#what-you-hold) |
 | **Worn** | Strapped on or part of your body: it can't be dropped or stolen, switching to it is free, and Disarm against you costs 1 more Flame. Natural weapons (claws, horns, a devil's teeth) can't be Disarmed at all |
 
 Gambit discounts from tags and from techniques stack, but no gambit can cost less than 1 Flame.
@@ -97,7 +117,7 @@ Every attack also carries **attack tags** that say what it's made with. They're 
 
 ??? note "Design note"
 
-    The list is short because tags that would do the same job at the table were merged. Disarming is part of Hooked, a second weapon is covered by Paired, and Improvised is a rule rather than a tag (see [Weapons](#weapons)). There's no tag for mounted or one-handed weapons: any weapon can be used from the saddle (see [Mounts](combat.md#mounts)), and a ranged weapon here doesn't need two hands unless it's Two-handed.
+    The list is short because tags that would do the same job at the table were merged. Disarming is part of Hooked, shields and second weapons are things you [hold](#what-you-hold), and Improvised is a rule rather than a tag (see [Weapons](#weapons)). There's no tag for mounted or one-handed weapons: any weapon can be used from the saddle (see [Mounts](combat.md#mounts)), and a ranged weapon here doesn't need two hands unless it's Two-handed.
 
 ## Example weapons
 
@@ -107,14 +127,14 @@ If you'd rather not build a weapon from scratch, pick one of these and rename it
 | --- | --- | --- | --- | --- |
 | Bare hands | Light | Worn | Unarmed | Fists, knees and elbows. Unarmed styles add their own bonuses |
 | Iron-shod gauntlets | Light | Worn, Smashing | Unarmed | Plates over the knuckles for an Iron Monk who wants more than skin |
-| Devil claws | Light | Worn, Paired | Bladed, Unarmed | Hooked blades on the fingers, or a devil's own talons |
+| Devil claws | Light | Worn, Piercing | Bladed, Unarmed | Hooked blades on the fingers, or a devil's own talons |
 | Knife | Light | Thrown, Concealable | Bladed | The most common weapon in Throne |
 | Throwing knives | Light | Thrown, Concealable | Bladed | A bandolier of them, so throwing one doesn't leave you empty-handed |
 | Short sword | Light | Balanced, Piercing | Bladed | A sidearm for a knight or a guild enforcer |
-| Pair of hook swords | Light | Paired, Hooked | Bladed | Hooked blades used together to catch and pull |
-| Wind-and-fire wheels | Light | Paired, Hooked | Bladed | Bladed rings for slashing and disarming |
+| Hook sword | Light | Hooked, Balanced | Bladed | A hooked blade that catches and pulls. Often carried in pairs |
+| Wind-and-fire wheel | Light | Hooked, Thrown | Bladed | A bladed ring for slashing and disarming. Often carried in pairs |
 | Cudgel | Light | Smashing, Concealable | — | A short club, a sap, a wine jug with intent |
-| Tower shield and short spear | Light | Shield, Defensive | Bladed | A wall to hide behind and a jab around its edge |
+| Short spear | Light | Thrown, Defensive | Bladed | For jabbing around the edge of a tower shield |
 | Whip | Light | Pulling, Flexible | — | Leather or chain that curls round cover and drags you in |
 | Poison needle | Light | Concealable, Piercing | Bladed | Liminal Blossom's kind of weapon. Coat it with blade poison |
 | Throne-steel jian | Medium | Balanced, Piercing | Bladed | A straight double-edged sword, the classic duellist's blade |
@@ -122,18 +142,18 @@ If you'd rather not build a weapon from scratch, pick one of these and rename it
 | Hatchet | Medium | Chopping, Thrown | Bladed | A one-handed axe for wood or people |
 | Mace | Medium | Smashing, Piercing | — | A flanged head made to crack armour and shells |
 | Knight's spear | Medium | Piercing, Defensive | Bladed | The spear of the Throne knights |
-| Spear and shield | Medium | Shield, Piercing | Bladed | A soldier's pair: one hand to hold the line, one to break the other side's |
+| Soldier's spear | Medium | Thrown, Piercing | Bladed | Carried with a shield: one hand to hold the line, one to break the other side's |
 | Fighting chain | Medium | Pulling, Flexible | — | A weighted chain for tangling and dragging |
 | Seven-section staff | Medium | Flexible, Defensive | — | A jointed staff that fights as a staff and a flail |
 | Fighting staff | Medium | Two-handed, Defensive | — | A length of hardwood, a monk's or a watchman's weapon |
-| War fan and buckler | Medium | Shield, Defensive | Bladed | A fan of steel ribs and a small round shield, all defence |
+| War fan | Medium | Balanced, Defensive | Bladed | A fan of steel ribs. The other hand usually has a buckler |
 | Count-priest's chain-blade spear | Heavy | Chopping, Piercing | Bladed | A spear tipped with a roaring chainsaw, the Priests of the Count's favourite |
 | Greatsword | Heavy | Two-handed, Balanced | Bladed | Enough length and weight to cut a person in half |
 | Belligerent Knight's maul | Heavy | Two-handed, Smashing | — | A hammer the size of a person |
 | Cleaver-axe | Heavy | Two-handed, Chopping | Bladed | A forward-heavy blade for hacking through soldiers |
 | Halberd | Heavy | Hooked, Chopping | Bladed | An axe on a pole with a hook for dragging riders and shields down |
 | Sling | Light (ranged) | Concealable | — | A strip of leather and a pocket of stones |
-| Throwing rings | Light (ranged) | Paired, Concealable | Bladed | Bladed discs thrown two at a time |
+| Throwing rings | Light (ranged) | Balanced, Concealable | Bladed | Bladed discs thrown two at a time |
 | Bolas | Light (ranged) | Pulling | — | Weighted cords that tangle legs and drag a target in |
 | Petal Knight's pistol | Light (ranged) | Gun, Concealable | — | A sidearm that fits under a sash |
 | Gun Witch's pistols | Light (ranged) | Gun, Point-Blank | — | For gunfighting in arm's reach, the gun as a melee weapon. The witches' own style is [Vertigo Bullet](styles.md#vertigo-bullet) |
@@ -184,12 +204,12 @@ A relic is a weapon, piece of armour or object with a name, a history and power 
 
 One-use items are bought with **Resources** (a fitting purchase is just made; something rare is a roll or a story). Carry up to three into a fight; anything marked *Outside a fight* doesn't count.
 
-**Using one costs your free move, or an action if you've already moved. You can use one a turn.** Two kinds cost something else:
+**Using one costs your free move, or an action if you've already moved. With an [empty hand](#what-you-hold) it costs nothing. You can use one a turn.** Two kinds cost something else, empty hand or not:
 
 - **Anything thrown at foes, or set as a trap**, always costs an action.
 - **A paper talisman** costs whatever its spell costs.
 
-The tag after each name is the [turn slot](combat.md#turn-slots) it uses. *Move* here always means the free move or, once that's gone, an action.
+The tag after each name is the [turn slot](combat.md#turn-slots) it uses. *Move* here always means nothing with an empty hand, or else the free move or, once that's gone, an action.
 
 | Item | Effect |
 | --- | --- |
@@ -298,6 +318,23 @@ With today's numbers, Hard fights won:
 Each range runs from the two-elites fight to the lone-Legend fight. Heavy weapons are stronger at Tier I and light weapons are a little ahead at Tier V, because a flat damage bonus matters less once Strikes carry more Flame. That gives both a reason to exist.
 
 Armour looks much stronger here than it is at the table. This script's foes hit for little, so taking 2 off every hit goes a long way. The foes in the [stat blocks](foes.md#building-a-foe) hit much harder, and against them the three choices land within 6 points of each other (see the table above). Neither script models heavy armour's real costs: no Sprint, and curses on stealth and movement.
+
+### What the other hand is worth
+
+`python3 tools/combat-sim/level.py try hands=shield -- Cutter` gives one hero something in the other hand, in the [no-trees fights](playtest.md#all-sixteen-level-without-trees) (5,120 for each number). Fights won, against the same hero with an empty hand:
+
+| | Belligerent Knight | Cutter | Iron Monk | White Hand |
+| --- | --- | --- | --- | --- |
+| Two-handed weapon, in a party | +0.8 | +1.0 | +1.3 | +0.5 |
+| Shield, in a party | +0.9 | +1.0 | +1.4 | +1.2 |
+| Second weapon (Piercing), in a party | +0.0 | +0.2 | +0.3 | +0.1 |
+| Two-handed weapon, alone | +2.2 | +2.5 | +2.0 | +2.8 |
+| Shield, alone | +1.2 | +2.0 | +1.6 | +2.1 |
+| Second weapon (Piercing), alone | +0.5 | +0.1 | +0.9 | +0.2 |
+
+- **A shield and a Two-handed weapon are worth the same,** which is what they should be. Two-handed also takes one of the weapon's two tags.
+- **A second weapon looks weak here,** because this only counts one tag, Piercing. The other tags it can bring (Hooked, Thrown, Smashing, Balanced) aren't in these fights. If it still feels weak at the table, it's the first one to raise.
+- **The empty hand isn't measured either.** These heroes don't carry items.
 
 ### Devil liquor in a fight
 

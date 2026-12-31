@@ -57,7 +57,7 @@ Carried at the head of an army that crossed a hundred universes, and planted in 
 
 ### The Wall's tower shield
 
-*Great relic: a tower shield and short spear (light weapon, Shield, Defensive). Made of deed-steel. Resonates with the Wall of Throne.*
+*Great relic: a tower shield and short spear (light weapon, Defensive; the shield fills the other hand). Made of deed-steel. Resonates with the Wall of Throne.*
 
 A plain shield that stood in the same gate for so long that the gate started to remember it. Every dent is a night someone didn't get through.
 
@@ -157,7 +157,7 @@ Relics for atum, paradox, empty hands and teaching.
 
 ### A halo-glass lantern
 
-*Relic: a lantern of halo-glass, carried or hung from the belt. Made of angel-stuff. Resonates with the Halo-Bearer.*
+*Relic: a lantern of halo-glass (held). Made of angel-stuff. Resonates with the Halo-Bearer.*
 
 Its glass was shed by an angel who burned too brightly. The flame inside is the same colour as the holder's atum.
 
@@ -185,7 +185,7 @@ Every toss comes up the same, and every toss comes up both. Atru teachers hand o
 
 ### An iron begging bowl
 
-*Relic: an iron bowl, also a light improvised weapon. Made of deed-steel. Resonates with the Iron Monk.*
+*Relic: an iron bowl, also a light improvised weapon (held). Made of deed-steel. Resonates with the Iron Monk.*
 
 A monk carried it from door to door for sixty years and never once asked for anything. It rings like a temple bell when struck.
 
@@ -220,7 +220,7 @@ Relics for sorcerers, and for anyone who wants a little of the Art in hand.
 
 ### A mirror of turning
 
-*Relic: a brass-rimmed mirror worn on the forearm (light weapon, Shield, Concealable). Made of Art-worked brass and glass. Resonates with the Word-Smith.*
+*Relic: a brass-rimmed mirror worn on the forearm (held in a hand, as a shield). Made of Art-worked brass and glass. Resonates with the Word-Smith.*
 
 Made by a vatra who was tired of being shot at. It shows what's really there, and it doesn't like to keep what's thrown at it.
 
@@ -235,7 +235,7 @@ Made by a vatra who was tired of being shot at. It shows what's really there, an
 
 ### A stick of white chalk
 
-*Relic: a stick of chalk that never wears down. Made of Art-worked chalk. Resonates with the White Hand.*
+*Relic: a stick of chalk that never wears down (held). Made of Art-worked chalk. Resonates with the White Hand.*
 
 White Hand sorcerers say space is only a line someone agreed to. This chalk draws lines that everyone agrees to.
 
@@ -266,7 +266,7 @@ Folded and unfolded by a Red Hand court sorcerer until the paper forgot it was e
 
 ### A contract pen
 
-*Relic: a pen whose ink is the writer's own blood. Made of devil-bound gold. Resonates with the Refined.*
+*Relic: a pen whose ink is the writer's own blood (held). Made of devil-bound gold. Resonates with the Refined.*
 
 The devil inside is a minor clerk of the Hells who wrote one contract too many. It reads everything the pen touches.
 
@@ -399,7 +399,7 @@ Lower Shades gangs don't do subtle. This coat's first owner had a slogan stitche
 
 ### The Holy Ledger
 
-*Great relic: a ledger bound in green leather. Made of Art-worked vellum. Resonates with the Concordant Creed.*
+*Great relic: a ledger bound in green leather (held). Made of Art-worked vellum. Resonates with the Concordant Creed.*
 
 Accountants of the guild swear by the Holy Ledger, under hoods that hide their faces. This is one of its volumes, and every debt in it is still open.
 
@@ -416,13 +416,13 @@ Accountants of the guild swear by the Holy Ledger, under hoods that hide their f
 
 ### A Gun Witch's pair
 
-*Great relic: two light ranged weapons, Gun, Paired, Point-Blank. Made of war-relic steel. Resonates with the Hunter.*
+*Great relic: two light ranged weapons, Gun, Point-Blank (one in each hand). Made of war-relic steel. Resonates with the Hunter.*
 
 Gun Witches juggle their guns while they fire. These two are said to be cut from the corpse of the Gun God that their order lives inside. You don't have to know [Vertigo Bullet](styles.md#vertigo-bullet) to fire them, but they were made for people who do.
 
 | Tier | Power | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Juggled Fire** | Passive | — | They never need [loading](equipment.md#loading), and their Paired bonus works twice a fight. |
+| I | **Juggled Fire** | Passive | — | They never need [loading](equipment.md#loading), and you can use items as if you had an [empty hand](equipment.md#what-you-hold). |
 | I | **Two Barrels** | Passive | — | Your attacks with them reach Long. |
 | II | **Gun Kata** | Interrupt | Juggled Fire | When a foe at Close attacks you, Press it first. |
 | II | **Witch's Shot** | Gambit (3 Flame) | Two Barrels | The target is pinned down: Immobile. |
@@ -433,7 +433,7 @@ Gun Witches juggle their guns while they fire. These two are said to be cut from
 
 ### A stoker's Everflame lamp
 
-*Relic: an iron lamp holding a flame from Furnace. Made of war-relic iron. Resonates with the Juggernaut.*
+*Relic: an iron lamp holding a flame from Furnace (held). Made of war-relic iron. Resonates with the Juggernaut.*
 
 Hearth Stokers swear by the Everflame. This lamp's flame was lit in Furnace when the district was young, and it has never gone out.
 
@@ -451,7 +451,7 @@ Relics of the Hells, the Undying Lords, and the cults of the Seven.
 
 ### A devil-bound chain
 
-*Relic: light weapon, Hooked, Paired. Made of devil-bound iron. Resonates with the Shadeside Knife.*
+*Relic: light weapon, Hooked, Flexible. Made of devil-bound iron. Resonates with the Shadeside Knife.*
 
 A length of black chain with a devil pinned inside it by vacus needles. The devil talks. It wants out, and it will help you if helping is the shortest way there.
 

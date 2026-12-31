@@ -132,6 +132,9 @@ TUNE = dict(
     # at 5 dots by Tier III. False: the old numbers (a dot above 2 moved HP, Defense, starting Flame, Halo, gambits or Vigor).
     # 'none', or names joined by '+' ('Heavy Hands+Iron Will'): level.py's Hero has exactly those perks, everyone else their own.
     perks=True,
+    # What fills both hands (equipment.md, Hands), on level.py's Hero: '' a hand left empty, 'two' a Two-handed weapon (+1 damage),
+    # 'shield' (+1 Defense), 'pair' a second weapon with Piercing (Strikes ignore 1 Armor), and 'oldshield' (-1 damage as well).
+    hands='',
     # the Breath Disciplines help allies less and themselves more (29 December 2026)
     corona_ally=False,         # Corona also gives an ally within Short half as much vigor (before: True)
     corona_dmg=1,              # Corona: damage it adds to the Halo-Bearer's Strikes ('half': half their Tier, rounded up, was tried; before: 0)
@@ -3577,6 +3580,7 @@ class Fight(foe_moves.Moves):
         if a.disc == 'Cutter' and a.halo >= 3:
             pen += 2 if a.T >= 3 and TUNE['hair_fine'] != 'now' else 1
             use(a, 'Hair-Fine Edge (Halo)')
+        pen += a.has('second blade')
         if a.line_now:
             d += a.line_now
             notes.append(f'The Line +{a.line_now}')
