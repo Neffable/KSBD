@@ -265,6 +265,8 @@ The still centre. You stand where you are, let the foe swing with everything it 
 - **Enough.** Match or beat the wager, and the Strike hits that foe or another foe at Close to you, with no roll. You lose only what you staked above the wager.
 - **Too little.** You lose your whole stake, and the Strike hits you with no roll.
 
+**The rings.** Start with any ability on the outer ring. Any two on a ring open the next ring in, and any two keystones open the capstone.
+
 ???+ info "Tree diagram"
 
     ![Pankrash Circle Fighting tree diagram](tree-diagrams/pankrash-circle-fighting.svg){ loading=lazy .ktree }
@@ -902,7 +904,7 @@ You can't hit snow. The wind of the blow carries it away. Drift until they're ti
 - **The crash.** When you make a Strike, you can take your weight back before you roll. It deals full damage, plus 2 for each Drift if you have at least 3. Hit or miss, all your Drift is spent.
 - **Solid.** After a crash you're solid until the start of your next turn: you lose the Form's Defense, take −1 Defense on top, and can't gain Drift.
 
-**The snowflake.** Six arms grow out from the middle, joined in a ring at Tier II. Any two keystones open the capstone.
+**The snowflake.** Start with any Tier I ability. Six arms grow out from the middle, joined in a ring at Tier II. Any two keystones open the capstone.
 { #the-snowflake }
 
 ???+ info "Tree diagram"
@@ -1002,7 +1004,7 @@ You decide that someone has to die, and you say so. Then you draw, and hold, and
 - **Letting go.** Your next Strike spends all your Hold, hit or miss. Against anyone but the foe you judged it counts as Hold 1.
 - **The strain.** While you hold you can't Sprint, Rush or Withdraw. A hit for twice your Tier or more costs you 1 Hold. Being Stunned or knocked Prone costs you all of it.
 
-**The bow.** One ability from each hand opens the next string, and one keystone from each hand opens the capstone.
+**The bow.** Start with any Tier I ability. One from each hand opens the next string, and one keystone from each hand opens the capstone.
 { #the-drawn-bow }
 
 ???+ info "Tree diagram"
@@ -1081,7 +1083,7 @@ Twenty-five ways to hone the soul, written down by a madman. Your skin turns bla
 - **A clear moment.** Some nodes give you one. Your next Strike counts your Clarity as 1 higher and uses it up, hit or miss.
 - **Unmarked.** You're unmarked until a foe's attack takes HP from you. Then you're marked until the end of your next turn.
 
-**Eyes within eyes.** Any two purities in an eye open the next one in, and any three keystones open the capstone.
+**Eyes within eyes.** Start with any Tier I purity. Any two purities in an eye open the next one in, and any three keystones open the capstone.
 { #eyes-within-eyes }
 
 | Purity | First eye | Second eye | Third eye | Fourth eye |
@@ -1184,7 +1186,7 @@ Thirteen hidden clans, and each does one thing better than anyone alive. You bel
 - **Fresh or known.** Every trick is fresh when a fight starts. Once you've had the good of its *First time*, it's known until the fight ends.
 - **Stealing.** The first time each session someone sees you use another clan's trick in a fight and gets away, the GM gains 1 Doom, and that clan starts looking for you.
 
-**The web.** You can learn the trick of any clan next to one whose trick you know. The centre opens once you know six clans' tricks and have your clan's secret or a treasure.
+**The web.** Start with your own clan's trick. You can learn the trick of any clan next to one whose trick you know. The centre opens once you know six clans' tricks and have your clan's secret or a treasure.
 { #the-web }
 
 | Clan | Obsession | From Tier III | At Tier V |
@@ -1367,7 +1369,7 @@ An art of healing and medicine first. Its doctors re-align the Atum with precise
 - **Using a Forbidden Point breaks it**, hit or miss. You lose Mercy, and Healing Press and the whole Blood Flower Manual stop working until the end of your next long rest.
 - **Renouncing it** is for good. You never gain Mercy again and your healing works at half strength, but Forbidden Points cost you nothing but Flame.
 
-**One plant.** Each ability opens the ones it's joined to: leaves to heal, roots to harm. Any two keystones open the capstone.
+**One plant.** Start with any Tier I ability. Each opens the ones it's joined to: leaves to heal, roots to harm. Any two keystones open the capstone.
 { #the-plant }
 
 ???+ info "Tree diagram"
@@ -1523,7 +1525,7 @@ The road never ends, so neither do you. Pilgrims hit lightly, lose often and get
 - **Lessons.** You learn one for each foe, and a mob counts as one foe.
 - **Songs.** An ally can gain from each song once a round, however many troubadours are singing.
 
-**Many roads, one destination.** Six roads split and never meet again, and any one keystone opens the capstone. You can always walk back and take a second road.
+**Many roads, one destination.** Start with any Tier I ability that needs only the Form. The roads split and never meet again, and any one keystone opens the capstone. You can always walk back and take a second road.
 
 ???+ info "Tree diagram"
 
@@ -2111,6 +2113,8 @@ The angels' art of the long hunt. You choose one quarry, run it down wherever it
 
 - **Guilty.** Your Quarry becomes Guilty when you see it attack someone who is bloodied, Prone, Stunned, Immobile or not fighting at all.
 - **Changing your mind** costs an action while your Quarry still stands. When it falls, you name another on your turn for free.
+
+**The chains.** Start any of the three. Each link opens the next, and any whole chain opens *Evil-Quelling Fist*.
 
 ???+ info "Tree diagram"
 
